@@ -1,8 +1,8 @@
 {
  "id": "arc-the-new-menu",
- "title": "The new menu",
+ "title": "He's weighing the plates",
  "owner": "canteen",
- "summary": "The club has hired a nutritionist and the canteen has to do quinoa. The woman who runs it asks what you think of the quinoa. A season on, there's a shepherd's pie on Fridays again.",
+ "summary": "It's quinoa. {canteen.name} can't say it, and she'd like you to eat it. All of it. Please, she says. She never says please. There's a man stood by the bins with some scales, and he's weighing what everybody's left.",
  "size": "small",
  "about": {
   "who": [
@@ -37,25 +37,25 @@
  "ends": [
   {
    "id": "fridays",
-   "title": "Friday's pie",
-   "text": "You told the canteen the truth about the quinoa, and now there's shepherd's pie on Fridays."
+   "title": "I put one in",
+   "text": "It's QUINOA PIE on a Friday. There's one in it. Whoever gets it has to do the washing up."
   },
   {
    "id": "the-quinoa",
-   "title": "The quinoa",
-   "text": "You said the quinoa was lovely. It's on every day now."
+   "title": "It's green",
+   "text": "It's green on a Monday, and it's green on a Friday. She's got a certificate for it. She still can't say it."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "mnu-1",
-   "title": "The quinoa",
+   "title": "She said please",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-mnu-1",
-    "title": "The quinoa",
+    "title": "She said please",
     "category": "staff",
     "place": "compound:canteen",
     "size": "small",
@@ -69,8 +69,8 @@
      ]
     },
     "setup": [
-     "There's a laminated menu on the canteen hatch from the new nutritionist. Quinoa, three ways. {canteen.name} is behind the hatch with a ladle, waiting for you to say something.",
-     "{if mem(canteen,'saved-the-crumble')}The last time the menu changed, you got her crumble back. She's saved you the corner piece ever since.{/if}"
+     "There's a man by the canteen bins with some scales. He's weighing what everybody leaves. {canteen.name} keeps looking at him over the top of the hatch. It's green today.",
+     "{if mem(canteen,'saved-the-crumble')}You got her crumble back for her, that time. This isn't the crumble.{/if}"
     ],
     "talk": {
      "start": "q1",
@@ -78,89 +78,124 @@
       "q1": {
        "who": "canteen",
        "say": [
-        "\"Be honest with me. I've made it three ways. Which way is least bad?\""
+        "\"Right, it's queen oh. Kwin wah. Oh, I don't know,\" she says. \"You're having it, and you're eating it. All of it.\" She does you a bit more. \"Please,\" she says. She's never said please."
        ],
        "replies": [
         {
-         "id": "honest",
-         "label": "\"Honestly? I miss your pie.\"",
+         "id": "eat",
+         "label": "Eat it.",
+         "tone": "kind",
+         "end": "eat"
+        },
+        {
+         "id": "what",
+         "label": "\"What happens if I don't?\"",
          "tone": "honest",
-         "end": "honest"
+         "goto": "q2"
         },
         {
-         "id": "nice",
-         "label": "\"It's lovely. Really.\"",
-         "tone": "lie",
-         "end": "nice"
+         "id": "pocket",
+         "label": "Put it in your pockets.",
+         "tone": "reckless",
+         "end": "hide"
         },
         {
-         "id": "mix",
-         "label": "\"Put gravy on it.\"",
-         "tone": "confident",
-         "end": "gravy"
+         "id": "no",
+         "label": "\"I'm not eating that.\"",
+         "tone": "cold",
+         "end": "leave"
+        }
+       ]
+      },
+      "q2": {
+       "who": "canteen",
+       "say": [
+        "\"Well, nothing,\" she says. \"Nothing happens. It's only numbers.\" She's got her apron off, and she's folding it up. It's not even one o'clock."
+       ],
+       "replies": [
+        {
+         "id": "eat",
+         "label": "\"Give us a big one, then.\"",
+         "tone": "kind",
+         "end": "eat"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "end": "nice"
+         "id": "pocket",
+         "label": "Put it in your pockets.",
+         "tone": "reckless",
+         "end": "hide"
+        },
+        {
+         "id": "no",
+         "label": "\"I'm still not eating it.\"",
+         "tone": "cold",
+         "end": "leave"
         }
        ]
       }
      },
      "ends": {
-      "honest": [
+      "eat": [
        {
-        "text": "She nods slowly and writes something on the back of an order pad. She doesn't say what.",
+        "text": "It's like eating a beach. You get it all down. The man holds your plate up to the light. He writes down nought. She gives you a wink. You're on the floor of the gym till about four.",
+        "effects": {
+         "energy": -4,
+         "matchFitness": -2
+        },
         "npc": [
          {
           "slot": "canteen",
-          "respect": 4,
-          "bond": 6
+          "bond": 8,
+          "respect": 4
          }
         ],
         "remember": [
          {
           "slot": "canteen",
-          "tag": "told-me-about-the-quinoa",
-          "strength": 1
+          "tag": "ate-all-the-green-stuff",
+          "strength": 2
          }
         ],
         "arc": {
          "set": {
-          "path": "honest"
+          "path": "ate"
          }
         }
        }
       ],
-      "nice": [
+      "hide": [
        {
-        "text": "\"Lovely,\" she says. She gives you double. Then triple.",
+        "text": "The man writes down nought. You do your warm-up with it in both pockets. It's got out, by the second lap. There's a lot of birds. They go everywhere you go.",
+        "effects": {
+         "boss": -2,
+         "fans": 1
+        },
         "npc": [
          {
           "slot": "canteen",
-          "bond": 2
+          "bond": 6
          }
         ],
         "arc": {
          "set": {
-          "path": "nice"
+          "path": "ate"
          }
         }
        }
       ],
-      "gravy": [
+      "leave": [
        {
-        "text": "She puts gravy on it. It's much better. The nutritionist sees and goes very quiet.",
+        "text": "The man weighs yours twice. He turns the scales round, to show her. She doesn't look at the scales. She looks at your plate, and then she takes it off you, and she says, \"Thank you, love.\"",
         "npc": [
          {
           "slot": "canteen",
-          "bond": 4
+          "bond": -6,
+          "respect": -2
          }
         ],
         "arc": {
          "set": {
-          "path": "honest"
+          "path": "left"
          }
         }
        }
@@ -176,12 +211,12 @@
      }
     ]
    },
-   "hint": "The canteen has a new menu",
+   "hint": "There's a man by the canteen bins",
    "cutscene": "cs-canteen"
   },
   {
    "id": "mnu-1d-deep",
-   "title": "The nutritionist",
+   "title": "The numbers are too good",
    "stage": "3d",
    "after": {
     "beat": "mnu-1",
@@ -192,7 +227,7 @@
    },
    "event": {
     "id": "arc-mnu-1d-deep",
-    "title": "The nutritionist",
+    "title": "The numbers are too good",
     "category": "staff",
     "place": "club:canteen",
     "size": "small",
@@ -206,7 +241,8 @@
      ]
     },
     "setup": [
-     "The nutritionist has a clipboard and very white trainers. \"The canteen's been doing chips for the reserves. Off menu. Do you know anything about that?\""
+     "{if arc.path=='ate'}The man with the scales has got a chart. It goes straight down, and then it stops at nothing. \"Nobody's leaving any,\" says the man. \"It's too good. It's a bit strange. Do you know anything about it?\"{/if}",
+     "{if arc.path=='left'}The man with the scales has got a chart. It's got a big lump in it. \"This is you,\" says the man. \"I've got to say something upstairs, on Friday. What was wrong with it?\" He's put your name on the lump.{/if}"
     ],
     "talk": {
      "start": "a",
@@ -214,26 +250,26 @@
       "a": {
        "who": "canteen",
        "say": [
-        "Behind her, through the hatch, {canteen.short} is very busy with a tray."
+        "Behind him, in the hatch, {canteen.short}'s doing a tray that's already done. \"Oh, he's ever so fond of it,\" she says. \"Aren't you, love?\""
        ],
        "replies": [
         {
          "id": "cover",
-         "label": "\"Never seen a chip.\"",
+         "label": "\"Honestly, I can't get enough of it.\"",
          "tone": "lie",
          "end": "cover"
         },
         {
          "id": "truth",
-         "label": "\"Once a week. They earn them.\"",
+         "label": "\"It's in the plant pots.\"",
          "tone": "honest",
          "end": "truth"
         },
         {
-         "id": "joke",
-         "label": "\"Chips are a vegetable.\"",
+         "id": "tried",
+         "label": "\"Have you had any?\"",
          "tone": "confident",
-         "end": "joke"
+         "end": "tried"
         }
        ]
       }
@@ -241,60 +277,77 @@
      "ends": {
       "cover": [
        {
-        "text": "{canteen.short} gives you double crumble on Friday and never says why.",
+        "text": "\"Really?\" says the man. He writes it down. He's ever so pleased. It's on every day now, and Sundays. You get a double. The lads have stopped sitting with you.",
+        "effects": {
+         "team": -3,
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "canteen",
-          "bond": 6
+          "bond": 8,
+          "respect": 4
          }
         ],
         "remember": [
          {
           "slot": "canteen",
-          "tag": "covered-for-the-chips",
+          "tag": "said-he-loved-it",
           "strength": 2
          }
         ],
         "arc": {
          "set": {
-          "deep": "cover"
+          "deep": "kept"
          }
-        },
-        "cutscene": "cs-canteen"
+        }
        }
       ],
       "truth": [
        {
-        "text": "The nutritionist writes it down. The chips stop. {canteen.short} isn't cross. She's tired.",
+        "text": "He goes and has a look. He comes back with one of the plant pots, and he puts it on the scales. {canteen.short} turns the hatch light off. It's ten past twelve.",
+        "effects": {
+         "boss": 2
+        },
         "npc": [
          {
           "slot": "canteen",
-          "grudge": 2
+          "bond": -6,
+          "grudge": 5
          }
         ],
         "arc": {
          "set": {
-          "deep": "truth"
+          "deep": "told"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
-      "joke": [
+      "tried": [
        {
-        "text": "She doesn't laugh. The canteen does.",
+        "text": "\"Me?\" says the man. \"No, I've got sandwiches.\" She's round the front of that hatch before he's finished. She sits him down, and she stands there, with the spoon. He's there forty minutes.",
+        "effects": {
+         "team": 2
+        },
         "npc": [
          {
           "slot": "canteen",
-          "bond": 3
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "canteen",
+          "tag": "asked-if-hed-had-any",
+          "strength": 2
          }
         ],
         "arc": {
          "set": {
-          "deep": "joke"
+          "deep": "kept"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -308,23 +361,23 @@
      }
     ]
    },
-   "hint": "The nutritionist wants a word"
+   "hint": "The man with the scales wants a word"
   },
   {
    "id": "mnu-2",
-   "title": "Friday",
+   "title": "There's one in it",
    "stage": "3d",
    "after": {
-    "beat": "mnu-1",
-    "seasons": [
-     1,
-     1
+    "beat": "mnu-1d-deep",
+    "weeks": [
+     4,
+     10
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-mnu-2",
-    "title": "Friday",
+    "title": "There's one in it",
     "category": "staff",
     "place": "compound:canteen",
     "size": "small",
@@ -338,24 +391,26 @@
      ]
     },
     "setup": [
-     "A season on. The laminated menu on the hatch has a new line at the bottom in her handwriting.",
-     "{if arc.path=='honest'}\"FRIDAY: SHEPHERD'S PIE (OFF THE RECORD).\" She winks at you.{/if}",
-     "{if arc.path=='nice'}\"QUINOA: EVERY DAY (BY POPULAR DEMAND).\" She points at you with the ladle.{/if}",
-     "{if arc.deep=='cover'}She still does you double crumble because of the chips.{/if}"
+     "{if arc.deep=='kept'}Friday. It says QUINOA PIE on the board. You can smell it from the car park. It's shepherd's pie.{/if}",
+     "{if arc.deep=='kept'}\"There's quinoa in it,\" says {canteen.short}. She has a look over at the man. \"Well, there's one,\" she says. \"I put one in.\"{/if}",
+     "{if arc.deep=='told'}Friday. {canteen.short}'s been sent on a course. There's a lad on the hatch, and he doesn't know what anybody has. It's green. The man's got bigger scales.{/if}"
     ],
     "choices": [
      {
       "id": "pie",
-      "label": "Have the pie.",
+      "label": "Clear your plate.",
       "tone": "confident",
       "outcomes": [
        {
-        "if": "arc.path=='honest'",
-        "text": "It's Friday and it's shepherd's pie. The nutritionist has some too and asks for the recipe.",
+        "if": "arc.deep=='kept'",
+        "text": "So does everybody. The man weighs forty plates, and it's nought, nought, nought. He has some himself. He wants to know the recipe. \"It's been in the family years,\" says {canteen.short}. He writes that down.",
+        "effects": {
+         "team": 3
+        },
         "npc": [
          {
           "slot": "canteen",
-          "bond": 6
+          "bond": 8
          }
         ],
         "arc": {
@@ -363,14 +418,15 @@
         }
        },
        {
-        "text": "There's no pie, only quinoa. She gives you triple.",
+        "text": "It's like eating a lawn. When she gets back, she's got a certificate. She has a look at the scales, and she has a look at you. She puts the certificate in the drawer, with the string.",
         "effects": {
-         "team": -1
+         "energy": -3
         },
         "npc": [
          {
           "slot": "canteen",
-          "bond": 2
+          "bond": 3,
+          "grudge": -3
          }
         ],
         "arc": {
@@ -381,16 +437,21 @@
      },
      {
       "id": "quinoa",
-      "label": "Have the quinoa.",
-      "tone": "humble",
+      "label": "\"I think I've got the one.\"",
+      "tone": "reckless",
       "outcomes": [
        {
-        "if": "arc.path=='honest'",
-        "text": "She looks at you like you've let her down. You have the pie as well.",
+        "if": "arc.deep=='kept'",
+        "text": "The whole table wants to see it. It goes round on a spoon. Then the man wants to know what everybody's looking at. \"It's his birthday,\" says {canteen.short}. They have to sing. You have to stand up for it.",
+        "effects": {
+         "team": 2,
+         "boss": -1
+        },
         "npc": [
          {
           "slot": "canteen",
-          "bond": 2
+          "bond": 6,
+          "respect": 2
          }
         ],
         "arc": {
@@ -398,10 +459,13 @@
         }
        },
        {
-        "text": "Quinoa, triple. Somebody behind you in the queue says \"thanks for that\".",
-        "effects": {
-         "team": -1
-        },
+        "text": "The lad on the hatch laughs. He's the only one. \"She's left me a list,\" says the lad. \"It says you get a corner.\" The pair of you have a look at the tray. It's quinoa. It hasn't got any corners.",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 2
+         }
+        ],
         "arc": {
          "end": "the-quinoa"
         }
@@ -417,7 +481,7 @@
      }
     ]
    },
-   "hint": "A season on, the canteen menu"
+   "hint": "You can smell something"
   }
  ]
 }

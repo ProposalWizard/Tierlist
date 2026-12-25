@@ -1,8 +1,8 @@
 {
  "id": "arc-the-reporter-and-the-agent",
- "title": "The reporter and the agent",
+ "title": "Guests, 280",
  "owner": "reporter",
- "summary": "The reporter has found out where the money for your agent's fiftieth came from: a club that wanted you. She has the invoice for the fountain. Your agent rings you before she does.",
+ "summary": "The reporter's got hold of the bill from your agent's party. It says FLOWERS. It says ICE. It says GUESTS, 280, TILL ELEVEN. She thinks he's a crook. He'd like her to print that. He's very keen on it.",
  "size": "small",
  "about": {
   "who": [
@@ -45,47 +45,44 @@
  "ends": [
   {
    "id": "both-friends",
-   "title": "Both friends",
-   "text": "The reporter and your agent sat down in the same café and sorted it out. They still don't like each other."
+   "title": "Junction nine",
+   "text": "{reporter.short} rings {agent.short} up on a Sunday now. It's for work, she says. It's mostly about his mum."
   },
   {
    "id": "the-agent-goes",
-   "title": "The agent goes",
-   "text": "Your agent went quietly after the reporter's story. You found a new one who doesn't own a fountain."
+   "title": "It was only small",
+   "text": "It was in the bottom corner, on a Friday, and everybody saw it. {agent.short} still has a party every year. There's no bill for it now."
   },
   {
    "id": "story-spiked",
-   "title": "The story spiked",
-   "text": "The reporter's story never ran. You still don't know if your agent made a call."
+   "title": "A right crook",
+   "text": "Everybody thinks {agent.short}'s a crook. He's had it put on a mug."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "rag-1-invoice",
-   "title": "The fountain invoice",
+   "title": "How's your knee?",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-rag-1-invoice",
-    "title": "The fountain invoice",
+    "title": "How's your knee?",
     "category": "media",
     "place": "home",
     "size": "small",
     "rarity": "common",
     "template": "phone-call",
     "screen": "telltale",
-    "speaker": "reporter",
+    "speaker": "agent",
     "trigger": {
      "when": [
       "home:evening"
      ]
     },
     "setup": [
-     "Your agent rings at ten at night, which he never does. \"That reporter of yours. She's got the invoice for the fountain. It was paid by a club, and she thinks it's about you.\"",
-     "{if told(arc-the-reporters-patch:my-name)}She texted you an hour before: \"You put your name on the academy story. I've not forgotten.\"{/if}",
-     "{if told(arc-the-reporters-patch:not-my-name)}She texted you an hour before: \"Not your name, you said, but true. Same rules?\"{/if}",
-     "{if told(arc-the-reporters-patch:cant-sorry)}She texted you an hour before: \"You couldn't, last time. I understood. Ring me.\"{/if}"
+     "Ten at night, and it's {agent.name}. He wants to know how your knee is. There's nothing wrong with your knee."
     ],
     "talk": {
      "start": "a",
@@ -93,30 +90,69 @@
       "a": {
        "who": "agent",
        "say": [
-        "\"It was a gift. Clubs give gifts. Just tell her to drop it.\"",
-        "{if told(arc-the-agents-party:asked-his-mum)}\"You asked my mum what to say, once. Ask me now.\"{/if}",
-        "{if told(arc-the-agents-party:winged-it)}\"You winged it at my party and went in the fountain. Don't wing this.\"{/if}",
-        "{if told(arc-the-agents-party:no-speeches)}\"You don't do speeches, I know. Just make one call.\"{/if}"
+        "\"Good, good,\" he says. \"Only that {reporter.short}, from the paper. She's got the bill from my party. She thinks I'm a crook.\" He's eating something. \"She's printing it Friday. It's fine. Let her.\""
        ],
        "replies": [
         {
-         "id": "meet",
-         "label": "\"I'll get you both in a room.\"",
+         "id": "crook",
+         "label": "\"Are you a crook?\"",
+         "tone": "honest",
+         "goto": "b"
+        },
+        {
+         "id": "bill",
+         "label": "\"What's on the bill?\"",
+         "tone": "confident",
+         "goto": "c"
+        },
+        {
+         "id": "let",
+         "label": "\"Right. Night, then.\"",
+         "tone": "cold",
+         "end": "leave",
+         "told": "your-fountain"
+        }
+       ]
+      },
+      "b": {
+       "who": "agent",
+       "say": [
+        "\"Oh, massive,\" he says. He sounds quite pleased. \"Yeah. Shocking, I am. So you just let her get on with it, eh?\""
+       ],
+       "replies": [
+        {
+         "id": "ask",
+         "label": "\"I'm going to ask her about it.\"",
          "tone": "brave",
-         "end": "meet",
+         "end": "ask",
          "told": "both-in-a-room"
         },
         {
-         "id": "agent",
-         "label": "\"I'll tell her it was nothing.\"",
-         "tone": "lie",
-         "end": "cover",
-         "told": "tell-her-nothing"
+         "id": "let",
+         "label": "\"All right. I'll keep out of it.\"",
+         "tone": "calm",
+         "end": "leave",
+         "told": "your-fountain"
+        }
+       ]
+      },
+      "c": {
+       "who": "agent",
+       "say": [
+        "\"Flowers,\" he says. \"Ice. Bits.\" He's stopped eating. \"Don't ask her what's on it, will you? Just let her get on with it.\""
+       ],
+       "replies": [
+        {
+         "id": "ask",
+         "label": "\"I'm going to ask her about it.\"",
+         "tone": "brave",
+         "end": "ask",
+         "told": "both-in-a-room"
         },
         {
-         "id": "leave",
-         "label": "\"You sort it. It's your fountain.\"",
-         "tone": "cold",
+         "id": "let",
+         "label": "\"All right. I'll keep out of it.\"",
+         "tone": "calm",
          "end": "leave",
          "told": "your-fountain"
         }
@@ -124,64 +160,36 @@
       }
      },
      "ends": {
-      "meet": [
+      "ask": [
        {
-        "text": "A café, three teas, nobody drinking theirs. It takes an hour. Your agent goes very red twice.",
+        "text": "\"Course,\" he says. \"No. Course you are.\" Then he rings back. \"How's the other knee?\" he says.",
         "npc": [
          {
-          "slot": "reporter",
-          "respect": 5
-         },
-         {
           "slot": "agent",
-          "grudge": 2
+          "bond": -3
          }
         ],
         "arc": {
          "set": {
-          "path": "meet"
+          "path": "ask"
          }
-        },
-        "cutscene": "cs-physio-room"
-       }
-      ],
-      "cover": [
-       {
-        "text": "You ring her. She listens to the whole thing and then says, \"Right,\" in a voice you haven't heard before.",
-        "npc": [
-         {
-          "slot": "reporter",
-          "bond": -6,
-          "grudge": 4
-         },
-         {
-          "slot": "agent",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "cover"
-         }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ],
       "leave": [
        {
-        "text": "You put the phone down on him. Then you lie awake.",
+        "text": "\"Good lad,\" he says. He's going to hang up, and then he doesn't. \"It was a good party, though,\" he says. \"Wasn't it?\"",
         "npc": [
          {
           "slot": "agent",
-          "grudge": 3
+          "bond": 2
          }
         ],
         "arc": {
          "set": {
           "path": "leave"
          }
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ]
      }
@@ -199,30 +207,23 @@
      }
     ]
    },
-   "hint": "The reporter has an invoice from your agent's party",
+   "hint": "Your agent's ringing about your knee",
    "cutscene": "cs-drive-call"
   },
   {
-   "id": "rag-2-after",
-   "title": "A season on",
+   "id": "rag-1b-bill",
+   "title": "Who pays for guests?",
    "stage": "3d",
-   "after": {
-    "beat": "rag-1-invoice",
-    "seasons": [
-     1,
-     1
-    ]
-   },
-   "n": 2,
+   "n": 1,
    "event": {
-    "id": "arc-rag-2-after",
-    "title": "A season on",
-    "category": "life",
-    "place": "club:car-park",
+    "id": "rag-1b-bill",
+    "title": "Who pays for guests?",
+    "category": "media",
+    "place": "town:cafe",
     "size": "small",
-    "rarity": "callback",
+    "rarity": "common",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "reporter",
     "trigger": {
      "when": [
@@ -231,101 +232,132 @@
      ]
     },
     "setup": [
-     "A season on. You see them both in the car park at the same game, at the same time, and they both see you.",
-     "{if told(both-in-a-room)}Your agent's text that morning: \"You got us in a room. Mostly worked.\"{/if}",
-     "{if told(tell-her-nothing)}Your agent's text that morning: \"You told her it was nothing. Good lad.\"{/if}",
-     "{if told(your-fountain)}Your agent's text that morning: \"My fountain, you said. Fair.\"{/if}"
+     "{if arc.path=='ask'}The café. {reporter.short}'s got there first, and she's got the bill out on the table. She turns it round for you.{/if}",
+     "{if arc.path=='leave'}You're having a coffee, and {reporter.short} sits down on the other side of it. She's got the bill with her. She turns it round for you.{/if}",
+     "{if told(arc-the-agents-party:asked-his-mum)}It says FLOWERS. It says ICE. It says SWAN, and that's been crossed out.{/if}{if !told(arc-the-agents-party:asked-his-mum)}It says FLOWERS. It says ICE. It says FOUNTAIN, EXTRA CLEAN.{/if}",
+     "It says GUESTS, 280, TILL ELEVEN."
     ],
-    "choices": [
-     {
-      "id": "both",
-      "label": "Walk over to both of them.",
-      "tone": "brave",
-      "outcomes": [
-       {
-        "if": "arc.path=='meet'",
-        "text": "She says something and he laughs, a real one. They've sorted it out.",
-        "npc": [
-         {
-          "slot": "reporter",
-          "bond": 4
-         },
-         {
-          "slot": "agent",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "both-friends"
+    "talk": {
+     "start": "r1",
+     "nodes": {
+      "r1": {
+       "who": "reporter",
+       "say": [
+        "{if told(arc-the-reporters-patch:not-my-name)}\"I'm not counting to five again,\" she says.{/if}{if told(arc-the-reporters-patch:my-name)}\"I'm not after your name this time,\" she says.{/if}",
+        "{if told(arc-the-reporters-patch:cant-sorry)}\"I know. You can't talk about it,\" she says.{/if} \"But who PAYS for guests? What's he up to? Who are they?\""
+       ],
+       "replies": [
+        {
+         "id": "went",
+         "label": "\"They all went home at eleven.\"",
+         "tone": "calm",
+         "goto": "r2"
+        },
+        {
+         "id": "ask",
+         "label": "\"You'd have to ask him.\"",
+         "tone": "lie",
+         "end": "crook"
         }
-       },
+       ]
+      },
+      "r2": {
+       "who": "reporter",
+       "say": [
+        "\"That's what I'm saying,\" she says. \"It's like they were on a shift.\" She's writing it down. Then she's not writing it down. \"Oh,\" she says. \"Oh, no.\""
+       ],
+       "replies": [
+        {
+         "id": "dont",
+         "label": "\"Don't print that.\"",
+         "tone": "kind",
+         "end": "kill"
+        },
+        {
+         "id": "crook",
+         "label": "\"He'd sooner be a crook.\"",
+         "tone": "reckless",
+         "end": "crook"
+        },
+        {
+         "id": "print",
+         "label": "\"Well, that's your story.\"",
+         "tone": "cold",
+         "end": "print"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "kill": [
        {
-        "text": "He goes back to his car. A week later he tells you he's retiring.",
+        "text": "She folds it up very small. She'd had nine days on that. On the Friday the back page is a duck. It's got on to the pitch at the under-twelves.",
         "npc": [
          {
-          "slot": "agent",
-          "bond": -4,
-          "grudge": 4
+          "slot": "reporter",
+          "bond": -3,
+          "respect": 7
          },
          {
-          "slot": "reporter",
-          "respect": 2
+          "slot": "agent",
+          "bond": 4
          }
         ],
         "arc": {
-         "end": "the-agent-goes"
+         "set": {
+          "mid": "killed"
+         }
         }
        }
-      ]
-     },
-     {
-      "id": "him",
-      "label": "Go to your agent.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "crook": [
        {
-        "if": "arc.path=='cover' || arc.path=='leave'",
-        "text": "He's very pleased with himself. The story never ran.",
+        "text": "She looks at the bill for a long time. On the Friday it says THE PARTY: QUESTIONS. It's a whole page of questions. He rings you up to read it to you. He does all the voices.",
+        "effects": {
+         "reputation": -3
+        },
         "npc": [
          {
           "slot": "agent",
-          "bond": 2
+          "bond": 10
          },
          {
           "slot": "reporter",
-          "grudge": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "reporter",
-          "tag": "story-never-ran",
-          "strength": 2
+          "bond": -2,
+          "respect": -2
          }
         ],
         "arc": {
-         "end": "story-spiked"
+         "set": {
+          "mid": "crook"
+         }
         }
-       },
+       }
+      ],
+      "print": [
        {
-        "text": "He shakes your hand and says she's all right, for a reporter.",
+        "text": "It's in on the Friday, in the bottom corner. HE PAID FOR HIS PARTY GUESTS. It's only small. Everybody's seen it. He doesn't ring you on the Friday, and he doesn't ring you on the Saturday.",
         "npc": [
          {
           "slot": "reporter",
-          "bond": 2
+          "bond": 4
          },
          {
           "slot": "agent",
-          "bond": 2
+          "bond": -8,
+          "grudge": 6
          }
         ],
         "arc": {
-         "end": "both-friends"
+         "set": {
+          "mid": "printed"
+         }
         }
        }
       ]
      }
-    ],
+    },
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -338,7 +370,313 @@
      }
     ]
    },
-   "hint": "A season on, the reporter and your agent"
+   "hint": "The reporter's got a bit of paper to show you",
+   "after": {
+    "beat": "rag-1-invoice",
+    "weeks": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "rag-2-after",
+   "title": "The fourteenth",
+   "stage": "3d",
+   "after": {
+    "beat": "rag-1b-bill",
+    "weeks": [
+     1,
+     4
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-rag-2-after",
+    "title": "The fourteenth",
+    "category": "life",
+    "place": "club:car-park",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "agent",
+    "trigger": {
+     "when": [
+      "arrive:training",
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "{agent.short}'s sat in his car, outside the training ground. He winds the window down. He's got a sandwich, and he's not opened it."
+    ],
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "reporter",
+      "pick": "reporter"
+     },
+     {
+      "slot": "agent",
+      "pick": "agent"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.mid=='printed'",
+      "then": "p1",
+      "else": "z1"
+     },
+     "nodes": {
+      "z1": {
+       "who": "agent",
+       "say": [
+        "{if arc.mid=='killed'}\"She's not printed it,\" he says. \"She had a duck. What did you say to her?\"{/if}{if arc.mid=='crook'}\"She's still got me down as a crook,\" he says. He's cut it out. \"What did you say to her?\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "lie",
+         "label": "\"I said you were a right crook.\"",
+         "tone": "lie",
+         "end": "lie"
+        },
+        {
+         "id": "know",
+         "label": "\"I know about the guests, mate.\"",
+         "tone": "honest",
+         "goto": "z2"
+        },
+        {
+         "id": "work",
+         "label": "\"Is this about my contract?\"",
+         "tone": "cold",
+         "end": "work"
+        }
+       ]
+      },
+      "z2": {
+       "who": "agent",
+       "say": [
+        "He looks at the sandwich. \"I asked twenty,\" he says. \"Proper ones. On a card.\""
+       ],
+       "replies": [
+        {
+         "id": "came",
+         "label": "\"How many came?\"",
+         "tone": "kind",
+         "goto": "z3"
+        },
+        {
+         "id": "twenty",
+         "label": "\"Twenty's a lot.\"",
+         "tone": "honest",
+         "goto": "z3"
+        }
+       ]
+      },
+      "z3": {
+       "who": "agent",
+       "say": [
+        "\"Well, you did,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "buffet",
+         "label": "\"It was a good buffet.\"",
+         "tone": "kind",
+         "end": "buffet"
+        },
+        {
+         "id": "mum",
+         "label": "\"And your mum.\"",
+         "tone": "humble",
+         "end": "mum"
+        },
+        {
+         "id": "quiet",
+         "label": "Say nothing.",
+         "silent": true,
+         "end": "quiet"
+        }
+       ]
+      },
+      "p1": {
+       "who": "agent",
+       "say": [
+        "\"Did you see it?\" he says. \"It was only small. You'd have to be looking for it.\" There's a lad going past with his bag. \"All right, mate?\" says {agent.short}. The lad's never seen him before."
+       ],
+       "replies": [
+        {
+         "id": "came",
+         "label": "\"I came, didn't I?\"",
+         "tone": "kind",
+         "end": "came"
+        },
+        {
+         "id": "why",
+         "label": "\"Why did you not just ask people?\"",
+         "tone": "honest",
+         "goto": "p2"
+        },
+        {
+         "id": "sorry",
+         "label": "\"That was me. I told her.\"",
+         "tone": "humble",
+         "end": "told"
+        }
+       ]
+      },
+      "p2": {
+       "who": "agent",
+       "say": [
+        "\"I did,\" he says. \"I asked twenty.\""
+       ],
+       "replies": [
+        {
+         "id": "came",
+         "label": "\"Well, I came.\"",
+         "tone": "kind",
+         "end": "came"
+        },
+        {
+         "id": "sorry",
+         "label": "\"It was me who told her.\"",
+         "tone": "humble",
+         "end": "told"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "lie": [
+       {
+        "text": "\"Did you?\" he says. He's made up. \"Did you really? What did she say?\" He makes you tell him it twice. He gives you half of the sandwich.",
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": 7
+         }
+        ],
+        "arc": {
+         "end": "story-spiked"
+        }
+       }
+      ],
+      "work": [
+       {
+        "text": "\"Yeah,\" he says. \"No. Yeah, that's what it is.\" He's not got any papers with him. He's only got the sandwich.",
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "end": "story-spiked"
+        }
+       }
+      ],
+      "buffet": [
+       {
+        "text": "\"It was, wasn't it?\" he says. \"I had them do the little ones.\" He opens the sandwich. \"What are you doing on the fourteenth?\" You're not doing anything on the fourteenth. \"No,\" he says. \"No, me neither.\"",
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": 10,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "agent",
+          "tag": "knows-about-the-guests",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "both-friends"
+        }
+       }
+      ],
+      "mum": [
+       {
+        "text": "\"She'd come to anything,\" he says. \"She came to my verruca.\" He does the window up. Then he does it down again, and he gives you half of the sandwich.",
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": 9,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "agent",
+          "tag": "knows-about-the-guests",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "both-friends"
+        }
+       }
+      ],
+      "quiet": [
+       {
+        "text": "He puts the radio on. It's the traffic. You have half of the sandwich each. There's a tailback at junction nine.",
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": 8,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "agent",
+          "tag": "knows-about-the-guests",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "both-friends"
+        }
+       }
+      ],
+      "came": [
+       {
+        "text": "\"You did,\" he says. \"Yeah. You did.\" He's still got the bill for it. You were the only one who wasn't on it.",
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": 9,
+          "grudge": -4
+         }
+        ],
+        "arc": {
+         "end": "the-agent-goes"
+        }
+       }
+      ],
+      "told": [
+       {
+        "text": "He opens the sandwich, and he has a look in it, and he shuts it again. \"You were on the twenty,\" he says.",
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": -4,
+          "respect": 5
+         }
+        ],
+        "arc": {
+         "end": "the-agent-goes"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "hint": "Your agent's sat in his car outside"
   }
  ]
 }

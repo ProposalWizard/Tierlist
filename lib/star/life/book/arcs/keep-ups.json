@@ -1,8 +1,8 @@
 {
  "id": "arc-keep-ups",
- "title": "Bet you can't do fifty",
+ "title": "Which one's your peg?",
  "owner": "kidfan",
- "summary": "At the club's open training day, a girl with a ball under her arm bets you can't do fifty keep-ups. She can do sixty. A season on, she's back.",
+ "summary": "It's open day, and there's a little girl at the rail with a ball under her arm. She can do sixty-two keep-ups. How many can you do? If she wins, she wants your peg. If you win, you can have her brother.",
  "size": "small",
  "about": {
   "who": [
@@ -29,32 +29,33 @@
   }
  ],
  "vars": {
-  "path": "none"
+  "path": "none",
+  "last": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "keepy-rivals",
-   "title": "Keepy rivals",
-   "text": "A kid beat you at keep-ups in front of a crowd. Every open day since, she's beaten you again."
+   "title": "{if arc.last=='good'}The hook on the back of the door{/if}{if !arc.last=='good'}Ninety-one{/if}",
+   "text": "{if arc.last=='good'}Your peg's got a girl's name on it. You've got a hook. Nobody's ever offered to swap.{/if}{if !arc.last=='good'}{kidfan.name} can do ninety-one. She'll tell you she's not telling you.{/if}"
   },
   {
    "id": "you-won-once",
-   "title": "You won once",
-   "text": "You beat a ten-year-old at keep-ups and you never let her forget it."
+   "title": "It's windy, my side",
+   "text": "You beat a little girl at keep-ups. {if arc.last=='wave'}You didn't give her another go.{/if}{if !arc.last=='wave'}She's at the rail most mornings. She's got the boots going nicely.{/if}"
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "kup-1-bet",
-   "title": "Open training day",
+   "title": "You can have my brother",
    "stage": "screen",
    "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-kup-1-bet",
-    "title": "Open training day",
+    "title": "You can have my brother",
     "category": "fans",
     "place": "compound:pitch-1",
     "size": "small",
@@ -71,8 +72,8 @@
      ]
     },
     "setup": [
-     "Open training day. There are four hundred kids on the side of the pitch. One of them, {kidfan.name}, has a ball under her arm and is staring at you.",
-     "{if mem(kidfan,'gave-her-the-birthday-shirt')}She's wearing the shirt you gave her on her birthday. It's a bit smaller on her now.{/if}"
+     "It's open day. There's about four hundred kids along the rail, and they're all waving. {kidfan.name} isn't. She's got a ball under her arm, and she's looking at your feet.",
+     "{if mem(kidfan,'gave-her-the-birthday-shirt')}She's got the shirt on, the one off her birthday. It's a bit short on her now.{/if}"
     ],
     "talk": {
      "start": "k1",
@@ -80,36 +81,89 @@
       "k1": {
        "who": "kidfan",
        "say": [
-        "\"Bet you can't do fifty keep-ups. I can do sixty-two. Mum filmed it.\""
+        "\"How many can you do?\" she says. \"Keep-ups. I can do sixty-two. What d'you want if you win?\""
        ],
        "replies": [
         {
-         "id": "on",
-         "label": "\"You're on.\"",
+         "id": "have",
+         "label": "\"What have you got?\"",
          "tone": "confident",
-         "goto": "play",
+         "goto": "k2",
          "told": "on"
         },
         {
          "id": "show",
-         "label": "\"Show me sixty-two first.\"",
+         "label": "\"Go on. Show me sixty-two.\"",
          "tone": "kind",
-         "goto": "play",
+         "goto": "k3",
          "told": "show-me"
         },
         {
          "id": "no",
-         "label": "\"I'm not allowed. Insurance.\"",
+         "label": "\"I'm not allowed. It's the insurance.\"",
          "tone": "lie",
          "end": "ducked",
          "told": "insure"
+        }
+       ]
+      },
+      "k2": {
+       "who": "kidfan",
+       "say": [
+        "\"My brother,\" she says. He's next to her. He's about four, and he's got a snail. \"If I win, I want your peg.\""
+       ],
+       "replies": [
+        {
+         "id": "on",
+         "label": "\"All right. You're on.\"",
+         "tone": "confident",
+         "goto": "play"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "end": "ducked",
-         "told": "quiet"
+         "id": "want",
+         "label": "\"I don't want your brother.\"",
+         "tone": "honest",
+         "goto": "k4"
+        }
+       ]
+      },
+      "k3": {
+       "who": "kidfan",
+       "say": [
+        "\"No,\" she says. \"I'll be tired, then. You go first. If I win I get your peg. If you win you can have my brother.\""
+       ],
+       "replies": [
+        {
+         "id": "on",
+         "label": "\"All right. You're on.\"",
+         "tone": "confident",
+         "goto": "play"
+        },
+        {
+         "id": "want",
+         "label": "\"I don't want your brother.\"",
+         "tone": "honest",
+         "goto": "k4"
+        }
+       ]
+      },
+      "k4": {
+       "who": "kidfan",
+       "say": [
+        "\"Nobody does,\" she says."
+       ],
+       "replies": [
+        {
+         "id": "on",
+         "label": "\"Go on, then. Give us the ball.\"",
+         "tone": "kind",
+         "goto": "play"
+        },
+        {
+         "id": "no",
+         "label": "\"I've got to go in.\"",
+         "tone": "cold",
+         "end": "ducked"
         }
        ]
       },
@@ -117,7 +171,7 @@
        "activity": {
         "mode": "two-touch",
         "name": "Keep-ups",
-        "intro": "Keep it up as long as you can, then she goes. Four hundred kids are counting.",
+        "intro": "You go, and then she goes. Four hundred kids are counting. Her brother's counting as well, but he can only do up to five.",
         "dials": {
          "target": 50,
          "opponent": {
@@ -149,12 +203,32 @@
       "k-won": {
        "who": "kidfan",
        "say": [
-        "She folds her arms. \"I want a rematch next year. I'll be older.\""
+        "\"You got {activity.score},\" she says. \"I got {activity.oppScore}. It's windy, my side.\" She has a think. Then she gets hold of her brother, and she gives you his hand. It's sticky."
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Next year.\"",
+         "label": "\"You can keep him.\"",
+         "tone": "kind",
+         "goto": "k5"
+        },
+        {
+         "id": "snail",
+         "label": "\"Does the snail come with him?\"",
+         "tone": "confident",
+         "end": "won"
+        }
+       ]
+      },
+      "k5": {
+       "who": "kidfan",
+       "say": [
+        "\"No,\" she says. \"You won him.\""
+       ],
+       "replies": [
+        {
+         "id": "ok",
+         "label": "\"Right. Come on, then, you.\"",
          "tone": "kind",
          "end": "won"
         }
@@ -163,13 +237,33 @@
       "k-lost": {
        "who": "kidfan",
        "say": [
-        "Four hundred kids chant her name. She does a little bow."
+        "\"I got {activity.oppScore},\" she says. \"You got {activity.score}.\" She's not even out of breath. \"Which one's your peg?\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "Bow back.",
-         "tone": "humble",
+         "label": "Show her.",
+         "tone": "kind",
+         "end": "lost"
+        },
+        {
+         "id": "best",
+         "label": "\"What do I get changed on?\"",
+         "tone": "honest",
+         "goto": "k6"
+        }
+       ]
+      },
+      "k6": {
+       "who": "kidfan",
+       "say": [
+        "She has a think. \"There's the floor,\" she says."
+       ],
+       "replies": [
+        {
+         "id": "ok",
+         "label": "Show her your peg.",
+         "tone": "kind",
          "end": "lost"
         }
        ]
@@ -177,13 +271,13 @@
       "k-drop": {
        "who": "kidfan",
        "say": [
-        "You drop it on six. Four hundred kids go \"Ohhhh.\""
+        "\"You've got to finish,\" she says. \"You can't just stop. That's losing. Which one's your peg?\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"That was practice.\"",
-         "tone": "confident",
+         "label": "Show her.",
+         "tone": "humble",
          "end": "lost"
         }
        ]
@@ -192,21 +286,22 @@
      "ends": {
       "won": [
        {
-        "text": "You do seventy-one. She does sixty-eight, and blames the wind.",
+        "text": "You have him till ten past twelve. He does the press conference with you. Somebody asks about the weekend. \"I've got a snail,\" he says. It's the only bit they use.",
         "effects": {
-         "fans": 2
+         "fans": 3,
+         "energy": -2
         },
         "npc": [
          {
           "slot": "kidfan",
-          "bond": 6,
+          "bond": 5,
           "respect": 6
          }
         ],
         "remember": [
          {
           "slot": "kidfan",
-          "tag": "beat-me-at-keep-ups",
+          "tag": "won-my-brother",
           "strength": 2
          }
         ],
@@ -219,10 +314,10 @@
       ],
       "lost": [
        {
-        "text": "Her mum's video gets more views than the club's own channel has ever had.",
+        "text": "There's a bit of paper stuck over your name. It's got hers on it, in purple, and a horse. The kit man's found her a towel. He says it looks better. You get changed next to the bins.",
         "effects": {
          "fans": 3,
-         "fame": 2
+         "boss": -1
         },
         "npc": [
          {
@@ -234,7 +329,7 @@
         "remember": [
          {
           "slot": "kidfan",
-          "tag": "lost-to-me-at-keep-ups",
+          "tag": "lost-his-peg-to-me",
           "strength": 3
          }
         ],
@@ -247,9 +342,9 @@
       ],
       "ducked": [
        {
-        "text": "\"Insurance,\" she says, very loudly, to everyone.",
+        "text": "\"What's insurance?\" says her brother. \"It's when you can't do any,\" she says. You can hear it going all the way down the rail.",
         "effects": {
-         "fans": -1
+         "fans": -2
         },
         "npc": [
          {
@@ -260,7 +355,7 @@
         ],
         "arc": {
          "set": {
-          "path": "lost"
+          "path": "ducked"
          }
         },
         "snub": "kidfan"
@@ -277,29 +372,29 @@
      }
     ]
    },
-   "hint": "A young fan has a challenge"
+   "hint": "There's a girl at the rail with a ball"
   },
   {
    "id": "kup-2-back",
-   "title": "She's back",
-   "stage": "3d",
+   "title": "I'm not telling you",
+   "stage": "screen",
    "after": {
     "beat": "kup-1-bet",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     16,
+     30
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-kup-2-back",
-    "title": "She's back",
+    "title": "I'm not telling you",
     "category": "fans",
     "place": "compound:pitch-1",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "kidfan",
     "trigger": {
      "when": [
@@ -307,108 +402,348 @@
      ]
     },
     "setup": [
-     "A season on, the open day. {kidfan.short} is at the front with a ball and a sign: \"REMATCH.\"",
-     "{if told(on)}\"You said you were on. Still on?\"{/if}{if told(show-me)}\"It's ninety now. Want to see?\"{/if}{if told(insure)}\"Sorted your insurance yet?\"{/if}{if told(quiet)}\"Say something this time!\"{/if}"
+     "There's another open day. {kidfan.short}'s at the rail. She's been there since seven. She's got proper boots on, and she's done something to her hair.",
+     "{if arc.path=='lost'}Her bit of paper's still on your peg. The kit man won't let you take it down.{/if}{if arc.path=='won'}Her brother's with her. \"Is that him?\" he says. \"Is that my one?\"{/if}"
     ],
-    "choices": [
-     {
-      "id": "go",
-      "label": "Go over.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='lost'",
-        "text": "She does ninety. You do forty and fall over. She tells everyone you let her win, and you let her tell them.",
-        "effects": {
-         "fans": 3
-        },
-        "npc": [
-         {
-          "slot": "kidfan",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "keepy-rivals"
-        },
-        "cutscene": "cs-handshake"
-       },
-       {
-        "text": "You win again, by four. She writes your number on her hand and says \"next year\", like it's a threat.",
-        "effects": {
-         "fans": 2
-        },
-        "npc": [
-         {
-          "slot": "kidfan",
-          "bond": 4,
-          "respect": 4
-         }
-        ],
-        "arc": {
-         "end": "you-won-once"
-        },
-        "cutscene": "cs-handshake"
-       }
-      ]
-     },
-     {
-      "id": "wave",
-      "label": "Wave and point at the sign.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='won'",
-        "text": "You said next year. She holds the sign up until you're in the tunnel, then does her keep-ups on her own.",
-        "npc": [
-         {
-          "slot": "kidfan",
-          "bond": -4,
-          "respect": -2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "kidfan",
-          "tag": "waved-off-my-rematch",
-          "strength": 2
-         }
-        ],
-        "snub": "kidfan",
-        "arc": {
-         "end": "keepy-rivals"
-        }
-       },
-       {
-        "text": "She does them on her own at the front, and the kids count her.",
-        "effects": {
-         "fans": 2
-        },
-        "npc": [
-         {
-          "slot": "kidfan",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "keepy-rivals"
-        },
-        "cutscene": "cs-drive-past"
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "kidfan",
       "pick": "kidfan"
      }
-    ]
+    ],
+    "talk": {
+     "start": "b1",
+     "nodes": {
+      "b1": {
+       "who": "kidfan",
+       "say": [
+        "{if told(insure)}\"Have you got your insurance?\" she says.{/if} \"I've got a new number. I'm not telling you it. It's ninety-one.\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Same as last time?\"",
+         "tone": "confident",
+         "goto": "b2",
+         "requires": [
+          "!arc.path=='ducked'"
+         ]
+        },
+        {
+         "id": "go2",
+         "label": "\"Go on, then. I'll have a go.\"",
+         "tone": "humble",
+         "goto": "play2",
+         "requires": [
+          "arc.path=='ducked'"
+         ]
+        },
+        {
+         "id": "wave",
+         "label": "\"I've got to go in.\"",
+         "tone": "cold",
+         "end": "wave"
+        }
+       ]
+      },
+      "b2": {
+       "who": "kidfan",
+       "say": [
+        "\"No,\" she says. \"If I win I get your peg for GOOD. If you win you get my brother, and he's got nits.\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Right. Give us the ball.\"",
+         "tone": "confident",
+         "goto": "play2"
+        },
+        {
+         "id": "nits",
+         "label": "\"He's got nits?\"",
+         "tone": "honest",
+         "goto": "b3"
+        }
+       ]
+      },
+      "b3": {
+       "who": "kidfan",
+       "say": [
+        "\"Not any more,\" she says. \"I have.\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Give us the ball.\"",
+         "tone": "kind",
+         "goto": "play2"
+        },
+        {
+         "id": "wave",
+         "label": "\"I've got to go in.\"",
+         "tone": "cold",
+         "end": "wave"
+        }
+       ]
+      },
+      "play2": {
+       "activity": {
+        "mode": "two-touch",
+        "name": "Keep-ups, again",
+        "intro": "You go, and then she goes. The whole rail's counting. Her brother can do up to twelve now.",
+        "dials": {
+         "target": 50,
+         "opponent": {
+          "slot": "kidfan"
+         }
+        },
+        "score": "keep-ups, against hers",
+        "canAbandon": true,
+        "fallback": null,
+        "cost": {
+         "energy": -2
+        }
+       },
+       "result": [
+        [
+         "activity.abandoned",
+         "w-stop"
+        ],
+        [
+         "activity.won",
+         "w-won"
+        ],
+        [
+         "",
+         "w-lost"
+        ]
+       ]
+      },
+      "w-won": {
+       "who": "kidfan",
+       "say": [
+        "\"That's {activity.score},\" she says. \"I got {activity.oppScore}.\" She doesn't say it's windy. She's looking at her boots. \"They're too new,\" she says."
+       ],
+       "replies": [
+        {
+         "id": "again",
+         "label": "\"D'you want another go?\"",
+         "tone": "kind",
+         "end": "again"
+        },
+        {
+         "id": "peg",
+         "label": "\"Do you want to see my peg, anyway?\"",
+         "tone": "kind",
+         "end": "peg"
+        },
+        {
+         "id": "well",
+         "label": "\"Unlucky.\"",
+         "tone": "calm",
+         "end": "beat"
+        }
+       ]
+      },
+      "w-lost": {
+       "who": "kidfan",
+       "say": [
+        "\"{activity.oppScore},\" she says. \"You got {activity.score}. That's for GOOD, that peg.\" She's written it down. You've got to sign it."
+       ],
+       "replies": [
+        {
+         "id": "sign",
+         "label": "Sign it.",
+         "tone": "kind",
+         "end": "good"
+        },
+        {
+         "id": "gaffer",
+         "label": "\"I'll have to ask the gaffer.\"",
+         "tone": "honest",
+         "end": "good"
+        }
+       ]
+      },
+      "w-stop": {
+       "who": "kidfan",
+       "say": [
+        "\"That's losing,\" she says. \"You know it is. I told you last time.\""
+       ],
+       "replies": [
+        {
+         "id": "sign",
+         "label": "\"Yeah. Go on, then.\"",
+         "tone": "humble",
+         "end": "good"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "again": [
+       {
+        "text": "You're there till they lock the gates. She gets it, in the end. You drop one, or it slips. \"Did you do that on purpose?\" she says. You tell her it's windy, your side.",
+        "effects": {
+         "energy": -5,
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 10,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "stayed-till-they-locked-the-gates",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "again"
+         },
+         "end": "keepy-rivals"
+        }
+       }
+      ],
+      "peg": [
+       {
+        "text": "She sits on it for a bit, with her legs swinging. She smells your boots. \"It's quite small,\" she says.",
+        "effects": {
+         "boss": -1,
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 8
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "peg"
+         },
+         "end": "you-won-once"
+        }
+       }
+      ],
+      "beat": [
+       {
+        "text": "\"I'm not unlucky,\" she says. \"I've got nits.\" She goes home with the ball up her jumper. She's back at the rail the next morning, and it isn't even open day.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 2,
+          "respect": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "beat"
+         },
+         "end": "you-won-once"
+        }
+       }
+      ],
+      "good": [
+       {
+        "text": "It's got her name on it now, on a proper brass plate. The kit man's paid for it. You've got a hook on the back of the door.",
+        "effects": {
+         "fans": 3,
+         "team": 2,
+         "boss": -1
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 8,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "good"
+         },
+         "end": "keepy-rivals"
+        }
+       }
+      ],
+      "wave": [
+       {
+        "if": "arc.path=='won'",
+        "text": "She does it on her own. You can hear them counting through the window. It goes past ninety-one, and it doesn't stop. \"He's still MINE, then,\" you can hear her brother saying.",
+        "effects": {
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -4,
+          "respect": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "wave"
+         },
+         "end": "you-won-once"
+        },
+        "snub": "kidfan"
+       },
+       {
+        "if": "arc.path=='ducked'",
+        "text": "She does it on her own. You can hear them counting through the window. It goes past ninety-one, and it doesn't stop.",
+        "effects": {
+         "fans": -2
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -3,
+          "respect": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "wave"
+         },
+         "end": "keepy-rivals"
+        },
+        "snub": "kidfan",
+        "snubTwice": "\"That's him,\" says her brother. \"He's the one who can't do any.\""
+       },
+       {
+        "text": "She does it on her own. You can hear them counting through the window. It goes past ninety-one, and it doesn't stop. Somebody in the dressing room starts counting as well.",
+        "effects": {
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -3,
+          "respect": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "wave"
+         },
+         "end": "keepy-rivals"
+        },
+        "snub": "kidfan"
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, the open day"
+   "hint": "She's back at the rail",
+   "gameScreen": "game"
   }
  ]
 }

@@ -1,8 +1,8 @@
 {
  "id": "arc-the-quiz-night",
- "title": "Quiz night",
+ "title": "Don't look round",
  "owner": "pal",
- "summary": "Your old school mate drags you to the pub quiz. You're the footballer, so everyone expects you to get the football round. You don't know any of it. He has his phone under the table. A season on, the quiz again.",
+ "summary": "It's the pub quiz, and it's the football round. Everybody's looking at you. You don't know any of them. Your old mate's got his phone under the table and a new shirt on, and he'd like you not to look at table six.",
  "size": "small",
  "about": {
   "who": [
@@ -30,19 +30,20 @@
  ],
  "vars": {
   "path": "none",
-  "deep": "none"
+  "deep": "none",
+  "glue": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-trophy",
-   "title": "The trophy",
-   "text": "You won the pub quiz with your old mate on the strength of a question about your own goal. The trophy is a toilet seat. It's in his downstairs loo."
+   "title": "Five eleven",
+   "text": "You came last in the pub quiz, and you got a toilet seat. {if arc.glue=='him'}{pal.short} ate the glue. It's down there as his specialist subject.{/if}{if !arc.glue=='him'}Everybody thinks you ate glue. You still get it in the post.{/if}"
   },
   {
    "id": "the-cheats",
-   "title": "The cheats",
-   "text": "You and your old mate were banned from the pub quiz for his phone. You still go and stand at the bar and shout answers."
+   "title": "Table four",
+   "text": "You got thrown out of a pub quiz for a phone. {if arc.glue=='him'}{pal.short} ate the glue. Carol's got him to admit to a ruler.{/if}{if !arc.glue=='him'}Everybody thinks you ate glue. You still get it in the post.{/if}"
   }
  ],
  "promises": {},
@@ -56,153 +57,6 @@
     "id": "arc-qzn-1-quiz",
     "title": "The football round",
     "category": "family",
-    "place": "training:corridor",
-    "size": "small",
-    "rarity": "common",
-    "template": "talk-scene",
-    "screen": "telltale",
-    "speaker": "pal",
-    "trigger": {
-     "when": [
-      "home:evening"
-     ]
-    },
-    "setup": [
-     "The pub quiz. {pal.name} has called your team \"Two Men One Ball\". The football round comes up and every table turns round to watch you. You don't know a single answer."
-    ],
-    "talk": {
-     "start": "p1",
-     "nodes": {
-      "p1": {
-       "who": "pal",
-       "say": [
-        "Under the table, {pal.short} has his phone out. \"I've got them all. Just write them down.\"",
-        "The quizmaster is walking round the tables. He threw a team out for phones last month."
-       ],
-       "replies": [
-        {
-         "id": "write",
-         "label": "Write them down.",
-         "tone": "reckless",
-         "end": "cheat"
-        },
-        {
-         "id": "own",
-         "label": "One of them is about you. You know that one.",
-         "tone": "confident",
-         "end": "own"
-        },
-        {
-         "id": "no",
-         "label": "\"Put it away. We'll guess.\"",
-         "tone": "honest",
-         "end": "guess"
-        }
-       ]
-      }
-     },
-     "ends": {
-      "guess": [
-       {
-        "text": "You get two out of ten. One of them's a question about your own debut and you get it wrong. The pub enjoys that more than anything.",
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "honest"
-         }
-        }
-       }
-      ],
-      "cheat": [
-       {
-        "text": "Ten out of ten. The quizmaster saw the phone. You're banned. {pal.short} says it was worth it.",
-        "effects": {
-         "fans": -1
-        },
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "pal",
-          "tag": "got-us-banned-from-the-quiz",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "cheat"
-         }
-        },
-        "harm": {
-         "kind": "loss",
-         "clue": "qzn-1-quiz"
-        }
-       }
-      ],
-      "own": [
-       {
-        "text": "\"Who scored the winner in the cup on the fourteenth?\" You write your own name. You win by one point. The trophy is a toilet seat painted gold.",
-        "effects": {
-         "fans": 2
-        },
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "pal",
-          "tag": "won-the-quiz-with-me",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "won"
-         }
-        }
-       }
-      ]
-     }
-    },
-    "choices": [],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "pal",
-      "pick": "pal"
-     }
-    ]
-   },
-   "hint": "Your old mate has plans for Thursday",
-   "cutscene": "cs-pub-corner"
-  },
-  {
-   "id": "qzn-1d-deep",
-   "title": "The quizmaster",
-   "stage": "3d",
-   "after": {
-    "beat": "qzn-1-quiz",
-    "weeks": [
-     2,
-     6
-    ]
-   },
-   "event": {
-    "id": "arc-qzn-1d-deep",
-    "title": "The quizmaster",
-    "category": "family",
     "place": "town:pub",
     "size": "small",
     "rarity": "common",
@@ -215,89 +69,136 @@
      ]
     },
     "setup": [
-     "The quizmaster stops you outside the gents. He's seventy and wears a bow tie. \"I know what your mate did with his phone. I'm not cross. I'm writing a football round next month, and you're going to help me.\""
+     "It's the pub quiz, and it's the football round. Everybody's put their pens down. They're all looking at you. You don't know any of them.",
+     "{pal.name}'s got a new shirt on. You can see where it was folded."
     ],
     "talk": {
-     "start": "a",
+     "start": "p1",
      "nodes": {
-      "a": {
+      "p1": {
        "who": "pal",
        "say": [
-        "He has a pencil behind each ear."
+        "\"I've got all ten,\" he says, out of the side of his mouth. He's got his phone under the table. It's turned his chin blue. \"Just write them down. Don't look round.\""
        ],
        "replies": [
         {
-         "id": "help",
-         "label": "Help him write it.",
-         "tone": "kind",
-         "end": "help"
+         "id": "write",
+         "label": "Write them down.",
+         "tone": "reckless",
+         "end": "cheat"
         },
         {
-         "id": "own",
-         "label": "\"It was my idea. Fine me.\"",
+         "id": "look",
+         "label": "\"Who's behind me?\"",
          "tone": "honest",
-         "end": "own"
+         "goto": "p2"
         },
         {
-         "id": "no",
-         "label": "\"Not me.\"",
-         "tone": "lie",
-         "end": "no"
+         "id": "away",
+         "label": "\"Put it away. We'll guess.\"",
+         "tone": "calm",
+         "end": "guess"
+        }
+       ]
+      },
+      "p2": {
+       "who": "pal",
+       "say": [
+        "\"Nobody,\" he says. He's doing his top button up. \"It's Carol. From school. Don't LOOK. She told everybody I ate glue.\""
+       ],
+       "replies": [
+        {
+         "id": "glue",
+         "label": "\"You did eat glue.\"",
+         "tone": "honest",
+         "goto": "p3"
+        },
+        {
+         "id": "write",
+         "label": "\"Right. Give us the answers.\"",
+         "tone": "kind",
+         "end": "cheat"
+        },
+        {
+         "id": "away",
+         "label": "\"We'll do it properly.\"",
+         "tone": "calm",
+         "end": "guess"
+        }
+       ]
+      },
+      "p3": {
+       "who": "pal",
+       "say": [
+        "\"Once,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "write",
+         "label": "\"Right. Give us the answers.\"",
+         "tone": "kind",
+         "end": "cheat"
+        },
+        {
+         "id": "away",
+         "label": "\"Well, we'll do it properly, then.\"",
+         "tone": "calm",
+         "end": "guess"
         }
        ]
       }
      },
      "ends": {
-      "help": [
+      "cheat": [
        {
-        "text": "You write ten questions with him. Your mate's team gets the lot wrong and he never knows why.",
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "pal",
-          "tag": "sabotaged-my-quiz",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "deep": "help"
-         }
+        "text": "Ten out of ten. \"And that's table four,\" says the quizmaster, into the microphone, \"and their phone.\" Everybody looks round. Carol looks round. You're out on the pavement by ten past nine, the pair of you, and he's left his coat in there.",
+        "effects": {
+         "fans": -2
         },
-        "cutscene": "cs-pub-corner"
-       }
-      ],
-      "own": [
-       {
-        "text": "He fines you a round of drinks.",
         "npc": [
          {
           "slot": "pal",
           "bond": 4
          }
         ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "got-us-thrown-out-of-the-quiz",
+          "strength": 2
+         }
+        ],
         "arc": {
          "set": {
-          "deep": "own"
+          "path": "cheat"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
-      "no": [
+      "guess": [
        {
-        "text": "He smiles, and you know he's going to write about you.",
+        "text": "Number nine's how tall you are. You put six foot. It's five eleven. You tell the quizmaster it's you. \"It's what's on the sheet,\" says the quizmaster. You come last. You get a toilet seat for it. It's been painted gold.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "won-the-toilet-seat-with-me",
+          "strength": 2
+         }
+        ],
         "arc": {
          "set": {
-          "deep": "no"
+          "path": "honest"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -311,29 +212,29 @@
      }
     ]
    },
-   "hint": "The quizmaster has a question for you"
+   "hint": "{pal.short} wants you at the pub quiz",
+   "cutscene": "cs-pub-corner"
   },
   {
-   "id": "qzn-2-again",
-   "title": "Thursday again",
-   "stage": "phone",
+   "id": "qzn-1d-deep",
+   "title": "Ask me one",
+   "stage": "3d",
    "after": {
     "beat": "qzn-1-quiz",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     2,
+     6
     ]
    },
-   "n": 2,
    "event": {
-    "id": "arc-qzn-2-again",
-    "title": "Thursday again",
+    "id": "arc-qzn-1d-deep",
+    "title": "Ask me one",
     "category": "family",
-    "place": "home:sofa",
+    "place": "home:kitchen",
     "size": "small",
-    "rarity": "callback",
-    "template": "text-thread",
-    "screen": "card",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
     "speaker": "pal",
     "trigger": {
      "when": [
@@ -341,110 +242,141 @@
      ]
     },
     "setup": [
-     "A season on. {pal.short}: \"Quiz Thursday. Defending champions. Or banned. Whichever we are.\"",
-     "{if arc.deep=='help'}Your mate still doesn't know why he lost the football round.{/if}"
+     "{pal.short}'s at your kitchen table. {if arc.path=='honest'}He's sat on the toilet seat. {/if}He's got a kid's atlas. It's got a giraffe on the front. \"It's capitals next month,\" he says. \"She knows all the capitals.\""
     ],
-    "choices": [
-     {
-      "id": "go",
-      "label": "\"I'm in.\"",
-      "tone": "kind",
-      "outcomes": [
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "pal",
+       "say": [
+        "\"Go on,\" he says. \"Ask me one. Any one.\""
+       ],
+       "replies": [
+        {
+         "id": "peru",
+         "label": "\"Right. Peru.\"",
+         "tone": "kind",
+         "goto": "b"
+        },
+        {
+         "id": "hello",
+         "label": "\"It was primary school, mate.\"",
+         "tone": "honest",
+         "end": "hello"
+        },
+        {
+         "id": "bed",
+         "label": "\"I've got training tomorrow.\"",
+         "tone": "cold",
+         "end": "bed"
+        }
+       ]
+      },
+      "b": {
+       "who": "pal",
+       "say": [
+        "\"Don't tell me,\" he says. He looks at the ceiling. \"Don't tell me. Is it Peru City?\""
+       ],
+       "replies": [
+        {
+         "id": "lima",
+         "label": "\"It's Lima.\"",
+         "tone": "honest",
+         "goto": "c"
+        },
+        {
+         "id": "more",
+         "label": "\"Close. Do you want another one?\"",
+         "tone": "kind",
+         "end": "learn"
+        }
+       ]
+      },
+      "c": {
+       "who": "pal",
+       "say": [
+        "\"That's a bean,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "more",
+         "label": "\"Right. Mongolia.\"",
+         "tone": "kind",
+         "end": "learn"
+        },
+        {
+         "id": "bed",
+         "label": "\"I'm going to bed.\"",
+         "tone": "calm",
+         "end": "bed"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "learn": [
        {
-        "if": "arc.path=='cheat'",
-        "text": "You stand at the bar, banned, and shout answers to the team next to you. They win. They buy you both a drink.",
+        "text": "He gets Mongolia. He gets most of Africa. It's twenty to two. He goes to sleep on Australia, with his mouth open, and you can't get it out from under him.",
+        "effects": {
+         "energy": -5
+        },
         "npc": [
          {
           "slot": "pal",
-          "bond": 4
+          "bond": 7
          }
         ],
         "remember": [
          {
           "slot": "pal",
-          "tag": "got-us-banned-from-the-quiz",
+          "tag": "did-the-capitals-with-me",
           "strength": 2
          }
         ],
         "arc": {
-         "end": "the-cheats"
-        },
-        "harm": {
-         "kind": "loss",
-         "clue": "qzn-1-quiz"
-        }
-       },
-       {
-        "text": "The football round has a question about you again. You get it right this time. You come second. The toilet seat stays in his loo.",
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 4
+         "set": {
+          "deep": "learn"
          }
-        ],
-        "arc": {
-         "end": "the-trophy"
-        },
-        "book": {
-         "tag": "toilet-seat-trophy",
-         "strength": 1
         }
        }
-      ]
-     },
-     {
-      "id": "no",
-      "label": "\"Can't, mate. Early night.\"",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "hello": [
        {
-        "if": "arc.path=='cheat'",
-        "text": "He goes on his own and stands at the bar shouting answers. Somebody has to.",
+        "text": "\"What was?\" he says. He turns over about six pages at once. He's gone right past the giraffes. He's into the sea.",
         "npc": [
          {
           "slot": "pal",
-          "bond": -2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "pal",
-          "tag": "got-us-banned-from-the-quiz",
-          "strength": 1
+          "bond": 1,
+          "respect": 2
          }
         ],
         "arc": {
-         "end": "the-cheats"
-        },
-        "snub": "pal"
-       },
+         "set": {
+          "deep": "hello"
+         }
+        }
+       }
+      ],
+      "bed": [
        {
-        "text": "He sends a photo: the toilet seat, on a table, with a new team round it.",
+        "text": "You can hear him through the ceiling. \"Budapest,\" he's saying. \"Bucharest.\" There's a bit of a gap. \"Budapest.\"",
         "npc": [
          {
           "slot": "pal",
-          "bond": 3
-         }
-        ],
-        "remember": [
-         {
-          "slot": "pal",
-          "tag": "won-the-quiz-with-me",
-          "strength": 2
+          "bond": -3
          }
         ],
         "arc": {
-         "end": "the-trophy"
-        },
-        "book": {
-         "tag": "toilet-seat-trophy",
-         "strength": 1
-        },
-        "snub": "pal"
+         "set": {
+          "deep": "bed"
+         }
+        }
        }
       ]
      }
-    ],
+    },
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -453,7 +385,214 @@
      }
     ]
    },
-   "hint": "A season on, the quiz"
+   "hint": "{pal.short}'s at your kitchen table with a book"
+  },
+  {
+   "id": "qzn-2-again",
+   "title": "Mongolia",
+   "stage": "phone",
+   "after": {
+    "beat": "qzn-1d-deep",
+    "weeks": [
+     3,
+     5
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-qzn-2-again",
+    "title": "Mongolia",
+    "category": "family",
+    "place": "town:pub",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "pal",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "{if arc.path=='honest'}It's quiz night. It's the capitals. {pal.short} gets nine. He's put Peru City. He has to be told to sit down, twice, for the others.{/if}",
+     "{if arc.path=='cheat'}It's quiz night. You're in the beer garden, the pair of you, with your noses on the window. You can see his coat in there. It's the capitals. \"ULAN BATOR!\" shouts {pal.short}. The quizmaster draws the curtain.{/if}",
+     "Then there's somebody stood there with a coat on. It's Carol. \"I know you two,\" says Carol. \"Which one of you was it who ate the glue?\""
+    ],
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "pal",
+      "pick": "pal"
+     }
+    ],
+    "talk": {
+     "start": "q1",
+     "nodes": {
+      "q1": {
+       "who": "pal",
+       "say": [
+        "He's looking at you. \"Ulan Bator,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "me",
+         "label": "\"That was me.\"",
+         "tone": "kind",
+         "end": "me"
+        },
+        {
+         "id": "once",
+         "label": "\"It was only the once.\"",
+         "tone": "honest",
+         "end": "him"
+        },
+        {
+         "id": "what",
+         "label": "\"What glue?\"",
+         "tone": "lie",
+         "end": "what"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "me": [
+       {
+        "if": "arc.path=='honest'",
+        "text": "\"I KNEW it,\" says Carol. It's on the pub's page by ten o'clock. By the Monday you've had nine glue sticks sent to the training ground. One of them's from the gaffer. {pal.short} walks you home. He carries your coat.",
+        "effects": {
+         "reputation": -3,
+         "fame": 2
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 12,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "said-it-was-him-who-ate-the-glue",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-trophy"
+        },
+        "book": {
+         "tag": "toilet-seat-trophy",
+         "strength": 1
+        }
+       },
+       {
+        "text": "\"I KNEW it,\" says Carol. It's on the pub's page by ten o'clock. By the Monday you've had nine glue sticks sent to the training ground. One of them's from the gaffer. {pal.short} walks you home. He carries your coat.",
+        "effects": {
+         "reputation": -3,
+         "fame": 2
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 12,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "said-it-was-him-who-ate-the-glue",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-cheats"
+        }
+       }
+      ],
+      "him": [
+       {
+        "if": "arc.path=='honest'",
+        "text": "\"ONCE,\" says {pal.short}. He says it to you, and then he says it to Carol. \"I thought it was yoghurt.\" \"It said GLUE on it,\" says Carol. They're still at it when you've got your coat on. She's showing him how big the tub was.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": -2,
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "glue": "him"
+         },
+         "end": "the-trophy"
+        },
+        "book": {
+         "tag": "toilet-seat-trophy",
+         "strength": 1
+        }
+       },
+       {
+        "text": "\"ONCE,\" says {pal.short}. He says it to you, and then he says it to Carol. \"I thought it was yoghurt.\" \"It said GLUE on it,\" says Carol. They're still at it when you've got your coat on. She's showing him how big the tub was.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": -2,
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "glue": "him"
+         },
+         "end": "the-cheats"
+        }
+       }
+      ],
+      "what": [
+       {
+        "if": "arc.path=='honest'",
+        "text": "\"It was HIM,\" says Carol. \"He had a spoon.\" She's pointing. Everybody's looking. \"It wasn't a spoon,\" says {pal.short}. \"It was a ruler.\" He says that quite loud.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "glue": "him"
+         },
+         "end": "the-trophy"
+        },
+        "book": {
+         "tag": "toilet-seat-trophy",
+         "strength": 1
+        }
+       },
+       {
+        "text": "\"It was HIM,\" says Carol. \"He had a spoon.\" She's pointing. Everybody's looking. \"It wasn't a spoon,\" says {pal.short}. \"It was a ruler.\" He says that quite loud.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "glue": "him"
+         },
+         "end": "the-cheats"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "hint": "It's the capitals round"
   }
  ]
 }

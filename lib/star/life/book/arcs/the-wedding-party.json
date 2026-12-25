@@ -1,8 +1,8 @@
 {
  "id": "arc-the-wedding-party",
- "title": "The hotel wedding",
+ "title": "There's none of ours in there",
  "owner": "manager",
- "summary": "The team hotel has a wedding in the function room the night before a game. The bride wants a photo with you. The groom supports the other lot. The gaffer has a curfew. A season on, a christening photo arrives.",
+ "summary": "It's the night before the game, and the gaffer's stood outside somebody else's wedding, in his slippers. He's checking there's none of his lads in there. There isn't. He's checked four times. His foot's going.",
  "size": "small",
  "about": {
   "who": [
@@ -39,146 +39,25 @@
  "ends": [
   {
    "id": "in-the-album",
-   "title": "In the album",
-   "text": "You're in a stranger's wedding album, in your club tracksuit, between the bride and a groom who supports the other lot. They sent you a copy."
+   "title": "None",
+   "text": "{if arc.deep=='me'}Everybody thinks it was you, on that floor, rowing. The gaffer's never said any different.{/if}{if !arc.deep=='me'}The gaffer checks every wedding there is, for his own lads. He's not found one yet.{/if}"
   },
   {
    "id": "curfew",
-   "title": "Curfew",
-   "text": "You kept the curfew and missed the wedding. You heard the conga line through the floor till two."
+   "title": "Four floors",
+   "text": "The gaffer goes up when he says he's going up. He slows down a bit, going past a wedding. He'll tell you it's his hip."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "wdp-1-bride",
-   "title": "The bride",
-   "stage": "phone",
+   "title": "His foot's going",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-wdp-1-bride",
-    "title": "The bride",
-    "category": "fans",
-    "place": "training:corridor",
-    "size": "small",
-    "rarity": "common",
-    "template": "talk-scene",
-    "screen": "telltale",
-    "speaker": "manager",
-    "trigger": {
-     "when": [
-      "home:evening"
-     ]
-    },
-    "setup": [
-     "The team hotel, the night before an away game. There's a wedding in the function room. At half nine the bride, in the full dress, finds you by the lift. \"Please. One photo. My dad's your biggest fan. My husband hates you.\""
-    ],
-    "talk": {
-     "start": "b1",
-     "nodes": {
-      "b1": {
-       "who": "manager",
-       "say": [
-        "{manager.name} is coming down the corridor in his slippers. \"Curfew's ten. That includes weddings.\""
-       ],
-       "replies": [
-        {
-         "id": "photo",
-         "label": "\"Two minutes, gaffer.\"",
-         "tone": "kind",
-         "end": "photo"
-        },
-        {
-         "id": "dance",
-         "label": "Go in for one dance.",
-         "tone": "reckless",
-         "end": "dance"
-        },
-        {
-         "id": "bed",
-         "label": "\"Congratulations. Goodnight.\"",
-         "tone": "calm",
-         "end": "bed"
-        }
-       ]
-      }
-     },
-     "ends": {
-      "photo": [
-       {
-        "text": "Her dad cries. The groom shakes your hand very hard. You're in the lift at two minutes to ten. {manager.short} checks his watch and nods.",
-        "effects": {
-         "fans": 2
-        },
-        "arc": {
-         "set": {
-          "path": "photo"
-         }
-        }
-       }
-      ],
-      "dance": [
-       {
-        "text": "One dance turns into a conga line. You're upstairs at quarter to eleven. {manager.short} is sitting on a chair outside your room.",
-        "effects": {
-         "fans": 3,
-         "boss": -3,
-         "energy": -6
-        },
-        "remember": [
-         {
-          "slot": "manager",
-          "tag": "caught-me-at-the-hotel-wedding",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "dance"
-         }
-        }
-       }
-      ],
-      "bed": [
-       {
-        "text": "You go up. You can hear the conga line through the floor till two.",
-        "effects": {
-         "energy": -4
-        },
-        "arc": {
-         "set": {
-          "path": "bed"
-         }
-        }
-       }
-      ]
-     }
-    },
-    "choices": [],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "manager",
-      "pick": "manager"
-     }
-    ]
-   },
-   "hint": "Something's happening downstairs"
-  },
-  {
-   "id": "wdp-1d-deep",
-   "title": "The breakfast",
-   "stage": "3d",
-   "after": {
-    "beat": "wdp-1-bride",
-    "weeks": [
-     0,
-     1
-    ]
-   },
-   "event": {
-    "id": "arc-wdp-1d-deep",
-    "title": "The breakfast",
+    "title": "His foot's going",
     "category": "fans",
     "place": "away:hotel",
     "size": "small",
@@ -188,93 +67,185 @@
     "speaker": "manager",
     "trigger": {
      "when": [
-      "arrive:training"
+      "home:evening"
+     ],
+     "requires": [
+      "!injured",
+      "gamesLeft>=1"
      ]
     },
     "setup": [
-     "Breakfast at the team hotel. The bride's father is at the next table in last night's suit. He's telling the gaffer about you."
+     "It's the night before the game, and you're all in a hotel. You've come down for some toothpaste. There's a wedding on. The gaffer's stood outside the doors of it, in his slippers. His foot's going."
     ],
     "talk": {
-     "start": "a",
+     "start": "b1",
      "nodes": {
-      "a": {
+      "b1": {
        "who": "manager",
        "say": [
-        "{manager.short} looks over his coffee at you. You can't tell what face that is."
+        "{manager.name} doesn't look round. \"Bed,\" he says."
        ],
        "replies": [
         {
-         "id": "own",
-         "label": "Go over and say it was your idea.",
-         "tone": "brave",
-         "end": "own"
+         "id": "what",
+         "label": "\"What are you doing, gaffer?\"",
+         "tone": "honest",
+         "goto": "b2"
         },
         {
-         "id": "eat",
-         "label": "Eat your eggs.",
+         "id": "cake",
+         "label": "\"What's that behind your back?\"",
+         "tone": "confident",
+         "goto": "b3"
+        },
+        {
+         "id": "bed",
+         "label": "\"Night, gaffer.\"",
          "tone": "calm",
-         "end": "eat"
+         "end": "bed"
+        }
+       ]
+      },
+      "b2": {
+       "who": "manager",
+       "say": [
+        "\"I'm checking there's none of ours in there,\" he says. \"There isn't. I've checked. I've checked four times.\""
+       ],
+       "replies": [
+        {
+         "id": "cake",
+         "label": "\"What's that behind your back?\"",
+         "tone": "confident",
+         "goto": "b3"
         },
         {
-         "id": "blame",
-         "label": "\"The lads made me.\"",
-         "tone": "lie",
-         "end": "blame"
+         "id": "bed",
+         "label": "\"Right. Night, then.\"",
+         "tone": "calm",
+         "end": "bed"
+        }
+       ]
+      },
+      "b3": {
+       "who": "manager",
+       "say": [
+        "\"That's evidence,\" he says. It's cake. The doors open. \"THERE he is,\" says the bride's nan. \"You said one more.\""
+       ],
+       "replies": [
+        {
+         "id": "watch",
+         "label": "\"I'll watch the corridor, gaffer.\"",
+         "tone": "kind",
+         "end": "watch"
+        },
+        {
+         "id": "in",
+         "label": "Go in with him.",
+         "tone": "reckless",
+         "end": "dance"
+        },
+        {
+         "id": "curfew",
+         "label": "\"Curfew's ten, gaffer.\"",
+         "tone": "cold",
+         "end": "curfew"
         }
        ]
       }
      },
      "ends": {
-      "own": [
+      "bed": [
        {
-        "text": "The father shakes your hand. The gaffer fines you fifty quid and smiles while he does it.",
+        "text": "You go up. It's right underneath you. At ten to one somebody down there's shouting, \"In, out, in, out.\" You know that voice. You get it all week.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "manager",
-          "respect": 4
+          "bond": -1
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "bed"
+         }
+        }
+       }
+      ],
+      "watch": [
+       {
+        "text": "You stand in the corridor till ten to one, with the cake. Two of the lads come down for a look, and you have to send them back up. You can hear him through the doors. He knows all the words.",
+        "effects": {
+         "energy": -5,
+         "team": -2,
+         "boss": 2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 8
          }
         ],
         "remember": [
          {
           "slot": "manager",
-          "tag": "owned-up-at-breakfast",
+          "tag": "kept-watch-at-the-wedding",
           "strength": 2
          }
         ],
         "arc": {
          "set": {
-          "deep": "own"
+          "path": "watch"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
-      "eat": [
+      "dance": [
        {
-        "text": "You let it go, and get on with your day.",
-        "arc": {
-         "set": {
-          "deep": "eat"
-         }
+        "text": "They're all sat on the floor in a line, doing the rowing one. He's at the front. He's very good at it. After, in the lift, he looks at the numbers. \"I'd dropped something,\" he says.",
+        "effects": {
+         "energy": -6,
+         "boss": 1
         },
-        "cutscene": "cs-drive-past"
-       }
-      ],
-      "blame": [
-       {
-        "text": "The lads hear about it. You buy the coffees for a fortnight.",
         "npc": [
          {
           "slot": "manager",
-          "grudge": 2
+          "bond": 9
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "rowed-the-boat-with-him",
+          "strength": 3
          }
         ],
         "arc": {
          "set": {
-          "deep": "blame"
+          "path": "dance"
          }
+        }
+       }
+      ],
+      "curfew": [
+       {
+        "text": "\"It is, yes,\" he says. He gives the nan her cake back. It's four floors in the lift, and you can hear it all the way up. His foot's still going.",
+        "effects": {
+         "boss": -2
         },
-        "cutscene": "cs-dressing-room"
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -4,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "curfew"
+         }
+        }
        }
       ]
      }
@@ -288,80 +259,150 @@
      }
     ]
    },
-   "hint": "The gaffer saw you at breakfast"
+   "hint": "The gaffer's stood outside somebody's wedding"
   },
   {
-   "id": "wdp-2-post",
-   "title": "A parcel",
-   "stage": "phone",
+   "id": "wdp-1d-deep",
+   "title": "Somebody was seen",
+   "stage": "3d",
    "after": {
     "beat": "wdp-1-bride",
-    "seasons": [
+    "weeks": [
      1,
-     1
+     2
     ]
    },
-   "n": 2,
    "event": {
-    "id": "arc-wdp-2-post",
-    "title": "A parcel",
+    "id": "arc-wdp-1d-deep",
+    "title": "Somebody was seen",
     "category": "fans",
-    "place": "training:corridor",
+    "place": "compound:dressing-room",
     "size": "small",
-    "rarity": "callback",
+    "rarity": "common",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "manager",
     "trigger": {
      "when": [
-      "home:evening",
       "arrive:training"
      ]
     },
     "setup": [
-     "A season on, a parcel at the training ground: a christening photo. A baby in your shirt. A card: \"From the wedding at the hotel. He wanted the other shirt. I won.\"",
-     "{if arc.deep=='own'}The gaffer still mentions the fifty quid at weddings.{/if}"
+     "The gaffer's got everybody sat down. The hotel's been on to the chairman. One of ours was seen at a wedding, at ten to one in the morning. He was on the floor, rowing."
     ],
-    "choices": [
-     {
-      "id": "frame",
-      "label": "Put it on your peg.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='photo' || arc.path=='dance'",
-        "text": "The lads ask. You tell them about the conga line. {manager.short}, passing, says, \"Quarter to eleven,\" without stopping.",
-        "effects": {
-         "team": 2
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "manager",
+       "say": [
+        "\"I want to know who it was,\" he says. He goes round everybody, one at a time. He gets to you. He doesn't go on to the next one."
+       ],
+       "replies": [
+        {
+         "id": "me",
+         "label": "\"It was me, gaffer.\"",
+         "tone": "kind",
+         "end": "me"
         },
-        "arc": {
-         "end": "in-the-album"
+        {
+         "id": "look",
+         "label": "\"Did they get a good look at him?\"",
+         "tone": "confident",
+         "goto": "a2"
+        },
+        {
+         "id": "feet",
+         "label": "Look at his feet.",
+         "tone": "brave",
+         "end": "feet"
+        },
+        {
+         "id": "quiet",
+         "label": "Say nothing.",
+         "silent": true,
+         "end": "quiet"
         }
-       },
+       ]
+      },
+      "a2": {
+       "who": "manager",
+       "say": [
+        "\"No,\" he says. \"It was dark.\" He has a think. \"He was very good, apparently.\""
+       ],
+       "replies": [
+        {
+         "id": "me",
+         "label": "\"It was me, gaffer.\"",
+         "tone": "kind",
+         "end": "me"
+        },
+        {
+         "id": "slip",
+         "label": "\"Did he have slippers on?\"",
+         "tone": "reckless",
+         "end": "feet"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "me": [
        {
-        "text": "You put it up. You never met them. You were in bed by ten.",
+        "text": "\"Right,\" he says. \"Well. That's a week's wages.\" He drops his pen. The lads row every time you walk in, for a month. On the Friday there's an envelope in your boot. It's all there. Some of it's got icing on.",
+        "effects": {
+         "boss": 3,
+         "reputation": -3,
+         "team": 1
+        },
         "npc": [
          {
           "slot": "manager",
+          "bond": 10
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "took-the-blame-for-the-wedding",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "me"
+         }
+        }
+       }
+      ],
+      "feet": [
+       {
+        "text": "He puts one foot on top of the other. Now everybody's looking at them. \"OUT,\" he says. \"Twice round. All of you.\" He does it as well. He's quicker than you'd think.",
+        "effects": {
+         "energy": -5,
+         "team": 3,
+         "boss": -2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -2,
           "respect": 2
          }
         ],
         "arc": {
-         "end": "curfew"
+         "set": {
+          "deep": "feet"
+         }
         }
        }
-      ]
-     },
-     {
-      "id": "reply",
-      "label": "Send a signed card back.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "quiet": [
        {
-        "if": "arc.path=='photo' || arc.path=='dance'",
-        "text": "She sends back a photo of the wedding album, open at the page with you in it.",
+        "text": "It goes on for about a week. \"Right,\" he says. \"Then everybody runs.\" He's got his coat on. He does the last two laps with you. Nobody asks him why.",
         "effects": {
-         "team": 2
+         "energy": -6,
+         "team": -1
         },
         "npc": [
          {
@@ -370,14 +411,145 @@
          }
         ],
         "arc": {
-         "end": "in-the-album"
+         "set": {
+          "deep": "quiet"
+         }
         }
-       },
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   },
+   "hint": "The gaffer wants everybody sat down"
+  },
+  {
+   "id": "wdp-2-post",
+   "title": "That's not ours",
+   "stage": "3d",
+   "after": {
+    "beat": "wdp-1d-deep",
+    "weeks": [
+     4,
+     10
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-wdp-2-post",
+    "title": "That's not ours",
+    "category": "fans",
+    "place": "away:hotel",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "manager",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ],
+     "requires": [
+      "!injured",
+      "gamesLeft>=1"
+     ]
+    },
+    "setup": [
+     "Another game, and another hotel. You're in the lift with the gaffer. It stops at the wrong floor, and the doors open. It's somebody's ruby wedding. They've got a man on an organ."
+    ],
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ],
+    "talk": {
+     "start": "z1",
+     "nodes": {
+      "z1": {
+       "who": "manager",
+       "say": [
+        "\"That's not ours,\" he says. The doors start to shut. He's got his slipper in them."
+       ],
+       "replies": [
+        {
+         "id": "song",
+         "label": "\"One song, gaffer.\"",
+         "tone": "kind",
+         "end": "song"
+        },
+        {
+         "id": "check",
+         "label": "\"Have you checked it for ours?\"",
+         "tone": "confident",
+         "end": "checked"
+        },
+        {
+         "id": "button",
+         "label": "Press the button again.",
+         "tone": "cold",
+         "end": "button"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "song": [
        {
-        "text": "They send a thank-you. You never did go downstairs.",
+        "text": "\"One,\" he says. You hear him come in at ten past two. He's got the room next to yours. He's got somebody's flowers, and he drops them. \"Sorry,\" he says, to the flowers.",
+        "effects": {
+         "boss": 3,
+         "energy": -3
+        },
         "npc": [
          {
           "slot": "manager",
+          "bond": 8
+         }
+        ],
+        "arc": {
+         "end": "in-the-album"
+        }
+       }
+      ],
+      "checked": [
+       {
+        "text": "\"I haven't,\" he says. \"No. That's a good point.\" He's gone. In the morning he comes and finds you, at the eggs. \"None,\" he says. He's got a paper hat in his pocket.",
+        "effects": {
+         "boss": 2,
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "in-the-album"
+        }
+       }
+      ],
+      "button": [
+       {
+        "text": "It goes up. Neither of you says anything for four floors. \"He was good, that organist,\" he says, at the top.",
+        "effects": {
+         "energy": 2,
+         "boss": -1
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -3,
           "respect": 2
          }
         ],
@@ -387,16 +559,9 @@
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "manager",
-      "pick": "manager"
-     }
-    ]
+    }
    },
-   "hint": "A season on, a parcel"
+   "hint": "The lift's stopped at the wrong floor"
   }
  ]
 }

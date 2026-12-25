@@ -1,8 +1,8 @@
 {
  "id": "arc-the-race",
- "title": "Fastest in the squad",
+ "title": "You went on the G",
  "owner": "mate",
- "summary": "The quickest player in the squad says he'd beat you over forty metres in his flip-flops. The loser carries the cones for a month. A season on, he wants it again.",
+ "summary": "The sprint times are up. You're top, by a hundredth of a second. One of the lads has had a go at rubbing it out with his sleeve. He'd like a race, now, in his flip-flops. The loser does the cones for a month.",
  "size": "small",
  "about": {
   "who": [
@@ -36,32 +36,33 @@
   }
  ],
  "vars": {
-  "path": "none"
+  "path": "none",
+  "last": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-quickest",
-   "title": "The quickest",
-   "text": "You beat the fastest man in the squad over forty metres. It's on the gym wall now."
+   "title": "By a hundredth",
+   "text": "You're the quickest in the squad, by a hundredth of a second. {if arc.last=='tell'}His mum's not been since.{/if}{if !arc.last=='tell'}His mum's still looking into it.{/if}"
   },
   {
    "id": "cone-carrier",
-   "title": "Cone carrier",
-   "text": "You carried the cones for a month. Then you carried them again."
+   "title": "She can tell",
+   "text": "{mate.short}'s top of the board. {if arc.last=='let'}You know, and he knows. So does his mum.{/if}{if arc.last=='gave'}You've got a flip-flop at home that says 1st.{/if}{if arc.last=='lost'}It's up on his mum's wall, next to his swimming.{/if}"
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "rce-1-race",
-   "title": "Forty metres",
+   "title": "By a hundredth",
    "stage": "screen",
    "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-rce-1-race",
-    "title": "Forty metres",
+    "title": "By a hundredth",
     "category": "training",
     "place": "compound:pitch-1",
     "size": "small",
@@ -78,7 +79,7 @@
      ]
     },
     "setup": [
-     "{mate.name} is doing stretches that are mostly showing off. The sprint times went up on the board this morning, and you're top by a hundredth."
+     "The sprint times are up on the board. You're top, by a hundredth of a second. Somebody's had a go at rubbing it out. {mate.name}'s stood next to it, in flip-flops."
     ],
     "talk": {
      "start": "r1",
@@ -86,36 +87,66 @@
       "r1": {
        "who": "mate",
        "say": [
-        "\"A hundredth. That's the clock being kind. Forty metres, me and you, now. Loser carries the cones for a month.\""
+        "\"That clock's broken,\" he says. \"Forty metres. Me and you, now. Loser does the cones for a month.\""
+       ],
+       "replies": [
+        {
+         "id": "sleeve",
+         "label": "\"There's pen all up your sleeve.\"",
+         "tone": "honest",
+         "goto": "r2"
+        },
+        {
+         "id": "flip",
+         "label": "\"You're in flip-flops, mate.\"",
+         "tone": "calm",
+         "goto": "r3"
+        },
+        {
+         "id": "no",
+         "label": "\"I'm top of the board, mate.\"",
+         "tone": "cold",
+         "end": "declined"
+        }
+       ]
+      },
+      "r2": {
+       "who": "mate",
+       "say": [
+        "\"That's not pen,\" he says. It's blue. He puts it behind his back."
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"Line it up.\"",
+         "label": "\"Come on, then. Forty metres.\"",
          "tone": "confident",
-         "goto": "race",
-         "told": "line-up"
-        },
-        {
-         "id": "boots",
-         "label": "\"You're in flip-flops.\"",
-         "tone": "calm",
-         "goto": "race",
-         "told": "flip-flops"
+         "goto": "race"
         },
         {
          "id": "no",
-         "label": "\"I'm top of the board. I don't need to.\"",
+         "label": "\"I'm top of the board, mate.\"",
          "tone": "cold",
-         "end": "declined",
-         "told": "top-board"
+         "end": "declined"
+        }
+       ]
+      },
+      "r3": {
+       "who": "mate",
+       "say": [
+        "\"I know I am,\" he says. \"I'm giving you a chance.\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Come on, then. Forty metres.\"",
+         "tone": "confident",
+         "goto": "race"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "end": "declined",
-         "told": "no-answer"
+         "id": "no",
+         "label": "\"I'm top of the board, mate.\"",
+         "tone": "cold",
+         "end": "declined"
         }
        ]
       },
@@ -123,7 +154,7 @@
        "activity": {
         "mode": "pace-sprint",
         "name": "Forty metres",
-        "intro": "Forty metres down the touchline. The lads are on the halfway line, shouting.",
+        "intro": "Forty metres, down the touchline. He's taken his flip-flops off. He's changed his mind. He's putting them back on.",
         "dials": {
          "metres": 40,
          "opponent": {
@@ -155,12 +186,32 @@
       "r-won": {
        "who": "mate",
        "say": [
-        "He's on his back on the grass. \"Again. That was a false start.\""
+        "\"You went on the G,\" he says. He's flat on his back on the grass. \"It's ready, steady, GO. You went on the G.\""
        ],
        "replies": [
         {
-         "id": "no",
-         "label": "\"The cones are by the shed.\"",
+         "id": "cones",
+         "label": "\"The cones are over there.\"",
+         "tone": "confident",
+         "end": "won"
+        },
+        {
+         "id": "g",
+         "label": "\"What G?\"",
+         "tone": "honest",
+         "goto": "r-g"
+        }
+       ]
+      },
+      "r-g": {
+       "who": "mate",
+       "say": [
+        "\"GO,\" he says. \"There's a G on the front of it.\""
+       ],
+       "replies": [
+        {
+         "id": "cones",
+         "label": "\"The cones are over there, mate.\"",
          "tone": "confident",
          "end": "won"
         }
@@ -169,12 +220,18 @@
       "r-lost": {
        "who": "mate",
        "say": [
-        "He's already doing a lap of honour with his arms out."
+        "He's not stopped. He's gone right round the back of the gym, with his arms out. One of his flip-flops is next to you."
        ],
        "replies": [
         {
-         "id": "ok",
-         "label": "\"Where are the cones, then.\"",
+         "id": "take",
+         "label": "Take him his flip-flop.",
+         "tone": "kind",
+         "end": "lost"
+        },
+        {
+         "id": "cones",
+         "label": "Go and get the cones.",
          "tone": "humble",
          "end": "lost"
         }
@@ -183,13 +240,13 @@
       "r-pulled": {
        "who": "mate",
        "say": [
-        "You feel your hamstring at twenty metres and pull up. He jogs back to check on you, then laughs."
+        "You stop. He gets to the end, and he looks round, and he comes all the way back. \"Are you all right?\" he says. \"Is it your hamstring?\" He's got his hand on your back. \"I've still won, though.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"That doesn't count.\"",
-         "tone": "fiery",
+         "label": "\"Yeah. You've still won.\"",
+         "tone": "humble",
          "end": "lost"
         }
        ]
@@ -198,14 +255,14 @@
      "ends": {
       "won": [
        {
-        "text": "He carries the cones for a month, and does a small bow every time he puts them down.",
+        "text": "He does the cones for a month. It's a different reason every day. It was the wind, and then it was his breakfast. On the last Friday it was the moon.",
         "effects": {
          "team": 2
         },
         "npc": [
          {
           "slot": "mate",
-          "bond": 4,
+          "bond": 3,
           "respect": 4
          }
         ],
@@ -225,9 +282,10 @@
       ],
       "lost": [
        {
-        "text": "You carry the cones for a month. He shouts \"Cones!\" at you across the canteen.",
+        "text": "You do the cones for a month. He walks along behind you with a cup of tea. \"That one's not straight,\" he says. He moves it with his foot. Then it isn't.",
         "effects": {
-         "team": 1
+         "team": 1,
+         "energy": -2
         },
         "npc": [
          {
@@ -251,11 +309,11 @@
       ],
       "declined": [
        {
-        "text": "\"Scared.\" He says it every day for a week.",
+        "text": "In the morning you're second, by a hundredth. It's been done in biro. He's drawn himself a cup.",
         "npc": [
          {
           "slot": "mate",
-          "respect": -2
+          "respect": -3
          }
         ],
         "arc": {
@@ -281,100 +339,43 @@
      }
     ]
    },
-   "hint": "Someone thinks he's quicker than you"
+   "hint": "Somebody's been at the board"
   },
   {
    "id": "rce-2-again",
-   "title": "The rematch",
+   "title": "That's my mum",
    "stage": "screen",
-   "gameScreen": "tactics",
+   "gameScreen": "game",
    "after": {
     "beat": "rce-1-race",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     5,
+     10
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-rce-2-again",
-    "title": "The rematch",
+    "title": "That's my mum",
     "category": "training",
     "place": "compound:pitch-1",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "mate",
     "trigger": {
      "when": [
       "arrive:training"
+     ],
+     "requires": [
+      "!injured"
      ]
     },
     "setup": [
-     "A season on. The sprint times are up again. He's top by a hundredth now, and he's standing by the board waiting for you.",
-     "{if told(line-up)}\"Line it up, you said. Go on.\"{/if}{if told(flip-flops)}\"Proper boots on this time,\" he says.{/if}{if told(top-board)}\"Top of the board, you said. Not now.\"{/if}{if told(no-answer)}\"No ducking it this time.\"{/if}"
+     "They're doing the sprint times again. There's a lady on the touchline, on a camping chair, with a blanket on her knees. She's got a stopwatch round her neck. \"That's my mum,\" says {mate.short}."
     ],
-    "choices": [
-     {
-      "id": "again",
-      "label": "\"Forty metres. Now.\"",
-      "tone": "confident",
-      "outcomes": [
-       {
-        "if": "arc.path=='won'",
-        "text": "You win again, by a yard this time. He carries the cones without being asked.",
-        "effects": {
-         "team": 2
-        },
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": 2,
-          "respect": 4
-         }
-        ],
-        "arc": {
-         "end": "the-quickest"
-        },
-        "cutscene": "cs-handshake"
-       },
-       {
-        "text": "He wins by a yard. \"Cones,\" he says, and points.",
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "cone-carrier"
-        },
-        "cutscene": "cs-handshake"
-       }
-      ]
-     },
-     {
-      "id": "shake",
-      "label": "Shake his hand. \"Fair play.\"",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "text": "\"You're scared,\" he says, but he shakes it.",
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "cone-carrier"
-        },
-        "cutscene": "cs-drive-past"
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -385,9 +386,300 @@
       ],
       "order": "best"
      }
-    ]
+    ],
+    "talk": {
+     "start": "b1",
+     "nodes": {
+      "b1": {
+       "who": "mate",
+       "say": [
+        "\"You look tired,\" he says. \"Are you sleeping? You don't look like you're sleeping.\""
+       ],
+       "replies": [
+        {
+         "id": "fine",
+         "label": "\"I'm fine, mate.\"",
+         "tone": "calm",
+         "goto": "b2"
+        },
+        {
+         "id": "mum",
+         "label": "\"What have you told her?\"",
+         "tone": "honest",
+         "goto": "b3"
+        },
+        {
+         "id": "line",
+         "label": "\"Line up.\"",
+         "tone": "confident",
+         "goto": "race2"
+        }
+       ]
+      },
+      "b2": {
+       "who": "mate",
+       "say": [
+        "\"It's round your eyes,\" he says. \"Nobody'd say anything. You know. If you went a bit steady.\""
+       ],
+       "replies": [
+        {
+         "id": "line",
+         "label": "\"Line up.\"",
+         "tone": "confident",
+         "goto": "race2"
+        },
+        {
+         "id": "steady",
+         "label": "\"My legs are a bit heavy, actually.\"",
+         "tone": "kind",
+         "end": "let"
+        },
+        {
+         "id": "truth",
+         "label": "\"Go and tell her you're second.\"",
+         "tone": "cold",
+         "end": "tell"
+        }
+       ]
+      },
+      "b3": {
+       "who": "mate",
+       "say": [
+        "\"Nothing,\" he says. She's waving at the pair of you. \"She thinks I win these.\""
+       ],
+       "replies": [
+        {
+         "id": "line",
+         "label": "\"Line up.\"",
+         "tone": "confident",
+         "goto": "race2"
+        },
+        {
+         "id": "steady",
+         "label": "\"My legs are a bit heavy, actually.\"",
+         "tone": "kind",
+         "end": "let"
+        },
+        {
+         "id": "truth",
+         "label": "\"Go and tell her you don't.\"",
+         "tone": "cold",
+         "end": "tell"
+        }
+       ]
+      },
+      "race2": {
+       "activity": {
+        "mode": "pace-sprint",
+        "name": "Forty metres, again",
+        "intro": "Forty metres, on the proper clock. His mum's stood up. The blanket's gone.",
+        "dials": {
+         "metres": 40,
+         "opponent": {
+          "slot": "mate"
+         }
+        },
+        "score": "first over the line",
+        "canAbandon": true,
+        "fallback": null,
+        "cost": {
+         "energy": -4
+        }
+       },
+       "result": [
+        [
+         "activity.abandoned",
+         "q-stop"
+        ],
+        [
+         "activity.won",
+         "q-won"
+        ],
+        [
+         "",
+         "q-lost"
+        ]
+       ]
+      },
+      "q-won": {
+       "who": "mate",
+       "say": [
+        "He's got his hands on his knees. He's not saying anything. \"He went on the G,\" says his mum. She's on her way over, with the clock."
+       ],
+       "replies": [
+        {
+         "id": "did",
+         "label": "\"I might have done.\"",
+         "tone": "kind",
+         "end": "gave"
+        },
+        {
+         "id": "see",
+         "label": "\"Can I see your clock?\"",
+         "tone": "calm",
+         "end": "clock"
+        }
+       ]
+      },
+      "q-lost": {
+       "who": "mate",
+       "say": [
+        "He's gone round the back of the gym again, with his arms out. \"He's always done that,\" says his mum. She's got a tub of orange quarters on her knee."
+       ],
+       "replies": [
+        {
+         "id": "quick",
+         "label": "\"He's quick, your lad.\"",
+         "tone": "kind",
+         "end": "orange"
+        },
+        {
+         "id": "wind",
+         "label": "\"It was the wind.\"",
+         "tone": "confident",
+         "end": "orange"
+        }
+       ]
+      },
+      "q-stop": {
+       "who": "mate",
+       "say": [
+        "He stops as well. \"Is it your hamstring?\" he says. His mum's on her way over, with the blanket."
+       ],
+       "replies": [
+        {
+         "id": "ok",
+         "label": "\"Put me down as second.\"",
+         "tone": "humble",
+         "end": "orange"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "let": [
+       {
+        "text": "He wins by about ten metres. He's not got his arms out. He comes all the way back to you. \"Don't do that,\" he says. \"She can tell.\" The gaffer's got you down as seventh.",
+        "effects": {
+         "boss": -3
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 6,
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "let-me-win-in-front-of-my-mum",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "let"
+         },
+         "end": "cone-carrier"
+        }
+       }
+      ],
+      "tell": [
+       {
+        "text": "He goes over there. You can see her put the stopwatch in her bag. He folds the chair up, and he carries it to the car for her. He's still not back when you go in.",
+        "effects": {
+         "boss": 1
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -4,
+          "grudge": 5
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "tell"
+         },
+         "end": "the-quickest"
+        }
+       }
+      ],
+      "gave": [
+       {
+        "text": "They put him top. She has her photo taken with the board. On the Monday there's a flip-flop hung on your peg. It's got 1st on it, in blue pen.",
+        "effects": {
+         "boss": -1
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 9,
+          "respect": 5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "said-he-went-on-the-g",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "gave"
+         },
+         "end": "cone-carrier"
+        }
+       }
+      ],
+      "clock": [
+       {
+        "text": "It says twenty past ten. It's only a watch. You're top, by a hundredth. \"It was probably the wind,\" says his mum. She's put the blanket round him.",
+        "effects": {
+         "boss": 1
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 1,
+          "respect": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "clock"
+         },
+         "end": "the-quickest"
+        }
+       }
+      ],
+      "orange": [
+       {
+        "text": "You get a bit of orange. \"You did ever so well, love,\" says his mum. She has his photo done with the board. She has it done with the board, and the clock, and the orange.",
+        "effects": {
+         "energy": 1
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 5,
+          "respect": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "lost"
+         },
+         "end": "cone-carrier"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, he wants it again"
+   "hint": "There's a lady on the touchline with a stopwatch"
   }
  ]
 }
