@@ -32,9 +32,9 @@ export interface RecLook {
 const SUMMER: RecLook = {
   season: "summer", rain: 0.5, wind: [1.5, 0.9], wet: 0.86,
   // painted darker and bluer than it is seen: the garden's own finishing pass lifts and warms it. Seen, this is the Rec's
-  // sky to within a few steps: gaps #90a6ae, cloud #c6cfcb, the haze #b5c4c2
-  sky: { top: "#768892", mid: "#8196a1", low: "#93a8ae", dark: "#75858c", light: "#a6b8bd", cover: 1.03, solid: 0.96, drift: 0.01 },
-  fog: { color: "#93a8ae", near: 10, far: 150 },
+  // sky to within a few steps: gaps #a3b8be, cloud #d4dbd6, the haze #bfcdca
+  sky: { top: "#849aa6", mid: "#8da4b1", low: "#9eb5bb", dark: "#82949d", light: "#b9d0d6", cover: 1.0, solid: 0.96, drift: 0.01 },
+  fog: { color: "#9eb5bb", near: 10, far: 150 },
   sun: { color: "#e6ebe4", intensity: 1.0, dir: [0.42, 0.78, 0.46] },
   hemi: ["#cddae0", "#5b6450", 1.5],
   env: 0.3, exposure: 0.92, lut: 0.15,

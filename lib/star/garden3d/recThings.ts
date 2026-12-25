@@ -20,7 +20,7 @@ export const SPOTS = {
   washer: { x: -3.12, z: 5.02, yaw: 2.9 },
   shed: { x: -4.75, z: 1.7, w: 2.3, d: 1.9 },
   goal: { x: -5.25, z: 10.7, w: 2.4, h: 1.5, d: 0.9 },
-  ball: { x: -1.14, z: 13.12 },
+  ball: { x: -0.98, z: 12.98 },
 };
 /** Where you cannot walk: boxes [x0, x1, z0, z1] and circles [x, z, r]. */
 export const SOLIDS: { boxes: [number, number, number, number][]; circles: [number, number, number][] } = {

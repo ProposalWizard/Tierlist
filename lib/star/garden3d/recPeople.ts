@@ -10,6 +10,7 @@ import { dressCloth, HOME_WB } from "../style3d/toon/clothes";
 import { handWorldQuat, setBoneWorldQuat, solveArm } from "../signing3dRig";
 import type { PaintBag } from "./recTown";
 import { SPOTS } from "./recThings";
+import { thinSkin } from "./recThin";
 
 export interface RecPeopleKit { SK: any; charG: any; animG: any; outline: number; kit: { shirt: string; trim: string }; /** You, as scene.ts built you. */ you?: Person3D | null }
 export interface RecPeople { roots: any[]; update(t: number, dt: number, seen: (x: number, y: number, z: number, r: number) => boolean): void }
@@ -53,9 +54,12 @@ function umbrella(T: any, P: PaintBag, at: any, lean: any, kit: { shirt: string;
 }
 
 export function recPeople(T: any, c: RecPeopleKit, P: PaintBag): RecPeople {
+  // the lighter man from a distance, all of him when you walk up (recThin.ts)
+  const looks: { root: any; mesh: any; full: any; far: any }[] = [];
   const make = (who: string, skin: string, hair: string, kind: any, colours: any) => {
     const m: Person3D = makePerson3d(T, c.SK, c.charG, c.animG, { outline: c.outline, castShadow: false, who });
     dressPerson3d(T, m, { skin, hair, kit: c.kit, number: null }); dressCloth(T, m, kind, who, { colours, whiteBalance: HOME_WB }); relaxHands(T, m);
+    m.root.updateMatrixWorld(true); m.root.traverse((x: any) => { if (!x.isSkinnedMesh || x === m.outline) return; const far = thinSkin(T, x, /cloth/i.test(x.name) ? 0.052 : 0.03); if (far) { looks.push({ root: m.root, mesh: x, full: x.geometry, far }); x.geometry = far; } });
     return m;
   };
   const local = (x: number, y: number, z: number, at: { x: number; z: number; yaw: number }) => new T.Vector3(at.x + x * Math.cos(at.yaw) + z * Math.sin(at.yaw), y, at.z - x * Math.sin(at.yaw) + z * Math.cos(at.yaw));
@@ -97,6 +101,8 @@ export function recPeople(T: any, c: RecPeopleKit, P: PaintBag): RecPeople {
     update(t, dt, seen) {
       on = [seen(sat.root.position.x, 0.9, sat.root.position.z, 1.2), seen(W.x, 1.1, W.z, 1.3)];
       sat.root.visible = on[0]; wash.root.visible = on[1];
+      const e = c.you?.root.matrixWorld.elements;
+      for (const l of looks) { const near = !!e && Math.hypot(e[12] - l.root.position.x, e[14] - l.root.position.z) < 3.2; l.mesh.geometry = near ? l.full : l.far; }
       if (on[0]) poseSat(t); if (on[1]) poseWash(t + 0.6, dt);
     },
   };

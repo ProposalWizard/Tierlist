@@ -60,7 +60,8 @@ export function makeRec(T: any, o: { month: number; tier: Quality3d; kit: { shir
     if (hex === "d9d2c4" && x.parent === scene) { x.material.color.set("#a29d8e"); return; }
     if (x.material.emissive?.getHexString() === "ffcf8a" && hex === "f3e4c8") { const m = x.material.clone(); m.color.set("#c9a878"); m.emissiveIntensity = 0.2; own.push(m); x.material = m; return; }
     const lamp = x.isInstancedMesh && x.count === 6, bowl = !x.isInstancedMesh && x.parent && Math.abs(x.parent.position.x) < 0.01 && Math.abs(x.parent.position.z + 2.2) < 0.01 && x.parent !== scene;
-    if ((lamp || bowl) && x.material.map?.image) { const m = x.material.clone(); m.map = unviolet(x.material.map, lamp ? [52, 62, 57] : [138, 134, 121]); m.roughness = lamp ? 0.5 : 0.75; own.push(m, m.map); x.material = m; }
+    if (bowl && x.material.map) { const m = x.material.clone(); m.map = null; m.color.set("#8d897b"); m.roughness = 0.75; own.push(m); x.material = m; }
+    else if (lamp && x.material.map?.image) { const m = x.material.clone(); m.map = unviolet(x.material.map, [52, 62, 57]); m.roughness = 0.5; own.push(m, m.map); x.material = m; }
     else if (bowl && x.material.name === "Water") x.visible = false; // (the garden's own water lies on it)
   });
   /** A model's colour picture with its violets and blues turned into one plain colour, light and dark kept. */
@@ -121,9 +122,10 @@ export function makeRec(T: any, o: { month: number; tier: Quality3d; kit: { shir
       group.add(marks.mesh());
       if (!L.trees) { const bare = new Greens(T, kit, 0.04); TREES.forEach(([x, z, h], i) => bare.tree(x, z, h * 1.15, i * 1.7, "#ffffff", i % 2 ? "A" : "B")); for (const m of bare.meshes(lit, { cast: false })) group.add(m); own.push(bare); }
       rain = rainField(T, low, { k: L.rain, wind: L.wind, color: "#e4ecec" }); group.add(rain.group);
+      rain.group.traverse((x: any) => { const n = x.geometry?.index?.count ?? 0; if (!low && n === 9000) x.geometry.setDrawRange(0, 5280); }); // 880 drops, not 1,500: a shower
       glows = new Glows(T, 12); for (const [x, z] of [[-1.65, 6], [1.65, 6], [-1.65, 13], [1.65, 13], [-1.65, -7.2], [1.65, -7.2]]) glows.add([x, 1.83, z], 0.62, "#ffc878", 0.3); glows.add([0, 1.7, -8.6], 3.2, "#ffc98a", 0.16); glows.flush(); group.add(glows.mesh);
       for (const p of people?.roots ?? []) group.add(p);
-      if (kitP?.you) { you = kitP.you; const held = new PaintBag(T).add(new T.SphereGeometry(0.11, 14, 10), "#ffffff", { rot: [0.5, 0.8, 0.3] }, { uv: ballUv }).mesh(paint, { cast: !low, name: "rec-held" }); own.push(held.geometry); carry = recCarry(T, kitP.you, held); inHand = held; carry(); }
+      if (kitP?.you) { you = kitP.you; const held = new PaintBag(T).add(new T.SphereGeometry(0.11, 12, 8), "#ffffff", { rot: [0.5, 0.8, 0.3] }, { uv: ballUv }).mesh(paint, { cast: !low, name: "rec-held" }); own.push(held.geometry); carry = recCarry(T, kitP.you, held); inHand = held; carry(); }
       dog = new Limbs(T, kit, mongrel(T), 1, ["#6b4a2c"], { lean: 0, bob: 0.03 }); group.add(dog.mesh);
       if (!low) { lads = new Limbs(T, kit, footballer(T), 3, [o.kit.shirt, "#e6e2d6", "#3c5a7a"], { lean: 0.09 }); group.add(lads.mesh); }
       stone(_scene);
@@ -131,8 +133,8 @@ export function makeRec(T: any, o: { month: number; tier: Quality3d; kit: { shir
 
     update(t, dt, seen) {
       carry?.(); if (you) { const e = you.root.matrixWorld.elements; ground?.man(e[12], e[14]); } wind.value = t; ground?.update(t); sky?.update(t); rain?.update(t); people?.update(t, dt, seen);
-      if (dog) { const busy = Math.sin(t * 0.31) + 0.6 * Math.sin(t * 0.83 + 2) > -0.35; trot += ((busy ? 1 : 0) - trot) * Math.min(1, dt * 2.5); gone += dt * 1.5 * trot; const p = loop.at(gone); dog.set(0, { x: p.x, z: p.z, yaw: p.yaw, gone, go: trot, head: 0.25 + (1 - trot) * 0.55 }, 0.8, 1); }
-      if (lads) for (let i = 0; i < 3; i++) { const p = kick[i].at(t * (1.5 + i * 0.18) + i * 3.1), busy = 0.55 + 0.45 * Math.sin(t * (0.5 + i * 0.13) + i * 2); lads.set(i, { x: p.x, z: p.z, yaw: p.yaw, gone: t * (1.5 + i * 0.18) + i * 3.1, go: 0.45 + busy * 0.4 }, 1.75, 1); }
+      if (dog) { const busy = Math.sin(t * 0.31) + 0.6 * Math.sin(t * 0.83 + 2) > -0.35; trot += ((busy ? 1 : 0) - trot) * Math.min(1, dt * 2.5); gone += dt * 1.5 * trot; const p = loop.at(gone); if ((dog.mesh.visible = seen(p.x, 0.4, p.z, 0.9))) dog.set(0, { x: p.x, z: p.z, yaw: p.yaw, gone, go: trot, head: 0.25 + (1 - trot) * 0.55 }, 0.8, 1); }
+      if (lads && (lads.mesh.visible = seen(-12.8, 1, -14, 4))) for (let i = 0; i < 3; i++) { const p = kick[i].at(t * (1.5 + i * 0.18) + i * 3.1), busy = 0.55 + 0.45 * Math.sin(t * (0.5 + i * 0.13) + i * 2); lads.set(i, { x: p.x, z: p.z, yaw: p.yaw, gone: t * (1.5 + i * 0.18) + i * 3.1, go: 0.45 + busy * 0.4 }, 1.75, 1); }
     },
     dispose() { inHand?.removeFromParent(); lads?.dispose(); ground?.dispose(); sky?.dispose?.(); rain?.dispose?.(); glows?.dispose(); marks?.dispose(); dog?.dispose(); for (const x of own) x.dispose?.(); group.removeFromParent(); },
   };

@@ -97,9 +97,9 @@ const SHINE = `
     // and him, upside down in the water he stands by: legs, coat, head
     {
       vec2 rd = R.xz / hz, to = uMan - vGW.xz; float along = dot(to, rd), off = abs(to.x * rd.y - to.y * rd.x), y = el * along;
-      float legs = smoothstep(0.085, 0.05, abs(off - 0.105)), coat = smoothstep(0.27, 0.21, off), head = smoothstep(0.125, 0.085, length(vec2(off, (y - 1.62) * 0.8)));
-      float him = step(0.0, along) * step(0.0, y) * max(max(legs * step(y, 0.92), coat * smoothstep(0.78, 0.84, y) * smoothstep(1.5, 1.4, y)), head);
-      sky = mix(sky, y < 0.8 ? vec3(0.012, 0.014, 0.02) : y < 1.48 ? vec3(0.07, 0.08, 0.1) : vec3(0.05, 0.032, 0.024), him * 0.78);
+      float legs = smoothstep(0.1, 0.035, abs(off - 0.1)), coat = smoothstep(0.3, 0.17, off + 0.34 * max(0.0, y - 1.28)), head = smoothstep(0.125, 0.085, length(vec2(off, (y - 1.62) * 0.8)));
+      float him = step(0.0, along) * step(0.0, y) * max(max(legs * smoothstep(0.95, 0.8, y), coat * smoothstep(0.78, 0.84, y) * smoothstep(1.54, 1.42, y)), head);
+      sky = mix(sky, y < 0.8 ? vec3(0.012, 0.014, 0.02) : y < 1.48 ? vec3(0.07, 0.08, 0.1) : vec3(0.05, 0.032, 0.024), him * (0.12 + 0.55 * still));
     }
 #endif
     float shine = max(still * (0.46 + 0.54 * fr), uWet * gHard * fr * 0.5);

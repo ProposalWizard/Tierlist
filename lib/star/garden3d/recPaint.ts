@@ -104,10 +104,10 @@ export const MAP_RECT: [number, number, number, number] = [-20, -20, 40, 40];
 export interface Puddle { x: number; z: number; rx: number; rz: number; turn?: number; k?: number }
 /** Where water lies. The first is what you see at your feet as you come in from the gate. */
 export const PUDDLES: Puddle[] = [
-  { x: -0.42, z: 14.05, rx: 1.42, rz: 0.98, turn: 0.3, k: 1 }, { x: 0.75, z: 7.5, rx: 0.9, rz: 0.6, turn: -0.4 }, { x: -0.6, z: 5.0, rx: 1.05, rz: 0.62, turn: 0.2 }, { x: 0.6, z: 2.3, rx: 1.0, rz: 0.6 },
+  { x: -0.1, z: 14.1, rx: 1.4, rz: 1.05, turn: 0.2, k: 1 }, { x: 0.75, z: 7.5, rx: 0.9, rz: 0.6, turn: -0.4 }, { x: -0.6, z: 5.0, rx: 1.05, rz: 0.62, turn: 0.2 }, { x: 0.6, z: 2.3, rx: 1.0, rz: 0.6 },
   { x: -0.9, z: 10.6, rx: 0.55, rz: 0.4, turn: 0.5 }, { x: -2.6, z: -5.2, rx: 1.3, rz: 0.7, turn: 0.2 }, { x: 1.9, z: -7.3, rx: 1.2, rz: 0.6, turn: -0.2 },
   // the worn patch in front of his goal, the paddock's gateway, the car park
-  { x: -4.35, z: 10.75, rx: 0.62, rz: 0.98, turn: 0.15 }, { x: -6.5, z: 6.6, rx: 0.95, rz: 0.55, turn: 1.2 }, { x: 7.6, z: 13.2, rx: 1.7, rz: 0.8, turn: 0.3 }, { x: 13.2, z: 11.3, rx: 1.2, rz: 0.8, turn: -0.5 },
+  { x: -4.35, z: 10.75, rx: 0.62, rz: 0.98, turn: 0.15 }, { x: -6.5, z: 6.6, rx: 0.95, rz: 0.55, turn: 1.2 }, { x: 7.3, z: 10.9, rx: 1.5, rz: 0.75, turn: 0.3 }, { x: 13.2, z: 11.3, rx: 1.2, rz: 0.8, turn: -0.5 },
 ];
 /** Red: mud. Green: water. Blue: flagstones. Fourth: gravel. */
 export function groundMap(S = 1024): Bytes {
