@@ -52,6 +52,12 @@ file store). Nothing here touches the game, its database or its site.
 - Schema changes: once the site is live, add a new entry at the END of `MIGRATIONS` in `worker/core/schema.ts` and never edit
   an old one. (Not live yet: change the first one and start with `--fresh`.)
 
+## Cloudflare's free plan (seen on 25 Dec 2026: the account is on it)
+- **The front Worker gets 10 ms of processor time a request.** It only checks who you are and passes things on. Building long texts, reading lists and sums belong inside the profile's object (`Space`), which gets 30 seconds.
+- **At most 50 calls to other services in one go.** One run of a job makes 40 at the most, then saves where it is and comes back (`{ again }`).
+- **5,000,000 rows read and 100,000 written a day, over all profiles.** Going over stops the whole hub until midnight UTC. So: `Answers` (worker/core/areas.ts) keeps an answer until anything changes, a list never reads a table once per row, a question asked after every change looks at a handful of rows, and nothing asks "anything new?" on a timer when the live line can say so. The Plan with 143 videos read 1,271 rows the first time and 0 after that.
+- The site's own files travel inside the server (`scripts/carry.mjs`), because the cloud machines can't use Cloudflare's separate file upload.
+
 ## Screens
 
 How to build one, the shared pieces and the look are in `BUILDING.md`.

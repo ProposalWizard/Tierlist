@@ -1,7 +1,7 @@
 /** The address book as a live object: one for the whole hub. */
 import { gunzipSync, gzipSync } from "node:zlib";
 import { DurableObject } from "cloudflare:workers";
-import { Book, BOOK, type BookName, type Entry, type Me } from "./core/book";
+import { Book, BOOK, type Allowed, type BookName, type ChatTokens, type Client, type Entry, type Knock, type Me, type Swap } from "./core/book";
 import { one, type Row, type Val } from "./core/db";
 import { addDays, clockOf, dayOf } from "../shared/time";
 import { HUB, oops, readArgs, z } from "./core/kit";
@@ -32,6 +32,13 @@ export class Directory extends DurableObject<Env> {
   async acceptInvite(t: string, a: Parameters<Book["acceptInvite"]>[1]): Promise<Reply<string | null>> {
     const spaceId = one<{ spaceId: string | null; personId: string | null }>(this.book.db, "SELECT spaceId,personId FROM invites WHERE hash=?", (await import("./lib/secret")).hashed(t)), r = attempt(() => this.book.acceptInvite(t, a)); if (r.ok && spaceId?.spaceId) await this.tell([spaceId.spaceId]); return r;
   }
+  /* the connector's door and its sign-in (worker/connector) */
+  async knock(bearer: string): Promise<Knock | null> { return this.book.knock(bearer); }
+  async client(id: string): Promise<Client | null> { return this.book.client(id); }
+  async addClient(o: { name: string; redirects: string[] }, from: string): Promise<Reply<Client>> { return attempt(() => this.book.addClient(o, from)); }
+  async allowChat(t: string, a: Allowed): Promise<Reply<string>> { return attempt(() => this.book.allowChat(t, a)); }
+  async swap(a: Swap, from: string): Promise<ChatTokens | "slow" | null> { return this.book.swap(a, from); }
+
   /** Anything a signed-in person asks the address book. */
   async ask(t: string, name: string, args: unknown): Promise<Reply<unknown>> {
     const me = this.book.me(t); if (!me) return { ok: false, code: "login", message: "You're signed out. Sign in again." }; let ids: string[] = [];

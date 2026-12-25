@@ -1,0 +1,55 @@
+{
+ "code": "036",
+ "slug": "refscored",
+ "title": "The Referee Scored",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "THE REF",
+  "SCORED"
+ ],
+ "caption": "put him on penalties #football #referee #footballstories",
+ "lines": [
+  [
+   "l1",
+   "The referee scored. And the goal counted."
+  ],
+  [
+   "l2",
+   "The ball was bouncing around the box, and everybody was swinging at it."
+  ],
+  [
+   "l3",
+   "Then it hit the referee on the leg."
+  ],
+  [
+   "l4",
+   "And it went in."
+  ],
+  [
+   "l5",
+   "In the rules, he was just like a goalpost."
+  ],
+  [
+   "l6",
+   "So he had to give it."
+  ],
+  [
+   "l7",
+   "The players went mad. And he couldn't do anything about it."
+  ],
+  [
+   "l8",
+   "One week later, they changed the rule."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

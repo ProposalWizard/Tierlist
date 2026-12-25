@@ -1,9 +1,10 @@
 /** One profile: its whole database, its open screens and its clock. */
 import { DurableObject } from "cloudflare:workers";
-import { migrate, run, type Ran, type RuleName } from "./core/areas";
+import { Answers, migrate, type Ran } from "./core/areas";
 import { one, type Db } from "./core/db";
-import type { Actor, Outside } from "./core/kit";
-import { dailyJobs, unpack } from "./engine/daily";
+import { oops, type Actor, type Outside } from "./core/kit";
+import { afterRestore, unpack } from "./core/copies";
+import { dailyJobs } from "./engine/daily";
 import { Engine } from "./engine/engine";
 import { nextJobAt, tick } from "./engine/index";
 import type { Env } from "./env";
@@ -12,26 +13,32 @@ import { attempt, attemptLater, type Reply } from "./lib/reply";
 import { linkTo } from "./media";
 
 export class Space extends DurableObject<Env> {
-  private db: Db; private out: Outside; private engine: Engine; private wakeAt: number | null = null; private working = false; /** Put away: its clock stands still. */ private closed = false;
+  private db: Db; private out: Outside; private engine: Engine; private answers: Answers; private wakeAt: number | null = null; private working = false; /** Put away: its clock stands still. */ private closed = false;
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env); this.db = durableDb(ctx.storage);
     this.out = { now: () => Date.now(), site: env.SITE, link: (f, o) => linkTo(env, f.key, Date.now(), o) };
-    this.engine = new Engine(env, this.db, this.out, (r) => this.told(r), env.MEDIA);
+    this.answers = new Answers(this.db, this.out); this.engine = new Engine(env, this.db, this.out, (r) => this.told(r), env.MEDIA);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
     void ctx.blockConcurrencyWhile(async () => { migrate(this.db); this.closed = !!one(this.db, "SELECT 1 FROM meta WHERE key='closed'"); this.wakeAt = await ctx.storage.getAlarm(); });
   }
   /** Tells every open screen which areas changed. They fetch what they need again. */
-  private told(r: Ran) { if (!r.changed.length) return; const m = JSON.stringify({ changed: r.changed }); for (const ws of this.ctx.getWebSockets()) { try { ws.send(m); } catch { /* it closed */ } } }
+  private told(r: Ran) { if (r.type === "action") this.answers.forget(); if (!r.changed.length) return; const m = JSON.stringify({ changed: r.changed }); for (const ws of this.ctx.getWebSockets()) { try { ws.send(m); } catch { /* it closed */ } } }
   private async arm() { if (this.working || this.closed) return; const at = nextJobAt(this.db); if (at == null) return; const want = Math.max(at, Date.now() + 50); if (this.wakeAt == null || Math.abs(this.wakeAt - want) > 20) { this.wakeAt = want; await this.ctx.storage.setAlarm(want); } }
 
   async run(who: Actor, name: string, args: unknown): Promise<Reply<unknown>> {
-    const r = attempt(() => run(this.db, who, this.out, name as RuleName, args as never)); if (!r.ok) return r;
+    const r = attempt(() => this.answers.run(who, name, args)); if (!r.ok) return r;
     if (r.value.type === "action") { this.told(r.value); await this.arm(); } return { ok: true, value: r.value.result, changed: r.value.changed };
   }
   /** Several questions in one go, for a screen that is opening. */
-  async many(who: Actor, asks: { do: string; with: unknown }[]): Promise<Reply<unknown>[]> { return asks.map((a) => attempt(() => { const r = run(this.db, who, this.out, a.do as RuleName, a.with as never); if (r.type === "action") { this.told(r); void this.arm(); } return r.result; })); }
+  async many(who: Actor, asks: { do: string; with: unknown }[]): Promise<Reply<unknown>[]> { return asks.map((a) => attempt(() => { const r = this.answers.run(who, a.do, a.with); if (r.type === "action") { this.told(r); void this.arm(); } return r.result; })); }
   async wake() { if (this.closed) return; dailyJobs(this.engine); this.wakeAt = await this.ctx.storage.getAlarm(); await this.arm(); }
-  async restore(day: string): Promise<Reply<unknown>> { return attemptLater(async () => { const id = this.engine.space.id, o = await this.env.MEDIA.get(`backups/${id}/${day}.json.gz`); if (!o) throw new Error("no copy for that day"); unpack(this.db, new Uint8Array(await o.arrayBuffer())); return { ok: true }; }); }
+  /** Puts the copy of one day back. Nothing that was waiting to go out goes out again without a new yes. */
+  async restore(day: string): Promise<Reply<unknown>> {
+    return attemptLater(async () => {
+      const space = this.engine.space, o = await this.env.MEDIA.get(`backups/${space.id}/${day}.json.gz`); if (!o) throw oops("gone", `There is no copy of ${space.name} from ${day}.`); const gz = new Uint8Array(await o.arrayBuffer());
+      const did = this.db.tx(() => { unpack(this.db, gz); return this.engine.within((c) => afterRestore(c, day)); }); await this.wake(); return did;
+    });
+  }
 
   override async alarm() { this.wakeAt = null; if (this.working || this.closed) return; this.working = true; try { dailyJobs(this.engine); await tick(this.engine); } finally { this.working = false; await this.arm(); } }
   override async fetch(req: Request): Promise<Response> {
