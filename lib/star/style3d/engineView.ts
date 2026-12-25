@@ -1429,7 +1429,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       const tod = hTod ?? def.real;
       if (h) { h.setTod(tod); return; }
       hReady = import("./real/look").then(({ createRealLook }) => createRealLook(THREE, renderer, scene, tier, { tod, ball, colours: { home: "#d62828", home2: "#f4f4f4", away: "#1d4ed8" }, crisp: true, pack: worldPack(), play: true }))
-        .then((made) => {
+        .then(async (made) => {
           if (tk !== hToken || !def.real) { made.dispose(); return; }
           h = made;
           clipArenaNearSide();
@@ -1437,6 +1437,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           ballShadow.visible = false;
           h.dressPeople(list.map((b) => b.p));
           for (const b of list) { const raw = b.p.body.material as any; for (const m of Array.isArray(raw) ? raw : [raw]) if (m) { m.roughness = PERSON_ROUGH; m.metalness = 0; m.envMapIntensity = PERSON_ENV; } }
+          // the men's shirts are on: the page gets a turn before the first shader is built (lag, 25 Dec 2026)
+          await new Promise((r) => setTimeout(r, 0));
+          if (tk !== hToken || !h) return; // closed or changed meanwhile
           const warm = warmPeople();
           (window as unknown as { __engineView3dReady?: boolean }).__engineView3dReady = true;
           return warm;
