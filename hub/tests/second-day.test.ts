@@ -19,11 +19,11 @@ describe("who may say yes", () => {
     expect(await say(grok, "approve", { what: p.id, said: "yeah post it", seen: p.seen, from: "Mikey" })).toMatch(/^Yes recorded, with Mikey's words "yeah post it"\. It goes out Mon 28 Dec 21:30 \(today\), London time:/); expect(post(p.id)).toMatchObject({ state: "approved", approvedBy: d.ids.mikey, approvedHow: 'passed on by Grok: "yeah post it"' });
   });
   it("somebody's own Claude passes on that person's yes and nobody else's, and says so everywhere in the same way", async () => {
-    const p = await ready(me); expect(p.t).toMatch(/When Mikey says it here in the chat to exactly this, use approve with Mikey's own words\. Harry can say it on the site: http/); expect(await say(me, "open", { what: p.id })).toContain("When Mikey says it here in the chat"); expect(await say(me, "today")).toContain(`NEEDS A YES (Mikey can say it here, Harry on the site: ${SITE}/knowitball)`);
+    const p = await ready(me); expect(p.t).toMatch(/When Mikey says it here in the chat to exactly this, use approve with Mikey's own words\. Harry can say it on the site: http/); expect(await say(me, "open", { what: p.id })).toContain("When Mikey says it here in the chat"); expect(await say(me, "today")).toContain("NEEDS A YES (Mikey can say it here, Harry on the site)\n");
     expect(await no(me, "approve", { what: p.id, said: "Harry says yes", seen: p.seen, from: "Harry" })).toBe("You can only pass on Mikey's own yes. Harry says it on the site."); expect(post(p.id).state).toBe("draft"); expect(await say(me, "approve", { what: p.id, said: "yes", seen: p.seen })).toMatch(/^Yes recorded, with Mikey's words/);
   });
   it("a chat without that right hears it before anybody says yes to it in vain", async () => {
-    const p = await ready(plain); expect(p.t).toMatch(/Nothing goes out until a person says yes on the site\. A yes in this chat doesn't count\. Harry or Mikey can say it here: http/); expect(await say(plain, "today")).toContain(`NEEDS A YES (Harry or Mikey says it on the site, a yes in this chat doesn't count: ${SITE}/knowitball)`); expect(await no(plain, "approve", { what: p.id, said: "yes" })).toMatch(/^Nothing was approved\. This chat can't pass on a yes\. Harry or Mikey can say it here: http/);
+    const p = await ready(plain); expect(p.t).toMatch(/Nothing goes out until a person says yes on the site\. A yes in this chat doesn't count\. Harry or Mikey can say it here: http/); expect(await say(plain, "today")).toContain(`NEEDS A YES (Harry or Mikey says it on the site, a yes in this chat doesn't count)`); expect(await no(plain, "approve", { what: p.id, said: "yes" })).toMatch(/^Nothing was approved\. This chat can't pass on a yes\. Harry or Mikey can say it here: http/);
   });
   it("each is told the same in its first words and by the tool, and only the team's bot is asked whose yes it is", async () => {
     const told = (k: string) => instructions(d.book.knock(k)!), tool = async (k: string) => (await d.tools(k)).find((t) => t.name === "approve") as { description: string; inputSchema: { properties: Record<string, unknown>; required: string[] } } | undefined;
@@ -123,6 +123,26 @@ describe("accounts that aren't connected yet", () => {
   });
   it("gives all the pictures of a set, in their order, and not only the first", async () => {
     const still = f.r.as(H(), "video.create", { title: "The table", kind: "static" } as never) as { id: string }; [0, 1, 2].map((index) => f.r.as(H(), "file.start", { name: `p${index}.png`, type: "image/png", bytes: 1000, what: { to: "version", videoId: still.id, group: "g1", of: 3, index } })).forEach((x) => f.r.hub("file.ready", { id: x.id, bytes: 1000, width: 1080, height: 1350 })); f.r.as(H(), "account.add", { groupId: f.second, platform: "instagram", name: "New one" }); const t = await say(me, "prepare_post", { video: still.id, day: "today", time: "21:00", accounts: ["New one"] }); expect(t).toMatch(/\nThe pictures for posting by hand, in this order:\n- https:\/\/\S+\n- https:\/\/\S+\n- https:\/\/\S+\n/);
+  });
+});
+
+describe("the morning message", () => {
+  it("can be written from one call: what goes out, how it begins, where to say yes, and who fixes what", async () => {
+    const a = await ready(grok, { accounts: ["Knowitball tiktok", "youtube"], words: [{ title: "He never won it", caption: "Best player never to win it?" }, { accounts: ["tiktok"], title: "", caption: "who else never won it" }] }), t = await say(grok, "today"), l = /NEEDS A YES \(Harry or Mikey can say it here\)\n([^\n]*)/.exec(t)![1]!;
+    expect(l).toMatch(new RegExp(`^- ${a.id} · short 001 "[^"]+" v1 · Mon 28 Dec 21:30 \\(today\\) · `)); expect(l).toContain(` · ${SITE}/knowitball/video/${f.videos[0]}?tab=post`); expect(l).toContain('"He never won it" on Knowitball (YouTube)'); expect(l).toContain('"who else never won it" on Knowitball (TikTok)');
+    // The same words everywhere are said once, and a post without any says so.
+    const b = await ready(grok, { video: "short 2", accounts: ["Knowitball tiktok"], words: [{ title: "The slip", caption: "Bad luck?" }] }); expect(await say(grok, "today")).toMatch(new RegExp(`- ${b.id} · [^\\n]* · says "The slip" · http`));
+    // What has to be looked at first goes by the post, not by the day that was once planned.
+    expect(await say(grok, "today")).toMatch(/TO REVIEW\n[^]*short 002 [^\n]* · in the post for Mon 28 Dec 21:30 \(today\) · v/);
+  });
+  it("names the accounts somebody has to connect, who can, and what waits for them", async () => {
+    const x = f.r.as(H(), "account.add", { groupId: f.second, platform: "tiktok", name: "New one" }); expect(await say(grok, "today")).not.toContain("ACCOUNTS TO CONNECT"); await ready(grok, { accounts: ["New one"] }); f.r.db.run("UPDATE accounts SET state='lost', stateNote='Google ended the sign-in.' WHERE id=?", f.acc.yt.id); f.r.answers.forget(); const t = await say(grok, "today");
+    expect(t).toContain(`\nACCOUNTS TO CONNECT (Harry, Mikey or Sam can, on ${SITE}/knowitball/accounts)\n- Knowitball (YouTube) · its sign-in ended: Google ended the sign-in.\n- New one (TikTok) · not connected yet · short 001 "Why Raphinha left Leeds for less money 1" waits for it, Mon 28 Dec 21:30 (today)\n`); expect(await say(me, "today")).toContain("ACCOUNTS TO CONNECT (Mikey can, on"); void x;
+  });
+  it("stays short on a day with everything in it", async () => {
+    d = door(); f = fill(d); grok = d.key({ kind: "bot", label: "Grok", job: "social", mayApprove: true }, [d.ids.harry, "harry"]); f.r.as(H(), "account.add", { groupId: f.second, platform: "tiktok", name: "New one" }); const shorts = f.videos.slice(0, 18).filter((id) => f.r.as(H(), "video.find", { q: id }).video!.kind === "short"); shorts.slice(6).forEach((id) => f.r.upload(H(), id)); let made = 0;
+    for (const [i, id] of shorts.entries()) { const r = await d.use(grok, "prepare_post", { video: id, day: i % 2 ? "today" : "tomorrow", time: "21:00", accounts: ["all"], words: [{ title: `A title of the length people really use for a short ${i}`, caption: "One line that asks something, and then a few more words", hashtags: ["football"] }] }); if (!r.error) made++; } expect(made).toBeGreaterThan(9);
+    const t = await say(grok, "today"); expect(t).toMatch(/\n- and \d+ more: calendar shows them all\n/); expect(t.length, t).toBeLessThan(6_000);
   });
 });
 

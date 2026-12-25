@@ -14,7 +14,7 @@ import type * as T from "../../../shared/types";
 import { countrySays, fromSays, shares, whoSays } from "../../../shared/viewers";
 import { block, called, dots, either, fit, kindWord, line, list, MOST, n, oops, otherDay, part, parts, PIECE, piece, place, places, planOf, quote, quoteLines, tool, VIDEO, videoLine, views, type Desk, type Said } from "./kit";
 import { pickAccounts, readDay, readLink, readSpan, theVideo } from "./pick";
-import { askYes, boardWords, docText, exampleFull, exampleLine, exampleRead, jobFull, jobLine, jobsInOrder, kindsSaid, live, notesPart, outLine, postFull, postLine, scoresOf, versionLines, week, wordsLines } from "./show";
+import { askYes, boardWords, docText, exampleFull, exampleLine, exampleRead, jobFull, jobLine, isOff, jobsInOrder, kindsSaid, live, notesPart, outLine, postFull, postLine, saysLine, scoresOf, versionLines, week, wordsLines } from "./show";
 
 const zKind = z.enum(KINDS).optional();
 
@@ -23,7 +23,8 @@ const zKind = z.enum(KINDS).optional();
 const bare = (v: T.VideoCard, s: string | null) => { const l = `${v.code} ${v.title}`, x = s?.startsWith(l) ? s.slice(l.length).replace(/^[\s:,]+/, "") : s; return x ? `: ${quote(x, 120)}` : ""; };
 /** What somebody said they are doing on it right now. */
 const doing = (d: Desk, v: T.VideoCard) => (v.working ? `${quote(v.working.text, 160)} (${d.by(v.working)}, ${d.ago(v.working.at)})` : null);
-const due = (d: Desk, v: T.VideoCard) => v.planDate && `due ${d.day(v.planDate)}${v.planTime ? ` ${v.planTime}` : ""}${v.planDate < d.today ? ", late" : ""}`;
+/** When it has to be ready: by its post when there is one, else by the plan. */
+const due = (d: Desk, v: T.VideoCard) => v.nextPostAt && (v.postState === "draft" || v.postState === "approved") ? `${v.postState === "draft" ? "in the post for" : "booked for"} ${d.when(v.nextPostAt)}` : v.planDate && `due ${d.day(v.planDate)}${v.planTime ? ` ${v.planTime}` : ""}${v.planDate < d.today ? ", late" : ""}`;
 /** What went out in these days, one line per video. */
 function wentOut(d: Desk, r: { posts: T.PostView[]; out: { videoId: string | null; id: string; kind: Kind; code: string | null; title: string; accountId: string; at: number }[] }, day: string): string[] {
   const by = new Map<string, { name: string; at: number; on: string[] }>(), add = (key: string, name: string, at: number, on: string) => { const x = by.get(key); if (x) { x.on.push(on); x.at = Math.min(x.at, at); } else by.set(key, { name, at, on: [on] }); }, same = (ms: number) => dayOf(ms, d.space.tz) === day;
@@ -41,19 +42,21 @@ export const today = tool({
     // One that is booked already and then got another version: the old one goes out, unless somebody looks at the new one.
     const older = (v: T.VideoCard) => { const p = [...t.needYes, ...t.next, ...t.byHand].find((x) => x.video.id === v.id && x.newer); return p ? `version ${p.version.n} is ${p.state === "draft" ? "in the post for" : "booked for"} ${p.at ? d.when(p.at) : "the moment of the yes"}` : v.out > 0 && "an older one is out"; };
     const works = [...new Map([...now, ...making, ...soon].map((v) => [v.id, v])).values()].filter((v) => !review.has(v.id)).sort((a, b) => Number(!!b.working) - Number(!!a.working) || (a.planDate ?? "9999").localeCompare(b.planDate ?? "9999") || b.changedAt - a.changedAt);
+    // What a person has to connect: an account whose sign-in ended, and one that a post of these days is waiting for.
+    const waits = new Map<string, T.PostView>(); for (const p of [...t.needYes, ...t.next]) for (const x of live(p)) if (isOff(x) && !waits.has(x.accountId)) waits.set(x.accountId, p); const lost = new Map(t.lost.map((a) => [a.id, a])), connect = [...new Set([...lost.keys(), ...waits.keys()])].flatMap((id) => { const a = d.accounts.find((x) => x.id === id), p = waits.get(id); return a ? [dots(place(a), lost.has(id) ? `its sign-in ended${lost.get(id)!.note ? `: ${line(lost.get(id)!.note, 120)}` : ""}` : "not connected yet", p && `${called(p.video, 40)} waits for it${p.at ? `, ${d.when(p.at)}` : ""}`)] : []; });
     const text = parts(
       `${line(d.space.name, 40)}, ${d.when(d.now)} in London.${t.nothingToday ? ` Nothing has gone out today and nothing is booked.${t.planned.length ? ` Only planned for today: ${list(t.planned.slice(0, 6).map((v) => `${v.kind} ${v.code}${v.planTime ? ` ${v.planTime}` : ""}`))}${t.planned.length > 6 ? " and more" : ""}.` : ""}` : ""}`,
       part("OUT TODAY", wentOut(d, r, d.today), 10),
-      part(!d.here ? `NEEDS A YES (${d.yes} says it on the site, a yes in this chat doesn't count: ${d.url()})` : d.there ? `NEEDS A YES (${d.here} can say it here, ${d.there} on the site: ${d.url()})` : `NEEDS A YES (${d.here} can say it here)`, t.needYes.map((p) => postLine(d, p, { state: false })), 8, "calendar shows them all"),
+      part(!d.here ? `NEEDS A YES (${d.yes} says it on the site, a yes in this chat doesn't count)` : d.there ? `NEEDS A YES (${d.here} can say it here, ${d.there} on the site)` : `NEEDS A YES (${d.here} can say it here)`, t.needYes.map((p) => dots(postLine(d, p, { state: false }), saysLine(p), d.url(`video/${p.video.id}?tab=post`))), 8, "calendar shows them all"),
       part("POST BY HAND NOW (open the post for the file and the words)", t.byHand.map((p) => dots(p.id, called(p.video, 60), places(p.targets.filter((x) => x.state === "hand").map((x) => x.account)))), 8),
-      part("DID NOT GO OUT", t.failed.map((p) => postLine(d, p)), 6),
+      part(`DID NOT GO OUT${d.may("post.retry") ? " (try again: change_post with retry)" : ""}`, t.failed.map((p) => postLine(d, p)), 6),
       part("COMING UP", t.next.map((p) => postLine(d, p, { state: false })), 8, "calendar"),
       part("TO REVIEW", t.toReview.map((v) => dots(called(v, 60), `version ${v.latest!.n} by ${d.name(v.latest!.by)}, ${d.ago(v.latest!.at)}`, older(v) || due(d, v), v.openNotes > 0 && n(v.openNotes, "open note"), doing(d, v), v.id)), 8, "find with stage review"),
       part(`OPEN NOTES ON WHAT ${line(d.who.name, 40).toUpperCase()} MAKES (${d.has("notes") ? "use notes" : "open the video, part notes"})`, mine.map((x) => dots(called(x, 60), n(x.n, "note"), `the newest ${quote(x.text, 100)} (${d.by(x)}, ${d.ago(x.last)})`)), 5),
       part("IN THE WORKS", works.map((v) => dots(called(v, 60), STAGE_NAMES[v.stage].toLowerCase(), v.who && d.name(v.who), due(d, v), doing(d, v), v.id)), 12, "find with stage making"),
       part("BEHIND THIS WEEK", w.behind, 8, "calendar"),
       part(`JOBS LEFT FOR CLAUDE${d.has("jobs") ? " (use jobs)" : ""}`, asks.map((q) => jobLine(d, q, 120)), 6, d.has("jobs") ? "jobs" : undefined),
-      part("ACCOUNTS TO CONNECT AGAIN (a person does that on the site)", t.lost.map((a) => dots(line(a.name, 40), line(a.note, 120)))),
+      part(`ACCOUNTS TO CONNECT (${d.hands} can, on ${d.url("accounts")})`, connect, 8),
       `The site: ${d.url()}`,
     ); return text;
   },

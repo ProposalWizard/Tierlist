@@ -85,9 +85,9 @@ describe("a chat that may not pass on a yes", () => {
   it("has no yes tool, and hears where the yes is said before anybody says it in vain", async () => {
     const page = `${SITE}/knowitball/video/${f.videos[0]}?tab=post`; for (const k of [plain, grok]) {
       expect((await d.tools(k)).map((t) => t.name)).not.toContain("approve"); const t = await say(k, "prepare_post", { video: "short 1", day: "tomorrow", time: "21:00", accounts: ["Knowitball tiktok"], again: true }); expect(t).toContain(`Nothing goes out until a person says yes on the site. A yes in this chat doesn't count. Harry or Mikey can say it here: ${page}`); expect(t).not.toMatch(/Yes code|use approve/);
-      expect(await say(k, "today")).toContain(`NEEDS A YES (Harry or Mikey says it on the site, a yes in this chat doesn't count: ${SITE}/knowitball)`); expect(await no(k, "approve", { what: postsIn(t)[0]!, said: "yes" })).toBe(`Nothing was approved. This chat can't pass on a yes. Harry or Mikey can say it here: ${page}`);
+      expect(await say(k, "today")).toContain(`NEEDS A YES (Harry or Mikey says it on the site, a yes in this chat doesn't count)`); expect(await no(k, "approve", { what: postsIn(t)[0]!, said: "yes" })).toBe(`Nothing was approved. This chat can't pass on a yes. Harry or Mikey can say it here: ${page}`);
     }
-    expect((await d.tools(me)).map((t) => t.name)).toContain("approve"); expect(await say(me, "today")).toMatch(/NEEDS A YES \(Mikey can say it here, Harry on the site: http/);
+    expect((await d.tools(me)).map((t) => t.name)).toContain("approve"); expect(await say(me, "today")).toMatch(/NEEDS A YES \(Mikey can say it here, Harry on the site\)\n/);
   });
 });
 

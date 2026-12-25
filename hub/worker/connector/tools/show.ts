@@ -46,7 +46,14 @@ export function jobLine(d: Desk, q: Job, most = 400): string {
   const f = jobFor(d, q); return dots(q.id, f && `for ${f}`, q.kind !== "other" && q.text !== ASK_NAMES[q.kind] && ASK_NAMES[q.kind], q.text && quote(q.text, most), q.video && `${called(q.video)} (${q.video.id})`, q.swipe && `example ${q.swipe.id} ${quote(q.swipe.title, 60)}`, `left by ${d.by(q)}, ${d.ago(q.at)}`, q.state === "taken" && `${line(q.takenBy, 40)} is on it`);
 }
 export const jobFull = (d: Desk, q: Job): string => { const f = jobFor(d, q); return [`Job ${q.id}: ${quote(q.text || ASK_NAMES[q.kind], 3000)}`, dots(q.kind !== "other" && ASK_NAMES[q.kind], q.state === "taken" ? `${line(q.takenBy, 40)} is on it` : q.state === "done" ? `done by ${line(q.takenBy, 40)}` : q.state === "dropped" ? "taken off the list" : "nobody is on it yet", f && `for ${f}`, q.video && `${called(q.video)} (${q.video.id})`, q.swipe && `example ${q.swipe.id} ${quote(q.swipe.title, 60)}`, `left by ${d.by(q)}, ${d.ago(q.at)}`), q.answer && `Answer: ${quote(q.answer, 2000)}`].filter(Boolean).join("\n"); };
-const OFF = /isn't connected/, isOff = (t: T.TargetView) => t.problems.some((x) => x.level === "stop" && OFF.test(x.text));
+/** How a post begins, so a message about it needs no second look: the title where there is one, else the first line. */
+export function saysLine(p: T.PostView): string {
+  const by = new Map<string, T.TargetView[]>(); for (const t of live(p).filter((x) => x.state !== "done")) { const s = t.text.title || (t.text.text ?? "").split("\n")[0]!.trim(); by.set(s, [...(by.get(s) ?? []), t]); }
+  const all = [...by]; return !all.length || (all.length === 1 && !all[0]![0]) ? "no words yet" : `says ${all.slice(0, 2).map(([s, ts]) => `${s ? quote(s, 80) : "nothing"}${all.length > 1 ? ` on ${places(ts.map((t) => t.account), 3)}` : ""}`).join(", ")}${all.length > 2 ? " and something else on others" : ""}`;
+}
+const OFF = /isn't connected/;
+/** The hub can't send it there: nobody has connected that account, or its sign-in ended. */
+export const isOff = (t: T.TargetView) => t.problems.some((x) => x.level === "stop" && OFF.test(x.text));
 /** The hub can't send it to a single one of its accounts. Taking them out leaves nothing, so the way that is left is a person who posts it. */
 const onlyByHand = (p: T.PostView): boolean => { const ts = live(p).filter((t) => t.state !== "done"); return ts.length > 0 && ts.every(isOff); };
 /** What a person needs to post it themselves. A set of pictures is all of them, in their order. */
