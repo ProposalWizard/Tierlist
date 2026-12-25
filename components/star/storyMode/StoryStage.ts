@@ -27,6 +27,9 @@ interface Seen { actor: { root: { visible: boolean } } }
 interface Debug { cast: Map<string, Seen>; rootAt(id: string, t: number): { pos: Vec3; yaw: number }; pose(t: number): void; props: Map<string, { group: { visible: boolean; position: { x: number; y: number; z: number } } }>; renderer: { domElement: HTMLCanvasElement; setAnimationLoop(f: null): void; info: { render: { calls: number; triangles: number }; memory: { geometries: number; textures: number } } } }
 interface Built { key: string; place: StoryPlace; dir: Director; dbg: Debug; heads: (who: string) => HeadOnStage | null }
 
+/** (the director's rest and wake: a build without them builds the place again) */
+type Sleeper = Director & { rest?(): void; wake?(): Promise<boolean> };
+
 const keyOf = (scene: StoryScene) => `${scene.id}`;
 const nameOf = (e: unknown) => (e as Error)?.message ?? String(e);
 
@@ -110,7 +113,7 @@ export class StoryStage implements LiveStage {
 
   async open(scene: StoryScene, st: StoryState, set: Dir[]): Promise<void> {
     if (this.dead || this.failed) return;
-    this.flags = st.flags; this.away = null;
+    this.flags = st.flags; this.away = null; this.forget();
     const ready = this.ahead?.key === keyOf(scene) ? this.ahead.made : null;
     if (!ready) { this.drop(); }
     this.ahead = null;
@@ -128,14 +131,23 @@ export class StoryStage implements LiveStage {
     this.scrap();
     this.ahead = { key: keyOf(scene), made: this.build(scene, st.flags) };
   }
-  /** A match takes the screen: the place goes, everybody's spot is remembered. */
+  /** Set aside while a match has the screen (director.ts rest and wake): one, never more. */
+  private asleep: Built | null = null;
+  /** A match takes the screen: the place is set aside, and everybody's spot is remembered in case it cannot come back. */
   leave() {
-    if (this.on) this.away = { scene: this.on.place.scene, flags: this.flags, was: this.on.place.snapshot() };
-    this.scrap(); this.drop();
+    const b = this.on, d = b?.dir as Sleeper | undefined;
+    if (b) this.away = { scene: b.place.scene, flags: this.flags, was: b.place.snapshot() };
+    this.scrap();
+    if (b && d?.rest && d.wake) { d.rest(); this.asleep = b; this.on = null; this.o.onReady?.(false); } else this.drop();
   }
+  private forget() { this.asleep?.dir.dispose(); this.asleep = null; }
   async back(): Promise<void> {
     const a = this.away;
     if (!a || this.dead || this.failed) return;
+    const old = this.asleep, up = old ? await (old.dir as Sleeper).wake!().catch(() => false) : false;
+    if (this.asleep !== old || this.dead) return;
+    if (old && up) { this.asleep = null; this.away = null; old.place.open([], true); this.run(old, 0.9); this.on = old; this.draw(old, performance.now()); this.o.onReady?.(true); return; }
+    this.forget();
     const b = await this.build(a.scene, a.flags, a.was);
     this.away = null;
     if (b && !this.dead) this.show(b, [], true);
@@ -151,7 +163,7 @@ export class StoryStage implements LiveStage {
     this.scrap(); this.drop();
   }
 
-  private drop() { this.on?.dir.dispose(); this.on = null; this.o.onReady?.(false); }
+  private drop() { this.forget(); this.on?.dir.dispose(); this.on = null; this.o.onReady?.(false); }
   private scrap() { const a = this.ahead; this.ahead = null; void a?.made.then((b) => { if (b && b !== this.on) b.dir.dispose(); }); }
 
   private readonly loop = (now: number) => {

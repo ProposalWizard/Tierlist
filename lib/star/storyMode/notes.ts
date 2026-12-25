@@ -166,7 +166,7 @@ const NOTES: Record<string, SceneNotes> = {
   "rec-half": {
     things: ["clipboard", "notebook", "ball", "pen", "slider"],
     options: { players: 7, driver: 0 },
-    start: { you: { at: YOU, yaw: 200 }, marv: { at: [-8.7, 0, -3.8], yaw: 52 }, dad: { at: [-17.0, 0, -0.55], yaw: 262 }, len: { at: [-18.15, 0, -0.75], yaw: 82 } },
+    start: { you: { at: YOU, yaw: 200 }, marv: { at: [-8.7, 0, -3.8], yaw: 52 }, dad: { at: [-16.9, 0, -1.05], yaw: 316 }, len: { at: [-18.0, 0, 0.1], yaw: 136 } },
     change: {
       marv: [
         // the shirt's off: a white T-shirt you could wring out, and the boots still on

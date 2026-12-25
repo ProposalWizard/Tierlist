@@ -540,6 +540,13 @@ export class StoryPlace implements Show {
   wideSpot(): CamSpot {
     const n = this.notes.wide, e = this.loc.establish;
     if (n) return this.tall ? n.tall : n.wide ?? n.tall;
+    // (the stadium's own wide view is from ten metres up: here we stand on the grass, a few steps behind them, a full stand ahead)
+    if (this.location === "pitch") {
+      const [x, , z] = this.rootOf(this.is("you") ? "you" : this.here()[0] ?? "you").pos, up = this.tall ? 5.6 : 3.4;
+      if (z < 30) return { pos: [x - 3.4, 1.55, z + 5.2], look: [1.2, up, -3], lens: 26 };
+      if (x < -20) return { pos: [x + 3.2, 1.6, z + 5.4], look: [x + 0.5, up, z - 24], lens: 26 };
+      return { pos: [x + 5.2, 1.6, z + 2.6], look: [x - 26, up, z - 9], lens: 26 };
+    }
     return { pos: e.pos as Vec3, look: e.look as Vec3, lens: e.lens ?? 28 };
   }
   private shotOf(name: string): CamSpot | null { return (STORY_OUT_SHOTS as Record<string, Record<string, CamSpot> | undefined>)[this.location]?.[name] ?? null; }
