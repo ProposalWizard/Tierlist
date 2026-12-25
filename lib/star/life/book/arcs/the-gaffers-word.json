@@ -77,11 +77,6 @@
    "text": "The gaffer gave you his word, and then he put you with the subs. He still asks how your mum is. You still tell him she's fine."
   },
   {
-   "id": "he-rang-her",
-   "title": "He didn't mention you",
-   "text": "Your old gaffer gave you his word, and then he put you with the subs. He rings your mum now and then. She says he's got lovely manners."
-  },
-  {
    "id": "somebody-elses-word",
    "title": "A different shoulder",
    "text": "Your old gaffer gave you his word, and then he put you with the subs. He's at another club now. He'll be short on Saturday."
@@ -780,7 +775,7 @@
          "energy": 2
         },
         "arc": {
-         "end": "he-rang-her"
+         "end": "his-word"
         }
        }
       ]

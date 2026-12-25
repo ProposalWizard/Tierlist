@@ -43,11 +43,6 @@
    "text": "The gaffer checks every wedding there is, for his own lads. He's not found one yet."
   },
   {
-   "id": "which-side",
-   "title": "In, out",
-   "text": "Your old gaffer's at the back of a lot of wedding albums. Nobody's ever worked out which side he's on."
-  },
-  {
    "id": "curfew",
    "title": "Four floors",
    "text": "The gaffer goes up when he says he's going up. He slows down a bit, going past a wedding. He'll tell you it's his hip."
@@ -76,7 +71,7 @@
      ],
      "requires": [
       "!injured",
-      "gamesLeft>=4"
+      "gamesLeft>=14"
      ]
     },
     "setup": [
@@ -566,139 +561,7 @@
      }
     }
    },
-   "hint": "The lift's stopped at the wrong floor",
-   "requires": [
-    "sameClub"
-   ]
-  },
-  {
-   "id": "wdp-2b-old",
-   "title": "You know the man at the front",
-   "stage": "3d",
-   "after": {
-    "beat": "wdp-1d-deep",
-    "weeks": [
-     4,
-     10
-    ]
-   },
-   "n": 2,
-   "event": {
-    "id": "wdp-2b-old",
-    "title": "You know the man at the front",
-    "category": "fans",
-    "place": "away:hotel",
-    "size": "small",
-    "rarity": "callback",
-    "template": "talk-scene",
-    "screen": "telltale",
-    "speaker": "manager",
-    "trigger": {
-     "when": [
-      "home:evening"
-     ],
-     "requires": [
-      "!injured",
-      "gamesLeft>=1"
-     ]
-    },
-    "setup": [
-     "You've got a new club, and a new gaffer. You're in a hotel lift with him. It stops at the wrong floor, and the doors open. It's somebody's ruby wedding.",
-     "They're all sat on the floor in a line, rowing. You know the man at the front. He's in his slippers. It's your old gaffer."
-    ],
-    "choices": [],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "manager",
-      "pick": "manager"
-     }
-    ],
-    "talk": {
-     "start": "z1",
-     "nodes": {
-      "z1": {
-       "who": "manager",
-       "say": [
-        "{manager.name}'s got his foot in the door. \"Is that...?\" he says."
-       ],
-       "replies": [
-        {
-         "id": "no",
-         "label": "\"Never seen him before, gaffer.\"",
-         "tone": "kind",
-         "end": "no"
-        },
-        {
-         "id": "check",
-         "label": "\"He's checking there's none of his in there.\"",
-         "tone": "confident",
-         "end": "check"
-        },
-        {
-         "id": "row",
-         "label": "Go and sit down behind him.",
-         "tone": "reckless",
-         "end": "row"
-        }
-       ]
-      }
-     },
-     "ends": {
-      "no": [
-       {
-        "text": "\"No,\" he says. \"No, nor me.\" The doors shut. It's four floors. You have a look down. His foot's going.",
-        "effects": {
-         "boss": 1
-        },
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "which-side"
-        }
-       }
-      ],
-      "check": [
-       {
-        "text": "\"Is that what you do?\" he says. He's got out. He's checking as well. You go up on your own, and it's right underneath you till ten to one.",
-        "effects": {
-         "boss": 2,
-         "energy": -2
-        },
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": 5
-         }
-        ],
-        "arc": {
-         "end": "which-side"
-        }
-       }
-      ],
-      "row": [
-       {
-        "text": "\"You're LATE,\" says the man at the front. He's not even looked round. When it's finished he gives you a bit of cake, in a napkin. \"That's evidence,\" says your old gaffer.",
-        "effects": {
-         "energy": -4,
-         "boss": -1
-        },
-        "arc": {
-         "end": "which-side"
-        }
-       }
-      ]
-     }
-    }
-   },
-   "hint": "The lift's stopped at the wrong floor",
-   "requires": [
-    "!sameClub"
-   ]
+   "hint": "The lift's stopped at the wrong floor"
   }
  ]
 }
