@@ -22,9 +22,9 @@ export function videoCards(c: Ctx, vs: T.Video[]): T.VideoCard[] {
   const open = count((l) => `SELECT videoId k, count(*) n FROM notes WHERE videoId IN (${l}) AND doneAt IS NULL AND parentId IS NULL GROUP BY videoId`);
   const script = count((l) => `SELECT videoId k, count(*) n FROM docs WHERE videoId IN (${l}) AND kind='script' AND archivedAt IS NULL AND length(trim(body))>0 GROUP BY videoId`);
   const ex = count((l) => `SELECT videoId k, count(*) n FROM videoSwipes WHERE videoId IN (${l}) GROUP BY videoId`);
-  const pub = new Map(each<{ k: string; n: number; v: number | null }>(c, ids, (l) => `SELECT videoId k, count(*) n, sum(views) v FROM published WHERE videoId IN (${l}) AND goneAt IS NULL GROUP BY videoId`).map((r) => [r.k, r]));
-  const posts = new Map<string, { state: T.Post["state"]; at: number | null }>();
-  for (const p of each<{ videoId: string; state: T.Post["state"]; at: number | null }>(c, ids, (l) => `SELECT videoId, state, at FROM posts WHERE videoId IN (${l}) AND state<>'cancelled' ORDER BY coalesce(at, 0)`)) {
+  const pub = new Map(each<{ k: string; n: number; v: number | null; last: number }>(c, ids, (l) => `SELECT videoId k, count(*) n, sum(views) v, max(at) last FROM published WHERE videoId IN (${l}) AND goneAt IS NULL GROUP BY videoId`).map((r) => [r.k, r]));
+  const posts = new Map<string, { id: string; state: T.Post["state"]; at: number | null }>();
+  for (const p of each<{ id: string; videoId: string; state: T.Post["state"]; at: number | null }>(c, ids, (l) => `SELECT id, videoId, state, at FROM posts WHERE videoId IN (${l}) AND state<>'cancelled' ORDER BY coalesce(at, 0)`)) {
     const was = posts.get(p.videoId), live = (s: string) => s === "draft" || s === "approved" || s === "sending" || s === "failed" || s === "part";
     if (!was || !live(was.state) || (live(p.state) && (p.at ?? 0) < (was.at ?? Infinity))) posts.set(p.videoId, p);
   }
@@ -35,7 +35,7 @@ export function videoCards(c: Ctx, vs: T.Video[]): T.VideoCard[] {
       ...v, poster: urlOf(c, pics.get(v.coverId ?? "")) ?? posterOf(c, l ?? null, pics),
       latest: l ? { id: l.id, n: l.n, at: l.at, by: l.by, approved: !!l.approvedAt, seconds: l.seconds } : null, approved: a ? { id: a.id, n: a.n } : null,
       versions: nVer.get(v.id) ?? 0, openNotes: open.get(v.id) ?? 0, hasScript: (script.get(v.id) ?? 0) > 0, examples: ex.get(v.id) ?? 0,
-      nextPostAt: p?.at ?? null, postState: p?.state ?? null, views: out?.v ?? null, out: out?.n ?? 0,
+      nextPostAt: p?.at ?? null, postState: p?.state ?? null, postId: p?.id ?? null, views: out?.v ?? null, out: out?.n ?? 0, outAt: out?.last ?? null,
     };
   });
 }

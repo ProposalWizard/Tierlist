@@ -103,7 +103,8 @@ export interface VideoCard extends Video {
   poster: string | null; latest: { id: string; n: number; at: number; by: string; approved: boolean; seconds: number | null } | null;
   /** The newest approved version. This is what "the latest video" means. */
   approved: { id: string; n: number } | null;
-  versions: number; openNotes: number; hasScript: boolean; examples: number; nextPostAt: number | null; postState: PostState | null; views: number | null; out: number;
+  versions: number; openNotes: number; hasScript: boolean; examples: number; nextPostAt: number | null; postState: PostState | null; /** The post nextPostAt and postState talk about. */ postId: string | null; views: number | null; out: number;
+  /** When it last went out somewhere. */ outAt: number | null;
 }
 export interface TargetView extends Target { account: Pick<Account, "id" | "name" | "platform" | "how" | "handle" | "state" | "url">; problems: Problem[]; text: { title: string; text: string } }
 export interface PostView extends Post {
