@@ -1944,6 +1944,24 @@
   ]
  },
  {
+  "id": "v85-two-tables",
+  "title": "v85 · 218 The Real Doomsday",
+  "stage": "check",
+  "owner": "Claude",
+  "updated": "2026-12-25T15:15:23Z",
+  "postOn": null,
+  "line": "13 seconds: the Premier League table drops and the Championship rises onto a United fan (Harry) while a sad film-trailer song plays. Remake of a TikTok format, for Facebook and YouTube.",
+  "script": "docs/marketing/videos/v85-two-tables/notes.md",
+  "cover": null,
+  "video": null,
+  "seconds": 13,
+  "links": [],
+  "log": [
+   "2026-12-25 Harry: \"okay we are recreating this right now and reuploading on facebook and youtube, recreate the song too\".",
+   "2026-12-25 Harry: \"put me in the actual shorts too and fix my hair a bit I look dead\"; \"I think I look a bit sad i'm meant to just naturally be moving around\"."
+  ]
+ },
+ {
   "id": "v84-gaffers-arms",
   "title": "v84 · Our weekly football cartoon (no name yet)",
   "stage": "script",

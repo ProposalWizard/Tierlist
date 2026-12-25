@@ -10,7 +10,7 @@ import type { Quality3d } from "../three3d/quality";
 import { TIER_PROFILES } from "../three3d/quality";
 import type { Person3D } from "../people3d";
 import type { StyleDef } from "./styles";
-import { makeStylePost } from "./post";
+import { makeStylePost, type SoftBack } from "./post";
 import { currentGovernor } from "../three3d/governor";
 
 const SKY_VERT = /* glsl */ `
@@ -106,6 +106,10 @@ export interface StyleKit {
   setImpact(v: number): void;
   /** Off while another look (H, style3d/real) dresses the scene: its sky and lights hide. */
   setActive(on: boolean): void;
+  /** Half the width of the box the sun's shadows are drawn in (m; 38 as built). Smaller = crisper shadows for a low, near camera. */
+  shadowBox?(half: number): void;
+  /** A long TV lens: what is well behind the man in focus goes soft (Medium and High; null = off, as always). */
+  setSoft?(s: SoftBack | null): void;
   dispose(): void;
 }
 
@@ -148,6 +152,7 @@ export function createStyleKit(T: any, renderer: any, scene: any, tier: Quality3
   const rim = new T.DirectionalLight("#ffffff", 0);
   root.add(rim, rim.target);
   let flashT = 0, nextFlash = 3, flash = 0, burst = 0, impact = 0;
+  let boxStep = 4;
 
   // ── rain ──
   const RAIN = tier === "low" ? 500 : 1400;
@@ -210,7 +215,7 @@ export function createStyleKit(T: any, renderer: any, scene: any, tier: Quality3
       sky.position.copy(camera.position);
       const dir = new T.Vector3(...def.sunDir).normalize();
       // the shadow box follows the action in 4 m steps (no swimming shadows)
-      const fx = Math.round(focus.x / 4) * 4, fz = Math.round(focus.z / 4) * 4;
+      const fx = Math.round(focus.x / boxStep) * boxStep, fz = Math.round(focus.z / boxStep) * boxStep;
       sun.target.position.set(fx, 0, fz);
       sun.position.set(fx + dir.x * 120, Math.max(8, dir.y * 120), fz + dir.z * 120);
       floods[0].position.set(fx - 60, 70, fz + 50); floods[0].target.position.set(fx, 0, fz);
@@ -241,6 +246,13 @@ export function createStyleKit(T: any, renderer: any, scene: any, tier: Quality3
       const on = full && (!r || r.post !== "off");
       post.render(sc, camera, def.post, on, burst, def.burst ?? "#ffffff", impact, !!r && r.post === "lite");
     },
+    shadowBox(half) {
+      if (!prof.shadows) return;
+      Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half });
+      sun.shadow.camera.updateProjectionMatrix();
+      boxStep = half < 30 ? 2 : 4;
+    },
+    setSoft(s) { post.setSoft(s && { ...s, taps: s.taps ?? (tier === "high" ? 24 : 14) }); },
     compile(sc, camera) {
       const r = currentGovernor()?.rung;
       return post.compile(sc, camera, def.post, full && (!r || r.post !== "off"));
