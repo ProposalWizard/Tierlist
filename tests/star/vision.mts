@@ -14,7 +14,8 @@
  *     him;
  *  4. the levels: three different pictures each, tap then kick, the window
  *     down to 0.3 s, old saved rows can't break anything, and a player
- *     climbing 1 → 30 seldom meets the same picture twice;
+ *     climbing 1 → 90 seldom meets the same picture twice, and never again
+ *     within three levels (levels 31-60 are played left for right);
  *  5. where a man is on the glass: the drill's sum turns back exactly, and a
  *     tap on a man's shirt picks him;
  *  6. the curve: the modelled good player (tests/star/visionBot.ts) passes
@@ -26,16 +27,17 @@
 import { readFileSync } from "node:fs";
 import {
   setVisionMoments, setVisionChecks, realBases, drawnBases, judgeMen, visionCandidates, visionLevelPictures, visionAsk,
-  visionScenario, judgeTap, judgeKick, passReach, camToBox, boxToCam, tapPick, REACH_ANSWER, LANE_CUT_M,
+  visionScenario, judgeTap, judgeKick, passReach, camToBox, boxToCam, tapPick, turnPicture, REACH_ANSWER, LANE_CUT_M,
   type VisionPicture, type FrameCam,
 } from "../../lib/star/visionRound";
 import { offsideSnapshot } from "../../lib/star/canvasEngine";
 import { tiltFor } from "../../lib/star/cameraTilt";
 import {
   defaultLevel, levelConfig, committedLevel, sanitizeLevel, levelSeedOf, levelId, isOldVisionRow, LEVEL_FIELDS,
-  VISION_KICK_FROM, VISION_TOP_FROM, VISION_TOP_WINDOW,
+  VISION_KICK_FROM, VISION_TOP_FROM, VISION_TOP_WINDOW, visionTurned,
 } from "../../lib/star/trainingLevelData";
-import { TRAINING_LEVELS } from "../../lib/star/trainingLevels";
+import { PITCH_W } from "../../lib/star/pitch";
+import { LADDER_LEVELS, TRAINING_LEVELS } from "../../lib/star/trainingLevels";
 import { mulberry32 } from "../../lib/star/season";
 import { botTry, playKick, passPowerFor, GOOD_PLAYER } from "./visionBot";
 
@@ -152,7 +154,7 @@ const uniq = [...new Map(allPics.map((p) => [p.id, p])).values()];
 /** The committed levels' asks and seeds, as the game reads them. */
 const levelOf = (n: number) => {
   const c = levelConfig("vision", n, {});
-  return { ask: visionAsk(c), seed: levelSeedOf("vision", n, c) };
+  return { ask: visionAsk(c), seed: levelSeedOf("vision", n, c), turned: visionTurned(n) };
 };
 const levelPics = (n: number) => visionLevelPictures(n, levelOf, 3);
 const shownAt = new Map<string, number[]>();
@@ -185,6 +187,28 @@ for (let n = 1; n <= TRAINING_LEVELS; n++) {
   console.log(`  climbing 1 → 30: ${shownAt.size} different pictures in 90 tries; an ordinary one on at most ${worst} levels`);
   check(shownAt.size >= 40, `climbing 1 → 30 shows at least 40 different pictures (${shownAt.size})`);
   check(worst <= 3, `an ordinary picture comes back on at most 3 levels (${worst})`);
+  // All ninety levels (25 Dec 2026): the second and third sets reuse the pool
+  // (the second turned left for right), and a picture never comes back within
+  // three levels past the first two (level 2 has too few easy ones to choose
+  // from). Before that rule: 16 times over the ladder.
+  const all = Array.from({ length: LADDER_LEVELS }, (_, i) => levelPics(i + 1).map((p) => p.id));
+  let soon = 0;
+  all.forEach((ids, i) => { if (i >= 2) for (const back of [1, 2, 3]) soon += ids.filter((id) => all[i - back]?.includes(id)).length; });
+  console.log(`  climbing 1 → 90: ${new Set(all.flat()).size} different pictures in ${all.flat().length} tries; ${soon} back within three levels`);
+  check(soon === 0, `no picture comes back within three levels (${soon})`);
+  check(all.slice(30, 60).flat().every((id) => id.endsWith("~")) && !all.slice(0, 30).flat().concat(all.slice(60).flat()).some((id) => id.endsWith("~")),
+    "levels 31-60, and only those, are played left for right");
+  // Turned round it is the same pass: every man, the ball and the keeper the
+  // same distance from the other touchline, the same right man, and the
+  // engine's own judgement of everyone unchanged.
+  for (const p of levelPics(30)) {
+    const t = turnPicture(p);
+    check(Math.abs(t.ball.x + p.ball.x - PITCH_W) < 1e-9 && t.ball.y === p.ball.y, `${p.id}: the ball is mirrored`);
+    check(t.options[t.best].name === p.options[p.best].name && Math.abs(t.options[t.best].x + p.options[p.best].x - PITCH_W) < 1e-9, `${p.id}: the right man is still the right man`);
+    check(t.options.every((o, i) => i === 0 || o.x >= t.options[i - 1].x), `${p.id}: turned round, the men are still listed left to right`);
+    const judged = judgeMen(t.kind, t.ball, t.options, t.defenders, t.keeper, t.options.map((o) => o.reach));
+    check(judged.every((o, i) => o.trap === t.options[i].trap && o.onside === t.options[i].onside), `${p.id}: turned round, the same men are free, offside and marked`);
+  }
   // A level edited in the editor builds on the levels below it as committed.
   const edited = (n: number) => n === 12 ? { ask: { ...levelOf(12).ask, margin: 0.2 }, seed: levelOf(12).seed } : levelOf(n);
   const before = levelPics(11).map((p) => p.id).join();

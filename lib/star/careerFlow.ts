@@ -249,6 +249,8 @@ export function makeIdentity(player: StarPlayer, division: CareerDivision = "pre
     // computeStarRating's own note. A placeholder here only so every
     // required CareerState field is present in this one literal.
     starRating: 2.5,
+    honourKeep: 0,
+    skillKeep: {},
     fame: 1,
     seasonStats: { ...EMPTY_SEASON_STATS },
     careerStats: { ...EMPTY_SEASON_STATS },
