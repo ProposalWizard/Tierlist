@@ -2,6 +2,7 @@
 import * as T from "three";
 import type { ToyBody } from "../../../../lib/toss/toybody";
 import { type Awning, type Bedroom, type Bus, type Car, type Dish, type Gate, type Ladder, type Lamp, STREET_TOYS as Z, type Van } from "../../../../lib/toss/toys/street";
+import { bulb } from "./live";
 import S from "../../../../lib/toss/sets/street.json";
 import type { ToyOf } from "../../../../lib/toss/types";
 import { dress, frameIn, frameOut, type Kit, type Painters, part, type Pose, type Round, shadowy, View } from "../../scene/toys";
@@ -76,8 +77,8 @@ class DishView extends View {
   private g = new T.Group();
   constructor(k: Kit, t: ToyOf<"dish">) {
     super(t.id); const r = t.r, pts: T.Vector2[] = []; for (let i = 0; i <= 14; i++) { const q = (i / 14) * r; pts.push(new T.Vector2(q, (q * q) / (r * 2.6) + 0.012)); } for (let i = 14; i >= 0; i--) { const q = (i / 14) * (r + 0.012); pts.push(new T.Vector2(q, (q * q) / (r * 2.6) - 0.012)); }
-    const bowl = new T.Mesh(dress(new T.LatheGeometry(pts, 40), [0.62, 0.62, 0.6]), k.mat("plain")), arm = new T.Mesh(dress(new T.CylinderGeometry(0.012, 0.012, r * 1.05, 8), [0.3, 0.31, 0.32]), k.mat("plain")), eye = new T.Mesh(dress(new T.CylinderGeometry(0.05, 0.035, 0.12, 14), [0.5, 0.5, 0.48]), k.mat("plain"));
-    arm.position.set(0, r * 0.42, r * 0.42); arm.rotation.x = -0.85; eye.position.set(0, r * 0.76, 0.02); this.g.add(bowl, arm, eye); this.g.matrixAutoUpdate = false; const post = new T.Mesh(dress(new T.CylinderGeometry(0.03, 0.03, 0.7, 10), [0.25, 0.26, 0.27]), k.mat("plain")); post.position.set(t.at[0] + 0.1, t.at[1] - 0.36, t.at[2]); this.group.add(shadowy(this.g), shadowy(post));
+    const bowl = new T.Mesh(dress(new T.LatheGeometry(pts, 40), [0.62, 0.62, 0.6]), k.own("dish", () => bulb(k.u, 0.2))), arm = new T.Mesh(dress(new T.CylinderGeometry(0.012, 0.012, r * 1.05, 8), [0.3, 0.31, 0.32]), k.mat("plain")), eye = new T.Mesh(dress(new T.CylinderGeometry(0.05, 0.035, 0.12, 14), [0.5, 0.5, 0.48]), k.mat("plain"));
+    arm.position.set(0, r * 0.42, r * 0.42); arm.rotation.x = -0.85; eye.position.set(0, r * 0.76, 0.02); const red = new T.Mesh(dress(new T.SphereGeometry(0.045, 12, 8), [0.6, 0.05, 0.03]), k.own("beacon", () => bulb(k.u, 5))); red.position.set(0, r * 0.76 + 0.1, 0.02); this.g.add(bowl, arm, eye, red); this.g.matrixAutoUpdate = false; const post = new T.Mesh(dress(new T.CylinderGeometry(0.03, 0.03, 1.2, 10), [0.25, 0.26, 0.27]), k.mat("plain")); post.position.set(t.at[0] + 0.1, t.at[1] - 0.61, t.at[2]); this.group.add(shadowy(this.g), shadowy(post));
   }
   read(b: ToyBody) { const o: Pose = []; frameOut((b as Dish).f, o); o.push((b as Dish).hit); return o; }
   show(p: Pose) { frameIn(this.g, p, 0); }

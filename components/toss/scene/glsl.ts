@@ -21,6 +21,7 @@ uniform vec3 uSunDir, uSunK, uEye, uHaze, uSh[9];
 uniform vec3 uAcross, uAlong;           // two ways across the sun's rays (for the leaf shadows)
 uniform sampler2D uSheet, uGround, uGobo, uPano;
 uniform sampler2DShadow uShadow; uniform mat4 uShadowM; uniform float uShadowOn, uShadowSoft;
+uniform float uGlow;                    // a little light of its own for the ball, after dark
 uniform vec4 uBall;                     // where, and how big (0 = not there)
 uniform vec4 uBlock[${BLOCKS}];         // toys' feet: x, z, radius, height
 uniform vec4 uSway;                     // leaves moving in the breeze

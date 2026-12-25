@@ -35,6 +35,8 @@ Then add one line to `lib/toss/sets/index.ts` and one to `components/toss/worlds
 - A material is `kind@zone` in the Blender file. `still(kind, zone)` turns it into a shader. `surface()` with a line in `looks` is enough for most.
 - Shared toys (`barrel`, `bucket`, `bin`, `goal`, …) come from `toys.glb`: list it in `files.shapes` before your own file, and keep `tex/props_*`, `tex/wash_*` and `tex/ball_*` in `pics` for them.
 - First look: put the levels in with cameras, run `python <world>.py PACKS WORK look <level>` and judge the picture before any baking.
+- Extras a level can use: `then` (more kicks, each with its own camera), `ride` (the camera goes along with the ball), `leaves` (the world's last kick: after the target the ball flies on along `path` and the camera follows), `held: true` (unfinished: kept out of the game, tools see it with `TOSS_ALL=1`).
+- Extras a world can use: `voice` (a sound for each thing a toy `does`), a view's `noise()` (a loop that follows the toy, such as an engine), `spill` (light falling from a window on to what is near).
 - `npx tsx tests/toss/worlds.mts` finds a star without an icon, a file that is missing and a level nobody can draw.
 
 ## Rebuild the garden

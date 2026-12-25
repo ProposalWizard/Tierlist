@@ -13,7 +13,7 @@ export const GARDEN_LEVELS: Level[] = [
   {
     id: "g01", name: "First Touch", set: "garden",
     cam: { at: [0.35, 1.32, 4.45], look: [0.02, 0.22, -1.3], fov: 60 },
-    ball: [0.15, 0, 1.95], reach: [1.1, 5.3], loft: [56, 44], spin: false,
+    ball: [0.15, 0, 1.95], reach: [2.4, 4.2], loft: [60, 54], spin: false,
     toys: [{ kind: "barrel", id: "barrel", at: [0, 0, -1.25] }],
     target: "barrel", par: 2,
     stars: [IN, { icon: "straight", say: "No bounce", need: [{ straight: true }] }, { icon: "clean", say: "Don't touch the rim", need: [{ straight: true }, { not: ["rim", "outside"] }] }],

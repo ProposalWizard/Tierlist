@@ -59,8 +59,8 @@ for (const i of todo) {
       const legs = legsOf(l), at_ = legOfStar(l, l.stars[s]); let through = true;
       for (let n = 0; n < legs && through; n++) { // every kick of the level, one after another
         const g = leg(l, n), W_ = wins[g.id]?.[n === at_ ? s : 0]; if (!W_) { lost.push(`${g.id}: no kick known`); break; } spin = n ? "0,0" : spin;
-        if (n) { const secs = l.then![n - 1].secs ?? 1.5; await time(Math.min(secs, W_.wait * STEP + 0.01)); /* the clock runs while the camera flies */ if (stills && s === 0 && go === 0) { await time(0.02); } }
-        d = await kick(g, W_.kick, n ? Math.max(0.5, W_.wait - Math.min((l.then![n - 1].secs ?? 1.5), W_.wait * STEP + 0.01) / STEP) : W_.wait, s === 0 && go === 0 ? `${pic}${n ? `_${n + 1}` : ""}` : ""); kicks++; through = n === legs - 1 ? d.at === "won" : Number(d.leg) === n + 1;
+        if (n) { const secs = l.then![n - 1].secs ?? 1.5; await time(W_.wait ? Math.min(secs, W_.wait * STEP + 0.01) : secs + 0.1); /* the clock runs while the camera flies */ if (stills && s === 0 && go === 0) { await time(0.02); } }
+        d = await kick(g, W_.kick, n && W_.wait ? Math.max(0.5, W_.wait - Math.min((l.then![n - 1].secs ?? 1.5), W_.wait * STEP + 0.01) / STEP) : W_.wait, s === 0 && go === 0 ? `${pic}${n ? `_${n + 1}` : ""}` : ""); kicks++; through = n === legs - 1 ? d.at === "won" : Number(d.leg) === n + 1;
       }
       if (d.at === "won") { d.got.split("").forEach((c, n) => { if (c === "1") got[n] = true; }); if (s === 0) { await time(1.2); await shot(`${pic}_won`); } } else { missed++; fresh = true; }
     }

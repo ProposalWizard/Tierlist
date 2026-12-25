@@ -26,7 +26,7 @@ import { ART } from "./worlds";
 import { TITLE, titleShot } from "./worlds/garden/shots";
 
 export type At = "load" | "title" | "play" | "won" | "watch" | "map" | "broken";
-export interface Snap { at: At; load: number; i: number; flying: boolean; words: boolean; counts: Count[]; best: Three; got: Three; fresh: Three; shown: number; muted: boolean; sx: number; sy: number; teach: boolean; save: Save; /** which world is up, and which kick of a longer level this is (0 = the first) */ world: SetId; leg: number }
+export interface Snap { at: At; load: number; i: number; flying: boolean; words: boolean; counts: Count[]; best: Three; got: Three; fresh: Three; shown: number; muted: boolean; sx: number; sy: number; teach: boolean; save: Save; /** which world is up, and which kick of a longer level this is (0 = the first) */ world: SetId; leg: number; /** the last kick of a world is on its way to the next one: nothing on the screen but that */ gone?: boolean }
 /** The drawn thumb: where it went down, where it is now. Moved straight, without asking React. */
 export interface Thumb { root: SVGSVGElement; line: SVGLineElement; from: SVGCircleElement; to: SVGCircleElement; trail: SVGPolylineElement }
 
@@ -183,12 +183,12 @@ export class Toss {
   /** A world's last kick does not stop at its target: it flies on towards the next world, and you go with it. */
   private out: { t: number; secs: number; from: number; way: T.CatmullRomCurve3; shot: Shot; now: Shot; ball: T.Vector3 } | null = null;
   private leave(f: Flight, shot: Shot) {
-    const L = this.whole.leaves!, p = f.at(this.play); this.out = { t: 0, secs: this.calm ? 1.2 : L.secs, from: this.play, way: new T.CatmullRomCurve3([new T.Vector3(p.x, p.y, p.z), ...L.path.map((q) => new T.Vector3(...q))], false, "centripetal"), shot: { ...shot, at: shot.at.clone(), look: shot.look.clone() }, now: shot, ball: new T.Vector3(p.x, p.y, p.z) }; this.sound.play("whoosh", 0.7, 0.62); this.sound.play("cheer", 0.3, 1.02, 0, 0.5);
+    const L = this.whole.leaves!, p = f.at(this.play); this.out = { t: 0, secs: this.calm ? 1.2 : L.secs, from: this.play, way: new T.CatmullRomCurve3([new T.Vector3(p.x, p.y, p.z), ...L.path.map((q) => new T.Vector3(...q))], false, "centripetal"), shot: { ...shot, at: shot.at.clone(), look: shot.look.clone() }, now: shot, ball: new T.Vector3(p.x, p.y, p.z) }; this.set({ gone: true }); this.sound.play("whoosh", 0.7, 0.62); this.sound.play("cheer", 0.3, 1.02, 0, 0.5);
   }
   /** Behind the ball and a little above, falling back as it goes: it ends as a speck over the next world. */
   private leaving(dt: number): Shot {
-    const o = this.out!; o.t += dt; const u = Math.min(1, o.t / o.secs), go = u * (0.45 + 0.55 * u); o.way.getPointAt(Math.min(1, go), o.ball); const c = Math.min(0.8, go), e = smooth(Math.min(1, o.t / (o.secs * 0.55))), drift = Math.max(0, o.t - o.secs) * 0.08, tail = o.way.getPointAt(Math.max(0, c - 0.13)), at = tail.clone(); at.y += 1.5 + 1.2 * u + drift; at.x += 0.5;
-    const look = o.ball.clone().lerp(o.way.getPointAt(1), 0.25 + 0.4 * u); look.y -= 1.0 + 3.5 * u * u; return (o.now = { at: o.shot.at.clone().lerp(at, e), look: o.shot.look.clone().lerp(look, smooth(Math.min(1, o.t / (o.secs * 0.4)))), fov: o.shot.fov + (62 - o.shot.fov) * e, sharp: [1, 60, 90] });
+    const o = this.out!; o.t += dt; const u = Math.min(1, o.t / o.secs), go = u * (0.45 + 0.55 * u), len = o.way.getLength(); o.way.getPointAt(Math.min(1, go), o.ball); const c = Math.min(0.88, go), e = smooth(Math.min(1, o.t / (o.secs * 0.55))), drift = Math.max(0, o.t - o.secs) * 0.08, tail = o.way.getPointAt(Math.max(0, c - (2.6 + 1.6 * u) / len)), at = tail.clone(); at.y += 0.7 + 0.9 * u + drift; at.x += 0.35;
+    const end = o.way.getPointAt(1), look = o.ball.clone().lerp(end.setY(at.y - 2.5), smooth(Math.max(0, u - 0.3) / 0.7) * 0.8); return (o.now = { at: o.shot.at.clone().lerp(at, e), look: o.shot.look.clone().lerp(look, smooth(Math.min(1, o.t / (o.secs * 0.2)))), fov: o.shot.fov + (62 - o.shot.fov) * e, sharp: [1, 60, 90] });
   }
   private step(dt: number) {
     const at = this.snap.at, f = this.flight; let shot: Shot, bt = dt;
@@ -233,7 +233,7 @@ export class Toss {
     if (!f && this.trip) { const g = this.trip, e = smooth(Math.min(1, (g.t / g.secs) * 1.25)), a = g.ball; if (g.on) { const { a: A, b: B, i } = g.on, w = this.stage.views[i].place(this.mix[i], { x: A.x + (B.x - A.x) * e, y: A.y + (B.y - A.y) * e, z: A.z + (B.z - A.z) * e }); p.x = w.x; p.y = w.y; p.z = w.z; } else { p.x = a.x + (p.x - a.x) * e; p.z = a.z + (p.z - a.z) * e; p.y = a.y + (p.y - a.y) * e + Math.sin(e * Math.PI) * Math.min(0.35, 0.06 * Math.hypot(p.x - a.x, p.z - a.z)); } BQ.copy(g.q).slerp(SPOT_Q, e); }
     else if (!f) { BQ.copy(SPOT_Q); if (this.drop < 1) { const t = this.drop, h = t < 0.62 ? 0.34 * (1 - (t / 0.62) ** 2) : 0.05 * Math.sin(((t - 0.62) / 0.38) * Math.PI); p.y += h; if (t > 0.6 && t < 0.78) squash = { d: { x: 0, y: 1, z: 0 }, k: 0.9 }; } else if (this.aim) squash = { d: { x: 0, y: 1, z: 0 }, k: 1 - this.aim.power * 0.035 }; }
     else squash = this.squashAt(f); if (this.out && this.snap.at !== "watch") { p.x = this.out.ball.x; p.y = this.out.ball.y; p.z = this.out.ball.z; squash = undefined; }
-    this.stage.post.last.fade.value = 0.15 + 0.85 * this.fade; if (!this.blind) this.stage.draw({ shot: s, ball: { p, q: BQ, squash }, poses: this.mix, t: this.wall, air: this.play, dt });
+    this.stage.u.uGlow.value = this.whole.leaves ? (this.out && this.snap.at !== "watch" ? 3 : 1.6) : 0; this.stage.post.last.fade.value = 0.15 + 0.85 * this.fade; if (!this.blind) this.stage.draw({ shot: s, ball: { p, q: BQ, squash }, poses: this.mix, t: this.wall, air: this.play, dt });
   }
   /** The ball gives when it is struck and when it lands, then rings back to round. */
   private squashAt(f: Flight) {
@@ -259,7 +259,7 @@ export class Toss {
   // ------------------------------------------------------------ winning
   private win(f: Flight) {
     this.reel.push({ level: this.level, flight: f }); const got = f.marks[f.marks.length - 1].c.map((c) => c.done) as Three, before = starsOf(this.snap.save, this.whole.id), best = before.map((b, i) => b || got[i]) as Three, fresh = got.map((g, i) => g && !before[i]) as Three, save = { ...this.snap.save, stars: { ...this.snap.save.stars, [this.whole.id]: best } };
-    keep(save); this.wonAt = 0; this.popped = 0; this.ghost = 0; this.set({ at: "won", flying: false, got, fresh, best, shown: 0, save }); navigator.vibrate?.([10, 40, 18]);
+    keep(save); this.wonAt = 0; this.popped = 0; this.ghost = 0; this.set({ at: "won", gone: false, flying: false, got, fresh, best, shown: 0, save }); navigator.vibrate?.([10, 40, 18]);
   }
   private pop(dt: number) {
     this.wonAt += dt; const list = [0, 1, 2]; while (this.popped < 3 && this.wonAt > 0.12 + this.popped * 0.24) { const i = list[this.popped++]; if (this.snap.got[i]) this.sound.star(this.snap.got.slice(0, i).filter(Boolean).length); this.set({ shown: this.popped }); if (this.popped === 3) { const m = this.sim.toy(this.level.target)!.mouth(); if (this.snap.got.every(Boolean)) { this.sound.play("three", 0.7, 1, 0, 0.1); if (m && !this.calm) this.bits.cheer(m.p); } if (this.snap.best.every(Boolean) && this.snap.fresh.some(Boolean)) this.sound.play("cheer", 0.32, 1.06); } }
