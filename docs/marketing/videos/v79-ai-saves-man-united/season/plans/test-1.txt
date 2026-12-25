@@ -80,17 +80,36 @@ TEST PLAN. Written by the builder to try the film out. It is not an answer from 
         "name": "N'Golo Kante",
         "max_millions": 28,
         "plays": "DM",
-        "why": "Test words where the reason goes"
+        "why": "Test words where the reason goes, twelve words long at the most."
       },
       {
         "name": "Inigo Martinez",
         "max_millions": 27,
         "plays": "CB1",
-        "why": "Test words where the reason goes"
+        "why": "Test words where the reason goes, twelve words long at the most."
+      },
+      {
+        "name": "Casemiro",
+        "max_millions": 29,
+        "plays": "DM",
+        "why": "Test words where the reason goes, twelve words long at the most."
+      },
+      {
+        "name": "Lucas Digne",
+        "max_millions": 27,
+        "plays": "LB",
+        "why": "Test words where the reason goes, twelve words long at the most."
+      },
+      {
+        "name": "Vedat Muriqi",
+        "max_millions": 33,
+        "plays": "ST",
+        "why": "Test words where the reason goes, twelve words long at the most."
       }
     ],
     "sell": [
-      "Zirkzee"
+      "Zirkzee",
+      "Ugarte"
     ]
   },
   "orders": {
