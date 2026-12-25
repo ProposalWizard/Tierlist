@@ -79,8 +79,10 @@
 .halo { visibility: hidden; stroke: color-mix(in oklab, var(--act) 38%, transparent); }
 [data-picked] .halo, [data-picked] > .ink .halo { visibility: visible; }
 .ink[data-picked] { outline: none !important; }
-.arrow { position: absolute; left: 0; top: 0; z-index: 60000; --pen: light-dark(#4b534c, #b9c2ba); }
-.says { position: absolute; left: 0; top: 0; width: max-content; max-width: 220px; padding: 2px 8px; border-radius: 6px; background: var(--stage); font-size: 15px; line-height: 20px; font-weight: 500; text-align: center; }
+/* The line lies under the notes, its words above them: words are never hidden. */
+.arrow { position: absolute; left: 0; top: 0; --pen: light-dark(#4b534c, #b9c2ba); }
+.arrow > .ink { z-index: 60000; }
+.says { position: absolute; left: 0; top: 0; z-index: 2200000; width: max-content; max-width: 220px; padding: 2px 8px; border-radius: 6px; background: var(--stage); font-size: 15px; line-height: 20px; font-weight: 500; text-align: center; }
 
 /* ---- over the whiteboard, in the size of the screen ---- */
 .over { position: absolute; inset: 0; pointer-events: none; overflow: clip; }
@@ -132,7 +134,7 @@
 .mini > u svg { width: 18px; height: 18px; }
 
 /* ---- the toolbar: always at the bottom ---- */
-.strip { position: relative; z-index: 2; display: flex; align-items: center; gap: 2px; min-height: 58px; padding: 4px 12px; background: var(--bg); border-top: 1px solid var(--line); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.strip { --in: 12px; position: relative; z-index: 2; display: flex; align-items: center; gap: 2px; min-height: 58px; padding: 4px var(--in); background: var(--bg); border-top: 1px solid var(--line); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 .tool { flex: none; display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 46px; min-height: 48px; padding: 4px 5px; border-radius: 8px; font-size: 14px; line-height: 17px; font-weight: 500; white-space: nowrap; color: var(--ink); }
 .tool svg { width: 20px; height: 20px; }
 .tool:disabled { color: color-mix(in oklab, var(--dim) 60%, transparent); }
@@ -157,7 +159,7 @@
 .dabs button[aria-checked="true"] .thick { background: var(--act); }
 .dabs button[aria-checked="true"]:has(.thick) { background: var(--wash); box-shadow: inset 0 0 0 1.5px var(--act); }
 
-.low { justify-content: space-between; gap: 0; min-height: 60px; padding: 4px 4px; }
+.low { --in: 4px; justify-content: space-between; gap: 0; min-height: 60px; }
 .low .tool { flex: 1 1 0; min-width: 0; font-size: 13px; line-height: 16px; padding: 4px 1px; }
 .low .tool svg { width: 22px; height: 22px; }
 .low .dabs { flex: 7 1 0; gap: 0; }
@@ -177,7 +179,11 @@
 :root:has(.place) { scrollbar-gutter: auto; }
 .place { position: fixed; z-index: 10; left: var(--side); right: 0; bottom: 0; }
 .place[data-full] { left: 0; top: 0 !important; z-index: 25; padding-top: env(safe-area-inset-top); }
-.head { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 12px; background: var(--bg); }
+.place[data-full] .head, .place[data-full] .strip { padding-left: max(var(--in), env(safe-area-inset-left)); padding-right: max(var(--in), env(safe-area-inset-right)); }
+/* On a phone lying on its side the keyboard leaves very little: the name makes room while you write. */
+@media (max-height: 480px) { .place[data-full]:has(.writing) .head { display: none; } }
+.folded { padding: 8px 0; }
+.head { --in: 12px; display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px var(--in); background: var(--bg); }
 .head .back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px 0 4px; font-weight: 500; text-decoration: none; color: var(--dim); white-space: nowrap; flex: none; max-width: 40%; }
 .head .back span { overflow: hidden; text-overflow: ellipsis; }
 .head .back svg { width: 19px; height: 19px; flex: none; }
@@ -193,7 +199,7 @@
 @media (max-width: 860px) {
   .place { left: 0; bottom: calc(60px + env(safe-area-inset-bottom)); }
   .place[data-full] { bottom: 0; padding-bottom: env(safe-area-inset-bottom); }
-  .head { min-height: 48px; padding: 2px 6px; gap: 2px; border-bottom: 1px solid var(--line); }
+  .head { --in: 6px; min-height: 48px; padding-block: 2px; gap: 2px; border-bottom: 1px solid var(--line); }
   .head h1 { font-size: 18px; }
   .head .back { padding-right: 6px; }
   .start { gap: 14px; }
@@ -207,9 +213,11 @@
 }
 
 /* ---- windows ---- */
-.play_ { display: grid; justify-items: center; gap: 12px; }
+/* What is left for the picture between the head and the buttons of the window. */
+.play_ { --room: calc(86dvh - 164px); display: grid; justify-items: center; gap: 12px; }
+@media (max-width: 860px) { .play_ { --room: calc(100dvh - 172px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); } }
 .play_ > iframe, .play_ > video { border: 0; border-radius: 10px; background: #000; display: block; }
-.play_ > img { max-height: 74dvh; width: auto; object-fit: contain; border-radius: 8px; }
+.play_ > img { max-height: var(--room); width: auto; object-fit: contain; border-radius: 8px; }
 .play_ > p { justify-self: stretch; white-space: pre-wrap; overflow-wrap: anywhere; }
 .list { display: grid; gap: 2px; margin: 0 -8px; }
 .list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 6px 8px; border-radius: 9px; }
