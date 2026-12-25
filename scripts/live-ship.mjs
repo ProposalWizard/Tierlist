@@ -10,7 +10,9 @@
  * 1. Makes a throwaway copy of the live version (origin/main) with only these
  *    commits on top. The folder you work in is never touched.
  * 2. Checks it: the guards, the type check, the build and the tests. A test
- *    that fails on the live version too isn't this change's fault.
+ *    isn't this change's fault when it fails with the same words on the live
+ *    version, or when it uses none of the changed files and passes when it
+ *    runs again on its own.
  * 3. Pushes to main, never forced. If someone else pushed meanwhile, it starts
  *    again on top of theirs.
  * 4. Waits until the site really runs it, then says so out loud in the share.
@@ -24,7 +26,7 @@
  *   --wait <file>     nothing else: wait for that push and print how it ended
  */
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { testsFor } from "./tests-for.mjs";
@@ -131,21 +133,39 @@ async function putOnTop(main) {
 }
 
 /* ── The checks ── */
-/** The tests that failed, each with how many of its lines did. */
-const failedIn = (out) => new Map(((out.trim().split("\n").pop()?.match(/ failed, in [\d.]+ min: (.+)$/) ?? [])[1]?.split(", ") ?? []).map((f) => [f, (out.split(`── ${f} ──`)[1]?.split("\n── ")[0].match(/^\s*(FAIL|✗|✘|not ok)/gm) ?? []).length]));
+/** The tests that failed, each with its failing lines. Without the numbers in them: those move by themselves. */
+const failedIn = (out) => new Map(((out.trim().split("\n").pop()?.match(/ failed, in [\d.]+ min: (.+)$/) ?? [])[1]?.split(", ") ?? [])
+  .map((f) => [f, new Set((out.split(`── ${f} ──`)[1]?.split("\n── ")[0].match(/^\s*(?:FAIL|✗|✘|not ok).*$/gm) ?? []).map((l) => l.trim().replace(/[\d.]+/g, "").slice(0, 90)))]));
+async function runTests(names, dir, ...how) {
+  // Always this version's runner, so both sides print the same way.
+  const r = await run("node", [path.join(copy, "scripts/run-star-tests.mjs"), ...how, ...names], dir), failed = failedIn(r.out);
+  if (!r.ok && !failed.size) throw new Stop(`The tests stopped: ${lastLines(r.out, 3)}`);
+  return failed;
+}
 async function test(main, changed) {
   const names = quick ? testsFor(changed, copy) : [];
   if (quick && !names.length) return log("no test uses these files");
   if (quick && names.length > MANY_TESTS) await say("note", `This one is deep in the game. ${names.length} tests use it, so checking takes a while.`);
   log(quick ? `${names.length} tests use the changed files` : "every test");
-  const r = await run("node", ["scripts/run-star-tests.mjs", ...names], copy);
-  if (r.ok) return;
-  const failed = failedIn(r.out), bad = [...failed.keys()];
-  if (!bad.length) throw new Stop(`The tests stopped: ${lastLines(r.out, 3)}`);
+  const failed = await runTests(names, copy), bad = [...failed.keys()];
+  if (!bad.length) return;
+  log(`failed, so looking at why: ${bad.join(", ")}`);
+  // The same tests on the live version. One that this change adds isn't there yet, so it is brought along.
   await treeAt(live, main);
-  const onLive = failedIn((await run("node", ["scripts/run-star-tests.mjs", ...bad], live)).out), mine = bad.filter((f) => !onLive.has(f) || failed.get(f) > onLive.get(f));
+  const added = bad.filter((f) => !existsSync(path.join(live, "tests/star", f)));
+  for (const f of added) copyFileSync(path.join(copy, "tests/star", f), path.join(live, "tests/star", f));
+  const old = await runTests(bad, live);
+  // A new test that only crashes says nothing about the live version: the thing it tests isn't there.
+  const broken = (f, lines) => !old.has(f) || [...lines].some((l) => !old.get(f).has(l)) || (added.includes(f) && !old.get(f).size);
+  let mine = bad.filter((f) => broken(f, failed.get(f)));
+  const same = bad.filter((f) => !mine.includes(f)), uses = new Set(testsFor(changed, copy)), others = mine.filter((f) => !uses.has(f));
+  if (others.length) {
+    const again = await runTests(others, copy, "-j", "1"), chance = others.filter((f) => !again.has(f) || !broken(f, again.get(f)));
+    mine = mine.filter((f) => !chance.includes(f));
+    if (chance.length) log(`failed once, fine when run again, and they use nothing that changed: ${chance.join(", ")}`);
+  }
   if (mine.length) throw new Stop(`These tests fail because of it: ${mine.join(", ")}.`);
-  log(`these fail on the live version too, so not because of this: ${bad.join(", ")}`);
+  if (same.length) log(`these fail on the live version too, so not because of this: ${same.join(", ")}`);
 }
 async function build() {
   const r = await run("node", [path.join(ROOT, "scripts/build.mjs"), ...(quick ? ["--checks", "--incremental", "--tsBuildInfoFile", path.join(TMP, "types.info")] : [])], copy, PUBLIC_ENV);

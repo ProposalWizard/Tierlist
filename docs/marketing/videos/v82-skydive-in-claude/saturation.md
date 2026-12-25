@@ -44,3 +44,8 @@ Jesser has 52M subscribers. Our edge has to be real: it is our own game, and it 
 - Voice: his face, the exact word he said in quotes, a red arrow to what it did ("WAFFLES", 10.5M).
 - Secret: the cheating caught in the act, the victim behind with his hands out, no words at all (5.1M).
 - Skydive: its blue cloud. People know it already.
+
+## Facts for the script, READ on the official pages (25 Dec 2026)
+- **Skydive** ([OpenAI's page](https://learn.chatgpt.com/docs/features/skydive)): on Pro it is sold "outside the European Economic Area (EEA), the United Kingdom, and Switzerland" "at launch". Business Premium seats have it too. It runs on Mac (macOS 26) and Windows, so never say "Mac only". In voice mode it "sees live video of your screen and hears audio from your microphone in real time". Read it again on the day we record: this will change.
+- **Claude Code's own voice:** chats have a "Talk to Claude" button since 15 Dec 2026, a beta on the web and desktop ([changelog](https://claude.com/changelog/voice-conversations-in-claude-code), [desktop guide](https://code.claude.com/docs/en/desktop.md)). Those pages don't say it can see a screen. So never say "Claude can't talk": it can. Ours watches.
+- **A button that starts a Claude chat by itself** exists, still a preview ([scheduled tasks](https://code.claude.com/docs/en/routines.md)).
