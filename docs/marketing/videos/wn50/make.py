@@ -25,10 +25,19 @@ def pill(t,size,pad=44):
     d=ImageDraw.Draw(Image.new('L',(9,9)));f=fit_font(d,t,size,W-200);w=int(d.textlength(t,font=f))+2*pad;h=int(f.size*1.6);L=Image.new('RGBA',(w+40,h+40));s=Image.new('RGBA',L.size)
     ImageDraw.Draw(s).rounded_rectangle([20,28,20+w,28+h],radius=h//2,fill=(0,0,0,170));L.alpha_composite(s.filter(ImageFilter.GaussianBlur(8)));d=ImageDraw.Draw(L)
     d.rounded_rectangle([20,20,20+w,20+h],radius=h//2,fill=GOLD+(255,),outline=(20,12,0,255),width=max(3,size//12));d.text((20+w/2,20+h/2),t,font=f,fill=(16,10,0,255),anchor='mm');return L
+def edge(b,after,at,p):
+    # a badge that would vanish into the shirt gets a thin white edge
+    A=np.asarray(b,np.float32);h,w=A.shape[:2];y,x=int(at[1]-h/2),int(at[0]-w/2);S=after[max(0,y):y+h,max(0,x):x+w]
+    if S.shape[:2]!=(h,w): return b
+    m=A[...,3]>200;rim=m&~nd.binary_erosion(m,iterations=max(2,w//14));d=np.abs(A[...,:3]-S).mean(2)[rim]
+    if np.median(d)>(110 if p['club'] in ('Liverpool','Olympiacos') else 48): return b
+    p['edge']=1;n=max(3,w//28);q=np.pad(A,((n+1,n+1),(n+1,n+1),(0,0)));a=q[...,3]/255;big=cv2.GaussianBlur(cv2.dilate(a,cv2.getStructuringElement(2,(2*n+1,2*n+1))),(0,0),.8)
+    rgb=q[...,:3]*a[...,None]+255*(1-a[...,None]);return Image.fromarray(np.dstack([rgb,np.maximum(a,big)*255]).clip(0,255).astype(np.uint8),'RGBA')
 def run(k,check=False):
     title,fmt=CH[k][2],plan.plan(k)[0];M=cv2.imread(B+f'master/{k}.png');A=cv2.imread(B+f'comp/{k}_after.png');lab=np.load(B+f'comp/{k}.npz')['lab'];F=FJ[k]
     ph,pw=M.shape[:2];lab=cv2.resize(lab,(pw,ph),interpolation=0);P=[dict(i=i,name=n,club=c,st=s,act=a,face=F['faces'][i]) for i,n,c,s,a in plan.plan(k)[1] if F['faces'][i]]
     fw=float(np.median([p['face'][2] for p in P]));top=max(0,int(min(p['face'][1] for p in P)-1.8*fw));feet=np.where((lab>0).sum(1)>40)[0].max();bot=min(ph,int(feet+.085*(feet-top)))
+    if k=='lyon20': bot=int(top+(bot-top)*.8) # most of the club board goes
     ky=H/(bot-top);kx=ky*F['sy']/F['sx'];CW=round(pw*kx);cv=lambda i:cv2.resize(i[top:bot],(CW,H),interpolation=cv2.INTER_LANCZOS4 if ky>1 else cv2.INTER_AREA)
     sharp=lambda i:np.asarray(Image.fromarray(cv2.cvtColor(i,cv2.COLOR_BGR2RGB)).filter(ImageFilter.UnsharpMask(2.2,60,2)),np.float32)
     base,after=sharp(cv(M)),sharp(cv(A))
@@ -41,19 +50,22 @@ def run(k,check=False):
         # badge: the clearest patch of his own chest
         vis=nd.distance_transform_edt(a_>.6);yy,xx=np.mgrid[y0:y1,x0:x1][:, :vis.shape[0],:vis.shape[1]];best=None
         r_=np.hypot(xx-fc[0],yy-fc[1])
-        for wide in (1.0,2.8):
-            ok=(r_>1.6*u)&(yy>fc[1]+(1.3 if wide<2 else .5)*u)&(yy<fc[1]+(2.9+wide*.4)*u)&(abs(xx-fc[0])<wide*u);d=np.where(ok,np.minimum(vis,.7*u)-.10*np.hypot(xx-fc[0],yy-fc[1]-2.25*u),-1e9);j=np.unravel_index(d.argmax(),d.shape);best=(xx[j],yy[j],vis[j])
-            if vis[j]>.45*u: break
+        near=[((g[0]+g[2]/2)*kx,(g[1]+g[3]/2-top)*ky,g[2]*kx) for o in P if o is not p for g in [o['face']]];clear=np.ones(vis.shape,bool)
+        for a1,b1,c1 in near: clear&=np.hypot(xx-a1,(yy-b1)*.85)>.62*c1+.42*u
+        for clr,wide in ((1,1.0),(1,2.8),(0,2.8)):
+            ok=(r_>1.6*u)&(clear if clr else True)&(yy>fc[1]+(1.3 if wide<2 else .5)*u)&(yy<fc[1]+(2.9+wide*.4)*u)&(abs(xx-fc[0])<wide*u);d=np.where(ok,np.minimum(vis,.7*u)-.10*np.hypot(xx-fc[0],yy-fc[1]-2.25*u),-1e9);j=np.unravel_index(d.argmax(),d.shape);best=(xx[j],yy[j],vis[j])
+            if vis[j]>(.45 if wide<2 else .22)*u and d[j]>-1e8: break
+        if not clear[np.clip(best[1]-y0,0,clear.shape[0]-1),np.clip(best[0]-x0,0,clear.shape[1]-1)]: p['hit']=1
         size=int(np.clip(best[2]*2.2,.66*u,1.2*u));gr=p['st']=='grey';b=(free_shield_white(600) if plan.f(p['name']) in plan.FREE else boots_shield(600)) if gr else Image.open(B+f"badges/{p['club']}.png").convert('RGBA')
-        b=b.crop(b.getbbox());s=min(size/b.width,size*1.15/b.height);b=with_shadow(b.resize((max(1,int(b.width*s)),max(1,int(b.height*s))),Image.LANCZOS));p['bc']=best[:2];p['bad']=Layer(b,best[0]-b.width/2,best[1]-b.height/2)
-        if fmt!='now' and p['act']: t=pill('STILL PLAYING',34,24);p['tag']=Layer(t,np.clip(best[0]-t.width/2,0,CW-t.width),best[1]+b.height/2-14)
+        b=b.crop(b.getbbox());s=min(size/b.width,size*1.15/b.height);b=edge(b.resize((max(1,int(b.width*s)),max(1,int(b.height*s))),Image.LANCZOS),after,best,p);b=with_shadow(b);p['bc']=best[:2];p['bad']=Layer(b,best[0]-b.width/2,best[1]-b.height/2)
+        if fmt!='now' and p['act']: t=pill('STILL PLAYING',34,24);ty=best[1]+b.height/2-14;hit=any(abs(a1-best[0])<t.width/2+.4*c1 and ty+t.height>b1-1.0*c1 and ty<b1+.9*c1 for a1,b1,c1 in near);p['tag']=Layer(t,np.clip((fc[0] if hit else best[0])-t.width/2,0,CW-t.width),max(4,fc[1]-1.25*u-t.height+20) if hit else ty)
         p['small']=best[2]/u
     P.sort(key=lambda p:p['fc'][0])
     if fmt!='now': still=[p for p in P if p['act']];P=[p for p in P if not p['act']]+still[::-1]
     n=len(P);gap=(DUR-HOLD-Q0-T0)/(n-1);T=[T0+j*gap for j in range(n)];q=T[-1]+Q0;cl=lambda x:min(max(x,W/2),CW-W/2)
     ts=[0,.45]+T+[T[-1]+.4,DUR+1];xs=[cl(P[0]['fc'][0]+160)]*2+[cl(p['fc'][0]) for p in P]+[cl(P[-1]['fc'][0])]*2
     g=np.arange(0,DUR+.5,1/FPS);cam=nd.gaussian_filter1d(PchipInterpolator(ts,xs)(g),FPS*.42,mode='nearest')
-    print(k,fmt,'still',sum(p['act'] for p in P),'pic',CW,'off-centre max',round(max(abs(cam[int(t*FPS)]-p['fc'][0]) for t,p in zip(T,P) if W/2<p['fc'][0]<CW-W/2)),'small badge spots',[p['name'] for p in P if p['small']<.3],flush=True)
+    print(k,fmt,'still',sum(p['act'] for p in P),'pic',CW,'off-centre max',round(max(abs(cam[int(t*FPS)]-p['fc'][0]) for t,p in zip(T,P) if W/2<p['fc'][0]<CW-W/2)),'white edge',[p['name'] for p in P if p.get('edge')],'near a face',[p['name'] for p in P if p.get('hit')],'small badge spots',[p['name'] for p in P if p['small']<.3],flush=True)
     hk=text([title.upper(),HEAD[fmt]],[92,80],1262);lg=Image.new('RGBA',(W,H));kit2.brand_big(lg,cx=W//2,y=1838,icon=60,size=34);qq=pill('BEST TEAM EVER?' if fmt=='only' else 'WHO HAD THE BEST CAREER?',72)
     fl=lambda L:Layer(L,0,0);hk,lg=fl(hk),fl(lg);ql=Layer(qq,W/2-qq.width/2,1300-20);done={}
     def settled(m):

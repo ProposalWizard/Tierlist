@@ -1,5 +1,6 @@
 # men settled by evidence: readable number, goalkeeper shirt or captain's armband + the match record. Everyone else: Harry names them.
 K={
+"spurs19":{0:"Toby Alderweireld",1:"Moussa Sissoko",2:"Hugo Lloris",3:"Jan Vertonghen",4:"Dele Alli",5:"Danny Rose",6:"Harry Winks",7:"Harry Kane",8:"Kieran Trippier",9:"Christian Eriksen",10:"Son Heung-min"},
 "arsenal18":{5:"Petr Cech",10:"Mesut Özil"},
 "arsenal21":{1:"Willian",3:"Emile Smith Rowe",4:"Bernd Leno",8:"Granit Xhaka",10:"Alexandre Lacazette"},
 "arsenal19":{0:"Alexandre Lacazette",1:"Lucas Torreira",2:"Granit Xhaka",3:"Ainsley Maitland-Niles",4:"Sokratis Papastathopoulos",5:"Sead Kolasinac",6:"Petr Cech",7:"Nacho Monreal",8:"Mesut Özil",9:"Laurent Koscielny",10:"Pierre-Emerick Aubameyang"},
