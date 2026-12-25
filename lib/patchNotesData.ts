@@ -375,9 +375,10 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
       "title": "Harry's patch notes: Ask for a change out loud",
       "author": "Harry",
       "publishedAt": "2026-12-25T06:15:40Z",
-      "updatedAt": "2026-12-25T08:59:57Z",
-      "updateNote": "Fixed: it heard its own name over and over in Harry's first real share, and answered that instead of him.",
+      "updatedAt": "2026-12-25T15:18:46Z",
+      "updateNote": "On an iPhone: its voice should now be heard, it answers plain questions without its name, and it shows what it can see. Tested on a pretend iPhone; Harry's own is next.",
       "updates": [
+        { "at": "2026-12-25T15:18:46Z", "where": "Admin → Live share, on a phone", "note": "On an iPhone: its voice should now be heard, it answers plain questions without its name, and it shows what it can see. Tested on a pretend iPhone; Harry's own is next." },
         { "at": "2026-12-25T08:59:57Z", "where": "Admin → Live share", "note": "Fixed: it heard its own name over and over in Harry's first real share, and answered that instead of him." }
       ],
       "artifactUrl": null,
