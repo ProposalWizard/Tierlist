@@ -102,8 +102,6 @@ export interface Tool {
   name: string; title: string; about: string; args: z.ZodObject;
   /** The actions it can use. None: it only reads. A chat sees the tool when it may use at least one of them. */
   uses: readonly ActionName[];
-  /** Seen by a chat that may not do it, because the answer then says who can. */
-  tells?: boolean;
   run: (d: Desk, a: never) => Said;
 }
 export const tool = <S extends z.ZodObject>(t: Omit<Tool, "args" | "run"> & { args: S; run: (d: Desk, a: z.output<S>) => Said }): Tool => t as unknown as Tool;

@@ -1,7 +1,6 @@
 /** Files: signed links out, tickets in. Nobody gets a file or a place to put one without a signature that runs out. */
 import { directory, spaceOf, type Env } from "./env";
 import { HUB } from "./core/kit";
-import { fileName, extOf } from "./core/views";
 import { readTicket, same, sign, ticket } from "./lib/secret";
 import { answer, got, json, refuse } from "./lib/reply";
 import { pictureType } from "../shared/picture";
@@ -36,33 +35,50 @@ export async function serveMedia(req: Request, env: Env, url: URL): Promise<Resp
 
 /* ------------------------------------------------ uploads */
 interface Up { k: string; f: string; sp: string; u?: string; /** The size of one part. */ ps?: number; b: number | null; y: string; n: string }
-export const PART = 32 * 1024 ** 2, ONE_GO = 90 * 1024 ** 2;
+export const PART = 32 * 1024 ** 2, ONE_GO = 90 * 1024 ** 2, MOST_AT_ONCE = 100 * 1024 ** 2;
+/**
+ * A chat reads its link and writes it back letter by letter, and pays for every letter, so it gets a short one: the profile, the file, the end and a mark.
+ * What else a link needs to know, the file's own row keeps. Links for the website and the command line carry it all themselves, which saves a question for every part.
+ */
+const SHORT = /^([a-z0-9]{2,24})\.(f[a-z0-9]{5,16})\.([a-z0-9]{5,8})\.([\w-]{22})$/, markOf = (secret: string, what: string) => sign(secret, "upload-short", what).slice(0, 22);
+async function readLink(env: Env, t: string, now: number): Promise<Up | null> {
+  const [, sp, f, e, mark] = SHORT.exec(t) ?? []; if (!sp || !f || !e || !mark) return readTicket<Up>(env.HUB_SECRET, "upload", t, now); if (!same(mark, markOf(env.HUB_SECRET, `${sp}.${f}.${e}`)) || !(parseInt(e, 36) * 1000 > now)) return null;
+  const w = got(await spaceOf(env, sp).run(HUB, "file.way", { id: f })) as { key: string; name: string; type: string; up: { u: string; ps: number } | null }; /* The size in the row is what a chat said, and it may only have guessed: a wrong guess must not lose a file. */ return { k: w.key, f, sp, ...(w.up ?? {}), b: null, y: w.type, n: w.name.slice(0, 200) };
+}
 export interface UploadPlan { fileId: string; url: string; partSize: number; parts: number; ends: number }
 /**
  * Opens an upload for a file row that has been made. Big files go up in parts, so a bad connection only repeats one part.
  * `small`: small parts, and already from 12 MB up. The website asks for it, because a phone loses its connection often.
+ * `keep`: makes the link a short one, and is given what the file's row has to remember for it.
  */
-export async function openUpload(env: Env, space: string, f: T.FileRow, one = false, small = false): Promise<UploadPlan> {
+export async function openUpload(env: Env, space: string, f: T.FileRow, one = false, small = false, keep?: (up: { u: string; ps: number }) => void): Promise<UploadPlan> {
   const now = Date.now(), ends = now + 2 * DAY, big = !one && (f.bytes == null || f.bytes > (small ? 12 : 60) * 1024 ** 2), size = !small || f.bytes == null || f.bytes > 4 * 1024 ** 3 ? PART : f.bytes > 1024 ** 3 ? PART / 2 : PART / 4, parts = big ? Math.max(1, Math.ceil((f.bytes ?? size) / size)) : 1; let u: string | undefined;
   if (big) u = (await env.MEDIA.createMultipartUpload(f.key, { httpMetadata: { contentType: f.type }, customMetadata: { name: f.name.slice(0, 200) } })).uploadId;
-  const t = ticket(env.HUB_SECRET, "upload", { k: f.key, f: f.id, sp: space, ...(u ? { u, ps: size } : {}), b: f.bytes, y: f.type, n: f.name.slice(0, 200) } satisfies Up, ends); return { fileId: f.id, url: `${env.SITE}/u/${t}`, partSize: big ? size : (f.bytes ?? ONE_GO), parts, ends };
+  if (keep && u) keep({ u, ps: size }); const e = Math.round(ends / 1000).toString(36), to = `${space}.${f.id}.${e}`;
+  const t = keep ? `${to}.${markOf(env.HUB_SECRET, to)}` : ticket(env.HUB_SECRET, "upload", { k: f.key, f: f.id, sp: space, ...(u ? { u, ps: size } : {}), b: f.bytes, y: f.type, n: f.name.slice(0, 200) } satisfies Up, ends); return { fileId: f.id, url: `${env.SITE}/u/${t}`, partSize: big ? size : (f.bytes ?? ONE_GO), parts, ends };
 }
 /** What the sender may tell us about the file, and the most that makes sense. Nonsense is left out: a wrong hint must not lose an upload. */
 const FACTS = { seconds: 1e6, width: 20_000, height: 20_000 };
 /** One link, one file. Without this, whoever still has the link could swap the video after a person has said yes to it. */
 const NEW = new Headers({ "if-none-match": "*" }), SIDE_MOST = 3 * 1024 ** 2;
+/** How to send a file with nothing but its link. Every refusal ends with this: whoever reads it may have no other way to find out. */
+const inParts = (up: Up) => `Send it in parts of exactly ${up.ps ?? PART} bytes, the last one smaller: PUT the first to this link with /1 at the end, the next with /2, and so on. Then POST to this link with /done at the end: {"parts":[FIRST,SECOND],"bytes":SIZE}, with the whole answer of every part in place of FIRST, SECOND, and the file's size in place of SIZE.`;
+const howTo = (up: Up) => `Send the whole file with one PUT to this link (curl -T FILE LINK), up to 100 MB.${up.u ? ` A bigger file goes in parts. ${inParts(up)}` : ""}`;
+/** The parts somebody says they sent: each part's own answer, or just what was in it. */
+type Sent = { part: number; etag: string };
+const sentParts = (l: unknown): (Sent | null)[] => (Array.isArray(l) ? l.map((x: unknown) => { const o = x as { value?: unknown } | null, p = (o && typeof o === "object" && o.value ? o.value : o) as Partial<Sent> | null; return p && Number(p.part) > 0 && typeof p.etag === "string" ? { part: Number(p.part), etag: p.etag } : null; }) : []);
 export async function takeUpload(req: Request, env: Env, url: URL): Promise<Response> {
-  const [, , t = "", what = ""] = url.pathname.split("/"), up = readTicket<Up>(env.HUB_SECRET, "upload", t, Date.now()); if (!up) return refuse("no", "This upload link isn't right or has run out. Start the upload again.");
+  const [, , t = "", what = ""] = url.pathname.split("/"), up = await readLink(env, t, Date.now()); if (!up) return refuse("no", "This upload link isn't right or has run out. Start the upload again.");
   const len = Number(req.headers.get("content-length") ?? 0), facts = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(FACTS).map(([k, most]) => [k, k === "seconds" ? Number(o[k]) : Math.round(Number(o[k])), most] as const).filter(([, v, most]) => v > 0 && v <= most).map(([k, v]) => [k, v]));
   const ready = async (bytes: number, o: Record<string, unknown>) => {
-    const r = got(await spaceOf(env, up.sp).run(HUB, "file.ready", { id: up.f, bytes, ...facts(o) })) as { file: T.FileRow; version: T.Version | null };
-    const v = r.version ? (got(await spaceOf(env, up.sp).run(HUB, "video.get", { id: r.version.videoId })) as { video: T.VideoCard }).video : null;
-    return json({ value: { fileId: r.file.id, version: r.version, says: r.version && v ? `Uploaded as version ${r.version.n} of ${v.code} "${v.title}". It is waiting for review.` : "Uploaded.", name: v && r.version ? fileName(v, r.version.n, extOf(r.file.name, r.file.type)) : r.file.name } });
+    const r = got(await spaceOf(env, up.sp).run(HUB, "file.ready", { id: up.f, bytes, ...facts(o) })) as { file: T.FileRow; version: T.Version | null; says: string; name: string }, k = r.version;
+    // The sentence comes first: a chat that sent the file with curl reads this as it is.
+    return json({ value: { says: r.says, name: r.name, fileId: r.file.id, version: k && { id: k.id, n: k.n, videoId: k.videoId, note: k.note } } });
   };
   /** For the command line: what this link wants, and how big a part is when it takes parts. */
   if (req.method === "GET" && !what) return json({ value: { name: up.n, type: up.y, bytes: up.b, partSize: up.u ? (up.ps ?? PART) : null } });
   if (req.method === "PUT" && !what) {
-    if (!req.body || !len) return refuse("bad", "There was no file in that."); if (len > 100 * 1024 ** 2) return refuse("bad", "That is over 100 MB. Use the upload page or the command line tool, which send it in parts.");
+    if (!req.body || !len) return refuse("bad", `There was no file in that, or its size was not said. ${howTo(up)}`); if (len > MOST_AT_ONCE) return refuse("bad", up.u ? `That is over 100 MB, so it can't go in one piece. ${inParts(up)}` : "That is over 100 MB, and this link was made for a small file. Ask for a new link with the file's real size.");
     // A link that was made for parts takes a small file in one go too. The parts are let go first, so nobody can finish them over it.
     if (up.u) await env.MEDIA.resumeMultipartUpload(up.k, up.u).abort().catch(() => {});
     const o = (await env.MEDIA.put(up.k, req.body, { onlyIf: NEW, httpMetadata: { contentType: up.y }, customMetadata: { name: up.n } })) ?? (await env.MEDIA.head(up.k));
@@ -76,15 +92,16 @@ export async function takeUpload(req: Request, env: Env, url: URL): Promise<Resp
     const f = got(await spaceOf(env, up.sp).run(HUB, "file.side", { id: up.f, side: what, bytes: b.length, type })) as T.FileRow | null; if (!f) return json({ value: { says: "It has one already, so nothing was changed." } });
     await env.MEDIA.put(f.key, b, { httpMetadata: { contentType: type }, customMetadata: { name: f.name } }); got(await spaceOf(env, up.sp).run(HUB, "file.ready", { id: f.id, bytes: b.length })); return json({ value: { says: "Saved." } });
   }
-  if (!up.u) return refuse("bad", "Send the file with PUT to the link itself.");
+  if (!up.u) return refuse("bad", howTo(up));
   const multi = env.MEDIA.resumeMultipartUpload(up.k, up.u);
-  if (req.method === "PUT" && /^\d{1,5}$/.test(what)) { if (!req.body || !len) return refuse("bad", "That part was empty."); try { const p = await multi.uploadPart(Number(what), req.body); return json({ value: { part: p.partNumber, etag: p.etag } }); } catch (e) { console.warn("part", what, String(e)); return refuse("clash", "That part did not arrive. Send it again."); } }
+  if (req.method === "PUT" && /^\d{1,5}$/.test(what)) { if (!req.body || !len) return refuse("bad", `That part was empty. ${inParts(up)}`); try { const p = await multi.uploadPart(Number(what), req.body); return json({ value: { part: p.partNumber, etag: p.etag } }); } catch (e) { console.warn("part", what, String(e)); return refuse("clash", "That part did not arrive. Send it again."); } }
   if (req.method === "POST" && what === "done") {
-    const b = (await req.json().catch(() => null)) as { parts?: { part: number; etag: string }[] } & Record<string, unknown> | null; if (!b?.parts?.length) return refuse("bad", "Say which parts were sent.");
-    try { const o = await multi.complete([...b.parts].sort((x, y) => x.part - y.part).map((p) => ({ partNumber: p.part, etag: p.etag }))); /* The sender knows the real size; a chat may only have guessed it when it asked for the link. */ const want = Number(b.bytes) > 0 ? Number(b.bytes) : up.b; if (want && o.size !== want) { await env.MEDIA.delete(up.k); return refuse("clash", "Part of the file never arrived. Upload it again."); } return await ready(o.size, b); }
-    catch (e) { const o = await env.MEDIA.head(up.k); if (o) return ready(o.size, b); console.warn("complete", String(e)); return refuse("clash", "The parts did not fit together. Upload it again."); }
+    const b = (await req.json().catch(() => null)) as Record<string, unknown> | null, all = sentParts(b?.parts), lost = all.indexOf(null); if (!b || !all.length) return refuse("bad", `Say which parts were sent. ${inParts(up)}`);
+    if (lost >= 0) return refuse("bad", `The answer in place ${lost + 1} is not one of a part that arrived. Send that part again, then finish with the answers of all the parts.`);
+    try { const o = await multi.complete((all as Sent[]).sort((x, y) => x.part - y.part).map((p) => ({ partNumber: p.part, etag: p.etag }))); /* The sender knows the real size; a chat may only have guessed it when it asked for the link. */ const want = Number(b.bytes) > 0 ? Number(b.bytes) : up.b; if (want && o.size !== want) { await env.MEDIA.delete(up.k); return refuse("clash", "Part of the file never arrived, so nothing was kept. Ask for a new link and send it again."); } return await ready(o.size, b); }
+    catch (e) { const o = await env.MEDIA.head(up.k); if (o) return ready(o.size, b); console.warn("complete", String(e)); return refuse("clash", `The parts did not fit together. ${inParts(up)}`); }
   }
   if (req.method === "DELETE") { await multi.abort().catch(() => {}); return answer({ ok: true, value: null }); }
-  return refuse("bad", "That is not how uploads work.");
+  return refuse("bad", howTo(up));
 }
 export { directory };
