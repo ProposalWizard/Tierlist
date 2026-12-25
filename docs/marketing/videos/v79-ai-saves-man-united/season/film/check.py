@@ -1,0 +1,18 @@
+# The last look at the finished file, by machine: length, size, sound, black stretches, and the words on the screen. Also writes the chapters for the description.
+#   python3 check.py <folder with cues.json> <film.mp4>
+import json, re, subprocess, sys
+D, F = sys.argv[1], sys.argv[2]; C = json.load(open(f"{D}/cues.json")); bad = []
+def say(ok, s): print(("   ok    " if ok else "   LOOK  ") + s); bad.append(s) if not ok else None
+p = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration,size:stream=codec_type,width,height,r_frame_rate", "-of", "json", F], capture_output=True, text=True, check=True).stdout)
+v = next(s for s in p["streams"] if s["codec_type"] == "video"); a = [s for s in p["streams"] if s["codec_type"] == "audio"]; d = float(p["format"]["duration"]); want = max(s["t"] + s["d"] for s in C["scenes"])
+say(abs(d - want) < .3, f"length {int(d // 60)}:{d % 60:04.1f} (planned {int(want // 60)}:{want % 60:04.1f})"); say(min(v["width"], v["height"]) >= 720 and v["r_frame_rate"] == "30/1", f"{v['width']}x{v['height']}, {v['r_frame_rate']} frames a second, {int(p['format']['size']) / 1e6:.0f} MB"); say(len(a) == 1, "one sound track")
+e = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-threads", "2", "-i", F, "-vf", "scale=320:-2,blackdetect=d=0.4:pix_th=0.06:pic_th=0.985", "-filter:a", "ebur128=framelog=quiet,silencedetect=n=-55dB:d=1.2", "-f", "null", "-"], capture_output=True, text=True).stderr
+l = float(re.findall(r"I:\s*(-?[\d.]+) LUFS", e)[-1]); say(-16.5 < l < -13.5, f"loudness {l} LUFS (YouTube plays at -14)")
+cards = [(s["t"], s["t"] + s["d"]) for s in C["scenes"] if s["name"] in ("january", "the last day")]; dark = [(float(x), float(y)) for x, y in re.findall(r"black_start:([\d.]+) black_end:([\d.]+)", e)]; odd = [q for q in dark if not any(a0 - .3 <= q[0] <= b0 + .3 for a0, b0 in cards)]
+say(not odd, "no black picture by accident" if not odd else f"black picture at {odd}"); gaps = re.findall(r"silence_start: ([\d.]+)", e); gaps = [float(g) for g in gaps if float(g) < d - 3]; say(not gaps, "no silent stretch" if not gaps else f"silence at {gaps}")
+w = subprocess.run(["python3", "/home/user/zocial-gen-operations/scripts/de_ai/measure.py", f"{D}/screen-words.txt"], capture_output=True, text=True).stdout; s = re.findall(r"STRICT flags: (\d+)", w); say(bool(s) and s[0] == "0", f"words on the screen: {s[0] if s else '?'} STRICT flags")
+g = open(f"{D}/tight.txt").read().strip().splitlines() if __import__("os").path.exists(f"{D}/tight.txt") else []; say(not g, "every answer fits its box" if not g else f"{len(g)} answer(s) set smaller than planned, the smallest at {min(int(q.split()[0]) if q[0].isdigit() else 0 for q in g)} px")
+# the chapters for the description (YouTube wants the first at 0:00 and each at least 10 s long). None of them names the ending
+S = C["scenes"]; first = lambda f: next((s["t"] for s in S if f(s["name"])), None); jan = first(lambda n: n.startswith("january")); marks = [("Bottom at Christmas", 0), ("Two plans", first(lambda n: n == "two teams")), ("First games", first(lambda n: n == "game 1")), ("January", jan), ("The run-in", next((s["t"] for s in S if jan is not None and s["t"] > jan and not s["name"].startswith("january")), None)), ("Last day", first(lambda n: n == "the last day")), ("10,000 seasons", first(lambda n: n == "verdict"))]
+if all(m[1] is not None for m in marks): open(f"{D}/chapters.txt", "w").write("\n".join(f"{int(t0 // 60)}:{int(t0 % 60):02d} {n}" for n, t0 in marks) + "\n"); print("   chapters: " + " · ".join(f"{int(t0 // 60)}:{int(t0 % 60):02d} {n}" for n, t0 in marks))
+print("   nothing to look at" if not bad else f"   {len(bad)} thing(s) to look at")
