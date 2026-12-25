@@ -8,6 +8,8 @@ import type { Director } from "@/lib/star/cutscene/director";
 import type { CareerContext, Vec3 } from "@/lib/star/cutscene/types";
 import type { ChoiceOption, StoryScene, StoryState } from "@/lib/star/storyMode/types";
 import { StoryPlace, type Ahead, type Dir, type PlaceOptions, type Spoken } from "@/lib/star/storyMode/stage";
+import type { Stand } from "@/lib/star/storyMode/blocking";
+import type { CamSpot } from "@/lib/star/storyMode/shots";
 import { CLUB } from "@/lib/star/storyMode/cast";
 import { headsOnScreen, project } from "../talk/talkHeads";
 import type { HeadOnStage } from "../talk/talkText";
@@ -26,9 +28,6 @@ const CAREER: CareerContext = {
 interface Seen { actor: { root: { visible: boolean } } }
 interface Debug { cast: Map<string, Seen>; rootAt(id: string, t: number): { pos: Vec3; yaw: number }; pose(t: number): void; props: Map<string, { group: { visible: boolean; position: { x: number; y: number; z: number } } }>; renderer: { domElement: HTMLCanvasElement; setAnimationLoop(f: null): void; info: { render: { calls: number; triangles: number }; memory: { geometries: number; textures: number } } } }
 interface Built { key: string; place: StoryPlace; dir: Director; dbg: Debug; heads: (who: string) => HeadOnStage | null }
-
-/** (the director's rest and wake: a build without them builds the place again) */
-type Sleeper = Director & { rest?(): void; wake?(): Promise<boolean> };
 
 const keyOf = (scene: StoryScene) => `${scene.id}`;
 const nameOf = (e: unknown) => (e as Error)?.message ?? String(e);
@@ -121,6 +120,13 @@ export class StoryStage implements LiveStage {
     if (!b || this.dead) { this.o.onReady?.(false); return; }
     this.show(b, set, false);
   }
+  /** People stood where they are put, from one spot (CastPage.tsx). */
+  async gallery(scene: StoryScene, stands: Map<string, Stand>, from: CamSpot) {
+    const b = await this.build(scene, {}, { stands });
+    if (!b || this.dead) return;
+    this.show(b, [], false);
+    b.place.cut({ on: "spot", from }, { push: 1 }); this.run(b, 0.5); this.draw(b, performance.now());
+  }
   begin(live: Dir[]) { this.on?.place.begin(live); }
   dir(d: Dir) { this.on?.place.do(d); }
   line(l: Spoken | null, ahead?: Ahead) { this.on?.place.line(l, ahead); }
@@ -135,16 +141,17 @@ export class StoryStage implements LiveStage {
   private asleep: Built | null = null;
   /** A match takes the screen: the place is set aside, and everybody's spot is remembered in case it cannot come back. */
   leave() {
-    const b = this.on, d = b?.dir as Sleeper | undefined;
+    const b = this.on;
     if (b) this.away = { scene: b.place.scene, flags: this.flags, was: b.place.snapshot() };
     this.scrap();
-    if (b && d?.rest && d.wake) { d.rest(); this.asleep = b; this.on = null; this.o.onReady?.(false); } else this.drop();
+    // (through.mjs --rebuild: as it was before, to compare)
+    if (b && !(window as { __storyRebuild?: boolean }).__storyRebuild) { b.dir.rest(); this.asleep = b; this.on = null; this.o.onReady?.(false); } else this.drop();
   }
   private forget() { this.asleep?.dir.dispose(); this.asleep = null; }
   async back(): Promise<void> {
     const a = this.away;
     if (!a || this.dead || this.failed) return;
-    const old = this.asleep, up = old ? await (old.dir as Sleeper).wake!().catch(() => false) : false;
+    const old = this.asleep, up = old ? await old.dir.wake().catch(() => false) : false;
     if (this.asleep !== old || this.dead) return;
     if (old && up) { this.asleep = null; this.away = null; old.place.open([], true); this.run(old, 0.9); this.on = old; this.draw(old, performance.now()); this.o.onReady?.(true); return; }
     this.forget();

@@ -666,6 +666,7 @@ export const ADMIN_GUIDES = {
         ["The endings page", "The five endings with two of them found."],
         ["The score cards", "The card before every match, one after the other. Tap the card for the next one."],
         ["The sounds", "Every sound and piece of music in the story, to listen to."],
+        ["The people", "Everybody in the story stood side by side in one light, six at a time. Tap for the next six."],
       ] },
       { group: "The sounds", items: [
         ["Scene 1 as it plays (and the others next to it)", "Plays that scene's sound with its words, at reading speed, without pictures. The button turns into Stop."],
@@ -678,7 +679,7 @@ export const ADMIN_GUIDES = {
       { group: "While it plays", items: [
         ["Tap", "The next line (or go past a silence). Lines also go on by themselves."],
         ["An answer", "Your reply. If there is a clock, doing nothing picks for you."],
-        ["The two bars, top right", "Stop for a moment: carry on, start the chapter again, or leave."],
+        ["The two bars, top right", "Stop for a moment: carry on, sound on or off (the game's own sound setting), start the chapter again, or leave."],
       ] },
     ],
     saving: ["Play (your own save): on this device, by itself, at the start of every scene. It is a separate save: your career is never touched.", "Everything else on this page: nothing is saved."],

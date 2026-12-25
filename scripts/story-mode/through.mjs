@@ -15,8 +15,10 @@ const out = path.resolve(arg.out), [width, height] = (arg.size ?? "390x844").spl
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(path.join(out, "f"), { recursive: true });
 const bench = await openBench(), browser = await openBrowser(), ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: arg.calm ? "reduce" : "no-preference" }), page = await ctx.newPage();
 page.on("pageerror", (e) => console.log("page error:", e.message));
+if (arg.rebuild) await page.addInitScript(() => { window.__storyRebuild = true; });
 await page.addInitScript(() => {
   localStorage.setItem("kib-cookie-consent", "no"); localStorage.setItem("star-3d-quality", "medium");
+  new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.duration > 700) (window.__long ??= []).push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ entryTypes: ["longtask"] });
   const log = (window.__steps = []); let was = "";
   const see = () => {
     const S = window.__story, m = document.querySelector("[data-story-match-root]"), c = document.querySelector("[data-sm-card]"), ph = m?.dataset.phase, st = m?.dataset.stage;
@@ -40,6 +42,7 @@ while (Date.now() - t0 < 200000) {
   await sleep(250);
 }
 const steps = await page.evaluate(() => window.__steps);
+console.log("freezes over 0.7 s [at, ms]:", JSON.stringify(await page.evaluate(() => window.__long ?? [])));
 await browser.close(); bench.close();
 fs.writeFileSync(path.join(out, "run.json"), JSON.stringify({ steps, frames }));
 execFileSync("python3", ["-I", "-c", `
