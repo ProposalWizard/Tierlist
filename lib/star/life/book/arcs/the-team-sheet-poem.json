@@ -48,7 +48,7 @@
   {
    "id": "read-it-out",
    "title": "Nine people",
-   "text": "You read a poem about yourself to nine people in a bookshop.{if arc.words=='dog'} Somebody's written to the club about the dog.{/if}{if arc.words=='dad'} Your dad's got a copy in the car. This one's got a heater.{/if}"
+   "text": "You read a poem about yourself to nine people in a bookshop. One of them's been to a game since. He brought a book."
   },
   {
    "id": "the-poem",
@@ -59,6 +59,16 @@
    "id": "no-line",
    "title": "Ten chairs",
    "text": "Somebody else read page forty-one. He told them all you were stuck in traffic."
+  },
+  {
+   "id": "the-dog",
+   "title": "What happens to the dog?",
+   "text": "Somebody from the bookshop's written to the club about the dog. The club's written back to say it's fine."
+  },
+  {
+   "id": "dads-copy",
+   "title": "There was no heater",
+   "text": "Your dad's got a copy in the glovebox. He's had the heater on every time you've got in since. You've had to open a window."
   }
  ],
  "promises": {
@@ -698,7 +708,7 @@
          }
         ],
         "arc": {
-         "end": "read-it-out"
+         "end": "dads-copy"
         },
         "book": {
          "tag": "a-poem-about-you",
@@ -734,7 +744,7 @@
          }
         ],
         "arc": {
-         "end": "read-it-out"
+         "end": "the-dog"
         },
         "book": {
          "tag": "a-poem-about-you",

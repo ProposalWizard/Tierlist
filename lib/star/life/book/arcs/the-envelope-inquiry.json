@@ -37,21 +37,19 @@
   }
  ],
  "vars": {
-  "path": "none",
-  "mid": "none",
-  "say": "none"
+  "path": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "handed-it-in",
    "title": "Player D",
-   "text": "You're Player D. Everybody knows. {if arc.path=='hand'}You told them.{/if}{if !arc.path=='hand'}You had to put your name on the form.{/if} The lads call you D now, when they want the salt. You've got your sock drawer back."
+   "text": "You're Player D. You had to put your name on the form. The lads call you D now, when they want the salt. You've got your sock drawer back."
   },
   {
    "id": "the-drawer",
    "title": "Player C",
-   "text": "There were four players in that report, and all four of them say they're Player C. It's still in with your socks. {if arc.say=='who'}Your agent's gone on to crisps.{/if}"
+   "text": "There were four players in that report, and all four of them say they're Player C. It's still in with your socks."
   }
  ],
  "promises": {},
@@ -439,16 +437,13 @@
          }
         ],
         "arc": {
-         "set": {
-          "say": "c"
-         },
          "end": "the-drawer"
         }
        }
       ],
       "who": [
        {
-        "text": "The springs stop. \"Could be anybody's,\" he says. \"Loads of people have pasties.\"",
+        "text": "The springs stop. \"Could be anybody's,\" he says. \"Loads of people have pasties.\" He's on crisps, the next time he rings.",
         "effects": {
          "reputation": -1
         },
@@ -460,9 +455,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "say": "who"
-         },
          "end": "the-drawer"
         }
        }
@@ -489,9 +481,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "say": "own"
-         },
          "end": "handed-it-in"
         }
        }

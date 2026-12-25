@@ -46,8 +46,7 @@
  "vars": {
   "said": "none",
   "kids": "none",
-  "keep": "none",
-  "top": 0
+  "keep": "none"
  },
  "clocks": [],
  "ends": [
@@ -59,7 +58,7 @@
   {
    "id": "the-play-offs",
    "title": "Another fortnight",
-   "text": "{if !arc.keep=='no'}The bus is still behind the stand. He's paid for another fortnight and he's told four people it's a secret.{/if}{if arc.keep=='no'}He's asked the hens what time they'll be finished with it.{/if}"
+   "text": "He wants the bus for another fortnight. It's between the two of you, he says. He's told four people that."
   },
   {
    "id": "the-kids-trip",
@@ -69,12 +68,17 @@
   {
    "id": "the-deposit",
    "title": "Paid for",
-   "text": "{if arc.top==1}You had your chips on the top deck, in the car park. He rang the bell when it was time to go.{/if}{if arc.top==0 && !arc.keep=='no'}He ate both lots of chips.{/if}{if arc.keep=='no'}He's kept the photo of the hens.{/if}"
+   "text": "It was paid for till the Monday, so he used it. He went for his paper on the top deck."
   },
   {
    "id": "roof-down",
    "title": "Three miles an hour",
    "text": "You went up, and the hens had the bus. You went round the town sat up on the back of the chairman's car with the hazards on."
+  },
+  {
+   "id": "the-hens",
+   "title": "They had a lovely day",
+   "text": "The hens sent him a photo. He's had it put up in his office, where the promotion one was going to go."
   }
  ],
  "promises": {},
@@ -827,11 +831,11 @@
          }
         ],
         "arc": {
-         "end": "the-deposit"
+         "end": "the-hens"
         }
        },
        {
-        "text": "You haven't gone up. The bus is in the car park, and the chairman's on the top deck in his good coat, on his own. \"Come on up,\" he shouts. \"It's paid for.\" He's got two lots of chips.",
+        "text": "You haven't gone up. The bus is in the car park, and the chairman's on the top deck in his good coat, on his own. \"Come on up,\" he shouts. \"It's paid for.\" He's got two lots of chips. He rings the bell when you've finished yours.",
         "effects": {
          "boss": 2,
          "fans": -1
@@ -850,10 +854,7 @@
          }
         ],
         "arc": {
-         "end": "the-deposit",
-         "set": {
-          "top": 1
-         }
+         "end": "the-deposit"
         }
        }
       ]
@@ -966,7 +967,7 @@
          }
         ],
         "arc": {
-         "end": "the-deposit"
+         "end": "the-hens"
         },
         "cutscene": "cs-drive-past"
        },

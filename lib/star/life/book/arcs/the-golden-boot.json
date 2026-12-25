@@ -51,8 +51,8 @@
  "ends": [
   {
    "id": "your-boot",
-   "title": "A sock full of coins",
-   "text": "{if !arc.bet=='none'}He paid you in five-pence pieces, out of a football sock. He'd been saving them since the week after you shook on it.{/if}{if arc.bet=='none'}You got more than him. He tells people there wasn't a bet on.{/if}"
+   "title": "Five pence",
+   "text": "You got more than him. There's a five-pence piece in your left boot every morning now. He says it isn't from him."
   },
   {
    "id": "his-boot",
@@ -774,7 +774,7 @@
        },
        {
         "if": "outscored(mate)",
-        "text": "Yours is bigger. NO BET, it says, right across the top. He gives you a five-pence piece and says it isn't from him.",
+        "text": "Yours is bigger. NO BET, it says, right across the top. He puts a five-pence piece in your hand, and he shuts your fingers on it.",
         "effects": {
          "fame": 2,
          "team": 2

@@ -33,8 +33,7 @@
  ],
  "vars": {
   "path": "none",
-  "deep": "none",
-  "head": "none"
+  "deep": "none"
  },
  "clocks": [],
  "ends": [
@@ -45,8 +44,28 @@
   },
   {
    "id": "the-crowd",
-   "title": "From the waist up",
-   "text": "{if arc.deep=='now'}{legend.short}'s outside the ground, smiling at a lamp post. People keep going round the back of the lamp post to see what's there.{/if}{if arc.deep=='bus'}{legend.short}'s outside the ground with his arm out. The forty-two stops for him every twenty minutes.{/if}{if arc.deep=='sister'}{legend.short}'s outside the ground. He's a grown man as far as the shorts, and after that he's six.{/if}{if arc.head=='mine'}Your head's on the table in your hall. People put their hats on it.{/if}{if arc.head=='his'}Your head's in {legend.short}'s greenhouse. He's not had a bird near the tomatoes.{/if}"
+   "title": "What's he smiling at?",
+   "text": "{legend.short}'s outside the ground, smiling at a lamp post. People keep going round the back of the lamp post to see what's there."
+  },
+  {
+   "id": "the-forty-two",
+   "title": "Request stop",
+   "text": "{legend.short}'s outside the ground with his arm out. The forty-two stops for him every twenty minutes."
+  },
+  {
+   "id": "hes-six",
+   "title": "A tooth out",
+   "text": "{legend.short}'s outside the ground. He's a grown man as far as the shorts, and after that he's six."
+  },
+  {
+   "id": "on-the-hall-table",
+   "title": "On the hall table",
+   "text": "Your head's on the table in your hall. People put their hats on it."
+  },
+  {
+   "id": "no-birds",
+   "title": "The tomatoes",
+   "text": "Your head's in {legend.short}'s greenhouse. He's not had a bird near the tomatoes."
   }
  ],
  "promises": {},
@@ -666,10 +685,7 @@
          }
         ],
         "arc": {
-         "set": {
-          "head": "mine"
-         },
-         "end": "the-crowd"
+         "end": "on-the-hall-table"
         }
        }
       ],
@@ -684,10 +700,7 @@
          }
         ],
         "arc": {
-         "set": {
-          "head": "his"
-         },
-         "end": "the-crowd"
+         "end": "no-birds"
         }
        },
        {
@@ -731,7 +744,7 @@
          }
         ],
         "arc": {
-         "end": "the-crowd"
+         "end": "the-forty-two"
         }
        }
       ],
@@ -745,11 +758,37 @@
          }
         ],
         "arc": {
-         "end": "the-crowd"
+         "end": "hes-six"
         }
        }
       ],
       "good": [
+       {
+        "if": "arc.deep=='bus'",
+        "text": "\"They've got the shorts right,\" he says.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "end": "the-forty-two"
+        }
+       },
+       {
+        "if": "arc.deep=='sister'",
+        "text": "\"They've got the shorts right,\" he says.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "end": "hes-six"
+        }
+       },
        {
         "text": "\"They've got the shorts right,\" he says.",
         "npc": [

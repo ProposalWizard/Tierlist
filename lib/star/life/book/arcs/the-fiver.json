@@ -42,17 +42,17 @@
   {
    "id": "paid",
    "title": "Seven pounds fifty",
-   "text": "He went over there about it, in the end. It took them four hours. They've settled on seven pounds fifty.{if arc.owes==1} He still owes you a fiver. He says he's in Spain.{/if}"
+   "text": "He went over there about it, in the end. It took them four hours. They've settled on seven pounds fifty. Nobody's paid it yet."
   },
   {
    "id": "double-or-quits",
    "title": "Eighty quid",
-   "text": "They've both got it written down now. {legend.short}'s got a fiver. The old fella's got eighty quid.{if arc.owes==1} Nobody's got yours written down.{/if}"
+   "text": "They've both got it written down now. {legend.short}'s got a fiver. The old fella's got eighty quid."
   },
   {
    "id": "spent",
    "title": "Not bad",
-   "text": "He sent the old fella a postcard, to make it look right. It had a donkey on it. He posted it in the box outside the ground.{if arc.owes==1} You asked him about your fiver. He said he was in Spain.{/if}"
+   "text": "He sent the old fella a postcard, to make it look right. It had a donkey on it. He posted it in the box outside the ground."
   }
  ],
  "promises": {
@@ -609,7 +609,7 @@
       "outcomes": [
        {
         "if": "arc.fiver=='paid'",
-        "text": "\"FIVE POUNDS?\" he says. You've got to hold the phone away from your ear. \"It was a FIVER. Did you tell him it was a fiver? Right. Give us his number.\" You give him the number.",
+        "text": "\"FIVE POUNDS?\" he says. You've got to hold the phone away from your ear. \"It was a FIVER. Right. Give us his number.\" You give him the number.{if arc.owes==1} You ask him about yours. He's gone.{/if}",
         "effects": {
          "fans": 4
         },
@@ -633,7 +633,7 @@
        },
        {
         "if": "arc.fiver=='double' && arc.met==1",
-        "text": "\"EIGHTY?\" he says. \"What's he been doubling?\" He's looking for a pen.",
+        "text": "\"EIGHTY?\" he says. \"What's he been doubling?\" He's looking for a pen.{if arc.owes==1} You tell him to put yours down as well. \"Your what?\" he says.{/if}",
         "effects": {
          "fans": 3
         },
@@ -655,7 +655,7 @@
         }
        },
        {
-        "text": "\"Oh, say it's lovely,\" he says. \"Say I've got a pool.\"",
+        "text": "\"Oh, say it's lovely,\" he says. \"Say I've got a pool.\"{if arc.owes==1} You ask him about your fiver. \"It's gone in the pool,\" he says.{/if}",
         "effects": {
          "fans": 1
         },

@@ -47,12 +47,12 @@
   {
    "id": "still-out-there",
    "title": "In the jar",
-   "text": "{if arc.path=='told'}Half your medal's in a jar in the groundsman's shed, next to the gaffer's tooth. He's still out there after the other half.{/if}{if !arc.path=='told'}Your medal's in a jar in the groundsman's shed, next to the gaffer's tooth. He gives it a rattle when anybody goes past.{/if}"
+   "text": "It's in a jar in the groundsman's shed, next to the gaffer's tooth. He gives it a rattle when anybody goes past."
   },
   {
    "id": "it-was-this",
    "title": "It was that",
-   "text": "It's back in your sock. {if arc.said=='keys'}{groundsman.short} still tells everybody you'd lost your car keys.{/if}{if !arc.said=='keys'}{groundsman.short} still tells everybody you were having a walk.{/if}"
+   "text": "It's back in your sock. {groundsman.short} does you, for the lads. He goes up and down pitch two, not looking for anything."
   }
  ],
  "promises": {},

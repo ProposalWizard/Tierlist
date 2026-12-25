@@ -36,8 +36,7 @@
  ],
  "vars": {
   "path": "none",
-  "deep": "none",
-  "who": "none"
+  "deep": "none"
  },
  "clocks": [],
  "ends": [
@@ -49,7 +48,7 @@
   {
    "id": "my-award",
    "title": "By one",
-   "text": "{if arc.who=='me'}It's yours, by one. He's only ever been round to yours the once since, and he asked where you keep it.{/if}{if arc.who=='keeper'}The new lad's got it. {mate.short} says he's not bothered. He's kept the space on the sideboard.{/if}"
+   "text": "There's a space on {mate.short}'s sideboard. He says he's not bothered. He still dusts it."
   }
  ],
  "promises": {},
@@ -296,10 +295,11 @@
     },
     "setup": [
      "{if !sameClub}You've got a new club. {mate.short}'s driven over there on his day off.{/if}",
-     "{if arc.path=='him' && sameClub}{mate.short}'s brought the bedpan in, to show everybody. There's crumbs in it.{/if}",
-     "{if arc.path=='him' && !sameClub}He's brought the bedpan, to show everybody. There's crumbs in it.{/if}",
-     "{if !arc.path=='him' && sameClub}{mate.short}'s going round the dressing room with a list. He's been to everybody else, and he's saved you till last.{/if}",
-     "{if !arc.path=='him' && !sameClub}He's got a list. He's been to everybody else, and he's saved you till last.{/if}"
+     "{if sameClub && !mate.goals>=0}{mate.short} doesn't play here any more. He's come in anyway.{/if}",
+     "{if arc.path=='him' && sameClub && mate.goals>=0}{mate.short}'s brought the bedpan in, to show everybody. There's crumbs in it.{/if}",
+     "{if arc.path=='him' && !sameClub || arc.path=='him' && !mate.goals>=0}He's brought the bedpan, to show everybody. There's crumbs in it.{/if}",
+     "{if !arc.path=='him' && sameClub && mate.goals>=0}{mate.short}'s going round the dressing room with a list. He's been to everybody else, and he's saved you till last.{/if}",
+     "{if !arc.path=='him' && !sameClub || !arc.path=='him' && !mate.goals>=0}He's got a list. He's been to everybody else, and he's saved you till last.{/if}"
     ],
     "talk": {
      "start": {
@@ -538,7 +538,8 @@
      ]
     },
     "setup": [
-     "{if sameClub}The end of season do. Your phone goes. It's {mate.short}. He's doing the count this year. He's about twenty feet away, in the cloakroom.{/if}",
+     "{if sameClub && mate.goals>=0}The end of season do. Your phone goes. It's {mate.short}. He's doing the count this year. He's about twenty feet away, in the cloakroom.{/if}",
+     "{if sameClub && !mate.goals>=0}The end of season do. Your phone goes. It's {mate.short}. He doesn't play here any more. He's doing the count. He's about twenty feet away, in the cloakroom.{/if}",
      "{if !sameClub}Your phone goes. It's {mate.short}, at your old lot's end of season do. He's in the cloakroom. He's doing the count this year.{/if}"
     ],
     "choices": [],
@@ -556,9 +557,19 @@
       "c": {
        "who": "mate",
        "say": [
-        "{if sameClub}\"It's level,\" he says. He's whispering. \"It's me and you. I've not put mine in yet.\"{/if}{if !sameClub}\"It's level,\" he says. He's whispering. \"It's me and the new lad. I've not put mine in yet.\"{/if}"
+        "{if sameClub && mate.goals>=0}\"It's level,\" he says. He's whispering. \"It's me and you. I've not put mine in yet.\"{/if}{if !sameClub}\"It's level,\" he says. He's whispering. \"It's me and the new lad. I've not put mine in yet.\"{/if}",
+        "{if sameClub && !mate.goals>=0}\"It's level,\" he says. He's whispering. \"It's you and the new lad. I've not put mine in yet.\"{/if}"
        ],
        "replies": [
+        {
+         "id": "keeper",
+         "label": "\"Put the new lad down.\"",
+         "tone": "honest",
+         "requires": [
+          "!sameClub || !mate.goals>=0"
+         ],
+         "end": "keeper"
+        },
         {
          "id": "you",
          "label": "\"Go on, put yourself down.\"",
@@ -573,15 +584,6 @@
           "sameClub"
          ],
          "end": "me"
-        },
-        {
-         "id": "keeper",
-         "label": "\"Put the new lad down.\"",
-         "tone": "honest",
-         "requires": [
-          "!sameClub"
-         ],
-         "end": "keeper"
         },
         {
          "id": "lose",
@@ -623,9 +625,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "who": "me"
-         },
          "end": "my-award"
         }
        }
@@ -641,9 +640,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "who": "keeper"
-         },
          "end": "my-award"
         }
        }

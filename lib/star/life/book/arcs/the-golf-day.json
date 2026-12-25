@@ -32,25 +32,44 @@
   }
  ],
  "vars": {
-  "path": "none",
-  "bowl": "none"
+  "path": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-worst-pair",
    "title": "Kind regards",
-   "text": "{if arc.bowl=='again'}You've played him twice, and now he wants it regular. He's trying to get it up to fifty. His mum keeps the score.{/if}{if arc.bowl=='off'}It's on the bottom of everybody's emails now, next to a little flag. You get one when your boots are late. Kind regards. Beat {you.name} by forty shots.{/if}"
+   "text": "It's on the bottom of everybody's emails now, next to a little flag. You get one when your boots are late. Kind regards. Beat {you.name} by forty shots."
   },
   {
    "id": "a-good-day-out",
    "title": "The bowl",
-   "text": "{if arc.bowl=='again'}He's got his bowl, and you've got to play him every month. You've lost the lot. It's getting harder. He's getting worse.{/if}{if arc.bowl=='told'}You've got a fruit bowl with GERALD on it. He goes round on his own now, {sponsor.short} says. He's still not won.{/if}{if arc.bowl=='film'}He's got his bowl. He's still got the film, as well. He puts it on at dinnertime, {sponsor.short} says, and stops it at your face.{/if}"
+   "text": "He's got his bowl, and you've got to play him every month. You've lost the lot. It's getting harder. He's getting worse."
   },
   {
    "id": "beat-the-boss",
    "title": "GERALD",
-   "text": "{if arc.bowl=='lawn'}He's got his bowl on his shelf, fair and square. You've got a hole in your front grass with a flag in it.{/if}{if arc.bowl=='keys'}There's a fruit bowl by your front door with GERALD on it. You keep your keys in it. Your boots have come a size small ever since.{/if}{if arc.bowl=='car'}There's a fruit bowl by your front door with GERALD on it. He's out in that car park every dinnertime. Nobody parks there now.{/if}"
+   "text": "There's a fruit bowl by your front door with GERALD on it. You keep your keys in it. Your boots have come a size small ever since."
+  },
+  {
+   "id": "up-to-fifty",
+   "title": "Fifty",
+   "text": "You've played him twice, and now he wants it regular. He's trying to get it up to fifty. His mum keeps the score."
+  },
+  {
+   "id": "on-his-own",
+   "title": "One grape",
+   "text": "You've got a fruit bowl with GERALD on it. He goes round on his own now, {sponsor.short} says. He's still not won."
+  },
+  {
+   "id": "the-film",
+   "title": "Paused",
+   "text": "He's got his bowl. He's still got the film, as well. He puts it on at dinnertime, {sponsor.short} says, and stops it at your face."
+  },
+  {
+   "id": "fair-and-square",
+   "title": "Fair and square",
+   "text": "He's got his bowl on his shelf. You've got a hole in your front grass with a flag in it."
   }
  ],
  "promises": {},
@@ -450,10 +469,7 @@
          }
         ],
         "arc": {
-         "set": {
-          "bowl": "lawn"
-         },
-         "end": "beat-the-boss"
+         "end": "fair-and-square"
         }
        }
       ],
@@ -470,9 +486,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "bowl": "keys"
-         },
          "end": "beat-the-boss"
         }
        }
@@ -491,9 +504,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "bowl": "car"
-         },
          "end": "beat-the-boss"
         }
        }
@@ -511,9 +521,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "bowl": "again"
-         },
          "end": "a-good-day-out"
         }
        }
@@ -532,10 +539,7 @@
          }
         ],
         "arc": {
-         "set": {
-          "bowl": "told"
-         },
-         "end": "a-good-day-out"
+         "end": "on-his-own"
         }
        }
       ],
@@ -552,9 +556,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "bowl": "off"
-         },
          "end": "the-worst-pair"
         },
         "book": {
@@ -578,10 +579,7 @@
          }
         ],
         "arc": {
-         "set": {
-          "bowl": "again"
-         },
-         "end": "the-worst-pair"
+         "end": "up-to-fifty"
         },
         "book": {
          "tag": "last-by-forty-shots",
@@ -602,9 +600,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "bowl": "off"
-         },
          "end": "the-worst-pair"
         },
         "book": {
@@ -627,9 +622,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "bowl": "again"
-         },
          "end": "a-good-day-out"
         }
        },
@@ -645,9 +637,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "bowl": "off"
-         },
          "end": "the-worst-pair"
         },
         "book": {
@@ -670,10 +659,7 @@
          }
         ],
         "arc": {
-         "set": {
-          "bowl": "film"
-         },
-         "end": "a-good-day-out"
+         "end": "the-film"
         }
        },
        {
@@ -688,9 +674,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "bowl": "off"
-         },
          "end": "the-worst-pair"
         },
         "book": {

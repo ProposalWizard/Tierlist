@@ -80,7 +80,7 @@
   {
    "id": "paved",
    "title": "They've got a bigger car",
-   "text": "There's a car on the centre spot at number fourteen.{if arc.dug=='none'} Trevor's got a windowsill in a bungalow. {legend.short} goes round on Saturdays, eleven o'clock, four sugars.{/if}{if !arc.dug=='none'} {legend.short} did the spade on your day off.{/if}"
+   "text": "There's a car on the centre spot at number fourteen. Trevor's got a windowsill in a bungalow. {legend.short} goes round on Saturdays, eleven o'clock, four sugars."
   }
  ],
  "promises": {

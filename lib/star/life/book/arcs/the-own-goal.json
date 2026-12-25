@@ -30,8 +30,7 @@
  ],
  "vars": {
   "path": "none",
-  "deep": "none",
-  "post": 0
+  "deep": "none"
  },
  "clocks": [],
  "ends": [
@@ -43,7 +42,12 @@
   {
    "id": "the-end",
    "title": "The other post",
-   "text": "She's never picked you since. {if arc.post==1}They do let you be a post.{/if}{if !arc.post==1}The dog's had four games.{/if}"
+   "text": "She's never picked you since. They do let you be a post."
+  },
+  {
+   "id": "not-picked",
+   "title": "Not picked",
+   "text": "She's never picked you since. The dog's had four games."
   }
  ],
  "promises": {},
@@ -451,7 +455,7 @@
          }
         ],
         "arc": {
-         "end": "the-end"
+         "end": "not-picked"
         }
        }
       ]
@@ -495,7 +499,7 @@
          }
         ],
         "arc": {
-         "end": "the-end"
+         "end": "not-picked"
         }
        }
       ]
@@ -523,9 +527,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "post": 1
-         },
          "end": "the-end"
         }
        }

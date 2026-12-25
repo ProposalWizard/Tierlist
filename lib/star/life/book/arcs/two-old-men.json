@@ -134,7 +134,7 @@
     },
     "setup": [
      "You've played for both clubs, so they've got you doing the tables for the charity dinner. {blue.name}'s on nine. {red.name}'s on fourteen. They've been mates for fifty years. They've never sat together.",
-     "{red.short}'s just rung. He doesn't want to go next to {blue.short}, he says, because {blue.short}'s deaf. The phone goes again."
+     "{red.short}'s just rung.{if mem(red,'stood-at-the-court')} \"Order,\" he said, and he had a good laugh at that.{/if} He doesn't want to go next to {blue.short}, because {blue.short}'s deaf. The phone goes again."
     ],
     "talk": {
      "start": "p1",

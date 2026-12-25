@@ -45,8 +45,7 @@
  "vars": {
   "path": "none",
   "told": 0,
-  "mum": 0,
-  "gone": 0
+  "mum": 0
  },
  "clocks": [],
  "ends": [
@@ -73,12 +72,22 @@
   {
    "id": "the-label",
    "title": "The label",
-   "text": "{kid.short}'s got your number now, at your old place. {if arc.path=='yes'}His mum's cut the label out. He says it still itches.{/if}{if arc.path=='earn'}He did ask, when you'd gone. Then he had to go and ask the kit man.{/if}"
+   "text": "{kid.short}'s got your number on now. His mum's cut the label out. He says it still itches."
   },
   {
    "id": "your-old-peg",
    "title": "Your old peg",
-   "text": "{if arc.path=='yes'}Your number's gone to a goalkeeper's nephew, at your old place. He tucks it in. {kid.short}'s mum can't take hers back.{/if}{if arc.path=='no'}Nobody's got your number, at your old place. {kid.short}'s got your peg. He says he didn't like to ask about the other thing.{/if}"
+   "text": "Nobody's got your number, at your old place. {kid.short}'s got your peg. He says he didn't like to ask about the other thing."
+  },
+  {
+   "id": "he-did-ask",
+   "title": "Not up to you",
+   "text": "{kid.short}'s got your number now, at your old place. He did ask, when you'd gone. Then he had to go and ask the kit man."
+  },
+  {
+   "id": "the-nephew",
+   "title": "He tucks it in",
+   "text": "Your number's gone to a goalkeeper's nephew, at your old place. {kid.short}'s mum can't take hers back."
   }
  ],
  "promises": {
@@ -305,7 +314,8 @@
      ],
      "requires": [
       "arc.path=='yes'",
-      "sameClub"
+      "sameClub",
+      "kid.goals>=0"
      ]
     },
     "setup": [
@@ -518,7 +528,8 @@
    },
    "hint": "{kid.short}'s mum has got a question",
    "requires": [
-    "sameClub"
+    "sameClub",
+    "kid.goals>=0"
    ]
   },
   {
@@ -548,17 +559,35 @@
      ]
     },
     "setup": [
-     "You're still here.",
-     "{if arc.told==1}There's a shirt on your peg with your number on it, and {kid.short}'s name. \"Wrong peg, that,\" says {kitman.short}. \"It's for after.\"{/if}",
-     "{if arc.path=='yes' && arc.told==0}{kid.short} isn't looking at you. {kitman.short}'s told him who's down for your number, and it isn't him.{/if}",
-     "{if arc.path=='earn'}An alarm goes off in {kid.short}'s locker. It's his phone. It says ASK HIM.{/if}{if arc.path=='no'}{kid.short}'s got the peg next to yours now. He's hung his coat on yours.{/if}"
+     "You're still here.{if !kid.goals>=0} {kid.short} isn't. He's got a new club.{/if}",
+     "{if arc.told==1 && kid.goals>=0}There's a shirt on your peg with your number on it, and {kid.short}'s name. \"Wrong peg, that,\" says {kitman.short}. \"It's for after.\"{/if}",
+     "{if arc.path=='yes' && arc.told==0 && kid.goals>=0}{kid.short} isn't looking at you. {kitman.short}'s told him who's down for your number, and it isn't him.{/if}",
+     "{if arc.path=='earn' && kid.goals>=0}An alarm goes off in {kid.short}'s locker. It's his phone. It says ASK HIM.{/if}",
+     "{if arc.path=='no' && kid.goals>=0}{kid.short}'s got the peg next to yours now. He's hung his coat on yours.{/if}",
+     "{if !kid.goals>=0}There's a photo from him. It's the back of him. He's got your number on. \"they just gave me it\" he's put. Then: \"i never even asked\"{/if}"
     ],
     "choices": [
      {
       "id": "hug",
-      "label": "\"Here a minute.\"",
+      "label": "{if kid.goals>=0}\"Here a minute.\"{/if}{if !kid.goals>=0}\"suits you\"{/if}",
       "tone": "kind",
       "outcomes": [
+       {
+        "if": "!kid.goals>=0",
+        "text": "\"it itches\" he puts. Then: \"did yours\"",
+        "effects": {
+         "mood": 2
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "end": "the-label"
+        }
+       },
        {
         "if": "arc.told==1",
         "text": "He won't touch it at first. \"Nah, it's bad luck,\" he says. He holds it up against himself, in the mirror. Then he folds it up, gives it you back, and goes out to train in his own.",
@@ -593,7 +622,7 @@
            2
           ],
           "who": "kid",
-          "line": "\"mum says no rush\" Then: \"shes had to move the minibus again\""
+          "line": "\"mum says hi\" Then: \"shes still got that minibus if you ever need one\""
          }
         }
        },
@@ -668,9 +697,25 @@
      },
      {
       "id": "bench",
-      "label": "Do your boots up.",
+      "label": "{if kid.goals>=0}Do your boots up.{/if}{if !kid.goals>=0}\"is it meant to be that big\"{/if}",
       "tone": "calm",
       "outcomes": [
+       {
+        "if": "!kid.goals>=0",
+        "text": "\"thats what mum said\" he puts. Then: \"shes still got the minibus\" Then: \"theres a seat if you want it\"",
+        "effects": {
+         "mood": 2
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "end": "the-label"
+        }
+       },
        {
         "if": "arc.told==1",
         "text": "You hang it on his peg and do your boots up. He looks at it. He looks at you. He hangs it back on yours.",
@@ -780,7 +825,7 @@
      }
     ]
    },
-   "hint": "{kid.short}'s got the peg next to yours",
+   "hint": "It's about your number",
    "requires": [
     "sameClub"
    ]
@@ -839,9 +884,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "gone": 1
-         },
          "end": "the-label"
         },
         "book": "number-handed-on"
@@ -864,10 +906,7 @@
          }
         ],
         "arc": {
-         "set": {
-          "gone": 1
-         },
-         "end": "your-old-peg"
+         "end": "the-nephew"
         }
        },
        {
@@ -888,10 +927,7 @@
          }
         ],
         "arc": {
-         "set": {
-          "gone": 1
-         },
-         "end": "the-label"
+         "end": "he-did-ask"
         }
        },
        {
@@ -910,9 +946,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "gone": 1
-         },
          "end": "your-old-peg"
         }
        }
@@ -940,9 +973,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "gone": 1
-         },
          "end": "the-label"
         },
         "book": "number-handed-on"
@@ -965,10 +995,7 @@
          }
         ],
         "arc": {
-         "set": {
-          "gone": 1
-         },
-         "end": "your-old-peg"
+         "end": "the-nephew"
         }
        },
        {
@@ -988,10 +1015,7 @@
          }
         ],
         "arc": {
-         "set": {
-          "gone": 1
-         },
-         "end": "the-label"
+         "end": "he-did-ask"
         }
        },
        {
@@ -1010,9 +1034,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "gone": 1
-         },
          "end": "your-old-peg"
         }
        }

@@ -39,21 +39,24 @@
   }
  ],
  "vars": {
-  "path": "none",
-  "mid": "none",
-  "strap": "none"
+  "path": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "captain-for-the-night",
    "title": "Row twelve",
-   "text": "{if arc.strap=='back'}You've led your country out, the once. They've still got the one armband, and it's got your name sewn in it. It won't go on anybody else.{/if}{if arc.strap=='kept'}You've led your country out, the once. They've had to go and buy another armband. Yours is in your mum's drawer, with your name in it.{/if}"
+   "text": "You've led your country out, the once. They've still got the one armband, and it's got your name sewn in it. It won't go on anybody else."
   },
   {
    "id": "gave-it-back",
    "title": "Name tapes",
    "text": "The young lad leads them out in it now, and it's got your name sewn in the back. He's not seen it yet. Your mum and his mum ring each other on Thursdays."
+  },
+  {
+   "id": "mums-drawer",
+   "title": "It's lost",
+   "text": "You've led your country out, the once. They've had to go and buy another armband. Yours is in your mum's drawer, with your name in it."
   }
  ],
  "promises": {},
@@ -370,9 +373,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "strap": "back"
-         },
          "end": "captain-for-the-night"
         },
         "unlock": "talk-captains-word"
@@ -398,9 +398,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "strap": "back"
-         },
          "end": "captain-for-the-night"
         },
         "unlock": "talk-captains-word"
@@ -427,10 +424,7 @@
          }
         ],
         "arc": {
-         "set": {
-          "strap": "kept"
-         },
-         "end": "captain-for-the-night"
+         "end": "mums-drawer"
         },
         "unlock": "talk-captains-word"
        }

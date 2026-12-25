@@ -30,20 +30,39 @@
   }
  ],
  "vars": {
-  "path": "none",
-  "day": "none"
+  "path": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "his-birthday",
    "title": "Purple pen",
-   "text": "{if arc.day=='his'}You do him one now, in his own week. He says it's a bit dry. He has three bits.{/if}{if arc.day=='both'}You're in the diary twice now. You get two cakes a year, and you've got to look surprised at both.{/if}{if arc.day=='right'}You get a cake every year, and it's always the right day now. The big lad's gone on a diet.{/if}{if arc.day=='pies'}You get a pie every year, on the right day. He puts a candle in it.{/if}{if arc.day=='post'}You still get a cake off him every year, on the right day, more or less. It comes in a box with THIS WAY UP on it.{/if}"
+   "text": "You do him one now, in his own week. He says it's a bit dry. He has three bits."
   },
   {
    "id": "nobody-knew",
    "title": "The wrong day",
-   "text": "{if arc.day=='wrong'}You get a cake every year, on the wrong day. You've learned to look surprised. On the right one, you get your own.{/if}{if arc.day=='post'}You still get a cake off him every year, on the wrong day. The new lads all sing.{/if}"
+   "text": "You get a cake off him every year, on the wrong day. You've got quite good at being surprised. On the right one, you buy your own."
+  },
+  {
+   "id": "in-twice",
+   "title": "Two cakes",
+   "text": "You're in the diary twice now. You get two cakes a year, and you've got to look surprised at both."
+  },
+  {
+   "id": "the-right-day",
+   "title": "The right day",
+   "text": "You get a cake every year, and it's always the right day now. The big lad's gone on a diet."
+  },
+  {
+   "id": "a-pie",
+   "title": "That's a hat",
+   "text": "You get a pie every year, on the right day. He puts a candle in it."
+  },
+  {
+   "id": "this-way-up",
+   "title": "This way up",
+   "text": "You still get a cake off him every year, on the right day, more or less. It comes in a box. It's never once been the right way up."
   }
  ],
  "promises": {},
@@ -346,9 +365,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "day": "wrong"
-         },
          "end": "nobody-knew"
         }
        }
@@ -367,10 +383,7 @@
          }
         ],
         "arc": {
-         "set": {
-          "day": "both"
-         },
-         "end": "his-birthday"
+         "end": "in-twice"
         }
        }
       ],
@@ -387,9 +400,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "day": "wrong"
-         },
          "end": "nobody-knew"
         }
        }
@@ -408,9 +418,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "day": "his"
-         },
          "end": "his-birthday"
         }
        }
@@ -429,10 +436,7 @@
          }
         ],
         "arc": {
-         "set": {
-          "day": "right"
-         },
-         "end": "his-birthday"
+         "end": "the-right-day"
         }
        }
       ],
@@ -450,10 +454,7 @@
          }
         ],
         "arc": {
-         "set": {
-          "day": "pies"
-         },
-         "end": "his-birthday"
+         "end": "a-pie"
         }
        }
       ]
@@ -514,10 +515,7 @@
          }
         ],
         "arc": {
-         "set": {
-          "day": "post"
-         },
-         "end": "his-birthday"
+         "end": "this-way-up"
         }
        },
        {
@@ -532,9 +530,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "day": "post"
-         },
          "end": "nobody-knew"
         }
        }
@@ -558,10 +553,7 @@
          }
         ],
         "arc": {
-         "set": {
-          "day": "post"
-         },
-         "end": "his-birthday"
+         "end": "this-way-up"
         }
        },
        {
@@ -576,9 +568,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "day": "post"
-         },
          "end": "nobody-knew"
         }
        }

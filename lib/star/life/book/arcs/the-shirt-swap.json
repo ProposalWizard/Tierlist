@@ -37,12 +37,17 @@
   {
    "id": "the-lad",
    "title": "One arm",
-   "text": "It's on his wall, with a light on it. {if !arc.deep=='told'}He stands in front of where the arm was.{/if}{if arc.deep=='told'}Everybody asks him about the arm.{/if} {if arc.path=='swap'}You do your windows with yours now. The dog's had the best bit.{/if}{if arc.path=='gave'}You've had to buy a cloth.{/if}"
+   "text": "It's on his wall, with a light on it. He stands in front of where the arm was. You do your windows with yours now. The dog's had the best bit."
   },
   {
    "id": "no-swap",
    "title": "The gap",
    "text": "There's still a gap on his wall, with a light on. He tells people that one's away being cleaned."
+  },
+  {
+   "id": "a-cloth",
+   "title": "A new cloth",
+   "text": "It's on his wall, with a light on it. He stands in front of where the arm was. You've had to buy a cloth."
   }
  ],
  "promises": {},
@@ -649,6 +654,7 @@
      "ends": {
       "lovely": [
        {
+        "if": "arc.path=='swap'",
         "text": "\"mum says it smells of windows\" he puts.",
         "npc": [
          {
@@ -660,10 +666,24 @@
         "arc": {
          "end": "the-lad"
         }
+       },
+       {
+        "text": "\"mum says it smells of windows\" he puts.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 5,
+          "grudge": -2
+         }
+        ],
+        "arc": {
+         "end": "a-cloth"
+        }
        }
       ],
       "arm": [
        {
+        "if": "arc.path=='swap'",
         "text": "\"DONT\" he puts.",
         "npc": [
          {
@@ -673,6 +693,18 @@
         ],
         "arc": {
          "end": "the-lad"
+        }
+       },
+       {
+        "text": "\"DONT\" he puts.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "end": "a-cloth"
         }
        }
       ],
@@ -707,7 +739,7 @@
       ],
       "tell": [
        {
-        "if": "!arc.path=='no'",
+        "if": "arc.path=='swap'",
         "text": "There's an arm on the sill. Everybody's seen it by ten o'clock. \"right\" he puts.",
         "effects": {
          "fans": 3
@@ -731,6 +763,33 @@
           "deep": "told"
          },
          "end": "the-lad"
+        }
+       },
+       {
+        "if": "!arc.path=='no'",
+        "text": "There's an arm on the sill. Everybody's seen it by ten o'clock. \"right\" he puts.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -4,
+          "grudge": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "showed-everybody-the-windows",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "told"
+         },
+         "end": "a-cloth"
         }
        },
        {

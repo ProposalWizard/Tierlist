@@ -37,20 +37,39 @@
   }
  ],
  "vars": {
-  "path": "none",
-  "did": "none"
+  "path": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-shine",
    "title": "Tuesdays and Thursdays",
-   "text": "{if arc.did=='up'}You do Tuesdays and Thursdays now. You've got three of them. One's got his test on Monday, and you've not slept.{/if}{if arc.did=='lessons'}{mate.short} has it Tuesdays and Thursdays, for his lads. You get it back with the seat right up at the front.{/if}{if arc.did=='foot'}You've had the door sprayed. You can still read it when it's wet. People still knock.{/if}"
+   "text": "You do Tuesdays and Thursdays now. You've got three of them. One's got his test on Monday, and you've not slept."
   },
   {
    "id": "said-no",
    "title": "He's got a waiting list",
-   "text": "{if arc.path=='half'}You've still got half a car.{/if}{if arc.path=='no'}He never sold it.{/if} He does Tuesdays and Thursdays, and he's got a waiting list. {if arc.did=='brake'}He tells them all about you. It's what he calls an emergency stop.{/if}{if arc.did=='back'}He's had two of them pass. He cried both times. He says it was the air freshener.{/if}{if arc.did=='walk'}You get the bus. He toots at you, going past, if there's anybody in the front who knows where the hooter is.{/if}"
+   "text": "He does Tuesdays and Thursdays, and he's got a waiting list. He tells them all about you. It's what he calls an emergency stop."
+  },
+  {
+   "id": "for-his-lads",
+   "title": "The seat",
+   "text": "{mate.short} has it Tuesdays and Thursdays, for his lads. You get it back with the seat right up at the front."
+  },
+  {
+   "id": "when-its-wet",
+   "title": "When it's wet",
+   "text": "You've had the door sprayed. You can still read it when it's wet. People still knock."
+  },
+  {
+   "id": "the-air-freshener",
+   "title": "The air freshener",
+   "text": "He does Tuesdays and Thursdays now. He's had two of them pass. He cried both times. He says it was the air freshener."
+  },
+  {
+   "id": "the-hooter",
+   "title": "The hooter",
+   "text": "You get the bus. He toots at you, going past, if there's anybody in the front who knows where the hooter is."
   }
  ],
  "promises": {},
@@ -400,9 +419,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "did": "up"
-         },
          "end": "the-shine"
         }
        }
@@ -421,10 +437,7 @@
          }
         ],
         "arc": {
-         "set": {
-          "did": "lessons"
-         },
-         "end": "the-shine"
+         "end": "for-his-lads"
         }
        }
       ],
@@ -441,10 +454,7 @@
          }
         ],
         "arc": {
-         "set": {
-          "did": "foot"
-         },
-         "end": "the-shine"
+         "end": "when-its-wet"
         }
        }
       ],
@@ -461,10 +471,7 @@
          }
         ],
         "arc": {
-         "set": {
-          "did": "back"
-         },
-         "end": "said-no"
+         "end": "the-air-freshener"
         }
        }
       ],
@@ -482,9 +489,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "did": "brake"
-         },
          "end": "said-no"
         }
        }
@@ -503,10 +507,7 @@
          }
         ],
         "arc": {
-         "set": {
-          "did": "walk"
-         },
-         "end": "said-no"
+         "end": "the-hooter"
         }
        }
       ]

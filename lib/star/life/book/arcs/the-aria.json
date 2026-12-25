@@ -50,12 +50,12 @@
   {
    "id": "out-of-ten",
    "title": "He's copying",
-   "text": "{if sameClub}You do the marks with him now. He says you're soft. You gave the soup a seven on Thursday, and he's still going on about it.{/if}{if !sameClub}He rings you on a Thursday, to see what you'd give the soup. You've not had the soup. \"Guess,\" he says.{/if}"
+   "text": "He wants a mark off you for everything now. He rang you up about some soup. You'd not had the soup. \"Guess,\" he said."
   },
   {
    "id": "never-sang",
    "title": "Four seconds",
-   "text": "{if sameClub}He still whistles it in the tunnel. It gets to the middle, and it stops, and then it starts again.{/if}{if !sameClub}You've caught yourself whistling it, at your new place. You get to the middle, and you stop.{/if} You've timed it. It's four seconds."
+   "text": "You've caught yourself whistling it. You get to the middle, and you stop, and then you start again. You've timed it. It's four seconds."
   }
  ],
  "promises": {

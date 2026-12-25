@@ -58,13 +58,18 @@
   },
   {
    "id": "phone-off",
-   "title": "The wardrobe",
-   "text": "{if arc.path=='gave'}{sister.short} sold him hers. He came for it in a van, and he said sorry about the football.{/if}{if !arc.path=='gave'}Your phone lives in with the batteries on a Saturday. You never found out about the wardrobe.{/if}"
+   "title": "With the batteries",
+   "text": "Your phone lives in with the batteries on a Saturday. You never found out about the wardrobe."
   },
   {
    "id": "the-bucket",
    "title": "Bit of water",
    "text": "The bucket goes round every time you lose now. New lads always ask if there's water in it. Nobody tells them."
+  },
+  {
+   "id": "the-wardrobe",
+   "title": "The wardrobe",
+   "text": "{sister.short} sold him hers. He came for it in a van, and he said sorry about the football."
   }
  ],
  "promises": {
@@ -755,7 +760,7 @@
          }
         ],
         "arc": {
-         "end": "phone-off"
+         "end": "the-wardrobe"
         }
        },
        {

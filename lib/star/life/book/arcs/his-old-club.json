@@ -252,7 +252,8 @@
       "arrive:training"
      ],
      "requires": [
-      "sameClub"
+      "sameClub",
+      "mate.goals>=0"
      ]
     },
     "setup": [],
@@ -396,6 +397,7 @@
     "setup": [
      "Another Tuesday, another friendly at {mate.short}'s old place. It's for the roof, this time.",
      "{if !sameClub}You've moved since, and they've still asked you.{/if}",
+     "{if sameClub && !mate.goals>=0}He's moved since, and they've still asked him.{/if}",
      "You've just scored, and you're twenty yards off the far end. They've all stood up."
     ],
     "choices": [
@@ -601,7 +603,7 @@
      ]
     },
     "setup": [
-     "They've not gone under. They've put everybody who chipped in up on the wall by the turnstiles, and {mate.short}'s got a photo of it. {if !sameClub}He's driven over to show you. {/if}He's zooming in."
+     "They've not gone under. They've put everybody who chipped in up on the wall by the turnstiles, and {mate.short}'s got a photo of it. {if !sameClub || !mate.goals>=0}He's driven over to show you. {/if}He's zooming in."
     ],
     "choices": [
      {

@@ -45,8 +45,8 @@
  "ends": [
   {
    "id": "tuesday-mornings",
-   "title": "On toast",
-   "text": "You do a Tuesday when you can. She says you're slow.{if arc.path=='yes'} You asked her about that toast again. She asked you if you'd had your tea.{/if}"
+   "title": "Too many beans",
+   "text": "You do a Tuesday when you can. She says you're slow, and you give people too many beans."
   },
   {
    "id": "the-photo-op",
@@ -494,6 +494,32 @@
     ],
     "choices": [
      {
+      "id": "pineapple",
+      "label": "\"I'll have the pineapple.\"",
+      "outcomes": [
+       {
+        "text": "It takes you four trips, and your dad stands at the top of the stairs pointing. It's pineapple with everything at the training ground, for a fortnight. By the second Monday it's in the porridge.",
+        "effects": {
+         "team": -3,
+         "energy": -4
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "the-last-tin"
+        }
+       }
+      ],
+      "tone": "confident",
+      "requires": [
+       "arc.photo=='no' || arc.photo=='own'"
+      ]
+     },
+     {
       "id": "tuesday",
       "label": "\"What time Tuesday?\"",
       "tone": "kind",
@@ -537,7 +563,7 @@
         }
        },
        {
-        "text": "You do the front table. There's a lad comes in with his mum, and he won't look at you. You ask him if he's had his breakfast. You sound like your mum.",
+        "text": "You do the front table. There's a lad comes in with his mum, and he won't look at you. You ask him if he's had his breakfast.{if arc.path=='yes'} You ask your mum about that toast. \"Have you had your tea?\" she says.{/if}",
         "npc": [
          {
           "slot": "mum",
@@ -588,32 +614,6 @@
          "end": "the-cheque"
         }
        }
-      ]
-     },
-     {
-      "id": "pineapple",
-      "label": "\"I'll have the pineapple.\"",
-      "outcomes": [
-       {
-        "text": "It takes you four trips, and your dad stands at the top of the stairs pointing. It's pineapple with everything at the training ground, for a fortnight. By the second Monday it's in the porridge.",
-        "effects": {
-         "team": -3,
-         "energy": -4
-        },
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 6
-         }
-        ],
-        "arc": {
-         "end": "the-last-tin"
-        }
-       }
-      ],
-      "tone": "confident",
-      "requires": [
-       "arc.photo=='no' || arc.photo=='own'"
       ]
      }
     ],

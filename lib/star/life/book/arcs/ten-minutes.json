@@ -59,12 +59,12 @@
   {
    "id": "clean-hands",
    "title": "Tuesday night",
-   "text": "They wanted one pen to go over, on a Tuesday, in front of a dog. {if arc.pen=='scored'}You put it in.{/if}{if arc.pen=='gave'}You gave the ball to a kid.{/if}{if arc.pen=='missed'}You said no, and then you missed it.{/if}"
+   "text": "They wanted one pen to go over, on a Tuesday, in front of a dog. You still know all the words to the one about the ducks."
   },
   {
    "id": "the-fix",
    "title": "Behind the number plate",
-   "text": "{if !arc.deal=='deeper'}You missed one on purpose, on a Tuesday, in front of a dog.{/if}{if arc.deal=='deeper'}You got booked on purpose, and the lad you kicked said sorry.{/if} You still check behind your number plate."
+   "text": "You did what they wanted, on a Tuesday, in front of a dog. You still check behind your number plate."
   },
   {
    "id": "you-saved-him",

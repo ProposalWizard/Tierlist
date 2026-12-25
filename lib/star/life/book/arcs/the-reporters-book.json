@@ -33,21 +33,19 @@
  ],
  "vars": {
   "path": "none",
-  "mid": "none",
-  "asked": 0,
-  "did": "none"
+  "asked": 0
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-chapter",
    "title": "Which bin?",
-   "text": "You got seventeen pages, in the end. The horse got sixteen. {if arc.did=='sign'}The bin's in a man's front room now, two trains away.{/if}{if arc.did=='book'}People still send you pictures of bins.{/if}{if arc.did=='wrong'}She's doing another one. It's got both bins in.{/if}"
+   "text": "You got seventeen pages, in the end. The horse got sixteen. People still send you pictures of bins."
   },
   {
    "id": "the-footnote",
    "title": "Mostly horse",
-   "text": "{if arc.path=='some'}You've got half a page in her book. It says you get nervous.{/if}{if arc.path=='other'}You're at the back of her book, in very small writing, after the horse.{/if} It's a good book. It's mostly horse."
+   "text": "You're in her book, if you know where to look. It's a good book. It's mostly horse."
   }
  ],
  "promises": {},
@@ -405,9 +403,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "did": "sign"
-         },
          "end": "the-chapter"
         }
        }
@@ -426,9 +421,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "did": "book"
-         },
          "end": "the-chapter"
         }
        }
@@ -447,9 +439,6 @@
          }
         ],
         "arc": {
-         "set": {
-          "did": "wrong"
-         },
          "end": "the-chapter"
         }
        }

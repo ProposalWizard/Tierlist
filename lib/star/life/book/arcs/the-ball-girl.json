@@ -39,13 +39,23 @@
  "ends": [
   {
    "id": "quick-hands",
-   "title": "In elephants",
-   "text": "{if arc.path=='quick'}She's still the quickest on that side. She does it for the other lot as well. They run for it, she says.{/if}{if arc.path=='slow'}She does nine elephants for you every time, win or lose. You've asked her twice now. She says you said nine.{/if}{if arc.path=='fair'}Everybody gets four elephants, your lot and theirs. She tells people it was your idea.{/if}"
+   "title": "One and a half",
+   "text": "She's still the quickest on that side. She does it for the other lot as well. They run for it, she says."
   },
   {
    "id": "just-a-throw",
    "title": "Everybody else",
    "text": "She does everybody's in elephants. She doesn't count yours."
+  },
+  {
+   "id": "nine-elephants",
+   "title": "You said nine",
+   "text": "She does nine elephants for you every time, win or lose. You've asked her twice now. She shows you her hand."
+  },
+  {
+   "id": "four-each",
+   "title": "Four each",
+   "text": "Everybody gets four elephants, your lot and theirs. She tells people it was your idea."
   }
  ],
  "promises": {},
@@ -601,7 +611,7 @@
          }
         ],
         "arc": {
-         "end": "quick-hands"
+         "end": "nine-elephants"
         }
        }
       ],
@@ -616,7 +626,7 @@
          }
         ],
         "arc": {
-         "end": "quick-hands"
+         "end": "four-each"
         }
        }
       ],
@@ -649,6 +659,40 @@
         }
        },
        {
+        "if": "arc.path=='slow'",
+        "text": "It's two flights, and a door you've to do backwards. \"You're slow,\" she says.",
+        "effects": {
+         "energy": -3,
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "nine-elephants"
+        }
+       },
+       {
+        "if": "arc.path=='fair'",
+        "text": "It's two flights, and a door you've to do backwards. \"You're slow,\" she says.",
+        "effects": {
+         "energy": -3,
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "four-each"
+        }
+       },
+       {
         "text": "It's two flights, and a door you've to do backwards. \"You're slow,\" she says.",
         "effects": {
          "energy": -3,
@@ -677,6 +721,32 @@
         ],
         "arc": {
          "end": "just-a-throw"
+        }
+       },
+       {
+        "if": "arc.path=='slow'",
+        "text": "\"I never had a cold,\" she says. \"I was crying.\"",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "nine-elephants"
+        }
+       },
+       {
+        "if": "arc.path=='fair'",
+        "text": "\"I never had a cold,\" she says. \"I was crying.\"",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "four-each"
         }
        },
        {
