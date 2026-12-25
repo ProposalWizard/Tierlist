@@ -50,3 +50,21 @@ Say: "Make the big 5 top scorers video for <SEASON>, league goals only / all com
 
 ## How
 `batch/w5_*.py` in this order: cands, tot, merge, final (goals) then `w5_history.py plan`, `season_faces.py`, `w5_floor.py` (faces) then `w5_history.py build <year> <lg|all> <out>`, sound, `render2.mjs`, `season_thumb.py <dir> <jpg> <label> <question> <line 1> <line 2>`.
+
+# Part 3: La Liga, Serie A, Bundesliga, Ligue 1 (60 videos) and World Cup, Euros (31 videos), 25 Dec 2026
+
+## Leagues, 2012/13 to 2026/27 so far
+- Goals: open match dataset, every total compared with FotMob's public scorer lists (2016/17 on; Bundesliga from 2011/12, Ligue 1 from 2013/14) and published tables before that.
+- Five men were missing goals in the dataset and were filled in by hand (`GAP` in `lg_seasons.py`): Griezmann and Bacca 2014/15, Benzema 2020/21, Robben 2014/15, Suarez two goals in 2018/19. Each now adds up to the published total and no date breaks a match score.
+- Two different Luis Suarezes score in La Liga in 2020/21 and 2021/22 (Atletico and Granada). They are kept apart.
+- Disputes: Suarez 2016/17 is 29, Lacazette 2016/17 is 28 (some lists take one off).
+- Photos: UEFA season portrait in the right shirt; else FotMob headshot (head and neck only, no shirt to be wrong).
+- Run: `lg_seasons.py`, `lg_history.py plan`, `season_faces.py`, then `lg_history.py build <ES1|IT1|L1|FR1> <year> <out>` and the same sound, render and thumbnail steps as Part 2.
+
+## World Cup 1966 to 2026, Euros 1968 to 2024
+- One line per match day. Goals: open list of every international goal. Own goals and shoot-outs never count.
+- Rows: top five and ties, up to seven. If the tie is bigger, the tied group is left out when four or more men are above it; otherwise those who reached the total first fill up to six rows. Say so if anyone asks.
+- Flags: West Germany uses the German flag, Czechoslovakia the Czech flag, plus Soviet and Yugoslav flags. Milosevic 2000 has the plain Yugoslav flag of that time.
+- Photos: UEFA has real tournament portraits back to the 1960s: `img.uefa.com/imgml/TP/players/<3 Euro | 17 World Cup | 1 European Cup>/<year>/324x324/<id>.jpg`. The rest are photos from articles about the player (`pick.json`), none with an agency watermark.
+- Early Euros had only a few games, so those videos are short and slower per day.
+- Run: `tour_seasons.py`, `tour_history.py plan`, `season_faces.py`, `tour_history.py build <WC1966|EU2024> <out>`.
