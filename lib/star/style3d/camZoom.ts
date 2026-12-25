@@ -2,8 +2,8 @@
  * THE 3D MATCH CAMERA'S ZOOM (Harry, 12 Oct 2026): pinch on a phone, a Settings slider and
  * the mouse wheel on a PC. Sizes never change: zoom only moves the camera.
  *
- * `zoom` runs from -1 (closest) through 0 (the default framing) to 1 (the whole scenario the
- * 2D draws for that chance, the 2D's own frame). It KEEPS between chances (and is remembered
+ * `zoom` runs from -1 (closest) through 0 (the game camera, gameCam.ts) to 1 (the whole
+ * scenario the 2D draws for that chance, seen from the camera's own side). It KEEPS between chances (and is remembered
  * on this device), so the Settings slider and a pinch are one setting.
  *
  * `heightDeg` (TEST ONLY, Settings → "3D camera height (test)"): degrees added to the camera's
@@ -17,17 +17,32 @@ export const HEIGHT_TEST_MIN = -20, HEIGHT_TEST_MAX = 20;
 const KZ = "star-3d-cam-zoom", KH = "star-3d-cam-height-test";
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, Number.isFinite(v) ? v : 0));
 const read = (k: string): number => { try { return typeof localStorage === "undefined" ? 0 : Number(localStorage.getItem(k) ?? 0) || 0; } catch { return 0; } };
+/**
+ * The camera was built again on 25 Dec 2026 (gameCam.ts): a zoom, a lock or a test height saved for the old
+ * far-off one means nothing to it (a pinch in on the map would put this one in your player's back). Dropped once.
+ */
+const CAM_VERSION = "2", KV = "star-3d-cam-v", KLOCK = "star-cam3d-lock";
+let fresh = false;
+export function freshCamera(): void {
+  if (fresh) return;
+  fresh = true;
+  try {
+    if (typeof localStorage === "undefined" || localStorage.getItem(KV) === CAM_VERSION) return;
+    for (const k of [KZ, KH, KLOCK]) localStorage.removeItem(k);
+    localStorage.setItem(KV, CAM_VERSION);
+  } catch { /* private window: nothing saved, nothing to drop */ }
+}
 const state = { zoom: NaN, height: NaN };
 const listeners = new Set<() => void>();
 const ping = () => listeners.forEach((f) => f());
 
-export function camZoom(): number { if (Number.isNaN(state.zoom)) state.zoom = clamp(read(KZ), ZOOM_MIN, ZOOM_MAX); return state.zoom; }
+export function camZoom(): number { freshCamera(); if (Number.isNaN(state.zoom)) state.zoom = clamp(read(KZ), ZOOM_MIN, ZOOM_MAX); return state.zoom; }
 export function setCamZoom(v: number): void {
   state.zoom = clamp(v, ZOOM_MIN, ZOOM_MAX);
   try { localStorage.setItem(KZ, state.zoom.toFixed(3)); } catch { /* in-memory still changes */ }
   ping();
 }
-export function camHeightTest(): number { if (Number.isNaN(state.height)) state.height = clamp(read(KH), HEIGHT_TEST_MIN, HEIGHT_TEST_MAX); return state.height; }
+export function camHeightTest(): number { freshCamera(); if (Number.isNaN(state.height)) state.height = clamp(read(KH), HEIGHT_TEST_MIN, HEIGHT_TEST_MAX); return state.height; }
 export function setCamHeightTest(v: number): void {
   state.height = clamp(v, HEIGHT_TEST_MIN, HEIGHT_TEST_MAX);
   try { localStorage.setItem(KH, String(state.height)); } catch { /* fine */ }

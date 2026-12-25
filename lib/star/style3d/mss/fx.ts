@@ -3,30 +3,31 @@
  * MSS EFFECTS (Mikey, 3 Dec 2026): a swerve trail, and a goal moment.
  *
  * Seen in the Mini Soccer Star clips he sent: a faint white line behind a
- * shot (the curve is easy to read), and on a goal the posts glow, a big word
- * sits on the net ("Curve Goals", "Imparável!") and confetti bursts.
+ * shot (the curve is easy to read), and on a goal the posts glow and confetti
+ * bursts. The big word on the net ("Curve Goal!") stays on the test page: the
+ * match has its own goal scoreboard, the only pop-up there (FACT-UI-017).
+ *
+ * In the 3D match since 25 Dec 2026 (./flags MSS_GAME), so it is cheap: the
+ * trail is one ribbon and the confetti one cloud of points (they were 110 and
+ * 70 draws), and nothing is built until it is first needed.
  *
  * LOOKS ONLY. This reads the frame the 2D match hands over (EngineFrame) and
- * draws into the 3D view's own scene. It never simulates, never writes back,
- * and builds nothing while both switches in ./flags are off. Pitch metres →
- * three: X = x − CX, Y = z (up), Z = y (out from the goal line).
+ * draws into the 3D view's own scene. It never simulates and never writes
+ * back. Pitch metres → three: X = x − CX, Y = z (up), Z = y (out from the goal
+ * line).
  */
 import type { EngineFrame } from "../../engineFrame";
 import { CX, GOAL_H, GOAL_W, HALF_LEN } from "../../pitch";
 import { mssFlags } from "./flags";
 import { shotWord, type PathPoint } from "./shotKind";
 import { FlightShape } from "./flightShape";
+import { RIBBON, RIBBON_VERTS, layRibbon, ribbonIndex, type TrailPoint } from "./ribbon";
 
-const TRAIL_POOL = 110;
-/** How far back along the path the trail reaches (s). */
-const TRAIL_SECONDS = 1.2;
-/** Slower than this (m/s) the ball draws no trail: a pass along the grass doesn't need one. */
-const TRAIL_MIN_SPEED = 7;
 /** The path kept for the word (s). */
 const HISTORY_SECONDS = 1.6;
 /** The goal moment's length (s). */
 export const GOAL_MOMENT_S = 2.4;
-const CONFETTI = 70;
+const CONFETTI = 90;
 const WORD_COLOURS = ["#ffe14a", "#ff8a1f"];
 const CONFETTI_COLOURS = ["#ff5a5f", "#ffd23f", "#3ddc84", "#4cc9f0", "#ffffff"];
 
@@ -63,13 +64,19 @@ export function createMssFx(THREE: any, root: any, camera?: any): MssFx {
   const soft = softTexture(THREE);
   const owned: { dispose(): void }[] = [soft];
 
-  // ── the trail: a chain of soft white dots along the ball's own recent path ──
-  const trail: any[] = [];
-  const trailMat = new THREE.SpriteMaterial({ map: soft, color: "#ffffff", transparent: true, depthWrite: false, opacity: 0.6 });
-  owned.push(trailMat);
-  for (let i = 0; i < TRAIL_POOL; i++) {
-    const s = new THREE.Sprite(trailMat.clone()); s.visible = false; s.renderOrder = 6; root.add(s); trail.push(s); owned.push(s.material);
-  }
+  // ── the trail: one ribbon along the ball's own recent path (./ribbon.ts) ──
+  const tPos = new Float32Array(RIBBON_VERTS * 3), tCol = new Float32Array(RIBBON_VERTS * 4);
+  const trailGeo = new THREE.BufferGeometry();
+  trailGeo.setAttribute("position", new THREE.BufferAttribute(tPos, 3));
+  trailGeo.setAttribute("color", new THREE.BufferAttribute(tCol, 4));
+  trailGeo.setIndex(ribbonIndex());
+  const trailMat = new THREE.MeshBasicMaterial({ color: "#ffffff", vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false });
+  const trail = new THREE.Mesh(trailGeo, trailMat);
+  trail.visible = false; trail.frustumCulled = false; trail.renderOrder = 6; root.add(trail);
+  owned.push(trailGeo, trailMat);
+  const path: TrailPoint[] = [];
+  /** 1 while the ball is flying, easing to 0 once it is caught, stopped or in the net. */
+  let trailK = 0;
   const hist: PathPoint[] = [];
   const histShape = new FlightShape();
 
@@ -85,13 +92,14 @@ export function createMssFx(THREE: any, root: any, camera?: any): MssFx {
   mkBox(0.42, GOAL_H, 0.42, GOAL_W / 2, GOAL_H / 2);
   mkBox(GOAL_W + 0.42, 0.42, 0.42, 0, GOAL_H);
   let word: any = null;
-  let wordText = "";
-  const conf: { s: any; vx: number; vy: number; vz: number }[] = [];
-  for (let i = 0; i < CONFETTI; i++) {
-    const m = new THREE.SpriteMaterial({ color: CONFETTI_COLOURS[i % CONFETTI_COLOURS.length], transparent: true, depthWrite: false });
-    const s = new THREE.Sprite(m); s.scale.setScalar(0.16); s.visible = false; s.renderOrder = 8; group.add(s);
-    conf.push({ s, vx: 0, vy: 0, vz: 0 }); owned.push(m);
-  }
+  const conf: { x: number; y: number; z: number; vx: number; vy: number; vz: number }[] = Array.from({ length: CONFETTI }, () => ({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 }));
+  const confPos = new Float32Array(CONFETTI * 3), confCol = new Float32Array(CONFETTI * 3);
+  for (let i = 0; i < CONFETTI; i++) { const c = new THREE.Color(CONFETTI_COLOURS[i % CONFETTI_COLOURS.length]); confCol[i * 3] = c.r; confCol[i * 3 + 1] = c.g; confCol[i * 3 + 2] = c.b; }
+  const confGeo = new THREE.BufferGeometry();
+  confGeo.setAttribute("position", new THREE.BufferAttribute(confPos, 3)); confGeo.setAttribute("color", new THREE.BufferAttribute(confCol, 3));
+  const confMat = new THREE.PointsMaterial({ size: 0.15, sizeAttenuation: true, vertexColors: true, transparent: true, depthWrite: false });
+  const confetti = new THREE.Points(confGeo, confMat); confetti.frustumCulled = false; confetti.renderOrder = 8; group.add(confetti);
+  owned.push(confGeo, confMat);
   let momentT = -1;
   let wasGoal = false;
   let goalZ = 0;
@@ -101,85 +109,81 @@ export function createMssFx(THREE: any, root: any, camera?: any): MssFx {
     const b = f.ball;
     goalZ = b && b.y >= HALF_LEN ? 2 * HALF_LEN : 0;
     // the word: from the ball's own path in the last second before the goal
-    const path = hist.filter((p) => p.t >= nowT - 1.2);
-    const text = shotWord(path, f.kind);
     if (word) { group.remove(word); word.material.map?.dispose(); word.material.dispose(); word = null; }
-    wordText = text;
-    const mat = new THREE.SpriteMaterial({ map: wordTexture(THREE, text), transparent: true, depthTest: false, depthWrite: false });
-    word = new THREE.Sprite(mat); word.renderOrder = 9; group.add(word);
-    const gx = b ? Math.max(-2.6, Math.min(2.6, b.x - CX)) : 0;
     group.position.set(0, 0, goalZ);
-    word.position.set(gx * 0.4, GOAL_H + 1.0, 0);
+    if (mssFlags().goalWord) {
+      const text = shotWord(hist.filter((p) => p.t >= nowT - 1.2), f.kind);
+      const mat = new THREE.SpriteMaterial({ map: wordTexture(THREE, text), transparent: true, depthTest: false, depthWrite: false });
+      word = new THREE.Sprite(mat); word.renderOrder = 9; group.add(word);
+      const gx = b ? Math.max(-2.6, Math.min(2.6, b.x - CX)) : 0;
+      word.position.set(gx * 0.4, GOAL_H + 1.0, 0);
+    }
     for (const c of conf) {
-      c.s.position.set((Math.random() - 0.5) * GOAL_W, GOAL_H + 0.3, (Math.random() - 0.5) * 0.8);
+      c.x = (Math.random() - 0.5) * GOAL_W; c.y = GOAL_H + 0.3; c.z = (Math.random() - 0.5) * 0.8;
       c.vx = (Math.random() - 0.5) * 5; c.vy = 3.5 + Math.random() * 4.5; c.vz = (Math.random() - 0.5) * 3;
-      c.s.visible = true;
     }
     momentT = 0;
     group.visible = true;
   };
 
-  // ── weather: rain streaks or snow, in a box that follows the camera ──
-  const WX = 46, WY = 26, WZ = 46;
-  const rainN = 1100, snowN = 600;
-  const rainGeo = new THREE.BufferGeometry(), rainPos = new Float32Array(rainN * 6);
-  const rainBase: number[] = [];
-  for (let i = 0; i < rainN; i++) rainBase.push((Math.random() - 0.5) * WX, Math.random() * WY, (Math.random() - 0.5) * WZ);
-  rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPos, 3));
-  const rainMat = new THREE.LineBasicMaterial({ color: "#e6f0ff", transparent: true, opacity: 0.7, depthWrite: false });
-  const rain = new THREE.LineSegments(rainGeo, rainMat); rain.visible = false; rain.frustumCulled = false; rain.renderOrder = 6; root.add(rain);
-  const snowGeo = new THREE.BufferGeometry(), snowPos = new Float32Array(snowN * 3);
-  const snowBase: number[] = [];
-  for (let i = 0; i < snowN; i++) snowBase.push((Math.random() - 0.5) * WX, Math.random() * WY, (Math.random() - 0.5) * WZ);
-  snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPos, 3));
-  const snowMat = new THREE.PointsMaterial({ map: soft, color: "#ffffff", size: 0.32, transparent: true, opacity: 0.9, depthWrite: false, sizeAttenuation: true });
-  const snow = new THREE.Points(snowGeo, snowMat); snow.visible = false; snow.frustumCulled = false; snow.renderOrder = 6; root.add(snow);
-  owned.push(rainGeo, rainMat, snowGeo, snowMat);
-  let wxT = 0;
-  const stepWeather = (kind: string, dt: number) => {
-    rain.visible = kind === "rain"; snow.visible = kind === "snow";
-    if (kind === "clear" || !camera) return;
-    wxT += dt;
-    const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
-    if (kind === "rain") {
-      for (let i = 0; i < rainN; i++) {
-        let y = rainBase[i * 3 + 1] - 24 * dt; if (y < 0) y += WY; rainBase[i * 3 + 1] = y;
-        const x = cx + rainBase[i * 3], z = cz + rainBase[i * 3 + 2], yy = Math.max(0, cy - WY / 2 + y);
-        rainPos[i * 6] = x; rainPos[i * 6 + 1] = yy; rainPos[i * 6 + 2] = z;
-        rainPos[i * 6 + 3] = x + 0.12; rainPos[i * 6 + 4] = yy - 0.7; rainPos[i * 6 + 5] = z;
+  // ── weather: rain streaks or snow, in a box that follows the camera (built when first asked for) ──
+  let weather: ((kind: string, dt: number) => void) | null = null;
+  const buildWeather = () => {
+    const WX = 46, WY = 26, WZ = 46;
+    const rainN = 1100, snowN = 600;
+    const rainGeo = new THREE.BufferGeometry(), rainPos = new Float32Array(rainN * 6);
+    const rainBase: number[] = [];
+    for (let i = 0; i < rainN; i++) rainBase.push((Math.random() - 0.5) * WX, Math.random() * WY, (Math.random() - 0.5) * WZ);
+    rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPos, 3));
+    const rainMat = new THREE.LineBasicMaterial({ color: "#e6f0ff", transparent: true, opacity: 0.7, depthWrite: false });
+    const rain = new THREE.LineSegments(rainGeo, rainMat); rain.visible = false; rain.frustumCulled = false; rain.renderOrder = 6; root.add(rain);
+    const snowGeo = new THREE.BufferGeometry(), snowPos = new Float32Array(snowN * 3);
+    const snowBase: number[] = [];
+    for (let i = 0; i < snowN; i++) snowBase.push((Math.random() - 0.5) * WX, Math.random() * WY, (Math.random() - 0.5) * WZ);
+    snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPos, 3));
+    const snowMat = new THREE.PointsMaterial({ map: soft, color: "#ffffff", size: 0.32, transparent: true, opacity: 0.9, depthWrite: false, sizeAttenuation: true });
+    const snow = new THREE.Points(snowGeo, snowMat); snow.visible = false; snow.frustumCulled = false; snow.renderOrder = 6; root.add(snow);
+    owned.push(rainGeo, rainMat, snowGeo, snowMat);
+    let wxT = 0;
+    const stepWeather = (kind: string, dt: number) => {
+      rain.visible = kind === "rain"; snow.visible = kind === "snow";
+      if (kind === "clear" || !camera) return;
+      wxT += dt;
+      const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
+      if (kind === "rain") {
+        for (let i = 0; i < rainN; i++) {
+          let y = rainBase[i * 3 + 1] - 24 * dt; if (y < 0) y += WY; rainBase[i * 3 + 1] = y;
+          const x = cx + rainBase[i * 3], z = cz + rainBase[i * 3 + 2], yy = Math.max(0, cy - WY / 2 + y);
+          rainPos[i * 6] = x; rainPos[i * 6 + 1] = yy; rainPos[i * 6 + 2] = z;
+          rainPos[i * 6 + 3] = x + 0.12; rainPos[i * 6 + 4] = yy - 0.7; rainPos[i * 6 + 5] = z;
+        }
+        rainGeo.attributes.position.needsUpdate = true;
+      } else {
+        for (let i = 0; i < snowN; i++) {
+          let y = snowBase[i * 3 + 1] - 1.6 * dt; if (y < 0) y += WY; snowBase[i * 3 + 1] = y;
+          snowPos[i * 3] = cx + snowBase[i * 3] + Math.sin(wxT * 0.7 + i) * 0.5;
+          snowPos[i * 3 + 1] = Math.max(0.05, cy - WY / 2 + y);
+          snowPos[i * 3 + 2] = cz + snowBase[i * 3 + 2] + Math.cos(wxT * 0.5 + i * 1.3) * 0.4;
+        }
+        snowGeo.attributes.position.needsUpdate = true;
       }
-      rainGeo.attributes.position.needsUpdate = true;
-    } else {
-      for (let i = 0; i < snowN; i++) {
-        let y = snowBase[i * 3 + 1] - 1.6 * dt; if (y < 0) y += WY; snowBase[i * 3 + 1] = y;
-        snowPos[i * 3] = cx + snowBase[i * 3] + Math.sin(wxT * 0.7 + i) * 0.5;
-        snowPos[i * 3 + 1] = Math.max(0.05, cy - WY / 2 + y);
-        snowPos[i * 3 + 2] = cz + snowBase[i * 3 + 2] + Math.cos(wxT * 0.5 + i * 1.3) * 0.4;
-      }
-      snowGeo.attributes.position.needsUpdate = true;
-    }
+    };
+    return stepWeather;
   };
 
-  const placeTrail = (f: EngineFrame) => {
-    const b = f.ball;
-    const sp = b ? Math.hypot(b.vx, b.vy, b.vz) : 0;
-    const on = !!b && b.live && sp >= TRAIL_MIN_SPEED;
-    if (!on || hist.length < 2) { for (const s of trail) s.visible = false; return; }
-    let j = hist.length - 1;
-    for (let k = 0; k < TRAIL_POOL; k++) {
-      const want = nowT - (k / TRAIL_POOL) * TRAIL_SECONDS;
-      while (j > 0 && hist[j].t > want) j--;
-      const p0 = hist[j], p1 = hist[Math.min(hist.length - 1, j + 1)], s = trail[k];
-      if (nowT - p0.t > TRAIL_SECONDS + 0.2) { s.visible = false; continue; }
-      // between the two recorded points either side of that moment, so a slow frame rate still draws a smooth line
-      const span = p1.t - p0.t, u = span > 1e-6 ? Math.max(0, Math.min(1, (want - p0.t) / span)) : 0;
-      const px = p0.x + (p1.x - p0.x) * u, py = p0.y + (p1.y - p0.y) * u, pz = p0.z + (p1.z - p0.z) * u;
-      const fade = 1 - k / TRAIL_POOL;
-      s.visible = true;
-      s.position.set(px - CX, Math.max(0, pz) + 0.11, py);
-      s.scale.setScalar(0.32 * (0.5 + 0.5 * fade));
-      s.material.opacity = 0.8 * fade;
-    }
+  const placeTrail = (f: EngineFrame, d: { x: number; y: number; z: number } | null, dt: number) => {
+    const b = f.ball, sp = b ? Math.hypot(b.vx, b.vy, b.vz) : 0;
+    const flying = !!b && !!d && b.live && sp >= RIBBON.minSpeed && f.phase !== "aim" && f.phase !== "contact";
+    if (flying) {
+      const p = { x: d!.x - CX, y: Math.max(0, d!.z) + 0.16, z: d!.y, t: nowT }, l = path[path.length - 1];
+      // a new strike, or the ball put somewhere else: a new trail
+      if (l && (trailK < 0.3 || Math.hypot(p.x - l.x, p.y - l.y, p.z - l.z) > 4)) path.length = 0;
+      path.push(p);
+      trailK = 1;
+    } else trailK = Math.max(0, trailK - dt / 0.22);
+    while (path.length > 2 && nowT - path[0].t > RIBBON.seconds + 0.1) path.shift();
+    trail.visible = !!camera && layRibbon(path, nowT, camera.position, trailK, tPos, tCol);
+    if (trail.visible) { trailGeo.attributes.position.needsUpdate = true; trailGeo.attributes.color.needsUpdate = true; } else if (trailK === 0) path.length = 0;
   };
 
   return {
@@ -187,14 +191,15 @@ export function createMssFx(THREE: any, root: any, camera?: any): MssFx {
     update(f, dt) {
       const flags = mssFlags();
       nowT = f.t;
-      stepWeather(flags.weather, dt);
+      if (flags.weather !== "clear") weather ??= buildWeather();
+      weather?.(flags.weather, dt);
       const b = f.ball;
-      if (b && b.live) {
-        const d = flags.flightShape ? histShape.shape(b, f.phase) ?? b : b; // the trail follows the drawn ball
+      const d = b ? (flags.flightShape ? histShape.shape(b, f.phase) ?? b : b) : null; // the trail follows the drawn ball
+      if (b && d && b.live) {
         hist.push({ x: d.x, y: d.y, z: d.z, t: f.t });
         while (hist.length > 2 && f.t - hist[0].t > HISTORY_SECONDS) hist.shift();
       } else if (!b) hist.length = 0;
-      if (flags.trail) placeTrail(f); else for (const s of trail) s.visible = false;
+      if (flags.trail) placeTrail(f, d, dt); else { trail.visible = false; path.length = 0; }
 
       const goal = !!f.goalSide;
       if (flags.goal && goal && !wasGoal) startMoment(f);
@@ -210,21 +215,22 @@ export function createMssFx(THREE: any, root: any, camera?: any): MssFx {
           word.scale.set(3.9 * sc, 1.22 * sc, 1);
           word.material.opacity = k > 0.8 ? Math.max(0, 1 - (k - 0.8) / 0.2) : 1;
         }
-        for (const c of conf) {
+        conf.forEach((c, n) => {
           c.vy -= 9 * dt;
-          c.s.position.x += c.vx * dt; c.s.position.y += c.vy * dt; c.s.position.z += c.vz * dt;
-          if (c.s.position.y < 0.05) { c.s.position.y = 0.05; c.vy = 0; c.vx *= 0.8; c.vz *= 0.8; }
-          c.s.material.opacity = Math.max(0, 1 - Math.max(0, k - 0.6) / 0.4);
-        }
+          c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt;
+          if (c.y < 0.05) { c.y = 0.05; c.vy = 0; c.vx *= 0.8; c.vz *= 0.8; }
+          confPos[n * 3] = c.x; confPos[n * 3 + 1] = c.y; confPos[n * 3 + 2] = c.z;
+        });
+        confGeo.attributes.position.needsUpdate = true;
+        confMat.opacity = Math.max(0, 1 - Math.max(0, k - 0.6) / 0.4);
         if (t >= GOAL_MOMENT_S) { momentT = -1; group.visible = false; }
       }
     },
     dispose() {
-      for (const s of trail) root.remove(s);
+      root.remove(trail);
       root.remove(group);
       if (word) { word.material.map?.dispose(); word.material.dispose(); }
       for (const o of owned) o.dispose();
-      void wordText;
     },
   };
 }

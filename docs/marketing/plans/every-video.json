@@ -193,9 +193,9 @@
    "title": "I Made ChatGPT Play Football Against Claude",
    "len": "About 7 minutes, no voice",
    "state": "paste",
-   "stateText": "Pitch built. Rules get locked next.",
+   "stateText": "Rules locked. Claude's coach is in and sealed. ChatGPT's is next.",
    "you": "7 min",
-   "youDo": "Paste one message into ChatGPT, send me the file it writes. After the final, paste one more.",
+   "youDo": "In the Codex app: new chat in an empty folder, GPT-6.3 Astra on High. Paste the message below, then send me the file it writes and a screenshot with the model name showing. After the final, paste one more.",
    "open": "Game 1: six little robots fall over the ball. The counter runs to game 50,000 and the same robots pass it round and score. Orange is coached by Claude, green by ChatGPT.",
    "beats": [
     [
@@ -223,6 +223,12 @@
    "why": "The best gap we found. The big AI-learns-football video has 9 million views and nobody has made two AIs coach against each other.",
    "took": "From the hide and seek style AI videos: name the robots early, put the captions right beside them, and split the training into four stages with a clock. From the Mortal Kombat one you love: you can read what each AI is thinking.",
    "short": "\"50,000 games in 30 seconds\": game 1, game 1,000, game 10,000 and game 50,000 from the same camera, then kick-off. I think this is the strongest short of the lot.",
+   "prompts": [
+    [
+     "The message for ChatGPT",
+     "docs/marketing/videos/v78-ai-trains-football/THE-PROMPT.txt"
+    ]
+   ],
    "sheet": "all-v78",
    "sheetNote": "My pick is the one above. The number on it has to match the number of games they really train."
   },
@@ -231,7 +237,7 @@
    "img": "pl",
    "date": "Sat 2 Jan",
    "title": "Premier League Past & Present Imperialism",
-   "len": "About 27 minutes",
+   "len": "About 25 minutes",
    "state": "film",
    "stateText": "All 40 teams checked again. Being remade, then you film.",
    "you": "50 min",
@@ -273,7 +279,7 @@
    "title": "ChatGPT vs Claude: Who Makes the Better Football Advert?",
    "len": "Under 3 minutes, no voice",
    "state": "paste",
-   "stateText": "Rules locked. Claude is making its advert now. Ready for your paste.",
+   "stateText": "Claude's advert is finished. ChatGPT's needs your paste.",
    "you": "15 min",
    "youDo": "Download our folder from Drive, open it in the Codex app, paste two messages, zip the folder and send it back.",
    "open": "Six seconds of both adverts, then each one in full, as Film A and Film B. \"Which one did ChatGPT make?\"",
@@ -447,7 +453,7 @@
    "img": "ucl",
    "date": "Mon 18 Jan",
    "title": "Champions League Imperialism",
-   "len": "About 26 minutes",
+   "len": "About 23 minutes",
    "state": "later",
    "stateText": "Practice version done. Gets the new opening after the Premier League one.",
    "you": "50 min",
@@ -486,7 +492,7 @@
  "shorts": {
   "img": "v81",
   "title": "Devlog shorts: one daft bug at a time",
-  "len": "About 35 seconds each",
+  "len": "About 40 seconds each",
   "you": "5 min each",
   "youDo": "Read nine short lines.",
   "list": [
@@ -531,7 +537,7 @@
    "id": "united-paste",
    "do": "Paste the Man United message into ChatGPT",
    "time": "12 min",
-   "for": "The message is ready: open the video below and tap Copy. For Sunday 27 December."
+   "for": "The message is ready: open the video below and tap Copy. Do it by Saturday midday, because the film takes hours to make. For Sunday 27 December."
   },
   {
    "id": "mbappe",
@@ -543,7 +549,7 @@
    "id": "robots-paste",
    "do": "Paste the football robots message into ChatGPT",
    "time": "7 min",
-   "for": "You send me the file it writes. For Thursday 31 December."
+   "for": "The message is ready: open the video below and tap Copy. Best straight after the Man United one, because the robots practise for hours. For Thursday 31 December."
   },
   {
    "id": "stills",

@@ -1,6 +1,7 @@
 """Finds what really happened in a set of filmed matches, with the numbers a caption needs. Nothing here is invented: no moment found, no caption.
 find(films) -> [dict(kind, match, a, b, who, team, score, n...)]; a, b are frames (30 a second), who is 0-5 (0-2 team A), n is the number to say."""
 import numpy as np
+import pitch
 from pitch import SUB
 
 GOALX, FPS = 20.0, 30
@@ -9,6 +10,14 @@ GOALX, FPS = 20.0, 30
 def runs(mask, least):
     """stretches where mask is true, at least `least` frames long"""
     m = np.concatenate([[0], mask.astype(int), [0]]); d = np.diff(m); return [(a, b) for a, b in zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1)) if b - a >= least]
+
+
+def batteries(P, B):
+    """how full each battery is in every frame, from how fast he moved: the same sum as in pitch.py. Full at every kick-off"""
+    n = len(P); q = np.ones((n, 6)); jump = np.concatenate([[True, True], (np.abs(np.diff(P, axis=0)).max((1, 2)) > 1.2)[1:] | (np.abs(np.diff(B, axis=0)).max(1) > 2.4)[1:]])
+    v = np.concatenate([np.zeros((2, 6)), np.sqrt(((P[2:] - P[:-2]) ** 2).sum(-1)) * FPS / 2]); c = np.where(v < pitch.SLOW, 1 / pitch.FULL, -(v / pitch.VMAX) ** 2 / pitch.EMPTY) / FPS
+    for i in range(1, n): q[i] = 1 if jump[i] else np.clip(q[i - 1] + c[i], 0, 1)
+    return q
 
 
 def find(films):
@@ -20,11 +29,39 @@ def find(films):
         goals = [e for e in f['events'] if e[1] == 'goal']; G = [e[0] + SUB for e in goals]                       # the frame the ball is in
         def add(kind, a, b, who, score, **k): out.append(dict(kind=kind, match=mi, a=int(max(0, a)), b=int(min(n - 1, b)), who=who if who == 'ball' or who is None else int(who), score=float(score), **k))
         def seg(fr): prev = max([g for g in G if g < fr] + [-1]) + 1; nxt = min([g for g in G if g >= fr] + [n - 1]); return prev, nxt
+        if hasattr(pitch, 'EMPTY'):
+            Q = batteries(P, B); fl = Q < .12
+            for a, b in runs(np.convolve(fl.sum(1) >= 4, np.ones(9) / 9, 'same') > .5, 45): add('flat', a - 30, min(b + 20, a + 8 * FPS), 'ball', fl[a:b].sum(1).max() * 100 + b - a, n=int(fl[a:b].sum(1).max()))
+            for p in range(6):                              # his battery goes flat while he has the ball
+                for a, b in runs((own == p) & fl[:, p], FPS): add('flat_him', a - 75, b + 25, p, b - a, n=round((b - a) / FPS))
+            for e in goals:                                 # the scorer kept his battery, the other three did not
+                g = e[0] + SUB; by = e[3]['by']
+                if by >= 0 and not e[3]['own']:
+                    s = max(seg(g)[0], g - 60); o3 = range(3, 6) if by < 3 else range(0, 3); him, them = Q[s, by], float(np.mean([Q[s, o] for o in o3]))
+                    if him > .55 and them < .3: add('goal_fresh', max(seg(g)[0], g - 6 * FPS), g, by, 50 + 100 * (him - them), team=e[2], goal=g, n=round(100 * him), them=round(100 * them))
         # nobody touches the ball
         for a, b in runs(own < 0, 5 * FPS): add('untouched', a, b, 'ball', b - a, n=round((b - a) / FPS))
         # everybody round the ball
         k = np.convolve(near >= 5, np.ones(9) / 9, 'same') > .5
         for a, b in runs(k, 2 * FPS): add('mob', a - 20, b + 15, 'ball', (b - a) * near[a:b].mean(), n=int(near[a:b].max()), secs=round((b - a) / FPS, 1))
+        # all three of one team chase the ball: what many a coach is afraid of
+        for t in (0, 1):
+            k = np.convolve((d[:, 3 * t:3 * t + 3] < 4.2).all(1), np.ones(15) / 15, 'same') > .6
+            for a, b in runs(k, 3 * FPS): add('all3', a - 15, min(b + 15, a + 8 * FPS), 3 * t + int(d[(a + b) // 2, 3 * t:3 * t + 3].argmax()), b - a, team=t, secs=round((b - a) / FPS, 1))
+            # they keep the ball for a long time and nothing comes of it
+            has = (own // 3 == t) & (own >= 0); ot = (own // 3 == 1 - t) & (own >= 0)
+            for a, b in runs(~ot, 12 * FPS):
+                sh = [e for e in f['events'] if a <= e[0] < b and e[1] in ('shot', 'goal')]; jumped = [g for g in G if a < g < b]
+                if has[a:b].mean() > .55 and not sh and not jumped: add('keep', a, min(b, a + 14 * FPS), int(np.bincount(own[a:b][has[a:b]]).argmax()), b - a, team=t, n=round((b - a) / FPS))
+        # one man stays out of it while four or five others fight for the ball
+        for p in range(6):
+            q = np.convolve((d[:, p] > 9) & ((d < 5).sum(1) >= 4), np.ones(45) / 45, 'same') > .6
+            for a, b in runs(q, 4 * FPS): add('alone', a, min(b, a + 9 * FPS), p, (b - a) * (1 + (P[a:b, p, 0].std() < 2)), n=round((b - a) / FPS), front=bool((P[a:b, p, 0] * flip[p]).mean() > 8), home=bool((P[a:b, p, 0] * flip[p]).mean() < -8))
+        # robots on the floor: three or more at the same time
+        fl = np.zeros((n, 6), bool); T = int(getattr(pitch, 'DOWN', .6) * FPS)
+        for i in np.flatnonzero((own[1:] >= 0) & (own[:-1] >= 0) & (own[1:] // 3 != own[:-1] // 3)): fl[i + 1:i + 1 + T, own[i]] = True
+        k = fl.sum(1)
+        for a, b in runs(k >= 3, 6): add('pile', a - 45, b + 25, 'ball', k[a:b].max() * 100 + b - a, n=int(k[a:b].max()), at=int(a))
         # a man who has walked into a wall or corner and stays there
         for p in range(6):
             edge = (np.abs(P[:, p, 0]) > 18.8) & (np.abs(P[:, p, 1]) > 11.5)

@@ -63,6 +63,7 @@ import { freshLife, lifeWeek, meet, personInfo, teamForMatch, ROLE_ID, ROLE_TITL
 import type { FactOverride } from "@/lib/star/life/facts";
 import { actionsLeft } from "@/lib/star/week";
 import { LIFE_IN_CAREER } from "@/lib/star/life/flag";
+import { setSimpleMode, setSimpleModeTold, useSimpleMode } from "@/lib/star/life/simpleMode";
 import { StoryScreen, useStory } from "@/components/star/life/StoryPlayer";
 import { ARCS } from "@/lib/star/life/arcBook";
 import { selectionFor } from "@/lib/star/selection";
@@ -166,6 +167,8 @@ function sampleCareer(carLevel = 3, horse = false): CareerState {
 }
 
 /** The kit man story's sample (Events v2): 19, a bad Saturday, good feet, season 1. */
+/** The Start buttons open this one whatever its dice say: it only starts one arrival in twenty by itself. */
+const KIT_STORY = "arc-hundred-balls";
 function kitmanSample(): CareerState {
   const c = sampleCareer(2);
   return {
@@ -216,12 +219,15 @@ export default function LifeTestPage() {
   const [talk3d, setTalk3d] = useState(true);
   const [stageArc, setStageArc] = useState("arc-left-back");
   const [stageBeat, setStageBeat] = useState("oop-1-ask");
-  const story = useStory({ career, setCareer: (c) => setCareer(c), rng: () => rng.current(), facts, toast: (t) => toast(t), allowDice: diceOk });
+  // Simple mode (24 Dec 2026): on = this page follows the setting and shows the first-time message, as a career will.
+  const [asCareer, setAsCareer] = useState(false);
+  const simple = useSimpleMode();
+  const story = useStory({ career, setCareer: (c) => setCareer(c), rng: () => rng.current(), facts, toast: (t) => toast(t), allowDice: diceOk, asCareer });
   // A new story screen starts at the top of the phone (the drill scrolls it).
   const storyKey = story.view ? `${story.view.k}:${"b" in story.view ? `${story.view.b.beat}:${story.view.b.node}` : ""}` : "";
   useEffect(() => { const el = document.querySelector("[data-life-scroll]"); if (el) el.scrollTop = 0; }, [storyKey]);
   // Test hook for the stills driver (a dev page only): the story's controls without the panel.
-  useEffect(() => { (window as unknown as { __kitStory?: unknown }).__kitStory = { ...story.act, start: () => story.act.arriveWith(kitman()), club: () => setCareer((c) => (c ? { ...c, player: { ...c.player, club: NATIONAL_LEAGUE_CLUBS[(NATIONAL_LEAGUE_CLUBS.indexOf(c.player.club as (typeof NATIONAL_LEAGUE_CLUBS)[number]) + 5) % NATIONAL_LEAGUE_CLUBS.length] } } : c)) }; });
+  useEffect(() => { (window as unknown as { __kitStory?: unknown }).__kitStory = { ...story.act, start: () => story.act.arriveWith(kitman(), KIT_STORY), club: () => setCareer((c) => (c ? { ...c, player: { ...c.player, club: NATIONAL_LEAGUE_CLUBS[(NATIONAL_LEAGUE_CLUBS.indexOf(c.player.club as (typeof NATIONAL_LEAGUE_CLUBS)[number]) + 5) % NATIONAL_LEAGUE_CLUBS.length] } } : c)) }; });
   // Test hook for the Story Book screenshots (scripts/life/story-book-shots.mjs; a dev page only,
   // never the real career): start any story, open any beat, answer, roll a game, keep and restore.
   const latest = useRef({ career, story, facts });
@@ -361,7 +367,7 @@ export default function LifeTestPage() {
     if (toldQ) { const life = structuredClone(c.life ?? freshLife()); for (const w of toldQ.split(",")) { const [a, t] = w.split(":"); if (a && t) toldWrite(life, codeOfArc(a), [t]); } c = { ...c, life }; setCareer(c); }
     // ?path=1&seasons=N: a career that met its stories, and the path tree drawn at its end.
     if (q.get("path") === "1") { const n = Number(q.get("seasons") ?? 20); setPathC(storySample({ ...c, life: freshLife() }, n, mulberry32(20261128))); }
-    if (prep === "kitman" && q.get("go") === "arrive") { const k = c; setTimeout(() => story.act.arriveWith(k), 0); }
+    if (prep === "kitman" && q.get("go") === "arrive") { const k = c; setTimeout(() => story.act.arriveWith(k, KIT_STORY), 0); }
     setFull(q.get("full") === "1"); setShot(q.get("shot") === "1");
     const oc = q.get("outcome"); if (oc !== null) setForceOutcome(Number(oc));
     const ev = q.get("event");
@@ -539,7 +545,7 @@ export default function LifeTestPage() {
               </Panel>
               <Panel title="Kit man story (Events v2)" note="A hundred balls in the dark">
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                  <Btn main onClick={() => story.act.arriveWith(kitman())}>▶ Start: 19, a bad Saturday</Btn>
+                  <Btn main onClick={() => story.act.arriveWith(kitman(), KIT_STORY)}>▶ Start: 19, a bad Saturday</Btn>
                   <Btn onClick={story.act.arrive}>Arrive at training</Btn>
                   <Btn onClick={() => story.act.menu(arcsOf(career)["arc-hundred-balls"]?.cast.kitman || "staff:kitman")}>Talk to the kit man</Btn>
                 </div>
@@ -565,6 +571,14 @@ export default function LifeTestPage() {
                 </div>
                 <Pill on={diceOk} onClick={() => setDiceOk(!diceOk)}>Show &quot;Roll it instead&quot; on the drill</Pill>
                 <Note>{career.player.club} · age {career.player.age} · season {career.season} week {career.week}. {(() => { const r = arcsOf(career)["arc-hundred-balls"]; return r ? `Best ${r.v.best}, nights ${r.v.nights}, clock ${r.k["den-retires"] ?? "-"}/3${r.done ? `, ended: ${r.done}` : ""}.` : "Not started."; })()}</Note>
+              </Panel>
+              <Panel title="Simple mode" note="Just the football">
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  <Btn main onClick={() => { setSimpleModeTold(false); setSimpleMode(false); setAsCareer(true); const k = kitman(); setTimeout(() => latest.current.story.act.arriveWith(k, KIT_STORY), 60); }}>▶ The first thing that ever happens</Btn>
+                  <Btn onClick={() => { setAsCareer(true); setTimeout(() => latest.current.story.act.arrive(), 60); }}>Arrive at training</Btn>
+                </div>
+                <div style={{ marginTop: 8 }}><Pill on={simple} onClick={() => { setAsCareer(true); setSimpleMode(!simple); }}>Simple mode</Pill></div>
+                <Note>{simple ? `On: nothing happens. ${career.life?.off !== undefined ? `Your stories have waited ${lifeWeek(career) - career.life.off} weeks.` : "Your stories wait from the next moment."}` : "Off: things happen."} The same switch is in Settings, once stories are in the game.</Note>
               </Panel>
               <StoryWorldPanel career={career} setCareer={(c) => setCareer(c)} storyView={story.view} toast={toast} />
               <KeyItemsPanel career={career} setCareer={(c) => setCareer(c)} toast={toast} openStory={(a, b, k) => story.act.openAt(a, b, k)} />

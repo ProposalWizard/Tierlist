@@ -4,10 +4,12 @@
  * MSS TEST AREA (Mikey, 3 Dec 2026).
  *
  * Mini Soccer Star's look, tried one piece at a time on the real match: a
- * swerve trail behind a shot, and a goal moment (glowing posts, a word on the
- * net, confetti). The real match (EnginePlay, the one engine) plays in the 3D
- * view; every effect is a switch below, off in the game. The 3D view only
- * draws what the 2D match hands over (lib/star/style3d/mss/). Nothing is saved.
+ * swerve trail behind a shot, a goal moment (glowing posts, a word on the net,
+ * confetti) and the rest below. The real match (EnginePlay, the one engine)
+ * plays in the 3D view; every effect is a switch here. The ones that helped are
+ * simply how the 3D match looks since 25 Dec 2026 (MSS_GAME in
+ * lib/star/style3d/mss/flags.ts); the others live on this page only. The 3D
+ * view only draws what the 2D match hands over. Nothing is saved.
  *
  * This page puts "Match view 3D" on while it is open and puts the phone's own
  * choice back when you leave.
@@ -33,13 +35,14 @@ const todAsked = () => {
   const t = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("tod");
   return t === "day" || t === "night" || t === "golden" ? t : undefined;
 };
-/** Chances with a shot to take (no penalties, corners or throw-ins; free kicks are in, for the free-kick camera). */
-const SHOT_KINDS = (k: string) => !/penalty|corner|throw/.test(k);
+/** Every kind the match serves but throw-ins (corners and penalties are in since 25 Dec 2026: the game camera is checked here). */
+const KINDS_HERE = (k: string) => !/throw/.test(k);
 
 export default function MssDev() {
+  /** The match exactly as the game plays it: its own set of effects, and none of this page's extras. */
+  const [asGame, setAsGame] = useState(false);
   const [trail, setTrail] = useState(true);
   const [goal, setGoal] = useState(true);
-  const [shotCam, setShotCam] = useState(true);
   const [celebCam, setCelebCam] = useState(true);
   const [kickScreen, setKickScreen] = useState(true);
   const [flightSlow, setFlightSlow] = useState(true);
@@ -48,7 +51,6 @@ export default function MssDev() {
   const [pressSlow, setPressSlow] = useState(true);
   const [aimHud, setAimHud] = useState(true);
   const [impactFx, setImpactFx] = useState(true);
-  const [camLean, setCamLean] = useState(true);
   const [celebFinish, setCelebFinish] = useState(true);
   const [weather, setWeather] = useState<"clear" | "rain" | "snow">("clear");
   const [hints, setHints] = useState(true);
@@ -56,15 +58,14 @@ export default function MssDev() {
   const [rewindsLeft, setRewindsLeft] = useState(2);
   const [lastMiss, setLastMiss] = useState(false);
   const [played, setPlayed] = useState(0);
-  const [yawOnly, setYawOnly] = useState(true);
   const [pool, setPool] = useState<ServedChance[]>([]);
   const [kind, setKind] = useState<string>("all");
   const [at, setAt] = useState(0);
   const [run, setRun] = useState(0);
   const [log, setLog] = useState<string[]>([]);
 
-  // The switches are this page's only; leaving clears them.
-  useEffect(() => { setMssFlags({ trail, goal, shotCam, celebCam, kickScreen, flightSlow, flightShape, keeperFx, pressSlow, yawOnly, aimHud, impactFx, camLean, celebFinish, weather }); }, [trail, goal, shotCam, celebCam, kickScreen, flightSlow, flightShape, keeperFx, pressSlow, yawOnly, aimHud, impactFx, camLean, celebFinish, weather]);
+  // The switches are this page's only; leaving puts the game's own set back.
+  useEffect(() => { setMssFlags(asGame ? null : { trail, goal, goalWord: goal, celebCam, kickScreen, flightSlow, flightShape, keeperFx, pressSlow, aimHud, impactFx, thump: impactFx, celebFinish, weather }); }, [asGame, trail, goal, celebCam, kickScreen, flightSlow, flightShape, keeperFx, pressSlow, aimHud, impactFx, celebFinish, weather]);
   useEffect(() => () => resetMssHud(), []);
   useEffect(() => () => setMssFlags(null), []);
 
@@ -80,16 +81,16 @@ export default function MssDev() {
 
   useEffect(() => {
     setVisitSalt(0);
-    setPool(servedChances({ count: 160, seed: 29 }).filter((c) => SHOT_KINDS(c.sc.kind)));
+    setPool(servedChances({ count: 160, seed: 29 }).filter((c) => KINDS_HERE(c.sc.kind)));
   }, []);
 
   const kinds = useMemo(() => Array.from(new Set(pool.map((c) => c.sc.kind))), [pool]);
   const list = useMemo(() => (kind === "all" ? pool : pool.filter((c) => c.sc.kind === kind)), [pool, kind]);
   const chance = list.length ? list[at % list.length] : null;
   const openOn = useMemo(() => () => copy((chance ?? pool[0]).sc), [chance, pool]);
-  const key = `${kind}-${at}-${run}`;
+  const key = `${kind}-${at}-${run}-${asGame}`;
   // a defender closes you down while you aim (this page only), so he can arrive on the kick screen
-  const mssSettings = useMemo(() => sanitizePlaySettings({ ...loadPlaySettings(), pressure: "full" }), []);
+  const mssSettings = useMemo(() => sanitizePlaySettings(asGame ? loadPlaySettings() : { ...loadPlaySettings(), pressure: "full" }), [asGame]);
 
   // Rewind: after a miss, take the same chance again (the miss is not counted); two a match
   const rewind = useCallback(() => {
@@ -97,23 +98,21 @@ export default function MssDev() {
   }, []);
   const newMatch = useCallback(() => { setMarks([]); setRewindsLeft(2); setLastMiss(false); setAt((a) => a + 1); }, []);
   return (
-    <BroadcastPage title="Mini Soccer Star look" sub="Test area: the real match in 3D with the effects from the Mini Soccer Star clips. Off in the game." width={1100}>
+    <BroadcastPage title="Mini Soccer Star look" sub="Test area: the real match in 3D with the effects from the Mini Soccer Star clips, one switch each. The game has the ones that helped; the list on this page says which." width={1100}>
       <PageGuide page="/star-mss-dev" />
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }} data-mss-switches>
+        <Pill on={asGame} onClick={() => setAsGame((v) => !v)}>As in the game: {asGame ? "On" : "Off"}</Pill>
         <Pill on={kickScreen} onClick={() => setKickScreen((v) => !v)}>Kick screen: {kickScreen ? "On" : "Off"}</Pill>
         <Pill on={flightSlow} onClick={() => setFlightSlow((v) => !v)}>Slow flight: {flightSlow ? "On" : "Off"}</Pill>
         <Pill on={flightShape} onClick={() => setFlightShape((v) => !v)}>Ball arc and bend: {flightShape ? "On" : "Off"}</Pill>
         <Pill on={keeperFx} onClick={() => setKeeperFx((v) => !v)}>Keeper dive: {keeperFx ? "On" : "Off"}</Pill>
         <Pill on={pressSlow} onClick={() => setPressSlow((v) => !v)}>Defender closes in (slow): {pressSlow ? "On" : "Off"}</Pill>
-        <Pill on={yawOnly} onClick={() => setYawOnly((v) => !v)}>Aim camera: left and right only: {yawOnly ? "On" : "Off"}</Pill>
         <Pill on={impactFx} onClick={() => setImpactFx((v) => !v)}>Kick feel: {impactFx ? "On" : "Off"}</Pill>
-        <Pill on={camLean} onClick={() => setCamLean((v) => !v)}>Camera lean and breath: {camLean ? "On" : "Off"}</Pill>
         <Pill on={celebFinish} onClick={() => setCelebFinish((v) => !v)}>Celebration finish: {celebFinish ? "On" : "Off"}</Pill>
         <Pill on={aimHud} onClick={() => setAimHud((v) => !v)}>Power % and dotted fan: {aimHud ? "On" : "Off"}</Pill>
         <Pill on={hints} onClick={() => setHints((v) => !v)}>Coach hints: {hints ? "On" : "Off"}</Pill>
         <Pill on={trail} onClick={() => setTrail((v) => !v)}>Swerve trail: {trail ? "On" : "Off"}</Pill>
         <Pill on={goal} onClick={() => setGoal((v) => !v)}>Goal moment: {goal ? "On" : "Off"}</Pill>
-        <Pill on={shotCam} onClick={() => setShotCam((v) => !v)}>Flight camera: {shotCam ? "On" : "Off"}</Pill>
         <Pill on={celebCam} onClick={() => setCelebCam((v) => !v)}>Celebration close-up: {celebCam ? "On" : "Off"}</Pill>
       </div>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
@@ -146,29 +145,32 @@ export default function MssDev() {
                   setPlayed((n) => n + 1);
                 }} />
             </Match3DLayer>
-            <MssOverlay marks={marks} motm={celebFinish} hints={hints && played < 3} rewindsLeft={rewindsLeft} canRewind={lastMiss && rewindsLeft > 0 && marks.length > 0} onRewind={rewind} onNewMatch={newMatch} />
+            {!asGame && <MssOverlay marks={marks} motm={celebFinish} hints={hints && played < 3} rewindsLeft={rewindsLeft} canRewind={lastMiss && rewindsLeft > 0 && marks.length > 0} onRewind={rewind} onNewMatch={newMatch} />}
             </div>
           )}
         </div>
         <div style={{ flex: "1 1 300px", minWidth: 0, maxWidth: 520 }}>
-          <Panel title="How a shot goes now" note="Play a chance as normal: drag from the ball to aim, let go, then tap the ball.">
+          <Panel title="How a shot goes now" note="Play a chance as normal: drag from the ball to aim, let go, then tap the ball. As in the game: the match exactly as a career plays it; the other switches wait.">
+            <div style={{ fontSize: 12, fontWeight: 800, marginBottom: 2 }}>In the game (3D match)</div>
+            <ol style={{ fontSize: 12, margin: "0 0 8px 18px", padding: 0, lineHeight: 1.5 }}>
+              <li><b>Camera:</b> always on: behind and above the ball, looking the way you attack. It follows the shot in and stops on the net after a goal.</li>
+              <li><b>Kick screen:</b> the camera drops to the ball and looks down the way you aimed: the goal, the keeper and the stands past the ball.</li>
+              <li><b>Trail:</b> a soft white ribbon behind a fast ball, so a curl can be seen.</li>
+              <li><b>Slow flight:</b> a shot travels at 85% speed.</li>
+              <li><b>Kick feel:</b> a small camera shake and a visibly spinning ball as you strike (here also a thump and a very short freeze: the game has its own).</li>
+              <li><b>Keeper dive:</b> a snappier dive that leaves the ground.</li>
+              <li><b>Goal moment:</b> glowing posts and confetti (here also a word above the net, and Share and Save picture buttons).</li>
+              <li><b>Celebration close-up:</b> after you score, the camera comes in on you.</li>
+              <li><b>Coach hints:</b> for your first three chances (here with a pointing hand on the ball).</li>
+            </ol>
+            <div style={{ fontSize: 12, fontWeight: 800, marginBottom: 2 }}>This page only</div>
             <ol style={{ fontSize: 12, margin: "0 0 0 18px", padding: 0, lineHeight: 1.5 }}>
-              <li><b>Coach hints:</b> a bubble says what to do (aim, then where to tap on the ball) for your first three chances, with a pointing hand on the ball.</li>
-              <li><b>Aim:</b> from above, with the power as a number and a dotted fan round the shot.</li>
               <li><b>Target bar:</b> three chances make a match. Two goals win it, one draws it.</li>
               <li><b>Rewind:</b> after a miss, take the same chance again (two a match; the miss does not count).</li>
+              <li><b>Defender closes in:</b> he keeps coming, in slow motion, while you choose where to hit the ball. This one changes the match.</li>
+              <li><b>Ball arc and bend, power as a number, dotted fan:</b> drawn only.</li>
               <li><b>Weather:</b> Clear, Rain or Snow in the 3D pitch.</li>
-              <li><b>After a goal:</b> Share and Save picture buttons for the goal moment.</li>
-              <li><b>Kick screen:</b> the camera drops to the ball and looks down the way you aimed. You see the goal, the keeper and the stands past the ball, and the ball moves across as you choose where to hit it.</li>
-              <li><b>Flight camera:</b> after the strike it stays on your side, behind and above the shot, and follows the ball forward. It does not cut round to the goal.</li>
-              <li><b>Slow flight:</b> the ball travels slower, so a curl can be seen.</li>
-              <li><b>Kick feel:</b> a low thump, a very short freeze, a small camera shake and a visibly spinning ball as you strike.</li>
-              <li><b>Camera lean and breath:</b> the flight camera leans into a curl, and the aim camera breathes slowly.</li>
-              <li><b>Celebration finish:</b> a cut to the crowd as the celebration ends, and MAN OF THE MATCH when you win the three-chance match.</li>
-              <li><b>Trail:</b> a white line stays in the air behind the ball.</li>
-              <li><b>Goal moment:</b> glowing posts, a word above the net, confetti.</li>
-              <li><b>Celebration close-up:</b> after you score, the camera comes in on you.</li>
-              <li>Each one is a switch. All off is the game as it is.</li>
+              <li><b>Celebration finish:</b> a cut to the crowd, and MAN OF THE MATCH when you win the three-chance match.</li>
             </ol>
           </Panel>
           <Panel title="Your last chances">

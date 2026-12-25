@@ -123,7 +123,9 @@ export function setHBallLightRing(on: boolean) { lightRingOn = on; }
 /** How much the ball lights itself (was 0.06): bright in shade, short of blooming into a halo. */
 const BALL_GLOW = 0.18;
 
-export function dressHBall(T: any, ball: any, root: any, o: { lightRing?: boolean; classic?: boolean } = {}): HBall {
+/** `air: false`: no puffs and no streak behind it (the 3D match draws one swerve ribbon instead, style3d/mss/ribbon.ts). */
+export function dressHBall(T: any, ball: any, root: any, o: { lightRing?: boolean; classic?: boolean; air?: boolean } = {}): HBall {
+  const air = o.air !== false;
   const tex = new T.CanvasTexture(o.classic ? classicBallCanvas() : ballCanvas());
   tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
   // brighter and sharper (Harry, 13 Oct 2026: "brighten/sharpen the goal and the ball alot"): it glows a little
@@ -157,7 +159,7 @@ export function dressHBall(T: any, ball: any, root: any, o: { lightRing?: boolea
   // when it is on the ground.
   const puffTex = softDisc(T, "rgba(255,255,255,0.9)", "rgba(255,255,255,0)");
   const puffs: { m: any; age: number }[] = [];
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < (air ? 12 : 0); i++) {
     const m = new T.Sprite(new T.SpriteMaterial({ map: puffTex, transparent: true, depthWrite: false, opacity: 0 }));
     m.visible = false; m.renderOrder = 3; puffs.push({ m, age: 9 });
   }
@@ -173,7 +175,7 @@ export function dressHBall(T: any, ball: any, root: any, o: { lightRing?: boolea
       shadow.position.set(p.x, 0.012, p.z); shadow.scale.setScalar(0.42 * s * (0.55 + 0.45 * k)); shadow.material.opacity = 0.6 * k;
       const PUFF_LIFE = 0.42;
       puffClock += dt;
-      if (p.y > 0.45 && puffClock > 0.05 && Math.hypot(vel.x, vel.y, vel.z) > 3) {
+      if (air && p.y > 0.45 && puffClock > 0.05 && Math.hypot(vel.x, vel.y, vel.z) > 3) {
         puffClock = 0;
         const q = puffs[puffNext]; puffNext = (puffNext + 1) % puffs.length;
         q.age = 0; q.m.position.set(p.x, p.y, p.z); q.m.visible = true;
@@ -188,7 +190,7 @@ export function dressHBall(T: any, ball: any, root: any, o: { lightRing?: boolea
       ring.visible = o.lightRing ?? lightRingOn;
       ring.position.set(p.x, 0.014, p.z); ring.scale.setScalar(0.62 * s); ring.material.opacity = 0.2 * k;
       const sp = Math.hypot(vel.x, vel.y, vel.z);
-      streak.visible = sp > 12;
+      streak.visible = air && sp > 12;
       if (streak.visible) {
         const len = Math.min(3.5, (sp - 10) * 0.12) * s;
         // a flat card along the flight, facing up-ish (the camera is above)

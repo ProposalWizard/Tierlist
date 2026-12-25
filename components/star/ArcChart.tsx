@@ -38,7 +38,8 @@ export function ArcChart({ o }: { o: CareerOverviewData }) {
   const peak = o.peak?.season;
   // Every value labelled while it fits; past 10 seasons, only the best.
   const labelAll = n <= 10;
-  // Season labels: every one while they fit, else every other (first and last always).
+  // Season labels: every one while they fit, else every other, counted back from the latest
+  // (first AND last printed the last two on top of each other when the count was even).
   const every = slot >= 30 ? 1 : 2;
   const shortLabel = (l: string) => (l.length >= 7 ? `${l.slice(2, 4)}/${l.slice(-2)}` : l);
   return (
@@ -82,7 +83,7 @@ export function ArcChart({ o }: { o: CareerOverviewData }) {
                 );
               })}
               {isPeak && <text x={cx} y={Math.max(11, y(Math.max(a.goals ?? 0, a.assists ?? 0)) - (showLabels ? 15 : 4))} textAnchor="middle" fontSize="10">👑</text>}
-              {(k % every === 0 || k === n - 1) && (
+              {(n - 1 - k) % every === 0 && (
                 <text x={cx} y={base + 12} textAnchor="middle" fontSize="9" fontWeight="800" fill="rgba(255,255,255,.75)">{shortLabel(a.label)}</text>
               )}
               {a.live && <text x={cx} y={base + 23} textAnchor="middle" fontSize="8" fontWeight="800" fill="rgba(255,255,255,.55)">so far</text>}
