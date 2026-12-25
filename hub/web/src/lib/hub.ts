@@ -4,7 +4,7 @@
  *   const save = useAct("video.update"); save.run({ id, title }) changes one thing
  *   useBook("people.list", { space }) and askBook("people.set", …) are the same for people, keys and phones
  */
-import { keepPreviousData, QueryClient, useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { keepPreviousData, QueryClient, useQuery, type Query, type UseQueryResult } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
 import type { ActionName, ArgsOf, QueryName, ResultOf } from "../../../worker/core/areas";
 import type { BookArgs, BookName, BookResult } from "../../../worker/core/book";
@@ -58,9 +58,14 @@ export function useQ<N extends QueryName>(name: N, args: ArgsOf<N>, o: AskOpts =
 /** Gets an answer ready before it is needed. */
 export const warm = <N extends QueryName>(space: string, name: N, args: ArgsOf<N>) => cache.prefetchQuery({ queryKey: [space, name, args], queryFn: () => read(space, name, args) });
 
-/** Asks again for everything that depends on these areas. No areas: everything in the profile. `before`: also what was answered before that moment. */
-export function refresh(space: string, areas?: readonly string[], before = 0) {
-  void cache.invalidateQueries({ predicate: (q) => q.queryKey[0] === space && (!areas || q.state.dataUpdatedAt < before || (AREAS_OF[q.queryKey[1] as QueryName] ?? []).some((a) => areas.includes(a))) });
+/**
+ * Asks again for everything that depends on these areas. No areas: everything in the profile. `before`: also what was answered before that moment.
+ * What a page shows in passing ("~" in areas.ts) is marked as old, and only asked for when somebody comes to look (`look`), or when it is an hour old.
+ */
+export function refresh(space: string, areas?: readonly string[], before = 0, look = false) {
+  const on = (q: Query, mark: "" | "~") => q.queryKey[0] === space && (AREAS_OF[q.queryKey[1] as QueryName] ?? []).some((a) => areas!.some((x) => a === mark + x)), hour = Date.now() - 3_600_000;
+  if (areas?.length) void cache.invalidateQueries({ predicate: (q) => on(q, "~"), refetchType: "none" });
+  void cache.invalidateQueries({ predicate: (q) => q.queryKey[0] === space && (!areas || q.state.dataUpdatedAt < before || on(q, "") || (q.state.isInvalidated && (look || q.state.dataUpdatedAt < hour))) });
 }
 
 /* ------------------------------------------------ changes */
@@ -84,8 +89,8 @@ const heard = new Map<string, number>();
 export const hear = (areas: Iterable<string>) => { for (const a of areas) heard.set(a, Date.now()); };
 /** The live line normally brings the news of our own change. If it is down, or stays quiet, we ask again ourselves. */
 function catchUp(space: string, areas: string[], since: number) {
-  if (live !== space) { refresh(space, areas); return; }
-  setTimeout(() => { const missed = areas.filter((a) => (heard.get(a) ?? 0) < since); if (missed.length) refresh(space, missed); }, 1200);
+  if (live !== space) { refresh(space, areas, 0, true); return; }
+  setTimeout(() => { const missed = areas.filter((a) => (heard.get(a) ?? 0) < since); if (missed.length) refresh(space, missed, 0, true); }, 1200);
 }
 
 export async function change<N extends ActionName>(space: string, name: N, args: ArgsOf<N>, o: ActOpts<N> = {}): Promise<ResultOf<N> | null> {

@@ -73,7 +73,7 @@ function place(c: Ctx, f: T.FileRow) {
 function hangClip(c: Ctx, f: T.FileRow) { if (f.what?.to === "clip" && c.t.videos.get(f.what.videoId)) hang(c, boardOf(c, f.what.videoId, { personId: f.by, via: f.via, label: f.label }).id, f, f.what.note); }
 export function syncApproved(c: Ctx, videoId: string) {
   const a = c.t.versions.first("videoId=? AND approvedAt IS NOT NULL ORDER BY n DESC", videoId), l = c.t.versions.first("videoId=? ORDER BY n DESC", videoId);
-  c.db.run("UPDATE videos SET approvedVersionId=?, latestVersionId=?, changedAt=? WHERE id=?", a?.id ?? null, l?.id ?? null, c.now, videoId); followVersion(c, videoId);
+  c.db.run("UPDATE videos SET approvedVersionId=?, latestVersionId=?, changedAt=? WHERE id=?", a?.id ?? null, l?.id ?? null, c.now, videoId); followVersion(c, videoId); c.touch("files");
 }
 /** `by`: the person whose yes it is. A chat or a bot can only pass one on. */
 export function approveVersion(c: Ctx, r: T.Version, how: string, by = c.who.personId, quiet = false) {
@@ -144,7 +144,7 @@ export const fileRules = {
   "version.facts": action(z.object({ id: zId, seconds: z.number().min(0).max(1e6), width: z.number().int().min(1).max(20000), height: z.number().int().min(1).max(20000) }).strict(), { may: "look" }, (c, a) => {
     const r = c.t.versions.get(a.id); if (!r || (r.seconds && r.width)) return { ok: true };
     c.t.versions.patch(a.id, { seconds: a.seconds, width: a.width, height: a.height }); if (r.files[0]) c.t.files.patch(r.files[0], { seconds: a.seconds, width: a.width, height: a.height });
-    c.touch("videos"); return { ok: true };
+    c.touch("videos", "files"); return { ok: true };
   }),
   /**
    * Asked by a browser that is about to make the poster and contact sheet. One device gets the link, so two people with the library open don't both
@@ -183,7 +183,7 @@ export const fileRules = {
     c.db.run("UPDATE versions SET approvedBy=NULL, approvedAt=NULL, approvedVia=NULL WHERE id=?", r.id); syncApproved(c, r.videoId);
     const v = c.t.videos.get(r.videoId)!; c.event("version_unapproved", { videoId: v.id, text: `${label(v)}, version ${r.n}` }); c.touch("videos", "posts"); return { ok: true };
   }),
-  "version.note": action(z.object({ id: zId, note: zMaybe(1000) }).strict(), {}, (c, a) => { if (!c.t.versions.get(a.id)) throw oops("gone", "That version is gone."); c.t.versions.patch(a.id, { note: a.note ?? "" }); c.touch("videos"); return { ok: true }; }),
+  "version.note": action(z.object({ id: zId, note: zMaybe(1000) }).strict(), {}, (c, a) => { if (!c.t.versions.get(a.id)) throw oops("gone", "That version is gone."); c.t.versions.patch(a.id, { note: a.note ?? "" }); c.touch("videos", "files"); return { ok: true }; }),
   "version.remove": action(z.object({ id: zId }).strict(), { site: true }, (c, a) => {
     const r = c.t.versions.get(a.id); if (!r) throw oops("gone", "That version is already gone.");
     if (holdsVersion(c, r)) throw oops("no", "This version is used in a post, so it stays.");

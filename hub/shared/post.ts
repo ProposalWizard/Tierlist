@@ -1,12 +1,20 @@
 /** Getting a post ready, the parts that are only maths: which accounts, which settings, which times, how full the week is. Pure. */
 import { A_KIND } from "./checks";
 import { PLATFORM, type Kind, type Platform } from "./lists";
-import type { Account, PostOptions, Video } from "./types";
+import type { Account, PostOptions, TargetView, Video } from "./types";
 import { addDays, clockOf, dayOf, momentOf, weekday } from "./time";
 
 const MIN = 60_000, HOUR = 60 * MIN;
 /** Later than this and nobody is expecting the post any more: the engine stops and asks, and trying again takes a new time. */
 export const TOO_LATE = 3 * HOUR;
+
+/** What a platform's answer ends with while the hub goes on by itself. With the moment beside it, that is said once and better. */
+const TRY = / ?(?:It can go on from [^.]+\. )?The hub will try again\.$/;
+/** The hub is still at this one by itself, although something went wrong. */
+export const trying = (t: Pick<TargetView, "again" | "tries" | "error">) => t.again != null && (t.tries > 0 || TRY.test(t.error ?? ""));
+/** What went wrong on one account, and when the hub goes on with it by itself. `soon` says a moment in words, `cut` may shorten what went wrong. */
+export const wrongWords = (t: Pick<TargetView, "again" | "tries" | "error" | "state">, soon: (ms: number) => string, cut: (s: string | null) => string = (s) => s ?? "") =>
+  !trying(t) ? cut(t.error) : `${cut(t.error!.replace(TRY, ""))} The hub ${t.state === "sending" || t.state === "checking" ? "looks" : "tries"} again by itself ${soon(t.again!)}.`;
 
 /** Can this account take this kind of video, by itself or by hand? */
 export const takes = (a: Pick<Account, "platform" | "how">, k: Kind) => a.how === "hand" || PLATFORM[a.platform].auto.includes(k);

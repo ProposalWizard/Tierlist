@@ -85,6 +85,8 @@ STAR_SAVE_GUARD=observe            # observe (default) | enforce | off — Star 
 NEXT_PUBLIC_GOOGLE_CLIENT_ID=      # Google sign-in id for the admin Videos recorder's Drive upload (lib/recording.ts); unset = recordings only download
 TEAM_PUSH_PRIVATE_KEY=             # Team room phone notifications: the private half of the key pair, Vercel only, never in git; unset = notifications off (lib/teamRoom/notifyServer.ts)
 NEXT_PUBLIC_TEAM_PUSH_KEY=         # optional: the public half; leave unset (lib/teamRoom/config.ts has it built in). Set only with a new private key, as a pair
+STRIPE_SECRET_KEY=                 # gems for real money: Vercel only, never in git; unset = no Gems tab; a test key = admins only (PAID_ITEMS.md)
+STRIPE_WEBHOOK_SECRET=             # proves a payment message is from Stripe: Vercel only, never in git (app/api/star/wallet/webhook)
 ANTHROPIC_API_KEY=                 # Team room AI bots (Claude, Harry/Mikey/Leo bot): Vercel only, never in git; unset = those bots off; hard £20/month cap (lib/teamRoom/claudeBot.ts)
 ```
 

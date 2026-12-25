@@ -321,7 +321,10 @@ const ALL_CLUBS: Record<CareerDivision, string[]> = {
   for (const wage of [25, 256, 6_336, 100_000]) {
     const prices = KIB_CANS_DEFAULT.map(c => kibCanPrice(c, wage));
     check(prices[1] < prices[2], `Premium is cheaper than Elite at wage ★${wage}`);
-    check(prices[0] === Math.round(Math.max(20, wage) * 2), `a Basic can is 2 weeks' wage at ★${wage} (★${prices[0]})`);
+    const weeks = prices[0] / Math.max(20, wage);
+    check(weeks >= 0.99 && weeks <= 2.01, `a Basic can is 1 to 2 weeks' wage at ★${wage} (${weeks.toFixed(2)})`);
+    if (wage <= 100) check(prices[0] === wage, `a starter pays 1 week's wage (★${prices[0]})`);
+    if (wage >= 5_000) check(prices[0] === wage * 2, `a rich player pays 2 weeks' wage (★${prices[0]})`);
   }
 
   // Nothing in the shop is a hand-typed figure any more: no price survives

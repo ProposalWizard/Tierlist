@@ -11,7 +11,7 @@
  *
  * One row of edge arrows flips the page (or swipe), the house pattern
  * (ui/Nav.tsx); the dots under it say how many pages there are. Pictures
- * first: crests, trophy art, bars, a legacy ring. Every number comes from
+ * first: a newspaper front page (CareerFrontPage.tsx), crests, trophy art, bars. Every number comes from
  * lib/star/careerOverview.ts, so the test page (/star-retirement-dev) and a
  * real retirement draw the same thing. Anything a save never recorded is
  * blacked out, never guessed (house rule).
@@ -28,6 +28,7 @@ import { CLUB_SHORT_NAMES } from "@/lib/star/clubs";
 import { kitsOf } from "@/lib/star/kits";
 import { formatMoney, MONEY_SIGN } from "@/lib/star/money";
 import ClubBadge from "./ClubBadge";
+import CareerFrontPage from "./CareerFrontPage";
 import TrophyImage from "./TrophyImage";
 import StylePicture from "./StylePicture";
 import {
@@ -41,13 +42,13 @@ import { useLeoUpdate } from "@/lib/star/leoUpdate";
 export interface OverviewAction { icon?: React.ReactNode; label: string; onClick: () => void; primary?: boolean }
 
 export const OVERVIEW_PAGES = [
-  { id: "career", label: "Career", icon: "🏟️" },
-  { id: "seasons", label: "Seasons", icon: "📅" },
-  { id: "winners", label: "Who won", icon: "🏆" },
-  { id: "clubs", label: "Clubs", icon: "🛡️" },
-  { id: "trophies", label: "Trophies", icon: "🥇" },
-  { id: "records", label: "Records", icon: "📈" },
-  { id: "life", label: "Life", icon: "💰" },
+  { id: "career", label: "Career" },
+  { id: "seasons", label: "Seasons" },
+  { id: "winners", label: "Who won" },
+  { id: "clubs", label: "Clubs" },
+  { id: "trophies", label: "Trophies" },
+  { id: "records", label: "Records" },
+  { id: "life", label: "Life" },
 ] as const;
 export type OverviewPage = (typeof OVERVIEW_PAGES)[number]["id"];
 
@@ -72,7 +73,7 @@ const surname = (name: string) => {
 };
 const Badge = ({ club, size }: { club: string; size: number }) => <ClubBadge club={club} kit={kitsOf(club).home} size={size} />;
 
-export default function CareerOverview({ career, actions, startPage = "career", share }: {
+export default function CareerOverview({ career, actions, startPage = "career", share, someoneElse }: {
   career: CareerState;
   /** The bottom bar: what you can do from here (the parent decides). */
   actions: OverviewAction[];
@@ -83,6 +84,8 @@ export default function CareerOverview({ career, actions, startPage = "career", 
    * parent can make one.
    */
   share?: { onLink?: () => void };
+  /** A career somebody shared with you: the photo is a drawn player, not yours. */
+  someoneElse?: boolean;
 }) {
   const calYears = useLeoUpdate("bugFixes"); // Leo's 24 Oct update: calendar season years
   const o = useMemo(() => careerOverview(career, { calendarYears: calYears }), [career, calYears]);
@@ -122,10 +125,10 @@ export default function CareerOverview({ career, actions, startPage = "career", 
       <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} data-overview-page={page}>
         <div className="sticky top-0 z-20 -mx-3 px-3 pb-1.5 pt-2" style={{ background: "linear-gradient(180deg, rgba(5,8,15,.97) 70%, rgba(5,8,15,0))" }}>
           <EdgeArrows
-            prev={{ icon: prev.icon, label: prev.label, onClick: () => go(-1) }}
-            next={{ icon: next.icon, label: next.label, onClick: () => go(1) }}
+            prev={{ label: prev.label, onClick: () => go(-1) }}
+            next={{ label: next.label, onClick: () => go(1) }}
           >
-            <span className="mr-1">{OVERVIEW_PAGES[i].icon}</span>{OVERVIEW_PAGES[i].label}
+            {OVERVIEW_PAGES[i].label}
           </EdgeArrows>
           {/* Every page one tap away. Dots alone left no clear way back to
               the first page (Mikey's playtest, 8 Oct 2026: "very unclear how
@@ -141,17 +144,17 @@ export default function CareerOverview({ career, actions, startPage = "career", 
                 className="flex shrink-0 items-center gap-1 px-2 py-1 text-[10.5px] font-black uppercase tracking-wide transition-colors"
                 style={{
                   borderRadius: 4,
-                  background: k === i ? GOLD : "rgba(255,255,255,.07)",
-                  color: k === i ? "#160f02" : "rgba(255,255,255,.85)",
+                  background: k === i ? "#f4f6f8" : "rgba(255,255,255,.07)",
+                  color: k === i ? "#0a0d12" : "rgba(255,255,255,.85)",
                 }}
               >
-                <span aria-hidden>{p.icon}</span>{p.label}
+                {p.label}
               </button>
             ))}
           </div>
         </div>
         <RiseIn key={page}>
-          {page === "career" && <CareerPage o={o} onOpen={setPage} share={share ? { onPicture: () => setPicture(true), onLink: share.onLink } : undefined} />}
+          {page === "career" && <CareerPage career={career} someoneElse={someoneElse} o={o} onOpen={setPage} share={share ? { onPicture: () => setPicture(true), onLink: share.onLink } : undefined} />}
           {page === "seasons" && <SeasonsPage o={o} />}
           {page === "winners" && <WinnersPage o={o} />}
           {page === "clubs" && <ClubsPage o={o} />}
@@ -194,75 +197,26 @@ function Blank({ w = "100%", h = 14 }: { w?: number | string; h?: number }) {
 
 // ── 1. Career ────────────────────────────────────────────────────────────────
 
-function LegacyRing({ score }: { score: number }) {
-  const r = 58, c = 2 * Math.PI * r;
-  const shown = Math.max(0, Math.min(100, score));
-  return (
-    <div className="relative mx-auto grid h-[150px] w-[150px] place-items-center">
-      <Rays color={GOLD_LIGHT} size={230} />
-      <svg width={150} height={150} viewBox="0 0 150 150" className="absolute inset-0" aria-hidden>
-        <defs>
-          <linearGradient id="ov-gold" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#fef3c7" />
-            <stop offset="55%" stopColor={GOLD} />
-            <stop offset="100%" stopColor="#b45309" />
-          </linearGradient>
-        </defs>
-        <circle cx={75} cy={75} r={r} fill="rgba(5,8,15,.82)" stroke="rgba(255,255,255,.1)" strokeWidth={11} />
-        <circle
-          cx={75} cy={75} r={r} fill="none" stroke="url(#ov-gold)" strokeWidth={11} strokeLinecap="round"
-          strokeDasharray={`${(shown / 100) * c} ${c}`} transform="rotate(-90 75 75)"
-          style={{ filter: "drop-shadow(0 0 6px rgba(251,191,36,.55))" }}
-        />
-      </svg>
-      <div className="relative text-center">
-        <div className="sk-num text-[44px] leading-none text-white"><CountUp value={Math.round(shown)} ms={1400} /></div>
-        <div className="mt-0.5 text-[9.5px] font-black uppercase tracking-[0.3em] text-amber-200">Legacy</div>
-      </div>
-    </div>
-  );
-}
-
-function CareerPage({ o, onOpen, share }: {
+function CareerPage({ career, o, onOpen, share, someoneElse }: {
+  career: CareerState; someoneElse?: boolean;
   o: CareerOverviewData; onOpen: (p: OverviewPage) => void;
   share?: { onPicture: () => void; onLink?: () => void };
 }) {
-  const t = o.totals;
   const fw = o.farewell;
+  const look = clubTheme(o.finalClub);
   return (
     <>
-      {/* The name, the years, the verdict. */}
-      <div className="pt-2 text-center">
-        <span className="inline-block px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.24em] text-amber-200" style={{ background: "rgba(251,191,36,.14)", boxShadow: "inset 0 0 0 1px rgba(251,191,36,.4)", borderRadius: 2 }}>
-          {o.retired ? "Career over" : "If you retired now"} · {o.seasonsPlayed} seasons
-        </span>
-        <h1 className="mt-2 bg-gradient-to-b from-white to-white/70 bg-clip-text text-[34px] uppercase leading-[1.02] tracking-tight text-transparent" style={{ filter: "drop-shadow(0 2px 8px rgba(0,0,0,.7))" }}>
-          {o.name}
-        </h1>
-        <div className="mt-1 text-[12px] font-bold text-white/85">
-          {o.position} · {o.nation} · {o.years} · {o.retired ? `retired at ${o.ageAtEnd}` : `age ${o.ageAtEnd}`}
-        </div>
-      </div>
-
-      <div className="mt-3">
-        <LegacyRing score={o.verdict.score} />
-        <div className="mt-2 text-center">
-          <div className="kit-text-shine text-[28px] font-black uppercase leading-none" style={{ backgroundImage: "linear-gradient(100deg,#fde68a 20%,#ffffff 45%,#fbbf24 60%,#fde68a 80%)" }}>
-            {o.verdict.title}
-          </div>
-          <p className="mx-auto mt-1.5 max-w-[300px] text-[12px] font-semibold leading-snug text-white/85">{o.verdict.summary}</p>
-        </div>
-      </div>
+      <CareerFrontPage career={career} o={o} someoneElse={someoneElse} />
 
       {/* Share it: a picture for WhatsApp or Instagram, or a link. */}
       {share && (
         <div className={`mt-3 grid gap-1.5 ${share.onLink ? "grid-cols-2" : "grid-cols-1"}`}>
-          <button onClick={share.onPicture} data-share-picture className="kib-press flex items-center justify-center gap-1.5 py-2.5 text-[12.5px] font-black uppercase tracking-wide text-gray-950" style={{ background: GOLD, borderRadius: 2 }}>
-            <span aria-hidden>📸</span> Share picture
+          <button onClick={share.onPicture} data-share-picture className="kib-press flex items-center justify-center gap-1.5 py-2.5 text-[12.5px] font-black uppercase tracking-wide text-gray-950" style={{ background: "#f4f6f8", borderRadius: 2 }}>
+            Share picture
           </button>
           {share.onLink && (
-            <button onClick={share.onLink} data-share-link className="kib-press flex items-center justify-center gap-1.5 py-2.5 text-[12.5px] font-black uppercase tracking-wide text-white" style={{ background: "rgba(255,255,255,.08)", boxShadow: "inset 0 0 0 1px rgba(251,191,36,.55)", borderRadius: 2 }}>
-              <span aria-hidden>🔗</span> Share link
+            <button onClick={share.onLink} data-share-link className="kib-press flex items-center justify-center gap-1.5 py-2.5 text-[12.5px] font-black uppercase tracking-wide text-white" style={{ background: "rgba(255,255,255,.08)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.4)", borderRadius: 2 }}>
+              Share link
             </button>
           )}
         </div>
@@ -270,8 +224,8 @@ function CareerPage({ o, onOpen, share }: {
 
       {/* The farewell match, its own line: it counts in nothing else. */}
       {fw && fw.yourScore !== undefined && fw.theirScore !== undefined && (
-        <div data-overview-farewell className="mt-3 flex items-center gap-2.5 px-2.5 py-2" style={{ background: "linear-gradient(90deg, rgba(251,191,36,.2), rgba(255,255,255,.03))", boxShadow: "inset 0 0 0 1px rgba(251,191,36,.4)" }}>
-          <span className="text-[22px]" aria-hidden>👏</span>
+        <div data-overview-farewell className="mt-3 flex items-center gap-2.5 px-2.5 py-2" style={{ background: rgba(look.glow, 0.28), boxShadow: "inset 0 0 0 1px rgba(255,255,255,.14)" }}>
+          <ClubBadge club={fw.club} kit={kitsOf(fw.club).home} size={30} />
           <div className="min-w-0 flex-1">
             <div className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-200">Farewell match</div>
             <div className="truncate text-[13px] font-bold text-white">{fw.team ?? short(fw.club)} v {fw.opponent}</div>
@@ -282,16 +236,6 @@ function CareerPage({ o, onOpen, share }: {
           </div>
         </div>
       )}
-
-      {/* Six numbers that tell it. */}
-      <div className="mt-4 grid grid-cols-3 gap-1.5">
-        <BigNumber value={t.apps} label="Apps" />
-        <BigNumber value={t.goals} label="Goals" />
-        <BigNumber value={t.assists} label="Assists" />
-        <BigNumber value={t.trophies} label="Trophies" gold={t.trophies > 0} />
-        <BigNumber value={t.ballonDors} label="Golden Ball" gold={t.ballonDors > 0} />
-        <BigNumber value={t.caps} label="Caps" />
-      </div>
 
       {/* The journey: every spell, in order. */}
       <Heading right={<button onClick={() => onOpen("clubs")} className="text-[10.5px] font-black uppercase tracking-wider text-white/70">Clubs ›</button>}>The journey</Heading>
@@ -305,7 +249,7 @@ function CareerPage({ o, onOpen, share }: {
 
       {o.peak && (
         <div className="mt-2 flex items-center gap-2.5 px-2.5 py-2" style={{ background: `linear-gradient(90deg, ${rgba(clubTheme(o.peak.club).glow, 0.35)}, rgba(255,255,255,.03))`, boxShadow: "inset 0 0 0 1px rgba(255,255,255,.1)" }}>
-          <span className="text-[22px]">👑</span>
+          <Badge club={o.peak.club} size={30} />
           <div className="min-w-0 flex-1">
             <div className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-200">Best season · {o.peak.label}</div>
             <div className="truncate text-[13px] font-bold text-white">{short(o.peak.club)}</div>
@@ -374,7 +318,7 @@ export { ArcChart };
 
 function PositionTag({ s }: { s: OverviewSeason }) {
   const w = s.world;
-  if (!w || w.position <= 0) return <Blank w={46} h={13} />;
+  if (!w || w.position <= 0) return null;
   const champ = w.position === 1;
   const up = w.move === "promoted", down = w.move === "relegated";
   const colour = champ ? GOLD : up ? "#34d399" : down ? "#f87171" : "rgba(255,255,255,.75)";

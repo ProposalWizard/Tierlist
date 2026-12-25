@@ -3,8 +3,8 @@ import type * as T from "../../shared/types";
 import { tidyEnd } from "../../shared/page";
 import { ago } from "../../shared/time";
 import { action, has, needle, newId, oops, query, z, zId, zMaybe, type Ctx } from "./kit";
-import { findVideo, label, mine, pushStage, putAway } from "./videos";
-import { videoCards } from "./cards";
+import { findVideo, label, mine, pushStage, putAway, saysIt } from "./videos";
+import { allCards } from "./cards";
 import { boardsWith } from "./boards";
 
 const doc = (c: Ctx, id: string) => { const d = c.t.docs.get(id); if (!d) throw oops("gone", "That page is gone."); return d; };
@@ -20,7 +20,8 @@ export function notYours(who: Ctx["who"], d: Pick<T.Doc, "kind" | "videoId" | "b
   if (!who.only || who.only.includes("script")) return null; const me = who.label ?? "This key";
   return (d ? d.kind === "script" : script) ? `${me} can write pages, not a video's script. Leave a note on the video instead.` : d?.videoId && !mine({ who }, d) ? `${me} can only change a video's page when it wrote that page itself.` : null;
 }
-const wake = (c: Ctx, d: T.Doc, had: boolean) => { if (d.kind === "script" && had !== !!d.body.trim()) c.touch("videos"); };
+/** A page that is being typed saves itself every few seconds. The lists of videos and pages only hear of it when there is something new for them: it was made, named, begun or emptied. */
+const wake = (c: Ctx, d: T.Doc, was: T.Doc | null) => { const other = !!d.body.trim() !== !!was?.body.trim(); if (d.kind === "script" && other) c.touch("videos"); if (other || d.title !== was?.title) c.touch("pages"); c.touch("docs"); };
 /** Somebody's own typing is one version for ten minutes. Everything else keeps what it replaces: another person's words, a big cut, a page that is emptied, a version brought back, or when asked to. */
 function write(c: Ctx, d: T.Doc, set: { title?: string; body?: string }, keep = false) {
   const body = tidyEnd(set.body ?? d.body), text = body !== tidyEnd(d.body);
@@ -31,7 +32,7 @@ function write(c: Ctx, d: T.Doc, set: { title?: string; body?: string }, keep = 
   if (!text && (set.title === undefined || set.title === d.title)) return d;
   c.db.run("UPDATE docs SET changedLabel=? WHERE id=?", c.who.label, d.id);
   const n = c.t.docs.patch(d.id, { ...(set.title !== undefined ? { title: set.title } : {}), ...(text ? { body, rev: d.rev + 1 } : {}), changedBy: c.who.personId, changedVia: c.who.via, changedAt: c.now });
-  wake(c, n, !!d.body.trim()); c.touch("docs"); return n;
+  wake(c, n, d); return n;
 }
 
 export const docRules = {
@@ -50,7 +51,7 @@ export const docRules = {
       if (a.rev === undefined && other && c.who.via !== "site" && notMine(c, d) && d.changedAt > c.now - 5 * 60_000 && d.body.trim()) throw oops("clash", `${whoWrote(c, d)} changed this ${ago(d.changedAt, c.now)}. Read it again, then save with its "rev" number.`);
       d = write(c, d, a, a.keep);
     } else {
-      d = c.t.docs.insert({ id: newId("d"), videoId: v?.id ?? null, kind, title: a.title || (kind === "script" ? "Script" : "Untitled page"), body: tidyEnd(a.body ?? ""), rev: 1, by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now, changedBy: c.who.personId, changedVia: c.who.via, changedLabel: c.who.label, changedAt: c.now, archivedAt: null }); wake(c, d, false); c.touch("docs");
+      d = c.t.docs.insert({ id: newId("d"), videoId: v?.id ?? null, kind, title: a.title || (kind === "script" ? "Script" : "Untitled page"), body: tidyEnd(a.body ?? ""), rev: 1, by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now, changedBy: c.who.personId, changedVia: c.who.via, changedLabel: c.who.label, changedAt: c.now, archivedAt: null }); wake(c, d, null);
     }
     const vid = d.videoId ? c.t.videos.get(d.videoId) : null;
     if (vid && d.kind === "script" && d.body.trim() && other) {
@@ -61,7 +62,7 @@ export const docRules = {
   }),
   /** Puts a page away, or brings it back (`on: false`). A bot that can't write scripts can only do that with a page it wrote itself. */
   "doc.archive": action(z.object({ id: zId, on: z.boolean().default(true) }).strict(), {}, (c, a) => { const d = doc(c, a.id); if (c.who.only && !c.who.only.includes("script") && !mine(c, d)) throw oops("no", `${c.who.label ?? "This key"} can only put away a page it wrote itself.`); if (!!d.archivedAt === a.on) return { ok: true };
-    c.db.run("UPDATE docs SET archivedAt=? WHERE id=?", a.on ? c.now : null, d.id); putAway(c, `page "${d.title}"`, a.on, d.videoId); c.touch("docs", "videos"); return { ok: true }; }),
+    c.db.run("UPDATE docs SET archivedAt=? WHERE id=?", a.on ? c.now : null, d.id); putAway(c, `page "${d.title}"`, a.on, d.videoId); c.touch("docs", "pages", "videos"); return { ok: true }; }),
   /** Brings an older version back. The text it replaces goes in the history, so this can always be undone. */
   "doc.restore": action(z.object({ id: zId, revId: zId }).strict(), {}, (c, a) => { const d = doc(c, a.id), r = c.t.docRevs.get(a.revId); if (!r || r.docId !== d.id) throw oops("gone", "That older version is gone."); return write(c, d, { body: r.body }, true); }),
   /** Two people changed the same words and the one asking gives way: their text goes in the history, and the page stays as it is. */
@@ -70,7 +71,7 @@ export const docRules = {
   "doc.belong": action(z.object({ id: zId, videoId: zId.nullable() }).strict(), {}, (c, a) => {
     const d = doc(c, a.id); if (d.kind === "script") throw oops("no", "This is a video's script, so it stays with its video.");
     const v = a.videoId ? findVideo(c, a.videoId) : null; if ((v?.id ?? null) === d.videoId) return d;
-    c.db.run("UPDATE docs SET videoId=? WHERE id=?", v?.id ?? null, d.id); c.touch("docs", "videos"); return doc(c, d.id);
+    c.db.run("UPDATE docs SET videoId=? WHERE id=?", v?.id ?? null, d.id); c.touch("docs", "pages", "videos"); return doc(c, d.id);
   }),
 
   "doc.get": query(["docs"], z.object({ id: zId.optional(), videoId: zId.optional() }).strict(), (c, a) => {
@@ -101,7 +102,7 @@ export const findRules = {
   find: query(["videos", "swipes", "docs", "partners", "boards"], z.object({ q: z.string().trim().min(1).max(200) }).strict(), (c, a) => {
     const q = needle(a.q);
     return {
-      videos: videoCards(c, c.t.videos.where(`archivedAt IS NULL AND ${has("title", "code", "note", "series")} ORDER BY changedAt DESC LIMIT 12`, q, q, q, q)),
+      videos: allCards(c)((v) => !v.archivedAt && saysIt(v, q), 12),
       swipes: c.db.all<Pick<T.Swipe, "id" | "title" | "platform" | "author">>(`SELECT id,title,platform,author FROM swipes WHERE archivedAt IS NULL AND ${has("title", "author", "note", "tags", "read")} ORDER BY at DESC LIMIT 10`, q, q, q, q, q),
       pages: c.db.all<Pick<T.Doc, "id" | "title" | "videoId" | "kind">>(`SELECT id,title,videoId,kind FROM docs WHERE archivedAt IS NULL AND ${has("title", "body")} ORDER BY changedAt DESC LIMIT 10`, q, q),
       boards: boardsWith(c, q),
