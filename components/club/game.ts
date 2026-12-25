@@ -124,7 +124,7 @@ export class Game {
   buy(type: BuildingId) {
     const why = whyNotPlace(this.club, type); if (why) { this.no(SAY[why]); return; }
     const cam = this.view!.camera.get(), at = spotFor(this.club, type, cam.x, cam.y); if (!at) { this.no("No room. Clear something first"); return; }
-    this.sound.play("tap", 0.5); this.pick(null); this.tell({ sheet: null }); this.hold(type, at.x, at.y, null); const [w, h] = FOOT[type]; this.view!.camera.set({ x: at.x + w / 2, y: at.y + h / 2, zoom: Math.max(0.36, cam.zoom) }, 420);
+    this.sound.play("tap", 0.5); this.pick(null); this.tell({ sheet: null }); this.hold(type, at.x, at.y, null); const [w, h] = FOOT[type]; this.view!.camera.set({ x: at.x + w / 2, y: at.y + h / 2, zoom: Math.max(0.26, cam.zoom) }, 420);
   }
   move(id: number) { const b = byId(this.club, id); if (!b) return; this.pick(null); this.hold(b.type, b.x, b.y, id); }
   private hold(type: BuildingId, x: number, y: number, of: number | null) {
@@ -165,8 +165,9 @@ export class Game {
     const p = l.point(this.club, this.now()); if (placing) return p && "buy" in p && placing.type === p.buy && placing.ok ? at("tick") : null; if (!p) return null;
     if (sel !== null && "buy" in p) return whyNotPlace(this.club, p.buy) ? null : at("close"); if ("buy" in p) { if (whyNotPlace(this.club, p.buy)) return null; return at(sheet === "build" ? `buy-${p.buy}` : "build"); }
     if (sheet) return null; const id = "pick" in p ? p.pick : p.on; if (sel === id) return at("on" in p ? p.press : "collect"); if (sel !== null) return at("close");
-    if (this.saidLesson !== l.id) { this.saidLesson = l.id; const b = byId(this.club, id)!, [w, h] = FOOT[b.type]; this.view!.camera.set({ x: b.x + w / 2, y: b.y + h / 2 }, 600); }
-    return this.spot(id);
+    if (this.saidLesson !== `${l.id}${id}`) { this.saidLesson = `${l.id}${id}`; // go there once each time the hand has somewhere new to point
+      const b = byId(this.club, id)!, [w, h] = FOOT[b.type]; this.view!.camera.set({ x: b.x + w / 2, y: b.y + h / 2 }, 600); }
+    const s = this.spot(id); return s && { x: Math.min(o.width - 34, Math.max(34, s.x)), y: Math.min(o.height - 110, Math.max(74, s.y)) };
   }
   private pop(id: number, text: string, coin: Coin) { const p = this.spot(id); if (!p) return; const el = document.createElement("i"); el.className = `cb-pop cb-${coin}`; el.textContent = text; el.style.left = `${p.x}px`; el.style.top = `${p.y}px`; this.root.append(el); setTimeout(() => el.remove(), 900); }
 
