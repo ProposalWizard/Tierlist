@@ -17,12 +17,13 @@
  *   - The Star Pass reward keeps its own round "!" on the star bar.
  */
 import type { CareerState, Fixture } from "./types";
+import { placementLabel } from "./youth";
 import { brandsOf } from "./sponsorDeals";
 import { trainingLeft } from "./week";
 import { managerTalkDue, isOpen } from "./unlocks";
 import { fixtureTimestamp } from "./calendar";
 
-export type NeedId = "season-end" | "boss-talk" | "sponsor-offers" | "training" | "phone" | "match-today";
+export type NeedId = "season-end" | "youth-week" | "boss-talk" | "sponsor-offers" | "training" | "phone" | "match-today";
 
 export interface Need {
   id: NeedId;
@@ -34,6 +35,8 @@ export interface Need {
 }
 
 export interface NeedsInput {
+  /** In the youth team or the reserves: what to call it (card K15). */
+  youthTeam?: string | null;
   seasonOver: boolean;
   bossTalkDue: boolean;
   sponsorOffers: number;
@@ -51,6 +54,7 @@ export interface NeedsInput {
 export function needsYou(i: NeedsInput): Need[] {
   const out: Need[] = [];
   if (i.seasonOver) out.push({ id: "season-end", label: "End of Season", icon: "🏆" });
+  if (!i.seasonOver && i.youthTeam) out.push({ id: "youth-week", label: `You're in the ${i.youthTeam.toLowerCase()}`, icon: "🧒" });
   if (i.bossTalkDue) out.push({ id: "boss-talk", label: "Boss wants a word", icon: "🗣️" });
   if (i.sponsorsOpen && i.sponsorOffers > 0) out.push({ id: "sponsor-offers", label: i.sponsorOffers === 1 ? "Sponsor offer" : "Sponsor offers", icon: "🤝", count: i.sponsorOffers });
   if (!i.seasonOver && i.trainingOpen && i.trainingLeft > 0) out.push({ id: "training", label: "Training left", icon: "⚡", count: i.trainingLeft });
@@ -112,6 +116,7 @@ export function transferWindowLine(weeks: number | null): string | null {
 export function needsInput(career: CareerState, o: { seasonOver: boolean; phoneUnread: number; nextFixture: Fixture | null; daysToNext: (c: CareerState, f: Fixture) => number }): NeedsInput {
   return {
     seasonOver: o.seasonOver,
+    youthTeam: career.placement?.kind === "youth" ? placementLabel(career) : null,
     bossTalkDue: managerTalkDue(career),
     sponsorOffers: brandsOf(career).offers.length,
     sponsorsOpen: isOpen(career, "sponsors"),

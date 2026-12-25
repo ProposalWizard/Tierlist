@@ -57,7 +57,7 @@ import { scoutedOfferForTrial, FIRST_CONTRACT_WAGE } from "@/lib/star/scoutedPla
 import {
   youthTakerFor, youthWage, startYouthSpell, startLoanSpell, rollLoanWildcard,
   playYouthMatch, applyYouthWeek, readyForPromotion, promoteFromYouth,
-  formHasCollapsed, dropToYouth, loanRecallOffer, endLoan,
+  afterClubMatch, youthNotice, noticeTold, loanRecallOffer, endLoan,
 } from "@/lib/star/youth";
 import { managerTalkFor, agreedWeeklyWage, weeklyToSeason, wageFloorFor } from "@/lib/star/signingTalk";
 import { goalBonusFor, assistBonusFor } from "@/lib/star/economy";
@@ -253,6 +253,7 @@ import { rollCasinoScandal, takeCasinoVisitBets, casinoBanned, casinoBanWeeksLef
 import { internationalCareer, nationKits, nationStrength } from "@/lib/star/international";
 import { periodDue, decide, applyDecision, syncIntl } from "@/lib/star/intl/career";
 import { WatchedScreen } from "@/components/star/IntlKit";
+import YouthNotice from "@/components/star/YouthNotice";
 import WatchedResult, { type WatchedMatch } from "@/components/star/WatchedResult";
 import CallUpScreen from "@/components/star/CallUpScreen";
 import { tournamentDue, openTournament, applyTournament } from "@/lib/star/tournament";
@@ -1759,12 +1760,12 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
    *
    * Called on the career AFTER a match has been credited, which is the only
    * moment `career.form` can have changed. Returns the career untouched in
-   * every case but a genuine collapse (see `formHasCollapsed`), so this is
+   * every case but a run of very poor games (see `afterClubMatch`), so this is
    * a no-op for the overwhelming majority of weeks.
    */
   const applyFormCollapse = useCallback((next: CareerState): CareerState => {
-    if (!formHasCollapsed(next)) return next;
-    return dropToYouth(next);
+    // First the manager's last warning, then the drop; Home says each (YouthNotice; card K15).
+    return afterClubMatch(next);
   }, []);
 
   // Pop the achievement toast for ids the reducers already appended to state.
@@ -1907,8 +1908,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     if (potmAwarded?.isYou) setPotmWin(potmAwarded);
     // A run of bad enough games, and the manager stops picking you at all —
     // which now means the youth team rather than the door. A no-op in every
-    // week but a genuine collapse; see `formHasCollapsed` (youth.ts).
-    setCareer(applyFormCollapse(next));
+    // week but a real run; see `afterClubMatch` (youth.ts). An international is not the club manager's.
+    setCareer(nextFixture.kind === "international" ? next : applyFormCollapse(next));
     setPhase("post-match");
   }, [careerNow, nextFixture, applyFormCollapse, pushNews]);
 
@@ -4244,6 +4245,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onPromote={handleYouthPromotion}
         onLeague={() => { setActiveNav(null); setPhase("league"); }}
         onSettings={() => openSettings()}
+        onHome={() => handleNavigate("home")}
       />
     );
   }
@@ -5720,6 +5722,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const needList = needsYou(needsIn);
   const needGo: Record<NeedId, () => void> = {
     "season-end": handleSeasonEnd,
+    "youth-week": () => setPhase("youth"),
     "boss-talk": () => handleOpenRelationshipGame("boss"),
     "sponsor-offers": () => openHub("sponsors"),
     "training": () => handleNavigate("skills"),
@@ -5792,12 +5795,14 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   })();
   // The first hour as a story (lib/star/story.ts): a person brings the next
   // thing in, on Home, when nothing else is showing.
-  const beat: Beat | null = swipeActive && homePage === 1 && quiet && !tour && !energyToast && !potmWin && !starPassOpen ? storyBeat(career, starsNow(career)) : null;
+  // The manager's last warning, or that you are dropped (card K15): before any story beat.
+  const youthSay = swipeActive && homePage === 1 && quiet && !tour && !energyToast && !potmWin && !starPassOpen ? youthNotice(career) : null;
+  const beat: Beat | null = !youthSay && swipeActive && homePage === 1 && quiet && !tour && !energyToast && !potmWin && !starPassOpen ? storyBeat(career, starsNow(career)) : null;
   // The free garden, once season 1 is over (card K7), after any story beat.
-  const gardenGift = !beat && swipeActive && homePage === 1 && quiet && !tour && !energyToast && !potmWin && !starPassOpen && gardenGiftDue(career);
+  const gardenGift = !beat && !youthSay && swipeActive && homePage === 1 && quiet && !tour && !energyToast && !potmWin && !starPassOpen && gardenGiftDue(career);
   // A move that just opened (lib/star/mechanics.ts): its guide, once, on Home,
   // after any story beat.
-  const mechGuide: Mechanic | null = !beat && !gardenGift && swipeActive && homePage === 1 && quiet && !tour && !energyToast && !potmWin && !starPassOpen ? mechanicGuideDue(career) : null;
+  const mechGuide: Mechanic | null = !beat && !youthSay && !gardenGift && swipeActive && homePage === 1 && quiet && !tour && !energyToast && !potmWin && !starPassOpen ? mechanicGuideDue(career) : null;
   const goBeat = (b: Beat) => {
     setCareer(c => (c ? ackBeat(c, b) : c));
     const point = (target: string, text: string) => setHelpTour([{ target, text, press: true }]);
@@ -5825,7 +5830,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     }
   };
   // First steps done: "Do you want to switch this to League as a shortcut?" (P2-89).
-  const askSlot = swipeActive && homePage === 1 && quiet && !tour && !setPieceChat && !energyToast && slotQuestionDue(career);
+  const askSlot = swipeActive && homePage === 1 && quiet && !tour && !setPieceChat && !youthSay && !energyToast && slotQuestionDue(career);
   const trainingBody = (
         <div>
           {trainingTab === "training" ? (
@@ -5895,7 +5900,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       {swipeActive && newsQueue.length > 0 && !chainPop && newStar === null && (
         <BreakingNews key={newsQueue[0].headline} news={newsQueue[0]} onClose={() => setNewsQueue(q => q.slice(1))} />
       )}
-      {setPieceChat && !tour && !beat && !starPassOpen && (
+      {setPieceChat && !tour && !beat && !youthSay && !starPassOpen && (
         <ManagerChat
           key={setPieceChat.duties.join()}
           name={career.manager?.name || loadLineup(career.player.club)?.manager || "The manager"}
@@ -5912,6 +5917,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           onClose={() => setCareer(c => (c ? markAnnounced(c, announce) : c))}
         />
       )}
+      {youthSay && <YouthNotice key={youthSay} career={career} kind={youthSay} onGo={() => { setCareer(c => (c ? noticeTold(c) : c)); if (youthSay === "dropped") setPhase("youth"); }} />}
       {beat && <StoryBeatPop key={beat} text={beatText(career, beat)} onGo={() => goBeat(beat)} />}
       {gardenGift && <StoryBeatPop key="garden-gift" text={gardenGiftText(career)} onGo={() => { setCareer(c => (c ? markAppOpened(giveGarden(c), "garden") : c)); setGardenArrive("gate"); openHub("garden"); }} />}
       {mechGuide && (() => {

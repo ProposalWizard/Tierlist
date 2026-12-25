@@ -943,6 +943,9 @@ export interface CareerState {
    * imported for the same reason `trial` above is.
    */
   placement?: import("./youth").Placement;
+  /** The manager's last warning before the youth team (card K15, youth.ts):
+   *  when, at which club, the very poor ratings, and whether Home has said it. */
+  youthWarning?: { season: number; club: string; ratings: number[]; told?: boolean };
   /**
    * The wage actually agreed face to face with a manager, and who it was
    * agreed with.

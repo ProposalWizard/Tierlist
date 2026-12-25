@@ -223,11 +223,11 @@ export default function HomeHub(p: Props) {
 }
 
 /** Only what stops the season moving on stays on Home (master plan 2): the end
- *  of the season and the boss's word. Sponsor offers, unread messages and the
+ *  of the season, being in the youth team (card K15) and the boss's word. Sponsor offers, unread messages and the
  *  rest are on the Phone. */
 function urgentOnly(needs: Props["needs"]): Props["needs"] {
   if (!needs) return null;
-  return needs.need.id === "season-end" || needs.need.id === "boss-talk" ? { ...needs, more: 0 } : null;
+  return needs.need.id === "season-end" || needs.need.id === "youth-week" || needs.need.id === "boss-talk" ? { ...needs, more: 0 } : null;
 }
 
 // ── "Needs you": one chip, most urgent first (navigation round 1) ─────────
@@ -251,7 +251,7 @@ function NeedsRow({ needs, windowLine }: { needs?: Props["needs"]; windowLine?: 
 }
 
 function NeedsChip({ need, more, onClick }: NonNullable<Props["needs"]>) {
-  const urgent = need.id === "season-end" || need.id === "boss-talk";
+  const urgent = need.id === "season-end" || need.id === "youth-week" || need.id === "boss-talk";
   return (
     <div className="flex items-center gap-1.5">
         <button
