@@ -49,6 +49,7 @@ export interface Swipe {
 export interface Note {
   id: string; videoId: string; versionId: string; atS: number | null; toS: number | null; x: number | null; y: number | null; drawing: unknown | null;
   text: string; by: string; via: Via; label: string | null; at: number; doneBy: string | null; doneAt: number | null; parentId: string | null;
+  /** Which picture of a static it is on, counted from 0. Null: all of them, or a video. */ page: number | null;
 }
 
 export interface Group { id: string; name: string; sort: number; at: number }
