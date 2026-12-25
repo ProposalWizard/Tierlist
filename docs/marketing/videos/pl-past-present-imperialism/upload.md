@@ -9,7 +9,7 @@ Searched on YouTube AND Google (autocomplete, 25 Dec): "premier league imperiali
 
 ## Description
 ```
-Every Premier League club, twice: the best side it ever had, and the one it has now. 40 teams, one map, last one standing wins.
+Every Premier League club, twice: its best side since 1992, and the one it has now. 40 teams, one map, last one standing wins.
 
 The wheel picks who attacks. The arrow picks who they fight. One match settles it, and the winner takes the land and steals a player, so Thierry Henry could end up at Spurs. And when a club's past meets its present, it's a civil war.
 
@@ -36,5 +36,5 @@ premier league imperialism, football imperialism, past and present imperialism, 
 Which player would you have stolen instead of the one they took?
 ```
 
-## The short that points to it (30 to 40 s, 9:16)
-One civil war, start to finish, cut before the final whistle. Caption: "Arsenal's past against Arsenal's present. Who've you got?" Pick the club after filming, and never one from the last eight.
+## The short that points to it
+"One civil war", 32 to 36 s: how the game is picked, the shots, the title and the caption are in `short.md`.

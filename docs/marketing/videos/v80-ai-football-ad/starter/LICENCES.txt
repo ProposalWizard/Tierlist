@@ -1,0 +1,21 @@
+WHERE EVERYTHING IN THIS FOLDER CAME FROM (checked 25 Dec 2026 against the licence notes in the Knowitball project)
+
+For this one video. Do not pass the folder on: the footballers are Knowitball's own, not free files.
+
+People (toon-*.glb)      Knowitball's own cartoon footballers. Invented people: no real player's likeness, no real kit or badge.
+                         The bodies hang on the MakeHuman skeleton (CC0).
+Moves (mocap.glb)        Motion capture from the Carnegie Mellon University Graphics Lab database, "free for all uses" (http://mocap.cs.cmu.edu,
+                         funded by NSF EIA-0196217); some moves keyed by hand by Knowitball; ten from Quaternius Universal Animation Library (CC0).
+Moves (football.glb)     Made by hand for Knowitball.
+Moves (anims.glb)        Knowitball's own set for the same people.
+Stadium, crowd, ball     Drawn in code by Knowitball. No picture files. The same goes for the tunnel, training pitch, nets, rain, grass and laces.
+Boot (boot.glb)          Made by hand in Blender for Knowitball. No real boot was copied and there is no real maker's mark on it.
+Music (music-*.mp3)      Written for Knowitball and played by code. No samples, no recordings.
+Sounds (sound-*.mp3)     Made from maths for this kit. No samples, no recordings.
+three.js r169            MIT licence, Copyright 2010-2024 three.js authors. https://threejs.org
+meshoptimizer decoder    MIT licence, Copyright 2016-2024 Arseny Kapoulkine.
+mp4-muxer                MIT licence, Copyright 2023 Vanilagy.
+
+The MIT licence in short: free to use, copy and change, keep this notice, no warranty. https://opensource.org/license/mit
+Left out on purpose: the game's kick, crowd and whistle files (made with a paid service, not free files), real club and nation kits, and the game's
+orchestra music (its notes say it was inspired by a TV soundtrack).

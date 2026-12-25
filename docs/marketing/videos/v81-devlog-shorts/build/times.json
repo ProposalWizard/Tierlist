@@ -1,0 +1,69 @@
+{
+ "s1": {
+  "total": 36.74,
+  "voice": "guide",
+  "on": {
+   "L1": 0.0,
+   "L2": 3.6,
+   "L3": 8.34,
+   "L4": 11.67,
+   "L5": 15.03,
+   "L6": 19.82,
+   "L7": 23.63,
+   "L8": 28.28,
+   "L9": 33.05
+  },
+  "sounds": [
+   [
+    "match-pass",
+    0.4,
+    "first long shot hits his own man"
+   ],
+   [
+    "kick-hard",
+    1.77,
+    "second long shot is struck"
+   ],
+   [
+    "match-pass",
+    2.17,
+    "it hits his own man"
+   ],
+   [
+    "kick-hard",
+    8.17,
+    "the main shot is struck"
+   ],
+   [
+    "kick-hard",
+    11.9,
+    "the same shot again"
+   ],
+   [
+    "match-pass",
+    12.47,
+    "it hits his own man"
+   ],
+   [
+    "goal-net",
+    27.05,
+    "the ball goes in the net"
+   ],
+   [
+    "crowd-cheer-stadium",
+    27.1,
+    "the crowd, on the goal"
+   ]
+  ],
+  "crowd": [
+   [
+    0,
+    15.03
+   ],
+   [
+    19.82,
+    28.28
+   ]
+  ]
+ }
+}

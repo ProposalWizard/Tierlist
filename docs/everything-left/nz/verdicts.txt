@@ -1,16 +1,16 @@
 N1|T|Play one win and one loss. Cut any row on the full-time card you never read.
-N2|C|Cap it at three screens between full time and Home. The rest wait as badges on the phone.
-N3|C|Shorten it to your club, your division and the three biggest deals. A "See all" row holds the rest.
-N4|C|Base the wage on your season. Keep the card game as a small bonus on top.
+N2|C|No cap needed: 8 in 10 matches go straight from the feed to Home. Two faults fixed: the results gave away the cup draw before you drew it, and the draw now has a bowl of balls.
+N3|C|Built: it opens on the news. Your club first, then the three dearest deals. Every club is one tap away.
+N4|C|Built: the club now offers what a player as good as you is worth there. The cards are a small extra, and a wrong one never cuts your pay.
 N5|D|Measured: no sacking in 12 robot careers. Only bad clubs sack. Leave it.
-N6|C|Measured: 1 captain in 12 robot careers, because team-mates must reach 78. Pick: lower it to 70 and show the rule as a progress line.
+N6|C|Built: the line is lower (70, was 78), and your phone shows how close you are and what is next. A player who plays the Team game now and then is captain by season three or four.
 N7|P|Goes last in your 28 Nov switch-on order. Nothing to do until stories are on.
 N8|D|Measured: Star Man adds a little to each bar, capped at 6 a match. Fine as it is.
 O1|C|The Goals tab waits on Leo's switch. Decide it with W14.
 O2|D|Works.
 O3|R|One record was out of date. James Milner (658) has passed Gareth Barry (653). Fixed.
 O4|M|Same check as O3.
-O5|C|Keep the Stats version. Delete the test page copy.
+O5|R|There were two copies of the same page. The game's Stats page has everything, so the spare one on the test page is gone. Also fixed on Stats: the Home arrow no longer sits on top of your numbers.
 O6|D|Works. Q11 covers what happens when it ends.
 O7|D|67 is enough for launch. Add more with stories.
 O8|R|Two could never be earned, and a third needed them, because headers and volleys are off. Fixed.
@@ -19,7 +19,7 @@ O11|M|Same as Y11.
 O12|D|Works. All apps open.
 O13|C|Decide the parts one by one in W8 to W25.
 O14|P|Only worth a full read once football Twitter (W20) is decided.
-O15|C|Write 4 new versions of each fixed weekly line, so nothing repeats inside a month.
+O15|C|Built: 138 texts instead of 4. Your mum, agent, gaffer and physio now talk about your real last match, your deal and who is next, and nothing comes back inside five weeks.
 O16|D|Works. 253 cup ties over 18 test seasons, none missing.
 O17|P|The fixtures app does the job. A calendar can come with stories.
 O18|C|You asked for training to take years. It belongs in the pacing pass with V4.

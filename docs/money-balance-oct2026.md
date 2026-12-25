@@ -116,7 +116,13 @@ the raise is exactly as before. Test: `tests/star/moneyBalance.mts`.
 
 ## Top 3 problems still open (for Harry / Mikey — not changed)
 
-### 1. Renewals have no club ceiling
+### 1. Renewals have no club ceiling  (DONE, 25 Dec 2026: options A and B, Everything Left N4)
+
+Your club's offer is now what a club of its size pays a man as good as you in the league it plays in
+(`lib/star/renewal.ts`): never less than you earn, never more than 1.2x its own star wage, and you can ask once a
+season. The cards add 4% a right guess, five at most. Same three careers, old rule against new: average ★0.87m → ★1.12m,
+good ★13.3m → ★13.2m, star ★88.0m → ★94.3m. A man who never leaves his first club went from ★200 to ★280 a week in the
+Championship to ★1,770. What follows is the old state.
 
 You can press **Propose renewal** any week once your star rating is 3 or
 better (`willingToRenegotiate`). Each one compounds 8% a right guess. The cap
@@ -191,7 +197,7 @@ things follow:
 
 ## Files
 
-- `scripts/money-sim/sim.mts` — the simulator (`--before`, `--club-cap`, `--json`)
-- `lib/star/economy.ts` — `renewalWage`, `renewalMultiplier`, `RENEWAL_RAISE_PER_WIN`, `RENEWAL_SOURED_CUT`
-- `components/star/SecondaryScreens.tsx` — the renewal screen uses them
+- `scripts/money-sim/sim.mts` — the simulator (`--old-renewals`, `--json`)
+- `lib/star/renewal.ts` — your own club's offer (it replaced `renewalWage` in economy.ts, 25 Dec 2026)
+- `components/star/SecondaryScreens.tsx` — the renewal screen uses it
 - `tests/star/moneyBalance.mts` — the cap, and the simulator runs end to end

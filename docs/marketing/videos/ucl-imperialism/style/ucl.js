@@ -48,7 +48,7 @@ function boardU(stage, v, o = {}) {
   const plane = html(persp, `<div class="abs" style="left:${960 - S.bbox.cx - (L3 ? 60 : 0)}px;top:${L3 ? 92 : 132}px;width:1600px;height:900px;transform-style:preserve-3d;transform-origin:${S.bbox.cx}px ${S.bbox.cy}px;transform:rotateX(${W4 ? o.tilt ?? 30 : 43}deg) scale(${W4 ? o.scale ?? (L3 ? L3SCALE : 0.9) : 1.03})"></div>`);
   const layer = (z, inner) => { const k = Math.round(z * 10) + 1000; return html(plane, `<svg class="abs" width="1600" height="900" style="left:0;top:0;overflow:visible;transform:translateZ(${z}px)"><defs><clipPath id="c${k}"><path d="${cD()}"/></clipPath>
     <filter id="g${k}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter><filter id="s${k}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter><filter id="w${k}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="34"/></filter>
-    <linearGradient id="lg${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${B2 ? 0.3 : 0.2}"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+    <linearGradient id="lg${k}" gradientUnits="userSpaceOnUse" gradientTransform="scale(1600 900)" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${B2 ? 0.3 : 0.2}"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
     <linearGradient id="pr${k}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1600" y2="900">${prismStops}</linearGradient>
     <radialGradient id="pf${k}" gradientUnits="userSpaceOnUse" cx="800" cy="450" r="1500"><stop offset="${W4 ? 0.55 : 0.3}" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="${L3 ? 1 : W4 ? 0.25 : 0}"/></radialGradient><mask id="pm${k}"><rect x="-1400" y="-1200" width="4400" height="3300" fill="url(#pf${k})"/></mask></defs>${inner(k)}</svg>`); };
   const N = S.coast.length, smooth = w => P(S.coast.map((_, i) => { let x = 0, y = 0; for (let j = -w; j <= w; j++) { const q = S.coast[(i + j + N) % N]; x += q[0]; y += q[1]; } return [+(x / (2 * w + 1)).toFixed(1), +(y / (2 * w + 1)).toFixed(1)]; }), true);
@@ -82,7 +82,7 @@ function boardU(stage, v, o = {}) {
   for (let z = 0; z < Hh; z += step) layer(z, k => `<g clip-path="url(#c${k})">${fillsSvg(l => shade(base(l), 0.3 + 0.32 * z / Hh))}</g>${z === 0 ? `<path d="${cD()}" fill="none" stroke="${B2 ? `url(#pr${k})` : "#9cc0ff"}" stroke-width="5" opacity=".9"/>` : ""}`);
   const groove = pred => edgesSvg(pred, `stroke="rgba(2,4,28,.82)" stroke-width="${W4 ? 8 : 5.5}"`) + `<g transform="translate(0 2.6)">${edgesSvg(pred, 'stroke="rgba(255,255,255,.3)" stroke-width="1.6"')}</g>`;
   const shadows = pred => S.cells.filter(c => pred(c.id)).map(c => `<ellipse cx="${c.bx}" cy="${c.by + 6}" rx="${rOf(c.id) * 0.74}" ry="${rOf(c.id) * 0.5}" fill="#01020e" opacity=".45" filter="url(#s%K)"/>`).join("");
-  layer(Hh, k => `<g clip-path="url(#c${k})">${fillsSvg(base)}<rect width="1600" height="900" fill="url(#lg${k})"/>
+  layer(Hh, k => `<g clip-path="url(#c${k})">${fillsSvg(base)}<rect x="-400" y="-300" width="2400" height="1500" fill="url(#lg${k})"/>
       ${edgesSvg(d => !d, 'stroke="rgba(2,4,28,.22)" stroke-width="2"')}${groove(d => d)}
       <path d="${cD()}" fill="none" stroke="${B2 ? `url(#pr${k})` : "rgba(220,232,255,.75)"}" stroke-width="${B2 ? 11 : 8}"/>
       <g fill="none" stroke-linejoin="round" filter="url(#g${k})">${S.cells.filter(c => isActive(c.id)).map(c => `<path d="${P(c.poly, true)}" stroke="${ownerOf(c.id) === m.att ? UC.cyan : "#ffffff"}" stroke-width="30" opacity=".8"/>`).join("")}</g>
@@ -91,7 +91,7 @@ function boardU(stage, v, o = {}) {
   for (let z = Hh + step; z < Hh + Rr; z += step) layer(z, k => `<g clip-path="url(#c${k})">${fillsSvg(l => shade(base(l), 0.36 + 0.3 * (z - Hh) / Rr), isActive)}</g>`);
   const top = Hh + Rr;
   layer(top, k => `<g clip-path="url(#c${k})">${fillsSvg(base, isActive)}
-      <g clip-path="url(#a${k})"><rect width="1600" height="900" fill="url(#lg${k})"/></g>
+      <g clip-path="url(#a${k})"><rect x="-400" y="-300" width="2400" height="1500" fill="url(#lg${k})"/></g>
       ${edgesSvg((d, e) => !d && isActive(e.a), 'stroke="rgba(2,4,28,.2)" stroke-width="2"')}${groove((d, e) => d && isActive(e.a) && isActive(e.b))}
       <g fill="none" stroke-linejoin="round" stroke="${B2 ? `url(#pr${k})` : "rgba(255,255,255,.75)"}" stroke-width="${B2 ? 7 : 5}">${edgesSvg((d, e) => d && (isActive(e.a) !== isActive(e.b)), "")}</g>
       <g clip-path="url(#a${k})"><path d="${cD()}" fill="none" stroke="${B2 ? `url(#pr${k})` : "rgba(255,255,255,.75)"}" stroke-width="${B2 ? 12 : 9}"/></g>
@@ -114,6 +114,8 @@ function boardU(stage, v, o = {}) {
     const f = club(m.fromLand)._scr, t = club(m.targetLand)._scr, L = Math.hypot(t.x - f.x, t.y - f.y), ux = (t.x - f.x) / L, uy = (t.y - f.y) / L;
     const mine = S.cells.filter(c => ownerOf(c.id) === m.att && c.id !== m.fromLand), gx = mine.reduce((a, c) => a + c._scr.x, 0) / (mine.length || 1), gy = mine.reduce((a, c) => a + c._scr.y, 0) / (mine.length || 1);
     let nx = -uy, ny = ux; if (mine.length && (gx - f.x) * nx + (gy - f.y) * ny < 0) { nx = -nx; ny = -ny; }
+    // between two lands at the top of the island it arced up behind the header bar (25 Dec 2026): there it bends the other way
+    const topY = n => (f.y + n * f.r * 0.9 + t.y + n * t.r * 0.86) / 2 + n * 75; if (topY(ny) < 185 && topY(-ny) > topY(ny)) { nx = -nx; ny = -ny; }
     const P0 = [f.x + nx * f.r * 0.9 + ux * f.r * 0.25, f.y + ny * f.r * 0.9 + uy * f.r * 0.25], P2 = [t.x + nx * t.r * 0.86 - ux * t.r * 0.2, t.y + ny * t.r * 0.86 - uy * t.r * 0.2];
     const P1 = [(P0[0] + P2[0]) / 2 + nx * 150, (P0[1] + P2[1]) / 2 + ny * 150];
     const q = k => [(1 - k) * (1 - k) * P0[0] + 2 * k * (1 - k) * P1[0] + k * k * P2[0], (1 - k) * (1 - k) * P0[1] + 2 * k * (1 - k) * P1[1] + k * k * P2[1]];
@@ -130,14 +132,24 @@ function boardU(stage, v, o = {}) {
   }
   hudU(stage);
 }
+// THE COUNT (PL Past & Present, 25 Dec 2026): sides left on each side of the title's own question, in every map shot and on
+// the match card. m.left = who is in it (a wildcard side is not, until it wins); a war without Past and Present sides (UCL)
+// keeps its one "clubs left" number.
+const ERA = [["PAST", "#ffd84a"], ["PRESENT", "#19e0ff"]];
+const eraAt = id => (/(PAST|PRESENT)$/.exec(NAME(id)) || [])[1] || null;
+const hasEras = () => S.cells.every(c => /(past|present)$/i.test(c.short));
+const eraLeft = ids => ERA.map(([e]) => ids.filter(i => eraAt(i) === e).length);
+const countBox = ids => uPanel("left:1344px;top:24px;width:540px;height:96px", eraLeft(ids).map((n, i) => `<div class="era" style="display:flex;align-items:center;gap:12px${n ? "" : ";opacity:.45"}"><span style="font-weight:800;font-size:36px;letter-spacing:2px;color:${ERA[i][1]}">${ERA[i][0]}</span><span class="n" style="display:inline-block;font-weight:900;font-size:68px;line-height:1;min-width:${n > 9 ? 78 : 44}px;text-align:center">${n}</span></div>`).join(`<span style="width:2px;height:56px;background:rgba(200,215,255,.35)"></span>`), { gap: 20 });
 function hudU(stage) {
-  const m = S.moment;
-  html(stage, uPanel("left:36px;top:28px;width:250px;height:88px", `<span style="${capS};font-size:20px">Game</span><span style="font-weight:800;font-size:56px">${m.n}</span>`));
-  html(stage, uPanel("left:1594px;top:28px;width:290px;height:88px", `<span style="font-weight:800;font-size:56px">${m.alive.length}</span><span style="${capS};font-size:19px;letter-spacing:4px;line-height:1.15">Clubs<br>left</span>`));
-  const mini = id => `<img src="${badge(id)}" style="max-width:60px;max-height:60px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))">`;
-  html(stage, uPanel("left:500px;top:24px;width:920px;height:96px", `${mini(m.att)}<span style="font-weight:800;font-size:44px;letter-spacing:1px">${NAME(m.att)}</span><span style="font-weight:800;font-size:20px;letter-spacing:5px;color:${UC.deep};background:#fff;padding:5px 14px;border-radius:4px">ATTACK</span><span style="font-weight:800;font-size:44px;letter-spacing:1px">${NAME(m.def)}</span>${mini(m.def)}`, { gap: 20 }));
-  const rows = topEmpires().map(e => `<div style="display:flex;align-items:center;gap:12px;height:44px;width:100%"><span style="width:40px;height:40px;display:flex;align-items:center;justify-content:center"><img src="${badge(e.id)}" style="max-width:40px;max-height:40px"></span><span style="flex:1;font-weight:700;font-size:24px;white-space:nowrap">${NAME(e.id)}</span><span style="font-weight:800;font-size:26px;min-width:42px;text-align:center;border-radius:4px;background:rgba(255,255,255,.16)">${e.lands}</span></div>`).join("");
-  html(stage, uPanel("left:36px;top:846px;width:300px;height:206px;flex-direction:column;align-items:flex-start;padding:10px 18px 16px;gap:2px", `<div style="${capS};font-size:17px;letter-spacing:4px;margin-bottom:4px">Biggest empires</div>${rows}`, { gap: 2 }));
+  const m = S.moment, two = hasEras(), put = (k, h) => { const el = html(stage, h); el.dataset.hud = k; return el; };
+  put("game", uPanel("left:36px;top:28px;width:250px;height:88px", `<span style="${capS};font-size:20px">Game</span><span style="font-weight:800;font-size:56px">${m.n}</span>`));
+  put("count", two ? countBox(m.left || m.alive) : uPanel("left:1594px;top:28px;width:290px;height:88px", `<span style="font-weight:800;font-size:56px">${m.alive.length}</span><span style="${capS};font-size:19px;letter-spacing:4px;line-height:1.15">${m.alive.length === 1 ? "Club" : "Clubs"}<br>left</span>`));
+  const mini = id => `<img src="${badge(id)}" style="flex-shrink:0;max-width:60px;max-height:60px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))">`, W = two ? 1030 : 920;
+  const bar = put("bar", uPanel(`left:${two ? 300 : 500}px;top:24px;width:${W}px;height:96px`, `${mini(m.att)}<span class="nm" style="font-weight:800;font-size:44px;letter-spacing:1px;white-space:nowrap">${NAME(m.att)}</span><span style="font-weight:800;font-size:20px;letter-spacing:5px;color:${UC.deep};background:#fff;padding:5px 14px;border-radius:4px">ATTACK</span><span class="nm" style="font-weight:800;font-size:44px;letter-spacing:1px;white-space:nowrap">${NAME(m.def)}</span>${mini(m.def)}`, { gap: 20 }));
+  // two long names (PL Past & Present) pushed both badges out of the bar: the two names step down together until badges, names and gaps fit (short names are untouched)
+  { const w = e => e.getBoundingClientRect().width, nm = [...bar.querySelectorAll(".nm")], mid = nm[0].nextElementSibling; for (let f = 44; f > 24 && w(nm[0]) + w(mid) + w(nm[1]) + 120 + 80 > W - 30; f--) nm.forEach(e => { e.style.fontSize = f - 1 + "px"; }); }
+  const rows = topEmpires().map(e => `<div style="display:flex;align-items:center;gap:12px;height:44px;width:100%"><span style="width:40px;height:40px;display:flex;align-items:center;justify-content:center"><img src="${badge(e.id)}" style="max-width:40px;max-height:40px"></span><span style="flex:1;min-width:0;font-weight:700;font-size:24px;white-space:nowrap">${NAME(e.id)}</span><span style="font-weight:800;font-size:26px;min-width:42px;text-align:center;border-radius:4px;background:rgba(255,255,255,.16)">${e.lands}</span></div>`).join("");
+  put("empires", uPanel(`left:36px;top:846px;width:${topEmpires().some(e => NAME(e.id).length > 12) ? 380 : 300}px;height:206px;flex-direction:column;align-items:flex-start;padding:10px 18px 16px;gap:2px`, `<div style="${capS};font-size:17px;letter-spacing:4px;margin-bottom:4px">Biggest empires</div>${rows}`, { gap: 2 }));
 }
 
 // ---------------------------------------------------------------- the wheel
@@ -177,10 +189,11 @@ function wheelU(stage, v, o = {}) {
   // next up
   const c = club(m.att), glow = luma(c.col) < 0.22 ? mix(c.col, "#7f8cff", 0.35) : c.col;
   html(stage, `<div class="abs" style="left:1200px;top:110px;width:680px;height:560px;background:radial-gradient(closest-side,${rgba(glow, 0.75)},transparent)"></div>`);
-  html(stage, `<div class="abs" style="left:1210px;top:104px;width:660px;display:flex;flex-direction:column;align-items:center;font-family:U">
+  const two = hasEras();   // the count sits top right (hudU): NEXT UP moves under it, a little smaller
+  html(stage, `<div class="abs" style="left:1210px;top:${two ? 184 : 104}px;width:660px;display:flex;flex-direction:column;align-items:center;font-family:U">
     <div style="position:relative;font-weight:800;font-size:34px;letter-spacing:12px;padding:6px 26px 6px 38px;color:${UC.deep};background:#fff;border-radius:4px">NEXT UP<div class="abs" style="left:0;bottom:-6px;width:100%;height:6px;background:${PRISM}"></div></div>
-    <div style="height:390px;width:390px;margin-top:46px;display:flex;align-items:center;justify-content:center"><img src="${badge(m.att)}" style="max-width:100%;max-height:100%;filter:${sticker(5)}${B2 ? ` drop-shadow(-5px 0 0 ${UC.cyan}) drop-shadow(5px 0 0 ${UC.pink})` : ""} drop-shadow(0 26px 22px rgba(0,0,20,.6))"></div>
-    <div style="font-weight:800;font-size:${NAME(m.att).length > 9 ? 88 : 124}px;line-height:1.08;margin-top:22px;letter-spacing:2px;${FRINGE}">${NAME(m.att)}</div></div>`);
+    <div style="height:${two ? 300 : 390}px;width:${two ? 300 : 390}px;margin-top:${two ? 28 : 46}px;display:flex;align-items:center;justify-content:center"><img src="${badge(m.att)}" style="max-width:100%;max-height:100%;filter:${sticker(5)}${B2 ? ` drop-shadow(-5px 0 0 ${UC.cyan}) drop-shadow(5px 0 0 ${UC.pink})` : ""} drop-shadow(0 26px 22px rgba(0,0,20,.6))"></div>
+    <div style="font-weight:800;font-size:${two ? 84 : NAME(m.att).length > 9 ? 88 : 124}px;line-height:1.08;margin-top:${two ? 12 : 22}px;letter-spacing:2px;${FRINGE}">${NAME(m.att)}</div></div>`);
   html(stage, uPanel("left:1300px;top:858px;width:480px;height:140px;gap:0", [[m.landsAtt, "Lands"], [m.sA.toFixed(1), "XI rating"]].map(([val, l], i) => `<div style="flex:1;text-align:center;${i ? "border-left:1.5px solid rgba(200,215,255,.3)" : ""}"><div style="font-weight:800;font-size:60px;line-height:1.05">${val}</div><div style="${capS};font-size:17px">${l}</div></div>`).join(""), { gap: 0 }));
   html(stage, uPanel("left:36px;top:28px;width:250px;height:88px", `<span style="${capS};font-size:20px">Game</span><span style="font-weight:800;font-size:56px">${m.n}</span>`));
 }

@@ -154,7 +154,10 @@ export default function SwipePages({ index, onIndex, labels, children, inset = f
         // the page, and a tap on the words does too (24 Oct 2026, so the
         // story's pointer can point at one). Under the bar, so the round Play
         // button sits in front of the Shop hint.
-        <div data-edge-arrows className="pointer-events-none absolute inset-x-0 bottom-1 z-10 flex items-end justify-between px-2">
+        // On a page that scrolls, the rows fade out behind the words: "HOME" stood
+        // on top of a season's goals (Everything Left O5, 25 Dec 2026).
+        <div data-edge-arrows className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-end justify-between px-2 pb-1 ${arrows.bleed?.includes(index) ? "" : "pt-6"}`}
+          style={arrows.bleed?.includes(index) ? undefined : { background: "linear-gradient(to top, rgba(8,22,28,.94) 0%, rgba(8,22,28,.82) 45%, rgba(8,22,28,0) 100%)" }}>
           <div>
             {index > 0 ? <SwipeHint onGo={() => { setFromDrag(false); onIndex(index - 1); }} side="left" tour={`tab-${index - 1}`} icon={arrows.icons[index - 1]} label={labels[index - 1]} /> : null}
           </div>

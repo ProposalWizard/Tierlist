@@ -1,12 +1,12 @@
 /**
  * The Marketing tab's own switch (Harry, 21 Oct 2026; docs/plans/
  * 2026-10-21-marketing-production.md piece 1): Board | Client | Studio | Uploads
- * (slice 2, 22 Oct), Publish (Mikey, 11 Nov 2026), Library and Results (Mikey, 28 Nov 2026), Post (29 Nov 2026); Publish is now labelled Accounts (its login and queue page); Calendar and Scripts arrive in later slices and are shown as "Soon".
+ * (slice 2, 22 Oct), Publish (Mikey, 11 Nov 2026), Library and Results (Mikey, 28 Nov 2026), Post (29 Nov 2026); Publish is now labelled Accounts (its login and queue page); YouTube = the channel's own numbers (Harry, 25 Dec 2026); Calendar and Scripts arrive in later slices and are shown as "Soon".
  */
 import Link from "next/link";
 import "./marketing.css";
 
-export type MarketingView = "board" | "client" | "studio" | "uploads" | "library" | "post" | "publish" | "results";
+export type MarketingView = "board" | "client" | "studio" | "uploads" | "library" | "post" | "publish" | "results" | "youtube";
 /** Two labelled groups (Mikey, 29 Nov 2026): Make = the production side, Post = getting videos out and seeing how they do. */
 const GROUPS: { label: string; views: { key: MarketingView; label: string; href: string }[] }[] = [
   { label: "Make", views: [
@@ -19,6 +19,7 @@ const GROUPS: { label: string; views: { key: MarketingView; label: string; href:
     { key: "library", label: "Library", href: "/admin/marketing/library" },
     { key: "post", label: "Post", href: "/admin/marketing/post" },
     { key: "results", label: "Results", href: "/admin/marketing/results" },
+    { key: "youtube", label: "YouTube", href: "/admin/marketing/youtube" },
     { key: "publish", label: "Accounts", href: "/admin/marketing/publish" },
   ] },
 ];

@@ -3,7 +3,8 @@ id: FACT-TEAM-008
 type: fact
 client: team
 tags: [admin, process, style, team]
-status: live
+status: superseded
+superseded_by: FACT-TEAM-009
 date: 2026-12-24
 source: "lib/liveTalk.ts:1-20"
 summary: Live share (Admin → Videos) can talk back, "Claude, …" gets an answer out loud in the browser; the Claude chat waits silently and reads the whole session once, when "plan" is said or the share stops.
