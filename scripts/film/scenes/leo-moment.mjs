@@ -43,7 +43,7 @@ await ctx.addInitScript(([save, off, big, v3]) => {
   localStorage.setItem("kib-update-leo-2026-10-24", JSON.stringify({ on: true, off }));
 }, [save, ALL.filter((x) => !ON.includes(x)), BIG, V3]);
 const pg = await ctx.newPage();
-const errors = []; pg.on("pageerror", (e) => errors.push(e.message));
+const errors = []; pg.on("pageerror", (e) => errors.push((e.stack || e.message).split("\n").slice(0, 6).join("\n")));
 await pg.goto(`${BASE}/star-dev`, { waitUntil: "domcontentloaded", timeout: 300000 });
 
 const NEXT = [/^\s*(thanks!?|got it|next ▸?|skip tour|skip|ok|not now|close)\s*$/i, /full time/i, /get out there/i, /play match|kick ?off/i, /team ?sheets/i, /second half|play on|resume/i, /^▶? ?play$/i, /continue|load/i];
@@ -53,6 +53,7 @@ while (!done && at() < 1500) {
   const ph = await phase();
   if (!ph || ph === "feed") {
     if (rec) { rec.cdp.send("Page.stopScreencast").catch(() => {}); rec = null; }
+    if (await pg.getByText("Something went wrong").count().catch(() => 0)) { await pg.getByText(/What went wrong/).click().catch(() => {}); await wait(300); log("THE GAME CRASHED:", await pg.evaluate(() => document.querySelector("details")?.innerText?.slice(0, 900)).catch(() => ""), errors.slice(0, 3).join(" | ")); break; }
     const intro = pg.locator("[data-intro-start]").first();
     if (await intro.isVisible().catch(() => false)) { await intro.click().catch(() => {}); log("tap to start"); await wait(1500); continue; }
     const tip = pg.getByText(/^\s*(Next ▸|Got it)\s*$/).first();
