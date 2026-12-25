@@ -92,6 +92,7 @@
 .yes { display: flex; align-items: center; gap: 7px; color: var(--good); font-weight: 600; font-size: 15px; }
 .yes svg { width: 18px; height: 18px; flex: none; }
 .versions > div:not(.vrow) { margin-top: 6px; }
+.next { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ---- notes ---- */
 .notes { grid-row: 3; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
@@ -172,6 +173,8 @@
 /* ---- nothing there yet, and a file held over the page ---- */
 .empty { margin-top: 18px; }
 .empty > p { margin-bottom: 10px; }
+.dropit { font-size: 14px; }
+@media (max-width: 860px), (hover: none) { .dropit { display: none; } }
 .drop { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 82%, transparent); pointer-events: none; }
 .drop p { padding: 34px 44px; border: 3px dashed var(--act); border-radius: 18px; background: var(--raise); font: 700 24px/1.2 var(--head); }
 .keylist { display: grid; gap: 4px; }

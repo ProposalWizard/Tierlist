@@ -37,7 +37,7 @@ export function Player({ start, screen, ratio, onShape, other, onOther, onKeys, 
   const press = () => { if (!tool && !s.broken) deck.toggle(); }, cap = (v: VersionView, i: 0 | 1) => (
     <div className={css.cap}><PickVersion versions={versions} value={v.id} onPick={(id) => (i ? (id === version.id ? undefined : onOther(id)) : id === other?.id ? undefined : room.open(id))} /><span>{!s.muted && s.heard === i ? <em className="s"><Volume2 aria-hidden />You hear this one</em> : <Button small bare icon={VolumeX} onMouseDown={(e) => e.preventDefault()} onClick={() => { deck.hear(i); if (s.muted) deck.mute(false); }}>Hear this one</Button>}{i === 1 && <Quick icon={X} label="Stop comparing (Esc)" onClick={() => onOther(null)} />}</span></div>);
   return (
-    <section className={css.player} aria-label="Player">
+    <section className={css.player} aria-label="Player" data-low>
       <div className={css.face}>
         <div className={cx(css.stage, !!other && css.two)}>
           {other && <div key="other" className={css.half}>{cap(other, 1)}<div className={css.fit}><div className={css.picture} style={{ "--ratio": wide ?? shapeOf(other, video.kind) } as CSSProperties} onClick={press}><Film key={other.id} version={other} deck={deck} side={1} onShape={setWide} /></div></div></div>}
