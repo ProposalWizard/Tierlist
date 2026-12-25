@@ -115,12 +115,15 @@ export interface VideoCard extends Video {
 }
 export interface Doing { text: string; by: string; via: Via; label: string | null; at: number }
 export interface TargetView extends Target { account: Pick<Account, "id" | "name" | "platform" | "how" | "handle" | "state" | "url">; problems: Problem[]; text: { title: string; text: string } }
+/** `takes`: the post still waits for a yes and moves to this version by itself once somebody approves it. A post that has its yes never swaps by itself: what was approved is what goes out. */
+export interface NewerVersion { id: string; n: number; approved: boolean; takes: boolean; by: string; via: Via; label: string | null; at: number; note: string | null }
 export interface PostView extends Post {
   /** Changes with everything a yes covers. Give it back as `seen` with the yes, so it only counts for what was on the screen. */ print: string;
   targets: TargetView[]; problems: Problem[]; missed: boolean;
   /** It had its yes, and somebody who can't give one changed it after that. Going on takes a new yes. */ yesGone: boolean;
   video: { id: string; code: string; title: string; kind: Kind; poster: string | null; coverId: string | null; who: string | null };
   version: { id: string; n: number; approved: boolean };
+  /** A newer version of the video that this post does not send, while nothing of the post is out. Everything that shows a planned post says so. */ newer: NewerVersion | null;
   /** Everything a person needs to post by hand. */
   files: { name: string; type: string; url: string; download: string }[];
 }

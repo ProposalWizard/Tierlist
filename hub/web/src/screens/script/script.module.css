@@ -33,7 +33,7 @@
 .slash { position: absolute; z-index: 6; width: 274px; max-height: 312px; overflow-y: auto; padding: 6px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--raise); box-shadow: 0 10px 36px var(--shade); }
 .slash button { min-height: 38px; }
 .linkbar { position: absolute; z-index: 5; display: flex; align-items: center; gap: 2px; max-width: min(100%, 420px); padding: 3px 4px 3px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--raise); box-shadow: 0 6px 22px var(--shade); font-size: 14px; }
-.linkbar a { display: flex; align-items: center; gap: 6px; min-height: 36px; padding-right: 6px; font-weight: 500; } .linkbar a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .linkbar svg { width: 16px; height: 16px; flex: none; }
+.linkbar a { display: flex; align-items: center; gap: 6px; min-height: 36px; padding-right: 6px; font-weight: 500; } .linkbar a span, .dead { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dead { padding: 0 6px 0 0; line-height: 36px; color: var(--dim); } .linkbar svg { width: 16px; height: 16px; flex: none; }
 
 /* ---- things in the text ---- */
 .slot { border-radius: var(--r2); }
