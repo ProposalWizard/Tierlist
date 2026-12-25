@@ -91,6 +91,16 @@ export const fileRules = {
     c.t.versions.patch(a.id, { seconds: a.seconds, width: a.width, height: a.height }); if (r.files[0]) c.t.files.patch(r.files[0], { seconds: a.seconds, width: a.width, height: a.height });
     c.touch("videos"); return { ok: true };
   }),
+  /**
+   * Asked by a browser that is about to make the poster and contact sheet. One device gets the link, so two people with the library open don't both
+   * do the same one; the other hears how long to `wait`. Its turn ends after four minutes, or one when it has the film itself (`soon`), or when it `failed`.
+   */
+  "version.shoot": action(z.object({ id: zId, soon: z.boolean().optional(), failed: z.boolean().optional() }).strict(), { site: true }, (c, a) => {
+    const held = Object.fromEntries(Object.entries(c.meta<Record<string, number>>("shoot") ?? {}).filter(([id, until]) => until > c.now && !(a.failed && id === a.id))), r = c.t.versions.get(a.id), f = r && c.t.files.get(r.files[0] ?? "");
+    if (a.failed) { c.setMeta("shoot", held); return null; }
+    if (!r || f?.kind !== "video" || f.state !== "ready" || (r.posterId && r.sheetId)) return null; if (held[r.id]) return { wait: held[r.id]! - c.now };
+    c.setMeta("shoot", { ...held, [r.id]: c.now + (a.soon ? 60_000 : 4 * 60_000) }); return { url: c.out.link(f), poster: !r.posterId, sheet: !r.sheetId, facts: !r.seconds || !r.width };
+  }),
   "version.approve": action(z.object({ id: zId, said: z.string().max(500).optional() }).strict(), { may: "approve" }, (c, a) => {
     const r = c.t.versions.get(a.id); if (!r) throw oops("gone", "That version is gone.");
     if (c.who.via !== "site" && !a.said?.trim()) throw oops("bad", "Pass on the person's own words, so the yes is on record.");

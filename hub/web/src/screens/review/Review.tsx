@@ -8,12 +8,12 @@ import type { VersionView } from "../../../../shared/types";
 import { Button, cx, Dialog, Empty, Meter, Notice } from "../../kit";
 import { change, useQ } from "../../lib/hub";
 import { useMe, useSpace } from "../../lib/me";
-import { pictures, useUploads } from "../../lib/upload";
+import { useMissing, useUploads } from "../../lib/upload";
 import { pickFiles, useDrop } from "../library/files";
 import type { VideoPart } from "../video/part";
 import { Deck, useDeck } from "./deck";
 import { Notes } from "./Notes";
-import { Player, shapeOf, steady, WriteBar, type Screen } from "./Player";
+import { Player, shapeOf, WriteBar, type Screen } from "./Player";
 import css from "./review.module.css";
 import { RoomProvider, setDraft, type NoteRow, type Room, type Tool } from "./room";
 import { Stills } from "./Stills";
@@ -52,8 +52,8 @@ function Screening({ data, onUpload }: { data: VideoPart["data"]; onUpload: () =
   // Your own new version opens by itself. Somebody else's waits for you to press it.
   const seen = useRef(newest.id); useEffect(() => { if (seen.current === newest.id) return; seen.current = newest.id; if (newest.by === me.person.id && newest.via === "site") open(newest.id); }, [newest.id, newest.by, newest.via, me.person.id, open]);
   // Length, size and pictures are filled in by the first browser that opens the file, if the one that sent it couldn't.
-  const url = still ? null : steady(version.urls[0]!); useEffect(() => { if (still) return; return deck.listen(() => { const v = document.querySelector<HTMLVideoElement>(`.${css.room} video`); if (!v || deck.state.broken || !deck.state.ready || !deck.state.seconds || version.seconds || !v.videoWidth) return; void change(space.id, "version.facts", { id: version.id, seconds: Math.round(deck.state.seconds * 100) / 100, width: v.videoWidth, height: v.videoHeight }, { failed: () => {} }); version.seconds = deck.state.seconds; }); }, [deck, still, space.id, version]);
-  useEffect(() => { if (still || !url || !space.may.edit || (version.poster && version.sheet) || !s.ready) return; const t = setTimeout(() => void pictures(space.id, version.id, url), 1500); return () => clearTimeout(t); }, [still, url, s.ready, version.id, version.poster, version.sheet, space.id, space.may.edit]);
+  useEffect(() => { if (still) return; return deck.listen(() => { const v = document.querySelector<HTMLVideoElement>(`.${css.room} video`); if (!v || deck.state.broken || !deck.state.ready || !deck.state.seconds || version.seconds || !v.videoWidth) return; void change(space.id, "version.facts", { id: version.id, seconds: Math.round(deck.state.seconds * 100) / 100, width: v.videoWidth, height: v.videoHeight }, { failed: () => {} }); version.seconds = deck.state.seconds; }); }, [deck, still, space.id, version]);
+  useMissing(space.id, [version], { on: !still && space.may.edit && s.ready });
 
   /* ---------------------------------------- notes */
   const q = useQ("notes.list", { videoId: video.id }), notes = q.data, [pickedId, setPicked] = useState<string | null>(null), picked = notes?.find((n) => n.id === pickedId) ?? null;
