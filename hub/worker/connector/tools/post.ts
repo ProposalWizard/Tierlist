@@ -7,9 +7,9 @@ import { KINDS, STAGE_NAMES } from "../../../shared/lists";
 import { linkIn, siteOf } from "../../../shared/link";
 import type * as T from "../../../shared/types";
 import type { Words } from "../../../shared/words";
-import { BRIEF, called, either, line, list, oops, part, parts, place, places, quote, tool, VIDEO, views, type Desk } from "./kit";
+import { BRIEF, called, either, line, list, oops, part, parts, place, places, planOf, quote, tool, VIDEO, views, type Desk } from "./kit";
 import { readWords, zSaid } from "./make";
-import { ownTime, pickAccounts, readLink, readPast, readWhen, theVersion, theVideo, type Picked } from "./pick";
+import { ownTime, pickAccounts, readLink, readPast, readWhen, theVersion, theVideo, type Picked, type When } from "./pick";
 import { askYes, handFiles, inTheWay, live, newerLine, openOn, outLine, postFull, postLine, versionLines } from "./show";
 
 const big = (s: string) => s[0]!.toUpperCase() + s.slice(1);
@@ -48,7 +48,7 @@ export const preparePost = tool({
     video: z.string().describe(VIDEO), day: zDay, time: zTime, accounts: zAccounts.describe("Names, platforms (\"tiktok\"), groups (\"main\") or \"all\""), words: zWords.meta({ ...BRIEF, description: "Each: accounts (left out: all), title, caption (without hashtags), hashtags (list), first_comment, link, tags (list, YouTube search), settings: visibility (public, unlisted, private), ai, comments, duet, stitch, shareToFeed, notify, trial (true or false), playlist, coverAt (seconds)" }), version: z.string().optional().describe("Its number"), note: z.string().optional().describe("For whoever says yes"), again: z.boolean().optional().describe("Only if they want it on an account twice"),
   }),
   run: (d, a) => {
-    const v = theVideo(d, a.video), r = a.version ? theVersion(v, d.ask("video.get", { id: v.id }).versions, a.version) : null, when = readWhen(d, a, ownTime(d, v)), picked = a.accounts?.length ? pickAccounts(d, a.accounts, v.kind) : null; if (picked && !picked.accounts.length) throw oops("bad", `None of those accounts can take a ${v.kind}. ${leftOut(picked).join(" ")}`.trim());
+    const v = theVideo(d, a.video); if (!v.latest) throw oops("bad", nothingYet(d, v, a)); const r = a.version ? theVersion(v, d.ask("video.get", { id: v.id }).versions, a.version) : null, when = readWhen(d, a, ownTime(d, v)), picked = a.accounts?.length ? pickAccounts(d, a.accounts, v.kind) : null; if (picked && !picked.accounts.length) throw oops("bad", `None of those accounts can take a ${v.kind}. ${leftOut(picked).join(" ")}`.trim());
     const drafts = a.again ? [] : d.ask("posts.list", { videoId: v.id, states: ["draft"], limit: 20 }).filter((p) => !picked || live(p).some((t) => picked.accounts.some((x) => x.id === t.accountId)));
     if (drafts.length) throw oops("clash", `${called(v)} has a post waiting for a yes already, so this one was not made. Change that one with change_post:\n${drafts.map((p) => `- ${postLine(d, p)}`).join("\n")}`);
     const w = sort(d, v, a.words ?? []); keep(d, v, w.all, w.own);
@@ -56,6 +56,13 @@ export const preparePost = tool({
     return parts(readyOr(d, p), postFull(d, p, { said: true }), [!when || when.now ? "" : !a.day?.trim() && when.when.day !== d.today ? `No day was given, so it is on the day the video is planned for: ${d.day(when.when.day!)}.` : !a.time?.trim() ? `No time was given, so it is at the time the video is planned for: ${when.when.time}.` : "", ...leftOut(picked), off.length ? `The words for ${places(off.map((o) => o.a))} are kept with the video, but ${off.length === 1 ? "it is" : "they are"} not in this post.` : ""].filter(Boolean).join(" "), askYes(d, p));
   },
 });
+/** There is nothing to post yet. "Schedule it for friday" can still be done in part: the day can be held. */
+function nothingYet(d: Desk, v: T.VideoCard, a: { day?: string; time?: string; words?: Given }): string {
+  // A day without a time is no reason to ask for the time first, when nothing can be booked anyway.
+  let asked: When | undefined; try { asked = readWhen(d, a, ownTime(d, v))?.when; } catch { asked = { day: "" }; }
+  const plan = planOf(d, v), words = !!a.words?.length, held = plan && (asked?.day == null || asked.day === v.planDate) && (asked?.time == null || asked.time === v.planTime);
+  return `Nothing booked: ${called(v)} has no ${v.kind === "static" ? "picture" : "video"} yet. ${held ? `Its day is held already: planned for ${plan}.${words ? " To keep the words until then: save_video with words." : ""}` : `To hold the day: save_video with day, time, accounts${words ? " and words" : ""}.${plan ? ` Now it is planned for ${plan}.` : ""}`}`;
+}
 /** The first line about a draft: ready, or what has to happen before it can go out at all. Nobody should read that at the end, after saying yes. */
 function readyOr(d: Desk, p: T.PostView, done = "Saved"): string { const stop = inTheWay(d, p, true); return !stop.length ? (done === "Saved" ? "Ready, and waiting for a yes." : `${done}.`) : stop.length === 1 ? `${done}, but it can't go out yet: ${stop[0]}` : `${done}, but it can't go out yet:\n${stop.map((x) => `- ${x}`).join("\n")}`; }
 

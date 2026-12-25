@@ -5,7 +5,7 @@
  */
 import { RULES, type ActionName, type ArgsOf, type ResultOf, type RuleName } from "../../core/areas";
 import { guard, oops, type Actor, type Def, type z } from "../../core/kit";
-import { KIND_NAMES, PLATFORM, STAGE_NAMES, type Kind, type Platform } from "../../../shared/lists";
+import { KIND_NAMES, PLATFORM, STAGE_NAMES, whoDid, type Kind, type Platform } from "../../../shared/lists";
 import type { JOB_WORDS } from "../../../shared/jobs";
 import { ago, clockOf, dayOf, daysBetween, midWhen, niceDay, short, soonWhen } from "../../../shared/time";
 import type * as T from "../../../shared/types";
@@ -34,7 +34,7 @@ export class Desk {
   /** This key stands for its person: their own Claude, or the one that makes their videos. Any other bot only belongs to whoever made its key, so what is meant for that person isn't meant for the bot. */
   get own(): boolean { return this.who.via !== "bot" || (this.can("script") && !this.team); }
   /** "Mikey", "Mikey's Claude", "Grok" */
-  by(x: { by: string; via: T.Via; label?: string | null }): string { return x.label ? line(x.label, 60) : x.via === "claude" ? `${this.name(x.by)}'s Claude` : this.name(x.by); }
+  by(x: { by: string; via: T.Via; label?: string | null }): string { return line(whoDid(x, (id) => this.name(id)), 100); }
   /** Has its job this word (shared/jobs.ts)? A chat that may do everything has them all. */
   can(word: Exclude<(typeof JOB_WORDS)[number], "team">): boolean { return !this.who.only || this.who.only.includes(word); }
   /** Does this chat have this tool? An answer never names one that it doesn't have. */

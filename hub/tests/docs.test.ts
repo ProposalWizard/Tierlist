@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { refLine, refsIn, saidWords, saySeconds } from "../shared/page";
 import { run } from "../worker/core/areas";
-import { claude, harry, mikey, viewer, world, type World } from "./world";
+import { claude, harry, helper, mikey, viewer, world, type World } from "./world";
 
 const MIN = 60_000;
 const script = (w: World) => { const v = w.as(harry, "video.create", { title: "Real Madrid 2018" }); return { v, d: w.as(harry, "doc.save", { videoId: v.id, body: "one", rev: 0 }) }; };
@@ -54,6 +54,11 @@ describe("saving a script", () => {
     w.db.run("UPDATE docs SET body=? WHERE id=?", "Hook\n\nBeats\n", d.id); expect(w.as(harry, "doc.save", { id: d.id, body: "Hook\n\nBeats", rev: 2 })).toMatchObject({ rev: 2, changedVia: "claude" }); expect(w.as(harry, "doc.save", { id: d.id, body: "Hook\n\nBeats", rev: 1 }).rev).toBe(2); // the same words are no quarrel either
     expect(w.as(harry, "doc.save", { id: d.id, body: "Hook\n\nBeats\n\nEnd\n", rev: 2 })).toMatchObject({ rev: 3, body: "Hook\n\nBeats\n\nEnd", changedBy: "u_harry" }); expect(kept(w, d.id)[0]).toBe("Hook\n\nBeats\n");
     const old = w.as(harry, "doc.history", { id: d.id })[0]!; expect(w.as(harry, "doc.restore", { id: d.id, revId: old.id })).toMatchObject({ rev: 4, body: "Hook\n\nBeats" }); expect(w.as(harry, "doc.restore", { id: d.id, revId: old.id }).rev).toBe(4);
+  });
+  it("lets an owner delete the older versions for good, and nobody else", () => {
+    const w = world(), d = w.as(harry, "doc.save", { kind: "page", title: "Plan", body: "The secret" }); w.clock.now += 40 * MIN; w.as(harry, "doc.save", { id: d.id, body: "Nothing to see" }); w.clock.now += 40 * MIN; w.as(harry, "doc.save", { id: d.id, body: "Still nothing" }); expect(kept(w, d.id)).toEqual(["Nothing to see", "The secret"]);
+    for (const who of [helper, claude]) expect(() => w.as(who, "doc.forget", { id: d.id }), who.name).toThrow(); expect(kept(w, d.id)).toHaveLength(2);
+    expect(w.as(harry, "doc.forget", { id: d.id })).toEqual({ gone: 2 }); expect(kept(w, d.id)).toEqual([]); expect(w.as(harry, "doc.get", { id: d.id })).toMatchObject({ body: "Still nothing", rev: 3 }); expect(JSON.stringify(w.db.all("SELECT * FROM docs")) + JSON.stringify(w.db.all("SELECT * FROM events"))).not.toContain("secret"); expect(w.as(harry, "doc.forget", { id: d.id })).toEqual({ gone: 0 });
   });
   it("shows a version with the one before it", () => {
     const w = world(), { d } = script(w); w.as(claude, "doc.save", { id: d.id, body: "two", rev: 1 }); w.as(harry, "doc.save", { id: d.id, body: "three", rev: 2 });

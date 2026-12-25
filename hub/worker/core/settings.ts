@@ -3,7 +3,7 @@ import { EVENTS, FIRST_CHOICES, type ChoiceList } from "../../shared/lists";
 import { cleanLink, linkKey, makerFromLink } from "../../shared/link";
 import type * as T from "../../shared/types";
 import { allCards } from "./cards";
-import { action, newId, oops, query, z, zId, zMaybe, zText, zUrl, type Ctx } from "./kit";
+import { action, newId, Oops, oops, query, z, zId, zMaybe, zText, zUrl, type Ctx } from "./kit";
 import { findVideo, label, useChoice } from "./videos";
 
 const zList = z.enum(Object.keys(FIRST_CHOICES) as [ChoiceList, ...ChoiceList[]]);
@@ -106,10 +106,11 @@ export const partnerRules = {
   "partners.list": query(["partners"], z.object({ archived: z.boolean().optional() }).strict(), (c, a) => c.t.partners.where(`archivedAt IS ${a.archived ? "NOT " : ""}NULL ORDER BY name COLLATE NOCASE LIMIT 500`)),
 };
 
-/** Whom a job is for: "Mikey" and "Mikey's Claude" are the same, his chats see it first. A bot is known by its name once it has done something here. */
-function askedOf(c: Ctx, x: string): Pick<T.Ask, "forId" | "forLabel"> {
+/** Whom a job is for, or who added something: "Mikey" and "Mikey's Claude" are the same, his chats see it first. A bot is known by its name once it has done something here: in the newest 20,000 lines, or a name nobody knows would read the history of years. */
+export function askedOf(c: Ctx, x: string): Pick<T.Ask, "forId" | "forLabel"> {
   const name = x.trim(), own = /^(.+?)(?:['\u2019]s?)?\s+(?:claude|chat|ai|assistant)$/i.exec(name)?.[1], who = [name, own, own?.replace(/s$/i, "")].find((q) => q && c.t.people.first("lower(name)=lower(?) AND goneAt IS NULL", q)); if (who) return { forId: c.person(who), forLabel: null };
-  const bot = c.who.label?.toLowerCase() === name.toLowerCase() ? c.who.label : c.t.events.first("label IS NOT NULL AND lower(label)=lower(?) ORDER BY id DESC", name)?.label; if (bot) return { forId: null, forLabel: bot }; return { forId: c.person(name), forLabel: null };
+  const bot = c.who.label?.toLowerCase() === name.toLowerCase() ? c.who.label : c.t.events.first("id>(SELECT max(id) FROM events)-20000 AND label IS NOT NULL AND lower(label)=lower(?) ORDER BY id DESC", name)?.label; if (bot) return { forId: null, forLabel: bot };
+  try { return { forId: c.person(name), forLabel: null }; } catch (e) { const bots = c.db.all<{ label: string }>("SELECT DISTINCT label FROM events WHERE id>(SELECT max(id) FROM events)-20000 AND label IS NOT NULL AND via='bot' ORDER BY label LIMIT 12").map((r) => r.label); throw e instanceof Oops && bots.length ? oops(e.code, `${e.message} Bots: ${bots.join(", ")}.`) : e; }
 }
 export const askRules = {
   /** Leaves a job for whichever Claude looks next, or for the Claude of one person (`for`). The same job left twice is one job. */
@@ -125,7 +126,10 @@ export const askRules = {
   /** A finished one, or one that was taken off the list, waits again for the same Claude. `text`: what is still missing. The answer it had stays, so whoever takes it sees what came back last time. */
   "ask.open": action(z.object({ id: zId, text: z.string().trim().max(1000).optional() }).strict(), {}, (c, a) => {
     const q = c.t.asks.get(a.id); if (!q) throw oops("gone", "That job is gone."); if (q.state === "waiting" || q.state === "taken") throw oops("bad", "That job is open already.");
-    const r = c.t.asks.patch(q.id, { state: "waiting", takenBy: null, takenAt: null, doneAt: null, ...(a.text ? { text: `${(q.text || ASK_NAMES[q.kind]).replace(/([^.!?:])$/, "$1.")}\n${a.text}` } : {}) });
+    // What somebody else adds is one line with their name in front, or it would read like the words of whoever left the job.
+    const own = q.by === c.who.personId && q.label === c.who.label, more = a.text && (own ? a.text : `${c.who.label ?? c.who.name}: ${a.text.replace(/\s+/g, " ")}`);
+    const text = more ? `${(q.text || ASK_NAMES[q.kind]).replace(/([^.!?:])$/, "$1.")}\n${more}` : q.text; if (more && text.length > 3000) throw oops("bad", "There is no room for more words in that job. Leave a new one.");
+    const r = c.t.asks.patch(q.id, { state: "waiting", takenBy: null, takenAt: null, doneAt: null, text });
     // Taking one off the list told nobody, so putting it straight back doesn't either.
     if (q.state === "done" || a.text) c.event("ask", { videoId: q.videoId, text: r.text || ASK_NAMES[q.kind] }); c.touch("asks"); return r;
   }),
