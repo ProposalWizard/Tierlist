@@ -2,8 +2,8 @@
 import { Reply } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "wouter";
-import { KIND_NAMES, PLATFORM } from "../../../../shared/lists";
-import { ageSays, earlier, listOf, NUMBER_NAMES, ONE, scoreSays, whyNone } from "../../../../shared/reading";
+import { KIND_NAMES } from "../../../../shared/lists";
+import { ageSays, cap, earlier, listOf, NUMBER_NAMES, ONE, scoreSays, whyNone } from "../../../../shared/reading";
 import { biggestDrop, ENOUGH, pct, rate, readLeft, readParts, rising, timesShort, timesWord } from "../../../../shared/results";
 import { clip } from "../../../../shared/time";
 import type { Numbers } from "../../../../shared/types";
@@ -13,7 +13,7 @@ import { useSpace, useWhen } from "../../lib/me";
 import { full, many } from "../../lib/words";
 import { AccountName, Dash, Key, Pic, Then, Times, useNarrow } from "./bits";
 import { Bars, Climb, Watching } from "./charts";
-import { countrySays, fromSays, whoSays } from "./names";
+import { countrySays, fromSays, onSite, whoSays } from "./names";
 import { usePictures } from "./look";
 import css from "./results.module.css";
 import { MatchOne } from "./Tidy";
@@ -27,7 +27,7 @@ export function PostNumbers({ id, onClose }: { /** The id of the published post.
   const [at, setAt] = useState(id), q = useQ("published.get", { id: at }, { keep: true }), { may } = useSpace(), [job, setJob] = useState<"" | "type" | "match">(""); useEffect(() => setAt(id), [id]);
   const d = q.data, link = web(d?.post.link), hand = d?.account.how === "hand" && !d.post.goneAt && may.edit;
   return (
-    <Dialog title="How it did" wide onClose={onClose} foot={d && !q.error && (link || d.video) ? <>{d.video && <Link href={`/video/${d.video.id}`} className={css.flink} onClick={onClose}>Open the video</Link>}{link && <ButtonLink href={link}>See it on {d.account.platform.startsWith("facebook") ? "Facebook" : PLATFORM[d.account.platform]?.name ?? "the site"}</ButtonLink>}</> : undefined}>
+    <Dialog title="How it did" wide onClose={onClose} foot={d && !q.error && (link || d.video) ? <>{d.video && <Link href={`/video/${d.video.id}`} className={css.flink} onClick={onClose}>Open the video</Link>}{link && <ButtonLink href={link}>See it on {onSite(d.account.platform)}</ButtonLink>}</> : undefined}>
       <Answer of={q.error ? { ...q, data: undefined } : q} lines={7}>{(x) => <Body key={x.post.id} d={x} onSwitch={setAt} bar={(hand || (may.edit && !x.post.videoId && !x.post.alone)) && <div className="row">{hand && job !== "type" && <Button small go={x.post.views == null} onClick={() => setJob("type")}>{x.post.views == null ? "Type in its numbers" : "Type in new numbers"}</Button>}{may.edit && !x.post.videoId && !x.post.alone && <Button small onClick={() => setJob("match")}>Which video is this?</Button>}</div>}>{job === "type" && <TypeOne post={x.post} onDone={() => setJob("")} />}</Body>}</Answer>
       {job === "match" && d && <MatchOne post={d.post} onClose={() => setJob("")} />}
     </Dialog>
@@ -52,7 +52,6 @@ function Body({ d, onSwitch, bar, children }: { d: One; onSwitch: (id: string) =
     </>
   );
 }
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** The fair comparison, written out: this post and the usual one at each age this one was read. */
 function Ages({ d: { ages, score }, young }: { d: One; young: boolean }) {

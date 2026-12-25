@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { sureVideo } from "../shared/match";
 import { readCount, readTable } from "../shared/typed";
-import { ageSays, during, earlier, fromTo, goalSays, ideaSays, lookSays, posts, question, read, says, scoreSays, spanSays, summary, unsetSays, whyNone, type Given } from "../shared/reading";
+import { ageSays, beat, during, earlier, fromTo, goalSays, ideaSays, lookSays, posts, question, read, says, scoreSays, spanSays, summary, unsetSays, whyNone, type Given } from "../shared/reading";
 import { biggestDrop, byAccount, closeUp, coin, findings, gained, gaps, grid, growth, median, only, pile, readLeft, readParts, rising, scores, spanOf, sure, timesWord, totals, typicalViews, untried, verdictOf, viewsAt, viewsAtAge, wanted, within, type Acc, type ResultRow } from "../shared/results";
 import type { DayStat } from "../shared/types";
 import { idsOf, shortNames } from "../web/src/screens/results/names";
@@ -73,6 +73,11 @@ describe("reading numbers at an age", () => {
     // Between 3 and 7 days: 600 + 600 x ln(5 / 3) / ln(7 / 3) = 962. Nobody was read at 28 days, so the line stops before it.
     expect(up.usual.find((x) => x.age === 5)!.mid).toBe(962); expect(up.usual.some((x) => x.age === 28)).toBe(false); expect(up.score).toMatchObject({ times: 3, age: 7, views: 3600 }); expect(up.ages).toEqual([{ age: 1, views: 900, usual: 300 }, { age: 3, views: 1800, usual: 600 }, { age: 7, views: 3600, usual: 1200 }, { age: 15, views: 4500, usual: null }]);
     const one = closeUp(rs, "c0", NOW)!; expect(one.score.age).toBe(10); expect(one.usual.find((x) => x.age === 10)!.mid).toBe(one.score.normal); expect(one.ages.at(-1)).toMatchObject({ age: 10, usual: one.score.normal }); expect(closeUp(rs.slice(0, 4), "c0", NOW)!.usual).toEqual([]); expect(closeUp(rs, "gone", NOW)).toBeNull();
+  });
+  it("says why some posts are not counted", () => {
+    const say = (n: number, scored: number, won: number, whole = true) => beat({ n, scored, beat: won }, whole);
+    expect([say(16, 14, 0), say(16, 14, 9), say(16, 14, 14), say(16, 14, 0, false)]).toEqual(["none of the 14 that can be compared beat normal", "9 of the 14 that can be compared beat normal", "all 14 that can be compared beat normal", "none of 14 beat normal"]);
+    expect([say(14, 14, 0), say(14, 14, 9), say(14, 14, 14), say(1, 1, 1), say(1, 1, 0), say(3, 1, 0)]).toEqual(["none of 14 beat normal", "9 of 14 beat normal", "all 14 beat normal", "it beat normal", "it did not beat normal", "the only one that can be compared did not beat normal"]);
   });
   it("never lets the usual climb go down, however few posts are old enough", () => {
     // Thirty older posts that did 100 and thirty newer that did 1000, one a day: at 28 days only the old ones could be asked, at 7 days mostly the new ones.
