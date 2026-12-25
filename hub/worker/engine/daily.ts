@@ -8,6 +8,13 @@ const DAY = 86_400_000;
 const next = (e: Engine, clock: string) => { const tz = e.space.tz, d = dayOf(e.now, tz), at = momentOf(d, clock, tz); return at > e.now + 1000 ? at : momentOf(addDays(d, 1), clock, tz); };
 /** Makes sure the daily jobs exist. */
 export function dailyJobs(e: Engine) { for (const [k, clock] of [["afternoon", "16:00"], ["night", "03:40"]] as const) if (!e.db.all("SELECT 1 FROM jobs WHERE id=?", `daily:${k}`).length) e.db.run("INSERT OR IGNORE INTO jobs (id,kind,key,runAt,tries) VALUES (?,?,?,?,0)", `daily:${k}`, "daily", k, next(e, clock)); }
+/**
+ * A post with a yes whose next step is not on the list of jobs would never go out, and nobody would hear of it. That can't happen as far as anyone knows,
+ * but it is the kind of mistake people only find days later, so every quarter of an hour the hub looks, from an hour before the time until three days after it.
+ */
+export function lostSteps(e: Engine) {
+  e.db.run("INSERT OR IGNORE INTO jobs (id,kind,key,runAt,tries) SELECT 'post.step:'||t.id,'post.step',t.id,?,0 FROM posts p JOIN targets t ON t.postId=p.id WHERE p.at>? AND p.at<=? AND (p.state IN ('approved','sending') OR t.state IN ('sending','checking')) AND t.state IN ('waiting','preparing','ready','sending','checking')", e.now, e.now - 3 * DAY, e.now + 3_600_000);
+}
 export const daily: Handler = async (e, j) => {
   if (j.key === "afternoon") {
     const t = e.do("today", {}), real = e.t.accounts.where("archivedAt IS NULL AND platform<>'practice'").length; if (t.nothingToday && real) e.within((c) => c.event("nothing_today", { text: t.needYes.length ? `Nothing has a yes for today. ${t.needYes.length} post${t.needYes.length === 1 ? " is" : "s are"} waiting for one.` : "Nothing has gone out today and nothing is planned." })); return { again: next(e, "16:00") };
