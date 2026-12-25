@@ -66,7 +66,7 @@ type Due = { id: string; kind: string; key: string; runAt: number; tries: number
  * and four with what is being taken back. Everything that isn't a post shares three. And the last free place is only for a post that isn't known to be slow.
  */
 function free(e: Engine, j: Due): string | null {
-  const post = /^post\.(step|hold|tidy)$/.test(j.kind), on = post ? (one<{ accountId: string }>(e.db, "SELECT accountId FROM targets WHERE id=?", j.key.split("/")[0]!)?.accountId ?? "gone") : "the rest", all = [...e.running.values()], same = all.filter((x) => x.on === on);
+  const post = /^post\.(step|hold|tidy)$/.test(j.kind), on = post ? (one<{ accountId: string }>(e.db, "SELECT accountId FROM targets WHERE id=?", j.key.split("/")[0]!)?.accountId ?? "gone") : "the rest", all = [...e.running.values()], same = all.filter((x) => x.on === on); if (all.some((x) => x.id === j.id)) return null;
   const careful = !post || j.tries > 0 || (e.slow.get(on) ?? 0) > e.now || same.some((x) => e.now - x.since >= SLOW); return all.length < AT_ONCE - (careful ? 1 : 0) && same.length < (!post ? 3 : j.kind === "post.step" ? 2 : 4) ? on : null;
 }
 /**
@@ -81,7 +81,7 @@ export async function tick(e: Engine, ms = 8 * 60_000): Promise<number> {
     while (busy.size < AT_ONCE) {
       let on: string | null = null; const r = e.db.all<Due>(`SELECT id,kind,key,runAt,tries,data FROM jobs WHERE runAt<=? AND (busyUntil IS NULL OR busyUntil<=?) ORDER BY ${ORDER}`, e.now, e.now).find((j) => (on = free(e, j)) != null); if (!r) break;
       if (Date.now() >= stop || e.calls + (busy.size + 1) * STEP_CALLS > CALLS) { more = true; break; }
-      e.db.run("UPDATE jobs SET busyUntil=? WHERE id=?", e.now + HOLD, r.id); done++; const x = { on: on!, since: e.now };
+      e.db.run("UPDATE jobs SET busyUntil=? WHERE id=?", e.now + HOLD, r.id); done++; const x = { id: r.id, on: on!, since: e.now };
       const p: Promise<void> = runJob(e, { ...r, data: r.data ? (JSON.parse(r.data) as Record<string, unknown>) : null }).finally(() => { busy.delete(p); if (e.now - x.since >= SLOW) e.slow.set(x.on, e.now + KNOWN); }); busy.set(p, x);
     }
     if (!busy.size || (more && [...busy.values()].every((x) => e.now - x.since >= SLOW && e.now - x.since < HANGS))) return done;

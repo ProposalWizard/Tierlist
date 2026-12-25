@@ -35,8 +35,8 @@ test("a run that may start nothing more doesn't wait for something slow: that go
   HANDLERS["test.calls"] = async (x) => { for (let i = 0; i < 8; i++) await x.fetch("https://example.com/"); w.clock.now += 3000; done++; };
   w.in((c) => { c.job("test.slow", "one", w.clock.now - 1); for (let i = 0; i < 12; i++) c.job("test.calls", String(i)); });
   await tick(e); expect(done).toBeLessThan(12); expect(e.running.size).toBe(1); expect(nextJobAt(w.db)).toBeLessThanOrEqual(w.clock.now);
-  // Nobody counts on something that has been going for longer than any call may take: only Cloudflare can end that, together with the run.
-  w.clock.now += 5 * 60_000; let back = false; const run = tick(e).then(() => { back = true; }); await soon(100); expect(back).toBe(false); expect(done).toBeLessThan(12); expect(slow).toHaveLength(1);
+  // Nobody counts on something that has been going for longer than any call may take: only Cloudflare can end that, together with the run. Until then it isn't started again either, also when its mark in the list is over.
+  w.clock.now += 13 * 60_000; let back = false; const run = tick(e).then(() => { back = true; }); await soon(100); expect(back).toBe(false); expect(done).toBeLessThan(12); expect(slow).toHaveLength(1);
   slow[0]!(); await run; while ((nextJobAt(w.db) ?? Infinity) <= w.clock.now) await tick(e); expect(done).toBe(12); expect(slow).toHaveLength(1); expect(e.running.size).toBe(0); expect(nextJobAt(w.db)).toBe(null);
 });
 test("work that isn't a post never takes the last free place, so a post whose time comes goes out", async () => {
