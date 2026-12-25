@@ -24,7 +24,7 @@ K={
 "juve20":{1:"Adrien Rabiot",3:"Miralem Pjanic",5:"Juan Cuadrado",8:"Wojciech Szczesny",9:"Gonzalo Higuaín",10:"Leonardo Bonucci"},
 "brazil22":{0:"Alisson Becker",1:"Philippe Coutinho",2:"Bruno Guimarães",3:"Dani Alves",4:"Alex Telles",5:"Richarlison",6:"Éder Militão",7:"Lucas Paquetá",8:"Marquinhos",9:"Antony",10:"Fabinho"},
 "united08":{2:"Edwin van der Sar",6:"Rio Ferdinand",8:"Wes Brown"},"united11":{0:"Rafael",3:"Nemanja Vidić",6:"Ben Amos"},
-"chelsea12":{3:"Gary Cahill",5:"Petr Cech",9:"Frank Lampard",10:"Salomon Kalou"},
+"chelsea12":{0:"Ryan Bertrand",6:"José Bosingwa",3:"Gary Cahill",5:"Petr Cech",9:"Frank Lampard",10:"Salomon Kalou"},
 "leicester16":{2:"Wes Morgan",4:"Marc Albrighton",9:"Kasper Schmeichel",10:"Riyad Mahrez"},
 "united99":{0:"Peter Schmeichel",4:"Andy Cole",6:"Ronny Johnsen",8:"Jaap Stam"},
 "arsenal04":{0:"Patrick Vieira",1:"-",6:"Jens Lehmann",9:"Sol Campbell"},"liverpool05":{6:"Jerzy Dudek",8:"Steven Gerrard"},

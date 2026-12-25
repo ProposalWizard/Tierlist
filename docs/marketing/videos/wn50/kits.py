@@ -1,5 +1,42 @@
 # club -> (short name, home kit in plain words). Traditional home colours: no sponsor, badge or number is ever asked for.
 KIT={
+"Derby County":("Derby","plain white shirt with black trim, black shorts, white socks"),
+"Queens Park Rangers":("QPR","blue and white horizontal hooped shirt, white shorts, white socks"),
+"Kerala Blasters FC":("Kerala Blasters","plain bright yellow shirt with blue trim, bright yellow shorts, bright yellow socks"),
+"Adana Demirspor":("Adana Demirspor","blue shirt with one wide navy blue horizontal band across the chest, blue shorts, blue socks"),
+"New York City FC":("New York City","plain sky blue shirt with navy trim, sky blue shorts, sky blue socks"),
+"Kuwait SC":("Kuwait SC","plain white shirt with blue trim, white shorts, white socks"),
+"Phoenix Rising FC":("Phoenix Rising","plain red shirt with black trim, red shorts, red socks"),
+"Arta Solar 7":("Arta Solar 7","plain red shirt with white trim, white shorts, red socks"),
+"Vålerenga":("Valerenga","blue shirt with thin red and white trim, white shorts, blue socks"),
+"Hammarby":("Hammarby","green and white vertical striped shirt, white shorts, white socks"),
+"South China":("South China","plain red shirt with white trim, white shorts, red socks"),
+"Nottingham Forest":("Nottingham Forest","plain red shirt with white trim, white shorts, red socks"),
+"Seattle Sounders FC":("Seattle Sounders","plain bright green shirt with blue trim, blue shorts, bright green socks"),
+"Portsmouth":("Portsmouth","plain royal blue shirt with white trim, white shorts, red socks"),
+"Central Coast Mariners":("Central Coast","plain yellow shirt with navy trim, navy blue shorts, yellow socks"),
+"Melbourne City FC":("Melbourne Heart","white shirt with one wide red vertical band down the middle, white shorts, white socks"),
+"Chennaiyin FC":("Chennaiyin","plain royal blue shirt with orange trim, royal blue shorts, royal blue socks"),
+"Banik Ostrava":("Banik Ostrava","plain blue shirt with white trim, blue shorts, blue socks"),
+"Middlesbrough":("Middlesbrough","red shirt with one white horizontal band across the chest, red shorts, red socks"),
+"Qingdao Huanghai":("Qingdao","plain yellow shirt with blue trim, yellow shorts, yellow socks"),
+"Red Bull New York":("New York Red Bulls","plain white shirt with red trim, red shorts, white socks"),
+"Vélez Sarsfield":("Velez","white shirt with a large blue V shape on the chest, white shorts, white socks"),
+"FC Augsburg":("Augsburg","white shirt with red and green trim, white shorts, white socks"),
+"Zenit St Petersburg":("Zenit","plain sky blue shirt with white trim, sky blue shorts, sky blue socks"),
+"Internacional":("Internacional","plain red shirt with white trim, white shorts, white socks"),
+"Lecce":("Lecce","yellow and red vertical striped shirt, blue shorts, blue socks"),
+"Sion":("Sion","white shirt with red trim, white shorts, white socks"),
+"Fiorentina":("Fiorentina","plain violet purple shirt, violet purple shorts, violet purple socks"),
+"Spezia":("Spezia","plain white shirt with black trim, black shorts, white socks"),
+"Standard Liège":("Standard Liege","plain red shirt with white trim, red shorts, red socks"),
+"Spartak Moscow":("Spartak Moscow","red shirt with one white horizontal band across the chest, white shorts, red socks"),
+"Sporting CP":("Sporting","green and white horizontal hooped shirt, black shorts, green and white socks"),
+"Boavista SC":("Boavista SC","green and white vertical striped shirt, white shorts, white socks"),
+"Orlando Pirates":("Orlando Pirates","plain black shirt with white trim, black shorts, black socks"),
+"Shanghai Port":("Shanghai Port","plain red shirt with white trim, red shorts, red socks"),
+"Córdoba":("Cordoba","green and white vertical striped shirt, white shorts, green socks"),
+"Mumbai City":("Mumbai City","plain sky blue shirt with white trim, sky blue shorts, sky blue socks"),
 "Levadiakos":("Levadiakos","shirt with blue and green vertical stripes, blue shorts, blue socks"),
 "Colorado Rapids":("Colorado Rapids","plain burgundy shirt with sky blue trim, burgundy shorts, burgundy socks"),
 "Wrexham":("Wrexham","plain red shirt with white trim, white shorts, red socks"),
@@ -182,6 +219,6 @@ KIT={
 "Qatar SC":("Qatar SC","yellow and black vertical striped shirt, black shorts, yellow socks"),
 }
 # goalkeepers get one plain colour per club, never the outfield kit
-GK={"Fulham":"plain bright pink","Wrexham":"plain bright green","West Ham United":"plain bright yellow","Club Brugge":"plain bright orange","Celtic":"plain bright yellow","Atlético de Madrid":"plain bright yellow","Tre Penne":"plain black","Bayern München":"plain teal","Flamengo":"plain black","Arsenal":"plain yellow","Real Madrid":"plain orange","Chelsea":"plain orange","Manchester City":"plain bright pink","Trabzonspor":"plain bright green","Ajax Amsterdam":"plain light blue","Everton":"plain bright green","Pumas UNAM":"plain bright green","Liverpool":"plain light grey","FC Porto":"plain bright orange"}
+GK={"Burnley":"plain bright green","Manchester United":"plain bright green","Parma":"plain dark green","Internacional":"plain dark blue","VfB Stuttgart":"plain yellow","Middlesbrough":"plain bright green","Fulham":"plain bright pink","Wrexham":"plain bright green","West Ham United":"plain bright yellow","Club Brugge":"plain bright orange","Celtic":"plain bright yellow","Atlético de Madrid":"plain bright yellow","Tre Penne":"plain black","Bayern München":"plain teal","Flamengo":"plain black","Arsenal":"plain yellow","Real Madrid":"plain orange","Chelsea":"plain orange","Manchester City":"plain bright pink","Trabzonspor":"plain bright green","Ajax Amsterdam":"plain light blue","Everton":"plain bright green","Pumas UNAM":"plain bright green","Liverpool":"plain light grey","FC Porto":"plain bright orange"}
 # corrections where the match record's last club is wrong or is not a senior club side
-FIXCLUB={"Oscar":"São Paulo","Lúcio":"Brasiliense","Maicon":"Tre Penne","Anderson":"Adana Demirspor","Edu":"Corinthians","Alberto Moreno":"Mallorca","Yaya Touré":"Qingdao Huanghai","Robert Pires":"FC GOA","Freddie Ljungberg":"Mumbai City","Gennaro Gattuso":"Sion","Alessandro Nesta":"Chennaiyin","Javi Martínez":"Qatar SC","Salomon Kalou":"Arta Solar 7","Paulo Jorge Costa":"Standard Liège","Ricardo Carvalho":"Shanghai Port","Nuno Valente":"Everton","Deco":"Fluminense","Maniche":"Sporting CP","Benni McCarthy":"Orlando Pirates","de Jesus Carlos Alberto":"Boavista SC","Jens Lehmann":"Arsenal","Lauren":"Córdoba","Sol Campbell":"Newcastle United","Luis García":"Central Coast Mariners","Sylvinho Mendes Campos":"Manchester City","Andrea Barzagli":"Juventus","Massimo Oddo":"Lecce","Kaká":"Orlando City SC","Nemanja Vidić":"Internazionale","Owen Hargreaves":"Manchester City","Fabio":"Grêmio","Park Ji-Sung":"PSV Eindhoven","Marc Albrighton":"Leicester City","Danny Simpson":"Bristol City","Yohan Benalouane":"Novara","Samir Handanovic":"Internazionale","Jason Denayer":"Al Fateh","Milan Baros":"Banik Ostrava","Costinha":"Atalanta","Julio César De León":"Flamengo","Thomas Müller":"Vancouver Whitecaps","Richarlison":"Tottenham Hotspur","Mats Hummels":"AS Roma","Bastian Schweinsteiger":"Chicago Fire FC","Samuel Eto'o":"Qatar SC","Sokratis Papastathopoulos":"Real Betis"}
+FIXCLUB={"Chennaiyin":"Chennaiyin FC","Oscar":"São Paulo","Lúcio":"Brasiliense","Maicon":"Tre Penne","Anderson":"Adana Demirspor","Edu":"Corinthians","Alberto Moreno":"Mallorca","Yaya Touré":"Qingdao Huanghai","Robert Pires":"FC GOA","Freddie Ljungberg":"Mumbai City","Gennaro Gattuso":"Sion","Alessandro Nesta":"Chennaiyin FC","Javi Martínez":"Qatar SC","Salomon Kalou":"Arta Solar 7","Paulo Jorge Costa":"Standard Liège","Ricardo Carvalho":"Shanghai Port","Nuno Valente":"Everton","Deco":"Fluminense","Maniche":"Sporting CP","Benni McCarthy":"Orlando Pirates","de Jesus Carlos Alberto":"Boavista SC","Jens Lehmann":"Arsenal","Lauren":"Córdoba","Sol Campbell":"Newcastle United","Luis García":"Central Coast Mariners","Sylvinho Mendes Campos":"Manchester City","Andrea Barzagli":"Juventus","Massimo Oddo":"Lecce","Kaká":"Orlando City SC","Nemanja Vidić":"Internazionale","Owen Hargreaves":"Manchester City","Fabio":"Grêmio","Park Ji-Sung":"PSV Eindhoven","Marc Albrighton":"Leicester City","Danny Simpson":"Bristol City","Yohan Benalouane":"Novara","Samir Handanovic":"Internazionale","Jason Denayer":"Al Fateh","Milan Baros":"Banik Ostrava","Costinha":"Atalanta","Julio César De León":"Flamengo","Thomas Müller":"Vancouver Whitecaps","Richarlison":"Tottenham Hotspur","Mats Hummels":"AS Roma","Bastian Schweinsteiger":"Chicago Fire FC","Samuel Eto'o":"Qatar SC","Sokratis Papastathopoulos":"Real Betis"}

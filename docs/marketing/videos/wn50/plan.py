@@ -18,7 +18,7 @@ def men(k):
     if k in N: return {i:n for i,n in enumerate(N[k][1].split(',')) if n!='-'}
     d={int(i):n for i,n in HARRY.get(k,{}).items()};d.update({i:n for i,n in K[k].items() if n!="-"});return d
 FX={f(FIX.get(a,a)):b for a,b in FIXCLUB.items()}
-MAN={"julio cesar":("Flamengo",False),"oscar":("São Paulo",False),"paul pogba":("AS Monaco",False),"nemanja vidic":("Internazionale",False),"samuel eto'o":("Qatar SC",False),"ricardo carvalho":("Shanghai Port",False),"federico chiesa":("Liverpool",True),"sergio ramos":("Monterrey",False),"iker casillas":("FC Porto",False),"david villa":("Vissel Kobe",False),"joan capdevila":("FC Santa Coloma",False),"carles puyol":("Barcelona",False),"xabi alonso":("Bayern München",False)} # not in any fetched match record
+MAN={"peter schmeichel":("Manchester City",False),"gary neville":("Manchester United",False),"denis irwin":("Wolverhampton Wanderers",False),"ronny johnsen":("Vålerenga",False),"jaap stam":("Ajax Amsterdam",False),"david beckham":("Paris Saint-Germain",False),"nicky butt":("South China",False),"andy cole":("Nottingham Forest",False),"ryan giggs":("Manchester United",False),"jesper blomqvist":("Hammarby",False),"dwight yorke":("Sunderland",False),"julio cesar":("Flamengo",False),"oscar":("São Paulo",False),"paul pogba":("AS Monaco",False),"nemanja vidic":("Internazionale",False),"samuel eto'o":("Qatar SC",False),"ricardo carvalho":("Shanghai Port",False),"federico chiesa":("Liverpool",True),"sergio ramos":("Monterrey",False),"iker casillas":("FC Porto",False),"david villa":("Vissel Kobe",False),"joan capdevila":("FC Santa Coloma",False),"carles puyol":("Barcelona",False),"xabi alonso":("Bayern München",False)} # not in any fetched match record
 def club(n):
     a=f(n)
     if a in MAN: return MAN[a]
@@ -58,5 +58,5 @@ if __name__=='__main__':
     for n,k in enumerate(sys.argv[2:]):
         k,_,o=k.partition(':');o=[int(x) for x in o.split(',')] if o else None
         for x in plan(k)[1]: print(k,x) if sys.argv[1]=='show' else 0
-        R.append(dict(index=n,params=dict(model='auto',use_case='edit',aspect_ratio='3:2',resolution='4k',prompt=prompt(k,o),medias=[dict(role='image_references',value=J[k]['job'] if J[k].get('url') or k in('brazil14','barca09') else G[k])])))
+        R.append(dict(index=n,params=dict(model='auto',use_case='edit',aspect_ratio='3:2',resolution='4k',prompt=prompt(k,o),medias=[dict(role='image_references',value=J[k]['job'] if J.get(k,{}).get('url') or k in('brazil14','barca09') else G[k])])))
     if sys.argv[1]!='show': json.dump(dict(requests=R),open(sys.argv[1],'w'),ensure_ascii=True,separators=(',',':'))
