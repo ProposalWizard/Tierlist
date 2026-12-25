@@ -14,8 +14,8 @@ type Make = (o: T.ShaderMaterialParameters) => T.ShaderMaterial;
 /** kinds of wall: 1 brick, 2 flats, 3 glass offices, 5 bits on roofs */
 export function buildings(mat: Make, shops: Shop[]): T.Mesh {
   const P: number[] = [], N: number[] = [], A: number[] = [], C: number[] = [], I: number[] = [], rnd = seeded(23), R = Object.values(S.roofs);
-  const box = (x: number, y: number, z: number, w: number, h: number, d: number, kind: number, seed: number, back = true) => {
-    for (const [n, u, across] of [[[0, 0, 1], [1, 0, 0], w], [[-1, 0, 0], [0, 0, 1], d], [[1, 0, 0], [0, 0, -1], d], ...(back ? [[[0, 0, -1], [-1, 0, 0], w]] : []), [[0, 1, 0], [1, 0, 0], w]] as [number[], number[], number][]) {
+  const box = (x: number, y: number, z: number, w: number, h: number, d: number, kind: number, seed: number, back = true, lid = true) => {
+    for (const [n, u, across] of [[[0, 0, 1], [1, 0, 0], w], [[-1, 0, 0], [0, 0, 1], d], [[1, 0, 0], [0, 0, -1], d], ...(back ? [[[0, 0, -1], [-1, 0, 0], w]] : []), ...(lid ? [[[0, 1, 0], [1, 0, 0], w]] : [])] as [number[], number[], number][]) {
       const k = P.length / 3, up = n[1] ? [0, 0, -1] : [0, 1, 0], hu = across / 2, hv = (n[1] ? d : h) / 2, o = n[1] ? h / 2 : n[0] ? w / 2 : d / 2, s = kind === 3 ? 1.5 : kind === 2 ? 2.6 : 1.9, cols = Math.max(1, Math.round((across - 0.7) / s));
       for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(x + n[0] * o + u[0] * a * hu + up[0] * b * hv, y + h / 2 + n[1] * o + u[1] * a * hu + up[1] * b * hv, z + n[2] * o + u[2] * a * hu + up[2] * b * hv); N.push(...n); A.push(a / 2 + 0.5, b > 0 ? 0 : h, seed, n[1] ? (kind === 5 ? 5 : 6) : kind); C.push(cols, across); }
       I.push(k, k + 1, k + 2, k, k + 2, k + 3);
@@ -23,7 +23,7 @@ export function buildings(mat: Make, shops: Shop[]): T.Mesh {
     }
   };
   // the ones you stand on: walls up to the stone band
-  Object.entries(S.roofs).forEach(([id, r], i) => { const h = r.y - 0.62 - STREET_Y; box((r.x[0] + r.x[1]) / 2, STREET_Y, (r.z[0] + r.z[1]) / 2, r.x[1] - r.x[0], h, r.z[1] - r.z[0], id === "s" ? 2 : 1, 0.13 + i * 0.137); });
+  Object.entries(S.roofs).forEach(([id, r], i) => { const h = r.y - 0.62 - STREET_Y; box((r.x[0] + r.x[1]) / 2, STREET_Y, (r.z[0] + r.z[1]) / 2, r.x[1] - r.x[0], h, r.z[1] - r.z[0], id === "s" ? 2 : 1, 0.13 + i * 0.137, true, false); });
   for (let i = -9; i <= 8; i++) for (let j = -3; j <= 9; j++) {
     const cx = (i + 0.5) * AV, z1 = OFF - j * ST - 2.75, cz = z1 - 6; if (cz < SEA_Z + 8) continue; let x = cx - 6.3; const n = rnd() > 0.55 ? 2 : rnd() > 0.4 ? 1 : 3;
     for (let k = 0; k < n; k++) {

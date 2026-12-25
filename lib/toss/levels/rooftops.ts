@@ -17,7 +17,7 @@ export const ROOFTOP_LEVELS: Level[] = [
   {
     id: "r02", name: "Bit Breezy", set: "rooftops", held: true, mood: { wind: 1, night: 0.06 },
     cam: { at: [0.3, 1.75, 7.7], look: [0.6, -0.3, -6], fov: 60 }, ball: [0.1, 0, 4.8], reach: [6, 17], loft: [56, 40], spin: true,
-    toys: [{ kind: "wind", id: "wind", at: [2.7, 0, 0.6], x: 3.2, z: 0 }, { kind: "goal", id: "goal", at: [1.0, -1.2, -10.4], yaw: 0, w: 2, h: 1.35 }], target: "goal", par: 3,
+    toys: [{ kind: "wind", id: "wind", at: [-1.2, 0, 0.6], x: 3.2, z: 0 }, { kind: "goal", id: "goal", at: [1.0, -1.2, -10.4], yaw: 0, w: 2, h: 1.35 }], target: "goal", par: 3,
     stars: [{ icon: "goal", say: "Score in the wind", need: [] }, FIRST, { icon: "bounce", say: "Two bounces", need: [{ bounces: 2 }] }],
   },
   {
@@ -30,6 +30,7 @@ export const ROOFTOP_LEVELS: Level[] = [
     id: "r04", name: "Room Service", set: "rooftops", held: true, mood: { night: 0.2 },
     cam: { at: [0.1, 2.7, 7.4], look: [-0.8, -0.9, -7], fov: 58 }, ball: [-0.2, 0, 3.8], reach: [6, 17], loft: [66, 60], spin: false,
     toys: [{ kind: "skylight", id: "skylight" }], target: "skylight", par: 3,
+    reveals: { cam: { at: [-1.45, 2.3, -7.5], look: [-1.6, -3.4, -9.5], fov: 58 }, secs: 2.2 },
     stars: [{ icon: "smash", say: "Through the skylight", need: [] }, { icon: "straight", say: "First time", need: [{ straight: true }] }, { icon: "bounce", say: "Off the roof and through", need: [{ bounces: 1 }] }],
   },
   {
@@ -50,7 +51,7 @@ export const ROOFTOP_LEVELS: Level[] = [
     cam: { at: [0.3, 2.15, 7.6], look: [0, 1.0, -4], fov: 64 }, ball: [0.1, 0, 4.2], reach: [3.5, 10], loft: [64, 56], spin: false,
     toys: [{ kind: "hook", id: "hook", from: [0, 0.45, -2.2], to: [0, 0.45, -2.2], secs: 60 }, { kind: "goal", id: "goal", at: [0, -7, -42.5], yaw: 0, w: 4.4, h: 2.4 }], target: "hook", par: 6,
     stars: [{ icon: "goal", say: "Ride the hook. Score between the towers", need: [] }, { icon: "moving", say: "Kick while it moves", need: [{ does: "hook", what: "moving" }] }, { icon: "straight", say: "No bounce", need: [{ straight: true }] }],
-    then: [{ on: "hook", cam: { at: [0.2, 2.15, 1.0], look: [0, 0.1, -20], fov: 60 }, ball: [0, 0.53, -2.2], reach: [10, 32], loft: [46, 38], target: "goal", secs: 1.6, toys: [{ kind: "hook", id: "hook", from: [0, 0.45, -2.2], to: [0, 1.6, -19.5], secs: 8 }] }],
+    then: [{ on: "hook", cam: { at: [0.2, 2.15, 1.0], look: [0, 0.1, -20], fov: 60 }, ball: [0, 0.53, -2.2], reach: [10, 32], loft: [46, 38], target: "goal", secs: 1.6, ride: [{ by: [0, -5.5, -41], at: [1.3, -2.2, -30.5], look: [0, -6, -42.5], hold: 0.5, fov: 60 }], toys: [{ kind: "hook", id: "hook", from: [0, 0.45, -2.2], to: [0, 1.6, -19.5], secs: 8 }] }],
   },
   {
     id: "r08", name: "Last Train", set: "rooftops", held: true, mood: { night: 1 },
