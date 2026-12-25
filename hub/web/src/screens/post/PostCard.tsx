@@ -51,6 +51,7 @@ export function PostCard({ post: p, data }: { post: PostView; data: VideoData })
       {newer && <p className={css.newer}><span>{p.state === "failed" ? `Version ${newer.n} is approved. This tried version ${p.version.n}.` : `Version ${newer.n} is approved too. This goes out with version ${p.version.n}.`}</span>{may.edit && <Button small busy={version.busy} onClick={() => void use(newer.n, newer.id)}>Use version {newer.n}</Button>}</p>}
       <ul>{ts.map((t) => {
         const s = sayTarget(t, p, (ms) => (p.at != null && when.dayOf(ms) === when.dayOf(p.at) ? when.clock(ms) : when.at(ms))), n = numbers.get(t.id), done = t.state === "done", busy = t.state === "sending" || t.state === "checking", fix = !done && !busy && may.edit;
+        /* It may be out: the sentence says to look there first, so what comes after looking is right under it. */ const look = t.state === "failed" && may.edit && /look on /i.test(t.error ?? ""), retryOne = t.state === "failed" && may.edit && mayRetry && failed.length === 1;
         return (
           <li key={t.id} className={css.acc}>
             <div className={css.head} data-out={done || undefined}>
@@ -71,7 +72,10 @@ export function PostCard({ post: p, data }: { post: PostView; data: VideoData })
             {t.state === "failed" && old && <p className={css.changed}>{old}</p>}
             {!done && <Shown platform={t.account.platform} kind={p.kind} words={t.words} whole={t.state === "failed" && !!old} />}
             {t.error && !done && <p className={t.state === "failed" ? css.stopline : css.warnline}>{t.error}{t.state !== "failed" && t.tries > 0 && !/again\.$/.test(t.error) && " The hub tries again by itself."}</p>}
-            {t.state === "failed" && may.edit && mayRetry && failed.length === 1 && <Button go small icon={RotateCw} className={css.start} busy={retry.busy} onClick={() => again(t)}>{late ? "Post it now" : "Try again"}</Button>}
+            {(look || retryOne) && <div className={cx("row", css.start)}>
+              {look && <Button small icon={Hand} onClick={() => setWin({ is: "mine", target: t.id })}>I posted it myself</Button>}
+              {retryOne && <Button go={!look} small icon={RotateCw} busy={retry.busy} onClick={() => again(t)}>{late ? "Post it now" : "Try again"}</Button>}
+            </div>}
             {t.state === "failed" && may.edit && !mayRetry && <p className="dim s">Ask {canSayYes(people.list)} to {late ? "pick a new time" : "try it again"}.</p>}
             {t.state === "hand" && may.edit && <Button go icon={Hand} className={css.start} onClick={() => byHand(t.id)}>Post it by hand</Button>}
           </li>
