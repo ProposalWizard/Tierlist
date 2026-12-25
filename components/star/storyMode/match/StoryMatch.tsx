@@ -28,6 +28,7 @@ import { setMssFlags } from "@/lib/star/style3d/mss/flags";
 import { resetMssHud } from "@/lib/star/style3d/mss/hud";
 import { kickThump } from "@/lib/star/style3d/mss/impact";
 import { activeFoot, setActiveFoot } from "@/lib/star/kickFoot";
+import { quality3dTier } from "@/lib/star/three3d/quality";
 import { POST_L, POST_R } from "@/lib/star/pitch";
 import type { FlagValue, StoryMatch as Match, StoryMoment } from "@/lib/star/storyMode/types";
 import { dressFrame, wallHeight } from "@/lib/star/storyMode/match/dress";
@@ -35,6 +36,7 @@ import { footOf as footOfPlan, goodSpots, helpTurn, numberAt, powerFor, sideOf, 
 import { behindYou, cameraGround, setPlaceLive, setStoryGround } from "@/lib/star/storyMode/match/ground";
 import { planFor } from "@/lib/star/storyMode/match/moments";
 import { CAST, setStoryMen, setStoryYou, type CastId } from "@/lib/star/storyMode/match/people";
+import { hasParty } from "@/lib/star/storyMode/match/party";
 import { noJoy } from "@/lib/star/storyMode/match/joy";
 import { loadPictures, pictureFor } from "@/lib/star/storyMode/match/pictures";
 import { boardAfterKick, boardAt, counted, type Kick, type Score } from "@/lib/star/storyMode/match/score";
@@ -42,6 +44,7 @@ import { endOf, nameless, numberOf, placeFor, setupFor } from "@/lib/star/storyM
 import { Boots, CutCard, ScoreBoard, ScoreCard, type CardWords } from "./Cards";
 import { pitchFont } from "@/components/star/ui/pitchFont";
 import { attachFinger, letItGo, type Finger } from "./finger";
+import Party from "./Party";
 import { FrameTap, type Picture, type Tap } from "./frameTap";
 import { storySound } from "../storySound";
 import { hush, isSmall, react, unhush, warm } from "./sounds";
@@ -75,6 +78,8 @@ interface View {
 
 /** The card is up at least this long, and never longer than the match needs. */
 const CARD_MS = 1200, CUT_MS = 560, CUT_SAID_MS = 2100, WHO_MS = 1500;
+/** The net has moved and he has turned away: then his face. */
+const PARTY_IN_MS = 900, PARTY_WAIT_MS = 3500;
 const NO_FLAGS: Record<string, FlagValue> = {};
 const whoOf = (q: StoryMoment): CastId => { const w = whoIs(q.as); return w === "you" ? "jamie" : w; };
 /** What a result means, whoever finished it. */
@@ -171,7 +176,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
       return;
     }
     const b = boardAt(match, kicks.current, moments[n].id, flags);
-    at.current = n;
+    at.current = n; partyWait.current = 0;
     setUp(n);
     setSide(sideOf(moments[n]));
     setView({ stage: "cut", i: n, score: b.score, said: b.said });
@@ -209,6 +214,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     lastBall.current = { x: b.x, y: b.y, z: b.z };
   }, [setup.ground]);
 
+  const leave = useRef(() => {});
   /** How far out the man you have to beat stood as you set off. */
   const manInWay = useRef<number | null>(null);
   const onChanceResolved = useCallback((r: ChanceResolved) => {
@@ -238,13 +244,18 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     choice.current = ask ? "ask" : null; redealt.current = false;
     setView((v) => ({ ...v, stage: "after", line, won: good, ask, score: boardAfterKick(v.score, kick, match.id, m.id) }));
     // the match would play on from here: the story does not. The next picture comes on a fresh match behind the cut.
+    if (good && goal && partyRef.current === "ready") window.setTimeout(() => { if (!finished.current && at.current === moments.indexOf(m) && settled.current) setParty((p) => (p === "ready" ? "on" : p)); }, PARTY_IN_MS);
     if (ran) window.setTimeout(() => { if (finished.current || at.current !== moments.indexOf(m)) return; settled.current = false; const more = at.current + 1 < moments.length; moveOn(); if (more) setMount((k) => k + 1); }, good ? 1500 : 1900);
   }, [moments, match.id, small, setup.ground, only, onNumber, moveOn]);
 
   /** His celebration is over: on to the cut there and then, before the camera turns back to an empty pitch. */
   const inJoy = useRef(false);
-  const leave = useRef(() => {});
-  leave.current = () => { settled.current = false; const more = at.current + 1 < moments.length; moveOn(); if (more) setMount((k) => k + 1); };
+  /** The big ones: his close-up is built behind the cut before the kick ("held"), and takes the screen a moment after the net. */
+  const [party, setParty] = useState<null | "held" | "ready" | "on">(null);
+  const partyRef = useRef(party); partyRef.current = party;
+  leave.current = () => {
+    if (at.current + 1 < moments.length) setParty(null); // (after the last kick he stays on the screen until the story takes it)
+    settled.current = false; const more = at.current + 1 < moments.length; moveOn(); if (more) setMount((k) => k + 1); };
 
   /** The same kick, on a fresh match. */
   const startOver = useCallback(() => {
@@ -293,6 +304,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     lastFrame.current = f;
     finger.current?.tick();
     const joy = !!f.celebrating;
+    if (partyRef.current === "on") return;
     if (inJoy.current && !joy && settled.current && !choice.current && f.phase === "result") { inJoy.current = false; leave.current(); }
     else inJoy.current = joy;
     // a kick that is neither being taken nor over for 12 seconds OF THE MATCH (a ball stuck behind the goal; a slow phone is only slow): the same kick again
@@ -383,9 +395,18 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
 
   // ── the clock of the cards ──
   const newPerson = view.stage === "cut" && view.i > 0 && moments[view.i - 1] && moments[view.i - 1].as !== q?.as;
+  const partyWait = useRef(0);
+  /** Its close-up is still being built: a little longer on the card, so the kick itself never stutters. */
+  const partyLate = () => {
+    const m = moments[at.current];
+    if (partyRef.current || !built || !m || !hasParty(match.id, m.id) || !partyWanted()) return false;
+    if (!partyWait.current) partyWait.current = performance.now();
+    return performance.now() - partyWait.current < PARTY_WAIT_MS;
+  };
+  const [tick, setTick] = useState(0);
   const [cardUp, setCardUp] = useState(false); // it has been read, or it was tapped
   useEffect(() => { if (view.stage !== "card") return; const t = window.setTimeout(() => setCardUp(true), CARD_MS); return () => window.clearTimeout(t); }, [view.stage]);
-  useEffect(() => { if (view.stage === "card" && cardUp && open && built) setView((v) => ({ ...v, stage: "live" })); }, [view.stage, cardUp, open, built]);
+  useEffect(() => { if (view.stage === "card" && cardUp && open && built) { if (partyLate()) { const t = window.setTimeout(() => setTick((n) => n + 1), 80); return () => window.clearTimeout(t); } setView((v) => ({ ...v, stage: "live" })); } }, [view.stage, cardUp, open, built, tick]);
   const [cutUp, setCutUp] = useState(false);
   useEffect(() => {
     if (view.stage !== "cut") { setCutUp(false); return; }
@@ -393,16 +414,15 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     return () => window.clearTimeout(t);
   }, [view.stage, view.i, view.said, newPerson]);
   // the cut lifts when its time is up, the 3D is there, and the match has the next picture on
-  const [tick, setTick] = useState(0);
   useEffect(() => {
     if (view.stage !== "cut" || !cutUp) return;
-    if (!built || skipping.current) { const t = window.setTimeout(() => setTick((n) => n + 1), 80); return () => window.clearTimeout(t); }
+    if (!built || skipping.current || partyLate()) { const t = window.setTimeout(() => setTick((n) => n + 1), 80); return () => window.clearTimeout(t); }
     setView((v) => ({ ...v, stage: "live", said: undefined }));
   }, [view.stage, cutUp, built, tick]);
   // the last kick has been taken and the match never asks again: the story still goes on
   useEffect(() => {
     if (view.stage !== "after" || view.ask) return;
-    const t = window.setTimeout(() => { if (viewRef.current === view && settled.current) { settled.current = false; choice.current = null; if (at.current + 1 < moments.length) { moveOn(); setMount((k) => k + 1); } else moveOn(); } }, 11000);
+    const t = window.setTimeout(() => { if (viewRef.current === view && settled.current && partyRef.current !== "on") { settled.current = false; choice.current = null; if (at.current + 1 < moments.length) { moveOn(); setMount((k) => k + 1); } else moveOn(); } }, 11000);
     return () => window.clearTimeout(t);
   }, [view, moments.length, moveOn]);
   // nobody answers: the story carries on
@@ -418,7 +438,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
   return (
     <div className={`sm ${pitchFont.variable}`} data-story-match-root data-match={match.id} data-moment={q.id} data-stage={view.stage} data-phase={phase} data-picture={picture} data-as={q.as}>
       <div className="sm-game" ref={box} data-story-match="">
-        {open ? (
+        {open && party !== "on" ? (
           <Match3DLayer key={mount} tod={setup.tod} ground={cameraGround(setup.ground)}>
             <FrameTap tap={tap} onPicture={setPicture}>
               <EngineFeature openOn={openOn} onChanceResolved={onChanceResolved} onBallStep={onBallStep} skills={skills.current} setPieceSkill={foot.current?.skills.technique}
@@ -428,6 +448,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
           </Match3DLayer>
         ) : null}
       </div>
+      {built && hasParty(match.id, q.id) && partyWanted() ? <Party key={`${match.id}.${q.id}`} matchId={match.id} momentId={q.id} as={whoIs(q.as)} yours={match.number} play={party === "on"} onReady={() => setParty("ready")} onDone={() => leave.current()} /> : null}
       <div className="sm-top"><ScoreBoard us={setup.us} them={setup.them} score={view.score} minute={q.minute} board={setup.board} marks={marks} name={quiet ? "" : you ? `${man.last} ${you}` : man.first} /></div>
       <div className="sm-foot" data-show={live && aim && !pulling} data-won={view.won}>
         {live && (q.kind === "left" || q.kind === "right" || q.kind === "penalty") ? <Boots foot={side} /> : null}
@@ -453,4 +474,6 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
   );
 }
 
+/** Not on a phone that is already on its lowest picture, nor for somebody who asked for less movement. */
+const partyWanted = () => quality3dTier() !== "low" && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 function buzz(p: number | number[]) { try { navigator.vibrate?.(p); } catch { /* not on this phone */ } }

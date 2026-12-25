@@ -20,6 +20,14 @@ function joyMates(ground: GroundId, plan: ReturnType<typeof planFor>, names: Rec
   return [...ours.filter((s) => known.has(s)), ...ours.filter((s) => !known.has(s)), "joy0", "joy1", "joy2", "joy3"].slice(0, plan.crowd ?? 3);
 }
 
+/** The stands wear the two clubs' colours. One object a match: the 3D repaints them when it changes. */
+const STANDS = new Map<string, NonNullable<EngineFrame["clubs"]>>();
+function standsOf(matchId: string) {
+  let c = STANDS.get(matchId);
+  if (!c) { const { us, them } = setupFor(matchId); STANDS.set(matchId, (c = { home: { shirt: us.shirt, trim: us.shorts }, away: { shirt: them.shirt, trim: them.shorts } })); }
+  return c;
+}
+
 export function dressFrame(f: EngineFrame, matchId: string, m: StoryMoment): EngineFrame {
   const setup = setupFor(matchId), plan = planFor(matchId, m.id), names = namesOf(plan);
   // the cage, his go; or his penalty, against your own keeper
@@ -34,7 +42,7 @@ export function dressFrame(f: EngineFrame, matchId: string, m: StoryMoment): Eng
   const wall = wallHeight(setup.ground), off = 0.13;
   const ball = f.ball && wall && f.ball.y < off && f.ball.z < wall ? { ...f.ball, y: off + (off - f.ball.y) * 0.6 } : f.ball;
   return {
-    ...f, figures: dressJoy(f, figures, joyMates(setup.ground, plan, names, figures)), ball,
+    ...f, clubs: standsOf(matchId), figures: dressJoy(f, figures, joyMates(setup.ground, plan, names, figures)), ball,
     keeper: f.keeper && { ...f.keeper, shirt: gk.shirt, shorts: gk.shorts },
     ...(runs.length ? { orders: { pickable: [], runs, relay: null, drag: null } } : {}),
   };

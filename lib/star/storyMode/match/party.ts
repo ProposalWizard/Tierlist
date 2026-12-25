@@ -1,0 +1,69 @@
+/**
+ * THE GOALS THAT MATTER, CELEBRATED. The performances, faces and camera cuts are the game's own goal celebrations
+ * (lib/star/cutscene/celebrations, untouched): this only says which goal of the story gets one, who is in it, and where.
+ * At the Rec it is the Rec of the talking scenes, moved so that the road, the parked cars and the goal are behind him.
+ */
+import { castMember, type ClubId } from "../cast";
+import { CELEBRATION_LIGHT, celebrationScene, type CelebrationId } from "../../cutscene/celebrations";
+import type { CareerContext, CastMember, CutsceneScript, MoodId, Track, Vec3 } from "../../cutscene/types";
+import { numberOf, setupFor } from "./teams";
+
+type Who = "you" | "marv" | "ellis" | "garrity";
+/** by "match.moment": which one, and who gets to him first. */
+const PARTY: Record<string, [CelebrationId, Who]> = {
+  "sunday.winner": ["long-slide", "you"],
+  "debut.last": ["big-landing", "garrity"],
+  "january.j3": ["long-slide", "garrity"],
+  "rec2.yourleft": ["long-slide", "marv"],
+  "april.r2": ["big-landing", "garrity"],
+  "semi.semileft": ["big-landing", "ellis"],
+  "semi2.semilast": ["long-slide", "garrity"],
+  "final1.f2": ["big-landing", "garrity"],
+  "lastmarv.m2": ["long-slide", "you"],
+  "lastpair.p3": ["long-slide", "marv"],
+  "lastother.o2": ["long-slide", "garrity"],
+  "lastalone.a2": ["long-slide", "garrity"],
+};
+export const hasParty = (matchId: string, momentId: string): boolean => `${matchId}.${momentId}` in PARTY;
+
+/** Where their corner flag stands at the Rec: he comes across from the goal by the road and ends in front of the camera, with the road behind him. */
+const REC_AT: [number, number] = [0.5, -8.8];
+/** The two on the touchline, in their place (metres of the scene's Rec, and which way they face). */
+const WATCH: [string, Vec3, number][] = [["len", [-9.6, 0, -0.4], 160], ["dad", [-11.2, 0, -0.3], 150]];
+
+const moved = (p: Vec3, [x, z]: [number, number]): Vec3 => [p[0] + x, p[1], p[2] + z];
+function move(t: Track, by: [number, number]): Track {
+  if (t.type === "travel") return { ...t, p: t.p.map(([x, z, ...r]) => [x + by[0], z + by[1], ...r]) };
+  if (t.type !== "camera" || !t.shot.rail) return t;
+  const w = t.shot.rail.with; // what rides along with him is measured from him already
+  return { ...t, shot: { ...t.shot, rail: { ...t.shot.rail, keys: t.shot.rail.keys.map((k) => ({ ...k, pos: w?.pos ? k.pos : moved(k.pos, by), look: w?.look ? k.look : moved(k.look, by) })) } } };
+}
+
+export interface Party { script: CutsceneScript; career: CareerContext; soft: boolean }
+
+export function partyFor(matchId: string, momentId: string, as: "you" | "marv" | "ellis", yours: number): Party | null {
+  const row = PARTY[`${matchId}.${momentId}`];
+  if (!row) return null;
+  const setup = setupFor(matchId), rec = setup.ground === "rec", club: ClubId = matchId === "rec2" ? "redlion" : rec ? "feathers" : "city";
+  const mood: MoodId = rec ? (setup.tod === "golden" ? "golden-hour" : "rain-day") : CELEBRATION_LIGHT[setup.tod];
+  const s = celebrationScene(row[0], { capacity: setup.ground === "national" ? 82000 : 12000, mood, away: setup.them.shirt, away2: setup.them.shorts, seed: 7 });
+  const by = rec ? REC_AT : ([0, 0] as [number, number]);
+  const shirt = (id: Who): CastMember["look"] => {
+    const n = id === "garrity" ? 8 : numberOf(id, matchId, yours);
+    const look = castMember(id, { id: "match", chapter: rec ? (matchId === "rec2" ? 6 : 1) : 5, place: rec ? "rec" : "pitch" }, { cloth: "kit", kit: { club, number: n }, on: undefined, colours: undefined }).look!;
+    return { ...look, back: true };
+  };
+  const cast = s.cast.map((c): CastMember => {
+    const at = c.mark as Vec3, who = c.id === "you" ? as : c.id === "mate1" ? row[1] : null;
+    return { ...c, mark: moved(at, by), ...(who ? { role: "teammate", look: shirt(who) } : {}) };
+  });
+  if (rec) for (const [id, at, yaw] of WATCH) cast.push({ ...castMember(id, { id: "match", chapter: 1, place: "rec" }), mark: at, face: yaw });
+  return {
+    soft: rec,
+    career: { player: { name: "Jamie", surname: "Rook", number: yours, hairStyle: "short" }, club: { name: setup.us.name, short: setup.us.name, shirt: setup.us.shirt, trim: setup.us.shorts } },
+    script: {
+      ...s, id: `story-party-${matchId}-${momentId}`, cast, tracks: s.tracks.map((t) => move(t, by)),
+      ...(rec ? { set: { location: "rec", mood, options: {} } } : {}),
+    },
+  };
+}
