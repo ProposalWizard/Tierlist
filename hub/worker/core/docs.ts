@@ -65,6 +65,8 @@ export const docRules = {
     c.db.run("UPDATE docs SET archivedAt=? WHERE id=?", a.on ? c.now : null, d.id); putAway(c, `page "${d.title}"`, a.on, d.videoId); c.touch("docs", "pages", "videos"); return { ok: true }; }),
   /** Brings an older version back. The text it replaces goes in the history, so this can always be undone. */
   "doc.restore": action(z.object({ id: zId, revId: zId }).strict(), {}, (c, a) => { const d = doc(c, a.id), r = c.t.docRevs.get(a.revId); if (!r || r.docId !== d.id) throw oops("gone", "That older version is gone."); return write(c, d, { body: r.body }, true); }),
+  /** Takes the older versions of a page or a script out for good: for words that should never have stood there. The page stays as it is now. */
+  "doc.forget": action(z.object({ id: zId }).strict(), { site: true, may: "own" }, (c, a) => { const d = doc(c, a.id), gone = c.count("SELECT count(*) n FROM docRevs WHERE docId=?", d.id); if (gone) { c.db.run("DELETE FROM docRevs WHERE docId=?", d.id); c.touch("docs"); } return { gone }; }),
   /** Two people changed the same words and the one asking gives way: their text goes in the history, and the page stays as it is. */
   "doc.aside": action(z.object({ id: zId, body: z.string().max(300_000) }).strict(), { site: true }, (c, a) => { const d = doc(c, a.id); return a.body === d.body || !a.body.trim() ? d : write(c, write(c, d, { body: a.body }, true), { body: d.body }, true); }),
   /** Gives a page to a video, or takes it back to the notebook. A video's own script stays with its video. */
