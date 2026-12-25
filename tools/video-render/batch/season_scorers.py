@@ -38,8 +38,9 @@ def sound(ev,out):
     def hat(d=.03):t=np.arange(int(d*sr))/sr;b,a=butter(2,7000/(sr/2),'high');return lfilter(b,a,rs.randn(len(t)))*np.exp(-t/.008)
     S=[0,2,4,7,9]
     for t in E['dates']:add(t,kick(),.30);add(t+E['per']/2,hat(),.10)
+    mxn=max(h['n'] for h in E['hits'])
     for h in E['hits']:
-        k=h['n']-1;f=392*2**((S[k%5]+12*(k//5))/12);add(h['t'],tone(f,.28),.20);add(h['t'],kick(),.22)
+        k=round((h['n']-1)*min(1,15/max(1,mxn-1)));f=392*2**((S[k%5]+12*(k//5))/12);add(h['t'],tone(f,.28),.20);add(h['t'],kick(),.22)
     b,a=butter(2,[500/(sr/2),4000/(sr/2)],'band')
     for t in E['swaps']:n=int(.32*sr);add(t,lfilter(b,a,rs.randn(n))*np.sin(np.pi*np.arange(n)/n),.12)
     t0=E['dur']-1.2
