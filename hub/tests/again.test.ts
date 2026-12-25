@@ -54,7 +54,7 @@ describe("when the hub can't know whether it is out", () => {
     down = true; x.s.start(); await x.s.must(helper, "post.words", { targetId: x.id, words: { caption: "Other" } }); x.w.judge.takesBack(x.p.id); return { ...x, answers: () => { down = false; } };
   }
   test("it keeps trying for an hour, and finds it when the platform answers", async () => {
-    const x = await late(); await x.w.time.on(20 * MIN); expect(x.told()).toEqual([expect.stringMatching(/ on It: this should not have gone out at 14:00, but the hub could not take the time off on YouTube .+ It may be public now, so look there\.$/)]);
+    const x = await late(); await x.w.time.on(20 * MIN); expect(x.told()).toEqual([expect.stringMatching(/ on It: it was changed after its time, 14:00, and the hub can't tell whether it was out by then .+ It may be public now, so look there\.$/)]);
     x.answers(); await x.w.time.on(10 * MIN); expect(x.target()).toEqual({ state: "done", error: null }); expect(await again(x)).toMatch(/^This video already went to It on /); expect(x.told()).toHaveLength(1); expect(x.w.judge.wrong).toEqual([]);
   });
   test("after that hour it is written on the post, and the hub asks before that video goes there again. It looks on for a day, without another word", async () => {
