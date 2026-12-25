@@ -67,7 +67,7 @@ const COLOUR = `
     // the lawn is thin and muddy where it meets the stones
     vec3 g = mix(mix(ca, cb, max(kb, 0.55 * smoothstep(0.04, 0.4, mk.b + mid * 0.5) * (1.0 - kc))), cd, kd);
     g = mix(g, cc, kc); gKc = kc;
-    float lvl = mk.g + mid * 0.34 + fine * 0.1 - kc * (h - 0.66) * 0.75;
+    float lvl = mk.g + mid * 0.34 + fine * 0.1 - kc * (max(h, 0.44) - 0.66) * 0.75;
     gPud = smoothstep(0.5, 0.57, lvl) * step(0.02, mk.g);
     float damp = smoothstep(0.2, 0.52, mk.g + mid * 0.4), stone = smoothstep(0.3, 0.66, h);
     gHard = max(kc * (0.12 + 0.88 * stone) * (0.62 + 0.9 * clamp(0.5 + mid * 1.6 + fine * 0.5, 0.0, 1.0)), max(kb * 0.42, kd * 0.3) * (1.0 - kc));
@@ -127,7 +127,7 @@ const MIRROR_FRAG = `
     vec4 mk = texture2D(rtM, (w - ruRect.xy) * ruRect.zw);
     float fine = texture2D(rtN, w * 0.61).r - 0.5, mid = texture2D(rtN, w * 0.23 + 0.31).g - 0.5, h = texture2D(rtC, w * ruSc.z).a;
     float kc = smoothstep(0.42, 0.56, mk.b + (mid * 0.5 + fine * 0.3) * 0.7 + (h - 0.66) * 0.6 * (1.0 - smoothstep(0.55, 0.97, mk.b)));
-    float pud = smoothstep(0.5, 0.57, mk.g + mid * 0.34 + fine * 0.1 - kc * (h - 0.66) * 0.75) * step(0.02, mk.g);
+    float pud = smoothstep(0.5, 0.57, mk.g + mid * 0.34 + fine * 0.1 - kc * (max(h, 0.44) - 0.66) * 0.75) * step(0.02, mk.g);
     float ct = clamp(-normalize(d).y, 0.0, 1.0), fr = 0.07 + 0.93 * pow(1.0 - ct, 3.6);
     // still water holds him well; wet stone only a breath of him, gone by the knee
     vec3 nw = inverseTransformDirection(normal, viewMatrix); nw.y = -nw.y; float edge = smoothstep(0.04, 0.42, abs(dot(nw, normalize(d)))); // his outline melts into the water

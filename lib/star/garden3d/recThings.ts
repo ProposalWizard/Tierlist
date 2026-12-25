@@ -22,10 +22,17 @@ export const SPOTS = {
   goal: { x: -5.25, z: 10.7, w: 2.4, h: 1.5, d: 0.9 },
   ball: { x: -0.98, z: 12.98 },
 };
+/** Flower beds [middle x, z, wide, deep, how many plants]; pots by the path [x, z, size]; shrubs and clumps [plant, x, z, wide, high]. */
+export const BEDS: [number, number, number, number, number][] = [[-2.02, 12.5, 0.62, 3.0, 15], [2.02, 14.9, 0.7, 2.6, 14], [2.0, 9.9, 0.5, 1.7, 8], [-1.98, 6.5, 0.5, 1.7, 8], [1.98, 4.2, 0.6, 2.4, 11], [-1.98, 2.3, 0.6, 2.2, 10], [4.1, 0.35, 1.2, 0.5, 7], [-4.1, -0.2, 1.2, 0.45, 6], [6.6, 4.3, 0.7, 2.0, 8], [-18.0, 14.6, 0.9, 5.0, 12], [18.0, 14.6, 0.9, 5.0, 12], [-3.4, -8.2, 1.6, 0.4, 7], [3.4, -8.2, 1.6, 0.4, 7]];
+export const POTS: [number, number, number][] = [[1.66, 10.7, 1], [1.95, 11.05, 0.72], [-1.72, 11.1, 0.85], [-1.6, 2.6, 0.9]];
+export const CLUMPS: [GrowName, number, number, number, number][] = [["shrub", 2.55, 14.75, 1.5, 0.98], ["lavender", 1.95, 15.75, 0.72, 0.56], ["lavender", 1.92, 14.2, 0.66, 0.5], ["fern", 2.05, 16.9, 0.8, 0.62], ["shrub", -2.5, 15.2, 1.4, 0.9], ["fern", -1.95, 14.0, 0.8, 0.6], ["lavender", -1.95, 13.4, 0.62, 0.5], ["daisy", -1.85, 12.4, 0.6, 0.4], ["shrub", 3.7, 0.75, 1.05, 0.72], ["lavender", 1.9, 4.45, 0.7, 0.54], ["fern", -1.95, 1.55, 0.8, 0.62], ["shrub", -6.6, -7.9, 1.6, 1.1], ["fern", -5.6, -8.4, 0.9, 0.7], ["shrub", 7.4, -8.6, 1.5, 1.05], ["lavender", 6.9, 4.9, 0.8, 0.55], ["shrub", 16.6, 3.0, 1.6, 1.3], ["shrub", 16.8, 9.0, 1.3, 1.0]];
 /** Where you cannot walk: boxes [x0, x1, z0, z1] and circles [x, z, r]. */
 export const SOLIDS: { boxes: [number, number, number, number][]; circles: [number, number, number][] } = {
-  boxes: [[-6.0, -3.5, 0.65, 2.75], [-2.8, -2.05, 7.45, 9.25], [-6.3, -5.2, 9.4, 12.0], [2.15, 3.45, 7.0, 9.6]],
-  circles: [[-2.0, 4.62, 0.16], [-6.05, 3.95, 0.16], [-3.0, 1.1, 0.4], [-3.0, 0.4, 0.4], [2.75, 5.5, 0.55]],
+  boxes: [[-6.0, -3.5, 0.65, 2.75], [-2.8, -2.05, 7.45, 9.25], [-6.3, -5.2, 9.4, 12.0], [2.15, 3.45, 7.0, 9.6], [1.82, 2.1, 12.3, 13.8],
+    ...BEDS.map(([x, z, w, d]): [number, number, number, number] => [x - w / 2 + 0.06, x + w / 2 - 0.06, z - d / 2, z + d / 2])],
+  circles: [[-2.0, 4.62, 0.16], [-6.05, 3.95, 0.16], [-3.0, 1.1, 0.4], [-3.0, 0.4, 0.4], [2.75, 5.5, 0.55],
+    // the lanterns, with room for the ball under his arm; pots and shrubs
+    ...[-7.2, 6, 13].flatMap((z): [number, number, number][] => [[-1.65, z, 0.32], [1.65, z, 0.32]]), ...POTS.map(([x, z, k]): [number, number, number] => [x, z, 0.24 * k]), ...CLUMPS.map(([, x, z, w]): [number, number, number] => [x, z, Math.min(0.44, w * 0.3)])],
 };
 
 export interface ThingBags { paint: PaintBag; soft: PaintBag; green: Bag; marks: Decals }
@@ -37,7 +44,7 @@ export function recThings(b: ThingBags, L: RecLook, kit: { shirt: string; trim: 
   const B = SPOTS.bench; bench(P, { at: [B.x, 0, B.z], rot: [0, B.yaw, 0] }, { wood: "#66503a", iron: "#2a2e2c", w: 1.75 }); blob(B.x, B.z, 0.95, 2.1, 0.6, B.yaw - Math.PI / 2);
   // his boots under it, and one that never made it that far
   boot(P, -2.0, 0, 9.02, 1.9, 0, "#d8d8d4", kit.shirt, true); boot(P, -2.12, 0, 9.24, 1.55, 0, "#d8d8d4", kit.shirt, true); blob(-2.06, 9.13, 0.42, 0.5, 0.5);
-  boot(P, 0.94, 0.045, 11.9, 0.75, 1.45, "#d8d8d4", kit.shirt); blob(0.94, 11.9, 0.4, 0.3, 0.55);
+  boot(P, 1.5, 0.045, 11.75, 0.75, 1.45, "#d8d8d4", kit.shirt); blob(1.5, 11.75, 0.4, 0.3, 0.55);
   // ── the ball, where it rolled to: the edge of the big puddle ──
   const q = SPOTS.ball; P.add(footballGeo(P.T, 14, 9), "#ffffff", { at: [q.x, 0.108, q.z], rot: [0.5, 0.7, 0.3] }, { cell: true }); blob(q.x, q.z, 0.4, 0.36, 0.8);
   for (const [x, z, a] of [[-5.55, 10.1, 1.1], [-4.7, 11.5, 2.2]] as [number, number, number][]) { P.add(footballGeo(P.T, 10, 7), "#ffffff", { at: [x, 0.1, z], rot: [a, a * 2, 0] }, { cell: true }); blob(x, z, 0.36, 0.34, 0.7); }
@@ -52,7 +59,7 @@ export function recThings(b: ThingBags, L: RecLook, kit: { shirt: string; trim: 
   // his bike against the lantern
   bike(P, 1.95, 13.05, 0.1, mixHex(kit.shirt, "#1c1f22", 0.25)); blob(1.93, 13.05, 0.5, 1.8, 0.5);
   // pots by the path
-  for (const [x, z, s] of [[1.66, 10.7, 1], [1.95, 11.05, 0.72], [-1.72, 11.1, 0.85], [-1.6, 2.6, 0.9]] as [number, number, number][]) { pot(P, x, z, s); blob(x, z, 0.62 * s, 0.62 * s, 0.6); shrub(b.green, r() < 0.5 ? "lavender" : "fern", x, 0.3 * s, z, 0.62 * s, 0.5 * s, r() * 3, L.season === "winter" ? "#8f8b6c" : "#ffffff"); }
+  for (const [x, z, s] of POTS) { pot(P, x, z, s); blob(x, z, 0.62 * s, 0.62 * s, 0.6); shrub(b.green, r() < 0.5 ? "lavender" : "fern", x, 0.3 * s, z, 0.62 * s, 0.5 * s, r() * 3, L.season === "winter" ? "#8f8b6c" : "#ffffff"); }
   // the pole outside the back fence, and its wires out over everything
   pole(P, L.fog.color);
   if (L.weather === "sun") brolly(P, kit, blob); // shut and stood against the bench till the next shower
@@ -186,10 +193,9 @@ function greens(b: ThingBags, L: RecLook, low: boolean) {
   for (let i = 0; i < 120 * less; i++) { const x = -18 + r() * 36, z = -8 + r() * 26; if (Math.abs(x) < 1.8 || (x < -6 && z > 0.5 && z < 12.8) || (x > 5.3 && z > 9) || (x > 7 && x < 12 && z > -0.8 && z < 5.4) || Math.hypot(x, z + 2.2) < 4.4) continue; const h = 0.09 + r() * 0.13; shrub(G, T3[Math.floor(r() * 3)], x, -0.01, z, h * 1.5, h, r() * 3, tint(), false); }
   // borders: a few shrubs, lavender, ferns, in clumps with gaps you can see through
   const S = L.shrubs, faded = L.season === "winter" ? "#8f8b6c" : L.season === "autumn" ? "#c2b594" : "#ffffff", clump = (n: GrowName, x: number, z: number, w: number, h: number) => { shrub(G, n, x, -0.03, z, w, h, r() * 3, n === "shrub" ? S[Math.floor(r() * S.length)] : n === "fern" ? "#ffffff" : faded); b.marks.floor("blob", x, z, w * 0.95, w * 0.8, "#10140c", 0.5, 0, 0.011); };
-  for (const [n, x, z, w, h] of [["shrub", 2.55, 14.75, 1.5, 0.98], ["lavender", 1.95, 15.75, 0.72, 0.56], ["lavender", 1.92, 14.2, 0.66, 0.5], ["fern", 2.05, 16.9, 0.8, 0.62], ["shrub", -2.5, 15.2, 1.4, 0.9], ["fern", -1.95, 14.0, 0.8, 0.6], ["lavender", -1.95, 13.4, 0.62, 0.5], ["daisy", -1.85, 12.4, 0.6, 0.4], ["shrub", 2.3, 1.0 - 0.35, 1.05, 0.72], ["lavender", 1.9, 4.45, 0.7, 0.54], ["fern", -1.95, 1.55, 0.8, 0.62], ["shrub", -6.6, -7.9, 1.6, 1.1], ["fern", -5.6, -8.4, 0.9, 0.7], ["shrub", 7.4, -8.6, 1.5, 1.05], ["lavender", 6.9, 4.9, 0.8, 0.55], ["shrub", 16.6, 3.0, 1.6, 1.3], ["shrub", 16.8, 9.0, 1.3, 1.0]] as [GrowName, number, number, number, number][]) clump(n, x, z, w, h);
+  for (const [n, x, z, w, h] of CLUMPS) clump(n, x, z, w, h);
   // flower beds down both sides of the path, by the back door and under the shop's windows: red, gold and purple in drifts
-  const beds: [number, number, number, number, number][] = [[-2.02, 12.5, 0.62, 3.0, 15], [2.02, 14.9, 0.7, 2.6, 14], [2.0, 9.9, 0.5, 1.7, 8], [-1.98, 6.5, 0.5, 1.7, 8], [1.98, 4.2, 0.6, 2.4, 11], [-1.98, 2.3, 0.6, 2.2, 10], [2.7, 0.2, 2.0, 0.5, 8], [-3.1, -0.4, 1.4, 0.45, 6], [6.6, 4.3, 0.7, 2.0, 8], [-18.0, 14.6, 0.9, 5.0, 12], [18.0, 14.6, 0.9, 5.0, 12], [-3.4, -8.2, 1.6, 0.4, 7], [3.4, -8.2, 1.6, 0.4, 7]];
-  if (L.flowers) for (const [x, z, w, d, n] of beds) {
+  if (L.flowers) for (const [x, z, w, d, n] of BEDS) {
     b.marks.floor("blob", x, z, w * 1.7, d * 1.35, "#2a1c10", 0.72, 0, 0.0105);
     const first = Math.floor(r() * 3), many = Math.round(n * L.flowers * (low ? 0.6 : 1)), long = d > w;
     for (let i = 0; i < many; i++) { const t = (i + r() * 0.8) / many, u = jit(0.8), px = long ? x + u * w : x - w / 2 + t * w, pz = long ? z - d / 2 + t * d : z + u * d, h = 0.3 + r() * 0.2; shrub(G, (["red", "gold", "purple"] as GrowName[])[(first + Math.floor(t * 3.2 + r() * 0.5)) % 3], px, -0.03, pz, h * 1.15, h, r() * 3, tone("#ffffff", -r() * 0.1)); }

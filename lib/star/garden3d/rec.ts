@@ -14,7 +14,7 @@ import type { BushAt, TreeAt } from "./plantZones";
 import { foldCloth } from "./recCloth";
 import { joinPlain } from "./recJoin";
 import { dropInside, thinShadow } from "./recThin";
-import { PLACE_START, recPlace, type Place } from "./recPlaces";
+import { PLACE_START, placeSolids, recPlace, type Place } from "./recPlaces";
 import { clearedRects, inRect } from "./levelLayout";
 import { recGround, type RecGround } from "./recGround";
 import { recLook, type RecLook, type RecTime, type RecWeather } from "./recLook";
@@ -46,6 +46,8 @@ export interface RecGarden {
   /** The team-mates on the bench: fewer triangles while you are not next to them. */
   mates(roots: { root: any }[]): void;
   solids: typeof SOLIDS;
+  /** The same out in the level's own place. */
+  westSolids: [number, number, number, number][];
   /** Where you stand when you come out from Home (absent: the gate). */
   start?: { x: number; z: number; yaw: number };
   update(t: number, dt: number, seen: (x: number, y: number, z: number, r: number) => boolean): void;
@@ -109,7 +111,7 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
   };
   return {
     wear: (w) => (hoodie = w.set.id === "hoodie") === false ? w : { ...w, set: { ...w.set, colours: (k: any) => ({ ...w.set.colours(k), main: mixHex(o.kit.shirt, "#2a2028", 0.52), trousers: "#27324c" }) } },
-    look: L, group, solids: SOLIDS, start: PLACE_START[level], fence: "#94744e", post: "#6b5238",
+    look: L, group, solids: SOLIDS, westSolids: placeSolids(level), start: PLACE_START[level], fence: "#94744e", post: "#6b5238",
     glow: { shop: 0.06 + 0.66 * L.lit.window, lamp: 0.15 + 1.4 * L.lit.lamp, up: 0.62 * L.lit.window },
     sky: { top: L.sky.top, mid: L.sky.mid, low: L.sky.low, fog: L.fog.color, sun: L.sun.color, sunI: L.sun.intensity, hemi: L.hemi, exp: L.exposure, dir: L.sun.dir, env: L.env, hill: L.sky.low },
 

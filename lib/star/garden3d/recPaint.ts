@@ -132,7 +132,7 @@ export function groundMap(S = 1024): Bytes {
     // round the gazebo and the table
     p(7.2, 2.2, 0.8, 1.3, 0.62); p(6.6, -1.4, 1.3, 0.8, 0.6); p(6.6, -5.0, 1.2, 0.7, 0.55);
   });
-  layer(1, (g) => { for (const p of PUDDLES) { patch(g, X(p.x), Z(p.z), p.rx * M, p.rz * M, p.k ?? 0.86, 0.34, p.turn ?? 0); patch(g, X(p.x + p.rx * 0.55), Z(p.z + p.rz * 0.4), p.rx * 0.6 * M, p.rz * 0.6 * M, 0.6, 0.3); } });
+  layer(1, (g) => { for (const p of PUDDLES) { patch(g, X(p.x), Z(p.z), p.rx * M, p.rz * M, p.k ?? 0.96, 0.4, p.turn ?? 0); patch(g, X(p.x + p.rx * 0.55), Z(p.z + p.rz * 0.4), p.rx * 0.6 * M, p.rz * 0.6 * M, 0.6, 0.3); } });
   layer(2, (g) => {
     // the way in from the gate to the shop, its sides eaten by the grass; the court round the fountain and in front of the shop
     soft(g, -1.36, -10, 1.36, 20); soft(g, -4.25, -11, 4.25, -2.5); soft(g, -2.75, -5, 2.75, 0.55); soft(g, -7.2, -6.75, 0, -4.85); soft(g, 0, 1.3, 7.15, 3.1);
@@ -180,7 +180,7 @@ export function puddleSky(L: RecLook): HTMLCanvasElement {
     // the same kind of cloud as overhead, lit along its top: water with nothing in it is a flat pale patch
     const N = noiseCanvas(128, 5).getContext("2d")!.getImageData(0, 0, 128, 128).data, at = (x: number, y: number, c: number) => { const fx = Math.floor(x), fy = Math.floor(y), tx = x - fx, ty = y - fy, q = (i: number, j: number) => N[((((j % 128) + 128) % 128) * 128 + (((i % 128) + 128) % 128)) * 4 + c] / 255; return (q(fx, fy) * (1 - tx) + q(fx + 1, fy) * tx) * (1 - ty) + (q(fx, fy + 1) * (1 - tx) + q(fx + 1, fy + 1) * tx) * ty; };
     const n = (x: number, y: number) => at(x / 2, y * 0.9, 2) * 0.62 + at(x, y * 1.9 + 31, 1) * 0.38, d = g.getImageData(0, 0, 512, 128), q = d.data, lo = 0.62 - L.sky.cover * 0.2, C = [hex(L.sky.light), hex(L.sky.dark)].map((h) => h.split(",").map(Number));
-    for (let y = 0; y < 116; y++) for (let x = 0; x < 512; x++) { const v = n(x, y), k = Math.max(0, Math.min(1, (v - lo) / 0.13)) * L.sky.solid, u = Math.max(0, Math.min(1, 0.55 + (v - n(x, y - 5)) * 5)), i = (y * 512 + x) * 4; for (let c = 0; c < 3; c++) q[i + c] = q[i + c] * (1 - k) + (C[1][c] * (1 - u) + C[0][c] * u) * k; }
+    for (let y = 0; y < 116; y++) for (let x = 0; x < 512; x++) { const v = n(x, y), k = Math.max(0, Math.min(1, (v - lo) / 0.13)) * L.sky.solid * Math.max(0.12, Math.min(1, (104 - y) / 46)), u = Math.max(0, Math.min(1, 0.55 + (v - n(x, y - 5)) * 5)), i = (y * 512 + x) * 4; for (let c = 0; c < 3; c++) q[i + c] = q[i + c] * (1 - k) + (C[1][c] * (1 - u) + C[0][c] * u) * k; }
     g.putImageData(d, 0, 0);
     g.fillStyle = dark;
     for (let d = -180; d < 180; d += 3) { const t = 0.1 + 0.07 * Math.sin(d * 0.19) + 0.05 * Math.sin(d * 0.53 + 1) + r() * 0.03; g.fillRect(X(d) - 1, Y(t), 6, 128 - Y(t)); }

@@ -24,6 +24,18 @@ export const PLACE_START: Record<number, { x: number; z: number; yaw: number }> 
   4: { x: -49.0, z: -1.8, yaw: Math.atan2(-15, -21) },
   5: { x: -50.2, z: 13.4, yaw: Math.PI + 0.07 },
 };
+const POLES3: [number, number][] = [[FIELD[1] - 1.2, -6.4], [-54.5, -12.6], [-61.5, -17.6], [-71, -18.8], [-81, -18.8]];
+const BULBS5: [number, number][][] = [[[-47.3, 10.4], [-47.2, 5.6], [-47.2, 0.9], [-47.2, -5.4], [-47.3, -10], [-47.8, -14.8]], [[-60.4, 8.7], [-56.3, 3.6], [-55.8, -1.6], [-57.2, -6.4], [-58, -17.4]]];
+/** Where you cannot walk out there, [x0, x1, z0, z1] (on foot; the horse keeps its own). */
+export function placeSolids(level: number): [number, number, number, number][] {
+  if (level < 2) return [];
+  const at = (x: number, z: number, r: number): [number, number, number, number] => [x - r, x + r, z - r, z + r], cx = (BARN.x0 + BARN.x1) / 2, out = [cx - 4.1, cx + 1.75, cx + 4.05].map((x) => at(x, BARN.z1 + 0.52, 0.33));
+  out.push(at(-28.7, -3.3, 0.55), at(-33.35, -6.7, 0.3), at(-32.95, -5.8, 0.4), at(-28.1, -5.6, 0.2));
+  if (level === 3) out.push(...POLES3.map(([x, z]) => at(x, z, 0.12)), [-81, -56, -19.8, -17.8]);
+  if (level === 4) out.push([-69, -57, -19.9, -18.6]);
+  if (level >= 5) out.push(...BULBS5.flat().map(([x, z]) => at(x, z, 0.12)), at(-52.6, -17.6, 1.9), [-55.6, -49.5, -16, -14.3]);
+  return out;
+}
 export interface PlaceBags { paint: PaintBag; soft: PaintBag; green: Bag; marks: Decals; town: { brick: Bag; slate: Bag; paint: PaintBag } }
 export interface Place { movers: any[]; update(t: number, dt: number, seen: (x: number, y: number, z: number, r: number) => boolean, you: { x: number; z: number } | null): void; dispose(): void }
 
@@ -139,7 +151,7 @@ export function recPlace(T: any, kit: any, level: number, L: RecLook, c: { shirt
     // a smaller one beside it, and the ice cream van's roof… the judges' box on legs
     P.box(2.6, 1.9, 1.9, -88.5, 3.0, -23.6, white, { shade: [0.85, 1] }); P.add(new P.T.ConeGeometry(2.1, 1.1, 4), c.shirt, { at: [-88.5, 4.5, -23.6], rot: [0, Math.PI / 4, 0] }); P.box(2.0, 0.9, 0.06, -88.5, 3.2, -22.62, "#3c4a52"); for (const s of [-1, 1]) P.box(0.14, 2.1, 0.14, -88.5 + s * 1.1, 1.05, -22.8, white);
     // bunting on white poles, from the field gate round to the marquee
-    const pole: [number, number][] = [[E - 1.2, -6.4], [-54.5, -12.6], [-61.5, -17.6], [-71, -18.8], [-81, -18.8]]; pole.forEach(([x, z]) => { P.rod([x, 0, z], [x, 3.3, z], 0.045, white, 6); P.add(new P.T.SphereGeometry(0.09, 7, 5), gold, { at: [x, 3.36, z] }); blob(x, z, 0.5, 0.5, 0.7); }); for (let i = 0; i + 1 < pole.length; i++) bunting(S, [pole[i][0], 3.2, pole[i][1]], [pole[i + 1][0], 3.2, pole[i + 1][1]], 0.45, [c.shirt, gold, "#2f7fc4", white, "#3f9a4a"], 0.34);
+    const pole = POLES3; pole.forEach(([x, z]) => { P.rod([x, 0, z], [x, 3.3, z], 0.045, white, 6); P.add(new P.T.SphereGeometry(0.09, 7, 5), gold, { at: [x, 3.36, z] }); blob(x, z, 0.5, 0.5, 0.7); }); for (let i = 0; i + 1 < pole.length; i++) bunting(S, [pole[i][0], 3.2, pole[i][1]], [pole[i + 1][0], 3.2, pole[i + 1][1]], 0.45, [c.shirt, gold, "#2f7fc4", white, "#3f9a4a"], 0.34);
     // straw bales to sit on along the rope, flowers at every jump's feet
     for (let i = 0; i < 7; i++) { const x = -58 - i * 3.1, z = -19.1 + Math.sin(i) * 0.3; P.box(1.15, 0.5, 0.55, x, 0.25, z, i % 2 ? "#d9b050" : "#cfa446", { rot: [0, Math.sin(i * 2) * 0.2, 0], shade: [0.65, 1.05] }); blob(x, z, 1.7, 1.1, 0.65); }
     for (const [x, z] of [[-62, -10.8], [-62, -6.7], [-68, 3.7], [-68, 7.8], [-74, -10.8], [-74, -6.7]]) { P.box(0.9, 0.26, 0.4, x + 0.75, 0.13, z, "#fdfaf0"); blob(x + 0.75, z, 1.5, 0.9, 0.6); for (const n2 of ["red", "gold", "purple"] as const) shrub(b.green, n2, x + 0.5 + r() * 0.5, 0.2, z + (r() - 0.5) * 0.15, 0.6, 0.55, r() * 3, "#ffffff"); }
@@ -190,7 +202,7 @@ export function recPlace(T: any, kit: any, level: number, L: RecLook, c: { shirt
     for (const [x, y, z, R, k, a] of [[-79, 20, -78, 4.6, 0.12, 0], [-40, 26, -92, 4.8, 0.2, 1], [-62, 32, -118, 5.0, 0.32, 2], [-96, 24, -66, 4.4, 0.18, 3], [-24, 24, -112, 4.8, 0.34, 4]]) balloon(b.town.paint, x, y, z, R, [["#e0512f", "#ffe0a0", "#2f6fa8"], ["#2f8f8a", "#fff0c8", "#e2a02c"], ["#c23a6a", "#ffd9a0", "#5a3a8a"], [c.shirt, "#ffe9b8", "#2f3a6a"], ["#7a4ab0", "#ffd070", "#e0512f"]][a], 12, 8, L.fog.color, k);
     // bulbs on wires: from the field gate along both sides to the balloon
     const line = (pts: [number, number][]) => { pts.forEach(([x, z]) => { P.rod([x, 0, z], [x, 3.1, z], 0.05, "#4a3424", 6); blob(x, z, 0.5, 0.5, 0.7); }); for (let i = 0; i + 1 < pts.length; i++) { const [ax, az] = pts[i], [ex, ez] = pts[i + 1], n = Math.round(Math.hypot(ex - ax, ez - az) / 0.62), at = (k: number): P3 => [ax + (ex - ax) * k, 3.02 - 1.9 * k * (1 - k), az + (ez - az) * k]; for (let q = 0; q < 8; q++) P.rod(at(q / 8), at((q + 1) / 8), 0.009, "#2a221c", 3); for (let q = 1; q < n; q++) { const p = at(q / n); P.add(new T.IcosahedronGeometry(0.062, 1), q % 4 === 0 ? "#ff9a5a" : "#ffe2a0", { at: [p[0], p[1] - 0.07, p[2]] }, { lit: LIT.bulb }); } } };
-    line([[-47.3, 10.4], [-47.2, 5.6], [-47.2, 0.9], [-47.2, -5.4], [-47.3, -10], [-47.8, -14.8]]); line([[-60.4, 8.7], [-56.3, 3.6], [-55.8, -1.6], [-57.2, -6.4], [-58, -17.4]]);
+    for (const l of BULBS5) line(l);
     for (const [x, z] of [[-48.4, -7.2], [-48.6, -10.4], [-54.6, -7.4], [-55, -10.8]]) { P.box(0.2, 0.3, 0.2, x, 0.17, z, "#ff9a30", { lit: LIT.bulb }); P.box(0.25, 0.04, 0.25, x, 0.34, z, "#2b2724"); P.box(0.25, 0.04, 0.25, x, 0.02, z, "#2b2724"); }
     const gl = new Glows(T, 12); for (const [x, y, z, s, k] of [[-48.4, 0.3, -7.2, 0.9, 0.4], [-48.6, 0.3, -10.4, 0.9, 0.4], [-54.6, 0.3, -7.4, 0.9, 0.4], [-55, 0.3, -10.8, 0.9, 0.4]] as number[][]) gl.add([x, y, z], s, "#ffb45a", k); const fl = gl.add([bx, hot.top + 2.1, bz], 3.2, "#ff9a3a", 0.7); gl.flush(); movers.push(gl.mesh); own.push(gl);
     // the ones going up next, and the one on the ropes

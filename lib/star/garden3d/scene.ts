@@ -891,7 +891,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   // ── Garden levels: the new areas west of the garden (./levelZones.ts; level 1 builds nothing) ──
   const ext: LevelZones | null = gLevel >= 2 && opts.levels
     ? await (await import("./levelZones")).buildLevelZones({
-      THREE, scene, container, tier, load, SkeletonUtils, mergeGeometries, plantStyle: treeStyle, cardMaterial: cardMat, blobTex: blobT, night, dbg, ground: !rec,
+      THREE, scene, container, tier, load, SkeletonUtils, mergeGeometries, plantStyle: treeStyle, cardMaterial: cardMat, blobTex: blobT, night, dbg, ground: !rec, extraSolids: rec?.westSolids,
       wallTop: data.tier >= 3 ? 1.85 : data.tier >= 1 ? 1.9 : 1.6,
     }, opts.levels, { onRide: (r) => cb.onRide?.(r), onHouse: cb.onHouseDoor ? () => { if (!doorFired) { doorFired = true; cb.onHouseDoor!(); } } : undefined })
     : null;

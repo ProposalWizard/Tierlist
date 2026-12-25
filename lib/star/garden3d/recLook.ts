@@ -75,7 +75,7 @@ type Weather = Omit<RecLook, keyof Season | "balloon"> & { balloon?: number };
 /** Just after the rain, the sun out: low, warm, from one side; the shade is blue from the sky, so nothing in it is grey. */
 const SUN: Weather = {
   weather: "sun", time: "day", rain: 0, wind: [1.1, 0.6], wet: 0.28, stone: [1.66, 1.6, 1.5], warm: [0.24, 0.13, 0.02], deep: 0.74, rich: 1.35,
-  sky: { top: "#2a68b4", mid: "#5596d2", low: "#a9cbe2", dark: "#93a9c4", light: "#ffffff", cover: 0.76, solid: 0.97, drift: 0.004, glow: "#ffe2b0", glowK: 0.25 },
+  sky: { pool: "#4c97de", top: "#2a68b4", mid: "#5596d2", low: "#a9cbe2", dark: "#93a9c4", light: "#ffffff", cover: 0.76, solid: 0.97, drift: 0.004, glow: "#ffe2b0", glowK: 0.25 },
   fog: { color: "#a9c8de", near: 24, far: 240 },
   sun: { color: "#ffd9a2", intensity: 3.9, dir: [0.86, 0.43, 0.22] }, hemi: ["#9cc4f8", "#6a7040", 0.62], shadow: 1,
   lit: { window: 0.1, shed: 0.35, lamp: 0 }, env: 0.24, exposure: 0.95, lut: 0.15,
@@ -121,7 +121,7 @@ const PLACES: Record<number, Weather> = {
     lit: { window: 0.85, shed: 0.9, lamp: 0.75 }, env: 0.24, exposure: 0.95 },
   // a breezy noon: the deepest blue of the four, white clouds going over, short shadows
   3: { ...SUN, wet: 0.06, wind: [2.6, 1.0], stone: [1.5, 1.46, 1.38], warm: [0.14, 0.09, 0.02], deep: 0.7,
-    sky: { top: "#1668cc", mid: "#3f95e6", low: "#a9d6f4", dark: "#a9cbea", light: "#ffffff", cover: 0.58, solid: 1, drift: 0.012, glow: "#fff2cc", glowK: 0.15 },
+    sky: { pool: "#3f95e6", top: "#1668cc", mid: "#3f95e6", low: "#a9d6f4", dark: "#a9cbea", light: "#ffffff", cover: 0.58, solid: 1, drift: 0.012, glow: "#fff2cc", glowK: 0.15 },
     fog: { color: "#a8d2ee", near: 45, far: 340 }, sun: { color: "#fff0cc", intensity: 3.9, dir: [0.5, 0.78, 0.4] }, hemi: ["#a4d0ff", "#6f8a3c", 0.7],
     lit: { window: 0.05, shed: 0.2, lamp: 0 }, env: 0.24, exposure: 0.95 },
   // the last gold of the day, from the far end of the track

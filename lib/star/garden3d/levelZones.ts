@@ -68,6 +68,8 @@ export interface ZoneDeps {
   blobTex: any;
   night: boolean;
   dbg: URLSearchParams;
+  /** More places you cannot walk (./recPlaces.ts: tubs, posts, the basket, people at the rope). */
+  extraSolids?: Rect[];
   /** False: the ground out here is already painted (./recGround.ts). */
   ground?: boolean;
   /** The garden wall's height (m): what it hides from out in the new areas. */
@@ -512,7 +514,7 @@ export async function buildLevelZones(d: ZoneDeps, opt: GardenLevelsOpt, cb: Zon
 
   // ── Collision and the camera's room ──
   const walk = walkRects(level);
-  const solids = [...solidBoxes(level), ...jumpBoxes(level)];
+  const solids = [...solidBoxes(level), ...jumpBoxes(level), ...(d.extraSolids ?? [])];
   const rideR = rideRects(level);
   const rideSolids = solidBoxes(level);
   const camRects: Rect[] = [...walkRects(level, -0.6), [WEST_GATE.x - 0.5, WEST_GATE.x + 0.5, -18, 18]];
