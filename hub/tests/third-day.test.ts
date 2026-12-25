@@ -35,3 +35,27 @@ describe("one version is named wherever a post waits for a yes", () => {
   });
   it("a bot that can't change posts is told who can put it in", async () => { const p = await waiting(); expect((await say(maker, "open", { what: p.id })).split("\n")[1]).toBe(`${A_YES.split(" To send")[0]} Mikey can put that one in on the site first: ${SITE}/knowitball/video/${f.videos[0]}?tab=post`); });
 });
+
+describe("what the results always say: the posts themselves", () => {
+  const out = (i: number, views: number | null, o: { account?: string; videoId?: string; days?: number } = {}) => { const x = f.r.as(H(), "post.log", { accountId: o.account ?? f.acc.yt.id, title: `Real Madrid ${2010 + i} Where Are They Now`, kind: "short", at: d.clock.now - (o.days ?? i + 1) * DAY + HOUR, ...(o.videoId ? { videoId: o.videoId } : {}) }); if (views != null) f.r.as(H(), "published.numbers", { id: x.id, views }); return x; };
+  const list = (t: string) => t.slice(t.indexOf("\nPosts, most views first:\n") + 26).split("\n").filter((l) => l.startsWith("- "));
+  it("\"how did this week do\", also while it is too early to compare anything", async () => {
+    const a = out(1, 8_900), b = out(2, 35_700), c = out(3, null), v = out(4, 31_800, { videoId: f.videos[0]!, account: f.acc.tt.id }); f.r.answers.forget(); const t = await say(me, "results", { days: 7 }); expect(t).toContain("\nFinding: Too early to say: 4 posts so far.");
+    expect(t).toMatch(new RegExp(`\\nPosts, most views first:\\n- 35,700 views: short "Real Madrid 2012 Where Are They Now" \\(${b.id}\\), YouTube, Fri 25 Dec\\n- 31,800 views: short 001 "[^"]+", Knowitball \\(TikTok\\), Wed 23 Dec\\n- 8,900 views: short "Real Madrid 2011 Where Are They Now" \\(${a.id}\\), YouTube, Sat 26 Dec\\n- no numbers yet: short "Real Madrid 2013 Where Are They Now" \\(${c.id}\\), YouTube, Thu 24 Dec\\n`)); void v;
+    // Nothing can be compared, so there is no "x" to explain and nothing to keep or rethink.
+    for (const x of ["times normal: a post against", "Keep doing", "Rethink", "Never tried", "Hook by format", "Newest posts"]) expect(t).not.toContain(x); expect(await say(me, "results", { accounts: ["youtube"], days: 7 })).toContain("\nPosts, most views first:\n- 35,700 views: ");
+  });
+  it("at most ten of them, five in the short answer, and how many more there are", async () => {
+    for (let i = 0; i < 14; i++) out(i, 1_000 + i * 100, { days: (i % 6) + 1 }); f.r.answers.forget(); const t = list(await say(me, "results", { days: 7 })), s = await say(me, "results", { days: 7, short: true }); expect(t.slice(0, 11).map((l) => /^- ([\d,]+) views/.exec(l)?.[1] ?? l)).toEqual(["2,300", "2,200", "2,100", "2,000", "1,900", "1,800", "1,700", "1,600", "1,500", "1,400", "- and 4 more"]); expect(list(s).at(-1)).toBe("- and 9 more"); expect(list(s)).toHaveLength(6); expect(s.length).toBeLessThan(1_000);
+  });
+  it("says how many posts nobody has sorted, instead of a job that reads like a finding", async () => {
+    for (let i = 0; i < 9; i++) out(i, 1_000 + i * 10, { account: i % 2 ? f.acc.yt.id : f.acc.tt.id, days: 8 + i }); for (let i = 0; i < 9; i++) out(i, 2_000 + i * 10, { days: 9 + i }); f.r.answers.forget(); for (const o of [{}, { short: true }]) { const t = await say(me, "results", o); expect(t).not.toContain("Say what each post is"); expect(t).toMatch(/None of the 18 posts has a hook, series or audience yet, so kinds of videos can't be compared\./); }
+    const x = f.r.as(H(), "video.create", { title: "Last To Win: 2006", series: "Last To Win" }); for (let i = 0; i < 4; i++) f.r.as(H(), "published.match", { id: out(20 + i, 9_000, { days: 10 + i }).id, videoId: x.id }); f.r.answers.forget(); const s = await say(me, "results", { short: true }); expect(s).toContain("18 of 22 posts have no hook, series or audience yet, so kinds of videos can't be compared."); expect(s).toMatch(/\nBy series, against normal: Last To Win [\d.]+x \(4\)\./); expect(s).not.toContain("could be luck");
+  });
+  it("a comparison that can't be made says why, and shows the posts all the same", async () => {
+    for (let i = 0; i < 5; i++) out(i, 1_000 + i * 10); f.r.answers.forget(); const t = await say(me, "results", { days: 7, compare: ["series"] }); expect(t).toContain("\nNothing to compare by series yet: none of the 5 posts has one.\nPosts, most views first:\n- 1,040 views: "); const k = await say(me, "results", { days: 7, compare: ["kind"] }); expect(k).toMatch(/\nFormat \(times normal, posts\):\n- Short: too early \(5\), 5,100 views$/); expect(k).not.toContain("Posts, most views first");
+  });
+  it("says since when followers were counted, when that is later than the first day asked for", async () => {
+    f.r.hub("sync.save", { accountId: f.acc.tt.id, posts: [], days: [{ day: "2026-12-10", followers: 1_140 }, { day: "2026-12-28", followers: 1_200 }] } as never); out(1, 900, { account: f.acc.tt.id }); f.r.answers.forget(); expect(await say(me, "results", {})).toContain("Followers +60, counted since 10 Dec"); expect(await say(me, "results", { short: true })).toContain("Followers +60, counted since 10 Dec."); expect(await say(me, "results", { from: "2026-12-11" })).not.toContain("counted since");
+  });
+});
