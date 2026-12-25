@@ -1,6 +1,6 @@
 "use client";
 /**
- * THE CLUB BUILDER. What sits over the land: two counters, two big buttons, and whatever you have just tapped.
+ * KNOWITBALL STADIUM ROYALE. What sits over the land: two counters, two big buttons, and whatever you have just tapped.
  * It only shows what game.ts says and passes taps on. Nothing here (or below it) may import from next/*:
  * the game also runs as a plain folder (tools/club/page.mjs).
  */
@@ -18,12 +18,12 @@ let fonts = false;
 function useFonts() { useEffect(() => { if (fonts || typeof FontFace === "undefined") return; fonts = true; for (const [n, f, w] of [["CbSofia", "sofia-700", "700"], ["CbSofia", "sofia-900", "900"], ["CbArchivo", "archivo-900", "900"]] as const) new FontFace(n, `url(${asset(`/unsaveable/fonts/${f}.woff2`)})`, { weight: w, display: "swap" }).load().then((x) => document.fonts.add(x)).catch(() => undefined); }, []); }
 
 /** The picture: the real one, or plain boxes with ?boxes. */
-const picture = async (): Promise<CreateClubView> => { const boxes = async () => (await import("./standin")).createStandIn; return boxes(); };
+const picture = async (): Promise<CreateClubView> => { const boxes = async () => (await import("./standin")).createStandIn; return new URLSearchParams(location.search).has("boxes") ? boxes() : (await import("./view")).createClubView; };
 
 export default function ClubBuilder() {
   const root = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), [game, setGame] = useState<Game | null>(null); useFonts();
   useEffect(() => {
-    const el = canvas.current!, g = new Game(root.current!, el); setGame(g); if (new URLSearchParams(location.search).has("test")) (window as unknown as { club?: Game }).club = g; void picture().then((make) => g.start(make));
+    const el = canvas.current!, g = new Game(root.current!, el); setGame(g); if (new URLSearchParams(location.search).has("test")) (window as unknown as { club?: Game }).club = g; void picture().then((make) => g.start(make)).catch((e) => { console.error(e); g.broke(); });
     const ro = new ResizeObserver(() => g.fit()); ro.observe(root.current!); const on: [EventTarget, string, (e: never) => void, AddEventListenerOptions?][] = [
       [el, "pointerdown", (e: PointerEvent) => { e.preventDefault(); g.down(e); }], [el, "pointermove", (e: PointerEvent) => g.over(e)], [el, "pointerup", (e: PointerEvent) => g.up(e)], [el, "pointercancel", (e: PointerEvent) => g.up(e, true)], [el, "wheel", (e: WheelEvent) => g.wheel(e), { passive: false }], [el, "contextmenu", (e: Event) => e.preventDefault()],
       [document, "visibilitychange", () => g.hidden(document.hidden)], [window, "pagehide", () => g.save()], [window, "storage", (e: StorageEvent) => g.other(e)], [window, "keydown", (e: KeyboardEvent) => g.key(e)]]; for (const [t, n, f, o] of on) t.addEventListener(n, f as EventListener, o);
@@ -46,7 +46,7 @@ function Count({ n }: { n: number }) {
 function Picture({ g, type, level }: { g: Game; type: BuildingId; level: number }) { const [src, set] = useState(""); useEffect(() => { let on = true; void g.picture(type, level)?.then((s) => on && set(s)); return () => { on = false; }; }, [g, type, level]); return src ? <img src={src} alt="" draggable={false} /> : <i className="cb-nopic" />; }
 
 function Over({ g }: { g: Game }) {
-  const s = useSyncExternalStore(g.subscribe, g.get, g.get), { club: c } = s, builders = buildersOf(c); if (!s.up) return <div className="cb-load" role="status"><b>Mowing the pitch</b></div>;
+  const s = useSyncExternalStore(g.subscribe, g.get, g.get), { club: c } = s, builders = buildersOf(c); if (!s.up) return <div className="cb-load" role="status"><div><small>Knowitball</small><b>Stadium Royale</b>{s.broke ? <button className="cb-go" onClick={() => location.reload()}>Try again</button> : <span>Mowing the pitch</span>}</div></div>;
   const b = s.sel === null ? undefined : byId(c, s.sel), o = s.sel === null ? undefined : c.obstacles.find((k) => k.id === s.sel), won = ready(c).length, busy = s.placing || s.sheet || s.away;
   return <>
     <Signs g={g} s={s} />

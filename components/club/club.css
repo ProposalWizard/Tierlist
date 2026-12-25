@@ -9,7 +9,7 @@
 .cb em { font-style: normal; } .cb u { text-decoration: none; }
 .cb svg { flex: none; display: block; }
 
-.cb-load { position: absolute; inset: 0; display: grid; place-items: center; background: #16261a; font-size: 26px; font-weight: 900; text-transform: uppercase; }
+.cb-load { position: absolute; inset: 0; display: grid; place-items: center; background: var(--ink); text-align: center; } .cb-load > div { display: grid; gap: 6px; justify-items: center; } .cb-load small { font-size: 20px; color: var(--soft); } .cb-load b { font-size: 52px; line-height: .95; font-weight: 900; text-transform: uppercase; } .cb-load span { font-size: 19px; color: var(--lit); margin-top: 8px; } .cb-load .cb-go { padding: 0 28px; margin-top: 14px; }
 
 .cb-top { position: absolute; top: var(--t); left: 0; right: 0; height: 42px; display: grid; grid-template-columns: 1fr 1fr auto auto; background: var(--ink); pointer-events: none; }
 .cb-bar, .cb-chip { position: relative; display: flex; align-items: center; gap: 6px; padding: 0 8px; min-width: 0; border-right: 1px solid var(--line); overflow: hidden; }

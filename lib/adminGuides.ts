@@ -3648,7 +3648,7 @@ export const ADMIN_GUIDES = {
     dev: "app/mind-the-window, components/toss, lib/toss (ball and rules in sim.ts and stars.ts, levels in levels/garden.ts). The garden is built and lit by tools/toss (README there). Add ?flick to the address to swipe instead of pull, ?level=5 to open a level. Tests: npx tsx tests/toss/physics.mts, npx tsx tests/toss/stars.mts.",
   },
   "/club-builder-dev": {
-    title: "Club builder",
+    title: "Knowitball Stadium Royale",
     what: "Build a football club from a park pitch. Your land fills the screen: put buildings on it, collect what they make, spend it on bigger ones, and take the stadium from level 1 to 4. Attacking other clubs is the next step and is not in yet. Only the team can open it for now.",
     buttons: [
       { group: "The land", items: [["Drag", "Move round your land."], ["Pinch or mouse wheel", "Closer or further away."], ["Tap a building", "It lifts and shows its name, level and what you can do with it. If a coin or star is over it, the first tap collects."], ["Hold a building, then drag", "Pick it up. Squares under it go green or red. The tick puts it down, the cross puts it back."], ["Tap a tree, skip or heap", "Clear it for a small reward. Things outside the fence wait for a bigger stadium."]] },

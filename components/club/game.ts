@@ -6,14 +6,14 @@ import { BUILDINGS, FOOT, LAND, type BuildingId, type Coin, type PlayerId } from
 import { gameTime, pack, unpack } from "../../lib/club/clock";
 import { lesson, type Lesson } from "../../lib/club/lessons";
 import { act, advance, boostAt, buildersOf, byId, clashes, nextTime, openLand, spotFor, stadiumLevel, waiting, whyNotPlace, type Action, type Building, type Club, type Happening, type No } from "../../lib/club/rules";
-import type { ClubState, ClubView, CreateClubView, Thing } from "../../lib/club/view-api";
+import type { ClubState, ClubView, CreateClubView, Quality, Thing } from "../../lib/club/view-api";
 import { Sound } from "./sound";
 
 const KEY = "club-builder:v1", KIT: [string, string] = ["#d3222a", "#ffffff"];
 export interface Placing { type: BuildingId; x: number; y: number; of: number | null; ok: boolean; more: number }
 export interface Away { ms: number; done: Happening[]; cash: number; talent: number }
 export interface Shot {
-  club: Club; t: number; up: boolean; sel: number | null; sheet: null | "build" | "goals"; placing: Placing | null;
+  club: Club; t: number; up: boolean; /** the picture would not load */ broke?: boolean; sel: number | null; sheet: null | "build" | "goals"; placing: Placing | null;
   toast: { text: string; n: number } | null; away: Away | null; party: { level: number; n: number } | null; muted: boolean; lesson: Lesson | null; wobble: number;
 }
 export const SAY: Record<No, string> = { money: "Not enough yet", tickets: "Not enough gold tickets", builders: "All your builders are busy", limit: "That is all you can have", stadium: "Needs a bigger stadium", space: "It doesn't fit there", busy: "Not finished yet", empty: "Nothing to collect yet", full: "No room for more", room: "Changing rooms are full", top: "Top level", wants: "Build more first", locked: "Not yet", done: "Already done", what: "Not now" };
@@ -44,14 +44,18 @@ export class Game {
   now() { return gameTime(this.club.t, this.wall, Date.now()); }
 
   async start(make: CreateClubView) {
-    if (this.gone) return; const v = (this.view = make(this.canvas, { manual: true })); v.resize(); this.show(); const mid = this.middle(); v.camera.set({ ...mid, zoom: 0.05 }); await v.ready; if (this.gone) return;
+    if (this.gone) return; const v = (this.view = make(this.canvas, { manual: true, quality: this.quality })); v.resize(); this.show(); const mid = this.middle(); v.camera.set({ ...mid, zoom: 0.05 }); await v.ready; if (this.gone) return;
     this.last = performance.now(); this.raf = requestAnimationFrame(this.frame); this.tell({ up: true }); v.camera.set({ ...mid, zoom: 0.2 }, 900);
   }
+  broke() { if (!this.gone && !this.shot.up) this.tell({ broke: true }); }
+  /** Phones start in the middle. Two and a half slow seconds and the picture steps down one. */
+  private quality: Quality = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches ? "mid" : "high"; private pace = 16; private slow = 0;
+  private govern(dt: number) { if (document.hidden || dt > 0.25) return; this.pace += (dt * 1000 - this.pace) * 0.05; this.slow = this.pace > 25 ? this.slow + dt : 0; if (this.slow > 2.5 && this.quality !== "low") { this.quality = this.quality === "high" ? "mid" : "low"; this.view?.setQuality(this.quality); this.slow = 0; this.pace = 16; } }
   private middle(): XY { const { from, to } = openLand(this.club), k = 0.55; return { x: from + (to - from) * k, y: from + (to - from) * k }; }
 
   /* ---------- time ---------- */
   private frame = (n: number) => {
-    this.raf = requestAnimationFrame(this.frame); const dt = Math.min(0.1, Math.max(0, (n - this.last) / 1000)); this.last = n;
+    this.raf = requestAnimationFrame(this.frame); const dt = Math.min(0.1, Math.max(0, (n - this.last) / 1000)); this.govern((n - this.last) / 1000); this.last = n;
     if (Date.now() < this.wall) this.wall = Date.now(); // the phone's clock went back: carry on from here
     const t = this.now(); if (t >= nextTime(this.club)) { const r = advance(this.club, t); this.set(r.club); this.show(); for (const h of r.happened) this.happen(h); this.tell(); }
     if (n - this.look > 250) { this.look = n; this.tell(); if (++this.beat % 4 === 0) this.show(); } if (n - this.saved > 8000) this.save();
