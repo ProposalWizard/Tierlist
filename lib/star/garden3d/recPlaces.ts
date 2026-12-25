@@ -100,8 +100,12 @@ function racer(T: any, coat: string, o: { pony?: boolean } = {}): (add: LimbAdd)
 
 /** Somebody in the stand: a coat and a head. Seen from thirty metres, never walked up to. */
 function sitter(P: PaintBag, x: number, y: number, z: number, coat: string, hair: string, r: () => number) {
-  P.add(new P.T.CylinderGeometry(0.17, 0.19, 0.6, 6, 1, true), coat, { at: [x, y + 0.31, z] }, { shade: [0.6, 1.05] }); P.add(new P.T.SphereGeometry(0.115, 6, 4), "#c79475", { at: [x, y + 0.75, z + 0.01] }); P.add(new P.T.SphereGeometry(0.125, 6, 3, 0, Math.PI * 2, 0, 1.5), hair, { at: [x, y + 0.775, z - 0.015] });
-  if (r() < 0.22) P.rod([x + 0.14, y + 0.5, z], [x + 0.22, y + 1.02, z + 0.05], 0.045, coat, 4); // an arm up
+  // shoulders wider than the waist, a neck and a face, knees in dark trousers: a person, not a peg
+  const g = (top: number, foot: number, h: number, yy: number, zz = 0, deep = 0.62) => { const c = new P.T.CylinderGeometry(top, foot, h, 6, 1, true); c.scale(1, 1, deep); c.translate(x, y + yy, z + zz); return c; }, turn = (r() - 0.5) * 0.08;
+  P.add(g(0.245, 0.17, 0.46, 0.27), coat, {}, { shade: [0.62, 1] }); P.add(g(0.075, 0.245, 0.11, 0.553), coat, {}, { shade: [1, 1.08] });
+  P.box(0.34, 0.15, 0.36, x, y + 0.1, z + 0.24, r() < 0.5 ? "#2c3040" : "#54483c");
+  P.add(new P.T.SphereGeometry(0.13, 6, 4), ["#d9a27e", "#c48a66", "#8a5a3c", "#e2b090"][Math.floor(r() * 4)], { at: [x + turn, y + 0.74, z + 0.02] }); P.add(new P.T.SphereGeometry(0.143, 6, 3, 0, Math.PI * 2, 0, 1.35), hair, { at: [x + turn, y + 0.765, z - 0.025] });
+  if (r() < 0.3) for (const s of r() < 0.5 ? [-1, 1] : [1]) { P.rod([x + s * 0.2, y + 0.46, z], [x + s * 0.3, y + 0.98, z + 0.06], 0.05, coat, 4); } // arms up
 }
 
 /** One balloon: gores of cloth in the club's colours, a gold band, its skirt, basket and ropes. `lit`: glows from inside. */
@@ -180,7 +184,7 @@ export function recPlace(T: any, kit: any, level: number, L: RecLook, c: { shirt
     for (let i = 0; i <= 7; i++) { const x = x0 + (len * i) / 7; P.rod([x, 1.4, z0 + 0.1], [x, yb + 3.2, z0 + 0.6], 0.09, white, 6); flag(P, x, yb + 4.4, zb, 2.2, [c.shirt, gold, "#2f5fa8"][i % 3], 1.3); }
     for (let i = 0; i < 9; i++) P.add(new T.SphereGeometry(0.17, 8, 5), "#fff0c4", { at: [x0 + 1.6 + i * 3.1, yb + 2.55, z0 - 1.6] }, { lit: LIT.window });
     const coats = ["#c8402e", "#2f5fa8", "#e8c04a", "#e9e4d6", "#3f8a52", "#7a4a8a", "#d9824a", "#2f3540", c.shirt, c.shirt, "#c9b896"], hairs = ["#2b1b10", "#5a3a22", "#8d6a3a", "#1a1a1c", "#b9b2a6", "#c43a2c", "#efe6d0"];
-    for (let i = 0; i < rows; i++) for (let k = 0; k < 24; k++) { if (r() < (low ? 0.6 : 0.24)) continue; sitter(P, x0 + 0.7 + ((len - 1.4) * (k + 0.2 + r() * 0.6)) / 24, 1.3 + i * up, z0 - 0.75 - i * back, coats[Math.floor(r() * coats.length)], hairs[Math.floor(r() * hairs.length)], r); }
+    for (let i = 0; i < rows; i++) for (let k = 0; k < 34; k++) { if (r() < (low ? 0.66 : 0.12)) continue; sitter(P, x0 + 0.7 + ((len - 1.4) * (k + 0.25 + r() * 0.5)) / 34, 1.3 + i * up, z0 - 0.75 - i * back, coats[Math.floor(r() * coats.length)], hairs[Math.floor(r() * hairs.length)], r); }
     // the winning post: a big red and white hoop with the finish line's own colours; the tote board
     P.box(5.2, 2.6, 0.3, -52.2, 4.4, -23.4, "#20302a"); P.box(5.6, 0.22, 0.5, -52.2, 5.8, -23.4, gold); for (const s of [-1, 1]) P.box(0.2, 3.2, 0.2, -52.2 + s * 2, 1.6, -23.4, white); for (let i = 0; i < 5; i++) { P.panel(0.42, 0.36, -54.2, 5.3 - i * 0.45, -23.22, [c.shirt, gold, "#2f5fa8", "#3f9a4a", white][i]); P.panel(2.0, 0.16, -52.7, 5.3 - i * 0.45, -23.22, "#ffe9a8", { lit: LIT.window }); P.panel(0.5, 0.24, -50.6, 5.3 - i * 0.45, -23.22, "#ffb347", { lit: LIT.window }); }
     // hats off by the rail
@@ -205,8 +209,8 @@ export function recPlace(T: any, kit: any, level: number, L: RecLook, c: { shirt
     // bulbs on wires: from the field gate along both sides to the balloon
     const line = (pts: [number, number][]) => { pts.forEach(([x, z]) => { P.rod([x, 0, z], [x, 3.1, z], 0.05, "#4a3424", 6); blob(x, z, 0.5, 0.5, 0.7); }); for (let i = 0; i + 1 < pts.length; i++) { const [ax, az] = pts[i], [ex, ez] = pts[i + 1], n = Math.round(Math.hypot(ex - ax, ez - az) / 0.62), at = (k: number): P3 => [ax + (ex - ax) * k, 3.02 - 1.9 * k * (1 - k), az + (ez - az) * k]; for (let q = 0; q < 8; q++) P.rod(at(q / 8), at((q + 1) / 8), 0.009, "#2a221c", 3); for (let q = 1; q < n; q++) { const p = at(q / n); P.add(new T.IcosahedronGeometry(0.062, 1), q % 4 === 0 ? "#ff9a5a" : "#ffe2a0", { at: [p[0], p[1] - 0.07, p[2]] }, { lit: LIT.bulb }); } } };
     for (const l of BULBS5) line(l);
-    for (const [x, z] of LANTERNS5) { P.box(0.2, 0.3, 0.2, x, 0.17, z, "#ff9a30", { lit: LIT.bulb }); P.box(0.25, 0.04, 0.25, x, 0.34, z, "#2b2724"); P.box(0.25, 0.04, 0.25, x, 0.02, z, "#2b2724"); }
-    const gl = new Glows(T, 12); for (const [x, z] of LANTERNS5) gl.add([x, 0.3, z], 1.3, "#ffa03e", 0.6); const fl = gl.add([bx, hot.top + 2.1, bz], 3.2, "#ff9a3a", 0.7); gl.flush(); movers.push(gl.mesh); own.push(gl);
+    for (const [x, z] of LANTERNS5) { P.box(0.17, 0.3, 0.17, x, 0.17, z, "#f07a1e", { lit: LIT.bulb }); for (const q of [-1, 1]) for (const w of [-1, 1]) P.box(0.025, 0.32, 0.025, x + q * 0.1, 0.18, z + w * 0.1, "#2b2724"); P.box(0.02, 0.1, 0.12, x, 0.42, z, "#2b2724"); P.box(0.25, 0.04, 0.25, x, 0.34, z, "#2b2724"); P.box(0.25, 0.04, 0.25, x, 0.02, z, "#2b2724"); }
+    const gl = new Glows(T, 12); for (const [x, z] of LANTERNS5) gl.add([x, 0.22, z], 1.7, "#ff8a2c", 1.1); const fl = gl.add([bx, hot.top + 2.1, bz], 3.2, "#ff9a3a", 0.7); gl.flush(); movers.push(gl.mesh); own.push(gl);
     // the ones going up next, and the one on the ropes
     const q = put(new Limbs(T, kit, passer(T, { hair: "#3a2418" }), low ? 3 : 6, [gold, "#2f7fc4", "#e2574a", "#e9e4d6", "#3f9a5a", "#b05a9a"], { lean: 0 })), qp = [[-51.1, -15.2, 3.3], [-50.4, -14.6, 3.6], [-54.4, -15.4, 2.7], [-49.9, -15.6, 4.2], [-55.2, -14.7, 2.4], [-54.7, -14.5, 2.5]];
     runs.push((t, _d, seen) => { const burn = Math.max(0, Math.sin(t * 0.9)) ** 3; kit.lit.value[LIT.balloon] = L.balloon * (0.78 + 0.3 * burn + 0.02 * Math.sin(t * 31) * burn); kit.lit.value[LIT.flame] = 0.4 + 2.2 * burn; fl.k = 0.16 + 0.7 * burn; gl.flush(); if ((q.mesh.visible = seen(-52.6, 1, -15, 4))) for (let i = 0; i < q.count; i++) q.set(i, { x: qp[i][0], z: qp[i][1], yaw: qp[i][2] + Math.sin(t * 0.5 + i) * 0.15, gone: 0, go: 0 }, 1, i === 1 || i === 5 ? 0.64 : 1); });

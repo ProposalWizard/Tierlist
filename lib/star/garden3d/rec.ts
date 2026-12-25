@@ -142,7 +142,7 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
       sky = skyDome(T, { top: L.sky.top, mid: L.sky.mid, low: L.sky.low, dark: L.sky.dark, light: L.sky.light, cover: L.sky.cover, solid: L.sky.solid, drift: L.sky.drift, sun: L.sun.dir, glow: L.sky.glow, glowK: L.sky.glowK, stars: L.sky.stars, town: L.sky.town, townK: L.sky.townK }); sky.mesh.geometry.scale(0.5, 0.5, 0.5); if (L.time === "night" && L.weather === "sun") nightSky(sky.mesh.material); group.add(sky.mesh); // (this camera sees 160 m, the kit's sky stands at 232)
       ground = recGround(T, L, low, low ? 3 : 7, level);
       const W = L.lit.window; ground.lamp(0, [0, 1.3, -9], 1.0, "#ffd9a4", 0.45 * W); ground.lamp(1, [-3.6, 1.6, -8.9], 1.7, "#ffcf94", 0.22 * W); ground.lamp(2, [3.6, 1.6, -8.9], 1.7, "#ffcf94", 0.22 * W);
-      if (!low && level >= 5) LANTERNS5.slice(0, 4).forEach(([x, z], i) => ground!.lamp(3 + i, [x, 0.4, z], 0.07, "#ff9c42", 1.5 * L.lit.lamp)); // (the lanterns along the way to the balloon)
+      if (!low && level >= 5) LANTERNS5.slice(0, 4).forEach(([x, z], i) => ground!.lamp(3 + i, [x, 0.4, z], 0.07, "#ff7a1c", 3.4 * L.lit.lamp)); // (the lanterns along the way to the balloon)
       else if (!low && L.lit.lamp) [[-1.65, 6], [1.65, 6], [-1.65, 13], [1.65, 13]].forEach(([x, z], i) => ground!.lamp(3 + i, [x, 1.83, z], 0.07, "#ffd08a", 0.55 * L.lit.lamp));
       group.add(ground.mesh); scene.add(group);
     },
