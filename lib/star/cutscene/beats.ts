@@ -504,7 +504,7 @@ export const pressQuestion: BeatDef = {
   weight: (e) => (e.kind === "press-conference" || e.kind === "transfer-request" || e.kind === "rivalry" ? 1 : 0.3),
   build: (c, t) => {
     const Y = c.ids.you;
-    const q = c.ev.detail?.question ?? "How does it feel?";
+    const q = c.ev.detail?.question ?? "So how are you feeling?";
     const rec = recorded(q);
     const talk = rec ? rec.dur : 2.2;
     const d = Math.max(3.0, talk + 0.8);
@@ -554,7 +554,7 @@ export const pressAnswer: BeatDef = {
   weight: (e) => (e.kind === "press-conference" ? 1 : 0.5),
   build: (c, t) => {
     const Y = c.ids.you;
-    const a = c.ev.detail?.answer ?? (c.valence >= 0 ? "We go again. This is only the start." : "I'll let my football do the talking.");
+    const a = c.ev.detail?.answer ?? (c.valence >= 0 ? "Yeah. No, really happy. Is there any water?" : "I've got nothing to say. I've got a train.");
     const rec = recorded(a);
     const d = Math.max(3.2, rec ? rec.dur + 1.0 : 1.2 + a.length * 0.055);
     const perf = performFor(c.ev.emotion, c.ev.intensity ?? 0.5, c.valence);
@@ -663,7 +663,7 @@ export const badNews: BeatDef = {
   weight: (e) => (e.kind === "dropped" || e.kind === "sacked" || e.kind === "transfer-request" ? 1 : 0),
   build: (c, t) => {
     const Y = c.ids.you, O = c.ids.other!;
-    const line = c.ev.detail?.answer ?? (c.ev.kind === "transfer-request" ? "If that's what you want, I won't stand in your way." : "You're not in the side on Saturday.");
+    const line = c.ev.detail?.answer ?? (c.ev.kind === "transfer-request" ? "Right. Well. The door's there. Mind the step." : "How's your mum? Good. You're not playing Saturday.");
     const d = 2 + line.length * 0.055 + 2.2;
     const perf = performFor(c.ev.emotion, c.ev.intensity ?? 0.6, c.valence);
     return {
