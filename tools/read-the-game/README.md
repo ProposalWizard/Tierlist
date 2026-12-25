@@ -1,36 +1,43 @@
 # Read the Game: where its questions and pictures come from
 
-Every question is a real moment from a real professional match: where all 22 men and the ball were, five times a second, for the four seconds before a shot. 557 moments make 700 questions: 120 daily tests and 20 extra tests of five.
+Five rounds a day, five different kinds out of 17, at least three from real matches. Which day gets which: `lib/readTheGame/kinds.ts`.
 
-| Data | Matches | Moments used |
+## What is real, and what is ours
+
+| Kinds | Real | Ours |
 |---|---|---|
-| SkillCorner Open Data (A-League 2024/25), MIT | 20 | about 72 in 100 |
-| DFL, published by Bassek et al. (Bundesliga and 2. Bundesliga 2022/23), CC BY 4.0 | 7 | about 28 in 100 |
+| The pass, The keeper, Lights out, What next? | where all 22 men and the ball were, five times a second, for four seconds before a real shot; match, minute, player, how it ended | the drawing |
+| Real goal | the passes, places, times, names, score (World Cup 2018, Euro 2016) | how men run between two touches, the keeper, the ball's height |
+| Best chance | three real shots: place, taker, how each ended. The number is how often 45,287 real shots from there went in | the picture |
+| Penalty | taker, match, minute, side and height | the run-up, the ball |
+| Free kick | taker, match, minute, place, which ninth of the goal it went in | the ball's flight, the wall, the keeper |
+| Trick shot, Three kicks, Long ball, The bounce | nothing: real physics (gravity, drag, spin, bounce) run by `lib/readTheGame/yard/ball.ts` | everything |
+| The dribbler, The skill, The tackle, Goal line, Offside | nothing | everything. **Never call these real**: no data we hold has offside calls |
 
-They are already in the project: `data/realmoments/` (its README says how they got there). **University matches are left out on purpose** (Harry, 21 October 2026: professional data only).
+| Data | Licence |
+|---|---|
+| SkillCorner Open Data (A-League 2024/25) | MIT |
+| DFL, published by Bassek et al. (Bundesliga, 2. Bundesliga 2022/23) | CC BY 4.0 |
+| Wyscout, published by Pappalardo et al. 2019 (World Cup 2018, Euro 2016, five leagues 2017/18) | CC BY 4.0 |
+
+**University matches are left out on purpose** (Harry, 21 October 2026: professional data only). Wyscout marks a saved penalty as "off target" too, so only the ones that went in are used.
 
 ## Making the questions again
 
 ```
-python3 tools/read-the-game/build.py      # about 40 s, needs numpy
-npx tsx tests/readTheGame.mts             # about 10 s
+python3 tools/read-the-game/build.py       # tracked moments -> real-P/K/S/N.txt
+python3 tools/read-the-game/facts.py       # goals and chances -> facts.json
+npx tsx tools/read-the-game/yard.mts       # ball, people, penalties, free kicks -> yard.json (1 minute)
+python3 tools/read-the-game/skills.py      # the skill and penalty clips -> moves.bin
+python3 tools/read-the-game/things.py      # van, bin and skip out of Mind the Window -> things.glb
+npx tsx tests/readTheGame.mts
 ```
 
-It writes `public/read-the-game/t00.txt` to `t13.txt` (ten tests a file, about 34 KB each on the wire) and `lib/readTheGame/pack.json`. A moment that comes back with a different question waits at least 30 tests. **Never rebuild once people are playing**, unless the days already played stay exactly the same: they compare marks.
+After `build.py`, `ask.py`'s rule `good()` has the last word: a moment must have one clear best answer, a reason you can see, real danger and be readable on a phone. **Never rebuild once people are playing**: they compare marks.
 
-## The five questions and how they are marked (`ask.py`)
+## The marks
 
-| Round | Question | 100 means |
-|---|---|---|
-| B | Where is the ball? | within 1.2 m of it; 5 m off is about 47 |
-| P | Who gets it? | the pass the professional played. Another good one gets up to 85, by how good it was |
-| D | Where should he be? | the spot, inside a 5.6 m ring, that leaves the attack least. A spot that cuts out the real pass is worth at least 93 in 100 of that |
-| K | Where does the keeper stand? | the right angle for that shot, at the distance off his line that real keepers keep (`keepers.py`: 572 real shots) |
-| S | Where were the reds? | each one within 1 m. Any red counts |
-
-Nothing in the marking is a feeling. `model.py` holds two things learned from real football: how often a shot from a spot goes in (45,287 real shots), and which team-mate a professional passes to (255 real last passes, `choice.py`).
-
-**The football IQ** is one curve over the five marks (`iq` in `lib/readTheGame/marks.ts`). The test plays all 120 days with four made-up players and fails if they drift: random tapping averages 71, an ordinary fan 102, a good one 119, an expert 135. When real results exist, set it by them instead.
+100 means: the professional's own pass; the right angle for the keeper; every red within a metre; the ball within 0.28 m (free kick), 0.6 m (long ball). A wrong button is 10, no answer 0. **The football IQ** is one curve over the five marks (`iq` in `lib/readTheGame/marks.ts`). The test plays a year of days with four made-up players and fails if they drift: random 76, an ordinary fan 101, a good one 115, an expert 134. When real results exist, set it by them instead.
 
 ## The pictures (`look/`)
 

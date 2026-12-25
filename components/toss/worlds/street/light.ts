@@ -7,7 +7,7 @@ const [X0, X1, Z0, Z1] = L.rect, H = S.lamp.h + S.road.kerb - 0.12, N = S.lamps.
 export const LAMP0 = S.lamps[0][1];
 export const STREET_GLSL = /* glsl */ `
 uniform vec3 uSkyT; uniform float uLampK, uCas, uFront, uNight, uRain, uBed; uniform sampler2D uLamps;
-vec3 skyT() { return uSkyT; }
+vec3 skyT() { return uSkyT + vec3(.085, .066, .05) * uNight; } // after dark the town itself lights the slates a little
 // ---- lamps follow the night, or come on one after another from the one you hit
 float lampOn(vec3 p) { if (p.x > ${f(S.road.front + 0.1)} && p.z > ${f(S.bedroom.z[0] - 2)} && p.z < ${f(S.bedroom.z[1] + 2)} && p.y > ${f(S.bedroom.y[0] - 0.9)} && p.y < 5.8) return uBed * 1.5; return max(uLampK, uCas * (1. - smoothstep(uFront - 3.5, uFront, abs(p.z - ${f(LAMP0)})))); }
 vec3 lampAt(vec3 p, vec3 n) {

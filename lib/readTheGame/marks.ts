@@ -1,15 +1,8 @@
 /** The marking: every round is out of 100, the test out of 500, and that makes your football IQ. */
-import type { Kind, Moment } from "./moment";
+import type { Moment } from "./moment";
 import { ballAt, manAt } from "./moment";
 import { clamp, type Spot } from "./view";
 
-export const SKILL: Record<Kind, { name: string; title: string; ask: string; hint: string; go: string }> = {
-  B: { name: "Reading", title: "The ball", ask: "Where is the ball?", hint: "Watch the players. Tap the spot", go: "It's there" },
-  P: { name: "Vision", title: "The pass", ask: "Who gets it?", hint: "Tap a white shirt", go: "Pass" },
-  D: { name: "Positioning", title: "The defender", ask: "Where should he be?", hint: "Drag him inside the ring", go: "Go there" },
-  K: { name: "Angles", title: "The keeper", ask: "Where does the keeper stand?", hint: "Tap the spot, then drag", go: "Set" },
-  S: { name: "Awareness", title: "Lights out", ask: "Where were the reds?", hint: "Tap a spot for each one", go: "Lights on" },
-};
 const near = (d: number, free: number, scale: number) => (d <= free ? 100 : 100 * Math.exp(-Math.pow((d - free) / scale, 1.2)));
 const gap = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -46,6 +39,10 @@ export function pairUp(taps: Spot[], real: Spot[]): { at: Spot; real: Spot; d: n
   go(0, 0, 0, []);
   return taps.map((at, i) => ({ at, real: real[best[i]], d: gap(at, real[best[i]]) }));
 }
+/** What happened next, in the words on the buttons. */
+export const ENDS = ["Goal", "Saved", "Missed"];
+export const endOf = (m: Moment) => ({ Goal: "Goal", Saved: "Saved"})[m.outcome] ?? "Missed";
+export const short = (n: string) => { const s = n.slice(n.indexOf(" ") + 1); return s.length > 15 ? s.slice(s.lastIndexOf(" ") + 1) : s; };
 export type Answer = { spots: Spot[]; man?: number };
 const metres = (d: number) => (d < 10 ? d.toFixed(1) : String(Math.round(d)));
 
@@ -56,15 +53,14 @@ export function mark(m: Moment, a: Answer): Verdict {
     if (!k) return { pts: 0, why: "You kept it, and lost it" };
     return { pts: k.pts, why: { real: "Same as the pro", off: "Offside", cut: "A red gets there first", tight: "He has a red on his back", safe: "Safe, but it goes nowhere", good: k.pts > 65 ? "Good ball. The pro saw better" : "On, but there was better" }[k.why] };
   }
+  if (m.kind === "N") { const real = ENDS.indexOf(endOf(m)); return { pts: a.man === real ? 100 : a.man === undefined ? 0 : 10, why: `${m.player ? short(m.player) : "He"} ${["scores", "is kept out", "misses the target"][real]}` }; }
   if (!p) return { pts: 0, why: "Too slow" };
-  if (m.kind === "B") { const b = ballAt(m, m.go), d = gap(p, b); return { pts: Math.round(near(d, 1.2, 5)), why: d <= 1.2 ? "Spot on" : `${metres(d)} metres away`, metres: d, pairs: [{ at: p, real: b, d }] }; }
   if (m.kind === "S") {
     // five to find, but any red on the pitch counts: remembering one more than we asked for is never wrong
     const n = m.find!.length, side = m.men[m.find![0]].side, real = m.men.flatMap((o, i) => (o.side === side ? [manAt(m, i, m.go)] : [])), pairs = pairUp(a.spots, real), pts = Math.round(pairs.reduce((s, q) => s + near(q.d, 1, 3.2), 0) / n), hit = pairs.filter((q) => q.d <= 2.5).length;
     return { pts, why: hit === n ? "Nothing gets past you" : `${hit} of ${n} right`, pairs };
   }
   const g = onGrid(m, p), does = g.does === 1 ? "stop" : g.does === 2 ? "block" : undefined, beat = g.pts >= 75 && m.pro !== undefined && m.pro <= g.pts - 10;
-  if (m.kind === "D") return { pts: g.pts, does, left: g.left, why: does === "stop" ? "You cut out the real pass" : does === "block" ? "You blocked the real shot" : beat ? "Better than the pro" : g.pts >= 75 ? "Danger covered" : g.pts >= 45 ? "Close, but not close enough" : "You left him free" };
   // the keeper: which side of the goal did he leave, or was he too deep, or too far out
   const best = bestSpot(m), b = ballAt(m, 4), to = { x: 34 - b.x, y: -b.y }, L = Math.hypot(to.x, to.y), side = ((p.x - b.x) * to.y - (p.y - b.y) * to.x) / L, want = ((best.x - b.x) * to.y - (best.y - b.y) * to.x) / L, off = side - want, out = p.y - best.y;
   const post = (off < 0) === (b.x > 34) ? "near" : "far", why = g.pts >= 75 ? (beat ? "Better than the pro" : !does && m.outcome === "Goal" ? "Right place. Just too good" : g.pts >= 88 ? "Perfect angle" : "Good angle") : Math.abs(off) > 0.8 ? `The ${post === "near" ? "far" : "near"} post is open` : out > 1.6 ? "Too far off your line" : out < -1.2 ? "Too deep in your goal" : "Nearly the perfect angle";

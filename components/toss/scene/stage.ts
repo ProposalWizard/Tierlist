@@ -49,7 +49,7 @@ export class Stage {
     const depth = new T.DepthTexture(1024, 1024, T.UnsignedIntType); depth.compareFunction = T.LessEqualCompare; depth.minFilter = depth.magFilter = T.LinearFilter; this.map = new T.WebGLRenderTarget(1024, 1024, { depthTexture: depth, depthBuffer: true, minFilter: T.NearestFilter, magFilter: T.NearestFilter, generateMipmaps: false });
     this.u = {
       uSunDir: { value: this.sunDir }, uSunK: { value: new T.Vector3() }, uEye: { value: new T.Vector3() }, uHaze: { value: new T.Vector3() }, uSh: { value: Array.from({ length: 9 }, () => new T.Vector3()) }, uAcross: { value: new T.Vector3() }, uAlong: { value: new T.Vector3() },
-      uSheet: { value: null }, uGround: { value: null }, uGobo: { value: makeGobo() }, uPano: { value: null }, uShadow: { value: depth }, uShadowM: { value: new T.Matrix4() }, uShadowOn: { value: 0 }, uShadowSoft: { value: 0.002 }, uBall: { value: new T.Vector4(0, -9, 0, 0) },
+      uSheet: { value: null }, uGlow: { value: 0 }, uGround: { value: null }, uGobo: { value: makeGobo() }, uPano: { value: null }, uShadow: { value: depth }, uShadowM: { value: new T.Matrix4() }, uShadowOn: { value: 0 }, uShadowSoft: { value: 0.002 }, uBall: { value: new T.Vector4(0, -9, 0, 0) },
       uBlock: { value: Array.from({ length: BLOCKS }, () => new T.Vector4()) }, uSway: { value: new T.Vector4() }, uFocus: { value: new T.Vector4(0.9, 9, 26, 1) }, uTime: { value: 0 }, uMid: { value: 1 },
     };
   }
