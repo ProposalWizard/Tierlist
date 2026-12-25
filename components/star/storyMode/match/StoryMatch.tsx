@@ -20,7 +20,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Match3DLayer from "@/components/star/Match3DLayer";
 import { EngineFeature } from "@/components/star/EnginePlay";
 import type { ChanceResolved, Scenario } from "@/lib/star/canvasEngine";
-import type { EngineFrame, EngineFrameFigure } from "@/lib/star/engineFrame";
+import type { EngineFrame } from "@/lib/star/engineFrame";
 import type { ScenePicture } from "@/lib/star/scenePicture";
 import { MATCH_VIEW_3D_KEY, matchView3d, matchView3dStored, setMatchView3d } from "@/lib/star/matchView3d";
 import { setMssFlags } from "@/lib/star/style3d/mss/flags";
@@ -30,11 +30,12 @@ import { activeFoot, setActiveFoot } from "@/lib/star/kickFoot";
 import { setToonYou, toonYou } from "@/lib/star/style3d/toon/bodies";
 import { POST_L, POST_R } from "@/lib/star/pitch";
 import type { FlagValue, StoryMatch as Match, StoryMoment } from "@/lib/star/storyMode/types";
+import { dressFrame } from "@/lib/star/storyMode/match/dress";
 import { footFor, sideOf, sweetTurn, type Foot, type Side as FootSide } from "@/lib/star/storyMode/match/foot";
 import { cameraGround, setStoryGround } from "@/lib/star/storyMode/match/ground";
 import { planFor } from "@/lib/star/storyMode/match/moments";
 import { CAST, setStoryYou, viewAsksWho, type CastId } from "@/lib/star/storyMode/match/people";
-import { extraSid, loadPictures, namesOf, pictureFor } from "@/lib/star/storyMode/match/pictures";
+import { loadPictures, pictureFor } from "@/lib/star/storyMode/match/pictures";
 import { boardAfterKick, boardAt, NOT_COUNTED, type Kick, type Score } from "@/lib/star/storyMode/match/score";
 import { numberOf, setupFor } from "@/lib/star/storyMode/match/teams";
 import { Boots, CutCard, EndCard, KickOffCard, ScoreBoard } from "./Cards";
@@ -263,23 +264,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     const t = (lastFrame.current?.t ?? 0) - strikeT.current; // Marv's left: one long beat, then it goes
     return t < 0.5 ? 0.22 : t < 0.8 ? 0.22 + ((t - 0.5) / 0.3) * 0.68 : 0.9;
   };
-  tap.current.dress = (f) => {
-    const m = moments[at.current];
-    if (!m) return f;
-    const plan = planFor(match.id, m.id), names = namesOf(plan);
-    const other = setup.board === "duel" && m.as === "marv";
-    const us = other ? setup.them : setup.us, them = other ? setup.us : setup.them;
-    const figures: EngineFrameFigure[] = f.figures.map((g) => ({ ...g, shirt: g.team === "us" ? us.shirt : them.shirt, shorts: g.team === "us" ? us.shorts : them.shorts, sid: names[g.sid] ?? g.sid }));
-    (plan.extras ?? []).forEach((e, i) => { const k = e.side === "us" ? us : them; figures.push({ sid: extraSid(e, i), x: e.x, y: e.y, shirt: k.shirt, shorts: k.shorts, team: e.side, kick: false, kickFoot: 1, drawn: true }); });
-    const gk = plan.keeperKit ?? them.keeper;
-    // the run he is making, drawn on the grass while you aim
-    const runs = f.phase === "aim" ? (plan.mates ?? []).flatMap((r, i) => { const g = f.figures.find((x) => x.sid === `run${i}`); return r.go && g ? [{ from: { x: g.x, y: g.y }, to: { x: r.go[0], y: r.go[1] } }] : []; }) : [];
-    return {
-      ...f, figures,
-      keeper: f.keeper && { ...f.keeper, shirt: gk.shirt, shorts: gk.shorts },
-      ...(runs.length ? { orders: { pickable: [], runs, relay: null, drag: null } } : {}),
-    };
-  };
+  tap.current.dress = (f) => { const m = moments[at.current]; return m ? dressFrame(f, match.id, m) : f; };
 
   // ── while it is open ──
   useEffect(() => {
