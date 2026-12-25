@@ -11,8 +11,9 @@ export interface Room {
   /** Who stands or will stand about. */
   people: Flat[];
 }
-/** Metres kept free round the lens and round a person; half of the way between lens and face, at the lens and per metre further. */
-const LENS = 3.2, BODY = 1.35, HALF = 0.75, WIDER = 0.26;
+/** Metres kept free round the lens and round a person (the lads have simple bodies and no faces: never nearer than 9 m,
+ *  and the lens may creep a little after the cut); half of the way between lens and face, at the lens and per metre further. */
+const LENS = 9.6, BODY = 1.35, HALF = 0.75, WIDER = 0.26;
 
 /** How many of these points are where nobody should run. */
 export function inTheWay(points: Flat[], room: Room): number {
@@ -38,6 +39,6 @@ export function clearOf(points: Flat[], room: Room, field: [number, number, numb
   const free = (o: Flat) => on(o) && !inTheWay(points.map(([x, z]): Flat => [x + o[0], z + o[1]]), room);
   if (was && free(was)) return was;
   if (free([0, 0])) return [0, 0];
-  for (let r = 1.5; r <= 16; r += 1.5) for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, o: Flat = [Math.cos(a) * r, Math.sin(a) * r]; if (free(o)) return o; }
+  for (let r = 1.5; r <= 34; r += 1.5) for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, o: Flat = [Math.cos(a) * r, Math.sin(a) * r]; if (free(o)) return o; }
   return null;
 }

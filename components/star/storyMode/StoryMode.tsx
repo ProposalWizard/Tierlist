@@ -17,6 +17,7 @@ import type { StoryBook, StoryState } from "@/lib/star/storyMode/types";
 import { afterCredits, nextChapter, startStory } from "@/lib/star/storyMode/run";
 import { atChapter, atEnding, atScene, browserStore, readSave, writeSave, type Fork, type StorySave, type StoryStore } from "@/lib/star/storyMode/save";
 import { pitchFont } from "@/components/star/ui/pitchFont";
+import { stopStorySound } from "./storySound";
 import ScenePlayer, { type ScenePlayerProps } from "./ScenePlayer";
 import { ChapterEnd, Chapters, Cover, Credits, EndingName, Endings, Found } from "./Pages";
 import "./storyMode.css";
@@ -54,6 +55,7 @@ export default function StoryMode({ onExit, book = HALF_EACH, from, store = brow
   useEffect(() => { setSave(readSave(book, store)); }, [book, store]);
   const keep = useCallback((f: (s: StorySave) => StorySave) => setSave((s) => { const n = f(s ?? readSave(book, store)); writeSave(n, store); return n; }), [book, store]);
   useEffect(() => { onPage?.(at.at); }, [at, onPage]);
+  useEffect(() => stopStorySound, []);
 
   const play = useCallback((st: StoryState, after?: boolean) => setAt({ at: "play", from: st, run: ++runs.current, after }), []);
   const chapter = useCallback((st: StoryState) => { keep((s) => atChapter(s, st)); play(st); }, [keep, play]);

@@ -3,6 +3,7 @@
  * cut-scene director), runs one clock, and swaps places behind the black. One place in memory, and the next one while
  * the last lines are read. If the phone cannot run it, `onFail`: the plain picture stays and the story goes on.
  */
+import { storySound } from "./storySound";
 import type { Director } from "@/lib/star/cutscene/director";
 import type { CareerContext, Vec3 } from "@/lib/star/cutscene/types";
 import type { ChoiceOption, StoryScene, StoryState } from "@/lib/star/storyMode/types";
@@ -69,6 +70,7 @@ export class StoryStage implements LiveStage {
         dbg.cast.forEach((c, id) => { if (id.includes("~")) c.actor.root.visible = false; });
         place.join(dir, {
           rootAt: (id, t) => dbg.rootAt(id, t), controls: outside as never,
+          steps: (w) => storySound().walk(w),
           swap: (seen, spare) => { const a = dbg.cast.get(seen), b = dbg.cast.get(spare); if (!a || !b) return; [a.actor, b.actor] = [b.actor, a.actor]; a.actor.root.visible = true; b.actor.root.visible = false; },
           thingAt: (id) => { const g = dbg.props.get(id)?.group; return g?.visible ? [g.position.x, g.position.y, g.position.z] : null; },
         });
