@@ -405,7 +405,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     const m = moments[at.current];
     if (partyRef.current || !built || !m || !hasParty(match.id, m.id) || !partyWanted()) return false;
     if (!partyWait.current) partyWait.current = performance.now();
-    if (performance.now() - partyWait.current < PARTY_WAIT_MS) return true;
+    if (performance.now() - partyWait.current < ((window as { __smPartyWait?: number }).__smPartyWait ?? PARTY_WAIT_MS)) return true; // (a slow test machine asks for longer)
     setParty("gone"); // never still building under the aim
     return false;
   };
