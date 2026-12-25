@@ -1,8 +1,8 @@
 {
  "id": "arc-season-two",
- "title": "Season two",
+ "title": "It's your mum they want",
  "owner": "agent",
- "summary": "The documentary did well. Now they want a second series, and this time they want your mum as a main character. She's already bought a new cardigan.",
+ "summary": "They want a second series of the documentary. Your agent rings to tell you. They love you. They LOVE you. There's just one little thing, and he's going to run on his treadmill for a bit before he says it.",
  "size": "small",
  "about": {
   "who": [
@@ -44,25 +44,25 @@
  "ends": [
   {
    "id": "mums-series",
-   "title": "Mum's series",
-   "text": "The second series of your documentary was really about your mum. She gets stopped in the supermarket."
+   "title": "Eat your tea",
+   "text": "People stop you in the supermarket now. They're not bothered about the football. They want to know why you never ring your mum."
   },
   {
    "id": "no-season-two",
-   "title": "No season two",
-   "text": "You said no to a second series. Your mum kept the cardigan."
+   "title": "The man behind the man",
+   "text": "It's eight episodes. You're in one of them, for a second, getting out of a car. You're stood behind him."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "ss2-1-ask",
-   "title": "Series two",
+   "title": "One little thing",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-ss2-1-ask",
-    "title": "Series two",
+    "title": "One little thing",
     "category": "life",
     "place": "home",
     "size": "small",
@@ -76,39 +76,74 @@
      ]
     },
     "setup": [
-     "Your agent, very excited, on speaker in your mum's kitchen. \"Series two! They loved your mum. They want her front and centre. Bingo, the hairdresser's, all of it.\""
+     "It's your agent on the phone. There's a machine going behind him. He's on it."
     ],
     "talk": {
      "start": "a",
      "nodes": {
       "a": {
-       "who": "mum",
+       "who": "agent",
        "say": [
-        "Your mum is wearing a cardigan you've never seen. The label is still on it.",
-        "{if told(arc-the-documentary:no-cameras)}\"You promised me no cameras in my kitchen once. I've done the grouting now, mind.\"{/if}",
-        "{if told(arc-the-documentary:theyll-pay-you)}\"You said they'd pay me. They did. That's where the cardigan came from.\"{/if}"
+        "\"They love you,\" says {agent.short}. He's out of breath. \"They LOVE you. They want a second series. All of it. There's just one little thing. It's tiny. It's not you they want.\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"If Mum wants it, yes.\"",
-         "tone": "kind",
-         "end": "yes",
-         "told": "if-mum-wants"
+         "id": "who",
+         "label": "\"Who is it, then?\"",
+         "tone": "calm",
+         "goto": "b"
         },
         {
-         "id": "rules",
-         "label": "\"Yes, but nothing at the hairdresser's.\"",
-         "tone": "confident",
-         "end": "rules",
-         "told": "not-the-hairdressers"
+         "id": "what",
+         "label": "\"What d'you mean, it's not me?\"",
+         "tone": "fiery",
+         "goto": "b"
+        }
+       ]
+      },
+      "b": {
+       "who": "agent",
+       "say": [
+        "The machine stops. \"Your mum,\" he says. \"They asked people. Look, she got ninety-one per cent. You did fine, big man. You did fine.\""
+       ],
+       "replies": [
+        {
+         "id": "fine",
+         "label": "\"What did I get?\"",
+         "tone": "honest",
+         "goto": "c"
+        },
+        {
+         "id": "yes",
+         "label": "\"If she wants to, yeah.\"",
+         "tone": "kind",
+         "end": "yes"
         },
         {
          "id": "no",
-         "label": "\"No. Once was enough.\"",
-         "tone": "honest",
-         "end": "no",
-         "told": "once-was-enough"
+         "label": "\"She's not doing it.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "c": {
+       "who": "agent",
+       "say": [
+        "\"Four,\" he says. \"Four's good! The bucket only got thirty.\" He's drinking something."
+       ],
+       "replies": [
+        {
+         "id": "yes2",
+         "label": "\"Go on. Ask her.\"",
+         "tone": "humble",
+         "end": "yes"
+        },
+        {
+         "id": "no2",
+         "label": "\"No. Tell them no.\"",
+         "tone": "cold",
+         "end": "no"
         }
        ]
       }
@@ -116,7 +151,7 @@
      "ends": {
       "yes": [
        {
-        "text": "Your mum takes the label off the cardigan.",
+        "text": "You ring your mum to tell her. \"I can't talk,\" she says. \"There's a man here doing my lights.\"",
         "npc": [
          {
           "slot": "mum",
@@ -124,53 +159,34 @@
          },
          {
           "slot": "agent",
-          "bond": 4
+          "bond": 5
          }
         ],
         "arc": {
          "set": {
           "path": "yes"
          }
-        },
-        "cutscene": "cs-handshake"
-       }
-      ],
-      "rules": [
-       {
-        "text": "The producer agrees to everything and then films the hairdresser's anyway.",
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 3
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "yes"
-         }
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ],
       "no": [
        {
-        "text": "Your agent goes very quiet. Your mum keeps the label on, just in case.",
+        "text": "\"Course,\" he says. \"No, I respect that. I do.\" The machine starts up again. Then your mum rings. \"Who told them I wasn't doing it?\" she says.",
         "npc": [
          {
           "slot": "agent",
-          "grudge": 4
+          "bond": -4
          },
          {
           "slot": "mum",
-          "bond": -2
+          "bond": -5
          }
         ],
         "arc": {
          "set": {
           "path": "no"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -188,123 +204,39 @@
      }
     ]
    },
-   "hint": "They want a second series of the documentary",
-   "cutscene": "cs-drive-call"
+   "hint": "Your agent's ringing"
   },
   {
    "id": "ss2-2-later",
-   "title": "Episode one",
-   "stage": "phone",
+   "title": "Bigger",
+   "stage": "3d",
    "after": {
     "beat": "ss2-1-ask",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     5,
+     10
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-ss2-2-later",
-    "title": "Episode one",
+    "title": "Bigger",
     "category": "life",
-    "place": "home",
+    "place": "home:mums-kitchen",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
     "screen": "card",
-    "speaker": "agent",
+    "speaker": "mum",
     "trigger": {
      "when": [
       "home:evening"
      ]
     },
     "setup": [
-     "A season on.",
-     "{if told(if-mum-wants)}Mum texts first: \"You said if I wanted it. I did. Come at eight.\"{/if}",
-     "{if told(not-the-hairdressers)}Mum texts first: \"No hairdresser's, you told them. So they filmed the bingo twice.\"{/if}",
-     "{if told(once-was-enough)}Mum texts first: \"Once was enough, you said. You're still coming round to watch it.\"{/if}"
+     "Your mum's had her grouting done. There's four big lights on it, and a man stood on the worktop with a microphone on a pole. They want you coming home for your tea. You've come home seven times."
     ],
-    "choices": [
-     {
-      "id": "watch",
-      "label": "Watch episode one with Mum.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='yes'",
-        "text": "It's twenty minutes of your mum at bingo and four of you. It's the best thing on.",
-        "effects": {
-         "fame": 2
-        },
-        "arc": {
-         "end": "mums-series"
-        }
-       },
-       {
-        "text": "There is no episode one. You watch the old one again with her and she does the voices.",
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 4
-         },
-         {
-          "slot": "agent",
-          "grudge": 2
-         }
-        ],
-        "arc": {
-         "end": "no-season-two"
-        }
-       }
-      ]
-     },
-     {
-      "id": "skip",
-      "label": "Don't watch it.",
-      "tone": "cold",
-      "outcomes": [
-       {
-        "if": "arc.path=='yes'",
-        "text": "Your mum gets stopped in the supermarket four times on the Monday.",
-        "effects": {
-         "fame": 2
-        },
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 3
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mum",
-          "tag": "made-me-famous-at-the-supermarket",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "mums-series"
-        }
-       },
-       {
-        "text": "Your agent sends you a list of what you could have earned.",
-        "npc": [
-         {
-          "slot": "agent",
-          "bond": -3,
-          "grudge": 3
-         }
-        ],
-        "effects": {
-         "moneyWeeks": -1
-        },
-        "arc": {
-         "end": "no-season-two"
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -315,9 +247,274 @@
       "slot": "mum",
       "pick": "mum"
      }
+    ],
+    "talk": {
+     "start": "m1",
+     "nodes": {
+      "m1": {
+       "who": "mum",
+       "say": [
+        "\"Not like THAT,\" says your mum. She's got a tissue in her collar, for the make-up. \"You come in like you've got the wrong house. Do it again. Do it bigger.\""
+       ],
+       "replies": [
+        {
+         "id": "face",
+         "label": "\"This is just my face, Mum.\"",
+         "tone": "honest",
+         "goto": "m2"
+        },
+        {
+         "id": "again",
+         "label": "Go out and come in again.",
+         "tone": "humble",
+         "goto": "m2"
+        }
+       ]
+      },
+      "m2": {
+       "who": "mum",
+       "say": [
+        "\"Lovely,\" says the man in the gilet. \"Now can we have a little row? It can be about anything.\" Your mum has a think about it. \"You never ring,\" she says."
+       ],
+       "replies": [
+        {
+         "id": "sunday",
+         "label": "\"I rang you on Sunday!\"",
+         "tone": "fiery",
+         "goto": "m3"
+        },
+        {
+         "id": "off",
+         "label": "\"Can you turn that off a sec?\"",
+         "tone": "brave",
+         "end": "off"
+        }
+       ]
+      },
+      "m3": {
+       "who": "mum",
+       "say": [
+        "\"You wanted to know where your passport was,\" she says. Nobody's moving. The man on the worktop's stopped breathing."
+       ],
+       "replies": [
+        {
+         "id": "was",
+         "label": "\"Well, where was it?\"",
+         "tone": "confident",
+         "end": "row"
+        },
+        {
+         "id": "more",
+         "label": "\"All right. I'll ring more.\"",
+         "tone": "kind",
+         "end": "ring"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "row": [
+       {
+        "text": "\"In the DRAWER,\" she says. \"And CUT,\" says the man in the gilet. They all clap. Your mum gets the plates out. \"Was that real?\" you say. \"Eat your tea,\" she says.",
+        "effects": {
+         "fans": -2,
+         "fame": 3
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "mums-series"
+        }
+       }
+      ],
+      "ring": [
+       {
+        "text": "They all clap. So you ring her on the Monday. You ring her on the Tuesday as well. \"I can't talk,\" she says. \"I'm FILMING.\"",
+        "effects": {
+         "fame": 1
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 7
+         }
+        ],
+        "arc": {
+         "end": "mums-series"
+        }
+       }
+      ],
+      "off": [
+       {
+        "text": "The red light goes off. It's just the two of you, and a man on the worktop. \"Well?\" says your mum. You can't think of anything. She gives it a minute. \"Put it back on,\" she says.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "end": "mums-series"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "hint": "You're going round for your tea",
+   "requires": [
+    "arc.path=='yes'"
+   ]
+  },
+  {
+   "id": "ss2-2b-agent",
+   "title": "He opens his door",
+   "stage": "3d",
+   "after": {
+    "beat": "ss2-1-ask",
+    "weeks": [
+     6,
+     11
     ]
    },
-   "hint": "A season on, series two"
+   "event": {
+    "id": "ss2-2b-agent",
+    "title": "He opens his door",
+    "category": "life",
+    "place": "home:sofa",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mum",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "They made it without her. It's on tonight. It's called THE MAN BEHIND THE MAN, and it's your agent, opening his own front door. Your mum's come round to watch it. She's sat right on the edge of the settee."
+    ],
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "agent",
+      "pick": "agent"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ],
+    "talk": {
+     "start": "w1",
+     "nodes": {
+      "w1": {
+       "who": "mum",
+       "say": [
+        "\"He's not very surprised, is he?\" says your mum. She watches him do it again. \"I'd have been good at that.\""
+       ],
+       "replies": [
+        {
+         "id": "hate",
+         "label": "\"I thought you'd hate it.\"",
+         "tone": "honest",
+         "goto": "w2"
+        },
+        {
+         "id": "ring",
+         "label": "\"I'll ring him. He can ask them.\"",
+         "tone": "kind",
+         "end": "ring"
+        },
+        {
+         "id": "over",
+         "label": "Turn it over.",
+         "tone": "cold",
+         "end": "over"
+        }
+       ]
+      },
+      "w2": {
+       "who": "mum",
+       "say": [
+        "\"I didn't want them in my KITCHEN,\" she says. \"I never minded being on the telly.\" Your agent's on a treadmill now. There's a choir."
+       ],
+       "replies": [
+        {
+         "id": "ring2",
+         "label": "\"I'll ring him. He can ask them.\"",
+         "tone": "kind",
+         "end": "ring"
+        },
+        {
+         "id": "show",
+         "label": "\"Go on, then. How would you do it?\"",
+         "tone": "confident",
+         "end": "show"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "ring": [
+       {
+        "text": "\"Ah,\" he says. \"No. They've gone off mums, big man.\" You can hear it's on at his as well. He's got it a bit louder. \"What did he say?\" says your mum.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 5
+         },
+         {
+          "slot": "agent",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "end": "no-season-two"
+        }
+       }
+      ],
+      "over": [
+       {
+        "text": "You put something else on. It's a programme about bridges. She watches all of it. \"He's not very surprised either,\" she says, about a man on a bridge.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "end": "no-season-two"
+        }
+       }
+      ],
+      "show": [
+       {
+        "text": "She goes out in the hall and she shuts the door. Then she opens it, and she's got both hands up to her face. She does you another one. By the fourth one she's having to hold on to the wall.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 7
+         }
+        ],
+        "arc": {
+         "end": "no-season-two"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "hint": "It's on the telly tonight",
+   "requires": [
+    "arc.path=='no'"
+   ]
   }
  ]
 }

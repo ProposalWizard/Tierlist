@@ -1,8 +1,8 @@
 {
  "id": "arc-the-fans-forum",
- "title": "The forum",
+ "title": "The big light",
  "owner": "neighbour",
- "summary": "The fans' forum at the social club. The chairman, the gaffer's assistant, and you. Your neighbour stands up at the back and asks if the players actually care. Everyone looks at you. A season on, she puts her hand up again.",
+ "summary": "It's the fans' forum. A man at the front wants to know if you lot even care when you lose. You've got your mouth open to tell him. Then somebody at the back says you're up till four in the morning with the big light on, because it comes straight in her window.",
  "size": "small",
  "about": {
   "who": [
@@ -38,33 +38,34 @@
   }
  ],
  "vars": {
-  "path": "none"
+  "path": "none",
+  "mid": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-answer",
-   "title": "The answer",
-   "text": "At the fans' forum you answered the question nobody wanted to answer, and your neighbour shook your hand at the bar."
+   "title": "Two lights",
+   "text": "You can tell when your lot have lost. There's two kitchens lit up in your road at four in the morning. She's still got the blind. It's behind her door."
   },
   {
    "id": "the-line",
-   "title": "The line",
-   "text": "At the fans' forum you gave the club's answer. Your neighbour still asks the same question every year."
+   "title": "Blackout",
+   "text": "She can't see your light now. When you lose, your letterbox opens at about ten to four. It stays open for a bit. Then it shuts."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "frm-1-question",
-   "title": "The question",
+   "title": "Between us",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-frm-1-question",
-    "title": "The question",
+    "title": "Between us",
     "category": "fans",
-    "place": "training:corridor",
+    "place": "stadium:lounge",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -76,8 +77,9 @@
      ]
     },
     "setup": [
-     "The fans' forum, the social club, two hundred people and a microphone on a lead. {chairman.name} has done twenty minutes on car parking. Somebody at the back puts her hand up. It's {neighbour.name}, from next door.",
-     "{if mem(chairman,'zipped-the-jacket-at-the-launch')}On the screen behind {chairman.short} is the kit launch photo. Your jacket's zipped to your chin in it.{/if}"
+     "The fans' forum, in the lounge at the ground. There's two hundred people. {chairman.name}'s done twenty minutes on car parking. \"Between us,\" he keeps saying, into a microphone.",
+     "{if mem(chairman,'zipped-the-jacket-at-the-launch')}On the screen behind him is the kit launch photo. You've got your jacket zipped up to your chin in it.{/if}",
+     "A man at the front's had his hand up the whole time. \"Do you lot even CARE?\" he says. \"When you lose?\" They're all looking at you. You've got your mouth open."
     ],
     "talk": {
      "start": "f1",
@@ -85,99 +87,237 @@
       "f1": {
        "who": "neighbour",
        "say": [
-        "\"Thirty years I've had a season ticket. I live next door to him. I just want to know. Do you lot actually care? When we lose. Do you care?\" Everyone looks at you."
+        "\"He's up till FOUR,\" says somebody at the back. It's {neighbour.name}, from next door. She's got the microphone off the lad. \"Every time they lose. With the big light on. It comes straight in my window.\""
        ],
        "replies": [
         {
-         "id": "truth",
-         "label": "\"I don't sleep after a defeat. Some of us cry in the car. Yes.\"",
+         "id": "sleep",
+         "label": "\"I can't sleep, can I?\"",
          "tone": "honest",
-         "end": "truth",
-         "told": "cry-in-car"
+         "goto": "f2"
         },
         {
-         "id": "line",
-         "label": "\"Everyone at this club is fully committed.\"",
-         "tone": "calm",
-         "end": "line",
-         "told": "committed"
+         "id": "fridge",
+         "label": "\"That's just the fridge.\"",
+         "tone": "lie",
+         "goto": "f3"
         },
         {
-         "id": "back",
-         "label": "\"Do you think we enjoy losing?\"",
+         "id": "you",
+         "label": "\"What are YOU doing up at four?\"",
          "tone": "fiery",
-         "end": "back",
-         "told": "enjoy-losing"
+         "goto": "f4"
+        },
+        {
+         "id": "blind",
+         "label": "\"Sorry. I'll get a blind.\"",
+         "tone": "calm",
+         "end": "blind"
+        }
+       ]
+      },
+      "f2": {
+       "who": "neighbour",
+       "say": [
+        "\"Well, what are you DOING in there?\" she says. There's two hundred people waiting. The chairman's writing it down."
+       ],
+       "replies": [
+        {
+         "id": "toast",
+         "label": "\"Toast, mostly.\"",
+         "tone": "humble",
+         "end": "toast"
+        },
+        {
+         "id": "watch",
+         "label": "\"I watch it back.\"",
+         "tone": "honest",
+         "end": "watch"
+        },
+        {
+         "id": "home",
+         "label": "\"Can we do this at home?\"",
+         "tone": "cold",
+         "end": "home"
+        }
+       ]
+      },
+      "f3": {
+       "who": "neighbour",
+       "say": [
+        "\"For three HOURS?\" she says. Somebody laughs. \"He stands in it,\" she tells the lad with the microphone. \"In his socks. He's not even eating anything.\""
+       ],
+       "replies": [
+        {
+         "id": "sleep2",
+         "label": "\"All right. I can't sleep.\"",
+         "tone": "honest",
+         "goto": "f2"
+        },
+        {
+         "id": "home2",
+         "label": "\"Can we do this at home?\"",
+         "tone": "cold",
+         "end": "home"
+        }
+       ]
+      },
+      "f4": {
+       "who": "neighbour",
+       "say": [
+        "\"Letting the cat out,\" she says. \"You've not GOT a cat,\" says the woman next to her."
+       ],
+       "replies": [
+        {
+         "id": "leave",
+         "label": "\"Right. Next question.\"",
+         "tone": "kind",
+         "end": "cat"
+        },
+        {
+         "id": "what",
+         "label": "\"What cat?\"",
+         "tone": "fiery",
+         "end": "nocat"
         }
        ]
       }
      },
      "ends": {
-      "truth": [
+      "toast": [
        {
-        "text": "Nobody says anything. Then the room claps, slowly at first. At the bar after, {neighbour.short} shakes your hand and doesn't let go.",
+        "text": "\"TOAST,\" says the man at the front. He sits down. He looks quite pleased with it. There's a loaf on your doorstep in the morning. There's four by the weekend.",
         "effects": {
          "fans": 3
         },
         "npc": [
          {
           "slot": "neighbour",
-          "bond": 8,
-          "respect": 6
+          "bond": 4,
+          "respect": 2
          },
          {
           "slot": "chairman",
-          "respect": 2
+          "respect": -2
          }
         ],
         "remember": [
          {
           "slot": "neighbour",
-          "tag": "told-me-the-truth-at-the-forum",
+          "tag": "told-the-forum-about-the-toast",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "toast"
+         }
+        }
+       }
+      ],
+      "watch": [
+       {
+        "text": "\"What, ALL of it?\" says the man at the front. \"On purpose?\" He sits down. You get a clap, but it's a worried one. {neighbour.short}'s giving the microphone back. She has to be asked twice.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "neighbour",
+          "tag": "told-me-he-watches-it-back",
           "strength": 3
          }
         ],
         "arc": {
          "set": {
-          "path": "truth"
+          "path": "watch"
          }
-        },
-        "cutscene": "cs-car-park"
+        }
        }
       ],
-      "line": [
+      "blind": [
        {
-        "text": "The chairman nods. {neighbour.short} sits down. She doesn't put her hand up again.",
-        "effects": {
-         "boss": 1
-        },
-        "arc": {
-         "set": {
-          "path": "line"
-         }
-        },
-        "cutscene": "cs-handshake"
-       }
-      ],
-      "back": [
-       {
-        "text": "\"Sometimes I wonder,\" she says. The room laughs, at you.",
+        "text": "\"PLEASE,\" she says. She sits down. The man at the front's still got his hand up, but {chairman.short}'s back on the car park. There's going to be a one-way system.",
         "effects": {
          "fans": -2
         },
         "npc": [
          {
           "slot": "neighbour",
-          "bond": -2,
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "blind"
+         }
+        }
+       }
+      ],
+      "home": [
+       {
+        "text": "\"I've TRIED at home,\" she says. \"You don't answer the door.\" It goes \"ooh\" all the way round the room. It gets to the chairman last.",
+        "effects": {
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "home"
+         }
+        }
+       }
+      ],
+      "cat": [
+       {
+        "text": "She sits down. She has a good look at her raffle tickets. {chairman.short} gets the microphone back. There's going to be a one-way system.",
+        "effects": {
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": 7,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "cat"
+         }
+        }
+       }
+      ],
+      "nocat": [
+       {
+        "text": "Everybody laughs. It's the best laugh you've ever had. She sits down, and she puts her coat on, and she does it up. She's got it on for the whole hour.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": -8,
           "grudge": 4
          }
         ],
         "arc": {
          "set": {
-          "path": "line"
+          "path": "nocat"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -195,25 +335,25 @@
      }
     ]
    },
-   "hint": "The fans' forum"
+   "hint": "It's the fans' forum"
   },
   {
    "id": "frm-2-again",
-   "title": "Hands up",
+   "title": "Ten to four",
    "stage": "3d",
    "after": {
     "beat": "frm-1-question",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     2,
+     6
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-frm-2-again",
-    "title": "Hands up",
+    "title": "Ten to four",
     "category": "fans",
-    "place": "training:corridor",
+    "place": "home:door",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -225,82 +365,10 @@
      ]
     },
     "setup": [
-     "A season on, the forum again. Same room, same microphone. {neighbour.short} puts her hand up at the back.",
-     "{if told(cry-in-car)}\"You said you cry in the car,\" she says. \"Still?\"{/if}{if told(committed)}\"You said 'fully committed',\" she says. \"Try again.\"{/if}{if told(enjoy-losing)}\"You asked if I think you enjoy losing,\" she says.{/if}"
+     "You lost the last one. It's ten to four in the morning, and you've got the big light on. The doorbell goes.",
+     "{if arc.path=='toast'}You've got to move some bread to get the door open.{/if}"
     ],
-    "choices": [
-     {
-      "id": "take",
-      "label": "\"I'll take this one.\"",
-      "tone": "brave",
-      "outcomes": [
-       {
-        "if": "arc.path=='truth'",
-        "text": "\"I haven't got a question,\" she says. \"I just wanted to say thank you for last year.\" She sits down. That's it.",
-        "effects": {
-         "fans": 2
-        },
-        "arc": {
-         "end": "the-answer"
-        }
-       },
-       {
-        "text": "\"Do you lot care?\" Same question. You give him a better answer this time. She nods, like she's marking it.",
-        "effects": {
-         "fans": 1
-        },
-        "npc": [
-         {
-          "slot": "neighbour",
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "the-line"
-        }
-       }
-      ]
-     },
-     {
-      "id": "chair",
-      "label": "Let the chairman take it.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='truth'",
-        "text": "The chairman takes it. {neighbour.short} looks at you the whole time, and winks.",
-        "effects": {
-         "fans": 2
-        },
-        "npc": [
-         {
-          "slot": "neighbour",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "the-answer"
-        }
-       },
-       {
-        "text": "The chairman talks about car parking again.",
-        "effects": {
-         "fans": -1
-        },
-        "npc": [
-         {
-          "slot": "neighbour",
-          "respect": -2
-         }
-        ],
-        "arc": {
-         "end": "the-line"
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -311,9 +379,149 @@
       "slot": "chairman",
       "pick": "chairman"
      }
-    ]
+    ],
+    "talk": {
+     "start": "d1",
+     "nodes": {
+      "d1": {
+       "who": "neighbour",
+       "say": [
+        "{if arc.path=='nocat'}\"I'm not stopping,\" says {neighbour.short}. \"I've got you a blind.\"{/if}{if arc.path=='blind'}\"You never got a blind,\" says {neighbour.short}. \"So I've got you a blind.\"{/if}",
+        "{if !arc.path=='nocat' && !arc.path=='blind'}\"I've got you a blind,\" says {neighbour.short}.{/if} She's got it under her arm. \"It's a blackout one. It's the right size. I've measured it.\""
+       ],
+       "replies": [
+        {
+         "id": "how",
+         "label": "\"Measured it how?\"",
+         "tone": "calm",
+         "goto": "d2"
+        },
+        {
+         "id": "time",
+         "label": "\"It's ten to four.\"",
+         "tone": "honest",
+         "goto": "d3"
+        }
+       ]
+      },
+      "d2": {
+       "who": "neighbour",
+       "say": [
+        "\"Off mine,\" she says. \"They're the same window.\" She's looking past you, at the kitchen. There's one plate out."
+       ],
+       "replies": [
+        {
+         "id": "take",
+         "label": "Take the blind.",
+         "tone": "calm",
+         "end": "take"
+        },
+        {
+         "id": "in",
+         "label": "\"D'you want some toast?\"",
+         "tone": "kind",
+         "end": "in"
+        },
+        {
+         "id": "keep",
+         "label": "\"I like it on.\"",
+         "tone": "honest",
+         "end": "keep"
+        }
+       ]
+      },
+      "d3": {
+       "who": "neighbour",
+       "say": [
+        "\"Well, YOU'RE up,\" she says. She's looking past you, at the kitchen. There's one plate out."
+       ],
+       "replies": [
+        {
+         "id": "take2",
+         "label": "Take the blind.",
+         "tone": "calm",
+         "end": "take"
+        },
+        {
+         "id": "in2",
+         "label": "\"D'you want some toast?\"",
+         "tone": "kind",
+         "end": "in"
+        },
+        {
+         "id": "keep2",
+         "label": "\"I like it on.\"",
+         "tone": "honest",
+         "end": "keep"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "take": [
+       {
+        "text": "It fits. You can't see a thing out, and nobody can see a thing in. The bell goes again at five. \"I'm just checking,\" she says. \"Only I can't tell now.\"",
+        "effects": {
+         "energy": -3
+        },
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "end": "the-line"
+        }
+       }
+      ],
+      "in": [
+       {
+        "text": "She has two slices, and then she wants the match on, from the start. She does your whole back four, one at a time. \"He wants a good night's sleep, that one,\" she says. It's light when she goes. You've got training.",
+        "effects": {
+         "energy": -10
+        },
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": 12,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "neighbour",
+          "tag": "had-me-in-for-toast",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-answer"
+        }
+       }
+      ],
+      "keep": [
+       {
+        "text": "\"Suit yourself,\" she says. She takes the blind home with her. Then her kitchen light goes on. It goes off about a minute after yours does.",
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": 3,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "the-answer"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, the forum again"
+   "hint": "You can't sleep",
+   "requires": [
+    "lastLost"
+   ]
   }
  ]
 }

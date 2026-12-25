@@ -1,8 +1,8 @@
 {
  "id": "arc-the-karting",
- "title": "Team day",
+ "title": "Pulling left",
  "owner": "mate",
- "summary": "Team-building day at a go-kart track. The fastest lad in the squad has never lost a race and says so. A season on, the team day is back.",
+ "summary": "It's the team day, and it's go-karts. {mate.short} has never lost a race in his life. He'd like you to know that his kart's pulling left today, and he hasn't got in it yet. Whoever wins has got to race the gaffer.",
  "size": "small",
  "about": {
   "who": [
@@ -27,35 +27,40 @@
    "slot": "mate",
    "pick": "squad",
    "order": "best"
+  },
+  {
+   "slot": "manager",
+   "pick": "manager"
   }
  ],
  "vars": {
-  "path": "none"
+  "path": "none",
+  "sheet": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-trophy",
-   "title": "The trophy",
-   "text": "You beat the fastest man in the squad at go-karts. The plastic trophy is on your peg."
+   "title": "Never lost",
+   "text": "{if arc.path=='beat'}You've got the trophy. The gaffer's asked if he can borrow it.{/if}{if !arc.path=='beat'}The trophy's on the gaffer's desk. It's always facing you.{/if} {mate.short} says he's still never lost."
   },
   {
    "id": "the-barrier",
-   "title": "The barrier",
-   "text": "You went into the tyre barrier at the go-karts, and there's a photo."
+   "title": "The second bend",
+   "text": "There's no barrier at the gate now. A man drives in every dinner time and has his sandwiches. The gaffer waves to him."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "kar-1",
-   "title": "Team day",
+   "title": "Three laps",
    "stage": "screen",
    "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-kar-1",
-    "title": "Team day",
+    "title": "Three laps",
     "category": "squad",
     "place": "town:kart-track",
     "size": "small",
@@ -69,7 +74,7 @@
      ]
     },
     "setup": [
-     "Team-building day. A go-kart track in an industrial estate, twelve karts, the gaffer in a helmet that's too small. {mate.short} has his own gloves."
+     "The team day. It's go-karts, on an industrial estate. The gaffer's in his already. His knees are up by his ears, and the helmet's too small, so his whole face has come forward. He's been sat there twenty minutes."
     ],
     "talk": {
      "start": "k1",
@@ -77,32 +82,58 @@
       "k1": {
        "who": "mate",
        "say": [
-        "\"Three laps. Winner gets the plastic trophy, loser washes my car. I've never lost. I don't know how.\""
+        "\"I've never lost, me,\" says {mate.short}. He's brought his own gloves. \"Right. It's three laps. And the winner does the final, against HIM.\" He has a look at his kart. He's not got in it yet. \"Mine's pulling left today, look,\" he says."
        ],
        "replies": [
         {
+         "id": "last",
+         "label": "\"What happened to last year's winner?\"",
+         "tone": "honest",
+         "goto": "k2"
+        },
+        {
          "id": "go",
-         "label": "\"Wash your own car.\"",
+         "label": "\"I'm going to win it.\"",
          "tone": "confident",
          "goto": "play"
         },
         {
          "id": "slow",
-         "label": "\"I'll take it steady.\"",
+         "label": "\"Mine's pulling left as well.\"",
          "tone": "humble",
          "goto": "play"
         },
         {
          "id": "no",
-         "label": "\"I'll watch.\"",
+         "label": "\"I'll do the flag.\"",
          "tone": "calm",
          "end": "no"
+        }
+       ]
+      },
+      "k2": {
+       "who": "mate",
+       "say": [
+        "\"Oh, he's doing all right,\" he says. \"He's in Belgium.\" The gaffer's revving."
+       ],
+       "replies": [
+        {
+         "id": "go2",
+         "label": "\"You're scared of him.\"",
+         "tone": "fiery",
+         "goto": "play"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
+         "id": "slow2",
+         "label": "\"Three laps, then.\"",
+         "tone": "calm",
          "goto": "play"
+        },
+        {
+         "id": "no2",
+         "label": "\"I'll do the flag.\"",
+         "tone": "humble",
+         "end": "no"
         }
        ]
       },
@@ -110,7 +141,7 @@
        "activity": {
         "mode": "karting",
         "name": "Three laps",
-        "intro": "Three laps of a go-kart track. He has his own gloves.",
+        "intro": "Three laps. Whoever wins has got to race the gaffer.",
         "dials": {},
         "score": "what the game reports",
         "canAbandon": true,
@@ -137,27 +168,39 @@
       "c-good": {
        "who": "mate",
        "say": [
-        "He takes his helmet off and looks at the board for a long time. \"The kart pulled left.\""
+        "\"That's you!\" says {mate.short}. You've not even got your helmet off. They're all pointing at you. The gaffer pulls his visor down. It takes him two goes."
        ],
        "replies": [
         {
-         "id": "ok",
-         "label": "\"They all pull left.\"",
-         "tone": "confident",
+         "id": "beat",
+         "label": "Beat him.",
+         "tone": "brave",
          "end": "won"
+        },
+        {
+         "id": "let",
+         "label": "Let him have it.",
+         "tone": "kind",
+         "end": "let"
         }
        ]
       },
       "c-poor": {
        "who": "mate",
        "say": [
-        "\"Car wash is Thursday. Bring a sponge.\""
+        "\"You did that on purpose,\" says {mate.short}. He's pouring with sweat. \"I saw your brake lights.\" They haven't got brake lights."
        ],
        "replies": [
         {
-         "id": "ok",
-         "label": "\"Fine.\"",
-         "tone": "humble",
+         "id": "who",
+         "label": "\"Who won it, then?\"",
+         "tone": "calm",
+         "end": "lost"
+        },
+        {
+         "id": "try",
+         "label": "\"I was TRYING.\"",
+         "tone": "honest",
          "end": "lost"
         }
        ]
@@ -165,14 +208,20 @@
       "c-stop": {
        "who": "mate",
        "say": [
-        "You're in the tyre barrier on lap three. He waves as he goes past."
+        "You're in the tyres. {mate.short} has a look at you over the top. \"That's clever, that,\" he says. \"I never thought of the tyres.\""
        ],
        "replies": [
         {
-         "id": "ok",
-         "label": "Wave back.",
+         "id": "out",
+         "label": "\"Get me out.\"",
          "tone": "humble",
-         "end": "barrier"
+         "end": "lost"
+        },
+        {
+         "id": "stay",
+         "label": "\"Is it over?\"",
+         "tone": "calm",
+         "end": "lost"
         }
        ]
       }
@@ -180,15 +229,19 @@
      "ends": {
       "won": [
        {
-        "text": "The plastic trophy goes on your peg. He asks for a rematch every day for a month.",
+        "text": "You go round him on the second bend. He does all three laps looking straight in front of him. You get the trophy. It's plastic. \"Well driven,\" he says. It takes two men to get his helmet off.",
         "effects": {
-         "team": 2
+         "boss": -3,
+         "team": 3
         },
         "npc": [
          {
           "slot": "mate",
-          "respect": 4,
-          "grudge": 2
+          "respect": 5
+         },
+         {
+          "slot": "manager",
+          "grudge": 5
          }
         ],
         "remember": [
@@ -200,53 +253,58 @@
         ],
         "arc": {
          "set": {
-          "path": "won"
+          "path": "beat"
+         }
+        }
+       }
+      ],
+      "let": [
+       {
+        "text": "You brake on the last bend, and he comes past you at about nine miles an hour. He gets the trophy. It's plastic. He does a lap of honour, and then he does another one. Nobody gets any dinner till three o'clock.",
+        "effects": {
+         "boss": 3,
+         "team": -3
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 2,
+          "respect": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "let"
          }
         }
        }
       ],
       "lost": [
        {
-        "text": "You wash his car on Thursday. He stands over you pointing at the bits you missed.",
+        "text": "Nobody'll own up to it. They're all looking at their gloves. So the gaffer does the final on his own, and he wins it. He shakes hands with the man in the booth.",
         "effects": {
-         "team": 1
+         "team": 2
         },
         "npc": [
          {
           "slot": "mate",
-          "bond": 4
+          "bond": 3
          }
         ],
         "arc": {
          "set": {
-          "path": "lost"
-         }
-        }
-       }
-      ],
-      "barrier": [
-       {
-        "text": "The photo of you in the tyre barrier is the club's most liked post of the month.",
-        "effects": {
-         "team": 1,
-         "fame": 1
-        },
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "barrier"
+          "path": "alone"
          }
         }
        }
       ],
       "no": [
        {
-        "text": "You watch from the café with the gaffer, who's taken his helmet off and can't get it back on.",
+        "text": "Nobody'll say who won. So the gaffer does the final on his own, and you wave the flag for him. He makes you do it again. He wasn't looking.",
+        "effects": {
+         "boss": 1,
+         "team": -1
+        },
         "npc": [
          {
           "slot": "mate",
@@ -255,10 +313,9 @@
         ],
         "arc": {
          "set": {
-          "path": "barrier"
+          "path": "alone"
          }
-        },
-        "snub": "mate"
+        }
        }
       ]
      }
@@ -273,25 +330,200 @@
      }
     ]
    },
-   "hint": "Team day at the go-kart track"
+   "hint": "It's the team day. It's go-karts"
+  },
+  {
+   "id": "kar-1b-sheet",
+   "title": "The team sheet",
+   "stage": "screen",
+   "after": {
+    "beat": "kar-1",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "event": {
+    "id": "kar-1b-sheet",
+    "title": "The team sheet",
+    "category": "squad",
+    "place": "training:corridor",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "manager",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The team sheet's up. You're on the bench. The gaffer's stood next to it, with the pen still in his hand."
+    ],
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "mate",
+      "pick": "squad",
+      "order": "best"
+     }
+    ],
+    "talk": {
+     "start": "s1",
+     "nodes": {
+      "s1": {
+       "who": "manager",
+       "say": [
+        "\"I've gone for pace,\" he says. He's looking at the wall. \"You sleeping all right?\""
+       ],
+       "replies": [
+        {
+         "id": "karts",
+         "label": "\"Is this about the karts?\"",
+         "tone": "honest",
+         "goto": "s2"
+        },
+        {
+         "id": "mum",
+         "label": "\"Like a baby, gaffer.\"",
+         "tone": "calm",
+         "end": "bench"
+        }
+       ]
+      },
+      "s2": {
+       "who": "manager",
+       "say": [
+        "\"What karts?\" he says. He does his coat up. He's got it on the wrong button."
+       ],
+       "replies": [
+        {
+         "id": "left",
+         "label": "\"Yours was pulling left, gaffer.\"",
+         "tone": "lie",
+         "end": "left"
+        },
+        {
+         "id": "lap",
+         "label": "\"I was half a lap in front.\"",
+         "tone": "confident",
+         "end": "lap"
+        },
+        {
+         "id": "fine",
+         "label": "\"Nothing. I'm sleeping fine.\"",
+         "tone": "humble",
+         "end": "bench"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "left": [
+       {
+        "text": "\"It WAS,\" he says. \"I said that. I said it at the time.\" He gets the lid off his pen. You're back in the eleven. {mate.short}'s behind you. He heard all of it.",
+        "effects": {
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "respect": -3
+         },
+         {
+          "slot": "manager",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "sheet": "left"
+         }
+        },
+        "pick": {
+         "as": "start",
+         "matches": 1
+        }
+       }
+      ],
+      "lap": [
+       {
+        "text": "\"Three seconds,\" he says. \"It was three seconds.\" He's got it on a bit of paper in his pocket. It's been folded up a lot.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "respect": 3
+         },
+         {
+          "slot": "manager",
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "sheet": "lap"
+         }
+        },
+        "pick": {
+         "as": "bench",
+         "matches": 1
+        }
+       }
+      ],
+      "bench": [
+       {
+        "text": "\"Good,\" he says. \"Good. That's the main thing.\" He's still stood there when you've done your stretches. He's reading it with his finger.",
+        "effects": {
+         "boss": 1
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "sheet": "bench"
+         }
+        },
+        "pick": {
+         "as": "bench",
+         "matches": 1
+        }
+       }
+      ]
+     }
+    }
+   },
+   "hint": "The team sheet's up",
+   "requires": [
+    "arc.path=='beat'"
+   ],
+   "gameScreen": "team-sheet"
   },
   {
    "id": "kar-2",
-   "title": "Team day again",
+   "title": "He's got a spare",
    "stage": "3d",
    "after": {
     "beat": "kar-1",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     4,
+     9
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-kar-2",
-    "title": "Team day again",
+    "title": "He's got a spare",
     "category": "squad",
-    "place": "town:kart-track",
+    "place": "training:car-park",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -303,83 +535,9 @@
      ]
     },
     "setup": [
-     "A season on. Team day, the same go-kart track.",
-     "{if arc.path=='won'}{mate.short} has been practising. He's got a season ticket for the track.{/if}",
-     "{if arc.path=='barrier'}The photo of you in the barrier is framed in the track's café.{/if}"
+     "Half past eight, the training ground car park. There's a noise like a wasp in a tin. {mate.short}'s crouched down behind the physio's car, with his bag on his head."
     ],
-    "choices": [
-     {
-      "id": "race",
-      "label": "Race him.",
-      "tone": "confident",
-      "outcomes": [
-       {
-        "if": "arc.path=='won'",
-        "text": "He beats you by a tenth and does a lap of honour on foot. You keep the trophy anyway, because nobody asks for it back.",
-        "effects": {
-         "team": 2
-        },
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "the-trophy"
-        },
-        "cutscene": "cs-hand-over"
-       },
-       {
-        "text": "You go into the same barrier. They take another photo for the café.",
-        "effects": {
-         "team": 1
-        },
-        "arc": {
-         "end": "the-barrier"
-        },
-        "cutscene": "cs-hand-over"
-       }
-      ]
-     },
-     {
-      "id": "cafe",
-      "label": "Sit in the café.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "!arc.path=='won'",
-        "text": "You sit under your own photo with the gaffer.",
-        "effects": {
-         "team": 1
-        },
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "the-barrier"
-        },
-        "cutscene": "cs-canteen"
-       },
-       {
-        "text": "You sit in the café with the trophy on the table. He can see it from the track.",
-        "npc": [
-         {
-          "slot": "mate",
-          "grudge": 2
-         }
-        ],
-        "arc": {
-         "end": "the-trophy"
-        },
-        "cutscene": "cs-canteen"
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -387,9 +545,158 @@
       "pick": "squad",
       "order": "best"
      }
-    ]
+    ],
+    "talk": {
+     "start": "p1",
+     "nodes": {
+      "p1": {
+       "who": "mate",
+       "say": [
+        "\"Get DOWN,\" he says. You get down. \"He's got a spare,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "spare",
+         "label": "\"A spare what?\"",
+         "tone": "calm",
+         "goto": "p2"
+        },
+        {
+         "id": "long",
+         "label": "\"How long have you been here?\"",
+         "tone": "honest",
+         "goto": "p3"
+        }
+       ]
+      },
+      "p2": {
+       "who": "mate",
+       "say": [
+        "You have a look round the bumper. The gaffer goes past in a go-kart. He's bought his own gloves. There's another kart stood by the cones, with nobody in it. \"I can't, mate,\" says {mate.short}. \"We've just had the kitchen done.\""
+       ],
+       "replies": [
+        {
+         "id": "up",
+         "label": "Stand up.",
+         "tone": "brave",
+         "goto": "g1"
+        },
+        {
+         "id": "push",
+         "label": "Push him out.",
+         "tone": "reckless",
+         "end": "push"
+        }
+       ]
+      },
+      "p3": {
+       "who": "mate",
+       "say": [
+        "\"Since ten to,\" he says. \"He went for petrol. I thought that was it.\" The gaffer goes past in a go-kart. There's another one stood by the cones, with nobody in it. \"Don't look at him,\" says {mate.short}."
+       ],
+       "replies": [
+        {
+         "id": "up2",
+         "label": "Stand up.",
+         "tone": "brave",
+         "goto": "g1"
+        },
+        {
+         "id": "push2",
+         "label": "Push him out.",
+         "tone": "reckless",
+         "end": "push"
+        }
+       ]
+      },
+      "g1": {
+       "who": "manager",
+       "say": [
+        "The wasp stops.",
+        "{if arc.path=='beat' && !arc.sheet=='left'}\"You went round the outside,\" says the gaffer. \"I've been thinking about it. Get in.\"{/if}",
+        "{if arc.path=='beat' && arc.sheet=='left'}\"It's not pulling now,\" says the gaffer. \"I've had a man look at it. Get in.\"{/if}{if arc.path=='let'}\"You braked,\" says the gaffer. \"On the last bend. I've been thinking about it. Get in.\"{/if}",
+        "{if arc.path=='alone'}\"I won that on my own,\" says the gaffer. \"I've been thinking about it. Get in.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "in",
+         "label": "Get in.",
+         "tone": "confident",
+         "end": "in"
+        },
+        {
+         "id": "train",
+         "label": "\"We've got training, gaffer.\"",
+         "tone": "calm",
+         "end": "train"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "in": [
+       {
+        "text": "{if arc.path=='let'}\"And don't brake,\" he says. {/if}He takes the first bend flat out. He takes the second one flat out as well, and there isn't a second one. He goes out under the barrier at the gate, and it comes with him.",
+        "effects": {
+         "energy": -4,
+         "boss": 3
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "respect": 4
+         },
+         {
+          "slot": "manager",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "the-barrier"
+        }
+       }
+      ],
+      "push": [
+       {
+        "text": "\"Ah,\" says the gaffer. \"{mate.short}.\" They do forty minutes. {mate.short} loses all of it. He comes in with one glove on. \"It was pulling left,\" he says.",
+        "effects": {
+         "boss": 1
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -4,
+          "grudge": 3
+         }
+        ],
+        "arc": {
+         "end": "the-trophy"
+        }
+       }
+      ],
+      "train": [
+       {
+        "text": "\"So we have,\" he says. It takes him a while to get out. You do your running round the cones that morning. You do it all morning. \"Mind the second bend,\" he says.",
+        "effects": {
+         "energy": -6,
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "the-trophy"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, the go-kart track"
+   "hint": "There's a noise in the car park"
   }
  ]
 }

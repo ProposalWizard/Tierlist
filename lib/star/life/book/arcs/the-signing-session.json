@@ -1,8 +1,8 @@
 {
  "id": "arc-the-signing-session",
- "title": "The signing session",
+ "title": "Sorry about the falling over",
  "owner": "kidfan",
- "summary": "A signing session at the club shop. The man at the front has forty photos and he's selling them online. Behind him, a girl with one programme. You've got fifteen minutes. A season on, the programme comes back.",
+ "summary": "Fifteen minutes in the club shop. The man at the front's got forty photos of you, all the same, and he only wants your name on them. If you put TO on them, they're worth nothing. Behind him there's a girl with one programme. It's for her nan. Her nan can't stand you.",
  "size": "small",
  "about": {
   "who": [
@@ -33,33 +33,34 @@
   }
  ],
  "vars": {
-  "path": "none"
+  "path": "none",
+  "mid": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "her-programme",
-   "title": "Her programme",
-   "text": "At a signing session you stopped signing a dealer's forty photos so a girl at the back could get her one. She still has the programme. He still sells photos."
+   "title": "To Nan",
+   "text": "{if arc.mid=='back'}It's on her nan's wall. It's over the kettle, and it's gone a bit wavy.{/if}{if !arc.mid=='back'}Her nan has her tea out of that kettle every morning. The man with the folder's offered her sixty pounds for it.{/if}"
   },
   {
    "id": "forty-photos",
-   "title": "Forty photos",
-   "text": "You signed forty photos for a man who sold them by teatime. The girl behind him got your name on her programme as you were leaving."
+   "title": "Sold out",
+   "text": "{if arc.path=='forty'}He's sold all forty. They come with a certificate. He's done the certificates himself.{/if}{if arc.path=='kevin'}He's sold all forty. There's a lot more Kevins than you'd think.{/if}"
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "sgn-1-shop",
-   "title": "Fifteen minutes",
+   "title": "Just your name",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-sgn-1-shop",
-    "title": "Fifteen minutes",
+    "title": "Just your name",
     "category": "fans",
-    "place": "training:corridor",
+    "place": "town:shop",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -72,9 +73,8 @@
      ]
     },
     "setup": [
-     "The club shop, fifteen minutes, a queue out of the door. The man at the front has forty photos of you in a folder, all the same. Three places back, {kidfan.name} is holding one programme with both hands.",
-     "{if mem(kidfan,'remembered-her')}It's the girl from the sign. You knew her name then. You still do.{/if}",
-     "{if mem(kidfan,'walked-past-her-sign')}It's the girl whose sign you walked past. She's queued anyway.{/if}"
+     "The club shop. You've got fifteen minutes, and the queue's out of the door. The man at the front's got a folder. It's got forty photos of you in it, and they're all the same photo.",
+     "{if mem(kidfan,'gave-her-the-birthday-shirt'|'waved-at-her-sign'|'walked-past-her-sign'|'remembered-her')}It's {kidfan.short} behind him. She's not got a sign this time.{/if}"
     ],
     "talk": {
      "start": "k1",
@@ -82,39 +82,96 @@
       "k1": {
        "who": "kidfan",
        "say": [
-        "The man slides the photos across one at a time. You've done eleven. The shop manager taps his watch. The girl is watching the clock on the wall."
+        "\"Right. Just your name,\" says the man. \"Don't put TO. If you put TO on it, it's worth nothing.\" There's a girl behind him with one programme. She's watching the clock. \"He's got another folder,\" she says."
        ],
        "replies": [
         {
          "id": "stop",
-         "label": "\"That's enough for you, mate.\" Wave the girl forward.",
+         "label": "\"Who's next?\"",
          "tone": "brave",
-         "end": "stop",
-         "told": "enough-mate"
+         "goto": "k2"
+        },
+        {
+         "id": "kevin",
+         "label": "Put TO KEVIN on all of them.",
+         "tone": "reckless",
+         "end": "kevin"
         },
         {
          "id": "sign",
-         "label": "Sign all forty. He's queued.",
+         "label": "Just your name. Forty times.",
          "tone": "calm",
-         "end": "forty",
-         "told": "all-forty"
+         "end": "forty"
+        }
+       ]
+      },
+      "k2": {
+       "who": "kidfan",
+       "say": [
+        "The man doesn't move. She comes round the side of him. \"It's for my nan,\" she says. \"She can't stand you. She says you're always falling over.\""
+       ],
+       "replies": [
+        {
+         "id": "not",
+         "label": "\"I'm not always falling over.\"",
+         "tone": "honest",
+         "goto": "k3"
         },
         {
-         "id": "after",
-         "label": "Keep signing, and catch the girl at the door after.",
+         "id": "what",
+         "label": "\"What d'you want me to put?\"",
          "tone": "kind",
-         "end": "after",
-         "told": "at-the-door"
+         "goto": "k4"
+        }
+       ]
+      },
+      "k3": {
+       "who": "kidfan",
+       "say": [
+        "\"She does you in the kitchen,\" she says. She does her nan doing you. She goes right down, next to the scarves."
+       ],
+       "replies": [
+        {
+         "id": "good",
+         "label": "\"That's pretty good, to be fair.\"",
+         "tone": "humble",
+         "goto": "k4"
+        },
+        {
+         "id": "pen",
+         "label": "\"What d'you want on it?\"",
+         "tone": "calm",
+         "goto": "k4"
+        }
+       ]
+      },
+      "k4": {
+       "who": "kidfan",
+       "say": [
+        "She's got it ready. \"To Nan,\" she says. \"Sorry about the falling over.\""
+       ],
+       "replies": [
+        {
+         "id": "put",
+         "label": "Put that.",
+         "tone": "humble",
+         "end": "nan"
+        },
+        {
+         "id": "just",
+         "label": "\"I'll just put To Nan.\"",
+         "tone": "confident",
+         "end": "justnan"
         }
        ]
       }
      },
      "ends": {
-      "stop": [
+      "nan": [
        {
-        "text": "He argues. The queue doesn't take his side. The girl gets her programme signed and asks you to write \"to my nan\" as well. You do.",
+        "text": "She reads it all the way to the door. \"I've been stood here since NINE,\" says the man with the folder. He's got his phone out, and he's filming you. It's called NO TIME FOR FANS by the time you get home.",
         "effects": {
-         "fans": 3
+         "fans": -2
         },
         "npc": [
          {
@@ -132,31 +189,16 @@
         ],
         "arc": {
          "set": {
-          "path": "stopped"
+          "path": "nan"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
-      "forty": [
+      "justnan": [
        {
-        "text": "Forty photos. They're online for twenty quid each by teatime. The queue gets cut off two people before the girl.",
+        "text": "\"She'll know,\" says the girl. She's written the rest on herself before she gets to the door. She's done it in your writing. The man with the folder's filming you. It's called NO TIME FOR FANS by the time you get home.",
         "effects": {
          "fans": -2
-        },
-        "arc": {
-         "set": {
-          "path": "forty"
-         }
-        },
-        "cutscene": "cs-drive-past"
-       }
-      ],
-      "after": [
-       {
-        "text": "You find her at the door. She's been crying a bit. You sign the programme on the shop window, and the cover's a bit bent now.",
-        "effects": {
-         "fans": 1
         },
         "npc": [
          {
@@ -164,12 +206,53 @@
           "bond": 4
          }
         ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "skipped-the-dealer-for-me",
+          "strength": 2
+         }
+        ],
         "arc": {
          "set": {
-          "path": "after"
+          "path": "nan"
          }
+        }
+       }
+      ],
+      "kevin": [
+       {
+        "text": "TO KEVIN, you put. BEST WISHES. You do all forty. \"I'm not CALLED Kevin,\" says the man. It's taken you the whole fifteen minutes. They've put the shutter down, and the girl's on the other side of it.",
+        "effects": {
+         "fans": 1
         },
-        "cutscene": "cs-doorstep"
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "kevin"
+         }
+        }
+       }
+      ],
+      "forty": [
+       {
+        "text": "You get faster. By the end it just says Mmm. It's taken the whole fifteen minutes, and they've put the shutter down. The girl's on the other side of it. She's holding the programme up, so you can see it's you.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "forty"
+         }
+        }
        }
       ]
      }
@@ -183,25 +266,25 @@
      }
     ]
    },
-   "hint": "A signing session at the club shop"
+   "hint": "It's fifteen minutes in the club shop"
   },
   {
    "id": "sgn-2-back",
-   "title": "The programme",
+   "title": "A kettle",
    "stage": "3d",
    "after": {
     "beat": "sgn-1-shop",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     3,
+     8
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-sgn-2-back",
-    "title": "The programme",
+    "title": "A kettle",
     "category": "fans",
-    "place": "training:corridor",
+    "place": "stadium:tunnel",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -209,113 +292,358 @@
     "speaker": "kidfan",
     "trigger": {
      "when": [
-      "after-match",
       "walkout"
      ]
     },
     "setup": [
-     "A season on, at the barrier. {kidfan.short} has the same programme in a plastic sleeve. \"My nan died,\" she says. \"She had this by her bed. I wanted you to know.\"",
-     "{if told(enough-mate)}\"You told that man 'that's enough' for me.\"{/if}{if told(all-forty)}\"You signed all forty of his. I waited.\"{/if}{if told(at-the-door)}\"You caught me at the door. Nan heard all about it.\"{/if}"
+     "The walk-out. {kidfan.short}'s at the rail by the tunnel. There's an old woman next to her, with her arms folded on top of a shopping bag. She's looking at your feet."
     ],
-    "choices": [
-     {
-      "id": "sign",
-      "label": "Sign it again, under the first one.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='stopped' || arc.path=='after'",
-        "text": "You write \"for your nan\" under the first signature. She holds it to her chest and goes.",
-        "npc": [
-         {
-          "slot": "kidfan",
-          "bond": 6
-         }
-        ],
-        "arc": {
-         "end": "her-programme"
-        },
-        "book": {
-         "tag": "her-programme",
-         "strength": 2
-        }
-       },
-       {
-        "text": "She's got your name on the back, from the door, as you left. You sign the front. \"She'd have liked that,\" she says.",
-        "npc": [
-         {
-          "slot": "kidfan",
-          "bond": 2
-         }
-        ],
-        "effects": {
-         "fans": -1
-        },
-        "arc": {
-         "end": "forty-photos"
-        }
-       }
-      ]
-     },
-     {
-      "id": "listen",
-      "label": "Listen.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='stopped'",
-        "text": "She tells you about her nan for five minutes. The man with the folder is at the other end of the barrier. You don't go over.",
-        "effects": {
-         "fans": 2
-        },
-        "npc": [
-         {
-          "slot": "kidfan",
-          "bond": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "kidfan",
-          "tag": "skipped-the-dealer-for-me",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "her-programme"
-        },
-        "book": {
-         "tag": "her-programme",
-         "strength": 2
-        }
-       },
-       {
-        "text": "She tells you about her nan. You think about the forty photos.",
-        "effects": {
-         "fans": -1
-        },
-        "npc": [
-         {
-          "slot": "kidfan",
-          "bond": 1
-         }
-        ],
-        "arc": {
-         "end": "forty-photos"
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "kidfan",
       "pick": "kidfan"
      }
+    ],
+    "talk": {
+     "start": "m1",
+     "nodes": {
+      "m1": {
+       "who": "kidfan",
+       "say": [
+        "\"She only went and SOLD it,\" says {kidfan.short}. \"Your programme. To the man with the folder. For FORTY POUNDS.\" Her nan's not bothered. \"Thirty-five,\" says her nan."
+       ],
+       "replies": [
+        {
+         "id": "spend",
+         "label": "\"What did you spend it on?\"",
+         "tone": "calm",
+         "goto": "m2"
+        },
+        {
+         "id": "where",
+         "label": "\"Where is it now?\"",
+         "tone": "honest",
+         "goto": "m3"
+        }
+       ]
+      },
+      "m2": {
+       "who": "kidfan",
+       "say": [
+        "\"A kettle,\" says her nan. \"It's a very good kettle. Only the lid sticks.\" She's still looking at your feet. \"He wants TWO HUNDRED for the programme now,\" says {kidfan.short}. \"It's the only one that says SORRY.\""
+       ],
+       "replies": [
+        {
+         "id": "kettle",
+         "label": "\"Give us the kettle. I'll sign that.\"",
+         "tone": "confident",
+         "end": "kettle"
+        },
+        {
+         "id": "back",
+         "label": "\"I'll get it back for you.\"",
+         "tone": "kind",
+         "end": "back"
+        }
+       ]
+      },
+      "m3": {
+       "who": "kidfan",
+       "say": [
+        "\"It's on the internet,\" says {kidfan.short}. \"It's TWO HUNDRED now. It's the only one he's got that says SORRY.\" Her nan has a think about that. \"Two hundred?\" she says."
+       ],
+       "replies": [
+        {
+         "id": "back2",
+         "label": "\"I'll get it back for you.\"",
+         "tone": "kind",
+         "end": "back"
+        },
+        {
+         "id": "spend2",
+         "label": "\"What did you do with the thirty-five?\"",
+         "tone": "calm",
+         "goto": "m4"
+        }
+       ]
+      },
+      "m4": {
+       "who": "kidfan",
+       "say": [
+        "\"I got a kettle,\" says her nan. \"It's a very good kettle, to be fair. Only the lid sticks.\""
+       ],
+       "replies": [
+        {
+         "id": "kettle2",
+         "label": "\"Give us the kettle. I'll sign that.\"",
+         "tone": "confident",
+         "end": "kettle"
+        },
+        {
+         "id": "back3",
+         "label": "\"Right. I'll go and find him.\"",
+         "tone": "kind",
+         "end": "back"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "kettle": [
+       {
+        "text": "It's in the bag. She wants somebody to look at the lid. You do it on the side, with the referee waiting. To Nan. Sorry about the falling over. \"You'll be late,\" she says.",
+        "effects": {
+         "fans": 2,
+         "boss": -1
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "her-programme"
+        },
+        "book": {
+         "tag": "her-programme",
+         "strength": 2
+        }
+       }
+      ],
+      "back": [
+       {
+        "text": "He doesn't want money for it. He wants forty photos doing. Just your name. He's brought the folder. He stands there and he counts them, and then he gives you the programme. \"Pleasure,\" he says.",
+        "effects": {
+         "energy": -3
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 10,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "back"
+         },
+         "end": "her-programme"
+        },
+        "book": {
+         "tag": "her-programme",
+         "strength": 2
+        }
+       }
+      ]
+     }
+    }
+   },
+   "hint": "There's a girl at the rail. She's got her nan",
+   "requires": [
+    "arc.path=='nan'"
+   ]
+  },
+  {
+   "id": "sgn-2b-rail",
+   "title": "Is it a real one?",
+   "stage": "3d",
+   "after": {
+    "beat": "sgn-1-shop",
+    "weeks": [
+     2,
+     6
     ]
    },
-   "hint": "A season on, the programme"
+   "event": {
+    "id": "sgn-2b-rail",
+    "title": "Is it a real one?",
+    "category": "fans",
+    "place": "stadium:tunnel",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kidfan",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The walk-out. The girl from the shop's at the rail by the tunnel.",
+     "{if arc.path=='forty'}She's got a purse out, and she's counting it.{/if}{if arc.path=='kevin'}She's holding up a photo of you. TO KEVIN, it says. BEST WISHES.{/if}"
+    ],
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kidfan",
+      "pick": "kidfan"
+     }
+    ],
+    "talk": {
+     "start": "f1",
+     "nodes": {
+      "f1": {
+       "who": "kidfan",
+       "say": [
+        "{if arc.path=='forty'}\"I'm saving up for one of yours,\" she says. \"Off the man. They're twenty. I've got eight.\"{/if}{if arc.path=='kevin'}\"It was only four pounds,\" she says. \"He said they've all gone wrong.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "here",
+         "label": "\"I'll do you one. I'm stood here.\"",
+         "tone": "kind",
+         "goto": "f2"
+        },
+        {
+         "id": "who",
+         "label": "\"Who's it for?\"",
+         "tone": "calm",
+         "goto": "f3"
+        },
+        {
+         "id": "line",
+         "label": "\"I've got to line up.\"",
+         "tone": "cold",
+         "end": "line"
+        }
+       ]
+      },
+      "f2": {
+       "who": "kidfan",
+       "say": [
+        "She gives you her programme. She doesn't let go of it.",
+        "{if arc.path=='forty'}\"Yeah, but is it a real one?\" she says. \"Only his come with a certificate.\"{/if}{if arc.path=='kevin'}\"Can you put To Kevin?\" she says. \"So they match.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "put",
+         "label": "Put THIS IS A REAL ONE.",
+         "tone": "humble",
+         "end": "put",
+         "requires": [
+          "arc.path=='forty'"
+         ]
+        },
+        {
+         "id": "kev",
+         "label": "Put To Kevin.",
+         "tone": "humble",
+         "end": "put",
+         "requires": [
+          "arc.path=='kevin'"
+         ]
+        },
+        {
+         "id": "name",
+         "label": "\"I'll put your name.\"",
+         "tone": "confident",
+         "end": "name"
+        }
+       ]
+      },
+      "f3": {
+       "who": "kidfan",
+       "say": [
+        "\"My nan,\" she says. \"She can't stand you, sorry. She says you're always falling over.\""
+       ],
+       "replies": [
+        {
+         "id": "here2",
+         "label": "\"Give us your programme, then.\"",
+         "tone": "kind",
+         "goto": "f2"
+        },
+        {
+         "id": "tell",
+         "label": "\"Tell her I've stopped.\"",
+         "tone": "confident",
+         "end": "line"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "put": [
+       {
+        "if": "arc.path=='forty'",
+        "text": "You're holding everybody up. The referee has a look over your shoulder to see how you've spelt it. She's got it right up to her nose. \"It nearly looks like one of his,\" she says.",
+        "effects": {
+         "fans": 2,
+         "boss": -1
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 8,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "forty-photos"
+        }
+       },
+       {
+        "text": "You're holding everybody up. The referee has a look over your shoulder to see how you've spelt it. She holds the two of them up next to each other. \"That one's better,\" she says. She means the four-pound one.",
+        "effects": {
+         "fans": 2,
+         "boss": -1
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 8,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "forty-photos"
+        }
+       }
+      ],
+      "name": [
+       {
+        "text": "She has a look at it. \"Oh,\" she says. \"Is that what it looks like?\" She rubs it with her thumb, to see if it comes off.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "forty-photos"
+        }
+       }
+      ],
+      "line": [
+       {
+        "text": "\"Okay,\" she says. She's not cross. She gets her elbows back on the rail. When you look round from the centre circle, she's doing you, for the man next to her. She goes right down behind the rail.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "end": "forty-photos"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "hint": "The girl from the shop's at the rail",
+   "requires": [
+    "!arc.path=='nan'"
+   ]
   }
  ]
 }
