@@ -1,5 +1,5 @@
 /**
- * World 3: the School Playground, on a hard bright morning. New things come one at a time (hoop,
+ * World 2: the School Playground, on a hard bright morning. New things come one at a time (hoop,
  * space hopper, bell, frozen seesaw, roundabout, climbing frame, roof, classroom), then they set
  * each other off. The runs are clockwork: the same kick always sets off the same run.
  */

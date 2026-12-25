@@ -1,4 +1,4 @@
-/** World 3, the School Playground, as the picture sees it: a bright frosty morning, long blue shadows, the lights on in class. */
+/** World 2, the School Playground, as the picture sees it: a bright frosty morning, long blue shadows, the lights on in class. */
 import * as T from "three";
 import L from "../../../../lib/toss/sets/playground.light.json";
 import G from "../../../../lib/toss/sets/playground.json";
@@ -38,7 +38,7 @@ export const PLAYGROUND_ART: WorldArt = {
   icons: {
     board: <><path d="M4 3.500h16v10H4z" /><path d="M9 7.500h6v6H9z" /><path d="M8.500 16.500h7" />{dot(12, 10.500, 1.7)}</>,
     swish: <><path d="M4.500 7.500h15" /><path d="M6 7.500 8.500 20M18 7.500 15.500 20M10 7.500l4 12.500M14 7.500 10 20M7 13h10" />{dot(12, 3.600, 2)}</>,
-    hopper: <><circle cx="12" cy="14.500" r="6.500" /><path d="M9.500 8.500C8.500 6 8.500 4 9.500 2.500M14.500 8.500c1-2.500 1-4.500 0-6" /><path d="M9.700 13v.6M14.300 13v.6M9.500 16.500c1.500 1.400 3.500 1.400 5 0" /></>,
+    hopper: <><circle cx="12" cy="14.500" r="6.500" /><path d="M9.500 8.500C8.500 6 8.500 4 9.500 2.500M14.500 8.500c1-2.500 1-4.500 0-6" /></>,
     bell: <><path d="M5 17.500c2-2 2-4 2.300-7a4.700 4.700 0 0 1 9.400 0c.3 3 .3 5 2.300 7H5Z" /><path d="M12 5.800V3M10 20.500a2.200 2.200 0 0 0 4 0" /></>,
     walls: <><path d="M4 21V3M20 21V3" /><path d="M10 20 19 13 5.500 6.500" />{dot(8.500, 4.600, 2)}</>,
     seesaw: <><path d="M2.500 18 21.500 9M12 13.500 9 21h6l-3-7.500Z" />{dot(5, 13.200, 2.200)}</>,

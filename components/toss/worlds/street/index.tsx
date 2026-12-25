@@ -1,4 +1,4 @@
-/** World 2, the Street, as the picture sees it. */
+/** World 3, the Street, as the picture sees it. */
 import * as T from "three";
 import L from "../../../../lib/toss/sets/street.light.json";
 import type { WorldArt } from "../art";
@@ -37,7 +37,7 @@ export const STREET_ART: WorldArt = {
     lamp: <><path d="M9 4h6l1.6 7H7.4zM12 11v9M9 20h6" /><path d="M4 7H2.6M21.4 7H20M5 3.4 4 2.6M19 3.4l1-.8" /></>,
     dish: <><path d="M5 5a10.5 10.5 0 0 0 14 14zM12 12l4.5-4.5M10 17l-2 4h6" /><circle cx="17" cy="7" r="1.3" /></>,
   },
-  map: { level: MAP, shot: mapShot, stops: [[0.5, 0.925], [0.78, 0.885], [0.79, 0.79], [0.51, 0.765], [0.22, 0.755], [0.2, 0.655], [0.47, 0.645], [0.76, 0.635], [0.74, 0.535], [0.46, 0.53]] },
+  map: { level: MAP, shot: mapShot, stops: [[0.5, 0.925], [0.8, 0.9], [0.8, 0.775], [0.5, 0.795], [0.2, 0.77], [0.2, 0.645], [0.5, 0.665], [0.8, 0.65], [0.68, 0.53], [0.34, 0.53]] },
   bed: { file: "street/street", loop: [0.04, 24.04], gain: 0.55 },
   voice: {
     folder: "street", sets: { wet: 3, panel: 2, roof: 2, canvas: 2, slate: 2, seat: 2 }, ones: ["alarm", "pipe", "spout", "gate", "van", "ladder", "lamp", "dish", "switch"],

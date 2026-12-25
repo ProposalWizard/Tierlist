@@ -1,4 +1,4 @@
-/** World 2, the Street: rain that stops, dusk that turns to night. Later kicks are taken from wherever the last one landed. */
+/** World 3, the Street: rain that stops, dusk that turns to night. Later kicks are taken from wherever the last one landed. */
 import type { Level, Star, ToyOf } from "../types";
 
 const IN: Star = { icon: "in", say: "Get it in", need: [] };

@@ -72,13 +72,6 @@ def hopper():
     for s in (-1, 1): # ribbed handles like ears
         path = curve([(s * .10, .56, 0), (s * .13, .66, 0), (s * .12, .76, 0), (s * .085, .84, 0)], 12); tube(b, path, [.040, .036, .031, .033, .028, .031, .026, .029, .024, .026, .021, .020, .012][:len(path)], 12, tint=C, caps=True)
     up_ = sorted((float(v[1]), float(v[0])) for v in c); R_ = lambda y: float(np.interp(y, [v[0] for v in up_], [v[1] for v in up_])) # how wide it is at that height
-    def printed(pts, w): # black paint on the front, following the curve
-        rows = [[((R_(y) + .005) * math.sin(x), y, (R_(y) + .005) * math.cos(x)) for x, y in ((px, py + w * k), (px, py - w * k))] for px, py, k in pts]
-        P_ = np.array([p for r in rows for p in r]); N_ = unit(P_ * [1, 0, 1]); F_ = []
-        for i in range(len(rows) - 1): j = i * 2; F_ += [(j, j + 1, j + 3), (j, j + 3, j + 2)]
-        F_ = np.array(F_); fn = np.cross(P_[F_[:, 1]] - P_[F_[:, 0]], P_[F_[:, 2]] - P_[F_[:, 0]]); bad = (fn * N_[F_[:, 0]]).sum(1) < 0; F_[bad] = F_[bad][:, ::-1]; b.add(P_, N_, np.zeros((len(P_), 2)), F_, (.012, .012, .014, 0))
-    printed([(x, .235 + .085 * (x / .62) ** 2, 1 - .75 * abs(x / .62) ** 4) for x in np.linspace(-.62, .62, 19)], .017); printed([(x, .335 - .02 * (x / .3) ** 2 * 0, 1) for x in (-.62, -.60)], .02); printed([(x, .335, 1) for x in (.60, .62)], .02)
-    for s in (-1, 1): printed([(s * .30 + .085 * x, .415, math.sqrt(max(0, 1 - x * x))) for x in np.linspace(-1, 1, 11)], .046); printed([(s * .30 + .13 * x, .492 - .018 * x * x + .006 * x * s, 1 - .6 * abs(x)) for x in np.linspace(-1, 1, 7)], .009)
     lathe(b, [(.02, 0), (.02, .006), (0, .008)], 10, T(0, .30, -R_(.30)) @ RX(-90), tint=(.5, .5, .46, 0))
 
 def bell():

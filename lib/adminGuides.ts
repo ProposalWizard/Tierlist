@@ -3627,9 +3627,9 @@ export const ADMIN_GUIDES = {
   },
   "/mind-the-window": {
     title: "Mind the Window",
-    what: "A football version of paper toss. Kick a real-looking ball into things round a back garden on a golden evening: a barrel, the wheelie bin, the kitchen window. Then over the wall into the Street at dusk: a skip, a drainpipe, a moving bus you ride and kick from. 12 garden levels, 10 on the Street and 12 in the school Playground, three stars each. Some levels take two kicks: the camera goes with the ball and you kick again from where it lands. Seven more worlds are drawn on the map but not built yet. Only the team can open it for now.",
+    what: "A football version of paper toss. Kick a real-looking ball into things round a back garden on a golden evening: a barrel, the wheelie bin, the kitchen window. Then over the wall into the frosty school Playground, and on to the Street at dusk: a skip, a drainpipe, a moving bus you ride and kick from. 12 garden levels, 12 in the Playground and 10 on the Street, three stars each. Some levels take two kicks: the camera goes with the ball and you kick again from where it lands. Seven more worlds are drawn on the map but not built yet. Only the team can open it for now.",
     buttons: [
-      { group: "First screen", items: [["Play", "Straight into the next level you have not done."], ["Levels", "The map. Tap The Street at the top, or scroll up, to go to the next world. Every built world is open while we build."]] },
+      { group: "First screen", items: [["Play", "Straight into the next level you have not done."], ["Levels", "The map. Tap the next world's name at the top, or scroll up, to go to the next world. Every built world is open while we build."]] },
       {
         group: "In a level",
         items: [
