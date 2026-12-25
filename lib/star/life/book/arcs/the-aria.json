@@ -1,8 +1,8 @@
 {
  "id": "arc-the-aria",
- "title": "The aria",
+ "title": "The bit in the middle",
  "owner": "legend",
- "summary": "The newest signing sings in the canteen, and the club legend, an old playmaker who whistles opera in the tunnel, marks it out of ten. He gives you a four. Then he offers lessons. On your best night he hums the aria in the tunnel, and his old celebration is yours if you want it.",
+ "summary": "The new lad sings in the canteen, and the old playmaker marks it out of ten. The soup got a six. He whistles the same tune all day long. It stops in the middle, for about four seconds, and then it starts again.",
  "size": "medium",
  "about": {
   "who": [
@@ -44,25 +44,25 @@
  "ends": [
   {
    "id": "the-aria",
-   "title": "The aria",
-   "text": "You sang the old playmaker's aria in the canteen, and he gave you a ten. Nobody has had a ten since 1990."
+   "title": "Nine pages",
+   "text": "He left the pad on the table. It says TEN. He'd leant on it that hard, it's come through on the next nine pages."
   },
   {
    "id": "out-of-ten",
-   "title": "Out of ten",
-   "text": "You sit next to the old playmaker when the new signings sing now. You both hold up the numbers."
+   "title": "He's copying",
+   "text": "You do the marks with him now. He says you're soft. You gave the soup a seven on Thursday, and he's still going on about it."
   },
   {
    "id": "never-sang",
-   "title": "Never sang",
-   "text": "You never sang for him. The old playmaker still whistles in the tunnel, and stops when you walk past."
+   "title": "Four seconds",
+   "text": "He still whistles it in the tunnel. It gets to the middle, and it stops, and then it starts again. You've timed it. It's four seconds."
   }
  ],
  "promises": {
   "p-choir": {
    "id": "p-choir",
    "to": "legend",
-   "text": "Go to his singing lesson on Tuesday night",
+   "text": "Go to the church hall for your singing lesson",
    "due": {
     "weeks": [
      0,
@@ -77,7 +77,7 @@
    },
    "dueText": "Tuesday, half seven, the church hall",
    "kept": {
-    "text": "You said you'd go to his singing lesson, and you did.",
+    "text": "You said Tuesday, half seven. You took water. It was fizzy.",
     "npc": [
      {
       "slot": "legend",
@@ -94,7 +94,7 @@
     ]
    },
    "broken": {
-    "text": "You told {legend.short} you'd come to his lesson on Tuesday.",
+    "text": "You said Tuesday, half seven. He was there till nine.",
     "npc": [
      {
       "slot": "legend",
@@ -114,12 +114,12 @@
  "beats": [
   {
    "id": "ar-1-canteen",
-   "title": "The canteen song",
+   "title": "Out of ten",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-ar-1-canteen",
-    "title": "The canteen song",
+    "title": "Out of ten",
     "category": "club",
     "place": "compound:canteen",
     "size": "medium",
@@ -133,7 +133,7 @@
      ]
     },
     "setup": [
-     "Your first week. The canteen goes quiet and somebody bangs a spoon on a glass. You stand on a chair. At the end table {legend.name} has a pad of paper and a marker pen."
+     "You're new, so you've got to sing. You're stood on a chair in the canteen. {legend.name}'s at the end table with a pad and a marker pen. He's just given the soup a six."
     ],
     "talk": {
      "start": "c1",
@@ -141,13 +141,14 @@
       "c1": {
        "who": "legend",
        "say": [
-        "\"The new boy sings. I mark it. Out of ten. Nobody's had a ten since 1990.\"{if book('threw-the-flower')} \"You threw a flower to a crowd across town, I hear. Theatrical. Good.\"{/if}",
-        "He uncaps the pen."
+        "\"Out of ten,\" he says. \"Nobody's had a ten since 1990.\"",
+        "{if book('threw-the-flower')}\"I heard about you and the flower. That was an eight.\"{/if}",
+        "He takes the lid off his pen. He's whistling something. It stops in the middle, for about four seconds, and then it starts again."
        ],
        "replies": [
         {
          "id": "terrace",
-         "label": "Sing a terrace song.",
+         "label": "Do one of the fans' songs.",
          "tone": "confident",
          "goto": "c2",
          "var": {
@@ -156,7 +157,7 @@
         },
         {
          "id": "aria",
-         "label": "Have a go at the opera he whistles.",
+         "label": "Do the thing he's whistling.",
          "tone": "brave",
          "goto": "c2",
          "var": {
@@ -165,8 +166,8 @@
         },
         {
          "id": "pop",
-         "label": "Sing the first song you ever learned.",
-         "tone": "confident",
+         "label": "Do the only one you know.",
+         "tone": "calm",
          "goto": "c2",
          "var": {
           "song": "pop"
@@ -184,13 +185,13 @@
       "c2": {
        "who": "legend",
        "say": [
-        "{if arc.song=='aria'}You get one line in before your voice goes. He holds up a FOUR, but he's smiling.{/if}{if !arc.song=='aria'}The canteen joins in by the chorus. He holds up a FOUR.{/if}",
-        "\"Four. A four is a start. Tuesday, half seven, the church hall. I'll make you a seven.\""
+        "{if arc.song=='terrace'}They're all banging on the tables by the end.{/if}{if arc.song=='aria'}It goes up quite quickly. You don't.{/if}{if arc.song=='pop'}It's got five verses. You do all five.{/if}",
+        "He holds up a FOUR. \"Yeah. Four,\" he says. \"The soup had more going on. Look, Tuesday, half seven, the church hall. I can get you to a seven.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Tuesday. I'll be there.\"",
+         "label": "\"Tuesday. Right.\"",
          "tone": "kind",
          "end": "lesson",
          "promise": "p-choir",
@@ -201,7 +202,39 @@
         },
         {
          "id": "no",
-         "label": "\"Four will do me.\"",
+         "label": "\"Four'll do me.\"",
+         "tone": "confident",
+         "end": "four",
+         "told": "four-will-do"
+        },
+        {
+         "id": "ask",
+         "label": "\"Who got the ten?\"",
+         "tone": "honest",
+         "goto": "c3"
+        }
+       ]
+      },
+      "c3": {
+       "who": "legend",
+       "say": [
+        "\"She had a cold,\" he says. He puts the lid back on his pen. \"Anyway. Tuesday. Half seven.\""
+       ],
+       "replies": [
+        {
+         "id": "yes-then",
+         "label": "\"Half seven. Right.\"",
+         "tone": "kind",
+         "end": "lesson",
+         "promise": "p-choir",
+         "var": {
+          "lessons": 1
+         },
+         "told": "be-there"
+        },
+        {
+         "id": "no-then",
+         "label": "\"Four'll do me, honestly.\"",
          "tone": "confident",
          "end": "four",
          "told": "four-will-do"
@@ -212,7 +245,7 @@
      "ends": {
       "refused": [
        {
-        "text": "The spoon bangs on. You don't sing. {legend.short} writes a ZERO and holds it up. The lads go along with it for weeks.",
+        "text": "He holds up a ZERO. The next day there's a ZERO on your tray. There's one on your car.",
         "effects": {
          "team": -3
         },
@@ -233,7 +266,7 @@
       ],
       "lesson": [
        {
-        "text": "\"Half seven. Bring water. Not fizzy.\" He tears the FOUR off the pad and gives it to you.",
+        "text": "\"Bring water,\" he says. \"Not fizzy.\" He gives you the FOUR to take home. He's signed it.",
         "effects": {
          "team": 3
         },
@@ -248,12 +281,12 @@
           "mark": 4
          }
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-hand-over"
        }
       ],
       "four": [
        {
-        "text": "\"Four will do you for now.\" The lads chant FOUR at you all the way to the gym.",
+        "text": "\"Fair play. It did the fish,\" he says. They all do FOUR at you on their fingers, the whole way to the gym.",
         "effects": {
          "team": 3
         },
@@ -267,8 +300,7 @@
          "set": {
           "mark": 4
          }
-        },
-        "cutscene": "cs-canteen"
+        }
        }
       ]
      }
@@ -282,12 +314,12 @@
      }
     ]
    },
-   "hint": "The new signing has to sing",
+   "hint": "You're new, so you've got to sing",
    "cutscene": "cs-canteen"
   },
   {
    "id": "ar-2-lesson",
-   "title": "The church hall",
+   "title": "AAAH",
    "stage": "3d",
    "after": {
     "beat": "ar-1-canteen",
@@ -298,7 +330,7 @@
    },
    "event": {
     "id": "arc-ar-2-lesson",
-    "title": "The church hall",
+    "title": "AAAH",
     "category": "club",
     "place": "town:church-hall",
     "size": "small",
@@ -312,16 +344,16 @@
      ]
     },
     "setup": [
-     "Tuesday. A church hall with a stacked-chair smell. A piano that's out of tune on the low notes. {legend.short} is at the piano in a cardigan."
+     "Tuesday, half seven. They've left the badminton net up. {legend.short}'s at the piano in a cardigan, playing the thing he whistles. It gets to the middle, and it stops. He waits, and then he carries on."
     ],
     "choices": [
      {
       "id": "go",
-      "label": "Stand by the piano and sing.",
+      "label": "Stand by the piano.",
       "tone": "brave",
       "outcomes": [
        {
-        "text": "An hour of scales. He makes you breathe from your belly until you're dizzy. At the end you sing one line of his aria right through, and he stops playing to listen.",
+        "text": "It's an hour of going AAAH at a badminton net. \"Right. Now you do this bit,\" he says. It isn't the tune. It's what goes in the gap. He plays it through, and you come in, and he hits two wrong notes.",
         "npc": [
          {
           "slot": "legend",
@@ -332,6 +364,9 @@
          "set": {
           "lessons": 2
          }
+        },
+        "effects": {
+         "energy": -5
         }
        }
       ]
@@ -342,9 +377,10 @@
       "tone": "cold",
       "outcomes": [
        {
-        "text": "He plays the piano to the empty hall for an hour anyway. The caretaker says it was lovely.",
+        "text": "The caretaker says he was there till nine. He could hear the piano going, the caretaker says. It kept stopping.",
         "effects": {
-         "team": -1
+         "team": -1,
+         "energy": 3
         },
         "promiseBroken": [
          "p-choir"
@@ -361,23 +397,26 @@
      }
     ]
    },
-   "hint": "Tuesday, half seven, the church hall"
+   "hint": "Tuesday, half seven, the church hall",
+   "requires": [
+    "promise(p-choir)"
+   ]
   },
   {
    "id": "ar-3-night",
-   "title": "Your best night",
+   "title": "It echoes",
    "stage": "3d",
    "n": 2,
    "after": {
     "beat": "ar-1-canteen",
     "weeks": [
      2,
-     30
+     8
     ]
    },
    "event": {
     "id": "arc-ar-3-night",
-    "title": "Your best night",
+    "title": "It echoes",
     "category": "club",
     "place": "stadium:tunnel",
     "size": "big",
@@ -395,20 +434,19 @@
      ]
     },
     "setup": [
-     "Your best night yet. You scored, you won, and on the way up the tunnel at full time you hear it before you see him: {legend.short}, humming the aria, loud enough to echo.",
-     "\"I used to conduct them,\" he says. \"After a goal. Both arms. The whole end would sing.\"",
-     "{if told(four-will-do)}\"Four will do me, you said. Listen to that end and say it again.\"{/if}",
-     "{if told(not-singing)}\"'I'm not singing,' you told me. Your first week. Hum it, then.\"{/if}",
-     "{if told(be-there)}\"You said Tuesday, you'd be there. I wrote it on my pad.\"{/if}"
+     "You've scored and you've won. {legend.short}'s in the tunnel, whistling it, and it echoes. He gets to the middle, and he stops.",
+     "{if told(four-will-do)}\"Four'll do me, you said. That was a seven, that goal. Does seven do you?\"{/if}{if told(not-singing)}\"You don't sing, do you?\" he says. \"No. I'd not forgotten.\"{/if}",
+     "{if told(be-there) && mem(legend,'skipped-my-lesson')}\"I did your bit for you, that Tuesday,\" he says.{/if}{if told(be-there) && !mem(legend,'skipped-my-lesson')}He's looking at you. He's still stopped.{/if}",
+     "\"I used to do them with both arms,\" he says. \"That whole end, after a goal.\""
     ],
     "choices": [
      {
       "id": "conduct",
-      "label": "\"Show me.\" Do it next time you score.",
+      "label": "\"What, like conducting?\"",
       "tone": "brave",
       "outcomes": [
        {
-        "text": "Next home goal you turn to the end behind the goal and conduct them. Both arms. It takes a second, then they sing. {legend.short} is crying in the stand and says it's hay fever in November.",
+        "text": "\"Up. Up. And off,\" he says, and he shoves you back out. That end's still half full. You do it, both arms. They come in late, but they come in. \"Sopranos,\" he says.",
         "effects": {
          "fans": 10,
          "fame": 3
@@ -438,11 +476,29 @@
      },
      {
       "id": "hum",
-      "label": "Hum it back to him.",
+      "label": "Do the bit in the middle.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "You hum it back, flat. He puts his hand on your shoulder and hums the right notes over yours until you're both laughing in the tunnel.",
+        "if": "arc.lessons==2",
+        "text": "You do the bit in the middle. It's flat. He picks it up off the end of yours, and he doesn't stop, and he goes off up the tunnel with the whole thing.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8
+         }
+        ],
+        "arc": {
+         "set": {
+          "mark": 7
+         }
+        }
+       },
+       {
+        "text": "You put something in the gap. \"No,\" he says. He goes back, and he waits for you. It takes nine goes. There's people trying to get past with a skip.",
         "effects": {
          "fans": 3
         },
@@ -462,11 +518,11 @@
      },
      {
       "id": "no",
-      "label": "\"Not my style, that.\"",
+      "label": "\"Good game, though, eh?\"",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "\"Fair.\" He stops humming. Somewhere up the tunnel he starts again, quieter.",
+        "text": "\"It was a six,\" he says. He goes off up the tunnel with it. You hear it stop. You hear it start again.",
         "effects": {
          "team": 1
         },
@@ -475,8 +531,7 @@
           "slot": "legend",
           "bond": -2
          }
-        ],
-        "cutscene": "cs-drive-past"
+        ]
        }
       ]
      }
@@ -489,23 +544,23 @@
      }
     ]
    },
-   "hint": "A big night, and he's in the tunnel"
+   "hint": "You can hear him in the tunnel"
   },
   {
    "id": "ar-4-marks",
-   "title": "Out of ten",
+   "title": "Two pads",
    "stage": "3d",
    "n": 3,
    "after": {
     "beat": "ar-1-canteen",
-    "seasons": [
-     1,
-     2
+    "weeks": [
+     14,
+     20
     ]
    },
    "event": {
     "id": "arc-ar-4-marks",
-    "title": "Out of ten",
+    "title": "Two pads",
     "category": "club",
     "place": "compound:canteen",
     "size": "medium",
@@ -519,18 +574,18 @@
      ]
     },
     "setup": [
-     "A season on. A new signing is on a chair in the canteen, terrified. {legend.short} has his pad and marker. He slides a second pad across the table to you.",
-     "{if mem(legend,'skipped-my-lesson')}\"You never came on Tuesday. Mark him anyway.\"{/if}{if mem(legend,'came-to-my-lesson')}\"Lesson's still on Tuesdays, you know.\"{/if}"
+     "There's a lad up from the youth team, stood on the chair. He's gone white. {legend.short}'s got two pads with him. He pushes one across the table at you.",
+     "{if mem(legend,'skipped-my-lesson')}\"You never came, that Tuesday,\" he says. \"You can still mark.\"{/if}{if mem(legend,'came-to-my-lesson')}\"I've still got the hall, Tuesdays,\" he says.{/if}"
     ],
     "choices": [
      {
       "id": "sing",
-      "label": "Get on the chair yourself. Sing the aria.",
+      "label": "Get up there with the lad.",
       "tone": "brave",
       "outcomes": [
        {
         "if": "arc.lessons==2 || arc.mark==7",
-        "text": "You sing it. All of it. The canteen goes dead quiet. {legend.short} looks at his pad for a long time, then writes a TEN, the first since 1990, and walks out before anyone sees his face.",
+        "text": "{legend.short} whistles, and he gets to the middle, and you come in. You do all of it, up on a chair, holding on to the lad. Nobody's eating. He writes something down, turns the pad over, and goes and gets his coat.",
         "effects": {
          "team": 6,
          "fans": 4
@@ -561,14 +616,14 @@
            3
           ],
           "who": "legend",
-          "line": "\"Gave the new lad a three today. You set the bar too high. {legend.signoff}\""
+          "line": "\"The new lad did the one about the bus. Two. {legend.signoff}\""
          }
         },
         "unlock": "legends-lounge",
         "cutscene": "cs-canteen"
        },
        {
-        "text": "You get a verse in and crack on the high bit. He writes a SIX. \"Up two. That's a career.\" The canteen gives you a standing ovation for the six.",
+        "text": "You get one line in, and your voice goes somewhere else. The lad finishes it for you. SIX, says the pad. \"That's his,\" says {legend.short}.",
         "effects": {
          "team": 4
         },
@@ -594,11 +649,11 @@
      },
      {
       "id": "mark",
-      "label": "Pick up the pad and mark the new lad.",
+      "label": "Take the pad.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "He sings a terrace song badly. You hold up a FIVE at the same time as {legend.short} holds up a FIVE. The lads lose it. You do it every new signing after that.",
+        "text": "He does Happy Birthday, and he forgets the name. You both hold up a FIVE at exactly the same time. \"He's copying,\" says {legend.short}.",
         "effects": {
          "team": 4
         },
@@ -624,11 +679,12 @@
      },
      {
       "id": "leave",
-      "label": "Leave them to it.",
+      "label": "Take your tray out.",
       "tone": "cold",
       "outcomes": [
        {
-        "text": "You take your tray out. {legend.short} marks alone. The pad you didn't take stays on the table all lunch.",
+        "if": "!arc.song=='aria'",
+        "text": "He does the marking on his own. The other pad's still there when they come round to wipe the tables.",
         "effects": {
          "team": -2
         },
@@ -648,7 +704,6 @@
         "arc": {
          "end": "never-sang"
         },
-        "cutscene": "cs-drive-past",
         "book": {
          "tag": "never-sang-the-aria",
          "strength": 2,
@@ -658,8 +713,30 @@
            4
           ],
           "who": "legend",
-          "line": "\"New lad got a six today. Still nobody's had a ten. The second pad's on the table if you fancy it. {legend.signoff}\""
+          "line": "\"New lad got a six. He asked whose the other pad was. {legend.signoff}\""
          }
+        }
+       },
+       {
+        "text": "He does the marking on his own. The other pad's still there when they come round to wipe the tables.",
+        "effects": {
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "left-the-pad-on-the-table",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "never-sang"
         }
        }
       ]
@@ -673,7 +750,7 @@
      }
     ]
    },
-   "hint": "A season on, a new signing has to sing"
+   "hint": "There's a lad stood on the chair"
   }
  ]
 }

@@ -1,8 +1,8 @@
 {
  "id": "arc-the-kit-row",
- "title": "The shirt",
+ "title": "Twelve hundred per cent",
  "owner": "capt",
- "summary": "The club's new shirt sponsor is a payday loan firm, and the fans are furious. The launch photo is Thursday. A fan offers you a shirt of his own. A season on, there's a new shirt.",
+ "summary": "The new shirts have come, and they say QUIDNOW on the front. It's a loan firm. {capt.short}'s brother-in-law borrowed two hundred quid off them for a telly, and he's still paying for it. The photo's on Thursday.",
  "size": "medium",
  "about": {
   "who": [
@@ -55,30 +55,30 @@
  "ends": [
   {
    "id": "the-food-bank-shirt",
-   "title": "The food bank shirt",
-   "text": "The payday loan firm came off the shirt after one season. The food bank's name went on it instead, for nothing. You wore their homemade one first."
+   "title": "It fits",
+   "text": "The food bank's on the front now, and it doesn't pay the club a penny. {capt.short}'s brother-in-law's still paying for the telly."
   },
   {
    "id": "the-loan-shirt",
-   "title": "The sponsor stayed",
-   "text": "The payday loan firm stayed on the shirt. You wore it. Half the stand still wears the homemade one."
+   "title": "Bigger",
+   "text": "It's still QUIDNOW on the front. Half the stand comes in the small ones. They can't get their arms up to clap."
   },
   {
    "id": "the-zip",
-   "title": "The zip",
-   "text": "In the launch photo for a payday loan shirt, your jacket was zipped to the chin. It's the most shared picture the club has ever put out."
+   "title": "No zips",
+   "text": "There's a poster of you in the club shop, done up to the chin, next to a radiator. You can't get a jacket with a zip in it anywhere in the building."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "kit-1-sponsor",
-   "title": "The sponsor",
+   "title": "QUIDNOW",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-kit-1-sponsor",
-    "title": "The sponsor",
+    "title": "QUIDNOW",
     "category": "club",
     "place": "training:corridor",
     "size": "medium",
@@ -101,26 +101,27 @@
       "c1": {
        "who": "capt",
        "say": [
-        "{capt.name} has a copy of the new shirt. Across the front: QUIDNOW. \"Payday loans. Twelve hundred per cent. The fans are going mad. Launch photo's Thursday. What are we doing?\""
+        "{capt.name}'s got the new shirt by one corner. It says QUIDNOW on the front. \"It's a loan firm,\" he says. \"Twelve hundred per cent. My brother-in-law had two hundred quid off them for a telly.\"",
+        "\"Anyway. Photo's Thursday,\" he says. \"What are you doing?\""
        ],
        "replies": [
         {
          "id": "photo",
-         "label": "\"We do the photo. It's the club's call.\"",
+         "label": "\"It's only a photo.\"",
          "tone": "calm",
          "end": "photo",
          "told": "do-the-photo"
         },
         {
          "id": "speak",
-         "label": "\"I'll do it, but I'll say what I think.\"",
+         "label": "\"I'll do it, but I'm saying something.\"",
          "tone": "brave",
          "end": "speak",
          "told": "say-what-i-think"
         },
         {
          "id": "refuse",
-         "label": "\"I'm not wearing it for the photo.\"",
+         "label": "\"I'm not putting that on.\"",
          "tone": "fiery",
          "end": "refuse",
          "told": "wont-wear-it"
@@ -137,7 +138,7 @@
      "ends": {
       "photo": [
        {
-        "text": "{capt.short} nods. \"Fair. It's not our name on the cheque.\"",
+        "text": "\"Yeah. No, you're right,\" he says. He folds it up. \"He's had that telly a year. He's paid eleven hundred quid for it.\"",
         "arc": {
          "set": {
           "path": "photo"
@@ -147,7 +148,7 @@
       ],
       "speak": [
        {
-        "text": "\"Good. Me too.\" He writes your name on a list in his phone.",
+        "text": "\"Good. I'd do it myself,\" he says. \"Only I've got school fees.\" He puts your name on a list in his phone. It's the only name on the list.",
         "npc": [
          {
           "slot": "capt",
@@ -164,7 +165,7 @@
       ],
       "refuse": [
        {
-        "text": "\"The chairman will love that.\" He doesn't say don't.",
+        "text": "\"The chairman'll love that,\" he says. He doesn't say don't. He gives you the shirt, so he's not the one holding it.",
         "npc": [
          {
           "slot": "capt",
@@ -208,7 +209,7 @@
      }
     ]
    },
-   "hint": "The new shirt sponsor is a problem",
+   "hint": "The new shirts have come",
    "cutscene": "cs-dressing-room"
   },
   {
@@ -238,17 +239,17 @@
      ]
     },
     "setup": [
-     "The launch photo, on the pitch, with a photographer and a man from the loan firm in a very shiny suit. {chairman.name} is doing the smiling for everyone."
+     "The launch. There's a photographer, a balloon arch, and a man from the loan firm in a very shiny suit. {chairman.name}'s doing the smiling for everybody."
     ],
     "choices": [
      {
       "id": "smile",
-      "label": "Smile for the camera.",
+      "label": "Smile.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.path=='refuse'",
-        "text": "You came in the end. You smile. The fans see the photo. The forum has a thread about it with four hundred replies.",
+        "text": "You said you wouldn't, and you're stood under a balloon arch. It's up by teatime, with four hundred comments. One of them's from {capt.short}'s brother-in-law.",
         "effects": {
          "fans": -2,
          "boss": 2
@@ -260,7 +261,7 @@
         }
        },
        {
-        "text": "You smile. The man in the suit shakes your hand for too long.",
+        "text": "You smile. The man in the suit shakes your hand, and he keeps hold of it. He wants to know if you've got a telly.",
         "effects": {
          "fans": -1,
          "boss": 2
@@ -275,11 +276,11 @@
      },
      {
       "id": "zip",
-      "label": "Zip your jacket up over the logo.",
+      "label": "Do your jacket up over it.",
       "tone": "brave",
       "outcomes": [
        {
-        "text": "Your jacket's zipped to your chin. The photographer asks you twice to unzip it. You say you're cold. It's eighteen degrees.",
+        "text": "\"Can we lose the jacket?\" says the photographer. \"I'm cold,\" you say. He asks you again. You're stood next to a radiator. It's on.",
         "effects": {
          "fans": 3,
          "boss": -3
@@ -309,11 +310,11 @@
      },
      {
       "id": "miss",
-      "label": "Don't turn up.",
+      "label": "Be at the dentist.",
       "tone": "cold",
       "outcomes": [
        {
-        "text": "You're \"injured\". The chairman sends the physio a long email asking what with.",
+        "text": "You're at the dentist. The chairman rings up the dentist.",
         "effects": {
          "boss": -2
         },
@@ -321,10 +322,6 @@
          "set": {
           "photo": "missed"
          }
-        },
-        "harm": {
-         "kind": "loss",
-         "clue": "kit-1-sponsor"
         }
        }
       ]
@@ -349,11 +346,11 @@
      }
     ]
    },
-   "hint": "The launch photo"
+   "hint": "There's a balloon arch"
   },
   {
    "id": "kit-3-fans",
-   "title": "The other shirt",
+   "title": "Age eleven to twelve",
    "stage": "3d",
    "after": {
     "beat": "kit-1-sponsor",
@@ -365,9 +362,9 @@
    "n": 2,
    "event": {
     "id": "arc-kit-3-fans",
-    "title": "The other shirt",
+    "title": "Age eleven to twelve",
     "category": "club",
-    "place": "training:corridor",
+    "place": "stadium:pitch",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -379,16 +376,17 @@
      ]
     },
     "setup": [
-     "Before the warm-up {kidfan.name} leans over the rail with her dad, in a homemade shirt: club colours, and across the front, where the loan firm should be, the name of the town's food bank. \"My dad had four hundred made. One's for you.\""
+     "Before the warm-up. {kidfan.name}'s leaning over the rail with her dad and a carrier bag. They've had their own shirts done. It's got the food bank on the front, where the loan firm should be.",
+     "\"We got four hundred,\" says her dad. \"They've come out a bit small.\""
     ],
     "choices": [
      {
       "id": "wear",
-      "label": "Wear it in the warm-up.",
+      "label": "Put it on for the warm-up.",
       "tone": "brave",
       "outcomes": [
        {
-        "text": "You warm up in it. The stand sees and stands up. The man from the loan firm leaves at half time.",
+        "text": "It's an age eleven to twelve. It stops at your ribs, and you can't get your arms up. The whole stand gets up. By half time the man in the shiny suit's gone home.",
         "effects": {
          "fans": 4,
          "boss": -3
@@ -417,7 +415,7 @@
           "fanshirt": "wore"
          }
         },
-        "cutscene": "cs-bench"
+        "cutscene": "cs-tunnel"
        }
       ]
      },
@@ -427,7 +425,7 @@
       "tone": "calm",
       "outcomes": [
        {
-        "text": "You take it and nod. It's on the back of your bedroom door by tea time.",
+        "text": "You say ta, and you put it in your bag. It's on the back of your bedroom door by teatime. It looks like you've shrunk it.",
         "npc": [
          {
           "slot": "kidfan",
@@ -446,11 +444,11 @@
      },
      {
       "id": "back",
-      "label": "\"I can't, mate. Sorry.\"",
+      "label": "\"I can't, love. Sorry.\"",
       "tone": "honest",
       "outcomes": [
        {
-        "text": "Her dad says, \"Understood.\" She puts it back in the bag. She wears hers in the stand all game, and doesn't wave.",
+        "text": "\"No, that's all right,\" says her dad. \"We've got plenty.\" She folds it up, and then she folds it up again. She doesn't wave, all game.",
         "npc": [
          {
           "slot": "kidfan",
@@ -463,8 +461,7 @@
           "fanshirt": "back"
          }
         },
-        "snub": "kidfan",
-        "cutscene": "cs-handshake"
+        "snub": "kidfan"
        }
       ]
      }
@@ -488,25 +485,25 @@
      }
     ]
    },
-   "hint": "A young fan has a shirt for you"
+   "hint": "There's somebody at the rail with a carrier bag"
   },
   {
    "id": "kit-4-next",
-   "title": "The new shirt",
+   "title": "Another box",
    "stage": "3d",
    "after": {
     "beat": "kit-3-fans",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     6,
+     10
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-kit-4-next",
-    "title": "The new shirt",
+    "title": "Another box",
     "category": "club",
-    "place": "training:corridor",
+    "place": "compound:dressing-room",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -518,10 +515,9 @@
      ]
     },
     "setup": [
-     "A season on, the new shirt arrives in a box. {capt.short} opens it in the dressing room with everyone watching.",
-     "{if told(do-the-photo)}{capt.short}: \"The club's call, you said. Let's see what the club's called.\"{/if}",
-     "{if told(say-what-i-think)}{capt.short}: \"You said you'd say what you think. Go on, then.\"{/if}",
-     "{if told(wont-wear-it)}{capt.short}: \"You said you weren't wearing it. Here's your chance.\"{/if}"
+     "There's another box of shirts in the dressing room. It's only been a couple of months. {capt.short}'s got the scissors.",
+     "{if told(do-the-photo)}\"It's only a photo, you said,\" says {capt.short}.{/if}{if told(say-what-i-think)}\"You were going to say something,\" says {capt.short}. \"I had you on a list.\"{/if}",
+     "{if told(wont-wear-it)}\"You weren't putting it on, you said,\" says {capt.short}.{/if}"
     ],
     "choices": [
      {
@@ -531,7 +527,7 @@
       "outcomes": [
        {
         "if": "arc.fanshirt=='wore'",
-        "text": "Across the front: the food bank. The loan firm pulled out after the warm-up photos. The food bank pays nothing. {capt.short} throws you the first one out of the box.",
+        "text": "It's the food bank. The loan firm wanted their name off, after the photos of you with your ribs out. \"They don't pay us anything,\" says {capt.short}. He chucks you the first one. It fits.",
         "effects": {
          "fans": 3
         },
@@ -542,7 +538,7 @@
        },
        {
         "if": "arc.photo=='zipped'",
-        "text": "Still QUIDNOW. But in the club shop window there's a poster of you zipped to the chin, and someone's written \"COLD?\" on it.",
+        "text": "It's still QUIDNOW. It's bigger. They've paid extra for bigger. There's a new jacket as well, for all of you. It hasn't got a zip.",
         "effects": {
          "fans": 2
         },
@@ -564,7 +560,7 @@
         }
        },
        {
-        "text": "Still QUIDNOW. {capt.short} holds it up. Nobody says anything. You all put it on.",
+        "text": "It's still QUIDNOW. It's bigger. They've paid extra for bigger. {capt.short} puts his on. You put yours on.",
         "effects": {
          "fans": -3
         },
@@ -582,12 +578,29 @@
      },
      {
       "id": "zip",
-      "label": "Check the jacket's still got a zip.",
+      "label": "\"Does the jacket do up?\"",
       "tone": "reckless",
       "outcomes": [
        {
+        "if": "arc.fanshirt=='wore'",
+        "text": "You don't need it to. It's the food bank on the front. {capt.short}'s had two, one for him and one for his brother-in-law.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "the-food-bank-shirt"
+        },
+        "book": "the-food-bank-shirt"
+       },
+       {
         "if": "arc.photo=='zipped'",
-        "text": "It has. The lads laugh. The chairman, passing the door, doesn't.",
+        "text": "It doesn't. They've had all the zips taken out. The chairman's stood in the doorway. \"It's the new design,\" he says.",
         "effects": {
          "team": 2
         },
@@ -609,24 +622,7 @@
         }
        },
        {
-        "if": "arc.fanshirt=='wore'",
-        "text": "No need. It's the food bank on the front now. You put it on without a jacket.",
-        "effects": {
-         "fans": 3
-        },
-        "npc": [
-         {
-          "slot": "kidfan",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "the-food-bank-shirt"
-        },
-        "book": "the-food-bank-shirt"
-       },
-       {
-        "text": "It has. You don't use it. It's still QUIDNOW.",
+        "text": "It does. You leave it open. It's still QUIDNOW, and it's bigger. You can read it from the car park.",
         "effects": {
          "fans": -2
         },
@@ -662,7 +658,7 @@
      }
     ]
    },
-   "hint": "A season on, the new shirt"
+   "hint": "There's another box of shirts"
   }
  ]
 }

@@ -2,7 +2,7 @@
  "id": "arc-the-stowaway",
  "title": "The stowaway",
  "owner": "kidfan",
- "summary": "On a trip abroad, the hotel porter opens the luggage hold of the team bus and a girl of fifteen climbs out with a rucksack and your shirt on. She came all the way in there. The gaffer wants her on the first flight home. A season on she's banned from the ground, and years on she's working in it.",
+ "summary": "Somebody opens the hold of the team coach for the hampers, and a girl climbs out in your shirt. She got in at the training ground, four hours ago. She's had nine bananas, and they were the physio's.",
  "size": "big",
  "about": {
   "who": [
@@ -52,30 +52,30 @@
  "ends": [
   {
    "id": "the-apprentice",
-   "title": "The apprentice",
-   "text": "The girl from the luggage hold works in the club's kit room now. She packs the bus herself and checks the hold twice."
+   "title": "Which way up",
+   "text": "The girl from the hold does the hampers now. They've never been packed better. Nobody asks her how she knows what it's like in there."
   },
   {
    "id": "the-banned-season",
-   "title": "The banned season",
-   "text": "She served her ban and came back with a season ticket she paid for herself, in the away end, every away game."
+   "title": "She pays",
+   "text": "She works in the kit room, so she could come to them all for nothing. She buys a ticket for the away end. She says you can't see anything from the bench."
   },
   {
    "id": "home-on-the-flight",
-   "title": "On the first flight",
-   "text": "She was on the first flight home with a steward, and you never heard from her again. The hold of the bus has a lock on it now."
+   "title": "Good morning",
+   "text": "There's a padlock on the hold now, and she's got the key. Everybody gets a good morning. You get your kit folded."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "stw-1-hold",
-   "title": "The luggage hold",
+   "title": "In with the hampers",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-stw-1-hold",
-    "title": "The luggage hold",
+    "title": "In with the hampers",
     "category": "life",
     "place": "away:hotel",
     "size": "big",
@@ -90,8 +90,8 @@
      ]
     },
     "setup": [
-     "The hotel abroad, ten at night. The porter opens the bus's luggage hold for the kit hampers and a girl climbs out with a rucksack, stiff as a board, in your shirt.",
-     "She's fifteen. She got in at the services before the ferry. Nine hours."
+     "The night before an away game, ten o'clock, the hotel car park. Somebody opens the hold of the coach for the hampers, and a girl climbs out in your shirt. She's about fifteen. She's holding a banana.",
+     "She got in at the training ground. That's four hours ago."
     ],
     "talk": {
      "start": "a",
@@ -99,24 +99,24 @@
       "a": {
        "who": "manager",
        "say": [
-        "The gaffer is in the car park in his slippers, already on the phone to the club. \"Police, her mother, a flight. In that order.\""
+        "The gaffer's out there in his slippers. \"Right,\" he says. \"OK. Right. Police. Her mother.\" He's patting his pockets. \"Who's got a phone?\" \"Where are my bananas?\" says the physio."
        ],
        "replies": [
         {
          "id": "sit",
-         "label": "Sit with her while he rings.",
+         "label": "Go and sit with her.",
          "tone": "kind",
          "goto": "b"
         },
         {
          "id": "mum",
-         "label": "\"Let me ring her mum. She'll take it better from me.\"",
+         "label": "\"I'll ring her mum.\"",
          "tone": "brave",
          "goto": "c"
         },
         {
          "id": "go",
-         "label": "Go up to your room. It's his problem.",
+         "label": "Go up to bed.",
          "tone": "cold",
          "silent": true,
          "end": "away"
@@ -126,38 +126,38 @@
       "b": {
        "who": "kidfan",
        "say": [
-        "She won't look at you. \"I just wanted to see one away. Mum said we couldn't afford it.\" She's shaking. Somebody brings her a hotel dressing gown."
+        "She's on a hamper with a hotel dressing gown round her. \"Is he cross?\" she says. \"Or is that just, like, his face?\" Then she says, \"Sorry. What time's breakfast?\""
        ],
        "replies": [
         {
          "id": "ticket",
-         "label": "\"I'll get you a ticket for tomorrow. If he lets me.\"",
-         "tone": "confident",
+         "label": "\"D'you want to see the game?\"",
+         "tone": "kind",
          "end": "ticket"
         },
         {
          "id": "home",
-         "label": "\"You need to go home. I'll ring you after.\"",
+         "label": "\"You're not stopping for breakfast.\"",
          "tone": "honest",
          "end": "home"
         }
        ]
       },
       "c": {
-       "who": "mum",
+       "who": "kidfan",
        "say": [
-        "Her mum picks up on the first ring, and she's been crying for hours. \"Is she all right? Is she hurt? I'll kill her.\""
+        "It doesn't even ring. \"WHERE IS SHE?\" says her mum. \"Is she hurt? Is she warm? I'll kill her.\" The girl's shaking her head at you. \"Not the bananas,\" she's mouthing."
        ],
        "replies": [
         {
          "id": "ticket2",
-         "label": "\"She's fine. Let her see the game, and I'll bring her home.\"",
-         "tone": "confident",
+         "label": "\"She's fine. Let her stop for the game.\"",
+         "tone": "kind",
          "end": "ticket"
         },
         {
          "id": "home2",
-         "label": "\"She's fine. She'll be on the first flight.\"",
+         "label": "\"She's fine. She's coming home.\"",
          "tone": "calm",
          "end": "home"
         }
@@ -167,7 +167,7 @@
      "ends": {
       "ticket": [
        {
-        "text": "The gaffer stares at you for a long time. Then: \"Steward with her. Hotel room with a woman from the club. And she's YOUR problem.\" She watches from the away end with a steward either side.",
+        "text": "\"Then she's YOUR problem,\" says the gaffer. The physio takes her in with her for the night. She watches it with a steward on each side. By half time she's explaining offside to both of them.",
         "effects": {
          "boss": -3,
          "fans": 5
@@ -198,7 +198,7 @@
       ],
       "home": [
        {
-        "text": "She's on the seven o'clock flight with a woman from the club. She writes on your hand in biro before she goes: SORRY.",
+        "text": "The physio has to drive her back. It's four hours there and four hours back. She writes on your hand in biro before she gets in. SORRY, it says. Then, 9 BANANAS.",
         "effects": {
          "boss": 2
         },
@@ -221,7 +221,7 @@
       ],
       "away": [
        {
-        "text": "You hear the police car come and go. At breakfast nobody says her name.",
+        "text": "You hear a car come, and you hear it go. At breakfast there aren't any bananas.",
         "arc": {
          "set": {
           "path": "away"
@@ -248,11 +248,11 @@
      }
     ]
    },
-   "hint": "Somebody has climbed out of the team bus's luggage hold"
+   "hint": "Somebody's opened the hold of the coach"
   },
   {
    "id": "stw-1b-papers",
-   "title": "The papers",
+   "title": "With a diagram",
    "stage": "phone",
    "after": {
     "beat": "stw-1-hold",
@@ -263,7 +263,7 @@
    },
    "event": {
     "id": "arc-stw-1b-papers",
-    "title": "The papers",
+    "title": "With a diagram",
     "category": "media",
     "place": "home",
     "size": "medium",
@@ -277,7 +277,7 @@
      ]
     },
     "setup": [
-     "It's in every paper: SUPERFAN, 15, IN TEAM BUS HOLD. The club is talking about a ban. Her mum has sent you a message through the club's office."
+     "It's in all the papers. SUPERFAN, 15, IN TEAM COACH HOLD. One of them's done a diagram. The club wants to know what you think about a ban."
     ],
     "talk": {
      "start": "a",
@@ -285,26 +285,25 @@
       "a": {
        "who": "mum",
        "say": [
-        "Your own mum has read it twice. \"That poor woman. Nine hours, love. Anything could have happened.\""
+        "Your mum's read it three times. \"Four hours, in there, in the dark,\" she says. \"What did she eat?\""
        ],
        "replies": [
         {
          "id": "speak",
-         "label": "Ask the club to go easy on her.",
+         "label": "\"I'll tell them not to ban her.\"",
          "tone": "kind",
          "end": "speak"
         },
         {
          "id": "ban",
-         "label": "Tell the club a ban is right.",
+         "label": "\"She could've died in there, Mum.\"",
          "tone": "honest",
          "end": "ban"
         },
         {
          "id": "out",
-         "label": "Stay out of it.",
+         "label": "\"Bananas.\"",
          "tone": "calm",
-         "silent": true,
          "end": "out"
         }
        ]
@@ -313,7 +312,7 @@
      "ends": {
       "speak": [
        {
-        "text": "The club gives her a season's ban instead of five. The chairman says it's because of you, and doesn't say it nicely.",
+        "text": "They give her one season. It was going to be five. The chairman rings you up himself. \"That was for you, that,\" he says. \"Between us.\" He rings you again at teatime, and says it again.",
         "npc": [
          {
           "slot": "kidfan",
@@ -328,12 +327,15 @@
         "harm": {
          "kind": "loss",
          "clue": "stw-1b-papers"
+        },
+        "effects": {
+         "boss": -2
         }
        }
       ],
       "ban": [
        {
-        "text": "Five seasons, the club says, and then they halve it. She posts a photo of her bedroom wall with your face on it, and then takes it down.",
+        "text": "They give her two seasons. On the Monday there's a carrier bag at reception with your shirt in it. It's been washed and ironed.",
         "npc": [
          {
           "slot": "kidfan",
@@ -349,7 +351,7 @@
       ],
       "out": [
        {
-        "text": "The club bans her for three seasons. You read it on your phone in the canteen.",
+        "text": "\"BANANAS?\" says your mum. The club gives her two seasons. You find out in the canteen, off somebody else's phone.",
         "arc": {
          "set": {
           "mid": "out"
@@ -376,11 +378,11 @@
      }
     ]
    },
-   "hint": "The stowaway is in the papers"
+   "hint": "She's in all the papers"
   },
   {
    "id": "stw-2-letter",
-   "title": "A letter",
+   "title": "Three of nine",
    "stage": "phone",
    "after": {
     "beat": "stw-1-hold",
@@ -392,7 +394,7 @@
    "n": 2,
    "event": {
     "id": "arc-stw-2-letter",
-    "title": "A letter",
+    "title": "Three of nine",
     "category": "life",
     "place": "club:reception",
     "size": "medium",
@@ -407,8 +409,8 @@
      ]
     },
     "setup": [
-     "A season on. A letter at reception, four sides, very neat. She's doing her exams. She's been watching every game on the radio. She's got a Saturday job to pay back the club for the flight.",
-     "{if arc.path=='ticket'}She's put the ticket stub from the away end in with it.{/if}"
+     "There's a letter at reception, from the girl in the hold. It's four sides, and she's numbered them.",
+     "{if arc.path=='ticket'}Her ticket from the away end's in with it. She'd like it back when you've had a look.{/if}"
     ],
     "talk": {
      "start": "a",
@@ -416,24 +418,24 @@
       "a": {
        "who": "kidfan",
        "say": [
-        "\"I know I can't come for ages. I just wanted to say I'm sorry for the trouble and I'm saving up for when I can.\""
+        "\"I've not seen any of them this season,\" it says. \"I've heard all of them, though, to be fair. Mum lets me have the radio in the bath if it's on the windowsill.\" There's a pound taped to the last side. BANANAS, she's put. 3 OF 9."
        ],
        "replies": [
         {
          "id": "visit",
-         "label": "Take a signed ball round to her school.",
+         "label": "Take a ball round to her school.",
          "tone": "kind",
          "end": "visit"
         },
         {
          "id": "write",
-         "label": "Write back, two sides.",
+         "label": "Write back.",
          "tone": "calm",
          "end": "write"
         },
         {
          "id": "file",
-         "label": "Put it in the drawer with the others.",
+         "label": "Put it with the others.",
          "tone": "cold",
          "silent": true,
          "end": "file"
@@ -444,7 +446,7 @@
      "ends": {
       "visit": [
        {
-        "text": "The whole year group comes out to the playground. She goes the colour of the shirt and then tells you she wants to work in football, not watch it.",
+        "text": "Four hundred of them come out. She goes behind the bins. When they've all gone in she comes out again. \"Who does your hampers?\" she says. \"Not being funny. They were in all wrong.\"",
         "npc": [
          {
           "slot": "kidfan",
@@ -455,12 +457,15 @@
          "set": {
           "later": "visit"
          }
+        },
+        "effects": {
+         "energy": -4
         }
        }
       ],
       "write": [
        {
-        "text": "She writes back by return. She wants to work in football, she says, behind the scenes, where you don't need to be good.",
+        "text": "You get six sides back. Side five's a drawing of the hold, with arrows, and how the hampers should go.",
         "npc": [
          {
           "slot": "kidfan",
@@ -476,7 +481,7 @@
       ],
       "file": [
        {
-        "text": "The letter goes in the drawer.",
+        "text": "It goes in the drawer. The pound's still on it.",
         "arc": {
          "set": {
           "later": "file"
@@ -503,11 +508,11 @@
      }
     ]
    },
-   "hint": "A season on, the stowaway has written to you"
+   "hint": "There's a letter at reception, four sides of it"
   },
   {
    "id": "stw-3-years",
-   "title": "Years on",
+   "title": "Twice",
    "stage": "3d",
    "after": {
     "beat": "stw-2-letter",
@@ -519,7 +524,7 @@
    "n": 3,
    "event": {
     "id": "arc-stw-3-years",
-    "title": "Years on",
+    "title": "Twice",
     "category": "life",
     "place": "club:kit-room",
     "size": "medium",
@@ -533,8 +538,8 @@
      ]
     },
     "setup": [
-     "Years on. There's a new apprentice in the kit room, nineteen, with her hair in a scrunchie and a list on a clipboard.",
-     "{if arc.mid=='ban'}She doesn't smile when she sees you, but she nods.{/if}"
+     "There's somebody new in the kit room with her back to you, doing a hamper. You know the back.",
+     "{if arc.mid=='ban'}She sees you, and she picks the hamper up on her own. It's a two-man hamper.{/if}"
     ],
     "talk": {
      "start": "a",
@@ -542,24 +547,24 @@
       "a": {
        "who": "kidfan",
        "say": [
-        "\"Don't,\" she says, before you can say anything. \"I check the hold twice now. Every trip.\""
+        "\"Yeah, I check the hold,\" she says, before you've said anything. \"Every trip. Twice.\" \"THREE times,\" says the kit man. \"Honestly. We had a lad in there Tuesday.\""
        ],
        "replies": [
         {
          "id": "laugh",
-         "label": "\"Three times, I'd do.\"",
+         "label": "\"Any bananas in there?\"",
          "tone": "kind",
          "end": "laugh"
         },
         {
          "id": "proud",
-         "label": "\"I'm proud of you.\"",
+         "label": "\"Did I ever write back?\"",
          "tone": "honest",
          "end": "proud"
         },
         {
          "id": "nod",
-         "label": "Just nod and go past.",
+         "label": "Keep walking.",
          "tone": "calm",
          "silent": true,
          "end": "nod"
@@ -571,7 +576,7 @@
       "laugh": [
        {
         "if": "arc.later=='visit' || arc.later=='write'",
-        "text": "She laughs, and the kit man shouts at her to stop laughing and fold.",
+        "text": "She doesn't laugh. She goes in her pocket and gives you one. \"That's nine,\" she says. \"Tell the physio we're straight.\"",
         "npc": [
          {
           "slot": "kidfan",
@@ -580,11 +585,10 @@
         ],
         "arc": {
          "end": "the-apprentice"
-        },
-        "cutscene": "cs-kit-room"
+        }
        },
        {
-        "text": "She doesn't laugh. Later you see her in the away end on her day off, with a ticket she paid for.",
+        "text": "\"I've paid for them,\" she says. She has as well. She's got a letter from the physio.",
         "effects": {
          "fans": 3
         },
@@ -605,27 +609,13 @@
         "arc": {
          "end": "the-banned-season"
         },
-        "cutscene": "cs-kit-room",
         "book": "the-girl-in-the-hold"
        }
       ],
       "proud": [
        {
-        "if": "!arc.path=='away'",
-        "text": "She looks at her clipboard for a while. \"Go and get changed, you're late.\"",
-        "npc": [
-         {
-          "slot": "kidfan",
-          "bond": 8
-         }
-        ],
-        "arc": {
-         "end": "the-apprentice"
-        },
-        "cutscene": "cs-handshake"
-       },
-       {
-        "text": "\"You didn't even come down to the car park,\" she says, and goes back to folding.",
+        "if": "arc.path=='away'",
+        "text": "\"You went to bed,\" she says. \"I saw you go.\" She turns round and gets on with the hamper.",
         "npc": [
          {
           "slot": "kidfan",
@@ -635,14 +625,63 @@
         "arc": {
          "end": "home-on-the-flight"
         },
-        "cutscene": "cs-handshake",
         "book": "padlock-on-the-hold"
+       },
+       {
+        "if": "arc.later=='visit'",
+        "text": "\"You came to my SCHOOL,\" she says. \"I was behind the bins.\" The kit man puts his iron down. \"What bins?\" he says.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 8
+         }
+        ],
+        "arc": {
+         "end": "the-apprentice"
+        }
+       },
+       {
+        "if": "arc.later=='write'",
+        "text": "\"Yeah. Once,\" she says. \"I did you six sides.\" She's doing the hampers like the drawing. The kit man says it was his idea.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 8
+         }
+        ],
+        "arc": {
+         "end": "the-apprentice"
+        }
+       },
+       {
+        "text": "\"Nah,\" she says. \"It's all right, honestly. Did you get the pound?\"",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "came-back-after-the-ban",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-banned-season"
+        },
+        "book": "the-girl-in-the-hold"
        }
       ],
       "nod": [
        {
-        "if": "arc.path=='away' || arc.later=='file'",
-        "text": "She nods back. Next away trip, there's a padlock on the hold.",
+        "if": "arc.path=='away' || arc.path=='home' && arc.later=='file'",
+        "text": "You get to the end of the corridor before you hear the hamper shut.",
         "npc": [
          {
           "slot": "kidfan",
@@ -656,7 +695,7 @@
         "book": "padlock-on-the-hold"
        },
        {
-        "text": "She nods back. Next away game you see her in the away end on her day off.",
+        "text": "\"Morning,\" she says, to your back.",
         "effects": {
          "fans": 3
         },
@@ -699,7 +738,7 @@
      }
     ]
    },
-   "hint": "Years on, the stowaway"
+   "hint": "There's somebody new in the kit room"
   }
  ]
 }

@@ -2,7 +2,7 @@
  "id": "arc-his-old-club",
  "title": "Not in front of my old lot",
  "owner": "mate",
- "summary": "Saturday's opponents are a team-mate's old club, and he asks you not to celebrate in front of their fans. Weeks later his old club is going under and the fans are selling shares at a fiver. Next season it's the same fixture, and after that he goes home to them.",
+ "summary": "{mate.short}'s old club are broke, and you're playing them on a Tuesday night to help with the wages. If you score, he'd like you not to go near the far end. They've got a song about him. His dad knows all the words.",
  "size": "small",
  "about": {
   "who": [
@@ -40,30 +40,30 @@
  "ends": [
   {
    "id": "respect-in-the-away-end",
-   "title": "Respect",
-   "text": "You kept your word in front of his old fans. He bought you dinner and told the story at every club he went to."
+   "title": "You've put weight on",
+   "text": "It was the first thing his dad had said to him in two years. He rings on Sundays now. He wants to know what {mate.short}'s had for his tea."
   },
   {
    "id": "the-knee-slide",
-   "title": "The knee slide",
-   "text": "You went to the away end. He laughed in the end, but his old fans never did."
+   "title": "The new verse",
+   "text": "There's a verse about you now, down the far end. {mate.short}'s dad wrote it. {mate.short} says it's better than any of his."
   },
   {
    "id": "a-share-in-it",
-   "title": "A share in it",
-   "text": "You bought shares in a team-mate's old club when it was going under. Your name is on the wall by their turnstiles now, between a butcher and a vicar."
+   "title": "Between a butcher and a vicar",
+   "text": "You own a hundred shares in a football club with half a roof. They've sent you another bill. It's for the other half."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "occ-1-ask",
-   "title": "His old club",
+   "title": "The far end",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-occ-1-ask",
-    "title": "His old club",
+    "title": "The far end",
     "category": "teammates",
     "place": "compound:changing-room",
     "size": "small",
@@ -77,7 +77,7 @@
      ]
     },
     "setup": [
-     "{mate.name} played six seasons for the side you play on Saturday. He's quiet while he does his boots up."
+     "There's a friendly on Tuesday night at {mate.name}'s old club. They're broke, and it's for the wages. He's doing his boots up. He's been doing them up for ten minutes."
     ],
     "talk": {
      "start": "o1",
@@ -85,30 +85,30 @@
       "o1": {
        "who": "mate",
        "say": [
-        "\"Do us a favour. If you score Saturday, don't go to their end. I've got mates in there. My dad's mates. It's not like that for me.\""
+        "\"Look, if you score,\" he says. \"Don't go down the far end.\" \"What's down the far end?\" \"Nothing,\" he says. \"My dad.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"I won't. I'll come and find you.\"",
+         "label": "\"Right. I'll come and find you.\"",
          "tone": "kind",
          "end": "agreed"
         },
         {
          "id": "ask",
-         "label": "\"Would you celebrate, if it was you?\"",
+         "label": "\"What's wrong with your dad?\"",
          "tone": "honest",
          "goto": "o2"
         },
         {
          "id": "no",
-         "label": "\"If I score, I'm going wherever I want.\"",
+         "label": "\"If I score, I'm off.\"",
          "tone": "fiery",
          "end": "refused"
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Do your own boots up.",
          "silent": true,
          "end": "shrugged"
         }
@@ -117,19 +117,19 @@
       "o2": {
        "who": "mate",
        "say": [
-        "\"No. That's sort of the point. You don't do it to people who sang your name.\""
+        "\"Nothing's wrong with him. They've got a song about me, down there.\" \"What, a nice one?\" He does his other boot up. \"He knows all the words,\" he says."
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Fair enough. I won't.\"",
+         "label": "\"I won't go near it.\"",
          "tone": "humble",
          "end": "agreed"
         },
         {
          "id": "no",
-         "label": "\"They never sang mine.\"",
-         "tone": "cold",
+         "label": "\"Now I've got to hear it.\"",
+         "tone": "reckless",
          "end": "refused"
         }
        ]
@@ -138,7 +138,7 @@
      "ends": {
       "agreed": [
        {
-        "text": "He nods. You score with ten minutes left, and you jog back to the halfway line with your arm up. He's the first one to reach you.",
+        "text": "You get one, on the Tuesday, in front of nine hundred people. You turn round and jog back with your arm up. It goes quiet. Then somebody down the far end starts clapping, on his own. \"That's him,\" says {mate.short}.",
         "effects": {
          "fans": 1
         },
@@ -165,7 +165,7 @@
       ],
       "refused": [
        {
-        "text": "You score and slide on your knees in front of their end. Coins come down. He doesn't come over.",
+        "text": "You get one, on the Tuesday, and you go on your knees right down the far end. Nine hundred people do the song. It's got four verses. {mate.short} stands on the halfway line till they've finished.",
         "effects": {
          "fans": 2,
          "team": -2
@@ -194,7 +194,7 @@
       ],
       "shrugged": [
        {
-        "text": "You don't score. He thanks you anyway on the coach, for not making a promise you might break.",
+        "text": "You don't get one, on the Tuesday. They do the song anyway. {mate.short} does his boots up all the way through it.",
         "npc": [
          {
           "slot": "mate",
@@ -224,7 +224,7 @@
      }
     ]
    },
-   "hint": "A team-mate has an odd request"
+   "hint": "He's been doing his boots up for ten minutes"
   },
   {
    "id": "occ-1b-shares",
@@ -259,24 +259,24 @@
       "o1": {
        "who": "mate",
        "say": [
-        "{mate.short} has a leaflet. His old club has missed two wage days and the fans are trying to buy it. \"A fiver a share. They want a few players to buy one in public. Mine's not enough.\""
+        "\"That's two wage days they've missed,\" says {mate.short}. He's got a leaflet. \"The fans are buying it. It's a fiver a share. They want some faces for the photo.\" He turns the leaflet over. \"They don't want mine.\""
        ],
        "replies": [
         {
          "id": "ten",
-         "label": "\"Put me down for a hundred. Take the photo.\"",
+         "label": "\"Put me down for a hundred.\"",
          "tone": "kind",
          "end": "ten"
         },
         {
          "id": "one",
-         "label": "\"I'll buy one. Quietly.\"",
+         "label": "\"Go on, I'll have one.\"",
          "tone": "calm",
          "end": "one"
         },
         {
          "id": "no",
-         "label": "\"Not my club, mate.\"",
+         "label": "\"I've already got a club.\"",
          "tone": "cold",
          "end": "no"
         }
@@ -286,7 +286,7 @@
      "ends": {
       "ten": [
        {
-        "text": "The photo of you holding a share certificate gets their fans' forum talking about something nice for a day.",
+        "text": "You hold up the certificate. It's a photocopy. You now own a bit of a turnstile. By the Friday you've had a bill for the paint.",
         "effects": {
          "moneyWeeks": -0.5,
          "reputation": 2
@@ -315,7 +315,7 @@
       ],
       "one": [
        {
-        "text": "You buy one on your phone in the car park. He sees the email over your shoulder and says nothing.",
+        "text": "You do it on your phone, in the car park. It wants a password. \"It's the first line of the song,\" says {mate.short}.",
         "npc": [
          {
           "slot": "mate",
@@ -327,13 +327,12 @@
          "set": {
           "mid": "one"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "no": [
        {
-        "text": "\"Fair.\" He folds the leaflet back into his pocket.",
+        "text": "\"Yeah. No. Fair enough,\" he says. By dinner time there's a leaflet on every windscreen in the car park. There's one on yours.",
         "npc": [
          {
           "slot": "mate",
@@ -345,8 +344,7 @@
          "set": {
           "mid": "no"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -364,24 +362,23 @@
      }
     ]
    },
-   "hint": "The team-mate has a favour to ask"
+   "hint": "{mate.short}'s got a leaflet"
   },
   {
    "id": "occ-2-again",
-   "title": "Same fixture",
-   "stage": "screen",
-   "gameScreen": "match",
+   "title": "For the roof",
+   "stage": "3d",
    "after": {
     "beat": "occ-1-ask",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     10,
+     16
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-occ-2-again",
-    "title": "Same fixture",
+    "title": "For the roof",
     "category": "teammates",
     "place": "stadium:pitch",
     "size": "small",
@@ -391,23 +388,21 @@
     "speaker": "mate",
     "trigger": {
      "when": [
-      "after-match"
-     ],
-     "requires": [
-      "lastGoals>=1"
+      "arrive:training"
      ]
     },
     "setup": [
-     "Same fixture, a season on. You score in front of the away end again."
+     "Another Tuesday, another friendly at {mate.short}'s old place. It's for the roof, this time. You've just scored, and you're twenty yards off the far end. They've all stood up."
     ],
     "choices": [
      {
       "id": "quiet",
-      "label": "Jog back with your arm up.",
+      "label": "Arm up. Jog back.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "{if arc.path=='slid'}You don't slide this time. {mate.short} notices, and nods.{/if}{if !arc.path=='slid'}Their fans clap you, which nobody expected.{/if}",
+        "if": "arc.path=='slid'",
+        "text": "\"Oh, NOW you're shy,\" says {mate.short}. There's an old fella come down to the wall. He shakes your hand over it. Then he looks at {mate.short}. \"You've put weight on,\" he says.",
         "effects": {
          "reputation": 2
         },
@@ -432,8 +427,39 @@
          },
          "next": "occ-3-home",
          "afterWeeks": [
-          40,
-          60
+          4,
+          8
+         ]
+        }
+       },
+       {
+        "text": "There's an old fella come down to the wall. He shakes your hand over it. Then he has a look at {mate.short}. \"You've put weight on,\" he says.",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "didnt-celebrate-at-my-old-club",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "respect-in-the-away-end",
+         "set": {
+          "ended": "respect-in-the-away-end"
+         },
+         "next": "occ-3-home",
+         "afterWeeks": [
+          4,
+          8
          ]
         },
         "book": {
@@ -445,11 +471,12 @@
      },
      {
       "id": "slide",
-      "label": "Knee slide.",
+      "label": "On your knees.",
       "tone": "reckless",
       "outcomes": [
        {
-        "text": "{if arc.path=='kept'}{mate.short} stares at you. \"Last year you didn't.\" You did this year.{/if}{if !arc.path=='kept'}Coins again. You get a booking for it.{/if}",
+        "if": "arc.path=='kept'",
+        "text": "Nine hundred people, and all four verses. {mate.short} doesn't say anything till the coach. \"You SAID,\" he says.",
         "effects": {
          "fans": 3,
          "boss": -2
@@ -468,8 +495,59 @@
          },
          "next": "occ-3-home",
          "afterWeeks": [
-          40,
-          60
+          4,
+          8
+         ]
+        }
+       },
+       {
+        "if": "arc.path=='slid'",
+        "text": "Same end, same knees. They've got a new verse. It's about you.",
+        "effects": {
+         "fans": 3,
+         "boss": -2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -6,
+          "grudge": 6
+         }
+        ],
+        "arc": {
+         "end": "the-knee-slide",
+         "set": {
+          "ended": "the-knee-slide"
+         },
+         "next": "occ-3-home",
+         "afterWeeks": [
+          4,
+          8
+         ]
+        }
+       },
+       {
+        "text": "Nine hundred people, and all four verses. Somebody chucks a pie at you. \"That's my dad's pie,\" says {mate.short}.",
+        "effects": {
+         "fans": 3,
+         "boss": -2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -6,
+          "grudge": 6
+         }
+        ],
+        "arc": {
+         "end": "the-knee-slide",
+         "set": {
+          "ended": "the-knee-slide"
+         },
+         "next": "occ-3-home",
+         "afterWeeks": [
+          4,
+          8
          ]
         }
        }
@@ -488,23 +566,23 @@
      }
     ]
    },
-   "hint": "Same fixture next season"
+   "hint": "Another Tuesday, another friendly"
   },
   {
    "id": "occ-3-home",
-   "title": "Going home",
+   "title": "By the turnstiles",
    "stage": "3d",
    "after": {
     "beat": "occ-2-again",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     4,
+     8
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-occ-3-home",
-    "title": "Going home",
+    "title": "By the turnstiles",
     "category": "teammates",
     "place": "training:corridor",
     "size": "small",
@@ -519,17 +597,17 @@
      ]
     },
     "setup": [
-     "{mate.short} is leaving. His old club survived, just, and they've asked him back to finish his career. He's got his boots in a carrier bag and he's going round the dressing room."
+     "They've not gone under. They've put everybody who chipped in up on the wall by the turnstiles, and {mate.short}'s got a photo of it. He's zooming in."
     ],
     "choices": [
      {
       "id": "luck",
-      "label": "Wish him well.",
-      "tone": "kind",
+      "label": "\"Am I on there?\"",
+      "tone": "confident",
       "outcomes": [
        {
         "if": "arc.mid=='shares'",
-        "text": "\"They've put the names on a wall by the turnstiles. The people who saved it. Yours is on there, between a butcher and a vicar.\"",
+        "text": "\"You're between a butcher and a vicar,\" he says. They've spelt you wrong. Both halves.",
         "effects": {
          "reputation": 2
         },
@@ -551,8 +629,48 @@
         }
        },
        {
-        "if": "arc.path=='slid'",
-        "text": "\"Don't come to our end when you play us,\" he says, and grins, and doesn't grin.",
+        "if": "arc.mid=='one' && arc.ended=='the-knee-slide'",
+        "text": "\"Yeah, there,\" he says. You're right down at the bottom, behind a drainpipe. \"That's what you get for a fiver,\" he says.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "end": "the-knee-slide"
+        }
+       },
+       {
+        "if": "arc.mid=='one'",
+        "text": "\"Yeah, there,\" he says. You're right down at the bottom, behind a drainpipe. \"That's what you get for a fiver,\" he says.",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "didnt-celebrate-at-my-old-club",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "respect-in-the-away-end"
+        }
+       },
+       {
+        "if": "arc.ended=='the-knee-slide'",
+        "text": "\"You never bought one,\" he says. He carries on zooming.",
         "effects": {
          "fans": 2
         },
@@ -563,27 +681,19 @@
           "grudge": 4
          }
         ],
-        "remember": [
-         {
-          "slot": "mate",
-          "tag": "slid-in-front-of-my-old-club",
-          "strength": 2
-         }
-        ],
         "arc": {
          "end": "the-knee-slide"
         }
        },
        {
-        "text": "He hugs you, which he's never done. \"You never went to their end. They noticed.\"",
+        "text": "\"You never bought one,\" he says. He carries on zooming.",
         "effects": {
-         "reputation": 2
+         "reputation": 1
         },
         "npc": [
          {
           "slot": "mate",
-          "bond": 8,
-          "respect": 4
+          "bond": 2
          }
         ],
         "remember": [
@@ -595,37 +705,25 @@
         ],
         "arc": {
          "end": "respect-in-the-away-end"
-        },
-        "book": {
-         "tag": "never-went-to-their-end",
-         "strength": 2
         }
        }
       ]
      },
      {
       "id": "back",
-      "label": "\"You'll be back.\"",
-      "tone": "confident",
+      "label": "\"Are you on there?\"",
+      "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.path=='slid'",
-        "text": "\"Not while you're here.\" It's a joke. It's mostly a joke.",
+        "if": "arc.ended=='the-knee-slide'",
+        "text": "\"Yeah,\" he says. He shows you. Somebody's put the first line of the song underneath, in marker pen. \"That's my dad's writing,\" he says.",
         "effects": {
-         "fans": 2
+         "fans": 1
         },
         "npc": [
          {
           "slot": "mate",
-          "bond": -3,
-          "grudge": 3
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mate",
-          "tag": "slid-in-front-of-my-old-club",
-          "strength": 2
+          "bond": 3
          }
         ],
         "arc": {
@@ -633,7 +731,8 @@
         }
        },
        {
-        "text": "\"I won't.\" He won't. He sends you a photo from his first game back, in front of their end, arm up.",
+        "if": "!arc.path=='slid'",
+        "text": "\"Yeah,\" he says. He shows you. Somebody's put the first line of the song underneath, in marker pen. \"That's my dad's writing,\" he says.",
         "effects": {
          "reputation": 2
         },
@@ -657,6 +756,29 @@
         "book": {
          "tag": "never-went-to-their-end",
          "strength": 2
+        }
+       },
+       {
+        "text": "\"Yeah,\" he says. He shows you. Somebody's put the first line of the song underneath, in marker pen. \"That's my dad's writing,\" he says.",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "didnt-celebrate-at-my-old-club",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "respect-in-the-away-end"
         }
        }
       ]
@@ -674,7 +796,7 @@
      }
     ]
    },
-   "hint": "The team-mate has news"
+   "hint": "{mate.short}'s got a photo to show you"
   }
  ]
 }
