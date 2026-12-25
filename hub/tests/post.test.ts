@@ -304,6 +304,16 @@ describe("words at the exact limit", () => {
   it("knows what shows before somebody taps more", () => {
     const [seen, rest] = seenText("instagram", "short", { caption: `${"a".repeat(60)} b`, hashtags: ["x"] }).text; expect(seen.length).toBe(55); expect(seen + rest).toBe(`${"a".repeat(60)} b\n\n#x`); expect(seenText("instagram", "short", { caption: "One line\nTwo" }).text).toEqual(["One line", "\nTwo"]); expect(seenText("x", "short", { caption: "hello" }).text).toEqual(["hello", ""]); expect(seenText("youtube", "short", { title: "b".repeat(50) }).title.map((x) => x.length)).toEqual([40, 10]);
   });
+  it("knows which kinds of file each place takes, and when a JPG puts it right", () => {
+    const say = (platform: Platform, kind: Kind, type: string, more: { bytes?: number; how?: "own" | "hand" } = {}) => checkTarget({ platform, name: "Mine", kind, how: more.how ?? "own", connected: true, words: { title: "A", caption: "b" }, files: [{ type, bytes: more.bytes ?? 1e6, seconds: null, width: 1080, height: 1350 }] }).filter((p) => p.where === "video" && p.level === "stop").map((p) => `${p.text}${p.jpg ? " [JPG]" : ""}`);
+    expect(say("instagram", "static", "image/png")).toEqual(["Instagram only takes JPG pictures. This one is a PNG. [JPG]"]); expect(say("instagram", "static", "image/jpeg")).toEqual([]);
+    expect(say("tiktok", "static", "image/gif")).toEqual(["TikTok takes JPG, PNG or WebP pictures. This one is a GIF. [JPG]"]); expect(say("facebook_page", "static", "image/webp")[0]).toMatch(/This one is a WEBP\. \[JPG\]$/);
+    for (const p of ["tiktok", "x", "facebook_page"] as const) expect(say(p, "static", "image/png")).toEqual([]);
+    expect(say("tiktok", "short", "video/x-matroska")).toEqual(["TikTok takes MP4, MOV or WebM videos. This is an MKV."]); expect(say("x", "short", "video/webm")).toEqual(["X takes MP4 or MOV videos. This is a WEBM."]); expect(say("tiktok", "short", "video/webm")).toEqual([]); expect(say("youtube", "short", "video/x-matroska")).toEqual([]);
+    for (const p of ["instagram", "facebook_page", "tiktok", "x"] as const) for (const t of ["video/mp4", "video/quicktime", "video/x-m4v"]) expect(say(p, "short", t)).toEqual([]);
+    // Too big as well as the wrong kind is one thing to fix, and by hand a person sees it for themselves.
+    expect(say("instagram", "static", "image/png", { bytes: 12e6 })).toHaveLength(1); expect(say("instagram", "static", "image/jpeg", { bytes: 12e6 })).toEqual(["The file is too big for Mine: 11 MB, and it takes 8 MB. [JPG]"]); expect(say("facebook_profile", "static", "image/webp", { how: "hand" })).toEqual([]);
+  });
   it("counts hashtags wherever they are typed", () => { expect(hashtagsIn("#one two#three #four, http://x.com/#five #6 #7a")).toEqual(["#one", "#four", "#7a"]); expect(checkTarget({ platform: "youtube", name: "Mine", kind: "short", how: "own", connected: true, files: [], words: { title: "A", caption: Array.from({ length: 61 }, (_, i) => `#t${i}`).join(" ") } }).some((p) => p.where === "hashtags" && p.level === "stop")).toBe(true); });
 });
 
