@@ -154,6 +154,15 @@ export const videoRules = {
     return card(c, v.id);
   }),
 
+  /** Takes a video's old names, dates and other changes to its card out of its history for good: for words that should never have stood there. What happened to its versions and posts stays. */
+  "video.forget": action(z.object({ id: zId }).strict(), { site: true, may: "own" }, (c, a) => {
+    const v = findVideo(c, a.id), rows = c.db.all<{ data: string | null }>("SELECT data FROM events WHERE videoId=? AND kind='changed'", v.id); if (!rows.length) return { gone: 0 };
+    const said = rows.flatMap((r) => { const d = JSON.parse(r.data ?? "{}") as Partial<Changed>; return [d.was?.title, d.now?.title]; }), old = new Set(said.filter((t): t is string => !!t && t !== v.title));
+    // The other lines call the video by the name it had then.
+    c.db.run("DELETE FROM events WHERE videoId=? AND kind='changed'", v.id); for (const t of old) { c.db.run("UPDATE events SET text=replace(text,?,?) WHERE videoId=?", t, v.title, v.id); c.db.run("UPDATE events SET text=replace(text,?,?) WHERE kind='version_approved' AND videoId IS NULL", `${v.code} ${t}`, label(v)); }
+    c.touch("events"); return { gone: rows.length };
+  }),
+
   /** Change many at once: the table's ticked rows. A video whose day belongs to a post keeps that day, and is named in `kept`. */
   "video.many": action(z.object({ ids: z.array(zId).min(1).max(200), set: z.object({ stage: zStage.optional(), who: z.string().max(60).nullable().optional(), hook: zMaybe(60).optional(), series: zMaybe(80).optional(), audience: zMaybe(60).optional(), planDate: zDay.nullable().optional(), planTime: zClock.nullable().optional() }).strict() }).strict(), {}, (c, a) => {
     const { stage, planDate, planTime, ...x } = a.set, kept: Named[] = []; let changed = 0;

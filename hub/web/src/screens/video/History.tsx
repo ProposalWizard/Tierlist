@@ -2,8 +2,8 @@
 import { ArrowUpRight } from "lucide-react";
 import { useRef, useState } from "react";
 import type { EventRow } from "../../../../shared/types";
-import { Button, Dialog, toast, useAccounts, Wait, Who } from "../../kit";
-import { read, saying } from "../../lib/hub";
+import { Button, Dialog, sure, toast, useAccounts, Wait, Who } from "../../kit";
+import { read, saying, useAct } from "../../lib/hub";
 import { usePeople, useSpace, useWhen } from "../../lib/me";
 import { lines } from "./lines";
 import type { VideoData } from "./part";
@@ -21,6 +21,8 @@ export function History({ data: { video, versions, events }, onClose }: { data: 
     try { const rows = await read(space.id, "events.list", { videoId: video.id, before: Math.min(...known.map((e) => e.id)), limit: MORE }); setOlder({ rows, busy: false, all: rows.length < MORE }); }
     catch (e) { toast.bad(saying(e)); setOlder((o) => ({ ...o, busy: false })); }
   };
+  // For a name that should never have stood here.
+  const forget = useAct("video.forget", { done: () => { onClose(); toast("The old names and dates are gone."); } }), drop = async () => { if (await sure({ title: "Delete the old names and dates?", text: "Every change to this video's card goes out of its history. Its versions, approvals and posts stay in it. You can't get them back.", yes: "Delete them", danger: true })) void forget.run({ id: video.id }); };
   return (
     <Dialog title={`History of ${video.code}`} onClose={onClose}>
       {!q.data && !q.error ? <Wait lines={5} /> : (
@@ -31,6 +33,7 @@ export function History({ data: { video, versions, events }, onClose }: { data: 
           </li>))}</ul>
       )}
       {!older.all && <Button busy={older.busy} onClick={() => void more()}>Show what was before</Button>}
+      {space.may.own && known.some((e) => e.kind === "changed") && <Button text small className={css.wipe} busy={forget.busy} onClick={() => void drop()}>Delete the old names and dates</Button>}
     </Dialog>
   );
 }

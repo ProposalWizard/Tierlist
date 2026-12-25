@@ -105,6 +105,12 @@ describe("the yes goes away after the platform was given the time", () => {
     const s = stage(); await s.to(AT - HOUR); s.place.down = true; s.w.as(harry, "post.cancel", { id: s.p.id }); await s.to(AT - 55 * MIN); expect(s.told().length).toBe(1); expect(s.told()[0]!.text).toMatch(/My youtube: this should not go out any more, but YouTube still has it set for 18:00 and the hub can't change that \(YouTube doesn't answer\)\. The hub keeps trying\. To be safe, take the time off on YouTube yourself\./); expect(s.told()[0]!.data).toContain("/edit");
     await s.to(AT - 20 * MIN); expect(s.told().length).toBe(1); s.place.down = false; await s.to(AT + HOUR); expect(s.place.went).toEqual([]); expect(s.told()[1]!.text).toMatch(/nothing went out/); expect(s.jobs("post.tidy")).toEqual([]);
   });
+  it("the platform answers again a minute after the time: what should not be out was public for a minute or two, not longer", async () => {
+    for (const before of [2 * HOUR, HOUR, 10 * MIN, 5 * SEC]) for (const back of [0, 20 * SEC, MIN, 4 * MIN, 12 * MIN]) {
+      const s = stage(); await s.to(AT - before); s.place.down = true; s.w.as(harry, "post.cancel", { id: s.p.id }); await s.to(AT + back); s.place.down = false; let gone = 0; const ask = s.place.ask.bind(s.place);
+      s.place.ask = async (fn) => { const r = await ask(fn); if (!gone && s.place.boxes.every((b) => b.live == null)) gone = s.w.clock.now; return r; }; await s.to(AT + HOUR); expect(s.place.boxes.map((b) => b.live), `${before / SEC} s, ${back / SEC} s`).toEqual([null]); expect(gone - (AT + back), `${before / SEC} s, ${back / SEC} s`).toBeLessThanOrEqual(MIN); expect(s.told().at(-1)!.text).toMatch(/The hub made it private again\.$/);
+    }
+  });
   it("tries once more just before the time, whatever its rhythm", async () => { const s = stage(); await s.to(AT - HOUR); s.place.down = true; s.w.as(harry, "post.cancel", { id: s.p.id }); await s.to(AT - 31 * SEC); s.place.down = false; await s.to(AT + MIN); expect(s.place.went).toEqual([]); });
   it("the login is gone: people hear it at once, and again when it was too late", async () => {
     const s = stage(); await s.to(AT - HOUR); s.place.dead = true; s.w.as(helper, "post.words", { targetId: s.t().id, words: { caption: "Other" } }); await s.to(AT - 59 * MIN); expect(s.told().length).toBe(1); expect(s.told()[0]!.text).toMatch(/the sign-in has run out/); await s.to(AT + 2 * HOUR); expect(s.told().at(-1)!.text).toMatch(/should not have gone out at 18:00.*may be public now, so look there/); expect(s.told().length).toBe(2);
