@@ -77,8 +77,8 @@ Note: `DEVLOGS.md` says Episode 2 starts from the worst thing Harry finds in Epi
 - BEFORE: `ad867e776`, 5 Oct 05:47. The line that keeps him with the ball is missing from `lib/star/canvasEngine.ts`. SEEN. Best chance to film: a free kick he catches. Look: drawn 3D players.
 - LIVE THEN: until 6 Oct.
 
-**Beat 4: he saved it with his head in the grass.** Note 0.35
-- You see: a goal replay from behind the net. The keeper is upside down.
+**Beat 4: he dived and landed on his head.** Note 0.35
+- You see: a goal replay from behind the net. The keeper is upside down. The ball is already in the net, so never say he saved it. SEEN.
 - Why: he was drawn for a camera that looks down from the stand. From behind the goal, a dive became a headstand.
 - Changed: he can only tip so far, always towards the ball.
 - Number: 2,701 ways he can dive, all checked. *"Tested over 2,701 ways he can face and dive"* (L10830)
@@ -191,7 +191,7 @@ Note: `DEVLOGS.md` says Episode 2 starts from the worst thing Harry finds in Epi
 - You see: a League Two club beat a Premier League club, again and again.
 - Number: *"League Two beating a Premier League club 34% → 8%"* (L8334). MEASURED: 35 in 100 on the old code. Today it depends on the two clubs. In three pairings, League Two won outright in 3 to 10 of 100.
 - BEFORE: `ad867e776`, 5 Oct. `lib/star/cups.ts` line 391. SEEN.
-- LIVE THEN: until about 19 Oct (exact time not found).
+- LIVE THEN: until 20 or 21 Oct. The fix was not in the main version on the afternoon of 20 Oct, and it was by 03:13 on 21 Oct.
 
 **How to film:** run and film. Beats 2, 3 and 4 are all in one old copy.
 
@@ -355,7 +355,7 @@ Note: `DEVLOGS.md` says Episode 2 starts from the worst thing Harry finds in Epi
 
 ## C. The 30 strongest single moments
 
-"Run it" means the fault was found in that old version's code. "Run it, not opened" means the old version should run, but nobody has found the fault in its code yet: check first.
+"Run it" means the fault was found in that old version's code. Rows 23 to 30 were opened on 25 Dec too: seven are confirmed or explained, and row 27 is not.
 
 | # | Note | What you see | Number | Before shot | Used where |
 |---|---|---|---|---|---|
@@ -381,14 +381,14 @@ Note: `DEVLOGS.md` says Episode 2 starts from the worst thing Harry finds in Epi
 | 20 | 0.93 | A yard offside and nobody calls it | 48.5% to 0 of 600 | Run it, `247c20f2a`, test setting on | Ep 5, short 9 |
 | 21 | 0.33 | Every farewell is the same match | 0-1, every time | Run it, just before `494eefee2`. Never reached players | Ep 6 |
 | 22 | 0.31 | "Start a new career" deletes the old one | One button | Run it, `ad867e776` | Ep 6 |
-| 23 | 0.59 | 406 million for a non-league striker | 406m to about 300k | Run it, not opened | Short 6 |
-| 24 | 1.0 (v0.2) | Goalie mode shows one giant head | One head | Run it, not opened | Free. Same mode as Ep 1's "no grass", so space them out |
-| 25 | 0.17 | Your photo goes in and comes out bald | None | Run it, not opened. Harry's own face only | Short 13 |
-| 26 | 0.44 | The camera films empty grass | A man parked 400 m off the pitch | Run it, not opened | Free |
-| 27 | 0.35 | The replay of your goal ends differently | None | Run it, not opened | Free |
-| 28 | 0.19 | The commentator says the same line again | 8.3 a match to 0.1 | Run it, not opened. Sound, so weak on mute | Extra in `next-ten.md` |
-| 29 | 1.0 (v0.6) | One advert makes you more famous than winning the league | +15 against +12 | Run it, not opened | Free |
-| 30 | 1.0 (v0.13) | An 18-year-old starts every game at Man City | Every game | Run it, not opened | Free |
+| 23 | 0.59 | 406 million for a non-league striker | 406m to about 300k | Run it, `1bbc085a3`, 19 Oct 01:32. MEASURED: 406.9m for a 17-year-old, five-star striker in the National League. The fix came within hours, and almost certainly no player saw it | Short 6 |
+| 24 | 1.0 (v0.2) | Goalie mode shows one giant head | One head | Run it, `fbfa86fe3`, 21 Sep 03:35 (get it from GitHub, it is not in our copy). SEEN: the camera sat 0.75 m off the ground, then 7. Never reached players | Free. Same mode as Ep 1's "no grass", so space them out |
+| 25 | 0.17 | Your photo goes in and comes out bald | None | Run it, `16838d645`, 28 Sep 02:36. SEEN, but the reason is not the one in short 13: the photo was cut out in an oval. Players had it for about eight hours. **Photo faces are off today** | Short 13, on hold |
+| 26 | 0.44 | The camera films empty grass | A man parked 400 m off the pitch | Run it, `19a296df9`, 10 Oct 00:51. SEEN: `lib/star/matchView.ts` counted him when it framed the picture. Players had it until 11 Oct | Free. The best unused one here |
+| 27 | 0.35 | The replay of your goal ends differently | None | **Not confirmed, don't use.** SEEN: the old replay used the same saved luck, so it was meant to end the same way. Only testers and admins had it | None |
+| 28 | 0.19 | The commentator says the same line again | 8.3 repeats a match to 0.1 | Run it, `b3a9f58e6`, 26 Sep 03:26. SEEN: nothing remembered what he had said. MEASURED our own way, counting only the lines between chances: 12.5 repeats a match, then 0. Players had it until 27 Sep. Weak on mute | Extra in `kit/next-ten.md` |
+| 29 | 1.0 (v0.6) | One advert makes you more famous than winning the FA Cup | +15 against +14. Now +3 | Run it, `88c1966e6`, 20 Sep 15:07. SEEN: `lib/star/dilemmas.ts` line 285, the video game cover. Players had it until 22 Sep. **Say the FA Cup, not the league:** on that version the league gave 25 (`lib/star/rating.ts` line 69). The 12 in our note came in with the fix | Free |
+| 30 | 1.0 (v0.13) | An 18-year-old walks straight into Man City's team | Picked at once, same as at Barnet | Run it, `290529387`, 25 Sep 22:20. MEASURED: a brand-new 18-year-old is picked at both. SEEN: it never looked at who else was in the squad. He could still lose his place by playing badly, so don't say "every game" | Free |
 
 **Left out on purpose:** the "one-on-one 9.8%" in note 0.1. It was only ever in an unfinished chance maker on 20 September. MEASURED: one-on-ones went in 79% of the time on every version players had that week.
 
@@ -444,7 +444,8 @@ So: one done, ten to do. With `ad867e776` alone you can film most of episodes 3 
 
 **Off for players today. Never call these fixed:** shot power (0.53, short 5), Leo's keeper catches (0.123), the busier match around you (0.45), team-mates running on before they shoot (0.53). SEEN in `lib/star/gameplayVersion.ts` and `lib/star/leoUpdate.ts`.
 
-**Shorts already written that need one line changed** (nothing was edited, this is for whoever records them):
-- Short 9 (offside) and short 12 (head in the ground) sound as if players had these. They did not. Add "in the version we were testing".
-- Short 14 (the tier list site) is from March to June, before Harry. "My website died" should be "our website died", or Mikey reads it.
-- Short 8 says two of them have "gone after it like it's the school playground". They go about 1.7 metres. Look at the real footage before keeping that line.
+**The shorts in `v81-devlog-shorts/next-ten.md`, after checking them (25 Dec):**
+- **Reworded:** 9 and 12 now say "in the version we were testing". 14 no longer says "my" about March. 12 used to say the keeper saved it. He didn't, the ball is in the net.
+- **On hold:** 13 (bald). Its reason is wrong, and photo faces are off today.
+- **Look at the footage first:** 8 (the wall). They go about 1.7 metres, which may not look like "the school playground". It is also the other team's wall, not "my own wall".
+- The version to film for all eleven is in a table at the bottom of that file.
