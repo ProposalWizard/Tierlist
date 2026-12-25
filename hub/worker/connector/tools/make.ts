@@ -1,5 +1,6 @@
 /** The tools that make things: videos, scripts, pages, whiteboards, uploads, notes, examples, partners and jobs. Nothing here can post, and nothing here can throw anything away. */
 import type { ArgsOf } from "../../core/areas";
+import { typeFor } from "../../core/files";
 import { newId, z } from "../../core/kit";
 import { ASK_NAMES } from "../../core/settings";
 import { NOTE_COLOURS } from "../../../shared/board";
@@ -72,25 +73,38 @@ export const write = tool({
 
 /* ---------------------------------------------------------------- uploads */
 const FOR = ["version", "cover", "example", "whiteboard", "page"] as const, MB = 1024 ** 2;
-const TYPES: Record<string, string> = { version: "video.mp4", cover: "cover.jpg", example: "example.mp4", whiteboard: "picture.png", page: "picture.png" };
 export const upload = tool({
   name: "upload", title: "Upload a file", uses: ["file.start"],
   about: "Gives a one-use link and the exact command to send a file from this computer: a new version of a video, its cover, the file of a saved example, or a picture for a whiteboard or page.",
   args: z.strictObject({ for: z.enum(FOR).optional(), to: z.string().describe("The video, or the id of the example, whiteboard or page"), files: z.array(z.string()).optional().describe("Paths. Several pictures make one static"), bytes: z.number().int().optional().describe("Size, if known"), note: z.string().optional().describe("What changed") }),
   run: (d, a) => {
-    const what = a.for ?? "version", v = what === "version" || what === "cover" ? theVideo(d, a.to, true) : null, names = a.files?.length ? a.files.map((f) => f.trim()).filter(Boolean) : [v?.kind === "static" && what === "version" ? "picture.png" : TYPES[what]!], id = v ? "" : (readLink(d, a.to)?.id ?? a.to.trim()); if (names.length > 1 && !(what === "version" && v!.kind === "static")) throw oops("bad", "One file at a time. Only a static can have several pictures."); if (names.length > 35) throw oops("bad", "A static has 35 pictures at most.");
-    const board = what === "whiteboard" ? boardOf(d, id) : null, group = names.length > 1 ? newId("u") : null, base = (p: string) => p.split(/[\\/]/).pop()! || p;
-    const rows = names.map((p, i) => d.ask("file.start", { name: base(p), type: "", ...(a.bytes && names.length === 1 ? { bytes: a.bytes } : {}), what: what === "version" ? { to: "version", videoId: v!.id, ...(a.note?.trim() ? { note: a.note.trim() } : {}), ...(group ? { group, of: names.length, index: i } : {}) } : what === "cover" ? { to: "cover", videoId: v!.id } : what === "example" ? { to: "swipe", swipeId: id } : what === "whiteboard" ? { to: "board", boardId: board! } : { to: "doc", docId: id } }));
-    return { files: rows, say: (at) => uploadWords(d, { what, v, rows, at, names, bytes: a.bytes ?? null }) };
+    const what = a.for ?? "version", v = what === "version" || what === "cover" ? theVideo(d, a.to, true) : null, id = v ? "" : (readLink(d, a.to)?.id ?? a.to.trim()), board = what === "whiteboard" ? boardOf(d, id) : null, still = v?.kind === "static";
+    const names = (a.files ?? []).map((f) => f.trim()).filter(Boolean), base = (p: string) => p.split(/[\\/]/).pop()! || p, drop = v ? d.url(`video/${v.id}?tab=${what === "cover" ? "post" : "review"}`) : what === "example" ? d.url(`swipe?open=${id}`) : board ? d.url(`board/${board}`) : d.url(`page/${id}`);
+    // With no file named there is nothing to send, but a person can still do it.
+    if (!names.length) return `To get a link and a command, say which file: its path on this computer. If this chat can't reach the file, a person can drop it here: ${drop}`;
+    if (names.length > 1 && !(what === "version" && still)) throw oops("bad", "One file at a time. Only a static can have several pictures."); if (names.length > 35) throw oops("bad", "A static has 35 pictures at most.");
+    const need = what === "version" ? (still ? "image" : "video") : what === "cover" || what === "whiteboard" ? "image" : null, wrong = need && names.find((p) => !typeFor(base(p), "").startsWith(need));
+    if (wrong) throw oops("bad", `${quote(base(wrong), 60)} can't go there: ${what === "version" ? `${called(v!, 50)} is a ${v!.kind}, so it needs` : `a ${what} needs`} ${need === "video" ? "a video file (mp4 or mov)" : "a picture (jpg, png or webp)"}.`);
+    const group = names.length > 1 ? newId("u") : null, rows = names.map((p, i) => d.ask("file.start", { name: base(p), type: "", ...(a.bytes && names.length === 1 ? { bytes: a.bytes } : {}), what: what === "version" ? { to: "version", videoId: v!.id, ...(a.note?.trim() ? { note: a.note.trim() } : {}), ...(group ? { group, of: names.length, index: i } : {}) } : what === "cover" ? { to: "cover", videoId: v!.id } : what === "example" ? { to: "swipe", swipeId: id } : board ? { to: "board", boardId: board } : { to: "doc", docId: id } }));
+    return { files: rows, say: (at) => uploadWords(d, { what, v, rows, at, names, bytes: a.bytes ?? null, drop }) };
   },
 });
 function boardOf(d: Desk, id: string): string { if (/^b[a-hj-km-np-z2-9]{9}$/.test(id)) return id; const v = theVideo(d, id, true), b = d.ask("board.read", { videoId: v.id }).boardId; if (!b) throw oops("gone", `${called(v)} has no whiteboard yet. Write something on it first.`); return b; }
 const shell = (s: string) => `'${s.replace(/'/g, "'\\''")}'`;
-function uploadWords(d: Desk, o: { what: string; v: T.VideoCard | null; rows: T.FileRow[]; at: Plan[]; names: string[]; bytes: number | null }): string {
-  const get = `curl -fsS ${d.site}/hub.mjs -o hub.mjs`, sends = o.at.map((p, i) => `node hub.mjs put ${shell(o.names[i]!)} ${shell(p.url)}`), plain = o.at.map((p, i) => `curl -fsS -T ${shell(o.names[i]!)} ${shell(p.url)}`), video = o.what === "version" && o.v?.kind !== "static", big = o.bytes != null && o.bytes > 95 * MB, one = o.at.length === 1;
-  return parts(`${o.what === "version" ? `Ready for a new version of ${called(o.v!)}` : o.what === "cover" ? `Ready for the cover of ${called(o.v!)}` : `Ready for ${one ? "the file" : "the files"}`}${o.bytes ? ` (${sizeOf(o.bytes)})` : ""}. Run this where the file is:`, "```\n" + [get, ...sends].join("\n") + "\n```",
-    big ? "It needs Node 20 or newer." : `Without Node, for a file under 100 MB:\n\`\`\`\n${plain.join("\n")}\n\`\`\``, video ? "The first way also makes a still and a sheet of frames when ffmpeg is there, so every Claude can look at the video." : null, o.what === "page" ? `When it is in, put this line in the text with write: ${refLine({ what: "file", id: o.rows[0]!.id, name: o.rows[0]!.name, picture: true })}` : null,
-    `Each link takes one file, once, and stops working ${d.when(o.at[0]!.ends)}. ${o.what === "version" ? `The answer says which version it became. A person can also drop the file here: ${d.url(`video/${o.v!.id}?tab=review`)}` : ""}`.trim());
+const code = (...lines: string[]) => ["```", ...lines, "```"].join("\n");
+/**
+ * One command that does the best thing there is: the hub's own command line file where there is Node, plain curl where there isn't. A chat has nothing to choose.
+ * curl without -f, because the hub's own sentence ("A file has already come in on this link") helps more than "error: 409".
+ */
+function uploadWords(d: Desk, o: { what: (typeof FOR)[number]; v: T.VideoCard | null; rows: T.FileRow[]; at: Plan[]; names: string[]; bytes: number | null; drop: string }): string {
+  const many = o.at.length > 1, f = o.rows[0]!, film = f.kind === "video", look = film || o.what === "version", heavy = o.bytes != null && o.bytes > 95 * MB, name = (i: number) => (many ? `L${i + 1}` : "L"), links = o.at.map((p, i) => `${name(i)}=${shell(p.url)}`), pair = (p: string, i: number) => `${shell(p)} "$${name(i)}"`;
+  const plain = o.names.map((p, i) => `curl -sS -T ${pair(p, i)}`).join("; "), own = `curl -fsS ${d.site}/hub.mjs -o /tmp/hub.mjs && node /tmp/hub.mjs put ${o.names.map(pair).join(" ")}`;
+  const ready = o.what === "version" ? `a new version of ${called(o.v!)}` : o.what === "cover" ? `the cover of ${called(o.v!)}` : o.what === "example" ? "the file of that example" : o.what === "page" ? "a file in that page" : "a picture on that whiteboard";
+  return parts(`Ready for ${ready}${o.bytes ? ` (${sizeOf(o.bytes)})` : ""}. Run this on the computer that has the ${many ? "files" : "file"}:`,
+    code(...links, heavy ? own : look ? `${own} || ${many ? `{ ${plain}; }` : plain}` : plain),
+    look && `hub.mjs is the hub's own command line file. It ${film ? "takes any size, tries again when the connection drops, and makes a still and a sheet of frames" : "also makes one small sheet of the pictures"}, so every Claude can look at the ${film ? "video" : "static"} (that needs ffmpeg). ${heavy ? "It needs Node 20 or newer." : `Without Node 20, curl sends the ${many ? "files" : "file"}${film ? ", up to 100 MB" : ""}.`}`,
+    o.what === "page" && `When it is in, put this line in the text with write: ${refLine({ what: "file", id: f.id, name: f.name, picture: f.kind === "image" })}`,
+    `${many ? "Each" : "The"} link takes one file, once, and stops working ${d.when(o.at[0]!.ends)}.${o.what === "version" ? " The answer says which version it became." : ""} A person can also drop ${many ? "them" : "it"} here: ${o.drop}`);
 }
 
 /* ---------------------------------------------------------------- notes */

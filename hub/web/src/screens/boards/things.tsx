@@ -1,7 +1,7 @@
 /** What lies on the whiteboard, drawn. Each thing listens only to its own changes, and moving one never draws another again. */
 import { ArrowUpRight, Globe, ImageOff, Maximize2, Play, RotateCw } from "lucide-react";
 import { createContext, memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from "react";
-import { mergeWords, near, placeIn, type BoardData, type Rect } from "../../../../shared/board";
+import { around, mergeWords, near, placeIn, type BoardData, type Rect } from "../../../../shared/board";
 import { idFromLink, isShortLink, siteOf, SITE_NAMES } from "../../../../shared/link";
 import { cx, PlatformMark, StageMark, Thumb } from "../../kit";
 import { useQ } from "../../lib/hub";
@@ -16,6 +16,8 @@ const DeskC = createContext<Desk | null>(null); export const DeskProvider = Desk
 export const useDesk = () => useContext(DeskC)!;
 /** Draws again when this answer changes. */
 export const useOf = <V,>(desk: Desk, get: () => V): V => useSyncExternalStore(desk.on, get);
+/** Is it picked, written in, pointed at, hidden? */
+function useMark(desk: Desk, id: string) { const s = useSyncExternalStore(useMemo(() => desk.of(id), [desk, id]), () => desk.state(id)); return { picked: !!(s & 1), writing: !!(s & 2), over: !!(s & 4), away: !!(s & 8) }; }
 
 const looks = (a: Thing, b: Thing) => a.kind === b.kind && a.w === b.w && a.h === b.h && (a.data === b.data || JSON.stringify(a.data) === JSON.stringify(b.data));
 /** One thing. Where it lies is left out on purpose: that is put on the page directly, see usePlace. */
@@ -68,7 +70,7 @@ export const Item = memo(function Item({ id }: { id: string }) {
 });
 export const NAMES = { note: "Note", text: "Words", box: "Box", image: "Picture", link: "Link", video: "Video", arrow: "Arrow", pen: "Line" } as const;
 function Plain({ id }: { id: string }) {
-  const desk = useDesk(), t = useThing(desk, id), el = useRef<HTMLDivElement>(null), picked = useOf(desk, () => desk.picked.has(id)), writing = useOf(desk, () => desk.writing === id), over = useOf(desk, () => desk.draft?.is === "arrow" && desk.draft.over === id), there = !!t;
+  const desk = useDesk(), t = useThing(desk, id), el = useRef<HTMLDivElement>(null), { picked, writing, over } = useMark(desk, id), there = !!t;
   usePlace(desk, id, el); useSize(desk, el, there && t.kind !== "box"); if (!t) return null;
   const d = t.data as Record<string, unknown>, free = t.kind === "text" && !d.wrap, style: CSSProperties = { width: free ? undefined : t.w, height: t.kind === "box" ? t.h : undefined, minHeight: t.kind === "note" && typeof d.tall === "number" ? d.tall : undefined };
   return (
@@ -150,11 +152,11 @@ function LinkVideo({ t, writing }: { t: Thing; writing: boolean }) { const url =
 function FileVideo({ t, writing }: { t: Thing; writing: boolean }) { const desk = useDesk(), local = useLocal(desk, t.id), d = t.data as Partial<BoardData["video"]>; return <Card t={t} writing={writing} title={d.title ?? "Video"} video={local?.src ?? desk.store.links[d.fileId ?? ""]} kind={ratioOf(t, "long") > 1 ? "long" : "short"} mark="Dropped here" />; }
 
 function PenThing({ id }: { id: string }) {
-  const desk = useDesk(), t = useThing(desk, id), el = useRef<SVGSVGElement>(null), picked = useOf(desk, () => desk.picked.has(id)); usePlace(desk, id, el); const d = t?.data as Partial<BoardData["pen"]> | undefined, path = useMemo(() => penPath(d?.points ?? []), [d?.points]), wide = d?.size ?? 4; if (!t) return null;
+  const desk = useDesk(), t = useThing(desk, id), el = useRef<SVGSVGElement>(null), { picked } = useMark(desk, id); usePlace(desk, id, el); const d = t?.data as Partial<BoardData["pen"]> | undefined, path = useMemo(() => penPath(d?.points ?? []), [d?.points]), wide = d?.size ?? 4; if (!t) return null;
   return <svg ref={el} className={cx(css.thing, css.ink)} data-kind="pen" data-colour={d?.colour} data-picked={picked || undefined} role="img" aria-label="Drawn line"><path d={path} className={css.halo} strokeWidth={wide + 7} /><path d={path} strokeWidth={wide} /><path d={path} data-thing={id} className={css.hit} strokeWidth={Math.max(18, wide + 12)} /></svg>;
 }
 function ArrowThing({ id }: { id: string }) {
-  const desk = useDesk(), t = useThing(desk, id), el = useRef<HTMLDivElement>(null), says = useRef<HTMLDivElement>(null), picked = useOf(desk, () => desk.picked.has(id)), writing = useOf(desk, () => desk.writing === id), away = useOf(desk, () => desk.draft?.is === "arrow" && desk.draft.hide === id), words = writing || !!t?.data.text, there = !!t;
+  const desk = useDesk(), t = useThing(desk, id), el = useRef<HTMLDivElement>(null), says = useRef<HTMLDivElement>(null), { picked, writing, away } = useMark(desk, id), words = writing || !!t?.data.text, there = !!t;
   useLayoutEffect(() => {
     const { store } = desk, draw = () => { const now = store.shown.get(id), e = el.current; if (now?.kind !== "arrow" || !e) return; const c = store.arrow(now), { line, head } = arrowPaths(c, { x: 0, y: 0 }); e.querySelectorAll("[data-line]").forEach((p) => p.setAttribute("d", line)); e.querySelector("[data-head]")!.setAttribute("d", head); if (says.current) { const m = along(c, 0.5); says.current.style.transform = `translate(${m.x}px, ${m.y}px) translate(-50%, -50%)`; } };
     draw(); return store.on(id)(draw);
@@ -171,19 +173,21 @@ function ArrowThing({ id }: { id: string }) {
 /* ---------------------------------------------------------------- only what is in sight */
 const within = (a: Rect, b: Rect) => a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h, FEW = 80;
 export function Things() {
-  const desk = useDesk(), { store, view } = desk, [ids, setIds] = useState<string[]>([]);
+  const desk = useDesk(), { store, view } = desk, [ids, setIds] = useState<string[]>([]), sheet = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    let wait = 0, last = 0, now: string[] = [], zone: { r: Rect; k: number } | null = null;
+    let wait = 0, last = 0, now: string[] = [], zone: { r: Rect; k: number } | null = null, under: Rect | null = null;
+    // One sheet you can't see lies under everything. Without it the browser gives things that lie far apart a layer each (84 for 500 things), and every move costs six times as much.
+    const lay = (r: Rect | null) => { const e = sheet.current; if (!e || !r || (under && within(r, under))) return; under = { x: r.x - 900, y: r.y - 900, w: r.w + 1800, h: r.h + 1800 }; Object.assign(e.style, { left: `${under.x}px`, top: `${under.y}px`, width: `${under.w}px`, height: `${under.h}px` }); };
     const look = () => {
-      wait = 0; last = performance.now(); const all = store.size <= FEW, r = view.sight(0.5); zone = { r, k: view.k };
-      const next = [...store.shown.keys()].filter((id) => all || id === desk.writing || (desk.busy && desk.picked.has(id)) || near(store.rect(id)!, r)).sort(); if (next.length !== now.length || next.some((x, i) => x !== now[i])) setIds((now = next));
+      wait = 0; last = performance.now(); const all = store.size <= FEW, r = view.sight(0.5); zone = { r, k: view.k }; const lie = [...store.shown.keys()].map((id) => [id, store.rect(id)!] as const); lay(around(lie.map(([, b]) => b)));
+      const next = lie.filter(([id, b]) => all || id === desk.writing || (desk.busy && desk.picked.has(id)) || near(b, r)).map(([id]) => id).sort(); if (next.length !== now.length || next.some((x, i) => x !== now[i])) setIds((now = next));
     };
     const soon = () => { wait ||= requestAnimationFrame(look); };
     const moved = () => { if (store.size > FEW && (!zone || !within(view.sight(0.05), zone.r) || view.k > zone.k * 1.7)) soon(); };
-    const changed = () => { if (store.size > FEW && performance.now() - last > 300) soon(); }; look();
+    const changed = () => { if (performance.now() - last > 300) soon(); }; look();
     // A new thing you write in is there before the press ends, so the first letter lands in it.
     const write = () => { if (desk.writing && !now.includes(desk.writing)) look(); };
     const off = [store.on("list")(soon), store.on("any")(changed), view.on(moved), desk.on(write)]; return () => { off.forEach((f) => f()); cancelAnimationFrame(wait); };
   }, [desk, store, view]);
-  return ids.map((id) => <Item key={id} id={id} />);
+  return <><div ref={sheet} className={css.sheet} aria-hidden />{ids.map((id) => <Item key={id} id={id} />)}</>;
 }

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { afterStop, nextJobAt, tick } from "./index";
 import { Engine } from "./engine";
 import { Lost, Plain, Stopped, type Adapter, type Going, type Next, type Step } from "./platform";
+import { PHONE } from "../core/areas";
 import { targetsOf } from "../core/posts";
 import { afterRestore, beforeRestore, pack, unpack } from "../core/copies";
 import type { Platform } from "../../shared/lists";
@@ -172,6 +173,22 @@ describe("when it doesn't work", () => {
   it("may have gone out and nobody can tell for a day: says so, and trying again looks first", async () => {
     const s = stage({ timed: false }); await s.to(AT - MIN); const ask = s.place.ask.bind(s.place); s.place.ask = async (fn) => { const r = await ask(fn); if (s.t().state === "sending") { s.place.down = true; throw new Error("cut"); } return r; }; await s.to(AT + 25 * HOUR); expect(s.t()).toMatchObject({ state: "failed", error: "YouTube didn't answer. It may have gone out anyway, so look on My youtube before you try again." });
     s.place.ask = ask; s.place.down = false; s.w.as(harry, "post.retry", { targetId: s.t().id }); await s.to(AT + 26 * HOUR); expect(s.place.went.length).toBe(1); expect(s.t().state).toBe("done");
+  });
+  describe("nobody can tell whether it went out", () => {
+    const unsure = (s: ReturnType<typeof stage>) => s.w.db.all<{ at: number; text: string }>("SELECT at,text FROM events WHERE kind='post_unsure' ORDER BY id"), SAID = "001 Real Madrid 2018 on My youtube: the hub can't tell yet whether it went out. Look on My youtube before you post it again.";
+    it("no answer to the one request that matters: people hear it once, after an hour, and it keeps looking for a day", async () => {
+      const s = stage({ timed: false }); await s.to(AT - MIN); const ask = s.place.ask.bind(s.place); s.place.ask = async (fn) => { const r = await ask(fn); if (s.t().state === "sending") { s.place.down = true; throw new Error("cut"); } return r; };
+      await s.to(AT + 59 * MIN); expect(unsure(s)).toEqual([]); await s.to(AT + 61 * MIN); expect(unsure(s).map((x) => x.text)).toEqual([SAID]); expect(PHONE.has("post_unsure")).toBe(true); await s.to(AT + 23 * HOUR); expect(unsure(s).length).toBe(1); expect(s.t().state).toBe("sending"); expect(s.told()).toEqual([]);
+      s.place.ask = ask; s.place.down = false; await s.to(AT + 24 * HOUR - MIN); expect(s.t()).toMatchObject({ state: "done", doneAt: AT }); expect(s.place.went.length).toBe(1); expect(s.jobs("post.step")).toEqual([]);
+    });
+    it("the platform is still working on it, and never stops: once after an hour, and a person looks after two days", async () => {
+      const s = stage({ timed: false }), a = now.adapter as Adapter, was = a.advance; a.advance = async (g) => (g.step.asked ? { wait: g.now + 6 * HOUR, state: "checking" } : was(g)); await s.to(AT + 61 * MIN); expect(unsure(s).length).toBe(1); expect(unsure(s)[0]!.at).toBeLessThan(AT + 61 * MIN); expect(s.t().state).toBe("checking");
+      await s.to(AT + 49 * HOUR - MIN); expect(s.t().state).toBe("checking"); await s.to(AT + 49 * HOUR + MIN); expect(s.t()).toMatchObject({ state: "failed", error: "YouTube has not said for two whole days whether it went out. Look on My youtube before you try again." }); expect(unsure(s).length).toBe(1); expect(s.told().length).toBe(1);
+      // Trying again gives it a time of its own, and never sends it a second time.
+      s.w.as(harry, "post.approve", { id: s.p.id, day: "2026-12-30", time: "20:00" }); await s.to(AT + 51 * HOUR + 2 * MIN); expect(unsure(s).length).toBe(2); expect(s.t().state).toBe("checking"); a.advance = was; await s.to(AT + 72 * HOUR); expect(s.t()).toMatchObject({ state: "done", doneAt: AT }); expect(s.place.went.length).toBe(1);
+    });
+    it("the platform's own timer ran out while it doesn't answer", async () => { const s = stage(); await s.to(AT - MIN); s.place.down = true; await s.to(AT + 59 * MIN); expect(unsure(s)).toEqual([]); await s.to(AT + 3 * HOUR); expect(unsure(s).map((x) => x.text)).toEqual([SAID]); s.place.down = false; await s.to(AT + 4 * HOUR); expect(s.t()).toMatchObject({ state: "done", doneAt: AT }); });
+    it("the platform has looked, and is sure it isn't out: nobody is told anything else", async () => { const s = stage(), a = now.adapter as Adapter, was = a.advance; await s.to(AT - MIN); a.advance = async (g) => ({ wait: g.now + 10 * MIN, state: "ready", note: "Somebody gave it another time there." }); await s.to(AT + 30 * HOUR); expect(unsure(s)).toEqual([]); expect(s.t()).toMatchObject({ state: "ready", error: "Somebody gave it another time there." }); a.advance = was; await s.to(AT + 31 * HOUR); expect(s.t().state).toBe("done"); });
   });
   it("signed out before its time: waits, and goes on as soon as it is joined again", async () => {
     const s = stage(); s.place.dead = true; await s.to(AT - 2 * HOUR); expect(s.t()).toMatchObject({ error: "Signed out." }); expect(s.w.events.filter((x) => x === "account_lost").length).toBeLessThanOrEqual(1); s.place.dead = false;

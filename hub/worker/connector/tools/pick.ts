@@ -2,7 +2,7 @@
 import type { ArgsOf } from "../../core/areas";
 import { PLATFORM, type Kind, type Platform } from "../../../shared/lists";
 import { takes } from "../../../shared/post";
-import { addDays, dayOf, daysBetween, isDay, momentOf, weekday, weekStart } from "../../../shared/time";
+import { addDays, clockOf, dayOf, daysBetween, isDay, momentOf, weekday, weekStart } from "../../../shared/time";
 import type * as T from "../../../shared/types";
 import { called, either, line, list, oops, place, quote, tidy, type Desk } from "./kit";
 
@@ -41,16 +41,22 @@ export function readSpan(d: Desk, s: string): { from: string; to: string } {
   if (m[2]!.toLowerCase() === "week") { const from = addDays(weekStart(t), last ? -7 : 0); return { from, to: last ? addDays(from, 6) : t }; } const first = `${t.slice(0, 7)}-01`; if (!last) return { from: first, to: t }; const to = addDays(first, -1); return { from: `${to.slice(0, 7)}-01`, to };
 }
 type When = Pick<ArgsOf<"post.move">, "at" | "day" | "time" | "now">;
-/** When something should go out. Nothing said: undefined. "now": the moment somebody says yes. */
-export function readWhen(d: Desk, a: { day?: string; time?: string }): { when: When; now: boolean } | undefined {
+/** The day and the time something has already: a post's own, else what its video is planned for. */
+export interface Own { day: string | null; time: string | null }
+export const ownTime = (d: Desk, v: Pick<T.Video, "planDate" | "planTime">, p?: { at: number | null }): Own => (p?.at != null ? { day: dayOf(p.at, d.space.tz), time: clockOf(p.at, d.space.tz) } : { day: v.planDate, time: v.planTime });
+/**
+ * When something should go out. Nothing said: undefined. "now": the moment somebody says yes.
+ * A time alone keeps the day it has already, and a day alone keeps its time: "yes, but at 23:45" about a post for February means 23:45 in February, never tonight. Only a day that has gone by becomes today.
+ */
+export function readWhen(d: Desk, a: { day?: string; time?: string }, own: Own): { when: When; now: boolean } | undefined {
   const day = a.day?.trim() ? a.day : undefined, time = a.time?.trim() ? readTime(a.time) : undefined; if (!day && !time) return undefined; if (time === "now" || (!time && /^now$/i.test(day!.trim()))) return { when: { at: null }, now: true };
-  const on = day ? readDay(d, day) : d.today; if (!time) throw oops("bad", `What time on ${d.day(on)}? Give the day and the time together, like 18:00.`);
-  if (momentOf(on, time, d.space.tz) < d.now - 60_000) throw oops("bad", `${d.day(on)} ${time} has already gone by. It is ${d.when(d.now)} in London now.${day ? "" : " Say which day."}`); return { when: { day: on, time }, now: false };
+  const on = day ? readDay(d, day) : own.day && own.day >= d.today ? own.day : d.today, at = time ?? own.time; if (!at) throw oops("bad", `What time on ${d.day(on)}? Give the day and the time together, like 18:00.`);
+  if (momentOf(on, at, d.space.tz) < d.now - 60_000) throw oops("bad", `${d.day(on)} ${at} has already gone by. It is ${d.when(d.now)} in London now.${day ? (time ? "" : " Say which time.") : " Say which day."}`); return { when: { day: on, time: at }, now: false };
 }
-/** A moment that has been, for something posted by hand. */
+/** A moment that has been, for something posted by hand. A time alone is the last time the clock said that. */
 export function readPast(d: Desk, a: { day?: string; time?: string }): number | undefined {
   if (!a.day?.trim() && !a.time?.trim()) return undefined; const time = a.time?.trim() ? readTime(a.time) : null; if (time === "now" || (!time && a.day && readDay(d, a.day, true) === d.today)) return undefined;
-  const day = a.day?.trim() ? readDay(d, a.day, true) : dayOf(d.now, d.space.tz), at = momentOf(day, time ?? "12:00", d.space.tz); if (at > d.now + 60_000) throw oops("bad", `${d.day(day)} ${time ?? "12:00"} hasn't happened yet.`); return at;
+  const said = a.day?.trim() ? readDay(d, a.day, true) : null, early = !said && momentOf(d.today, time ?? "12:00", d.space.tz) > d.now + 60_000, day = said ?? (early ? addDays(d.today, -1) : d.today), at = momentOf(day, time ?? "12:00", d.space.tz); if (at > d.now + 60_000) throw oops("bad", `${d.day(day)} ${time ?? "12:00"} hasn't happened yet.`); return at;
 }
 
 /* ---------------------------------------------------------------- accounts */

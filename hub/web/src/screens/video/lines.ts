@@ -1,4 +1,5 @@
 /** What happened to one video, as plain sentences, newest first. The hub's log names the video in every line; on its own page that is left out. */
+import { sayChange, type Changed } from "../../../../shared/changes";
 import { EVENTS, STAGE_NAMES, type Stage } from "../../../../shared/lists";
 import { addDays, dayOf, niceDay } from "../../../../shared/time";
 import type { EventRow, VersionView } from "../../../../shared/types";
@@ -17,6 +18,7 @@ function tell(e: Row, n: Names, version: (id: unknown) => number | undefined): [
   switch (e.kind) {
     case "video_made": return ["Made this video", null];
     case "stage": return [`Moved it from ${STAGE_NAMES[d.from as Stage] ?? "one stage"} to ${STAGE_NAMES[d.to as Stage] ?? "another"}`, null];
+    case "changed": { const s = d.was && d.now ? sayChange(d as unknown as Changed, n.person) : null; return s ? [s.says, s.more] : [EVENTS.changed!, null]; }
     case "working": return ["Is working on it", String(d.text ?? "") || null];
     case "script_saved": return ["Changed the script", null];
     case "version_added": return [`Uploaded${ver}`, null];
@@ -43,7 +45,7 @@ function tell(e: Row, n: Names, version: (id: unknown) => number | undefined): [
 
 /** `all`: the first thing that ever happened is among them. */
 export function lines(events: readonly Row[], versions: readonly Pick<VersionView, "id" | "n" | "approvedBy" | "approvedAt" | "approvedVia">[], names: Names, all: boolean): Line[] {
-  const rows = [...events].sort((a, b) => b.id - a.id), of = new Map(versions.map((v) => [v.id, v.n])), moments = new Set(rows.filter((e) => e.kind !== "stage").map((e) => e.at)), first = all ? -Infinity : (rows.at(-1)?.at ?? -Infinity);
+  const rows = [...events].sort((a, b) => b.id - a.id), of = new Map(versions.map((v) => [v.id, v.n])), moments = new Set(rows.filter((e) => e.kind !== "stage" && e.kind !== "changed").map((e) => e.at)), first = all ? -Infinity : (rows.at(-1)?.at ?? -Infinity);
   const out: Line[] = [];
   for (const e of rows) {
     // An upload or a yes also moves the video on. That is one thing that happened, not two.
