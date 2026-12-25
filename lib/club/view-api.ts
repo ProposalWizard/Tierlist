@@ -65,6 +65,8 @@ export interface ClubState {
   crowd?: number;
   /** your men by kind, so they can train and jog about */
   players?: Partial<Record<Player, number>>;
+  /** where the club stands: grass, trees and what is beyond the fence. Default "summer". "dry" is the same as "desert" */
+  land?: "summer" | "spring" | "autumn" | "dry" | "desert" | "winter" | "coast" | "town" | "forest" | "docks" | "city";
   /** builders you have; the free ones stand by the hut */
   builders?: number;
 }

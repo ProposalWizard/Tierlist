@@ -4,7 +4,7 @@ extra (4 x u8: surface, sky, kit or part, gloss), corners (u16 or u32), the corn
 import sys, os, json, gzip, time
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); OUT = os.path.abspath(HERE + "/../../public/club")
-import things, ladder, stadium, life
+import things, ladder, stadium, life, lands
 def pack(name, models):
     blob, info = [], {}; at = 0
     def put(a):
@@ -17,6 +17,7 @@ jobs = {f"stadium{k}": lambda k=k, f=f: {f"stadium.{k}": (f(), (12, 12))} for k,
 for L in range(1, 9): jobs[f"level{L}"] = lambda L=L: {f"{k}.{L}": f(L) for k, f in ladder.KINDS.items() if L <= ladder.TOP.get(k, 8)} | {f"wall{a}.{L}": ladder.wall(L, a) for a in "xz"}
 jobs["land"] = lambda: {f"{k}.{s}": f(s) for k, f in things.ALL.items() for s in range(1, things.STAGES.get(k, 1) + 1)}
 jobs["life"] = lambda: {"oak.1": life.tree("oak", 1), "birch.1": life.tree("birch", 2), "bush.1": life.tree("bush", 3), "person.1": life.person(), "fan.1": life.fan(), "sitter.1": life.sitter(), "tuft.1": life.tuft()}
+for name, kinds in lands.PACKS.items(): jobs[f"land-{name}"] = lambda kinds=kinds: {f"{k}.1": f() for k, f in kinds.items()}
 if __name__ == "__main__":
     p = OUT + "/set.json"; S = json.load(open(p)) if os.path.exists(p) else {}; S = {k: v for k, v in S.items() if k in jobs}
     for name in (sys.argv[1:] or jobs):

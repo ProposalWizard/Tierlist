@@ -5,8 +5,10 @@ import { asset } from "@/lib/gameAsset";
 export interface Shared {
   uSkin: { value: THREE.DataArrayTexture | null }; uBump: { value: THREE.DataArrayTexture | null }; uLeaf: { value: THREE.Texture | null };
   uKit1: { value: THREE.Color }; uKit2: { value: THREE.Color }; uNight: { value: number }; uTime: { value: number }; uSun: { value: THREE.Vector3 };
+  /** the kind of land (lands.ts): four grasses, switches, dots; how far leaves are dyed; snow lying on things */
+  uLand: { value: THREE.Vector3[] }; uDye: { value: number }; uSnow: { value: number };
 }
-export const shared = (): Shared => ({ uSkin: { value: null }, uBump: { value: null }, uLeaf: { value: null }, uKit1: { value: new THREE.Color("#c8322b") }, uKit2: { value: new THREE.Color("#fff4dc") }, uNight: { value: 0 }, uTime: { value: 0 }, uSun: { value: new THREE.Vector3(-0.5, 0.52, 0.6).normalize() } });
+export const shared = (): Shared => ({ uSkin: { value: null }, uBump: { value: null }, uLeaf: { value: null }, uKit1: { value: new THREE.Color("#c8322b") }, uKit2: { value: new THREE.Color("#fff4dc") }, uNight: { value: 0 }, uTime: { value: 0 }, uSun: { value: new THREE.Vector3(-0.5, 0.52, 0.6).normalize() }, uLand: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }, uDye: { value: 0 }, uSnow: { value: 0 } });
 
 const image = (src: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = asset(src); });
 async function stack(src: string, srgb: boolean, size: number): Promise<THREE.DataArrayTexture> {
@@ -20,7 +22,7 @@ export async function loadSkins(u: Shared, size = 512) {
 }
 export const GLSL_HEAD = /* glsl */ `
 precision highp sampler2DArray;
-uniform sampler2DArray uSkin, uBump; uniform vec3 uKit1, uKit2, uSun; uniform float uNight, uTime;
+uniform sampler2DArray uSkin, uBump; uniform vec3 uKit1, uKit2, uSun; uniform float uNight, uTime, uDye, uSnow;
 vec3 bend(vec3 pos, vec3 n, vec2 uv, vec2 b, float k){ // a slope picture laid on any surface
   vec3 q0 = dFdx(pos), q1 = dFdy(pos); vec2 s0 = dFdx(uv), s1 = dFdy(uv); vec3 q1p = cross(q1, n), q0p = cross(n, q0);
   vec3 T = q1p * s0.x + q0p * s1.x, B = q1p * s0.y + q0p * s1.y; float d = max(dot(T,T), dot(B,B)); float s = d == 0. ? 0. : inversesqrt(d);
@@ -40,11 +42,16 @@ if (aExt.x > 200.) { float ph = instanceMatrix[3].x * .7 + instanceMatrix[3].z *
       .replace("#include <map_fragment>", `
         leafy = step(200., vLay); vec3 own = pow(vCol.rgb, vec3(2.2)); vec4 t = texture(uSkin, vec3(vU, min(vLay, 15.))); bmp = texture(uBump, vec3(vU, min(vLay, 15.)));
         if (vExt.y > 1.5) own = uKit2; else if (vExt.y > .5) own = uKit1;
-        if (leafy > .5) { vec4 lf = texture2D(uLeaf, vU); if (lf.a < .42) discard; diffuseColor.rgb = own * (.45 + .75 * lf.r); bmp = vec4(.5, .5, .75, 1.); }
+        if (leafy > .5) { vec4 lf = texture2D(uLeaf, vU); if (lf.a < .42) discard;
+#ifdef USE_COLOR
+own = mix(own, vec3(dot(own, vec3(.3, .6, .1)) * 3.4), uDye);
+#endif
+diffuseColor.rgb = own * (.45 + .75 * lf.r); bmp = vec4(.5, .5, .75, 1.); }
         else if (vLay > 14.5) { if (t.r < .3) discard; diffuseColor.rgb = own; bmp = vec4(.5, .5, .5, 1.); }
         else diffuseColor.rgb = own * t.rgb / .4;${dim ? " diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3, .6, .1))), diffuseColor.rgb, .62) * .76;" : ""}`)
+      .replace("#include <color_fragment>", leaves ? "#ifdef USE_COLOR\ndiffuseColor.rgb *= leafy > .5 ? vColor : mix(vColor, vec3(.85), uDye);\n#endif" : "#include <color_fragment>")
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = clamp(mix(bmp.z * 1.05, .16, vExt.z * (1. - leafy)), .08, 1.);")
-      .replace("#include <normal_fragment_maps>", leaves ? "if (!gl_FrontFacing) normal = -normal;" : "normal = bend(-vViewPosition, normal, vU, bmp.xy * 2. - 1., 1.);")
+      .replace("#include <normal_fragment_maps>", leaves ? "if (!gl_FrontFacing) normal = -normal;" : "normal = bend(-vViewPosition, normal, vU, bmp.xy * 2. - 1., 1.); if (uSnow > 0. && (vLay < 6.5 || (vLay > 9.5 && vLay < 12.5)) && vExt.y < .5) { float up = inverseTransformDirection(normal, viewMatrix).y, lie = smoothstep(.38, .72, up + (texture(uSkin, vec3(vU * .23, 11.)).r - .4) * .9); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .89, .95), lie * uSnow * .82); }")
       .replace("#include <emissivemap_fragment>", dim ? "" : "totalEmissiveRadiance += vCol.a * mix(vec3(1., .62, .26) * .10, vec3(1., .47, .13) * .95, uNight) * (vLay > 14.5 ? own * .8 : vExt.z > .9 && (vExt.y > .5 || max(own.r, own.b) > .55) ? own * 1.5 : vec3(1.));")
       .replace("#include <aomap_fragment>", `float sky = vExt.x; reflectedLight.indirectDiffuse *= sky * mix(vec3(1.), vec3(1.12, .98, .84), 1. - sky); reflectedLight.indirectSpecular *= sky * sky; reflectedLight.directDiffuse *= mix(1., smoothstep(.0, .55, sky), .35);
         if (leafy > .5) reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1., .95, .35) * directionalLights[0].color * .10 * sky;`);
