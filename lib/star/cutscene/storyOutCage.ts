@@ -168,7 +168,7 @@ export function buildCage(S: Stage) {
   const moth = Array.from({ length: 9 }, (_, i) => ({ s: halo.add([0, -9, 0], 0.045 + (i % 3) * 0.012, "#f2f6ff", 0), q: r() * 9, v: 1.7 + r() * 2.2, d: 0.22 + r() * 0.62 }));
 
   // ── behind it: the estate climbing away, the gasholder ──
-  P.box(48, 0.5, 0.3, -2, 0.25, -15.5, "#5a5852"); for (const q of [-0.7, 1.5]) P.box(0.07, 2, 0.07, q, 1, -15.36, "#59625f"); deckBlock(P, rails, { x0: -25.5, x1: -4.2, z: -18.6, wall: "#6b6660", lamp: DECK, room: ROOM, tv: TV, stair: STAIR, lamps: (at) => halo.add(at, 0.5, "#ffb765", 0.42) });
+  P.box(48, 0.5, 0.3, -2, 0.25, -15.5, "#5a5852"); for (const q of [-0.7, 1.5]) P.box(0.07, 2, 0.07, q, 1, -15.36, "#59625f"); deckBlock(P, rails, { x0: -25.5, x1: -4.2, z: -18.6, wall: "#6b6660", lamp: DECK, room: ROOM, tv: TV, stair: STAIR, lamps: (at) => halo.add(at, 0.75, "#ffb765", 0.6) });
   for (const [x, z, c] of [[-13.6, -15.9, "#33443c"], [-12.9, -15.95, "#3c4a41"], [-6.9, -15.9, "#4a3f3a"], [1.9, -16.2, "#33443c"], [2.6, -16.1, "#3b4a5c"]] as [number, number, string][]) wheelieBin(P, { at: [x, 0, z], rot: [0, (r() - 0.5) * 0.5, 0] }, c, { open: x === -6.9 });
   flats(P, -21, -58, 18, 32, "#3a4152", { lit: FAR, share: 0.2, seed: 12, pane: "#141c2c", room: "#ffcf87", yaw: 0.16 }); flats(P, 27, -88, 14, 38, "#2d3548", { lit: FAR, share: 0.16, seed: 31, pane: "#141c2c", yaw: -0.3 }); gasholder(P, 17, -112, 17, 30, "#0b1122");
   town.in({ at: [5.4, 0, -44], rot: [0, -0.06, 0] }, () => town.row(0, 4, { seed: 33, plain: true, lit: (i) => ({ 0: { group: HOUSE, which: ["up"] as const }, 1: { group: HOUSE, which: ["down", "door"] as const }, 3: { group: HOUSE, which: ["down"] as const } } as any)[i] })); P.box(24, 1.3, 0.24, 14, 0.65, -40, "#3e3a38");
@@ -209,13 +209,13 @@ export function buildCage(S: Stage) {
   // ── everything that is on or off ──
   let ember = 0; S.switch("light", 1); S.switch("buzz", 0); S.calls.buzz = () => { const b = S.sw("buzz"); b(1, 0); S.after(1.1, () => b(0, 0.4)); };
   S.calls.rattle = (o) => { const at: P3 = o?.at ?? [GX, 1.2, z0]; shake.hit(at, o?.k ?? 1, S.t); };
-  S.lit.value[ROOM] = 1.35; S.lit.value[STAIR] = 0.75; S.lit.value[DECK] = 1.6; S.lit.value[FAR] = 1.1; S.lit.value[HOUSE] = 1.5;
+  S.lit.value[ROOM] = 1.35; S.lit.value[STAIR] = 0.75; S.lit.value[DECK] = 2.0; S.lit.value[FAR] = 1.1; S.lit.value[HOUSE] = 1.5;
   const hash = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
   S.onTime((t) => {
     shake.uniforms.uShT.value = t; S.lit.value[TV] = 0.7 + hash(Math.floor(t * 2.3)) * 0.8;
     // it hums, it dips now and then, and when it is bad it stutters
     const on = S.value("light"), bz = S.value("buzz"), dip = hash(Math.floor(t * 1.1)) > 0.93 && (t * 1.1) % 1 < 0.12 ? 0.55 : 1, k = on * dip * (1 - bz * (hash(Math.floor(t * 21)) > 0.5 ? 0.75 : 0.1)) * (0.985 + 0.015 * Math.sin(t * 60)); ember = on > 0.98 ? 0.35 : Math.max(0, ember - 0.0016);
-    S.lit.value[LAMP] = 0.12 + k * 2.6 + (on < 0.5 ? ember * 0.5 : 0); lamp.intensity = 165 * k; key.intensity = 38 * k; core.k = k; big.k = 0.5 * k + (on < 0.5 ? ember * 0.12 : 0); beam.k[0] = 0.17 * k; ground.lamp(0, L, 0.16, "#dbe7ff", 1.5 * k); ground.lamp(1, OL, 0.1, "#ffa550", 0.3);
+    S.lit.value[LAMP] = 0.12 + k * 2.6 + (on < 0.5 ? ember * 0.5 : 0); lamp.intensity = 165 * k; key.intensity = 38 * k; core.k = k; big.k = 0.5 * k + (on < 0.5 ? ember * 0.12 : 0); beam.k[0] = 0.17 * k; ground.lamp(0, L, 0.16, "#dbe7ff", 1.5 * k); ground.lamp(1, OL, 0.12, "#ffa550", 0.7);
     for (const m of moth) { const a = t * m.v + m.q; m.s.at = [L[0] - 0.15 + Math.cos(a) * m.d + Math.sin(a * 2.7) * 0.08, L[1] - 0.16 + Math.sin(a * 1.7 + m.q) * 0.26, L[2] + 0.3 + Math.sin(a) * m.d * 0.7]; m.s.k = k * 0.85; }
     fag.k = 0.25 + Math.max(0, Math.sin(t * 0.8)) * 0.6;
     for (const p of puffs) { const q = (t - p.t0) / 1.9; p.s.k = q >= 0 && q < 1 ? 0.62 * Math.sin(Math.min(1, q * 5) * 1.57) * (1 - q) : 0; p.s.size = 0.07 + q * 0.34; const d = 0.1 + q * 0.42; p.s.at = [p.at[0] + Math.sin(p.yaw) * d, p.at[1] + q * 0.12, p.at[2] + Math.cos(p.yaw) * d]; }

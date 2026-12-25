@@ -19,10 +19,11 @@ export interface MoodPreset {
   /** For any other look: exposure and grade only. */
   light: { exposure: number; tint: [number, number, number] };
   /** The interior lamps: how bright, what colour (locations3d reads these). */
-  lamps: { intensity: number; color: string };
+  lamps: { intensity: number; color: string; /** Whose lamps they are: a place reads the time of day off them, also when a talk has made a copy. */ mood?: MoodId };
 }
 
 export const MOODS: Record<MoodId, MoodPreset> = {
+  "low-sun": null as unknown as MoodPreset, // made below, from golden-hour
   "golden-hour": {
     id: "golden-hour", name: "Golden hour",
     patch: {},
@@ -36,7 +37,7 @@ export const MOODS: Record<MoodId, MoodPreset> = {
       sun: { color: "#ffd2a6", intensity: 2.4 },
       hemi: { sky: "#ffe2d2", ground: "#5a5a48", intensity: 1.0 },
       fog: { color: "#f0cbb8", near: 60, far: 220 },
-      post: { tint: [1.03, 0.98, 0.97] },
+      post: { tint: [1.03, 0.98, 0.97], talk: { sat: 1.55, contrast: 1.06, dim: [0.86, 0.97] } },
     },
     light: { exposure: 1.0, tint: [1.02, 0.98, 0.98] },
     lamps: { intensity: 0.6, color: "#ffd9b0" },
@@ -138,7 +139,7 @@ export const MOODS: Record<MoodId, MoodPreset> = {
       sun: { color: "#fff0cf", intensity: 2.75 },
       hemi: { sky: "#c6defa", ground: "#6d6758", intensity: 0.95 },
       fog: { color: "#c3dbee", near: 60, far: 240 },
-      post: { tint: [1.02, 1.0, 0.97], sat: 1.2, contrast: 1.14, edgeColor: "#3a332c" },
+      post: { tint: [1.02, 1.0, 0.97], talk: { sat: 1.28, contrast: 1.06, dim: [0.84, 0.96] }, sat: 1.2, contrast: 1.14, edgeColor: "#3a332c" },
     },
     light: { exposure: 1.0, tint: [1.02, 1.0, 0.98] },
     lamps: { intensity: 0.6, color: "#fff0d8" },
@@ -146,28 +147,28 @@ export const MOODS: Record<MoodId, MoodPreset> = {
   "clear-cold": {
     id: "clear-cold", name: "A bright cold morning",
     patch: {
-      sky: { top: "#2f78c8", mid: "#86bfe8", horizon: "#eef3ea", ground: "#6a675c", sun: "#fffbe8", sunSize: 0.01, sunGlow: 0.6, clouds: 0.3, cloud: "#ffffff", stars: 0 },
+      sky: { top: "#6d9fc8", mid: "#a3cbe4", horizon: "#eef3ea", ground: "#6a675c", sun: "#fffbe8", sunSize: 0.01, sunGlow: 0.6, clouds: 0.3, cloud: "#ffffff", stars: 0 },
       sunDir: [0.62, 0.46, 0.5],
       sun: { color: "#ffedc8", intensity: 2.95 },
       hemi: { sky: "#b9d6fb", ground: "#5f6250", intensity: 0.95 },
       fog: { color: "#bfdaf0", near: 60, far: 240 },
-      post: { tint: [1.0, 1.0, 1.01], sat: 1.2, contrast: 1.16, edgeColor: "#2c3038" },
+      post: { tint: [1.0, 1.0, 1.01], sat: 1.2, contrast: 1.16, talk: { sat: 1.3, contrast: 1.07, dim: [0.86, 0.97] }, edgeColor: "#2c3038" },
     },
     light: { exposure: 1.0, tint: [1, 1, 1.01] },
-    lamps: { intensity: 0.6, color: "#fff0d8" },
+    lamps: { intensity: 0.61, color: "#fff0d8" },
   },
   "wet-sun": {
     id: "wet-sun", name: "Sun after rain",
     patch: {
-      sky: { top: "#3a7cc4", mid: "#93c0e2", horizon: "#f6efdc", ground: "#6a675c", sun: "#fffbe8", sunSize: 0.01, sunGlow: 0.7, clouds: 0.5, cloud: "#ffffff", stars: 0 },
+      sky: { top: "#6a9dc6", mid: "#a4c8e0", horizon: "#f6efdc", ground: "#6a675c", sun: "#fffbe8", sunSize: 0.01, sunGlow: 0.7, clouds: 0.5, cloud: "#ffffff", stars: 0 },
       sunDir: [-0.5, 0.56, 0.66],
       sun: { color: "#ffe9bd", intensity: 3.0 },
       hemi: { sky: "#bcd8fa", ground: "#6b5f50", intensity: 0.95 },
       fog: { color: "#c9dcea", near: 60, far: 240 },
-      post: { tint: [1.02, 1.0, 0.97], sat: 1.22, contrast: 1.16, edgeColor: "#33302e" },
+      post: { tint: [1.02, 1.0, 0.97], sat: 1.22, contrast: 1.16, talk: { sat: 1.32, contrast: 1.07, dim: [0.86, 0.97] }, edgeColor: "#33302e" },
     },
     light: { exposure: 1.0, tint: [1.02, 1, 0.98] },
-    lamps: { intensity: 0.6, color: "#fff0d8" },
+    lamps: { intensity: 0.62, color: "#fff0d8" },
   },
   "street-night": {
     id: "street-night", name: "A street at night",
@@ -176,14 +177,18 @@ export const MOODS: Record<MoodId, MoodPreset> = {
       sunDir: [-0.3, 0.85, 0.25],
       sun: { color: "#a9bfe8", intensity: 0.7 },
       hemi: { sky: "#7690d2", ground: "#1c1b26", intensity: 0.75 },
-      rim: { color: "#8fb8ff", intensity: 1.5 },
+      rim: { color: "#a9c8ff", intensity: 3.4 },
       fog: { color: "#141f38", near: 26, far: 130 },
-      post: { tint: [1.0, 0.99, 1.04], lift: [0.004, 0.004, 0.014], exposure: 1.38, sat: 1.32, contrast: 1.14, edgeColor: "#05070d" },
+      post: { tint: [1.0, 0.99, 1.04], lift: [0.008, 0.008, 0.02], talk: { sat: 1.45, contrast: 1.05, dim: [0.76, 0.92] }, exposure: 1.4, sat: 1.32, contrast: 1.06, edgeColor: "#05070d" },
     },
     light: { exposure: 1.0, tint: [1, 0.99, 1.04] },
     lamps: { intensity: 1.1, color: "#ffc98a" },
   },
 };
+
+// the story's own golden hour: the same sun, with its colour kept under a talk's light (the office talks keep theirs)
+{ const g = MOODS["golden-hour"]; MOODS["low-sun"] = { ...g, id: "low-sun", name: "Low sun, outside", patch: { ...g.patch, post: { ...g.patch.post, talk: { sat: 1.6, contrast: 1.07, dim: [0.86, 0.97] } } }, lamps: { ...g.lamps, intensity: g.lamps.intensity * 1.01 } }; }
+for (const m of Object.values(MOODS)) m.lamps.mood = m.id;
 
 /** The style with the mood laid over it. */
 export function applyMood(def: StyleDef, mood: MoodId): StyleDef {
