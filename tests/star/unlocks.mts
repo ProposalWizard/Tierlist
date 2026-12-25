@@ -288,6 +288,7 @@ const ALL: Feature[] = ["league", "stats", "play", "shop", "achievements", "rela
   check(gardenGiftDue(s2), "season 2: the agent has a garden for you");
   const g = giveGarden(s2);
   check(appInstalled(g, "garden") && g.money === s2.money && !gardenGiftDue(g), "it is yours, free, and offered once");
+  check(appLock(s2, "garden") === null && appInstalled(installApp(s2, "garden"), "garden") && installApp(s2, "garden").money === s2.money, "season 2: free in the App Store too, before the message");
   check(casinoShut(g) !== null && installApp(g, "casino-menu") === g, "17: the garden's casino doors and the app are shut");
   const g18 = { ...g, player: { ...g.player, age: 18 } };
   check(casinoShut(g18) !== null, "18 with no app: the free garden is not a free casino");

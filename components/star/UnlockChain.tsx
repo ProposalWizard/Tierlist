@@ -408,7 +408,7 @@ export function AppStore({ career, onInstall }: { career: CareerState; onInstall
                 <span data-app-lock={a.id} className="shrink-0 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-black text-white/80">🔒 {lock}</span>
               ) : (
                 // The exact price (card K7): 3,500 was shown as 3k.
-                <PressButton variant={career.money >= a.price ? "primary" : "plain"} size="none" disabled={career.money < a.price} onClick={() => onInstall(a.id)} className="min-h-[44px] shrink-0 rounded-full px-3 py-1 text-[12px] font-black tabular-nums">{MONEY_SIGN}{a.price.toLocaleString("en-GB")}</PressButton>
+                <PressButton variant={career.money >= a.price ? "primary" : "plain"} size="none" disabled={career.money < a.price} onClick={() => onInstall(a.id)} className="min-h-[44px] shrink-0 rounded-full px-3 py-1 text-[12px] font-black tabular-nums">{a.price ? `${MONEY_SIGN}${a.price.toLocaleString("en-GB")}` : "Free"}</PressButton>
               )}
             </div>
           );

@@ -237,6 +237,8 @@ export interface EngineFrameObserver {
    * the moves before the chance are seen in the picture they were asked for.
    */
   warming?: boolean;
+  /** Where a spot on the pitch (x, y, z up; metres) is on this screen's picture, in client px, when it draws its own (the 3D view). */
+  project?: (x: number, y: number, z: number) => { x: number; y: number } | null;
   /** Small buttons the screen puts in the match's stats bar, by the speaker (the 3D/2D switch, the cog). */
   chrome?: ReactNode;
   /**
