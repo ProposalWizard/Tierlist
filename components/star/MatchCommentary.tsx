@@ -6,6 +6,7 @@ import type { EnergyMode } from "@/lib/star/energy";
 import { MIN_ENERGY_TO_START } from "@/lib/star/selection";
 import KibCanIcon from "./KibCanIcon";
 import { minuteLabel as labelFor } from "@/lib/star/addedTime";
+import type { EnergyForecast } from "@/lib/star/energyForecast";
 import EnergyModeIcon from "./EnergyModeIcon";
 import PlaystyleIcon, { PLAYSTYLE_GLOW, PLAYSTYLE_WORD } from "./PlaystyleIcon";
 import type { Playstyle } from "@/lib/star/types";
@@ -56,6 +57,9 @@ interface Props {
   energyMode?: EnergyMode;
   /** Absent (dev screens): no energy bar is shown. */
   onEnergyMode?: (mode: EnergyMode) => void;
+  /** M7: under each button, where your energy ends up if you stay on it
+   *  (lib/star/energyForecast.ts). Absent: names only. */
+  energyEnds?: Record<EnergyMode, EnergyForecast>;
   /** v0.26: Defensive / Balanced / Attacking, floating just above the
    *  energy panel. Absent `onPlaystyle`: no playstyle buttons. */
   playstyle?: Playstyle;
@@ -79,7 +83,7 @@ interface Props {
 
 export default function MatchCommentary({
   lines, minute, homeTeam, awayTeam, homeScore, awayScore, userKit, oppKit,
-  speed, onSpeed, pause, onSkip, energy = 100, energyMode = "medium", onEnergyMode, playstyle = "balanced", onPlaystyle, kibCans = 0, onUseKib,
+  speed, onSpeed, pause, onSkip, energy = 100, energyMode = "medium", onEnergyMode, energyEnds, playstyle = "balanced", onPlaystyle, kibCans = 0, onUseKib,
   minuteLabel, added = 0, regulation = 90, onOpenScores, userIsHome = true, radar,
 }: Props) {
   const bodyRef = useRef<HTMLDivElement | null>(null);
@@ -353,6 +357,12 @@ export default function MatchCommentary({
                   {/* Phone fix (20 Oct 2026): a phone has no hover, so the
                       title never showed. A tiny caption names each one. */}
                   <span className={`-mt-0.5 pb-0.5 text-[9px] font-black uppercase leading-none tracking-wider ${on ? "text-white" : "text-white/60"}`}>{m === "low" ? "Low" : m === "high" ? "High" : "Medium"}</span>
+                  {energyEnds && (
+                    <span data-energy-ends={m} className={`mt-0.5 whitespace-nowrap pb-1 text-[11px] font-black leading-none tabular-nums ${
+                      energyEnds[m].tone === "good" ? "text-emerald-300" : energyEnds[m].tone === "low" ? "text-amber-300" : "text-red-300"}`}>
+                      {energyEnds[m].text}
+                    </span>
+                  )}
                 </button>
               );
             })}

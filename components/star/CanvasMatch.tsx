@@ -192,6 +192,7 @@ import { useMatchRadarLook } from "@/lib/star/matchRadarLook";
 import { kitLabelOnDark } from "@/lib/star/kits";
 import { CLUB_SHORT_NAMES } from "@/lib/star/clubs";
 import { energyFactorFor, energyPerMinute, clampEnergy, tiredKickSkills, fatigueCut, type EnergyMode } from "@/lib/star/energy";
+import { energyForecasts } from "@/lib/star/energyForecast";
 import { aerialOf } from "@/lib/star/aerial";
 import type { Playstyle } from "@/lib/star/types";
 import { penaltyReadFor, decidePenaltyRead, applyPenaltyRead, type PenaltyReadSettings } from "@/lib/star/penaltyKeeper";
@@ -11693,6 +11694,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             energyMode={energyMode}
             // The farewell match has no energy: no energy panel, no cans.
             onEnergyMode={farewell ? undefined : setEnergyMode}
+            energyEnds={matchMinute >= (hookedAtRef.current ?? Infinity) ? undefined : extraTimeStageRef.current > 0
+              ? energyForecasts(liveEnergy, matchMinute - ADDED, energyFactorRef.current, MATCH_DURATION + 30)
+              : energyForecasts(liveEnergy, matchMinute, energyFactorRef.current, MATCH_DURATION)}
             playstyle={playstyle}
             onPlaystyle={setPlaystyle}
             kibCans={farewell ? 0 : Math.max(0, (career?.kibCans?.basic ?? 0) - kibUsed)}
