@@ -15,6 +15,7 @@ import { canTake, Picture } from "./bits";
 import { choicesIn, fits, linkOf } from "./find";
 import { FromAnywhere } from "./FromAnywhere";
 import { OneExample } from "./One";
+import { useOpen, type Opener } from "./open";
 import { Partners } from "./Partners";
 import css from "./swipe.module.css";
 
@@ -22,12 +23,6 @@ export default function Swipe() {
   const [sp, setSp] = useSearchParams(), partners = sp.get("view") === "partners"; useTitle(partners ? "Partners" : "Swipe file"); useEffect(() => keepList("/swipe"), [sp]);
   const tabs = <Tabs label="Swipe file" className={css.tabs} value={partners ? "partners" : "examples"} onValue={(v) => setSp(v === "partners" ? { view: "partners" } : {})} options={[{ value: "examples", label: "Examples" }, { value: "partners", label: "Partners" }]} />;
   return partners ? <Partners tabs={tabs} /> : <Examples tabs={tabs} />;
-}
-
-/** The address holds which example is open, so Back closes it and a link opens it. */
-function useOpen() {
-  const [sp, setSp] = useSearchParams(), id = sp.get("open"), pushed = useRef(false), put = (to: string | null, replace: boolean) => setSp((old) => { const p = new URLSearchParams(old); if (to) p.set("open", to); else p.delete("open"); return p; }, { replace });
-  return { id, open: (to: string) => { pushed.current = true; put(to, false); }, move: (to: string) => put(to, true), close: () => { if (pushed.current) { pushed.current = false; history.back(); } else put(null, true); }, mark: () => { pushed.current = true; } };
 }
 
 const NONE = { q: "", platform: "", tag: "", kind: "", hook: "", read: "", away: "" };
@@ -64,7 +59,7 @@ function Examples({ tabs }: { tabs: React.ReactNode }) {
 }
 
 /** The whole card opens it. It is a real link, so it can open in a new tab too. */
-function Card({ s, sp }: { s: SwipeView; sp: ReturnType<typeof useOpen> }) {
+function Card({ s, sp }: { s: SwipeView; sp: Opener }) {
   const [now] = useSearchParams(), to = new URLSearchParams(now); to.set("open", s.id);
   return (
     <Link href={`/swipe?${to}`} className={css.card} onClick={sp.mark}>

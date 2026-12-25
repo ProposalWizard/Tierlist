@@ -20,7 +20,7 @@ export const linkOf = (q: string) => (/[./]/.test(q) ? linkIn(q) : null);
 
 const AZ = (a: string, b: string) => a.localeCompare(b, "en", { sensitivity: "base", numeric: true });
 /** What there is to pick from, A to Z, each once. */
-export const choicesIn = (list: readonly Swipe[], of: (s: Swipe) => readonly (string | null | undefined)[]) => { const m = new Map<string, string>(); for (const s of list) for (const v of of(s)) if (v && !m.has(v.toLowerCase())) m.set(v.toLowerCase(), v); return [...m.values()].sort(AZ); };
+export const choicesIn = <T,>(list: readonly T[], of: (s: T) => readonly (string | null | undefined)[]) => { const m = new Map<string, string>(); for (const s of list) for (const v of of(s)) if (v && !m.has(v.toLowerCase())) m.set(v.toLowerCase(), v); return [...m.values()].sort(AZ); };
 
 const TIME = String.raw`(?:(\d{1,2}):)?(\d{1,2}):(\d{2})`;
 const BEAT = new RegExp(String.raw`^\s*${TIME}(?:\s*(?:-|–|—|to)\s*(?:\d{1,2}:)?\d{1,2}:\d{2})?`);

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { cleanLink, embedOf, idFromLink, isShortLink, linkIn, linkKey, makerFromLink, nameFor, openWeb, siteOf } from "../shared/link";
 import { asTitle, CALLS, FULL, lookAtSome, lookUp, metaOf, pageSays, pictureFrom, pictureType, plain, Refused, type Door } from "../worker/engine/lookup";
 import { beatOf, choicesIn, fits, followersOf, pointsOf, type Wanted } from "../web/src/screens/swipe/find";
+import { handedOver } from "../web/src/screens/save/from";
 import { claude, harry, helper, mikey, viewer, world } from "./world";
 
 /* ---- the same pretend websites the dev site uses; anything else is out of bounds ---- */
@@ -169,5 +170,18 @@ describe("the swipe file's own page", () => {
     expect(beatOf("Ends on a question")).toEqual({ from: null, time: "", words: "Ends on a question" }); expect(beatOf("0:15")).toEqual({ from: null, time: "", words: "0:15" }); expect(beatOf("4:3 crop")).toEqual({ from: null, time: "", words: "4:3 crop" });
     expect(pointsOf("• One\n- Two\nThree")).toEqual([{ point: true, words: "One" }, { point: true, words: "Two" }, { point: false, words: "Three" }]);
     for (const [t, n] of [["42K", 42_000], ["1.2m", 1_200_000], ["42,000", 42_000], [" 950 ", 950], ["3 million followers", 3_000_000], ["lots", null], ["", null], ["-5", null]] as const) expect(followersOf(t), t).toBe(n);
+  });
+});
+
+describe("what a phone hands over", () => {
+  const YT = "https://www.youtube.com/watch?v=abc123def45&t=5";
+  it("finds the link wherever the other app put it", () => {
+    const enc = encodeURIComponent;
+    // Android: everything written the tidy way. TikTok puts the link inside the text, YouTube the title beside it.
+    expect(handedOver(`?title=&text=${enc("Check out Goal Guy's video! #football https://vm.tiktok.com/ZMabc123/")}&url=`)).toEqual({ link: "https://vm.tiktok.com/ZMabc123/", title: "Check out Goal Guy's video! #football" });
+    expect(handedOver(`?title=${enc('Watch "The slip" on YouTube')}&text=${enc(YT)}`)).toEqual({ link: YT, title: 'Watch "The slip" on YouTube' }); expect(handedOver(`?url=${enc(YT)}&title=YouTube`)).toEqual({ link: YT, title: null }); expect(handedOver("?title=A+B&text=https%3A%2F%2Fx.com%2Fa%2Fstatus%2F1")).toEqual({ link: "https://x.com/a/status/1", title: "A B" });
+    // iPhone: the link stands there as it is, with its own ? and &.
+    expect(handedOver(`?url=${YT}`)).toEqual({ link: YT, title: null }); expect(handedOver(`?url=${YT}&title=Look`)).toEqual({ link: YT, title: "Look" }); expect(handedOver("?url=https://vm.tiktok.com/ZMabc/%0Ahttps://www.tiktok.com/").link).toBe("https://vm.tiktok.com/ZMabc/");
+    for (const s of ["", "?", "?url=", "?text=hello", "?url=javascript:alert(1)", "?title=%F0%9F%98%80"]) expect(handedOver(s).link, s).toBeNull(); expect(handedOver("?text=%E0%A4%A").link).toBeNull();
   });
 });
