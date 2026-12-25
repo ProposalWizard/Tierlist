@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Name the players</title>
+<meta name="claude:search" content="A tap-to-name tool for football team photos. One man in the photo is ringed, the person taps his name from the line-up, and the page moves on. Large team photo, name buttons under it, progress count at the top.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f4f4f4);--soft:light-dark(#ececec,#242424);--red:#e4002b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Archivo,system-ui,sans-serif}
+header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 16px 8px;max-width:1240px;margin:auto}
+h1{font-size:30px;line-height:1.05;margin:0;font-weight:800}#count{margin-left:auto;font-weight:700}
+#photo{position:relative;max-width:1240px;margin:auto;overflow:hidden;background:#000}#photo img{display:block;width:100%}
+#photo button{position:absolute;border:2px solid #fff9;background:none;border-radius:50%;padding:0;cursor:pointer}
+#photo button.on{border:4px solid var(--red);box-shadow:0 0 0 3px #fff,0 0 0 2000px #0005;z-index:2}
+#photo span{position:absolute;left:50%;top:104%;transform:translateX(-50%);font-size:clamp(9px,1.15vw,14px);font-weight:700;background:#000c;color:#fff;padding:0 4px;white-space:nowrap;border-radius:3px}
+main{max-width:1240px;margin:auto;padding:14px 16px 40px}#q{display:flex;align-items:center;gap:14px;margin-bottom:12px}#big{flex:none;width:130px;height:150px;border-radius:12px;border:4px solid var(--red);background-repeat:no-repeat}#big[hidden]{display:none}#ask{font-weight:800;font-size:22px;margin:0}
+#names,nav{display:flex;flex-wrap:wrap;gap:8px}main button{min-height:48px;padding:0 16px;font:inherit;font-weight:700;border:0;border-radius:8px;background:var(--soft);color:var(--ink);cursor:pointer}
+#names button{background:var(--red);color:#fff}#names button.dim{background:var(--soft);color:var(--ink)}nav{margin-top:18px}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}#msg{margin:14px 0 0;min-height:24px}textarea{width:100%;height:120px;font:16px monospace;margin-top:10px}
+</style></head><body>
+<header><h1 id="team"></h1><span id="count"></span></header><div id="photo"></div>
+<main><div id="q"><div id="big"></div><p id="ask"></p></div><div id="names"></div><nav><button id="prev">Back a team</button><button id="next">Skip team</button><button id="clear">Clear this team</button><button id="copy">Copy all answers</button></nav><p id="msg"></p></main>
+<script>{
+const T=/*DATA*/[],$=i=>document.getElementById(i);let A={},at=0,sel=-1,db=null,busy={},dirty={};
+try{A=JSON.parse(localStorage.getItem('wn50')||'{}')}catch(e){}
+const got=(t,i)=>t.n[i]!=null?t.n[i]:(A[t.k]||{})[i],left=t=>t.f.map((_,i)=>i).filter(i=>got(t,i)==null),done=t=>!left(t).length;
+const save=async k=>{try{localStorage.setItem('wn50',JSON.stringify(A))}catch(e){}if(!db)return;dirty[k]=1;if(busy[k])return;busy[k]=1;
+  try{while(dirty[k]){dirty[k]=0;await db.doc('teams/'+k).set({names:{...(A[k]||{})}})}$('msg').textContent='Saved'}catch(e){$('msg').textContent='Not saved online. Use Copy all answers at the end.'}busy[k]=0};
+const go=n=>{at=(n+T.length)%T.length;sel=left(T[at])[0]??-1;draw()};
+const nextOpen=()=>{for(let d=1;d<=T.length;d++){const j=(at+d)%T.length;if(!done(T[j]))return go(j)}draw()};
+function draw(){const t=T[at],nd=T.filter(done).length;$('team').textContent=t.t;$('count').textContent=nd+' of '+T.length+' teams done';
+  const p=$('photo');p.style.aspectRatio=t.r;if(p.dataset.k!==t.k){p.dataset.k=t.k;p.replaceChildren();const im=new Image();im.src='img/'+t.k+'.jpg';im.alt=t.t+' team photo';p.append(im)}
+  p.querySelectorAll('button').forEach(b=>b.remove());
+  t.f.forEach((f,i)=>{if(t.n[i]==='-')return;const b=document.createElement('button'),n=got(t,i);b.style.cssText=`left:${f[0]-f[2]*.2}%;top:${f[1]-f[3]*.12}%;width:${f[2]*1.4}%;height:${f[3]*1.24}%`;if(i===sel)b.className='on';b.ariaLabel=n||'Man '+(i+1);
+    if(n){const s=document.createElement('span');s.textContent=n.split(' ').slice(-1)[0];b.append(s)}
+    b.onclick=()=>{if(t.n[i]==null&&n){delete A[t.k][i];save(t.k)}if(t.n[i]==null){sel=i;draw()}};p.append(b)});
+  const g=$('big');g.hidden=sel<0;if(sel>=0){const f=t.f[sel],z=60/f[2],w=122*z,h=w/t.r;g.style.backgroundImage=`url(img/${t.k}.jpg)`;g.style.backgroundSize=`${w}px ${h}px`;g.style.backgroundPosition=`${61-(f[0]+f[2]/2)/100*w}px ${71-(f[1]+f[3]/2)/100*h}px`}
+  const used=Object.values(A[t.k]||{}),o=t.l.filter(n=>!used.includes(n));
+  $('ask').textContent=nd===T.length?'All done. Tell Claude in the chat.':sel<0?'Team done':'Who is in the red ring?';
+  $('names').replaceChildren(...o.map(n=>{const b=document.createElement('button');b.textContent=n;b.disabled=sel<0;b.onclick=()=>{(A[t.k]??={})[sel]=n;const r=left(t),z=t.l.filter(x=>!Object.values(A[t.k]).includes(x));if(r.length===1&&z.length===1)A[t.k][r[0]]=z[0];save(t.k);sel=left(t)[0]??-1;draw();if(sel<0)setTimeout(nextOpen,700)};return b}))}
+$('prev').onclick=()=>go(at-1);$('next').onclick=()=>go(at+1);$('clear').onclick=()=>{A[T[at].k]={};save(T[at].k);go(at)};
+$('copy').onclick=async()=>{const s=T.map(t=>t.k+': '+Object.entries(A[t.k]||{}).map(([i,n])=>i+'='+n).join(', ')).join('\n');try{await navigator.clipboard.writeText(s);$('msg').textContent='Copied. Paste it in the chat.'}catch(e){const x=document.createElement('textarea');x.value=s;$('msg').replaceChildren(x);x.select()}};
+const first=T.findIndex(t=>!done(t));go(first<0?0:first);
+(async()=>{db=await window.claude?.use?.('db')??null;if(!db)return;try{const s=await db.collection('teams').get();const have={};s.docs.forEach(d=>{have[d.id]=d.data().names||{}});for(const k in have)if(!Object.keys(A[k]||{}).length)A[k]=have[k];for(const k in A)if(Object.keys(A[k]).length&&JSON.stringify(A[k])!==JSON.stringify(have[k]))save(k);const j=done(T[at])?T.findIndex(t=>!done(t)):at;go(j<0?0:j)}catch(e){}})();
+}</script></body></html>
