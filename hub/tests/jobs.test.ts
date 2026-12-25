@@ -19,8 +19,8 @@ describe("jobs for keys", () => {
   it("every bot can look at its profile, apart from the browser button", () => {
     const { w, v } = ready(); for (const id of KEY_JOB_IDS) { if (id === "button") { expect(() => w.as(bot(id), "videos.list", {})).toThrow(/isn't allowed/); continue; } expect(JSON.stringify(w.as(bot(id), "video.get", { id: v.id }))).toContain("Real Madrid 2018"); expect(w.as(bot(id), "today", {})).toBeTruthy(); }
   });
-  it("only the posting job touches posts, and only a passed-on yes sends one", () => {
-    for (const id of KEY_JOB_IDS) { const only = onlyFor(id); if (!only || id === "social") continue; for (const n of posts) if (id !== "maker" || !["post.log", "published.link", "published.numbers"].includes(n)) expect(only, `${id}: ${n}`).not.toContain(n); expect(KEY_JOBS[id].yes, id).toBe(false); }
+  it("only the posting job touches posts, and only a passed-on yes sends one. The video maker writes down what a person posted already", () => {
+    for (const id of KEY_JOB_IDS) { const only = onlyFor(id); if (!only || id === "social") continue; for (const n of posts) if (id !== "maker" || !["post.log", "post.handDone", "published.link", "published.match", "published.numbers"].includes(n)) expect(only, `${id}: ${n}`).not.toContain(n); expect(KEY_JOBS[id].yes, id).toBe(false); }
     const { w } = ready(); expect(() => w.as(bot("social"), "post.approve", { id: "pabcdefgh" } as never)).toThrow(/A person has to say yes/); expect(() => w.as(bot("social", true), "post.approve", { id: "pabcdefgh" } as never)).toThrow(/gone/);
   });
   it("the game and looking-around bots add ideas and pages, but can't change a video", () => {
@@ -32,7 +32,9 @@ describe("jobs for keys", () => {
     }
   });
   it("the video maker writes scripts and uploads, and can't post", () => {
-    const { w, v } = ready(), m = bot("maker"), d = w.as(m, "doc.get", { videoId: v.id })!; expect(w.as(m, "doc.save", { videoId: v.id, body: "Two", rev: d.rev }).body).toBe("Two"); expect(w.as(m, "file.start", { name: "a.mp4", type: "video/mp4", bytes: 5, what: { to: "version", videoId: v.id } }).state).toBe("uploading"); for (const n of ["post.prepare", "post.move", "post.cancel", "post.approve", "post.handDone", "version.approve"] as const) expect(() => w.as(m, n, {} as never), n).toThrow(/isn't allowed/);
+    const { w, v } = ready(), m = bot("maker"), d = w.as(m, "doc.get", { videoId: v.id })!; expect(w.as(m, "doc.save", { videoId: v.id, body: "Two", rev: d.rev }).body).toBe("Two"); expect(w.as(m, "file.start", { name: "a.mp4", type: "video/mp4", bytes: 5, what: { to: "version", videoId: v.id } }).state).toBe("uploading"); for (const n of ["post.prepare", "post.move", "post.accounts", "post.words", "post.version", "post.cancel", "post.retry", "post.handSkip", "post.approve", "version.approve", "published.remove"] as const) expect(() => w.as(m, n, {} as never), n).toThrow(/isn't allowed|Only a person/);
+    // Ticking off by hand is no way round the yes.
+    const a = w.as(harry, "account.add", { platform: "facebook_profile", name: "By hand", byHand: true }), p = w.as(harry, "post.prepare", { videoId: v.id, accounts: [{ accountId: a.id }] }); expect(() => w.as(m, "post.handDone", { targetId: p.targets[0]!.id })).toThrow("This post hasn't been approved yet."); expect(w.as(harry, "post.get", { id: p.id }).state).toBe("draft");
   });
   it("the posting job can't touch scripts or whiteboards", () => { const { w, v } = ready(); expect(() => w.as(bot("social"), "doc.save", { videoId: v.id, body: "x" })).toThrow(/isn't allowed/); expect(() => w.as(bot("social"), "board.open", { videoId: v.id } as never)).toThrow(/isn't allowed/); expect(w.as(bot("social"), "video.update", { id: v.id, planDate: "2027-01-02" }).planDate).toBe("2027-01-02"); });
   it("only looks means only looks", () => { const { w } = ready(); for (const n of names) if (RULES[n].type === "action") expect(() => w.as(bot("look"), n, {} as never), n).toThrow(/isn't allowed|Only the hub|Only a person/); });

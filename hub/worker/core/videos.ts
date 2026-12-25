@@ -74,7 +74,7 @@ function keepDay(c: Ctx, v: T.Video, a: { planDate?: string | null; planTime?: s
 }
 
 /** Made by whoever is asking: the same person, through the same chat or bot. */
-export const mine = (c: Ctx, x: { by: string; via?: T.Via; label?: string | null }) => x.by === c.who.personId && (x.via ?? "site") === c.who.via && (x.label ?? null) === (c.who.label ?? null);
+export const mine = (c: Pick<Ctx, "who">, x: { by: string; via?: T.Via; label?: string | null }) => x.by === c.who.personId && (x.via ?? "site") === c.who.via && (x.label ?? null) === (c.who.label ?? null);
 /** A line in the log for a page, a whiteboard or an example that was put away or came back. Videos say it with their other changes. Nobody gets a message about it. */
 export const putAway = (c: Ctx, what: string, on: boolean, videoId?: string | null) => c.event("put_away", { videoId, text: `${on ? "Put away" : "Brought back"}: ${what}`, quiet: true });
 /** Things that happen around a video without anybody working on it. A note is how the others ask a bot for a change. */

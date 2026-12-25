@@ -15,6 +15,11 @@ const notMine = (c: Ctx, d: T.Doc) => d.changedBy !== c.who.personId || d.change
 const whoWrote = (c: Ctx, d: T.Doc) => d.changedLabel ?? (d.changedVia === "claude" ? `${c.name(d.changedBy)}'s Claude` : c.name(d.changedBy));
 
 /** A script saves itself every few seconds, and an open Plan reads every video again when "videos" is said. So only when its card changes: there is a script now, or none any more. */
+/** Why this chat may not write this text, in words, or null. `d`: the text that is there, or null for a new one (`script`: the script of a video). */
+export function notYours(who: Ctx["who"], d: Pick<T.Doc, "kind" | "videoId" | "by" | "via" | "label"> | null, script = false): string | null {
+  if (!who.only || who.only.includes("script")) return null; const me = who.label ?? "This key";
+  return (d ? d.kind === "script" : script) ? `${me} can write pages, not a video's script. Leave a note on the video instead.` : d?.videoId && !mine({ who }, d) ? `${me} can only change a video's page when it wrote that page itself.` : null;
+}
 const wake = (c: Ctx, d: T.Doc, had: boolean) => { if (d.kind === "script" && had !== !!d.body.trim()) c.touch("videos"); };
 /** Somebody's own typing is one version for ten minutes. Everything else keeps what it replaces: another person's words, a big cut, a page that is emptied, a version brought back, or when asked to. */
 function write(c: Ctx, d: T.Doc, set: { title?: string; body?: string }, keep = false) {
@@ -38,7 +43,7 @@ export const docRules = {
   "doc.save": action(z.object({ id: zId.optional(), videoId: zId.nullable().optional(), kind: z.enum(["script", "page"]).optional(), title: z.string().trim().max(200).optional(), body: z.string().max(300_000).optional(), rev: z.number().int().min(0).optional(), keep: z.boolean().optional() }).strict(), {}, (c, a) => {
     const v = a.videoId ? findVideo(c, a.videoId) : null, kind = a.kind ?? (v ? "script" : "page");
     let d = a.id ? doc(c, a.id) : v && kind === "script" ? c.t.docs.first("videoId=? AND kind='script' AND archivedAt IS NULL ORDER BY at", v.id) : null;
-    if (c.who.only && !c.who.only.includes("script")) { const me = c.who.label ?? "This key"; if (d ? d.kind === "script" : v && kind === "script") throw oops("no", `${me} can write pages, not a video's script. Leave a note on the video instead.`); if (d?.videoId && !mine(c, d)) throw oops("no", `${me} can only change a video's page when it wrote that page itself.`); }
+    const no = notYours(c.who, d, !!v && kind === "script"); if (no) throw oops("no", no);
     const was = tidyEnd(d?.body ?? ""), other = a.body !== undefined && tidyEnd(a.body) !== was;
     if (d) {
       if (a.rev !== undefined && a.rev !== d.rev && other) throw oops("clash", `${whoWrote(c, d)} changed this ${ago(d.changedAt, c.now)}. ${c.who.via === "site" ? "Open it again to see the new version, then put your change in." : 'Read it again, then save with its "rev" number.'}`);
