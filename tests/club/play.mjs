@@ -1,7 +1,7 @@
 /**
  * Plays the club builder in a real browser at phone size with real touches, and takes pictures.
  *   node tools/club/page.mjs --tools=<esbuild folder> --out=<folder> --serve=3121 &
- *   node tests/club/play.mjs --at=http://localhost:3121 --pics=<folder> [--boxes]
+ *   node tests/club/play.mjs --at=http://localhost:3121 --pics=<folder> [--boxes] [--sharp]
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -10,7 +10,7 @@ import { chromium } from "playwright";
 const arg = (k, d) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d, at = arg("at", "http://localhost:3121"), pics = arg("pics", "/tmp/club-pics"), url = `${at}?test&low${process.argv.includes("--boxes") ? "&boxes" : ""}`;
 fs.mkdirSync(pics, { recursive: true });
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
-const page = await (await browser.newContext({ viewport: { width: 390, height: 664 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage(), wrong = [];
+const page = await (await browser.newContext({ viewport: { width: 390, height: 664 }, deviceScaleFactor: process.argv.includes("--sharp") ? 2 : 1, hasTouch: true, isMobile: true })).newPage(), wrong = [];
 page.on("pageerror", (e) => wrong.push(String(e))); page.on("console", (m) => { if (m.type() === "error" && !/favicon/.test(m.text())) wrong.push(m.text()); });
 const cdp = await page.context().newCDPSession(page), wait = (ms) => page.waitForTimeout(ms), snap = (n) => page.screenshot({ path: path.join(pics, `${n}.png`) });
 const touch = (type, pts) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });

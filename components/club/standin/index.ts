@@ -8,13 +8,13 @@ import { FOOT, LAND, SQUARE as Q, type CameraPose, type ClubState, type CreateCl
 const HUE: Partial<Record<Kind, [number, number]>> = { stadium: [0x4f9d4a, 0.4], turnstiles: [0xc8553d, 2.6], pies: [0xe9a23b, 2.4], shop: [0x3f6fb5, 3.4], tickets: [0x8b5fbf, 3], scout: [0x6d8a4a, 2.4], academy: [0xd9cdb4, 3.6], vault: [0xc9a227, 3.2], training: [0x69b35a, 0.3], changing: [0x7d8896, 2.8], cannon: [0x2c3440, 1.8], sprinkler: [0x46b5c9, 0.9], hut: [0x9a6b3f, 2.4], statue: [0xb8bcc2, 4], tree: [0x2f6b34, 4], bush: [0x4c8a45, 1.1], skip: [0xd8b400, 1.3], scrap: [0x80685a, 1.2], allotment: [0x7a5a36, 0.6], rocks: [0x8d9199, 1] };
 const tall = (k: Kind, level: number) => (HUE[k]?.[1] ?? 2) * (level < 1 ? 0.25 : k === "stadium" ? 1 + (level - 1) * 6 : 0.8 + level * 0.2);
 
-export const createStandIn: CreateClubView = (canvas, o) => {
+export const createStandIn: CreateClubView = (canvas) => {
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true }), scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 900), ray = new THREE.Raycaster();
   scene.background = new THREE.Color(0x3c5a3a); scene.add(new THREE.HemisphereLight(0xfff4dd, 0x4d6a4d, 2.1)); const sun = new THREE.DirectionalLight(0xffe2b0, 2.2); sun.position.set(-30, 60, 25); scene.add(sun);
   const plane = (c: number, y: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({ color: c })); m.rotation.x = -Math.PI / 2; m.position.y = y; scene.add(m); return m; };
   const wild = plane(0x5b7a4b, -0.04), open = plane(0x86b866, 0); wild.scale.set(LAND * Q, LAND * Q, 1); wild.position.set(LAND * Q / 2, -0.04, LAND * Q / 2);
   const box = new THREE.BoxGeometry(1, 1, 1), things = new Map<string, { m: THREE.Mesh; site: THREE.Mesh; t: Thing; bump: number }>(), ghosts = new THREE.Group(); scene.add(ghosts);
-  let state: ClubState | null = null, W = 1, H = 1, chosen: string | null = null, ghostOf: string | null = null, vx = 0, vy = 0, raf = 0, last = 0, paused = false, glide: { from: CameraPose; to: CameraPose; t: number; ms: number } | null = null, fps = 60;
+  let state: ClubState | null = null, W = 1, H = 1, chosen: string | null = null, ghostOf: string | null = null, vx = 0, vy = 0, paused = false, glide: { from: CameraPose; to: CameraPose; t: number; ms: number } | null = null, fps = 60;
   const pose: CameraPose = { x: LAND / 2, y: LAND / 2, zoom: 0.3 }, side = () => (state ? state.open.x1 - state.open.x0 : 22);
   const half = (z: number) => { const far = side() * Q * 0.74, near = 9; return far * (near / far) ** z; };
   const clamp = () => { pose.zoom = Math.min(1, Math.max(0, pose.zoom)); const p = state?.open ?? { x0: 0, y0: 0, x1: LAND, y1: LAND }; pose.x = Math.min(p.x1, Math.max(p.x0, pose.x)); pose.y = Math.min(p.y1, Math.max(p.y0, pose.y)); };
@@ -32,10 +32,9 @@ export const createStandIn: CreateClubView = (canvas, o) => {
     gl.render(scene, cam); if (dt > 0) fps += (1 / dt - fps) * 0.05;
   };
   const resize = () => { const r = canvas.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); gl.setPixelRatio(Math.min(2, devicePixelRatio)); gl.setSize(W, H, false); aim(); };
-  const loop = (n: number) => { raf = requestAnimationFrame(loop); const dt = Math.min(0.1, (n - last) / 1000); last = n; if (!paused) step(dt); };
-  resize(); if (!o?.manual) raf = requestAnimationFrame(loop);
+  resize();
   return {
-    ready: Promise.resolve(), step, resize, pause: (v) => { paused = v; }, setDusk: (v) => { sun.intensity = 2.2 - v * 1.9; }, setQuality() {}, top: (id) => { const t = things.get(id)?.t; return t ? tall(t.kind, t.level) : 0; },
+    ready: Promise.resolve(), step: (dt) => { if (!paused) step(dt); }, resize, pause: (v) => { paused = v; }, setDusk: (v) => { sun.intensity = 2.2 - v * 1.9; }, setQuality() {}, top: (id) => { const t = things.get(id)?.t; return t ? tall(t.kind, t.level) : 0; },
     stats: () => ({ draws: gl.info.render.calls, triangles: gl.info.render.triangles, fps: Math.round(fps), quality: "low" }),
     setState(s) {
       state = s; const p = s.open, w = p.x1 - p.x0, h = p.y1 - p.y0; open.scale.set(w * Q, h * Q, 1); open.position.set((p.x0 + w / 2) * Q, 0, (p.y0 + h / 2) * Q);
@@ -60,6 +59,6 @@ export const createStandIn: CreateClubView = (canvas, o) => {
       zoomBy(k, px, py) { glide = null; const a = ground(px, py), far = side() * Q * 0.74; pose.zoom += Math.log(k) / Math.log(far / 9); clamp(); aim(); const b = ground(px, py); pose.x += a.fx - b.fx; pose.y += a.fy - b.fy; clamp(); aim(); },
     },
     collect: (id) => { const k = things.get(id); if (k) k.bump = 0.7; }, celebrate: (id) => { const k = things.get(id); if (k) k.bump = 1; },
-    dispose() { cancelAnimationFrame(raf); gl.dispose(); },
+    dispose() { gl.dispose(); },
   };
 };

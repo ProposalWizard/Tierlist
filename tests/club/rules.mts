@@ -1,8 +1,9 @@
 /** The rules hold: npx tsx tests/club/rules.mts */
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { BUILDINGS, BUILDING_IDS, FOOT, PLAYER_IDS } from "../../lib/club/data";
 import { gameTime, pack, unpack } from "../../lib/club/clock";
-import { act, advance, buildersOf, byId, clashes, holds, newClub, nextTime, openLand, spotFor, stadiumLevel, waiting, type Action, type Club } from "../../lib/club/rules";
+import { act, advance, buildersOf, byId, clashes, holds, newClub, nextTime, openLand, spotFor, stadiumLevel, waiting, type Action, type Club , SAVE_VERSION} from "../../lib/club/rules";
 import { lesson, LESSONS } from "../../lib/club/lessons";
 
 const MIN = 60e3, HOUR = 60 * MIN; let n = 0;
@@ -48,6 +49,13 @@ ok("the clock put back, put forward a year, or broken does not hurt the club", (
   assert.equal(gameTime(5000, 1e12, 1e12 - 9e9), 5000); assert.equal(gameTime(5000, 1e12, 1e12 + 1000), 6000); assert.equal(gameTime(0, 0, 365 * 864e5), 30 * 864e5); assert.equal(gameTime(5000, 1e12, NaN), 5000);
   const c = newClub(1e12, 1), far = advance(c, gameTime(c.t, 1e12, 1e12 + 365 * 864e5)).club, back = unpack(pack(far, 1e12 + 365 * 864e5), 1e12, 1); assert(!back.fresh); assert.equal(gameTime(back.club.t, back.wall, 1e12), far.t); assert.equal(gameTime(far.t, 1e12, 1e12 + 60000), far.t + 60000);
   assert.equal(advance(c, c.t - 5).club, c); assert.equal(act(c, { do: "collect", id: 2 }, -5).club.t, c.t);
+});
+ok("a save from every version there has ever been still opens, with everything in it", () => {
+  for (let v = 1; v < SAVE_VERSION; v++) {
+    const text = fs.readFileSync(new URL(`./saves/v${v}.json`, import.meta.url), "utf8"), was = JSON.parse(text), u = unpack(text, was.wall + 5000, 1); assert(!u.fresh && !u.broken, `version ${v} did not open`);
+    assert.equal(u.club.v, SAVE_VERSION); assert.equal(u.wall, was.wall); for (const k of ["cash", "talent", "tickets", "t", "seed", "nextId", "buildings", "obstacles", "claimed", "tally"] as const) assert.deepEqual(u.club[k], was.club[k], `${k} changed`); for (const p of Object.keys(was.club.players)) assert.equal((u.club.players as Record<string, number>)[p], was.club.players[p]);
+    const on = advance(u.club, u.club.t + 9 * 3600e3).club; assert(on.buildings.every((b) => !b.job)); assert(!unpack(pack(on, 1), 2, 1).fresh);
+  }
 });
 ok("a broken or strange save starts again and says so", () => { for (const s of ["{", "null", "{}", '{"club":{"v":1},"wall":1}', JSON.stringify({ club: { ...newClub(0, 1), v: 99 }, wall: 0 })]) { const u = unpack(s, 5, 1); assert(u.fresh && u.broken, s); } assert(!unpack(null, 5, 1).broken); });
 ok("40 players who press anything at all are never stuck, and no number goes below nought", () => {

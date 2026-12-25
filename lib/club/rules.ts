@@ -7,7 +7,11 @@
 import { BASE_HOLDS, BUILDINGS, BUILDING_IDS, CLEAR, FOOT, HUT_TICKETS, LAND, OPEN, PLAYERS, PLAYER_IDS, REGROW, STADIUM_WANTS, START, TICKET_SECS, TOP_STADIUM, type BuildingId, type ClearId, type Coin, type PlayerId, type Price } from "./data";
 import { GOALS } from "./goals";
 
-export const SAVE_VERSION = 1;
+/**
+ * A PLAYER'S CLUB MUST SURVIVE EVERY UPDATE. Adding or changing anything in Club: raise this by one and add the step
+ * that turns the old shape into the new one to STEPS in saves.ts. tests/club/saves holds one real save of every version.
+ */
+export const SAVE_VERSION = 2;
 export type Size = "short" | "long";
 export interface Job { start: number; end: number }
 export interface Baking extends Job { size: Size; pay: number }
@@ -35,6 +39,10 @@ export interface Club {
   /** Things counted for goals. */
   tally: { cleared: number; cash: number; talent: number; moved: number };
   regrowAt: number;
+  /** Men back from an away day, putting their feet up. */
+  resting: { player: PlayerId; n: number; end: number }[];
+  /** Best stars against each club on the ladder, by its number. */
+  stars: Record<string, number>;
 }
 
 export type Action =
@@ -228,7 +236,7 @@ export function act(club: Club, a: Action, time: number): Result {
 /** A brand-new club at time t: the park pitch, one builder, and a lot of rubbish to clear. */
 export function newClub(t: number, seed: number): Club {
   const from = (LAND - OPEN[0]) / 2, to = from + OPEN[0];
-  const c: Club = { v: SAVE_VERSION, t, seed: seed >>> 0, nextId: 3, ...START, players: { sunday: 0, winger: 0, centrehalf: 0 }, claimed: [], tally: { cleared: 0, cash: 0, talent: 0, moved: 0 }, regrowAt: t + REGROW.every * 1000, obstacles: [],
+  const c: Club = { v: SAVE_VERSION, t, seed: seed >>> 0, nextId: 3, ...START, players: { sunday: 0, winger: 0, centrehalf: 0 }, resting: [], stars: {}, claimed: [], tally: { cleared: 0, cash: 0, talent: 0, moved: 0 }, regrowAt: t + REGROW.every * 1000, obstacles: [],
     // The pitch sits at the back of the land, so nothing you build stands in front of it by accident.
     buildings: [{ id: 1, type: "stadium", x: from + 2, y: from + 2, level: 1 }, { id: 2, type: "hut", x: from + 1, y: to - 4, level: 1 }] };
   // Inside the fence: a handful of small things round the edges. Outside: thicker, and the big jobs.
@@ -241,4 +249,4 @@ export function newClub(t: number, seed: number): Club {
   for (const [type, many] of wild) for (let i = 0; i < many; i++) put(type, false);
   return c;
 }
-export const sane = (c: unknown): c is Club => { const k = c as Club; return !!k && typeof k === "object" && k.v === SAVE_VERSION && [k.t, k.cash, k.talent, k.tickets, k.regrowAt, k.nextId, k.seed].every(Number.isFinite) && Array.isArray(k.buildings) && Array.isArray(k.obstacles) && k.buildings.some((b) => b.type === "stadium" && b.level >= 1 && b.level <= TOP_STADIUM) && k.buildings.every((b) => BUILDING_IDS.includes(b.type)) && k.obstacles.every((o) => !!CLEAR[o.type]) && Array.isArray(k.claimed) && !!k.players && !!k.tally; };
+export const sane = (c: unknown): c is Club => { const k = c as Club; return !!k && typeof k === "object" && k.v === SAVE_VERSION && [k.t, k.cash, k.talent, k.tickets, k.regrowAt, k.nextId, k.seed].every(Number.isFinite) && Array.isArray(k.buildings) && Array.isArray(k.obstacles) && k.buildings.some((b) => b.type === "stadium" && b.level >= 1 && b.level <= TOP_STADIUM) && k.buildings.every((b) => BUILDING_IDS.includes(b.type)) && k.obstacles.every((o) => !!CLEAR[o.type]) && Array.isArray(k.claimed) && !!k.players && PLAYER_IDS.every((p) => Number.isFinite(k.players[p])) && Array.isArray(k.resting) && !!k.stars && !!k.tally; };

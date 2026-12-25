@@ -35,7 +35,9 @@ export class Game {
 
   constructor(private root: HTMLElement, private canvas: HTMLCanvasElement) {
     let text: string | null = null, muted = false; try { text = localStorage.getItem(KEY); muted = localStorage.getItem(`${KEY}:quiet`) === "1"; } catch { /* no storage: play without it */ }
-    const now = Date.now(), s = unpack(text, now, Math.floor(Math.random() * 1e9)); if (s.broken) try { localStorage.setItem(`${KEY}:broken`, text!); } catch { /* full */ }
+    const now = Date.now(); let s = unpack(text, now, Math.floor(Math.random() * 1e9)); if (s.broken) try { localStorage.setItem(`${KEY}:broken`, text!); } catch { /* full */ }
+    // A club this game could not open once (a page left open from before an update) is kept, and comes back as soon as it can be opened.
+    try { const kept = localStorage.getItem(`${KEY}:broken`); if (kept && !s.broken) { const old = unpack(kept, now, 1); if (!old.broken) { localStorage.removeItem(`${KEY}:broken`); if (old.club.buildings.length > s.club.buildings.length) s = old; } } } catch { /* fine */ }
     this.club = s.club; this.wall = s.wall; this.sound = new Sound(muted);
     this.shot = { club: s.club, t: s.club.t, up: false, sel: null, sheet: null, placing: null, toast: null, away: null, party: null, muted, lesson: null, wobble: 0 };
     if (!s.fresh) this.comeBack();
