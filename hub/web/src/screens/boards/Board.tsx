@@ -28,6 +28,10 @@ export function useTop(whole = false) {
   return [hole, top] as const;
 }
 
+const tall = (f: () => void) => { addEventListener("resize", f); return () => removeEventListener("resize", f); };
+/** Too little height is left on the page, like on a phone lying on its side. Then the whiteboard takes the whole screen. `head`: what stands above it. */
+export function useLow(top: number | null, head = 0) { const phone = useWide(), high = useSyncExternalStore(tall, () => innerHeight); return top !== null && high - top - head - (phone ? 120 : 58) < 180; }
+
 /** Everything once, after that only what changed since. The live line says when to ask. */
 function useNews(store: Store) {
   const id = useSyncExternalStore(store.onAny, () => store.id), [since, setSince] = useState<number | undefined>(() => (store.loaded && store.at ? store.at : undefined)), q = useQ("board.get", { id: id ?? "none", ...(since === undefined ? {} : { since }) }, { on: !!id });
@@ -88,7 +92,7 @@ function Stage({ phone, trouble }: { phone: boolean; trouble: ReactNode }) {
   const spot = `at:${desk.space}:`;
   useLayoutEffect(() => {
     if (!loaded) return; const [x, y, k] = (keep.get(spot + (store.id ?? "new")) ?? "").split(",").map(Number); if (x !== undefined && y !== undefined && k && [x, y, k].every(Number.isFinite)) view.set(view.w / 2 - x * k, view.h / 2 - y * k, k);
-    const see = view.sight(); if (!store.size) view.fit(null, { now: true }); else if (!k || ![...store.shown.keys()].some((id) => { const r = store.rect(id)!; return r.x < see.x + see.w && r.y < see.y + see.h && r.x + r.w > see.x && r.y + r.h > see.y; })) requestAnimationFrame(() => { const t = view.byHand; if (!t) { desk.everything(true); } });
+    const see = view.sight(); if (!store.size) view.fit(null, { now: true }); else if (!k || ![...store.shown.keys()].some((id) => { const r = store.rect(id)!; return r.x < see.x + see.w && r.y < see.y + see.h && r.x + r.w > see.x && r.y + r.h > see.y; })) requestAnimationFrame(() => { const t = view.byHand; if (!t) desk.opening(); });
     let wait = 0; const save = () => { clearTimeout(wait); wait = window.setTimeout(() => { if (store.id && view.byHand) keep.set(spot + store.id, [(view.w / 2 - view.x) / view.k, (view.h / 2 - view.y) / view.k, view.k].map((n) => Math.round(n * 1000) / 1000).join()); }, 400); }; return view.on(save);
   }, [desk, store, view, loaded, spot]);
   return (

@@ -131,7 +131,6 @@ export function valueOf(r: ResultRow, d: Dim, tz: string): string | null {
 }
 
 export type Verdict = "keep" | "fine" | "rethink" | "few" | "none";
-export const VERDICT_NAMES: Record<Verdict, string> = { keep: "Keep doing", fine: "About normal", rethink: "Rethink", few: "Too few to say", none: "Not tried" };
 export const FEW = 3, GOOD = 1.25, WEAK = 0.75;
 /** `n`: how many different videos. The same video on four accounts is one proof, not four. */
 export const verdictOf = (n: number, times: number | null): Verdict => (n === 0 ? "none" : n < FEW || times == null ? "few" : times >= GOOD ? "keep" : times <= WEAK ? "rethink" : "fine");

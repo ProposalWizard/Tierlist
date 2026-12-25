@@ -49,7 +49,7 @@ export class Desk {
   /** Where the right mouse button asked for a menu, and which time that was: twice at the same place is two times. */
   menu: (Pt & { n: number }) | null = null; /** How much of the bottom a phone's keyboard bar takes. */ cover = 0; private rightDown = false; dropping = false; /** The last thing used was a finger. */ touch = false; space_ = false; /** The video or picture that is open over the whiteboard. */ showing: string | null = null;
   pen: { colour: NoteColour | null; size: number } = { colour: null, size: 4 };
-  stage: HTMLElement | null = null; private doing: Doing | null = null; private fingers = new Map<number, Pt>(); private lifted: (() => void) | null = null; private at: Pt | null = null; private tap = { t: 0, id: null as string | null, p: { x: 0, y: 0 } }; private hold: ReturnType<typeof setTimeout> | 0 = 0; private edge = 0; private keys = { shift: false, mod: false }; private fresh = false; private before: { x: number; y: number; k: number; hand: number } | null = null; private bottom: { id: string; y: number } | null = null; private seen = { left: 0, top: 0 };
+  stage: HTMLElement | null = null; private doing: Doing | null = null; private fingers = new Map<number, Pt>(); private lifted: (() => void) | null = null; private at: Pt | null = null; private tap = { t: 0, id: null as string | null, p: { x: 0, y: 0 } }; private opened = { t: -1e9, p: { x: 0, y: 0 } }; private hold: ReturnType<typeof setTimeout> | 0 = 0; private edge = 0; private keys = { shift: false, mod: false }; private fresh = false; private before: { x: number; y: number; k: number; w: number; h: number; hand: number } | null = null; private bottom: { id: string; y: number } | null = null; private seen = { left: 0, top: 0 };
   constructor(store: Store, space: string, host: Host) { this.store = store; this.space = space; this.host = host; }
 
   private ears = new Set<() => void>(); private n = 0;
@@ -90,6 +90,8 @@ export class Desk {
   private down = (e: PointerEvent) => {
     const el = e.target as Element; this.touch = e.pointerType === "touch"; if (el.closest("[data-live]")) return; const p = this.pt(e);
     if (e.pointerType === "mouse" && e.button === 2) { this.at = p; this.rightDown = true; addEventListener("pointerup", () => { this.rightDown = false; }, { once: true }); return; }
+    // One tap too many: the words are open already and the note has moved up to make room, so this tap would land beside it.
+    if (e.pointerType === "touch" && this.writing && performance.now() - this.opened.t < TWICE && dist(p, this.opened.p) < 26) { e.preventDefault(); return; }
     this.stage!.focus({ preventScroll: true }); this.done(); if (e.button === 1) e.preventDefault(); this.keys = { shift: e.shiftKey, mod: e.ctrlKey || e.metaKey };
     this.fingers.set(e.pointerId, p); try { this.stage!.setPointerCapture(e.pointerId); } catch { /* it has already lifted */ }
     if (this.fingers.size === 2) { this.startPinch(); return; } if (this.fingers.size > 2) return;
@@ -155,7 +157,9 @@ export class Desk {
     if (t && d.act && !d.add) { this.act(t.id, d.act); return; }
     if (!this.edit) { if (twice && t) this.openUp(t); return; } if (d.pan && !this.touch) return;
     if (!d.id || !t || (d.inside && twice)) { if (twice && !d.add) this.addNote(this.view.toBoard(p), true); else if (!d.add) this.pick([]); return; }
-    if (twice && !d.add) { this.openUp(t); return; }
+    // With a finger the second tap on a thing with words opens it, however long it takes.
+    const again = this.touch && d.was && !d.inside && this.picked.size === 1 && (t.kind === "note" || t.kind === "text" || t.kind === "box");
+    if ((twice || again) && !d.add) { this.opened = { t: now, p }; this.openUp(t); return; }
     if (d.add) { const s = new Set(this.picked); if (d.was) s.delete(d.id); else s.add(d.id); this.pick(s); if (!s.size) this.several = false; } else this.pick([d.id]);
   }
   /** Twice on a thing: words are written, a picture shows big, a video plays, a link opens. */
@@ -283,12 +287,12 @@ export class Desk {
     flushSync(() => this.tell()); if (this.touch) this.closeUp(id);
   }
   /** On a phone the thing you write in goes to the top, big enough to read and clear of the keyboard. */
-  private closeUp(id: string) { const r = this.store.rect(id), v = this.view; if (!r) return; const k = Math.max(0.9, Math.min(1.15, v.k)), z = Math.min(k, Math.max(0.6, (v.w - 28) / r.w)); this.before = { x: v.x, y: v.y, k: v.k, hand: v.byHand }; v.set(Math.max(14, (v.w - r.w * z) / 2) - r.x * z, 18 - r.y * z, z); }
+  private closeUp(id: string) { const r = this.store.rect(id), v = this.view; if (!r) return; const k = Math.max(0.9, Math.min(1.15, v.k)), z = Math.min(k, Math.max(0.6, (v.w - 28) / r.w)); this.before = { x: v.x, y: v.y, k: v.k, w: v.w, h: v.h, hand: v.byHand }; v.set(Math.max(14, (v.w - r.w * z) / 2) - r.x * z, 18 - r.y * z, z); }
   done(cancel = false) {
     const id = this.writing; if (!id) return; this.writing = null; const t = this.store.shown.get(id), f = t && FIELD[t.kind], empty = t && !String(t.data[f!] ?? "").trim(), r = this.store.rect(id);
     if (t && r && (t.kind === "note" || t.kind === "text") && !empty) this.store.set(id, { h: Math.round(r.h), ...(t.kind === "text" && !t.data.wrap ? { w: Math.ceil(r.w) } : {}) });
     this.store.write(id, false); if (t && empty && (t.kind === "text" || (cancel && this.fresh && t.kind === "note"))) this.store.drop([id]); this.store.end();
-    const b = this.before; this.before = null; if (b && b.hand === this.view.byHand) this.view.glide(b.x, b.y, b.k); this.picked = new Set([...this.picked].filter((i) => this.store.shown.has(i))); this.tell();
+    const b = this.before; this.before = null; const v = this.view; if (b && b.hand === v.byHand) v.glide(b.x + (v.w - b.w) / 2, b.y + (v.h - b.h) / 2, b.k); this.picked = new Set([...this.picked].filter((i) => this.store.shown.has(i))); this.tell();
   }
   /** Keeps the place where you are writing in sight, above a phone's keyboard too. */
   follow(at: { top: number; bottom: number; left: number; right: number }) {
@@ -323,6 +327,12 @@ export class Desk {
   everything(now = false) {
     const all = [...this.store.shown.keys()].map((i) => this.store.rect(i)!), r = around(all), v = this.view, w = v.w / FAR, h = v.h / FAR, mid = (f: (b: Rect) => number) => all.map(f).sort((a, b) => a - b)[all.length >> 1]!;
     v.fit(r && w && (r.w > w || r.h > h) ? around(all.filter((b) => near(b, { x: mid((q) => q.x + q.w / 2) - w / 2, y: mid((q) => q.y + q.h / 2) - h / 2, w, h }))) : r, { now });
+  }
+  /** The first time you open it: everything. When it is so long that you could not read a word, like one very long note, then its beginning. */
+  opening() {
+    this.everything(true); const v = this.view, r = around([...this.store.shown.keys()].map((i) => this.store.rect(i)!)); if (!r || v.k > 0.25) return;
+    const wide = (v.w * 0.92) / r.w, high = (v.h * 0.9) / r.h, k = Math.min(1, Math.max(wide, high)); if (k < v.k * 2.5) return;
+    if (wide >= high) v.set(v.w / 2 - (r.x + r.w / 2) * k, 20 - r.y * k, k); else v.set(20 - r.x * k, v.h / 2 - (r.y + r.h / 2) * k, k);
   }
   undo(back = true) {
     this.done(); const r = back ? this.store.undo() : this.store.redo(); if (!r) return; if (r.kept) this.host.says(`${r.kept === this.store.me ? "That was changed" : `${this.host.name(r.kept)} changed that`} since, so it stays as it is.`);

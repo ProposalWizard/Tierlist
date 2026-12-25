@@ -33,6 +33,7 @@ div.note p { max-width: 96ch; }
 .dates > * > div > .slim { display: block; width: 132px; }
 .own { display: inline-flex; gap: 8px; align-items: center; }
 .own input { width: auto; }
+.bar > .own { margin: -14px 0 14px; }
 .when { width: auto; flex: 0 1 auto; }
 
 /* ---- four numbers ---- */
@@ -347,6 +348,7 @@ button.sq:hover { outline: 2px solid var(--ink); outline-offset: -2px; }
   .sides select { max-width: none; width: 100%; }
   .grid { --lab: 84px; --col: 64px; }
   .grid[data-wide] { --col: 76px; }
+  .grid td.sum { padding-left: 0; }
   .ages th, .ages td { padding-left: 6px; font-size: 15px; }
   .gaps { display: block; }
   .gline { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; margin-bottom: 8px; min-width: calc(var(--n) * (var(--least) + 2px)); }
@@ -367,4 +369,8 @@ button.sq:hover { outline: 2px solid var(--ink); outline-offset: -2px; }
   .tell li > :not(.post) svg { right: 7px; }
   .tell li > .post { grid-column: 1 / -1; }
 }
-@media (max-width: 380px) { .ages th, .ages td, .ages thead th { padding-left: 4px; font-size: 14px; } }
+@media (max-width: 380px) {
+  .ages th, .ages td, .ages thead th { padding-left: 4px; font-size: 14px; }
+  .grid:not([data-wide]) { --lab: 74px; --col: 61px; }
+  .sq { padding-inline: 2px; }
+}

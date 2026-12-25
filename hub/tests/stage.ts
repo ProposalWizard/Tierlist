@@ -49,7 +49,7 @@ let shared: Promise<{ P: Pretend; site: Server; siteAt: string }> | null = null,
 const servers = () => (shared ??= (async () => {
   const { pretend } = (await import("../scripts/pretend/index.mjs" as string)) as { pretend: (port: number) => Promise<Pretend> }, P = await pretend(0);
   const site = createServer(async (q, s) => { try { const url = new URL(q.url!, siteAt), h = new Headers(); for (const [k, v] of Object.entries(q.headers)) if (typeof v === "string") h.set(k, v); const r = url.pathname === "/robots.txt" ? new Response(ROBOTS()) : media ? await media(new Request(url, { method: q.method, headers: h }), url) : new Response("nothing", { status: 404 }); s.statusCode = r.status; r.headers.forEach((v, k) => s.setHeader(k, v)); s.end(Buffer.from(await r.arrayBuffer())); } catch (e) { s.statusCode = 500; s.end(String(e)); } });
-  await new Promise<void>((ok) => site.listen(0, "127.0.0.1", ok)); const siteAt = `http://127.0.0.1:${(site.address() as { port: number }).port}`; return { P, site, siteAt };
+  site.keepAliveTimeout = 600_000; await new Promise<void>((ok) => site.listen(0, "127.0.0.1", ok)); const siteAt = `http://127.0.0.1:${(site.address() as { port: number }).port}`; return { P, site, siteAt };
 })());
 export async function closeStage() { if (!shared) return; const { P, site } = await shared; await P.stop(); site.closeAllConnections(); await new Promise((ok) => site.close(ok)); }
 

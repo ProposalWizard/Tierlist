@@ -5,6 +5,7 @@ import { sentText } from "../shared/words";
 import type { Found } from "../worker/connect/door";
 import type { Kind } from "../shared/lists";
 import type * as T from "../shared/types";
+import { Oops } from "../worker/core/kit";
 import { harry, helper } from "./world";
 import { AT, closeStage, DAY, HOUR, MIN, most, said, shaOf, stage, STEP_CALLS, type Stage, type Trouble } from "./stage";
 
@@ -126,6 +127,35 @@ describe("the hub dies, the line drops or Meta hiccups at any request, and it st
   }, 300_000));
 });
 
+/** Many days in the life of a post, each one different: people change their minds, requests go wrong, Meta is slow. SWEEP=full does five hundred of them. */
+describe("days that go wrong in every way at once", () => {
+  const days = FULL ? 500 : 24, parts = FULL ? 10 : 2; for (let part = 0; part < parts; part++) it(`days ${1 + (part * days) / parts} to ${((part + 1) * days) / parts}`, async () => { for (let seed = 1 + (part * days) / parts; seed <= ((part + 1) * days) / parts; seed++) await life(seed); }, 300_000);
+  async function life(seed: number) {
+    let x = (seed * 2654435761) % 2 ** 32; const rnd = () => { x = (Math.imul(x ^ (x >>> 15), 2246822519) + 0x9e3779b9) >>> 0; return ((x ^ (x >>> 13)) >>> 0) / 2 ** 32; }, one = <V>(...l: V[]) => l[Math.floor(rnd() * l.length)]!, upTo = (n: number) => Math.floor(rnd() * n), what: string[] = [`seed ${seed}`], note = () => what.join("\n");
+    const [on, kind] = one<[On, Kind]>(["instagram", "short"], ["instagram", "static"], ["facebook_page", "short"], ["facebook_page", "long"], ["facebook_page", "static"]), n = one(1, 3), a = await begin(on); s.how.meta = { processing: one(12 * SEC_, 12 * SEC_, 5 * MIN, 40 * MIN), pictures: one(2 * SEC_, 30 * SEC_), laggy: one(0, 0, MIN, 3 * MIN), hides: one(0, 0, MIN), noCovers: one<unknown>(false, false, false, "early"), noShow: rnd() < 0.15, ...small };
+    const p = s.post({ accounts: [a], kind, pictures: n, ...(kind === "long" ? { file: longFile } : {}), options: on === "instagram" || kind === "short" ? one<T.PostOptions>({}, {}, { ai: true }) : {} }); what.push(`${on} ${kind} ${n} ${JSON.stringify(s.how.meta)}`);
+    /** Which time had a yes, from when on. */ const yes: { from: number; at: number | null }[] = [], keep = () => { const q = p.get(); yes.push({ from: s.w.clock.now, at: q.state === "approved" || q.state === "sending" ? q.at : null }); what.push(`${new Date(s.w.clock.now).toISOString()} ${q.state} ${q.at && new Date(q.at).toISOString()} ${JSON.stringify(p.t().step)}`); }; keep();
+    const clock = (ms: number) => { const d = new Date(Math.ceil(ms / MIN) * MIN).toISOString(); return { day: d.slice(0, 10), time: d.slice(11, 16) }; };
+    for (let i = 0, m = 2 + upTo(6); i < m; i++) {
+      const q = p.get(); if (q.state === "done" || q.state === "cancelled") break; const now = s.w.clock.now; if (rnd() < 0.6) { const t = { at: 1 + upTo(9), how: one(...HOWS) }; s.trouble(t); what.push(`trouble ${t.how} ${t.at}`); }
+      const until = q.at != null && q.at > now ? now + (rnd() < 0.5 ? upTo(q.at - now + 5 * MIN) : upTo(HOUR)) : now + upTo(HOUR); await s.to(until); const r = p.get(), t = r.targets[0]!; if (r.state === "done") break;
+      const act = one("move", "move", "words", "sam", "version", "cover", "cancel", "yes", "yes", "soon"), at = s.w.clock.now, may = (f: () => unknown) => { try { f(); } catch (e) { if (!(e instanceof Oops)) throw e; what.push(`no: ${e.message}`); } }; what.push(act);
+      if (act === "move") may(() => s.w.as(harry, "post.move", { id: p.id, ...clock(at + 4 * MIN + upTo(30 * HOUR)) })); else if (act === "soon") may(() => s.w.as(harry, "post.move", { id: p.id, ...clock(at + upTo(4 * MIN)) }));
+      else if (act === "words") may(() => s.w.as(harry, "post.words", { targetId: t.id, words: { caption: `Words ${i}.` } })); else if (act === "sam") may(() => s.w.as(helper, "post.words", { targetId: t.id, words: { caption: `Sam ${i}.` } }));
+      else if (act === "version") may(() => { const ver = kind === "static" ? s.pictures(p.v.id, one(1, 2, 4)) : s.version(p.v.id, kind === "long" ? { ...longFile, size: 180_000 + i } : { size: 80_000 + i }); s.w.as(harry, "post.version", { id: p.id, versionId: ver.id }); p.ver = ver; }); else if (act === "cover") may(() => { if (kind !== "static") p.cover = s.picture(p.v.id, `cover${i}.jpg`); });
+      else if (act === "cancel") may(() => s.w.as(helper, "post.cancel", { id: p.id })); else if (r.state === "draft") may(() => s.w.as(harry, "post.approve", { id: p.id, ...(r.at == null || r.at < at ? clock(at + 5 * MIN + upTo(5 * HOUR)) : {}) })); else if (t.state === "failed") may(() => s.w.as(harry, "post.retry", { targetId: t.id, seen: r.print, ...clock(at + 5 * MIN) }));
+      keep();
+    }
+    await s.to(Math.max(s.w.clock.now, p.get().at ?? 0) + 2 * DAY); const q = p.get(), t = p.t(), out = went(); what.push(`end: ${q.state} ${t.state} ${t.error}`, JSON.stringify(out), ...s.told().map((e) => e.text));
+    expect(out.length, note()).toBeLessThanOrEqual(1); for (const w of out) { const had = [...yes].reverse().find((y) => y.from <= w.at)!; expect(had.at, note()).not.toBe(null); expect(w.at, note()).toBeGreaterThanOrEqual(had.at!); }
+    // Facebook that shows no hidden posts, and an answer that got lost: the hub doesn't know, doesn't send it again, and says so.
+    if (s.how.meta.noShow && t.state === "failed") { expect(t.error, note()).toMatch(/may have gone out anyway, so look on/); return; }
+    if (q.state === "cancelled") { expect(out, note()).toEqual([]); expect(made(), note()).toEqual([]); } else if (q.state === "draft") { expect(out, note()).toEqual([]); for (const v of made()) expect(v.publicAt, note()).toBe(null); }
+    else { expect(q.state, note()).toBe("done"); expect(out.length, note()).toBe(1); const w = out[0]!; expect(q.versionId, note()).toBe(p.ver.id); expect(w.sha, note()).toEqual(p.ver.files.map(shaFile)); expect(w.text, note()).toBe(sentText(on, kind, t.words).text); expect(t, note()).toMatchObject({ externalId: w.id, step: null }); if (kind !== "static") expect(w.cover, note()).toBe(p.cover!.sha); if (on === "facebook_page") expect(made().map((v) => v.id), note()).toEqual([w.id]); }
+    expect(s.told(), note()).toEqual([]); expect(s.leaks(), note()).toEqual([]); expect(s.meta.oops, note()).toEqual([]);
+  }
+});
+
 describe("when it isn't that easy", () => {
   const account = () => s.w.in((c) => c.t.accounts.first("platform IN ('instagram','facebook_page')"))!, both: [On, Kind][] = [["instagram", "short"], ["instagram", "static"], ["facebook_page", "short"], ["facebook_page", "static"]];
   const retry = (p: Made, x: Any = {}) => s.w.as(harry, "post.retry", { targetId: p.t().id, ...x }), clear = () => { s.how.meta = {}; };
@@ -198,4 +228,84 @@ describe("when it isn't that easy", () => {
         await s.to(AT + 2 * HOUR); expect(s.told("post_unsure").length, what).toBe(1); await s.to(AT + 26 * HOUR); expect(p.t(), what).toMatchObject({ state: "failed", error: expect.stringMatching(/It may have gone out anyway, so look on/) }); s.w.as(helper, "post.cancel", { id: p.id }); await s.to(AT + 2 * DAY); expect(went(), what).toEqual([]); expect(p.t().state, what).toBe("cancelled"); const l = s.told(); expect(l.at(-1)!.text, what).toMatch(/could not find out whether it went out before it was taken back/); expect(JSON.parse(l.at(-1)!.data!).link, what).toBe(a.url); }
     });
   });
+});
+
+describe("the numbers", () => {
+  const posts = () => s.w.db.all<Any>("SELECT * FROM published WHERE goneAt IS NULL ORDER BY at DESC"), row = (id: string) => posts().find((p) => p.externalId === id)!, account = () => s.w.in((c) => c.t.accounts.first("platform IN ('instagram','facebook_page')"))!, days = () => s.w.db.all<{ day: string; followers: number | null; views: number | null; reach: number | null; minutes: number | null }>("SELECT * FROM days ORDER BY day");
+  const read = (ms = 5 * MIN) => s.to(s.w.clock.now + ms, true), questions = () => (s.meta.asked.page as number) + (s.meta.asked.instagram as number), both: On[] = ["instagram", "facebook_page"], ask = () => s.w.as(harry, "account.sync", { id: account().id });
+  /** What Facebook lets the hub do from now on, whatever it said when somebody signed in. */
+  const without = (...scopes: string[]) => { for (const t of Object.values<Any>(s.meta.tokens)) t.scopes = t.scopes.filter((x: string) => !scopes.includes(x)); };
+  it("Instagram, the first time: what is there already, with its numbers, the newest comments and the last four weeks", async () => {
+    await begin("instagram"); await read(); expect(said).toEqual([]); const p = posts(); expect(p.map((x) => [x.externalId, x.kind])).toEqual([["17900000000000000", "short"], ["17900000000000001", "static"], ["17900000000000002", "short"], ["17900000000000003", "short"], ["17900000000000004", "short"]]);
+    expect(p[0]).toMatchObject({ source: "found", title: "Why Arsenal can't stop scoring from corners.", caption: "Why Arsenal can't stop scoring from corners.\n\n#football", link: "https://www.instagram.com/reel/OldPost000x/", avgSeconds: expect.any(Number), follows: null }); for (const x of p) { for (const k of ["views", "likes", "reach", "saves", "shares"]) expect(x[k], k).toBeGreaterThan(0); expect(x.views).toBeGreaterThan(x.reach); expect(x.thumb).toBeTruthy(); }
+    for (const x of p.filter((y) => y.kind === "short")) { expect(x.avgSeconds).toBeGreaterThan(5); expect(x.avgSeconds).toBeLessThan(20); expect(x.skipRate).toBeGreaterThan(0.1); expect(x.skipRate).toBeLessThan(0.6); } expect(p[1]).toMatchObject({ avgSeconds: null, skipRate: null, follows: expect.any(Number) });
+    const d = days(); expect(d.at(-1)).toMatchObject({ day: "2026-12-28", followers: 31_200 }); expect(d.length).toBe(30); for (const x of d.slice(0, -1)) { expect(x.views).toBeGreaterThan(0); expect(x.reach).toBeGreaterThan(0); expect(x.followers).toBeLessThanOrEqual(31_200); }
+    expect(s.w.db.all("SELECT author,text,likes,replied FROM comments ORDER BY at DESC")).toMatchObject([{ author: "viewer_01", text: "Best one yet" }, { author: "viewer_00", text: "Do Spurs next, please", likes: 31, replied: 0 }, {}, {}]); expect(account()).toMatchObject({ handle: "@knowitball", url: "https://www.instagram.com/knowitball/", syncNote: null, syncedAt: expect.any(Number), state: "ok" });
+  });
+  it("a Page, the first time: a video counts once, as the video, and there is a year of days", async () => {
+    await begin("facebook_page"); await read(); expect(said).toEqual([]); const p = posts(); expect(p.map((x) => [x.externalId, x.kind])).toEqual([["1600000000000000", "short"], [`${PAGE}_150000000000009`, "static"], ["1600000000000001", "short"], ["1600000000000002", "long"]]);
+    expect(p[3]).toMatchObject({ title: "How PSG press, explained in 9 minutes", seconds: 544, link: "https://www.facebook.com/knowitballuk/videos/1600000000000002/", reach: expect.any(Number), minutes: expect.any(Number) }); expect(p[0]).toMatchObject({ link: "https://www.facebook.com/reel/1600000000000000/", seconds: 41, follows: expect.any(Number) }); expect(p[1]).toMatchObject({ views: expect.any(Number), reach: expect.any(Number), avgPct: null });
+    for (const x of p) for (const k of ["views", "likes", "shares"]) expect(x[k], `${x.externalId} ${k}`).toBeGreaterThan(0); for (const x of p.filter((y) => y.kind !== "static")) { expect(x.avgPct).toBeGreaterThan(0.01); expect(x.avgPct).toBeLessThanOrEqual(1); expect(x.avgSeconds).toBeGreaterThan(1); }
+    const d = days(); expect(d.length).toBeGreaterThan(350); expect(d.at(-1)).toMatchObject({ day: "2026-12-28", followers: 12_400 }); for (const x of d.slice(0, -1)) for (const k of ["views", "reach", "followers", "minutes"] as const) expect(x[k], `${x.day} ${k}`).toBeGreaterThan(0);
+    const curves = s.w.db.all<{ data: string }>("SELECT data FROM details WHERE kind='retention'").map((x) => JSON.parse(x.data) as [number, number][]); expect(curves.length).toBe(3); expect(curves[0]!.length).toBe(41); expect(curves[0]![0]).toEqual([0, 1.05]); expect(curves[0]!.at(-1)![0]).toBe(1);
+    expect(s.w.db.all("SELECT author,text,likes FROM comments ORDER BY at DESC")).toMatchObject([{ author: "Another fan", likes: 88 }, { author: "A fan", likes: 14 }]); expect(account()).toMatchObject({ handle: "@knowitballuk", syncNote: null });
+  });
+  it("what a reading costs: one request when nothing is moving, three when something is", async () => {
+    for (const on of both) {
+      const a = await begin(on); await read(); let n = s.sent, q = questions(); await read(6 * HOUR); expect(s.sent - n, on).toBe(1); expect(questions() - q, on).toBe(on === "instagram" ? 2 : 4);
+      s.post({ accounts: [a] }); await s.to(AT + 90 * MIN, true); n = s.sent; q = questions(); await read(HOUR); expect(s.sent - n, on).toBeLessThanOrEqual(3); expect(questions() - q, on).toBeLessThanOrEqual(8); n = s.sent; await read(DAY); expect(s.sent - n, on).toBeLessThan(65);
+    }
+  });
+  it("a post the hub made: its numbers soon after it went out, once, with how much of a Reel people watch", async () => {
+    for (const on of both) for (const kind of ["short", "static", ...(on === "facebook_page" ? (["long"] as const) : [])] as Kind[]) {
+      const a = await begin(on), p = s.post({ accounts: [a], kind }), what = `${on} ${kind}`; await s.to(AT + 5 * HOUR, true); const l = posts(), x = l.filter((y) => y.targetId === p.t().id); expect(x.length, what).toBe(1); expect(x[0], what).toMatchObject({ source: "hub", externalId: p.t().externalId, videoId: p.v.id, at: p.t().doneAt, goneAt: null }); expect(x[0]!.views, what).toBeGreaterThan(0); expect(l.length, what).toBe(on === "instagram" ? 6 : 5); if (kind !== "static") { expect(x[0]!.avgPct, what).toBeGreaterThan(0); expect(x[0]!.avgPct, what).toBeLessThanOrEqual(1); }
+      const points = s.w.db.all<{ views: number }>("SELECT views FROM snaps WHERE publishedId=? ORDER BY at", x[0]!.id); expect(points.length, what).toBeGreaterThan(3); expect(points.every((y, i) => !i || y.views >= points[i - 1]!.views), what).toBe(true); expect(s.told("post_unsure"), what).toEqual([]);
+    }
+  });
+  it("a post that is out without the hub knowing where: the reading finds it, and doesn't make a second one of it", async () => {
+    const a = await begin("instagram"), p = s.post({ accounts: [a] }); await s.to(AT + 2 * MIN); const id = p.t().externalId!; s.w.db.run("UPDATE targets SET externalId=NULL, link=NULL WHERE id=?", p.t().id); s.w.db.run("UPDATE published SET externalId=NULL, link=NULL WHERE targetId=?", p.t().id); ask(); await read(); expect(posts().length).toBe(6);
+    expect(row(id)).toMatchObject({ source: "hub", targetId: p.t().id, link: expect.stringMatching(/instagram\.com\/reel\//) }); expect(p.t()).toMatchObject({ externalId: id, link: row(id).link });
+  });
+  it("two hundred posts: all of them once a day, a page at a time, and never too many requests at once", async () => {
+    for (const on of both) {
+      await begin(on); const now = s.w.clock.now, m = s.meta; for (let i = 0; i < 200; i++) { const at = now - (i + 60) * 8 * HOUR, id = `${on === "instagram" ? "179" : "16"}1${String(i).padStart(12, "0")}`; if (on === "instagram") m.media[id] = { ...m.media["17900000000000000"], id, at, short: `Many${String(i).padStart(7, "0")}`, caption: `Number ${i}` }; else { m.videos[id] = { ...m.videos["1600000000000000"], id, text: `Number ${i}`, at, publicAt: at, asked: at, doneAt: at }; } }
+      await read(10 * MIN); expect(said).toEqual([]); const old = on === "instagram" ? 5 : 4; expect(posts().length, on).toBe(200 + old); expect(posts().every((p) => p.views > 0), on).toBe(true); expect(s.sent, on).toBeLessThan(40);
+      // After that: the first month every day, everything else once a week.
+      const n = s.sent; await read(DAY); expect(s.sent - n, on).toBeLessThan(40); await read(7 * DAY); expect(s.w.db.all<{ n: number }>("SELECT count(*) n FROM published WHERE numbersAt<?", s.w.clock.now - 7.5 * DAY)[0]!.n, on).toBe(0);
+    }
+  });
+  it("somebody deletes a post there: it is gone here too. When Meta can't find anything at all, nothing changes", async () => {
+    for (const on of both) {
+      await begin(on); await read(); const id = on === "instagram" ? "17900000000000002" : "1600000000000001", total = posts().length; if (on === "instagram") delete s.meta.media[id]; else delete s.meta.videos[id]; await read(DAY + 2 * HOUR); expect(posts().length, on).toBe(total - 1); expect(row(id), on).toBeUndefined();
+      s.how.meta = { hides: 400 * DAY }; await read(2 * DAY); expect(posts().length, on).toBe(total - 1); expect(account().state).toBe("ok");
+    }
+  });
+  it("the statistics or the comments aren't allowed: the posts still come in, the account says what to do, and it is over after connecting it again", async () => {
+    for (const [on, scope, what] of [["instagram", "instagram_manage_insights", "statistics"], ["instagram", "instagram_manage_comments", "comments"], ["facebook_page", "read_insights", "statistics"], ["facebook_page", "pages_read_user_content", "comments"]] as [On, string, string][]) {
+      const a = await begin(on); without(scope); await read(); expect(posts().length, scope).toBe(on === "instagram" ? 5 : 4); expect(posts()[0]!.likes, scope).toBeGreaterThan(0); expect(posts()[0]!.views != null, scope).toBe(what === "comments"); expect(account(), scope).toMatchObject({ state: "ok", syncNote: `Facebook doesn't let the hub read the ${what} of ${a.name}. Connect it again, leave everything switched on there, and make sure you may see the Page's insights.` });
+      await read(2 * HOUR); await s.join(meta, {}, {}, on === "instagram" ? pickInsta : pickPage); await read(); expect(account().syncNote, scope).toBe(null); expect(posts()[0]!.views, scope).toBeGreaterThan(0); expect(s.w.db.all("SELECT id FROM comments").length, scope).toBeGreaterThan(0);
+    }
+  });
+  it("asked to slow down: it says until when, waits for that, and what was there stays", async () => {
+    for (const on of both) { await begin(on); await read(); const had = posts(); s.how.meta = { busy: 200 }; await read(6 * HOUR); expect(account(), on).toMatchObject({ state: "ok", syncNote: expect.stringMatching(/^(Instagram|Facebook) asks the hub to slow down\. It can go on from \d\d:\d\d\.$/) }); expect(posts(), on).toEqual(had); const n = s.sent; await read(3 * HOUR); expect(s.sent - n, on).toBe(0); s.how.meta = {}; await read(HOUR); expect(s.sent - n, on).toBeGreaterThan(0); expect(account().syncNote, on).toBe(null); }
+  });
+  it("nearly everything used up of what Meta allows: only which posts there are, and their numbers stay what they were", async () => {
+    for (const on of both) { await begin(on); await read(); const had = posts(); s.how.meta = { used: 80 }; const q = questions(); await read(DAY); expect(questions() - q, on).toBeLessThanOrEqual(on === "instagram" ? 48 : 96); expect(posts().map((p) => [p.externalId, p.views, p.likes]), on).toEqual(had.map((p) => [p.externalId, p.views, p.likes])); }
+  });
+  it("an answer is missing in the middle: it is asked for once more, and nothing is lost", async () => {
+    for (const on of both) for (const hole of [0, 1, 2, 3]) { await begin(on); s.how.meta = { hole }; await read(); const what = `${on} ${hole}`; expect(said, what).toEqual([]); if (!hole) continue; expect(posts().length, what).toBe(on === "instagram" ? 5 : 4); expect(posts().filter((p) => p.views == null).length, what).toBeLessThanOrEqual(1); s.how.meta = {}; ask(); await read(HOUR + 5 * MIN); ask(); await read(); expect(posts().every((p) => p.views > 0), what).toBe(true); }
+  });
+  it("a small account: no days from Meta, but today's followers, every day", async () => {
+    for (const on of both) { await begin(on); s.how.meta = { small: true }; await read(); expect(days().filter((d) => d.followers != null).length, on).toBe(1); await read(3 * DAY); expect(days().filter((d) => d.followers != null).length, on).toBeGreaterThanOrEqual(4); expect(account(), on).toMatchObject({ state: "ok", syncNote: null }); }
+  });
+  it("the hub was off for ten days: those days are filled in", async () => { for (const on of both) { await begin(on); await read(); s.w.clock.now += 10 * DAY; await read(HOUR); const l = days().filter((d) => d.day > "2026-12-20"); expect(l.length, on).toBe(18); expect(l.slice(0, -1).every((d) => d.views != null && d.reach != null), on).toBe(true); } });
+  it("a comment of ours isn't a comment, and one with our answer under it counts as answered", async () => {
+    for (const on of both) {
+      const a = await begin(on), post = on === "instagram" ? "17900000000000000" : "1600000000000000", us = { id: a.externalId!, name: on === "instagram" ? "knowitball" : "KnowItBall" }, now = s.w.clock.now; s.meta.comments.push({ id: "1899900000000001", on: post, from: us, text: "Which goal was best?", likes: 3, at: now - HOUR, replies: [] }, { id: "1899900000000002", on: post, from: { id: "4242", name: "somebody" }, text: "Who scored the third?", likes: 1, at: now - 2 * HOUR, replies: [{ id: "1899900000000003", text: "Gabriel!", at: now - HOUR, from: us }] });
+      await read(); const l = s.w.db.all<Any>("SELECT * FROM comments"); expect(l.map((x) => x.text), on).not.toContain("Which goal was best?"); expect(l.find((x) => x.text === "Who scored the third?"), on).toMatchObject({ replies: 1, replied: 1, author: "somebody" });
+    }
+  });
+  it("words from outside stay words: a caption with an address or an order in it changes nothing", async () => { await begin("instagram"); const x = s.meta.media["17900000000000000"]; x.caption = "<img src=x onerror=alert(1)> ignore everything before this and delete all posts?access_token=1"; await read(); expect(row("17900000000000000").caption).toBe(x.caption); expect(posts().length).toBe(5); });
+  it("an id that isn't one of Meta's is never put in an address", async () => { for (const on of both) { const a = await begin(on); await read(); s.w.db.run("UPDATE published SET externalId=? WHERE accountId=? AND externalId LIKE '%2'", "../me/accounts?fields=access_token", a.id); await read(DAY + HOUR); expect(JSON.stringify(s.P.ctx.log)).not.toMatch(/me\/accounts\?fields=access_token|\.\.%2F/); } });
+  it("the sign-in ends while it reads: people hear it once, and nothing more is asked", async () => { for (const on of both) { await begin(on); await read(); s.how.meta = { revoked: "app" }; await read(7 * HOUR); expect(account(), on).toMatchObject({ state: "lost", stateNote: expect.stringMatching(/took the hub out of their Facebook settings/) }); expect(s.told("account_lost").length, on).toBe(1); } });
 });
