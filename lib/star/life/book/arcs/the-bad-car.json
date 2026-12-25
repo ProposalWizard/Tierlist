@@ -1,8 +1,8 @@
 {
  "id": "arc-the-bad-car",
- "title": "His cousin's car",
+ "title": "One careful owner",
  "owner": "mate",
- "summary": "A team-mate's cousin sells cars, and he's got one for you at mate's rates. It's very shiny. A season on, you find out what's under the shine.",
+ "summary": "{mate.short}'s cousin's got a car going cheap. One careful owner. It's never been over thirty. It's got four little holes in the roof, and more pedals than you'd think. They're extra, he says.",
  "size": "small",
  "about": {
   "who": [
@@ -37,31 +37,32 @@
   }
  ],
  "vars": {
-  "path": "none"
+  "path": "none",
+  "did": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-shine",
-   "title": "Under the shine",
-   "text": "You bought a car off a team-mate's cousin. It broke down on the motorway with the squad watching."
+   "title": "Tuesdays and Thursdays",
+   "text": "{if arc.did=='up'}You do Tuesdays and Thursdays now. You've got three of them. One's got his test on Monday, and you've not slept.{/if}{if arc.did=='lessons'}{mate.short} has it Tuesdays and Thursdays, for his lads. You get it back with the seat right up at the front.{/if}{if arc.did=='foot'}You've had the door sprayed. You can still read it when it's wet. People still knock.{/if}"
   },
   {
    "id": "said-no",
-   "title": "Said no",
-   "text": "You didn't buy his cousin's car. He still says you missed out."
+   "title": "He's got a waiting list",
+   "text": "{if arc.path=='half'}You've still got half a car.{/if}{if arc.path=='no'}He never sold it.{/if} He does Tuesdays and Thursdays, and he's got a waiting list. {if arc.did=='brake'}He tells them all about you. It's what he calls an emergency stop.{/if}{if arc.did=='back'}He's had two of them pass. He cried both times. He says it was the air freshener.{/if}{if arc.did=='walk'}You get the bus. He toots at you, going past, if there's anybody in the front who knows where the hooter is.{/if}"
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "bcr-1",
-   "title": "Mate's rates",
-   "stage": "phone",
+   "title": "Never been over thirty",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-bcr-1",
-    "title": "Mate's rates",
+    "title": "Never been over thirty",
     "category": "money",
     "place": "compound:car-park",
     "size": "small",
@@ -75,7 +76,7 @@
      ]
     },
     "setup": [
-     "{mate.short} has a photo on his phone of a black car with gold wheels. \"My cousin's. Low mileage, one owner, the owner's in prison so he won't want it back. Mate's rates.\""
+     "There's a car in the car park with four little holes in the roof. {mate.short}'s stood next to it with the keys. He's been stood there since eight."
     ],
     "talk": {
      "start": "c1",
@@ -83,51 +84,104 @@
       "c1": {
        "who": "mate",
        "say": [
-        "\"Two weeks' wages and it's yours. Cash. He'll bring it Friday. No log book yet, but it's coming.\""
+        "\"It's my cousin's,\" he says. \"One careful owner. It's never been over thirty.\""
        ],
        "replies": [
         {
-         "id": "buy",
-         "label": "\"Go on. Friday.\"",
-         "tone": "reckless",
-         "end": "buy"
-        },
-        {
-         "id": "book",
-         "label": "\"No log book?\"",
+         "id": "holes",
+         "label": "\"What are the holes?\"",
          "tone": "honest",
          "goto": "c2"
         },
         {
-         "id": "no",
-         "label": "\"I'm alright, thanks.\"",
+         "id": "much",
+         "label": "\"How much?\"",
          "tone": "calm",
-         "end": "no"
+         "goto": "c2"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "goto": "c2"
+         "id": "no",
+         "label": "\"I'm all right, thanks.\"",
+         "tone": "cold",
+         "end": "no"
         }
        ]
       },
       "c2": {
        "who": "mate",
        "say": [
-        "\"It's in the post. He's very honest, my cousin. He's got a tattoo that says honest.\""
+        "{if said:holes}\"Sunroof,\" he says. \"Get in. Go on, get in.\"{/if}{if said:much}\"Oh, don't worry about that,\" he says. \"Get in. Go on, get in.\"{/if}",
+        "You get in. You've got three pedals. The other seat's got two."
        ],
        "replies": [
         {
+         "id": "why",
+         "label": "\"Why's it got two brakes?\"",
+         "tone": "honest",
+         "goto": "c3"
+        },
+        {
          "id": "buy",
-         "label": "\"Fine. Friday.\"",
-         "tone": "reckless",
+         "label": "\"Give me the keys.\"",
+         "tone": "kind",
          "end": "buy"
         },
         {
          "id": "no",
-         "label": "\"I'll leave it.\"",
+         "label": "\"No. Sorry.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "c3": {
+       "who": "mate",
+       "say": [
+        "\"In case one goes,\" he says. He's leaning on the door, and he won't move his arm. You can see round it, though. LEARN, it says. \"That's the model,\" he says. \"It's a Learn.\""
+       ],
+       "replies": [
+        {
+         "id": "whose",
+         "label": "\"Is it really your cousin's?\"",
+         "tone": "honest",
+         "goto": "c4"
+        },
+        {
+         "id": "buy",
+         "label": "\"Fine. I'll have it.\"",
+         "tone": "kind",
+         "end": "buy"
+        },
+        {
+         "id": "no",
+         "label": "\"I can still read it.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "c4": {
+       "who": "mate",
+       "say": [
+        "\"Yeah,\" he says. The form's on the seat. It's got his name on it. \"We've got the same name. It's a family name.\" He has a look at his shoes. \"It was dark,\" he says. \"He'd parked it up against a hedge.\""
+       ],
+       "replies": [
+        {
+         "id": "give",
+         "label": "\"How much did you give him?\"",
          "tone": "calm",
+         "end": "half"
+        },
+        {
+         "id": "buy",
+         "label": "\"Go on, then. I'll have it.\"",
+         "tone": "kind",
+         "end": "buy"
+        },
+        {
+         "id": "no",
+         "label": "\"No. Sorry, mate.\"",
+         "tone": "cold",
          "end": "no"
         }
        ]
@@ -136,14 +190,14 @@
      "ends": {
       "buy": [
        {
-        "text": "Friday. The car is shinier than the photo. The log book never comes. The radio only gets one station and it's in Welsh.",
+        "text": "He shakes your hand, and he's halfway across the car park before you've found reverse. At the lights, a woman knocks on your window. \"Have you got anything Thursday?\" she says.",
         "effects": {
          "moneyWeeks": -2
         },
         "npc": [
          {
           "slot": "mate",
-          "bond": 4
+          "bond": 8
          }
         ],
         "remember": [
@@ -162,16 +216,53 @@
       ],
       "no": [
        {
-        "text": "\"Your loss.\" The car goes to a left back at another club the next week.",
+        "text": "\"Your loss,\" he says. He goes home in it. He does twenty-eight, all the way, and there's a bus behind him flashing its lights.",
+        "effects": {
+         "reputation": 1
+        },
         "npc": [
          {
           "slot": "mate",
-          "bond": -2
+          "bond": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "wouldnt-buy-his-cousins-car",
+          "strength": 1
          }
         ],
         "arc": {
          "set": {
           "path": "no"
+         }
+        }
+       }
+      ],
+      "half": [
+       {
+        "text": "\"All of it,\" he says. So you go halves. He says you can have the side with the two pedals.",
+        "effects": {
+         "moneyWeeks": -1
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 6,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "bought-his-cousins-car",
+          "strength": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "half"
          }
         }
        }
@@ -188,125 +279,43 @@
      }
     ]
    },
-   "hint": "A team-mate's cousin has a car for you",
+   "hint": "{mate.short}'s got a car to show you",
    "cutscene": "cs-car-park"
   },
   {
    "id": "bcr-2",
-   "title": "The hard shoulder",
-   "stage": "phone",
+   "title": "Is it Thursday?",
+   "stage": "3d",
    "after": {
     "beat": "bcr-1",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     4,
+     9
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-bcr-2",
-    "title": "The hard shoulder",
+    "title": "Is it Thursday?",
     "category": "money",
-    "place": "driving:motorway",
+    "place": "driving",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "mate",
     "trigger": {
      "when": [
+      "driving",
       "arrive:training"
      ]
     },
     "setup": [
-     "A season on.",
-     "{if arc.path=='bought'}The car dies on the motorway on the way to training, in the outside lane. The team coach goes past with every window full of phones.{/if}",
-     "{if arc.path=='no'}The left back at the other club has been in the paper. The car was stolen. He has to give it back to a man in Swansea.{/if}"
+     "{if arc.path=='bought'}You're giving {mate.short} a lift in. He's had his foot on the other brake since the end of your road.{/if}",
+     "{if arc.path=='half'}{mate.short}'s driving. You've got your side. It's got a brake.{/if}{if arc.path=='no'}{mate.short}'s giving you a lift in. He's not sold it.{/if}",
+     "You're at the lights. A lad of about seventeen opens {if arc.path=='bought'}your{/if}{if !arc.path=='bought'}{mate.short}'s{/if} door. \"Can you budge up?\" he says. \"I can't do it from that side.\""
     ],
-    "choices": [
-     {
-      "id": "laugh",
-      "label": "Laugh it off.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='bought'",
-        "text": "You get a lift in from the recovery man. At training there's a toy car on your peg with gold wheels.",
-        "effects": {
-         "team": 2
-        },
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "the-shine"
-        },
-        "cutscene": "cs-kit-room"
-       },
-       {
-        "text": "You show {mate.short} the article. He says his cousin is a victim in all this.",
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": 1
-         }
-        ],
-        "arc": {
-         "end": "said-no"
-        },
-        "cutscene": "cs-kit-room"
-       }
-      ]
-     },
-     {
-      "id": "angry",
-      "label": "Ring {mate.short}.",
-      "tone": "fiery",
-      "outcomes": [
-       {
-        "if": "arc.path=='bought'",
-        "text": "\"Has it got the gold wheels still? Then it's fine.\" You're forty minutes late and fined.",
-        "effects": {
-         "boss": -1
-        },
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": -4,
-          "grudge": 4
-         }
-        ],
-        "arc": {
-         "end": "the-shine"
-        },
-        "cutscene": "cs-car-park"
-       },
-       {
-        "text": "He doesn't pick up. He's in the gym telling everyone it was a different car.",
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": 1
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mate",
-          "tag": "wouldnt-buy-his-cousins-car",
-          "strength": 1
-         }
-        ],
-        "arc": {
-         "end": "said-no"
-        },
-        "cutscene": "cs-car-park"
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -314,9 +323,196 @@
       "pick": "squad",
       "order": "bond-desc"
      }
-    ]
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='bought'",
+      "then": "a",
+      "else": "d"
+     },
+     "nodes": {
+      "a": {
+       "who": "mate",
+       "say": [
+        "\"Oh, just let him,\" says {mate.short}. \"They're no bother. I got one through his test.\""
+       ],
+       "replies": [
+        {
+         "id": "up",
+         "label": "Budge up.",
+         "tone": "kind",
+         "end": "up"
+        },
+        {
+         "id": "lessons",
+         "label": "\"You've been doing LESSONS?\"",
+         "tone": "honest",
+         "end": "lessons"
+        },
+        {
+         "id": "foot",
+         "label": "\"Get your foot off that brake.\"",
+         "tone": "fiery",
+         "end": "foot"
+        }
+       ]
+      },
+      "d": {
+       "who": "mate",
+       "say": [
+        "\"Hang on. Is it Thursday?\" says {mate.short}. He's undoing his belt. \"It is. It's Thursday. You don't mind the back, do you?\""
+       ],
+       "replies": [
+        {
+         "id": "back",
+         "label": "Get in the back.",
+         "tone": "kind",
+         "end": "back"
+        },
+        {
+         "id": "brake",
+         "label": "Put your foot on the brake.",
+         "tone": "reckless",
+         "end": "brake"
+        },
+        {
+         "id": "walk",
+         "label": "\"I'll walk.\"",
+         "tone": "cold",
+         "end": "walk"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "up": [
+       {
+        "text": "He's not bad. He goes round the ground four times, and he won't stop, because he's not done stopping yet. You're half an hour late. He puts you down for Tuesday.",
+        "effects": {
+         "boss": -3,
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "did": "up"
+         },
+         "end": "the-shine"
+        }
+       }
+      ],
+      "lessons": [
+       {
+        "text": "\"Only Tuesdays,\" he says. \"And Thursdays. I'd nearly got my money back.\" He looks at the lad. \"And then you went and bought it.\"",
+        "effects": {
+         "moneyWeeks": 0.5
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 3,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "did": "lessons"
+         },
+         "end": "the-shine"
+        }
+       }
+      ],
+      "foot": [
+       {
+        "text": "\"I'm not touching it,\" he says. You're not moving. It's gone green twice. The lad's got in the back, and he's put his belt on.",
+        "effects": {
+         "boss": -1
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "set": {
+          "did": "foot"
+         },
+         "end": "the-shine"
+        }
+       }
+      ],
+      "back": [
+       {
+        "text": "\"Mirror,\" says {mate.short}. \"Lovely. And again.\" You've never heard him say lovely. You're half an hour late, and he's put the lad down for Tuesday.",
+        "effects": {
+         "boss": -3
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "did": "back"
+         },
+         "end": "said-no"
+        }
+       }
+      ],
+      "brake": [
+       {
+        "text": "It works. The bus behind finds out as well. \"Now, did you see what he did there?\" {mate.short} says to the lad. \"That's very good, that.\"",
+        "effects": {
+         "boss": -1,
+         "reputation": -1
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "did": "brake"
+         },
+         "end": "said-no"
+        }
+       }
+      ],
+      "walk": [
+       {
+        "text": "They come past you on the hill. Then they come past you the other way. The lad's got his tongue out, and {mate.short}'s clapping.",
+        "effects": {
+         "energy": -4,
+         "boss": 1
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "did": "walk"
+         },
+         "end": "said-no"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, the cousin's car"
+   "hint": "You're in the car with {mate.short}"
   }
  ]
 }

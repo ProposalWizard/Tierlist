@@ -1,8 +1,8 @@
 {
  "id": "arc-the-reporters-book",
- "title": "Her book",
+ "title": "After the horse",
  "owner": "reporter",
- "summary": "The reporter is writing a book about the club, a hundred years of it, and she wants a chapter about you. She wants the true version of one night you've never talked about.",
+ "summary": "{reporter.short}'s doing a book about the club, all of it, right from the start. It's got to be at the printer's by Friday. There's a page in it with your name on, and it's mostly white. You're after the horse, she says.",
  "size": "small",
  "about": {
   "who": [
@@ -33,31 +33,33 @@
  ],
  "vars": {
   "path": "none",
-  "mid": "none"
+  "mid": "none",
+  "asked": 0,
+  "did": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-chapter",
-   "title": "The chapter",
-   "text": "There's a chapter about you in her book. It's the one people read first, and it's true."
+   "title": "Which bin?",
+   "text": "You got fifteen pages, in the end. The horse got fourteen. {if arc.did=='sign'}The bin's in a man's front room now, two trains away.{/if}{if arc.did=='book'}People still send you pictures of bins.{/if}{if arc.did=='wrong'}She's doing another one. It's got both bins in.{/if}"
   },
   {
    "id": "the-footnote",
-   "title": "The footnote",
-   "text": "You're a footnote in her book. She was kind about it."
+   "title": "Mostly horse",
+   "text": "{if arc.path=='some'}You've got half a page in her book. It says you get nervous.{/if}{if arc.path=='other'}You're at the back of her book, in very small writing, after the horse.{/if} It's a good book. It's mostly horse."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "rbk-1-ask",
-   "title": "A chapter",
+   "title": "What horse?",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-rbk-1-ask",
-    "title": "A chapter",
+    "title": "What horse?",
     "category": "media",
     "place": "town:cafe",
     "size": "small",
@@ -71,7 +73,7 @@
      ]
     },
     "setup": [
-     "{reporter.short} has a dictaphone, a real one this time, and a list of questions in very small writing. A hundred years of the club, and a chapter about you."
+     "{reporter.short}'s got two tables in the café, and they're both covered in paper. It's her book about the club. It's got to be at the printer's by Friday."
     ],
     "talk": {
      "start": "a",
@@ -79,32 +81,110 @@
       "a": {
        "who": "reporter",
        "say": [
-        "\"I want the night you nearly left. The real one. Not the press-office one.\"",
-        "{if told(arc-the-reporters-patch:my-name)}\"You put your name on the academy story. Put it on this.\"{/if}",
-        "{if told(arc-the-reporters-patch:not-my-name)}\"Not your name, you said, last time. This one needs it.\"{/if}",
-        "{if told(arc-the-reporters-patch:cant-sorry)}\"You said you couldn't, last time. I hope you can now.\"{/if}"
+        "\"You're after the horse,\" she says."
        ],
        "replies": [
         {
-         "id": "tell",
-         "label": "Tell her all of it.",
+         "id": "horse",
+         "label": "\"What horse?\"",
          "tone": "honest",
-         "end": "tell",
-         "told": "told-her-all"
+         "goto": "b"
         },
         {
-         "id": "some",
-         "label": "Tell her some, and ask her to leave the rest.",
+         "id": "pages",
+         "label": "\"How many pages do I get?\"",
+         "tone": "confident",
+         "goto": "c"
+        }
+       ]
+      },
+      "b": {
+       "who": "reporter",
+       "say": [
+        "\"It pulled the roller,\" she says. She finds you the photo. It's a very good photo. \"It got a goal, as well. It was only stood there.\""
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"What happened to it?\"",
+         "tone": "calm",
+         "goto": "b2"
+        },
+        {
+         "id": "pages",
+         "label": "\"How many pages do I get?\"",
+         "tone": "confident",
+         "goto": "c"
+        }
+       ]
+      },
+      "b2": {
+       "who": "reporter",
+       "say": [
+        "\"Oh, it's under the pitch,\" she says."
+       ],
+       "replies": [
+        {
+         "id": "end",
+         "label": "\"Which end?\"",
+         "tone": "honest",
+         "goto": "c"
+        },
+        {
+         "id": "pages",
+         "label": "\"How many pages do I get?\"",
+         "tone": "confident",
+         "goto": "c"
+        }
+       ]
+      },
+      "c": {
+       "who": "reporter",
+       "say": [
+        "{if said:end}\"Well, all of it,\" she says. \"It's got fourteen pages. You've got half.\"{/if}{if said:pages}\"Half,\" she says. \"The horse has got fourteen.\"{/if} She turns your page round. It's mostly white.",
+        "\"Look, I've rung everybody,\" she says. \"They all say you're very professional.\" She's ever so sorry about it. \"Did you never DO anything?\""
+       ],
+       "replies": [
+        {
+         "id": "bin",
+         "label": "\"I was sick in a bin once.\"",
+         "tone": "honest",
+         "goto": "d"
+        },
+        {
+         "id": "nervous",
+         "label": "\"Put that I get nervous.\"",
          "tone": "calm",
          "end": "some",
          "told": "told-some"
         },
         {
-         "id": "other",
-         "label": "\"Write about the lads instead.\"",
+         "id": "lads",
+         "label": "\"Do the lads. Leave me out.\"",
          "tone": "humble",
          "end": "other",
          "told": "write-the-lads"
+        }
+       ]
+      },
+      "d": {
+       "who": "reporter",
+       "say": [
+        "\"Which bin?\" she says. She's got her coat on."
+       ],
+       "replies": [
+        {
+         "id": "green",
+         "label": "\"The green one, by the tunnel.\"",
+         "tone": "honest",
+         "end": "tell",
+         "told": "told-her-all"
+        },
+        {
+         "id": "dont",
+         "label": "\"Don't put that in.\"",
+         "tone": "humble",
+         "end": "dont"
         }
        ]
       }
@@ -112,7 +192,11 @@
      "ends": {
       "tell": [
        {
-        "text": "Two hours. She stops the tape once, to let you get a drink of water.",
+        "text": "She's down there by three with a photographer. He does it from both sides. He asks somebody to move a ball, because it's spoiling the bin.",
+        "effects": {
+         "fame": 2,
+         "reputation": -1
+        },
         "npc": [
          {
           "slot": "reporter",
@@ -123,36 +207,67 @@
          "set": {
           "path": "tell"
          }
-        },
-        "cutscene": "cs-pub-corner"
+        }
        }
       ],
       "some": [
        {
-        "text": "She crosses things out while you watch, so you know.",
+        "text": "\"The horse was nervous,\" she says. \"I've got three pages on that.\" She writes it down, though.",
+        "effects": {
+         "fans": 1
+        },
         "npc": [
          {
           "slot": "reporter",
-          "bond": 4
+          "bond": 2
          }
         ],
         "arc": {
          "set": {
           "path": "some"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "other": [
        {
-        "text": "She writes about the lads, and puts you in the corner of one photo.",
+        "text": "\"Are you sure?\" she says. She's already got the lid back on her pen. Your half a page goes to the horse.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": -2,
+          "respect": 2
+         }
+        ],
         "arc": {
          "set": {
           "path": "other"
          }
+        }
+       }
+      ],
+      "dont": [
+       {
+        "text": "\"No. No, course not,\" she says. She writes something down. It's only three letters.",
+        "effects": {
+         "reputation": -1
         },
-        "cutscene": "cs-dressing-room"
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": -2,
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "tell",
+          "asked": 1
+         }
+        }
        }
       ]
      }
@@ -166,29 +281,29 @@
      }
     ]
    },
-   "hint": "The reporter wants a chapter about you in her book"
+   "hint": "{reporter.short}'s in the café with a lot of paper"
   },
   {
    "id": "rbk-2-launch",
-   "title": "The launch",
+   "title": "It's very quick to read",
    "stage": "3d",
    "after": {
     "beat": "rbk-1-ask",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     8,
+     14
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-rbk-2-launch",
-    "title": "The launch",
+    "title": "It's very quick to read",
     "category": "life",
     "place": "town:bookshop",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "reporter",
     "trigger": {
      "when": [
@@ -196,54 +311,85 @@
      ]
     },
     "setup": [
-     "A season on. The launch is in the bookshop by the station. There's a queue out of the door, and a lot of them are holding the book open at your chapter.",
-     "{if told(told-her-all)}{reporter.short} texts: \"All of it, you told me. It's all in.\"{/if}",
-     "{if told(told-some)}{reporter.short} texts: \"I left out what you asked. Every word.\"{/if}",
-     "{if told(write-the-lads)}{reporter.short} texts: \"You said write about the lads. I did.\"{/if}"
+     "Her book's out. {if arc.path=='tell'}There's a photo of the bin in the window of the bookshop. Inside, they've got the bin. It's got a rope round it.{/if}{if !arc.path=='tell'}They've got a horse in the bookshop. It's not the same one.{/if}",
+     "{if arc.path=='some'}You've got half a page. It says you get nervous.{/if}{if arc.path=='other'}You're in the thank-yous, at the back. You're after the horse.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "go",
-      "label": "Go and sign them with her.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "!arc.path=='other'",
-        "text": "You sign three hundred books next to her. Somebody asks you to sign the photo of the night you nearly left.",
-        "effects": {
-         "fans": 2
-        },
-        "arc": {
-         "end": "the-chapter"
-        }
-       },
-       {
-        "text": "You sign the corner of a photo. She was kind about it.",
-        "npc": [
-         {
-          "slot": "reporter",
-          "bond": 2
-         }
-        ],
-        "effects": {
-         "fans": 1
-        },
-        "arc": {
-         "end": "the-footnote"
-        }
-       }
-      ]
+      "slot": "reporter",
+      "pick": "reporter"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='tell'",
+      "then": "t",
+      "else": "o"
      },
-     {
-      "id": "skip",
-      "label": "Send flowers.",
-      "tone": "humble",
-      "outcomes": [
+     "nodes": {
+      "t": {
+       "who": "reporter",
+       "say": [
+        "{if arc.asked==1}\"I know. I know what you said,\" says {reporter.short}.{/if}{if !arc.asked==1}\"Oh, good. You're here,\" says {reporter.short}.{/if} \"They want you to sign it. The bin. There's a man here who's come on two trains.\""
+       ],
+       "replies": [
+        {
+         "id": "bin",
+         "label": "Sign the bin.",
+         "tone": "kind",
+         "end": "sign"
+        },
+        {
+         "id": "book",
+         "label": "\"Can I not sign a book?\"",
+         "tone": "calm",
+         "end": "book"
+        },
+        {
+         "id": "wrong",
+         "label": "\"It wasn't even that bin.\"",
+         "tone": "lie",
+         "end": "wrong"
+        }
+       ]
+      },
+      "o": {
+       "who": "reporter",
+       "say": [
+        "{if arc.path=='some'}\"Everybody likes your bit,\" says {reporter.short}. \"It's very quick to read.\"{/if}{if arc.path=='other'}\"You should've said something,\" says {reporter.short}. \"They're mad for that horse.\"{/if}",
+        "It's looking at the biscuits. \"You couldn't just hold it for the photo?\" she says."
+       ],
+       "replies": [
+        {
+         "id": "hold",
+         "label": "Hold the horse.",
+         "tone": "kind",
+         "end": "hold"
+        },
+        {
+         "id": "sign",
+         "label": "\"Does it sign?\"",
+         "tone": "confident",
+         "end": "hoof"
+        },
+        {
+         "id": "off",
+         "label": "\"I've got to get off, sorry.\"",
+         "tone": "cold",
+         "end": "off"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "sign": [
        {
-        "if": "arc.path=='tell'",
-        "text": "She puts the flowers by the till and tells the queue you're shy.",
+        "text": "It goes home with him. It's not supposed to. He's on the second train before anybody looks.",
         "effects": {
-         "fans": 2
+         "fans": 3,
+         "reputation": -1
         },
         "npc": [
          {
@@ -259,38 +405,111 @@
          }
         ],
         "arc": {
+         "set": {
+          "did": "sign"
+         },
          "end": "the-chapter"
-        },
-        "snub": "reporter"
-       },
+        }
+       }
+      ],
+      "book": [
        {
-        "text": "She puts the flowers by the till.",
+        "text": "\"Nobody's asked,\" she says. You sit there with your pen for an hour. A lady gives you her coat to mind.",
+        "effects": {
+         "reputation": 1,
+         "fans": -1
+        },
         "npc": [
          {
           "slot": "reporter",
-          "bond": 2
+          "bond": 1
          }
         ],
+        "arc": {
+         "set": {
+          "did": "book"
+         },
+         "end": "the-chapter"
+        }
+       }
+      ],
+      "wrong": [
+       {
+        "text": "\"What?\" she says. \"Which one was it?\" She's got her coat on again.",
         "effects": {
-         "fans": 1
+         "fame": 2,
+         "reputation": -2
         },
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "did": "wrong"
+         },
+         "end": "the-chapter"
+        }
+       }
+      ],
+      "hold": [
+       {
+        "text": "It has a bit of your sleeve. Then it has {if arc.path=='some'}your half a page.{/if}{if arc.path=='other'}a book, right through to the thank-yous.{/if}",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 5
+         }
+        ],
         "arc": {
          "end": "the-footnote"
+        }
+       }
+      ],
+      "hoof": [
+       {
+        "text": "\"It's done sixty,\" she says. She shows you one. It's a very good hoof.",
+        "effects": {
+         "team": 1
         },
-        "snub": "reporter"
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "the-footnote"
+        }
+       }
+      ],
+      "off": [
+       {
+        "text": "The photo's in the paper. It's her, and the horse, and a bit of your arm. FROM LEFT, it says. It doesn't get as far as you.",
+        "effects": {
+         "fans": -1,
+         "energy": 2
+        },
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "the-footnote"
+        }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "reporter",
-      "pick": "reporter"
-     }
-    ]
+    }
    },
-   "hint": "A season on, her book comes out"
+   "hint": "Her book's out"
   }
  ]
 }
