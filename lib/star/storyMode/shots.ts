@@ -396,6 +396,7 @@ export class StoryCamera {
         break;
       }
     }
+    if (who.length === 2 && low > 2) return this.alone(who[0], "over"); // (no way to have both faces: him who speaks, then)
     if (!best) return null;
     const b = best;
     return (_t, k) => {

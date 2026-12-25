@@ -235,7 +235,10 @@ export class StoryPlace implements Show {
         if (!body) return;
         const s = spotOf(this.location, body.stand.mark) ?? { pos: body.stand.pos, yaw: body.stand.yaw }, door = wayOut(this.location, s.pos);
         if (body.stand.off) this.put(a, far(door, s.pos) > 6 ? step(s.pos, wayTo(s.pos, door), 4.5) : door, wayTo(door, s.pos));
-        this.go(a, body.stand.mark || s.pos);
+        // (somebody stands there by now: next to them)
+        const others = this.here().filter((x) => x !== a).map((x) => this.rootOf(x).pos);
+        if (others.some((p) => far(p, s.pos) < 0.6)) this.go(a, beside(s as Spot, null, others, sideOf(this.location)).pos, { yaw: s.yaw });
+        else this.go(a, body.stand.mark || s.pos);
         return;
       }
       case "exit": {
