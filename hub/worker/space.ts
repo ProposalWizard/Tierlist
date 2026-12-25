@@ -12,7 +12,9 @@ import { WARN } from "./core/usage";
 import { turn, usedOf, type Meter } from "./core/meter";
 import { durableDb } from "./lib/durable";
 import { attempt, attemptLater, type Reply } from "./lib/reply";
-import { linkTo } from "./media";
+import { linkTo, openUpload } from "./media";
+import type { Entry } from "./core/book";
+import { toolList, useTool } from "./connector/tools";
 
 export class Space extends DurableObject<Env> {
   private db: Db; private out: Outside; private engine: Engine; private answers: Answers; private wakeAt: number | null = null; private working = false; private m: Meter & { warned?: string } = { day: "", read: 0, wrote: 0, days: [] }; private savedAt = 0; /** Put away: its clock stands still. */ private closed = false;
@@ -39,6 +41,17 @@ export class Space extends DurableObject<Env> {
   }
   /** Several questions in one go, for a screen that is opening. */
   async many(who: Actor, asks: { do: string; with: unknown }[]): Promise<Reply<unknown>[]> { const all = asks.map((a) => attempt(() => { const r = this.answers.run(who, a.do, a.with); if (r.type === "action") { this.told(r); void this.arm(); } return r.result; })); this.count(); return all; }
+  /**
+   * The connector (worker/connector): one use of a tool is one call. Its questions and changes all happen here, the changes together or not at all,
+   * and the answer comes back as finished JSON, because the front door has only a hundredth of a second for each request.
+   */
+  async tool(who: Actor, name: string, args: unknown, many: boolean): Promise<string> {
+    const said = await useTool({
+      who, site: this.env.SITE, now: Date.now(), run: (rule, a) => this.answers.run(who, rule, a), together: (fn) => this.db.tx(fn), undone: () => this.answers.forget(), settled: async (all) => { for (const r of all) this.told(r); await this.arm(); }, upload: (f) => openUpload(this.env, this.engine.space.id, f),
+      picture: async (id, most) => { const f = one<{ key: string; type: string; bytes: number | null }>(this.db, "SELECT key,type,bytes FROM files WHERE id=? AND state='ready'", id); if (!f || (f.bytes ?? 0) > most) return null; const o = await this.env.MEDIA.get(f.key); return o && o.size <= most ? { bytes: new Uint8Array(await o.arrayBuffer()), type: f.type } : null; },
+    }, name, args, many); this.count(); return said;
+  }
+  async tools(entries: Entry[]): Promise<string> { return JSON.stringify({ tools: toolList(entries) }); }
   async wake() { if (this.closed) return; dailyJobs(this.engine); this.wakeAt = await this.ctx.storage.getAlarm(); await this.arm(); }
   /** Puts the copy of one day back. Nothing that was waiting to go out goes out again without a new yes. */
   async restore(day: string): Promise<Reply<unknown>> {

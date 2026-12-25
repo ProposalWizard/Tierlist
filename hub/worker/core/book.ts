@@ -155,7 +155,8 @@ export class Book {
   private count(key: string, per: number, add = 1): number { const now = this.now(); if (this.counts.size > 2000) this.counts.clear(); const was = this.counts.get(key), k = was && now - was.at < per ? was : { n: 0, at: now }; k.n += add; if (add) this.counts.set(key, k); return k.n; }
   /** The token door. null: refused. "slow": too many wrong tries from there. */
   swap(a: Swap, from: string): ChatTokens | "slow" | null {
-    const k = `swap:${placeOf(from)}`; if (this.count(k, 15 * MIN, 0) >= MOST_WRONG) return "slow"; const r = "code" in a ? this.swapCode(a) : this.swapRefresh(a); if (!r) this.count(k, 15 * MIN); return r;
+    // Claude's own servers share their addresses, so one stranger there must never stop everybody's refresh. Only codes are counted.
+    if (!("code" in a)) return this.swapRefresh(a); const k = `swap:${placeOf(from)}`; if (this.count(k, 15 * MIN, 0) >= MOST_WRONG) return "slow"; const r = this.swapCode(a); if (!r) this.count(k, 15 * MIN); return r;
   }
   /** A code for tokens. A code is spent by its first try, right or wrong. One that comes back a second time may be stolen, so the chat it made ends too. */
   private swapCode(a: Extract<Swap, { code: string }>): ChatTokens | null {
