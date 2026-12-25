@@ -10,12 +10,14 @@
  *   &auto=1                                   plays itself (answers after a second, every chance goes in)
  *   &pick=chips:tell,pen2:no                  which answers auto gives (the first one for the rest)
  *   ?page=chapters|endings|found|end          a page with a made-up save
+ *   ?page=sound                               every sound, and scenes heard as they play
  *   &bare=1                                   no eye (pictures)
  */
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { BroadcastPage, Btn, Label, Panel, PanelGrid } from "@/components/admin/broadcast/BroadcastPage";
 import PageGuide from "@/components/admin/PageGuide";
+import SoundPage from "@/components/star/storyMode/SoundPage";
 import StoryMode, { HALF_EACH } from "@/components/star/storyMode/StoryMode";
 import type { FlagValue, StoryState } from "@/lib/star/storyMode/types";
 import { startStory } from "@/lib/star/storyMode/run";
@@ -59,8 +61,9 @@ function Inner() {
   const hook = (p: StoryPlayer, stage: unknown) => {
     (window as unknown as { __story?: unknown }).__story = { player: p, stage, get view() { return p.view; }, get waiting() { return p.waiting; }, next: () => { p.advance(); p.tap(); }, pick: (id: string) => p.pick(id), match: (r: Record<string, boolean>) => p.matchDone(r) };
   };
-  useEffect(() => { document.body.style.overflow = from || play || page ? "hidden" : ""; return () => { document.body.style.overflow = ""; }; }, [from, play, page]);
+  useEffect(() => { document.body.style.overflow = from || play || (page && page !== "sound") ? "hidden" : ""; return () => { document.body.style.overflow = ""; }; }, [from, play, page]);
 
+  if (page === "sound") return <><SoundPage /><PageGuide page="/star-story-mode-dev" /></>;
   if (!out && (from || play || page)) {
     return (
       <>
@@ -80,6 +83,7 @@ function Inner() {
             <Btn onClick={() => go("?ch=1&auto=1")}>Plays itself</Btn>
             <Btn onClick={() => go("?page=chapters")}>The chapters page</Btn>
             <Btn onClick={() => go("?page=endings&ends=each,telly")}>The endings page</Btn>
+            <Btn onClick={() => go("?page=sound")}>The sounds</Btn>
           </div>
         </Panel>
         {HALF_EACH.chapters.map((c) => (

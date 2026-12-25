@@ -152,7 +152,7 @@ export const PLACES: Record<string, PlaceSound> = {
   "rec/rain": { feet: "mud", mix: { "rain-open": all(-8) }, spots: [now("dog-far", 20, 45, { first: 30 })] },
   "rec/golden": { feet: "mud", mix: { "air-day": all(-5) }, spots: [now("birds", 6, 14, { first: 2 }), now("pigeon", 25, 50), now("ice-cream", 70, 110, { first: 20 }), now("dog-far", 30, 60)] },
   "van/rain": { mix: { van: at(-4), "rain-roof": at(-9), gap: at(-11), "rain-open": all(-19, { high: 900 }) } },
-  "van/night": { mix: { night: at(-9, { low: 2600 }) } },
+  "van/night": { mix: { night: at(-4, { low: 2600 }) } },
   // the final, morning: for the first time in the whole story the window is shut. No wind, no rain, nobody getting wet
   "van/dawn": { mix: { van: at(-9, { low: 420 }) } },
   "van/golden": { mix: { van: at(-4), gap: at(-11) } },
@@ -169,7 +169,7 @@ export const PLACES: Record<string, PlaceSound> = {
   "training-ground/overcast": { feet: "soft", mix: { wind: all(-5) } },
   "training-ground/day": { feet: "soft", mix: { "air-day": all(-5), wind: at(-14) } },
   "training-ground/golden": { feet: "soft", mix: { "air-day": all(-6) }, spots: [now("birds", 6, 14, { first: 2 })] },
-  office: { feet: "soft", mix: { fridge: at(-5), wind: at(-14, { low: 500 }) }, spots: [now("shouts", 15, 35, { db: -30, low: 900 })] },
+  office: { feet: "soft", mix: { fridge: at(-3), wind: at(-14, { low: 500 }) }, spots: [now("shouts", 15, 35, { db: -30, low: 900 })] },
   "dressing-room": { feet: "tile", mix: { pipes: at(-5) }, spots: [now("drip", 7, 16), now("pipe", 25, 50)] },
   "press-room": { feet: "soft", mix: { pub: at(-14, { low: 1500 }), fridge: at(-6) } },
   "tunnel/floodlit": { feet: "tile", mix: { "crowd-small": at(-5, { low: 480 }), pipes: at(-14) }, spots: [now("studs", 7, 15)] },
@@ -180,8 +180,8 @@ export const PLACES: Record<string, PlaceSound> = {
   "pitch/golden": { feet: "soft", mix: { "crowd-big": all(-17, { low: 1400 }), "air-day": all(-9) } },
   canteen: { feet: "tile", mix: { fridge: at(0), pub: at(-22, { low: 700 }) }, spots: [now("cutlery", 7, 16)] },
   pub: { feet: "soft", mix: { pub: at(-9), fridge: at(-10) }, spots: [now("glass", 9, 20), now("fruit-machine", 40, 75, { first: 14 })] },
-  "lounge/night": { feet: "soft", mix: { set: at(-14, { low: 2200 }), clock: at(-13) } },
-  "lounge/overcast": { feet: "soft", mix: { clock: at(-10), fridge: at(-9) } },
+  "lounge/night": { feet: "soft", mix: { set: at(-10, { low: 2200 }), clock: at(-11) } },
+  "lounge/overcast": { feet: "soft", mix: { clock: at(-7), fridge: at(-5) } },
   "car-park/night": { feet: "road", mix: { night: all(-4) }, spots: [now("car-far", 15, 35)] },
 };
 
@@ -275,7 +275,7 @@ export const SCENES: Record<string, SceneSound> = {
     { on: "It works first time", cue: "pen", must: true },
     { on: "It's raining", mix: { "rain-open": all(-14, { low: 2600 }) } },
   ] },
-  bonnet: { mix: { wash: at(-17, { low: 3000 }) }, at: [
+  bonnet: { mix: { wash: at(-11, { low: 3000 }) }, at: [
     { on: "He signs it", cue: "pen", must: true }, { on: "Then he signs it", cue: "pen", must: true },
     { on: "Somebody drives in", cue: "car-past", mix: { wash: at(-9) } },
   ] },
@@ -308,13 +308,13 @@ export const SCENES: Record<string, SceneSound> = {
     { on: "wind it down an inch", cue: "winder", mix: { van: at(-4), gap: at(-7), "air-day": all(-13) }, over: 1.6, must: true },
     { on: "There's a box on the seat", cue: "box" }, { on: "puts the indicator on", cue: "indicator" },
   ] },
-  tunnel3: { mix: { "crowd-big": at(-1, { low: 1700 }) }, at: [
-    { on: "You can see his mouth going", mix: { "crowd-big": at(1, { low: 2400 }) } },
+  tunnel3: { mix: { "crowd-big": at(-4, { low: 1700 }) }, at: [
+    { on: "You can see his mouth going", mix: { "crowd-big": at(-2, { low: 2400 }) } },
     { on: "He's looking straight ahead", mix: { "crowd-big": at(-5, { low: 600 }) }, over: 2 },
     { on: "They squeak", cue: "squeak", mix: { "crowd-big": at(-9, { low: 420 }) }, over: 0.5, must: true },
   ] },
   nine: { mix: DEAF, at: [{ on: "You take yours off", cue: "boots" }, { on: "He writes it down", cue: "pen", must: true }] },
-  steps: { mix: { "crowd-big": at(-9, { low: 420 }) } },
+  steps: { mix: { "crowd-big": at(-6, { low: 480 }) } },
   book: { at: [
     { on: "He's got his pen on the paper", mix: { "crowd-big": all(-16, { low: 900 }) }, over: 1.5 },
     { on: "The yellow card comes out", mix: { "crowd-big": all(-8) }, over: 0.5 }, { on: "The ref", mix: { "crowd-big": all(-10) } },

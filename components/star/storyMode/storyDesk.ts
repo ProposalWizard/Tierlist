@@ -131,7 +131,7 @@ export class AudioDesk implements Desk {
     low.connect(gain); gain.connect(this.places);
     const secs = STORY_FILES[`story-${l}`].secs, first = Math.random() * secs, src: AudioBufferSourceNode[] = [];
     // all round you: the same loop twice, half a round apart, left and right
-    for (const side of x.wide && c.createStereoPanner ? [-1, 1] : [0]) {
+    for (const side of x.wide && "createStereoPanner" in c ? [-1, 1] : [0]) {
       const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = LOOP_PAD; s.loopEnd = LOOP_PAD + secs;
       let to: AudioNode = high ?? low;
       if (side) { const p = c.createStereoPanner(), half = c.createGain(); p.pan.value = side * 0.6; half.gain.value = 0.71; p.connect(half); half.connect(to); to = p; }
@@ -157,7 +157,7 @@ export class AudioDesk implements Desk {
     let end: AudioNode = s;
     const through = (n: AudioNode) => { end.connect(n); end = n; };
     for (const [type, f] of [["lowpass", c.low], ["highpass", c.high]] as const) if (f) { const q = x.createBiquadFilter(); q.type = type; q.frequency.value = f; q.Q.value = 0.6; through(q); }
-    if (pan && x.createStereoPanner) { const p = x.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); through(p); }
+    if (pan && "createStereoPanner" in x) { const p = x.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); through(p); }
     through(g); g.connect(this.things);
     if (part) s.start(t, part.at, part.secs); else s.start(t);
     s.onended = () => g.disconnect();

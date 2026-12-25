@@ -649,6 +649,11 @@ export const ADMIN_GUIDES = {
         ["Plays itself", "Watches like a film: it answers after a second and every chance goes in."],
         ["The chapters page", "The chapter cards with a made-up save, halfway through."],
         ["The endings page", "The five endings with two of them found."],
+        ["The sounds", "Every sound and piece of music in the story, to listen to."],
+      ] },
+      { group: "The sounds", items: [
+        ["Scene 1 as it plays (and the others next to it)", "Plays that scene's sound with its words, at reading speed, without pictures. The button turns into Stop."],
+        ["Play / Stop", "One sound on its own. Places go round until you stop them (you may hear the join here: the game hides it)."],
       ] },
       { group: "Each chapter", items: [
         ["Play the chapter", "Starts at its first scene. Nothing is saved."],

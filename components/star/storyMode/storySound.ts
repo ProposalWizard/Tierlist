@@ -259,7 +259,9 @@ export class StorySound implements SoundLike {
   }
   /** What is on, for the test pages. */
   get now() { return { scene: this.here?.id ?? null, match: this.game?.id ?? null, mix: this.mix, music: this.playing }; }
-  private safe(f: () => void) { try { f(); } catch { /* a story without this sound is still the story */ } }
+  /** (The tests want to know what went wrong. The story does not.) */
+  oops: ((e: unknown) => void) | null = null;
+  private safe(f: () => void) { try { f(); } catch (e) { this.oops?.(e); } }
 }
 
 // ── the one the game uses ──

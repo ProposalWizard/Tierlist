@@ -2,7 +2,10 @@
  * Story mode's sound, on paper: every scene has a place, every [sound x] has a file, no file is missing or unused, the
  * words a sound hangs on are still in the script, and a chapter stays small enough to fetch on a phone.
  *
- *   npx tsx tests/star/storySound.mts            (add "sizes" for the table of chapters)
+ * Then the real player plays the whole book against a desk that only writes down what it is asked for.
+ *
+ *   npx tsx tests/star/storySound.mts            (add "sizes" for the table of chapters, "log rec-late,rec-half FILE" for
+ *                                                 what plays when in those scenes: tools/story-sound/mixdown.py)
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -13,6 +16,9 @@ import { afterCredits, answer, nextChapter, played, startStory, step } from "../
 import { LOOP_PAD, STORY_FILES } from "../../lib/star/storyMode/soundFiles";
 import { CUES, FEET, HALF, LIE, MATCHES, PIECES, PLACES, SCENES, SCORE, cueOf, filesFor, isLie, lastWords, matchSound, offersLie, placeOf, readAt, soundFor, soundOf, takeOf, whereHeard } from "../../lib/star/storyMode/sound";
 import { SFX_CATALOG } from "../../lib/star/sfxCatalog";
+import { StoryPlayer, type StageLike } from "../../components/star/storyMode/player";
+import { StorySound, type Clock } from "../../components/star/storyMode/storySound";
+import type { Desk } from "../../components/star/storyMode/storyDesk";
 
 const book = raw as unknown as StoryBook;
 const here = path.dirname(fileURLToPath(import.meta.url)), sfx = path.join(here, "../../public/sfx");
@@ -153,7 +159,84 @@ if (process.argv.includes("sizes")) {
     console.log(`chapter ${n}: new ${fresh.get(n)!.toFixed(0)} KB, all of it ${m.kb.toFixed(0)} KB  ${f.map((x) => `${x.replace("story-", "")} ${kb(x).toFixed(0)}`).join(" · ")}`);
   });
 }
-void LIE; void PIECES;
+
+// ── played: the real player, a made-up clock, and a desk that writes things down ──
+type Note = { t: number; op: string; a: unknown[] };
+class Time implements Clock {
+  t = 0; private q: { at: number; f: () => void }[] = [];
+  now() { return this.t; }
+  after(s: number, f: () => void) { const x = { at: this.t + Math.max(0, s), f }; this.q.push(x); return () => { this.q = this.q.filter((y) => y !== x); }; }
+  pass(s: number) {
+    const end = this.t + s;
+    for (;;) { const x = this.q.filter((y) => y.at <= end).sort((a, b) => a.at - b.at)[0]; if (!x) break; this.q = this.q.filter((y) => y !== x); this.t = Math.max(this.t, x.at); x.f(); }
+    this.t = end;
+  }
+}
+const soon = () => new Promise<void>((r) => setImmediate(r));
+/** The whole story, or from one chapter until a scene that is not in `only`. pace: seconds for a line (null: as long as it takes to read). */
+async function listen(o: { from?: StoryState; only?: string[]; pace: number | null; rand: () => number; first?: boolean; kick: number }) {
+  const notes: Note[] = [], time = new Time(), wrong: string[] = [], heard = new Map<string, Note[]>(), captions: { t: number; who: string; text: string }[] = [];
+  const op = (k: string) => (...a: unknown[]) => { const n = { t: time.t, op: k, a }; notes.push(n); const id = cur; if (!heard.has(id)) heard.set(id, []); heard.get(id)!.push(n); };
+  let cur = "", ended = "", next: StoryState | null = o.from ?? startStory(book), lastLine = "";
+  const desk = Object.fromEntries(["mix", "cue", "music", "cut", "duck", "hush", "level", "freeze", "want", "keep"].map((k) => [k, op(k)])) as unknown as Desk;
+  const sound = new StorySound(desk, book, time, o.rand);
+  sound.oops = (e) => { wrong.push(String(e)); };
+  const stage: StageLike = { open: async () => {}, begin() {}, dir() {}, line() {}, choice() {}, answered() {}, next(s) { sound.soon(s.id); }, pause() {}, skip(s) { time.pass(s); } };
+  const p = new StoryPlayer({ book, stage, sound, fast: { lines: false },
+    onView: (v) => { if (v.scene && v.scene.id !== cur) cur = v.scene.id; sound.view(v); if (v.line && v.line.id !== lastLine) { lastLine = v.line.id; captions.push({ t: time.t, who: v.line.name, text: v.line.text }); } },
+    onChapterEnd: (_, n) => { sound.leave(); time.pass(4); next = n === null ? null : nextChapter(book, p.st); },
+    onEnding: (id) => { ended = id; sound.ending(id); sound.leave(); time.pass(25); next = null; } });
+  while (next) {
+    const st: StoryState = next; next = null; p.play(st);
+    for (let i = 0; i < 20000 && !next && !ended; i++) {
+      await soon();
+      if (o.only && cur && !o.only.includes(cur)) { ended = "stopped"; break; }
+      if (p.waiting === "line" && p.view.line) { const n = p.view.line.text.split(/\s+/).length; time.pass(o.pace ?? Math.max(1.2, 0.35 + 0.28 * n)); p.advance(); }
+      else if (p.waiting === "answer" && p.view.answers) { time.pass(o.pace ?? 1.5); p.pick(p.view.answers[o.first ? 0 : Math.floor(o.rand() * p.view.answers.length)].id); }
+      else if (p.waiting === "match" && p.view.match) { const m = p.view.match.match; time.pass(o.kick / 2); sound.hit(); time.pass(o.kick / 2); p.matchDone(Object.fromEntries(m.moments.map((x) => [x.id, o.rand() < 0.6]))); }
+    }
+  }
+  p.stop(); const t1 = time.t; sound.stop(); time.pass(30);
+  return { notes, heard, wrong, ended, captions, time, t1, sound };
+}
+const cues = (n: Note[]) => n.filter((x) => x.op === "cue").map((x) => (x.a[0] as { file: string }).file);
+const songs = (n: Note[]) => n.filter((x) => x.op === "music" && x.a[0]);
+
+const argv = process.argv, li = argv.indexOf("log");
+if (li > 0) {
+  const only = argv[li + 1].split(","), one = book.scenes[only[0]];
+  const r = await listen({ from: { ...startStory(book, one.chapter), scene: one.id }, only, pace: null, rand, first: true, kick: 9 });
+  fs.writeFileSync(argv[li + 2], JSON.stringify({ secs: r.t1, notes: r.notes.filter((n) => n.t <= r.t1), captions: r.captions, pad: LOOP_PAD, files: STORY_FILES }));
+  console.log(`${only.join(", ")}: ${r.t1.toFixed(1)} s, ${cues(r.notes).length} sounds, written to ${argv[li + 2]}`);
+}
+const visited = new Set<string>(), rates: number[] = [], ends = new Set<string>();
+for (let i = 0; i < 60; i++) {
+  const tapping = i % 3 === 2, r = await listen({ pace: tapping ? 0.15 : null, rand, kick: 8 });
+  ends.add(r.ended);
+  ok(r.wrong.length === 0, `played ${i}: ${r.wrong[0]}`);
+  ok(!!r.ended, `played ${i}: it never ended`);
+  r.heard.forEach((_, id) => visited.add(id));
+  // nothing goes on once the story is shut
+  ok(r.notes.filter((n) => n.t > r.t1 + 0.01).every((n) => n.op !== "cue"), "a sound came after the story was closed");
+  for (const n of r.notes) {
+    if (n.op === "cue") { const c = n.a[0] as { file: string }; ok(want.has(c.file) && (n.a[3] as number ?? 0) <= 0, `an unknown or too loud sound ${c.file}`); }
+    if (n.op === "mix") ok(Object.keys(n.a[0] as object).every((l) => !!STORY_FILES[`story-${l}`]), "a loop that does not exist");
+  }
+  // no music where the table has none (the lie's note, and what is carried over, apart)
+  r.heard.forEach((n, id) => { const s = book.scenes[id]; if (!s) return; for (const m of songs(n)) { const f = (m.a[0] as { files: { file: string }[] }).files[0].file; const may = SCORE.some((x) => PIECES[x.piece].files[0].file === f) || f === "story-hiding"; ok(may, `${id}: ${f}`); } });
+  if (!tapping) rates.push(cues(r.notes).length / (r.t1 / 60));
+  // the story's own big moments, whoever taps
+  const seen = r.captions.map((c) => c.text).join(" | ");
+  for (const id of Object.keys(SCENES)) for (const a of SCENES[id].at ?? []) if (a.must && a.cue && a.on && r.heard.has(id) && seen.includes(wordsOf(book.scenes[id]).find((t) => t.includes(a.on))!)) ok(cues(r.heard.get(id)!).includes(cueOf(a.cue)!.file), `${id}${tapping ? " (tapped through)" : ""}: no sound on "${a.on}"`);
+  // the window: shut, then an inch, and the wind is back
+  const w = r.heard.get("box") ?? r.heard.get("box2");
+  if (w) { const m = w.filter((n) => n.op === "mix").map((n) => Object.keys(n.a[0] as object)); const gap = m.findIndex((k) => k.includes("gap")); ok(gap > 0 && !m[0].includes("gap") && !m[0].includes("rain-roof"), "the final's van: shut first, then an inch"); ok(cues(w).includes("story-window"), "the final's van: nobody winds the window"); }
+  const five = r.heard.get("five"); if (five) ok(five.some((n) => n.op === "cut"), "five: [black] is black");
+}
+ok(visited.size >= scenes.length * 0.9, `${visited.size} of ${scenes.length} scenes were played`);
+const rate = rates.reduce((a, b) => a + b, 0) / rates.length;
+ok(rate < 14, `${rate.toFixed(1)} sounds a minute is too many`);
+console.log(`played 60 times: ${visited.size} of ${scenes.length} scenes, endings ${Array.from(ends).join(" ")}, ${rate.toFixed(1)} sounds a minute`);
 
 console.log(bad ? `${bad} failed` : `ok: ${scenes.length} scenes, ${matches.length} matches, ${Object.keys(STORY_FILES).length} files, ${(total / 1024).toFixed(1)} MB; the most a chapter fetches is ${Math.max(...Array.from(fresh.values())).toFixed(0)} KB (${Math.max(...Array.from(most.values()).map((m) => m.kb)).toFixed(0)} with nothing on the phone); ${musical.length} scenes have music`);
 process.exit(bad ? 1 : 0);
