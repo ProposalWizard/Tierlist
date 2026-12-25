@@ -145,15 +145,16 @@ def leaper(body, caps, n, spot, face, land, side=1, air=AIR, run=("127_08", 0.35
         ank = b0 + np.stack([0 * t, np.clip(L + dly - t, 0, None) * 2.7, 0 * t], -1) - qr(q, body.O["toe" + sd])
         k.leg(sd, ank, q, np.array([np.sin(toe - sg * 4 * RAD), .12, np.cos(toe - sg * 4 * RAD)]), w=w)
 
-    # ── the arms: back with the braking step, up over his head with the leap, then thrown down and out ──
+    # ── the arms: gathered back on the last stride, driven up through the brake (a quarter of a second, as a man
+    #    can), over his head in the leap, then thrown down and out ──
     rr = np.random.default_rng(seed + 3).random(4)
 
     def arms(a, w=1.0):
         for sd, sg in (("L", 1), ("R", -1)):
             u = t - late - (0.012 if sd == "L" else 0.0)
-            out = keys([(P - .06, -10), (P + .07, -46), (O - .03, 34), (O + .10, 40), (O + .28, 16), (L - .14, 2), (L + .02, -10), (L + .10, -24), (L + .4, -21), (end, -21)], u)
-            upa = keys([(P - .06, -62), (P + .07, -52), (O - .03, -6), (O + .10, 44 * top), (O + .28, 66 * top), (L - .17, 54 * top), (L - .01, -24), (L + .07, -50), (L + .20, -42), (L + .42, -45), (end, -45)], u)
-            bend = keys([(P - .06, 60), (P + .07, 38), (O - .03, 78), (O + .10, 74), (O + .28, 50), (L - .16, 34), (L - .01, 8), (L + .08, 3), (L + .24, 12), (L + .5, 8), (end, 8)], u)
+            out = keys([(P - .30, -8), (P - .02, -46), (O + .01, 28), (O + .12, 38), (O + .28, 16), (L - .14, 2), (L + .02, -10), (L + .10, -24), (L + .4, -21), (end, -21)], u)
+            upa = keys([(P - .30, -66), (P - .02, -52), (O + .01, -8), (O + .13, 40 * top), (O + .29, 66 * top), (L - .17, 54 * top), (L - .01, -24), (L + .07, -50), (L + .20, -42), (L + .42, -45), (end, -45)], u)
+            bend = keys([(P - .30, 66), (P - .02, 36), (O + .01, 74), (O + .12, 72), (O + .28, 50), (L - .16, 34), (L - .01, 8), (L + .08, 3), (L + .24, 12), (L + .5, 8), (end, 8)], u)
             out, upa, bend = spring(out, 6.6, .75), spring(upa, 7.2, .7), spring(bend, 8, .8)
             # the shout shakes him to the fingertips
             hold = ramp(t, L + roar[0], L + roar[0] + .12) * (1 - ramp(t, L + roar[1] - .4, L + roar[1]))
@@ -184,7 +185,7 @@ def leaper(body, caps, n, spot, face, land, side=1, air=AIR, run=("127_08", 0.35
     g.clear()
     for bone, f in (("neck", 0.4), ("head", 0.6)):
         g.r[bone] = qm(g.r[bone], turn(-9 * f, 0, 0))
-    arms(g, ramp(t, P - .16, P + .02))
+    arms(g, ramp(t, P - .36, P - .06))
 
     # the run's height falls into the bottom of the brake without a kink
     a0, a1 = P - .10, Q
@@ -323,7 +324,7 @@ def together(body, you, a, b, c):
     hop = pulse(t, [x + .10 for x, _ in BOUNCE[2:]], .12, .16)
     for sd, sg in (("L", 1), ("R", -1)):
         c.arm(sd, 12, 54 - 22 * pulse(t, 4.86, .16, .3) + 9 * hop + 4 * np.sin(2 * np.pi * 1.3 * t + sg), swivel=-30, bend=32 - 16 * hop, palm=pf, wrist=10, w=ramp(t, 4.02 + .03 * sg, 4.36 + .03 * sg))
-    return tidy([you, a, b, c], HUG - .1)
+    return tidy([you, a, b, c], [HUG - .1, HUG - .1, HUG - .1, 99])            # the last man holds nobody
 
 
 def make(body, caps):

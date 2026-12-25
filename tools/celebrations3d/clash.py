@@ -122,10 +122,10 @@ def arms_clear(take, which="toon-p1", gap=0.016, only=None):
             dep = np.zeros(n)
             for k in ("fore" + s, "hand" + s):
                 c, r = beads(take.b, which)[k]
-                c, r = (c[2:], r[2:]) if k[:-1] == "fore" else (c, r)      # the elbow end may lie on the ribs
+                g = np.where(np.arange(len(r)) < 2, 0.014, gap) if k[:-1] == "fore" else gap      # the elbow end may pass close to the ribs, never into them
                 at = on[1][k][:, None] + qr(on[0][k][:, None], np.broadcast_to(c, (n,) + c.shape))
                 near = np.linalg.norm(x[:, :, None] - at[:, None], axis=-1)
-                dep = np.maximum(dep, (r + gap - near).max((1, 2)))
+                dep = np.maximum(dep, (r + g - near).max((1, 2)))
             dep = np.maximum(dep, 0) * (1 if only is None else only)
             worst = max(worst, float(dep.max()))
             if dep.max() < 0.002:
@@ -140,10 +140,10 @@ def arms_clear(take, which="toon-p1", gap=0.016, only=None):
 
 
 def tidy(men, until):
-    """The last step for every man, once he does what he does: his arms clear of his own hips up to `until` (seconds;
-    after that they hold somebody), and his legs clear of each other (body.apart)."""
-    for m in men:
-        arms_clear(m, only=1 - ramp(np.arange(m.n) / FPS, until - 0.12, until))
+    """The last step for every man, once he does what he does: his arms clear of his own body up to `until` (seconds,
+    one for all or one each; after that they hold somebody), and his legs clear of each other (body.apart)."""
+    for m, u in zip(men, np.broadcast_to(until, len(men))):
+        arms_clear(m, only=1 - ramp(np.arange(m.n) / FPS, u - 0.12, u))
         m.apart()
     return men
 

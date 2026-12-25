@@ -53,7 +53,7 @@ const SCENES: Record<CelebrationId, { data: Performance; beats: Beats }> = {
   "long-slide": {
     data: slide as unknown as Performance,
     beats: {
-      title: "The Long Slide", key: [0.55, 0.75, 0.45], near: [1, -4], crowd: (m) => [m.hit, m.stop + 0.44, m.cheer],
+      title: "The Long Slide", key: [0.55, 0.75, 0.45], near: [1, -4], crowd: (m) => [m.hit, m.stop + 0.5, m.cheer],
       tracks: ({ dur, moments: m }) => [
         // the run: a man with a camera on his heels, sinking as he drops; the cut comes with the knees
         shot("On his heels", 0, m.hit, {
@@ -77,7 +77,7 @@ const SCENES: Record<CelebrationId, { data: Performance; beats: Beats }> = {
             { t: m.land2 - m.hit, pos: [0.62, 0.52, 4.5], look: [-0.1, 1.25, 0.02], lens: 49 },
             { t: dur - m.hit, pos: [0.32, 0.64, 4.46], look: [-0.15, 1.25, 0.02], lens: 50 },
           ],
-          kicks: [[0.02, 0.014], [m.stop + 0.44 - m.hit, 0.007], [m.stop1 - m.hit, 0.006]],
+          kicks: [[0.02, 0.014], [m.stop + 0.5 - m.hit, 0.007], [m.stop1 - m.hit, 0.006]],
         }),
         ...faces("you", dur, [[0, "whoop", 0.6], [m.off - 0.1, "determined"], [m.hit + 0.1, "whoop"], [m.stop + 0.1, "whoop", 0.5], [m.stop + 0.32, "bellow"], [m.stop1 - 0.05, "whoop", 0.8], [m.cheer - 0.12, "bellow"], [m.cheer + 0.28, "whoop", 0.8], [m.cheer + 0.34, "bellow"], [m.cheer + 0.7, "whoop", 0.8], [m.cheer + 0.78, "bellow"]]),
         // he shuts his eyes and lets it wash over him for half a second, in the middle of the slide

@@ -72,7 +72,7 @@ def scorer(body, caps, n):
     hug, shove = pulse(t, STOP1 + .02, 0.08, 0.5), pulse(t, LAND2, 0.06, 0.4)
 
     # ── hips and thighs: he sinks on the hit, rises as he leans back, comes upright when it stops ──
-    thigh = keys([(OFF - .05, 40), (OFF + .12, 38), (H, 25), (H + .09, 46), (H + .20, 40), (H + .42, 26), (H + .9, 20), (S - .15, 17), (S + .04, 12), (S + .20, 1), (S + .30, 4), (S + .44, 19), (S + .54, 17), (S + .74, 5), (S + 1.1, 9), (S + 1.7, 15), (END, 16)], t) - 11 * shouts(t) + 3 * shove
+    thigh = keys([(OFF - .05, 40), (OFF + .12, 38), (H, 25), (H + .09, 46), (H + .20, 40), (H + .42, 26), (H + .9, 20), (S - .15, 17), (S + .04, 12), (S + .18, 1), (S + .27, 4), (S + .50, 19), (S + .60, 17), (S + .82, 5), (S + 1.14, 9), (S + 1.7, 15), (END, 16)], t) - 11 * shouts(t) + 3 * shove
     thighL = thigh + keys([(OFF, -6), (H - .08, -2), (H, 3), (H + .06, 1), (H + .3, 0), (END, 0)], t)
     thighR = thigh + keys([(OFF, 0), (H, 0), (H + .3, 1.5), (S, 2), (END, 1)], t)
     contact = KNEE + Lt * np.cos(thigh * RAD)
@@ -81,15 +81,15 @@ def scorer(body, caps, n):
     bump = (np.sin(s * 5.1) * 0.5 + np.sin(s * 11.7 + 1) * 0.3 + np.sin(s * 23 + 2) * 0.2) * 0.007 * ride
     # the knees do not run true: he comes round to his right, towards the touchline's fans
     yaw = YAW + RAD * keys([(OFF, 0), (H, 0), (H + .5, -2), (H + 1.1, -8), (S, -15), (S + .3, -19), (S + .9, -20), (END, -18)], t)
-    pelvis = keys([(OFF - .1, 6), (OFF + .1, -2), (H, -7), (H + .09, 4), (H + .3, -8), (H + .8, -10), (S - .1, -8), (S + .18, 5), (S + .31, -2), (S + .44, 14), (S + .54, 11), (S + .74, -9), (S + 1.2, -5), (END, -4)], t)
+    pelvis = keys([(OFF - .1, 6), (OFF + .1, -2), (H, -7), (H + .11, 4), (H + .32, -8), (H + .8, -10), (S - .1, -8), (S + .16, 4), (S + .27, -2), (S + .50, 14), (S + .60, 11), (S + .82, -9), (S + 1.2, -5), (END, -4)], t)
     roll = keys([(OFF, 0), (H, -2), (H + .1, 3), (H + .4, -2), (H + .9, 2.5), (S - .1, -1), (S + .5, 0), (END, 0)], t)
-    back = keys([(OFF - .1, 8), (OFF + .12, -4), (H, -9), (H + .10, 15), (H + .22, 7), (H + .50, -17), (H + 1.0, -21), (S - .05, -15), (S + .19, 11), (S + .31, -11), (S + .44, 27), (S + .54, 23), (S + .74, -17), (S + 1.0, -14), (S + 1.5, -6), (END, -5)], t)
+    back = keys([(OFF - .1, 8), (OFF + .12, -4), (H, -9), (H + .13, 14), (H + .25, 6), (H + .52, -17), (H + 1.0, -21), (S - .05, -15), (S + .16, 8), (S + .27, -11), (S + .50, 26), (S + .61, 22), (S + .84, -17), (S + 1.06, -14), (S + 1.5, -6), (END, -5)], t)
     back = spring(back, 5.6, 0.7) + ride * 1.2 * np.sin(t * 2 * np.pi * 6.3)
     back = back - 9 * shouts(t) + 7 * shove
     roll = roll - 5 * spring(hug, 3.5, .5)
     twist = keys([(OFF, -6), (H, 3), (H + .15, -4), (H + .5, 3), (H + 1.0, -4), (S, 4), (S + .5, 0), (END, 0)], t)
     # the head: eyes on the fans, a nod when he hits, thrown back for the shout, then the roar from low to high
-    look = keys([(OFF - .1, -2), (H, -9), (H + .14, 14), (H + .34, 0), (H + .62, -15), (H + 1.1, -24), (S - .1, -14), (S + .20, 4), (S + .31, -16), (S + .46, 16), (S + .56, 10), (S + .78, -22), (S + 1.05, -16), (S + 1.6, -12), (END, -10)], t)
+    look = keys([(OFF - .1, -2), (H, -9), (H + .17, 13), (H + .36, 0), (H + .64, -15), (H + 1.1, -24), (S - .1, -14), (S + .17, 2), (S + .27, -16), (S + .52, 15), (S + .63, 9), (S + .87, -22), (S + 1.12, -16), (S + 1.6, -12), (END, -10)], t)
     look = spring(look, 4.8, 0.62) + 1.5 * ride * np.sin(t * 2 * np.pi * 6.3 + 1.2)
     look = look - 8 * cheer + 8 * shove
     turnh = keys([(OFF, 0), (H + .4, 6), (H + 1.0, -8), (S, 5), (S + .55, 0), (S + 1.1, -6), (END, 4)], t)
@@ -101,26 +101,26 @@ def scorer(body, caps, n):
     def arms(a, w=1.0):
         for sd, dly, ex, sg in (("L", 0.0, 2.0, 1), ("R", 0.03, -3.0, -1)):
             tt = t - dly
-            out = keys([(0.3, 30), (OFF - .1, 10), (OFF + .12, 4), (H, 0), (H + .11, 6), (H + .36, -10), (H + .8, -14), (S - .1, -8), (S + .14, 6), (S + .29, 10), (S + .44, 12), (S + .54, 8), (S + .74, -20), (S + 1.1, -14), (END, 4)], tt)
-            up = keys([(0.3, -52), (OFF - .1, -20), (OFF + .12, -12), (H - .02, 24), (H + .11, -8), (H + .36, 24), (H + .7, 36), (H + 1.05, 50), (S - .1, 48), (S + .10, 34), (S + .29, 68), (S + .44, -58), (S + .54, -54), (S + .74, -50), (S + .98, -44), (S + 1.6, 22), (END, 18)], tt)
-            bend = keys([(0.3, 70), (OFF - .1, 30), (OFF + .12, 24), (H, 18), (H + .12, 38), (H + .40, 15), (H + .8, 12), (S - .1, 20), (S + .12, 40), (S + .29, 58), (S + .44, 100), (S + .54, 98), (S + .74, 58), (S + .98, 54), (S + 1.3, 40), (END, 34)], tt)
+            out = keys([(0.3, 30), (OFF - .1, 10), (OFF + .12, 4), (H, 0), (H + .11, 6), (H + .36, -10), (H + .8, -14), (S - .1, -8), (S + .13, 6), (S + .25, 10), (S + .50, 12), (S + .60, 8), (S + .82, -20), (S + 1.14, -14), (END, 4)], tt)
+            up = keys([(0.3, -52), (OFF - .1, -20), (OFF + .12, -12), (H - .02, 22), (H + .14, -5), (H + .38, 24), (H + .7, 36), (H + 1.05, 50), (S - .1, 48), (S + .07, 40), (S + .23, 64), (S + .50, -54), (S + .60, -54), (S + .80, -50), (S + 1.02, -44), (S + 1.6, 22), (END, 18)], tt)
+            bend = keys([(0.3, 70), (OFF - .1, 30), (OFF + .12, 24), (H, 18), (H + .15, 35), (H + .42, 15), (H + .8, 12), (S - .1, 20), (S + .10, 36), (S + .24, 56), (S + .48, 100), (S + .60, 98), (S + .82, 58), (S + 1.02, 54), (S + 1.32, 40), (END, 34)], tt)
             wave = np.clip((tt - H - .4) / .4, 0, 1) * np.clip((S - tt) / .3, 0, 1)
             up = up + wave * (4 * sg * np.sin(2 * np.pi * 0.95 * (tt - H)) + 2.0 * np.sin(2 * np.pi * 6.3 * tt + sg) * ride) - 13 * pulse(tt, [H + .92, H + 1.24], .1, .2)
             bend = bend + 26 * pulse(tt, [H + .92, H + 1.24], .1, .2)
             out = out + wave * 4 * np.sin(2 * np.pi * 0.7 * (tt - H) + 1)
             if sd == "R":
-                take = ramp(tt, S + .72, S + .94) * (1 - ramp(tt, STOP1 + .02, STOP1 + .34))
+                take = ramp(tt, S + .76, S + 1.0) * (1 - ramp(tt, STOP1 + .02, STOP1 + .34))
                 up, out, bend = up + (50 - up) * take, out + (6 - out) * take, bend + (26 - bend) * take
-            shake = ramp(tt, S + .44, S + .5) * (1 - ramp(tt, S + 1.0, S + 1.2)) * np.sin(2 * np.pi * 9 * tt + sg)
+            shake = ramp(tt, S + .50, S + .56) * (1 - ramp(tt, S + 1.0, S + 1.2)) * np.sin(2 * np.pi * 9 * tt + sg)
             # running arms still swing a little while they open
             swing = (1 - ramp(tt, OFF - .1, OFF + .1)) * sg * 9 * np.sin(2 * np.pi * (tt - OFF) / 0.56)
             out, up, bend = spring(out + ex + swing, 3.8, 0.6), spring(up + ex * 1.2, 3.8, 0.55) + 1.2 * shake, spring(bend, 4.4, 0.6) + 2 * shake
-            wr = spring(keys([(OFF, 0), (H, 16), (H + .13, -24), (H + .42, 26), (S, 20), (S + .14, 6), (S + .29, 10), (S + .46, 24), (S + .74, 12), (S + 1.1, 10), (END, 8)], tt), 4.5, 0.5)
+            wr = spring(keys([(OFF, 0), (H, 16), (H + .13, -24), (H + .42, 26), (S, 20), (S + .12, 6), (S + .25, 10), (S + .52, 24), (S + .82, 12), (S + 1.14, 10), (END, 8)], tt), 4.5, 0.5)
             # palms at the fans while the arms are up; the pull turns them in, his fists facing him
             fw = np.stack([np.sin(yaw), 0 * yaw, np.cos(yaw)], -1)
-            inn = (ramp(tt, S + .30, S + .44) * (1 - ramp(tt, S + 1.0, S + 1.3)))[:, None]
+            inn = (ramp(tt, S + .25, S + .50) * (1 - ramp(tt, S + 1.0, S + 1.3)))[:, None]
             pf = (fw + np.array([0, 0.45, 0])) * (1 - inn) + (np.array([0, 0.75, 0]) - fw * .8) * inn
-            a.arm(sd, out, up, swivel=keys([(OFF, 0), (H, -8), (S, -10), (S + .14, -40), (S + .29, -60), (S + .42, -14), (S + .54, 0), (S + .74, -26), (S + 1.1, -20), (END, -20)], tt), bend=np.clip(bend, 4, 135), palm=unit(pf), wrist=wr, w=w)
+            a.arm(sd, out, up, swivel=keys([(OFF, 0), (H, -8), (S, -10), (S + .12, -36), (S + .25, -56), (S + .48, -14), (S + .60, 0), (S + .82, -26), (S + 1.14, -20), (END, -20)], tt), bend=np.clip(bend, 4, 135), palm=unit(pf), wrist=wr, w=w)
     arms(k)
 
     # ── the sprint into it ──
@@ -278,9 +278,9 @@ def together(body, you, a, b, c):
     p, m = a.mark([0.0, 1.41, -0.12], ["spine3", "shR", "shL", "armR"])
     you.hold("R", p, m, -l3 * .95 - up * .25, -f3 * .2 + up, w=ramp(t, STOP1 - .04, STOP1 + .24), gap=.044, press=near(STOP1 + .08, STOP1 + .32, .10))
     # the outer fists go at the fans, three times together
-    w = ramp(t, STOP1 - .05, STOP1 + .4)
-    you.arm("L", 64, spring(-34 + 78 * cheer, 4.6, .5), swivel=-72, bend=np.clip(spring(118 - 70 * cheer, 4.8, .55), 10, 130), palm=pf, wrist=12, w=w)
-    a.arm("R", 34, spring(-6 + 54 * cheer, 4.6, .5), swivel=-74, bend=np.clip(spring(112 - 64 * cheer, 4.8, .55), 10, 130), palm=pf, wrist=12, w=ramp(t, STOP1, STOP1 + .4))
+    w, fist = ramp(t, STOP1 - .05, STOP1 + .4), pulse(t, CHEER, .165, .24)
+    you.arm("L", 64, spring(-34 + 78 * fist, 4.6, .5), swivel=-72, bend=np.clip(spring(118 - 70 * fist, 4.8, .55), 10, 130), palm=pf, wrist=12, w=w)
+    a.arm("R", 34, spring(-6 + 54 * fist, 4.6, .5), swivel=-74, bend=np.clip(spring(112 - 64 * fist, 4.8, .55), 10, 130), palm=pf, wrist=12, w=ramp(t, STOP1, STOP1 + .4))
     # the second man: a hand across the scorer's shoulders that shakes him, the other fist high
     p, m = you.mark([0.09, 1.42, -0.09], ["shL", "shR", "spine3", "spine2"])
     b.hold("R", p, m, -l3 * .6 - up * .6, -f3 * .6 - up * .5, w=ramp(t, LAND2 - .34, LAND2 - .06), gap=.048, press=near(LAND2 - .16, LAND2 + .06))
@@ -290,12 +290,13 @@ def together(body, you, a, b, c):
     for sd, sg in (("L", 1), ("R", -1)):
         cw = ramp(t, 4.32 + .03 * sg, 4.66 + .03 * sg)
         c.arm(sd, 12, 52 - 26 * pulse(t, 5.12, .2, .3) + 9 * hop + 4 * np.sin(2 * np.pi * 1.3 * t + sg), swivel=-30, bend=34 - 16 * hop, palm=unit(np.array([np.sin(96 * RAD), .3, np.cos(96 * RAD)])), wrist=10, w=cw)
-    return tidy([you, a, b, c], STOP1 - .1)
+    return tidy([you, a, b, c], [STOP1 - .1, STOP1 - .1, LAND2 - .4, 99])     # the last man holds nobody
 
 
 def make(body, caps):
     n = int(round(END * FPS)) + 1
     you, a, b, c = together(body, scorer(body, caps, n), mate1(body, caps, n), mate2(body, caps, n), mate3(body, caps, n))
-    return {"men": dict(you=you, mate1=a, mate2=b, mate3=c), "from": dict(mate1=72, mate2=72, mate3=72),
+    return {"men": dict(you=you, mate1=a, mate2=b, mate3=c), "from": dict(mate1=72, mate2=72, mate3=93),     # the last is straight behind the scorer at the cut: he is there from when the scorer hides him
+            
             "moments": dict(off=OFF, hit=HIT, stop=STOPS, hit1=HIT1, stop1=STOP1, land2=LAND2, cheer=CHEER[0], end=END),
             "source": "CMU 127_08, 127_07, 16_45, 128_03, 104_57 (the runs and the stop), 75_02 (the leap), the rest made by hand"}
