@@ -11,6 +11,7 @@ the cloud session (`/usr/bin/blender`, 4.0).
 | `render_pass_rewards.py` | the 17 collectibles of 25 Oct 2026 |
 | `render_pass_rewards_more.py` | the 31 rewards that were a plain box (boots, wearables, celebrations, run-ups) and stills for the two live-3D cards (28 Oct 2026). `GLB=1` exports every reward (these and the 17) as a model for the tap-to-preview |
 | `export_live3d.py` | podium models (`podium-<theme>-<tier>`), the Star Ball, the Gold Aviators footballer |
+| `paint_live3d.mjs` | puts the paint back into the exported models: the football pictures, the night suit, the flat's windows, the jet's gold line (Blender paints these by position, and a GLB cannot carry that). **Run it after every re-export**, then `node scripts/perf3d/asset-versions.mjs` |
 | `make_webp.py` | frames -> one WebP, cropped round the podium |
 | `build_stills.py` | runs make_webp on every `render_pass_rewards_more.py` still and writes `lib/star/starPassArtData.ts` |
 
@@ -22,6 +23,7 @@ blender -b --factory-startup -P tools/star-pass-art/render_pass_rewards_more.py 
 python3 tools/star-pass-art/build_stills.py $OUT/png                                              # -> public/star/star-pass/reward-<job>.webp
 GLB=1 blender -b --factory-startup -P tools/star-pass-art/render_pass_rewards_more.py -- $OUT/glb 1 all
 cp $OUT/glb/*.glb public/star/star-pass/3d/ && node scripts/perf3d/shrink-models.mjs <each new file>
+node tools/star-pass-art/paint_live3d.mjs && node scripts/perf3d/asset-versions.mjs                  # the paint a GLB loses (GLTOOLS=<the gltf-transform folder>)
 ```
 
 Draft first: `... -- $OUT/png 6 all` renders all 33 in about 2 minutes at half size.

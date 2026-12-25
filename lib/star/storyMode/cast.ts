@@ -7,6 +7,7 @@
 import type { ActorLook, CastMember, Role } from "../cutscene/types";
 import { presetLook, type PeoplePreset, type PersonLookResult } from "../people/presets";
 import { WOMAN_HAIR_INFO, womanLook, type WomanHair, type WomanLookOptions, type WomanRole } from "../people/women";
+import type { FaceName } from "../life/talkFeel";
 import type { FaceId } from "../style3d/toon/faceId";
 import type { ClothColours, ClothKind } from "../style3d/toon/clothes";
 import { wearExtras, type Extra } from "./storyWear";
@@ -53,7 +54,7 @@ export const PEOPLE: Record<string, Who> = {
     },
   },
   marv: {
-    role: "teammate", man: { heritage: "white", texture: "curly", head: "h8", build: "c3", skin: 0, hair: "ginger", cut: "clean", hairMesh: "curlyTop", age: 19 },
+    role: "teammate", man: { heritage: "white", texture: "curly", head: "h8", build: "c3", skin: 1, hair: "ginger", cut: "clean", hairMesh: "curlyTop", age: 19 },
     face: { freckles: 1, mouthW: 1.12, eyeShape: "round", iris: "#4c84bc", blush: 0.6, beardStyle: "none", beardCheek: 0, beardChin: 0, beardMous: 0, beardDensity: 0 },
     wear: (s) => {
       if (redLion(s)) return kit("redlion", 9);
@@ -65,8 +66,8 @@ export const PEOPLE: Record<string, Who> = {
       if (s.id === "end-other") return kit("stanmere", 9);
       if (["quiz", "nine", "five", "secondhalf"].includes(s.id)) return s.id === "quiz" || s.id === "nine" ? CITY_TOP : kit("city", 27);
       if (["tunnel3", "steps", "book"].includes(s.id)) return kit("stanmere", 21);
-      if (s.chapter >= 6) return hoodie("#3e5c46");
-      return hoodie("#6b4a33", "#31343c");
+      if (s.chapter >= 6) return hoodie("#3e5c46", JOGGERS, "#9c3b2e");
+      return hoodie("#6b4a33", "#31343c", "#3d5f8c");
     },
   },
   dad: {
@@ -141,6 +142,16 @@ export const PEOPLE: Record<string, Who> = {
     wear: () => ({ cloth: "fan", colours: { top: "#f26a1b", trim: "#f4f3ee", trousers: "#22252c", shoes: BLACK } }),
   },
 };
+/**
+ * HOW HIS FACE RESTS. Marv is the one with the easy grin: a question or a joke of his is never said with a frown, until
+ * the scenes where he knows, or has just been told. A face the script has written always wins.
+ */
+const HURT = /^(reveal-|stool|hut|monday|wall-(list|denied|named|end)|cage-empty|bonnet|garages|goalmouth|asked|other-half|end-other)/;
+const DRY: Partial<Record<FaceName, [FaceName, number]>> = { neutral: ["smile", 0.34], focused: ["smile", 0.42], determined: ["smirk", 0.55], angry: ["grin", 0.5], tense: ["smirk", 0.5], disappointed: ["smirk", 0.45] };
+export function easy(id: string, scene: string, face: FaceName, amount: number): { face: FaceName; amount: number } {
+  const to = id === "marv" && !HURT.test(scene) ? DRY[face] : undefined;
+  return to ? { face: to[0], amount: to[1] } : { face, amount };
+}
 export const CAST_IDS = Object.keys(PEOPLE);
 
 const mended = (f: FaceId, o: Man["face"]): FaceId => (o ? { ...f, ...o, shape: { ...f.shape, ...o.shape } } as FaceId : f);

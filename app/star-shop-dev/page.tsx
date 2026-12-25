@@ -21,9 +21,9 @@ import "@/components/star/ui/glassLook.css";
 import MenuShop, { MENU_CATS, type MenuCat } from "@/components/star/shop/MenuShop";
 import MainBar from "@/components/star/MainBar";
 import { makeInitialCareer } from "@/lib/star/careerFlow";
-import { LIFESTYLE_ALL_LEVELS, BOOTS_ALL_LEVELS, KIB_CANS, kibCanPrice, baseIdOf, type KibCan } from "@/lib/star/shopData";
+import { SHOP_ITEMS, LIFESTYLE_ALL_LEVELS, BOOTS_ALL_LEVELS, KIB_CANS, kibCanPrice, baseIdOf, ownsAsGood, mineOf, afterBuying, type KibCan } from "@/lib/star/shopData";
 import { blackMarketPrice, LAWYER_FEE, rollCaught, applyGettingCaught } from "@/lib/star/corruption";
-import { freshItem, isWornOut } from "@/lib/star/fame";
+import { freshItem } from "@/lib/star/fame";
 import { mulberry32 } from "@/lib/star/season";
 import type { CareerState, Boot, OwnedItem } from "@/lib/star/types";
 
@@ -34,8 +34,10 @@ function sampleCareer(): CareerState {
     firstName: "Sample", lastName: "Player", age: 18, skinTone: "light",
     club: "Barnet", clubBadge: null, position: "ST", nationality: "England", startYear: 2027,
   } as never, ["Barnet", "Yeovil Town"], "national_league");
-  const item = (base: string, lv: number) => LIFESTYLE_ALL_LEVELS.find((i) => baseIdOf(i) === base && (i.level ?? 1) === lv);
-  const owned = [item("phone", 1), item("car-1", 2), item("silver", 1)].filter(Boolean).map((i) => freshItem(i!));
+  // Owns the new Phone and Silver Chain, and two cars from the old five-level list: one better than the shop's, one not.
+  const thing = (base: string) => SHOP_ITEMS.find((i) => baseIdOf(i) === base);
+  const old = (base: string, lv: number) => LIFESTYLE_ALL_LEVELS.find((i) => baseIdOf(i) === base && i.level === lv);
+  const owned = [thing("phone"), thing("silver"), old("car-1", 5), old("car-2", 1)].filter(Boolean).map((i) => freshItem(i!));
   const curl = BOOTS_ALL_LEVELS.find((b) => baseIdOf(b) === "curl" && b.level === 2) ?? c.currentBoot;
   return { ...c, money: START_MONEY, kibCans: { basic: 2, premium: 0, elite: 0 }, ownedItems: owned, currentBoot: { ...curl }, energy: 72, unlocks: undefined } as CareerState;
 }
@@ -69,15 +71,10 @@ export default function ShopTestPage() {
     return { ...k, money: k.money - boot.price, currentBoot: stacking ? { ...boot, matches: k.currentBoot.matches + boot.matches } : { ...boot } };
   });
   const buyItem = (item: OwnedItem) => setCareer((k) => {
-    const base = item.baseId ?? item.id;
-    const owned = k.ownedItems.find((o) => (o.baseId ?? o.id) === base);
-    const ownedLevel = owned ? (owned.level ?? LIFESTYLE_ALL_LEVELS.find((l) => l.id === owned.id)?.level ?? 0) : 0;
-    if (k.money < item.price) return k;
-    if (owned && !isWornOut(owned) && (item.level ?? 0) <= ownedLevel && ownedLevel > 0) return k;
-    if (owned && !isWornOut(owned) && owned.id === item.id) return k;
+    if (k.money < item.price || ownsAsGood(mineOf(k.ownedItems, item.baseId ?? item.id), item)) return k;
     return {
       ...k, money: k.money - item.price,
-      ownedItems: [...k.ownedItems.filter((o) => (o.baseId ?? o.id) !== base), freshItem(item)],
+      ownedItems: afterBuying(k.ownedItems, freshItem(item)),
       happiness: Math.min(100, k.happiness + Math.floor(item.lifestyleValue / 3)),
     };
   });

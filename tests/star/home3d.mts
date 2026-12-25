@@ -246,6 +246,7 @@ check(homeStuffOf({ ownedItems: [] } as unknown as CareerState).cans === 0, "not
     set: () => true,
   });
   (globalThis as any).document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx2d, style: {} }) };
+  (globalThis as any).Image = class { src = ""; onload: unknown = null; }; // (a painting's picture: never arrives here)
   const THREE: any = await import("three");
   const { mergeGeometries }: any = await import("three/examples/jsm/utils/BufferGeometryUtils.js");
   const { Reflector }: any = await import("three/examples/jsm/objects/Reflector.js");
@@ -350,6 +351,53 @@ check(homeStuffOf({ ownedItems: [] } as unknown as CareerState).cans === 0, "not
     const room = buildRoom(env("medium"), inp, id);
     check(stats(room.group).tris > 1000, `${t} ${id}: the room is furnished (${stats(room.group).tris} triangles)`);
     room.dispose();
+  }
+  // everything won on the Star Pass, in every home as it is played (homes.ts LIVING_ROOMS): the glass trophy wall, the
+  // plaque over it and the Golden Set fit under the ceiling and never block a door or the way to the cabinet
+  {
+    const { passItem, PASS_THINGS } = await import("../../lib/star/passThings");
+    const { settledArrival } = await import("../../lib/star/three3d/followCam");
+    const won = { ...career, ownedItems: [...career.ownedItems, ...Object.keys(PASS_THINGS).map((x) => passItem(x)!)] } as CareerState;
+    const stuff = homeStuffOf(won);
+    check(stuff.trophyWall && stuff.plaque && stuff.goldenSet && stuff.jet, "the Star Pass's trophy pieces and jet are in the house");
+    for (const t of HOME_TIERS) {
+      const rs = roomsFor(t, "new", true, { jet: true });
+      if (t === "house" || t === "villa") check(rs.includes("gardenTerrace"), `${t}: a jet of yours has its lawn`);
+      let cabinets = 0;
+      for (const id of rs) {
+        const inp = { tier: t, rooms: rs, kits: kit, slots: cabinetSlots(won, cabinetSize(t)), cars: carsOnDrive(won, 4), boots: bootChoices(won), casual: CASUAL_SETS, stuff };
+        const room = buildRoom(env("medium"), inp, id);
+        if (room.plan.spots.includes("cabinet")) {
+          cabinets++;
+          // (the thin parts only: a light's glow may reach past the ceiling)
+          let top = 0;
+          room.group.updateMatrixWorld(true);
+          room.group.traverse((o: any) => { if (o.isMesh && o.geometry?.type === "ExtrudeGeometry") { o.geometry.computeBoundingBox(); top = Math.max(top, o.geometry.boundingBox.max.y + o.position.y); } });
+          const ceiling = roomPlan(t, id, rs).h;
+          check(top > 1.6 && top < ceiling - 0.02, `${t} ${id}: the plaque hangs under the ceiling (${top.toFixed(2)} of ${ceiling} m)`);
+        }
+        const grid = buildGrid(-room.w2, room.w2, -room.d2, room.d2, 0.2, (x: number, z: number) => roomFree(room, x, z));
+        // (where you stand as you walk in: the game's own spot, nudged off a chair or a car beside the door as it does)
+        const free = (x: number, z: number) => roomFree(room, x, z);
+        const nudged = (q: { x: number; z: number }) => {
+          for (let r = 0; r <= 0.5; r += 0.1) for (let k = 0; k < 12; k++) { const x = q.x + Math.cos(k * Math.PI / 6) * r, z = q.z + Math.sin(k * Math.PI / 6) * r; if (free(x, z)) return { x, z }; }
+          return null;
+        };
+        const ins = room.doors.map((d) => ({ d, a: [2.6, 2.3, 2.0].map((n) => arrivalAt(d, n)).find((q) => free(q.x, q.z)) ?? settledArrival(d, free) ?? nudged(arrivalAt(d, 1.5)) }))
+          .filter((q): q is typeof q & { a: { x: number; z: number } } => { check(!!q.a, `${t} ${id} with every prize: room to stand by the ${q.d.to} door`); return !!q.a; });
+        const from = ins[0]?.a ?? room.start;
+        const goals: [string, [number, number]][] = [
+          ...ins.slice(1).map(({ d, a }) => [`the ${d.to} door`, [a.x, a.z]] as [string, [number, number]]),
+          ...room.plan.spots.map((sp) => [`the ${sp}`, room.standFor(sp, [from.x, from.z]).at] as [string, [number, number]]),
+        ];
+        for (const [what, at] of goals) {
+          const way = findPath(grid, [from.x, from.z], at), end = way?.[way.length - 1];
+          check(!!way && !!end && Math.hypot(end[0] - at[0], end[1] - at[1]) < 0.45, `${t} ${id} with every prize: a walkable path to ${what}`);
+        }
+        room.dispose();
+      }
+      check(cabinets === 1, `${t}: the prizes stand in the one room with the cabinet (${cabinets})`);
+    }
   }
   // the room camera: the boom stops at the wall along its own line, never through it
   const { roomCamBoom, ROOM_CAM, openCamYaw } = await import("../../lib/star/home3d/scene");

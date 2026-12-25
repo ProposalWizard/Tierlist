@@ -31,6 +31,7 @@ import {
 import { viewCanvas } from "./textures";
 import { floorShade } from "./bakeShade";
 import { homeGymOf } from "../gym/homeGym";
+import { boughtPainting, boughtThings } from "./boughtThings";
 
 export interface RoomFx { on?: (v: boolean) => void; tick?: (dt: number) => void }
 export interface GuestPlan { obj: string; slot?: string }
@@ -445,20 +446,29 @@ export function buildStudio(c: Ctx, h: LivingHooks) {
   const sofaObj = sofaSeats(c, "sofa", 2.0, sx, sz, Math.PI / 2);
   X.things.push(sofaObj);
   F.put("cabinetTelevision", W2 - 0.26, sz, -Math.PI / 2, { s: 0.8 });
-  F.put("televisionModern", W2 - 0.26, sz, -Math.PI / 2, { y: 0.5, s: 0.72, solid: false });
-  tvScreen(c, "tv", W2 - 0.26 - 0.1, 0.5 + 0.36, sz, 0.86, 0.46, -Math.PI / 2);
+  if (c.stuff.tv) {
+    // the TV you bought: a big one on the wall over the unit
+    k.box(0.05, 0.72, 1.27, k.mat("#0c0d10", { roughness: 0.25, metalness: 0.4 }), W2 - 0.045, 1.32, sz);
+    k.plane(1.23, 0.68, k.mat("#000000", { emissive: "#1e3a5c", emissiveIntensity: 0.6, roughness: 0.2 }), W2 - 0.072, 1.32, sz, 0, -Math.PI / 2);
+    tvScreen(c, "tv", W2 - 0.077, 1.32, sz, 1.21, 0.67, -Math.PI / 2);
+  } else {
+    F.put("televisionModern", W2 - 0.26, sz, -Math.PI / 2, { y: 0.5, s: 0.72, solid: false });
+    tvScreen(c, "tv", W2 - 0.26 - 0.1, 0.5 + 0.36, sz, 0.86, 0.46, -Math.PI / 2);
+  }
   X.things.push(tvObject({ id: "tv", at: [W2 - 0.3, sz], via: "sofa", lines: ["The weekend's highlights are on."] }));
   F.put("tableCoffee", 0.55, sz, Math.PI / 2, { s: 0.8, tint: { wood: c.wood } });
   F.put("rugRounded", 0.35, sz, Math.PI / 2, { s: 0.85, solid: false, tint: { carpet: "#7d6a58" } });
   standLamp(c, sx - 0.55, sz - 1.25, null);
-  F.put("speakerSmall", W2 - 0.25, sz + 0.95, -Math.PI / 2);
+  boughtThings(c, { x: W2 - 0.24, z: sz, facing: -Math.PI / 2, top: 0.496, speakers: 0.86, console: c.stuff.tv ? { at: 0.1 } : { at: 0.58, upright: true }, pc: { at: 1.2, floor: true } },
+    { x: 0.55, z: sz, top: 0.368, toSofa: -Math.PI / 2 });
   smallPlant(c, W2 - 0.25, 0.5, sz - 0.55);
   // the west wall: a low shelf of books and plants under the window, a tall plant
   filledShelf(c, -W2 + 0.27, 1.75, Math.PI / 2, true);
   kitPlant(c, -W2 + 0.35, 0.65);
   kitPlant(c, W2 - 0.4, D2 - 0.4, 0.9);
   F.put("coatRackStanding", 0.25 + 0.0, D2 - 0.35, Math.PI, {});
-  artPiece(c, W2 - 0.03, 1.6, D2 - 0.9, -Math.PI / 2, 0.7, 0.9, 7);
+  if (c.stuff.art) boughtPainting(c, W2 - 0.02, 1.6, D2 - 0.86, -Math.PI / 2, 0.66, 0.88);
+  else artPiece(c, W2 - 0.03, 1.6, D2 - 0.9, -Math.PI / 2, 0.7, 0.9, 7);
   X.guests.push({ obj: "sofa", slot: "s0" });
   // the workout corner between the bed's foot and the sofa (lib/star/gym/homeGym.ts: the starter's gym)
   homeGymCorner(c, 0.6, -1.0, true, [0.3, -1.0], [0.3, 2.0]);
@@ -663,6 +673,8 @@ export function buildBedroom(c: Ctx, h: LivingHooks) {
   smallPlant(c, dx, 0.77, 0.5);
   F.put("books", dx, 1.0, 0.3, { y: 0.77, solid: false });
   if (!hasWard) { framedShirt(k, env, inp.kits.home, "", c.woodM, -W2 + 0.04, 1.65, 0.4, Math.PI / 2); filledShelf(c, -W2 + 0.27, -0.9, Math.PI / 2); }
+  // (the flat's and the penthouse's lounge has its cabinet where the other homes hang art, so your painting hangs here)
+  else if (c.stuff.art) boughtPainting(c, W2 - 0.02, 1.6, 0.4, -Math.PI / 2, 0.75, 1.0);
   else artPiece(c, W2 - 0.03, 1.6, 0.4, -Math.PI / 2, 0.8, 1.0, 9);
   if (R.chandelier) chandelier(k, metalM, H, bx, bz + 1.2);
   // the flat and the penthouse: the workout corner by the bed's foot (gym/homeGym.ts; the bigger homes have a gym room)
@@ -748,7 +760,7 @@ export function buildPoolTerrace(c: Ctx, _h: LivingHooks) {
   const { THREE } = k;
   const shell = shellOf(k, env, R, plan, [], { ceiling: false, open: ["s", "e", "w"], parapet: { h: 1.0, from: 0, glass: true } });
   skyDome(k, "#5f9fd8", "#cfe2ef");
-  const seaM = new THREE.MeshBasicMaterial({ map: k.tex(viewCanvas(R.view === "grounds" ? "grounds" : "sea", { open: true })), fog: false, userData: { daylight: "view" } });
+  const seaM = new THREE.MeshBasicMaterial({ map: k.tex(viewCanvas(R.view === "grounds" ? "grounds" : "sea", { open: true })), transparent: R.view === "grounds", fog: false, userData: { daylight: "view" } });
   for (const [x, z, ry] of [[0, D2 + 9, Math.PI], [W2 + 9, 0, -Math.PI / 2], [-W2 - 9, 0, Math.PI / 2]] as [number, number, number][]) k.plane(26, 12, seaM, x, 3.2, z, 0, ry);
   // the pool (water, its stone edge, steps, lights)
   const pw = Math.min(6.0, plan.w - 3.0), pd = Math.min(3.4, plan.d - 3.6), pcx = -0.4, pcz = 0.6;
@@ -824,10 +836,8 @@ export function buildLivingLounge(c: Ctx, h: LivingHooks) {
   k.box(0.06, tvH, tvW, k.mat("#0c0d10", { roughness: 0.25, metalness: 0.4 }), -W2 + 0.08, 1.35, 0);
   k.plane(tvW - 0.06, tvH - 0.06, k.mat("#000000", { emissive: "#1e3a5c", emissiveIntensity: 0.6, roughness: 0.2 }), -W2 + 0.115, 1.35, 0, 0, Math.PI / 2);
   tvScreen(c, "tv", -W2 + 0.12, 1.35, 0, tvW - 0.08, tvH - 0.08, Math.PI / 2);
-  if (stuff.console) k.box(0.3, 0.07, 0.38, k.mat("#e8e8ea", { roughness: 0.4 }), -W2 + 0.22, 0.485, 0.6);
   c.solids.push([-W2, -W2 + 0.45, -1.12, 1.12]);
-  for (const s of [-1, 1]) F.put("speaker", -W2 + 0.22, s * 1.35, Math.PI / 2, { s: 0.9 });
-  smallPlant(c, -W2 + 0.22, 0.45, -0.7);
+  if (!stuff.pc) smallPlant(c, -W2 + 0.22, 0.45, -0.7); // (the gaming PC stands there once you have one)
   F.put("books", -W2 + 0.22, -0.35, Math.PI / 2, { y: 0.45, solid: false });
   framedShirt(k, env, inp.kits.home, "", c.woodM, -W2 + 0.04, 1.75, -2.0, Math.PI / 2);
   framedShirt(k, env, inp.kits.away, "", c.woodM, -W2 + 0.04, 1.75, 2.0, Math.PI / 2);
@@ -839,6 +849,8 @@ export function buildLivingLounge(c: Ctx, h: LivingHooks) {
   const cushM = k.mat(inp.kits.home.shirt, { roughness: 0.95 });
   for (const dz of [-0.62, 0.62]) { const cu = k.box(0.14, 0.36, 0.38, cushM, sx + 0.06, 0.66, sz + dz, { cast: true }); cu.rotation.z = -0.22; }
   F.put("tableCoffeeGlass", sx - 1.15, sz, Math.PI / 2, { s: 0.85 });
+  boughtThings(c, { x: -W2 + 0.22, z: 0, facing: Math.PI / 2, top: 0.45, speakers: 1.33, console: { at: -0.5 }, pc: { at: 0.96 } },
+    { x: sx - 1.15, z: sz, top: 0.391, toSofa: Math.PI / 2 });
   F.put("rugRounded", sx - 0.9, sz, Math.PI / 2, { s: 1.0, solid: false, tint: { carpet: R.tier === "estate" ? "#6b2a2a" : R.tier === "villa" ? "#c9b48e" : "#7d6a58" } });
   for (const s of [-1, 1]) { const tz = sz + s * 1.45; F.put("cabinetBedDrawerTable", sx + 0.1, tz, -Math.PI / 2); tableLamp(c, sx + 0.1, 0.53, tz, s > 0); }
   // the stocked fridge in the north-west corner
@@ -846,7 +858,8 @@ export function buildLivingLounge(c: Ctx, h: LivingHooks) {
   // the north wall: your art (no cabinet), a shelf of books, a floor lamp
   if (!hasCab) {
     const cinema = plan.doors.some((d) => d.to === "cinema");
-    artPiece(c, cinema ? 0 : 0.6, 1.65, -D2 + 0.03, 0, cinema ? 1.0 : 1.4, cinema ? 0.75 : 0.9, stuff.art ? 2 : 17);
+    if (stuff.art) boughtPainting(c, cinema ? 0 : 0.6, 1.68, -D2 + 0.02, 0, cinema ? 0.75 : 0.9, cinema ? 1.0 : 1.2);
+    else artPiece(c, cinema ? 0 : 0.6, 1.65, -D2 + 0.03, 0, cinema ? 1.0 : 1.4, cinema ? 0.75 : 0.9, 17);
   }
   standLamp(c, W2 - 0.45, -D2 + 0.45, -Math.PI / 2);
   // a reading chair and a tall plant in the south-west, a shelf on the east wall

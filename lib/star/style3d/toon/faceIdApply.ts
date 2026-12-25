@@ -11,6 +11,7 @@
  * Returns false (nothing changed) on a head with no measured face. Only for people seen up
  * close (cut scenes, portraits): a far crowd keeps the painted head and pays nothing.
  */
+import { setAgeBody } from "../../people/ageBody";
 import type * as THREE from "three";
 import { setTattoos } from "./tattooInk";
 import type { Person3D } from "../../people3d";
@@ -114,6 +115,7 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
   const lm = TOON_FACE_FILE_LANDMARKS[p.meta.file ?? ""] ?? TOON_FACE_LANDMARKS[p.toonHead];
   const u = p.u as Record<string, { value: any }>; // eslint-disable-line @typescript-eslint/no-explicit-any
   if (!lm || !u.uFiLm1) return false;
+  setAgeBody(p, f.ageLook?.body ?? null);
   if (!opts.noMould && !opts.light) {
     // a lean build on the broad-jaw or round-face head file starts by taking that file's own puff off
     // (HEAD_LEAN); the fuller builds keep it. At full strength on the re-shaped heads (the face types go
@@ -122,6 +124,8 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
     const shape: FaceShape = { ...f.shape };
     // (your own face is drawn for the very head you chose: nothing is taken off it)
     if (lean && !opts.exact) for (const [key, v] of Object.entries(lean) as [keyof FaceShape, number][]) shape[key] = (shape[key] ?? 0) + v * (1 - keep);
+    // (a suit head's collar stands high round the file's own neck: a thicker one came through it, a thinner one left a gap)
+    if (/^m/.test(p.toonHead)) shape.neckW = 0;
     // (the suit heads' mouths sit right under the nose: a long nose came down on the lip)
     if (MOUTH_DROP[p.toonHead] && (shape.noseLen ?? 0) > 0) shape.noseLen = shape.noseLen! * 0.3;
     applyToonFaceShapeRaw(T, p, shape, TOON_SHAPE_HEADS.includes(p.toonHead) ? 1 / 0.6 : 1);
@@ -153,7 +157,9 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
   u.uFiBrowB.value.set(f.browLen, f.browGap, f.browTaper, f.browPeak);
   // (a toon head is about 1.3 times a real one: the lips drawn to its scale)
   u.uFiMouth.value.set(mouthW, f.lipUp * LIP_SCALE, f.lipLow * LIP_SCALE, f.lipTone);
-  u.uFiMarks.value.set(f.freckles, f.age, f.blush, f.mole);
+  // (below nought: how young he still is, for softer shades)
+  u.uFiMarks.value.set(f.freckles, f.age > 0.005 ? f.age : -(f.ageLook?.young ?? 0), f.blush, f.mole);
+  if (u.uFiGrey) (u.uFiGrey as { value: unknown }).value = f.temple ?? 0;
   u.uFiMole.value.set(f.moleX, f.moleY, f.mouthDy - (f.beardStyle === "none" || f.beardStyle === "stubble" ? MOUTH_DROP[p.toonHead] ?? 0 : 0), f.browDensity);
   u.uFiIris.value = new T.Color(f.iris);
   u.uFiLip.value = new T.Color(f.lip);

@@ -13,9 +13,10 @@ import { pitchFont } from "@/components/star/ui/pitchFont";
 import "@/components/star/ui/pitchLook.css";
 import "@/components/star/ui/flat.css";
 import "@/components/star/ui/glassLook.css";
-import { freshItem, isWornOut } from "@/lib/star/fame";
+import { freshItem } from "@/lib/star/fame";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { setToonYou, yourToonBody, yourToonHead } from "@/lib/star/style3d/toon/bodies";
+import { setBallCard } from "@/lib/star/ballDesign";
 import { yourHairLook3d, hairLookKey, withHairStarted, applyMirror } from "@/lib/star/barber";
 import { skinToneHex, hairColourHex } from "@/lib/star/playerIdentity";
 import type { CareerState, StarPhase, StarPlayer, MatchStats, Skills, Boot, OwnedItem, Horse, Fixture, GoalReplay, FarewellRecord } from "@/lib/star/types";
@@ -139,7 +140,7 @@ import { ACHIEVEMENTS } from "@/lib/star/achievements";
 import EnergyBackToast from "@/components/star/EnergyBackToast";
 import PointerTour from "@/components/star/PointerTour";
 import ManagerChat from "@/components/star/ManagerChat";
-import { signingNews, newsForMatch, rivalNews, type BreakingNews as News } from "@/lib/star/breakingNews";
+import { signingNews, newsForMatch, rivalNews, caughtNews, type BreakingNews as News } from "@/lib/star/breakingNews";
 import { setPieceTalkDue, markSetPieceTold } from "@/lib/star/setPieceTalk";
 import { welcomeTour, LEAGUE_TOUR, leagueTour, FIRST_GAME_TOUR, shopTour, HELP_TOURS, TRAINING_TOUR, LEVEL_TOUR, ONE_MORE_DRILL_TOUR, bossTour, BOSS_MEETING_TOUR, relationsTour, PHONE_TOUR, REACTIONS_TOUR, stepTour, trainingDayTour, STORY_SHOP_TOUR, type HelpScreen, type TourStep } from "@/lib/star/tours";
 import { computeStarRating, growthMultiplier } from "@/lib/star/rating";
@@ -157,7 +158,7 @@ import { reportBlankScreen } from "@/lib/star/blankScreen";
 import SwipeBack from "@/components/star/SwipeBack";
 import SwipePages from "@/components/star/SwipePages";
 import HomeHub, { daysToNext } from "@/components/star/HomeHub";
-import TopHud, { type HudScreen } from "@/components/star/ui/TopHud";
+import TopHud, { StarPassSheet, type HudScreen } from "@/components/star/ui/TopHud";
 import GameBar from "@/components/star/ui/GameBar";
 import { PHONE_SEEN_EVENT, phoneUnreadCount } from "@/lib/star/phoneUnread";
 import StatsTabs from "@/components/star/StatsTabs";
@@ -200,7 +201,7 @@ import { titleScreenSkipped } from "@/lib/star/menu/titleSkip";
 import StoreLanding from "@/components/star/shop2d/StoreLanding";
 import { useShopLook } from "@/lib/star/shopLook";
 import { addCoins } from "@/lib/star/store/career";
-import { LIFESTYLE_ALL_LEVELS, KIB_CANS, kibCanPrice, kibCanEffectLabel, type KibCan } from "@/lib/star/shopData";
+import { ownsAsGood, mineOf, afterBuying, KIB_CANS, kibCanPrice, kibCanEffectLabel, type KibCan } from "@/lib/star/shopData";
 
 /** The dashboard KIB Cans card's own accent per tier — the same colour as
  *  the can's real photo (see shopData.ts's `color`), as a hex value rather
@@ -228,7 +229,7 @@ import {
 } from "@/lib/star/clubPowers";
 import { investInfluence, type GoverningBody } from "@/lib/star/governingBodies";
 import { proposeRuleChangeVote, resolveRuleChangeVote, canOverruleRuleVote, type RuleChangeProposal, type RuleBook } from "@/lib/star/ruleBook";
-import { bribeVote, rollCaught, applyGettingCaught, blackMarketPrice, LAWYER_FEE } from "@/lib/star/corruption";
+import { bribeVote, rollCaught, applyGettingCaught, consequenceFor, blackMarketPrice, LAWYER_FEE } from "@/lib/star/corruption";
 import { forceClubIntoPremierLeague } from "@/lib/star/forcedMovement";
 import {
   proposeBodyPresidencyVote, resolveBodyPresidencyVote, canOverrulePresidencyVote,
@@ -362,7 +363,7 @@ const CaptainInOffice = lazyScreen(() => import("@/components/star/ManagerMoment
 /** Background download order, most likely next first (the match's team
  *  sheets, the week, settings), the rare and the 3D rooms last. */
 const LAZY_PRELOAD = [
-  VersusScreen, MatchWeek, LineupIntro, SettingsScreen, LadderScreen, MediaFeed, PressConference,
+  VersusScreen, MatchWeek, LineupIntro, StarPassSheet, SettingsScreen, LadderScreen, MediaFeed, PressConference,
   TrainingLevelSelect, TrainingMinigame, TrainingPitchScreen, CupDrawReveal, KnockoutRoundup, PlayOffRoundup,
   DeadlineDayRoundup, SeasonAwardsScreen, SeasonAwardsNight, SeasonReel, BallonDor, BallonDorNight, PotmWinModal, DilemmaModal,
   MenuShop, ShowroomShop, Shop, CareerStore, AchievementsScreen, TrophiesScreen, ReputationScreen, SponsorsScreen,
@@ -1471,6 +1472,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const yourHairLook = career && yourHead3d ? yourHairLook3d(career, yourHead3d) : undefined;
   const yourHairKey = yourHairLook ? hairLookKey(yourHairLook) : "";
   useEffect(() => { setToonYou({ hairLook: yourHairLook }); }, [yourHairKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // the match ball you use (a Star Pass reward): set while drawing, so a screen's own ball is right on its first frame
+  setBallCard(career?.equippedRewards?.ball);
   // an old save (or a new career): its hair and beard start growing from now, looking exactly as before
   const hairUnstarted = !!career && !career.hair;
   useEffect(() => { if (hairUnstarted) setCareer(c => (c && !c.hair ? withHairStarted(c, yourToonHead(c.player)) : c)); }, [hairUnstarted]);
@@ -3286,19 +3289,17 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     // You can own each item once — but a WORN-OUT one can be bought again,
     // which replaces it (fame.ts). Owning it raises fame through fameOf(),
     // not by adding to earned fame, so it disappears again if it breaks.
-    // Levels (27 Sep 2026): you own one level of each item. Buying a higher
-    // level replaces the one you have; the same or a lower level is only for
-    // replacing a worn-out one.
+    // One of each (Harry, 28 Nov 2026): the shop sells one of each thing. A
+    // career from before may own a cheaper level of the old list: the new one
+    // replaces it. Something as good or better blocks the sale (ownsAsGood).
+    // (A Star Pass prize of the same kind counts as yours, and stays beside what you buy: mineOf, afterBuying.)
     const base = item.baseId ?? item.id;
-    const owned = career?.ownedItems.find((o) => (o.baseId ?? o.id) === base);
-    const ownedLevel = owned ? (owned.level ?? LIFESTYLE_ALL_LEVELS.find((l) => l.id === owned.id)?.level ?? 0) : 0;
     if (!career || career.money < item.price) return;
-    if (owned && !isWornOut(owned) && (item.level ?? 0) <= ownedLevel && ownedLevel > 0) return;
-    if (owned && !isWornOut(owned) && owned.id === item.id) return;
+    if (ownsAsGood(mineOf(career.ownedItems, base), item)) return;
     const bought: CareerState = {
       ...career,
       money: career.money - item.price,
-      ownedItems: [...career.ownedItems.filter((o) => (o.baseId ?? o.id) !== base), freshItem(item)],
+      ownedItems: afterBuying(career.ownedItems, freshItem(item)),
       happiness: Math.min(100, career.happiness + Math.floor(item.lifestyleValue / 3)),
     };
     // Unlock chain: buying the phone opens the Phone button, and takes you
@@ -3670,13 +3671,14 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       const caughtRng = mulberry32(career.season * 61001 + career.week * 907 + bribe.amount);
       if (rollCaught("bribery", bribe.useLawyers, caughtRng)) {
         workingCareer = applyGettingCaught(workingCareer, "bribery", bribe.amount, "Caught bribing a governing-body vote");
+        pushNews(caughtNews(career, "bribe", consequenceFor("bribery", bribe.amount)));
       }
     }
     setCareer(workingCareer);
     setPendingVote({ kind: "ruleChange", proposal });
     setPhase("vote-ceremony");
     return { ok: true };
-  }, [career]);
+  }, [career, pushNews]);
 
   // ── Phase 7 of STAR_POWER_POLITICS.md — club facilities ─────────────────
   const handleRenameStadium = useCallback((club: string, name: string) => {
@@ -3739,10 +3741,14 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     const rng = mulberry32(career.season * 33301 + career.week * 419 + boot.id.length);
     if (rollCaught("blackMarket", useLawyers, rng)) {
       next = applyGettingCaught(next, "blackMarket", price, `Caught buying banned boots (${boot.name})`);
+      const news = caughtNews(career, "boots", consequenceFor("blackMarket", price));
+      pushNews(news);
+      setCareer(next);
+      return { ok: true, caught: news.line };
     }
     setCareer(next);
     return { ok: true };
-  }, [career]);
+  }, [career, pushNews]);
 
   const handleOpenRelationshipGame = useCallback((kind: RelationshipKind) => {
     setRelationshipGameKind(kind);

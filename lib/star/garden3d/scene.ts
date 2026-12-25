@@ -75,6 +75,7 @@ import { ViewCam, findHeadBone, headWorld, loadViewMode, showBody, type ViewMode
 import { editCamera, editFov, makeLightEditor, type WalkSceneEdit } from "../sceneEdits/walkEdit";
 import type { RecGarden } from "./rec";
 import { cullSkinned } from "../three3d/cullPeople";
+import { parkedCar } from "../three3d/parkedCar";
 import {
   gravelCanvas, pavingCanvas, strawCanvas, boardsCanvas, skyCanvas, countCanvas, glowCanvas,
   lawnCanvasSoft, meadowCanvas, brickCanvas, hedgeCanvas, stripeCanvas, slateCanvas,
@@ -101,7 +102,9 @@ export interface GardenData {
   horse: { name: string } | null;
   trophies: GardenTrophy[];
   /** The cars you own: their 3D model files (the shop's own). */
-  cars: string[];
+  /** Your cars in the parking bays, the grandest first: the house's own (home3d/outfits.ts carsOnDrive).
+   *  `length`: metres. `paint`: a car you won, in its own colour. */
+  cars: { id: string; url: string; length: number; paint?: string }[];
   sky: GardenSky;
   /** The team-mates on the bench: their shirt numbers. */
   mates: number[];
@@ -293,7 +296,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
 
   // ── Renderer ──
   const { RoomEnvironment }: any = await import("three/examples/jsm/environments/RoomEnvironment.js");
-  const { mergeGeometries }: any = await import("three/examples/jsm/utils/BufferGeometryUtils.js");
+  const { mergeGeometries, toCreasedNormals }: any = await import("three/examples/jsm/utils/BufferGeometryUtils.js");
   // ONE renderer for every 3D place (three3d/perf.ts): garden → shop → garden
   // keeps the same WebGL context and its compiled shaders (Mikey's video, 12 Oct:
   // 1.5-1.7 s freezes coming back into the garden were a new context + every shader again)
@@ -1687,11 +1690,11 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   for (let k = 0; k <= bays.length; k++) flat(0.08, 5.4, lineM, bays[0] - 1.5 + k * 3, PARK.z0 + 3.6, 0.02);
   const carGroups: any[] = [];
   let shadowDirty = true;
-  data.cars.slice(0, 3).forEach((url, i) => {
-    load(url).then((g: any) => {
+  data.cars.slice(0, 3).forEach((car, i) => {
+    load(car.url).then((g: any) => {
       if (disposed) return;
-      const c = g.scene;
-      c.rotation.y = Math.PI / 2;
+      const c = parkedCar(THREE, g.scene, car, { creased: toCreasedNormals }); // (you can have two of one kind: one bought, one won)
+      c.rotation.y = Math.PI / 2; // nose to the garden
       c.position.set(bays[i], 0, PARK.z0 + 3.6);
       // (no cast shadow: a soft one under it instead, because far off the car
       // is drawn as a picture and would drop out of the sun's shadow)

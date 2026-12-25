@@ -66,7 +66,7 @@ export function footOf(m: { as: string; kind: string; hard: number }, side: Side
 /** `ease`: a nudge for one kick whose picture is harder or kinder than most (+ kinder), in the same units as `hard`. */
 export function footFor(as: Who, side: Side, hard: number, ease = 0): Foot {
   const h = Math.max(0, Math.min(1, hard - ease));
-  if (as === "marv" && side === "left") return { side, bad: 0, swingDeg: 0, periodS: 1, wobble: 0, under: 0, help: h <= 0 ? 1 : lerp(0.97, 0.6, h * 2), knock: false, best: true, cy: LOW, skills: { power: 98, technique: 99 }, keeper: Math.round(lerp(5, 60, h * 1.6)) };
+  if (as === "marv" && side === "left") return { side, bad: 0, swingDeg: 0, periodS: 1, wobble: 0, under: 0, help: h <= 0 ? 1 : lerp(0.97, 0.6, h * 2), knock: false, best: true, cy: LOW, skills: { power: 98, technique: 99 }, keeper: Math.round(lerp(0, 60, h * 1.6)) };
   const wild = as !== "ellis" && !(as === "you" && side === "right"); // the foot that has to be learned
   const keeper = Math.round(lerp(25, 65, h));
   if (!wild) return { side, bad: h * 0.1, swingDeg: as === "ellis" ? 0 : h, periodS: 1.5, wobble: 0.02 * h, under: 0, help: HELP(h), knock: false, best: false, cy: LOW, skills: as === "ellis" ? { power: 62, technique: 84 } : { power: 70, technique: 78 }, keeper };
@@ -101,11 +101,23 @@ export function meetAt(f: Foot, tap: { cx: number; cy: number }, r: number): { c
   const d = Math.hypot(cx, cy);
   return d > 0.98 ? { cx: (cx / d) * 0.98, cy: (cy / d) * 0.98 } : { cx, cy };
 }
-/** What the arrow settles on: just inside either post, or the number you were told to hit. The kick that cannot miss (`away`: where the keeper is) goes where he isn't. */
-export function goodSpots(posts: [number, number], o: { number?: number; away?: number } = {}): number[] {
-  if (o.number) return [numberAt(o.number, posts).x];
-  const two = [posts[0] + 0.7, posts[1] - 0.7];
-  return o.away === undefined ? two : [Math.abs(two[0] - o.away) > Math.abs(two[1] - o.away) ? two[0] : two[1]];
+/** Where a good foot sends it (pitch metres along the goal line), from where you pointed. Straight back is straight at what the picture shows: an aim already inside the goal and clear of the keeper is left alone, and one that is not moves only as far as it must. */
+export type Spots = (at: number) => number;
+/** How far from the keeper is clear of him, metres: his dive is about this. The kick that cannot miss only has to go past a man who stands still. */
+const CLEAR = 3.4, STILL = 1.4;
+export function goodSpots(posts: [number, number], o: { number?: number; away?: number; sure?: boolean; still?: boolean } = {}): Spots {
+  const far = o.still ? STILL : o.sure ? 4.4 : CLEAR, room = 1.6;
+  if (o.number) { const x = numberAt(o.number, posts).x; return () => x; }
+  const lo = posts[0] + 0.7, hi = posts[1] - 0.7;
+  return (at) => {
+    const x = Math.max(lo, Math.min(hi, at));
+    if (o.away === undefined || Math.abs(x - o.away) >= far) return x;
+    const l = Math.max(lo, o.away - far), r = Math.min(hi, o.away + far);
+    // a side with no room beside him is no side at all
+    const okL = o.away - l >= room, okR = r - o.away >= room;
+    if (okL !== okR) return okL ? l : r;
+    return Math.abs(x - l) < Math.abs(x - r) ? l : r;
+  };
 }
 /** The painted numbers: 1 2 3 4 along the top, 5 6 7 8 along the bottom. The middle of one, and half its size. */
 export function numberAt(n: number, posts: [number, number], high = 2.44): { x: number; z: number; hw: number; hh: number } {
@@ -117,10 +129,10 @@ export function numberAt(n: number, posts: [number, number], high = 2.44): { x: 
  * How far to turn the kick, degrees, from where YOUR arrow points (before any help) to where a good foot puts it. A
  * wild aim is nowhere near a good spot and is left alone: that is where you meant it. `best` reaches from anywhere.
  */
-export function helpTurn(f: Foot, ball: { x: number; y: number }, dir: { x: number; y: number }, spots: number[]): number {
+export function helpTurn(f: Foot, ball: { x: number; y: number }, dir: { x: number; y: number }, spots: Spots): number {
   if (!(f.help > 0) || dir.y >= -0.05) return 0;
   const at = ball.x + dir.x * (ball.y / -dir.y);
-  const want = spots.reduce((p, q) => (Math.abs(at - q) < Math.abs(at - p) ? q : p));
+  const want = spots(at);
   if (Math.abs(at - want) > (f.help >= 1 ? 40 : 5)) return 0;
   const a0 = Math.atan2(at - ball.x, ball.y), a1 = Math.atan2(want - ball.x, ball.y);
   return (((a1 - a0) * 180) / Math.PI) * f.help;

@@ -18,11 +18,12 @@ import { TalkRig, type TalkCue } from "../life/talkRig";
 import type { TalkPlace } from "../life/talkCamera";
 import { feelingOf, reactionTo, type FaceName, type TalkFeel } from "../life/talkFeel";
 import type { StoryScene } from "./types";
-import { castMember } from "./cast";
+import { castMember, easy } from "./cast";
 import { blocking, lengthOf, restOf, wayOut, wayRound, type Stand } from "./blocking";
 import { beside, far, setFor, sideOf, spotOf, step, towards, turn, wayTo, type Seat, type Spot, type StorySet } from "./marks";
 import { clearOf, inTheWay, type Flat, type Room } from "./room";
-import { StoryCamera, type Ask, type CamSpot } from "./shots";
+import { StoryCamera, fovOf, type Ask, type CamSpot } from "./shots";
+import { headAt } from "../life/talkHeads";
 import { closeShot, holdTracks, STORY_PROPS, type HoldHow } from "../cutscene/storyProps";
 import { thingIn, type ThingHere } from "./things";
 import { notesFor, type SceneNotes, type Show } from "./notes";
@@ -51,6 +52,8 @@ interface Body {
   /** On his way: the points still to come, when he gets there, and what he does then. */
   walk: { from: Vec3; way: Vec3[]; yaw: number | null; end: number; speed: number; gone: boolean; start: number } | null;
   things: string[]; seated: boolean;
+  /** The camera is his eyes: he is not drawn. */
+  hid?: boolean;
   /** What he wears now (0: what he came in), and where each of his other outfits waits (the cast id). */
   on: number; spare: Map<number, string>;
 }
@@ -143,9 +146,9 @@ export class StoryPlace implements Show {
       this.props.set(word, one);
       tracks.push(one.lay, one.hold, one.put);
     });
-    this.cam = new StoryCamera(ids, { side, still: o.still, bounds: this.loc.bounds ?? null });
+    this.cam = new StoryCamera(ids, { side, still: o.still, outside: !this.loc.indoor, bounds: this.loc.bounds ?? null });
     this.cam.on = () => this.here();
-    this.cam.goal = (id) => { const w = this.bodies.get(id)?.walk; return w && !w.gone ? { pos: w.way[w.way.length - 1], yaw: w.yaw ?? wayTo(w.way[w.way.length - 2] ?? w.from, w.way[w.way.length - 1]) } : null; };
+    this.cam.goal = (id) => { const b = this.bodies.get(id), w = b?.walk; if (b && !w && this.t - (this.placed.get(id) ?? -9) < 0.06) return { pos: b.stand.pos, yaw: b.stand.yaw }; return w && !w.gone ? { pos: w.way[w.way.length - 1], yaw: w.yaw ?? wayTo(w.way[w.way.length - 2] ?? w.from, w.way[w.way.length - 1]) } : null; };
     this.cam.gaze = (id) => this.eyes.get(id) ?? null;
     tracks.push(...this.rig.tracks, this.cam.track);
     this.script = {
@@ -192,6 +195,7 @@ export class StoryPlace implements Show {
     if (l.narr) this.rig.cue({ n: ++this.n, kind: "tell", who: "", text: l.text, seconds: secs, feel: null }, t);
     else {
       const f = feelingOf({ text: l.text, feel: (l.face as FaceName | undefined) ?? undefined, how: l.how === "shout" || l.how === "quiet" ? l.how : undefined, before: this.last?.text, seed: this.n });
+      if (!l.face) Object.assign(f, easy(l.who, this.scene.id, f.face, f.amount));
       const heard = l.how === "phone" || l.how === "telly", cue: TalkCue = { n: ++this.n, kind: "say", who: heard ? `(${l.who})` : l.who, text: l.text, seconds: secs, feel: f, first: this.last?.who !== l.who };
       this.rig.cue(cue, t);
       const to = this.is(l.who) ? this.with(l.who) : null;
@@ -231,7 +235,10 @@ export class StoryPlace implements Show {
         if (!body) return;
         const s = spotOf(this.location, body.stand.mark) ?? { pos: body.stand.pos, yaw: body.stand.yaw }, door = wayOut(this.location, s.pos);
         if (body.stand.off) this.put(a, far(door, s.pos) > 6 ? step(s.pos, wayTo(s.pos, door), 4.5) : door, wayTo(door, s.pos));
-        this.go(a, body.stand.mark || s.pos);
+        // (somebody stands there by now: next to them)
+        const others = this.here().filter((x) => x !== a).map((x) => this.rootOf(x).pos);
+        if (others.some((p) => far(p, s.pos) < 0.6)) this.go(a, beside(s as Spot, null, others, sideOf(this.location)).pos, { yaw: s.yaw });
+        else this.go(a, body.stand.mark || s.pos);
         return;
       }
       case "exit": {
@@ -265,7 +272,17 @@ export class StoryPlace implements Show {
     if (!this.dir) return;
     this.rig.tick(t, this.dir);
     this.cam.tick(t, this.dir, w, h);
+    this.throughHisEyes();
     if (this.cam.since !== this.roomAt) { this.roomAt = this.cam.since; this.makeRoom(); }
+  }
+
+  /** What he sees: his own head and shirt are not in it. He is back with the next cut. */
+  private unseen: string | null = null;
+  private throughHisEyes() {
+    const a = this.cam.ask, who = a?.on === "eyes" ? a.who : null;
+    if (who === this.unseen) return;
+    for (const [id, gone] of [[this.unseen, false], [who, true]] as const) { const b = id ? this.bodies.get(id) : null; if (b && !b.stand.off) { b.hid = gone; this.write(b); } }
+    this.unseen = who;
   }
 
   /** On a cut: whoever plays or runs about in this place is clear of the picture and of the people in it (room.ts). */
@@ -289,6 +306,7 @@ export class StoryPlace implements Show {
 
   /** Who is here. */
   here(): string[] { return Array.from(this.bodies.values()).filter((b) => !b.stand.off).map((b) => b.id); }
+  voiceAt(id: string): Vec3 | null { return this.notes.voice?.[id] ?? null; }
   is(id: string): boolean { const b = this.bodies.get(id); return !!b && !b.stand.off; }
   private floor(s: Stand): Vec3 { return s.off ? [s.pos[0], OFF_Y, s.pos[2]] : s.seat === "ground" ? [s.pos[0], s.pos[1] - 0.36, s.pos[2]] : s.pos; }
   /** Where he is now. */
@@ -311,10 +329,12 @@ export class StoryPlace implements Show {
   feel(id: string, face: FaceName, amount = 0.8, seconds = 2) { this.rig.feel(id, face, amount, this.t, seconds); }
 
   /** He is somewhere else at once (do it behind a cut). */
+  /** When somebody was last put somewhere behind a cut: the shot of that cut is framed on where he is now, not where he was. */
+  private readonly placed = new Map<string, number>();
   put(id: string, to: string | Vec3, yaw?: number, seat?: Seat | null) {
     const b = this.bodies.get(id), s = typeof to === "string" ? spotOf(this.location, to) : { pos: to, yaw: yaw ?? b?.stand.yaw ?? 0 };
     if (!b || !s) return;
-    b.walk = null;
+    b.walk = null; this.placed.set(id, this.t);
     b.stand = { pos: [...s.pos] as Vec3, yaw: yaw ?? s.yaw, seat: seat === null ? undefined : seat ?? (s as Spot).seat, off: false, mark: typeof to === "string" ? to : b.stand.mark };
     this.write(b);
     this.sitting(b);
@@ -327,7 +347,7 @@ export class StoryPlace implements Show {
     this.tools.swap?.(id, spare);
     b.spare.delete(n); b.spare.set(b.on, spare); b.on = n;
   }
-  private write(b: Body) { b.at.to = this.floor(b.stand); b.at.yaw = b.stand.yaw; b.move.at = FAR; b.move.gait = "none"; b.turn.at = FAR + 1; }
+  private write(b: Body) { b.at.to = this.floor(b.hid ? { ...b.stand, off: true } : b.stand); b.at.yaw = b.stand.yaw; b.move.at = FAR; b.move.gait = "none"; b.turn.at = FAR + 1; }
   private sitting(b: Body) {
     const on = !!b.stand.seat;
     if (on === b.seated) return;
@@ -359,7 +379,7 @@ export class StoryPlace implements Show {
     const others = Array.from(this.bodies.values()).filter((x) => x !== b && !x.stand.off).map((x) => (x.walk ? x.walk.way[x.walk.way.length - 1] : x.stand.pos));
     if (!o.gone && others.some((p) => far(p, s!.pos) < 0.6)) s = beside(s, from, others, side);
     if (b.seated) { b.stand.seat = undefined; this.sitting(b); }
-    const way = wayRound(this.location, from, s.pos), long = lengthOf(from, way);
+    const way = wayRound(this.location, from, s.pos, undefined, others), long = lengthOf(from, way);
     // at the end: turned to whoever he came to talk to
     const him = !o.gone && o.yaw === undefined ? this.here().filter((x) => x !== id && far(this.rootOf(x).pos, s!.pos) < 2.6)[0] : null;
     const yaw = o.gone ? null : o.yaw ?? (him ? towards(s.pos, this.rootOf(him).pos, s.yaw) : s.yaw);
@@ -447,7 +467,14 @@ export class StoryPlace implements Show {
     if (!b.things.includes(word)) b.things.push(word);
     for (const x of holdTracks(who, word, how ?? p.is.hold, this.t, 1e6, { seated: b.seated, hand, span: p.is.span })) {
       if (x.type === "prop") Object.assign(p.hold, { at: this.t, actor: who, hand, dur: x.dur ?? 0.16 });
-      else if (x.type === "reach") this.arm(b, x.hand, x);
+      else if (x.type === "reach") {
+        // (a telephone goes where his ear is now, however he sits)
+        const ear = (how ?? p.is.hold) === "ear" && this.dir ? headAt(this.dir, who) : null;
+        if (ear) {
+          const r = this.rootOf(who), [dx, dz] = [ear.mid[0] - r.pos[0], ear.mid[2] - r.pos[2]], c = Math.cos((r.yaw * Math.PI) / 180), n = Math.sin((r.yaw * Math.PI) / 180), k = hand === "R" ? -1 : 1;
+          this.arm(b, x.hand, { ...x, target: { actor: who, local: [dx * c - dz * n + 0.115 * k, ear.mid[1] - r.pos[1] - 0.05, dx * n + dz * c + 0.05] } });
+        } else this.arm(b, x.hand, x);
+      }
     }
   }
   /** One arm's place in the tracks, written new. */
@@ -521,10 +548,28 @@ export class StoryPlace implements Show {
   /** Leave the picture as it is for this line. */
   stay() { this.noted = true; }
   /** The place with people in it: how every scene opens, and what it comes back to. */
-  wide(o: { push?: number; secs?: number } = {}) { this.cut({ on: "spot", from: this.wideSpot() }, { push: o.push ?? 1.06, secs: o.secs ?? 12 }); }
+  wide(o: { push?: number; secs?: number } = {}) { this.cut({ on: "spot", from: this.withThem(this.wideSpot()) }, { push: o.push ?? 1.06, secs: o.secs ?? 12 }); }
+  /** Turned just enough that everybody is in it, and nobody is cut by the edge (a view somebody placed by hand stays). */
+  private withThem(c: CamSpot): CamSpot {
+    if (this.notes.wide) return c;
+    const dx = c.look[0] - c.pos[0], dz = c.look[2] - c.pos[2], yaw = Math.atan2(dx, dz), half = Math.atan(Math.tan((fovOf(c.lens, this.aspect) * Math.PI) / 360) * this.aspect) * 0.7;
+    const at = this.here().map((id) => this.rootOf(id).pos).map((p) => { const a = Math.atan2(p[0] - c.pos[0], p[2] - c.pos[2]) - yaw; return Math.atan2(Math.sin(a), Math.cos(a)); }).filter((a) => Math.abs(a) < 1);
+    if (!at.length) return c;
+    const lo = Math.min(...at), hi = Math.max(...at), by = hi - lo > 2 * half ? (hi + lo) / 2 : hi > half ? hi - half : lo < -half ? lo + half : 0;
+    if (Math.abs(by) < 0.01) return c;
+    const t = Math.max(-0.45, Math.min(0.45, by)), r = Math.hypot(dx, dz);
+    return { ...c, look: [c.pos[0] + Math.sin(yaw + t) * r, c.look[1], c.pos[2] + Math.cos(yaw + t) * r] };
+  }
   wideSpot(): CamSpot {
     const n = this.notes.wide, e = this.loc.establish;
     if (n) return this.tall ? n.tall : n.wide ?? n.tall;
+    // (the stadium's own wide view is from ten metres up: here we stand on the grass, a few steps behind them, a full stand ahead)
+    if (this.location === "pitch") {
+      const [x, , z] = this.rootOf(this.is("you") ? "you" : this.here()[0] ?? "you").pos, up = this.tall ? 5.6 : 3.4;
+      if (z < 30) return { pos: [x - 3.4, 1.55, z + 5.2], look: [1.2, up, -3], lens: 26 };
+      if (x < -20) return { pos: [x + 3.2, 1.6, z + 5.4], look: [x + 0.5, up, z - 24], lens: 26 };
+      return { pos: [x + 5.2, 1.6, z + 2.6], look: [x - 26, up, z - 9], lens: 26 };
+    }
     return { pos: e.pos as Vec3, look: e.look as Vec3, lens: e.lens ?? 28 };
   }
   private shotOf(name: string): CamSpot | null { return (STORY_OUT_SHOTS as Record<string, Record<string, CamSpot> | undefined>)[this.location]?.[name] ?? null; }
@@ -572,6 +617,7 @@ export class StoryPlace implements Show {
   /** Is he in the picture now, with his face to us? */
   private seen(id: string): boolean { const s = this.cam.sees(id); return !!s && s.face > 0.05; }
 
+  private readonly framed = new Map<string, { size: string; n: number }>();
   /** Which shot for this line? */
   private shoot(l: Spoken, ahead: Ahead) {
     if (this.held === "line") return;
@@ -585,14 +631,17 @@ export class StoryPlace implements Show {
     const other = this.with(X), short = n <= 5, walking = this.bodies.get(X)!.walk;
     if (walking && walking.end - t > 1) { if (!(on?.on === "walk" && on.who === X)) this.cut(other ? { on: "two", who: [X, other] } : { on: "walk", who: X, from: "front" }); return; }
     // both in the picture and the words are quick: a film stays on the two of them
-    if (on?.on === "two" && on.who.includes(X) && this.seen(X) && up < 9 && (short || up < 1.6)) return;
-    if (on?.on === "one" && on.who === X) { if (up > 6 && on.size === "over" && !short) this.cam.creep(1.1, 6); return; }
+    if (on?.on === "two" && on.who.includes(X) && this.seen(X) && up < 6.5 && (short || up < 1.6)) return;
+    if (on?.on === "one" && on.who === X && up < 7) { if (up > 5 && on.size === "over" && !short) this.cam.creep(1.1, 6); return; }
     if (!other) { this.cut({ on: "one", who: X, size: "single", other: null }); return; }
     // the place comes back now and then: never more than five shots of faces in a row
     if (this.cuts >= 5 || t - this.placeSeen > 16 || (short && ahead.who === other && this.cuts >= 1 && up < 2.4)) { this.cut({ on: "two", who: [X, other] }); return; }
     if (this.spoken === 0 && !this.scene.steps.some((s) => s.t === "choice" && this.spoken > 2)) { this.cut({ on: "two", who: [X, other] }); return; }
     this.deep++;
-    this.cut({ on: "one", who: X, size: this.deep > 4 && !short ? "single" : "over", other });
+    // (never a third time from the same spot: the size changes when the talk comes back to him, or stays with him long)
+    const usual = this.deep > 4 && !short ? "single" : "over", was = this.framed.get(X), size = was && was.size === usual && (was.n >= 2 || (on?.on === "one" && on.who === X)) ? (usual === "over" ? "single" : "over") : usual;
+    this.framed.set(X, { size, n: was?.size === size ? was.n + 1 : 1 });
+    this.cut({ on: "one", who: X, size, other });
   }
   /** Nobody speaks: words over a picture. */
   private caption(l: Spoken, _ahead: Ahead) {
@@ -601,7 +650,7 @@ export class StoryPlace implements Show {
     const up = this.t - this.cam.since, on = this.cam.coming;
     if (on?.on === "spot" && up < 9) return;
     if (this.cuts >= 3 || this.t - this.placeSeen > 12) { this.wide(); return; }
-    if (about && !(on?.on === "one" && on.who === about) && !(on?.on === "two" && on.who.includes(about))) this.cut({ on: "one", who: about, size: "over", other: this.with(about) });
+    if (about && !(on?.on === "one" && on.who === about) && !(on?.on === "two" && on.who.includes(about))) this.cut({ on: "one", who: about, size: "over", other: null }); // (nobody talks: nobody's shoulder in the way)
   }
   /** [wait]: the silence is the acting. The camera goes to whoever it landed on, and stays. */
   private silence(ahead: Ahead) {

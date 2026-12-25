@@ -39,6 +39,7 @@ import { acquireRenderer, disposeObject3D, flushReleased, holdsRenderer, warmUp 
 import { Governor, governedPixelRatio } from "../three3d/governor";
 import { installShadowCache } from "../three3d/shadowCache";
 import { cullSkinned } from "../three3d/cullPeople";
+import { smallBodies } from "../world3d/farBodies";
 import { withMeshopt } from "../three3d/meshopt";
 import { makeRealBall } from "../three3d/realBall";
 import { loadPeople3d, makePerson3d, dressPerson3d, relaxHands, turnBoneInBody, setToonBuild, setPeople3dOutlineRes, type Person3D, type PersonLook } from "../people3d";
@@ -47,6 +48,7 @@ import { matchPlayerStyle, matchPlayersStyleLook } from "./toon/matchLook";
 import { HOME_MATCH_BUILD, MATCH_LIGHT } from "./toon/shader";
 import { playerLookFor } from "../playerLook";
 import { activeFoot } from "../kickFoot";
+import { joyCam } from "../storyMode/match/joy";
 import { storyDraw, storyHeads, storyKit, storyMan, storyOn } from "../storyMode/match/people"; // story mode only: null in the real game
 import { TOON_PLAYER_HEADS, toonBodyFor, toonHeadFor, toonHairFor, toonSkinFor, toonYou, type ToonHead } from "./toon/bodies";
 import { addClips, clipInfo, ClipPlayer, loadAnims3d } from "../three3d/footballAnims";
@@ -69,12 +71,14 @@ import { SIZE3D } from "./size3d";
 import { worldPack, onTexturePack } from "./texturePack";
 import { SMALL_MEN } from "./smallMen";
 import { camZoom, setCamZoom, camHeightTest, zoomCamera, lerpCamera, freshCamera } from "./camZoom";
-import { GameDirector, STADIUM_GROUND, closingMen, groundSpot, camFromSpec, pickMan, edgeMark, grassToward, passMen, type CamGround, type PickMan } from "./gameCam";
+import { toGlass, GameDirector, STADIUM_GROUND, closingMen, groundSpot, camFromSpec, pickMan, edgeMark, grassToward, passMen, type CamGround, type PickMan } from "./gameCam";
 import { solveMatch2D, groundUnder, leanFor, MATCH2D, matchScale, SET_PIECE_CAM, keepDragRoom, wideFromSide, ORBIT, clampOrbit, limitOrbit, orbitMaxFor, orbitCamera, centreShare, frameTurned, solveTurnFit, easeFit, type TurnFit, showsGoal, grabsBall, BALL_GRAB, overheadClipAlong, overStand, TILT, clampTilt, tiltCamera, type Match2DCamera } from "./match2dCam";
 import { shotTarget, stanceFor, clearStance, approachSFor, runClipTime, runBlend } from "./setPiece3d";
 import { hasRunup } from "../penaltyRunup";
 
 /** The small arrows for team-mates off the screen: at most this many, and only for men within this many metres. */
+/** The keeper's gold (kits.ts), as the 3D match wears it: under a low sun that gold came out the colour of skin and he looked shirtless (25 Dec 2026). A bright lime yellow stays a shirt in every light. The 2D match keeps its gold. */
+const keeperShirt3d = (shirt: string): string => (shirt.toUpperCase() === "#FBBF24" ? "#E2F514" : shirt);
 const EDGE_MAX = 3, EDGE_FAR = 34;
 /** The ball in flight changes speed by more than this (m/s) from one frame to the next: a glove, a post, a body or the net. */
 const KNOCK_MS = 8;
@@ -684,6 +688,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (sDraw) (p.outline.material as any).color?.set(sDraw.ink);
     if (pu.uCloth?.value && homeMen && !SMALL_MEN.kitNoise) { pu.uCloth.value.x = 0; pu.uCloth.value.y = 0; }
   };
+  /** A man who is small in the picture draws fewer triangles (world3d/farBodies.ts smallBodies; ?farbodies=0: never). */
+  const lightSmall = (p: Person3D) => { if (homeMen) smallBodies(THREE, p.root, { under: SMALL_MEN.coarseUnderPx, cellOfHeight: SMALL_MEN.coarseCells }); };
   const spareBins = new Map<string, Person3D[]>();
   const bin = (h?: ToonHead) => { const k = h ?? "-"; let l = spareBins.get(k); if (!l) { l = []; spareBins.set(k, l); } return l; };
   const spares = { push: (p: Person3D) => bin(p.toonHead).push(p), pop: () => Array.from(spareBins.values()).find((l) => l.length)?.pop() };
@@ -694,6 +700,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     homeLight(p);
     cullSkinned(THREE, p.root); // off-screen men are not drawn (three3d/cullPeople.ts)
     matchSizedMap(p);
+    lightSmall(p);
     p.root.visible = false;
     built++;
     return p;
@@ -773,7 +780,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const th = toonOn ? (sid === "you" && !st ? toonYou().head : ml ? ml.head : toonHeadFor(sid)) : undefined;
     const spare = bin(th).pop();
     const p = spare ?? makePerson3d(THREE, SK, model, animG, { outline: prof.outlines ? 0.005 : 0, outlinePx: menOutlinePx > 0 ? menOutlinePx : undefined, castShadow: prof.shadows, toonBody: tb, toonHead: th, toonLook: homeLook });
-    if (!spare) { built++; cullSkinned(THREE, p.root); matchSizedMap(p); homeLight(p); }
+    if (!spare) { built++; cullSkinned(THREE, p.root); matchSizedMap(p); lightSmall(p); homeLight(p); }
+    (p as import("../people3d").Person3D & { fixedHeight?: boolean }).fixedHeight = true; // his age never changes his height in a match (people/ageBody.ts)
     if (tb) setToonBuild(p, tb);
     if (tb && homeMen) p.root.children[0]?.scale.multiply(sDraw ? new THREE.Vector3(1, 1, 1) : new THREE.Vector3(...HOME_MATCH_BUILD.across)).multiply(new THREE.Vector3(1, ml?.height ?? 1, 1));
     // the keeper a little taller than his team (Harry, 13 Oct 2026). His own build, under the root, so his
@@ -1286,7 +1294,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     return `#${c.setHSL(hsl.h, 1, 0.56).getHexString()}`;
   };
   const placeKeeper = (k: NonNullable<EngineFrame["keeper"]>, f: EngineFrame, dt: number, frameNo: number) => {
-    const b = bodyFor("keeper", storyOn() ? k.shirt : neonKit(k.shirt), storyOn() ? k.shorts : neonKit(k.shorts), faces ? k.face : undefined);
+    const b = bodyFor("keeper", storyOn() ? k.shirt : neonKit(keeperShirt3d(k.shirt)), storyOn() ? k.shorts : neonKit(k.shorts), faces ? k.face : undefined);
     // never capped below full white by the Home light (its 0.95 cap keeps shorts from blooming; he can glow)
     const hu = (b.p.u as any).uHome?.value;
     if (hu && !sDraw) hu.z = 1.6;
@@ -1565,6 +1573,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         ground, ball: f.ball, grabAt: f.grabAt, men: spots(null), keeper: f.keeper ? { x: f.keeper.x, y: f.keeper.y } : null,
         foot: f.figures.find((g) => g.sid === "you")?.kickFoot ?? 1,
         lead: lead ? { lock: lead.lock, ball: lead.ball, men: spots(lead.at), keeper: lead.keeper } : null,
+        air: f.air ?? null,
         finger: touch.id !== -1 || pinch.on, goal: f.goalSide, cut: camCut,
         run: f.run ? { line: f.run.line.y, rate: f.run.rate, move: f.figures.find((g) => g.sid === "you")?.skill?.n ?? 0 } : null,
       });
@@ -1577,7 +1586,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     }
     if (key !== m2.key) { if (tv.init) gov.hush(performance.now()); m2.key = key; }
     // room to drag back (match2dCam.ts keepDragRoom): the ball's spot while you aim, held through the kick
-    if (f.ball && (f.phase === "aim" || f.phase === "runup" || f.phase === "contact")) m2.aimBall = f.leadIn ? { ...f.leadIn.ball } : f.grabAt ? { ...f.grabAt } : { x: f.ball.x, y: f.ball.y };
+    if (f.ball && (f.phase === "aim" || f.phase === "runup" || f.phase === "contact")) m2.aimBall = f.leadIn ? { ...f.leadIn.ball } : f.air ? { ...f.air.spot } : f.grabAt ? { ...f.grabAt } : { x: f.ball.x, y: f.ball.y };
     // ZOOM (camZoom.ts; pinch, the Settings slider, the mouse wheel): 0 = the game camera, 1 = the whole
     // scenario, -1 = closest. It only moves the camera; it keeps between chances.
     const far = gameCam && zoom > 0 ? wideFromSide(fr2, { ax: def.ax, az: def.az, elevDeg: MATCH2D.prefElev, fov: 32 }, MATCH2D, { W, H }) : def;
@@ -2099,15 +2108,18 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     edgeSvg.appendChild(p); edgeEls.push(p);
   }
   if (gameCam) container.appendChild(edgeSvg);
+  /** Is a ball in the air off the picture? (Its spot on the grass can be on it while the ball itself is not, and the other way round.) */
+  const airOff = (b: { x: number; y: number; z: number }) => { const q = toGlass(camNow!, size.w, size.h - topBar, b); return !(q.depth > 1 && q.X > 0 && q.X < size.w && q.Y > 0 && q.Y < size.h - topBar); };
   const drawEdges = (f: EngineFrame) => {
-    const aim = f.phase === "aim" && !f.leadIn && f.kind !== "penalty", run = !!f.run && f.phase === "tdDribble";
-    const at = !gameCam || !camNow ? null : aim ? f.grabAt ?? f.ball : run ? f.figures.find((q) => q.sid === "you") ?? null : null;
+    const air = f.phase === "aim" && f.air && f.air.t >= 0 ? f.air : null; // a cross to you: one arrow, for the ball while it is off the picture
+    const aim = f.phase === "aim" && (air || !f.leadIn) && f.kind !== "penalty", run = !!f.run && f.phase === "tdDribble";
+    const at = !gameCam || !camNow ? null : air ? air.spot : aim ? f.grabAt ?? f.ball : run ? f.figures.find((q) => q.sid === "you") ?? null : null;
     edgeSvg.style.opacity = at ? "0.85" : "0";
     if (!at || !camNow) return;
     let n = 0;
-    for (const m of run ? closingMen(at, f.figures) : passMen({ kind: f.kind, ball: { x: at.x, y: at.y }, men: f.figures })) {
+    for (const m of air ? (f.ball && airOff(f.ball) ? [{ sid: "ball", x: f.ball.x, y: f.ball.y }] : []) : run ? closingMen(at, f.figures) : passMen({ kind: f.kind, ball: { x: at.x, y: at.y }, men: f.figures })) {
       if (n >= EDGE_MAX) break;
-      if (Math.hypot(m.x - at.x, m.y - at.y) > EDGE_FAR) continue;
+      if (!air && Math.hypot(m.x - at.x, m.y - at.y) > EDGE_FAR) continue;
       const g = edgeMark(camNow, size.w, size.h - topBar, m);
       if (!g) continue;
       const el = edgeEls[n++];
@@ -2215,7 +2227,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       chanceCut = animFix && prevPhase !== null && (prevPhase === "result" || prevPhase === "postmatch") && f.phase !== prevPhase;
       camCut = f.phase === "aim" && prevPhase !== "aim" && prevPhase !== "flight" && prevPhase !== "contact" && prevPhase !== "runup";
       prevPhase = f.phase;
-      if (f.ball && (f.phase === "aim" || f.phase === "runup")) takerBall = { x: f.ball.x, y: f.ball.y };
+      if (f.ball && (f.phase === "aim" || f.phase === "runup")) takerBall = f.air ? { ...f.air.spot } : { x: f.ball.x, y: f.ball.y };
       else if (f.phase !== "contact") takerBall = null;
       if (!visible) return;
       if (f.clubs) dressStands(f.clubs);
@@ -2260,7 +2272,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           if (hb) { yb.p.root.updateMatrixWorld(true); hb.getWorldPosition(mssHead); head = [mssHead.x, mssHead.y, mssHead.z]; }
           else head = [yb.p.root.position.x, 1.7, yb.p.root.position.z];
         }
-        const cp = mssCeleb.update({ t: f.t, celebrating: !!f.celebrating, left: f.celebLeft, crowd: mssFlags().celebFinish, cam: [camera.position.x, camera.position.y, camera.position.z], head });
+        const cp = sDraw ? joyCam(camera.aspect) : mssCeleb.update({ t: f.t, celebrating: !!f.celebrating, left: f.celebLeft, crowd: mssFlags().celebFinish, cam: [camera.position.x, camera.position.y, camera.position.z], head });
         if (cp && cp.w > 0) {
           mssCamObj.position.set(cp.pos[0], cp.pos[1], cp.pos[2]);
           mssCamObj.up.set(0, 1, 0);
@@ -2305,20 +2317,22 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         let at = { x: g.x, y: g.y };
         // the strike screen's frames carry no ball: you keep stepping in to where it was (takerBall), never
         // put back on the 2D's own spot for those frames (a 1-2 m slide in the backswing pose, 17 Dec 2026)
-        const yb = g === you ? f.ball ?? (f.phase === "contact" && animFix ? takerBall : null) : null;
+        // a cross to you: you wait at the spot you meet it, you do not run about under the flying ball
+        const ball = f.air ? f.air.spot : f.ball;
+        const yb = g === you ? ball ?? (f.phase === "contact" && animFix ? takerBall : null) : null;
         const taker = g === you && yb && animFix && mo ? takerSpot(g, f, yb) : null;
         if (taker) at = taker;
         // open play: the 2D picture lets the ball be you; here you stand over it, just off its left
-        else if (g === you && !g.drawn && f.ball) {
+        else if (g === you && !g.drawn && ball) {
           const b0 = bodies.get("you");
           const onBall = f.phase === "aim" || f.phase === "contact" || f.phase === "runup";
-          if (!animFix) at = onBall || !b0 ? { x: f.ball.x - 0.55, y: f.ball.y + 0.42 } : { x: b0.x, y: b0.y };
+          if (!animFix) at = onBall || !b0 ? { x: ball.x - 0.55, y: ball.y + 0.42 } : { x: b0.x, y: b0.y };
           else if (!b0 || (onBall && !b0.kicking && !b0.state.startsWith("once:"))) {
             // stood so the kicking foot meets the ball at contact (calibrated off the clip itself),
             // for the foot and clip he will strike with; else the old fixed step off it
             const clip = mo ? (g.kickFoot < 0 && b0?.play.has("kick_l") ? "kick_l" : "shot_r") : "shot_r";
             const off = b0 ? footToBall(b0, clip, figNow()) : null;
-            at = off ? { x: f.ball.x - off.x, y: f.ball.y - off.y } : { x: f.ball.x - 0.55, y: f.ball.y + 0.42 };
+            at = off ? { x: ball.x - off.x, y: ball.y - off.y } : { x: ball.x - 0.55, y: ball.y + 0.42 };
           } else at = { x: b0.x, y: b0.y }; // mid-kick and after: he stays where he struck it (never dragged after the ball)
         }
         // AFTER THE STRIKE (17 Dec 2026): you struck from the 3D's plant spot, which can be 1-2 m off the 2D's

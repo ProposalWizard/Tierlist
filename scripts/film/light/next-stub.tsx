@@ -19,4 +19,6 @@ export function dynamic(load: () => Promise<unknown>, opts?: { loading?: React.C
 }
 /** next/font: the family is in the page already (or the fallback shows). */
 export const font = () => ({ className: "", variable: "", style: { fontFamily: "Anton, sans-serif" } });
-export const Anton = font, Inter = font, Cinzel = font, Oswald = font;
+/** The display font by its class name, as the pages use it (light.mjs puts .light-anton in the page). */
+export const Anton = () => ({ ...font(), className: "light-anton" });
+export const Inter = font, Cinzel = font, Oswald = font;

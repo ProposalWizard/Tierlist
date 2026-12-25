@@ -20,10 +20,12 @@
  *
  * Pure (no three.js). Tested in tests/star/peoplePresets.mts.
  */
+import { ageFace } from "../../people/age";
 import type { FaceParams } from "../../cutscene/face";
 import { NEUTRAL_FACE } from "../../cutscene/face";
 import type { Tattoo } from "../../people/tattoo";
 import { TOON_FACE_TYPES, type FaceShape, type ToonFaceId } from "./faceShape";
+import { FACE_LIMITS } from "./faceLimits";
 
 export type EyeShape = "round" | "almond" | "hooded" | "narrow" | "deepSet" | "downturned" | "upturned" | "monolid";
 export type IrisName = "nearBlack" | "darkBrown" | "brown" | "lightBrown" | "hazel" | "amber" | "green" | "greyGreen" | "blue" | "lightBlue" | "grey";
@@ -94,23 +96,16 @@ export interface FaceId {
   faceType: ToonFaceId;
   /** The outline's build (FACE_BUILDS). */
   faceBuild: FaceBuild;
+  /** His age, put on (people/age.ts): his body and beard go by it. Unset: a grown man as drawn. */
+  /** 0 … 1 grey at the temples, ahead of the rest of his hair. */
+  temple?: number;
+  ageLook?: import("../../people/age").AgeLook;
   /** His tattoos (people/tattoo.ts). Unset or empty: none. */
   ink?: Tattoo[];
   shape: Required<Pick<FaceShape, "jawW" | "chinLen" | "chinW" | "cheek" | "full" | "noseW" | "noseLen" | "noseBridge" | "noseTip" | "faceLen" | "browRidge" | "lips" | "faceW" | "taper">> & FaceShape;
 }
 
-/** Nothing leaves these (RUL-3D-010: never caricature). The mould's are on the summed shape. */
-export const FACE_LIMITS = {
-  eyeW: [0.0158, 0.021], eyeUp: [0.0054, 0.0114], eyeLow: [0.0038, 0.0076], eyeTilt: [-0.19, 0.25], eyeGap: [-0.003, 0.0035], eyeDy: [-0.0015, 0.0015],
-  irisR: [0.0066, 0.0088], browH: [0.0165, 0.0255], browT: [0.0036, 0.0078], browArch: [0, 0.0068], browTilt: [-0.005, 0.0065], browLen: [1.9, 2.5],
-  mouthW: [0.88, 1.14], lipUp: [0.0026, 0.0066], lipLow: [0.004, 0.0086],
-  shape: {
-    // (25 Dec 2026: about half as wide again. At the old limits two bald men could not be told apart by their outline)
-    jawW: [-0.1, 0.045], chinLen: [-0.007, 0.011], chinW: [-0.2, 0.24], chinZ: [-0.0045, 0.006], cheek: [-0.005, 0.012], full: [-0.0036, 0.004], noseW: [-0.36, 0.55], noseLen: [-0.007, 0.01],
-    noseBridge: [-0.005, 0.0095], noseTip: [-0.0022, 0.006], faceLen: [-0.012, 0.018], browRidge: [-0.002, 0.0062], lips: [-0.3, 0.5], faceW: [-0.12, 0.07], taper: [-0.06, 0.24],
-    skullW: [-0.11, 0.1], skullH: [-0.075, 0.095], skullD: [-0.09, 0.09], ear: [-0.18, 0.28], earOut: [-0.25, 0.3],
-  },
-} as const;
+export { FACE_LIMITS };
 
 /**
  * The eye shapes. They must read apart in a small picture (a 120 px face), so they differ in the
@@ -203,7 +198,7 @@ export const HERITAGE_FEATURES: Record<string, { eyes: Pool<EyeShape>; iris: Poo
 export type FaceBuild = "athletic" | "angular" | "square" | "long" | "youth" | "broad" | "soft" | "heavy";
 export const FACE_BUILDS: Record<FaceBuild, { label: string; shape: FaceShape }> = {
   athletic: { label: "Lean, athletic (the usual footballer)", shape: { faceW: -0.055, taper: 0.08, full: -0.0016, cheek: 0.003, jawW: -0.01, chinLen: 0.001 } },
-  angular: { label: "Angular, cheekbones that show", shape: { faceW: -0.08, taper: 0.18, full: -0.0032, cheek: 0.009, chinLen: 0.003, browRidge: 0.002, skullW: -0.015 } },
+  angular: { label: "Angular, cheekbones that show", shape: { faceW: -0.06, taper: 0.13, full: -0.0032, cheek: 0.009, chinLen: 0.003, browRidge: 0.002, skullW: -0.015 } },
   square: { label: "Square jaw, lean", shape: { faceW: 0.012, taper: -0.05, jawW: 0.024, full: -0.0014, chinW: 0.18, chinZ: 0.002, cheek: 0.002, skullH: -0.015 } },
   long: { label: "Narrow, long face", shape: { faceW: -0.08, taper: 0.08, faceLen: 0.014, chinLen: 0.005, full: -0.002, skullW: -0.07, skullH: 0.055 } },
   youth: { label: "Young and slim (17 to 21)", shape: { faceW: -0.045, taper: 0.17, chinLen: -0.003, faceLen: -0.005, cheek: 0.003, chinW: -0.08, skullW: 0.02 } },
@@ -216,7 +211,7 @@ const BUILD_POOL: Record<"player" | "other", Pool<FaceBuild>> = {
   other: [["athletic", 20], ["angular", 8], ["square", 10], ["long", 8], ["broad", 14], ["soft", 18], ["heavy", 13]],
 };
 /** The outline's sliders: a build sets these, with a little of his own either way. */
-const OUTLINE: Partial<Record<keyof FaceShape, number>> = { faceW: 0.036, taper: 0.06, full: 0.0011, cheek: 0.0035, jawW: 0.018, chinLen: 0.0055, chinW: 0.08, faceLen: 0.0095, skullW: 0.085, skullH: 0.065, skullD: 0.075 };
+const OUTLINE: Partial<Record<keyof FaceShape, number>> = { faceW: 0.036, taper: 0.06, full: 0.0011, cheek: 0.0035, jawW: 0.018, chinLen: 0.0055, chinW: 0.08, faceLen: 0.0095, skullW: 0.105, skullH: 0.095, skullD: 0.085 };
 /**
  * What a lean build starts from on the head files that are not a lean adult's: the broad-jaw and round-face
  * heads' own puff taken off, the boyish heads' lower face made a man's, the suit heads' jowls brought in.
@@ -229,6 +224,9 @@ export const HEAD_LEAN: Record<string, FaceShape> = {
   // the suit heads are heavy below the cheekbones
   m1: { faceW: -0.04, full: -0.0012 }, m2: { faceW: -0.045, full: -0.0014, cheekW: -0.03 }, m3: { faceW: -0.045, full: -0.0014, cheekW: -0.03 },
 };
+
+/** The neck that goes with a build. */
+const NECK: Record<FaceBuild, number> = { athletic: 0.01, angular: -0.02, square: 0.045, long: -0.045, youth: -0.06, broad: 0.06, soft: 0, heavy: 0.05 };
 
 /** A stable 32-bit hash (FNV-1a, as bodies.ts hashId; kept here so this file stays on its own). */
 function hash(s: string): number {
@@ -287,6 +285,7 @@ export interface FaceIdContext {
   /** "ginger", "blond" … (freckles follow it). */
   hairId?: string;
   age?: number;
+  woman?: boolean;
   /** What the preset says he wears on his chin (presets.ts beardOf). */
   beard?: "none" | "stubble" | "short" | "full";
   /** His heritage's face type and its strength (faceShape.ts faceFor). */
@@ -324,10 +323,9 @@ function beardFor(id: string, word: FaceIdContext["beard"], u: (w: string) => nu
   const k = u("bstyle");
   if (k < 0.4) return { ...S.boxed, beardLine: 0.2 + 0.4 * u("bline") };
   if (k < 0.58) return { ...S.faded, beardLine: line };
-  if (k < 0.74) return S.goatee;
-  if (k < 0.86) return S.circle;
-  if (k < 0.95) return { ...S.strap, beardMous: u("bm") < 0.5 ? 1 : 0 };
-  return { ...S.moustache, beardLine: line };
+  // (no chin strap and no bare-lipped goatee: at phone size they read as a line and a block painted on: Harry, 25 Dec 2026)
+  if (k < 0.8) return S.circle;
+  return { ...S.heavyStubble, beardDensity: 0.7, beardLine: line };
 }
 
 /** The eye numbers of one shape at its middle (the bench's eye-shape sheet; a person's own vary a little round these). */
@@ -342,6 +340,11 @@ export const EYE_SHAPE_NAMES = Object.keys(EYE_SHAPES) as EyeShape[];
  * `ctx` is what the rest of his look already says: skin, hair, age, beard.
  */
 export function faceIdFor(id: string, heritage: string, ctx: FaceIdContext): FaceId {
+  const f = ownFace(id, heritage, ctx);
+  return ctx.age === undefined ? f : ageFace(f, id, ctx.age, { woman: ctx.woman, you: id === "your-face" });
+}
+/** Who he is, at no age in particular: nothing in here may ask how old he is. */
+function ownFace(id: string, heritage: string, ctx: FaceIdContext): FaceId {
   const H = HERITAGE_FEATURES[heritage] ?? HERITAGE_FEATURES.white;
   const u = (what: string) => hash(`${id}#fi-${what}`) / 4294967296;
   /** −1 … 1, more often near 0. */
@@ -353,7 +356,7 @@ export function faceIdFor(id: string, heritage: string, ctx: FaceIdContext): Fac
   // eyes
   const eyeShape = pick(H.eyes, u("eye"));
   const E = EYE_SHAPES[eyeShape];
-  const size = 1 + 0.06 * j("eyesize");
+  const size = 1 + 0.12 * jw("eyesize");
   const light = lum(ctx.skin);
   let irisName = pick(H.iris, u("iris"));
   // fair and ginger hair goes with light eyes a little more often (still any colour)
@@ -374,7 +377,6 @@ export function faceIdFor(id: string, heritage: string, ctx: FaceIdContext): Fac
   const lipLow = H.lipLow[0] + (H.lipLow[1] - H.lipLow[0]) * clamp(lipK + 0.25 * j("liplow"), [0, 1]);
 
   // marks
-  const age = ctx.age ?? 27;
   const fr = H.freckles * (ctx.hairId === "ginger" ? 4 : ctx.hairId === "blond" || ctx.hairId === "chestnut" ? 1.4 : 1);
   const freckles = u("freckle") < fr ? 0.45 + 0.55 * u("frecklek") : 0;
   const moleOn = u("mole") < 0.13;
@@ -386,8 +388,7 @@ export function faceIdFor(id: string, heritage: string, ctx: FaceIdContext): Fac
   const T = TOON_FACE_TYPES[faceType]?.shape ?? {};
   const k = ctx.faceK ?? 1;
   const S = L.shape;
-  const young = age <= 21 && ctx.role === "player";
-  const faceBuild = young && u("build-y") < 0.45 ? "youth" : pick(BUILD_POOL[ctx.role === "player" ? "player" : "other"], u("build"));
+  const faceBuild = pick(BUILD_POOL[ctx.role === "player" ? "player" : "other"], u("build"));
   const B = FACE_BUILDS[faceBuild].shape;
   const own = (key: keyof typeof S, amount: number, bias = 0) => key in OUTLINE
     ? clamp(((B[key] as number | undefined) ?? 0) + (OUTLINE[key] ?? 0) * jw(`s-${key}`), S[key])
@@ -396,7 +397,8 @@ export function faceIdFor(id: string, heritage: string, ctx: FaceIdContext): Fac
     ...Object.fromEntries(Object.entries(T).filter(([key]) => !(key in OUTLINE)).map(([key, v]) => [key, (v as number) * k * 0.7])),
     jawW: own("jawW", 0), chinLen: own("chinLen", 0), chinW: own("chinW", 0), cheek: own("cheek", 0), full: own("full", 0),
     noseW: own("noseW", 0.3, 0.03), noseLen: own("noseLen", 0.0065, 0.0005), noseBridge: own("noseBridge", 0.0062), noseTip: own("noseTip", 0.0045), faceLen: own("faceLen", 0), browRidge: clamp(own("browRidge", 0.0032) + (B.browRidge ?? 0), S.browRidge),
-    chinZ: own("chinZ", 0.0042, B.chinZ ?? 0), skullW: own("skullW", 0), skullH: own("skullH", 0), skullD: own("skullD", 0), ear: own("ear", 0.2, age > 50 ? 0.1 : 0.02), earOut: own("earOut", 0.26),
+    chinZ: own("chinZ", 0.0042, B.chinZ ?? 0), skullW: own("skullW", 0), skullH: clamp(own("skullH", 0) - 0.045, S.skullH), skullD: own("skullD", 0), ear: own("ear", 0.29, 0.03), earOut: own("earOut", 0.33, 0.03), earTilt: own("earTilt", 0.22, 0.11), earY: own("earY", 0.005),
+    foreSlope: own("foreSlope", 0.0175, 0.0055), topIn: own("topIn", 0.15, 0.035), crown: own("crown", 0.0095), occiput: own("occiput", 0.0155, 0.002), neckW: own("neckW", 0.085, NECK[faceBuild]),
     lips: clamp(((T.lips ?? 0) * k) * 0.6 + (lipK - 0.5) * 0.3, S.lips), faceW: own("faceW", 0), taper: own("taper", 0),
   };
 
@@ -404,22 +406,22 @@ export function faceIdFor(id: string, heritage: string, ctx: FaceIdContext): Fac
     eyeShape,
     eyeW: clamp(E.eyeW * size, L.eyeW), eyeUp: clamp(E.eyeUp * size * (1 + 0.08 * j("eyeup")), L.eyeUp), eyeLow: clamp(E.eyeLow * size * (1 + 0.08 * j("eyelow")), L.eyeLow),
     eyeRound: clamp(E.round + 0.12 * j("round"), [0, 1]), eyeInner: clamp(E.inner + 0.1 * j("inner"), [0, 1]),
-    eyeTilt: clamp(E.eyeTilt + 0.025 * j("tilt"), L.eyeTilt), eyeGap: clamp(0.0028 * j("gap"), L.eyeGap), eyeDy: clamp(0.0012 * j("eyedy"), L.eyeDy),
+    eyeTilt: clamp(E.eyeTilt + 0.025 * j("tilt"), L.eyeTilt), eyeGap: clamp(0.005 * jw("gap"), L.eyeGap), eyeDy: clamp(0.0028 * jw("eyedy"), L.eyeDy),
     irisR: clamp(0.0076 * (0.5 + 0.5 * size) * (1 + 0.07 * j("irisr")) * (eyeShape === "round" ? 1.06 : eyeShape === "narrow" ? 0.94 : 1), L.irisR),
-    crease: clamp(E.crease + 0.15 * j("crease"), [0, 1]), hood: clamp(E.hood + 0.15 * j("hood") + Math.max(0, age - 45) * 0.012, [0, 1]), socket: clamp(E.socket + 0.2 * j("socket"), [0, 1]),
-    lash: clamp((0.9 + 0.2 * j("lash")) * E.lash, [0.4, 1.6]), underEye: clamp(Math.max(0, age - 40) / 22 + (u("tired") < 0.14 ? 0.5 : 0), [0, 1]),
+    crease: clamp(E.crease + 0.15 * j("crease"), [0, 1]), hood: clamp(E.hood + 0.15 * j("hood"), [0, 1]), socket: clamp(E.socket + 0.2 * j("socket"), [0, 1]),
+    lash: clamp((0.9 + 0.2 * j("lash")) * E.lash, [0.4, 1.6]), underEye: u("tired") < 0.14 ? 0.5 : 0,
     irisName, iris,
     browStyle,
-    browH: clamp(0.0212 + (E.browH ?? 0) + 0.002 * j("browh") + BS.browArch * 0.15, L.browH), browT: clamp(BS.browT * H.browT * (1 + 0.14 * j("browt")), L.browT),
-    browArch: clamp(BS.browArch * (1 + 0.2 * j("arch")), L.browArch), browTilt: clamp(BS.browTilt + 0.0012 * j("browtilt"), L.browTilt),
-    browLen: clamp(2.22 + 0.2 * j("browlen"), L.browLen), browGap: clamp(0.06 * j("browgap"), [-0.08, 0.08]), browTaper: clamp(BS.browTaper + 0.08 * j("taper"), [0.22, 0.7]), browPeak: BS.browPeak,
-    browDensity: clamp(0.86 + 0.14 * j("browd") - Math.max(0, age - 50) * 0.006, [0.6, 1]),
+    browH: clamp(0.022 + (E.browH ?? 0) + 0.0048 * jw("browh") + BS.browArch * 0.15, L.browH), browT: clamp(BS.browT * H.browT * (1 + 0.42 * jw("browt")), L.browT),
+    browArch: clamp(BS.browArch * (1 + 0.2 * j("arch")), L.browArch), browTilt: clamp(BS.browTilt - 0.0045 - 0.45 * BS.browArch + 0.0016 * j("browtilt"), L.browTilt),
+    browLen: clamp(2.2 + 0.28 * jw("browlen"), L.browLen), browGap: clamp(0.06 * j("browgap"), [-0.08, 0.08]), browTaper: clamp(BS.browTaper + 0.08 * j("taper"), [0.22, 0.7]), browPeak: BS.browPeak,
+    browDensity: clamp(0.86 + 0.14 * j("browd"), [0.6, 1]),
     brow,
-    // (his face at rest is his own: one is always half smiling, the next looks sour)
-    rest: clamp(0.08 + 0.62 * j("rest"), [-0.5, 0.65]),
-    mouthW: clamp(1 + 0.15 * j("mouthw"), L.mouthW), lipUp: clamp(lipUp, L.lipUp), lipLow: clamp(lipLow, L.lipLow), lipTone: clamp(0.9 + 0.14 * j("liptone"), [0.76, 1]), mouthDy: 0.001 * j("mouthdy"),
+    // (his face at rest is his own, and calm: nobody frowns until he means it)
+    rest: clamp(0.2 + 0.5 * j("rest"), [-0.12, 0.65]),
+    mouthW: clamp(1 + 0.15 * j("mouthw"), L.mouthW), lipUp: clamp(lipUp, L.lipUp), lipLow: clamp(lipLow, L.lipLow), lipTone: clamp(0.9 + 0.14 * j("liptone"), [0.76, 1]), mouthDy: 0.0028 * jw("mouthdy"),
     lip,
-    freckles, age: clamp((age - 38) / 22, [0, 1]), blush: light > 0.45 ? clamp(0.25 + 0.35 * j("blush"), [0, 0.7]) : clamp(0.1 + 0.15 * j("blush"), [0, 0.3]),
+    freckles, age: 0, blush: light > 0.45 ? clamp(0.25 + 0.35 * j("blush"), [0, 0.7]) : clamp(0.1 + 0.15 * j("blush"), [0, 0.3]),
     mole: moleOn ? 1 : 0, moleX: [0.034, -0.03, 0.022, -0.04][moleSpot] + 0.004 * j("molex"), moleY: [0.03, 0.012, -0.022, 0.045][moleSpot] + 0.003 * j("moley"),
     ...beardFor(id, ctx.beard, u),
     faceType, faceBuild, shape,

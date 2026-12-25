@@ -33,6 +33,16 @@ export interface Board {
   cam: { pos: Vec3; look: Vec3; fov: number }; ask: string; w: number; h: number; men: Man[]; bad: string[]; boxes: { min: Vec3; max: Vec3 }[]; speaker: { x: number; y: number; r: number; face: number } | null;
 }
 
+/** A box in its own turn: a car stood at an angle is its true shape, not the bigger straight box round it. */
+const WHY = process.argv.includes("--why");
+type Solid = { name: string; min: Vec3; max: Vec3; turned?: { at: Vec3; w: number; l: number; yaw: number } };
+const own = (s: Solid) => {
+  const t = s.turned;
+  if (!t) return { ...s, of: (p: Vec3) => p };
+  const c = Math.cos(t.yaw), n = Math.sin(t.yaw);
+  return { ...s, min: [-t.w / 2, s.min[1], -t.l / 2] as Vec3, max: [t.w / 2, s.max[1], t.l / 2] as Vec3, of: (p: Vec3): Vec3 => { const x = p[0] - t.at[0], z = p[2] - t.at[2]; return [x * c - z * n, p[1], x * n + z * c]; } };
+};
+
 /** Stands in for the cut-scene director: stick people at the places the timeline gives, a plain box for every solid thing. */
 class Paper {
   readonly C: Compiled;
@@ -67,7 +77,10 @@ class Paper {
       default: return at(0, eye - 0.5);
     }
   };
-  blocked = (a: Vec3, b: Vec3): boolean => (this.C.loc.solids ?? []).some((s) => {
+  blocked = (a0: Vec3, b0: Vec3): boolean => (this.C.loc.solids ?? []).some((s0) => {
+    const s = own(s0), a = s.of(a0), b = s.of(b0);
+    // (Dad at the wheel is seen through his window: what he sits in does not hide him)
+    if ([0, 1, 2].every((i) => b[i] > s.min[i] && b[i] < s.max[i])) return false;
     let t0 = 0, t1 = 1;
     for (let i = 0; i < 3; i++) {
       const d = b[i] - a[i];
@@ -137,7 +150,7 @@ class PaperStage implements StageLike {
       if (!insert) {
         if (out) bad.push(`${q}'s head is out of the picture`);
         else {
-          if (s!.face < -0.25) bad.push(`the back of ${q}'s head`);
+          if (s!.face < -0.25) bad.push(`the back of ${q}'s head${WHY ? ` ${JSON.stringify({ up: +(place.cam as any).t.toFixed(1) - +(place.cam as any).since.toFixed(1), body: Math.round((P.root(q).yaw)), says: Math.round(((place.cam as any).bodyYaw(q) ?? 9) * 57.3), face: Math.round(((place.cam as any).faceYaw(q) ?? 9) * 57.3), real: Math.round(Math.atan2(headAt(P as never, q)!.face[0], headAt(P as never, q)!.face[2]) * 57.3), gaze: (place.cam as any).gaze(q), own: !!(place.cam as any).own })}` : ""}`);
           if (s!.r < (tall ? w * 0.03 : h * 0.03)) bad.push(`${q} is tiny (${Math.round(s!.r)} px)`);
           if (P.blocked(cam.pos, men.find((m) => m.id === q)!.head)) bad.push(`something stands before ${q}`);
           for (const m of men) if (m.id !== q) { const o = headOnScreen(P as never, w, h, m.id); if (o && o.z < s!.z - 0.2 && Math.hypot(o.x - s!.x, o.y - s!.y) < (o.r + s!.r) * 0.6) bad.push(`${m.id} is in front of ${q}`); }
@@ -145,12 +158,12 @@ class PaperStage implements StageLike {
       }
     }
     for (const m of men) if (Math.hypot(m.head[0] - cam.pos[0], m.head[1] - cam.pos[1], m.head[2] - cam.pos[2]) < 0.42) bad.push(`the camera is in ${m.id}'s face`);
-    for (const s of P.C.loc.solids ?? []) if ([0, 1, 2].every((i) => cam.pos[i] > s.min[i] && cam.pos[i] < s.max[i])) bad.push(`the camera is inside the ${s.name}`);
+    for (const s of (P.C.loc.solids ?? []).map(own)) if ([0, 1, 2].every((i) => s.of(cam.pos)[i] > s.min[i] && s.of(cam.pos)[i] < s.max[i])) bad.push(`the camera is inside ${s.name}`);
     for (let i = 0; i < men.length; i++) for (let j = i + 1; j < men.length; j++) {
       const d = Math.hypot(men[i].root[0] - men[j].root[0], men[i].root[2] - men[j].root[2]);
       if (d < 0.5 && !(men[i].seat && men[j].seat)) bad.push(`${men[i].id} and ${men[j].id} stand in one another (${d.toFixed(2)} m)`);
     }
-    for (const m of men) if (!m.seat) for (const s of P.C.loc.solids ?? []) if (m.root[0] > s.min[0] + 0.05 && m.root[0] < s.max[0] - 0.05 && m.root[2] > s.min[2] + 0.05 && m.root[2] < s.max[2] - 0.05 && s.min[1] < 1 && s.max[1] > 0.15) bad.push(`${m.id} stands in the ${s.name}`);
+    for (const m of men) if (!m.seat) for (const s of (P.C.loc.solids ?? []).map(own)) if ([0, 2].every((i) => s.of(m.root)[i] > s.min[i] + 0.05 && s.of(m.root)[i] < s.max[i] - 0.05) && s.min[1] < 1 && s.max[1] > 0.15) bad.push(`${m.id} stands in ${s.name}`);
     this.boards.push({ scene: place.scene.id, n: this.boards.length + 1, kind, who: l?.who ?? null, text: l?.text ?? "", heard, cam, ask: nameAsk(ask), w, h, men, bad, boxes: (P.C.loc.solids ?? []).map((s) => ({ min: s.min, max: s.max })), speaker });
   }
 }

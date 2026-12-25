@@ -3,7 +3,7 @@ import { applyPriceOverrides } from "./tuningStore";
 import {
   KIB_CANS_DEFAULT, BOOTS_CATALOGUE_DEFAULT, LIFESTYLE_ITEMS_DEFAULT,
   PRICE_SPECS, shopTierOf, KIB_CAN_TIERS,
-  BOOT_LEVELS, LIFESTYLE_LEVELS, SHOP_LEVEL_COUNT, baseIdOf,
+  BOOT_LEVELS, LIFESTYLE_LEVELS, SHOP_LEVEL_COUNT, SHOP_ITEMS_DEFAULT, baseIdOf, isOneOfEach, isPassGift, isTopThing, ownsAsGood, mineOf, afterBuying,
 } from "./shopDefaults";
 import { basicCanWeeks, KIB_CAN_WAGE_WEEKS, WAGE_FLOOR } from "./economy";
 
@@ -91,7 +91,9 @@ export const LIFESTYLE_ITEMS: OwnedItem[] = applyPriceOverrides("lifestyle", LIF
  *  A price set at /star-tuning-dev for an item's own level still applies. */
 export const BOOTS_ALL_LEVELS: Boot[] = applyPriceOverrides("boots", BOOT_LEVELS);
 export const LIFESTYLE_ALL_LEVELS: OwnedItem[] = applyPriceOverrides("lifestyle", LIFESTYLE_LEVELS);
-export { SHOP_LEVEL_COUNT, baseIdOf };
+/** WHAT THE SHOP SELLS: one of each thing (Harry, 28 Nov 2026). The five levels above are only for things already owned. */
+export const SHOP_ITEMS: OwnedItem[] = applyPriceOverrides("items", SHOP_ITEMS_DEFAULT);
+export { SHOP_LEVEL_COUNT, baseIdOf, isOneOfEach, isPassGift, isTopThing, ownsAsGood, mineOf, afterBuying };
 
 /**
  * WHAT A CAN COSTS YOU — a slice of your OWN weekly wage (owners, 21 Sep

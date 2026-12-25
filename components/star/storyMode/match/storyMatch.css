@@ -20,6 +20,11 @@
 .sm-game > [data-career-3d] > div * { max-width: none; }
 .sm-game [data-real3d] { position: fixed !important; inset: 0 !important; }
 .sm-game .aspect-\[5\/8\], .sm-game .border-emerald-800\/80 { border-color: transparent !important; border-radius: 0 !important; box-shadow: none !important; }
+/* a goal that matters, close up: over the match, under the words */
+.sm-party { position: absolute; inset: 0; background: #05070a; }
+.sm-party[data-sm-party="held"] { visibility: hidden; pointer-events: none; }
+.sm-party > div { position: absolute; inset: 0; }
+.sm-party > span { position: absolute; right: 14px; top: calc(var(--t) + 52px); font: 700 11px/1 var(--disp); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); text-shadow: 0 1px 3px #000; animation: sm-in 0.4s 1.6s both; }
 /* the strike screen: over everything, whatever shape the strip is */
 @media (orientation: portrait) {
   .sm-game .z-30.flex-col.overflow-hidden { position: fixed !important; inset: 0 !important; }
@@ -96,9 +101,10 @@
 .sm-row b { flex: 1; font-weight: 400; font-size: var(--n); white-space: nowrap; }
 .sm-row em { font-style: normal; font-size: calc(var(--n) * 1.44); text-align: right; perspective: 400px; }
 .sm-row em > span { display: inline-block; transform-origin: 50% 100%; }
-.sm-row em > span[data-turn] { animation: sm-over 0.46s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.sm-turn { position: relative; overflow: hidden; vertical-align: bottom; height: 1.02em; line-height: 1.02; }
+.sm-turn u { display: block; text-decoration: none; height: 1.02em; animation: sm-over 0.5s cubic-bezier(0.3, 0, 0.2, 1) 0.22s both; will-change: transform; }
 .sm-row[data-half="0"] em { color: var(--amber); }
-@keyframes sm-over { from { transform: translateY(-0.5em) rotateX(84deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sm-over { from { transform: translateY(0); } to { transform: translateY(-1.02em); } }
 .sm-here { font-size: calc(var(--n) * 1.5); line-height: 0.98; color: var(--amber); }
 .sm-own { font-size: calc(var(--n) * 0.78); line-height: 1; }
 .sm-clock { font-size: clamp(64px, calc(var(--u) * 24), 150px); line-height: 1; }
@@ -129,7 +135,7 @@
   .sm .sm-go, .sm .sm-second { height: 46px; }
   .sm-boots[data-pick] button { height: 46px; min-width: 104px; }
 }
-@media (prefers-reduced-motion: reduce) { .sm-roll, .sm-still, .sm-row em > span[data-turn] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sm-roll, .sm-still { animation: none; } .sm-turn u { animation: none; transform: translateY(-1.02em); } }
 
 /* ---- the number to hit (the cage) ---- */
 .sm-number { font-family: var(--disp); font-weight: 400; font-size: 34px; line-height: 1; min-width: 50px; padding: 7px 10px; text-align: center; border-radius: 8px; background: var(--amber); color: #241600; }
@@ -139,3 +145,7 @@
 /* the strike screen writes its own line at the very top */
 .sm[data-phase="contact"][data-stage="live"] .sm-top { visibility: hidden; }
 .sm [data-celebration], .sm [data-call-msg], .sm .z-20.inset-x-0[class*="top-[64%]"] { display: none !important; }
+/* its words are clear glass with a shadow behind, which reads as a grey blur over a bright sky */
+.sm [data-contact-screen] > .z-40.text-center > div:nth-child(2) { text-shadow: none !important; background: none !important; color: #fff !important; -webkit-text-stroke: 0; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.75)); }
+
+@keyframes sm-in { from { opacity: 0; } }

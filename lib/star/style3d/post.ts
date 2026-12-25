@@ -15,6 +15,7 @@
  * pixel style, whose whole point is the small render (and that is cheaper).
  */
 import type { PostLook } from "./styles";
+import { safeCompileAsync } from "../three3d/safeCompile";
 import { setToonSkinMark, toonSkinFixOn, TOON_SKIN_MARK, TOON_SKIN } from "./toon/shader";
 
 const VERT = /* glsl */ `
@@ -229,6 +230,11 @@ export interface StylePost {
   /** A long lens for the frames from now on (null: everything sharp, as always). */
   setSoft(s: SoftBack | null): void;
   render(scene: any, camera: any, look: PostLook, full: boolean, burst?: number, burstColor?: string, impact?: number, lite?: boolean): void;
+  /**
+   * Build every shader (and send every picture) for where render() will draw with these same settings, a few
+   * milliseconds at a time, before the first frame needs them all at once. Draws nothing.
+   */
+  compile(scene: any, camera: any, look: PostLook, full: boolean): Promise<void>;
   /** Free the GPU pictures (they come back by themselves on the next render). */
   release(): void;
   dispose(): void;
@@ -339,6 +345,25 @@ export function makeStylePost(T: any, renderer: any): StylePost {
       renderer.render(qs, qc);
     },
     setSoft(s) { soft = s; },
+    async compile(scene, camera, look, full) {
+      const pics = new Set<any>();
+      scene.traverse((o: any) => {
+        for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : [])
+          for (const x of [...Object.values(m), ...Object.values(m.uniforms ?? {}).map((k: any) => k?.value)] as any[]) if (x?.isTexture && !x.isRenderTargetTexture && x.image) pics.add(x);
+      });
+      let t = performance.now();
+      const breathe = async () => { if (performance.now() - t > 10) { await new Promise((r) => setTimeout(r, 0)); t = performance.now(); } };
+      for (const x of Array.from(pics)) { try { renderer.initTexture(x); } catch { /* sent on its first draw */ } await breathe(); }
+      const direct = !full && !look.pixel;
+      const was = renderer.getRenderTarget(), tm = renderer.toneMapping;
+      renderer.toneMapping = direct ? T.ACESFilmicToneMapping : T.NoToneMapping;
+      renderer.setRenderTarget(direct ? null : look.pixel ? rts.near : rts.lin);
+      // (it picks each shader's variant now, from the target set; only the waiting is later)
+      let job: Promise<unknown> = Promise.resolve();
+      try { job = safeCompileAsync(renderer, scene, camera, 5000); } catch { /* built on first use */ }
+      renderer.setRenderTarget(was); renderer.toneMapping = tm;
+      await job.catch(() => {});
+    },
     release() {
       dropHalf();
       rts.lin.dispose(); rts.near.dispose();

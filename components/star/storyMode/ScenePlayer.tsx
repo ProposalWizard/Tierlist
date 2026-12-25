@@ -79,7 +79,10 @@ export default function ScenePlayer({ book, from, onScene, onChapterEnd, onEndin
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => { player.current?.hold(paused); storySound().pause(paused); }, [paused]);
+  // (a locked phone or another tab: the story waits, a silence is not an answer nobody gave)
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => { const see = () => setHidden(document.hidden); document.addEventListener("visibilitychange", see); return () => document.removeEventListener("visibilitychange", see); }, []);
+  useEffect(() => { player.current?.hold(paused || hidden); storySound().pause(paused || hidden); }, [paused, hidden]);
   const loud = useSfxOn();
   // the match's code comes down while the first people are still talking
   const here = view?.scene ?? null;
@@ -102,7 +105,8 @@ export default function ScenePlayer({ book, from, onScene, onChapterEnd, onEndin
     return () => window.clearTimeout(t);
   }, [talked]);
   // the wait for a place: its still after a moment, melting into the place itself; no still of it, plain black
-  const coming = view?.coming ?? null, shown = useRef(false), waited = useRef("");
+  const coming = view?.coming ?? null, shown = useRef(false), waited = useRef(""), played = useRef("");
+  if (view?.match && view.scene) played.current = view.scene.id; // (the title belongs to the start of a scene: not again after its match)
   useEffect(() => {
     if (coming) {
       const name = waitOf(coming);
@@ -141,7 +145,7 @@ export default function ScenePlayer({ book, from, onScene, onChapterEnd, onEndin
       {veil && !back && <div className="sty-veil" data-out={veil.out ? 1 : 0} data-first={veil.first ? 1 : 0}><Picture name={waitOf(veil.scene)!} mood={veil.scene.mood} now /></div>}
       {view && <>
       {!paused && silence && <button type="button" className="sty-tap" aria-label="Go on" tabIndex={-1} onClick={player.current?.tap} data-sty="tap" />}
-      {titled?.card && <div key={`card/${titled.id}`} className="sty-card0" data-wait={waited.current === titled.id ? (view?.black ? "on" : "over") : undefined} data-sty-card>{titled.card}</div>}
+      {titled?.card && titled.id !== played.current && <div key={`card/${titled.id}`} className="sty-card0" data-wait={waited.current === titled.id ? (view?.black ? "on" : "over") : undefined} data-sty-card>{titled.card}</div>}
       {view.title && <div className="sty-drop"><StoryTitle /></div>}
       <TalkUI line={view.line} head={head} answers={view.answers} clock={view.clock} hidden={paused || !!view.match || view.black && !view.line}
         onAdvance={() => player.current?.advance()} onAnswer={(id) => player.current?.pick(id)} strip={strip} />
