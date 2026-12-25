@@ -12,7 +12,8 @@ import TalkUI from "../talk/TalkUI";
 import type { HeadOnStage } from "../talk/talkText";
 import { StoryPlayer, type PlayerOptions, type SoundLike, type StoryView } from "./player";
 import { StoryStage, type LiveStage } from "./StoryStage";
-import MatchSlot from "./MatchSlot";
+import MatchSlot, { fetchMatch } from "./MatchSlot";
+import { HeldPicture } from "./held";
 import { Picture } from "./pictures";
 import { StoryTitle } from "./Pages";
 
@@ -35,20 +36,25 @@ export interface ScenePlayerProps {
   /** Test pages. */
   auto?: PlayerOptions["auto"];
   fast?: PlayerOptions["fast"];
+  /** Test pages: a match is not shown, whoever drives the page says how it went. */
+  noMatch?: boolean;
   onPlayer?: (p: StoryPlayer, stage: LiveStage) => void;
 }
 
-export default function ScenePlayer({ book, from, onScene, onChapterEnd, onEnding, onLeave, onRestart, hint, flat, auto, fast, onPlayer }: ScenePlayerProps) {
+export default function ScenePlayer({ book, from, onScene, onChapterEnd, onEnding, onLeave, onRestart, hint, flat, auto, fast, noMatch, onPlayer }: ScenePlayerProps) {
   const [view, setView] = useState<StoryView | null>(null);
   const [paused, setPaused] = useState(false);
   const calls = useRef({ onScene, onChapterEnd, onEnding, onPlayer }); calls.current = { onScene, onChapterEnd, onEnding, onPlayer };
   const player = useRef<StoryPlayer | null>(null);
   const stage = useRef<LiveStage>(NO_STAGE);
   const place = useRef<HTMLDivElement>(null);
+  const over = useRef<HTMLDivElement>(null);
+  const held = useRef<HeldPicture | null>(null);
   const [live, setLive] = useState(false);
 
   useEffect(() => {
-    const st = flat || !place.current ? NO_STAGE : new StoryStage(place.current, { onReady: setLive, onFail: () => setLive(false) }), sound = NO_SOUND;
+    held.current = over.current ? new HeldPicture(over.current) : null;
+    const st = flat || !place.current ? NO_STAGE : new StoryStage(place.current, { onReady: setLive, onFail: () => setLive(false), hold: held.current }), sound = NO_SOUND;
     stage.current = st;
     const p = new StoryPlayer({
       book, stage: st, sound, auto, fast, clock: readClock, onView: setView,
@@ -57,12 +63,18 @@ export default function ScenePlayer({ book, from, onScene, onChapterEnd, onEndin
     player.current = p;
     calls.current.onPlayer?.(p, st);
     p.play(from);
-    return () => { p.stop(); st.dispose(); player.current = null; };
+    return () => { p.stop(); st.dispose(); held.current?.lift(); player.current = null; };
     // one chapter, one player: the parent mounts a new one (key) to start somewhere else
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => { player.current?.hold(paused); }, [paused]);
+  // the match's code comes down while the first people are still talking
+  const up = !!view?.scene;
+  useEffect(() => { if (up && !auto && !noMatch) fetchMatch(); }, [up, auto, noMatch]);
+  // the place is there again after a kick: the held picture goes, a clean cut
+  const seen = !!view && !view.black && !view.match;
+  useEffect(() => { if (seen) held.current?.lift(); }, [seen]);
 
   // Space goes past a silence (the talk screen has its own keys for a line); Escape stops for a moment
   const silence = !!view?.silence || (!!view && !view.line && !view.answers && !view.match);
@@ -92,9 +104,10 @@ export default function ScenePlayer({ book, from, onScene, onChapterEnd, onEndin
       <TalkUI line={view.line} head={head} answers={view.answers} clock={view.clock} hidden={paused || !!view.match || view.black && !view.line}
         onAdvance={() => player.current?.advance()} onAnswer={(id) => player.current?.pick(id)} strip={strip} />
       {hint && !paused && view.line && !view.answers && <div className="sty-hint">Tap to go on, or just watch.</div>}
-      {view.match && <MatchSlot key={view.match.match.id} match={view.match.match} flags={view.match.flags} onDone={(r) => player.current?.matchDone(r)} />}
+      {view.match && !noMatch && <MatchSlot key={view.match.match.id} match={view.match.match} flags={view.match.flags} join={view.match.join} held={held.current} onDone={(r) => player.current?.matchDone(r)} />}
       {!view.match && <button type="button" className="sty-pause" onClick={() => setPaused(true)} aria-label="Pause" data-sty="pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg></button>}
       </>}
+      <div ref={over} className="sty-held" aria-hidden />
       {paused && (
         <div className="sty-sheet" role="dialog" aria-modal aria-label="Paused" data-sty-page="paused">
           <div>

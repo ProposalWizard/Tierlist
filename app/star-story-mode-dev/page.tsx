@@ -12,6 +12,7 @@
  *   ?page=chapters|endings|found|end          a page with a made-up save
  *   &bare=1                                   no eye (pictures)
  *   &film=1                                   nothing moves by itself: scripts/story-mode/film.mjs takes a picture of every beat
+ *   &kick=1                                   (with film) the real matches are on the screen too, not passed over
  *   &flat=1                                   plain pictures, no 3D
  */
 import { Suspense, useEffect, useMemo, useState } from "react";
@@ -67,7 +68,7 @@ function Inner() {
   if (!out && (from || play || page)) {
     return (
       <>
-        <StoryMode key={q.toString()} from={from} store={store} auto={auto} fast={fast} flat={q.get("flat") === "1"} onPlayer={hook} onExit={() => { setOut(true); tick((x) => x + 1); }} openAt={page as "chapters" | "endings" | "found" | "end" | undefined} />
+        <StoryMode key={q.toString()} from={from} store={store} auto={auto} fast={fast} flat={q.get("flat") === "1"} noMatch={!!fast && q.get("kick") !== "1"} onPlayer={hook} onExit={() => { setOut(true); tick((x) => x + 1); }} openAt={page as "chapters" | "endings" | "found" | "end" | undefined} />
         {!bare && <PageGuide page="/star-story-mode-dev" corner="bottom-left" />}
       </>
     );
