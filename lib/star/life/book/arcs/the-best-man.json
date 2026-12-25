@@ -339,7 +339,7 @@
   },
   {
    "id": "bst-2-story",
-   "title": "It's not him, it's me",
+   "title": "His brother's got his phone",
    "stage": "phone",
    "after": {
     "beat": "bst-1-ask",
@@ -350,7 +350,7 @@
    },
    "event": {
     "id": "arc-bst-2-story",
-    "title": "It's not him, it's me",
+    "title": "His brother's got his phone",
     "category": "family",
     "place": "home:sofa",
     "size": "small",
