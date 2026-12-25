@@ -297,7 +297,8 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
         for (let b = 0; b < BINS; b++) { const rs = rec.filter((q) => q.b === b).map((q) => q.r).sort((x, y) => x - y); env[b] = rs.length ? rs[Math.floor(rs.length * 0.75)] : 0; }
         const sm = new Float64Array(BINS);
         for (let b = 0; b < BINS; b++) { let m = 0, w = 0; for (let k = -4; k <= 4; k++) { const v = env[b + k]; if (v) { m += v; w++; } } sm[b] = w ? m / w : 0; }
-        for (const q of rec) { const r2 = Math.max(q.r, Math.min(sm[q.b], q.r + 0.018)); o.pos[q.i * 3] += q.d[0] * (r2 - q.r); o.pos[q.i * 3 + 2] += q.d[2] * (r2 - q.r); }
+        // (with innerLegs: never on the side that faces the other leg, where filling put the two shorts legs into each other)
+        for (const q of rec) { const free = gm.innerLegs ? Math.max(0, Math.min(1, 0.5 + q.d[0] * sg * 2)) : 1, r2 = Math.max(q.r, Math.min(sm[q.b], q.r + 0.018 * free)); o.pos[q.i * 3] += q.d[0] * (r2 - q.r); o.pos[q.i * 3 + 2] += q.d[2] * (r2 - q.r); }
       }
     }
     o.shell(gm.offset, gm.lip, gm.collar ? { ...gm.collar, neck: rig.j("neck") } : undefined, gm.innerLegs);

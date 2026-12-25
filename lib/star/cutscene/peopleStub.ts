@@ -19,7 +19,7 @@ import type * as THREE from "three";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { ActorSpec, BodyPart, CutsceneActor, CutscenePeople, CutscenePeopleInit, Expression, HandPose, ReachLag, Vec3 } from "./types";
 import { FLUID_ON, shoulderFollow } from "./fluid";
-import { shoulderBodyOf, clearArmsLive, type ShoulderBody } from "../three3d/shoulderSet";
+import { shoulderBodyOf, clearArmsLive, trunkFrontLive, type ShoulderBody } from "../three3d/shoulderSet";
 
 /** Each body's measures for the arm clearance, once per body file and build (B5c). */
 const clearCache = new Map<string, ShoulderBody | null>();
@@ -148,7 +148,7 @@ export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
       const kind = spec.look.cloth?.kind ?? clothKindFor(spec, out);
       if (preset && p.toonHead === L!.head) {
         dressPreset(T, p, spec, L!);
-        if (kind) dressCloth(T, p, kind, spec.id, { ...(spec.look.cloth ? { colours: spec.look.cloth.colours } : {}), back: shirtBack(T, p, spec), armsUp: show });
+        if (kind) dressCloth(T, p, kind, spec.id, { ...(spec.look.cloth ? { colours: spec.look.cloth.colours, fullShorts: true } : {}), back: shirtBack(T, p, spec), armsUp: show });
         if (L!.faceId) applyToonFaceId(T, p, L!.faceId, { detail: spec.look.detail ?? 1 });
         if (L!.hairMesh) hair = await wearToonHair(T, loader, p, L!.hairMesh, { outline: spec.outline ? 0.0045 : 0, castShadow: spec.castShadow }).catch(() => null);
       } else { dress(T, p, spec); if (kind) dressCloth(T, p, kind, spec.id, { back: shirtBack(T, p, spec), armsUp: show }); }
@@ -305,6 +305,15 @@ class StubActor implements CutsceneActor {
     if (!this.clear || w <= 0) return;
     this.root.updateMatrixWorld(true);
     clearArmsLive(this.T, this.clear, this.person.bones as Record<string, THREE.Bone>, w, skip);
+  }
+
+  get coat() { return !!this.extra; }
+  trunkFront(p: THREE.Vector3, out: THREE.Vector3) {
+    if (!this.clear) return undefined;
+    this.root.updateMatrixWorld(true);
+    const d = trunkFrontLive(this.T, this.clear, this.person.bones as Record<string, THREE.Bone>, p, out);
+    // (the skin's: his clothes lie over it, a coat thicker than a shirt)
+    return d === undefined ? d : d + (this.extra ? 0.032 : 0.012);
   }
 
   clips() { return Object.keys(this.person.actions); }
