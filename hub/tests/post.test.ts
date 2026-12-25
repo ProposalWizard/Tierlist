@@ -111,6 +111,45 @@ describe("a yes is for what was on the screen", () => {
   });
 });
 
+describe("which version goes out", () => {
+  /** A video with version 1 approved or not, a draft made by the helper, and ways to add and approve more. */
+  const two = (approved = true) => {
+    const r = ready(["tiktok", "youtube"]), { w, v } = r, versions = () => w.as(harry, "video.get", { id: v.id }).versions, id = (n: number) => versions().find((x) => x.n === n)!.id, more = (n: number, yes = false) => { w.upload(mikey, v.id); if (yes) w.as(harry, "version.approve", { id: id(n) }); };
+    if (approved) w.as(harry, "version.approve", { id: id(1) }); const draft = (extra: object = {}) => w.as(helper, "post.prepare", { videoId: v.id, ...SIX, ...extra });
+    return { ...r, id, more, draft, n: (post: string) => r.get(post).version.n };
+  };
+  it("a post that waits for a yes moves to the newest approved version, and the yes is for that one", () => {
+    const { w, draft, more, n, get, id } = two(), p = draft(), seen = get(p.id).print; expect(n(p.id)).toBe(1); more(2); expect(n(p.id)).toBe(1); w.as(harry, "version.approve", { id: id(2) }); expect(n(p.id)).toBe(2);
+    expect(() => w.as(harry, "post.approve", { id: p.id, seen })).toThrow("This changed while you were looking at it"); expect(w.as(harry, "post.approve", { id: p.id, seen: get(p.id).print })).toMatchObject({ state: "approved", pinned: false, version: { n: 2 } });
+  });
+  it("not when somebody chose its version: in the post, or when it was made", () => {
+    const { w, draft, more, n, id } = two(), p = draft(); more(2); w.as(mikey, "post.version", { id: p.id, versionId: id(2) }); more(3, true); expect(n(p.id)).toBe(2);
+    const q = draft({ versionId: id(1) }); expect(q.pinned).toBe(true); more(4, true); expect([n(p.id), n(q.id)]).toEqual([2, 1]); w.as(mikey, "post.version", { id: q.id, versionId: id(4) }); more(5, true); expect([n(p.id), n(q.id)]).toEqual([2, 5]);
+  });
+  it("choosing a version for a post that still waits is not a yes to that version yet", () => {
+    const { w, draft, more, id } = two(), p = draft(); more(2); const ok = (k: number) => w.in((c) => !!c.t.versions.get(id(k))!.approvedAt);
+    w.as(harry, "post.version", { id: p.id, versionId: id(2) }); expect(ok(2)).toBe(false); w.as(harry, "post.approve", { id: p.id }); expect(ok(2)).toBe(true); more(3); w.as(harry, "post.version", { id: p.id, versionId: id(3) }); expect(ok(3)).toBe(true);
+  });
+  it("an upload nobody has said yes to changes nothing: a chat may be passing on a yes to the one it showed", () => {
+    const { w, draft, more, n, id } = two(false), p = draft(); more(2); expect(n(p.id)).toBe(1); w.as(harry, "version.approve", { id: id(2) }); expect(n(p.id)).toBe(2);
+  });
+  it("a yes taken back from a version, or the version itself, takes the post back to the one before", () => {
+    const { w, draft, more, n, id } = two(), p = draft(); more(2, true); expect(n(p.id)).toBe(2); w.as(harry, "version.unapprove", { id: id(2) }); expect(n(p.id)).toBe(1); w.as(harry, "version.approve", { id: id(2) }); expect(n(p.id)).toBe(2);
+    w.as(mikey, "version.remove", { id: id(2) }); expect(n(p.id)).toBe(1); more(2); expect(() => w.as(mikey, "version.remove", { id: id(1) })).toThrow("This version is used in a post, so it stays."); w.as(mikey, "post.version", { id: p.id, versionId: id(2) }); expect(() => w.as(mikey, "version.remove", { id: id(2) })).toThrow("used in a post");
+  });
+  it("a post that has its yes stays what it was, until somebody changes it; sent back for a new yes, it uses the newest approved one", () => {
+    const { w, send, more, n, stands, get } = two(), p = send(); more(2, true); expect(n(p.id)).toBe(1); expect(stands(p.id)).toBe(true); w.as(helper, "post.move", { id: p.id, day: "2026-12-29", time: "18:00" }); expect(get(p.id)).toMatchObject({ state: "draft", version: { n: 2 } });
+  });
+  it("half of it is out: the rest keeps the version that went out", () => {
+    const { w, send, more, n, target, get } = two(), p = send(harry, ["tiktok", "youtube"]); w.in((c) => targetDone(c, target(p.id, "tiktok"), { externalId: null, link: null, at: c.now, source: "hand" })); expect(get(p.id).state).toBe("approved");
+    w.as(helper, "post.words", { targetId: target(p.id, "youtube").id, words: { title: "Another" } }); expect(get(p.id).state).toBe("draft"); more(2, true); expect(n(p.id)).toBe(1);
+  });
+  it("another version was approved in the second before the press: nothing is made until it was looked at", () => {
+    const { w, v, send, more, id } = two(), one = id(1); more(2, true); expect(() => send(harry, ["tiktok"], { versionId: one, approved: one })).toThrow("Another version was approved while you were looking at this one"); expect(w.as(harry, "posts.list", { videoId: v.id })).toEqual([]);
+    expect(send(harry, ["tiktok"], { versionId: id(2), approved: id(2) })).toMatchObject({ pinned: false, version: { n: 2 } });
+  });
+});
+
 describe("after the yes", () => {
   it("one word changed by Harry stays approved, by a helper or a chat it needs a new yes", () => {
     const { w, send, stands, target } = ready(["tiktok"]), p = send(), id = target(p.id, "tiktok").id; expect(w.as(mikey, "post.words", { targetId: id, words: { caption: "Better" } })).toMatchObject({ state: "approved", approvedBy: "u_mikey" }); expect(stands(p.id)).toBe(true);
