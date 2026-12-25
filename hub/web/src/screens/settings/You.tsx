@@ -45,7 +45,7 @@ function Phone() {
   // Switched on in the browser's own settings? Then this page knows at once, without a reload.
   useEffect(() => { let p: PermissionStatus | null = null, gone = false; look(); addEventListener("focus", look); void navigator.permissions?.query({ name: "notifications" }).then((x) => { if (gone) return; p = x; p.addEventListener("change", look); }, () => null); return () => { gone = true; removeEventListener("focus", look); p?.removeEventListener("change", look); }; }, [look]);
   // The browser only lets us ask straight after a tap, so nothing may come before these two calls.
-  const flip = async (go: () => Promise<PushState>, says: string) => { setBusy(true); try { const r = await go(), s = r !== "on" && said() ? "blocked" : r; setState(s); if (s === "on" || s === "off") toast(says); void q.refetch(); } catch { toast.bad("That didn't work. Try again in a moment."); } setBusy(false); };
+  const flip = async (go: () => Promise<PushState>, says: string) => { setBusy(true); try { const r = await go(), s = r !== "on" && said() ? "blocked" : r; setState(s); if (s === (go === turnOnPush ? "on" : "off")) toast(says); void q.refetch(); } catch { toast.bad("That didn't work. Try again in a moment."); } setBusy(false); };
   return (
     <Part small title={`Messages on this ${here}`}>
       {state === "on" && <div className={css.line}><p>On. The hub tells this {here} when something needs a person.</p><Button busy={busy} onClick={() => void flip(turnOffPush, "Messages are off here")}>Turn them off</Button></div>}

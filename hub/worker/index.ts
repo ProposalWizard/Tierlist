@@ -1,6 +1,7 @@
 /** The front door. Works out who is asking, then passes the question to the right part. */
 import type { Entry } from "./core/book";
 import { HUB, oops, type Actor } from "./core/kit";
+import type { News } from "./core/push";
 import { directory, spaceOf, type Env } from "./env";
 import { answer, got, json, refuse, sorry, type Reply } from "./lib/reply";
 import { same } from "./lib/secret";
@@ -39,6 +40,7 @@ async function api(req: Request, env: Env, url: URL): Promise<Response> {
   // Live updates come first: a browser can't send our usual headers with them, so the page's address is checked instead.
   if (area === "s" && verb === "live") { if (!ours(req, env)) return refuse("no", "Open this from the hub."); const w = await who(req, env, id); if (!w.ok) return answer(w); const h = new Headers(req.headers); h.set("x-hub-person", w.value.actor.personId); return spaceOf(env, w.value.space.id).fetch(new Request(req.url, { headers: h })); }
   if (req.method === "GET" && area === "me") { const m = t ? await dir.me(t) : null; return m ? json({ value: { person: m.person, spaces: m.spaces } }) : refuse("login", "You're signed out. Sign in again."); }
+  if (req.method === "GET" && area === "push") return phoneAsks(env, t, id);
   if (req.method !== "POST") return refuse("bad", "That address needs a POST."); if (!keyed && !ours(req, env)) return refuse("no", "Open this from the hub.");
   const b = await body(req);
   switch (area) {
@@ -53,6 +55,12 @@ async function api(req: Request, env: Env, url: URL): Promise<Response> {
     }
   }
   return refuse("bad", "There is nothing at that address.");
+}
+/** Messages to phones: the hub's public key for switching them on, and what to show once a phone was woken (web/public/sw.js). Only for somebody who is signed in there. */
+async function phoneAsks(env: Env, t: string | null, what: string): Promise<Response> {
+  const all = t ? ((await directory(env).everywhere(t)) as Entry[] | null) : null; if (!all) return refuse("login", "You're signed out. Sign in again."); if (what === "key") return json({ value: await directory(env).pushKey() }); if (what !== "news") return refuse("bad", "There is nothing at that address.");
+  const news = await Promise.all(all.map(async ({ actor, space }) => { const r = (await spaceOf(env, space.id).run(actor, "push.news", {}).catch(() => null)) as Reply<News[]> | null; return r?.ok ? r.value.map((n) => ({ ...n, line: all.length > 1 ? `${space.name}: ${n.line}` : n.line })) : []; }));
+  return json({ value: news.flat().sort((x, y) => Number(y.now) - Number(x.now) || y.at - x.at).slice(0, 20) });
 }
 /** Makes the file row and opens the upload in one go. `one` keeps it to a single link, for a plain curl. `small` asks for small parts. */
 export async function upload(env: Env, space: string, actor: Actor, b: Record<string, unknown>): Promise<Reply<unknown>> {
