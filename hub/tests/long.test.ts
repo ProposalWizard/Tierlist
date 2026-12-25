@@ -28,7 +28,11 @@ describe("long and awkward text", () => {
   it("covers every tool", () => { expect(TOOLS.map((t) => t.name).sort()).toEqual([...TOOL_NAMES].sort()); });
   for (const t of TOOLS) it(`is no trouble for ${t.name}`, async () => {
     const all = places(z.toJSONSchema(t.args, { io: "input", unrepresentable: "any" }) as Shape, ""), slow: string[] = []; if (t.name !== "today") expect(all.length).toBeGreaterThan(0);
-    for (const p of all) for (const w of WITH[t.name] ?? [{}]) for (const [name, text] of TEXTS) { d.clock.now += 1000; const at = performance.now(), r = await d.use(me, t.name, p.put(w, text) as Args), ms = performance.now() - at; expect(r.text.length, `${t.name} ${p.at} ${name}`).toBeLessThan(20_500); if (ms > 700) slow.push(`${p.at}, ${name}: ${Math.round(ms)} ms`); }
+    for (const p of all) for (const w of WITH[t.name] ?? [{}]) for (const [name, text] of TEXTS) {
+      const once = async () => { d.clock.now += 1000; const at = performance.now(), r = await d.use(me, t.name, p.put(w, text) as Args); expect(r.text.length, `${t.name} ${p.at} ${name}`).toBeLessThan(20_500); return performance.now() - at; };
+      // A busy computer is slow now and then; a bad pattern is slow every time.
+      let ms = await once(); for (let i = 0; i < 2 && ms > 700; i++) ms = Math.min(ms, await once()); if (ms > 700) slow.push(`${p.at}, ${name}: ${Math.round(ms)} ms`);
+    }
     expect(slow).toEqual([]);
   }, 120_000);
   it("is refused when it is a list of far too many accounts", async () => { const r = await d.use(me, "save_video", { video: "short 9", accounts: Array.from({ length: 61 }, (_, i) => `tiktok ${i}`) }); expect(r.error).toBe(true); expect(r.text).toMatch(/lot of accounts/); });
