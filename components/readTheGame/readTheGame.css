@@ -26,7 +26,7 @@
 
 /* the answers: one tap */
 .rg-opts { display: grid; gap: 8px; padding: 0 5px; } .rg-opts.n2, .rg-opts.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rg-opts.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.rg-opts .us-btn { width: 100%; min-width: 0; min-height: 56px; padding: 0 4px; font-size: clamp(15px, 4.6cqw, 19px); } .rg-opts .us-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rg-opts .us-btn.on:disabled { opacity: 1; }
+.rg-opts .us-btn { width: 100%; margin: 0; min-width: 0; min-height: 56px; padding: 0 4px; font-size: clamp(15px, 4.6cqw, 19px); } .rg-opts .us-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rg-opts .us-btn.on:disabled { opacity: 1; }
 .rg-q.yes h2 { color: var(--lit); } .rg-q.no h2 { color: #ff7a66; }
 
 /* the front page: the move plays on behind the words */

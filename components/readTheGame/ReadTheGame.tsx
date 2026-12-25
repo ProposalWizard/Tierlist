@@ -220,7 +220,7 @@ function Brain({ save, today, back }: { save: Save; today: number; back: () => v
 function How({ go, first, ready }: { go: () => void; first: boolean; ready: boolean }) {
   const L: [string, ReactNode][] = [["goal", <>Real goals: <b>who scores?</b></>], ["pen", <>Real penalties: <b>read him</b></>], ["dark", <>Real matches: <b>what do you see?</b></>], ["trick", <>Trick shots: <b>where does it go?</b></>], ["skill", <>Skills: <b>which way?</b></>]];
   return <div className="us-page us-how rg-how">
-    <header><h2>Five rounds, new every day</h2></header>
+    <header><h2>Five rounds a day</h2></header>
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <ol>{L.map(([k, say]) => <li key={k}><img src={asset(`/read-the-game/img/how-${k}.webp`)} alt="" /><p>{say}</p></li>)}</ol>
     <button className="us-btn" onClick={go} disabled={first && !ready}><span>{!first ? "Got it" : ready ? "Kick off" : "Loading"}</span></button>
