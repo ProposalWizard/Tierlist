@@ -303,7 +303,11 @@ export class StoryCamera {
     return h && f !== null ? Math.abs(wrap(f - yawOf(h, from))) : 0;
   }
   /** Nobody talks with the back of his head: what a camera behind his ear costs. */
-  private back(id: string, from: Vec3): number { return Math.max(0, this.turned(id, from) - 1.35) * 9; }
+  private back(id: string, from: Vec3): number {
+    // (his head comes round a moment after his eyes: the camera must be right for his chest as well)
+    const h = this.heads.get(id), b = this.bodyYaw(id), chest = h && b !== null ? Math.abs(wrap(b - yawOf(h, from))) : 0;
+    return Math.max(0, this.turned(id, from) - 1.35) * 9 + Math.max(0, chest - 1.6) * 5;
+  }
   /** May a camera stand here: in the place, in nobody's ear, and does it see these heads past everybody else's? */
   private cost(p: CamPose, see: Vec3[], whose: string[]): number {
     if (!this.inside(p.pos)) return 100;
