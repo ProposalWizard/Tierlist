@@ -107,6 +107,6 @@ describe("a hub that stands one step before this one", () => {
     for (const id of [over, first, next, plain, wait]) { expect(stops(id)).toEqual([]); if (id !== wait) expect(already(id)).toBeNull(); }
     // The first of the two goes out: the other one was meant. Then somebody puts it there with a phone: nobody was asked about that.
     old.run("UPDATE targets SET state='done' WHERE postId=?", first); old.run("UPDATE posts SET state='done' WHERE id=?", first); w.clock.now += 3 * HOUR; as("post.log", { accountId: a, videoId: u }); old.run("UPDATE published SET targetId=(SELECT id FROM targets WHERE postId=?) WHERE videoId=?", first, u); expect(already(next)).toBeNull();
-    w.clock.now += MIN; for (const videoId of [u, v]) as("post.log", { accountId: a, videoId }); for (const id of [next, over]) expect(already(id)).toMatch(/^This video already went to P on /); expect(already(plain)).toBeNull();
+    w.clock.now += MIN; for (const videoId of [u, v]) as("post.log", { accountId: a, videoId, again: true }); for (const id of [next, over]) expect(already(id)).toMatch(/^This video already went to P on /); expect(already(plain)).toBeNull();
   });
 });

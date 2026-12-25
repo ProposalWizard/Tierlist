@@ -122,7 +122,9 @@ class Life {
     // Somebody is impatient, puts the video there with their phone, and only writes it down.
     else if (x < 99) {
       const soon = d.one(this.targets(s, "AND p.state='approved' AND t.state IN ('waiting','preparing','ready') AND a.how IN ('own','service')")), a = d.one(acc.filter((q) => !q.archivedAt && q.how !== "practice")), [video, account] = soon && d.may(0.7) ? [soon.videoId, soon.accountId] : [vid.id, a.id];
-      this.w.judge.byHand(video, account); await this.does(s, who, "post.log", { accountId: account, videoId: video });
+      this.w.judge.byHand(video, account); const r = await this.does(s, who, "post.log", { accountId: account, videoId: video });
+      // It is there already, says the hub. They did put it there once more, so they say so.
+      if (!r.ok && /only if it went up there a second time/.test(r.message)) await this.does(s, who, "post.log", { accountId: account, videoId: video, again: true });
     }
     else await this.back(s);
   }
