@@ -138,6 +138,11 @@ describe("an answer that gets lost", () => {
     // It answers again, and someone presses Try again: the same post is found, not made a second time.
     gone = false; press(harry, "post.retry", { targetId: t.id, now: true }); await run(); expect(target()).toMatchObject({ state: "done", error: null }); expect(live().length).toBe(1);
   });
+  it("nobody can tell for an hour: phones hear it once, and it is gone from them as soon as the hub knows", async () => {
+    const { v, target } = send(), kinds = ["post.step", "post.hold", "post.tidy", "push.send"], news = () => b.w.as(harry, "push.news", {}); let gone = false; how({ cut: true }); b.net.before = () => { if (gone) throw new TypeError("fetch failed"); }; b.net.after = (m, p) => { if (m === "POST" && p === "/posts") gone = true; };
+    await run({ to: AT + 59 * MIN, kinds }); expect(news()).toEqual([]); await run({ to: AT + 3 * HOUR, kinds }); const now = news(); expect(now).toMatchObject([{ title: "Not sure if a post went out", line: "Guess the player from three clubs on TikTok", now: false }]); expect(now[0]!.to).toMatch(new RegExp(`/video/${v.id}\\?tab=post$`)); expect(now[0]!.ids.length).toBe(1);
+    gone = false; await run({ to: AT + 5 * HOUR, kinds }); expect(target().state).toBe("done"); expect(news()).toEqual([]); expect(live().length).toBe(1);
+  });
   it("down from the start: gives up after an hour with nothing sent, and Try again starts afresh", async () => {
     const { target } = send(); how({ refuse: "down", all: true }); const notes = new Set<string>(); await run({ to: AT + 5 * HOUR, each: () => { const t = target(); if (t.state !== "failed" && t.error) notes.add(t.error); } }); const t = target(); expect([...notes]).toEqual(["The posting service didn't answer, so this has not gone out. The hub will try again."]); expect(t).toMatchObject({ state: "failed", error: "The posting service didn't answer, so this has not gone out." }); expect(live()).toEqual([]);
     how(null); press(harry, "post.retry", { targetId: t.id }); await run(); expect(target().state).toBe("done"); expect(live().length).toBe(1);
