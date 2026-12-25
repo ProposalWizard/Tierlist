@@ -112,6 +112,33 @@ describe("accounts that aren't connected yet", () => {
     set("externalId='UCabcdefghijklmnopqrstuv'"); expect(await line()).toContain(" · not connected yet, views from YouTube's public list"); set("state='lost'"); expect(await line()).toContain(" · needs connecting again, views from YouTube's public list"); set("state='ok'"); expect(await line()).not.toMatch(/connect|public list/);
     f.r.as(H(), "account.add", { platform: "tiktok", name: "Second tiktok" }); expect(await say(me, "find", { what: "accounts", search: "Second tiktok" })).not.toContain("public list");
   });
+  it("\"put the slip one on insta and tiktok tonight at 9\", and neither is connected: a person can post it, with everything at hand", async () => {
+    const add = (platform: "tiktok" | "instagram") => f.r.as(H(), "account.add", { groupId: f.second, platform, name: "New one" }), a = add("tiktok"); add("instagram"); const t = await say(grok, "prepare_post", { video: "short 1", day: "today", time: "21:00", accounts: ["New one"], words: [{ caption: "Bad luck or a mistake?", hashtags: ["football"] }] }), id = postIn(t);
+    expect(first(t)).toBe(`Saved, but it can't go out yet: New one (TikTok) and New one (Instagram) aren't connected. Harry, Mikey or Sam connects them on ${SITE}/knowitball/accounts, or posts it there by hand: the file and the words are below, and mark_posted takes its link after.`); expect(t).not.toContain("take them out"); expect(t).toMatch(/\nThe file for posting by hand: https:\/\/\S+\n/); expect(t).toContain("| Bad luck or a mistake?");
+    // Opened later it says the same. Once a post has an account that works, there is no need for a file.
+    expect(await say(grok, "open", { what: id })).toMatch(/\nThe file for posting by hand: http[\s\S]*or posts it there by hand/); const both = await say(grok, "change_post", { post: id, add: ["Knowitball tiktok"] }); expect(both).not.toContain("by hand"); expect(first(both)).toMatch(/or take them out with change_post\.$/); await say(grok, "change_post", { post: id, drop: ["Knowitball tiktok"] });
+    // Somebody posts it. The first one leaves the other open, and after the last one the post has nothing left to do.
+    expect(await say(grok, "mark_posted", { video: "short 1", accounts: ["New one tiktok"], link: "https://www.tiktok.com/@x/video/7300000000000000077" })).toMatch(new RegExp(`Post ${id} for today, 21:00 still waits for a yes and has New one \\(TikTok\\) in it too\\. It can't get its yes like that\\. Take it out with change_post and drop, or here: `)); await say(grok, "change_post", { post: id, drop: [a.id] });
+    expect(await say(grok, "mark_posted", { video: "short 1", accounts: ["New one instagram"], link: "https://www.instagram.com/reel/Cabcdefghij/" })).toMatch(new RegExp(`Post ${id} for today, 21:00 still waits for a yes, but it has nothing left to do\\. Cancel it with change_post and cancel, or here: `)); expect(await say(grok, "change_post", { post: id, cancel: true })).toMatch(/^Cancelled: /);
+  });
+  it("gives all the pictures of a set, in their order, and not only the first", async () => {
+    const still = f.r.as(H(), "video.create", { title: "The table", kind: "static" } as never) as { id: string }; [0, 1, 2].map((index) => f.r.as(H(), "file.start", { name: `p${index}.png`, type: "image/png", bytes: 1000, what: { to: "version", videoId: still.id, group: "g1", of: 3, index } })).forEach((x) => f.r.hub("file.ready", { id: x.id, bytes: 1000, width: 1080, height: 1350 })); f.r.as(H(), "account.add", { groupId: f.second, platform: "instagram", name: "New one" }); const t = await say(me, "prepare_post", { video: still.id, day: "today", time: "21:00", accounts: ["New one"] }); expect(t).toMatch(/\nThe pictures for posting by hand, in this order:\n- https:\/\/\S+\n- https:\/\/\S+\n- https:\/\/\S+\n/);
+  });
+});
+
+describe("\"why is it always failing, try it again\"", () => {
+  const broken = async (error = "The file is too long for a Reel.") => { const p = await ready(me, { time: "now", day: undefined }); await say(me, "approve", { what: p.id, said: "yes", seen: p.seen }); const t = post(p.id).targets[0]!; const fail = (why = error) => { f.r.db.run("UPDATE targets SET state='failed', error=?, changedAt=? WHERE id=?", why, d.clock.now, t.id); f.r.db.run("UPDATE posts SET state='failed' WHERE id=?", p.id); f.r.answers.forget(); }; fail(); d.clock.now += MIN; return { id: p.id, fail }; };
+  it("says why it failed and that nothing changed, not only \"trying again\"", async () => {
+    const p = await broken(), t = await say(grok, "change_post", { post: p.id, retry: true }); expect(first(t)).toBe(`Trying Knowitball (TikTok) again. Why it failed: "The file is too long for a Reel.". Nothing has changed since, so it can fail the same way. How it went: open ${p.id} in a minute.`); expect(t).toMatch(new RegExp(`\\n${p.id} · short 001 [^\\n]* · going out now\\n`)); expect(t).not.toMatch(/scheduled|Yes code/); expect(t.length).toBeLessThan(520);
+    // Connected again in the meantime: then there is a good reason to try.
+    p.fail("TikTok wants you to sign in again."); d.clock.now += MIN; f.r.db.run("UPDATE accounts SET connectedAt=? WHERE id=?", d.clock.now, f.acc.tt.id); f.r.answers.forget(); expect(first(await say(me, "change_post", { post: p.id, retry: true }))).toContain('Why it failed: "TikTok wants you to sign in again.". Knowitball (TikTok) was connected again since.');
+  });
+  it("doesn't send a video that was put away, and says so", async () => {
+    const p = await broken("The practice account was asked to fail, so it did."); f.r.as(H(), "video.archive", { id: f.videos[0]! }); f.r.answers.forget(); const t = await no(me, "change_post", { post: p.id, retry: true }); expect(t).toMatch(/^Not tried again\. 001 .* was put away\. Bring it back first\. That is save_video with away false, or here: http\S+ Why it failed: "The practice account was asked to fail, so it did\."\.$/i); expect(await say(me, "open", { what: p.id })).toContain("\nThe video was put away.\n");
+  });
+  it("says when the video is out on that account already", async () => {
+    const p = await broken(); f.r.as(H(), "post.log", { accountId: f.acc.tt.id, videoId: f.videos[0]!, link: "https://www.tiktok.com/@x/video/7300000000000000099", at: d.clock.now - 60 * MIN }); f.r.answers.forget(); expect(await say(me, "open", { what: p.id })).toMatch(/\nThe video is out already on Knowitball \(TikTok\), since Mon 28 Dec 09:01 \(today\)\.\n/); expect(await no(me, "change_post", { post: p.id, retry: true })).toMatch(/already went to|already/);
+  });
 });
 
 describe("planned is not booked", () => {
