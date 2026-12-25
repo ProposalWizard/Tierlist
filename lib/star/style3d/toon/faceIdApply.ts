@@ -122,6 +122,8 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
     const shape: FaceShape = { ...f.shape };
     // (your own face is drawn for the very head you chose: nothing is taken off it)
     if (lean && !opts.exact) for (const [key, v] of Object.entries(lean) as [keyof FaceShape, number][]) shape[key] = (shape[key] ?? 0) + v * (1 - keep);
+    // (a suit head's collar stands high round the file's own neck: a thicker one came through it, a thinner one left a gap)
+    if (/^m/.test(p.toonHead)) shape.neckW = 0;
     // (the suit heads' mouths sit right under the nose: a long nose came down on the lip)
     if (MOUTH_DROP[p.toonHead] && (shape.noseLen ?? 0) > 0) shape.noseLen = shape.noseLen! * 0.3;
     applyToonFaceShapeRaw(T, p, shape, TOON_SHAPE_HEADS.includes(p.toonHead) ? 1 / 0.6 : 1);

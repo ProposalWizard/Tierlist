@@ -317,7 +317,7 @@ export const FI_DRAW = /* glsl */ `
         float hairy = strokes * fiDet;
         float Dh = clamp(D + hairy * 0.9 * D * (1.0 - D) * 2.0, 0.0, 1.0);
         float halo = smoothstep(0.03, 0.5, D), core = smoothstep(0.42, 0.9, Dh);
-        float aStub = dens * (0.5 * halo + 0.2 * smoothstep(0.5, 1.0, D)) * (1.0 + 0.2 * hairy);
+        float aStub = dens * (0.6 * halo + 0.28 * smoothstep(0.5, 1.0, D)) * (1.0 + 0.2 * hairy);
         float aFull = dens * (0.26 * halo + 0.72 * core);
         float alpha = mix(aStub, aFull, full);
         vec3 fn = normalize(vRestN);

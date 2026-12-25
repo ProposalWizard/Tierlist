@@ -524,13 +524,13 @@ function outlineMaterial(T: Three, width: number, near?: number, thin?: { chinY:
   m.userData.ink = { width: width * (thin?.k ?? 1), near };
   // Style A: the ink thinner on the face and the hands (rest-pose position: above the chin, out past the wrists)
   // (and none on the two sides of the nose: from the front its hull stood out over the cheeks behind, a black bracket
-  // round each wing; its ridge keeps its line for the side view)
+  // round each wing; its ridge keeps its line for the side view. Nor in the fold between the brows: a black tick that read as a frown)
   const N = thin?.nose, f3 = (x: number) => x.toFixed(3);
-  const noNose = N ? ` * (1.0 - step(abs(position.x), 0.038) * step(${f3(N[0] - 0.024)}, position.y) * step(position.y, ${f3(N[0] + 0.03)}) * step(${f3(N[1] - 0.06)}, position.z) * smoothstep(0.2, 0.5, abs(normalize(normal).x)))` : "";
+  const noNose = N ? ` * (1.0 - step(abs(position.x), 0.038) * step(${f3(N[0] - 0.024)}, position.y) * step(position.y, ${f3(N[0] + 0.03)}) * step(${f3(N[1] - 0.06)}, position.z) * smoothstep(0.2, 0.5, abs(normalize(normal).x))) * (1.0 - step(abs(position.x), 0.032) * step(${f3(N[0] + 0.03)}, position.y) * step(position.y, ${f3(N[0] + 0.1)}) * step(${f3(N[1] - 0.085)}, position.z) * smoothstep(0.04, 0.16, abs(normalize(normal).x)))` : "";
   const W = thin
     ? `(${width.toFixed(4)} * mix(1.0, ${thin.k.toFixed(3)}, max(step(${thin.chinY.toFixed(3)}, position.y), step(${thin.handX.toFixed(3)}, abs(position.x))))${noNose})`
     : width.toFixed(4);
-  const key = thin ? `-thin${thin.chinY.toFixed(3)}-${thin.handX.toFixed(3)}-${thin.k.toFixed(2)}${N ? `-n${f3(N[0])}-${f3(N[1])}` : ""}` : "";
+  const key = thin ? `-thin${thin.chinY.toFixed(3)}-${thin.handX.toFixed(3)}-${thin.k.toFixed(2)}${N ? `-n2${f3(N[0])}-${f3(N[1])}` : ""}` : "";
   if (near) {
     m.onBeforeCompile = (sh) => {
       sh.vertexShader = sh.vertexShader.replace(

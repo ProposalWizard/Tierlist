@@ -23,6 +23,7 @@
  * still hair does. Not updated (or the head still): exactly the modelled hair.
  * Loaded with withMeshopt (RUL-3D-007); a file is fetched once per page.
  */
+import { followSkull } from "./faceShapeApply";
 import type * as THREE from "three";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { Person3D } from "../../people3d";
@@ -237,6 +238,7 @@ export function addToonHair(T: Three, p: Person3D, g: GLTF, hair: ToonHair, opts
   geo.setAttribute("skinIndex", new T.Uint16BufferAttribute(idx, 4));
   const lift = TOON_HAIR_LIFT[p.toonHead] ?? 0;
   if (lift) geo.translate(0, lift, 0);
+  followSkull(T, p, geo);
   const info = TOON_HAIR_INFO[hair];
   // the swing: only a style with loose hair carries the share per vertex (TEXCOORD_1)
   const uv1 = geo.getAttribute("uv1");
