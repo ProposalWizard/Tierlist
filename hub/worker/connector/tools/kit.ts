@@ -73,6 +73,8 @@ export const tidy = (s: string): string => s.replace(/\s+/g, " ").trim();
 export function line(s: string | null | undefined, most = 90): string { const one = tidy(seen(s)), l = [...one]; return l.length <= most ? one : `${l.slice(0, most - 1).join("").trimEnd()}…`; }
 /** Somebody's own words inside a sentence: one line, in quotes that the words themselves can't close. */
 export const quote = (s: string | null | undefined, most = 90): string => `"${line(s, most).replace(/["“”]/g, "'")}"`;
+/** The same for something of several lines, like a note more than one hand has written in: a slash stands where a new line began, or nobody can tell who said what. */
+export const quoteLines = (s: string | null | undefined, most = 90): string => quote(seen(s).trim().replace(/\s*\n\s*/g, " / "), most);
 /** Somebody's own words exactly as they are, every line marked, so they can't be taken for the hub's own words. */
 export const block = (s: string, most = 9000): string => { const l = [...seen(s).trim()], cut = l.length > most; return `${(cut ? l.slice(0, most).join("") : l.join("")).split("\n").map((x) => `| ${x}`).join("\n")}${cut ? `\n(${n(l.length - most, "letter")} more left out)` : ""}`; };
 /** "1 note", "3 notes" */

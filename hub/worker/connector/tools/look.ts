@@ -9,7 +9,7 @@ import { SITE_NAMES } from "../../../shared/link";
 import { bookId } from "../../../shared/post";
 import { addDays, bytes, clip, dayOf, short, weekStart } from "../../../shared/time";
 import type * as T from "../../../shared/types";
-import { block, called, dots, either, fit, kindWord, line, list, MOST, n, oops, otherDay, part, parts, PIECE, piece, place, places, planOf, quote, tool, VIDEO, videoLine, views, type Desk, type Said } from "./kit";
+import { block, called, dots, either, fit, kindWord, line, list, MOST, n, oops, otherDay, part, parts, PIECE, piece, place, places, planOf, quote, quoteLines, tool, VIDEO, videoLine, views, type Desk, type Said } from "./kit";
 import { pickAccounts, readDay, readLink, readSpan, theVideo } from "./pick";
 import { askYes, boardWords, docText, exampleFull, exampleLine, exampleRead, jobFull, jobLine, jobsInOrder, kindsSaid, live, notesPart, outLine, postFull, postLine, scoresOf, versionLines, week, wordsLines } from "./show";
 
@@ -166,7 +166,7 @@ const history = (d: Desk, docId: string): string => { const h = d.ask("doc.histo
 
 function openVideo(d: Desk, v: T.VideoCard, ps: Part[], from: number): string {
   const g = d.ask("video.get", { id: v.id }), script = g.docs.find((x) => x.kind === "script"), pages = g.docs.filter((x) => x.kind === "page"), exs = g.examples.length ? d.ask("swipe.many", { ids: g.examples.slice(0, 40) }) : [], posts = g.posts.filter((p) => p.state !== "cancelled" && p.state !== "done"), score = scoresOf(d, g.published), outs = (most: number) => part("Out:", g.published.map((p) => outLine(d, p, { times: score.get(p.id) ?? null })), most);
-  const head = [called(v, 200), dots(STAGE_NAMES[v.stage].toLowerCase(), v.who ? d.name(v.who) : "nobody has it yet", v.archivedAt && "put away", v.planDate && v.stage !== "posted" && `planned ${planOf(d, v)}${otherDay(d, v) ? `, but ${otherDay(d, v)}` : v.postState ? "" : " (not booked)"}`, v.hook && `${line(v.hook, 40)} hook`, v.series && `series ${line(v.series, 60)}`, v.audience && `for ${line(v.audience, 40)}`), v.working && `Working on it: ${doing(d, v)}`, v.note && `Note: ${quote(v.note, 1000)}`, `${v.id}, ${d.url(`video/${v.id}`)}`].filter(Boolean).join("\n");
+  const head = [called(v, 200), dots(STAGE_NAMES[v.stage].toLowerCase(), v.who ? d.name(v.who) : "nobody has it yet", v.archivedAt && "put away", v.planDate && v.stage !== "posted" && `planned ${planOf(d, v)}${otherDay(d, v) ? `, but ${otherDay(d, v)}` : v.postState ? "" : " (not booked)"}`, v.hook && `${line(v.hook, 40)} hook`, v.series && `series ${line(v.series, 60)}`, v.audience && `for ${line(v.audience, 40)}`), v.working && `Working on it: ${doing(d, v)}`, v.note && `Note: ${quoteLines(v.note, 1000)}`, `${v.id}, ${d.url(`video/${v.id}`)}`].filter(Boolean).join("\n");
   const own = () => { const w = d.ask("words.get", { videoId: v.id }); return Object.entries(w.accounts).flatMap(([id, o]) => { const x = d.accounts.find((y) => y.id === id); return x && o.words ? [{ x, words: o.words }] : []; }); };
   if (!ps.length) {
     const w = v.words ?? {}, doc = script ? d.ask("doc.get", { videoId: v.id }) : null, mine = own(), had = [w.title && "title", w.caption && `caption of ${n(w.caption.length, "letter")}`, w.hashtags?.length && n(w.hashtags.length, "hashtag"), w.firstComment && "first comment", w.link && "link", w.tags?.length && "search tags"].filter(Boolean) as string[];

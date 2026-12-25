@@ -160,3 +160,26 @@ describe("a kind of hook is not the opening line", () => {
     expect(await say(me, "save_video", { video: "short 8", series: "Gues the kit" })).toMatch(/\nNew series: "Gues the kit"\. The others: (.*, )?"Guess the kit"/); await say(me, "save_video", { video: "short 8", series: "Guess the kit" }); expect(lists().series).not.toContain("Gues the kit");
   });
 });
+
+describe("the game's bot", () => {
+  let game: string; beforeEach(() => { game = d.key({ kind: "bot", label: "Game-dev", job: "game" }); }); const vid = (id: string) => f.r.as(H(), "video.find", { q: id }).video!, id = (t: string) => /\bv[a-hj-km-np-z2-9]{9}\b/.exec(t)![0];
+  const idea = async () => id(await say(game, "save_video", { title: "Rain and snow are now in the match engine", note: "Both change how the ball runs" }));
+  it("leaves a note on the idea it just brought, which has no version yet", async () => {
+    const v = await idea(), t = await say(game, "notes", { video: "rain and snow", add: [{ text: "The clip is on its way" }, { text: "Snow looks best here", at: "0:07" }] });
+    expect(t).toBe(`short 013 "Rain and snow are now in the match engine", no version yet. ${SITE}/knowitball/video/${v}\n\nKept as a line in the video's own note, because there is no version to put it on yet. Nobody makes this one yet, so nobody in particular sees it.\n\nIts note is now: "Both change how the ball runs / Game-dev: The clip is on its way / Game-dev: At 0:07: Snow looks best here"`);
+    expect(vid(v).note).toBe("Both change how the ball runs\nGame-dev: The clip is on its way\nGame-dev: At 0:07: Snow looks best here"); await say(me, "save_video", { video: v, who: "Harry" }); expect(await say(game, "notes", { video: v, add: [{ text: "One more" }] })).toContain(" Harry makes this one and sees it when opening it.");
+    // Whoever reads the notes later is told as well, also when there is a version.
+    expect(await say(me, "notes", { video: v })).toMatch(/\nThe video's own note: "Both change how the ball runs \/ .* \/ Game-dev: One more"$/); expect(await say(me, "open", { what: v })).toContain("Game-dev: The clip is on its way");
+    f.r.upload(H(), v); const n = await say(game, "notes", { video: v, add: [{ text: "The rain starts too late", at: "0:03" }] }); expect(n).toMatch(/Added n\w+ at 0:03/); expect(n).not.toContain("own note"); expect(await say(me, "notes", { video: v })).toMatch(/own note: .*\n\nOpen notes \(1\):/);
+  });
+  it("changes what it brought until somebody else works on it, and then says what it can still do", async () => {
+    const v = await idea(); expect(first(await say(game, "save_video", { video: v, title: "Rain and snow are in the game", day: "friday" }))).toMatch(/^Changed: short 013 "Rain and snow are in the game" · idea .*planned Fri 1 Jan/); expect(vid(v)).toMatchObject({ title: "Rain and snow are in the game", who: null });
+    await say(me, "write", { to: "script", video: v, text: "Say: it snows" }); const t = await no(game, "save_video", { video: v, title: "Snow" }); expect(t).toMatch(/note/); expect(t).not.toMatch(/save_video|Settings/); expect(vid(v).title).toBe("Rain and snow are in the game"); expect(await say(game, "notes", { video: v, add: [{ text: "It also rains" }] })).toMatch(/Kept as a line/);
+    expect(await no(game, "save_video", { video: "short 1", note: "x" })).toMatch(/^Game-dev can only change an idea it brought itself/);
+  });
+  it("hands over a clip: a link and a command, and it lands on the whiteboard of that video", async () => {
+    const v = await idea(), t = await say(game, "upload", { to: v, files: ["/tmp/real2.mp4"], note: "Snow, from behind the goal" }); expect(first(t)).toBe("Ready for a clip for short 013 \"Rain and snow are now in the match engine\". Run this on the computer that has the file:"); expect(t).toContain("It lands on the video's whiteboard, for whoever cuts it. It is no version, so no post can send it."); expect(t).not.toMatch(/doc\.save|with write|save_video/);
+    expect((await d.tools(game)).find((x) => x.name === "upload")!.description).not.toMatch(/version|cover/); const page = /\bd[a-hj-km-np-z2-9]{9}\b/.exec(await say(game, "write", { to: "page", title: "This week in the game", text: "Snow" }))![0]; expect(await say(game, "upload", { for: "page", to: page, files: ["/tmp/snow.png"] })).toMatch(/^Ready for a file in that page/);
+  });
+  it("is told the truth about its job", () => { const t = instructions(d.book.knock(game)!); expect(t).toContain("Adds video ideas from the game, hands over clips, leaves notes, saves examples and writes pages. It can change an idea it brought until somebody else works on it."); expect(t.length).toBeLessThan(1_800); });
+});

@@ -10,7 +10,7 @@ import { goalsOf, settingsFor } from "../../../shared/post";
 import { addDays, bytes, clip, short, weekday, weekStart } from "../../../shared/time";
 import type * as T from "../../../shared/types";
 import { cleanTags } from "../../../shared/words";
-import { block, called, dots, kindWord, line, list, n, part, parts, piece, place, places, quote, views, type Desk } from "./kit";
+import { block, called, dots, kindWord, line, list, n, part, parts, piece, place, places, quote, quoteLines, views, type Desk } from "./kit";
 
 /* ---------------------------------------------------------------- posts */
 export const live = (p: T.PostView) => p.targets.filter((t) => t.state !== "cancelled");
@@ -128,7 +128,7 @@ export function exampleRead(r: T.SwipeRead): string {
 }
 export function exampleFull(d: Desk, s: T.SwipeView): string {
   return parts(
-    [`Example ${s.id}: ${quote(s.title, 400)}`, s.archivedAt && "It is put away.", dots(siteName(s.platform), s.author && `by ${quote(s.author, 80)}`, kindWord(s.kind), s.seconds != null && clip(s.seconds), views(s.views), s.hook && `${line(s.hook, 40)} hook`, (s.tags?.length ?? 0) > 0 && `tags: ${line(s.tags!.join(", "), 200)}`), s.url && `Link: ${s.url}`, `Saved by ${d.by(s)}, ${d.when(s.at)}${s.looking ? ". The hub is looking up its title and picture now." : ""}`, s.note && `Note: ${quote(s.note, 1000)}`, s.usedIn.length > 0 && `Used for: ${s.usedIn.map((v) => `${v.code} ${quote(v.title, 60)}`).join(", ")}`,
+    [`Example ${s.id}: ${quote(s.title, 400)}`, s.archivedAt && "It is put away.", dots(siteName(s.platform), s.author && `by ${quote(s.author, 80)}`, kindWord(s.kind), s.seconds != null && clip(s.seconds), views(s.views), s.hook && `${line(s.hook, 40)} hook`, (s.tags?.length ?? 0) > 0 && `tags: ${line(s.tags!.join(", "), 200)}`), s.url && `Link: ${s.url}`, `Saved by ${d.by(s)}, ${d.when(s.at)}${s.looking ? ". The hub is looking up its title and picture now." : ""}`, s.note && `Note: ${quoteLines(s.note, 1000)}`, s.usedIn.length > 0 && `Used for: ${s.usedIn.map((v) => `${v.code} ${quote(v.title, 60)}`).join(", ")}`,
       s.sheetId ? (s.file?.type.startsWith("image/") ? `To see its picture: open ${s.sheetId}` : `To see it: open ${s.sheetId} (frames all through it)`) : s.thumbId ? `To see its picture: open ${s.thumbId}` : null, s.file && `The saved file: ${s.file.url}`, `In the hub: ${d.url(`swipe?open=${s.id}`)}`].filter(Boolean).join("\n"),
     s.read ? `Written up by ${line(s.readBy, 60)}${s.readAt ? `, ${d.when(s.readAt)}` : ""}:\n${exampleRead(s.read)}` : `Nobody has written up why it works yet.${d.may("swipe.write") ? " Do that with save_example and read." : ""}`,
   );

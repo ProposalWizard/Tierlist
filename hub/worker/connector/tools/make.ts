@@ -10,7 +10,7 @@ import { refLine } from "../../../shared/page";
 import { bytes as sizeOf, clip } from "../../../shared/time";
 import type * as T from "../../../shared/types";
 import { readTags } from "../../../shared/words";
-import { BRIEF, called, dots, either, line, n, oops, otherDay, part, parts, places, quote, sameName, tidy, tool, VIDEO, videoLine, type Desk, type Plan } from "./kit";
+import { BRIEF, called, dots, either, line, n, oops, otherDay, part, parts, places, quote, quoteLines, sameName, tidy, tool, VIDEO, videoLine, type Desk, type Plan } from "./kit";
 import { partnerLine, rowLine, whoIs } from "./look";
 import { pickAccounts, readDay, readLink, readTime, theVersion, theVideo, theWord } from "./pick";
 import { exampleFull, jobFor, jobFull, jobLine, jobsInOrder, notesPart, wordsLines } from "./show";
@@ -175,7 +175,7 @@ function moment(s: string): { atS: number; toS?: number } {
   const one = (x: string): number => { const m = /^(?:(?:(\d+):)?(\d{1,3}):)?(\d{1,4}(?:\.\d+)?)s?$/.exec(x.trim()); if (!m) throw oops("bad", `${quote(s, 30)} is not a moment in a video. Use 0:07 or 0:03-0:05.`); return Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3]); }, [x, y, more] = tidy(s).split(/ ?(?:-|–|to) ?/); if (more !== undefined) one(s); return { atS: one(x!), ...(y ? { toS: one(y) } : {}) };
 }
 export const notes = tool({
-  name: "notes", title: "Notes on a video", uses: ["note.add", "note.done"],
+  name: "notes", title: "Notes on a video", uses: ["note.add", "note.done", "video.jot"],
   about: (d) => `Reads the notes people left on a video, answers them${d.may("note.done") ? ", adds some, or ticks them off" : " or adds some"}. With only a video it lists the open ones.${d.may("note.done") ? " Tick off only what is really fixed in the newest version." : ""}`,
   fits: (d) => ({ hide: d.may("note.done") ? [] : ["done", "reopen"] }),
   args: z.strictObject({
@@ -184,11 +184,14 @@ export const notes = tool({
   }),
   run: (d, a) => {
     const v = theVideo(d, a.video), r = a.version ? theVersion(v, d.ask("video.get", { id: v.id }).versions, a.version) : null, said: string[] = [], still = v.kind === "static";
-    for (const x of a.add ?? []) { const k = d.ask("note.add", { videoId: v.id, text: x.text, ...(r ? { versionId: r.id } : {}), ...(x.at && !still ? moment(x.at) : {}), ...(x.picture ? { page: x.picture - 1 } : {}) }); said.push(`Added ${k.id}${k.atS != null ? ` at ${clip(k.atS, true)}` : ""}.`); }
+    // Before the first version there is nothing to put a note on, and "I can't keep that" is no answer to give a person. So it is kept on the video itself.
+    const jot = !v.latest && !!a.add?.length; if (jot) for (const x of a.add!) d.ask("video.jot", { id: v.id, text: `${x.at?.trim() ? `At ${x.at.trim()}: ` : x.picture ? `Picture ${x.picture}: ` : ""}${x.text}` });
+    else for (const x of a.add ?? []) { const k = d.ask("note.add", { videoId: v.id, text: x.text, ...(r ? { versionId: r.id } : {}), ...(x.at && !still ? moment(x.at) : {}), ...(x.picture ? { page: x.picture - 1 } : {}) }); said.push(`Added ${k.id}${k.atS != null ? ` at ${clip(k.atS, true)}` : ""}.`); }
     for (const id of [...(a.answer ?? []).map((x) => x.note), ...(a.done ?? []), ...(a.reopen ?? [])]) { const k = /^n[a-hj-km-np-z2-9]{9}$/.test(id) ? d.ask("id.find", { id }) : null; if (k?.videoId !== v.id || k.what !== "note") throw oops("gone", `${called(v)} has no note ${quote(id, 30)}. Ask for its notes first, and use their ids.`); }
     for (const x of a.answer ?? []) { d.ask("note.add", { videoId: v.id, text: x.text, parentId: x.note }); said.push(`Answered ${x.note}.`); }
     if (a.done?.length) { d.ask("note.done", { ids: a.done, done: true }); said.push(`Ticked off ${n(a.done.length, "note")}.`); } if (a.reopen?.length) { d.ask("note.done", { ids: a.reopen, done: false }); said.push(`Opened ${n(a.reopen.length, "note")} again.`); }
-    return parts(`${called(v)}${v.latest ? `, version ${v.latest.n} is the newest` : ", no version yet"}. ${d.url(`video/${v.id}?tab=review`)}`, said.join(" "), a.add?.length && seenBy(d, v), notesPart(d, v, { all: a.all ?? false, ...(r && !a.add ? { versionId: r.id } : {}) }));
+    const own = jot ? d.ask("video.find", { q: v.id }).video?.note : said.length ? null : v.note; if (jot) return parts(`${called(v)}, no version yet. ${d.url(`video/${v.id}`)}`, `Kept as a line in the video's own note, because there is no version to put it on yet. ${v.who ? `${v.who === d.who.personId && d.who.via !== "bot" ? "Whoever opens the video sees it" : `${d.name(v.who)} makes this one and sees it when opening it`}.` : "Nobody makes this one yet, so nobody in particular sees it."}`, own && `Its note is now: ${quoteLines(own, 1000)}`);
+    return parts(`${called(v)}${v.latest ? `, version ${v.latest.n} is the newest` : ", no version yet"}. ${d.url(`video/${v.id}${v.latest ? "?tab=review" : ""}`)}`, said.join(" "), a.add?.length && seenBy(d, v), own && `The video's own note: ${quoteLines(own, 600)}`, own && !v.latest ? null : notesPart(d, v, { all: a.all ?? false, ...(r && !a.add ? { versionId: r.id } : {}) }));
   },
 });
 
