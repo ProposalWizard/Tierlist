@@ -368,9 +368,9 @@ export const postRules = {
   "published.match": action(z.object({ id: zId, videoId: zId.nullable(), kind: zKind.optional(), /** The same video on other accounts. */ also: z.array(zId).max(60).optional(), /** It has no video here, and nobody needs to ask again. */ alone: z.boolean().optional() }).strict(), {}, (c, a) => {
     if (!c.t.published.get(a.id)) throw oops("gone", "That post is gone."); const v = a.videoId ? findVideo(c, a.videoId) : null;
     for (const id of [a.id, ...(a.also ?? [])]) { c.db.run("UPDATE published SET videoId=?, alone=? WHERE id=?", v?.id ?? null, !v && a.alone ? 1 : null, id); if (a.kind) c.t.published.patch(id, { kind: a.kind }); wentWithout(c, v?.id, c.t.published.get(id)?.accountId ?? ""); if (v) { const r = c.t.published.get(id); if (r) sameAsLogged(c, r); } }
-    if (v) pushStage(c, v, "posted"); c.touch("results", "videos"); return c.t.published.get(a.id)!;
+    if (v) pushStage(c, v, "posted"); c.touch("results", "posts", "videos"); return c.t.published.get(a.id)!;
   }),
-  "published.remove": action(z.object({ id: zId }).strict(), { site: true }, (c, a) => { const r = c.t.published.get(a.id); if (!r) throw oops("gone", "That is already gone."); if (r.source !== "hand" || r.targetId) throw oops("no", "Only posts typed in by hand can be taken out."); c.t.published.remove(a.id); c.db.run("DELETE FROM snaps WHERE publishedId=?", a.id); c.touch("results"); return { ok: true }; }),
+  "published.remove": action(z.object({ id: zId }).strict(), { site: true }, (c, a) => { const r = c.t.published.get(a.id); if (!r) throw oops("gone", "That is already gone."); if (r.source !== "hand" || r.targetId) throw oops("no", "Only posts typed in by hand can be taken out."); c.t.published.remove(a.id); c.db.run("DELETE FROM snaps WHERE publishedId=?", a.id); c.touch("results", "posts"); return { ok: true }; }),
 
   "posts.list": query(["posts", "accounts", "videos"], z.object({ from: zMoment.optional(), to: zMoment.optional(), states: z.array(z.enum(Object.keys(POST_STATE_NAMES) as [T.Post["state"], ...T.Post["state"][]])).optional(), videoId: zId.optional(), limit: z.number().int().min(1).max(500).optional() }).strict(), (c, a) => {
     const w: string[] = [], v: (string | number)[] = []; const st = a.states ?? ["draft", "approved", "sending", "done", "part", "failed"];

@@ -99,7 +99,7 @@ function hits(c: Ctx, accountId: string) {
 export const resultRules = {
   /** Everything a platform told us, saved in one go. Posts the hub did not make are added too. */
   "sync.save": action(z.object({ accountId: zId, posts: z.array(zPost).max(500).default([]), days: z.array(zDayRow).max(800).optional(), details: z.array(z.object({ externalId: z.string(), kind: z.enum(["retention", "traffic", "audience", "countries"]), data: z.unknown() })).max(300).optional(), comments: z.array(z.object({ externalId: z.string(), list: z.array(zComment).max(200) })).max(60).optional(), gone: z.array(z.string()).max(200).optional(), note: z.string().max(500).nullable().optional(), profile: z.object({ handle: z.string().max(200).optional(), url: z.string().max(500).optional(), pictureUrl: z.string().max(2000).optional() }).optional(), done: z.boolean().default(true) }).strict(), { hub: true }, (c, a) => {
-    const acc = c.t.accounts.get(a.accountId); if (!acc) return { found: 0 }; let found = 0, other = false;
+    const acc = c.t.accounts.get(a.accountId); if (!acc) return { found: 0 }; let found = 0, other = false, known = false;
     const by = (ids: string[]) => { for (const id of ids) { const p = c.t.published.first("accountId=? AND externalId=?", acc.id, id); if (p) return p; } return null; };
     // Only a post nobody knew is looked for among the videos.
     let videos: { id: string; title: string; kind: string }[] | null = null;
@@ -108,7 +108,7 @@ export const resultRules = {
       if (!p) {
         const kind = x.kind ?? "short", text = x.title || (x.caption ?? "").split("\n")[0]!.slice(0, 200) || "Untitled", mine = (videos ??= allCards(c).all.filter((v) => !v.archivedAt)).filter((v) => v.kind === kind), vid = sureVideo(text, mine) ?? (x.caption ? sureVideo(x.caption.slice(0, 200), mine) : null);
         p = c.t.published.insert({ id: newId("p"), accountId: acc.id, videoId: vid, versionId: null, targetId: null, source: "found", externalId: x.externalId, link: x.link ?? null, kind, title: text, caption: x.caption ?? null, thumb: x.thumb ?? null, seconds: x.seconds ?? null, at: x.at ?? c.now, ...NO_NUMBERS, ...NO_AGES, numbersAt: null, hitAt: null, goneAt: null, by: null }); found++;
-        if (vid) { const v = c.t.videos.get(vid)!; pushStage(c, v, "posted"); wentWithout(c, vid, acc.id); p = sameAsLogged(c, p); }
+        if (vid) { known = true; const v = c.t.videos.get(vid)!; pushStage(c, v, "posted"); wentWithout(c, vid, acc.id); p = sameAsLogged(c, p); }
       } else {
         said = { ...(x.link && !p.link ? { link: x.link } : {}), ...(x.seconds && !p.seconds ? { seconds: x.seconds } : {}), ...(p.externalId !== x.externalId && !c.t.published.first("accountId=? AND externalId=?", acc.id, x.externalId) ? { externalId: x.externalId } : {}), ...(p.source === "found" && x.title && x.title !== p.title ? { title: x.title } : {}), ...(x.at && p.source !== "hub" && x.at !== p.at ? { at: x.at } : {}) };
         if (Object.keys(said).length) other = true; if (x.thumb && x.thumb !== p.thumb && !lasts(p.thumb, c.now)) said.thumb = x.thumb;
@@ -116,7 +116,7 @@ export const resultRules = {
       for (const h of x.history ?? []) if (h.at >= p.at && h.at <= c.now) c.db.run("INSERT OR IGNORE INTO snaps (publishedId,at,views) VALUES (?,?,?)", p.id, h.at, Math.round(h.views));
       saveNumbers(c, p, x.numbers ?? {}, said); if (x.history?.length) fillAges(c, c.t.published.get(p.id)!);
     }
-    for (const id of a.gone ?? []) { const p = by([id]); if (p && !p.goneAt) { c.t.published.patch(p.id, { goneAt: c.now }); other = true; } }
+    for (const id of a.gone ?? []) { const p = by([id]); if (p && !p.goneAt) { c.t.published.patch(p.id, { goneAt: c.now }); other = true; known ||= !!p.videoId; } }
     for (const d of a.days ?? []) c.db.run("INSERT INTO days (accountId,day,followers,views,reach,minutes) VALUES (?,?,?,?,?,?) ON CONFLICT(accountId,day) DO UPDATE SET followers=coalesce(excluded.followers,followers), views=coalesce(excluded.views,views), reach=coalesce(excluded.reach,reach), minutes=coalesce(excluded.minutes,minutes) WHERE excluded.followers<>coalesce(followers,-1) OR excluded.views<>coalesce(views,-1) OR excluded.reach<>coalesce(reach,-1) OR excluded.minutes<>coalesce(minutes,-1)", acc.id, d.day, d.followers ?? null, d.views ?? null, d.reach ?? null, d.minutes ?? null);
     for (const d of a.details ?? []) { const p = by([d.externalId]); if (p) c.db.run("INSERT INTO details (publishedId,kind,at,data) VALUES (?,?,?,?) ON CONFLICT(publishedId,kind) DO UPDATE SET at=excluded.at, data=excluded.data", p.id, d.kind, c.now, JSON.stringify(d.data)); }
     for (const g of a.comments ?? []) { const p = by([g.externalId]); if (p) for (const m of g.list) c.db.run("INSERT INTO comments (id,publishedId,externalId,author,text,likes,at,replies,replied) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(publishedId,externalId) DO UPDATE SET text=excluded.text, likes=excluded.likes, replies=excluded.replies, replied=max(replied,excluded.replied) WHERE text<>excluded.text OR likes<>excluded.likes OR replies<>excluded.replies OR replied<excluded.replied", newId("o"), p.id, m.externalId, m.author, m.text, m.likes, m.at, m.replies, m.replied ? 1 : 0); }
@@ -124,7 +124,7 @@ export const resultRules = {
     if (a.done) c.db.run("UPDATE accounts SET syncedAt=?, syncNote=? WHERE id=?", c.now, a.note ?? null, acc.id);
     if (acc.platform !== "practice" && a.posts.length) hits(c, acc.id);
     // New numbers come in every hour, for every account, and hardly any page asks again for that. Anything else wakes every open page, so it is only said when there is something else.
-    c.touch("numbers"); if (a.comments?.length) c.touch("comments"); if (found) c.touch("results", "videos"); if (other) c.touch("results");
+    c.touch("numbers"); if (a.comments?.length) c.touch("comments"); if (found) c.touch("results", "videos"); if (other) c.touch("results"); if (known) c.touch("posts"); // A draft of the same video says where it already went.
     if ((a.done && (a.note ?? null) !== acc.syncNote) || about.length) c.touch("accounts"); return { found };
   }),
   "sync.failed": action(z.object({ accountId: zId, note: z.string().max(500) }).strict(), { hub: true }, (c, a) => { if (c.t.accounts.get(a.accountId)?.syncNote !== a.note) { c.db.run("UPDATE accounts SET syncNote=? WHERE id=?", a.note, a.accountId); c.touch("accounts"); } return { ok: true }; }),
@@ -146,7 +146,7 @@ export const resultRules = {
     // Asked for one thing only: by itself it says more than against the time of day.
     return { text: summary(g, sc, r, [x, a.rows && !a.cols && y === "time" ? "hook" : y], a.say) };
   }),
-  "published.get": query(["results", "numbers", "comments"], z.object({ id: zId }).strict(), (c, a) => {
+  "published.get": query(["results", "numbers", "comments", "accounts", "videos"], z.object({ id: zId }).strict(), (c, a) => {
     const p = c.t.published.get(a.id); if (!p) throw oops("gone", "That post is gone."); const account = c.t.accounts.get(p.accountId)!, same = p.videoId ? c.t.published.where("videoId=? AND id<>? AND goneAt IS NULL ORDER BY at", p.videoId, p.id) : [];
     // How it and the same video elsewhere did against their own normal, itself at each age, and the usual climb on this account and format.
     const near = (x: T.Published) => closeUp(resultRows(c, "p.accountId=? AND p.kind=?", [x.accountId, x.kind], x.id), x.id, c.now), up = near(p);
@@ -156,7 +156,7 @@ export const resultRules = {
       sameVideo: same.map((x) => { const s = c.t.accounts.get(x.accountId)!; return { ...x, account: { id: s.id, name: s.name, platform: s.platform, how: s.how }, score: near(x)?.score ?? null }; }),
     };
   }),
-  "comments.list": query(["comments"], z.object({ accountId: zId.optional(), limit: z.number().int().min(1).max(300).optional() }).strict(), (c, a) => c.db.all<Record<string, string | number | null>>(`SELECT m.*, p.title postTitle, p.link postLink, p.accountId accountId, p.videoId videoId FROM comments m JOIN published p ON p.id=m.publishedId WHERE m.hiddenAt IS NULL ${a.accountId ? "AND p.accountId=?" : ""} ORDER BY m.at DESC LIMIT ${a.limit ?? 100}`, ...(a.accountId ? [a.accountId] : [])).map((r) => ({ ...r, replied: !!r.replied })) as unknown as (T.Comment & { postTitle: string; postLink: string | null; accountId: string; videoId: string | null })[]),
+  "comments.list": query(["comments", "results"], z.object({ accountId: zId.optional(), limit: z.number().int().min(1).max(300).optional() }).strict(), (c, a) => c.db.all<Record<string, string | number | null>>(`SELECT m.*, p.title postTitle, p.link postLink, p.accountId accountId, p.videoId videoId FROM comments m JOIN published p ON p.id=m.publishedId WHERE m.hiddenAt IS NULL ${a.accountId ? "AND p.accountId=?" : ""} ORDER BY m.at DESC LIMIT ${a.limit ?? 100}`, ...(a.accountId ? [a.accountId] : [])).map((r) => ({ ...r, replied: !!r.replied })) as unknown as (T.Comment & { postTitle: string; postLink: string | null; accountId: string; videoId: string | null })[]),
 
   /** Many posts' numbers at once: a table typed or pasted in. All of it is saved, or none of it. */
   "numbers.save": action(z.object({ rows: z.array(z.object({ id: zId, views: zWhole, likes: zWhole, comments: zWhole, shares: zWhole, saves: zWhole }).strict()).min(1).max(300) }).strict(), {}, (c, a) => { for (const { id, ...n } of a.rows) typedNumbers(c, id, n); c.touch("results"); return { saved: a.rows.length }; }),
