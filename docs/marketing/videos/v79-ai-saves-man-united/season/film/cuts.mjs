@@ -10,7 +10,7 @@ export const beatsOf = tr => ({ strike: tr.beats.find(b => ["shot", "header"].in
 export function reaction(tr, us) {
   const { goal, party } = beatsOf(tr), end = tr.frames.at(-1).t, at = (id, t) => frameAt(tr, t).men.find(m => m.id === id);
   if (us) return party && HAPPY.includes(party.style) ? { who: party.who, t0: Math.max(goal.t + AFTER, party.t - .55), t1: Math.min(end - .05, party.t + 1.75), high: party.style === "knee_slide" ? .75 : 1.25, dist: party.style === "knee_slide" ? 5.4 : 5.0, kind: party.style, pivot: party.t + (party.style === "knee_slide" ? 1.0 : .7) } : null;
-  const gk = tr.men.find(m => m.team === "def" && m.keeper), t = goal.t + .75; if (gk) { const a = at(gk.id, t); if (a && UP.test(a.clip)) return { who: gk.id, t0: t, t1: Math.min(end - .05, t + 1.75), high: .8, dist: 4.8, kind: "keeper gets up", pivot: t + 1.2, pitchSide: true }; }
+  const gk = tr.men.find(m => m.team === "def" && m.keeper), t = goal.t + .95; if (gk) { const a = at(gk.id, t); if (a && UP.test(a.clip)) return { who: gk.id, t0: t, t1: Math.min(end - .05, t + 1.7), high: .85, dist: 4.8, kind: "keeper gets up", pivot: t + 1.0, pitchSide: true }; }
   // no dive to get up from: the nearest defender who drops his head
   let best = null; for (const m of tr.men.filter(m => m.team === "def" && !m.keeper)) { const f = tr.frames.find(f => f.t > goal.t + .6 && LOW.test(f.men.find(q => q.id === m.id)?.clip || "")); if (f && f.t < end - 1.6) { const p = f.men.find(q => q.id === m.id), d = Math.hypot(p.x - CX, p.y) + (f.t - goal.t) * 3; if (!best || d < best.d) best = { d, who: m.id, t0: f.t + .15, t1: f.t + 1.75, high: 1.35, dist: 4.4, kind: "defender, head down", pivot: f.t + 1 }; } } return best;
 }

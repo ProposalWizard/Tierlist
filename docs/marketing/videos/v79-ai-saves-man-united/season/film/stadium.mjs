@@ -17,7 +17,9 @@ export async function open(www, w, h) {
     async load(track, frames, { tier = "high", settle = 3500, log = console.log } = {}) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 }); await ctx.addInitScript(() => { localStorage.setItem("star-look-3d-camera", "new"); }); const page = await ctx.newPage(); page.on("pageerror", e => log("page error", String(e).slice(0, 300)));
       await page.goto(`http://localhost:${port}/index.html?gov=0&tod=night`); await page.evaluate(t => { window.__track = t; }, { ...track, tier, fps: 30, frames }); const info = await page.evaluate(() => window.__moves.boot()); if (info.missing.length) log("moves the body does not have:", info.missing.join(", ")); await page.waitForTimeout(settle);
-      return { async shot(i, q = 0.93) { const s = await page.evaluate(async ([i, q]) => { const p = window.__moves.frame(i), c = [...document.querySelectorAll("canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0], u = c.toDataURL("image/jpeg", q); await p; return u; }, [i, q]); return Buffer.from(s.slice(s.indexOf(",") + 1), "base64"); }, raw: page, close: () => ctx.close() };
+      // several frames in one call: on a busy machine most of a frame's time is waiting for a turn, and each call is a turn
+      const shots = (list, q = 0.93) => page.evaluate(async ([list, q]) => { const c = () => [...document.querySelectorAll("canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0], out = []; for (const i of list) { const p = window.__moves.frame(i), u = c().toDataURL("image/jpeg", q); await p; out.push(u.slice(u.indexOf(",") + 1)); } return out; }, [list, q]).then(a => a.map(s => Buffer.from(s, "base64")));
+      return { shots, shot: async (i, q) => (await shots([i], q))[0], raw: page, close: () => ctx.close() };
     },
     async close() { await browser.close(); server.close(); },
   };

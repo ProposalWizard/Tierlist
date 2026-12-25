@@ -10,7 +10,7 @@
  * on this device, then see each screen of the end of a career exactly as the
  * game draws it: the final-season warning (after season 19), the final
  * whistle (after season 20), the career overview, the Hall of Fame, and the
- * in-game All seasons page. Nothing is saved — a real save is only read, and
+ * game's own Stats page. Nothing is saved — a real save is only read, and
  * "Hang them up" here retires a copy.
  *
  * The farewell match (Leo, 6 Oct 2026): the invite, the team sheets, the
@@ -27,7 +27,7 @@ import "@/components/star/ui/flat.css";
 import CareerOverview from "@/components/star/CareerOverview";
 import { FinalSeasonNotice, FinalWhistle } from "@/components/star/CareerEnd";
 import { HallOfFameList } from "@/components/star/HallOfFame";
-import AllSeasonsNew from "@/components/star/AllSeasonsNew";
+import StatsTabs from "@/components/star/StatsTabs";
 import { CareerCardPicture, ShareCardSheet } from "@/components/star/ShareCard";
 import { FarewellInvite, FarewellResult, GuardOfHonour, StandingOvation } from "@/components/star/Farewell";
 import VersusScreen from "@/components/star/VersusScreen";
@@ -252,11 +252,10 @@ export default function RetirementPreviewPage() {
     return wrap(<CardPreview career={finished} onBack={toMenu} />);
   }
   if (view === "seasons" && midway) {
-    // The in-game Stats page's All seasons view, on a career 12 seasons in.
+    // The game's own Stats page, on a career 12 seasons in (a spare All seasons copy stood here until 25 Dec 2026).
     return wrap(
       <ScreenShell glow="#38bdf8" title="" bare tone="calm" bottomBar={<BottomBar><BarButton icon="‹" label="Back" onClick={toMenu} /></BottomBar>}>
-        <div className="mb-2 mt-2 text-center text-[13px] font-black uppercase tracking-wide text-white">📚 All seasons</div>
-        <AllSeasonsNew career={midway} />
+        <StatsTabs career={midway} onRenew={() => {}} startView="stats" />
       </ScreenShell>,
     );
   }
@@ -359,7 +358,7 @@ export default function RetirementPreviewPage() {
                 {card("Head to head (made-up legend v this one)", "compare", !!finished, "compare")}
                 {card("Compare with a friend (type a code)", "compare-flow", true, "compare-flow")}
                 {card("Share link sheet", "share-link", !!finished, "share-link")}
-                {card("In the game: All seasons page", "seasons", !!midway, "seasons")}
+                {card("In the game: the Stats page", "seasons", !!midway, "seasons")}
               </div>
             </Panel>
           </div>

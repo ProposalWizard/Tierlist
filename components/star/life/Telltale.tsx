@@ -9,7 +9,7 @@
  * remember it. One exchange, in order:
  *  1. the page's words, cut into lines (talkLines.ts): what happens as captions, what he says as his line;
  *  2. your answers. The clock, when there is one, picks silence when it runs out;
- *  3. your own words, in your own bubble; he takes them about a third of a second later;
+ *  3. your own words, in your own bubble, on you; then, with no words up, how he takes them (about a second, on him);
  *  4. `onChoose`. Then the next exchange comes in as a new `live`, or `picked` and what came of it is told the same
  *     way, with a small panel at the end: what changed, "X will remember that." (only when a memory was written) and
  *     Continue.
@@ -152,8 +152,10 @@ function EndPanel({ picked, verdict, extra, onContinue }: { picked: TelltalePick
   );
 }
 
-/** Your answer on its way: said in your own bubble before the story hears it. */
-type Mine = { key: string; id: string; timedOut: boolean; line: TalkLine | null };
+/** Your answer on its way: said in your own bubble, then he takes it, then the story hears it. */
+type Mine = { key: string; id: string; timedOut: boolean; line: TalkLine | null; /** Your words are over: this is him taking them. */ taken?: boolean; take: () => void };
+/** How long the picture stays on him while he takes it (s). */
+const TAKES = 0.95;
 
 export default function Telltale({ career, live, clock, onChoose, picked, onContinue, backdrop, world, onSlowMo, story, afterExtra, face, backdropZoom = 1.18, keepColour, hideAsk, stage, waits = false, replyFeel, nodeFeel }: Props) {
   const reduced = useReducedMotion();
@@ -235,7 +237,7 @@ export default function Telltale({ career, live, clock, onChoose, picked, onCont
     const tone = quiet ? "silent" as const : c.choice.tone ?? "calm";
     const known = replyFeel?.(id);
     const words = said ?? (quiet ? "…" : null);
-    const m: Mine = { key: turn, id, timedOut, line: words ? { id: `${turn}/me/${id}`, who: "you", name: "You", text: words, you: true, how: quiet ? "quiet" : onCall ? "phone" : "say" } : null };
+    const m: Mine = { key: turn, id, timedOut, take: () => {}, line: words ? { id: `${turn}/me/${id}`, who: "you", name: "You", text: words, you: true, how: quiet ? "quiet" : onCall ? "phone" : "say" } : null };
     // you chose these words a second ago: they stay up for less time than new ones
     const up = quiet ? 1.05 : said ? Math.min(3.4, 0.75 + countWords(said) * 0.2) : 0.75;
     // (test pages: __talkFast runs through it, __talkHold keeps your answer up until a tap)
@@ -244,17 +246,35 @@ export default function Telltale({ career, live, clock, onChoose, picked, onCont
     const seed = id.length + live.id.length;
     const shown = does ? doneBy(`You ${does.charAt(0).toLowerCase()}${does.slice(1)}`, "you") : null;
     stage?.cue({ kind: "say", who: "you", text: words ?? "", seconds: up, feel: shown ?? feelingOf({ text: said ?? "", tone, feel: known?.feel, seed }), first: true });
-    // he takes it a third of a second after your words are up
-    later(Math.min(up - 0.25, 0.3 + Math.min(0.32, countWords(said ?? "") * 0.03)), () => stage?.cue({ kind: "react", who: sp, text: words ?? "", seconds: 1.4, feel: reactionTo({ tone, text: said ?? "", mood: known?.mood, seed }) }));
+    // your words first, then him: the picture is on the one who matters, and no line is cut in half by a cut
+    const take = () => {
+      timers.current.forEach((t) => window.clearTimeout(t)); timers.current = [];
+      if (!stage?.acted) { commit(m); return; }
+      stage.cue({ kind: "react", who: sp, text: words ?? "", seconds: TAKES + 0.5, feel: reactionTo({ tone, text: said ?? "", mood: known?.mood, seed }) });
+      setMine({ ...m, line: null, taken: true });
+      const done = () => { if (w.__talkHold) later(0.2, done); else commit(m); };
+      later(TAKES, done);
+    };
+    m.take = take;
     // (a thing you do has no words: the answer stays lit for that beat, then the page tells it)
     if (m.line) setMine(m);
-    const end = () => { if (w.__talkHold && m.line) later(0.2, end); else commit(m); };
+    const end = () => { if (w.__talkHold && m.line) later(0.2, end); else take(); };
     later(up, end);
   }, [live, onCall, replyFeel, stage, turn, sp, commit]);
   const advance = useCallback(() => {
-    if (saying) { commit(saying); return; }
+    if (saying) { if (saying.taken) commit(saying); else saying.take(); return; }
     setAt({ key, i: Math.min(i + 1, pieces.length - 1) });
   }, [saying, commit, key, i, pieces.length]);
+  // (while he takes it there is no line to tap away: a tap, Space or Enter goes on)
+  const taking = !!saying?.taken;
+  const onRef = useRef(advance); onRef.current = advance;
+  useEffect(() => {
+    if (!taking) return;
+    const from = performance.now();
+    const on = (e: KeyboardEvent) => { if ((e.key === " " || e.key === "Enter") && !e.repeat && performance.now() - from > 220) { e.preventDefault(); onRef.current(); } };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, [taking]);
 
   const answers = useMemo<TalkAnswer[] | null>(() => {
     if (picked || hideAsk || saying || !last) return null;

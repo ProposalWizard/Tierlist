@@ -40,12 +40,16 @@ export type LocationId =
   | "car" | "lounge" | "canteen" | "pub" | "street"
   // the transition clips (lib/star/transitions, 28 Nov 2026): your drive by the garden gate, your bay at the
   // training compound, your house's front door and hallway (set.options: car, tier)
-  | "driveway" | "car-bay" | "front-door";
+  | "driveway" | "car-bay" | "front-door"
+  // the story mode's places outside (25 Dec 2026: storySetsOut.ts, presets/storyLocationsOut.ts)
+  | "rec";
 
 /** Time of day and feeling: sky, sun, grade (presets/moods.ts). */
 export type MoodId =
   | "golden-hour" | "floodlit-night" | "overcast" | "interior-warm"
-  | "interior-cool" | "dawn" | "rain-night" | "spotlight";
+  | "interior-cool" | "dawn" | "rain-night" | "spotlight"
+  // the story mode's places outside: rain by day, a plain dry day, a street at night by its lamps
+  | "rain-day" | "day" | "street-night";
 
 /** Who someone is in the scene. Casting fills each from career data. */
 export type Role =
@@ -176,7 +180,10 @@ export type PoseHold =
   | "hands-on-head" | "head-down" | "applaud" | "lean-desk" | "hands-on-hips"
   | "arms-folded" | "salute-crowd" | "kneel-pray" | "lean-in" | "lean-back" | "nod" | "hand-on-shoulder"
   // arms copied from real people (refMotion.ts, B5c): the wrist and elbow paths of a reference video
-  | "ref-talk-hands" | "ref-trophy-lift" | "ref-roar" | "ref-wave-clap" | "ref-shirt-up";
+  | "ref-talk-hands" | "ref-trophy-lift" | "ref-roar" | "ref-wave-clap" | "ref-shirt-up"
+  // small things people do while they talk (perform3d.ts talkPose, 25 Dec 2026; lib/star/life/talkRig.ts asks for them)
+  | "shrug" | "open-hands" | "palm-out" | "neck-rub" | "chin-rub" | "jab" | "laugh" | "sigh" | "one-finger" | "hand-on-heart"
+  | "head-shake" | "talk-head" | "weight-left" | "weight-right" | "step-back" | "step-in";
 
 /** The camera's framing presets (presets/camera.ts turns these into a lens and a place). */
 export type ShotPreset =

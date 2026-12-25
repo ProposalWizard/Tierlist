@@ -10,7 +10,7 @@
    "note": ""
   },
   {
-   "text": "ChatGPT vs Claude: Who Can Save Man United From Relegation?",
+   "text": "I Gave ChatGPT and Claude 2 Hours to Make Football Manager 27",
    "note": ""
   }
  ],
@@ -50,16 +50,16 @@
  },
  "top3": [
   {
-   "id": "f21",
-   "reason": "Mission, both games and Harry in one. Needs two real frames. Weak: crowded until the frames are chosen."
-  },
-  {
-   "id": "f07",
-   "reason": "Usable today, no game frames: badge, falling line, one question. Weak: says nothing about ChatGPT v Claude, the title must."
+   "id": "f22",
+   "reason": "Both games, both logos, Harry in the middle, and the one rule that makes it fair. No Man United: the Man United job (v79) goes out two days before with that badge, and two near-equal pictures fight each other. Weak: needs two real frames."
   },
   {
    "id": "f15",
-   "reason": "The video's blind test, A or B. Weak: needs two readable frames; no United."
+   "reason": "The video's blind test, A or B. Weak: needs two readable frames."
+  },
+  {
+   "id": "f20",
+   "reason": "Usable today, no game frames: what it is in three words, both logos, a real smile. Weak: a plain ground, and it does not show a game."
   }
  ],
  "thumbs": [
@@ -249,6 +249,15 @@
    "text": [
     {
      "t": "SAVE MAN UNITED"
+    }
+   ]
+  },
+  {
+   "id": "f22",
+   "idea": "R4 combine: f21 without the mission: the Man United job (v79) goes out two days before with that picture, so this one sells the build.",
+   "text": [
+    {
+     "t": "2 HOURS EACH"
     }
    ]
   }

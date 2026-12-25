@@ -12,6 +12,8 @@ export function Shield({ d }: { d: number }) { const D = DIVISIONS[d]; return <s
 function Progress({ points }: { points: number }) { const d = divisionOf(points), a = DIVISIONS[d].at, b = DIVISIONS[d + 1]?.at; return <div className="gf-prog"><i style={{ transform: `scaleX(${b ? Math.min(1, (points - a) / (b - a)) : 1})` }} /><span>{points} pts</span></div>; }
 const Up = ({ s, c }: { s: Save; c: CardId }) => { const k = s.cards[c]!, max = k.level >= MAX_LEVEL; return <div className={"gf-up" + (canLevel(s, c) ? " ok" : "")}><i style={{ transform: `scaleX(${max ? 1 : Math.min(1, k.have / NEED[k.level])})` }} /><span>{max ? "Max" : canLevel(s, c) ? "Level up" : `${k.have}/${NEED[k.level]}`}</span></div>; };
 
+const Two = () => <svg viewBox="0 0 34 26" width="30" height="23" aria-hidden stroke="#191c3d" strokeWidth="2.600" strokeLinejoin="round"><circle cx="11" cy="7.500" r="5" fill="#2f7dff" /><path d="M2 24c0-6 4-9 9-9s9 3 9 9z" fill="#2f7dff" /><circle cx="24" cy="7.500" r="5" fill="#ff6d1f" /><path d="M15 24c0-6 4-9 9-9s8 3 8 9z" fill="#ff6d1f" /></svg>;
+
 export type Tab = "album" | "home" | "packs";
 export function Tabs({ tab, s, go }: { tab: Tab; s: Save; go: (t: Tab) => void }) {
   const ups = CARD_IDS.filter((c) => canLevel(s, c)).length + s.fresh.length;
@@ -22,14 +24,14 @@ export function Tabs({ tab, s, go }: { tab: Tab; s: Save; go: (t: Tab) => void }
   </nav>;
 }
 
-export function Home({ s, foe, ready, onPlay, onExit, onSets }: { s: Save; foe: { name: string; line: string }; ready: number; onPlay: () => void; onExit: () => void; onSets: () => void }) {
+export function Home({ s, foe, ready, onPlay, onFriend, onExit, onSets }: { s: Save; foe: { name: string; line: string }; ready: number; onPlay: () => void; onFriend: () => void; onExit: () => void; onSets: () => void }) {
   const d = divisionOf(s.points), trio = useMemo(() => { const p = some(s).filter((c) => CARDS[c].stats.kind === "player").sort((a, b) => CARDS[b].cost - CARDS[a].cost); return [p[1], p[0], p[2]].filter(Boolean); }, [s]);
   return <div className="gf-home">
     <div className="gf-bar gf-col"><button className="gf-ic" aria-label="Back to Knowitball" onClick={onExit}><svg viewBox="0 0 24 24"><path d="M14 5 7 12l7 7" stroke="#191c3d" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg></button><div className="gf-div"><Shield d={d} /><div style={{ flex: 1, minWidth: 0 }}><h2>{DIVISIONS[d].name}</h2><Progress points={s.points} /></div></div><button className="gf-ic" aria-label="Settings" onClick={onSets}><svg viewBox="0 0 24 24" fill="none" stroke="#191c3d" strokeWidth="3" strokeLinecap="round"><path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="2.600" fill="#ffc52e" /><circle cx="15" cy="17" r="2.600" fill="#ffc52e" /></svg></button></div>
     <h1 className="gf-word">Gaff<b>ers</b></h1>
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <div className={"gf-hero" + (trio.length === 3 ? " trio" : "")}>{trio.map((c) => <img key={c} src={artOf(c)} alt={CARDS[c].name} draggable={false} />)}</div>
-    <div className="gf-foot" data-bubble-clear><p>Next up: {foe.name}<small>{foe.line}</small></p><button className="gf-btn big" disabled={ready < 1} onClick={onPlay}>{ready < 1 ? "Warming up" : "Play"}</button></div>
+    <div className="gf-foot" data-bubble-clear><p>Next up: {foe.name}<small>{foe.line}</small></p><button className="gf-btn big" disabled={ready < 1} onClick={onPlay}>{ready < 1 ? "Warming up" : "Play"}</button><button className="gf-btn pap gf-mate" onClick={onFriend}><Two />Play a friend</button></div>
   </div>;
 }
 

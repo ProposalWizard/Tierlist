@@ -109,7 +109,7 @@ export class MatchView {
     if (m.tick === this.tick) return; this.tick = m.tick;
     const seen = new Set<number>();
     for (const u of m.units) {
-      seen.add(u.id); let a = this.actors.get(u.id); if (!a) { a = this.actor(u.id, u.side, u.card, u.x, u.y); this.actors.set(u.id, a); }
+      seen.add(u.id); let a = this.actors.get(u.id); if (!a) { a = this.actor(u.id, u.side, u.card, u.x, u.y); this.actors.set(u.id, a); if (u.deploy <= 0) a.landed = true; }
       a.was = a.now; a.now = { x: u.x, y: u.y }; a.v = u.v; const hp = u.hp / u.maxHp; a.hp = hp; a.deploy = u.deploy; a.stun = u.stun;
       if (u.act !== a.act) { if (u.act === "shoot") this.once(a, "shot_r", Math.max(0.12, u.wind)); else if (u.act === "pass") this.once(a, "pass_inside", Math.max(0.1, u.wind)); else if (u.act === "tackle") this.once(a, "poke_tackle", Math.max(0.1, u.wind)); else if (u.act === "throw") this.once(a, u.card === "metronome" ? "shot_r" : "throw_out", Math.max(0.12, u.wind)); a.act = u.act; }
       const g = Math.atan2(this.X(u.fx) , this.Z(u.fy)); let d = g - a.face; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; a.face += d * 0.42; a.lean = clamp(d * 0.5, -0.22, 0.22);
@@ -179,7 +179,7 @@ export class MatchView {
     for (const u of m.units) { const a = this.find(u.id); if (a) { this.drawActor(a, alpha, dt, m); if (u.deploy > 0) { const x = this.X(u.x), z = this.Z(u.y), f = clamp(u.deploy / DEPLOY_SECS, 0, 1); this.rings.put(x, z, u.s.radius * 1.9, this.team(u.side).glow, 0.9, 0.12, 0.25); this.rings.put(x, z, u.s.radius * (1.9 + f * 2), "#ffffff", 0.7 * (1 - f), 0.05, 0); } else { this.rings.put(a.fig.root.position.x, a.fig.root.position.z, u.s.radius * 1.45, this.team(u.side).shirt, 0.85, 0.16, 0.45); if (u.drive > 0) { this.rings.put(a.fig.root.position.x, a.fig.root.position.z, u.s.radius * 1.75, "#ffd23e", 0.9, 0.12, 0, 5, 0.5); if (Math.random() < dt * 9 && u.v > 1) P.emit({ shape: SHAPE.streak, x: a.fig.root.position.x, y: 0.6, z: a.fig.root.position.z, n: 1, col: "#ffe58a", speed: 0.4, up: 1.6, size: 0.8, life: 0.35, spin: 0 }); } if (u.stun > 0.4) { a.bang -= dt; if (a.bang <= 0) { a.bang = 0.55; P.emit({ shape: SHAPE.bang, x: a.fig.root.position.x, y: a.fig.height * FIG + 0.5, z: a.fig.root.position.z, n: 1, col: "#ffe14a", speed: 0.1, up: 0.9, size: 0.95, life: 0.6, spin: 0, drag: 1 }); } } } } }
     for (const k of this.keepers) this.drawActor(k, alpha, dt, m);
     for (const a of this.leaving) { a.dying += dt; const f = clamp(1 - a.dying / 0.26, 0, 1); a.fig.root.scale.set(FIG * (f + 0.3 * f * (1 - f)), FIG * f, FIG * (f + 0.3 * f * (1 - f))); a.fig.mixer.update(dt); if (a.dying > 0.27) this.retire(a); } this.leaving = this.leaving.filter((a) => a.dying <= 0.27);
-    this.drawBall(m, alpha, dt); this.drawShots(m, alpha); this.drawGhost(m, real, t); this.drawNerve(m, real);
+    this.drawBall(m, alpha, dt); this.drawShots(m, alpha); this.drawGhost(m, real, t); this.drawComing(t); this.drawNerve(m, real);
     this.props = this.props.filter((p) => { p.t += dt; if (p.t >= p.life) { this.scene.remove(p.mesh); p.mesh.traverse((o) => { const q = o as THREE.Mesh; q.geometry?.dispose(); (q.material as THREE.Material | undefined)?.dispose?.(); }); return false; } p.step(p.t, p.t / p.life); return true; });
     this.rings.end(dt, t); this.bars.end(); P.update(dt); this.moveCam(real); this.renderer.render(this.scene, this.cam);
     // If the phone is struggling, draw fewer dots.
@@ -235,8 +235,18 @@ export class MatchView {
     if (this.reduce) k *= 0.3; const gz = this.Z(HALF_L * (this.goalSide === 0 ? 1 : -1)) * 0.72; const i = 1 - this.intro, e = i * i * i; lz += (gz - lz) * k * 0.8; const q = 1 - k * 0.42 + e * 0.35; x = lx + (x - lx) * q + Math.sin(this.time * 0.5) * k * 3; y *= q; z = lz + (F.z - F.look[2]) * q; ly = k * 1.2;
     c.position.set(x + Math.sin(t * 1.7) * s * 0.85, y + Math.sin(t * 2.3) * s * 0.6, z); c.lookAt(lx + Math.sin(t * 1.3) * s * 0.5, ly + Math.sin(t * 2.1) * s * 0.4, lz); c.rotateZ(Math.sin(t * 1.1) * s * 0.02); c.updateMatrixWorld();
   }
+  /** Which side is holding this phone: always blue, always at the bottom. Call before reset(). */
+  seat(me: Side) {
+    if (me === this.me) return; this.me = me; this.f = me === 0 ? 1 : -1; for (const a of Array.from(this.actors.values())) this.retire(a); this.actors.clear();
+    const p = new Map<string, Figure[]>(); for (const [k, L] of Array.from(this.pool)) p.set(k.slice(0, -1) + (k.endsWith("0") ? "1" : "0"), L); this.pool = p; // blue stays blue
+    const [a, b] = this.keepers; this.keepers = [b, a]; for (const k of [0, 1] as Side[]) { const g = this.keepers[k]; g.id = -1 - k; g.side = k; g.now = g.was = { x: 0, y: -14.1 * (k === 0 ? 1 : -1) }; g.face = k === me ? Math.PI : 0; }
+  }
+  /** Players and tactics on their way: a ring where each will come on. */
+  setComing(l: readonly { card: CardId; x: number; y: number }[]) { this.coming = l; }
+  private coming: readonly { card: CardId; x: number; y: number }[] = [];
+  private drawComing(t: number) { for (const g of this.coming) { const s = CARDS[g.card].stats, r = s.kind === "tactic" ? (s as TacticStats).radius : (s as PlayerStats).radius * 1.9, x = this.X(g.x), z = this.Z(g.y); this.rings.put(x, z, r, "#bfe0ff", 0.9, 0.12, 0.2, 8, 0.5); this.rings.put(x, z, r * (1.6 - 0.6 * ((t * 2) % 1)), "#ffffff", 0.7, 0.06, 0); } }
   /** Forget the last match, keep everything loaded. */
-  reset() { for (const a of Array.from(this.actors.values())) this.retire(a); this.actors.clear(); for (const a of this.leaving) this.retire(a); this.leaving = []; this.parts.clear(); this.tick = -1; this.goalT = -1; this.mood = this.wantMood = 0; this.intro = 0; this.nerve = [1, 1]; this.nerveGhost = [1, 1]; for (const k of this.keepers) if (k.one) this.endOne(k); }
+  reset() { this.coming = []; for (const a of Array.from(this.actors.values())) this.retire(a); this.actors.clear(); for (const a of this.leaving) this.retire(a); this.leaving = []; this.parts.clear(); this.tick = -1; this.goalT = -1; this.mood = this.wantMood = 0; this.intro = 0; this.nerve = [1, 1]; this.nerveGhost = [1, 1]; for (const k of this.keepers) if (k.one) this.endOne(k); }
   dispose() { this.scene.traverse((o) => { const q = o as THREE.Mesh; q.geometry?.dispose?.(); const mt = q.material as THREE.Material | THREE.Material[] | undefined; for (const x of Array.isArray(mt) ? mt : mt ? [mt] : []) { (x as THREE.MeshStandardMaterial).map?.dispose(); x.dispose(); } }); this.renderer.dispose(); this.renderer.forceContextLoss(); }
 }
 void GOAL_HALF;

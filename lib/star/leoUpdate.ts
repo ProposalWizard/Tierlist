@@ -14,6 +14,10 @@
  * Updates → "Leo's 26 Oct update" (components/star/LeoUpdateCard.tsx; was "24 Oct", same switch, 26 Oct adds weather and the overnight fixes), then
  * each part has its own switch underneath (all on once the update is on).
  *
+ * LIVE PARTS: once Harry says a part is for everyone, add its id to LEO_LIVE
+ * below. It is then on for every player, whatever the switch or the save says,
+ * and it leaves the admin card (decided means no toggle, RUL-UI-001).
+ *
  * Rule for the code that reads it: check at the CALL SITE (the screen or the
  * match hand-off), never inside the pure lib functions, so the tests of those
  * functions are unchanged and "off" means the old path runs untouched.
@@ -46,6 +50,13 @@ export const LEO_FEATURES = [
 ] as const;
 export type LeoFeature = (typeof LEO_FEATURES)[number]["id"];
 
+/** Parts Harry has made live for every player, for good. */
+export const LEO_LIVE: readonly LeoFeature[] = [
+  "bugFixes", // Harry, 25 Dec 2026
+  "feedSpeed", // Harry, 25 Dec 2026
+];
+const isLive = (f: LeoFeature | undefined): boolean => f !== undefined && LEO_LIVE.includes(f);
+
 interface Saved { on: boolean; off: LeoFeature[]; /** When it was last changed (ms), so the newest change wins across devices. */ at?: number }
 const NONE: Saved = { on: false, off: [] };
 
@@ -63,8 +74,13 @@ function write(s: Saved) {
   try { window.dispatchEvent(new Event(EVENT)); } catch { /* no window */ }
 }
 
-/** Is the update on (no argument), or this part of it? Off by default, and always off on the server and in tests. */
+/**
+ * Is the update switch on (no argument), or this part of it? A live part
+ * (LEO_LIVE) is always on. The others are off by default, and off on the
+ * server and in tests.
+ */
 export function leoUpdateOn(f?: LeoFeature): boolean {
+  if (isLive(f)) return true;
   const s = read();
   if (!s.on) return false;
   return f ? !s.off.includes(f) : true;
@@ -98,7 +114,9 @@ export const LEO_UPDATE_EVENT = EVENT;
 
 /** React: re-renders when the switch changes (this tab or another). */
 export function useLeoUpdate(f?: LeoFeature): boolean {
-  const [on, setOn] = useState(false); // false on the server and the first render: no hydration mismatch
+  // The first render is the same on the server and the phone (no hydration
+  // mismatch): true for a live part (no flash of the old one), else false.
+  const [on, setOn] = useState(() => isLive(f));
   useEffect(() => {
     const sync = () => setOn(leoUpdateOn(f));
     sync();

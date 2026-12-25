@@ -4,7 +4,7 @@ import { isSwitchedOff, playableKind } from "@/lib/star/switchedOffKinds";
 import { KIB_CANS } from "@/lib/star/shopData";
 import { giveAndGoChance } from "@/lib/star/giveAndGo";
 import { useEffect, useLayoutEffect, useRef, useState, useCallback, useMemo, useContext } from "react";
-import { EngineFrameContext, keeperFrame, frameHasKeeper, type EngineFrameFigure, type EngineFrameKeeper, type EngineFrameAct, type EngineFrameOrders } from "@/lib/star/engineFrame";
+import { EngineFrameContext, keeperFrame, frameHasKeeper, type EngineFrameFigure, type EngineFrameKeeper, type EngineFrameAct, type EngineFrameOrders, type EngineFrameRun } from "@/lib/star/engineFrame";
 import {
   buildWeightedScenario, buildScenario,
   launch, stepBall, stepBallInNet, settleBall, stepBallPastBar, stepBallCleared,
@@ -47,6 +47,7 @@ import { inTestArea } from "@/lib/star/testArea";
 import { setBallPhysics, realBallOn } from "@/lib/star/ballPhysics";
 import { getTuning } from "@/lib/star/tuningStore";
 import type { FpIdentity } from "@/lib/star/firstPersonDribble";
+import { SKILL_MOVES, flickKind, moveForFlick, type ThumbPoint } from "@/lib/star/skillMoves";
 import {
   PITCH_W, HALF_LEN, CX, GOAL_W,
   SIX_L, SIX_R, SIX_DEPTH, BOX_L, BOX_R, BOX_DEPTH,
@@ -105,6 +106,12 @@ const NET_BULGE_ON = false;
 const RECEIVE_GLIDE_S = 0.32;
 const RECEIVE_LEAD_M = 0.45;
 
+/** A new career's first three chances: one thing to learn in each, while aiming and on the strike screen. */
+const COACH_LINES: { aim: string; strike: string }[] = [
+  { aim: "Drag back from the ball to aim and control your power, then let go", strike: "Tap the part of the ball you want to kick" },
+  { aim: "Pull further back to hit it harder", strike: "Tap low on the ball to lift it, high to keep it down" },
+  { aim: "You can pass too: aim at a team-mate", strike: "Tap one side of the ball to bend it" },
+];
 /**
  * How the ball moves on the contact screen for this chance (Mikey, 27 Sep
  * 2026): a header floats across in the air, a volley bounces across, and a
@@ -1488,6 +1495,12 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const [tdNote, setTdNote] = useState<DuelEvent | null>(null);
   const tdNoteCountRef = useRef(0);
   const [tdReady, setTdReady] = useState(false);
+  /** Top-down with a 3D picture of it (lib/star/engineFrame.ts) only: the skill move the last flick showed
+   *  (lib/star/skillMoves.ts: a look, never an odds), the thumb's path that chose it, and when each man went in. */
+  const tdSkillRef = useRef<{ id: string; name: string; dir: 1 | -1; n: number; at: number } | null>(null);
+  const tdFlicksRef = useRef(0);
+  const tdPathRef = useRef<ThumbPoint[]>([]);
+  const tdLungeRef = useRef<Map<number, number>>(new Map());
   /** Settings → Look → "Dribble runs 3D", read once per match (switching mid-run would remount it). */
   const flickStartRef = useRef<{ x: number; y: number } | null>(null);
   // Curve boots: a swipe captured in screen pixels (not pitch metres — the
@@ -2171,6 +2184,11 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     : runLive && mechOpen("steer") && !coached.steer ? { key: "steer", text: mechanicDef("steer").firstUse ?? "" }
     : runLive && mechOpen("sprint") && !coached.sprint ? { key: "sprint", text: mechanicDef("sprint").firstUse ?? "" }
     : null;
+  // Chances two and three of that first match teach one more thing each (25 Dec 2026, COACH_LINES),
+  // unless a header's line or a new move's own line is due. Display only.
+  const coachLines = coachFirstChance ? COACH_LINES[0]
+    : isStoryCareer && (career?.careerStats?.appearances ?? 0) === 0 && !coachFirstHeader && !firstUse && !runLive
+      && !(scenarioRef.current && isAirKind(scenarioRef.current.kind)) ? COACH_LINES[coachChanceNow - 1] : undefined;
   const firstUseShown = useRef<string | null>(null);
   useEffect(() => {
     const was = firstUseShown.current;
@@ -4381,11 +4399,13 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         face: getFaceImage(careerRef.current?.player.portrait ?? DEFAULT_FAKE_FACE),
       });
       // The ball: ahead of your feet, touched on once a stride, knocked further on a burst.
+      let tdBallAt = { x: td.x, y: td.y };
       {
         const burst = td.burst ? Math.min(1, td.burst.t / FP_BURST_T) : 0;
         const lead = td.stick ? stickBallLead(td, tdBallRef.current.x >= td.x ? 1 : -1, burst)
           : 0.55 + 1.5 * (carryLead(td.stride, tdBallRef.current.x >= td.x ? 1 : -1, burst) - 0.42);
         const bx = tdBallRef.current.x, by = td.y - lead;
+        tdBallAt = { x: bx, y: by };
         const drawTdBall = () => {
           const { px, py, scale } = toPx(bx, by);
           const br = BALL_PX * scale;
@@ -4431,6 +4451,39 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       ctx.fillRect(W * 0.08, H * 0.045, W * 0.84, H * 0.014);
       ctx.fillStyle = prog > 0.75 ? "#fbbf24" : "#34d399";
       ctx.fillRect(W * 0.08, H * 0.045, W * 0.84 * prog, H * 0.014);
+      // ── The run, handed to a reader too (lib/star/engineFrame.ts), as the chances are at the end of this function ──
+      // Read only, and only when a 3D picture asks. Before 25 Dec 2026 it got nothing here, so in 3D a run stood still.
+      const tdObs = frameObsRef.current;
+      if (tdObs && rec) {
+        const nowS = performance.now() / 1000, box = canvasBox();
+        for (const g of rec.figures) {
+          if (g.sid === "you") { g.skill = tdSkillRef.current; continue; }
+          const i = /^td(\d+)$/.exec(g.sid), d = i ? td.defenders[+i[1]] : null;
+          if (!i || !d) continue;
+          // the man who has gone in for it: his tackle, from the moment he went
+          if (d.phase !== "committed" && d.phase !== "won") tdLungeRef.current.delete(+i[1]);
+          else { if (!tdLungeRef.current.has(+i[1])) tdLungeRef.current.set(+i[1], nowS); g.act = { kind: "block", start: tdLungeRef.current.get(+i[1])! }; }
+        }
+        try {
+          tdObs.onFrame({
+            t: nowS, phase: phaseRef.current, kind: sc.kind,
+            cam: { viewport: { ...viewportRef.current }, facing: facingRef.current, tilt: tiltGeomRef.current, W: box.width, H: box.height },
+            ball: { ...tdBallAt, z: 0, vx: 0, vy: 0, vz: 0, live: false, inNet: false },
+            landing: null, aim: null, ring: null, goalSide: null, goalInView: false, figures: rec.figures,
+            keeper: frameHasKeeper(sceneRef.current?.keeper) ? keeperFrame(sc.keeper, kitsRef.current.keeper, fakeFaceFor("keeper"), undefined, false) : null,
+            run: {
+              line: { y: td.clearY, x0: td.minX - 8, x1: td.maxX + 8 },
+              arrows: td.defenders.flatMap((d): EngineFrameRun["arrows"] => d.phase === "telegraph"
+                ? [{ x: d.x + d.commitSide * 1.1, y: d.y, dir: d.commitSide, tell: 1 - Math.max(0, Math.min(1, d.tell / Math.max(0.01, d.tellT))) }]
+                : d.phase === "jockey" && d.show ? [{ x: d.x + d.show * 1.3, y: d.y + 0.3, dir: d.show, tell: null }] : []),
+              rings: td.mates.map((m) => ({ x: m.x, y: m.y, color: PASS_RING[passBand(m.difficulty)] })),
+              rate: phaseRef.current === "tdDribble" ? td.timeScale : 1,
+            },
+          });
+        } catch (e) {
+          if (!frameReaderErrRef.current) { frameReaderErrRef.current = true; console.error("Match frame reader failed (the match carries on)", e); }
+        }
+      }
       return;
     }
 
@@ -6539,6 +6592,18 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         fpDribbleRef.current = rollDribbleRun(rng);
         setAim(null); setOutcome(null); dragRef.current = null; draggingRef.current = false;
         setPhase(startTopDownDribble()); // Dribble: always top-down in matches (decided 12 Oct 2026)
+        return true;
+      },
+      // the run now: you, the men in front, and the skill move the 3D is showing (test bots flick by it)
+      run: () => {
+        const r = tdRef.current;
+        return r ? { x: r.x, y: r.y, ready: tdReadyRef.current, rate: r.timeScale, men: r.defenders.map((d) => ({ x: d.x, y: d.y, phase: d.phase, side: d.commitSide })), skill: tdSkillRef.current } : null;
+      },
+      // a flick now, shown as this move (pictures of one skill move: lib/star/skillMoves.ts)
+      flick: (dir: 1 | -1, id: string) => {
+        const r = tdRef.current, m = SKILL_MOVES.find((q) => q.id === id);
+        if (!r || !m || phaseRef.current !== "tdDribble" || !fpBurst(r, dir)) return false;
+        tdSkillRef.current = { id, name: m.name, dir, n: ++tdFlicksRef.current, at: performance.now() };
         return true;
       },
     };
@@ -8882,6 +8947,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     setTdReady(true);
     tdNoteCountRef.current = 0;
     setTdNote(null);
+    tdSkillRef.current = null;
+    tdLungeRef.current.clear();
     tdBallRef.current = { x: run.x + 0.3, vx: 0 };
     tdTouchRef.current = null;
     facingRef.current = "up";
@@ -8904,6 +8971,16 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     const w = (y2 - y1) * aspect;
     const cx = Math.max(w / 2, Math.min(PITCH_W - w / 2, run.x));
     return { x1: cx - w / 2, x2: cx + w / 2, y1, y2 };
+  };
+
+  /** A flick, seen in 3D: which of your skill moves it shows (lib/star/skillMoves.ts). The flick itself has already
+   *  been played, the same for everyone; this only names a picture of it. No 3D picture: nothing. */
+  const showSkill = (dir: 1 | -1, width: number) => {
+    if (!frameObsRef.current) return;
+    const tech = careerRef.current?.skills.technique ?? skills.technique;
+    const m = moveForFlick(flickKind(tdPathRef.current, dir, width), tech, tdFlicksRef.current++);
+    tdSkillRef.current = { id: m.id, name: m.name, dir, n: tdFlicksRef.current, at: performance.now() };
+    tdPathRef.current = [];
   };
 
   /** One frame of the top-down picture's own bits: the camera and the drawn ball. */
@@ -10386,6 +10463,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       if (tdReadyRef.current) { tdReadyRef.current = false; setTdReady(false); return; }
       const now = performance.now();
       tdTouchRef.current = { x: e.clientX, y: e.clientY, t: now, anchorLane: run.laneTarget, anchorPitchX: pitchFromPointer(e.clientX, e.clientY).x, samples: [{ x: e.clientX, t: now }] };
+      tdPathRef.current = [{ x: e.clientX, y: e.clientY, t: now }];
       return;
     }
     if (phaseRef.current === "dribble") {
@@ -10488,10 +10566,12 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       const now = performance.now();
       tch.samples.push({ x: e.clientX, t: now });
       while (tch.samples.length > 1 && now - tch.samples[0].t > 150) tch.samples.shift();
+      tdPathRef.current = [...tdPathRef.current.filter((q) => now - q.t < 500), { x: e.clientX, y: e.clientY, t: now }];
       const o = tch.samples[0], w = c.getBoundingClientRect().width;
       if (now - o.t > 20) {
         const vx = (e.clientX - o.x) / ((now - o.t) / 1000);
         if (Math.abs(vx) >= 1.6 * w && Math.abs(e.clientX - o.x) >= 0.06 * w && fpBurst(run, vx > 0 ? 1 : -1)) {
+          showSkill(vx > 0 ? 1 : -1, w);
           tch.anchorLane = run.laneTarget;
           tch.anchorPitchX = pitchFromPointer(e.clientX, e.clientY).x;
           tch.samples = [{ x: e.clientX, t: now }];
@@ -11131,6 +11211,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   // so they sit ON it as compact translucent strips — at the bottom, or at
   // the top when the ball is down at the bottom (a corner). Never shown in a
   // real match (see below), only while learning the game.
+  const coachLineUp = !!firstUse || (phase === "aim" && liveHint && !leadInOn) || ((coachFirstHeader || !!coachLines) && (phase === "aim" || phase === "contact"));
   const commentaryBox = (overlay: boolean) => (
     <div className={overlay
       ? `rounded-lg bg-gray-950/55 px-2.5 py-1.5 backdrop-blur-[2px] ${phase === "feed" ? "hidden" : ""}`
@@ -11503,7 +11584,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             {phase === "aim" ? "A header! Watch him go up for the cross" : "A header! Tap the ball before the ring runs out. Its left side sends it right"}
           </div>
         )}
-        {coachFirstChance && (phase === "aim" || phase === "contact") && !(isAirKind(scenarioRef.current.kind) && airControlMode() !== "screen") && (
+        {coachLines && (phase === "aim" || phase === "contact") && !(isAirKind(scenarioRef.current.kind) && airControlMode() !== "screen") && (
           <div data-first-chance-coach className={`pointer-events-none absolute z-40 ${phase === "aim" ? "inset-x-3 bottom-[64px]" : "left-3 right-14 top-[40%]"} rounded-xl px-3 py-2 text-center text-[13px] font-black leading-snug text-white`}
             style={{ background: "rgba(5,8,15,.82)", boxShadow: "inset 0 0 0 2px #fde047, 0 8px 20px -8px rgba(0,0,0,.9)" }}>
             {/* A header or volley has no arrow to drag (airTap.ts): say what happens instead. */}
@@ -11511,7 +11592,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
               ? (phase === "aim"
                 ? (scenarioRef.current.kind === "header" ? "A header! Watch him go up for the cross" : "A volley! Watch him meet the ball")
                 : "Tap the ball before the ring runs out. Its left side sends it right")
-              : phase === "aim" ? "Drag back from the ball to aim and control your power, then let go" : "Tap the part of the ball you want to kick"}
+              : phase === "aim" ? coachLines.aim : coachLines.strike}
           </div>
         )}
         {liveHint && phase === "aim" && !leadInOn && (
@@ -11654,9 +11735,10 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           />
         )}
 
-        {/* New view: the sandbox's commentary and hint, on the pitch. */}
-        {newView && !matchMode && !bare && phase !== "feed" && phase !== "contact" && phase !== "fpDribble" && (
-          <div className={`pointer-events-none absolute inset-x-1.5 z-20 flex flex-col gap-1 ${overlayTop ? "top-1.5" : "bottom-1.5"}`}>
+        {/* New view: the sandbox's commentary and hint, on the pitch. One thing at a time down there (25 Dec 2026):
+            while a coach line is up they wait. data-match-lines: a page with its own button there hides them the same way. */}
+        {newView && !matchMode && !bare && !coachLineUp && phase !== "feed" && phase !== "contact" && phase !== "fpDribble" && (
+          <div data-match-lines className={`pointer-events-none absolute inset-x-1.5 z-20 flex flex-col gap-1 ${overlayTop ? "top-1.5" : "bottom-1.5"}`}>
             {commentaryBox(true)}
             {hintBox(true)}
           </div>

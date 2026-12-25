@@ -25,7 +25,7 @@
 import { bootWorn } from "../wearables";
 import { humanBodyLook } from "../human3d/look";
 import { CX } from "../pitch";
-import { mssAny, mssFlags, mssKickBall } from "./mss/flags";
+import { mssDraws, mssFlags, mssKickBall, mssTestPage } from "./mss/flags";
 import { CelebCam } from "./mss/celebCam";
 import { FlightShape } from "./mss/flightShape";
 import { setMssHud } from "./mss/hud";
@@ -48,6 +48,7 @@ import { HOME_MATCH_BUILD, MATCH_LIGHT } from "./toon/shader";
 import { playerLookFor } from "../playerLook";
 import { TOON_PLAYER_HEADS, toonBodyFor, toonHeadFor, toonHairFor, toonSkinFor, toonYou, type ToonHead } from "./toon/bodies";
 import { addClips, clipInfo, ClipPlayer, loadAnims3d } from "../three3d/footballAnims";
+import { createSkillPlay } from "./skillPlay";
 import { faceFromUrl } from "../three3d/faceFromUrl";
 import { motionLook } from "../motionLook";
 import { newNumberCanvas, drawShirtNumber } from "../signing3dTextures";
@@ -73,6 +74,10 @@ import { hasRunup } from "../penaltyRunup";
 
 /** The small arrows for team-mates off the screen: at most this many, and only for men within this many metres. */
 const EDGE_MAX = 3, EDGE_FAR = 34;
+/** The ball in flight changes speed by more than this (m/s) from one frame to the next: a glove, a post, a body or the net. */
+const KNOCK_MS = 8;
+/** From the match camera down to the ball as the kick screen comes up (s). */
+const KICK_IN_S = 0.3;
 
 export interface EngineView {
   /** Every frame the 2D picture draws (EngineFrameObserver.onFrame). */
@@ -455,7 +460,11 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   let mssGoalPic = false;
   let mssPrevPhase = "";
   let mssShakeT = 9, mssShakeP = 0.6;
+  let mssVel: { x: number; y: number; z: number } | null = null; // the ball's speed last frame of its flight: a sudden change is a knock
+  /** This phone asks for less movement: no shake. */
+  const calm = typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   let mssKick = false; // the kick screen shows the pitch from the ball this frame
+  let kickIn = 0; // 0..1: how far down to the ball the camera has come for it
   const mssCamObj = new THREE.PerspectiveCamera();
   const mssV = new THREE.Vector3();
   for (let i = 0; i < GOLD_POOL; i++) {
@@ -549,6 +558,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   /** The same men, as a list (iterating a Map needs a newer compile target). */
   const list: Body[] = [];
   const info = (n: string) => clipInfo(fb as any, n);
+  /** Your dribble run: the move your thumb made and the run's marks (skillPlay.ts; asked below in frame, moveMocap and the ball). */
+  const skills = createSkillPlay(THREE, root, loader, (n) => info(n)?.plants);
   const loopSpeed: Record<string, number> = { jog: 3.2, sprint: 7.4, run: 5.2, walk: 1.4 };
   for (const n of Object.keys(loopSpeed)) { const s = info(n)?.speed; if (typeof s === "number") loopSpeed[n] = s; }
   /** Motion: Mocap (Settings → Look). Off (Old): every body moves exactly as it did before 9 Oct 2026. */
@@ -921,6 +932,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
 
   /** An outfield man's moves, Motion: Mocap. Runs the mixer itself. */
   const moveMocap = (b: Body, fig: EngineFrameFigure, f: EngineFrame, dt: number, sp: number, want: number | null) => {
+    if (skills.step(b, fig, dt)) return; // a skill move on a dribble run (skillPlay.ts)
     const u = sp / (b.k * figNow());
     const onceActive = () => {
       if (!b.state.startsWith("once:")) return false;
@@ -1080,8 +1092,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           lift = (clip.endsWith("_high") ? 0.3 : 0.55) * Math.sin(s * Math.PI) * (mssFlags().keeperFx ? 1.5 : 1);
         } else if (mssFlags().keeperFx) {
           // Mini Soccer Star: every dive throws him off the ground, flat out, not only the high ones
+          // (a low one barely: his hands must stay down by the ball)
           const s = Math.max(0, Math.min(1, (a.time - launch) / (land - launch)));
-          lift = 0.28 * Math.sin(s * Math.PI);
+          lift = (k.saveKind === "low" ? 0.07 : 0.28) * Math.sin(s * Math.PI);
         }
         // a new chance: he gets up now (the clip's own get-up), not a slide from lying to standing
         if (!diving && k.saveLunge === 0 && k.saveKind === null) {
@@ -1346,7 +1359,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       kit.setActive(false);
       const tod = hTod ?? def.real;
       if (h) { h.setTod(tod); return; }
-      hReady = import("./real/look").then(({ createRealLook }) => createRealLook(THREE, renderer, scene, tier, { tod, ball, colours: { home: "#d62828", home2: "#f4f4f4", away: "#1d4ed8" }, crisp: true, pack: worldPack() }))
+      hReady = import("./real/look").then(({ createRealLook }) => createRealLook(THREE, renderer, scene, tier, { tod, ball, colours: { home: "#d62828", home2: "#f4f4f4", away: "#1d4ed8" }, crisp: true, pack: worldPack(), play: true }))
         .then((made) => {
           if (tk !== hToken || !def.real) { made.dispose(); return; }
           h = made;
@@ -1397,7 +1410,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   if (def.real) {
     // the ball's look H dressing, kept across style changes
     const { dressHBall } = await import("./real/ball");
-    hball = dressHBall(THREE, ball, root, { classic: worldPack() !== "real" });
+    hball = dressHBall(THREE, ball, root, { classic: worldPack() !== "real", air: false });
   }
   /**
    * Settings → Texture pack changed (texturePack.ts): the world (pitch, stadium, sky, light, ball)
@@ -1414,7 +1427,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     hball?.dispose(); hball = null;
     void import("./real/ball").then(({ dressHBall }) => {
       if (!def.real) return;
-      if (!hball) hball = dressHBall(THREE, ball, root, { classic: packNow !== "real" });
+      if (!hball) hball = dressHBall(THREE, ball, root, { classic: packNow !== "real", air: false });
       restyle();
     }).catch(() => {});
   });
@@ -2138,7 +2151,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       { const db = renderer.getDrawingBufferSize(outlineRes); setPeople3dOutlineRes(THREE, db.x, db.y); } // the ink line keeps its screen pixels (smallMen.ts)
       lastFrame = f;
       placeCamera(f);
-      // Mini Soccer Star kick screen: while you choose where to hit the ball, the 3D pitch shows from the ball,
+      // the kick screen: while you choose where to hit the ball, the 3D pitch shows from the ball,
       // looking down your aim (the screen over it is see-through: ContactBall `see3d`)
       mssKick = false;
       if (f.aim && f.phase === "aim") mssAim = { from: { ...f.aim.from }, to: { ...f.aim.to } };
@@ -2151,17 +2164,19 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         mssCamObj.position.set(kb.x - CX - kx * 1.0, 0.85, kb.y - kz * 1.0);
         mssCamObj.up.set(0, 1, 0);
         mssCamObj.lookAt(kb.x - CX + kx * 30, 1.35, kb.y + kz * 30);
-        camera.position.copy(mssCamObj.position);
-        camera.quaternion.copy(mssCamObj.quaternion);
-        camera.fov = 58; camera.near = 0.1; camera.far = 700;
+        // down to it in one quick move, not a cut (you are not drawn meanwhile, so nothing stands in the way)
+        kickIn = calm ? 1 : Math.min(1, kickIn + dt / KICK_IN_S);
+        const kw = kickIn * kickIn * (3 - 2 * kickIn);
+        camera.position.lerp(mssCamObj.position, kw);
+        camera.quaternion.slerp(mssCamObj.quaternion, kw);
+        camera.fov += (58 - camera.fov) * kw; camera.near = 0.1; camera.far = 700;
         camera.updateProjectionMatrix();
         camera.updateMatrixWorld();
         arenaClip.constant = 1e6; seatClip.constant = 1e6;
         lean = 0;
         mssKick = true;
-      }
-      // Mini Soccer Star celebration close-up (./mss/celebCam.ts): after your goal the match camera comes in
-      // on his head along its own line of sight.
+      } else kickIn = 0;
+      // your celebration (./mss/celebCam.ts): the ball in the net first, then the camera comes in on you, level
       if (mssFlags().celebCam) {
         const yb = f.celebrating ? bodies.get("you") : undefined;
         const hb = yb?.p.bones.Head;
@@ -2171,7 +2186,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           else head = [yb.p.root.position.x, 1.7, yb.p.root.position.z];
         }
         const cp = mssCeleb.update({ t: f.t, celebrating: !!f.celebrating, left: f.celebLeft, crowd: mssFlags().celebFinish, cam: [camera.position.x, camera.position.y, camera.position.z], head });
-        if (cp) {
+        if (cp && cp.w > 0) {
           mssCamObj.position.set(cp.pos[0], cp.pos[1], cp.pos[2]);
           mssCamObj.up.set(0, 1, 0);
           mssCamObj.lookAt(cp.look[0], cp.look[1], cp.look[2]);
@@ -2196,15 +2211,20 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         rimLight.target.position.set(tx, 1, tz);
         rimLight.intensity = def.real ? 0.9 : 0.5;
       }
-      // Mini Soccer Star impact: a thump and a short shake as the boot meets the ball (test page only)
-      if (mssFlags().impactFx) {
-        if (mssPrevPhase !== "flight" && f.phase === "flight" && f.ball) { mssShakeT = 0; mssShakeP = Math.min(1, Math.hypot(f.ball.vx, f.ball.vy, f.ball.vz) / 28); kickThump(mssShakeP); }
+      // a small shake as the boot meets the ball, and again when a glove, a post or the net stops it (./mss/impact.ts)
+      if (mssFlags().impactFx && !calm) {
+        const b = f.ball, struck = mssPrevPhase !== "flight" && f.phase === "flight";
+        const knock = b && mssVel && f.phase === "flight" && !struck ? Math.hypot(b.vx - mssVel.x, b.vy - mssVel.y, b.vz - mssVel.z) : 0;
+        if (b && struck) { mssShakeT = 0; mssShakeP = Math.min(1, Math.hypot(b.vx, b.vy, b.vz) / 28); if (mssFlags().thump) kickThump(mssShakeP); }
+        else if (knock > KNOCK_MS) { mssShakeT = 0; mssShakeP = Math.min(1, knock / 40); }
+        mssVel = b && (struck || f.phase === "flight") ? { x: b.vx, y: b.vy, z: b.vz } : null;
         mssShakeT += dt;
         const sh = shakeAmount(mssShakeT, mssShakeP);
         if (sh > 0) { camera.position.x += (Math.random() - 0.5) * sh; camera.position.y += (Math.random() - 0.5) * sh; camera.position.z += (Math.random() - 0.5) * sh; camera.updateMatrixWorld(); }
       }
       mssPrevPhase = f.phase;
       // people
+      skills.frame(f);
       const you = f.figures.find((g) => g.sid === "you");
       for (const g of f.figures) {
         let at = { x: g.x, y: g.y };
@@ -2287,6 +2307,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           v.copy(handA).add(handB).multiplyScalar(0.5);
           if (ball.parent) { ball.parent.updateMatrixWorld(true); ball.parent.worldToLocal(v); }
         }
+        skills.ball(v, bodies.get("you"), dt, bs); // a skill move has it: where his boots send it (skillPlay.ts)
         const dd = Number.isFinite(lastBall.x) ? v.distanceTo(lastBall) : 0;
         if (dd > 1e-4 && dd < 3) {
           const ax = ballAx.subVectors(v, lastBall).cross(Y).normalize().negate();
@@ -2334,7 +2355,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       }
       placeOrders(f);
       placeGoldTrail(f);
-      if (mssAny() && !mss) mss = createMssFx(THREE, root, camera);
+      if (mssDraws() && !mss) mss = createMssFx(THREE, root, camera);
       mss?.update(f, dt);
       cross.visible = !!f.landing;
       if (f.landing) { cross.position.set(f.landing.x - CX, 0.02, f.landing.y); cross.scale.setScalar(figNow() * 0.6); }
@@ -2368,9 +2389,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       if (h) h.render(scene, camera, { beforeShadows: () => {}, afterShadows: leanAll });
       else { leanAll(); kit?.render(scene, camera); }
       // Mini Soccer Star: tell the test page's overlay where we are; take a picture of the goal moment
-      if (mssAny()) {
+      if (mssTestPage()) {
         setMssHud({ phase: f.phase, kind: f.kind, power: f.aim && f.phase === "aim" ? f.aim.power : 0 });
-        if (mss && mssFlags().goal && mss.goalAge() > 0.9 && !mssGoalPic) {
+        if (mss && mssFlags().goalWord && mss.goalAge() > 0.9 && !mssGoalPic) {
           mssGoalPic = true;
           try { setMssHud({ goalPic: canvas3d.toDataURL("image/jpeg", 0.85) }); } catch { /* a phone that will not hand the picture over */ }
         } else if (!f.goalSide && mssGoalPic) { mssGoalPic = false; setMssHud({ goalPic: null }); }
@@ -2381,7 +2402,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       def = d;
       restyle();
       if (!!d.real !== wasReal) {
-        if (d.real && !hball) void import("./real/ball").then(({ dressHBall }) => { if (def.real && !hball) hball = dressHBall(THREE, ball, root, { classic: worldPack() !== "real" }); });
+        if (d.real && !hball) void import("./real/ball").then(({ dressHBall }) => { if (def.real && !hball) hball = dressHBall(THREE, ball, root, { classic: worldPack() !== "real", air: false }); });
         if (!d.real && hball) { hball.dispose(); hball = null; }
       }
     },
@@ -2423,6 +2444,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       container.removeEventListener("pointercancel", onUp);
       window.removeEventListener("pointerup", onAnyUp, true);
       window.removeEventListener("pointercancel", onAnyUp, true);
+      skills.dispose();
       release(root);
     },
   };

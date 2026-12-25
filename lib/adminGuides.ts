@@ -83,8 +83,18 @@ export const ADMIN_GUIDES = {
 
   "/admin": {
     title: "Admin home",
-    what: "The front of the admin: one big tile per area (Team, Road to the Golden Ball, Website games, Studio, Marketing, Videos) and a small panel of what changed. Admin in the site's menu, the KIB Admin app and every back arrow inside the admin end up here. Testers see only their tiles (no Team, no Marketing).",
+    what: "The front of the admin: Live share (talk to Claude about what is on your screen), one big tile per area (Team, Road to the Golden Ball, Website games, Studio, Marketing, Videos) and a small panel of what changed. Admin in the site's menu, the KIB Admin app and every back arrow inside the admin end up here. Testers see only their tiles (no Team, no Marketing).",
     buttons: [
+      { group: "Live share (admins only)", items: [
+        ["Start live share", "The browser asks which screen, window or tab to share, then for the microphone. Use Chrome or Edge on a computer. From then on, talk: say \"Claude, …\" (or \"… Claude?\", or \"Jarvis\") and it answers out loud. Straight after an answer you can go on without its name. Say \"stop\" to cut it off. It only watches and talks; it can't click on your computer."],
+        ["Copy for Claude", "Copies one line. Paste it into a new Claude chat. That chat makes the changes you ask for out loud, says when each is done and shows you a picture. It puts one on the live site only when you say \"push it live\". Say \"plan\" and it writes up the whole session. Talking works without this chat; changes don't."],
+        ["The changes under it", "Every change you asked for, and where it is: passed on, being made, made (not live yet), live, or stuck."],
+        ["Or type to Claude / Send", "Shown when the microphone is off or blocked. A typed line is always answered."],
+        ["● Live · Stop (bottom of every page)", "The share keeps going when you move to another page of the site: this pill shows it, and Claude's last answer with its picture for a few seconds. Reloading the page ends it, so the browser asks first."],
+        ["Stop", "Ends the share. The browser's own Stop sharing bar does the same. It ends by itself after an hour."],
+        ["Delete", "Shown after Stop. Deletes every picture and every line of that share."],
+        ["Settings", "Who is sharing, the microphone (Hear me), whether it answers out loud (Talk back), which of your computer's voices it uses (Hear it plays it), this month's spend, and the page where the team can watch."],
+      ] },
       { group: "Tiles", items: [
         ["Team", "Opens the Team room (channels, DMs). Admins only."],
         ["Team board / Patch notes (under Team)", "Open the Team board, or the Patch notes, straight away."],
@@ -102,9 +112,9 @@ export const ADMIN_GUIDES = {
         ["Back to Knowitball (bottom of the side menu)", "Leaves the admin for the site."],
       ] },
     ],
-    saving: ["Nothing. This page only links to the others."],
+    saving: ["The tiles save nothing. A live share saves small pictures of your screen and what was said, until you press Delete. Anyone with its 6-letter code can open them. The full list is in the eye on the Videos page."],
     inGame: ["Nowhere. This is the front door to the tools."],
-    dev: "app/admin/page.tsx (who may open it), app/admin/AdminHub.tsx, app/admin/adminHub.css · lib/adminRegistry.ts ADMIN_HUB, adminHomeFor, backFor · /api/admin/team (what changed) · app/admin/home/page.tsx (old front door, now also sends here)",
+    dev: "app/admin/page.tsx (who may open it), app/admin/AdminHub.tsx, app/admin/adminHub.css · Live share: components/admin/live/* (LiveShareProvider in app/layout.tsx keeps it running between pages) · lib/adminRegistry.ts ADMIN_HUB, adminHomeFor, backFor · /api/admin/team (what changed) · app/admin/home/page.tsx (old front door, now also sends here)",
   },
   "/admin/new-look": {
     title: "New look",
@@ -241,7 +251,7 @@ export const ADMIN_GUIDES = {
   },
   "/star-retirement-dev": {
     title: "Retirement screens",
-    what: "The end of a career without playing one: the final-season warning, the final whistle, the career overview, the Hall of Fame and the new All seasons page, on made-up careers or a save from this browser. Pick a career on the left (top on a phone); every screen is a picture card, and its ▶ Play button opens it. A greyed card has nothing to show for that career.",
+    what: "The end of a career without playing one: the final-season warning, the final whistle, the career overview, the Hall of Fame and the game's own Stats page, on made-up careers or a save from this browser. Pick a career on the left (top on a phone); every screen is a picture card, and its ▶ Play button opens it. A greyed card has nothing to show for that career.",
     buttons: [
       { group: "Pick a career", items: [
         ["Legend / One club / Journeyman / Lower leagues / Quiet one", "A made-up 20-season career of that shape: every season's numbers, who won what, trophies, transfers, money and things bought."],
@@ -255,7 +265,7 @@ export const ADMIN_GUIDES = {
         ["Hall of Fame / New career / Menu", "The bar under the overview, as in the game. Here: Hall of Fame opens the made-up Hall; the other two come back here."],
         ["4. The Hall of Fame", "One made-up career of each shape. Tap one for its overview. Remove here only goes back: nothing is stored."],
         ["The share card (the picture)", "The picture Share picture makes, at the size it is shared. Make the picture opens the real share sheet."],
-        ["In the game: All seasons page", "The Stats page's All seasons view (New look) on a career 12 seasons in."],
+        ["In the game: the Stats page", "The game's own Stats page on a career 12 seasons in: season by season, the cabinet, the chart, per club."],
       ] },
       { group: "The farewell match", items: [
         ["Invite (Play or Skip)", "The farewell after the final whistle: your XI, the Rivals XI and why they are there. Play it opens the team sheets; Skip goes to the overview."],
@@ -286,10 +296,10 @@ export const ADMIN_GUIDES = {
       "Every screen here is in the game. The warning shows after season 19, the final whistle after season 20 (a career is 20 seasons).",
       "Hang them up on the final whistle opens the farewell invite (once per career), then the overview.",
       "The Golden Ball night is shown at the end of every season (New: the ceremony, then the result page; Old: the countdown cards).",
-      "The overview replaced the old end screen. The Hall of Fame is on the title screen. All seasons is Stats → All seasons (Settings → Look → All seasons page: New | Old).",
+      "The overview replaced the old end screen. The Hall of Fame is on the title screen. Every season is on the Stats page.",
       "Share link and Compare: on the end screen and in the Hall of Fame. A shared career opens at /legend/CODE, no sign-in.",
     ],
-    dev: "app/star-retirement-dev/page.tsx; screens components/star/CareerEnd.tsx, CareerOverview.tsx, HallOfFame.tsx, AllSeasonsNew.tsx, Farewell.tsx, LegendShare.tsx, ShareCard.tsx; the farewell lib/star/farewell.ts, guardOfHonour.ts, farewell3d.ts, the ovation ovation.ts, ovation3d.ts, ovationLook.ts; sharing lib/star/legendShare.ts, app/api/star/legend, app/legend/[code]; numbers lib/star/careerOverview.ts; the made-up careers lib/star/retirementPreview.ts; the Hall lib/star/hallOfFame.ts; the Golden Ball night components/star/BallonDorNight.tsx, lib/star/ballonDorNight.ts, ballonDor3d.ts, ballonDorNightLook.ts; the season awards components/star/SeasonAwardsScreen.tsx (lib/star/seasonAwards.ts computeSeasonAwardStats); the faces on the award cards components/star/Headshot3D.tsx, lib/star/headshot3d/.",
+    dev: "app/star-retirement-dev/page.tsx; screens components/star/CareerEnd.tsx, CareerOverview.tsx, HallOfFame.tsx, StatsTabs.tsx, Farewell.tsx, LegendShare.tsx, ShareCard.tsx; the farewell lib/star/farewell.ts, guardOfHonour.ts, farewell3d.ts, the ovation ovation.ts, ovation3d.ts, ovationLook.ts; sharing lib/star/legendShare.ts, app/api/star/legend, app/legend/[code]; numbers lib/star/careerOverview.ts; the made-up careers lib/star/retirementPreview.ts; the Hall lib/star/hallOfFame.ts; the Golden Ball night components/star/BallonDorNight.tsx, lib/star/ballonDorNight.ts, ballonDor3d.ts, ballonDorNightLook.ts; the season awards components/star/SeasonAwardsScreen.tsx (lib/star/seasonAwards.ts computeSeasonAwardStats); the faces on the award cards components/star/Headshot3D.tsx, lib/star/headshot3d/.",
   },
   "/star-guest-dev": {
     title: "Guest accounts",
@@ -628,6 +638,31 @@ export const ADMIN_GUIDES = {
     inGame: ["Nowhere yet: stories are off in the real career (lib/star/life/flag.ts)."],
     needs: ["The phone beats (texts, calls, FaceTime, posts) never need 3D: without it the phone is the same, over a soft picture of where you are (lib/star/life/phoneScene.ts picks the kind; components/star/life/StoryPhone.tsx draws it; tests/star/lifePhone.mts). A phone that runs 3D; without it a beat shows no picture. Women have no 3D body yet: their place is 3D, without her. Some places have no 3D room yet (the kit room, a pub, a hotel…): no picture (docs/plans/TALK_3D_PLAN.md)."],
     dev: "app/star-talk3d-dev/page.tsx; places lib/star/life/places.ts (+ tests/star/lifePlaces.mts); the 3D talk lib/star/life/talk3d.ts (a script for the cut-scene director, imported not edited; withCutScene is the hand-over) and components/star/life/TalkWorld3D.tsx; the office: components/star/Office3D.tsx (read-only); every place in 3D LivePlace3D.tsx (Home3D, the world kit's compound/canteen/reception/gym, Drive3D, all read-only); video calls VideoCall.tsx; the story phone (texts, calls, FaceTime, posts on the 3D phone in your hand, job P) StoryPhone.tsx + lib/star/life/phoneScene.ts; screens GameScreens.tsx; wired in StoryPlayer.tsx. Stills: scripts/life/talk3d-shots.mjs, phone stills scripts/life/phone/phone-shots.mjs. Plan: docs/plans/TALK_3D_PLAN.md.",
+  },
+  "/star-story-mode-dev": {
+    title: "Story mode",
+    what: "Half Each, the story that is its own mode: play it like a player, or jump straight into any chapter or any one scene.",
+    buttons: [
+      { group: "Play it", items: [
+        ["Play (your own save)", "The real thing, from its cover, exactly as the main menu opens it."],
+        ["From the start (not saved)", "Chapter 1, without touching your save."],
+        ["Plays itself", "Watches like a film: it answers after a second and every chance goes in."],
+        ["The chapters page", "The chapter cards with a made-up save, halfway through."],
+        ["The endings page", "The five endings with two of them found."],
+      ] },
+      { group: "Each chapter", items: [
+        ["Play the chapter", "Starts at its first scene. Nothing is saved."],
+        ["A scene's name", "Starts at that scene and carries on from there."],
+      ] },
+      { group: "While it plays", items: [
+        ["Tap", "The next line (or go past a silence). Lines also go on by themselves."],
+        ["An answer", "Your reply. If there is a clock, doing nothing picks for you."],
+        ["The two bars, top right", "Stop for a moment: carry on, start the chapter again, or leave."],
+      ] },
+    ],
+    saving: ["Play (your own save): on this device, by itself, at the start of every scene. It is a separate save: your career is never touched.", "Everything else on this page: nothing is saved."],
+    inGame: ["Main menu, Story."],
+    dev: "app/star-story-mode-dev/page.tsx (addresses at the top of the file); components/star/storyMode/ (StoryMode, ScenePlayer, player.ts, Pages, StoryStage, storyMode.css); lib/star/storyMode/ (save.ts, stage.ts, marks.ts, cast.ts, sound.ts; the script in script/*.txt → scripts/story-mode/build.mts → book.json, run.ts plays it, check.ts checks it). Tests: tests/star/storyMode.mts, storySave.mts. Pictures: scripts/story-mode/film.mjs. How to write it: docs/story-mode/HOW_TO_WRITE_IT.md.",
   },
   "/star-stories-dev": {
     title: "Stories",
@@ -1334,7 +1369,7 @@ export const ADMIN_GUIDES = {
   },
   "/admin/videos": {
     title: "Videos",
-    what: "Record your screen and voice here. When you stop, the recording saves itself for the team (kept 30 days, no Google needed) with a line to paste to Claude, and a copy goes to your Drive if Drive is connected. Admins also get Live share (test): Claude sees your screen a picture a second and hears you. Say \"Claude, …\" and it answers out loud; at the end your Claude chat breaks the whole session down.",
+    what: "Record your screen and voice here. When you stop, the recording saves itself for the team (kept 30 days, no Google needed) with a line to paste to Claude, and a copy goes to your Drive if Drive is connected. Admins also get Live share, the same one as on the Admin home, with everything that was said under it.",
     buttons: [
       { group: "Record", items: [
         ["🔔 Inbox (top right)", "The patch notes you haven't read yet, from 20 Oct 2026 on (older ones never show), newest first, plus notes under a patch note that @ you (Mentions). The red number is how many. Tap a patch note: it opens and counts as Read and understood. Tap a mention: that version opens with its notes showing. ✓ marks one read without opening it; Mark all read clears the list. Only Harry, Mikey and Leo see it."],
@@ -1364,15 +1399,16 @@ export const ADMIN_GUIDES = {
         ["Copy link for Claude", "Copies \"Watch this recording: <link>\" for that recording."],
         ["Keep", "On = this recording is never deleted. Off = it goes 30 days after it was saved (at once, that night, if it is already older). Anyone on the team can switch it."],
       ] },
-      { group: "Live share (test) — admins only", items: [
-        ["Start live share", "The browser asks which screen, window or tab to share, then (with Voice on) asks for the microphone. It makes a 6-letter code. Use Chrome or Edge on a computer."],
-        ["Voice", "On = what you say is written down as you talk (Chrome, Edge, Safari). Off, or a browser with no voice (Firefox) = type notes instead."],
-        ["Talk back", "On = say \"Claude, …\" (or \"… Claude?\", \"Jarvis\", or \"respond\") and it answers out loud in a few seconds. It looks at your screen now and the last 30 seconds; say \"last 2 minutes\" for more. Say \"stop\" to cut it off. It only watches and talks: it can't click or change anything. Off = nothing speaks; everything is still written down."],
-        ["Copy for Claude", "Copies one line to paste into a Claude chat. The chat stays quiet while you play (so it costs almost nothing), then when you say \"plan\" or press Stop it reads the whole session once and breaks it down. Then you talk to it there."],
-        ["Copy link / Watch it ↗", "The page that shows the newest picture and what was said, for anyone on the team to watch."],
-        ["Type a note for Claude / Send", "Adds a typed line, as if you had said it. With Talk back on, a typed line is always answered out loud."],
-        ["Stop", "Ends the share. The browser's own Stop sharing bar does the same. It also ends by itself after 30 minutes."],
-        ["Delete", "Shown after Stop. Deletes every picture and line of that share."],
+      { group: "Live share (admins only)", items: [
+        ["Start live share", "The browser asks which screen, window or tab to share, then for the microphone. Use Chrome or Edge on a computer. From then on, talk: say \"Claude, …\" (or \"… Claude?\", or \"Jarvis\") and it answers out loud. Straight after an answer you can go on without its name. Say \"stop\" to cut it off. It only watches and talks; it can't click on your computer."],
+        ["Copy for Claude", "Copies one line. Paste it into a new Claude chat. That chat makes the changes you ask for out loud, says when each is done and shows you a picture. It puts one on the live site only when you say \"push it live\". Say \"plan\" and it writes up the whole session. Talking works without this chat; changes don't."],
+        ["The changes under it", "Every change you asked for, and where it is: passed on, being made, made (not live yet), live, or stuck."],
+        ["Or type to Claude / Send", "A typed line, as if you had said it. It is always answered."],
+        ["● Live · Stop (bottom of every page)", "The share keeps going when you move to another page of the site: this pill shows it, and Claude's last answer with its picture for a few seconds. Reloading the page ends it, so the browser asks first."],
+        ["Stop", "Ends the share. The browser's own Stop sharing bar does the same. It ends by itself after an hour."],
+        ["Delete", "Shown after Stop. Deletes every picture and every line of that share."],
+        ["What was said", "Not a button. The last eight lines, yours and Claude's."],
+        ["Settings", "Who is sharing, the microphone (Hear me), whether it answers out loud (Talk back), which of your computer's voices it uses (Hear it plays it), this month's spend, and the page where the team can watch."],
       ] },
     ],
     saving: [
@@ -1384,9 +1420,9 @@ export const ADMIN_GUIDES = {
       "Drive needs NEXT_PUBLIC_GOOGLE_CLIENT_ID on the site. Without it there is no Drive copy; team storage still works.",
       "Drive's one-hour key and a note that Drive was allowed are kept in this browser only (nothing on the server).",
       "Send to Marketing: the file goes from your browser straight into the Marketing video storage (Cloudflare R2, private). It needs the R2 settings in Vercel; without them it says \"Storage not connected here\".",
-      "Live share: once a second, when the screen changed, a small picture (720 px wide) goes to public storage (tierlist-images → live/<code>/), with what was said (transcript.json) and how it is going (state.json, including how much each picture changed). Only the newest 300 pictures (about 5 minutes) are kept. No table. Anyone with the code can open the pictures while they exist; Delete removes them all.",
-      "Claude's side: npx tsx scripts/live-watch.mts <code> --wait prints nothing until \"plan\" is said or the share ends, then the whole session once: every line with the picture on screen at that moment, what Talk back answered, and the 12 pictures where the screen changed most. Without --wait it prints as things happen, and each line wakes the chat (dearer).",
-      "Talk back: your question, up to 4 pictures and the last lines said go to the AI service with the Team room's key. Nothing of it is kept except the month's spend, one row in team_bot_posts (live-tally). Its own limit is £5 a month (TALK.capGbp in lib/liveTalk.ts).",
+      "Live share: once a second, when the screen changed, a small picture (720 px wide) goes to public storage (tierlist-images → live/<code>/), with what was said (transcript.json), how it is going (state.json) and what your Claude chat said back (say.json, with its pictures). The newest 300 pictures (about 5 minutes) are kept, and the one that goes with each thing you said. No table. Anyone with the code can open them while they exist; Delete removes them all.",
+      "Claude's side: npx tsx scripts/live-watch.mts <code.key> stays silent while you play and talk, and wakes the chat only for a change you asked for, for \"plan\", and at the end. The key in the pasted line lets that chat talk back into that one share, nothing else. scripts/live-ship.mjs puts a change on the live site: only that change, on top of the newest live version, after the checks.",
+      "Talk back: your question, up to 4 pictures (one is a film strip of the last few seconds) and the last lines said go to the AI service with the Team room's key. Nothing of it is kept except the month's spend, one row in team_bot_posts (live-tally). Its own limit is £5 a month (TALK.capGbp in lib/liveTalk.ts).",
     ],
     inGame: ["Nowhere."],
     needs: [
@@ -1395,20 +1431,21 @@ export const ADMIN_GUIDES = {
       "Live share needs SUPABASE_SERVICE_ROLE_KEY on the site (it is there for the other admin uploads). Without it, Start shows \"the site has no storage key\".",
       "Talk back needs ANTHROPIC_API_KEY in Vercel (the same one the Team room bots use). Without it the switch is greyed out and says so.",
     ],
-    dev: "app/admin/videos/* (RecordingsList.tsx = Recent recordings) · components/admin/recorder/RecorderProvider.tsx (the recording itself, mounted once in app/layout.tsx, and the pill) · lib/recording.ts (recorder, Drive upload and kept key, names; tests/star/recording.mts) · lib/recordings/{store,server,client}.ts (R2 keys, the link token, 30-day rule; tests/star/recordingStore.mts) · /api/dev-recordings (GET list, POST Drive-only note) + /upload, /upload/done, /keep, /watch (the link for Claude: redirect to a one-hour signed R2 link), /claim + scripts/hooks/recordings-hook.mjs (auto-read) · /api/cron/recordings (clean-up, vercel.json) · docs/r2-layout.md · the breakdown: scripts/screen-video/, .claude/skills/screen-video/SKILL.md · Live share: app/admin/videos/LiveShareCard.tsx, lib/liveShare.ts (pure; tests/star/liveShare.mts), lib/liveShareBrowser.ts, lib/liveShareStore.ts, /api/admin/live-share, scripts/live-watch.mts · Talk back: lib/liveTalk.ts (pure; tests/star/liveTalk.mts), lib/liveTalkBrowser.ts, /api/admin/live-share/talk",
+    dev: "app/admin/videos/* (RecordingsList.tsx = Recent recordings) · components/admin/recorder/RecorderProvider.tsx (the recording itself, mounted once in app/layout.tsx, and the pill) · lib/recording.ts (recorder, Drive upload and kept key, names; tests/star/recording.mts) · lib/recordings/{store,server,client}.ts (R2 keys, the link token, 30-day rule; tests/star/recordingStore.mts) · /api/dev-recordings (GET list, POST Drive-only note) + /upload, /upload/done, /keep, /watch (the link for Claude: redirect to a one-hour signed R2 link), /claim + scripts/hooks/recordings-hook.mjs (auto-read) · /api/cron/recordings (clean-up, vercel.json) · docs/r2-layout.md · the breakdown: scripts/screen-video/, .claude/skills/screen-video/SKILL.md · Live share: components/admin/live/* (panel, pill, LiveShareProvider in app/layout.tsx), lib/liveShare.ts (pure; tests/star/liveShare.mts), lib/liveShareBrowser.ts, lib/liveShareStore.ts, lib/livePass.ts, /api/admin/live-share (+ /say, the build chat talking back) · Talk back: lib/liveTalk.ts and lib/liveTurn.ts (pure: what was meant for it, when to answer; tests/star/{liveTalk,liveTurn}.mts), lib/liveTalkBrowser.ts, lib/live{Ear,Eye,Voice}.ts, /api/admin/live-share/talk · the chat's side: scripts/live-{watch,where,shot,ship}, scripts/tests-for.mjs",
   },
   "/admin/videos/live": {
     title: "Live share",
-    what: "Watch a live share from Admin → Videos: the newest picture of the shared screen and what the person said, every 2 seconds.",
+    what: "Watch a live share that someone started on the Admin home or the Videos page: the newest picture of the shared screen, what was said, and the changes asked for, every 2 seconds.",
     buttons: [
       { group: "On this page", items: [
         ["(nothing to press)", "It reads by itself every 2 seconds and says Ended when the share stops."],
+        ["For a new Claude chat", "The same line that Copy for Claude copies. Paste it into a Claude chat to connect that chat to this share. Only one chat should be connected."],
       ] },
     ],
     saving: ["Nothing. This page only reads the pictures and lines the sharer's browser sends to public storage (tierlist-images → live/<code>/)."],
     inGame: ["Nowhere."],
-    needs: ["SUPABASE_SERVICE_ROLE_KEY on the site, as for the Videos page's Live share."],
-    dev: "app/admin/videos/live/[code]/* · reads <storage>/live/<code>/state.json, transcript.json, f000001.jpg… (lib/liveShare.ts) · a Claude chat uses scripts/live-watch.mts instead",
+    needs: ["SUPABASE_SERVICE_ROLE_KEY on the site, as for Live share itself."],
+    dev: "app/admin/videos/live/[code]/* · reads <storage>/live/<code>/state.json, transcript.json, say.json, f000001.jpg… (lib/liveShare.ts) · a Claude chat uses scripts/live-watch.mts instead",
   },
   "/admin/team": {
     title: "Team board",
@@ -3557,7 +3594,7 @@ export const ADMIN_GUIDES = {
 
   "/gaffers": {
     title: "Gaffers",
-    what: "Knowitball's football card battler. You collect footballers as stickers, pick eight, and play three-minute matches on a rooftop pitch against a computer rival. Only the team can open it for now.",
+    what: "Knowitball's football card battler. You collect footballers as stickers, pick eight, and play three-minute matches on a rooftop pitch, against a computer rival or a friend online. Only the team can open it for now.",
     buttons: [
       {
         group: "Play",
@@ -3569,13 +3606,24 @@ export const ADMIN_GUIDES = {
         ],
       },
       {
+        group: "Play a friend",
+        items: [
+          ["Play a friend", "Opens your own room with a five-letter code."],
+          ["Send the link", "Shares the room's link (on a computer it copies it). Your friend opens it and lands in the room. They must be on the team or a tester: the page is still locked."],
+          ["Got their code? / Join", "Type a friend's code to go into their room instead."],
+          ["1 / 2 / 3", "Which of your three teams you bring."],
+          ["Ready", "The match starts when you both press it. Tap again to take it back."],
+          ["Rematch / Change team", "After the match: go again, or pick another team first. The score between you is kept until you leave the room."],
+        ],
+      },
+      {
         group: "In a match",
         items: [
           ["Drag a sticker onto the pitch", "Sends that player on, in your own half. You can also tap a sticker, then tap the pitch. Keys 1 to 4 work on a computer."],
           ["Green bar", "Tempo, what stickers cost. It fills by itself, twice as fast in the last minute."],
           ["Bars over the goals", "Each keeper's nerve. Every save uses some up; at zero, shots go in."],
-          ["Speech bubble", "Shout something at the other gaffer."],
-          ["Pause", "Play on, sound, music, or Give up (counts as a defeat)."],
+          ["Speech bubble", "Shout something at the other gaffer. A friend sees it on their screen."],
+          ["Pause", "Play on, sound, music, or Give up (counts as a defeat). Against a friend the match carries on while this is open."],
         ],
       },
       {

@@ -508,14 +508,14 @@ export const DIRECTOR = {
   fingerS: 0.07,
   /** The slow drift while nothing happens: degrees either way, share of the size, and how long it takes to start (s). */
   driftDeg: 0.55, driftSize: 0.01, driftInS: 1.6,
-  /** A shot is followed no nearer the goal line than this (m), looking a little flatter. */
-  shotStopY: 10.5, shotElev: 21,
+  /** A shot is followed no nearer the goal line than this (m), from a little steeper: grass and goal, not a wall of crowd. */
+  shotStopY: 11.5, shotElev: 26, shotFr: 0.65,
   /** The build-up: further back, a little steeper, so the passes read. */
   leadShare: 0.095, leadElev: 29, leadFov: 48,
   /** A pass: this much of the way from you to the ball is the middle of the picture; the size it may shrink to. */
   passMid: 0.62, passMin: 0.062, passElev: 28,
   /** A goal: the whole goal across the screen. */
-  netElev: 15, netShare: 0.098,
+  netElev: 21, netShare: 0.114, netFr: 0.44,
 };
 
 /** `v` as it is inside [a, b]; outside, it bends over and never gets more than `r` past. */
@@ -663,7 +663,7 @@ export class GameDirector {
     const g = Math.atan2(CX - b.x, Math.max(14, b.y));
     return { x: clamp(b.x, 8, 60), y: Math.max(4, b.y), yaw: g * 0.55, elevDeg: DIRECTOR.leadElev, fov: DIRECTOR.leadFov, share: DIRECTOR.leadShare, nx: 0, fr: 0.62 };
   }
-  /** A shot: after it, behind and above, stopping short of the goal line, a little flatter so the goal comes down into the picture. */
+  /** A shot: after it, behind and above, stopping short of the goal line, the goal growing across the picture. */
   private shotSpec(i: DirectorIn, b: DirectorBall | null): CamSpec {
     const a = this.aim ?? this.leadSpec(i, b ?? { x: CX, y: 20, z: 0, vx: 0, vy: 0, vz: 0, live: false });
     const s0 = this.struck ?? { x: a.x, y: a.y };
@@ -675,7 +675,7 @@ export class GameDirector {
     const x = s0.x + (bx - s0.x) * 0.6 * gone;
     const yaw = Math.atan2(CX - x, Math.max(6, y));
     const far = clamp((s0.y - 8) / 10, 0, 1); // struck from close to the line: keep the angle it was struck from
-    return { x, y, yaw: a.yaw + (yaw - a.yaw) * 0.75 * far, elevDeg: a.elevDeg + (DIRECTOR.shotElev - a.elevDeg) * (0.35 + 0.65 * far), fov: a.fov, share: Math.max(a.share, 0.14), nx: a.nx * (1 - 0.8 * gone), fr: a.fr };
+    return { x, y, yaw: a.yaw + (yaw - a.yaw) * 0.75 * far, elevDeg: a.elevDeg + (DIRECTOR.shotElev - a.elevDeg) * (0.35 + 0.65 * far), fov: a.fov, share: Math.max(a.share, 0.14), nx: a.nx * (1 - 0.8 * gone), fr: a.fr + (DIRECTOR.shotFr - a.fr) * gone };
   }
   /** A pass, a cross, a loose ball: the ball and you both stay on the screen, from further back when they are far apart. */
   private passSpec(i: DirectorIn, b: DirectorBall | null): CamSpec {
@@ -711,9 +711,12 @@ export class GameDirector {
   private netSpec(i: DirectorIn, b: DirectorBall | null): CamSpec {
     const a = this.cur ? fromV(this.cur) : this.aim!;
     const wide = clamp(i.W / Math.max(1, i.H), 0.4, 2.2);
-    const share = Math.min(0.2, DIRECTOR.netShare * (wide / 0.528));
     const yaw = clamp(a.yaw, -50 * RAD, 50 * RAD);
     const bx = b ? clamp(b.x, CX - 3, CX + 3) : CX;
-    return { x: CX + (bx - CX) * 0.25, y: 0, yaw, elevDeg: DIRECTOR.netElev, fov: a.fov, share, nx: 0, fr: 0.56 };
+    const out: CamSpec = { x: CX + (bx - CX) * 0.2, y: 0, yaw, elevDeg: DIRECTOR.netElev, fov: a.fov, share: Math.min(0.2, DIRECTOR.netShare * (wide / 0.528)), nx: 0, fr: DIRECTOR.netFr };
+    // as near as it can be with both posts on the screen (turned, the near post is the one that leaves)
+    const posts: BcPoint[] = [-1, 1].flatMap((k) => [{ x: CX + k * 3.75, y: 0, z: 0 }, { x: CX + k * 3.75, y: 0, z: 2.5 }]);
+    for (let k = 0; k < 12 && !posts.every((p) => Math.abs(bcProject(camFromSpec(out, i.W, i.H), i.W, i.H, p).nx) <= 0.93); k++) out.share *= 0.97;
+    return out;
   }
 }

@@ -27,14 +27,20 @@ def words(t):
 
 
 def hear(src):
+    """-> the sound, and every word as (word, start, end, piece). A piece = what he says between two pauses. Each piece is
+    listened to on its own, so a line he fluffs and says again is not melted into one."""
     from faster_whisper import WhisperModel
+    from faster_whisper.vad import VadOptions, get_speech_timestamps
     raw = lambda sr: np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-vn", "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).copy()
-    seg, _ = WhisperModel("small.en", device="cpu", compute_type="int8", cpu_threads=2).transcribe(raw(16000), word_timestamps=True, language="en", condition_on_previous_text=False, initial_prompt="Khusanov, Man City, Igor Thiago, centre-back, Golden Boot.")
-    T = []
-    for s in seg:
-        for w in s.words:
-            for k in words(w.word): T.append((k, w.start, w.end))
-    return raw(SR), T
+    x = raw(16000); P = [(p["start"] / 16000, p["end"] / 16000) for p in get_speech_timestamps(x, VadOptions(min_silence_duration_ms=400, speech_pad_ms=60))]
+    W = WhisperModel("small.en", device="cpu", compute_type="int8", cpu_threads=2); T = []
+    for n, (a, b) in enumerate(P):
+        cut = np.concatenate([np.zeros(4800, np.float32), x[int(a * 16000):int(b * 16000)], np.zeros(8000, np.float32)])
+        seg, _ = W.transcribe(cut, word_timestamps=True, language="en", condition_on_previous_text=False, initial_prompt="Khusanov, Man City, Igor Thiago, centre-back, Golden Boot.")
+        for s in seg:
+            for w in s.words:
+                for k in words(w.word): T.append((k, a + max(0, w.start - .3), min(b, a + w.end - .3), n))
+    return raw(SR), T, P
 
 
 def match(L, T):
@@ -69,10 +75,18 @@ def match(L, T):
 def main():
     a = [x for x in sys.argv[1:] if not x.startswith("--")]; which, src = a[0], a[1]; dst = a[2] if len(a) > 2 else f"{voice.REC}/harry"
     S = ["s1", "s2", "s3"] if which == "all" else [which]; rows = [(s, l["id"], l["say"].replace("|", " ").replace("{DAY}", voice.day_words(voice.day_of(s)))) for s in S for l in voice.LINES[s]]
-    x, T = hear(src); M = match([words(r[2]) for r in rows], T); got = 0
-    for (s, i, say), m in zip(rows, M):
+    x, T, P = hear(src); M = match([words(r[2]) for r in rows], T); got = 0
+    for k, ((s, i, say), m) in enumerate(zip(rows, M)):
         if not m or m[2] < .55: print(f"  {s} {i}  NOT HEARD, the guide voice stays:  {say}"); continue
-        p, q, r = m; t0 = max(T[p][1] - .15, T[p - 1][2] if p else 0); t1 = min(T[q][2] + .25, T[q + 1][1] if q + 1 < len(T) else 1e9)
+        p, q, r = m; before = max([n[1] for n in M[:k] if n] or [-1]); after = min([n[0] for n in M[k + 1:] if n] or [len(T)])
+        # up to two words at the edge of a piece that were heard wrong still belong to the line: cut at the pause, not in the word
+        f = p
+        while f - 1 > before and T[f - 1][3] == T[p][3]: f -= 1
+        e = q
+        while e + 1 < after and T[e + 1][3] == T[q][3]: e += 1
+        t0 = P[T[p][3]][0] - .08 if p - f <= 2 and (f == 0 or T[f - 1][3] != T[p][3]) else T[p][1] - .05
+        t1 = P[T[q][3]][1] + .12 if e - q <= 2 and (e + 1 == len(T) or T[e + 1][3] != T[q][3]) else T[q][2] + .05
+        t0 = max(0, t0)
         os.makedirs(f"{dst}/{s}", exist_ok=True); sf.write(f"{dst}/{s}/{i}.wav", x[int(t0 * SR):int(t1 * SR)], SR); got += 1
         print(f"  {s} {i}  {t0:6.1f} to {t1:5.1f} s  {'ok   ' if r > .8 else 'CHECK'} {r:.2f}  heard: {' '.join(t[0] for t in T[p:q + 1])}")
     print(f"{got} of {len(rows)} lines are now his voice, in {dst}")

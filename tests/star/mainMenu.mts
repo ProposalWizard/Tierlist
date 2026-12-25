@@ -84,6 +84,7 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
   check(withSave[0].id === "continue" && withSave[0].primary && withSave.filter((i) => i.primary).length === 1, "a save: Continue is the one gold choice, first");
   check(["load", "new", "settings"].every((id) => withSave.some((i) => i.id === id)), "a save: Load, New career, Settings");
   check(!without.some((i) => i.id === "continue") && without[0].id === "new" && without[0].primary, "no save: no Continue, New career gold");
+  check(withSave[1].id === "story" && without[1].id === "story" && !withSave[1].primary && MENU_ROUTE.story === "story-mode", "Story sits right under the gold one, with a save and without");
   check(MENU_ROUTE.continue === "close-title" && MENU_ROUTE.load === "load-sheet" && MENU_ROUTE.new === "new-career" && MENU_ROUTE.settings === "settings", "each choice has one route");
   check(newCareerSlot([{ slot: 1, empty: true }, { slot: 2, empty: true }], 1, false) === 1, "no career: New career in the open slot");
   check(newCareerSlot([{ slot: 1, empty: false }, { slot: 2, empty: true }], 1, true) === 2, "a career: New career in the first empty slot (never over a save)");

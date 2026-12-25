@@ -9,7 +9,7 @@ Searched on YouTube AND Google (autocomplete, 25 Dec): "champions league imperia
 
 ## Description
 ```
-All 36 clubs in this season's Champions League on one map, and only one of them survives.
+All 36 clubs in this season's Champions League on one map, even the two that FC 27 left out, and only one of them survives.
 
 The wheel picks who attacks. The arrow picks who they fight. One match settles it, and the winner takes the land and steals their best player. The bigger you get, the harder it is to hold on to it all.
 

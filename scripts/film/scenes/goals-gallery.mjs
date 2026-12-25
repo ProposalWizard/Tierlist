@@ -3,7 +3,7 @@
 // Scrolls the list, taps a goal with a ▶ video and lets it play, closes it,
 // then opens Hall of Fame → Best goals. Writes goals-gallery-raw.mp4 and
 // marks.json (seconds into the raw clip of each step) for the cut.
-import { phone, startRec, stopRec, shot } from "/home/user/film-leo/scripts/film/rec.mjs";
+import { phone, startRec, stopRec, shot } from "../rec.mjs";
 import fs from "node:fs";
 import { hideChrome } from "./lib-season.mjs";
 
@@ -21,6 +21,7 @@ const smooth = async (px, ms) => {
 try {
   await page.goto(`${base}/star-goals-gallery-dev`, { waitUntil: "networkidle" });
   await hideChrome(page);
+  await page.addStyleTag({ content: "[data-page-guide], [aria-label*='How to use' i] { display: none !important }" });
   await page.getByText(/recordings in this browser/).waitFor({ timeout: 60000 });
   await page.locator("[data-career-goals]").waitFor();
   await page.waitForTimeout(1500); // stills of the first rows
@@ -39,7 +40,11 @@ try {
   for (let i = 0; i < n; i++) { const b = await row.nth(i).boundingBox(); if (b && b.y > 120 && b.y < 700) { pick = row.nth(i); break; } }
   mark("tap"); await pick.tap();
   await page.locator("[data-goal-sheet]").waitFor();
-  await page.waitForTimeout(7000); mark("videoEnd");
+  // Made on the phone first (a ring counts up): "play" is when it really runs, so the cut can leave the wait out.
+  const ring = () => page.evaluate(() => /\d+%/.test(document.querySelector("[data-goal-sheet]")?.textContent ?? ""));
+  for (let i = 0; i < 15 && !(await ring()); i++) await page.waitForTimeout(100);
+  for (let i = 0; i < 300 && (await ring()); i++) await page.waitForTimeout(100);
+  mark("play"); await page.waitForTimeout(9000); mark("videoEnd");
   await shot(page, `${out}/gg-video.jpg`);
   await page.locator('[data-goal-sheet] [aria-label="Close"]').tap();
   await page.waitForTimeout(700);

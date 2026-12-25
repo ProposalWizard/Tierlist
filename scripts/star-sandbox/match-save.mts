@@ -11,6 +11,7 @@
  */
 import { makeInitialCareer, creditMatchResult, advanceSeason } from "../../lib/star/careerFlow";
 import { finaliseMatch } from "../../lib/star/matchStats";
+import { offerWageFor, goalBonusFor, assistBonusFor } from "../../lib/star/economy";
 import { nextFixtureFor } from "../../lib/star/competitions";
 import { inventedSquadFor } from "../../lib/star/leagueSquads";
 import { mulberry32 } from "../../lib/star/season";
@@ -34,7 +35,10 @@ if (!clubs) throw new Error(`no such division: ${division}`);
 const club = words[1] ?? clubs[0];
 if (!clubs.includes(club)) throw new Error(`${club} is not in ${division}: ${clubs.join(", ")}`);
 const player = { firstName: "Sam", lastName: "Carter", age: 19, skinTone: "medium", club, clubBadge: null, position: "ST", nationality: "England", startYear: 2026 } as StarPlayer;
-const made = makeInitialCareer(player, [...clubs], division);
+const made0 = makeInitialCareer(player, [...clubs], division);
+// The wage a trial really ends in: makeInitialCareer alone signs you on a Premier League wage in every division.
+const pay = offerWageFor(club, division, 30, 0, 0);
+const made: CareerState = { ...made0, contract: { club, wage: pay, goalBonus: goalBonusFor(pay), assistBonus: assistBonusFor(pay), seasonsRemaining: 3 } };
 const skills = Object.fromEntries(Object.keys(made.skills ?? {}).map((k) => [k, 88])) as typeof made.skills;
 let c: CareerState = { ...made, skills, energy: 100 };
 if (process.argv.includes("--open")) c = { ...c, unlocks: undefined };
