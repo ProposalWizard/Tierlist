@@ -193,12 +193,12 @@ export default function LivePlace3D({ career, area, place, personId, speaker, on
   const who = personId && !personId.startsWith("oneoff:") && !NO_3D_BODY.has(role) ? personId : null;
   // somebody to talk to at your house or in the training ground's rooms: the talk's own picture of that place, where he
   // has a face (talk3d.ts roomSetFor). The areas' own pictures stay for the places it has no set for, and for you alone.
-  if (who && (area.kind === "home" || area.kind === "world")) {
+  if (who && (area.kind === "home" || area.kind === "world" || area.kind === "story")) {
     const t = talk3dFor(career, who, place);
     if (t) return <TalkWorld3D talk={t} speaker={speaker} stage={stage} onFail={onFail} />;
   }
   // on your own with words to read: the same picture of the place as when somebody is there
-  if (!who && noPhone && stage && (area.kind === "home" || area.kind === "world")) {
+  if (!who && noPhone && stage && (area.kind === "home" || area.kind === "world" || area.kind === "story")) {
     const t = talk3dFor(career, "", place, "here");
     if (t) return <TalkWorld3D talk={t} speaker={speaker} stage={stage} onFail={onFail} />;
   }

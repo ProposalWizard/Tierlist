@@ -26,6 +26,7 @@ import type { RigPerson } from "./talkRig";
 import { compose } from "../cutscene/generate";
 import { handshake } from "../cutscene/beats";
 import { cinematograph } from "../cutscene/cinema";
+import { isCareerRoom } from "../cutscene/careerRooms";
 import { PRESS_SEAT_LIFT } from "../cutscene/presets/locations";
 
 /** Life roles with no 3D body. Empty since job U (28 Nov 2026): the women are cast as women in 3D
@@ -38,6 +39,7 @@ function roomSetFor(place: string): { location: LocationId; mood: MoodId } | nul
   const a = placeFor(place).def.area;
   if (a?.kind === "home") return /door|driveway|hall/.test(place) ? { location: "front-door", mood: "golden-hour" } : /garden/.test(place) ? { location: "garden", mood: "golden-hour" } : { location: "lounge", mood: "interior-warm" };
   if (a?.kind === "world") return a.place === "canteen" ? { location: "canteen", mood: "interior-warm" } : a.place === "compound" ? { location: "training-ground", mood: "golden-hour" } : a.place === "reception" ? { location: "reception", mood: "interior-warm" } : null;
+  if (a?.kind === "story") return isCareerRoom(a.place) ? { location: a.place, mood: "interior-warm" } : a.place === "park-pitch" ? { location: "rec", mood: "day" } : a.place === "cage-pitch" ? { location: "cage", mood: "day" } : a.place === "away-tunnel" ? { location: "tunnel", mood: "interior-warm" } : null;
   return null;
 }
 
@@ -111,6 +113,14 @@ const SPOTS: Partial<Record<LocationId, Spot>> = {
   lounge: { at: [0.5, 0.9], side: 125 },
   // (held upright a phone looks past your shoulder: what is behind him is what is on his side, so that is the bar)
   pub: { at: [0.35, 1.5], side: 135 },
+  // the career stories' own rooms (cutscene/careerRooms.ts): his door with the chalk on it; the bed and the ice bath;
+  // the counter; the window over the city between the beds; the lads at the bar; the honours board
+  "kit-room": { at: [1.2, 0.25], side: 55 },
+  "physio-room": { at: [-0.1, 0.45], side: 140 },
+  cafe: { at: [-0.75, -0.75], side: 140, by: [{ role: "family", mark: "counter", face: 20, clip: "idle" }] },
+  "hotel-room": { at: [-0.25, -0.55], side: 145 },
+  "legends-lounge": { at: [1.3, -0.35], side: 170, by: pair([2.7, -2.4], [3.3, -1.5], "family") },
+  "old-club-room": { at: [0, -2.55], side: 180, room: 0.2 },
   street: { at: [0, 0.6], side: 180 },
   // the story mode's places outside (25 Dec 2026), each looked at once from where this camera stands. No career story
   // uses them yet.
@@ -169,6 +179,8 @@ export interface Talk3D {
 
 /** The places you are in your kit. Everywhere else a talk finds you in the clothes you picked in your wardrobe. */
 const IN_KIT = new Set<string>(["pitch", "tunnel", "dressing-room", "training-ground"]);
+/** A team-mate away from the pitch and the boot room is in the club's tracksuit (he was in match kit in a hotel at 1 am). */
+const offDuty = (role: Role, at: LocationId) => (role === "teammate" || role === "captain") && !IN_KIT.has(at) && at !== "kit-room" && at !== "physio-room";
 function ownClothes(c: CareerState, location: LocationId): unknown {
   if (IN_KIT.has(location)) return undefined;
   return {
@@ -228,7 +240,7 @@ export function talk3dIn(c: CareerState, personId: string, { location, mood }: {
   const walk = way / 1.4, intro = from ? walk + 0.45 : 0;
   const cast: CastMember[] = [
     { id: "you", role: "you", mark: at.you, face: at.youYaw },
-    { id: O, role, mark: from ? from[0] : at.him, face: from ? "you" : at.himYaw, ...(her ? { look: her } : {}) },
+    { id: O, role, mark: from ? from[0] : at.him, face: from ? "you" : at.himYaw, ...(her ? { look: her } : offDuty(role, location) ? { look: { outfit: "tracksuit" } } : {}) },
   ];
   const boss = role === "manager" || role === "chairman" || role === "agent";
   const tracks: Track[] = from ? [

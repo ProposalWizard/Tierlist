@@ -9,6 +9,7 @@
 import type { LocationId, MoodId, Vec3 } from "../types";
 import { CANTEEN, CHAIR_HIPS_BACK, canteenSolids, RECEPTION, receptionSolids } from "../../world3d/roomsPlan";
 import { STORY_LOCATIONS_OUT } from "./storyLocationsOut";
+import { CAREER_ROOMS } from "../careerRooms";
 import { STORY_LOCATIONS_IN } from "./storyLocationsIn";
 
 export interface Mark { pos: Vec3; yaw: number }
@@ -328,6 +329,7 @@ export const LOCATIONS: Record<LocationId, LocationPreset> = {
     marks: { centre: m(0, 0, 0, 0), door: m(0, 0, -0.6, 0), hall: m(0, 0, 1.8, 0) },
     establish: { pos: [2, 1.6, -4], look: [0, 1.1, 0], lens: 26 },
   },
+  ...CAREER_ROOMS, // the career stories' rooms, for a talk (careerRooms.ts)
   ...STORY_LOCATIONS_OUT, // the story mode's places outside (storyLocationsOut.ts)
   // story mode's inside places
   ...STORY_LOCATIONS_IN,

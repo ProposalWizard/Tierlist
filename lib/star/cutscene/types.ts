@@ -40,6 +40,8 @@ export type LocationId =
   | "car" | "lounge" | "canteen" | "pub" | "street"
   // the compound's front desk (world3d/roomsPlan.ts RECEPTION), for a talk
   | "reception"
+  // the career stories' rooms (careerRooms.ts, world3d/storyPlaces), for a talk
+  | "kit-room" | "physio-room" | "cafe" | "hotel-room" | "legends-lounge" | "old-club-room"
   // the transition clips (lib/star/transitions, 28 Nov 2026): your drive by the garden gate, your bay at the
   // training compound, your house's front door and hallway (set.options: car, tier)
   | "driveway" | "car-bay" | "front-door"
