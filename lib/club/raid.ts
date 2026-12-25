@@ -17,7 +17,7 @@ export interface Ball { x: number; y: number; fx: number; fy: number; n: number;
 export type Noise = { what: "kick" | "shot" } | { what: "thump" | "shut"; id: number } | { what: "off"; id: number };
 export interface Fight {
   ground: Ground; bench: Squad; step: number; men: Man[]; balls: Ball[]; left: Map<number, number>; full: Map<number, number>; cool: Map<number, number>; soak: number[];
-  solid: Uint8Array; /** what each kind of man starts with */ fit: Squad; edge: [number, number, number, number]; sent: Squad; log: Send[]; noise: Noise[]; over: boolean;
+  solid: Uint8Array; /** trees and heaps: they push through, but would rather not */ rough: Uint8Array; /** what each kind of man starts with */ fit: Squad; edge: [number, number, number, number]; sent: Squad; log: Send[]; noise: Noise[]; over: boolean;
 }
 
 const rect = (b: Stand) => ({ x0: b.x, y0: b.y, x1: b.x + FOOT[b.type][0], y1: b.y + FOOT[b.type][1] });
@@ -30,11 +30,11 @@ export const toughness = (b: Stand) => Math.round(SHUTS[b.type] * 1.32 ** (b.lev
 const own = (n: number) => { const h = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); return ((h ^ (h >>> 12)) >>> 0) / 4294967296; };
 
 export function begin(ground: Ground, squad: Squad): Fight {
-  const solid = new Uint8Array(LAND * LAND), left = new Map<number, number>(), full = new Map<number, number>(); let x0 = LAND, y0 = LAND, x1 = 0, y1 = 0;
+  const solid = new Uint8Array(LAND * LAND), rough = new Uint8Array(LAND * LAND), left = new Map<number, number>(), full = new Map<number, number>(); let x0 = LAND, y0 = LAND, x1 = 0, y1 = 0;
   for (const b of ground.buildings) { const r = rect(b), n = toughness(b); left.set(b.id, n); full.set(b.id, n); for (let y = r.y0; y < r.y1; y++) for (let x = r.x0; x < r.x1; x++) solid[y * LAND + x] = 1; x0 = Math.min(x0, r.x0); y0 = Math.min(y0, r.y0); x1 = Math.max(x1, r.x1); y1 = Math.max(y1, r.y1); }
-  for (const [type, x, y] of ground.clutter ?? []) for (let j = y; j < y + FOOT[type][1]; j++) for (let i = x; i < x + FOOT[type][0]; i++) if (i >= 0 && j >= 0 && i < LAND && j < LAND) solid[j * LAND + i] = 1;
+  for (const [type, x, y] of ground.clutter ?? []) for (let j = y; j < y + FOOT[type][1]; j++) for (let i = x; i < x + FOOT[type][0]; i++) if (i >= 0 && j >= 0 && i < LAND && j < LAND) rough[j * LAND + i] = 1;
   const none = () => Object.fromEntries(PLAYER_IDS.map((p) => [p, 0])) as Squad;
-  return { ground, bench: { ...squad }, step: 0, men: [], balls: [], left, full, cool: new Map(), soak: [], solid, fit: Object.fromEntries(PLAYER_IDS.map((p) => [p, KICKS[p].hp])) as Squad, edge: [x0 - 2, y0 - 2, x1 + 2, y1 + 2], sent: none(), log: [], noise: [], over: false };
+  return { ground, bench: { ...squad }, step: 0, men: [], balls: [], left, full, cool: new Map(), soak: [], solid, rough, fit: Object.fromEntries(PLAYER_IDS.map((p) => [p, KICKS[p].hp])) as Squad, edge: [x0 - 2, y0 - 2, x1 + 2, y1 + 2], sent: none(), log: [], noise: [], over: false };
 }
 export type NoSend = "over" | "none" | "line" | "crowd";
 export function whyNotSend(f: Fight, p: PlayerId, x: number, y: number): NoSend | null {
@@ -64,7 +64,7 @@ function route(f: Fight, m: Man, b: Stand): number[] {
     if (reach(b, x + 0.5, y + 0.5) <= range && (!f.solid[k] || k === from)) { const way: number[] = []; for (let i = k; i !== from && i >= 0; i = back[i]) way.push(i); return way; }
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
       const i = x + dx, j = y + dy; if ((!dx && !dy) || i < 0 || j < 0 || i >= LAND || j >= LAND) continue; const n = j * LAND + i; if (shut[n] || f.solid[n] || (dx && dy && (f.solid[y * LAND + i] || f.solid[j * LAND + x]))) continue;
-      const c = cost[k] + (dx && dy ? Math.SQRT2 : 1); if (c < cost[n]) { cost[n] = c; back[n] = k; add([c + guess(i, j), n]); }
+      const c = cost[k] + (dx && dy ? Math.SQRT2 : 1) * (f.rough[n] ? 3 : 1); if (c < cost[n]) { cost[n] = c; back[n] = k; add([c + guess(i, j), n]); }
     }
   }
   return [];
@@ -95,7 +95,7 @@ export function tick(f: Fight) {
       if (m.wait <= 0) { m.wait = k.every; m.kick = 4; f.balls.push({ x: m.x, y: m.y, fx: m.x, fy: m.y, n: 0, of: Math.max(2, Math.round(near / k.pace) + 1), high: k.high, hurt: k.hurt * (k.wants?.includes(m.at.type) ? k.more : 1), by: m, man: null, stand: m.at }); m.path = [-1 - Math.round(tx * 10) - Math.round(ty * 10) * 1000]; f.noise.push({ what: "kick" }); }
       continue;
     }
-    if (m.path.length && m.path[0] < 0) m.path = []; if (!m.path.length) { m.path = route(f, m, m.at); if (!m.path.length) { m.at = null; m.wait = 5; continue; } }
+    if (m.path.length && m.path[0] < 0) m.path = []; if (!m.path.length) { m.path = route(f, m, m.at); if (!m.path.length) { let near2 = Infinity; for (const b of f.ground.buildings) if (standing(f, b) && b !== m.at) { const d = reach(b, m.x, m.y); if (d < near2) { near2 = d; m.at = b; } } m.path = route(f, m, m.at); if (!m.path.length && reach(m.at, m.x, m.y) > k.range) m.wait = 20; continue; } } // walled off: whatever is in the way will do
     let go = k.speed * (m.wet ? GUARDS.sprinkler!.slows! : 1) * 0.1; const sway = own(m.id * 7 + 3) * 0.6 - 0.3, lean = own(m.id * 11 + 5) * 0.6 - 0.3;
     while (go > 0 && m.path.length) { const n = m.path[m.path.length - 1], x = (n % LAND) + 0.5 + sway, y = Math.floor(n / LAND) + 0.5 + lean, dx = x - m.x, dy = y - m.y, d = far(dx, dy); if (d > 0.001) { m.fx = dx / d; m.fy = dy / d; } if (d <= go) { m.x = x; m.y = y; go -= d; m.path.pop(); } else { m.x += m.fx * go; m.y += m.fy * go; go = 0; } }
   }
