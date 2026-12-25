@@ -29,6 +29,7 @@ import { resolvePoint } from "./presets/locations";
 import { createCutscenePeople } from "./peopleAdapter";
 import { castAll, DEFAULT_CLUB } from "./casting";
 import { TalkLight, type LitFace } from "./presets/talkLight";
+import { moveSkin } from "./presets/talkSkin";
 import { buildSet, type BuiltSet } from "./locations3d";
 import { buildProp, type PropObj, type PropText } from "./props3d";
 import { createFx, type FxActive } from "./fx3d";
@@ -587,7 +588,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
       a.endFrame();
       // a live talk's own face: every brow, lid and lip by number, over the named ones
       const own2 = (tracksOf(c.id, "face") as FaceTrack[]).find((ft) => ft.numbers && t >= ft.at);
-      if (own2 && a.person) toonFaceOf(a.person as never)?.set({ face: own2.numbers });
+      if (own2 && a.person) { toonFaceOf(a.person as never)?.set({ face: own2.numbers }); if (talk) moveSkin(a.person, own2.numbers!); }
     }
     // 5. props in hands
     placeProps(t, "held");
@@ -1238,7 +1239,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     sunSeen.clear(); talk?.bind(scene);
   };
   kit.stylePeople(persons());
-  talk?.bind(scene);
+  talk?.bind(scene); talk?.people(persons());
 
   const resize = () => {
     const w = container.clientWidth || 1, h = container.clientHeight || 1;

@@ -21,6 +21,23 @@ export class HeldPicture {
     this.box.appendChild(c);
     return true;
   }
+  private kept: HTMLCanvasElement | null = null;
+  /** Remember this picture without showing it (the match, again and again while its goal is still up). */
+  keep(from: HTMLCanvasElement | null | undefined) {
+    if (!from?.width || !from.height) return;
+    const c = this.kept?.width === from.width && this.kept.height === from.height ? this.kept : Object.assign(document.createElement("canvas"), { width: from.width, height: from.height });
+    try { c.getContext("2d")?.drawImage(from, 0, 0); this.kept = c; } catch { /* no picture */ }
+  }
+  /** Lay the one remembered last over everything. False: there is none. */
+  takeKept(): boolean {
+    const c = this.kept;
+    this.kept = null;
+    if (!c || empty(c)) return false;
+    this.drop();
+    this.c = c;
+    this.box.appendChild(c);
+    return true;
+  }
   /** What comes next is there. */
   lift(seconds = 0) {
     const c = this.c;

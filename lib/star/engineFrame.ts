@@ -201,6 +201,8 @@ export interface EngineFrame {
   celebLeft?: number;
   /** A dribble run is on (or has just ended): its marks on the grass. */
   run?: EngineFrameRun | null;
+  /** Whose ground it is and who has come: the stands wear these (a 3D view only; the match does not read it). */
+  clubs?: { home: { shirt: string; trim: string }; away: { shirt: string; trim: string } };
 }
 
 export interface EngineFrameLeadIn {
@@ -243,11 +245,10 @@ export interface EngineFrameObserver {
   chrome?: ReactNode;
   /**
    * The kick screen ("where do you strike it") shows the 3D pitch behind the ball, seen from the ball
-   * looking down your aim, instead of its sky and turf picture (the Mini Soccer Star look, test pages
-   * only). The match reads this only to make that screen see-through; nothing else changes.
+   * looking down your aim, instead of its sky and turf picture (the 3D match and its test pages). The match reads this only to make that screen see-through; nothing else changes.
    */
   strike3d?: boolean;
-  /** After the strike, the ball's flight plays at this share of real speed (0..1; the Mini Soccer Star slow flight, test pages only). The physics steps are the same; only the clock is slower. */
+  /** After the strike, the ball's flight plays at this share of real speed (0..1; the 3D match and its test pages). The physics steps are the same; only the clock is slower. */
   flightRate?: number;
   /** Your goal is followed by the run to the corner and your celebration even in a single chance (the Mini Soccer Star test page). In the game it only runs in a full match with the celebrations setting on. */
   celebrate?: boolean;

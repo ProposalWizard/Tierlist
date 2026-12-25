@@ -173,9 +173,11 @@ export function castMember(id: string, s: WearScene, over: Partial<Wear> = {}): 
   // the painted clothes under the real ones take the same colours (the kit's pattern, crest and number come from them)
   const plain = { coat: c.top ?? "#8b9097", trousers: c.trousers ?? JOGGERS, shirt: c.inner ?? c.trim ?? "#eef0f2", tie: c.trim ?? c.inner ?? "#eef0f2", shoes: c.shoes ?? TRAINERS };
   const isKit = w.cloth === "kit";
+  // on his feet: his socks (sliders), the one old pair the two of them share (black under a lot of mud), or a club's clean black ones
+  const feet = w.on?.some((x) => x.kind === "sliders") ? k?.socks : id === "marv" || w.kit?.club === "feathers" || w.kit?.club === "redlion" ? "#3a322b" : "#141416";
   const people = {
     ...L, outfit: isKit ? "kit" : w.cloth === "suit" ? "suit" : w.cloth === "tracksuit" ? "tracksuit" : "casual", kit: isKit ? k : undefined, suit: isKit ? undefined : plain,
-    dress: { ...L.dress, kit: isKit ? k : undefined, suit: isKit ? undefined : plain, accessories: isKit ? [{ slot: "boots", color: id === "marv" ? "#7a5a34" : "#141416" }] : [] },
+    dress: { ...L.dress, kit: isKit ? k : undefined, suit: isKit ? undefined : plain, accessories: isKit ? [{ slot: "boots", color: feet }] : [] },
   } as PersonLookResult;
   if ("woman" in p) Object.assign(people, { cloth: w.cloth, clothColours: c, tabard: id === "mum" ? { color: "#141519", trim: "#3a3c44" } : undefined, scarf: undefined });
   const look: ActorLook = {

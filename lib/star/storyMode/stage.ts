@@ -20,6 +20,7 @@ import type { StoryScene } from "./types";
 import { castMember } from "./cast";
 import { blocking, lengthOf, restOf, wayOut, wayRound, type Stand } from "./blocking";
 import { beside, far, setFor, sideOf, spotOf, step, towards, turn, wayTo, type Seat, type Spot, type StorySet } from "./marks";
+import { clearOf, type Flat, type Room } from "./room";
 import { StoryCamera, type Ask, type CamSpot } from "./shots";
 import { closeShot, holdTracks, STORY_PROPS, type HoldHow } from "../cutscene/storyProps";
 import { thingIn, type ThingHere } from "./things";
@@ -49,6 +50,8 @@ interface Body {
   /** On his way: the points still to come, when he gets there, and what he does then. */
   walk: { from: Vec3; way: Vec3[]; yaw: number | null; end: number; speed: number; gone: boolean; start: number } | null;
   things: string[]; seated: boolean;
+  /** What he wears now (0: what he came in), and where each of his other outfits waits (the cast id). */
+  on: number; spare: Map<number, string>;
 }
 interface Thing { id: string; is: ThingHere; lay: PropTrack; hold: PropTrack; put: PropTrack; by: string | null; yaw: number }
 
@@ -61,9 +64,11 @@ export interface PlaceTools {
   thingAt?(id: string): Vec3 | null;
   /** The place's own switches (cutscene/storySetsOut.ts outsideControls). */
   controls?: { switches?: readonly string[]; set(name: string, to: number, seconds?: number): void; call(name: string, o?: unknown): void } | null;
+  /** These two members of the cast change bodies: the first is the one that is seen. */
+  swap?(seen: string, spare: string): void;
 }
 
-export interface PlaceOptions { still?: boolean; flags?: Record<string, unknown>; /** Where everybody was when a match took the picture away. */ stands?: Map<string, Stand>; held?: [string, string][] }
+export interface PlaceOptions { still?: boolean; flags?: Record<string, unknown>; /** Where everybody was, what he held and wore, when a match took the picture away. */ stands?: Map<string, Stand>; held?: [string, string][]; worn?: Map<string, number> }
 
 export class StoryPlace implements Show {
   readonly script: CutsceneScript;
@@ -90,6 +95,8 @@ export class StoryPlace implements Show {
   private held: "line" | "free" = "free";
   private placeSeen = 0; private cuts = 0; private deep = 0; private spoken = 0;
   private noted = false;
+  /** The cut for which the people who run about were last put out of the way. */
+  private roomAt = -1;
 
   constructor(readonly scene: StoryScene, private readonly o: PlaceOptions = {}) {
     this.set = setFor(scene.place, scene.mood);
@@ -97,13 +104,16 @@ export class StoryPlace implements Show {
     this.notes = notesFor(scene.id, this.set);
     const L = this.set.location, stands = o.stands ?? blocking(scene, L, this.notes.start), side = this.notes.side ?? sideOf(L);
     const wear = { id: scene.id, chapter: scene.chapter, place: scene.place, flags: o.flags };
-    const cast: CastMember[] = [], tracks: Track[] = [], ids = Array.from(stands.keys());
+    const cast: CastMember[] = [], spares: CastMember[] = [], tracks: Track[] = [], ids = Array.from(stands.keys());
     this.rig = new TalkRig(ids.map((id) => { const s = stands.get(id)!; return { id, seated: !!s.seat, rest: restOn(s.seat), at: s.pos, yaw: s.yaw }; }), { seed: scene.id.length * 13 + scene.chapter });
     ids.forEach((id, i) => {
-      const s = stands.get(id)!, m = castMember(id, wear, this.notes.wear?.[id]), root = FAR - 1000 + i * 10, mine = FAR + i * 1000;
-      cast.push({ ...m, mark: this.floor(s), face: s.yaw });
+      const s = stands.get(id)!, on = o.worn?.get(id) ?? 0, clothes = (n: number) => castMember(id, wear, { ...this.notes.wear?.[id], ...(n ? this.notes.change?.[id]?.[n - 1] : null) }), root = FAR - 1000 + i * 10, mine = FAR + i * 1000;
+      cast.push({ ...clothes(on), mark: this.floor(s), face: s.yaw });
+      // (his other clothes: the same man again, under the ground, until he changes)
+      const spare = new Map<number, string>();
+      (this.notes.change?.[id] ?? []).forEach((_, k) => { if (k + 1 <= on) return; spare.set(k + 1, `${id}~${k + 1}`); spares.push({ ...clothes(k + 1), id: `${id}~${k + 1}`, mark: [s.pos[0], OFF_Y, s.pos[2]], face: s.yaw }); });
       const b: Body = {
-        id, stand: { ...s }, walk: null, things: [], seated: !!s.seat,
+        id, stand: { ...s }, walk: null, things: [], seated: !!s.seat, on, spare,
         at: { type: "place", actor: id, at: 0, to: this.floor(s), yaw: s.yaw },
         // (the turn comes before the walk in his list: the timeline stops reading at the first of them that has not begun)
         turn: { type: "turn", actor: id, at: root, to: 0, dur: 0.5 },
@@ -138,7 +148,7 @@ export class StoryPlace implements Show {
     this.script = {
       id: `story-${scene.id}`, title: scene.card || scene.id, duration: 7200,
       set: { location: L, mood: this.notes.mood ?? this.set.mood, options: this.notes.options },
-      cast, props: Array.from(this.props.values()).map((p) => p.is.spec), tracks, seed: 11 + scene.chapter,
+      cast: [...cast, ...spares], props: Array.from(this.props.values()).map((p) => p.is.spec), tracks, seed: 11 + scene.chapter,
     };
   }
 
@@ -149,10 +159,10 @@ export class StoryPlace implements Show {
   }
   get location() { return this.set.location; }
   /** Everybody as he stands now, for a place built again after a match. */
-  snapshot(): { stands: Map<string, Stand>; held: [string, string][] } {
-    const stands = new Map<string, Stand>();
-    this.bodies.forEach((b, id) => { this.land(b); stands.set(id, { ...b.stand }); });
-    return { stands, held: Array.from(this.props.values()).filter((p) => p.by).map((p) => [p.by!, p.id]) };
+  snapshot(): Required<Pick<PlaceOptions, "stands" | "held" | "worn">> {
+    const stands = new Map<string, Stand>(), worn = new Map<string, number>();
+    this.bodies.forEach((b, id) => { this.land(b); stands.set(id, { ...b.stand }); worn.set(id, b.on); });
+    return { stands, worn, held: Array.from(this.props.values()).filter((p) => p.by).map((p) => [p.by!, p.id]) };
   }
 
   // ── what happens ──
@@ -208,7 +218,7 @@ export class StoryPlace implements Show {
   /** One direction of the script. */
   do(d: Dir) {
     const [a, b, c] = d.args, own = this.notes.do?.[[d.verb, ...d.args].join(" ")];
-    if (own) { own(this); if (d.verb === "cam") this.held = "line"; return; }
+    if (own) { this.noted = false; own(this); if (d.verb === "cam" || this.noted) this.held = "line"; return; }
     switch (d.verb) {
       case "cam": this.camera(d.args); return;
       case "slow": this.cam.creep(1.14, 7); return;
@@ -252,6 +262,24 @@ export class StoryPlace implements Show {
     if (!this.dir) return;
     this.rig.tick(t, this.dir);
     this.cam.tick(t, this.dir, w, h);
+    if (this.cam.since !== this.roomAt) { this.roomAt = this.cam.since; this.makeRoom(); }
+  }
+
+  /** On a cut: whoever plays or runs about in this place is clear of the picture and of the people in it (room.ts). */
+  private makeRoom() {
+    const L = this.cam.line;
+    if (!L || !this.tools.controls) return;
+    const flat = (p: Vec3): Flat => [p[0], p[2]], people: Flat[] = [], lines: Room["lines"] = [{ eye: flat(L.eye), at: L.at && flat(L.at) }], ask = this.cam.ask;
+    for (const id of this.here()) {
+      const from = this.rootOf(id).pos, w = this.bodies.get(id)!.walk;
+      people.push(flat(from));
+      // (who walks keeps his whole way, and a camera that goes with him keeps its own)
+      let a = from;
+      for (const b of w?.way ?? []) { const n = Math.ceil(far(a, b) / 1.2); for (let k = 1; k <= n; k++) people.push([a[0] + ((b[0] - a[0]) * k) / n, a[2] + ((b[2] - a[2]) * k) / n]); a = b; }
+      if (w && ask?.on === "walk" && ask.who === id) for (const k of [0.33, 0.66, 1]) { const go = (p: Vec3): Flat => [p[0] + (a[0] - from[0]) * k, p[2] + (a[2] - from[2]) * k]; lines.push({ eye: go(L.eye), at: L.at && go(L.at) }); }
+    }
+    const room: Room = { lines, people };
+    this.call("room", { move: (loop: Flat[], was: Flat | null) => clearOf(loop, room, [-14.4, -30.4, 26, -1.5], was) });
   }
 
   // ── people ──
@@ -289,6 +317,13 @@ export class StoryPlace implements Show {
     this.sitting(b);
   }
   off(id: string) { const b = this.bodies.get(id); if (b) { b.walk = null; b.stand.off = true; this.write(b); } }
+  /** Other clothes from this frame on: the body that wears them takes his place, his own waits under the ground. */
+  change(id: string, n: number) {
+    const b = this.bodies.get(id), spare = b?.spare.get(n);
+    if (!b || !spare) return;
+    this.tools.swap?.(id, spare);
+    b.spare.delete(n); b.spare.set(b.on, spare); b.on = n;
+  }
   private write(b: Body) { b.at.to = this.floor(b.stand); b.at.yaw = b.stand.yaw; b.move.at = FAR; b.move.gait = "none"; b.turn.at = FAR + 1; }
   private sitting(b: Body) {
     const on = !!b.stand.seat;
@@ -417,11 +452,27 @@ export class StoryPlace implements Show {
   }
   private lower(b: Body) { for (const r of b.reach) if (r.at < FAR / 2) { r.dur = Math.max(0.01, this.t - r.at); } }
   private letGo(who: string, word: string) { const b = this.bodies.get(who); if (!b) return; b.things = b.things.filter((x) => x !== word); this.lower(b); }
+  /** Where the hands of two people meet: half way, at the height both can reach (one may sit on the ground). */
+  private between(a: Body, b: Body): Vec3 {
+    const A = this.rootOf(a.id).pos, B = this.rootOf(b.id).pos, high = (x: Body) => (x.stand.seat === "ground" ? 0.66 : x.seated ? 1 : 1.16);
+    return [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2 + (high(a) + high(b)) / 2, (A[2] + B[2]) / 2];
+  }
+  /** They shake on it. */
+  shake(a: string, b: string, secs = 1.7) {
+    const x = this.bodies.get(a), y = this.bodies.get(b);
+    if (!x || !y) return;
+    const mid = this.between(x, y);
+    this.look(a, b); this.look(b, a);
+    for (const m of [x, y]) {
+      const R = this.rootOf(m.id).pos, at = far(R, mid) > 0.6 ? add(step([R[0], 0, R[2]], wayTo(R, mid), 0.58), [0, mid[1], 0]) : mid;
+      this.arm(m, "R", { dur: secs, target: { point: at }, grip: "shake", pump: [0.025, 2.2], blendIn: 0.35, blendOut: 0.45 });
+    }
+  }
   /** From one to the other: he holds it out, the other takes it. */
   give(from: string, to: string, word: string) {
     const p = this.props.get(word), a = this.bodies.get(from), b = this.bodies.get(to);
     if (!p || !a || !b) return;
-    const A = this.rootOf(from).pos, B = this.rootOf(to).pos, mid: Vec3 = [(A[0] + B[0]) / 2, 1.16 + Math.max(a.seated ? -0.16 : 0, b.seated ? -0.16 : 0), (A[2] + B[2]) / 2];
+    const mid = this.between(a, b);
     this.look(from, to); this.look(to, from);
     this.hold(from, word, "R", "out");
     // (the other's hand comes to meet it: no further than an arm)

@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import SaveFailedBanner from "@/components/star/SaveFailedBanner";
-import OtherDeviceBanner from "@/components/star/OtherDeviceBanner";
-import StaleSaveBanner from "@/components/star/StaleSaveBanner";
+import SaveBars from "@/components/star/SaveBars";
 import ThreeDNotice from "@/components/star/ThreeDNotice";
 import GameFullScreen from "@/components/star/GameFullScreen";
 import ConfirmHost from "@/components/star/ConfirmHost";
@@ -26,12 +24,8 @@ export default function StarDevLayout({ children }: { children: React.ReactNode 
       {/* The game fills the phone: hides the site menu and footer here only. */}
       <GameFullScreen />
       {children}
-      {/* "Couldn't save on this device" — see components/star/SaveFailedBanner.tsx. */}
-      <SaveFailedBanner />
-      {/* "Open on your phone right now" — see components/star/OtherDeviceBanner.tsx. */}
-      <OtherDeviceBanner />
-      {/* "Saved on another device since you opened it" — see components/star/StaleSaveBanner.tsx. */}
-      <StaleSaveBanner />
+      {/* The save warnings, one look, one stack — see components/star/SaveBars.tsx. */}
+      <SaveBars />
       {/* "3D isn't running in this browser" — see components/star/ThreeDNotice.tsx. */}
       <ThreeDNotice />
       {/* The game's own "Are you sure?" — never the browser's (lib/star/askConfirm.ts). */}

@@ -24,7 +24,7 @@ import { envFor, grassMaps, hTexture, preloadHdr, SKY_SCALE, type TimeOfDay } fr
 import { TODS, PERSON_ROUGH, PERSON_ENV, type TodLook } from "./tod";
 import { buildRealPitch, type RealPitch } from "./pitch";
 import { PLAY_TURF, playPitch, type PitchDials } from "./playGrass";
-import { buildArena, type Arena, type ArenaColours } from "./arena";
+import { buildArena, PLAY_VIEW, type Arena, type ArenaColours } from "./arena";
 import { storyGround, type StoryArena } from "../../storyMode/match/ground";
 import { makeHPost, type HPost } from "./post";
 import { gradeSlot } from "./toneGrade";
@@ -236,10 +236,10 @@ if (uKit > 0.5) diffuseColor.rgb *= mix(0.74, 1.0, step(uFaceF.x - 0.04, vRest.y
  * grade — while the people's files load, instead of after them. Everything
  * it starts is cached, so createRealLook picks the same promises up.
  */
-export function preloadRealLook(T: any, tod: TimeOfDay, o: { arena?: boolean } = {}) {
+export function preloadRealLook(T: any, tod: TimeOfDay, o: { arena?: boolean; play?: boolean } = {}) {
   const ok = (p: Promise<unknown>) => { p.catch(() => {}); };
   ok(grassMaps(T));
-  if (o.arena !== false) { ok(hTexture(T, "crowd.webp")); ok(hTexture(T, "led.webp")); ok(import("three/examples/jsm/utils/BufferGeometryUtils.js")); }
+  if (o.arena !== false) { if (!o.play) ok(hTexture(T, "crowd.webp")); ok(hTexture(T, "led.webp")); ok(import("three/examples/jsm/utils/BufferGeometryUtils.js")); }
   ok(hTexture(T, `sky-${tod}.webp`, { repeat: false }));
   ok(preloadHdr(T, tod));
   ok(lookLut(T, tod));
@@ -255,7 +255,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   const withArena = o.arena !== false && !own;
   const [maps, crowdTex, ledTex, bgu] = await Promise.all([
     grassMaps(T),
-    withArena ? hTexture(T, "crowd.webp") : Promise.resolve(null),
+    withArena && !o.play ? hTexture(T, "crowd.webp") : Promise.resolve(null), // the match draws its own crowd (playCrowd.ts)
     withArena ? hTexture(T, "led.webp") : Promise.resolve(null),
     withArena ? import("three/examples/jsm/utils/BufferGeometryUtils.js").catch(() => null) : Promise.resolve(null),
   ]);
@@ -475,11 +475,11 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
     scene.fog = spec?.fog ? new T.Fog(spec.fog.color, spec.fog.near, spec.fog.far) : new T.Fog(look.fog.color, look.fog.near, look.fog.far);
     scene.background = null;
     su.sunDir.value.set(...look.sunDir).normalize(); su.sunCol.value.set(look.sunColor); su.sunDisc.value = look.sunDisc;
-    su.gain.value = look.sky * (spec?.sky ?? 1); su.scale.value = SKY_SCALE[tod];
+    su.gain.value = look.sky * (spec?.sky ?? 1) * (o.play ? PLAY_VIEW.sky[tod] : 1); su.scale.value = SKY_SCALE[tod];
     su.below.value.set(look.fog.color).multiplyScalar(0.4);
     for (const f of floods) { f.castShadow = prof.shadows && !noCast && look.floods && rungSeen?.shadows === "full"; }
     if (pack === "real") pitch.setLook({ grass: look.grass, wet: look.wet });
-    arena?.setNight(look.floods);
+    arena?.setNight(look.floods, tod);
     hball?.setNight(look.floods);
     renderer.toneMappingExposure = look.exposure;
     void baked?.setTod(tod);

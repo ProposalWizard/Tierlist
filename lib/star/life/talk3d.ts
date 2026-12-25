@@ -91,11 +91,15 @@ const SPOTS: Record<LocationId, Spot> = {
   lounge: { at: [0, 0.5], side: 180 },
   pub: { at: [0, 1.4], side: 180 },
   street: { at: [0, 0.6], side: 180 },
-  // the story mode's places outside (25 Dec 2026), on their marks (you -2.6, 2.4 and him -3.6, 1.6). No career story
-  // uses them yet: not looked at through this camera.
-  rec: { at: [-3.1, 2], side: 141, gap: 1.28 },
+  // the story mode's places outside (25 Dec 2026), each looked at once from where this camera stands. No career story
+  // uses them yet.
+  rec: { at: [-3.2, 2.2], side: 233, gap: 1.28 },
   carwash: { at: [-1.7, 3.35], side: 192, gap: 1.25 },
   busstop: { at: [-1.75, 2.5], side: 205, gap: 1.25 },
+  cage: { at: [0.75, 1.95], side: 180, gap: 1.25 },
+  terrace: { at: [-0.5, 2.6], side: 260, gap: 1.25 },
+  "city-training": { at: [1.2, 2.45], side: 260, gap: 1.25 },
+  carpark: { at: [1.6, 0.2], side: 199, gap: 1.2 },
   // the clear floor between the table and the units (inside; also not looked at through this camera)
   kitchen: { at: [-0.2, -0.7], side: 180, gap: 1.1 },
 };

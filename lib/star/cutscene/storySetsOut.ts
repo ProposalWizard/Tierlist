@@ -23,6 +23,7 @@ import { Town, busShelter, flats, pylon, shop, streetLamp, wheelieBin, wires, ty
 import { Bag, Decals, Greens, Limbs, Loop, Water, cv, footballer, grassTile, groundMat, hardTile, maskCanvas, mixHex, mongrel, mudTile, paintMat, panorama, patch, rand, tex, tone, type P3, type PieceOpts, type Put } from "./storyOutKit";
 import { buildCage } from "./storyOutCage";
 import { buildStreet } from "./storyOutStreet";
+import { buildPark, buildTraining } from "./storyOutGrounds";
 import { REC, STOP, WASH } from "./presets/storyLocationsOut";
 
 export { STORY_OUT_IDS, isStoryOut, outsideControls, type OutsideControls, type StoryOutId } from "./storyOutStage";
@@ -144,15 +145,15 @@ function buildRec(S: Stage) {
   const lampOn = gold ? 0 : 1, wash: [string, number] | undefined = gold ? ["#8f8170", 0.24] : undefined;
   // the sun is low behind the trees: their shade lies over the ground floors, the upstairs and the roofs keep the light, a house here and there has it all
   if (gold) for (const [z, w, h] of [[8, 11, 4.4], [2.5, 9, 5.2], [-10, 9, 4.8], [-14.5, 10, 6.3], [-19, 8, 5], [-29, 10, 5.4], [-33.5, 9, 6.6], [-45.6, 12, 6], [-54, 11, 5], [-66, 16, 6]]) for (const q of [0, 1]) marks.wall("blob", -35.94 + q * 0.02, 0.1 - h * 0.42 - q * 0.3, z + q * 1.7, 0, -1, w, h, "#2b2138", 0.6);
-  town.in({ at: [-36, 0.1, 21], rot: [0, Math.PI / 2, 0] }, () => { town.row(0, 13, { seed: 6, plain: true, wash, lit: (i) => (gold ? undefined : ({ 4: { group: 1, which: ["down"] as const }, 6: { group: 1, which: ["up"] as const }, 7: { group: 1, which: ["down", "door"] as const }, 10: { group: 1, which: ["down"] as const }, 11: { group: 1, which: ["up2"] as const } } as any)[i]) }); town.lowWall(0, 58.5, 1.5); });
-  town.in({ at: [-36, 0.1, -45.5], rot: [0, Math.PI / 2, 0] }, () => { town.row(0, 11, { seed: 15, plain: true, wash, lit: (i) => (gold ? undefined : ({ 1: { group: 1, which: ["down"] as const }, 4: { group: 1, which: ["up"] as const } } as any)[i]) }); town.lowWall(0, 49.5, 1.5); });
+  town.in({ at: [-36, 0.1, 21], rot: [0, Math.PI / 2, 0] }, () => { town.row(0, 13, { seed: 6, plain: true, far: true, wash, lit: (i) => (gold ? undefined : ({ 4: { group: 1, which: ["down"] as const }, 6: { group: 1, which: ["up"] as const }, 7: { group: 1, which: ["down", "door"] as const }, 10: { group: 1, which: ["down"] as const }, 11: { group: 1, which: ["up2"] as const } } as any)[i]) }); town.lowWall(0, 58.5, 1.5); });
+  town.in({ at: [-36, 0.1, -45.5], rot: [0, Math.PI / 2, 0] }, () => { town.row(0, 11, { seed: 15, plain: true, far: true, wash, lit: (i) => (gold ? undefined : ({ 1: { group: 1, which: ["down"] as const }, 4: { group: 1, which: ["up"] as const } } as any)[i]) }); town.lowWall(0, 49.5, 1.5); });
   // the side street between them, climbing away
   for (const [x, z] of [[-31.6, 2], [-31.6, -20], [-31.6, -42], [-31.6, -66]]) streetLamp(P, x, z, Math.PI / 2, { h: 6.4, lit: 0, color: "#e9dcc0" });
   // the bus stop: its shelter, the flag, the timetable
   P.in({ at: [-32.1, 0.1, -27.5], rot: [0, Math.PI / 2, 0] }, () => busShelter(P, null, {}, { lit: 2 })); glass.in({ at: [-32.1, 0.1, -27.5], rot: [0, Math.PI / 2, 0] }, () => busShelter(new Bag(T), glass, {}));
   P.box(0.07, 3, 0.07, -31.5, 1.5, -24.6, "#4b5450"); P.box(0.05, 0.62, 0.52, -31.5, 2.9, -24.3, "#d9a12c"); P.box(0.06, 0.2, 0.4, -31.5, 2.92, -24.3, "#22303a");
   // parked along the far kerb
-  const parked = (z: number, c: string, kind: "hatch" | "saloon" | "big" | "van" = "hatch", yaw = 0) => { parkedCar(T, P, { at: [-30.1, 0, z], rot: [0, yaw, 0] }, kind, c); marks.floor("blob", -30.1, z, 2.6, 5.4, "#0e0e0e", 0.6); };
+  const parked = (z: number, c: string, kind: "hatch" | "saloon" | "big" | "van" = "hatch", yaw = 0) => { parkedCar(T, P, { at: [-30.1, 0, z], rot: [0, yaw, 0] }, kind, c); marks.under(-30.1, z, 2.6, 5.4, "#0e0e0e", 0.6); };
   parked(-7.5, "#5b7488"); parked(-13.6, "#8a3b33", "saloon", Math.PI); parked(-36, "#a8a79e", "big"); parked(4.6, "#3d5a4a", "hatch", Math.PI); parked(-52, "#d9d7cf", "van");
 
   // ── far off: the town going up its hill, a mill chimney, pylons walking away ──
@@ -167,8 +168,8 @@ function buildRec(S: Stage) {
   const cAt = REC.carAt, cYaw = REC.carYaw, old = S.vehicle(oldHatch(T, kit), cAt, cYaw), b2 = S.vehicle(bigCar(T, kit, "black"), REC.car2At, REC.car2Yaw);
   const halo = S.glows(12), beam = S.beams([0, 1].map((i) => ({ at: out(old.heads[i], cAt, cYaw), dir: out([0, -0.05, 1], [0, 0, 0], cYaw), len: 7.5, r0: 0.09, r1: 1.15, color: "#ffeec4", k: 0 })));
   const heads = old.heads.map((h) => halo.add(out(h, cAt, cYaw), 0.62, "#ffe9b8", 0)), tails = old.tails.map((h) => halo.add(out(h, cAt, cYaw), 0.4, "#ff4a30", 0));
-  marks.floor("blob", cAt[0], cAt[2], 2.3, 4.3, "#0c0b0a", 0.8, cYaw); 
-  let blob2: any = null; { const d = new Decals(T); d.floor("blob", REC.car2At[0], REC.car2At[2], 2.6, 5.2, "#0c0b0a", 0.85, REC.car2Yaw); blob2 = d.mesh(); S.add(blob2); S.keep(d); }
+  marks.under(cAt[0], cAt[2], 2.3, 4.3, "#0c0b0a", 0.8, cYaw); 
+  let blob2: any = null; { const d = new Decals(T); d.under(REC.car2At[0], REC.car2At[2], 2.6, 5.2, "#0c0b0a", 0.85, REC.car2Yaw); blob2 = d.mesh(); S.add(blob2); S.keep(d); }
   // tyre marks from the gate to where he always parks
   marks.line("tyre", -22.6, -5.2, -18.2, -3.9, 0.17, "#1a1613", 0.5); marks.line("tyre", -22.6, -3.8, -18.4, -2.6, 0.17, "#1a1613", 0.5);
   const carOn = () => S.value("car") > 0.5, relamp = () => { const k = carOn() ? S.value("lamps") : 0; old.set("lamps", k); heads.forEach((h) => (h.k = k * 0.85)); tails.forEach((h) => (h.k = k * 0.4)); beam.k[0] = beam.k[1] = k * (gold ? 0.05 : 0.11); old.heads.forEach((h, i) => ground.lamp(i, out(h, cAt, cYaw), 0.1, "#ffe6b4", k * (gold ? 0.3 : 0.75))); halo.flush(); };
@@ -178,11 +179,20 @@ function buildRec(S: Stage) {
   S.switch("car2", gold ? 1 : 0, (v) => { b2.group.visible = v > 0.5; blob2.visible = v > 0.5; });
   S.lit.value[1] = 1.15 * lampOn; S.lit.value[2] = gold ? 0 : 0.35;
 
+  // a white van on the road (switch "van", 0: not there; set("van", 1, 2.4) and it comes along and stops short of a ball in the road)
+  { const vb = new Bag(T); parkedCar(T, vb, { at: [0, 0, 0] }, "van", "#dfe3e2"); const van = S.add(vb.mesh(S.keep(paintMat(kit, S.lit)), { name: "van" })); S.keep(van.geometry); van.position.set(-26.2, 0, -60); van.visible = false;
+    S.switch("van", 0, (v) => { van.visible = v > 0; van.position.z = -60 + 41.2 * (1 - (1 - v) * (1 - v)); }); }
+
   // ── ten of them, a ball, and a dog that is nobody's ──
   const N = 10, squad = new Limbs(T, kit, footballer(T), N, ["#33406a", "#7c2531"]); S.add(squad.mesh); S.keep(squad);
   const mans = Array.from({ length: N }, (_, i) => { const c = REC.runs[i % REC.runs.length], a = r() * 6.28, q = 2.2 + r() * 2.4; return { loop: new Loop(Array.from({ length: 6 }, (_, k): [number, number] => { const b = a + (k / 6) * Math.PI * 2; return [c[0] + Math.cos(b) * q * (0.8 + r() * 0.7), c[1] + Math.sin(b) * q * (0.7 + r() * 0.6)]; })), v: 1.5 + r() * 1.3, w: 0.5 + r() * 0.5, p: r() * 6.28, off: r() * 30, dir: 1 }; });
   const gone = (m: (typeof mans)[number], t: number) => m.off + m.v * t - ((m.v * 0.72) / m.w) * Math.cos(m.w * t + m.p);
-  const pos = (i: number, t: number) => mans[i].loop.at(gone(mans[i], t));
+  // calls.room({ move }): story mode puts a man's whole loop, or the dog's, down somewhere else on a cut, so nobody runs through the picture (storyMode/room.ts); null leaves him out
+  type Put = [number, number] | null; const put: Put[] = mans.map(() => [0, 0]); let dogPut: Put = [0, 0];
+  const round = (l: Loop) => Array.from({ length: 28 }, (_, k): [number, number] => { const p = l.at((k / 28) * l.len); return [p.x, p.z]; });
+  S.calls.room = (q: { move: (loop: [number, number][], was: Put) => Put }) => { mans.forEach((m, i) => { put[i] = q.move(round(m.loop), put[i]); }); dogPut = q.move(round(way), dogPut); };
+  const moved = <P extends { x: number; z: number }>(p: P, o: Put): P => (o && (o[0] || o[1]) ? { ...p, x: p.x + o[0], z: p.z + o[1] } : p);
+  const pos = (i: number, t: number) => moved(mans[i].loop.at(gone(mans[i], t)), put[i]);
   const shade = S.add(new T.InstancedMesh(S.keep(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), S.keep(new T.MeshBasicMaterial({ map: S.keep(blobTex(T)), transparent: true, depthWrite: false, color: "#1a140e", opacity: 0.5 })), N + 2)); shade.renderOrder = 2; shade.frustumCulled = false; shade.userData.cameraPass = true; S.keep({ dispose: () => shade.dispose() });
   const ball = S.add(new T.Mesh(S.keep(new T.SphereGeometry(0.11, 12, 9)), S.keep(kit.mat("#f1efe6", { rough: 0.6 })))); ball.castShadow = true; ball.userData.cameraPass = true;
   const dog = new Limbs(T, kit, mongrel(T), 1, ["#ffffff"], { lean: 0, bob: 0.02 }); S.add(dog.mesh); S.keep(dog);
@@ -191,13 +201,13 @@ function buildRec(S: Stage) {
   S.switch("players", N); S.switch("reds", 1); S.switch("dog", 1);
   S.onTime((t) => {
     const n = Math.round(S.value("players") === 1 && S.o.options?.players === true ? N : S.value("players")), reds = S.value("reds") > 0.5; let seen = 0; const up: number[] = [];
-    for (let i = 0; i < N; i++) { const m = mans[i], on = (reds || i % 2 === 0) && seen < n; if (on) { seen++; up.push(i); } const p = pos(i, t), s = m.v * (1 + 0.72 * Math.sin(m.w * t + m.p)), go = Math.min(1, 0.22 + s / 3.4); squad.set(i, { ...p, gone: gone(m, t), go: on ? go : 0, y: on ? 0 : -30 }, 1.5 + go * 1.1); flat(i, p.x, p.z, 0.85, on); }
+    for (let i = 0; i < N; i++) { const m = mans[i], on = (reds || i % 2 === 0) && seen < n && !!put[i]; if (on) { seen++; up.push(i); } const p = pos(i, t), s = m.v * (1 + 0.72 * Math.sin(m.w * t + m.p)), go = Math.min(1, 0.22 + s / 3.4); squad.set(i, { ...p, gone: gone(m, t), go: on ? go : 0, y: on ? 0 : -30 }, 1.5 + go * 1.1); flat(i, p.x, p.z, 0.85, on); }
     // the ball goes from one man to the next
     ball.visible = up.length > 1;
     if (ball.visible) { const b = 1.7, k = Math.floor(t / b), f = t / b - k, a = pos(up[(k * 3) % up.length], k * b), c = pos(up[((k + 1) * 3) % up.length], (k + 1) * b), e = 1 - Math.pow(1 - f, 1.7), hop = (k % 3 === 0 ? 1.9 : 0.25) * Math.sin(Math.PI * Math.min(1, f * 1.15)); ball.position.set(a.x + (c.x - a.x) * e, 0.11 + Math.max(0, hop), a.z + (c.z - a.z) * e); }
     flat(N, ball.position.x, ball.position.z, 0.34, ball.visible);
     // the dog: a bit of a trot, a stop, a good sniff
-    const D = 8.5, c = Math.floor(t / D), f = t / D - c, mv = Math.min(1, f / 0.62), leg = 9.4, ease = mv - Math.sin(mv * Math.PI * 2) / (Math.PI * 2) * 0.55, dg = c * leg + ease * leg + 4, dp = way.at(dg), on = S.value("dog") > 0.5, still = f > 0.62 ? Math.sin(((f - 0.62) / 0.38) * Math.PI) : 0;
+    const D = 8.5, c = Math.floor(t / D), f = t / D - c, mv = Math.min(1, f / 0.62), leg = 9.4, ease = mv - Math.sin(mv * Math.PI * 2) / (Math.PI * 2) * 0.55, dg = c * leg + ease * leg + 4, dp = moved(way.at(dg), dogPut), on = S.value("dog") > 0.5 && !!dogPut, still = f > 0.62 ? Math.sin(((f - 0.62) / 0.38) * Math.PI) : 0;
     dog.set(0, { ...dp, gone: dg, go: f < 0.62 ? 0.9 * Math.min(1, Math.sin(mv * Math.PI) * 2.4) : 0, head: 0.15 + still * (0.95 + 0.08 * Math.sin(t * 9)), y: on ? 0 : -30 }, 0.86); flat(N + 1, dp.x, dp.z, 0.8, on);
     shade.instanceMatrix.needsUpdate = true;
   });
@@ -267,7 +277,7 @@ function buildWash(S: Stage) {
 
   // ── the roof: an old petrol firm's, two posts, half its tubes working ──
   const CX = 5.25, Z0 = -3.75, Z1 = 3.3, Y0 = 4.15, FA = 0.78, cream = grey ? "#d5d3c6" : "#e2dccb";
-  roof.quad([-CX, Y0, Z0], [CX, Y0, Z0], [CX, Y0, Z1], [-CX, Y0, Z1], (x, _y, z) => tone(gold ? "#a8927c" : "#a9aeae", -0.16 + (Math.abs(x) / CX) * 0.05 + (z > 0 ? 0.05 : 0)));
+  roof.quad([-CX, Y0, Z0], [CX, Y0, Z0], [CX, Y0, Z1], [-CX, Y0, Z1], (x, _y, z) => tone(gold ? "#6f8296" : "#a9aeae", -0.16 + (Math.abs(x) / CX) * 0.05 + (z > 0 ? 0.05 : 0)));
   for (let i = 1; i < 10; i++) roof.box(0.03, 0.03, Z1 - Z0, -CX + i * (CX / 5), Y0 - 0.005, (Z0 + Z1) / 2, "#878c8c"); for (let i = 1; i < 6; i++) roof.box(CX * 2, 0.03, 0.03, 0, Y0 - 0.005, Z0 + i * ((Z1 - Z0) / 6), "#878c8c");
   for (const [z, f] of [[Z1, 1], [Z0, -1]]) { roof.box(CX * 2 + 0.16, FA, 0.12, 0, Y0 + FA / 2, z, cream, { shade: [0.86, 1] }); roof.box(CX * 2 + 0.18, 0.13, 0.13, 0, Y0 + 0.1, z + f * 0.004, "#3c6a8a"); roof.box(CX * 2 + 0.18, 0.05, 0.13, 0, Y0 + 0.22, z + f * 0.004, "#a8433a"); }
   for (const f of [1, -1]) { roof.box(0.12, FA, Z1 - Z0, f * CX, Y0 + FA / 2, (Z0 + Z1) / 2, cream, { shade: [0.84, 0.98] }); roof.box(0.13, 0.13, Z1 - Z0, f * (CX + 0.004), Y0 + 0.1, (Z0 + Z1) / 2, "#3c6a8a"); roof.box(0.13, 0.05, Z1 - Z0, f * (CX + 0.004), Y0 + 0.22, (Z0 + Z1) / 2, "#a8433a"); }
@@ -341,7 +351,7 @@ function buildWash(S: Stage) {
   // ── the van, and the other car ──
   const van = S.vehicle(dadsVan(T, kit, { dirty: S.opt("dirt", grey ? 1 : 0) }), vanAt, 0), kind = word("other", gold ? "old" : day ? "blue" : "white");
   const other: Vehicle | null = kind === "none" ? null : kind === "old" ? oldHatch(T, kit) : kind === "blue" ? bigCar(T, kit, "blue", { works: true }) : kind === "white" ? bigCar(T, kit, "white", { driver: true }) : oldHatch(T, kit, { driver: false });
-  const vShade = new Decals(T); vShade.floor("blob", vanAt[0], vanAt[2], 2.9, 6.2, "#0b0c0d", 0.85); const vs = vShade.mesh(); S.add(vs); S.keep(vShade);
+  const vShade = new Decals(T); vShade.under(vanAt[0], vanAt[2], 2.9, 6.2, "#0b0c0d", 0.85); const vs = vShade.mesh(); S.add(vs); S.keep(vShade);
   S.switch("van", grey ? 1 : 0, (v) => { van.group.visible = v > 0.5; vs.visible = v > 0.5; }); S.switch("dirt", grey ? 1 : 0, (v) => van.set("dirt", v)); van.set("wet", grey ? 0.25 : 0);
   const halo = S.glows(4); traffic(S, other, { in: WASH.wayIn, out: WASH.wayOut, start: kind === "old" && gold ? 0 : 1, lamps: kind === "old" ? 1 : 0, wipers: kind === "old" ? 1 : 0 });
   if (other) { other.set("inside", 0.16); if (kind === "old") other.set("writing", 0); }
@@ -478,7 +488,7 @@ function buildStop(S: Stage) {
 
   // ── the other side of your road ──
   town.in({ at: [7.5, 0, -3.4], rot: [0, -Math.PI / 2, 0] }, () => { town.row(-18, 4, { seed: 27, plain: true, lit: (i) => (night ? ({ 1: { group: FLAT, which: ["down"] as const }, 2: { group: FLAT, which: ["up"] as const } } as any)[i] : undefined) }); });
-  for (const [z, k, c] of [[-1.9, "saloon", night ? "#39465a" : "#46566d"], [13.4, "hatch", night ? "#5c2b2b" : "#7c3a36"]] as [number, "saloon" | "hatch", string][]) { parkedCar(T, P, { at: [4.25, 0, z], rot: [0, Math.PI, 0] }, k, c); marks.floor("blob", 4.25, z, 2.6, 5.4, "#08090a", 0.8); }
+  for (const [z, k, c] of [[-1.9, "saloon", night ? "#39465a" : "#46566d"], [13.4, "hatch", night ? "#5c2b2b" : "#7c3a36"]] as [number, "saloon" | "hatch", string][]) { parkedCar(T, P, { at: [4.25, 0, z], rot: [0, Math.PI, 0] }, k, c); marks.under(4.25, z, 2.6, 5.4, "#08090a", 0.8); }
 
   // ── the shelter ──
   const put: Put = { at: shelter, rot: [0, Math.PI / 2, 0] }; busShelter(P, glass, put, { lit: STRIP, frame: night ? "#2c463f" : "#34564d", seat: "#a83a30", end: 1, open: true });
@@ -526,7 +536,7 @@ function buildStop(S: Stage) {
   passers(S, hood ? { brolly: night ? "#3d4a63" : "#5b6b8a" } : { hat: "#4a4038", bag: "#d8d6cc" }, [{ from: [19, -12.7], to: [-23, -12.9], off: 21, coat: coats[0] }, { from: [-21, -13.1], to: [21, -12.8], off: 15.5, v: 1.4, coat: coats[1], size: 0.95 }, { from: [6.35, -4.2], to: [6.5, 30], off: 3, v: 1.2, wait: 14, coat: coats[2] }]);
 
   // ── the bus ──
-  const bus = S.vehicle(theBus(T, kit, { day: !night }), [0, -60, 0], 0), bl = S.keepLight(new T.PointLight("#ffdd9c", 0, 11, 1.4)), bh = [...bus.heads, ...bus.tails].map((_, i) => halo.add([0, -20, 0], i < 2 ? 0.95 : 0.5, i < 2 ? "#fff0c8" : "#ff2a1a", 0)), bs = new Decals(T); bs.floor("blob", 0, 0, 3.6, 12, "#050607", 0.9); const bm = bs.mesh(); S.add(bm); S.keep(bs);
+  const bus = S.vehicle(theBus(T, kit, { day: !night }), [0, -60, 0], 0), bl = S.keepLight(new T.PointLight("#ffdd9c", 0, 11, 1.4)), bh = [...bus.heads, ...bus.tails].map((_, i) => halo.add([0, -20, 0], i < 2 ? 0.95 : 0.5, i < 2 ? "#fff0c8" : "#ff2a1a", 0)), bs = new Decals(T); bs.under(0, 0, 3.6, 12, "#050607", 0.9); const bm = bs.mesh(); S.add(bm); S.keep(bs);
   const ways = Object.fromEntries(Object.entries(STOP.ways).map(([k, w]) => { const c = new T.CatmullRomCurve3(w.pts.map(([x, z]) => new T.Vector3(x, 0, z)), false, "centripetal"), len = c.getLength(); let zero = 0, best = 1e9; for (let i = 0; i <= 400; i++) { const p = c.getPointAt(i / 400), d = Math.hypot(p.x - w.stop[0], p.z - w.stop[1]); if (d < best) { best = d; zero = (i / 400) * len; } } return [k, { c, len, zero, seconds: w.seconds }]; })) as Record<string, { c: any; len: number; zero: number; seconds: number }>;
   const usual = night || wet ? "cross" : "street";
   let trip: { way: string; from: number; to: number; at: number; dur: number } | null = S.opt("bus", 0) ? { way: usual, from: 0, to: 0, at: 0, dur: 0.01 } : null;
@@ -551,7 +561,7 @@ function buildStop(S: Stage) {
 
 // ═════════════════════════════════ build one ═════════════════════════════════
 
-const BUILD: Partial<Record<StoryOutId, (S: Stage) => void>> = { rec: buildRec, cage: buildCage, terrace: buildStreet, carwash: buildWash, busstop: buildStop };
+const BUILD: Partial<Record<StoryOutId, (S: Stage) => void>> = { rec: buildRec, cage: buildCage, terrace: buildStreet, "city-training": buildTraining, carpark: buildPark, carwash: buildWash, busstop: buildStop };
 
 export function buildStoryOutSet(T: any, kit: StyleKit, tier: Quality3d, id: StoryOutId, o: SetOpts): BuiltSet {
   const S = new Stage(T, kit, tier, id, o);

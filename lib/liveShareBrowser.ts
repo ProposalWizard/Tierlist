@@ -13,6 +13,7 @@ import {
   addLine, cleanSays, framesToDrop, jobViews, livePath, newLiveCode,
   type FrameNote, type JobView, type LiveJob, type LiveLine, type LiveState, type SayNote,
 } from "@/lib/liveShare";
+import { tidyNames } from "@/lib/liveTalk";
 import { makeTalker, type RingPicture, type TalkStatus } from "@/lib/liveTalkBrowser";
 import { makeEye, steadyClock } from "@/lib/liveEye";
 import { makeEar, speechCtor, type Voice } from "@/lib/liveEar";
@@ -137,7 +138,7 @@ export async function startLiveShare(opts: {
     onState: (v, problem) => { s.voice = v; s.error = problem; emit(); },
     onWords: (text, final, from) => {
       talker.hear(text, final, from);
-      s.hearing = final || talker.isMine() ? "" : text.trim();
+      s.hearing = final || talker.isMine() ? "" : tidyNames(text);
       emit();
     },
   }) : null;

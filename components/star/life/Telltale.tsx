@@ -107,13 +107,13 @@ function TalkStrip({ story, kick, pay }: { story?: StoryStrip; kick?: string; pa
   return (
     <>
       {(story || kick) && (
-        <div className="tk-story" data-story={story ? "" : undefined}>
+        // (the name of the story is a title, not a counter: two seconds and it is gone; no player knows what a "beat" is)
+        <div className="tk-story" key={story ? story.title : kick} data-story={story ? "" : undefined}>
           <span className="t">{story ? story.title : kick}</span>
-          {story && <span className="b">{story.beat}</span>}
         </div>
       )}
-      {story?.when && <div className="tk-note gold" data-when>{story.when}</div>}
-      {note && !story?.when && <div className={`tk-note ${/cold|▼|nothing/i.test(note) ? "bad" : ""}`} data-talk-mood>{note}</div>}
+      {story?.when && <div className="tk-note gold" key={story.when} data-when>{story.when}</div>}
+      {note && !story?.when && <div key={note} className={`tk-note ${/cold|▼|nothing/i.test(note) ? "bad" : ""}`} data-talk-mood>{note}</div>}
       {pay}
     </>
   );
@@ -245,12 +245,14 @@ export default function Telltale({ career, live, clock, onChoose, picked, onCont
     const later = (s: number, f: () => void) => { timers.current.push(window.setTimeout(f, w.__talkFast ? 30 : s * 1000)); };
     const seed = id.length + live.id.length;
     const shown = does ? doneBy(`You ${does.charAt(0).toLowerCase()}${does.slice(1)}`, "you") : null;
-    stage?.cue({ kind: "say", who: "you", text: words ?? "", seconds: up, feel: shown ?? feelingOf({ text: said ?? "", tone, feel: known?.feel, seed }), first: true });
+    // (how he takes it shows on him before you have finished: TalkCue.takes)
+    const takes = reactionTo({ tone, text: said ?? "", mood: known?.mood, seed });
+    stage?.cue({ kind: "say", who: "you", text: words ?? "", seconds: up, feel: shown ?? feelingOf({ text: said ?? "", tone, feel: known?.feel, seed }), takes: said ? takes : null, first: true });
     // your words first, then him: the picture is on the one who matters, and no line is cut in half by a cut
     const take = () => {
       timers.current.forEach((t) => window.clearTimeout(t)); timers.current = [];
       if (!stage?.acted) { commit(m); return; }
-      stage.cue({ kind: "react", who: sp, text: words ?? "", seconds: TAKES + 0.5, feel: reactionTo({ tone, text: said ?? "", mood: known?.mood, seed }) });
+      stage.cue({ kind: "react", who: sp, text: words ?? "", seconds: TAKES + 0.5, feel: takes });
       setMine({ ...m, line: null, taken: true });
       const done = () => { if (w.__talkHold) later(0.2, done); else commit(m); };
       later(TAKES, done);

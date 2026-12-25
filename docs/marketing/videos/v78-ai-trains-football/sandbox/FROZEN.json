@@ -1,0 +1,26 @@
+{
+ "_what": "Files that decide the contest. Frozen 25 Dec 2026, 06:57 UTC, before either real coach existed. make.py refuses to train the two real coaches if one of them has changed.",
+ "files": {
+  "THE-PROMPT.txt": "c435849f99af6c86026909975222bc6057c5974a66bd36efc29755179c5c9c88",
+  "sandbox/RULES.md": "e346c4271e1b574cb6a6ddb9b2498075175fe062423ee4defe7b4e336bfe682d",
+  "sandbox/pitch.py": "eefbd8072f4059755720da7fe6ddf1aa716ff5c707ce3f5d5a2e1dc3cd6efe64",
+  "sandbox/brain.py": "bb76dfd3e88ccce00d93ff65b2d7608e3536963a62256aa27ab70771af5ea565",
+  "sandbox/train.py": "dae4e446d059f4679f335584a17105d7d81ec872f678d135346f90ec568b56bd",
+  "sandbox/coaches/example.py": "6f3c493f82d84f3ff6ee7da33a79f7d025e73372eb1f484e1e101b432e6fe209"
+ },
+ "changes": [
+  {
+   "file": "sandbox/train.py",
+   "when": "25 Dec 2026, 07:53 UTC",
+   "old": "668e7ff8e4677bc3f7a5c4acca5c408e0142f8e23190e29d1d90ef05b791ad20",
+   "new": "dae4e446d059f4679f335584a17105d7d81ec872f678d135346f90ec568b56bd",
+   "agreed": "by the coordinator, 25 Dec 2026, about 08:10 UTC",
+   "real_coaches_trained_before": 0,
+   "reason": "The machine restarted. A stopped run carried on, but with new random numbers, so it ended with a different team. The saved step now also holds every match, the random numbers and what the coach remembers. Only what is saved changed.",
+   "tests": [
+    "Unbroken run, coaches/direct.py, 700 games, 64 matches at once: old and new train.py end with the same team, all 50,470 numbers equal.",
+    "test_restart.py, same coach and size: one unbroken run, one killed at a random moment (last saved step: 341 games) and started again. Same team, all 50,470 numbers equal."
+   ]
+  }
+ ]
+}

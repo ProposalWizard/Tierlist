@@ -96,7 +96,7 @@ export default function ScenePlayer({ book, from, onScene, onChapterEnd, onEndin
     <div className="sty-play" data-sty-page="play" data-scene={scene?.id ?? ""} data-speaker={who ?? ""} data-3d={live ? 1 : 0} style={{ "--sty-who": colour } as CSSProperties}>
       {scene && <Picture key={`${scene.place}/${scene.mood}`} name={`place-${scene.place}-${scene.mood}`} mood={scene.mood} />}
       <div ref={place} className="sty-stage" aria-hidden />
-      <div className="sty-black" data-on={!view || view.black ? 1 : 0} />
+      <div className="sty-black" data-on={!view || view.black ? 1 : 0} data-cut={held.current?.on ? 1 : 0} />
       {view && <>
       {!paused && silence && <button type="button" className="sty-tap" aria-label="Go on" tabIndex={-1} onClick={player.current?.tap} data-sty="tap" />}
       {scene && scene.card && !view.black && <div key={`card/${scene.id}`} className="sty-card0" data-sty-card>{scene.card}</div>}

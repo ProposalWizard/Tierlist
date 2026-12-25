@@ -842,6 +842,13 @@ export class Decals {
     const c = Math.cos(yaw), s = Math.sin(yaw), p = (u: number, v: number): P3 => [x + u * c + v * s, y, z - u * s + v * c];
     return this.put(kind, p(-w / 2, d / 2), p(w / 2, d / 2), p(w / 2, -d / 2), p(-w / 2, -d / 2), color, k);
   }
+  /** The dark under a car: the same soft edge all the way round a full dark middle, so its tyres stand on something. w across, d along (its edges, where it is gone). */
+  under(x: number, z: number, w: number, d: number, color: string, k = 1, yaw = 0, y = 0.012) {
+    const c = Math.cos(yaw), s = Math.sin(yaw), e = Math.min(0.75, w * 0.42, d * 0.42), [u0, v0, u1, v1] = DECAL.blob, um = (u0 + u1) / 2, vm = (v0 + v1) / 2;
+    const p = (u: number, v: number): P3 => [x + u * c + v * s, y, z - u * s + v * c], U = [[-w / 2, u0], [e - w / 2, um], [w / 2 - e, um], [w / 2, u1]], V = [[d / 2, v0], [d / 2 - e, vm], [e - d / 2, vm], [-d / 2, v1]];
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { this.bag.quad(p(U[i][0], V[j][0]), p(U[i + 1][0], V[j][0]), p(U[i + 1][0], V[j + 1][0]), p(U[i][0], V[j + 1][0]), color, { cell: [U[i][1], V[j][1], U[i + 1][1], V[j + 1][1]] }); this.alphas.push(k, k, k, k); }
+    return this;
+  }
   /** Along the floor from one point to another, in pieces so the picture does not stretch. */
   line(kind: "chalk" | "tyre" | "paint", x0: number, z0: number, x1: number, z1: number, wide: number, color: string, k = 1, step = 2.4, y = 0.012) {
     const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / step)), yaw = Math.atan2(-(z1 - z0), x1 - x0);
@@ -929,9 +936,9 @@ export function bodyRings(T: any, rings: [number, number, number, number?][], si
   return loftGeo(T, [...rings].sort((a, b) => a[0] - b[0]).map(([y, rx, rz, z = 0]) => Array.from({ length: sides }, (_, i) => { const a = (-i / sides) * Math.PI * 2; return [x + Math.cos(a) * rx, y, z + Math.sin(a) * rz] as P3; })));
 }
 /** A Sunday footballer for the far half of the pitch: about 430 triangles, his shirt in his own side's colour. */
-export function footballer(T: any): (add: LimbAdd) => void {
+export function footballer(T: any, o: { shorts?: string; sock?: string } = {}): (add: LimbAdd) => void {
   return (add) => {
-    const skin = "#c99272", shorts = "#e8e6de", sock = "#22252e", boot = "#17181b", hair = "#2f231b";
+    const skin = "#c99272", shorts = o.shorts ?? "#e8e6de", sock = o.sock ?? "#22252e", boot = "#17181b", hair = "#2f231b";
     add(bodyRings(T, [[0.94, 0.155, 0.1], [1.08, 0.158, 0.105], [1.28, 0.186, 0.118], [1.4, 0.186, 0.108], [1.475, 0.12, 0.08], [1.53, 0.058, 0.058]], 9), "kit");
     add(bodyRings(T, [[0.8, 0.17, 0.125], [0.9, 0.172, 0.12], [1.0, 0.155, 0.105]], 9), shorts);
     add(bodyRings(T, [[1.5, 0.052, 0.055], [1.58, 0.075, 0.09, 0.01], [1.67, 0.086, 0.103, 0.01], [1.755, 0.07, 0.085], [1.79, 0.03, 0.04]], 9), skin);

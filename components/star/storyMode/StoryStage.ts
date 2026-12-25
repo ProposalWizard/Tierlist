@@ -23,7 +23,8 @@ const CAREER: CareerContext = {
   manager: { name: "Vic Amadi" },
 };
 
-interface Debug { rootAt(id: string, t: number): { pos: Vec3; yaw: number }; pose(t: number): void; props: Map<string, { group: { visible: boolean; position: { x: number; y: number; z: number } } }>; renderer: { domElement: HTMLCanvasElement; setAnimationLoop(f: null): void; info: { render: { calls: number; triangles: number }; memory: { geometries: number; textures: number } } } }
+interface Seen { actor: { root: { visible: boolean } } }
+interface Debug { cast: Map<string, Seen>; rootAt(id: string, t: number): { pos: Vec3; yaw: number }; pose(t: number): void; props: Map<string, { group: { visible: boolean; position: { x: number; y: number; z: number } } }>; renderer: { domElement: HTMLCanvasElement; setAnimationLoop(f: null): void; info: { render: { calls: number; triangles: number }; memory: { geometries: number; textures: number } } } }
 interface Built { key: string; place: StoryPlace; dir: Director; dbg: Debug; heads: (who: string) => HeadOnStage | null }
 
 const keyOf = (scene: StoryScene) => `${scene.id}`;
@@ -40,7 +41,7 @@ export class StoryStage implements LiveStage {
   private held = false;
   private dead = false;
   private failed = false;
-  private away: { scene: StoryScene; flags: Record<string, unknown>; stands: PlaceOptions["stands"]; held: PlaceOptions["held"] } | null = null;
+  private away: { scene: StoryScene; flags: Record<string, unknown>; was: Pick<PlaceOptions, "stands" | "held" | "worn"> } | null = null;
   private flags: Record<string, unknown> = {};
   /** (one place is built at a time) */
   private queue: Promise<unknown> = Promise.resolve();
@@ -64,8 +65,11 @@ export class StoryStage implements LiveStage {
         dbg.renderer.setAnimationLoop(null);
         if (this.dead) { dir.dispose(); return null; }
         const outside = sets.isStoryOut(place.location) ? sets.outsideControls() : null;
+        // (somebody's other clothes are on a second body nobody sees: stage.ts change)
+        dbg.cast.forEach((c, id) => { if (id.includes("~")) c.actor.root.visible = false; });
         place.join(dir, {
           rootAt: (id, t) => dbg.rootAt(id, t), controls: outside as never,
+          swap: (seen, spare) => { const a = dbg.cast.get(seen), b = dbg.cast.get(spare); if (!a || !b) return; [a.actor, b.actor] = [b.actor, a.actor]; a.actor.root.visible = true; b.actor.root.visible = false; },
           thingAt: (id) => { const g = dbg.props.get(id)?.group; return g?.visible ? [g.position.x, g.position.y, g.position.z] : null; },
         });
         return { key: keyOf(scene), place, dir, dbg, heads: headsOnScreen(dir, this.el, () => place.here()) };
@@ -126,13 +130,13 @@ export class StoryStage implements LiveStage {
   /** A match takes the screen: the place goes, everybody's spot is remembered. */
   leave(hold = false) {
     if (hold && this.on) { this.draw(this.on, performance.now()); this.o.hold?.take(this.on.dbg.renderer.domElement); }
-    if (this.on) { const s = this.on.place.snapshot(); this.away = { scene: this.on.place.scene, flags: this.flags, stands: s.stands, held: s.held }; }
+    if (this.on) this.away = { scene: this.on.place.scene, flags: this.flags, was: this.on.place.snapshot() };
     this.scrap(); this.drop();
   }
   async back(): Promise<void> {
     const a = this.away;
     if (!a || this.dead || this.failed) return;
-    const b = await this.build(a.scene, a.flags, { stands: a.stands, held: a.held });
+    const b = await this.build(a.scene, a.flags, a.was);
     this.away = null;
     if (b && !this.dead) this.show(b, [], true);
   }

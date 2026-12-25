@@ -282,7 +282,7 @@ export class StoryPlayer {
         } else if (b.verb === "title") {
           this.waiting = "silence";
           this.set({ line: null, speaker: null, title: true, silence: true });
-          stage.line(null); sound.play("title");
+          stage.line(null); stage.dir({ verb: "title", args: [] }); sound.play("title");
           await this.wait(TIMES.title, 1.2);
           if (!gone()) this.set({ title: false, silence: false });
         } else if (b.verb === "black") {
