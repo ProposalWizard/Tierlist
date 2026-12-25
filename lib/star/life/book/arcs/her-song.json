@@ -1,8 +1,8 @@
 {
  "id": "arc-her-song",
- "title": "The song he hums",
+ "title": "It goes up at the end",
  "owner": "kitman",
- "summary": "The kit man hums the same tune every time the kit's in a state. It was his wife's. A season on, before a big game, you can get it played at the ground.",
+ "summary": "The kit man's got a tune stuck in his head. It's been in there about four years. He doesn't know what it is. He's never asked anybody. You've got it now as well.",
  "size": "small",
  "about": {
   "who": [
@@ -63,25 +63,25 @@
  "ends": [
   {
    "id": "her-song",
-   "title": "Her song",
-   "text": "They played his wife's song at the ground before kick-off, and he heard it from the tunnel."
+   "title": "Everything must go",
+   "text": "It's on before every home game now. The sofa shop's opened up again. It's got a closing down sale on."
   },
   {
    "id": "the-kit-room",
-   "title": "In the kit room",
-   "text": "He still hums it, and only in the kit room."
+   "title": "In with the wash",
+   "text": "He still does it, when the machine's on. It goes up at the end. He's got the goalkeeper doing it."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "hsg-1",
-   "title": "The song he hums",
+   "title": "What is that?",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-hsg-1",
-    "title": "The song he hums",
+    "title": "What is that?",
     "category": "staff",
     "place": "compound:kit-room",
     "size": "small",
@@ -95,7 +95,7 @@
      ]
     },
     "setup": [
-     "The kit room after a wet Saturday. Twenty muddy shirts on the floor and {kitman.short} is humming the same tune he always hums, over and over."
+     "The kit room. {kitman.short}'s feeding shirts into the big machine, and he's humming. It's the same bit, over and over. It goes up at the end."
     ],
     "talk": {
      "start": "h1",
@@ -103,31 +103,25 @@
       "h1": {
        "who": "kitman",
        "say": [
-        "He sees you listening. \"My wife's. We had it at the wedding and we had it at the funeral. I hum it when the kit's in a mess. Keeps me calm.\""
+        "\"What?\" he says. You've been stood there a bit."
        ],
        "replies": [
         {
-         "id": "her",
-         "label": "\"What was she like?\"",
-         "tone": "kind",
-         "goto": "h2"
-        },
-        {
-         "id": "sorry",
-         "label": "\"I'm sorry. I didn't know.\"",
+         "id": "what",
+         "label": "\"What IS that?\"",
          "tone": "honest",
          "goto": "h2"
         },
         {
-         "id": "hand",
-         "label": "Pick up a shirt and start folding.",
-         "tone": "kind",
-         "end": "folded"
+         "id": "hum",
+         "label": "Do the next bit.",
+         "tone": "confident",
+         "goto": "h3"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
+         "id": "shirt",
+         "label": "\"I'm only after a shirt.\"",
+         "tone": "calm",
          "end": "left"
         }
        ]
@@ -135,20 +129,60 @@
       "h2": {
        "who": "kitman",
        "say": [
-        "\"Forty-one years. She came to every home game and she never once knew the score. She came for the pies and the singing.\""
+        "\"What's what?\" he says. He does it again. \"Oh, THAT. Dunno. It's been stuck in there about four years.\""
        ],
        "replies": [
         {
-         "id": "fold",
-         "label": "Pick up a shirt and start folding.",
+         "id": "where",
+         "label": "\"Where did you get it?\"",
+         "tone": "kind",
+         "goto": "h4"
+        },
+        {
+         "id": "see",
+         "label": "\"You want to see somebody.\"",
+         "tone": "reckless",
+         "end": "left"
+        }
+       ]
+      },
+      "h3": {
+       "who": "kitman",
+       "say": [
+        "\"No, it goes UP,\" he says. He does it for you. \"Hang on. How d'you know it?\" You only know it off him."
+       ],
+       "replies": [
+        {
+         "id": "where",
+         "label": "\"Well, where did YOU get it?\"",
+         "tone": "kind",
+         "goto": "h4"
+        },
+        {
+         "id": "up",
+         "label": "Do it again. Go up.",
+         "tone": "humble",
+         "end": "folded"
+        }
+       ]
+      },
+      "h4": {
+       "who": "kitman",
+       "say": [
+        "\"She used to do it,\" he says. \"My wife. When she was getting the tea on. I never asked her what it was.\" He gives the machine a bang. \"I thought she'd made it up.\""
+       ],
+       "replies": [
+        {
+         "id": "again",
+         "label": "\"Do it again.\"",
          "tone": "kind",
          "end": "folded"
         },
         {
-         "id": "go",
-         "label": "\"I'd better get in the gym.\"",
-         "tone": "calm",
-         "end": "left"
+         "id": "phone",
+         "label": "\"Hum it at my phone. It'll know.\"",
+         "tone": "confident",
+         "end": "phone"
         }
        ]
       }
@@ -156,18 +190,21 @@
      "ends": {
       "folded": [
        {
-        "text": "You fold badly and he redoes every one of them behind you. He hums the whole song twice and tells you her name.",
+        "text": "By the Friday there's nine of you doing it. The goalkeeper goes up in the wrong place. \"It's LATER than that,\" {kitman.short} shouts, through the wall.",
+        "effects": {
+         "energy": -1
+        },
         "npc": [
          {
           "slot": "kitman",
-          "respect": 4,
-          "bond": 8
+          "bond": 8,
+          "respect": 2
          }
         ],
         "remember": [
          {
           "slot": "kitman",
-          "tag": "folded-with-me-after-the-rain",
+          "tag": "learnt-his-tune",
           "strength": 2
          }
         ],
@@ -178,9 +215,35 @@
         }
        }
       ],
+      "phone": [
+       {
+        "text": "LISTENING, it says. He hums at it all through dinner. NO RESULT, it says. \"Well, that's rubbish, that,\" he says. He does it at it louder.",
+        "effects": {
+         "energy": -1
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "learnt-his-tune",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "phone"
+         }
+        }
+       }
+      ],
       "left": [
        {
-        "text": "He goes back to humming. You can hear it from the corridor.",
+        "text": "You can hear it in the corridor. You can hear it in the car park. You're at the lights before you notice it's you.",
         "npc": [
          {
           "slot": "kitman",
@@ -205,11 +268,11 @@
      }
     ]
    },
-   "hint": "The kit man is humming again"
+   "hint": "The kit man's making a noise"
   },
   {
    "id": "hsg-1d-deep",
-   "title": "The record",
+   "title": "It's not, is it?",
    "stage": "3d",
    "after": {
     "beat": "hsg-1",
@@ -220,7 +283,7 @@
    },
    "event": {
     "id": "arc-hsg-1d-deep",
-    "title": "The record",
+    "title": "It's not, is it?",
     "category": "staff",
     "place": "club:kit-room",
     "size": "small",
@@ -231,10 +294,14 @@
     "trigger": {
      "when": [
       "arrive:training"
+     ],
+     "requires": [
+      "sameClub"
      ]
     },
     "setup": [
-     "{kitman.short} has brought in an old record in a paper sleeve and propped it on the shelf by the kettle. Her song. The sleeve has a coffee ring on it and a date in pencil."
+     "There's a woman dropping off the washing powder. {kitman.short}'s got his back to her, and he's humming. She's joined in. She's got WORDS.",
+     "\"Everything must go-o,\" she's singing. \"Down at Hobday's, on the ring road.\" She gets her form signed. \"It's a sofa shop. It was on the radio. They were closing down. They were closing down for fifteen years.\""
     ],
     "talk": {
      "start": "a",
@@ -242,81 +309,102 @@
       "a": {
        "who": "kitman",
        "say": [
-        "\"Found it in the loft. Don't know what to do with it. Haven't got anything to play it on.\""
+        "The door shuts. {kitman.short}'s still got her pen. \"It's not, is it?\" he says. \"It's not a SOFA shop.\""
        ],
        "replies": [
         {
-         "id": "play",
-         "label": "Find a record player and bring it in.",
+         "id": "catchy",
+         "label": "\"It's quite catchy.\"",
          "tone": "kind",
-         "end": "play"
+         "end": "catchy"
         },
         {
-         "id": "frame",
-         "label": "\"Frame it.\"",
-         "tone": "calm",
-         "end": "frame"
+         "id": "sofa",
+         "label": "\"Did you ever get the sofa?\"",
+         "tone": "honest",
+         "end": "sofa"
         },
         {
-         "id": "leave",
-         "label": "\"Leave it in the loft, mate.\"",
-         "tone": "cold",
-         "end": "leave"
+         "id": "laugh",
+         "label": "You can't help it. You laugh.",
+         "tone": "reckless",
+         "end": "laugh"
         }
        ]
       }
      },
      "ends": {
-      "play": [
+      "catchy": [
        {
-        "text": "You find one at a car boot for six pounds. He plays it once, on his own, with the kit room door shut.",
+        "text": "\"It is,\" he says. He puts a wash on. It's a good minute before he starts up again. He's got the words in, this time.",
         "npc": [
          {
           "slot": "kitman",
-          "bond": 8
+          "bond": 6
          }
         ],
         "remember": [
          {
           "slot": "kitman",
-          "tag": "found-me-a-record-player",
+          "tag": "found-out-about-the-sofas",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "catchy"
+         }
+        }
+       }
+      ],
+      "sofa": [
+       {
+        "text": "\"Two,\" he says. \"And a pouffe.\" He has a sit down on the basket. \"I thought she just liked sofas.\"",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 8,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "found-out-about-the-sofas",
           "strength": 3
          }
         ],
         "arc": {
          "set": {
-          "deep": "play"
+          "deep": "sofa"
          }
-        },
-        "cutscene": "cs-kit-room"
+        }
        }
       ],
-      "frame": [
+      "laugh": [
        {
-        "text": "He frames the sleeve and hangs it by the kettle.",
+        "text": "He looks at you. Then he goes, as well. He's got to hold on to the machine. \"Every TEA time,\" he says. He's no use to anybody all afternoon. All your shorts come out pink.",
+        "effects": {
+         "team": -1
+        },
         "npc": [
          {
           "slot": "kitman",
-          "bond": 3
+          "bond": 10
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "found-out-about-the-sofas",
+          "strength": 3
          }
         ],
         "arc": {
          "set": {
-          "deep": "frame"
+          "deep": "laugh"
          }
-        },
-        "cutscene": "cs-handshake"
-       }
-      ],
-      "leave": [
-       {
-        "text": "He takes it home.",
-        "arc": {
-         "set": {
-          "deep": "leave"
-         }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -330,11 +418,11 @@
      }
     ]
    },
-   "hint": "The kit man has brought something in"
+   "hint": "Somebody knows the words"
   },
   {
    "id": "hsg-2",
-   "title": "Before kick-off",
+   "title": "Any song",
    "stage": "3d",
    "after": {
     "beat": "hsg-1",
@@ -346,13 +434,13 @@
    "n": 2,
    "event": {
     "id": "arc-hsg-2",
-    "title": "Before kick-off",
+    "title": "Any song",
     "category": "staff",
     "place": "stadium:tunnel",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "kitman",
     "trigger": {
      "when": [
@@ -360,26 +448,194 @@
      ]
     },
     "setup": [
-     "A season on, a cup night at home. The stadium announcer is in the tunnel with a clipboard, asking if anyone has a song for the warm-up.",
-     "{if arc.path=='folded'}You know the name of the song. You know hers too.{/if}",
-     "{if arc.deep=='play'}The record player from the car boot is still in the kit room.{/if}"
+     "You're nearly out. There's a lad in the tunnel with headphones round his neck. He's very white. His music's packed in. \"Has anybody got a song?\" he says. \"ANY song? I've got about a minute.\""
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "ask",
-      "label": "Ask for the kit man's song.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "place": "home:kitchen",
+      "template": "phone-call",
+      "setupSwap": "It's {kitman.short}, from your old place. There's a machine going round behind him."
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "sameClub",
+      "then": "t",
+      "else": "p"
+     },
+     "nodes": {
+      "t": {
+       "who": "kitman",
+       "say": [
+        "{kitman.short}'s behind you with the drinks. He's stopped humming. \"What?\" he says. \"I never said anything.\""
+       ],
+       "replies": [
+        {
+         "id": "ask",
+         "label": "\"Hobday's. The sofa one.\"",
+         "tone": "kind",
+         "end": "ask",
+         "requires": [
+          "!arc.deep=='none'"
+         ]
+        },
+        {
+         "id": "thatone",
+         "label": "\"That one. The one you hum.\"",
+         "tone": "kind",
+         "end": "ask",
+         "requires": [
+          "arc.deep=='none'"
+         ]
+        },
+        {
+         "id": "hum",
+         "label": "Get hold of the microphone. Hum it.",
+         "tone": "reckless",
+         "end": "hum"
+        },
+        {
+         "id": "usual",
+         "label": "\"Something with drums in.\"",
+         "tone": "calm",
+         "end": "usual"
+        }
+       ]
+      },
+      "p": {
+       "who": "kitman",
+       "say": [
+        "\"They're asking the old boys for a song,\" he says. \"For before the game. You're an old boy now. I'm not saying anything. I'm only ringing up.\""
+       ],
+       "replies": [
+        {
+         "id": "ask",
+         "label": "\"Hobday's. The sofa one.\"",
+         "tone": "kind",
+         "end": "ask",
+         "requires": [
+          "!arc.deep=='none'"
+         ]
+        },
+        {
+         "id": "thatone",
+         "label": "\"That one. The one you hum.\"",
+         "tone": "kind",
+         "end": "ask",
+         "requires": [
+          "arc.deep=='none'"
+         ]
+        },
+        {
+         "id": "say",
+         "label": "\"What would YOU have?\"",
+         "tone": "honest",
+         "goto": "p2"
+        },
+        {
+         "id": "usual",
+         "label": "\"Something with drums in.\"",
+         "tone": "calm",
+         "end": "usual"
+        }
+       ]
+      },
+      "p2": {
+       "who": "kitman",
+       "say": [
+        "\"Me? I'm not bothered,\" he says. He's humming it."
+       ],
+       "replies": [
+        {
+         "id": "ask",
+         "label": "\"Oh, go on. The sofas.\"",
+         "tone": "kind",
+         "end": "ask",
+         "requires": [
+          "!arc.deep=='none'"
+         ]
+        },
+        {
+         "id": "thatone",
+         "label": "\"That one. The one you hum.\"",
+         "tone": "kind",
+         "end": "ask",
+         "requires": [
+          "arc.deep=='none'"
+         ]
+        },
+        {
+         "id": "drums",
+         "label": "\"Drums, then.\"",
+         "tone": "reckless",
+         "end": "usual"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "ask": [
        {
-        "text": "It comes on as you walk out for the warm-up. {kitman.short} stops at the end of the tunnel with a towel over his shoulder and stands there until it finishes.",
+        "if": "arc.deep=='none'",
+        "text": "He does it for the lad with the music. The lad gets his grandad to listen. \"It's a SOFA shop,\" {kitman.short} says to you, after. \"Everybody knew it. They were all singing it. She had me thinking she'd made it up.\"",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 10,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "got-her-song-played",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "her-song"
+        }
+       },
+       {
+        "if": "sameClub",
+        "text": "It crackles a bit. The young ones all look at each other. Everybody over fifty's singing. They know the whole thing. They know the POSTCODE. {kitman.short}'s stood there with the drinks. \"Up,\" he's telling them. \"It goes UP.\"",
         "effects": {
          "team": 1
         },
         "npc": [
          {
           "slot": "kitman",
-          "respect": 4,
-          "bond": 10
+          "bond": 10,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "got-her-song-played",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "her-song"
+        }
+       },
+       {
+        "text": "On the Saturday he rings you up, and he holds the phone out. It's four thousand people, and they're singing about sofas. You can hear him. \"UP,\" he's shouting.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 10,
+          "respect": 4
          }
         ],
         "remember": [
@@ -393,19 +649,40 @@
          "end": "her-song"
         }
        }
-      ]
-     },
-     {
-      "id": "usual",
-      "label": "Say the usual is fine.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "hum": [
        {
-        "text": "They play the usual. In the kit room at full time he's humming his own.",
+        "text": "You're terrible. Then there's an old fella in row C joins in, with the words. Then it's the whole side. \"It goes UP,\" says {kitman.short}, in your ear. You're in the paper for it. It's under MUSIC.",
+        "effects": {
+         "fans": 2,
+         "reputation": -2
+        },
         "npc": [
          {
           "slot": "kitman",
-          "bond": 1
+          "bond": 10,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "got-her-song-played",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "her-song"
+        }
+       }
+      ],
+      "usual": [
+       {
+        "text": "It's got a lot of drums in. {if sameClub}When you come back in, he's got the machine on, and his back to you.{/if}{if !sameClub}\"Right you are,\" he says. You can hear him writing it down.{/if}",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": -3
          }
         ],
         "arc": {
@@ -414,16 +691,9 @@
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "kitman",
-      "pick": "kitman"
-     }
-    ]
+    }
    },
-   "hint": "A season on, there's a big game at home"
+   "hint": "They want a song before kick-off"
   }
  ]
 }
