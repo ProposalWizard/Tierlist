@@ -1,4 +1,4 @@
-import { LIFESTYLE_ALL_LEVELS, baseIdOf } from "../../lib/star/shopData";
+import { LIFESTYLE_ALL_LEVELS, baseIdOf } from "../../lib/star/shopData"; // the old five-level list: old careers still own these (the shop sells one of each, tests/star/oneOfEach.mts)
 import { ownedFame } from "../../lib/star/fame";
 import { LEVEL_NAMES, levelName, styleGroupOf, fameFromOwned, STYLE_GROUPS } from "../../lib/star/lifestyleLevels";
 import type { OwnedItem } from "../../lib/star/types";
@@ -14,7 +14,7 @@ const problems: string[] = [];
 const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
 
 const bases = Array.from(new Set(LIFESTYLE_ALL_LEVELS.map((i) => baseIdOf(i))));
-check(bases.length === 31, `31 items in the shop (got ${bases.length})`);
+check(bases.length === 33, `33 things (got ${bases.length})`);
 for (const b of bases) {
   const names = LEVEL_NAMES[b];
   check(!!names && names.length === 5, `${b} has five level names`);
@@ -58,4 +58,4 @@ if (problems.length) {
   for (const p of problems) console.error("  ✗ " + p);
   process.exit(1);
 }
-console.log(`PASS — 31 items × 5 named levels, no brands, 5 groups, owned fame shares ${sum.toFixed(2)} vs total ${total.toFixed(2)}`);
+console.log(`PASS — ${bases.length} things × 5 named levels, no brands, 5 groups, owned fame shares ${sum.toFixed(2)} vs total ${total.toFixed(2)}`);
