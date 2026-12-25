@@ -58,36 +58,38 @@ export function fit(a: string, b: string): { how: Fit; score: number; /** How ma
 
 export interface Candidate { id: string; num: number; kind: Kind; title: string; /** When it last changed, to settle a draw. */ changedAt?: number }
 export interface Reading extends Named {
-  /** The video it most likely is. */ id: string | null;
-  /** True: the name leaves no doubt. False: a person says which video it is before anything goes up. */ sure: boolean;
+  /** The best guess, and only a guess while `sure` is false. Null: nothing here is anything like it. */ id: string | null;
+  /** True: the name leaves no doubt. False: never act on `id`, ask a person. */ sure: boolean;
   /** Why it isn't sure, in one line. */ why: string | null;
-  /** Videos worth offering, the likeliest first. */ maybe: string[];
+  /** Videos worth offering, the guess first. */ maybe: string[];
 }
 export const three = (n: number) => String(n).padStart(3, "0");
 const NAMES: Record<Kind, string> = { short: "short", long: "long video", static: "static" };
 /**
  * Reads the name and finds the video. `kind` is what the file itself looks like (a wide film is long): it settles "047" when a short and
- * a long video share the number. When the number and the title in a name disagree, the title wins and a person is asked: two people
- * number things on their own all the time, and a file on the wrong video is worse than one question.
+ * a long video share the number; without it every format counts. When the number and the title in a name disagree, a person is asked.
+ * Both happen: a video got a new title later (the number is right), or a whole series was given one old number (the title is right).
  */
 export function whichVideo(file: string, videos: readonly Candidate[], kind: Kind | null = null): Reading {
-  const said = readName(file), says = bare(said.title), pic = isPicture({ name: file, type: "" }) || kind === "static", want = said.kind ?? kind, mine = videos.filter((v) => (v.kind === "static") === pic), right = (v: Candidate) => !want || v.kind === want;
+  const said = readName(file), says = bare(said.title), want = said.kind ?? kind, mine = videos.filter((v) => !kind || (v.kind === "static") === (kind === "static")), right = (v: Candidate) => !want || v.kind === want;
   const by = said.title ? mine.map((v) => ({ v, ...fit(says, v.title) })).filter((x) => x.score >= 0.3 || (x.how === "inside" && x.score > 0.15)).sort((a, b) => RANK[a.how] - RANK[b.how] || Number(right(b.v)) - Number(right(a.v)) || b.score - a.score || (b.v.changedAt ?? 0) - (a.v.changedAt ?? 0)) : [];
   const same = said.num === null ? [] : mine.filter((v) => v.num === said.num), hits = same.filter(right), hit = hits.length === 1 ? hits[0]! : null, ids = (...v: (Candidate | null | undefined)[]) => [...new Set(v.flatMap((x) => (x ? [x.id] : [])))].slice(0, 3);
   // The one title that fits: the same words, or the only one that holds enough of them.
   const exact = by.filter((x) => x.how === "same" && right(x.v)), holds = by.filter((x) => x.how === "inside" && right(x.v)), title = exact.length === 1 ? exact[0]!.v : !exact.length && holds.length === 1 && holds[0]!.words > 1 ? holds[0]!.v : null, clear = exact.length === 1 || (title !== null && (holds[0]!.words > 2 || holds[0]!.score >= 0.5));
-  const yes = (id: string): Reading => ({ ...said, id, sure: true, why: null, maybe: [id] }), ask = (id: string | null, why: string, maybe: string[]): Reading => ({ ...said, id, sure: false, why, maybe });
+  const yes = (id: string): Reading => ({ ...said, id, sure: true, why: null, maybe: [id] }), ask = (why: string, maybe: string[] = []): Reading => ({ ...said, id: maybe[0] ?? null, sure: false, why, maybe });
   if (said.num !== null) {
     const code = three(said.num);
-    if (!said.title) return hit ? yes(hit.id) : !same.length ? ask(null, `There is no ${want ? `${NAMES[want]} ` : ""}${code} yet.`, []) : same.length > 1 ? ask(null, `There is a ${same.map((v) => `${NAMES[v.kind]} ${code}`).join(" and a ")}.`, ids(...same)) : ask(same[0]!.id, `The only ${code} here is a ${NAMES[same[0]!.kind]}.`, ids(same[0]));
-    const own = hit ? fit(says, hit.title).how : "no"; if (hit && (own === "same" || (own === "inside" && !exact.length))) return yes(hit.id);
-    if (title) return ask(title.id, `The name says ${code}, but this title is ${three(title.num)}.`, ids(title, hit));
-    if (hit) return ask(null, `The name says ${code}, but ${code} is "${hit.title}".`, ids(...by.slice(0, 2).map((x) => x.v), hit));
-    if (!by.length) return ask(null, `There is no ${want ? `${NAMES[want]} ` : ""}${code} yet.`, []);
+    if (!said.title) return hit ? yes(hit.id) : !same.length ? ask(`There is no ${want ? `${NAMES[want]} ` : ""}${code} yet.`) : same.length > 1 ? ask(`There is a ${same.map((v) => `${NAMES[v.kind]} ${code}`).join(" and a ")}.`, ids(...same)) : ask(`The only ${code} here is a ${NAMES[same[0]!.kind]}.`, ids(same[0]));
+    // The number and the title agree on one video. Several can share a number (a short and a long one): then the title picks.
+    const own = hits.map((v) => ({ v, how: fit(says, v.title).how })).filter((x) => x.how === "same" || x.how === "inside"), best = own.filter((x) => x.how === "same"), one = best.length === 1 ? best[0]! : !best.length && own.length === 1 ? own[0]! : null;
+    if (one && (one.how === "same" || !exact.length)) return yes(one.v.id); if (best.length > 1 || own.length > 1) return ask(`There is a ${own.map((x) => `${NAMES[x.v.kind]} ${code}`).join(" and a ")}.`, ids(...own.map((x) => x.v)));
+    if (title) return ask(`The name says ${code}, but this title is ${three(title.num)}.`, ids(title, hit));
+    if (hit) return ask(`The name says ${code}, but ${code} is "${hit.title}".`, ids(...by.filter((x) => x.how === "same").map((x) => x.v), hit, ...by.map((x) => x.v)));
+    if (!by.length) return ask(`There is no ${want ? `${NAMES[want]} ` : ""}${code} yet.`);
   }
-  if (title) return clear ? yes(title.id) : ask(title.id, "Only a few words of the title are in the name.", ids(title, ...by.map((x) => x.v)));
-  if (!by.length) return ask(null, said.title ? "No video here has this title yet." : "The name doesn't say which video it is.", []);
-  return ask(null, by.filter((x) => x.how !== "near").length > 1 ? "The name fits more than one video." : by[0]!.how === "near" ? `${by.length > 1 ? "Some videos here are" : "One video here is"} close, but the title is not the same.` : "The name fits a video here, but not for sure.", ids(...by.map((x) => x.v)));
+  if (title) return clear ? yes(title.id) : ask("Only a few words of the title are in the name.", ids(title, ...by.map((x) => x.v)));
+  if (!by.length) return ask(said.title ? "No video here has this title yet." : "The name doesn't say which video it is.");
+  return ask(by.filter((x) => x.how !== "near").length > 1 ? "The name fits more than one video." : by[0]!.how === "near" ? `${by.length > 1 ? "Some videos here are" : "One video here is"} close, but the title is not the same.` : "The name fits a video here, but not for sure.", ids(...by.map((x) => x.v)));
 }
 const RANK: Record<Fit, number> = { same: 0, inside: 1, near: 2, no: 3 };
 /** What changed, as far as the name tells: "Clock hook, for Facebook only". */

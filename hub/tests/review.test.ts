@@ -108,21 +108,27 @@ describe("which video a file is", () => {
   ] as const)("reads %s", (file, num, version, title) => { expect(readName(file)).toMatchObject({ num, version, title }); });
   it("finds it by number, by words, and asks when it isn't sure", () => {
     const at = (n: string, k: Candidate["kind"] | null = null) => { const r = whichVideo(n, all, k); return [r.id, r.sure]; };
-    expect(at("048 v2.mp4", "short")).toEqual(["b", true]); expect(at("047.mp4", "short")).toEqual(["a", true]); expect(at("047.mp4", "long")).toEqual(["d", true]); expect(at("047.mp4")).toEqual([null, false]); expect(whichVideo("047.mp4", all)).toMatchObject({ maybe: ["a", "d"], why: "There is a short 047 and a long video 047." }); expect(whichVideo("009.mp4", all, "short")).toMatchObject({ id: null, why: "There is no short 009 yet." });
+    expect(at("048 v2.mp4", "short")).toEqual(["b", true]); expect(at("047.mp4", "short")).toEqual(["a", true]); expect(at("047.mp4", "long")).toEqual(["d", true]); expect(at("047.mp4")).toEqual(["a", false]); expect(whichVideo("047.mp4", all)).toMatchObject({ sure: false, maybe: ["a", "d"], why: "There is a short 047 and a long video 047." }); expect(whichVideo("009.mp4", all, "short")).toMatchObject({ id: null, why: "There is no short 009 yet." });
     expect(at("v2_Real Madrid_final.mov", "short")[0]).toBe("a"); expect(at("Guess the player from 3 clubs v3.mp4", "short")).toEqual(["b", true]); expect(at("born as Ronaldo.mp4", "long")).toEqual(["c", true]); expect(at("combined xi arsenal city.png", "static")).toEqual(["e", true]);
     expect(at("442 guess the player from 3 clubs.mp4", "short")).toEqual(["b", false]); expect(at("IMG_2034.MOV", "short")).toEqual([null, false]); expect(at("holiday in spain.mp4", "short")).toEqual([null, false]); expect(at("999.mp4", "short")).toEqual([null, false]); expect(at("047.png", "static")[0]).toBeNull();
   });
   describe("when the number and the title in a name disagree", () => {
     const real = [V("s1", 1, "short", "The Haaland Paradox"), V("l1", 1, "long", "The Haaland Paradox"), V("l2", 2, "long", "What If You Were Born as Cristiano Ronaldo"), V("s2", 2, "short", "UCL Top Scorers Race"), V("s11", 11, "short", "Premier League Relegation (Man United)"), V("s12", 12, "short", "Premier League Relegation (Arsenal)"), V("s13", 13, "short", "Premier League Relegation (Liverpool)"), V("s15", 15, "short", "La Liga Relegation"), V("s22", 22, "short", "Premier League Saudi Takeover"), V("s23", 23, "short", "Championship Promoted"), V("s24", 24, "short", "Premier League Winner"), V("s25", 25, "short", "Champions League Winner")];
     const go = (n: string, k: Candidate["kind"] | null = "short") => whichVideo(n, real, k);
-    it("never puts a whole series numbered 023 on short 023", () => {
-      for (const t of ["The Footballer Who Never Played", "The Boots Nobody Wanted", "Four Goals in One Half"]) { const r = go(`023 - ${t} - Short - v1 - 9x16.mp4`); expect(r).toMatchObject({ num: 23, kind: "short", version: 1, title: t, id: null, sure: false, maybe: ["s23"] }); expect(r.why).toBe('The name says 023, but 023 is "Championship Promoted".'); }
-      expect(go("022 - The Keeper Who Froze - v2.mp4")).toMatchObject({ id: null, sure: false, title: "The Keeper Who Froze", version: 2, why: 'The name says 022, but 022 is "Premier League Saudi Takeover".' });
+    it("never takes a whole series numbered 023 for short 023: the guess is shown, a person decides", () => {
+      for (const t of ["The Footballer Who Never Played", "The Boots Nobody Wanted", "Four Goals in One Half"]) { const r = go(`023 - ${t} - Short - v1 - 9x16.mp4`); expect(r).toMatchObject({ num: 23, kind: "short", version: 1, title: t, id: "s23", sure: false, maybe: ["s23"] }); expect(r.why).toBe('The name says 023, but 023 is "Championship Promoted".'); }
+      expect(go("022 - The Keeper Who Froze - v2.mp4")).toMatchObject({ id: "s22", sure: false, title: "The Keeper Who Froze", version: 2, why: 'The name says 022, but 022 is "Premier League Saudi Takeover".' });
+    });
+    it("asks too when a video got a new title and its files kept the old one", () => { expect(whichVideo("008 - The Slip, Part 2 - Long - v7.mp4", [V("l8", 8, "long", "Why Is Bellingham Always On The Floor?")], "long")).toMatchObject({ id: "l8", sure: false, title: "The Slip, Part 2", version: 7 }); });
+    it("lets the title settle it when two videos carry the number", () => {
+      const two = [V("a", 23, "short", "Red Card Rules"), V("b", 23, "short", "Who Invented The Offside Trap"), V("c", 8, "short", "The Slip"), V("d", 8, "long", "The Slip, Part 2")];
+      expect(whichVideo("023 - Red Card Rules - Short - v2.mp4", two, "short")).toMatchObject({ id: "a", sure: true }); expect(whichVideo("008 - The Slip.mp4", two)).toMatchObject({ id: "c", sure: true }); expect(whichVideo("008 - The Slip, Part 2.mp4", two)).toMatchObject({ id: "d", sure: true });
+      expect(whichVideo("001 - The Haaland Paradox.mp4", real)).toMatchObject({ sure: false, maybe: ["s1", "l1"], why: "There is a short 001 and a long video 001." });
     });
     it("goes by the title when it belongs to another video, and still asks", () => {
       expect(go("011 - Premier League Relegation (Arsenal) - v1.mp4")).toMatchObject({ id: "s12", sure: false, maybe: ["s12", "s11"], why: "The name says 011, but this title is 012." });
       expect(go("999 - Championship Promoted.mp4")).toMatchObject({ id: "s23", sure: false, why: "The name says 999, but this title is 023." });
-      expect(go("002 - What If You Were Born as Cristiano Ronaldo - v1.mp4")).toMatchObject({ id: null, sure: false, maybe: ["l2", "s2"] });
+      expect(go("002 - What If You Were Born as Cristiano Ronaldo - v1.mp4")).toMatchObject({ id: "l2", sure: false, maybe: ["l2", "s2"] });
     });
     it("knows the older long names, with a hook, a shape and a platform", () => {
       expect(go("001 - The Haaland Paradox - Short - Clock hook - v3 - 9x16.mp4")).toMatchObject({ id: "s1", sure: true, title: "The Haaland Paradox", more: "Clock hook", version: 3, only: null });
@@ -134,12 +140,13 @@ describe("which video a file is", () => {
     it("reads a name with no number at all by its title only", () => {
       expect(go("Championship Promoted - v2.mp4")).toMatchObject({ num: null, id: "s23", sure: true, version: 2 }); expect(go("premier league winner final 1080p.mp4")).toMatchObject({ id: "s24", sure: true });
       expect(go("The Footballer Who Never Played.mp4")).toMatchObject({ num: null, id: null, sure: false, maybe: [], title: "The Footballer Who Never Played", why: "No video here has this title yet." });
-      expect(go("Premier League Relegation.mp4")).toMatchObject({ id: null, sure: false, why: "The name fits more than one video." }); expect(go("The Haaland Paradox.mp4", null)).toMatchObject({ id: null, sure: false, maybe: ["s1", "l1"] });
+      expect(go("Premier League Relegation.mp4")).toMatchObject({ sure: false, why: "The name fits more than one video." }); expect(go("The Haaland Paradox.mp4", null)).toMatchObject({ sure: false, maybe: ["s1", "l1"] });
     });
     it("doesn't take one title for another that differs in the word that matters", () => {
-      expect(go("La Liga Winner - v1.mp4")).toMatchObject({ id: null, sure: false }); expect(go("015 - La Liga Winner - v1.mp4")).toMatchObject({ id: null, sure: false, maybe: expect.arrayContaining(["s15"]) }); expect(go("025 - Champions League Final - v1.mp4")).toMatchObject({ id: null, sure: false });
+      expect(go("La Liga Winner - v1.mp4")).toMatchObject({ id: "s15", sure: false }); expect(go("015 - La Liga Winner - v1.mp4")).toMatchObject({ id: "s15", sure: false }); expect(go("025 - Champions League Final - v1.mp4")).toMatchObject({ id: "s25", sure: false });
       expect(fit("La Liga Winner", "La Liga Relegation").how).toBe("near"); expect(fit("10 questions about Messi", "5 questions about Messi").how).toBe("near"); expect(fit("Worlds best 20 teams", "World's Best 20 Teams").how).toBe("same"); expect(fit("Haland Paradox", "The Haaland Paradox").how).toBe("same"); expect(fit("Born as Ronaldo", "What if you were born as Ronaldo?").how).toBe("inside"); expect(fit("The Slip", "The Slip, Part 2").how).toBe("inside");
     });
+    it("lets a picture match a video of any format when nobody says it is a static (a cover)", () => { expect(whichVideo("023 - Championship Promoted.png", real)).toMatchObject({ id: "s23", sure: true }); expect(whichVideo("023 - Championship Promoted.png", real, "static")).toMatchObject({ id: null, sure: false }); });
     it("keeps every word of a title in a well-formed name", () => { expect(readName("053 - A Brand New One - v1.mp4").title).toBe("A Brand New One"); expect(readName("Champions League Final.mp4").title).toBe("Champions League Final"); expect(readName("047_RealMadrid_v2_FB.mp4")).toMatchObject({ title: "Real Madrid", only: "Facebook", version: 2 }); });
     it("says when a file looks old, or is for one platform only", () => {
       expect(aboutName(readName("a title - v2.mp4"), 3)).toEqual(["Its name says version 2, but version 3 is already here."]); expect(aboutName(readName("a title - v4.mp4"), 3)).toEqual([]); expect(aboutName(readName("a title.mp4"), 3)).toEqual([]);

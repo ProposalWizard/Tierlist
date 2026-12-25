@@ -27,7 +27,7 @@ export function shared(names: string[]): string {
 
 let made = 0;
 export function rowOf(files: File[], look: FileLook, videos: readonly VideoCard[], known: string | null): Row {
-  const pics = isPicture(look), name = pics ? shared(files.map((f) => f.name)) : look.name, read = whichVideo(name, videos, looksLike(look)), row: Row = { id: ++made, files, pics, look, read, to: null, fresh: null, note: noteFrom(read), error: null };
+  const pics = isPicture(look), name = pics ? shared(files.map((f) => f.name)) : look.name, read = whichVideo(name, videos.filter((v) => (v.kind === "static") === pics), looksLike(look)), row: Row = { id: ++made, files, pics, look, read, to: null, fresh: null, note: noteFrom(read), error: null };
   // Dropped on a video's own page: it goes there, unless its name clearly belongs to another one.
   if (known) return read.id && read.id !== known && (read.sure || read.title) ? { ...row, read: { ...read, sure: false, why: aboutOther(read, videos), maybe: [known, read.id] } } : { ...row, to: known };
   if (read.sure) return { ...row, to: read.id };
