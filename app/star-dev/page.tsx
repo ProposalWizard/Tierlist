@@ -140,7 +140,7 @@ import BreakingNews from "@/components/star/BreakingNews";
 import ManagerChat from "@/components/star/ManagerChat";
 import { signingNews, newsForMatch, type BreakingNews as News } from "@/lib/star/breakingNews";
 import { setPieceTalkDue, markSetPieceTold } from "@/lib/star/setPieceTalk";
-import { welcomeTour, LEAGUE_TOUR, LEAGUE_SCREEN_TOUR, FIRST_GAME_TOUR, shopTour, HELP_TOURS, TRAINING_TOUR, LEVEL_TOUR, ONE_MORE_DRILL_TOUR, bossTour, BOSS_MEETING_TOUR, relationsTour, PHONE_TOUR, REACTIONS_TOUR, stepTour, trainingDayTour, STORY_SHOP_TOUR, type HelpScreen, type TourStep } from "@/lib/star/tours";
+import { welcomeTour, LEAGUE_TOUR, leagueTour, FIRST_GAME_TOUR, shopTour, HELP_TOURS, TRAINING_TOUR, LEVEL_TOUR, ONE_MORE_DRILL_TOUR, bossTour, BOSS_MEETING_TOUR, relationsTour, PHONE_TOUR, REACTIONS_TOUR, stepTour, trainingDayTour, STORY_SHOP_TOUR, type HelpScreen, type TourStep } from "@/lib/star/tours";
 import { computeStarRating, growthMultiplier } from "@/lib/star/rating";
 import { sfx } from "@/lib/star/sfx";
 import { setMusicScene, clearMusicScene } from "@/lib/star/gameMusic";
@@ -4980,13 +4980,13 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           onBack={handleBackToDashboard}
           onPlay={() => handleNavigate("play")}
           // The "?" replays the League's pointer; not while the first-visit one is up.
-          onHelp={career.unlocks && !hasSeen(career, "league-intro") ? undefined : () => setHelpTour(HELP_TOURS.league)}
+          onHelp={career.unlocks && !hasSeen(career, "league-intro") ? undefined : () => setHelpTour(leagueTour(divisionOf(career)))}
         />
         {helpTour && <PointerTour forced={!!career?.unlocks?.story} key="help-league" steps={helpTour} onDone={() => setHelpTour(null)} />}
         {career.unlocks && !hasSeen(career, "league-intro") && (
           <PointerTour forced={!!career?.unlocks?.story}
             key="league-screen"
-            steps={LEAGUE_SCREEN_TOUR}
+            steps={leagueTour(divisionOf(career))}
             onDone={() => {
               setCareer(c => (c ? recordLeagueVisit(markSeen(c, "league-intro")) : c));
               // v0.25 (game first): the first game opens Achievements, not the League.
