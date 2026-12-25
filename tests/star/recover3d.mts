@@ -147,11 +147,22 @@ check(cappedPixelRatio(0.8, 1.5, 1, 1) === 0.8, "a place asking less than the fl
 {
   const fs = await import("node:fs");
   const read = (f: string) => fs.readFileSync(new URL("../../" + f, import.meta.url), "utf8");
+  // The renderer is taken by acquireRenderer, or (since the house look, 3 Dec 2026) by startArea3d, which calls it.
+  // The question must be asked right before that: no file may be waited for in between (only startArea3d's own code).
+  const asksThenTakes = (src: string, ask: string) => {
+    const take = src.search(/= (?:area \?\? )?acquireRenderer\(|await startArea3d\(/);
+    const asked = take < 0 ? -1 : src.lastIndexOf(ask, take);
+    if (asked < 0) return false;
+    const between = src.slice(asked + ask.length, take).replace(/\/\/.*$/gm, "").replace('await import("../houseLook/startArea3d")', "");
+    return !/\bawait\b/.test(between);
+  };
+  // startArea3d takes it through acquireRenderer, which itself refuses a box that has left the page (checked in 1)
+  check(/acquireRenderer\(/.test(read("lib/star/houseLook/startArea3d.ts")), "startArea3d takes the renderer through acquireRenderer");
   // P2: the drills and the Crossbar Challenge hear the phone take the 3D away, and rebuild
   for (const f of ["lib/star/play3d/scene.ts", "lib/star/training3d/scene.ts"]) {
     const src = read(f);
     check(src.includes('addEventListener("webglcontextlost"') && src.includes('removeEventListener("webglcontextlost"'), `${f}: listens for a lost 3D (and stops listening on dispose)`);
-    check(/if \(opts\.isDead\?\.\(\)\) throw abandonedSceneError\(\);\s*\n\s*const \{ renderer, release, isOwner \} = acquireRenderer/.test(src), `${f}: a screen closed mid-load never takes the one renderer`);
+    check(asksThenTakes(src, "if (opts.isDead?.()) throw abandonedSceneError();"), `${f}: a screen closed mid-load never takes the one renderer`);
   }
   // P2 + P3: every place asks afterLoss (two silent rebuilds a minute, the first at Low), and the tap resets it
   for (const f of ["components/star/Garden3D.tsx", "components/star/Home3D.tsx", "components/star/Shop3D.tsx", "components/star/Casino3D.tsx", "components/star/Play3D.tsx", "components/star/Training3D.tsx"]) {
@@ -172,7 +183,7 @@ check(cappedPixelRatio(0.8, 1.5, 1, 1) === 0.8, "a place asking less than the fl
   for (const f of ["lib/star/garden3d/scene.ts", "lib/star/shop3d/scene.ts", "lib/star/home3d/scene.ts", "lib/star/casino3d/scene.ts"]) {
     const src = read(f);
     check(src.includes("const gone = () => !!opts.isDead?.() || abandonedContainer(container);"), `${f}: knows when its screen has gone`);
-    check(/if \(gone\(\)\) throw abandonedSceneError\(\);\s*\n\s*const \{ renderer, release, isOwner \} = acquireRenderer/.test(src), `${f}: never takes the renderer once its screen has gone`);
+    check(asksThenTakes(src, "if (gone()) throw abandonedSceneError();"), `${f}: never takes the renderer once its screen has gone`);
     check(src.includes("awaitSmoothFrame(renderer, { isDead: () => disposed || gone(), isOwner })"), `${f}: stops waiting for smooth frames that are not its own`);
     check(!/if \(disposed\) throw new Error\("disposed"\)/.test(src), `${f}: every build checkpoint also checks the screen`);
   }

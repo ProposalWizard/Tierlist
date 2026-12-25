@@ -666,6 +666,7 @@ export const ADMIN_GUIDES = {
         ["The endings page", "The five endings with two of them found."],
         ["The score cards", "The card before every match, one after the other. Tap the card for the next one."],
         ["The sounds", "Every sound and piece of music in the story, to listen to."],
+        ["The people", "Everybody in the story stood side by side in one light, six at a time. Tap for the next six."],
       ] },
       { group: "The sounds", items: [
         ["Scene 1 as it plays (and the others next to it)", "Plays that scene's sound with its words, at reading speed, without pictures. The button turns into Stop."],
@@ -678,7 +679,7 @@ export const ADMIN_GUIDES = {
       { group: "While it plays", items: [
         ["Tap", "The next line (or go past a silence). Lines also go on by themselves."],
         ["An answer", "Your reply. If there is a clock, doing nothing picks for you."],
-        ["The two bars, top right", "Stop for a moment: carry on, start the chapter again, or leave."],
+        ["The two bars, top right", "Stop for a moment: carry on, sound on or off (the game's own sound setting), start the chapter again, or leave."],
       ] },
     ],
     saving: ["Play (your own save): on this device, by itself, at the start of every scene. It is a separate save: your career is never touched.", "Everything else on this page: nothing is saved."],
@@ -1295,25 +1296,24 @@ export const ADMIN_GUIDES = {
   },
   "/star-mss-dev": {
     title: "Mini Soccer Star look",
-    what: "The real match in 3D with the Mini Soccer Star shot flow, one switch for each part. On this page only; the game is unchanged.",
+    what: "The real match in 3D with the Mini Soccer Star shot flow, one switch for each part. The parts that helped are in the game now; the switches change this page only.",
     buttons: [
       { group: "Switches", items: [
+        ["As in the game: On / Off", "On: the match exactly as a career plays it, and the switches below wait. Off: the switches below decide."],
+        ["Full window: On / Off", "The pitch fills the whole window, as a career match does on a computer, a tablet or a phone on its side. Next chance and Close full window sit at the top left. On an upright phone nothing changes."],
         ["Kick screen: On / Off", "The \"where do you strike it\" screen shows the 3D pitch from the ball, looking down the way you aimed: the goal, keeper and stands past the ball. Off: the old sky picture."],
         ["Slow flight: On / Off", "After the strike the ball travels a little slower (85% speed), so a curl can be seen."],
         ["Ball arc and bend: On / Off", "A shot arcs higher and bends further than a real ball, so the curve reads at a glance. Only the picture changes: the ball comes back onto its real path at the goal line, so every save and goal is the same."],
         ["Keeper dive: On / Off", "The keeper lunges faster and every dive throws him off the ground, flat out. Where he goes and whether he saves is unchanged."],
         ["Defender closes in (slow): On / Off", "While you choose where to hit the ball, the man closing you down keeps coming, in slow motion. If he gets to you before you strike, the chance is lost (tackled or fouled). This page turns defender pressure on."],
-        ["Aim camera: left and right only", "While you aim the camera is low and behind you, a little up so the men round you show, at a fixed distance. Swiping sideways turns it round the ball. Up, down, pinch and mouse wheel do nothing. The kick screen shows the ball as a real 3D model."],
         ["Power % and dotted fan: On / Off", "While aiming, the power shows as a number at the arrow's tip and a dotted fan shows how wide the shot can go."],
         ["Coach hints: On / Off", "A bubble tells you what to do (aim, then where to tap on the ball) for your first three chances, with a pointing hand."],
         ["Clear / Rain / Snow", "Weather drawn in the 3D pitch. The match itself is not changed."],
         ["Target bar, Rewind, Share, Save picture", "Three chances make a match: two goals win, one draws. After a miss you can Rewind (two a match). After a goal you can Share or Save a picture of the goal moment. All on this page only."],
         ["Kick feel: On / Off", "As you strike: a low thump (when match sound is on), a very short freeze, a small camera shake and a spinning ball. Results are unchanged."],
-        ["Camera lean and breath: On / Off", "The flight camera leans into a curling shot, and the aim camera breathes slowly while you aim."],
         ["Celebration finish: On / Off", "After a goal the camera cuts to the crowd as the celebration ends. Winning the three-chance match shows MAN OF THE MATCH."],
         ["Swerve trail: On / Off", "A white line stays in the air behind a fast ball, so a curl is easy to see."],
         ["Goal moment: On / Off", "On a goal: the posts glow, a word sits above the net (Curve Goal, Lob, Screamer, Tap-in or GOAL) and confetti falls."],
-        ["Flight camera: On / Off", "After a hard shot at goal the camera stays on your side, behind and above the ball, and follows it forward. It eases back after the result. Passes and shots wide do not trigger it. The match itself is not changed."],
         ["Celebration close-up: On / Off", "After you score, the camera comes in on you while you celebrate, then eases back."],
       ] },
       { group: "Play it", items: [
@@ -1324,8 +1324,8 @@ export const ADMIN_GUIDES = {
       ] },
     ],
     saving: ["Nothing. The switches live on this page only and reset when you leave. This page puts \"Match view 3D\" on while it is open and puts your own choice back when you leave."],
-    inGame: ["Nowhere yet. All of it is off in the game until the team decides."],
-    dev: "app/star-mss-dev/page.tsx · lib/star/style3d/mss/ (flags.ts the switches, fx.ts the drawing, shotKind.ts the word, shotCam.ts the camera plan, celebCam.ts the celebration close-up) · lib/star/style3d/engineView.ts (one hook, off unless a switch is on)",
+    inGame: ["In the 3D match: the game camera, the full window, the kick screen, the swerve trail, slow flight, the camera shake and ball spin, the keeper's quicker dive, the glowing posts and confetti, the celebration close-up and the coach's lines for your first three chances. Not in the game: the target bar, Rewind, Defender closes in, the bigger arc and bend, the power number and dotted fan, this page's weather, the celebration finish and the word above the net."],
+    dev: "app/star-mss-dev/page.tsx · lib/star/style3d/mss/ (flags.ts the switches and MSS_GAME, what the game has on; ribbon.ts and fx.ts the drawing, shotKind.ts the word, celebCam.ts the celebration close-up) · lib/star/style3d/gameCam.ts (the camera) · components/star/Match3DLayer.tsx (the full window)",
   },
   "/star-weather-dev": {
     title: "Weather and pitch",

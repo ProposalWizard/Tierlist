@@ -172,6 +172,7 @@ import { isAirKind, airWaitZ, airZOf, HEADER_Z } from "@/lib/star/airDrawings";
 import { crossDrawT, syntheticCross, headerBeat, headerLiftPx, headerBallLiftK, CROSS_TAIL_S, HEADER_RISE_S, HEAD_AT, BALL_SETTLE_S, type CrossPath } from "@/lib/star/headerBeat";
 import { airTapOn, airTapAim, airTapStrike, AIR_TAP_OPEN_S, AIR_TAP_OPEN_NO_LEAD_S, type AirKind } from "@/lib/star/airTap";
 import { airControlMode, type AirControlMode, type AirStrikeOut } from "@/lib/star/airControl";
+import { AIR } from "@/lib/star/style3d/airCam"; // not from gameCam.ts: that brings the 3D camera into the first download
 import { airBallAt, airCamK, airCloseFrame, airCrossClock, airPathFor, airWideFrame, crosserK, keepIn, mixFrame, nearEdge, LATE_SHIFT_MAX_M } from "@/lib/star/airLive";
 import AirControlLab, { type AirLabFrame } from "@/components/star/AirControlLab";
 import DribbleStick from "./DribbleStick";
@@ -6229,6 +6230,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         orders: captainOrdersFrame(sc),
         runup: phaseRef.current === "runup" && runupRef.current ? { t: runupRef.current.t, runS: runupRef.current.runS } : null,
         goldTrail: goldNow && (goldNow.streak.length || goldNow.sparks.length) ? goldTrailPoints(goldNow) : null,
+        air: airFrameOf(sc),
         leadIn: leadRef.current ? {
           lock: leadRef.current.cam.lockAt(leadRef.current.t, baseViewportRef.current),
           ball: { ...leadRef.current.ball }, keeper: leadRef.current.endKeeper, at: leadRef.current.endAt,
@@ -6621,7 +6623,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // the run now: you, the men in front, and the skill move the 3D is showing (test bots flick by it)
       run: () => {
         const r = tdRef.current;
-        return r ? { x: r.x, y: r.y, ready: tdReadyRef.current, rate: r.timeScale, men: r.defenders.map((d) => ({ x: d.x, y: d.y, phase: d.phase, side: d.commitSide })), skill: tdSkillRef.current } : null;
+        return r ? { x: r.x, y: r.y, ready: tdReadyRef.current, rate: r.timeScale, men: r.defenders.map((d) => ({ x: d.x, y: d.y, phase: d.phase, side: d.commitSide })), skill: tdSkillRef.current, state: r.phase, stick: !!r.stick, busy: r.feint?.kind ?? (r.burst ? "burst" : r.knockOn ? "knock" : null), moves: mechOpen("skillMoves") } : null;
       },
       // a flick now, shown as this move (pictures of one skill move: lib/star/skillMoves.ts)
       flick: (dir: 1 | -1, id: string) => {
@@ -6742,6 +6744,17 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     const v = mixFrame(lead ? viewportRef.current : airWideFrame(C.from, spot, C.base, hw), airCloseFrame(spot, C.base, hw), airCamK(lab.t, lab.D));
     viewportRef.current = v;
     if (!lead) baseViewportRef.current = v;
+  };
+  /** The cross to you, for a 3D camera (engineFrame.ts `air`): read only. In a build-up it is told AIR.beforeS before the cross is struck, so the crosser is in the picture as he hits it. */
+  const airFrameOf = (sc: Scenario) => {
+    if (phaseRef.current !== "aim" || ballRef.current || airModeNow(sc) === "screen") return null;
+    const lead = leadRef.current, L = airLabRef.current;
+    if (lead ? lead.lead.offside : L?.sc !== sc || L.done) return null;
+    const c = lead ? airCrossClock(lead.lead) : null, t = c ? lead!.t - c.t0 : L!.t, D = c ? c.D : L!.path.durS;
+    if (t < -AIR.beforeS) return null;
+    const at = (u: number) => (c ? lead!.lead.ballAt(c.t0 + u) : L!.path.at(u));
+    const spot = lead ? lead.ball : sc.ball, a = at(0), late = at(Math.max(0, D - AIR.lateS));
+    return { t, D, spot: { x: spot.x, y: spot.y }, from: { x: a.x, y: a.y }, late: { x: late.x, y: late.y, z: late.z } };
   };
   /** Where a header's cross is drawn right now while you aim (headerBeat.ts): null for any other chance. */
   const crossBallNow = (sc: Scenario): { x: number; y: number; z: number } | null => {
