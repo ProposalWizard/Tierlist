@@ -79,7 +79,7 @@ export function Writer({ has, of, label, shape, side, onVideoFile }: WriterProps
       has: first.has, text, show, send, look: () => ask(space.id, "doc.get", about.current), tell: (x) => { tell(x); setClean(false); },
       draft: { get: () => { try { return JSON.parse(keep.get(draftKey) ?? "null") as Draft | null; } catch { return null; } }, set: (d) => keep.set(draftKey, d && JSON.stringify(d)) },
     });
-    saver.current = s; const was = text(), kept = s.open(); if (kept === "back") toast("What you wrote last time wasn't saved. It is back.", { label: "Take it out", go: () => { show(was); s.typed(); } });
+    saver.current = s; const kept = s.open(); if (kept === "back") toast("What you wrote last time wasn't saved. It is back.", { label: "Take it out", go: () => { show(first.body); s.typed(); } });
     const away = () => { if (document.visibilityState === "hidden") void s.save({ closing: true }); }, bye = () => void s.save({ closing: true }), back = () => s.online();
     document.addEventListener("visibilitychange", away); addEventListener("pagehide", bye); addEventListener("online", back);
     return () => { document.removeEventListener("visibilitychange", away); removeEventListener("pagehide", bye); removeEventListener("online", back); void s.leave(); };
@@ -126,8 +126,8 @@ export function Writer({ has, of, label, shape, side, onVideoFile }: WriterProps
   const focus = useEditorState({ editor, selector: ({ editor: e }) => e.isFocused }), blank = useEditorState({ editor, selector: ({ editor: e }) => (start && !text(true).trim() ? (e.state.doc.childCount > 1 ? "shape" : "nothing") : null) }); useKeyboard(phone && focus, editor);
   const pen: Pen = { editor, text, blank: !!blank, save: async () => { await saver.current?.save(); return saver.current?.id ?? null; }, clear: blank === "shape" ? () => { editor.commands.setContent([{ type: "paragraph" }]); editor.commands.focus("start"); } : null };
   const theirs = state.is === "clash" ? state.theirs : null, status = <Status s={state} none={clean && !first.has} />;
-  const bar = theirs ? <div className={css.bar}><Notice tone="warn" action={<div className={css.acts}><Button small onClick={() => setSeeing(true)}>See theirs</Button><Button small go onClick={() => void saver.current?.keepMine()}>Keep mine</Button></div>}><By d={theirs} /> changed the same words {when.ago(theirs.changedAt)}.</Notice></div>
-    : state.is === "stopped" ? <div className={css.bar}><Notice tone="bad" action={<div className={css.acts}><Button small onClick={() => void copy(text(), "Copied")}>Copy it all</Button><Button small icon={RotateCw} onClick={() => void saver.current?.save()}>Try again</Button></div>}>This isn't saved. {state.why}</Notice></div> : null;
+  const bar = theirs ? <div className={css.bar}><Notice tone="warn" action={<span className={css.acts}><Button small onClick={() => setSeeing(true)}>See theirs</Button><Button small go onClick={() => void saver.current?.keepMine()}>Keep mine</Button></span>}><By d={theirs} /> changed the same words {when.ago(theirs.changedAt)}.</Notice></div>
+    : state.is === "stopped" ? <div className={css.bar}><Notice tone="bad" action={<span className={css.acts}><Button small onClick={() => void copy(text(), "Copied")}>Copy it all</Button><Button small icon={RotateCw} onClick={() => void saver.current?.save()}>Try again</Button></span>}>This isn't saved. {state.why}</Notice></div> : null;
   return (
     <section className={css.writer} aria-label={label}>
       <div className={css.head}>

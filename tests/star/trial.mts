@@ -1,8 +1,7 @@
 import {
   startTrial, difficultyFor, scoringDifficultyFor, keeperBonusFor, stageScore,
-  reloadDifficultyBump, recordStage, noteReload, beginStage, resumeInterrupted,
+  recordStage, noteReload, beginStage, resumeInterrupted,
   nextStage, trialComplete, trialScore, TRIAL_STAGES, SHARP_KEEPER_BONUS,
-  RELOAD_DIFFICULTY_STEP, RELOAD_DIFFICULTY_CAP, RELOAD_GRACE,
   SCORE_BASE, SCORE_DIFFICULTY_SPAN, TRIAL_ADVERSITY, ADVERSITY_CHANCE, LIVE_ADVERSITY,
   LEGACY_TRIAL_STAGES, trialStagesFor,
   adversityFor, adversityOn, adversityWeightFor,
@@ -23,19 +22,9 @@ import {
  *     is what makes "never lose progress" safe to promise — the result is on
  *     the career before the next screen renders, and a resume cannot replace
  *     a bad score with a better one.
- *  3. **Re-opening the app cannot change the score at all, and past two
- *     resumes it makes the football much harder.** This has been wrong in
- *     both directions. It used to PAY — the reload bump went into the same
- *     difficulty figure the score was multiplied by, so ten resumes turned a
- *     perfect trial on seed 0 from 73 into 81. The fix for that was a quiet
- *     haircut on the recorded quality, and that has now been overruled too:
- *     "don't give their score a penalty, just kind of troll them, just make
- *     it hard". So the property tested here is no longer "a resume costs
- *     score" but the sharper pair — a resume moves the score by EXACTLY
- *     nothing, and past `RELOAD_GRACE` it moves what the drills ask by a
- *     lot. Tested by measurement across hundreds of seeds rather than by
- *     reading the formula, because reading the formula is exactly what
- *     missed it the first time.
+ *  3. **Re-opening the app changes neither the score nor how hard the drills
+ *     are** (card G11). It used to do both, in turn. Measured across seeds
+ *     rather than read off the formula, because reading it missed it once.
  *  4. **Skill is always the ceiling, and always visible.** Perfect play
  *     reaches 95-100 whatever difficulty was rolled — it used to cap at 70 on
  *     an easy roll, which put the best outcome in the game out of reach on a
@@ -93,73 +82,20 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
   check(shaped > 150, `most trials should vary stage to stage, only ${shaped}/200 did`);
 }
 
-// ── Two resumes are free; the third onward is steep ─────────────────────
+// ── Re-opening the game never makes the trial harder (card G11) ─────────
 {
-  const base = startTrial(42);
-  const stage: TrialStage = "penalties";
-  const d0 = difficultyFor(base, stage);
-
-  let t = base;
-  const climbed: number[] = [];
-  for (let i = 0; i < 20; i++) {
-    t = noteReload(t);
-    climbed.push(difficultyFor(t, stage));
+  for (let seed = 0; seed < 100; seed++) {
+    const base = startTrial(seed);
+    let t = base;
+    for (let i = 1; i <= 20; i++) {
+      t = noteReload(t);
+      for (const s of TRIAL_STAGES) {
+        check(difficultyFor(t, s) === difficultyFor(base, s), `seed ${seed}: ${i} re-openings changed how hard ${s} is`);
+      }
+    }
+    // Still counted: Find the Pass draws new pictures off it.
+    check(t.resumes === 20 && t.reloads === 19, "every re-opening is seen, and all but the innocent first are counted");
   }
-
-  check(t.resumes === 20, "every resume is seen");
-  check(t.reloads === 19, "…and every one of them but the innocent first is charged for");
-
-  // The grace period, which is the half of this the player is meant to
-  // benefit from: somebody whose train went into a tunnel twice pays NOTHING,
-  // not "almost nothing". `climbed[i]` is the difficulty after i+1 resumes,
-  // and the first of those is free anyway (nothing had been played yet), so
-  // the first genuinely charged one is `climbed[1]`.
-  for (let i = 0; i <= RELOAD_GRACE; i++) {
-    check(climbed[i] === d0, `resume ${i + 1} is still free (${climbed[i]} vs ${d0})`);
-  }
-  check(
-    climbed[RELOAD_GRACE + 1] > d0 || d0 === 1,
-    "…and the one past the grace period is not",
-  );
-
-  // Steep once it starts, not a token nudge. The step is what makes this a
-  // troll rather than a tax — six times the old one.
-  check(
-    RELOAD_DIFFICULTY_STEP >= 0.15,
-    `a charged resume should genuinely hurt the football, step is ${RELOAD_DIFFICULTY_STEP}`,
-  );
-  for (let i = 1; i < climbed.length; i++) {
-    check(climbed[i] >= climbed[i - 1], "difficulty never goes DOWN as you re-open the app");
-  }
-  const capped = Math.min(1, d0 + RELOAD_DIFFICULTY_CAP);
-  check(
-    Math.abs(climbed[climbed.length - 1] - capped) < 1e-9,
-    `twenty resumes should hit the cap (${capped}), got ${climbed[climbed.length - 1]}`,
-  );
-  check(
-    RELOAD_DIFFICULTY_CAP / RELOAD_DIFFICULTY_STEP === 5,
-    "the cap should be reached in a handful of charged resumes, not dozens",
-  );
-
-  // The bump on its own, away from any trial: free through the grace period,
-  // linear after it, capped, and never negative however the field is
-  // tampered with. A hand-edited save claiming -99 resumes must not buy an
-  // easier trial.
-  for (let r = 0; r <= RELOAD_GRACE; r++) {
-    check(reloadDifficultyBump(r) === 0, `${r} charged resumes cost nothing`);
-  }
-  check(
-    Math.abs(reloadDifficultyBump(RELOAD_GRACE + 1) - RELOAD_DIFFICULTY_STEP) < 1e-9,
-    "the first charged resume past the grace period is exactly one step",
-  );
-  check(reloadDifficultyBump(10_000) === RELOAD_DIFFICULTY_CAP, "…and it caps");
-  for (const junk of [-99, -1, NaN, Infinity, -Infinity]) {
-    check(reloadDifficultyBump(junk) === 0, `a nonsense reload count (${junk}) buys nothing`);
-  }
-  check(
-    difficultyFor({ ...base, reloads: -99 }, stage) === d0,
-    "a nonsense reload count cannot reduce difficulty below the real roll",
-  );
 }
 
 // ── A resume only counts when it interrupted something ──────────────────
@@ -326,28 +262,18 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
     }
   }
 
-  // Every event in the catalogue is reachable. One that never draws is a
-  // dead entry wearing a weight.
-  // Since 1 Oct 2026 that is every event with a stage still played; the
-  // three finding-the-pass events stay in the catalogue for old saves and
-  // must never be drawn for a new trial.
-  for (const e of LIVE_ADVERSITY) {
-    check(drawn.has(e.id), `${e.id} never came up in 2000 trials`);
-  }
-  for (const e of TRIAL_ADVERSITY.filter(x => !LIVE_ADVERSITY.includes(x))) {
-    check(!drawn.has(e.id), `${e.id} is on a retired stage and must not be drawn`);
+  // Only the two that set the scene are drawn (cards G9 and G10). The other
+  // nine stay in the catalogue for old saves and must never come up.
+  check(JSON.stringify(LIVE_ADVERSITY.map(e => e.id)) === JSON.stringify(["legend-watching", "packed-touchline"]),
+    `the two scene-setters are the only live ones, got ${LIVE_ADVERSITY.map(e => e.id).join(", ")}`);
+  for (const e of TRIAL_ADVERSITY) {
+    check(drawn.has(e.id) === LIVE_ADVERSITY.includes(e), `${e.id} ${drawn.has(e.id) ? "came up and must not" : "never came up in 2000 trials"}`);
   }
 
-  // The rate. `ADVERSITY_CHANCE` is deliberately above the old 0.34 so that
-  // the two flavour events sit ON TOP of the old rate of a genuinely harder
-  // afternoon rather than taking a slice out of it — checked here, because
-  // that reasoning is only true if the roll really is uniform over the
-  // catalogue.
-  const rate = withAdversity / 2000, realRate = withReal / 2000;
+  const rate = withAdversity / 2000;
   check(Math.abs(rate - ADVERSITY_CHANCE) < 0.05,
     `something should go on in about ${ADVERSITY_CHANCE} of trials, got ${rate.toFixed(3)}`);
-  check(Math.abs(realRate - 0.34) < 0.05,
-    `a genuinely harder afternoon should still be about a third, got ${realRate.toFixed(3)}`);
+  check(withReal === 0, `no new trial is made harder by an event, ${withReal} were`);
 }
 
 // ── The ceiling: perfect play is worth ~100 on ANY afternoon ────────────
@@ -433,26 +359,6 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
 }
 
 // ── Re-opening the app changes the SCORE by exactly nothing ─────────────
-//
-// This property has been wrong in both directions, which is why it is
-// measured rather than read.
-//
-// It used to PAY: the reload bump lived in the same difficulty figure the
-// score was multiplied by, so every resume raised the multiplier on every
-// stage still to come, and perfect play on seed 0 scored 73 clean and 81
-// after ten resumes. That was fixed by splitting the two figures and adding a
-// quiet 2 %-per-resume haircut on the recorded quality — which has now been
-// overruled in turn:
-//
-//   "Don't give their score a penalty. Just kind of troll them. Just make it
-//    hard, way harder than it should be, and keep that score the same."
-//
-// So the bar is no longer "a resume costs something". It is stricter than
-// that in one direction and deliberately empty in the other: the score for a
-// given performance must be IDENTICAL however many times the app was
-// re-opened, and the football must get much harder. Reloading stops paying
-// because a farmer cannot produce the performance any more, not because a
-// multiplier quietly ate the number he can see.
 {
   let raised = 0, lowered = 0, level = 0;
   for (let seed = 0; seed < 300; seed++) {
@@ -495,32 +401,7 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
     return trialScore(TRIAL_STAGES.reduce((acc, s) => recordStage(acc, s, 1), t));
   };
   check(perfect(10) === perfect(0), `farming seed 0 must not pay (${perfect(10)} vs ${perfect(0)})`);
-  check(perfect(30) === perfect(0), "…however far past the difficulty cap it is farmed");
-
-  // …and the reason that is safe: the football itself is a different
-  // afternoon. A farmed trial ASKS for much more even though it cannot score
-  // higher for it, which is the whole of the inverted penalty.
-  let t = startTrial(9);
-  const asked0 = difficultyFor(t, "freeKicks");
-  const worth0 = scoringDifficultyFor(t, "freeKicks");
-  for (let i = 0; i < 8; i++) t = noteReload(t);
-  check(
-    difficultyFor(t, "freeKicks") >= Math.min(1, asked0 + 4 * RELOAD_DIFFICULTY_STEP),
-    "eight resumes should make the stage ask for a great deal more",
-  );
-  check(
-    scoringDifficultyFor(t, "freeKicks") === worth0,
-    "…and still cannot change what the stage is WORTH",
-  );
-
-  // The one thing a resume is still allowed to change about the RECORD: the
-  // difficulty it remembers, which is the afternoon's own story and not the
-  // score's arithmetic.
-  check(
-    recordStage(t, "freeKicks", 0.5).results.freeKicks!.difficulty >
-      recordStage(startTrial(9), "freeKicks", 0.5).results.freeKicks!.difficulty,
-    "a resumed stage remembers that it was played harder",
-  );
+  check(perfect(30) === perfect(0), "…however many times it is re-opened");
 }
 
 // ── A decided stage is decided ──────────────────────────────────────────
@@ -539,23 +420,6 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
   // back, play the same stage well. The first score stands.
   const cheated = recordStage(noteReload(t1), "penalties", 1.0);
   check(cheated.results.penalties!.score === first, "re-opening the app cannot rescore a finished stage");
-
-  // …and once he stops being somebody whose phone died and starts being
-  // somebody farming the app, the rest of the trial is a different
-  // afternoon. Deliberately checked past `RELOAD_GRACE` rather than at one
-  // resume: the first two are free ON PURPOSE, which is the half of this
-  // design the honest player benefits from.
-  let farmed = t1;
-  for (let i = 0; i <= RELOAD_GRACE + 1; i++) farmed = noteReload(farmed);
-  check(
-    difficultyFor(farmed, "freeKicks") > difficultyFor(t1, "freeKicks"),
-    "…and farming it has made the rest of the trial harder",
-  );
-  check(
-    difficultyFor(recordStage(noteReload(t1), "penalties", 1), "freeKicks")
-      === difficultyFor(t1, "freeKicks"),
-    "…while one honest resume has changed nothing at all",
-  );
 
   // The stored difficulty is the one the stage was actually played at — the
   // full figure the drills were built from, which is what the result card's
@@ -635,11 +499,17 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
 {
   // The new trial: finding the pass is back as the fifth drill (Harry, v0.23).
   check(
-    JSON.stringify(TRIAL_STAGES) === JSON.stringify(["freeKicks", "technique", "dribbling", "vision", "shootout"]),
-    "the trial is free kicks, the gate, taking a man on, finding the pass, then the shootout",
+    JSON.stringify(TRIAL_STAGES) === JSON.stringify(["technique", "freeKicks", "dribbling", "vision", "shootout"]),
+    "the trial is the gate, a free kick, taking a man on, finding the pass, then the shootout",
   );
   check(!TRIAL_STAGES.includes("penalties") && !TRIAL_STAGES.includes("fiveASide"),
     "the three plain penalties and the five-a-side are out of the trial");
+
+  // Caught between the old first and second drills (card G4 swapped them): the
+  // free kick stays taken, the gate is next, and then it carries on.
+  const swapped = recordStage(startTrial(79), "freeKicks", 0.6);
+  check(nextStage(swapped) === "technique", "a trial with its free kick taken plays the gate next");
+  check(nextStage(recordStage(swapped, "technique", 0.6)) === "dribbling", "…and then takes the man on, not the free kick again");
 
   // A trial FINISHED on the old five stages stays finished, on its old score.
   const oldDone = LEGACY_TRIAL_STAGES.reduce((acc, s) => recordStage(acc, s, 0.8), startTrial(77));

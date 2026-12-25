@@ -5,6 +5,7 @@ import { KINDS, KIND_NAMES, STAGE_NAMES } from "../../../../shared/lists";
 import { Button, ChoicePick, Dialog, Field, Input, KIND_ICON, PersonPick, Seg, TextBox } from "../../kit";
 import { useQ, warm, type ArgsOf } from "../../lib/hub";
 import { useMe, useSpace } from "../../lib/me";
+import { cutText } from "../../lib/words";
 import { useNew, WhenField } from "./bits";
 import { alike } from "./order";
 import css from "./plan.module.css";
@@ -28,7 +29,7 @@ export function NewVideo({ onClose, start = {}, onMade }: { onClose: () => void;
       {from && <p className="dim">From the example: {from.title}</p>}
       <Field label="Title" error={why}><Input ref={box} autoFocus value={f.title} onValue={(title) => { put({ title }); setWhy(null); }} maxLength={200} enterKeyHint="done" /></Field>
       <div role="status" className={css.near}>
-        {f.title ? near.map((v) => <p key={v.id}>Nearly the same: <Link href={`/video/${v.id}`} onClick={onClose}>{v.code} {v.title}</Link>, {STAGE_NAMES[v.stage].toLowerCase()}</p>) : last && <p>Saved as <Link href={`/video/${last.id}`} onClick={onClose}>{last.code} {last.title}</Link></p>}
+        {f.title ? near.map((v) => <p key={v.id}>Nearly the same: <Link href={`/video/${v.id}`} onClick={onClose}>{v.code} {cutText(v.title, 60)}</Link>, {STAGE_NAMES[v.stage].toLowerCase()}</p>) : last && <p>Saved as <Link href={`/video/${last.id}`} onClick={onClose}>{last.code} {cutText(last.title, 60)}</Link></p>}
       </div>
       <Seg label="Format" value={f.kind} onValue={(kind) => put({ kind })} options={KINDS.map((k) => ({ value: k, label: KIND_NAMES[k], icon: KIND_ICON[k] }))} className={css.full} />
       <div className={css.two}>

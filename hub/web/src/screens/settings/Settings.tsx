@@ -17,7 +17,7 @@ interface PartInfo { id: string; label: string; icon: LucideIcon; is: ComponentT
 const YOU: PartInfo = { id: "you", label: "You", icon: UserRound, is: You };
 const HERE: PartInfo[] = [
   { id: "people", label: "People", icon: UsersRound, is: People }, { id: "chats", label: "Claude and other chats", icon: MessagesSquare, is: Chats }, { id: "lists", label: "Lists", icon: ListOrdered, is: Lists, for: "edit" },
-  { id: "rulebooks", label: "Rulebooks", icon: BookOpen, is: Rulebooks }, { id: "messages", label: "Messages out", icon: Send, is: Messages, for: "own" }, { id: "profile", label: "This profile", icon: SlidersHorizontal, is: Profile, for: "own" },
+  { id: "rulebooks", label: "Rulebooks", icon: BookOpen, is: Rulebooks }, { id: "messages", label: "Messages out", icon: Send, is: Messages, for: "own" }, { id: "space", label: "This profile", icon: SlidersHorizontal, is: Profile, for: "own" },
 ];
 const HUB: PartInfo = { id: "apps", label: "App keys", icon: KeyRound, is: Apps, for: "admin" };
 

@@ -1,5 +1,5 @@
 /** The swipe file: videos from anywhere that are worth learning from, with Claude's write-up of why they work. */
-import { cleanLink, idFromLink, linkIn, linkKey, nameFor, ourOwn, siteOf } from "../../shared/link";
+import { cleanLink, idFromLink, linkIn, linkKey, nameFor, ourOwn, shutNote, siteOf } from "../../shared/link";
 import { KINDS } from "../../shared/lists";
 import type * as T from "../../shared/types";
 import { tidyTags } from "../../shared/words";
@@ -37,7 +37,7 @@ export function lookSoon(c: Ctx, id: string) { c.db.run("UPDATE swipes SET lookA
 export function swipeViews(c: Ctx, ss: T.Swipe[]): T.SwipeView[] {
   const files = c.t.files.many(ss.flatMap((s) => [s.thumbId, s.fileId, s.sheetId])), ids = ss.map((s) => s.id);
   const used = each<{ swipeId: string; id: string; code: string; title: string }>(c, ids, (l) => `SELECT x.swipeId, v.id, v.code, v.title FROM videoSwipes x JOIN videos v ON v.id=x.videoId WHERE x.swipeId IN (${l}) AND v.archivedAt IS NULL ORDER BY v.num DESC`);
-  return ss.map((s) => { const f = files.get(s.fileId ?? ""); return { ...s, looking: s.lookAt != null && !s.lookTries, thumb: urlOf(c, files.get(s.thumbId ?? "")) ?? (f?.kind === "image" ? urlOf(c, f) : null), sheet: urlOf(c, files.get(s.sheetId ?? "")), file: f?.state === "ready" ? { url: c.out.link(f), type: f.type, name: f.name, download: c.out.link(f, { download: true }) } : null, usedIn: used.filter((u) => u.swipeId === s.id).map(({ id, code, title }) => ({ id, code, title })) }; });
+  return ss.map((s) => { const f = files.get(s.fileId ?? ""); return { ...s, stateNote: (s.sheetId || s.fileId) && s.stateNote === shutNote(s.platform) ? null : s.stateNote, looking: s.lookAt != null && !s.lookTries, thumb: urlOf(c, files.get(s.thumbId ?? "")) ?? (f?.kind === "image" ? urlOf(c, f) : null), sheet: urlOf(c, files.get(s.sheetId ?? "")), file: f?.state === "ready" ? { url: c.out.link(f), type: f.type, name: f.name, download: c.out.link(f, { download: true }) } : null, usedIn: used.filter((u) => u.swipeId === s.id).map(({ id, code, title }) => ({ id, code, title })) }; });
 }
 const one = (c: Ctx, id: string) => swipeViews(c, [swipe(c, id)])[0]!;
 
