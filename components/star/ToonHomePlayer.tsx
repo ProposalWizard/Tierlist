@@ -199,13 +199,12 @@ export default function ToonHomePlayer({ career, width, height, where, kitShirt,
             (window as unknown as { __homePlayer?: unknown }).__homePlayer = { draw: drawAt };
             if (!raf) raf = requestAnimationFrame(frame);
           },
-          still: (out, h, yaw) => {
+          still: (h, yaw, copy) => {
             // one bigger picture of him, copied straight off the 3D canvas (no slow image encoding), then his size back
             const w = Math.round((h * width) / height), back = tr0.yaw, ratio = renderer.getPixelRatio();
             renderer.setPixelRatio(1); renderer.setSize(w, h, false);
             tr0.yaw = yaw; drawAt(0.4);
-            out.width = w; out.height = h;
-            out.getContext("2d")?.drawImage(renderer.domElement, 0, 0);
+            copy(renderer.domElement, w, h);
             tr0.yaw = back; renderer.setPixelRatio(ratio); renderer.setSize(width, height, false); drawAt((performance.now() - t0) / 1000);
           },
           detach: () => {
@@ -276,15 +275,16 @@ interface Kept {
   /** `onLost`: told when the phone takes his 3D away while he is on this screen. */
   attach: (host: HTMLElement, onLost?: () => void) => void;
   detach: () => void;
-  /** Paint one big still of him into `out`, `h` pixels tall (lib: paintHomePlayerStill). */
-  still: (out: HTMLCanvasElement, h: number, yaw: number) => void;
+  /** Draw one big still of him, `h` pixels tall, and hand it to `copy` before he goes back to his size. */
+  still: (h: number, yaw: number, copy: CopyStill) => void;
   free: () => void;
 }
+type CopyStill = (from: HTMLCanvasElement, w: number, h: number) => void;
 let kept: Kept | null = null;
-/** A still of your player for a page laid over Home (the news). False until he is built. */
-export function paintHomePlayerStill(out: HTMLCanvasElement, h: number, yaw = 0.3): boolean {
+/** A still of your player for a page laid over Home (the news paints it). False until he is built. */
+export function homePlayerStill(h: number, copy: CopyStill, yaw = 0.3): boolean {
   if (!kept || !kept.alive()) return false;
-  try { kept.still(out, h, yaw); return true; } catch { return false; }
+  try { kept.still(h, yaw, copy); return true; } catch { return false; }
 }
 /** His silent rebuilds after a lost 3D (three3d/autoHeal.ts): two a minute, then the old figure. */
 const heal = newHealState();

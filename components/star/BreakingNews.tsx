@@ -19,7 +19,7 @@ import { Anton } from "next/font/google";
 import ClubBadge from "./ClubBadge";
 import PlayerAvatar from "./PlayerAvatar";
 import OurTrophy from "./menu/OurTrophy";
-import { paintHomePlayerStill } from "./ToonHomePlayer";
+import { homePlayerStill } from "./ToonHomePlayer";
 import { kitsOf } from "@/lib/star/kits";
 import { luminance } from "@/lib/star/heroFigure";
 import { newsTicker, NEWS_WORD, type BreakingNews as News } from "@/lib/star/breakingNews";
@@ -46,7 +46,8 @@ function You({ career, height }: { career: CareerState; height: number }) {
   useEffect(() => {
     let tries = 0;
     const tick = () => {
-      if (ref.current && paintHomePlayerStill(ref.current, Math.round(height * Math.min(2, window.devicePixelRatio || 1)))) { setState("still"); return true; }
+      const out = ref.current;
+      if (out && homePlayerStill(Math.round(height * Math.min(2, window.devicePixelRatio || 1)), (from, w, h) => { out.width = w; out.height = h; out.getContext("2d")?.drawImage(from, 0, 0); })) { setState("still"); return true; }
       if (++tries > 25) { setState("drawn"); return true; }
       return false;
     };
