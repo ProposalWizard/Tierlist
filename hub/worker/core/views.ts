@@ -106,11 +106,11 @@ export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
 }
 /** Where a post's video is out. A handful of rows, so it is asked once for the post and not once for each of its accounts: left to choose, SQLite goes through everything the account ever posted. */
 const outOf = (c: Ctx, p: T.Post) => c.t.published.where("videoId=? AND goneAt IS NULL ORDER BY at DESC", p.videoId);
-type Other = Pick<T.Target, "postId" | "accountId" | "state" | "error"> & { post: T.Post["state"]; at: number };
+type Other = Pick<T.Target, "postId" | "accountId" | "state" | "error"> & { /** Something of it was on the platform when the hub last looked. */ left: number; post: T.Post["state"]; at: number };
 /** On its way to that account. */
 export const goingThere = (x: Other) => (x.post === "approved" || x.post === "sending") && !["done", "failed", "cancelled"].includes(x.state);
-/** Nobody knows whether it is there, because the last try never got an answer. Every sentence about that, from the engine, a platform file or ./copies.ts, says to look on the account. */
-export const maybeThere = (x: Other) => x.state === "failed" && /ook on /i.test(x.error ?? "");
+/** Nobody knows whether it is there: the last try never got an answer, or it could not be taken back. Every sentence about that, from the engine, a platform file or ./copies.ts, says to look on the account. */
+export const maybeThere = (x: Other) => /ook on /i.test(x.error ?? "") && (x.state === "failed" || (x.state !== "done" && x.left > 0));
 /** So many other posts are remembered for one account, the newest. About one that is left out the hub asks again, or it stops there and says so: that is the safe side. */
 export const MOST = 20;
 /**
@@ -123,7 +123,7 @@ export function askedAbout(c: Ctx, p: T.Post): NonNullable<T.Post["again"]> {
   return Object.fromEntries(c.t.targets.where("postId=?", p.id).map((t) => [t.accountId, { at, posts }]));
 }
 /** The same, with what the video's other posts are doing on every account. */
-export const elsewhere = (c: Ctx, p: T.Post) => ({ asked: askedAbout(c, p), out: outOf(c, p), others: c.db.all<Other>("SELECT t.postId, t.accountId, t.state, t.error, p.state post, p.at FROM posts p CROSS JOIN targets t ON t.postId=p.id WHERE p.videoId=? AND p.id<>?", p.videoId, p.id) });
+export const elsewhere = (c: Ctx, p: T.Post) => ({ asked: askedAbout(c, p), out: outOf(c, p), others: c.db.all<Other>("SELECT t.postId, t.accountId, t.state, t.error, t.step IS NOT NULL \"left\", p.state post, p.at FROM posts p CROSS JOIN targets t ON t.postId=p.id WHERE p.videoId=? AND p.id<>?", p.videoId, p.id) });
 /** Is this video on that account already, without this post, and was nobody asked about that? As a sentence. */
 export function outThere(c: Ctx, p: T.Post, t: Pick<T.Target, "id" | "accountId">, name: string, e: { out: T.Published[]; asked: ReturnType<typeof askedAbout> } = { out: outOf(c, p), asked: askedAbout(c, p) }): string | null {
   const ok = e.asked[t.accountId], fine = (x: T.Published) => !!ok && (x.at <= ok.at || ok.posts.includes(c.t.targets.get(x.targetId ?? "")?.postId ?? "")), was = e.out.find((x) => x.accountId === t.accountId && x.targetId !== t.id && !fine(x)); return was ? `This video already went to ${name} on ${niceDay(c.day(was.at), c.today)}.` : null;

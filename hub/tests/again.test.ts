@@ -1,10 +1,11 @@
 /**
  * One video, a second time on one account: never without somebody who was asked. "Post it again" is about what was there, or on its way there, when they said
- * it. What turns up later nobody was asked about, so it stops the post, out loud. Played with the real clock on the
+ * it. What turns up later nobody was asked about, so it stops the post, out loud. And what the hub can't know, it says. Played with the real clock on the
  * strict pretend platform. At the end: a hub from before it was written down what was asked about.
  */
 import { afterEach, describe, expect, test } from "vitest";
 import { FINE, HUB, MIN, seen, Site, world as stage, type World } from "./posting/site";
+import { LUCK, over, scene, type Scene } from "./posting/scene";
 import { migrate, run, within, type ArgsOf, type RuleName } from "../worker/core/areas";
 import type { Db, Val } from "../worker/core/db";
 import { MIGRATIONS } from "../worker/core/schema";
@@ -12,7 +13,7 @@ import { MOST, outThere } from "../worker/core/views";
 import type { Post } from "../shared/types";
 import { harry, helper, memoryDb, mikey, START, world } from "./world";
 
-const HOUR = 60 * MIN; let now: World | null = null; afterEach(() => { now?.end(); now = null; });
+const HOUR = 60 * MIN; let now: World | null = null; afterEach(() => { now?.end(); now = null; over(); });
 /** How two posts of one video looked then: "post it again" was noted on both of them, and in what their yes was for. */
 const OLD = `UPDATE posts SET repeatOk=1, again=NULL, approvedPrint=replace(approvedPrint,'"again":false','"again":true')`;
 /** One video, and two posts of it for the same account. The second one was meant. `old`: both got their yes before the hub wrote down what was asked about. */
@@ -41,6 +42,28 @@ describe.each([['"post it again"', false], ['"post it again", said before the hu
     let no = true; const x = await pair(old, { both: true, fate: (a) => (a.do === "publish" && no ? { ...FINE, done: null, says: "no" } : FINE) }); await x.w.time.to(START + 2 * HOUR + 20 * MIN); expect(await x.on(x.one.id)).toEqual(["Insta failed", "Tik done"]); no = false;
     const was = await x.get(x.one.id), p = await x.s.must(harry, "post.retry", { targetId: was.targets[0]!.id, at: START + 3 * HOUR, seen: was.print }); expect(p.id).not.toBe(x.one.id); x.w.judge.moved(x.one.id, p.id); x.w.judge.says(seen(p));
     await x.w.time.to(START + 5 * HOUR); expect([await x.on(p.id), await x.on(x.two.id)]).toEqual([["Insta done"], ["Insta done"]]); expect(x.w.judge.wrong).toEqual([]);
+  });
+});
+
+describe("when the hub can't know whether it is out", () => {
+  /** Somebody wants the same video there. What the hub says to that, if it says no. */
+  const again = async (x: Pick<Scene, "s" | "v" | "a">) => { const r = await x.s.ask(harry, "post.send", { videoId: x.v.id, now: true, accounts: [{ accountId: x.a.id }] }); return r.ok ? "it goes" : r.message; };
+  /** The platform had its time, the hub was off until two hours after that, and before its clock had looked, somebody who can't say yes changed the words. From then on the platform doesn't answer. */
+  async function late() {
+    let down = false; const x = await scene("youtube", { in: 4 * HOUR, fate: () => (down ? LUCK.broke! : FINE) }); await x.w.time.to(x.at - HOUR); x.s.stop(); await x.w.time.to(x.at + 2 * HOUR); expect(x.w.judge.live).toHaveLength(1);
+    down = true; x.s.start(); await x.s.must(helper, "post.words", { targetId: x.id, words: { caption: "Other" } }); x.w.judge.takesBack(x.p.id); return { ...x, answers: () => { down = false; } };
+  }
+  test("it keeps trying for an hour, and finds it when the platform answers", async () => {
+    const x = await late(); await x.w.time.on(20 * MIN); expect(x.told()).toEqual([expect.stringMatching(/ on It: this should not have gone out at 14:00, but the hub could not take the time off on YouTube .+ It may be public now, so look there\.$/)]);
+    x.answers(); await x.w.time.on(10 * MIN); expect(x.target()).toEqual({ state: "done", error: null }); expect(await again(x)).toMatch(/^This video already went to It on /); expect(x.told()).toHaveLength(1); expect(x.w.judge.wrong).toEqual([]);
+  });
+  test("then it stops, says so, and asks before that video goes there again", async () => {
+    const x = await late(); await x.w.time.on(9 * HOUR); expect(x.told()).toHaveLength(2); expect(x.told()[1]).toMatch(/ The hub has stopped trying\. It may be public now, so look there\.$/); x.answers();
+    expect(await again(x)).toMatch(/^The last try to put this on It may have gone out anyway, so look there first\./); expect((await x.s.must(harry, "post.get", { id: x.p.id })).targets[0]!.error).toMatch(/^YouTube didn't answer\..+ Look on It before you post it again\.$/); expect(x.w.judge.wrong).toEqual([]);
+  });
+  test("a post that somebody cancels while nobody knows is not forgotten", async () => {
+    let sent = 0; const x = await scene("tiktok", { fate: (a) => (a.do !== "send" ? FINE : sent++ ? LUCK["says no"]! : { done: 4 * MIN, answer: null }) }); await x.w.time.to(x.at + 2 * MIN); expect(x.target()).toEqual({ state: "failed", error: expect.stringMatching(/It may have gone out anyway, so look on It/) });
+    await x.s.must(harry, "post.cancel", { id: x.p.id }); x.w.judge.takesBack(x.p.id); await x.w.time.on(HOUR); expect(x.w.judge.live).toHaveLength(1); expect(await again(x)).toMatch(/may have gone out anyway, so look there first/);
   });
 });
 

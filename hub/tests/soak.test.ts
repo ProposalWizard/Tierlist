@@ -23,7 +23,7 @@ const STARTS = ["2026-12-28T10:00:00Z", "2026-12-31T20:00:00Z", "2027-03-26T18:0
 const TAKING_BACK = "this should not (go|have gone) out|went public on|gone public on|had already gone out|answered\\. (The time is off|It is gone)";
 
 interface PostRow { id: string; videoId: string; versionId: string; state: string; at: number | null; approvedBy: string | null; approvedAt: number | null }
-interface TargetRow { id: string; postId: string; accountId: string; state: string; error: string | null; videoId: string; postState: string; how: string; changedAt: number }
+interface TargetRow { id: string; postId: string; accountId: string; state: string; error: string | null; /** Something of it is on the platform. */ step: number; videoId: string; postState: string; how: string; changedAt: number }
 
 class Life {
   readonly w: World; readonly d: Dice; readonly sites: Site[] = []; calm = false; readonly rough: number; steps = 0; stops = 0; olds = 0; told = new Set<string>(); /** When each hub was last brought back from a copy. Messages from before that are gone from its own list. */ private readonly backs = new Map<string, number>(); private open = new Map<string, T.PostView>();
@@ -43,7 +43,7 @@ class Life {
 
   /* ------------------------------------------------ what people do */
   private posts = (s: Site, more = "") => s.rows<PostRow>(`SELECT id,videoId,versionId,state,at,approvedBy,approvedAt FROM posts WHERE 1=1 ${more} ORDER BY rowid`);
-  private targets = (s: Site, more = "") => s.rows<TargetRow>(`SELECT t.id,t.postId,t.accountId,t.state,t.error,t.changedAt,p.videoId,p.state postState,a.how FROM targets t JOIN posts p ON p.id=t.postId JOIN accounts a ON a.id=t.accountId WHERE 1=1 ${more} ORDER BY t.rowid`);
+  private targets = (s: Site, more = "") => s.rows<TargetRow>(`SELECT t.id,t.postId,t.accountId,t.state,t.error,t.step IS NOT NULL step,t.changedAt,p.videoId,p.state postState,a.how FROM targets t JOIN posts p ON p.id=t.postId JOIN accounts a ON a.id=t.accountId WHERE 1=1 ${more} ORDER BY t.rowid`);
   private when(): { at?: number | null; now?: true } {
     const d = this.d, now = this.w.time.now, x = d.r(); if (x < 0.06) return {}; if (x < 0.1) return { now: true }; if (x < 0.13) return { at: now - 2 * HOUR }; if (x < 0.15) return { at: null };
     const at = now + (x < 0.6 ? d.n(30 * MIN) : x < 0.85 ? d.n(4 * HOUR) : d.n(40 * HOUR)); return { at: d.may(0.7) ? Math.ceil(at / MIN) * MIN : at };
@@ -138,7 +138,9 @@ class Life {
     const j = this.w.judge, bad = (x: string) => j.wrong.push(x), now = this.w.time.now;
     for (const t of s.rows<{ id: string; state: string }>("SELECT t.id,t.state FROM targets t JOIN posts p ON p.id=t.postId WHERE p.state IN ('approved','sending') AND t.state IN ('waiting','preparing','ready','sending','checking') AND NOT EXISTS (SELECT 1 FROM jobs j WHERE j.id='post.step:'||t.id)")) bad(`${t.id} is ${t.state} and nothing will ever move it on`);
     const n = s.rows<{ failed: number; told: number }>(`SELECT (SELECT count(*) FROM _cf_seen WHERE what='target' AND now='failed') failed, (SELECT count(*) FROM _cf_seen WHERE what='event' AND now='post_failed') - (SELECT count(*) FROM _cf_seen WHERE what='event' AND now='post_failed' AND aside(was)) told`)[0]!; if (n.failed !== n.told) bad(`${n.failed} failures made ${n.told} messages`);
-    for (const l of j.live) { const t = this.targets(s, `AND t.id='${l.thing.target}'`)[0]; if (!t || l.loose) continue; if (t.state === "cancelled" && !this.told.has(s.id) && !s.rows("SELECT 1 FROM jobs WHERE id='post.tidy:'||?", t.id).length && !s.rows("SELECT 1 FROM events WHERE postId=? AND accountId=? AND kind='post_failed' AND text LIKE '%should not have gone out%look there.'", t.postId, t.accountId).length) bad(`${t.id} is out, but people were told it was cancelled`); if (t.state === "failed" && !/may have gone out|look on/i.test(t.error ?? "")) bad(`${t.id} is out, but people were told "${t.error}"`); }
+    // What can't be taken back is said when it matters and at the end, not every five minutes.
+    for (const m of s.rows<{ text: string; n: number }>("SELECT text, count(*) n FROM events WHERE kind='post_failed' AND aside(text) GROUP BY text, postId, accountId HAVING n>3")) bad(`people heard this ${m.n} times: ${m.text}`);
+    for (const l of j.live) { const t = this.targets(s, `AND t.id='${l.thing.target}'`)[0]; if (!t || l.loose) continue; if (t.state === "cancelled" && !this.told.has(s.id) && !(t.step && /look on/i.test(t.error ?? "")) && !s.rows("SELECT 1 FROM jobs WHERE id='post.tidy:'||?", t.id).length && !s.rows("SELECT 1 FROM events WHERE postId=? AND accountId=? AND kind='post_failed' AND text LIKE '%should not have gone out%look there.'", t.postId, t.accountId).length) bad(`${t.id} is out, but people were told it was cancelled`); if (t.state === "failed" && !/may have gone out|look on/i.test(t.error ?? "")) bad(`${t.id} is out, but people were told "${t.error}"`); }
     // A timer on the platform without a yes: something must be on its way to take it off.
     for (const b of j.boxes.values()) if (b.timer != null && b.timer > now && !j.said(b.thing.post) && b.thing.token.startsWith(`login of ${s.id} `) && !s.rows("SELECT 1 FROM jobs WHERE kind IN ('post.hold','post.tidy','post.step') AND substr(key,1,?)=?", b.thing.target.length, b.thing.target).length) bad(`${b.id} of ${b.thing.target} goes public by itself, nobody wants it, and nothing is taking it off`);
   }

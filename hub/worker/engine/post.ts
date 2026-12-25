@@ -99,7 +99,9 @@ async function step(e: Engine, id: string, kept: Unsure | null): Promise<After> 
   // Nobody knows whether it is out: it was asked for, or the platform's own timer has run out. Unless the platform file has just looked, and says it isn't.
   const ran = mine != null && mine <= now, unsure = "wait" in n && n.state && n.state !== "sending" && n.state !== "checking" ? null : still || busy(x) || ("wait" in n && !!n.state) || ran ? { since: kept?.since ?? (ran ? mine : now), told: kept?.told } : null;
   const end = unsure ? unsure.since + ("wait" in n ? STILL_AT_IT : KEEP_LOOKING) : Infinity, over = now >= end;
-  const wait = (again: number, note: string | null, more: { state?: TargetState; tries?: number } = {}): After => {
+  const wait = (again: number, said: string | null, more: { state?: TargetState; tries?: number } = {}): After => {
+    // Once the yes is gone, all that is left is to find out how it ended. Its card says so, and the hub asks before the video goes there again (maybeThere in ../core/views.ts).
+    const note = unsure && !e.within((c) => yesStands(c, q)) ? `${said ?? "The hub can't tell yet whether it went out."} Look on ${a.name} before you post it again.` : said;
     if (unsure && !unsure.told && now >= unsure.since + SAY_SO) { unsure.told = true; e.within((c) => c.event("post_unsure", { videoId: v.id, postId: q.id, accountId: a.id, text: `${label(v)} on ${a.name}: the hub can't tell yet whether it went out. Look on ${a.name} before you post it again.`, data: { link: ad.where?.(x.step ?? {}) ?? a.url ?? null } })); }
     // However long the platform wants to be left alone: the moment to tell people, and the end, are not slept through.
     for (const x of unsure ? [unsure.told ? Infinity : unsure.since + SAY_SO, end] : mine != null ? [mine + SAY_SO] : []) if (x > now) again = Math.min(again, x);
@@ -144,17 +146,23 @@ const LAST = 30 * SEC, SOON = 15 * MIN;
 interface Loose { a: T.Account; p: T.Post | null; step: Step; goes: number | null; where: string | null; /** It was asked for just before it was taken back, so it may be out. */ maybe?: boolean }
 const tell = (c: Ctx, l: Loose, text: string, link = l.where) => { const v = l.p && c.t.videos.get(l.p.videoId); c.event("post_failed", { videoId: v?.id, postId: l.p?.id, accountId: l.a.id, text: `${v ? label(v) : "A video"} on ${l.a.name}: ${text}`, data: { link } }); };
 /**
- * Keeps at it until the platform has done it. While a timer is running there, that means every few minutes until well past its time,
- * and people are told while they can still do it by hand. Without a timer a leftover is private and harms nobody: a few tries, then it stays.
+ * Keeps at it until the platform has done it. While a timer is running there, that means every few minutes until well past its time, and for an hour at least
+ * (the hub may have been off when that time came), and people are told while they can still do it by hand. Without a timer a leftover is private and harms nobody: a few tries, then it stays.
  */
 async function insist(e: Engine, j: Job, l: Loose, work: (login: Step, told: boolean) => Promise<void>): Promise<After> {
   const n = Number(j.data?.n ?? 0), told = !!j.data?.told, there = PLATFORM[l.a.platform].name, login = loginOf(e, l.a); let why = `${l.a.name} isn't connected`, lost = !login;
   if (login) try { await work(login, told); return; } catch (x) {
     if (x instanceof Lost) { lost = true; e.do("account.lost", { id: l.a.id, why: x.message }); why = "the sign-in has run out"; } else { why = `${there} doesn't answer`; if (!(x instanceof Plain)) console.warn("taking back", l.a.platform, x instanceof Error ? `${x.name}: ${x.message}` : String(x)); }
   }
-  const now = e.now, go = (again: number, said = told): After => ({ again, data: { ...j.data, n: n + 1, told: said } });
-  if (l.goes == null) { if (n < 5) return go(now + [20 * SEC, 2 * MIN, 10 * MIN, 30 * MIN, 2 * HOUR][n]!); if (l.maybe) e.within((c) => tell(c, l, `the hub could not find out whether it went out before it was taken back (${why}). Look there.`)); return; }
-  if (now > l.goes + HOUR) { e.within((c) => tell(c, l, `this should not have gone out at ${clockOf(l.goes!, e.space.tz)}, but the hub could not take the time off on ${there} (${why}). It may be public now, so look there.`)); return; }
+  const now = e.now, from = Number(j.data?.from ?? now), go = (again: number, said = told): After => ({ again, data: { ...j.data, from, n: n + 1, told: said } });
+  // Nobody will look any more after this. So it is written down as well, and the hub asks before this video goes there again (maybeThere in ../core/views.ts).
+  const giveUp = (text: string) => e.within((c) => { tell(c, l, text); const t = c.t.targets.get(j.key); if (t?.step && t.state !== "done") c.t.targets.patch(t.id, { error: `The hub could not take this back. It may have gone out anyway, so look on ${l.a.name} before you post it again.`, changedAt: c.now }); });
+  if (l.goes == null) { if (n < 5) return go(now + [20 * SEC, 2 * MIN, 10 * MIN, 30 * MIN, 2 * HOUR][n]!); if (l.maybe) giveUp(`the hub could not find out whether it went out before it was taken back (${why}). Look there.`); return; }
+  if (now > Math.max(l.goes, from) + HOUR) {
+    if (!j.data?.over) giveUp(`this should not have gone out at ${clockOf(l.goes, e.space.tz)}, but the hub could not take the time off on ${there} (${why}). The hub has stopped trying. It may be public now, so look there.`);
+    // The step that looks how it ended may go on for two days. So long this one tries now and then as well, without another word: that step would only start it all over again (loosen).
+    return e.db.all("SELECT 1 FROM jobs WHERE kind='post.step' AND key=?", j.key).length ? { again: now + HOUR, data: { ...j.data, from, over: true } } : undefined;
+  }
   // Loud when it matters: at once without a login, after three tries, or when time is running out.
   const loud = !told && (lost || n >= 2 || l.goes - now < SOON), again = now + (lost ? 2 * MIN : nth([3 * SEC, 10 * SEC, 30 * SEC, MIN, 2 * MIN, 4 * MIN], n));
   if (loud) e.within((c) => tell(c, l, now < l.goes! ? `this should not go out any more, but ${there} still has it set for ${clockOf(l.goes!, e.space.tz)} and the hub can't change that (${why}). The hub keeps trying. To be safe, take the time off on ${there} yourself.` : `this should not have gone out at ${clockOf(l.goes!, e.space.tz)}, but the hub could not take the time off on ${there} (${why}). It may be public now, so look there.`));
