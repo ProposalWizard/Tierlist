@@ -126,7 +126,10 @@ export const askRules = {
   /** A finished one, or one that was taken off the list, waits again for the same Claude. `text`: what is still missing. The answer it had stays, so whoever takes it sees what came back last time. */
   "ask.open": action(z.object({ id: zId, text: z.string().trim().max(1000).optional() }).strict(), {}, (c, a) => {
     const q = c.t.asks.get(a.id); if (!q) throw oops("gone", "That job is gone."); if (q.state === "waiting" || q.state === "taken") throw oops("bad", "That job is open already.");
-    const r = c.t.asks.patch(q.id, { state: "waiting", takenBy: null, takenAt: null, doneAt: null, ...(a.text ? { text: `${(q.text || ASK_NAMES[q.kind]).replace(/([^.!?:])$/, "$1.")}\n${a.text}` } : {}) });
+    // What somebody else adds is one line with their name in front, or it would read like the words of whoever left the job.
+    const own = q.by === c.who.personId && q.label === c.who.label, more = a.text && (own ? a.text : `${c.who.label ?? c.who.name}: ${a.text.replace(/\s+/g, " ")}`);
+    const text = more ? `${(q.text || ASK_NAMES[q.kind]).replace(/([^.!?:])$/, "$1.")}\n${more}` : q.text; if (more && text.length > 3000) throw oops("bad", "There is no room for more words in that job. Leave a new one.");
+    const r = c.t.asks.patch(q.id, { state: "waiting", takenBy: null, takenAt: null, doneAt: null, text });
     // Taking one off the list told nobody, so putting it straight back doesn't either.
     if (q.state === "done" || a.text) c.event("ask", { videoId: q.videoId, text: r.text || ASK_NAMES[q.kind] }); c.touch("asks"); return r;
   }),
