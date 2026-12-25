@@ -75,6 +75,11 @@ export function setStoryGround(g: PlaceSpec | null): void {
     build: async (o) => { const { buildGround } = await import("./ground3d"); for (const x of o.hide) x.visible = false; return buildGround(g, live, o); },
   };
 }
+/** The card's picture: stood behind whoever takes the first kick, at head height (RUL-3D-012). `p`: where he stands, pitch metres. */
+export function behindYou(p: { x: number; y: number }): Shot {
+  const X = p.x - CX, side = X > 0 ? -1 : 1;
+  return { at: [X + side * 1.5, 1.72, p.y + 4.4], to: [X - side * 1.2, 2.35, p.y - 12], fov: [58, 42] };
+}
 /** Tell the ground which end, and whose camera. Nothing happens in the real game (there is no ground). */
 export function setPlaceLive(p: Partial<PlaceLive>): void { if (now) Object.assign(now.live, p); }
 
@@ -87,7 +92,7 @@ function lightOf(g: PlaceSpec, base: TodLook): TodLook {
     sunDir: [-0.46, 0.78, 0.42], sunColor: "#eaf0ea", sunIntensity: 1.9, sunDisc: 0,
     env: 0.72, hemi: { sky: "#cfdad8", ground: "#77806a", intensity: 4.2 },
     fog: { color: "#b3beb9", near: 18, far: 150 },
-    exposure: 1, contrast: 0.94, sat: 1, tint: [0.975, 1.005, 1], lift: [0.012, 0.015, 0.018], bloom: 0.12, vignette: 0.16,
+    exposure: 1, contrast: 0.94, sat: 0.9, tint: [0.975, 1.005, 1], lift: [0.012, 0.015, 0.018], bloom: 0.12, vignette: 0.16,
   };
 }
 
