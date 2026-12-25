@@ -109,7 +109,7 @@ function Week({ days, by, today, acts, openDay, blank, over, carried, accounts }
   return (
     <div className={css.week}>{days.map((d) => { const list = by.get(d) ?? [], most = list.length > WEEK_MOST ? WEEK_MOST - 1 : WEEK_MOST, past = d < today, can = acts.edit && !past; return (
       <section key={d} data-day={d} className={css.col} data-today={d === today || undefined} data-past={past || undefined} data-over={(over === d && !past) || undefined} onClick={can ? (e) => { if (e.target === e.currentTarget) openDay(d); } : undefined}>
-        <header><h2>{niceDay(d, today)}{d === today && <span className="sr">, today</span>}</h2>{can && <Add day={d} openDay={openDay} />}</header>
+        <header><h2>{niceDay(d, today).split(" ").map((w, n) => <span key={n} data-part={n}>{n ? " " : ""}{w}</span>)}{d === today && <span className="sr">, today</span>}</h2>{can && <Add day={d} openDay={openDay} />}</header>
         {over === d && carried && !past && <Times day={d} item={carried} accounts={accounts} now={acts.now} />}
         {list.slice(0, most).map((i) => <Card key={i.key} item={i} look="card" acts={acts} />)}
         {list.length > most && <Button bare small onClick={() => openDay(d)}>+{list.length - most} more</Button>}

@@ -10,7 +10,7 @@
 .card[data-is="plan"] { background: var(--bg); border-color: var(--line); }
 .ctop { display: flex; gap: 9px; align-items: center; min-height: 40px; }
 .ctop > div { display: grid; min-width: 0; font-size: 14px; line-height: 1.3; }
-.ctop > div:not([data-long]) > span:not(.warn) { white-space: nowrap; }
+.ctop > div:not([data-long]) > span:not(.warn):not(.bad) { white-space: nowrap; }
 .ctop b, .rtime b { font-weight: 600; font-size: 15px; }
 .pic { flex: none; width: 26px; }
 .pic > span { display: block; border-radius: 5px; aspect-ratio: 9 / 16; }
@@ -28,7 +28,8 @@
 .card .marks { gap: 6px 4px; }
 .byhand { font-size: 14px; line-height: 1.3; color: var(--dim); }
 .hand { position: relative; z-index: 1; justify-self: start; }
-.card .hand { justify-self: stretch; padding-inline: 6px; gap: 6px; }
+.card .hand { justify-self: stretch; height: auto; min-height: 36px; padding: 6px; gap: 6px; white-space: normal; line-height: 1.25; }
+.card .hand > svg { display: none; }
 .more { position: absolute; top: 4px; right: 4px; z-index: 1; }
 @media (hover: hover) { .card .more, .line .more { opacity: 0; } .card:hover .more, .line:hover .more, .more:focus-within, .more:has([aria-expanded="true"]) { opacity: 1; } }
 [data-lifted] { opacity: .35; }
@@ -130,6 +131,8 @@ button.none { flex: 1; display: flex; align-items: flex-start; }
 .ready small { color: var(--dim); }
 .ready svg { width: 18px; height: 18px; flex: none; color: var(--dim); }
 .ready { margin: 8px 0 6px; }
+/* Seven narrow columns (a tablet on its side): the month is said above, and the words go under the picture. */
+@media (max-width: 1239px) { .col h2 > [data-part="2"] { display: none; } .card .ctop { flex-wrap: wrap; gap: 6px 9px; } }
 @media (max-width: 860px) {
   .strip { top: calc(52px + env(safe-area-inset-top)); margin: 0 -16px; padding: 2px 10px 6px; }
   .list section { scroll-margin-top: calc(152px + env(safe-area-inset-top)); }
