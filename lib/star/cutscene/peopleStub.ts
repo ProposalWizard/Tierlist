@@ -392,9 +392,11 @@ class StubActor implements CutsceneActor {
     const axF = new this.T.Vector3(0, 1, 0).cross(fwd).normalize();
     for (const b of ["Spine02", "Spine01", "Spine"]) {
       if (!B[b]) continue;
-      if (rad) rotateBoneWorld(this.T, B[b], new this.T.Quaternion().setFromAxisAngle(axF, rad / 3));
-      if (side) rotateBoneWorld(this.T, B[b], new this.T.Quaternion().setFromAxisAngle(fwd, side / 3));
+      if (rad) rotateBoneWorld(this.T, B[b], new this.T.Quaternion().setFromAxisAngle(axF, rad / 3), false);
+      if (side) rotateBoneWorld(this.T, B[b], new this.T.Quaternion().setFromAxisAngle(fwd, side / 3), false);
     }
+    // everything above the hips brought up to date once, after the turns (Spine02 is the lowest of the three)
+    (B.Spine02 ?? B.Spine01 ?? B.Spine)?.updateMatrixWorld(true);
   }
 
   plantFeet(w: number) {

@@ -242,14 +242,15 @@ export function liveArms(a: CutsceneActor, c: PoseCtx, amount = 1) {
   for (const [S, sg] of [["Left", 1], ["Right", -1]] as const) {
     const s0 = sd + (sg > 0 ? 0.11 : 0.53);
     const sh = a.bone(`${S}Shoulder`), up = a.bone(`${S}Arm`), lo = a.bone(`${S}ForeArm`), ha = a.bone(`${S}Hand`);
-    if (sh) rotateBoneWorld(T, sh, new T.Quaternion().setFromAxisAngle(fwd, sg * breath * 0.8 * d2r * amount));
+    if (sh) rotateBoneWorld(T, sh, new T.Quaternion().setFromAxisAngle(fwd, sg * breath * 0.8 * d2r * amount), false);
     // swing forward/back about his left-right line, and a little out from the side
     if (up) {
-      rotateBoneWorld(T, up, new T.Quaternion().setFromAxisAngle(left, wander(t, s0) * 3.2 * d2r * amount));
-      rotateBoneWorld(T, up, new T.Quaternion().setFromAxisAngle(fwd, sg * (0.5 + 0.5 * wander(t, s0 + 1)) * 1.4 * d2r * amount));
+      rotateBoneWorld(T, up, new T.Quaternion().setFromAxisAngle(left, wander(t, s0) * 3.2 * d2r * amount), false);
+      rotateBoneWorld(T, up, new T.Quaternion().setFromAxisAngle(fwd, sg * (0.5 + 0.5 * wander(t, s0 + 1)) * 1.4 * d2r * amount), false);
     }
-    if (lo) rotateBoneWorld(T, lo, new T.Quaternion().setFromAxisAngle(left, wander(t - 0.15, s0) * 4.0 * d2r * amount));
-    if (ha) rotateBoneWorld(T, ha, new T.Quaternion().setFromAxisAngle(left, wander(t - 0.3, s0) * 5.0 * d2r * amount));
+    if (lo) rotateBoneWorld(T, lo, new T.Quaternion().setFromAxisAngle(left, wander(t - 0.15, s0) * 4.0 * d2r * amount), false);
+    if (ha) rotateBoneWorld(T, ha, new T.Quaternion().setFromAxisAngle(left, wander(t - 0.3, s0) * 5.0 * d2r * amount), false);
+    (sh ?? up ?? lo ?? ha)?.updateMatrixWorld(true); // the arm brought up to date once, after its five turns
   }
 }
 
