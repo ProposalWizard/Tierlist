@@ -174,7 +174,7 @@ function concreteCanvas(): HTMLCanvasElement {
   return c;
 }
 
-export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any }, o: { colours?: ArenaColours; skip?: ("N" | "S" | "W" | "E")[]; merge?: (gs: any[], useGroups?: boolean) => any; /** Seen from the match's playing camera (PLAY_VIEW). */ play?: boolean } = {}): Arena {
+export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any }, o: { colours?: ArenaColours; looseGoal?: boolean; skip?: ("N" | "S" | "W" | "E")[]; merge?: (gs: any[], useGroups?: boolean) => any; /** Seen from the match's playing camera (PLAY_VIEW). */ play?: boolean } = {}): Arena {
   const play = !!o.play;
   const G = new T.Group();
   G.name = "h-arena";
@@ -605,6 +605,8 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
     if (end) { g.rotation.y = Math.PI; g.position.z = L; }
     // the match's one fixed goal scale (style3d/match2dCam.ts MATCH_SCALES), about the middle of its line
     if (arenaGoalScale !== 1) g.scale.setScalar(arenaGoalScale);
+    // a goal that changes size while it is played (play3d/tricks.ts, one test page): kept out of the merge below
+    if (o.looseGoal && !end) { g.name = "h-goal-near"; g.traverse((x: any) => { x.userData.dynamic = true; }); }
     G.add(g);
     nets.push({ geo: back, base: Float32Array.from(back.attributes.position.array), hit: { x: 0, y: 1, amp: 0, v: 0 }, end });
   }
