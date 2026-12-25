@@ -5840,13 +5840,13 @@
     {
      "id": "X41",
      "name": "Three weeks of game work is not live",
-     "what": "1,131 changes on the Harry branch have not reached players.",
+     "what": "110 changes to the game since 2 December have not reached players.",
      "state": "unknown",
-     "check": "Pick: play it for 20 minutes on your phone, then release it in one go.",
+     "check": "Pick: release it in one go, then play it for 20 minutes on your phone. The old version can be put back if something is wrong.",
      "said": "Found 24 Dec 2026 while checking N to Z.",
      "good": "",
-     "bad": "1,131 changes on the Harry branch have not reached players.",
-     "first": "Pick: play it for 20 minutes on your phone, then release it in one go."
+     "bad": "110 changes to the game since 2 December have not reached players.",
+     "first": "Pick: release it in one go, then play it for 20 minutes on your phone. The old version can be put back if something is wrong."
     },
     {
      "id": "X42",
@@ -5862,7 +5862,7 @@
     {
      "id": "X43",
      "name": "Fourteen old tests fail",
-     "what": "All failed before this round too. None broke today.",
+     "what": "All of them failed before this round too.",
      "state": "unknown",
      "check": "Next on my list. Nothing players see.",
      "said": "Found 24 Dec 2026 while checking N to Z.",
@@ -5880,6 +5880,17 @@
      "good": "",
      "bad": "Glasses touch 3 of the 17 heads, and headphones touch 1. Small, and there since 3 December.",
      "first": "Next: move them a few millimetres."
+    },
+    {
+     "id": "X45",
+     "name": "The first download was too big",
+     "what": "3D people code had slipped into the career's first screen, so every phone downloaded it before the game could start. It also blocked every release.",
+     "state": "unknown",
+     "check": "Taken out.",
+     "said": "Found 25 Dec 2026 while unblocking the release.",
+     "good": "",
+     "bad": "3D people code had slipped into the career's first screen, so every phone downloaded it before the game could start. It also blocked every release.",
+     "first": "Taken out."
     }
    ],
    "key": "X"

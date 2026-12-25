@@ -328,8 +328,8 @@ Z22|P|Not for launch.
 Z23|P|Good quick mode for later. The data is ready.
 Z24|P|Old tierlist side. Not now.
 X39|R|Shows a saved copy after 4 seconds. Fixed.
-X40|R|Deleted on your yes. The release check passes now.
-X41|C|Pick: play it for 20 minutes on your phone, then release it in one go.
+X40|R|Deleted on your yes.
+X41|C|Pick: release it in one go, then play it for 20 minutes on your phone. The old version can be put back if something is wrong.
 X42|S|One iPhone and one cheap Android, ten minutes each.
 X43|F|Next on my list. Nothing players see.
 R10|C|Pick: at each renewal the club offers the normal wage for its league.
@@ -339,3 +339,4 @@ O48|C|I took the names out, as selling them is a legal risk. Pick: keep them out
 Q12|F|Next: start the count at the end of the season.
 P18|F|Next: use the real rule, as the North and South leagues already do.
 X44|F|Next: move them a few millimetres.
+X45|R|Taken out. The first download is 1,377 KB, down from 1,455 KB. The limit is 1,400 KB.
