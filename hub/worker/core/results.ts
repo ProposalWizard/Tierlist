@@ -9,6 +9,7 @@ import { NO_AGES, NO_NUMBERS } from "./posts";
 import { each, postViews, videoCards } from "./views";
 import { addDays } from "../../shared/time";
 import { choicesOf } from "./settings";
+import { knownSwipe, lookSoon } from "./swipes";
 import { label, nextNum, pushStage } from "./videos";
 
 const DAY = 86_400_000;
@@ -129,9 +130,9 @@ export const resultRules = {
     }
     for (const p of a.pages) { if (c.t.docs.first("videoId IS NULL AND title=?", p.title)) continue; c.t.docs.insert({ id: newId("d"), videoId: null, kind: "page", title: p.title, body: p.body, rev: 1, by, via: "system", at: c.now, changedBy: by, changedVia: "system", changedAt: c.now, archivedAt: null }); added.pages++; }
     for (const s of a.swipes) {
-      if (c.t.swipes.first("url=?", s.url)) continue; const id = newId("w"), u = new URL(s.url);
+      if (knownSwipe(c, s.url)) continue; const id = newId("w"), u = new URL(s.url);
       c.t.swipes.insert({ id, url: s.url, platform: /tiktok/.test(u.hostname) ? "tiktok" : /youtu/.test(u.hostname) ? "youtube" : /instagram/.test(u.hostname) ? "instagram" : /facebook|fb\./.test(u.hostname) ? "facebook_page" : /(^|\.)x\.com|twitter/.test(u.hostname) ? "x" : "web", title: s.title, author: s.author ?? null, authorUrl: null, externalId: idFromLink(s.url), thumbId: null, thumbUrl: null, fileId: null, sheetId: null, note: s.note ?? null, tags: s.tags ?? null, kind: null, hook: s.hook ?? null, seconds: s.seconds ?? null, views: s.views ?? null, state: s.read ? "read" : "new", stateNote: null, read: s.read ?? null, readBy: s.read ? by : null, readAt: s.read ? c.now : null, by, via: "system", at: c.now, archivedAt: null });
-      c.job("swipe.look", id, c.now + added.swipes * 1500, { keepTitle: true }); added.swipes++;
+      lookSoon(c, id); added.swipes++;
     }
     for (const p of a.published) {
       const acc = c.t.accounts.first("lower(name)=lower(?)", p.account); if (!acc) continue; const ext = idFromLink(p.link); if (c.t.published.first("accountId=? AND (link=? OR externalId=?)", acc.id, p.link, ext)) continue;

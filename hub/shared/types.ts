@@ -45,6 +45,7 @@ export interface Swipe {
   thumbId: string | null; thumbUrl: string | null; fileId: string | null; sheetId: string | null; note: string | null; tags: string[] | null; kind: Kind | null; hook: string | null;
   seconds: number | null; views: number | null; state: "new" | "read" | "failed"; stateNote: string | null; read: SwipeRead | null; readBy: string | null; readAt: number | null;
   by: string; via: Via; at: number; archivedAt: number | null;
+  /** The same post had two cards: this one was folded into that one. */ joinedTo?: string | null; /** Waiting to be looked up since, or again at. */ lookAt?: number | null; lookTries?: number | null; /** When its link was last looked up. */ lookedAt?: number | null; /** While the title is only the hub's guess: the line in the activity log that says it too. */ titleGuess?: number | null;
 }
 export interface Note {
   id: string; videoId: string; versionId: string; atS: number | null; toS: number | null; x: number | null; y: number | null; drawing: unknown | null;
@@ -89,7 +90,7 @@ export interface Detail { publishedId: string; kind: "retention" | "traffic" | "
 export interface Comment { id: string; publishedId: string; externalId: string; author: string; text: string; likes: number; at: number; replies: number; replied: boolean; hiddenAt: number | null }
 
 /** A saved example with its links ready to show. */
-export interface SwipeView extends Swipe { thumb: string | null; file: { url: string; type: string; name: string; download: string } | null; sheet: string | null; usedIn: { id: string; code: string; title: string }[] }
+export interface SwipeView extends Swipe { /** Its title and picture are being fetched right now. */ looking: boolean; thumb: string | null; file: { url: string; type: string; name: string; download: string } | null; sheet: string | null; usedIn: { id: string; code: string; title: string }[] }
 
 export interface Partner { id: string; name: string; platform: string | null; link: string | null; followers: number | null; idea: string | null; state: "idea" | "asked" | "talking" | "yes" | "no"; who: string | null; by: string; via: Via; at: number; changedAt: number; archivedAt: number | null }
 export interface Read { id: string; kind: "week" | "note"; title: string; body: string; data: unknown | null; fromDay: string | null; toDay: string | null; by: string; via: Via; label: string | null; at: number }

@@ -87,5 +87,16 @@ ALTER TABLE notes ADD COLUMN page INTEGER;
 /* video lane: whose chat or bot wrote a page, for its history */
 ALTER TABLE docs ADD COLUMN changedLabel TEXT;
 ALTER TABLE docRevs ADD COLUMN label TEXT;
+/* swipe file: every link that leads to one example (short ones too), where a joined example went, when its link is next looked up (lookAt),
+   when that last happened, and the line in the activity log that still holds the hub's own guess at its title */
+CREATE TABLE swipeLinks (link TEXT PRIMARY KEY, swipeId TEXT NOT NULL) WITHOUT ROWID;
+CREATE INDEX swipes_post ON swipes (platform, externalId);
+CREATE INDEX videoSwipes_swipe ON videoSwipes (swipeId);
+ALTER TABLE swipes ADD COLUMN joinedTo TEXT;
+ALTER TABLE swipes ADD COLUMN lookAt INTEGER;
+ALTER TABLE swipes ADD COLUMN lookTries INTEGER;
+ALTER TABLE swipes ADD COLUMN lookedAt INTEGER;
+ALTER TABLE swipes ADD COLUMN titleGuess INTEGER;
+CREATE INDEX swipes_look ON swipes (lookAt) WHERE lookAt IS NOT NULL;
 `,
 ];
