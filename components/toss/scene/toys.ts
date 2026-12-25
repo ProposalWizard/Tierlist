@@ -8,7 +8,7 @@ import { BIN, type Bin, GNOME, type Gnome, GOAL, type Goal, type Hung, type Mowe
 import type { ToyBody } from "../../../lib/toss/toybody";
 import type { Frame } from "../../../lib/toss/shapes";
 import type { Cloth } from "../../../lib/toss/cloth";
-import type { Level, Toy } from "../../../lib/toss/types";
+import type { Toy, ToyKind, ToyOf } from "../../../lib/toss/types";
 import { FILM, LIGHT, OUT } from "./glsl";
 import type { Uniforms } from "./materials";
 
@@ -16,44 +16,56 @@ export type Pose = number[];
 /** Things on this layer throw a live shadow. */
 export const SHADOW_LAYER = 1;
 
-export interface Kit { get(name: string): T.BufferGeometry[]; mat(kind: string): T.Material; kinds(name: string): string[]; /** A shader of a toy's own, made once and kept (a phone must never build one mid-game). */ own(name: string, make: () => T.ShaderMaterial): T.ShaderMaterial; u: Uniforms; pics: Record<string, T.Texture> }
+export interface Kit { has(name: string): boolean; get(name: string): T.BufferGeometry[]; mat(kind: string): T.Material; kinds(name: string): string[]; /** A shader of a toy's own, made once and kept (a phone must never build one mid-game). */ own(name: string, make: () => T.ShaderMaterial): T.ShaderMaterial; u: Uniforms; pics: Record<string, T.Texture> }
 
 /** Give a made shape the two extra colours every surface shader reads: how open it is, and its own colour. */
 export function dress(g: T.BufferGeometry, tint: [number, number, number], open = 1): T.BufferGeometry {
   const n = g.getAttribute("position").count, a = new Float32Array(n * 4), b = new Float32Array(n * 4); for (let i = 0; i < n; i++) { a.set([open, open, open, 1], i * 4); b.set([tint[0] / 1.6, tint[1] / 1.6, tint[2] / 1.6, 0], i * 4); }
   g.setAttribute("color", new T.BufferAttribute(a, 4)); g.setAttribute("color_1", new T.BufferAttribute(b, 4)); const u = g.getAttribute("uv"); if (u) for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) / 16, u.getY(i) / 16); return g;
 }
-const shadowy = <O extends T.Object3D>(o: O): O => { o.traverse((c) => c.layers.enable(SHADOW_LAYER)); return o; };
-function part(kit: Kit, name: string): T.Group { const g = new T.Group(); kit.get(name).forEach((geo, i) => { const m = new T.Mesh(geo, kit.mat(kit.kinds(name)[i])); (geo.userData.at as T.Matrix4 | undefined) && m.applyMatrix4(geo.userData.at); g.add(m); }); return shadowy(g); }
-const pipe = (a: T.Vector3, b: T.Vector3, r: number, kit: Kit, tint: [number, number, number], seg = 12) => { const d = b.clone().sub(a), g = dress(new T.CylinderGeometry(r, r, d.length(), seg, 1, true), tint); const m = new T.Mesh(g, kit.mat("plain")); m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()); return shadowy(m); };
+export const shadowy = <O extends T.Object3D>(o: O): O => { o.traverse((c) => c.layers.enable(SHADOW_LAYER)); return o; };
+export function part(kit: Kit, name: string): T.Group { const g = new T.Group(); kit.get(name).forEach((geo, i) => { const m = new T.Mesh(geo, kit.mat(kit.kinds(name)[i])); (geo.userData.at as T.Matrix4 | undefined) && m.applyMatrix4(geo.userData.at); g.add(m); }); return shadowy(g); }
+export const pipe = (a: T.Vector3, b: T.Vector3, r: number, kit: Kit, tint: [number, number, number], seg = 12) => { const d = b.clone().sub(a), g = dress(new T.CylinderGeometry(r, r, d.length(), seg, 1, true), tint); const m = new T.Mesh(g, kit.mat("plain")); m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()); return shadowy(m); };
 
-const frameOut = (f: Frame, out: Pose) => { out.push(f.p.x, f.p.y, f.p.z, ...f.m); };
+export const frameOut = (f: Frame, out: Pose) => { out.push(f.p.x, f.p.y, f.p.z, ...f.m); };
 const M = new T.Matrix4();
-function frameIn(o: T.Object3D, p: Pose, i: number) { M.set(p[i + 3], p[i + 4], p[i + 5], p[i], p[i + 6], p[i + 7], p[i + 8], p[i + 1], p[i + 9], p[i + 10], p[i + 11], p[i + 2], 0, 0, 0, 1); o.matrix.copy(M); o.matrixWorldNeedsUpdate = true; }
+export function frameIn(o: T.Object3D, p: Pose, i: number) { M.set(p[i + 3], p[i + 4], p[i + 5], p[i], p[i + 6], p[i + 7], p[i + 8], p[i + 1], p[i + 9], p[i + 10], p[i + 11], p[i + 2], 0, 0, 0, 1); o.matrix.copy(M); o.matrixWorldNeedsUpdate = true; }
 
 const QA = new T.Quaternion(), QB = new T.Quaternion(), ONE = new T.Vector3(1, 1, 1), PA = new T.Vector3(), PB = new T.Vector3(), SA = new T.Vector3();
 /** A frame (place and turn) part of the way to another. */
-function turned(a: Pose, b: Pose, k: number, out: Pose = []): Pose {
+export function turned(a: Pose, b: Pose, k: number, out: Pose = []): Pose {
   const m = (p: Pose, at: T.Vector3, q: T.Quaternion) => M.set(p[3], p[4], p[5], p[0], p[6], p[7], p[8], p[1], p[9], p[10], p[11], p[2], 0, 0, 0, 1).decompose(at, q, SA);
   m(a, PA, QA); m(b, PB, QB); QA.slerp(QB, k); PA.lerp(PB, k); M.compose(PA, QA, ONE); const e = M.elements; out[0] = PA.x; out[1] = PA.y; out[2] = PA.z; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) out[3 + r * 3 + c] = e[c * 4 + r]; return out;
 }
 
+export type Round = [number, number, number, number];
 export abstract class View {
   readonly group = new T.Group();
+  /** Balls (x, y, z, radius) that hold everything of this toy that throws a live shadow, wherever it goes. */
+  size: Round[] = [];
+  /** The dark round its foot (x, z, radius, height), and what grass does not grow under (x, z, radius). */
+  foot: Round | null = null; stand: [number, number, number] | null = null;
   constructor(readonly id: string) {}
+  /** Where the foot is now, for things that walk or fall over. */
+  footNow(_p: Pose): Round | null { return this.foot; }
   /** Write down where everything is. */
   read(_b: ToyBody): Pose { return []; }
   /** Put it there. */
   show(_p: Pose, _t: number): void {}
   /** Part of the way from one pose to another. Turning things turn, they do not squash. */
   between(a: Pose, b: Pose, k: number, out: Pose = []): Pose { for (let i = 0; i < b.length; i++) out[i] = a[i] + (b[i] - a[i]) * k; return out; }
+  /** For a toy that runs: which of the world's loops, how loud, and where it is. */
+  noise(_p: Pose): { loop: string; k: number; at: { x: number; y: number; z: number } } | null { return null; }
+  /** For a toy a ball can ride on: a spot on it to a place in the world, and back. */
+  place(_p: Pose, l: { x: number; y: number; z: number }): { x: number; y: number; z: number } { return l; }
+  local(_p: Pose, w: { x: number; y: number; z: number }): { x: number; y: number; z: number } { return w; }
   /** A splash or a knock at time t (seconds of the kick). */
   splash(_t: number, _x: number, _z: number, _k: number): void {}
   dispose() { this.group.traverse((o) => { const m = o as T.Mesh; if (m.userData.own) m.geometry.dispose(); }); }
 }
 
 /** Dark water with the evening in it; rings when something drops in. */
-function water(kit: Kit, r: number): T.Mesh {
+export function water(kit: Kit, r: number): T.Mesh {
   const m = kit.own("water", () => new T.ShaderMaterial({ uniforms: { ...kit.u, uDrop: { value: new T.Vector4(0, 0, -9, 0) }, uNow: { value: 0 } }, vertexShader: `varying vec3 vP; varying vec2 vQ; void main() { vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vQ = position.xz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: `${LIGHT}${FILM} varying vec3 vP; varying vec2 vQ; uniform vec4 uDrop; uniform float uNow;
 void main() { vec3 v = normalize(uEye - vP); float a = uNow - uDrop.z, d = length(vQ - uDrop.xy), w = uDrop.w * exp(-a * 1.7) * step(0., a) * smoothstep(a * 1.6 + .05, a * 1.6 - .1, d); vec2 g = normalize(vQ - uDrop.xy + 1e-5) * cos(d * 70. - a * 34.) * w * .5; g += .012 * vec2(sin(vQ.x * 40. + uTime * 1.3), cos(vQ.y * 37. - uTime)); vec3 n = normalize(vec3(-g.x, 1., -g.y));
@@ -63,7 +75,7 @@ void main() { vec3 v = normalize(uEye - vP); float a = uNow - uDrop.z, d = lengt
 
 class PotView extends View {
   private w: T.Mesh | null = null;
-  constructor(kit: Kit, t: Extract<Toy, { kind: "barrel" | "bucket" }>) { super(t.id); const s = POT[t.kind]; this.group.add(part(kit, t.kind)); this.w = water(kit, s.foot + (s.top - s.foot) * (s.water / s.h) - 0.002); this.w.position.y = s.water; this.group.add(this.w); this.group.position.set(...t.at); this.group.rotation.y = hash(t.id + t.at[0]) * 6.28; }
+  constructor(kit: Kit, t: (ToyOf<"barrel"> & { kind: "barrel" }) | (ToyOf<"bucket"> & { kind: "bucket" })) { super(t.id); const s = POT[t.kind]; this.group.add(part(kit, t.kind)); this.w = water(kit, s.foot + (s.top - s.foot) * (s.water / s.h) - 0.002); this.w.position.y = s.water; this.group.add(this.w); this.group.position.set(...t.at); this.group.rotation.y = hash(t.id + t.at[0]) * 6.28; }
   show(_p: Pose, t: number) { (this.w!.material as T.ShaderMaterial).uniforms.uNow.value = t; }
   splash(t: number, x: number, z: number, k: number) { const c = Math.cos(this.group.rotation.y), s = Math.sin(this.group.rotation.y), dx = x - this.group.position.x, dz = z - this.group.position.z; (this.w!.material as T.ShaderMaterial).uniforms.uDrop.value.set(dx * c - dz * s, dx * s + dz * c, t, k); }
 }
@@ -75,7 +87,7 @@ const BLUE: [number, number, number] = [0.022, 0.085, 0.21];
 
 class BinView extends View {
   private lid: T.Group;
-  constructor(kit: Kit, t: Extract<Toy, { kind: "bin" }>) { super(t.id); const dye = (g: T.Group) => (t.colour === "blue" ? recoloured(g, BLUE) : g), b = dye(part(kit, "bin.body")); b.position.set(...t.at); b.rotation.y = (t.yaw * Math.PI) / 180; this.lid = dye(part(kit, "bin.lid")); this.lid.matrixAutoUpdate = false; this.group.add(b, this.lid); }
+  constructor(kit: Kit, t: ToyOf<"bin">) { super(t.id); const dye = (g: T.Group) => (t.colour === "blue" ? recoloured(g, BLUE) : g), b = dye(part(kit, "bin.body")); b.position.set(...t.at); b.rotation.y = (t.yaw * Math.PI) / 180; this.lid = dye(part(kit, "bin.lid")); this.lid.matrixAutoUpdate = false; this.group.add(b, this.lid); }
   between(a: Pose, b: Pose, k: number, out?: Pose) { return turned(a, b, k, out); }
   read(b: ToyBody) { const o: Pose = []; frameOut((b as Bin).lid, o); return o; }
   show(p: Pose) { frameIn(this.lid, p, 0); }
@@ -83,16 +95,17 @@ class BinView extends View {
 
 class GnomeView extends View {
   private g = new T.Group();
-  constructor(kit: Kit, t: Extract<Toy, { kind: "gnome" }>) { super(t.id); const b = part(kit, "gnome"); b.position.y = -GNOME.com; this.g.add(b); this.g.matrixAutoUpdate = false; this.group.add(this.g); }
+  constructor(kit: Kit, t: ToyOf<"gnome">) { super(t.id); const b = part(kit, "gnome"); b.position.y = -GNOME.com; this.g.add(b); this.g.matrixAutoUpdate = false; this.group.add(this.g); }
   between(a: Pose, b: Pose, k: number, out?: Pose) { return turned(a, b, k, out); }
   read(b: ToyBody) { const o: Pose = []; frameOut((b as Gnome).f, o); return o; }
   show(p: Pose) { frameIn(this.g, p, 0); }
+  footNow(p: Pose): Round { return [p[0], p[2], this.foot![2], 0.12 + p[1] * 1.5]; }
 }
 
 const UP = new T.Vector3(0, 1, 0), A = new T.Vector3(), B = new T.Vector3();
 class TyreView extends View {
   private tyre: T.Group; private rope: T.Group; private knots: T.Group; private top: T.Vector3;
-  constructor(kit: Kit, t: Extract<Toy, { kind: "tyre" }>) {
+  constructor(kit: Kit, t: ToyOf<"tyre">) {
     super(t.id); this.tyre = part(kit, "tyre"); this.tyre.matrixAutoUpdate = false; this.rope = part(kit, "rope"); this.top = new T.Vector3(...t.at); this.knots = part(kit, "knot"); this.knots.position.set(t.at[0], t.at[1] - 0.035, t.at[2]); this.knots.rotation.set(0, 0, Math.PI / 2 - 0.2); this.knots.scale.setScalar(1);
     this.group.add(this.tyre, this.rope, this.knots);
   }
@@ -105,7 +118,7 @@ class TyreView extends View {
 
 class TrampView extends View {
   private u: { value: T.Vector4 };
-  constructor(kit: Kit, t: Extract<Toy, { kind: "trampoline" }>) {
+  constructor(kit: Kit, t: ToyOf<"trampoline">) {
     super(t.id); this.group.position.set(...t.at); this.group.add(part(kit, "trampoline")); this.u = { value: new T.Vector4(0, 0, 0, t.r) };
     const g = new T.CircleGeometry(t.r, 64, 0, 6.2832), rings = 14, P: number[] = [], I: number[] = []; for (let i = 0; i <= rings; i++) for (let j = 0; j < 64; j++) { const r = (i / rings) * t.r, a = (j / 64) * 6.28318; P.push(Math.cos(a) * r, 0, Math.sin(a) * r); if (i < rings) { const q = i * 64 + j, w = i * 64 + ((j + 1) % 64); I.push(q, w, q + 64, w, w + 64, q + 64); } } g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g.deleteAttribute("normal"); g.deleteAttribute("uv");
     const m = kit.own("mat", () => new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...kit.u, uDip: { value: null } }, vertexShader: `uniform vec4 uDip; varying vec3 vP, vN; varying vec2 vQ;
@@ -123,9 +136,10 @@ void main() { vec3 p = position; float e = .02, a = drop(p.xz); p.y = -a - .012 
 
 class MowerView extends View {
   private g = new T.Group(); private wheels: T.Object3D[] = [];
-  constructor(kit: Kit, t: Extract<Toy, { kind: "mower" }>) { super(t.id); this.g.add(part(kit, "mower"), part(kit, "mower.grass")); const d = Math.atan2(t.to[0] - t.from[0], t.to[2] - t.from[2]); this.g.rotation.y = d; this.group.add(this.g); }
+  constructor(kit: Kit, t: ToyOf<"mower">) { super(t.id); this.g.add(part(kit, "mower"), part(kit, "mower.grass")); const d = Math.atan2(t.to[0] - t.from[0], t.to[2] - t.from[2]); this.g.rotation.y = d; this.group.add(this.g); }
   read(b: ToyBody) { const m = b as Mower; return [m.f.p.x, m.f.p.y, m.f.p.z, m.way]; }
   show(p: Pose, t: number) { this.g.position.set(p[0], p[1] + 0.002 * Math.sin(t * 60), p[2]); }
+  footNow(p: Pose): Round { return [p[0], p[2], this.foot![2], this.foot![3]]; }
 }
 
 // ------------------------------------------------------------ cloth
@@ -167,7 +181,7 @@ void main() { vec3 n = normalize(vN), v = normalize(uEye - vP); if (dot(n, v) < 
 }
 class WashView extends View {
   private skins: { s: Skin; n: number }[] = [];
-  constructor(kit: Kit, t: Extract<Toy, { kind: "washing" }>, body: Washing) {
+  constructor(kit: Kit, t: ToyOf<"washing">, body: Washing) {
     super(t.id); const mat = clothMat(kit), a = new T.Vector3(...t.from), b = new T.Vector3(...t.to), ang = Math.atan2(b.x - a.x, b.z - a.z) + Math.PI / 2;
     for (const p of [a, b]) { const post = part(kit, "post"); post.position.set(p.x, 0, p.z); post.rotation.y = ang + Math.PI / 2; this.group.add(post); }
     const pts: T.Vector3[] = []; for (let i = 0; i <= 24; i++) { const k = i / 24; pts.push(new T.Vector3(a.x + (b.x - a.x) * k, body.line(k), a.z + (b.z - a.z) * k)); } const line = new T.Mesh(dress(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 40, 0.0042, 5), [0.5, 0.62, 0.5]), kit.mat("plain")); line.userData.own = false; this.group.add(shadowy(line));
@@ -184,7 +198,7 @@ class WashView extends View {
 
 class GoalView extends View {
   private skin: Skin;
-  constructor(kit: Kit, t: Extract<Toy, { kind: "goal" }>, body: Goal) {
+  constructor(kit: Kit, t: ToyOf<"goal">, body: Goal) {
     super(t.id); const g = new T.Group(); g.position.set(...t.at); g.rotation.y = (t.yaw * Math.PI) / 180; this.group.add(g); const x = t.w / 2, h = t.h, d = GOAL.deep, r = GOAL.r, V = (a: number, b: number, c: number) => new T.Vector3(a, b, c), white: [number, number, number] = [0.74, 0.73, 0.70];
     for (const [a, b] of [[V(-x, 0, 0), V(-x, h, 0)], [V(x, 0, 0), V(x, h, 0)], [V(-x, h, 0), V(x, h, 0)], [V(-x, r * 0.6, -d), V(x, r * 0.6, -d)], [V(-x, r * 0.6, 0), V(-x, r * 0.6, -d)], [V(x, r * 0.6, 0), V(x, r * 0.6, -d)]] as const) g.add(pipe(a, b, r, kit, white, 16));
     for (const c of [V(-x, h, 0), V(x, h, 0), V(-x, r * 0.6, -d), V(x, r * 0.6, -d)]) { const s = new T.Mesh(dress(new T.SphereGeometry(r * 1.28, 16, 12), [0.62, 0.14, 0.03]), kit.mat("plain")); s.position.copy(c); g.add(shadowy(s)); }
@@ -205,30 +219,23 @@ void main() { vec2 q = vec2(vUv.x + vUv.y, vUv.x - vUv.y) * .72, w = fwidth(q), 
   show(p: Pose) { this.skin.set(p, 0); }
 }
 
+export type Painters = { [K in ToyKind]?: (kit: Kit, t: ToyOf<K>, body: ToyBody) => View };
+const with_ = <V extends View>(v: V, size: Round[], foot: Round | null = null, stand = true): V => { v.size = size; v.foot = foot; v.stand = foot && stand ? [foot[0], foot[1], foot[2]] : null; return v; };
+const at4 = (p: readonly number[], up: number, r: number): Round => [p[0], p[1] + up, p[2], r];
+/** The toys every world can use. A world's own are in its art file. */
+export const SHARED: Painters = {
+  barrel: (k, t) => pot(k, t), bucket: (k, t) => pot(k, t),
+  bin: (k, t) => { const v = with_(new BinView(k, t), [at4(t.at, 0.8, 0.95)], [t.at[0], t.at[2], BIN.bw + 0.01, BIN.h]); v.stand = [t.at[0], t.at[2], BIN.bw]; return v; },
+  gnome: (k, t) => { const v = with_(new GnomeView(k, t), [at4(t.at, 0.3, 0.7)], [t.at[0], t.at[2], 0.1, 0.5]); v.stand = [t.at[0], t.at[2], 0.08]; return v; },
+  goal: (k, t, b) => with_(new GoalView(k, t, b as Goal), [at4(t.at, 0.4, 0.9)]),
+  washing: (k, t, b) => with_(new WashView(k, t, b as Washing), [[t.from[0], 1, t.from[2], 1.05], [t.to[0], 1, t.to[2], 1.05]]),
+  tyre: (k, t) => with_(new TyreView(k, t), [[t.at[0], t.at[1] - t.rope - 0.4, t.at[2], 0.85], [...t.at, 0.1]]),
+  trampoline: (k, t) => with_(new TrampView(k, t), [at4(t.at, 0.3, t.r + 0.25)], [t.at[0], t.at[2], t.r * 0.72, 0.9], false),
+  mower: (k, t) => with_(new MowerView(k, t), [[t.from[0], 0.3, t.from[2], 0.45], [t.to[0], 0.3, t.to[2], 0.45]], [t.from[0], t.from[2], MOWER.r * 0.95, 0.42], false),
+};
+const pot = (k: Kit, t: ToyOf<"barrel"> & { kind: "barrel" } | ToyOf<"bucket"> & { kind: "bucket" }) => { const s = POT[t.kind], v = with_(new PotView(k, t), [at4(t.at, 0.2, 0.42)], [t.at[0], t.at[2], s.foot + 0.012, s.h]); v.stand = [t.at[0], t.at[2], s.foot]; return v; };
 /** The picture of one toy. */
-export function viewOf(kit: Kit, t: Toy, body: ToyBody): View {
-  switch (t.kind) {
-    case "barrel": case "bucket": return new PotView(kit, t);
-    case "bin": return new BinView(kit, t);
-    case "gnome": return new GnomeView(kit, t);
-    case "goal": return new GoalView(kit, t, body as Goal);
-    case "washing": return new WashView(kit, t, body as Washing);
-    case "tyre": return new TyreView(kit, t);
-    case "trampoline": return new TrampView(kit, t);
-    case "mower": return new MowerView(kit, t);
-  }
-}
-
-/** Round feet of the toys: where the ground goes dark, and where grass does not grow. */
-export function feetOf(l: Level): { block: [number, number, number, number][]; stand: [number, number, number][] } {
-  const block: [number, number, number, number][] = [], stand: [number, number, number][] = [];
-  for (const t of l.toys) {
-    if (t.kind === "barrel" || t.kind === "bucket") { const s = POT[t.kind]; block.push([t.at[0], t.at[2], s.foot + 0.012, s.h]); stand.push([t.at[0], t.at[2], s.foot]); }
-    if (t.kind === "bin") { block.push([t.at[0], t.at[2], BIN.bw + 0.01, BIN.h]); stand.push([t.at[0], t.at[2], BIN.bw]); }
-    if (t.kind === "gnome") { block.push([t.at[0], t.at[2], 0.1, 0.5]); stand.push([t.at[0], t.at[2], 0.08]); }
-    if (t.kind === "mower") block.push([t.from[0], t.from[2], MOWER.r * 0.95, 0.42]);
-    if (t.kind === "trampoline") block.push([t.at[0], t.at[2], t.r * 0.72, 0.9]);
-  }
-  return { block, stand };
+export function viewOf(kit: Kit, t: Toy, body: ToyBody, own: Painters = {}): View {
+  const make = (own[t.kind] ?? SHARED[t.kind]) as ((k: Kit, t: Toy, b: ToyBody) => View) | undefined; if (!make) throw new Error(`nobody knows how to draw a ${t.kind}`); return make(kit, t, body);
 }
 export { washShape, type Cloth };

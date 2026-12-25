@@ -7,9 +7,9 @@ import { Cloth } from "./cloth";
 import { type Collider, collider, type Frame, frame, type Giver, toLocal } from "./shapes";
 import type { Ball, Sim } from "./sim";
 import { ToyBody } from "./toybody";
-import type { Level, P3, Toy } from "./types";
+import type { Level, P3, Toy, ToyKind, ToyOf } from "./types";
 import { axisMat, clamp, copy, cross, DEG, dot, IDENT, type Mat3, matMul, rot, sub, tidy, type V3, v3, yawMat } from "./vec";
-import { windowToy } from "./sets/garden";
+import { SETS } from "./sets";
 import Z_ from "./sizes.json";
 
 const P = (a: P3): V3 => v3(a[0], a[1], a[2]);
@@ -212,7 +212,7 @@ class Tyre extends ToyBody {
   f: Frame; readonly top: V3; readonly L: number; q = [0, 0, 0]; dq = [0, 0, 0]; private base: Mat3; private ax: V3[] = [X, X, X]; private w0: number; private I: number[];
   private static flip = axisMat(X, Math.PI / 2);
   constructor(id: string, at: V3, rope: number, yaw: number, swing?: { deg: number; secs: number; start?: number }) {
-    super(id, "tyre"); this.top = at; this.L = rope + TYRE.out; this.base = yawMat(yaw * DEG); this.f = frame();
+    super(id, "tyre"); this.clock = !!swing; this.top = at; this.L = rope + TYRE.out; this.base = yawMat(yaw * DEG); this.f = frame();
     this.w0 = swing ? (2 * Math.PI) / swing.secs : Math.sqrt(G / this.L);
     if (swing) { const a = swing.deg * DEG, s = (swing.start ?? 0) * 2 * Math.PI; this.q[0] = a * Math.cos(s); this.dq[0] = -a * this.w0 * Math.sin(s); }
     const M = 20; this.I = [M * this.L ** 2, M * this.L ** 2, M * 0.09];
@@ -269,7 +269,7 @@ export const MOWER = Z_.mower;
 class Mower extends ToyBody {
   f: Frame; pot: Pot; dir: V3; private from: V3; private to: V3; private secs: number; private start: number; way = 1;
   constructor(id: string, from: V3, to: V3, secs: number, start: number) {
-    super(id, "mower"); this.from = from; this.to = to; this.secs = secs; this.start = start; const d = sub(to, from), l = Math.hypot(d.x, d.z) || 1; this.dir = v3(d.x / l, 0, d.z / l);
+    super(id, "mower"); this.clock = true; this.deck = null; this.from = from; this.to = to; this.secs = secs; this.start = start; const d = sub(to, from), l = Math.hypot(d.x, d.z) || 1; this.dir = v3(d.x / l, 0, d.z / l);
     this.f = frame({ ...from }, yawMat(Math.atan2(this.dir.x, this.dir.z))); const top = frame({ ...from }, this.f.m); top.v = this.f.v;
     this.pot = new Pot(id, "box", from, top, true);
     this.parts = [...this.pot.parts, collider(this.f, { k: "turned", pts: [0, MOWER.h - 0.01, 0.2, MOWER.h - 0.02, 0.28, 0.15, MOWER.r, 0.05], th: 0.01 }, id, "body", "plastic")];
@@ -290,21 +290,24 @@ class Mower extends ToyBody {
 const add3 = (a: V3, b: V3) => v3(a.x + b.x, a.y + b.y, a.z + b.z);
 const mul3 = (a: V3, k: number) => v3(a.x * k, a.y * k, a.z * k);
 
+export type Makers = { [K in ToyKind]?: (t: ToyOf<K>, l: Level) => ToyBody };
+/** The toys every world can use. */
+const SHARED: Makers = {
+  barrel: (t) => new Pot(t.id, "barrel", P(t.at)), bucket: (t) => new Pot(t.id, "bucket", P(t.at)),
+  bin: (t) => new Bin(t.id, P(t.at), t.yaw, t.lid === "propped"),
+  gnome: (t) => new Gnome(t.id, P(t.at), t.yaw),
+  goal: (t) => new Goal(t.id, P(t.at), t.yaw, t.w, t.h),
+  washing: (t) => new Washing(t.id, P(t.from), P(t.to), t.items),
+  tyre: (t) => new Tyre(t.id, P(t.at), t.rope, t.yaw, t.swing),
+  trampoline: (t) => new Trampoline(t.id, P(t.at), t.r),
+  mower: (t) => new Mower(t.id, P(t.from), P(t.to), t.secs, t.start ?? 0),
+};
 export function buildToys(l: Level): ToyBody[] {
-  const out = l.toys.map((t: Toy): ToyBody => {
-    switch (t.kind) {
-      case "barrel": case "bucket": return new Pot(t.id, t.kind, P(t.at));
-      case "bin": return new Bin(t.id, P(t.at), t.yaw, t.lid === "propped");
-      case "gnome": return new Gnome(t.id, P(t.at), t.yaw);
-      case "goal": return new Goal(t.id, P(t.at), t.yaw, t.w, t.h);
-      case "washing": return new Washing(t.id, P(t.from), P(t.to), t.items);
-      case "tyre": return new Tyre(t.id, P(t.at), t.rope, t.yaw, t.swing);
-      case "trampoline": return new Trampoline(t.id, P(t.at), t.r);
-      case "mower": return new Mower(t.id, P(t.from), P(t.to), t.secs, t.start ?? 0);
-    }
+  const set = SETS[l.set]!, out = l.toys.map((t: Toy): ToyBody => {
+    const make = (set.toys?.[t.kind] ?? SHARED[t.kind]) as ((t: Toy, l: Level) => ToyBody) | undefined;
+    if (!make) throw new Error(`level ${l.id}: nobody knows how to make a ${t.kind}`); return make(t, l);
   });
-  out.push(windowToy());
-  return out;
+  return [...out, ...(set.always?.(l) ?? [])];
 }
 export { ToyBody };
 export type { Bin, Gnome, Goal, Mower, Pot, Trampoline, Tyre, Washing };

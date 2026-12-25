@@ -1,22 +1,20 @@
 /**
  * MIND THE WINDOW: THE LIGHT, written once and shared by everything on screen.
  *
- * The garden never moves, so its light was worked out properly in Blender (tools/toss/bake.py)
+ * A world never moves, so its light was worked out properly in Blender (tools/toss/bake.py)
  * and is only read here: soft light for every point, and one sheet that says where the sun gets to.
  * Things that move (ball, toys, grass, dust) read the same sheet by following the sun's rays down
  * to the ground, the fence or the house, so a ball in the shed's shadow is as dark as the lawn there.
  *
  * Every shader starts with LIGHT. Units: 1 = what a white thing sends back under the brightest cloud.
  */
-import L from "../../../lib/toss/sets/garden.light.json";
-
-const f = (n: number) => { const s = String(Math.round(n * 1e5) / 1e5); return /[.e]/.test(s) ? s : s + "."; };
-const S = L.sheet, R = L.rects;
+/** A number as a shader wants it. */
+export const f = (n: number) => { const s = String(Math.round(n * 1e5) / 1e5); return /[.e]/.test(s) ? s : s + "."; };
 
 /** How many toys can darken the ground round their feet. */
 export const BLOCKS = 6;
 
-export const LIGHT = /* glsl */ `
+const HEAD = (lmax: number) => /* glsl */ `
 precision highp float;
 precision highp sampler2DShadow;
 uniform vec3 uSunDir, uSunK, uEye, uHaze, uSh[9];
@@ -28,24 +26,11 @@ uniform vec4 uBlock[${BLOCKS}];         // toys' feet: x, z, radius, height
 uniform vec4 uSway;                     // leaves moving in the breeze
 uniform vec4 uFocus;                    // sharp from x to y metres, fully soft at z; w = how much
 uniform float uTime, uMid;
-const float LMAX = ${f(L.lmax)};
+const float LMAX = ${f(lmax)};
 float luma(vec3 c) { return dot(c, vec3(.2126, .7152, .0722)); }
 
-// ---- how much of the sun gets to a place: follow the ray to the first big surface and read the sheet
-float sunAt(vec3 p) {
-  vec3 d = -uSunDir; float tg = p.y / uSunDir.y, tf = d.x > 0. ? (${f(4.13)} - p.x) / d.x : 1e3, th = (${f(6.48)} - p.z) / d.z;
-  float t = max(0., min(tg, min(tf, th))); vec3 q = p + d * t; vec2 px; float row = clamp((q.z - ${f(R.ground[2])}) / ${f(R.ground[3] - R.ground[2])}, .001, .999) * ${f(S.h)};
-  if (th <= t + 1e-4 && th < tg) { if (q.y > 3.15) return 1.; px = vec2(${f(S.gw + S.fw)} + clamp(q.y / 3.2, .003, .997) * ${f(S.hw)}, clamp((q.x - ${f(R.house[0])}) / ${f(R.house[1] - R.house[0])}, .001, .999) * ${f(S.hh)}); }
-  else if (tf <= t + 1e-4 && tf < tg) { if (q.y > 1.87) return 1.; px = vec2(${f(S.gw)} + clamp(q.y / 1.9, .006, .994) * ${f(S.fw)}, row); }
-  else px = vec2(clamp((q.x - ${f(R.ground[0])}) / ${f(R.ground[1] - R.ground[0])}, .001, .999) * ${f(S.gw)}, row);
-  return textureLod(uSheet, vec2(px.x / ${f(S.w)}, 1. - px.y / ${f(S.h)}), 0.).r;
-}
-// ---- spots of light through leaves, always moving a little
-float dapple(vec3 p) {
-  vec2 q = vec2(dot(p, uAcross), dot(p, uAlong));
-  float a = textureLod(uGobo, q * .23 + uSway.xy, 0.).r, b = textureLod(uGobo, q * .11 + uSway.zw + .37, 0.).g;
-  return .13 + 1.12 * smoothstep(.14, .70, a * .62 + b * .62);
-}
+`;
+const TAIL = (panoMax: number) => /* glsl */ `
 // ---- the ball's own shadow, worked out exactly: soft when it is high, sharp when it is low
 float ballSun(vec3 p) { vec3 c = uBall.xyz - p; float t = dot(c, uSunDir); if (t < 0. || uBall.w <= 0.) return 1.; float w = .004 + t * .02; return smoothstep(uBall.w - w, uBall.w + w, length(c - uSunDir * t)); }
 float ballSky(vec3 p, vec3 n) { vec3 c = uBall.xyz - p; float d2 = max(dot(c, c), uBall.w * uBall.w); return 1. - clamp(max(dot(n, c), 0.) / sqrt(d2) * uBall.w * uBall.w / d2, 0., .94); }
@@ -67,11 +52,10 @@ float toySun(vec3 p, vec3 n) {
 }
 // ---- soft light from all round, for things that move
 vec3 allRound(vec3 n) { return max(vec3(0.), uSh[0] * .282095 + (uSh[1] * n.y + uSh[2] * n.z + uSh[3] * n.x) * .488603 + (uSh[4] * n.x * n.y + uSh[5] * n.y * n.z + uSh[7] * n.x * n.z) * 1.092548 + uSh[6] * .315392 * (3. * n.z * n.z - 1.) + uSh[8] * .546274 * (n.x * n.x - n.y * n.y)); }
-vec3 softGround(vec2 g) { vec3 c = textureLod(uGround, vec2(clamp((g.x - ${f(R.ground[0])}) / ${f(R.ground[1] - R.ground[0])}, .004, .996), 1. - clamp((g.y - ${f(R.ground[2])}) / ${f(R.ground[3] - R.ground[2])}, .003, .997)), 0.).rgb; return c * c * LMAX; }
 /** How bright it is here, against the middle of the lawn. */
 float here(vec3 p) { return clamp(mix(luma(softGround(p.xz)) / uMid, 1., clamp(p.y * .4, 0., .8)), .25, 1.25); }
 // ---- what shiny things see
-vec3 mirror(vec3 d, float rough) { vec2 uv = vec2(atan(d.x, -d.z) * .1591549 + .5, .5 + asin(clamp(d.y, -1., 1.)) * .3183099); vec3 c = textureLod(uPano, uv, rough * 5.5).rgb; return c * c * ${f(L.panoMax)}; }
+vec3 mirror(vec3 d, float rough) { vec2 uv = vec2(atan(d.x, -d.z) * .1591549 + .5, .5 + asin(clamp(d.y, -1., 1.)) * .3183099); vec3 c = textureLod(uPano, uv, rough * 5.5).rgb; return c * c * ${f(panoMax)} * skyT(); }
 // ---- everything together. soft: soft light on white; sun: 0..1; shine: how much of the mirror gets out
 vec3 lit(vec3 alb, float rough, vec3 n, vec3 v, vec3 soft, float sun, float shine) {
   float nl = max(dot(n, uSunDir), 0.), nv = max(dot(n, v), .02), a = rough * rough, a2 = a * a, k = a * .5;
@@ -84,6 +68,21 @@ vec3 lit(vec3 alb, float rough, vec3 n, vec3 v, vec3 soft, float sun, float shin
 vec3 air(vec3 c, vec3 p) { vec3 d = p - uEye; float l = length(d); d /= l; float g = max(dot(d, uSunDir), 0.), k = 1. - exp(-l * .0075); return mix(c, uHaze * (.22 + 1.0 * g * g * g * g), k); }
 float blurOf(vec3 p) { float d = distance(p, uEye); return uFocus.w * max(smoothstep(uFocus.y, uFocus.z, d), .55 * (1. - smoothstep(uFocus.x * .55, uFocus.x, d))); }
 `;
+
+/**
+ * The light of the world you are in. Every shader is put together after `useLight`, so it reads
+ * whatever this holds then. A world's own part must say:
+ *   float sunAt(vec3 p)        how much of the sun gets to a place, 0..1
+ *   float dapple(vec3 p)       leaf shadow, or 1.
+ *   vec3 softGround(vec2 g)    the soft light on the ground at x, z
+ *   vec3 skyT()                the sky's colour now against when it was baked (1 if the evening never moves on)
+ *   vec3 lampAt(vec3 p, vec3 n)  light from lamps on things that move; float lampOn(vec3 p): how far the baked lamps are up
+ *   vec3 spill(vec3 p, vec3 n)  light that was not baked, on things that never move (out of a window)
+ */
+/** For a world where the light never changes. */
+export const STEADY = "vec3 skyT() { return vec3(1.); } vec3 lampAt(vec3 p, vec3 n) { return vec3(0.); } vec3 spill(vec3 p, vec3 n) { return vec3(0.); } float lampOn(vec3 p) { return 0.; }\n";
+export let LIGHT = "";
+export function useLight(w: { lmax: number; panoMax: number; glsl: string }) { LIGHT = HEAD(w.lmax) + w.glsl + TAIL(w.panoMax); }
 
 /** Film look: the same curve and grade whether it is drawn through the finishing pass or straight to the screen. */
 export const FILM = /* glsl */ `

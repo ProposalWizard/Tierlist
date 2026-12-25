@@ -1,7 +1,7 @@
 /** Counting the stars, live, from what the ball does. Never looks at anything but events and positions. */
 import type { Ev, Level, Need, Star } from "./types";
 import { forward, type Sim } from "./sim";
-import { GARDEN } from "./sets/garden";
+import { SETS } from "./sets";
 import type { V3 } from "./vec";
 
 export interface Count { done: boolean; dead: boolean; have: number; want: number }
@@ -46,6 +46,7 @@ export class Judge {
     if ("straight" in n) { const bad = this.hits.some((h) => h.bounce && h.toy !== target); return yes(!bad, bad); }
     if ("through" in n) return yes(this.other.some((e) => e.e === "through" && e.toy === n.through && this.beforeIn(e)));
     if ("topple" in n) return yes(this.other.some((e) => e.e === "topple" && e.toy === n.topple));
+    if ("does" in n) return yes(this.other.some((e) => e.e === "does" && e.toy === n.does && e.what === n.what && this.beforeIn(e)));
     if ("shut" in n) return yes(this.in && this.other.some((e) => e.e === "shut" && e.toy === n.shut));
     if ("under" in n) { const s = this.side.get(n.under); return yes(s === "under", !!s && s !== "under"); }
     if ("over" in n) { const s = this.side.get(n.over); return yes(s === "over", !!s && s !== "over"); }
@@ -66,8 +67,8 @@ export class Judge {
   stars(): [boolean, boolean, boolean] { return [this.star(0).done, this.star(1).done, this.star(2).done]; }
 }
 
-/** Where a post stands on the ground (a toy, or the tree). */
+/** Where a post stands on the ground (a toy, or a tree or lamp post of the set). */
 function postOf(id: string, s: Sim): [number, number] | null {
-  if (id === "tree") { const a = GARDEN.tree.at; return [a[0], a[1]]; }
+  const post = SETS[s.level.set]!.posts?.[id]; if (post) return post;
   const t = s.toy(id), c = t?.parts[0]; return c ? [c.f.p.x, c.f.p.z] : null;
 }
