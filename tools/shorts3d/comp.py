@@ -44,7 +44,7 @@ def lufs(a):
 db=lambda x:10**(x/20)
 def sound():
     N=int(DUR*SR);v=load(WD+'/vo.mp3');v*=db(-16-lufs(v));M=np.zeros((N,2),np.float32);n=min(N,len(v));M[:n]+=v[:n]
-    e=np.abs(v).max(1);k=int(.12*SR);e=np.convolve(e,np.ones(k)/k,'same');du=np.zeros(N);du[:n]=np.clip(e[:n]/.05,0,1);k=int(.3*SR);du=np.convolve(du,np.ones(k)/k,'same');st={a:(b,c) for a,b,c in SH};st.update({l['id']:(l['s'],l['e']) for l in J['lines'] if l['id'] not in st})
+    e=np.abs(v).max(1);from scipy.ndimage import uniform_filter1d as avg;e=avg(e.astype(np.float64),int(.12*SR));du=np.zeros(N);du[:n]=np.clip(e[:n]/.05,0,1);du=avg(du,int(.3*SR));st={a:(b,c) for a,b,c in SH};st.update({l['id']:(l['s'],l['e']) for l in J['lines'] if l['id'] not in st});st.setdefault('end',(DUR,DUR))
     for s in E.get('sounds',[]):
         p=next(q for q in (W+f"/foley/{s['f']}.mp3",REPO+f"/public/sfx/{s['f']}.mp3",REPO+f"/public/star/music/{s['f']}.mp3") if os.path.exists(q));a=load(p);a=a[int(s.get('from',0)*SR):]
         t0=(st[s['at']][0] if isinstance(s.get('at'),str) else s.get('at',0))+s.get('off',0);t1=(st[s['to']][s.get('toend',1)] if isinstance(s.get('to'),str) else s['to'] if 'to' in s else t0+len(a)/SR)+s.get('toff',0);L=int((t1-t0)*SR)
@@ -58,7 +58,7 @@ def sound():
         i=int(t0*SR);j=min(N,i+len(a));a=a[:j-i]
         if s.get('duck',0): a=a*(1-(1-db(-s['duck']))*du[i:j,None])
         M[i:j]+=a
-    M*=db(-14-lufs(M));p=np.abs(M).max(1);k=int(.004*SR);g=np.minimum(1,.84/np.maximum(np.array([p[max(0,i-k):i+k].max() for i in range(0,N,k)]).repeat(k)[:N],1e-6)) if N%k==0 else None
+    M*=db(-14-lufs(M))
     # soft limiter at -1.5 dB
     M=np.tanh(M/.84*1.0)*.84 if np.abs(M).max()>.84 else M;f=int(.05*SR);M[-f:]*=np.linspace(1,0,f)[:,None];return M.astype(np.float32)
 if __name__=='__main__':
