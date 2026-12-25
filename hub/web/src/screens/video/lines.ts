@@ -19,7 +19,7 @@ function tell(e: Row, n: Names, version: (id: unknown) => number | undefined): [
     case "video_made": return ["Made this video", null];
     case "stage": return [`Moved it from ${STAGE_NAMES[d.from as Stage] ?? "one stage"} to ${STAGE_NAMES[d.to as Stage] ?? "another"}`, null];
     case "changed": { const s = d.was && d.now ? sayChange(d as unknown as Changed, n.person) : null; return s ? [s.says, s.more] : [EVENTS.changed!, null]; }
-    case "working": return ["Is working on it", String(d.text ?? "") || null];
+    case "working": return d.text ? ["Is working on it", String(d.text)] : ["Said that nobody is working on it any more", null];
     case "script_saved": return ["Changed the script", null];
     case "version_added": return [`Uploaded${ver}`, null];
     case "version_approved": return [`Approved${ver}`, typeof d.how === "string" ? cap(d.how) : null];

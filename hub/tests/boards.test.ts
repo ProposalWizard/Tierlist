@@ -142,6 +142,8 @@ describe("the rules", () => {
     const { w, b } = ready(), other = w.as(harry, "board.create", { title: "Other" }), [i] = w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "note" }] });
     expect(() => w.as(harry, "board.put", { boardId: other.id, items: [{ id: i!.id, x: 1 }] })).toThrow("That thing is on another whiteboard."); expect(() => w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "note", data: { text: "x".repeat(70_000) } }] })).toThrow("too big"); expect(() => w.as(harry, "board.put", { boardId: b.id, items: [{ x: 1 }] })).toThrow("what kind");
     const more = (k: string) => w.as(claude, "board.put", { boardId: b.id, items: [{ id: i!.id, data: { [k]: "x".repeat(40_000) } }] }); more("text"); expect(() => more("hint")).toThrow("too big"); // Bit by bit it gets just as big.
+    // Two people's words put together do too.
+    expect(() => w.as(harry, "board.put", { boardId: b.id, items: [{ id: i!.id, was: "", data: { text: "y".repeat(30_000) } }] })).toThrow("too big"); expect(String(w.as(harry, "board.get", { id: b.id }).items.find((x) => x.id === i!.id)!.data.text)).toBe("x".repeat(40_000));
     for (let k = 0; k < 9; k++) w.as(harry, "board.put", { boardId: b.id, items: Array.from({ length: 300 }, () => ({ kind: "note" as const })) }); expect(() => w.as(harry, "board.put", { boardId: b.id, items: Array.from({ length: 300 }, () => ({ kind: "note" as const })) })).toThrow("This whiteboard is full");
     expect(() => w.as(harry, "board.get", { id: "nope" })).toThrow("That whiteboard is gone.");
   });

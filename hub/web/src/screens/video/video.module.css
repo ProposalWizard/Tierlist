@@ -24,6 +24,9 @@
 @media (max-width: 1240px) { .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .facts.read { display: flex; flex-wrap: wrap; gap: 6px 34px; }
 .away { margin: 4px 0 8px; }
+/* Who is on it right now: one quiet line under the facts. */
+.now { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: 6px 0 10px; } .now > button { margin-left: -11px; }
+.now p { min-width: 0; overflow-wrap: anywhere; } .now b { font-weight: 600; } .now small { margin-left: 4px; font-size: 14px; color: var(--dim); white-space: nowrap; }
 .part { margin-top: 20px; }
 
 /* On a phone: "● Making · Mikey · Mon 28 Dec". */
