@@ -30,7 +30,7 @@ export default function Party({ matchId, momentId, as, yours, play, still, onRea
         const t0 = performance.now();
         const d = await createDirector(el.current, p.script, {
           // its own canvas: every 3D place shares one, and the match is using it (three3d/perf.ts)
-          ownRenderer: true, career: p.career, wallClock: true, holdAt: 0, ...(p.soft ? { camera: "old" as const, light: "soft" as const } : {}),
+          ownRenderer: true, career: p.career, wallClock: true, holdAt: 0, light: "soft" as const, ...(p.soft ? { camera: "old" as const } : {}),
           onSound: (cue, vol) => {
             const name = cutsceneSoundFor(cue);
             // (nobody sings at the Rec: the ground's own noise is there already)

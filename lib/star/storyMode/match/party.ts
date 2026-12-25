@@ -37,6 +37,9 @@ const AMBER = "#f0a11f", AMBER_LIT = "#e27a0c";
 const lit = <V,>(v: V): V => (typeof v === "string" ? ((v.toLowerCase() === AMBER ? AMBER_LIT : v) as V)
   : Array.isArray(v) ? (v.map(lit) as V) : v && typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype ? (Object.fromEntries(Object.entries(v).map(([k, x]) => [k, lit(x)])) as V) : v);
 
+/** The last man in after a big landing: between the two on the left, not behind the pointing arm on the right (RUL-3D-005: nothing across anybody). */
+const LAST_IN: [number, number] = [-1.05, -0.36];
+
 const moved = (p: Vec3, [x, z]: [number, number]): Vec3 => [p[0] + x, p[1], p[2] + z];
 function move(t: Track, by: [number, number]): Track {
   if (t.type === "travel") return { ...t, p: t.p.map(([x, z, ...r]) => [x + by[0], z + by[1], ...r]) };
@@ -79,7 +82,7 @@ export function partyFor(matchId: string, momentId: string, as: "you" | "marv" |
     soft: rec, light: rec ? (setup.tod === "golden" ? "gold" : "rain") : null,
     career: { player: { name: "Jamie", surname: "Rook", number: yours, hairStyle: "short" }, club: { name: setup.us.name, short: setup.us.name, shirt: rec ? CLUB.feathers.shirt : AMBER_LIT, trim: rec ? CLUB.feathers.shorts : setup.us.shorts } },
     script: {
-      ...s, id: `story-party-${matchId}-${momentId}`, cast, tracks: s.tracks.map((t) => move(t, by)),
+      ...s, id: `story-party-${matchId}-${momentId}`, cast, tracks: s.tracks.map((t) => move(t, row[0] === "big-landing" && t.type === "travel" && t.actor === "mate3" ? [by[0] + LAST_IN[0], by[1] + LAST_IN[1]] : by)),
       ...(rec ? { set: { location: "rec", mood, options: { rainFrom: 4 } } } : {}),
     },
   };
