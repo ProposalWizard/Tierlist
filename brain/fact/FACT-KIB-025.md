@@ -3,7 +3,8 @@ id: FACT-KIB-025
 type: fact
 client: kib
 tags: [team, client-kib]
-status: live
+status: superseded
+superseded_by: FACT-KIB-030
 date: 2026-12-25
 source: "tools/read-the-game/README.md"
 summary: Read the Game (/read-the-game, team only) is the daily football IQ test, five real professional moments (ball, pass, defender, keeper, lights out), 0 to 100 each, one football IQ; runs in the browser, no server.
