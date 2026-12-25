@@ -1,5 +1,5 @@
 /** Write-ups: what a Claude read in the numbers, newest first. And the question to copy into any chat, with the figures in view. */
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useState, type ComponentType } from "react";
 import { fromTo } from "../../../../shared/reading";
 import type { Read } from "../../../../shared/types";
 import { Button, CopyButton, Dialog, ForClaude, sure } from "../../kit";
@@ -8,7 +8,7 @@ import { usePeople, useSpace, useWhen } from "../../lib/me";
 import css from "./results.module.css";
 
 // What draws formatted words is as big as the rest of this page together, so it comes after the page is up. Until then, or without a connection: the plain words.
-const Plain = ({ children }: { children: string }) => <p className={css.plain}>{children.replace(/[*#`]+ ?/g, "")}</p>, Rich = lazy(() => import("../../kit/md").then((m) => ({ default: m.Md })).catch(() => ({ default: Plain })));
+const Plain = ({ children }: { children: string }) => <p className={css.plain}>{children.replace(/[*#`]+ ?/g, "")}</p>, Rich = lazy<ComponentType<{ children: string }>>(() => import("../../kit/md").then((m) => ({ default: m.Md as ComponentType<{ children: string }> })).catch(() => ({ default: Plain })));
 const Words = ({ children }: { children: string }) => <Suspense fallback={<Plain>{children}</Plain>}><Rich>{children}</Rich></Suspense>;
 const JOB = "Read our results with results.read and write up what they say: what worked, what to stop, and three videos to make next, with the number behind each. Save it with read.save, about 150 words.";
 export function Written({ reads, question }: { reads: Read[]; question: () => string }) {

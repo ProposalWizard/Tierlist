@@ -48,7 +48,7 @@ try {
     await mikey.g.getByText("Done in version 2").first().waitFor(); await mikey.pic("answer"); await mikey.g.getByRole("checkbox", { name: "Tick it off" }).first().click();
   });
   await step("Mikey uploads version 2", async () => {
-    await mikey.g.getByRole("button", { name: "More for this version" }).click(); const pick = mikey.g.waitForEvent("filechooser"); await mikey.g.getByRole("menuitem", { name: "Upload a new version" }).click(); await (await pick).setFiles(o.v2); await mikey.g.getByRole("dialog").getByRole("button", { name: /^Upload/ }).click();
+    const pick = mikey.g.waitForEvent("filechooser"); await mikey.g.getByRole("button", { name: "Upload version 2" }).click(); await (await pick).setFiles(o.v2); await mikey.g.getByRole("dialog").getByRole("button", { name: /^Upload/ }).click();
     await mikey.g.getByText("Version 2").first().waitFor({ timeout: 60_000 }); await mikey.pic("version2");
   });
   await step("Harry says yes to version 2", async () => { await harry.g.getByText("Version 2").first().waitFor({ timeout: 20_000 }); await harry.pic("version2"); await harry.g.getByRole("button", { name: /^Approve/ }).first().click(); await harry.g.getByText(/approved/i).first().waitFor(); await harry.pic("approved"); });
