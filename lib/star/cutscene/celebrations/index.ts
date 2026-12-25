@@ -110,7 +110,7 @@ const SCENES: Record<CelebrationId, { data: Performance; beats: Beats }> = {
             { t: m.off + 0.26, pos: [-1.35, 0.4, 3.2], look: [0.05, 1.42, -0.05], lens: 38 },
             { t: m.land + 0.02, pos: [-1.52, 0.36, 3.12], look: [0, 1.04, 0], lens: 39 },
             { t: m.land + 0.5, pos: [-1.5, 0.38, 3.06], look: [0, 1.08, 0], lens: 40 },
-            { t: m.land + 1.0, pos: [-1.44, 0.46, 2.88], look: [0, 1.3, 0], lens: 59 },
+            { t: m.land + 1.0, pos: [-1.44, 0.46, 2.88], look: [0, 1.3, 0], lens: 59, tall: 0.82 },
             { t: m.second - 0.18, pos: [-1.52, 0.5, 3.45], look: [0.24, 1.14, 0.1], lens: 42 },
             { t: m.second + 0.1, pos: [-1.64, 0.54, 3.95], look: [0.34, 1.12, 0.17], lens: 37 },
             { t: m.hug + 0.2, pos: [-1.66, 0.6, 3.98], look: [0.24, 1.18, 0.13], lens: 40 },
