@@ -158,7 +158,7 @@ import { reportBlankScreen } from "@/lib/star/blankScreen";
 import SwipeBack from "@/components/star/SwipeBack";
 import SwipePages from "@/components/star/SwipePages";
 import HomeHub, { daysToNext } from "@/components/star/HomeHub";
-import TopHud, { type HudScreen } from "@/components/star/ui/TopHud";
+import TopHud, { StarPassSheet, type HudScreen } from "@/components/star/ui/TopHud";
 import GameBar from "@/components/star/ui/GameBar";
 import { PHONE_SEEN_EVENT, phoneUnreadCount } from "@/lib/star/phoneUnread";
 import StatsTabs from "@/components/star/StatsTabs";
@@ -363,7 +363,7 @@ const CaptainInOffice = lazyScreen(() => import("@/components/star/ManagerMoment
 /** Background download order, most likely next first (the match's team
  *  sheets, the week, settings), the rare and the 3D rooms last. */
 const LAZY_PRELOAD = [
-  VersusScreen, MatchWeek, LineupIntro, SettingsScreen, LadderScreen, MediaFeed, PressConference,
+  VersusScreen, MatchWeek, LineupIntro, StarPassSheet, SettingsScreen, LadderScreen, MediaFeed, PressConference,
   TrainingLevelSelect, TrainingMinigame, TrainingPitchScreen, CupDrawReveal, KnockoutRoundup, PlayOffRoundup,
   DeadlineDayRoundup, SeasonAwardsScreen, SeasonAwardsNight, SeasonReel, BallonDor, BallonDorNight, PotmWinModal, DilemmaModal,
   MenuShop, ShowroomShop, Shop, CareerStore, AchievementsScreen, TrophiesScreen, ReputationScreen, SponsorsScreen,
