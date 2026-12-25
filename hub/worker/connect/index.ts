@@ -14,6 +14,7 @@ import { directory, spaceOf, type Env } from "../env";
 import { Plain } from "../engine/platform";
 import { answer, attemptLater, got, json, refuse, type Reply } from "../lib/reply";
 import { hashed, readTicket, same, seal, ticket, token, unseal } from "../lib/secret";
+import { cardFor, isCard } from "../../shared/account";
 import { PLATFORMS, type Platform } from "../../shared/lists";
 import type * as T from "../../shared/types";
 import type { Entry } from "../core/book";
@@ -68,16 +69,21 @@ async function back(req: Request, env: Env, url: URL, door: Door, session: strin
   const code = q.get("error"); if (code) return done({ why: door.sorry?.(code, q) ?? (/denied|cancel/i.test(code) ? "You closed the sign-in page, so nothing was connected." : `${door.name} said no (${code.slice(0, 60)}). Nothing was connected.`) });
   try {
     const app = await keysOf(env, door.app); if (!app) return done({ why: "The app key was removed while you were signing in." });
-    const account = note.account ? ((await accountsOf(env, e.space.id, e.actor)).find((a) => a.id === note.account) ?? null) : null;
+    const have = await accountsOf(env, e.space.id, e.actor), account = note.account ? (have.find((a) => a.id === note.account) ?? null) : null; if (note.account && !account) return done({ why: "Somebody put that card away while you were signing in. Nothing was connected." });
     const all = await door.back({ env, app, back: `${env.SITE}/connect/${door.app}/back`, state, space: e.space, person: { id: e.actor.personId, name: e.actor.name }, platform: note.platform, account }, q);
-    const list = all.filter((f) => !note.platform || f.platform === note.platform), can = list.filter((f) => !f.stop);
-    if (!can.length) return done({ why: list[0]?.stop ?? all.find((f) => f.stop)?.stop ?? `${door.name} let you in, but there was no account to connect there.` });
+    const asked = all.filter((f) => !note.platform || f.platform === note.platform), can = asked.filter((f) => !f.stop);
+    if (!can.length) return done({ why: asked[0]?.stop ?? all.find((f) => f.stop)?.stop ?? `${door.name} let you in, but there was no account to connect there.` });
     if (account?.externalId) {
       const mine = can.find((f) => f.externalId === account.externalId); if (!mine) return done({ why: `You signed in to ${can.map((f) => f.name).slice(0, 4).join(", ")}, but this card is for ${account.name}. Sign in to ${account.name}, or add the other one as a new account.` });
       return done({ joined: await join(env, e, door, mine, { id: account.id }) });
     }
-    if (can.length === 1) return done({ joined: await join(env, e, door, can[0]!, { id: account?.id, groupId: note.group ?? undefined }) });
-    const id = token(12), kept: Kept = { person: note.person, app: door.app, account: note.account, group: note.group, found: list };
+    // Which card is it? Only when there is no doubt does the hub decide: a video on the wrong account can't be called back.
+    const here = (f: Found) => have.some((a) => a.id !== account?.id && a.platform === f.platform && a.externalId === f.externalId), only = can.length === 1 ? can[0]! : null, fits = account ? can.filter((f) => isCard(account, f)) : [];
+    // One sign-in at Facebook shows the Pages and the Instagram accounts. Somebody who is adding can take them all at once.
+    const more = account ? [] : all.filter((f) => !f.stop && !asked.includes(f) && !here(f));
+    const one = !account ? (more.length ? null : only) : fits.length === 1 ? fits[0]! : only && (here(only) || (isCard(account, only) !== false && !cardFor(have.filter((a) => a.id !== account.id), only))) ? only : null;
+    if (one) return done({ joined: await join(env, e, door, one, { id: (account ?? cardFor(have, one))?.id, groupId: note.group ?? undefined }) });
+    const id = token(12), kept: Kept = { person: note.person, app: door.app, account: note.account, group: note.group, found: [...asked, ...more] };
     await spaceOf(env, e.space.id).keep(`join:${id}`, seal(env.HUB_SECRET, `${e.space.id}/join/${id}`, kept), Date.now() + 20 * MIN); return done({ choose: id });
   } catch (x) { return done({ why: sentence(x) }); }
 }
