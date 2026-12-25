@@ -13,7 +13,7 @@ import { pitchFont } from "@/components/star/ui/pitchFont";
 import "@/components/star/ui/pitchLook.css";
 import "@/components/star/ui/flat.css";
 import "@/components/star/ui/glassLook.css";
-import { freshItem, isWornOut } from "@/lib/star/fame";
+import { freshItem } from "@/lib/star/fame";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { setToonYou, yourToonBody, yourToonHead } from "@/lib/star/style3d/toon/bodies";
 import { yourHairLook3d, hairLookKey, withHairStarted, applyMirror } from "@/lib/star/barber";
@@ -200,7 +200,7 @@ import { titleScreenSkipped } from "@/lib/star/menu/titleSkip";
 import StoreLanding from "@/components/star/shop2d/StoreLanding";
 import { useShopLook } from "@/lib/star/shopLook";
 import { addCoins } from "@/lib/star/store/career";
-import { LIFESTYLE_ALL_LEVELS, KIB_CANS, kibCanPrice, kibCanEffectLabel, type KibCan } from "@/lib/star/shopData";
+import { ownsAsGood, KIB_CANS, kibCanPrice, kibCanEffectLabel, type KibCan } from "@/lib/star/shopData";
 
 /** The dashboard KIB Cans card's own accent per tier — the same colour as
  *  the can's real photo (see shopData.ts's `color`), as a hex value rather
@@ -3286,15 +3286,13 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     // You can own each item once — but a WORN-OUT one can be bought again,
     // which replaces it (fame.ts). Owning it raises fame through fameOf(),
     // not by adding to earned fame, so it disappears again if it breaks.
-    // Levels (27 Sep 2026): you own one level of each item. Buying a higher
-    // level replaces the one you have; the same or a lower level is only for
-    // replacing a worn-out one.
+    // One of each (Harry, 28 Nov 2026): the shop sells one of each thing. A
+    // career from before may own a cheaper level of the old list: the new one
+    // replaces it. Something as good or better blocks the sale (ownsAsGood).
     const base = item.baseId ?? item.id;
     const owned = career?.ownedItems.find((o) => (o.baseId ?? o.id) === base);
-    const ownedLevel = owned ? (owned.level ?? LIFESTYLE_ALL_LEVELS.find((l) => l.id === owned.id)?.level ?? 0) : 0;
     if (!career || career.money < item.price) return;
-    if (owned && !isWornOut(owned) && (item.level ?? 0) <= ownedLevel && ownedLevel > 0) return;
-    if (owned && !isWornOut(owned) && owned.id === item.id) return;
+    if (ownsAsGood(owned, item)) return;
     const bought: CareerState = {
       ...career,
       money: career.money - item.price,

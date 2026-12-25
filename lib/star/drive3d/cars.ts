@@ -24,7 +24,7 @@ export const DRIVE_CAR_IDS = Object.keys(DRIVE_CARS) as DriveCarId[];
 
 /** Your car: the best one you own by the shop's order, or the hatch when the career has none yet. */
 export function carFromShop(owned: readonly string[]): DriveCarId {
-  const order: DriveCarId[] = ["super", "sports", "suv", "classic", "family", "hatch"];
+  const order: DriveCarId[] = ["super", "sports", "classic", "suv", "family", "hatch"];
   for (const id of order) if (owned.includes(DRIVE_CARS[id].shopId)) return id;
   return "hatch";
 }

@@ -9,7 +9,7 @@ const CFG = process.env.IMP_CFG ? (await import(process.env.IMP_CFG)).default : 
 if (CFG.dataDir) process.env.IMP_DATA = CFG.dataDir;
 const { lookFor, idForHead } = await import("../match3d/moves/lib.mjs");
 const { theOpening, starsOf, starId } = await import("./opening.mjs");
-const WWW = CFG.movesWww || path.join(REC, "ucl-imperialism/moves-www"), PUB = "/home/user/Tierlist/public";
+const WWW = process.env.IMP_WWW || CFG.movesWww || path.join(REC, "ucl-imperialism/moves-www"), PUB = "/home/user/Tierlist/public";
 const DIR = path.join(CFG.stars || path.join(REC, "ucl-imperialism/video"), "stars");
 const stars = starsOf(theOpening());
 const REAL = JSON.parse(fs.readFileSync(path.join(here, "kits-real.json"), "utf8")), RED = { Liverpool: ["#C8102E", "#F2F4F7"], "Man United": ["#DA291C", "#F2F4F7"] };   // the same two gaps batch3d.mjs fills

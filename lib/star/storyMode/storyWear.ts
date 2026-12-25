@@ -260,7 +260,7 @@ function coat(r: Rack, e: Extract<Extra, { kind: "coat" }>) {
   r.add(wall(0.006, true), shade(T, e.color, 0.5), hang, { ink: 0 });
   r.hide(hem + 0.07, top - 0.035, !!e.open, true);
   const strip = (h: number, w: number, y0: number, y1: number, off: number) => paramSurface(T, 3, 14, (u, v) => { const y = y0 + (y1 - y0) * v, a = h + (u - 0.5) * (w / 0.17); return r.point(a, skin(a, y) + off + (y < top ? swell(y) : 0), y); }, { out: r.out });
-  if (e.zipped) r.add(strip(0, 0.012, top + 0.02, hem + 0.01, 0.004), e.trim ?? dark, hang, { ink: 0 });
+  if (e.zipped) r.add(strip(0, 0.012, top + 0.02, hem + 0.01, 0.004), dark, hang, { ink: 0 });
   else if (!e.open) r.add(strip(0.16, 0.005, top, hem + 0.004, 0.003), dark, hang, { ink: 0 });
   // two pockets, and big buttons down the front
   for (const s of [-1, 1]) r.add(paramSurface(T, 5, 3, (u, v) => { const y = r.hips.y - 0.045 - 0.042 * v + 0.012 * (u - 0.5), h = s * (0.62 + 0.62 * u); return r.point(h, R(h, y) + 0.005 + 0.003 * Math.sin(v * Math.PI), y); }, { out: r.out }), shade(T, e.color, 0.86), hang, { ink: 0.5 });
@@ -281,7 +281,7 @@ function coat(r: Rack, e: Extract<Extra, { kind: "coat" }>) {
  * a coat's cloth goes up to the neck: a yoke on his shoulders' own shape, then the collar, folded down over it round the
  * back and open at the front (with his shirt's collar inside it), or standing and zipped to the chin.
  */
-function collar(r: Rack, e: { color: string; trim?: string; shirt?: string; zipped?: boolean; tie?: string; hood?: boolean }) {
+function collar(r: Rack, e: { color: string; trim?: string; shirt?: string; zipped?: boolean; tie?: string; hood?: boolean; open?: boolean }) {
   const T = r.T, c = new T.Vector3(r.neck.x, r.neck.y - 0.012, r.neck.z + 0.006), D = r.solid.dome(c), low = (r.p.meta.kit.collarY ?? r.neck.y - 0.03) - 0.022;
   const far = (h: number, el: number) => { const y = Math.max(0, Math.min(EL - 1.001, (el - DOWN) / STEP)), j = Math.floor(y), k = y - j; return on(D.subarray(j * N, j * N + N), h) * (1 - k) + on(D.subarray((j + 1) * N, (j + 1) * N + N), h) * k; };
   const point = (h: number, el: number, off: number) => { const R = far(h, el) + off; return new T.Vector3(c.x + Math.sin(h) * Math.cos(el) * R, c.y + Math.sin(el) * R, c.z + Math.cos(h) * Math.cos(el) * R); };
@@ -309,14 +309,14 @@ function collar(r: Rack, e: { color: string; trim?: string; shirt?: string; zipp
     yoke(0, TAU, 0.009, () => low, e.color, 0.4);
     r.add(paramSurface(T, 48, 7, (u, v) => stand(u * TAU, (high + 0.012) * v - 0.012, 0.002 + 0.006 * v), { wrapU: true, out: away }), e.color, neckSkin, { ink: 0.7 });
     r.add(paramSurface(T, 48, 3, (u, v) => stand(u * TAU, high * (1 - 0.8 * v), 0.006 * (1 - v) - 0.007 * v), { wrapU: true, flip: true, out: away }), shade(T, e.color, 0.6), neckSkin, { ink: 0 });
-    r.add(paramSurface(T, 2, 6, (u, v) => stand((u - 0.5) * 0.14, 0.001 + (high - 0.003) * v, 0.0045 + 0.006 * v), { out: away }), e.trim ?? shade(T, e.color, 0.5), neckSkin, { ink: 0 });
+    r.add(paramSurface(T, 2, 6, (u, v) => stand((u - 0.5) * 0.14, 0.001 + (high - 0.003) * v, 0.0045 + 0.006 * v), { out: away }), shade(T, e.color, 0.5), neckSkin, { ink: 0 });
     return;
   }
   const a0 = 0.62, shirt = e.shirt ?? "#7d8794";
-  yoke(-0.95, 0.95, 0.003, () => low - 0.006, shirt, 0);
+  yoke(-0.6, 0.6, 0.0075, () => low - 0.014, shirt, 0);
   yoke(a0 + 0.12, TAU - a0 - 0.12, 0.011, () => low, e.color, 0.4);
   // his shirt's collar: two points at the front
-  r.add(paramSurface(T, 40, 5, (u, v) => { const h = 0.1 + (TAU - 0.2) * u, tip = Math.exp(-Math.pow(Math.min(h, TAU - h) / 0.5, 2)), fall = 0.02 + 0.022 * tip; return v < 0.3 ? stand(h, 0.022 * (v / 0.3), 0.001) : stand(h, 0.022 - fall * ((v - 0.3) / 0.7) * 1.05, 0.002 + 0.012 * ((v - 0.3) / 0.7)); }, { out: away }), shade(T, shirt, 1.12), neckSkin, { ink: 0.35 });
+  r.add(paramSurface(T, 40, 5, (u, v) => { const h = 0.025 + (TAU - 0.05) * u, tip = Math.exp(-Math.pow(Math.min(h, TAU - h) / 0.5, 2)), fall = 0.02 + 0.022 * tip; return v < 0.3 ? stand(h, 0.022 * (v / 0.3), 0.001) : stand(h, 0.022 - fall * ((v - 0.3) / 0.7) * 1.05, 0.002 + 0.012 * ((v - 0.3) / 0.7)); }, { out: away }), shade(T, shirt, 1.12), neckSkin, { ink: 0.35 });
   if (e.tie) {
     const y0 = base(0) + 0.004, y1 = low - 0.03, front = (x: number, y: number) => { const h = Math.asin(Math.max(-0.9, Math.min(0.9, x / 0.09))); return point(h, smoothLook(h, y), 0.007); };
     r.add(paramSurface(T, 2, 8, (u, v) => front((u - 0.5) * (0.026 + 0.01 * v), y0 + (y1 - y0) * v), { out: away }), e.tie, body, { ink: 0.3 });
@@ -332,6 +332,9 @@ function collar(r: Rack, e: { color: string; trim?: string; shirt?: string; zipp
   r.add(paramSurface(T, 44, 9, (u, v) => roll(a0 + (TAU - 2 * a0) * u, v), { out: away }), dark, neckSkin, { ink: 0.8 });
   // the lapels: along the edge of the opening (clothes/outfits.ts: a V 27 cm deep, 11 cm to each side), widest near the top, with their notch
   const y1 = low + 0.04, y0 = low + 0.018 - 0.262;
+  // where the two fronts cross under the V: one clean overlap down to the skirt (his shirt came through the join in scraps)
+  const foot = r.hips.y + 0.04;
+  if (!e.open) r.add(paramSurface(T, 5, 14, (u, v) => { const y = y0 + 0.03 + (foot - y0 - 0.03) * v, w = 0.012 + 0.024 * ease(v / 0.2); return r.face((u - 0.5) * 2 * w, y, (h) => r.far(h, y, 2) + 0.006); }, { out: r.out }), e.color, body, { ink: 0.35 });
   for (const s of [-1, 1]) r.add(paramSurface(T, 4, 16, (u, v) => {
     const y = y0 + (y1 - y0) * v, edge = 0.11 * Math.min(1, 1 - (low + 0.018 - y) / 0.27) - 0.004 - 0.016 * ease((v - 0.8) / 0.2), wide = 0.058 * Math.pow(v, 0.7) * (v > 0.9 ? 1 - (v - 0.9) * 4 : 1);
     return r.face(s * (edge + wide * u), y, (h) => r.far(h, y, 2) + 0.007 + 0.004 * Math.sin(u * Math.PI));
@@ -469,7 +472,7 @@ export function wearExtras(list: Extra[]): NonNullable<ActorLook["extras"]> {
       r.parts.forEach((x) => x.dispose());
       if (!g) return null;
       g.computeBoundingSphere();
-      const mat = accessoryMaterial(T), mesh = new T.SkinnedMesh(g, mat);
+      const under = (p.body.parent!.children.find((o) => o.name === "Cloth") as THREE.Mesh | undefined)?.material as THREE.Material | undefined, mat = accessoryMaterial(T, list.some((e) => e.kind === "coat" || e.kind === "collar") ? under?.userData.cloth : undefined), mesh = new T.SkinnedMesh(g, mat);
       mesh.name = "StoryWear"; mesh.frustumCulled = false; mesh.castShadow = p.body.castShadow;
       p.body.parent!.add(mesh);
       mesh.bind(p.body.skeleton, p.body.bindMatrix);

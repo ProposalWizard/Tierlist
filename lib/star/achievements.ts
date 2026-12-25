@@ -3,6 +3,7 @@ import type { ScenarioKind } from "./canvasEngine";
 import type { CareerState } from "./types";
 // calendar.ts imports nothing, so asking it this costs no bundle weight here.
 import { hasClub, divisionOf } from "./calendar";
+import { isTopThing } from "./shopDefaults";
 
 /**
  * ACHIEVEMENTS — "did you ever do this at all", checked off for good.
@@ -200,7 +201,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   A("rich", "Comfortable Living", "Save £10,000", "easy", "Life", "💷", (c) => c.money >= 10_000, (c) => n(Math.floor(c.money), 10_000), true),
   A("first-purchase", "Treat Yourself", "Buy something in the shop", "easy", "Life", "🛍️", (c) => (c.ownedItems ?? []).length >= 1),
   A("millionaire", "Millionaire", "Save £1,000,000", "hard", "Life", "💰", (c) => c.money >= 1_000_000, (c) => n(Math.floor(c.money), 1_000_000), true),
-  A("top-of-range", "Top of the Range", "Own a top-level item", "hard", "Life", "🏎️", (c) => (c.ownedItems ?? []).some(i => i.level === 5)),
+  A("top-of-range", "Top of the Range", "Own something worth £100,000 or more", "hard", "Life", "🏎️", (c) => (c.ownedItems ?? []).some(isTopThing)),
   // Fame levels (lib/star/fame.ts FAME_LEVELS), by name.
   A("fame-icon", "Icon", "Become an Icon", "legendary", "Life", "🌠", (c) => c.fame >= 80, (c) => n(Math.floor(c.fame), 80)),
 ];

@@ -54,7 +54,7 @@ export const PEOPLE: Record<string, Who> = {
     },
   },
   marv: {
-    role: "teammate", man: { heritage: "white", texture: "curly", head: "h8", build: "c3", skin: 0, hair: "ginger", cut: "clean", hairMesh: "curlyTop", age: 19 },
+    role: "teammate", man: { heritage: "white", texture: "curly", head: "h8", build: "c3", skin: 1, hair: "ginger", cut: "clean", hairMesh: "curlyTop", age: 19 },
     face: { freckles: 1, mouthW: 1.12, eyeShape: "round", iris: "#4c84bc", blush: 0.6, beardStyle: "none", beardCheek: 0, beardChin: 0, beardMous: 0, beardDensity: 0 },
     wear: (s) => {
       if (redLion(s)) return kit("redlion", 9);
@@ -66,8 +66,8 @@ export const PEOPLE: Record<string, Who> = {
       if (s.id === "end-other") return kit("stanmere", 9);
       if (["quiz", "nine", "five", "secondhalf"].includes(s.id)) return s.id === "quiz" || s.id === "nine" ? CITY_TOP : kit("city", 27);
       if (["tunnel3", "steps", "book"].includes(s.id)) return kit("stanmere", 21);
-      if (s.chapter >= 6) return hoodie("#3e5c46");
-      return hoodie("#6b4a33", "#31343c");
+      if (s.chapter >= 6) return hoodie("#3e5c46", JOGGERS, "#9c3b2e");
+      return hoodie("#6b4a33", "#31343c", "#3d5f8c");
     },
   },
   dad: {

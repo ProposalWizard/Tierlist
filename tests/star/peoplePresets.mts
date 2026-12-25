@@ -221,7 +221,7 @@ for (let i = 0; i < 100; i++) {
     check(JSON.stringify(f) === JSON.stringify(personLook(l.id, "player", { club: "Arsenal" }).faceId), `face ${l.id}: not the same face twice`);
     check(H.eyes.some(([e]) => e === f.eyeShape) && H.brows.some(([b]) => b === f.browStyle), `face ${l.id}: an eye or brow shape outside ${her}'s`);
     check(H.iris.some(([c]) => c === f.irisName) || her === "white", `face ${l.id}: iris ${f.irisName} outside ${her}'s`);
-    for (const k of ["eyeW", "eyeUp", "eyeLow", "eyeTilt", "eyeGap", "irisR", "browH", "browT", "browArch", "browTilt", "browLen", "mouthW", "lipUp", "lipLow"] as const) check(inR(f[k], FACE_LIMITS[k]), `face ${l.id}: ${k} ${f[k]} outside its limits`);
+    for (const k of ["eyeW", "eyeUp", "eyeLow", "eyeTilt", "eyeGap", "irisR", "browH", "browT", "browArch", "browTilt", "browLen", "mouthW", "lipUp", "lipLow"] as const) { const y = f.ageLook?.young ?? 0, r = FACE_LIMITS[k], up = { eyeUp: 0.0012, eyeW: 0.0008, irisR: 0.0006 }[k as string] ?? 0; check(inR(f[k], [k === "browT" ? r[0] * (1 - 0.25 * y) : r[0], r[1] + up * y]), `face ${l.id}: ${k} ${f[k]} outside its limits`); }
     for (const [k, r] of Object.entries(FACE_LIMITS.shape)) check(inR((f.shape as unknown as Record<string, number>)[k], r), `face ${l.id}: mould ${k} outside its limits`);
     check((f.beardStyle === "none") === (l.beard === "none"), `face ${l.id}: beard ${f.beardStyle} against the look's ${l.beard}`);
     check(/^#[0-9a-f]{6}$/.test(f.iris) && /^#[0-9a-f]{6}$/.test(f.lip) && /^#[0-9a-f]{6}$/.test(f.brow), `face ${l.id}: a colour is not a hex`);

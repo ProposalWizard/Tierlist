@@ -1,10 +1,10 @@
 // Harry's recording guide: the whole video as one phone-first page (plain English), plus the generations list.
 //   node guide.mjs [seed=5001]   -> .recordings/ucl-imperialism/video/guide.html + guide-files/ (never in git)
 import fs from "fs"; import path from "path"; import { execFileSync } from "child_process";
-import { buildPlan, fmt } from "./plan.mjs"; import { OPENING } from "./opening.mjs";
+import { buildPlan, fmt, OPTS, dir3d } from "./plan.mjs"; import { OPENING } from "./opening.mjs";
 // Another war (PL Past & Present): IMP_CFG as in animatic.mjs (out folder, plan patch, words to swap on the page)
 const CFG = process.env.IMP_CFG ? (await import(process.env.IMP_CFG)).default : {};
-const OUT = CFG.out || "/home/user/Tierlist/.recordings/ucl-imperialism/video", OLD = OPENING === "old", ST = path.join(OUT, OLD ? "stills" : "stills-o5-board"), GF = path.join(OUT, OLD ? "guide-files" : "guide-files-o5");   // the short opening has its own page: guide-o5.html (guide.html stays the old one)
+const OUT = CFG.out || "/home/user/Tierlist/.recordings/ucl-imperialism/video", OLD = OPENING === "old", UNEVEN = !!OPTS.uneven, D3 = dir3d(), FNAME = process.env.IMP_FINAL || (UNEVEN ? "final-u" : "final-o5"), ST = path.join(OUT, OLD ? "stills" : "stills-o5-board"), GF = path.join(OUT, OLD ? "guide-files" : "guide-files-o5");   // the short opening has its own page: guide-o5.html (guide.html stays the old one)
 // BLIND (a locked war, or BLIND=1 to look at the same page on a practice war): Harry films with it, so it must not give
 // anything away. No game rows, no clubs, no scores, no counts of games or goals, and every talking card is just "you talk".
 const BLIND = !!CFG.clean || process.env.BLIND === "1", PAGE = process.env.GUIDE_OUT || path.join(OUT, OLD ? "guide.html" : "guide-o5.html");
@@ -15,20 +15,20 @@ const real = fs.existsSync(path.join(OUT, "real3d.json")) ? JSON.parse(fs.readFi
 const clean = n => n.normalize("NFD").replace(/[^A-Za-z0-9-]+/g, "_");
 const thumb = (still, name) => { const src = path.join(ST, clean(still) + ".jpg"), dst = path.join(GF, name + ".jpg");
   if (!fs.existsSync(src)) return null; if (!fs.existsSync(dst)) execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", src, "-vf", "scale=480:-1", "-q:v", "5", dst]); return `${path.basename(GF)}/${name}.jpg`; };
-const realThumb = (id, name) => { const dir = path.join(OUT, "3d/frames", id); if (!fs.existsSync(dir)) return null; const fr = fs.readdirSync(dir).filter(f => /^f\d+\.jpg$/.test(f)).sort();
+const realThumb = (id, name) => { const dir = path.join(OUT, D3, "frames", id); if (!fs.existsSync(dir)) return null; const fr = fs.readdirSync(dir).filter(f => /^f\d+\.jpg$/.test(f)).sort();
   const dst = path.join(GF, name + ".jpg"); if (!fs.existsSync(dst)) execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", path.join(dir, fr[Math.floor(fr.length * 0.45)]), "-vf", "scale=480:-1", "-q:v", "5", dst]); return `${path.basename(GF)}/${name}.jpg`; };
 // every 3D slot is now a real clip (batch3d.mjs): a game's row shows its first clip's strike frame
-const DONE = fs.existsSync(path.join(OUT, "3d/clips3d/done.jsonl")) ? fs.readFileSync(path.join(OUT, "3d/clips3d/done.jsonl"), "utf8").trim().split("\n").filter(Boolean).map(l => JSON.parse(l)) : [];
+const DONE = fs.existsSync(path.join(OUT, D3, "clips3d/done.jsonl")) ? fs.readFileSync(path.join(OUT, D3, "clips3d/done.jsonl"), "utf8").trim().split("\n").filter(Boolean).map(l => JSON.parse(l)) : [];
 const clipOf = Object.fromEntries(DONE.filter(c => c.part === 0).map(c => [c.key, c.id]));
-const strikeThumb = (id, name) => { const src = path.join(OUT, "3d/strikes", id + ".jpg"), dst = path.join(GF, name + ".jpg"); if (!fs.existsSync(src)) return null;
+const strikeThumb = (id, name) => { const src = path.join(OUT, D3, "strikes", id + ".jpg"), dst = path.join(GF, name + ".jpg"); if (!fs.existsSync(src)) return null;
   fs.copyFileSync(src, dst); return `${path.basename(GF)}/${name}.jpg`; };
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
 // the opening's rows show the drawn video itself (the live cut), a third of the way into the line
-const openThumb = s => { const src = path.join(OUT, "final-o5/segs", s.id + ".mp4"), dst = path.join(GF, `open-${s.line + 1}.jpg`); if (!fs.existsSync(src)) return null;
+const openThumb = s => { const src = path.join(process.env.IMP_SEGS || path.join(OUT, FNAME, "segs"), s.id + ".mp4"), dst = path.join(GF, `open-${s.line + 1}.jpg`); if (!fs.existsSync(src)) return null;
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-ss", (s.dur * 0.85).toFixed(2), "-i", src, "-frames:v", "1", "-vf", "scale=480:-1", "-q:v", "5", dst]); return `guide-files-o5/open-${s.line + 1}.jpg`; };
 // the times on a blind page are the finished film's own (cues.json: the real length of every segment), not the plan's
-const FDIR = path.join(OUT, process.env.IMP_FINAL || "final-o5"), openPic = s => { const src = path.join(process.env.IMP_SEGS || path.join(FDIR, "segs"), s.id + ".mp4"); if (!fs.existsSync(src)) return "";
+const FDIR = path.join(OUT, FNAME), openPic = s => { const src = path.join(process.env.IMP_SEGS || path.join(FDIR, "segs"), s.id + ".mp4"); if (!fs.existsSync(src)) return "";
   return `<img alt="" src="data:image/jpeg;base64,${execFileSync("ffmpeg", ["-loglevel", "error", "-ss", (s.dur * 0.85).toFixed(2), "-i", src, "-frames:v", "1", "-vf", "scale=480:-1", "-q:v", "5", "-f", "image2pipe", "-c:v", "mjpeg", "-"]).toString("base64")}">`; };
 if (BLIND && fs.existsSync(path.join(FDIR, "cues.json"))) { const at = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(FDIR, "cues.json"), "utf8")).map(c => [c.seg, c]));
   for (const s of segments) if (at[s.id]) { s.t = at[s.id].t; s.dur = at[s.id].dur; } }
@@ -43,14 +43,15 @@ for (const s of segments) {
 }
 const phaseName = { teach: "Learning the loop", quick: "Fast games", middle: "The middle", build: "Clubs dropping out", last: "The last few", final: "THE FINAL" };
 let lastPhase = "", html = "";
-const N8 = segments.findIndex(s => s.kind === "after" && / 8 clubs left/.test(s.label));
+const N8 = UNEVEN ? segments.findIndex(s => s.tag === "eight") - 1 : segments.findIndex(s => s.kind === "after" && / 8 clubs left/.test(s.label));   // the second safe pause: right before the card that says 8 are left
 if (BLIND) {
   const say = s => s.kind === "open" ? [`Opening line ${s.line + 1}`, esc(s.prompt)] : s.tag === "pre-war" ? ["You talk", "Who wins the whole thing? One side, and one dark horse."] : s.kind === "outro" ? ["The outro", "Your verdict, best moment, who you'd have bet on, what we do next."]
-    : s.tag === "winner" ? ["You talk: the winner", "Your reaction. The best bit: take your time."] : s.phase === "final" ? ["You talk: before the final", "Who wins it, and what's the score?"] : ["You talk", ""];
+    : s.tag === "winner" ? ["You talk: the winner", "Your reaction. The best bit: take your time."] : s.tag === "half-time" ? ["You talk: half-time in the final", "Who wins it from here?"] : s.phase === "final" ? ["You talk: before the final", "Who wins it, and what's the score?"] : ["You talk", ""];
   segments.forEach((s, i) => {
     if (s.kind === "windowIntro") html += `<div class="row"><div class="time">${fmt(s.t)}</div><div class="body"><div class="lbl">Safe pause 1: the transfer window (20 sides left)</div></div></div>`;
     if (i === N8 + 1 && N8 >= 0) html += `<div class="row"><div class="time">${fmt(s.t)}</div><div class="body"><div class="lbl">Safe pause 2: 8 sides left</div></div></div>`;
-    if (!s.speak) return; const [a, b] = say(s);
+    if (!s.speak || s.phase === "final" && s.kind === "react") return;   // a card after every goal of the final: a list of them would say how many there are
+    const [a, b] = say(s);
     html += `<div class="row ${s.separate ? "sep" : "talk"}"><div class="time">${fmt(s.t)}</div><div class="body">${s.kind === "open" ? openPic(s) : ""}<div class="say"><b>${a} · ${s.dur.toFixed(s.kind === "open" ? 1 : 0)} s${s.separate ? (s.separate === "before" ? " · record BEFORE" : " · record AFTER") : ""}</b>${b ? `<br>${b}` : ""}</div></div></div>`; });
 }
 for (const r of BLIND ? [] : rows) {
@@ -63,7 +64,7 @@ for (const r of BLIND ? [] : rows) {
       <div class="len">${Math.round(s.dur)} s</div></div></div>`;
     continue;
   }
-  const g = r.game, ev = run.events[g - 1], ph = r.segs[0].phase;
+  const g = r.game, ev = run.events[g - 1], ph = r.segs[0].phase, gs = r.segs.find(s => s.group?.length > 1)?.group || [g];
   if (ph !== lastPhase) { html += `<h2>${phaseName[ph] || ph}</h2>`; lastPhase = ph; }
   const n3 = r.segs.filter(s => s.kind === "slot3d").length, talks = r.segs.filter(s => s.speak);
   const rr = real.filter(x => r.segs.some(s => s.id === x.seg));
@@ -71,14 +72,14 @@ for (const r of BLIND ? [] : rows) {
   const img = (firstClip && strikeThumb(firstClip, `g${g}-clip`)) || (rr.length ? realThumb(rr[0].id, `g${g}-3d`) : thumb(`card-${g}`, `g${g}`));
   html += `<div class="row game"><div class="time">${fmt(r.t)}</div><div class="body">
     <img src="${img}" loading="lazy" alt="">
-    <div class="lbl">Game ${g}: ${esc(clubs[ev.att].short)} attack ${esc(clubs[ev.def].short)}${ev.wildcard ? " (WILDCARD)" : ""}${ev.window ? " · then the TRANSFER WINDOW" : ""}</div>
-    <div class="meta">wheel → arrow → match card${r.segs.some(s => s.kind === "lineup") ? " → line-ups" : ""} → ${n3} 3D moment${n3 === 1 ? "" : "s"} → result → steal → board</div>
+    <div class="lbl">${gs.length > 1 ? `Games ${gs[0]}-${gs.at(-1)}` : `Game ${g}`}: ${gs.map(x => run.events[x - 1]).map(e => `${esc(clubs[e.att].short)} attack ${esc(clubs[e.def].short)}${e.wildcard ? " (WILDCARD)" : ""}${e.window ? " · then the TRANSFER WINDOW" : ""}`).join(" · ")}</div>
+    <div class="meta">${UNEVEN ? `wheel → arrow${r.segs.some(s => /^g?card$/.test(s.kind)) ? " → match card" : ""}${r.segs.some(s => s.kind === "lineup") ? " → line-ups" : ""} → ${n3} 3D moment${n3 === 1 ? "" : "s"} → result and steal on one card${r.segs.some(s => s.kind === "after") ? " → board" : ""}` : `wheel → arrow → match card${r.segs.some(s => s.kind === "lineup") ? " → line-ups" : ""} → ${n3} 3D moment${n3 === 1 ? "" : "s"} → result → steal → board`}</div>
     ${talks.map(s => `<div class="say"><b>${s.kind === "react" ? "React" : "Your call"} at ${fmt(s.t)} · ${Math.round(s.dur)} s</b><br>${esc(s.prompt)}<br><span class="cut">Edit: ${esc(s.cut)}</span></div>`).join("")}
     <div class="len">${Math.round(r.dur)} s</div></div></div>`;
 }
 
 const S = summary, liveMin = (S.liveTalk / 60).toFixed(1);
-const pauseA = segments.find(s => s.kind === "windowIntro")?.t || 0, s8 = segments.find(s => s.kind === "after" && / 8 clubs left/.test(s.label)), pauseB = s8 ? s8.t + s8.dur : 0;
+const pauseA = segments.find(s => s.kind === "windowIntro")?.t || 0, s8 = N8 >= 0 ? segments[N8] : null, pauseB = s8 ? s8.t + s8.dur : 0;
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UCL Imperialism recording guide</title><style>
 :root{--bg:#070b2e;--card:#111842;--ink:#eef2ff;--dim:#a9b4e6;--talk:#ffd84a;--sep:#7ee0ff;--line:#2a3470;--warn:#ff5b74}
@@ -118,7 +119,10 @@ These are safe to do first: they say nothing about who wins.</div>
 <li>You watch the finished video once, live, start to finish (about ${S.totalMin}). It is the first time you see the real war.</li>
 <li>The video stops by itself on every <b>YOUR CALL</b> card and counts down. Talk until the number ends. <b>REACT</b> cards come after a shock.</li>
 <li>Two safe places to pause for a drink or a break: <b>the transfer window</b> (about ${fmt(pauseA)}) and <b>8 clubs left</b> (about ${fmt(pauseB)}). Pause there only. Never skip forward or watch ahead.</li>
-<li>Missed a card? Keep going; the edit fixes it. Camera stopped? Pause, fix it, go back 10 seconds, clap, carry on.</li>
+${UNEVEN ? `<li>A few games run long: those have the cards. The rest are over in seconds, two or three on one card. No card there, so just watch, or say a word if something makes you jump.</li>
+<li>The first time a side plays, a line about it sits under the score while the football runs. You can read it out, or say something you know about them.</li>
+<li>In the final a <b>REACT</b> card comes after every goal, and one <b>YOUR CALL</b> at half-time.</li>
+` : ""}<li>Missed a card? Keep going; the edit fixes it. Camera stopped? Pause, fix it, go back 10 seconds, clap, carry on.</li>
 <li>Why one take: your first reaction is the video. Stopping and starting kills the surprise.</li></ol></div>
 <div class="box"><b>2. Your face: a big corner box, full screen at the big moments, no green screen</b><ul>
 <li>We measured Pazjor's World Cup imperialism video (18:44, one picture every 10 s, 112 pictures). His face is on screen about 39% of the time: full screen 15%, a corner box 15%, a cut-out over the graphics 9%. His corner box is about 30% of the width and 33% of the height, bottom right.</li>

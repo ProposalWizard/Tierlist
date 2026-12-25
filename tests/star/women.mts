@@ -29,7 +29,8 @@ for (const role of roles) {
     ok(l.age >= R.age[0] && l.age <= R.age[1], `${role} ${i}: age ${l.age} in ${R.age}`);
     ok(l.woman === womanBodyFor(l.id, l.age), `${role} ${i}: body by age`);
     if (l.age < 16) ok(l.woman === "w3", `${role} ${i}: a girl under 16`);
-    if (l.age >= 58) ok(l.woman === "w2", `${role} ${i}: the older body from 58`);
+    // (the same woman keeps her body from 44 on; age.ts fills her out: RUL-3D-016)
+    if (l.age >= 45) ok(womanBodyFor(l.id, l.age + 20) === l.woman, `${role} ${i}: one body from 45 to 65 and on`);
     const H = HERITAGE[l.heritage];
     ok(H.hair.includes(l.hairId), `${role} ${i}: hair colour of her heritage`);
     const tex = WOMAN_HAIR_INFO[l.womanHair].textures;

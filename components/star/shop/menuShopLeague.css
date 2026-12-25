@@ -1,6 +1,6 @@
 /* THE SHOP IN THE LEAGUE PAGE'S LOOK (components/star/shop/MenuShop.tsx, 1 Dec 2026).
    Only what Tailwind and the shared parts can't say: the big card's picture
-   layout, the thumbnails and the level rows. The panels, tab bar and buttons are
+   layout, the thumbnails, the level table and the Buy button. The panels, tab bar and buttons are
    the game's own (ClubCard, PressButton), so they match the League by construction.
    No backdrop-filter anywhere (it made Mikey's laptop lag, 1 Dec 2026).
    No entrance animations (Harry, 14 Oct 2026: a tap shows the next screen at once).
@@ -9,32 +9,35 @@
 
 .lgs-hero {
   --lgs-display: var(--font-pitch), Anton, Impact, "Arial Narrow", sans-serif;
-  position: relative; display: block; width: 100%; height: 230px; overflow: hidden;
+  /* The picture gives way first: as tall as the phone allows with everything under it, Buy included, on one screen. */
+  position: relative; display: block; width: 100%; height: clamp(150px, calc(100dvh - 619px), 250px); overflow: hidden;
   color: #fff; touch-action: pan-y; user-select: none; -webkit-user-select: none;
 }
-.lgs-hero-pic { position: absolute; left: 0; right: 0; top: 8px; height: 150px; display: grid; place-items: center; pointer-events: none; }
-.lgs-hero-pic img { max-height: 150px; max-width: 280px; object-fit: contain; filter: drop-shadow(0 12px 10px rgba(0, 0, 0, .4)); }
-.lgs-hero-pic .ms-can { height: 140px; max-height: 140px; width: auto; }
+.lgs-hero-pic { position: absolute; left: 0; right: 0; top: 10px; bottom: 66px; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; pointer-events: none; }
+.lgs-hero-pic img { max-height: 100%; max-width: 280px; object-fit: contain; filter: drop-shadow(0 12px 10px rgba(0, 0, 0, .4)); }
+.lgs-hero-pic .ms-can { height: 100%; max-height: 146px; width: auto; }
 .lgs-hero-pic.lgs-locked img { filter: grayscale(1); opacity: .35; }
 .lgs-lock { position: absolute; inset: 0; display: grid; place-items: center; font-size: 44px; pointer-events: none; }
-.lgs-cap { position: absolute; left: 12px; bottom: 10px; right: 110px; pointer-events: none; }
+/* One of each: one thing, one price, so the picture gets the room the level list had. */
+.lgs-hero-one { height: clamp(160px, calc(100dvh - 570px), 340px); }
+.lgs-hero-one .lgs-hero-pic { top: 12px; bottom: 52px; }
+.lgs-hero-one .lgs-hero-pic img { max-width: 326px; }
+/* Boots: five levels under it, all on one phone screen with the Buy button. */
+.lgs-hero-boots { height: clamp(140px, calc(100dvh - 634px), 250px); }
+.lgs-hero-boots .lgs-hero-pic { bottom: 60px; }
+/* (the two pairs with a move of their own have one line more under the table) */
+.lgs-hero-extra { height: clamp(140px, calc(100dvh - 671px), 250px); }
+.lgs-hero-pic svg { max-height: 100%; }
+.lgs-cap { position: absolute; left: 12px; bottom: 10px; right: 128px; pointer-events: none; }
 .lgs-name { font-family: var(--lgs-display); font-size: 26px; line-height: 1.02; letter-spacing: .02em; text-transform: uppercase; overflow-wrap: anywhere; text-shadow: 0 2px 6px rgba(0, 0, 0, .6); }
 .lgs-lv { margin-top: 3px; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; color: #7dd3fc; text-transform: uppercase; }
-.lgs-price {
-  position: absolute; right: 10px; bottom: 10px; min-width: 60px; padding: 9px 14px; border-radius: 12px; text-align: center;
-  font-size: 16px; font-weight: 900; color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, .3);
-  background: linear-gradient(180deg, #4ade80, #10b981 55%, #047857);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -2px 0 rgba(0, 0, 0, .18), 0 8px 18px -6px rgba(16, 185, 129, .75);
-}
-.lgs-price-off { background: rgba(255, 255, 255, .12) !important; color: rgba(255, 255, 255, .7) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18) !important; text-shadow: none; }
-.lgs-price-own { background: rgba(74, 222, 128, .16) !important; color: #4ade80 !important; box-shadow: inset 0 0 0 1px rgba(74, 222, 128, .45) !important; }
-.lgs-price-black { background: linear-gradient(180deg, #f87171, #dc2626 55%, #991b1b) !important; }
+/* The price is a price, not a button: the Buy button is the one thing to press. */
+.lgs-cost { position: absolute; right: 12px; bottom: 11px; font-family: var(--lgs-display); font-size: 24px; line-height: 1.02; letter-spacing: .01em; color: #fde047; text-shadow: 0 2px 6px rgba(0, 0, 0, .6); pointer-events: none; }
+.lgs-cost[data-state="off"] { color: rgba(255, 255, 255, .72); }
+.lgs-cost[data-state="own"] { color: #4ade80; text-transform: uppercase; }
+.lgs-cost[data-state="black"] { color: #fca5a5; }
 
-.lgs-dots { display: flex; justify-content: center; gap: 6px; margin: 9px 0 7px; }
-.lgs-dots i { width: 7px; height: 7px; border-radius: 9px; background: rgba(255, 255, 255, .4); }
-.lgs-dots i[data-on] { width: 18px; background: #fff; }
-
-.lgs-rail { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.lgs-rail { display: flex; gap: 8px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .lgs-rail::-webkit-scrollbar { display: none; }
 .lgs-th {
   position: relative; flex: none; width: 80px; height: 80px; border-radius: 14px; display: grid; place-items: center;
@@ -45,20 +48,34 @@
 .lgs-th .ms-can { height: 52px; width: auto; }
 .lgs-th b { position: absolute; bottom: 5px; left: 0; right: 0; text-align: center; font-size: 10px; font-weight: 900; color: #fde047; }
 
-.lgs-lr { display: flex; width: 100%; align-items: center; gap: 10px; padding: 7px 10px; text-align: left; color: #fff; border-top: 1px solid rgba(255, 255, 255, .08); }
-/* svg: an item with no render yet (cap, sunglasses) is a drawing, and must be the same size. */
-.lgs-lr img, .lgs-lr > svg { width: 52px; height: 36px; object-fit: contain; flex: none; }
-.lgs-lr-t { min-width: 0; flex: 1; }
-.lgs-lr-t b { display: block; font-size: 14px; font-weight: 900; }
-.lgs-lr-t span { display: block; font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, .78); }
-.lgs-lr em { margin-left: auto; flex: none; font-style: normal; font-size: 12.5px; font-weight: 900; color: #fde047; }
+/* Boots: one line a level, its numbers in columns. */
+.lgs-lr { display: grid; grid-template-columns: 52px 1fr 1fr 1fr 68px; width: 100%; align-items: center; height: 32px; padding: 0 10px; text-align: center; color: #fff; border-top: 1px solid rgba(255, 255, 255, .08); font-size: 14px; }
+.lgs-lr b { text-align: left; font-weight: 900; }
+.lgs-lr i { font-style: normal; font-weight: 700; }
+.lgs-lr em { text-align: right; font-style: normal; font-weight: 900; color: #fde047; }
+.lgs-lr-head { height: 28px; border-top: 0; background: rgba(0, 0, 0, .2); font-size: 11.5px; color: #fcd34d; }
+.lgs-lr-head b, .lgs-lr-head i, .lgs-lr-head em { font-weight: 800; color: #fcd34d; }
 .lgs-lr[data-state="owned"] b, .lgs-lr[data-state="owned"] em { color: #4ade80; }
-.lgs-lr[data-state="locked"] { opacity: .75; }
 .lgs-lr[data-state="pick"] em { color: #fff; }
 
+/* What one thing gives: big facts side by side, then one line of what it does. */
+.lgs-gets { display: flex; }
+.lgs-gets > div { flex: 1 1 0; min-width: 0; padding: 9px 8px 8px; text-align: center; border-left: 1px solid rgba(255, 255, 255, .08); }
+.lgs-gets > div:first-child { border-left: 0; }
+.lgs-gets b { display: block; font-size: 20px; line-height: 1.1; font-weight: 900; color: #fff; }
+.lgs-gets > div:first-child b { color: #fde047; }
+.lgs-gets span { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 700; color: rgba(255, 255, 255, .78); }
+.lgs-does { border-top: 1px solid rgba(255, 255, 255, .08); padding: 8px 10px 9px; text-align: center; font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, .92); }
+
 .lgs-check { width: 18px; height: 18px; accent-color: #fbbf24; }
-.lgs-bigbuy { display: block; width: 100%; padding: 14px; border-radius: 14px; font-size: 16px; font-weight: 900; letter-spacing: .03em; text-transform: uppercase; }
-.lgs-after { margin-top: 6px; font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, .75); }
-.lgs-after[data-done] { color: #4ade80; font-weight: 800; }
+/* The Buy button stays on the screen on every phone: it sticks above the game's bottom bar, and is solid, so a list may slide under it. */
+/* (The page keeps 84 px free for the bar itself, and a sticky thing measures from inside that.) */
+.lgs-buybar { position: sticky; bottom: env(safe-area-inset-bottom, 0px); z-index: 5; margin-top: 8px; }
+.lgs-bigbuy { display: block; width: 100%; min-height: 58px; padding: 9px 12px; border-radius: 14px; font-size: 17px; line-height: 1.15; font-weight: 900; letter-spacing: .03em; text-transform: uppercase; }
+.lgs-bigbuy span { display: block; }
+.lgs-bigbuy small { display: block; margin-top: 3px; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: none; color: rgba(255, 255, 255, .95); }
+.lgs-buy-off { background: #26364b !important; color: rgba(255, 255, 255, .82) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2) !important; opacity: 1 !important; }
+.lgs-buy-off small { color: rgba(255, 255, 255, .8); }
+.lgs-buy-off small[data-done] { color: #4ade80; font-weight: 800; }
 .lgs-use { display: block; width: 100%; margin-top: 8px; padding: 10px; border-radius: 14px; font-size: 14px; font-weight: 900; color: #fff; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
 .lgs-use:disabled { opacity: .4; }

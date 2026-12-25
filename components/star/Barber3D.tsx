@@ -81,7 +81,7 @@ export default function Barber3D({ career, onBack, backLabel = "Street", onCaree
   const backRef = useRef(onBack);
   backRef.current = onBack;
   const beardNow = beard === "keep" ? now.beard : beard;
-  const look = useMemo(() => hairLook3d(style, beardNow, ownHead, { texture, ...(beard === "keep" ? { beardWeeks: now.beardWeeks } : {}) }), [style, beard, beardNow, ownHead, texture, now.beardWeeks]);
+  const look = useMemo(() => hairLook3d(style, beardNow, ownHead, { texture, age: career.player?.age, ...(beard === "keep" ? { beardWeeks: now.beardWeeks } : {}) }), [style, beard, beardNow, ownHead, texture, now.beardWeeks, career.player?.age]);
   // built once, with your look as you walk in
   const data = useMemo(() => {
     const kits = kitsOf(career.player.club);

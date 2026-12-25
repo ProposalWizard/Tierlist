@@ -4,22 +4,24 @@
  * nothing here buys anything; the page shows "Bought (test only)".
  *
  * Four displays: the boots on their plinths, the car on the turntable, the
- * KIB can fridge and the counter (a watch and jewellery case). Each item
- * comes in the shop's five levels, one per money rung (Starter … World
- * Class); KIB cans are the exception — the real shop has three cans, not
- * five levels.
+ * KIB can fridge and the counter (a watch and jewellery case). Boots come in
+ * the shop's five levels, one per money rung (Starter … World Class); the
+ * fridge has the shop's three cans; everything else is one of each, at one
+ * price (Harry, 28 Nov 2026).
  *
  * In a career the prices are the career's own (a boot sponsor's 25% off, a
  * can priced off your wage): pass `prices`. The test page leaves it out and
  * shows the shop's list prices.
  */
-import { BOOTS_ALL_LEVELS, LIFESTYLE_ALL_LEVELS, KIB_CANS, kibCanEffectLabel, baseIdOf, type KibCan } from "../shopData";
+import { BOOTS_ALL_LEVELS, SHOP_ITEMS, KIB_CANS, kibCanEffectLabel, baseIdOf, type KibCan } from "../shopData";
+import { onePic } from "../shopPicsLook";
+import { whatItDoes } from "../shopUses";
 import { SHOP_TIERS } from "../economy";
 
 export type DisplayId = "boots" | "car" | "cans" | "counter" | "homes";
 
 export interface ShopLevel {
-  /** "L1" … "L5", or the can's own name. */
+  /** "L1" … "L5" (boots), the can's own name, or "" for a thing there is only one of. */
   label: string;
   /** Starter / Semi-Pro / … — which money rung it is priced for. */
   rung: string;
@@ -103,31 +105,20 @@ function boots(pr: ShopPrices): ShopItem[] {
   });
 }
 
+/** One of each thing (Harry, 28 Nov 2026), so one price and no levels. */
 function lifestyle(category: "vehicle" | "item" | "property", only?: string[]): ShopItem[] {
-  const byBase = new Map<string, typeof LIFESTYLE_ALL_LEVELS>();
-  for (const it of LIFESTYLE_ALL_LEVELS) {
-    if (it.category !== category) continue;
-    const id = baseIdOf(it);
-    if (only && !only.includes(id)) continue;
-    if (!byBase.has(id)) byBase.set(id, []);
-    byBase.get(id)!.push(it);
-  }
-  const ids = only ?? Array.from(byBase.keys());
-  return ids.filter((id) => byBase.has(id)).map((id) => {
-    const rows = [...byBase.get(id)!].sort((a, b) => (a.level ?? 0) - (b.level ?? 0));
+  const things = new Map(SHOP_ITEMS.filter((i) => i.category === category).map((i) => [baseIdOf(i), i]));
+  const ids = only ?? Array.from(things.keys());
+  return ids.filter((id) => things.has(id)).map((id) => {
+    const it = things.get(id)!;
     return {
       id,
-      name: rows[0].name,
+      name: it.name,
       colour: CAR_COLOURS[id] ?? "#c9a24a",
       ...(category === "vehicle"
         ? { model: carFile(id), modelLevel: CAR_MODEL_LEVEL[id] }
-        : { picture: (lv: number) => `/shop/${id}-L${Math.max(1, Math.min(rows.length, lv))}.webp` }),
-      levels: rows.map((r) => ({
-        label: `L${r.level ?? 1}`,
-        rung: RUNG[(r.level ?? 1) - 1] ?? "",
-        price: r.price,
-        gives: `+${r.lifestyleValue} status`,
-      })),
+        : { picture: () => onePic(id) }),
+      levels: [{ label: "", rung: "", price: it.price, gives: whatItDoes(it) }],
     };
   });
 }
@@ -152,7 +143,7 @@ function cans(pr: ShopPrices): ShopItem[] {
  * model table; Old keeps today's six cars and no homes (an empty display).
  */
 export function shopDisplays(prices: ShopPrices = {}, opts: { h?: boolean } = {}): Record<DisplayId, Display> {
-  const cars = ["car-1", "car-2", "suv", "car-3", "classic", "car-4"];
+  const cars = ["car-2", "car-1", "suv", "classic", "car-3", "car-4"]; // cheapest first
   return {
     boots: { id: "boots", title: "Boots", items: boots(prices) },
     car: { id: "car", title: opts.h ? "Motors" : "Cars", items: lifestyle("vehicle", opts.h ? ["bike", ...cars, "jet"] : cars) },
