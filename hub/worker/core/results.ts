@@ -194,8 +194,10 @@ export const resultRules = {
       lookSoon(c, id); added.swipes++;
     }
     for (const p of a.published) {
-      const acc = c.t.accounts.first("lower(name)=lower(?)", p.account); if (!acc) continue; const ext = idFromLink(p.link); if (c.t.published.first("accountId=? AND (link=? OR externalId=?)", acc.id, p.link, ext)) continue;
+      const acc = c.t.accounts.first("lower(name)=lower(?)", p.account); if (!acc) continue; const ext = idFromLink(p.link), was = c.t.published.first("accountId=? AND (link=? OR externalId=?)", acc.id, p.link, ext);
       const m = p.video ? /^(short|long|static) (\d+)$/.exec(p.video) : null, came = p.video?.startsWith("key ") ? c.db.all<{ value: string }>("SELECT value FROM meta WHERE key=?", `loaded:${p.video.slice(4)}`)[0] : null, v = m ? c.t.videos.first("kind=? AND num=?", m[1]!, Number(m[2])) : came ? c.t.videos.get(JSON.parse(came.value) as string) : null;
+      // The hub reads an open channel the moment it knows it, so the post can be here before we get to say which video it is.
+      if (was) { if (v && !was.videoId) { c.t.published.patch(was.id, { videoId: v.id }); added.published++; } continue; }
       const row = c.t.published.insert({ id: newId("p"), accountId: acc.id, videoId: v?.id ?? null, versionId: null, targetId: null, source: "hand", externalId: ext, link: p.link, kind: p.kind, title: p.title, caption: null, thumb: ext && acc.platform === "youtube" ? tubeStill(ext, p.kind === "short") : null, seconds: null, at: p.at, ...NO_NUMBERS, ...NO_AGES, numbersAt: null, hitAt: null, goneAt: null, by }); added.published++; if (p.views != null) saveNumbers(c, row, { views: p.views });
     }
     c.touch("videos", "swipes", "results", "docs", "accounts", "settings"); return added;
