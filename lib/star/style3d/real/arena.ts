@@ -187,6 +187,9 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
   const keep = <X>(x: X) => { disp.push(x); return x; };
   const skip = new Set(o.skip ?? []);
   const hi = tier !== "low";
+  // the match's camera stands on the grass: a low evening sun laid the stands' shadow over all of it, so your player's
+  // feet stood on near-black grass (25 Dec 2026). There they throw none; the baked shade (lights.ts) is a light tint of it
+  const cast = hi && !play;
   const r = rand(17);
   const colours: ArenaColours = o.colours ?? { home: "#c8102e", home2: "#f2f2f2", away: "#1d4ed8" };
 
@@ -284,7 +287,7 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
       for (let i = 0; i < at.count; i++) col.fill(lit ? lit(at.getX(i)) : 1, i * 3, i * 3 + 3);
       sg.setAttribute("color", new T.BufferAttribute(col, 3));
     }
-    sg.translate(0, 0, 0.091);
+    sg.translate(0, 0, 0.11); // 2 cm clear of its box (1 mm until 25 Dec 2026: from the match's camera the black box ate holes in the adverts)
     const screen = new T.Mesh(sg, ledMatFor(scrollSpeed));
     box.add(screen);
     return box;
@@ -295,7 +298,7 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
     const add = (len: number, x: number, z: number, ry: number, sp: number) => {
       const b = ledBoard(len, 1.0, sp, play && x === 0 ? behindGoal : undefined);
       b.position.set(x, 0.5, z); b.rotation.y = ry;
-      b.castShadow = hi;
+      b.castShadow = cast;
       G.add(b);
     };
     add(86, 0, -3.6, 0, 0.012); add(86, 0, L + 3.6, Math.PI, 0.012);
@@ -363,7 +366,7 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
     // front wall with padding
     const wallH = play ? PLAY_VIEW.wall : 1.1;
     const wall = new T.Mesh(keep(new T.BoxGeometry(len, wallH, 0.4)), padding);
-    wall.position.set(0, wallH / 2, -0.2); wall.castShadow = hi; wall.receiveShadow = true; S.add(wall);
+    wall.position.set(0, wallH / 2, -0.2); wall.castShadow = cast; wall.receiveShadow = true; S.add(wall);
     if (play) {
       const cap = new T.Mesh(keep(new T.BoxGeometry(len, PLAY_VIEW.cap, 0.46)), concrete);
       cap.position.set(0, wallH + PLAY_VIEW.cap / 2, -0.2); cap.receiveShadow = true; S.add(cap);
@@ -384,7 +387,7 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
       geo.translate(0, 0, -len / 2);
       geo.rotateY(-Math.PI / 2);
       const m = new T.Mesh(geo, concrete);
-      m.castShadow = hi; m.receiveShadow = true;
+      m.castShadow = cast; m.receiveShadow = true;
       S.add(m);
       // glass rail on the tier's front (play view: the wall does it below, a solid parapet above)
       if (!play) {
@@ -425,7 +428,7 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
     });
     // back wall
     const bw = new T.Mesh(keep(new T.BoxGeometry(len, topY + 6, 0.5)), darkConcrete);
-    bw.position.set(0, (topY + 6) / 2, backZ + 0.3); bw.castShadow = hi; S.add(bw);
+    bw.position.set(0, (topY + 6) / 2, backZ + 0.3); bw.castShadow = cast; S.add(bw);
     if (opts.roof !== false) {
       const front = 3.5, roofY = topY + 6.5;
       const depth = backZ + 1 - front;
@@ -434,7 +437,7 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
       roofMap.repeat.set(len / 8, depth / 32);
       roof.position.set(0, roofY, front + depth / 2);
       roof.rotation.x = -0.06;
-      roof.castShadow = hi; roof.receiveShadow = true;
+      roof.castShadow = cast; roof.receiveShadow = true;
       S.add(roof);
       // the truss along the leading edge: top and bottom chords, diagonals
       const tH = 2.6, ty = roofY + 0.1 - front * Math.sin(0.06);
@@ -463,7 +466,7 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
       mouth.position.set(opts.tunnelAt, 1.4, 1.2); S.add(mouth);
       const canopy = new T.Mesh(keep(new T.CylinderGeometry(2.4, 2.4, 6, 18, 1, true, 0, Math.PI)), keep(new T.MeshStandardMaterial({ color: "#f4f5f7", roughness: 0.6, side: T.DoubleSide })));
       canopy.rotation.z = Math.PI / 2; canopy.rotation.y = Math.PI / 2;
-      canopy.position.set(opts.tunnelAt, 0.4, -3); canopy.castShadow = hi; S.add(canopy);
+      canopy.position.set(opts.tunnelAt, 0.4, -3); canopy.castShadow = cast; S.add(canopy);
     }
     G.add(S);
     return S;
@@ -522,7 +525,7 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
       tmpM.compose(a, q, sc);
       im.setMatrixAt(i, tmpM);
     });
-    im.castShadow = hi;
+    im.castShadow = cast;
     G.add(im);
   }
 
@@ -713,7 +716,7 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
     cheer(v) { cheer = Math.max(cheer, v); },
     setNight(on, tod) {
       night = on;
-      lampMat.color.copy(on ? lampOn : lampOff);
+      lampMat.color.copy(on || (play && tod === "golden") ? lampOn : lampOff); // an evening match is played under them
       shafts.visible = on && hi;
       glare.visible = on;
       hour = tod ?? (on ? "night" : "day");

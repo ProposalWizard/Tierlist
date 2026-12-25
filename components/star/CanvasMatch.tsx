@@ -11338,11 +11338,11 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const homeScore = matchMode ? (fixture!.home ? displayScore.user : displayScore.opp) : 0;
   const awayScore = matchMode ? (fixture!.home ? displayScore.opp : displayScore.user) : 0;
 
-  // Labels drop to 9px under 390px wide: at 11px on a 360px phone
-  // "ASSISTS" ran into "PASS" and "AVG RAT" into the 3D/2D pill.
+  // Each box is as wide as its own word (four equal boxes put "ASSISTS" on top of "PASS" at 390 wide, with
+  // the 3D pill and the cog on the bar); the words are a size smaller on a phone, and the competition wraps first.
   const statCell = (label: string, value: string, valueClass: string) => (
-    <div className="min-w-0 px-1 py-1 text-center">
-      <div className="whitespace-nowrap text-[11px] max-[389px]:text-[9px] uppercase tracking-tight text-white font-bold leading-none">{label}</div>
+    <div className="flex-auto px-1.5 max-[389px]:px-1 py-1 text-center">
+      <div className="whitespace-nowrap text-[11px] max-[429px]:text-[10px] max-[389px]:text-[9px] uppercase tracking-tight text-white font-bold leading-none">{label}</div>
       <div className={`text-xs font-black tabular-nums leading-tight ${valueClass}`}>{value}</div>
     </div>
   );
@@ -11450,10 +11450,10 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       {!bare && (
       <div data-match-plate className="mb-2 rounded-lg overflow-hidden border border-emerald-800/70 bg-gradient-to-r from-gray-950 via-gray-900 to-gray-950 shadow-lg">
         <div className="flex items-stretch">
-          <div className="px-2.5 flex items-center border-r border-white/5 text-[11px] font-black uppercase tracking-[0.08em] text-emerald-300/90">
+          <div className="min-w-0 px-2.5 max-[429px]:px-1.5 flex items-center border-r border-white/5 whitespace-normal text-[11px] max-[429px]:text-[10px] leading-tight font-black uppercase tracking-normal text-emerald-300/90">
             {matchMode && career ? (farewell ? "Farewell" : realGoal?.badge ?? competitionAbbrev(fixture!, divisionOf(career))) : "Match Lab"}
           </div>
-          <div className="flex-1 grid grid-cols-4 divide-x divide-white/5">
+          <div data-match-stats className="flex-auto shrink-0 flex divide-x divide-white/5">
             {statCell("Goals", `${stats.goals}`, "text-amber-300")}
             {statCell("Assists", `${stats.assists}`, "text-emerald-300")}
             {statCell("Pass", `${passPct}%`, "text-violet-300")}

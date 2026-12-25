@@ -122,8 +122,10 @@ async function one(name) {
     p.on("pageerror", (e) => errs.push(String(e.message).slice(0, 160)));
     await cdp.send("Network.enable");
     let bytes = 0, files = 0; cdp.on("Network.loadingFinished", (e) => { bytes += e.encodedDataLength; files++; });
-    await ctx.addInitScript(() => { window.__gl.noDraw = true;
-      const look = () => { if (window.__gl.firstBig !== null) { const c = document.querySelector("[data-loading-section]"); if (!c || getComputedStyle(c).visibility === "hidden" || +getComputedStyle(c).opacity < 0.5) { window.__shown = performance.now(); return; } } setTimeout(look, 50); }; look(); });
+    // (with --shots the load is really drawn: a place's sky light is MADE by drawing while it loads, and passed over it is
+    // black, so every picture came out with a near-black pitch: 25 Dec 2026)
+    await ctx.addInitScript((shots) => { window.__gl.noDraw = !shots;
+      const look = () => { if (window.__gl.firstBig !== null) { const c = document.querySelector("[data-loading-section]"); if (!c || getComputedStyle(c).visibility === "hidden" || +getComputedStyle(c).opacity < 0.5) { window.__shown = performance.now(); return; } } setTimeout(look, 50); }; look(); }, !!shots);
     const t0 = Date.now();
     await p.goto(`${base}${pl.url}&gov=0&q=${q}`, { waitUntil: "domcontentloaded", timeout: 90000 });
     await p.evaluate(() => { [...document.querySelectorAll("button")].find((x) => /^No thanks$/i.test(x.innerText.trim()))?.click(); });
@@ -132,6 +134,7 @@ async function one(name) {
     // settled: nothing new built or downloaded for 2.5 s
     let last = "", still = 0;
     for (let i = 0; i < 60 && still < 5; i++) { const s = `${await p.evaluate(() => `${window.__gl.progs}:${Math.round(window.__gl.tex / 1e5)}`)}:${files}`; still = s === last ? still + 1 : 0; last = s; await p.waitForTimeout(500); }
+    if (shots) await p.evaluate(() => { window.__gl.noDraw = true; });
     const at = await p.evaluate(() => { const g = window.__gl; const f = g.frames.slice(-90); return { f, tex: g.tex, texPeak: g.texPeak, buf: g.buf, rb: g.rb, progs: g.progs, live: g.live(), made: g.made, shown: Math.round(window.__shown ?? -1), firstBig: Math.round(g.firstBig), long: g.long, heap: performance.memory?.usedJSHeapSize ?? 0, pr: [...document.querySelectorAll("canvas")].map((c) => `${c.width}x${c.height}`).slice(0, 4) }; });
     const d = at.f.map((x) => x[1]), t = at.f.map((x) => x[2]);
     const r = { label, place: name, q, size: `${W}x${H}`, draws: pct(d, 0.5), drawsMax: Math.max(...d), tris: pct(t, 0.5), texMB: mb(at.tex), texPeakMB: mb(at.texPeak), bufMB: mb(at.buf), rbMB: mb(at.rb), heapMB: mb(at.heap), shaders: at.progs, contexts: at.live, canvases: at.pr,
