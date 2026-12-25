@@ -100,6 +100,16 @@ export function airCamK(t: number, D: number): number {
   const u = Math.max(0, Math.min(1, (t - 0.12 * D) / (0.55 * D)));
   return u * u * (3 - 2 * u);
 }
+/** The build-up's own camera, slid across so the man who crosses it is in the picture as he does (k 0..1 of the way). */
+export function keepIn(v: Viewport, p: Vec2, k: number, m = 3): Viewport {
+  const dx = p.x < v.x1 + m ? p.x - m - v.x1 : p.x > v.x2 - m ? p.x + m - v.x2 : 0;
+  return dx ? { ...v, x1: v.x1 + dx * k, x2: v.x2 + dx * k } : v;
+}
+/** How far that slide is in, t seconds from the cross (t < 0: before it). */
+export function crosserK(t: number): number {
+  const u = Math.max(0, Math.min(1, (t + 0.9) / 0.6));
+  return u * u * (3 - 2 * u);
+}
 export const mixFrame = (a: Viewport, b: Viewport, k: number): Viewport => ({
   x1: a.x1 + (b.x1 - a.x1) * k, x2: a.x2 + (b.x2 - a.x2) * k, y1: a.y1 + (b.y1 - a.y1) * k, y2: a.y2 + (b.y2 - a.y2) * k,
 });

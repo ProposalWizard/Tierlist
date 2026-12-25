@@ -3,7 +3,7 @@ import { gzipSync, gunzipSync } from "node:zlib";
 import type * as T from "../../shared/types";
 import type { Db, Row, Val } from "./db";
 import { newId, tables, type Ctx } from "./kit";
-import { clearAway, hold, sendBack, settle, targetFailed, targetsOf } from "./posts";
+import { clearAway, hold, sendBack, settle, startsAt, targetFailed, targetsOf } from "./posts";
 
 /** Everything in the profile except logins and the job list. */
 const SKIP = new Set(["secrets", "jobs"]);
@@ -17,16 +17,16 @@ export function unpack(db: Db, gz: Uint8Array) {
     if (step) db.run("INSERT OR REPLACE INTO meta (key,value) VALUES ('schema',?)", step.value); });
 }
 
-const ASK = "This was on its way out when the copy was made. Look on the account first, then mark it as posted or try again.";
+const LOOK = "Look on the account first, then mark it as posted or try again.", ASK = `This was on its way out when the copy was made. ${LOOK}`, LOST = `The hub was brought back from an older copy, so it can't know whether this went out. ${LOOK}`;
 /** What is out, half made or still being taken back on the platforms, read just before a copy goes over it. The copy is older than that, and forgetting it is how a post goes out twice, or without a yes. */
-export interface Was { open: T.Target[]; done: T.Target[]; out: T.Published[]; back: { key: string; data: Record<string, unknown> }[] }
+export interface Was { open: T.Target[]; done: T.Target[]; out: T.Published[]; back: { key: string; data: Record<string, unknown> }[]; /** Every post it had heard of. */ posts: Set<string> }
 export function beforeRestore(db: Db): Was | undefined {
   // The profile may be broken: that must never stop its copy from being put back.
   try { return known(db); } catch (x) { console.warn("bringing back a copy: what was there can't be read", x instanceof Error ? x.message : String(x)); return undefined; }
 }
 function known(db: Db): Was {
   const t = tables(db), done = t.targets.where("state='done' ORDER BY changedAt DESC LIMIT 2000");
-  return { open: t.targets.where("step IS NOT NULL AND state<>'done'"), done, out: t.published.where("1=1 ORDER BY at DESC LIMIT 5000"), back: db.all<{ key: string; data: string | null }>("SELECT key,data FROM jobs WHERE kind='post.tidy' AND data IS NOT NULL").map((j) => ({ key: j.key, data: JSON.parse(j.data!) as Record<string, unknown> })).filter((j) => j.data.step) };
+  return { open: t.targets.where("step IS NOT NULL AND state<>'done'"), done, out: t.published.where("1=1 ORDER BY at DESC LIMIT 5000"), back: db.all<{ key: string; data: string | null }>("SELECT key,data FROM jobs WHERE kind='post.tidy' AND data IS NOT NULL").map((j) => ({ key: j.key, data: JSON.parse(j.data!) as Record<string, unknown> })).filter((j) => j.data.step), posts: new Set(db.all<{ id: string }>("SELECT id FROM posts").map((p) => p.id)) };
 }
 /** It was being sent this very minute. */
 const going = (t: T.Target) => t.state === "sending" || t.state === "checking";
@@ -54,9 +54,11 @@ export function afterRestore(c: Ctx, day: string, was?: Was) {
   c.db.run("DELETE FROM jobs WHERE kind<>'daily'"); if (was) carryOver(c, was);
   for (const p of c.t.posts.where("state IN ('approved','sending')")) {
     const v = c.t.videos.get(p.videoId), left = targetsOf(c, p.id).filter((t) => ["waiting", "preparing", "ready", "sending", "checking"].includes(t.state)); if (!v || !left.length) continue; did.posts++;
+    // The hub that went on after this copy is gone, with everything it knew. From when it may have started on a post, only somebody who looks can say what became of it.
+    const lost = p.state === "approved" && !was?.posts.has(p.id) && left.some((t) => startsAt(c.t.accounts.get(t.accountId)!, p.at!) <= c.now);
     // What was half made there is kept: with it the hub can look whether it went out, and take its time off.
-    if (p.state === "approved") { c.t.posts.patch(p.id, { changedAt: c.now }); sendBack(c, p, `the hub was brought back from its copy of ${day}`); }
-    else for (const t of left) if (!looking.has(t.id)) targetFailed(c, t, ASK);
+    if (p.state === "approved" && !lost) { c.t.posts.patch(p.id, { changedAt: c.now }); sendBack(c, p, `the hub was brought back from its copy of ${day}`); }
+    else for (const t of left) if (!looking.has(t.id)) targetFailed(c, t, lost ? LOST : ASK);
   }
   // "Try again" on one that failed or was half way out may be a second time: it takes a new yes.
   c.db.run("UPDATE posts SET approvedPrint=NULL WHERE state IN ('sending','failed','part')");

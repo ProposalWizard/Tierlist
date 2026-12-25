@@ -99,6 +99,7 @@ export const fileRules = {
     if ((w.to === "poster" || w.to === "sheet") && !c.t.versions.get(w.versionId)) throw oops("gone", "That version is gone.");
     if ((w.to === "swipe" || w.to === "swipe-thumb" || w.to === "swipe-sheet") && !c.t.swipes.get(w.swipeId)) throw oops("gone", "That example is gone.");
     if (w.to === "board" && !c.t.boards.get(w.boardId)) throw oops("gone", "That whiteboard is gone.");
+    if (w.to === "doc" && !c.t.docs.get(w.docId)) throw oops("gone", "That page is gone.");
     const type = typeFor(a.name, a.type), id = newId("f"), ext = extOf(a.name, type), stem = a.name.replace(/\.[a-z0-9]{2,5}$/i, "").normalize("NFKD").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "file";
     return c.t.files.insert({ id, key: `${c.space.id}/${id}/${stem}.${ext}`, name: a.name, type, bytes: a.bytes ?? null, kind: kindOf(type), width: a.width ?? null, height: a.height ?? null, seconds: a.seconds ?? null, state: "uploading", what: w, by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now, readyAt: null });
   }),
@@ -112,7 +113,7 @@ export const fileRules = {
     c.touch("files"); return landed(c, g, place(c, g));
   }),
   /** What a short upload link stands for. Only the file door asks, after it has checked the link's own mark. */
-  "file.way": query([], z.object({ id: zId }).strict(), (c, a) => { const f = c.t.files.get(a.id); if (!f || f.state === "gone") throw oops("gone", "That upload is gone. Start it again."); return { key: f.key, name: f.name, type: f.type, up: f.up ?? null }; }, { hub: true, fresh: true }),
+  "file.way": query([], z.object({ id: zId }).strict(), (c, a) => { const f = c.t.files.get(a.id); if (!f || f.state === "gone") throw oops("gone", "That upload is gone. Start it again."); return { key: f.key, name: f.name, type: f.type, up: f.up ?? null, /** A still and a sheet of frames are welcome after it. */ look: f.what?.to === "version" || f.what?.to === "swipe" }; }, { hub: true, fresh: true }),
   /** The length and size the hub read from a file that came without them. Nothing found: a picture for a whiteboard is put there all the same. */
   "file.facts": action(z.object({ id: zId, ...facts }).strict(), { hub: true }, (c, a) => {
     const was = c.t.files.get(a.id), w = was?.what; if (!was || was.state !== "ready") return { ok: true };

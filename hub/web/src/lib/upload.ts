@@ -29,6 +29,9 @@ const tellNow = () => { clearTimeout(told); told = 0; list = [...list]; ears.for
 export const useUploads = () => useSyncExternalStore((f) => (ears.add(f), () => ears.delete(f)), () => list);
 const live = () => list.some((u) => u.state !== "failed");
 addEventListener("beforeunload", (e) => { if (live()) e.preventDefault(); });
+/** A file dropped where nobody takes it would open in place of the hub. This listens last, when every part of the page has had its chance. */
+const refuse = (e: DragEvent) => { if (e.defaultPrevented || !e.dataTransfer?.types.includes("Files")) return; e.preventDefault(); e.dataTransfer.dropEffect = "none"; };
+for (const t of ["dragover", "drop"] as const) addEventListener(t, () => { removeEventListener(t, refuse); addEventListener(t, refuse); }, true);
 /* A phone that goes to sleep stops sending, so the screen stays on while something is on its way. */
 let awake: { release: () => Promise<void> } | null = null;
 async function stayAwake() { try { if (live() && !awake && document.visibilityState === "visible") { const w = await navigator.wakeLock.request("screen"); awake = w; w.addEventListener("release", () => { awake = null; }); } else if (!live() && awake) await awake.release(); } catch { /* not on this device */ } }

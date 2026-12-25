@@ -21,3 +21,10 @@ test("the clock knows its next job without reading them all", () => {
   const w = world(); w.db.run("DELETE FROM jobs"); expect(nextJobAt(w.db)).toBe(null); w.in((c) => { c.job("daily", "b", w.clock.now + 5000); c.job("daily", "a", w.clock.now + 9000); }); expect(nextJobAt(w.db)).toBe(w.clock.now + 5000);
   w.db.run("UPDATE jobs SET busyUntil=? WHERE key='b'", w.clock.now + 60_000); expect(nextJobAt(w.db)).toBe(w.clock.now + 9000); w.db.run("DELETE FROM jobs WHERE key='a'"); expect(nextJobAt(w.db)).toBe(w.clock.now + 60_000);
 });
+test("a job that is asked for again while it runs is done again, also when that was in the very same millisecond", async () => {
+  for (const how of ["again", "dropped, and then again"]) {
+    const w = world(), e = engine(w); w.db.run("DELETE FROM jobs"); let ran = 0;
+    HANDLERS["test.calls"] = async () => { if (!ran++) w.in((c) => { if (how !== "again") c.dropJob("test.calls", "one"); c.job("test.calls", "one"); }); };
+    w.in((c) => c.job("test.calls", "one")); await tick(e); w.clock.now += 10; await tick(e); expect(ran).toBe(2); expect(nextJobAt(w.db)).toBe(null);
+  }
+});

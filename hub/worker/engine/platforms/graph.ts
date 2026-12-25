@@ -64,8 +64,12 @@ export class Meta {
   /** Up to fifty questions in one request. Each gets its own answer, and one that fails doesn't spoil the others. Meta counts every one of them for its own limits. */
   async many(asks: { path: string; q?: Record<string, Value> }[]): Promise<(Json | Error)[]> {
     if (!asks.length) return []; const batch = asks.map(({ path, q }) => ({ method: "GET", relative_url: `${VERSION}/${path}${q ? `?${new URLSearchParams(numbers(q))}` : ""}` }));
-    const l = await this.call<unknown>("POST", "", { form: { batch: JSON.stringify(batch), include_headers: false }, seconds: 90 }); if (!Array.isArray(l) || l.length !== asks.length) throw new Trouble(`${this.on} had a problem of its own.`, 0, 0, 500, true);
-    const out = l.map((x: { code?: number; body?: string } | null): Json | Error => { if (!x) return new Trouble(`${this.on} was too slow.`, 0, 0, 500, true); let b: Json = {}; try { b = JSON.parse(x.body ?? "") as Json; } catch { /* no answer, then */ } return (x.code ?? 0) < 300 && !b.error ? b : this.trouble(x.code ?? 500, b); });
+    const l = await this.call<unknown>("POST", "", { form: { batch: JSON.stringify(batch) }, seconds: 90 }); if (!Array.isArray(l) || l.length !== asks.length) throw new Trouble(`${this.on} had a problem of its own.`, 0, 0, 500, true);
+    const out = l.map((x: { code?: number; body?: string; headers?: { name?: string; value?: string }[] } | null): Json | Error => {
+      if (!x) return new Trouble(`${this.on} was too slow.`, 0, 0, 500, true); let b: Json = {}; try { b = JSON.parse(x.body ?? "") as Json; } catch { /* no answer, then */ }
+      // How much is used up, and how long to wait, is only on the answers inside.
+      const usage = x.headers?.find((h) => h.name?.toLowerCase() === "x-business-use-case-usage")?.value ?? null; this.used = Math.max(this.used, share(usage)); return (x.code ?? 0) < 300 && !b.error ? b : this.trouble(x.code ?? 500, b, usage);
+    });
     // One of these would mean all of them: the login has ended.
     const lost = out.find((x) => x instanceof Lost && !(x instanceof NotAllowed)); if (lost) throw lost as Error; return out;
   }

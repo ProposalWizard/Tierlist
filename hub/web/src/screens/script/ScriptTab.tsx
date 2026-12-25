@@ -31,12 +31,12 @@ const JOBS = {
   picture: ["Write what goes on this picture, line by line. Look at the examples first and check every name and number, then save it as its script.", "Make the words on this picture better: fewer of them, and every name and number checked. Keep everything placed in the text. Save it as its script."],
 } as const;
 
-export default function ScriptTab({ data, go }: VideoPart) {
+export default function ScriptTab({ data, upload }: VideoPart) {
   const { video } = data, { may } = useSpace(), q = useQ("doc.get", { videoId: video.id });
   return (
     <div className={css.script}>
       <Answer of={q} wait={<Wait lines={8} />}>{(doc) => (may.edit
-        ? <Writer key={video.id} has={doc} of={{ videoId: video.id }} label={`Script of ${video.code}`} shape={video.kind === "static" ? PICTURE : SHAPE} onVideoFile={() => go("review")} side={(pen, status) => <Side pen={pen} doc={doc} data={data}>{status}</Side>} />
+        ? <Writer key={video.id} has={doc} of={{ videoId: video.id }} label={`Script of ${video.code}`} shape={video.kind === "static" ? PICTURE : SHAPE} onVideoFile={upload} side={(pen, status) => <Side pen={pen} doc={doc} data={data}>{status}</Side>} />
         : <Reading doc={doc} />)}</Answer>
       <div className={css.beside}><Examples data={data} /><Pages data={data} /></div>
     </div>
@@ -74,7 +74,7 @@ function Say({ pen, kind }: { pen: Pen; kind: VideoData["video"]["kind"] }) {
     count(); editor.on("transaction", soon); return () => { clearTimeout(wait); editor.off("transaction", soon); };
   }, [editor]);
   if (kind === "static" || !t.all) return <span />; const over = kind === "short" && t.all > 60;
-  return t.part ? <span title="How long the words you picked take to say">{long(t.part)} of {long(t.all)}</span> : <span className={cx(over && css.over60)} title={over ? "Shorts do best under a minute" : "How long it takes to say"}>About {long(t.all)}{over ? ", long for a short" : ""}</span>;
+  return t.part ? <span title="How long the words you picked take to say">{long(t.part)} of {long(t.all)}</span> : <span className={cx(over && css.over60)} title="How long it takes to say">About {long(t.all)}{over ? ", long for a short" : ""}</span>;
 }
 
 /* ------------------------------------------------ beside the text */

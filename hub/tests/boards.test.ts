@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { around, boardText, dropTo, holds, inOrder, layOut, mergeWords, near, noteHeight, numbered, placeIn, type Rect } from "../shared/board";
 import type { BoardItem } from "../shared/types";
-import { boxed, curve, freeSpot, snap, thin } from "../web/src/screens/boards/geo";
+import { along, boxed, curve, freeSpot, snap, thin, wordsAt, wordsWide } from "../web/src/screens/boards/geo";
 import { Store, wordsOf, type Wire } from "../web/src/screens/boards/store";
 import type { Actor } from "../worker/core/kit";
 import { claude, harry, mikey, viewer, world } from "./world";
@@ -231,6 +231,11 @@ describe("lines and lining up", () => {
     const flat = curve({ r: r(0, 0), tied: true }, { r: r(400, 0), tied: true }).p; expect(flat[0]).toEqual({ x: 206, y: 50 }); expect(flat[3]).toEqual({ x: 394, y: 50 }); expect(flat[1].y).toBe(50);
     const down = curve({ r: r(0, 0), tied: true }, { r: r(50, 400), tied: true }).p; expect(down[0]).toEqual({ x: 100, y: 106 }); expect(down[3]).toEqual({ x: 150, y: 394 }); const back = curve({ r: r(400, 0), tied: true }, { r: r(0, 0), tied: true }).p; expect(back[0].x).toBe(394); expect(back[3].x).toBe(206);
     for (const p of curve({ r: r(0, 0, 0, 0), tied: false }, { r: r(0, 0, 0, 0), tied: false }).p) expect(Number.isFinite(p.x)).toBe(true);
+  });
+  it("puts words on the line of an arrow, and beside it when it is too short for them", () => {
+    const note = (x: number, y: number) => ({ r: r(x, y, 200, 80), tied: true }), far = curve(note(0, 0), note(700, 0)), near = curve(note(0, 0), note(280, 0)), down = curve(note(0, 0), note(0, 140));
+    expect(wordsAt(far, 80, 24)).toEqual(along(far, 0.5)); const over = wordsAt(near, 60, 24), m = along(near, 0.5); expect(over.x).toBeCloseTo(m.x); expect(over.y + 12).toBeLessThan(m.y - 3);
+    const side = wordsAt(down, 60, 24), n = along(down, 0.5); expect(side.y).toBeCloseTo(n.y); expect(side.x - 30).toBeGreaterThan(n.x + 4); expect(wordsWide(near)).toBeLessThan(100); expect(wordsWide(far)).toBe(220); expect(wordsWide(down)).toBe(220);
   });
   it("lines up edges and middles, and keeps the same space as the neighbours", () => {
     expect(snap(r(303, 4), [r(0, 0)], 6)).toMatchObject({ dy: -4 }); expect(snap(r(303, 40), [r(0, 0)], 6)).toMatchObject({ dx: 0, dy: 0, guides: [] }); const e = snap(r(497, 3), [r(0, 0), r(250, 0)], 6); expect(e).toMatchObject({ dx: 3, dy: -3 }); expect(e.guides.filter((g) => g.gap)).toHaveLength(2);
