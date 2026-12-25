@@ -1,8 +1,8 @@
 {
  "id": "arc-the-balls-in-the-car",
- "title": "Two hundred balls",
+ "title": "Indian sandstone",
  "owner": "lad",
- "summary": "The lads are filling the new signing's car with footballs and you're the one who has to keep him talking. Weeks later the next prank lands on the worst day. A season on he gets someone back, and after that it's {ring.short}'s last day.",
+ "summary": "The lads are filling somebody's car with footballs, all two hundred of them, and you've got to keep him in the canteen. Get him on his patio, they say. He's having a patio done. Nobody's ever asked him about it.",
  "size": "small",
  "about": {
   "who": [
@@ -39,37 +39,36 @@
  ],
  "vars": {
   "path": "none",
-  "mid": "none",
-  "ended": "none"
+  "mid": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "got-you-back",
-   "title": "He got you back",
-   "text": "You helped fill his car with balls. A season later, your car was full of something worse."
+   "title": "Comfy",
+   "text": "{if told(kept-filming)}There's eleven chairs, and they're all somebody's. You have your dinner on the kerb.{/if}{if !told(kept-filming)}You had to leave your shorts on the chair. They're up on his wall at home, by the patio door.{/if}"
   },
   {
    "id": "the-tip-off",
-   "title": "The tip-off",
-   "text": "You warned him. He's never forgotten that, and neither have the lads."
+   "title": "Forty-one",
+   "text": "It's back at his house. It's not been put down in the right order. He says he doesn't mind it."
   },
   {
    "id": "last-laugh",
-   "title": "Two hundred balls",
-   "text": "On {ring.short}'s last day you and {lad.short} filled his car with every football in the building. He drove home with them."
+   "title": "Eleven chairs",
+   "text": "The patio's staying, the gaffer says. He says it's a health and safety thing. He's had a brew on it."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "prk-1-car",
-   "title": "Keep him talking",
+   "title": "Two hundred balls",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-prk-1-car",
-    "title": "Keep him talking",
+    "title": "Two hundred balls",
     "category": "teammates",
     "place": "compound:car-park",
     "size": "small",
@@ -83,7 +82,7 @@
      ]
     },
     "setup": [
-     "{ring.name} has the kit man's van keys and a grin. Every spare ball at the club is in a pile by {lad.name}'s car."
+     "Every ball in the building's in a pile next to {lad.name}'s car. {ring.name}'s got a coat hanger down the window."
     ],
     "talk": {
      "start": "p1",
@@ -91,12 +90,12 @@
       "p1": {
        "who": "ring",
        "say": [
-        "\"He's in the canteen. Keep him in there for ten minutes. Ask him about his old club, he never stops.\""
+        "\"He's in the canteen. Look, ten minutes. That's all I need. Get him on his patio. He's having a patio done. Nobody ever asks him.\""
        ],
        "replies": [
         {
          "id": "in",
-         "label": "Go and keep him talking.",
+         "label": "Go and ask about the patio.",
          "tone": "confident",
          "end": "helped"
         },
@@ -104,38 +103,78 @@
          "id": "warn",
          "label": "Go and tell him.",
          "tone": "honest",
-         "goto": "p-warn"
+         "goto": "w1"
+        },
+        {
+         "id": "hear",
+         "label": "\"What sort of patio?\"",
+         "tone": "calm",
+         "goto": "p2"
         },
         {
          "id": "out",
-         "label": "\"Leave me out of it.\"",
-         "tone": "calm",
-         "end": "out"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
+         "label": "\"I've not seen you.\"",
+         "tone": "cold",
          "end": "out"
         }
        ]
       },
-      "p-warn": {
-       "who": "lad",
+      "p2": {
+       "who": "ring",
        "say": [
-        "{lad.short} looks out of the canteen window at his car, then at you. \"How many balls?\""
+        "\"I don't KNOW what sort of patio.\" The hanger's stuck. \"Nobody's ever got past the slabs. Go on, will you? He'll be on his pudding.\""
        ],
        "replies": [
         {
-         "id": "all",
-         "label": "\"All of them.\"",
+         "id": "in",
+         "label": "Go and ask about the patio.",
+         "tone": "confident",
+         "end": "helped"
+        },
+        {
+         "id": "warn",
+         "label": "Go and tell him.",
          "tone": "honest",
+         "goto": "w1"
+        }
+       ]
+      },
+      "w1": {
+       "who": "lad",
+       "say": [
+        "He has a look out of the canteen window. He's got custard. \"Is that mine?\" He's gone a bit pink. \"They've never done me before.\""
+       ],
+       "replies": [
+        {
+         "id": "how",
+         "label": "\"They're putting all of them in.\"",
+         "tone": "honest",
+         "goto": "w2"
+        },
+        {
+         "id": "move",
+         "label": "\"Come on. Do {ring.short}'s instead.\"",
+         "tone": "brave",
+         "end": "turned"
+        }
+       ]
+      },
+      "w2": {
+       "who": "lad",
+       "say": [
+        "\"All of them?\" He puts his spoon down. He picks it up again. \"Don't tell them you told me.\""
+       ],
+       "replies": [
+        {
+         "id": "ok",
+         "label": "\"Look surprised.\"",
+         "tone": "kind",
          "end": "warned"
         },
         {
-         "id": "join",
-         "label": "\"Enough. Want to put some in {ring.short}'s car instead?\"",
-         "tone": "reckless",
+         "id": "move",
+         "label": "\"Come on. Do {ring.short}'s instead.\"",
+         "tone": "brave",
          "end": "turned"
         }
        ]
@@ -144,20 +183,20 @@
      "ends": {
       "helped": [
        {
-        "text": "He opens the door and they come out like water. He laughs. He also writes your name in his phone notes.",
+        "text": "You get the patio. He's got photos of it, forty of them. It's mostly slabs. Then he goes out and opens his car door, and he's up to his waist in footballs. He's got both hands over his mouth. You think he's crying. He isn't.",
         "effects": {
          "team": 2
         },
         "npc": [
          {
-          "slot": "lad",
-          "bond": 2,
-          "grudge": 3
-         },
-         {
           "slot": "ring",
           "bond": 4,
           "respect": 2
+         },
+         {
+          "slot": "lad",
+          "bond": 4,
+          "respect": 0
          }
         ],
         "remember": [
@@ -176,7 +215,7 @@
       ],
       "warned": [
        {
-        "text": "He moves his car before they're done. The lads stand in an empty space with two hundred balls.",
+        "text": "He gives it ten minutes. You can see him practising his face in the back of the spoon. Then he goes out there and does it. It's a bit much, but the lads love it.",
         "effects": {
          "team": -1
         },
@@ -208,7 +247,7 @@
       ],
       "turned": [
        {
-        "text": "It's {ring.short}'s car that ends up full. He finds out who it was in about a minute.",
+        "text": "It's {ring.short}'s that gets it. It takes him about a minute to work out who. {lad.short}'s stood there taking a bow. Nobody's asked him to.",
         "effects": {
          "team": 3
         },
@@ -246,11 +285,15 @@
       ],
       "out": [
        {
-        "text": "You hear the cheer from the gym.",
+        "text": "You hear the cheer from the gym. He comes in after with a ball under each arm, asking everybody who did it. He can't stop smiling.",
         "npc": [
          {
           "slot": "ring",
           "bond": -1
+         },
+         {
+          "slot": "lad",
+          "bond": 0
          }
         ],
         "arc": {
@@ -280,12 +323,12 @@
      }
     ]
    },
-   "hint": "The lads are up to something",
+   "hint": "The lads are up to something in the car park",
    "cutscene": "cs-car-park"
   },
   {
    "id": "prk-1b-wrapped",
-   "title": "The worst day",
+   "title": "Gravy",
    "stage": "3d",
    "after": {
     "beat": "prk-1-car",
@@ -296,7 +339,7 @@
    },
    "event": {
     "id": "arc-prk-1b-wrapped",
-    "title": "The worst day",
+    "title": "Gravy",
     "category": "teammates",
     "place": "training:corridor",
     "size": "small",
@@ -309,33 +352,36 @@
       "arrive:training"
      ]
     },
-    "setup": [],
+    "setup": [
+     "{ring.short}'s been out there since nine with the cling film. He's been round {lad.short}'s car forty times. He's very pleased with the wing mirrors."
+    ],
     "talk": {
      "start": "p1",
      "nodes": {
       "p1": {
        "who": "lad",
        "say": [
-        "{ring.short} has cling-filmed {lad.name}'s car, all of it, forty times round. {lad.short} comes out of the gym white. His mum's rung: his nan's had a fall, she's at the infirmary, and they don't know."
+        "He comes out of the building running. He's only got one shoe on. Then he sees his car. \"My mum's just rung. Gravy's out. He's on the ring road. He's got no road sense, he's a SAUSAGE dog.\""
        ],
        "replies": [
         {
-         "id": "drive",
-         "label": "\"I'll drive you. Get in.\"",
-         "tone": "kind",
+         "id": "keys",
+         "label": "\"{ring.short}. Give him your keys.\"",
+         "tone": "fiery",
          "end": "drove"
         },
         {
          "id": "knife",
-         "label": "Get a knife from the canteen and cut it off.",
+         "label": "Get some knives from the canteen.",
          "tone": "brave",
          "end": "cut"
         },
         {
          "id": "film",
-         "label": "Film it. It's still funny.",
+         "label": "Keep filming.",
          "tone": "reckless",
-         "end": "filmed"
+         "end": "filmed",
+         "told": "kept-filming"
         }
        ]
       }
@@ -343,7 +389,7 @@
      "ends": {
       "drove": [
        {
-        "text": "You do the ring road in eleven minutes. His nan's sitting up in bed asking for a cup of tea. He doesn't say anything on the way back, and then he says thanks four times.",
+        "text": "You go round the ring road twice in {ring.short}'s car with the windows down, the three of you, shouting GRAVY. He's at the car wash. He's been through it. He's never looked better.",
         "npc": [
          {
           "slot": "lad",
@@ -366,13 +412,12 @@
          "set": {
           "mid": "drove"
          }
-        },
-        "cutscene": "cs-car-park"
+        }
        }
       ],
       "cut": [
        {
-        "text": "Two of you with canteen knives, four minutes. {ring.short} comes out to laugh and sees your faces and starts cutting too.",
+        "text": "There's five of you on it with butter knives. {ring.short}'s doing the door with his teeth. It takes four minutes. The dog's at the car wash. He's been through it. He's never looked better.",
         "npc": [
          {
           "slot": "lad",
@@ -396,13 +441,12 @@
          "set": {
           "mid": "cut"
          }
-        },
-        "cutscene": "cs-canteen"
+        }
        }
       ],
       "filmed": [
        {
-        "text": "You've filmed ten seconds before you hear why he's running. You put the phone away. He doesn't forget the ten seconds.",
+        "text": "You've got ten seconds of it before you stop. He's not waiting for anybody. He goes on foot, with one shoe on. You can see him as far as the lights.",
         "npc": [
          {
           "slot": "lad",
@@ -421,8 +465,7 @@
          "set": {
           "mid": "filmed"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      }
@@ -445,29 +488,29 @@
      }
     ]
    },
-   "hint": "Something's happened in the car park"
+   "hint": "Somebody's been at it with the cling film"
   },
   {
    "id": "prk-2-back",
-   "title": "Your car",
+   "title": "Mind the edges",
    "stage": "3d",
    "after": {
-    "beat": "prk-1-car",
-    "seasons": [
-     1,
-     1
+    "beat": "prk-1b-wrapped",
+    "weeks": [
+     5,
+     11
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-prk-2-back",
-    "title": "Your car",
+    "title": "Mind the edges",
     "category": "teammates",
     "place": "compound:car-park",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "lad",
     "trigger": {
      "when": [
@@ -475,18 +518,120 @@
      ]
     },
     "setup": [
-     "{if arc.path=='helped'}You open your car door and it's full to the roof with packing peanuts. On the dashboard there's a note: \"Ten minutes. Remember?\"{/if}",
-     "{if !arc.path=='helped'}{lad.short} is in the car park with a bag of packing peanuts the size of a sofa. \"Want in?\"{/if}"
+     "There's a patio in the car park. It goes right across three spaces. There's a table on it, and a parasol, and eleven chairs."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "laugh",
-      "label": "{if arc.path=='helped'}Laugh. Fair's fair.{/if}{if !arc.path=='helped'}\"Whose car?\"{/if}",
-      "tone": "confident",
-      "outcomes": [
+      "slot": "lad",
+      "pick": "squad",
+      "where": [
+       "age<=26"
+      ],
+      "order": "bond-asc"
+     },
+     {
+      "slot": "ring",
+      "pick": "squad",
+      "order": "bond-desc"
+     }
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "lad",
+       "say": [
+        "He's sat on it in his sunglasses. \"Mind the edges. It's not grouted.\" He moves his feet so you can see it better. \"Indian sandstone, that. I had some left over.\""
+       ],
+       "replies": [
+        {
+         "id": "how",
+         "label": "\"How much did you have left over?\"",
+         "tone": "honest",
+         "goto": "b"
+        },
+        {
+         "id": "sit",
+         "label": "Sit down.",
+         "tone": "kind",
+         "end": "sit"
+        },
+        {
+         "id": "gaffer",
+         "label": "\"The gaffer parks there.\"",
+         "tone": "cold",
+         "end": "shift"
+        }
+       ]
+      },
+      "b": {
+       "who": "lad",
+       "say": [
+        "He has a look at it. He has a look at the parasol. \"…Most of it.\""
+       ],
+       "replies": [
+        {
+         "id": "who",
+         "label": "\"Has anybody been round to see it?\"",
+         "tone": "honest",
+         "goto": "c"
+        },
+        {
+         "id": "sit",
+         "label": "Sit down.",
+         "tone": "kind",
+         "end": "sit"
+        },
+        {
+         "id": "gaffer",
+         "label": "\"The gaffer parks there.\"",
+         "tone": "cold",
+         "end": "shift"
+        }
+       ]
+      },
+      "c": {
+       "who": "lad",
+       "say": [
+        "\"My mum has.\" He gives the table a bit of a wipe. \"The dog's been on it.\""
+       ],
+       "replies": [
+        {
+         "id": "sit",
+         "label": "Sit down.",
+         "tone": "kind",
+         "end": "sit"
+        },
+        {
+         "id": "gaffer",
+         "label": "\"The gaffer parks there.\"",
+         "tone": "cold",
+         "end": "shift"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "sit": [
+       {
+        "if": "arc.mid=='filmed'",
+        "text": "He looks at the chair, and he looks at you. \"That one's {ring.short}'s,\" he says. You try the next one. That one's somebody's as well.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 2,
+          "grudge": -2
+         }
+        ],
+        "arc": {
+         "end": "got-you-back"
+        }
+       },
        {
         "if": "arc.path=='helped'",
-        "text": "It takes you forty minutes to empty it, and you're finding them in the vents in April.",
+        "text": "You sit down. He lets you get comfy. \"Ask me about the glue,\" he says.",
         "effects": {
          "team": 2
         },
@@ -499,162 +644,23 @@
          }
         ],
         "arc": {
-         "end": "got-you-back",
-         "set": {
-          "ended": "got-you-back"
-         },
-         "next": "prk-3-lastday",
-         "afterWeeks": [
-          40,
-          60
-         ]
+         "end": "got-you-back"
         }
        },
        {
-        "text": "\"{ring.short}'s. Who else.\" He gives you the bag.",
-        "effects": {
-         "team": 2
-        },
-        "npc": [
-         {
-          "slot": "lad",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "the-tip-off",
-         "set": {
-          "ended": "the-tip-off"
-         },
-         "next": "prk-3-lastday",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       }
-      ]
-     },
-     {
-      "id": "grump",
-      "label": "{if arc.path=='helped'}\"Grow up.\"{/if}{if !arc.path=='helped'}\"I'm too old for this.\"{/if}",
-      "tone": "cold",
-      "outcomes": [
-       {
-        "if": "arc.path=='helped'",
-        "text": "He laughs so hard he has to sit down on the kerb.",
-        "npc": [
-         {
-          "slot": "lad",
-          "grudge": 2
-         }
-        ],
-        "arc": {
-         "end": "got-you-back",
-         "set": {
-          "ended": "got-you-back"
-         },
-         "next": "prk-3-lastday",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       },
-       {
-        "text": "\"Suit yourself.\" You hear the cheer from the gym again.",
-        "npc": [
-         {
-          "slot": "lad",
-          "bond": -1
-         }
-        ],
-        "arc": {
-         "end": "the-tip-off",
-         "set": {
-          "ended": "the-tip-off"
-         },
-         "next": "prk-3-lastday",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "lad",
-      "pick": "squad",
-      "where": [
-       "age<=26"
-      ],
-      "order": "bond-asc"
-     },
-     {
-      "slot": "ring",
-      "pick": "squad",
-      "order": "bond-desc"
-     }
-    ]
-   },
-   "hint": "Next season, someone's car"
-  },
-  {
-   "id": "prk-3-lastday",
-   "title": "The last laugh",
-   "stage": "3d",
-   "after": {
-    "beat": "prk-2-back",
-    "seasons": [
-     1,
-     1
-    ]
-   },
-   "n": 3,
-   "event": {
-    "id": "arc-prk-3-lastday",
-    "title": "The last laugh",
-    "category": "teammates",
-    "place": "training:corridor",
-    "size": "small",
-    "rarity": "callback",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "lad",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "It's {ring.short}'s last day. He's retiring, and he's been strutting round the training ground all morning like a man with nothing to fear. {lad.short} is by the kit man's van with the keys and a look."
-    ],
-    "choices": [
-     {
-      "id": "fill",
-      "label": "\"Every ball in the building. In his car.\"",
-      "tone": "reckless",
-      "outcomes": [
-       {
-        "if": "arc.mid=='drove' || arc.mid=='cut'",
-        "text": "Two hundred footballs. {ring.short} opens the door and they come out like water, and he stands in them and laughs till he cries. He drives home with them. The whole way.",
+        "text": "By one o'clock there's eleven of you on it, with your dinners. The gaffer's parked in the road. {lad.short} keeps getting up, to see if anybody wants anything.",
         "effects": {
          "team": 3
         },
         "npc": [
          {
           "slot": "lad",
-          "bond": 6,
+          "bond": 8,
           "respect": 2
          },
          {
           "slot": "ring",
-          "bond": 4
+          "bond": 2
          }
         ],
         "remember": [
@@ -667,102 +673,30 @@
         "arc": {
          "end": "last-laugh"
         }
-       },
-       {
-        "if": "arc.path=='helped'",
-        "text": "It's a good one. {lad.short} watches you more than he watches {ring.short}. Fair's fair.",
-        "effects": {
-         "team": 2
-        },
-        "npc": [
-         {
-          "slot": "lad",
-          "bond": 4,
-          "grudge": -2
-         },
-         {
-          "slot": "ring",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "got-you-back"
-        }
-       },
-       {
-        "text": "You fill it. {lad.short} helps, but he leaves before the door opens.",
-        "effects": {
-         "team": 1
-        },
-        "npc": [
-         {
-          "slot": "lad",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "the-tip-off"
-        }
        }
-      ]
-     },
-     {
-      "id": "peace",
-      "label": "\"Let him go in peace.\"",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='helped'",
-        "text": "\"Peace?\" says {lad.short}. \"You had my car full of balls.\" He does it anyway, without you.",
-        "effects": {
-         "team": 1
-        },
-        "npc": [
-         {
-          "slot": "lad",
-          "bond": 2,
-          "grudge": 2
-         }
-        ],
-        "arc": {
-         "end": "got-you-back"
-        }
-       },
-       {
-        "text": "He does it on his own anyway. You hear the cheer from the gym.",
-        "npc": [
-         {
-          "slot": "lad",
-          "bond": -2,
-          "grudge": 2
-         }
-        ],
-        "arc": {
-         "end": "the-tip-off"
-        }
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "lad",
-      "pick": "squad",
-      "where": [
-       "age<=26"
       ],
-      "order": "bond-asc"
-     },
-     {
-      "slot": "ring",
-      "pick": "squad",
-      "order": "bond-desc"
+      "shift": [
+       {
+        "text": "\"Right. Yeah. No, course,\" he says. He numbers them all with a bit of chalk, and takes it up again. It's dark when he's done.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": -4,
+          "grudge": 2
+         }
+        ],
+        "effects": {
+         "boss": 2
+        },
+        "arc": {
+         "end": "the-tip-off"
+        }
+       }
+      ]
      }
-    ]
+    }
    },
-   "hint": "Somebody's last day"
+   "hint": "There's something in the car park"
   }
  ]
 }

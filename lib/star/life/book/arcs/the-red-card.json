@@ -1,8 +1,8 @@
 {
  "id": "arc-the-red-card",
- "title": "Talk to him",
+ "title": "Eleven seconds",
  "owner": "manager",
- "summary": "A young lad got sent off and the whole ground blamed him. Weeks later the messages online haven't stopped and he can't stop reading them. A season on he's in a big game again, and after that a younger lad needs talking to, and it's his turn.",
+ "summary": "A young lad's been sent off for the reserves after eleven seconds. It's been on the news in Peru. He says he was just early. The gaffer can't talk to him, because of what the gaffer did when he saw it.",
  "size": "small",
  "about": {
   "who": [
@@ -42,42 +42,42 @@
  "vars": {
   "path": "none",
   "mid": "none",
-  "ended": "none"
+  "again": "no"
  },
  "clocks": [],
  "ends": [
   {
    "id": "he-stayed-on",
-   "title": "He stayed on",
-   "text": "You talked to a kid after his worst day, and the next time it mattered he kept his head."
+   "title": "Twelve",
+   "text": "They count him in now, every time he plays. He's started doing it with his fingers, behind his back."
   },
   {
    "id": "he-went-again",
-   "title": "He went again",
-   "text": "He got sent off again, and you weren't the one he listened to."
+   "title": "Twice",
+   "text": "Somebody's put his times up on the gym wall, by the bikes. He's asked if they can do them in seconds and tenths."
   },
   {
    "id": "his-turn",
-   "title": "His turn",
-   "text": "You talked to a kid after his worst day. A season later, when a younger one got sent off, the kid you talked to did the talking."
+   "title": "Windy",
+   "text": "The record's nine now. He says it doesn't count. He says it was windy."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "red-1-office",
-   "title": "Talk to him",
-   "stage": "phone",
+   "title": "Shut the door",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-red-1-office",
-    "title": "Talk to him",
+    "title": "Shut the door",
     "category": "manager",
     "place": "compound:office",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
-    "screen": "dial",
+    "screen": "telltale",
     "speaker": "manager",
     "trigger": {
      "when": [
@@ -85,7 +85,7 @@
      ]
     },
     "setup": [
-     "Monday. {kid.name} got a straight red on Saturday and the papers have made him the reason you lost. {manager.name} shuts his office door."
+     "{kid.name} got sent off on Tuesday, for the reserves. It was eleven seconds. It's been on the news in Peru. {manager.short} shuts his office door."
     ],
     "talk": {
      "start": "t1",
@@ -93,61 +93,97 @@
       "t1": {
        "who": "manager",
        "say": [
-        "\"He won't listen to me today. He might listen to you. Go and find him.\""
+        "\"Right. You sleeping? Good.\" He's looking at the carpet. \"He's in the gym, the lad. Look, somebody wants to go and have a word.\""
        ],
        "replies": [
         {
-         "id": "humble",
-         "label": "\"I'll try, gaffer.\"",
-         "tone": "humble",
-         "goto": "t2",
-         "told": "ill-try"
+         "id": "you",
+         "label": "\"Can't you do it?\"",
+         "tone": "honest",
+         "goto": "t1b"
         },
         {
-         "id": "confident",
+         "id": "me",
          "label": "\"Leave him with me.\"",
          "tone": "confident",
-         "goto": "t2",
-         "told": "leave-him"
+         "goto": "t2"
         },
         {
-         "id": "fiery",
-         "label": "\"He cost us the game. He can sort himself out.\"",
+         "id": "over",
+         "label": "\"Eleven seconds. He'll get over it.\"",
          "tone": "fiery",
-         "end": "refused",
-         "told": "sort-himself"
+         "end": "refused"
+        }
+       ]
+      },
+      "t1b": {
+       "who": "manager",
+       "say": [
+        "\"He's not speaking to me.\" He moves something on his desk, and he moves it back. \"I might have laughed.\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Right. Which bike's he on?\"",
+         "tone": "calm",
+         "goto": "t2"
         },
         {
-         "id": "quiet",
-         "label": "… Say nothing",
-         "silent": true,
-         "goto": "t2",
-         "told": "said-nothing"
+         "id": "you",
+         "label": "\"You laughed. You go.\"",
+         "tone": "fiery",
+         "end": "refused"
         }
        ]
       },
       "t2": {
        "who": "kid",
        "say": [
-        "He's in the gym on a bike, going nowhere very fast. He takes one earphone out."
+        "He's on the bike in the corner with his hood up, going like the clappers. He takes one earphone out. \"I touched the ball. Honestly. Everyone says I never touched the ball. I touched it.\""
        ],
        "replies": [
         {
-         "id": "story",
-         "label": "\"I got sent off on my debut. Nobody remembers.\"",
+         "id": "what",
+         "label": "\"What happened, then?\"",
+         "tone": "calm",
+         "goto": "t3"
+        },
+        {
+         "id": "funny",
+         "label": "\"It was a bit funny, to be fair.\"",
+         "tone": "honest",
+         "end": "tough"
+        },
+        {
+         "id": "sit",
+         "label": "Get on the next bike.",
+         "tone": "kind",
+         "end": "sat"
+        }
+       ]
+      },
+      "t3": {
+       "who": "kid",
+       "say": [
+        "\"Dunno. He was just there. I was just…\" He stops pedalling to think about it. \"Early.\""
+       ],
+       "replies": [
+        {
+         "id": "how",
+         "label": "\"How early?\"",
          "tone": "honest",
          "end": "story"
         },
         {
-         "id": "tough",
-         "label": "\"It was a red. Learn from it and stop sulking.\"",
+         "id": "funny",
+         "label": "\"It was a bit funny, to be fair.\"",
          "tone": "brave",
          "end": "tough"
         },
         {
          "id": "sit",
-         "label": "Get on the bike next to him and say nothing.",
-         "tone": "calm",
+         "label": "Get on the next bike.",
+         "tone": "kind",
          "end": "sat"
         }
        ]
@@ -156,7 +192,7 @@
      "ends": {
       "story": [
        {
-        "text": "He stops pedalling. \"Was it a bad one?\" \"Worse than yours.\" He laughs for the first time since Saturday.",
+        "text": "He gets his phone out, and shows you. You watch it nine times. You can see his point. He does touch it.",
         "npc": [
          {
           "slot": "kid",
@@ -184,7 +220,7 @@
       ],
       "tough": [
        {
-        "text": "He nods, hard. He's in early every day that week.",
+        "text": "\"It's not funny,\" he says. He puts his earphone back in. You can see his shoulders going. You think it's laughing.",
         "npc": [
          {
           "slot": "kid",
@@ -212,7 +248,7 @@
       ],
       "sat": [
        {
-        "text": "You do twenty minutes side by side. At the end he says \"Thanks\" to the wall.",
+        "text": "You do twenty minutes, next to each other. When he gets off he turns yours up to eleven, and goes for his dinner.",
         "npc": [
          {
           "slot": "kid",
@@ -240,7 +276,7 @@
       ],
       "refused": [
        {
-        "text": "\"I didn't ask what he cost us.\" The gaffer goes to find the kid himself.",
+        "text": "\"Right,\" he says. When you go past the gym he's on the bike next to the lad, in his coat and his good shoes. Neither of them's saying anything.",
         "effects": {
          "boss": -3
         },
@@ -287,11 +323,11 @@
      }
     ]
    },
-   "hint": "The gaffer wants you to talk to someone"
+   "hint": "The gaffer wants a word with you"
   },
   {
    "id": "red-1b-messages",
-   "title": "The messages",
+   "title": "Toast",
    "stage": "phone",
    "after": {
     "beat": "red-1-office",
@@ -302,7 +338,7 @@
    },
    "event": {
     "id": "arc-red-1b-messages",
-    "title": "The messages",
+    "title": "Toast",
     "category": "manager",
     "place": "home:sofa",
     "size": "small",
@@ -315,7 +351,9 @@
       "home:evening"
      ]
     },
-    "setup": [],
+    "setup": [
+     "It's gone one in the morning. Your phone's going, on the side."
+    ],
     "talk": {
      "start": {
       "if": "arc.path=='cold'",
@@ -326,24 +364,27 @@
       "k1": {
        "who": "kid",
        "say": [
-        "A text from {kid.short}, late. \"Can't stop reading them. Someone says he knows where my mum works. I'm not being soft, I just can't sleep.\""
+        "\"you up\"",
+        "\"someones done it as a song\"",
+        "\"its actually quite good\"",
+        "\"one of them says he knows where my mum works\""
        ],
        "replies": [
         {
          "id": "ring",
-         "label": "\"Ring me. Now.\"",
+         "label": "\"ring me\"",
          "tone": "kind",
          "end": "rang"
         },
         {
          "id": "club",
-         "label": "\"Screenshot every one. Send them to the club.\"",
+         "label": "\"send me that last one\"",
          "tone": "calm",
          "end": "club"
         },
         {
          "id": "read",
-         "label": "\"Just don't read them.\"",
+         "label": "\"put your phone down\"",
          "tone": "cold",
          "end": "read"
         }
@@ -352,20 +393,28 @@
       "c1": {
        "who": "manager",
        "say": [
-        "{manager.short} texts, late. \"The lad's in a bad way online. People saying they know where his mum works. You said he could sort himself out. He can't. Ring him.\""
+        "\"Are you awake? It's the gaffer.\"",
+        "\"He's just rung me up. Somebody's put where his mum works.\"",
+        "\"I didn't know what to say. I've told him to have some toast.\""
        ],
        "replies": [
         {
          "id": "ring",
-         "label": "Ring him.",
+         "label": "\"I'll ring him now\"",
          "tone": "kind",
          "end": "rang"
         },
         {
          "id": "club",
-         "label": "\"Get the club's people on it.\"",
+         "label": "\"send me what they put\"",
          "tone": "calm",
          "end": "club"
+        },
+        {
+         "id": "read",
+         "label": "\"toast's good\"",
+         "tone": "cold",
+         "end": "read"
         }
        ]
       }
@@ -373,7 +422,7 @@
      "ends": {
       "rang": [
        {
-        "text": "You talk till one. Mostly about nothing, a film, his mum's dog. He sends you a screenshot the next day: the app, deleted. The club's safeguarding officer rings him on Monday.",
+        "text": "He picks up before it rings. You talk till three, and it's mostly about a film he's not finished. In the morning he sends you a photo of his phone, in a drawer. You don't know how he's taken it.",
         "npc": [
          {
           "slot": "kid",
@@ -392,13 +441,12 @@
          "set": {
           "mid": "rang"
          }
-        },
-        "cutscene": "cs-physio-room"
+        }
        }
       ],
       "club": [
        {
-        "text": "The club's people take it from there. Two accounts get reported, one gets a visit. He says thanks in a text with no capital letters.",
+        "text": "There's a woman at the club who does this. She's round at his mum's work before it opens. His mum's given her a cake for the pair of you.",
         "npc": [
          {
           "slot": "kid",
@@ -417,13 +465,12 @@
          "set": {
           "mid": "club"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "read": [
        {
-        "text": "\"Yeah. Ok.\" He reads them. He's not in on time in the morning. The club gets involved anyway, a week late.",
+        "text": "\"ok\", he puts. He's still on there at five. You can see the little green dot.",
         "npc": [
          {
           "slot": "kid",
@@ -435,8 +482,7 @@
          "set": {
           "mid": "read"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -458,151 +504,39 @@
      }
     ]
    },
-   "hint": "The kid's phone won't stop"
+   "hint": "Your phone's going, and it's late"
   },
   {
    "id": "red-2-derby",
-   "title": "The big one",
-   "stage": "screen",
-   "gameScreen": "match",
+   "title": "They're going to count",
+   "stage": "3d",
    "after": {
-    "beat": "red-1-office",
-    "seasons": [
-     1,
-     1
+    "beat": "red-1b-messages",
+    "weeks": [
+     3,
+     7
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-red-2-derby",
-    "title": "The big one",
+    "title": "They're going to count",
     "category": "match",
-    "place": "stadium:pitch",
+    "place": "stadium:tunnel",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "kid",
     "trigger": {
      "when": [
-      "after-match"
+      "home:evening"
      ]
     },
     "setup": [
-     "A season on, a big game. In the seventieth minute their striker goes down holding his face and {kid.short} is standing over him with his fists clenched."
+     "It's his first game back. The reserves, on a Tuesday night. There's normally about forty people. Tonight there's a queue."
     ],
-    "choices": [
-     {
-      "id": "pull",
-      "label": "Get between them and pull him away.",
-      "tone": "brave",
-      "outcomes": [
-       {
-        "if": "arc.path=='kind'",
-        "text": "He lets you. He walks backwards with his hands up. The ref books the other lad for diving.",
-        "effects": {
-         "boss": 2,
-         "team": 2
-        },
-        "npc": [
-         {
-          "slot": "kid",
-          "bond": 8,
-          "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "kid",
-          "tag": "pulled-me-away-in-the-big-one",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "he-stayed-on",
-         "set": {
-          "ended": "he-stayed-on"
-         },
-         "next": "red-3-histurn",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       },
-       {
-        "text": "He shoves you off and goes again. Red card, second time in two seasons.",
-        "effects": {
-         "team": -2
-        },
-        "npc": [
-         {
-          "slot": "kid",
-          "bond": -2,
-          "grudge": 4
-         }
-        ],
-        "arc": {
-         "end": "he-went-again",
-         "set": {
-          "ended": "he-went-again"
-         },
-         "next": "red-3-histurn",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       }
-      ]
-     },
-     {
-      "id": "leave",
-      "label": "Leave it to the ref.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='kind'",
-        "text": "{kid.short} looks over at you, and unclenches. He walks away himself.",
-        "npc": [
-         {
-          "slot": "kid",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "he-stayed-on",
-         "set": {
-          "ended": "he-stayed-on"
-         },
-         "next": "red-3-histurn",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       },
-       {
-        "text": "Red card. He walks off past the gaffer without looking at him.",
-        "effects": {
-         "team": -2
-        },
-        "arc": {
-         "end": "he-went-again",
-         "set": {
-          "ended": "he-went-again"
-         },
-         "next": "red-3-histurn",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -617,31 +551,145 @@
       "slot": "manager",
       "pick": "manager"
      }
-    ]
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "kid",
+       "say": [
+        "He's got his shin pads on the wrong legs. \"They're going to count. Yeah, no, honestly. Out loud. Somebody's cousin told me. All the way to eleven.\" He swallows. \"What if I do it again?\""
+       ],
+       "replies": [
+        {
+         "id": "still",
+         "label": "\"Then don't go near anybody till twelve.\"",
+         "tone": "calm",
+         "end": "stayed"
+        },
+        {
+         "id": "gaffer",
+         "label": "\"Has the gaffer said anything?\"",
+         "tone": "honest",
+         "goto": "b"
+        },
+        {
+         "id": "early",
+         "label": "\"Get one in early. Shut 'em up.\"",
+         "tone": "reckless",
+         "end": "went"
+        }
+       ]
+      },
+      "b": {
+       "who": "kid",
+       "say": [
+        "\"He said, how's your mum.\" He looks at his shin pads. \"He shook my hand. He's never shook my hand.\""
+       ],
+       "replies": [
+        {
+         "id": "still",
+         "label": "\"Don't go near anybody till twelve.\"",
+         "tone": "calm",
+         "end": "stayed"
+        },
+        {
+         "id": "laugh",
+         "label": "\"Look. If you do, you do. I'll laugh with you.\"",
+         "tone": "kind",
+         "end": "stayed"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "stayed": [
+       {
+        "if": "arc.mid=='read' && arc.path=='cold'",
+        "text": "They count. The whole stand does it. He gets past eleven, and he gives them a wave. Then he goes straight through somebody. Fifty-one seconds. \"That's better, isn't it?\" he says, on his way past you.",
+        "npc": [
+         {
+          "slot": "kid",
+          "respect": 1
+         }
+        ],
+        "effects": {
+         "team": -1
+        },
+        "arc": {
+         "set": {
+          "again": "yes"
+         }
+        }
+       },
+       {
+        "text": "They count. The whole stand does it. He's stood in the middle with his hands behind his back. On twelve they go up like he's scored one. He has to have a drink of water.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "pulled-me-away-in-the-big-one",
+          "strength": 3
+         }
+        ],
+        "effects": {
+         "boss": 2,
+         "team": 2
+        }
+       }
+      ],
+      "went": [
+       {
+        "text": "They count. They get to eleven, and they all cheer. Then he goes straight through somebody. It's fourteen. \"I waited,\" he says, on his way past you.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 2,
+          "grudge": 3
+         }
+        ],
+        "effects": {
+         "team": -2
+        },
+        "arc": {
+         "set": {
+          "again": "yes"
+         }
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, a big game for him"
+   "hint": "It's his first game back"
   },
   {
    "id": "red-3-histurn",
-   "title": "His turn",
+   "title": "One of you two",
    "stage": "3d",
    "after": {
     "beat": "red-2-derby",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     8,
+     18
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-red-3-histurn",
-    "title": "His turn",
+    "title": "One of you two",
     "category": "manager",
-    "place": "training:corridor",
+    "place": "compound:gym",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "manager",
     "trigger": {
      "when": [
@@ -649,18 +697,95 @@
      ]
     },
     "setup": [
-     "A season on, a sixteen-year-old gets a straight red in the youth cup and the whole ground blames him. {manager.short} looks at you, then at {kid.short}. \"One of you two.\"",
-     "{if told(ill-try)}\"You said you'd try. You did.\"{/if}{if told(leave-him)}\"Leave him with me, you said.\"{/if}{if told(sort-himself)}\"He can sort himself out, you said.\"{/if}{if told(said-nothing)}\"You didn't say a word. You just went.\"{/if}"
+     "There's a lad of sixteen on the bike in the corner, with his hood up. {manager.short}'s stood outside the gym with you and {kid.short}. He's got his back to the glass."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "him",
-      "label": "\"Let him do it.\"",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "kid",
+      "pick": "squad",
+      "where": [
+       "age<=21"
+      ],
+      "order": "youngest"
+     }
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "manager",
+       "say": [
+        "\"Nine seconds.\" He's biting the inside of his cheek. \"Sunday. For the under-eighteens. Come on, one of you two'll have to go in. I can't.\""
+       ],
+       "replies": [
+        {
+         "id": "him",
+         "label": "\"Him. He's the expert.\"",
+         "tone": "kind",
+         "end": "him"
+        },
+        {
+         "id": "both",
+         "label": "\"We'll both go in.\"",
+         "tone": "calm",
+         "end": "both"
+        },
+        {
+         "id": "you",
+         "label": "\"You've got to stop laughing at them.\"",
+         "tone": "fiery",
+         "goto": "b"
+        }
+       ]
+      },
+      "b": {
+       "who": "manager",
+       "say": [
+        "He's looking at the ceiling. {kid.short}'s gone a bit quiet. He looks put out. \"Look, I'm not laughing. Nine, though.\""
+       ],
+       "replies": [
+        {
+         "id": "him",
+         "label": "\"Go on, then. You go in.\"",
+         "tone": "kind",
+         "end": "him"
+        },
+        {
+         "id": "both",
+         "label": "\"We'll both go in.\"",
+         "tone": "calm",
+         "end": "both"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "him": [
        {
-        "if": "arc.path=='kind'",
-        "text": "{kid.short} goes to the gym. You watch through the window. He gets on the bike next to the boy and says nothing for twenty minutes, then something that makes the boy laugh.",
+        "if": "arc.again=='yes'",
+        "text": "{kid.short} stops with his hand on the door. \"Which one do I tell him about?\" he says.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
+        "effects": {
+         "boss": 1
+        },
+        "arc": {
+         "end": "he-went-again"
+        }
+       },
+       {
+        "text": "{kid.short} gets on the next bike. It's a good five minutes. \"Nine,\" you can hear him say, through the glass. \"I was eleven.\"",
         "effects": {
          "team": 2,
          "boss": 2
@@ -682,91 +807,48 @@
         "arc": {
          "end": "his-turn"
         }
-       },
+       }
+      ],
+      "both": [
        {
-        "text": "{kid.short} says he wouldn't know what to say. He's right, and that's on you as much as him.",
-        "effects": {
-         "team": -2
-        },
+        "if": "arc.again=='yes'",
+        "text": "There's only two bikes. You stand there with the towels, and listen to the pair of them saying how early they were.",
         "npc": [
          {
           "slot": "kid",
-          "bond": -2,
-          "grudge": 4
+          "bond": 4,
+          "respect": 2
          }
         ],
+        "effects": {
+         "team": 1
+        },
         "arc": {
          "end": "he-went-again"
         }
-       }
-      ]
-     },
-     {
-      "id": "both",
-      "label": "\"We'll both go.\"",
-      "tone": "calm",
-      "outcomes": [
+       },
        {
-        "if": "arc.path=='kind'",
-        "text": "You both get on bikes. The boy looks from one to the other. {kid.short} tells him about his red, then yours. He kept his head, the next time. So will this one.",
+        "text": "There's only two bikes. You stand there with the towels. {kid.short} gets his phone out, and shows him the song.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
         "effects": {
          "boss": 2,
          "team": 2
         },
-        "npc": [
-         {
-          "slot": "kid",
-          "bond": 8,
-          "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "kid",
-          "tag": "pulled-me-away-in-the-big-one",
-          "strength": 3
-         }
-        ],
         "arc": {
          "end": "he-stayed-on"
-        }
-       },
-       {
-        "text": "You do the talking. {kid.short} stands by the door the whole time.",
-        "effects": {
-         "team": -1
-        },
-        "npc": [
-         {
-          "slot": "kid",
-          "bond": -2,
-          "grudge": 2
-         }
-        ],
-        "arc": {
-         "end": "he-went-again"
         }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "manager",
-      "pick": "manager"
-     },
-     {
-      "slot": "kid",
-      "pick": "squad",
-      "where": [
-       "age<=21"
-      ],
-      "order": "youngest"
-     }
-    ]
+    }
    },
-   "hint": "A younger lad needs a word"
+   "hint": "There's another lad on the bike"
   }
  ]
 }
