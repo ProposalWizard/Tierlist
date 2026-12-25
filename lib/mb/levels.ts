@@ -1,5 +1,5 @@
 /**
- * lib/mb/levels.ts — Moss & Bramble's twelve places. All laid out by hand here;
+ * lib/mb/levels.ts — Mo and Barry's twelve places. All laid out by hand here;
  * tests/mb/levels.mts plays each one to prove the bell and all three moon
  * seeds can be reached.
  *

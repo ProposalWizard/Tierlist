@@ -11,7 +11,7 @@ import type { Wire, WireState } from "../gaffers/net/room";
 import { LEVELS } from "./levels";
 import { LIVES, POWERS, World, type Player, type Power } from "./sim";
 
-export const VERSION = 3;
+export const VERSION = 4;
 const BEAT = 100, HELLO = 1000, LOST = 9000, AWAY = 3500;
 interface State { x: number; y: number; a: number; b: number; f: number; h: number; p: Power; n: number; l: number; c: number; g: number }
 type Msg = { k: "hi"; f: string; to: string; v: number; name: string; open: number; q: number; on: number; l: number; c: number } | { k: "zero"; f: string; to: string } | { k: "go"; f: string; to: string; q: number; lv: number; all?: string[]; t?: number; n?: number; me?: State } | { k: "s"; f: string; to: string; q: number; t: number; s: State; i: number; m: string[]; g: number; z: number } | { k: "map"; f: string; to: string; q: number } | { k: "need"; f: string; to: string } | { k: "full"; f: string; to: string } | { k: "bye"; f: string; to: string };
@@ -25,7 +25,7 @@ export class Duo {
   /** our own lives and continues, carried from place to place */ tally = { lives: LIVES, conts: 0, bank: 0 }; /** the friend started the count again */ onZero: () => void = () => {};
   onChange: () => void = () => {}; /** a level began (or the map: null) */ onLevel: (w: World | null, lv: number) => void = () => {};
   constructor(readonly code: string, readonly id: string, private wire: Wire, public name: string, public open: number, private clock: () => number = () => performance.now()) { wire.onMessage = (m) => { if (!this.closed) this.hear(m as Msg); }; wire.onState = (s) => { if (this.closed || s === this.state) return; this.state = s; if (s === "on") this.hi(true); this.onChange(); }; }
-  /** 0 = Moss, 1 = Bramble. The lower id is Moss on both phones. */
+  /** 0 = Mo, 1 = Barry. The lower id is Mo on both phones. */
   get me(): 0 | 1 { return this.pal && this.id > this.pal.id ? 1 : 0; }
   get unlocked() { return Math.max(this.open, this.pal?.open ?? 0); }
   quiet() { return this.pal ? (this.clock() - this.pal.heard) / 1000 : 0; }

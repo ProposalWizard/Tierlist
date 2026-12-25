@@ -144,12 +144,12 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
     },
     {
       "version": "0.166",
-      "title": "Leo's patch notes: Moss & Bramble, an online two-player platformer",
+      "title": "Leo's patch notes: Mo and Barry, an online two-player platformer",
       "author": "Leo",
       "publishedAt": "2026-12-25T13:26:05Z",
-      "updatedAt": "2026-12-25T18:32:51Z",
+      "updatedAt": "2026-12-25T19:47:50Z",
       "artifactUrl": null,
-      "updateNote": "Round 3: four big new places, hidden rooms, new powers, a wide view and a bell you ring together.",
+      "updateNote": "Round 4: the game is now called Mo and Barry, and running, jumping and bumping have more weight.",
       "updates": [
         {
           "at": "2026-12-25T13:26:05Z",
@@ -165,6 +165,11 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "at": "2026-12-25T18:32:51Z",
           "where": "Round 3, top of the page",
           "note": "Round 3: four big new places, hidden rooms, new powers, a wide view and a bell you ring together."
+        },
+        {
+          "at": "2026-12-25T19:47:50Z",
+          "where": "Round 4, top of the page",
+          "note": "Round 4: the game is now called Mo and Barry, and running, jumping and bumping have more weight."
         }
       ],
       "summary": "A new run-and-jump game for two, open to the team and testers only at /mb. Play it online with a friend, on phones or computers. It is our own game: our own characters, places, art and music. It has not been tried on a real phone.",
@@ -191,6 +196,18 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "kind": "added",
           "title": "Check these",
           "items": [
+            {
+              "title": "Feel the new running",
+              "detail": "Run, then turn round fast. You skid before you go the other way."
+            },
+            {
+              "title": "Bump your friend at full speed",
+              "detail": "It knocks you both back, and a fast hit pops them off the ground."
+            },
+            {
+              "title": "See the new name",
+              "detail": "/mb. The game is called Mo and Barry."
+            },
             {
               "title": "Play a far place",
               "detail": "Map, Far places. All four are open."
@@ -259,7 +276,7 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "items": [
             {
               "title": "Online for two",
-              "detail": "A room with a five-letter code or a link. One is Moss, the other is Bramble."
+              "detail": "A room with a five-letter code or a link. One is Mo, the other is Barry."
             },
             {
               "title": "You help each other",
