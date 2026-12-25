@@ -80,7 +80,7 @@ function draw(L: Layer[], yaw: number, cy: number, tall: number): InstanceType<t
 
 const scene = { id: args.id ?? "", chapter: Number(args.ch ?? 1), place: args.place ?? "kitchen" };
 for (const id of who) {
-  const over = args.on ? { on: JSON.parse(args.on) } : {}, m = castMember(id, scene, over as never), t0 = performance.now();
+  const over = { ...(args.wear ? JSON.parse(args.wear) : null), ...(args.on ? { on: JSON.parse(args.on) } : null) }, m = castMember(id, scene, over as never), t0 = performance.now();
   if (args.bare) delete (m.look as any).extras;
   const actor: any = await people.create({ id, role: m.role, look: m.look, outline: true, castShadow: false } as any), p = actor.person ?? actor.p, L = layers(actor), extra = L.find((l) => l.mesh.name === "StoryWear");
   console.log(`${id}: made in ${Math.round(performance.now() - t0)} ms · ${L.map((l) => l.mesh.name || "?").join(" ")}${extra ? ` · extras ${Math.round(extra.mesh.geometry.getAttribute("position").count / 3)} triangles` : ""}`);

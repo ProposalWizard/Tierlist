@@ -113,7 +113,7 @@ class PaperStage implements StageLike {
   choice(_id: string, _o: ChoiceOption[]) { this.place!.choice(); this.run(1.1); this.board("answers", null); }
   answered(o: ChoiceOption, to: string | null) { this.place!.answered(o, to); }
   next() {}
-  leave() { const s = this.place!.snapshot(); this.away = { scene: this.place!.scene, flags: this.flags, o: { stands: s.stands, held: s.held } }; }
+  leave() { this.away = { scene: this.place!.scene, flags: this.flags, o: this.place!.snapshot() }; }
   async back() { if (this.away) this.build(this.away.scene, this.away.o, [], true); }
   pause() {}
   skip(s: number) { if (!this.place) return; this.run(s * 0.7); if (s >= 1) this.board("silence", null); this.run(s * 0.3); }

@@ -99,6 +99,15 @@ export class StoryCamera {
     return a && a.x > w * margin && a.x < w * (1 - margin) && a.y > 0 && a.y < h * 0.72 ? a : null;
   }
 
+  /** Where the lens stands and, when somebody is filmed, where he is (the furthest of them): what must stay clear. */
+  get line(): { eye: Vec3; at: Vec3 | null } | null {
+    const F = this.track.shot.fixed, a = this.ask;
+    if (!F?.pos) return null;
+    const eye = F.pos as Vec3, who = !a || !("who" in a) ? [] : Array.isArray(a.who) ? a.who : [a.who];
+    const at = who.map((id) => this.heads.get(id)).filter((h): h is Vec3 => !!h).sort((p, q) => Math.hypot(q[0] - eye[0], q[2] - eye[2]) - Math.hypot(p[0] - eye[0], p[2] - eye[2]))[0];
+    return { eye, at: a?.on === "eyes" ? null : at ?? null };
+  }
+
   tick(t: number, place: TalkPlace, w: number, h: number) {
     if (!w || !h) return;
     const dt = this.started ? Math.max(0, Math.min(0.25, t - this.t)) : 1;

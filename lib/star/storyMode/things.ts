@@ -44,6 +44,8 @@ const HERE: Record<string, Which | ((f: Flags) => Which)> = {
 const DOWN: Partial<Record<HoldHow, HoldHow>> = { out: "side" };
 
 export function thingIn(word: string, scene: string, flags: Flags = {}): ThingHere | null {
+  // a slider in the mud, from ten metres off: a dark flat thing the length of a foot
+  if (word === "slider") return { spec: { id: "slider", kind: "remote", scale: 1.65 }, name: "remote", hold: "side", after: "side" };
   const w = HERE[`${scene}.${word}`], x = typeof w === "function" ? w(flags) : w, v = typeof x === "string" ? x : x?.v, label = typeof x === "string" ? undefined : x?.label;
   // one boot is a thing of its own
   const base = word === "boots" && v === "one" ? "boot" : word, name = v && STORY_PROPS[`${base}@${v}`] ? `${base}@${v}` : base;

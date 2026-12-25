@@ -329,7 +329,12 @@ function buildRec(S: Stage) {
   const N = 10, squad = new Limbs(T, kit, footballer(T), N, ["#33406a", "#7c2531"]); S.add(squad.mesh); S.keep(squad);
   const mans = Array.from({ length: N }, (_, i) => { const c = REC.runs[i % REC.runs.length], a = r() * 6.28, q = 2.2 + r() * 2.4; return { loop: new Loop(Array.from({ length: 6 }, (_, k): [number, number] => { const b = a + (k / 6) * Math.PI * 2; return [c[0] + Math.cos(b) * q * (0.8 + r() * 0.7), c[1] + Math.sin(b) * q * (0.7 + r() * 0.6)]; })), v: 1.5 + r() * 1.3, w: 0.5 + r() * 0.5, p: r() * 6.28, off: r() * 30, dir: 1 }; });
   const gone = (m: (typeof mans)[number], t: number) => m.off + m.v * t - ((m.v * 0.72) / m.w) * Math.cos(m.w * t + m.p);
-  const pos = (i: number, t: number) => mans[i].loop.at(gone(mans[i], t));
+  // calls.room({ move }): story mode puts a man's whole loop, or the dog's, down somewhere else on a cut, so nobody runs through the picture (storyMode/room.ts); null leaves him out
+  type Put = [number, number] | null; const put: Put[] = mans.map(() => [0, 0]); let dogPut: Put = [0, 0];
+  const round = (l: Loop) => Array.from({ length: 28 }, (_, k): [number, number] => { const p = l.at((k / 28) * l.len); return [p.x, p.z]; });
+  S.calls.room = (q: { move: (loop: [number, number][], was: Put) => Put }) => { mans.forEach((m, i) => { put[i] = q.move(round(m.loop), put[i]); }); dogPut = q.move(round(way), dogPut); };
+  const moved = <P extends { x: number; z: number }>(p: P, o: Put): P => (o && (o[0] || o[1]) ? { ...p, x: p.x + o[0], z: p.z + o[1] } : p);
+  const pos = (i: number, t: number) => moved(mans[i].loop.at(gone(mans[i], t)), put[i]);
   const shade = S.add(new T.InstancedMesh(S.keep(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), S.keep(new T.MeshBasicMaterial({ map: S.keep(blobTex(T)), transparent: true, depthWrite: false, color: "#1a140e", opacity: 0.5 })), N + 2)); shade.renderOrder = 2; shade.frustumCulled = false; shade.userData.cameraPass = true; S.keep({ dispose: () => shade.dispose() });
   const ball = S.add(new T.Mesh(S.keep(new T.SphereGeometry(0.11, 12, 9)), S.keep(kit.mat("#f1efe6", { rough: 0.6 })))); ball.castShadow = true; ball.userData.cameraPass = true;
   const dog = new Limbs(T, kit, mongrel(T), 1, ["#ffffff"], { lean: 0, bob: 0.02 }); S.add(dog.mesh); S.keep(dog);
@@ -338,13 +343,13 @@ function buildRec(S: Stage) {
   S.switch("players", N); S.switch("reds", 1); S.switch("dog", 1);
   S.onTime((t) => {
     const n = Math.round(S.value("players") === 1 && S.o.options?.players === true ? N : S.value("players")), reds = S.value("reds") > 0.5; let seen = 0; const up: number[] = [];
-    for (let i = 0; i < N; i++) { const m = mans[i], on = (reds || i % 2 === 0) && seen < n; if (on) { seen++; up.push(i); } const p = pos(i, t), s = m.v * (1 + 0.72 * Math.sin(m.w * t + m.p)), go = Math.min(1, 0.22 + s / 3.4); squad.set(i, { ...p, gone: gone(m, t), go: on ? go : 0, y: on ? 0 : -30 }, 1.5 + go * 1.1); flat(i, p.x, p.z, 0.85, on); }
+    for (let i = 0; i < N; i++) { const m = mans[i], on = (reds || i % 2 === 0) && seen < n && !!put[i]; if (on) { seen++; up.push(i); } const p = pos(i, t), s = m.v * (1 + 0.72 * Math.sin(m.w * t + m.p)), go = Math.min(1, 0.22 + s / 3.4); squad.set(i, { ...p, gone: gone(m, t), go: on ? go : 0, y: on ? 0 : -30 }, 1.5 + go * 1.1); flat(i, p.x, p.z, 0.85, on); }
     // the ball goes from one man to the next
     ball.visible = up.length > 1;
     if (ball.visible) { const b = 1.7, k = Math.floor(t / b), f = t / b - k, a = pos(up[(k * 3) % up.length], k * b), c = pos(up[((k + 1) * 3) % up.length], (k + 1) * b), e = 1 - Math.pow(1 - f, 1.7), hop = (k % 3 === 0 ? 1.9 : 0.25) * Math.sin(Math.PI * Math.min(1, f * 1.15)); ball.position.set(a.x + (c.x - a.x) * e, 0.11 + Math.max(0, hop), a.z + (c.z - a.z) * e); }
     flat(N, ball.position.x, ball.position.z, 0.34, ball.visible);
     // the dog: a bit of a trot, a stop, a good sniff
-    const D = 8.5, c = Math.floor(t / D), f = t / D - c, mv = Math.min(1, f / 0.62), leg = 9.4, ease = mv - Math.sin(mv * Math.PI * 2) / (Math.PI * 2) * 0.55, dg = c * leg + ease * leg + 4, dp = way.at(dg), on = S.value("dog") > 0.5, still = f > 0.62 ? Math.sin(((f - 0.62) / 0.38) * Math.PI) : 0;
+    const D = 8.5, c = Math.floor(t / D), f = t / D - c, mv = Math.min(1, f / 0.62), leg = 9.4, ease = mv - Math.sin(mv * Math.PI * 2) / (Math.PI * 2) * 0.55, dg = c * leg + ease * leg + 4, dp = moved(way.at(dg), dogPut), on = S.value("dog") > 0.5 && !!dogPut, still = f > 0.62 ? Math.sin(((f - 0.62) / 0.38) * Math.PI) : 0;
     dog.set(0, { ...dp, gone: dg, go: f < 0.62 ? 0.9 * Math.min(1, Math.sin(mv * Math.PI) * 2.4) : 0, head: 0.15 + still * (0.95 + 0.08 * Math.sin(t * 9)), y: on ? 0 : -30 }, 0.86); flat(N + 1, dp.x, dp.z, 0.8, on);
     shade.instanceMatrix.needsUpdate = true;
   });
