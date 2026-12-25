@@ -10,7 +10,7 @@ python3 make.py W final                                     the practice match a
 python3 make.py W draft [--test] [--short]                  a first story.json (or short.json, 9:16), made from the moments that were found. Then a person looks at the pictures and edits the words
 python3 make.py W cut story.json                            edit.json + film.html, and the camera side that shows faces (cams.mjs). ("size": [720, 1280], "dir": "short" in the story makes the upright one.) Then: node render.mjs W/cut and python3 mix.py W/cut -> final.mp4
 python3 make.py W after                                     the numbers for kit/AFTER-PROMPT.md, for both sides"""
-import hashlib, json, os, subprocess, sys
+import hashlib, html, json, os, re, subprocess, sys
 import numpy as np
 from pathlib import Path
 H = Path(__file__).resolve().parent; sys.path.insert(0, str(H))
@@ -46,6 +46,16 @@ def numbers(films):
     t = max(1, sum(r['possession'])); r['possession'] = [round(100 * v / t) for v in r['possession']]; return r
 
 
+def unanswered(x):
+    """why this is not an answer to "is any rule here unfair to one side?", or '' when it is one. The film says ChatGPT checked the rules first, so it may only be made when both coaches really answered"""
+    x = ' '.join(str(x or '').split())
+    if not x: return 'it is empty'
+    if 'TEST:' in x or 'one-sentence answer' in x: return 'it is a placeholder'
+    if len(x.split()) < 3: return f'it is only "{x}"'
+    if not re.search(r'fair|rule|side|both|same|neither|equal|advantage|favou?r|bias|team|symmetr', x, re.I): return f'it does not speak about the rules or the sides: "{x}"'
+    return ''
+
+
 def step_train(w, a):
     real = [Path(c) for c in a[:2] if Path(c).resolve().parent.name == 'real']
     if real:                                                # the two real coaches: nobody plays a game until both files are checked, sealed and unchanged
@@ -54,6 +64,9 @@ def step_train(w, a):
         old = [p for p, x in json.loads((H / 'FROZEN.json').read_text())['files'].items() if hashlib.sha256((H.parent / p).read_bytes()).hexdigest() != x]
         if old: sys.exit(f'Not started. These frozen files have changed: {old}. See FROZEN.json')
         import time
+        from brain import load_coach
+        no = {c.name: unanswered(load_coach(str(c)).rule_check) for c in real}; no = {k: v for k, v in no.items() if v}
+        if no: sys.exit(f'Not started. The film says the rules were checked first, and this file does not answer that question (rule_check): {no}')
         f = w.d / 'sealed.json'
         if not f.exists(): f.write_text(json.dumps(dict(coaches={c.name: D[c.name] for c in real}, first_game=time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime())), indent=1))
     env = dict(os.environ, OMP_NUM_THREADS='1', MKL_NUM_THREADS='1'); g = a[a.index('--games') + 1] if '--games' in a else '50000'
@@ -250,6 +263,7 @@ class Cut:
             if 'big' in z and 'lineup' not in z: g['big'] = s.words(z['big']); g['bigFrom'] = z.get('big_from', 0) - c
             if 'title' in z: g['title'] = s.words(z['title']); g['titleT'] = [round(v - c, 3) for v in z.get('title_t', [0, 99])]
             c += g['secs']
+        if 'count' in z: s.plate = s.plate.replace('{n}', f"{z['count'][-1][1]:,}")      # the number that ran up stands still from here on
 
     CALLS = ['cl-g3', 'cl-g8', 'cl-g7', 'cl-g2', 'cl-g10', 'cl-g4', 'cl-g9', 'cl-g5']                 # goal calls that are true of any goal here (words: lib/star/goalClip/commentary.ts)
 
@@ -319,11 +333,21 @@ class Cut:
         for g in s.seg: print(f"{int(t // 60)}:{t % 60:04.1f}  {g['kind']:5}{g.get('match', g.get('wall', ''))[:14]:15}{g['secs']:5.1f}s  " + ' | '.join(c['text'] for c in g.get('says', [])) + ('  [card]' if g.get('card') else '') + ('  GOAL' if g.get('goal') is not None else '')); t += g['secs']
         print(f'length {int(s.now // 60)}:{s.now % 60:04.1f}, {len(s.seg)} shots', flush=True)
         subprocess.run(['node', str(H / 'cams.mjs'), str(s.w.c)], check=True)          # which way every low shot looks: the side that shows a face
+        subprocess.run(['node', str(H / 'ball.mjs'), str(s.w.c)], check=True)          # the final: the camera swings round the play when a robot would hide the ball
         subprocess.run(['node', str(H / 'caps.mjs'), str(s.w.c)], check=True)          # a free place for every caption that covers a face or the ball, and a closer camera when its robot is too small
 
 
 def step_cut(w, a):
-    c = Cut(w, json.loads(Path(a[0]).read_text())); [c.scene(z) for z in c.S['scenes']]; c.write()
+    S = json.loads(Path(a[0]).read_text())
+    if not S.get('test') and S.get('dir', 'cut') == 'cut':          # the real film: both answers must exist, and stand in it word for word
+        import torch
+        from draft import halves
+        plain = lambda x: ' '.join(re.sub(r'<[^>]*>', ' ', html.unescape(x)).split()); text = plain(json.dumps(S, ensure_ascii=False).replace('\\"', '"'))
+        for t, q in enumerate(torch.load(p, weights_only=True) for p in w.pair(w.best())):
+            why = unanswered(q.get('rule_check'))
+            if not why and not all(plain(h) in text for h in halves(q['rule_check']) if h): why = 'its answer is not in the story word for word'
+            if why and re.search('check the rules', text, re.I): sys.exit(f'Stopped. The film says "ChatGPT got to check the rules first", but {S["names"][t]}: {why}. Put the answer in, or take that card out.')
+    c = Cut(w, S); [c.scene(z) for z in c.S['scenes']]; c.write()
 
 
 def step_go(w, a):

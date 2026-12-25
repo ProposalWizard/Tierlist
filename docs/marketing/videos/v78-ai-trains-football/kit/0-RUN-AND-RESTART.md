@@ -11,3 +11,9 @@ cd /home/user/Tierlist/docs/marketing/videos/v78-ai-trains-football/sandbox && m
 - **Is it still running?** `pgrep -af "make.py.*go real"`. Do not start it twice.
 - **The film:** `/home/user/Tierlist/.recordings/v78-ai-trains-football/real/cut/final.mp4`. It is a first version. A person then edits the words in `real/story.json` and pastes the same line again: only the changed shots are drawn again.
 - **Test that a restart changes nothing:** `python3 test_restart.py coaches/direct.py`, about 3 minutes.
+
+## When it stops because of the rules answer
+
+The film says "So ChatGPT got to check the rules first." That may only stay if ChatGPT really answered. So the run stops, with the reason, when either coach's `rule_check` is empty, a placeholder, under three words, or not about the rules. It looks at three moments: before the first practice game, when the story is written, and when the film is cut (there both answers must also stand in the story word for word).
+
+It can not judge whether an answer is a good one. A person reads it.
