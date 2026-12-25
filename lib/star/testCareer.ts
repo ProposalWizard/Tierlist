@@ -25,7 +25,7 @@
 import type { Boot, CareerState, OwnedItem, StarPlayer } from "./types";
 import { makeInitialCareer } from "./careerFlow";
 import { PREMIER_LEAGUE_CLUBS } from "./clubs";
-import { BOOTS_ALL_LEVELS, SHOP_ITEMS, baseIdOf } from "./shopData";
+import { BOOTS_ALL_LEVELS, SHOP_ITEMS, baseIdOf, isPassGift } from "./shopData";
 import { ANIMATIONS, ACCESSORIES } from "./store/catalogue";
 import { BUILT_IN_CATALOGUE, DEFAULT_PASS_LEVELS, COMING_SOON_IDS } from "./rewardCatalogue";
 import { grantCard } from "./starPassClaim";
@@ -61,10 +61,10 @@ const union = (a: string[] | undefined, b: string[]) => Array.from(new Set([...(
  * the club, the season and everything played; only adds.
  */
 export function everythingUnlocked(c: CareerState): CareerState {
-  // one of everything the shop sells, in place of what you had of the same kind
+  // one of everything the shop sells, in place of what you had of the same kind (Star Pass prizes stay)
   const tops: OwnedItem[] = SHOP_ITEMS.map((it) => ({ ...it, ...(it.seasonsLeft !== undefined ? { seasonsLeft: 99 } : {}) }));
   const topBases = new Set(tops.map(baseIdOf));
-  const ownedItems = [...(c.ownedItems ?? []).filter((it) => !topBases.has(baseIdOf(it))), ...tops];
+  const ownedItems = [...(c.ownedItems ?? []).filter((it) => !topBases.has(baseIdOf(it)) || isPassGift(it)), ...tops];
 
   const bestBoot = topOfEach(BOOTS_ALL_LEVELS).reduce<Boot | null>((b, x) => (!b || x.price > b.price ? x : b), null);
   const currentBoot: Boot = bestBoot && (!c.currentBoot || bestBoot.price >= (c.currentBoot.price ?? 0))

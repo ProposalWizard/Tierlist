@@ -85,7 +85,7 @@ const KIT = { shirt: "#c8102e", trim: "#ffffff" };
     const c = await startGarden(stage(), { onNear() {}, onFps() {}, onShopDoor() {}, onRide(r: any) { (window as any).__rides = [...((window as any).__rides ?? []), r]; } } as any, {
       kit: KIT, number: 10, tier: opts.tier ?? 3, stable: 3, horse: { name: "Copper Kettle" },
       trophies: [{ name: "Premier League", count: 2, art: null }, { name: "FA Cup", count: 1, art: null }],
-      cars: ["/star/shop3d/items/car-1.glb", "/star/shop3d/items/car-suv.glb"],
+      cars: [{ id: "car-1", url: "/star/shop3d/items/car-1.glb" }, { id: "suv", url: "/star/shop3d/items/car-suv.glb" }],
       sky: opts.sky ?? "day", mates: [4, 7, 9], arrive: "gate",
       player: { look: opts.look ?? "new", skin: "#e0b89a", hair: "#3d2616", hairStyle: "short" },
     }, { quality: opts.quality ?? "high", fixedStep: 1 / 30, levels: opts.levels });

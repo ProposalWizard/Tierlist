@@ -24,7 +24,8 @@ import { DEFAULT_FAKE_FACE } from "@/lib/star/fakeFaces";
 import { PHOTO_FACES } from "@/lib/star/faceStyle";
 import { fitImage, getFittedHead, type FittedHead } from "@/lib/star/faceFit";
 import { managerLook } from "@/lib/star/managerFace";
-import { AVIATORS_CARD, wornAccessories } from "@/lib/star/signing3d";
+import { AVIATORS_ITEM, wornAccessories } from "@/lib/star/signing3d";
+import { wearing } from "@/lib/star/wearables";
 import { signing3dBlocker } from "./SigningScene3D";
 import { SIGNATURE_D } from "./TrialReward";
 
@@ -155,7 +156,7 @@ export function Office3DCareer({ career, speaker, onFail, className, style }: {
     skin: skinToneHex(career.player.skinTone),
     face: fitted ?? null,
     accessories: wornAccessories(career.equippedAccessories),
-    aviators: career.equippedRewards?.eyes === AVIATORS_CARD,
+    aviators: wearing(career, AVIATORS_ITEM),
     kit,
     number: career.squadNumber ?? null,
     hairStyle: resolveHairStyle(career.player.hairStyle),

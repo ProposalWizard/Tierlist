@@ -75,6 +75,7 @@ import { ViewCam, findHeadBone, headWorld, loadViewMode, showBody, type ViewMode
 import { editCamera, editFov, makeLightEditor, type WalkSceneEdit } from "../sceneEdits/walkEdit";
 import type { RecGarden } from "./rec";
 import { cullSkinned } from "../three3d/cullPeople";
+import { carPaintOf, repaint } from "../three3d/repaint";
 import {
   gravelCanvas, pavingCanvas, strawCanvas, boardsCanvas, skyCanvas, countCanvas, glowCanvas,
   lawnCanvasSoft, meadowCanvas, brickCanvas, hedgeCanvas, stripeCanvas, slateCanvas,
@@ -101,7 +102,8 @@ export interface GardenData {
   horse: { name: string } | null;
   trophies: GardenTrophy[];
   /** The cars you own: their 3D model files (the shop's own). */
-  cars: string[];
+  /** Your cars in the parking bays, the grandest first. `paint`: a car you won, in its own colour. */
+  cars: { id: string; url: string; paint?: string }[];
   sky: GardenSky;
   /** The team-mates on the bench: their shirt numbers. */
   mates: number[];
@@ -1687,10 +1689,12 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   for (let k = 0; k <= bays.length; k++) flat(0.08, 5.4, lineM, bays[0] - 1.5 + k * 3, PARK.z0 + 3.6, 0.02);
   const carGroups: any[] = [];
   let shadowDirty = true;
-  data.cars.slice(0, 3).forEach((url, i) => {
-    load(url).then((g: any) => {
+  data.cars.slice(0, 3).forEach((car, i) => {
+    load(car.url).then((g: any) => {
       if (disposed) return;
-      const c = g.scene;
+      const c = g.scene.clone(true); // (you can have two of one kind: one bought, one won)
+      const from = car.paint ? carPaintOf(car.id) : null;
+      if (from) repaint(THREE, c, from, car.paint!);
       c.rotation.y = Math.PI / 2;
       c.position.set(bays[i], 0, PARK.z0 + 3.6);
       // (no cast shadow: a soft one under it instead, because far off the car

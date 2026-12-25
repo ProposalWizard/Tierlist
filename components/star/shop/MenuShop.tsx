@@ -46,7 +46,7 @@ import "./menuShopLeague.css";
 import { useMemo, useRef, useState } from "react";
 import type React from "react";
 import type { CareerState, Boot, OwnedItem } from "@/lib/star/types";
-import { KIB_CANS, kibCanPrice, BOOTS_ALL_LEVELS, SHOP_ITEMS, ownsAsGood, baseIdOf, type KibCan } from "@/lib/star/shopData";
+import { KIB_CANS, kibCanPrice, BOOTS_ALL_LEVELS, SHOP_ITEMS, ownsAsGood, mineOf, baseIdOf, type KibCan } from "@/lib/star/shopData";
 import { bootPrice } from "@/lib/star/sponsorDeals";
 import { ruleBookFor } from "@/lib/star/ruleBook";
 import { blackMarketPrice, LAWYER_FEE } from "@/lib/star/corruption";
@@ -276,7 +276,7 @@ function MenuShopNew({ career, onBack, onBuyKib, onBuyBoot, onBuyItem, onBuyFrom
     }
     // One of each: this thing, and whatever of its family you have (an old career's may be a level of the old list).
     const it = THINGS.get(key)!;
-    const mine = owned.find((o) => baseIdOf(o) === key);
+    const mine = mineOf(owned, key);
     const worn = !!mine && isWornOut(mine);
     const asGood = ownsAsGood(mine, it);
     const gain = fameText(asGood ? fameFromOwned(owned, mine!) : fameGainFromBuying(owned, it));

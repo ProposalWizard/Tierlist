@@ -3,17 +3,24 @@
 /**
  * THE REWARD REVEAL — what you see when you tap Claim on a Star Pass level
  * (Mikey, 2 Oct 2026): the screen goes dark, light rays turn behind it, the
- * reward rises in big (spin it if it's 3D), its name, then USE NOW or LATER.
- * Either way it's yours and in the Locker; USE NOW also puts it on.
+ * reward rises in big (spin it if it's 3D), its name and what it does, then
+ * USE NOW or LATER. Either way it's yours and in the Locker; USE NOW also puts
+ * it on. A thing with nothing to switch on (a car on your drive, a home, a
+ * piece for the trophy room) has one button: KEEP IT.
  */
 import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
+import type { CareerState } from "@/lib/star/types";
 import { CATEGORIES, type CatalogueItem } from "@/lib/star/rewardCatalogue";
+import { useOf } from "@/lib/star/starPassClaim";
+import { cardFame, whatCardDoes } from "@/lib/star/passCardText";
 import RewardArt from "./RewardArt";
 
-export default function RewardReveal({ card, level, onUse, onLater }: {
+export default function RewardReveal({ card, level, career, onUse, onLater }: {
   card: CatalogueItem;
   level: number;
+  /** The career as it is before the claim. */
+  career: CareerState;
   onUse: () => void;
   onLater: () => void;
 }) {
@@ -25,7 +32,10 @@ export default function RewardReveal({ card, level, onUse, onLater }: {
   }, []);
   const cat = CATEGORIES.find((c) => c.id === card.category)?.label ?? "";
   const artW = Math.min(340, typeof window !== "undefined" ? window.innerWidth - 32 : 340);
-  const artH = Math.round(artW * 1.05);
+  // (a short phone: the picture gives way, never the buttons)
+  const artH = Math.min(Math.round(artW * 1.05), typeof window !== "undefined" ? Math.max(180, window.innerHeight - 400) : 357);
+  const fame = cardFame(card, career);
+  const keep = useOf(card) === "home";
   return createPortal(
     <div data-reward-reveal className="fixed inset-0 z-[90] flex flex-col items-center justify-center overflow-hidden text-white" style={{ background: "radial-gradient(circle at 50% 45%, #2a1d05 0%, #05060c 70%)" }}>
       <style>{`
@@ -54,10 +64,17 @@ export default function RewardReveal({ card, level, onUse, onLater }: {
         <div className="mt-1 font-display text-[30px] font-black uppercase leading-none tracking-[0.06em]" style={{
           background: "linear-gradient(180deg, #fff6c8 0%, #fde047 45%, #f59e0b 100%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent",
         }}>{card.name}</div>
-        <div className="mt-6 flex justify-center gap-3">
+        <p data-reward-does className="mx-auto mt-2.5 max-w-[320px] text-[14px] font-bold leading-snug text-white">
+          {whatCardDoes(card, career)}{fame && <span className="whitespace-nowrap text-amber-300"> {fame} fame</span>}
+        </p>
+        {keep ? (
+          <div className="mt-6 flex justify-center">
+            <button onClick={onLater} data-reward-keep className="kib-press h-[48px] w-[200px] text-[15px] font-black uppercase tracking-wider text-gray-950" style={{ borderRadius: 3, background: "linear-gradient(180deg, #fde047, #f59e0b)", boxShadow: "0 0 22px rgba(251,191,36,.55)" }}>Keep it</button>
+          </div>
+        ) : <div className="mt-6 flex justify-center gap-3">
           <button onClick={onLater} className="kib-press h-[48px] w-[132px] text-[15px] font-black uppercase tracking-wider text-white" style={{ borderRadius: 3, background: "rgba(255,255,255,.1)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.35)" }}>Later</button>
           <button onClick={onUse} className="kib-press h-[48px] w-[160px] text-[15px] font-black uppercase tracking-wider text-gray-950" style={{ borderRadius: 3, background: "linear-gradient(180deg, #fde047, #f59e0b)", boxShadow: "0 0 22px rgba(251,191,36,.55)" }}>Use now</button>
-        </div>
+        </div>}
       </div>
     </div>,
     document.body,

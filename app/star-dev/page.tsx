@@ -16,6 +16,7 @@ import "@/components/star/ui/glassLook.css";
 import { freshItem } from "@/lib/star/fame";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { setToonYou, yourToonBody, yourToonHead } from "@/lib/star/style3d/toon/bodies";
+import { setBallCard } from "@/lib/star/ballDesign";
 import { yourHairLook3d, hairLookKey, withHairStarted, applyMirror } from "@/lib/star/barber";
 import { skinToneHex, hairColourHex } from "@/lib/star/playerIdentity";
 import type { CareerState, StarPhase, StarPlayer, MatchStats, Skills, Boot, OwnedItem, Horse, Fixture, GoalReplay, FarewellRecord } from "@/lib/star/types";
@@ -200,7 +201,7 @@ import { titleScreenSkipped } from "@/lib/star/menu/titleSkip";
 import StoreLanding from "@/components/star/shop2d/StoreLanding";
 import { useShopLook } from "@/lib/star/shopLook";
 import { addCoins } from "@/lib/star/store/career";
-import { ownsAsGood, KIB_CANS, kibCanPrice, kibCanEffectLabel, type KibCan } from "@/lib/star/shopData";
+import { ownsAsGood, mineOf, afterBuying, KIB_CANS, kibCanPrice, kibCanEffectLabel, type KibCan } from "@/lib/star/shopData";
 
 /** The dashboard KIB Cans card's own accent per tier — the same colour as
  *  the can's real photo (see shopData.ts's `color`), as a hex value rather
@@ -1471,6 +1472,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const yourHairLook = career && yourHead3d ? yourHairLook3d(career, yourHead3d) : undefined;
   const yourHairKey = yourHairLook ? hairLookKey(yourHairLook) : "";
   useEffect(() => { setToonYou({ hairLook: yourHairLook }); }, [yourHairKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // the match ball you use (a Star Pass reward): set while drawing, so a screen's own ball is right on its first frame
+  setBallCard(career?.equippedRewards?.ball);
   // an old save (or a new career): its hair and beard start growing from now, looking exactly as before
   const hairUnstarted = !!career && !career.hair;
   useEffect(() => { if (hairUnstarted) setCareer(c => (c && !c.hair ? withHairStarted(c, yourToonHead(c.player)) : c)); }, [hairUnstarted]);
@@ -3289,14 +3292,14 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     // One of each (Harry, 28 Nov 2026): the shop sells one of each thing. A
     // career from before may own a cheaper level of the old list: the new one
     // replaces it. Something as good or better blocks the sale (ownsAsGood).
+    // (A Star Pass prize of the same kind counts as yours, and stays beside what you buy: mineOf, afterBuying.)
     const base = item.baseId ?? item.id;
-    const owned = career?.ownedItems.find((o) => (o.baseId ?? o.id) === base);
     if (!career || career.money < item.price) return;
-    if (ownsAsGood(owned, item)) return;
+    if (ownsAsGood(mineOf(career.ownedItems, base), item)) return;
     const bought: CareerState = {
       ...career,
       money: career.money - item.price,
-      ownedItems: [...career.ownedItems.filter((o) => (o.baseId ?? o.id) !== base), freshItem(item)],
+      ownedItems: afterBuying(career.ownedItems, freshItem(item)),
       happiness: Math.min(100, career.happiness + Math.floor(item.lifestyleValue / 3)),
     };
     // Unlock chain: buying the phone opens the Phone button, and takes you
