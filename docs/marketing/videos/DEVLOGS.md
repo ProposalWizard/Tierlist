@@ -1,3 +1,5 @@
+> **FRAMING REPLACED 25 Dec 2026 (RUL-KIB-022).** Do not film or post from this. Facts and builds still hold; the plan is `docs/marketing/videos/DEVLOG-SERIES.md`.
+
 # Devlogs: how Knowitball makes them
 
 **Harry, 25 Dec 2026:** *"Devlogs need full videos too - but shorts are good too - we need to manufacture in cohesion with the full knowitball repo and patch notes to make versions of the game to put into devlogs with patch notes too - this should be last after all other tasks"*
