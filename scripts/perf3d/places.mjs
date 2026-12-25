@@ -5,7 +5,8 @@
  * (`next build` + `next start`), so the numbers are the shipped code's.
  *
  *   node scripts/perf3d/places.mjs --base=http://localhost:3129 --places=rec,kitchen --q=medium --size=390x844 \
- *        --repeats=3 --out=results.jsonl [--shots=DIR] [--label=after] [--prof]
+ *        --repeats=3 --out=results.jsonl [--shots=DIR] [--label=after] [--prof] [--what]
+ * --what: which things the triangles belong to (first picture pass and shadow pass apart).
  * --prof: what the slow frames spend their time in (the code's own words, as built).
  *
  * Build it so a signed-out visitor can open the test pages: NEXT_PUBLIC_STAR_OFFLINE_DEV=1 (never on a live site).
@@ -98,11 +99,24 @@ async function profile(cdp, p) {
   return { usual: +(med ?? 0).toFixed(1), slow: slow.length, at: slow.map((r) => [Math.round((r.a - pr.startTime) / 1000), Math.round((r.b - r.a) / 1000)]).slice(0, 30), incl: await top(incl, 22), self: await top(byKey, 12) };
 }
 
+/** (in the page) Every drawn thing of one picture: its name, whose it is, triangles, times drawn. */
+async function whatsDrawn() {
+  const rows = new Map(), undo = [];
+  const label = (o) => { const up = []; for (let k = o; k && !k.isScene; k = k.parent) if (k.name) up.push(k.name); const m = Array.isArray(o.material) ? o.material[0] : o.material; return `${up.slice(0, 3).join(" < ") || "(no name)"} [${o.type}${o.isInstancedMesh ? " x" + o.count : ""}, ${m?.name || m?.type}]`; };
+  const add = (o, kind, group) => { const g = o.geometry, all = g.index ? g.index.count : g.attributes.position?.count ?? 0, n = Math.min(group ? group.count : all, g.drawRange.count, all) / 3 * (o.isInstancedMesh ? o.count : 1); const k = kind + " " + label(o), r = rows.get(k) ?? [0, 0]; r[0] += Math.round(n); r[1]++; rows.set(k, r); };
+  for (const s of window.__scenes) s.traverse((o) => { if (!o.geometry) return; const a = o.onBeforeRender, b = o.onBeforeShadow; o.onBeforeRender = function (r, sc, c, g, m, gr) { add(o, "seen", gr); return a.call(this, r, sc, c, g, m, gr); }; o.onBeforeShadow = function (r, o2, c, sc, g, m, gr) { add(o, "shadow", gr); return b.apply(this, arguments); }; undo.push(() => { o.onBeforeRender = a; o.onBeforeShadow = b; }); });
+  const f = window.__gl.frames.length; while (window.__gl.frames.length === f) await new Promise((r) => setTimeout(r, 1));
+  rows.clear(); const f1 = window.__gl.frames.length; while (window.__gl.frames.length < f1 + 1) await new Promise((r) => setTimeout(r, 0));
+  undo.forEach((u) => u());
+  return [...rows].map(([k, [n, d]]) => [n, d, k]).sort((a, b) => b[0] - a[0]).slice(0, 60);
+}
+
 async function one(name) {
   const pl = PLACES[name], b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--enable-precise-memory-info", "--js-flags=--expose-gc"] });
   try {
     const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: W < 900 ? 3 : 1, hasTouch: W < 900, isMobile: W < 900, ...(W < 900 ? { userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36" } : {}) });
     await ctx.addInitScript((q) => { try { localStorage.setItem("star-3d-quality", q); localStorage.setItem("star-look-match-3d", "on"); localStorage.setItem("kib-cookie-consent", "no"); } catch { /* private */ } }, q);
+    await ctx.addInitScript(() => { const seen = (window.__scenes = []); window.__THREE_DEVTOOLS__ = new EventTarget(); window.__THREE_DEVTOOLS__.addEventListener("observe", (e) => { if (e.detail?.isScene) seen.push(e.detail); }); });
     await ctx.addInitScript({ path: join(HERE, "glcount.js") });
     const p = await ctx.newPage(), cdp = await ctx.newCDPSession(p), errs = [];
     p.on("pageerror", (e) => errs.push(String(e.message).slice(0, 160)));
@@ -126,6 +140,7 @@ async function one(name) {
       if (k === 1) for (const n of [4, 6]) r[`ms${n}x`] = [+(m.med * n).toFixed(1), +(pct(xs.map((x) => x.p95), 0.5) * n).toFixed(1)];
       r[`ms${k}`] = o; }
     r.load = load();
+    if (process.argv.includes("--what")) r.what = await p.evaluate(whatsDrawn);
     if (process.argv.includes("--prof")) r.slow = await profile(cdp, p);
     if (shots) { fs.mkdirSync(shots, { recursive: true }); await p.evaluate(() => { window.__gl.noDraw = false; }); await p.waitForTimeout(2500); await p.screenshot({ path: join(shots, `${label}-${name}-${q}-${W}.png`), timeout: 60000 }).catch((e) => errs.push("shot: " + e.message.slice(0, 80))); }
     if (errs.length) r.errs = [...new Set(errs)].slice(0, 3);
