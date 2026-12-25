@@ -50,6 +50,8 @@ export interface GarmentSpec {
   relax?: [number, number];
   /** extra smoothing passes on the sleeves only (a jacket or shirt sleeve: no biceps showing through) */
   armSmooth?: number;
+  /** a long sleeve is one even taper from the upper arm to the cuff, whatever is modelled under it (a kit's short sleeve left a step) */
+  taper?: boolean;
   /**
    * THE GARMENT'S OWN SHAPE (Harry: "why does every type of trouser and top keep the outline and shorts outline —
    * suits shouldn't look the same as hoodies"). Not an offset of the muscular body: legs and sleeves are lofted tubes
@@ -242,6 +244,23 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
     // sleeve smoothed (points only ever move outwards, so it never goes into the arm; still skinned to the same
     // bones, so it bends with the arm, unlike a rigid tube that poked through a bent elbow)
     if (gm.armSmooth) o.relax(gm.armSmooth, 0.6, 4, (i) => { let a = 0; for (let q = 0; q < 4; q++) if ((rig.part[o.si[i * 4 + q]] ?? "").startsWith("arm")) a += o.sw[i * 4 + q]; return a > 0.5; });
+    if (gm.taper) {
+      for (const A of [armL, armR]) {
+        const sg = Math.sign(A[0][0]) || 1, rec: { i: number; s: number; c: number[]; d: number[]; r: number; w: number }[] = [], at: [number[], number[]] = [[], []];
+        for (let i = 0; i < o.n; i++) {
+          let a = 0; for (let q = 0; q < 4; q++) if ((rig.part[o.si[i * 4 + q]] ?? "").startsWith("arm")) a += o.sw[i * 4 + q];
+          if (a < 0.5 || Math.sign(o.pos[i * 3]) !== sg) continue;
+          rp.set(o.pos[i * 3], o.pos[i * 3 + 1], o.pos[i * 3 + 2]);
+          const s = along(rp, A[0], A[1], A[2]), k = s <= 1 ? 0 : 1, t = s - k, c = [0, 1, 2].map((q) => A[k][q] + (A[k + 1][q] - A[k][q]) * t), d = [rp.x - c[0], rp.y - c[1], rp.z - c[2]], rr = Math.hypot(d[0], d[1], d[2]);
+          if (rr < 1e-4) continue;
+          if (s > 0.42 && s < 0.62) at[0].push(rr); if (s > 1.6 && s < 1.9) at[1].push(rr);
+          rec.push({ i, s, c, d, r: rr, w: ss(0.28, 0.6, s) });
+        }
+        const med = (v: number[]) => { v.sort((x, y) => x - y); return v[Math.floor(v.length / 2)] ?? 0; }, top = med(at[0]), end = med(at[1]) * 1.08;
+        if (top > 0 && end > 0) for (const q of rec) { const want = top + (end - top) * Math.max(0, Math.min(1, (q.s - 0.5) / 1.3)), R = q.r + (want * 0.86 + 0.14 * Math.min(q.r, want * 1.15) - q.r) * q.w; for (let k = 0; k < 3; k++) o.pos[q.i * 3 + k] = q.c[k] + (q.d[k] / q.r) * R; }
+      }
+      o.faceNormals(); o.relax(6, 0.5, 8, (i) => { let a = 0; for (let q = 0; q < 4; q++) if ((rig.part[o.si[i * 4 + q]] ?? "").startsWith("arm")) a += o.sw[i * 4 + q]; return a > 0.5; });
+    }
     if (gm.shape) shapeGarment(o, gm.shape, { rig, legL, legR, armL, armR, stats: bodyStats ??= bodyProfile() });
     if (gm.tube) {
       // per leg, per slice along the leg: the radius from the leg's own axis; each slice is raised to a smoothed
@@ -448,36 +467,37 @@ class Out {
   /** Cloth bridges the body's small bumps (muscle, rib, the generated mesh's lumps): relax the shell's points and
    *  normals over their welded neighbours. Edges stay put so the cut line keeps its shape. */
   relax(iters: number, lambda: number, normalIters: number, only?: (i: number) => boolean) {
-    const ids = Array.from(new Set(this.wid)), at = new Map(ids.map((w, k) => [w, k] as const));
-    const nb: Set<number>[] = ids.map(() => new Set());
-    const cnt = new Map<string, number>();
+    // (flat number lists, not sets and strings: the same sums in the same order, several times quicker)
+    const at = new Map<string, number>(), id = new Int32Array(this.n);
+    for (let i = 0; i < this.n; i++) { let k = at.get(this.wid[i]); if (k === undefined) { k = at.size; at.set(this.wid[i], k); } id[i] = k; }
+    const N = at.size, nb: number[][] = Array.from({ length: N }, () => []), cnt = new Map<number, number>();
     for (let t = 0; t < this.ind.length; t += 3) for (let e = 0; e < 3; e++) {
-      const a = at.get(this.wid[this.ind[t + e]])!, b = at.get(this.wid[this.ind[t + (e + 1) % 3]])!;
-      nb[a].add(b); nb[b].add(a);
-      const k = a < b ? `${a}|${b}` : `${b}|${a}`; cnt.set(k, (cnt.get(k) ?? 0) + 1);
+      const a = id[this.ind[t + e]], b = id[this.ind[t + (e + 1) % 3]], k = a < b ? a * N + b : b * N + a, c = cnt.get(k);
+      if (c === undefined) { nb[a].push(b); if (a !== b) nb[b].push(a); cnt.set(k, 1); } else cnt.set(k, c + 1);
     }
-    const edge = new Uint8Array(ids.length);
-    cnt.forEach((c, k) => { if (c === 1) { const [a, b] = k.split("|").map(Number); edge[a] = 1; edge[b] = 1; } });
-    const P = new Float64Array(ids.length * 3), Nn = new Float64Array(ids.length * 3);
-    for (let i = 0; i < this.n; i++) { const k = at.get(this.wid[i])!; for (let c = 0; c < 3; c++) { P[k * 3 + c] = this.pos[i * 3 + c]; Nn[k * 3 + c] += this.nor[i * 3 + c]; } }
-    const step = (A: Float64Array, lam: number, keepEdge: boolean) => {
-      const B = A.slice();
-      for (let k = 0; k < ids.length; k++) {
-        if (keepEdge && edge[k]) continue;
-        const s = [0, 0, 0]; nb[k].forEach((j) => { s[0] += A[j * 3]; s[1] += A[j * 3 + 1]; s[2] += A[j * 3 + 2]; });
-        const n = nb[k].size || 1;
-        for (let c = 0; c < 3; c++) B[k * 3 + c] = A[k * 3 + c] + lam * (s[c] / n - A[k * 3 + c]);
+    const edge = new Uint8Array(N);
+    cnt.forEach((c, k) => { if (c === 1) { edge[Math.floor(k / N)] = 1; edge[k % N] = 1; } });
+    const from = new Int32Array(N + 1); for (let k = 0; k < N; k++) from[k + 1] = from[k] + nb[k].length;
+    const to = new Int32Array(from[N]); for (let k = 0; k < N; k++) to.set(nb[k], from[k]);
+    const P = new Float64Array(N * 3), Nn = new Float64Array(N * 3);
+    for (let i = 0; i < this.n; i++) { const k = id[i] * 3; for (let c = 0; c < 3; c++) { P[k + c] = this.pos[i * 3 + c]; Nn[k + c] += this.nor[i * 3 + c]; } }
+    // only: the points that may move (the sleeves' smoothing); the rest are held as they are
+    const held = only ? new Uint8Array(N).fill(1) : null;
+    if (held) for (let i = 0; i < this.n; i++) if (only!(i)) held[id[i]] = 0;
+    const step = (A: Float64Array, B: Float64Array, lam: number, keepEdge: boolean, keep: Uint8Array | null) => {
+      B.set(A);
+      for (let k = 0; k < N; k++) {
+        if ((keepEdge && edge[k]) || (keep && keep[k])) continue;
+        let x = 0, y = 0, z = 0; const end = from[k + 1], n = end - from[k] || 1, q = k * 3;
+        for (let j = from[k]; j < end; j++) { const o = to[j] * 3; x += A[o]; y += A[o + 1]; z += A[o + 2]; }
+        B[q] = A[q] + lam * (x / n - A[q]); B[q + 1] = A[q + 1] + lam * (y / n - A[q + 1]); B[q + 2] = A[q + 2] + lam * (z / n - A[q + 2]);
       }
       return B;
     };
-    // only: the points that may move (the sleeves' smoothing); the rest are held as they are
-    const held = only ? new Uint8Array(ids.length).fill(1) : null;
-    if (held) for (let i = 0; i < this.n; i++) if (only!(i)) held[at.get(this.wid[i])!] = 0;
-    const stepH = (A: Float64Array, lam: number) => { const B = step(A, lam, true); if (held) for (let k = 0; k < ids.length; k++) if (held[k]) for (let c = 0; c < 3; c++) B[k * 3 + c] = A[k * 3 + c]; return B; };
-    let Q = P; for (let i = 0; i < iters; i++) Q = stepH(Q, lambda);
-    let M = Nn; for (let i = 0; i < normalIters; i++) M = step(M, 0.7, false);
+    const run = (first: Float64Array, times: number, lam: number, keepEdge: boolean, keep: Uint8Array | null) => { let A = first, B = new Float64Array(N * 3), C = new Float64Array(N * 3); for (let i = 0; i < times; i++) { A = step(A, B, lam, keepEdge, keep); const x = B; B = C; C = x; } return A; };
+    const Q = run(P, iters, lambda, true, held), M = run(Nn, normalIters, 0.7, false, null);
     for (let i = 0; i < this.n; i++) {
-      const k = at.get(this.wid[i])!;
+      const k = id[i];
       if (held && held[k]) continue;
       const l = Math.hypot(M[k * 3], M[k * 3 + 1], M[k * 3 + 2]) || 1;
       // the relaxed point moves only along the normal (in or out): a sideways slide would drag the trim lines and
@@ -672,7 +692,7 @@ class Out {
       } else if (lapelZone) {
         // a lapel: lies open on the coat, outward from the V edge, widest at the top, nothing at the V's foot
         const side = Math.sign(x - C[0]) || 1;
-        const wl = (c.fold ?? 0.05) * Math.max(0, Math.min(1, (y - (C[1] - 0.32)) / 0.12));
+        const wl = (c.fold ?? 0.05) * Math.max(0, Math.min(1, (y - (C[1] - 0.32)) / 0.12)) * (0.35 + 0.65 * Math.max(0, Math.min(1, (front - 0.45) / 0.35)));
         pts.push([x + side * wl + n[0] * 0.007, y + 0.012 + n[1] * 0.007, z + n[2] * 0.007 - wl * 0.25]);
       } else {
         const lean = kind === "crew" ? c.out : c.out * 0.5;
@@ -691,7 +711,9 @@ class Out {
         if ((kind === "shirt" || kind === "polo" || kind === "lapel") && c.fold !== 0) {
           const w = (c.fold ?? 0.012) * (kind === "lapel" ? 0.6 : 1) + (kind === "shirt" ? 0.018 * front * front : 0.006 * front);
           const tk = c.tuck ? front : 1;
-          const drop = kind === "shirt" ? 0.02 * front * front : 0.005 * front;
+          // (and it comes down to a point on each side of the throat: 25 Dec 2026, a round-ended collar read as a bib)
+          const tip = kind === "shirt" ? 0.05 * Math.exp(-(((Math.abs(x - C[0]) - 0.026) / 0.014) ** 2)) * front : 0;
+          const drop = kind === "shirt" ? 0.02 * front * front + tip : 0.005 * front;
           // the fold rests on the garment just outside the edge (lifted off it along the edge's own normal): hung a
           // collar's height down it went into the shirt's sloping front and the shoulders and came out as a ruff
           const lift = 0.006;
@@ -750,6 +772,11 @@ class Out {
     let Z = zs; for (let it = 0; it < 12; it++) Z = Z.map((v, k) => (k && k + 1 < Z.length ? v * 0.5 + (Z[k - 1] + Z[k + 1]) * 0.25 : v));
     const up = Math.max(0, ...zs.map((v, k) => v - Z[k])) * 0.6;
     rows.forEach((rw, k) => rw.forEach((d) => { this.pos[d * 3 + 2] = Z[k] + up; }));
+    // the knot goes up between the collar's points (it hung under them with a slip of shirt in the notch)
+    if (rows.length > 2) {
+      const top = rows[0].map((d, k) => { const e = this.dup(d); this.pos[e * 3] = (k ? 1 : -1) * t.w * 0.72; this.pos[e * 3 + 1] = this.pos[d * 3 + 1] + 0.017; this.pos[e * 3 + 2] = this.pos[d * 3 + 2] - 0.003; this.nor[e * 3] = 0; this.nor[e * 3 + 1] = 0.3; this.nor[e * 3 + 2] = 0.95; this.band[e * 4] = -1; this.band[e * 4 + 3] = 0.5; this.lip[e] = 0; return e; });
+      rows.unshift(top);
+    }
     for (let k = 0; k + 1 < rows.length; k++) this.ind.push(rows[k][0], rows[k + 1][0], rows[k][1], rows[k][1], rows[k + 1][0], rows[k + 1][1]);
   }
   geometry(T: Three, plain: boolean) {

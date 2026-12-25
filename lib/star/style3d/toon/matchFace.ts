@@ -9,6 +9,7 @@ import type { Person3D } from "../../people3d";
 import type { PlayerLook } from "../../playerLook";
 import { applyToonFaceId } from "./faceIdApply";
 import { faceIdFor } from "./faceId";
+import { hashId } from "./bodies";
 import { skinIndex, yourOwnToonFace } from "./yourFace";
 
 /** Put the face on a match man just dressed. `detail`: 0 none … 1 full (his fine lines). */
@@ -17,6 +18,6 @@ export function faceOnMatchMan(T: typeof import("three"), p: Person3D, sid: stri
   if (sid === "you") return applyToonFaceId(T, p, yourOwnToonFace(), { detail, exact: true });
   if (!look) return false;
   const i = skinIndex(look.skin), heritage = i <= 2 ? "white" : i === 3 ? "latin" : i === 4 ? "mixed" : "black";
-  const f = faceIdFor(sid, heritage, { skin: look.skin, hair: look.hair, age: 26, role: "player", beard: look.beard === "beard" ? "short" : look.beard === "stubble" ? "stubble" : "none" });
+  const f = faceIdFor(sid, heritage, { skin: look.skin, hair: look.hair, age: 18 + (hashId(`${sid}#match-age`) % 16), role: "player", beard: look.beard === "beard" ? "short" : look.beard === "stubble" ? "stubble" : "none" });
   return applyToonFaceId(T, p, f, { detail, light: true });
 }

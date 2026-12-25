@@ -399,7 +399,7 @@ function headphones(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook
     let need = f.s;
     for (let i = 0; i < c.n; i++) {
       const x = c.p[i * 3] - o.x, z = c.p[i * 3 + 2] - o.z;
-      if (x * x + z * z > 0.0144) continue;
+      if (x * x + z * z > 0.022) continue;
       let q = Math.atan2(x, z); if (q < 0) q += Math.PI * 2;
       if (q < q0a || q > q1a) continue;
       if (Math.abs(c.p[i * 3 + 1] - (o.y + rise(q))) > tubeR + 0.005) continue;
@@ -609,7 +609,8 @@ function chain(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook, low
  * cel-shaded people. A vertex's shine (aShine) now only gives a small hard-edged glint (a toon highlight, fixed in
  * the view): the helmet's shell, a lens, a watch's metal. A cap or a beanie has none.
  */
-export function accessoryMaterial(T: Three): THREE.Material {
+/** `like`: worn as part of the clothes under it (a coat's skirt): their white balance and sheen, so it is one cloth. */
+export function accessoryMaterial(T: Three, like?: { whiteBalance: number; poly: boolean }): THREE.Material {
   const gm = new T.DataTexture(new Uint8Array([150, 205, 255]), 3, 1, T.RedFormat);
   gm.minFilter = gm.magFilter = T.NearestFilter; gm.needsUpdate = true;
   const m = new T.MeshToonMaterial({ color: 0xffffff, vertexColors: true, gradientMap: gm });
@@ -617,16 +618,25 @@ export function accessoryMaterial(T: Three): THREE.Material {
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nattribute float aShine; varying float vShine;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvShine = aShine;");
+    if (like) sh.fragmentShader = sh.fragmentShader
+      .replace("#include <lights_toon_pars_fragment>", `vec3 kaWB(vec3 c) { return mix(c, vec3(dot(c, vec3(0.299, 0.587, 0.114))), ${like.whiteBalance.toFixed(3)}); }\n` + (T.ShaderChunk as Record<string, string>).lights_toon_pars_fragment
+        .replace("* directLight.color;", "* kaWB(directLight.color);")
+        .replace("reflectedLight.indirectDiffuse += irradiance *", "reflectedLight.indirectDiffuse += kaWB(irradiance) *"))
+      .replace("#include <opaque_fragment>", `{
+  float kaF = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), kaS = ${like.poly ? "smoothstep(0.62, 0.78, kaF) * 0.22" : "smoothstep(0.35, 1.0, kaF) * 0.12"};
+  outgoingLight += diffuseColor.rgb * kaS + vec3(kaS * 0.25 * clamp(0.3 + 2.2 * dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)), 0.3, 1.0));
+}
+#include <opaque_fragment>`);
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", "#include <common>\nvarying float vShine;")
       // never darker than ~half its own colour (a place lit by its environment map, not by lights: the garden, look H);
       // the glint: a hard step where the surface faces a fixed light over the camera's shoulder
-      .replace("#include <opaque_fragment>", `outgoingLight = max(outgoingLight, diffuseColor.rgb * 0.55);
+      .replace("#include <opaque_fragment>", `${like ? "" : "outgoingLight = max(outgoingLight, diffuseColor.rgb * 0.55);"}
 float kibGlint = step(0.975, dot(normalize(normal), normalize(vec3(0.35, 0.55, 0.76)))) * clamp(vShine, 0.0, 1.0);
 outgoingLight = mix(outgoingLight, vec3(1.0, 0.98, 0.94), kibGlint * 0.7);
 #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => "kib-accessories-toon-v5";
+  m.customProgramCacheKey = () => `kib-accessories-toon-v5${like ? `-${like.whiteBalance.toFixed(3)}-${like.poly}` : ""}`;
   return m;
 }
 
