@@ -281,6 +281,9 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [moments.length, moveOn]);
 
+  const sinceT = useRef(0), stuck = useRef(() => {});
+  stuck.current = startOver;
+
   // ── the frame: looked at, then dressed ──
   const tap = useRef<Tap>(null as unknown as Tap);
   if (!tap.current) tap.current = { seen: () => {}, dress: (f) => f, rate: () => undefined, canvas: null };
@@ -291,6 +294,9 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     const joy = !!f.celebrating;
     if (inJoy.current && !joy && settled.current && !choice.current && f.phase === "result") { inJoy.current = false; leave.current(); }
     else inJoy.current = joy;
+    // a kick that is neither being taken nor over for 12 seconds OF THE MATCH (a ball stuck behind the goal; a slow phone is only slow): the same kick again
+    if (f.phase !== was || f.t < sinceT.current) sinceT.current = f.t;
+    if (f.phase !== "aim" && f.phase !== "contact" && !settled.current && viewRef.current.stage === "live" && f.t - sinceT.current > 12) { sinceT.current = f.t; stuck.current(); }
     if (f.phase === was) return;
     setPhase(f.phase);
     if (f.phase === "flight") {
@@ -305,7 +311,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     const t = (lastFrame.current?.t ?? 0) - strikeT.current; // Marv's left: one long beat, then it goes
     return t < 0.5 ? 0.22 : t < 0.8 ? 0.22 + ((t - 0.5) / 0.3) * 0.68 : 0.9;
   };
-  tap.current.dress = (f) => { const m = moments[at.current]; return m ? dressFrame(f, match.id, m) : f; };
+  tap.current.dress = (f) => { const m = moments[at.current]; if (!m) return f; const k = settled.current || choice.current ? kicks.current[m.id] : undefined; return dressFrame(f.celebrating && k && !k.goal ? { ...f, celebrating: false } : f, match.id, m); };
 
   // ── while it is open ──
   useEffect(() => {
@@ -398,12 +404,6 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     const t = window.setTimeout(() => { if (viewRef.current === view && settled.current) { settled.current = false; choice.current = null; if (at.current + 1 < moments.length) { moveOn(); setMount((k) => k + 1); } else moveOn(); } }, 11000);
     return () => window.clearTimeout(t);
   }, [view, moments.length, moveOn]);
-  // a kick that is neither being taken nor over (a ball stuck behind the goal): the same kick again
-  useEffect(() => {
-    if (view.stage !== "live" || !built || phase === "aim" || phase === "contact") return;
-    const t = window.setTimeout(() => { if (viewRef.current.stage === "live" && !settled.current) startOver(); }, 15000);
-    return () => window.clearTimeout(t);
-  }, [view.stage, built, phase, startOver]);
   // nobody answers: the story carries on
   useEffect(() => { if (!view.ask) return; const t = window.setTimeout(carryOn, 20000); return () => window.clearTimeout(t); }, [view.ask, carryOn]);
   // the question waits a beat, so nobody answers it by accident
