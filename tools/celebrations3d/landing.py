@@ -228,7 +228,7 @@ def mate1(body, caps, n):
     """Comes flying in past the camera and lands the same thing beside him, turning the other way. His run is well off
     to the side: nothing of him is in the picture until he is in the air (the scorer has his moment alone)."""
     return leaper(body, caps, n, SPOT1, FACE - 5, SECOND, side=-1, run=("127_07", 0.3, 1.2, (0.48, 0.75)), v=4.7, wide=.43,
-                  top=.86, sink=1.12, late=.03, curve=8, seed=8, roar=(.16, .5), skew=18)
+                  top=.86, sink=1.12, late=.03, curve=6, seed=8, roar=(.16, .5), skew=22)
 
 
 def mate2(body, caps, n):
