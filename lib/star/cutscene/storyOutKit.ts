@@ -307,8 +307,12 @@ export interface GroundSpec {
   ragged?: number;
   /** Room for this many lamps that streak on the wet. */
   lamps?: number;
+  /** A lamp lights the ground itself, round, brightest straight below it (Ground.pool sets it). */
+  pool?: boolean;
+  /** Puddles under a clear sky: no bluer than the air over them, a little darker, paler where they are shallow, a hint of this cloud in them. */
+  pale?: string;
 }
-export interface Ground { mat: any; u: Record<string, { value: any }>; /** Lamp i: where, half its width, its colour and strength. */ lamp(i: number, at: P3, half: number, color: string, k: number): void; dispose(): void }
+export interface Ground { mat: any; u: Record<string, { value: any }>; /** Lamp i: where, half its width, its colour and strength. */ lamp(i: number, at: P3, half: number, color: string, k: number): void; /** The lamp that lights the ground: where it hangs, how far it reaches (m), its colour and strength. */ pool(at: P3, reach: number, color: string, k: number): void; dispose(): void }
 
 const GROUND_HEAD = `
 uniform sampler2D tA, tB, tC, tM, tE, tN;
@@ -321,6 +325,12 @@ varying vec3 vGW;
 uniform sampler2D tMir; uniform mat4 uMirM;
 #endif
 float gPud = 0.0, gHard = 0.0, gDeep = 0.0, gSilt = 0.0;
+#ifdef STORY_POOL
+uniform vec4 uPool; uniform vec4 uPoolC; vec3 gOwn = vec3(0.0);
+#endif
+#ifdef STORY_PALE
+uniform vec3 uPale;
+#endif
 #if LAMP_N > 0
 uniform vec4 uLp[LAMP_N];
 uniform vec3 uLc[LAMP_N];
@@ -353,6 +363,7 @@ export function groundMat(T: any, kit: StyleKit, s: GroundSpec): Ground {
     uDrip: { value: new T.Vector4(0, 0, 0, 1) },
     uSilt: { value: new T.Vector4(...new T.Color(s.silt?.color ?? "#5a4835").toArray(), s.silt?.k ?? 0.5) },
     ...(s.mirror?.u ?? {}),
+    ...(s.pool ? { uPool: { value: new T.Vector4(0, 4, 0, 1) }, uPoolC: { value: new T.Vector4(0, 0, 0, 0) } } : {}), ...(s.pale ? { uPale: { value: new T.Color(s.pale) } } : {}),
   };
   u.tM.value.flipY = false; // the map's top row is its lowest z
   if (n) { u.uLp = { value: Array.from({ length: n }, () => new T.Vector4(0, 1, 0, 0.1)) }; u.uLc = { value: Array.from({ length: n }, () => new T.Vector3()) }; }
@@ -361,7 +372,7 @@ export function groundMat(T: any, kit: StyleKit, s: GroundSpec): Ground {
   m.onBeforeCompile = (sh: any) => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = `varying vec3 vGW;\n${sh.vertexShader}`.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vGW = (modelMatrix * vec4(transformed, 1.0)).xyz;");
-    sh.fragmentShader = `#define LAMP_N ${n}\n${s.mirror ? "#define STORY_MIRROR\n" : ""}${GROUND_HEAD}\n${sh.fragmentShader}`
+    sh.fragmentShader = `#define LAMP_N ${n}\n${s.mirror ? "#define STORY_MIRROR\n" : ""}${s.pool ? "#define STORY_POOL\n" : ""}${s.pale ? "#define STORY_PALE\n" : ""}${GROUND_HEAD}\n${sh.fragmentShader}`
       .replace("#include <map_fragment>", `
   {
     vec2 w = vGW.xz;
@@ -388,10 +399,19 @@ export function groundMat(T: any, kit: StyleKit, s: GroundSpec): Ground {
     float fr = uFrost * smoothstep(-0.1, 0.35, mid + fine * 0.6 + 0.12) * (1.0 - gPud * 0.4);
     g = mix(g, vec3(0.62, 0.7, 0.8), fr * 0.62);
     diffuseColor.rgb *= g;
+#ifdef STORY_POOL
+    gOwn = g;
+#endif
   }`)
       .replace("#include <opaque_fragment>", `
   {
     vec3 V = vGW - cameraPosition; float far = length(V); V /= far;
+#ifdef STORY_POOL
+    {
+      vec3 pl = uPool.xyz - vGW; float d2 = dot(pl.xz, pl.xz), q = pl.y * pl.y / (pl.y * pl.y + d2);
+      outgoingLight += gOwn * uPoolC.rgb * q * sqrt(q) * smoothstep(uPool.w, uPool.w * 0.35, sqrt(d2));
+    }
+#endif
     float ct = clamp(-V.y, 0.0, 1.0);
     // rings are only drawn where a pixel is small enough to hold one (further off they turned into white dots)
     float px = max(length(dFdx(vGW.xz)), length(dFdy(vGW.xz)));
@@ -424,6 +444,15 @@ export function groundMat(T: any, kit: StyleKit, s: GroundSpec): Ground {
         for (int i = 0; i < 6; i++) { float q = (float(i) - 2.5 + gr.y * 1.6) * 0.022; vec3 c = texture2D(tMir, mv + vec2(gr.x * 0.012, q), 1.8).rgb; sm += c * (1.0 + 1.6 * smoothstep(0.5, 1.6, max(c.r, max(c.g, c.b)))); }
         sky = mix(sm / 6.0, sky, smoothstep(0.0, 0.5, gDeep));
       }
+#ifdef STORY_PALE
+      {
+        vec3 air = deep * 0.84; float al = dot(air, vec3(0.2126, 0.7152, 0.0722)); air = mix(mix(vec3(al), air, 0.6), al * vec3(0.6, 1.06, 1.46), 0.8 * smoothstep(0.0, 0.12, deep.b - deep.r));
+        float cl = smoothstep(0.42, 0.72, texture2D(tN, vGW.xz * vec2(0.11, 0.17) + 0.37).g * 0.65 + texture2D(tN, vGW.xz * 0.36 + 0.1).b * 0.35) * smoothstep(0.03, 0.2, dot(deep, vec3(0.3333)));
+        air = mix(air, uPale, cl * 0.3);
+        air = mix(air, uPale * 0.92, (1.0 - gDeep) * 0.4 * smoothstep(0.03, 0.2, dot(deep, vec3(0.3333))));
+        sky = mix(sky, air, still);
+      }
+#endif
     }
 #endif
     outgoingLight = mix(outgoingLight, sky, clamp(shine, 0.0, 1.0));
@@ -443,10 +472,11 @@ export function groundMat(T: any, kit: StyleKit, s: GroundSpec): Ground {
   }
   #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `story-ground-${n}${s.mirror ? "-m" : ""}`;
+  m.customProgramCacheKey = () => `story-ground-${n}${s.mirror ? "-m" : ""}${s.pool ? "-p" : ""}${s.pale ? "-c" : ""}`;
   return {
     mat: m, u,
     lamp(i, at, half, color, k) { if (!n || i >= n) return; u.uLp.value[i].set(at[0], at[1], at[2], half); const c = new T.Color(color); u.uLc.value[i].set(c.r * k, c.g * k, c.b * k); },
+    pool(at, reach, color, k) { if (!u.uPool) return; u.uPool.value.set(at[0], at[1], at[2], reach); const c = new T.Color(color); u.uPoolC.value.set(c.r * k, c.g * k, c.b * k, 0); },
     dispose() { m.dispose(); for (const x of own) x.dispose(); },
   };
 }
@@ -835,9 +865,7 @@ function decalCanvas(): HTMLCanvasElement {
 }
 /** Flat marks on the ground (and on walls), one draw. */
 export class Decals {
-  readonly bag: Bag; private alphas: number[] = []; private k = { value: 1 };
-  /** All of it stronger or fainter (a pool of light goes out with its lamp). */
-  set fade(k: number) { this.k.value = k; }
+  readonly bag: Bag; private alphas: number[] = [];
   private t: any = null; private m: any = null; private g: any = null;
   constructor(private T: any) { this.bag = new Bag(T); }
   private put(kind: DecalKind, a: P3, b: P3, c: P3, d: P3, color: string, k: number) { this.bag.quad(a, b, c, d, color, { cell: DECAL[kind] }); this.alphas.push(k, k, k, k); return this; }
@@ -864,9 +892,9 @@ export class Decals {
   mesh(): any {
     const T = this.T; this.t = tex(T, decalCanvas());
     const m = new T.ShaderMaterial({
-      uniforms: { map: { value: this.t }, uK: this.k, ...T.UniformsUtils.clone(T.UniformsLib.fog) }, transparent: true, depthWrite: false, fog: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+      uniforms: { map: { value: this.t }, ...T.UniformsUtils.clone(T.UniformsLib.fog) }, transparent: true, depthWrite: false, fog: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
       vertexShader: "#include <fog_pars_vertex>\nattribute vec3 color; attribute float aK; varying vec2 vU; varying vec3 vC; varying float vK;\nvoid main() { vU = uv; vC = color; vK = aK; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}",
-      fragmentShader: `#include <fog_pars_fragment>\nuniform sampler2D map; uniform float uK; varying vec2 vU; varying vec3 vC; varying float vK;\nvoid main() { gl_FragColor = vec4(vC, texture2D(map, vU).a * vK * uK); if (gl_FragColor.a < 0.004) discard;${SCREEN}#include <fog_fragment>\n}`,
+      fragmentShader: `#include <fog_pars_fragment>\nuniform sampler2D map; varying vec2 vU; varying vec3 vC; varying float vK;\nvoid main() { gl_FragColor = vec4(vC, texture2D(map, vU).a * vK); if (gl_FragColor.a < 0.004) discard;${SCREEN}#include <fog_fragment>\n}`,
     });
     const me = this.bag.mesh(m, { cast: false, receive: false, pass: true, order: 2, name: "decals" });
     me.geometry.setAttribute("aK", new T.Float32BufferAttribute(this.alphas, 1));
