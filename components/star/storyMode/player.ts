@@ -26,8 +26,9 @@ export interface StageLike {
   answered(o: ChoiceOption, to: string | null): void;
   /** The scene that probably comes next, `left` lines from now: build it behind the picture. */
   next(scene: StoryScene, st: StoryState, left: number): void;
-  /** A match takes the screen (the place may go), and is over: the place is there again when this is done. */
-  leave(): void;
+  /** A match takes the screen (the place may go), and is over: the place is there again when this is done.
+   *  `hold`: the match starts right here, so the last picture stays up until it is there. */
+  leave(hold?: boolean): void;
   back(): Promise<void>;
   /** The game is stopped for a moment. */
   pause(on: boolean): void;
@@ -56,7 +57,7 @@ export interface StoryView {
   title: boolean;
   /** A silence is playing: a tap goes on. */
   silence: boolean;
-  match: { match: StoryMatch; flags: Record<string, FlagValue> } | null;
+  match: { match: StoryMatch; flags: Record<string, FlagValue>; /** It starts in the place you are looking at: no card, no black. */ join: boolean } | null;
 }
 const EMPTY: StoryView = { scene: null, line: null, speaker: null, heard: null, answers: null, clock: null, black: true, title: false, silence: false, match: null };
 
@@ -66,8 +67,8 @@ export const TIMES = {
   cut: 0.34,
   /** The place is seen before anybody talks: with a card on it, and without; and the first picture of the game. */
   open: 2.2, openPlain: 1.1, first: 2.6,
-  /** A shot that leads straight into a match is seen this long. */
-  lead: 2,
+  /** A shot that leads straight into a match is seen this long; and when the match starts right there, where it is held on. */
+  lead: 2, leadIn: 1.3,
   /** HALF EACH stays up. */
   title: 3.6,
   /** The script's own [black]. */
@@ -78,22 +79,16 @@ export const TIMES = {
   safety: 30,
 } as const;
 
-/**
- * The clock ran out and the script has no "say nothing" for it: what Jamie does when he dithers, always the easy thing.
- * The five that settle how the story ends or what he is (sign, whose nine, which club, the ref, the microphone) have no
- * clock at all: the game goes quiet and waits (6a, 25 Dec 2026).
- */
-export const TIME_UP: Record<string, string> = {
-  nerves: "yeah", office1: "better", sign: "sign", chips2: "mad", letter: "leave", cass: "after", cassno: "what", ellis: "deal",
-  phone2: "paper", teamsheet: "back", q1: "team", press: "dodge", pen: "give", bonnet: "grand", fifth: "me", steps: "good", photo: "away",
-};
-export const NO_CLOCK = ["pen2", "club", "nine", "book", "mic"];
-/** `setting`: this device's own choice for every talk in the game (lib/star/life/decision.ts readClock): Long is twice as long. */
-export function clockFor(id: string, clock: number | undefined, options: ChoiceOption[], setting: "normal" | "long" | "off" = "normal"): number | null {
-  if (!clock || setting === "off" || NO_CLOCK.includes(id)) return null;
-  const late = TIME_UP[id];
-  return options.some((o) => o.silent || o.id === late) ? clock * (setting === "long" ? 2 : 1) : null;
+/** The seconds you have. The clock only ever picks "say nothing", so an answer without one has no clock and the game waits.
+ *  `setting`: this device's own choice for every talk in the game (lib/star/life/decision.ts readClock): Long is twice as long. */
+export function clockFor(clock: number | undefined, options: ChoiceOption[], setting: "normal" | "long" | "off" = "normal"): number | null {
+  return !clock || setting === "off" || !options.some((o) => o.silent) ? null : clock * (setting === "long" ? 2 : 1);
 }
+
+/** Matches that open on their card: teams, score, minute. Every other one played where the scene stands is just the next shot. */
+const CARDED = new Set(["sunday", "january", "semi", "secondmarv", "secondpair", "secondalone"]);
+const GROUNDS = new Set(["rec", "cage", "street", "training-ground", "pitch"]);
+export const joins = (scene: StoryScene | null, m: StoryMatch): boolean => !!scene && GROUNDS.has(scene.place) && !CARDED.has(m.id);
 
 /** The answers as the talk screen shows them. */
 export const answersOf = (options: ChoiceOption[]): TalkAnswer[] => options.map((o) => ({ id: o.id, text: o.silent ? "Say nothing" : o.text, silent: !!o.silent }));
@@ -311,11 +306,11 @@ export class StoryPlayer {
       }
       case "choice": {
         this.waiting = "answer";
-        const clock = clockFor(b.id, b.clock, b.options, this.o.clock?.());
+        const clock = clockFor(b.clock, b.options, this.o.clock?.());
         // the last words stay up while you choose (they have been read, so the answers come at once)
         this.set({ line: this.lastLine?.line ?? null, speaker: this.lastLine?.speaker ?? null, heard: this.lastLine?.heard ?? null, answers: answersOf(b.options), clock, silence: false });
         stage.choice(b.id, b.options);
-        const id = await this.answerTo(b.id, b.options, clock);
+        const id = await this.answerTo(b.id, b.options);
         if (id === null || gone()) return false;
         const o = b.options.find((x) => x.id === id) ?? b.options[0];
         const to = this.lastLine && !this.lastLine.line.you ? this.lastLine.speaker : null;
@@ -334,14 +329,17 @@ export class StoryPlayer {
         return !gone();
       }
       case "play": {
+        const join = joins(this.view.scene, b.match);
         // (a shot that leads into the match: over his shoulder, the goal in front of him)
-        if (this.shown) { this.waiting = "silence"; this.set({ line: null, speaker: null, heard: null, answers: null, clock: null, silence: true }); await this.wait(TIMES.lead, 0.5); if (gone()) return false; }
-        this.set({ line: null, speaker: null, heard: null, answers: null, clock: null, silence: false, black: true });
-        await this.wait(TIMES.cut);
-        if (gone()) return false;
+        if (this.shown) { this.waiting = "silence"; this.set({ line: null, speaker: null, heard: null, answers: null, clock: null, silence: true }); await this.wait(join ? TIMES.leadIn : TIMES.lead, 0.5); if (gone()) return false; }
+        if (!join) {
+          this.set({ line: null, speaker: null, heard: null, answers: null, clock: null, silence: false, black: true });
+          await this.wait(TIMES.cut);
+          if (gone()) return false;
+        }
         this.waiting = "match";
-        stage.leave(); sound.match(true);
-        this.set({ match: { match: b.match, flags: this.st.flags } });
+        stage.leave(join); sound.match(true);
+        this.set({ line: null, speaker: null, heard: null, answers: null, clock: null, silence: false, black: true, match: { match: b.match, flags: this.st.flags, join } });
         const res = this.o.auto ? this.o.auto.match(b.match) : await this.until<Record<string, boolean>>((ok) => { this.onPlayed = ok; });
         if (!res || gone()) return false;
         this.st = played(book, this.st, res);
@@ -394,21 +392,9 @@ export class StoryPlayer {
     await this.until<true>((ok) => { this.onRead = () => ok(true); });
   }
 
-  /** An answer from you, from the clock, or (test pages) by itself. */
-  private async answerTo(id: string, options: ChoiceOption[], clock: number | null): Promise<string | null> {
+  /** An answer from you, from the talk screen's clock, or (test pages) by itself. */
+  private async answerTo(id: string, options: ChoiceOption[]): Promise<string | null> {
     if (this.o.auto) { await this.wait(0.9, 0.1); return this.o.auto.pick(id, options); }
-    return this.until<string>((ok) => {
-      this.onPick = ok;
-      const late = TIME_UP[id];
-      if (clock === null || options.some((o) => o.silent) || !options.some((o) => o.id === late)) return;
-      // the talk screen's clock only ever picks "say nothing"; this one is ours, and like it stops while the page is away
-      let left = clock + 0.12, last = performance.now();
-      const t = setInterval(() => {
-        const now = performance.now(), dt = Math.min(0.25, (now - last) / 1000); last = now;
-        if (this.onPick !== ok) { clearInterval(t); return; }
-        if (!this.halted && (typeof document === "undefined" || document.visibilityState !== "hidden")) left -= dt;
-        if (left <= 0) { clearInterval(t); this.pick(late); }
-      }, 100);
-    });
+    return this.until<string>((ok) => { this.onPick = ok; });
   }
 }

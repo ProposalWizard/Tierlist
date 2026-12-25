@@ -11,6 +11,7 @@ import { CLUB } from "@/lib/star/storyMode/cast";
 import { headsOnScreen } from "../talk/talkHeads";
 import type { HeadOnStage } from "../talk/talkText";
 import type { StageLike } from "./player";
+import type { HeldPicture } from "./held";
 
 export interface LiveStage extends StageLike { headOf(who: string): HeadOnStage | null; dispose(): void }
 
@@ -22,7 +23,7 @@ const CAREER: CareerContext = {
   manager: { name: "Vic Amadi" },
 };
 
-interface Debug { rootAt(id: string, t: number): { pos: Vec3; yaw: number }; pose(t: number): void; props: Map<string, { group: { visible: boolean; position: { x: number; y: number; z: number } } }>; renderer: { setAnimationLoop(f: null): void; info: { render: { calls: number; triangles: number }; memory: { geometries: number; textures: number } } } }
+interface Debug { rootAt(id: string, t: number): { pos: Vec3; yaw: number }; pose(t: number): void; props: Map<string, { group: { visible: boolean; position: { x: number; y: number; z: number } } }>; renderer: { domElement: HTMLCanvasElement; setAnimationLoop(f: null): void; info: { render: { calls: number; triangles: number }; memory: { geometries: number; textures: number } } } }
 interface Built { key: string; place: StoryPlace; dir: Director; dbg: Debug; heads: (who: string) => HeadOnStage | null }
 
 const keyOf = (scene: StoryScene) => `${scene.id}`;
@@ -44,7 +45,7 @@ export class StoryStage implements LiveStage {
   /** (one place is built at a time) */
   private queue: Promise<unknown> = Promise.resolve();
 
-  constructor(private readonly el: HTMLElement, private readonly o: { onFail?(why: string): void; onReady?(on: boolean): void } = {}) {
+  constructor(private readonly el: HTMLElement, private readonly o: { onFail?(why: string): void; onReady?(on: boolean): void; /** Where a last picture is held while something else gets ready. */ hold?: HeldPicture | null } = {}) {
     this.calm = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     this.raf = requestAnimationFrame(this.loop);
   }
@@ -123,7 +124,8 @@ export class StoryStage implements LiveStage {
     this.ahead = { key: keyOf(scene), made: this.build(scene, st.flags) };
   }
   /** A match takes the screen: the place goes, everybody's spot is remembered. */
-  leave() {
+  leave(hold = false) {
+    if (hold && this.on) { this.draw(this.on, performance.now()); this.o.hold?.take(this.on.dbg.renderer.domElement); }
     if (this.on) { const s = this.on.place.snapshot(); this.away = { scene: this.on.place.scene, flags: this.flags, stands: s.stands, held: s.held }; }
     this.scrap(); this.drop();
   }

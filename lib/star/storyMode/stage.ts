@@ -81,6 +81,8 @@ export class StoryPlace implements Show {
   private tools: PlaceTools = {};
   private due: { at: number; do: () => void }[] = [];
   private every: ((t: number, dt: number) => boolean | void)[] = [];
+  /** What everybody is looking at, as far as we told them. */
+  private readonly eyes = new Map<string, string | Vec3 | null>();
   private n = 0;
   private opened = false;
   // the camera's memory
@@ -131,6 +133,7 @@ export class StoryPlace implements Show {
     this.cam = new StoryCamera(ids, { side, still: o.still, bounds: this.loc.bounds ?? null });
     this.cam.on = () => this.here();
     this.cam.goal = (id) => { const w = this.bodies.get(id)?.walk; return w && !w.gone ? { pos: w.way[w.way.length - 1], yaw: w.yaw ?? wayTo(w.way[w.way.length - 2] ?? w.from, w.way[w.way.length - 1]) } : null; };
+    this.cam.gaze = (id) => this.eyes.get(id) ?? null;
     tracks.push(...this.rig.tracks, this.cam.track);
     this.script = {
       id: `story-${scene.id}`, title: scene.card || scene.id, duration: 7200,
@@ -178,6 +181,8 @@ export class StoryPlace implements Show {
       const f = feelingOf({ text: l.text, feel: (l.face as FaceName | undefined) ?? undefined, how: l.how === "shout" || l.how === "quiet" ? l.how : undefined, before: this.last?.text, seed: this.n });
       const heard = l.how === "phone" || l.how === "telly", cue: TalkCue = { n: ++this.n, kind: "say", who: heard ? `(${l.who})` : l.who, text: l.text, seconds: secs, feel: f, first: this.last?.who !== l.who };
       this.rig.cue(cue, t);
+      const to = this.is(l.who) ? this.with(l.who) : null;
+      if (to) { this.eyes.set(l.who, to); this.eyes.set(to, l.who); }
       this.hurry(l.who);
     }
     // (a note may leave the camera alone, or take it for this line)
@@ -270,7 +275,7 @@ export class StoryPlace implements Show {
     return this.here().filter((x) => x !== id && stays(x)).sort((a, b) => far(this.rootOf(a).pos, me) - far(this.rootOf(b).pos, me))[0] ?? null;
   }
   private pointOf(mark: string): Vec3 | null { const s = spotOf(this.location, mark); return s ? add(s.pos, [0, 1.3, 0]) : null; }
-  look(id: string, at: string | Vec3 | null) { this.rig.look(id, at); }
+  look(id: string, at: string | Vec3 | null) { this.eyes.set(id, at); this.rig.look(id, at); }
   act(id: string, name: Parameters<TalkRig["act"]>[1], seconds?: number) { this.rig.act(id, name, this.t, seconds); }
   feel(id: string, face: FaceName, amount = 0.8, seconds = 2) { this.rig.feel(id, face, amount, this.t, seconds); }
 

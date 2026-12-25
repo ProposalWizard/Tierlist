@@ -65,6 +65,8 @@ export class StoryCamera {
   private push = { at: 0, dur: 9, to: 1.03 };
   /** Where a walker will stop, and which way he will face (degrees): a shot cut to while he walks is framed for that, and he walks into it. */
   goal: (id: string) => { pos: Vec3; yaw: number } | null = () => null;
+  /** What he is looking at from now on (his head is still on its way there when the cut comes). */
+  gaze: (id: string) => string | Vec3 | null = () => null;
   private readonly heads = new Map<string, Vec3>();
   /** Those who are walking into the shot that is up. */
   private readonly ahead = new Set<string>();
@@ -162,6 +164,8 @@ export class StoryCamera {
     return this.faceYaw(id);
   }
   private faceYaw(id: string): number | null {
+    const at = this.gaze(id), me = this.heads.get(id), it = typeof at === "string" ? this.heads.get(at) : at, b = at ? this.bodyYaw(id) : null;
+    if (it && me && b !== null) return b + Math.max(-1.1, Math.min(1.1, wrap(yawOf(me, it) - b)));
     if (this.ahead.has(id)) return null;
     const h = this.place ? headAt(this.place, id) : null;
     return h ? Math.atan2(h.face[0], h.face[2]) : null;
@@ -237,6 +241,11 @@ export class StoryCamera {
     return best;
   }
 
+  /** How far his face is turned from this point: 0 he looks at it, 3.14 it sees the back of his head. */
+  private turned(id: string, from: Vec3): number {
+    const h = this.heads.get(id), f = this.faceYaw(id) ?? this.bodyYaw(id);
+    return h && f !== null ? Math.abs(wrap(f - yawOf(h, from))) : 0;
+  }
   /** May a camera stand here: in the place, in nobody's ear, and does it see these heads past everybody else's? */
   private cost(p: CamPose, see: Vec3[], whose: string[]): number {
     if (!this.inside(p.pos)) return 100;
@@ -317,7 +326,7 @@ export class StoryCamera {
     for (const i of who) { const y = this.bodyYaw(i); if (y !== null) { sx += Math.sin(y); sz += Math.cos(y); } }
     const face = Math.hypot(sx, sz) > 0.3 ? Math.atan2(sx, sz) : this.side + Math.PI;
     let best: { yaw: number; fov: number; size: number } | null = null, low = Infinity;
-    for (const wide of [0, 6, 12, 20]) for (const off of [0, -14, 14, -26, 26, -38, 38, -52, 52]) {
+    for (const wide of [0, 6, 12, 20]) for (const off of [0, -14, 14, -26, 26, -38, 38, -52, 52, -68, 68, -84, 84]) {
       const yaw = face + Math.PI + off * RAD, fov = Math.min(66, S.fov + wide);
       for (let size = S.most; size > 0.035; size *= 0.92) {
         const p = aimAt(M, { x: (S.l + S.r) / 2, y: S.y, size, yaw, fov, aspect: A });
@@ -326,7 +335,9 @@ export class StoryCamera {
         // nobody's head behind another's
         let lap = 0;
         for (let i = 0; i < q.length; i++) for (let j = i + 1; j < q.length; j++) if (Math.abs(q[i]!.x - q[j]!.x) < 0.34 * Math.min(q[i]!.k, q[j]!.k)) lap += 2;
-        const c = this.cost(p, H, who) + lap + (S.most - size) * 12 + wide * 0.02 + Math.abs(off) * 0.006 + (1 - Math.cos(yaw - this.side)) * 0.4;
+        // nobody talks with the back of his head
+        const back = who.reduce((sum, i, n) => sum + Math.max(0, this.turned(i, p.pos) - (n ? 2 : 1.15)) * (n ? 1 : 2.4), 0);
+        const c = this.cost(p, H, who) + lap + back + (S.most - size) * 12 + wide * 0.02 + Math.abs(off) * 0.004 + (1 - Math.cos(yaw - this.side)) * 0.4;
         if (c < low) { low = c; best = { yaw, fov, size }; }
         break;
       }
