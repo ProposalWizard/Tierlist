@@ -108,6 +108,7 @@ export const notes = tool({
   run: (d, a) => {
     const v = theVideo(d, a.video), r = a.version ? theVersion(v, d.ask("video.get", { id: v.id }).versions, a.version) : null, said: string[] = [], still = v.kind === "static";
     for (const x of a.add ?? []) { const k = d.ask("note.add", { videoId: v.id, text: x.text, ...(r ? { versionId: r.id } : {}), ...(x.at && !still ? moment(x.at) : {}), ...(x.picture ? { page: x.picture - 1 } : {}) }); said.push(`Added ${k.id}${k.atS != null ? ` at ${clip(k.atS, true)}` : ""}.`); }
+    for (const id of [...(a.answer ?? []).map((x) => x.note), ...(a.done ?? []), ...(a.reopen ?? [])]) { const k = /^n[a-hj-km-np-z2-9]{9}$/.test(id) ? d.ask("id.find", { id }) : null; if (k?.videoId !== v.id || k.what !== "note") throw oops("gone", `${called(v)} has no note ${quote(id, 30)}. Ask for its notes first, and use their ids.`); }
     for (const x of a.answer ?? []) { d.ask("note.add", { videoId: v.id, text: x.text, parentId: x.note }); said.push(`Answered ${x.note}.`); }
     if (a.done?.length) { d.ask("note.done", { ids: a.done, done: true }); said.push(`Ticked off ${n(a.done.length, "note")}.`); } if (a.reopen?.length) { d.ask("note.done", { ids: a.reopen, done: false }); said.push(`Opened ${n(a.reopen.length, "note")} again.`); }
     return parts(`${called(v)}${v.latest ? `, version ${v.latest.n} is the newest` : ", no version yet"}. ${d.url(`video/${v.id}?tab=review`)}`, said.join(" "), notesPart(d, v, { all: a.all ?? false, ...(r && !a.add ? { versionId: r.id } : {}) }));

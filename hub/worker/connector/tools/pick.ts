@@ -2,22 +2,26 @@
 import type { ArgsOf } from "../../core/areas";
 import { PLATFORM, type Kind, type Platform } from "../../../shared/lists";
 import { takes } from "../../../shared/post";
-import { addDays, dayOf, daysBetween, isDay, momentOf, weekday } from "../../../shared/time";
+import { addDays, dayOf, daysBetween, isDay, momentOf, weekday, weekStart } from "../../../shared/time";
 import type * as T from "../../../shared/types";
 import { called, either, line, list, oops, place, quote, type Desk } from "./kit";
 
 /* ---------------------------------------------------------------- days and times */
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const two = (k: number | string) => String(k).padStart(2, "0");
-/** "today", "tomorrow", "friday", "31 dec", "2026-12-31" as a day. */
-export function readDay(d: Desk, s: string): string {
-  const x = s.trim().toLowerCase().replace(/^(on|this)\s+/, ""), t = d.today; if (/^(today|tonight|now)$/.test(x)) return t; if (x === "tomorrow") return addDays(t, 1); if (x === "yesterday") return addDays(t, -1);
+/**
+ * "today", "tomorrow", "friday", "31 dec", "2026-12-31" as a day. `back`: for something that has been, so "friday" is the last one.
+ * A date without a year is the next one, unless it has only just been: in December "1 July" is next year's, and "20 December" said on the 28th is over.
+ */
+export function readDay(d: Desk, s: string, back = false): string {
+  const x = s.trim().toLowerCase().replace(back ? /^(on|this|last)\s+/ : /^(on|this)\s+/, ""), t = d.today; if (/^(today|tonight|now)$/.test(x)) return t; if (x === "tomorrow") return addDays(t, 1); if (x === "yesterday") return addDays(t, -1);
   if (isDay(x)) return x; const iso = /^(\d{4}-\d{2}-\d{2})[t ]/.exec(x)?.[1]; if (isDay(iso)) return iso;
   const w = /^(mon|tue|wed|thu|fri|sat|sun)(day|s|sday|nesday|rs|rsday|urday)?$/.exec(x)?.[1];
+  if (w && back) return addDays(t, -((weekday(t) - DAYS.indexOf(w) + 7) % 7));
   if (w) { const gap = (DAYS.indexOf(w) - weekday(t) + 7) % 7; if (!gap) throw oops("bad", `Today is ${LONG[weekday(t)]}. Say today, or give the date, like ${addDays(t, 7)}.`); return addDays(t, gap); }
   const a = /^(\d{1,2})(?:st|nd|rd|th)?(?:\s+of)?[\s/.-]+(\d{1,2}|[a-z]{3,9})\.?(?:[\s/.,-]+(\d{4}))?$/.exec(x), b = a ? null : /^([a-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:[\s,]+(\d{4}))?$/.exec(x);
   const dd = a?.[1] ?? b?.[2], mm = a?.[2] ?? b?.[1], yy = a?.[3] ?? b?.[3], m = !mm ? 0 : /^\d+$/.test(mm) ? Number(mm) : MONTHS.indexOf(mm.slice(0, 3)) + 1;
-  if (dd && m >= 1 && m <= 12) { const y = Number(t.slice(0, 4)), all = (yy ? [Number(yy)] : [y - 1, y, y + 1]).map((k) => `${k}-${two(m)}-${two(dd)}`).filter(isDay).sort((p, q) => Math.abs(daysBetween(t, p)) - Math.abs(daysBetween(t, q))); if (all[0]) return all[0]; }
+  if (dd && m >= 1 && m <= 12) { const y = Number(t.slice(0, 4)), all = (yy ? [Number(yy)] : [y - 1, y, y + 1]).map((k) => `${k}-${two(m)}-${two(dd)}`).filter(isDay), far = (x: string) => { const k = daysBetween(t, x); return Math.abs(k) * ((back ? k > 0 : k < 0) ? 3 : 1); }; all.sort((p, q) => far(p) - far(q)); if (all[0]) return all[0]; }
   throw oops("bad", `${quote(s, 40)} is not a day the hub can read. Use today, tomorrow, friday, or a date like ${addDays(t, 3)}.`);
 }
 /** "18:00", "9pm", "9.30 pm", "noon" as a clock time, or "now". A bare "9" could be morning or evening, so it asks. */
@@ -31,6 +35,11 @@ export function readTime(s: string): string {
   }
   throw oops("bad", `${quote(s, 40)} is not a time the hub can read. Use a time like 18:00 or 9pm.`);
 }
+/** "last week", "this month", "monday", "2026-12-01" as days that have been: the first and the last of them. */
+export function readSpan(d: Desk, s: string): { from: string; to: string } {
+  const m = /^(this|last)\s+(week|month)$/i.exec(s.trim()), t = d.today; if (!m) { const day = readDay(d, s, true); return { from: day, to: day }; } const last = m[1]!.toLowerCase() === "last";
+  if (m[2]!.toLowerCase() === "week") { const from = addDays(weekStart(t), last ? -7 : 0); return { from, to: last ? addDays(from, 6) : t }; } const first = `${t.slice(0, 7)}-01`; if (!last) return { from: first, to: t }; const to = addDays(first, -1); return { from: `${to.slice(0, 7)}-01`, to };
+}
 type When = Pick<ArgsOf<"post.move">, "at" | "day" | "time" | "now">;
 /** When something should go out. Nothing said: undefined. "now": the moment somebody says yes. */
 export function readWhen(d: Desk, a: { day?: string; time?: string }): { when: When; now: boolean } | undefined {
@@ -40,8 +49,8 @@ export function readWhen(d: Desk, a: { day?: string; time?: string }): { when: W
 }
 /** A moment that has been, for something posted by hand. */
 export function readPast(d: Desk, a: { day?: string; time?: string }): number | undefined {
-  if (!a.day?.trim() && !a.time?.trim()) return undefined; const time = a.time?.trim() ? readTime(a.time) : null; if (time === "now" || (!time && a.day && readDay(d, a.day) === d.today)) return undefined;
-  const day = a.day?.trim() ? readDay(d, a.day) : dayOf(d.now, d.space.tz), at = momentOf(day, time ?? "12:00", d.space.tz); if (at > d.now + 60_000) throw oops("bad", `${d.day(day)} ${time ?? "12:00"} hasn't happened yet.`); return at;
+  if (!a.day?.trim() && !a.time?.trim()) return undefined; const time = a.time?.trim() ? readTime(a.time) : null; if (time === "now" || (!time && a.day && readDay(d, a.day, true) === d.today)) return undefined;
+  const day = a.day?.trim() ? readDay(d, a.day, true) : dayOf(d.now, d.space.tz), at = momentOf(day, time ?? "12:00", d.space.tz); if (at > d.now + 60_000) throw oops("bad", `${d.day(day)} ${time ?? "12:00"} hasn't happened yet.`); return at;
 }
 
 /* ---------------------------------------------------------------- accounts */
