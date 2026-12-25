@@ -5,7 +5,7 @@
 // One line per man: [name, positions, rating]. No rating = his best FIFA rating at THIS club (sofifa rows, FIFA 07 to FC 26).
 // A rating written here is Claude's ESTIMATE of his peak (est: true): our data starts in 2006, after many of them had finished.
 // Rules: one man, one side (the club where he was at his best, or where he meant the most). Nobody who is in a squad today.
-// Nobody with a conviction or an open case for a serious crime. 22 a side: 2 keepers, 2 left backs, 2 right backs, 4 centre backs, the rest in front of them.
+// The names a fan would look for are all in. No fact, joke or thumbnail about anybody's court case. 22 a side: 2 keepers, 2 left backs, 2 right backs, 4 centre backs, the rest in front of them.
 // `bench`: a man the numbers would start but the fans would not.
 export const PAST_XI = {
   "Arsenal": { men: [["J. Lehmann"], ["David Seaman", "GK", 87], ["Nigel Winterburn", "LB", 84], ["G. Clichy", "LB"], ["Lauren", "RB", 85], ["Lee Dixon", "RB", 84],
@@ -20,13 +20,13 @@ export const PAST_XI = {
     ["S. Mané", "LW"], ["John Barnes", "LM,CM", 84], ["M. Salah", "RW,RM"], ["Steve McManaman", "RM,LM", 85],
     ["L. Suárez", "ST"], ["Fernando Torres", "ST"], ["Robbie Fowler", "ST", 87], ["Michael Owen", "ST", 88]] },
   "Leeds United": { men: [["Nigel Martyn", "GK", 85], ["John Lukic", "GK", 78], ["Ian Harte", "LB", 82], ["Tony Dorigo", "LB", 80], ["Gary Kelly", "RB", 82], ["Danny Mills", "RB,CB", 80],
-    ["Lucas Radebe", "CB", 85], ["Dominic Matteo", "CB,LB", 80], ["R. Koch", "CB,CDM"], ["L. Cooper", "CB"], ["Olivier Dacourt", "CM,CDM", 83], ["Lee Bowyer", "CM,RM", 83], ["David Batty", "CDM,CM", 82], ["K. Phillips", "CDM,CM"],
+    ["Lucas Radebe", "CB", 85], ["Dominic Matteo", "CB,LB", 80], ["R. Koch", "CB,CDM"], ["L. Cooper", "CB"], ["Olivier Dacourt", "CM,CDM", 83], ["S. Dallas", "CM,LB"], ["David Batty", "CDM,CM", 82], ["K. Phillips", "CDM,CM"],
     ["Harry Kewell", "LM,LW", 86], ["J. Harrison", "LM,RM"], ["Raphinha", "RM,RW"], ["Rodrigo", "CAM,ST"],
     ["Mark Viduka", "ST", 86], ["Tony Yeboah", "ST", 84], ["Alan Smith", "ST", 82], ["P. Bamford", "ST"]] },
   "Crystal Palace": { men: [["Guaita"], ["J. Speroni"], ["P. van Aanholt", "LB"], ["J. Schlupp", "LB,LM"], ["J. Ward", "RB"], ["N. Clyne", "RB"],
-    ["M. Sakho", "CB"], ["S. Dann", "CB"], ["J. Tomkins", "CB"], ["G. Cahill", "CB"], ["L. Milivojević", "CDM,CM"], ["J. McArthur", "CM,CDM"], ["M. Jedinák", "CDM,CM"], ["C. Kouyaté", "CDM,CB"],
+    ["M. Sakho", "CB"], ["S. Dann", "CB"], ["Eric Young", "CB", 79], ["G. Cahill", "CB"], ["L. Milivojević", "CDM,CM"], ["J. McArthur", "CM,CDM"], ["M. Jedinák", "CDM,CM"], ["C. Kouyaté", "CDM,CB"],
     ["W. Zaha", "LM,LW,ST"], ["Y. Bolasie", "LM,RM"], ["M. Olise", "RM,RW,CAM"], ["Attilio Lombardo", "RM", 79], ["A. Townsend", "RM,LM"],
-    ["Andrew Johnson", "ST", 83], ["C. Benteke", "ST"], ["Chris Armstrong", "ST", 78]] },
+    ["Andrew Johnson", "ST", 83], ["C. Benteke", "ST"], ["J. Ayew", "ST,RM"]] },
   "Brentford": { men: [["M. Flekken"], ["T. Strakosha"], ["Reguilón", "LB"], ["Y. Barbet", "LB,CB"], ["M. Roerslev", "RB,RWB"], ["H. Dalsgaard", "RB"],
     ["B. Mee", "CB"], ["P. Jansson", "CB"], ["Zanka", "CB"], ["A. Bjelland", "CB,LB"], ["R. Woods", "CDM,CM"], ["K. Mokotjo", "CM,CDM"], ["S. Ghoddos", "CM,CAM"], ["A. Judge", "CAM,LM"], ["R. Sawyers", "CM,CAM"],
     ["S. Benrahma", "LW,CAM"], ["Sergi Canós", "LW,RW"], ["Jota", "RW,RM"], ["Reiss Nelson", "RW,LM"], ["I. Toney", "ST"], ["L. Vibe", "ST"], ["M. Forss", "ST"]] },
@@ -42,12 +42,12 @@ export const PAST_XI = {
   "Newcastle United": { men: [["Shay Given", "GK", 85], ["T. Krul"], ["John Beresford", "LB", 80], ["José Enrique", "LB"], ["K. Trippier", "RB"], ["Warren Barton", "RB", 79],
     ["Philippe Albert", "CB", 83], ["F. Coloccini", "CB"], ["Steve Howey", "CB", 80], ["J. Lascelles", "CB"], ["Robert Lee", "CM", 84], ["Gary Speed", "CM,LM", 83], ["Y. Cabaye", "CM,CAM"], ["C. Tioté", "CDM,CM"],
     ["David Ginola", "LM,LW", 87], ["Laurent Robert", "LM", 82], ["Nolberto Solano", "RM,RB", 83], ["H. Ben Arfa", "RW,LW"], ["Alan Shearer", "ST", 91], ["Les Ferdinand", "ST", 86], ["Peter Beardsley", "ST,CF,CAM", 85], ["Andy Cole", "ST", 85]] },
-  "Nottingham Forest": { men: [["Mark Crossley", "GK", 80], ["Dave Beasant", "GK", 78], ["Stuart Pearce", "LB", 87], ["Renan Lodi", "LB,LM"], ["Des Lyttle", "RB", 78], ["S. Aurier", "RB"],
+  "Nottingham Forest": { men: [["Mark Crossley", "GK", 80], ["Dave Beasant", "GK", 78], ["Stuart Pearce", "LB", 87], ["Renan Lodi", "LB,LM"], ["Des Lyttle", "RB", 78], ["Alf-Inge Haaland", "RB,CM", 78],
     ["Colin Cooper", "CB", 81], ["Steve Chettle", "CB", 79], ["Felipe", "CB"], ["W. Boly", "CB"], ["Lars Bohinen", "CM,CAM", 80], ["R. Freuler", "CM,CDM"], ["Scot Gemmill", "CM", 78], ["O. Mangala", "CM"],
-    ["Bryan Roy", "LM,ST", 82], ["Ian Woan", "LM", 79], ["Steve Stone", "RM", 82], ["Jota Silva", "RM,LM"], ["Stan Collymore", "ST", 86], ["Pierre van Hooijdonk", "ST", 83], ["Kevin Campbell", "ST", 80], ["Nigel Clough", "ST,CAM", 80]] },
+    ["Kingsley Black", "LM", 78], ["Ian Woan", "LM", 79], ["Steve Stone", "RM", 82], ["Jota Silva", "RM,LM"], ["Stan Collymore", "ST", 86], ["Pierre van Hooijdonk", "ST", 83], ["Kevin Campbell", "ST", 80], ["Nigel Clough", "ST,CAM", 80]] },
   "Ipswich Town": { men: [["Richard Wright", "GK", 79], ["Craig Forrest", "GK", 76], ["Jamie Clapham", "LB,LM", 77], ["Neil Thompson", "LB", 75], ["Fabián Wilnis", "RB", 76], ["A. Tuanzebe", "RB,CB"],
     ["Hermann Hreiðarsson", "CB,LB", 79], ["John McGreal", "CB", 77], ["Mark Venus", "CB,LB", 76], ["John Wark", "CB", 77], ["Matt Holland", "CM", 80], ["Jim Magilton", "CM", 78], ["S. Morsy", "CDM,CM"], ["J. Cajuste", "CDM,CM"],
-    ["Martijn Reuser", "LM,CAM", 78], ["S. Szmodics", "LM,ST"], ["Finidi George", "RM", 79], ["Kieron Dyer", "RM,CM", 78], ["Marcus Stewart", "ST", 82], ["David Johnson", "ST", 76], ["Alun Armstrong", "ST", 75], ["C. Chaplin", "CAM,ST"]] },
+    ["Martijn Reuser", "LM,CAM", 78], ["S. Szmodics", "LM,ST"], ["Finidi George", "RM", 79], ["Kieron Dyer", "RM,CM", 78], ["Marcus Stewart", "ST", 82], ["Chris Kiwomya", "ST,LM", 77], ["Alun Armstrong", "ST", 75], ["C. Chaplin", "CAM,ST"]] },
   "Manchester City": { men: [["Ederson"], ["J. Hart"], ["João Cancelo", "LB,RB"], ["O. Zinchenko", "LB"], ["K. Walker", "RB"], ["P. Zabaleta", "RB"],
     ["V. Kompany", "CB"], ["A. Laporte", "CB"], ["J. Stones", "CB"], ["N. Otamendi", "CB"], ["K. De Bruyne", "CM,CAM"], ["Rodri", "CDM,CM"], ["David Silva", "CM,CAM"], ["Y. Touré", "CM,CDM"], ["Fernandinho", "CDM"], ["Bernardo Silva", "CM,RW"], ["İ. Gündoğan", "CM"],
     ["R. Sterling", "LW,RW"], ["L. Sané", "LW"], ["R. Mahrez", "RW,RM"], ["S. Agüero", "ST"], ["C. Tévez", "ST"]] },
@@ -60,16 +60,16 @@ export const PAST_XI = {
   "Chelsea": { men: [["P. Cech"], ["T. Courtois"], ["A. Cole", "LB", 88], ["W. Bridge", "LB"], ["Azpilicueta", "RB,CB"], ["P. Ferreira", "RB"],
     ["J. Terry", "CB"], ["Ricardo Carvalho", "CB"], ["Marcel Desailly", "CB", 87], ["Alex", "CB"], ["F. Lampard", "CM"], ["N. Kanté", "CDM,CM"], ["C. Makélelé", "CDM", 87], ["M. Essien", "CM,CDM"], ["M. Ballack", "CM"],
     ["E. Hazard", "LW,ST"], ["J. Cole", "LW,LM"], ["A. Robben", "RW,LW"], ["Willian", "RW"], ["D. Drogba", "ST", 90], ["Gianfranco Zola", "ST,CF,CAM", 88], ["Jimmy Floyd Hasselbaink", "ST", 87]], bench: ["T. Courtois"] },
-  "Fulham FC": { men: [["Edwin van der Sar", "GK", 86], ["M. Schwarzer"], ["P. Konchesky", "LB", 77], ["C. Bocanegra", "LB,CB"], ["J. Pantsil", "RB"], ["M. Volz", "RB"],
-    ["B. Hangeland", "CB"], ["A. Hughes", "CB,RB"], ["Z. Knight", "CB"], ["Chris Coleman", "CB", 79], ["D. Murphy", "CM", 80], ["J. Bullard", "CM"], ["Palhinha", "CDM"], ["D. Etuhu", "CDM"],
+  "Fulham FC": { men: [["Edwin van der Sar", "GK", 86], ["M. Schwarzer"], ["P. Konchesky", "LB", 77], ["C. Bocanegra", "LB,CB"], ["S. Riether", "RB"], ["M. Volz", "RB"],
+    ["B. Hangeland", "CB"], ["A. Hughes", "CB,RB"], ["Z. Knight", "CB"], ["Chris Coleman", "CB", 79], ["D. Murphy", "CM", 80], ["J. Bullard", "CM"], ["Palhinha", "CDM"], ["P. Diop", "CDM,CB"],
     ["C. Dempsey", "LM,ST", 83], ["L. Boa Morte", "LW,LM"], ["D. Duff", "LM,RM"], ["Steed Malbranque", "RM,CAM", 82], ["Louis Saha", "ST", 83], ["B. McBride", "ST", 80], ["B. Zamora", "ST"], ["A. Mitrović", "ST"]] },
   "Sunderland": { men: [["Thomas Sørensen", "GK", 81], ["C. Gordon"], ["Michael Gray", "LB", 80], ["G. McCartney", "LB"], ["Chris Makin", "RB", 77], ["P. Bardsley", "RB"],
     ["Steve Bould", "CB", 79], ["Jody Craddock", "CB", 77], ["J. O'Shea", "CB,RB"], ["J. Mensah", "CB,RB"], ["L. Cana", "CDM"], ["Don Hutchison", "CM,CAM", 79], ["Gavin McCann", "CM", 78], ["Stefan Schwarz", "CM", 79], ["L. Cattermole", "CDM,CM"],
     ["Julio Arca", "LM", 80], ["S. Sessègnon", "RM,CAM"], ["S. Larsson", "RM,CM"], ["Nicky Summerbee", "RM", 77], ["Kevin Phillips", "ST", 86], ["Niall Quinn", "ST", 82], ["A. Gyan", "ST"]] },
   "Manchester United": { men: [["Peter Schmeichel", "GK", 91], ["De Gea"], ["Denis Irwin", "LB,RB", 87], ["P. Evra", "LB", 87], ["Gary Neville", "RB", 86], ["Rafael", "RB"],
-    ["N. Vidić", "CB"], ["R. Ferdinand", "CB"], ["Jaap Stam", "CB", 88], ["Gary Pallister", "CB", 86], ["Roy Keane", "CM,CDM", 90], ["P. Scholes", "CM,CAM", 88], ["Paul Ince", "CM,CDM", 86], ["M. Carrick", "CDM,CM"],
+    ["N. Vidić", "CB"], ["R. Ferdinand", "CB"], ["Jaap Stam", "CB", 88], ["Gary Pallister", "CB", 86], ["Roy Keane", "CM,CDM", 90], ["P. Scholes", "CM,CAM", 88], ["D. Fletcher", "CM,CDM"], ["M. Carrick", "CDM,CM"],
     ["R. Giggs", "LM", 89], ["Cristiano Ronaldo", "RM,RW,ST"], ["David Beckham", "RM,CM", 89], ["W. Rooney", "ST"], ["Eric Cantona", "ST,CF", 91], ["Ruud van Nistelrooy", "ST", 89], ["R. van Persie", "ST"], ["Ole Gunnar Solskjær", "ST", 84]], bench: ["De Gea"] },
-  "Coventry City": { men: [["Steve Ogrizovic", "GK", 80], ["Magnus Hedman", "GK", 79], ["David Burrows", "LB", 77], ["Marcus Hall", "LB", 74], ["Roland Nilsson", "RB", 80], ["Brian Borrows", "RB", 77],
+  "Coventry City": { men: [["Steve Ogrizovic", "GK", 80], ["Chris Kirkland", "GK", 78], ["David Burrows", "LB", 77], ["Marcus Hall", "LB", 74], ["Roland Nilsson", "RB", 80], ["Brian Borrows", "RB", 77],
     ["Richard Shaw", "CB", 78], ["Paul Williams", "CB", 77], ["Gary Breen", "CB", 77], ["Muhamed Konjić", "CB", 75], ["Gary McAllister", "CM", 84], ["Youssef Chippo", "CM,RM", 78], ["Trond Egil Soltvedt", "CM", 76], ["M. Doyle", "CM,CDM"],
     ["Mustapha Hadji", "LM,CAM", 82], ["Steve Froggatt", "LM", 77], ["Peter Ndlovu", "RM,ST", 81], ["Paul Telfer", "RM,RB", 76], ["Dion Dublin", "ST,CB", 84], ["Darren Huckerby", "ST", 80], ["Noel Whelan", "ST", 78], ["Craig Bellamy", "ST,LM", 79]] },
 };

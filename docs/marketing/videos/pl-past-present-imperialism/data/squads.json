@@ -1363,18 +1363,6 @@
     "yr": 2027
    },
    {
-    "name": "Matheus França",
-    "pos": [
-     "CAM",
-     "LW",
-     "RW"
-    ],
-    "ovr": 69,
-    "age": 22,
-    "nat": null,
-    "yr": 2027
-   },
-   {
     "name": "Zavier Gozo",
     "pos": [
      "RM",
@@ -1382,6 +1370,16 @@
      "RW"
     ],
     "ovr": 68,
+    "age": 19,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Mofe Jemide",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 62,
     "age": 19,
     "nat": null,
     "yr": 2027
@@ -2938,16 +2936,6 @@
     "ovr": 71,
     "age": 30,
     "nat": "Brazil",
-    "yr": 2027
-   },
-   {
-    "name": "Tyler Bindon",
-    "pos": [
-     "CB"
-    ],
-    "ovr": 71,
-    "age": 21,
-    "nat": "New Zealand",
     "yr": 2027
    },
    {
@@ -6202,16 +6190,6 @@
     "est": true
    },
    {
-    "name": "Lee Bowyer",
-    "pos": [
-     "CM",
-     "RM"
-    ],
-    "ovr": 83,
-    "yr": null,
-    "est": true
-   },
-   {
     "name": "Raphinha",
     "pos": [
      "RM",
@@ -6360,6 +6338,17 @@
     "age": 30,
     "nat": "Scotland",
     "yr": 2023
+   },
+   {
+    "name": "S. Dallas",
+    "pos": [
+     "CM",
+     "LB"
+    ],
+    "ovr": 75,
+    "age": 30,
+    "nat": "Northern Ireland",
+    "yr": 2022
    }
   ]
  },
@@ -6452,6 +6441,15 @@
     "yr": 2017
    },
    {
+    "name": "Eric Young",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 79,
+    "yr": null,
+    "est": true
+   },
+   {
     "name": "Attilio Lombardo",
     "pos": [
      "RM"
@@ -6459,16 +6457,6 @@
     "ovr": 79,
     "yr": null,
     "est": true
-   },
-   {
-    "name": "J. Tomkins",
-    "pos": [
-     "CB"
-    ],
-    "ovr": 78,
-    "age": 29,
-    "nat": "England",
-    "yr": 2019
    },
    {
     "name": "G. Cahill",
@@ -6503,15 +6491,6 @@
     "yr": 2019
    },
    {
-    "name": "Chris Armstrong",
-    "pos": [
-     "ST"
-    ],
-    "ovr": 78,
-    "yr": null,
-    "est": true
-   },
-   {
     "name": "J. McArthur",
     "pos": [
      "CM",
@@ -6532,6 +6511,17 @@
     "age": 26,
     "nat": "Congo DR",
     "yr": 2016
+   },
+   {
+    "name": "J. Ayew",
+    "pos": [
+     "ST",
+     "RM"
+    ],
+    "ovr": 77,
+    "age": 27,
+    "nat": "Ghana",
+    "yr": 2020
    },
    {
     "name": "J. Speroni",
@@ -7789,16 +7779,6 @@
     "est": true
    },
    {
-    "name": "Bryan Roy",
-    "pos": [
-     "LM",
-     "ST"
-    ],
-    "ovr": 82,
-    "yr": null,
-    "est": true
-   },
-   {
     "name": "Steve Stone",
     "pos": [
      "RM"
@@ -7923,19 +7903,28 @@
     "est": true
    },
    {
-    "name": "S. Aurier",
+    "name": "Alf-Inge Haaland",
     "pos": [
-     "RB"
+     "RB",
+     "CM"
     ],
     "ovr": 78,
-    "age": 29,
-    "nat": "CôTe D'Ivoire",
-    "yr": 2023
+    "yr": null,
+    "est": true
    },
    {
     "name": "Scot Gemmill",
     "pos": [
      "CM"
+    ],
+    "ovr": 78,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Kingsley Black",
+    "pos": [
+     "LM"
     ],
     "ovr": 78,
     "yr": null,
@@ -8082,6 +8071,16 @@
     "est": true
    },
    {
+    "name": "Chris Kiwomya",
+    "pos": [
+     "ST",
+     "LM"
+    ],
+    "ovr": 77,
+    "yr": null,
+    "est": true
+   },
+   {
     "name": "Craig Forrest",
     "pos": [
      "GK"
@@ -8119,15 +8118,6 @@
     "age": 28,
     "nat": "Republic Of Ireland",
     "yr": 2025
-   },
-   {
-    "name": "David Johnson",
-    "pos": [
-     "ST"
-    ],
-    "ovr": 76,
-    "yr": null,
-    "est": true
    },
    {
     "name": "Neil Thompson",
@@ -9251,6 +9241,17 @@
     "est": true
    },
    {
+    "name": "P. Diop",
+    "pos": [
+     "CDM",
+     "CB"
+    ],
+    "ovr": 79,
+    "age": 28,
+    "nat": "Senegal",
+    "yr": 2007
+   },
+   {
     "name": "L. Boa Morte",
     "pos": [
      "LW",
@@ -9315,16 +9316,6 @@
     "est": true
    },
    {
-    "name": "J. Pantsil",
-    "pos": [
-     "RB"
-    ],
-    "ovr": 77,
-    "age": 29,
-    "nat": "Ghana",
-    "yr": 2011
-   },
-   {
     "name": "C. Bocanegra",
     "pos": [
      "LB",
@@ -9336,14 +9327,14 @@
     "yr": 2008
    },
    {
-    "name": "D. Etuhu",
+    "name": "S. Riether",
     "pos": [
-     "CDM"
+     "RB"
     ],
-    "ovr": 76,
-    "age": 27,
-    "nat": "Nigeria",
-    "yr": 2010
+    "ovr": 75,
+    "age": 30,
+    "nat": "Germany",
+    "yr": 2014
    },
    {
     "name": "M. Volz",
@@ -9763,16 +9754,6 @@
     "est": true
    },
    {
-    "name": "Paul Ince",
-    "pos": [
-     "CM",
-     "CDM"
-    ],
-    "ovr": 86,
-    "yr": null,
-    "est": true
-   },
-   {
     "name": "M. Carrick",
     "pos": [
      "CDM",
@@ -9791,6 +9772,17 @@
     "ovr": 84,
     "yr": null,
     "est": true
+   },
+   {
+    "name": "D. Fletcher",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 81,
+    "age": 27,
+    "nat": "Scotland",
+    "yr": 2012
    },
    {
     "name": "Rafael",
@@ -9875,21 +9867,21 @@
     "est": true
    },
    {
-    "name": "Magnus Hedman",
-    "pos": [
-     "GK"
-    ],
-    "ovr": 79,
-    "yr": null,
-    "est": true
-   },
-   {
     "name": "Craig Bellamy",
     "pos": [
      "ST",
      "LM"
     ],
     "ovr": 79,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Chris Kirkland",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 78,
     "yr": null,
     "est": true
    },

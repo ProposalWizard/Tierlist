@@ -28,6 +28,7 @@ export const LEGENDS = {
 };
 // Coventry's FIFA 07-26 rows carry no positions in sofifa_players: Claude's reading of where each played (estimated).
 export const POS_PATCH = {
+  "Mofe Jemide": "CB",
   "A. De Zeeuw": "CB", "B. Sheaf": "CM,CDM", "C. O'Hare": "CAM,CM", "E. Cairo": "RM,RW", "J. Gray": "LM", "K. Westwood": "GK", "T. Sakamoto": "RW,RM",
   "S. Hughes": "CM", "M. King": "ST", "K. Kyle": "ST", "J. Bidwell": "LB", "M. Hughes": "CM,LM", "M. Doyle": "CM,CDM", "D. Hyam": "CB", "J. Tabb": "RM",
   "F. Dabo": "RB", "V. Gadzhev": "CM,CDM", "L. Østigård": "CB", "J. Paterson": "CAM,LM", "S. Moore": "GK", "M. Godden": "ST", "M. Rose": "CB", "S. McCallum": "LB",
@@ -45,5 +46,5 @@ export const POS_PATCH = {
   "T. Lawrence": "LM,CAM", "Dan Neil": "CM,CDM", "N. Forster": "ST", "E. Diouf": "RM,ST", "R. Johnson": "CB,LB", "M. Heath": "CB", "D. McGoldrick": "ST,CAM",
 };
 // in the source's 2026/27 rows but not at the club any more (checked 25 Dec 2026, facts-check.md)
-export const NOT_THERE = new Set(["Yakubu Aiyegbeni", "Simon Dawkins", "Caleb Chukwuemeka", "Ben Morris", "Norman Bassette"]);
+export const NOT_THERE = new Set(["Yakubu Aiyegbeni", "Simon Dawkins", "Caleb Chukwuemeka", "Ben Morris", "Norman Bassette", "Matheus França", "Tyler Bindon"]);
 export const NAME_FIX = { "Ebereche Eze": "Eberechi Eze", "Ian  Maatsen": "Ian Maatsen" };

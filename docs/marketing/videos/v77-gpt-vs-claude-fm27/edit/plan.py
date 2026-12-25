@@ -274,7 +274,7 @@ class Planner:
 
         self.part = "ladder"; self.say("L0", "screen", t=l0)
         for n in range(1, 6): self.challenge(n, runs, 17 if n not in (1, 7) else 10, 14 if n != 1 else 8)
-        self.part = "mission"; self.challenge(6, runs, 34, 26, season=True); self.part = "maths"; self.challenge(7, runs, 9, 7)
+        self.part = "mission"; self.challenge(6, runs, 34, 26, season=True); last = next((c for c in reversed(self.clips) if c["file"]), None); self.add("card", last and last["file"], last["from"] if last else 0, 4.0, quiet=True, card=dict(name="seasons"), why="Both seasons, one above the other, now that both numbers are out"); self.part = "maths"; self.challenge(7, runs, 9, 7)
         self.part = "sacked"; l8 = runs[1].get("line8"); lead = dict(name="board", at=dict(tiles=-9, open=round(l8.heard(l8.word("eight"), .3) + .1, 2) if l8 else .4), **{"with": dict(done={"first": 7, "second": 7}, play=8)})
         self.challenge(8, runs, 62, 52, card=lead)
         self.part = "score"; l9 = T("L9"); self.say("L9", "card", t=l9, hold=.4, card=dict(name="board", at=dict(tiles=-9), **{"with": dict(done={"claude": 8, "chatgpt": 8})}), claim="out of 40")
