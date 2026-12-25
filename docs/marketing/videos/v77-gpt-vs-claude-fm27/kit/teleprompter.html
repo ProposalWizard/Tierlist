@@ -1,0 +1,85 @@
+<title>GPT vs Claude FM27 Teleprompter</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, a studio prompter
+   IDEA a broadcast teleprompter: black glass, big white words, a reading line
+   PICTURE the script itself, scrolling, the current line lit
+   COLOUR night #07090c, ink #f4f4f2, chapter gold #f5c542, live green #3ddc84
+   TYPE Inter 800 for the script, Inter 500 for controls
+   LAYOUT script fills the screen, reading band at 38%, one control bar at the bottom */
+:root{color-scheme:dark;--bg:#07090c;--ink:#f4f4f2;--dim:#5d646e;--gold:#f5c542;--go:#3ddc84;--bar:#12161c;--edge:#262c35}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;overflow-y:scroll;scrollbar-width:none;padding-left:max(6vw,16px,env(safe-area-inset-left,0px));padding-right:max(6vw,16px,env(safe-area-inset-right,0px))}
+#stage::-webkit-scrollbar{display:none}
+#stage.mirror{transform:scaleX(-1)}
+#script{max-width:1100px;margin:0 auto;padding-top:38vh;padding-bottom:70vh}
+.ch{color:var(--gold);font-weight:800;font-size:calc(var(--fs)*.42);letter-spacing:.02em;margin:1.6em 0 .5em}
+.ln{display:flex;gap:.6em;font-weight:800;font-size:var(--fs);line-height:1.28;margin:0 0 .9em;color:var(--dim);transition:color .2s}
+.ln .n{flex:none;font-size:.32em;font-weight:700;padding-top:.9em;width:2.6em;color:var(--dim)}
+.ln.on{color:var(--ink)}
+.ln.on .n{color:var(--go)}
+#band{position:fixed;left:0;right:0;top:38vh;height:0;pointer-events:none}
+#band::before,#band::after{content:"";position:absolute;top:-6px;border:14px solid transparent}
+#band::before{left:4px;border-left-color:var(--go)}
+#band::after{right:4px;border-right-color:var(--go)}
+#help{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) max(6vw,16px) 10px;background:linear-gradient(var(--bg) 70%,transparent);font-size:14px;color:#aab1ba}
+#help b{color:var(--ink)}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--bar);border-top:1px solid var(--edge);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+button{font:600 15px Inter,system-ui,sans-serif;color:var(--ink);background:#1d232b;border:1px solid var(--edge);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{background:#262d37}
+button:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+button.pri{background:var(--go);color:#062b16;border-color:var(--go);min-width:96px}
+.grp{display:flex;align-items:center;gap:6px}
+.val{font:600 15px Inter;min-width:5.5em;text-align:center;color:#cfd4da;white-space:nowrap}
+#prog{position:fixed;left:0;top:0;height:3px;background:var(--go);width:0}
+@media(max-width:600px){.val{min-width:4.2em}button{padding:0 10px}#help{font-size:13px}}
+.cue{display:block;color:#ffd600;font-size:.42em;font-weight:800;line-height:1.3;margin:0 0 .35em;letter-spacing:.01em}
+.ln.on .cue{color:#ffe14d}
+</style>
+<div id="stage"><div id="script"></div></div>
+<div id="band"></div>
+<div id="prog"></div>
+<div id="help"><b>GPT vs Claude FM27 Teleprompter · 34 lines · about 494 words.</b> Yellow = what to do, never read out. Leave a 1-second pause between lines. Fluffed one? Pause and say the whole line again. Space = start/stop · ↑↓ = speed · ←→ = line back/next.</div>
+<div id="bar">
+  <button class="pri" id="play">Start</button>
+  <div class="grp"><button id="back" aria-label="Previous line">◀ Line</button><button id="next" aria-label="Next line">Line ▶</button></div>
+  <div class="grp"><button id="slow" aria-label="Slower">−</button><span class="val" id="spd"></span><button id="fast" aria-label="Faster">+</button></div>
+  <div class="grp"><button id="small" aria-label="Smaller text">A−</button><button id="big" aria-label="Bigger text">A+</button></div>
+  <button id="mir">Mirror</button>
+  <button id="top">Top</button>
+</div>
+<script>
+{
+const LINES=[{"k": "G1", "c": "OPEN · OVER THE TWO GAMES (voice-over, film LAST)", "q": "Record after the builds. Claude cuts it over the best and the worst real moment of each game.", "t": "This is Football Manager 27, made by ChatGPT. And this one's made by Claude. One prompt, two hours, no help from me."}, {"k": "G2", "c": "OPEN · OVER THE TWO GAMES (voice-over, film LAST)", "q": "SAY ONLY IF a judge really guessed wrong when you asked them. Otherwise say: Three people played both without knowing which was which, and then they scored them.", "t": "Three people played both without knowing which was which. One of them got it badly wrong."}, {"k": "O1", "c": "F02 · OPEN + RULES (DJI, to camera)", "q": "Straight to lens. Point at yourself on 'biased'.", "t": "I'm not allowed to be one of them. I've been building a football game with Claude nearly every day for five months, so I'm biased."}, {"k": "O4", "c": "F02 · OPEN + RULES (DJI, to camera)", "q": "Say the mate's real first name. Only if it is true of them.", "t": "So the judges are Mikey, Leo, and [MATE], who's lost whole weekends to Football Manager."}, {"k": "R1", "c": "F02 · OPEN + RULES (DJI, to camera)", "q": "Rules card on screen. Count on your fingers.", "t": "Same prompt, word for word. Three rounds: an hour, then thirty minutes, then thirty more."}, {"k": "R2", "c": "F02 · OPEN + RULES (DJI, to camera)", "q": "That is all the rules. The rest is explained when it happens.", "t": "I play eight challenges on each game, for forty points, and the last one is getting myself sacked. The judges have the other sixty."}, {"k": "P1", "c": "F03 · THE PICKERS (OBS screen)", "q": "Open Claude Code's model picker, then Codex's. Point the mouse at each name as you say it.", "t": "Claude Code, on Opus five point six. Codex, on GPT six point three Astra. Both set to [SETTING]."}, {"k": "S2", "c": "F04 · ROUND 1 (OBS)", "q": "On 'one': Enter in CLAUDE, then Enter in CODEX. Start the timer page. Round 1 = 60:00.", "t": "Sending in three. Two. One."}, {"k": "C1", "c": "F05 · CHECK-INS (only what you can see)", "q": "Your own words, and only what is on screen. Aim for one check-in every 10 minutes: it is the only thing happening in this hour.", "t": "[AI] has a league table. [AI] still hasn't got any players."}, {"k": "C3", "c": "F05 · CHECK-INS (only what you can see)", "q": "Only if it happens.", "t": "[AI] just asked me a question. All I'm allowed to say is: your call, keep going."}, {"k": "E1", "c": "F06 · ROUND 1 FIRST PLAY (OBS)", "q": "At 60:00 stop both (Stop button) if still running.", "t": "That's an hour. Let's see what we've got."}, {"k": "E2", "c": "F06 · ROUND 1 FIRST PLAY (OBS)", "q": "After playing both. Say it honestly. We come back to this line at the end.", "t": "If they stopped here, I'd play [CLAUDE'S / CHATGPT'S]."}, {"k": "N1", "c": "F07 · ROUND 2 (OBS)", "q": "Fill the round 2 message with your 3 notes. Read them out, same tone for both.", "t": "They each get my three biggest complaints. Claude's are [ONE, TWO, THREE]. ChatGPT's are [ONE, TWO, THREE]."}, {"k": "N3", "c": "F08 · ROUND 3 (OBS)", "q": "Quick play first. Say only if true, or say what did change.", "t": "Okay, [AI] actually got worse."}, {"k": "N4", "c": "F08 · ROUND 3 (OBS)", "q": "Paste the round 3 message in both. Send CLAUDE first. Timer = 30:00.", "t": "Last round, and they both get the same message. Make me want to play one more game."}, {"k": "L0", "c": "F09 · THE LADDER (OBS + webcam)", "q": "Final games. Do all 8 on one game, then all 8 on the other. Coin flip for which goes first.", "t": "These are the final games. Eight challenges, five points each, and they get harder."}, {"k": "L1", "c": "F09 · THE LADDER (OBS + webcam)", "t": "Challenge one. Can I actually take the job?"}, {"k": "L2", "c": "F09 · THE LADDER (OBS + webcam)", "q": "Same kind of bid in both games: £1, the highest rated player.", "t": "Two. I'm offering one pound for the best player in the league. If they say yes, this game's broken."}, {"k": "L3", "c": "F09 · THE LADDER (OBS + webcam)", "q": "Pay over his value if you need to.", "t": "Three. A proper signing. He has to turn up in my squad."}, {"k": "L4", "c": "F09 · THE LADDER (OBS + webcam)", "q": "Slowest speed. Watch the ball and the score.", "t": "Four. I want to watch a goal go in, and I want the score to be right."}, {"k": "L5", "c": "F09 · THE LADDER (OBS + webcam)", "q": "One game only. No second go, in either game.", "t": "Five. My striker's going in goal. I should lose this."}, {"k": "L6", "c": "F09 · THE LADDER (OBS + webcam)", "q": "Use the instant result button.", "t": "Six. Finish the season. Fourteen games, then a table."}, {"k": "L7", "c": "F09 · THE LADDER (OBS + webcam)", "q": "Count your own results on paper, on camera.", "t": "Seven. I'm checking the maths. Three for a win, one for a draw. Does it add up?"}, {"k": "L8", "c": "F09 · THE LADDER (OBS + webcam)", "q": "Worst team you can pick. One season at most.", "t": "And eight. New save. I'm going to lose on purpose until somebody sacks me."}, {"k": "L9", "c": "F09 · THE LADDER (OBS + webcam)", "q": "Fill both numbers from the ladder sheet.", "t": "Claude has [X] out of forty and ChatGPT has [Y]. But the judges have sixty, so this isn't over."}, {"k": "J1", "c": "F11 · BLIND PANEL (voice-over, any time)", "q": "Record into the DJI or phone. Used over the judges' clips.", "t": "The judges get Game A and Game B, ten minutes on each. Same job in both: take the club that's tipped to finish last, and get them as high as you can."}, {"k": "J3", "c": "F11 · BLIND PANEL (ask each judge, on camera)", "q": "NEW. Ask all three AFTER the scores are written. This is the best clip of the video and it is what G2 needs.", "t": "Before I tell you: which one do you think Claude made?"}, {"k": "V1", "c": "F12 · THE REVEAL (DJI, after all scores are in)", "q": "Pause 2 s before the name.", "t": "Game A was made by [CLAUDE / CHATGPT]."}, {"k": "V3", "c": "F12 · THE REVEAL (DJI, after all scores are in)", "q": "Loser first, then the winner. Read it off the scoreboard.", "t": "Out of a hundred: [LOSER] got [Y]. [WINNER] got [X]."}, {"k": "V4a", "c": "F12 · THE REVEAL (DJI, after all scores are in)", "q": "Say V4a ONLY if Claude won.", "t": "So the AI I use every day won. And I didn't even get a vote."}, {"k": "V4b", "c": "F12 · THE REVEAL (DJI, after all scores are in)", "q": "Say V4b ONLY if ChatGPT won.", "t": "So the AI I use every day lost. To three people who didn't know which was which."}, {"k": "V4c", "c": "F12 · THE REVEAL (DJI, after all scores are in)", "q": "Say V4c ONLY on a draw (tie-break decided it).", "t": "Dead level. So it came down to one question: which one would you play again?"}, {"k": "X1", "c": "F12 · THE END (DJI)", "q": "Only say 'link in the description' if Harry has said yes to putting the games online. Otherwise skip to X2.", "t": "You can play both of them right now, the link's in the description. Tell me if the judges got it right."}, {"k": "X2", "c": "F12 · THE END (DJI)", "q": "Last words of the video (RUL-KIB-005).", "t": "Follow for more."}];
+const st=document.getElementById('stage'),sc=document.getElementById('script');
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let last='';
+sc.innerHTML=LINES.map((l,i)=>{const h=l.c!==last?`<div class="ch">${esc(l.c)}</div>`:'';last=l.c;return h+`<div class="ln" data-i="${i}"><span class="n">${l.k}</span><span>${l.q?`<span class="cue">${esc(l.q)}</span>`:''}${esc(l.t)}</span></div>`}).join('');
+const lns=[...sc.querySelectorAll('.ln')];
+const words=LINES.reduce((a,l)=>a+((l.t.match(/\S+/g)||[]).length||1),0);
+let wpm=150,fs=48,playing=false,mirror=false,acc=0,lastT=0;
+try{const s=JSON.parse(localStorage.getItem('gpt-vs-claude-fc-27-teleprompter')||'{}');if(s.wpm)wpm=s.wpm;if(s.fs)fs=s.fs;if(s.mirror)mirror=true}catch(e){}
+const save=()=>{try{localStorage.setItem('gpt-vs-claude-fc-27-teleprompter',JSON.stringify({wpm,fs,mirror}))}catch(e){}};
+const bandY=()=>window.innerHeight*0.38;
+function applyFs(){const m=Math.min(fs,Math.max(26,window.innerWidth/11));document.documentElement.style.setProperty('--fs',m+'px')}
+function show(){document.getElementById('spd').textContent=wpm+' wpm';st.classList.toggle('mirror',mirror);document.getElementById('mir').textContent=mirror?'Mirror on':'Mirror';document.getElementById('play').textContent=playing?'Stop':'Start'}
+function cur(){const y=bandY();let best=0,bd=1e9;lns.forEach((el,i)=>{const r=el.getBoundingClientRect();const d=r.top<=y&&r.bottom>=y?0:Math.min(Math.abs(r.top-y),Math.abs(r.bottom-y));if(d<bd){bd=d;best=i}});return best}
+function mark(){const c=cur();lns.forEach((el,i)=>el.classList.toggle('on',i===c));const mx=st.scrollHeight-st.clientHeight;document.getElementById('prog').style.width=(mx>0?100*st.scrollTop/mx:0)+'%'}
+function go(i){i=Math.max(0,Math.min(lns.length-1,i));const el=lns[i];st.scrollTop+=el.getBoundingClientRect().top-bandY()+4}
+function tick(t){if(!playing){lastT=0;return}if(lastT){const dt=(t-lastT)/1000;const pxPerWord=(sc.scrollHeight-window.innerHeight*1.08)/words;acc+=wpm/60*pxPerWord*dt;const step=Math.floor(acc);if(step){st.scrollTop+=step;acc-=step}if(st.scrollTop>=st.scrollHeight-st.clientHeight-1){playing=false;show()}}lastT=t;requestAnimationFrame(tick)}
+function toggle(){playing=!playing;show();if(playing)requestAnimationFrame(tick)}
+const on=(id,f)=>document.getElementById(id).addEventListener('click',f);
+on('play',toggle);on('next',()=>go(cur()+1));on('back',()=>go(cur()-1));
+on('slow',()=>{wpm=Math.max(80,wpm-10);show();save()});on('fast',()=>{wpm=Math.min(260,wpm+10);show();save()});
+on('small',()=>{fs=Math.max(26,fs-4);applyFs();save()});on('big',()=>{fs=Math.min(96,fs+4);applyFs();save()});
+on('mir',()=>{mirror=!mirror;show();save()});on('top',()=>{playing=false;show();st.scrollTop=0});
+st.addEventListener('click',toggle);
+document.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();toggle()}else if(e.key==='ArrowUp'){e.preventDefault();wpm=Math.min(260,wpm+10);show();save()}else if(e.key==='ArrowDown'){e.preventDefault();wpm=Math.max(80,wpm-10);show();save()}else if(e.key==='ArrowRight'){go(cur()+1)}else if(e.key==='ArrowLeft'){go(cur()-1)}});
+st.addEventListener('scroll',mark,{passive:true});
+window.addEventListener('resize',()=>{applyFs();mark()});
+applyFs();show();mark();
+}
+</script>
