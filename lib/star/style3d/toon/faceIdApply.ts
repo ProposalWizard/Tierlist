@@ -11,6 +11,7 @@
  * Returns false (nothing changed) on a head with no measured face. Only for people seen up
  * close (cut scenes, portraits): a far crowd keeps the painted head and pays nothing.
  */
+import { setAgeBody } from "../../people/ageBody";
 import type * as THREE from "three";
 import { setTattoos } from "./tattooInk";
 import type { Person3D } from "../../people3d";
@@ -114,6 +115,7 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
   const lm = TOON_FACE_FILE_LANDMARKS[p.meta.file ?? ""] ?? TOON_FACE_LANDMARKS[p.toonHead];
   const u = p.u as Record<string, { value: any }>; // eslint-disable-line @typescript-eslint/no-explicit-any
   if (!lm || !u.uFiLm1) return false;
+  setAgeBody(p, f.ageLook?.body ?? null);
   if (!opts.noMould && !opts.light) {
     // a lean build on the broad-jaw or round-face head file starts by taking that file's own puff off
     // (HEAD_LEAN); the fuller builds keep it. At full strength on the re-shaped heads (the face types go

@@ -262,14 +262,23 @@ export const FI_DRAW = /* glsl */ `
       // age: the fold from the nose's wing to the mouth corner, two lines on the forehead, crow's feet
       float ty = clamp((fiNoseY + 0.002 - r.y) / (fiNoseY + 0.002 - (fiMouthY - 0.008)), 0.0, 1.0);
       float fxl = mix(0.021, fiMw0 + 0.012, pow(ty, 0.7)) + 0.004 * sin(ty * 3.1416);
-      float fold = (1.0 - smoothstep(0.0004, 0.0018, abs(fiAx - fxl))) * smoothstep(0.02, 0.2, ty) * (1.0 - smoothstep(0.8, 1.0, ty));
-      col *= 1.0 - 0.2 * fold * uFiMarks.y * fiSk;
+      float fold = (1.0 - smoothstep(0.0004, 0.0024, abs(fiAx - fxl))) * smoothstep(0.02, 0.2, ty) * (1.0 - smoothstep(0.8, 1.0, ty));
+      col *= 1.0 - 0.5 * fold * uFiMarks.y * fiSk;
+      // the cheek below its bone and the skin under the eye lose their fill: two soft shades that read from across a room
+      float hol = fiBell(fiAx - 0.041, 0.018) * fiBell(r.y - mix(fiNoseY, fiMouthY, 0.4), 0.02);
+      float bag = fiBell(fiAx - uFiLm1.y, uFiEye.x * 0.75) * fiBell(r.y - (uFiLm1.z - uFiEye.z - 0.0065), 0.0026);
+      col *= 1.0 - (0.15 * hol + 0.34 * bag) * uFiMarks.y * fiSk;
+      // crow's feet: three short lines fanning out from the eye's outer corner
+      vec2 cf = vec2(abs(fiX) - uFiLm1.y - uFiEye.x * 0.98, r.y - uFiLm1.z);
+      float cl_ = length(cf), ca = atan(cf.y, max(cf.x, 1e-4)), cw = abs(fract(ca / 0.42 + 0.5) - 0.5) * 0.42 * cl_;
+      float crow = (1.0 - smoothstep(0.0003, 0.0011, cw)) * step(abs(ca), 0.72) * step(0.0, cf.x) * smoothstep(0.003, 0.006, cl_) * (1.0 - smoothstep(0.009, 0.014, cl_));
+      col *= 1.0 - 0.45 * crow * smoothstep(0.2, 0.7, uFiMarks.y) * fiSk * fiDet;
       float fh = 0.0;
       for (int k = 0; k < 2; k++) {
         float fy = fiBrowY + 0.026 + float(k) * 0.013 - 0.004 * (fiX / 0.05) * (fiX / 0.05);
-        fh = max(fh, (1.0 - smoothstep(0.0004, 0.0016, abs(r.y - fy))) * (1.0 - smoothstep(0.03, 0.046, fiAx)));
+        fh = max(fh, (1.0 - smoothstep(0.0004, 0.002, abs(r.y - fy))) * (1.0 - smoothstep(0.03, 0.046, fiAx)));
       }
-      col *= 1.0 - 0.22 * fh * smoothstep(0.35, 0.8, uFiMarks.y) * fiSk * fiDet;
+      col *= 1.0 - 0.42 * fh * smoothstep(0.3, 0.8, uFiMarks.y) * fiSk * (0.5 + 0.5 * fiDet);
     }
 
     float fiBeardK = 0.0;

@@ -212,7 +212,7 @@ export function womanLook(id: string, role: WomanRole, opts: WomanLookOptions = 
   const skinTone: SkinTone = SKIN_TONES[skinIdx].id;
   const texture = pick(H.textures, unit(key, "wtex"));
   const hairId: HairId = pick(H.hair, unit(key, "whair"));
-  const grey = age >= 70 ? 0.92 : age >= 60 ? 0.6 + 0.3 * unit(key, "wgrey") : age >= 50 ? 0.15 + 0.35 * unit(key, "wgrey") : age >= 44 ? 0.1 * unit(key, "wgrey") : 0;
+  const grey = age >= 70 ? 0.92 : age >= 60 ? 0.6 + 0.3 * unit(key, "wgrey") : age >= 50 ? 0.15 + 0.35 * unit(key, "wgrey") : age >= 40 ? 0.25 * unit(key, "wgrey") : 0;
   const hairColour = mixHex(MANAGER_HAIR_COLOURS[hairId], "#cfcfcf", grey);
   const womanHair = pick(hairsFor(texture, age, role), unit(key, "wstyle"));
   const body = womanBodyFor(id, age);
@@ -221,7 +221,7 @@ export function womanLook(id: string, role: WomanRole, opts: WomanLookOptions = 
   const club = kit?.shirt ?? "#2b4170", clubTrim = kit?.trim ?? "#eef0f2";
   const fc = faceFor(id, heritage);
   const skin = toonSkinHex(skinIdx);
-  const faceId = womanFace(faceIdFor(id, heritage, { skin, hair: hairColour, hairBase: MANAGER_HAIR_COLOURS[hairId], hairId, age, beard: "none", faceType: fc.face, faceK: fc.k, role: "staff" }), age);
+  const faceId = womanFace(faceIdFor(id, heritage, { skin, hair: hairColour, hairBase: MANAGER_HAIR_COLOURS[hairId], hairId, age: age < 16 ? undefined : age, woman: true, beard: "none", faceType: fc.face, faceK: fc.k, role: "staff" }), age);
   const shoesDark = unit(key, "wshoes") < 0.6 ? "#17181b" : "#4a2e1c";
   const trousers = pick(TROUSER_COLOURS, unit(key, "wtrousers"));
   const top = pick(TOP_COLOURS, unit(key, "wtop"));

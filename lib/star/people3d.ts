@@ -26,6 +26,7 @@
  *
  * Pure three.js; no 2D canvas drawing here (signing3dTextures.ts does that).
  */
+import { setAgeBody } from "./people/ageBody";
 import { fitHipJoints } from "./three3d/hipFit";
 import { fitStride, strideKey } from "./three3d/stride";
 import type * as THREE from "three";
@@ -870,6 +871,7 @@ export function makePerson3d(
 /** Style A: change a person's build (a spare body reused for someone else). */
 export function setToonBuild(p: Person3D, body: ToonBody) {
   if (!p.toonHead) return;
+  setAgeBody(p, null);
   p.root.children[0]?.scale.set(...TOON_BUILD_SCALE[body]);
   p.toon = body;
   p.toonKey = toonKey(p.toonHead, body);
