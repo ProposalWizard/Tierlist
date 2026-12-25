@@ -46,6 +46,7 @@ import { pitchFont } from "@/components/star/ui/pitchFont";
 import { attachFinger, letItGo, type Finger } from "./finger";
 import Party from "./Party";
 import { FrameTap, type Picture, type Tap } from "./frameTap";
+import { later } from "./later";
 import { storySound } from "../storySound";
 import { hush, isSmall, react, unhush, warm } from "./sounds";
 import "./storyMatch.css";
@@ -244,8 +245,8 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     choice.current = ask ? "ask" : null; redealt.current = false;
     setView((v) => ({ ...v, stage: "after", line, won: good, ask, score: boardAfterKick(v.score, kick, match.id, m.id) }));
     // the match would play on from here: the story does not. The next picture comes on a fresh match behind the cut.
-    if (good && goal && partyRef.current === "ready") window.setTimeout(() => { if (!finished.current && at.current === moments.indexOf(m) && settled.current) setParty((p) => (p === "ready" ? "on" : p)); }, PARTY_IN_MS);
-    if (ran) window.setTimeout(() => { if (finished.current || at.current !== moments.indexOf(m)) return; settled.current = false; const more = at.current + 1 < moments.length; moveOn(); if (more) setMount((k) => k + 1); }, good ? 1500 : 1900);
+    if (good && goal && partyRef.current === "ready") later(() => { if (!finished.current && at.current === moments.indexOf(m) && settled.current) setParty((p) => (p === "ready" ? "on" : p)); }, PARTY_IN_MS);
+    if (ran) later(() => { if (finished.current || at.current !== moments.indexOf(m)) return; settled.current = false; const more = at.current + 1 < moments.length; moveOn(); if (more) setMount((k) => k + 1); }, good ? 1500 : 1900);
   }, [moments, match.id, small, setup.ground, only, onNumber, moveOn]);
 
   /** His celebration is over: on to the cut there and then, before the camera turns back to an empty pitch. */
@@ -273,7 +274,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
       choice.current = "again"; setView((v) => ({ ...v, ask: false }));
       // the match hands over the next picture a moment after a miss; if it does not, a fresh one does
       const n = served.current;
-      window.setTimeout(() => { if (served.current === n && choice.current === "again" && !finished.current) startOver(); }, 3500);
+      later(() => { if (served.current === n && choice.current === "again" && !finished.current) startOver(); }, 3500);
     }
   }, [setUp, startOver]);
   const carryOn = useCallback(() => {
@@ -289,7 +290,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     skipping.current = true;
     const n = served.current, c = tap.current.canvas, f = lastFrame.current;
     if (c && f?.ball) { const r = c.getBoundingClientRect(), v = f.cam.viewport; letItGo(c, { x: r.left + ((f.ball.x - v.x1) / (v.x2 - v.x1)) * r.width, y: r.top + ((f.ball.y - v.y1) / (v.y2 - v.y1)) * r.height }); }
-    window.setTimeout(() => { if (served.current === n && !finished.current) { skipping.current = false; settled.current = false; setMount((k) => k + 1); } }, 2600);
+    later(() => { if (served.current === n && !finished.current) { skipping.current = false; settled.current = false; setMount((k) => k + 1); } }, 2600);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [moments.length, moveOn]);
 
@@ -408,13 +409,13 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
   };
   const [tick, setTick] = useState(0);
   const [cardUp, setCardUp] = useState(false); // it has been read, or it was tapped
-  useEffect(() => { if (view.stage !== "card") return; const t = window.setTimeout(() => setCardUp(true), CARD_MS); return () => window.clearTimeout(t); }, [view.stage]);
+  useEffect(() => { if (view.stage !== "card") return; const t = later(() => setCardUp(true), CARD_MS); return t; }, [view.stage]);
   useEffect(() => { if (view.stage === "card" && cardUp && open && built) { if (partyLate()) { const t = window.setTimeout(() => setTick((n) => n + 1), 80); return () => window.clearTimeout(t); } setView((v) => ({ ...v, stage: "live" })); } }, [view.stage, cardUp, open, built, tick]);
   const [cutUp, setCutUp] = useState(false);
   useEffect(() => {
     if (view.stage !== "cut") { setCutUp(false); return; }
-    const t = window.setTimeout(() => setCutUp(true), newPerson ? WHO_MS : view.said ? CUT_SAID_MS : CUT_MS);
-    return () => window.clearTimeout(t);
+    const t = later(() => setCutUp(true), newPerson ? WHO_MS : view.said ? CUT_SAID_MS : CUT_MS);
+    return t;
   }, [view.stage, view.i, view.said, newPerson]);
   // the cut lifts when its time is up, the 3D is there, and the match has the next picture on
   useEffect(() => {
@@ -425,13 +426,13 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
   // the last kick has been taken and the match never asks again: the story still goes on
   useEffect(() => {
     if (view.stage !== "after" || view.ask) return;
-    const t = window.setTimeout(() => { if (viewRef.current === view && settled.current && partyRef.current !== "on") { settled.current = false; choice.current = null; if (at.current + 1 < moments.length) { moveOn(); setMount((k) => k + 1); } else moveOn(); } }, 11000);
-    return () => window.clearTimeout(t);
+    const t = later(() => { if (viewRef.current === view && settled.current && partyRef.current !== "on") { settled.current = false; choice.current = null; if (at.current + 1 < moments.length) { moveOn(); setMount((k) => k + 1); } else moveOn(); } }, 11000);
+    return t;
   }, [view, moments.length, moveOn]);
   // nobody answers: the story carries on
-  useEffect(() => { if (!view.ask) return; const t = window.setTimeout(carryOn, 20000); return () => window.clearTimeout(t); }, [view.ask, carryOn]);
+  useEffect(() => { if (!view.ask) return; const t = later(carryOn, 20000); return t; }, [view.ask, carryOn]);
   // the question waits a beat, so nobody answers it by accident
-  useEffect(() => { if (!view.ask) { setAsked(false); return; } const t = window.setTimeout(() => setAsked(true), 550); return () => window.clearTimeout(t); }, [view.ask]);
+  useEffect(() => { if (!view.ask) { setAsked(false); return; } const t = later(() => setAsked(true), 550); return t; }, [view.ask]);
 
   if (!q) return <div className="sm" data-story-match-root />;
 
