@@ -218,7 +218,7 @@ function buildRec(S: Stage) {
     dog.set(0, { ...dp, gone: dg, go: f < 0.62 ? 0.9 * Math.min(1, Math.sin(mv * Math.PI) * 2.4) : 0, head: 0.15 + still * (0.95 + 0.08 * Math.sin(t * 9)), y: on ? 0 : -30 }, 0.86); flat(N + 1, dp.x, dp.z, 0.8, on);
     shade.instanceMatrix.needsUpdate = true;
   });
-  if (!gold) S.rain(0.4, { wind: [2.1, -1.1], color: "#e6eeee" });
+  if (!gold) S.rain(0.4, { wind: [2.1, -1.1], color: "#e6eeee", from: S.opt("rainFrom", 0) });
 
   S.town(town); S.greens(green); S.decals(marks); S.add(signs.mesh(S)); S.glass(glass, 0.34); S.wire(rails, railCanvas(gold ? "#54483c" : "#3f4d45"));
   void Q; void low;

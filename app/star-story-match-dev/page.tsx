@@ -8,6 +8,7 @@
  *   /star-story-match-dev?m=derby1                 a whole match
  *   /star-story-match-dev?m=derby1&moment=boo      one kick of it
  *   /star-story-match-dev?m=sunday&moment=winner&party=1   only its celebration, stood still (window.__smParty.frameSeek)
+ *   /star-story-match-dev?m=sunday&moment=winner&career=1&matchbody=new   the same chance as a career match draws it
  *
  * What the story would remember by then (which penalty taker, what went in before) is a few switches on the list.
  * Nothing is saved.
@@ -22,6 +23,7 @@ import type { FlagValue, StoryBook, StoryMatch as Match } from "@/lib/star/story
 
 const StoryMatch = dynamic(() => import("@/components/star/storyMode/match/StoryMatch"), { ssr: false });
 const Party = dynamic(() => import("@/components/star/storyMode/match/Party"), { ssr: false });
+const CareerKick = dynamic(() => import("./CareerKick"), { ssr: false });
 const book = bookJson as unknown as StoryBook;
 const ALL = Object.values(book.matches);
 const WHO = { you: "Jamie", marv: "Marv", ellis: "Ellis" } as Record<string, string>;
@@ -42,10 +44,12 @@ export default function StoryMatchDev() {
   const [honest, setHonest] = useState(true);
   const [read, setRead] = useState(false);
   const [party, setParty] = useState(false);
+  const [career, setCareer] = useState(false);
   useEffect(() => {
     const p = new URLSearchParams(window.location.search), m = p.get("m");
     if (m && book.matches[m]) setOpen({ m, moment: p.get("moment") ?? undefined, n: 0 });
     setParty(p.has("party"));
+    setCareer(p.has("career"));
     setRead(true);
   }, []);
 
@@ -58,6 +62,7 @@ export default function StoryMatchDev() {
   const match = useMemo(() => (open ? cut(book.matches[open.m], flags) : null), [open, flags]);
   const done = useCallback((results: Record<string, boolean>) => { setOpen((o) => { if (o) setLast({ m: o.m, results }); return null; }); }, []);
 
+  if (open?.moment && career) return <CareerKick m={open.m} moment={open.moment} />;
   if (open && match && party) {
     const q = match.moments.find((x) => x.id === open.moment);
     return q ? <div className="sm"><Party matchId={match.id} momentId={q.id} as={q.as === "marv" || q.as === "ellis" ? q.as : "you"} yours={match.number} play still onReady={() => {}} onDone={() => {}} /></div> : null;
