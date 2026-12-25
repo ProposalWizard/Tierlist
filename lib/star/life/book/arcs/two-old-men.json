@@ -146,8 +146,8 @@
        "who": "blue",
        "say": [
         "\"WHO'S THIS?\" says {blue.short}. He rang you. \"Listen. The dinner. Don't put me next to him, all right? He's deaf.\" There's a sweet going round his teeth.",
-        "{if told(arc-the-sweet-tin:drove-out)}\"It's one of them you fetched me,\" he says.{/if}{if told(arc-the-sweet-tin:next-debutant)}\"It's a mint. Your lad had the last one,\" he says. \"He spat it out.\"{/if}",
-        "{if told(arc-the-sweet-tin:let-it-go)}\"It's only a mint,\" he says. \"I've let the tin go. You said.\"{/if}",
+        "{if told(arc-the-sweet-tin:drove-out)}\"It's one of them you fetched me,\" he says.{/if}{if told(arc-the-sweet-tin:next-debutant)}\"It's a mint,\" he says. \"The new lad had the other one. He spat it out.\"{/if}",
+        "{if told(arc-the-sweet-tin:let-it-go)}\"It's a mint,\" he says. \"You said mints. It's not the same.\"{/if}",
         "\"Where've you got him, anyway?\""
        ],
        "replies": [

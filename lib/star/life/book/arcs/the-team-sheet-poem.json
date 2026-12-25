@@ -933,7 +933,6 @@
         "arc": {
          "end": "no-line"
         },
-        "cutscene": "cs-sofa-text",
         "book": {
          "tag": "missed-the-poem-launch",
          "strength": 2,

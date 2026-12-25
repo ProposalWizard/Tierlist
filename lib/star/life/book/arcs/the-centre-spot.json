@@ -251,8 +251,7 @@
           "bond": 6
          }
         ],
-        "unlock": "old-boot-room",
-        "cutscene": "cs-doorstep"
+        "unlock": "old-boot-room"
        }
       ],
       "no": [
@@ -334,8 +333,7 @@
          "set": {
           "tea": 1
          }
-        },
-        "cutscene": "cs-doorstep"
+        }
        }
       ]
      },

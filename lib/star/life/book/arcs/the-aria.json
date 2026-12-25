@@ -142,7 +142,7 @@
        "who": "legend",
        "say": [
         "\"Out of ten,\" he says. \"Nobody's had a ten since 1990.\"",
-        "{if book('threw-the-flower')}\"I heard about you and the flower. That was an eight.\"{/if}",
+        "{if book('threw-the-flower')}\"I heard about you and that flower. Four yards. That was a two.\"{/if}",
         "He takes the lid off his pen. He's whistling something. It stops in the middle, for about four seconds, and then it starts again."
        ],
        "replies": [
@@ -280,8 +280,7 @@
          "set": {
           "mark": 4
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "four": [

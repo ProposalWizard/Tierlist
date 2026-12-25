@@ -352,8 +352,7 @@
          "set": {
           "mid": "read"
          }
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ],
       "cut": [

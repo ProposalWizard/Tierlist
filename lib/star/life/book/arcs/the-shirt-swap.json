@@ -69,7 +69,7 @@
     },
     "setup": [
      "You come out after the game, and there's a man stood by your car with his hood up. It's {rival.short}. He's not here, he says.",
-     "{if mem(rival,'squared-up-in-the-tunnel')}The last time he was this close to you it took two stewards.{/if}"
+     "{if mem(rival,'squared-up-in-the-tunnel')}The last time he was this close to you, he said your boot was undone.{/if}"
     ],
     "talk": {
      "start": "w1",

@@ -211,7 +211,8 @@
          "set": {
           "path": "bought"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "no": [

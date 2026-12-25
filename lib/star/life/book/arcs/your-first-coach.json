@@ -456,8 +456,7 @@
          "set": {
           "whistle": "peg"
          }
-        },
-        "cutscene": "cs-kit-room"
+        }
        }
       ]
      },
@@ -472,8 +471,7 @@
          "set": {
           "whistle": "back"
          }
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ]
      },

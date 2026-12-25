@@ -872,7 +872,7 @@
         "arc": {
          "end": "shared"
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-dressing-room"
        },
        {
         "text": "\"A draw?\" He reads his number out. Then he reads yours out, slower. {if !arc.bet=='none'}Then he holds his hand out for the money.{/if}{if arc.bet=='none'}Then he does it again for the physio, who's just come in.{/if}",

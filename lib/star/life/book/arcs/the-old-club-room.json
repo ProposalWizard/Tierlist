@@ -3,7 +3,7 @@
  "code": "ocrm",
  "title": "The old club room",
  "owner": "legend",
- "summary": "There's a door behind reception that's been locked since 1979, and the key's in your pocket. The legend has been trying the handle for weeks. He says there's nothing in there he wants. There's a slate on the back of the door with nineteen names on it.",
+ "summary": "There's a door behind reception that's been locked since 1979. The legend gave you the key to it himself, on a string. Now he's out there every day, trying the handle. He's not asked for the key back. He says there's nothing in there he wants.",
  "size": "medium",
  "about": {
   "who": [
@@ -57,7 +57,7 @@
   {
    "id": "still-locked",
    "title": "The key's in your pocket",
-   "text": "You've still got the key. They never got the oil out of that carpet."
+   "text": "You've still got the key. He's never asked for it back. They never got the oil out of that carpet."
   }
  ],
  "promises": {},
@@ -96,7 +96,7 @@
         "{if told(arc-on-commentary:think-about-it)}\"You said you'd think about it, that time. I've had longer than that on this.\"{/if}",
         "{if told(arc-on-commentary:mum-wants-word)}\"Does your mum still want a word with me?\" he says, to the door.{/if}",
         "{if told(arc-on-commentary:radio-pitch)}\"I'm on the radio and you're on the pitch. You said that. How are you on doors?\"{/if}",
-        "He gives it a bit of shoulder. Something jingles in your pocket, and he looks at your pocket."
+        "He gives it a bit of shoulder. The key's in your pocket. He gave it you himself, on a string. He looks at the door, and he looks at your pocket. \"You'll have lost it, I expect,\" he says."
        ],
        "replies": [
         {
@@ -179,8 +179,7 @@
           "path": "his"
          },
          "next": "ocr-2-room"
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "later": [
@@ -341,8 +340,7 @@
           "path": "his"
          },
          "next": "ocr-2-room"
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "walked": [
@@ -423,7 +421,7 @@
        "say": [
         "It's there. It's got nineteen names on it, in chalk, and what they all owe. He goes and stands in front of it. \"No, look, it's nothing, that,\" he says.",
         "{if told(your-room)}\"You said it was my room. So come away from the door.\"{/if}",
-        "{if told(showed-key) && !told(not-today)}\"You've had that key all this time. I'm not saying anything.\"{/if}",
+        "{if told(showed-key) && !told(not-today)}\"Well, that's the door done,\" he says. \"You can get off now.\"{/if}",
         "{if told(not-today) && !told(your-room)}\"How was your meeting?\"{/if}",
         "\"Have you seen the fireplace?\""
        ],

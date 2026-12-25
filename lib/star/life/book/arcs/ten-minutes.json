@@ -932,8 +932,7 @@
           "tag": "told-the-league-the-truth",
           "strength": 3
          }
-        ],
-        "cutscene": "cs-handshake"
+        ]
        },
        {
         "if": "arc.told==1",
@@ -953,8 +952,7 @@
           "tag": "told-the-league-the-truth",
           "strength": 3
          }
-        ],
-        "cutscene": "cs-handshake"
+        ]
        },
        {
         "if": "arc.deal=='deeper' || arc.deal=='yes' && arc.pen=='missed'",
@@ -984,7 +982,6 @@
           "told": 3
          }
         },
-        "cutscene": "cs-handshake",
         "harm": {
          "kind": "scandal",
          "clue": "fix-1-ask"
@@ -1014,8 +1011,7 @@
          "set": {
           "told": 2
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        },
        {
         "text": "\"And who did you tell?\" Nobody. \"And after that, who did you tell?\" Still nobody. There's a fine for that. There's a number you're meant to ring, it turns out.",
@@ -1040,8 +1036,7 @@
          "set": {
           "told": 2
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "lie": [

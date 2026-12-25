@@ -403,8 +403,7 @@
          "set": {
           "kids": "maybe"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      }
@@ -731,8 +730,7 @@
         ],
         "arc": {
          "end": "roof-down"
-        },
-        "cutscene": "cs-car-park"
+        }
        },
        {
         "if": "inPromotion",
@@ -806,8 +804,7 @@
         "arc": {
          "end": "the-kids-trip"
         },
-        "book": "the-juniors-bus",
-        "cutscene": "cs-trophy-parade"
+        "book": "the-juniors-bus"
        },
        {
         "if": "arc.keep=='no'",
