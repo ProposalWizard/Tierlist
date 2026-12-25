@@ -321,5 +321,14 @@ describe("the small things each place has", () => {
   it("only shows a setting where it exists, and says in full what will be used", () => {
     expect(fullOptions("youtube", "short", "own", null)).toEqual({ visibility: "public", category: "17", notify: true, ai: false }); expect(fullOptions("tiktok", "short", "service", { duet: false, visibility: "private" })).toEqual({ comments: true, duet: false, stitch: true, ai: false }); expect(fullOptions("facebook_profile", "short", "hand", { ai: true })).toBeNull(); expect(settingsFor("tiktok", "static").map((s) => s.key)).toEqual(["comments"]);
   });
+  it("refuses a setting a place doesn't have, instead of quietly leaving it out", () => {
+    const { w, v, a, send, target } = ready(), to = (p: Platform, options: object) => send(harry, [p], { accounts: [{ accountId: a[p].id, options }] });
+    expect(() => to("tiktok", { visibility: "private" })).toThrow('My tiktok has no setting for "Who can see it" on a short. Leave it out, or post there by hand.'); expect(() => to("facebook_profile", { ai: true })).toThrow(/is posted by hand, so "Made with AI" is set there/);
+    expect(() => w.as(claude, "words.save", { videoId: v.id, accounts: [{ accountId: a.tiktok.id, options: { playlist: "PL1" } }] })).toThrow(/no setting for "Playlist"/); expect(w.as(harry, "posts.list", { videoId: v.id })).toEqual([]); expect(w.as(harry, "words.get", { videoId: v.id }).accounts).toEqual({});
+    // Asking for what happens there anyway is fine, and so is what does exist.
+    const p = send(harry, ["youtube", "tiktok"], { accounts: [{ accountId: a.youtube.id, options: { visibility: "private", playlist: "PL1" } }, { accountId: a.tiktok.id, options: { visibility: "public", ai: true } }] });
+    expect(target(p.id, "youtube").options).toMatchObject({ visibility: "private", playlist: "PL1" }); expect(target(p.id, "tiktok").options).toEqual({ comments: true, duet: true, stitch: true, ai: true });
+    expect(() => w.as(harry, "post.words", { targetId: target(p.id, "tiktok").id, options: { notify: false } })).toThrow(/Tell subscribers/); expect(w.as(harry, "post.get", { id: p.id }).state).toBe("approved");
+  });
   it("picks the accounts that make sense for the format", () => { const acc = (id: string, platform: Platform, how: "own" | "hand", state: "ok" | "off" = "ok") => ({ id, groupId: "g", platform, how, state }), all = [acc("yt", "youtube", "own"), acc("fb", "facebook_profile", "hand"), acc("off", "tiktok", "own", "off"), { ...acc("other", "youtube", "own"), groupId: "h" }]; expect(usualOf({ kind: "short", planAccounts: null }, all, "g").map((x) => x.id)).toEqual(["yt", "fb"]); expect(usualOf({ kind: "static", planAccounts: null }, all, "g").map((x) => x.id)).toEqual(["fb"]); expect(usualOf({ kind: "short", planAccounts: ["other", "gone"] }, all, "g").map((x) => x.id)).toEqual(["other"]); });
 });

@@ -89,6 +89,7 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
   const [making, setMaking] = useState(false);
   /** The same picture as a JPG goes up as a new version, and this post uses that one. */
   const toJpg = async () => {
+    const there = data.versions.find((x) => x.n > version!.n && x.note?.startsWith("The same picture") && x.urls.length === version!.urls.length && x.urls.every((f) => /jpe?g/.test(f.type))); if (there) return ver.pick(there.id);
     setMaking(true);
     try { const files = await Promise.all(version!.urls.map(async (f, i) => { const r = await fetch(f.url); if (!r.ok) throw new Error("not there"); return new File([await asJpeg(await r.blob(), 2160, 0.92)], `picture-${i + 1}.jpg`, { type: "image/jpeg" }); })), up = await uploadFiles(space.id, files, { to: "version", videoId: v.id }, { note: files.length > 1 ? "The same pictures as JPGs" : "The same picture as a JPG", name: v.title }), made = up.at(-1)?.version; if (made) ver.pick(made.id); }
     catch { toast.bad("This browser can't turn it into a JPG. Save it as a JPG yourself and upload that."); } finally { setMaking(false); }
