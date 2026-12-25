@@ -39,12 +39,16 @@ export type LocationId =
   | "car" | "lounge" | "canteen" | "pub" | "street"
   // the transition clips (lib/star/transitions, 28 Nov 2026): your drive by the garden gate, your bay at the
   // training compound, your house's front door and hallway (set.options: car, tier)
-  | "driveway" | "car-bay" | "front-door";
+  | "driveway" | "car-bay" | "front-door"
+  // the story mode's places outside (25 Dec 2026: storySetsOut.ts, presets/storyLocationsOut.ts)
+  | "rec";
 
 /** Time of day and feeling: sky, sun, grade (presets/moods.ts). */
 export type MoodId =
   | "golden-hour" | "floodlit-night" | "overcast" | "interior-warm"
-  | "interior-cool" | "dawn" | "rain-night" | "spotlight";
+  | "interior-cool" | "dawn" | "rain-night" | "spotlight"
+  // the story mode's places outside: rain by day, a plain dry day, a street at night by its lamps
+  | "rain-day" | "day" | "street-night";
 
 /** Who someone is in the scene. Casting fills each from career data. */
 export type Role =

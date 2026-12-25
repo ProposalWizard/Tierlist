@@ -86,6 +86,8 @@ const SPOTS: Record<LocationId, [Vec3, Vec3]> = {
   lounge: [[-0.6, 0, 0.9], [0.5, 0, 0.2]],
   pub: [[-0.5, 0, 0.8], [0.5, 0, 0.1]],
   street: [[-0.5, 0, 1.0], [0.6, 0, 0.3]],
+  // the story mode's places outside (25 Dec 2026): on their marks
+  rec: [[-2.6, 0, 2.4], [-3.6, 0, 1.6]],
 };
 
 /** Where he walks up from in each set (points, then his spot): none = he is already there. */
