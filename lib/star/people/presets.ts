@@ -458,7 +458,7 @@ export function presetLook(preset: PeoplePreset, id: string, role: PersonRole, o
   const age = opts.age ?? (exact ? preset.age : Math.round(preset.age + (unit(id, "age") - 0.5) * 6));
   const aged = ageLook(exact ? preset.id : id, age);
   const grey = opts.age !== undefined && !known ? greyAt(id, aged) : known ? known.grey : exact ? preset.grey : Math.min(1, Math.max(0, preset.grey + (unit(id, "grey") - 0.5) * (preset.grey > 0 ? 0.24 : 0.06)));
-  const hairColour = mixHex(MANAGER_HAIR_COLOURS[hairId], "#cbc4b9", grey);
+  const hairColour = mixHex(MANAGER_HAIR_COLOURS[hairId], "#c9c9c9", grey);
 
   // the haircut: the preset's, with stubble now and then on a clean face (never on a known manager)
   const cut: HairCut = { ...CUTS[preset.cut] };

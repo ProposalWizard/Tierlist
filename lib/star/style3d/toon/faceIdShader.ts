@@ -196,11 +196,16 @@ export const FI_CANVAS = /* glsl */ `
   skin = max(skin * (1.0 - fiKill * step(0.5, hairM)), fiCan);
 `;
 
+/** How far round the face may be drawn, by the way the skin looks (its own z: 1 forwards, -1 backwards): none … all. */
+export const FACE_PAINT_BACK = [-0.55, -0.15] as const;
+
 /** Where the old moving face was: marks, facial hair, eyes, brows, mouth. */
 export const FI_DRAW = /* glsl */ `
 #ifdef TOON_BEARD
-  if (vBeard.x > 50.0) fiFront = 1.0;
+  if (vBeard.x > 50.0) fiFront = 1.0; else
 #endif
+  // nothing of the face is drawn on what looks backwards: a slim neck's back is far enough forward to have caught the open mouth of a shout
+  fiFront *= smoothstep(${FACE_PAINT_BACK[0].toFixed(2)}, ${FACE_PAINT_BACK[1].toFixed(2)}, vRestN.z);
   {
     // SKIN IS NOT ONE COLOUR: warmer and redder at the ears, the nose and the cheeks, a little cooler round the jaw; and it
     // lies in shade wherever something stands over it: under the hairline, under the jaw, down in the collar
