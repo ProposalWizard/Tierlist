@@ -94,14 +94,14 @@ Rule read in `lib/star/ballonDor.ts`: a major trophy that season means the leagu
 > I haven't found the one.
 > Which real keeper have you seen do that?
 
-## 11. Every free kick was a goal
+## 11. Three in four free kicks went in
 > Three out of four free kicks went in, in my football game.
 > Day {DAY} of building it.
 > In the Premier League it's about four in a hundred. Ward-Prowse is the best there is, and he's on twelve.
 > The keeper just stood there. He'd stand behind his own wall, same side, and watch it go in the other side.
 > So now he covers the side the wall doesn't, and he can't see it until it's come over the top of them.
-> And the wall jumps, most of the time. About one in seven they stay down, so going under it is a gamble.
-> So it's sixteen in a hundred now, and twenty-five if you're a specialist. Still easier than real life, but I want people to score them.
+> And the wall doesn't always jump, so going under it is a gamble.
+> So it's sixteen in a hundred now. Still easier than real life, but I want people to score them.
 > Who's the best free kick taker you've ever seen?
 Measured on 25 Dec with the game's own free kick test (100 kicks each). Measure it again before recording.
 
