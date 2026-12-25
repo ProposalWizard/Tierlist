@@ -1,8 +1,8 @@
 {
  "id": "arc-the-shirt-swap",
- "title": "The shirt",
+ "title": "It's in the wash",
  "owner": "rival",
- "summary": "After a hard game their centre half asks for your shirt. A season on, you find out where it went.",
+ "summary": "You swapped shirts with {rival.name} on a school field when you were both thirteen. He's stood by your car with his hood up. He'd like to know if you've still got his. He's not bothered. He was only passing.",
  "size": "small",
  "about": {
   "who": [
@@ -36,28 +36,27 @@
  "ends": [
   {
    "id": "the-lad",
-   "title": "His lad",
-   "text": "His lad wore your shirt to the game, down to his knees."
+   "title": "One arm",
+   "text": "It's on his wall, with a light on it. {if !arc.deep=='told'}He stands in front of where the arm was.{/if}{if arc.deep=='told'}Everybody asks him about the arm.{/if} {if arc.path=='swap'}You do your windows with yours now. The dog's had the best bit.{/if}{if arc.path=='gave'}You've had to buy a cloth.{/if}"
   },
   {
    "id": "no-swap",
-   "title": "No swap",
-   "text": "You wouldn't swap. His lad wears a ball boy's shirt instead."
+   "title": "The gap",
+   "text": "There's still a gap on his wall, with a light on. He tells people that one's away being cleaned."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "shs-1",
-   "title": "Swap?",
-   "stage": "screen",
-   "gameScreen": "match",
+   "title": "He's not here",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-shs-1",
-    "title": "Swap?",
+    "title": "He's not here",
     "category": "rivals",
-    "place": "stadium:pitch",
+    "place": "stadium:car-park",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -69,8 +68,8 @@
      ]
     },
     "setup": [
-     "Full time. {rival.name} has kicked you for ninety minutes. Now he's walking over holding his shirt out.",
-     "{if mem(rival,'squared-up-in-the-tunnel')}He's the one from the tunnel. He hasn't forgotten, and nor have you.{/if}"
+     "You come out after the game, and there's a man stood by your car with his hood up. It's {rival.short}. He's not here, he says.",
+     "{if mem(rival,'squared-up-in-the-tunnel')}The last time he was this close to you it took two stewards.{/if}"
     ],
     "talk": {
      "start": "w1",
@@ -78,32 +77,133 @@
       "w1": {
        "who": "rival",
        "say": [
-        "\"Shirt? It's for my lad. He thinks you're good. I've told him you're not.\""
+        "\"You know that shirt?\" he says. \"When we were thirteen. On the school field. You've still got it, have you?\""
        ],
        "replies": [
         {
-         "id": "no",
-         "label": "\"After all that? No.\"",
-         "tone": "fiery",
-         "end": "no"
+         "id": "wash",
+         "label": "\"Yeah. It's in the wash.\"",
+         "tone": "lie",
+         "goto": "w2"
         },
         {
-         "id": "swap",
-         "label": "Swap shirts.",
-         "tone": "kind",
-         "end": "swap"
+         "id": "windows",
+         "label": "\"I do the windows with it.\"",
+         "tone": "honest",
+         "goto": "w3"
         },
         {
-         "id": "sign",
-         "label": "\"I'll sign it for him and all.\"",
+         "id": "what",
+         "label": "\"What shirt?\"",
+         "tone": "cold",
+         "goto": "w6"
+        }
+       ]
+      },
+      "w2": {
+       "who": "rival",
+       "say": [
+        "\"What, since we were thirteen?\" he says.",
+        "\"There's some people coming to film my house,\" he says. \"I've got a wall. I've said I've got every shirt I ever had on.\" He's bending your wiper. \"I'm one short.\""
+       ],
+       "replies": [
+        {
+         "id": "mine",
+         "label": "\"Where's mine, then?\"",
+         "tone": "calm",
+         "goto": "w5"
+        },
+        {
+         "id": "have",
+         "label": "\"Go on, then. Have it back.\"",
          "tone": "kind",
          "end": "signed"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
+         "id": "shame",
+         "label": "\"That's a shame.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "w3": {
+       "who": "rival",
+       "say": [
+        "\"The windows?\" His hood's come down. He gets it back up. \"Well, it'll be clean, then,\" he says.",
+        "\"There's some people coming to film my house,\" he says. \"I've got a wall. I've said I've got every shirt I ever had on.\" He's bending your wiper. \"I'm one short.\""
+       ],
+       "replies": [
+        {
+         "id": "mine",
+         "label": "\"Where's mine, then?\"",
+         "tone": "calm",
+         "goto": "w5"
+        },
+        {
+         "id": "have",
+         "label": "\"Go on, then. Have it back.\"",
+         "tone": "kind",
+         "end": "signed"
+        },
+        {
+         "id": "shame",
+         "label": "\"That's a shame.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "w6": {
+       "who": "rival",
+       "say": [
+        "\"It had a six on it,\" he says. \"My mum did the six.\"",
+        "\"There's some people coming to film my house,\" he says. \"I've got a wall. I've said I've got every shirt I ever had on.\" He's bending your wiper. \"I'm one short.\""
+       ],
+       "replies": [
+        {
+         "id": "mine",
+         "label": "\"Where's mine, then?\"",
+         "tone": "calm",
+         "goto": "w5"
+        },
+        {
+         "id": "have",
+         "label": "\"Go on, then. Have it back.\"",
+         "tone": "kind",
+         "end": "signed"
+        },
+        {
+         "id": "shame",
+         "label": "\"That's a shame.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "w5": {
+       "who": "rival",
+       "say": [
+        "\"Oh, I've got yours,\" he says. \"It's in a case. It's got a light on it.\" There's dog hair all up his sleeves."
+       ],
+       "replies": [
+        {
+         "id": "swap",
+         "label": "\"Swap you, then.\"",
+         "tone": "calm",
          "end": "swap"
+        },
+        {
+         "id": "hair",
+         "label": "\"Is that dog hair?\"",
+         "tone": "confident",
+         "end": "hair"
+        },
+        {
+         "id": "leave",
+         "label": "\"Leave it in its case, then.\"",
+         "tone": "cold",
+         "end": "no"
         }
        ]
       }
@@ -111,7 +211,7 @@
      "ends": {
       "swap": [
        {
-        "text": "You swap. His is wet through and smells of Deep Heat. Yours goes in his bag.",
+        "text": "\"Yeah, all right,\" he says. He goes off past the stewards with his hood up. He says hello to both of them.",
         "npc": [
          {
           "slot": "rival",
@@ -135,44 +235,43 @@
       ],
       "signed": [
        {
-        "text": "You borrow a pen off a steward and write his lad's name on it. He reads it twice and nods.",
+        "text": "\"I'm not bothered,\" he says. \"Only if you find it.\" He's got his number written down for you, on a bit of card.",
         "npc": [
          {
           "slot": "rival",
-          "bond": 8,
+          "bond": 7,
+          "respect": 2,
           "grudge": -4
          }
         ],
         "remember": [
          {
           "slot": "rival",
-          "tag": "signed-a-shirt-for-my-lad",
+          "tag": "gave-me-my-shirt-back",
           "strength": 2
          }
         ],
         "arc": {
          "set": {
-          "path": "signed"
+          "path": "gave"
          }
         }
        }
       ],
       "no": [
        {
-        "text": "He shrugs and gives his shirt to a ball boy. Somebody films it.",
-        "effects": {
-         "reputation": -1
-        },
+        "text": "\"No, yeah. It's not important,\" he says. He goes off with his hood up. Then he comes back. \"You'd know it if you saw it,\" he says.",
         "npc": [
          {
           "slot": "rival",
-          "grudge": 6
+          "bond": -3,
+          "grudge": 5
          }
         ],
         "remember": [
          {
           "slot": "rival",
-          "tag": "wouldnt-swap-shirts",
+          "tag": "wouldnt-give-me-my-shirt",
           "strength": 2
          }
         ],
@@ -182,6 +281,23 @@
          }
         }
        }
+      ],
+      "hair": [
+       {
+        "text": "\"Where?\" he says. He puts both arms behind his back. \"I'll swap you,\" he says.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 3,
+          "grudge": -1
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "swap"
+         }
+        }
+       }
       ]
      }
     },
@@ -194,24 +310,24 @@
      }
     ]
    },
-   "hint": "Their centre half wants your shirt"
+   "hint": "There's somebody by your car"
   },
   {
    "id": "shs-1d-deep",
-   "title": "The return game",
+   "title": "Just passing",
    "stage": "3d",
    "after": {
     "beat": "shs-1",
     "weeks": [
-     6,
-     20
+     2,
+     5
     ]
    },
    "event": {
     "id": "arc-shs-1d-deep",
-    "title": "The return game",
+    "title": "Just passing",
     "category": "rivals",
-    "place": "ground:pitch",
+    "place": "home:door",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -219,99 +335,209 @@
     "speaker": "rival",
     "trigger": {
      "when": [
-      "walkout"
+      "home:evening"
      ]
     },
     "setup": [
-     "The return game. In the warm-up their centre half jogs over with a carrier bag. Inside is your shirt from the first game, washed and folded. {if arc.path=='no'}You didn't swap. He's got one of yours from somewhere.{/if}"
+     "{if arc.path=='swap'}{rival.short}'s on your step with his hood up and a carrier bag. You've got yours behind the door. You swap.{/if}",
+     "{if arc.path=='gave'}{rival.short}'s on your step with his hood up. He was only passing, he says. You give him his shirt.{/if}",
+     "{if arc.path=='no'}{rival.short}'s in your flower bed with his hood up. He's got his nose on your kitchen window. It's a very clean window.{/if}"
     ],
     "talk": {
-     "start": "a",
+     "start": {
+      "if": "arc.path=='no'",
+      "then": "n",
+      "else": "a"
+     },
      "nodes": {
       "a": {
        "who": "rival",
        "say": [
-        "\"My lad wants it signed. To him. His name's Kai. Don't tell the lads.\""
+        "{if arc.path=='swap'}You look in yours, and he looks in his. His has only got the one arm. Yours has been chewed up one side. \"You've kept it nice,\" he says.{/if}{if arc.path=='gave'}He holds it up. \"There's an arm gone,\" he says.{/if}"
        ],
        "replies": [
         {
-         "id": "sign",
-         "label": "Sign it: To Kai.",
-         "tone": "kind",
-         "end": "sign"
+         "id": "bite",
+         "label": "\"Is that a bite?\"",
+         "tone": "honest",
+         "requires": [
+          "arc.path=='swap'"
+         ],
+         "end": "bite"
         },
         {
-         "id": "deal",
-         "label": "\"If you stop kicking me.\"",
+         "id": "bath",
+         "label": "\"The arm does the bathroom.\"",
+         "tone": "honest",
+         "requires": [
+          "arc.path=='gave'"
+         ],
+         "end": "bath"
+        },
+        {
+         "id": "never",
+         "label": "\"It only ever had one.\"",
+         "tone": "lie",
+         "end": "never"
+        },
+        {
+         "id": "front",
+         "label": "\"Well, stand in front of it.\"",
          "tone": "confident",
-         "end": "deal"
+         "end": "front"
+        }
+       ]
+      },
+      "n": {
+       "who": "rival",
+       "say": [
+        "\"That's it, there,\" he says, through the glass. \"By the taps. That's my six.\""
+       ],
+       "replies": [
+        {
+         "id": "cloth",
+         "label": "\"That's a cloth.\"",
+         "tone": "lie",
+         "end": "cloth"
         },
         {
-         "id": "no",
-         "label": "\"Not before a game.\"",
-         "tone": "cold",
-         "end": "no"
+         "id": "take",
+         "label": "Pass it out to him.",
+         "tone": "kind",
+         "end": "take"
+        },
+        {
+         "id": "bed",
+         "label": "\"Are you in my flower bed?\"",
+         "tone": "fiery",
+         "end": "bed"
         }
        ]
       }
      },
      "ends": {
-      "sign": [
+      "bite": [
        {
-        "text": "He puts it back in the bag like it's made of glass.",
+        "text": "\"That's from the washing machine,\" he says. There's a very big dog looking out of his car.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "bite"
+         }
+        }
+       }
+      ],
+      "bath": [
+       {
+        "text": "\"Right,\" he says. He has a think about it. \"Can I have that as well?\"",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "bath"
+         }
+        }
+       }
+      ],
+      "never": [
+       {
+        "text": "\"It had two,\" he says. \"I had two arms.\" He's folding it up very small.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -1,
+          "grudge": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "never"
+         }
+        }
+       }
+      ],
+      "front": [
+       {
+        "text": "He has a go at it, in your hall mirror. \"What if I turn round?\" he says.",
         "npc": [
          {
           "slot": "rival",
           "bond": 5
          }
         ],
-        "remember": [
-         {
-          "slot": "rival",
-          "tag": "signed-it-for-kai",
-          "strength": 2
-         }
-        ],
         "arc": {
          "set": {
-          "deep": "sign"
+          "deep": "front"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
-      "deal": [
+      "cloth": [
        {
-        "text": "\"No chance,\" he says, and kicks you in the first minute.",
+        "text": "\"It's got my name in it,\" he says. You do the blind.",
         "npc": [
          {
           "slot": "rival",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "deep": "deal"
-         }
-        },
-        "cutscene": "cs-drive-past"
-       }
-      ],
-      "no": [
-       {
-        "text": "He takes the bag back.",
-        "npc": [
-         {
-          "slot": "rival",
+          "bond": -2,
           "grudge": 3
          }
         ],
         "arc": {
          "set": {
-          "deep": "no"
+          "deep": "cloth"
          }
-        },
-        "cutscene": "cs-park-walk"
+        }
+       }
+      ],
+      "take": [
+       {
+        "text": "\"It's wet,\" he says. He puts it up his jumper anyway.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 6,
+          "grudge": -3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "gave-me-my-shirt-back",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "gave",
+          "deep": "take"
+         }
+        }
+       }
+      ],
+      "bed": [
+       {
+        "text": "He looks down. \"No,\" he says. He gets out of it.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -2,
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "bed"
+         }
+        }
        }
       ]
      }
@@ -325,50 +551,120 @@
      }
     ]
    },
-   "hint": "Their centre half has something for you"
+   "hint": "He's outside your house"
   },
   {
    "id": "shs-2",
-   "title": "The lad",
-   "stage": "3d",
+   "title": "His wall",
+   "stage": "phone",
    "after": {
-    "beat": "shs-1",
-    "seasons": [
-     1,
-     1
+    "beat": "shs-1d-deep",
+    "weeks": [
+     4,
+     10
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-shs-2",
-    "title": "The lad",
+    "title": "His wall",
     "category": "rivals",
-    "place": "stadium:tunnel",
+    "place": "home:sofa",
     "size": "small",
     "rarity": "callback",
-    "template": "talk-scene",
-    "screen": "card",
+    "template": "text-thread",
+    "screen": "telltale",
     "speaker": "rival",
     "trigger": {
      "when": [
-      "walkout"
+      "home:evening"
      ]
     },
     "setup": [
-     "A season on. You're walking out against {rival.short}'s team. One of the mascots is a boy of about eight.",
-     "{if !arc.path=='no'}He's wearing your shirt from last season. It comes down to his knees.{/if}",
-     "{if arc.path=='no'}He's holding a ball boy's shirt with his dad's number on it.{/if}",
-     "{if arc.deep=='sign'}He still mentions Kai's shirt, gruffly, every time.{/if}"
+     "{if arc.path=='no'}{rival.short}'s on the telly, showing a woman his wall of shirts. There's a gap in it, with a little light over the gap. \"That one's away being cleaned,\" he says. Your phone goes.{/if}",
+     "{if !arc.path=='no'}{rival.short}'s on the telly, showing a woman his wall of shirts. \"This one's never left the house,\" he says. He's stood very close to it. He's got his arm where the arm was. Your phone goes.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "nod",
-      "label": "Nod at his dad.",
-      "tone": "calm",
-      "outcomes": [
+      "slot": "rival",
+      "pick": "rival"
+     }
+    ],
+    "talk": {
+     "start": "d",
+     "nodes": {
+      "d": {
+       "who": "rival",
+       "say": [
+        "\"dont\""
+       ],
+       "replies": [
+        {
+         "id": "lovely",
+         "label": "\"It's come up lovely.\"",
+         "tone": "kind",
+         "requires": [
+          "!arc.path=='no'"
+         ],
+         "end": "lovely"
+        },
+        {
+         "id": "arm",
+         "label": "\"Where's the other arm?\"",
+         "tone": "confident",
+         "requires": [
+          "!arc.path=='no'"
+         ],
+         "end": "arm"
+        },
+        {
+         "id": "found",
+         "label": "\"I think I've found it.\"",
+         "tone": "kind",
+         "requires": [
+          "arc.path=='no'"
+         ],
+         "end": "found"
+        },
+        {
+         "id": "wash",
+         "label": "\"It's in the wash.\"",
+         "tone": "confident",
+         "requires": [
+          "arc.path=='no'"
+         ],
+         "end": "wash"
+        },
+        {
+         "id": "tell",
+         "label": "Post a picture of your windows.",
+         "tone": "reckless",
+         "end": "tell"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "lovely": [
        {
-        "if": "!arc.path=='no'",
-        "text": "{rival.short} nods back and pulls his gloves on.",
+        "text": "\"mum says it smells of windows\" he puts.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 5,
+          "grudge": -2
+         }
+        ],
+        "arc": {
+         "end": "the-lad"
+        }
+       }
+      ],
+      "arm": [
+       {
+        "text": "\"DONT\" he puts.",
         "npc": [
          {
           "slot": "rival",
@@ -378,51 +674,96 @@
         "arc": {
          "end": "the-lad"
         }
-       },
+       }
+      ],
+      "found": [
        {
-        "text": "{rival.short} looks at you and then at his lad's shirt and doesn't nod back.",
+        "text": "\"no its fine\" he puts. \"she counted them\"",
         "npc": [
          {
           "slot": "rival",
-          "grudge": 2
+          "bond": -2
          }
         ],
         "arc": {
          "end": "no-swap"
         }
        }
-      ]
-     },
-     {
-      "id": "hand",
-      "label": "Hold the lad's hand out.",
-      "tone": "kind",
-      "outcomes": [
+      ],
+      "wash": [
        {
-        "text": "He walks out holding your hand, not his dad's. {rival.short} kicks you hard in the first minute and laughs about it at full time.",
+        "text": "\"funny\" he puts. \"my mum did that six\"",
         "npc": [
          {
           "slot": "rival",
-          "bond": 6,
-          "grudge": -2
+          "bond": -3,
+          "grudge": 4
          }
         ],
         "arc": {
+         "end": "no-swap"
+        }
+       }
+      ],
+      "tell": [
+       {
+        "if": "!arc.path=='no'",
+        "text": "There's an arm on the sill. Everybody's seen it by ten o'clock. \"right\" he puts.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -4,
+          "grudge": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "showed-everybody-the-windows",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "told"
+         },
          "end": "the-lad"
+        }
+       },
+       {
+        "text": "There's a six on the sill. Everybody's seen it by ten o'clock. \"right\" he puts.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -4,
+          "grudge": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "showed-everybody-the-windows",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "told"
+         },
+         "end": "no-swap"
         }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "rival",
-      "pick": "rival"
-     }
-    ]
+    }
    },
-   "hint": "A season on, you play them again"
+   "hint": "He's on the telly"
   }
  ]
 }

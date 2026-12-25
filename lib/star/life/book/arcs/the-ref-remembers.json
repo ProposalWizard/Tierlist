@@ -1,8 +1,8 @@
 {
  "id": "arc-the-ref-remembers",
- "title": "He remembers",
+ "title": "You've not seen a whistle?",
  "owner": "referee",
- "summary": "The referee who has your name in his head is doing your game again. Whatever happened between you last time, he hasn't forgotten. A season on, he's doing his last one.",
+ "summary": "Both teams are lined up in the tunnel, and the referee's going through his pockets. He's been through them all twice. He'd like to know if you've seen a whistle about. He's not lost one. He's only asking.",
  "size": "small",
  "about": {
   "who": [
@@ -35,27 +35,27 @@
  "ends": [
   {
    "id": "shook-hands",
-   "title": "Shook hands",
-   "text": "The referee who had your name in his head shook your hand on his last day."
+   "title": "Have you got your number?",
+   "text": "He rings you up now and then. He's lost your number, he says, and could you give him it."
   },
   {
    "id": "arms-folded",
-   "title": "Arms folded",
-   "text": "You kept your arms folded at the referee's last game. There's a photo."
+   "title": "A card",
+   "text": "He sent you a card, after. It was a yellow one."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "rrm-1",
-   "title": "The coin toss",
+   "title": "Just generally",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-rrm-1",
-    "title": "The coin toss",
+    "title": "Just generally",
     "category": "rivals",
-    "place": "stadium:pitch",
+    "place": "stadium:tunnel",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -67,12 +67,8 @@
      ]
     },
     "setup": [
-     "{referee.name} is doing your game. At the coin toss he looks at you a second longer than he looks at anyone else.",
-     "{if mem(referee,'called-me-a-cheat')}Last time you called him a cheat in the tunnel.{/if}",
-     "{if mem(referee,'signed-my-lads-shirt')}His lad has your signed shirt on his bedroom wall. He told the linesman, who told your full back.{/if}",
-     "{if mem(referee,'gave-me-a-fair-hearing')}Last time you heard him out without shouting. He nods at you, just the once.{/if}",
-     "{if mem(referee,'gave-me-a-fair-hearing')}Last time he heard you out, and he was fair.{/if}",
-     "{if mem(referee,'signed-my-lads-shirt')}You signed his son's shirt once.{/if}"
+     "Both teams are lined up in the tunnel. {referee.short}'s going through his pockets. He's been through them all twice.",
+     "{if mem(referee,'called-me-a-cheat')}He's asked everybody else first.{/if}{if mem(referee,'gave-me-a-fair-hearing')} His mum's told him to ask you.{/if}"
     ],
     "talk": {
      "start": "r1",
@@ -80,25 +76,25 @@
       "r1": {
        "who": "referee",
        "say": [
-        "\"Afternoon. I'll be watching the arms at corners. Yours included. Clear?\""
+        "\"You've not seen a whistle about, have you?\" he says. He says it very quietly. \"Not mine. Just generally.\""
        ],
        "replies": [
         {
-         "id": "clear",
-         "label": "\"Clear.\"",
-         "tone": "calm",
-         "end": "clear"
+         "id": "find",
+         "label": "Go and find him one.",
+         "tone": "kind",
+         "end": "find"
         },
         {
-         "id": "fair",
-         "label": "\"Just be fair, ref.\"",
+         "id": "shout",
+         "label": "\"Can you not just shout?\"",
          "tone": "confident",
          "goto": "r2"
         },
         {
-         "id": "cheek",
-         "label": "\"Watch theirs and all.\"",
-         "tone": "fiery",
+         "id": "lost",
+         "label": "\"Have you LOST your whistle?\"",
+         "tone": "reckless",
          "end": "cheek"
         },
         {
@@ -112,14 +108,20 @@
       "r2": {
        "who": "referee",
        "say": [
-        "\"I'm always fair. You'll get what you earn.\""
+        "\"Shout what?\" he says."
        ],
        "replies": [
         {
-         "id": "clear",
-         "label": "\"Fair enough.\"",
+         "id": "peep",
+         "label": "\"Peep.\"",
+         "tone": "confident",
+         "end": "peep"
+        },
+        {
+         "id": "stop",
+         "label": "\"I dunno. Stop.\"",
          "tone": "calm",
-         "end": "clear"
+         "end": "stop"
         }
        ]
       }
@@ -127,12 +129,11 @@
      "ends": {
       "clear": [
        {
-        "text": "He gives you two free kicks you'd have argued about any other week. In the seventy-ninth minute he books you for a shirt pull you did do.",
+        "text": "He gets one off a steward in the end. It's orange, and it's got a compass on the back.",
         "npc": [
          {
           "slot": "referee",
-          "respect": 4,
-          "grudge": -2
+          "respect": 1
          }
         ],
         "arc": {
@@ -144,26 +145,90 @@
       ],
       "cheek": [
        {
-        "text": "He writes something on his card before the game's even started. Every fifty-fifty goes their way for half an hour.",
+        "text": "\"No,\" he says. Both teams have turned round. Somebody at the back does a peep.",
         "effects": {
          "boss": -1
         },
         "npc": [
          {
           "slot": "referee",
-          "grudge": 8
+          "grudge": 6
          }
         ],
         "remember": [
          {
           "slot": "referee",
-          "tag": "gave-me-cheek-at-the-toss",
+          "tag": "told-everybody-about-the-whistle",
           "strength": 2
          }
         ],
         "arc": {
          "set": {
           "path": "cheek"
+         }
+        }
+       }
+      ],
+      "find": [
+       {
+        "text": "There's one on a nail in the kit room, so you run and get him that. He gives it a blow, in the tunnel. You can't hear a thing. There's a dog going mad in the main stand.",
+        "effects": {
+         "energy": -3
+        },
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 6,
+          "respect": 2,
+          "grudge": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "referee",
+          "tag": "got-me-a-whistle",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "dog"
+         }
+        }
+       }
+      ],
+      "peep": [
+       {
+        "text": "\"Peep,\" he says, to see. It's not very loud. \"PEEP.\" Both teams walk out.",
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 4,
+          "respect": 2,
+          "grudge": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "shout"
+         }
+        }
+       }
+      ],
+      "stop": [
+       {
+        "text": "\"Stop,\" he says, to see. Both teams stop. They weren't doing anything.",
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 4,
+          "respect": 2,
+          "grudge": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "shout"
          }
         }
        }
@@ -179,7 +244,7 @@
      }
     ]
    },
-   "hint": "The referee is doing your game again"
+   "hint": "The referee's going through his pockets"
   },
   {
    "id": "rrm-1d-deep",
@@ -188,7 +253,7 @@
    "after": {
     "beat": "rrm-1",
     "weeks": [
-     1,
+     2,
      6
     ]
    },
@@ -196,7 +261,7 @@
     "id": "arc-rrm-1d-deep",
     "title": "The car park",
     "category": "rivals",
-    "place": "ground:car-park",
+    "place": "stadium:car-park",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -208,52 +273,87 @@
      ]
     },
     "setup": [
-     "After the game. {referee.name} is in the officials' car park, struggling with a flat tyre in the rain, in his good suit."
+     "{if arc.path=='dog'}There's three dogs sat round {referee.short}'s car. He's in it, with the window down an inch.{/if}",
+     "{if !arc.path=='dog'}Everybody's gone home. {referee.short}'s in the car park on his own, going through his pockets.{/if}"
     ],
     "talk": {
-     "start": "a",
+     "start": {
+      "if": "arc.path=='dog'",
+      "then": "a",
+      "else": "k"
+     },
      "nodes": {
       "a": {
        "who": "referee",
        "say": [
-        "He sees you. He goes back to the tyre."
+        "\"That whistle doesn't work,\" he says, through the gap. \"I've been blowing it for help.\""
        ],
        "replies": [
         {
-         "id": "help",
-         "label": "Change it for him.",
+         "id": "give",
+         "label": "\"Give it here.\"",
          "tone": "kind",
-         "end": "help"
+         "end": "give"
         },
         {
-         "id": "ring",
-         "label": "Ring the club for someone to help.",
-         "tone": "calm",
-         "end": "ring"
+         "id": "stop",
+         "label": "\"Well, stop blowing it.\"",
+         "tone": "honest",
+         "end": "stop"
         },
         {
-         "id": "drive",
-         "label": "Drive past.",
+         "id": "night",
+         "label": "\"Night, ref.\"",
          "tone": "cold",
-         "end": "drive"
+         "end": "night"
+        }
+       ]
+      },
+      "k": {
+       "who": "referee",
+       "say": [
+        "\"You've not seen any car keys about, have you?\" he says. \"Not mine. Just generally.\""
+       ],
+       "replies": [
+        {
+         "id": "look",
+         "label": "Help him look.",
+         "tone": "kind",
+         "end": "look"
+        },
+        {
+         "id": "door",
+         "label": "\"Have you tried the door?\"",
+         "tone": "calm",
+         "end": "door"
+        },
+        {
+         "id": "bye",
+         "label": "\"Night, ref.\"",
+         "tone": "cold",
+         "end": "bye"
         }
        ]
       }
      },
      "ends": {
-      "help": [
+      "give": [
        {
-        "text": "Twenty minutes in the rain. He says thank you twice and means the second one.",
+        "text": "You blow it, and you walk off, and they all come with you. You get as far as the roundabout. One of them gets in your car.",
+        "effects": {
+         "energy": -6
+        },
         "npc": [
          {
           "slot": "referee",
-          "bond": 6
+          "bond": 7,
+          "respect": 2
          }
         ],
         "remember": [
          {
           "slot": "referee",
-          "tag": "changed-my-tyre",
+          "tag": "got-the-dogs-off-me",
           "strength": 2
          }
         ],
@@ -261,13 +361,12 @@
          "set": {
           "deep": "help"
          }
-        },
-        "cutscene": "cs-physio-room"
+        }
        }
       ],
-      "ring": [
+      "stop": [
        {
-        "text": "A steward comes. He nods at you through the window.",
+        "text": "\"Well, how will anybody hear me?\" he says. There's another one coming over the road.",
         "npc": [
          {
           "slot": "referee",
@@ -276,21 +375,84 @@
         ],
         "arc": {
          "set": {
-          "deep": "ring"
+          "deep": "told"
          }
-        },
-        "cutscene": "cs-car-park"
+        }
        }
       ],
-      "drive": [
+      "night": [
        {
-        "text": "You let it go, and get on with your day.",
+        "text": "He gives it another go. That's five.",
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": -2
+         }
+        ],
         "arc": {
          "set": {
           "deep": "drive"
          }
+        }
+       }
+      ],
+      "look": [
+       {
+        "text": "You do the whole pitch with the light on your phone, the pair of you. They're in the car door.",
+        "effects": {
+         "energy": -6
         },
-        "cutscene": "cs-drive-past"
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 7,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "referee",
+          "tag": "looked-for-my-keys",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "help"
+         }
+        }
+       }
+      ],
+      "door": [
+       {
+        "text": "He has a go of the door. It opens. \"Somebody's been in,\" he says.",
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "told"
+         }
+        }
+       }
+      ],
+      "bye": [
+       {
+        "text": "You can see him in your mirror. He's going through a hedge.",
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "drive"
+         }
+        }
        }
       ]
      }
@@ -304,29 +466,29 @@
      }
     ]
    },
-   "hint": "The referee is in the car park after"
+   "hint": "The referee's still here"
   },
   {
    "id": "rrm-2",
-   "title": "His last game",
+   "title": "Don't say anything",
    "stage": "3d",
    "after": {
-    "beat": "rrm-1",
-    "seasons": [
-     1,
-     1
+    "beat": "rrm-1d-deep",
+    "weeks": [
+     5,
+     14
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-rrm-2",
-    "title": "His last game",
+    "title": "Don't say anything",
     "category": "rivals",
     "place": "stadium:tunnel",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "referee",
     "trigger": {
      "when": [
@@ -334,23 +496,56 @@
      ]
     },
     "setup": [
-     "A season on. It's {referee.short}'s last game before he retires. Both teams are meant to clap him out.",
-     "{if arc.path=='cheek'}He sees you in the line and his face doesn't move.{/if}",
-     "{if arc.deep=='help'}He hasn't forgotten the tyre in the rain.{/if}"
+     "Both teams are lined up in the tunnel. It's {referee.short} again. He's going through his pockets.",
+     "{if arc.path=='dog'}There's a dog sat next to him.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "clap",
-      "label": "Clap him out with the rest.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "referee",
+      "pick": "referee"
+     }
+    ],
+    "talk": {
+     "start": "q",
+     "nodes": {
+      "q": {
+       "who": "referee",
+       "say": [
+        "\"Right, don't say anything,\" he says. \"It's the ball.\" It's under his arm."
+       ],
+       "replies": [
+        {
+         "id": "arm",
+         "label": "\"It's under your arm.\"",
+         "tone": "kind",
+         "end": "arm"
+        },
+        {
+         "id": "whose",
+         "label": "\"Whose ball?\"",
+         "tone": "confident",
+         "end": "whose"
+        },
+        {
+         "id": "let",
+         "label": "Let him look.",
+         "tone": "reckless",
+         "end": "let"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "arm": [
        {
-        "text": "You clap. At full time he finds you in the tunnel and shakes your hand, which he's never done with anyone.",
+        "text": "He has a look. \"Yeah, I know,\" he says.",
         "npc": [
          {
           "slot": "referee",
-          "respect": 4,
           "bond": 6,
+          "respect": 2,
           "grudge": -6
          }
         ],
@@ -358,21 +553,34 @@
          "end": "shook-hands"
         }
        }
-      ]
-     },
-     {
-      "id": "arms",
-      "label": "Keep your arms folded.",
-      "tone": "cold",
-      "outcomes": [
+      ],
+      "whose": [
        {
-        "text": "The cameras get it. A paper runs a picture of you with your arms folded and him walking past.",
+        "text": "\"Not mine,\" he says. \"Just generally.\" One of the mascots is asking him if he wants a hand.",
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 4,
+          "respect": 1,
+          "grudge": -3
+         }
+        ],
+        "arc": {
+         "end": "shook-hands"
+        }
+       }
+      ],
+      "let": [
+       {
+        "text": "He does his top pocket. He does his back pocket. He does the one with the cards in twice. Both teams have stopped talking.",
         "effects": {
-         "reputation": -2
+         "reputation": -2,
+         "team": 2
         },
         "npc": [
          {
           "slot": "referee",
+          "bond": -4,
           "grudge": 4
          }
         ],
@@ -382,16 +590,9 @@
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "referee",
-      "pick": "referee"
-     }
-    ]
+    }
    },
-   "hint": "A season on, the referee's last game"
+   "hint": "It's the same referee again"
   }
  ]
 }
