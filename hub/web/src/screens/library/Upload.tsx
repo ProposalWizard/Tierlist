@@ -72,12 +72,12 @@ function One({ r, v, n, videos, about, nag, fixed, set, type, remove, split }: {
           </div>
         ) : (
           <>
-            <div className={cx(css.goes, fresh && css.makes)}>
+            <div className={css.goes}>
               <span className="dim">{fresh ? `This makes a new ${fresh.kind === "static" ? "static" : "video"}` : "This goes on"}</span>
               {fresh ? <div className={css.fresh}>{fresh.num && <b className="nums">{three(fresh.num)}</b>}<Input data-first={!fresh.title || undefined} aria-label="Title of the new video" placeholder="Title" value={fresh.title} maxLength={200} bad={nag && !fresh.title.trim()} onValue={(title) => type({ fresh: { ...fresh, title } })} />{!r.pics && <KindPick aria-label="Format" value={fresh.kind} onValue={(k) => k && k !== "static" && type({ fresh: { ...freshOf(r, videos, k), title: fresh.title } })} />}</div> : <b className={css.video}>{v!.code} {v!.title}</b>}
               <Button small onClick={() => setChoosing(true)}>Change</Button>
             </div>
-            {!fresh && <p className={css.vers}>It will be version {n}.</p>}<p className="dim s">{facts}</p>
+            {!fresh && <p>It will be version {n}.</p>}<p className="dim s">{facts}</p>
             {about.lines.map((x) => <p key={x} className={css.worry}><TriangleAlert aria-hidden />{x}</p>)}
             {(n > 1 || r.note) && <Input className={css.note} data-first={fixed || undefined} aria-label="What changed" placeholder="What changed? (if you like)" value={r.note} maxLength={1000} onValue={(note) => type({ note })} />}
           </>
