@@ -12,18 +12,20 @@ This is the plan in force (RUL-KIB-022). It replaces the framing in `DEVLOGS.md`
    No link to the live game before the last episode.
 6. Shorts come from the same build as the latest episode, never ahead of it.
 
+What each build can show, and what to block (real player photos): `DEVLOG-BUILDS.md`.
+
 ## The ten (PROPOSED, Harry has not approved the list)
 | # | The game in this episode | Main patch notes | Build |
 |---|---|---|---|
 | 1 | Dots. A keeper learns to dive. There is no other team | before 0.1 | 22 and 24 July, both run |
 | 2 | A real match: another team, passes, runs | before 0.1 | 19 August, run |
-| 3 | A career: club, manager, garden | before 0.1 | mid September, not run yet |
+| 3 | A career: club, manager, garden | before 0.1 | `54cdbe01d`, 19 September, run |
 | 4 | Goalkeeper mode with no grass, team-mates in the way | 0.1 to 0.5 | 21 September, run |
-| 5 | Training, getting picked, penalties | 0.12 to 0.16 | late September, not run yet |
-| 6 | It goes 3D: players, signing, shop, garden | 0.17, 0.25, 0.30 | 3 to 5 October, not run yet |
-| 7 | Keepers dive properly, a centre back wins the Golden Boot | 0.32, 0.37 | 6 to 8 October, awards screen run |
-| 8 | Goals become videos, the whole football world | 0.35, 0.36, 0.49, 0.59, 0.114 | mid October, not run yet |
-| 9 | Headers, free kicks, life at home | 0.105h, 0.135, 0.141, 0.142 | November, not run yet |
+| 5 | Training, getting picked, penalties | 0.12 to 0.16 | `a70178116`, 28 September, run |
+| 6 | It goes 3D: players, signing, shop, garden | 0.17, 0.25, 0.30 | `25f5c45fd`, 5 October, run |
+| 7 | Keepers dive properly, a centre back wins the Golden Boot | 0.32, 0.37 | `b9916b0b7`, 7 October, run (looks close to 6: film the dives close) |
+| 8 | Goals become videos, the whole football world | 0.35, 0.36, 0.49, 0.59, 0.114 | `c2247410e`, 19 October, run (3D match view on) |
+| 9 | Headers, free kicks, life at home | 0.105h, 0.135, 0.141, 0.142 | `70063d2d7`, 21 November, run |
 | 10 | Today's game, and the closed beta opens | 0.149 on | today |
 
 ## Episode 1, first draft (Harry has not approved it)
