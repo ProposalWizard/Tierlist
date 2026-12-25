@@ -1,5 +1,6 @@
 /** The clock. Runs whatever is due, a few at a time, and says when to wake up next. */
 import { one, type Db } from "../core/db";
+import { boardLook } from "./board";
 import { CALLS, STEP_CALLS, type Engine, type Handler, type Job } from "./engine";
 import { daily, fileRemove } from "./daily";
 import { hookSend } from "./hooks";
@@ -8,7 +9,7 @@ import { postMissedJob, postStep, postTidy } from "./post";
 import { pushSend } from "./push";
 import { accountSync } from "./sync";
 
-export const HANDLERS: Record<string, Handler> = { "post.step": postStep, "post.missed": postMissedJob, "post.tidy": postTidy, "account.sync": accountSync, "swipe.look": swipeLook, "hook.send": hookSend, "push.send": pushSend, "file.remove": fileRemove, daily };
+export const HANDLERS: Record<string, Handler> = { "post.step": postStep, "post.missed": postMissedJob, "post.tidy": postTidy, "account.sync": accountSync, "swipe.look": swipeLook, "board.look": boardLook, "hook.send": hookSend, "push.send": pushSend, "file.remove": fileRemove, daily };
 const HOLD = 12 * 60_000, AT_ONCE = 5, TRIES = 6, BACK = [20_000, 90_000, 5 * 60_000, 20 * 60_000, 3_600_000];
 /** Posts go first: a slow reading of numbers must never make one late. */
 const ORDER = "CASE kind WHEN 'post.step' THEN 0 WHEN 'push.send' THEN 1 WHEN 'post.missed' THEN 1 WHEN 'hook.send' THEN 2 WHEN 'account.sync' THEN 4 ELSE 3 END, runAt";
