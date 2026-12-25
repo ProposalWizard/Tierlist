@@ -21,7 +21,7 @@ const HOUR = 60 * MIN, DAY = 24 * HOUR;
 /** Ordinary days, both changes of the clocks, New Year and 29 February. */
 const STARTS = ["2026-12-28T10:00:00Z", "2026-12-31T20:00:00Z", "2027-03-26T18:00:00Z", "2027-10-29T18:00:00Z", "2028-02-27T09:00:00Z"].map((s) => Date.parse(s));
 /** Messages about something that has to come off a platform. They are news of their own, not a failed post. */
-const TAKING_BACK = "nobody wants it any more|went public on|gone public on|had already gone out|answered\\. (The time is off|It is gone)";
+const TAKING_BACK = "this should not (go|have gone) out|went public on|gone public on|had already gone out|answered\\. (The time is off|It is gone)";
 
 interface PostRow { id: string; videoId: string; versionId: string; state: string; at: number | null; approvedBy: string | null; approvedAt: number | null }
 interface TargetRow { id: string; postId: string; accountId: string; state: string; error: string | null; videoId: string; postState: string; how: string; changedAt: number }
@@ -59,7 +59,7 @@ class Life {
       // The yes is for what was on the screen, with the time that was picked in the same breath.
       const see = seen(sight!), to = seen(v).to; j.says({ ...see, post: v.id, at: args.now ? now : ((args.at as number | undefined) ?? sight!.at ?? now), again: see.again || !!args.repeatOk, to: Object.fromEntries(Object.entries(see.to).filter(([k]) => to[k])), looked });
     } else if (isPost && ((name === "post.send") || (mine && (j.said(v.id) || name === "post.retry") && ["post.words", "post.move", "post.version", "post.accounts", "post.retry"].includes(name)))) j.says({ ...seen(v), looked });
-    else if (isPost && name === "post.handSkip" && j.said(v.id)) j.says({ ...j.said(v.id)!, to: seen(v).to });
+    else if (isPost && name === "post.handSkip") j.still(v.id, { to: seen(v).to });
     for (const p of this.posts(s)) {
       if (p.state === "draft" || p.state === "cancelled") j.takesBack(p.id); const b = was.get(p.id);
       if (p.approvedAt !== (b?.approvedAt ?? null) && p.approvedAt === now && !may) j.wrong.push(`the hub wrote down a yes for ${p.id} after ${who.label ?? who.name} did ${name}`);
@@ -99,7 +99,7 @@ class Life {
     else if (x < 61 && post) await this.does(s, who, "post.accounts", { id: post.id, accountIds: pick().map((a) => a.accountId) });
     else if (x < 64) {
       const had = this.posts(s, `AND state IN ('approved','sending') AND videoId='${vid.id}'`); if (d.may(0.3)) await s.must(who, "cover.clear", { videoId: vid.id }); else await s.upload(who, vid.id, "cover"); this.note(`${s.id} ${who.label ?? who.name} changed the cover of ${vid.id}`);
-      for (const p of had) { const y = this.w.judge.said(p.id), v = await this.view(s, who, p.id); if (v.state === "draft") this.w.judge.takesBack(p.id); else if (y && this.sayYes(s, who)) this.w.judge.says({ ...y, cover: seen(v).cover }); }
+      for (const p of had) { const y = this.w.judge.said(p.id), v = await this.view(s, who, p.id); if (v.state === "draft") this.w.judge.takesBack(p.id); else if (y && this.sayYes(s, who)) this.w.judge.still(p.id, { cover: seen(v).cover }); }
     }
     else if (x < 69 && post) await this.does(s, who, "post.cancel", { id: post.id });
     else if (x < 78) {
@@ -117,12 +117,17 @@ class Life {
     // The platform calls back, or somebody presses twice: the same work is asked for again while it runs.
     else if (x < 97 && target) { s.engine.within((c) => { if (["waiting", "preparing", "ready", "sending", "checking"].includes(target.state) && ["approved", "sending"].includes(target.postState)) c.job("post.step", target.id); }); void s.space.wake(); this.note(`${s.id} ${target.id} is asked for again`); }
     else if (x < 98) { this.note(`${s.id} the clock goes off early`); s.ring(); }
+    // Somebody is impatient, puts the video there with their phone, and only writes it down.
+    else if (x < 99) {
+      const soon = d.one(this.targets(s, "AND p.state='approved' AND t.state IN ('waiting','preparing','ready') AND a.how IN ('own','service')")), a = d.one(acc.filter((q) => !q.archivedAt && q.how !== "practice")), [video, account] = soon && d.may(0.7) ? [soon.videoId, soon.accountId] : [vid.id, a.id];
+      this.w.judge.byHand(video, account); await this.does(s, who, "post.log", { accountId: account, videoId: video });
+    }
     else await this.back(s);
   }
   /** Puts a night's copy back. Everybody is told, and from then on people look on the platform first. */
   private async back(s: Site) {
     const day = this.d.one([...s.files.keys()].map((k) => /(\d{4}-\d{2}-\d{2})\.json/.exec(k)![1]!)); if (!day || !this.d.may(0.4)) return; const other = this.sites.find((x) => x !== s)!, all = () => JSON.stringify(["posts", "targets", "jobs", "accounts", "published"].map((t) => other.rows(`SELECT * FROM ${t}`))), was = all(), from = s.rows<{ n: number }>("SELECT coalesce(max(n),0) n FROM _cf_seen")[0]!.n;
-    const r = await s.space.restore(day); s.rows("DELETE FROM _cf_seen WHERE n>? AND what='event' AND at<?", from, this.w.time.now); // messages that were in the copy already this.note(`${s.id} was brought back from its copy of ${day}: ${JSON.stringify(r)}`); if (!r.ok) this.w.judge.wrong.push(`bringing it back failed: ${r.message}`);
+    const r = await s.space.restore(day); s.rows("DELETE FROM _cf_seen WHERE n>? AND what='event' AND at<?", from, this.w.time.now); /* messages that were in the copy already */ this.note(`${s.id} was brought back from its copy of ${day}: ${JSON.stringify(r)}`); if (!r.ok) this.w.judge.wrong.push(`bringing it back failed: ${r.message}`);
     if (all() !== was) this.w.judge.wrong.push(`bringing ${s.id} back changed ${other.id}`); await s.must(HUB, "people.set", s.sheet()); for (const p of this.posts(s)) this.w.judge.takesBack(p.id); this.open.clear();
     if (s.rows<{ text: string }>("SELECT text FROM events WHERE text IS NOT NULL ORDER BY id DESC LIMIT 40").some((e) => /brought back.*look/i.test(e.text))) this.told.add(s.id);
   }
@@ -132,7 +137,7 @@ class Life {
     const j = this.w.judge, bad = (x: string) => j.wrong.push(x), now = this.w.time.now;
     for (const t of s.rows<{ id: string; state: string }>("SELECT t.id,t.state FROM targets t JOIN posts p ON p.id=t.postId WHERE p.state IN ('approved','sending') AND t.state IN ('waiting','preparing','ready','sending','checking') AND NOT EXISTS (SELECT 1 FROM jobs j WHERE j.id='post.step:'||t.id)")) bad(`${t.id} is ${t.state} and nothing will ever move it on`);
     const n = s.rows<{ failed: number; told: number }>(`SELECT (SELECT count(*) FROM _cf_seen WHERE what='target' AND now='failed') failed, (SELECT count(*) FROM _cf_seen WHERE what='event' AND now='post_failed') - (SELECT count(*) FROM _cf_seen WHERE what='event' AND now='post_failed' AND aside(was)) told`)[0]!; if (n.failed !== n.told) bad(`${n.failed} failures made ${n.told} messages`);
-    for (const l of j.live) { const t = this.targets(s, `AND t.id='${l.thing.target}'`)[0]; if (!t || l.loose) continue; if (t.state === "cancelled" && !this.told.has(s.id) && !s.rows("SELECT 1 FROM jobs WHERE id='post.tidy:'||?", t.id).length && !s.rows("SELECT 1 FROM events WHERE postId=? AND accountId=? AND kind='post_failed' AND text LIKE '%nobody wants it any more%look there.'", t.postId, t.accountId).length) bad(`${t.id} is out, but people were told it was cancelled`); if (t.state === "failed" && !/may have gone out|look on/i.test(t.error ?? "")) bad(`${t.id} is out, but people were told "${t.error}"`); }
+    for (const l of j.live) { const t = this.targets(s, `AND t.id='${l.thing.target}'`)[0]; if (!t || l.loose) continue; if (t.state === "cancelled" && !this.told.has(s.id) && !s.rows("SELECT 1 FROM jobs WHERE id='post.tidy:'||?", t.id).length && !s.rows("SELECT 1 FROM events WHERE postId=? AND accountId=? AND kind='post_failed' AND text LIKE '%should not have gone out%look there.'", t.postId, t.accountId).length) bad(`${t.id} is out, but people were told it was cancelled`); if (t.state === "failed" && !/may have gone out|look on/i.test(t.error ?? "")) bad(`${t.id} is out, but people were told "${t.error}"`); }
     // A timer on the platform without a yes: something must be on its way to take it off.
     for (const b of j.boxes.values()) if (b.timer != null && b.timer > now && !j.said(b.thing.post) && b.thing.token.startsWith(`login of ${s.id} `) && !s.rows("SELECT 1 FROM jobs WHERE kind IN ('post.hold','post.tidy','post.step') AND substr(key,1,?)=?", b.thing.target.length, b.thing.target).length) bad(`${b.id} of ${b.thing.target} goes public by itself, nobody wants it, and nothing is taking it off`);
   }
