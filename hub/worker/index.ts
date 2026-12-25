@@ -1,6 +1,6 @@
 /** The front door. Works out who is asking, then passes the question to the right part. */
 import type { Entry } from "./core/book";
-import { HUB, type Actor } from "./core/kit";
+import { HUB, oops, type Actor } from "./core/kit";
 import { directory, spaceOf, type Env } from "./env";
 import { answer, got, json, refuse, sorry, type Reply } from "./lib/reply";
 import { same } from "./lib/secret";
@@ -41,8 +41,8 @@ async function api(req: Request, env: Env, url: URL): Promise<Response> {
   switch (area) {
     case "login": { const r = (await dir.signIn({ login: String(b.login ?? ""), password: String(b.password ?? ""), from: from(req), device: device(req) })) as Reply<string>; return r.ok ? json({ value: { ok: true } }, 200, { "set-cookie": setCookie(env, r.value, 180) }) : answer(r); }
     case "logout": if (t) await dir.signOut(t); return json({ value: { ok: true } }, 200, { "set-cookie": setCookie(env, "", 0) });
-    case "invite": { const tok = String(b.token ?? ""); if (id === "look") return answer(await dir.lookInvite(tok, t)); const s = (k: string) => (typeof b[k] === "string" ? (b[k] as string) : undefined), r = (await dir.acceptInvite(tok, { name: s("name"), login: s("login"), password: s("password"), asMe: b.asMe === true ? t : null, device: device(req) })) as Reply<string | null>; return r.ok ? json({ value: { ok: true } }, 200, r.value ? { "set-cookie": setCookie(env, r.value, 180) } : {}) : answer(r); }
-    case "hub": if (!t) return refuse("login", "You're signed out. Sign in again."); if (id === "apps") return json({ value: await dir.apps() }); if (id === "app") return answer(await dir.setApp(t, String(b.name ?? ""), b.value ?? null)); return answer(await dir.ask(t, String(b.do ?? ""), b.with ?? {}));
+    case "invite": { const tok = String(b.token ?? ""); if (id === "look") return answer(await dir.lookInvite(tok, t)); const s = (k: string) => (typeof b[k] === "string" ? (b[k] as string) : undefined), r = (await dir.acceptInvite(tok, { name: s("name"), login: s("login"), password: s("password"), asMe: b.asMe === true ? t : null, device: device(req) })) as Reply<string | null>; if (r.ok && r.value && t) await dir.signOut(t); return r.ok ? json({ value: { ok: true } }, 200, r.value ? { "set-cookie": setCookie(env, r.value, 180) } : {}) : answer(r); }
+    case "hub": if (!t) return refuse("login", "You're signed out. Sign in again."); if (id === "apps") return answer(await dir.apps(t)); if (id === "app") return answer(await dir.setApp(t, String(b.name ?? ""), b.value ?? null)); return answer(await dir.ask(t, String(b.do ?? ""), b.with ?? {}));
     case "s": {
       const w = await who(req, env, id === "key" ? null : id); if (!w.ok) return answer(w); const { actor, space } = w.value, sp = spaceOf(env, space.id);
       if (verb === "run") return answer(await sp.run(actor, String(b.do ?? ""), b.with ?? {})); if (verb === "many") return json({ value: await sp.many(actor, (Array.isArray(b.all) ? b.all : []).slice(0, 40) as { do: string; with: unknown }[]) });
@@ -51,15 +51,18 @@ async function api(req: Request, env: Env, url: URL): Promise<Response> {
   }
   return refuse("bad", "There is nothing at that address.");
 }
-/** Makes the file row and opens the upload in one go. `one` keeps it to a single link, for a plain curl. */
+/** Makes the file row and opens the upload in one go. `one` keeps it to a single link, for a plain curl. `small` asks for small parts. */
 export async function upload(env: Env, space: string, actor: Actor, b: Record<string, unknown>): Promise<Reply<unknown>> {
-  const { one, ...args } = b, r = (await spaceOf(env, space).run(actor, "file.start", args)) as Reply<unknown>; if (!r.ok) return r;
-  try { return { ok: true, value: await openUpload(env, space, r.value as T.FileRow, one === true) }; } catch (e) { return sorry(e); }
+  const { one, small, ...args } = b, r = (await spaceOf(env, space).run(actor, "file.start", args)) as Reply<unknown>; if (!r.ok) return r;
+  try { return { ok: true, value: await openUpload(env, space, r.value as T.FileRow, one === true, small === true) }; } catch (e) { return sorry(e); }
 }
 /** Only answers while the deploy script has put a one-time key in place. */
 async function setup(req: Request, env: Env): Promise<Response> {
   const k = env.HUB_SETUP_KEY; if (!k || k.length < 24 || req.method !== "POST" || !same(req.headers.get("x-hub-setup") ?? "", k)) return refuse("gone", "There is nothing at that address.");
+  /** Works in a person's name, to bring their finished videos in. It can do what their Claude can, so it can never say yes to anything. */
+  const inName = async (b: Record<string, unknown>): Promise<Actor> => { const all = (got(await spaceOf(env, String(b.space)).run(HUB, "basics", {})) as { people: T.Person[] }).people, p = all.find((x) => !x.goneAt && x.name.toLowerCase() === String(b.as).toLowerCase()); if (!p) throw oops("gone", "Nobody in this profile has that name."); return { personId: p.id, name: p.name, via: "claude", role: "member", canApprove: false, label: b.label ? String(b.label).slice(0, 60) : null, only: null }; };
   const b = await body(req, 20_000_000); try {
+    if (b.do === "as") return answer(await spaceOf(env, String(b.space)).run(await inName(b), String(b.name), b.with ?? {}) as Reply<unknown>); if (b.do === "upload") return answer(await upload(env, String(b.space), await inName(b), (b.with ?? {}) as Record<string, unknown>));
     if (b.do === "setup") return json({ value: await directory(env).setup(b.with as never) }); if (b.do === "load") return json({ value: got(await spaceOf(env, String(b.space)).run(HUB, "load", b.with)) });
     if (b.do === "run") return json({ value: got(await spaceOf(env, String(b.space)).run(HUB, String(b.name), b.with)) }); if (b.do === "restore") return json({ value: got(b.space === "address-book" ? await directory(env).restore(String(b.day)) as Reply<unknown> : await spaceOf(env, String(b.space)).restore(String(b.day))) });
   } catch (e) { return answer(sorry(e)); } return refuse("bad", "Unknown set-up step.");

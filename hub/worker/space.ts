@@ -1,6 +1,6 @@
 /** One profile: its whole database, its open screens and its clock. */
 import { DurableObject } from "cloudflare:workers";
-import { migrate, run, type Ran, type RuleName } from "./core/areas";
+import { Answers, migrate, type Ran } from "./core/areas";
 import { one, type Db } from "./core/db";
 import { oops, type Actor, type Outside } from "./core/kit";
 import { afterRestore, unpack } from "./core/copies";
@@ -13,25 +13,25 @@ import { attempt, attemptLater, type Reply } from "./lib/reply";
 import { linkTo } from "./media";
 
 export class Space extends DurableObject<Env> {
-  private db: Db; private out: Outside; private engine: Engine; private wakeAt: number | null = null; private working = false;
+  private db: Db; private out: Outside; private engine: Engine; private answers: Answers; private wakeAt: number | null = null; private working = false; /** Put away: its clock stands still. */ private closed = false;
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env); this.db = durableDb(ctx.storage);
     this.out = { now: () => Date.now(), site: env.SITE, link: (f, o) => linkTo(env, f.key, Date.now(), o) };
-    this.engine = new Engine(env, this.db, this.out, (r) => this.told(r), env.MEDIA);
+    this.answers = new Answers(this.db, this.out); this.engine = new Engine(env, this.db, this.out, (r) => this.told(r), env.MEDIA);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
-    void ctx.blockConcurrencyWhile(async () => { migrate(this.db); this.wakeAt = await ctx.storage.getAlarm(); });
+    void ctx.blockConcurrencyWhile(async () => { migrate(this.db); this.closed = !!one(this.db, "SELECT 1 FROM meta WHERE key='closed'"); this.wakeAt = await ctx.storage.getAlarm(); });
   }
   /** Tells every open screen which areas changed. They fetch what they need again. */
-  private told(r: Ran) { if (!r.changed.length) return; const m = JSON.stringify({ changed: r.changed }); for (const ws of this.ctx.getWebSockets()) { try { ws.send(m); } catch { /* it closed */ } } }
-  private async arm() { if (this.working) return; const at = nextJobAt(this.db); if (at == null) return; const want = Math.max(at, Date.now() + 50); if (this.wakeAt == null || Math.abs(this.wakeAt - want) > 20) { this.wakeAt = want; await this.ctx.storage.setAlarm(want); } }
+  private told(r: Ran) { if (r.type === "action") this.answers.forget(); if (!r.changed.length) return; const m = JSON.stringify({ changed: r.changed }); for (const ws of this.ctx.getWebSockets()) { try { ws.send(m); } catch { /* it closed */ } } }
+  private async arm() { if (this.working || this.closed) return; const at = nextJobAt(this.db); if (at == null) return; const want = Math.max(at, Date.now() + 50); if (this.wakeAt == null || Math.abs(this.wakeAt - want) > 20) { this.wakeAt = want; await this.ctx.storage.setAlarm(want); } }
 
   async run(who: Actor, name: string, args: unknown): Promise<Reply<unknown>> {
-    const r = attempt(() => run(this.db, who, this.out, name as RuleName, args as never)); if (!r.ok) return r;
+    const r = attempt(() => this.answers.run(who, name, args)); if (!r.ok) return r;
     if (r.value.type === "action") { this.told(r.value); await this.arm(); } return { ok: true, value: r.value.result, changed: r.value.changed };
   }
   /** Several questions in one go, for a screen that is opening. */
-  async many(who: Actor, asks: { do: string; with: unknown }[]): Promise<Reply<unknown>[]> { return asks.map((a) => attempt(() => { const r = run(this.db, who, this.out, a.do as RuleName, a.with as never); if (r.type === "action") { this.told(r); void this.arm(); } return r.result; })); }
-  async wake() { dailyJobs(this.engine); this.wakeAt = await this.ctx.storage.getAlarm(); await this.arm(); }
+  async many(who: Actor, asks: { do: string; with: unknown }[]): Promise<Reply<unknown>[]> { return asks.map((a) => attempt(() => { const r = this.answers.run(who, a.do, a.with); if (r.type === "action") { this.told(r); void this.arm(); } return r.result; })); }
+  async wake() { if (this.closed) return; dailyJobs(this.engine); this.wakeAt = await this.ctx.storage.getAlarm(); await this.arm(); }
   /** Puts the copy of one day back. Nothing that was waiting to go out goes out again without a new yes. */
   async restore(day: string): Promise<Reply<unknown>> {
     return attemptLater(async () => {
@@ -40,7 +40,7 @@ export class Space extends DurableObject<Env> {
     });
   }
 
-  override async alarm() { this.wakeAt = null; if (this.working) return; this.working = true; try { dailyJobs(this.engine); await tick(this.engine); } finally { this.working = false; await this.arm(); } }
+  override async alarm() { this.wakeAt = null; if (this.working || this.closed) return; this.working = true; try { dailyJobs(this.engine); await tick(this.engine); } finally { this.working = false; await this.arm(); } }
   override async fetch(req: Request): Promise<Response> {
     if (req.headers.get("upgrade") !== "websocket") return new Response("This address is for live updates.", { status: 426 });
     const pair = new WebSocketPair(); this.ctx.acceptWebSocket(pair[1], [req.headers.get("x-hub-person") ?? "?"]); return new Response(null, { status: 101, webSocket: pair[0] });
@@ -51,6 +51,11 @@ export class Space extends DurableObject<Env> {
   async keep(name: string, sealed: string, endsAt: number) { this.db.run("INSERT INTO secrets (name,sealed,hint,by,at,endsAt) VALUES (?,?,NULL,'hub',?,?) ON CONFLICT(name) DO UPDATE SET sealed=excluded.sealed, at=excluded.at, endsAt=excluded.endsAt", name, sealed, Date.now(), endsAt); }
   async kept(name: string): Promise<string | null> { return one<{ sealed: string }>(this.db, "SELECT sealed FROM secrets WHERE name=? AND substr(name,1,8)<>'account:' AND endsAt>?", name, Date.now())?.sealed ?? null; }
   async forget(name: string) { this.db.run("DELETE FROM secrets WHERE name=? AND substr(name,1,8)<>'account:'", name); }
+  /** How many posts have a yes and have not gone out yet. */
+  async onTheWay(): Promise<number> { return Number(one<{ n: number }>(this.db, "SELECT count(*) n FROM posts WHERE state IN ('approved','sending')")?.n ?? 0); }
+  /** The profile was put away: nothing runs any more and every open screen is told. Nothing is thrown out. */
+  async close() { this.db.run("INSERT OR REPLACE INTO meta (key,value) VALUES ('closed','true')"); this.closed = true; this.wakeAt = null; await this.ctx.storage.deleteAlarm(); for (const ws of this.ctx.getWebSockets()) { try { ws.close(4001, "put away"); } catch { /* closed */ } } }
+  async open() { this.db.run("DELETE FROM meta WHERE key='closed'"); this.closed = false; await this.wake(); }
   /** Someone left the profile: their open screens stop hearing about it. */
   async drop(personId: string) { for (const ws of this.ctx.getWebSockets(personId)) { try { ws.close(4001, "signed out"); } catch { /* closed */ } } }
 }
