@@ -64,7 +64,8 @@ export function everythingUnlocked(c: CareerState): CareerState {
   // one of everything the shop sells, in place of what you had of the same kind (Star Pass prizes stay)
   const tops: OwnedItem[] = SHOP_ITEMS.map((it) => ({ ...it, ...(it.seasonsLeft !== undefined ? { seasonsLeft: 99 } : {}) }));
   const topBases = new Set(tops.map(baseIdOf));
-  const ownedItems = [...(c.ownedItems ?? []).filter((it) => !topBases.has(baseIdOf(it)) || isPassGift(it)), ...tops];
+  // (the shop's things first, so what the Star Pass adds after them stays after them the next time)
+  const ownedItems = [...tops, ...(c.ownedItems ?? []).filter((it) => !topBases.has(baseIdOf(it)) || isPassGift(it))];
 
   const bestBoot = topOfEach(BOOTS_ALL_LEVELS).reduce<Boot | null>((b, x) => (!b || x.price > b.price ? x : b), null);
   const currentBoot: Boot = bestBoot && (!c.currentBoot || bestBoot.price >= (c.currentBoot.price ?? 0))
