@@ -1,6 +1,6 @@
 /** The front door. Works out who is asking, then passes the question to the right part. */
 import type { Entry } from "./core/book";
-import { HUB, type Actor } from "./core/kit";
+import { HUB, oops, type Actor } from "./core/kit";
 import { directory, spaceOf, type Env } from "./env";
 import { answer, got, json, refuse, sorry, type Reply } from "./lib/reply";
 import { same } from "./lib/secret";
@@ -59,7 +59,10 @@ export async function upload(env: Env, space: string, actor: Actor, b: Record<st
 /** Only answers while the deploy script has put a one-time key in place. */
 async function setup(req: Request, env: Env): Promise<Response> {
   const k = env.HUB_SETUP_KEY; if (!k || k.length < 24 || req.method !== "POST" || !same(req.headers.get("x-hub-setup") ?? "", k)) return refuse("gone", "There is nothing at that address.");
+  /** Works in a person's name, to bring their finished videos in. It can do what their Claude can, so it can never say yes to anything. */
+  const inName = async (b: Record<string, unknown>): Promise<Actor> => { const all = (got(await spaceOf(env, String(b.space)).run(HUB, "basics", {})) as { people: T.Person[] }).people, p = all.find((x) => !x.goneAt && x.name.toLowerCase() === String(b.as).toLowerCase()); if (!p) throw oops("gone", "Nobody in this profile has that name."); return { personId: p.id, name: p.name, via: "claude", role: "member", canApprove: false, label: b.label ? String(b.label).slice(0, 60) : null, only: null }; };
   const b = await body(req, 20_000_000); try {
+    if (b.do === "as") return answer(await spaceOf(env, String(b.space)).run(await inName(b), String(b.name), b.with ?? {}) as Reply<unknown>); if (b.do === "upload") return answer(await upload(env, String(b.space), await inName(b), (b.with ?? {}) as Record<string, unknown>));
     if (b.do === "setup") return json({ value: await directory(env).setup(b.with as never) }); if (b.do === "load") return json({ value: got(await spaceOf(env, String(b.space)).run(HUB, "load", b.with)) });
     if (b.do === "run") return json({ value: got(await spaceOf(env, String(b.space)).run(HUB, String(b.name), b.with)) }); if (b.do === "restore") return json({ value: got(b.space === "address-book" ? await directory(env).restore(String(b.day)) as Reply<unknown> : await spaceOf(env, String(b.space)).restore(String(b.day))) });
   } catch (e) { return answer(sorry(e)); } return refuse("bad", "Unknown set-up step.");
