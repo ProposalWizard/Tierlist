@@ -125,6 +125,13 @@ describe("which video a file is", () => {
       expect(whichVideo("023 - Red Card Rules - Short - v2.mp4", two, "short")).toMatchObject({ id: "a", sure: true }); expect(whichVideo("008 - The Slip.mp4", two)).toMatchObject({ id: "c", sure: true }); expect(whichVideo("008 - The Slip, Part 2.mp4", two)).toMatchObject({ id: "d", sure: true });
       expect(whichVideo("001 - The Haaland Paradox.mp4", real)).toMatchObject({ sure: false, maybe: ["s1", "l1"], why: "There is a short 001 and a long video 001." });
     });
+    it("asks when number and title fit a video of another format, and says what is odd", () => {
+      const one = [V("s", 1, "short", "Where are they now: Real Madrid 2018"), V("l", 1, "long", "What if you were born as Ronaldo?")], name = "001 Where are they now Real Madrid 2018 v1.mp4";
+      expect(whichVideo(name, one, "short")).toMatchObject({ id: "s", sure: true }); expect(whichVideo(name, one)).toMatchObject({ id: "s", sure: true });
+      expect(whichVideo(name, one, "long")).toMatchObject({ id: "s", sure: false, maybe: ["s", "l"], why: 'The name fits 001 "Where are they now: Real Madrid 2018", but that is a short and this file is wide.' });
+      expect(whichVideo("001 - Where are they now Real Madrid 2018 - Long - v1.mp4", one, "short").why).toBe('The name fits 001 "Where are they now: Real Madrid 2018", but that is a short and the name says long video.');
+    });
+    it("offers nothing that only shares words every title has", () => { expect(whichVideo("003 - The Footballer Who Never Played - v1.mp4", [V("a", 3, "short", "The slip that cost the title"), V("b", 7, "short", "Penalty kings: who never misses")], "short").maybe).toEqual(["a"]); expect(fit("What if you were born as Cristiano", "What if you were born as Messi").how).toBe("near"); });
     it("goes by the title when it belongs to another video, and still asks", () => {
       expect(go("011 - Premier League Relegation (Arsenal) - v1.mp4")).toMatchObject({ id: "s12", sure: false, maybe: ["s12", "s11"], why: "The name says 011, but this title is 012." });
       expect(go("999 - Championship Promoted.mp4")).toMatchObject({ id: "s23", sure: false, why: "The name says 999, but this title is 023." });
