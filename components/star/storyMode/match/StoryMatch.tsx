@@ -35,6 +35,7 @@ import { footOf as footOfPlan, goodSpots, helpTurn, numberAt, powerFor, sideOf, 
 import { behindYou, cameraGround, setPlaceLive, setStoryGround } from "@/lib/star/storyMode/match/ground";
 import { planFor } from "@/lib/star/storyMode/match/moments";
 import { CAST, setStoryMen, setStoryYou, type CastId } from "@/lib/star/storyMode/match/people";
+import { noJoy } from "@/lib/star/storyMode/match/joy";
 import { loadPictures, pictureFor } from "@/lib/star/storyMode/match/pictures";
 import { boardAfterKick, boardAt, counted, type Kick, type Score } from "@/lib/star/storyMode/match/score";
 import { endOf, nameless, numberOf, placeFor, setupFor } from "@/lib/star/storyMode/match/teams";
@@ -142,7 +143,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     scene.current.keeper = plan.keeper === "off" ? false : undefined;
     const stood = pictureFor(match.id, m.id)?.player;
     setPlaceLive({ end: endOf(match.id, m.id), ...(stood ? { wide: behindYou(stood) } : {}) });
-    lookAt.current = goodSpots([POST_L, POST_R], { number: plan.number, ...(plan.keeper !== "off" ? { away: pictureFor(match.id, m.id)?.keeper.x ?? 34, sure: f.help >= 1 } : {}) });
+    lookAt.current = goodSpots([POST_L, POST_R], { number: plan.number, ...(plan.keeper !== "off" ? { away: pictureFor(match.id, m.id)?.keeper.x ?? 34, sure: f.help >= 1, still: plan.rooted } : {}) });
     caught.current = 0;
     setActiveFoot(s);
     setStoryYou({ key: w, number: numberOf(whoIs(m.as), match.id, match.number) });
@@ -327,7 +328,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     return () => {
       dead = true;
       document.documentElement.removeAttribute("data-story-match");
-      setMssFlags(null); resetMssHud(); setStoryGround(null); setStoryYou(null); setStoryMen(null); setActiveFoot(kicker); unhush();
+      setMssFlags(null); resetMssHud(); setStoryGround(null); setStoryYou(null); noJoy(); setStoryMen(null); setActiveFoot(kicker); unhush();
       setMatchView3d(prev);
       if (!had) { try { localStorage.removeItem(MATCH_VIEW_3D_KEY); } catch { /* private window */ } }
     };

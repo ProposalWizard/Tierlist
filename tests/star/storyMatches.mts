@@ -91,7 +91,7 @@ const N = process.argv.includes("--rates") ? 500 : 220;
 /** A person with this foot: he lets go as the arrow comes past (a little late or early), and half learns to hit higher. */
 function rate(key: string, foot: Foot): number {
   const [a, b] = key.split("."), pic = pictureFor(a, b)!, plan = planFor(a, b), off = plan.keeper === "off", no = plan.number ? numberAt(plan.number, [POST_L, POST_R]) : null;
-  const spots = goodSpots([POST_L, POST_R], { number: plan.number, ...(!off ? { away: pic.keeper.x, sure: foot.help >= 1 } : {}) });
+  const spots = goodSpots([POST_L, POST_R], { number: plan.number, ...(!off ? { away: pic.keeper.x, sure: foot.help >= 1, still: plan.rooted } : {}) });
   let g = 0;
   for (let i = 0; i < N; i++) {
     const r = shoot(pic.kind, 9000 + i * 17, {

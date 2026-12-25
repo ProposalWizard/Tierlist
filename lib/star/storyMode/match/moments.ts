@@ -41,6 +41,8 @@ export interface MomentPlan {
   /** Nobody in goal, or where he stands. */
   keeper?: "off" | XY;
   /** What he has on, when it is not his team's (Dad's coat). */
+  /** How many run to him when it goes in (3). */
+  crowd?: number;
   /** It is in before he moves: the keeper stands and watches it. For the kick that cannot miss. */
   rooted?: boolean;
   keeperKit?: { shirt: string; shorts: string };
@@ -77,6 +79,7 @@ export const MOMENTS: Record<string, MomentPlan> = {
     good: "He heads it on the bar. Still 3-3.", bad: "It doesn't get there. Still 3-3.",
   },
   "sunday.winner": {
+    crowd: 4,
     from: [780, 1], def: [1, 2], put: { 1: [42.4, 14.6] }, keeper: [34.4, 2.9],
     good: "In the goal. Then in the hedge.", bad: "The dog goes and gets it.", saved: "He gets a hand to it.",
   },
@@ -198,7 +201,7 @@ export const MOMENTS: Record<string, MomentPlan> = {
     good: "He's through. The keeper gets a foot to it.", bad: "Too much on it.",
   },
   "secondpair.p2": {
-    ease: 0.15, from: [478, 2], def: [1, 2, 4], mates: [{ at: "sec0", who: "jamie" }],
+    ease: 0.2, from: [478, 2], def: [1, 2, 4], mates: [{ at: "sec0", who: "jamie" }],
     good: "It's in before anybody moves.", bad: "He's hit that. It just didn't go in.", saved: "The keeper looks at his gloves.", over: "Row Z has a new ball.",
   },
   "lastpair.p3": {

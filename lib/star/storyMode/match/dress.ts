@@ -7,10 +7,18 @@ import type { StoryMoment } from "../types";
 import type { GroundId } from "./ground";
 import { planFor } from "./moments";
 import { extraSid, namesOf } from "./pictures";
+import { dressJoy } from "./joy";
 import { setupFor } from "./teams";
 
 /** How high the thing behind the painted goal goes: the cage's boards and wire, the garage doors. 0: there is a net, or nothing. */
 export const wallHeight = (g: GroundId): number => (g === "cage" ? 4 : g === "garages" ? 2.6 : 0);
+
+/** Who runs to him: the men of his side in this picture, by name first; then the rest of the eleven. On your own by a garage: nobody. */
+function joyMates(ground: GroundId, plan: ReturnType<typeof planFor>, names: Record<string, string>, figures: EngineFrameFigure[]): string[] {
+  if (ground === "cage" || ground === "garages" || ground === "training") return [];
+  const known = new Set(Object.values(names)), ours = figures.filter((g) => g.team === "us" && g.sid !== "you").map((g) => g.sid);
+  return [...ours.filter((s) => known.has(s)), ...ours.filter((s) => !known.has(s)), "joy0", "joy1", "joy2", "joy3"].slice(0, plan.crowd ?? 3);
+}
 
 export function dressFrame(f: EngineFrame, matchId: string, m: StoryMoment): EngineFrame {
   const setup = setupFor(matchId), plan = planFor(matchId, m.id), names = namesOf(plan);
@@ -26,7 +34,7 @@ export function dressFrame(f: EngineFrame, matchId: string, m: StoryMoment): Eng
   const wall = wallHeight(setup.ground), off = 0.13;
   const ball = f.ball && wall && f.ball.y < off && f.ball.z < wall ? { ...f.ball, y: off + (off - f.ball.y) * 0.6 } : f.ball;
   return {
-    ...f, figures, ball,
+    ...f, figures: dressJoy(f, figures, joyMates(setup.ground, plan, names, figures)), ball,
     keeper: f.keeper && { ...f.keeper, shirt: gk.shirt, shorts: gk.shorts },
     ...(runs.length ? { orders: { pickable: [], runs, relay: null, drag: null } } : {}),
   };

@@ -104,9 +104,9 @@ export function meetAt(f: Foot, tap: { cx: number; cy: number }, r: number): { c
 /** Where a good foot sends it (pitch metres along the goal line), from where you pointed. Straight back is straight at what the picture shows: an aim already inside the goal and clear of the keeper is left alone, and one that is not moves only as far as it must. */
 export type Spots = (at: number) => number;
 /** How far from the keeper is clear of him, metres: his dive is about this. The kick that cannot miss only has to go past a man who stands still. */
-const CLEAR = 3.4, SURE = 1.4;
-export function goodSpots(posts: [number, number], o: { number?: number; away?: number; sure?: boolean } = {}): Spots {
-  const far = o.sure ? SURE : CLEAR, room = 1.6;
+const CLEAR = 3.4, STILL = 1.4;
+export function goodSpots(posts: [number, number], o: { number?: number; away?: number; sure?: boolean; still?: boolean } = {}): Spots {
+  const far = o.still ? STILL : o.sure ? 4.4 : CLEAR, room = 1.6;
   if (o.number) { const x = numberAt(o.number, posts).x; return () => x; }
   const lo = posts[0] + 0.7, hi = posts[1] - 0.7;
   return (at) => {
