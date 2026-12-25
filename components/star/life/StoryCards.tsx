@@ -210,7 +210,7 @@ export function InviteScreen({ career, b, onAnswer }: { career: CareerState; b: 
       <div style={{ padding: "80px 16px 22px", display: "flex", flexDirection: "column", gap: 12 }}>
         <div style={{ display: "flex", gap: 10, alignItems: "center", paddingBottom: 10, borderBottom: "1px solid rgba(255,255,255,.08)" }}>
           <StoryFace career={career} id={from} />
-          <div><div style={{ fontWeight: 900, fontSize: 15 }}>{info?.short ?? "Unknown"}</div><div style={{ fontSize: 11, color: "#9fb3c8", fontWeight: 700 }}>Kit man · finishing in May</div></div>
+          <div><div style={{ fontWeight: 900, fontSize: 15 }}>{info?.short ?? "Unknown"}</div><div style={{ fontSize: 11, color: "#9fb3c8", fontWeight: 700 }}>{from && roleOf(from) === "kitman" ? "Kit man · finishing in May" : ""}</div></div>
         </div>
         <div className="dd-kick" style={{ color: "rgba(255,255,255,.45)", textAlign: "center" }}>Text message</div>
         <div style={{ alignSelf: "flex-start", maxWidth: "82%", background: "#1d2a40", borderRadius: "14px 14px 14px 4px", padding: "10px 13px", fontSize: 15, fontWeight: 600 }} data-text>{fill(e.text ?? "").replace(/^"|"$/g, "")}</div>
