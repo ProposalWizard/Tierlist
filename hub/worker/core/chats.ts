@@ -36,9 +36,9 @@ export const chatRules = {
     if (!a.stay) pushStage(c, v, "making"); c.event("working", { videoId: v.id, text: `${label(v)}: ${a.text}`, data: { text: a.text } }); c.touch("videos"); return card(c, v.id);
   }),
 
-  /** A note on a video that has no version yet. There is nothing to put it on, so it becomes a line in the video's own note, with the name of whoever says it. */
+  /** A note on a video that has no version yet. There is nothing to put it on, so it becomes one line in the video's own note, with the name of whoever says it in front. */
   "video.jot": action(z.object({ id: zId, text: zText(1000) }).strict(), { may: "note" }, (c, a) => {
-    const v = findVideo(c, a.id), line = `${c.who.label ?? c.who.name}: ${a.text}`, was = v.note?.trim() ?? ""; if (was.split("\n").includes(line)) return { ok: true };
+    const v = findVideo(c, a.id), line = `${c.who.label ?? c.who.name}: ${a.text.replace(/\s+/g, " ")}`, was = v.note?.trim() ?? ""; if (was.split("\n").includes(line)) return { ok: true };
     const note = was ? `${was}\n${line}` : line; if (note.length > 4000) throw oops("bad", `The note of ${label(v)} is full. Write a page for it instead.`);
     c.t.videos.patch(v.id, { note, changedAt: c.now }); c.event("note_added", { videoId: v.id, text: `${label(v)}: ${a.text.slice(0, 140)}`, data: { jot: true } }); c.touch("videos"); return { ok: true };
   }),
