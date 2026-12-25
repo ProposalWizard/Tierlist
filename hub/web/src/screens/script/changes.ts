@@ -2,7 +2,7 @@
  * What changed between two versions of a page. The answer is one page with both in it: words marked "removed" were in the
  * old one, words marked "added" are in the new one, everything else is in both. Pure, so the tests can take it apart again.
  */
-import { read, type Block, type Mark } from "../../../../shared/markdown";
+import { joinBlocks, read, readParts, write as writePage, writeBlock, type Block, type Mark, type Part, type Written } from "../../../../shared/markdown";
 
 /** Pairs up what two lists have in common, in order: [place in a, place in b]. */
 export function matches(a: readonly string[], b: readonly string[]): [number, number][] {
@@ -94,4 +94,26 @@ export function counted(list: Block[]): { added: number; removed: number } {
     b.content?.forEach((x) => go(x, c));
   };
   list.forEach((b) => go(b)); return n;
+}
+
+/* ------------------------------------------------ two people at once */
+/**
+ * Two people changed the same page. When they changed different paragraphs this gives the page with both changes in it.
+ * When they changed the same one it gives null, and a person has to choose.
+ */
+export function mergeText(base: string, mine: string, theirs: string): string | null {
+  if (mine === base || mine === theirs) return theirs; if (theirs === base) return mine;
+  const [o, a, b] = [base, mine, theirs].map((s) => readParts(s)) as [Part[], Part[], Part[]], keys = (l: Part[]) => l.map((p) => key(p.block)), k = [keys(o), keys(a), keys(b)] as const;
+  const inA = new Map(matches(k[0], k[1])), inB = new Map(matches(k[0], k[2])), out: Part[] = []; let i = 0, x = 0, y = 0;
+  for (let n = 0; n <= o.length; n++) {
+    const p = n < o.length ? inA.get(n) : a.length, q = n < o.length ? inB.get(n) : b.length; if (p === undefined || q === undefined) continue; // not the same in all three: part of a gap
+    const was = k[0].slice(i, n), l = k[1].slice(x, p), r = k[2].slice(y, q), same = (c: string[], d: string[]) => c.length === d.length && c.every((s, j) => s === d[j]);
+    if (same(was, r)) out.push(...a.slice(x, p)); else if (same(was, l) || same(l, r)) out.push(...b.slice(y, q));
+    // Neighbouring paragraphs, one changed by each of us: still two different ones.
+    else if (was.length === l.length && was.length === r.length && was.every((s, j) => s === l[j] || s === r[j] || l[j] === r[j])) was.forEach((s, j) => out.push(s === l[j] ? b[y + j]! : a[x + j]!));
+    else return null;
+    if (n < o.length) out.push(b[q]!); i = n + 1; x = p + 1; y = q + 1;
+  }
+  const w: (Written | null)[] = out.map((p) => (blank(p.block) ? null : { text: p.text ?? writeBlock(p.block), gap: p.gap })), text = joinBlocks(w, (j, not) => writeBlock(out[j]!.block, not)), page: Block = { type: "doc", content: out.map((p) => p.block) };
+  return key(read(text)) === key(read(writePage(page))) ? text : writePage(page);
 }
