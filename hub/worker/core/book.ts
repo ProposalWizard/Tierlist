@@ -309,10 +309,18 @@ export const BOOK = {
   "chats.list": ask(none, (b, me) => b.chatsOf(me.person.id)),
   "chats.end": ask(z.object({ id: zId }).strict(), (b, me, a) => { if (!b.chatsOf(me.person.id).some((c) => c.id === a.id)) throw oops("gone", "That chat has already ended."); b.endChat(a.id); return { ok: true }; }),
 
-  /* A phone gets messages for as long as somebody is signed in on it: signing out there, or from another device, ends it. */
-  "phones.list": ask(none, (b, me) => b.db.all<{ id: string; name: string | null; at: number; okAt: number | null }>("SELECT id,name,at,okAt FROM phones f WHERE personId=? AND EXISTS (SELECT 1 FROM sessions s WHERE s.id=f.session AND s.personId=f.personId AND s.endsAt>?) ORDER BY at DESC", me.person.id, b.now())),
-  "phones.add": ask(z.object({ endpoint: z.string().url().max(1000).refine((u) => PHONE_HOSTS.test(u), "That phone's message service isn't one we know."), name: z.string().max(120).optional() }).strict(), (b, me, a) => {
-    b.db.run("DELETE FROM phones WHERE session NOT IN (SELECT id FROM sessions)"); b.db.run("INSERT INTO phones (id,personId,session,endpoint,name,at) VALUES (?,?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET personId=excluded.personId, session=excluded.session, name=excluded.name", newId("o"), me.person.id, me.session, a.endpoint, a.name ?? null, b.now()); return { ok: true };
+  /* A phone gets messages for as long as somebody is signed in on it: signing out there, or from another device, silences it. It keeps its place, so signing in again on it is enough. */
+  "phones.list": ask(none, (b, me) => b.db.all<{ id: string; name: string | null; at: number; okAt: number | null; session: string }>("SELECT id,name,at,okAt,session FROM phones f WHERE personId=? AND EXISTS (SELECT 1 FROM sessions s WHERE s.id=f.session AND s.personId=f.personId AND s.endsAt>?) ORDER BY at DESC", me.person.id, b.now()).map(({ session, ...f }) => ({ ...f, /** the one this is asked from */ here: session === me.session }))),
+  /**
+   * `was`: the address this phone had. The browser asks this by itself, after a new sign-in or when its address changed. It only goes on when nobody took
+   * the phone out meanwhile (`out` says somebody did). `dead`: messages can't reach that address any more, so the browser has to make a new one.
+   */
+  "phones.add": ask(z.object({ endpoint: z.string().url().max(1000).refine((u) => PHONE_HOSTS.test(u), "That phone's message service isn't one we know."), was: z.string().max(1000).optional(), name: z.string().max(120).optional() }).strict(), (b, me, a) => {
+    const name = a.name ?? one<{ device: string | null }>(b.db, "SELECT device FROM sessions WHERE id=?", me.session)?.device ?? null, had = a.was === undefined ? null : one<{ id: string; session: string }>(b.db, "SELECT id,session FROM phones WHERE endpoint=? AND personId=?", a.was, me.person.id); if (a.was !== undefined && !had) return { is: "out" as const };
+    if (had) { if (had.session === "" && a.was === a.endpoint) return { is: "dead" as const }; b.db.run("DELETE FROM phones WHERE endpoint=? AND id<>?", a.endpoint, had.id); b.db.run("UPDATE phones SET endpoint=?, session=?, name=? WHERE id=?", a.endpoint, me.session, name, had.id); return { is: "on" as const }; }
+    b.db.run("INSERT INTO phones (id,personId,session,endpoint,name,at) VALUES (?,?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET personId=excluded.personId, session=excluded.session, name=excluded.name, at=excluded.at, okAt=NULL", newId("o"), me.person.id, me.session, a.endpoint, name, b.now());
+    // The oldest make room: every message is one call for each phone, and nobody has more than ten in use.
+    b.db.run("DELETE FROM phones WHERE personId=? AND id NOT IN (SELECT id FROM phones WHERE personId=? ORDER BY session='', max(at,ifnull(okAt,0)) DESC, rowid DESC LIMIT 10)", me.person.id, me.person.id); return { is: "on" as const };
   }),
   "phones.remove": ask(z.object({ id: zId.optional(), endpoint: z.string().max(1000).optional() }).strict(), (b, me, a) => { b.db.run("DELETE FROM phones WHERE personId=? AND (id=? OR endpoint=?)", me.person.id, a.id ?? "", a.endpoint ?? ""); return { ok: true }; }),
 };

@@ -66,7 +66,8 @@ export class Directory extends DurableObject<Env> {
   async allSpaces() { return this.book.allSpaces(); }
   /** Phones of the people in a profile, where they are still signed in. */
   async phonesOf(spaceId: string): Promise<Phone[]> { return this.book.phonesOf(spaceId); }
-  async phoneState(id: string, ok: boolean) { if (ok) this.book.db.run("UPDATE phones SET okAt=? WHERE id=?", Date.now(), id); else this.book.db.run("DELETE FROM phones WHERE id=?", id); }
+  /** A message arrived there, or its service says there is no such phone any more. Then it gets nothing more, but keeps its place: the browser may have a new address for it (phones.add). */
+  async phoneState(id: string, ok: boolean) { if (ok) this.book.db.run("UPDATE phones SET okAt=? WHERE id=?", Date.now(), id); else this.book.db.run("UPDATE phones SET session='' WHERE id=?", id); }
   /** The public half of the hub's own keys for messages to phones. The pair is made the first time somebody switches them on; the other half stays sealed, like the app keys. */
   async pushKey(): Promise<string> {
     const at = "app/push", had = () => { const s = one<{ sealed: string }>(this.book.db, "SELECT sealed FROM apps WHERE name='push'"); return s ? unseal<PushKey>(this.env.HUB_SECRET, at, s.sealed).public : null; };
