@@ -543,7 +543,7 @@
      ]
     },
     "setup": [
-     "You're still playing. {chairman.short}'s by the side of the pitch with the box. He's had the clock done. THANK YOU AND, it says. You can see where the glue was. \"You can hardly tell,\" he says."
+     "You're still playing. {chairman.short}'s by the side of the pitch with the box. He's had the clock done. THANK YOU AND, it says. You can see where the glue was. \"You can hardly tell.\""
     ],
     "choices": [
      {
@@ -746,7 +746,7 @@
     "variants": [
      {
       "if": "!sameClub",
-      "setupSwap": "You're still playing. You've got a new club, and {chairman.short}'s turned up at it with the box. He's had the clock done. THANK YOU AND, it says. You can see where the glue was. \"You can hardly tell,\" he says."
+      "setupSwap": "You're still playing. You've got a new club, and {chairman.short}'s turned up at it with the box. He's had the clock done. THANK YOU AND, it says. You can see where the glue was. \"You can hardly tell.\""
      }
     ]
    },
