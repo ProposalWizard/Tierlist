@@ -81,7 +81,7 @@ export default function Barber3D({ career, onBack, backLabel = "Street", onCaree
   const backRef = useRef(onBack);
   backRef.current = onBack;
   const beardNow = beard === "keep" ? now.beard : beard;
-  const look = useMemo(() => hairLook3d(style, beardNow, ownHead), [style, beardNow, ownHead]);
+  const look = useMemo(() => hairLook3d(style, beardNow, ownHead, { texture, ...(beard === "keep" ? { beardWeeks: now.beardWeeks } : {}) }), [style, beard, beardNow, ownHead, texture, now.beardWeeks]);
   // built once, with your look as you walk in
   const data = useMemo(() => {
     const kits = kitsOf(career.player.club);
@@ -220,7 +220,8 @@ export default function Barber3D({ career, onBack, backLabel = "Street", onCaree
           </div>
           <div style={{ display: "flex", gap: 6, alignItems: "center", overflowX: "auto", touchAction: "pan-x" }} data-barber-beards>
             <span style={{ fontSize: 12, fontWeight: 800, opacity: 0.75, marginRight: 2 }}>Beard</span>
-            {(["keep", 0, 1, 2, 3] as const).map((b) => (
+            {/* he can only take a beard down: what you have not grown is not on the list */}
+            {(["keep", 0, 1, 2, 3] as const).filter((b) => b === "keep" || b < now.beard).map((b) => (
               <button key={String(b)} data-barber-beard={String(b)} onClick={() => setBeard(b)} style={{ ...chip(beard === b), height: 30, fontSize: 12 }}>{b === "keep" ? "As it is" : BEARD_LABEL[b]}</button>
             ))}
           </div>

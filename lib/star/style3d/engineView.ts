@@ -248,6 +248,8 @@ export async function createEngineView(container: HTMLElement, o: { def: StyleDe
     loadPeople3d(loader, "player", body, storyOn() ? [...TOON_PLAYER_HEADS, ...storyHeads()] : TOON_PLAYER_HEADS, mStyle), loadPeople3d(loader, "anims", body), // a match has no suits: the six player heads only
     loadAnims3d(loader, "football").catch(() => null),
   ]);
+  // the men's own faces and hairlines (toon/matchFace.ts); on Low they keep the head file's
+  const manFaces = tier === "low" ? null : await import("./toon/matchFace").catch(() => null);
 
   // ── renderer: at the phone's own pixel density (2 on High), so nothing is "pixelly" ──
   const { renderer, release, isOwner } = acquireRenderer(THREE, container, prof);
@@ -778,12 +780,16 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       ...(st?.plain ? { suit: { coat: shirt, trousers: shorts, shirt: st.plain, tie: st.plain, shoes: st.boots } } : {}), // his own clothes (the cage, the garages)
       // his haircut and beard (bald, waves, cornrows, stubble, beard off: playerLook.ts → people/likeness.ts)
       ...(ml ? { hairCut: ml.hairCut, browDark: ml.browDark } : {}),
+      // (you: the barber's cut and style, as everywhere else)
       ...(st?.hairMesh ? { hairMesh: st.hairMesh } : {}),
+      ...(sid === "you" && !st && toonOn && toonYou().hairLook?.head === th ? { hairCut: toonYou().hairLook!.cut, hairMesh: toonYou().hairLook!.mesh ?? null } : {}),
       accessories: [...(sid === "keeper" ? [{ slot: "hands" as const, color: "#f5f5f5", color2: "#16a34a" }] : []), ...(ml ? [{ slot: "boots" as const, color: ml.boots }] : []), ...(sid === "you" && !st && toonOn && toonYou().boots ? [bootWorn(toonYou().boots!)] : [])],
     };
     dressPerson3d(THREE, p, look);
     plainHead(p, look.skin, look.hair ?? "#1b120c");
-    st?.face?.(p);
+    // (a man of the story brings his own face; you and the squads have yours: toon/matchFace.ts)
+    if (st) st.face?.(p);
+    else if (homeMen) { try { manFaces?.faceOnMatchMan(THREE, p, sid, ml as import("../playerLook").PlayerLook | null, tier === "high" ? 1 : 0.5); } catch (e) { console.warn("[match face]", e); } }
     relaxHands(THREE, p);
     if (fb && !spare) addClips(THREE, p, fb as any);
     p.root.visible = true;
@@ -797,6 +803,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     root.add(p.root);
     kit?.stylePeople([p]);
     h?.dressPeople([p]);
+    // (his modelled hair comes in a moment later: it takes the same light)
+    if (look.hairMesh) void import("./toon/yourHair").then((m) => m.wearHairOn(THREE, p, look.hairMesh ?? null)).then(() => { kit?.stylePeople([p]); h?.dressPeople([p]); }).catch(() => {});
     const hipsRest = p.rest.get(p.bones.Hips)?.[0].y ?? p.bones.Hips.position.y;
     const k = fbHipsY > 0 ? hipsRest / fbHipsY : 1;
     return { p, play, look, sid, kitKey: `${shirt}|${shorts}`, x: 0, y: 0, vx: 0, vy: 0, yaw: 0, state: mo ? first : "idle", onceLeft: 0, lastAct: -1, kicking: false, seen: 0, init: false, k, idleOff, rate, turnReady: 0, footAt };

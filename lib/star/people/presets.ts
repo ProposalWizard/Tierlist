@@ -31,12 +31,14 @@
  *             tape, a headband, a snood)
  * Known managers (managerFace.ts KNOWN) keep their broad strokes: bald stays bald, a beard stays.
  */
+import { beardThisWeek, groomOf, peopleWeek } from "./grooming";
 import { SKIN_TONES, type HairStyle, type SkinTone } from "../playerIdentity";
 import { MANAGER_HAIR_COLOURS, type ManagerBeard, type ManagerLook } from "../managerFace";
 import { hashId, type ToonBody, type ToonHead } from "../style3d/toon/bodies";
 import { kitsOf } from "../kits";
 import { TOON_HAIR_INFO, toonHairFits, type ToonHair, type HairTexture } from "../style3d/toon/hairStyles";
 import { faceFor, type ToonFaceId } from "../style3d/toon/faceShape";
+import { tattoosFor } from "./tattoo";
 import { faceIdFor, type FaceId } from "../style3d/toon/faceId";
 import { HEAD_BEARD, toonBrowDark, toonSkinHex } from "./paint";
 export { HEAD_BEARD, toonBrowDark, toonSkinHex };
@@ -499,6 +501,18 @@ export function presetLook(preset: PeoplePreset, id: string, role: PersonRole, o
   const faceId = faceIdFor(exact ? preset.id : id, preset.heritage, {
     skin: toonSkinHex(skinIdx), hair: hairColour, hairBase: MANAGER_HAIR_COLOURS[hairId], hairId, age, beard, faceType: fc.face, faceK: fc.k, role,
   });
+
+  // his hair's own kind, and how far it and his beard have grown this week (grooming.ts; a labelled card, a story's cast: as written)
+  faceId.coily = preset.texture === "coily" ? 1 : preset.texture === "curly" ? 0.55 : 0;
+  faceId.hairRing = preset.hairMesh === "thinning" || preset.hairMesh === "receding" ? 1 : 0;
+  // his tattoos: worked out from who he is (a story's cast only when the story says so)
+  if (!exact) faceId.ink = tattoosFor(id, age, role === "player");
+  const wk = peopleWeek();
+  if (!exact && !known && wk !== null) {
+    const g = groomOf(id, wk, role);
+    faceId.hairWeeks = g.hairWeeks;
+    Object.assign(faceId, beardThisWeek(faceId, g));
+  }
 
   return {
     faceId,
