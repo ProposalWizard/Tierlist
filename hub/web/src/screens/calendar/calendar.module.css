@@ -47,6 +47,7 @@
 .add { flex: none; color: var(--dim); }
 .none { font-size: 14px; color: var(--dim); text-align: left; padding: 2px; }
 button.none { flex: 1; display: flex; align-items: flex-start; }
+@media (hover: hover) { button.none:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; } }
 .times { display: grid; gap: 6px; }
 .times span { display: grid; place-items: center; min-height: 40px; border: 1.5px dashed var(--edge); border-radius: 10px; background: var(--bg); font-size: 14px; font-weight: 600; }
 .times span[data-over] { border-style: solid; border-color: var(--act); background: var(--act); color: var(--onact); }
