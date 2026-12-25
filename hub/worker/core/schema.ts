@@ -54,7 +54,7 @@ CREATE INDEX targets_account ON targets (accountId);
 
 CREATE TABLE published (id TEXT PRIMARY KEY, accountId TEXT NOT NULL, videoId TEXT, versionId TEXT, targetId TEXT, source TEXT NOT NULL, externalId TEXT, link TEXT, kind TEXT NOT NULL, title TEXT NOT NULL,
   caption TEXT, thumb TEXT, seconds REAL, at INTEGER NOT NULL, views INTEGER, likes INTEGER, comments INTEGER, shares INTEGER, saves INTEGER, reach INTEGER, follows INTEGER, avgPct REAL, avgSeconds REAL,
-  minutes REAL, impressions INTEGER, clickRate REAL, skipRate REAL, v1 INTEGER, v3 INTEGER, v7 INTEGER, v28 INTEGER, numbersAt INTEGER, hitAt INTEGER, goneAt INTEGER, by TEXT);
+  minutes REAL, impressions INTEGER, clickRate REAL, skipRate REAL, v1 INTEGER, v3 INTEGER, v7 INTEGER, v28 INTEGER, numbersAt INTEGER, hitAt INTEGER, goneAt INTEGER, by TEXT, alone INTEGER);
 CREATE UNIQUE INDEX published_ext ON published (accountId, externalId);
 CREATE INDEX published_at ON published (at);
 CREATE INDEX published_video ON published (videoId);

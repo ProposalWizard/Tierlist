@@ -27,6 +27,7 @@ export const AREAS_OF: Record<QueryName, readonly Area[]> = {
   "posts.list": ["posts", "accounts", "videos"],
   "published.get": ["results", "comments"],
   "results.data": ["results", "accounts", "videos", "settings"],
+  "results.read": ["results", "accounts", "videos", "settings"],
   "swipe.get": ["swipes", "files"],
   "swipe.many": ["swipes", "files"],
   "swipes.list": ["swipes", "files"],

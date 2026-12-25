@@ -12,6 +12,7 @@ import { approveVersion } from "./files";
 import { action, HUB, newId, oops, query, z, zClock, zDay, zId, zMaybe, zMoment, zText, zUrl, zWords, type Ctx } from "./kit";
 import { findVideo, label, pushStage, setStage, zKind } from "./videos";
 import { postViews, videoCards } from "./views";
+import { typedNumbers } from "./readings";
 
 export const zOptions = z.object({
   visibility: z.enum(["public", "unlisted", "private"]).optional(), ai: z.boolean().optional(), notify: z.boolean().optional(), category: z.string().max(10).optional(), playlist: z.string().max(80).optional(),
@@ -208,15 +209,12 @@ export const postRules = {
     if (v) pushStage(c, v, "posted"); c.event("hand_done", { videoId: v?.id, accountId: acc.id, text: `${row.title} on ${acc.name}`, data: { link: row.link } }); c.touch("results", "posts", "videos"); return row;
   }),
   /** Numbers typed in for a by-hand account. */
-  "published.numbers": action(z.object({ id: zId, views: zCount, likes: zCount, comments: zCount, shares: zCount, saves: zCount, reach: zCount, follows: zCount, at: zMoment.optional() }).strict(), {}, (c, a) => {
-    const { id, at, ...n } = a, r = c.t.published.get(id); if (!r) throw oops("gone", "That post is gone.");
-    const set = Object.fromEntries(Object.entries(n).filter(([, v]) => v !== undefined)) as Partial<T.Numbers>; c.t.published.patch(id, { ...set, numbersAt: at ?? c.now });
-    const q = c.t.published.get(id)!; c.db.run("INSERT OR REPLACE INTO snaps (publishedId,at,views,likes,comments,shares,saves,reach,avgPct) VALUES (?,?,?,?,?,?,?,?,?)", id, at ?? c.now, q.views, q.likes, q.comments, q.shares, q.saves, q.reach, q.avgPct); c.touch("results"); return q;
-  }),
+  "published.numbers": action(z.object({ id: zId, views: zCount, likes: zCount, comments: zCount, shares: zCount, saves: zCount, reach: zCount, follows: zCount, at: zMoment.optional() }).strict(), {}, (c, a) => { const { id, at, ...n } = a, r = typedNumbers(c, id, n, at); c.touch("results"); return r; }),
   /** Joins a post the hub found on an account to the video it is. */
-  "published.match": action(z.object({ id: zId, videoId: zId.nullable(), kind: zKind.optional() }).strict(), {}, (c, a) => {
+  "published.match": action(z.object({ id: zId, videoId: zId.nullable(), kind: zKind.optional(), /** The same video on other accounts. */ also: z.array(zId).max(60).optional(), /** It has no video here, and nobody needs to ask again. */ alone: z.boolean().optional() }).strict(), {}, (c, a) => {
     if (!c.t.published.get(a.id)) throw oops("gone", "That post is gone."); const v = a.videoId ? findVideo(c, a.videoId) : null;
-    c.db.run("UPDATE published SET videoId=? WHERE id=?", v?.id ?? null, a.id); if (a.kind) c.t.published.patch(a.id, { kind: a.kind }); if (v) pushStage(c, v, "posted"); c.touch("results", "videos"); return c.t.published.get(a.id)!;
+    for (const id of [a.id, ...(a.also ?? [])]) { c.db.run("UPDATE published SET videoId=?, alone=? WHERE id=?", v?.id ?? null, !v && a.alone ? 1 : null, id); if (a.kind) c.t.published.patch(id, { kind: a.kind }); }
+    if (v) pushStage(c, v, "posted"); c.touch("results", "videos"); return c.t.published.get(a.id)!;
   }),
   "published.remove": action(z.object({ id: zId }).strict(), { site: true }, (c, a) => { const r = c.t.published.get(a.id); if (!r) throw oops("gone", "That is already gone."); if (r.source !== "hand" || r.targetId) throw oops("no", "Only posts typed in by hand can be taken out."); c.t.published.remove(a.id); c.db.run("DELETE FROM snaps WHERE publishedId=?", a.id); c.touch("results"); return { ok: true }; }),
 
