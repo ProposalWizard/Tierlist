@@ -68,7 +68,7 @@ function mainBone(g: any): ((i: number) => number) | undefined {
   };
 }
 
-const prepared = new WeakMap<any, { full: number; far: number } | null>();
+const prepared = new WeakMap<any, { full: number; far: number; cells?: number } | null>();
 
 /** Give a geometry its coarse range (once per geometry, shared by every clone). */
 function prepare(T: any, g: any, cellOfHeight: number): { full: number; far: number } | null {
@@ -122,7 +122,7 @@ function prepare(T: any, g: any, cellOfHeight: number): { full: number; far: num
   for (let j = 0; j < m; j++) all[fullCount + j] = n0 + j;
   g.setIndex(new T.BufferAttribute(all, 1));
   g.setDrawRange(0, fullCount);
-  const r = { full: fullCount, far: far.length };
+  const r = { full: fullCount, far: far.length, cells: cellOfHeight };
   prepared.set(g, r);
   return r;
 }
@@ -132,6 +132,31 @@ export interface FarBodies {
   update(camPos: { x: number; y: number; z: number }): void;
   /** Triangles of the full and far ranges, summed over the people (for the report). */
   stats(): { people: number; meshes: number; full: number; far: number; farNow: number };
+}
+
+/**
+ * The same coarse triangles chosen by how TALL he is in the picture, not by metres (the 3D match, 25 Dec 2026: ten men
+ * and their ink lines were 295,000 of a 364,000-triangle picture, most of them a thumbnail high). `under`: a man shorter
+ * than this many drawn pixels is drawn coarse. His own geometry is put back after each draw (other scenes share it).
+ */
+export function smallBodies(T: any, root: any, o: { under: number; cellOfHeight: number; tall?: number }) {
+  if (farBodiesOff()) return;
+  const at = new T.Vector3(), eye = new T.Vector3(), px = new T.Vector2();
+  root.traverse((m: any) => {
+    if (!m.isSkinnedMesh || m.userData.smallBody) return;
+    const r = prepare(T, m.geometry, o.cellOfHeight) as { full: number; far: number; cells?: number } | null;
+    if (!r || (r.cells ?? 0) < o.cellOfHeight) return; // (a crowd's much coarser body was made first: he stays whole)
+    m.userData.smallBody = true;
+    const g = m.geometry, before = m.onBeforeRender, after = m.onAfterRender;
+    m.onBeforeRender = function (this: any, ...a: any[]) {
+      const cam = a[2], d = at.setFromMatrixPosition(m.matrixWorld).distanceTo(eye.setFromMatrixPosition(cam.matrixWorld));
+      const target = a[0].getRenderTarget(), high = target ? target.height : a[0].getDrawingBufferSize(px).y;
+      if (((o.tall ?? 1.85) * cam.projectionMatrix.elements[5] * high) / (2 * Math.max(0.1, d)) < o.under) g.setDrawRange(r.full, r.far);
+      else g.setDrawRange(0, r.full);
+      return before?.apply(this, a);
+    };
+    m.onAfterRender = function (this: any, ...a: any[]) { g.setDrawRange(0, r.full); return after?.apply(this, a); };
+  });
 }
 
 /**
