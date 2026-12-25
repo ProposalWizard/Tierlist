@@ -1,3 +1,5 @@
+> **FRAMING REPLACED 25 Dec 2026 (RUL-KIB-022).** Do not film or post from this. Facts and builds still hold; the plan is `docs/marketing/videos/DEVLOG-SERIES.md`.
+
 # Full devlog episodes: the plan (25 Dec 2026)
 
 Six full videos (6 to 9 minutes, 16:9), each built on 3 or 4 patch notes that tell one story. This is the plan only. Nothing here has been filmed.

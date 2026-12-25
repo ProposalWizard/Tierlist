@@ -1,3 +1,5 @@
+> **FRAMING REPLACED 25 Dec 2026 (RUL-KIB-022).** Do not film or post from this. Facts and builds still hold; the plan is `docs/marketing/videos/DEVLOG-SERIES.md`.
+
 # v81: "Day N of building my football game", the first three shorts
 
 9:16, 1080 x 1920, 30 fps. One broken thing per short. Files: `.recordings/v81-devlog-shorts/`. Upload words: `kit/upload.md`. Teleprompter: `kit/teleprompter.html`. The next ten: `kit/next-ten.md`.
