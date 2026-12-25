@@ -1,8 +1,8 @@
 {
  "id": "arc-the-pie",
- "title": "The pie",
+ "title": "Did you see it?",
  "owner": "canteen",
- "summary": "The canteen does you a steak pie on a Friday because there's nothing else left, and you score twice on the Saturday. Now you need the pie. Every Friday. A season on, she's off sick on a Friday.",
+ "summary": "The canteen lady's scored. She'd like to know if you saw it. It was in the match, and it was you, but it was her pie you'd had, on the Friday. She's putting it up on the wall, by the hatch.",
  "size": "small",
  "about": {
   "who": [
@@ -17,7 +17,11 @@
   "chance": 0.0021,
   "careers": 0.45,
   "tier": "uncommon",
-  "stage": "any"
+  "stage": "any",
+  "when": [
+   "lastGoals>=1",
+   "clubApps>=2"
+  ]
  },
  "shape": {
   "kind": "mid-scene",
@@ -37,27 +41,27 @@
  "ends": [
   {
    "id": "the-pie-man",
-   "title": "The pie",
-   "text": "You've had the same steak pie every Friday for two seasons. You don't believe in it. You're not stopping."
+   "title": "She's not had a bad season",
+   "text": "{if sameClub}It's steak pie on a Friday, whatever else there is.{/if}{if !sameClub}There's a pie on your step, every Friday. It's come forty miles.{/if} She's not had a bad season, she says. She's well clear of the goalkeeper."
   },
   {
    "id": "no-pie",
-   "title": "No pie",
-   "text": "You had the lucky pie for a season, then the woman from the canteen was off sick one Friday, and you scored anyway. You never had the pie again."
+   "title": "HIM",
+   "text": "It says HIM, on the wall by the hatch{if !sameClub}, at your old place{/if}. It's a lot smaller than ME. She says that first one went in off a defender."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "pie-1-friday",
-   "title": "Steak pie",
+   "title": "Did you see it?",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-pie-1-friday",
-    "title": "Steak pie",
+    "title": "Did you see it?",
     "category": "club",
-    "place": "training:corridor",
+    "place": "compound:canteen",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -68,12 +72,12 @@
       "arrive:training"
      ],
      "requires": [
-      "clubApps>=2"
+      "clubApps>=2",
+      "lastGoals>=1"
      ]
     },
     "setup": [
-     "Friday. You're last to the canteen. {canteen.name} has one steak pie left. \"That or nothing.\" You have the pie. On Saturday you score twice.",
-     "{if mem(canteen,'saved-the-crumble')}\"You saved my crumble,\" she says. \"You get first go at the pies.\"{/if}"
+     "{canteen.name}'s not giving you your dinner. She's got her arms folded, and she looks very pleased."
     ],
     "talk": {
      "start": "c1",
@@ -81,7 +85,80 @@
       "c1": {
        "who": "canteen",
        "say": [
-        "The next Friday, before you've said anything: \"I've done you one. With your name on.\" It's a pie with your initials in pastry on the lid."
+        "\"I've scored,\" she says. \"Did you see it?\""
+       ],
+       "replies": [
+        {
+         "id": "me",
+         "label": "\"That was me.\"",
+         "tone": "confident",
+         "goto": "c2"
+        },
+        {
+         "id": "what",
+         "label": "\"You what?\"",
+         "tone": "honest",
+         "goto": "c2"
+        },
+        {
+         "id": "saw",
+         "label": "\"Yeah. Good finish.\"",
+         "tone": "kind",
+         "goto": "c3"
+        }
+       ]
+      },
+      "c2": {
+       "who": "canteen",
+       "say": [
+        "\"And what did you have, on the Friday?\" she says. You had the steak pie. It was the last one. {if mem(canteen,'saved-the-crumble')}She'd kept it back for you, on account of the crumble.{/if} \"And who MADE it?\""
+       ],
+       "replies": [
+        {
+         "id": "you",
+         "label": "\"You did.\"",
+         "tone": "humble",
+         "goto": "c4"
+        },
+        {
+         "id": "kick",
+         "label": "\"I still had to kick it.\"",
+         "tone": "fiery",
+         "goto": "c4",
+         "set": [
+          "kick"
+         ]
+        }
+       ]
+      },
+      "c3": {
+       "who": "canteen",
+       "say": [
+        "\"It was, wasn't it?\" she says. \"It was the pastry, that. You had the steak one, on the Friday. {if mem(canteen,'saved-the-crumble')}I'd kept it back for you, on account of the crumble. {/if}It was the last one.\""
+       ],
+       "replies": [
+        {
+         "id": "you",
+         "label": "\"It was a good pie.\"",
+         "tone": "kind",
+         "goto": "c4"
+        },
+        {
+         "id": "kick",
+         "label": "\"I did still have to kick it.\"",
+         "tone": "honest",
+         "goto": "c4",
+         "set": [
+          "kick"
+         ]
+        }
+       ]
+      },
+      "c4": {
+       "who": "canteen",
+       "say": [
+        "{if said:kick}\"Well, anybody can KICK it,\" she says.{/if}{if !said:kick}\"Well, then,\" she says.{/if} She writes it up on the wall, by the hatch. ME, it says. ONE.",
+        "Then she puts a pie on your tray. \"That's for the next one.\""
        ],
        "replies": [
         {
@@ -91,16 +168,16 @@
          "end": "pie"
         },
         {
-         "id": "salad",
-         "label": "\"I'll have the salad, thanks.\"",
-         "tone": "calm",
-         "end": "salad"
-        },
-        {
          "id": "two",
          "label": "\"Can I have two?\"",
          "tone": "reckless",
          "end": "two"
+        },
+        {
+         "id": "salad",
+         "label": "\"Can I get the salad?\"",
+         "tone": "calm",
+         "end": "salad"
         }
        ]
       }
@@ -108,7 +185,7 @@
      "ends": {
       "pie": [
        {
-        "text": "You eat it. You score on Saturday. She doesn't say anything, but there's a pie with your initials on the next Friday, and the next.",
+        "text": "She stands there while you have it. She's got a cloth over her shoulder. \"Don't snatch at it,\" she says.",
         "npc": [
          {
           "slot": "canteen",
@@ -129,30 +206,17 @@
         }
        }
       ],
-      "salad": [
+      "two": [
        {
-        "text": "\"Suit yourself.\" She eats the pie herself, in front of you.",
-        "arc": {
-         "set": {
-          "path": "salad"
-         }
+        "text": "\"Oh, we're greedy now, are we?\" she says. You have both of them. You do the whole of training at a walk.",
+        "effects": {
+         "energy": -5,
+         "matchFitness": -1
         },
         "npc": [
          {
           "slot": "canteen",
-          "bond": -2
-         }
-        ],
-        "snub": "canteen"
-       }
-      ],
-      "two": [
-       {
-        "text": "\"One. You'll be sick.\" One. You score. Two pies would have been a hat-trick, the lads reckon.",
-        "npc": [
-         {
-          "slot": "canteen",
-          "bond": 4
+          "bond": 7
          }
         ],
         "remember": [
@@ -168,6 +232,23 @@
          }
         }
        }
+      ],
+      "salad": [
+       {
+        "text": "\"Right,\" she says. She writes HIM on the wall, under ME. She puts a nought next to it.",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "salad"
+         }
+        },
+        "snub": "canteen"
+       }
       ]
      }
     },
@@ -180,25 +261,25 @@
      }
     ]
    },
-   "hint": "The canteen has one thing left",
+   "hint": "The canteen lady's got her arms folded",
    "cutscene": "cs-canteen"
   },
   {
    "id": "pie-1d-deep",
-   "title": "The pie superstition",
+   "title": "You pick",
    "stage": "3d",
    "after": {
     "beat": "pie-1-friday",
     "weeks": [
-     3,
-     8
+     1,
+     5
     ]
    },
    "event": {
     "id": "arc-pie-1d-deep",
-    "title": "The pie superstition",
+    "title": "You pick",
     "category": "club",
-    "place": "club:canteen",
+    "place": "compound:canteen",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -207,37 +288,72 @@
     "trigger": {
      "when": [
       "arrive:training"
+     ],
+     "requires": [
+      "lastRating>6.5||lastRating<6.5"
      ]
     },
     "setup": [
-     "The whole squad has heard about the Friday pie. On Friday there are eleven lads in the queue asking for a steak pie, and {canteen.short} has made four."
+     "{if lastGoals>=1 && !arc.path=='salad'}ME, it says, on the wall by the hatch. TWO. She's done the TWO in red.{/if}{if lastGoals>=1 && arc.path=='salad'}HIM, it says, on the wall by the hatch. ONE. She's done it quite small.{/if}",
+     "{if lastGoals<1}The hatch is up, but there's nobody at it. {canteen.short}'s sat on a crate in the back. She's not got her hat on.{/if}"
     ],
     "talk": {
-     "start": "a",
+     "start": {
+      "if": "lastGoals>=1",
+      "then": "a",
+      "else": "s"
+     },
      "nodes": {
       "a": {
        "who": "canteen",
        "say": [
-        "She looks at you over the hatch. \"Your pie. You decide.\""
+        "{if arc.path=='salad'}\"That one's yours,\" she says. \"I'll give you that. I'd have put it in the other corner.\"{/if}{if !arc.path=='salad'}\"I'm two clear of the goalkeeper,\" she says.{/if}",
+        "There's eleven lads behind you with trays. \"They all want one of my pies now. I've only done four. Go on. You pick.\""
        ],
        "replies": [
         {
          "id": "share",
-         "label": "\"Cut them in half. Everyone gets some luck.\"",
+         "label": "\"Cut them up. Everybody gets a bit.\"",
          "tone": "kind",
          "end": "share"
         },
         {
          "id": "mine",
-         "label": "\"It's my pie.\"",
+         "label": "\"Well, one of them's mine.\"",
          "tone": "confident",
          "end": "mine"
         },
         {
-         "id": "none",
-         "label": "\"Nobody has it. It's daft.\"",
-         "tone": "honest",
+         "id": "back",
+         "label": "\"Give them to the back four.\"",
+         "tone": "calm",
          "end": "none"
+        }
+       ]
+      },
+      "s": {
+       "who": "canteen",
+       "say": [
+        "\"I've gone off it,\" she says. \"I've not scored.\" She's changed the flour. She's changed her shoes. \"I'm not sleeping.\""
+       ],
+       "replies": [
+        {
+         "id": "happens",
+         "label": "\"It happens to all of them.\"",
+         "tone": "kind",
+         "end": "arm"
+        },
+        {
+         "id": "chicken",
+         "label": "\"Have you tried chicken?\"",
+         "tone": "calm",
+         "end": "chicken"
+        },
+        {
+         "id": "who",
+         "label": "\"It was ME who didn't score.\"",
+         "tone": "fiery",
+         "end": "whose"
         }
        ]
       }
@@ -245,7 +361,10 @@
      "ends": {
       "share": [
        {
-        "text": "Eight halves and a lot of noise. You win on Saturday. Now she makes twelve.",
+        "text": "It's about the size of a stamp, what you get. They all have it standing up. She rubs out ME, and she writes US.",
+        "effects": {
+         "team": 2
+        },
         "npc": [
          {
           "slot": "canteen",
@@ -263,13 +382,35 @@
          "set": {
           "deep": "share"
          }
-        },
-        "cutscene": "cs-canteen"
+        }
        }
       ],
       "mine": [
        {
-        "text": "The lads boo. She gives you the biggest one with a wink.",
+        "text": "They boo you, all the way to your table. She gives you the big one.",
+        "effects": {
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 7
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "mine"
+         }
+        }
+       }
+      ],
+      "none": [
+       {
+        "text": "They have one each, the back four. The gaffer can't get them to stay back now. They've all gone up for the corners.",
+        "effects": {
+         "boss": -1,
+         "team": 1
+        },
         "npc": [
          {
           "slot": "canteen",
@@ -278,27 +419,57 @@
         ],
         "arc": {
          "set": {
-          "deep": "mine"
+          "deep": "none"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
-      "none": [
+      "arm": [
        {
-        "text": "You lose on Saturday. The lads blame you for a fortnight.",
+        "text": "You tell her about a lad who went nineteen games. \"NINETEEN,\" she says. She writes that down. By the puddings she's got her hat back on.",
         "npc": [
          {
           "slot": "canteen",
-          "grudge": 2
+          "bond": 7
          }
         ],
         "arc": {
          "set": {
-          "deep": "none"
+          "deep": "arm"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
+       }
+      ],
+      "chicken": [
+       {
+        "text": "She doesn't say anything. On the Friday it's chicken. She's stood behind it with her arms folded, looking at nobody.",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "chicken"
+         }
+        }
+       }
+      ],
+      "whose": [
+       {
+        "text": "\"Well, whose fault's that?\" she says. You get your dinner off the lad who does the pots.",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "whose"
+         }
+        }
        }
       ]
      }
@@ -312,126 +483,245 @@
      }
     ]
    },
-   "hint": "The lads have heard about the pie"
+   "hint": "There's a queue at the hatch",
+   "requires": [
+    "sameClub"
+   ]
   },
   {
    "id": "pie-2-sick",
-   "title": "No pie",
+   "title": "Whose was that?",
    "stage": "3d",
    "after": {
     "beat": "pie-1-friday",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     6,
+     14
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-pie-2-sick",
-    "title": "No pie",
+    "title": "Whose was that?",
     "category": "club",
-    "place": "training:corridor",
+    "place": "compound:canteen",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "canteen",
     "trigger": {
      "when": [
       "arrive:training",
       "after-match"
+     ],
+     "requires": [
+      "lastRating>6.5||lastRating<6.5"
      ]
     },
     "setup": [
-     "A season on. Friday, and {canteen.short} is off sick. The relief cook has never heard of the pie. There's a quiche.",
-     "{if arc.deep=='share'}She makes twelve pies on Fridays now. She blames you.{/if}"
+     "{canteen.short}'s been off all week, at her sister's. There was no pie. It was a lad from an agency, and it was pasta. She's not even got her coat off."
     ],
-    "choices": [
-     {
-      "id": "ring",
-      "label": "Ring her.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='pie'",
-        "text": "She's in bed with flu. At half nine that night her husband knocks on your door with a pie in a tea towel. Your initials. You score on Saturday.",
-        "npc": [
-         {
-          "slot": "canteen",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "the-pie-man"
-        }
-       },
-       {
-        "text": "\"Pie? Eat the quiche, love.\" You eat the quiche.",
-        "npc": [
-         {
-          "slot": "canteen",
-          "bond": -2
-         }
-        ],
-        "arc": {
-         "end": "no-pie"
-        }
-       }
-      ]
-     },
-     {
-      "id": "quiche",
-      "label": "Eat the quiche.",
-      "tone": "brave",
-      "outcomes": [
-       {
-        "if": "arc.path=='pie'",
-        "chance": 0.5,
-        "text": "You score on Saturday anyway. You tell her on Monday. She looks a bit put out, and makes you a pie anyway.",
-        "npc": [
-         {
-          "slot": "canteen",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "canteen",
-          "tag": "makes-my-friday-pie",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "the-pie-man"
-        }
-       },
-       {
-        "text": "You eat the quiche. You score. You never have the pie again, and she pretends not to mind.",
-        "npc": [
-         {
-          "slot": "canteen",
-          "bond": -3,
-          "grudge": 2
-         }
-        ],
-        "arc": {
-         "end": "no-pie"
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "canteen",
       "pick": "canteen"
      }
-    ]
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "place": "home:kitchen",
+      "template": "phone-call",
+      "setupSwap": "It's {canteen.short}, from your old place. You've had a game, and there was no pie. She's been following it on the radio."
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "lastGoals>=1",
+      "then": "y",
+      "else": "z"
+     },
+     "nodes": {
+      "y": {
+       "who": "canteen",
+       "say": [
+        "\"Whose was that, then?\" she says. \"I've got the pen here.\""
+       ],
+       "replies": [
+        {
+         "id": "hers",
+         "label": "\"Yours. I had one in the freezer.\"",
+         "tone": "kind",
+         "end": "hers"
+        },
+        {
+         "id": "pasta",
+         "label": "\"I think it was the pasta.\"",
+         "tone": "reckless",
+         "end": "pasta"
+        },
+        {
+         "id": "mine",
+         "label": "\"That one was mine.\"",
+         "tone": "honest",
+         "end": "mine2"
+        }
+       ]
+      },
+      "z": {
+       "who": "canteen",
+       "say": [
+        "\"You've not scored,\" she says. \"What have they been GIVING you?\""
+       ],
+       "replies": [
+        {
+         "id": "missed",
+         "label": "\"It's not been the same.\"",
+         "tone": "kind",
+         "end": "missed"
+        },
+        {
+         "id": "pasta",
+         "label": "\"The pasta was nice, though.\"",
+         "tone": "honest",
+         "end": "pasta"
+        },
+        {
+         "id": "pies",
+         "label": "\"It's got nothing to do with pies.\"",
+         "tone": "fiery",
+         "end": "daft"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "hers": [
+       {
+        "text": "\"In the FREEZER,\" she says. She puts it up on the wall, under {if arc.deep=='share'}US{/if}{if !arc.deep=='share'}ME{/if}, and she goes over it twice. She tells everybody what temperature.",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "canteen",
+          "tag": "makes-my-friday-pie",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-pie-man"
+        }
+       }
+      ],
+      "missed": [
+       {
+        "if": "sameClub",
+        "text": "\"No,\" she says. \"Well. Course it's not.\" She gets her coat off. There's a pie on your tray before you've got a tray.",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "canteen",
+          "tag": "makes-my-friday-pie",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-pie-man"
+        }
+       },
+       {
+        "text": "\"No,\" she says. \"Well. Course it's not.\" There's a van outside yours in the morning. It's her husband. He's got a pie on the front seat, with the belt on.",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "canteen",
+          "tag": "makes-my-friday-pie",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-pie-man"
+        }
+       }
+      ],
+      "pasta": [
+       {
+        "text": "{if sameClub}She shuts the hatch. It's a good ten minutes before anybody gets any dinner.{/if}{if !sameClub}You can hear her putting the lid back on the pen.{/if}",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "end": "no-pie"
+        }
+       }
+      ],
+      "mine2": [
+       {
+        "if": "sameClub",
+        "text": "She holds the pen out. You've got to put it up yourself. She stands there and watches you do it. \"That's not straight,\" she says.",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": -2,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "no-pie"
+        }
+       },
+       {
+        "text": "\"Right,\" she says. \"HIM. I'll put HIM.\" She does it very slowly, so you can hear the pen.",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": -2,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "no-pie"
+        }
+       }
+      ],
+      "daft": [
+       {
+        "text": "\"Hasn't it,\" she says. {if sameClub}You get a salad. You didn't ask for a salad. You get one every day till the Friday.{/if}{if !sameClub}Something goes in a bin.{/if}",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "end": "no-pie"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, a Friday without her"
+   "hint": "She's been off, and there was no pie"
   }
  ]
 }

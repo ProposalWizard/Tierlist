@@ -1,8 +1,8 @@
 {
  "id": "arc-the-under-nines",
- "title": "The under-nines",
+ "title": "Eleven at the oranges",
  "owner": "neighbour",
- "summary": "Your neighbour runs an under-nines team that loses every week by double figures, and the coach has quit. Four Sunday mornings, he says, until he finds someone. A season on, the under-nines are still going.",
+ "summary": "Next door only does the oranges. It's the under-nines, and it was sixteen-nil on Sunday. It was eleven at the oranges. The man's packed it in. She's not asking you. She's only saying, there's nobody.",
  "size": "medium",
  "about": {
   "who": [
@@ -40,20 +40,25 @@
  "ends": [
   {
    "id": "the-league",
-   "title": "The league",
-   "text": "You coached your neighbour's under-nines for four Sundays. A season on they won a game, and then another."
+   "title": "It came off the ref",
+   "text": "They've won one. It was one-nil, and it came off the ref. There's a note about it on your fridge. Two of the letters are the wrong way round."
   },
   {
    "id": "the-cones",
-   "title": "The cones",
-   "text": "You lent your neighbour some cones for his under-nines. They still lose by double figures."
+   "title": "For the window cleaner",
+   "text": "There's a row of cones along the kerb, outside hers. They're yours. You've got to park round the corner."
+  },
+  {
+   "id": "just-the-one",
+   "title": "I'm only showing you",
+   "text": "She still tells you the score, over the fence. She tells you what it was at the oranges."
   }
  ],
  "promises": {
   "p-sundays": {
    "id": "p-sundays",
    "to": "neighbour",
-   "text": "Coach {neighbour.short}'s under-nines on Sunday mornings for a month",
+   "text": "Take {neighbour.short}'s under-nines, four Sundays",
    "due": {
     "weeks": [
      1,
@@ -66,10 +71,10 @@
      "go"
     ]
    },
-   "dueText": "Sunday at ten, the rec",
-   "remind": "\"Sunday. Ten. The rec. Bring a whistle and a lot of patience.\"",
+   "dueText": "Sunday, ten o'clock, the rec",
+   "remind": "\"I've done thirty oranges. I might have done too many. I don't know who's coming.\"",
    "kept": {
-    "text": "You said you'd do the Sundays, and you did.",
+    "text": "You said four Sundays. You did four Sundays.",
     "npc": [
      {
       "slot": "neighbour",
@@ -79,7 +84,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd do the Sundays.",
+    "text": "You said four Sundays.",
     "npc": [
      {
       "slot": "neighbour",
@@ -118,7 +123,7 @@
      ]
     },
     "setup": [
-     "{neighbour.name} is over the garden fence with a bag of bibs. His under-nines lost fourteen-nil on Sunday, and their coach has packed it in. Eleven kids, one goal net, no coach."
+     "{neighbour.name}'s looking over the fence. She's got hold of a very big bag of oranges."
     ],
     "talk": {
      "start": "n1",
@@ -126,56 +131,86 @@
       "n1": {
        "who": "neighbour",
        "say": [
-        "\"Four Sunday mornings. Ten till twelve at the rec. Just until I find someone. They don't know who you are. Well, two of them do.\""
+        "\"It was sixteen-nil,\" she says. \"It was eleven at the oranges.\" It's the under-nines. She only does the oranges. \"And he's packed it in, the man. He says it's his back.\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"Four Sundays. Fine.\"",
+         "id": "who",
+         "label": "\"Who's doing it Sunday?\"",
          "tone": "kind",
-         "end": "yes",
-         "promise": "p-sundays",
-         "told": "four-sundays"
-        },
-        {
-         "id": "match",
-         "label": "\"I play on Saturdays. I'm wrecked on Sundays.\"",
-         "tone": "honest",
          "goto": "n2",
-         "told": "wrecked-on-sundays"
+         "set": [
+          "who"
+         ]
         },
         {
-         "id": "cones",
-         "label": "\"I'll lend you some cones.\"",
+         "id": "back",
+         "label": "\"What's up with his back?\"",
          "tone": "calm",
-         "end": "cones",
-         "told": "cones"
+         "goto": "n2",
+         "set": [
+          "back"
+         ]
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "goto": "n2"
+         "id": "sixteen",
+         "label": "\"SIXTEEN?\"",
+         "tone": "confident",
+         "goto": "n2",
+         "set": [
+          "sixteen"
+         ]
         }
        ]
       },
       "n2": {
        "who": "neighbour",
        "say": [
-        "\"They're eight. You can sit on a chair and shout. That's what the last one did.\""
+        "{if said:who}\"Well, nobody,\" she says.{/if}{if said:back}\"Nothing,\" she says. \"He was fine getting in the car.\"{/if}{if said:sixteen}\"Well, two of them were ours,\" she says. \"They get muddled.\"{/if}",
+        "\"I'm not asking you. I know you're busy. I'm only saying, there's nobody.\" She doesn't go in."
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Fine. Four Sundays, from my chair.\"",
+         "label": "\"Four Sundays. That's it.\"",
          "tone": "kind",
          "end": "yes",
-         "promise": "p-sundays",
-         "told": "four-sundays"
+         "told": "four-sundays",
+         "promise": "p-sundays"
+        },
+        {
+         "id": "wrecked",
+         "label": "\"I'm wrecked on a Sunday.\"",
+         "tone": "honest",
+         "goto": "n3",
+         "told": "wrecked-on-sundays"
         },
         {
          "id": "cones",
-         "label": "\"I'll find you some cones.\"",
+         "label": "\"I could lend you some cones.\"",
+         "tone": "calm",
+         "end": "cones",
+         "told": "cones"
+        }
+       ]
+      },
+      "n3": {
+       "who": "neighbour",
+       "say": [
+        "\"Oh, there's a chair,\" she says. \"The last one had a blanket.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Four Sundays. With a chair.\"",
+         "tone": "kind",
+         "end": "yes",
+         "told": "four-sundays",
+         "promise": "p-sundays"
+        },
+        {
+         "id": "cones",
+         "label": "\"I could lend you some cones.\"",
          "tone": "calm",
          "end": "cones",
          "told": "cones"
@@ -186,7 +221,7 @@
      "ends": {
       "yes": [
        {
-        "text": "He passes the bag of bibs over the fence. They smell of a car boot.",
+        "text": "\"Well, if you're OFFERING,\" she says. She goes in. You can hear her through the wall, on the phone. \"He's offered,\" she's saying.",
         "npc": [
          {
           "slot": "neighbour",
@@ -202,11 +237,11 @@
       ],
       "cones": [
        {
-        "text": "You give him twenty cones from your garage. He says thanks and means it a bit.",
+        "text": "You find her twenty, in the garage. \"Lovely,\" she says. In the morning they're all along the kerb, outside hers. \"That's for the window cleaner,\" she says.",
         "npc": [
          {
           "slot": "neighbour",
-          "bond": 2
+          "bond": 1
          }
         ],
         "arc": {
@@ -228,11 +263,11 @@
      }
     ]
    },
-   "hint": "Your neighbour needs a coach"
+   "hint": "Next door's got a bag of oranges"
   },
   {
    "id": "u9-2",
-   "title": "Sunday at the rec",
+   "title": "Everybody down",
    "stage": "3d",
    "after": {
     "beat": "u9-1",
@@ -244,13 +279,13 @@
    "n": 2,
    "event": {
     "id": "arc-u9-2",
-    "title": "Sunday at the rec",
+    "title": "Everybody down",
     "category": "community",
     "place": "town:rec",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "neighbour",
     "trigger": {
      "when": [
@@ -261,19 +296,130 @@
      ]
     },
     "setup": [
-     "Sunday, ten o'clock, the rec. Eleven eight-year-olds in bibs to their knees. One of them is already in the goal net. You're stiff from yesterday.",
-     "{if told(four-sundays)}\"Four Sundays, you said,\" {neighbour.short} says, and hands you the whistle. \"This is one.\"{/if}",
-     "{if told(wrecked-on-sundays)}\"Wrecked on Sundays, you said,\" {neighbour.short} says. \"You look it.\"{/if}",
-     "{if told(cones)}{neighbour.short} has your cones out in a line. \"You said cones. I took you at your word.\"{/if}"
+     "It's seven-nil at the oranges. Then it all stops. They're on their hands and knees in the middle, both teams, and the ref.",
+     "{if told(wrecked-on-sundays)}They've put you a chair out. It's got a blanket on it.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "go",
-      "label": "Blow the whistle.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "neighbour",
+      "pick": "neighbour"
+     }
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "neighbour",
+       "say": [
+        "\"It's his tooth,\" says {neighbour.short}. There's a little lad holding his mouth open, so everybody can see where it was. \"It's worth two POUND,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "slow",
+         "label": "\"Have a proper look, lads. No rush.\"",
+         "tone": "confident",
+         "goto": "s"
+        },
+        {
+         "id": "look",
+         "label": "Get down and look.",
+         "tone": "kind",
+         "goto": "l"
+        },
+        {
+         "id": "on",
+         "label": "\"Come on. Play on.\"",
+         "tone": "cold",
+         "goto": "o"
+        }
+       ]
+      },
+      "s": {
+       "who": "neighbour",
+       "say": [
+        "They have a proper look. They look behind the goals. They look in the ref's hood. At half eleven he's got to be at his mother's, so he shuts his book and he goes.",
+        "\"So did we LOSE?\" says the lad. {neighbour.short}'s looking at you."
+       ],
+       "replies": [
+        {
+         "id": "draw",
+         "label": "\"No. That's a draw, that.\"",
+         "tone": "kind",
+         "end": "go",
+         "set": [
+          "draw"
+         ]
+        },
+        {
+         "id": "seven",
+         "label": "\"Well, you were losing seven-nil.\"",
+         "tone": "honest",
+         "end": "go",
+         "set": [
+          "seven"
+         ]
+        },
+        {
+         "id": "one",
+         "label": "\"Ask her. I'm wrecked.\"",
+         "tone": "cold",
+         "end": "one"
+        }
+       ]
+      },
+      "l": {
+       "who": "neighbour",
+       "say": [
+        "You've got mud up both arms. \"Got it!\" says {neighbour.short}. It's in a bit of orange. He puts it back in, and it falls out again. It finishes twelve-nil.",
+        "\"It's ten o'clock again next week,\" she says. She's folding the bag up. \"I'm only saying.\""
+       ],
+       "replies": [
+        {
+         "id": "ten",
+         "label": "\"Right. Ten o'clock.\"",
+         "tone": "kind",
+         "end": "go"
+        },
+        {
+         "id": "one",
+         "label": "\"I'm wrecked, to be honest.\"",
+         "tone": "cold",
+         "end": "one"
+        }
+       ]
+      },
+      "o": {
+       "who": "neighbour",
+       "say": [
+        "It finishes nineteen-nil. You put the chair in the car. There's one of them still out there, in the middle, on his hands and knees.",
+        "\"It's ten o'clock again next week,\" says {neighbour.short}. \"I'm only saying.\""
+       ],
+       "replies": [
+        {
+         "id": "back",
+         "label": "Go back and look with him.",
+         "tone": "kind",
+         "end": "go",
+         "set": [
+          "back"
+         ]
+        },
+        {
+         "id": "one",
+         "label": "\"I'm wrecked, to be honest.\"",
+         "tone": "cold",
+         "end": "one"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "go": [
        {
-        "text": "You don't sit down once. By the fourth Sunday they can pass it to each other, mostly, and they lose six-two, which is a party.",
+        "if": "said:draw || said:seven",
+        "text": "{if said:seven}\"But we didn't LOSE, though,\" he says.{/if} They go mad. They run round the rec with their shirts over their heads, and one of them runs into a bin. You do all four Sundays. They lose the other three.",
         "effects": {
          "fans": 2,
          "energy": -6
@@ -281,8 +427,61 @@
         "npc": [
          {
           "slot": "neighbour",
-          "respect": 6,
-          "bond": 12
+          "bond": 12,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "neighbour",
+          "tag": "coached-the-under-nines",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "sundays": 4
+         }
+        }
+       },
+       {
+        "if": "said:back",
+        "text": "It's in his boot. It was in his boot the whole time. You do all four Sundays, and they lose all four. He shows you the new one coming through, every week.",
+        "effects": {
+         "fans": 2,
+         "energy": -6
+        },
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": 12,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "neighbour",
+          "tag": "coached-the-under-nines",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "sundays": 4
+         }
+        }
+       },
+       {
+        "text": "You do all four Sundays. They lose all four. The last one's only nine-nil. She's out on her step that night, banging a pan.",
+        "effects": {
+         "fans": 2,
+         "energy": -6
+        },
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": 12,
+          "respect": 6
          }
         ],
         "remember": [
@@ -298,15 +497,10 @@
          }
         }
        }
-      ]
-     },
-     {
-      "id": "one",
-      "label": "Do one Sunday, then text him you can't.",
-      "tone": "cold",
-      "outcomes": [
+      ],
+      "one": [
        {
-        "text": "You do one. On the second Sunday you text him at nine. He does it himself, from the chair.",
+        "text": "The next Sunday you can hear her backing out, at twenty to ten. She's got the chair in the back, and the blanket, and all the oranges. She doesn't look up at your window.",
         "npc": [
          {
           "slot": "neighbour",
@@ -324,21 +518,14 @@
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "neighbour",
-      "pick": "neighbour"
-     }
-    ]
+    }
    },
-   "hint": "The under-nines on Sunday"
+   "hint": "It's Sunday, ten o'clock, the rec"
   },
   {
    "id": "u9-3",
-   "title": "A season on",
-   "stage": "phone",
+   "title": "By mistake",
+   "stage": "3d",
    "after": {
     "beat": "u9-1",
     "seasons": [
@@ -349,13 +536,13 @@
    "n": 3,
    "event": {
     "id": "arc-u9-3",
-    "title": "A season on",
+    "title": "By mistake",
     "category": "community",
     "place": "home:door",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "neighbour",
     "trigger": {
      "when": [
@@ -363,36 +550,138 @@
      ]
     },
     "setup": [
-     "A season on. There's a note through your door in felt tip: \"WE WON.\" It's signed by eleven eight-year-olds, now nine.",
-     "{if arc.path=='cones'}It's on the back of a photo of the cones, in a line, very neat.{/if}",
-     "{if arc.sundays==4}One of them has drawn you, with a whistle and a chair.{/if}"
+     "{neighbour.short}'s at your door. She's got a bit of card, with felt tip all over it."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "go",
-      "label": "Go and watch them on Sunday.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "neighbour",
+      "pick": "neighbour"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.sundays==4",
+      "then": "w1",
+      "else": "w2"
+     },
+     "nodes": {
+      "w1": {
+       "who": "neighbour",
+       "say": [
+        "\"This came through mine by mistake,\" she says. \"I've not read it.\"",
+        "WE WON, it says. IT WAS ONE NIL. IT CAME OFF THE REF. They've all signed it. One of them's drawn a tooth."
+       ],
+       "replies": [
+        {
+         "id": "fridge",
+         "label": "Put it on the fridge.",
+         "tone": "calm",
+         "end": "fridge"
+        },
+        {
+         "id": "off",
+         "label": "\"It came off the REF?\"",
+         "tone": "confident",
+         "end": "ref"
+        },
+        {
+         "id": "next",
+         "label": "\"Who've they got on Sunday?\"",
+         "tone": "kind",
+         "end": "watch"
+        }
+       ]
+      },
+      "w2": {
+       "who": "neighbour",
+       "say": [
+        "\"They've won one,\" she says. \"It was one-nil. It came off the ref.\"",
+        "{if arc.path=='cones'}She's got one of your cones under her arm.{/if}{if !arc.path=='cones'}WE WON, it says. You put your hand out for it. \"Oh, it's not for you,\" she says. \"I'm only showing you.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "next",
+         "label": "\"Who've they got on Sunday?\"",
+         "tone": "kind",
+         "end": "watch"
+        },
+        {
+         "id": "well",
+         "label": "\"Good for them.\"",
+         "tone": "calm",
+         "end": "well"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "fridge": [
        {
-        "if": "arc.sundays==4",
-        "text": "They win again. {neighbour.short} has you stand in the team photo, at the end, holding the bibs.",
+        "text": "It goes on the fridge. The next Sunday there's another one, through the right door. WE LOST, it says.",
         "effects": {
          "fans": 2
         },
         "npc": [
          {
           "slot": "neighbour",
-          "bond": 6
+          "bond": 6,
+          "respect": 2
          }
         ],
         "arc": {
          "end": "the-league"
         },
-        "cutscene": "cs-hand-over",
+        "cutscene": "cs-doorstep",
+        "book": "the-under-nines-first-win"
+       }
+      ],
+      "ref": [
+       {
+        "text": "\"It was going wide,\" she says. \"I'm told.\" She's got mud up both arms.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": 8
+         }
+        ],
+        "arc": {
+         "end": "the-league"
+        },
+        "cutscene": "cs-doorstep",
+        "book": "the-under-nines-first-win"
+       }
+      ],
+      "watch": [
+       {
+        "if": "arc.sundays==4",
+        "text": "They lose nine-nil. It's four at the oranges. They've kept you your chair, and they've all got something wobbly to show you.",
+        "effects": {
+         "fans": 2,
+         "energy": -2
+        },
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": 8
+         }
+        ],
+        "arc": {
+         "end": "the-league"
+        },
+        "cutscene": "cs-doorstep",
         "book": "the-under-nines-first-win"
        },
        {
-        "text": "They lose eleven-one. The one was a belter. You clap it like it's a cup final.",
+        "if": "arc.path=='cones'",
+        "text": "They lose nine-nil. They're using coats for the corners. \"Oh, I can't spare the cones,\" she says. \"It's not his week.\"",
+        "effects": {
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "neighbour",
@@ -402,66 +691,58 @@
         "arc": {
          "end": "the-cones"
         },
-        "cutscene": "cs-hand-over"
-       }
-      ]
-     },
-     {
-      "id": "fridge",
-      "label": "Put the note on your fridge.",
-      "tone": "calm",
-      "outcomes": [
+        "cutscene": "cs-doorstep"
+       },
        {
-        "if": "arc.sundays==4",
-        "text": "It goes on your fridge next to the physio's exercises.",
+        "text": "They lose nine-nil. There's a chair out, with a blanket on it. You go to sit down. \"That's somebody's,\" she says.",
         "effects": {
-         "fans": 3
+         "energy": -2
         },
         "npc": [
          {
           "slot": "neighbour",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "neighbour",
-          "tag": "coached-the-under-nines",
-          "strength": 3
+          "bond": 3
          }
         ],
         "arc": {
-         "end": "the-league"
+         "end": "just-the-one"
         },
-        "cutscene": "cs-physio-room",
-        "book": "the-under-nines-first-win"
-       },
+        "cutscene": "cs-doorstep"
+       }
+      ],
+      "well": [
        {
-        "text": "It goes on your fridge. The next week's note says \"LOST\".",
+        "if": "arc.path=='cones'",
+        "text": "\"They KNOW,\" she says. She has a look at your car. She puts the cone down behind it.",
         "npc": [
          {
           "slot": "neighbour",
-          "bond": 2
+          "bond": 1
          }
         ],
         "arc": {
          "end": "the-cones"
         },
-        "cutscene": "cs-physio-room"
+        "cutscene": "cs-doorstep"
+       },
+       {
+        "text": "\"They KNOW,\" she says. She's reading it again, all the way down your path.",
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "end": "just-the-one"
+        },
+        "cutscene": "cs-doorstep"
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "neighbour",
-      "pick": "neighbour"
-     }
-    ]
+    }
    },
-   "hint": "A season on, the under-nines"
+   "hint": "Next door's got something"
   }
  ]
 }
