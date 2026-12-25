@@ -35,6 +35,7 @@ export const docRules = {
     const v = a.videoId ? findVideo(c, a.videoId) : null, kind = a.kind ?? (v ? "script" : "page");
     let d = a.id ? doc(c, a.id) : v && kind === "script" ? c.t.docs.first("videoId=? AND kind='script' AND archivedAt IS NULL ORDER BY at", v.id) : null;
     if (c.who.only && !c.who.only.includes("script") && (v || d?.videoId)) throw oops("no", `${c.who.label ?? "This key"} can write pages, not a video's script. Leave a note on the video instead.`);
+    const had = !!d?.body.trim();
     if (d) {
       if (a.rev !== undefined && a.rev !== d.rev && a.body !== undefined && a.body !== d.body) throw oops("clash", `${whoWrote(c, d)} changed this ${ago(d.changedAt, c.now)}. ${c.who.via === "site" ? "Open it again to see the new version, then put your change in." : 'Read it again, then save with its "rev" number.'}`);
       if (a.rev === undefined && a.body !== undefined && a.body !== d.body && c.who.via !== "site" && notMine(c, d) && d.changedAt > c.now - 5 * 60_000 && d.body.trim()) throw oops("clash", `${whoWrote(c, d)} changed this ${ago(d.changedAt, c.now)}. Read it again, then save with its "rev" number.`);
@@ -43,8 +44,10 @@ export const docRules = {
       d = c.t.docs.insert({ id: newId("d"), videoId: v?.id ?? null, kind, title: a.title || (kind === "script" ? "Script" : "Untitled page"), body: a.body ?? "", rev: 1, by: c.who.personId, via: c.who.via, at: c.now, changedBy: c.who.personId, changedVia: c.who.via, changedLabel: c.who.label, changedAt: c.now, archivedAt: null }); c.touch("docs");
     }
     const vid = d.videoId ? c.t.videos.get(d.videoId) : null;
+    // A script saves itself every few seconds, and an open Plan reads every video again when "videos" is said. So only when its card changes.
+    if (vid && d.kind === "script" && had !== !!d.body.trim()) c.touch("videos");
     if (vid && d.kind === "script" && d.body.trim() && a.body !== undefined) {
-      pushStage(c, vid, "script"); c.touch("videos");
+      pushStage(c, vid, "script");
       if (!c.count("SELECT count(*) n FROM events WHERE kind='script_saved' AND videoId=? AND by=? AND via=? AND at>?", vid.id, c.who.personId, c.who.via, c.now - 30 * 60_000)) c.event("script_saved", { videoId: vid.id, text: label(vid) });
     }
     return d;
