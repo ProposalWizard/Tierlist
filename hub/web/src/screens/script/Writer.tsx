@@ -42,6 +42,8 @@ export interface WriterProps {
   /** At the right end, above the text. `status`: "Saved", "Saving". */ side?: (p: Pen, status: ReactNode) => ReactNode; onVideoFile?: () => void;
 }
 
+/** Pages closed with words still on their way to the hub. Opened again, the new editor goes on where the old one was. */
+const left = new Map<string, Saver>();
 const headings = (text: string): Block[] => read(text).content!.flatMap((b) => (b.type === "heading" ? [b, { type: "paragraph" }] : [b]));
 export function Writer({ has, of, label, shape, side, onVideoFile }: WriterProps) {
   const space = useSpace(), me = useMe(), when = useWhen(), phone = usePhone(), box = useRef<HTMLDivElement>(null), saver = useRef<Saver | null>(null), last = useRef<Node | null>(null), dropped = useRef<number | null>(null), touched = useRef(false);
@@ -76,13 +78,14 @@ export function Writer({ has, of, label, shape, side, onVideoFile }: WriterProps
       const { value, changed } = await call<Doc>(at, body); cache.setQueryData([space.id, "doc.get", about.current], value); if (!a.rev) refresh(space.id, changed); return value;
     };
     const s = new Saver({
-      has: first.has, text, show, send, look: () => ask(space.id, "doc.get", about.current), tell: (x) => { tell(x); setClean(false); },
+      has: first.has, text, show, send, look: () => ask(space.id, "doc.get", about.current), aside: async (id, body) => { const { value } = await call<Doc>(at, { do: "doc.aside", with: { id, body } }); cache.setQueryData([space.id, "doc.get", about.current], value); return value; }, tell: (x) => { tell(x); setClean(false); },
       draft: { get: () => { try { return JSON.parse(keep.get(draftKey) ?? "null") as Draft | null; } catch { return null; } }, set: (d) => keep.set(draftKey, d && JSON.stringify(d)) },
     });
-    saver.current = s; const kept = s.open(); if (kept === "back") toast("What you wrote last time wasn't saved. It is back.", { label: "Take it out", go: () => { show(first.body); s.typed(); } });
+    const before = left.get(draftKey)?.hand(); left.delete(draftKey);
+    saver.current = s; const kept = s.open(before); if (kept === "back" && !before) toast("What you wrote last time wasn't saved. It is back.", { label: "Take it out", go: () => { show(first.body); s.typed(); } });
     const away = () => { if (document.visibilityState === "hidden") void s.save({ closing: true }); }, bye = () => void s.save({ closing: true }), back = () => s.online();
     document.addEventListener("visibilitychange", away); addEventListener("pagehide", bye); addEventListener("online", back);
-    return () => { document.removeEventListener("visibilitychange", away); removeEventListener("pagehide", bye); removeEventListener("online", back); void s.leave(); };
+    return () => { document.removeEventListener("visibilitychange", away); removeEventListener("pagehide", bye); removeEventListener("online", back); left.set(draftKey, s); void s.leave().then(() => { if (!s.dirty && left.get(draftKey) === s) left.delete(draftKey); }); };
   }, [space.id, draftKey, first, text, show]);
   useEffect(() => { if (has) saver.current?.arrived(has); }, [has]);
 
@@ -144,7 +147,7 @@ export function Writer({ has, of, label, shape, side, onVideoFile }: WriterProps
       {adding && <AddPage onThing={thing} onClose={() => setAdding(false)} />}{linking && <LinkBox editor={editor} onClose={() => setLinking(false)} />}
       {picking === "swipe" && <PickExamples picked={examples ?? []} onPick={(id, on) => void example(id, on)} onClose={() => setPicking(null)} />}
       {(picking === "video" || picking === "board" || picking === "page") && <PickOne what={picking} not={"id" in of ? of.id : of.videoId} videoId={"videoId" in of ? of.videoId : has?.videoId} onClose={() => setPicking(null)} onPick={(p: Picked | null) => { if (p) place({ what: picking, ...p }); }} />}
-      {seeing && theirs && <Suspense><Theirs who={<By d={theirs} />} mine={text()} theirs={theirs.body} onUse={() => { setSeeing(false); void saver.current?.useTheirs(); }} onKeep={() => { setSeeing(false); void saver.current?.keepMine(); }} onClose={() => setSeeing(false)} /></Suspense>}
+      {seeing && theirs && <Suspense><Theirs who={<By d={theirs} />} mine={text()} theirs={theirs.body} onUse={() => { setSeeing(false); void saver.current?.useTheirs().then((done) => { if (!done) toast.bad("That didn't get through, so nothing was changed. Try again in a moment."); }); }} onKeep={() => { setSeeing(false); void saver.current?.keepMine(); }} onClose={() => setSeeing(false)} /></Suspense>}
     </section>
   );
 }
