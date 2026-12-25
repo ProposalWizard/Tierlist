@@ -393,6 +393,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You've left since. You'd already ticked it, though.{/if}",
      "The top table, Friday night. The man in tyres is on your left. He hasn't taken his coat off. Your dinner comes. It's chicken.",
      "\"That bit of grass round the back,\" he says. \"Does anybody use it?\" {chairman.short}'s stopped chewing."
     ],
@@ -549,7 +550,7 @@
   },
   {
    "id": "chd-3-after",
-   "title": "Round the back",
+   "title": "Sunday, on his own",
    "stage": "3d",
    "after": {
     "beat": "chd-1-ask",
@@ -561,7 +562,7 @@
    "n": 2,
    "event": {
     "id": "arc-chd-3-after",
-    "title": "Round the back",
+    "title": "Sunday, on his own",
     "category": "club",
     "place": "stadium:pitch",
     "size": "medium",
@@ -615,7 +616,7 @@
        },
        {
         "if": "arc.said=='sold'",
-        "text": "Page nine, with a photo of the sign. Next Sunday there's forty mums and dads at the fence with whistles, and he has to go out to them. He's stopped saying \"between us\".",
+        "text": "Page nine, with a photo of the sign. Next Sunday it's mums and dads all along the fence, with whistles, and he has to go out to them. He's stopped saying \"between us\".",
         "effects": {
          "fans": 5
         },
@@ -631,7 +632,7 @@
         }
        },
        {
-        "text": "Page nine, with a photo of the sign. Next Sunday there's forty mums and dads at the fence with whistles, and he has to go out to them. He's stopped saying \"between us\".",
+        "text": "Page nine, with a photo of the sign. Next Sunday it's mums and dads all along the fence, with whistles, and he has to go out to them. He's stopped saying \"between us\".",
         "effects": {
          "fans": 5
         },

@@ -51,7 +51,7 @@
   },
   {
    "id": "not-on-the-wall",
-   "title": "Ten to seven",
+   "title": "He says it didn't",
    "text": "It came over again last week. He says it didn't."
   }
  ],
@@ -328,6 +328,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You've left since. You'd said Tuesday, though.{/if}",
      "Tuesday, six. It's come over. There's twenty under-twelves stood round the edge of it in their trainers. \"It goes out again,\" says {legend.short}. He's looking it up in his little book. It's last year's."
     ],
     "choices": [
@@ -457,7 +458,7 @@
       "tone": "brave",
       "outcomes": [
        {
-        "text": "{legend.short} has a look at him. Then he has a look at you. \"He's yours, then,\" he says. \"Tuesdays.\" So that's your Tuesdays gone.",
+        "text": "{legend.short} looks at the wellies. He looks at you. \"He's yours, then,\" he says. \"Tuesdays.\" So that's your Tuesdays gone.",
         "effects": {
          "energy": -8
         },

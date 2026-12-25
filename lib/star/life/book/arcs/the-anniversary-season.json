@@ -1,6 +1,6 @@
 {
  "id": "arc-the-anniversary-season",
- "title": "The anniversary season",
+ "title": "Martin?",
  "owner": "legend",
  "summary": "The club's 125th season. The old legend is made to walk out in the old wool kit and can't get out of it. The chairman wants somebody else to do his speech and can't get your name right. On the last day you're in the wool, and the old man wants to do your laces up himself.",
  "size": "big",
@@ -309,7 +309,7 @@
   },
   {
    "id": "an-2-ask",
-   "title": "Between us",
+   "title": "I'd do it myself",
    "stage": "3d",
    "hint": "The chairman wants something",
    "n": 2,
@@ -326,7 +326,7 @@
    ],
    "event": {
     "id": "arc-an-2-ask",
-    "title": "Between us",
+    "title": "I'd do it myself",
     "category": "story",
     "place": "club:boardroom",
     "size": "medium",
@@ -652,7 +652,7 @@
       "sit": [
        {
         "if": "arc.speech=='yes'",
-        "text": "He waits. Then he does it himself. Eleven minutes. His hands are shaking. He's not bad at all, and he doesn't look at you once.",
+        "text": "He waits. Then he does it himself. Fourteen minutes. His hands are shaking. He's not bad at all, and he doesn't look at you once.",
         "npc": [
          {
           "slot": "chairman",
@@ -677,7 +677,7 @@
         ]
        },
        {
-        "text": "He waits. Then he does it himself. Eleven minutes. His hands are shaking. He's not bad at all. He has two puddings.",
+        "text": "He waits. Then he does it himself. Fourteen minutes. His hands are shaking. He's not bad at all. He has two puddings.",
         "effects": {
          "fame": -1
         },

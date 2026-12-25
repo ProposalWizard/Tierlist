@@ -1,6 +1,6 @@
 {
  "id": "arc-the-title-race",
- "title": "The title race",
+ "title": "Our year",
  "owner": "rival",
  "summary": "{rival.name} came through the kids with you and plays for the other lot now. He texts: our year. If you don't win the league you're wearing his shirt to training, and the shirt's in the post whatever you say. He sends tables with his thumb in the way, rings at Christmas from somewhere with a lift, and wants to know what that coach was called at one in the morning.",
  "size": "medium",
@@ -474,7 +474,7 @@
      "ends": {
       "mum": [
        {
-        "text": "\"Can't, can I? Mum's doing the gravy.\" Bing-bong. He stays on for forty minutes. Your dinner's got a skin on it.",
+        "text": "\"Can't, can I? Mum's doing the gravy.\" Bing-bong. He stays on for an hour. Your dinner's got a skin on it.",
         "effects": {
          "energy": -3
         },
@@ -961,7 +961,7 @@
   },
   {
    "id": "tr-6-final",
-   "title": "Monday",
+   "title": "It's finished",
    "stage": "phone",
    "hint": "The table's finished",
    "n": 6,
@@ -974,7 +974,7 @@
    },
    "event": {
     "id": "arc-tr-6-final",
-    "title": "Monday",
+    "title": "It's finished",
     "category": "story",
     "place": "home:sofa",
     "size": "medium",

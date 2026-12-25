@@ -324,7 +324,7 @@
      "ends": {
       "dig": [
        {
-        "text": "He sits on a bucket with his leg out, and he tells you where. You do three hours. He gets up and has a proper look at it, about dinner time. \"That's next door's,\" he says.",
+        "text": "He sits on a bucket with his leg out, and he tells you where. You do three hours. Then he gets up off his bucket and comes to see. \"That's next door's,\" he says.",
         "effects": {
          "energy": -10
         },
@@ -601,7 +601,7 @@
         "cutscene": "cs-handshake"
        },
        {
-        "text": "He shakes on it. You've got to wash your hand twice. Sunday, you do six hours. He does his half on his knees. You both have a look at that, and nobody says anything.",
+        "text": "He shakes on it. You've got to wash your hand twice. Sunday, you do six hours. He does his half on his knees. He gets down there all right. It takes the pair of you to get him up.",
         "effects": {
          "energy": -10
         },

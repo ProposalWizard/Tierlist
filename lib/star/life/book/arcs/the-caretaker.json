@@ -151,7 +151,7 @@
       "t2": {
        "who": "coach",
        "say": [
-        "\"Look, I'm only keeping it warm.\" His phone's going. He looks at it, and he doesn't answer it. \"That's him. That's eleven times. He's meant to be asleep.\""
+        "\"Look, I'm only keeping it warm.\" His phone's going. He looks at it, and he doesn't answer it. \"That's him. That's fourteen times. He's meant to be asleep.\""
        ],
        "replies": [
         {
@@ -537,7 +537,7 @@
       ],
       "word": [
        {
-        "text": "He has a think. He looks at the list again. \"It's gone,\" he says. \"I've had an operation.\"",
+        "text": "He looks at the list again. He turns it over. \"It's gone,\" he says. \"I've had an operation.\"",
         "effects": {
          "boss": 1
         },
@@ -551,7 +551,7 @@
       ],
       "shrug": [
        {
-        "text": "\"Oh, it was chipped when I got it,\" says {coach.short}. They both have a look at it. The gaffer has to sit down.",
+        "text": "\"Oh, it was chipped when I got it,\" says {coach.short}. They're both bent over it now. The gaffer has to sit down.",
         "effects": {
          "boss": -1
         },

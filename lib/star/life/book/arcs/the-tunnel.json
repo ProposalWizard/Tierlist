@@ -40,7 +40,7 @@
   },
   {
    "id": "the-nod",
-   "title": "Is it?",
+   "title": "Twice, for him",
    "text": "When it's his lot, you do your laces twice. He checks them."
   }
  ],
@@ -487,7 +487,7 @@
       "a1": {
        "who": "rival",
        "say": [
-        "He has a look down. \"Your boot's undone,\" he says."
+        "He looks down. \"Your boot's undone,\" he says."
        ],
        "replies": [
         {

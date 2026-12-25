@@ -40,7 +40,7 @@
  "ends": [
   {
    "id": "the-mural",
-   "title": "By the bins",
+   "title": "Mostly you",
    "text": "You're on the wall at your old school, by the bins. It's mostly you."
   },
   {
@@ -173,7 +173,7 @@
       ],
       "new": [
        {
-        "text": "\"No,\" she says. \"No. NOT THE BOWL CUT!\" she shouts, up the ladder. It goes quiet. \"Sorry, love. He says it's a bit late.\"",
+        "text": "\"No,\" she says. \"No. NOT THE BOWL CUT!\" she shouts, up the ladder. She comes back on. \"Sorry, love. He says it's a bit late.\"",
         "effects": {
          "fans": 1
         },
@@ -545,7 +545,7 @@
        },
        {
         "if": "arc.path=='yes'",
-        "text": "It's playtime. There's about a hundred of them, and they've gone ever so quiet. \"Go on. Do it, then,\" says one of them. He wants to see you fly.",
+        "text": "It's playtime. There's about a hundred of them, and they've all stopped. \"Go on. Do it, then,\" says one of them. He wants to see you fly.",
         "effects": {
          "fans": 2,
          "energy": -4

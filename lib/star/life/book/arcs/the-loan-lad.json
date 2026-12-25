@@ -284,7 +284,7 @@
      "There's a man in reception. He's about as big as the door. He's got a boot in his hand, a small one. It's got a leaf in it. \"It was up the tree,\" he says.",
      "{if arc.path=='watched'}\"He said you'd be watching,\" he says. \"He told EVERYBODY. He told the ref.\"{/if}{if arc.path=='joked'}\"Right. Whose were them shin pads?\" he says. He's got a tooth missing.{/if}",
      "{if arc.path=='quiet'}\"He said there'd be nobody watching,\" he says. \"There's three hundred of us.\"{/if}",
-     "{if kid.age>=1}There's a bit of {kid.short} sticking out from behind the drinks machine.{/if}"
+     "{if sameClub && kid.goals>=0}There's a bit of {kid.short} sticking out from behind the drinks machine.{/if}{if !sameClub}There's a bit of the lad sticking out from behind the drinks machine.{/if}"
     ],
     "choices": [
      {
@@ -293,8 +293,8 @@
       "tone": "kind",
       "outcomes": [
        {
-        "if": "kid.age>=1",
-        "text": "\"Oh, RAPID,\" says the man. He pulls his trouser leg up, and he shows you. \"I kicked him nine times. He kept getting UP.\" {kid.short}'s come out a bit further.",
+        "if": "kid.goals>=0 || !sameClub",
+        "text": "\"Oh, RAPID,\" says the man. He pulls his trouser leg up, and he shows you. \"I kicked him nine times. He kept getting UP.\" The lad's come out a bit further.",
         "effects": {
          "boss": -1
         },
@@ -349,7 +349,7 @@
       "tone": "calm",
       "outcomes": [
        {
-        "if": "kid.age>=1",
+        "if": "kid.goals>=0 || !sameClub",
         "text": "They're still there at dinner, the two of them, on the little chairs. The man's doing him a drawing. It's a slope.",
         "effects": {
          "energy": 1

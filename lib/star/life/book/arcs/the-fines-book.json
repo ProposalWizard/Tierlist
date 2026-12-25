@@ -2,7 +2,7 @@
  "id": "arc-the-fines-book",
  "title": "It's for the jar",
  "owner": "capt",
- "summary": "There's a red book, and there's a jar. Wrong socks is a tenner. Phone at dinner's twenty. The captain reads it out on a Friday, in the voice off the football results. This week you're in it, for somebody else's phone. It costs more if you argue. Nobody's ever asked him what the money's for.",
+ "summary": "There's a red book, and there's a jar. Wrong socks is a tenner. Phone at dinner's twenty. {capt.short} reads it out on a Friday, in the voice off the football results. This week you're in it, for somebody else's phone. It costs more if you argue. Nobody's ever asked him what the money's for.",
  "size": "small",
  "about": {
   "who": [
@@ -47,8 +47,8 @@
  "ends": [
   {
    "id": "the-book",
-   "title": "Eleven jars",
-   "text": "There's eleven now. You've had a man round to look at the floor. You still don't know what it's for."
+   "title": "Twelve jars",
+   "text": "There's twelve now. You've had a man round to look at the floor. You still don't know what it's for."
   },
   {
    "id": "not-the-book",
@@ -166,7 +166,7 @@
       "f4": {
        "who": "capt",
        "say": [
-        "He has a look at the jar. It's a big jar. \"It's for the jar,\" he says. He writes something down. \"Asking. That's a fiver.\""
+        "He looks at the jar. It's a big jar. \"It's for the jar,\" he says. He writes something down. \"Asking. That's a fiver.\""
        ],
        "replies": [
         {
@@ -229,7 +229,7 @@
      }
     ]
    },
-   "hint": "The captain's got the red book out",
+   "hint": "The red book's out",
    "cutscene": "cs-dressing-room"
   },
   {
@@ -259,7 +259,7 @@
      ]
     },
     "setup": [
-     "The gym.",
+     "{if sameClub}The gym.{/if}{if !sameClub}Your old gym. You've come back for your trainers.{/if}",
      "{if arc.path=='paid'}The lad off the next peg's got you a plant. \"I've not slept,\" he says.{/if}{if arc.path=='grassed'}The lad off the next peg's on the next bike. He's not spoken to you since. He's pedalling like he's late.{/if}",
      "Then there's a phone going. It's his. You're not allowed phones in the gym."
     ],
@@ -269,7 +269,7 @@
       "a": {
        "who": "capt",
        "say": [
-        "{capt.short}'s head comes round the door. He's got the red book under his arm. \"Whose is THAT?\""
+        "A head comes round the door. It's him with the red book. \"Whose is THAT?\""
        ],
        "replies": [
         {
@@ -325,7 +325,7 @@
       ],
       "tell": [
        {
-        "text": "\"It's my mum,\" says the lad. {capt.short} gets his pen out. \"What's she ringing you at DINNER for?\" \"That's what I said,\" says the lad. It's forty.",
+        "text": "\"It's my mum,\" says the lad. The pen comes out. \"What's she ringing you at DINNER for?\" \"That's what I said,\" says the lad. It's forty.",
         "effects": {
          "team": -1
         },
@@ -345,7 +345,7 @@
       ],
       "make": [
        {
-        "text": "\"It's my mum,\" says the lad. {capt.short} takes it off him. He's on there twenty minutes. He comes back with a list of everything the lad can't eat.",
+        "text": "\"It's my mum,\" says the lad. The red book goes down on the bike. A hand comes out for the phone. He's on there twenty minutes. He comes back with a list of everything the lad can't eat.",
         "effects": {
          "energy": -2
         },
@@ -379,17 +379,20 @@
      }
     ]
    },
-   "hint": "There's a phone going, in the gym"
+   "hint": "There's a phone going, in the gym",
+   "requires": [
+    "capt.goals>=0 || !sameClub"
+   ]
   },
   {
    "id": "fnb-2",
    "title": "Her or the jars",
    "stage": "3d",
    "after": {
-    "beat": "fnb-1d-deep",
+    "beat": "fnb-1",
     "weeks": [
-     10,
-     24
+     11,
+     26
     ]
    },
    "n": 2,
@@ -411,7 +414,7 @@
     "setup": [
      "Friday. {capt.short} gives you the red book. \"My wife wants the garage back,\" he says. \"She says it's her or the jars.\"",
      "There's nine jars. They're all full.",
-     "{if arc.path=='grassed' && sameClub}Somebody behind you says \"page one\", in the voice.{/if}"
+     "{if arc.path=='grassed' && sameClub && capt.goals>=0}Somebody behind you says \"page one\", in the voice.{/if}"
     ],
     "choices": [
      {
@@ -420,7 +423,7 @@
       "tone": "confident",
       "outcomes": [
        {
-        "text": "You do the voice. \"{capt.short}. Jars. FIFTY POUNDS.\" He's never been in it before. He has to borrow it. That's nine jars in your hall now. You've got to go sideways to get to the toilet.",
+        "text": "You do the voice. \"Nine jars, in a garage. FIFTY POUNDS.\" He's never been in it before. He has to borrow it. That's nine jars in your hall now. You've got to go sideways to get to the toilet.",
         "effects": {
          "team": 2,
          "energy": -4
@@ -451,7 +454,7 @@
       "tone": "honest",
       "outcomes": [
        {
-        "if": "!sameClub || !capt.age>=1",
+        "if": "!sameClub || !capt.goals>=0",
         "text": "\"Asking,\" he says. \"That's a fiver.\" He waits for it. Then he drives off. You can hear the jars all the way down to the main road.",
         "effects": {
          "energy": 1
@@ -497,13 +500,13 @@
     ],
     "variants": [
      {
-      "if": "!sameClub || !capt.age>=1",
+      "if": "!sameClub || !capt.goals>=0",
       "place": "home:driveway",
-      "setupSwap": "{capt.name}'s on your drive, with a trailer. He gives you the red book. \"My wife wants the garage back,\" he says. \"She says it's her or the jars.\""
+      "setupSwap": "It's him with the red book, on your drive, with a trailer. He gives you it. \"My wife wants the garage back,\" he says. \"She says it's her or the jars.\""
      }
     ]
    },
-   "hint": "The captain's got something for you"
+   "hint": "The red book's out again"
   }
  ]
 }

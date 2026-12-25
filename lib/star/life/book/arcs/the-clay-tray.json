@@ -51,7 +51,7 @@
   },
   {
    "id": "a-clean-print",
-   "title": "Not a mark on it",
+   "title": "Yours, and 1974",
    "text": "There are two up there without a crack in them. Yours, and 1974."
   },
   {
@@ -174,7 +174,7 @@
       "k2": {
        "who": "kitman",
        "say": [
-        "\"Well, it's never done that.\" He has a look at the bag. He turns it round, so the front's against the wall."
+        "\"Well, it's never done that.\" He reads the bag. He turns it round, so the front's against the wall."
        ],
        "replies": [
         {
@@ -437,6 +437,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You've left since. You'd said Thursday, though.{/if}",
      "Thursday, ten to seven. There's one light on, and it's the boot room. There's a different bag. There's nothing on it at all."
     ],
     "choices": [
@@ -474,7 +475,7 @@
       "tone": "kind",
       "outcomes": [
        {
-        "text": "It comes out perfect. You can see every stud. He holds it up to the light and has a good look underneath. \"You didn't stamp that time,\" he says.",
+        "text": "It comes out perfect. You can see every stud. He holds it up to the light, and then he looks underneath. \"You didn't stamp that time,\" he says.",
         "effects": {
          "energy": -4
         },

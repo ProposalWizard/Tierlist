@@ -310,9 +310,9 @@
       "g2": {
        "who": "manager",
        "say": [
-        "{if said:bread}\"What bread?\" he says.{/if} He has a look in the wardrobe. He has a look under the beds.",
-        "{if !sameClub}\"Your last place told me about you,\" he says.{/if}{if sameClub && arc.path=='both'}He has a smell of you, on the way past.{/if}{if sameClub}\"That thing,\" he says.{/if}",
-        "\"You've not still got it, have you?\"{if sameClub && roomie.age>=1} There's a voice from the bathroom. \"It's a PANINI press.\"{/if}"
+        "{if said:bread}\"What bread?\" he says.{/if} He looks in the wardrobe. He looks under the beds.",
+        "{if !sameClub}\"Your last place told me about you,\" he says.{/if}{if sameClub && arc.path=='both'}He has a smell of you, on the way past. {/if}{if sameClub}\"That thing,\" he says.{/if}",
+        "\"You've not still got it, have you?\"{if sameClub && roomie.goals>=0} There's a voice from the bathroom. \"It's a PANINI press.\"{/if}"
        ],
        "replies": [
         {
@@ -353,6 +353,7 @@
      "ends": {
       "mine": [
        {
+        "if": "sameClub && roomie.goals>=0",
         "text": "You've got to pay for a curtain. The gaffer's looking straight in front of him. He's got butter on his chin.",
         "effects": {
          "moneyWeeks": -0.5,
@@ -379,11 +380,35 @@
         "arc": {
          "end": "took-the-blame"
         }
+       },
+       {
+        "text": "You've got to pay for a curtain. The gaffer's looking straight in front of him. He's got butter on his chin.",
+        "effects": {
+         "moneyWeeks": -0.5,
+         "boss": 3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "said-the-cheese-was-his",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "took-the-blame"
+        }
        }
       ],
       "him": [
        {
-        "if": "sameClub && roomie.age>=1",
+        "if": "sameClub && roomie.goals>=0",
         "text": "\"All RIGHT,\" says the gaffer. He puts his hand up. Nobody knows where to look. \"Fined,\" says {roomie.short}. \"Bed.\"",
         "effects": {
          "team": 3,
@@ -434,10 +459,6 @@
           "slot": "manager",
           "bond": -2,
           "respect": 1
-         },
-         {
-          "slot": "roomie",
-          "bond": 2
          }
         ],
         "arc": {

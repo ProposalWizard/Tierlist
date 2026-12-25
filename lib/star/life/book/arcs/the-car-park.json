@@ -303,6 +303,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You've changed clubs. He's still counting.{/if}",
      "The man with the programme's at the barrier again. He's not shouting. He's got a lad with him, about eight, with a pencil behind his ear.",
      "{if arc.path=='bad'}There's a man from the club stood with them, and a photographer. It's all been arranged.{/if}"
     ],

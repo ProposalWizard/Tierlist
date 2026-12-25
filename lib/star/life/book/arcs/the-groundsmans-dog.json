@@ -40,7 +40,7 @@
   },
   {
    "id": "just-a-dog",
-   "title": "It's resting",
+   "title": "Up to your knees",
    "text": "The strip's up to your knees now. He says it's resting."
   }
  ],
@@ -243,8 +243,8 @@
      ]
     },
     "setup": [
-     "{if !sameClub}You've gone back for your boots.{/if}",
-     "The chairman's come down to have a look at the new grass. There's something brown lying in the middle of it.",
+     "{if !sameClub}You've gone back to hand your key in.{/if}",
+     "The chairman's come down to see the new grass. There's something brown lying in the middle of it.",
      "{if arc.path=='sat' && sameClub}She's been going home with you on a Thursday, for the look of it.{/if}{if arc.path=='chased'}{groundsman.short}'s not spoken to you since. He's stood right next to you now.{/if}"
     ],
     "choices": [],

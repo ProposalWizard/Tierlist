@@ -52,7 +52,7 @@
   },
   {
    "id": "the-gate",
-   "title": "The gate",
+   "title": "Dead straight",
    "text": "There's a little sign on it with two names. The sign's dead straight. The gate isn't."
   }
  ],
@@ -514,7 +514,7 @@
      "ends": {
       "good": [
        {
-        "text": "Two thousand one hundred pounds. He counts it twice on the bonnet of his car. Then he goes and has a look at the back of the digger for a bit.",
+        "text": "Two thousand one hundred pounds. He counts it twice on the bonnet of his car. Then he goes round the back of the digger, on his own, and he's there a while.",
         "effects": {
          "fans": 3,
          "energy": -4
@@ -691,7 +691,7 @@
       "tone": "kind",
       "outcomes": [
        {
-        "text": "He does eleven minutes. He does the drains. {if arc.raised>=1}There's a solicitor next to him, with a folder.{/if}{if !arc.raised>=1}The other side have got a solicitor. She's got a folder.{/if}",
+        "text": "He does nineteen minutes. He does the drains. {if arc.raised>=1}There's a solicitor next to him, with a folder.{/if}{if !arc.raised>=1}The other side have got a solicitor. She's got a folder.{/if}",
         "effects": {
          "boss": -3
         },
@@ -828,7 +828,7 @@
         "unlock": "the-rec"
        },
        {
-        "text": "\"No, yeah, it's fine,\" he says. \"I've found another way round.\" It's eleven minutes longer. He tells you all of it, junction by junction.",
+        "text": "\"No, yeah, it's fine,\" he says. \"I've found another way round.\" It's nine minutes longer. He tells you all of it, junction by junction.",
         "effects": {
          "energy": -2
         },

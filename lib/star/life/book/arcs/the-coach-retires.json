@@ -312,7 +312,9 @@
       "arrive:training"
      ]
     },
-    "setup": [],
+    "setup": [
+     "{if !sameClub}You're back at your old place, to hand your bibs in.{/if}"
+    ],
     "talk": {
      "start": "d1",
      "nodes": {
@@ -668,6 +670,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You've driven back for it.{/if}",
      "Ten o'clock, pitch four, rain. Twenty under-twelves and {coach.name}. His wife's in the car with the wipers going.",
      "{if arc.path=='squad'}Half the first team have come. The kids only want to talk to the keeper.{/if}{if arc.path=='joke'}You can see it all from the car park.{/if}"
     ],
@@ -859,7 +862,7 @@
      ]
     },
     "setup": [
-     "A photo from {coach.name}. It's the top deck of a ship. He's got forty pensioners in two lines, in bibs. There's a bucket.",
+     "A photo from {coach.name}. It's the top deck of a ship. He's got thirty pensioners in two lines, in bibs. There's a bucket.",
      "{if mem(coach,'wasnt-at-my-last-session')}\"she said to send you this\"{/if}{if !mem(coach,'wasnt-at-my-last-session')}\"its sixty metres, this deck\"{/if}"
     ],
     "choices": [

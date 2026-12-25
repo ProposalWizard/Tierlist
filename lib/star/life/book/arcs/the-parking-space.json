@@ -48,7 +48,7 @@
   },
   {
    "id": "the-far-end",
-   "title": "By the bins",
+   "title": "No gutter",
    "text": "You park by the bins. There's no gutter over there. You've looked."
   }
  ],
@@ -248,9 +248,10 @@
      ]
     },
     "setup": [
-     "{if !sameClub}You've gone back for your boots.{/if}",
+     "{if !sameClub}You've gone back to your old place, to fetch a parcel.{/if}",
      "{if arc.path=='moved'}It's chucking it down again. It's five to ten, and there's nobody in the space by the door. He's never not in it by nine.{/if}",
-     "{if !arc.path=='moved'}You can't get out. {vet.short}'s parked right across the back of you. He's in the shower. He's been in there forty minutes, and he's singing.{/if}"
+     "{if !arc.path=='moved' && sameClub}You can't get out. {vet.short}'s parked right across the back of you. He's in the shower. He's been in there half an hour, and he's singing.{/if}",
+     "{if !arc.path=='moved' && !sameClub}You can't get out. Him with the gutter's parked right across the back of you. He's in the shower. He's been in there half an hour, and he's singing.{/if}"
     ],
     "talk": {
      "start": {
@@ -331,7 +332,7 @@
       ],
       "yes": [
        {
-        "text": "He goes by the bins. He's got to walk past you with his bag. He has a look up at the gutter, and he doesn't say anything.",
+        "text": "He goes by the bins. He's got to walk past you with his bag. He looks up at the gutter, and he doesn't say anything.",
         "effects": {
          "energy": 2
         },
@@ -409,17 +410,20 @@
      }
     ]
    },
-   "hint": "It's chucking it down again"
+   "hint": "It's chucking it down again",
+   "requires": [
+    "vet.goals>=0 || !sameClub"
+   ]
   },
   {
    "id": "pkg-2-gone",
    "title": "Reserved",
    "stage": "3d",
    "after": {
-    "beat": "pkg-1d-deep",
+    "beat": "pkg-1-space",
     "weeks": [
-     6,
-     16
+     9,
+     22
     ]
    },
    "n": 2,
@@ -448,7 +452,7 @@
       "tone": "brave",
       "outcomes": [
        {
-        "if": "!sameClub && arc.deep=='no' || !sameClub && arc.deep=='wait'",
+        "if": "!sameClub && arc.deep=='no' || !sameClub && arc.deep=='wait' || !sameClub && arc.deep=='none' && arc.path=='moved'",
         "text": "You put it up by the door. Somebody's had it down by dinner. You put it back up. There's a gutter there as well. It drips.",
         "effects": {
          "team": -1
@@ -491,7 +495,7 @@
         }
        },
        {
-        "if": "arc.deep=='no' || arc.deep=='wait'",
+        "if": "arc.deep=='no' || arc.deep=='wait' || arc.deep=='none' && arc.path=='moved'",
         "text": "It drips. It really does. It's got a hole in it about as big as a pound, right over your bonnet. There's a text off him by dinner. \"told you\"",
         "effects": {
          "energy": 2
@@ -543,7 +547,7 @@
       "tone": "calm",
       "outcomes": [
        {
-        "if": "!sameClub && arc.deep=='no' || !sameClub && arc.deep=='wait'",
+        "if": "!sameClub && arc.deep=='no' || !sameClub && arc.deep=='wait' || !sameClub && arc.deep=='none' && arc.path=='moved'",
         "text": "There's a text off him in the night. \"it was for you\" \"you have to put it UP\"",
         "npc": [
          {
@@ -583,7 +587,7 @@
         }
        },
        {
-        "if": "arc.deep=='no' || arc.deep=='wait'",
+        "if": "arc.deep=='no' || arc.deep=='wait' || arc.deep=='none' && arc.path=='moved'",
         "text": "You're halfway across in the rain, and there's a text off him. \"its for YOU\" \"you soft lad\" \"mind the gutter\"",
         "npc": [
          {
@@ -639,7 +643,7 @@
      {
       "if": "!sameClub",
       "place": "home:kitchen",
-      "setupSwap": "There's a bit of cereal box come in the post, from {vet.short}, at your old place. It's got RESERVED on it, in felt tip."
+      "setupSwap": "There's a bit of cereal box come in the post, from him with the gutter. It's got RESERVED on it, in felt tip."
      }
     ]
    },

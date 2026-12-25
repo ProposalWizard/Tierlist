@@ -540,7 +540,7 @@
       "outcomes": [
        {
         "if": "arc.letter=='sent'",
-        "text": "It's his downstairs toilet. There's eleven letters up on the wall, in frames. They're all lads he said no to. You're over the sink.",
+        "text": "It's his downstairs toilet. There's seven letters up on the wall, in frames. They're all lads he said no to. You're over the sink.",
         "effects": {
          "reputation": 2
         },
@@ -649,7 +649,7 @@
       "outcomes": [
        {
         "if": "arc.letter=='sent'",
-        "text": "He rings you. \"Well, he's got it up straight, I'll give him that,\" he says. It goes quiet. \"I'd not have had it over the sink, though. It'll get damp.\"",
+        "text": "He rings you. \"Well, he's got it up straight, I'll give him that,\" he says. He's still there. \"I'd not have had it over the sink, though. It'll get damp.\"",
         "npc": [
          {
           "slot": "dad",

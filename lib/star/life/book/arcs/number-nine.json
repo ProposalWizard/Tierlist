@@ -866,11 +866,15 @@
      }
     ]
    },
-   "hint": "Someone's got his bonnet up"
+   "hint": "Someone's got his bonnet up",
+   "requires": [
+    "sameClub",
+    "mate.goals>=0"
+   ]
   },
   {
    "id": "n9-2-gaffer",
-   "title": "The label machine",
+   "title": "It says NINE",
    "stage": "screen",
    "gameScreen": "team-sheet",
    "after": {
@@ -882,7 +886,7 @@
    },
    "event": {
     "id": "arc-n9-2-gaffer",
-    "title": "The label machine",
+    "title": "It says NINE",
     "category": "manager",
     "place": "compound:office",
     "size": "small",
@@ -947,7 +951,7 @@
        "who": "manager",
        "say": [
         "{if said:sort}\"Did I? Doesn't sound like me.\"{/if}{if said:num}\"That's what he said.\"{/if}{if !said:sort && !said:num}\"Yeah. He went quiet as well.\"{/if}",
-        "He prints one that says NINE. He has a look round the room. Then he sticks it on the hole punch.",
+        "He prints one that says NINE. He holds it up against the clock. He holds it up against the plant. It goes on the hole punch.",
         "\"Nobody's having it till I see a goal. Next three. Either of you, I'm not fussed.\""
        ],
        "replies": [
@@ -1030,7 +1034,11 @@
      }
     ]
    },
-   "hint": "The gaffer's heard how you sorted it"
+   "hint": "The gaffer's heard how you sorted it",
+   "requires": [
+    "sameClub",
+    "mate.goals>=0"
+   ]
   },
   {
    "id": "n9-2b-scored",
@@ -1092,7 +1100,7 @@
       "tone": "kind",
       "outcomes": [
        {
-        "text": "He looks up. \"Good run, though,\" he says, and chucks you his tape. By Monday it's an own goal.",
+        "text": "He does his other sock. \"Good run, though,\" he says. By Monday it's an own goal.",
         "effects": {
          "fame": -1
         },
@@ -1157,7 +1165,11 @@
    "hint": "Score in the next three",
    "look": {
     "chip": "Objective met"
-   }
+   },
+   "requires": [
+    "sameClub",
+    "mate.goals>=0"
+   ]
   },
   {
    "id": "n9-2c-blank",
@@ -1276,7 +1288,10 @@
    "hint": "Score in the next three",
    "look": {
     "chip": "Objective missed"
-   }
+   },
+   "requires": [
+    "sameClub"
+   ]
   },
   {
    "id": "n9-3-ankle",
@@ -1307,7 +1322,7 @@
      ]
     },
     "setup": [
-     "Thursday, out on pitch two. Eleven balls in a row on the D. {mate.name}'s got the boot on, the big plastic one.",
+     "Thursday, out on pitch two. A dozen balls in a row on the D. {mate.name}'s got the boot on, the big plastic one.",
      "{if arc.deep=='lift'}His other boots are still in your car.{/if}{if arc.deep=='horn'}It was the battery, by the way. He's never said.{/if}{if arc.deep=='drive'}The groundsman dropped him off out here. On the tractor.{/if}",
      "{if arc.feel=='sour'}He sees who it is and picks one of the balls back up.{/if}"
     ],
@@ -1637,7 +1652,7 @@
    "hint": "Somebody's out on pitch two",
    "requires": [
     "sameClub",
-    "mate.age>=1"
+    "mate.goals>=0"
    ]
   },
   {
@@ -1855,7 +1870,7 @@
    "hint": "He's got something to ask the gaffer",
    "requires": [
     "sameClub",
-    "mate.age>=1"
+    "mate.goals>=0"
    ]
   },
   {
@@ -1885,13 +1900,13 @@
       "if": "!sameClub",
       "template": "phone-call",
       "place": "home",
-      "setupSwap": "{mate.name} rings. He never rings."
+      "setupSwap": "It's the other number nine, on the phone. He never rings."
      },
      {
-      "if": "!mate.age>=1",
+      "if": "!mate.goals>=0",
       "template": "phone-call",
       "place": "home",
-      "setupSwap": "{mate.name} rings. He never rings."
+      "setupSwap": "It's the other number nine, on the phone. He never rings."
      }
     ],
     "trigger": {
@@ -1912,8 +1927,8 @@
       "l1": {
        "who": "mate",
        "say": [
-        "{if sameClub && mate.age>=1}\"Don't say anything.\" It's the gaffer's hole punch. It's still got NINE on it.{/if}",
-        "{if !sameClub || !mate.age>=1}\"That hole punch,\" he says. No hello. \"D'you reckon it's still on there? The nine?\"{/if}"
+        "{if sameClub && mate.goals>=0}\"Don't say anything.\" It's the gaffer's hole punch. It's still got NINE on it.{/if}",
+        "{if !sameClub || !mate.goals>=0}\"The gaffer's hole punch,\" he says. No hello. \"D'you reckon it's still got NINE on it?\"{/if}"
        ],
        "replies": [
         {
@@ -1923,7 +1938,7 @@
          "end": "shared",
          "requires": [
           "sameClub",
-          "mate.age>=1"
+          "mate.goals>=0"
          ]
         },
         {
@@ -1949,8 +1964,8 @@
       "s1": {
        "who": "mate",
        "say": [
-        "{if sameClub && mate.age>=1}\"Ask him,\" says {mate.short}. He doesn't turn round.{/if}",
-        "{if !sameClub || !mate.age>=1}\"I've got it, you know,\" he says. \"The hole punch. I've had it the whole time.\"{/if}"
+        "{if sameClub && mate.goals>=0}\"Ask him,\" says {mate.short}. He doesn't turn round.{/if}",
+        "{if !sameClub || !mate.goals>=0}\"I've got it, you know,\" he says. \"The gaffer's hole punch. The one with NINE on it. I've had it the whole time.\"{/if}"
        ],
        "replies": [
         {
@@ -1960,7 +1975,7 @@
          "end": "cover",
          "requires": [
           "sameClub",
-          "mate.age>=1"
+          "mate.goals>=0"
          ]
         },
         {
@@ -1970,7 +1985,7 @@
          "end": "feud",
          "requires": [
           "sameClub",
-          "mate.age>=1"
+          "mate.goals>=0"
          ]
         },
         {
@@ -1979,7 +1994,7 @@
          "tone": "kind",
          "end": "let-go",
          "requires": [
-          "!sameClub || !mate.age>=1"
+          "!sameClub || !mate.goals>=0"
          ]
         },
         {
@@ -2027,7 +2042,7 @@
       ],
       "his": [
        {
-        "if": "sameClub && mate.age>=1",
+        "if": "sameClub && mate.goals>=0",
         "text": "\"No.\" Next time you're round his, it's on the kitchen windowsill. He's put a plant in front of it.",
         "effects": {
          "boss": -1
@@ -2051,7 +2066,7 @@
         }
        },
        {
-        "text": "\"No.\" You can hear him walking about. Every few months now you get a photo of a hole punch in a shop. No message.",
+        "text": "\"No.\" He's walking about. Every few months now you get a photo of a hole punch in a shop. No message.",
         "npc": [
          {
           "slot": "mate",
@@ -2077,7 +2092,7 @@
       ],
       "let-go": [
        {
-        "if": "sameClub && mate.age>=1",
+        "if": "sameClub && mate.goals>=0",
         "text": "It's back on the desk in the morning, without the label. {mate.short}'s very busy with his laces.",
         "effects": {
          "boss": 1
@@ -2094,7 +2109,7 @@
         }
        },
        {
-        "text": "\"Yeah. No, yeah.\" You can hear his telly. \"Anyway,\" he says. He doesn't hang up for a bit.",
+        "text": "\"Yeah. No, yeah.\" His telly's on. \"Anyway,\" he says. He doesn't hang up.",
         "npc": [
          {
           "slot": "mate",
@@ -2143,7 +2158,7 @@
       ],
       "feud": [
        {
-        "if": "sameClub && mate.age>=1",
+        "if": "sameClub && mate.goals>=0",
         "text": "The gaffer buys a new one. {mate.short} moves his car.",
         "npc": [
          {

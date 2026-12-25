@@ -104,7 +104,7 @@
       "m2a": {
        "who": "mate",
        "say": [
-        "\"What? No. It's mine. She got it me.\" He has a look at it. \"She said it was a one-off.\" He's doing something to your wing mirror."
+        "\"What? No. It's mine. She got it me.\" He pulls it out at the front, to see. \"She said it was a one-off.\" He's doing something to your wing mirror."
        ],
        "replies": [
         {
@@ -270,7 +270,8 @@
      ]
     },
     "setup": [
-     "The club do. You've got your nice jumper on. {mate.name} comes in, and she's with him.",
+     "{if !sameClub}You've left. You'd already paid for your ticket, though.{/if}",
+     "The club do. You've got your nice jumper on. {if sameClub}{mate.name} comes in, and she's with him.{/if}{if !sameClub}In comes him with the sofa, and she's with him.{/if}",
      "{if arc.path=='fine'}He's got his on as well. She looks at him. Then she looks at you. \"Oh, for God's sake,\" she says.{/if}{if arc.path=='cold'}He's got a shirt on, with short sleeves. \"Is that yours or mine?\" he says.{/if}"
     ],
     "talk": {
@@ -399,17 +400,20 @@
      }
     ]
    },
-   "hint": "It's the club do"
+   "hint": "It's the club do",
+   "requires": [
+    "mate.goals>=0 || !sameClub"
+   ]
   },
   {
    "id": "exx-2-card",
    "title": "No jumpers",
    "stage": "phone",
    "after": {
-    "beat": "exx-1d-deep",
+    "beat": "exx-1-ask",
     "weeks": [
-     10,
-     24
+     13,
+     32
     ]
    },
    "n": 2,

@@ -237,7 +237,7 @@
       ],
       "sorted": [
        {
-        "text": "\"We'll see,\" she says. She has a good look at your car on the way back. She walks all the way round it.",
+        "text": "\"We'll see,\" she says. She goes home by way of your car. She walks all the way round it.",
         "npc": [
          {
           "slot": "neighbour",
@@ -786,7 +786,7 @@
         }
        },
        {
-        "text": "She's got the chain on. \"I never said HELL,\" she says. \"I said it was a bit much.\" You can hear the football on behind her.",
+        "text": "She's got the chain on. \"I never said HELL,\" she says. \"I said it was a bit much.\" She's got the football on, behind her.",
         "npc": [
          {
           "slot": "neighbour",

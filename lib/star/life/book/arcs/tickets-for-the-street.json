@@ -134,7 +134,7 @@
       "m3": {
        "who": "mum",
        "say": [
-        "\"Two. Right. No, that's fine.\" You can hear her crossing them out. \"I'll have to tell him from the corner shop, that's all.\""
+        "\"Two. Right. No, that's fine.\" She's crossing them out. \"I'll have to tell him from the corner shop, that's all.\""
        ],
        "replies": [
         {
@@ -573,7 +573,7 @@
       "outcomes": [
        {
         "if": "arc.path=='street'",
-        "text": "You can hear the drum the whole ninety minutes. The other lot's captain asks the referee about it.",
+        "text": "It goes the whole ninety minutes, the drum. The other lot's captain asks the referee about it.",
         "effects": {
          "fans": 1,
          "boss": 1

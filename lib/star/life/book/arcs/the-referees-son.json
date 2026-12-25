@@ -46,7 +46,7 @@
   },
   {
    "id": "his-last-game",
-   "title": "Four minutes",
+   "title": "One sock",
    "text": "The sock's on the lad's wall. You're still on the ceiling."
   }
  ],
@@ -259,7 +259,7 @@
   },
   {
    "id": "rson-1b-box",
-   "title": "Play on",
+   "title": "Running backwards",
    "stage": "3d",
    "after": {
     "beat": "rson-1-ask",
@@ -270,7 +270,7 @@
    },
    "event": {
     "id": "arc-rson-1b-box",
-    "title": "Play on",
+    "title": "Running backwards",
     "category": "match",
     "place": "training:pitch",
     "size": "small",
@@ -394,7 +394,7 @@
       ],
       "own": [
        {
-        "text": "\"Are you sure?\" he says. He goes and has a look at the grass. He books the goalkeeper.",
+        "text": "\"Are you sure?\" he says. He gets down and has a feel of the grass. He books the goalkeeper.",
         "effects": {
          "team": -1
         },

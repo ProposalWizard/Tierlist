@@ -48,7 +48,7 @@
   },
   {
    "id": "the-watch",
-   "title": "The watch",
+   "title": "Always twenty-three",
    "text": "People ask you what time it is. You tell them twenty-three minutes."
   },
   {
@@ -348,6 +348,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}They've come over to your new place in a minibus.{/if}",
      "The lounge, after the game. Eight old men, one plate. Somebody takes his coat off a chair for you. \"Has he shown you the watch?\" he says.",
      "\"It was the bath,\" says the next one along. \"It was NOT the bath,\" says {legend.short}. \"He had it on in the bath,\" says a third one."
     ],
@@ -834,7 +835,7 @@
       "give": [
        {
         "if": "arc.watch=='mine'",
-        "text": "\"It's stopped,\" says the lad. {legend.short} pulls a chair out for him. It takes forty minutes. The lad's toast goes cold.{if arc.bath=='yes'} Nobody mentions the bath.{/if}",
+        "text": "\"It's stopped,\" says the lad. {legend.short} pulls a chair out for him. It takes half an hour. The lad's toast goes cold.{if arc.bath=='yes'} Nobody mentions the bath.{/if}",
         "effects": {
          "team": 5,
          "reputation": 3
@@ -862,7 +863,7 @@
         "cutscene": "cs-hand-over"
        },
        {
-        "text": "He gets up and does it himself. \"It's stopped,\" says the lad. {legend.short} pulls a chair out for him. It takes forty minutes.{if arc.bath=='yes'} Nobody mentions the bath.{/if}",
+        "text": "He gets up and does it himself. \"It's stopped,\" says the lad. {legend.short} pulls a chair out for him. It takes half an hour.{if arc.bath=='yes'} Nobody mentions the bath.{/if}",
         "effects": {
          "team": 5,
          "reputation": 3

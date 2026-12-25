@@ -477,7 +477,7 @@
   },
   {
    "id": "am-2-lounge",
-   "title": "Table four",
+   "title": "Don't ask about his boat",
    "after": {
     "beat": "am-1-offer",
     "weeks": [
@@ -488,7 +488,7 @@
    "n": 2,
    "event": {
     "id": "arc-am-2-lounge",
-    "title": "Table four",
+    "title": "Don't ask about his boat",
     "category": "club",
     "place": "club:lounge",
     "size": "medium",
@@ -501,6 +501,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You don't play here any more. Nobody's told the chairman.{/if}",
      "There's a lunch on, for the sponsors. The chairman wants you to go round the tables. {kidfan.name} from the club's got a radio, and a list, and a big coat that says STAFF.",
      "{if mem(kidfan,'came-to-my-debut')}\"You came to my debut,\" she says. \"You clapped a throw-in.\"{/if}"
     ],
@@ -836,7 +837,7 @@
      {
       "if": "!sameClub",
       "place": "home:kitchen",
-      "setupSwap": "There's a lanyard come from your old chairman, in a used envelope. Nobody's told him you've left. It says VISITOR on it. Somebody's crossed that out, and put AMBASSADOR."
+      "setupSwap": "There's a lanyard come from your old chairman, in a used envelope. He thinks you still play there. It says VISITOR on it. Somebody's crossed that out, and put AMBASSADOR."
      }
     ]
    },

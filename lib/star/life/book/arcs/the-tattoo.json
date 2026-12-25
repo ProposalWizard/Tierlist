@@ -1,6 +1,6 @@
 {
  "id": "arc-the-tattoo",
- "title": "Who's that?",
+ "title": "Is it a footballer?",
  "owner": "mum",
  "summary": "You've had your first tattoo. It's your mum. It's her face, on your arm. It's meant to be a surprise. She gets her glasses out, and she has a good look at it, and she wants to know who it is.",
  "size": "small",
@@ -165,7 +165,7 @@
      "ends": {
       "warn": [
        {
-        "text": "\"I DO like it,\" she says. \"I like the collar.\" She goes and has a look at it from the door. \"It's only, he's given me a beard.\"",
+        "text": "\"I DO like it,\" she says. \"I like the collar.\" She goes right back to the door, to see it from there. \"It's only, he's given me a beard.\"",
         "npc": [
          {
           "slot": "mum",
@@ -274,7 +274,7 @@
       "a": {
        "who": "mum",
        "say": [
-        "Your auntie has a look. She puts her fork down. \"That's GRAHAM,\" she says."
+        "Your auntie gets hold of your arm. She puts her fork down. \"That's GRAHAM,\" she says."
        ],
        "replies": [
         {

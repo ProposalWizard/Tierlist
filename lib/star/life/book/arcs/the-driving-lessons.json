@@ -103,9 +103,9 @@
       "b2": {
        "who": "brother",
        "say": [
-        "{if said:dad}\"Nothing. It's only the gatepost.\" He's looking past you, at your keys.{/if}",
+        "{if said:dad}\"Nah, nothing. It's only the gatepost.\" He's looking past you, at your keys.{/if}",
         "{if !said:dad}\"Nearly. I've only failed it twice.\" He has a think. \"Three times. One of them was windy.\"{/if}",
-        "\"I've got to have it by Monday. I've got a job.\""
+        "\"Look, I've got to have it by Monday. I've got a job.\""
        ],
        "replies": [
         {
@@ -175,7 +175,7 @@
      "ends": {
       "lesson": [
        {
-        "text": "\"Which way?\" he says. He gets it stopped about that far off. It's a police car. There's a man in it with a sandwich. They have a look at each other. \"Evening,\" says {brother.short}.",
+        "text": "\"Which way?\" he says. He gets it stopped about that far off. It's a police car. There's a man in it with a sandwich. The window comes down. \"Evening,\" says {brother.short}.",
         "effects": {
          "energy": -4
         },
@@ -382,7 +382,7 @@
       "tone": "calm",
       "outcomes": [
        {
-        "text": "He does the same speed as the bus. He's right behind it. The whole of the back seat's turned round to have a look. He gives you a wave.",
+        "text": "He does the same speed as the bus. He's right behind it. The whole of the back seat's turned round. He gives you a wave.",
         "effects": {
          "energy": 1
         },

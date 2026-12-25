@@ -61,7 +61,7 @@
     "id": "arc-pod-1",
     "title": "It puts people off",
     "category": "fame",
-    "place": "town:pals-house",
+    "place": "home:sofa",
     "size": "small",
     "rarity": "common",
     "template": "phone-call",
@@ -160,7 +160,7 @@
       "p4": {
        "who": "pal",
        "say": [
-        "Thursday, his spare room. There's a mattress up against the window. He leans right into the microphone. \"So,\" he says. \"Talk me through it.\""
+        "Thursday. He rings you back. It's all echoey, and then it isn't. \"That's the mattress up,\" he says. \"Right. So. Talk me through it.\""
        ],
        "replies": [
         {
@@ -181,7 +181,7 @@
      "ends": {
       "melon": [
        {
-        "text": "He turns the microphone off. He's gone white. \"You can't SAY that,\" he says. He puts it out anyway. He gets a letter about it. It's all in capitals.",
+        "text": "There's a click. That's the microphone off. \"You can't SAY that,\" he says. He puts it out anyway. He gets a letter about it. It's all in capitals.",
         "effects": {
          "energy": -3,
          "fame": 1

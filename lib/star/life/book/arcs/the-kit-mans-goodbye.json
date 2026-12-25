@@ -194,7 +194,7 @@
       "n3": {
        "who": "kitman",
        "say": [
-        "\"Well, the new lad's found out. He's been ever so nice about it.\" You can hear the machine. \"So this Friday's the last one. There's a big load on.\"",
+        "\"Well, the new lad's found out. He's been ever so nice about it.\" The machine's going round. \"So this Friday's the last one. There's a big load on.\"",
         "{if told(arc-hundred-balls:look-after-it)}\"Have you still got my bag? No, I'm only asking.\"{/if}{if told(arc-hundred-balls:next-kit-man)}\"He's got my bag on the wrong hook.\"{/if}",
         "{if told(arc-hundred-balls:feed-me-thursdays)}\"I had you on the Thursday and that on the Friday. That was my week.\"{/if}"
        ],
@@ -249,7 +249,7 @@
      "ends": {
       "yes": [
        {
-        "text": "\"You can't fold,\" he says. \"You never could.\"{if mem(kitman,'the-empty-chair')} It goes quiet. \"I'll not save you a chair. We stand up for it.\"{/if} He hangs up. Then he rings back to tell you what time.",
+        "text": "\"You can't fold,\" he says. \"You never could.\"{if mem(kitman,'the-empty-chair')} He does a sock first. \"I'll not save you a chair. We stand up for it.\"{/if} He hangs up. Then he rings back to tell you what time.",
         "npc": [
          {
           "slot": "kitman",

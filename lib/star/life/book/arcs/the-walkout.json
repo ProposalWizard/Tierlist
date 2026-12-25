@@ -243,7 +243,7 @@
   },
   {
    "id": "wko-2-chairman",
-   "title": "On the stairs",
+   "title": "You're the club",
    "stage": "3d",
    "after": {
     "beat": "wko-1-plan",
@@ -254,7 +254,7 @@
    },
    "event": {
     "id": "arc-wko-2-chairman",
-    "title": "On the stairs",
+    "title": "You're the club",
     "category": "club",
     "place": "training:stairs",
     "size": "small",
@@ -418,7 +418,7 @@
         "cutscene": "cs-handshake"
        },
        {
-        "text": "You clap. Two of the lads do it with you, then nine. The ref waits. They clap you back, all the way up the stairs. The chairman's having a look at his shoes.",
+        "text": "You clap. Two of the lads do it with you, then nine. The ref waits. They clap you back, all the way up the stairs. The chairman's looking for something under his seat.",
         "effects": {
          "fans": 6,
          "boss": -3

@@ -417,7 +417,7 @@
       "c3": {
        "who": "legend",
        "say": [
-        "It goes quiet. You can hear the water. \"He's got a hip,\" says {legend.short}. \"HE'S got a hip,\" says the other one."
+        "There's just the water. \"He's got a hip,\" says {legend.short}. \"HE'S got a hip,\" says the other one."
        ],
        "replies": [
         {
@@ -569,7 +569,7 @@
       "d1": {
        "who": "legend",
        "say": [
-        "{if !sameClub}\"I know you've gone,\" he says. \"You've still got a car.\"{/if}",
+        "{if !sameClub}\"I know you've gone.\"{/if}",
         "{if mem(legend,'got-on-the-call')}\"You've spoken to him,\" he says. \"Did he sound all right to you?\"{/if}{if !mem(legend,'got-on-the-call')}\"D'you still know anybody up the road?\" he says. \"At your old lot?\"{/if}"
        ],
        "replies": [
@@ -614,7 +614,7 @@
        "who": "legend",
        "say": [
         "{if said:ring}\"It goes to a woman. She says he can't come to the phone.\"{/if}{if !said:ring}\"It IS only derbies.\"{/if}",
-        "\"And Sundays,\" he says. \"He rings Sundays. It's Wednesday.\" You can hear him walking about. \"I've got my coat on. I'm not going anywhere. It's only cold in here.\""
+        "\"And Sundays,\" he says. \"He rings Sundays. It's Wednesday.\" He's walking about. \"I've got my coat on. I'm not going anywhere. It's only cold in here.\""
        ],
        "replies": [
         {

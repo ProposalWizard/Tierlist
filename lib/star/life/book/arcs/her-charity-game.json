@@ -271,7 +271,7 @@
       "r-ten": {
        "who": "kidfan",
        "say": [
-        "Ten out of ten. It's gone ever so quiet. Somebody's little sister's crying."
+        "Ten out of ten. Nobody's clapping. Somebody's little sister's crying."
        ],
        "replies": [
         {
@@ -313,7 +313,7 @@
       "last": {
        "who": "kidfan",
        "say": [
-        "\"One more,\" she says. \"For the bus.\" She's put the ball on the spot. She has a look at the bank. \"Hit it properly,\" she says. \"Don't you DARE not.\""
+        "\"One more,\" she says. \"For the bus.\" She's put the ball on the spot. She looks up at the bank. \"Hit it properly,\" she says. \"Don't you DARE not.\""
        ],
        "replies": [
         {
@@ -539,7 +539,7 @@
       "tone": "cold",
       "outcomes": [
        {
-        "text": "\"All right,\" she says. They all have a look at your house. It takes her about nine goes to turn it round.",
+        "text": "\"All right,\" she says. They're all looking at your house. It takes her about nine goes to turn it round.",
         "effects": {
          "energy": 4
         },

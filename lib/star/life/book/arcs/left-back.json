@@ -155,7 +155,7 @@
       "a4": {
        "who": "manager",
        "say": [
-        "\"What's IN it?\" He has a think about it. \"Well, you'd not have to run back. You'd be there already.\""
+        "\"What's IN it?\" He looks at the board. \"Well, you'd not have to run back. You'd be there already.\""
        ],
        "replies": [
         {
@@ -292,7 +292,7 @@
      ]
     },
     "setup": [
-     "{if !sameClub}You've gone back for your boots.{/if}"
+     "{if !sameClub}You're back at your old place, to sign something.{/if}"
     ],
     "talk": {
      "start": {
@@ -699,7 +699,7 @@
   },
   {
    "id": "oop-3-radio",
-   "title": "Line two",
+   "title": "She won't give her name",
    "stage": "phone",
    "after": {
     "beat": "oop-2-again",
@@ -711,7 +711,7 @@
    "n": 3,
    "event": {
     "id": "arc-oop-3-radio",
-    "title": "Line two",
+    "title": "She won't give her name",
     "category": "manager",
     "place": "home:sofa",
     "size": "small",
@@ -736,7 +736,7 @@
       "outcomes": [
        {
         "if": "arc.mid=='kept-lb'",
-        "text": "\"He's never tackled anybody in his life,\" she says. \"He says sorry to them.\" It goes quiet. \"Yeah, I've heard him,\" says the gaffer.",
+        "text": "\"He's never tackled anybody in his life,\" she says. \"He says sorry to them.\" There's nothing on the radio for about four seconds. \"Yeah, I've heard him,\" says the gaffer.",
         "effects": {
          "boss": 2
         },
@@ -793,7 +793,7 @@
         }
        },
        {
-        "text": "\"My lad would've gone there,\" she says. \"He'd go anywhere, him. You've only got to ask.\" It goes ever so quiet. \"I'll bear it in mind, love,\" says the gaffer.",
+        "text": "\"My lad would've gone there,\" she says. \"He'd go anywhere, him. You've only got to ask.\" There's nothing on the radio for about four seconds. \"I'll bear it in mind, love,\" says the gaffer.",
         "effects": {
          "boss": -1
         },

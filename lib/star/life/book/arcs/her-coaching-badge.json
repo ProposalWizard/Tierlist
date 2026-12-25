@@ -2,7 +2,7 @@
  "id": "arc-her-coaching-badge",
  "title": "Are you though",
  "owner": "kidfan",
- "summary": "Are you busy Thursday? Don't worry if you are. Are you though? It's her coaching badge, and there's a man coming with a clipboard, and he doesn't smile. She's got a plan. It's eleven pages. Page four just says cones.",
+ "summary": "Are you busy Thursday? Don't worry if you are. Are you though? It's her coaching badge, and there's a man coming with a clipboard, and he doesn't smile. She's got a plan. It's seventeen pages. Page four just says cones.",
  "size": "small",
  "about": {
   "who": [
@@ -50,7 +50,7 @@
   {
    "id": "the-wrong-drill",
    "title": "Whose session was it?",
-   "text": "She did it again without you. She passed. You found out off {coach.short}."
+   "text": "She did it again without you. She passed. You found out off the man with the clipboard."
   },
   {
    "id": "no-session",
@@ -201,7 +201,7 @@
      "ends": {
       "hers": [
        {
-        "text": "It comes at midnight. It's eleven pages. Page four just says CONES.",
+        "text": "It comes at midnight. It's seventeen pages. Page four just says CONES.",
         "npc": [
          {
           "slot": "kidfan",
@@ -342,7 +342,7 @@
         }
        },
        {
-        "text": "You do page one to page eleven. You put the cones where she's drawn them. One of the girls wants to know if you're the cone man.",
+        "text": "You do page one to page seventeen. You put the cones where she's drawn them. One of the girls wants to know if you're the cone man.",
         "effects": {
          "energy": -6
         },
@@ -438,7 +438,7 @@
       "outcomes": [
        {
         "if": "arc.mid=='skipped'",
-        "text": "She makes you open it, on the step. It says UNABLE TO ASSESS. She has a look at it. She has a look at you. \"I'll see you later,\" she says.",
+        "text": "She makes you open it, on the step. It says UNABLE TO ASSESS. She reads it twice. She looks at you. \"I'll see you later,\" she says.",
         "effects": {
          "energy": -4
         },

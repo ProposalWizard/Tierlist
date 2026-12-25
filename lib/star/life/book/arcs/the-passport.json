@@ -243,7 +243,8 @@
      ]
     },
     "setup": [
-     "The physio room, first thing. {mate.short}'s waiting for you."
+     "{if !sameClub}You're back at your old place, to give the physio her tape back.{/if}",
+     "The physio room, first thing. {if sameClub}{mate.short}'s waiting for you.{/if}{if !sameClub}Him with the passport's waiting for you.{/if}"
     ],
     "talk": {
      "start": {
@@ -362,7 +363,7 @@
         "cutscene": "cs-physio-room"
        },
        {
-        "text": "He has a look at the photo. He has a look at you. \"You were on the back seat,\" he says. \"I WAVED at you.\"",
+        "text": "He opens it, to see if it's him. It is. \"You were on the back seat,\" he says. \"I WAVED at you.\"",
         "npc": [
          {
           "slot": "mate",
@@ -434,17 +435,20 @@
      }
     ]
    },
-   "hint": "The lad who lost his passport is waiting for you"
+   "hint": "The lad who lost his passport is waiting for you",
+   "requires": [
+    "mate.goals>=0 || !sameClub"
+   ]
   },
   {
    "id": "psp-2-again",
    "title": "The coach is running again",
    "stage": "3d",
    "after": {
-    "beat": "psp-1d-deep",
+    "beat": "psp-1-taxi",
     "weeks": [
-     8,
-     20
+     9,
+     22
     ]
    },
    "n": 2,
@@ -465,18 +469,18 @@
     },
     "setup": [
      "The coach is running. It's another three days away. {mate.short}'s last on.",
-     "{if sameClub && mate.age>=1 && arc.path=='own'}He comes all the way down to you. He gives you his passport. \"Look after that,\" he says.{/if}",
-     "{if sameClub && mate.age>=1 && arc.deep=='told'}He's got it round his neck, on a string. He sits as far off you as he can get.{/if}",
-     "{if sameClub && mate.age>=1 && arc.deep=='sleep'}He's got it in a plastic wallet, in a zip pocket, on a chain. He keeps patting it.{/if}"
+     "{if sameClub && mate.goals>=0 && arc.path=='own'}He comes all the way down to you. He gives you his passport. \"Look after that,\" he says.{/if}",
+     "{if sameClub && mate.goals>=0 && arc.deep=='told'}He's got it round his neck, on a string. He sits as far off you as he can get.{/if}",
+     "{if sameClub && mate.goals>=0 && arc.deep=='sleep'}He's got it in a plastic wallet, in a zip pocket, on a chain. He keeps patting it.{/if}"
     ],
     "choices": [
      {
       "id": "laugh",
-      "label": "{if sameClub && mate.age>=1}Give him yours to look after.{/if}{if !sameClub || !mate.age>=1}\"I don't play for you any more.\"{/if}",
+      "label": "{if sameClub && mate.goals>=0}Give him yours to look after.{/if}{if !sameClub || !mate.goals>=0}\"I'm not ON the coach.\"{/if}",
       "tone": "kind",
       "outcomes": [
        {
-        "if": "!sameClub && arc.path=='own' || !sameClub && arc.deep=='told' || !mate.age>=1 && arc.path=='own' || !mate.age>=1 && arc.deep=='told'",
+        "if": "!sameClub && arc.path=='own' || !sameClub && arc.deep=='told' || !mate.goals>=0 && arc.path=='own' || !mate.goals>=0 && arc.deep=='told'",
         "text": "\"I KNOW that,\" he says. \"I'm only asking. I always ask you.\" It goes quiet. \"It's in my hand,\" he says.",
         "npc": [
          {
@@ -489,8 +493,8 @@
         }
        },
        {
-        "if": "!sameClub || !mate.age>=1",
-        "text": "\"I know you don't,\" he says. \"I'm ringing everybody.\" You can hear him patting himself. You can hear the chain.",
+        "if": "!sameClub || !mate.goals>=0",
+        "text": "\"I know you're not,\" he says. \"I'm ringing everybody.\" You can hear him patting himself. You can hear the chain.",
         "effects": {
          "energy": 1
         },
@@ -571,12 +575,12 @@
      },
      {
       "id": "check",
-      "label": "{if sameClub && mate.age>=1}Keep hold of your own.{/if}{if !sameClub || !mate.age>=1}\"Have you looked in your shoes?\"{/if}",
+      "label": "{if sameClub && mate.goals>=0}Keep hold of your own.{/if}{if !sameClub || !mate.goals>=0}\"Have you looked in your shoes?\"{/if}",
       "tone": "calm",
       "outcomes": [
        {
-        "if": "!sameClub && arc.path=='own' || !sameClub && arc.deep=='told' || !mate.age>=1 && arc.path=='own' || !mate.age>=1 && arc.deep=='told'",
-        "text": "It goes quiet. There's a shoe coming off. \"No,\" he says. \"It's in my hand.\"",
+        "if": "!sameClub && arc.path=='own' || !sameClub && arc.deep=='told' || !mate.goals>=0 && arc.path=='own' || !mate.goals>=0 && arc.deep=='told'",
+        "text": "There's a shoe coming off. \"No,\" he says. \"It's in my hand.\"",
         "npc": [
          {
           "slot": "mate",
@@ -588,7 +592,7 @@
         }
        },
        {
-        "if": "!sameClub || !mate.age>=1",
+        "if": "!sameClub || !mate.goals>=0",
         "text": "\"Don't,\" he says. \"Don't say shoes.\" He's gone very quiet.",
         "npc": [
          {
@@ -631,7 +635,7 @@
         }
        },
        {
-        "text": "He gets to the desk. He pats one pocket, and he pats the other one. There's eleven people behind him. It's on the chain. It's round the back of him.",
+        "text": "He gets to the desk. He pats one pocket, and he pats the other one. There's a queue behind him. It's on the chain. It's round the back of him.",
         "effects": {
          "team": -1
         },
@@ -661,9 +665,9 @@
     ],
     "variants": [
      {
-      "if": "!sameClub || !mate.age>=1",
+      "if": "!sameClub || !mate.goals>=0",
       "place": "home:sofa",
-      "setupSwap": "It's {mate.name}, ringing you. He's on a coach. You can hear it running. \"Have you got my passport?\" he says."
+      "setupSwap": "Your phone's going. There's a coach on it, with the engine running. \"Have you got my passport?\" he says."
      }
     ]
    },

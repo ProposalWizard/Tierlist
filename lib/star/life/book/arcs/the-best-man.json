@@ -1,6 +1,6 @@
 {
  "id": "arc-the-best-man",
- "title": "Best man",
+ "title": "It's also half price",
  "owner": "pal",
  "summary": "{pal.short}'s getting married on a Tuesday. He's put it on a Tuesday for you, because you don't play Tuesdays. It's also half price. He wants you to do the talking. His fiancée wants to know what happened in the under-twelves final, and he's gone and locked himself in the van.",
  "size": "medium",
@@ -308,7 +308,7 @@
       ],
       "brother": [
        {
-        "text": "\"He's a plasterer.\" You can hear him chewing again. \"No, yeah,\" he says. \"He can do it off his phone.\"",
+        "text": "\"He's a plasterer.\" He's started chewing again. \"No, yeah,\" he says. \"He can do it off his phone.\"",
         "npc": [
          {
           "slot": "pal",
@@ -339,7 +339,7 @@
   },
   {
    "id": "bst-2-story",
-   "title": "He's in the bath",
+   "title": "It's not him, it's me",
    "stage": "phone",
    "after": {
     "beat": "bst-1-ask",
@@ -350,7 +350,7 @@
    },
    "event": {
     "id": "arc-bst-2-story",
-    "title": "He's in the bath",
+    "title": "It's not him, it's me",
     "category": "family",
     "place": "home:sofa",
     "size": "small",
@@ -658,7 +658,7 @@
       "fiery": [
        {
         "if": "promise(p-no-story)",
-        "text": "The penalty. The shorts. The bus home. She's under the table by the shorts. {pal.short}'s gone to have a look at the car park. He's out there for the whole of the first dance.",
+        "text": "The penalty. The shorts. The bus home. She's under the table by the shorts. {pal.short}'s out in the car park for the whole of the first dance.",
         "effects": {
          "boss": -2,
          "fans": 1

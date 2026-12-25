@@ -165,7 +165,7 @@
          "id": "watch",
          "label": "\"What time Tuesday?\"",
          "tone": "kind",
-         "goto": "t1"
+         "end": "go"
         },
         {
          "id": "coach",
@@ -182,134 +182,37 @@
          "told": "stay-out"
         }
        ]
-      },
-      "t1": {
-       "who": "coach",
-       "say": [
-        "Tuesday, the far pitch. \"Oh, good, you're here. We're one short,\" says {coach.short}, and he gives you a bib. The ball comes up to you. You get there first. The lad gets there after. He helps you up. \"My brother says hello,\" he says."
-       ],
-       "replies": [
-        {
-         "id": "fine",
-         "label": "\"Nah, I'm all right.\"",
-         "tone": "kind",
-         "end": "fine"
-        },
-        {
-         "id": "late",
-         "label": "\"He's LATE!\"",
-         "tone": "fiery",
-         "end": "watch"
-        }
-       ]
       }
      },
      "ends": {
-      "watch": [
+      "go": [
        {
-        "text": "\"I KNOW he's late,\" says {coach.short}. He's writing something down. \"Could you do it again, a bit slower?\"",
-        "effects": {
-         "energy": -6
-        },
+        "text": "\"Ten,\" he says. \"He's setting off at five. It's twenty minutes.\"",
         "npc": [
          {
           "slot": "rival",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "rival",
-          "tag": "went-to-see-my-brother",
-          "strength": 2
+          "bond": 1
          }
         ],
         "arc": {
          "set": {
-          "path": "watch",
+          "path": "go",
           "lad": "in"
          }
         },
         "chance": 0.5
        },
        {
-        "text": "\"I KNOW he's late,\" says {coach.short}. He's writing something down. \"Could you do it again, a bit slower?\"",
-        "effects": {
-         "energy": -6
-        },
+        "text": "\"Ten,\" he says. \"He's setting off at five. It's twenty minutes.\"",
         "npc": [
          {
           "slot": "rival",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "rival",
-          "tag": "went-to-see-my-brother",
-          "strength": 2
+          "bond": 1
          }
         ],
         "arc": {
          "set": {
-          "path": "watch",
-          "lad": "out"
-         }
-        }
-       }
-      ],
-      "fine": [
-       {
-        "text": "You're not all right. You do the stairs backwards till the Thursday. There's a stud in your sock, when you get home. It's not one of yours.",
-        "effects": {
-         "energy": -6
-        },
-        "npc": [
-         {
-          "slot": "rival",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "rival",
-          "tag": "went-to-see-my-brother",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "watch",
-          "lad": "in"
-         }
-        },
-        "chance": 0.5
-       },
-       {
-        "text": "You're not all right. You do the stairs backwards till the Thursday. There's a stud in your sock, when you get home. It's not one of yours.",
-        "effects": {
-         "energy": -6
-        },
-        "npc": [
-         {
-          "slot": "rival",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "rival",
-          "tag": "went-to-see-my-brother",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "watch",
+          "path": "go",
           "lad": "out"
          }
         }
@@ -410,6 +313,119 @@
    "cutscene": "cs-drive-call"
   },
   {
+   "id": "tml-1b-tuesday",
+   "title": "Tuesday, at ten",
+   "stage": "3d",
+   "after": {
+    "beat": "tml-1-ring",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-tml-1b-tuesday",
+    "title": "Tuesday, at ten",
+    "category": "life",
+    "place": "compound:pitch-4",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "coach",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{if !sameClub}You don't play here any more. You'd said Tuesday, though.{/if}",
+     "Tuesday, the far pitch. \"Oh, good, you're here. We're one short,\" says {coach.short}, and he gives you a bib. The ball comes up to you. You get there first. The lad gets there after.",
+     "He helps you up. \"Sorry,\" he says. \"Sorry. My brother says hello.\""
+    ],
+    "choices": [
+     {
+      "id": "fine",
+      "label": "\"Nah, I'm all right.\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "You're not all right. You do the stairs backwards till the Thursday. There's a stud in your sock, when you get home. It's not one of yours.",
+        "effects": {
+         "energy": -6
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 5,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "went-to-see-my-brother",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "watch"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "late",
+      "label": "\"He's LATE!\"",
+      "tone": "fiery",
+      "outcomes": [
+       {
+        "text": "\"I KNOW he's late,\" says {coach.short}. He's writing something down. \"Could you do it again, a bit slower?\"",
+        "effects": {
+         "energy": -6
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 5,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "went-to-see-my-brother",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "watch"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "cast": [
+     {
+      "slot": "rival",
+      "pick": "rival"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ]
+   },
+   "hint": "The far pitch, and there's a bib going",
+   "requires": [
+    "arc.path=='go'"
+   ]
+  },
+  {
    "id": "tml-2-later",
    "title": "I'm not stopping",
    "stage": "3d",
@@ -437,7 +453,7 @@
      ]
     },
     "setup": [
-     "{if !sameClub}You've gone back for your boots.{/if}",
+     "{if !sameClub}You're back at your old place, for a leaving do. It's yours.{/if}",
      "{if arc.lad=='in'}{rival.name}'s parked by the gate, with the window down an inch. They've taken his brother on. \"I'm not stopping,\" he says. \"I've only dropped him off.\" That was at eight. It's gone ten.{/if}",
      "{if !arc.lad=='in'}{rival.name}'s parked by the gate, with the engine on. They've not taken his brother on. The lad's in the back, with his boots on his knee. Neither of them's said anything yet.{/if}",
      "{if arc.path=='watch'}\"How's your leg?\" says {rival.short}.{/if}{if arc.path=='word'}\"You had a WORD,\" says {rival.short}.{/if}"
@@ -475,7 +491,7 @@
         "cutscene": "cs-quiet-moment"
        },
        {
-        "text": "Nobody says anything for a bit. \"YOU were late,\" says the lad, to the back of your head. \"They kept YOU.\" {rival.short} turns the radio on.",
+        "text": "The wipers go across, and they come back. \"YOU were late,\" says the lad, to the back of your head. \"They kept YOU.\" {rival.short} turns the radio on.",
         "effects": {
          "boss": -1
         },

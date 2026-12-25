@@ -79,7 +79,7 @@
       "a": {
        "who": "referee",
        "say": [
-        "\"Oh. I was only passing,\" he says. He's got a leaf in his ear. \"Look, what's he doing with his ARMS?\" You have a look. The lad's got one arm out, about that high. He could be giving a free kick. He could be waiting for a bus."
+        "\"Oh. I was only passing,\" he says. He's got a leaf in his ear. \"Look, what's he doing with his ARMS?\" The lad's got one arm out, about that high. He could be giving a free kick. He could be waiting for a bus."
        ],
        "replies": [
         {
@@ -153,7 +153,7 @@
      "ends": {
       "help": [
        {
-        "text": "You get him behind the dugout. It's stuck. It takes you, and the physio, and a pair of scissors. He has a look at what's left of it. Then he puts his whistle back in, and he books you for leaving the pitch.",
+        "text": "You get him behind the dugout. It's stuck. It takes you, and the physio, and a pair of scissors. He puts what's left of it in his pocket. Then he puts his whistle back in, and he books you for leaving the pitch.",
         "effects": {
          "energy": -3,
          "boss": -1
@@ -367,7 +367,7 @@
       ],
       "none": [
        {
-        "text": "\"What? Not one?\" he says. You can hear him turn his telly off. \"Good lad,\" he says. He doesn't mean you.",
+        "text": "\"What? Not one?\" he says. His telly goes off. \"Good lad,\" he says. He doesn't mean you.",
         "npc": [
          {
           "slot": "referee",
@@ -390,7 +390,7 @@
       ],
       "still": [
        {
-        "text": "\"He still GAVE it?\" he says. \"With it all hanging off him?\" You can hear him turn his telly off. \"Good lad,\" he says. He doesn't mean you.",
+        "text": "\"He still GAVE it?\" he says. \"With it all hanging off him?\" His telly goes off. \"Good lad,\" he says. He doesn't mean you.",
         "npc": [
          {
           "slot": "referee",

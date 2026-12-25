@@ -56,7 +56,7 @@
   },
   {
    "id": "on-his-own",
-   "title": "Nine minutes",
+   "title": "About a van",
    "text": "He did nine minutes, on his own, telling nobody about a van."
   }
  ],
@@ -284,7 +284,7 @@
      ]
     },
     "setup": [
-     "Friday. Somebody's put bunting up. It says HAPPY 60TH. They're all in the doorway with their phones out. {lad.name}'s in his pants, and he's looking at the ice."
+     "Friday. Somebody's put bunting up. It says HAPPY 60TH. They're all in the doorway with their phones out. The lad's in his pants, and he's looking at the ice."
     ],
     "choices": [],
     "callbacks": [],
@@ -302,7 +302,7 @@
     "variants": [
      {
       "if": "!sameClub",
-      "setupSwap": "Friday. You've come back for it. Somebody's put bunting up. It says HAPPY 60TH. They're all in the doorway with their phones out. {lad.name}'s in his pants, and he's looking at the ice."
+      "setupSwap": "Friday. You've come back for it. Somebody's put bunting up. It says HAPPY 60TH. They're all in the doorway with their phones out. The lad's in his pants, and he's looking at the ice."
      }
     ],
     "talk": {
@@ -552,7 +552,7 @@
       "outcomes": [
        {
         "if": "arc.rec=='his'",
-        "text": "Somebody's scratched it on the side, under the geraniums. It's {lad.short}, and the time. Then it's you. CRAMP, it says.",
+        "text": "Somebody's scratched it on the side, under the geraniums. It's the lad's name, and the time. Then it's yours. CRAMP, it says.",
         "effects": {
          "team": 3,
          "reputation": 1
@@ -633,8 +633,8 @@
       "tone": "confident",
       "outcomes": [
        {
-        "if": "arc.rec=='his' && !lad.age>=1",
-        "text": "It's three minutes, and it plays you somebody else's song. There's a text when you come out, off {lad.short}. \"so theyd both got in the van\"",
+        "if": "arc.rec=='his' && !lad.goals>=0",
+        "text": "It's three minutes, and it plays you somebody else's song. There's a text when you come out. \"so theyd both got in the van\"",
         "effects": {
          "team": 1,
          "energy": 4
@@ -690,6 +690,27 @@
         ],
         "arc": {
          "end": "his-record"
+        },
+        "book": {
+         "tag": "last-ice-bath",
+         "strength": 2
+        }
+       },
+       {
+        "if": "arc.rec=='mine' && !lad.goals>=0",
+        "text": "It's three minutes, and it plays you somebody else's song. There's a text when you come out. \"it was the brakes\"",
+        "effects": {
+         "energy": 4
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "still-yours"
         },
         "book": {
          "tag": "last-ice-bath",
