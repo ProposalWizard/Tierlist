@@ -1,8 +1,8 @@
 {
  "id": "arc-the-grandsons-trial",
- "title": "The grandson's trial",
- "owner": "fan",
- "summary": "The boy you gave the old man's 1971 scarf to is fourteen now and on trial at the academy. He's wearing the scarf to it, in May.",
+ "title": "He won't take it off",
+ "owner": "coach",
+ "summary": "There's a lad at the under-nines' trials with a bib on, and a scarf. It goes round him three times. {coach.short}'s told him it's health and safety. The lad says it can't be washed, and he's not allowed to say why. You know why.",
  "size": "small",
  "about": {
   "who": [
@@ -28,10 +28,6 @@
  },
  "cast": [
   {
-   "slot": "fan",
-   "pick": "fan"
-  },
-  {
    "slot": "coach",
    "pick": "coach"
   }
@@ -44,42 +40,39 @@
  "ends": [
   {
    "id": "the-scarf-signed",
-   "title": "The scarf signed",
-   "text": "The boy with the 1971 scarf signed for the academy. He hangs it on his peg."
+   "title": "How's the scarf?",
+   "text": "He's in the under-nines. The scarf's had a wash now, so it can't come anywhere near the ground. It's on your wall. He rings you up to ask how it is."
   },
   {
    "id": "the-scarf-in-the-stand",
-   "title": "In the stand",
-   "text": "The boy with the 1971 scarf wasn't kept on. He's in his grandad's seat every home game."
+   "title": "The right one",
+   "text": "He plays for the other lot now. It's the right scarf, there. Only, he's not allowed to tell anybody who his grandad supported. He's told the whole minibus."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "gst-1-trial",
-   "title": "In May",
+   "title": "Health and safety",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-gst-1-trial",
-    "title": "In May",
+    "title": "Health and safety",
     "category": "life",
     "place": "club:academy",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
     "screen": "telltale",
-    "speaker": "fan",
+    "speaker": "coach",
     "trigger": {
      "when": [
       "arrive:training"
      ]
     },
     "setup": [
-     "The academy pitches, a Wednesday in May. A boy of fourteen in boots too big for him and a woollen scarf that's older than his dad. It's the scarf from 1971.",
-     "{if told(arc-the-lucky-scarf:wear-on-bus)}You told his grandad you'd wear it on the bus. Now it's on a boy at a trial.{/if}",
-     "{if told(arc-the-lucky-scarf:cant-take)}You told his grandad you couldn't take it. It found its way back anyway.{/if}",
-     "{if told(arc-the-lucky-scarf:washed-1971)}You asked his grandad if it had been washed since 1971. It still hasn't.{/if}"
+     "The under-nines have got trials on. There are thirty lads in bibs, and one of them's got a scarf on as well. It goes round him three times. He keeps standing on the end of it."
     ],
     "talk": {
      "start": "a",
@@ -87,29 +80,58 @@
       "a": {
        "who": "coach",
        "say": [
-        "{coach.short} sees you looking. \"Not bad, that one. Bit scared. Know him?\""
+        "\"He won't take it off, look,\" says {coach.short}. \"I've told him it's health and safety. He says it can't be washed, and he's not allowed to say why.\"",
+        "{if told(arc-the-lucky-scarf:wear-on-bus)}\"Is that the one you had on the bus?\"{/if}{if told(arc-the-lucky-scarf:washed-1971)}\"Has it EVER been washed?\"{/if}",
+        "{if told(arc-the-lucky-scarf:cant-take)}\"He tried to give it me to hold. I said, look, I can't take that.\"{/if}"
        ],
        "replies": [
         {
-         "id": "know",
-         "label": "\"I know his grandad's scarf.\"",
+         "id": "grandad",
+         "label": "\"It was his grandad's.\"",
+         "tone": "honest",
+         "goto": "b"
+        },
+        {
+         "id": "either",
+         "label": "\"I can't tell you either.\"",
+         "tone": "confident",
+         "goto": "b"
+        },
+        {
+         "id": "cold",
+         "label": "\"He's cold.\"",
+         "tone": "lie",
+         "goto": "b"
+        }
+       ]
+      },
+      "b": {
+       "who": "coach",
+       "say": [
+        "{if said:grandad}\"What, him by the tunnel?\" He writes something down. He crosses it out.{/if}{if said:either}\"Oh, for God's sake,\" he says.{/if}{if said:cold}\"Cold? He's sweating,\" he says.{/if}",
+        "\"Right, well, I've got one place left. It's him or that lad in the goggles.\" The lad in the goggles has just gone past four people. The scarf's caught in the goal. \"And I've got to ring somebody's mum.\""
+       ],
+       "replies": [
+        {
+         "id": "in",
+         "label": "\"Take the one in the scarf.\"",
          "tone": "kind",
          "end": "know",
          "told": "grandads-scarf"
         },
         {
-         "id": "talk",
-         "label": "Go and say something to the boy.",
-         "tone": "kind",
-         "end": "talk",
-         "told": "spoke-to-boy"
-        },
-        {
-         "id": "leave",
-         "label": "\"No. Judge him on what he does.\"",
+         "id": "out",
+         "label": "\"Take the lad in the goggles.\"",
          "tone": "honest",
          "end": "leave",
          "told": "judge-him"
+        },
+        {
+         "id": "both",
+         "label": "\"Can you not take both?\"",
+         "tone": "brave",
+         "end": "talk",
+         "told": "took-both"
         }
        ]
       }
@@ -117,41 +139,62 @@
      "ends": {
       "know": [
        {
-        "text": "You tell {coach.short} about the old man in the seat by the tunnel. He doesn't say anything. He watches the boy for the rest of the session.",
+        "text": "The bib goes on over the scarf, and it takes two of them to do it. The lad in the goggles is sat on his bag by the gate. He's asking his mum if he can have a scarf.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 2,
+          "respect": -4
+         }
+        ],
         "arc": {
          "set": {
-          "path": "know"
+          "path": "in"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "talk": [
        {
-        "text": "You tell him his grandad said 1971 was the best day of his life. The boy scores twice in the second half.",
+        "text": "\"Look, it's the minibus,\" he says. \"It's only got twelve seats.\" So you buy them a minibus. The lad in the scarf's been sick in it before it's out of the gate.",
+        "effects": {
+         "fans": 3,
+         "moneyWeeks": -2
+        },
         "npc": [
          {
-          "slot": "fan",
+          "slot": "coach",
           "bond": 5
          }
         ],
         "arc": {
          "set": {
-          "path": "talk"
+          "path": "both"
          }
-        },
-        "cutscene": "cs-physio-room"
+        }
        }
       ],
       "leave": [
        {
-        "text": "The boy has a quiet game. He looks up at the stand once, at the seat by the tunnel.",
+        "text": "\"Right. You can ring his nan, then,\" he says. You ring her. She says hang on, and she puts him on. \"I can take it off,\" he says. \"If it's that.\"",
+        "effects": {
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 3,
+          "respect": 5
+         }
+        ],
         "arc": {
          "set": {
-          "path": "leave"
+          "path": "out"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -160,146 +203,216 @@
     "callbacks": [],
     "cast": [
      {
-      "slot": "fan",
-      "pick": "fan"
-     },
-     {
       "slot": "coach",
       "pick": "coach"
      }
     ]
    },
-   "hint": "The boy with the 1971 scarf is on trial"
+   "hint": "There's a lad on the academy pitch in a scarf"
   },
   {
    "id": "gst-2-later",
-   "title": "His peg",
-   "stage": "screen",
-   "gameScreen": "team-sheet",
+   "title": "It's come up lovely",
+   "stage": "3d",
    "after": {
     "beat": "gst-1-trial",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     4,
+     9
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-gst-2-later",
-    "title": "His peg",
+    "title": "It's come up lovely",
     "category": "life",
     "place": "club:academy",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
-    "speaker": "fan",
+    "screen": "telltale",
+    "speaker": "coach",
     "trigger": {
      "when": [
       "arrive:training"
      ]
     },
     "setup": [
-     "A season on. The academy dressing room has new names on the pegs.",
-     "{if told(grandads-scarf)}{coach.short} in the corridor: \"His grandad's scarf, you said. I asked about him.\"{/if}",
-     "{if told(spoke-to-boy)}{coach.short} in the corridor: \"Whatever you said to that lad, he's not stopped on about it.\"{/if}",
-     "{if told(judge-him)}{coach.short} in the corridor: \"Judge him on what he does, you said. I did.\"{/if}"
+     "{if arc.path=='out'}The under-nines have got the other lot today. There's a lad on their side in a scarf. It's come up lovely.{/if}{if !arc.path=='out'}The under-nines are on, and then the sprinklers come on.{/if}",
+     "{if arc.path=='in'}They all run in, except one. He's got both arms round his scarf.{/if}{if arc.path=='both'}They all run in, except two of them. One's got goggles. The other one's got both arms round his scarf.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "look",
-      "label": "Look for his.",
-      "tone": "calm",
-      "outcomes": [
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='out'",
+      "then": "o",
+      "else": "s"
+     },
+     "nodes": {
+      "s": {
+       "who": "coach",
+       "say": [
+        "It's fifty years of pies, and it's all coming out down his bib. There's a colour under it. \"That's not ours,\" says {coach.short}. \"Is that what I think it is?\""
+       ],
+       "replies": [
+        {
+         "id": "ran",
+         "label": "\"Oh, they run, the old ones.\"",
+         "tone": "lie",
+         "end": "ran"
+        },
+        {
+         "id": "coat",
+         "label": "Put your coat over him.",
+         "tone": "kind",
+         "end": "coat"
+        },
+        {
+         "id": "wrong",
+         "label": "\"Yeah. His grandad got the wrong one.\"",
+         "tone": "honest",
+         "end": "wrong"
+        }
+       ]
+      },
+      "o": {
+       "who": "coach",
+       "say": [
+        "\"His nan washed it,\" says {coach.short}. \"So one of theirs sees him at the bus stop, and thinks, oh, he's one of us.\" The lad's scored two. \"That's him you said not to take.\"",
+        "The lad's seen you. He's waving. He's using the scarf."
+       ],
+       "replies": [
+        {
+         "id": "wave",
+         "label": "Wave back.",
+         "tone": "kind",
+         "end": "wave"
+        },
+        {
+         "id": "swap",
+         "label": "\"Swap you the lad in the goggles!\"",
+         "tone": "confident",
+         "end": "swap"
+        },
+        {
+         "id": "phone",
+         "label": "Look at your phone.",
+         "tone": "cold",
+         "end": "phone"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "ran": [
        {
-        "if": "!arc.path=='leave'",
-        "text": "There's a woollen scarf on the third peg from the door.",
+        "text": "\"Run where?\" says {coach.short}. \"We did painting at school,\" says the lad. {coach.short} looks at him, and then he looks at you. \"I'd go with his,\" he says.",
         "effects": {
-         "fans": 2
+         "fans": 1
         },
         "npc": [
          {
-          "slot": "fan",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "fan",
-          "tag": "came-to-the-scarf-boys-trial",
-          "strength": 3
+          "slot": "coach",
+          "bond": -1,
+          "respect": -2
          }
         ],
         "arc": {
          "end": "the-scarf-signed"
         },
         "give": "item-old-scarf"
-       },
+       }
+      ],
+      "coat": [
        {
-        "text": "Not this year. The scarf's on the seat by the tunnel on Saturday, with the boy in it.",
+        "text": "You can hear him in there. \"Is it still coming out?\" he says. It's coming out on you. You've got to go and see the gaffer after, and it's all down your front.",
         "effects": {
-         "fans": 1
+         "boss": -2,
+         "fans": 2
         },
         "npc": [
          {
-          "slot": "fan",
-          "bond": 3
+          "slot": "coach",
+          "bond": 4
          }
         ],
-        "remember": [
+        "arc": {
+         "end": "the-scarf-signed"
+        },
+        "give": "item-old-scarf"
+       }
+      ],
+      "wrong": [
+       {
+        "text": "\"What, all that time?\" says {coach.short}. He has to go and hold on to the goal. \"You weren't allowed to tell ANYBODY,\" says the lad. He's told his whole swimming class.",
+        "effects": {
+         "fans": -1,
+         "team": 2
+        },
+        "npc": [
          {
-          "slot": "fan",
-          "tag": "came-to-the-scarf-boys-trial",
-          "strength": 2
+          "slot": "coach",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "the-scarf-signed"
+        },
+        "give": "item-old-scarf"
+       }
+      ],
+      "wave": [
+       {
+        "text": "\"It's the RIGHT ONE here!\" he shouts. He holds it up to show you. Somebody's dad tells you to make your mind up.",
+        "effects": {
+         "fans": -3,
+         "reputation": 1
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": -2
          }
         ],
         "arc": {
          "end": "the-scarf-in-the-stand"
         }
        }
-      ]
-     },
-     {
-      "id": "ask",
-      "label": "Ask the coach.",
-      "tone": "honest",
-      "outcomes": [
+      ],
+      "swap": [
        {
-        "if": "arc.path=='talk' || arc.path=='know'",
-        "text": "\"Kept him on. He wears that scarf to the bus. In August.\"",
+        "text": "\"He can hear you,\" says {coach.short}. The lad in the goggles is stood right next to you. He's brought you a bit of orange.",
         "effects": {
-         "fans": 2
+         "reputation": -2
         },
         "npc": [
          {
-          "slot": "fan",
-          "bond": 5
-         },
-         {
           "slot": "coach",
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "fan",
-          "tag": "came-to-the-scarf-boys-trial",
-          "strength": 3
+          "bond": 3,
+          "respect": -1
          }
         ],
         "arc": {
-         "end": "the-scarf-signed"
-        },
-        "give": "item-old-scarf"
-       },
+         "end": "the-scarf-in-the-stand"
+        }
+       }
+      ],
+      "phone": [
        {
-        "text": "\"Not this year. He'll grow.\"",
+        "text": "He waves for a bit. Then he goes and scores another one, and he looks round to see if you saw.",
+        "effects": {
+         "boss": 1,
+         "reputation": -1
+        },
         "npc": [
-         {
-          "slot": "fan",
-          "bond": 2
-         },
          {
           "slot": "coach",
           "bond": 1
@@ -311,20 +424,9 @@
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "fan",
-      "pick": "fan"
-     },
-     {
-      "slot": "coach",
-      "pick": "coach"
-     }
-    ]
+    }
    },
-   "hint": "A season on, the boy with the scarf"
+   "hint": "The under-nines are on the next pitch"
   }
  ]
 }

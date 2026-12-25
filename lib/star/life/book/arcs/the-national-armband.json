@@ -1,8 +1,8 @@
 {
  "id": "arc-the-national-armband",
- "title": "The armband",
+ "title": "A man rang",
  "owner": "mum",
- "summary": "Years after your first cap, the national manager rings. The captain is out for the qualifier and he wants you to lead the side out. Your mum wants to know if she has to buy a new hat.",
+ "summary": "A man's rung your mum. Her number's still down on one of your forms. It was about Thursday, and would you lead them out. She's told him you've got training, Thursdays. Your dad's had to go and stand in the garden.",
  "size": "small",
  "about": {
   "who": [
@@ -40,31 +40,32 @@
  ],
  "vars": {
   "path": "none",
-  "mid": "none"
+  "mid": "none",
+  "strap": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "captain-for-the-night",
-   "title": "Captain for the night",
-   "text": "You led your country out once, in a qualifier. Your mum has the armband in the frame now, next to the first shirt."
+   "title": "Row twelve",
+   "text": "{if arc.strap=='back'}You've led your country out, the once. They've still got the one armband, and it's got your name sewn in it. It won't go on anybody else.{/if}{if arc.strap=='kept'}You've led your country out, the once. They've had to go and buy another armband. Yours is in your mum's drawer, with your name in it.{/if}"
   },
   {
    "id": "gave-it-back",
-   "title": "Gave it back",
-   "text": "You gave the national armband to the younger lad and stood next to him for the anthem. He's captain now."
+   "title": "Name tapes",
+   "text": "The young lad leads them out in it now, and it's got your name sewn in the back. He's not seen it yet. Your mum and his mum ring each other on Thursdays."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "nab-1-call",
-   "title": "The call",
+   "title": "Lead who out?",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-nab-1-call",
-    "title": "The call",
+    "title": "Lead who out?",
     "category": "life",
     "place": "home",
     "size": "small",
@@ -78,7 +79,7 @@
      ]
     },
     "setup": [
-     "The national manager rings on a Sunday night. \"Our captain's out. I want you to take them out on Thursday.\""
+     "Your phone goes. It's Mum. She's got the telly on."
     ],
     "talk": {
      "start": "a",
@@ -86,31 +87,82 @@
       "a": {
        "who": "mum",
        "say": [
-        "Your mum, when you tell her: \"I'll need a new hat.\"",
-        "{if told(arc-the-call-up:for-my-mum)}\"You kept your first shirt for me. I'll want this one and all.\"{/if}",
-        "{if told(arc-the-call-up:swapped)}\"You swapped your first shirt. Don't you dare swap this.\"{/if}",
-        "{if told(arc-the-call-up:threw-to-fans)}\"You threw your first shirt to a man in a bucket hat. Not this one.\"{/if}"
+        "\"Oh, a man rang,\" says {mum.short}. \"About Thursday. He wants you to lead them out. I said, well, he can't. He's got training, Thursdays.\"",
+        "{if told(arc-the-call-up:swapped)}\"I said he'll only swap it for something.\"{/if}",
+        "{if told(arc-the-call-up:threw-to-fans)}\"I said he'll only throw it at somebody.\"{/if}",
+        "{if told(arc-the-call-up:for-my-mum) && !told(arc-the-call-up:swapped) && !told(arc-the-call-up:threw-to-fans)}\"I said, does he get to keep the shirt?\"{/if}"
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"I'd be honoured.\"",
-         "tone": "humble",
+         "id": "what",
+         "label": "\"What man?\"",
+         "tone": "calm",
+         "goto": "b"
+        },
+        {
+         "id": "who",
+         "label": "\"Lead who out, Mum?\"",
+         "tone": "honest",
+         "goto": "c"
+        }
+       ]
+      },
+      "b": {
+       "who": "mum",
+       "say": [
+        "\"He said he was the manager,\" she says. \"I said, the manager of what?\" The telly goes off. \"He said the country.\"",
+        "She's gone a bit quiet. \"So he's asked a young lad instead. I said, oh, that's nice. Only your dad's had to go and stand in the garden.\""
+       ],
+       "replies": [
+        {
+         "id": "num",
+         "label": "\"Have you got his number, Mum?\"",
+         "tone": "confident",
          "end": "yes",
          "told": "honoured"
         },
         {
-         "id": "young",
-         "label": "\"Give it to the young lad. I'll stand next to him.\"",
+         "id": "let",
+         "label": "\"No, let the young lad have it.\"",
          "tone": "kind",
          "end": "young",
          "told": "young-lad"
         },
         {
-         "id": "club",
-         "label": "\"My gaffer will want me back in one piece.\"",
+         "id": "train",
+         "label": "\"Well, I have got training.\"",
+         "tone": "lie",
+         "end": "train",
+         "told": "gaffer-one-piece"
+        }
+       ]
+      },
+      "c": {
+       "who": "mum",
+       "say": [
+        "\"That's what I said. I said, lead who out?\" The telly goes off. \"He said the country.\"",
+        "She's gone a bit quiet. \"So he's asked a young lad instead. I said, oh, that's nice. Only your dad's had to go and stand in the garden.\""
+       ],
+       "replies": [
+        {
+         "id": "num",
+         "label": "\"Have you got his number, Mum?\"",
          "tone": "confident",
          "end": "yes",
+         "told": "honoured"
+        },
+        {
+         "id": "let",
+         "label": "\"No, let the young lad have it.\"",
+         "tone": "kind",
+         "end": "young",
+         "told": "young-lad"
+        },
+        {
+         "id": "train",
+         "label": "\"Well, I have got training.\"",
+         "tone": "lie",
+         "end": "train",
          "told": "gaffer-one-piece"
         }
        ]
@@ -119,29 +171,51 @@
      "ends": {
       "yes": [
        {
-        "text": "Thursday, the anthem, the armband slightly too big. Your mum is in the new hat in row twelve, crying into a programme.",
+        "text": "\"It's on the gas bill,\" she says. The man takes it back off the young lad, who's told his nan. On the Thursday you lead them out. It's a practice game, and nobody's let in. There's one woman sat in row twelve, waving.",
         "effects": {
          "fame": 3,
-         "fans": 2
+         "reputation": -1
         },
         "npc": [
          {
           "slot": "mum",
-          "bond": 6
+          "bond": 7
          }
         ],
         "arc": {
          "set": {
           "path": "yes"
          }
-        }
+        },
+        "cutscene": "cs-anthem"
        }
       ],
       "young": [
        {
-        "text": "The lad is twenty-one and goes white when he's told why. You stand next to him for the anthem, and he sings it too loud.",
+        "text": "\"Oh, good,\" she says. \"No, that's nice. Only I've told the butcher.\" There was a queue. She's got to go back down there now and tell them all it's off.",
         "effects": {
          "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "young"
+         }
+        }
+       }
+      ],
+      "train": [
+       {
+        "text": "\"That's what I told him,\" she says. You can hear the back door. \"He HAS got training,\" she shouts. Your dad doesn't come in.",
+        "effects": {
+         "boss": 2,
+         "reputation": 1
         },
         "npc": [
          {
@@ -171,30 +245,29 @@
      }
     ]
    },
-   "hint": "The national manager wants you to captain the side",
-   "cutscene": "cs-drive-call"
+   "hint": "Mum's had a phone call about you"
   },
   {
    "id": "nab-2-later",
-   "title": "The frame",
+   "title": "Taken in",
    "stage": "3d",
    "after": {
     "beat": "nab-1-call",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     2,
+     4
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-nab-2-later",
-    "title": "The frame",
+    "title": "Taken in",
     "category": "life",
-    "place": "home",
+    "place": "home:mums-kitchen",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "mum",
     "trigger": {
      "when": [
@@ -202,20 +275,113 @@
      ]
     },
     "setup": [
-     "A season on. Your mum's hall has a second frame in it.",
-     "{if told(honoured)}\"You said you'd be honoured,\" she says. \"So I bought the hat.\"{/if}",
-     "{if told(young-lad)}\"You gave it to the young lad,\" she says. \"I'm still proud.\"{/if}",
-     "{if told(gaffer-one-piece)}\"You worried about your gaffer,\" she says. \"You came back in one piece.\"{/if}"
+     "You've gone round for your tea. {if arc.path=='yes'}Your mum's got the captain's armband under the lamp. She's got pins in her mouth.{/if}{if !arc.path=='yes'}Your mum's on the phone. She's been on since four.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "look",
-      "label": "Look at the frame.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "mum",
+      "pick": "mum"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='yes'",
+      "then": "m",
+      "else": "n"
+     },
+     "nodes": {
+      "m": {
+       "who": "mum",
+       "say": [
+        "\"Well, it was loose on you,\" she says. \"I could see that from row twelve. So I've taken it in.\" She holds it up. She's sewn your name in it.",
+        "\"Oh, and that man's rung again. He wants it back. He says they've only got the one.\""
+       ],
+       "replies": [
+        {
+         "id": "unpick",
+         "label": "\"Unpick it, Mum.\"",
+         "tone": "honest",
+         "end": "unpick"
+        },
+        {
+         "id": "send",
+         "label": "\"Send it him like that.\"",
+         "tone": "confident",
+         "end": "send"
+        },
+        {
+         "id": "lost",
+         "label": "\"Tell him it's lost.\"",
+         "tone": "lie",
+         "end": "lost"
+        }
+       ]
+      },
+      "n": {
+       "who": "mum",
+       "say": [
+        "\"It's that young lad's mum,\" she says, with her hand over it. \"It was loose on him, so she's taken it in. Only she'd got no name tapes. Well, I had a roll of yours left.\""
+       ],
+       "replies": [
+        {
+         "id": "mine",
+         "label": "\"What, with my name on?\"",
+         "tone": "honest",
+         "end": "mine"
+        },
+        {
+         "id": "say",
+         "label": "\"What did he say?\"",
+         "tone": "calm",
+         "end": "say"
+        },
+        {
+         "id": "like",
+         "label": "\"What's she like?\"",
+         "tone": "kind",
+         "end": "like"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "unpick": [
        {
-        "if": "arc.path=='yes'",
-        "text": "The armband, folded, next to the first shirt. She polishes the glass on Sundays.",
+        "text": "\"I've double stitched it,\" she says. She posts it to him like that. She puts a card in with it, for the next lad, about not swinging his arms.",
+        "effects": {
+         "fame": 2
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "led-the-country-out",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "strap": "back"
+         },
+         "end": "captain-for-the-night"
+        },
+        "unlock": "talk-captains-word"
+       }
+      ],
+      "send": [
+       {
+        "text": "\"Well, I was going to,\" she says. She does a couple more stitches in it first. \"He'll want it snug.\"",
         "effects": {
          "fame": 3
         },
@@ -233,53 +399,25 @@
          }
         ],
         "arc": {
+         "set": {
+          "strap": "back"
+         },
          "end": "captain-for-the-night"
         },
-        "cutscene": "cs-anthem",
-        "unlock": "talk-captains-word"
-       },
-       {
-        "text": "A photo of you and the young lad at the anthem. He's captain now, and he rings you before every game.",
-        "effects": {
-         "reputation": 2
-        },
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mum",
-          "tag": "gave-the-armband-to-the-young-lad",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "gave-it-back"
-        },
-        "cutscene": "cs-handshake",
         "unlock": "talk-captains-word"
        }
-      ]
-     },
-     {
-      "id": "tease",
-      "label": "\"You need a bigger hall.\"",
-      "tone": "confident",
-      "outcomes": [
+      ],
+      "lost": [
        {
-        "if": "arc.path=='yes'",
-        "text": "\"I need a bigger hall,\" she says, pleased.",
+        "text": "She rings him up there and then. \"It's lost,\" she says. You can hear him ask her where. \"It's in my drawer,\" she says.",
         "effects": {
+         "reputation": -2,
          "fame": 2
         },
         "npc": [
          {
           "slot": "mum",
-          "bond": 6
+          "bond": 7
          }
         ],
         "remember": [
@@ -290,20 +428,24 @@
          }
         ],
         "arc": {
+         "set": {
+          "strap": "kept"
+         },
          "end": "captain-for-the-night"
         },
-        "cutscene": "cs-pub-corner",
         "unlock": "talk-captains-word"
-       },
+       }
+      ],
+      "mine": [
        {
-        "text": "\"I've room for one more,\" she says, and looks at the photo of the young lad.",
+        "text": "\"Well, it's a shame to waste them,\" she says.",
         "effects": {
          "reputation": 2
         },
         "npc": [
          {
           "slot": "mum",
-          "bond": 4,
+          "bond": 5,
           "respect": 2
          }
         ],
@@ -317,25 +459,65 @@
         "arc": {
          "end": "gave-it-back"
         },
-        "cutscene": "cs-pub-corner",
+        "unlock": "talk-captains-word"
+       }
+      ],
+      "say": [
+       {
+        "text": "\"Oh, he's not seen it,\" she says. \"She says he never looks at a label.\"",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 5,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "gave-the-armband-to-the-young-lad",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "gave-it-back"
+        },
+        "unlock": "talk-captains-word"
+       }
+      ],
+      "like": [
+       {
+        "text": "\"She can't watch either,\" she says. \"She goes and stands in the shower.\" She takes her hand off the phone. \"He says what are you like,\" she says.",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "gave-the-armband-to-the-young-lad",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "gave-it-back"
+        },
         "unlock": "talk-captains-word"
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "mum",
-      "pick": "mum"
-     },
-     {
-      "slot": "manager",
-      "pick": "manager"
-     }
-    ]
+    }
    },
-   "hint": "A season on, the national armband"
+   "hint": "You've gone round to Mum's for your tea"
   }
  ]
 }
