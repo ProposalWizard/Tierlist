@@ -2438,7 +2438,6 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       new Set(smallMaps.values()).forEach((t) => t?.dispose()); smallMaps.clear();
       goldSparks.forEach((s) => s.material.dispose()); goldTex.dispose();
       mss?.dispose(); mss = null;
-      skills.dispose();
       svg.remove();
       camBtn?.remove();
       canvas3d.removeEventListener("webglcontextlost", onLostEv);
@@ -2454,6 +2453,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       container.removeEventListener("pointercancel", onUp);
       window.removeEventListener("pointerup", onAnyUp, true);
       window.removeEventListener("pointercancel", onAnyUp, true);
+      skills.dispose();
       release(root);
     },
   };
