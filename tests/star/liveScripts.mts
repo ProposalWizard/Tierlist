@@ -65,5 +65,10 @@ const steps = (text: string) => Array.from(text.matchAll(/(?:scripts\/[\w/-]+\.m
 const real = steps(JSON.parse(readFileSync("package.json", "utf8")).scripts.build as string), ours = readFileSync("scripts/build.mjs", "utf8");
 same("scripts/build.mjs runs every step of the real build", real.length === 1 && real[0] === "scripts/build.mjs" ? [] : real.filter((s) => !steps(ours.slice(ours.indexOf("const PREPARE"))).includes(s)), []);
 
+// Its type check reads the same files as the real one, except the folder the build is writing at that moment.
+const config = (file: string) => JSON.parse(readFileSync(file, "utf8")) as { extends?: string; include: string[]; exclude?: string[] };
+const whole = config("tsconfig.json"), check = config("tsconfig.check.json");
+same("tsconfig.check.json is tsconfig.json without .next", [check.extends, check.exclude ?? null, check.include], ["./tsconfig.json", null, whole.include.filter((p) => !p.startsWith(".next"))]);
+
 console.log(fails ? `\n${fails} FAILED` : "\nALL PASSED");
 process.exit(fails ? 1 : 0);
