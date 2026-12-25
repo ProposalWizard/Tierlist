@@ -82,7 +82,7 @@ export function Writer({ has, of, label, shape, side, onVideoFile }: WriterProps
       draft: { get: () => { try { return JSON.parse(keep.get(draftKey) ?? "null") as Draft | null; } catch { return null; } }, set: (d) => keep.set(draftKey, d && JSON.stringify(d)) },
     });
     const before = left.get(draftKey)?.hand(); left.delete(draftKey);
-    saver.current = s; const kept = s.open(before); if (kept === "back" && !before) toast("What you wrote last time wasn't saved. It is back.", { label: "Take it out", go: () => { show(first.body); s.typed(); } });
+    saver.current = s; const kept = s.open(before); if (kept === "back" && !before) toast("What you wrote last time wasn't saved. It is back.", { label: "Take it out", go: () => { show(first.body); saver.current?.typed(); } });
     const away = () => { if (document.visibilityState === "hidden") void s.save({ closing: true }); }, bye = () => void s.save({ closing: true }), back = () => s.online();
     document.addEventListener("visibilitychange", away); addEventListener("pagehide", bye); addEventListener("online", back);
     return () => { document.removeEventListener("visibilitychange", away); removeEventListener("pagehide", bye); removeEventListener("online", back); left.set(draftKey, s); void s.leave().then(() => { if (!s.dirty && left.get(draftKey) === s) left.delete(draftKey); }); };
