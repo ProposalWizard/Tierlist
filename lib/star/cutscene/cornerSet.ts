@@ -21,7 +21,7 @@ import type { StyleKit } from "../style3d/kit";
 import type { Quality3d } from "../three3d/quality";
 import type { SetOpts } from "./locations3d";
 import { TIER_PROFILES } from "../three3d/quality";
-import { bowlDims, bowlPath, bowlSpots, offsetPath, type BowlShape } from "../houseLook/bowl";
+import { along, bowlDims, bowlPath, bowlSpots, offsetPath, type BowlShape } from "../houseLook/bowl";
 import { rng } from "./math";
 
 export type GroundSize = "big" | "medium" | "small";
@@ -188,11 +188,15 @@ export function buildCornerSet(T: any, kit: StyleKit, tier: Quality3d, o: SetOpt
     if (dead) { st.dispose(); return; }
     st.group.userData.cameraPass = true;
     closers.push(() => st.dispose());
+    const shell = st.group.children[1];
     if (!night) for (const m of st.group.children) {
       // by day the lamps are off: no glow, the lamp glass a plain pale grey
       if (m.material.blending === T.AdditiveBlending) m.visible = false;
       else if (m.material.isMeshBasicMaterial) { m.material.color.set(golden ? "#d9c7a8" : "#cfd6dc"); m.material.toneMapped = true; m.material.fog = true; }
+      // the light the pitch throws back up under the roof: without it the underside is a black band
+      else if (m === shell) { m.material.emissive.set(golden ? "#5a4c3c" : "#4c545e"); m.material.emissiveIntensity = 0.6; }
     }
+    roofSteel(st.path, st.dims);
     await boards(offsetPath(st.path, -1.35), 0.92);
     // the crowd: every seat near the flag, fewer far across the pitch (a far fan is a dot)
     const low = tier === "low", d = st.dims;
@@ -207,6 +211,33 @@ export function buildCornerSet(T: any, kit: StyleKit, tier: Quality3d, o: SetOpt
     // at home the whole ground is yours but one far block; away, your fans have this corner and nothing else
     const yours = away ? (x: number, z: number) => x > -15 && z < 17 : (x: number, z: number) => !(x < -52 && z > 62);
     await fans(spots, yours, { low: 10, medium: 18, high: 28 }[tier]);
+  };
+
+  /** Under the roof near the flag: a beam every 4.5 m from the back wall to the front edge, and rails along it. One draw. */
+  const roofSteel = (path: ReturnType<typeof bowlPath>, d: ReturnType<typeof bowlDims>) => {
+    const pos: number[] = [], idx: number[] = [], REACH = 62, y1 = d.roofY + 0.06;
+    const quad = (a: number[], b: number[], c: number[], e: number[]) => { const i = pos.length / 3; pos.push(...a, ...b, ...c, ...e); idx.push(i, i + 1, i + 2, i, i + 2, i + 3); };
+    const from = d.roofFront + 0.42, to = d.backOut - 0.05, w = 0.13, h = 0.36;
+    for (const p of along(path, from, 4.5, 1)) {
+      if (Math.hypot(p.x, p.z) > REACH) continue;
+      const tx = -p.nz * w, tz = p.nx * w, ex = p.x + p.nx * (to - from), ez = p.z + p.nz * (to - from), y0 = y1 - h;
+      quad([p.x - tx, y0, p.z - tz], [p.x + tx, y0, p.z + tz], [ex + tx, y0, ez + tz], [ex - tx, y0, ez - tz]);
+      for (const s of [-1, 1]) quad([p.x + s * tx, y0, p.z + s * tz], [p.x + s * tx, y1, p.z + s * tz], [ex + s * tx, y1, ez + s * tz], [ex + s * tx, y0, ez + s * tz]);
+    }
+    for (let out = from + 1.5; out < to; out += 2.1) {
+      const a = offsetPath(path, out), b = offsetPath(path, out + 0.12);
+      for (let i = 0; i < a.length - 1; i++) {
+        if (Math.hypot(a[i].x, a[i].z) > REACH) continue;
+        quad([a[i].x, y1 - 0.15, a[i].z], [b[i].x, y1 - 0.15, b[i].z], [b[i + 1].x, y1 - 0.15, b[i + 1].z], [a[i + 1].x, y1 - 0.15, a[i + 1].z]);
+        quad([a[i].x, y1 - 0.15, a[i].z], [a[i].x, y1, a[i].z], [a[i + 1].x, y1, a[i + 1].z], [a[i + 1].x, y1 - 0.15, a[i + 1].z]);
+      }
+    }
+    const g = keep(new T.BufferGeometry());
+    g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const c = night ? "#2a2c31" : golden ? "#8a7a66" : "#8d96a1";
+    // pushed back a hair: a beam seen dead along its side would print a line through the roof's front edge
+    const m = new T.Mesh(g, keep(new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: night ? 0.3 : 0.5, roughness: 0.7, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })));
+    m.userData.cameraPass = true; G.add(m);
   };
 
   /** Lit advert boards along a line (our own invented brands, look H's picture), scrolling slowly. One draw. */

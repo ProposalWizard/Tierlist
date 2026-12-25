@@ -231,7 +231,8 @@ export interface ShotSpec {
  * through the ground.
  */
 export interface CameraRail {
-  keys: { t: number; pos: Vec3; look: Vec3; lens?: number; roll?: number }[];
+  /** tall: the lens times this on a phone held upright, where the picture is as wide as a TV picture is high. */
+  keys: { t: number; pos: Vec3; look: Vec3; lens?: number; tall?: number; roll?: number }[];
   with?: { actor: string; pos?: boolean; look?: boolean; lag?: number };
   kicks?: [number, number][];
   /** A man holding it: how far the picture drifts (m at the lens; 0.01 a steady hand, 0.03 one running). From t alone. */

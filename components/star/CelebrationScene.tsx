@@ -66,10 +66,10 @@ export default function CelebrationScene({ id, ground, you, board, held, holdAt,
     const go = window.setTimeout(async () => {
       const t0 = performance.now();
       try {
-        const { createDirector } = await import("@/lib/star/cutscene/director");
+        const [{ createDirector }, { toonYou }] = await Promise.all([import("@/lib/star/cutscene/director"), import("@/lib/star/style3d/toon/bodies")]);
         if (dead) return;
         const d = await createDirector(el, celebrationScene(id, ground), {
-          career: { club: { name: you.club, shirt: you.shirt, trim: you.trim }, player: { name: you.name, number: you.number } },
+          career: { club: { name: you.club, shirt: you.shirt, trim: you.trim }, player: { name: you.name, number: you.number, skin: toonYou().skin, hair: toonYou().hair } },
           wallClock: true, holdAt: holdAt ?? 0,
           onOverlay: ({ t }) => {
             const k = Math.min(1, Math.max(0, (t - SCORE_IN) / 0.3));
@@ -136,12 +136,12 @@ function ScoreBug({ b, el }: { b: CelebrationBoard; el: React.RefObject<HTMLDivE
   const team = (t: BoardTeam, right?: boolean) => (
     <div style={{ display: "flex", flexDirection: right ? "row-reverse" : "row", alignItems: "center", background: "#0d1526", color: "#f8fafc", minWidth: 0 }}>
       <span style={{ width: 6, alignSelf: "stretch", background: t.shirt, boxShadow: `inset ${right ? 2 : -2}px 0 0 ${t.trim}` }} />
-      <span style={{ padding: "0 8px", fontSize: 14, letterSpacing: "0.04em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: 104 }}>{t.name}</span>
+      <span style={{ padding: "0 8px", fontSize: 14, letterSpacing: "0.04em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "min(136px, 34vw)" }}>{t.name}</span>
     </div>
   );
   return (
     <div className="pointer-events-none absolute left-0 z-10 overflow-hidden" style={{ top: "calc(14px + env(safe-area-inset-top))", paddingLeft: 12 }}>
-      <style>{CSS}</style>
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <div ref={el} data-celebration-score style={{ display: "flex", height: 28, width: "max-content", borderTop: "2px solid #ffc21a", fontFamily: `"${FONT}", "Oswald", "Arial Narrow", Impact, sans-serif`, fontWeight: 700, textTransform: "uppercase", transform: "translateX(-115%)" }}>
         {team(b.home)}
         <div style={{ display: "grid", placeItems: "center", padding: "0 9px", fontSize: 16, color: "#0b1020", background: "linear-gradient(180deg,#ffffff,#dfe5ee)" }}>{b.score[0]}–{b.score[1]}</div>

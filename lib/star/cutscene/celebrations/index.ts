@@ -61,14 +61,14 @@ const SCENES: Record<CelebrationId, { data: Performance; beats: Beats }> = {
             { t: m.hit, pos: [-2.85, 0.4, 1.65], look: [0.5, 0.98, -0.15], lens: 41 },
           ],
         }),
-        // the slide: from the grass by the flag, one lens: he comes at it and fills it. In a touch for the roar,
-        // then back and up to let the others in
+        // the slide: from the grass by the flag: he comes at it and fills it, his knees in the picture until he stops.
+        // In for the roar, then back and up to let the others in
         shot("From the grass by the flag", m.hit, dur, {
           with: { actor: "you", look: true, lag: 0.09 }, hand: 0.009,
           keys: [
-            { t: 0, pos: [0.98, 0.27, 4.6], look: [0, 1.2, 0], lens: 70 },
-            { t: 0.9, pos: [0.94, 0.28, 4.54], look: [0, 1.14, 0], lens: 69 },
-            { t: m.stop - m.hit, pos: [0.86, 0.32, 4.44], look: [0, 1.14, 0], lens: 65 },
+            { t: 0, pos: [0.98, 0.27, 4.6], look: [0, 1.12, 0], lens: 72, tall: 1.25 },
+            { t: 0.9, pos: [0.94, 0.28, 4.54], look: [-0.05, 1.08, 0.11], lens: 66, tall: 1.23 },
+            { t: m.stop - m.hit, pos: [0.86, 0.32, 4.44], look: [0, 1.02, 0], lens: 54, tall: 1.31 },
             { t: m.stop + 0.7 - m.hit, pos: [0.76, 0.36, 4.34], look: [0, 1.12, 0], lens: 68 },
             { t: m.stop1 - 0.1 - m.hit, pos: [0.7, 0.42, 4.36], look: [-0.08, 1.16, 0.03], lens: 53 },
             { t: m.land2 - m.hit, pos: [0.62, 0.52, 4.5], look: [-0.1, 1.25, 0.02], lens: 49 },

@@ -106,13 +106,21 @@ function Celebrations() {
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             {CELEBRATIONS.map((c) => (
               <button key={c.id} data-move={c.id} aria-pressed={id === c.id} onClick={() => { setId(c.id); }}
-                style={{ position: "relative", overflow: "hidden", padding: 0, borderRadius: 6, cursor: "pointer", background: "#0b1c44", border: `2px solid ${id === c.id ? "var(--bc-amber)" : "var(--bc-line)"}`, textAlign: "left" }}>
+                style={{ position: "relative", overflow: "hidden", padding: 0, borderRadius: 6, cursor: "pointer", background: "transparent", border: `2px solid ${id === c.id ? "var(--bc-amber)" : "var(--bc-line)"}`, textAlign: "left" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`/admin/celebrations/${c.id}.webp`} alt="" width={360} height={360} style={{ display: "block", width: "100%", height: "auto" }} />
-                <span style={{ display: "block", padding: "8px 10px", fontWeight: 900, fontSize: 14, color: "var(--bc-ink)" }}>{c.title}<span style={{ fontWeight: 600, color: "var(--bc-ink2)" }}> · {c.dur.toFixed(1)} s</span></span>
+                <span style={{ display: "block", padding: "8px 10px 9px", fontWeight: 900, fontSize: 14, lineHeight: 1.3, color: "var(--bc-ink)" }}>{c.title}<span style={{ display: "block", fontSize: 12.5, fontWeight: 600, color: "var(--bc-ink2)" }}>{c.dur.toFixed(1)} seconds</span></span>
               </button>
             ))}
           </div>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 12 }}>
+            <Btn main disabled={ms === null} onClick={() => setShow(true)}>{ms === null ? "Getting ready" : "Play"}</Btn>
+            <span className="hidden sm:flex" style={{ gap: 8 }}>
+              <Pill on={!phone} onClick={() => { setPhone(false); }}>Whole screen</Pill>
+              <Pill on={phone} onClick={() => { setPhone(true); }}>Phone shape</Pill>
+            </span>
+          </div>
+          <Note>{ms !== null && `Made ready in ${(ms / 1000).toFixed(1)} s on this device; in a match that happens while you play.`} {last}</Note>
         </Panel>
         <Panel title="The match">
           <Row name="Player">
@@ -128,16 +136,6 @@ function Celebrations() {
             <Pill on={end === "away"} onClick={() => { setFans("away"); }}>Away end</Pill>
           </Row>
           <Note>{scene.place.name}, {scene.place.capacity.toLocaleString("en-GB")} seats.</Note>
-        </Panel>
-        <Panel title="Watch it">
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
-            <Btn main disabled={ms === null} onClick={() => setShow(true)}>{ms === null ? "Getting ready" : "Play"}</Btn>
-            <span className="hidden sm:flex" style={{ gap: 8 }}>
-              <Pill on={!phone} onClick={() => { setPhone(false); }}>Whole screen</Pill>
-              <Pill on={phone} onClick={() => { setPhone(true); }}>Phone shape</Pill>
-            </span>
-          </div>
-          <Note>{ms !== null && `Made ready in ${(ms / 1000).toFixed(1)} s on this device; in a match that happens while you play.`} {last}</Note>
         </Panel>
       </BroadcastPage>
       <PageGuide page="/star-celebrations-dev" corner="bottom-left" />

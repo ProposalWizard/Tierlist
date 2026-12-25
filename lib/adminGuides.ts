@@ -2947,6 +2947,9 @@ export const ADMIN_GUIDES = {
         items: [
           ["The Long Slide", "He runs to the corner and slides on his knees in front of the fans; a team-mate slides in beside him."],
           ["The Big Landing", "He runs, leaps, turns in the air and lands facing you, legs wide, arms down and out."],
+          ["Play", "Plays it over the whole screen, with sound. It says Getting ready while it is being made; the line under it says how long that took on this phone or computer. In a match that happens while you play."],
+          ["Tap to skip (anywhere, while it plays)", "Ends it at once, from its first moment."],
+          ["Whole screen / Phone shape (on a computer)", "Phone shape shows it as a phone would."],
         ],
       },
       {
@@ -2959,12 +2962,9 @@ export const ADMIN_GUIDES = {
         ],
       },
       {
-        group: "Watch it",
+        group: "For stills and films",
         items: [
-          ["Play", "Plays it over the whole screen, with sound. It says Getting ready while it is being made; the line under it says how long that took on this phone or computer. In a match that happens while you play."],
-          ["Tap to skip (anywhere, while it plays)", "Ends it at once, from its first moment."],
-          ["Whole screen / Phone shape (on a computer)", "Phone shape shows it as a phone would."],
-          ["?move=…&match=1&light=night&fans=away&play=1 (in the address)", "Plays one at once, for stills and films. &t=2.2 holds that second, &clean=1 hides the words."],
+          ["?move=…&match=1&light=night&fans=away&play=1 (in the address)", "Plays one at once. &t=2.2 holds that second, &clean=1 hides the words."],
         ],
       },
     ],
