@@ -204,6 +204,7 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/star-scene-editor-dev", "3D scene editor", "Camera and light for every 3D scene (director, signing, office, shop, garden, house); Approve; Commit to game", "rbd", "places3d", "Harry", "live", "repo", "team"),
   P("/star-animations-dev", "2D animations", "2D New vs Old animations", "rbd", "players", "Leo", "live", "browser", "team"),
   P("/star-anim3d-dev", "3D animations", "Every 3D match move", "rbd", "players", "Harry", "live", "none", "team"),
+  P("/star-celebrations-dev", "Goal celebrations", "Your goal celebration close up, in 3D: the corner of a real ground, your own player, the fans, your team-mates; two to judge", "rbd", "players", "Harry", "live", "none", "team"),
   P("/admin/motion-refs", "Motion references", "Clips of real-looking people doing our cut-scene moments, to compare with our own movement", "rbd", "players", "Harry", "live", "none", "admin"),
   P("/star-people-dev", "Cut-scene people", "Cut-scene faces, hands", "rbd", "players", "Harry", "live", "none", "team"),
   P("/star-people-women-dev", "Women in 3D", "Three women's bodies on the men's skeleton and clips: a line-up of eight, faces, walk, sit, talk", "rbd", "players", "Harry", "live", "none", "team"),
@@ -348,6 +349,7 @@ export const TEST_PAGES = new Set<string>([
   "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-shootout-dev", "/star-weather-dev", "/star-live-chances-dev", "/star-mss-dev", "/star-story-match-dev",
   "/star-store-dev", "/star-wallet-dev", "/star-sim90-dev", "/star-radar-dev", "/star-relgames-dev", "/star-retirement-dev", "/star-awards-night-dev",
   "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-life-dev", "/star-talk3d-dev", "/star-stories-dev", "/star-story-mode-dev",
+  "/star-celebrations-dev",
 ]);
 export const isTestPage = (url: string) => TEST_PAGES.has(url);
 

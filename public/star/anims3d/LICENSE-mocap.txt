@@ -57,6 +57,16 @@ TRIALS USED (subject_trial: what the database calls it -> our clip)
   79_69  very happy                           -> celebrate_roar*
   (* adapted: see tools/mocap3d/README.md)
 
+  Goal celebrations (25 Dec 2026; celeb-long-slide.glb and celeb-big-landing.glb, four men each, made by
+  tools/celebrations3d from the same captures in BVH form):
+  127_08, 127_07  Run                         -> the scorer's and the first team-mate's runs
+  16_45  run/jog                              -> a team-mate's run
+  128_03 Run Right                            -> a team-mate's run
+  104_57 RunStop                              -> a team-mate's stop (celeb-long-slide)
+  75_02, 75_03  run jump                      -> the team-mates' leaps
+  (75_03 and 75_08 "360 jumps" also gave the timing of the scorer's jump. Every slide, landing, hug and raised
+  arm is made by hand: original work for this project)
+
 KEYED BY HAND (no free capture exists; made in tools/mocap3d/keyed.py, not motion capture)
   dive_left, dive_right, dive_left_low, dive_right_low, dive_left_high,
   dive_right_high (each with its own get-up), sliding_tackle, poke_tackle,
