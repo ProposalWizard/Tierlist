@@ -42,4 +42,10 @@ describe("moving the real content in", () => {
     const s = w.as(harry, "swipes.list", {}); expect(s.length).toBe(1); expect(s[0]!.state).toBe("read"); expect(s[0]!.read!.hook).toBe("A phone in the grass"); expect(s[0]!.views).toBe(1_200_000);
     expect(w.as(harry, "docs.list", {}).length).toBe(1); expect(w.as(harry, "accounts.list", {}).accounts.length).toBe(1);
   });
+  it("gives a video without a code the next free one, once, even after it is renamed", () => {
+    const w = world(), all = { by: "Harry", videos: [{ kind: "short" as const, num: 76, title: "Spurs 2019", stage: "making" as const }, { kind: "short" as const, key: "shorts3d:015", title: "He Dropped The Cup", stage: "script" as const, script: "He'd just won the cup." }] };
+    w.hub("load", all); const v = w.as(harry, "videos.list", {}).find((x) => x.title === "He Dropped The Cup")!; expect(v.code).toBe("077"); w.as(harry, "video.update", { id: v.id, title: "Under the bus" }); w.hub("load", all);
+    expect(w.as(harry, "videos.list", {}).map((x) => x.code).sort()).toEqual(["076", "077"]);
+    expect(() => w.hub("load", { by: "Harry", videos: [{ kind: "short", title: "No code", stage: "idea" }] })).toThrow(/no code and no key/);
+  });
 });

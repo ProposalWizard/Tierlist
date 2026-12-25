@@ -15,13 +15,13 @@ def isle(st='N',palms=((-9,58,8),(8.5,59,7),(-16,60,9),(17,57,8.5),(3,63,9.5)),s
 def spin(b,p,t,w=12): b.at(p,(1,.15,0,t*w));return b
 def smart(m,t,side='R'):
     """taps the side of his head: clever"""
-    g=-1 if side=='R' else 1;m.reach(side,m.near('Head',(g*(.215+.03*abs(math.sin(t*7))),-.05,.02)),(g*1.,-.3,-.5))
+    g=-1 if side=='R' else 1;m.reach(side,m.near('Head',(g*(.235+.035*abs(math.sin(t*7))),-.03,-.085)),(g*.55,.25,-1.))
 def s_look(d):
-    R=isle('S',());goal(52.5,1,back=False);k=Man('toon-p6',skin='#7d4c31',hair='#17110f',**KB);a=man(0,BLU,5);b=Ball('ball_classic');W_=[man(1,RED,9),man(4,RED,7)]
+    R=isle('SEW',());goal(52.5,1,back=False);k=Man('toon-p6',skin='#7d4c31',hair='#17110f',**KB);a=man(0,BLU,5);b=Ball('ball_classic');W_=[man(1,RED,9),man(4,RED,7)]
     def fr(t):
-        bounce(R,t,.05);y=mix(38.5,45.8,t/d);a.at(.2,y,180).pose('dribble_run',t);a.feel('happy');spin(b,(.32,y+.75+.16*math.sin(t*9),.11),t,14);k.at(mix(.55,1.35,ease(rng(t,.35,.9))),49.6,mix(0,-62,ease(rng(t,.4,1.)))).pose('idle',t);j=ease(rng(t,.6,1.1));k.reach('R',k.joint('RightHand').lerp(k.near('Spine01',(-.25,-.55,-.05)),j),(-.3,.3,-1));k.feel('happy')
+        bounce(R,t,.05);y=mix(43.2,48.6,t/d);a.at(.2,y,180).pose('dribble_run',t);a.feel('happy');spin(b,(.32,y+.75+.16*math.sin(t*9),.11),t,14);k.at(mix(.55,1.35,ease(rng(t,.35,.9))),49.6,mix(0,-62,ease(rng(t,.4,1.)))).pose('idle',t);j=ease(rng(t,.6,1.1));k.reach('R',k.joint('RightHand').lerp(k.near('Spine01',(-.25,-.55,-.05)),j),(-.3,.3,-1));k.feel('happy')
         for i,m in enumerate(W_): m.at((-1.5,2.0)[i],y-3.4-i*.8,180).pose('idle' if t>.7 else 'jog',t+i);m.feel('shock' if t>.7 else None)
-        cam(mix((-.55,53.6,1.05),(-.25,53.0,1.25),ease(t/d)),mix((.35,45,1.05),(.55,47,1.1),ease(t/d)),24,shake=.02,t=t,f=5,focus=(.4,49,1.2))
+        cam(mix((-.75,53.9,1.15),(-.45,53.6,1.3),ease(t/d)),mix((.30,46,1.12),(.45,48.6,1.12),ease(t/d)),29,shake=.02,t=t,f=5,focus=(.2,y,1.3))
     return fr
 def s_tap(d):
     R=isle('N');goal(52.5,1);a=man(0,BLU,5);b=Ball('ball_classic');blades(.2,52.3,1.6,12000)
@@ -84,7 +84,7 @@ def s_own(d):
     return fr
 def s_two2(d):
     sky('#d8f3ff','#2f9be8',.95);light('SUN',(-9,-12,16),(0,0,0),3.3,'#fff3d6',angle=.05);light('SUN',(10,6,9),(0,0,0),.8,'#bfe0ff',shadow=False);pitch('pitch');B=bd((0,0,4.6));[palm(x,y,h,i+2) for i,(x,y,h) in enumerate(((-5.4,2.5,8),(5.2,3.4,7.4),(1.4,5,9.6)))]
-    def fr(t): B(0 if t<.16 else 1);q=ease(t/d);cam(mix((1.6,-8.6,3.6),(.7,-7.6,4.2),q),(.4,0,4.6),29,f=9,shake=.02+.05*math.exp(-abs(t-.16)*9),t=t*2)
+    def fr(t): B(0 if t<.16 else 1);q=ease(t/d);cam(mix((1.5,-13.2,3.4),(.5,-11.6,4.1),q),(0,0,4.6),27,f=9,shake=.02+.05*math.exp(-abs(t-.16)*9),t=t*2)
     return fr
 def s_hang(d):
     R=isle('N');goal(52.5,1);k=Man('toon-p6',skin='#7d4c31',hair='#17110f',**KB);A=[man(0,BLU,5),man(1,BLU,8),man(2,BLU,3)]
@@ -143,7 +143,7 @@ def s_gold(d):
     return fr
 def s_one(d):
     sky('#d8f3ff','#2f9be8',.95);light('SUN',(-9,-12,16),(0,0,0),3.3,'#fff3d6',angle=.05);light('SUN',(10,6,9),(0,0,0),.8,'#bfe0ff',shadow=False);pitch('pitch');B=bd((0,0,4.6));[palm(x,y,h,i+2) for i,(x,y,h) in enumerate(((-5.4,2.5,8),(5.2,3.4,7.4),(1.4,5,9.6)))]
-    def fr(t): i=2 if t<.10 else 3 if t<.72 else 4;B(i);q=ease(t/d);cam(mix((-1.8,-8.8,3.8),(-1.0,-7.4,4.3),q),(-.5,0,4.55),29,f=9,shake=.02+.06*(math.exp(-abs(t-.10)*9)+math.exp(-abs(t-.72)*9)),t=t*2)
+    def fr(t): i=2 if t<.10 else 3 if t<.72 else 4;B(i);q=ease(t/d);cam(mix((-1.6,-13.2,3.6),(-.6,-11.5,4.2),q),(0,0,4.6),27,f=9,shake=.02+.06*(math.exp(-abs(t-.10)*9)+math.exp(-abs(t-.72)*9)),t=t*2)
     return fr
 def s_win(d):
     R=isle('S');A=[man(i,BLU,n) for i,n in((0,5),(1,8),(2,10),(3,9))];k=Man('toon-p6',skin='#7d4c31',hair='#17110f',**KB);r=man(4,RED,7);g=random.Random(2);CF=[(box((.10,.012,.07),flat(g.choice(['#ffd21c','#ffffff','#1f4fb5']),1.),(0,0,0)),g.uniform(-3,3),g.uniform(-4,1.5),g.uniform(0,5),g.uniform(.6,1.2)) for _ in range(70)]
