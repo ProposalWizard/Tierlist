@@ -16,6 +16,7 @@
 //   lostCaption: true       Instagram drops the words                         noShow: true    a hidden post can't be shown later
 //   noDelete: true          posts can't be deleted                            noCovers: true  no covers, or "early": only once it is out
 //   piece: <bytes>          the size of the pieces it asks for (50 MB)        noPieces: true  long videos in pieces aren't taken
+//   used: <percent>         how much of what Meta allows is used up (2)       hole: <n>       the nth answer in a batch is missing
 import { createHash, randomBytes } from "node:crypto";
 
 const V = "v27.0", SEC = 1000, MIN = 60 * SEC, HOUR = 60 * MIN, DAY = 24 * HOUR, MB = 1024 ** 2;
@@ -311,12 +312,13 @@ async function batch(c, req, url, p, t, inside) {
   if (inside || !p.get("batch")) stop(100, "(#100) The parameter batch is required"); only(p, ["batch", "include_headers"]); let l; try { l = JSON.parse(p.get("batch")); } catch { l = null; } if (!Array.isArray(l) || !l.length) stop(100, "(#100) Param batch must be an array"); if (l.length > 50) stop(100, "(#100) Too many requests in batch message. Maximum batch size is 50"); const out = [];
   for (const x of l) {
     if (!["GET", "POST", "DELETE"].includes(x.method) || typeof x.relative_url !== "string") stop(100, "(#100) Batch parameter must contain method and relative_url"); if (x.method !== "GET") c.m.oops.push("something other than reading in a batch"); const to = new URL(`https://graph.facebook.com/${/^v\d/.test(x.relative_url) ? "" : `${V}/`}${x.relative_url.replace(/^\//, "")}`);
-    let r; try { r = await graph(new Request(to, { method: x.method, headers: { authorization: `Bearer ${t.key}` } }), to, c.ctx, true); } catch (e) { if (!(e instanceof Refuse)) throw e; r = e.answer; } out.push(c.how.hole === out.length ? null : { code: r.status, ...(p.get("include_headers") === "false" ? {} : { headers: [] }), body: await r.text() });
+    let r; try { r = await graph(new Request(to, { method: x.method, headers: { authorization: `Bearer ${t.key}` } }), to, c.ctx, true); } catch (e) { if (!(e instanceof Refuse)) throw e; r = e.answer; } out.push(c.how.hole === out.length ? null : { code: r.status, ...(p.get("include_headers") === "false" ? {} : { headers: [...usage(r, c.ctx).headers].map(([name, value]) => ({ name, value })) }), body: await r.text() });
   }
   return say(out);
 }
 /** Little pictures, so a list of posts doesn't look broken. */
 const picture = async (_req, url) => { const h = num(url.pathname) % 360; return new Response(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"><rect width="320" height="320" fill="hsl(${h} 45% 32%)"/><circle cx="160" cy="160" r="58" fill="hsl(${h} 60% 72%)"/></svg>`, { headers: { "content-type": "image/svg+xml", "cache-control": "max-age=600" } }); };
-const usage = { "x-app-usage": '{"call_count":2,"total_cputime":1,"total_time":1}' };
-const safe = (fn) => async (req, url, ctx) => { let r; try { r = await fn(req, url, ctx); } catch (e) { if (!(e instanceof Refuse)) throw e; r = e.answer; } for (const [k, v] of Object.entries(usage)) r.headers.set(k, v); return r; };
+/** How much of its limits an account has used up, on every answer. A batch only says it on the answers inside. */
+const usage = (r, ctx) => { if (!r.headers.has("x-business-use-case-usage")) r.headers.set("x-business-use-case-usage", JSON.stringify({ [PAGE]: [{ type: "pages", call_count: ctx.how.meta?.used ?? 2, total_cputime: 1, total_time: 1, estimated_time_to_regain_access: 0 }] })); return r; };
+const safe = (fn) => async (req, url, ctx) => { let r; try { r = await fn(req, url, ctx); } catch (e) { if (!(e instanceof Refuse)) throw e; r = e.answer; } r.headers.set("x-app-usage", '{"call_count":2,"total_cputime":1,"total_time":1}'); return url.pathname === `/${V}/` ? r : usage(r, ctx); };
 export const hosts = { "www.facebook.com": www, "graph.facebook.com": safe(graph), "graph-video.facebook.com": safe(graph), "rupload.facebook.com": safe(rupload), "scontent.xx.fbcdn.net": picture };
