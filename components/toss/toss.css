@@ -51,7 +51,7 @@
 .mw-teach p { position: absolute; left: calc(50% + 52px); top: 40%; margin: 0; font-size: 20px; line-height: 1.15; text-shadow: 0 1px 8px rgba(20, 10, 0, .75); }
 @keyframes mw-pull { 0% { transform: none; opacity: 0; } 14% { opacity: 1; transform: none; } 62%, 76% { transform: translateY(12vh); opacity: 1; } 84%, 100% { transform: translateY(12vh) scale(1.5); opacity: 0; } }
 
-.mw-spin { position: absolute; left: 12px; bottom: calc(var(--b) + 16px); width: 92px; height: 92px; container-type: inline-size; touch-action: none; filter: drop-shadow(0 5px 12px rgba(10, 6, 0, .55)); cursor: grab; }
+.mw-spin { position: absolute; left: 12px; bottom: calc(var(--b) + 78px); width: 92px; height: 92px; container-type: inline-size; touch-action: none; filter: drop-shadow(0 5px 12px rgba(10, 6, 0, .55)); cursor: grab; }
 .mw-spin u { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; border-radius: 50%; background: #ef4b1f; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
 
 .mw-star path { fill: rgba(20, 12, 2, .34); stroke: rgba(255, 248, 234, .85); stroke-width: 1.1; }

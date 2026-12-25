@@ -147,6 +147,15 @@ export class Sim {
     if (near) for (const c of near) if (touch(c, b.p, BALL_R)) this.meet(hit.d, hit.nx, hit.ny, hit.nz, hit.cx, hit.cy, hit.cz, c.toy, c.part, c.surf, c);
     for (const t of this.toys) { if (t.asleep) continue; for (const c of t.parts) if (touch(c, b.p, BALL_R)) this.meet(hit.d, hit.nx, hit.ny, hit.nz, hit.cx, hit.cy, hit.cz, c.toy, t.partOf ? t.partOf(c.part, b.p) : c.part, c.surf, c); }
     for (const t of this.toys) t.cross?.(this.prev, b.p, this);
+    if (this.phase === "in") this.stay();
+  }
+
+  /** In is in: what is inside takes the bounce out of the ball, so it never hops back out past the stars it has won. */
+  private stay() {
+    const m = this.target!.mouth(), { p, v } = this.ball; if (!m) return;
+    if (m.n.y > 0.5) { const top = Math.sqrt(2 * G * Math.max(0, m.p.y + 0.02 - p.y)); if (v.y > top) v.y = top; return; } // it can only rise as far as the rim
+    const out = (p.x - m.p.x) * m.n.x + (p.y - m.p.y) * m.n.y + (p.z - m.p.z) * m.n.z, back = v.x * m.n.x + v.y * m.n.y + v.z * m.n.z;
+    if (back > 0 && out > -1.5 * BALL_R) { v.x -= back * m.n.x; v.y -= back * m.n.y; v.z -= back * m.n.z; }
   }
 
   /** The ball meets a surface: push it out, bounce it, turn slide into spin, tell the world. */
