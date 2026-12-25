@@ -182,6 +182,8 @@ function SummaryCard({ x }: { x: SpeedSummary }) {
   const top5 = x.moments.slice(0, 5);
   return (
     <div role="dialog" aria-modal="true" aria-label="Speed test results" data-speedtest-card className="fixed inset-0 flex items-end justify-center bg-black/70 p-2 sm:items-center" style={{ zIndex: Z }}>
+      {/* the speed numbers box (?fps=1) sat on this card's own buttons */}
+      <style>{"[data-frame-meter]{display:none!important}"}</style>
       <div className="max-h-[92vh] w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl p-4 text-white shadow-2xl" style={{ background: panel, boxShadow: "0 0 0 1px rgba(255,255,255,.14)", paddingBottom: "max(16px, env(safe-area-inset-bottom))" }}>
         <div className="flex items-center gap-3">
           <div data-speedtest-grade className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-[30px] font-black" style={{ background: GRADE_COLOUR[g.letter], color: "#0b1220" }}>{g.letter}</div>

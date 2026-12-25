@@ -259,8 +259,9 @@ async function flush(withSummary: boolean, final = false): Promise<boolean> {
   return post(rows);
 }
 
-function persist() {
-  try { sessionStorage.setItem(STORE, JSON.stringify({ stage: view.stage, session: s, dock: view.dock, summary: view.summary, send: view.send })); } catch { /* full, or private mode */ }
+/** unsent: what no answer has confirmed yet, sent again by the next page (a send made while a page closes often never leaves). */
+function persist(unsent: SpeedEvent[] = outbox) {
+  try { sessionStorage.setItem(STORE, JSON.stringify({ unsent, stage: view.stage, session: s, dock: view.dock, summary: view.summary, send: view.send })); } catch { /* full, or private mode */ }
 }
 
 // ── start, stop, carry on ──────────────────────────────────────────────────────
@@ -283,7 +284,7 @@ function arm() {
   };
   const onSwing = () => { shots++; };
   const onVis = () => { lastFrame = -1; if (document.visibilityState === "hidden") persist(); };
-  const onHide = () => { persist(); void flush(false); };
+  const onHide = () => { const unsent = [...retry.flatMap((r) => (r as { events?: SpeedEvent[] }).events ?? []), ...outbox]; void flush(false); persist(unsent); };
   window.addEventListener("error", onErr);
   window.addEventListener("unhandledrejection", onRej);
   window.addEventListener("kib-perf-load", onLoad);
@@ -379,13 +380,13 @@ export function speedText(): string { return view.summary ? summaryText(view.sum
 /** After a reload: carry on a running test (counted as a reload), or show the card again. */
 export function resumeSpeedTest(): boolean {
   if (running || view.stage !== "off") return view.stage !== "off";
-  let k: { stage?: string; session?: SpeedSession; dock?: "top" | "bottom"; summary?: SpeedSummary | null; send?: SendState } | null = null;
+  let k: { unsent?: SpeedEvent[]; stage?: string; session?: SpeedSession; dock?: "top" | "bottom"; summary?: SpeedSummary | null; send?: SendState } | null = null;
   try { k = JSON.parse(sessionStorage.getItem(STORE) ?? "null"); } catch { k = null; }
   if (!k || !k.session || k.session.v !== 1) return false;
   s = k.session;
   if (k.stage === "running" && !s.endedAt && now() - s.startedAt < SPEED_MAX_MS) {
     s.reloads++;
-    shots = 0; matchMs = 0; storyMs = 0; storyMatchMs = 0; talkMs = 0; ticks = 0; errCount = 0; outbox = []; retry = []; extras = "ready"; lastRung = undefined; jump = null;
+    shots = 0; matchMs = 0; storyMs = 0; storyMatchMs = 0; talkMs = 0; ticks = 0; errCount = 0; outbox = Array.isArray(k.unsent) ? k.unsent.slice(-300) : []; retry = []; extras = "ready"; lastRung = undefined; jump = null;
     arm();
     note({ k: "reload", t: round1(t()) });
     // the reload itself: from the page starting again to the test running
