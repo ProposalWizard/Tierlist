@@ -1,0 +1,14 @@
+/** LIVE MATCH: you get the ball and stop dead. Does the game go on around you?   npx tsx tests/star/liveStill.mts */
+import { Session } from "../../lib/star/live/session"; import { ROAD } from "../../lib/star/live/teams"; import { speedOf, hyp } from "../../lib/star/live/base"; import { noView, robot } from "./liveSits.mts";
+let rs = 5; Math.random = () => { rs = (Math.imul(rs, 1664525) + 1013904223) >>> 0; return rs / 4294967296; }; const mates: number[] = [], foes: number[] = [], near: number[] = [], secs: number[] = [], ends: Record<string, number> = {}, SEC = 5;
+for (let n = 0; n < 8; n++) mates[n] = foes[n] = near[n] = 0; let hold = 0; const cnt = Array(8).fill(0);
+for (let i = 0; i < 6; i++) {
+  const s = new Session({ mode: "match", style: "striker", name: "You", level: ROAD[i].level, help: 0.65, rival: ROAD[i], rain: 0, seed: 40 + i, cam: "close", minutes: 6 }); s.view = noView(); const m = { wait: 0.3 }, inn = s as unknown as { cut: unknown; rep: unknown }; let t = 0, since = -1, got = 0;
+  while (t < 200 && got < 6) { const S = s.S, own = S.owner === S.you && S.phase === "play" && !inn.cut && !inn.rep;
+    if (own && since < 0) since = 0; if (since >= 0) { s.stick = { x: 0, y: 0 }; s.sprint = false; for (const k of ["pass", "shoot", "skill", "through"] as const) if (k !== "shoot") s.press(k, false); since += 1 / 60; const b = Math.min(7, Math.floor(since)); const A = S.men.filter((q) => !q.off && !q.keeper && !q.you), y = S.men[S.you], T0 = A.filter((q) => q.team === 0 && hyp(q.x - y.x, q.y - y.y) < 35), T1 = A.filter((q) => q.team === 1 && hyp(q.x - y.x, q.y - y.y) < 35); cnt[b]++; mates[b] += T0.reduce((a, q) => a + speedOf(q), 0) / Math.max(1, T0.length); foes[b] += T1.reduce((a, q) => a + speedOf(q), 0) / Math.max(1, T1.length); near[b] += Math.min(...T1.map((q) => hyp(q.x - y.x, q.y - y.y)), 35);
+      if (!own || since > 9) { secs.push(since); ends[own ? "still have it" : "lost it"] = (ends[own ? "still have it" : "lost it"] ?? 0) + 1; since = -1; got++; for (let k = 0; k < 120; k++) { robot(s, m, 1 / 60); s.frame(1 / 60); t += 1 / 60; } } }
+    else robot(s, m, 1 / 60); s.frame(1 / 60); t += 1 / 60; }
+  hold += got;
+}
+const f = (a: number[]) => a.map((v, k) => (cnt[k] ? v / cnt[k] : 0).toFixed(1)).join("  "); console.log("second        0    1    2    3    4    5    6    7+"); console.log("team-mates m/s", f(mates)); console.log("opponents m/s ", f(foes)); console.log("nearest foe m ", f(near)); const mean = secs.reduce((a, b) => a + b, 0) / secs.length; console.log(`${hold} goes, kept it ${mean.toFixed(1)}s on average`, JSON.stringify(ends));
+const at = (a: number[], k: number) => a[k] / Math.max(1, cnt[k]); if (cnt[3] > 30 && (at(mates, 3) < 1.8 || at(near, 3) > 3)) { console.error("FAIL everyone stops when you do"); process.exitCode = 1; } void SEC;

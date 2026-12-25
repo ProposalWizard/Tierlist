@@ -1,0 +1,11 @@
+---
+id: FACT-KIB-028
+type: fact
+client: kib
+tags: [engine, career, team, rule, client-kib]
+status: live
+date: 2026-12-25
+source: "Mikey, 25 Dec 2026"
+summary: Pro Career (/pro-career, team only) is Mikey's own game, a whole match played as one man; it has its own match code in lib/star/live and never touches the Golden Ball career, its engine or its saves.
+---
+Mikey, 25 Dec 2026: build it apart from the real game, make it feel like FC played as one striker, always smooth, no commentary, no set highlights. Page app/pro-career, screen components/star/live, match lib/star/live/sim.ts. Plays with mouse and keyboard, a controller (pad.ts) or touch. Everything downloads before kick-off; nothing during play. Saved in the browser only. Tests tests/star/live{Sim,Match,Shots,Sits,Lessons,Moments,Feel,Still}.mts.

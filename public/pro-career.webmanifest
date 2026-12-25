@@ -1,0 +1,18 @@
+{
+  "name": "Pro Career",
+  "short_name": "Pro Career",
+  "description": "Play the whole football match as one player.",
+  "id": "/pro-career",
+  "start_url": "/pro-career",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#0a1220",
+  "theme_color": "#0a1220",
+  "icons": [
+    { "src": "/star/kib-trophy-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/star/kib-trophy-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/star/kib-trophy-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -42,6 +42,7 @@ export const MORE_GAMES: HomeGame[] = withoutPaused(ALL_MORE_GAMES);
  * people only). Picture: public/home/thumbs/<id>.webp, 600 x 600.
  */
 export const TEAM_GAMES: { name: string; href: string; art: string }[] = [
+  { name: "Pro Career", href: "/pro-career", art: "/home/thumbs/procareer.webp" },
   { name: "Unsaveable", href: "/unsaveable", art: "/home/thumbs/unsaveable.webp" },
   { name: "Read the Game", href: "/read-the-game", art: "/home/thumbs/readthegame.webp" },
   { name: "Mind the Window", href: "/mind-the-window", art: "/home/thumbs/mindthewindow.webp" },
