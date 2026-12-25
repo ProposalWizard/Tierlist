@@ -929,9 +929,9 @@ export function bodyRings(T: any, rings: [number, number, number, number?][], si
   return loftGeo(T, [...rings].sort((a, b) => a[0] - b[0]).map(([y, rx, rz, z = 0]) => Array.from({ length: sides }, (_, i) => { const a = (-i / sides) * Math.PI * 2; return [x + Math.cos(a) * rx, y, z + Math.sin(a) * rz] as P3; })));
 }
 /** A Sunday footballer for the far half of the pitch: about 430 triangles, his shirt in his own side's colour. */
-export function footballer(T: any): (add: LimbAdd) => void {
+export function footballer(T: any, o: { shorts?: string; sock?: string } = {}): (add: LimbAdd) => void {
   return (add) => {
-    const skin = "#c99272", shorts = "#e8e6de", sock = "#22252e", boot = "#17181b", hair = "#2f231b";
+    const skin = "#c99272", shorts = o.shorts ?? "#e8e6de", sock = o.sock ?? "#22252e", boot = "#17181b", hair = "#2f231b";
     add(bodyRings(T, [[0.94, 0.155, 0.1], [1.08, 0.158, 0.105], [1.28, 0.186, 0.118], [1.4, 0.186, 0.108], [1.475, 0.12, 0.08], [1.53, 0.058, 0.058]], 9), "kit");
     add(bodyRings(T, [[0.8, 0.17, 0.125], [0.9, 0.172, 0.12], [1.0, 0.155, 0.105]], 9), shorts);
     add(bodyRings(T, [[1.5, 0.052, 0.055], [1.58, 0.075, 0.09, 0.01], [1.67, 0.086, 0.103, 0.01], [1.755, 0.07, 0.085], [1.79, 0.03, 0.04]], 9), skin);
