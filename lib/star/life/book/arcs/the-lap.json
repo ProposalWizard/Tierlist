@@ -47,7 +47,7 @@
   {
    "id": "two-laps",
    "title": "Four hundred",
-   "text": "It was four hundred last time, dead on. There's a little hole in the grass by every corner flag, about five yards in. {groundsman.short} says it's birds."
+   "text": "It was four hundred last time, dead on. There's a little hole in the grass by every corner flag, about five yards in. The groundsman says it's birds."
   },
   {
    "id": "his-lap-for-him",
@@ -57,7 +57,7 @@
   {
    "id": "no-lap",
    "title": "The brick",
-   "text": "The gate's shut on his birthday now. {groundsman.short}'s still got the brick. His nephew's not allowed to use it."
+   "text": "The gate's shut on his birthday now. The groundsman's still got the brick. His nephew's not allowed to use it."
   }
  ],
  "promises": {

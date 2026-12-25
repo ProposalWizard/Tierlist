@@ -80,12 +80,12 @@
   {
    "id": "the-lad-came-good",
    "title": "The extractor fan",
-   "text": "The club's had a man in to look at the extractor fan in the canteen. There was nothing wrong with it. It was {lad.short}."
+   "text": "The club's had a man in to look at the extractor fan in the canteen. There was nothing wrong with it. It was the quiet lad."
   },
   {
    "id": "still-a-stranger",
    "title": "He got up",
-   "text": "{lad.short} has his dinner in his car, with something on the radio. You can see the car shaking."
+   "text": "The quiet lad has his dinner in his car, with something on the radio. You can see the car shaking."
   },
   {
    "id": "passed-it-on",

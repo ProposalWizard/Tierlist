@@ -57,7 +57,7 @@
   {
    "id": "nobody-said",
    "title": "Nobody said",
-   "text": "{chairman.short} asked {coach.short}, and he asked you. In the end it was a corridor, and it took four minutes."
+   "text": "{chairman.short} asked the coach, and the coach asked you. In the end it was a corridor, and it took four minutes."
   }
  ],
  "promises": {
