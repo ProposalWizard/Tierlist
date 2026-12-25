@@ -19,7 +19,7 @@ class HookView extends View {
   constructor(private k: Kit, t: ToyOf<"hook">) { super(t.id); this.lamp = new T.Mesh(dress(new T.SphereGeometry(0.07, 14, 8), [1, 0.72, 0.42]), k.own("worklamp", () => bulb(k.u, 7, "HOOK"))); this.lamp.userData.own = true; this.lamp.scale.y = 0.6; this.g = all(k, "hook.tray", "hook.iron", "hook.block"); this.jib = new Jib(k); this.rope = new T.Mesh(rope(), k.mat("plain")); this.rope.userData.own = true; this.rope.frustumCulled = false; this.group.add(this.g, this.jib.group, this.rope, this.lamp); }
   read(b: ToyBody) { const { p, v } = (b as Hook).f; return [p.x, p.y, p.z, Math.hypot(v.x, v.y, v.z)]; }
   noise(p: Pose) { return { loop: "crane", k: Math.min(1, p[3] / 2) * 1.4, at: { x: p[0], y: p[1], z: p[2] } }; }
-  show(p: Pose) { this.g.position.set(p[0], p[1], p[2]); this.lamp.position.set(p[0], p[1] + Z.hook.eye + 0.29, p[2] + 0.02); const n = this.k.u.uNight.value as number; (this.k.u.uHook.value as T.Vector4).set(p[0], p[1] + Z.hook.eye + 0.2, p[2], 2.6 * Math.min(1, Math.max(0, (n - 0.15) / 0.4))); this.jib.over(p[0], p[2]); const y = p[1] + Z.hook.eye + 0.8; this.rope.position.set(p[0], y, p[2]); this.rope.scale.y = S.crane.top - 0.2 - y; }
+  show(p: Pose) { this.g.position.set(p[0], p[1], p[2]); this.lamp.position.set(p[0], p[1] + Z.hook.eye + 0.29, p[2] + 0.02); const n = this.k.u.uNight.value as number; (this.k.u.uHook.value as T.Vector4).set(p[0], p[1] + Z.hook.eye + 0.2, p[2], 2.6 * Math.min(1, Math.max(0.3, (n - 0.15) / 0.4))); this.jib.over(p[0], p[2]); const y = p[1] + Z.hook.eye + 0.8; this.rope.position.set(p[0], y, p[2]); this.rope.scale.y = S.crane.top - 0.2 - y; }
   dispose() { (this.k.u.uHook.value as T.Vector4).w = 0; super.dispose(); }
   place(p: Pose, l: V3): V3 { return { x: p[0] + l.x, y: p[1] + l.y, z: p[2] + l.z }; }
   local(p: Pose, w: V3): V3 { return { x: w.x - p[0], y: w.y - p[1], z: w.z - p[2] }; }
@@ -77,7 +77,7 @@ class SkylightView extends View {
 class PowerView extends View {
   constructor(private k: Kit, t: ToyOf<"power">) { super(t.id); }
   read(b: ToyBody) { return [(b as Power).on]; }
-  show(p: Pose) { const t = p[0]; this.k.u.uFront.value = t < 0 ? 0 : 1.5 + t * 14 + t * t * 26; }
+  show(p: Pose) { const t = p[0]; this.k.u.uFront.value = t < 0 ? 0 : 1.5 + t * 7 + t * t * 5; }
   dispose() { this.k.u.uFront.value = 0; super.dispose(); }
 }
 class SockView extends View {

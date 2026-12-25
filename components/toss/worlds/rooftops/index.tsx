@@ -20,9 +20,9 @@ export const ROOFTOPS_ART: WorldArt = {
   id: "rooftops", far: 3200,
   files: { set: "rooftops/set.glb", shapes: ["toys.glb", "street/toys.glb", "rooftops/toys.glb"], pano: "rooftops/pano.webp", sky: "rooftops/sky.webp", pics: { ...Object.fromEntries(SHARED.map((n) => [n, "tex"])), ...Object.fromEntries(OWN.map((n) => [n, "rooftops"])) } },
   light: L as unknown as WorldArt["light"], glsl: ROOF_GLSL, haze: [0.62, 0.26, 0.18], sharp: /slab|brick|roof/,
-  uniforms: () => ({ uSkyT: { value: new T.Vector3(1, 1, 1) }, uLampK: { value: 0 }, uFront: { value: 0 }, uNight: { value: 0 }, uSign: { value: 0 }, uCity: { value: 1 }, uBed: { value: 0 }, uWoke: { value: 0 }, uWarm: { value: 0 }, uMirY: { value: 0 }, uHook: { value: new T.Vector4() }, ...roadUniforms() }),
+  uniforms: () => ({ uSkyT: { value: new T.Vector3(1, 1, 1) }, uLampK: { value: 0 }, uFront: { value: 0 }, uNight: { value: 0 }, uSign: { value: 0 }, uCity: { value: 1 }, uBed: { value: 0 }, uWoke: { value: 0 }, uWarm: { value: 0 }, uMirY: { value: 0 }, uHook: { value: new T.Vector4() }, uAim: { value: new T.Vector4() }, ...roadUniforms() }),
   still(kind, zone, u, pics) {
-    if (kind === "roof") return ["roof", () => felt(u, pics)]; if (kind === "sign") return ["sign", () => bulb(u, 5.5, "LAMP")]; if (kind === "flood") return ["flood", () => bulb(u, 16, "LAMP")]; if (kind === "glow") return [`glow-${zone === "bed" ? "bed" : "b"}`, () => bulb(u, zone === "bed" ? 4 : 7, zone === "bed" ? "BED" : "LAMP")];
+    if (kind === "roof") return ["roof", () => felt(u, pics)]; if (kind === "sign") return ["sign", () => bulb(u, 13, "LAMP")]; if (kind === "flood") return ["flood", () => bulb(u, 16, "LAMP")]; if (kind === "glow") return [`glow-${zone === "bed" ? "bed" : "b"}`, () => bulb(u, zone === "bed" ? 4 : 7, zone === "bed" ? "BED" : "LAMP")];
     const k = DRY[kind] ?? DRY.plain; return [kind, () => surface(u, pics, true, { ...k, def: [...(k.def ?? []), "LAMPS"] })];
   },
   looks: { paint: { rough: 0.3, shine: 1.3, rich: 0.9 }, plain: { rough: 0.36 }, canvas: { rough: 0.85, shine: 0.5, two: true, def: ["THIN"] }, wood: DRY.wood, straw: { rough: 0.95, shine: 0.2 } },

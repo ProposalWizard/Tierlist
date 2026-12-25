@@ -65,9 +65,9 @@ export class Vent extends ToyBody {
   constructor(id: string, readonly at: V3, readonly high: number) { super(id, "vent"); const { w, h } = Z.vent; this.up = Math.sqrt(2 * G * high); this.parts = [box(frame(at), id, "box", "metal", [0, h / 2, 0], [w, h / 2, w])]; }
   step(dt: number) { if (this.blew >= 0) this.blew += dt; }
   ball(dt: number, s: Sim) {
-    const { p, v } = s.ball, x = p.x - this.at.x, z = p.z - this.at.z, y = p.y - this.at.y - Z.vent.h; if (x * x + z * z > Z.vent.r ** 2 || y < 0 || y > 1.6 || v.y > this.up) return;
+    const { p, v } = s.ball, x = p.x - this.at.x, z = p.z - this.at.z, y = p.y - this.at.y - Z.vent.h; if (x * x + z * z > Z.vent.r ** 2 || y < 0 || y > 2.2 || v.y > this.up) return;
     if (this.blew < 0 || this.blew > 0.5) s.tell({ e: "does", t: s.air, toy: this.id, what: "blow", at: { ...p } }), this.n++; this.blew = 0; const up = this.up * 0.7 ** (this.n - 1); if (v.y > up) return; // a ball that drops straight back gets less and less
-    v.y = Math.min(up, v.y + (G + (up * up) / 1.6) * dt * 1.6); // it leaves the top going fast enough for `high`
+    v.y = Math.min(up, v.y + (G + (up * up) / 1.6) * dt * 4); // it leaves the top going fast enough for `high`
   }
 }
 

@@ -22,9 +22,9 @@ export const ROOFTOP_LEVELS: Level[] = [
   },
   {
     id: "r03", name: "Hot Air", set: "rooftops", held: true, mood: { night: 0.1 },
-    cam: { at: [-2.7, 1.8, 9.2], look: [4.6, 2.1, -4], fov: 62 }, ball: [-1.1, 0, 6.3], reach: [3, 17], loft: [42, 54], spin: false,
-    toys: [{ kind: "vent", id: "vent", at: [2.3, 0, 1.7], high: 5.2 }, { kind: "goal", id: "goal", at: [9.9, 2.6, -9.6], yaw: -34, w: 2.6, h: 1.6 }], target: "goal", par: 3,
-    stars: [{ icon: "goal", say: "Score up on the next roof", need: [] }, { icon: "vent", say: "Let the hot air lift it", need: [{ does: "vent", what: "blow" }] }, { icon: "straight", say: "No bounce, no hot air", need: [{ straight: true }, { not: ["vent"] }] }],
+    cam: { at: [-2.9, 2.3, 9.7], look: [4.7, 1.85, -4], fov: 62 }, ball: [-1.1, 0, 6.3], reach: [3, 17], loft: [34, 52], spin: false,
+    toys: [{ kind: "vent", id: "vent", at: [2.9, 0, 0.95], high: 6.2 }, { kind: "goal", id: "goal", at: [9.5, 2.6, -8.9], yaw: -34, w: 3.2, h: 1.9 }], target: "goal", par: 3,
+    stars: [{ icon: "vent", say: "Let the hot air lift it in", need: [] }, FIRST, { icon: "bounce", say: "One bounce", need: [{ bounces: 1 }] }],
   },
   {
     id: "r04", name: "Room Service", set: "rooftops", held: true, mood: { night: 0.2 },
@@ -40,9 +40,10 @@ export const ROOFTOP_LEVELS: Level[] = [
   },
   {
     id: "r06", name: "Power Cut", set: "rooftops", held: true, mood: { night: 0.95, lamps: 0 },
-    cam: { at: [0.1, 1.8, 7.7], look: [1.5, 0.1, -7], fov: 60 }, ball: [0.4, 0, 4.6], reach: [8, 22], loft: [40, 24], spin: true,
-    toys: [{ kind: "power", id: "power" }, { kind: "skip", id: "skip", at: [3.3, -1.2, -10.4], yaw: 90 }], target: "power", par: 5,
-    stars: [{ icon: "power", say: "Turn the city back on", need: [] }, { icon: "straight", say: "First time", need: [{ not: ["roof", "parapet", "hut", "skip"] }] }, { icon: "bounce", say: "Bounce it in", need: [{ bounces: 1 }] }],
+    cam: { at: [0.1, 1.8, 7.7], look: [1.75, 0.75, -7], fov: 62 }, ball: [0.4, 0, 4.6], reach: [8, 22], loft: [40, 24], spin: true,
+    toys: [{ kind: "power", id: "power" }, { kind: "skip", id: "skip", at: [0.6, -1.2, -11.6], yaw: 90 }], target: "power", par: 5,
+    reveals: { cam: { at: [0.2, 25, 12], look: [1.2, -3, -48], fov: 66 }, secs: 4.2 },
+    stars: [{ icon: "power", say: "Turn the city back on", need: [] }, { icon: "straight", say: "First time", need: [{ straight: true }, { not: ["hut", "skip"] }] }, { icon: "bounce", say: "Bounce it in", need: [{ bounces: 1 }] }],
   },
   {
     id: "r07", name: "Skyline", set: "rooftops", held: true, mood: { night: 0.45 },
@@ -53,10 +54,11 @@ export const ROOFTOP_LEVELS: Level[] = [
   },
   {
     id: "r08", name: "Last Train", set: "rooftops", held: true, mood: { night: 1 },
-    cam: { at: [-0.05, 2.35, 0.2], look: [5.1, 1.3, -8.4], fov: 62 }, ball: [1.5, 0.53, -2.4], on: "hook", reach: [5, 15], loft: [60, 52], spin: false,
+    cam: { at: [-0.05, 2.35, 0.2], look: [5.1, 1.3, -8.4], fov: 62 }, ball: [1.5, 0.53, -2.4], on: "hook", reach: [5, 15], loft: [60, 52],
+    ride: [{ by: [7.2, 15.5, -29.2], at: [2.6, 19.6, -21.5], look: [7.2, 14, -29.2], hold: 0.5, fov: 60 }], spin: false,
     toys: [{ kind: "hook", id: "hook", from: [1.5, 0.45, -2.4], to: [1.5, 15.4, -20.2], secs: 9 }, { kind: "skip", id: "skip", at: [7.2, 14, -29.2], yaw: 60 }, { kind: "train", id: "train", at: [4, -8, -66], speed: -6.5 }], target: "skip", par: 7,
     stars: [{ ...IN, say: "Up the crane, then down on to the train" }, FIRST, { icon: "clean", say: "Don't touch the sides", need: [{ straight: true }, { not: ["rim", "outside"] }] }],
-    then: [{ cam: { at: [7.0, 16.7, -31.6], look: [6.5, 11.7, -40.6], fov: 64 }, ball: [6.9, 14, -33.8], reach: [8, 26], loft: [48, 34], target: "train", secs: 2 }],
-    leaves: { on: "train", path: [[-60, -8, -66], [-125, -8, -66]], secs: 8 },
+    then: [{ cam: { at: [7.0, 18.6, -30.6], look: [6.6, 13.3, -40.6], fov: 66 }, ride: [{ by: [8, -6, -64], at: [9, 2.5, -53], look: [7, -7, -66], hold: 0.4, fov: 60 }], ball: [6.9, 14, -33.8], reach: [8, 26], loft: [48, 34], target: "train", secs: 2 }],
+    leaves: { on: "train", path: [[-30, -8, -66], [-72, -8, -66]], secs: 9 },
   },
 ];
