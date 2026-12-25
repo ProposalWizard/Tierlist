@@ -145,8 +145,8 @@ function buildRec(S: Stage) {
   const lampOn = gold ? 0 : 1, wash: [string, number] | undefined = gold ? ["#8f8170", 0.24] : undefined;
   // the sun is low behind the trees: their shade lies over the ground floors, the upstairs and the roofs keep the light, a house here and there has it all
   if (gold) for (const [z, w, h] of [[8, 11, 4.4], [2.5, 9, 5.2], [-10, 9, 4.8], [-14.5, 10, 6.3], [-19, 8, 5], [-29, 10, 5.4], [-33.5, 9, 6.6], [-45.6, 12, 6], [-54, 11, 5], [-66, 16, 6]]) for (const q of [0, 1]) marks.wall("blob", -35.94 + q * 0.02, 0.1 - h * 0.42 - q * 0.3, z + q * 1.7, 0, -1, w, h, "#2b2138", 0.6);
-  town.in({ at: [-36, 0.1, 21], rot: [0, Math.PI / 2, 0] }, () => { town.row(0, 13, { seed: 6, plain: true, wash, lit: (i) => (gold ? undefined : ({ 4: { group: 1, which: ["down"] as const }, 6: { group: 1, which: ["up"] as const }, 7: { group: 1, which: ["down", "door"] as const }, 10: { group: 1, which: ["down"] as const }, 11: { group: 1, which: ["up2"] as const } } as any)[i]) }); town.lowWall(0, 58.5, 1.5); });
-  town.in({ at: [-36, 0.1, -45.5], rot: [0, Math.PI / 2, 0] }, () => { town.row(0, 11, { seed: 15, plain: true, wash, lit: (i) => (gold ? undefined : ({ 1: { group: 1, which: ["down"] as const }, 4: { group: 1, which: ["up"] as const } } as any)[i]) }); town.lowWall(0, 49.5, 1.5); });
+  town.in({ at: [-36, 0.1, 21], rot: [0, Math.PI / 2, 0] }, () => { town.row(0, 13, { seed: 6, plain: true, far: true, wash, lit: (i) => (gold ? undefined : ({ 4: { group: 1, which: ["down"] as const }, 6: { group: 1, which: ["up"] as const }, 7: { group: 1, which: ["down", "door"] as const }, 10: { group: 1, which: ["down"] as const }, 11: { group: 1, which: ["up2"] as const } } as any)[i]) }); town.lowWall(0, 58.5, 1.5); });
+  town.in({ at: [-36, 0.1, -45.5], rot: [0, Math.PI / 2, 0] }, () => { town.row(0, 11, { seed: 15, plain: true, far: true, wash, lit: (i) => (gold ? undefined : ({ 1: { group: 1, which: ["down"] as const }, 4: { group: 1, which: ["up"] as const } } as any)[i]) }); town.lowWall(0, 49.5, 1.5); });
   // the side street between them, climbing away
   for (const [x, z] of [[-31.6, 2], [-31.6, -20], [-31.6, -42], [-31.6, -66]]) streetLamp(P, x, z, Math.PI / 2, { h: 6.4, lit: 0, color: "#e9dcc0" });
   // the bus stop: its shelter, the flag, the timetable
@@ -268,7 +268,7 @@ function buildWash(S: Stage) {
 
   // ── the roof: an old petrol firm's, two posts, half its tubes working ──
   const CX = 5.25, Z0 = -3.75, Z1 = 3.3, Y0 = 4.15, FA = 0.78, cream = grey ? "#d5d3c6" : "#e2dccb";
-  roof.quad([-CX, Y0, Z0], [CX, Y0, Z0], [CX, Y0, Z1], [-CX, Y0, Z1], (x, _y, z) => tone(gold ? "#a8927c" : "#a9aeae", -0.16 + (Math.abs(x) / CX) * 0.05 + (z > 0 ? 0.05 : 0)));
+  roof.quad([-CX, Y0, Z0], [CX, Y0, Z0], [CX, Y0, Z1], [-CX, Y0, Z1], (x, _y, z) => tone(gold ? "#6f8296" : "#a9aeae", -0.16 + (Math.abs(x) / CX) * 0.05 + (z > 0 ? 0.05 : 0)));
   for (let i = 1; i < 10; i++) roof.box(0.03, 0.03, Z1 - Z0, -CX + i * (CX / 5), Y0 - 0.005, (Z0 + Z1) / 2, "#878c8c"); for (let i = 1; i < 6; i++) roof.box(CX * 2, 0.03, 0.03, 0, Y0 - 0.005, Z0 + i * ((Z1 - Z0) / 6), "#878c8c");
   for (const [z, f] of [[Z1, 1], [Z0, -1]]) { roof.box(CX * 2 + 0.16, FA, 0.12, 0, Y0 + FA / 2, z, cream, { shade: [0.86, 1] }); roof.box(CX * 2 + 0.18, 0.13, 0.13, 0, Y0 + 0.1, z + f * 0.004, "#3c6a8a"); roof.box(CX * 2 + 0.18, 0.05, 0.13, 0, Y0 + 0.22, z + f * 0.004, "#a8433a"); }
   for (const f of [1, -1]) { roof.box(0.12, FA, Z1 - Z0, f * CX, Y0 + FA / 2, (Z0 + Z1) / 2, cream, { shade: [0.84, 0.98] }); roof.box(0.13, 0.13, Z1 - Z0, f * (CX + 0.004), Y0 + 0.1, (Z0 + Z1) / 2, "#3c6a8a"); roof.box(0.13, 0.05, Z1 - Z0, f * (CX + 0.004), Y0 + 0.22, (Z0 + Z1) / 2, "#a8433a"); }
