@@ -1,8 +1,8 @@
 {
  "id": "arc-the-delay",
- "title": "Gate fourteen",
+ "title": "Did they say engine?",
  "owner": "neighbour",
- "summary": "The flight home from an away game is delayed six hours, and the away fans are stuck at the same gate. You can sit with them or stay in the lounge. A season on, the same faces, the same airport.",
+ "summary": "The flight home's been put back four hours. There's something up with an engine. The gaffer's fine. He's got hold of both arms of his chair, and he'd like you to stay in here, where it's warm. The wall's glass. There's sixty of your fans sat on the other side of it.",
  "size": "small",
  "about": {
   "who": [
@@ -15,12 +15,14 @@
   ]
  },
  "start": {
-  "chance": 0.0064,
+  "chance": 0.008,
   "careers": 0.22,
   "tier": "rare",
   "stage": "any",
   "when": [
-   "europe || divisionLevel<=2"
+   "europe || divisionLevel<=2",
+   "!phase:run-in",
+   "!phase:over"
   ]
  },
  "shape": {
@@ -43,39 +45,39 @@
  "ends": [
   {
    "id": "gate-fourteen",
-   "title": "Gate fourteen",
-   "text": "You sat on the floor at gate fourteen with the away fans for six hours. They still sing about it, badly."
+   "title": "Wings",
+   "text": "You fly now. There's a song, and it's got wings in it. The gaffer does the wings as well. He thinks it's about the full-backs."
   },
   {
    "id": "the-lounge",
-   "title": "The lounge",
-   "text": "You waited in the lounge while the away fans sat on the floor. They saw you through the glass."
+   "title": "The seat next to him",
+   "text": "It's coaches now, for everything. All the lads still say it's down to you. The gaffer saves you the seat next to him, and he pats it."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "dly-1-gate",
-   "title": "Six hours",
+   "title": "Gate fourteen",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-dly-1-gate",
-    "title": "Six hours",
+    "title": "Gate fourteen",
     "category": "fans",
-    "place": "training:corridor",
+    "place": "away:airport-lounge",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
     "screen": "telltale",
-    "speaker": "neighbour",
+    "speaker": "manager",
     "trigger": {
      "when": [
       "home:evening"
      ]
     },
     "setup": [
-     "The flight home is delayed six hours. The squad has a lounge. Through the glass, gate fourteen is full of away fans on the floor. {neighbour.name} from next door is one of them, asleep on her bag in a bobble hat."
+     "The airport. The flight home's been put back four hours. There's something up with an engine. The squad's got a lounge, with a glass wall. There's sixty of your fans sat on the floor on the other side of it, by gate fourteen."
     ],
     "talk": {
      "start": "g1",
@@ -83,45 +85,194 @@
       "g1": {
        "who": "manager",
        "say": [
-        "{manager.short}: \"Stay in here. We've got food and chairs. Out there it's crisps and a fruit machine.\""
+        "The gaffer's got hold of both arms of his chair. \"Did they say ENGINE?\" he says. \"Or did they say engineer?\""
        ],
        "replies": [
         {
-         "id": "go",
-         "label": "Go out and sit with them.",
-         "tone": "kind",
-         "end": "sat",
-         "told": "sat-out"
+         "id": "engine",
+         "label": "\"I think they said engine.\"",
+         "tone": "honest",
+         "goto": "g2"
         },
         {
-         "id": "crisps",
-         "label": "Take a tray of the lounge sandwiches out to them.",
-         "tone": "kind",
-         "end": "sandwiches",
-         "told": "sandwiches"
+         "id": "engineer",
+         "label": "\"Engineer.\"",
+         "tone": "lie",
+         "goto": "g3"
         },
         {
-         "id": "stay",
-         "label": "Stay in the lounge.",
+         "id": "air",
+         "label": "\"I'm just stretching my legs.\"",
          "tone": "calm",
-         "end": "stayed",
-         "told": "lounge"
+         "goto": "g4"
+        }
+       ]
+      },
+      "g2": {
+       "who": "manager",
+       "say": [
+        "\"Which one?\" he says. \"How many's it GOT?\" Somebody's waving at you through the glass. It's {neighbour.name}, from next door, sat on her coat."
+       ],
+       "replies": [
+        {
+         "id": "sit",
+         "label": "Sit down next to him.",
+         "tone": "kind",
+         "end": "sit"
+        },
+        {
+         "id": "food",
+         "label": "Take the sandwiches out to them.",
+         "tone": "brave",
+         "end": "food"
+        },
+        {
+         "id": "out",
+         "label": "Go and sit with the fans.",
+         "tone": "cold",
+         "end": "sat"
+        }
+       ]
+      },
+      "g3": {
+       "who": "manager",
+       "say": [
+        "\"Well, that's WORSE,\" he says. \"What do they want an engineer for?\" Somebody's waving at you through the glass. It's {neighbour.name}, from next door, sat on her coat."
+       ],
+       "replies": [
+        {
+         "id": "sit3",
+         "label": "Sit down next to him.",
+         "tone": "kind",
+         "end": "sit"
+        },
+        {
+         "id": "food3",
+         "label": "Take the sandwiches out to them.",
+         "tone": "brave",
+         "end": "food"
+        },
+        {
+         "id": "out3",
+         "label": "Go and sit with the fans.",
+         "tone": "cold",
+         "end": "sat"
+        }
+       ]
+      },
+      "g4": {
+       "who": "manager",
+       "say": [
+        "\"Stay in here,\" he says. \"It's draughty out there.\" He's patting the chair next to him. He's got a safety card on his knee. It's off the last plane."
+       ],
+       "replies": [
+        {
+         "id": "fly",
+         "label": "\"D'you not like flying, gaffer?\"",
+         "tone": "honest",
+         "goto": "g5"
+        },
+        {
+         "id": "sit4",
+         "label": "Sit down next to him.",
+         "tone": "kind",
+         "end": "sit"
+        },
+        {
+         "id": "out4",
+         "label": "Go out to the fans.",
+         "tone": "cold",
+         "end": "sat"
+        }
+       ]
+      },
+      "g5": {
+       "who": "manager",
+       "say": [
+        "\"I LOVE it,\" he says. \"I love flying. I've always loved it.\" He turns the card over. He's sweating on it."
+       ],
+       "replies": [
+        {
+         "id": "sit5",
+         "label": "Sit down next to him.",
+         "tone": "kind",
+         "end": "sit"
+        },
+        {
+         "id": "food5",
+         "label": "Take the sandwiches out to them.",
+         "tone": "brave",
+         "end": "food"
         }
        ]
       }
      },
      "ends": {
-      "sat": [
+      "sit": [
        {
-        "text": "You sit on the floor. {neighbour.short} wakes up and doesn't believe it. Somebody has cards. You lose forty quid at a game you don't understand.",
+        "text": "He asks how your mum is. He asks how your dad is. Four hours later he's on your cousins. When they call the flight he's got hold of your sleeve. There's sixty people watching through the glass.",
         "effects": {
-         "fans": 3
+         "boss": 3,
+         "fans": -2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 6,
+          "respect": 2
+         },
+         {
+          "slot": "neighbour",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "sit"
+         }
+        }
+       }
+      ],
+      "food": [
+       {
+        "text": "You take all three trays. The whole gate cheers. One of the sandwiches has got a little flag in it, and the flag says GAFFER. {neighbour.short}'s already had a bite.",
+        "effects": {
+         "fans": 3,
+         "boss": -2
         },
         "npc": [
          {
           "slot": "neighbour",
           "bond": 8,
-          "respect": 4
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "neighbour",
+          "tag": "sat-at-gate-fourteen-with-us",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "food"
+         }
+        }
+       }
+      ],
+      "sat": [
+       {
+        "text": "{neighbour.short} moves up, and you get half a coat. \"What's he DOING?\" she says. They're all looking through the glass. The gaffer's sat up very straight, with his head back and his eyes shut. He's practising.",
+        "effects": {
+         "fans": 3,
+         "boss": -2
+        },
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": 8,
+          "respect": 3
          }
         ],
         "remember": [
@@ -135,55 +286,7 @@
          "set": {
           "path": "sat"
          }
-        },
-        "cutscene": "cs-handshake"
-       }
-      ],
-      "sandwiches": [
-       {
-        "text": "You come out with three trays. The gate cheers like you've scored. {manager.short} watches through the glass and says nothing.",
-        "effects": {
-         "fans": 3,
-         "boss": -1
-        },
-        "npc": [
-         {
-          "slot": "neighbour",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "neighbour",
-          "tag": "sat-at-gate-fourteen-with-us",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "sat"
-         }
-        },
-        "cutscene": "cs-canteen"
-       }
-      ],
-      "stayed": [
-       {
-        "text": "You eat a sandwich and look at your phone. When you look up, the gate's looking at you through the glass.",
-        "npc": [
-         {
-          "slot": "neighbour",
-          "bond": -2,
-          "grudge": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "lounge"
-         }
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ]
      }
@@ -201,25 +304,25 @@
      }
     ]
    },
-   "hint": "The flight home is delayed"
+   "hint": "The flight home is late"
   },
   {
    "id": "dly-2-again",
-   "title": "The same gate",
+   "title": "Better for the legs",
    "stage": "3d",
    "after": {
     "beat": "dly-1-gate",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     4,
+     9
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-dly-2-again",
-    "title": "The same gate",
+    "title": "Better for the legs",
     "category": "fans",
-    "place": "training:corridor",
+    "place": "driving:cafe",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -227,87 +330,14 @@
     "speaker": "neighbour",
     "trigger": {
      "when": [
-      "home:evening",
-      "after-match"
+      "home:evening"
      ]
     },
     "setup": [
-     "A season on, another away trip, another delay. Gate fourteen again, the same faces. {neighbour.short} is holding up a pack of cards.",
-     "{if told(sat-out)}\"You sat on the floor with us last time,\" she says.{/if}{if told(sandwiches)}\"You brought sandwiches last time,\" she says. \"Any going?\"{/if}{if told(lounge)}\"Lounge again, is it?\" she says.{/if}"
+     "The gaffer's booked a coach for the next long one. It's nine hours. It's better for the legs, he says, and he's told everybody it was your idea.",
+     "Three in the morning, the services. Nobody's saved you a seat."
     ],
-    "choices": [
-     {
-      "id": "cards",
-      "label": "\"Deal me in.\"",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='sat'",
-        "text": "They've learned your tell. You lose sixty quid this time. They sing a song about it, to the tune of something you can't place.",
-        "effects": {
-         "fans": 3
-        },
-        "npc": [
-         {
-          "slot": "neighbour",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "gate-fourteen"
-        }
-       },
-       {
-        "text": "\"Oh, now he comes out.\" They deal you in anyway. You lose, politely.",
-        "effects": {
-         "fans": 1
-        },
-        "arc": {
-         "end": "gate-fourteen"
-        }
-       }
-      ]
-     },
-     {
-      "id": "lounge",
-      "label": "Wave, and go into the lounge.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='sat'",
-        "text": "They boo you, as a joke. Mostly as a joke.",
-        "effects": {
-         "fans": 2
-        },
-        "npc": [
-         {
-          "slot": "neighbour",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "gate-fourteen"
-        }
-       },
-       {
-        "text": "Same glass, same faces. Same as last time.",
-        "effects": {
-         "fans": -2
-        },
-        "npc": [
-         {
-          "slot": "neighbour",
-          "grudge": 2
-         }
-        ],
-        "arc": {
-         "end": "the-lounge"
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -318,9 +348,146 @@
       "slot": "manager",
       "pick": "manager"
      }
-    ]
+    ],
+    "talk": {
+     "start": "m1",
+     "nodes": {
+      "m1": {
+       "who": "neighbour",
+       "say": [
+        "\"Was this YOUR idea?\" says somebody. It's {neighbour.short}. She's on the next table with a tray. The supporters' coach is parked next to yours."
+       ],
+       "replies": [
+        {
+         "id": "no",
+         "label": "\"No.\"",
+         "tone": "honest",
+         "goto": "m2"
+        },
+        {
+         "id": "legs",
+         "label": "\"It's better for the legs.\"",
+         "tone": "lie",
+         "goto": "m3"
+        }
+       ]
+      },
+      "m2": {
+       "who": "neighbour",
+       "say": [
+        "\"I KNEW it,\" she says. The gaffer's got a full breakfast. He's humming.",
+        "{if arc.path=='sit'}\"You were holding his HAND,\" she says. \"We could all see you. It's glass.\"{/if}",
+        "{if arc.path=='food'}\"I had that man's sandwich,\" she says. \"I've not felt right about it since.\"{/if}{if arc.path=='sat'}\"We all saw him,\" she says. \"It's glass.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "shh",
+         "label": "\"Keep your voice down.\"",
+         "tone": "kind",
+         "goto": "m4"
+        },
+        {
+         "id": "loud",
+         "label": "\"Say it a bit louder.\"",
+         "tone": "reckless",
+         "end": "loud"
+        }
+       ]
+      },
+      "m3": {
+       "who": "neighbour",
+       "say": [
+        "\"Is it hell,\" she says. She's got one shoe off. The gaffer's got a full breakfast. He's humming. \"He's frightened to death of planes, that man,\" she says. \"We could all see him. It's GLASS.\""
+       ],
+       "replies": [
+        {
+         "id": "shh3",
+         "label": "\"Keep your voice down.\"",
+         "tone": "kind",
+         "goto": "m4"
+        },
+        {
+         "id": "loud3",
+         "label": "\"Say it a bit louder.\"",
+         "tone": "reckless",
+         "end": "loud"
+        }
+       ]
+      },
+      "m4": {
+       "who": "neighbour",
+       "say": [
+        "\"There's a lad on ours who's done a song about it,\" she says. \"It's good, as well. I've told him he can't.\" She's looking at your team-mates. They're all looking at you. \"D'you want me to tell him he can?\""
+       ],
+       "replies": [
+        {
+         "id": "can",
+         "label": "\"What's the tune?\"",
+         "tone": "reckless",
+         "end": "loud"
+        },
+        {
+         "id": "cant",
+         "label": "\"No. It was my idea.\"",
+         "tone": "kind",
+         "end": "quiet"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "loud": [
+       {
+        "text": "She doesn't need asking twice. It goes round the services in about a minute. Somebody holds his arms out, like wings. The gaffer's stopped with his fork halfway. You get your seat back.",
+        "effects": {
+         "team": 3,
+         "fans": 2,
+         "boss": -3
+        },
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": 4
+         },
+         {
+          "slot": "manager",
+          "bond": -8,
+          "grudge": 6
+         }
+        ],
+        "arc": {
+         "end": "gate-fourteen"
+        }
+       }
+      ],
+      "quiet": [
+       {
+        "text": "\"You're soft, you,\" she says. She gives you the cushion off her coach. It's five more hours, and you're in the seat next to the toilet. The gaffer comes past about halfway. \"All right for the legs?\" he says.",
+        "effects": {
+         "boss": 3,
+         "team": -3,
+         "energy": -4
+        },
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": 8,
+          "respect": 4
+         },
+         {
+          "slot": "manager",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "the-lounge"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, another airport"
+   "hint": "You're at the services"
   }
  ]
 }

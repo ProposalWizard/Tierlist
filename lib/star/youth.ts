@@ -323,13 +323,13 @@ export function playYouthMatch(career: CareerState, rng: () => number): YouthMat
     3, 10,
   );
 
-  const verdict = goals >= 2 ? "Unplayable this afternoon. They could not get near you."
-    : goals === 1 ? "Took your goal well. More of that."
-    : assists > 0 ? "Quiet, but you made the one that mattered."
-    : rating >= 7 ? "Worked hard, did the right things. Keep going."
-    : rating >= 6 ? "Nothing wrong with it. Nothing to write home about either."
-    : rating >= 5 ? "You drifted out of that. They will have noticed upstairs."
-    : "That was not good enough. You know it was not.";
+  const verdict = goals >= 2 ? "Nobody got near you. What did you have for breakfast?"
+    : goals === 1 ? "That goal. Did you mean it? Say you meant it."
+    : assists > 0 ? "I'd forgotten you were on. Then you did that pass."
+    : rating >= 7 ? "Good. You ran about, you gave it to people. Good."
+    : rating >= 6 ? "You were all right. Did your mum come? Tell her you were all right."
+    : rating >= 5 ? "You went missing a bit there. They had the window open upstairs."
+    : "No. Not that. Go and have your shower.";
 
   const moved = (rating - PROMOTION_PAR) * PROGRESS_PER_RATING;
   const progressDelta = Math.round((p?.reason === "form" ? Math.max(DROPPED_WEEK_MIN, DROPPED_WEEK + moved) : moved) * 10) / 10;
@@ -490,8 +490,8 @@ export function youthTakerFor(trialScoreOutOf100: number, rng: () => number): Yo
   return {
     club, division, clubs,
     pitch: score >= YOUTH_LEAGUE_TWO_ABOVE
-      ? "Nobody is handing you a professional contract on that. We will take you into the youth team and see what you do with it."
-      : "It was not good enough for terms. It was good enough for us to want another look at you.",
+      ? "It's not a proper contract, so don't ring everybody. It's the youth team. Come in and we'll have a look at you."
+      : "We can't give you a contract on that. We'd like another look, though. Can you get here on a bus?",
   };
 }
 

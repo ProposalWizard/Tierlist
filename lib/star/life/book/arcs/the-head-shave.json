@@ -1,8 +1,8 @@
 {
  "id": "arc-the-head-shave",
- "title": "Clippers in the dressing room",
+ "title": "The dog's clippers",
  "owner": "mate",
- "summary": "A team-mate is shaving his head for the hospice that looked after his nan. Weeks later the hospice has a fun day and he's in goal for a quid a ball. A season on there's a reason to remember it, and after that a bench in the hospice garden.",
+ "summary": "One of the lads is shaving his head for the place his nan's in. He's asked everybody. They've all got photo shoots. The clippers are the dog's, and he's not sure how long they last.",
  "size": "small",
  "about": {
   "who": [
@@ -30,37 +30,36 @@
  ],
  "vars": {
   "path": "none",
-  "mid": "none",
-  "ended": "none"
+  "mid": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "for-his-nan",
-   "title": "For his nan",
-   "text": "You shaved your head for his nan, and the photo is on the wall at the hospice."
+   "title": "Three leads",
+   "text": "He's got her telly on top of his fridge. It gets one channel. He's got four leads now, in case."
   },
   {
    "id": "kept-your-hair",
-   "title": "You kept your hair",
-   "text": "You said no to the clippers, and he did it on his own."
+   "title": "The back",
+   "text": "He does it every year. He's never once got the back right. Nobody's told him."
   },
   {
    "id": "the-bench",
-   "title": "Her bench",
-   "text": "Every year on his nan's birthday you sit on her bench in the hospice garden with him and two teas. You talk about the league table, mostly."
+   "title": "Too short",
+   "text": "There's a new lady in her room now. She opened the window to tell you you'd missed a bit. She thinks you work there."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "hsv-1-clippers",
-   "title": "The clippers",
+   "title": "Photo shoots",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-hsv-1-clippers",
-    "title": "The clippers",
+    "title": "Photo shoots",
     "category": "teammates",
     "place": "compound:changing-room",
     "size": "small",
@@ -74,7 +73,7 @@
      ]
     },
     "setup": [
-     "{mate.name} has a pair of clippers and a bin bag on the bench. The hospice that looked after his nan is raising money, and he's going bald for it on Friday."
+     "{mate.name}'s sat in the dressing room with a bin bag on. He's cut a hole in it for his head. He's got a pair of clippers in his hand, and nobody's going near him."
     ],
     "talk": {
      "start": "h1",
@@ -82,18 +81,24 @@
       "h1": {
        "who": "mate",
        "say": [
-        "\"It's a grand if two of us do it. I've asked six lads and they've all got photo shoots, apparently. Will you?\""
+        "\"It's for that place my nan's in. They pay double if there's two of us.\" He clicks them on, and off. \"I've asked six. They've all got photo shoots.\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"Go on. Do me first.\"",
-         "tone": "brave",
+         "id": "whose",
+         "label": "\"Whose are them?\"",
+         "tone": "calm",
          "goto": "h2"
         },
         {
+         "id": "yes",
+         "label": "\"Go on, then. Do me first.\"",
+         "tone": "brave",
+         "end": "shaved"
+        },
+        {
          "id": "money",
-         "label": "\"I'll give you the grand. I'm keeping my hair.\"",
+         "label": "\"I'll just pay the other half.\"",
          "tone": "honest",
          "end": "paid",
          "cost": {
@@ -102,14 +107,8 @@
         },
         {
          "id": "no",
-         "label": "\"I can't, mate. Sorry.\"",
-         "tone": "calm",
-         "end": "no"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
+         "label": "\"I can't, mate. Not with my head.\"",
+         "tone": "cold",
          "end": "no"
         }
        ]
@@ -117,20 +116,35 @@
       "h2": {
        "who": "mate",
        "say": [
-        "\"Number one or the full thing?\""
+        "\"The dog's.\" He blows on them. Something comes out. \"They've been washed. He's only a little dog.\""
        ],
        "replies": [
         {
-         "id": "full",
-         "label": "\"Full thing.\"",
-         "tone": "reckless",
+         "id": "yes",
+         "label": "\"Do me first, then.\"",
+         "tone": "brave",
          "end": "shaved"
         },
         {
-         "id": "one",
-         "label": "\"Number one. I'm not a hero.\"",
-         "tone": "humble",
+         "id": "you",
+         "label": "\"You first.\"",
+         "tone": "calm",
          "end": "shaved"
+        },
+        {
+         "id": "money",
+         "label": "\"I'll just pay the other half.\"",
+         "tone": "honest",
+         "end": "paid",
+         "cost": {
+          "moneyWeeks": 1
+         }
+        },
+        {
+         "id": "no",
+         "label": "\"No. No, I can't.\"",
+         "tone": "cold",
+         "end": "no"
         }
        ]
       }
@@ -138,7 +152,7 @@
      "ends": {
       "shaved": [
        {
-        "text": "The video gets more money than the hospice has ever raised in a weekend. Your mum doesn't speak to you for three days.",
+        "text": "They do half of him and half of you, and stop. They've got to be plugged in for two hours. The gaffer comes out, and he sees the pair of you, and he goes back in his office.",
         "effects": {
          "fans": 3,
          "fame": 2
@@ -166,7 +180,7 @@
       ],
       "paid": [
        {
-        "text": "He takes the money and shaves his own head. \"You're a coward,\" he says, smiling.",
+        "text": "He does it on his own. They stop halfway. He trains like that, till his mum's been round with the lead.",
         "npc": [
          {
           "slot": "mate",
@@ -190,7 +204,7 @@
       ],
       "no": [
        {
-        "text": "He does it on his own on Friday with the kit man holding the clippers.",
+        "text": "He does it on his own. They stop halfway. He trains like that, till his mum's been round with the lead.",
         "npc": [
          {
           "slot": "mate",
@@ -217,11 +231,11 @@
      }
     ]
    },
-   "hint": "A team-mate has a pair of clippers"
+   "hint": "One of the lads has got a bin bag on"
   },
   {
    "id": "hsv-1b-funday",
-   "title": "The fun day",
+   "title": "A quid a ball",
    "stage": "screen",
    "gameScreen": "game",
    "after": {
@@ -233,7 +247,7 @@
    },
    "event": {
     "id": "arc-hsv-1b-funday",
-    "title": "The fun day",
+    "title": "A quid a ball",
     "category": "teammates",
     "place": "training:corridor",
     "size": "small",
@@ -247,74 +261,102 @@
       "home:evening"
      ]
     },
-    "setup": [],
+    "setup": [
+     "{mate.short}'s hanging about by your peg. {if arc.path=='shaved'}It's growing back, on both of you. His is coming through ginger.{/if}{if !arc.path=='shaved'}It's growing back. It's coming through ginger.{/if}"
+    ],
     "talk": {
      "start": "h1",
      "nodes": {
       "h1": {
        "who": "mate",
        "say": [
-        "{mate.short}, bald or not, has a leaflet. \"Hospice fun day, Sunday. Me in goal, a quid from the crowd for every one that goes past me. Kids in the wall. Will you take them?\""
+        "\"D'you do anything on a Sunday?\" He's got a pair of gloves on. \"It's only, there's a fun day. At my nan's… where my nan is. I'm in goal. It's a quid a ball. She's got a window.\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"Get in goal.\"",
+         "label": "\"Get in goal, then.\"",
+         "tone": "confident",
+         "goto": "play"
+        },
+        {
+         "id": "nan",
+         "label": "\"Is she any good?\"",
+         "tone": "calm",
+         "goto": "h2"
+        },
+        {
+         "id": "pay",
+         "label": "\"I'll just give you ten quid.\"",
+         "tone": "humble",
+         "end": "paid"
+        },
+        {
+         "id": "quiet",
+         "label": "\"I'm busy, Sunday.\"",
+         "tone": "cold",
+         "end": "skip"
+        }
+       ]
+      },
+      "h2": {
+       "who": "mate",
+       "say": [
+        "\"She says I've never saved anything in my life.\" He pulls his gloves up. \"She means money as well.\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Get in goal, then.\"",
          "tone": "confident",
          "goto": "play"
         },
         {
          "id": "pay",
-         "label": "\"I'll pay for all ten. You can stay dry.\"",
-         "tone": "kind",
+         "label": "\"I'll just give you ten quid.\"",
+         "tone": "humble",
          "end": "paid"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "end": "skip"
         }
        ]
       },
       "play": {
        "activity": {
         "mode": "challenge",
-        "name": "Hospice penalties",
-        "intro": "Ten balls on the hospice's back field. A quid a ball from the crowd for every one past him.",
+        "name": "A quid a ball",
+        "intro": "Ten balls, on the field round the back. It's a quid for every one that goes in. His nan's got her window open.",
         "dials": {
          "rounds": [
           {
            "kind": "corners",
            "balls": 2,
-           "line": "\"Warm-up. Corners. The kids are counting.\""
+           "line": "\"I'm not ready. Do some corners.\""
           },
           {
            "kind": "keeper",
            "balls": 3,
-           "line": "\"Me in goal now. My nan's watching from the window.\""
+           "line": "\"Right. I'm ready.\" Somebody shouts something out of a window."
           },
           {
            "kind": "far",
            "balls": 2,
-           "line": "\"From the tea tent. Low.\""
+           "line": "\"Go back a bit. By the tea.\""
           },
           {
            "kind": "keeper",
            "balls": 2,
-           "line": "\"Two more. I'm getting my eye in.\""
+           "line": "\"She says I'm stood wrong.\""
           },
           {
            "kind": "double",
-           "line": "\"Last one. Double the money if it goes in.\""
+           "line": "\"Last one. It's double, for the last one.\""
           }
          ],
          "keeperSlot": "mate",
          "lines": {
-          "keeper:saved": "\"Not past {name}! Not today!\"",
-          "hit": "\"Quid in the bucket.\"",
+          "keeper:saved": "\"DID YOU SEE THAT?\" he says. It's not to you.",
+          "hit": "A quid goes in the bucket.",
           "over": "\"That's in the car park.\"",
-          "streak3": "\"Right, someone get him a drink.\""
+          "streak3": "There's a lot of laughing, from the window."
          }
         },
         "score": "balls that count (0-10)",
@@ -330,12 +372,12 @@
           "\"Two.\"",
           "\"Three.\"",
           "\"Four.\"",
-          "\"Five. Half a bucket.\"",
+          "\"Five.\"",
           "\"Six.\"",
           "\"Seven.\"",
           "\"Eight.\"",
           "\"Nine.\"",
-          "\"Ten. You're paying for the teas.\""
+          "\"Ten. You're not coming again.\""
          ]
         }
        },
@@ -357,13 +399,13 @@
       "good": {
        "who": "mate",
        "say": [
-        "\"{activity.score} past me. That's the bucket full.\" The kids want your boots signed. One of them wants his boots."
+        "\"{activity.score}.\" He has a look up at the window. \"She's still laughing. She'll be sick.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "Sign the boots.",
-         "tone": "kind",
+         "label": "\"What's she shouting?\"",
+         "tone": "calm",
          "end": "good"
         }
        ]
@@ -371,12 +413,12 @@
       "poor": {
        "who": "mate",
        "say": [
-        "\"{activity.score}. I saved more than you scored.\" He does a lap of the field with his arms out. The hospice nurses cheer him all the way round."
+        "\"{activity.score}! I SAVED some!\" He looks up at the window. He keeps looking. \"She's nodded off.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "Clap him round.",
+         "label": "\"Somebody'll have filmed it.\"",
          "tone": "kind",
          "end": "poor"
         }
@@ -385,12 +427,12 @@
       "stop": {
        "who": "mate",
        "say": [
-        "You feel your calf go and stop. \"Coward,\" he says, smiling, and puts a tenner in the bucket for you."
+        "\"Is that it? You've not had ten.\" He's checking up at the window. \"She says you've not had ten.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Next year.\"",
+         "label": "\"Tell her sorry.\"",
          "tone": "calm",
          "end": "stop"
         }
@@ -400,7 +442,7 @@
      "ends": {
       "good": [
        {
-        "text": "Four hundred and twelve pounds in the bucket. His nan watches it from the window of her room with a blanket on her knees.",
+        "text": "It's about his hair. She's never liked it. There's thirty-eight quid in the bucket, and some foreign.",
         "effects": {
          "fans": 2
         },
@@ -427,7 +469,7 @@
       ],
       "poor": [
        {
-        "text": "Two hundred and nine pounds, and the best afternoon the nurses have had in months.",
+        "text": "Nobody's filmed it. He does the best one again, on his own, with no ball, when she wakes up.",
         "effects": {
          "team": 1
         },
@@ -453,7 +495,7 @@
       ],
       "stop": [
        {
-        "text": "You sit in the tea tent with ice on your calf. His nan sends a nurse out with a biscuit for you.",
+        "text": "A nurse has to do the last few. She's very good.",
         "npc": [
          {
           "slot": "mate",
@@ -469,14 +511,11 @@
       ],
       "paid": [
        {
-        "text": "He takes the money and looks at you like you've missed the point. You have, a bit.",
-        "effects": {
-         "moneyWeeks": -0.2
-        },
+        "text": "He puts it in his glove. He does it with the youth team instead. His nan wants to know which one's the good one.",
         "npc": [
          {
           "slot": "mate",
-          "bond": 2
+          "bond": 1
          }
         ],
         "arc": {
@@ -488,7 +527,7 @@
       ],
       "skip": [
        {
-        "text": "He does it with the youth team. They score eight past him and he loves it.",
+        "text": "He does it with the youth team. They put eight past him. You can hear her on the video.",
         "arc": {
          "set": {
           "mid": "no"
@@ -509,36 +548,36 @@
      }
     ]
    },
-   "hint": "The hospice has a fun day"
+   "hint": "{mate.short} wants to know about Sunday"
   },
   {
    "id": "hsv-2-hospice",
-   "title": "The hospice",
+   "title": "A telly",
    "stage": "3d",
    "after": {
-    "beat": "hsv-1-clippers",
-    "seasons": [
-     1,
-     2
+    "beat": "hsv-1b-funday",
+    "weeks": [
+     6,
+     14
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-hsv-2-hospice",
-    "title": "The hospice",
+    "title": "A telly",
     "category": "teammates",
     "place": "compound:car-park",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "mate",
     "variants": [
      {
       "if": "!sameClub",
       "template": "text-thread",
       "place": "home",
-      "setupSwap": "A text from {mate.short}. His nan died on Sunday."
+      "setupSwap": "Two texts from {mate.short}. You've not heard from him since you left."
      }
     ],
     "trigger": {
@@ -548,20 +587,94 @@
      ]
     },
     "setup": [
-     "{mate.short} is in the car park early, still in his coat. His nan died on Sunday. The hospice has asked if he'll come and open their new garden."
+     "{mate.short}'s in the car park, sat in his car with the door open. He's not got changed."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "go",
-      "label": "\"I'll come with you.\"",
-      "tone": "kind",
-      "cost": {
-       "weekAction": 1
+      "slot": "mate",
+      "pick": "squad",
+      "order": "bond-desc"
+     }
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "mate",
+       "say": [
+        "\"You doing anything after?\" {if sameClub}He's looking at the steering wheel.{/if} \"I've got to go and get a telly.\""
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"What telly?\"",
+         "tone": "calm",
+         "goto": "b"
+        },
+        {
+         "id": "go",
+         "label": "\"No. Go on.\"",
+         "tone": "kind",
+         "end": "go"
+        },
+        {
+         "id": "no",
+         "label": "\"I am, yeah. Sorry.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
       },
-      "outcomes": [
+      "b": {
+       "who": "mate",
+       "say": [
+        "\"My nan's. It's not very big.\""
+       ],
+       "replies": [
+        {
+         "id": "want",
+         "label": "\"Does she not want it?\"",
+         "tone": "honest",
+         "goto": "c"
+        },
+        {
+         "id": "go",
+         "label": "\"Yeah, all right. Go on.\"",
+         "tone": "kind",
+         "end": "go"
+        }
+       ]
+      },
+      "c": {
+       "who": "mate",
+       "say": [
+        "\"…No.\" {if sameClub}He puts his seat belt on. He takes it off again.{/if} \"They want the room, for somebody. They said by three.\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Come on, then.\"",
+         "tone": "kind",
+         "end": "go"
+        },
+        {
+         "id": "sorry",
+         "label": "\"Mate. I'm sorry.\"",
+         "tone": "honest",
+         "end": "words"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "go": [
        {
-        "text": "{if arc.path=='shaved'}The photo of the two of you with no hair is on the wall by the door. He laughs at it, then he has to go outside for a bit.{/if}{if !arc.path=='shaved'}You stand next to him while he cuts the ribbon.{/if}",
+        "if": "arc.path=='shaved'",
+        "text": "There's a photo up in there, by the kettle, of the two of you, half done. It's a tiny little telly. You take an end each.",
         "effects": {
+         "energy": -4,
          "fans": 2
         },
         "npc": [
@@ -577,131 +690,12 @@
           "tag": "came-to-the-hospice",
           "strength": 3
          }
-        ],
-        "arc": {
-         "end": "for-his-nan",
-         "set": {
-          "ended": "for-his-nan"
-         },
-         "next": "hsv-3-bench",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        },
-        "book": {
-         "tag": "bald-on-nans-bench",
-         "strength": 2
-        }
-       }
-      ]
-     },
-     {
-      "id": "words",
-      "label": "\"I'm sorry, mate.\"",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='shaved'",
-        "text": "\"She liked you. She said you had a kind face, for a footballer.\"",
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "for-his-nan",
-         "set": {
-          "ended": "for-his-nan"
-         },
-         "next": "hsv-3-bench",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        },
-        "book": {
-         "tag": "bald-on-nans-bench",
-         "strength": 2
-        }
+        ]
        },
        {
-        "text": "He nods and goes in to train.",
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": 1
-         }
-        ],
-        "arc": {
-         "end": "kept-your-hair",
-         "set": {
-          "ended": "kept-your-hair"
-         },
-         "next": "hsv-3-bench",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "mate",
-      "pick": "squad",
-      "order": "bond-desc"
-     }
-    ]
-   },
-   "hint": "A season on, a reason to remember"
-  },
-  {
-   "id": "hsv-3-bench",
-   "title": "The bench",
-   "stage": "3d",
-   "after": {
-    "beat": "hsv-2-hospice",
-    "seasons": [
-     1,
-     1
-    ]
-   },
-   "n": 3,
-   "event": {
-    "id": "arc-hsv-3-bench",
-    "title": "The bench",
-    "category": "teammates",
-    "place": "training:corridor",
-    "size": "small",
-    "rarity": "callback",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "mate",
-    "trigger": {
-     "when": [
-      "arrive:training",
-      "home:evening"
-     ]
-    },
-    "setup": [
-     "A season on from the garden. There's a bench in it now with his nan's name on a little brass plate. It's her birthday on Sunday, and {mate.short} asks if you'll come and sit on it with him."
-    ],
-    "choices": [
-     {
-      "id": "text",
-      "label": "Send him a text on the day instead.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='shaved'",
-        "text": "He sends back a photo of the bench with the photo of the two of you bald propped up on it.",
+        "text": "It's a tiny little telly. You take an end each.",
         "effects": {
+         "energy": -4,
          "fans": 2
         },
         "npc": [
@@ -714,51 +708,134 @@
         "remember": [
          {
           "slot": "mate",
-          "tag": "sat-on-nans-bench",
+          "tag": "came-to-the-hospice",
           "strength": 3
          }
-        ],
-        "arc": {
-         "end": "for-his-nan"
-        },
-        "snub": "mate",
-        "cutscene": "cs-sofa-text",
-        "book": {
-         "tag": "bald-on-nans-bench",
-         "strength": 2
-        }
-       },
+        ]
+       }
+      ],
+      "words": [
        {
-        "text": "\"Cheers mate.\" He goes on his own.",
+        "text": "\"Yeah,\" he says. \"It's only a little telly.\"",
         "npc": [
          {
           "slot": "mate",
-          "bond": 1
+          "bond": 3
          }
-        ],
-        "remember": [
+        ]
+       }
+      ],
+      "no": [
+       {
+        "text": "\"No, no,\" he says. \"It's only a little telly.\"",
+        "npc": [
          {
           "slot": "mate",
-          "tag": "paid-instead-of-shaving",
-          "strength": 1
+          "bond": -4
          }
         ],
-        "arc": {
-         "end": "kept-your-hair"
-        },
-        "snub": "mate",
-        "cutscene": "cs-sofa-text"
+        "snub": "mate"
        }
       ]
-     },
+     }
+    }
+   },
+   "hint": "{mate.short} wants to know what you're doing after"
+  },
+  {
+   "id": "hsv-3-bench",
+   "title": "The lead",
+   "stage": "3d",
+   "after": {
+    "beat": "hsv-1b-funday",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-hsv-3-bench",
+    "title": "The lead",
+    "category": "teammates",
+    "place": "compound:changing-room",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "mate",
+    "trigger": {
+     "when": [
+      "arrive:training",
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "{mate.short}'s hair's enormous. He's been growing it since last year. He puts a carrier bag on the bench, and he gets the clippers out. Then he gets a lead out. Then he gets another one out."
+    ],
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "teas",
-      "label": "Bring two teas.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "mate",
+      "pick": "squad",
+      "order": "bond-desc"
+     }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "template": "text-thread",
+      "place": "home",
+      "setupSwap": "A photo from {mate.short}. It's the clippers. It's the lead, as well, and another lead, and another one."
+     }
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "mate",
+       "say": [
+        "\"It's the fun day, Sunday.\" {if sameClub}There's another lead in there.{/if} \"I've brought the lead.\""
+       ],
+       "replies": [
+        {
+         "id": "me",
+         "label": "\"Both sides, this time.\"",
+         "tone": "brave",
+         "end": "shave",
+         "requires": [
+          "arc.path=='shaved'"
+         ]
+        },
+        {
+         "id": "first",
+         "label": "\"Go on, then. Do me first.\"",
+         "tone": "brave",
+         "end": "shave",
+         "requires": [
+          "!arc.path=='shaved'"
+         ]
+        },
+        {
+         "id": "hold",
+         "label": "\"I'll hold the lead.\"",
+         "tone": "kind",
+         "end": "hold"
+        },
+        {
+         "id": "no",
+         "label": "\"I'm away, Sunday.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "shave": [
        {
-        "if": "arc.path=='shaved' || arc.mid=='shot'",
-        "text": "You sit for an hour. He talks about her for ten minutes and then about the league table for fifty. Next year he texts you the day before.",
+        "text": "It reaches as far as the bench under her window. He does all of you in one go, and then he stands back. \"She'd say that's too short,\" he says.",
         "npc": [
          {
           "slot": "mate",
@@ -776,34 +853,51 @@
         "arc": {
          "end": "the-bench"
         },
-        "cutscene": "cs-handshake"
-       },
+        "cutscene": "cs-handshake",
+        "effects": {
+         "fans": 2
+        },
+        "book": "bald-on-nans-bench"
+       }
+      ],
+      "hold": [
        {
-        "text": "You sit with him. It's a bit awkward, and then it isn't.",
+        "text": "You stand in a flower bed for an hour, holding three leads. Somebody comes out with a tray of tea, and a hat for him.",
         "npc": [
          {
           "slot": "mate",
-          "bond": 4
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "effects": {
+         "energy": -3,
+         "fans": 1
+        },
+        "arc": {
+         "end": "for-his-nan"
+        }
+       }
+      ],
+      "no": [
+       {
+        "text": "He rings you on the Sunday. He's got them switched on. \"How d'you do the back?\" he says.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -3
          }
         ],
         "arc": {
          "end": "kept-your-hair"
         },
-        "cutscene": "cs-handshake"
+        "snub": "mate"
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "mate",
-      "pick": "squad",
-      "order": "bond-desc"
-     }
-    ]
+    }
    },
-   "hint": "Something in the hospice garden"
+   "hint": "It's that time of year"
   }
  ]
 }

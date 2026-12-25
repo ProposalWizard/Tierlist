@@ -82,7 +82,7 @@ export default function CallUpScreen({ decision, onContinue }: {
             </h1>
             <div className="mt-3 text-[15px] font-bold text-white">
               {called
-                ? `You're in the ${nation} squad${tournament ? ` for the ${period.comp}` : ""}${starter ? " — as a starter" : ""}.`
+                ? `You're in the ${nation} squad${tournament ? ` for the ${period.comp}` : ""}${starter ? ", and you're starting" : ""}.`
                 : `Left out of the ${nation} squad.`}
             </div>
             <div className="mt-1 text-[13px] font-semibold text-white/85">{reason}</div>

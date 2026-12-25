@@ -1,8 +1,8 @@
 {
  "id": "arc-two-old-men",
- "title": "Two old men",
+ "title": "He's deaf",
  "owner": "blue",
- "summary": "You've played for both clubs across the park. The two old legends, the one with the sweet tin and the one who tapes his wedding ring, have been friends for fifty years and have never once sat at the same table. There's a charity dinner in derby week, and you have the seating plan.",
+ "summary": "You've played for both clubs across the park, so they've got you doing the tables for the charity dinner. The two old legends have been mates for fifty years, and they've never sat together. They both ring you. They both say the other one's deaf.",
  "size": "big",
  "about": {
   "who": [
@@ -37,11 +37,8 @@
   },
   {
    "slot": "red",
-   "pick": "memory",
-   "tags": [
-    "stood-at-the-court"
-   ],
-   "optional": true
+   "pick": "legend",
+   "club": "liverpool"
   }
  ],
  "vars": {
@@ -51,20 +48,20 @@
  "ends": [
   {
    "id": "one-table",
-   "title": "One table",
-   "text": "Two old men from either side of the park sit at one table now, once a month, at a café halfway between the grounds. They say it's your fault."
+   "title": "The bigger half",
+   "text": "They do the first Monday of the month now. They turn their hearing aids off, to save the batteries. The café's asked them if they've ever tried the one over the road."
   },
   {
    "id": "two-tables",
-   "title": "Two tables",
-   "text": "The two old men went back to their own tables. They still talk on the phone after every derby, and still never sit together."
+   "title": "How's his chest?",
+   "text": "They both ring you, the same night, to ask how the other one is. They've got each other's numbers. They've had them since 1971."
   }
  ],
  "promises": {
   "p-table": {
    "id": "p-table",
    "to": "blue",
-   "text": "Sit the two old men at one table at the derby dinner",
+   "text": "Put the two old men on one table at the charity dinner",
    "due": {
     "weeks": [
      1,
@@ -78,9 +75,9 @@
      "quiet"
     ]
    },
-   "dueText": "the charity dinner, derby week",
+   "dueText": "The clubs' charity dinner",
    "kept": {
-    "text": "You said you'd get them to one table, and you did.",
+    "text": "You said one table, and they got one table. You got the kitchen door.",
     "npc": [
      {
       "slot": "blue",
@@ -93,7 +90,7 @@
     ]
    },
    "broken": {
-    "text": "You promised two old men one table.",
+    "text": "You said one table. He took his bread roll with him.",
     "npc": [
      {
       "slot": "blue",
@@ -117,12 +114,12 @@
  "beats": [
   {
    "id": "tom-1-plan",
-   "title": "The seating plan",
+   "title": "Table fourteen",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-tom-1-plan",
-    "title": "The seating plan",
+    "title": "Table fourteen",
     "category": "legend",
     "place": "home:sofa",
     "size": "big",
@@ -136,7 +133,8 @@
      ]
     },
     "setup": [
-     "Derby week. The charity dinner's seating plan comes by email. Both old men are on it, at tables nine and fourteen, either end of the room. They always are."
+     "You've played for both clubs, so they've got you doing the tables for the charity dinner. {blue.name}'s on nine. {red.name}'s on fourteen. They've been mates for fifty years. They've never sat together.",
+     "{red.short}'s just rung.{if mem(red,'stood-at-the-court')} \"Order,\" he said, and he had a good laugh at that.{/if} He doesn't want to go next to {blue.short}, because {blue.short}'s deaf. The phone goes again."
     ],
     "talk": {
      "start": "p1",
@@ -144,50 +142,44 @@
       "p1": {
        "who": "blue",
        "say": [
-        "{blue.short} rings. \"You've played for both of us. You'll know where to sit.{if book('sweet-for-the-kitman')} You gave the kit man his sweet, so you've manners.{/if}\"",
-        "\"Don't put me next to him.\" He laughs. You can't tell if he means it.",
-        "{if told(arc-the-sweet-tin:drove-out)}\"You drove to the coast for my sweets. I'll trust you with a table.\"{/if}",
-        "{if told(arc-the-sweet-tin:next-debutant)}\"You wanted the last sweet for the next lad. Think of him with this.\"{/if}",
-        "{if told(arc-the-sweet-tin:let-it-go)}\"You told me to let the tin go. I didn't, and I won't let this go.\"{/if}"
+        "\"WHO'S THIS?\" says {blue.short}. He rang you. \"Listen. The dinner. Don't put me next to him, all right? He's deaf.\" There's a sweet going round his teeth.",
+        "{if told(arc-the-sweet-tin:drove-out)}\"It's one of them you fetched me,\" he says.{/if}{if told(arc-the-sweet-tin:next-debutant)}\"It's a mint,\" he says. \"The new lad had the other one. He spat it out.\"{/if}",
+        "{if told(arc-the-sweet-tin:let-it-go)}\"It's a mint,\" he says. \"You said mints. It's not the same.\"{/if}",
+        "\"Where've you got him, anyway?\""
        ],
        "replies": [
         {
-         "id": "together",
-         "label": "\"I'm sitting you together.\"",
-         "tone": "brave",
-         "end": "together",
-         "promise": "p-table",
-         "var": {
-          "table": "together"
-         }
-        },
-        {
          "id": "ask",
-         "label": "\"I'll ask him first.\"",
-         "tone": "kind",
+         "label": "\"Fourteen. By the door.\"",
+         "tone": "calm",
          "goto": "p2"
         },
         {
          "id": "apart",
-         "label": "\"Separate tables. Like always.\"",
-         "tone": "calm",
+         "label": "\"Same as every year.\"",
+         "tone": "cold",
          "end": "apart",
          "var": {
           "table": "apart"
          }
+        },
+        {
+         "id": "deaf",
+         "label": "\"He says YOU'RE deaf.\"",
+         "tone": "confident",
+         "goto": "p3"
         }
        ]
       },
       "p2": {
-       "who": "red",
+       "who": "blue",
        "say": [
-        "{red.short} rings back inside a minute. You can hear tape being torn. \"If he can stand it, I can. Tell him I want the seat facing the door.\"{if book('held-the-gavel')} \"And you can bring that gavel.\"{/if}",
-        "{if told(arc-the-court:be-there)}\"You said you'd be at my bus stop, once. Be at this table.\"{/if}{if told(arc-the-court:cant-friday)}\"You couldn't do my Friday. You can do a Saturday dinner.\"{/if}"
+        "\"By the DOOR? Oh, come on,\" he says. \"He'll be in a draught there.\" The sweet goes round. \"Not that it's anything to do with me.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"One table, then.\"",
+         "label": "\"You can both have my table.\"",
          "tone": "kind",
          "end": "together",
          "promise": "p-table",
@@ -197,7 +189,34 @@
         },
         {
          "id": "no",
-         "label": "\"Maybe not this year.\"",
+         "label": "\"He can keep his coat on.\"",
+         "tone": "calm",
+         "end": "apart",
+         "var": {
+          "table": "apart"
+         }
+        }
+       ]
+      },
+      "p3": {
+       "who": "blue",
+       "say": [
+        "\"Oh, does he?\" says {blue.short}. \"I've been shouting at that man for fifty years.\" The sweet goes round. \"Where is he, by the door? He'll be in a draught.\""
+       ],
+       "replies": [
+        {
+         "id": "yes-then",
+         "label": "\"You can both have my table.\"",
+         "tone": "kind",
+         "end": "together",
+         "promise": "p-table",
+         "var": {
+          "table": "together"
+         }
+        },
+        {
+         "id": "no-then",
+         "label": "\"He can keep his coat on.\"",
          "tone": "calm",
          "end": "apart",
          "var": {
@@ -210,7 +229,7 @@
      "ends": {
       "together": [
        {
-        "text": "You move two place cards to table one. It takes four seconds and feels like signing for a club.",
+        "text": "\"Well, if you've GOT to,\" he says. You put them on table one. You're on twenty-two now, by the kitchen, and so's your mum. She's had her hair done.",
         "npc": [
          {
           "slot": "blue",
@@ -220,13 +239,12 @@
           "slot": "red",
           "bond": 4
          }
-        ],
-        "cutscene": "cs-handshake"
+        ]
        }
       ],
       "apart": [
        {
-        "text": "Tables nine and fourteen, as ever. {blue.short} says that's sensible. He sounds disappointed.",
+        "text": "\"Good,\" he says. \"Good. Well. Tell him to bring a scarf.\" He puts the phone down, and he misses, and he has another go.",
         "npc": [
          {
           "slot": "blue",
@@ -243,8 +261,7 @@
           "tag": "left-us-apart",
           "strength": 2
          }
-        ],
-        "cutscene": "cs-sofa-text"
+        ]
        }
       ]
      }
@@ -258,20 +275,16 @@
      },
      {
       "slot": "red",
-      "pick": "memory",
-      "tags": [
-       "stood-at-the-court"
-      ],
-      "optional": true
+      "pick": "legend",
+      "club": "liverpool"
      }
     ]
    },
-   "hint": "The seating plan for the derby dinner has come",
-   "cutscene": "cs-drive-call"
+   "hint": "Somebody's shouting down your phone"
   },
   {
    "id": "tom-2-dinner",
-   "title": "The dinner",
+   "title": "WHAT?",
    "stage": "3d",
    "n": 2,
    "after": {
@@ -283,7 +296,7 @@
    },
    "event": {
     "id": "arc-tom-2-dinner",
-    "title": "The dinner",
+    "title": "WHAT?",
     "category": "legend",
     "place": "town:function-room",
     "size": "big",
@@ -297,21 +310,23 @@
      ]
     },
     "setup": [
-     "A hotel function room near the park. Round tables, a raffle, an auctioneer who used to read the local news.",
-     "{if arc.table=='together'}Table one. {red.short} has the seat facing the door. {blue.short} has his tin. Neither of them says a word through the soup.{/if}",
-     "{if arc.table=='apart'}{blue.short} at table nine. {red.short} at fourteen. They raise a glass to each other across the room, the way they always do.{/if}"
+     "{if arc.table=='together'}You and your mum are on twenty-two. The door gets the back of your chair, every time they bring a plate out. \"You can see everybody from here,\" says your mum.{/if}",
+     "{if arc.table=='together'}They've got their hearing aids out, up on table one. They think they're whispering. \"IS THAT A WIG?\" says {red.short}. The auctioneer stops.{/if}",
+     "{if arc.table=='apart'}They've got their hearing aids out. \"WHAT'S THE SOUP?\" shouts {blue.short}, from nine. \"IT'S SOUP,\" shouts {red.short}, from fourteen. The auctioneer stops.{/if}",
+     "\"Could somebody have a word with them?\" says the lady from the charity. \"We've got a caravan to sell.\""
     ],
     "choices": [
      {
       "id": "story",
-      "label": "Tell them about playing for both clubs.",
+      "label": "{if arc.table=='together'}\"Leave them. I'll buy it.\"{/if}{if arc.table=='apart'}\"Put them on my table, then.\"{/if}",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.table=='together'",
-        "text": "You tell them about both dressing rooms. By the main course they're correcting each other. By pudding they're arguing about a throw-in from 1971 that went the wrong way for both of them.",
+        "text": "It's a week in a caravan. You're the only one bidding, and you still go up twice. \"HOW MUCH?\" says table one.",
         "effects": {
-         "fans": 6
+         "fans": 3,
+         "moneyWeeks": -0.1
         },
         "npc": [
          {
@@ -329,52 +344,56 @@
           "tag": "sat-with-him-at-last",
           "strength": 3
          }
-        ],
-        "cutscene": "cs-pub-corner"
+        ]
        },
        {
-        "text": "You tell table nine about both clubs, then walk over and tell table fourteen. Same story. They both laugh in the same places.",
+        "text": "They pick their soup up, and they carry it straight past each other, and they have to come back. You and your mum go on twenty-two. The kitchen door gets your chair. \"You can see everybody from here,\" she says.",
         "effects": {
-         "fans": 3
+         "fans": 2,
+         "energy": -3
         },
         "npc": [
          {
           "slot": "blue",
-          "bond": 3
+          "bond": 5
          },
          {
           "slot": "red",
-          "bond": 3
+          "bond": 5
          }
         ],
-        "cutscene": "cs-pub-corner"
+        "arc": {
+         "set": {
+          "table": "together"
+         }
+        }
        }
       ]
      },
      {
       "id": "quiet",
-      "label": "Leave them to it. Bid on the raffle.",
+      "label": "Go over and tell them.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.table=='together'",
-        "text": "You win a meat hamper. When you look round, {blue.short} has opened the tin and {red.short} has taken a red one without being asked.",
+        "text": "\"WHAT?\" says {blue.short}. \"WHAT'S HE SAY?\" says {red.short}. You have three goes at it. By then the caravan's gone to a man who was waving at his wife.",
         "effects": {
-         "fans": 3
+         "fans": 1
         },
         "npc": [
          {
           "slot": "blue",
-          "bond": 4
+          "bond": 2
          },
          {
           "slot": "red",
-          "bond": 4
+          "bond": 2
          }
         ]
        },
        {
-        "text": "You win a meat hamper. They wave at each other across the room at the end, like ships.",
+        "text": "You do nine, and then you do fourteen, and then you've got to go back to nine, because he wants to know what {red.short} said. The caravan's gone to a man who was waving at his wife.",
         "effects": {
          "fans": 1
         },
@@ -389,28 +408,53 @@
      },
      {
       "id": "leave",
-      "label": "Slip out early. Derby's on Sunday.",
+      "label": "{if arc.table=='together'}\"Can one of them go on fourteen?\"{/if}{if arc.table=='apart'}Have your soup.{/if}",
       "tone": "cold",
       "outcomes": [
        {
-        "text": "You leave after the soup. Two old men sit at a table for ten with eight strangers and don't know what to say.",
+        "if": "arc.table=='together'",
+        "text": "\"Fourteen, is it?\" says {red.short}. He gets his jacket off the back of the chair, and he takes his bread roll with him. {blue.short} moves the salt over, to where the plate was.",
         "effects": {
          "team": 1
         },
         "npc": [
          {
           "slot": "blue",
-          "bond": -4
+          "bond": -6
          },
          {
           "slot": "red",
-          "bond": -4
+          "bond": -6
          }
         ],
         "promiseBroken": [
          "p-table"
         ],
-        "cutscene": "cs-drive-past"
+        "arc": {
+         "set": {
+          "table": "apart"
+         }
+        },
+        "remember": [
+         {
+          "slot": "blue",
+          "tag": "kept-us-apart",
+          "strength": 3
+         }
+        ]
+       },
+       {
+        "text": "\"IS IT NICE?\" \"IT'S ALL RIGHT.\" It goes on right through the caravan.",
+        "npc": [
+         {
+          "slot": "blue",
+          "bond": -1
+         },
+         {
+          "slot": "red",
+          "bond": -1
+         }
+        ]
        }
       ]
      }
@@ -423,36 +467,33 @@
      },
      {
       "slot": "red",
-      "pick": "memory",
-      "tags": [
-       "stood-at-the-court"
-      ],
-      "optional": true
+      "pick": "legend",
+      "club": "liverpool"
      }
     ]
    },
-   "hint": "The derby charity dinner"
+   "hint": "The clubs' charity dinner"
   },
   {
    "id": "tom-3-photo",
-   "title": "The photo",
+   "title": "Who's paying",
    "stage": "phone",
    "n": 3,
    "after": {
     "beat": "tom-2-dinner",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     4,
+     8
     ]
    },
    "event": {
     "id": "arc-tom-3-photo",
-    "title": "The photo",
+    "title": "Who's paying",
     "category": "legend",
     "place": "home:sofa",
     "size": "big",
     "rarity": "callback",
-    "template": "text-thread",
+    "template": "phone-call",
     "screen": "card",
     "speaker": "blue",
     "trigger": {
@@ -461,20 +502,23 @@
      ]
     },
     "setup": [
-     "A season on. A photo from a number you don't know. A café halfway between the two grounds."
+     "{if arc.table=='together'}It's {blue.short}'s number, and it's {red.short}. \"HE CAN'T WORK IT,\" he says. There's cups going, and a till. \"WE'RE IN THE CAFÉ. HE WON'T LET ME PAY.\"{/if}",
+     "{if arc.table=='together'}\"IT'S MY TURN,\" says {blue.short}, from somewhere near the phone.{/if}",
+     "{if arc.table=='apart'}\"WHO'S THIS?\" says {blue.short}. He rang you. \"How's his chest?\" \"Whose chest?\" \"HIS. Come on,\" he says. \"He sounded chesty, at that dinner.\"{/if}"
     ],
     "choices": [
      {
       "id": "open",
-      "label": "Open it.",
+      "label": "{if arc.table=='together'}\"Stay there. I'll pay.\"{/if}{if arc.table=='apart'}\"Ring him and ask him.\"{/if}",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.table=='together'",
-        "text": "Two old men at one table, two teas, a tin of sweets between them. Underneath: \"Every first Monday. It's your fault. {blue.initial} and {red.initial}.\"",
+        "text": "It's two teas and a scone. They've cut the scone in half, and they're having a row about which half's bigger. You get there, and you pay, and neither of them looks up.",
         "effects": {
-         "fans": 6,
-         "reputation": 4
+         "fans": 3,
+         "reputation": 2,
+         "energy": -6
         },
         "npc": [
          {
@@ -505,7 +549,7 @@
         "unlock": "legends-lounge"
        },
        {
-        "text": "Two empty chairs at a café table, and a note: \"We got as far as the door. Maybe next year.\" Nobody signs it.",
+        "text": "\"I'm not ringing HIM,\" he says. \"He'll think there's something up.\" At ten past, {red.short} rings. He wants to know how {blue.short}'s knees are.",
         "effects": {
          "fans": 1
         },
@@ -534,12 +578,12 @@
      },
      {
       "id": "ring",
-      "label": "Ring the number.",
-      "tone": "brave",
+      "label": "{if arc.table=='together'}\"Toss a coin for it.\"{/if}{if arc.table=='apart'}\"He was asking about yours.\"{/if}",
+      "tone": "confident",
       "outcomes": [
        {
         "if": "arc.table=='together'",
-        "text": "{blue.short} answers. You can hear {red.short} in the background saying it's his turn to pay. \"First Monday of the month,\" says {blue.short}. \"You're buying next time.\"",
+        "text": "\"HEADS,\" they both say. It goes quiet, and then there's a lot of chairs. \"He's dropped it,\" says {red.short}.",
         "effects": {
          "fans": 4,
          "reputation": 3
@@ -568,7 +612,7 @@
         "unlock": "legends-lounge"
        },
        {
-        "text": "Nobody answers. It was {blue.short}'s grandson, testing the camera. The two old men still ring each other after every derby and still don't sit together.",
+        "text": "\"Oh, was he? Right,\" says {blue.short}. The sweet goes round. \"What did he say, then?\" He didn't say anything. You have to think of something.",
         "npc": [
          {
           "slot": "blue",
@@ -601,15 +645,12 @@
      },
      {
       "slot": "red",
-      "pick": "memory",
-      "tags": [
-       "stood-at-the-court"
-      ],
-      "optional": true
+      "pick": "legend",
+      "club": "liverpool"
      }
     ]
    },
-   "hint": "A season on, a photo comes through"
+   "hint": "{blue.short}'s number's come up"
   }
  ]
 }

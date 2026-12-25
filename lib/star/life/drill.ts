@@ -362,41 +362,41 @@ export function denAfter(end: BallEnd, streak: number, i: number, feeds: Feed[] 
   const round = f?.round;
   const own = (...keys: string[]) => { for (const k of keys) { const v = lines?.[k]; if (v) return v; } return null; };
   if (end === "hit") {
-    if (last) return own("double:hit") ?? "\"Twenty. Told you it was double.\"";
-    if (streak + 1 >= 4) return own("streak4") ?? "\"Four on the bounce. Stop counting, I'll do that.\"";
-    if (streak + 1 === 3) return own("streak3") ?? "\"That's three in a row, so don't think about it.\"";
+    if (last) return own("double:hit") ?? "\"Twenty. Go on, then. Twenty.\"";
+    if (streak + 1 >= 4) return own("streak4") ?? "\"Four. No, I'm not counting. That's four.\"";
+    if (streak + 1 === 3) return own("streak3") ?? "\"That's three. Don't say anything. Three.\"";
     const mine = own(`${round}:hit`, "hit");
     if (mine) return mine;
     switch (round) {
-      case "crossbar": return "\"Ding. There goes my fiver.\"";
-      case "props": return f.target.kind === "tyre" ? "\"Through the tyre! Thirty years that's hung there.\"" : "\"Bucket's over. I'll fill it again.\"";
-      case "keeper": return i % 2 ? "\"I never saw it. Honest.\"" : "\"Too quick for me, that.\"";
-      case "lights-out": return "\"Heard me, hit it. That's the job.\"";
-      case "volley": return "\"Never touched the floor. Lovely.\"";
-      case "header": return "\"Forehead. Told you.\"";
-      case "cutback": return "\"First time, far corner. That's a goal on Saturday.\"";
-      case "half-volley": return "\"Off the bounce and in. Sweet as you like.\"";
-      case "chip": return "\"Over his head. He never saw it, and he's a dummy.\"";
-      case "skip": return "\"In the skip! Thirty years and nobody's done that.\"";
-      default: return i % 2 ? "\"Right where I said.\"" : "\"Low and hard, that's it.\"";
+      case "crossbar": return "\"Ding. I've not got a fiver. I'll owe you.\"";
+      case "props": return f.target.kind === "tyre" ? "\"Through it! Thirty years that's been up there.\"" : "\"That was full, that. It's gone in my shoe.\"";
+      case "keeper": return i % 2 ? "\"Never saw it. There's a light. Behind you.\"" : "\"I let that in. I let you have that.\"";
+      case "lights-out": return "\"Was that in? It sounded in.\"";
+      case "volley": return "\"Ooh. That never touched the floor.\"";
+      case "header": return "\"Forehead. See? Nobody's died.\"";
+      case "cutback": return "\"Do that Saturday. Don't say I showed you.\"";
+      case "half-volley": return "\"Did you mean that? You meant that.\"";
+      case "chip": return "\"Over him. He's not even moved. Look at him.\"";
+      case "skip": return "\"It's in the skip. It's in the bloody skip.\"";
+      default: return i % 2 ? "\"That's where I said. That's where I said!\"" : "\"Low. Yeah. Lovely. Get the next one.\"";
     }
   }
-  if (streak >= 3) return own("broken") ?? "\"There it is. You started thinking.\"";
-  if (last) return own("double:miss", `double:${end}`) ?? (end === "saved" ? "\"Saved it! Ten off, and I'm telling everyone.\"" : "\"That's ten off, then. You looked up.\"");
+  if (streak >= 3) return own("broken") ?? "\"There you go. You were thinking. I saw you.\"";
+  if (last) return own("double:miss", `double:${end}`) ?? (end === "saved" ? "\"Saved it! Ten off! Did you see that?\"" : "\"Ten off. What were you looking at?\"");
   const mine = own(`${round}:${end}`, end);
   if (mine) return mine;
   switch (end) {
-    case "wrong": return round === "lights-out" ? "\"Other side! Were you listening?\"" : "\"I said the other one.\"";
-    case "under-bar": return "\"In, but I said the bar. My fiver's safe.\"";
-    case "missed-it": return f?.target.kind === "tyre" ? "\"Round it, not through it.\"" : f?.target.kind === "skip" ? "\"Skip's still empty. Drop it in, don't drive it.\"" : "\"Bucket's still standing.\"";
-    case "in-net": return "\"In the net. I said the skip.\"";
-    case "blocked": return "\"Straight into the dummy. Over him!\"";
-    case "post": return "\"Off the post, and that's nowt.\"";
-    case "wide": return round === "volley" || round === "half-volley" ? "\"Wide. Watch it onto your laces.\"" : round === "header" ? "\"Wide. Eyes open next time.\"" : "\"Wide. You opened your body.\"";
-    case "over": return round === "crossbar" ? "\"Over the bar, not on it.\"" : "\"Over. Get your knee over it.\"";
-    case "high": return "\"In, but too high. A keeper eats that.\"";
-    case "central": return round === "half-volley" ? "\"In, but I said inside a post.\"" : "\"In, but he'd have saved that one.\"";
-    case "saved": return round === "keeper" ? "\"Still got it! {age}, me.\"" : "\"He's read you.\"";
+    case "wrong": return round === "lights-out" ? "\"Other side! I was shouting it!\"" : "\"Other one. I said the other one. Didn't I?\"";
+    case "under-bar": return "\"That's in. I didn't say in. I said the bar.\"";
+    case "missed-it": return f?.target.kind === "tyre" ? "\"Through it. Not round it. Through it.\"" : f?.target.kind === "skip" ? "\"Miles off. Drop it in. Don't belt it.\"" : "\"Bucket's fine. Bucket's not bothered.\"";
+    case "in-net": return "\"That's the net. The skip, I said.\"";
+    case "blocked": return "\"You've hit him. Over him! He can't move.\"";
+    case "post": return "\"Post. That's nowt. Nice noise, mind.\"";
+    case "wide": return round === "volley" || round === "half-volley" ? "\"Wide. You've got to look at it.\"" : round === "header" ? "\"Wide. You shut your eyes. I was stood here.\"" : "\"Wide. That's in the hedge. You're getting that.\"";
+    case "over": return round === "crossbar" ? "\"Over. On it, I said. Not over it.\"" : "\"Over. That's in the car park. That's a car.\"";
+    case "high": return "\"It's in. It's too high. He has that all day.\"";
+    case "central": return round === "half-volley" ? "\"It's in. I said by a post, though.\"" : "\"In. He'd have had that. I'd have had that.\"";
+    case "saved": return round === "keeper" ? "\"Got it! {age}! I'm {age}!\"" : "\"He knew. He knew where that was going.\"";
   }
 }
 

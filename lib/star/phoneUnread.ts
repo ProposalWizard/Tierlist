@@ -58,10 +58,10 @@ export function recordChaseText(career: CareerState, hall?: string | null): stri
     if (gap <= 0 || p < r.value * 0.5 || gap > Math.max(2, Math.round(r.value * 0.1))) continue;
     const ratio = gap / r.value;
     const unit = gap === 1 ? r.unit.replace(/s$/, "") : r.unit;
-    if (!best || ratio < best.ratio) best = { ratio, text: `You're only ${gap} ${unit} away from ${r.holder}'s record: ${r.label.replace("Premier League", "PL")}. Go get it!` };
+    if (!best || ratio < best.ratio) best = { ratio, text: `You're ${gap} ${unit} off ${r.holder}'s record: ${r.label.replace("Premier League", "PL")}. No pressure. Loads of pressure` };
   }
   if (best) return best.text;
-  return hall ? `${hall}. Go get it!` : null;
+  return hall ? `${hall}. I've told my mum` : null;
 }
 
 /** Messages, built from real career facts (Mikey, 22 Oct 2026: the gaffer's scout

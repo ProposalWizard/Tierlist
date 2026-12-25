@@ -1,8 +1,8 @@
 {
  "id": "arc-bar-for-breakfast",
- "title": "Breakfast is on the bar",
+ "title": "I carried it",
  "owner": "coach",
- "summary": "The first-team coach bets you a week of breakfasts that you can't hit the bar more than him from the edge of the box. Then you play it. A season later he wants a rematch, or he still owes you.",
+ "summary": "{coach.short} bets you a week of breakfasts he can hit the bar more than you can. He's not been practising, he says. There's a dent in it.",
  "size": "small",
  "about": {
   "who": [
@@ -38,26 +38,31 @@
  "ends": [
   {
    "id": "breakfast-club",
-   "title": "Breakfast club",
-   "text": "The crossbar bet became a thing. Whoever loses buys bacon rolls."
+   "title": "He does the scoring",
+   "text": "It's every Friday now, and there are eleven in it. The loser gets them in. He's never lost. He does the scoring."
   },
   {
    "id": "never-paid",
-   "title": "He never paid",
-   "text": "He still owes you four breakfasts, and it's still on the whiteboard."
+   "title": "It's getting smaller",
+   "text": "He still owes you. You can't agree how many it is. It's getting smaller."
+  },
+  {
+   "id": "the-clang",
+   "title": "Did you see that?",
+   "text": "He's still at it, most nights. There's a big clang. Then it's \"DID YOU SEE THAT?\" You've not seen it yet."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "brk-1-bet",
-   "title": "A week of breakfasts",
+   "title": "Five each",
    "stage": "screen",
    "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-brk-1-bet",
-    "title": "A week of breakfasts",
+    "title": "Five each",
     "category": "training",
     "place": "compound:pitch-1",
     "size": "small",
@@ -74,7 +79,7 @@
      ]
     },
     "setup": [
-     "Training's done. {coach.name} is juggling a ball on the edge of the box in his flip-flops."
+     "Training's done. {coach.name}'s on the edge of the box, with five balls in a row. He's got his coat on, and his car keys in his hand."
     ],
     "talk": {
      "start": "b1",
@@ -82,18 +87,18 @@
       "b1": {
        "who": "coach",
        "say": [
-        "\"Five each at the bar. Loser buys the breakfasts all week. I played at this level for twelve years, so I'd think about it if I were you.\""
+        "\"Oh, hello,\" he says. \"Five each, at the bar? Loser gets the breakfasts in. All week.\""
        ],
        "replies": [
         {
          "id": "on",
-         "label": "\"You're on.\"",
+         "label": "\"Go on, then.\"",
          "tone": "confident",
          "goto": "play"
         },
         {
-         "id": "boots",
-         "label": "\"You're in flip-flops.\"",
+         "id": "dent",
+         "label": "\"Have you been practising?\"",
          "tone": "calm",
          "goto": "b2"
         },
@@ -105,7 +110,7 @@
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Keep walking.",
          "silent": true,
          "end": "declined"
         }
@@ -114,22 +119,28 @@
       "b2": {
        "who": "coach",
        "say": [
-        "\"I'm giving you a chance.\""
+        "\"Me?\" he says. \"No.\" There's a dent in the bar. There are about forty balls in the net behind it."
        ],
        "replies": [
         {
          "id": "on",
-         "label": "\"Get the balls, then.\"",
+         "label": "\"Right. Five each.\"",
          "tone": "confident",
          "goto": "play"
+        },
+        {
+         "id": "no",
+         "label": "\"I've got to get off.\"",
+         "tone": "calm",
+         "end": "declined"
         }
        ]
       },
       "play": {
        "activity": {
         "mode": "crossbar",
-        "name": "Breakfast on the bar",
-        "intro": "Five each at the bar from the edge of the box. He goes after you, in flip-flops.",
+        "name": "Five each",
+        "intro": "Five each at the bar, from the edge of the box. He goes after you. He's still got his coat on.",
         "dials": {
          "shots": 5,
          "from": "16m",
@@ -166,18 +177,18 @@
       "r-won": {
        "who": "coach",
        "say": [
-        "\"{activity.score} to {activity.oppScore}. That's a fluke.\" He looks at his flip-flops like they let him down."
+        "\"{activity.score}-{activity.oppScore},\" he says. He licks his finger, and he holds it up. \"It's the wind, that.\" There isn't any."
        ],
        "replies": [
         {
          "id": "bacon",
-         "label": "\"Bacon rolls. Brown sauce.\"",
+         "label": "\"Bacon. Brown sauce.\"",
          "tone": "confident",
          "end": "won"
         },
         {
          "id": "let",
-         "label": "\"Forget it. It was a laugh.\"",
+         "label": "\"Leave it. It was only a laugh.\"",
          "tone": "kind",
          "end": "won-let-off"
         }
@@ -186,18 +197,18 @@
       "r-lost": {
        "who": "coach",
        "say": [
-        "\"{activity.oppScore} to {activity.score}. Twelve years at this level, I said.\""
+        "\"{activity.oppScore}-{activity.score},\" he says. He goes right round the goal with his coat over his head. \"I've not touched a ball in YEARS.\""
        ],
        "replies": [
         {
          "id": "pay",
-         "label": "\"Fine. What do you want on it?\"",
+         "label": "\"Go on. What d'you want?\"",
          "tone": "humble",
          "end": "lost"
         },
         {
          "id": "again",
-         "label": "\"Double or nothing next season.\"",
+         "label": "\"Double or nothing.\"",
          "tone": "reckless",
          "end": "lost-double"
         }
@@ -206,14 +217,20 @@
       "r-stop": {
        "who": "coach",
        "say": [
-        "\"Walking off? That counts as a loss where I'm from.\""
+        "\"Is that you done?\" he says. \"Right. That's five-nil.\""
        ],
        "replies": [
         {
          "id": "pay",
-         "label": "\"Fair. I'll get the breakfasts.\"",
+         "label": "\"Fine. What d'you want?\"",
          "tone": "humble",
          "end": "lost"
+        },
+        {
+         "id": "again",
+         "label": "\"Double or nothing.\"",
+         "tone": "reckless",
+         "end": "lost-double"
         }
        ]
       }
@@ -221,7 +238,7 @@
      "ends": {
       "won": [
        {
-        "text": "He pays for two days and then goes very quiet about it.",
+        "text": "There's a tray on your seat on the Monday. It's two rolls and a banana. \"It's out of the canteen,\" you say. \"It's free.\" \"I CARRIED it,\" he says. There's nothing on the Tuesday.",
         "effects": {
          "team": 1
         },
@@ -248,9 +265,9 @@
       ],
       "won-let-off": [
        {
-        "text": "\"You're too soft for this game.\" He buys them anyway on the Friday.",
+        "text": "\"Right,\" he says. \"If you're sure.\" He's in his car before you've got your boots off. By the morning he's told everybody it was a draw.",
         "effects": {
-         "team": 2
+         "team": 1
         },
         "npc": [
          {
@@ -268,17 +285,17 @@
         ],
         "arc": {
          "set": {
-          "path": "square"
+          "path": "let"
          }
         }
        }
       ],
       "lost": [
        {
-        "text": "Five mornings of bacon rolls. He eats his standing next to the coffee machine telling everyone how.",
+        "text": "He won't have it out of the canteen. It's got to be off the café on the ring road, with the good sausages, and it's got to be hot. You're up at six all week.",
         "effects": {
          "moneyWeeks": -0.1,
-         "team": 2
+         "energy": -4
         },
         "npc": [
          {
@@ -296,14 +313,14 @@
         ],
         "arc": {
          "set": {
-          "path": "square"
+          "path": "lost"
          }
         }
        }
       ],
       "lost-double": [
        {
-        "text": "\"Next season. I'll write it on the whiteboard.\" He does.",
+        "text": "\"When?\" you say. \"When I say,\" he says. He puts it up on the whiteboard, under SET PIECES. DOUBLE OR NOTHING. THE BAR. The gaffer does a whole meeting in front of it.",
         "npc": [
          {
           "slot": "coach",
@@ -327,20 +344,16 @@
       ],
       "declined": [
        {
-        "text": "\"Scared of a man in flip-flops.\" He tells the whole canteen.",
-        "effects": {
-         "team": -1
-        },
+        "text": "You're nearly at your car when you hear it. It's a big clang. \"DID YOU SEE THAT?\" he's shouting. You didn't.",
         "npc": [
          {
           "slot": "coach",
-          "bond": -2,
-          "respect": -2
+          "bond": -2
          }
         ],
         "arc": {
          "set": {
-          "path": "square"
+          "path": "no"
          }
         },
         "snub": "coach"
@@ -357,11 +370,11 @@
      }
     ]
    },
-   "hint": "The coach fancies his chances on the bar"
+   "hint": "The coach is on the edge of the box with a ball"
   },
   {
    "id": "brk-1d-deep",
-   "title": "The breakfast queue",
+   "title": "Half seven",
    "stage": "3d",
    "after": {
     "beat": "brk-1-bet",
@@ -372,7 +385,7 @@
    },
    "event": {
     "id": "arc-brk-1d-deep",
-    "title": "The breakfast queue",
+    "title": "Half seven",
     "category": "training",
     "place": "club:canteen",
     "size": "small",
@@ -383,10 +396,13 @@
     "trigger": {
      "when": [
       "arrive:training"
+     ],
+     "requires": [
+      "sameClub"
      ]
     },
     "setup": [
-     "Half seven, the canteen. {coach.short} is in the queue in front of you with a tray and a very full plate, and he's telling the physio about the bar."
+     "Half seven, the canteen. {coach.short}'s in front of you in the queue, with two plates. He's telling the physio about the bar."
     ],
     "talk": {
      "start": "a",
@@ -394,50 +410,48 @@
       "a": {
        "who": "coach",
        "say": [
-        "\"Ask him,\" he says, nodding at you. \"Ask him who's buying.\""
+        "{if arc.path=='owed'}\"I CARRIED it,\" he's saying. \"All the way from there to there.\"{/if}{if arc.path=='let'}\"It was a draw,\" he's saying.{/if}{if arc.path=='lost'}\"And he goes and GETS it,\" he's saying. \"He queues up.\"{/if}",
+        "{if arc.path=='double'}\"He was in tears,\" he's saying. \"Double or nothing, he says.\"{/if}{if arc.path=='no'}\"It was a big clang,\" he's saying. \"He was nearly at his car.\"{/if}",
+        "He sees you. \"Go on, ask him,\" he says."
        ],
        "replies": [
         {
-         "id": "own",
-         "label": "\"He's buying. Every word of it's true.\"",
-         "tone": "confident",
-         "end": "own"
-        },
-        {
-         "id": "pay",
-         "label": "Pay for his breakfast and say nothing.",
+         "id": "back",
+         "label": "\"Yeah, that's right.\"",
          "tone": "kind",
-         "end": "pay"
+         "end": "back"
         },
         {
-         "id": "tell",
-         "label": "\"Tell her the score, then.\"",
-         "tone": "fiery",
-         "end": "tell"
+         "id": "truth",
+         "label": "\"That's not what happened.\"",
+         "tone": "honest",
+         "end": "truth",
+         "requires": [
+          "!arc.path=='no'"
+         ]
+        },
+        {
+         "id": "heard",
+         "label": "\"I didn't see it.\"",
+         "tone": "honest",
+         "end": "heard",
+         "requires": [
+          "arc.path=='no'"
+         ]
+        },
+        {
+         "id": "pocket",
+         "label": "\"What's that in your pocket?\"",
+         "tone": "confident",
+         "end": "pocket"
         }
        ]
       }
      },
      "ends": {
-      "own": [
+      "back": [
        {
-        "text": "The physio laughs. {coach.short} pays for two bacon rolls and says it's the last time.",
-        "npc": [
-         {
-          "slot": "coach",
-          "bond": 3
-         }
-        ],
-        "arc": {
-         "set": {
-          "deep": "own"
-         }
-        }
-       }
-      ],
-      "pay": [
-       {
-        "text": "He looks at the roll, then at you. \"You don't have to be nice. It's worse.\"",
+        "text": "He puts a sausage on your plate. He has a look at it. He cuts it in half, and he takes one of the halves back.",
         "npc": [
          {
           "slot": "coach",
@@ -453,23 +467,57 @@
         ],
         "arc": {
          "set": {
-          "deep": "pay"
+          "deep": "back"
          }
         }
        }
       ],
-      "tell": [
+      "truth": [
        {
-        "text": "He tells her a score that never happened, and you let him.",
+        "text": "\"So what did happen?\" says the physio. It takes you a while. He's had your egg by the time you've finished.",
         "npc": [
          {
           "slot": "coach",
-          "grudge": 2
+          "bond": -1,
+          "respect": 2
          }
         ],
         "arc": {
          "set": {
-          "deep": "tell"
+          "deep": "truth"
+         }
+        }
+       }
+      ],
+      "heard": [
+       {
+        "text": "\"He HEARD it, though,\" he says to her. \"Did you hear it?\" says the physio. You did. He's got both arms up, and there's an egg rolling under the tables.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "heard"
+         }
+        }
+       }
+      ],
+      "pocket": [
+       {
+        "text": "\"Nothing,\" he says. It's a boiled egg. There's one in the other pocket, and all. \"Well, it's FREE,\" he says.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "pocket"
          }
         }
        }
@@ -485,13 +533,13 @@
      }
     ]
    },
-   "hint": "The coach is in the breakfast queue"
+   "hint": "He's telling the physio about it"
   },
   {
    "id": "brk-2-whiteboard",
-   "title": "The whiteboard",
+   "title": "Double or nothing",
    "stage": "screen",
-   "gameScreen": "tactics",
+   "gameScreen": "game",
    "after": {
     "beat": "brk-1-bet",
     "seasons": [
@@ -502,13 +550,13 @@
    "n": 2,
    "event": {
     "id": "arc-brk-2-whiteboard",
-    "title": "The whiteboard",
+    "title": "Double or nothing",
     "category": "training",
     "place": "compound:pitch-1",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "coach",
     "trigger": {
      "when": [
@@ -516,22 +564,205 @@
      ]
     },
     "setup": [
-     "{if arc.path=='double'}It's still on the whiteboard in the coaches' room: \"DOUBLE OR NOTHING. THE BAR.\" {coach.short} has rubbed out the date and written \"NOW\".{/if}",
-     "{if !arc.path=='double'}{coach.short} is in the canteen queue in front of you.{/if}",
-     "{if arc.deep=='own'}He still tells the canteen you lied about the bacon rolls.{/if}",
-     "{if arc.deep=='pay'}He hasn't forgotten the bacon roll you bought him.{/if}",
-     "{if arc.deep=='tell'}He's told the story so often the score has changed twice.{/if}"
+     "{coach.short}'s on the edge of the box. He's got his coat on, and his car keys in his hand.",
+     "There are two dents in the bar.{if arc.path=='double'} It's still up on the whiteboard, and all. DOUBLE OR NOTHING. Somebody's put NOW next to it.{/if}{if arc.deep=='pocket'} He's got an egg in each pocket.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "rolls",
-      "label": "Buy him a bacon roll.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "setupSwap": "You're back at your old club, to pick your post up. {coach.short}'s on the edge of the box. He's got his coat on, and his car keys in his hand."
+     }
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "coach",
+       "say": [
+        "{if arc.path=='owed'}\"I hear I owe you four,\" he says. \"It's three.\"{/if}{if arc.path=='let'}\"That draw,\" he says. \"Somebody ought to win it.\"{/if}{if arc.path=='lost'}\"I've not had a proper sausage since,\" he says.{/if}",
+        "{if arc.path=='double'}\"Right,\" he says. \"It's ten or nothing.\"{/if}{if arc.path=='no'}\"You missed a good one, last time,\" he says.{/if}",
+        "\"Five each. I've not been practising.\""
+       ],
+       "replies": [
+        {
+         "id": "on",
+         "label": "\"Go on, then.\"",
+         "tone": "confident",
+         "goto": "play"
+        },
+        {
+         "id": "pay",
+         "label": "\"What d'you want on it?\"",
+         "tone": "kind",
+         "end": "pay"
+        },
+        {
+         "id": "dents",
+         "label": "\"There's two dents in that.\"",
+         "tone": "calm",
+         "goto": "b"
+        },
+        {
+         "id": "walk",
+         "label": "Keep walking.",
+         "silent": true,
+         "end": "walk"
+        }
+       ]
+      },
+      "b": {
+       "who": "coach",
+       "say": [
+        "\"That's rust,\" he says. \"Look, are you playing or not?\""
+       ],
+       "replies": [
+        {
+         "id": "on",
+         "label": "\"Go on. Five.\"",
+         "tone": "confident",
+         "goto": "play"
+        },
+        {
+         "id": "no",
+         "label": "\"I've had my breakfast.\"",
+         "tone": "calm",
+         "end": "walk"
+        }
+       ]
+      },
+      "play": {
+       "activity": {
+        "mode": "crossbar",
+        "name": "Double or nothing",
+        "intro": "Five each at the bar, from the edge of the box. He goes after you. His keys are in his pocket, this time.",
+        "dials": {
+         "shots": 5,
+         "from": "16m",
+         "opponent": {
+          "slot": "coach"
+         }
+        },
+        "score": "shots off the bar (0-5) against his",
+        "canAbandon": true,
+        "fallback": {
+         "kind": "skill-check",
+         "stat": "power",
+         "target": 50
+        },
+        "cost": {
+         "energy": -4
+        }
+       },
+       "result": [
+        [
+         "activity.abandoned",
+         "s"
+        ],
+        [
+         "activity.won",
+         "w"
+        ],
+        [
+         "",
+         "l"
+        ]
+       ]
+      },
+      "w": {
+       "who": "coach",
+       "say": [
+        "\"{activity.score}-{activity.oppScore},\" he says. He gets his car keys out of his pocket and has a look at them. \"It's these. They put you off.\""
+       ],
+       "replies": [
+        {
+         "id": "cafe",
+         "label": "\"The café. The good sausages.\"",
+         "tone": "confident",
+         "end": "owes"
+        },
+        {
+         "id": "halves",
+         "label": "\"Come on. Halves.\"",
+         "tone": "kind",
+         "end": "halves"
+        }
+       ]
+      },
+      "l": {
+       "who": "coach",
+       "say": [
+        "\"{activity.oppScore}-{activity.score},\" he says. He's off round the goal again. You can hear his keys."
+       ],
+       "replies": [
+        {
+         "id": "pay",
+         "label": "\"What d'you want on it?\"",
+         "tone": "humble",
+         "end": "paid"
+        },
+        {
+         "id": "three",
+         "label": "\"Best of three.\"",
+         "tone": "reckless",
+         "end": "three"
+        }
+       ]
+      },
+      "s": {
+       "who": "coach",
+       "say": [
+        "\"Five-nil,\" he says. \"AGAIN.\""
+       ],
+       "replies": [
+        {
+         "id": "pay",
+         "label": "\"What d'you want on it?\"",
+         "tone": "humble",
+         "end": "paid"
+        },
+        {
+         "id": "three",
+         "label": "\"Come on. Best of three.\"",
+         "tone": "reckless",
+         "end": "three"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "owes": [
        {
-        "text": "{if arc.path=='owed'}\"I thought I owed you.\" \"You do.\" He laughs and pays for both.{/if}{if !arc.path=='owed'}He takes it like it's a peace treaty. It becomes a Friday thing.{/if}",
+        "text": "He goes out to his car to get his wallet. You can hear it start.",
         "effects": {
          "team": 2
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 2,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "never-paid"
+        },
+        "cutscene": "cs-car-park"
+       }
+      ],
+      "halves": [
+       {
+        "text": "His half's out of the canteen. Your half's off the ring road, and it's hot. Somebody wants to know what you've been playing. By the Friday there are eleven of them on the edge of the box.",
+        "effects": {
+         "moneyWeeks": -0.1,
+         "team": 3
         },
         "npc": [
          {
@@ -550,55 +781,78 @@
         "arc": {
          "end": "breakfast-club"
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-canteen"
        }
-      ]
-     },
-     {
-      "id": "remind",
-      "label": "\"You still owe me four breakfasts.\"",
-      "tone": "confident",
-      "outcomes": [
+      ],
+      "pay": [
        {
-        "if": "arc.path=='owed'",
-        "text": "He goes red, then buys them for the whole squad to make the point that he can.",
+        "text": "He has one of everything. He eats it stood up, telling you how he'd have won. The physio wants to know where hers is. By the Friday there are eleven of them. \"We'd best play for it,\" he says.",
         "effects": {
-         "team": 3
+         "moneyWeeks": -0.2,
+         "energy": -2,
+         "team": 2
         },
         "npc": [
          {
           "slot": "coach",
-          "bond": 2,
-          "respect": 2
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "breakfast-every-friday",
+          "strength": 2
          }
         ],
         "arc": {
          "end": "breakfast-club"
         },
         "cutscene": "cs-canteen"
-       },
+       }
+      ],
+      "paid": [
        {
-        "text": "\"I don't owe you anything.\" He's right, and he enjoys it.",
+        "text": "You're in the queue on the ring road at ten to seven. There are three of the lads in front of you. They've all lost to him as well.",
+        "effects": {
+         "moneyWeeks": -0.1,
+         "energy": -2,
+         "team": 2
+        },
         "npc": [
          {
           "slot": "coach",
-          "bond": -2
+          "bond": 5,
+          "respect": 2
          }
         ],
         "arc": {
-         "end": "never-paid"
-        },
-        "cutscene": "cs-canteen"
+         "end": "breakfast-club"
+        }
        }
-      ]
-     },
-     {
-      "id": "ignore",
-      "label": "Get your own and sit down.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "three": [
        {
-        "text": "{if arc.path=='owed'}He never mentions the breakfasts again. Neither do you.{/if}{if !arc.path=='owed'}He eats on his own.{/if}",
+        "text": "It's best of three, and then it's best of five, and then it's dark. The kit man's had a go. The physio's had a go. She's hit it twice.",
+        "effects": {
+         "energy": -6,
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "breakfast-club"
+        }
+       }
+      ],
+      "walk": [
+       {
+        "if": "arc.path=='owed'",
+        "text": "\"I'm having that as a win,\" he shouts. \"That's two I owe you.\"",
         "npc": [
          {
           "slot": "coach",
@@ -609,19 +863,39 @@
          "end": "never-paid"
         },
         "cutscene": "cs-drive-past"
+       },
+       {
+        "if": "arc.path=='no'",
+        "text": "You're nearly at your car. There's another big clang. \"THAT'S TWO NOW,\" he's shouting.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "the-clang"
+        },
+        "cutscene": "cs-drive-past"
+       },
+       {
+        "text": "You're nearly at your car when you hear it. It's a big clang. \"DID YOU SEE THAT?\" he's shouting. You didn't.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "the-clang"
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "coach",
-      "pick": "coach"
-     }
-    ]
+    }
    },
-   "hint": "He might want a rematch"
+   "hint": "He's on the edge of the box again"
   }
  ]
 }

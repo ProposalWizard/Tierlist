@@ -398,13 +398,13 @@ export const BARBER_NAME = "Rico";
 export const BARBER_SHOP = "BARBER";
 /** One line from the chair while he works, picked by the week (the plan's barber stories come later). */
 export function barberLine(c: Pick<CareerState, "season" | "week">, untidy: boolean): string {
-  if (untidy) return "Been a while, eh? Let's sort this out.";
+  if (untidy) return "Who did this? Did you do this?";
   const lines = [
-    "Big game coming up? You'll look the part.",
-    "Half the lads in your team sit in this chair.",
-    "Keep still. Nearly there.",
-    "Clean lines. That's what we do.",
-    "You'll be on the telly looking like that.",
+    "Big game coming up? Don't tell me. My hand'll go.",
+    "Half your team come in here. I know everything.",
+    "Keep still. Keep still. That was you, that.",
+    "What are we doing? Don't say a trim.",
+    "That's going on telly, that. Tell them who did it.",
   ];
   return lines[absWeek(c) % lines.length];
 }
