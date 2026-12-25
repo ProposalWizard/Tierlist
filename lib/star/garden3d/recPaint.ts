@@ -145,11 +145,11 @@ export function groundMap(S = 1024): Bytes {
 
 /** What the puddles hold: the grey sky, and roofs and trees all round. */
 export function puddleSky(L: RecLook): HTMLCanvasElement {
-  const lift = (h: string, k: number) => mixHex(h, "#ffffff", k), dark = mixHex(L.sky.dark, "#2c3430", 0.62);
+  const lift = (h: string, k: number) => mixHex(h, "#ffffff", k), dark = mixHex(L.sky.dark, "#24331f", 0.7), hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(","), white = hex(L.sky.light), under = hex(L.sky.dark);
   return panorama([[0, L.sky.low], [0.3, lift(L.sky.low, 0.08)], [0.62, L.sky.mid], [1, L.sky.top]], (g, X, Y) => {
     const r = rand(4);
     // soft cloud
-    for (let i = 0; i < 46; i++) { const x = r() * 512, y = r() * 92, q = 14 + r() * 44, l = g.createRadialGradient(x, y, 0, x, y, q); const col = r() > 0.5 ? "240,244,240" : "96,108,114"; l.addColorStop(0, `rgba(${col},0.13)`); l.addColorStop(1, `rgba(${col},0)`); g.fillStyle = l; g.save(); g.translate(x, y); g.scale(2, 0.7); g.translate(-x, -y); g.fillRect(x - q, y - q, q * 2, q * 2); g.restore(); }
+    for (let i = 0; i < 46; i++) { const x = r() * 512, y = r() * 92, q = 14 + r() * 44, l = g.createRadialGradient(x, y, 0, x, y, q); const col = r() > 0.42 ? white : under; l.addColorStop(0, `rgba(${col},${L.sky.cover > 0.8 ? 0.16 : 0.3})`); l.addColorStop(1, `rgba(${col},0)`); g.fillStyle = l; g.save(); g.translate(x, y); g.scale(2, 0.7); g.translate(-x, -y); g.fillRect(x - q, y - q, q * 2, q * 2); g.restore(); }
     g.fillStyle = dark;
     for (let d = -180; d < 180; d += 3) { const t = 0.1 + 0.07 * Math.sin(d * 0.19) + 0.05 * Math.sin(d * 0.53 + 1) + r() * 0.03; g.fillRect(X(d) - 1, Y(t), 6, 128 - Y(t)); }
   });
@@ -293,7 +293,8 @@ const GX: Record<GrowName, [number, number, number, number]> = {
 };
 export const grow = (n: GrowName): [number, number, number, number] => { const [x, y, w, h] = GX[n]; return [(x + 1) / 512, 1 - (y + h - 1) / 512, (x + w - 1) / 512, 1 - (y + 1) / 512]; };
 
-export function growPicture(): HTMLCanvasElement {
+/** `k`: how rich the greens and the flowers are, 1 = as drawn. */
+export function growPicture(k = 1): HTMLCanvasElement {
   const [c, g] = cv(512, 512), r = rand(29);
   const box = (n: GrowName, fn: (w: number, h: number) => void) => { const [x, y, w, h] = GX[n]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); fn(w, h); g.restore(); };
   g.lineCap = "round";

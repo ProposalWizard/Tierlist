@@ -17,7 +17,7 @@
 import type { StyleKit } from "../style3d/kit";
 import type { Quality3d } from "../three3d/quality";
 import type { BuiltSet, SetOpts } from "./locations3d";
-import { SKIES, Signs, Stage, mirrorCloud, mirrorRoofs, mirrorTrees, out, passers, railCanvas, smear, traffic, type Put, type Sheet, type StoryOutId } from "./storyOutStage";
+import { SKIES, Signs, Stage, mirrorCloud, mirrorRoofs, mirrorTrees, out, passers, railCanvas, smear, traffic, type Put as Way, type Sheet, type StoryOutId } from "./storyOutStage";
 import { bigCar, dadsVan, oldHatch, parkedCar, sitter, theBus, type Vehicle } from "./storyVehicles";
 import { Town, busShelter, flats, pylon, shop, streetLamp, wheelieBin, wires, type Panes } from "./storyOutTown";
 import { Bag, Decals, Greens, Limbs, Loop, Water, cv, footballer, grassTile, groundMat, hardTile, maskCanvas, mixHex, mongrel, mudTile, paintMat, panorama, patch, rand, tex, tone, type P3, type PieceOpts, type Put } from "./storyOutKit";
@@ -188,10 +188,10 @@ function buildRec(S: Stage) {
   const mans = Array.from({ length: N }, (_, i) => { const c = REC.runs[i % REC.runs.length], a = r() * 6.28, q = 2.2 + r() * 2.4; return { loop: new Loop(Array.from({ length: 6 }, (_, k): [number, number] => { const b = a + (k / 6) * Math.PI * 2; return [c[0] + Math.cos(b) * q * (0.8 + r() * 0.7), c[1] + Math.sin(b) * q * (0.7 + r() * 0.6)]; })), v: 1.5 + r() * 1.3, w: 0.5 + r() * 0.5, p: r() * 6.28, off: r() * 30, dir: 1 }; });
   const gone = (m: (typeof mans)[number], t: number) => m.off + m.v * t - ((m.v * 0.72) / m.w) * Math.cos(m.w * t + m.p);
   // calls.room({ move }): story mode puts a man's whole loop, or the dog's, down somewhere else on a cut, so nobody runs through the picture (storyMode/room.ts); null leaves him out
-  const put: Put[] = mans.map(() => [0, 0]); let dogPut: Put = [0, 0];
+  const put: Way[] = mans.map(() => [0, 0]); let dogPut: Way = [0, 0];
   const round = (l: Loop) => Array.from({ length: 28 }, (_, k): [number, number] => { const p = l.at((k / 28) * l.len); return [p.x, p.z]; });
   S.room((move) => { mans.forEach((m, i) => { put[i] = move(round(m.loop), put[i]); }); dogPut = move(round(way), dogPut); });
-  const moved = <P extends { x: number; z: number }>(p: P, o: Put): P => (o && (o[0] || o[1]) ? { ...p, x: p.x + o[0], z: p.z + o[1] } : p);
+  const moved = <P extends { x: number; z: number }>(p: P, o: Way): P => (o && (o[0] || o[1]) ? { ...p, x: p.x + o[0], z: p.z + o[1] } : p);
   const pos = (i: number, t: number) => moved(mans[i].loop.at(gone(mans[i], t)), put[i]);
   const shade = S.add(new T.InstancedMesh(S.keep(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), S.keep(new T.MeshBasicMaterial({ map: S.keep(blobTex(T)), transparent: true, depthWrite: false, color: "#1a140e", opacity: 0.5 })), N + 2)); shade.renderOrder = 2; shade.frustumCulled = false; shade.userData.cameraPass = true; S.keep({ dispose: () => shade.dispose() });
   const ball = S.add(new T.Mesh(S.keep(new T.SphereGeometry(0.11, 12, 9)), S.keep(kit.mat("#f1efe6", { rough: 0.6 })))); ball.castShadow = true; ball.userData.cameraPass = true;
@@ -246,7 +246,7 @@ function tellyCanvas(): HTMLCanvasElement {
  * window (the other car's). Calls: horn (its lamps), hose { at, dir } (hold it: every frame if you like).
  */
 function buildWash(S: Stage) {
-  const { T, kit } = S, gold = S.mood === "golden-hour", day = S.mood === "day", grey = !gold && !day, r = rand(73), word = (k: string, d: string) => String(S.o.options?.[k] ?? d);
+  const { T, kit } = S, gold = S.mood === "golden-hour", wetSun = S.mood === "wet-sun", day = S.mood === "day" || wetSun, grey = !gold && S.mood !== "day", r = rand(73), word = (k: string, d: string) => String(S.o.options?.[k] ?? d);
   const panes: Panes = gold ? { low: "#3c3a44", high: "#f0b27a", room: "#ffd79a", net: "#c79a78" } : day ? { low: "#30414c", high: "#b9d4e6", room: "#ffdca8", net: "#dfe6e4" } : { low: "#2c363c", high: "#aab7bc", room: "#ffbf6e", net: "#b9c0bb" };
   const town = new Town(T, kit, panes), P = town.paint, roof = new Bag(T), marks = new Decals(T), signs = new Signs(T), glass = new Bag(T), green = new Greens(T, kit, gold || day ? 0 : 0.1);
   const { hut: H, vanAt, carAt } = WASH, TUBE = 1, ROOM = 2, SET = 3;
@@ -349,8 +349,8 @@ function buildWash(S: Stage) {
     const wind = { value: 0 }, m = S.keep(paintMat(kit, S.lit, { side: T.DoubleSide, card: true, move: { key: "flags", head: "uniform float uWind;", body: "  { float d = 1.0 - smoothstep(0.0, 1.0, fract(position.y * 4.0)); transformed.z += sin(uWind * 5.0 + position.x * 3.1) * 0.035 * d; }", uniforms: { uWind: wind } } })), me = S.add(f.mesh(m, { cast: false, pass: true, name: "bunting" })); S.keep(me.geometry); S.onTime((t) => { wind.value = t; }); }
 
   // ── the van, and the other car ──
-  const van = S.vehicle(dadsVan(T, kit, { dirty: S.opt("dirt", grey ? 1 : 0) }), vanAt, 0), kind = word("other", gold ? "old" : day ? "blue" : "white");
-  const other: Vehicle | null = kind === "none" ? null : kind === "old" ? oldHatch(T, kit) : kind === "blue" ? bigCar(T, kit, "blue", { works: true }) : kind === "white" ? bigCar(T, kit, "white", { driver: true }) : oldHatch(T, kit, { driver: false });
+  const van = S.vehicle(dadsVan(T, kit, { dirty: S.opt("dirt", grey ? 1 : 0) }), vanAt, 0), kind = word("other", gold ? "old" : wetSun ? "red" : day ? "blue" : "white");
+  const other: Vehicle | null = kind === "none" ? null : kind === "old" ? oldHatch(T, kit) : kind === "blue" ? bigCar(T, kit, "blue", { works: true }) : kind === "white" || kind === "red" ? bigCar(T, kit, kind, { driver: true }) : oldHatch(T, kit, { driver: false });
   const vShade = new Decals(T); vShade.under(vanAt[0], vanAt[2], 2.9, 6.2, "#0b0c0d", 0.85); const vs = vShade.mesh(); S.add(vs); S.keep(vShade);
   S.switch("van", grey ? 1 : 0, (v) => { van.group.visible = v > 0.5; vs.visible = v > 0.5; }); S.switch("dirt", grey ? 1 : 0, (v) => van.set("dirt", v)); van.set("wet", grey ? 0.25 : 0);
   const halo = S.glows(4); traffic(S, other, { in: WASH.wayIn, out: WASH.wayOut, start: kind === "old" && gold ? 0 : 1, lamps: kind === "old" ? 1 : 0, wipers: kind === "old" ? 1 : 0 });

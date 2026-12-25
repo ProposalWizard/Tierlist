@@ -477,6 +477,8 @@ export function panorama(sky: [number, string][], draw?: (g: CanvasRenderingCont
   const [c, g] = cv(512, 128), Y = (slope: number) => 128 - 128 * (slope / (slope + 0.6));
   const l = g.createLinearGradient(0, 128, 0, 0); for (const [k, col] of sky) l.addColorStop(k, col); g.fillStyle = l; g.fillRect(0, 0, 512, 128);
   draw?.(g, (deg) => ((((deg + 180) % 360) + 360) % 360) / 360 * 512, Y);
+  // its two ends meet behind you: each fades into the other, so no line stands in a puddle
+  const N = 48, im = g.getImageData(0, 0, 512, 128), d = im.data; for (let y = 0; y < 128; y++) for (let i = 0; i < N; i++) { const k = 0.5 * (1 - i / N), a = (y * 512 + i) * 4, b = (y * 512 + 511 - i) * 4; for (let q = 0; q < 3; q++) { const u = d[a + q], v = d[b + q]; d[a + q] = u + (v - u) * k; d[b + q] = v + (u - v) * k; } } g.putImageData(im, 0, 0);
   return c;
 }
 
@@ -833,7 +835,9 @@ function decalCanvas(): HTMLCanvasElement {
 }
 /** Flat marks on the ground (and on walls), one draw. */
 export class Decals {
-  readonly bag: Bag; private alphas: number[] = [];
+  readonly bag: Bag; private alphas: number[] = []; private k = { value: 1 };
+  /** All of it stronger or fainter (a pool of light goes out with its lamp). */
+  set fade(k: number) { this.k.value = k; }
   private t: any = null; private m: any = null; private g: any = null;
   constructor(private T: any) { this.bag = new Bag(T); }
   private put(kind: DecalKind, a: P3, b: P3, c: P3, d: P3, color: string, k: number) { this.bag.quad(a, b, c, d, color, { cell: DECAL[kind] }); this.alphas.push(k, k, k, k); return this; }
@@ -860,9 +864,9 @@ export class Decals {
   mesh(): any {
     const T = this.T; this.t = tex(T, decalCanvas());
     const m = new T.ShaderMaterial({
-      uniforms: { map: { value: this.t }, ...T.UniformsUtils.clone(T.UniformsLib.fog) }, transparent: true, depthWrite: false, fog: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+      uniforms: { map: { value: this.t }, uK: this.k, ...T.UniformsUtils.clone(T.UniformsLib.fog) }, transparent: true, depthWrite: false, fog: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
       vertexShader: "#include <fog_pars_vertex>\nattribute vec3 color; attribute float aK; varying vec2 vU; varying vec3 vC; varying float vK;\nvoid main() { vU = uv; vC = color; vK = aK; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}",
-      fragmentShader: `#include <fog_pars_fragment>\nuniform sampler2D map; varying vec2 vU; varying vec3 vC; varying float vK;\nvoid main() { gl_FragColor = vec4(vC, texture2D(map, vU).a * vK); if (gl_FragColor.a < 0.004) discard;${SCREEN}#include <fog_fragment>\n}`,
+      fragmentShader: `#include <fog_pars_fragment>\nuniform sampler2D map; uniform float uK; varying vec2 vU; varying vec3 vC; varying float vK;\nvoid main() { gl_FragColor = vec4(vC, texture2D(map, vU).a * vK * uK); if (gl_FragColor.a < 0.004) discard;${SCREEN}#include <fog_fragment>\n}`,
     });
     const me = this.bag.mesh(m, { cast: false, receive: false, pass: true, order: 2, name: "decals" });
     me.geometry.setAttribute("aK", new T.Float32BufferAttribute(this.alphas, 1));

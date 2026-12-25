@@ -10,6 +10,7 @@
  *   &auto=1                                   plays itself (answers after a second, every chance goes in)
  *   &pick=chips:tell,pen2:no                  which answers auto gives (the first one for the rest)
  *   ?page=chapters|endings|found|end          a page with a made-up save
+ *   ?page=card&match=firsthalf&to=3-0        the score cards, one after the other (to: the way back, the number turns)
  *   ?page=sound                               every sound, and scenes heard as they play
  *   &bare=1                                   no eye (pictures)
  *   &film=1                                   nothing moves by itself: scripts/story-mode/film.mjs takes a picture of every beat
@@ -20,6 +21,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { BroadcastPage, Btn, Label, Panel, PanelGrid } from "@/components/admin/broadcast/BroadcastPage";
 import PageGuide from "@/components/admin/PageGuide";
+import CardPage from "@/components/star/storyMode/CardPage";
 import SoundPage from "@/components/star/storyMode/SoundPage";
 import StoryMode, { HALF_EACH } from "@/components/star/storyMode/StoryMode";
 import type { FlagValue, StoryState } from "@/lib/star/storyMode/types";
@@ -68,6 +70,7 @@ function Inner() {
   useEffect(() => { document.body.style.overflow = from || play || (page && page !== "sound") ? "hidden" : ""; return () => { document.body.style.overflow = ""; }; }, [from, play, page]);
 
   if (page === "sound") return <><SoundPage /><PageGuide page="/star-story-mode-dev" /></>;
+  if (page === "card") return <CardPage book={HALF_EACH} match={q.get("match")} to={q.get("to")} />;
   if (!out && (from || play || page)) {
     return (
       <>
@@ -87,6 +90,7 @@ function Inner() {
             <Btn onClick={() => go("?ch=1&auto=1")}>Plays itself</Btn>
             <Btn onClick={() => go("?page=chapters")}>The chapters page</Btn>
             <Btn onClick={() => go("?page=endings&ends=each,telly")}>The endings page</Btn>
+            <Btn onClick={() => go("?page=card")}>The score cards</Btn>
             <Btn onClick={() => go("?page=sound")}>The sounds</Btn>
           </div>
         </Panel>

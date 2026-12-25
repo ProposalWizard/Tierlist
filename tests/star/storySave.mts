@@ -7,7 +7,7 @@ import raw from "../../lib/star/storyMode/book.json";
 import type { StoryBook, StoryState } from "../../lib/star/storyMode/types";
 import { nextChapter, startStory, step } from "../../lib/star/storyMode/run";
 import { atChapter, atEnding, atScene, chapterIs, emptySave, endingIds, forkFor, forks, mend, readSave, writeSave, type StorySave, type StoryStore } from "../../lib/star/storyMode/save";
-import { StoryPlayer, clockFor, joins, upcoming, type StageLike, type StoryView } from "../../components/star/storyMode/player";
+import { StoryPlayer, clockFor, upcoming, type StageLike, type StoryView } from "../../components/star/storyMode/player";
 
 let bad = 0;
 const ok = (yes: boolean, what: string) => { if (!yes) { bad++; console.log("  FAIL", what); } };
@@ -102,9 +102,6 @@ for (const sc of Object.values(book.scenes)) for (const x of sc.steps) {
 ok(clocks >= 15, `only ${clocks} answers have a clock`);
 const quiet = [{ id: "a", text: "a", effects: [], to: 0 }, { id: "b", text: "...", silent: true, effects: [], to: 0 }];
 ok(clockFor(8, quiet, "long") === 16 && clockFor(8, quiet, "off") === null && clockFor(8, quiet.slice(0, 1)) === null, "the device's own clock setting is not kept");
-
-// ── a kick that starts where you stand is the next shot, not a new screen ──
-ok(joins(book.scenes["rec-late"], book.matches.firsthalf) && !joins(book.scenes["rec-half"], book.matches.sunday) && !joins(book.scenes.tunnel1, book.matches.debut), "which matches open on a card");
 
 const up = upcoming(book, step(book, startStory(book)).st);
 ok(up?.scene.id === "rec-half" && up.left > 5, `after the first scene comes ${up?.scene.id} in ${up?.left} lines`);

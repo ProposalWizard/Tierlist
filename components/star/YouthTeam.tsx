@@ -31,7 +31,7 @@ import { Screen, ScreenHeader, SectionLabel } from "./ui/Screen";
  * In the game's own look since 25 Dec 2026 (card K15).
  */
 export default function YouthTeam({
-  career, seasonOver, onPlayWeek, onTrain, onRest, onPromote, onLeague, onSettings, onHome,
+  career, seasonOver, onPlayWeek, onTrain, onPromote, onLeague, onSettings, onHome,
 }: {
   career: CareerState;
   /** Every one of the club's fixtures is played — there is no week left to
@@ -42,7 +42,8 @@ export default function YouthTeam({
    *  fixture without you and rolls the week over. */
   onPlayWeek: () => void;
   onTrain: (skill: keyof Skills) => void;
-  onRest: () => void;
+  /** Not shown: rest is automatic (Harry, 24 Dec 2026, RUL-UI-016). Kept so the page needs no change. */
+  onRest?: () => void;
   /** Only offered once the meter is full. */
   onPromote: () => void;
   onLeague: () => void;
@@ -144,7 +145,6 @@ export default function YouthTeam({
           {drill("Technique", "🎯", () => onTrain("technique"))}
           {drill("Vision", "👁️", () => onTrain("vision"))}
           {drill("Free kicks", "🧱", () => onTrain("freeKick"))}
-          {drill("Rest", "😴", onRest)}
         </div>
         <PressButton variant="gold" size="lg" pulse={!ready} onClick={onPlayWeek} className="mt-3 w-full" data-youth-play>
           {seasonOver ? "The season is over →" : "Play the youth match →"}

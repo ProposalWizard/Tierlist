@@ -20,6 +20,8 @@ import { SignatureContext } from "./AccessoryFigure";
 import { signatureOf } from "@/lib/star/signatureBoots";
 import { useClubTheme } from "../ui";
 import { useLeoUpdate } from "@/lib/star/leoUpdate";
+import { useGemsOn } from "@/lib/star/useWallet";
+import GemsTab from "./GemsTab";
 import { dateKeyFor } from "@/lib/star/store/daily";
 import {
   careerStoreState, careerPriceContext, careerStoreBuy, careerStoreEquip, careerStoreUnequip,
@@ -43,6 +45,8 @@ export default function CareerStore({ career, onChange, onBack, hud }: {
 
   const dateKey = dateKeyFor(now);
   const { glow } = useClubTheme(career);
+  // Gems: only once real payments are switched on (app/api/star/gems/checkout).
+  const gemsOn = useGemsOn();
   // Celebrations are sold only while they play (Leo's update switch); owned ones always show.
   const celebsOn = useLeoUpdate("celebrations");
   const run = (r: CareerStoreResult) => {
@@ -61,6 +65,7 @@ export default function CareerStore({ career, onChange, onBack, hud }: {
       glow={glow}
       back={{ onClick: onBack }}
       hud={hud}
+      gems={gemsOn ? <GemsTab celebrations={celebsOn} /> : undefined}
       hide={(item) => !shownInCareer(item, career, celebsOn)}
       packs={coinPacksAreTestMode() ? "test" : "soon"}
       accessoriesNote={ACCESSORIES_IN_MATCH_NOTE /* celebrations now live in Animations (29 Oct): the celebration line here read on a sweatband */}

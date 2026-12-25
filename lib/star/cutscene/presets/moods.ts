@@ -9,7 +9,7 @@
 import type { StyleDef } from "../../style3d/styles";
 import type { MoodId } from "../types";
 
-type Patch = Partial<Pick<StyleDef, "sky" | "sunDir" | "sun" | "hemi" | "fog" | "floodOn" | "rain">> & { post?: Partial<StyleDef["post"]> };
+type Patch = Partial<Pick<StyleDef, "sky" | "sunDir" | "sun" | "hemi" | "fog" | "floodOn" | "rain" | "rim">> & { post?: Partial<StyleDef["post"]> };
 
 export interface MoodPreset {
   id: MoodId;
@@ -135,12 +135,38 @@ export const MOODS: Record<MoodId, MoodPreset> = {
     patch: {
       sky: { top: "#5f93c8", mid: "#a9c8e0", horizon: "#e6eef0", ground: "#6a675c", sun: "#fffbe8", sunSize: 0.01, sunGlow: 0.5, clouds: 0.6, cloud: "#ffffff", stars: 0 },
       sunDir: [0.45, 0.72, 0.52],
-      sun: { color: "#fff3da", intensity: 2.3 },
-      hemi: { sky: "#dbe9f6", ground: "#6d6758", intensity: 1.15 },
-      fog: { color: "#d5e2ea", near: 60, far: 220 },
-      post: { tint: [1.02, 1.0, 0.97], sat: 1.04, edgeColor: "#3a332c" },
+      sun: { color: "#fff0cf", intensity: 2.75 },
+      hemi: { sky: "#c6defa", ground: "#6d6758", intensity: 0.95 },
+      fog: { color: "#c3dbee", near: 60, far: 240 },
+      post: { tint: [1.02, 1.0, 0.97], sat: 1.2, contrast: 1.14, edgeColor: "#3a332c" },
     },
     light: { exposure: 1.0, tint: [1.02, 1.0, 0.98] },
+    lamps: { intensity: 0.6, color: "#fff0d8" },
+  },
+  "clear-cold": {
+    id: "clear-cold", name: "A bright cold morning",
+    patch: {
+      sky: { top: "#2f78c8", mid: "#86bfe8", horizon: "#eef3ea", ground: "#6a675c", sun: "#fffbe8", sunSize: 0.01, sunGlow: 0.6, clouds: 0.3, cloud: "#ffffff", stars: 0 },
+      sunDir: [0.62, 0.46, 0.5],
+      sun: { color: "#ffedc8", intensity: 2.95 },
+      hemi: { sky: "#b9d6fb", ground: "#5f6250", intensity: 0.95 },
+      fog: { color: "#bfdaf0", near: 60, far: 240 },
+      post: { tint: [1.0, 1.0, 1.01], sat: 1.2, contrast: 1.16, edgeColor: "#2c3038" },
+    },
+    light: { exposure: 1.0, tint: [1, 1, 1.01] },
+    lamps: { intensity: 0.6, color: "#fff0d8" },
+  },
+  "wet-sun": {
+    id: "wet-sun", name: "Sun after rain",
+    patch: {
+      sky: { top: "#3a7cc4", mid: "#93c0e2", horizon: "#f6efdc", ground: "#6a675c", sun: "#fffbe8", sunSize: 0.01, sunGlow: 0.7, clouds: 0.5, cloud: "#ffffff", stars: 0 },
+      sunDir: [-0.5, 0.56, 0.66],
+      sun: { color: "#ffe9bd", intensity: 3.0 },
+      hemi: { sky: "#bcd8fa", ground: "#6b5f50", intensity: 0.95 },
+      fog: { color: "#c9dcea", near: 60, far: 240 },
+      post: { tint: [1.02, 1.0, 0.97], sat: 1.22, contrast: 1.16, edgeColor: "#33302e" },
+    },
+    light: { exposure: 1.0, tint: [1.02, 1, 0.98] },
     lamps: { intensity: 0.6, color: "#fff0d8" },
   },
   "street-night": {
@@ -148,10 +174,11 @@ export const MOODS: Record<MoodId, MoodPreset> = {
     patch: {
       sky: { top: "#060b1a", mid: "#101d3a", horizon: "#2a3a5e", ground: "#0a0d14", sun: "#000000", sunSize: 0, sunGlow: 0, clouds: 0.45, cloud: "#26345a", stars: 0.5 },
       sunDir: [-0.3, 0.85, 0.25],
-      sun: { color: "#a9bfe8", intensity: 0.75 },
-      hemi: { sky: "#7c94c8", ground: "#1a1c24", intensity: 0.75 },
+      sun: { color: "#a9bfe8", intensity: 0.7 },
+      hemi: { sky: "#7690d2", ground: "#1c1b26", intensity: 0.75 },
+      rim: { color: "#8fb8ff", intensity: 1.5 },
       fog: { color: "#141f38", near: 26, far: 130 },
-      post: { tint: [1.0, 0.99, 1.04], lift: [0.004, 0.004, 0.014], exposure: 1.3, edgeColor: "#05070d" },
+      post: { tint: [1.0, 0.99, 1.04], lift: [0.004, 0.004, 0.014], exposure: 1.38, sat: 1.32, contrast: 1.14, edgeColor: "#05070d" },
     },
     light: { exposure: 1.0, tint: [1, 0.99, 1.04] },
     lamps: { intensity: 1.1, color: "#ffc98a" },

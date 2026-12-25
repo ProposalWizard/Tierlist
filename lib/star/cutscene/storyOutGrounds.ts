@@ -87,10 +87,10 @@ function shades(S: Stage, n: number, color = "#1a1611", opacity = 0.5) {
 // ═════════════════════════════════ THE TRAINING GROUND ═════════════════════════════════
 
 export function buildTraining(S: Stage) {
-  const { T, kit } = S, D = TRAINING, gold = S.mood === "golden-hour", day = S.mood === "day", dull = !gold && !day, r = rand(29), CABIN = 1, ALARM = 2, HOUSE = 3, pick = <X,>(o: X, d: X, g: X) => (gold ? g : day ? d : o);
+  const { T, kit } = S, D = TRAINING, gold = S.mood === "golden-hour", cold = S.mood === "clear-cold", day = S.mood === "day" || cold, dull = !gold && S.mood !== "day", r = rand(29), CABIN = 1, ALARM = 2, HOUSE = 3, pick = <X,>(o: X, d: X, g: X) => (gold ? g : day ? d : o);
   const panes: Panes = pick<Panes>({ low: "#3f4c57", high: "#a9b7bd", room: "#ffd79a", net: "#c9cdc8" }, { low: "#4a6276", high: "#bfd6e4", room: "#ffd79a", net: "#dfe3df" }, { low: "#5a4a50", high: "#ffc98c", room: "#ffd79a", net: "#e3cdb0" });
   const town = new Town(T, kit, panes), P = town.paint, marks = new Decals(T), signs = new Signs(T, 512), green = new Greens(T, kit, 0.45), mesh = new Bag(T), far = new Bag(T), leaf = pick("#e4eae0", "#ffffff", "#ffffff");
-  S.sky(pick(SKIES.overcast, SKIES.day, SKIES["golden-hour"]));
+  S.sky(pick(SKIES.overcast, cold ? SKIES["clear-cold"] : SKIES.day, SKIES["golden-hour"]));
 
   // ── the ground: grass, the mud people have made of it, the cinder path, the yard, the road ──
   const rect: [number, number, number, number] = [-30, -27, 54, 54], gA = D.goal, gB = D.other;
@@ -179,6 +179,8 @@ export function buildTraining(S: Stage) {
   // the pavement, the road, the houses over it
   for (const z of [D.kerb, D.far]) P.box(110, 0.13, 0.15, -8, 0.045, z, pick("#9b9a93", "#aaa79e", "#b09a82")); for (let x = -40; x < 30; x += 5) marks.line("chalk", x, (D.kerb + D.far) / 2, x + 2.3, (D.kerb + D.far) / 2, 0.11, chalk, 0.6);
   const wash: [string, number] = [pick("#7b7f80", "#9a8c80", "#8f8170"), 0.24]; town.in({ at: [15, 0, 20.4], rot: [0, Math.PI, 0] }, () => { town.row(0, 9, { seed: 31, plain: true, wash, lit: (i) => (dull && (i === 2 || i === 6) ? { group: HOUSE, which: ["down"] } : undefined) }); town.lowWall(0, 40.5, 1.3, 0.62); }); town.in({ at: [-46, 0, 20], rot: [0, Math.PI / 2, 0] }, () => town.row(0, 9, { seed: 12, plain: true, far: true, wash, lit: (i) => (dull && (i === 3 || i === 5) ? { group: HOUSE, which: ["up"] } : undefined) }));
+  // the town goes on past the hedge end too
+  town.in({ at: [56, 0, 21.5], rot: [0, Math.PI, 0] }, () => town.row(0, 7, { seed: 44, plain: true, far: true, wash: [wash[0], 0.34] })); green.hedge(17.6, 8.6, 58, 9.4, 1.5, 1.1, leaf);
   parkedCar(T, P, { at: [5.6, 0, 16.4], rot: [0, -Math.PI / 2, 0] }, "hatch", "#7a3a34"); marks.under(5.6, 16.4, 5.4, 2.6, "#121211", 0.8); streetLamp(P, -12.6, 18, Math.PI, { h: 6, lit: 0, color: "#d9d6c8" }); streetLamp(P, 9, 10.6, 0, { h: 6, lit: 0, color: "#d9d6c8" }); wheelieBin(P, { at: [0.8, 0, 18.4], rot: [0, 3.2, 0] }, "#3b4a5c");
 
   // ── round the edge: the hedge behind the other goal, trees, somebody's allotment ──

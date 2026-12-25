@@ -83,6 +83,9 @@ function write(s: Saved) {
 export function leoUpdateOn(f?: LeoFeature): boolean {
   if (isLive(f)) return true;
   const s = read();
+  // The bug fixes are on for everyone since 25 Dec 2026 (Harry, after the full
+  // playtest); switching that part off in Updates still turns them off here.
+  if (f === "bugFixes") return typeof window !== "undefined" && !s.off.includes(f);
   if (!s.on) return false;
   return f ? !s.off.includes(f) : true;
 }
