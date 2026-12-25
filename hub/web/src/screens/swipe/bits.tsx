@@ -15,7 +15,7 @@ import css from "./swipe.module.css";
 /** An example's picture. With none (or a broken one) it is the site's own mark on a plain tile. */
 const TILE: Record<string, string> = { youtube: "#8c2a2a", instagram: "#7b3373", facebook: "#24499a", tiktok: "#2b3038", x: "#2b3038" };
 export function Picture({ of: s, className, seconds = true }: { of: Pick<SwipeView, "thumb" | "thumbUrl" | "platform" | "seconds">; className?: string; /** false: without its length in the corner. */ seconds?: boolean }) {
-  const [bad, setBad] = useState<string | null>(null), src = s.thumb ?? s.thumbUrl, c = TILE[s.platform] ?? "#1d6b43";
+  const [bad, setBad] = useState<string | null>(null), src = s.thumb ?? (s.thumbUrl?.startsWith("https://") ? s.thumbUrl : null), c = TILE[s.platform] ?? "#1d6b43";
   return (
     <span className={cx(css.pic, className)} style={src && bad !== src ? undefined : { background: `linear-gradient(150deg, ${c}, color-mix(in oklab, ${c} 66%, #000))` }}>
       {src && bad !== src ? <img src={src} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setBad(src)} /> : <span aria-hidden><PlatformMark platform={s.platform} mono size={46} /></span>}
