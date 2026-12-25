@@ -180,7 +180,7 @@ const zCount = z.number().int().min(0).max(1e12).nullable().optional();
 /** Makes the post, as a draft. */
 function prepare(c: Ctx, a: z.output<typeof zPrepare>): T.Post {
   const v = findVideo(c, a.videoId), usual = usualVersion(v), ver = c.t.versions.get(a.versionId ?? usual);
-  if (!ver || ver.videoId !== v.id) throw oops("bad", "There is no finished video to post yet. Upload it first.");
+  if (!ver || ver.videoId !== v.id) throw oops("bad", `There is no finished ${v.kind === "static" ? "picture" : "video"} to post yet. Upload it first.`);
   if (a.approved !== undefined && a.approved !== v.approvedVersionId) throw oops("clash", "Another version was approved while you were looking at this one. Look at it again, then press the button.");
   if (a.cover !== undefined && a.cover !== v.coverId) throw oops("clash", "The cover changed while you were looking at it. Look at it again, then press the button.");
   // Nobody said when: the plan's own time, unless that has gone by.
