@@ -41,6 +41,13 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 25 Dec 2026 — game thumbnails: Roblox energy, our style (Harry)
+- **"Create amazing thumbnails for all current games on there other than golden ball, think roblox developer thumbnails
+  but our style."** One huge hero in a big moment, wide lens, strong depth, rich light, readable at 110 px; realistic
+  football 3D, never flat icons. Each game its own colour and shape. Files: `public/home/thumbs/`, made by `tools/thumbnails/`.
+- **"Put the 3 new games on the site."** Team-only games show as a "Team only" row under the public tiles
+  (`components/home/TeamGames.tsx`), seen by the team and testers only, until he opens one to everyone.
+
 ### 25 Dec 2026 — THE look for the new site games: Unsaveable's night match (Harry)
 - **"Unsaveable looks realllllyyyy cool."** Said of the redesign the same day the first look was thrown out. This is the
   bar for every new Knowitball game: a real place rendered in 3D (a floodlit goal, a real net, a real keeper), a TV
