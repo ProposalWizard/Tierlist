@@ -30,6 +30,7 @@ import { loadGltfCached } from "../../three3d/perf";
 import { TOON_SOFT, toonRimUniforms } from "./shader";
 import { TOON_HAIR_INFO, TOON_HAIR_LIFT, toonHairFile, toonHairFits, type ToonHair } from "./hairStyles";
 import { hairFitsScalp } from "../fit/hairMatch";
+import { growHairMesh, hairGrownOf } from "./hairGrow";
 import { PERSON_ENV, PERSON_ROUGH } from "../real/tod";
 
 type Three = typeof THREE;
@@ -174,6 +175,8 @@ export interface ToonHairOn {
   update(dt: number): void;
   /** Put the hair back at rest now (after a cut, or moving the person somewhere else). */
   settle(): void;
+  /** Grown out by this many weeks since the cut. */
+  grow(weeks: number, coily: number): void;
   dispose(): void;
 }
 
@@ -209,6 +212,16 @@ export function addToonHair(T: Three, p: Person3D, g: GLTF, hair: ToonHair, opts
   const J = (p.meta.joints as Record<string, [number, number, number]>).Head ?? [0, p.meta.face.eyeY - 0.03, 0.03];
   const sw: SwingUniforms | null = swings ? { uSwing: { value: new T.Vector3() }, uSwingC: { value: new T.Vector3(0, J[2] - 0.015, TOON_HAIR_SWING.length) }, uSwingTop: { value: new T.Vector2(p.meta.face.eyeY + 0.015 + lift, TOON_HAIR_SWING.lift) }, uShA: { value: [new T.Vector4(), new T.Vector4()] }, uShB: { value: [new T.Vector4(), new T.Vector4()] } } : null;
   if (swings) geo.setAttribute("aSwing", uv1);
+  // grown out since it was cut (hairGrow.ts): the same length the hair on his own head has
+  const floats = (a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) => { const f = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { f[i * 3] = a.getX(i); f[i * 3 + 1] = a.getY(i); f[i * 3 + 2] = a.getZ(i); } return f; };
+  let base: { pos: Float32Array; nor: Float32Array } | null = null, grownTo = 0;
+  const grow = (weeks: number, coily: number) => {
+    if (weeks === grownTo) return;
+    if (!base) { base = { pos: floats(geo.getAttribute("position")), nor: floats(geo.getAttribute("normal")) }; geo.setAttribute("position", new T.BufferAttribute(base.pos.slice(), 3)); }
+    growHairMesh(geo, base, weeks, coily, J[2], p.meta.face.eyeY + 0.04);
+    grownTo = weeks;
+  };
+  { const g_ = hairGrownOf(p); if (g_?.weeks) grow(g_.weeks, g_.coily); }
   const mat = hairMaterial(T, (p.u as unknown as Record<string, { value: unknown }>).uHairK, info.sheen, ud.shadeMax ?? 1, sw);
   const put = (m: THREE.SkinnedMesh) => {
     m.position.copy(p.body.position); m.quaternion.copy(p.body.quaternion); m.scale.copy(p.body.scale);
@@ -287,7 +300,7 @@ export function addToonHair(T: Three, p: Person3D, g: GLTF, hair: ToonHair, opts
     shoulders();
   };
   return {
-    hair, mesh, outline, swings, update, settle,
+    hair, mesh, outline, swings, update, settle, grow,
     dispose() {
       mesh.removeFromParent(); outline?.removeFromParent();
       geo.dispose(); mat.dispose(); (outline?.material as THREE.Material | undefined)?.dispose();

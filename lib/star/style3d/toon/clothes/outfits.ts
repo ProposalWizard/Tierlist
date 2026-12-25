@@ -21,12 +21,18 @@ type U = Record<string, { value: any }>; // eslint-disable-line @typescript-esli
 const NONE = -1;
 const OFF = { neck: 1, sleeve: 1, hem: 1, leg: 1 };
 
+/**
+ * Where a collar sits: the height at which the neck leaves the shoulders (the body about 20 cm wide), measured on each man's file,
+ * 25 Dec 2026. The painted collar line the files came with is up to 6 cm lower on the suit heads, where the body is 44 cm
+ * wide: every collar stood out over the shoulders like a yoke, and swung with them when an arm went up.
+ */
+const NECK_BASE: Record<string, number> = { p1: 1.486, p2: 1.492, p3: 1.513, p4: 1.5, p5: 1.505, p6: 1.526, p7: 1.511, p8: 1.513, p9: 1.516, mgr: 1.452, mgr2: 1.482, mgr3: 1.482 };
 /** Every cut line, from this body's own joints and kit lines. */
 export function landmarks(meta: PersonMeta) {
   const j = (n: string) => (meta.joints[n] ?? [0, 0, 0]) as V3;
   const neck = j("neck"), hips = j("Hips"), sh = j("LeftArm");
   const mk = meta.kit as PersonMeta["kit"] & { collarY?: number; shortsLoY?: number; sleeveT?: number };
-  const collarY = mk.collarY ?? neck[1] - 0.03;
+  const collarY = NECK_BASE[/toon-(mgr\d?|p\d)/.exec(String((meta as PersonMeta & { file?: string }).file ?? ""))?.[1] ?? ""] ?? mk.collarY ?? neck[1] - 0.03;
   const upperArm = Math.hypot(...([0, 1, 2].map((k) => j("LeftForeArm")[k] - sh[k]) as V3));
   const LM = {
     neck, hips, collarY, upperArm, chestY: sh[1] - 0.09,
@@ -228,7 +234,7 @@ export const OUTFITS: Record<ClothKind, OutfitDef> = {
     garments(meta) {
       const { LM, neckRing } = landmarks(meta);
       return [
-        longTop("jacket", LM, neckRing, { off: 0.012, neck: [0.074, 0.064, 0.085, -0.016], hem: LM.hips[1] - 0.075, collar: { kind: "crew", h: 0.042, out: -0.008 }, shape: { torso: { knots: [[-0.3, 1.07, 1.06], [0, 1.06, 1.05], [1, 1.04, 1.03]], boxy: 0.6, hem: LM.hips[1] - 0.075, hold: true } } }),
+        longTop("jacket", LM, neckRing, { off: 0.012, neck: [0.074, 0.064, 0.085, -0.016], hem: LM.hips[1] - 0.075, collar: { kind: "crew", h: 0.04, out: 0.004 }, shape: { torso: { knots: [[-0.3, 1.07, 1.06], [0, 1.06, 1.05], [1, 1.04, 1.03]], boxy: 0.6, hem: LM.hips[1] - 0.075, hold: true } } }),
         trousers(LM, [1.07, 1.45], false, 1.05, 1.15), shoes(LM),
       ];
     },
@@ -266,7 +272,7 @@ export const OUTFITS: Record<ClothKind, OutfitDef> = {
     garments(meta, variant) {
       const { LM, neckRing } = landmarks(meta);
       return [
-        { ...longTop("shirt", LM, neckRing, { off: 0.006, neck: [0.064, 0.058, 0.072, -0.004, 0, 0.07, 0.02], hem: LM.tuck, wrist: LM.wrist + 0.11, collar: { kind: "shirt", h: 0.026, out: -0.004, fold: 0 }, shape: { torso: { knots: [[0, 0.95, 0.96], [0.5, 0.97, 0.98], [1, 0.99, 0.99]] } } }),
+        { ...longTop("shirt", LM, neckRing, { off: 0.006, neck: [0.064, 0.058, 0.072, -0.004, 0, 0.07, 0.02], hem: LM.tuck, wrist: LM.wrist + 0.11, collar: { kind: "shirt", h: 0.026, out: 0.004, fold: 0.012 }, shape: { torso: { knots: [[0, 0.95, 0.96], [0.5, 0.97, 0.98], [1, 0.99, 0.99]] } } }),
           relax: [0, 8], armSmooth: 40, ...(variant === "suit-open" ? {} : { tie: { top: LM.collarY - 0.022, bottom: LM.waist + 0.02, w: 0.022 } }) },
         { ...longTop("coat", LM, neckRing, { off: 0.009, wrist: LM.wrist - 0.04, neck: [0.085, 0.072, 0.1, -0.03, 0.27, 0.11], hem: LM.hips[1] - 0.13, collar: { kind: "lapel", h: 0.024, out: 0.004, fold: 0.055 }, shape: { torso: { knots: [[-0.25, 1.08, 1.06], [0.0, 1.06, 1.05], [0.32, 1.02, 1.03], [1, 1.05, 1.04]], pad: 0.02, hem: LM.hips[1] - 0.06, hold: true } } }), armSmooth: 40 },
         trousers(LM, [1.05, 1.35], true, 1.03), shoes(LM),
