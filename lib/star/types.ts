@@ -1159,11 +1159,12 @@ export interface CareerState {
   ownedAnimations?: string[];
   /** Star Pass levels whose reward has been claimed (lib/star/starPassClaim.ts). */
   starPassClaimed?: number[];
-  /** Collectible reward cards you own (rewardCatalogue.ts ids: a car, a ball,
-   *  sunglasses …), kept in the Locker. Run-ups and accessories you win go
+  /** Star Pass cards you have claimed that are balls or things (rewardCatalogue.ts ids: a ball, a car,
+   *  a watch …), kept in the Locker. A card that is a thing also puts the thing itself into
+   *  `ownedItems` (lib/star/passThings.ts handOver). Run-ups and accessories you win go
    *  into ownedAnimations / ownedAccessories instead. */
   ownedRewards?: string[];
-  /** Collectible slot → the card used there (one sunglasses, one ball …). */
+  /** Slot → the card used there. Only "ball" today: the match ball you play with (lib/star/ballDesign.ts). */
   equippedRewards?: Record<string, string>;
   // ── The Store (lib/star/store/career.ts, 28 Sep 2026). All optional:
   //    an older save reads as none of each (storage.ts backfills coins). ──

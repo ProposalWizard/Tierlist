@@ -23,14 +23,13 @@ import { kitsOf } from "@/lib/star/kits";
 import { gardenData } from "@/lib/star/gardenLevel";
 import { homeSkyFor } from "@/lib/star/kickoff";
 import { nextFixtureFor } from "@/lib/star/competitions";
-import { baseIdOf } from "@/lib/star/shopData";
 import { shuffle } from "@/lib/star/cups";
 import { shop3dPlayerLook } from "@/lib/star/signing3d";
 import { skinToneHex, resolveHairStyle, hairColourHex } from "@/lib/star/playerIdentity";
 import { garden3dLook } from "@/lib/star/garden3d/look";
 import { quality3dTier, parseQuality3d } from "@/lib/star/three3d/quality";
 import { people3dLook, fallBackToOldPeople } from "@/lib/star/look3d";
-import { wornAt } from "@/lib/star/home3d/outfits";
+import { carsOf, carsOnDrive, wornAt } from "@/lib/star/home3d/outfits";
 import { useApprovedEdit } from "@/lib/star/sceneEdits/useApproved";
 import type { WalkSceneEdit } from "@/lib/star/sceneEdits/walkEdit";
 import GardenScreen from "./GardenScreen";
@@ -50,9 +49,6 @@ const INK = "#f7f1e8";
 /** A query parameter, on the client only. */
 const q0 = (k: string) => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get(k));
 const GOLD = "#facc15";
-/** The car families the shop has a 3D model of (lib/star/shop3d/catalogue.ts). */
-/** Best first: there are three parking spaces, so your best three stand there. */
-const CAR_MODELS = ["car-4", "car-3", "classic", "suv", "car-1", "car-2"];
 
 export interface Garden3DProps {
   career: CareerState;
@@ -213,7 +209,7 @@ export default function Garden3D({ career, onBack, backLabel = "Home", onShop, o
         const start = (): Promise<GardenController> => newMod
           ? newMod.startGarden(el, cbs, data, { quality: tier, fixedStep, edit: approvedRef.current, isDead: () => dead, levels: levelsOpt, rec })
           // (the Old garden has no casino or pitch: it starts at the gate)
-          : oldMod!.startGarden(el, cbs, { ...data, arrive: data.arrive === "shop" ? "shop" : "gate" }, { quality: tier === "low" ? "low" : "high", fixedStep });
+          : oldMod!.startGarden(el, cbs, { ...data, cars: data.cars.map((c) => `/star/shop3d/items/${c.id.startsWith("car-") ? c.id : `car-${c.id}`}.glb`), arrive: data.arrive === "shop" ? "shop" : "gate" }, { quality: tier === "low" ? "low" : "high", fixedStep });
         let c: GardenController;
         try {
           c = await start();
@@ -480,7 +476,7 @@ function SpotCard({ spot, career, info, visitors, onClose, onShop, onCasino, cas
     );
   }
   if (spot === "cars") {
-    const n = career.ownedItems.filter((it) => CAR_MODELS.includes(baseIdOf(it))).length;
+    const n = carsOf(career).length;
     return (
       <div style={{ ...card, display: "flex", alignItems: "center", gap: 8, fontWeight: 900, fontSize: 18 }}>
         {close}<span aria-hidden style={{ fontSize: 22 }}>🚗</span>{n}
@@ -511,7 +507,6 @@ export function gardenSceneData(career: CareerState, arrive: GardenData["arrive"
   const info = gardenData(career);
   const yours = career.squadNumber ?? 10;
   const numbers = [7, 4, 9, 11, 6, 8].filter((n) => n !== yours).slice(0, 3);
-  const owned = new Set(career.ownedItems.map((it) => baseIdOf(it)));
   return {
     kit: kitsOf(career.player.club).home,
     number: yours,
@@ -519,7 +514,7 @@ export function gardenSceneData(career: CareerState, arrive: GardenData["arrive"
     stable: info.stable,
     horse: career.horse ? { name: career.horse.name } : null,
     trophies: info.shelf,
-    cars: CAR_MODELS.filter((id) => owned.has(id)).map((id) => `/star/shop3d/items/${id.startsWith("car-") ? id : `car-${id}`}.glb`),
+    cars: carsOnDrive(career, 3).map((c) => ({ id: c.id, paint: c.paint, url: c.model, length: c.length })),
     sky: sky ?? homeSkyFor(career, nextFixtureFor(career)),
     mates: numbers,
     arrive,

@@ -72,6 +72,8 @@ export interface SigningYou {
   accessories: { id: string; slot: string; color: string; color2?: string; stripes?: string[] }[];
   /** The Star Pass gold aviators. */
   aviators?: boolean;
+  /** A suit instead of the kit (Golden Ball night, once you have won the night suit). */
+  suit?: { coat: string; trousers: string; shirt: string; tie: string; shoes: string };
   kit: { shirt: string; trim: string };
   number?: number | null;
   /** Hair colour. */

@@ -32,7 +32,7 @@ import { ownedWearables, accessoryLook, BODY_SLOTS, type BodySlot } from "@/lib/
 import { kitsOf } from "@/lib/star/kits";
 import { trophyArt } from "@/lib/star/trophyArt";
 import { levelName } from "@/lib/star/lifestyleLevels";
-import { baseIdOf } from "@/lib/star/shopData";
+import { baseIdOf, isOneOfEach, isPassGift } from "@/lib/star/shopData";
 import { skinToneHex, resolveHairStyle, hairColourHex } from "@/lib/star/playerIdentity";
 import { quality3dTier, parseQuality3d } from "@/lib/star/three3d/quality";
 import { people3dLook, fallBackToOldPeople } from "@/lib/star/look3d";
@@ -113,8 +113,8 @@ const SLOT_LABEL: Record<BodySlot, string> = { wrist: "Wrist", neck: "Neck", eye
  */
 export function homeSceneData(career: CareerState, tier: HomeTier, house: HouseLook | undefined, choice: OutfitChoice, living?: boolean): HomeData {
   const room = roomPreset(tier);
-  const rooms = roomsFor(tier, house ?? houseLook(), livingOn(tier, living));
   const stuff = homeStuffOf(career);
+  const rooms = roomsFor(tier, house ?? houseLook(), livingOn(tier, living), stuff);
   return {
     tier,
     kits: kitsOf(career.player.club),
@@ -190,7 +190,8 @@ export default function Home3D({ career, onBack, backLabel = "Home", onDoor, onO
   const kits = kitsOf(career.player.club);
   const slots = useMemo(() => cabinetSlots(career, cabinetSize(tier)), [career, tier]);
   const alive = livingOn(tier, living) && (house ?? houseLook()) === "new";
-  const rooms = useMemo(() => roomsFor(tier, house ?? houseLook(), alive), [tier, house, alive]);
+  const jet = useMemo(() => homeStuffOf(career).jet, [career]);
+  const rooms = useMemo(() => roomsFor(tier, house ?? houseLook(), alive, { jet }), [tier, house, alive, jet]);
   // who is coming round today, for the clock's Today list
   const liveDay = Math.floor(live.abs / 1440);
   const todayVisits = useMemo(() => (alive ? visitsToday(career, liveDay) : []), [alive, career, liveDay]);
@@ -534,12 +535,13 @@ export default function Home3D({ career, onBack, backLabel = "Home", onDoor, onO
                             <div style={{ fontSize: 12, fontWeight: 900 }}>None</div>
                           </button>
                           {mine.map((w) => {
-                            const l = accessoryLook(w.baseId, w.level);
+                            const l = accessoryLook(w.baseId, w.level, w.id);
                             return (
                               <button key={w.id} onClick={() => set(w.id)} style={{ ...tile, ...(onId === w.id ? tileOn : null) }} data-extra={w.id}>
                                 <span style={{ width: 22, height: 22, borderRadius: 999, background: `radial-gradient(circle at 35% 30%, #fff8, transparent 45%), ${l?.main ?? "#888"}`, border: `3px solid ${l?.second ?? "#666"}` }} />
                                 <div style={{ fontSize: 12, fontWeight: 900, lineHeight: 1.15 }}>{w.label}</div>
-                                <div style={{ fontSize: 11, fontWeight: 800, color: MUTED }}>Level {w.level}</div>
+                                {/* (only a thing from when the shop sold five levels of each still has one) */}
+                                {!isOneOfEach(w) && !isPassGift(w) && <div style={{ fontSize: 11, fontWeight: 800, color: MUTED }}>Level {w.level}</div>}
                               </button>
                             );
                           })}

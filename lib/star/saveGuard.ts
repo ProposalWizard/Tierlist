@@ -65,6 +65,7 @@
  */
 
 import { passCansDue } from "./gemShop";
+import { prizeIdsOf } from "./passThings";
 import { DIVISION_BASE_WAGE, PREMIER_WAGE_CAP, REPUTATION_PREMIUM_MAX,
   SIGNING_ON_WEEKS_MAX, WAGE_FLOOR, standingMultiplier, tierWeeklyIncome, typicalWeeklyWage, bootPriceForWage } from "./economy";
 import { SKILL_MAX, SKILL_TOP, keepFor, skillFromStars, starsOf as ladderStarsOf, totalStars } from "./trainingLevels";
@@ -434,9 +435,11 @@ export function requiredSpend(prev: Raw, next: Raw): { spend: number; parts: str
   }
 
   // A new item, or a worn-out one bought again (its seasons left go back up).
+  // A Star Pass prize costs nothing, as long as its card is one of the claimed ones.
   const had = new Map(arr(prev.ownedItems).filter(isObj).map(o => [String(o.id), o]));
+  const prizes = prizeIdsOf(arr(next.ownedRewards).map(String));
   for (const o of arr(next.ownedItems)) {
-    if (!isObj(o)) continue;
+    if (!isObj(o) || prizes.has(String(o.id))) continue;
     const was = had.get(String(o.id));
     if (was && !(o.seasonsLeft !== undefined && num(o.seasonsLeft) > num(was.seasonsLeft, Infinity))) continue;
     const p = ITEM_PRICE.get(String(o.id)) ?? num(o.price);

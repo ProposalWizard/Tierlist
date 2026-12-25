@@ -78,8 +78,8 @@ export function wornAccessories(equipped: Record<string, string> | undefined): W
   return out;
 }
 
-/** The Star Pass reward that shows on your face. */
-export const AVIATORS_CARD = "pass-gold-aviators";
+/** The Star Pass sunglasses that show on your face, when you wear them (lib/star/passThings.ts, wearables.ts `wearing`). */
+export const AVIATORS_ITEM = "aviators-pass";
 
 /** Which store accessories have a 3D model in the signing scene, and which don't. */
 export const SIGNING3D_ACCESSORY_SLOTS = ["head", "neck", "arms", "wrists", "hands", "boots", "armband"] as const;
