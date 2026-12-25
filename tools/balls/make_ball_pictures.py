@@ -70,45 +70,54 @@ dark = 1 - smooth(lum, 0.16, 0.62)
 leather = np.clip(lum / 0.9, 0, 1.12)                    # the white leather's own light and shade
 
 
+def soft(a, px):
+    return np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(px))).astype(np.float64) / 255
+
+
 def scuffed():
-    white = np.array([0.90, 0.845, 0.73]) * leather[..., None]
-    # the black panels gone grey, their shine rubbed off
-    black = np.array([0.215, 0.195, 0.19]) + (lum[..., None] - 0.1) * 0.5
+    """An old ball: yellowed leather, brown worked into the seams, the black worn off along the panels' edges."""
+    white = np.array([0.885, 0.835, 0.725]) * leather[..., None]
+    black = np.array([0.20, 0.185, 0.18]) + (lum[..., None] - 0.1) * 0.55
     c = mix(white, black, dark)
-    # mud and grass in patches, scratches, bare spots on the dark panels
-    p = smooth(noise(5, 7), 0.52, 0.78)
-    c = mix(c, c * np.array([0.72, 0.62, 0.47]), p * (1 - dark) * 0.8)
-    bare = smooth(noise(16, 21), 0.55, 0.74)
-    c = mix(c, np.array([0.60, 0.56, 0.52]) * np.clip(lum[..., None] + 0.75, 0, 1), bare * dark * 0.75)
-    g = smooth(noise(9, 33), 0.66, 0.8)
-    c = mix(c, np.array([0.36, 0.45, 0.22]) * np.clip(leather[..., None], 0.3, 1), g * (1 - dark) * 0.35)
+    near = soft(dark, 10)                                    # near a seam or a panel's edge
+    fine, wide = noise(34, 21, 2), noise(4, 7, 2)
+    # dirt: deepest along the seams and low on the ball, thin everywhere else
+    mud = np.clip(0.75 * smooth(near, 0.02, 0.35) * smooth(fine, 0.25, 0.7) + 0.42 * smooth(wide, 0.42, 0.8) * smooth(fine, 0.2, 0.75) + 0.22 * smooth(-v, -0.2, 0.9), 0, 1)
+    c = mix(c, c * np.array([0.70, 0.585, 0.42]), mud * (1 - dark) * 0.85)
+    # the black gone at the edges of its panels, and in a few rubbed places
+    bare = smooth(1 - near, 0.10, 0.55) * smooth(fine, 0.34, 0.62) + 0.55 * smooth(noise(11, 40, 2), 0.60, 0.74) * smooth(fine, 0.36, 0.6)
+    c = mix(c, np.array([0.60, 0.555, 0.50]) * np.clip(0.80 + 0.5 * lum[..., None], 0, 1.1), np.clip(bare, 0, 1) * dark * 0.72)
     s = Image.new("L", (N * 2, N * 2), 0)
     d = ImageDraw.Draw(s)
-    rng = np.random.default_rng(5)
-    for _ in range(80):
-        a, q, ln = rng.uniform(0, 6.28), 480 * np.sqrt(rng.random()), rng.uniform(16, 90)
-        x, y, t = N + np.cos(a) * q, N + np.sin(a) * q, rng.normal(0.6, 0.5)
-        d.line([x, y, x + np.cos(t) * ln, y + np.sin(t) * ln], fill=int(rng.uniform(60, 190)), width=int(rng.integers(1, 4)))
+    rng = np.random.default_rng(11)
+    for _ in range(46):
+        a, q, ln = rng.uniform(0, 6.28), 500 * np.sqrt(rng.random()), rng.uniform(20, 110)
+        x, y, t = N + np.cos(a) * q, N + np.sin(a) * q, rng.uniform(0, 3.14)
+        for k in range(int(rng.integers(1, 4))):              # a graze is a few lines side by side
+            o = k * 5
+            d.line([x - np.sin(t) * o, y + np.cos(t) * o, x + np.cos(t) * ln - np.sin(t) * o, y + np.sin(t) * ln + np.cos(t) * o], fill=int(rng.uniform(50, 150)), width=1)
     s = np.asarray(s.resize((N, N), Image.LANCZOS)).astype(np.float64) / 255
-    c = mix(c, np.array([0.44, 0.38, 0.31]) + 0 * c, s * (1 - dark) * 0.75)
-    c = mix(c, np.array([0.70, 0.66, 0.61]) + 0 * c, s * dark * 0.6)
+    c = mix(c, np.array([0.42, 0.36, 0.28]) + 0 * c, s * (1 - dark) * 0.8)
+    c = mix(c, np.array([0.66, 0.62, 0.57]) + 0 * c, s * dark * 0.8)
     save("scuffed", c)
 
 
 def golden():
-    # polished gold: the light panels bright, the dark ones a deeper gold, both with a sharp shine
-    shade = np.clip(0.60 + 0.52 * (0.42 * -u + 0.55 * v + 0.72 * z), 0, 1.25)
-    hi = np.array([1.0, 0.86, 0.47]) * shade[..., None] * np.clip(0.55 + 0.5 * leather[..., None], 0, 1.05)
-    lo = np.array([0.80, 0.545, 0.135]) * shade[..., None] * (0.80 + 1.5 * np.clip(lum[..., None] - 0.05, 0, 0.35))
+    """Polished gold: what a shiny ball mirrors (a bright sky, a dark line of stands, a warm floor) in two golds."""
+    ry, rx = 2 * z * v, 2 * z * u                             # where each point's mirror looks
+    sky = smooth(ry, -0.02, 0.85)
+    stands = np.exp(-((ry + 0.10 + 0.10 * rx) / 0.17) ** 2) * smooth(z, 0.12, 0.6)
+    env = 0.66 + 0.42 * sky + 0.10 * smooth(-ry, 0.2, 0.9) - 0.30 * stands
+    env *= 1 - 0.34 * smooth(rr, 0.80, 1.0)
+    hi = np.array([1.0, 0.80, 0.34]) * env[..., None] * np.clip(0.50 + 0.52 * leather[..., None], 0, 1.05)
+    lo = np.array([0.74, 0.46, 0.085]) * env[..., None] * (0.82 + 1.5 * np.clip(lum[..., None] - 0.05, 0, 0.35))
     c = mix(hi, lo, dark)
-    # seams stay dark gold lines: where the plain ball is dark but thin (white leather close by on both sides)
-    blur = np.asarray(Image.fromarray((dark * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(7))).astype(np.float64) / 255
-    seam = np.clip(dark - blur * 1.25, 0, 1) * 1.3
-    c = mix(c, np.array([0.40, 0.25, 0.05]) + 0 * c, np.clip(seam, 0, 0.85))
+    seam = np.clip(dark - soft(dark, 7) * 1.25, 0, 1) * 1.3   # thin dark lines only, not the panels
+    c = mix(c, np.array([0.36, 0.20, 0.03]) + 0 * c, np.clip(seam, 0, 0.85))
     spec = np.clip(-0.44 * u + 0.60 * v + 0.67 * z, 0, 1)
-    c = c + (np.array([1.0, 0.97, 0.86]) * (0.55 * spec ** 34 + 0.16 * spec ** 9)[..., None])
-    rim = np.clip((rr - 0.86) / 0.14, 0, 1) ** 2 * np.clip(0.5 + 0.6 * (u - v), 0, 1)
-    c = c + np.array([1.0, 0.82, 0.45]) * rim[..., None] * 0.28
+    c = c + (np.array([1.0, 0.97, 0.84]) * (0.75 * spec ** 60 + 0.20 * spec ** 10)[..., None])
+    rim = np.clip((rr - 0.86) / 0.14, 0, 1) ** 2 * np.clip(0.4 + 0.7 * (u - v), 0, 1)
+    c = c + np.array([1.0, 0.80, 0.40]) * rim[..., None] * 0.34
     save("golden", c)
 
 
@@ -162,9 +171,8 @@ def starry(name, ball, star, line, word):
     # seams: a line where two stars' pieces meet (half way between them)
     ss = np.sort(np.stack([p @ n for n, _, _ in star_frames()], axis=-1), axis=-1)
     gap = ss[..., -1] - ss[..., -2]
-    # leather: the plain ball's fine grain, taken off its white panels
-    grain = lum - np.asarray(Image.fromarray((lum * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3))).astype(np.float64) / 255
-    grain = np.clip(grain, -0.03, 0.03) * (1 - np.clip(dark * 3, 0, 1)) + (noise(150, 3, 1) - 0.5) * 0.030
+    # leather: a fine grain
+    grain = (noise(170, 3, 1) - 0.5) * 0.045 + (noise(60, 4, 2) - 0.5) * 0.022
     light = np.clip(0.70 + 0.34 * (-0.40 * u + 0.60 * v + 0.62 * z), 0, 1.06)
     light *= 1 - 0.38 * smooth(rr, 0.72, 1.0)
     c = np.ones((N, N, 3)) * np.array(ball)
@@ -183,7 +191,7 @@ def starry(name, ball, star, line, word):
     c *= np.clip(0.35 + (1 - rr) * 12, 0, 1)[..., None] * 0.18 + 0.82
     img = Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8))
     # our word, where the plain ball has it
-    font = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf", 25)
+    font = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf", 23)
     lay = Image.new("RGBA", (N, N), (0, 0, 0, 0))
     d = ImageDraw.Draw(lay)
     tw = d.textlength("KNOWITBALL", font=font)
@@ -197,5 +205,5 @@ if __name__ == "__main__":
     want = sys.argv[1].split(",") if len(sys.argv) > 1 else ["scuffed", "star", "european", "golden"]
     if "scuffed" in want: scuffed()
     if "golden" in want: golden()
-    if "star" in want: starry("star", (0.965, 0.97, 0.975), (0.06, 0.105, 0.26), (0.62, 0.66, 0.75), (196, 96, (0.05, 0.07, 0.14), 14))
-    if "european" in want: starry("european", (0.115, 0.20, 0.47), (0.975, 0.98, 0.99), (0.44, 0.52, 0.74), (196, 96, (0.93, 0.95, 1.0), 14))
+    if "star" in want: starry("star", (0.965, 0.97, 0.975), (0.06, 0.105, 0.26), (0.62, 0.66, 0.75), (338, 112, (0.05, 0.07, 0.14), 6))
+    if "european" in want: starry("european", (0.115, 0.20, 0.47), (0.975, 0.98, 0.99), (0.44, 0.52, 0.74), (338, 112, (0.93, 0.95, 1.0), 6))

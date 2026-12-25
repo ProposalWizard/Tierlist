@@ -212,6 +212,13 @@ export function viewCanvas(view: WindowView, o: { open?: boolean } = {}): HTMLCa
   } else {
     g.fillStyle = "#b9a98a"; g.fillRect(0, 470, 1024, 42); // the patio
   }
+  if (o.open) {
+    // out of doors the real sky is above it: the painted one fades away, so there is no edge where the picture stops
+    const f = g.createLinearGradient(0, 10, 0, 225);
+    f.addColorStop(0, "rgba(0,0,0,0)"); f.addColorStop(1, "#000");
+    g.globalCompositeOperation = "destination-in"; g.fillStyle = f; g.fillRect(0, 0, 1024, 512);
+    g.globalCompositeOperation = "source-over";
+  }
   return c;
 }
 

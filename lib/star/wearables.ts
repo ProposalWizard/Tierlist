@@ -267,8 +267,9 @@ export type ExtrasChoice = Partial<Record<BodySlot, string>>;
 export const DEFAULT_OUTFIT: NonNullable<CareerState["outfit"]> = { wear: "casual", casual: "hoodie", kit: "home", boots: "own" };
 /** The casual set a won suit is (home3d/outfits.ts), by the item's id. */
 const SUIT_SET: Record<string, string> = { "night-suit-pass": "night" };
-/** The Golden Ball Night Suit's colours: a black dinner suit, white shirt, black tie. */
-export const NIGHT_SUIT = { coat: "#131418", trousers: "#101115", shirt: "#f7f6f2", tie: "#0b0b0d", shoes: "#0c0c0e" };
+/** The Golden Ball Night Suit's colours: a black dinner suit, white shirt, black tie
+ *  (a little lighter than black: true black loses its folds in the game's drawn light). */
+export const NIGHT_SUIT = { coat: "#2a2d38", trousers: "#232630", shirt: "#f7f6f2", tie: "#14151b", shoes: "#15161a" };
 /** The night suit if you have won it (the Star Pass): what you wear on Golden Ball night. */
 export function nightSuitOf(career: Partial<Pick<CareerState, "ownedItems">>): typeof NIGHT_SUIT | null {
   return (career.ownedItems ?? []).some((i) => i.id === "night-suit-pass") ? NIGHT_SUIT : null;

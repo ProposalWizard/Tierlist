@@ -1747,7 +1747,7 @@ function buildGardenTerrace(c: Ctx) {
   k.plane(1.6, winY1 - 0.7, new THREE.MeshBasicMaterial({ color: new THREE.Color("#f0c58a").multiplyScalar(0.9), toneMapped: false }), winC, (0.7 + winY1) / 2, -D2 - 0.3);
   // the lawn below the terrace and the grounds beyond (one painted picture)
   k.plane(90, 90, k.mat("#6f8f4a", { roughness: 1 }), 0, below, 0, -Math.PI / 2).receiveShadow = true;
-  const groundsM = new THREE.MeshBasicMaterial({ map: k.tex(viewCanvas("grounds")), fog: false, userData: { daylight: "view" } });
+  const groundsM = new THREE.MeshBasicMaterial({ map: k.tex(viewCanvas("grounds", { open: true })), transparent: true, fog: false, userData: { daylight: "view" } });
   const far = 26;
   k.plane(60, 16, groundsM, 0, below + 5.5, D2 + far, 0, Math.PI);
   k.plane(60, 16, groundsM, W2 + far, below + 5.5, 0, 0, -Math.PI / 2);
@@ -2286,7 +2286,8 @@ function buildNew(env: RoomEnv, inp: RoomInput, id: RoomId): BuiltRoom {
       const drum = (r: number, hh: number, mm: any, y: number) => { const me = new THREE.Mesh(new THREE.CylinderGeometry(r, r, hh, 40), mm); me.position.set(gx, y, gz); me.castShadow = true; me.receiveShadow = true; group.add(me); };
       drum(gr, gh, k.mat("#1a1a1e", { roughness: 0.3, metalness: 0.4 }), gh / 2);
       for (const y of [0.02, gh]) drum(gr + 0.02, 0.03, k.mat("#d9a83c", { roughness: 0.25, metalness: 1, envMapIntensity: 1.5 }), y);
-      propModel(ctx, GOLDEN_SET, 1.1, gx, gh + 0.015, gz, 0);
+      drum(gr - 0.03, 0.02, k.mat("#7c1622", { roughness: 0.95 }), gh + 0.012);
+      propModel(ctx, GOLDEN_SET, 1.0, gx, gh + 0.022, gz, 0.6);
       solids.push([gx - gr - 0.03, gx + gr + 0.03, gz - gr - 0.03, gz + gr + 0.03]);
       k.glow(k.glowT, "#ffe9b8", 0.35, 2.2, 2.2, gx, H - 0.02, gz, Math.PI / 2, 0);
       k.glow(k.patchT, "#ffe9b8", 0.26, 2.0, 2.0, gx, 0.008, gz, -Math.PI / 2, 0);

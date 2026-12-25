@@ -760,7 +760,7 @@ export function buildPoolTerrace(c: Ctx, _h: LivingHooks) {
   const { THREE } = k;
   const shell = shellOf(k, env, R, plan, [], { ceiling: false, open: ["s", "e", "w"], parapet: { h: 1.0, from: 0, glass: true } });
   skyDome(k, "#5f9fd8", "#cfe2ef");
-  const seaM = new THREE.MeshBasicMaterial({ map: k.tex(viewCanvas(R.view === "grounds" ? "grounds" : "sea", { open: true })), fog: false, userData: { daylight: "view" } });
+  const seaM = new THREE.MeshBasicMaterial({ map: k.tex(viewCanvas(R.view === "grounds" ? "grounds" : "sea", { open: true })), transparent: R.view === "grounds", fog: false, userData: { daylight: "view" } });
   for (const [x, z, ry] of [[0, D2 + 9, Math.PI], [W2 + 9, 0, -Math.PI / 2], [-W2 - 9, 0, Math.PI / 2]] as [number, number, number][]) k.plane(26, 12, seaM, x, 3.2, z, 0, ry);
   // the pool (water, its stone edge, steps, lights)
   const pw = Math.min(6.0, plan.w - 3.0), pd = Math.min(3.4, plan.d - 3.6), pcx = -0.4, pcz = 0.6;

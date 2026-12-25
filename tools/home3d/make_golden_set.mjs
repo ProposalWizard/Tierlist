@@ -1,6 +1,6 @@
 // THE GOLDEN SET FOR THE TROPHY ROOM (list item O37, 25 Dec 2026).
-// The Star Pass's level 100 reward (public/star/star-pass/3d/reward-golden-set.glb: the gold man, car, ball and boots
-// on a red disc) without the card's own marble stand, joined to one mesh per material and simplified, for the house:
+// The Star Pass's level 100 reward (public/star/star-pass/3d/reward-golden-set.glb: the gold man, car, ball and boots)
+// without the card's own marble and velvet stand (the room gives it one), joined to one mesh per material and simplified, for the house:
 // 94 meshes and 133,000 triangles → a handful of meshes and about 12,000. No new model was made.
 //
 //   GLTOOLS=<dir with the gltf-transform packages> node tools/home3d/make_golden_set.mjs
@@ -30,6 +30,8 @@ for (const m of r.listMeshes()) for (const p of m.listPrimitives()) {
   if (/^(gold|statue|carpaint|goldball|galloy|gtrim|bootg0|bootg1)$/.test(name)) p.setMaterial(gold);
   for (const s of p.listSemantics()) if (/TEXCOORD|TANGENT|COLOR/.test(s)) p.setAttribute(s, null);
 }
+// (the same gold as the trophies in the house: roomBuild.ts goldM, #d9a83c)
+gold.setBaseColorFactor([0.694, 0.392, 0.045, 1]).setMetallicFactor(1).setRoughnessFactor(0.3).setEmissiveFactor([0, 0, 0]);
 for (const m of mats) { m.setBaseColorTexture(null).setNormalTexture(null).setMetallicRoughnessTexture(null).setOcclusionTexture(null).setEmissiveTexture(null); }
 const count = () => { let t = 0; for (const m of r.listMeshes()) for (const p of m.listPrimitives()) t += (p.getIndices()?.getCount() ?? 0) / 3; return t; };
 await doc.transform(prune(), dequantize(), flatten(), dedup(), join(), weld());
