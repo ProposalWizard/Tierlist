@@ -187,7 +187,7 @@ export interface GardenOptions {
   levels?: GardenLevelsOpt;
   /** Test page only (/star-garden3d-dev?rec=1, ./rec.ts; Harry, 25 Dec 2026): level 1's garden by day, made like the
    *  Rec's picture, in the weather of this month (1-12). Absent: the garden exactly as before, and ./rec.ts never loads. */
-  rec?: { month: number } | null;
+  rec?: { month: number; weather?: "sun" | "rain" } | null;
 }
 
 // ── The plan of the garden (metres; north is -z, the gate is south) ──
@@ -267,8 +267,8 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   // "make the light golden-hour quality"). The day sky's sun was high and near white
   // and the H pass graded it as plain day; now the sun sits lower and warmer (longer
   // shadows, warm fronts) and the H pass uses its golden grade. Old look: as before.
-  const rec: RecGarden | null = opts.rec && data.sky === "day" && gardenLevelOf(opts.levels?.xp ?? 0).level === 1
-    ? (await import("./rec")).makeRec(THREE, { month: opts.rec.month, tier, kit: data.kit, number: data.number }) : null;
+  const rec: RecGarden | null = opts.rec && gardenLevelOf(opts.levels?.xp ?? 0).level === 1
+    ? (await import("./rec")).makeRec(THREE, { month: opts.rec.month, weather: opts.rec.weather, time: data.sky, tier, kit: data.kit, number: data.number }) : null;
   const goldenDay = !rec && data.sky === "day" && look3dStyle() === "h";
   const look = rec ? rec.sky : goldenDay
     ? { ...SKY.day, sun: "#ffc98c", sunI: 3.3, dir: [0.75, 0.26, 0.6] as [number, number, number] /* the golden bake's own sun (tools/bake3d), so baked and live shadows agree */, low: "#f7d39c", fog: "#e8cfa8", hemi: ["#d6e2f0", "#5a4a2a", 0.5] as [string, string, number] }
@@ -514,7 +514,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   sun.shadow.bias = -0.0005;
   sun.shadow.normalBias = 0.04;
   scene.add(sun, sun.target);
-  if (rec) sun.shadow.intensity = 0.6; // cloud: a shadow, never a hard one
+  if (rec) sun.shadow.intensity = rec.look.shadow; // hard in the sun, soft under cloud
   // a soft light from behind the camera, so he isn't a silhouette after dark
   const fillLight = new THREE.PointLight(night ? "#ffd9a8" : "#ffe6cc", night ? 7 : data.sky === "sunset" ? 3 : 0, 9, 1.6);
   fillLight.userData.moves = true; // it follows you (three3d/lightReach.ts)
@@ -958,7 +958,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   // upper storey: brick over the shopfront, two sash windows, a stone cornice
   sb.box(W, TOP - 3.9, 0.3, shopBrickM, 0, 3.9 + (TOP - 3.9) / 2, FF - 0.15);
   // the flat upstairs: grey-blue glass by day, a warm lamp on after dark
-  const upWinM = mat("#4d6470", { roughness: 0.15, metalness: 0.3, emissive: "#ffc77a", emissiveIntensity: night ? 0.9 : rec ? 0.6 : data.sky === "sunset" ? 0.25 : 0 });
+  const upWinM = mat("#4d6470", { roughness: 0.15, metalness: 0.3, emissive: "#ffc77a", emissiveIntensity: night ? 0.9 : rec ? rec.glow.up : data.sky === "sunset" ? 0.25 : 0 });
   for (const sx of [-1, 1]) {
     const wx = sx * 3.3;
     sb.box(1.4, 1.6, 0.06, upWinM, wx, 5.15, FF + 0.02);
@@ -1077,7 +1077,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   many("lantern", lampAt.map(([x, z]) => [x, z, 1.25]));
   const lampHeads: any[] = [];
   for (const [x, z] of lampAt) {
-    const g = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), glow("#ffd28a", night ? 3.2 : rec ? 1.5 : 0.6));
+    const g = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), glow("#ffd28a", night ? 3.2 : rec ? rec.glow.lamp : 0.6));
     g.position.set(x, 1.83, z);
     scene.add(g);
     lampHeads.push(g);
@@ -1264,7 +1264,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
     hall.position.set(X + 0.01, HOUSE_DOOR.h / 2, Z);
     houseG.add(hall);
     // two windows either side, lit after dark
-    const winM = new THREE.MeshStandardMaterial({ color: "#2a3646", emissive: "#ffcf8a", emissiveIntensity: night ? 1.2 : rec ? 0.7 : 0.05, roughness: 0.1, metalness: 0.4 });
+    const winM = new THREE.MeshStandardMaterial({ color: "#2a3646", emissive: "#ffcf8a", emissiveIntensity: night ? 1.2 : rec ? rec.glow.shop : 0.05, roughness: 0.1, metalness: 0.4 });
     for (const s of [-1, 1]) {
       hb.box(0.05, 1.1, 0.8, winM, X - 0.01, 1.6, Z + s * 1.7);
       hb.box(0.08, 0.08, 0.95, trimM2, X - 0.03, 1.05, Z + s * 1.7);
@@ -1835,7 +1835,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
     // the same outline, his own skin, hair and the club kit with his number
     const SK = SkeletonUtils.default ?? SkeletonUtils;
     // the casual set from your home's wardrobe (9 Oct 2026: lib/star/home3d/wear.ts), else the kit as before
-    const casual = data.worn?.kind === "casual" ? data.worn : null;
+    const casual = data.worn?.kind === "casual" ? (rec ? rec.wear(data.worn) : data.worn) : null;
     const person: Person3D = casual
       ? await (await import("../home3d/wear")).buildWearer(THREE, SkeletonUtils, loader, {
         worn: casual, kits: { home: data.kit, away: data.kit }, number: null,

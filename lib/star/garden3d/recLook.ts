@@ -24,7 +24,7 @@ export interface RecLook {
   /** How lit the windows are, the shed's bulb, and how much the lanterns glow. */
   lit: { window: number; shed: number; lamp: number };
   /** What the flagstones are multiplied by. */
-  stone: string;
+  stone: [number, number, number];
   /** How rich the plants' own colours are (1 = as painted), and how full the flower beds are, 0..1. */
   rich: number; flowers: number;
   /** How much of the sky picture's own light, and the exposure of the whole picture. */
@@ -68,24 +68,24 @@ const SEASONS: Record<RecSeason, Season> = {
 type Weather = Omit<RecLook, keyof Season>;
 /** Just after the rain, the sun out: low, warm, from one side; the shade is blue from the sky, so nothing in it is grey. */
 const SUN: Weather = {
-  weather: "sun", time: "day", rain: 0, wind: [1.1, 0.6], wet: 0.5, stone: "#fff1da", rich: 1.35,
-  sky: { top: "#2a68b4", mid: "#5596d2", low: "#a9cbe2", dark: "#93a9c4", light: "#f4f6f8", cover: 0.62, solid: 0.97, drift: 0.004, glow: "#ffe2b0", glowK: 0.25 },
+  weather: "sun", time: "day", rain: 0, wind: [1.1, 0.6], wet: 0.28, stone: [1.7, 1.52, 1.26], rich: 1.35,
+  sky: { top: "#2a68b4", mid: "#5596d2", low: "#a9cbe2", dark: "#93a9c4", light: "#ffffff", cover: 0.76, solid: 0.97, drift: 0.004, glow: "#ffe2b0", glowK: 0.25 },
   fog: { color: "#a9c8de", near: 24, far: 240 },
-  sun: { color: "#ffd9a2", intensity: 3.3, dir: [0.78, 0.46, 0.42] }, hemi: ["#b4d2f4", "#6e7440", 0.85], shadow: 0.92,
+  sun: { color: "#ffd9a2", intensity: 3.4, dir: [0.8, 0.46, 0.3] }, hemi: ["#a8ccf6", "#6e7440", 0.6], shadow: 0.92,
   lit: { window: 0.1, shed: 0.35, lamp: 0 }, env: 0.32, exposure: 0.95, lut: 0.15,
 };
 const LOOKS: Record<RecWeather, Record<RecTime, Weather>> = {
   sun: {
     day: SUN,
     sunset: {
-      ...SUN, time: "sunset", stone: "#ffe6cc",
+      ...SUN, time: "sunset", stone: [1.7, 1.45, 1.2],
       sky: { top: "#2d4a94", mid: "#c9788a", low: "#ffb066", dark: "#7d5f8e", light: "#ffc08a", cover: 0.66, solid: 0.95, drift: 0.004, glow: "#ff9a4a", glowK: 0.7 },
       fog: { color: "#eeb088", near: 22, far: 210 },
       sun: { color: "#ffa652", intensity: 3.4, dir: [0.86, 0.3, 0.42] }, hemi: ["#a9a4e0", "#6a5030", 0.85], shadow: 0.9,
       lit: { window: 0.6, shed: 0.9, lamp: 0.7 }, env: 0.26, exposure: 0.95,
     },
     night: {
-      ...SUN, time: "night", wet: 0.75, stone: "#ffffff",
+      ...SUN, time: "night", wet: 0.75, stone: [1.2, 1.2, 1.2],
       sky: { top: "#0a1a48", mid: "#1c3a7c", low: "#3c5c9c", dark: "#1b2c5c", light: "#5470ac", cover: 0.55, solid: 0.85, drift: 0.004, stars: 1.2, town: "#ff9a50", townK: 0.12 },
       fog: { color: "#2c4680", near: 16, far: 190 },
       sun: { color: "#a4c0ff", intensity: 1.1, dir: [0.6, 0.72, 0.36] }, hemi: ["#5f80d0", "#2a3a2c", 0.95], shadow: 0.8,
@@ -96,7 +96,7 @@ const LOOKS: Record<RecWeather, Record<RecTime, Weather>> = {
 };
 /** The shower: cloud with blue in it and a bright break low down, every window lit, the colours deep because all of it is wet. */
 const RAIN: Weather = {
-  ...SUN, weather: "rain", rain: 0.5, wind: [1.5, 0.9], wet: 0.9, stone: "#f2efe8", rich: 1.45,
+  ...SUN, weather: "rain", rain: 0.5, wind: [1.5, 0.9], wet: 0.9, stone: [1.25, 1.18, 1.06], rich: 1.45,
   sky: { top: "#5d7f9e", mid: "#7fa2bd", low: "#c2cfc4", dark: "#64839f", light: "#b4cddb", cover: 0.92, solid: 0.95, drift: 0.01, glow: "#ffe0a0", glowK: 0.14 },
   fog: { color: "#a4bfcb", near: 14, far: 180 },
   sun: { color: "#ffeccb", intensity: 1.7, dir: [0.7, 0.62, 0.4] }, hemi: ["#bcd6ea", "#64703e", 1.25], shadow: 0.62,
