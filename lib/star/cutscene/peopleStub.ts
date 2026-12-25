@@ -23,7 +23,7 @@ import { shoulderBodyOf, clearArmsLive, type ShoulderBody } from "../three3d/sho
 /** Each body's measures for the arm clearance, once per body file and build (B5c). */
 const clearCache = new Map<string, ShoulderBody | null>();
 import { loadPeople3d, makePerson3d, dressPerson3d, poseFingers, fingersDeg, fingerTip, hasFingers, toonHeadsFor, type FingerPose, type Person3D, type PersonModel } from "../people3d";
-import { addClips, loadAnims3d } from "../three3d/footballAnims";
+import { addClips, loadAnims3d, loadClipFile } from "../three3d/footballAnims";
 import { solveArm, handWorldQuat, setBoneWorldQuat, rotateBoneWorld, type HandAxes } from "../signing3dRig";
 import { basisTurn } from "./hold";
 import { newNumberCanvas, drawShirtNumber } from "../signing3dTextures";
@@ -78,10 +78,13 @@ export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
     loadAnims3d(loader as never, "football").catch(() => null),
     loadAnims3d(loader as never, "casino").catch(() => null),
   ]));
+  // this scene's own clip files (a performance made for it): given to every body as the shared ones are
+  let ownP: Promise<GLTF[]> | null = null;
+  const own = () => (ownP ??= Promise.all((init.clipFiles ?? []).map((f) => loadClipFile(loader as never, f))));
   const made: StubActor[] = [];
   return {
     async create(spec) {
-      const [a, fb, cs] = await anims();
+      const [[a, fb, cs], extra] = await Promise.all([anims(), own()]);
       const body = (spec.look.body ?? "player") as PersonModel;
       const out = spec.look.outfit ?? (body === "manager" ? "suit" : "kit");
       // a people preset (casting.ts castAll: everyone but you): his own head, build, clothes, drawn face and modelled hair
@@ -94,6 +97,7 @@ export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
         const w = await W3.makeOwnBody3d(T, init.SkeletonUtils, loader, a, L as import("../people/women3d").OwnLook, { outline: spec.outline, castShadow: spec.castShadow, outlineNear: 2.5, detail: spec.look.detail ?? 1 });
         if (fb) addClips(T, w.person, fb);
         if (cs) addClips(T, w.person, cs);
+        for (const g of extra) addClips(T, w.person, g);
         for (const act of Object.values(w.person.actions)) { act.enabled = true; act.play(); act.setEffectiveWeight(0); }
         // her own key, so the arm clearance measured on her body is never a man's of the same head (StubActor)
         w.person.toonKey = `${String(w.person.meta.file)}|woman`;
@@ -112,6 +116,7 @@ export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
         const p = await buildWearer(T, init.SkeletonUtils, loader, { ...w, outline: spec.outline, castShadow: spec.castShadow });
         if (fb) addClips(T, p, fb);
         if (cs) addClips(T, p, cs);
+        for (const g of extra) addClips(T, p, g);
         for (const act of Object.values(p.actions)) { act.enabled = true; act.play(); act.setEffectiveWeight(0); }
         const actor = new StubActor(T, spec.id, p);
         actor.face = addToonFace(T, p);
@@ -127,6 +132,7 @@ export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
       });
       if (fb) addClips(T, p, fb);
       if (cs) addClips(T, p, cs);
+      for (const g of extra) addClips(T, p, g);
       for (const act of Object.values(p.actions)) { act.enabled = true; act.play(); act.setEffectiveWeight(0); }
       let hair: ToonHairOn | null = null;
       // real clothes (style3d/toon/clothes): cut from the body, by role; a body it cannot dress keeps the painted ones
@@ -231,6 +237,8 @@ class StubActor implements CutsceneActor {
   face: ToonFaceRig | null = null;
   /** A modelled hairstyle worn on top (a people preset's): kept at rest, the director poses from t alone. */
   hair: ToonHairOn | null = null;
+  /** A whole performance plays this frame (types.ts CutsceneActor): expressions leave the head alone. */
+  headFromClip = false;
   /** A woman's own parts (women3d.ts: her overlays), disposed with her. */
   extra: { dispose(): void } | null = null;
   private exprW: Record<string, number> = {};
@@ -278,6 +286,7 @@ class StubActor implements CutsceneActor {
     this.fingers = { L: handShape("relax"), R: handShape("relax") };
     this.exprTilt = 0;
     this.exprW = {}; this.blink = 0; this.talk = 0; this.gaze = [0, 0]; this.wander = [0, 0];
+    this.headFromClip = false;
   }
 
   poseClips(entries: [string, number, number][]) {
@@ -537,7 +546,7 @@ class StubActor implements CutsceneActor {
       });
     }
     this.applyFingers();
-    if (this.exprTilt) {
+    if (this.exprTilt && !this.headFromClip) {
       const axis = new this.T.Vector3(0, 1, 0).cross(this.dirOf(0, 0, 1)).normalize();
       rotateBoneWorld(this.T, this.person.bones.Head, new this.T.Quaternion().setFromAxisAngle(axis, this.exprTilt));
     }

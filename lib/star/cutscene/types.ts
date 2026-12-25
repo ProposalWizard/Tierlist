@@ -39,7 +39,10 @@ export type LocationId =
   | "car" | "lounge" | "canteen" | "pub" | "street"
   // the transition clips (lib/star/transitions, 28 Nov 2026): your drive by the garden gate, your bay at the
   // training compound, your house's front door and hallway (set.options: car, tier)
-  | "driveway" | "car-bay" | "front-door";
+  | "driveway" | "car-bay" | "front-door"
+  // the corner of the ground a goal is celebrated in (cornerSet.ts, Dec 2026): its size follows the club's
+  // own capacity (set.options: capacity, end, away)
+  | "corner";
 
 /** Time of day and feeling: sky, sun, grade (presets/moods.ts). */
 export type MoodId =
@@ -211,6 +214,21 @@ export interface ShotSpec {
   focus?: Target;
   /** Fixed camera (overrides the preset): absolute place and look point. */
   fixed?: { pos: Vec3; look: Vec3; lens?: number };
+  /** An operator's own path for a performance (overrides the preset and `fixed`): see CameraRail. */
+  rail?: CameraRail;
+}
+
+/**
+ * ONE OPERATOR WITH THE PERFORMANCE (goal celebrations, Dec 2026). A run, a slide and a stop need a camera that
+ * runs, pans and settles with him, which no preset does: places and look points at moments of the shot (seconds
+ * from its start), eased through. With `with`, `pos` and / or `look` are measured from that actor's own place
+ * (the average of the last `lag` seconds of it, as an eye follows). `kicks`: [time, metres] jolts, a landing felt
+ * through the ground.
+ */
+export interface CameraRail {
+  keys: { t: number; pos: Vec3; look: Vec3; lens?: number; roll?: number }[];
+  with?: { actor: string; pos?: boolean; look?: boolean; lag?: number };
+  kicks?: [number, number][];
 }
 
 /** Optional on every track: only in careers where this is true. */
@@ -239,6 +257,12 @@ export interface ClipTrack extends TrackBase {
   blendIn?: number; blendOut?: number;
   /** Freeze the clip at this time (a held pose from a clip). */
   hold?: number;
+  /**
+   * A whole performance (tools/celebrations3d): the clip already holds his weight, his feet on the ground, his
+   * arms clear of his body and where his head goes, so none of the director's own corrections (foot planting,
+   * carriage, arm sway, wandering head) are laid over it. Hands, faces and looks still are.
+   */
+  raw?: boolean;
 }
 
 /** A whole-body hold laid over the clip (IK and bone turns). */
@@ -264,6 +288,12 @@ export interface MoveTrack extends TrackBase {
   /** Ease in and out (0 = constant speed). */
   ease?: number;
 }
+
+/**
+ * A performance's own travel (tools/celebrations3d): the ground under his hips and the way he faces, sampled every
+ * 1/fps s, [x, z, yaw in degrees]. Made together with its clip, so a planted foot stays planted; no gait, no easing.
+ */
+export interface TravelTrack extends TrackBase { type: "travel"; actor: string; dur: number; fps: number; p: number[][] }
 
 /** Turn to face something (in place). */
 export interface TurnTrack extends TrackBase { type: "turn"; actor: string; dur: number; to: number | Target }
@@ -358,9 +388,11 @@ export interface LightTrack extends TrackBase {
 
 export type FxKind =
   | "camera-flashes" | "confetti" | "rain" | "crowd-roar" | "fireworks" | "ticker-tape"
-  | "smoke" | "sparks" | "streamers" | "dust" | "speed-lines" | "flare";
+  | "smoke" | "sparks" | "streamers" | "dust" | "speed-lines" | "flare"
+  // grass and earth kicked up where a knee or a boot meets the pitch (follows `around` for `dur`)
+  | "turf";
 
-export interface FxTrack extends TrackBase { type: "fx"; fx: FxKind; dur: number; amount?: number; around?: Target; color?: string; colors?: string[] }
+export interface FxTrack extends TrackBase { type: "fx"; fx: FxKind; dur: number; amount?: number; around?: Target; color?: string; colors?: string[]; /** turf: metres between the two marks (his knees, his boots). */ width?: number }
 export interface LetterboxTrack extends TrackBase { type: "letterbox"; amount: number; dur?: number }
 export interface CaptionTrack extends TrackBase { type: "caption"; text: string; dur: number; style?: "subtitle" | "title" | "lower-third" | "stamp"; speaker?: string }
 export interface SoundTrack extends TrackBase { type: "sound"; cue: string; volume?: number }
@@ -368,7 +400,7 @@ export interface SoundTrack extends TrackBase { type: "sound"; cue: string; volu
 export type Track =
   | ClipTrack | PoseTrack | MoveTrack | TurnTrack | PlaceTrack | ReachTrack | TraceTrack
   | HandTrack | PropTrack | FaceTrack | LookTrack | SpeakTrack | CameraTrack | TransitionTrack
-  | LightTrack | FxTrack | LetterboxTrack | CaptionTrack | SoundTrack;
+  | LightTrack | FxTrack | LetterboxTrack | CaptionTrack | SoundTrack | TravelTrack;
 
 /** A named span of the timeline (story beats; the dev page shows them under the scrubber). */
 export interface BeatMark { name: string; at: number; dur: number; act?: Act }
@@ -397,6 +429,10 @@ export interface CutsceneScript {
   seed?: number;
   /** Where the script came from: a fixture, or the generator (with its event). */
   source?: { kind: "fixture" | "generated"; event?: StoryEvent; seed?: number };
+  /** Extra clip files this scene's people need (names under public/star/anims3d/, no ".glb"). */
+  clipFiles?: string[];
+  /** "own": this script was cut by hand to the performance's beats; filmPass leaves its shots alone. */
+  cuts?: "own";
 }
 
 // ═════════════════════════════════════════════════════════════════════════
@@ -547,6 +583,8 @@ export interface CutsceneActor {
   setMouth(open: number): void;
   /** Small eye movements on top of where he looks (−1..1 across and up), `w` of the way. Optional: a body with no eyes ignores it. */
   setGaze?(x: number, y: number, w?: number): void;
+  /** This frame is a whole performance (ClipTrack.raw): an expression moves only the face, never the head. Reset by beginFrame. */
+  headFromClip?: boolean;
   /** After everything: world matrices up to date. */
   endFrame(): void;
   /** Style kit hooks (outline, materials). */
@@ -566,4 +604,6 @@ export interface CutscenePeopleInit {
   loader: unknown;
   /** "new" = the one body with fingers (Settings → Look → 3D people). */
   body: "new" | "old";
+  /** Extra clip files for this scene (CutsceneScript.clipFiles). */
+  clipFiles?: string[];
 }

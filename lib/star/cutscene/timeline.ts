@@ -10,7 +10,7 @@
 import { ownMotion, type OwnMotion } from "../people/life";
 import type {
   CameraTrack, CaptionTrack, CareerContext, CastMember, ClipTrack, Cond, CutsceneScript, LetterboxTrack,
-  MoveTrack, PlaceTrack, SoundTrack, StoryEvent, Target, Track, TransitionTrack, TurnTrack, Vec3,
+  MoveTrack, PlaceTrack, SoundTrack, StoryEvent, Target, Track, TransitionTrack, TravelTrack, TurnTrack, Vec3,
 } from "./types";
 import { LOCATIONS, resolvePoint, type LocationPreset } from "./presets/locations";
 import { GAIT_SPEED, defaultIdle, resolveClip, type ClipChoice } from "./presets/clips";
@@ -92,6 +92,18 @@ export interface RootState {
   gait?: { clip: string; time: number; weight: number; speed: number };
 }
 
+/**
+ * Where a performance's own travel is at `u` (samples, 0-based): the same curve tools/celebrations3d/travel.py
+ * reads when it takes the travel out of the clip, so clip and travel add up to the performance again.
+ */
+export function travelAt(p: number[][], u: number): { x: number; z: number; yaw: number } {
+  const n = p.length - 1, k = Math.max(0, Math.min(n, u)), i = Math.min(Math.max(0, n - 1), Math.floor(k)), f = k - i;
+  const at = (j: number) => p[Math.max(0, Math.min(n, j))];
+  const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+  const cr = (m: number) => b[m] + 0.5 * f * (c[m] - a[m] + f * (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m] + f * (3 * (b[m] - c[m]) + d[m] - a[m])));
+  return { x: cr(0), z: cr(1), yaw: (cr(2) * Math.PI) / 180 };
+}
+
 const moveCache = new WeakMap<MoveTrack, { path: ReturnType<typeof makePath>; pts: Vec3[] }>();
 
 function castOf(c: Compiled, id: string) { return c.cast.find((m) => m.id === id); }
@@ -145,6 +157,10 @@ function rootAtRaw(c: Compiled, id: string, t: number, depth = 0): RootState {
       st.pos = [...resolvePoint(c.loc, p.to)] as Vec3;
       if (typeof p.to === "string" && p.yaw === undefined) st.yaw = c.loc.marks[p.to]?.yaw ?? st.yaw;
       if (p.yaw !== undefined) st.yaw = facingYaw(c, st.pos, p.yaw, t, depth, st.yaw);
+    } else if (tr.type === "travel") {
+      const tv = tr as TravelTrack;
+      const q = travelAt(tv.p, Math.min(t - tv.at, tv.dur) * tv.fps);
+      st.pos = [q.x, st.pos[1], q.z]; st.yaw = q.yaw; gait = undefined;
     } else if (tr.type === "turn") {
       const tt = tr as TurnTrack;
       const want = facingYaw(c, st.pos, tt.to, t, depth, st.yaw);

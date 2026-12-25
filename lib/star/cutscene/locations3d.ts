@@ -7,7 +7,7 @@
  *
  * Each set is its own origin, matching presets/locations.ts's marks.
  */
-import type { LocationId, Vec3 } from "./types";
+import type { LocationId, MoodId, Vec3 } from "./types";
 import type { StyleKit } from "../style3d/kit";
 import type { Quality3d } from "../three3d/quality";
 import { buildStadium, type Stadium } from "../style3d/stadium";
@@ -17,9 +17,11 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { buildRoom } from "../world3d/roomsPlace";
 import { buildTransitionSet } from "./transitionSets";
+import { buildCornerSet } from "./cornerSet";
+import { todOf } from "./presets/cornerLight";
 
-export interface SetOpts { shirt: string; trim: string; club: string; lamps: { intensity: number; color: string }; seed: number; night: boolean; /** The script's set.options (the transition sets: car, tier). */ options?: Record<string, string | number | boolean> }
-export interface BuiltSet { group: any; stadium: Stadium | null; update(t: number, dt: number): void; dispose(): void; /** Pieces still loading (the transition sets' trees): the director waits for them. */ ready?: Promise<void> }
+export interface SetOpts { shirt: string; trim: string; club: string; lamps: { intensity: number; color: string }; seed: number; night: boolean; /** The script's set.options (the transition sets: car, tier). */ options?: Record<string, string | number | boolean>; /** The scene's renderer and mood (the corner set bakes its crowd's cards and picks its light). */ renderer?: any; mood?: MoodId }
+export interface BuiltSet { group: any; stadium: Stadium | null; update(t: number, dt: number, camera?: any): void; dispose(): void; /** Pieces still loading (the transition sets' trees): the director waits for them. */ ready?: Promise<void> }
 
 const canvas = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 
@@ -34,7 +36,7 @@ export function buildSet(T: any, kit: StyleKit, tier: Quality3d, id: LocationId,
   const G = new T.Group();
   G.name = `set:${id}`;
   const disp: any[] = [];
-  const updaters: ((t: number) => void)[] = [];
+  const updaters: ((t: number, dt: number, camera?: any) => void)[] = [];
   const mat = (c: string, x: any = {}) => { const m = kit.mat(c, x); disp.push(m); return m; };
   const box = (w: number, h: number, d: number, x: number, y: number, z: number, m: any, parent = G) => {
     const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; b.receiveShadow = true; parent.add(b); disp.push(b.geometry); return b;
@@ -295,6 +297,11 @@ export function buildSet(T: any, kit: StyleKit, tier: Quality3d, id: LocationId,
     const ts = buildTransitionSet(T, kit, id, o);
     G.add(ts.group); disp.push(ts);
     setReady = ts.ready;
+  } else if (id === "corner") {
+    // the corner of the ground a goal is celebrated in (cornerSet.ts)
+    const cs = buildCornerSet(T, kit, tier, { ...o, tod: todOf(o.mood ?? "overcast") });
+    G.add(cs.group); disp.push(cs); updaters.push(cs.update);
+    setReady = cs.ready;
   } else if (id === "airport") {
     plane(20, 20, 0, 0, 0, -Math.PI / 2, 0, mat("#c9c6bf", { rough: 0.35 }));
     plane(20, 6, 0, 3, -7, 0, 0, mat("#9fb8c8", { transparent: true, opacity: 0.55 }));
@@ -488,7 +495,7 @@ export function buildSet(T: any, kit: StyleKit, tier: Quality3d, id: LocationId,
 
   return {
     group: G, stadium, ready: setReady,
-    update(t, dt) { for (const u of updaters) u(t); stadium?.update(dt, t); },
+    update(t, dt, camera) { for (const u of updaters) u(t, dt, camera); stadium?.update(dt, t); },
     dispose() { for (const d of disp) d.dispose?.(); },
   };
 }
