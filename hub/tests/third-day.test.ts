@@ -310,3 +310,22 @@ describe("\"which notes are still open?\", over all videos", () => {
     for (let i = 0; i < 6; i++) for (let k = 0; k < 30; k++) left(i, `Note ${k}: ${"the names come in too late and nobody can read them ".repeat(6)}`, k % 12); f.r.answers.forget(); const t = await say(me, "notes"); expect(t.length).toBeLessThan(16_000); expect(t).toMatch(/^Open notes \(180\) on 6 videos, newest first\./); expect(t).toMatch(/\n- and 22 more: notes with video short 006\n/); expect(t).toMatch(/\nMore on: short 00\d \(30\).*\. Ask with one of them as video\.$/);
   });
 });
+
+describe("saving a video says what was kept, and opening one with a long note stays short", () => {
+  it("whose it is now: a person's own Claude gives it to that person, a bot to nobody, and both say so", async () => {
+    const game = d.key({ kind: "bot", label: "Game-dev", job: "game" }, [d.ids.harry, "harry"]), idea = { title: "Snow in the match engine", kind: "short", note: "Both changed the ball", series: "How We Made The Game" };
+    expect((await say(game, "save_video", idea)).split("\n")).toEqual([expect.stringMatching(/^Made: short 013 "Snow in the match engine" · idea · v\w+$/), "Nobody makes it yet: who gives it to somebody.", 'Kept: note "Both changed the ball".', 'New series: "How We Made The Game".', expect.stringMatching(/^https:/)]);
+    expect((await say(me, "save_video", { ...idea, title: "Rain in the match engine", hook: "Story" })).split("\n")).toEqual([expect.stringMatching(/^Made: short 014 "Rain in the match engine" · idea · Mikey · v\w+$/), "Mikey makes it, because nobody else was named: who changes that.", 'Kept: series "How We Made The Game", hook Story and note "Both changed the ball".', expect.stringMatching(/^https:/)]);
+    expect(await say(game, "save_video", { ...idea, title: "Fog in the match engine", who: "Harry" })).not.toMatch(/makes it/); expect(f.r.as(H(), "videos.list", {}).filter((v) => v.num > 12 && v.kind === "short").map((v) => [v.title.split(" ")[0], v.who]).sort()).toEqual([["Fog", d.ids.harry], ["Rain", d.ids.mikey], ["Snow", null]]);
+  });
+  it("a note that is written over comes back in the answer, so it can be put back", async () => {
+    await say(me, "save_video", { video: "short 7", note: "Start with the save" }); expect(await say(me, "save_video", { video: "short 7", note: "Start with the save, then the crowd", hook: "none" })).toMatch(/\nKept: note "Start with the save, then the crowd"\.\nNow without: hook\.\nhttps:/);
+    const t = await say(me, "save_video", { video: "short 7", note: "Something else" }); expect(t).toMatch(/\nKept: note "Something else"\.\nThe old note is gone from the hub\. It said: "Start with the save, then the crowd"\n/); expect(await say(me, "save_video", { video: "short 7", note: "none" })).toMatch(/\nNow without: note\.\nThe old note is gone from the hub\. It said: "Something else"\n/); expect(f.r.as(H(), "video.get", { id: f.videos[6]! }).video.note).toBeNull();
+  });
+  it("open shows the start of a long note, and all of it when asked", async () => {
+    const long = Array.from({ length: 30 }, (_, i) => `Line ${i + 1}: the commentator first`).join("\n"); f.r.as(H(), "video.update", { id: f.videos[6]!, note: long.slice(0, 1000) }); f.r.answers.forget(); const all = long.slice(0, 1000).trim(), t = await say(me, "open", { what: "short 7" }), note = /\nNote: ("[^\n]*)\n/.exec(t)![1]!;
+    expect(note.length).toBeLessThan(360); expect(note).toMatch(new RegExp(`^"Line 1: the commentator first / Line 2: .*…" \\(all ${all.length} letters: part note\\)$`)); const part = await say(me, "open", { what: "short 7", parts: ["note"] }); expect(part).toContain(`\nThe video's own note:\n${all.split("\n").map((l) => `| ${l}`).join("\n")}`); expect(part).not.toMatch(/\nNote: /);
+    // A short one is there as it is, and nobody is sent to ask for more.
+    f.r.as(H(), "video.update", { id: f.videos[6]!, note: "x".repeat(330) }); f.r.answers.forget(); expect(await say(me, "open", { what: "short 7" })).toContain(`\nNote: "${"x".repeat(330)}"\n`); expect(await say(me, "open", { what: "short 8", parts: ["note"] })).toMatch(/There is nothing in the video's own note\.$/);
+  });
+});
