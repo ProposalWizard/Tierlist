@@ -1,0 +1,176 @@
+{
+ "tab": "AI football advert",
+ "video": "ChatGPT vs Claude: Who Makes the Better Football Advert?",
+ "slug": "v80-ai-football-ad",
+ "media": ".recordings/thumbs/v80-ai-football-ad/lab",
+ "note": "The footballers are our own poses in the v80 engine, neither AI's advert. HALFTURN is the made-up brand. Swap in real frames from the two adverts when they exist.",
+ "titles": [
+  {
+   "text": "ChatGPT vs Claude: Who Makes the Better Football Advert?",
+   "note": "working title"
+  }
+ ],
+ "niche": {
+  "pools": [
+   "adverts",
+   "versus"
+  ],
+  "per_pool": [
+   30,
+   20
+  ],
+  "n": 4,
+  "search": "raw/search.json",
+  "query": "chatgpt vs claude advert",
+  "at": 3,
+  "rows": 10,
+  "sheets": {
+   "adverts": "AI adverts and animation, by views a day"
+  },
+  "findings": [
+   "Top 30, roughly: a Claude or ChatGPT mark about 13, a real face about 12, three or two panels side by side about 9, an animated character about 14, three words or fewer about 17.",
+   "Claude DID THIS?! panels: 1.2M. Prompt Potato GPT v Claude split: 1.1M."
+  ],
+  "brief": [
+   "Two sides, same pose, orange against teal.",
+   "Ask the viewer to choose.",
+   "No Nike anything."
+  ],
+  "date": "25 Dec",
+  "source": "free YouTube search, views and age only, no subscriber counts"
+ },
+ "top3": [
+  {
+   "id": "c06",
+   "reason": "The best picture: two overhead kicks, orange against teal, PICK ONE. Weak: busy, and no face."
+  },
+  {
+   "id": "c03",
+   "reason": "Face, two sides, YOU PICK: the video asks for a vote. Weak: the players stand still."
+  },
+  {
+   "id": "c07",
+   "reason": "Face off in one scene, two words. Weak: the players are small."
+  }
+ ],
+ "thumbs": [
+  {
+   "id": "c01",
+   "idea": "R1 Cunha: Pixel layout of thumb_C.jpg (6.2%), our 3D striker in Cunha's place.",
+   "text": [
+    {
+     "t": "WHICH ADVERT / WINS?"
+    }
+   ]
+  },
+  {
+   "id": "c02",
+   "idea": "R2 copies: Copy of Prompt Potato GPT v Claude (1.1M): same moment twice, a name bar on each.",
+   "text": [
+    {
+     "t": "ChatGPT / Claude"
+    }
+   ]
+  },
+  {
+   "id": "c03",
+   "idea": "R2 copies: Copy of AI Edge NOT EVEN CLOSE: words on top, a face in the middle, a logo each side.",
+   "text": [
+    {
+     "t": "YOU PICK"
+    }
+   ]
+  },
+  {
+   "id": "c04",
+   "idea": "R2 copies: Copy of GothamChess: two colour halves, big logos, Harry.",
+   "text": [
+    {
+     "t": "WHICH AD?"
+    }
+   ]
+  },
+  {
+   "id": "c05",
+   "idea": "R2 copies: Copy of Pleasant Green AD v ACTUAL: two arrows, two labels.",
+   "text": [
+    {
+     "t": "AD A / AD B"
+    }
+   ]
+  },
+  {
+   "id": "c06",
+   "idea": "R3 ideas: Two bicycle kicks, same pose, orange against teal.",
+   "text": [
+    {
+     "t": "SAME BOOT BRAND"
+    }
+   ]
+  },
+  {
+   "id": "c07",
+   "idea": "R3 ideas: Face to face on the pitch, the boots brand on the boards.",
+   "text": [
+    {
+     "t": "AD WAR"
+    }
+   ]
+  },
+  {
+   "id": "c08",
+   "idea": "R3 ideas: The boot close up, both colours, the made-up brand name.",
+   "text": [
+    {
+     "t": "HALFTURN"
+    }
+   ]
+  },
+  {
+   "id": "c09",
+   "idea": "R3 ideas: Bicycle kick, one hero picture, two logos voting.",
+   "text": [
+    {
+     "t": "NO CAMERA"
+    }
+   ]
+  },
+  {
+   "id": "c10",
+   "idea": "R3 ideas: Two adverts as two screens with a play button: the choice is the picture.",
+   "text": [
+    {
+     "t": "A or B?"
+    }
+   ]
+  },
+  {
+   "id": "c11",
+   "idea": "R3 ideas: Harry holding the choice between the two players.",
+   "text": [
+    {
+     "t": "WHO COOKED?"
+    }
+   ]
+  },
+  {
+   "id": "c12",
+   "idea": "Control: Control: no players and no face, the brand name and two logos.",
+   "text": [
+    {
+     "t": "AI AD BATTLE"
+    }
+   ]
+  },
+  {
+   "id": "c13",
+   "idea": "R3 ideas: Waiting for the real adverts: two marked boxes for one frame from each.",
+   "text": [
+    {
+     "t": "WHICH ONE?"
+    }
+   ]
+  }
+ ],
+ "made_by": "_shared/thumb_rounds_1225b.py"
+}

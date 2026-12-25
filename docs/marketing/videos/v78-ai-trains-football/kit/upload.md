@@ -13,7 +13,7 @@ ChatGPT and Claude each got a football team made of three robots who had never k
 
 They couldn't control them. All they could do was decide what the robots got rewarded for, and then the robots went off and practised 50,000 games on their own. You see game 1, game 1,000, game 10,000 and game 50,000. Then the two teams play each other, best of five.
 
-Both coaches got the same pitch, the same rules and one go. Claude built the pitch in a separate chat, so we asked ChatGPT to check the rules for anything unfair, and its answer is in the video. When you see words from ChatGPT or Claude, that's exactly what it wrote.
+Both coaches got the same pitch, the same rules and one go. A separate Claude built the pitch, so we asked ChatGPT to check the rules for anything unfair, and its answer is in the video. When you see words from ChatGPT or Claude, that's exactly what it wrote.
 
 Who did you have before kick-off?
 

@@ -49,3 +49,16 @@ United's FA Cup and Champions League games. The other clubs' January signings an
 - [Sports Illustrated, 20 December](https://www.si.com/soccer/supercomputer-predicts-man-utd-final-premier-league-standings-loss-at-arsenal): Opta's bottom six
 - [Sports Illustrated, 6 December](https://www.si.com/soccer/supercomputer-predicts-premier-league-table-arsenal-man-city-stumbles): Opta's numbers for the rest, after 14 games
 - Squads, results and dates: the official Fantasy Premier League feed, 25 December · ten past seasons: openfootball · ratings: FC 27 (SoFIFA)
+
+## One change after the freeze (25 December 2026, 05:35 UTC)
+**Our mistake, not Claude's.** The program refused Claude's plan because its buy list had five names, with two of them for the same place. The page both AIs got never forbids that. It says "Up to 3 signings" and "we go down your buy list in your order", and if there is no deal, "we go to the next name". So we made the program follow the page.
+
+- The buy list can now be any length. We go down it and stop once 3 players have signed.
+- Two names can have the same place. If both sign, the later one plays there and the man he replaces is first backup there. That is what the page says.
+- Five other limits were not on the page either, so they went too: the same man twice on the buy list (he can only sign once), a £300 million ceiling on a bid, a forecast that had to be between 11 and 77 points, the same man twice on the sell list, and a backup who had to be on the buy list. A capital letter in "High" and a single name without brackets are now read as well.
+
+**When:** Claude's answer was in. ChatGPT's was not. Neither plan had been played.
+
+**What did not change:** no rule, no number, not a word of the message, and not the season we show. The nobody save gives exactly the same results as before, on seasons 1 to 5 and on 3,000 development seasons. Both test plans do too. All 63 checks pass.
+
+The old and new fingerprints of every changed file are in frozen.txt. A fingerprint is a code that changes if a single letter in the file changes.

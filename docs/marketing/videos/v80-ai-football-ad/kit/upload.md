@@ -5,7 +5,8 @@ Autocomplete, 25 Dec: "ai nike ad", "ai nike commercial" and "nike's ai powered 
 ## Titles (3 for Test & Compare)
 1. **ChatGPT vs Claude: Who Makes the Better Football Advert?**  <- the pick, it matches the rest of the series
 2. One of These Adverts Was Made by ChatGPT. Which One?
-3. ChatGPT vs Claude Make a Nike-Style Football Advert
+3. ChatGPT vs Claude Make a Nike-Style Football Advert (only if Harry says yes to the word, see `../concept.md`)
+4. ChatGPT vs Claude Make a Football Advert (Blind Test). Four of the 1M+ videos in our search are called "ChatGPT vs Claude (vs Gemini) Make ...", so this is the one to test against number 1
 
 ## Description
 ```
@@ -15,12 +16,35 @@ They both got the same message, the same 3D footballers, the same stadium and th
 
 Which one did you like more, A or B? Say it before the reveal.
 
-[Chapters from the final cut: "Film A", "Film B", "The message", "How they made them", "One fix each", "The reveal"]
+[CHAPTERS: edit/build_edit.py prints them when it makes the video]
 
-HALFTURN is a made-up brand. ChatGPT on [MODEL, HIGH] in the Codex app. Claude on [MODEL, HIGH] in Claude Code. Not made with or endorsed by Nike, OpenAI or Anthropic.
+Come and argue about it: discord.gg/4kvXDZRBnh
+Our football game: knowitball.co.uk/beta
+
+HALFTURN is a made-up brand. ChatGPT on GPT-6.3 Astra, High, in the Codex app. Claude on Opus 5.6, High, in Claude Code. [CHECK both against what was really picked] Not made with or endorsed by Nike, OpenAI or Anthropic.
+
+Is it fair?
+- A different Claude chat built the folder and wrote the guide and the messages. ChatGPT got every file and the same guide.
+- [CLAUDE LINE: one of the two below]
+- A computer flipped a coin for Film A and Film B before either advert existed.
+- One go each, so luck counts.
+
+The first message, word for word:
+[MESSAGE 1 FROM PROMPT.md]
+
+The second message, word for word:
+[MESSAGE 2 FROM PROMPT.md]
+
+Movement data from mocap.cs.cmu.edu, funded by NSF EIA-0196217.
 
 #ChatGPT #Claude #AI #Football
 ```
+
+**The Claude line, if the advert came from our helper:**
+> Claude's film was made by a new Claude helper that got the same folder and the same messages. It ran inside our own project, so it could see our general project notes. It was told to ignore them.
+
+**The Claude line, if Harry ran it in his own app:**
+> Both films were made in new chats on my own laptop, with the same folder and the same messages.
 
 ## Tags
 ```
@@ -30,4 +54,19 @@ chatgpt vs claude, ai advert, ai commercial, ai nike ad, ai nike commercial, ai 
 ## Pinned comment
 ```
 A or B? Vote before you scroll, someone in here will spoil it.
+Come and argue about it: discord.gg/4kvXDZRBnh
 ```
+
+## Thumbnails (13 in the lab, `../thumb-feed.json`)
+1. c06: two overhead kicks, orange against teal, "PICK ONE". The lab's top pick
+2. c03: Harry in the middle, "YOU PICK"
+3. c07: face to face on the pitch, "AD WAR"
+
+**Never put a real frame of an advert next to its maker's logo.** It gives the answer away. Real frames get A and B, and both logos go in the middle.
+
+## Shorts from it
+1. "Which one did ChatGPT make?" The best 12 seconds of each film, A then B. The answer is in the full video.
+2. Before and after: the biggest change each AI made to its own film.
+
+## The AI label box on YouTube
+YouTube asks for it on realistic AI pictures. These are cartoons, so it should not be needed. NOT CHECKED against today's rule.

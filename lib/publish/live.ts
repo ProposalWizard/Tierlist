@@ -18,7 +18,7 @@ async function account(p: Platform, space: Space = "football") {
 }
 
 /** A YouTube access token, refreshed and stored again when it is close to running out. */
-async function youtubeToken(space: Space = "football"): Promise<string> {
+export async function youtubeToken(space: Space = "football"): Promise<string> {
   const a = await account("youtube", space);
   if (a.expires_at && Date.parse(a.expires_at) - Date.now() > 5 * 60 * 1000) return open(a.token_enc);
   if (!a.refresh_enc) throw new Error("YouTube needs connecting again (no refresh token).");

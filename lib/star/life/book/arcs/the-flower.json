@@ -620,63 +620,6 @@
     ]
    },
    "hint": "A season on, the old man's lapel is empty"
-  },
-  {
-   "id": "the-flower-cs-seen",
-   "title": "The carnation",
-   "stage": "3d",
-   "hint": "The carnation",
-   "after": {
-    "beat": "fl-1-lapel",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-tunnel",
-   "event": {
-    "id": "arc-the-flower-cs-seen",
-    "title": "The carnation",
-    "category": "story",
-    "place": "stadium:tunnel",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "legend",
-    "trigger": {
-     "when": [
-      "walkout"
-     ]
-    },
-    "setup": [
-     "The walk-out. Up in the directors' box {legend.short} stands for the teams, and the carnation in his lapel is the only red in a row of blue."
-    ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
-       {
-        "text": "You touch your chest, where a lapel would be.",
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "legend",
-      "pick": "legend"
-     }
-    ]
-   }
   }
  ]
 }

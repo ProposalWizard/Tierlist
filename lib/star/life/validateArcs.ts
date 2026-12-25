@@ -12,7 +12,7 @@
  *              it, and both endings; one due at a beat is broken somewhere.
  *  Arcs:       at least two endings, each reachable; every `next`, objective
  *              and ifIgnored names something real; every beat can be reached
- *              from the first; at least one beat a season or more away.
+ *              from the first. (A story may end inside weeks: Harry, 25 Dec 2026, short missions as well as long ones.)
  */
 import type { ArcBeat, ArcOutcome, LifeArc, LifeEvent } from "./types";
 import { GAME_SCREENS, LIFE_MOMENTS, TALK_STAGES } from "./types";
@@ -198,7 +198,6 @@ export function validateArc(arc: LifeArc): string[] {
   const seen = new Set<string>([arc.beats[0].id]);
   for (let pass = 0; pass < 30; pass++) for (const [from, to] of Array.from(edges)) if (seen.has(from)) for (const t of Array.from(to)) seen.add(t);
   for (const b of arc.beats) if (!seen.has(b.id)) bad(`${arc.id}/${b.id}`, "no way to reach this beat");
-  if (!arc.beats.some((b) => b.after?.seasons || b.after?.clock)) bad(arc.id, "no beat is a season or more away (a story must come back)");
   // Promises.
   for (const [id, p] of Object.entries(arc.promises)) {
     const w = `${arc.id}/promise ${id}`;

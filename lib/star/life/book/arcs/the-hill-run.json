@@ -760,64 +760,6 @@
     ]
    },
    "hint": "A season on, the hill again"
-  },
-  {
-   "id": "the-hill-run-cs-seen",
-   "title": "The hill, early",
-   "stage": "3d",
-   "hint": "The hill, early",
-   "after": {
-    "beat": "hr-1-hill",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-park-walk",
-   "event": {
-    "id": "arc-the-hill-run-cs-seen",
-    "title": "The hill, early",
-    "category": "story",
-    "place": "compound:hill",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "lad",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "Half seven, before anyone. {lad.short} is on the hill on his own: walk it up, jog it down, walk it up again."
-    ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
-       {
-        "text": "He sees you at the gate and pretends he's stretching.",
-        "npc": [
-         {
-          "slot": "lad",
-          "bond": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "lad",
-      "pick": "squad",
-      "order": "youngest"
-     }
-    ]
-   }
   }
  ]
 }

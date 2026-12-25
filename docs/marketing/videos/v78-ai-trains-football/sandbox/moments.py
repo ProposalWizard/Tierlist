@@ -1,0 +1,92 @@
+"""Finds what really happened in a set of filmed matches, with the numbers a caption needs. Nothing here is invented: no moment found, no caption.
+find(films) -> [dict(kind, match, a, b, who, team, score, n...)]; a, b are frames (30 a second), who is 0-5 (0-2 team A), n is the number to say."""
+import numpy as np
+from pitch import SUB
+
+GOALX, FPS = 20.0, 30
+
+
+def runs(mask, least):
+    """stretches where mask is true, at least `least` frames long"""
+    m = np.concatenate([[0], mask.astype(int), [0]]); d = np.diff(m); return [(a, b) for a, b in zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1)) if b - a >= least]
+
+
+def find(films):
+    out = []
+    for mi, f in enumerate(films):
+        F = np.asarray(f['frames'], np.float32); n = len(F); P = F[:, :12].reshape(n, 6, 2); B = F[:, 24:26]; own = F[:, 26].astype(int)
+        flip = np.array([1, 1, 1, -1, -1, -1.]) * (-1 if f['swap'] else 1)          # +1: attacks right
+        d = np.sqrt(((P - B[:, None]) ** 2).sum(-1)); near = (d < 4).sum(1); step = np.sqrt((np.diff(P, axis=0) ** 2).sum(-1)); step = np.where(step > 1, 0, step)
+        goals = [e for e in f['events'] if e[1] == 'goal']; G = [e[0] + SUB for e in goals]                       # the frame the ball is in
+        def add(kind, a, b, who, score, **k): out.append(dict(kind=kind, match=mi, a=int(max(0, a)), b=int(min(n - 1, b)), who=who if who == 'ball' or who is None else int(who), score=float(score), **k))
+        def seg(fr): prev = max([g for g in G if g < fr] + [-1]) + 1; nxt = min([g for g in G if g >= fr] + [n - 1]); return prev, nxt
+        # nobody touches the ball
+        for a, b in runs(own < 0, 5 * FPS): add('untouched', a, b, 'ball', b - a, n=round((b - a) / FPS))
+        # everybody round the ball
+        k = np.convolve(near >= 5, np.ones(9) / 9, 'same') > .5
+        for a, b in runs(k, 2 * FPS): add('mob', a - 20, b + 15, 'ball', (b - a) * near[a:b].mean(), n=int(near[a:b].max()), secs=round((b - a) / FPS, 1))
+        # a man who has walked into a wall or corner and stays there
+        for p in range(6):
+            edge = (np.abs(P[:, p, 0]) > 18.8) & (np.abs(P[:, p, 1]) > 11.5)
+            for a, b in runs(edge, 8 * FPS): add('corner', a, b, p, b - a, n=round((b - a) / FPS))
+        for i, e in enumerate(goals):
+            g = e[0] + SUB; prev, _ = seg(g); x = e[3]; by = x['by']
+            if x['own']: add('own_goal', max(prev, g - 5 * FPS), g, by, 100 - abs(B[max(prev, g - 60), 0]), team=e[2], goal=g); continue
+            if by < 0: continue
+            kind = 'goal_pass' if x['assist'] >= 0 else 'goal_far' if x['from_m'] > 14 else 'goal'
+            # did he run with it first?
+            t = g
+            while t > prev and own[t - 1] != by and t > g - 60: t -= 1
+            s = t
+            while s > prev and own[s - 1] == by: s -= 1
+            ran = float(step[s:t, by].sum()) if t > s else 0.
+            if ran > 9 and kind != 'goal_pass': kind = 'goal_run'
+            add(kind, max(prev, g - 6 * FPS), g, by, {'goal_pass': 60, 'goal_run': 40 + ran, 'goal_far': 30 + x['from_m'], 'goal': 20}[kind], team=e[2], goal=g, frm=round(x['from_m']), ran=round(ran), assist=x['assist'], early=g - prev < 75)
+        # passes in a row by one team, the other side never touching it
+        ps = [e for e in f['events'] if e[1] in ('pass', 'won', 'goal')]; chain = []
+        for e in ps + [[9e9, 'won', 0, 0]]:
+            if e[1] == 'pass' and (not chain or (e[2] < 3) == (chain[-1][2] < 3) and e[0] - chain[-1][0] < 6 * FPS): chain.append(e); continue
+            if len(chain) >= 3:
+                a, b = chain[0][0] - 45, chain[-1][0] + 20; gg = [g for g in G if 0 <= g - chain[-1][0] < 90]
+                add('passes', a, gg[0] if gg else b, chain[-1][2], len(chain) * 10 + (25 if gg else 0), n=len(chain), team=int(chain[0][2] > 2), goal=gg[0] if gg else None)
+            chain = [e] if e[1] == 'pass' else []
+        # saves: a hard shot stopped by a man close to his own goal
+        for e in f['events']:
+            if e[1] == 'shot':
+                fr = e[0]; opp = range(3, 6) if e[2] < 3 else range(0, 3); w = slice(fr + 3, min(n, fr + 45))
+                for p in opp:
+                    hom = (P[w, p, 0] * flip[p] < -15.5) & (d[w, p] < 1.0)
+                    if hom.any() and not any(fr <= g <= fr + 60 for g in G):
+                        t = fr + 3 + int(hom.argmax()); add('save', fr - 45, t + 40, p, 20 + e[3], n=round(e[3]), shooter=int(e[2])); break
+        # a loose ball lies next to a man and he does nothing with it
+        slow = np.concatenate([[9], np.sqrt((np.diff(B, axis=0) ** 2).sum(-1)) * FPS])
+        for p in range(6):
+            for a, b in runs((own < 0) & (slow < .6) & (d[:, p] < 2.2), 4 * FPS): add('ignored', a - 15, min(b + 15, a + 9 * FPS), p, b - a, n=round((b - a) / FPS), far=round(float(d[a:b, p].mean()), 1))
+        # runs the wrong way with it
+            for a, b in runs(own == p, FPS):
+                back = float((B[a, 0] - B[b - 1, 0]) * flip[p])
+                if back > 8: add('wrongway', a - 20, b + 20, p, back, n=round(back))
+        # misses from close: a hard shot from under 9 m that hits the wall beside the goal
+        for e in f['events']:
+            if e[1] == 'shot' and e[3] < 9:
+                fr = e[0]; w = B[fr:min(n, fr + 40)]; hit = np.flatnonzero((np.abs(w[:, 0]) > 19.6) & (np.abs(w[:, 1]) > 2.5) & (w[:, 0] * flip[e[2]] > 0))
+                if len(hit) and not any(fr <= g <= fr + 50 for g in G) and (own[fr + 3:fr + int(hit[0])] < 0).all(): add('miss', fr - 90, fr + int(hit[0]) + 25, e[2], 30 - e[3], n=round(e[3]))
+        # takes it off somebody and scores himself, within four seconds
+        for i, e in enumerate(goals):
+            if e[3]['by'] >= 0 and not e[3]['own'] and e[3]['assist'] < 0:
+                g = e[0] + SUB; v = [q for q in f['events'] if q[1] == 'won' and q[2] == e[3]['by'] and 0 < g - q[0] < 4 * FPS]
+                if v: add('steal_goal', max(seg(g)[0], v[-1][0] - 45), g, e[3]['by'], 45 + round(abs(B[v[-1][0], 0] - B[g - 1, 0])), team=e[2], goal=g, frm=round(e[3]['from_m']))
+        # somebody stays home: one man in his own goal area most of the match while the ball is elsewhere
+        for t in (0, 1):
+            x = P[:, 3 * t:3 * t + 3, 0] * flip[3 * t]; home = (x < -13).mean(0); p = int(home.argmax())
+            if home[p] > .55: out.append(dict(kind='keeper', match=mi, a=0, b=n - 1, who=3 * t + p, score=float(home[p] * 100), n=round(home[p] * 100)))
+    return out
+
+
+def tally(films):
+    """per match averages that the captions and the table use"""
+    M = len(films); g = sum(sum(f['score']) for f in films) / M; ev = [e for f in films for e in f['events']]
+    c = lambda k: round(sum(e[1] == k for e in ev) / M, 2)
+    own = sum(e[1] == 'goal' and e[3]['own'] for e in ev)
+    near = np.mean([(np.sqrt(((np.asarray(f['frames'])[:, :12].reshape(-1, 6, 2) - np.asarray(f['frames'])[:, None, 24:26]) ** 2).sum(-1)) < 4).sum(1).mean() for f in films])
+    return dict(matches=M, goals=round(g, 2), shots=c('shot'), passes=c('pass'), won=c('won'), own_goals=own, near_ball=round(float(near), 2))
