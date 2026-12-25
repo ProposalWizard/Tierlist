@@ -202,11 +202,16 @@ const blank = (n: number): Block[] => Array.from({ length: Math.max(0, n) }, () 
 export interface Whole { text: string; n: number }
 /** One block of a page with the exact words it was read from, so a block nobody touches keeps its author's way of writing it. */
 export interface Part { block: Block; text: string | null; gap: string; /** It was written as one piece with its neighbours. */ of?: Whole; /** Which one of that piece it is. */ at?: number }
+/** Lists in lists and quotes in quotes, counted in layers. Nobody means more than this, and it would hold up or break every screen that shows the page, so that part is shown as plain lines. */
+const DEEP = 80, tooDeep = (b: Block[]) => { let n = 0; for (let row = b; row.length; row = row.flatMap((x) => x.content ?? [])) if (++n > DEEP) return true; return false; };
+const plainly = (raw: string): Block[] => [{ type: "paragraph", content: raw.split("\n").flatMap((l, i): Block[] => [...(i ? [{ type: "hardBreak" }] : []), ...(l ? [{ type: "text", text: l }] : [])]) }];
+const orDeep = <T>(f: () => T): T | null => { try { return f(); } catch (e) { if (e instanceof RangeError) return null; throw e; } };
 export function readParts(text: string): Part[] {
   const src = text.replace(/\r\n?/g, "\n"), out: Part[] = [];
-  for (const t of marked.lexer(src)) {
+  // Too deep for the whole page to be read at once: then piece by piece, so only the odd piece is shown plain.
+  for (const t of orDeep(() => marked.lexer(src)) ?? src.split(/(?<=\n\n)(?!\n)/).flatMap((raw): Token[] => orDeep(() => marked.lexer(raw)) ?? ([{ type: "deep", raw }] as Token[]))) {
     if (t.type === "space") { const last = out.at(-1); if (last) last.gap += t.raw; const n = Math.floor(breaks(t.raw) / 2) - (last ? 1 : 0); for (const block of blank(n)) out.push({ block, text: "", gap: "" }); continue; }
-    const found = tidyBlocks(walkOne(t, false), false), raw = t.raw.replace(/[ \t\n]+$/, ""), rest = t.raw.slice(raw.length); if (!found.length) continue;
+    const made = t.type === "deep" ? null : orDeep(() => walkOne(t, false)), found = tidyBlocks(made && !tooDeep(made) ? made : plainly(t.raw), false), raw = t.raw.replace(/[ \t\n]+$/, ""), rest = t.raw.slice(raw.length); if (!found.length) continue;
     // An unclosed code block would swallow whatever is written after it, so it is written out again.
     const keep = found.length === 1 && !(t.type === "code" && !/\n {0,3}(`{3,}|~{3,})[ \t]*$/.test(raw)) ? raw : null;
     const of = found.length > 1 ? { text: raw, n: found.length } : null; found.forEach((block, i) => out.push({ block, text: keep, gap: i === found.length - 1 ? rest : "", ...(of ? { of, at: i } : {}) }));
@@ -216,7 +221,8 @@ export function readParts(text: string): Part[] {
 }
 /** Text to blocks. Never fails: anything it doesn't know is kept as plain words. */
 export function read(text: string): Block { const c = readParts(text).map((p) => p.block); return { type: "doc", content: c.length ? c : [{ type: "paragraph" }] }; }
-const readInside = (text: string) => tidyBlocks(walk(marked.lexer(text), true), true);
+/** For checking what was written. Nested too deep to read is as good as wrong. */
+const readTop = (text: string) => orDeep(() => tidyBlocks(walk(marked.lexer(text), false), false)) ?? [], readInside = (text: string) => orDeep(() => tidyBlocks(walk(marked.lexer(text), true), true)) ?? [];
 
 /* ------------------------------------------------------------ writing */
 /** From the most natural way of writing to the most careful. The first that reads back the same is used. */
@@ -282,7 +288,7 @@ function writeWords(content: Block[] | undefined, way: Way, where: Where | "cell
 let least = 0;
 /** Tries each way until one reads back as the same thing. */
 function firstThatReads(make: (w: Way) => string, ok: (s: string) => boolean, plain: () => string): string {
-  for (const [i, w] of WAYS.entries()) { if (i < least) continue; const s = make(w); if (ok(s)) { waysUsed[i]!++; return s; } }
+  for (const [i, w] of WAYS.entries()) { if (i < least) continue; const s = make(w); if (orDeep(() => ok(s))) { waysUsed[i]!++; return s; } }
   waysUsed[7]!++; return plain();
 }
 const noMarks = (content: Block[] | undefined) => content?.map((n) => (n.marks ? { type: n.type, text: n.text } : n));
@@ -317,12 +323,12 @@ function writeTable(b: Block, way: Way | null): string {
 }
 /** Words that read well on their own can still mean something else inside a list, so lists and quotes are read back whole. */
 function writeWhole(b: Block, not: string): string {
-  let s = ""; for (const from of [0, 1, 5]) { least = from; try { s = writeOne(b, "inside", not); } finally { least = 0; } if (same(tidyBlocks(walk(marked.lexer(s), false), false), [b])) break; } return s;
+  let s = ""; for (const from of [0, 1, 5]) { least = from; try { s = writeOne(b, "inside", not); } finally { least = 0; } if (same(readTop(s), [b])) break; } return s;
 }
 function writeOne(b: Block, where: Where, not = ""): string {
   if (where === "top" && (LISTS.has(b.type) || b.type === "blockquote")) return writeWhole(b, not);
   switch (b.type) {
-    case "paragraph": return b.content ? firstThatReads((w) => writeWords(b.content, w, where), (s) => same(where === "top" ? tidyBlocks(walk(marked.lexer(s), false), false) : readInside(s), [b]), () => writeWords(noMarks(b.content), CAREFUL, where)) : "";
+    case "paragraph": return b.content ? firstThatReads((w) => writeWords(b.content, w, where), (s) => same(where === "top" ? readTop(s) : readInside(s), [b]), () => writeWords(noMarks(b.content), CAREFUL, where)) : "";
     case "heading": { const h = "#".repeat(Number(b.attrs!.level)), make = (w: Way, c = b.content) => `${h} ${writeWords(c, w, "inside").replace(/(^|\s)(#+)$/, (_, a: string, x: string) => `${a}${x.slice(1)}\\#`)}`; return b.content ? firstThatReads(make, (s) => same(readInside(s), [b]), () => make(CAREFUL, noMarks(b.content))) : h; }
     case "horizontalRule": return where === "top" ? "---" : "___";
     case "codeBlock": { const text = b.content?.[0]?.text ?? "", long = Math.max(2, ...[...text.matchAll(/`+/g)].map((m) => m[0].length)), f = "`".repeat(long + 1); return `${f}${String(b.attrs?.language ?? "")}\n${text ? `${text}\n` : ""}${f}`; }
