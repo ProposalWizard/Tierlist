@@ -1,6 +1,6 @@
 // One video all the way through, by two people at the same time in two real browsers: Mikey on a computer, Harry on a phone.
 // Idea, script, upload, a note at a moment, an answer, version 2, a yes to the version, the post, a yes to the post, out, calendar, results.
-//   node scripts/walk.mjs --site http://127.0.0.1:5181 --out <folder> --v1 a.mp4 --v2 b.mp4 [--only-until upload]
+//   node scripts/walk.mjs --site http://127.0.0.1:5181 --out <folder> --v1 a.mp4 --v2 b.mp4 (films of 20 s or more) [--title "…"] [--scale 2 for pictures somebody will look at]
 // Only for a hub with the made-up people (dev.mjs): it adds a video and a pretend post.
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -9,7 +9,7 @@ const o = Object.fromEntries(process.argv.slice(2).map((x, i, a) => (x.startsWit
 const site = o.site ?? "http://127.0.0.1:5181", out = o.out ?? "walk"; mkdirSync(out, { recursive: true });
 const b = await pw.chromium.launch(), said = [], t0 = Date.now(); let n = 0, bad = 0;
 async function person(name, phone) {
-  const c = await b.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, hasTouch: phone, isMobile: phone, permissions: ["clipboard-read", "clipboard-write"] }), g = await c.newPage();
+  const c = await b.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, deviceScaleFactor: Number(o.scale ?? 1), hasTouch: phone, isMobile: phone, permissions: ["clipboard-read", "clipboard-write"] }), g = await c.newPage();
   for (const [ev, f] of [["console", (m) => ["error", "warning"].includes(m.type()) && !/WebSocket is closed before/.test(m.text()) && said.push(`${name} ${m.type()}: ${m.text().slice(0, 240)}`)], ["pageerror", (e) => said.push(`${name} broke: ${e.message.slice(0, 240)}`)], ["response", (r) => r.status() >= 400 && said.push(`${name} got ${r.status()} from ${new URL(r.url()).pathname}`)]]) g.on(ev, f);
   const r = await c.request.post(site + "/api/login", { data: { login: name.toLowerCase(), password: "three-random-words" }, headers: { origin: site } }); if (!r.ok()) throw new Error(`${name} can't sign in: ${r.status()}`);
   g.setDefaultTimeout(15_000); return { name, g, phone, go: (p) => g.goto(`${site}/knowitball${p}`, { waitUntil: "load" }), pic: (as) => g.screenshot({ path: `${out}/${String(n).padStart(2, "0")}-${as}-${name.toLowerCase()}.png` }) };
@@ -20,7 +20,7 @@ async function step(what, f) {
   catch (e) { bad++; console.log(`FAIL ${String(n).padStart(2)} ${what}: ${String(e.message).split("\n").slice(0, 3).join(" | ").slice(0, 400)}`); for (const p of [mikey, harry]) await p.pic("wrong").catch(() => {}); if (!o.on) throw new Error("stopped here"); }
 }
 process.on("unhandledRejection", (e) => { console.log("late:", String(e.message).split("\n")[0]); });
-const mikey = await person("Mikey", false), harry = await person("Harry", true), title = `Walk ${new Date().toISOString().slice(11, 19)}`; let id;
+const mikey = await person("Mikey", false), harry = await person("Harry", true), title = o.title ?? `Walk ${new Date().toISOString().slice(11, 19)}`; let id;
 try {
   await step("Mikey plans a video", async () => {
     await mikey.go("/plan"); await harry.go("/plan"); await mikey.g.getByRole("button", { name: "New video" }).first().click(); const d = mikey.g.getByRole("dialog"); await d.getByRole("textbox").first().fill(title); await mikey.pic("new");
@@ -28,7 +28,7 @@ try {
   });
   await step("Harry sees it on his phone without reloading", async () => { const t = Date.now(); await harry.g.getByText(title).first().waitFor({ timeout: 6000 }); await harry.pic("seen"); return `${Date.now() - t} ms after Mikey`; });
   await step("Mikey opens it and writes the script", async () => {
-    if (!/\/video\//.test(mikey.g.url())) await mikey.g.getByRole("link", { name: new RegExp(title) }).first().click(); await mikey.g.waitForURL(/\/video\//); id = /\/video\/([^/?]+)/.exec(mikey.g.url())[1];
+    if (!/\/video\//.test(mikey.g.url())) await mikey.g.getByRole("link", { name: new RegExp(title.replace(/[^\w ]/g, ".")) }).first().click(); await mikey.g.waitForURL(/\/video\//); id = /\/video\/([^/?]+)/.exec(mikey.g.url())[1];
     await mikey.go(`/video/${id}?tab=script`); const e = mikey.g.locator("[contenteditable=true]").first(); await e.click(); await mikey.g.keyboard.type("He guarded an empty goal for 15 minutes. Would you have noticed?"); await mikey.pic("script");
   });
   await step("Harry reads the script on his phone", async () => { await harry.go(`/video/${id}?tab=script`); await harry.g.getByText("He guarded an empty goal").first().waitFor({ timeout: 12_000 }); await harry.pic("script"); });
@@ -48,7 +48,7 @@ try {
     await mikey.g.getByText("Done in version 2").first().waitFor(); await mikey.pic("answer"); await mikey.g.getByRole("checkbox", { name: "Tick it off" }).first().click();
   });
   await step("Mikey uploads version 2", async () => {
-    await mikey.g.getByRole("button", { name: "More for this version" }).click(); const pick = mikey.g.waitForEvent("filechooser"); await mikey.g.getByRole("menuitem", { name: "Upload a new version" }).click(); await (await pick).setFiles(o.v2); await mikey.g.getByRole("dialog").getByRole("button", { name: /^Upload/ }).click();
+    const pick = mikey.g.waitForEvent("filechooser"); await mikey.g.getByRole("button", { name: "Upload version 2" }).click(); await (await pick).setFiles(o.v2); await mikey.g.getByRole("dialog").getByRole("button", { name: /^Upload/ }).click();
     await mikey.g.getByText("Version 2").first().waitFor({ timeout: 60_000 }); await mikey.pic("version2");
   });
   await step("Harry says yes to version 2", async () => { await harry.g.getByText("Version 2").first().waitFor({ timeout: 20_000 }); await harry.pic("version2"); await harry.g.getByRole("button", { name: /^Approve/ }).first().click(); await harry.g.getByText(/approved/i).first().waitFor(); await harry.pic("approved"); });
@@ -63,7 +63,7 @@ try {
     await mikey.g.getByRole("button", { name: /^Post to Practice now/ }).click(); await mikey.g.getByText(/^Posted/).first().waitFor({ timeout: 40_000 }); await mikey.pic("posted");
   });
   await step("Harry sees it posted: in the calendar and in the results", async () => {
-    await harry.go("/calendar"); await harry.g.getByText(title).first().waitFor(); await harry.pic("calendar"); await harry.go("/results"); await harry.g.getByRole("heading", { name: "Results" }).first().waitFor(); await harry.g.waitForTimeout(1500); await harry.pic("results");
+    await harry.go("/calendar"); await harry.g.getByText(title).first().waitFor(); await harry.pic("calendar"); await harry.go("/results"); await harry.g.getByText("Posts out").first().waitFor(); await harry.g.waitForTimeout(1500); await harry.pic("results");
     const r = await harry.g.evaluate(async (id) => (await (await fetch("/api/s/knowitball/run", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "video.get", with: { id } }) })).json()).value, id); const p = r.published ?? r.posts; if (r.video.stage !== "posted") throw new Error(`the video says ${r.video.stage}`); return `stage ${r.video.stage}, ${p.length} post`;
   });
 } catch (e) { console.log(e.message); }

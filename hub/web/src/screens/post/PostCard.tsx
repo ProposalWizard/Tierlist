@@ -30,9 +30,9 @@ export function PostCard({ post: p, data }: { post: PostView; data: VideoData })
   /* What it says now is what the press says yes to. */ const again = (t: TargetView, all?: boolean) => { setClash(null); void retry.run({ targetId: t.id, seen: p.print, ...(all ? { all: true } : {}) }); }, stop = async () => { if (await sure({ title: out ? "Stop the rest?" : "Cancel this post?", text: out ? "What is out stays out. The other accounts are left out." : "Nothing goes out. The words are kept with the video.", yes: out ? "Stop the rest" : "Cancel the post", danger: true })) void cancel.run({ id: p.id }); };
   const others = data.versions.filter((x) => x.id !== p.versionId), /* Somebody who can't say yes changed it after the yes. */ old = clash ?? (p.yesGone ? "This was changed after the yes. Read it again before it goes out." : null), mayRetry = may.approve || (!late && !p.yesGone);
   return (
-    <section className={css.post} aria-label={`Post, ${p.at ? when.at(p.at) : ""}`}>
+    <section className={css.post} data-post={p.id} aria-label={`Post, ${p.at ? when.at(p.at) : ""}`}>
       <div className={css.phead}>
-        <div><h2>{p.at ? when.at(p.at) : "No time yet"}</h2><p><b className={css[said.tone]}>{said.word}</b><span className="dim"> · Version {p.version.n}{yes && ` · ${yes}`}</span></p></div>
+        <div><h2 tabIndex={-1}>{p.at ? when.at(p.at) : "No time yet"}</h2><p><b className={css[said.tone]}>{said.word}</b><span className="dim"> · Version {p.version.n}{yes && ` · ${yes}`}</span></p></div>
         {may.edit && live && (
           <div className="row">
             {failed.length > 1 && mayRetry && <Button go icon={RotateCw} busy={retry.busy} onClick={() => again(failed[0]!, true)}>Try all {failed.length} again</Button>}

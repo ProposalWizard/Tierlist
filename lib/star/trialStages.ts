@@ -459,14 +459,19 @@ export function penaltyRampFor(rep: number, reps: number): { keeperStrength: num
 
 // ── Through the gate (training's technique drill, 1 Oct 2026) ─────────────
 
+/** The first ball anybody ever strikes: close, wide and dead ahead, for
+ *  everybody, whatever the trial rolled (card G4, 25 Dec 2026). */
+export const FIRST_GATE: TechniqueDrillConfig = { gateDistance: 13, gateWidth: 4.9, gateOffset: 0, maxHeight: 1.6 };
+
 /**
- * The gate for one rep: training's own `techniqueDrill`, on the rung the
+ * The gate for one rep after the first: training's own `techniqueDrill`, on the rung the
  * day's difficulty points at — the same translation free kicks make. Nothing
  * about the drill itself is new: the cones, how they recede and narrow and
  * slide off your line, and how a crossing is judged are all training's, so
  * the trial's gate IS the training gate at a given level.
  */
 export function techniqueSetup(trial: TrialProgress, rep: number): TechniqueDrillConfig {
+  if (rep === 0) return { ...FIRST_GATE };
   return techniqueDrill(ladderLevel(difficultyFor(trial, "technique")), rep);
 }
 
@@ -578,7 +583,16 @@ export interface FreeKickSetup extends FreeKickDrillConfig {
 export const BIG_WALL_MEN = 1;
 export const LONG_RANGE_M = 3.5;
 
+/**
+ * The first free kick anybody ever takes: the same gentle one for everybody,
+ * whatever the trial rolled and whatever event it drew (card G2, 25 Dec 2026).
+ * It used to be luck: 35% of trials opened on four or more men from 22 metres
+ * or further, with one go at it. Hard ones wait for training and the match.
+ */
+export const FIRST_FREE_KICK: FreeKickDrillConfig = { distance: 17, offset: -1.5, wall: 2, keeperStrength: 40 };
+
 export function freeKickSetup(trial: TrialProgress, rep: number): FreeKickSetup {
+  if (rep === 0) return { ...FIRST_FREE_KICK, ball: strikeSpot(FIRST_FREE_KICK.distance, FIRST_FREE_KICK.offset) };
   const d = difficultyFor(trial, "freeKicks");
   const cfg = freeKickDrill(ladderLevel(d), rep);
   const ev = adversityOn(trial, "freeKicks");

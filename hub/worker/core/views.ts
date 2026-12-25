@@ -63,6 +63,8 @@ export function fileName(v: Pick<T.Video, "code" | "title">, n: number, ext: str
 }
 export const extOf = (name: string, type: string) => (/\.([a-z0-9]{2,5})$/i.exec(name)?.[1] ?? type.split("/")[1]?.replace("quicktime", "mov").replace("jpeg", "jpg") ?? "bin").toLowerCase();
 
+/** A cancelled post can outlive its version. Then it is still a post that people can look at. */
+const REMOVED = { n: 0, files: [] as string[], posterId: null, sheetId: null, seconds: null, width: null, height: null, approvedAt: null } as unknown as T.Version;
 export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
   if (!posts.length) return [];
   const ids = posts.map((p) => p.id);
@@ -70,13 +72,13 @@ export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
   const videos = c.t.videos.many(posts.map((p) => p.videoId)), versions = c.t.versions.many(posts.map((p) => p.versionId)), accounts = c.t.accounts.many(targets.map((t) => t.accountId));
   const files = c.t.files.many([...[...versions.values()].flatMap((v) => [v.posterId, ...v.files]), ...[...videos.values()].map((v) => v.coverId)]);
   return posts.map((p) => {
-    const v = videos.get(p.videoId)!, ver = versions.get(p.versionId)!, vf = ver.files.map((id) => files.get(id)).filter((f): f is T.FileRow => !!f && f.state === "ready");
+    const v = videos.get(p.videoId)!, ver = versions.get(p.versionId) ?? { ...REMOVED, id: p.versionId, videoId: p.videoId }, vf = ver.files.map((id) => files.get(id)).filter((f): f is T.FileRow => !!f && f.state === "ready");
     const facts = vf.map((f) => ({ bytes: f.bytes, seconds: f.seconds ?? ver.seconds, width: f.width ?? ver.width, height: f.height ?? ver.height, type: f.type }));
     const live = p.state === "draft" || p.state === "approved" || p.state === "failed" || p.state === "part";
     const tv: T.TargetView[] = targets.filter((t) => t.postId === p.id).map((t) => {
       const a = accounts.get(t.accountId)!;
       return { ...t, step: null, account: { id: a.id, name: a.name, platform: a.platform, how: a.how, handle: a.handle, state: a.state, url: a.url }, text: sentText(a.platform, p.kind, t.words),
-        problems: live && t.state !== "done" && t.state !== "cancelled" ? checkTarget({ platform: a.platform, name: a.name, kind: p.kind, how: a.how, connected: a.state === "ok" || a.how === "hand" || a.how === "practice", words: t.words, files: facts }).map((x) => ({ ...x, accountId: a.id })) : [] };
+        problems: !live || t.state === "done" || t.state === "cancelled" ? [] : a.archivedAt ? [{ level: "stop" as const, where: "account" as const, text: `${a.name} was put away. Bring it back on Accounts, or take it out.`, accountId: a.id }] : checkTarget({ platform: a.platform, name: a.name, kind: p.kind, how: a.how, connected: a.state === "ok" || a.how === "hand" || a.how === "practice", words: t.words, files: facts }).map((x) => ({ ...x, accountId: a.id })) };
     });
     const missed = p.state === "draft" && p.at != null && p.at < c.now;
     const print = printOf(p, targets.filter((t) => t.postId === p.id), v.coverId);
@@ -89,9 +91,10 @@ export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
 export function outThere(c: Ctx, p: T.Post, t: Pick<T.Target, "id" | "accountId">, name: string): string | null {
   const was = c.t.published.first("videoId=? AND accountId=? AND goneAt IS NULL AND (targetId IS NULL OR targetId<>?) ORDER BY at DESC", p.videoId, t.accountId, t.id); return was ? `This video already went to ${name} on ${niceDay(c.day(was.at), c.today)}.` : null;
 }
-/** The same, or on its way there with another post. */
+/** The same, or on its way there with another post, or nobody knows because the last try never got an answer (those words come from worker/engine/post.ts and ./copies.ts). */
 export function there(c: Ctx, p: T.Post, t: Pick<T.Target, "id" | "accountId">, name: string): string | null {
   const was = outThere(c, p, t, name); if (was) return was;
+  if (c.t.targets.first("accountId=? AND id<>? AND state='failed' AND (error LIKE '%may have gone out anyway%' OR error LIKE '%on its way out when the copy was made%') AND postId IN (SELECT id FROM posts WHERE videoId=?)", t.accountId, t.id, p.videoId)) return `The last try to put this on ${name} may have gone out anyway, so look there first.`;
   const next = c.db.all<{ at: number }>("SELECT p.at FROM posts p JOIN targets t ON t.postId=p.id WHERE p.videoId=? AND p.id<>? AND p.state IN ('approved','sending') AND t.accountId=? AND t.state NOT IN ('done','failed','cancelled') LIMIT 1", p.videoId, p.id, t.accountId)[0];
   return next ? `This video is already set to go to ${name}, ${niceWhen(next.at, c.tz, c.now)}.` : null;
 }
@@ -101,7 +104,7 @@ function postProblems(c: Ctx, p: T.Post, ver: T.Version, files: T.FileRow[], ts:
   if (!files.length) out.push({ level: "stop", where: "video", text: "The file for this version is missing. Upload it again." });
   if (!ver.approvedAt) out.push({ level: "warn", where: "yes", text: `Version ${ver.n} hasn't been approved yet. Saying yes to this post approves it too.` });
   if (missed) out.push({ level: "stop", where: "time", text: "The time has gone by. Pick a new one." });
-  if (!ts.length) out.push({ level: "stop", where: "account", text: "Pick at least one account." });
+  if (!ts.some((t) => t.state !== "cancelled")) out.push({ level: "stop", where: "account", text: "Pick at least one account." });
   // A chat can ask for "post it again" too, so whoever says yes still sees that it is a second time.
   const level = p.repeatOk ? "warn" as const : "stop" as const, end = p.repeatOk ? "This puts it there once more." : 'Tick "post it again" if you mean to.';
   if (!p.repeatOk || p.state === "draft") for (const t of ts) {

@@ -38,7 +38,7 @@ export function AddExample({ start, onClose, onOpen }: { start: Begin; onClose: 
           : <><p className={css.computer}>{url ? "Have the video too? Drop it here, then Claude can see it for sure." : "Or drop a video, a picture or a screenshot here"}</p><Button icon={Upload} onClick={() => void choose(true).then(take)}><span className={css.computer}>Choose a file</span><span className={css.phone}>{url ? "Add the video too" : "Choose a video or picture"}</span></Button></>}
       </div>
       <Field label="What do you like about it?"><TextBox value={note} onValue={setNote} maxLength={2000} rows={2} /></Field>
-      <Field label="Tags"><Tags value={tags} onValue={setTags} known={choicesIn(all, (s) => s.tags ?? [])} /></Field>
+      <Tags value={tags} onValue={setTags} known={choicesIn(all, (s) => s.tags ?? [])} />
     </Dialog>
   );
 }

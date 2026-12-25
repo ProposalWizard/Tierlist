@@ -59,7 +59,7 @@ function Computer() {
         <li><ButtonLink icon={Download} href={`${location.origin}/save-button.zip`} download="save-button.zip">Get the button</ButtonLink><span>Unpack it, and keep the folder.</span></li>
         <li>Open this page in your browser and turn on <b>Developer mode</b>.<Line text={/Edg\//.test(navigator.userAgent) ? "edge://extensions" : "chrome://extensions"} /></li>
         <li>Press <b>Load unpacked</b> and pick the folder.</li>
-        <li>Its own page opens. Paste this there, for the profile {space.name}.{line ? <><Line secret text={line} says="Copied. Paste it on the button's page." /><span className="dim s">It's shown only now. It can save examples and nothing else.</span></> : <Button icon={KeyRound} busy={busy} onClick={() => void make()}>Make my key</Button>}</li>
+        <li>Its own page opens. Paste this there, press <b>Check it works</b> and then <b>Allow</b>. It saves to {space.name}.{line ? <><Line secret text={line} says="Copied. Paste it on the button's page." /><span className="dim s">It's shown only now. It can save examples and nothing else.</span></> : <Button icon={KeyRound} busy={busy} onClick={() => void make()}>Make my key</Button>}</li>
       </Steps>
       <p>Then press it on any page. TikTok, YouTube, Instagram, Facebook and X also get a small <b>Save</b> on the video.</p>
     </>

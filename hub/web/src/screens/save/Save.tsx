@@ -9,7 +9,7 @@ import { startLive } from "../../lib/live";
 import { keep } from "../../lib/look";
 import { SpaceOnly, useMe, useSpace, type MySpace } from "../../lib/me";
 import { useTitle } from "../../lib/title";
-import { Picture, Tags } from "../swipe/bits";
+import { Named, Picture, Tags } from "../swipe/bits";
 import { choicesIn } from "../swipe/find";
 import { handedOver } from "./from";
 import css from "./save.module.css";
@@ -38,9 +38,9 @@ function One({ spaces, onSpace }: { spaces: MySpace[]; onSpace: (handle: string)
         <h1>Save to swipe file</h1>
         {given.link && link ? <What s={had ?? { thumb: null, thumbUrl: null, platform: siteOf(link), seconds: null, title: given.title ?? nameFor(link) }} under={had ? "You already have this one." : given.title ? nameFor(link) : link.replace(/^https:\/\/(www\.)?/, "")} />
           : <Field label="Link" error={why}><Input autoFocus inputMode="url" value={typed} onValue={(v) => { setTyped(v); setWhy(null); }} placeholder="Paste a link" maxLength={4000} bad={!!why} /></Field>}
-        {spaces.length > 1 && <Field label="Profile">{spaces.length < 4 ? <Seg label="Profile" value={space.handle} onValue={onSpace} options={spaces.map((s) => ({ value: s.handle, label: s.name }))} /> : <Pick value={space.handle} onValue={(v) => v && onSpace(v)} options={spaces.map((s) => ({ value: s.handle, label: s.name }))} />}</Field>}
+        {spaces.length > 3 ? <Field label="Profile"><Pick value={space.handle} onValue={(v) => v && onSpace(v)} options={spaces.map((s) => ({ value: s.handle, label: s.name }))} /></Field> : spaces.length > 1 && <Named label="Profile"><Seg label="Profile" value={space.handle} onValue={onSpace} options={spaces.map((s) => ({ value: s.handle, label: s.name }))} /></Named>}
         <Field label="What do you like about it?"><TextBox value={note} onValue={setNote} maxLength={2000} rows={2} /></Field>
-        <Field label="Tags"><Tags value={tags} onValue={setTags} known={choicesIn(all, (s) => s.tags ?? [])} /></Field>
+        <Tags value={tags} onValue={setTags} known={choicesIn(all, (s) => s.tags ?? [])} />
         {why && given.link && <Err>{why}</Err>}
         <Button go submit busy={busy}>{had ? "Add to it" : "Save"}</Button>
       </form>
