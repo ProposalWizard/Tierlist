@@ -102,7 +102,7 @@ export const EXPRESSIONS = {
   joy: { ...NEUTRAL_FACE, smile: 1, open: 0.85, wide: 0.55, teeth: 0.15, cheek: 1, browUp: 0.7, lid: 0.85, lidLow: 0.55 },
   roar: { ...NEUTRAL_FACE, smile: 0.55, open: 1, wide: 0.75, teeth: 0.45, cheek: 0.8, browUp: 0.35, browAngry: 0.25, lid: 0.8, lidLow: 0.5 },
   whoop: { ...NEUTRAL_FACE, smile: 1, open: 0.95, wide: 0.8, teeth: 0.2, cheek: 1, browUp: 1.7, lid: 0.95, lidLow: 0.5, gape: 0.75 },
-  bellow: { ...NEUTRAL_FACE, smile: 0.4, open: 1, wide: 1, teeth: 0.3, cheek: 1, browUp: 0.35, browAngry: 1.7, lid: 0.78, lidLow: 0.7, gape: 1 },
+  bellow: { ...NEUTRAL_FACE, smile: -0.25, open: 1, wide: 1, teeth: 0.3, cheek: 0.6, browUp: -1.1, browAngry: 2.6, lid: 0.97, lidLow: 0.85, gape: 1 },
   determined: { ...NEUTRAL_FACE, smile: -0.1, press: 0.8, browAngry: 0.85, lid: 0.82, lidLow: 0.35 },
   effort: { ...NEUTRAL_FACE, smile: 0.25, open: 0.32, wide: 0.9, teeth: 1, browAngry: 1, cheek: 0.45, lid: 0.7, lidLow: 0.6 },
   proud: { ...NEUTRAL_FACE, smile: 0.5, cheek: 0.4, browUp: 0.25, press: 0.15, lid: 0.92, lidLow: 0.25 },

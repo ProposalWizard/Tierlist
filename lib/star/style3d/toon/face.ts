@@ -106,17 +106,21 @@ export function addToonFace(T: Three, p: Person3D): ToonFaceRig | null {
     const pos = (x: number) => Math.max(0, x);
     const open = Math.min(1, f.open + state.talk * 0.75);
     if (drawn) {
+      // a drawn face takes the numbers as they are, so the loudest two (gape) are held to what it can carry: the
+      // mouth opens further, and the brows and the corners stay out of a scowl. Every other look is untouched
+      const g = f.gape;
+      const smile = Math.min(Math.max(1, f.smile), f.smile + g * 0.45);
       inf[0] = Math.min(1, pos(f.smile) * 0.3 + f.cheek * 0.35);
-      inf[1] = pos(-f.smile) * 0.25;
-      inf[2] = open * 0.7 + f.gape * 0.3;
+      inf[1] = pos(-smile) * 0.25;
+      inf[2] = open * 0.7 + g * 0.7;
       inf[3] = f.browUp * 0.25;
       inf[4] = Math.max(f.browAngry, f.browSad * 0.25) * 0.3;
       inf[5] = 0;
       u.uTfOn.value.set(1, Math.min(1, Math.max(0, state.blink)), open, f.wide);
       u.uFiExA.value.set(f.lid, Math.min(1, f.lidLow + f.cheek * 0.2), state.gaze[0], state.gaze[1]);
-      u.uFiExB.value.set(f.browUp, f.browSad, f.browAngry, f.browAsym ?? 0);
-      u.uFiExC.value.set(f.smile, open, f.wide, f.smirk ?? 0);
-      u.uFiExD.value.set(f.teeth, f.press * (1 - Math.min(1, state.talk)), f.tear, Math.min(1, Math.max(0, state.blink)));
+      u.uFiExB.value.set(Math.max(f.browUp, Math.min(f.browUp + g * 0.9, 0)), f.browSad, g ? Math.min(f.browAngry, 1 - 0.5 * g) : f.browAngry, f.browAsym ?? 0);
+      u.uFiExC.value.set(smile, open + g * 0.5, f.wide, f.smirk ?? 0);
+      u.uFiExD.value.set(f.teeth * (1 - 0.7 * g), f.press * (1 - Math.min(1, state.talk)), f.tear, Math.min(1, Math.max(0, state.blink)));
       return;
     }
     inf[0] = Math.min(1, pos(f.smile) * 0.9 + f.cheek * 0.35);
@@ -124,7 +128,7 @@ export function addToonFace(T: Three, p: Person3D): ToonFaceRig | null {
     // no jaw shape: the opening is drawn over the lips (TOON_FACE), where the jaw shape would carry
     // the drawing down off the lips with the chin. A roar (gape) is the exception: there the jaw drops with the
     // opening, and the shader draws the lower lip again under it
-    inf[2] = f.gape;
+    inf[2] = f.gape * 1.5;
     inf[3] = f.browUp;
     inf[4] = Math.max(f.browAngry, f.browSad * 0.25);
     inf[5] = f.press * (1 - Math.min(1, state.talk));

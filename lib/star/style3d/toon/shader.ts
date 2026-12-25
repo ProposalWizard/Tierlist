@@ -217,12 +217,16 @@ const TOON_FACE = `
         float ku = sqrt(1.0 - u * u);
         float v = r.y - uTfMouth.y - ga * (0.004 * u * u - 0.0012);
         float top = (0.0004 + op * 0.0022) * pow(ku, 0.6);
-        float bot = -(op * 0.0068 + ga * 0.0074) * pow(ku, mix(0.75, 0.62, ga));
+        // thrown open it goes as deep as this chin has room for
+        float deep = clamp((uTfMouth.y - uFaceF.x) * 0.42 - 0.0068, 0.006, 0.0125);
+        float bot = -(op * 0.0068 + ga * deep) * pow(ku, mix(0.75, 0.66, ga));
         float m = smoothstep(bot - tfAA, bot + tfAA, v) * (1.0 - smoothstep(top - tfAA, top + tfAA, v));
         vec3 mc = mix(vec3(0.07, 0.016, 0.02), vec3(0.2, 0.05, 0.055), smoothstep(bot, top, v) * 0.5);
-        // the tongue, low in a mouth thrown open
-        float tg = ga * (1.0 - smoothstep(0.75, 1.0, length(vec2(u / 0.6, (v - bot) / max(-bot * 0.62, 1e-4)))));
-        mc = mix(mc, vec3(0.42, 0.085, 0.085), tg);
+        // a mouth thrown open is dark inside, on every skin (on dark skin a light one read as a tongue put out),
+        // with the tongue low in it
+        mc *= 1.0 - 0.78 * ga;
+        float tg = ga * (1.0 - smoothstep(0.7, 1.0, length(vec2(u / 0.58, (v - bot) / max(-bot * 0.46, 1e-4)))));
+        mc = mix(mc, vec3(0.2, 0.036, 0.04), tg);
         // the upper teeth: a band just under the top lip, once the mouth is open enough to show them
         float th = 0.0013 + ga * 0.0012;
         float teeth = step(0.22, op) * (1.0 - smoothstep(th - tfAA, th + tfAA, top - v)) * (1.0 - smoothstep(0.62, 0.86, abs(u)));
