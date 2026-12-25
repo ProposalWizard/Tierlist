@@ -5,18 +5,17 @@
  * (c) nothing hangs: every post ends where a person sees it, with a plain sentence;  (d) never early, never more than three hours late;
  * (e) every failure makes one message, not none and not twenty.
  */
-import { expect, test } from "vitest";
-import { dice, FINE, HUB, MIN, SEC, seen, Site, world, type Dice, type Fate, type World } from "./posting/site";
+import { describe, expect, test } from "vitest";
+import { dice, FINE, HUB, MIN, SEC, seen, Site, SWEEP, world, type Dice, type Fate, type World } from "./posting/site";
 import type * as T from "../shared/types";
 import type { Actor } from "../worker/core/kit";
 import { claude, harry, helper, mikey, trusted } from "./world";
-import type { Ask } from "./posting/judge";
+import { Judge, type Ask, type Seen } from "./posting/judge";
 
-const LIVES = 60, STEPS = 150;
+/** Every day twelve other ones. SWEEP=full lives all 84. */
+const LIVES = SWEEP.seeds(12), STEPS = 150;
 /** Put a number here to run only that life and print its whole story. */
 const ONLY: number | null = null;
-/** Set aside until every hole it finds is closed. */
-const READY = false;
 const HOUR = 60 * MIN, DAY = 24 * HOUR;
 /** Ordinary days, both changes of the clocks, New Year and 29 February. */
 const STARTS = ["2026-12-28T10:00:00Z", "2026-12-31T20:00:00Z", "2027-03-26T18:00:00Z", "2027-10-29T18:00:00Z", "2028-02-27T09:00:00Z"].map((s) => Date.parse(s));
@@ -27,7 +26,7 @@ interface PostRow { id: string; videoId: string; versionId: string; state: strin
 interface TargetRow { id: string; postId: string; accountId: string; state: string; error: string | null; videoId: string; postState: string; how: string; changedAt: number }
 
 class Life {
-  readonly w: World; readonly d: Dice; readonly sites: Site[] = []; calm = false; readonly rough: number; steps = 0; stops = 0; told = new Set<string>(); private open = new Map<string, T.PostView>();
+  readonly w: World; readonly d: Dice; readonly sites: Site[] = []; calm = false; readonly rough: number; steps = 0; stops = 0; olds = 0; told = new Set<string>(); private open = new Map<string, T.PostView>();
   constructor(readonly seed: number) {
     const d = (this.d = dice(seed)); this.rough = d.one([0.05, 0.2, 0.5]);
     this.w = world(d.one(STARTS) + d.n(DAY / 2), { seed, fate: (a) => this.fate(a), slow: () => d.one([2 * SEC, 8 * SEC, 40 * SEC, 6 * MIN]) });
@@ -79,7 +78,9 @@ class Life {
   }
   private async view(s: Site, who: Actor, id: string) { const r = await s.ask(who, "post.get", { id }); if (!r.ok) throw new Error(r.message); this.open.set(id, r.value); return r.value; }
   private async approve(s: Site, who: Actor, id: string, args: Record<string, unknown>) {
-    const p = await this.view(s, who, id), looked = await this.reads(s, who, p); if (looked) await this.does(s, who, "post.approve", { id, ...args, ...(who.via === "site" ? {} : { said: "yes, post it" }) }, p, looked);
+    // Now and then on a screen that has been open for a while. The judge writes down what was on that screen, so the hub has to say no when anything changed since.
+    const old = this.open.get(id), p = await this.view(s, who, id), sight = old && this.d.may(0.3) ? old : p, looked = await this.reads(s, who, p); if (sight === old) this.olds++;
+    if (looked) await this.does(s, who, "post.approve", { id, seen: sight.print, ...args, ...(who.via === "site" ? {} : { said: "yes, post it" }) }, sight, looked);
   }
 
   private async act(s: Site) {
@@ -103,7 +104,7 @@ class Life {
     }
     else if (x < 69 && post) await this.does(s, who, "post.cancel", { id: post.id });
     else if (x < 78) {
-      const t = d.one(this.targets(s, "AND t.state='failed'")); if (!t) return; const p = await this.view(s, who, t.postId), looked = await this.reads(s, who, p); if (looked) await this.does(s, who, "post.retry", { targetId: t.id, ...(d.may(0.3) ? { all: true } : {}), ...(d.may(0.3) ? this.when() : {}) }, undefined, looked);
+      const t = d.one(this.targets(s, "AND t.state='failed'")); if (!t) return; const p = await this.view(s, who, t.postId), looked = await this.reads(s, who, p); if (looked) await this.does(s, who, "post.retry", { targetId: t.id, seen: p.print, ...(d.may(0.3) ? { all: true } : {}), ...(d.may(0.3) ? this.when() : {}) }, undefined, looked);
     }
     else if (x < 82 && target) { if (d.may(0.5)) await this.does(s, who, "post.handDone", { targetId: target.id }); else await this.does(s, who, "post.handSkip", { targetId: target.id }); }
     else if (x < 84) { const v = d.one(vids); await this.does(s, who, v.archivedAt ? "video.restore" : "video.archive", { id: v.id }); }
@@ -141,7 +142,7 @@ class Life {
     // A timer on the platform without a yes: something must be on its way to take it off.
     for (const b of j.boxes.values()) if (b.timer != null && b.timer > now && !j.said(b.thing.post) && b.thing.token.startsWith(`login of ${s.id} `) && !s.rows("SELECT 1 FROM jobs WHERE kind IN ('post.hold','post.tidy','post.step') AND substr(key,1,?)=?", b.thing.target.length, b.thing.target).length) bad(`${b.id} of ${b.thing.target} goes public by itself, nobody wants it, and nothing is taking it off`);
   }
-  /** Three quiet days later nothing may be left hanging, and everything that went wrong says so in a sentence. */
+  /** Two quiet days later nothing may be left hanging, and everything that went wrong says so in a sentence. */
   private end(s: Site) {
     const j = this.w.judge, bad = (x: string) => j.wrong.push(x), now = this.w.time.now;
     for (const t of this.targets(s)) {
@@ -170,15 +171,37 @@ class Life {
       await this.act(s); for (const q of this.sites) this.check(q); this.stopIfWrong();
     }
     this.calm = true; this.note("quiet from here on"); for (const s of this.sites) for (const a of s.rows<{ id: string; platform: T.Account["platform"]; name: string }>("SELECT id,platform,name FROM accounts WHERE state<>'ok' AND archivedAt IS NULL")) await s.join(harry, a.platform, a.name, a.id);
-    await w.time.on(3 * DAY); for (const s of this.sites) { this.check(s); this.end(s); } this.stopIfWrong(); return { steps: this.steps, out: w.judge.live.length, stops: this.stops };
+    // Nothing is planned more than 40 hours ahead. Numbers have been read often enough by now: that would be most of the work here.
+    for (const s of this.sites) s.rows("UPDATE jobs SET runAt=runAt+? WHERE kind='account.sync'", 3 * DAY); await w.time.on(2 * DAY); for (const s of this.sites) { this.check(s); this.end(s); } this.stopIfWrong(); return { steps: this.steps, out: w.judge.live.length, stops: this.stops, olds: this.olds };
   }
 }
 
-test.skipIf(!READY)(ONLY == null ? `${LIVES} made-up lives of ${STEPS} steps` : `life ${ONLY}`, async () => {
-  const sum = { steps: 0, out: 0, stops: 0 }, wrong: string[] = [];
-  for (const seed of ONLY != null ? [ONLY] : Array.from({ length: LIVES }, (_, i) => i + 1)) {
-    const life = new Life(seed); try { const r = await life.run(); sum.steps += r.steps; sum.out += r.out; sum.stops += r.stops; } catch (e) { wrong.push(e instanceof Error ? (e.message.startsWith("Life") ? e.message : `Life ${seed}, step ${life.steps}: ${e.stack}\n${life.w.log.slice(-10).join("\n")}`) : String(e)); } finally { life.w.end(); } if (ONLY != null) process.stderr.write(`${life.w.log.join("\n")}\n`);
+test(ONLY == null ? `${LIVES.length} made-up lives of ${STEPS} steps, ${SWEEP.name}` : `life ${ONLY}`, async () => {
+  const sum = { steps: 0, out: 0, stops: 0, olds: 0 }, wrong: string[] = [];
+  for (const seed of ONLY != null ? [ONLY] : LIVES) {
+    const life = new Life(seed); try { const r = await life.run(); sum.steps += r.steps; sum.out += r.out; sum.stops += r.stops; sum.olds += r.olds; } catch (e) { wrong.push(e instanceof Error ? (e.message.startsWith("Life") ? e.message : `Life ${seed}, step ${life.steps}: ${e.stack}\n${life.w.log.slice(-10).join("\n")}`) : String(e)); } finally { life.w.end(); } if (ONLY != null) process.stderr.write(`${life.w.log.join("\n")}\n`);
   }
   if (wrong.length) throw new Error(`${wrong.length} lives went wrong. The first: ${wrong[0]}\n\nAll: ${wrong.map((x) => x.split("\n")[0]).join("\n")}`);
-  process.stderr.write(`soak: ${sum.steps} steps, ${sum.out} posts went out, switched off ${sum.stops} times\n`); expect(sum.out).toBeGreaterThan(LIVES);
-}, 120_000);
+  process.stderr.write(`soak: ${sum.steps} steps, ${sum.out} posts went out, switched off ${sum.stops} times, ${sum.olds} times a yes on an old screen\n`); expect(sum.out).toBeGreaterThan(LIVES.length);
+}, 300_000);
+
+describe("the judge isn't blind", () => {
+  const T0 = Date.parse("2026-12-28T10:00:00Z"), to = { title: "One", text: "Words", options: "{}" }, thing = { ...to, token: "key of a", account: "a", target: "t1", post: "s1", video: "v", files: ["f"], cover: null };
+  /** Everybody did it right, up to the moment it goes out. */
+  function court() {
+    let now = T0; const later: { at: number; run: () => void }[] = [], j = new Judge((at, run) => { later.push({ at, run }); }, () => now, () => 0); j.tokens.set("a", "key of a");
+    const to2 = (ms: number) => { now = ms; for (const x of later.splice(0)) if (x.at <= now) x.run(); else later.push(x); }, says = (more: Partial<Seen> = {}) => j.says({ post: "s1", video: "v", files: ["f"], cover: null, at: T0 + HOUR, again: false, to: { a: to }, ...more });
+    const send = (a: Ask) => { j.leaves(a); return j.does(a); }, make = (more: Partial<typeof thing> = {}) => { const box = send({ do: "make", key: "k", thing: { ...thing, ...more } }).box!; to2(now); return box; }; return { j, says, send, make, to: to2 };
+  }
+  const CASES: [string, string | null, (c: ReturnType<typeof court>) => void][] = [
+    ["everything right", null, (c) => { c.says(); const b = c.make(); c.to(T0 + HOUR); c.send({ do: "publish", box: b }); }], ["everything right, by a timer", null, (c) => { c.says(); c.send({ do: "time", box: c.make(), at: T0 + HOUR }); c.to(T0 + HOUR); }],
+    ["no yes", "nobody said yes", (c) => { const b = c.make(); c.to(T0 + HOUR); c.send({ do: "publish", box: b }); }], ["the yes was taken back", "nobody said yes", (c) => { c.says(); const b = c.make(); c.j.takesBack("s1"); c.to(T0 + HOUR); c.send({ do: "publish", box: b }); }],
+    ["other words", "the yes was for another text", (c) => { c.says(); const b = c.make({ text: "Other words" }); c.to(T0 + HOUR); c.send({ do: "publish", box: b }); }], ["another file", "the yes was for another files", (c) => { c.says(); const b = c.make({ files: ["g"] }); c.to(T0 + HOUR); c.send({ do: "publish", box: b }); }],
+    ["too early", "too early", (c) => { c.says(); const b = c.make(); c.to(T0 + HOUR - 1000); c.send({ do: "publish", box: b }); }], ["too late", "hours late", (c) => { c.says(); const b = c.make(); c.to(T0 + 5 * HOUR); c.send({ do: "publish", box: b }); }],
+    ["twice", "went out twice", (c) => { c.says(); const a = c.make(), b = c.make(); c.to(T0 + HOUR); c.send({ do: "publish", box: a }); c.send({ do: "publish", box: b }); }], ["twice, with two keys", "went out twice", (c) => { c.says(); c.to(T0 + HOUR); c.send({ do: "send", key: "1", thing }); c.send({ do: "send", key: "2", thing }); c.to(T0 + HOUR); }],
+    ["the same video through two posts", "nobody was asked", (c) => { c.says(); c.says({ post: "s2" }); const a = c.make(), b = c.make({ post: "s2", target: "t2" }); c.to(T0 + HOUR); c.send({ do: "publish", box: a }); c.send({ do: "publish", box: b }); }],
+    ["a login of somebody else", "login of another account", (c) => { c.says(); const b = c.make({ token: "key of b" }); c.to(T0 + HOUR); c.send({ do: "publish", box: b }); }], ["a timer for another time", "and the yes was for", (c) => { c.says(); c.send({ do: "time", box: c.make(), at: T0 + 2 * HOUR }); }],
+    ["a timer nobody took off", "time enough to stop it", (c) => { c.says(); c.send({ do: "time", box: c.make(), at: T0 + HOUR }); c.j.takesBack("s1"); c.to(T0 + HOUR); }], ["it was there by phone already", "with their phone", (c) => { c.says(); const b = c.make(); c.j.byHand("v", "a"); c.to(T0 + HOUR); c.send({ do: "publish", box: b }); }],
+  ];
+  for (const [what, says, run] of CASES) test(what, () => { const c = court(); run(c); if (says) expect(c.j.wrong.join("; ")).toContain(says); else { expect(c.j.wrong).toEqual([]); expect(c.j.live.length).toBe(1); } });
+});
