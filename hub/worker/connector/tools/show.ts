@@ -110,6 +110,8 @@ export function postFull(d: Desk, p: T.PostView, o: { said?: boolean; /** The tw
     d.may("post.approve") && p.state !== "done" && p.state !== "approved" && p.state !== "sending" && !stuck(p) && `Yes code: ${p.print} (stands for exactly this; approve asks for it)`,
   );
 }
+/** A cancelled post in two lines: nothing about it can be done any more, so it gets no yes code and no list of what is in its way. Its words are kept with the video. */
+export const postGone = (d: Desk, p: T.PostView): string => [`Post ${p.id}: ${called(p.video)}, version ${p.version.n}`, `Cancelled, goes nowhere. It was for ${places(p.targets.map((t) => t.account)) || "no account yet"}${p.at ? ` on ${d.when(p.at)}` : ""}.${d.has("prepare_post") ? " To post it after all, make a new one with prepare_post: it starts with the same words." : ""}`, p.note && `Note: ${quote(p.note, 500)}`, `In the hub: ${d.url(`video/${p.video.id}?tab=post`)}`].filter(Boolean).join("\n");
 /** The line at the end of every draft: who has to say yes, and where. A chat that may not pass one on hears that here, before anybody says yes to it in vain. */
 export const askYes = (d: Desk, p: T.PostView | { video: { id: string } }) => {
   const at = d.url(`video/${p.video.id}?tab=post`), { here, there } = d; if ("targets" in p && stuck(p)) return `A yes can't go through before that is fixed. After that ${!here ? `${d.yes} can say it on the site` : there ? `${here} can say it here in the chat, or ${there} on the site` : `${here} can say it here in the chat or on the site`}: ${at}`; if (!here) return `Nothing goes out until a person says yes on the site. A yes in this chat doesn't count. ${d.yes} can say it here: ${at}`;

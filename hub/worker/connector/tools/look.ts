@@ -14,7 +14,7 @@ import type * as T from "../../../shared/types";
 import { countrySays, fromSays, shares, whoSays } from "../../../shared/viewers";
 import { block, called, dots, either, fit, kindWord, lacks, line, list, MOST, n, oops, otherDay, part, parts, PIECE, piece, place, places, planOf, quote, quoteLines, tool, VIDEO, videoLine, views, type Desk, type Said } from "./kit";
 import { pickAccounts, readDay, readDays, readLink, readSpan, theVideo } from "./pick";
-import { askYes, boardWords, docText, exampleFull, exampleLine, exampleRead, jobFull, jobLine, isOff, jobsInOrder, kindsSaid, live, notesPart, outLine, postFull, postLine, saysLine, scoresOf, toSay, versionLines, week, wordsLines } from "./show";
+import { askYes, boardWords, docText, exampleFull, exampleLine, exampleRead, jobFull, jobLine, isOff, jobsInOrder, kindsSaid, live, notesPart, outLine, postFull, postGone, postLine, saysLine, scoresOf, toSay, versionLines, week, wordsLines } from "./show";
 
 const zKind = z.enum(KINDS).optional();
 
@@ -118,7 +118,7 @@ export const find = tool({
 export const whoIs = (d: Desk, s: string): string => (/^(me|i|myself)$/i.test(s.trim()) ? d.who.personId : s.trim());
 export const partnerLine = (d: Desk, p: T.Partner): string => dots(p.id, quote(p.name, 60), p.platform && (SITE_NAMES[p.platform] ?? line(p.platform, 20)), p.followers != null && `${short(p.followers)} followers`, p.state, p.who && `with ${d.name(p.who)}`, p.idea && quote(p.idea, 100), p.link && line(p.link, 120));
 type Acc = Desk["accounts"][number];
-const accountLine = (d: Desk, x: Acc): string => dots(x.id, place(x), line(d.groups.find((g) => g.id === x.groupId)?.name, 40), HOW_NAMES[x.how].toLowerCase(), x.state !== "ok" && x.how !== "hand" && `${x.state === "lost" ? "needs connecting again" : "not connected yet"}${isPublic(x) ? ", views from YouTube's public list" : ""}`, x.followers != null && `${short(x.followers)} followers`, kindsSaid(x.target) && `wants ${kindsSaid(x.target)} a week, ${kindsSaid(x.thisWeek) ?? "nothing"} out this week`, x.lastPostAt && `last post ${d.ago(x.lastPostAt)}`);
+const accountLine = (d: Desk, x: Acc): string => dots(x.id, place(x), line(d.groups.find((g) => g.id === x.groupId)?.name, 40), `${HOW_NAMES[x.how].toLowerCase()}${x.state === "ok" || x.how === "hand" ? "" : ` once it is connected${x.state === "lost" ? " again" : ""}${isPublic(x) ? ", views from YouTube's public list" : ""}`}`, x.followers != null && `${short(x.followers)} followers`, kindsSaid(x.target) && `wants ${kindsSaid(x.target)} a week, ${kindsSaid(x.thisWeek) ?? "nothing"} out this week`, x.lastPostAt && `last post ${d.ago(x.lastPostAt)}`);
 
 /* ---------------------------------------------------------------- open */
 const PARTS = ["words", "script", "whiteboard", "notes", "versions", "posts", "examples", "comments", "history"] as const; type Part = (typeof PARTS)[number];
@@ -138,11 +138,12 @@ function openAny(d: Desk, what: string, ps: Part[], from: number): Said {
 }
 function openLink(d: Desk, url: string, ps: Part[]): Said {
   const l = d.ask("link.find", { url }); if (l.post) return openId(d, l.post.id, ps, 0); if (l.swipeId) return openId(d, l.swipeId, ps, 0); if (l.account) return openId(d, l.account.id, ps, 0);
-  throw oops("gone", `That link is not in the hub yet: not a saved example, not one of our posts, not one of our accounts.${d.may("swipe.save") ? " To keep it, use save_example." : ""}${d.may("post.log") ? " If it is a post of ours, use mark_posted." : ""}`);
+  // Asking whether we have it already is a fair question, so "no" is an answer and not a mistake.
+  return `That link is not in the hub yet: not a saved example, not one of our posts, not one of our accounts.${d.may("swipe.save") ? " To keep it, use save_example." : ""}${d.may("post.log") ? " If it is a post of ours, use mark_posted." : ""}`;
 }
 function openId(d: Desk, id: string, ps: Part[], from: number): Said {
   switch (id[0]) {
-    case "s": case "t": { const p = d.ask("post.get", { id }); return parts(postFull(d, p), p.state === "draft" ? askYes(d, p) : `In the hub: ${d.url(`video/${p.video.id}?tab=post`)}`); }
+    case "s": case "t": { const p = d.ask("post.get", { id }); return p.state === "cancelled" ? postGone(d, p) : parts(postFull(d, p), p.state === "draft" ? askYes(d, p) : `In the hub: ${d.url(`video/${p.video.id}?tab=post`)}`); }
     case "p": return openOut(d, id);
     case "d": { const x = d.ask("doc.get", { id }); if (!x) break; const v = x.videoId ? d.ask("video.find", { q: x.videoId }).video : null; return parts(ps.includes("history") && history(d, x.id), docText(d, x, x.kind === "script" ? `Script of ${v ? called(v) : "a video"}` : `Page ${quote(x.title, 120)}${v ? `, for ${called(v)}` : ""}, ${d.url(`page/${x.id}`)}`, from, v)); }
     case "h": { const f = d.ask("id.find", { id }); if (!f?.in) break; const r = d.ask("doc.version", { id: f.in, revId: id }); return parts(`An older version of page ${f.in}: rev ${r.rev}, ${d.by(r)}, ${d.when(r.at)}.${d.may("doc.save") && !notYours(d.who, d.ask("doc.get", { id: f.in })!) ? " To bring it back, save this text again with write." : ""}`, r.body.slice(from, from + 16_000)); }

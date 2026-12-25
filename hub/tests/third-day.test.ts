@@ -197,3 +197,19 @@ describe("how long a script takes to say", () => {
     expect(sent(f.videos[6]!).long).toBe("Its script takes about 29 seconds to say."); expect(sent(f.videos[7]!, { seconds: 61 }).long).toBe("It is 1:01 long."); expect(sent(f.videos[7]!).long).toBeNull();
   });
 });
+
+describe("short answers that don't lead anybody astray", () => {
+  it("\"have we got this one already?\" is a fair question, and no is an answer", async () => {
+    const what = "https://www.tiktok.com/@somebody/video/7300000000000000001", look = d.key({ kind: "bot", label: "Reader", job: "look" }); expect(await say(me, "open", { what })).toBe("That link is not in the hub yet: not a saved example, not one of our posts, not one of our accounts. To keep it, use save_example. If it is a post of ours, use mark_posted.");
+    expect(await say(look, "open", { what })).toBe("That link is not in the hub yet: not a saved example, not one of our posts, not one of our accounts."); f.r.as(H(), "swipe.save", { url: what, title: "The slow walk" }); expect(await say(me, "open", { what })).toContain("The slow walk");
+  });
+  it("an account says one thing about how it posts", async () => {
+    const line = async () => (await say(grok, "find", { what: "accounts", search: "New one" })).split("\n").find((l) => l.includes("New one"))!, x = f.r.as(H(), "account.add", { groupId: f.second, platform: "instagram", name: "New one" }); expect(await line()).toMatch(/ · posts itself once it is connected( ·|$)/); expect(await say(grok, "open", { what: x.id })).toMatch(/^Account a\w+ · New one \(Instagram\) · [^\n]*posts itself once it is connected( ·|\n)/);
+    f.r.db.run("UPDATE accounts SET state='lost' WHERE id=?", x.id); f.r.answers.forget(); expect(await line()).toMatch(/ · posts itself once it is connected again( ·|$)/); f.r.db.run("UPDATE accounts SET state='ok' WHERE id=?", x.id); f.r.answers.forget(); expect(await line()).toMatch(/ · posts itself( ·|$)/); expect(await say(grok, "find", { what: "accounts" })).toMatch(/Harry \(Facebook profile\) · [^\n]*by hand( ·|\n|$)/);
+  });
+  it("a cancelled post goes nowhere: no yes code, nothing in its way, and its words are kept", async () => {
+    const p = await ready(me, { accounts: ["tiktok", "youtube"], words: [{ accounts: ["tiktok"], caption: "he just fell. why" }], note: "Before the derby" }); await say(me, "change_post", { post: p.id, cancel: true }); const t = await say(me, "open", { what: p.id });
+    expect(t).toBe(`Post ${p.id}: short 001 "Why Raphinha left Leeds for less money 1", version 1\nCancelled, goes nowhere. It was for Knowitball (TikTok), Knowitball (YouTube) on Mon 28 Dec 21:30 (today). To post it after all, make a new one with prepare_post: it starts with the same words.\nNote: "Before the derby"\nIn the hub: ${SITE}/knowitball/video/${f.videos[0]}?tab=post`);
+    expect(await say(d.key({ kind: "bot", label: "Cutter", job: "maker" }), "open", { what: p.id })).toMatch(/\nCancelled, goes nowhere\. It was for [^\n]* \(today\)\.\n/); const again = await say(me, "prepare_post", { video: "short 1", day: "today", time: "21:30", accounts: ["tiktok", "youtube"] }); expect(again).toContain("he just fell. why"); expect(postIn(again)).not.toBe(p.id);
+  });
+});
