@@ -405,7 +405,7 @@
    "title": "I'm Making My Own Football Game (I Can't Code)",
    "len": "About 6 minutes",
    "state": "film",
-   "stateText": "Script rewritten today. You film.",
+   "stateText": "Script ready, and the real old game is already filmed. You film your part.",
    "you": "45 min",
    "youDo": "Talk to the DJI at your desk, read the voice lines, then play one match and stop on the worst thing in it.",
    "open": "A real goal from the game. \"This is my football game. I've never written a line of code in my life.\" July and today side by side before 0:30.",
@@ -431,7 +431,7 @@
      60
     ]
    ],
-   "build": "The before and after shots, the bug freezes with a red ring, the edit and the short.",
+   "build": "Done: the real March, June and July versions, run again and filmed. Left: the three bugs frozen with a red ring, the edit and the short.",
    "why": "GAFFER made this exact video with 6,150 subscribers and got 93,000, then 127,000.",
    "links": [
     [
@@ -444,7 +444,8 @@
     ]
    ],
    "took": "From the GAFFER devlogs: open on the game, not the story, and show then and now side by side inside 30 seconds. His long play-throughs got 1,000 to 8,000 views, so our live match is cut to about a minute.",
-   "short": "\"July against today\": six short lines over before and after shots.",
+   "look": {"img": "old-v66", "title": "See the real old versions", "note": "Every old version is still saved, so we ran them again and filmed them. Nothing here is a drawing. That yellow oval is the July goalkeeper, diving.", "alt": "Four old versions: the March ranking website, the June draft game, the first match on 22 July and the first diving goalkeeper on 24 July"},
+      "short": "\"July against today\": six short lines over before and after shots.",
    "sheet": "all-v66",
    "sheetNote": "My pick is the one above. \"I can't code\" is also there, but it repeats the title."
   },

@@ -32,6 +32,7 @@ Why it sat at 5 min: takes were recorded for v31, v50 and v56 but never run thro
 
 ## Clones made
 - 18 Dec 2026: Instant Voice Clone "Harry clone IVC v2 (30 min, 18 Dec)", voice id `ISo8kyWKQQ06muEuLa7A`, from all 7 bank files. Test: real vs clone on eleven_multilingual_v2 and eleven_v3. Waiting on Harry's ear.
+- 25 Dec 2026: Harry heard the 3D short 001 narration in the clone (`ISo8kyWKQQ06muEuLa7A`): *"for now my voice isn't good enough - soon though"*. The 3D shorts keep the stock narrator until the clone is better. "we could change to my ai voice at some point tho".
 - Next: Professional Voice Clone from the same bank. Harry reads ElevenLabs' check line in their app himself.
 
 ## Keep improving it (Harry, 18 Dec 2026: "as we keep improving it aswell")

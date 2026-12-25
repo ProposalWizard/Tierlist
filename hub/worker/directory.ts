@@ -1,7 +1,9 @@
 /** The address book as a live object: one for the whole hub. */
+import { gunzipSync, gzipSync } from "node:zlib";
 import { DurableObject } from "cloudflare:workers";
 import { Book, BOOK, type BookName, type Entry, type Me } from "./core/book";
-import { one } from "./core/db";
+import { one, type Row, type Val } from "./core/db";
+import { addDays, clockOf, dayOf } from "../shared/time";
 import { HUB, oops, readArgs, z } from "./core/kit";
 import { seal } from "./lib/secret";
 import { durableDb } from "./lib/durable";
@@ -52,6 +54,21 @@ export class Directory extends DurableObject<Env> {
   /** Phones of the people in a profile. */
   async phonesOf(spaceId: string): Promise<{ id: string; personId: string; endpoint: string }[]> { return this.book.db.all("SELECT f.id,f.personId,f.endpoint FROM phones f JOIN members m ON m.personId=f.personId WHERE m.spaceId=?", spaceId); }
   async phoneState(id: string, ok: boolean) { if (ok) this.book.db.run("UPDATE phones SET okAt=? WHERE id=?", Date.now(), id); else this.book.db.run("DELETE FROM phones WHERE id=?", id); }
+
+  /** A copy of the address book every night, next to the profiles' own. Passwords, sign-ins, invites and phones are left out: after a rebuild each person gets a new link. */
+  async nightly(): Promise<boolean> {
+    const now = Date.now(), day = dayOf(now, "Europe/London"), db = this.book.db; if (clockOf(now, "Europe/London") < "03:20" || one(db, "SELECT 1 FROM meta WHERE key='copied' AND value=?", day)) return false;
+    const tables = { people: db.all("SELECT id,name,colour,login,admin,at,goneAt FROM people"), spaces: db.all("SELECT * FROM spaces"), members: db.all("SELECT * FROM members"), keys: db.all("SELECT * FROM keys"), apps: db.all("SELECT * FROM apps") };
+    await this.env.MEDIA.put(`backups/address-book/${day}.json.gz`, gzipSync(JSON.stringify({ v: 1, tables })), { httpMetadata: { contentType: "application/gzip" } });
+    db.run("INSERT INTO meta (key,value) VALUES ('copied',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", day);
+    const old = await this.env.MEDIA.list({ prefix: "backups/address-book/", limit: 200 }); for (const o of old.objects) { const d = /(\d{4}-\d{2}-\d{2})\.json/.exec(o.key)?.[1]; if (d && d < addDays(day, -31) && !d.endsWith("-01")) await this.env.MEDIA.delete(o.key); } return true;
+  }
+  /** Puts a copy back into an empty address book. Refuses when there are people in it. */
+  async restore(day: string): Promise<Reply<{ people: number; spaces: number }>> {
+    const o = /^\d{4}-\d{2}-\d{2}$/.test(day) ? await this.env.MEDIA.get(`backups/address-book/${day}.json.gz`) : null; if (!o) return { ok: false, code: "gone", message: `There is no copy of the address book from ${day}.` };
+    const { tables } = JSON.parse(gunzipSync(new Uint8Array(await o.arrayBuffer())).toString("utf8")) as { tables: Record<string, Row[]> }; return attempt(() => { const db = this.book.db; if (one(db, "SELECT 1 FROM people")) throw oops("clash", "There are people in this address book already.");
+      db.tx(() => { for (const n of ["people", "spaces", "members", "keys", "apps"]) for (const r of tables[n] ?? []) { const ks = Object.keys(r).filter((k) => /^[A-Za-z]+$/.test(k)); db.run(`INSERT INTO ${n} (${ks.join(",")}) VALUES (${ks.map(() => "?").join(",")})`, ...ks.map((k) => r[k] as Val)); } }); return { people: tables.people?.length ?? 0, spaces: tables.spaces?.length ?? 0 }; });
+  }
 
   /** The deploy script's set-up: people, profiles and their private links. Safe to run again. */
   async setup(o: { admin: string; people: string[]; spaces: { name: string; colour?: string; people: { name: string; role: "owner" | "member" | "viewer"; canApprove: boolean }[] }[]; links?: string[] }) {
