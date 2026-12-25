@@ -112,6 +112,7 @@ function RecPill() {
   const sp = SPOTS[spot];
   return (
     <div data-speedtest-pill data-spot={spot} style={{ position: "fixed", zIndex: Z, display: "flex", flexDirection: "column", alignItems: sp.centre ? "center" : sp.right ? "flex-end" : "flex-start", gap: 4, maxWidth: "calc(100vw - 12px)", ...sp.css }}>
+      {v.tour ? <style>{"[data-frame-meter]{display:none!important}"}</style> : null}
       <button
         ref={btn} type="button" data-perf="speed test dot" aria-label={`Speed test recording, ${mmss(v.elapsed)}. Tap for stop.`} aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
@@ -229,7 +230,7 @@ function SummaryCard({ x }: { x: SpeedSummary }) {
         </>)}
 
         {x.goals && (
-          <p className="mt-3 text-[11px] font-semibold text-white/80">Checklist: {x.goals.filter((q) => q.state === "done").length} of {x.goals.length} reached{x.goals.some((q) => q.state === "open") ? ` · not reached: ${x.goals.filter((q) => q.state === "open").map((q) => q.label.toLowerCase()).join(", ")}` : ""}.</p>
+          <p className="mt-3 text-[11px] font-semibold text-white/80">Checklist: {x.goals.filter((q) => q.state === "done").length} of {x.goals.filter((q) => q.state !== "skipped" || !SPEED_GOALS.find((g) => g.id === q.id)?.more).length} reached{x.goals.some((q) => q.state === "open") ? ` · not reached: ${x.goals.filter((q) => q.state === "open").map((q) => q.label.toLowerCase()).join(", ")}` : ""}.</p>
         )}
         <p className="mt-2 text-[11px] font-semibold text-white/70">
           {x.counts.errors} errors · {x.counts.rungChanges} quality changes{x.heap ? ` · memory ${x.heap.start}→${x.heap.end} MB` : ""}{x.reloads ? ` · ${x.reloads} reloads` : ""} · the test used {x.overhead.pct}% of the time
