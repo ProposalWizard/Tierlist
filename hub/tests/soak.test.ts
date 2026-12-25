@@ -139,7 +139,7 @@ class Life {
   private async back(s: Site) {
     const day = this.d.one([...s.files.keys()].map((k) => /(\d{4}-\d{2}-\d{2})\.json/.exec(k)![1]!)); if (!day || !this.d.may(0.4)) return; const other = this.sites.find((x) => x !== s)!, all = () => JSON.stringify(["posts", "targets", "jobs", "accounts", "published"].map((t) => other.rows(`SELECT * FROM ${t}`))), was = all(), from = s.rows<{ n: number }>("SELECT coalesce(max(n),0) n FROM _cf_seen")[0]!.n;
     const r = await s.space.restore(day); this.backs.set(s.id, this.w.time.now); s.rows("DELETE FROM _cf_seen WHERE n>? AND what='event' AND at<?", from, this.w.time.now); /* messages that were in the copy already */ this.note(`${s.id} was brought back from its copy of ${day}: ${JSON.stringify(r)}`); if (!r.ok) this.w.judge.wrong.push(`bringing it back failed: ${r.message}`);
-    if (all() !== was) this.w.judge.wrong.push(`bringing ${s.id} back changed ${other.id}`); await s.must(HUB, "people.set", s.sheet()); const made = s.wrote.get(`backups/${s.id}/${day}.json.gz`)!; for (const p of this.posts(s)) if (p.state === "draft") this.w.judge.takesBack(p.id); else this.w.judge.broughtBack(p.id, made); this.open.clear();
+    if (all() !== was) this.w.judge.wrong.push(`bringing ${s.id} back changed ${other.id}`); await s.must(HUB, "people.set", s.sheet()); for (const p of this.posts(s)) if (p.state === "draft") this.w.judge.takesBack(p.id); else this.w.judge.broughtBack(p.id, `backups/${s.id}/${day}.json.gz`); this.open.clear();
     if (s.rows<{ text: string }>("SELECT text FROM events WHERE text IS NOT NULL ORDER BY id DESC LIMIT 40").some((e) => /brought back.*look/i.test(e.text))) this.told.add(s.id);
   }
 
@@ -221,9 +221,9 @@ describe("the judge isn't blind", () => {
     ["a timer nobody took off", "time enough to stop it", (c) => { c.says(); c.send({ do: "time", box: c.make(), at: T0 + HOUR }); c.j.takesBack("s1"); c.to(T0 + HOUR); }], ["it was there by phone already", "with their phone", (c) => { c.says(); const b = c.make(); c.j.byHand("v", "a"); c.to(T0 + HOUR); c.send({ do: "publish", box: b }); }],
   ];
   test("a copy that is brought back takes the yes away, and what people were asked after it was made", () => {
-    for (const [made, wrong] of [[T0 + MIN, 0], [T0 - MIN, 1]] as const) {
-      const c = court(); c.says(); c.says({ post: "s2", again: true }); const a = c.make(), b = c.make({ post: "s2", target: "t2" }); c.to(T0 + HOUR); c.send({ do: "publish", box: a }); c.j.broughtBack("s2", made); expect(c.j.said("s2")).toBeUndefined();
-      c.says({ post: "s2" }); c.send({ do: "publish", box: b }); expect(c.j.wrong).toHaveLength(wrong); if (wrong) expect(c.j.wrong[0]).toContain("nobody was asked");
+    for (const early of [false, true]) {
+      const c = court(); c.says(); if (early) c.j.copied("copy"); c.says({ post: "s2", again: true }); if (!early) c.j.copied("copy"); const a = c.make(), b = c.make({ post: "s2", target: "t2" }); c.to(T0 + HOUR); c.send({ do: "publish", box: a });
+      c.j.broughtBack("s2", "copy"); expect(c.j.said("s2")).toBeUndefined(); c.says({ post: "s2" }); c.send({ do: "publish", box: b }); expect(c.j.wrong).toHaveLength(early ? 1 : 0); if (early) expect(c.j.wrong[0]).toContain("nobody was asked");
     }
   });
   for (const [what, says, run] of CASES) test(what, () => { const c = court(); run(c); if (says) expect(c.j.wrong.join("; ")).toContain(says); else { expect(c.j.wrong).toEqual([]); expect(c.j.live.length).toBe(1); } });
