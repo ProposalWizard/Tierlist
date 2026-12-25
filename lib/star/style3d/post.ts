@@ -77,7 +77,7 @@ void main() {
     c = s / n;
     // the bright things come down more than the dark ones, so the place stays readable
     float l = max(max(c.r, c.g), c.b);
-    c *= mix(1.0, behind.z / (1.0 + 0.35 * l), bk);
+    c *= mix(1.0, behind.z / (1.0 + 0.8 * l), bk);
     // and cooler: a warm wall is the colour of skin, and he sank into it
     c = mix(c, luma(c) * vec3(0.92, 1.0, 1.1), 0.5 * bk * (1.0 - behind.z) * 2.0);
   }

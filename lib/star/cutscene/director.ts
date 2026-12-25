@@ -337,10 +337,17 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     return sunSeen.get(k)!;
   };
   /** The talk's light for this shot: whose it is, and who stands by. */
+  /** The way his face points now (the head turns further than the body). */
+  const headYaw = (a: CutsceneActor) => {
+    const b = a.bone("Head");
+    if (!b) return a.root.rotation.y;
+    const h = b.getWorldPosition(new T.Vector3()), e = a.point("eyes").sub(h), k = Math.hypot(e.x, e.z);
+    return k > 0.02 ? Math.atan2(e.x, e.z) : a.root.rotation.y;
+  };
   const lightTalk = (shot: ShotSpec | null, look: Vec3) => {
     talk!.people(persons());
     const faces: LitFace[] = [];
-    for (const c of Array.from(cast.values())) { if (c.id.startsWith("by:")) continue; const h = c.actor.point("head"); if (Math.hypot(h.x - look[0], h.z - look[2]) < 4) faces.push({ id: c.id, at: [h.x, h.y - 0.1, h.z], yaw: c.actor.root.rotation.y }); }
+    for (const c of Array.from(cast.values())) { if (c.id.startsWith("by:")) continue; const h = c.actor.point("head"); if (Math.hypot(h.x - look[0], h.z - look[2]) < 4) faces.push({ id: c.id, at: [h.x, h.y - 0.1, h.z], yaw: headYaw(c.actor) }); }
     return talk!.frame({ faces, on: shot && "actor" in shot.subject ? shot.subject.actor : null, camera: camera.position.toArray() as Vec3, sunDir: def.sunDir, sunlit });
   };
 

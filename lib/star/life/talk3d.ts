@@ -88,8 +88,9 @@ const pair = (a: [number, number], b: [number, number], role: Role = "teammate")
 };
 const seat = (mark: string | Vec3, face: number, clip = "sit-listen", role: Role = "teammate"): ByStander => ({ role, mark, face, clip });
 const SPOTS: Partial<Record<LocationId, Spot>> = {
-  // he stands behind his desk by the window, you in front of it (his chair under the scarf that hangs on it)
-  office: { at: [0, 0], side: 90, him: [-0.62, -0.78], you: [0.3, 0.78], room: 0, props: [{ id: "chairB", kind: "chair", at: "chairpos.boss", yaw: 0 }] },
+  // he has come round to your side of the desk: the desk and the window over the ground behind him (his chair under the
+  // scarf that hangs on it). Across the desk they are 1.8 m apart, and no phone held upright can take them both in here
+  office: { at: [0, 0], side: 90, him: [-0.5, 0.68], you: [0.46, 1.36], room: 0, props: [{ id: "chairB", kind: "chair", at: "chairpos.boss", yaw: 0 }] },
   tunnel: { at: [0, 6.6], side: 0, gap: 1.12, walk: [[0.5, 0, 10.4]], room: 0.45, by: pair([-1.05, 10.2], [-0.8, 11.3]) },
   "dressing-room": { at: [0, 0.9], side: 180, walk: [[-1.2, 0, 2.9]], by: [seat("bench.0", 90), seat("bench.2", -90, "sit-talk")] },
   // the empty desk and the backdrop behind him, two reporters still in their seats behind you
@@ -106,8 +107,9 @@ const SPOTS: Partial<Record<LocationId, Spot>> = {
   // the desk and the crest behind you both, somebody working at it, a team-mate looking at the cups
   reception: { at: [-0.9, 0.9], side: 180, by: [{ role: "physio", mark: "clerk", face: 0, clip: "idle" }, { role: "teammate", mark: "cabinet", face: -95, clip: "idle" }] },
   car: { at: [0, 0], side: 180, gap: 0.8 },
-  lounge: { at: [0, 0.5], side: 180 },
-  pub: { at: [0, 1.4], side: 180 },
+  lounge: { at: [0.5, 0.9], side: 125 },
+  // (held upright a phone looks past your shoulder: what is behind him is what is on his side, so that is the bar)
+  pub: { at: [0.35, 1.5], side: 135 },
   street: { at: [0, 0.6], side: 180 },
   // the story mode's places outside (25 Dec 2026), each looked at once from where this camera stands. No career story
   // uses them yet.
