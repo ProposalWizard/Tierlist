@@ -267,4 +267,48 @@ console.log("The men you sell (real runs of the 2D game, a player who flicks the
   ok(low > 0.1 && low < 0.3, `the one who goes to ground is down on it (hips ${low.toFixed(2)} m up)`);
 }
 
+console.log("A step-over and no more (you run on; a man in front bites)");
+{
+  const dt = 1 / 60;
+  for (const sells of [1, -1] as const) {
+    const bodies = [men[0], men[3]].map((m, i) => {
+      for (const x of Object.values(m.p.actions) as THREE.AnimationAction[]) x.setEffectiveWeight(0);
+      const b = { p: m.p, m, play: new ClipPlayer(T, m.p.actions), state: "run", x: 34, y: i ? 52 : 60, vx: 0, vy: i ? 1 : -6, yaw: i ? 0 : Math.PI };
+      b.play.play("run", { fade: 0 });
+      return b;
+    });
+    const sk = createSkillPlay(T, new THREE.Group(), { loadAsync: () => Promise.reject(new Error("no")) }, loopInfo, set), gone: GoneIn = new Map();
+    const him = { x: 34, y: 52, phase: "closing", commitSide: 1 as 1 | -1, bite: undefined as undefined | { dir: 1 | -1; n: number } };
+    const spot = { x: 34, y: 60 }, ball = new THREE.Vector3();
+    let across = 0, ballAcross = 0, lunge = 0, jump = 0, foot = 0, bites = 0, was = false, end = 0;
+    const last = bodies.map((b) => ({ x: b.x, y: b.y }));
+    for (let i = 0; i < 130; i++) {
+      const t = i * dt; spot.y -= 6 * dt; him.y += 1 * dt;
+      if (i === 30) him.bite = { dir: sells, n: 1 };          // 0.3 s after you began it, as the run decides it
+      const figs = [{ sid: "you", ...spot, skill: i >= 12 ? { id: "stepover", dir: -sells, feint: true, n: 1 } : null }, { sid: "td0", x: him.x, y: him.y, ...manGoingIn(gone, 0, him, t) }];
+      sk.frame({ t, figures: figs, run: { line: { y: 20, x0: 0, x1: 68 }, arrows: [], rings: [], rate: 1 } } as unknown as EngineFrame);
+      bodies.forEach((b, k) => {
+        const f = figs[k], dx = f.x - b.x, dy = f.y - b.y, d = Math.hypot(dx, dy), go = Math.min(d, 9.5 * dt);
+        if (d > 1e-9) { b.x += (dx / d) * go; b.y += (dy / d) * go; }
+        if (!sk.step(b as never, f as unknown as EngineFrameFigure, dt)) { b.play.update(dt); b.p.mixer.update(dt); }
+        jump = Math.max(jump, Math.hypot(b.x - last[k].x, b.y - last[k].y)); last[k] = { x: b.x, y: b.y };
+      });
+      ball.set(spot.x - 34, set.ballR, spot.y - 0.9); sk.ball(ball, bodies[0] as never, dt, SIZE3D.ball);
+      if (i > 45) { across = Math.max(across, Math.abs(bodies[0].x - 34)); ballAcross = Math.max(ballAcross, Math.abs(ball.x)); }
+      if (i >= 12 && i < 30) {                                 // the boot that goes round goes to the side you sell
+        const m = bodies[0].m; m.b.bones.Hips.position.x = m.p.hipsRest.x; m.b.bones.Hips.position.z = m.p.hipsRest.z;
+        m.b.root.position.set(bodies[0].x - 34, 0, bodies[0].y); m.b.root.rotation.set(0, bodies[0].yaw, 0); m.b.root.updateMatrixWorld(true);
+        for (const n of ["LeftFoot", "RightFoot"]) { const w = m.b.bones[n].getWorldPosition(new THREE.Vector3()); foot = Math.max(foot, (w.x - (bodies[0].x - 34)) * sells); }
+      }
+      lunge = Math.max(lunge, (bodies[1].x - 34) * sells);
+      const on = !!sk.now(bodies[1] as never); if (on && !was) bites++; was = on; if (on) end = t;
+    }
+    const side = sells > 0 ? "right" : "left";
+    ok(foot > 0.45, `sold to the ${side}: the boot goes round to the ${side} (${foot.toFixed(2)} m out)`);
+    ok(across < 0.5 && ballAcross < 0.6, `he and the ball run straight on (at most ${across.toFixed(2)} and ${ballAcross.toFixed(2)} m across)`);
+    ok(bites === 1 && lunge > 0.25 && end < 1.9, `the man lunges to the ${side}, once (${lunge.toFixed(2)} m), and is himself again by ${(end - 0.5).toFixed(2)} s later`);
+    ok(jump < 0.21, `nobody jumps (${jump.toFixed(2)} m in a frame)`);
+  }
+}
+
 if (fails) { console.error(`${fails} failed`); process.exit(1); }

@@ -56,9 +56,9 @@ export const SKILL_MOVES: SkillMove[] = [
  *   slides   goes to ground, slides through where you were, and is left sitting there
  * Each goes to his own left as made; the mirror goes to his right.
  */
-export type SoldId = "buys" | "reaches" | "slides";
+export type SoldId = "buys" | "reaches" | "slides" | "bites";
 export const SOLD: Record<FlickKind, SoldId> = { sell: "buys", out: "reaches", cut: "slides" };
-export const isSold = (id: string): id is SoldId => id === "buys" || id === "reaches" || id === "slides";
+export const isSold = (id: string): id is SoldId => id === "buys" || id === "reaches" || id === "slides" || id === "bites";
 export const SOLD_PLAY = {
   /** The clip starts here (s) and runs this much faster than life. */
   from: 0.02, rate: 1.25,
@@ -66,11 +66,13 @@ export const SOLD_PLAY = {
   turnBy: 0.36,
   /** He runs after you at this pace (m/s): slower than you, he has been beaten. */
   chase: 4.6,
+  /** A step-over he bites on (s): how long it is asked for, and how far apart two men beside each other go. */
+  biteFor: 1.3, biteGap: 0.09,
 };
 
 /** The men who have gone in for the ball on this run, by their place in its list: how each is sold, his side, when he went. */
-export type GoneIn = Map<number, { n: number; id: SoldId; dir: 1 | -1; hit: number | null }>;
-interface Man { phase: string; commitSide: 1 | -1; leanDir?: 1 | -1 }
+export type GoneIn = Map<number, { n: number; id: SoldId; dir: 1 | -1; hit: number | null; bite?: number }>;
+interface Man { phase: string; commitSide: 1 | -1; leanDir?: 1 | -1; bite?: { dir: 1 | -1; n: number } }
 const going = (d: Man) => d.phase === "telegraph" || d.phase === "committed" || d.phase === "bitten";
 
 /**
@@ -79,6 +81,13 @@ const going = (d: Man) => d.phase === "telegraph" || d.phase === "committed" || 
  */
 export function manGoingIn(list: GoneIn, i: number, d: Man, now: number) {
   let g = list.get(i);
+  if (d.bite && !going(d) && d.phase !== "beaten" && d.phase !== "won") {
+    // he has bitten on your step-over: a lunge the wrong way, once, and then he is himself again
+    if (g?.bite !== d.bite.n) list.set(i, g = { n: Math.round(now * 1000) * 10 + i, id: "bites", dir: d.bite.dir, hit: now + (i % 3) * SOLD_PLAY.biteGap, bite: d.bite.n });
+    const age = now - g.hit!;
+    return age < 0 || age > SOLD_PLAY.biteFor ? null : { skill: { id: "bites", dir: g.dir, n: g.n } };
+  }
+  if (g?.id === "bites") g = undefined;                       // he goes in for it now
   if (!g) {
     if (!going(d)) return null;
     list.set(i, g = { n: Math.round(now * 1000) * 10 + i, id: "buys", dir: (d.phase === "bitten" && d.leanDir) || d.commitSide, hit: null });
