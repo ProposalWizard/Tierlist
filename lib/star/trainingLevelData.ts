@@ -583,6 +583,9 @@ function mixedRow<S extends TrainingSkill>(skill: S, at: number, edits: Record<s
   return out;
 }
 
+/** Levels whose own picture came out harder than the ones round it (scripts/training/pass-rate.mts): they play this one. */
+export const OTHER_PICTURE: Readonly<Record<string, number>> = { "power:31": 5 };
+
 export function setLevelRow<S extends TrainingSkill>(skill: S, level: number, edits: Record<string, unknown> = overlay): LevelBySkill[S] {
   const n = Math.max(TRAINING_LEVELS + 1, Math.min(LADDER_LEVELS, Math.round(level)));
   const set = setOfLevel(n), k = n - (set - 1) * TRAINING_LEVELS;
@@ -608,6 +611,8 @@ export function setLevelRow<S extends TrainingSkill>(skill: S, level: number, ed
   } else if (skill === "aerial") {
     row.volley = k % 2 === 0;
   }
+  const picture = OTHER_PICTURE[levelId(skill, n)];
+  if (picture !== undefined) extra.seed = picture;
   return sanitizeLevel(skill, TRAINING_LEVELS, { ...row, ...extra });
 }
 

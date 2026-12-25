@@ -23,7 +23,7 @@ import { readFileSync } from "node:fs";
 import {
   TRAINING_SKILLS, LEVEL_FIELDS, TOP_FROM, defaultLevel, defaultTable, tableFromFile, fileText,
   mergeTrainingFile, levelConfig, committedLevel, sanitizeLevel, easePowerLevel, levelId, parseLevelId,
-  setTrainingOverlay, levelSeedOf, rowOfLevel, visionTurned, VISION_KICK_FROM, VISION_TOP_FROM, VISION_TOP_WINDOW,
+  setTrainingOverlay, levelSeedOf, rowOfLevel, visionTurned, VISION_KICK_FROM, VISION_TOP_FROM, VISION_TOP_WINDOW, OTHER_PICTURE,
 } from "../../lib/star/trainingLevelData";
 import { CX } from "../../lib/star/pitch";
 import { LADDER_LEVELS, TRAINING_LEVELS, levelDifficulty, levelForSkill, levelSeed, setOfLevel, skillForLevel } from "../../lib/star/trainingLevels";
@@ -181,7 +181,7 @@ for (const s of TRAINING_SKILLS) {
   for (let n = TRAINING_LEVELS + 1; n <= LADDER_LEVELS; n++) {
     const row = levelConfig(s, n, {}) as unknown as Record<string, number>;
     check(JSON.stringify(levelConfig(s, n, {})) === JSON.stringify(row), `${s} ${n}: the same level every time`);
-    check(!("men" in row) && !("seed" in row), `${s} ${n}: no hand-placed men and no pinned picture carried over`);
+    check(!("men" in row) && (row as { seed?: number }).seed === OTHER_PICTURE[`${s}:${n}`], `${s} ${n}: no hand-placed men and no pinned picture carried over`);
     for (const f of LEVEL_FIELDS[s]) {
       if (f.toggle) continue;
       check(Number(row[f.key]) >= f.min && Number(row[f.key]) <= f.max, `${s} ${n}: ${f.key} ${row[f.key]} is inside the limits`);
