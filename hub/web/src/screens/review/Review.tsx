@@ -132,7 +132,7 @@ function useSizes(room: React.RefObject<HTMLDivElement | null>, o: { phone: bool
       if (!o.phone) { set("--room", Math.max(440, innerHeight - top() - 18)); return; }
       const face = el.querySelector<HTMLElement>(`.${css.face}`), stage = el.querySelector<HTMLElement>(`.${css.stage}`); if (!face || !stage) return; bar = head?.offsetHeight ?? 0; set("--bar", bar); const rest = face.offsetHeight - stage.offsetHeight;
       // Everything fits under the head of the page when there is room for it. On a small phone the picture still gets a fair size.
-      high = Math.min(innerWidth / o.ratio, Math.max(innerHeight * 0.4, innerHeight - top() - foot() - rest - 8)); least = Math.min(high, Math.max(150, innerHeight * 0.27)); set("--high", high); set("--rest", rest); move();
+      high = Math.min(innerWidth / o.ratio, Math.max(innerHeight * 0.4, innerHeight - top() - foot() - rest - 8)); least = Math.min(high, Math.max(150, innerHeight * 0.27)); set("--high", high); set("--least", least); set("--rest", rest); move();
     };
     const move = () => { if (o.phone) set("--gone", Math.max(0, Math.min(high - least, bar - el.getBoundingClientRect().top))); };
     fit(); const r = new ResizeObserver(fit); if (el.parentElement?.parentElement) r.observe(el.parentElement.parentElement); addEventListener("resize", fit); if (o.phone) addEventListener("scroll", move, { passive: true });

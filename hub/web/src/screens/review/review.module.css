@@ -198,6 +198,12 @@
   .writebar svg { width: 20px; height: 20px; flex: none; }
   .versions { padding-top: 14px; }
   .list { overflow: visible; }
+  /* A note that is brought into sight stops between the picture and the bar at the foot. */
+  .item, .older { scroll-margin: calc(var(--bar, 52px) + var(--least, 230px) + var(--rest, 200px) + 6px) 0 calc(var(--foot) + 10px); }
+  .small { scroll-margin: calc(var(--bar, 52px) + 216px) 0 calc(var(--foot) + 10px); }
+  /* The keyboard is up for an answer: the picture gives way, so you can read what you are answering. */
+  .room:not(.full, .writing):has(.small :focus) .stage { height: min(110px, calc(var(--high, 300px) - var(--gone, 0px))); }
+  .room:has(.small :focus) .writebar { display: none; }
   .acts button { min-height: 44px; }
   .dots.dots { width: 44px; }
   .notes .seg button { min-height: 42px; padding: 4px 13px; }
