@@ -2,7 +2,7 @@
 import { ArrowUpRight, Globe, ImageOff, Maximize2, Play, RotateCw } from "lucide-react";
 import { createContext, memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { mergeWords, near, placeIn, type BoardData, type Rect } from "../../../../shared/board";
-import { idFromLink, siteOf, SITE_NAMES } from "../../../../shared/link";
+import { idFromLink, isShortLink, siteOf, SITE_NAMES } from "../../../../shared/link";
 import { cx, PlatformMark, StageMark, Thumb } from "../../kit";
 import { useQ } from "../../lib/hub";
 import css from "./board.module.css";
@@ -28,7 +28,8 @@ const layer = (t: Thing) => (t.kind === "box" ? 50_000 - Math.round(Math.log2(Ma
 function usePlace(desk: Desk, id: string, el: RefObject<HTMLElement | SVGSVGElement | null>) {
   useLayoutEffect(() => { const { store } = desk, put = () => { const r = store.rect(id), t = store.shown.get(id), e = el.current; if (!r || !t || !e) return; e.style.transform = `translate(${r.x}px, ${r.y}px)`; const z = String(layer(t)); if (e.style.zIndex !== z) e.style.zIndex = z; }; put(); return store.on(id)(put); }, [desk, id, el]);
 }
-function useSize(desk: Desk, el: RefObject<HTMLElement | null>, on: boolean) { useLayoutEffect(() => { const e = el.current, s = desk.sizer; if (!on || !e || !s) return; s.observe(e); return () => s.unobserve(e); }, [desk, el, on]); }
+/** Its size is watched for as long as it is on the page. (Only then: watching it anew in the middle of a measurement makes the browser complain.) */
+function useSize(desk: Desk, el: RefObject<HTMLElement | null>, on: boolean) { useLayoutEffect(() => { const e = el.current, s = desk.sizer; if (!on || !e || !s) return; s.observe(e); return () => queueMicrotask(() => { if (!e.isConnected) s.unobserve(e); }); }, [desk, el, on]); }
 
 /* ---------------------------------------------------------------- words */
 /** Words, and the same place to write them in: nothing jumps when you start. */
@@ -103,23 +104,26 @@ const word = (s: string) => { try { return decodeURIComponent(s); } catch { retu
 export function readable(url: string): { title: string; site: string } {
   try {
     const u = new URL(url), site = u.hostname.replace(/^www\./, ""), known = siteOf(url), who = /\/(@[\w.-]+)/.exec(u.pathname)?.[1];
-    if (known !== "web") { const name = SITE_NAMES[known] ?? "Web", id = idFromLink(url); return { title: who ? `${who} on ${name}` : id ? `${name} ${/\/shorts\//.test(url) ? "Short" : /\/reels?\//.test(url) ? "reel" : known === "x" || /\/p\//.test(url) ? "post" : "video"}` : name, site }; }
+    if (known !== "web") { const name = SITE_NAMES[known] ?? "Web"; return { title: who ? `${who} on ${name}` : idFromLink(url) || isShortLink(url) ? `${name} ${/\/shorts\//.test(url) ? "Short" : /\/reels?\//.test(url) ? "reel" : known === "x" || /\/p\//.test(url) ? "post" : "video"}` : name, site }; }
     const last = word(u.pathname.split("/").filter(Boolean).pop() ?? "").replace(/\.\w{2,5}$/, "").replace(/[-_+]+/g, " ").trim(), words = last.split(" ").filter((w) => /[a-z]{2}/i.test(w)); return { title: words.length > 1 ? last[0]!.toUpperCase() + last.slice(1) : site, site };
   } catch { return { title: url, site: "" }; }
 }
 /** A button on a thing. A tap is worked out by the whiteboard itself, so you can still drag the thing by it; the click here is only for the keyboard. */
 function Press({ id, what, label, className, children }: { id: string; what: "show" | "open"; label: string; className?: string; children: ReactNode }) { const desk = useDesk(); return <button type="button" data-press={what} className={className} title={label} aria-label={label} onClick={(e) => { if (e.detail === 0) desk.act(id, what); }}>{children}</button>; }
+/** Where a link really leads, and the picture the hub found for it. */
+const leads = (t: Thing) => { const d = t.data as Partial<BoardData["link"]>; return d.found?.url ?? d.url ?? ""; };
+const foundPic = (desk: Desk, t: Thing) => desk.store.links[(t.data as Partial<BoardData["link"]>).found?.picId ?? ""];
 function LinkCard({ t, writing }: { t: Thing; writing: boolean }) {
-  const d = t.data as Partial<BoardData["link"]>, r = readable(d.url ?? ""), site = siteOf(d.url ?? "");
-  return <div className={css.card}><span className={css.mark}>{site === "web" ? <Globe aria-hidden /> : <PlatformMark platform={site} size={20} />}</span><div>{writing || d.title ? <Words t={t} writing={writing} hint={r.title} className={css.title} label="Name of this link" /> : <b className={css.title}>{r.title}</b>}<span className={css.sub}><span className="cut">{r.site}</span></span></div><Press id={t.id} what="open" label={`Open ${r.site}`} className={css.open}><ArrowUpRight aria-hidden /></Press></div>;
+  const d = t.data as Partial<BoardData["link"]>, r = readable(leads(t)), site = siteOf(leads(t)), title = d.found?.title ?? r.title, pic = foundPic(useDesk(), t), [bad, setBad] = useState<string | null>(null);
+  return <div className={css.card}><span className={cx(css.mark, pic && bad !== pic && css.pic)}>{pic && bad !== pic ? <img src={pic} alt="" draggable={false} decoding="async" onError={() => setBad(pic)} /> : site === "web" ? <Globe aria-hidden /> : <PlatformMark platform={site} size={20} />}</span><div>{writing || d.title ? <Words t={t} writing={writing} hint={title} className={css.title} label="Name of this link" /> : <b className={css.title}>{title}</b>}<span className={css.sub}><span className="cut">{r.site}</span></span></div><Press id={t.id} what="open" label={`Open ${r.site}`} className={css.open}><ArrowUpRight aria-hidden /></Press></div>;
 }
 
-/** The picture YouTube itself makes for each of its videos. */
+/** The picture YouTube itself makes for each of its videos, until the hub has its own. */
 const still = (url: string) => { const id = siteOf(url) === "youtube" ? idFromLink(url) : null; return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null; };
 type Shape = "short" | "long" | "static";
 const ratioOf = (t: Thing, kind: Shape) => (typeof t.data.ratio === "number" && t.data.ratio > 0.2 ? t.data.ratio : kind === "long" ? 16 / 9 : kind === "static" ? 1 : 9 / 16);
 function VideoCard({ t, writing }: { t: Thing; writing: boolean }) {
-  const d = t.data as Partial<BoardData["video"]>; return d.swipeId ? <Example t={t} id={d.swipeId} writing={writing} /> : d.videoId ? <OurVideo t={t} id={d.videoId} writing={writing} /> : d.fileId || !d.url ? <FileVideo t={t} writing={writing} /> : <LinkVideo t={t} url={d.url} writing={writing} />;
+  const d = t.data as Partial<BoardData["video"]>; return d.swipeId ? <Example t={t} id={d.swipeId} writing={writing} /> : d.videoId ? <OurVideo t={t} id={d.videoId} writing={writing} /> : d.fileId || !d.url ? <FileVideo t={t} writing={writing} /> : <LinkVideo t={t} writing={writing} />;
 }
 interface CardProps { t: Thing; writing: boolean; title: string; pic?: string | null; /** Its own first picture is shown. */ video?: string | null; kind: Shape; mark: ReactNode; foot?: ReactNode; open?: string }
 function Card({ t, writing, title, pic, kind, mark, foot, open, video }: CardProps) {
@@ -142,7 +146,7 @@ function OurVideo({ t, id, writing }: { t: Thing; id: string; writing: boolean }
   const q = useQ("videos.list", {}), v = q.data?.find((x) => x.id === id); if (!v) return <Card t={t} writing={writing} title={q.data ? "This video was put away" : "Our video"} kind="short" mark="Our video" open="Open this video" />;
   return <Card t={t} writing={writing} title={v.title} pic={v.poster} kind={v.kind} mark={<span className="nums">{v.code}</span>} foot={<StageMark stage={v.stage} />} open="Open this video" />;
 }
-function LinkVideo({ t, url, writing }: { t: Thing; url: string; writing: boolean }) { const r = readable(url), site = siteOf(url); return <Card t={t} writing={writing} title={typeof t.data.title === "string" ? t.data.title : r.title} pic={still(url)} kind={ratioOf(t, "long") > 1 ? "long" : "short"} mark={<PlatformMark platform={site} size={15} />} foot={<span className="cut">{r.site}</span>} open={`Open on ${SITE_NAMES[site] ?? r.site}`} />; }
+function LinkVideo({ t, writing }: { t: Thing; writing: boolean }) { const url = leads(t), r = readable(url), site = siteOf(url), d = t.data as Partial<BoardData["video"]>; return <Card t={t} writing={writing} title={d.title ?? d.found?.title ?? r.title} pic={foundPic(useDesk(), t) ?? still(url)} kind={ratioOf(t, "long") > 1 ? "long" : "short"} mark={<PlatformMark platform={site} size={15} />} foot={<span className="cut">{d.found?.by ?? r.site}</span>} open={`Open on ${SITE_NAMES[site] ?? r.site}`} />; }
 function FileVideo({ t, writing }: { t: Thing; writing: boolean }) { const desk = useDesk(), local = useLocal(desk, t.id), d = t.data as Partial<BoardData["video"]>; return <Card t={t} writing={writing} title={d.title ?? "Video"} video={local?.src ?? desk.store.links[d.fileId ?? ""]} kind={ratioOf(t, "long") > 1 ? "long" : "short"} mark="Dropped here" />; }
 
 function PenThing({ id }: { id: string }) {

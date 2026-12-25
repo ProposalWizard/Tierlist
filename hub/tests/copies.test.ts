@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { afterRestore, pack, unpack } from "../worker/core/copies";
-import { harry, mikey, world, type World } from "./world";
+import { claude, harry, mikey, world, type World } from "./world";
 
 /** Three videos on one YouTube account and one by hand: one with a yes, one half way out, one finished. */
 function busy() {
@@ -23,6 +23,10 @@ describe("bringing a profile back from its copy", () => {
     const o = to.as(harry, "post.get", { id: b.out.id }); expect(o.state).toBe("failed"); expect(o.targets[0]!.error).toMatch(/Look on the account first/);
     expect(to.as(harry, "post.get", { id: b.done.id }).state).toBe("done");
     expect(to.jobs().filter((j) => j.kind === "post.step")).toEqual([]); expect(to.events).toContain("post_back");
+  });
+  it("a half-sent one, or one that failed, may be out by now: only a new yes sends it again", () => {
+    const b = busy(); b.w.db.run("UPDATE targets SET state='failed' WHERE id=?", b.of(b.waiting, b.yt)); b.w.db.run("UPDATE posts SET state='failed' WHERE id=?", b.waiting.id); const { to } = back(b.w, true);
+    for (const p of [b.out, b.waiting]) { const targetId = b.of(p, b.yt), again = (who: typeof harry, seen?: string) => to.as(who, "post.retry", { targetId, seen }); expect(() => again(claude)).toThrow("new yes"); expect(() => again(harry)).toThrow("Read it again"); expect(to.jobs().some((j) => j.kind === "post.step")).toBe(false); expect(again(harry, to.as(harry, "post.get", { id: p.id }).print).approvedBy).toBe("u_harry"); to.db.run("DELETE FROM jobs"); }
   });
   it("shows which accounts need joining again, and leaves the ones whose login is still here", () => {
     const b = busy(), gone = back(b.w).to.as(harry, "accounts.list", {}).accounts, kept = back(b.w, true).to.as(harry, "accounts.list", {}).accounts;

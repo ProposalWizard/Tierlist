@@ -83,6 +83,7 @@ export interface Published extends Numbers {
   /** Views when the post was 1, 3, 7 and 28 days old, so posts are compared at the same age. */
   v1: number | null; v3: number | null; v7: number | null; v28: number | null;
   numbersAt: number | null; hitAt: number | null; goneAt: number | null; by: string | null;
+  /** 1: someone said it has no video here, so nobody needs to ask again. */ alone?: number | null;
 }
 export interface Snap { publishedId: string; at: number; views: number | null; likes: number | null; comments: number | null; shares: number | null; saves: number | null; reach: number | null; avgPct: number | null }
 export interface DayStat { accountId: string; day: string; followers: number | null; views: number | null; reach: number | null; minutes: number | null }
@@ -97,6 +98,8 @@ export interface Read { id: string; kind: "week" | "note"; title: string; body: 
 /** A job left for whichever Claude looks next. */
 export interface Ask { id: string; kind: "script" | "words" | "swipe" | "notes" | "read" | "other"; videoId: string | null; swipeId: string | null; text: string; state: "waiting" | "taken" | "done" | "dropped"; by: string; at: number; takenBy: string | null; takenAt: number | null; doneAt: number | null; answer: string | null }
 export interface EventRow { id: number; at: number; kind: string; by: string; via: Via; label: string | null; text: string | null; videoId: string | null; postId: string | null; accountId: string | null; data: Record<string, unknown> | null }
+/** Who did something: the person, and the chat or bot that did it for them. */
+export interface EventBy { personId: string; via: Via; label: string | null }
 export interface SavedView { id: string; name: string; screen: string; data: Record<string, unknown>; by: string; at: number }
 
 /* ---- what the screens get: rows with the joined-up parts ---- */
@@ -112,7 +115,8 @@ export interface TargetView extends Target { account: Pick<Account, "id" | "name
 export interface PostView extends Post {
   /** Changes with everything a yes covers. Give it back as `seen` with the yes, so it only counts for what was on the screen. */ print: string;
   targets: TargetView[]; problems: Problem[]; missed: boolean;
-  video: { id: string; code: string; title: string; kind: Kind; poster: string | null; who: string | null };
+  /** It had its yes, and somebody who can't give one changed it after that. Going on takes a new yes. */ yesGone: boolean;
+  video: { id: string; code: string; title: string; kind: Kind; poster: string | null; coverId: string | null; who: string | null };
   version: { id: string; n: number; approved: boolean };
   /** Everything a person needs to post by hand. */
   files: { name: string; type: string; url: string; download: string }[];
