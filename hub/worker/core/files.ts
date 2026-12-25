@@ -112,7 +112,7 @@ export const fileRules = {
     c.touch("files"); return landed(c, g, place(c, g));
   }),
   /** What a short upload link stands for. Only the file door asks, after it has checked the link's own mark. */
-  "file.way": query([], z.object({ id: zId }).strict(), (c, a) => { const f = c.t.files.get(a.id); if (!f || f.state === "gone") throw oops("gone", "That upload is gone. Start it again."); return { key: f.key, name: f.name, type: f.type, up: f.up ?? null }; }, { hub: true, fresh: true }),
+  "file.way": query([], z.object({ id: zId }).strict(), (c, a) => { const f = c.t.files.get(a.id); if (!f || f.state === "gone") throw oops("gone", "That upload is gone. Start it again."); return { key: f.key, name: f.name, type: f.type, up: f.up ?? null, /** A still and a sheet of frames are welcome after it. */ look: f.what?.to === "version" || f.what?.to === "swipe" }; }, { hub: true, fresh: true }),
   /** The length and size the hub read from a file that came without them. Nothing found: a picture for a whiteboard is put there all the same. */
   "file.facts": action(z.object({ id: zId, ...facts }).strict(), { hub: true }, (c, a) => {
     const was = c.t.files.get(a.id), w = was?.what; if (!was || was.state !== "ready") return { ok: true };
