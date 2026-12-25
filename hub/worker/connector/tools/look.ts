@@ -169,7 +169,7 @@ type Acc = Desk["accounts"][number];
 const accountLine = (d: Desk, x: Acc): string => dots(x.id, place(x), line(d.groups.find((g) => g.id === x.groupId)?.name, 40), `${HOW_NAMES[x.how].toLowerCase()}${x.state === "ok" || x.how === "hand" ? "" : ` once it is connected${x.state === "lost" ? " again" : ""}${isPublic(x) ? ", views from YouTube's public list" : ""}`}`, x.followers != null && `${short(x.followers)} followers`, kindsSaid(x.target) && `wants ${kindsSaid(x.target)} a week, ${kindsSaid(x.thisWeek) ?? "nothing"} out this week`, x.lastPostAt && `last post ${d.ago(x.lastPostAt)}`);
 
 /* ---------------------------------------------------------------- open */
-const PARTS = ["words", "script", "whiteboard", "notes", "versions", "posts", "examples", "comments", "history"] as const; type Part = (typeof PARTS)[number];
+const PARTS = ["words", "note", "script", "whiteboard", "notes", "versions", "posts", "examples", "comments", "history"] as const; type Part = (typeof PARTS)[number];
 const TABS: Record<string, Part[]> = { script: ["script"], board: ["whiteboard"], review: ["versions", "notes"], post: ["posts", "words"] };
 export const open = tool({
   name: "open", title: "Open", uses: [],
@@ -235,7 +235,7 @@ const history = (d: Desk, docId: string): string => { const h = d.ask("doc.histo
 
 function openVideo(d: Desk, v: T.VideoCard, ps: Part[], from: number): string {
   const g = d.ask("video.get", { id: v.id }), script = g.docs.find((x) => x.kind === "script"), pages = g.docs.filter((x) => x.kind === "page"), exs = g.examples.length ? d.ask("swipe.many", { ids: g.examples.slice(0, 40) }) : [], posts = g.posts.filter((p) => p.state !== "cancelled" && p.state !== "done"), score = scoresOf(d, g.published), outs = (most: number) => part("Out:", g.published.map((p) => outLine(d, p, { score: score.get(p.id) })), most);
-  const head = [called(v, 200), dots(STAGE_NAMES[v.stage].toLowerCase(), v.who ? d.name(v.who) : "nobody has it yet", v.archivedAt && "put away", v.planDate && v.stage !== "posted" && `planned ${planOf(d, v)}${otherDay(d, v) ? `, but ${otherDay(d, v)}` : v.postState ? "" : " (not booked)"}`, v.hook && `${line(v.hook, 40)} hook`, v.series && `series ${line(v.series, 60)}`, v.audience && `for ${line(v.audience, 40)}`), v.working && `Working on it: ${doing(d, v)}`, v.note && `Note: ${quoteLines(v.note, 1000)}`, `${v.id}, ${d.url(`video/${v.id}`)}`].filter(Boolean).join("\n");
+  const head = [called(v, 200), dots(STAGE_NAMES[v.stage].toLowerCase(), v.who ? d.name(v.who) : "nobody has it yet", v.archivedAt && "put away", v.planDate && v.stage !== "posted" && `planned ${planOf(d, v)}${otherDay(d, v) ? `, but ${otherDay(d, v)}` : v.postState ? "" : " (not booked)"}`, v.hook && `${line(v.hook, 40)} hook`, v.series && `series ${line(v.series, 60)}`, v.audience && `for ${line(v.audience, 40)}`), v.working && `Working on it: ${doing(d, v)}`, v.note && !ps.includes("note") && `Note: ${v.note.length > 340 ? `${quoteLines(v.note, 300)} (all ${n(v.note.length, "letter")}: part note)` : quoteLines(v.note, 340)}`, `${v.id}, ${d.url(`video/${v.id}`)}`].filter(Boolean).join("\n");
   const own = () => { const w = d.ask("words.get", { videoId: v.id }); return Object.entries(w.accounts).flatMap(([id, o]) => { const x = d.accounts.find((y) => y.id === id); return x && o.words ? [{ x, words: o.words }] : []; }); };
   if (!ps.length) {
     const w = v.words ?? {}, doc = script ? d.ask("doc.get", { videoId: v.id }) : null, mine = own(), had = [w.title && "title", w.caption && `caption of ${n(w.caption.length, "letter")}`, w.hashtags?.length && n(w.hashtags.length, "hashtag"), w.firstComment && "first comment", w.link && "link", w.tags?.length && "search tags"].filter(Boolean) as string[];
@@ -256,6 +256,7 @@ function openVideo(d: Desk, v: T.VideoCard, ps: Part[], from: number): string {
   function one(p: Exclude<Part, "script">): string {
     switch (p) {
       case "words": { const l = wordsLines(v.words), mine = own(); return parts(l.length ? `Words for posting, used everywhere unless an account has its own:\n${l.join("\n")}` : `No words for posting ${v.stage === "posted" ? "are kept here." : `yet.${d.may("words.save") ? " Write them with save_video." : ""}`}`, ...mine.map((m) => `Only on ${place(m.x)} (${m.x.id}):\n${wordsLines(m.words).join("\n")}`)); }
+      case "note": return v.note?.trim() ? `The video's own note:\n${block(v.note)}` : "There is nothing in the video's own note.";
       case "whiteboard": return boardWords(d, d.ask("board.read", { videoId: v.id }));
       case "notes": return notesPart(d, v);
       case "versions": return part(`Versions (${g.versions.length}):`, versionLines(d, v, g.versions, true), 20) ?? "No version uploaded yet.";
