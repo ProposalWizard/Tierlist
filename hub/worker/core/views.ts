@@ -107,7 +107,8 @@ export function outThere(c: Ctx, p: T.Post, t: Pick<T.Target, "id" | "accountId"
 export function there(c: Ctx, p: T.Post, t: Pick<T.Target, "id" | "accountId">, name: string): string | null {
   const was = outThere(c, p, t, name); if (was) return was;
   if (c.t.targets.first("accountId=? AND id<>? AND state='failed' AND error LIKE '%ook on %' AND postId IN (SELECT id FROM posts WHERE videoId=?)", t.accountId, t.id, p.videoId)) return `The last try to put this on ${name} may have gone out anyway, so look there first.`;
-  const next = c.db.all<{ at: number }>("SELECT p.at FROM posts p JOIN targets t ON t.postId=p.id WHERE p.videoId=? AND p.id<>? AND p.state IN ('approved','sending') AND t.accountId=? AND t.state NOT IN ('done','failed','cancelled') LIMIT 1", p.videoId, p.id, t.accountId)[0];
+  // CROSS JOIN: the video's own few posts first. Left to choose, SQLite goes through everything the account ever posted, and this is asked for every post on every list.
+  const next = c.db.all<{ at: number }>("SELECT p.at FROM posts p CROSS JOIN targets t ON t.postId=p.id WHERE p.videoId=? AND p.id<>? AND p.state IN ('approved','sending') AND t.accountId=? AND t.state NOT IN ('done','failed','cancelled') LIMIT 1", p.videoId, p.id, t.accountId)[0];
   return next ? `This video is already set to go to ${name}, ${niceWhen(next.at, c.tz, c.now)}.` : null;
 }
 function postProblems(c: Ctx, p: T.Post, ver: T.Version, files: T.FileRow[], ts: T.TargetView[], missed: boolean): Problem[] {
