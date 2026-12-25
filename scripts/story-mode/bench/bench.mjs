@@ -43,14 +43,14 @@ function tailwind() {
 const TYPES = { ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".glb": "model/gltf-binary", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".mp3": "audio/mpeg", ".wasm": "application/wasm", ".woff2": "font/woff2" };
 const ANTON = path.join(root, "scripts/film/light/anton.woff2");
 
-/** Another workspace's changed files, as { path here → path there }. */
-function borrowed() {
+/** Another workspace's changed files, copied as they are now, as { path here → the copy }. */
+function borrowed(out) {
   const from = process.env.BORROW, map = new Map();
   if (!from) return map;
   const git = (...a) => execFileSync("git", ["-C", from, ...a], { encoding: "utf8" }).split("\n").filter(Boolean);
   const base = git("merge-base", "Harry", "HEAD")[0];
   for (const f of new Set([...git("diff", "--name-only", base), ...git("ls-files", "-o", "--exclude-standard")]))
-    if (/^(lib|components|app)\//.test(f) && fs.existsSync(path.join(from, f))) map.set(path.join(root, f), path.join(from, f));
+    if (/^(lib|components|app)\//.test(f) && fs.existsSync(path.join(from, f))) { const c = path.join(out, "theirs", f); fs.mkdirSync(path.dirname(c), { recursive: true }); fs.copyFileSync(path.join(from, f), c); map.set(path.join(root, f), c); }
   console.log(`borrowed from ${from}: ${map.size} files`);
   return map;
 }
@@ -59,7 +59,7 @@ const EXT = ["", ".ts", ".tsx", ".json", "/index.ts"];
 /** Build it and serve it. Returns its address and a close(). */
 export async function openBench(port = 0) {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "storybench-"));
-  const shim = path.join(here, "shims.tsx"), theirs = borrowed();
+  const shim = path.join(here, "shims.tsx"), theirs = borrowed(out);
   await esbuild().build({
     entryPoints: [path.join(here, "main.tsx")], bundle: true, splitting: true, format: "esm", outdir: out, logLevel: "error", jsx: "automatic", target: "es2022",
     tsconfig: path.join(root, "tsconfig.json"), nodePaths: [path.join(root, "node_modules")], define: { "process.env.NODE_ENV": '"development"' },
