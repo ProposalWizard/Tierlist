@@ -26,9 +26,9 @@ const files = [];
 for (const o of list.filter((x) => !only || only.some((n) => (n.endsWith("*") ? x.name.startsWith(n.slice(0, -1)) : n === x.name)))) for (const size of String(arg.size ?? "390x844").split(",")) {
   const [w, h] = size.split("x").map((v) => Math.round(Number(v) * k));
   for (const s of o.shots?.length ? o.shots.filter((x) => x.pos && (!shots || shots.includes(x.name))) : [{ name: "wide" }]) {
-    const r = peek({ set: o.set, mood: o.mood, options: o.options, t: Number(arg.t ?? 1.2), w, h, shot: s.pos ? s : undefined, people: (o.cast ?? []).map((c) => ({ mark: Array.isArray(c.mark) ? undefined : c.mark, at: Array.isArray(c.mark) ? c.mark : undefined, sit: c.clip?.startsWith("sit"), top: TOPS[c.id]?.[0], hair: TOPS[c.id]?.[1] })) });
+    const r = peek({ set: o.set, mood: o.mood, options: o.options, t: Number(arg.t ?? 1.2), w, h, shot: s.pos ? s : undefined, on: s.face ? (o.cast ?? []).findIndex((c) => c.id === s.face) : undefined, people: (o.cast ?? []).map((c) => ({ mark: Array.isArray(c.mark) ? undefined : c.mark, at: Array.isArray(c.mark) ? c.mark : undefined, sit: c.clip?.startsWith("sit"), top: TOPS[c.id]?.[0], hair: TOPS[c.id]?.[1] })) });
     const f = `${out}-${o.name}-${s.name ?? "shot"}-${size}`; fs.writeFileSync(`${f}.ppm`, Buffer.concat([Buffer.from(`P6 ${r.w} ${r.h} 255\n`), r.rgb])); files.push(f);
-    console.log(`${o.name} ${s.name ?? ""} ${size}: ${r.draws} draws, ${r.tris} triangles, ${r.ms} ms`);
+    console.log(`${o.name} ${s.name ?? ""} ${size}: ${r.draws} draws, ${r.tris} triangles, ${r.ms} ms; ${r.note}`);
   }
 }
 execFileSync("python3", ["-c", "import sys\nfrom PIL import Image\nimport os\nfor f in sys.argv[1:]:\n  Image.open(f+'.ppm').save(f+'.png'); os.remove(f+'.ppm')", ...files]);
