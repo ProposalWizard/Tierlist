@@ -26,7 +26,7 @@ export const AREAS_OF: Record<QueryName, readonly Area[]> = {
   "notes.for": ["notes", "videos"],
   "out.find": ["results"],
   "videos.doing": ["videos", "files", "notes", "posts", "results"],
-  find: ["videos", "swipes", "docs", "partners"],
+  find: ["videos", "swipes", "docs", "partners", "boards"],
   "hooks.list": ["settings"],
   "id.find": ["videos", "notes", "files", "posts", "docs"],
   "library.list": ["videos", "files", "notes"],
