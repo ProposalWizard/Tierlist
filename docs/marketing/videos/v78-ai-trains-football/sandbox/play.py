@@ -9,11 +9,13 @@ TEMP = .5       # match day: mostly their best idea, the same for both sides
 KEYS = ('goal', 'shot', 'passed', 'won', 'pass_len')
 
 
-def play(a, b, games=200, seed=0, temp=TEMP, film=False, decide=False, swap=False, steps=0):
-    """Team A is always first in what comes back, also when they swap ends. Returns (numbers, final scores, films)."""
+def play(a, b, games=200, seed=0, temp=TEMP, film=False, decide=False, swap=False, steps=0, first=None):
+    """Team A is always first in what comes back, also when they swap ends. first: who starts with the ball (0 team A, 1 team B, None a toss for every match).
+    Returns (numbers, final scores, films)."""
     A, da = load_team(a); B, db = load_team(b); torch.manual_seed(seed); n = games
     ends = [B, A] if swap else [A, B]                       # who starts at the left end
     p = Pitch(n, seed); p.golden = decide
+    if first is not None: p.kickoff(np.ones(n, bool), np.full(n, 1 - first if swap else first))
     if film: p.frames = []; p._film()
     st = {k: np.zeros(2) for k in KEYS}; poss = np.zeros(2); near = 0; gap = np.zeros(2); ev = [[] for _ in range(n)]
     gd = dict(near=np.zeros(2), far=np.zeros(2), assisted=np.zeros(2), own=np.zeros(2)); lastpass = np.full((n, 3), -9.)   # step, from, to
