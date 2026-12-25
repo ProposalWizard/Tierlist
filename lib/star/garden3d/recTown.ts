@@ -43,7 +43,7 @@ function backs(b: TownBags, put: Put, n: number, seed: number, o: { lit?: number
       b.slate.quad([x, H - 0.05, 0.3], [x + W, H - 0.05, 0.3], [x + W, H + R, -D / 2], [x, H + R, -D / 2], sl, { metre: SLATE, shade: [0.86, 1.04] });
       // the chimney on the party wall, its pots
       const cx = x + (flip ? 0 : W);
-      if (i % 2 === 0 || o.far) { b.brick.box(0.66, 1.7, 1.2, cx, H + R + 0.35, -D / 2 + 0.5, tone(br, -0.14), { metre: BRICK }); if (!o.far) for (const q of [-0.32, 0.12]) b.paint.cyl(0.11, 0.14, 0.44, cx, H + R + 1.4, -D / 2 + 0.5 + q, q > 0 ? "#b1654a" : "#c0a986", 6); }
+      if (i % 2 === 0 || o.far) { b.brick.box(0.66, 1.7, 1.2, cx, H + R + 0.35, -D / 2 + 0.5, tone(br, -0.14), { metre: BRICK }); if (!o.far) for (const q of [-0.32, 0.12]) b.paint.rod([cx, H + R + 1.18, -D / 2 + 0.5 + q], [cx, H + R + 1.62, -D / 2 + 0.5 + q], 0.125, q > 0 ? "#b1654a" : "#c0a986", 5); }
       const win = (n2: CellName, wx: number, wy: number, w: number, h: number, z: number, sill = true) => { const lit = n2.startsWith("lit") || n2 === "bathLit" || n2 === "doorLit" || n2 === "kitchen"; b.paint.panel(w, h, wx, wy, z + 0.03, lit ? "#ffffff" : "#d8dcda", { cell: cell(n2), lit: lit ? LIT.window : 0 }); if (sill && !o.far) b.paint.quad([wx - w / 2 - 0.08, wy - h / 2 - 0.12, z + 0.1], [wx + w / 2 + 0.08, wy - h / 2 - 0.12, z + 0.1], [wx + w / 2 + 0.08, wy - h / 2, z + 0.1], [wx - w / 2 - 0.08, wy - h / 2, z + 0.1], "#b9b1a3", {}); };
       const pick = (): CellName => { const q = r(), l = o.lit ?? 0.2; return q < l * 0.45 ? "lit0" : q < l * 0.75 ? "lit1" : q < l ? "lit2" : (["dark0", "dark1", "dark2"] as CellName[])[Math.floor(r() * 3)]; };
       // the wing, on the side away from the chimney: half the width, a slope of its own

@@ -161,7 +161,6 @@ export function zoneMap(level: number, S = 1024): Bytes {
   layer(1, (g) => {
     for (const [x, z, rx, rz, k] of [[-31.4, -1.1, 1.75, 0.95, 0.9], [-28.6, -4.7, 1.1, 0.6, 0.86], [-34.0, -4.4, 0.9, 0.55, 0.85], [-26.2, 0.9, 1.3, 0.8, 0.86], [-32.9, 1.6, 0.9, 0.5, 0.82], [-37.3, -1.3, 0.8, 0.5, 0.8], [-22, -1.4, 1.0, 0.5, 0.8]] as number[][]) { patch(g, X(x), Z(z), rx * M, rz * M, k, 0.34, 0); patch(g, X(x + rx * 0.6), Z(z + rz * 0.4), rx * 0.6 * M, rz * 0.6 * M, 0.62, 0.3); }
     if (level >= 4) for (const [t, r] of [[0.105, 14.6], [0.13, 15.8], [0.16, 14.2], [0.185, 15.4], [0.215, 16], [0.25, 14.5], [0.07, 15.6]]) { const q = trackPoint(1 - t, r); patch(g, X(q[0]), Z(q[1]), 1.5 * M, 0.55 * M, 0.84, 0.3, 0.5); }
-    if (level >= 5) for (const [x, z, rx, rz] of [[-51.6, -5.2, 1.5, 0.95], [-52.6, -9.3, 1.5, 0.8], [-50.2, -11.6, 0.9, 0.5]]) { patch(g, X(x), Z(z), rx * M, rz * M, 0.9, 0.34, 0); patch(g, X(x + rx * 0.6), Z(z - rz * 0.4), rx * 0.6 * M, rz * 0.6 * M, 0.66, 0.3); }
   });
   layer(2, (g) => { soft(g, [YARD[0] - 0.4, YARD[1] + 0.2, BARN.z1 - 0.4, YARD[3] + 0.5]); });
   layer(3, (g) => {
@@ -174,7 +173,9 @@ export function zoneMap(level: number, S = 1024): Bytes {
 /** What the puddles hold: the grey sky, and roofs and trees all round. */
 export function puddleSky(L: RecLook): HTMLCanvasElement {
   const lift = (h: string, k: number) => mixHex(h, "#ffffff", k), dark = mixHex(L.sky.dark, "#24331f", 0.7), hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(",");
-  return panorama([[0, L.sky.low], [0.3, lift(L.sky.low, 0.08)], [0.62, L.sky.mid], [1, L.sky.top]], (g, X, Y) => {
+  // `pool`: the blue the water holds at an hour when the sky low down is all gold (you look at it low down: it was cream paper)
+  const pool = L.sky.pool;
+  return panorama(pool ? [[0, L.sky.low], [0.12, mixHex(L.sky.low, pool, 0.6)], [0.24, pool], [1, L.sky.top]] : [[0, L.sky.low], [0.3, lift(L.sky.low, 0.08)], [0.62, L.sky.mid], [1, L.sky.top]], (g, X, Y) => {
     const r = rand(4);
     // the same kind of cloud as overhead, lit along its top: water with nothing in it is a flat pale patch
     const N = noiseCanvas(128, 5).getContext("2d")!.getImageData(0, 0, 128, 128).data, at = (x: number, y: number, c: number) => { const fx = Math.floor(x), fy = Math.floor(y), tx = x - fx, ty = y - fy, q = (i: number, j: number) => N[((((j % 128) + 128) % 128) * 128 + (((i % 128) + 128) % 128)) * 4 + c] / 255; return (q(fx, fy) * (1 - tx) + q(fx + 1, fy) * tx) * (1 - ty) + (q(fx, fy + 1) * (1 - tx) + q(fx + 1, fy + 1) * tx) * ty; };

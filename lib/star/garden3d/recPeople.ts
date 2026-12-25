@@ -20,16 +20,19 @@ export interface RecPeople { roots: any[]; /** Somebody the garden put here itse
  * right arm goes round the outside of it and the hand comes in under it. Run each frame, after the clips.
  */
 export function recCarry(T: any, p: Person3D, ball: any): () => void {
-  const at = new T.Vector3(), wrist = new T.Vector3(), pole = new T.Vector3(), along = new T.Vector3(), palm = new T.Vector3(), b = p.bones, h = p.hand.R;
+  const at = new T.Vector3(), wrist = new T.Vector3(), pole = new T.Vector3(), along = new T.Vector3(), palm = new T.Vector3(), free = new T.Vector3(), b = p.bones, h = p.hand.R;
   const axes = { along: h.along, palm: h.palm, side: new T.Vector3().crossVectors(h.along, h.palm).normalize() };
   p.root.add(ball);
   return () => {
     p.root.updateMatrixWorld(true); const q = p.root.quaternion;
-    b.Hips.getWorldPosition(at); p.root.worldToLocal(at); at.x -= 0.292; at.y += 0.115; at.z += 0.02; ball.position.copy(at);
-    p.root.localToWorld(at); wrist.set(-0.146, -0.05, 0.055).applyQuaternion(q).add(at); pole.set(-1, 0.1, -0.75).applyQuaternion(q).normalize();
+    b.Hips.getWorldPosition(at); p.root.worldToLocal(at); const at0 = at.y; at.x -= 0.292; at.y += 0.115; at.z += 0.02; ball.position.copy(at);
+    p.root.localToWorld(at); wrist.set(-0.142, -0.036, 0.027).applyQuaternion(q).add(at); pole.set(-1, 0.1, -0.75).applyQuaternion(q).normalize();
     solveArm(T, b.RightArm, b.RightForeArm, b.RightHand, wrist, pole, 1);
-    along.set(0.62, -0.62, 0.22).applyQuaternion(q).normalize(); palm.set(0.85, 0.5, -0.1).applyQuaternion(q).normalize();
+    along.set(0.779, -0.615, 0.123).applyQuaternion(q).normalize(); palm.set(0.62, 0.72, -0.3).applyQuaternion(q).normalize();
     setBoneWorldQuat(T, b.RightHand, handWorldQuat(T, axes, along, palm));
+    // with a ball under one arm the other swings low, by the hip: the run's own swing brought the hand up to his chin
+    b.LeftHand.getWorldPosition(free); p.root.worldToLocal(free); const top = at0 + 0.02, k = Math.max(0, Math.min(1, (free.y - top) / 0.12));
+    if (k > 0) { free.y = top + (free.y - top) * 0.28; free.x = Math.max(free.x, 0.27); free.z = Math.min(free.z, 0.24); p.root.localToWorld(free); pole.set(0.55, -0.1, -1).applyQuaternion(q).normalize(); solveArm(T, b.LeftArm, b.LeftForeArm, b.LeftHand, free, pole, k * k * (3 - 2 * k)); }
   };
 }
 
@@ -70,7 +73,7 @@ export function recPeople(T: any, c: RecPeopleKit, P: PaintBag): RecPeople {
   // the lighter man from a distance, all of him when you walk up (recThin.ts)
   const looks: { root: any; mesh: any; full: any; far: any }[] = [];
   const lighten = (root: any, hoodie: boolean, outline?: any) => {
-    root.updateMatrixWorld(true); root.traverse((x: any) => { if (!x.isSkinnedMesh || x === outline) return; const q = c.low ? null : layers(x.geometry, hoodie), far = thinSkin(T, x, (/cloth/i.test(x.name) ? 0.12 : 0.07) * (c.low ? 2 : 1), q?.keep, q?.hidden); if (far) { looks.push({ root, mesh: x, full: x.geometry, far }); x.geometry = far; } });
+    root.updateMatrixWorld(true); root.traverse((x: any) => { if (!x.isSkinnedMesh || x === outline) return; const q = c.low ? null : layers(x.geometry, hoodie), far = thinSkin(T, x, (/cloth/i.test(x.name) ? 0.14 : 0.09) * (c.low ? 2 : 1), q?.keep, q?.hidden); if (far) { looks.push({ root, mesh: x, full: x.geometry, far }); x.geometry = far; } });
   };
   const make = (who: string, skin: string, hair: string, kind: any, colours: any) => {
     const m: Person3D = makePerson3d(T, c.SK, c.charG, c.animG, { outline: c.outline, castShadow: false, who });

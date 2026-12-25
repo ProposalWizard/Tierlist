@@ -39,8 +39,8 @@ export function recThings(b: ThingBags, L: RecLook, kit: { shirt: string; trim: 
   boot(P, -2.0, 0, 9.02, 1.9, 0, "#d8d8d4", kit.shirt, true); boot(P, -2.12, 0, 9.24, 1.55, 0, "#d8d8d4", kit.shirt, true); blob(-2.06, 9.13, 0.42, 0.5, 0.5);
   boot(P, 0.94, 0.045, 11.9, 0.75, 1.45, "#d8d8d4", kit.shirt); blob(0.94, 11.9, 0.4, 0.3, 0.55);
   // ── the ball, where it rolled to: the edge of the big puddle ──
-  const q = SPOTS.ball; P.add(footballGeo(P.T, 16, 11), "#ffffff", { at: [q.x, 0.108, q.z], rot: [0.5, 0.7, 0.3] }, { cell: true }); blob(q.x, q.z, 0.4, 0.36, 0.8);
-  for (const [x, z, a] of [[-5.55, 10.1, 1.1], [-4.7, 11.5, 2.2]] as [number, number, number][]) { P.add(footballGeo(P.T, 12, 8), "#ffffff", { at: [x, 0.1, z], rot: [a, a * 2, 0] }, { cell: true }); blob(x, z, 0.36, 0.34, 0.7); }
+  const q = SPOTS.ball; P.add(footballGeo(P.T, 14, 9), "#ffffff", { at: [q.x, 0.108, q.z], rot: [0.5, 0.7, 0.3] }, { cell: true }); blob(q.x, q.z, 0.4, 0.36, 0.8);
+  for (const [x, z, a] of [[-5.55, 10.1, 1.1], [-4.7, 11.5, 2.2]] as [number, number, number][]) { P.add(footballGeo(P.T, 10, 7), "#ffffff", { at: [x, 0.1, z], rot: [a, a * 2, 0] }, { cell: true }); blob(x, z, 0.36, 0.34, 0.7); }
   // cones, where he had them
   for (const [x, z] of [[-3.75, 9.75], [-3.3, 10.5], [-3.65, 11.35], [-2.75, 11.9]] as [number, number][]) { P.add(new P.T.CylinderGeometry(0.03, 0.115, 0.2, 8, 1, true), "#e0632a", { at: [x, 0.1, z] }, { shade: [0.7, 1.05] }); P.box(0.25, 0.018, 0.25, x, 0.009, z, "#c9541f"); blob(x, z, 0.36, 0.36, 0.5); }
   // ── the vegetable bed: sleepers, wet earth, canes with beans up them ──
@@ -154,7 +154,7 @@ export function barrow(P: PaintBag, x: number, z: number, yaw: number) {
 export function bike(P: PaintBag, x: number, z: number, yaw: number, color: string) {
   P.in({ at: [x, 0, z], rot: [0, yaw, 0.16] }, () => {
     const R = 0.29, A = 0.5, m = "#a9adad";
-    for (const s of [-1, 1]) { P.add(new P.T.TorusGeometry(R, 0.024, 5, 18), "#1b1c1e", { at: [0, R + 0.024, s * A], rot: [0, Math.PI / 2, 0] }); P.add(new P.T.TorusGeometry(R - 0.03, 0.01, 3, 16), m, { at: [0, R + 0.024, s * A], rot: [0, Math.PI / 2, 0] }); for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI; P.rod([0, R + 0.024 + Math.sin(a) * (R - 0.03), s * A + Math.cos(a) * (R - 0.03)], [0, R + 0.024 - Math.sin(a) * (R - 0.03), s * A - Math.cos(a) * (R - 0.03)], 0.0028, "#8d9292", 3); } P.cyl(0.022, 0.022, 0.09, 0, R + 0.024, s * A, m, 7, { rot: [0, 0, Math.PI / 2] }); }
+    for (const s of [-1, 1]) { P.add(new P.T.TorusGeometry(R, 0.024, 3, 14), "#1b1c1e", { at: [0, R + 0.024, s * A], rot: [0, Math.PI / 2, 0] }); P.add(new P.T.TorusGeometry(R - 0.03, 0.01, 3, 10), m, { at: [0, R + 0.024, s * A], rot: [0, Math.PI / 2, 0] }); for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI; P.rod([0, R + 0.024 + Math.sin(a) * (R - 0.03), s * A + Math.cos(a) * (R - 0.03)], [0, R + 0.024 - Math.sin(a) * (R - 0.03), s * A - Math.cos(a) * (R - 0.03)], 0.0028, "#8d9292", 3); } P.cyl(0.022, 0.022, 0.09, 0, R + 0.024, s * A, m, 7, { rot: [0, 0, Math.PI / 2] }); }
     const bb: P3 = [0, 0.29, -0.06], st: P3 = [0, 0.66, -0.2], hd: P3 = [0, 0.7, 0.3], rear: P3 = [0, R + 0.024, -A], t = 0.017;
     P.rod(bb, st, t, color); P.rod(st, hd, t, color); P.rod(bb, [0, 0.62, 0.32], t + 0.003, color); for (const s of [-0.045, 0.045]) { P.rod([s * 0.4, 0.29, -0.08], [s, rear[1], rear[2]], 0.01, color, 5); P.rod([s * 0.3, 0.6, -0.19], [s, rear[1], rear[2]], 0.009, color, 5); P.rod([s, 0.58, 0.34], [s, R + 0.024, A], 0.013, m, 5); }
     P.rod([0, 0.56, 0.34], [0, 0.86, 0.27], 0.017, "#2a2c2e"); for (const [p, q] of [[[-0.29, 0.93, 0.17], [-0.12, 0.88, 0.27]], [[-0.12, 0.88, 0.27], [0.12, 0.88, 0.27]], [[0.12, 0.88, 0.27], [0.29, 0.93, 0.17]]] as [P3, P3][]) P.rod(p, q, 0.012, "#2a2c2e", 5); for (const s of [-1, 1]) P.rod([s * 0.24, 0.915, 0.195], [s * 0.31, 0.935, 0.155], 0.019, "#17181a", 6);
@@ -174,7 +174,7 @@ export function shrub(g: Bag, n: GrowName, x: number, y: number, z: number, w: n
   for (let i = 0; i < (crossed ? 2 : 1); i++) { const a = yaw + i * 1.45, c = (Math.cos(a) * w) / 2, s = (Math.sin(a) * w) / 2; g.quad([x - c, y, z + s], [x + c, y, z - s], [x + c, y + h, z - s], [x - c, y + h, z + s], tint, { cell: grow(n), shade: [0.55, 1.05] }); }
 }
 function greens(b: ThingBags, L: RecLook, low: boolean) {
-  const G = b.green, r = rand(41), T3: GrowName[] = ["tuft0", "tuft1", "tuft2"], less = low ? 0.55 : 1, jit = (k: number) => (r() - 0.5) * k;
+  const G = b.green, r = rand(41), T3: GrowName[] = ["tuft0", "tuft1", "tuft2"], less = low ? 0.55 : 0.86, jit = (k: number) => (r() - 0.5) * k;
   const tint = () => tone(mixHex("#ffffff", L.grass.base, 0.08 + r() * 0.16), -r() * 0.1);
   // the grass standing up along every path's edge, never in a row
   const edge = (x0: number, z0: number, x1: number, z1: number, every: number, size = 1) => { const len = Math.hypot(x1 - x0, z1 - z0), n = Math.round((len / every) * less), nx = -(z1 - z0) / len, nz = (x1 - x0) / len; for (let i = 0; i < n; i++) { const t = (i + r()) / n, off = jit(0.34), h = (0.1 + r() * r() * 0.3) * size; shrub(G, T3[Math.floor(r() * 3)], x0 + (x1 - x0) * t + nx * off, -0.01, z0 + (z1 - z0) * t + nz * off, h * (0.8 + r() * 0.5), h, r() * 3, tint()); } };

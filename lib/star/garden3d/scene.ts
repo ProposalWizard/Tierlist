@@ -748,7 +748,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
     for (const [x, z, h] of [[-GATE - 0.3, B, 2.3], [GATE + 0.3, B, 2.3], [-B, -B, 2.1], [B, -B, 2.1], [-B, B, 2.1], [B, B, 2.1]]) {
       bound.box(0.7, h, 0.7, brickM, x, h / 2, z);
       bound.box(0.86, 0.14, 0.86, copeM, x, h + 0.07, z);
-      bound.put(new THREE.SphereGeometry(0.2, 14, 10), copeM, x, h + 0.34, z);
+      bound.put(new THREE.SphereGeometry(0.2, 9, 6), copeM, x, h + 0.34, z);
     }
   } else if (data.tier >= 1) {
     const hedgeT = canvasTex(hedgeCanvas());
@@ -909,7 +909,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   const planterM = mat("#e9e1d2", { roughness: 0.7 });
   for (const dz of [-2.4, 2.4]) {
     clipped.box(0.7, 0.6, 0.7, planterM, CABINET.x + 1.0, 0.3, CABINET.z + dz);
-    clipped.put(new THREE.IcosahedronGeometry(0.48, 2), boxHedgeM, CABINET.x + 1.0, 1.05, CABINET.z + dz);
+    clipped.put(new THREE.SphereGeometry(0.48, 12, 8), boxHedgeM, CABINET.x + 1.0, 1.05, CABINET.z + dz);
     clipped.box(0.07, 0.3, 0.07, mat("#5a3b25"), CABINET.x + 1.0, 0.7, CABINET.z + dz);
     CIRCLES.push([CABINET.x + 1.0, CABINET.z + dz, 0.45]);
   }
@@ -1060,7 +1060,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
     sb.box(0.56, 0.56, 0.56, greenM, px, 0.28, pz);
     sb.box(0.62, 0.05, 0.62, goldM, px, 0.58, pz);
     sb.box(0.05, 0.7, 0.05, mat("#5a3b25"), px, 0.95, pz);
-    sb.put(new THREE.IcosahedronGeometry(0.42, 2), boxHedgeM, px, 1.55, pz);
+    sb.put(new THREE.SphereGeometry(0.42, 12, 8), boxHedgeM, px, 1.55, pz);
   }
   sb.done();
   // a glow on the forecourt from the door
@@ -1207,7 +1207,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
       if (px < CASINO.x0 - 0.2 || px > CASINO.x1 + 0.2) continue;
       cb2.box(0.6, 0.6, 0.6, blackM, px, 0.3, F + 0.6);
       cb2.box(0.66, 0.05, 0.66, gold2M, px, 0.62, F + 0.6);
-      cb2.put(new THREE.IcosahedronGeometry(0.45, 2), boxHedgeM, px, 1.1, F + 0.6);
+      cb2.put(new THREE.SphereGeometry(0.45, 12, 8), boxHedgeM, px, 1.1, F + 0.6);
       CIRCLES.push([px, F + 0.6, 0.4]);
     }
     cb2.done();
@@ -1329,7 +1329,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
     for (let k = 0; k < 4; k++) cone(x1 - 1.4, z1 - 1.0 - k * 0.9);
     // balls waiting by the box
     const tBallM = mat("#f6f6f6", { roughness: 0.5 });
-    for (const [bx, bz] of [[mx - 0.6, z0 + ins + 3.4], [mx + 0.4, z0 + ins + 3.7], [mx + 1.2, z0 + ins + 3.3]]) pb.put(new THREE.IcosahedronGeometry(0.11, 2), tBallM, bx, 0.11, bz);
+    for (const [bx, bz] of [[mx - 0.6, z0 + ins + 3.4], [mx + 0.4, z0 + ins + 3.7], [mx + 1.2, z0 + ins + 3.3]]) pb.put(new THREE.SphereGeometry(0.11, 9, 6), tBallM, bx, 0.11, bz);
     // the fence: green posts, two rails, a see-through mesh; a gap for the gate
     const fenceGreen = mat("#1f4d2c", { roughness: 0.6, metalness: 0.3 });
     const meshM = new THREE.MeshStandardMaterial({ color: "#1d3b25", transparent: true, opacity: 0.32, roughness: 0.9, side: THREE.DoubleSide, depthWrite: false });

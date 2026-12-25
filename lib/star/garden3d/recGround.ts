@@ -174,7 +174,7 @@ export function recGround(T: any, L: RecLook, low: boolean, lamps: number, level
   const mesh = new T.Mesh(flat(level < 2 ? [[-115, 115, -115, 115]] : [[W0, 115, -115, Z[1]], [W0, 115, zz1, 115], [W0, Z[0], Z[1], zz1], [zx1, 115, Z[1], zz1]]), make(u)); mesh.receiveShadow = true; mesh.name = "rec-ground";
   if (level >= 2) {
     // the new areas: a map of their own; its setts are the flagstones at under half the size, its fourth ground is sand
-    const v = { ...u, tM: { value: bytes(zoneMap(level, low ? 512 : 1024), {}) }, uRect: { value: new T.Vector4(Z[0], Z[1], 1 / Z[2], 1 / Z[3]) }, uSc: { value: new T.Vector4(0.46, 0.34, 1 / 1.75, 0.5) }, tD: { value: pic(mudTile(21, level >= 4 ? "#b5854e" : "#a98a5e")) }, uMow: { value: level >= 3 ? FIELD[1] : 0 } };
+    const v = { ...u, tM: { value: bytes(zoneMap(level, low ? 512 : 1024), {}) }, uRect: { value: new T.Vector4(Z[0], Z[1], 1 / Z[2], 1 / Z[3]) }, uSc: { value: new T.Vector4(0.46, 0.34, 1 / 1.75, 0.5) }, tD: { value: pic(mudTile(21, level >= 4 ? "#d29a58" : "#a98a5e")) }, uMow: { value: level >= 3 ? FIELD[1] : 0 } };
     const zone = new T.Mesh(flat([[Z[0], zx1, Z[1], zz1]]), make(v)); zone.receiveShadow = true; zone.name = "rec-ground-west"; mesh.add(zone);
   }
   return {
@@ -197,7 +197,7 @@ export function recGround(T: any, L: RecLook, low: boolean, lamps: number, level
           sh.fragmentShader = `varying vec3 vMirror;\nuniform sampler2D rtM, rtN, rtC;\nuniform vec4 ruRect, ruSc;\nuniform float ruRn;\n${sh.fragmentShader}`.replace("#include <opaque_fragment>", MIRROR_FRAG);
         };
         mat.customProgramCacheKey = () => `${key}-rec-mirror`;
-        const m = new T.SkinnedMesh(thinSkin(T, x, 0.065) ?? x.geometry, mat); m.name = "rec-mirror"; m.renderOrder = -4 + out.length * 0.1; m.frustumCulled = false; m.castShadow = m.receiveShadow = false;
+        const m = new T.SkinnedMesh(thinSkin(T, x, 0.05) ?? x.geometry, mat); m.name = "rec-mirror"; m.renderOrder = -4 + out.length * 0.1; m.frustumCulled = false; m.castShadow = m.receiveShadow = false;
         m.position.copy(x.position); m.quaternion.copy(x.quaternion); m.scale.copy(x.scale); x.parent.add(m); m.bind(x.skeleton, x.bindMatrix); out.push(m);
       }
       return out;

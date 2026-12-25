@@ -22,7 +22,7 @@ export const PLACE_START: Record<number, { x: number; z: number; yaw: number }> 
   2: { x: -30.9, z: 1.9, yaw: Math.PI + 0.1 },
   3: { x: -48.6, z: -1.8, yaw: Math.atan2(-16, -11.5) },
   4: { x: -49.0, z: -1.8, yaw: Math.atan2(-15, -21) },
-  5: { x: -50.6, z: -1.2, yaw: Math.PI + 0.1 },
+  5: { x: -50.2, z: 13.4, yaw: Math.PI + 0.07 },
 };
 export interface PlaceBags { paint: PaintBag; soft: PaintBag; green: Bag; marks: Decals; town: { brick: Bag; slate: Bag; paint: PaintBag } }
 export interface Place { movers: any[]; update(t: number, dt: number, seen: (x: number, y: number, z: number, r: number) => boolean, you: { x: number; z: number } | null): void; dispose(): void }
@@ -36,7 +36,7 @@ function country(P: PaintBag, L: RecLook, level: number) {
     const c = mixHex(tone(j ? pal[Math.abs(Math.floor(i / (2 + (j % 2)) + j * 1.7)) % pal.length] : base, 0.05), haze, 0.05 + 0.11 * j);
     P.quad(at(i + 1, j), at(i, j), at(i, j + 1), at(i + 1, j + 1), c);
   }
-  for (let k = 0; k < 46; k++) { const j = 1 + Math.floor(r() * 4), i = Math.floor(r() * N), p = at(i, j), s = 1.6 + r() * 1.5; P.add(new P.T.IcosahedronGeometry(1, 1), mixHex(r() < 0.5 ? "#35562a" : "#47692f", haze, 0.08 + 0.1 * j), { at: [p[0] + (r() - 0.5) * 5, p[1] + s * 0.7, p[2] + (r() - 0.5) * 5], scale: [s * 1.25, s, s * 1.2] }, { shade: [0.6, 1.1] }); }
+  for (let k = 0; k < 46; k++) { const j = 1 + Math.floor(r() * 4), i = Math.floor(r() * N), p = at(i, j), s = 1.6 + r() * 1.5; P.add(new P.T.IcosahedronGeometry(1, 1), mixHex(r() < 0.5 ? "#35562a" : "#47692f", haze, 0.08 + 0.1 * j), { at: [p[0] + (r() - 0.5) * 5, p[1] + s * 0.3, p[2] + (r() - 0.5) * 5], scale: [s * 1.35, s * 0.85, s * 1.25] }, { shade: [0.6, 1.1] }); }
 }
 
 /** Leaves along a clipped hedge, so its top is not a ruled line. */
@@ -86,7 +86,7 @@ function racer(T: any, coat: string, o: { pony?: boolean } = {}): (add: LimbAdd)
 
 /** Somebody in the stand: a coat and a head. Seen from thirty metres, never walked up to. */
 function sitter(P: PaintBag, x: number, y: number, z: number, coat: string, hair: string, r: () => number) {
-  P.add(new P.T.CylinderGeometry(0.13, 0.2, 0.62, 6, 1, true), coat, { at: [x, y + 0.31, z] }, { shade: [0.6, 1.05] }); P.add(new P.T.SphereGeometry(0.115, 6, 4), "#c79475", { at: [x, y + 0.75, z + 0.01] }); P.add(new P.T.SphereGeometry(0.125, 6, 3, 0, Math.PI * 2, 0, 1.5), hair, { at: [x, y + 0.775, z - 0.015] });
+  P.add(new P.T.CylinderGeometry(0.17, 0.19, 0.6, 6, 1, true), coat, { at: [x, y + 0.31, z] }, { shade: [0.6, 1.05] }); P.add(new P.T.SphereGeometry(0.115, 6, 4), "#c79475", { at: [x, y + 0.75, z + 0.01] }); P.add(new P.T.SphereGeometry(0.125, 6, 3, 0, Math.PI * 2, 0, 1.5), hair, { at: [x, y + 0.775, z - 0.015] });
   if (r() < 0.22) P.rod([x + 0.14, y + 0.5, z], [x + 0.22, y + 1.02, z + 0.05], 0.045, coat, 4); // an arm up
 }
 
@@ -174,24 +174,24 @@ export function recPlace(T: any, kit: any, level: number, L: RecLook, c: { shirt
     const spot = (i: number): [number, number] => [-57.5 - i * 1.7 - (i % 2) * 0.4, -19.3 + (i % 3) * 0.3];
     runs.push((t, _d, seen) => { if ((rail.mesh.visible = seen(-63, 1, -19, 8))) for (let i = 0; i < rail.count; i++) { const [x, z] = spot(i); rail.set(i, { x, z, yaw: Math.sin(t * 0.5 + i) * 0.3, gone: 0, go: 0 }, 1); } });
     // five of them, coming round (gone for good once you are out on the field and look away, so nobody rides through you)
-    const field = put(new Limbs(T, kit, racer(T, "#6e3f22"), low ? 3 : 5, [c.shirt, gold, "#2f6fc4", "#f4efe2", "#3f9a4a"], { lean: 0, bob: 0.09 })), lap = 2 * (TRACK.cE - TRACK.cW) + 2 * Math.PI * 15; let s = 0.985 * lap, left = false; const off = [[0, 0.9], [2.4, -0.6], [3.1, 1.1], [5.2, 0.2], [7.6, -0.9]];
-    runs.push((_t, dt, seen, you) => { const m = trackPoint(1 - (s / lap) % 1, 15); if (you && you.x < E - 5 && !seen(m[0], 1, m[1], 8)) left = true; if (you && you.x > E) left = false; if (!(field.mesh.visible = !left)) return; s += dt * 11.5; for (let i = 0; i < field.count; i++) { const g = s - off[i][0], k = (((1 - g / lap) % 1) + 1) % 1, a = trackPoint(k, 15 + off[i][1]), q = trackPoint((k - 0.002 + 1) % 1, 15 + off[i][1]); field.set(i, { x: a[0], z: a[1], yaw: Math.atan2(q[0] - a[0], q[1] - a[1]), gone: g + i * 1.3, go: 1 }, 5.2); } });
+    const field = put(new Limbs(T, kit, racer(T, "#6e3f22"), low ? 3 : 5, [c.shirt, gold, "#2f6fc4", "#f4efe2", "#3f9a4a"], { lean: 0, bob: 0.09 })), lap = 2 * (TRACK.cE - TRACK.cW) + 2 * Math.PI * 15; let s = 0.03 * lap, left = false; const off = [[0, 0.9], [2.4, -0.6], [3.1, 1.1], [5.2, 0.2], [7.6, -0.9]];
+    runs.push((_t, dt, seen, you) => { const m = trackPoint((s / lap) % 1, 15); if (you && you.x < E - 5 && !seen(m[0], 1, m[1], 8)) left = true; if (you && you.x > E) left = false; if (!(field.mesh.visible = !left)) return; s += dt * 11.5; for (let i = 0; i < field.count; i++) { const g = s - off[i][0], k = (((g / lap) % 1) + 1) % 1, a = trackPoint(k, 15 + off[i][1]), q = trackPoint((k + 0.002) % 1, 15 + off[i][1]); field.set(i, { x: a[0], z: a[1], yaw: Math.atan2(q[0] - a[0], q[1] - a[1]), gone: g + i * 1.3, go: 1 }, 5.2); } });
   }
 
   if (level >= 5) {
     // ── the balloon in the north-east corner of the field, outside the track: its cloth lit from inside, breathing with the burner ──
-    const bx = -52.6, bz = -17.6, cols = [c.shirt, mixHex(trim, "#fff3d8", 0.3), gold], hot = balloon(P, bx, 13.4, bz, 6.1, cols, 20, 13, L.fog.color, 0, true);
+    const bx = -52.6, bz = -17.6, cols = [c.shirt, mixHex(trim, "#fff3d8", 0.3), gold], hot = balloon(P, bx, 8.7, bz, 4.2, cols, 20, 13, L.fog.color, 0, true);
     P.box(0.5, 0.16, 0.5, bx, hot.top + 1.35, bz, "#c9ccd1"); for (const s of [-1, 1]) for (const q of [-1, 1]) P.rod([bx + s * 0.8, hot.top, bz + q * 0.8], [bx + s * 0.2, hot.top + 1.3, bz + q * 0.2], 0.025, "#c9ccd1", 4);
-    P.add(new T.ConeGeometry(0.2, 1.5, 7), "#ffd27a", { at: [bx, hot.top + 2.2, bz] }, { lit: LIT.flame }); blob(bx, bz, 5.2, 5.2, 0.8);
+    P.add(new T.ConeGeometry(0.2, 1.5, 7), "#ffa23e", { at: [bx, hot.top + 2.1, bz] }, { lit: LIT.flame }); blob(bx, bz, 5.2, 5.2, 0.8);
     for (const [x, z] of [[-48.6, -13.9], [-56.6, -14.4], [-48.4, -20.2], [-57, -20.3]]) { P.rod([bx + Math.sign(x - bx) * 0.8, 1.1, bz + Math.sign(z - bz) * 0.8], [x, 0.05, z], 0.015, "#e2d6b8", 3); P.rod([x, 0, z], [x + 0.05, 0.3, z], 0.03, "#5b3a22", 4); }
     // sandbags, a wicker step, a painted board
     for (let i = 0; i < 9; i++) { const a = i * 0.7 + 0.4; P.add(new T.SphereGeometry(0.2, 7, 5), "#b89a68", { at: [bx + Math.cos(a) * 1.75, 0.12, bz + Math.sin(a) * 1.75], scale: [1.15, 0.65, 0.9] }, { shade: [0.6, 1] }); } P.box(0.8, 0.28, 0.45, bx + 0.2, 0.14, bz + 1.45, "#7a5230");
     // more of them, up already
-    for (const [x, y, z, R, k, a] of [[-75, 29, -78, 5.2, 0.12, 0], [-33, 40, -92, 5.0, 0.2, 1], [-58, 50, -118, 5.0, 0.32, 2], [-96, 37, -66, 4.6, 0.18, 3], [-18, 27, -112, 4.8, 0.34, 4]]) balloon(b.town.paint, x, y, z, R, [["#e0512f", "#ffe0a0", "#2f6fa8"], ["#2f8f8a", "#fff0c8", "#e2a02c"], ["#c23a6a", "#ffd9a0", "#5a3a8a"], [c.shirt, "#ffe9b8", "#2f3a6a"], ["#7a4ab0", "#ffd070", "#e0512f"]][a], 12, 8, L.fog.color, k);
+    for (const [x, y, z, R, k, a] of [[-79, 20, -78, 4.6, 0.12, 0], [-40, 26, -92, 4.8, 0.2, 1], [-62, 32, -118, 5.0, 0.32, 2], [-96, 24, -66, 4.4, 0.18, 3], [-24, 24, -112, 4.8, 0.34, 4]]) balloon(b.town.paint, x, y, z, R, [["#e0512f", "#ffe0a0", "#2f6fa8"], ["#2f8f8a", "#fff0c8", "#e2a02c"], ["#c23a6a", "#ffd9a0", "#5a3a8a"], [c.shirt, "#ffe9b8", "#2f3a6a"], ["#7a4ab0", "#ffd070", "#e0512f"]][a], 12, 8, L.fog.color, k);
     // bulbs on wires: from the field gate along both sides to the balloon
     const line = (pts: [number, number][]) => { pts.forEach(([x, z]) => { P.rod([x, 0, z], [x, 3.1, z], 0.05, "#4a3424", 6); blob(x, z, 0.5, 0.5, 0.7); }); for (let i = 0; i + 1 < pts.length; i++) { const [ax, az] = pts[i], [ex, ez] = pts[i + 1], n = Math.round(Math.hypot(ex - ax, ez - az) / 0.62), at = (k: number): P3 => [ax + (ex - ax) * k, 3.02 - 1.9 * k * (1 - k), az + (ez - az) * k]; for (let q = 0; q < 8; q++) P.rod(at(q / 8), at((q + 1) / 8), 0.009, "#2a221c", 3); for (let q = 1; q < n; q++) { const p = at(q / n); P.add(new T.IcosahedronGeometry(0.062, 1), q % 4 === 0 ? "#ff9a5a" : "#ffe2a0", { at: [p[0], p[1] - 0.07, p[2]] }, { lit: LIT.bulb }); } } };
-    line([[-47.2, -5.4], [-47.3, -9.6], [-47.4, -13.8]]); line([[-55.6, -4.6], [-56.6, -9.2], [-57.6, -13.6]]);
-    for (const [x, z] of [[-48.4, -7.2], [-48.6, -10.4], [-54.6, -7.4], [-55, -10.8]]) { P.box(0.2, 0.3, 0.2, x, 0.17, z, "#ffdf9a", { lit: LIT.bulb }); P.box(0.25, 0.04, 0.25, x, 0.34, z, "#2b2724"); P.box(0.25, 0.04, 0.25, x, 0.02, z, "#2b2724"); }
+    line([[-47.3, 10.4], [-47.2, 5.6], [-47.2, 0.9], [-47.2, -5.4], [-47.3, -10], [-47.8, -14.8]]); line([[-60.4, 8.7], [-56.3, 3.6], [-55.8, -1.6], [-57.2, -6.4], [-58, -17.4]]);
+    for (const [x, z] of [[-48.4, -7.2], [-48.6, -10.4], [-54.6, -7.4], [-55, -10.8]]) { P.box(0.2, 0.3, 0.2, x, 0.17, z, "#ff9a30", { lit: LIT.bulb }); P.box(0.25, 0.04, 0.25, x, 0.34, z, "#2b2724"); P.box(0.25, 0.04, 0.25, x, 0.02, z, "#2b2724"); }
     const gl = new Glows(T, 12); for (const [x, y, z, s, k] of [[-48.4, 0.3, -7.2, 0.9, 0.4], [-48.6, 0.3, -10.4, 0.9, 0.4], [-54.6, 0.3, -7.4, 0.9, 0.4], [-55, 0.3, -10.8, 0.9, 0.4]] as number[][]) gl.add([x, y, z], s, "#ffb45a", k); const fl = gl.add([bx, hot.top + 2.1, bz], 3.2, "#ff9a3a", 0.7); gl.flush(); movers.push(gl.mesh); own.push(gl);
     // the ones going up next, and the one on the ropes
     const q = put(new Limbs(T, kit, passer(T, { hair: "#3a2418" }), low ? 3 : 6, [gold, "#2f7fc4", "#e2574a", "#e9e4d6", "#3f9a5a", "#b05a9a"], { lean: 0 })), qp = [[-51.1, -15.2, 3.3], [-50.4, -14.6, 3.6], [-54.4, -15.4, 2.7], [-49.9, -15.6, 4.2], [-55.2, -14.7, 2.4], [-54.7, -14.5, 2.5]];
