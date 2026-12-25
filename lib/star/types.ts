@@ -878,6 +878,8 @@ export interface CareerUnlocks {
   story?: boolean;
   /** The story's training day: the drills done so far (each one once). */
   trainingDay?: string[];
+  /** The week ("season:week") Home last announced something new: one a week (lib/star/homeQueue.ts, J6). */
+  newAt?: string;
 }
 
 export interface CareerState {

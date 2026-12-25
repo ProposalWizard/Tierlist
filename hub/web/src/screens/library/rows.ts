@@ -40,14 +40,6 @@ export function freshOf(r: Row, videos: readonly VideoCard[], as?: Kind): Fresh 
   const kind = r.pics ? "static" : (as ?? looksLike(r.look) ?? r.read.kind ?? "short"), nums = videos.filter((v) => v.kind === kind).map((v) => v.num), top = Math.max(0, ...nums), n = r.read.num;
   return { title: r.read.title, kind, num: n && !nums.includes(n) && n <= top + 40 ? n : null };
 }
-/** The version each row will become. Two files for one video follow each other, the lowest number in the names first. */
-export function numbers(rows: readonly Row[], videos: readonly VideoCard[], coming: (videoId: string) => number): Map<number, number> {
-  const out = new Map<number, number>(), at = new Map<string, number>();
-  for (const r of inTurn(rows)) { const have = r.to ? (at.get(r.to) ?? (videos.find((v) => v.id === r.to)?.latest?.n ?? 0) + coming(r.to)) : 0, n = Math.max(have + 1, r.read.version ?? 0); out.set(r.id, n); if (r.to) at.set(r.to, n); }
-  return out;
-}
-export const inTurn = (rows: readonly Row[]) => [...rows].sort((a, b) => (a.to && a.to === b.to ? (a.read.version ?? 99) - (b.read.version ?? 99) : 0));
-
 /** Everything worth knowing about a row before it goes up. `stop`: it can't go there at all. */
 export function tell(r: Row, v: VideoCard | null, already: (f: File) => number | null): { stop: string | null; lines: string[] } {
   if (!isFilm(r.look) && !isPicture(r.look)) return { stop: "This isn't a video or a picture.", lines: [] };

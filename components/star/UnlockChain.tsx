@@ -17,17 +17,20 @@ import { formatMoney, MONEY_SIGN } from "@/lib/star/money";
 import type { BeatText } from "@/lib/star/story";
 import { Burst, PressButton } from "./ui";
 import StylePicture from "./StylePicture";
+import StoryPerson, { useStoryPerson } from "./StoryPerson";
+import type { HeadshotLook } from "@/lib/star/headshot3d/look";
 import { ffTimeout } from "./ui/fastForward";
 /** Achievement names, to give each pop-up its own gold medal. */
 const ACH_LABELS = new Set(ACHIEVEMENTS.map(a => a.label));
 
 const GOLD = ["#fde047", "#fbbf24", "#ffffff"];
 
-function Sheet({ children, onClose, z = 85 }: { children: React.ReactNode; onClose?: () => void; z?: number }) {
+function Sheet({ children, onClose, z = 85, above }: { children: React.ReactNode; onClose?: () => void; z?: number; /** Someone standing behind the card (StoryPerson.tsx). */ above?: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 grid place-items-center bg-black/80 p-5" style={{ zIndex: z }} onClick={onClose}>
+    <div className={`fixed inset-0 bg-black/80 p-5 ${above ? "flex flex-col items-center justify-center" : "grid place-items-center"}`} style={{ zIndex: z }} onClick={onClose}>
+      {above}
       <div
-        className="kit-rise w-full max-w-[340px] rounded-3xl p-4 text-center text-white"
+        className="kit-rise relative w-full max-w-[340px] shrink-0 rounded-3xl p-4 text-center text-white"
         style={{ background: "var(--sk-card, linear-gradient(180deg, #1f2937, #0b1220))", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.12), 0 20px 50px -10px rgba(0,0,0,.9)" }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -186,22 +189,27 @@ export function UnlockPop({ features, onSeeAll, onClose }: { features: Feature[]
  * A STORY BEAT (Mikey, 23 Oct 2026, lib/star/story.ts): a person brings the
  * next thing in, in their own words, with one button that takes you there.
  * No Close: the story moves on only by its button.
+ * He stands behind the card and talks to you (I3); without 3D the card shows
+ * its small picture instead.
  */
-export function StoryBeatPop({ text, onGo, onTry, tryLabel = "Try it now" }: { text: BeatText; onGo: () => void;
+export function StoryBeatPop({ text, person, onGo, onTry, tryLabel = "Try it now" }: { text: BeatText; onGo: () => void;
+  /** The man talking (storyPeople.ts storyPersonLook). */
+  person?: { id: string; look: HeadshotLook } | null;
   /** A second button that lets you try the new thing at once (Mikey's phone test, 17 Nov 2026). */
   onTry?: () => void; tryLabel?: string }) {
   useEffect(() => { sfx("achievement-pop"); }, []);
+  const url = useStoryPerson(person);
   return (
-    <Sheet z={95}>
+    <Sheet z={95} above={url !== null ? <StoryPerson url={url} name={text.who} /> : undefined}>
       <AchStyles />
       <div data-story-beat className="flex items-center gap-2.5 text-left">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/10 text-[26px] ring-1 ring-white/20">{text.icon}</span>
+        {url === null && <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/10 text-[26px] ring-1 ring-white/20">{text.icon}</span>}
         <span className="min-w-0">
           <span className="block text-[11px] font-black uppercase tracking-[0.18em] text-amber-300">{text.who}</span>
           <span className="block text-[20px] font-black leading-tight">{text.title}</span>
         </span>
       </div>
-      {text.line && <div className="mt-3 rounded-2xl bg-white/[0.07] px-3 py-2.5 text-left text-[14px] font-bold leading-snug text-white ring-1 ring-white/10">{text.line}</div>}
+      {text.line && <div className="mt-3 rounded-2xl bg-white/[0.07] px-3 py-2.5 text-left text-[14px] font-bold leading-snug text-white ring-1 ring-white/10">{text.person ? `\u201c${text.line}\u201d` : text.line}</div>}
       {text.boot && (
         <div data-beat-boot className="mt-2.5 flex items-center gap-3 rounded-2xl bg-gradient-to-b from-amber-400/20 to-amber-500/5 p-2.5 text-left ring-1 ring-amber-300/40">
           {/* eslint-disable-next-line @next/next/no-img-element */}

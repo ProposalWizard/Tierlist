@@ -20,6 +20,7 @@ export function Notebook({ end, first, onDrawn }: { end: ReactNode; first: numbe
   const space = useSpace(), { may } = space, fl = useFilters(START, ["where"]), { f } = fl, inside = f.where === "inside", gone = f.where === "gone", [naming, setNaming] = useState<{ type: Loose; note?: Note } | null>(null);
   const typed = f.q.trim(), [asked, setAsked] = useState(typed); useEffect(() => { const t = setTimeout(() => setAsked(typed), 200); return () => clearTimeout(t); }, [typed]);
   const q = useQ("notebook.list", { ...(asked ? { q: asked } : {}), ...(inside ? { inside } : {}), ...(gone ? { archived: true } : {}) }, { keep: true }), all = q.data?.rows, rows = useMemo(() => all?.filter((n) => !f.what || n.type === f.what), [all, f.what]), [n, more] = useDraw(first, onDrawn);
+  const none = !!q.data && !q.data.rows.length && !q.data.inside && !q.data.gone && !typed && !asked && !f.what && !f.where;
   // The choice of kinds only shows once there is more than one kind to choose from.
   const kinds = KINDS.filter((k) => all?.some((r) => r.type === k.value) || f.what === k.value);
 
@@ -33,7 +34,7 @@ export function Notebook({ end, first, onDrawn }: { end: ReactNode; first: numbe
   const make = may.edit && !gone && <div className={css.make}><Button icon={FileText} onClick={() => setNaming({ type: "page" })}>New page</Button><Button icon={Shapes} onClick={() => setNaming({ type: "board" })}>New whiteboard</Button></div>, to = (where: string) => () => { fl.set({ where, what: "" }); scrollTo(0, 0); };
   return (
     <>
-      <FilterBar of={fl} search={gone ? "Search what was put away" : "Search the notebook"} end={end || make} items={[kinds.length > 1 && { label: "Show", key: "what", show: <Pick aria-label="Show" empty="Everything" options={kinds} value={f.what} onValue={(v) => fl.set({ what: v ?? "" })} /> }]} />
+      <FilterBar of={fl} search={none ? undefined : gone ? "Search what was put away" : "Search the notebook"} end={end || make} items={[kinds.length > 1 && { label: "Show", key: "what", show: <Pick aria-label="Show" empty="Everything" options={kinds} value={f.what} onValue={(v) => fl.set({ what: v ?? "" })} /> }]} />
       {end && make}
       {gone && <div className={css.gone}><h2>Put away</h2><Button text small onClick={to("")}>Back to the notebook</Button></div>}
       <Answer of={q} lines={6}>{(d) => (

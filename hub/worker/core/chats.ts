@@ -30,11 +30,11 @@ export const chatRules = {
     pushStage(c, v, "making"); c.event("working", { videoId: v.id, text: `${label(v)}: ${a.text}`, data: { text: a.text } }); c.touch("videos"); return card(c, v.id);
   }),
 
-  /** The video somebody means: by id, number, "long 14", title, or a few words of the title. `close`: what it could be instead. */
+  /** The video somebody means: by id, number, "long 14", title, or a few words of the title, all together first. `close`: what it could be instead. */
   "video.find": query(["videos", "files", "notes", "posts", "results"], z.object({ q: z.string().trim().min(1).max(300) }).strict(), (c, a) => {
     let why: string; try { return { video: card(c, findVideo(c, a.q).id), close: [] as T.VideoCard[], why: null }; } catch (e) { if (!(e instanceof Oops)) throw e; if (e.code !== "gone") throw e; why = e.message; }
-    const words = [...new Set(needle(a.q).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1 && !["the", "video", "short", "long", "static", "one", "about", "and", "of"].includes(w)))].slice(0, 6);
-    const hits = words.length ? c.t.videos.where(`archivedAt IS NULL AND ${words.map(() => has("title")).join(" AND ")} ORDER BY changedAt DESC LIMIT 6`, ...words) : [];
+    const words = [...new Set(needle(a.q).split(/[^\p{L}\p{N}]+/u).filter((w) => (w.length > 1 || /\d/.test(w)) && !["the", "video", "short", "long", "static", "one", "about", "and", "of"].includes(w)))].slice(0, 6);
+    const like = (xs: string[]) => (xs.length ? c.t.videos.where(`archivedAt IS NULL AND ${xs.map(() => has("title")).join(" AND ")} ORDER BY changedAt DESC LIMIT 6`, ...xs) : []), whole = like([needle(a.q)]), hits = whole.length ? whole : like(words);
     return { video: null, close: videoCards(c, hits), why };
   }),
 

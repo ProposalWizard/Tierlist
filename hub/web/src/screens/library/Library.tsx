@@ -39,6 +39,8 @@ function Page() {
 
   /* ---- ticking several, uploading ---- */
   const [picking, setPicking] = useState(false), [ticked, setTicked] = useState<ReadonlySet<string>>(new Set()), [up, setUp] = useState<{ files?: File[]; video?: { id: string; code: string; title: string } } | null>(null), over = useDrop(may.edit && !up ? (files) => setUp({ files }) : null);
+  /** Straight to the files: a phone has nothing to drop, so it needs no window first. */
+  const choose = async () => { const files = await pickFiles(); if (files.length) setUp({ files }); };
   // Hold Shift to tick everything from the last one to this one.
   const now = useRef(rows), last = useRef<string | null>(null); now.current = rows;
   const tick = useCallback((id: string, row = false) => { const l = now.current, a = row && last.current ? l.findIndex((r) => r.id === last.current) : -1, b = l.findIndex((r) => r.id === id); last.current = id; setPicking(true); setTicked((t) => { const n = new Set(t); if (a >= 0 && b >= 0) l.slice(Math.min(a, b), Math.max(a, b) + 1).forEach((r) => n.add(r.id)); else if (!n.delete(id)) n.add(id); return n; }); }, []);
@@ -48,7 +50,7 @@ function Page() {
   const which = !!all.data?.length && <Seg label="Which files" value={(STATES.find((x) => x.value === f.state) ?? STATES[0]!).value} onValue={(state) => fl.set({ state })} options={narrow ? STATES.map((x) => ({ value: x.value, label: x.short })) : STATES} />;
   return (
     <>
-      <Top title="Library">{!narrow && which}{!!all.data?.length && !picking && <Button icon={SquareCheck} onClick={() => setPicking(true)}>Select</Button>}{may.edit && (!all.data || all.data.length > 0) && <Button go icon={UploadIcon} onClick={() => setUp({})}>Upload</Button>}</Top>
+      <Top title="Library">{!narrow && which}{!!all.data?.length && !picking && <Button icon={SquareCheck} onClick={() => setPicking(true)}>Select</Button>}{may.edit && (!all.data || all.data.length > 0) && <Button go icon={UploadIcon} onClick={() => (narrow ? void choose() : setUp({}))}>Upload</Button>}</Top>
       {!!all.data?.length && <FilterBar of={fl} search="Search files" views={narrow ? undefined : "library"} end={narrow && which} items={[
         narrow && { label: "Saved views", key: "q", more: true, show: <SavedViews of={fl} screen="library" /> },
         { label: "Format", key: "kind", show: <KindPick aria-label="Format" empty="Any format" value={(f.kind || null) as never} onValue={(v) => fl.set({ kind: v ?? "" })} /> },
@@ -67,7 +69,7 @@ function Page() {
         </div>
       )}
       <Answer of={all} wait={<Waiting />}>{(l) => (
-        !l.length ? <Empty title="No files yet" action={may.edit && <Button go icon={UploadIcon} onClick={() => void pickFiles().then((files) => files.length && setUp({ files }))}>Upload</Button>}>{may.edit ? "Add finished videos and pictures. The hub reads their names and puts each one on the right video." : "Finished videos and pictures show here as soon as someone uploads one."}</Empty>
+        !l.length ? <Empty title="No files yet" action={may.edit && <Button go icon={UploadIcon} onClick={() => void choose()}>Upload</Button>}>{may.edit ? "Add finished videos and pictures. The hub reads their names and puts each one on the right video." : "Finished videos and pictures show here as soon as someone uploads one."}</Empty>
         : !rows.length && (whole || first.data) ? <Empty title={f.q.trim() ? `Nothing matches "${f.q.trim()}"` : fl.n ? "No file fits these filters" : f.state === "wait" ? "Nothing is waiting" : "Nothing is approved yet"} action={<Button onClick={() => fl.set(START)}>Show all videos</Button>}>{f.q.trim() ? "Titles, numbers and the notes about versions were searched." : fl.n ? "Take one filter away, or start again." : f.state === "wait" ? "The newest version of every video is approved." : "Open a video and press Approve when it is ready to go out."}</Empty>
         : !rows.length ? <Waiting /> : <Grid rows={rows} picking={picking} ticked={ticked} tick={tick} version={may.edit ? version : null} more={more} further={further} busy={later.some((q) => q.isFetching && !q.data)} />
       )}</Answer>
