@@ -19,7 +19,7 @@ export const SITE_NAMES: Record<string, string> = { youtube: "YouTube", instagra
 /** What a card says when its page shows nothing to strangers. It no longer matters once we have a picture of our own. */
 export const shutNote = (site: string) => (site === "instagram" || site === "facebook_page" ? `${SITE_NAMES[site]} doesn't let other sites read its posts. Add a screenshot, or save it with the browser button.` : "That page doesn't let us read it. The link still works.");
 /** What to call something from there until its own title is known: "TikTok video". */
-export const nameFor = (link: string) => { const s = siteOf(link); if (s === "web") try { return new URL(link).hostname.replace(/^www\./, ""); } catch { return "Example"; } return `${SITE_NAMES[s]} ${s === "youtube" || s === "tiktok" || s === "facebook_page" ? "video" : "post"}`; };
+export const nameFor = (link: string) => { const s = siteOf(link); if (s === "web") try { return new URL(link).hostname.replace(/^www\./, ""); } catch { return "Example"; } return `${SITE_NAMES[s]} ${s === "youtube" || s === "tiktok" || s === "facebook_page" ? "video" : s === "instagram" && /\/reels?\//.test(link) ? "reel" : "post"}`; };
 
 /** Links that only say what they are once followed: vm.tiktok.com/abc, instagram.com/share/abc. */
 export const isShortLink = (link: string) => { try { const u = new URL(link), h = host(u), p = u.pathname; return /^(vm|vt)\.tiktok\.com$|^(t\.co|fb\.watch|fb\.me|bit\.ly|lnkd\.in|pin\.it|tinyurl\.com|goo\.gl|ow\.ly|buff\.ly)$/.test(h) || (under(h, "tiktok.com") && /^\/t\//.test(p)) || ((under(h, "facebook.com") || under(h, "instagram.com")) && /^\/share\//.test(p)); } catch { return false; } };
