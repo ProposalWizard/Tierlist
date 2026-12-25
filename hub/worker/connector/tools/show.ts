@@ -127,7 +127,7 @@ export function docText(d: Desk, x: T.Doc, name: string, from = 0): string {
 }
 export function boardWords(d: Desk, b: ResultOf<"board.read">): string {
   if (!b.boardId) return "There is no whiteboard yet. Writing on it makes one."; const where = b.videoId ? d.url(`video/${b.videoId}?tab=board`) : d.url(`board/${b.boardId}`);
-  return parts(`Whiteboard ${b.boardId} ${quote(b.title, 80)}, changed ${b.changedAt ? d.when(b.changedAt) : "never"}: ${where}`, part("Pictures on it:", b.pictures.map((p) => `${p.n}. ${quote(p.name, 60)}: ${p.url}`), 12), `What is on it, in reading order:\n\n${b.text}`);
+  return parts(`Whiteboard ${b.boardId} ${quote(b.title, 80)}, changed ${b.changedAt ? d.when(b.changedAt) : "never"}: ${where}`, part("Pictures on it:", b.pictures.map((p) => `${p.n}. ${quote(p.name, 60)}: open ${p.id} to see it`), 12), `What is on it, in reading order:\n\n${b.text}`);
 }
 
 /* ---------------------------------------------------------------- words for a video */
