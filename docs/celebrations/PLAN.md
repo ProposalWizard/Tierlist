@@ -138,19 +138,20 @@ fixed corner camera would waste both.
   the rest sit still.
 - The ground: a big club gets stands on all sides. A non-league club gets a rail, a low stand and a few dozen people.
 - The light: day, golden evening or floodlights, the same as your match.
-- The score and minute: the goal scoreboard we already have, at the top, all the way through the cut.
+- The score and minute: the goal scoreboard we already have stays up over the cut. Then a small TV score takes over.
 
-**Sound on the beat.** The knees hit: grass swish. The feet land: a thud, and the crowd roars on that same frame. Only
-sounds we already have.
+**Sound on the beat.** The knees hit: grass swish. The feet land: a thud. Then the roar. The crowd sounds are ones we
+already have. The swish and the thud are two small new ones.
 
-**Goal videos.** The video saves which move it was and its seed, not a new film. The same move then plays back exactly
-the same every time.
+**Goal videos.** The video already saves which move you did, and when. It will also save the ground, the light, the score
+and the minute. The same scene then plays back exactly the same every time.
 
 ---
 
 ## C. What the benchmark proves
 
-Test page: `/star-celebrations-dev`. Two moves, full scene: The Long Slide and The Big Landing.
+Test page: `/star-celebrations-dev`. Two moves, full scene: The Long Slide and The Big Landing. Four made-up matches
+(big ground at night, away end by day, a smaller ground in the evening, a non-league ground) or your own career.
 
 How one is made, so the other fifteen go faster:
 1. Every man's movement is made together, in one place, on one clock (`tools/celebrations3d/`). Real motion capture for
@@ -158,6 +159,11 @@ How one is made, so the other fifteen go faster:
 2. Feet and knees that touch the grass are pinned to it. A check measures any slip.
 3. A second check measures that no body part goes into another.
 4. The scene itself (cameras, faces, crowd, grass, sound) is a script on the one cut-scene system. No new player.
+
+**Not built yet (stage 2):** the match does not play it, goal videos do not use it, the Store does not sell it.
+
+**Weak spots we know of:** shirts do not move in the wind, because the game has no moving cloth. On the Low quality
+setting the fans stand up but do not jump.
 
 ---
 
