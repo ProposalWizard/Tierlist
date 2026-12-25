@@ -18,7 +18,7 @@ export default function People() {
     <Part title="People" sub={space.may.own ? undefined : `Who is in ${space.name}.`} action={space.may.own && <Button go onClick={() => setInvite(true)}>Invite someone</Button>}>
       <Answer of={q}>{({ people, invites }) => (
         <>
-          <ul className={css.people}>{people.map((p) => <Row key={p.id} of={p} alone={p.role === "owner" && people.filter((x) => x.role === "owner").length === 1} onLink={setLink} />)}</ul>
+          <ul className={css.people} data-own={space.may.own || undefined}>{people.map((p) => <Row key={p.id} of={p} alone={p.role === "owner" && people.filter((x) => x.role === "owner").length === 1} onLink={setLink} />)}</ul>
           {invites.length > 0 && <div><p className={css.lab}>Invited, not here yet</p><ul className={css.rows}>{invites.map((i) => <li key={i.id}><span><b>{i.name || "Someone"}</b><small>{ROLE_NAMES[i.role]}{i.canApprove && ", may say yes to posts"}. The link runs out {when.date(when.dayOf(i.endsAt))}.</small></span><Button small onClick={() => void changeBook("people.uninvite", { space: space.id, id: i.id }, { says: "That link no longer works" })}>Take it back</Button></li>)}</ul></div>}
         </>)}</Answer>
       {invite && <Invite here={q.data?.people ?? []} onClose={() => setInvite(false)} onMade={(m) => { setInvite(false); setLink(m); }} />}
@@ -43,8 +43,8 @@ function Row({ of: p, alone, onLink }: { of: Person; /** The only one who runs i
     <li>
       <span className={css.crest}><Crest name={p.name} colour={p.colour} /></span>
       <span className={css.who}><b>{p.name}{me && <i> (you)</i>}</b><small>{!p.joined ? "Hasn't signed in yet" : me ? "Here now" : p.seenAt ? `Here ${when.ago(p.seenAt)}` : "Not here yet"}</small></span>
-      <span className={css.role}>{own && !alone ? <Pick aria-label={`What ${p.name} may do`} value={p.role} onValue={(r) => r && void set(r as Role, r === "viewer" ? false : p.canApprove)} options={ROLES} /> : <span>{ROLE_NAMES[p.role]}</span>}</span>
-      <span className={css.yes}>{p.role === "viewer" ? null : own ? <Check checked={p.canApprove} onChecked={(v) => void set(p.role, v)}>May say yes to posts</Check> : p.canApprove ? <span className="dim">May say yes to posts</span> : null}</span>
+      <span className={css.role}>{own && !alone ? <Pick aria-label={`What ${p.name} may do`} value={p.role} onValue={(r) => r && void set(r as Role, r === "viewer" ? false : p.canApprove)} options={ROLES} /> : <span>{ROLE_NAMES[p.role]}{!own && p.canApprove && ", may say yes to posts"}</span>}</span>
+      <span className={css.yes}>{own && p.role !== "viewer" && <Check checked={p.canApprove} onChecked={(v) => void set(p.role, v)}>May say yes<span className={css.wide}> to posts</span></Check>}</span>
       <span className={css.more}>{items.length > 0 && <Menu end items={items} button={(b) => <IconButton icon={Ellipsis} label={me ? "More about you here" : `More about ${p.name}`} {...b} />} />}</span>
     </li>
   );

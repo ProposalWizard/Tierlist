@@ -4,26 +4,37 @@ import { CALLS, STEP_CALLS, type Engine, type Handler, type Job } from "./engine
 import { daily, fileRemove } from "./daily";
 import { hookSend } from "./hooks";
 import { swipeLook } from "./look";
-import { postMissedJob, postStep, postTidy } from "./post";
+import { gaveUp, postHold, postMissedJob, postStep, postTidy } from "./post";
 import { pushSend } from "./push";
 import { accountSync } from "./sync";
+import { SAVE } from "../core/usage";
+import { usedOf } from "../core/meter";
 
-export const HANDLERS: Record<string, Handler> = { "post.step": postStep, "post.missed": postMissedJob, "post.tidy": postTidy, "account.sync": accountSync, "swipe.look": swipeLook, "hook.send": hookSend, "push.send": pushSend, "file.remove": fileRemove, daily };
+/** Work that can wait does wait, once most of the day's free allowance is gone, so there is enough left for the posts. It goes on after midnight UTC. */
+const canWait = (h: Handler): Handler => async (e, j) => (!e.out.paid && e.out.meter && usedOf(e.out.meter()) >= SAVE ? { again: (Math.floor(e.now / 86_400_000) + 1) * 86_400_000 + 10 * 60_000 } : h(e, j));
+export const HANDLERS: Record<string, Handler> = { "post.step": postStep, "post.missed": postMissedJob, "post.hold": postHold, "post.tidy": postTidy, "account.sync": canWait(accountSync), "swipe.look": canWait(swipeLook), "hook.send": hookSend, "push.send": pushSend, "file.remove": fileRemove, daily };
 const HOLD = 12 * 60_000, AT_ONCE = 5, TRIES = 6, BACK = [20_000, 90_000, 5 * 60_000, 20 * 60_000, 3_600_000];
-/** Posts go first: a slow reading of numbers must never make one late. */
-const ORDER = "CASE kind WHEN 'post.step' THEN 0 WHEN 'push.send' THEN 1 WHEN 'post.missed' THEN 1 WHEN 'hook.send' THEN 2 WHEN 'account.sync' THEN 4 ELSE 3 END, runAt";
+/** Taking something back that is about to go out comes first, then posts: a slow reading of numbers must never make one late. */
+const ORDER = "CASE kind WHEN 'post.hold' THEN 0 WHEN 'post.tidy' THEN 0 WHEN 'post.step' THEN 0 WHEN 'push.send' THEN 1 WHEN 'post.missed' THEN 1 WHEN 'hook.send' THEN 2 WHEN 'account.sync' THEN 4 ELSE 3 END, runAt";
 
 /** Asked after every change, so it looks at two or three rows and never at the whole list. */
 export const nextJobAt = (db: Db): number | null => one<{ at: number | null }>(db, "SELECT min(at) at FROM (SELECT min(runAt) at FROM jobs WHERE busyUntil IS NULL UNION ALL SELECT min(max(runAt,busyUntil)) FROM jobs WHERE busyUntil IS NOT NULL)")?.at ?? null;
+/** Whatever was running when this profile's object stopped (a new version of the hub, a crash) starts again in a moment, not after its whole twelve minutes. Requests it had just sent get that moment to land. */
+export const afterStop = (db: Db, now: number) => db.run("UPDATE jobs SET busyUntil=?, tries=tries+1 WHERE busyUntil IS NOT NULL", now + 40_000);
+/** Jobs that never stop by themselves: there is always a next time. */
+const FOREVER = new Set(["daily", "account.sync"]);
+function giveUp(e: Engine, j: Job) { e.db.run("DELETE FROM jobs WHERE id=? AND runAt=?", j.id, j.runAt); if (j.kind === "post.step") try { gaveUp(e, j.key); } catch (x) { console.error("giving up", j.key, x instanceof Error ? x.message : String(x)); } }
 async function runJob(e: Engine, j: Job) {
   const h = HANDLERS[j.kind], mine = "id=? AND runAt=?"; if (!h) { e.db.run("DELETE FROM jobs WHERE id=?", j.id); return; }
+  // It stopped the whole object several times running: not again.
+  if (j.tries >= TRIES && !FOREVER.has(j.kind)) { giveUp(e, j); return; }
   try {
     const a = await h(e, j);
     // If someone asked for the same job again while it ran, their new time wins.
     if (a) e.db.run(`UPDATE jobs SET runAt=?, tries=0${a.data !== undefined ? ", data=?" : ""} WHERE ${mine}`, Math.round(a.again), ...(a.data !== undefined ? [a.data ? JSON.stringify(a.data) : null] : []), j.id, j.runAt); else e.db.run(`DELETE FROM jobs WHERE ${mine}`, j.id, j.runAt);
   } catch (x) {
     console.warn("job", j.kind, j.key, "try", j.tries + 1, x instanceof Error ? `${x.name}: ${x.message}` : String(x));
-    if (j.tries + 1 >= TRIES) { if (j.kind === "daily" || j.kind === "account.sync") e.db.run(`UPDATE jobs SET runAt=?, tries=0 WHERE ${mine}`, e.now + 6 * 3_600_000, j.id, j.runAt); else e.db.run(`DELETE FROM jobs WHERE ${mine}`, j.id, j.runAt); }
+    if (j.tries + 1 >= TRIES) { if (FOREVER.has(j.kind)) e.db.run(`UPDATE jobs SET runAt=?, tries=0 WHERE ${mine}`, e.now + 6 * 3_600_000, j.id, j.runAt); else giveUp(e, j); }
     else e.db.run(`UPDATE jobs SET runAt=?, tries=tries+1 WHERE ${mine}`, e.now + BACK[Math.min(j.tries, BACK.length - 1)]!, j.id, j.runAt);
   } finally { e.db.run("UPDATE jobs SET busyUntil=NULL WHERE id=?", j.id); }
 }
@@ -39,6 +50,9 @@ export async function tick(e: Engine, ms = 8 * 60_000): Promise<number> {
       e.db.run("UPDATE jobs SET busyUntil=? WHERE id=?", e.now + HOLD, r.id); done++;
       const p: Promise<void> = runJob(e, { ...r, data: r.data ? (JSON.parse(r.data) as Record<string, unknown>) : null }).finally(() => busy.delete(p)); busy.add(p);
     }
-    if (!busy.size) return done; await Promise.race(busy);
+    if (!busy.size) return done;
+    // A post whose time comes while something slow is running doesn't wait for it.
+    const next = nextJobAt(e.db), room = busy.size < AT_ONCE && Date.now() < stop && e.calls + (busy.size + 1) * STEP_CALLS <= CALLS; let nap: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([...busy, ...(room && next != null ? [new Promise<void>((ok) => { nap = setTimeout(ok, Math.min(Math.max(next - e.now, 20), 60_000)); })] : [])]); clearTimeout(nap);
   }
 }

@@ -8,8 +8,8 @@ export const NOTE_COLOURS = ["yellow", "green", "blue", "pink", "orange", "grey"
 export type NoteColour = (typeof NOTE_COLOURS)[number];
 /** `data` for each kind of thing. x, y, w and h (on the item) are the box it fills, in board units; arrows and pen lines are measured from x, y. */
 export interface BoardData {
-  /** tall: the height it was pulled to by hand. It never gets shorter than that; it grows with its words by itself. */
-  note: { text: string; colour?: NoteColour; tall?: number };
+  /** tall: the height it was pulled to by hand. It never gets shorter than that; it grows with its words by itself. hint: what to write here, shown faintly while it is empty. */
+  note: { text: string; colour?: NoteColour; tall?: number; hint?: string };
   /** wrap: the width was set by hand. Without it the words stay on one line until they get long. */
   text: { text: string; size?: "s" | "m" | "l"; wrap?: boolean };
   box: { text?: string; colour?: NoteColour };
@@ -69,12 +69,12 @@ export function numbered(items: readonly BoardItem[]): Numbered[] {
   walk(null, 0); return out;
 }
 const KIND: Partial<Record<BoardItem["kind"], string>> = { note: "Note", text: "Words", box: "Box", image: "Picture", link: "Link", video: "Video" };
-interface Said { text?: string; title?: string; name?: string; url?: string; colour?: string; swipeId?: string; videoId?: string }
+interface Said { text?: string; title?: string; name?: string; url?: string; colour?: string; swipeId?: string; videoId?: string; hint?: string }
 /** `names`: what an example or one of our videos is called, by its id. */
 export type Names = Readonly<Record<string, string>>;
 function line(i: BoardItem, names: Names): string {
   const d = i.data as Said, name = names[d.swipeId ?? d.videoId ?? ""] ?? d.title ?? d.name, kind = i.kind === "video" ? (d.swipeId ? "Example" : d.videoId ? "Our video" : "Video") : (KIND[i.kind] ?? i.kind);
-  return `${kind}${d.colour && i.kind !== "arrow" ? ` (${d.colour})` : ""}: ${[name, d.text?.trim(), d.url].filter(Boolean).join(" · ") || "(empty)"}`;
+  return `${kind}${d.colour && i.kind !== "arrow" ? ` (${d.colour})` : ""}: ${[name, d.text?.trim(), d.url].filter(Boolean).join(" · ") || (d.hint ? `(empty, for: ${d.hint})` : "(empty)")}`;
 }
 /** The whiteboard in reading order, with what is inside each box under it, then what the arrows join. */
 export function boardText(items: readonly BoardItem[], names: Names = {}): string {

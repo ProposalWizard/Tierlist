@@ -6,8 +6,8 @@ SH=json.load(open(WD+'/shots.json'));J=json.load(open(WD+'/words.json'));out=sys
 F=[]
 for i,(n,a,b) in enumerate(SH):
     d=glob.glob(f'{WD}/frames/??_{n}');assert d,('not drawn',n);k=round(b*FPS)-round(a*FPS);P=[f'{d[0]}/{q:04d}.jpg' for q in range(k)];miss=[p for p in P if not os.path.exists(p)];assert not miss,(n,len(miss),'pictures missing');F+=P
-FT=J['lines'][-1]['e']+.15   # when he says 'Follow for more'
-while len(F)/FPS<FT+1.2: F.append(F[-1])
+FT=J['lines'][-1]['e']+.15 if E.get('follow',1) else 1e6   # when he says 'Follow for more'
+while FT<1e5 and len(F)/FPS<FT+1.2: F.append(F[-1])
 DUR=len(F)/FPS
 # ------------------------------------------------------------ captions: 1 to 3 words, small, white, like his
 font=ImageFont.truetype(REPO+'/.recordings/fonts/Poppins-Bold.ttf',E.get('capsize',62))
@@ -50,7 +50,8 @@ db=lambda x:10**(x/20)
 def sound():
     N=int(DUR*SR);v=load(WD+'/vo.mp3');v*=db(-16-lufs(v));M=np.zeros((N,2),np.float32);n=min(N,len(v));M[:n]+=v[:n]
     e=np.abs(v).max(1);from scipy.ndimage import uniform_filter1d as avg;e=avg(e.astype(np.float64),int(.12*SR));du=np.zeros(N);du[:n]=np.clip(e[:n]/.05,0,1);du=avg(du,int(.3*SR));st={a:(b,c) for a,b,c in SH};st.update({l['id']:(l['s'],l['e']) for l in J['lines'] if l['id'] not in st});st.setdefault('end',(DUR,DUR))
-    fo=load(W+('/foley/follow_george.mp3' if E.get('voice','').startswith('JBF') else '/foley/follow.mp3'));fo*=db(-16.5-lufs(fo));i0=int(FT*SR);j0=min(N,i0+len(fo));M[i0:j0]+=fo[:j0-i0];du[i0:j0]=1
+    if FT<1e5:
+        fo=load(W+('/foley/follow_george.mp3' if E.get('voice','').startswith('JBF') else '/foley/follow.mp3'));fo*=db(-16.5-lufs(fo));i0=int(FT*SR);j0=min(N,i0+len(fo));M[i0:j0]+=fo[:j0-i0];du[i0:j0]=1
     for s in (E.get('sounds') or [dict(f='10-good-spell',at=0,to='end',loop=True,lufs=-28,duck=4,out=.5)]):
         p=next(q for q in (W+f"/foley/{s['f']}.mp3",REPO+f"/public/sfx/{s['f']}.mp3",REPO+f"/public/star/music/{s['f']}.mp3") if os.path.exists(q));a=load(p);a=a[int(s.get('from',0)*SR):]
         t0=(st[s['at']][0] if isinstance(s.get('at'),str) else s.get('at',0))+s.get('off',0);t1=(st[s['to']][s.get('toend',1)] if isinstance(s.get('to'),str) else s['to'] if 'to' in s else t0+len(a)/SR)+s.get('toff',0);L=int((t1-t0)*SR)

@@ -45,7 +45,99 @@
    "And the fan who threw it? He supported the team that lost."
   ]
  ],
- "sounds": [],
+ "sounds": [
+  {
+   "f": "10-good-spell",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "duck": 4,
+   "in": 0.1,
+   "out": 0.6
+  },
+  {
+   "f": "crowd_hum",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -33,
+   "duck": 4,
+   "in": 0.1,
+   "out": 0.5
+  },
+  {
+   "f": "net_ripple",
+   "at": "wrong",
+   "off": 0.5,
+   "lufs": -22,
+   "duck": 1
+  },
+  {
+   "f": "net_ripple",
+   "at": "hug",
+   "off": 0.34,
+   "lufs": -24,
+   "duck": 1
+  },
+  {
+   "f": "run_one",
+   "at": "shoot",
+   "off": 0,
+   "to": "shoot",
+   "toend": 0,
+   "toff": 0.95,
+   "lufs": -25,
+   "duck": 2,
+   "out": 0.1
+  },
+  {
+   "f": "kick_ball",
+   "at": "shoot",
+   "off": 0.98,
+   "lufs": -16,
+   "duck": 0
+  },
+  {
+   "f": "kick_ball",
+   "at": "hit",
+   "off": 0.55,
+   "lufs": -19,
+   "duck": 0
+  },
+  {
+   "f": "gasp_crowd",
+   "at": "red",
+   "off": 0.05,
+   "lufs": -26,
+   "duck": 3
+  },
+  {
+   "f": "net_ripple",
+   "at": "dive",
+   "off": 1.35,
+   "lufs": -21,
+   "duck": 1
+  },
+  {
+   "f": "whistle-full",
+   "at": "ref",
+   "off": 0.05,
+   "to": "ref",
+   "lufs": -24,
+   "duck": 4,
+   "out": 0.3
+  },
+  {
+   "f": "crowd-groan",
+   "at": "team",
+   "off": 0.1,
+   "to": "end",
+   "lufs": -27,
+   "duck": 4,
+   "out": 0.5
+  }
+ ],
  "spell": {},
  "world": "cast",
  "size": [
