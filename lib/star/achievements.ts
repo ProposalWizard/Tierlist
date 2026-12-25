@@ -186,7 +186,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     (c) => (c.player?.age ?? 99) <= 19 && (c.seasonStats?.goals ?? 0) >= 10),
   A("captain", "Captain", "Be made club captain", "hard", "The long career", "©️", (c) => !!c.captain),
   A("star-5", "World Class", "Reach world-class ability", "hard", "The long career", "🌟", (c) => c.starRating >= 5),
-  A("maxed-out", "Maxed Out", "Max out any skill", "hard", "The long career", "📊", (c) => maxSkill(c) >= 100, (c) => n(Math.round(maxSkill(c)), 100)),
+  A("maxed-out", "Maxed Out", "Max out any skill", "hard", "The long career", "📊", (c) => maxSkill(c) >= 99, (c) => n(Math.round(maxSkill(c)), 99)),
   A("apps-500", "500 Games", "Play 500 matches", "hard", "The long career", "👕", (c) => c.careerStats.appearances >= 500, (c) => n(c.careerStats.appearances, 500)),
   A("veteran", "Still Got It", "Play a match aged 35 or over", "hard", "The long career", "🧓",
     (c) => (c.player?.age ?? 0) >= 35 && (c.seasonStats?.appearances ?? 0) >= 1),

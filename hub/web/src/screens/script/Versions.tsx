@@ -12,12 +12,12 @@ import { compare, counted } from "./changes";
 import css from "./script.module.css";
 import { usePhone } from "./Writer";
 
-/** Two versions in one: what came is underlined, what went is struck through. `before` null: just the words. */
-function Changes({ before, after, none = "Nothing in the words changed." }: { before: string | null; after: string; none?: string }) {
+/** Two versions in one: what came is underlined, what went is struck through. `before` null: just the words. `head`: stands before the count of words. */
+function Changes({ before, after, head, count = true }: { before: string | null; after: string; head?: ReactNode; count?: boolean }) {
   const list = useMemo(() => (before === null ? null : compare(before, after)), [before, after]), n = useMemo(() => list && counted(list), [list]), page = useMemo(() => read(after).content!, [after]);
   return (
     <>
-      {n && <p className={css.counts}>{n.added || n.removed ? <>{n.added > 0 && <ins>{many(n.added, "word")} added</ins>}{n.removed > 0 && <del>{many(n.removed, "word")} taken out</del>}</> : <span className="dim">{none}</span>}</p>}
+      {(head || (count && n)) && <div className={css.counts}>{head}{count && n && (n.added || n.removed ? <>{n.added > 0 && <ins>{many(n.added, "word")} added</ins>}{n.removed > 0 && <del>{many(n.removed, "word")} taken out</del>}</> : <span className="dim">Nothing in the words changed.</span>)}</div>}
       <div className={cx(pageLook.md, pageLook.page)}><Blocks of={list ?? page} /></div>
     </>
   );
@@ -38,10 +38,10 @@ export function Versions({ doc, title, onClose }: { doc: Pick<Doc, "id" | "body"
 }
 function One({ id, at, marked, onMarked }: { id: string; at: string; marked: boolean; onMarked: (on: boolean) => void }) {
   const q = useQ("doc.version", { id, ...(at === "now" ? {} : { revId: at }) }, { keep: true });
-  return <Answer of={q} lines={6}>{(v) => <>{v.before !== null && <Check checked={marked} onChecked={onMarked}>Show what changed</Check>}<Changes before={marked ? v.before : null} after={v.body} /></>}</Answer>;
+  return <Answer of={q} lines={6}>{(v) => <Changes before={marked ? v.before : null} after={v.body} head={v.before !== null && <Check checked={marked} onChecked={onMarked}>Show what changed</Check>} />}</Answer>;
 }
 
 /** Somebody else changed the same words: what taking theirs would do to mine. */
 export function Theirs({ who, mine, theirs, onUse, onKeep, onClose }: { who: ReactNode; mine: string; theirs: string; onUse: () => void; onKeep: () => void; onClose: () => void }) {
-  return <Dialog wide title={<>{who} wrote this</>} onClose={onClose} foot={<><Button onClick={onUse}>Use theirs</Button><Button go onClick={onKeep}>Keep mine</Button></>}><p className="dim">What is underlined is theirs. What is struck through is yours. The one you don't take stays in Older versions.</p><Changes before={mine} after={theirs} /></Dialog>;
+  return <Dialog wide title={<>{who} wrote this</>} onClose={onClose} foot={<><Button onClick={onUse}>Use theirs</Button><Button go onClick={onKeep}>Keep mine</Button></>}><p className="dim">Underlined is theirs, struck through is yours. Both stay in Older versions.</p><Changes before={mine} after={theirs} count={false} /></Dialog>;
 }

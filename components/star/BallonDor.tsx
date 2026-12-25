@@ -44,7 +44,11 @@ const GOLD = "#d4a017";
  * follows underneath, once the winner has had his moment.
  */
 
+/** What the button really leads to: the transfer window, a move you must make, or neither (card K3). */
+export type AfterBallonDor = "window" | "move" | null;
+
 interface Props {
+  next?: AfterBallonDor;
   career: CareerState;
   onContinue: (userWon: boolean) => void;
   /** Open straight on the result page (the New Ballon d'Or night shows its
@@ -118,7 +122,7 @@ export default function BallonDor(props: Props) {
   return <HeadshotCareer career={props.career}><BallonDorInner {...props} /></HeadshotCareer>;
 }
 
-function BallonDorInner({ career, onContinue, startAt, result }: Props) {
+function BallonDorInner({ career, next, onContinue, startAt, result }: Props) {
   const { entries, playerRank, playerNominated } = useMemo(() => result ?? computeBallonDorShortlist(career), [career, result]);
   const winner = entries[0];
   const runnerUp = entries[1];
@@ -417,7 +421,10 @@ function BallonDorInner({ career, onContinue, startAt, result }: Props) {
         >
           <Shine loop every={5} />
           {/* After the last season there is no next one: the final whistle is next. */}
-          {retirementCheck(career).mustRetire ? "Continue →" : "Continue to Next Season →"}
+          {next === "window" ? "Transfer window →"
+            : next === "move" ? "Find a new club →"
+            : retirementCheck(career).mustRetire || retirementCheck(career).finalSeasonNext ? "Continue →"
+            : "Continue to Next Season →"}
         </PressButton>
       </div>
 

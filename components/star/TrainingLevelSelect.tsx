@@ -1,16 +1,19 @@
 "use client";
+import { shownSkill } from "@/lib/star/rating";
+import { useState } from "react";
 import type { CareerState, Skills } from "@/lib/star/types";
 import {
-  TRAINING_LEVELS, highestUnlocked, starsOf, totalStars, skillFromStars,
+  SKILL_TOP, TRAINING_LEVELS, TRAINING_SETS, highestUnlocked, nextPoint, setOfLevel, skillCeiling, starsOf, totalStars,
 } from "@/lib/star/trainingLevels";
-import { shownSkill } from "@/lib/star/rating";
 import { KitStyles, Shine, Glow, SquareBar, useClubTheme, rgba } from "./ui";
 import BackButton from "./ui/BackButton";
 
 /**
  * Pick a training level (Mikey, 25 Sep 2026 — New Star Soccer's ladder).
- * Thirty per skill, stars on each, locked until the one before has a star.
- * Any unlocked level can be replayed to win the stars you missed.
+ * Ninety per skill in three sets of thirty (Harry, 28 Nov 2026: "being a 99
+ * should take years and years"), stars on each, locked until the one before
+ * has a star. Any unlocked level can be replayed to win the stars you missed.
+ * The page opens on the set you are in; the bar is how close your next point is.
  *
  * Restyled 29 Sep 2026 in the Training page's look (Mikey: "this looks very
  * boring how it is now"): the skill's own colour, glowing cards, and a level
@@ -36,12 +39,16 @@ export default function TrainingLevelSelect({ career, skill, onPlay, onBack }: {
   const levels = starsOf(career, skill);
   const open = highestUnlocked(levels);
   const stars = totalStars(levels);
+  // On the card's own scale, so the card and these numbers agree (rating.ts shownSkill).
   const value = shownSkill(career.skills[skill]);
-  const ceiling = shownSkill(skillFromStars(stars));
+  const ceiling = shownSkill(skillCeiling(career, skill, stars));
   const { glow } = useClubTheme(career);
   const look = LOOK[skill];
   const a = look.accent;
-  const max = TRAINING_LEVELS * 3;
+  const openSet = setOfLevel(open);
+  const [set, setSet] = useState(openSet);
+  const from = (set - 1) * TRAINING_LEVELS;
+  const top = value >= SKILL_TOP;
 
   return (
     <div className="min-h-screen text-white px-4 py-4"
@@ -77,12 +84,12 @@ export default function TrainingLevelSelect({ career, skill, onPlay, onBack }: {
           </div>
 
           <div className="relative mt-3 flex items-center justify-between text-[13px] font-black">
-            <span className="text-amber-300" style={{ textShadow: "0 0 10px rgba(251,191,36,.5)" }}>★ {stars} / {max}</span>
+            <span className="text-white">{top ? "Top of the ladder" : "Next point"}</span>
             <span className="rounded-full px-2 py-0.5 text-[11px] font-black text-gray-950" style={{ background: a, boxShadow: `0 0 12px ${rgba(a, 0.6)}` }}>
               Level {open} is next
             </span>
           </div>
-          <SquareBar value={Math.max(2, (stars / max) * 100)} colors={[a, "#fde68a"]} className="mt-2 h-3" animate />
+          <SquareBar value={top ? 100 : Math.max(3, nextPoint(stars) * 100)} colors={[a, "#fde68a"]} className="mt-2 h-3" animate />
           {/* The 3-tries line is gone: it is plain once you have played a level
               (Mikey's playtest, 24 Oct 2026). Only a lost-skill note stays. */}
           {value < ceiling && (
@@ -90,11 +97,35 @@ export default function TrainingLevelSelect({ career, skill, onPlay, onBack }: {
           )}
         </div>
 
+        {/* The three sets. Yours is open; the ones after it wait in the dark. */}
+        <div className="mt-3 grid grid-cols-3 gap-2" role="tablist" aria-label="Sets of levels">
+          {Array.from({ length: TRAINING_SETS }, (_, i) => {
+            const k = i + 1, on = k === set, shut = k > openSet;
+            const won = totalStars(levels.slice(i * TRAINING_LEVELS, k * TRAINING_LEVELS));
+            return (
+              <button key={k} role="tab" aria-selected={on} onClick={() => setSet(k)} data-level-set={k}
+                className="kib-press relative overflow-hidden rounded-xl px-2 pb-2 pt-1.5 text-left"
+                style={{
+                  background: on ? `linear-gradient(180deg, ${rgba(a, 0.38)}, rgba(10,16,28,.92))` : "rgba(10,16,28,.72)",
+                  boxShadow: on ? `inset 0 0 0 2px ${a}, 0 0 14px ${rgba(a, 0.45)}` : "inset 0 0 0 1px rgba(255,255,255,.12)",
+                }}>
+                <span className={`block text-[17px] font-black leading-tight tabular-nums ${shut ? "text-white/50" : "text-white"}`}>
+                  {i * TRAINING_LEVELS + 1}–{k * TRAINING_LEVELS}
+                </span>
+                <span className={`block text-[11px] font-bold leading-tight tabular-nums ${shut ? "text-white/50" : "text-amber-300"}`}>
+                  {shut ? "🔒 Locked" : `★ ${won} / ${TRAINING_LEVELS * 3}`}
+                </span>
+                {!shut && <span aria-hidden className="absolute bottom-0 left-0 h-[3px] bg-amber-400" style={{ width: `${(won / (TRAINING_LEVELS * 3)) * 100}%` }} />}
+              </button>
+            );
+          })}
+        </div>
+
         {/* The ladder. Done levels glow gold by stars, the next one pulses in
             the skill colour, locked ones sit dark. */}
-        <div className="mt-3 grid grid-cols-5 gap-2">
-          {levels.map((s, i) => {
-            const n = i + 1;
+        <div className="mt-2.5 grid grid-cols-5 gap-2">
+          {levels.slice(from, from + TRAINING_LEVELS).map((s, i) => {
+            const n = from + i + 1;
             const locked = n > open;
             const next = n === open && s === 0;
             const full = s === 3;

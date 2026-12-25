@@ -5,15 +5,15 @@
  *
  * Checks the table is:
  *  1. level 1 = a new career's starting skills;
- *  2. never going down from one level to the next, and never past 100;
- *  3. exactly the career's own gains rule (40 + 60 × (stars / 90) ^ 0.75), and the
- *     same as banking the levels one by one through applyLevelResult;
+ *  2. never going down from one level to the next, and never past 99;
+ *  3. exactly the career's own gains rule (the curve in trainingLevels.ts),
+ *     and the same as banking the levels one by one through applyLevelResult;
  *  4. 1 star < 2 stars < 3 stars each, as it should be.
  *
  * Run: npx tsx tests/star/trainingAutoSkills.mts
  */
 import { skillsAtLevel, startingSkills, AUTO_STARS, SKILL_ORDER, DRILL_READS, playsWithLine } from "../../lib/star/trainingAutoSkills";
-import { TRAINING_LEVELS, skillFromStars, applyLevelResult } from "../../lib/star/trainingLevels";
+import { LADDER_LEVELS, skillFromStars, applyLevelResult } from "../../lib/star/trainingLevels";
 import type { CareerState } from "../../lib/star/types";
 
 const problems: string[] = [];
@@ -26,28 +26,28 @@ check(SKILL_ORDER.every(k => l1[k] === start[k]), `level 1 plays with a new care
 let mono = true, capped = true;
 for (const stars of [1, 2, 3]) {
   let prev = skillsAtLevel(1, stars);
-  for (let n = 2; n <= TRAINING_LEVELS; n++) {
+  for (let n = 2; n <= LADDER_LEVELS; n++) {
     const now = skillsAtLevel(n, stars);
     for (const k of SKILL_ORDER) {
       if (now[k] < prev[k]) mono = false;
-      if (now[k] > 100) capped = false;
+      if (now[k] > 99) capped = false;
     }
     prev = now;
   }
 }
 check(mono, "a later level never plays with less skill than an earlier one (1, 2 and 3 stars each)");
-check(capped, "no skill ever goes past 100");
+check(capped, "no skill ever goes past 99");
 
-// The gains rule, from a 40 start: after N-1 levels at s stars, 40 + round(60 × ((N-1)·s / 90)^0.75).
+// The gains rule, from a 40 start: after N-1 levels at s stars, the curve at (N-1)·s stars.
 let ruleOk = true;
 for (const stars of [1, 2, 3]) {
-  for (let n = 1; n <= TRAINING_LEVELS; n++) {
+  for (let n = 1; n <= LADDER_LEVELS; n++) {
     const want = skillFromStars((n - 1) * stars);
     const got = skillsAtLevel(n, stars, { pace: 40, power: 40, technique: 40, vision: 40, freeKick: 40, aerial: 40 });
     if (SKILL_ORDER.some(k => got[k] !== want)) ruleOk = false;
   }
 }
-check(ruleOk, "matches the career's gains rule: skill = 40 + 60 × (stars / 90) ^ 0.75");
+check(ruleOk, "matches the career's gains rule on all 90 levels");
 
 // The same as banking levels through the career's own function, one skill at a time.
 {
@@ -58,10 +58,10 @@ check(ruleOk, "matches the career's gains rule: skill = 40 + 60 × (stars / 90) 
 
 const a = skillsAtLevel(20, 1).power, b = skillsAtLevel(20, 2).power, c3 = skillsAtLevel(20, 3).power;
 check(a < b && b < c3, `level 20: 1★ each ${a} < 2★ each ${b} < 3★ each ${c3}`);
-check(skillsAtLevel(30, 3).power === 98, `level 30 after 29 levels at 3★: 98 (${skillsAtLevel(30, 3).power})`);
+check(skillsAtLevel(31, 3).power === 76, `level 31 after the first set at 3★: 76 (${skillsAtLevel(31, 3).power})`);
 
 check(DRILL_READS.pace.length === 0 && DRILL_READS.vision.length === 0, "Pace and Vision read no skill (the level sets your speed)");
-check(playsWithLine("freeKick", 20) === "Power 71 · Technique 71 · Free kick 71", `the line for free kick level 20: "${playsWithLine("freeKick", 20)}"`);
+check(playsWithLine("freeKick", 20) === "Power 63 · Technique 63 · Free kick 63", `the line for free kick level 20: "${playsWithLine("freeKick", 20)}"`);
 
 if (problems.length) {
   console.log(`\nFAIL — ${problems.length} problem(s)`);

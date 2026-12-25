@@ -1,21 +1,21 @@
 /** The swipe file: videos from anywhere that are worth learning from, and creators to work with. */
 import { Check, Plus } from "lucide-react";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "wouter";
 import { KIND_NAMES, KINDS } from "../../../../shared/lists";
 import { SITE_NAMES } from "../../../../shared/link";
 import type { SwipeView } from "../../../../shared/types";
-import { Answer, Button, Empty, FilterBar, ForClaude, Pick, PlatformMark, Tabs, Top, useFilters } from "../../kit";
+import { Answer, Button, Empty, FilterBar, ForClaude, Pick, Tabs, Top, useFilters } from "../../kit";
 import { keepList } from "../../lib/back";
 import { useQ } from "../../lib/hub";
 import { useSpace } from "../../lib/me";
 import { useTitle } from "../../lib/title";
 import { AddExample, type Begin } from "./Add";
-import { canTake, Picture } from "./bits";
+import { canTake, From, Picture } from "./bits";
 import { choicesIn, fits, linkOf } from "./find";
 import { FromAnywhere } from "./FromAnywhere";
 import { OneExample } from "./One";
-import { useOpen, type Opener } from "./open";
+import { useOpen } from "./open";
 import { Partners } from "./Partners";
 import css from "./swipe.module.css";
 
@@ -46,7 +46,7 @@ function Examples({ tabs }: { tabs: React.ReactNode }) {
             { label: "Put away", key: "away", more: true, show: <Pick aria-label="Put away" empty="Only the ones in use" value={fl.f.away || null} onValue={(v) => fl.set({ away: v ?? "" })} options={[{ value: "yes", label: "Only the ones put away" }]} /> },
           ]} />
           {unread > 1 && may.edit && !away && !fl.n && <div className={css.line}><span className="dim s">Claude hasn't read {unread} of these.</span><ForClaude small kind="other" job="Write up the examples in the swipe file that have no write-up yet, newest first. For each one look at its contact sheet or picture in the hub, then save the hook, the beats with their times, why it works and what we should copy. Skip the ones with no frames, and tell me which those are.">For Claude</ForClaude></div>}
-          {shown.length ? <div className={css.grid}>{shown.map((s) => <Card key={s.id} s={s} sp={at} />)}</div>
+          {shown.length ? <div className={css.grid}>{shown.map((s) => <Card key={s.id} s={s} open={at.open} />)}</div>
             : link && may.edit && !away ? <Empty title="Not saved yet" action={<Button go icon={Plus} onClick={() => { setAdding({ link }); fl.clear(); }}>Save it</Button>}>{link}</Empty> : <Empty action={<Button onClick={fl.clear}>Clear the filters</Button>}>{away && !all.length ? "Nothing is put away." : "Nothing matches that."}</Empty>}
         </>
       )}</Answer>
@@ -58,20 +58,19 @@ function Examples({ tabs }: { tabs: React.ReactNode }) {
   );
 }
 
-/** The whole card opens it. It is a real link, so it can open in a new tab too. */
-function Card({ s, sp }: { s: SwipeView; sp: Opener }) {
-  const [now] = useSearchParams(), to = new URLSearchParams(now); to.set("open", s.id);
+/** The whole card opens it. It is a real link, so it can open in a new tab too. Drawn again only when the example itself changes. */
+const Card = memo(function Card({ s, open }: { s: SwipeView; open: (id: string) => void }) {
   return (
-    <Link href={`/swipe?${to}`} className={css.card} onClick={sp.mark}>
+    <Link href={`/swipe?open=${s.id}`} className={css.card} onClick={(e) => { e.preventDefault(); open(s.id); }}>
       <Picture of={s} />
       <div className={css.words}>
         <h3>{s.title}</h3>
-        <div className={css.meta}><PlatformMark platform={s.platform} size={16} /><span className="cut">{s.looking && s.titleGuess ? "Getting its title…" : s.author ?? SITE_NAMES[s.platform]}</span>{s.state === "read" && <span className={css.read}><Check aria-hidden />Read</span>}</div>
+        <div className={css.meta}><From of={s} maker={s.looking && s.titleGuess ? "Getting its title…" : s.author} />{s.state === "read" && <span className={css.read}><Check aria-hidden />Read</span>}</div>
         {s.note && <p className={css.said}>{s.note}</p>}
       </div>
     </Link>
   );
-}
+});
 
 /** Drop a file or a link anywhere on the page, or paste one while no box is in use, and the save window opens with it. */
 function useDrop(on: boolean, start: (b: Begin) => void): boolean {

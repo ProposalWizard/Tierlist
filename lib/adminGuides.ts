@@ -340,6 +340,21 @@ export const ADMIN_GUIDES = {
     ],
     dev: "app/star-guest-dev/page.tsx; switch lib/guest/config.ts; start/upgrade lib/guest/start.ts, captcha.ts, moveSaves.ts, campaignCareer.ts; campaigns lib/campaigns.ts; landing app/campaign/[campaign] (middleware.ts rewrites /play/<slug>); prompt components/guest/GuestSavePrompt.tsx, GuestPlayButton.tsx; hooks in app/star-dev/page.tsx; app/auth/callback/route.ts (guest_link=taken); SQL supabase/migrations/guest_accounts.sql; plan docs/plans/2026-10-25/guest-accounts-plan.md.",
   },
+  "/star-saves-dev": {
+    title: "Save messages",
+    what: "Every message about saving in one place, with made-up careers: the bars at the top of the screen, the pop-up after you refresh during a match, the last-saved lines, a save that won't open, and the backups list with copies kept by your account. Most of them only show when something goes wrong, so this is where to read the words.",
+    buttons: [
+      { group: "The page", items: [
+        ["The buttons on the bars", "Do nothing here. In the game they close the bar, or open the choice."],
+        ["Show it", "The pop-up you get when the page was refreshed during a match."],
+        ["Backups", "Two made-up account copies. Restore says it can't get them, because they are not real."],
+        ["Tell us", "On the save that won't open. This one is real: it sends the team a note."],
+      ] },
+    ],
+    saving: ["Three made-up things on this device while the page is open, gone when you leave. Never your own saves, never online."],
+    inGame: ["Everything here is in the game. The account copies need the star_career_history.sql table, which has not been run. The 'we put your money back' bar needs the save check switched from noting to blocking."],
+    dev: "app/star-saves-dev/page.tsx; bars components/star/SaveBars.tsx + SaveBar.tsx, words lib/star/saveBarWords.ts; lines components/star/SaveTimesLines.tsx; pop-up components/star/MatchNotFinished.tsx + lib/star/matchMark.ts; won't open components/star/SaveWontOpen.tsx; backups components/star/SaveBackupsView.tsx + lib/star/accountHistory.ts.",
+  },
   "/star-awards-night-dev": {
     title: "Season awards night",
     what: "The season's awards read out in a small hall: the host calls each award, the three nominees show, then the winner walks up from his table and lifts the trophy. Made-up results: you win 2 of the 5 (Golden Boot, Player of the Season) and lose 3.",
@@ -1186,10 +1201,10 @@ export const ADMIN_GUIDES = {
   },
   "/star-aerials-dev": {
     title: "Headers and volleys",
-    what: "A test page: five ways to decide WHEN and HOW you hit a header or volley (Harry, 28 Nov 2026: \"the headers and volleys system just has never worked with WHEN you hit the ball\"), side by side with today's ball screen, on the real match. Also one aerial move forced at a time.",
+    what: "A test page: five ways to decide WHEN and HOW you hit a header or volley (Harry, 28 Nov 2026: \"the headers and volleys system just has never worked with WHEN you hit the ball\"), side by side with the old ball screen, on the real match. Also one aerial move forced at a time.",
     buttons: [
       { group: "1 · How you hit it", items: [
-        ["Today: ball screen", "The game as it is: the cross comes in, then the Head it? / Volley it? screen opens with its ring and you tap the ball."],
+        ["Old: ball screen", "The old way: the cross comes in, then the Head it? / Volley it? screen opens with its ring and you tap the ball."],
         ["1 · Landing ring", "A ring on the pitch closes onto where you meet the ball. Drag back (anywhere) to aim and set power, let go as the ring goes green. Early: under it. Late: off its edge."],
         ["2 · Aim first", "Tap where in the goal (the dashed box) while the cross is in the air. Your man meets it himself; his Aerial sets how good his timing is."],
         ["3 · Swipe through", "Swipe through the ball as it reaches the white ring: the swipe's direction aims it, its speed is the power, off the middle glances it."],
@@ -1201,16 +1216,17 @@ export const ADMIN_GUIDES = {
         ["Header chance / Volley chance", "Which chance plays. Picking the other kind while a move is forced goes back to Random."],
         ["Replay", "The same chance again, from the cross."],
         ["New chance", "A fresh chance of the same kind."],
+        ["With its build-up / Just the cross", "With: a chance the match serves, after its own build-up, as in a career. Just the cross: a made-up chance that starts as the ball is crossed."],
       ] },
       { group: "3 · The move", items: [
-        ["Standing header / Jumping header / Diving header", "Forces that header on every header chance (today's ball screen), and plays a header chance now."],
-        ["Chest volley / Front volley / Side volley / Bicycle kick / Scorpion kick", "Forces that volley move on every volley chance (today's ball screen), and plays a volley chance now."],
+        ["Standing header / Jumping header / Diving header", "Forces that header on every header chance, and plays a header chance now."],
+        ["Chest volley / Front volley / Side volley / Bicycle kick / Scorpion kick", "Forces that volley move on every volley chance, and plays a volley chance now."],
         ["🎲 Random (game picks)", "No force: the game picks the move from the ball's height and angle, your Aerial and your Technique, as in a career."],
       ] },
     ],
     saving: ["Nothing. The way you hit it and the forced move live on this page only and are cleared when you leave. Nothing commits to the repo."],
-    inGame: ["Nowhere yet: the game keeps today's ball screen until Harry picks one of the five. The moves are the game's own (career, highlights, the Head & Volley drill)."],
-    dev: "app/star-aerials-dev/page.tsx · lib/star/airControl.ts (setTestAirControl, the timing rule, each idea's strike, AIR_CONTROL_NUMBERS) · components/star/AirControlLab.tsx (the marks and the input) · components/star/CanvasMatch.tsx (airLabNow, airLabFrame, airLabStrike; only with the switch set) · lib/star/aerialMoves.ts (setTestAerialMove) · scripts/aerial/control-measure.mts · tests/star/airControl.mts · docs/plans/AERIALS_OPTIONS_2026-11-28.md",
+    inGame: ["The game uses 4 (tap, hold, release) for a header and 1 (the landing ring) for a volley: career, highlights and the Aerial drill. The moves are the game's own (career, highlights, the Head & Volley drill)."],
+    dev: "app/star-aerials-dev/page.tsx · lib/star/airControl.ts (setTestAirControl, the timing rule, each idea's strike, AIR_CONTROL_NUMBERS) · components/star/AirControlLab.tsx (the marks and the input) · components/star/CanvasMatch.tsx (airLabNow, airLabFrame, airLabStrike) · lib/star/airLive.ts (the cross's clock and the camera) · lib/star/aerialMoves.ts (setTestAerialMove) · scripts/aerial/control-measure.mts · tests/star/airControl.mts · docs/plans/AERIALS_OPTIONS_2026-11-28.md",
   },
   "/star-live-chances-dev": {
     title: "Live chances",
@@ -1902,12 +1918,13 @@ export const ADMIN_GUIDES = {
 
   "/star-training-dev": {
     title: "Training Levels",
-    what: "Play any of the 30 levels of any training game straight away, and change any level (Edit level): drag the ball, cones and men on its picture or set its numbers, the way the Scenario Gallery edits a chance.",
+    what: "Play any of the 90 levels of any training game straight away, and change any of the first 30 (Edit level): drag the ball, cones and men on its picture or set its numbers, the way the Scenario Gallery edits a chance.",
     buttons: [
       {
         group: "The level list",
         items: [
           ["Power / Technique / Free Kick / Pace / Vision / Aerial", "The tabs at the top: which training game's levels to show. Aerial (Head & Volley, 21 Oct 2026) is a cross met in the air: a header on odd levels, a volley on even ones."],
+          ["1–30 / 31–60 / 61–90", "Which thirty levels to show. The first thirty are the ones you edit. 31 to 60 are the same games from the other side of the pitch; 61 to 90 swap sides and stand you wider. They are made from the first thirty, so an edit there changes them too."],
           ["A level tile", "Picks that level; tap it again to play it. The line under the number is what it asks for (distance and blockers, gate size, wall, chasers, options and time). Stars appear on a tile after you've played it here."],
           ["The dot on a tile", "Amber: unsaved changes. Green: a saved edit every career plays. Orange: saved on this device only."],
           ["The level panel (right; pinned to the bottom on a phone)", "The picked level: its game, what it asks for, what it plays with, your stars here, and a real picture of that game (taken at level 15)."],
@@ -3557,18 +3574,18 @@ export const ADMIN_GUIDES = {
 
   "/star-dribble-stick-dev": {
     title: "Dribble on the stick (test)",
-    what: "The real match, where every chance you get is a dribble run. Try moving with a stick, as in the 3D games, against the game's own swipe.",
+    what: "The real match, where every chance you get is a dribble run. The game's thumb stick against the old swipe.",
     buttons: [
       {
         items: [
-          ["Stick / Swipe", "How you move on the run. Stick: a stick under your left thumb sets your speed and direction. Swipe: the game's own controls. Each press starts a new match."],
-          ["The stick (left half)", "Put your thumb down anywhere on the left. A small push walks, a full push sprints. Let go and you stop. A fast flick sideways knocks the ball past a man."],
+          ["Stick / Swipe", "How you move on the run. Stick: a stick under your left thumb sets your speed and direction, on your own legs and stamina bar (the game's way). Swipe: the old way. Each press starts a new match."],
+          ["The stick (left half)", "Put your thumb down anywhere on the left. A small push jogs, a full push sprints and drains the stamina bar. Let go and you stop. A fast flick sideways knocks the ball past a man. On a computer: W A S D, Shift sprints, Space knocks it past."],
           ["Right half", "Tap a team-mate to pass to him. A fast sideways swipe knocks the ball past a man."],
         ],
       },
     ],
     saving: ["Nothing is saved. It is a test match: no career, nothing counted."],
-    inGame: ["Nothing here is in the game yet. The game still uses the swipe."],
+    inGame: ["The stick is in the game: every run with the ball in a match (since 25 Dec 2026). The swipe is only here."],
     dev: "app/star-dribble-stick-dev/page.tsx · lib/star/firstPersonDribble.ts (THE STICK) · components/star/CanvasMatch.tsx (dribbleControl, dribbleOnly) · tests/star/dribbleStick.mts",
   },
 

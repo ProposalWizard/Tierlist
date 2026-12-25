@@ -2,7 +2,7 @@
  {
   "k": "V1",
   "c": "OPTIONAL VOICE. The video works without it. Say nothing while an advert is playing",
-  "q": "Over the opening cuts. 6 seconds.",
+  "q": "Over the opening cuts. 7 seconds.",
   "t": "ChatGPT directed one of these adverts, and Claude directed the other. Have a guess which is which."
  },
  {
@@ -15,18 +15,18 @@
   "k": "V3",
   "c": "OPTIONAL VOICE. The video works without it. Say nothing while an advert is playing",
   "q": "Over the message. 9 seconds.",
-  "t": "And the same message. Thirty seconds, one story, and don't show me his face straight away. The boot brand isn't real, so nobody had a head start."
+  "t": "And the same message. Thirty seconds, one story, and don't show me his face straight away. The boot brand isn't real, so there's no old advert to copy."
  },
  {
   "k": "V4",
   "c": "OPTIONAL VOICE. The video works without it. Say nothing while an advert is playing",
-  "q": "The yellow card. Then say nothing until Film A has finished.",
+  "q": "The card with the white A. Then say nothing until Film A has finished.",
   "t": "This is Film A."
  },
  {
   "k": "V5",
   "c": "OPTIONAL VOICE. The video works without it. Say nothing while an advert is playing",
-  "q": "The blue card. Then say nothing until Film B has finished.",
+  "q": "The card with the violet B. Then say nothing until Film B has finished.",
   "t": "And this is Film B."
  },
  {
@@ -39,7 +39,7 @@
   "k": "V7",
   "c": "OPTIONAL VOICE. The video works without it. Say nothing while an advert is playing",
   "q": "Over the second message. 6 seconds.",
-  "t": "That was their second go. I told both of them to find their three weakest moments and fix them, and this is what they changed."
+  "t": "That was their second go. Both of them were told to find their three weakest moments and fix them, and this is what they changed."
  },
  {
   "k": "V8",

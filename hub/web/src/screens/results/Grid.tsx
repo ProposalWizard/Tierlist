@@ -47,8 +47,8 @@ export function Grid({ s: { g, sc, r }, a, b, onSides, onOpen, onPlan }: { s: Se
         </div>
       )}
       {gr.rows.length > MOST && <button type="button" className={css.link} onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${gr.rows.length}`}</button>}
-      <p className={css.key}><span>Weaker</span>{[0.4, 0.6, 0.8, 1, 1.2, 1.6, 2].map((t) => <i key={t} className={heat(t)} />)}<span>Stronger than normal</span><span className={css.kfew}><i />Under 3 videos, too few to colour</span></p>
-      {gr.unset > 0 && <p className={css.under}>{unsetSays(gr.unset, a, b)}.</p>}
+      {gr.rows.length > 0 && gr.cols.length > 0 && <><p className={css.key}><span>Weaker{[0.4, 0.6, 0.8, 1, 1.2, 1.6, 2].map((t) => <i key={t} className={heat(t)} />)}Stronger</span><span><i className={css.nil} />Under 3 videos, too few to colour</span></p>
+      {gr.unset > 0 && <p className={css.under}>{unsetSays(gr.unset, a, b)}.</p>}</>}
     </section>
   );
 }

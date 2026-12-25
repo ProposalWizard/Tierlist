@@ -1,4 +1,4 @@
-import { openFrom, backFrom, type NavEntry, type NavSpot } from "../../lib/star/navReturn";
+import { openFrom, backFrom, settingsSpotOk, shopPhaseFor, type NavEntry, type NavSpot } from "../../lib/star/navReturn";
 
 /** Back goes back (navigation round 1): a screen returns to where it was opened from. */
 const problems: string[] = [];
@@ -16,7 +16,15 @@ check(b.rest.length === 0, "the stack is empty after going back");
 
 // Owner → Reputation is inside Ownership: Back from Reputation's own screen is
 // Ownership's job; Back from Ownership still knows the Phone.
-check(backFrom(s, "reputation").spot?.phase === "media", "Ownership's inner screens share its way out");
+check(backFrom(s, "rule-book").spot?.phase === "media", "Ownership's inner screens share its way out");
+
+// Reputation goes back to whichever screen opened it (K9).
+b = backFrom(openFrom(s, { phase: "ownership", nav: "media" }, "reputation"), "reputation");
+check(b.spot?.phase === "ownership", "Ownership → Reputation → Back should land on Ownership");
+check(backFrom(b.rest, "ownership").spot?.phase === "media", "and Ownership still knows the Phone");
+b = backFrom(openFrom([], { ...PHONE, phoneApp: "relationships" }, "reputation"), "reputation");
+check(b.spot?.phoneApp === "relationships", "Relationships → Reputation → Back should land on Relationships");
+check(backFrom([], "reputation").spot === null, "Reputation from Home goes back Home");
 
 // Phone → Shop → Store (the rail) → Back = Shop → Back = Phone.
 s = openFrom([], PHONE, "shop-kib");
@@ -48,6 +56,21 @@ check(s.length === 1, "switching shop tabs does not add a way back");
 s = openFrom([], PHONE, "settings");
 s = openFrom(s, RELATIONS, "settings");
 check(s.length === 1 && backFrom(s, "settings").spot?.phase === "skills", "the newest way back wins");
+
+// Settings from the Shop goes back to the Shop, and the Shop still knows the Phone (K8, K22).
+s = openFrom([], PHONE, "shop-kib");
+s = openFrom(s, { phase: shopPhaseFor("cars"), nav: "home", shop: { cat: "cars", id: "car", level: 2 } }, "settings");
+b = backFrom(s, "settings");
+check(b.spot?.phase === "shop-lifestyle" && b.spot.shop?.cat === "cars", "Settings from the Shop's cars goes back to the cars");
+check(backFrom(b.rest, "shop-lifestyle").spot?.phase === "media", "after Settings, the Shop still goes back to the Phone");
+check(shopPhaseFor("cans") === "shop-kib" && shopPhaseFor("boots") === "shop-boots", "cans and boots have their own shop screens");
+
+// Settings from the youth team goes back there, but only while you are still in it.
+b = backFrom(openFrom([], { phase: "youth", nav: "home" }, "settings"), "settings");
+check(b.spot?.phase === "youth" && settingsSpotOk(b.spot, { club: true, youth: true }), "Settings from the youth team goes back to it");
+check(!settingsSpotOk({ phase: "youth" }, { club: true, youth: false }), "no longer in the youth team: Home");
+check(!settingsSpotOk({ phase: "manager-talk" }, { club: true, youth: false }), "a signed player never returns to a trial screen");
+check(settingsSpotOk({ phase: "wage-talk" }, { club: false, youth: false }), "the first contract talk is still there to go back to");
 
 if (problems.length) {
   console.log("FAIL");

@@ -1,4 +1,5 @@
 "use client";
+import { shownSkill } from "@/lib/star/rating";
 import { PACKED_APP } from "@/lib/app/packed";
 import { fameOf, fameLevel } from "@/lib/star/fame";
 import { useState } from "react";
@@ -15,8 +16,8 @@ import { awardWhen } from "@/lib/star/awardText";
 import { ClubCard, StatBar, PressButton, RiseIn, CountUp, rgba, useClubTheme } from "./ui";
 import { SegTabs, CardTitle } from "./screenKit";
 import { MONEY_SIGN } from "@/lib/star/money";
-import { shownSkill } from "@/lib/star/rating";
 import { mechanicDef } from "@/lib/star/mechanics";
+import { aerialOf } from "@/lib/star/aerial";
 
 /** Aerial & Acrobatics is hidden while headers and volleys are out (mechanics.ts `paused`). */
 const aerialHidden = !!mechanicDef("aerial").paused;
@@ -341,7 +342,7 @@ export default function DashboardStats({ career, onRenew, view }: Props) {
               {(["pace", "power", "technique", "vision", "freeKick", "aerial"] as const).filter((k) => !(k === "aerial" && aerialHidden)).map((k) => (
                 <div key={k} className="rounded-lg bg-black/30 py-1 ring-1 ring-white/5" title={k === "aerial" ? "Aerial & Acrobatics" : undefined}>
                   <div className="text-[9px] font-black uppercase text-white/75">{k === "freeKick" ? "FK" : k === "aerial" ? "AIR" : k.slice(0, 4)}</div>
-                  <div className="text-sm font-black tabular-nums text-emerald-300">{shownSkill(career.skills[k])}</div>
+                  <div className="text-sm font-black tabular-nums text-emerald-300">{shownSkill(k === "aerial" ? aerialOf(career.skills) : career.skills[k])}</div>
                 </div>
               ))}
             </div>

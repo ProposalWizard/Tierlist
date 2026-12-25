@@ -251,6 +251,8 @@ export function makeIdentity(player: StarPlayer, division: CareerDivision = "pre
     // computeStarRating's own note. A placeholder here only so every
     // required CareerState field is present in this one literal.
     starRating: 2.5,
+    honourKeep: 0,
+    skillKeep: {},
     fame: 1,
     seasonStats: { ...EMPTY_SEASON_STATS },
     careerStats: { ...EMPTY_SEASON_STATS },
@@ -1646,6 +1648,33 @@ export function resolveSeasonWinners(career: CareerState): SeasonWinners {
  */
 function ladderFor(career: CareerState): LadderOutcome {
   return seasonLadder(career);
+}
+
+/**
+ * THE SEASON AWARDS COME FIRST (card K3, 25 Dec 2026): before the Ballon d'Or
+ * and before the transfer window, so nobody picks a club before seeing who won.
+ * The awards screen reads three things only the rollover used to write: the
+ * winners, every league and cup, and your records. This works them out from
+ * the finished season, with the very steps `advanceSeason` takes, so the later
+ * rollover agrees (tests/star/seasonAwardsFirst.mts). For looking at only:
+ * never save it, or the rollover would run on a career that has already moved.
+ */
+export function seasonReviewCareer(from: CareerState): CareerState {
+  const career = returnLoansHome(from);
+  let ladder: LadderOutcome | null = null;
+  try { ladder = ladderFor(career); } catch { /* the review shows without the play-offs */ }
+  const winners = resolveSeasonWinners(career);
+  let world: ReturnType<typeof finishWorld> | null = null;
+  try { world = finishWorld(career); } catch { /* the winners above have their own fallback */ }
+  let lastWorld = from.lastWorld;
+  try { lastWorld = summariseWorld(career, world, ladder, winnersList(career, winners, world, ladder), finishedCupsOf(career)); } catch { /* keep the old one */ }
+  return { ...from, lastSeasonWinners: winners, lastWorld, lastSeasonRecords: from.seasonRecords ?? [] };
+}
+
+/** Is the awards screen showing the season still being closed (true), or one an
+ *  older save already rolled over (false: its Continue goes to the new season)? */
+export function awardsBeforeRollover(career: CareerState): boolean {
+  return career.lastSeasonAwardStats?.season === career.season;
 }
 
 /**

@@ -9,7 +9,7 @@ import { useSyncExternalStore } from "react";
 import type { FileUse, Version } from "../../../shared/types";
 import { toast } from "../kit/toast";
 import { call, HubError } from "./api";
-import { factsOf, shotsOf, type Facts } from "./frames";
+import { factsOf, shotsOf, stillsSheet, type Facts } from "./frames";
 import { change, refresh } from "./hub";
 
 export interface Uploading {
@@ -27,7 +27,6 @@ type Piece = Blob & { name?: string; lastModified?: number };
 let list: Uploading[] = [], n = 0, told = 0; const ears = new Set<() => void>();
 const tellNow = () => { clearTimeout(told); told = 0; list = [...list]; ears.forEach((f) => f()); }, tellSoon = () => { told ||= window.setTimeout(tellNow, 250); };
 export const useUploads = () => useSyncExternalStore((f) => (ears.add(f), () => ears.delete(f)), () => list);
-export const forget = (id: number) => { list.find((u) => u.id === id)?.stop(); };
 const live = () => list.some((u) => u.state !== "failed");
 addEventListener("beforeunload", (e) => { if (live()) e.preventDefault(); });
 /* A phone that goes to sleep stops sending, so the screen stays on while something is on its way. */
@@ -71,7 +70,7 @@ const print = (space: string, f: Piece, name: string, what: FileUse) => [space, 
 /** Throws away the pieces of an upload nobody wants to finish. */
 const drop = (key: string, url: string) => { remember(key, null); void fetch(new URL(url, location.href).pathname, { method: "DELETE" }).catch(() => {}); };
 
-interface Watch { /** What the tray calls it. */ title: string; signal: AbortSignal; times?: number; onSent: (n: number) => void; onEnd: () => void; onTrouble: () => void; onPlan: (path: string | null) => void }
+interface Watch { /** What the tray calls it. */ title: string; signal: AbortSignal; times?: number; onSent: (n: number) => void; onEnd: () => void; onTrouble: () => void; /** What clears away the pieces, once there are any. */ onPlan: (tidy: (() => void) | null) => void }
 async function send(space: string, blob: Piece, name: string, type: string, what: FileUse, facts: Facts, w: Watch): Promise<Uploaded> {
   const key = print(space, blob, name, what), free = busyWith(key); if (list.some((u) => u.cut === key)) { list = list.filter((u) => u.cut !== key); tellNow(); }
   try { return await sendAs(key, space, blob, name, type, what, facts, w); } finally { free(); }
@@ -82,7 +81,7 @@ async function sendAs(key: string, space: string, blob: Piece, name: string, typ
     const plan = kept?.plan ?? (await stubborn(() => call<Plan>(`/api/s/${space}/upload`, { name, type, bytes: blob.size, what, small: true }), w.signal, hold)).value, path = new URL(plan.url).pathname, run = new AbortController(), cut = () => run.abort(); w.signal.addEventListener("abort", cut);
     try {
       if (plan.parts === 1 && plan.partSize >= blob.size) { w.onPlan(null); return (await stubborn(() => inLane(() => put(`${path}?${new URLSearchParams(Object.entries(known).map(([k, v]) => [k, String(v)]))}`, blob, type, w.onSent, run.signal)), run.signal, hold)) as Uploaded; }
-      w.onPlan(path); const size = (i: number) => Math.min(plan.partSize, blob.size - (i - 1) * plan.partSize), done = new Map((kept?.parts ?? []).map((p) => [p.part, p.etag])), todo = Array.from({ length: plan.parts }, (_, i) => i + 1).filter((i) => !done.has(i)), moving = new Map<number, number>(), parts = () => [...done].map(([part, etag]) => ({ part, etag }));
+      w.onPlan(() => drop(key, plan.url)); const size = (i: number) => Math.min(plan.partSize, blob.size - (i - 1) * plan.partSize), done = new Map((kept?.parts ?? []).map((p) => [p.part, p.etag])), todo = Array.from({ length: plan.parts }, (_, i) => i + 1).filter((i) => !done.has(i)), moving = new Map<number, number>(), parts = () => [...done].map(([part, etag]) => ({ part, etag }));
       const show = () => w.onSent([...done.keys()].reduce((a, i) => a + size(i), 0) + [...moving.values()].reduce((a, b) => a + b, 0)); show(); remember(key, { ...mine, plan, parts: parts() });
       const t0 = performance.now(), had = done.size; let working = 0;
       // Two pieces at a time, and more only on a fast line: whatever is half way when the line drops has to be sent again.
@@ -98,7 +97,7 @@ async function sendAs(key: string, space: string, blob: Piece, name: string, typ
       });
       w.onEnd(); const r = (await stubborn(() => call<Uploaded>(`${path}/done`, { parts: parts(), ...known }), run.signal, hold)).value; remember(key, null); return r;
     } catch (e) {
-      run.abort(); if (stopped(w.signal)) { if (plan.parts > 1) drop(key, plan.url); throw e; }
+      run.abort(); if (stopped(w.signal)) throw e;
       // What we remembered no longer fits (it ran out, or was cleaned away): start this file from the beginning, once.
       if (over(e)) remember(key, null); if (kept && over(e)) { kept = null; w.onSent(0); continue; } throw e;
     } finally { w.signal.removeEventListener("abort", cut); }
@@ -123,7 +122,7 @@ export const pickFiles = (o: { accept?: string; many?: boolean } = {}) => new Pr
 
 /* ------------------------------------------------ the queue: two at a time, and versions of one video in the order you gave them */
 interface Item { blob: Piece; name: string; type: string; what: FileUse }
-interface Job { u: Uploading; space: string; items: Item[]; stop: AbortController; path: string | null; at: [number, number][]; ok: (r: Uploaded[]) => void; out: Uploaded[]; sent: number[] }
+interface Job { u: Uploading; space: string; items: Item[]; stop: AbortController; tidy: (() => void) | null; at: [number, number][]; ok: (r: Uploaded[]) => void; out: Uploaded[]; sent: number[] }
 const jobs: Job[] = [], MOST = 2;
 const set = (j: Job, p: Partial<Uploading>, soon = false) => { Object.assign(j.u, p); list = list.map((x) => (x.id === j.u.id ? { ...j.u } : x)); if (soon) tellSoon(); else tellNow(); };
 const next = () => { for (const [i, j] of jobs.entries()) { if (jobs.filter((x) => /^(reading|sending|finishing)$/.test(x.u.state)).length >= MOST) return; if (j.u.state === "waiting" && !jobs.slice(0, i).some((x) => x.u.videoId && x.u.videoId === j.u.videoId && x.u.state !== "failed")) void go(j); } void stayAwake(); };
@@ -140,16 +139,20 @@ async function go(j: Job) {
   try {
     for (let i = j.out.length; i < items.length; i++) {
       const it = items[i]!, facts = await factsOf(it.blob, it.type); if (j.stop.signal.aborted) return; set(j, { state: "sending" });
-      j.out.push(await send(space, it.blob, it.name, it.type, it.what, facts, { title: j.u.name, signal: j.stop.signal, onSent: (x) => { j.sent[i] = Math.min(x, it.blob.size); moved(j, j.sent.reduce((a, b) => a + b, 0)); }, onEnd: () => { if (i === items.length - 1) set(j, { state: "finishing" }); }, onTrouble: () => { j.at = []; set(j, { offline: true, speed: null, left: null }); }, onPlan: (p) => { j.path = p; } })); j.sent[i] = it.blob.size;
+      j.out.push(await send(space, it.blob, it.name, it.type, it.what, facts, { title: j.u.name, signal: j.stop.signal, onSent: (x) => { j.sent[i] = Math.min(x, it.blob.size); moved(j, j.sent.reduce((a, b) => a + b, 0)); }, onEnd: () => { if (i === items.length - 1) set(j, { state: "finishing" }); }, onTrouble: () => { j.at = []; set(j, { offline: true, speed: null, left: null }); }, onPlan: (t) => { j.tidy = t; } })); j.sent[i] = it.blob.size;
     }
     const last = j.out[j.out.length - 1]!, w = items[0]!.what, note = w.to === "version" ? w.note?.trim() : undefined; gone(j); if (last.version) say(last.says); refresh(space, ["files", "videos"]); j.ok(j.out);
     // Picked up again with other words about what changed: the new words win.
-    if (last.version && note && note !== last.version.note) void change(space, "version.note", { id: last.version.id, note }); if (last.version && items[0]!.type.startsWith("video/")) void pictures(space, last.version.id, items[0]!.blob);
+    if (last.version && note && note !== last.version.note) void change(space, "version.note", { id: last.version.id, note }); if (last.version) void pictures(space, last.version.id, items[0]!.type.startsWith("video/") ? items[0]!.blob : items.map((x) => x.blob));
   } catch (e) { if (j.stop.signal.aborted) return; set(j, { state: "failed", offline: false, speed: null, left: null, why: e instanceof Error ? e.message : "The upload stopped." }); next(); }
 }
-function start(space: string, items: Item[], name: string): Promise<Uploaded[]> {
+function start(space: string, items: Item[], name: string, had: Uploaded[] = []): Promise<Uploaded[]> {
   return new Promise((ok) => {
-    const j: Job = { space, items, stop: new AbortController(), path: null, at: [], ok, out: [], sent: [], u: { id: ++n, space, name, videoId: items[0]!.what.to === "version" ? items[0]!.what.videoId : null, bytes: items.reduce((a, x) => a + x.blob.size, 0), sent: 0, state: "waiting", offline: false, speed: null, left: null, why: null, cut: null, again: () => { if (j.u.state === "failed") { set(j, { state: "waiting", why: null }); next(); } else wake(); }, stop: () => { if (j.stop.signal.aborted) return; j.stop.abort(); gone(j); ok([]); } } };
+    const j: Job = { space, items, stop: new AbortController(), tidy: null, at: [], ok, out: [...had], sent: had.map((_, i) => items[i]!.blob.size), u: { id: ++n, space, name, videoId: items[0]!.what.to === "version" ? items[0]!.what.videoId : null, bytes: items.reduce((a, x) => a + x.blob.size, 0), sent: 0, state: "waiting", offline: false, speed: null, left: null, why: null, cut: null, again: () => { if (j.u.state === "failed") { set(j, { state: "waiting", why: null }); next(); } else wake(); }, stop: () => {
+      if (j.stop.signal.aborted) return; const left = j.u.state === "failed"; j.stop.abort(); gone(j); ok([]); if (left) return void j.tidy?.();
+      // A slip of the finger on a big file: the pieces stay for a moment, so it can go on from where it was.
+      const t = setTimeout(() => j.tidy?.(), 9000); toast(`Stopped "${name}".`, { label: "Carry on", go: () => { clearTimeout(t); void start(space, items, name, j.out); } });
+    } } };
     jobs.push(j); list = [...list, j.u]; tellNow(); next();
   });
 }
@@ -168,10 +171,10 @@ export async function uploadFiles(space: string, files: Piece[], what: FileUse, 
 
 /* ------------------------------------------------ posters and contact sheets */
 const made = new Set<string>(); let making: Promise<unknown> = Promise.resolve();
-/** Makes and sends the poster and contact sheet of a version, once per visit. Safe to call for one that has them already. */
-export function pictures(space: string, versionId: string, src: Blob | string): Promise<void> {
+/** Makes and sends the poster and contact sheet of a version, once per visit. Safe to call for one that has them already. Several: the pictures of a static, which only need the sheet. */
+export function pictures(space: string, versionId: string, src: Blob | string | (Blob | string)[]): Promise<void> {
   if (made.has(versionId)) return Promise.resolve(); made.add(versionId);
-  const one = async () => { try { const s = await shotsOf(src); await uploadFile(space, s.poster, { to: "poster", versionId }, { name: "poster.jpg", quiet: true }); await uploadFile(space, s.sheet, { to: "sheet", versionId }, { name: "sheet.jpg", quiet: true }); } catch (e) { console.warn("pictures", versionId, e); } };
+  const one = async () => { try { if (Array.isArray(src)) return void (await uploadFile(space, await stillsSheet(src), { to: "sheet", versionId }, { name: "sheet.jpg", quiet: true })); const s = await shotsOf(src); await uploadFile(space, s.poster, { to: "poster", versionId }, { name: "poster.jpg", quiet: true }); await uploadFile(space, s.sheet, { to: "sheet", versionId }, { name: "sheet.jpg", quiet: true }); } catch (e) { console.warn("pictures", versionId, e); } };
   // One video at a time: each needs the device's whole attention for a few seconds.
   const mine = making.then(one); making = mine; return mine;
 }

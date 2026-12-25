@@ -34,6 +34,19 @@ import { lateRecord, lateValue } from "./lateData";
  * reason for validating what comes back off the wire.
  */
 
+/**
+ * NEW DRAWINGS HARRY HAS NOT PICKED YET (Dec 2026). They carry
+ * `source.newFrom` in the JSON. One line each: false takes that whole set out
+ * of the game and every tool. To keep one for good, delete its `newFrom`; to
+ * drop one, delete it. Sheet: npx tsx scripts/chances/drawings.mts <kind> new
+ */
+export const NEW_DRAWINGS: Record<string, boolean> = {
+  M18: true, // cutbacks
+  M19: true, // crosses from the byline
+  M20: true, // through balls
+  M22: true, // corners
+};
+
 interface RawFile {
   scenarios?: Record<string, unknown>;
 }
@@ -72,6 +85,8 @@ export const AUTHORED_SCENARIOS: Record<string, MatchScenario> = lateRecord(() =
   const src = lateValue<RawFile>("authored-scenarios").scenarios;
   if (!src || typeof src !== "object") return out;
   for (const [id, value] of Object.entries(src)) {
+    const from = (value as MatchScenario | null)?.source?.newFrom;
+    if (from && !NEW_DRAWINGS[from]) continue;
     if (isMatchScenario(value)) out[id] = normaliseScenarioCamera(value);
     else if (typeof console !== "undefined") {
       console.warn(`authoredScenarios.json: dropping "${id}" — not a MatchScenario`);

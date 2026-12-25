@@ -60,7 +60,7 @@ const l1 = levelConfig("aerial", 1), l2 = levelConfig("aerial", 2), l30 = levelC
 ok(!l1.volley && l2.volley && l30.keeperStrength > l1.keeperStrength + 50, `level 1 a header (keeper ${l1.keeperStrength}), level 2 a volley, level 30 keeper ${l30.keeperStrength}`);
 let c = fresh;
 for (let lv = 1; lv <= 6; lv++) c = applyLevelResult(c, "aerial", lv, 3).career;
-ok(c.skills.aerial === 58 && starsOf(c, "aerial").slice(0, 6).every(s => s === 3), `six levels at three stars: Aerial ${fresh.skills.aerial} → ${c.skills.aerial}`);
+ok(c.skills.aerial === 52 && starsOf(c, "aerial").slice(0, 6).every(s => s === 3), `six levels at three stars: Aerial ${fresh.skills.aerial} → ${c.skills.aerial}`);
 ok(computeStarRating(c) === computeStarRating({ ...c, skills: { ...c.skills, aerial: 40 } }), "Aerial does not move the star rating (weight 0 for now)");
 
 console.log("\n4. THE STRIKE");

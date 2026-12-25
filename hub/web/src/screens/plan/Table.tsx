@@ -100,7 +100,7 @@ function Bulk({ picked, all, edits, away, onAll, onNone }: { picked: VideoCard[]
       <StagePick aria-label="Stage for the ticked ones" value={null} empty="Stage" onValue={(stage) => stage && edits.all(picked, { stage })} />
       <Pick aria-label="Responsible for the ticked ones" value={null} empty="Responsible" options={[...list.map((p) => ({ value: p.id, label: p.name })), { value: NONE, label: "Nobody yet" }]} onValue={(who) => who && edits.all(picked, { who: who === NONE ? null : who })} />
       <Pop label="Date for the ticked ones" button={(p) => <Button icon={CalendarDays} {...p}>Date</Button>}>{(close) => <><Month value={null} onPick={(planDate) => { close(); edits.all(picked, { planDate }); }} /><div className={css.clock}><Button text small onClick={() => { close(); edits.all(picked, { planDate: null, planTime: null }); }}>No date</Button></div></>}</Pop>
-      <Button icon={away ? ArchiveRestore : Archive} onClick={() => { onNone(); edits.away(picked, !away); }}>{away ? "Bring back" : "Put away"}</Button>
+      <Button icon={away ? ArchiveRestore : Archive} onClick={() => { onNone(); void edits.away(picked, !away); }}>{away ? "Bring back" : "Put away"}</Button>
       <IconButton icon={X} label="Untick all of them" onClick={onNone} />
     </div>
   );
@@ -111,7 +111,7 @@ export function menuFor(v: VideoCard, handle: string, edits: Edits, details: (v:
   return [
     { label: "Change details", icon: SquarePen, onPick: () => details(v) },
     { label: "Copy its link", icon: Copy, onPick: () => void copy(`${location.origin}/${handle}/video/${v.id}`, "Link copied.") }, "line",
-    { label: v.archivedAt ? "Bring back" : "Put away", icon: v.archivedAt ? ArchiveRestore : Archive, onPick: () => edits.away([v], !v.archivedAt) },
+    { label: v.archivedAt ? "Bring back" : "Put away", icon: v.archivedAt ? ArchiveRestore : Archive, onPick: () => void edits.away([v], !v.archivedAt) },
   ];
 }
 interface RowProps { r: Row; edit: boolean; edits: Edits; details: (v: VideoCard) => void; moved: boolean }

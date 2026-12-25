@@ -10,8 +10,8 @@
  * both screens give this component a box (width × height, his boots on the
  * box's bottom edge) and never draw the player themselves.
  *
- * Today it draws the current figure: on Home the drag-to-turn, tap-to-
- * celebrate SpinPlayer; on the title the PlayerAvatar with the ball. Around
+ * Today it draws the current figure: on Home the tap-to-celebrate
+ * SpinPlayer (a sideways swipe on him turns the page: J2, 25 Dec 2026); on the title the PlayerAvatar with the ball. Around
  * it (New Home look only): a pool of club-coloured light on the grass, a
  * soft glow behind him and a gentle idle bounce, so he reads as the star of
  * the screen rather than a cut-out.
@@ -30,7 +30,7 @@ export interface HomePlayerProps {
   /** The box he stands in; his boots sit on its bottom edge. */
   width: number;
   height: number;
-  /** Home: drag to turn, tap to celebrate. Title: stands with the ball. */
+  /** Home: tap to celebrate. Title: stands with the ball. */
   where: "home" | "title";
   look: AvatarStyle;
   kitShirt: string;
@@ -46,10 +46,10 @@ export interface HomePlayerProps {
 export function HomePlayerFigure({ career, width, height, where, look, kitShirt, kitTrim, celebrate = false }: HomePlayerProps) {
   const style = usePlayerStyleLook();
   const old = where === "home"
-    ? <SpinPlayer career={career} width={width} height={height} look={look} kitShirt={kitShirt} kitTrim={kitTrim} autoCelebrate={celebrate} />
+    ? <SpinPlayer career={career} width={width} height={height} look={look} kitShirt={kitShirt} kitTrim={kitTrim} autoCelebrate={celebrate} drag={false} />
     : <PlayerAvatar career={career} width={width} height={height} look={look} />;
   // Settings → Look → "Player style: New": your Style A player (same box); Old: today's figure.
-  if (style === "new") return <ToonHomePlayer career={career} width={width} height={height} where={where} kitShirt={kitShirt} kitTrim={kitTrim} fallback={old} />;
+  if (style === "new") return <ToonHomePlayer career={career} width={width} height={height} where={where} kitShirt={kitShirt} kitTrim={kitTrim} celebrate={celebrate} fallback={old} />;
   return old;
 }
 

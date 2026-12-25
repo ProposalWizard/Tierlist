@@ -22,13 +22,13 @@ O14|P|Only worth a full read once football Twitter (W20) is decided.
 O15|C|Built: 138 texts instead of 4. Your mum, agent, gaffer and physio now talk about your real last match, your deal and who is next, and nothing comes back inside five weeks.
 O16|D|Works. 253 cup ties over 18 test seasons, none missing.
 O17|P|The fixtures app does the job. A calendar can come with stories.
-O18|C|You asked for training to take years. It belongs in the pacing pass with V4.
-O19|C|Same pacing pass as V4.
+O18|C|Built, show it: 90 levels a skill (was 30). The keenest player is a 99 in season 10 (was season 4). Keep?
+O19|M|Built with O18: 90 levels a skill in three sets.
 O20|T|Play each of the five at levels 1, 15 and 30.
 O21|T|Mikey's three small games. One play each.
 O22|R|Hide the row while stories are off. It comes back with them.
 O23|T|Play all six once. Mark fun, fine or cut.
-O25|C|Rest rarely matters today. Decide it in the pacing pass.
+O25|M|Measured: rest gives you 33 training sessions a season, never resting 14. It matters now. Goes with O18.
 O26|C|Drop the 22 old dilemmas. The life stories replace them.
 O27|P|Stories stay off until you say they are perfect.
 O28|M|Decided by O26.
@@ -190,9 +190,9 @@ U31|R|Handbook lines corrected.
 V1|D|Built to your 28 Nov plan.
 V2|C|Pick the headers and volleys feel on the test page. That is still waiting on you.
 V3|T|Ten matches: which skills can you feel.
-V4|C|Measured: the first skill maxed in season 11 when training twice a week. Pick: keep that pace and slow the last ten points.
+V4|M|Built with O18.
 V5|D|Measured: trophies add 5 to 8 points on the same skills. Good.
-V6|C|Measured: a star player tops out in season 8 of 20. Pick: stretch it to season 14.
+V6|M|Built with O18: the keenest player tops out in season 10 of 20 (was 4).
 V7|D|The points table is live. Its idea list can wait.
 V8|M|Same as O37.
 V9|C|Put them at levels 40, 70 and 100.
