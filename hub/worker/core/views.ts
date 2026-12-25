@@ -103,16 +103,19 @@ export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
       files: vf.map((f, i) => { const name = fileName(v, ver.n, extOf(f.name, f.type), vf.length > 1 ? i + 1 : undefined); return { name, type: f.type, url: c.out.link(f), download: c.out.link(f, { download: true, as: name }) }; }) };
   });
 }
+/** Where a post's video is out. A handful of rows, so it is asked once for the post and not once for each of its accounts: left to choose, SQLite goes through everything the account ever posted. */
+const outOf = (c: Ctx, p: T.Post) => c.t.published.where("videoId=? AND goneAt IS NULL ORDER BY at DESC", p.videoId);
+/** The same, with what the video's other posts are doing on every account. */
+export const elsewhere = (c: Ctx, p: T.Post) => ({ out: outOf(c, p), others: c.db.all<Pick<T.Target, "accountId" | "state" | "error"> & { post: T.Post["state"]; at: number }>("SELECT t.accountId, t.state, t.error, p.state post, p.at FROM posts p CROSS JOIN targets t ON t.postId=p.id WHERE p.videoId=? AND p.id<>?", p.videoId, p.id) });
 /** Is this video on that account already, without this post? As a sentence. */
-export function outThere(c: Ctx, p: T.Post, t: Pick<T.Target, "id" | "accountId">, name: string): string | null {
-  const was = c.t.published.first("videoId=? AND accountId=? AND goneAt IS NULL AND (targetId IS NULL OR targetId<>?) ORDER BY at DESC", p.videoId, t.accountId, t.id); return was ? `This video already went to ${name} on ${niceDay(c.day(was.at), c.today)}.` : null;
+export function outThere(c: Ctx, p: T.Post, t: Pick<T.Target, "id" | "accountId">, name: string, out = outOf(c, p)): string | null {
+  const was = out.find((x) => x.accountId === t.accountId && x.targetId !== t.id); return was ? `This video already went to ${name} on ${niceDay(c.day(was.at), c.today)}.` : null;
 }
 /** The same, or on its way there with another post, or nobody knows because the last try never got an answer (every sentence about that, from the engine, a platform file or ./copies.ts, says to look on the account). */
-export function there(c: Ctx, p: T.Post, t: Pick<T.Target, "id" | "accountId">, name: string): string | null {
-  const was = outThere(c, p, t, name); if (was) return was;
-  if (c.t.targets.first("accountId=? AND id<>? AND state='failed' AND error LIKE '%ook on %' AND postId IN (SELECT id FROM posts WHERE videoId=?)", t.accountId, t.id, p.videoId)) return `The last try to put this on ${name} may have gone out anyway, so look there first.`;
-  // CROSS JOIN: the video's own few posts first. Left to choose, SQLite goes through everything the account ever posted, and this is asked for every post on every list.
-  const next = c.db.all<{ at: number }>("SELECT p.at FROM posts p CROSS JOIN targets t ON t.postId=p.id WHERE p.videoId=? AND p.id<>? AND p.state IN ('approved','sending') AND t.accountId=? AND t.state NOT IN ('done','failed','cancelled') LIMIT 1", p.videoId, p.id, t.accountId)[0];
+export function there(c: Ctx, p: T.Post, t: Pick<T.Target, "id" | "accountId">, name: string, e: ReturnType<typeof elsewhere>): string | null {
+  const was = outThere(c, p, t, name, e.out); if (was) return was; const there = e.others.filter((x) => x.accountId === t.accountId);
+  if (there.some((x) => x.state === "failed" && /ook on /i.test(x.error ?? ""))) return `The last try to put this on ${name} may have gone out anyway, so look there first.`;
+  const next = there.find((x) => (x.post === "approved" || x.post === "sending") && !["done", "failed", "cancelled"].includes(x.state));
   return next ? `This video is already set to go to ${name}, ${midWhen(next.at, c.tz, c.now)}.` : null;
 }
 function postProblems(c: Ctx, p: T.Post, v: T.Video, ver: T.Version, files: T.FileRow[], ts: T.TargetView[], missed: boolean): Problem[] {
@@ -125,9 +128,8 @@ function postProblems(c: Ctx, p: T.Post, v: T.Video, ver: T.Version, files: T.Fi
   if (!ts.some((t) => t.state !== "cancelled")) out.push({ level: "stop", where: "account", text: "Pick at least one account." });
   // A chat can ask for "post it again" too, so whoever says yes still sees that it is a second time.
   const level = p.repeatOk ? "warn" as const : "stop" as const, end = p.repeatOk ? "This puts it there once more." : 'Tick "post it again" if you mean to.';
-  if (!p.repeatOk || p.state === "draft") for (const t of ts) {
-    if (t.state === "done" || t.state === "cancelled") continue;
-    const why = there(c, p, t, t.account.name); if (why) out.push({ level, where: "account", accountId: t.accountId, text: `${why} ${end}` });
+  const left = !p.repeatOk || p.state === "draft" ? ts.filter((t) => t.state !== "done" && t.state !== "cancelled") : [], e = left.length ? elsewhere(c, p) : null; if (e) for (const t of left) {
+    const why = there(c, p, t, t.account.name, e); if (why) out.push({ level, where: "account", accountId: t.accountId, text: `${why} ${end}` });
   }
   return out;
 }

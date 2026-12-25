@@ -39,20 +39,20 @@ const ORDER = "CASE kind WHEN 'post.hold' THEN 0 WHEN 'post.tidy' THEN 0 WHEN 'p
 export const nextJobAt = (db: Db): number | null => one<{ at: number | null }>(db, "SELECT min(at) at FROM (SELECT min(runAt) at FROM jobs WHERE busyUntil IS NULL UNION ALL SELECT min(max(runAt,busyUntil)) FROM jobs WHERE busyUntil IS NOT NULL)")?.at ?? null;
 /** Whatever was running when this profile's object stopped (a new version of the hub, a crash) starts again in a moment, not after its whole twelve minutes. Requests it had just sent get that moment to land. */
 export const afterStop = (db: Db, now: number) => db.run("UPDATE jobs SET busyUntil=?, tries=tries+1 WHERE busyUntil IS NOT NULL", now + 40_000);
-/** Jobs that never stop by themselves: there is always a next time. */
-const FOREVER = new Set(["daily", "account.sync"]);
+/** Jobs that never stop by themselves: there is always a next time. After too many failed tries it is six hours away. */
+const FOREVER = new Set(["daily", "account.sync"]), later = (e: Engine, j: Job) => e.db.run("UPDATE jobs SET runAt=?, tries=0, busyUntil=NULL WHERE id=? AND runAt=? AND busyUntil IS NOT NULL", e.now + 6 * 3_600_000, j.id, j.runAt);
 function giveUp(e: Engine, j: Job) { e.db.run("DELETE FROM jobs WHERE id=? AND runAt=?", j.id, j.runAt); if (j.kind === "post.step") try { gaveUp(e, j.key); } catch (x) { console.error("giving up", j.key, x instanceof Error ? x.message : String(x)); } }
 async function runJob(e: Engine, j: Job) {
   const h = HANDLERS[j.kind], mine = "id=? AND runAt=? AND busyUntil IS NOT NULL"; if (!h) { e.db.run("DELETE FROM jobs WHERE id=?", j.id); return; }
-  // It stopped the whole object several times running: not again.
-  if (j.tries >= TRIES && !FOREVER.has(j.kind)) { giveUp(e, j); return; }
+  // It stopped the whole object several times running: not again now.
+  if (j.tries >= TRIES) { (FOREVER.has(j.kind) ? later : giveUp)(e, j); return; }
   try {
     const a = await h(e, j);
     // If someone asked for the same job again while it ran, their new time wins.
     if (a) e.db.run(`UPDATE jobs SET runAt=?, tries=0${a.data !== undefined ? ", data=?" : ""} WHERE ${mine}`, Math.round(a.again), ...(a.data !== undefined ? [a.data ? JSON.stringify(a.data) : null] : []), j.id, j.runAt); else e.db.run(`DELETE FROM jobs WHERE ${mine}`, j.id, j.runAt);
   } catch (x) {
     console.warn("job", j.kind, j.key, "try", j.tries + 1, x instanceof Error ? `${x.name}: ${x.message}` : String(x));
-    if (j.tries + 1 >= TRIES) { if (FOREVER.has(j.kind)) e.db.run(`UPDATE jobs SET runAt=?, tries=0 WHERE ${mine}`, e.now + 6 * 3_600_000, j.id, j.runAt); else giveUp(e, j); }
+    if (j.tries + 1 >= TRIES) (FOREVER.has(j.kind) ? later : giveUp)(e, j);
     else e.db.run(`UPDATE jobs SET runAt=?, tries=tries+1 WHERE ${mine}`, e.now + BACK[Math.min(j.tries, BACK.length - 1)]!, j.id, j.runAt);
   } finally { e.db.run("UPDATE jobs SET busyUntil=NULL WHERE id=?", j.id); }
 }

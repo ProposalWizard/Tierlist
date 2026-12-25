@@ -14,7 +14,7 @@ import { approveVersion } from "./files";
 import { action, HUB, newId, oops, query, z, zClock, zDay, zId, zMaybe, zMoment, zText, zUrl, zWords, type Ctx } from "./kit";
 import { findVideo, label, pushStage, setStage, zKind } from "./videos";
 import { markOf, printOf } from "./print";
-import { postViews, SHOWN, there, videoCards } from "./views";
+import { elsewhere, postViews, SHOWN, there, videoCards } from "./views";
 import { typedNumbers } from "./readings";
 import { firstWords, onlyDifferent, ownWords, saveOwn, wordsFor, zOptions } from "./words";
 
@@ -225,7 +225,7 @@ function prepare(c: Ctx, a: z.output<typeof zPrepare>): T.Post {
 }
 const freshStart = (c: Ctx, t: T.Target) => { c.t.targets.patch(t.id, { state: t.step ? "preparing" : "waiting", tries: 0, changedAt: c.now }); c.db.run("UPDATE targets SET error=NULL WHERE id=?", t.id); };
 /** Since these failed, the video may have gone there through another post. Then trying again would put it there twice. */
-function notTwice(c: Ctx, p: T.Post, ts: T.Target[]) { if (!p.repeatOk) for (const t of ts) { const why = there(c, p, t, c.t.accounts.get(t.accountId)!.name); if (why) throw oops("no", `${why} Leave it out here, or make a new post if you want it there twice.`); } }
+function notTwice(c: Ctx, p: T.Post, ts: T.Target[]) { const e = p.repeatOk ? null : elsewhere(c, p); if (e) for (const t of ts) { const why = there(c, p, t, c.t.accounts.get(t.accountId)!.name, e); if (why) throw oops("no", `${why} Leave it out here, or make a new post if you want it there twice.`); } }
 /** Failed accounts go again at another time. If others in the post are out already, these move to a post of their own, so what happened stays true. */
 function goAgain(c: Ctx, p: T.Post, ts: T.Target[], at: number): T.Post {
   const out = targetsOf(c, p.id).some((x) => x.state !== "cancelled" && x.state !== "failed" && !ts.some((t) => t.id === x.id)); let q = p;
