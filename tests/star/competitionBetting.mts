@@ -1,7 +1,7 @@
-import { oddsFor, settleBets, betNewsLines, canPlaceCompetitionBet, type CompetitionBet } from "../../lib/star/competitionBetting";
+import { oddsFor, entrantsFor, stillInCup, settleBets, betNewsLines, canPlaceCompetitionBet, type CompetitionBet } from "../../lib/star/competitionBetting";
 import { makeInitialCareer, type SeasonWinners } from "../../lib/star/careerFlow";
 import { calendarMonthOf } from "../../lib/star/calendar";
-import { PREMIER_LEAGUE_CLUBS } from "../../lib/star/clubs";
+import { PREMIER_LEAGUE_CLUBS, NATIONAL_LEAGUE_CLUBS } from "../../lib/star/clubs";
 import { getTuning } from "../../lib/star/tuningStore";
 import type { CareerState, StarPlayer } from "../../lib/star/types";
 
@@ -143,11 +143,23 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
   }
   const base = makeInitialCareer(player(), [...PREMIER_LEAGUE_CLUBS]);
 
+  // A non-league player's book has every club still in each competition (25 Dec 2026: it had only his own division).
+  const low = makeInitialCareer({ ...player(), club: NATIONAL_LEAGUE_CLUBS[0] } as StarPlayer, [...NATIONAL_LEAGUE_CLUBS], "national_league");
+  const fa = entrantsFor("faCup", low).map(e => e.name), lc = entrantsFor("leagueCup", low).map(e => e.name);
+  check(PREMIER_LEAGUE_CLUBS.every(c => fa.includes(c)), "the FA Cup book has every Premier League club");
+  check(lc.length === 32 && lc.filter(c => PREMIER_LEAGUE_CLUBS.includes(c)).length >= 8 && !lc.some(c => NATIONAL_LEAGUE_CLUBS.includes(c)), `the League Cup book is its real 32, no non-league club (${lc.length})`);
+  check(entrantsFor("faCup", low).some(e => e.name === low.player.club), "…and so is your own club, in the FA Cup");
+  for (const id of ["championsLeague", "europaLeague"] as const) {
+    const names = entrantsFor(id, low).map(e => e.name);
+    check(names.length === 36 && !names.some(c => NATIONAL_LEAGUE_CLUBS.includes(c)), `${id}: the real 36, no non-league club (${names.length})`);
+  }
+  check(JSON.stringify(stillInCup({ competition: "FA Cup", rounds: [{ name: "R", ties: [{ home: "A", away: "B", hs: 2, as: 1 }, { home: "C", away: "D" }], byes: ["E"] }], entries: { Next: ["F"] } })) === '["A","C","D","E","F"]', "a club knocked out is off the book");
+
   let sawOpen = false, sawClosed = false;
   for (let week = 1; week <= 46; week++) {
     const career: CareerState = { ...base, week };
     const month = calendarMonthOf(career.player.startYear, career.season, career.week, "premier");
-    const expected = month < 7;
+    const expected = month === 7 || month === 8; // August, September
     check(canPlaceCompetitionBet(career) === expected,
       `week ${week} (calendar month ${month}) reads betting as ${expected ? "open" : "closed"}, matching the real calendar`);
     if (expected) sawOpen = true; else sawClosed = true;

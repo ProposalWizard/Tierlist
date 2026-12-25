@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+"""The "All builds so far" page. Run: python3 docs/everything-left/builds/build.py <out folder>. Pictures and clips are already in <out>/img and <out>/clips."""
+import json,sys,os
+h=os.path.dirname(os.path.abspath(__file__)); fx=json.load(open(h+'/../nz/fixes.json'))['fixed']
+P=lambda f:{'p':f+'.jpg'}
+V=lambda f,c='':{'v':f,'c':c}
+I=[
+('N2','The cup draw keeps its secret','t-N2-draw-before-after.jpg','The results page used to show who you had drawn before the draw. Now it does not, and the draw has a real bowl of balls.','Keep this fix?','Keep it','Change it',[P('N2-draw-before-after')],'Seen on screen.'),
+('N3','Deadline Day opens on the news','t-N3-deadline-day-before-after.jpg','It opened on "No incomings. No outgoings." in 9 of 10 windows. Now you see your club, then the dearest deals. All clubs are one tap away.','Keep the new Deadline Day?','Keep it','Change it',[P('N3-deadline-day-before-after')],'Seen on screen. The 9 in 10 was counted in played-out careers.'),
+('N4','A new contract is a real pay rise','t-N4-contract-before-after.jpg','The "improved deal" was the wage you already had. Now it comes from how good you are and what your club pays. Each right card adds 4%. It is never a pay cut.','Keep the new contract offer?','Keep it','Change it',[P('N4-contract-before-after')],'Seen on screen. Wages were measured before training was made slower.'),
+('N6','See how close you are to captain','t-N6-captain-before-after.jpg','Nothing told you how to get the armband. Now the phone shows how close you are and what is next, and it is a little easier to earn.','Keep the armband bar?','Keep it','Change it',[P('N6-captain-before-after')],'Seen on screen, and measured in robot careers.'),
+('O1','All your goals in one place','O1-goals-tab.jpg','Every goal you score is saved. Tap one to watch it. It is built but switched off. This clip uses a sample career.','Turn the Goals tab on for every player?','Turn it on','Leave it off',[V('O1-goals-tab')],'Seen on screen.'),
+('O15','Texts about your real last match','t-O15-messages-before-after.jpg','The phone sent the same words every week. Now there are 138 lines about your goals, your deal, who is next and how tired you are.','Keep the new texts?','Keep them','Change them',[P('O15-messages-before-after')],'Seen on screen.'),
+('O18','Being a 99 takes years','t-O18-training.jpg','Each skill has 90 levels, not 30. A good player who never buys a can was a 99 in season 8. Now it is season 18. Another chat built a faster climb on the same day, so you need to pick one.','Which climb do you want?','Slow climb','Faster climb',[P('O18-training')],'Measured in robot careers of 20 seasons.'),
+('O20','The training drills can be passed','O20-drills.jpg','The free kick drill could not be passed from level 2 up. Now a good player passes 97 in 100 at level 1 and 47 in 100 at level 30. The clip shows all five drills.','Do you want to change any of the five?','Keep all five','Change one',[V('O20-drills')],'Seen on screen. Pass rates measured.'),
+('O21','Relationship games fit the phone','O21-relationship-games.jpg','In the three kicking games, the words, target and score were off the top of the phone. Now each fits one screen, with your own player in your kit. My pick: keep the first five and redo the advert, the last one.','Which do you want?','Redo the advert','Keep all six',[V('O21-relationship-games','The manager is called Test Gaffer here because this is a test page.')],'Seen on screen.'),
+('O31','The shop sells one of each thing','t-O31-shop-before-after.jpg','33 things, not five levels of nearly everything. New pictures, new prices, and what you buy stands in your home. Boots and cans stay as they were.','Keep one of each?','Keep it','Change it',[P('O31-shop-before-after')],'Seen on screen. Prices checked against robot careers.'),
+('O32','Banned boots now make sense','t-O32-banned-boots.jpg','You were not told when you got caught, and your ban was called an injury. Both are fixed. But almost nobody can meet a banned pair in a normal career.','Do you want the FA to ban a pair now and then?','Ban a pair sometimes','Cut banned boots',[P('O32-banned-boots')],'Seen on screen.'),
+('O37','Every Star Pass prize is real','t-O37-star-pass-before-after.jpg','19 of the 50 prizes did nothing, and everybody got stuck by level 49. Now every prize is in the game. A normal career ends near level 67. A brilliant one reaches 90.','Keep the new Star Pass?','Keep it','Change it',[P('O37-star-pass-before-after')],'Seen on screen. Levels measured in robot careers.'),
+('W8','New goal celebrations','long-slide.jpg','The first two of 17, rebuilt with a reacting crowd, team-mates and TV cameras. They are on a test page, not in matches yet. The moves are real ones, but the names are ours.','Build the other 15 like this?','Build the rest','Change these first',[V('long-slide','The Long Slide'),V('big-landing','The Big Landing'),V('knee-slide-today-vs-new','The slide today, then the new one')],'Seen on screen. Not tried on a real phone, and the sound was never heard. On the biggest players, hugging arms press slightly into shirts.'),
+('W9','Big moments late in a match','big-moments.jpg','From 85 minutes, when you are level or one goal behind: a heartbeat, a rising crowd, and slow motion as the shot goes in. It never changes the result. It is built but switched off.','Turn big moments on?','Turn them on','Leave them off',[V('big-moments')],'Seen on screen.'),
+]
+items=[dict(zip(('id','t','i','s','q','y','n','m','k'),x)) for x in I]
+for x in items: x['pos']={'O20':'70%','O21':'14%','W9':'84%'}.get(x['id'])
+fixed=[{'id':f['id'],'t':f['t'],'i':f['a'],'pos':f.get('pos'),'s':f['s'],'k':f['k'],'b':f.get('b'),'a':f['a']} for f in fx]
+on=[{'id':'W10','t':'The feed moves twice as fast','i':'feed-side.jpg','s':'You said turn it on, so it is on for every player. This clip is from when it was first built.','k':'The clip was watched before.','m':[V('feed-side')]}]
+d=json.dumps({'items':items,'fixed':fixed,'on':on},ensure_ascii=False).replace('<','\\u003c')
+open(sys.argv[1]+'/index.html','w').write(open(h+'/page.html').read().replace('/*DATA*/null',d))
+used={x['i'] for x in items+fixed+on}|{m['p'] for x in items for m in x['m'] if 'p' in m}|{f['b'] for f in fixed if f['b']}|{m['v']+'.jpg' for x in items+on for m in x['m'] if 'v' in m}
+miss=[u for u in used if not os.path.exists(sys.argv[1]+'/img/'+u)]+[m['v'] for x in items+on for m in x['m'] if 'v' in m and not os.path.exists(sys.argv[1]+'/clips/'+m['v']+'.mp4')]
+for f in os.listdir(sys.argv[1]+'/img'):
+    if f not in used: os.remove(sys.argv[1]+'/img/'+f)
+print(len(items),len(fixed),'missing',miss)
