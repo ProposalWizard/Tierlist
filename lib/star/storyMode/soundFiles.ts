@@ -93,6 +93,17 @@ export const STORY_FILES = {
   "story-squeak": thing(1.8, "New boots squeak", 2),
   "story-letterbox": thing(1.6, "A newspaper through a letter box"),
   "story-housephone": thing(2.2, "The house phone"),
+  "story-asks-piano": music(16.4, "The question: his half, on the piano"),
+  "story-answers-clarinet": music(14.4, "The answer: Marv's half, on the clarinet"),
+  "story-asks-clarinet": music(14.4, "The question, on Marv's clarinet"),
+  "story-answers-piano": music(16.4, "The answer, on Jamie's piano"),
+  "story-each": music(44.28, "Half each: the whole tune, one after the other, then together"),
+  "story-pair": music(31.65, "The pair of you: both halves at once"),
+  "story-hiding": music(12, "Hiding something: a held low note and a clock", true),
+  "story-walkout": music(18.5, "The walk out"),
+  "story-under": music(16, "Under a big match: a drum like a heart", true),
+  "story-stab": music(3.6, "The paper lands: one hit"),
+  "story-dad": music(31, "Dad says it: strings, barely there"),
 } satisfies Record<string, StoryFile> as Record<string, StoryFile>;
 
 export type Loop =

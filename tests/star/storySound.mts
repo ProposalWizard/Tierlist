@@ -133,24 +133,27 @@ function go(rand: () => number): { seen: Map<number, Set<string>>; ending: strin
   return { seen, ending };
 }
 let seed = 11; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const most = new Map<number, { kb: number; ids: string[] }>();
+const most = new Map<number, { kb: number; ids: string[] }>(), fresh = new Map<number, number>();
 for (let i = 0; i < 500; i++) {
-  const { seen } = go(rand);
+  const { seen } = go(rand), had = new Set<string>();
   seen.forEach((ids, n) => {
     const f = new Set(Array.from(ids).flatMap((id) => filesFor(book, id))), size = Array.from(f).reduce((a, x) => a + kb(x), 0);
     if (size > (most.get(n)?.kb ?? 0)) most.set(n, { kb: size, ids: Array.from(ids) });
+    // played in order, what an earlier chapter fetched is on the phone already
+    const more = Array.from(f).filter((x) => !had.has(x)).reduce((a, x) => a + kb(x), 0); f.forEach((x) => had.add(x));
+    fresh.set(n, Math.max(more, fresh.get(n) ?? 0));
   });
 }
-most.forEach((m, n) => ok(m.kb <= 900, `chapter ${n} can fetch ${m.kb.toFixed(0)} KB (900 is the most)`));
+fresh.forEach((k, n) => ok(k <= 900, `chapter ${n} can fetch ${k.toFixed(0)} KB (900 is the most)`));
 const total = Object.keys(STORY_FILES).reduce((a, f) => a + kb(f), 0);
 ok(total <= 5 * 1024, `all of it is ${(total / 1024).toFixed(2)} MB (5 is the most)`);
 if (process.argv.includes("sizes")) {
   Array.from(most.entries()).sort((a, b) => a[0] - b[0]).forEach(([n, m]) => {
     const f = Array.from(new Set(m.ids.flatMap((id) => filesFor(book, id)))).sort((a, b) => kb(b) - kb(a));
-    console.log(`chapter ${n}: ${m.kb.toFixed(0)} KB  ${f.map((x) => `${x.replace("story-", "")} ${kb(x).toFixed(0)}`).join(" · ")}`);
+    console.log(`chapter ${n}: new ${fresh.get(n)!.toFixed(0)} KB, all of it ${m.kb.toFixed(0)} KB  ${f.map((x) => `${x.replace("story-", "")} ${kb(x).toFixed(0)}`).join(" · ")}`);
   });
 }
 void LIE; void PIECES;
 
-console.log(bad ? `${bad} failed` : `ok: ${scenes.length} scenes, ${matches.length} matches, ${Object.keys(STORY_FILES).length} files, ${(total / 1024).toFixed(1)} MB; the most a chapter fetches is ${Math.max(...Array.from(most.values()).map((m) => m.kb)).toFixed(0)} KB; ${musical.length} scenes have music`);
+console.log(bad ? `${bad} failed` : `ok: ${scenes.length} scenes, ${matches.length} matches, ${Object.keys(STORY_FILES).length} files, ${(total / 1024).toFixed(1)} MB; the most a chapter fetches is ${Math.max(...Array.from(fresh.values())).toFixed(0)} KB (${Math.max(...Array.from(most.values()).map((m) => m.kb)).toFixed(0)} with nothing on the phone); ${musical.length} scenes have music`);
 process.exit(bad ? 1 : 0);

@@ -1543,6 +1543,94 @@
       "kb": 13.3,
       "purpose": "Story mode: the house phone",
       "prompt": "Made in code: tools/story-sound/make.py objects story-housephone (public/sfx/STORY-LICENSE.txt)"
+    },
+    {
+      "name": "story-asks-piano",
+      "file": "/sfx/story-asks-piano.mp3",
+      "duration": 16.4,
+      "kb": 80.4,
+      "purpose": "Story mode: the question: his half, on the piano",
+      "prompt": "Made in code: tools/story-sound/make.py tune story-asks-piano (public/sfx/STORY-LICENSE.txt)"
+    },
+    {
+      "name": "story-answers-clarinet",
+      "file": "/sfx/story-answers-clarinet.mp3",
+      "duration": 14.4,
+      "kb": 70.5,
+      "purpose": "Story mode: the answer: Marv's half, on the clarinet",
+      "prompt": "Made in code: tools/story-sound/make.py tune story-answers-clarinet (public/sfx/STORY-LICENSE.txt)"
+    },
+    {
+      "name": "story-asks-clarinet",
+      "file": "/sfx/story-asks-clarinet.mp3",
+      "duration": 14.4,
+      "kb": 70.5,
+      "purpose": "Story mode: the question, on Marv's clarinet",
+      "prompt": "Made in code: tools/story-sound/make.py tune story-asks-clarinet (public/sfx/STORY-LICENSE.txt)"
+    },
+    {
+      "name": "story-answers-piano",
+      "file": "/sfx/story-answers-piano.mp3",
+      "duration": 16.4,
+      "kb": 80.4,
+      "purpose": "Story mode: the answer, on Jamie's piano",
+      "prompt": "Made in code: tools/story-sound/make.py tune story-answers-piano (public/sfx/STORY-LICENSE.txt)"
+    },
+    {
+      "name": "story-each",
+      "file": "/sfx/story-each.mp3",
+      "duration": 44.28,
+      "kb": 303.2,
+      "purpose": "Story mode: half each: the whole tune, one after the other, then together",
+      "prompt": "Made in code: tools/story-sound/make.py tune story-each (public/sfx/STORY-LICENSE.txt)"
+    },
+    {
+      "name": "story-pair",
+      "file": "/sfx/story-pair.mp3",
+      "duration": 31.65,
+      "kb": 247.8,
+      "purpose": "Story mode: the pair of you: both halves at once",
+      "prompt": "Made in code: tools/story-sound/make.py tune story-pair (public/sfx/STORY-LICENSE.txt)"
+    },
+    {
+      "name": "story-hiding",
+      "file": "/sfx/story-hiding.mp3",
+      "duration": 12.0,
+      "kb": 49.1,
+      "purpose": "Story mode: hiding something: a held low note and a clock",
+      "prompt": "Made in code: tools/story-sound/make.py tune story-hiding (public/sfx/STORY-LICENSE.txt)"
+    },
+    {
+      "name": "story-walkout",
+      "file": "/sfx/story-walkout.mp3",
+      "duration": 18.5,
+      "kb": 144.8,
+      "purpose": "Story mode: the walk out",
+      "prompt": "Made in code: tools/story-sound/make.py tune story-walkout (public/sfx/STORY-LICENSE.txt)"
+    },
+    {
+      "name": "story-under",
+      "file": "/sfx/story-under.mp3",
+      "duration": 16.0,
+      "kb": 64.7,
+      "purpose": "Story mode: under a big match: a drum like a heart",
+      "prompt": "Made in code: tools/story-sound/make.py tune story-under (public/sfx/STORY-LICENSE.txt)"
+    },
+    {
+      "name": "story-stab",
+      "file": "/sfx/story-stab.mp3",
+      "duration": 3.6,
+      "kb": 21.4,
+      "purpose": "Story mode: the paper lands: one hit",
+      "prompt": "Made in code: tools/story-sound/make.py tune story-stab (public/sfx/STORY-LICENSE.txt)"
+    },
+    {
+      "name": "story-dad",
+      "file": "/sfx/story-dad.mp3",
+      "duration": 31.0,
+      "kb": 121.3,
+      "purpose": "Story mode: dad says it: strings, barely there",
+      "prompt": "Made in code: tools/story-sound/make.py tune story-dad (public/sfx/STORY-LICENSE.txt)"
     }
   ]
 }

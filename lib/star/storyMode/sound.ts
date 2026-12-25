@@ -367,7 +367,7 @@ export const MATCHES: Record<string, MatchSound> = {
 // ── music ──────────────────────────────────────────────────────────────
 
 /** One piece: its files (`at`: seconds in; `to`: cut there), how loud, and what it comes out of. */
-export interface Piece { files: { file: string; at?: number; to?: number }[]; db: number; low?: number; high?: number }
+export interface Piece { files: { file: string; at?: number; to?: number }[]; db: number; low?: number; high?: number; /** The place's own one of these is quiet while it plays. */ instead?: Loop }
 export type PieceName = keyof typeof PIECES;
 
 /** Seconds of four bars: where the answer comes in. */
@@ -384,9 +384,9 @@ export const PIECES = {
   each: { files: [{ file: "story-each" }], db: -7 },
   pair: { files: [{ file: "story-pair" }], db: -7 },
   /** Both halves, one piano. */
-  alone: { files: [{ file: "story-asks-piano" }, { file: "story-answers-piano", at: HALF }], db: -8 },
+  alone: { files: [{ file: "story-asks-piano", to: HALF + 0.1 }, { file: "story-answers-piano", at: HALF }], db: -8 },
   telly: { files: [{ file: "story-each" }], db: -9, low: 3000, high: 500 },
-  hiding: { files: [{ file: "story-hiding" }], db: -10 },
+  hiding: { files: [{ file: "story-hiding" }], db: -10, instead: "clock" },
   walkout: { files: [{ file: "story-walkout" }], db: -8 },
   under: { files: [{ file: "story-under" }], db: -14 },
   stab: { files: [{ file: "story-stab" }], db: -7 },
