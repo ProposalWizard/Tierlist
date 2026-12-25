@@ -4,3 +4,11 @@
   /* All four parts can be read at once on the smallest phone: the words alone, a little closer together. */
   .tabs { gap: 20px; } .tabs svg { display: none; }
 }
+
+/* A title changed where it stands: the words behind it give the box its height, so a long one wraps and is never cut. */
+.title { display: grid; margin-inline: -8px; border-radius: 8px; overflow-wrap: anywhere; text-wrap: wrap; } .title > span { padding: 2px 8px; }
+.title::after { content: attr(data-words) " "; visibility: hidden; white-space: pre-wrap; }
+.title > textarea, .title[data-words]::after { grid-area: 1 / 1; padding: 2px 8px; font: inherit; letter-spacing: inherit; }
+.title > textarea { width: 100%; resize: none; overflow: hidden; border: 0; border-radius: 8px; background: none; color: inherit; }
+@media (hover: hover) { .title > textarea:hover:not(:focus) { background: var(--soft); } }
+.title > textarea:focus-visible { outline-offset: 0; }

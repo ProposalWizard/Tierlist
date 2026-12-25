@@ -1,0 +1,103 @@
+/** Reads what people really say: "tomorrow", "9pm", "all the main accounts", "the Raphinha video", a link into the hub. It never guesses between two things: it asks. */
+import type { ArgsOf } from "../../core/areas";
+import { PLATFORM, type Kind, type Platform } from "../../../shared/lists";
+import { takes } from "../../../shared/post";
+import { addDays, dayOf, daysBetween, isDay, momentOf, weekday, weekStart } from "../../../shared/time";
+import type * as T from "../../../shared/types";
+import { called, either, line, list, oops, place, quote, type Desk } from "./kit";
+
+/* ---------------------------------------------------------------- days and times */
+const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const two = (k: number | string) => String(k).padStart(2, "0");
+/**
+ * "today", "tomorrow", "friday", "31 dec", "2026-12-31" as a day. `back`: for something that has been, so "friday" is the last one.
+ * A date without a year is the next one, unless it has only just been: in December "1 July" is next year's, and "20 December" said on the 28th is over.
+ */
+export function readDay(d: Desk, s: string, back = false): string {
+  const x = s.trim().toLowerCase().replace(back ? /^(on|this|last)\s+/ : /^(on|this)\s+/, ""), t = d.today; if (/^(today|tonight|now)$/.test(x)) return t; if (x === "tomorrow") return addDays(t, 1); if (x === "yesterday") return addDays(t, -1);
+  if (isDay(x)) return x; const iso = /^(\d{4}-\d{2}-\d{2})[t ]/.exec(x)?.[1]; if (isDay(iso)) return iso;
+  const w = /^(mon|tue|wed|thu|fri|sat|sun)(day|s|sday|nesday|rs|rsday|urday)?$/.exec(x)?.[1];
+  if (w && back) return addDays(t, -((weekday(t) - DAYS.indexOf(w) + 7) % 7));
+  if (w) { const gap = (DAYS.indexOf(w) - weekday(t) + 7) % 7; if (!gap) throw oops("bad", `Today is ${LONG[weekday(t)]}. Say today, or give the date, like ${addDays(t, 7)}.`); return addDays(t, gap); }
+  const a = /^(\d{1,2})(?:st|nd|rd|th)?(?:\s+of)?[\s/.-]+(\d{1,2}|[a-z]{3,9})\.?(?:[\s/.,-]+(\d{4}))?$/.exec(x), b = a ? null : /^([a-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:[\s,]+(\d{4}))?$/.exec(x);
+  const dd = a?.[1] ?? b?.[2], mm = a?.[2] ?? b?.[1], yy = a?.[3] ?? b?.[3], m = !mm ? 0 : /^\d+$/.test(mm) ? Number(mm) : MONTHS.indexOf(mm.slice(0, 3)) + 1;
+  if (dd && m >= 1 && m <= 12) { const y = Number(t.slice(0, 4)), all = (yy ? [Number(yy)] : [y - 1, y, y + 1]).map((k) => `${k}-${two(m)}-${two(dd)}`).filter(isDay), far = (x: string) => { const k = daysBetween(t, x); return Math.abs(k) * ((back ? k > 0 : k < 0) ? 3 : 1); }; all.sort((p, q) => far(p) - far(q)); if (all[0]) return all[0]; }
+  throw oops("bad", `${quote(s, 40)} is not a day the hub can read. Use today, tomorrow, friday, or a date like ${addDays(t, 3)}.`);
+}
+/** "18:00", "9pm", "9.30 pm", "noon" as a clock time, or "now". A bare "9" could be morning or evening, so it asks. */
+export function readTime(s: string): string {
+  const x = s.trim().toLowerCase().replace(/^(at|by)\s+/, "").replace(/\s*(uk|london)( time)?$/, ""); if (/^(now|right now|straight away|asap|immediately)$/.test(x)) return "now"; if (/^(noon|midday)$/.test(x)) return "12:00"; if (x === "midnight") return "00:00";
+  const m = /^(\d{1,2})(?:[:.h](\d{2}))?(?::\d{2})?\s*(am|pm|a\.m\.|p\.m\.)?$/.exec(x), h = Number(m?.[1]), min = m?.[2] ?? "00", half = m?.[3]?.[0];
+  if (m && Number(min) < 60) {
+    if (half && h >= 1 && h <= 12) return `${two((h % 12) + (half === "p" ? 12 : 0))}:${min}`;
+    if (!half && h <= 23 && (m[2] || h > 12 || h === 0)) return `${two(h)}:${min}`;
+    if (!half && h >= 1 && h <= 12) throw oops("bad", `${h} could be ${two(h % 12)}:00 or ${two((h % 12) + 12)}:00. Ask which one, then use a time like ${two((h % 12) + 12)}:00.`);
+  }
+  throw oops("bad", `${quote(s, 40)} is not a time the hub can read. Use a time like 18:00 or 9pm.`);
+}
+/** "last week", "this month", "monday", "2026-12-01" as days that have been: the first and the last of them. */
+export function readSpan(d: Desk, s: string): { from: string; to: string } {
+  const m = /^(this|last)\s+(week|month)$/i.exec(s.trim()), t = d.today; if (!m) { const day = readDay(d, s, true); return { from: day, to: day }; } const last = m[1]!.toLowerCase() === "last";
+  if (m[2]!.toLowerCase() === "week") { const from = addDays(weekStart(t), last ? -7 : 0); return { from, to: last ? addDays(from, 6) : t }; } const first = `${t.slice(0, 7)}-01`; if (!last) return { from: first, to: t }; const to = addDays(first, -1); return { from: `${to.slice(0, 7)}-01`, to };
+}
+type When = Pick<ArgsOf<"post.move">, "at" | "day" | "time" | "now">;
+/** When something should go out. Nothing said: undefined. "now": the moment somebody says yes. */
+export function readWhen(d: Desk, a: { day?: string; time?: string }): { when: When; now: boolean } | undefined {
+  const day = a.day?.trim() ? a.day : undefined, time = a.time?.trim() ? readTime(a.time) : undefined; if (!day && !time) return undefined; if (time === "now" || (!time && /^now$/i.test(day!.trim()))) return { when: { at: null }, now: true };
+  const on = day ? readDay(d, day) : d.today; if (!time) throw oops("bad", `What time on ${d.day(on)}? Give the day and the time together, like 18:00.`);
+  if (momentOf(on, time, d.space.tz) < d.now - 60_000) throw oops("bad", `${d.day(on)} ${time} has already gone by. It is ${d.when(d.now)} in London now.${day ? "" : " Say which day."}`); return { when: { day: on, time }, now: false };
+}
+/** A moment that has been, for something posted by hand. */
+export function readPast(d: Desk, a: { day?: string; time?: string }): number | undefined {
+  if (!a.day?.trim() && !a.time?.trim()) return undefined; const time = a.time?.trim() ? readTime(a.time) : null; if (time === "now" || (!time && a.day && readDay(d, a.day, true) === d.today)) return undefined;
+  const day = a.day?.trim() ? readDay(d, a.day, true) : dayOf(d.now, d.space.tz), at = momentOf(day, time ?? "12:00", d.space.tz); if (at > d.now + 60_000) throw oops("bad", `${d.day(day)} ${time ?? "12:00"} hasn't happened yet.`); return at;
+}
+
+/* ---------------------------------------------------------------- accounts */
+/** What people call a platform, the longest first so "facebook profile" wins over "facebook". */
+const SITES: [string, Platform[]][] = [["facebook profile", ["facebook_profile"]], ["youtube shorts", ["youtube"]], ["instagram reels", ["instagram"]], ["facebook page", ["facebook_page"]], ["instagram", ["instagram"]], ["facebook", ["facebook_page", "facebook_profile"]], ["youtube", ["youtube"]], ["twitter", ["x"]], ["tiktok", ["tiktok"]], ["insta", ["instagram"]], ["reels", ["instagram"]], ["yt", ["youtube"]], ["ig", ["instagram"]], ["tt", ["tiktok"]], ["fb", ["facebook_page", "facebook_profile"]], ["x", ["x"]], ["practice", ["practice"]], ["pretend", ["practice"]]];
+const FILLER = /\b(all|every|the|our|my|of|on|to|accounts?|groups?|channels?|ones?|platforms?|just|only)\b/g;
+type Acc = Desk["accounts"][number];
+export interface Picked { accounts: Acc[]; /** What was left out or could also have been meant, in words. */ notes: string[] }
+/** Accounts by name, platform, group ("main"), a mix ("main tiktok", "Harry's Facebook") or "all". A platform or a group leaves out what can't take this format, and says so. */
+export function pickAccounts(d: Desk, said: string[], kind?: Kind): Picked {
+  const got = new Map<string, Acc>(), notes: string[] = [], all = d.accounts, real = all.filter((a) => a.platform !== "practice"), first = d.groups[0]; const low = (s: string | null | undefined) => (s ?? "").trim().toLowerCase().replace(/^@/, "");
+  const take = (as: Acc[]) => { for (const a of as) got.set(a.id, a); }, many = (as: Acc[]) => { const can = kind ? as.filter((a) => takes(a, kind)) : as, not = as.filter((a) => !can.includes(a)); if (not.length) notes.push(`${list(not.map(place))} can't take a ${kind}, so ${not.length === 1 ? "it is" : "they are"} left out`); take(can); };
+  /** An id, or a name exactly as the hub writes it. */
+  const exact = (raw: string) => all.filter((a) => a.id === raw || a.name === raw || low(place(a)) === low(raw)), group = (w: string) => d.groups.find((g) => low(g.name) === w) ?? (/^(main|usual)$/.test(w) ? first : undefined);
+  const one = (raw: string) => {
+    const w = low(raw).replace(/[()]/g, " ").replace(FILLER, " ").replace(/\s+/g, " ").trim(); if (!w || /^(everywhere|everything)$/.test(w)) return many(real);
+    const g = d.groups.find((x) => low(x.name) === low(raw)) ?? group(w); if (g) return many(real.filter((a) => a.groupId === g.id)); const named = all.filter((a) => low(a.name) === low(raw) || (a.handle && low(a.handle) === low(raw))); if (named.length) return take(named);
+    const site = SITES.find(([k]) => new RegExp(`\\b${k}s?\\b`).test(w)), rest = site ? w.replace(new RegExp(`\\b${site[0]}s?\\b`), " ").replace(/['\u2019]s\b/g, "").replace(/\s+/g, " ").trim() : "", there = site ? all.filter((a) => site[1].includes(a.platform)) : [];
+    if (site && !there.length) throw oops("bad", `There is no ${line(raw, 40)} account in ${line(d.space.name, 40)}. There is: ${list([...new Set(real.map(place))])}.`);
+    if (site && !rest) { const home = there.filter((a) => a.groupId === first?.id), use = home.length ? home : there, not = there.filter((a) => !use.includes(a)); many(use); if (not.length) notes.push(`also on ${line(raw, 40)}, not picked: ${not.map(place).join(", ")}`); return; }
+    if (site) { const by = group(rest), hit = by ? there.filter((a) => a.groupId === by.id) : there.filter((a) => low(a.name) === rest || low(a.handle) === rest), near = hit.length ? hit : there.filter((a) => low(a.name).includes(rest)); if (near.length) return many(near); }
+    const part = all.filter((a) => low(a.name).includes(w)); if (part.length === 1) return take(part);
+    throw oops("bad", part.length ? `${quote(raw, 40)} could be ${either(part.map(place))}. Say which.` : `There is no account, group or platform called ${quote(raw, 40)}. There is: ${list([...new Set([...d.groups.map((x) => line(x.name, 40)), ...real.map(place)])])}.`);
+  };
+  for (const s of said.map((x) => x.trim()).filter(Boolean)) { const whole = exact(s); if (whole.length) { take(whole); continue; } for (const raw of s.split(/\s*[,;&+]\s*|\s+and\s+/).filter(Boolean)) { const as = exact(raw); if (as.length) take(as); else one(raw); } }
+  return { accounts: [...got.values()], notes };
+}
+
+/* ---------------------------------------------------------------- videos and links */
+export interface Spot { what: "video" | "page" | "board" | "swipe" | "screen"; id: string; tab: string | null }
+/** One of the hub's own addresses, or null. A link into another profile is refused, so two profiles never mix. */
+export function readLink(d: Desk, s: string): Spot | null {
+  let u: URL; try { u = new URL(s.trim()); } catch { return null; } if (u.origin !== new URL(d.site).origin) return null;
+  const [, handle = "", what = "", id = ""] = u.pathname.split("/"); if (handle && handle !== d.space.handle) throw oops("no", `That link is in another profile (${line(handle, 40)}). This is ${line(d.space.name, 40)}.`);
+  if ((what === "video" || what === "page" || what === "board") && id) return { what, id: decodeURIComponent(id), tab: u.searchParams.get("tab") }; const open = u.searchParams.get("open"); return what === "swipe" && open ? { what: "swipe", id: open, tab: null } : { what: "screen", id: what, tab: null };
+}
+/**
+ * The video somebody means. `sure`: only an exact number, id, link or title counts, for things that can't be taken back.
+ * Otherwise a few words of the title are enough when only one video fits.
+ */
+export function theVideo(d: Desk, said: string, sure = false): T.VideoCard {
+  const at = readLink(d, said); if (at && at.what !== "video") throw oops("bad", "That link is not a video's page."); const q = at?.id ?? said.trim().replace(/^(the\s+)?(video|number|no\.?)\s+(?=\S*\d)/i, "").replace(/^v0*(\d{1,5})$/i, "$1"); if (!q) throw oops("bad", "Say which video.");
+  const r = d.ask("video.find", { q: q.slice(0, 300) }); if (r.video) return r.video; if (r.close.length === 1 && !sure) return r.close[0]!;
+  throw oops("gone", r.close.length ? `${r.why} It could be ${either(r.close.map((v) => called(v, 60)))}. Use its number.` : `${r.why} Use find to look for it.`);
+}
+/** One of a video's versions: "3", "v3", "version 3", "latest", "approved", or its id. */
+export function theVersion(v: T.VideoCard, versions: readonly T.VersionView[], said: string | undefined): T.VersionView | null {
+  const x = said?.trim().toLowerCase(); if (!x || x === "latest" || x === "newest") return versions[0] ?? null; if (x === "approved") { const a = versions.find((r) => r.id === v.approvedVersionId); if (!a) throw oops("bad", `No version of ${called(v)} has been approved yet.`); return a; }
+  const k = /^(?:v|version)?\s*(\d{1,3})$/.exec(x)?.[1], hit = versions.find((r) => r.id === said!.trim() || (k && r.n === Number(k))); if (!hit) throw oops("bad", versions.length ? `${called(v)} has no version ${line(said, 20)}. It has ${list(versions.map((r) => String(r.n)).reverse())}.` : `${called(v)} has no finished version yet.`); return hit;
+}

@@ -8,7 +8,6 @@ import { useVibrationOn, setVibrationOn } from "@/lib/star/tapFeel";
 import { getSkipLineup, setSkipLineup } from "@/lib/star/lineupPrefs";
 import { loadFaceStyle, saveFaceStyle, type FaceStyle } from "@/lib/star/faceStyle";
 import { useMatchView3d, setMatchView3d } from "@/lib/star/matchView3d";
-import { GAMEPLAY_SWITCHES, type GameplaySwitch } from "@/lib/star/gameplayVersion";
 import { LOOK_ROWS, changedFromDefault, setLookRow, useLook, type LookRowId } from "@/lib/star/lookRows";
 import type { FullscreenSupport } from "./ImmersiveToggle";
 import { SegTabs } from "./screenKit";
@@ -192,10 +191,9 @@ function PrefRow({ label, children, note }: { label: string; children: React.Rea
   );
 }
 
-/** Match: the v0.15 test box, 2D or 3D, names above heads. */
+/** Match: 2D or 3D, names above heads. (Keepers: decided New, no row — Harry, card M36.) */
 function MatchGroup() {
   const isAdmin = useIsAdmin();
-  const look = useLook();
   const view3d = useMatchView3d();
   const [faceStyle, setFaceStyle] = useState<FaceStyle>(loadFaceStyle);
   const flipNames = () => {
@@ -203,13 +201,9 @@ function MatchGroup() {
     setFaceStyle(next);
     saveFaceStyle(next);
   };
-  const gp = (k: GameplaySwitch) => (look[k as LookRowId] === "new" ? GAMEPLAY_SWITCHES[k].newText : GAMEPLAY_SWITCHES[k].oldText);
   return (
     <>
       {/* Every New | Old update switch lives in Settings → Updates (Leo, 14 Oct 2026). */}
-      <LookRow id="keepers" look={look} tabs={NEW_OLD} note={gp("keepers")} />
-      {/* Leo, 14 Oct 2026 (round 16): default New. Also in Settings → Updates. */}
-      <LookRow id="keeperFinish" look={look} tabs={NEW_OLD} note={gp("keeperFinish")} />
       <PrefRow label="Match view 3D" note="On: your match drawn in 3D, in a full stadium. The football is the same; only the picture changes.">
         <SegTabs className="w-[150px] shrink-0" value={view3d} onChange={(v) => setMatchView3d(v)} tabs={[["on", "On"], ["off", "Off"]] as const} />
       </PrefRow>
@@ -279,7 +273,7 @@ export function SettingsGroups({ glow, extra = [], inMatch = false }: { glow: st
     );
   }
   const groups: (ExtraGroup & { card?: boolean })[] = [
-    { id: "match", title: "Match", sub: "Keepers, pop-ups, 2D or 3D, names", count: 3, content: <MatchGroup />, card: true },
+    { id: "match", title: "Match", sub: "2D or 3D, names", count: 2, content: <MatchGroup />, card: true },
     { id: "world", title: "3D match camera", sub: "Zoom and camera height", count: 2, content: <World3dGroup />, card: true },
     { id: "screens", title: "Screens", sub: "Old UI or New UI", count: 1, content: <ScreensGroup />, card: true },
     ...extra,

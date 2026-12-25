@@ -83,6 +83,7 @@ export interface Published extends Numbers {
   /** Views when the post was 1, 3, 7 and 28 days old, so posts are compared at the same age. */
   v1: number | null; v3: number | null; v7: number | null; v28: number | null;
   numbersAt: number | null; hitAt: number | null; goneAt: number | null; by: string | null;
+  /** 1: someone said it has no video here, so nobody needs to ask again. */ alone?: number | null;
 }
 export interface Snap { publishedId: string; at: number; views: number | null; likes: number | null; comments: number | null; shares: number | null; saves: number | null; reach: number | null; avgPct: number | null }
 export interface DayStat { accountId: string; day: string; followers: number | null; views: number | null; reach: number | null; minutes: number | null }

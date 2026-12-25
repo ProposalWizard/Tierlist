@@ -5,12 +5,12 @@ import { Link } from "wouter";
 import { embedOf } from "../../../../shared/link";
 import { clip } from "../../../../shared/time";
 import type { SwipeView } from "../../../../shared/types";
-import { Button, ChoicePick, cx, Dialog, Field, ForClaude, IconButton, Input, KindPick, Menu, Notice, PlatformMark, TextBox, toast, Wait } from "../../kit";
+import { Button, ChoicePick, cx, Dialog, Field, ForClaude, IconButton, Input, KindPick, Menu, Notice, TextBox, toast, Wait } from "../../kit";
 import { useAct, useQ, type ArgsOf } from "../../lib/hub";
 import { usePeople, useSpace, useWhen } from "../../lib/me";
 import { short } from "../../lib/words";
 import { NewVideo } from "../plan/NewVideo";
-import { choose, framesOf, Picture, sendFile, Tags, useDraft } from "./bits";
+import { choose, framesOf, From, Picture, sendFile, Tags, useDraft } from "./bits";
 import { beatOf, choicesIn, pointsOf } from "./find";
 import css from "./swipe.module.css";
 
@@ -61,7 +61,7 @@ function About({ s }: { s: SwipeView }) {
   const maker = web(s.authorUrl), when = useWhen(), people = usePeople();
   return (
     <div className="stack" style={{ gap: 4 }}>
-      <p className={css.by}><PlatformMark platform={s.platform} named />{s.author && (maker ? <a href={maker} target="_blank" rel="noreferrer">{s.author}</a> : <span>{s.author}</span>)}{s.views != null && <span>{short(s.views)} views</span>}{s.seconds ? <span className="nums">{clip(s.seconds)}</span> : null}</p>
+      <p className={css.by}><span className={css.from}><From of={s} size={18} /></span>{s.author && (maker ? <a href={maker} target="_blank" rel="noreferrer">{s.author}</a> : <span>{s.author}</span>)}{s.views != null && <span>{short(s.views)} views</span>}{s.seconds ? <span className="nums">{clip(s.seconds)}</span> : null}</p>
       {s.url && <p className={css.by}><a href={s.url} target="_blank" rel="noreferrer" className="row" style={{ color: "var(--ink)", gap: 6, minHeight: 32 }}>Open the original<ExternalLink size={15} aria-hidden /></a></p>}
       <p className={css.by}>Saved by {people.name(s.by)}, {when.day(when.dayOf(s.at)).replace(/^(Today|Yesterday)$/, (d) => d.toLowerCase())}</p>
       {s.stateNote && (s.read || canLook(s)) && <Notice tone="warn">{s.stateNote}</Notice>}
@@ -74,7 +74,7 @@ function Saw({ s, onBeat }: { s: SwipeView; onBeat?: (at: number) => void }) {
   const r = s.read, space = useSpace(), people = usePeople(), look = canLook(s);
   if (!r) return (
     <section className={css.saw} style={{ gap: 10 }}><h3 style={{ margin: 0 }}>What Claude saw</h3>
-      <p className="dim">{look ? "Not read yet. Press For Claude: it looks at the frames and writes it up." : `Not read yet. ${s.stateNote ?? "Claude often can't open a link like this, so add the video or a screenshot first."}`}</p>
+      <p className="dim">{look ? `Not read yet. Press For Claude: it looks at the ${isPicture(s) ? "picture" : "frames"} and writes it up.` : `Not read yet. ${s.stateNote ?? "Claude often can't open a link like this, so add the video or a screenshot first."}`}</p>
       {!look && space.may.edit && <p><Button icon={Upload} onClick={() => void add(space.id, s.id)}>Add the video or a picture</Button></p>}
     </section>
   );

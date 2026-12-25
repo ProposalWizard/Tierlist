@@ -10,7 +10,8 @@ import { many } from "../../lib/words";
 import css from "./plan.module.css";
 
 interface Line { key: string; icon: LucideIcon; tone?: "bad" | "warn" | "good"; what: ReactNode; /** Goes on after `what`. On a phone it is a line of its own. */ more?: string; act: ReactNode }
-const Name = ({ v }: { v: { code: string; title: string } }) => <b>{v.code} {v.title}</b>;
+/** A video. On a phone its title is cut to one line, so the reason under it always fits. */
+const Name = ({ v }: { v: { code: string; title: string } }) => <b className={css.name}>{v.code} {v.title}</b>;
 const DAY = 86_400_000;
 const capital = (s: string) => (/^v\d/.test(s) ? s : s.charAt(0).toUpperCase() + s.slice(1));
 /** "tomorrow, 18:00", for in the middle of a sentence. */
@@ -53,7 +54,7 @@ function linesOf(d: ResultOf<"today">, may: { edit: boolean; approve: boolean; o
     ...d.lost.map((a): Line => ({ key: `a${a.id}`, icon: PlugZap, tone: "bad", what: <b>{a.name}</b>, more: "has to be connected again.", act: <ButtonLink small href="/accounts">Connect</ButtonLink> })),
     ...yes.filter((l) => !l.soon), ...review,
     ...(d.waitingForClaude ? [{ key: "jobs", icon: Sparkles, what: <b>{many(d.waitingForClaude, "job")} for Claude</b>, more: "on the list.", act: <Button small onClick={open.jobs}>See {d.waitingForClaude === 1 ? "it" : "them"}</Button> }] : []),
-    ...(d.allowance != null && may.own ? [{ key: "allowance", icon: Gauge, tone: "warn" as const, what: <b>{Math.round(d.allowance * 100)}% of today's free allowance is used.</b>, more: "If it runs out, posts stop until midnight.", act: <ButtonLink small href="/settings?tab=space">Settings</ButtonLink> }] : []),
+    ...(d.allowance != null && may.own ? [{ key: "allowance", icon: Gauge, tone: "warn" as const, what: <b>{Math.round(d.allowance * 100)}% of today's free allowance is used.</b>, more: "If it runs out, posts stop until midnight.", act: <ButtonLink small href="/settings?tab=profile">Settings</ButtonLink> }] : []),
   ];
 }
 

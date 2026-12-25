@@ -1,4 +1,4 @@
-/** Groups of accounts and the accounts in them. Logins are never here: they are sealed in their own table and no query reads it. */
+/** Groups of accounts and the accounts in them. Logins are never here: they are sealed in their own table and no answer has them in it. */
 import { KINDS, PLATFORM, PLATFORMS } from "../../shared/lists";
 import type * as T from "../../shared/types";
 import { action, newId, oops, query, z, zClock, zId, zMaybe, zText, zUrl, type Ctx } from "./kit";
@@ -59,7 +59,9 @@ export const accountRules = {
     const x = acc(c, a.id);
     if (a.on) { if (c.count("SELECT count(*) n FROM targets t JOIN posts p ON p.id=t.postId WHERE t.accountId=? AND t.state IN ('waiting','preparing','ready','sending','checking') AND p.state IN ('approved','sending')", x.id)) throw oops("no", `${x.name} has a post on its way. Cancel it first.`);
       // Something is still being taken back there, and that needs the login.
-      if (x.state === "ok" && takingBack(c, x.id)) throw oops("no", `The hub is still taking a post back from ${x.name}. Try again in a few minutes.`); c.db.run("DELETE FROM secrets WHERE name=?", `account:${x.id}`); c.dropJob("account.sync", x.id); c.db.run("UPDATE accounts SET state=? WHERE id=?", x.how === "hand" || x.how === "practice" ? "ok" : "off", x.id); }
+      if (x.state === "ok" && takingBack(c, x.id)) throw oops("no", `The hub is still taking a post back from ${x.name}. Try again in a few minutes.`);
+      // The platform may have to be told as well. That takes the login, so the job keeps it, sealed, until it is done (worker/engine/bye.ts).
+      const kept = c.db.all<{ sealed: string }>("SELECT sealed FROM secrets WHERE name=?", `account:${x.id}`)[0]; if (kept) c.job("account.bye", x.id, c.now, { sealed: kept.sealed }); c.db.run("DELETE FROM secrets WHERE name=?", `account:${x.id}`); c.dropJob("account.sync", x.id); c.db.run("UPDATE accounts SET state=? WHERE id=?", x.how === "hand" || x.how === "practice" ? "ok" : "off", x.id); }
     c.db.run("UPDATE accounts SET archivedAt=? WHERE id=?", a.on ? c.now : null, x.id); if (!a.on) { home(c, x); if (x.how === "practice") c.job("account.sync", x.id); } c.touch("accounts", "posts"); return { ok: true };
   }),
   "account.sync": action(z.object({ id: zId.optional() }).strict(), {}, (c, a) => { const as = a.id ? [acc(c, a.id)] : c.t.accounts.where("archivedAt IS NULL AND state='ok' AND how<>'hand'"); for (const x of as) c.job("account.sync", x.id, c.now, { asked: true }); return { ok: true, accounts: as.length }; }),
@@ -74,9 +76,22 @@ export const accountRules = {
     c.db.run("UPDATE accounts SET stateNote=NULL, archivedAt=NULL WHERE id=?", row.id); home(c, row);
     if (same && asked && asked.id !== same.id && !asked.externalId) { c.db.run("UPDATE OR IGNORE targets SET accountId=? WHERE accountId=?", same.id, asked.id); c.db.run("UPDATE accounts SET archivedAt=? WHERE id=?", c.now, asked.id); }
     c.db.run("INSERT INTO secrets (name,sealed,hint,by,at,endsAt) VALUES (?,?,?,?,?,?) ON CONFLICT(name) DO UPDATE SET sealed=excluded.sealed, by=excluded.by, at=excluded.at, endsAt=excluded.endsAt", `account:${row.id}`, a.sealed, null, a.personId, c.now, a.endsAt ?? null);
-    wakeTargets(c, row.id); c.job("account.sync", row.id); c.event("account_added", { accountId: row.id, text: `${row.name} (${PLATFORM[row.platform].name}) connected` }); c.touch("accounts", "posts"); return c.t.accounts.get(row.id)!;
+    c.dropJob("account.bye", row.id); wakeTargets(c, row.id); c.job("account.sync", row.id); c.event("account_added", { accountId: row.id, text: `${row.name} (${PLATFORM[row.platform].name}) connected` }); c.touch("accounts", "posts"); return c.t.accounts.get(row.id)!;
   }),
   "account.lost": action(z.object({ id: zId, why: z.string().max(500) }).strict(), { hub: true }, (c, a) => { const x = c.t.accounts.get(a.id); if (!x || x.archivedAt || x.state === "lost") return { ok: true }; c.t.accounts.patch(x.id, { state: "lost", stateNote: a.why }); c.event("account_lost", { accountId: x.id, text: `${x.name}: ${a.why}` }); c.touch("accounts", "posts"); return { ok: true }; }),
+
+  /* service: the posting service (worker/engine/platforms/service.ts, worker/connect/service.ts) */
+  /** A lost login works again without joining: the posting service lets a person mend it on its own website. */
+  "account.back": action(z.object({ id: zId }).strict(), { hub: true }, (c, a) => { const x = c.t.accounts.get(a.id); if (!x || x.archivedAt || x.state !== "lost") return { ok: true }; c.db.run("UPDATE accounts SET state='ok', stateNote=NULL WHERE id=?", x.id); wakeTargets(c, x.id); c.touch("accounts", "posts"); return { ok: true }; }),
+  /** The posting service sent a message about a post or an account. All it does is make the hub look now instead of in a while: nothing in the message is believed. */
+  "service.heard": action(z.object({ message: z.string().min(1).max(200), targetId: zId.optional(), platform: z.enum(PLATFORMS).optional(), externalId: z.string().max(200).optional() }).strict(), { hub: true }, (c, a) => {
+    const seen = c.meta<string[]>("service.heard") ?? []; if (seen.includes(a.message)) return { looks: 0 }; let looks = 0;
+    const t = a.targetId ? c.t.targets.get(a.targetId) : null, own = t && c.t.accounts.get(t.accountId);
+    if (t && own?.how === "service" && (t.state === "sending" || t.state === "checking") && c.count("SELECT count(*) n FROM jobs WHERE id=? AND runAt>?", `post.step:${t.id}`, c.now)) { c.db.run("UPDATE jobs SET runAt=? WHERE id=?", c.now, `post.step:${t.id}`); looks++; }
+    const as = t?.state === "done" && own?.how === "service" ? [own] : !t && a.platform && a.externalId ? c.t.accounts.where("how='service' AND archivedAt IS NULL AND platform=? AND externalId=?", a.platform, a.externalId) : [];
+    for (const x of as) if (!c.count("SELECT count(*) n FROM jobs WHERE id=? AND runAt<=?", `account.sync:${x.id}`, c.now + 60_000)) { c.job("account.sync", x.id, c.now + 5000); looks++; }
+    if (looks) c.setMeta("service.heard", [a.message, ...seen].slice(0, 60)); return { looks };
+  }),
 
   "accounts.list": query(["accounts", "results"], z.object({ archived: z.boolean().optional() }).strict(), (c, a) => ({ groups: c.t.groups.where("1=1 ORDER BY sort"), accounts: accountViews(c, c.t.accounts.where(`archivedAt IS ${a.archived ? "NOT " : ""}NULL ORDER BY sort`)) })),
 };
