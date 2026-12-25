@@ -42,8 +42,8 @@
   },
   {
    "id": "the-meeting",
-   "title": "The last bit",
-   "text": "{if arc.path=='told'}It's all sky now. There's been a bit missing for weeks. It's in his coat pocket. You've seen it.{/if}{if !arc.path=='told'}He goes to the church hall on Tuesdays. She drives him, and she waits outside.{/if}"
+   "title": "If anybody asks",
+   "text": "He goes to a thing at the church hall now, Tuesdays and Thursdays. If any of the lads ask, he's doing a jigsaw."
   }
  ],
  "promises": {},

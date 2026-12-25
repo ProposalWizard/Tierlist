@@ -51,7 +51,7 @@
   {
    "id": "your-penalties",
    "title": "Yours",
-   "text": "They're yours. He's told his nan it's only till you get bored."
+   "text": "If you ask him, they're yours. He's told his nan it's only till you get bored."
   },
   {
    "id": "his-penalties",
@@ -61,7 +61,7 @@
   {
    "id": "shared",
    "title": "Turns",
-   "text": "You take turns. Neither of you ever knows whose go it is. His nan keeps a list."
+   "text": "He rings you the night before every game, to ask whose go it is. His nan keeps a list."
   }
  ],
  "promises": {},
@@ -1049,7 +1049,7 @@
       "drop": [
        {
         "if": "arc.shootout==2",
-        "text": "You leave him in the middle of the car park holding up a garage door. He can't put it down and he can't get it in the car. You see him out of the canteen window. You're still the one on the pens.",
+        "text": "You leave him in the middle of the car park holding up a garage door. He can't put it down and he can't get it in the car. You see him out of the canteen window.{if sameClub} You're still the one on the pens.{/if}",
         "effects": {
          "team": -2
         },

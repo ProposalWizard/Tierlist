@@ -50,12 +50,12 @@
   {
    "id": "the-class",
    "title": "Wednesdays, four o'clock",
-   "text": "{if arc.class==2}There's twelve of them now. He's had to put chairs away.{/if}{if !arc.class==2}There's five of them now. The girl's mum's stopped working Wednesdays, so she's got to want to come.{/if}"
+   "text": "He says there's a waiting list for the class now. There's one name on it, and it's yours."
   },
   {
    "id": "two-left-feet",
    "title": "Two left feet",
-   "text": "{if arc.path=='refused'}You've never danced. He still saves you a bit of floor.{/if}{if !arc.path=='refused'}You can dance. He's seen you. He tells the new lads you were ill that day.{/if}"
+   "text": "He still keeps you a bit of floor, by the tills. Nobody else is allowed to stand on it."
   }
  ],
  "promises": {

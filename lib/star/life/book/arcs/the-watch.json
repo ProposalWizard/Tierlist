@@ -16,12 +16,14 @@
   ]
  },
  "start": {
-  "chance": 0.0061,
+  "chance": 0.0076,
   "tier": "common",
   "stage": "established",
   "when": [
    "age>=22",
-   "age<=29"
+   "age<=29",
+   "!phase:run-in",
+   "!phase:over"
   ]
  },
  "shape": {
@@ -61,12 +63,12 @@
   {
    "id": "second-chance",
    "title": "Not this Friday",
-   "text": "{vet.short}'s got his watch. You're two hundred and ninety quid down. {kid.short} says hello to you every day except Fridays."
+   "text": "The watch is back on the right wrist. You're two hundred and ninety quid down. {kid.short} texts you every Friday, to say not this Friday."
   },
   {
    "id": "the-dressing-room-knows",
    "title": "The dressing room knows",
-   "text": "Everybody knows now. When you sit down at lunch, {vet.short} remembers he's left something in his car."
+   "text": "Everybody knows now. There's a padlock on every peg in there. They had a whip-round for them, and nobody asked you."
   },
   {
    "id": "the-laundry",
@@ -906,7 +908,7 @@
       "vet-softens": [
        {
         "if": "arc.how=='paid' || arc.how=='strict'",
-        "text": "He leaves him be. He leaves you be as well. He wears it in the shower now.{if arc.how=='paid'} {kid.short} turns his phone over when you look.{/if}",
+        "text": "He leaves him be. He leaves you be as well. He wears it in the shower now.{if arc.how=='paid' && sameClub} {kid.short} turns his phone over when you look.{/if}",
         "effects": {
          "team": 2
         },
@@ -993,7 +995,7 @@
       ],
       "denied": [
        {
-        "text": "He gets the rest out of the lad by dinner time. After that, when you sit down, he gets up.",
+        "text": "He gets the rest out of the lad by dinner time. {if sameClub}After that, when you sit down, he gets up.{/if}{if !sameClub}Your new lot have got it by tea time.{/if}",
         "effects": {
          "team": -4
         },
@@ -1069,7 +1071,7 @@
       "told-him-why": [
        {
         "if": "arc.how=='paid' || arc.how=='strict'",
-        "text": "Monday there's a padlock on {vet.short}'s peg. He gives {kid.short} the spare key, in front of everyone. {kid.short} looks at the key, then at you. \"You told him about my mum,\" he says.",
+        "text": "He opens the door and he shouts {kid.short} in. There's a padlock on his peg these days. He gives the lad the spare key. {kid.short} looks at the key, then at you. \"You told him about my mum,\" he says.",
         "effects": {
          "team": 5
         },
@@ -1098,7 +1100,7 @@
        },
        {
         "if": "arc.how=='gaffer'",
-        "text": "Monday there's a padlock on {vet.short}'s peg. He gives {kid.short} the spare key, in front of everyone. {kid.short} looks at the key, then at you. \"You told him about my mum,\" he says.",
+        "text": "He opens the door and he shouts {kid.short} in. There's a padlock on his peg these days. He gives the lad the spare key. {kid.short} looks at the key, then at you. \"You told him about my mum,\" he says.",
         "effects": {
          "team": 5
         },

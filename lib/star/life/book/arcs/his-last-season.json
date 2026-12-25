@@ -64,12 +64,12 @@
   {
    "id": "kept-his-secret",
    "title": "Quietly",
-   "text": "He told everyone himself, in the end. {if arc.path=='promised'}You've still got his hairdryer.{/if}{if arc.path=='lads'}He's still got the hairdryer.{/if}"
+   "text": "He told everyone himself, in the end. The hairdryer's in the boot room now. It's got his name on it, in tape."
   },
   {
    "id": "the-leak",
    "title": "Back page",
-   "text": "Everybody read it before he'd said it. He's never asked you. {if arc.path=='promised'}He did ask for the hairdryer back.{/if}"
+   "text": "Everybody read it before he'd said it. He's never asked you who it was."
   }
  ],
  "promises": {
@@ -929,7 +929,7 @@
     },
     "setup": [
      "{vet.short} does the under-eighteens now. He's got a tracksuit with his initials on and a whistle. {if !sameClub}They've got a game at your new place today. {/if}He's parked in your space.",
-     "{if arc.told=='told'}It's the first thing he's said to you since the back page.{/if}",
+     "{if arc.told=='told'}The back page is on his dashboard, folded in four. It's gone yellow.{/if}",
      "\"You busy Tuesday? They don't listen to me. They think I'm somebody's dad.\""
     ],
     "choices": [

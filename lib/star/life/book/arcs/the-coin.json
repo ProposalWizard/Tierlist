@@ -240,7 +240,7 @@
       "b": {
        "who": "manager",
        "say": [
-        "\"Same fella. Look, I've not read it.\" There are two rings on this one. \"The club doesn't answer them. So.\""
+        "\"{if sameClub}Same fella. {/if}Look, I've not read it.\" There are two rings on this one. \"The club doesn't answer them. So.\""
        ],
        "replies": [
         {
@@ -386,7 +386,8 @@
     },
     "setup": [
      "Open training. Forty people along the rail and a burger van. There's a man looking at his shoes, and a girl looking at you. She's holding up a pound.",
-     "{if arc.deep=='sent'}\"Your pen pal's in,\" says the gaffer. He's gone and put a tie on.{/if}{if !arc.deep=='sent'}You never did send any tickets. This one's free.{/if}"
+     "{if arc.deep=='sent' && sameClub}\"Your pen pal's in,\" says the gaffer. He's gone and put a tie on.{/if}{if !arc.deep=='sent' && sameClub}You never did send any tickets. This one's free.{/if}",
+     "{if !sameClub}You've got a new club. They've come on the train.{/if}"
     ],
     "choices": [
      {

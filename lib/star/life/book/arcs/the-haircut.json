@@ -14,11 +14,13 @@
   ]
  },
  "start": {
-  "chance": 0.0093,
+  "chance": 0.0115,
   "tier": "common",
   "stage": "veteran",
   "when": [
-   "age>=29"
+   "age>=29",
+   "!phase:run-in",
+   "!phase:over"
   ]
  },
  "shape": {
@@ -50,7 +52,7 @@
   {
    "id": "his-own-look",
    "title": "His own look",
-   "text": "{if arc.path=='mean'}He's kept it short ever since. He says it's easier. Nobody asks.{/if}{if arc.path=='nice'}He goes every other Friday, four o'clock. He's stopped telling you about the quarter past.{/if}"
+   "text": "There's only two people with that haircut now. The other one's nine."
   },
   {
    "id": "passed-on",

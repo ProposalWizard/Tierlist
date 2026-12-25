@@ -67,7 +67,7 @@
   {
    "id": "a-fair-hearing",
    "title": "A fair hearing",
-   "text": "{if arc.deep=='go'}You've been round twice now. It was gammon both times. He still won't have it about the second half.{/if}{if !arc.deep=='go'}He nods at you in the tunnel now. His mum does the waving.{/if}"
+   "text": "He nods at you in the tunnel now. His mum does the waving. There's always gammon, if you want it."
   },
   {
    "id": "marked-man",

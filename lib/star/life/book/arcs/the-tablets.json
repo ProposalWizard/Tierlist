@@ -15,12 +15,14 @@
   ]
  },
  "start": {
-  "chance": 0.008,
+  "chance": 0.0099,
   "tier": "common",
   "stage": "breaking-through",
   "when": [
    "age>=19",
-   "age<=23"
+   "age<=23",
+   "!phase:run-in",
+   "!phase:over"
   ]
  },
  "shape": {
@@ -55,7 +57,7 @@
   {
    "id": "the-letter-from-testing",
    "title": "The letter",
-   "text": "{if arc.path=='clean'}Yours and his came back the same. People still say coconut.{/if}{if arc.mid=='truth'}Two pages. You keep it down a shin pad.{/if}{if arc.path=='took' && !arc.mid=='truth'}You still get the odd dog biscuit.{/if}"
+   "text": "You've still got the letter they sent. It says greyhound in it four times. Your mum's counted."
   },
   {
    "id": "the-talk-to-the-kids",

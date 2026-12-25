@@ -48,12 +48,12 @@
   {
    "id": "best-man",
    "title": "The meal",
-   "text": "{if arc.night=='meal'}You had a steak and a lemonade and you went home. He's never once said you left early.{/if}{if arc.night=='car'}You never saw the fountain. He tells everybody you did.{/if}"
+   "text": "You only went for the meal. You never saw the fountain. He tells everybody you were in it."
   },
   {
    "id": "the-fountain",
    "title": "The fountain",
-   "text": "The gaffer's still got the photo. It's in his top drawer. He gets it out when you ask him for a day off."
+   "text": "You still say you weren't in that fountain. The photo's got your face on it fifteen times."
   },
   {
    "id": "missed-it",

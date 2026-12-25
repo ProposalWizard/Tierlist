@@ -312,7 +312,7 @@
      ]
     },
     "setup": [
-     "{lad.short}'s come back for his things. There's not much. It's all gone in one carrier bag. His mum's out in the car with the engine on.",
+     "{if !sameClub}You've left as well, so you're in for your boots. {/if}{lad.short}'s come back for his things. He's not got much. It's all gone in one carrier bag. His mum's out in the car with the engine on.",
      "{if arc.path=='lie'}\"She knows now,\" he says. \"She rang them up. To ask what time.\"{/if}{if arc.path=='walked'}His boots went in the bin the day he left. He has a look in the bin. They've emptied it.{/if}"
     ],
     "talk": {

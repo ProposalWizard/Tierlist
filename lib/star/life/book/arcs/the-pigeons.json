@@ -554,7 +554,7 @@
      ]
     },
     "setup": [
-     "There's a pigeon on your car. It's there most days. The canteen lady does it chips, and it's the size of a hen. It's got its back to you.",
+     "{if !sameClub}It's a new club, and it's a different car park. {/if}There's a pigeon on your car. It's there most days. The canteen lady does it chips, and it's the size of a hen. It's got its back to you.",
      "Today you have a look at its leg. It's got a ring on. It's got your name on the ring."
     ],
     "choices": [],
@@ -687,10 +687,30 @@
       ],
       "hawk": [
        {
+        "if": "sameClub",
         "text": "\"It was a big hawk,\" he says. He tells it in the canteen on the Friday, and he does the wings. There's a pigeon on the window sill the whole time, with a chip.",
         "effects": {
          "team": 2
         },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "your-bird-never-came-home",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "empty-perch"
+        }
+       },
+       {
+        "text": "\"It was a big hawk,\" he says. He does you the wings, down the phone. The pigeon's pulling at your windscreen wiper.",
         "npc": [
          {
           "slot": "legend",

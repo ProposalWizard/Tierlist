@@ -47,7 +47,7 @@
   {
    "id": "the-boiler",
    "title": "The boiler",
-   "text": "{if arc.fix=='new'}It doesn't bang. Your dad still stands by it.{/if}{if arc.fix=='hands'}It's been off four times.{/if}{if arc.fix=='torch'}It's a different bang now.{/if}{if arc.fix=='old'}The part came. It was the wrong part.{/if}"
+   "text": "Your dad's still got the part, in its box. He gets it out to show people."
   },
   {
    "id": "the-watch",

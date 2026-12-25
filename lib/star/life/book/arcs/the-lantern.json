@@ -16,9 +16,13 @@
   ]
  },
  "start": {
-  "chance": 0.0064,
+  "chance": 0.0079,
   "tier": "common",
-  "stage": "any"
+  "stage": "any",
+  "when": [
+   "!phase:run-in",
+   "!phase:over"
+  ]
  },
  "shape": {
   "kind": "after-match"
@@ -671,6 +675,7 @@
     },
     "setup": [
      "The {tabloid.outlet}'s got the team in it for the weekend. The gaffer hasn't told anyone the team for the weekend. He's got the paper on his desk and you in the chair.",
+     "{if !sameClub}It's a new club, and it's a new gaffer. He's had the {reporter.outlet} sent over from your old one.{/if}",
      "{if arc.deep=='no'}There's a page of the {reporter.outlet} under it. It's the bowls.{/if}{if arc.deep=='some'}There's a page of the {reporter.outlet} under it. It's forty-one socks.{/if}",
      "{if arc.deep=='yes'}There's a page of the {reporter.outlet} under it. He's written the names back in, in pencil.{/if}"
     ],

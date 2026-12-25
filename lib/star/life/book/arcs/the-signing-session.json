@@ -41,12 +41,12 @@
   {
    "id": "her-programme",
    "title": "To Nan",
-   "text": "{if arc.mid=='back'}It's on her nan's wall. It's over the kettle, and it's gone a bit wavy.{/if}{if !arc.mid=='back'}Her nan has her tea out of that kettle every morning. The man with the folder's offered her sixty pounds for it.{/if}"
+   "text": "Her nan reads it every morning, while the kettle's boiling. She still can't stand you."
   },
   {
    "id": "forty-photos",
    "title": "Sold out",
-   "text": "{if arc.path=='forty'}He's sold all forty. They come with a certificate. He's done the certificates himself.{/if}{if arc.path=='kevin'}He's sold all forty. There's a lot more Kevins than you'd think.{/if}"
+   "text": "He's sold all forty. He's got another folder."
   }
  ],
  "promises": {},

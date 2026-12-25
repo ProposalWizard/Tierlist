@@ -46,7 +46,7 @@
   {
    "id": "the-trophy",
    "title": "Never lost",
-   "text": "{if arc.path=='beat'}You've got the trophy. The gaffer's asked if he can borrow it.{/if}{if !arc.path=='beat'}The trophy's on the gaffer's desk. It's always facing you.{/if} {mate.short} says he's still never lost."
+   "text": "The trophy's on the gaffer's desk. He says he's only looking after it. {mate.short} says he's still never lost."
   },
   {
    "id": "the-barrier",

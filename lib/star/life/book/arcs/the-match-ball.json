@@ -39,7 +39,7 @@
   {
    "id": "the-ball",
    "title": "Three",
-   "text": "It's on your shelf. {if arc.path=='kept'}You've left the label on.{/if}{if arc.path=='given'}Every time you look at it, you think about a throw-in.{/if}"
+   "text": "It's on your shelf. Every time you look at it, you think about a throw-in."
   },
   {
    "id": "his-shed",

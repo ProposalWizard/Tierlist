@@ -61,7 +61,7 @@
   {
    "id": "lost-and-found",
    "title": "Forty-something",
-   "text": "{if arc.stub=='washed'}It's fluff. He still shows it to people.{/if}{if arc.stub=='lied'}He's never asked again. You found the sandwich bag in your other bag. It's got fluff in it.{/if}"
+   "text": "It's a bit of fluff in a sandwich bag now. It's been abroad twice. It only got washed the once."
   }
  ],
  "promises": {
@@ -594,7 +594,7 @@
         },
         {
          "id": "ours",
-         "label": "\"Was it our throw-in?\"",
+         "label": "\"Was it definitely?\"",
          "tone": "calm",
          "goto": "w3"
         }
