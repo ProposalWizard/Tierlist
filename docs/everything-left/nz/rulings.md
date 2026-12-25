@@ -38,5 +38,5 @@ Found on the way, not on the list yet:
 - Trophy pictures in public/star/trophies are real-world trophies and are still on eleven screens (trophy cabinet, awards, Hall of Fame and others). Harry's rule is our own trophies.
 - The page /admin/new-look has no admin lock (the team board's own test says so).
 - NS-Flash, "the speed boot", gives no speed: pace on boots does nothing in the game, so it is worse than every other pair. Idea: let it count in the run after a pass and in the dribble.
-- At high wages the Basic can costs twice the Premium can (£12,700 against £6,300 on £63,000 a week), so the names mislead.
+- At high wages the Basic can costs twice the Premium can (£12,672 against £6,336 for a man on £6,336 a week), so the names mislead.
 - A Private Jet (£7m) shows nowhere unless you own the estate or the island.
