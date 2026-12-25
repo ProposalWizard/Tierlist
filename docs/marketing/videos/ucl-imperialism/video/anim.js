@@ -4,7 +4,9 @@
 let BASE = null, SEG = null;
 const NM = i => (BASE.cells[i] || {}).short?.toUpperCase() || "";
 const COL = i => brightU(BASE.cells[i].col);
-const big = (id, sz) => `<img src="${badge(id)}" style="max-width:${sz}px;max-height:${sz}px;filter:drop-shadow(0 12px 18px rgba(0,0,10,.65))">`;
+// a badge that is one dark colour with nothing round it (the navy cockerel, the red tree) disappears on our blue glass: a thin white rim, as on the map
+const RIM = /^(SPURS|TOTTENHAM|FOREST|LIVERPOOL)( (PAST|PRESENT))?$/, rimOf = (id, sz) => { const w = Math.max(1, sz / 90).toFixed(1); return RIM.test(NM(id)) ? `drop-shadow(0 0 ${w}px #fff) `.repeat(3) : ""; };
+const big = (id, sz) => `<img src="${badge(id)}" style="max-width:${sz}px;max-height:${sz}px;filter:${rimOf(id, sz)}drop-shadow(0 12px 18px rgba(0,0,10,.65))">`;
 const bdg = (id, sz) => `<span style="width:${sz}px;height:${sz}px;display:inline-flex;align-items:center;justify-content:center">${big(id, sz)}</span>`;
 const surn = n => { const p = (n || "").split(" "); return (p.length > 1 ? p.slice(1).join(" ") : n).toUpperCase(); };
 
@@ -67,7 +69,8 @@ function scoreBug(stage, d, y = 34) {
     <span style="font-weight:800;font-size:36px;width:220px">${NM(b)}</span>${bdg(b, 56)}${prismLine(4)}</div>`);
   // outside the bar, not in it: the bar clips its children, so the minute was drawn and never seen (until 25 Dec 2026)
   if (d.min != null) html(stage, `<div class="abs" style="left:1380px;top:${y + 14}px;width:100px;height:56px;${glassU};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:32px">${d.min}'</div>`);
-  if (d.pens) html(stage, `<div class="abs" style="left:800px;top:${y + 96}px;width:320px;height:66px;${glassU};display:flex;align-items:center;justify-content:center;gap:18px"><span style="font-weight:800;font-size:28px;letter-spacing:4px;color:#ffd84a">PENS</span><span style="font-weight:900;font-size:42px">${d.pens[0]} - ${d.pens[1]}</span></div>`);
+  if (d.pens && d.pensBeside) html(stage, `<div class="abs" style="left:1376px;top:${y}px;width:310px;height:84px;${glassU};display:flex;align-items:center;justify-content:center;gap:20px"><span style="font-weight:800;font-size:32px;letter-spacing:4px;color:#ffd84a">PENS</span><span style="font-weight:900;font-size:50px;white-space:nowrap">${d.pens[0]} - ${d.pens[1]}</span></div>`);   // the line about a side sits under the bug there
+  else if (d.pens) html(stage, `<div class="abs" style="left:800px;top:${y + 96}px;width:320px;height:66px;${glassU};display:flex;align-items:center;justify-content:center;gap:18px"><span style="font-weight:800;font-size:28px;letter-spacing:4px;color:#ffd84a">PENS</span><span style="font-weight:900;font-size:42px">${d.pens[0]} - ${d.pens[1]}</span></div>`);
 }
 const KCOL = { goal: "#2bd96b", "own goal": "#ff8a3c", "big save": "#19e0ff", woodwork: "#ffd84a", "off the line": "#19e0ff", "open-goal miss": "#ff8a3c", "red card": "#ff2b4a", shootout: "#c38bff" };
 function scrSlot(stage, d) {
@@ -87,6 +90,16 @@ function scrNbar(stage, d) {
     <div><div style="font-weight:900;font-size:62px;line-height:1">${surn(d.name)}</div><div style="font-weight:700;font-size:26px;letter-spacing:4px;color:#ffd84a;margin-top:6px">${d.what}${d.goals ? ` · ${d.goals} WAR GOAL${d.goals === 1 ? "" : "S"}` : ""}</div></div></div>`);
 }
 function scrBug(stage, d) { stage.style.background = "transparent"; document.body.style.background = "transparent"; document.documentElement.style.background = "transparent"; scoreBug(stage, d); if (d.tag !== false) html(stage, `<div class="abs" style="left:40px;top:960px;padding:6px 16px;${glassU};font-weight:700;font-size:22px;letter-spacing:3px">REAL 3D RENDER · our engine, practice moment</div>`); }
+// ---- over a 3D clip (video/uneven.mjs): the line about a side under the score, then the race for the golden boot in the same place;
+// a tag on a replay. High in the picture on purpose: just before a strike the ball rolls through the bottom of it
+const clearBg = stage => [stage, document.body, document.documentElement].forEach(e => { e.style.background = "transparent"; });
+const eraCol = id => (/PAST$/.test(NM(id)) ? "#ffd84a" : "#19e0ff");
+const tight = el => { const b = el.querySelector(".ft"), r = document.createRange(); r.selectNodeContents(b); const w = Math.max(0, ...[...r.getClientRects()].map(q => q.right)) - b.getBoundingClientRect().left; if (w > 0) b.style.width = Math.ceil(w) + 2 + "px"; };
+function scrFact(stage, d) { clearBg(stage);
+  const el = html(stage, `<div class="abs" style="left:0;top:130px;width:1920px;display:flex;justify-content:center"><div style="position:relative;display:flex;align-items:center;gap:24px;padding:12px 34px 16px 22px;${glassU};background:rgba(9,17,88,.9);border-left:12px solid ${eraCol(d.club)}">${bdg(d.club, 104)}<div><div style="font-weight:900;font-size:27px;letter-spacing:4px;line-height:1;color:${eraCol(d.club)};white-space:nowrap">${NM(d.club)}</div><div class="ft" style="font-weight:800;font-size:44px;line-height:1.1;margin-top:8px;max-width:830px;text-wrap:balance">${d.text}</div></div></div></div>`); tight(el); }
+function scrRace(stage, d) { clearBg(stage);
+  html(stage, `<div class="abs" style="left:0;top:130px;width:1920px;display:flex;justify-content:center"><div style="position:relative;display:flex;align-items:center;gap:30px;padding:10px 34px 14px;${glassU};background:rgba(9,17,88,.9)">${d.race.map((x, i) => `${i ? `<span style="width:3px;height:70px;background:rgba(200,215,255,.45)"></span>` : ""}<div style="display:flex;align-items:center;gap:16px">${bdg(x.club, 82)}<span style="font-weight:900;font-size:${surn(x.name).length > 11 ? 38 : 46}px;white-space:nowrap">${surn(x.name)}</span><span style="font-weight:900;font-size:70px;line-height:1;color:#ffd84a">${x.n}</span></div>`).join("")}</div></div>`); }
+function scrReplay(stage) { clearBg(stage); html(stage, `<div class="abs" style="left:40px;top:34px;height:84px;display:flex;align-items:center;gap:16px;padding:0 28px;background:#ffd84a;color:${UC.deep};border-radius:10px;font-family:U;font-weight:900;font-size:46px;letter-spacing:6px;box-shadow:0 10px 26px rgba(0,0,20,.5)"><svg width="44" height="36" viewBox="0 0 44 36"><path d="M21 2L3 18L21 34ZM42 2L24 18L42 34Z" fill="${UC.deep}"/></svg>REPLAY</div>`); }
 function scrResult(stage, d) {
   if (window.LOOK2) bgU(stage, "B2"); else stad(stage, 0.4); topLine(stage, `GAME ${d.snap.n} &nbsp;·&nbsp; RESULT`);
   const w = d.winner, a = d.snap.att, b = d.snap.def, sc = d.score;
@@ -146,7 +159,7 @@ function scrBoot(stage, d) {
   html(stage, `<div class="abs" style="left:460px;top:130px;width:1000px;${glassU};padding:20px 40px">${d.boot.map((p, i) => `<div style="display:flex;align-items:center;gap:26px;box-sizing:border-box;height:104px;${i ? "border-top:1.5px solid rgba(200,215,255,.25)" : ""}"><span style="font-weight:900;font-size:50px;width:60px">${i + 1}</span>${bdg(p.club, 84)}<span style="flex:1;font-weight:800;font-size:46px">${surn(p.name)}</span><span style="font-weight:900;font-size:56px;${FRINGE}">${p.n}</span></div>`).join("")}${prismLine(6)}</div>`);
 }
 
-window.SCR = { marks: scrMarks, nbar: scrNbar, board: scrBoard, wheel: scrWheel, card: scrCard, lineup: scrLineup, slot: scrSlot, kick: scrKick, bug: scrBug, result: scrResult, steal: scrSteal, call: scrCall, text: scrText, window: scrWindow, boot: scrBoot };
+window.SCR = { marks: scrMarks, nbar: scrNbar, board: scrBoard, wheel: scrWheel, card: scrCard, lineup: scrLineup, slot: scrSlot, kick: scrKick, bug: scrBug, result: scrResult, steal: scrSteal, call: scrCall, text: scrText, window: scrWindow, boot: scrBoot, fact: scrFact, race: scrRace, replay: scrReplay };
 window.drawOne = async (base, assets, d) => {
   if (!BASE) { BASE = base; A = assets;
     const st = document.createElement("style");
