@@ -18,11 +18,29 @@ const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8,
 /** "Sat 26 Dec, midday" → day and time. The plan runs over New Year. */
 function day(s, year) { const m = /(\d{1,2}) ([A-Z][a-z]{2})/.exec(s ?? ""); if (!m) return {}; const mo = MONTHS[m[2].toLowerCase()]; return { planDate: `${mo >= 9 ? year : year + 1}-${String(mo).padStart(2, "0")}-${m[1].padStart(2, "0")}`, ...(/midday/i.test(s) ? { planTime: "12:00" } : {}) }; }
 
+/* ------------------------------------------------ what is out already on the main YouTube channel, read from its public pages (./posted.json) */
+const OUT = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "posted.json"), "utf8")), isOut = (kind, code) => OUT.posts.find((p) => p.kind === kind && p.code === code);
+const tubeLink = (p) => (p.kind === "short" ? `https://www.youtube.com/shorts/${p.id}` : `https://www.youtube.com/watch?v=${p.id}`);
+/** A video that is out: its stage, and the day it went out. Its old plan is history. */
+const gone = (v, p) => { if (!p) return v; const { planDate, planTime, ...rest } = v; return { ...rest, stage: "posted", at: Date.parse(p.at) }; };
+/** The ones that went out without ever having a code. The hub gives them one, so the library holds every video of this way of working. */
+export const unnamed = () => OUT.posts.filter((p) => p.name).reverse().map((p) => gone({ kind: p.kind, key: `yt:${p.id}`, title: p.name, series: p.series ?? null }, p));
+export const published = () => OUT.posts.map((p) => ({ account: MAIN, link: tubeLink(p), title: p.title, kind: p.kind, at: Date.parse(p.at), views: p.views, ...(p.code ? { video: `${p.kind} ${p.code}` } : p.name ? { video: `key yt:${p.id}` } : {}) }));
+
 /* ------------------------------------------------ shorts: every one that has been made, by its code */
-const SERIES = [[/^ltw:|last-to-stay/, "Last To Win"], [/where-?now|^wn:/, "Where Are They Now"], [/^viral3d:/, "Viral 3D"], [/^every-(finish|season)/, "Every Finish"], [/^followers:/, "Followers"], [/^versus:/, "Ring Match"], [/keeper-town|match-never-ends/, "Roblox AI Animations"], [/secretly-best/, "Secretly The Best"], [/squad-value/, "Squad Value"], [/^maze/, "The Maze"], [/race|trophies/, "Races"], [/^3d:|shorts3d/, "3D Shorts"]];
+const SERIES = [[/^ltw:|last-to-stay/, "Last To Win"], [/where-?now|^wn:/, "Where Are They Now"], [/^viral3d:/, "Viral 3D"], [/^every-(finish|season)/, "Every Finish"], [/^followers:/, "Followers"], [/^versus:/, "Ring Match"], [/keeper-town|match-never-ends/, "Roblox AI Animations"], [/secretly-best/, "Secretly The Best"], [/squad-value/, "Squad Value"], [/^maze/, "The Maze"], [/race|trophies/, "Races"], [/^3d:|shorts3d/, "3D Shorts"], [/^haaland-paradox/, "Explainer"]];
 export function shorts() {
   const { codes = {} } = json(`${DOCS}/videos/short-codes.json`, {}), board = new Map(json("marketing/board.json", []).map((c) => [c.id, c]));
-  return Object.entries(codes).map(([code, v]) => { const card = board.get(v.key), series = SERIES.find(([re]) => re.test(v.key))?.[1] ?? null; return { kind: "short", num: Number(code), title: v.title, stage: card?.stage === "posted" ? "posted" : "making", who: "Harry", series, note: "Made before the hub. The finished file is on Frame.io.", ...(card?.postOn ? { planDate: card.postOn } : {}), ...script(v.key) }; });
+  return Object.entries(codes).map(([code, v]) => { const card = board.get(v.key), series = SERIES.find(([re]) => re.test(v.key))?.[1] ?? null; // Every one with a code is finished: it waits for somebody to look at it and say yes.
+    return gone({ kind: "short", num: Number(code), title: v.title, stage: "review", who: "Harry", series, note: "Made before the hub. The finished file is on Frame.io.", ...(card?.postOn ? { planDate: card.postOn } : {}), ...script(v.key) }, isOut("short", code)); });
+}
+/* ------------------------------------------------ "Where are they now": 48 made on 24 and 25 December, finished, with their caption. They have no code yet */
+export function whereNow() {
+  const d = `${DOCS}/videos/wn50`, said = read(`${d}/captions.py`), asks = Object.fromEntries([...said.matchAll(/(?:^|;)([ABC])="([^"]*)"/gm)].map((m) => [m[1], m[2]])), text = (s) => s.replace(/\\(["'\\])/g, "$1");
+  const caps = new Map([...said.matchAll(/^"(\w+)":\("((?:[^"\\]|\\.)*)",([ABC]),"([^"]*)"\)/gm)].map((m) => [m[1], { caption: `${text(m[2])}\n\n${asks[m[3]]}`, hashtags: m[4].split(/\s+/).map((t) => t.replace(/^#/, "")).filter(Boolean) }]));
+  // Spurs 2019 is short 076 already.
+  return [...read(`${d}/choose.py`).matchAll(/"(\w+)":\((?:None|"[^"]*"),(?:None|\d+),"([^"]+)","(now|ended)"\)/g)].filter((m) => caps.has(m[1]) && m[1] !== "spurs19")
+    .map(([, slug, team, how]) => ({ kind: "short", key: `wn50:${slug}`, title: `${team} ${how === "now" ? "Where Are They Now" : "Where Did They End Up"}`, stage: "review", who: "Harry", series: "Where Are They Now", note: "The finished file and its cover are on Frame.io, in Short Form, Bank, Where Are They Now.", words: caps.get(slug) })).sort((a, b) => a.title.localeCompare(b.title, "en"));
 }
 /* ------------------------------------------------ long videos: the register, the board and the plan to 18 January */
 const STAGE = { idea: "idea", script: "script", "script-ok": "script", making: "making", edit: "making", check: "review", posted: "posted" };
@@ -31,8 +49,8 @@ export function longs() {
   return reg.map(([code, title, folder]) => {
     const dir = folder.split(",")[0].trim(), card = board.find((c) => c.id === dir || c.id.startsWith(`${code}-`)), now = plan.videos.find((v) => v.id === dir || v.id.startsWith(`${code}-`)), name = plain(title).replace(/\s*\((was|The Slip)[^)]*\)/g, "").trim();
     const say = now ? [now.stateText, now.youDo && `Your part (${now.you}): ${now.youDo}`, now.why && `Why: ${now.why}`, now.open && `How it opens: ${now.open}`, now.took, now.short && `The short: ${now.short}`, ...(now.links ?? []).map(([l, u]) => `${l}: ${u}`)] : [card?.line];
-    return { kind: "long", num: Number(code), title: now ? now.title : /\(Why Is Bellingham/.test(title) ? "Why Is Bellingham Always On The Floor?" : name, stage: now ? "making" : card ? STAGE[card.stage] ?? "making" : "making", who: "Harry", series: /Imperialism/.test(title) ? "Imperialism" : /Claude|ChatGPT|An AI/.test(title) ? "AI v AI" : /Born as/i.test(title) ? "Born As" : null, note: cut(say.filter(Boolean).map((s) => plain(s)).join("\n\n"), 1950), ...(now ? day(now.date, Number(/\d{4}/.exec(plan.made ?? "2026")?.[0] ?? 2026)) : card?.postOn ? { planDate: card.postOn } : {}), ...script(dir) };
-  });
+    return { kind: "long", num: Number(code), title: now ? now.title : /\(Why Is Bellingham/.test(title) ? "Why Is Bellingham Always On The Floor?" : name, stage: now ? "making" : card ? STAGE[card.stage] ?? "making" : "making", who: "Harry", series: /Haaland Paradox|Raphinha|Mbappe Chop/.test(title) ? "Explainer" : /Imperialism/.test(title) ? "Imperialism" : /Claude|ChatGPT|An AI/.test(title) ? "AI v AI" : /Born as/i.test(title) ? "Born As" : null, note: cut(say.filter(Boolean).map((s) => plain(s)).join("\n\n"), 1950), ...(now ? day(now.date, Number(/\d{4}/.exec(plan.made ?? "2026")?.[0] ?? 2026)) : card?.postOn ? { planDate: card.postOn } : {}), ...script(dir) };
+  }).map((v) => gone(v, isOut("long", String(v.num).padStart(3, "0"))));
 }
 /** The newest written script in a video's folder. */
 function script(dir) {
@@ -103,15 +121,17 @@ export function pages() {
   const page = (title, p, clean = (t) => t) => { const t = read(p).trim(); return t ? [{ title, body: clean(t).replace(/^#\s[^\n]*\n+/, "").slice(0, 190_000) }] : []; };
   return [...page("Start here", "hub/docs/start-here.md"), ...page("Video ideas (300 of them)", `${DOCS}/video-ideas.md`), ...page("3D shorts: 240 ideas", "tools/shorts3d/list/ideas.txt", ideas3d), ...page("The evergreen bank", `${DOCS}/youtube/BANK.md`), ...page("What the AI videos taught us", `${DOCS}/research/ref-breakdowns/SUMMARY-ai.md`), ...page("What the devlogs taught us", `${DOCS}/research/ref-breakdowns/SUMMARY-devlogs.md`), ...page("What the format videos taught us", `${DOCS}/research/ref-breakdowns/SUMMARY-formats.md`), ...page("Shorts for the long videos", `${DOCS}/plans/shorts-for-the-long-videos.md`), ...page("How we made the game: the series", `${DOCS}/plans/series-how-we-made-the-game.md`), ...page("Hooks, titles, hashtags and sounds", `${DOCS}/research/2026-12-02-hooks-titles-hashtags-sounds.md`)];
 }
-/** The accounts Harry named. Handles stay empty until each one is connected and says its own. */
+/** The accounts Harry named. Handles stay empty until each one is connected and says its own. The YouTube channel is known, so its views can be read from the first minute. */
+const MAIN = "Knowitball YouTube";
 export const ACCOUNTS = [
-  { group: "Main", platform: "youtube", name: "Knowitball YouTube" }, { group: "Main", platform: "instagram", name: "Knowitball Instagram" }, { group: "Main", platform: "tiktok", name: "Knowitball TikTok" }, { group: "Main", platform: "x", name: "Knowitball X" },
+  { group: "Main", platform: "youtube", name: MAIN, handle: OUT.channel.handle, url: OUT.channel.url, externalId: OUT.channel.id, pictureUrl: OUT.channel.picture }, { group: "Main", platform: "instagram", name: "Knowitball Instagram" }, { group: "Main", platform: "tiktok", name: "Knowitball TikTok" }, { group: "Main", platform: "x", name: "Knowitball X" },
   { group: "Main", platform: "facebook_profile", name: "Knowit Ball", byHand: true }, { group: "Automated Page", platform: "facebook_page", name: "Knowitball Page" },
 ];
-export const gather = () => ({ accounts: ACCOUNTS, videos: [...shorts(), ...longs(), ...devlogs(), ...threeD()], swipes: examples(), pages: pages() });
+export const gather = () => ({ accounts: ACCOUNTS, videos: [...shorts(), ...longs(), ...devlogs(), ...whereNow(), ...unnamed(), ...threeD()], published: published(), swipes: examples(), pages: pages() });
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const all = gather(), i = process.argv.indexOf("--out"); if (i > 0) writeFileSync(process.argv[i + 1], JSON.stringify(all));
-  const n = (k) => all[k].length; console.log(`${n("videos")} videos (${all.videos.filter((v) => v.script).length} with a script, ${all.videos.filter((v) => v.planDate).length} with a day), ${n("swipes")} examples (${all.swipes.filter((s) => s.read).length} written up), ${n("pages")} pages, ${n("accounts")} accounts.`);
+  const n = (k) => all[k].length; console.log(`${n("videos")} videos (${all.videos.filter((v) => v.script).length} with a script, ${all.videos.filter((v) => v.planDate).length} with a day), ${n("swipes")} examples (${all.swipes.filter((s) => s.read).length} written up), ${n("pages")} pages, ${n("accounts")} accounts, ${n("published")} posts that are out.`);
+  const by = {}; for (const v of all.videos) by[`${v.kind} ${v.stage}`] = (by[`${v.kind} ${v.stage}`] ?? 0) + 1; console.log(`  ${Object.entries(by).sort().map(([k, x]) => `${k} ${x}`).join(", ")}`);
   for (const v of all.videos.filter((v) => v.kind === "long")) console.log(`  ${String(v.num).padStart(3, "0")} ${v.title.padEnd(62)} ${v.stage.padEnd(8)} ${v.planDate ?? "-"} ${v.planTime ?? ""} ${v.script ? `${v.script.length} characters of script` : ""}`);
 }

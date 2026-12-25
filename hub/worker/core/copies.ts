@@ -1,6 +1,7 @@
 /** The nightly copy of a profile: making one, putting one back, and what has to change once it is back. */
 import { gzipSync, gunzipSync } from "node:zlib";
 import type * as T from "../../shared/types";
+import { canRead } from "../../shared/account";
 import type { Db, Row, Val } from "./db";
 import { newId, oops, tables, type Ctx } from "./kit";
 import { ALLOWED } from "./meter";
@@ -109,6 +110,6 @@ export function afterRestore(c: Ctx, day: string, was?: Was) {
   for (const a of c.t.accounts.where("archivedAt IS NULL AND state='ok' AND how IN ('own','service') AND NOT EXISTS (SELECT 1 FROM secrets s WHERE s.name='account:'||accounts.id)")) {
     c.t.accounts.patch(a.id, { state: "lost", stateNote: "The hub was brought back from a copy. Join this account again." }); did.accounts++;
   }
-  for (const a of c.t.accounts.where("archivedAt IS NULL AND state='ok' AND how<>'hand'")) c.job("account.sync", a.id);
+  for (const a of c.t.accounts.where("archivedAt IS NULL").filter(canRead)) c.job("account.sync", a.id);
   c.touch("posts", "videos", "accounts", "files", "docs", "boards", "swipes", "notes", "results", "partners", "asks", "settings", "events", "comments"); return did;
 }
