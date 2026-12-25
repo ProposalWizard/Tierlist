@@ -8,9 +8,9 @@ export interface Line { id: string; at: number; by: string; /** Whose chat or bo
 export interface Names { /** The profile's time zone. */ tz: string; account: (id: string) => string | undefined; person: (id: string) => string; /** "001 The title", as it is now. */ video: string }
 type Row = Pick<EventRow, "id" | "at" | "kind" | "by" | "via" | "label" | "text" | "accountId" | "data">;
 
-const WHEN = /(Today|Tomorrow|Yesterday|[A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2}(?: \d{4})?), (\d\d:\d\d)$/, PLUS: Record<string, number> = { Yesterday: -1, Today: 0, Tomorrow: 1 };
+const WHEN = /([Tt]oday|[Tt]omorrow|[Yy]esterday|[A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2}(?: \d{4})?), (\d\d:\d\d)$/, PLUS: Record<string, number> = { yesterday: -1, today: 0, tomorrow: 1 };
 /** The log says "Tomorrow, 18:00". Read a week later that is the wrong day, so it becomes the date it meant. */
-function when(text: string, at: number, tz: string): string | null { const m = WHEN.exec(text); if (!m) return null; const day = dayOf(at, tz), n = PLUS[m[1]!]; return `${n === undefined ? m[1] : niceDay(addDays(day, n), day)}, ${m[2]}`; }
+function when(text: string, at: number, tz: string): string | null { const m = WHEN.exec(text); if (!m) return null; const day = dayOf(at, tz), n = PLUS[m[1]!.toLowerCase()]; return `${n === undefined ? m[1] : niceDay(addDays(day, n), day)}, ${m[2]}`; }
 const cap = (s: string) => s.replace(/^./, (x) => x.toUpperCase()), dot = (s: string) => (/[.!?"…]$/.test(s) ? s : `${s}.`);
 
 function tell(e: Row, n: Names, version: (id: unknown) => number | undefined): [string, string | null] {

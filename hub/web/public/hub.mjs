@@ -364,7 +364,7 @@ async function text(o, what, page) {
   if (o.from === undefined) {
     if (!d) throw new Sorry(`${v.code} "${v.title}" has no script yet. To write one: ${me} --from script.md`); saw(d); if (o.json) return asJson(d);
     if (!o.save) { say(d.body.replace(/\n$/, "")); return tell(`(${name}, rev ${d.rev})`); }
-    writeFileSync(o.save, d.body); return say(`Saved in ${o.save}: ${name}, ${count(d.body.length, "letter")}, rev ${d.rev}. To send it back: ${me} --from ${o.save}`);
+    writeFileSync(o.save, d.body && `${d.body.replace(/\n$/, "")}\n`); return say(`Saved in ${o.save}: ${name}, ${count(d.body.length, "letter")}, rev ${d.rev}. To send it back: ${me} --from ${o.save}`);
   }
   if (o.from !== "-") onDisk(o.from); const body = (o.from === "-" ? await piped() : readFileSync(o.from, "utf8")).replace(/^\ufeff/, "").replace(/\r\n?/g, "\n"), rev = o.rev === undefined ? seen[d?.id] : Number(o.rev); if (o.rev !== undefined && !Number.isInteger(rev)) throw new Sorry("--rev is a number, like --rev 12", 2);
   if (d?.body.trim() && rev === undefined && d.body.trim() !== body.trim()) throw new Sorry(`There is a text there already (rev ${d.rev}), and nothing was saved. Get it first, so nothing of it is lost: ${me} --save theirs.md. Or say which one yours was made from: --rev ${d.rev}`);
