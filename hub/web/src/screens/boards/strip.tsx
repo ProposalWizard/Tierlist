@@ -93,4 +93,6 @@ export function Strip({ phone, full, onFull, onFiles, onAsk, claude, claudeItems
     </div>
   );
 }
-export const Offline = () => { const { store } = useDesk(), off = useSyncExternalStore(store.onAny, () => store.off && store.dirty); return off ? <p className={css.waiting} role="status"><CloudOff aria-hidden />No connection. Your changes are kept and sent later.</p> : null; };
+const net = (f: () => void) => { addEventListener("online", f); addEventListener("offline", f); return () => { removeEventListener("online", f); removeEventListener("offline", f); }; };
+/** Words and places are kept on the device. A picture is not, so then the page has to stay open. */
+export const Offline = () => { const { store } = useDesk(), on = useSyncExternalStore(net, () => navigator.onLine), off = useSyncExternalStore(store.onAny, () => store.off && store.dirty), pics = useSyncExternalStore(store.onAny, () => store.landing) && (off || !on); return off || pics ? <p className={css.waiting} role="status"><CloudOff aria-hidden />{pics ? "No connection. Keep this page open: your pictures are saved when it is back." : "No connection. Your changes are kept and sent later."}</p> : null; };
