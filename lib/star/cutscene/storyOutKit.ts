@@ -11,7 +11,8 @@
  *   Glows        every halo of light in a place, one draw. Beams: light you can see in the air.
  *   Limbs        far-off footballers and a dog: they run and trot in the shader, one draw for all of them.
  *   Greens       bare trees, hedges, tufts and fallen leaves off one picture, one draw.
- *   Decals       soft contact shadows, chalk lines, tyre marks, one draw.
+ *   Decals       soft contact shadows, chalk lines, tyre marks, suds, one draw.
+ *   Water        a hose that runs, the drops it throws, drips off a roof's edge.
  *
  * Every motion comes from t alone (a still at t is always the same still).
  */
@@ -229,7 +230,63 @@ export function noiseCanvas(size = 128, seed = 5): HTMLCanvasElement {
   return c;
 }
 
+/** What the ground's mirror sees is on this layer as well as its own. */
+export const MIRROR_LAYER = 7;
+/**
+ * WHAT WET GROUND MIRRORS, for real: the place and everybody in it, drawn once more from under the ground, small
+ * (under half size), every other picture, with no shadows of its own and no ground, rain or glass in it. Hang it on the
+ * ground's mesh (`on`) and give it to groundMat: puddles show it plainly, wet tarmac shows it smeared.
+ *
+ * It finds the people itself (whatever is in the scene). A thing that should stay out of it: `userData.mirror = false`;
+ * a see-through thing that should be in it: `userData.mirror = true`. Not for Low (the painted sky does it there).
+ */
+export class Mirror {
+  readonly u: { tMir: { value: any }; uMirM: { value: any } };
+  /** Draw calls and triangles of its last picture; `off` stops it. */
+  cost = { draws: 0, triangles: 0 }; off = false;
+  private rt: any; private cam: any; private busy = false; private n = 0; private at: any; private dir: any; private size: any; private bias: any;
+  constructor(private T: any, private o: { scale?: number; every?: number } = {}) {
+    this.rt = new T.WebGLRenderTarget(8, 8, { type: T.HalfFloatType, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true, depthBuffer: true });
+    this.cam = new T.PerspectiveCamera(); this.cam.layers.set(MIRROR_LAYER); this.at = new T.Vector3(1e6, 0, 0); this.dir = new T.Vector3(); this.size = new T.Vector2();
+    this.bias = new T.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
+    this.u = { tMir: { value: this.rt.texture }, uMirM: { value: new T.Matrix4() } };
+  }
+  /** The ground it is for, and (if there is one) whatever the scene draws first, a sky: the mirror's picture is made just before that. */
+  on(ground: any, first: any = ground) { ground.userData.mirror = false; const was = first.onBeforeRender; first.onBeforeRender = (r: any, scene: any, camera: any) => { this.draw(r, scene, camera); was?.call(first, r, scene, camera); }; return this; }
+  /** Who and what is in it. Every light too: the same lights, so the same shaders. */
+  private adopt(scene: any) {
+    scene.traverse((x: any) => {
+      if (x.isLight) { x.layers.enable(MIRROR_LAYER); return; }
+      if (!(x.isMesh || x.isPoints)) return;
+      const m = Array.isArray(x.material) ? x.material[0] : x.material, want = x.userData.mirror ?? !(m?.transparent && m.depthWrite === false);
+      if (want) x.layers.enable(MIRROR_LAYER); else x.layers.disable(MIRROR_LAYER);
+    });
+  }
+  private draw(renderer: any, scene: any, camera: any) {
+    if (this.busy || this.off || !camera.isPerspectiveCamera || !renderer.getRenderTarget()) return;
+    const T = this.T, p = new T.Vector3().setFromMatrixPosition(camera.matrixWorld), rot = new T.Matrix4().extractRotation(camera.matrixWorld), f = new T.Vector3(0, 0, -1).applyMatrix4(rot), up = new T.Vector3(0, 1, 0).applyMatrix4(rot);
+    if (p.y < 0.03) return;
+    const cut = p.distanceTo(this.at) > 0.12 || f.dot(this.dir) < 0.9995;
+    if (this.n++ % (this.o.every ?? 2) && !cut) return;
+    if (this.n % 24 === 1 || cut) this.adopt(scene);
+    this.at.copy(p); this.dir.copy(f);
+    const k = this.o.scale ?? 0.45; renderer.getDrawingBufferSize(this.size); const w = Math.max(32, Math.round(this.size.x * k)), h = Math.max(32, Math.round(this.size.y * k)); if (this.rt.width !== w || this.rt.height !== h) this.rt.setSize(w, h);
+    const c = this.cam; c.position.set(p.x, -p.y, p.z); c.up.set(up.x, -up.y, up.z); c.lookAt(p.x + f.x, -p.y - f.y, p.z + f.z); c.near = camera.near; c.far = camera.far; c.updateMatrixWorld(); c.projectionMatrix.copy(camera.projectionMatrix); c.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
+    this.u.uMirM.value.copy(this.bias).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
+    const was = renderer.getRenderTarget(), auto = renderer.shadowMap.autoUpdate, need = renderer.shadowMap.needsUpdate, i = renderer.info.render, d0 = i.calls, t0 = i.triangles;
+    this.busy = true; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = false;
+    renderer.setRenderTarget(this.rt); if (renderer.autoClear === false) renderer.clear(); renderer.render(scene, c);
+    this.cost = renderer.info.autoReset ? { draws: i.calls, triangles: i.triangles } : { draws: i.calls - d0, triangles: i.triangles - t0 };
+    renderer.shadowMap.autoUpdate = auto; renderer.shadowMap.needsUpdate = need; renderer.setRenderTarget(was); this.busy = false;
+  }
+  dispose() { this.off = true; this.rt.dispose(); }
+}
+
 export interface GroundSpec {
+  /** A real mirror for its water and its wet (Mirror above); without one it shows `env`. */
+  mirror?: Mirror | null;
+  /** What lies at a puddle's edge: silt and mud (tarmac, grass), or less of it (washed concrete). */
+  silt?: { color: string; k: number };
   /** The painted map's place in the world: x0, z0, width, depth. */
   rect: [number, number, number, number];
   /** r: how much of surface B, g: water, b: how much of surface C (over both). */
@@ -243,6 +300,8 @@ export interface GroundSpec {
   rain?: number;
   /** How wet the hard ground shines, 0..1. */
   wet?: number;
+  /** Surface A is hard too (a road, not grass): it shines when it is wet. */
+  hard?: number;
   frost?: number;
   /** How ragged the edge of surface C is (a council path 0.5, a kerbed road 0). */
   ragged?: number;
@@ -255,9 +314,13 @@ const GROUND_HEAD = `
 uniform sampler2D tA, tB, tC, tM, tE, tN;
 uniform vec4 uRect;
 uniform vec3 uSc;
-uniform float uT, uRain, uWet, uFrost, uRag;
+uniform float uT, uRain, uWet, uFrost, uRag, uHard;
+uniform vec4 uDrip, uSilt;
 varying vec3 vGW;
-float gPud = 0.0, gHard = 0.0;
+#ifdef STORY_MIRROR
+uniform sampler2D tMir; uniform mat4 uMirM;
+#endif
+float gPud = 0.0, gHard = 0.0, gDeep = 0.0, gSilt = 0.0;
 #if LAMP_N > 0
 uniform vec4 uLp[LAMP_N];
 uniform vec3 uLc[LAMP_N];
@@ -285,7 +348,11 @@ export function groundMat(T: any, kit: StyleKit, s: GroundSpec): Ground {
     tA: { value: t(s.a, { repeat: true, aniso: 8 }) }, tB: { value: t(s.b, { repeat: true, aniso: 8 }) }, tC: { value: t(s.c, { repeat: true, aniso: 8 }) },
     tM: { value: t(s.mask, { srgb: false }) }, tE: { value: t(s.env, { mips: false }) }, tN: { value: t(noiseCanvas(), { repeat: true, srgb: false }) },
     uRect: { value: new T.Vector4(s.rect[0], s.rect[1], 1 / s.rect[2], 1 / s.rect[3]) }, uSc: { value: new T.Vector3(...s.scale) },
-    uT: { value: 0 }, uRain: { value: s.rain ?? 0 }, uWet: { value: s.wet ?? 0 }, uFrost: { value: s.frost ?? 0 }, uRag: { value: s.ragged ?? 0.3 },
+    uT: { value: 0 }, uRain: { value: s.rain ?? 0 }, uWet: { value: s.wet ?? 0 }, uFrost: { value: s.frost ?? 0 }, uRag: { value: s.ragged ?? 0.3 }, uHard: { value: s.hard ?? 0 },
+    /** Water running on to one spot: x, z, how hard, how far it spreads (m). */
+    uDrip: { value: new T.Vector4(0, 0, 0, 1) },
+    uSilt: { value: new T.Vector4(...new T.Color(s.silt?.color ?? "#5a4835").toArray(), s.silt?.k ?? 0.5) },
+    ...(s.mirror?.u ?? {}),
   };
   u.tM.value.flipY = false; // the map's top row is its lowest z
   if (n) { u.uLp = { value: Array.from({ length: n }, () => new T.Vector4(0, 1, 0, 0.1)) }; u.uLc = { value: Array.from({ length: n }, () => new T.Vector3()) }; }
@@ -294,7 +361,7 @@ export function groundMat(T: any, kit: StyleKit, s: GroundSpec): Ground {
   m.onBeforeCompile = (sh: any) => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = `varying vec3 vGW;\n${sh.vertexShader}`.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vGW = (modelMatrix * vec4(transformed, 1.0)).xyz;");
-    sh.fragmentShader = `#define LAMP_N ${n}\n${GROUND_HEAD}\n${sh.fragmentShader}`
+    sh.fragmentShader = `#define LAMP_N ${n}\n${s.mirror ? "#define STORY_MIRROR\n" : ""}${GROUND_HEAD}\n${sh.fragmentShader}`
       .replace("#include <map_fragment>", `
   {
     vec2 w = vGW.xz;
@@ -307,11 +374,17 @@ export function groundMat(T: any, kit: StyleKit, s: GroundSpec): Ground {
     float kb = smoothstep(0.42, 0.6, mk.r + fine * 0.5 + mid * 0.75);
     float kc = smoothstep(0.44, 0.56, mk.b + (mid * 0.6 + fine * 0.25) * uRag);
     vec3 g = mix(mix(ca, cb, kb), cc, kc);
-    gPud = smoothstep(0.5, 0.56, mk.g + mid * 0.42 + fine * 0.1) * step(0.02, mk.g);
-    float damp = smoothstep(0.24, 0.52, mk.g + mid * 0.4);
-    gHard = max(kc, kb * 0.45);
+    // the water's edge wanders slowly (no teeth); on grass and mud the blades break it
+    float lv = mk.g + (texture2D(tN, w * 0.31 + 0.13).b - 0.5) * 0.62 + mid * 0.12 + (texture2D(tN, w * 0.83 + 0.77).g - 0.5) * 0.24 + fine * mix(0.1, 0.035, kc), aw = max(fwidth(lv), 0.014);
+    gPud = smoothstep(0.5 - aw, 0.5 + aw, lv) * step(0.02, mk.g);
+    gDeep = smoothstep(0.47, 0.74, lv) * step(0.02, mk.g); // shallow at its edge: the ground shows through
+    float damp = smoothstep(0.2, 0.5, lv);
+    if (uDrip.z > 0.0) { float dq = length(w - uDrip.xy) / uDrip.w + mid * 0.5; gPud = max(gPud, smoothstep(0.62, 0.5, dq)); gDeep = max(gDeep, smoothstep(0.62, 0.3, dq)); damp = max(damp, smoothstep(1.0, 0.5, dq)); }
+    gHard = max(max(kc, kb * 0.45), uHard);
     g *= 1.0 - 0.34 * max(damp, uWet * gHard);
-    g = mix(g, g * 0.42, gPud);
+    gSilt = uSilt.a * smoothstep(0.22, 0.5, lv + fine * 0.2) * (1.0 - gDeep) * step(0.02, mk.g);
+    g = mix(g, uSilt.rgb * (0.8 + fine * 1.2 + mid * 0.5), gSilt);
+    g = mix(g, g * 0.42, mix(gPud * 0.45, 1.0, gDeep) * gPud);
     float fr = uFrost * smoothstep(-0.1, 0.35, mid + fine * 0.6 + 0.12) * (1.0 - gPud * 0.4);
     g = mix(g, vec3(0.62, 0.7, 0.8), fr * 0.62);
     diffuseColor.rgb *= g;
@@ -320,16 +393,39 @@ export function groundMat(T: any, kit: StyleKit, s: GroundSpec): Ground {
   {
     vec3 V = vGW - cameraPosition; float far = length(V); V /= far;
     float ct = clamp(-V.y, 0.0, 1.0);
-    vec2 rp = uRain > 0.0 ? gRings(vGW.xz, uT) * uRain / (1.0 + far * 0.16) : vec2(0.0);
+    // rings are only drawn where a pixel is small enough to hold one (further off they turned into white dots)
+    float px = max(length(dFdx(vGW.xz)), length(dFdy(vGW.xz)));
+    vec2 rp = uRain > 0.0 ? gRings(vGW.xz, uT) * uRain * smoothstep(0.045, 0.012, px) / (1.0 + far * 0.16) : vec2(0.0);
+    if (uDrip.z > 0.0) { vec2 dq = vGW.xz - uDrip.xy; float dr = length(dq) + 1e-3; rp += dq / dr * sin(dr * 34.0 - uT * 17.0) * uDrip.z * smoothstep(uDrip.w, 0.05, dr) / (1.0 + far * 0.1); }
     // the wet shines hard at a low look and hardly at all straight down
     float fr = 0.07 + 0.93 * pow(1.0 - ct, 4.0);
     float still = gPud;
     vec3 N = normalize(vec3(rp.x * 0.4, 1.0, rp.y * 0.4));
     vec3 R = reflect(V, N); R.y = abs(R.y);
     float hz = max(length(R.xz), 1e-3), el = R.y / hz;
-    vec3 sky = texture2D(tE, vec2(atan(R.z, R.x) * 0.15915494 + 0.5, el / (el + 0.6))).rgb;
-    float shine = max(still * (0.2 + 0.8 * fr), uWet * gHard * fr * 0.42);
-    sky *= mix(1.0, 0.86, still) * (1.0 + clamp((rp.x + rp.y) * 0.55, -0.35, 0.5) * still);
+    // looked down into, a puddle still shows the roofs and the light over them: the sky is squashed towards the skyline
+    float es = el * 0.5;
+    vec3 sky = texture2D(tE, vec2(atan(R.z, R.x) * 0.15915494 + 0.5 + rp.x * 0.012, es / (es + 0.6))).rgb;
+    float shine = max(mix(still * 0.3, gDeep, 0.72) * (0.55 + 0.45 * fr), uWet * gHard * fr * 0.42);
+    sky *= mix(1.0, 0.76, still) * (1.0 + clamp((rp.x + rp.y) * 0.55, -0.35, 0.5) * still);
+#ifdef STORY_MIRROR
+    {
+      vec4 mp = uMirM * vec4(vGW, 1.0); vec2 mv = mp.xy / mp.w;
+      vec2 slow = vec2(texture2D(tN, vGW.xz * 0.27 + uT * 0.013).g, texture2D(tN, vGW.zx * 0.31 - uT * 0.011).b) - 0.5;
+      // water: nearly still, a slow wobble in it, broken by the rings
+      vec3 deep = texture2D(tMir, mv + slow * 0.016 + rp * 0.03).rgb;
+      // water has more light and shade in it than the air over it
+      sky = mix(deep, min(deep * deep * 1.3, deep * 1.9), 0.5) * (0.96 + clamp((rp.x + rp.y) * 0.5, -0.3, 0.45));
+      // looked down into it is dark (you see the bottom), far off it is all sky; mud at its edge does not shine
+      shine = max(mix(still * 0.3, gDeep, 0.72) * (0.5 + 0.47 * pow(1.0 - ct, 1.6)), uWet * gHard * (0.05 + 0.4 * fr) * (1.0 - gSilt * 0.7));
+      // the wet: the same picture dragged up and down over the grain
+      if (uWet * gHard > 0.01 && gDeep < 0.99) {
+        vec2 gr = vec2(texture2D(tN, vGW.xz * 1.7).r, texture2D(tN, vGW.xz * 1.1 + 0.4).r) - 0.5; vec3 sm = vec3(0.0);
+        for (int i = 0; i < 6; i++) { float q = (float(i) - 2.5 + gr.y * 1.6) * 0.022; vec3 c = texture2D(tMir, mv + vec2(gr.x * 0.012, q), 1.8).rgb; sm += c * (1.0 + 1.6 * smoothstep(0.5, 1.6, max(c.r, max(c.g, c.b)))); }
+        sky = mix(sm / 6.0, sky, smoothstep(0.0, 0.5, gDeep));
+      }
+    }
+#endif
     outgoingLight = mix(outgoingLight, sky, clamp(shine, 0.0, 1.0));
 #if LAMP_N > 0
     vec3 lamp = vec3(0.0);
@@ -347,7 +443,7 @@ export function groundMat(T: any, kit: StyleKit, s: GroundSpec): Ground {
   }
   #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `story-ground-${n}`;
+  m.customProgramCacheKey = () => `story-ground-${n}${s.mirror ? "-m" : ""}`;
   return {
     mat: m, u,
     lamp(i, at, half, color, k) { if (!n || i >= n) return; u.uLp.value[i].set(at[0], at[1], at[2], half); const c = new T.Color(color); u.uLc.value[i].set(c.r * k, c.g * k, c.b * k); },
@@ -392,15 +488,15 @@ function wrap(size: number, x: number, y: number, r: number, fn: (x: number, y: 
 }
 
 /** Council grass at the wet end of the year: olive, yellow and tired, with a few leaves in it. */
-export function grassTile(seed = 3, base = "#5c7038", o: { sat?: number; light?: number } = {}): HTMLCanvasElement {
-  const sa = o.sat ?? 1, li = o.light ?? 1;
+export function grassTile(seed = 3, base = "#5c7038", o: { sat?: number; light?: number; /** degrees towards green */ hue?: number } = {}): HTMLCanvasElement {
+  const sa = o.sat ?? 1, li = o.light ?? 1, hu = o.hue ?? 0;
   const S = 512, [c, g] = cv(S, S), r = rand(seed);
   g.fillStyle = base; g.fillRect(0, 0, S, S);
-  for (let i = 0; i < 46; i++) { const x = r() * S, y = r() * S, q = 24 + r() * 70; wrap(S, x, y, q, (a, b) => { const l = g.createRadialGradient(a, b, 0, a, b, q); const col = r() > 0.5 ? "104,104,56" : "62,76,42"; l.addColorStop(0, `rgba(${col},0.5)`); l.addColorStop(1, `rgba(${col},0)`); g.fillStyle = l; g.fillRect(a - q, b - q, q * 2, q * 2); }); }
+  for (let i = 0; i < 46; i++) { const x = r() * S, y = r() * S, q = 24 + r() * 70; wrap(S, x, y, q, (a, b) => { const l = g.createRadialGradient(a, b, 0, a, b, q); const [h1, q1, l1] = r() > 0.5 ? [60 + hu, 30, 31] : [85 + hu * 0.5, 29, 23]; l.addColorStop(0, `hsla(${h1},${q1}%,${l1}%,0.5)`); l.addColorStop(1, `hsla(${h1},${q1}%,${l1}%,0)`); g.fillStyle = l; g.fillRect(a - q, b - q, q * 2, q * 2); }); }
   g.lineCap = "round";
   for (let i = 0; i < 7200; i++) {
     const x = r() * S, y = r() * S, len = 5 + r() * 11, a = -Math.PI / 2 + (r() - 0.5) * 1.7, k = r();
-    const col = k < 0.36 ? `hsla(${70 + r() * 14},${36 * sa}%,${(20 + r() * 9) * li}%,0.75)` : k < 0.86 ? `hsla(${66 + r() * 18},${(34 + r() * 14) * sa}%,${(31 + r() * 13) * li}%,0.7)` : `hsla(${48 + r() * 10},${40 * sa}%,${(46 + r() * 12) * li}%,0.6)`;
+    const col = k < 0.36 ? `hsla(${70 + hu + r() * 14},${36 * sa}%,${(20 + r() * 9) * li}%,0.75)` : k < 0.86 ? `hsla(${66 + hu + r() * 18},${(34 + r() * 14) * sa}%,${(31 + r() * 13) * li}%,0.7)` : `hsla(${48 + hu * 0.6 + r() * 10},${40 * sa}%,${(46 + r() * 12) * li}%,0.6)`;
     g.strokeStyle = col; g.lineWidth = 1 + r() * 1.1;
     wrap(S, x, y, 18, (p, q) => { g.beginPath(); g.moveTo(p, q); g.quadraticCurveTo(p + Math.cos(a) * len * 0.5 + (r() - 0.5) * 3, q + Math.sin(a) * len * 0.5, p + Math.cos(a) * len, q + Math.sin(a) * len); g.stroke(); });
   }
@@ -505,14 +601,16 @@ void main() {
   float n = texture2D(tC, p).r * 0.62 + texture2D(tC, p * 2.7 + 0.31).r * 0.26 + texture2D(tC, p * 6.1 + 0.7).g * 0.12;
   float n2 = texture2D(tC, p + l).r * 0.62 + texture2D(tC, (p + l) * 2.7 + 0.31).r * 0.26 + texture2D(tC, p * 6.1 + 0.7).g * 0.12;
   float k = smoothstep(uCov.x, uCov.x + 0.34, n) * uCov.y * smoothstep(0.0, 0.1, h);
-  vec3 cl = mix(uDark, uLight, clamp(0.42 + (n - n2) * 5.0 + (uCov.x + 0.2 - n) * 0.9, 0.0, 1.0)) + uGlow * pow(a, 3.0) * 0.4;
+  float x = (n - n2) * 9.0 + (max(uCov.x + 0.2, 0.5) - n) * 1.9; // eased at both ends: no flat shapes
+  vec3 cl = mix(uDark, uLight, 0.5 + 0.5 * x / sqrt(1.0 + x * x)) + uGlow * pow(a, 3.0) * 0.4;
   c = mix(c, cl, k);
+  c *= 0.97 + 0.06 * fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453); // hides the picture's own steps
   c += uTown * pow(1.0 - h, 7.0) * (0.35 + 0.65 * k);
   gl_FragColor = vec4(c, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }` });
-  const me = new T.Mesh(g, m); me.frustumCulled = false; me.renderOrder = -9; me.userData.cameraPass = true; me.name = "sky";
+  const me = new T.Mesh(g, m); me.frustumCulled = false; me.renderOrder = -9; me.userData.cameraPass = true; me.userData.mirror = true; me.name = "sky";
   me.onBeforeRender = (_r: any, _s: any, cam: any) => { const e = cam.matrixWorld.elements; me.matrixWorld.makeTranslation(e[12], e[13], e[14]); me.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse, me.matrixWorld); };
   return { mesh: me, update(x: number) { u.uT.value = x; }, dispose() { g.dispose(); m.dispose(); t.dispose(); } };
 }
@@ -521,6 +619,8 @@ void main() {
 
 /** The end of a hand-written shader (three reads an #include only at the start of a line). */
 const SCREEN = "\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n";
+/** Grain in a soft light, 0..2 round 1: without it the picture's own four tones (style3d/post.ts) draw rings round a lamp. */
+const GRAIN = "float grain(float k) { return 1.0 + (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * k; }\n";
 
 /** Rain round the camera, and its splashes on the floor round `near` (a point the place cares about). */
 export function rainField(T: any, low: boolean, o: { k?: number; wind?: [number, number]; color?: string; floor?: boolean } = {}) {
@@ -569,19 +669,15 @@ void main() {
   float R = 1.2 + 13.0 * h.x * h.x, A = h.y * 6.2832;
   vec3 p = vec3(uAt.x + cos(A) * R, 0.012, uAt.z + sin(A) * R);
   vec4 q = viewMatrix * vec4(p, 1.0);
-  float s = 0.026 + 0.022 * vP + 0.0011 * -q.z;
+  float s = 0.016 + 0.014 * vP + 0.0009 * -q.z;
   q.xy += vec2(aC.x * s, aC.y * s * 1.1);
   vC = aC; vA = smoothstep(0.7, 1.6, -q.z);
   gl_Position = projectionMatrix * q;
 }`,
       fragmentShader: `uniform float uK; uniform vec3 uC; varying vec2 vC; varying float vP, vA;
 void main() {
-  // two drops thrown up, and a flat bright ring where it landed
-  float y = sin(vP * 3.1416) * 0.7, dr = 0.0;
-  dr = max(dr, smoothstep(0.2, 0.04, length(vC - vec2(-0.4 * vP, y * 0.8))));
-  dr = max(dr, smoothstep(0.2, 0.04, length(vC - vec2(0.45 * vP, y * 0.6))));
-  float e = length(vec2(vC.x, vC.y * 3.4)), ring = smoothstep(0.24, 0.0, abs(e - 0.2 - vP * 0.7)) * 0.4;
-  gl_FragColor = vec4(uC, uK * vA * max(ring, dr) * max(0.0, 1.0 - vP));
+  float d = length(vec2(vC.x, (vC.y - 0.35 - vP * 0.3) * 1.5));
+  gl_FragColor = vec4(uC, uK * vA * 0.8 * smoothstep(0.62, 0.0, d) * (1.0 - vP) * (1.0 - vP));
   ${SCREEN}
 }`,
     });
@@ -604,8 +700,8 @@ export class Glows {
     g.instanceCount = 0;
     this.m = new T.ShaderMaterial({
       transparent: true, depthWrite: false, blending: T.AdditiveBlending,
-      vertexShader: "attribute vec4 iP; attribute vec3 iC; varying vec2 vC; varying vec3 vG; void main() { vec4 p = viewMatrix * vec4(iP.xyz, 1.0); float n = length(p.xyz); p.xyz *= 1.0 - min(0.35, iP.w * 0.5) / n; p.xy += position.xy * iP.w; vC = position.xy; vG = iC; gl_Position = projectionMatrix * p; }",
-      fragmentShader: `varying vec2 vC; varying vec3 vG; void main() { float d = length(vC); float a = pow(max(0.0, 1.0 - d), 2.2) * 0.75 + smoothstep(0.22, 0.0, d) * 0.6; gl_FragColor = vec4(vG * a, 1.0); ${SCREEN} }`,
+      vertexShader: "attribute vec4 iP; attribute vec3 iC; varying vec2 vC; varying vec3 vG; void main() { vec4 p = viewMatrix * vec4(iP.xyz, 1.0); float n = length(p.xyz); p.xyz *= 1.0 - min(0.35, iP.w * 0.5) / n; p.xy += position.xy * iP.w; vC = position.xy; vG = iC * mix(0.22, 1.0, smoothstep(2.0, 9.0, n)); gl_Position = projectionMatrix * p; }",
+      fragmentShader: `${GRAIN}varying vec2 vC; varying vec3 vG; void main() { float d = length(vC); float a = pow(max(0.0, 1.0 - d), 2.7) * 0.75 * grain(1.1) + smoothstep(0.2, 0.0, d) * 0.6; gl_FragColor = vec4(vG * a, 1.0); ${SCREEN} }`,
     });
     this.g = g; this.mesh = new T.Mesh(g, this.m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 6; this.mesh.userData.cameraPass = true;
   }
@@ -634,20 +730,83 @@ export class Beams {
     const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(nor, 3)); g.setAttribute("aA", new T.Float32BufferAttribute(al, 1)); g.setAttribute("aI", new T.Float32BufferAttribute(id, 1)); g.setAttribute("color", new T.Float32BufferAttribute(col, 3)); g.setIndex(ix);
     const m = new T.ShaderMaterial({
       uniforms: { uK: { value: this.k } }, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending,
-      vertexShader: "uniform float uK[8]; attribute float aA, aI; attribute vec3 color; varying float vA, vF, vK; varying vec3 vC; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vec3 n = normalize(mat3(modelMatrix) * normal), v = normalize(cameraPosition - w.xyz); vF = abs(dot(n, v)); vA = aA; vC = color; vK = uK[int(aI + 0.5)]; gl_Position = projectionMatrix * viewMatrix * w; }",
-      fragmentShader: `varying float vA, vF, vK; varying vec3 vC; void main() { float a = vK * pow(clamp(1.0 - vA, 0.0, 1.0), 1.5) * smoothstep(0.05, 0.9, vF); gl_FragColor = vec4(vC * a, 1.0); ${SCREEN} }`,
+      vertexShader: "uniform float uK[8]; attribute float aA, aI; attribute vec3 color; varying float vA, vF, vK; varying vec3 vC; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vec3 n = normalize(mat3(modelMatrix) * normal), v = normalize(cameraPosition - w.xyz); vF = abs(dot(n, v)); vA = aA; vC = color; vK = uK[int(aI + 0.5)] * smoothstep(1.6, 7.0, distance(cameraPosition, w.xyz)); gl_Position = projectionMatrix * viewMatrix * w; }",
+      fragmentShader: `${GRAIN}varying float vA, vF, vK; varying vec3 vC; void main() { float a = vK * pow(clamp(1.0 - vA, 0.0, 1.0), 1.7) * pow(clamp(vF, 0.0, 1.0), 1.8) * grain(1.0); gl_FragColor = vec4(vC * a, 1.0); ${SCREEN} }`,
     });
     this.g = g; this.m = m; this.mesh = new T.Mesh(g, m); this.mesh.renderOrder = 5; this.mesh.frustumCulled = false; this.mesh.userData.cameraPass = true;
   }
   dispose() { this.g.dispose(); this.m.dispose(); }
 }
 
+/**
+ * WATER YOU CAN WATCH: a stream that leaves a nozzle, falls in an arc and breaks up where it lands, with the drops it
+ * throws; and lone drips (off a roof's edge). Two draws. All of it from t.
+ */
+export class Water {
+  readonly group: any; private own: any[] = []; private u: any; private du: any; private drops: any; private stream: any; private T: any;
+  /** Where the stream lands. */
+  readonly land: P3 = [0, 0, 0];
+  constructor(T: any, o: { color?: string; drips?: { at: P3; every: number; off: number }[] } = {}) {
+    this.T = T; this.group = new T.Group();
+    const c = new T.Color(o.color ?? "#dcecf4"), dr = o.drips ?? [], N = 90, all = N + dr.length;
+    this.u = { uA: { value: new T.Vector3() }, uV: { value: new T.Vector3(0, 0, 1) }, uL: { value: 0.3 }, uT: { value: 0 }, uK: { value: 0 }, uC: { value: c } };
+    // the stream: a tube whose middle line is worked out in the shader
+    const S = 18, Q = 7, uv: number[] = [], ix: number[] = []; for (let i = 0; i <= S; i++) for (let j = 0; j <= Q; j++) uv.push(i / S, j / Q); for (let i = 0; i < S; i++) for (let j = 0; j < Q; j++) { const a = i * (Q + 1) + j, b = a + Q + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); }
+    const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(uv.flatMap((x, i) => (i % 2 ? [x, 0] : [x])), 3)); g.setIndex(ix);
+    const m = new T.ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, side: T.DoubleSide,
+      vertexShader: `uniform vec3 uA, uV; uniform float uL, uT, uK; varying vec2 vP; varying float vE;
+vec3 at(float s) { float q = s * uL; return uA + uV * q + vec3(0.0, -4.9, 0.0) * q * q; }
+void main() {
+  float s = position.x, a = position.y * 6.2832; vec3 p = at(s), d = normalize(at(s + 0.02) - at(s - 0.02)), x = normalize(cross(d, vec3(0.31, 0.9, 0.2))), y = cross(d, x);
+  float r = (0.011 + 0.018 * s * s) * (0.45 + 0.55 * uK) * (1.0 + 0.34 * sin(s * 31.0 - uT * 26.0 + a) + 0.2 * sin(s * 67.0 - uT * 39.0 - a * 2.0) * s);
+  vec3 n = x * cos(a) + y * sin(a), w = p + n * r;
+  vP = vec2(s, position.y); vE = abs(dot(n, normalize(cameraPosition - w)));
+  gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
+}`,
+      fragmentShader: `uniform float uT, uK; uniform vec3 uC; varying vec2 vP; varying float vE;
+void main() {
+  float run = 0.5 + 0.5 * sin(vP.x * 44.0 - uT * 30.0 + vP.y * 12.0), a = mix(0.95, 0.42, vE) * (0.72 + 0.28 * run);
+  gl_FragColor = vec4(uC * (0.72 + 0.5 * run * (1.0 - vE * 0.4)), a * smoothstep(0.0, 0.08, uK) * (1.0 - 0.45 * vP.x));
+  ${SCREEN}
+}` });
+    this.stream = new T.Mesh(g, m); this.stream.frustumCulled = false; this.stream.renderOrder = 5; this.stream.userData.cameraPass = true; this.group.add(this.stream); this.own.push(g, m);
+    // the drops: thrown up where it lands; and the drips
+    const q = new T.InstancedBufferGeometry(); q.setAttribute("position", new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); q.setIndex([0, 1, 2, 0, 2, 3]);
+    const r = rand(91), A = new Float32Array(all * 4), B = new Float32Array(all * 4);
+    for (let i = 0; i < all; i++) { const d = dr[i - N]; if (d) { A.set([...d.at, 1], i * 4); B.set([d.every, d.off, 0, 0], i * 4); } else { const a = r() * 6.28, v = 0.25 + r() * 0.95; A.set([Math.cos(a) * v, 0.5 + r() * 1.25, Math.sin(a) * v, 0], i * 4); B.set([0.2 + r() * 0.26, r(), 0.5 + r() * 0.9, 0], i * 4); } }
+    q.setAttribute("iA", new T.InstancedBufferAttribute(A, 4)); q.setAttribute("iB", new T.InstancedBufferAttribute(B, 4)); q.instanceCount = all;
+    this.du = { uT: this.u.uT, uK: this.u.uK, uC: this.u.uC, uP: { value: new T.Vector3() } };
+    const dm = new T.ShaderMaterial({ uniforms: this.du, transparent: true, depthWrite: false,
+      vertexShader: `uniform float uT, uK; uniform vec3 uP; attribute vec4 iA, iB; varying vec2 vC; varying float vA;
+void main() {
+  vec3 p; float s, st = 1.0;
+  if (iA.w > 0.5) { // a drip: it gathers, lets go, falls
+    float f = fract(uT / iB.x + iB.y), h = iA.y, T0 = sqrt(h / 4.9), q = (f - 0.6) * iB.x; p = iA.xyz; s = 0.006 + 0.01 * min(1.0, f / 0.6); vA = q > T0 ? 0.0 : 0.9;
+    if (q > 0.0) { p.y -= 4.9 * q * q; st = 1.0 + q * 5.0; s = 0.012; }
+  } else { float f = fract(uT / iB.x + iB.y), q = f * iB.x; p = uP + iA.xyz * q * (0.5 + 0.5 * uK) + vec3(0.0, -4.9 * q * q, 0.0); s = 0.011 * iB.z; vA = (1.0 - f) * smoothstep(0.02, 0.3, uK) * step(0.0, p.y); }
+  vec4 v = viewMatrix * vec4(p, 1.0); s = max(s, 0.0011 * -v.z); v.xy += position.xy * vec2(s, s * st); vC = position.xy; gl_Position = projectionMatrix * v;
+}`,
+      fragmentShader: `uniform vec3 uC; varying vec2 vC; varying float vA; void main() { float d = length(vC); gl_FragColor = vec4(uC * (0.8 + 0.5 * smoothstep(0.7, 0.0, length(vC - vec2(-0.3, 0.35)))), vA * smoothstep(1.0, 0.55, d)); ${SCREEN} }` });
+    this.drops = new T.Mesh(q, dm); this.drops.frustumCulled = false; this.drops.renderOrder = 6; this.drops.userData.cameraPass = true; this.group.add(this.drops); this.own.push(q, dm);
+  }
+  /** The nozzle: where it is, which way it points, how fast (m/s). `floor`: the height it lands at. */
+  aim(at: P3, dir: P3, speed = 1.7, floor = 0) {
+    const T = this.T, v = new T.Vector3(...dir).normalize().multiplyScalar(speed), h = at[1] - floor, L = (v.y + Math.sqrt(Math.max(0, v.y * v.y + 19.6 * Math.max(0, h)))) / 9.8;
+    this.u.uA.value.set(...at); this.u.uV.value.copy(v); this.u.uL.value = Math.max(0.05, L);
+    this.land[0] = at[0] + v.x * L; this.land[1] = floor; this.land[2] = at[2] + v.z * L; this.du.uP.value.set(...this.land);
+  }
+  set(k: number) { this.u.uK.value = k; this.stream.visible = k > 0.01; }
+  update(t: number) { this.u.uT.value = t; }
+  dispose() { for (const x of this.own) x.dispose(); }
+}
+
 // ═════════════════════════════════ decals ═════════════════════════════════
 
-/** The decal picture's four corners: a soft blob, a worn chalk line, a tyre's track, a grimy streak. */
-const DECAL: Record<"blob" | "chalk" | "tyre" | "streak", [number, number, number, number]> = { blob: [0.01, 0.51, 0.49, 0.99], chalk: [0.52, 0.52, 0.98, 0.98], tyre: [0.02, 0.02, 0.48, 0.48], streak: [0.52, 0.02, 0.98, 0.48] };
+/** The decal picture's six squares: a soft blob, a worn chalk line, a tyre's track, a grimy streak, suds, spots. */
+type DecalKind = "blob" | "chalk" | "tyre" | "streak" | "foam" | "spots" | "paint" | "grime";
+const DECAL: Record<DecalKind, [number, number, number, number]> = Object.fromEntries((["blob", "chalk", "tyre", "streak", "foam", "spots", "paint", "grime"] as DecalKind[]).map((k, i) => { const x = (i % 2) * 0.5, y = 1 - (Math.floor(i / 2) + 1) / 4, q = k === "blob" ? 0.004 : 0.008; return [k, [x + q, y + q, x + 0.5 - q, y + 1 / 4 - q]]; })) as Record<DecalKind, [number, number, number, number]>;
 function decalCanvas(): HTMLCanvasElement {
-  const [c, g] = cv(256, 256), r = rand(8);
+  const [c, g] = cv(256, 512), r = rand(8);
   const b = g.createRadialGradient(64, 64, 0, 64, 64, 62); b.addColorStop(0, "rgba(255,255,255,1)"); b.addColorStop(0.45, "rgba(255,255,255,0.72)"); b.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = b; g.fillRect(0, 0, 128, 128);
   // chalk: along x, worn through
   g.fillStyle = "rgba(255,255,255,0.86)"; g.fillRect(128, 22, 128, 84);
@@ -659,6 +818,17 @@ function decalCanvas(): HTMLCanvasElement {
   const l = g.createLinearGradient(0, 128, 0, 256); l.addColorStop(0.1, "rgba(255,255,255,0)"); l.addColorStop(0.3, "rgba(255,255,255,0.35)"); l.addColorStop(0.7, "rgba(255,255,255,0.35)"); l.addColorStop(0.9, "rgba(255,255,255,0)"); g.fillStyle = l; g.fillRect(0, 128, 128, 128);
   // a streak: strong at the top, gone at the bottom
   for (let i = 0; i < 26; i++) { const x = 130 + r() * 122, w = 3 + r() * 9, h = 40 + r() * 86; const q = g.createLinearGradient(0, 128, 0, 128 + h); q.addColorStop(0, `rgba(255,255,255,${0.3 + r() * 0.5})`); q.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = q; g.fillRect(x, 128, w, h); }
+  // suds: heaps of bubbles, thin at the edge
+  for (let i = 0; i < 520; i++) { const a = r() * 6.28, d = Math.pow(r(), 0.7) * 56, x = 64 + Math.cos(a) * d * (0.8 + 0.2 * Math.sin(a * 3)), y = 320 + Math.sin(a) * d * (0.75 + 0.25 * Math.cos(a * 2 + 1)), q = 1 + r() * (d < 34 ? 5.5 : 3); if (r() < d / 92) continue; g.fillStyle = `rgba(255,255,255,${0.16 + r() * 0.3})`; g.beginPath(); g.arc(x, y, q, 0, 7); g.fill(); g.strokeStyle = `rgba(255,255,255,${0.5 + r() * 0.4})`; g.lineWidth = 0.8; g.stroke(); }
+  // spots: drips and splats
+  for (let i = 0; i < 90; i++) { const x = 134 + r() * 116, y = 262 + r() * 116, q = 0.8 + r() * r() * 6; g.fillStyle = `rgba(255,255,255,${0.35 + r() * 0.5})`; g.beginPath(); g.ellipse(x, y, q, q * (0.7 + r() * 0.3), r() * 3, 0, 7); g.fill(); }
+  // road paint: along x, solid, thin where tyres go, a crack or two
+  g.save(); g.beginPath(); g.rect(0, 384, 128, 128); g.clip(); g.fillStyle = "rgba(255,255,255,0.95)"; g.fillRect(0, 400, 128, 96); g.globalCompositeOperation = "destination-out";
+  for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(0,0,0,${0.12 + r() * 0.3})`; g.beginPath(); g.ellipse(r() * 128, 400 + r() * 96, 1 + r() * 6, 0.8 + r() * 2.6, 0, 0, 7); g.fill(); }
+  g.strokeStyle = "rgba(0,0,0,0.75)"; g.lineWidth = 1.3; for (const x of [34, 91]) { g.beginPath(); g.moveTo(x, 396); for (let y = 408; y < 500; y += 12) g.lineTo(x + (r() - 0.5) * 12, y); g.stroke(); } g.restore();
+  // grime: what has run down a wall
+  g.save(); g.beginPath(); g.rect(128, 384, 128, 128); g.clip();
+  for (let i = 0; i < 44; i++) { const x = 132 + r() * 120, w = 2 + r() * 12, h = 30 + r() * 90, q = g.createLinearGradient(0, 386, 0, 386 + h); q.addColorStop(0, `rgba(255,255,255,${0.1 + r() * 0.3})`); q.addColorStop(0.4, `rgba(255,255,255,${0.08 + r() * 0.2})`); q.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = q; g.fillRect(x, 386, w, h); } g.restore();
   return c;
 }
 /** Flat marks on the ground (and on walls), one draw. */
@@ -666,20 +836,27 @@ export class Decals {
   readonly bag: Bag; private alphas: number[] = [];
   private t: any = null; private m: any = null; private g: any = null;
   constructor(private T: any) { this.bag = new Bag(T); }
-  private put(kind: keyof typeof DECAL, a: P3, b: P3, c: P3, d: P3, color: string, k: number) { this.bag.quad(a, b, c, d, color, { cell: DECAL[kind] }); this.alphas.push(k, k, k, k); return this; }
+  private put(kind: DecalKind, a: P3, b: P3, c: P3, d: P3, color: string, k: number) { this.bag.quad(a, b, c, d, color, { cell: DECAL[kind] }); this.alphas.push(k, k, k, k); return this; }
   /** On the floor, its middle at x, z, w along its own x. */
-  floor(kind: keyof typeof DECAL, x: number, z: number, w: number, d: number, color: string, k = 1, yaw = 0, y = 0.012) {
+  floor(kind: DecalKind, x: number, z: number, w: number, d: number, color: string, k = 1, yaw = 0, y = 0.012) {
     const c = Math.cos(yaw), s = Math.sin(yaw), p = (u: number, v: number): P3 => [x + u * c + v * s, y, z - u * s + v * c];
     return this.put(kind, p(-w / 2, d / 2), p(w / 2, d / 2), p(w / 2, -d / 2), p(-w / 2, -d / 2), color, k);
   }
+  /** The dark under a car: the same soft edge all the way round a full dark middle, so its tyres stand on something. w across, d along (its edges, where it is gone). */
+  under(x: number, z: number, w: number, d: number, color: string, k = 1, yaw = 0, y = 0.012) {
+    const c = Math.cos(yaw), s = Math.sin(yaw), e = Math.min(0.75, w * 0.42, d * 0.42), [u0, v0, u1, v1] = DECAL.blob, um = (u0 + u1) / 2, vm = (v0 + v1) / 2;
+    const p = (u: number, v: number): P3 => [x + u * c + v * s, y, z - u * s + v * c], U = [[-w / 2, u0], [e - w / 2, um], [w / 2 - e, um], [w / 2, u1]], V = [[d / 2, v0], [d / 2 - e, vm], [e - d / 2, vm], [-d / 2, v1]];
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { this.bag.quad(p(U[i][0], V[j][0]), p(U[i + 1][0], V[j][0]), p(U[i + 1][0], V[j + 1][0]), p(U[i][0], V[j + 1][0]), color, { cell: [U[i][1], V[j][1], U[i + 1][1], V[j + 1][1]] }); this.alphas.push(k, k, k, k); }
+    return this;
+  }
   /** Along the floor from one point to another, in pieces so the picture does not stretch. */
-  line(kind: "chalk" | "tyre", x0: number, z0: number, x1: number, z1: number, wide: number, color: string, k = 1, step = 2.4, y = 0.012) {
+  line(kind: "chalk" | "tyre" | "paint", x0: number, z0: number, x1: number, z1: number, wide: number, color: string, k = 1, step = 2.4, y = 0.012) {
     const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / step)), yaw = Math.atan2(-(z1 - z0), x1 - x0);
     for (let i = 0; i < n; i++) { const q = (i + 0.5) / n; this.floor(kind, x0 + (x1 - x0) * q, z0 + (z1 - z0) * q, L / n, wide, color, k, i % 2 ? yaw + Math.PI : yaw, y); }
     return this;
   }
   /** On an upright wall: its bottom left, along `ux, uz` for w, up h. */
-  wall(kind: keyof typeof DECAL, x: number, y: number, z: number, ux: number, uz: number, w: number, h: number, color: string, k = 1) { return this.put(kind, [x, y, z], [x + ux * w, y, z + uz * w], [x + ux * w, y + h, z + uz * w], [x, y + h, z], color, k); }
+  wall(kind: DecalKind, x: number, y: number, z: number, ux: number, uz: number, w: number, h: number, color: string, k = 1) { return this.put(kind, [x, y, z], [x + ux * w, y, z + uz * w], [x + ux * w, y + h, z + uz * w], [x, y + h, z], color, k); }
   mesh(): any {
     const T = this.T; this.t = tex(T, decalCanvas());
     const m = new T.ShaderMaterial({
@@ -759,10 +936,10 @@ export function bodyRings(T: any, rings: [number, number, number, number?][], si
   return loftGeo(T, [...rings].sort((a, b) => a[0] - b[0]).map(([y, rx, rz, z = 0]) => Array.from({ length: sides }, (_, i) => { const a = (-i / sides) * Math.PI * 2; return [x + Math.cos(a) * rx, y, z + Math.sin(a) * rz] as P3; })));
 }
 /** A Sunday footballer for the far half of the pitch: about 430 triangles, his shirt in his own side's colour. */
-export function footballer(T: any): (add: LimbAdd) => void {
+export function footballer(T: any, o: { shorts?: string; sock?: string } = {}): (add: LimbAdd) => void {
   return (add) => {
-    const skin = "#c99272", shorts = "#e8e6de", sock = "#22252e", boot = "#17181b", hair = "#2f231b";
-    add(bodyRings(T, [[0.94, 0.155, 0.1], [1.08, 0.158, 0.105], [1.28, 0.19, 0.118], [1.42, 0.2, 0.105], [1.5, 0.1, 0.07], [1.54, 0.055, 0.055]], 9), "kit");
+    const skin = "#c99272", shorts = o.shorts ?? "#e8e6de", sock = o.sock ?? "#22252e", boot = "#17181b", hair = "#2f231b";
+    add(bodyRings(T, [[0.94, 0.155, 0.1], [1.08, 0.158, 0.105], [1.28, 0.186, 0.118], [1.4, 0.186, 0.108], [1.475, 0.12, 0.08], [1.53, 0.058, 0.058]], 9), "kit");
     add(bodyRings(T, [[0.8, 0.17, 0.125], [0.9, 0.172, 0.12], [1.0, 0.155, 0.105]], 9), shorts);
     add(bodyRings(T, [[1.5, 0.052, 0.055], [1.58, 0.075, 0.09, 0.01], [1.67, 0.086, 0.103, 0.01], [1.755, 0.07, 0.085], [1.79, 0.03, 0.04]], 9), skin);
     add(bodyRings(T, [[1.655, 0.092, 0.092, -0.022], [1.72, 0.094, 0.104, -0.006], [1.785, 0.066, 0.078, -0.004], [1.81, 0.02, 0.03]], 9), hair);
@@ -772,10 +949,39 @@ export function footballer(T: any): (add: LimbAdd) => void {
       add(bodyRings(T, [[0.46, 0.052, 0.058], [0.56, 0.062, 0.07], [0.7, 0.075, 0.085]], 7, X), skin, { a: hip, rest: [-0.18, 0] });
       add(bodyRings(T, [[0.07, 0.038, 0.042], [0.18, 0.044, 0.05, -0.006], [0.33, 0.058, 0.068, -0.012], [0.44, 0.053, 0.058], [0.5, 0.05, 0.056]], 7, X), sock, { a: hip, b: knee, rest: [-0.18, 0.82] });
       const f = new T.BoxGeometry(0.088, 0.075, 0.25); f.translate(X, 0.04, 0.055); add(f, boot, { a: hip, b: knee, rest: [-0.18, 0.82] });
-      const A = s * 0.225, sh: [number, number, number, number] = [1.42, 0, 0.72, ph], el: [number, number, number, number] = [1.15, 0, 0.12, ph];
-      add(bodyRings(T, [[1.2, 0.052, 0.058], [1.34, 0.062, 0.068], [1.455, 0.05, 0.055]], 7, A), "kit", { a: sh, rest: [0.12, 0] });
+      const A = s * 0.206, sh: [number, number, number, number] = [1.42, 0, 0.72, ph], el: [number, number, number, number] = [1.15, 0, 0.12, ph];
+      add(bodyRings(T, [[1.2, 0.05, 0.057], [1.32, 0.058, 0.066], [1.41, 0.052, 0.062], [1.465, 0.03, 0.038]], 7, A), "kit", { a: sh, rest: [0.12, 0] });
       add(bodyRings(T, [[1.12, 0.036, 0.04], [1.24, 0.042, 0.046]], 6, A), skin, { a: sh, rest: [0.12, 0] });
       add(bodyRings(T, [[0.84, 0.03, 0.036], [0.9, 0.034, 0.04], [1.0, 0.032, 0.036], [1.15, 0.038, 0.042]], 6, A), skin, { a: sh, b: el, rest: [0.12, -1.35] });
+    }
+  };
+}
+/**
+ * Somebody going past a long way off, about 330 triangles: a coat to the knee in his own colour, dark trousers, hands in
+ * his pockets, a hood up or a hat on. `brolly`: an umbrella of that colour. `bag`: a carrier bag. A shuffling walk, not a run.
+ */
+export function passer(T: any, o: { hood?: boolean; hat?: string; hair?: string; brolly?: string; bag?: string } = {}): (add: LimbAdd) => void {
+  return (add) => {
+    const skin = "#c08d70", legs = "#262a33", boot = "#141517";
+    add(bodyRings(T, [[0.6, 0.2, 0.165], [0.84, 0.19, 0.145], [1.06, 0.178, 0.125], [1.28, 0.2, 0.13], [1.41, 0.195, 0.12], [1.48, 0.12, 0.09], [1.54, 0.062, 0.062]], 9), "kit");
+    add(bodyRings(T, [[1.5, 0.052, 0.055], [1.58, 0.075, 0.09, 0.012], [1.67, 0.086, 0.103, 0.012], [1.755, 0.07, 0.085], [1.79, 0.03, 0.04]], 8), skin);
+    if (o.hood) add(bodyRings(T, [[1.47, 0.12, 0.12, -0.025], [1.6, 0.116, 0.112, -0.03], [1.74, 0.11, 0.112, -0.022], [1.82, 0.06, 0.07, -0.02]], 8), "kit");
+    else { add(bodyRings(T, [[1.655, 0.092, 0.092, -0.022], [1.72, 0.095, 0.105, -0.006], [1.785, 0.066, 0.078, -0.004], [1.81, 0.02, 0.03]], 8), o.hat ?? o.hair ?? "#3a2c22"); if (o.hat) { const p = new T.CylinderGeometry(0.1, 0.105, 0.02, 9); p.scale(1, 1, 1.35); p.translate(0, 1.715, 0.03); add(p, o.hat); } }
+    for (const s of [-1, 1]) {
+      const ph = s > 0 ? 0 : Math.PI, X = s * 0.09, hip: [number, number, number, number] = [0.9, 0, -0.42, ph], knee: [number, number, number, number] = [0.5, 0, 0.34, ph + 1.1];
+      add(bodyRings(T, [[0.46, 0.066, 0.074], [0.62, 0.08, 0.09], [0.8, 0.09, 0.1]], 7, X), legs, { a: hip, rest: [-0.04, 0] });
+      add(bodyRings(T, [[0.06, 0.058, 0.066], [0.28, 0.062, 0.07], [0.5, 0.066, 0.074]], 7, X), legs, { a: hip, b: knee, rest: [-0.04, 0.22] });
+      const f = new T.BoxGeometry(0.09, 0.075, 0.26); f.translate(X, 0.038, 0.05); add(f, boot, { a: hip, b: knee, rest: [-0.04, 0.22] });
+      // one hand for the umbrella, the rest in pockets
+      const A = s * 0.215, up = !!o.brolly && s > 0;
+      add(bodyRings(T, [[1.14, 0.052, 0.058, up ? 0.03 : 0.02], [1.3, 0.06, 0.066], [1.41, 0.054, 0.062], [1.465, 0.03, 0.038]], 7, A), "kit", { a: [1.42, 0, 0.12, ph], rest: [0.06, 0] });
+      if (up) { const g = new T.CylinderGeometry(0.044, 0.05, 0.27, 7); g.rotateX(1.15); g.translate(A - 0.02, 1.2, 0.14); add(g, "kit"); const h = new T.SphereGeometry(0.045, 7, 5); h.translate(A - 0.03, 1.26, 0.27); add(h, skin); }
+      else { const g = new T.CylinderGeometry(0.046, 0.05, 0.25, 7); g.rotateX(-0.5); g.translate(A - s * 0.02, 1.03, 0.06); add(g, "kit"); }
+      if (o.bag && s < 0) { const g = new T.BoxGeometry(0.1, 0.34, 0.26); g.translate(A * 1.18, 0.62, 0.05); add(g, o.bag, { a: [1.42, 0, 0.12, ph], rest: [0.03, 0] }); }
+    }
+    if (o.brolly) {
+      const rod = new T.CylinderGeometry(0.009, 0.009, 0.86, 5); rod.translate(0.16, 1.66, 0.26); add(rod, "#2a2c2f"); const n = 8, R = 0.52;
+      for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, b = ((i + 1) / n) * Math.PI * 2, q = (k: number, r: number, y: number) => [0.16 + Math.cos(k) * r, y, 0.2 + Math.sin(k) * r], pts = [q(b, R, 1.86), q(a, R, 1.86), q(a, R * 0.6, 2.02), q(b, R * 0.6, 2.02), [0.16, 2.09, 0.2]]; const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pts.flat(), 3)); g.setIndex([0, 1, 2, 0, 2, 3, 3, 2, 4, 2, 1, 0, 3, 2, 0]); g.computeVertexNormals(); const N = g.attributes.normal; for (let j = 0; j < N.count; j++) N.setXYZ(j, Math.cos(a) * 0.4, 0.9, Math.sin(a) * 0.4); add(g, i % 2 ? tone(o.brolly, -0.16) : o.brolly); }
     }
   };
 }
@@ -899,6 +1105,7 @@ export class Greens {
       const m = paintMat(this.kit, lit, soft ? { map: t, transparent: true, alphaTest: 0.05, side: T.DoubleSide, card: true } : { map: t, alphaTest: 0.36, side: T.DoubleSide, card: true });
       if (soft) m.depthWrite = false;
       const me = bag.mesh(m, { cast: o.cast ?? true, receive: false, pass: true, name: soft ? "trees" : "greens", order: soft ? 1 : 0 });
+      me.userData.mirror = soft; // a bare tree shows in a puddle; a tuft of grass does not earn its keep there
       if (soft) { const d = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: t, alphaTest: 0.4, side: T.DoubleSide }); me.customDepthMaterial = d; this.own.push(d); }
       // the light falls on them from above whichever way a card faces
       const N = me.geometry.attributes.normal; for (let i = 0; i < N.count; i++) { const x = N.getX(i), y = N.getY(i), z = N.getZ(i); if (Math.abs(y) < 0.5) { const l = Math.hypot(x * 0.45, 0.85, z * 0.45); N.setXYZ(i, (x * 0.45) / l, 0.85 / l, (z * 0.45) / l); } else N.setXYZ(i, 0, 1, 0); }

@@ -3,6 +3,7 @@ import {
   SIX_L, SIX_R, SIX_DEPTH, BOX_L, BOX_R, BOX_DEPTH, PEN_SPOT_Y, ARC_R,
 } from "./pitch";
 import { FRAME_TOP_FOR_GOAL, roomShare } from "./goalFrame";
+import { cameraTilt, screenToCanvas, tiltFor } from "./cameraTilt";
 import {
   drawFigure, drawKeeper, drawBall as drawSharedBall, drawAim, ROLE_KIT, MATCH_KEEPER_R_SHARE, sameSizeScale, type Projection,
   type BodyPose,
@@ -432,6 +433,18 @@ export function renderTrainingScene(canvas: HTMLCanvasElement, opts: TrainingSce
  */
 export const MATCH_FRAME_H = 42;
 
+/**
+ * How far down the flat picture (0 to 1) the ball may sit and still have a
+ * full pull of grass under it on the screen. The finished picture is tipped
+ * back (cameraTilt.ts), which crops its near end: framed as if it were flat,
+ * the ball of a 33 m shot was 88% down and came out at 98%, hidden with you
+ * under the drill's own label (Power 28 to 30, seen 25 Dec 2026).
+ */
+function ballLimit(): number {
+  const want = 1 - roomShare(), t = tiltFor(cameraTilt(), 1, 8 / 5);
+  return t ? screenToCanvas(t, 0.5, want * t.H, 1, t.H).sy : want;
+}
+
 /** The frame a striking drill is watched in: the goal at the top, the ball
  *  near the bottom, and enough room either side that a wide angle still fits.
  *  Never shorter than the match's own frame (players the same size). */
@@ -440,7 +453,7 @@ export function strikeViewport(ball: { x: number; y: number }): TrainingViewport
   // and the frame is only taller than the match's when a full pull below the
   // ball (and you, standing behind it) would not otherwise fit.
   const y1 = FRAME_TOP_FOR_GOAL;
-  const height = Math.max(MATCH_FRAME_H, (ball.y - y1) / (1 - roomShare()), ball.y + 0.8 + 1.4 - y1);
+  const height = Math.max(MATCH_FRAME_H, (ball.y - y1) / ballLimit(), ball.y + 0.8 + 1.4 - y1);
   const width = height * (5 / 8);
   const cx = clamp((ball.x + CX) / 2, width / 2, PITCH_W - width / 2);
   return { x1: cx - width / 2, x2: cx + width / 2, y1, y2: y1 + height };

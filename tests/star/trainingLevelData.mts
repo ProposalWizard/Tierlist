@@ -12,7 +12,10 @@
  *  4. a commit merge keeps every row it wasn't sent;
  *  5. the top end climbs: every number from 20 to 30 moves the hard way,
  *     (Vision's modelled player and its pictures on the real engine are in
- *     tests/star/vision.mts).
+ *     tests/star/vision.mts);
+ *  6. levels 31-90 are built from the first thirty: inside the limits, the
+ *     same every time, on the side their set promises, each set harder at its
+ *     end than at its start, and a tuned level 1-30 carries into them.
  *
  * Run: npx tsx tests/star/trainingLevelData.mts
  */
@@ -20,9 +23,10 @@ import { readFileSync } from "node:fs";
 import {
   TRAINING_SKILLS, LEVEL_FIELDS, TOP_FROM, defaultLevel, defaultTable, tableFromFile, fileText,
   mergeTrainingFile, levelConfig, committedLevel, sanitizeLevel, easePowerLevel, levelId, parseLevelId,
-  setTrainingOverlay, levelSeedOf, VISION_KICK_FROM, VISION_TOP_FROM, VISION_TOP_WINDOW,
+  setTrainingOverlay, levelSeedOf, rowOfLevel, visionTurned, VISION_KICK_FROM, VISION_TOP_FROM, VISION_TOP_WINDOW, OTHER_PICTURE,
 } from "../../lib/star/trainingLevelData";
-import { TRAINING_LEVELS, levelDifficulty, levelSeed } from "../../lib/star/trainingLevels";
+import { CX } from "../../lib/star/pitch";
+import { LADDER_LEVELS, TRAINING_LEVELS, levelDifficulty, levelForSkill, levelSeed, setOfLevel, skillForLevel } from "../../lib/star/trainingLevels";
 import { techniqueDrill, freeKickDrill, paceDrill, powerDrillForLevel } from "../../lib/star/trainingDrills";
 
 const problems: string[] = [];
@@ -149,15 +153,73 @@ for (const s of TRAINING_SKILLS) {
 
 // Power eased toward your Power, read off the rows.
 {
-  const rowAt = (n: number) => defaultLevel("power", n);
-  for (let n = 1; n < TOP_FROM; n++) {
+  const rowAt = (n: number) => levelConfig("power", n, {});
+  for (let n = 1; n <= LADDER_LEVELS; n++) {
     check(JSON.stringify(easePowerLevel(n, 100, rowAt)) === JSON.stringify(rowAt(n)), `power ${n}: full Power plays the row as written`);
-    for (const power of [40, 55, 70]) {
-      const e = easePowerLevel(n, power, rowAt), o = powerDrillForLevel(n, 0, power);
+    check(JSON.stringify(easePowerLevel(n, skillForLevel(n), rowAt)) === JSON.stringify(rowAt(n)), `power ${n}: a man who climbed here plays the row as written`);
+    // Better Power never means an easier level.
+    const strengths = [40, 45, 50, 55, 60, 65, 72, 80, 99].map((p) => easePowerLevel(n, p, rowAt));
+    check(strengths.every((e, i) => i === 0 || (e.distance >= strengths[i - 1].distance - 0.01 && e.keeperStrength >= strengths[i - 1].keeperStrength - 0.01)),
+      `power ${n}: more Power never gets an easier level`);
+    for (const power of [40, 44, 50, 55]) {
+      const e = easePowerLevel(n, power, rowAt), own = rowAt(n);
+      check(e.distance <= own.distance + 0.01 && e.keeperStrength <= own.keeperStrength + 0.01 && e.blockers <= own.blockers && e.keeper === own.keeper,
+        `power ${n} at Power ${power}: never harder than the level as written`);
+      if (n > TRAINING_LEVELS) check(e.offset === own.offset, `power ${n} at Power ${power}: still from the side its set is on`);
+      if (n >= TOP_FROM) continue;
+      // The old rule, told the same thing: your Power is worth the level a
+      // three-star climber has it at (it used to be 2 Power a level).
+      const o = powerDrillForLevel(n, 0, 40 + (60 * (levelForSkill(power) - 1)) / (TRAINING_LEVELS - 1));
       check(near(e.distance, o.distance, 0.05) && near(e.offset, o.offset, 0.05) && Math.abs(e.blockers - o.blockers) <= 1
-        && e.keeper === o.keeper && (!o.keeper || near(e.keeperStrength, o.keeperStrength, 1)), `power ${n} at Power ${power}: eased like the old rule`);
+        && (!o.keeper || near(e.keeperStrength, o.keeperStrength, 1)), `power ${n} at Power ${power}: eased like the old rule`);
     }
   }
+}
+
+// ── 6. The second and third sets (levels 31-90) ─────────────────────────────
+for (const s of TRAINING_SKILLS) {
+  for (let n = TRAINING_LEVELS + 1; n <= LADDER_LEVELS; n++) {
+    const row = levelConfig(s, n, {}) as unknown as Record<string, number>;
+    check(JSON.stringify(levelConfig(s, n, {})) === JSON.stringify(row), `${s} ${n}: the same level every time`);
+    check(!("men" in row) && (row as { seed?: number }).seed === OTHER_PICTURE[`${s}:${n}`], `${s} ${n}: no hand-placed men and no pinned picture carried over`);
+    for (const f of LEVEL_FIELDS[s]) {
+      if (f.toggle) continue;
+      check(Number(row[f.key]) >= f.min && Number(row[f.key]) <= f.max, `${s} ${n}: ${f.key} ${row[f.key]} is inside the limits`);
+    }
+  }
+}
+for (const n of [31, 60, 61, 90]) check(rowOfLevel(n) > 10 && rowOfLevel(n) <= 30, `level ${n} stands on row ${rowOfLevel(n)}`);
+check(rowOfLevel(31) < rowOfLevel(30) && rowOfLevel(61) > rowOfLevel(31) && rowOfLevel(90) === 30, "a new set starts easier than the last one ended, the third starts above the second, and 90 is the hardest");
+{
+  const side = (v: number) => Math.sign(v);
+  const at = <S extends "power" | "freeKick" | "technique">(s: S, n: number) => levelConfig(s, n, {});
+  for (let n = 1; n <= LADDER_LEVELS; n++) {
+    const set = setOfLevel(n), k = n - (set - 1) * TRAINING_LEVELS;
+    if (set === 1) continue;
+    const want = set === 2 ? 1 : k % 2 === 1 ? -1 : 1;
+    check(side(at("power", n).offset) === want, `power ${n} is from the ${want > 0 ? "right" : "left"}`);
+    check(side(at("freeKick", n).offset) === want, `free kick ${n} is from the ${want > 0 ? "right" : "left"}`);
+    check(Math.abs(at("freeKick", n).offset) <= 10.01, `free kick ${n} is not so wide that you stand off the screen (${at("freeKick", n).offset})`);
+    check(side(at("technique", n).gateOffset) === -want, `technique ${n}'s gate is on the other side`);
+    if (set === 3) check(side((at("technique", n) as { ball?: { x: number } }).ball!.x - CX) === want, `technique ${n}'s ball is out to the side`);
+    check(visionTurned(n) === (set === 2), `vision ${n}: turned left for right only in the second set`);
+  }
+  // A set gets harder: its last five levels ask more than its first five.
+  const mean = (f: (n: number) => number, a: number) => [0, 1, 2, 3, 4].reduce((t, i) => t + f(a + i), 0) / 5;
+  for (const from of [31, 61]) {
+    check(mean((n) => at("power", n).distance, from + 25) > mean((n) => at("power", n).distance, from) + 2, `power: levels ${from + 25}-${from + 29} are from further out than ${from}-${from + 4}`);
+    check(mean((n) => at("freeKick", n).keeperStrength, from + 25) > mean((n) => at("freeKick", n).keeperStrength, from) + 5, `free kick: a better keeper at the end of the set that starts at ${from}`);
+    check(mean((n) => at("technique", n).gateWidth, from + 25) < mean((n) => at("technique", n).gateWidth, from), `technique: a narrower gate at the end of the set that starts at ${from}`);
+    check(mean((n) => levelConfig("vision", n, {}).window, from + 25) < mean((n) => levelConfig("vision", n, {}).window, from), `vision: less time at the end of the set that starts at ${from}`);
+    check(mean((n) => levelConfig("pace", n, {}).oppStrength, from + 25) > mean((n) => levelConfig("pace", n, {}).oppStrength, from), `pace: quicker men at the end of the set that starts at ${from}`);
+  }
+}
+{
+  // Tuning level 30 on the Training levels page carries into level 90.
+  const row30 = levelConfig("power", 30, {});
+  const edits = { [levelId("power", 30)]: { ...row30, keeperStrength: 41, seed: 123, men: undefined } };
+  check(levelConfig("power", 90, {}).keeperStrength !== 41 && near(levelConfig("power", 90, edits).keeperStrength, 41, 0.01), "an edit to level 30 is felt at level 90");
+  check(!("seed" in (levelConfig("power", 90, edits) as object)), "…but its pinned picture is not");
 }
 
 if (problems.length) {
@@ -166,4 +228,4 @@ if (problems.length) {
   if (problems.length > 30) console.log(`  ...and ${problems.length - 30} more`);
   process.exit(1);
 }
-console.log("PASS — training levels are data the game reads, edits sit on top, and the top ten levels climb");
+console.log("PASS — training levels are data the game reads, edits sit on top, the top ten levels climb, and levels 31 to 90 are built from the first thirty");

@@ -134,3 +134,14 @@ def seats(x0,x1,y0,rows,step=(1.05,.62),z0=0.,gap=.95,face=0): return [(x0+gap*(
 def steps(x0,x1,y0,rows,step=(1.05,.62),z0=0.,c='#aab2c2',seat='#8d2030'):
     L=x1-x0;X=(x0+x1)/2
     for r in range(rows): h=z0+r*step[1];box((L,step[0],max(.1,h+.02)),P_(c),(X,y0+r*step[0]+.02,h/2),bev=0);box((L,.42,.36),P_(seat),(X,y0+r*step[0]+.14,h+.19),bev=.03)
+
+class Dog:
+    """a blocky dog, nose towards -y at face=0. pose('stand'|'walk'|'run'|'sit'|'sniff',t)"""
+    def __init__(s,c='#ffffff',c2='#2b2b30',scale=1.,collar='#d8232f'):
+        E=lambda loc,par: (lambda o:(kib.S.collection.objects.link(o),setattr(o,'location',loc),setattr(o,'parent',par),o)[-1])(D.objects.new('d',None));B=lambda sz,cc,loc,par,b=.05: box(sz,P_(cc),loc,bev=b,parent=par);s.root=E((0,0,0),None);s.root.scale=(scale,)*3;s.body=E((0,0,.48),s.root);B((.36,.86,.38),c,(0,0,.10),s.body,.08);B((.37,.40,.39),c2,(0,.22,.105),s.body,.08);s.neck=E((0,-.40,.24),s.body);B((.34,.36,.34),c,(0,-.10,.14),s.neck,.08);B((.20,.22,.16),c,(0,-.34,.06),s.neck,.05);B((.09,.06,.07),'#17171b',(0,-.46,.11),s.neck,.02);[B((.11,.07,.22),c2,(q*.15,-.02,.30),s.neck,.03) for q in(-1,1)];[sph(.032,P_('#17171b'),(q*.09,-.285,.19),seg=8,parent=s.neck) for q in(-1,1)];B((.36,.09,.09),collar,(0,.02,-.02),s.neck,.03);s.leg=[]
+        for x,y in((-.12,-.30),(.12,-.30),(-.12,.30),(.12,.30)): l=E((x,y,-.05),s.body);B((.13,.15,.44),c if y<0 else c2,(0,0,-.21),l,.04);s.leg.append(l)
+        s.tail=E((0,.43,.22),s.body);B((.09,.34,.09),c2,(0,.15,.06),s.tail,.03)
+    def at(s,x,y,face=0,z=0): s.root.location=(x,y,z);s.root.rotation_euler=(0,0,math.radians(face));return s
+    def pose(s,n,t=0.):
+        r=math.radians;w=math.sin(t*(20 if n=='run' else 10));a=dict(run=52,walk=26).get(n,0);s.body.rotation_euler=(r({'sit':-34}.get(n,0)+(7*w if n=='run' else 0)),0,0);s.body.location=(0,0,.48+(.09*abs(w) if n=='run' else 0)-(.10 if n=='sit' else 0));L=(a*w,-a*w,-a*w,a*w) if n=='walk' else (a*w,a*w*.8,-a*w,-a*w*.8);[setattr(l,'rotation_euler',(r(v+({0:34,1:34,2:-50,3:-50}[i] if n=='sit' else 0)),0,0)) for i,(l,v) in enumerate(zip(s.leg,L))];s.neck.rotation_euler=(r({'sit':26,'sniff':46}.get(n,0)+4*math.sin(t*3)),0,r(10*math.sin(t*1.7) if n!='run' else 0));s.tail.rotation_euler=(r(-30),0,r(34*math.sin(t*13)));return s
+    def see(s,on): show(s.root,on)

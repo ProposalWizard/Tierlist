@@ -25,9 +25,7 @@
  * off). A caller that knows who he looks like passes `likeness`; else one is seeded from his id. Only the six player
  * heads here (every match loads just those) and no modelled hair: play3d and the videos get those (likeness.ts opts).
  */
-import { hashId, TOON_PLAYER_HEADS, type ToonHead, type ToonBody } from "./style3d/toon/bodies";
-import type { ToonHair } from "./style3d/toon/hairStyles";
-import type { FaceId } from "./style3d/toon/faceId";
+import { hashId, type ToonHead, type ToonBody } from "./style3d/toon/bodies";
 import { likenessLook, seededLikeness, type Likeness } from "./people/likeness";
 import type { HairCut } from "./people/presets";
 
@@ -60,21 +58,7 @@ export interface PlayerLook {
   browDark: number;
   /** What he wears on his chin (likeness.ts). */
   beard?: "none" | "stubble" | "beard";
-  /** A man the caller knows (knowMatchMan): his modelled hair and his own whole face. */
-  hairMesh?: ToonHair | null;
-  faceId?: FaceId;
 }
-
-/**
- * A MAN YOU KNOW (Harry's lead, 25 Dec 2026: Marv had other hair in the match than in the story's scenes). The story
- * names a man of the match once, with the very look its scenes dress him in (people/presets.ts presetLook's result fits
- * as it is), before the match opens; from then on that id is him in every match and on every screen that asks here.
- */
-export interface KnownMan { head: ToonHead; build?: ToonBody; skin: string; hairColour: string; cut: HairCut; hairMesh?: ToonHair | null; faceId?: FaceId; dress?: { browDark?: number }; boots?: string }
-const KNOWN = new Map<string, KnownMan>();
-export function knowMatchMan(id: string, man: KnownMan | null): void { if (man) KNOWN.set(id, man); else KNOWN.delete(id); }
-/** The head files a match must load: the six players', and those of the men it knows. */
-export const matchHeads = (): readonly ToonHead[] => Array.from(new Set([...TOON_PLAYER_HEADS, ...Array.from(KNOWN.values(), (m) => m.head)]));
 
 /** A squad position ("LW", "RB", "GK" …) as one of the eight roles. */
 export function roleOf(position?: string): PlayerRole | undefined {
@@ -121,8 +105,6 @@ export function playerLookFor(p: PlayerLookInput): PlayerLook {
   const body = weighted(BODIES, R.build, u01(p.id, "build"));
   const height = R.h[0] + (R.h[1] - R.h[0]) * u01(p.id, "height");
   const flair = u01(p.id, "flair") < R.flair;
-  const K = KNOWN.get(p.id);
-  if (K) return { head: K.head, body: K.build ?? body, height, skin: K.skin, hair: K.hairColour, boots: K.boots ?? BOOTS[hashId(`${p.id}#boots`) % BOOTS.length], flair, hairCut: K.cut, browDark: K.dress?.browDark ?? 0, hairMesh: K.hairMesh ?? null, faceId: K.faceId };
   const lk = p.likeness ?? seededLikeness(p.id, { skinTone: p.skin, flair });
   const l = likenessLook(lk, p.id, { meshes: false, shapes: false });
   const skin = p.skin ?? l.skin;

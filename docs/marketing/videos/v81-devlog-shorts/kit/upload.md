@@ -4,7 +4,8 @@ Same video file on both. Facebook does not know the series, so the caption opens
 The day number comes from `config.json`. Change it there and run `python3 build/kit.py`; do not type it in here.
 
 **YouTube, all three:** Related video = Episode 1, "I'm Making My Own Football Game (I Can't Code)" (v66). Leave it empty until episode 1 is up.
-**No Harry voice yet:** the files have the guide voice. Do not post those.
+**Never post a guide-voice version.** Only post the file that `take.py --make` made from Harry's own recording: its name is the last line it prints, and it is the highest number for that short.
+Covers: `.recordings/v81-devlog-shorts/covers/`, one per short. They carry the day number too: `python3 build/covers.py` makes them again after a change.
 
 ## Short 1: My Team-mates Were Blocking My Shots (Day 155, planned 2026-12-26)
 
@@ -63,7 +64,7 @@ Day 156: A Centre-back Won the Golden Boot #Shorts
 ```
 **YouTube description**
 ```
-A defender finished top scorer in my football game. The squad builder had called him a striker, so he scored like one.
+A defender finished top scorer in my football game. The squad builder had called him a striker, so he scored like one. He won it in 63 of 2,098 test seasons.
 
 Which defender would you put up front?
 

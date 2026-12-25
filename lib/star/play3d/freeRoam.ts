@@ -26,7 +26,7 @@ export interface FreeRoamState {
 
 export function freeRoamScore(s: FreeRoamState) { return s.goals + s.cleanPasses; }
 
-export function makeFreeRoam(o: { seed: number; you: Person3; mates: Person3[]; keeperOverall?: number }): { world: World; state: FreeRoamState } {
+export function makeFreeRoam(o: { seed: number; you: Person3; mates: Person3[]; keeperOverall?: number; /** No clock (/star-free-roam-dev). */ endless?: boolean; /** How far out you start (m). Default 30. */ from?: number }): { world: World; state: FreeRoamState } {
   const state: FreeRoamState = { goals: 0, cleanPasses: 0, shots: 0, timeLeft: FREE_ROAM_SECONDS, over: false, last: "" };
   const you = makePlayer({ id: o.you.id, name: o.you.name, human: true, x: CX, y: 30, skills: o.you.skills, photo: o.you.photo });
   const mates = o.mates.slice(0, 2).map((m, i) =>
@@ -36,7 +36,7 @@ export function makeFreeRoam(o: { seed: number; you: Person3; mates: Person3[]; 
   /** `now`: the very first kick-off (nothing drawn yet): put there. After that everyone runs to his mark (World.regroup, 17 Dec 2026). */
   const kickOff = (w: World, now = false) => {
     const r = w.rng;
-    const yx = CX + (r() - 0.5) * 16, yy = 30 + r() * 4;
+    const yx = CX + (r() - 0.5) * 16, yy = (o.from ?? 30) + r() * 4;
     const moves = [
       { p: you, x: yx, y: yy, facing: -Math.PI / 2 },
       ...mates.map((m, i) => ({ p: m, x: i ? 46 : 22, y: 24 + r() * 4, facing: -Math.PI / 2 })),
@@ -52,6 +52,7 @@ export function makeFreeRoam(o: { seed: number; you: Person3; mates: Person3[]; 
     id: "free-roam",
     step(w, dt) {
       if (state.over) return;
+      if (o.endless) return;
       state.timeLeft = Math.max(0, state.timeLeft - dt);
       if (state.timeLeft <= 0) { state.over = true; w.frozen = 1e9; state.last = "Time"; }
     },

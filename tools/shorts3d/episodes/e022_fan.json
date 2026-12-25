@@ -1,0 +1,135 @@
+{
+ "code": "022",
+ "slug": "fan",
+ "title": "The Fan Who Got Put On",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "GO ON THEN",
+  "YOU PLAY"
+ ],
+ "caption": "every sunday league dad thinks this could be him #football #westham #footballstories",
+ "lines": [
+  [
+   "l1",
+   "This fan wouldn't stop shouting. So the manager put him on the pitch."
+  ],
+  [
+   "l2",
+   "It was a friendly, and he'd been moaning about the striker all day."
+  ],
+  [
+   "l3",
+   "Then the manager turned round, and asked him if he could do any better."
+  ],
+  [
+   "l4",
+   "They gave him a shirt, and some boots."
+  ],
+  [
+   "l5",
+   "He came on for the striker he'd been shouting at."
+  ],
+  [
+   "l6",
+   "And the ball landed right in front of him."
+  ],
+  [
+   "l7",
+   "And he scored."
+  ]
+ ],
+ "sounds": [
+  {
+   "f": "10-good-spell",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "duck": 4,
+   "in": 0.2,
+   "out": 0.6
+  },
+  {
+   "f": "field_still",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -34,
+   "duck": 3,
+   "in": 0.1,
+   "out": 0.5
+  },
+  {
+   "f": "steps_grass",
+   "at": "puton",
+   "to": "puton",
+   "lufs": -27,
+   "duck": 3,
+   "out": 0.2
+  },
+  {
+   "f": "kick_ball",
+   "at": "miss",
+   "off": 0.5,
+   "lufs": -17,
+   "duck": 0
+  },
+  {
+   "f": "steps_grass",
+   "at": "boots",
+   "to": "boots",
+   "lufs": -25,
+   "duck": 2,
+   "out": 0.15
+  },
+  {
+   "f": "run_grass",
+   "at": "board",
+   "off": 0.25,
+   "to": "board",
+   "lufs": -26,
+   "duck": 3,
+   "out": 0.2
+  },
+  {
+   "f": "kick_ball",
+   "at": "lands",
+   "off": 0.62,
+   "lufs": -23,
+   "duck": 0
+  },
+  {
+   "f": "kick_ball",
+   "at": "goal",
+   "off": 0.22,
+   "lufs": -15,
+   "duck": 0
+  },
+  {
+   "f": "net_ripple",
+   "at": "goal",
+   "off": 0.5,
+   "lufs": -20,
+   "duck": 1
+  },
+  {
+   "f": "crowd-cheer-small",
+   "at": "goal",
+   "off": 0.55,
+   "to": "end",
+   "lufs": -25,
+   "duck": 5,
+   "in": 0.1,
+   "out": 0.5
+  }
+ ],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

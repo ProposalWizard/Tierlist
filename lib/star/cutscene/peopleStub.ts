@@ -103,7 +103,8 @@ export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
         const actor = new StubActor(T, spec.id, w.person);
         actor.face = w.face;
         actor.hair = w.hair;
-        actor.extra = w.wear;
+        const more = spec.look.extras?.(T, w.person);
+        actor.extra = more ? { dispose() { more.dispose(); w.wear?.dispose(); } } : w.wear;
         made.push(actor);
         return actor;
       }
@@ -133,10 +134,10 @@ export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
       for (const act of Object.values(p.actions)) { act.enabled = true; act.play(); act.setEffectiveWeight(0); }
       let hair: ToonHairOn | null = null;
       // real clothes (style3d/toon/clothes): cut from the body, by role; a body it cannot dress keeps the painted ones
-      const kind = clothKindFor(spec, out);
+      const kind = spec.look.cloth?.kind ?? clothKindFor(spec, out);
       if (preset && p.toonHead === L!.head) {
         dressPreset(T, p, spec, L!);
-        if (kind) dressCloth(T, p, kind, spec.id);
+        if (kind) dressCloth(T, p, kind, spec.id, spec.look.cloth ? { colours: spec.look.cloth.colours } : undefined);
         if (L!.faceId) applyToonFaceId(T, p, L!.faceId, { detail: spec.look.detail ?? 1 });
         if (L!.hairMesh) hair = await wearToonHair(T, loader, p, L!.hairMesh, { outline: spec.outline ? 0.0045 : 0, castShadow: spec.castShadow }).catch(() => null);
       } else { dress(T, p, spec); if (kind) dressCloth(T, p, kind, spec.id); }
@@ -144,6 +145,7 @@ export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
       // the face that moves (a Style A head with measured spots; anything else stays as painted)
       actor.face = addToonFace(T, p);
       actor.hair = hair;
+      if (spec.look.extras) actor.extra = spec.look.extras(T, p);
       made.push(actor);
       return actor;
     },

@@ -1,0 +1,165 @@
+{
+ "code": "025",
+ "slug": "goalposts",
+ "title": "He Made The Goal Smaller",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "HE MOVED",
+  "THE GOAL"
+ ],
+ "caption": "you have to respect it a bit #football #goalkeeper #footballstories",
+ "lines": [
+  [
+   "l1",
+   "This goalkeeper found a way to make the goal smaller."
+  ],
+  [
+   "l2",
+   "The posts weren't fixed to the ground."
+  ],
+  [
+   "l3",
+   "So before the match, he kicked them in, a few centimetres on each side."
+  ],
+  [
+   "l4",
+   "And nobody noticed. For twenty minutes."
+  ],
+  [
+   "l5",
+   "Then the referee looked at the goal, and something was wrong."
+  ],
+  [
+   "l6",
+   "He had to stop the match, and push the posts back."
+  ],
+  [
+   "l7",
+   "Afterwards, they asked him if he'd ever done it before."
+  ],
+  [
+   "l8",
+   "And he said yes."
+  ]
+ ],
+ "sounds": [
+  {
+   "f": "10-good-spell",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "duck": 4,
+   "from": 0.5,
+   "in": 0.3,
+   "out": 0.6
+  },
+  {
+   "f": "crowd_night",
+   "at": 0,
+   "to": "small",
+   "loop": true,
+   "lufs": -32,
+   "duck": 4,
+   "from": 0,
+   "in": 0.1,
+   "out": 0.15
+  },
+  {
+   "f": "crowd_night",
+   "at": "wobble",
+   "to": "mic",
+   "loop": true,
+   "lufs": -32,
+   "duck": 4,
+   "from": 3,
+   "in": 0.1,
+   "out": 0.15
+  },
+  {
+   "f": "crowd_night",
+   "at": "end",
+   "to": "end",
+   "loop": true,
+   "lufs": -32,
+   "duck": 4,
+   "from": 6,
+   "in": 0.1,
+   "out": 0.15
+  },
+  {
+   "f": "kick_ball",
+   "at": "kick",
+   "off": 0.42,
+   "lufs": -22,
+   "duck": 1
+  },
+  {
+   "f": "kick_ball",
+   "at": "slide",
+   "off": 0.35,
+   "lufs": -22,
+   "duck": 1
+  },
+  {
+   "f": "kick_ball",
+   "at": "slide",
+   "off": 1.05,
+   "lufs": -22,
+   "duck": 1
+  },
+  {
+   "f": "kick_ball",
+   "at": "other",
+   "off": 0.35,
+   "lufs": -22,
+   "duck": 1
+  },
+  {
+   "f": "kick_ball",
+   "at": "wide",
+   "off": 0.3,
+   "lufs": -16,
+   "duck": 0
+  },
+  {
+   "f": "post_clang",
+   "at": "wide",
+   "off": 0.66,
+   "peak": -9,
+   "duck": 0
+  },
+  {
+   "f": "crowd-groan",
+   "at": "wide",
+   "off": 0.8,
+   "lufs": -25,
+   "duck": 3
+  },
+  {
+   "f": "whistle-full",
+   "at": "stop",
+   "off": 0.05,
+   "to": "push",
+   "lufs": -24,
+   "duck": 4,
+   "out": 0.15
+  },
+  {
+   "f": "kick_ball",
+   "at": "end",
+   "off": 0.38,
+   "lufs": -22,
+   "duck": 1
+  }
+ ],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

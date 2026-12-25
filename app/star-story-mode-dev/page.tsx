@@ -10,12 +10,17 @@
  *   &auto=1                                   plays itself (answers after a second, every chance goes in)
  *   &pick=chips:tell,pen2:no                  which answers auto gives (the first one for the rest)
  *   ?page=chapters|endings|found|end          a page with a made-up save
+ *   ?page=sound                               every sound, and scenes heard as they play
  *   &bare=1                                   no eye (pictures)
+ *   &film=1                                   nothing moves by itself: scripts/story-mode/film.mjs takes a picture of every beat
+ *   &kick=1                                   (with film) the real matches are on the screen too, not passed over
+ *   &flat=1                                   plain pictures, no 3D
  */
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { BroadcastPage, Btn, Label, Panel, PanelGrid } from "@/components/admin/broadcast/BroadcastPage";
 import PageGuide from "@/components/admin/PageGuide";
+import SoundPage from "@/components/star/storyMode/SoundPage";
 import StoryMode, { HALF_EACH } from "@/components/star/storyMode/StoryMode";
 import type { FlagValue, StoryState } from "@/lib/star/storyMode/types";
 import { startStory } from "@/lib/star/storyMode/run";
@@ -51,6 +56,7 @@ function Inner() {
   const picks = useMemo(() => pairs(q.get("pick"), /:/), [q]);
   const goals = q.get("goals") !== "0";
   const auto = useMemo(() => (q.get("auto") === "1" ? { pick: (id: string, o: { id: string }[]) => (o.find((x) => x.id === picks[id]) ?? o[0]).id, match: (m: { moments: { id: string }[] }) => Object.fromEntries(m.moments.map((x) => [x.id, goals])) } : null), [q, picks, goals]);
+  const fast = useMemo(() => (q.get("film") === "1" ? { lines: false, silence: (seconds: number) => new Promise<void>((ok) => { (window as unknown as { __shutter?: unknown }).__shutter = { seconds, done: () => { (window as unknown as { __shutter?: unknown }).__shutter = null; ok(); } }; }) } : null), [q]);
   const store = useMemo(() => (play ? undefined : memory(page === "chapters" ? madeUp(4, []) : page ? madeUp(8, q.get("ends")?.split(",").filter(Boolean) ?? ["each"]) : undefined)), [play, page, q]);
   const [out, setOut] = useState(false);
   const [, tick] = useState(0);
@@ -59,12 +65,13 @@ function Inner() {
   const hook = (p: StoryPlayer, stage: unknown) => {
     (window as unknown as { __story?: unknown }).__story = { player: p, stage, get view() { return p.view; }, get waiting() { return p.waiting; }, next: () => { p.advance(); p.tap(); }, pick: (id: string) => p.pick(id), match: (r: Record<string, boolean>) => p.matchDone(r) };
   };
-  useEffect(() => { document.body.style.overflow = from || play || page ? "hidden" : ""; return () => { document.body.style.overflow = ""; }; }, [from, play, page]);
+  useEffect(() => { document.body.style.overflow = from || play || (page && page !== "sound") ? "hidden" : ""; return () => { document.body.style.overflow = ""; }; }, [from, play, page]);
 
+  if (page === "sound") return <><SoundPage /><PageGuide page="/star-story-mode-dev" /></>;
   if (!out && (from || play || page)) {
     return (
       <>
-        <StoryMode key={q.toString()} from={from} store={store} auto={auto} onPlayer={hook} onExit={() => { setOut(true); tick((x) => x + 1); }} openAt={page as "chapters" | "endings" | "found" | "end" | undefined} />
+        <StoryMode key={q.toString()} from={from} store={store} auto={auto} fast={fast} flat={q.get("flat") === "1"} noMatch={!!fast && q.get("kick") !== "1"} onPlayer={hook} onExit={() => { setOut(true); tick((x) => x + 1); }} openAt={page as "chapters" | "endings" | "found" | "end" | undefined} />
         {!bare && <PageGuide page="/star-story-mode-dev" corner="bottom-left" />}
       </>
     );
@@ -80,6 +87,7 @@ function Inner() {
             <Btn onClick={() => go("?ch=1&auto=1")}>Plays itself</Btn>
             <Btn onClick={() => go("?page=chapters")}>The chapters page</Btn>
             <Btn onClick={() => go("?page=endings&ends=each,telly")}>The endings page</Btn>
+            <Btn onClick={() => go("?page=sound")}>The sounds</Btn>
           </div>
         </Panel>
         {HALF_EACH.chapters.map((c) => (

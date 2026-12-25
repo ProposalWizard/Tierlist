@@ -30,7 +30,10 @@ node scripts/dev.mjs --port 5190 --data mine --pretend  # also starts pretend Yo
 | `shared/lists.ts, types.ts` | Every list (stages, formats, platforms, states, events) and every row type. Start here. |
 | `shared/time.ts` | Days and clock times in the profile's time zone. Never use `new Date().getDate()` for "today". |
 | `shared/words.ts, checks.ts` | How long words may be per platform, fitting them, and what stops a post. |
+| `shared/page.ts` | How an example, a video, a whiteboard or a picture sits inside a page (`[name](hub:swipe/…)`), and how long words take to say. |
+| `shared/board.ts` | What each thing on a whiteboard keeps in `data`, and a whiteboard as plain text for a Claude. |
 | `shared/results.ts` | The maths for results: each post against the normal for its account at the same age. |
+| `shared/reading.ts, typed.ts` | Results in words, so the page, a post's window and a chat say the same (`scoreSays`, `earlier`: never write an "x" without the number it is about), and numbers typed or pasted in by hand. |
 | `shared/rulebooks.json` | What works on each platform, written up with sources. Keys like `youtube/short`. |
 | `worker/core/<area>.ts` | The rules: every action and question, one file per area. |
 | `worker/engine/*` | Jobs: posting, reading numbers, looking at links, messages out, phones. |
@@ -42,8 +45,10 @@ node scripts/dev.mjs --port 5190 --data mine --pretend  # also starts pretend Yo
 ### Pages
 
 Inside a profile (links are written without the profile: `<Link href="/plan">`): `/plan`, `/video/:id?tab=script|board|review|post`,
-`/page/:id`, `/board/:id`, `/swipe?open=<id>`, `/swipe?view=partners`, `/calendar`, `/library`, `/results`, `/accounts`,
+`/page/:id`, `/board/:id`, `/swipe?open=<id>`, `/swipe?view=partners`, `/calendar`, `/library`, `/results?post=<id>`, `/accounts`,
 `/settings?tab=you`. Outside: `/save?title=&text=&url=`, `/in/<token>`. A link out of the profile starts with `~/`.
+
+**A new page, or a new question a page starts with:** add its first questions to `worker/core/first.ts` (the same names and arguments the screen asks with, else it asks again) and its file to the table `PAGE` in `scripts/carry.mjs`. Without that it still works, only slower. `node scripts/speed.mjs <site> <password file>` shows every page's time.
 
 ## Reading and changing
 
@@ -63,7 +68,9 @@ await save.run({ id, title });                                    // null when i
 - `useBook("people.list", …)` / `changeBook(…)` for people, keys, phones and profiles.
 - `useSpace().may.edit | approve | own` hides what this person can't do. The server checks again anyway.
 - `useWhen()` formats every time and day. `usePeople().name(id)`, `<Who id label/>` for people.
-- Files: `uploadFile(file, { to: "version", videoId })` in `lib/upload.ts` does parts, retries, poster and sheet. Watch with `useUploads()`.
+- Files: `uploadFile(space.id, file, { to: "version", videoId })` in `lib/upload.ts` does parts, retries, poster and sheet; `uploadFiles` takes several. Watch
+  with `useUploads()`. `useMissing(space.id, versions)` quietly makes the pictures of versions that have none.
+- Files dropped on a page: `useDrop(take)` in `screens/library/files.ts`; the part that opened last gets them. Which video a file name means: `shared/names.ts`.
 - Filters: `useFilters` + `FilterBar` (kit/filters.tsx) keep filters in the address and give saved views for free.
 - Anything Claude could do for the person: `<ForClaude kind video job more/>`.
 - A page sets its own name with `useTitle("…")`.

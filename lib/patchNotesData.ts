@@ -27,13 +27,117 @@ import type { PatchNote } from "./patchNotes";
 /** Newest first — the order the archive shows them in. */
 export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
     {
+      "version": "0.165",
+      "title": "Harry's patch notes: A football game you change by whispering",
+      "author": "Harry",
+      "publishedAt": "2026-12-25T10:26:01Z",
+      "updatedAt": "2026-12-25T10:26:01Z",
+      "updates": [],
+      "artifactUrl": null,
+      "summary": "Admins only, for the YouTube video. Your mate plays Free Roam. On your own phone you whisper \"make the goal tiny\" and it happens in the game. Players never get it. Also: changes you ask for in a live share now go live after quick checks, and the slowest test is split into four.",
+      "stats": [
+        {
+          "value": "2.0 s",
+          "label": "from your last word to the change on screen (test, pretend AI)"
+        },
+        {
+          "value": "15",
+          "label": "things about the game Claude can change"
+        }
+      ],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Check these",
+          "items": [
+            {
+              "title": "Open the game",
+              "detail": "On the mate's screen: Admin → Road to the Golden Ball → 3D places → Secret Free Roam → Start the game."
+            },
+            {
+              "title": "Connect your phone",
+              "detail": "Open Secret remote on your phone and type the code."
+            },
+            {
+              "title": "Whisper a change",
+              "detail": "Hold the big button, say \"make the goal tiny\", let go."
+            },
+            {
+              "title": "Say it without the button",
+              "detail": "\"Claude, give me a giant keeper\"."
+            },
+            {
+              "title": "Put it back",
+              "detail": "Press Back to normal."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "Added",
+          "items": [
+            {
+              "title": "The secret game",
+              "detail": "Goal, ball, keeper, player, gravity, wind, grass, game speed and backwards controls can all change while someone plays. The game screen has no menus and nothing that gives it away."
+            },
+            {
+              "title": "Your remote",
+              "detail": "Shows what changed and how long it took. Undo, 15 one-tap changes, and a photo mode with no words on the game."
+            },
+            {
+              "title": "If Claude is slow",
+              "detail": "After 2.5 seconds the game uses the plain words you said, so the joke still lands."
+            }
+          ]
+        },
+        {
+          "kind": "changed",
+          "title": "Changed",
+          "items": [
+            {
+              "title": "Quick checks for live share changes",
+              "detail": "A change you ask for out loud runs the tests that touch it. The first one took about 10 minutes in all, not about 65. Every test still runs straight after."
+            }
+          ]
+        },
+        {
+          "kind": "known",
+          "title": "Known issues",
+          "items": [
+            {
+              "title": "Not tried with a real voice or the real AI yet",
+              "detail": "The real AI only answers on the live site."
+            },
+            {
+              "title": "Your browser must be able to hear you",
+              "detail": "Use Chrome. You can also type."
+            }
+          ]
+        },
+        {
+          "kind": "next",
+          "title": "Next",
+          "items": [
+            {
+              "title": "A 10-minute try",
+              "detail": "If it takes more than 3 seconds or isn't funny, we stop before writing a script."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.154",
       "title": "Harry's patch notes: Ask for a change out loud",
       "author": "Harry",
       "publishedAt": "2026-12-25T06:15:40Z",
-      "updatedAt": null,
+      "updatedAt": "2026-12-25T08:59:57Z",
+      "updateNote": "Fixed: it heard its own name over and over in Harry's first real share, and answered that instead of him.",
+      "updates": [
+        { "at": "2026-12-25T08:59:57Z", "where": "Admin → Live share", "note": "Fixed: it heard its own name over and over in Harry's first real share, and answered that instead of him." }
+      ],
       "artifactUrl": null,
-      "summary": "Admins only. Live share now starts at the top of the Admin home and keeps running while you move around the site. Say \"Claude, make that button bigger\" and your Claude chat makes the change, tells you out loud and shows you a picture. Say \"push it live\" and it goes on the live site after every check. It also answers sooner and can see movement. Tested with a pretend microphone and a pretend AI; not tried with a real voice yet.",
+      "summary": "Admins only. Live share now starts at the top of the Admin home and keeps running while you move around the site. Say \"Claude, make that button bigger\" and your Claude chat makes the change, tells you out loud and shows you a picture. Say \"push it live\" and it goes on the live site after every check. It also answers sooner and can see movement. The first real share (25 Dec) heard its own name over and over; that is fixed, and the next share will prove it.",
       "stats": [
         {
           "value": "1.3 s",
@@ -112,8 +216,8 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "title": "Known issues",
           "items": [
             {
-              "title": "Not tried with a real voice yet",
-              "detail": "The first real share will show how fast and how good it is. The panel shows the time after each answer."
+              "title": "The listening fix is not proved with a real voice yet",
+              "detail": "In the first real share it answered in 2.1 seconds, but wrote \"Claude\" over what was said. The cause we think it was is taken out, and a run of names is ignored now."
             },
             {
               "title": "No real push has been started by voice yet",

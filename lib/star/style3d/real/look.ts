@@ -24,7 +24,8 @@ import { envFor, grassMaps, hTexture, preloadHdr, SKY_SCALE, type TimeOfDay } fr
 import { TODS, PERSON_ROUGH, PERSON_ENV, type TodLook } from "./tod";
 import { buildRealPitch, type RealPitch } from "./pitch";
 import { PLAY_TURF, playPitch, type PitchDials } from "./playGrass";
-import { buildArena, type Arena, type ArenaColours } from "./arena";
+import { buildArena, PLAY_VIEW, type Arena, type ArenaColours } from "./arena";
+import { storyGround, type StoryArena } from "../../storyMode/match/ground";
 import { makeHPost, type HPost } from "./post";
 import { gradeSlot } from "./toneGrade";
 import { currentGovernor, type GovRung } from "../../three3d/governor";
@@ -102,6 +103,8 @@ export interface RealLookOptions {
   arena?: boolean;
   lines?: boolean;
   colours?: ArenaColours;
+  /** The near goal stays its own object, so it can change size (play3d/tricks.ts). */
+  looseGoal?: boolean;
   /** play3d's ball group, to dress. */
   ball?: any;
   /**
@@ -235,10 +238,10 @@ if (uKit > 0.5) diffuseColor.rgb *= mix(0.74, 1.0, step(uFaceF.x - 0.04, vRest.y
  * grade — while the people's files load, instead of after them. Everything
  * it starts is cached, so createRealLook picks the same promises up.
  */
-export function preloadRealLook(T: any, tod: TimeOfDay, o: { arena?: boolean } = {}) {
+export function preloadRealLook(T: any, tod: TimeOfDay, o: { arena?: boolean; play?: boolean } = {}) {
   const ok = (p: Promise<unknown>) => { p.catch(() => {}); };
   ok(grassMaps(T));
-  if (o.arena !== false) { ok(hTexture(T, "crowd.webp")); ok(hTexture(T, "led.webp")); ok(import("three/examples/jsm/utils/BufferGeometryUtils.js")); }
+  if (o.arena !== false) { if (!o.play) ok(hTexture(T, "crowd.webp")); ok(hTexture(T, "led.webp")); ok(import("three/examples/jsm/utils/BufferGeometryUtils.js")); }
   ok(hTexture(T, `sky-${tod}.webp`, { repeat: false }));
   ok(preloadHdr(T, tod));
   ok(lookLut(T, tod));
@@ -249,10 +252,12 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   const root = new T.Group();
   root.name = "h-look";
   scene.add(root);
-  const withArena = o.arena !== false;
+  /** A story match's own place instead of the stadium (storyMode/match/ground.ts); null in the real game. */
+  const own = o.arena === false ? null : storyGround();
+  const withArena = o.arena !== false && !own;
   const [maps, crowdTex, ledTex, bgu] = await Promise.all([
     grassMaps(T),
-    withArena ? hTexture(T, "crowd.webp") : Promise.resolve(null),
+    withArena && !o.play ? hTexture(T, "crowd.webp") : Promise.resolve(null), // the match draws its own crowd (playCrowd.ts)
     withArena ? hTexture(T, "led.webp") : Promise.resolve(null),
     withArena ? import("three/examples/jsm/utils/BufferGeometryUtils.js").catch(() => null) : Promise.resolve(null),
   ]);
@@ -260,7 +265,8 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   /** One of the eight data packs (packSpecs.ts), or null for the first four. */
   const spec: PackSpec | null = (PACK_SPECS as Record<string, PackSpec>)[pack] ?? null;
   let tod: TimeOfDay = spec?.tod ?? o.tod;
-  let look: TodLook = TODS[tod];
+  const todLook = (t: TimeOfDay): TodLook => (own ? own.light(TODS[t]) : TODS[t]);
+  let look: TodLook = todLook(tod);
   let p: LookParams = lookParams(tod);
   let seenVersion = lookVersion();
   let lut: any = null;
@@ -327,7 +333,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
     const an = Math.min(tier === "low" && !o.sharp ? 4 : 8, renderer.capabilities?.getMaxAnisotropy?.() ?? 4);
     for (const t of [maps.col, maps.nrm, maps.orh, crowdTex, ledTex]) if (t && t.anisotropy < an) { t.anisotropy = an; t.needsUpdate = true; }
   }
-  const arena: Arena | null = withArena ? buildArena(T, tier, { crowd: crowdTex, led: ledTex }, { colours: o.colours, merge: (bgu as any)?.mergeGeometries, play: o.play }) : null;
+  const arena: Arena | null = own ? await own.build({ T, renderer, scene, tier, hide: [sky, pitch.mesh] }) : withArena ? buildArena(T, tier, { crowd: crowdTex, led: ledTex }, { colours: o.colours, looseGoal: o.looseGoal, merge: (bgu as any)?.mergeGeometries, play: o.play }) : null;
   if (arena) root.add(arena.group);
   if (arena && o.vivid) arena.setVivid?.(true);
   // the crowd keeps a neutral, lifted shade under the baked light (lib/star/look/bakedLight.ts)
@@ -335,8 +341,8 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   // Texture pack Cartoon: the stadium in flat cel bands, its own colours, no photo textures. The crowd
   // and the nets keep their own shaders (the crowd's kit colours and cheering, the nets' see-through mesh).
   const toonMats: any[] = [];
-  const toonGrad = flat && arena ? toonRamp(T) : null;
-  if (flat && arena) {
+  const toonGrad = flat && arena && !own ? toonRamp(T) : null;
+  if (flat && arena && !own) {
     const swap = new Map<any, any>();
     const toon = (m: any) => {
       if (!m || !m.isMeshStandardMaterial || m.onBeforeCompile !== T.Material.prototype.onBeforeCompile) return m;
@@ -354,7 +360,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
     });
   }
   // a data pack's stadium tint (packSpecs.ts): the stand, roof and board colours, not the crowd or the nets
-  if (spec?.stadium && arena) {
+  if (spec?.stadium && arena && !own) {
     const seen = new Set<any>();
     arena.group.traverse((x: any) => {
       if (!x.isMesh || x.name === "h-crowd") return;
@@ -367,7 +373,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
     });
   }
   // a far ring of trees and roofs for the training patch (no stadium)
-  if (!withArena) {
+  if (!withArena && !own) {
     const hedge = new T.Mesh(new T.CylinderGeometry(150, 150, 9, 64, 1, true), new T.MeshStandardMaterial({ color: "#2b4a24", roughness: 1, side: T.BackSide }));
     hedge.position.set(0, 4.5, 30); root.add(hedge);
   }
@@ -464,18 +470,18 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
     baked?.setLight(sun.color, sun.intensity);
   };
   const applyTod = async () => {
-    look = TODS[tod];
+    look = todLook(tod);
     const tk = ++envToken;
     sun.color.set(spec?.sunColor ?? look.sunColor); sun.intensity = look.sunIntensity;
     hemi.color.set(look.hemi.sky); hemi.groundColor.set(look.hemi.ground); hemi.intensity = look.hemi.intensity;
     scene.fog = spec?.fog ? new T.Fog(spec.fog.color, spec.fog.near, spec.fog.far) : new T.Fog(look.fog.color, look.fog.near, look.fog.far);
     scene.background = null;
     su.sunDir.value.set(...look.sunDir).normalize(); su.sunCol.value.set(look.sunColor); su.sunDisc.value = look.sunDisc;
-    su.gain.value = look.sky * (spec?.sky ?? 1); su.scale.value = SKY_SCALE[tod];
+    su.gain.value = look.sky * (spec?.sky ?? 1) * (o.play ? PLAY_VIEW.sky[tod] : 1); su.scale.value = SKY_SCALE[tod];
     su.below.value.set(look.fog.color).multiplyScalar(0.4);
     for (const f of floods) { f.castShadow = prof.shadows && !noCast && look.floods && rungSeen?.shadows === "full"; }
     if (pack === "real") pitch.setLook({ grass: look.grass, wet: look.wet });
-    arena?.setNight(look.floods);
+    arena?.setNight(look.floods, tod);
     hball?.setNight(look.floods);
     renderer.toneMappingExposure = look.exposure;
     void baked?.setTod(tod);
@@ -598,6 +604,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
       }
       if (sunInst.count !== si || si) { sunInst.count = si; sunInst.instanceMatrix.needsUpdate = true; }
       arena?.update(dt, ball);
+      if (own) (arena as StoryArena).camera?.(camera, dt); // the kick-off card's low wide shot
       if (hball && ball) hball.update(dt, { x: ball.vx, y: ball.vz, z: ball.vy });
     },
     async compile(sc, camera) {

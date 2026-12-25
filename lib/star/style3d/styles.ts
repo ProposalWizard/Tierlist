@@ -52,6 +52,9 @@ export interface PostLook {
   /** Colour levels per channel after the pixel pass (0 = off), and ordered dither 0..1. */
   palette: number; dither: number;
   exposure: number;
+  /** What stands behind a talk's people (cutscene/presets/talkLight.ts): metres from the lens where it starts and is full,
+   *  how dark (1 = as it is), how soft (share of the picture's height). Not there = the picture as it always was. */
+  behind?: { from: number; to: number; dim: number; soft: number };
 }
 
 export interface StyleDef {

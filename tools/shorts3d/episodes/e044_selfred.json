@@ -1,0 +1,132 @@
+{
+ "code": "044",
+ "slug": "selfred",
+ "title": "He Sent Himself Off",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "HE SENT",
+  "HIMSELF OFF"
+ ],
+ "caption": "most honest referee of all time #football #referee #sundayleague",
+ "lines": [
+  [
+   "l1",
+   "The referee sent himself off."
+  ],
+  [
+   "l2",
+   "A goalkeeper was moaning about a goal."
+  ],
+  [
+   "l3",
+   "And the referee lost his temper, and marched right up to him."
+  ],
+  [
+   "l4",
+   "Then he stopped."
+  ],
+  [
+   "l5",
+   "If a player did that, he'd be off."
+  ],
+  [
+   "l6",
+   "So he took out the red card. And he showed it to himself."
+  ],
+  [
+   "l7",
+   "Then he walked off."
+  ],
+  [
+   "l8",
+   "There was nobody left to blow the whistle. So they all went home."
+  ]
+ ],
+ "sounds": [
+  {
+   "f": "02-working-it-out",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "duck": 4,
+   "in": 0.3,
+   "out": 0.6
+  },
+  {
+   "f": "field_still",
+   "at": 0,
+   "to": "rule",
+   "toend": 0,
+   "loop": true,
+   "lufs": -33,
+   "duck": 4,
+   "in": 0.1,
+   "out": 0.2
+  },
+  {
+   "f": "field_still",
+   "at": "card",
+   "to": "end",
+   "loop": true,
+   "lufs": -33,
+   "duck": 4,
+   "in": 0.2,
+   "out": 0.5
+  },
+  {
+   "f": "whistle-full",
+   "at": "self",
+   "off": 0.1,
+   "to": "self",
+   "toff": -1.2,
+   "lufs": -27,
+   "duck": 3,
+   "out": 0.2
+  },
+  {
+   "f": "steps_grass",
+   "at": "march",
+   "to": "march",
+   "lufs": -22,
+   "duck": 2,
+   "out": 0.08
+  },
+  {
+   "f": "men_laugh",
+   "at": "gasp",
+   "to": "walk",
+   "toff": 0.6,
+   "lufs": -31,
+   "duck": 4,
+   "out": 0.4
+  },
+  {
+   "f": "steps_grass",
+   "at": "walk",
+   "to": "walk",
+   "toff": 0.1,
+   "lufs": -26,
+   "duck": 2,
+   "out": 0.1
+  },
+  {
+   "f": "steps_grass",
+   "at": "home",
+   "off": 0.95,
+   "to": "home",
+   "lufs": -27,
+   "duck": 3,
+   "out": 0.3
+  }
+ ],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

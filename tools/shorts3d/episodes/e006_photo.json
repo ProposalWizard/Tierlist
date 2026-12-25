@@ -1,0 +1,141 @@
+{
+ "code": "006",
+ "slug": "photo",
+ "title": "The Man Who Wasn't In The Team",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "ONE OF THEM",
+  "IS A FAKE"
+ ],
+ "caption": "how did nobody stop him #football #manutd #footballstories",
+ "lines": [
+  [
+   "l1",
+   "There are twelve players in this team photo. And one of them isn't a footballer."
+  ],
+  [
+   "l2",
+   "He told the guards he was with a TV crew."
+  ],
+  [
+   "l3",
+   "Then he waited by the pitch, with the full kit on under his coat."
+  ],
+  [
+   "l4",
+   "When the teams walked out, he took the coat off, and walked out with them."
+  ],
+  [
+   "l5",
+   "One of the players spotted him. But the cameras were already up."
+  ],
+  [
+   "l6",
+   "So he folded his arms, and stood still."
+  ],
+  [
+   "l7",
+   "Then he went back to the stands, and watched the match."
+  ],
+  [
+   "l8",
+   "They lost. But the next morning, he was the one in all the papers."
+  ]
+ ],
+ "sounds": [
+  {
+   "f": "10-good-spell",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "from": 0.5,
+   "in": 0.3,
+   "out": 0.6,
+   "duck": 4
+  },
+  {
+   "f": "crowd_hum",
+   "at": 0,
+   "to": "him",
+   "loop": true,
+   "lufs": -30,
+   "in": 0.1,
+   "out": 0.2,
+   "duck": 3
+  },
+  {
+   "f": "crowd_hum",
+   "at": "wait",
+   "to": "boots",
+   "loop": true,
+   "lufs": -31,
+   "in": 0.1,
+   "out": 0.2,
+   "duck": 3
+  },
+  {
+   "f": "crowd_roar",
+   "at": "out",
+   "to": "walk",
+   "lufs": -25,
+   "in": 0.1,
+   "out": 0.4,
+   "duck": 5
+  },
+  {
+   "f": "steps_grass",
+   "at": "walk",
+   "to": "walk",
+   "lufs": -24,
+   "in": 0.05,
+   "out": 0.15,
+   "duck": 0
+  },
+  {
+   "f": "gasp_crowd",
+   "at": "spot",
+   "off": 0.35,
+   "to": "spot",
+   "lufs": -27,
+   "in": 0.05,
+   "out": 0.3,
+   "duck": 2
+  },
+  {
+   "f": "crowd_hum",
+   "at": "spot",
+   "to": "pie",
+   "loop": true,
+   "lufs": -30,
+   "in": 0.2,
+   "out": 0.2,
+   "duck": 3
+  },
+  {
+   "f": "crowd-groan",
+   "at": "lost",
+   "lufs": -24,
+   "duck": 3
+  },
+  {
+   "f": "street_day",
+   "at": "papers",
+   "to": "end",
+   "loop": true,
+   "lufs": -31,
+   "in": 0.1,
+   "out": 0.5,
+   "duck": 2
+  }
+ ],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

@@ -1,14 +1,16 @@
 """The whole video, step by step. Every step keeps what is already done, so it can be stopped and run again.
 W = a work folder in .recordings (never git), e.g. .recordings/v78-ai-trains-football
 
+python3 make.py W go coachA.py coachB.py --games 50000 [--test]   ALL of it, in one go. The machine restarted, or the words in story.json were changed? Run the same line again: only what is missing is done
+
 python3 make.py W train coachA.py coachB.py --games 50000   both teams practise the same number of games (about an hour each on a free core)
 python3 make.py W stats                                     every saved team against an untrained one, and against each other
 python3 make.py W clips                                     plays 24 matches at every stage, finds what really happened -> moments.json
 python3 make.py W final                                     the practice match and the best of five (seeds fixed below, before anyone looks). Level after five: they play on
 python3 make.py W draft [--test] [--short]                  a first story.json (or short.json, 9:16), made from the moments that were found. Then a person looks at the pictures and edits the words
-python3 make.py W cut story.json                            edit.json + film.html. ("size": [720, 1280], "dir": "short" in the story makes the upright one.) Then: node render.mjs W/cut and python3 mix.py W/cut -> final.mp4
+python3 make.py W cut story.json                            edit.json + film.html, and the camera side that shows faces (cams.mjs). ("size": [720, 1280], "dir": "short" in the story makes the upright one.) Then: node render.mjs W/cut and python3 mix.py W/cut -> final.mp4
 python3 make.py W after                                     the numbers for kit/AFTER-PROMPT.md, for both sides"""
-import hashlib, json, os, subprocess, sys
+import hashlib, html, json, os, re, subprocess, sys
 import numpy as np
 from pathlib import Path
 H = Path(__file__).resolve().parent; sys.path.insert(0, str(H))
@@ -34,14 +36,24 @@ class Work:
 
 
 def numbers(films):
-    """What the table on screen and the question after the final use. Each value: [team A, team B]."""
+    """What the table on screen and the question after the final use. Each value: [team A, team B]. Shots: hard kicks at goal, and every goal that was not one (walked in, or passed in): the same sum as the strip on screen."""
     r = dict(goals=[0, 0], shots=[0, 0], passes=[0, 0], won=[0, 0], possession=[0, 0], close=[0, 0], far=[0, 0], after_pass=[0, 0], own=[0, 0])
     for f in films:
         o = f['frames'][:, 26]; r['possession'][0] += int(((o >= 0) & (o < 3)).sum()); r['possession'][1] += int((o > 2).sum())
         for _, k, w, x in f['events']:
-            if k == 'goal': r['goals'][w] += 1; r['own'][1 - w] += x['own']; r['after_pass'][w] += x['assist'] >= 0; r['close' if x['from_m'] < 10 else 'far'][w] += not x['own']
+            if k == 'goal': r['goals'][w] += 1; r['shots'][w] += not x['own'] and not any(e[1] == 'shot' and int(e[2] > 2) == w and 0 <= _ - e[0] < 75 for e in f['events']); r['own'][1 - w] += x['own']; r['after_pass'][w] += x['assist'] >= 0; r['close' if x['from_m'] < 10 else 'far'][w] += not x['own']
             else: r[dict(shot='shots', won='won')[k] if k != 'pass' else 'passes'][int(w > 2)] += 1
     t = max(1, sum(r['possession'])); r['possession'] = [round(100 * v / t) for v in r['possession']]; return r
+
+
+def unanswered(x):
+    """why this is not an answer to "is any rule here unfair to one side?", or '' when it is one. The film says ChatGPT checked the rules first, so it may only be made when both coaches really answered"""
+    x = ' '.join(str(x or '').split())
+    if not x: return 'it is empty'
+    if 'TEST:' in x or 'one-sentence answer' in x: return 'it is a placeholder'
+    if len(x.split()) < 3: return f'it is only "{x}"'
+    if not re.search(r'fair|rule|side|both|same|neither|equal|advantage|favou?r|bias|team|symmetr', x, re.I): return f'it does not speak about the rules or the sides: "{x}"'
+    return ''
 
 
 def step_train(w, a):
@@ -49,11 +61,17 @@ def step_train(w, a):
     if real:                                                # the two real coaches: nobody plays a game until both files are checked, sealed and unchanged
         s = real[0].parent / 'sealed.json'; D = json.loads(s.read_text()) if s.exists() else {}; bad = [c.name for c in real if not c.exists() or D.get(c.name, {}).get('sha256') != hashlib.sha256(c.read_bytes()).hexdigest()]
         if len(real) < 2 or bad: sys.exit(f'Not started. Both files must be in real/ and pass check_coach.py first. Not sealed, or changed since: {bad or "the other file is missing"}')
+        old = [p for p, x in json.loads((H / 'FROZEN.json').read_text())['files'].items() if hashlib.sha256((H.parent / p).read_bytes()).hexdigest() != x]
+        if old: sys.exit(f'Not started. These frozen files have changed: {old}. See FROZEN.json')
         import time
+        from brain import load_coach
+        no = {c.name: unanswered(load_coach(str(c)).rule_check) for c in real}; no = {k: v for k, v in no.items() if v}
+        if no: sys.exit(f'Not started. The film says the rules were checked first, and this file does not answer that question (rule_check): {no}')
         f = w.d / 'sealed.json'
         if not f.exists(): f.write_text(json.dumps(dict(coaches={c.name: D[c.name] for c in real}, first_game=time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime())), indent=1))
     env = dict(os.environ, OMP_NUM_THREADS='1', MKL_NUM_THREADS='1'); g = a[a.index('--games') + 1] if '--games' in a else '50000'
-    ps = [subprocess.Popen(['nice', '-n', '10', 'python3', str(H / 'train.py'), c, str(w.t / s), '--games', g], env=env) for s, c in (('a', a[0]), ('b', a[1]))]; sys.exit(max(p.wait() for p in ps))
+    ps = [subprocess.Popen(['nice', '-n', '10', 'python3', str(H / 'train.py'), c, str(w.t / s), '--games', g], env=env) for s, c in (('a', a[0]), ('b', a[1])) if not (w.t / s / 'final.pt').exists()]; bad = [p.wait() for p in ps]
+    if any(bad): sys.exit(f'The training stopped {bad}. Run the same line again, it carries on from the last saved step.')
 
 
 def step_stats(w, a, n=100):
@@ -76,7 +94,7 @@ def step_draft(w, a):
 
 def step_clips(w, a):
     from play import play
-    from moments import find, tally
+    from moments import find, habits, tally
     p = w.d / 'moments.json'; M = json.loads(p.read_text()) if p.exists() else {}
     for t in w.tags():
         st = ' '.join(hashlib.md5(Path(p_).read_bytes()).hexdigest()[:6] for p_ in w.pair(t))         # new team files: watch them again
@@ -88,7 +106,7 @@ def step_clips(w, a):
         for v in kinds.values():
             for x in v: x['match'] = ren[x['match']]
         w.save(f'row_{t}', play(*w.pair(t), 16, 21, film=True)[2])                # the same 16 kick-offs at every stage, for the side by side shot
-        w.save(t, [fl[i] for i in keep]); M[t] = dict(teams=st, tally=tal, numbers=numbers(fl), counts={k: sum(x['kind'] == k for x in m) for k in kinds}, moments=kinds); p.write_text(json.dumps(M, indent=1, default=float)); print(t, M[t]['tally'], M[t]['counts'], flush=True)
+        w.save(t, [fl[i] for i in keep]); M[t] = dict(teams=st, tally=tal, numbers=numbers(fl), habits=habits(fl), counts={k: sum(x['kind'] == k for x in m) for k in kinds}, moments=kinds); p.write_text(json.dumps(M, indent=1, default=float)); print(t, M[t]['tally'], M[t]['counts'], flush=True)
 
 
 def step_final(w, a):
@@ -137,7 +155,7 @@ class Cut:
 
     def add(s, **k): k['secs'] = round(k['secs'] * FPS) / FPS; k['hud'] = {**s.hud, 'plate': s.plate, **k.get('hud', {})}; k['id'] = len(s.seg); k['stage'] = k.get('stage', s.stage); s.seg.append(k); s.now += k['secs']; return k
 
-    def window(s, name, k, a, b, says=(), cam='low', hold=1.7, speed=1, zoom=None, sfx=(), hud=None, focus=None, last_man=False, replay=False, tail=0, card='', cardT=None, lite=False, names=True, score=True, goal_zoom=True, label=None, mark=None):
+    def window(s, name, k, a, b, says=(), cam='low', hold=1.7, speed=1, zoom=None, sfx=(), hud=None, focus=None, last_man=False, replay=False, tail=0, card='', cardT=None, lite=False, names=True, score=True, goal_zoom=True, label=None, mark=None, lock=False, side=None):
         """plays frames a to b of one match; stops for every goal that falls inside. says: [from, to, words, who, extra]"""
         f = s.film(name)[k]; q = s.put(name, k); G = [(e[0] + SUB, e[2], e[3]) for e in f['events'] if e[1] == 'goal' and a <= e[0] + SUB <= b]; t0 = s.now; first = len(s.seg); b = min(b, len(f['frames']) - 1)
         parts, p = [], a
@@ -147,10 +165,14 @@ class Cut:
             sc = f['frames'][x][27:29].astype(int).tolist(); secs = (y - x) / FPS / speed + (hold if g else 0) + (tail if n == len(parts) - 1 else 0); o = dict(cam=cam, names=names); z = None; extra = {}
             if focus is not None: o['focus'] = focus
             if label is not None: o['label'] = label
+            if side is not None: o['side'] = side
             if mark is not None: o['mark'] = mark; o['label'] = mark if label is None else label
+            if lite is True and card: o['shift'] = .23
+            if lite == 'open' and card: o['lift'] = .1
             if n == 0 and zoom: z = zoom
             if g:
                 extra = dict(goal=g[0], team=g[1], own=bool(g[2]['own'])); by = g[2]['by']; tg = (y - x) / FPS / speed
+                if by >= 0: o['keep'] = [by, g[0]]           # the man who scores stays in the picture
                 if by >= 0 and goal_zoom and not replay and cam != 'low': o['focus'] = by; z = z or [[tg + .15, 0], [tg + .8, .42]]
                 if replay: sc = [sc[0] + (g[1] == 0), sc[1] + (g[1] == 1)]; right = f['frames'][g[0]][24] > 0; o['cam'] = 'behindR' if right else 'behindL'
                 elif last_man and n == max(i for i, q_ in enumerate(parts) if q_[2]) and by >= 0:
@@ -158,6 +180,7 @@ class Cut:
                     cut = max(x, y - int(5.5 * FPS * speed))
                     if cut - x > FPS: s.add(kind='play', match=q, **{'from': x, 'to': cut}, speed=speed, secs=(cut - x) / FPS / speed, o=dict(cam=cam, names=names), score=sc if score else None, says=[], hud=hud or {}, sfx=[]); x = cut
                     secs = (y - x) / FPS / speed + hold + .8; o = dict(cam='man', focus=by, dir=(1 if (by < 3) != f['swap'] else -1), names=names); z = None
+            if lock: extra['lock'] = True                    # keep THE camera of the film, looking right: the same at every stage
             s.add(kind='play', match=q, **{'from': x, 'to': y}, speed=speed, secs=secs, o=o, zoom=z, score=sc if score else None, replay=replay, says=[], hud=hud or {}, sfx=[], **extra)
         for i, z in enumerate(sfx): s.at(first, t0, z)
         if card: s.seg[first].update(card=s.words(card, f), cardT=cardT, lite=lite)
@@ -170,6 +193,7 @@ class Cut:
             c += g['secs']
 
     def caps(s, first, t0, says, f):
+        says = sorted(says, key=lambda z: z[0]); says = [[z[0], min(z[1], says[i + 1][0] - .08) if i + 1 < len(says) else z[1], *z[2:]] for i, z in enumerate(says)]      # one caption at a time
         for z in says:
             a, b, txt, who = z[:4]; x = z[4] if len(z) > 4 else {}; c = 0.
             for g in s.seg[first:]:
@@ -194,9 +218,9 @@ class Cut:
             (s.w.c / f'{q}.json').write_text(json.dumps(dict(t=T, n=256, d=base64.b64encode(np.clip(np.round(xy * 6), -127, 127).astype(np.int8).tobytes()).decode())))
         g = s.add(kind='wall', wall=q, secs=secs, a=frm, b=to, rate=20, pull=1.0, label=label, says=[], sfx=[['ui-tap', .8, .4]], plate=''); s.caps(len(s.seg) - 1, 0, says, f)
 
-    def stare(s, who, secs=1.45, says=()):
+    def stare(s, who, secs=1.45, says=(), sfx=()):
         name, k, _ = s.last; lg = s.seg[-1]; goal = lg.get('goal') is not None; fr = lg['goal'] if goal else lg['to']; f = s.film(name)[k]
-        g = s.add(kind='play', match=lg['match'], **{'from': fr, 'to': fr}, speed=1, secs=secs, stare=who, o=dict(cam='low', names=False), score=None, says=[], hud=lg['hud'], sfx=[], team=lg.get('team'))
+        g = s.add(kind='play', match=lg['match'], **{'from': fr, 'to': fr}, speed=1, secs=secs, stare=who, o=dict(cam='low', names=False), score=None, says=[], hud=lg['hud'], sfx=[list(x) for x in sfx], team=lg.get('team'))
         if goal: g['cel0'] = 1.6; g['score'] = [lg['score'][0] + (lg['team'] == 0), lg['score'][1] + (lg['team'] == 1)]
         else: g['score'] = lg['score']
         s.caps(len(s.seg) - 1, s.now - g['secs'], [[c[0], c[1], c[2], None if c[3] == 'him' else c[3], *(c[4:] or [dict(team=int(who > 2))])] for c in says], f)
@@ -204,10 +228,10 @@ class Cut:
     def lineup(s, z):
         """who 0 or 1: the three robots of one team, looking at us. who 2: both teams face to face, behind team A (dir -1: behind team B)"""
         t = z['lineup']; f = s.film('g0')[0]; q = f'lineup_{t}'; s.keep.add(q + '.json'); far = [[-60, -20], [-60, 0], [-60, 20]]; row = [[0, -1.75], [0, 0], [0, 1.75]]
-        pos = row + far if t == 0 else far + row if t == 1 else [[-3, -2.5], [-1.9, -.7], [-3, 1.9], [3, 2.5], [1.9, .7], [3, -1.9]]; face = [[-1, 0]] * 6 if t < 2 else [[1, 0]] * 3 + [[-1, 0]] * 3; b = [-.9, 3.1] if t < 2 else [0, 0]
+        pos = row + far if t == 0 else far + row if t == 1 else [[-3, -2.5], [-1.9, -.7], [-3, 1.9], [3, 2.5], [1.9, .7], [3, -1.9]] if s.size[0] > s.size[1] else [[-1.5, -1.62], [-1.2, -.74], [-1.5, 1.0], [2.6, 2.2], [2.2, .1], [2.6, -1.9]]; face = [[-1, 0]] * 6 if t < 2 else [[1, 0]] * 3 + [[-1, 0]] * 3; b = [-.9, 3.1] if t < 2 else [0, 0]
         fr = [v for p in pos for v in p] + [v for p in face for v in p] + b + [-1, 0, 0]; (s.w.c / f'{q}.json').write_text(json.dumps(dict(teams=f['teams'], fps=30, swap=False, score=[0, 0], events=[], frames=[fr] * 3)))
         o = dict(cam='line', pose='line', label=[] if 'mood' in z else [3 * t, 3 * t + 1, 3 * t + 2], mood=z.get('mood')) if t < 2 else dict(cam='face', dir=z.get('dir', 1), names=False)
-        t0 = s.now; s.add(kind='play', match=q, **{'from': 1, 'to': 1}, speed=1, secs=z.get('secs', 3.6), o=o, score=None, big=s.words(z.get('big', '')), bigFrom=z.get('big_from', 0), says=[], hud=dict(clock='none'), sfx=[]); s.caps(len(s.seg) - 1, t0, [[*c[:4], {**(c[4] if len(c) > 4 else {}), **(dict(y=905) if s.size[0] < s.size[1] else {})}] for c in z.get('says', [])], f)
+        t0 = s.now; s.add(kind='play', match=q, **{'from': 1, 'to': 1}, speed=1, secs=z.get('secs', 3.6), o=o, score=None, big=s.words(z.get('big', '')), bigFrom=z.get('big_from', 0), says=[], hud=dict(clock='none', **(dict(plate='') if t == 2 else {})), sfx=[]); s.caps(len(s.seg) - 1, t0, [[*c[:4], {**(c[4] if len(c) > 4 else {}), **(dict(y=905) if s.size[0] < s.size[1] else dict(y=118) if t == 2 else {})}] for c in z.get('says', [])], f)
         for x in z.get('sfx', []): s.at(len(s.seg) - 1, t0, x)
 
     def scene(s, z):
@@ -216,17 +240,17 @@ class Cut:
         if 'plate' in z: s.plate = z['plate']
         if 'names' in z: s.hud['names'] = z['names']
         n0 = len(s.seg)
-        o = {k: z[k] for k in ('cam', 'hold', 'speed', 'zoom', 'sfx', 'hud', 'focus', 'replay', 'tail', 'card', 'cardT', 'lite', 'last_man', 'names_on', 'score', 'goal_zoom', 'label', 'mark') if k in z}
+        o = {k: z[k] for k in ('cam', 'hold', 'speed', 'zoom', 'sfx', 'hud', 'focus', 'replay', 'tail', 'card', 'cardT', 'lite', 'last_man', 'names_on', 'score', 'goal_zoom', 'label', 'mark', 'lock', 'side') if k in z}
         if 'names_on' in o: o['names'] = o.pop('names_on')
         if 'm' in z:                                          # a moment that was found, by its name: g1000/mob/0
             t, kd, i = z['m'].split('/'); x = s.M[t]['moments'][kd][int(i)]; a = x['a'] + int(z.get('trim', [0, 0])[0] * FPS); b = x['b'] + int(z.get('trim', [0, 0])[1] * FPS)
             says = [[c[0], c[1], c[2], (x['who'] if c[3] == 'him' else x.get('assist') if c[3] == 'helper' else c[3]), *c[4:]] for c in z.get('says', [])]
             if o.get('focus') == 'him': o['focus'] = x['who']
             s.window(t, x['match'], a, b, says, **o)
-            if 'stare' in z: s.stare(x['who'] if z['stare'] == 'him' else x.get('assist', 0) if z['stare'] == 'helper' else z['stare'], z.get('stare_secs', 1.45), z.get('stare_says', []))
+            if 'stare' in z: s.stare(x['who'] if z['stare'] == 'him' else x.get('assist', 0) if z['stare'] == 'helper' else z['stare'], z.get('stare_secs', 1.45), z.get('stare_says', []), z.get('stare_sfx', []))
         elif 'clip' in z:
             t, k, a, b = z['clip']; s.window(t, k, a, b, z.get('says', []), **o)
-            if 'stare' in z: s.stare(z['stare'], z.get('stare_secs', 1.45), z.get('stare_says', []))
+            if 'stare' in z: s.stare(z['stare'], z.get('stare_secs', 1.45), z.get('stare_says', []), z.get('stare_sfx', []))
         elif 'jump' in z: s.jump(z['jump'][0], z['jump'][1], z['tag'], z.get('secs', 3.2), says=z.get('says', []))
         elif 'final' in z: s.final(z)
         elif 'lineup' in z: s.lineup(z)
@@ -235,10 +259,12 @@ class Cut:
         else: raise SystemExit(f'do not know this scene: {z}')
         c = 0.
         for g in s.seg[n0:]:                                  # a rolling counter and big words can lie over any scene: times count from the start of the scene
-            if 'count' in z: g['count'] = [[round(a - c, 3), v] for a, v in z['count']]
+            if 'count' in z: g['count'] = [[round((a if a >= 0 else a + sum(q['secs'] for q in s.seg[n0:])) - c, 3), v] for a, v in z['count']]      # a time below 0 counts back from the end of the scene
+            if 'still' in z: g['still'] = True                 # ball.mjs leaves this camera alone
             if 'big' in z and 'lineup' not in z: g['big'] = s.words(z['big']); g['bigFrom'] = z.get('big_from', 0) - c
             if 'title' in z: g['title'] = s.words(z['title']); g['titleT'] = [round(v - c, 3) for v in z.get('title_t', [0, 99])]
             c += g['secs']
+        if 'count' in z: s.plate = s.plate.replace('{n}', f"{z['count'][-1][1]:,}")      # the number that ran up stands still from here on
 
     CALLS = ['cl-g3', 'cl-g8', 'cl-g7', 'cl-g2', 'cl-g10', 'cl-g4', 'cl-g9', 'cl-g5']                 # goal calls that are true of any goal here (words: lib/star/goalClip/commentary.ts)
 
@@ -253,17 +279,30 @@ class Cut:
                 if say and not (len(s.voice) > 2 and say in [v[0] for v in s.voice[-4:]]): s.voice.append([say, round(at + 1.9, 2)])
             t += g['secs']
 
+    def close(s, names, secs):
+        """of the 16 kick-offs that were filmed at every stage, the one where the camera has a man near it for most of the time, at every stage"""
+        best = []
+        for k in range(16):
+            v = []
+            for q in names:
+                F = s.film(q)[k]['frames'][:int(secs * FPS)]; P = F[:, :12].reshape(-1, 6, 2); B = F[:, 24:26]; d = np.hypot(*(P - B[:, None]).transpose(2, 0, 1)); n = P[np.arange(len(P)), d.argmin(1)]
+                cam = np.maximum(-26.2, np.minimum(B[:, 0], n[:, 0] + 3.4) - 9.4); a = P[..., 0] - cam[:, None]; v.append(float(((a > 5) & (a < 13) & (np.abs(P[..., 1] - B[:, 1:2]) < .3 * a)).any(1).mean()))
+            best.append((min(v) + .2 * sum(v) / len(v), k))
+        return max(best)[1]
+
     def row(s, z):
         """four stages of the practice side by side: the same kick-off, the same camera"""
-        t0 = s.now; k = z.get('k', 0); q = [s.put(f'row_{t}', k) for t in z['row']]; n = min(len(s.film(f'row_{t}')[k]['frames']) for t in z['row']) - 2; a = z.get('from', 0); secs = min(z.get('secs', 8), (n - a) / FPS)
+        t0 = s.now; k = z.get('k', s.close([f'row_{t}' for t in z['row']], z.get('secs', 8))); q = [s.put(f'row_{t}', k) for t in z['row']]; n = min(len(s.film(f'row_{t}')[k]['frames']) for t in z['row']) - 2; a = z.get('from', 0); secs = min(z.get('secs', 8), (n - a) / FPS)
         s.add(kind='row', matches=q, labels=[f'{max(1, int(t[1:])):,}' for t in z['row']], stages=z['stages'], secs=secs, o=dict(cam='low'), says=[], sfx=[['whistle-start', .1, .4]], **{'from': a}); s.caps(len(s.seg) - 1, t0, z.get('says', []), None)
 
     def series(s, z):
         """the running score of the Claude v ChatGPT videos, from docs/marketing/videos/_shared/series.json. now 1: with this video's result (after the verdict). now 0: the score before it"""
         J = json.loads((H.parents[1] / '_shared/series.json').read_text())['videos']; me = next(i for i, v in enumerate(J) if v['v'] == 'v78'); done = [v['winner'] for v in J[:me]]; pts = [done.count('claude'), done.count('chatgpt')]
         if z['series'] and s.wins[0] != s.wins[1]: pts[int(s.wins[1] > s.wins[0])] += 1
-        missing = [v['v'] for v in J[:me] if not v['winner']]; note = f'<p style="font-size:18px;opacity:.7">TEST: no result yet for {", ".join(missing)}</p>' if missing else ''; col = ['#D97757', '#10A37F']
-        side = lambda i: f'<div style="border-color:{col[i]};min-height:0;text-align:center"><h3>{["CLAUDE", "CHATGPT"][i]}</h3><h1>{pts[i]}</h1></div>'
+        missing = [v['v'] for v in J[:me] if not v['winner']]; note = f'<p class="fine">TEST: no result yet for {", ".join(missing)}</p>' if missing else ''; col = ['#D97757', '#10A37F']
+        nm = ['CLAUDE', 'CHATGPT']
+        if s.S.get('test'): nm, col, note = s.S['names'], [k['shirt'] for k in KITS], '<p class="fine">TEST: the real names and the real score go here</p>'      # the stand-in teams never win a point for anybody real
+        side = lambda i: f'<div style="border-color:{col[i]};min-height:0;text-align:center"><h3>{nm[i]}</h3><h1>{pts[i]}</h1></div>'
         s.window('g0', 4, 0, 2, cam='wide', tail=z.get('secs', 2.5), score=False, names=False, hud=dict(clock='none', plate=''), cardT=[0, 99], card=f'<h2 style="text-align:center;margin-bottom:22px">{"THE SERIES" if z["series"] else "SERIES SO FAR"}</h2><div class="two">{side(0)}{side(1)}</div>' + (f'<h2 style="text-align:center;margin-top:26px;font-size:40px">NEXT: <b>{J[me]["next"]}</b></h2>' if z['series'] and J[me]['next'] else '') + note, sfx=[['ui-tap', .05, .5]])
 
     def final(s, z):
@@ -293,11 +332,32 @@ class Cut:
         (s.w.c / 'edit.json').write_text(json.dumps(dict(fps=FPS, size=s.size, kits=KITS, segments=s.seg, music=s.music, voice=s.voice))); subprocess.run(['python3', str(H / 'build_viewer.py'), str(s.w.c / 'film.html')], check=True)
         t = 0
         for g in s.seg: print(f"{int(t // 60)}:{t % 60:04.1f}  {g['kind']:5}{g.get('match', g.get('wall', ''))[:14]:15}{g['secs']:5.1f}s  " + ' | '.join(c['text'] for c in g.get('says', [])) + ('  [card]' if g.get('card') else '') + ('  GOAL' if g.get('goal') is not None else '')); t += g['secs']
-        print(f'length {int(s.now // 60)}:{s.now % 60:04.1f}, {len(s.seg)} shots')
+        print(f'length {int(s.now // 60)}:{s.now % 60:04.1f}, {len(s.seg)} shots', flush=True)
+        subprocess.run(['node', str(H / 'cams.mjs'), str(s.w.c)], check=True)          # which way every low shot looks: the side that shows a face
+        subprocess.run(['node', str(H / 'ball.mjs'), str(s.w.c), *(['--all'] if s.size[0] < s.size[1] else [])], check=True)          # the final: the camera swings round the play when a robot would hide the ball
+        subprocess.run(['node', str(H / 'caps.mjs'), str(s.w.c)], check=True)          # a free place for every caption that covers a face or the ball, and a closer camera when its robot is too small
 
 
 def step_cut(w, a):
-    c = Cut(w, json.loads(Path(a[0]).read_text())); [c.scene(z) for z in c.S['scenes']]; c.write()
+    S = json.loads(Path(a[0]).read_text())
+    if not S.get('test') and S.get('dir', 'cut') == 'cut':          # the real film: both answers must exist, and stand in it word for word
+        import torch
+        from draft import halves
+        plain = lambda x: ' '.join(re.sub(r'<[^>]*>', ' ', html.unescape(x)).split()); text = plain(json.dumps(S, ensure_ascii=False).replace('\\"', '"'))
+        for t, q in enumerate(torch.load(p, weights_only=True) for p in w.pair(w.best())):
+            why = unanswered(q.get('rule_check'))
+            if not why and not all(plain(h) in text for h in halves(q['rule_check']) if h): why = 'its answer is not in the story word for word'
+            if why and re.search('check the rules', text, re.I): sys.exit(f'Stopped. The film says "ChatGPT got to check the rules first", but {S["names"][t]}: {why}. Put the answer in, or take that card out.')
+    c = Cut(w, S); [c.scene(z) for z in c.S['scenes']]; c.write()
+
+
+def step_go(w, a):
+    import time
+    os.nice(max(0, 10 - os.nice(0))); test = ['--test'] if '--test' in a else []; T0 = time.time(); log = lambda x: print(time.strftime('%H:%M:%S', time.gmtime()), f'{(time.time() - T0) / 60:6.1f} min ', x, flush=True); run = lambda *c: subprocess.run([str(x) for x in c], check=True, cwd=H)
+    log('training'); step_train(w, a); log('clips'); step_clips(w, []); log('final'); step_final(w, [])
+    if not (w.d / 'chapter.json').exists(): log('the last chapter'); run('python3', H / 'chapter.py', w.d, *a[:2])
+    if not (w.d / 'story.json').exists(): log('first draft of the story'); step_draft(w, test)
+    log('cut'); step_cut(w, [w.d / 'story.json']); run('node', H / 'check.mjs', w.d / 'cut'); log('render'); run('node', H / 'render.mjs', w.d / 'cut', '--clean'); log('sound'); run('python3', H / 'mix.py', w.d / 'cut'); run('python3', H / 'mix.py', w.d / 'cut', '--no-voice'); log(f'done: {w.d / "cut/final.mp4"}')
 
 
 if __name__ == '__main__':

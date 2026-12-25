@@ -29,6 +29,7 @@ store.set("star-look-cutscene-people", "old");
 store.set("star-look-cutscene-camera", "old");
 
 const { LOOK_ROWS, LOOK_ROW_IDS, readLook, setLookRow, changedFromDefault } = await import("../../lib/star/lookRows");
+const { oldKeeperFinish } = await import("../../lib/star/gameplayVersion");
 const { cutscenePeopleLook, cutsceneCameraLook } = await import("../../lib/star/cutscene/look");
 
 const problems: string[] = [];
@@ -50,7 +51,7 @@ for (const gone of ["cutscenePeople", "cutsceneCamera", "chances", "animations",
 check(!/cutscenePeople|cutsceneCamera/.test(settings), "Settings still has a cut-scene row");
 
 // 3.
-const expected = ["keepers", "keeperPro", "shotsPro", "knucklePower", "ballPhysics", "matchFlow", "shotPower", "contactField", "keeperFeel", "mateShots", "hitboxes", "keeperFinish", "matchRadar", "matchFeel", "fhr", "ui", "skin"]; // + UI look Glass | Pitch (Harry, 1 Nov 2026, RUL-UI-007); // + the Oct 13 gameplay update (Old by default); hitboxes (Leo, 14 Oct, New) + Keeper realism (Leo, round 16, New)
+const expected = ["keeperPro", "shotsPro", "ballPhysics", "matchFlow", "shotPower", "contactField", "keeperFeel", "mateShots", "hitboxes", "matchRadar", "matchFeel", "fhr", "ui", "skin"]; // + UI look Glass | Pitch (Harry, 1 Nov 2026, RUL-UI-007); // + the Oct 13 gameplay update (Old by default); hitboxes (Leo, 14 Oct, New)
 // Match feel (Leo, 13 Oct 2026): a testing row, Old by default.
 check(LOOK_ROWS.fhr.standard === "on", "Full highlights rebuild must default to On (Harry, 22 Oct 2026)");
 check(LOOK_ROWS.matchFeel.standard === "new", "Match feel must default to New (Harry, 22 Oct 2026)");
@@ -65,8 +66,13 @@ check(!("mikeyPopups" in LOOK_ROWS), "Mikey's pop-ups must not be a New | Old ro
 }
 check(LOOK_ROW_IDS.join() === expected.join(), `rows are ${LOOK_ROW_IDS.join()}`);
 
-check(LOOK_ROWS.keepers.standard === "new", "Keepers must default to New");
-check(/<LookRow id="keepers"/.test(settings), "Settings has no Keepers row");
+// Harry, card M36 (Dec 2026): the new keeper is the only one, no row anywhere.
+check(!("keepers" in LOOK_ROWS) && !("keeperFinish" in LOOK_ROWS), "the keeper rows must be gone");
+check(!/id="keepers"|id="keeperFinish"/.test(settings), "Settings still has a keeper row");
+check(!/"keepers"|"keeperFinish"/.test(src("components/star/UpdatesPanel.tsx")), "the Updates tab still has a keeper row");
+// A phone that had picked Old gets the new keeper too.
+store.set("star-gameplay-keepers", "old"); store.set("star-gameplay-keeperFinish", "old");
+check(!oldKeeperFinish(), "an old phone's Old keeper choice must not be read");
 
 // 4.
 const fresh = readLook();

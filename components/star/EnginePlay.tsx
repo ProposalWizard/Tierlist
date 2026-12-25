@@ -436,7 +436,7 @@ export default function EnginePlay({
  */
 export function EngineFeature({
   openOn, onChanceServed, onChanceResolved, skills, setPieceSkill, keeperStrength = 62,
-  penaltyRead, seed = 1, markers, onBallStep, scene, penaltyRunup, freeKickRunup, holdAt, career, fixture,
+  penaltyRead, seed = 1, markers, onBallStep, scene, penaltyRunup, freeKickRunup, holdAt, career, fixture, pressure, canExtraTouch,
 }: {
   /** The picture for the next chance. Called again after every result. */
   openOn: () => Scenario;
@@ -465,6 +465,10 @@ export function EngineFeature({
    *  them keeps the neutral kit it had. */
   career?: CareerState | null;
   fixture?: Fixture | null;
+  /** The real match's own two settings, for a feature whose chance needs them (the story's matches):
+   *  a man who comes at you while you aim (0..1), and a touch to take before the shot. Absent: none, as before. */
+  pressure?: number;
+  canExtraTouch?: boolean;
 }) {
   const w = useRealMatchWidth();
   const { boxRef, served } = useRevealPitch(onChanceServed);
@@ -497,6 +501,8 @@ export function EngineFeature({
         freeKickRunup={freeKickRunup}
         holdAt={holdAt}
         dragReferenceHeightPx={dragReferenceHeightPx}
+        pressure={pressure}
+        canExtraTouch={canExtraTouch}
       />
     </div>
   );

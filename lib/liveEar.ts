@@ -1,8 +1,12 @@
 /**
  * lib/liveEar.ts — the browser's own speech recognition for a live share:
  * live words as they come, then the finished line. It starts again by itself
- * whenever the browser stops listening, and asks the browser to expect the
- * word "Claude" where it can (it is easily heard as "cloud").
+ * whenever the browser stops listening.
+ *
+ * It does NOT tell the browser to expect the word "Claude" (`phrases`). We did,
+ * at strength 8 of 10, and on 25 Dec 2026 Harry's browser wrote "Claude Claude
+ * Claude …" over what was really said (share 2P6CJJ). "clawed" and "cloud" are
+ * dealt with afterwards, in askIn (lib/liveTalk.ts).
  */
 import type { LiveState } from "./liveShare";
 
@@ -10,7 +14,7 @@ export type Voice = LiveState["voice"];
 
 type Result = ArrayLike<{ transcript: string }> & { isFinal: boolean };
 type SR = {
-  continuous: boolean; interimResults: boolean; lang: string; phrases?: unknown;
+  continuous: boolean; interimResults: boolean; lang: string;
   onresult: ((e: { resultIndex: number; results: ArrayLike<Result> }) => void) | null;
   onerror: ((e: { error: string }) => void) | null;
   onend: (() => void) | null;
@@ -23,10 +27,6 @@ export function speechCtor(): SRCtor | null {
   const w = window as unknown as { SpeechRecognition?: SRCtor; webkitSpeechRecognition?: SRCtor };
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
-
-const EXPECT: [string, number][] = [["Claude", 8], ["hey Claude", 8], ["Jarvis", 4], ["push it live", 4]];
-/** Off for the rest of the visit once the browser says it can't. */
-let canExpect = true;
 
 const PROBLEM: Record<string, string> = {
   network: "The browser's speech service can't be reached. Trying again.",
@@ -48,8 +48,6 @@ export function makeEar(o: {
     const r = new Ctor(), begun = Date.now();
     let from = 0;
     r.continuous = true; r.interimResults = true; r.lang = "en-GB";
-    const Phrase = (window as unknown as { SpeechRecognitionPhrase?: new (p: string, boost: number) => unknown }).SpeechRecognitionPhrase;
-    if (canExpect && Phrase && "phrases" in r) { try { r.phrases = EXPECT.map(([p, b]) => new Phrase(p, b)); } catch { canExpect = false; } }
     r.onresult = (e) => {
       quickEnds = 0;
       const now = Date.now();
@@ -66,7 +64,6 @@ export function makeEar(o: {
     };
     r.onerror = (e) => {
       if (e.error === "not-allowed" || e.error === "service-not-allowed") { over = true; o.onState("blocked", null); }
-      else if (e.error === "phrases-not-supported") canExpect = false;
       else if (PROBLEM[e.error]) o.onState("on", PROBLEM[e.error]);
     };
     // Chrome stops listening after a quiet spell. Start again at once; if it keeps stopping straight away, wait longer each time.

@@ -1,0 +1,157 @@
+{
+ "code": "018",
+ "slug": "freekick",
+ "title": "He Kicked Their Free Kick Away",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "ON",
+  "PURPOSE"
+ ],
+ "caption": "all those years of people laughing at the wrong thing #football #worldcup #footballstories",
+ "lines": [
+  [
+   "l1",
+   "Everyone laughed when he did this. But he did it on purpose."
+  ],
+  [
+   "l2",
+   "It was the World Cup. The other team had a free kick."
+  ],
+  [
+   "l3",
+   "The whistle went. And he ran out of the wall, and kicked it away."
+  ],
+  [
+   "l4",
+   "People said he didn't know the rules."
+  ],
+  [
+   "l5",
+   "He knew the rules."
+  ],
+  [
+   "l6",
+   "His team hadn't been paid. And he was furious."
+  ],
+  [
+   "l7",
+   "So he was trying to get sent off, in front of the whole world."
+  ],
+  [
+   "l8",
+   "He only got a yellow card."
+  ]
+ ],
+ "sounds": [
+  {
+   "f": "10-good-spell",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "duck": 4,
+   "in": 0.2,
+   "out": 0.6
+  },
+  {
+   "f": "crowd_night",
+   "at": 0,
+   "to": "rules",
+   "loop": true,
+   "lufs": -32,
+   "duck": 4,
+   "in": 0.1,
+   "out": 0.2
+  },
+  {
+   "f": "crowd_night",
+   "at": "sentoff",
+   "to": "end",
+   "loop": true,
+   "lufs": -32,
+   "duck": 4,
+   "from": 3,
+   "in": 0.15,
+   "out": 0.5
+  },
+  {
+   "f": "run_one",
+   "at": 0,
+   "off": 0,
+   "to": "burst",
+   "toff": 0.9,
+   "lufs": -23,
+   "duck": 2,
+   "out": 0.1
+  },
+  {
+   "f": "kick_ball",
+   "at": "burst",
+   "off": 0.95,
+   "lufs": -16,
+   "duck": 0
+  },
+  {
+   "f": "whistle-full",
+   "at": "whistle",
+   "off": 0.18,
+   "to": "out",
+   "toff": -0.05,
+   "lufs": -24,
+   "duck": 2,
+   "out": 0.15
+  },
+  {
+   "f": "run_one",
+   "at": "out",
+   "off": 0.18,
+   "to": "kick",
+   "toff": 0.4,
+   "lufs": -22,
+   "duck": 2,
+   "out": 0.08
+  },
+  {
+   "f": "kick_ball",
+   "at": "kick",
+   "off": 0.42,
+   "lufs": -15,
+   "duck": 0
+  },
+  {
+   "f": "gasp_crowd",
+   "at": "mouths",
+   "off": 0.05,
+   "lufs": -24,
+   "duck": 3
+  },
+  {
+   "f": "men_laugh",
+   "at": "laugh",
+   "off": 0.05,
+   "to": "rules",
+   "toff": 0,
+   "lufs": -25,
+   "duck": 4,
+   "out": 0.2
+  },
+  {
+   "f": "crowd-groan",
+   "at": "yellow",
+   "off": 0.3,
+   "to": "end",
+   "lufs": -27,
+   "duck": 4,
+   "out": 0.5
+  }
+ ],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

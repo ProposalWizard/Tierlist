@@ -1,0 +1,55 @@
+{
+ "code": "042",
+ "slug": "greytrousers",
+ "title": "The Lucky Trousers",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "TWENTY YEARS",
+  "SAME TROUSERS"
+ ],
+ "caption": "tell me he washed them #football #goalkeeper #crystalpalace",
+ "lines": [
+  [
+   "l1",
+   "He wore these trousers for twenty years. Because the black ones were in the wash."
+  ],
+  [
+   "l2",
+   "He was a goalkeeper. And one day, his black ones were dirty."
+  ],
+  [
+   "l3",
+   "So he had to wear the grey ones."
+  ],
+  [
+   "l4",
+   "And they won."
+  ],
+  [
+   "l5",
+   "So he wore them again. And they won again."
+  ],
+  [
+   "l6",
+   "He wore them everywhere. Even at the Euros, when he was forty."
+  ],
+  [
+   "l7",
+   "He only took them off once."
+  ],
+  [
+   "l8",
+   "And he let one in through his legs."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

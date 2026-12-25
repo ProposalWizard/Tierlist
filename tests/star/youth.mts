@@ -3,7 +3,8 @@ import {
   youthLevelFor, youthAbility, playYouthMatch, applyYouthWeek,
   readyForPromotion, promoteFromYouth, PROMOTION_AT, PROMOTION_PAR,
   startYouthSpell, youthTakerFor, YOUTH_INTEREST_BELOW,
-  formHasCollapsed, dropToYouth, COLLAPSE_RATING, YOUTH_DROP_AT, YOUTH_LEAGUE_TWO_ABOVE,
+  formHasCollapsed, dropToYouth, COLLAPSE_RATING, YOUTH_LEAGUE_TWO_ABOVE,
+  afterClubMatch, youthNotice, noticeTold, poorRun, NEW_PLAYER_GAMES, DROPPED_WEEK_MIN,
   rollLoanWildcard, startLoanSpell, loanProgress, loanRecallOffer, endLoan,
   LOAN_TARGET_MIN, LOAN_TARGET_SPREAD, placementLabel, YOUTH_AGE_LIMIT,
 } from "../../lib/star/youth";
@@ -311,8 +312,12 @@ function runSpell(career: CareerState, weeks: number, seed: number): { at: numbe
     relationships: { boss: 2, team: 30, fans: 20, girlfriend: null, sponsors: 0 },
     starRating: 1.2,
     matchFitness: 40,
+    // Card K15 (25 Dec 2026): nobody is dropped without the last warning.
+    youthWarning: { season: 1, club, ratings: [3.8, 4.0] },
   });
   check(formHasCollapsed(collapsed), "a real run of bad games and a manager out of patience sends you down");
+  check(!formHasCollapsed({ ...collapsed, youthWarning: undefined }), "…but never without the last warning first");
+  check(!formHasCollapsed({ ...collapsed, youthWarning: { ...collapsed.youthWarning!, club: "Another" } }), "…and a warning from another club does not count");
 
   // One bad afternoon is not a collapse. This is the single most likely way
   // for this feature to become obnoxious, so it is pinned.
@@ -343,8 +348,6 @@ function runSpell(career: CareerState, weeks: number, seed: number): { at: numbe
     "the drop records why it happened");
   check(down.contract.wage === collapsed.contract.wage,
     "being dropped does not let the club retype your wage");
-  check(YOUTH_DROP_AT < 34,
-    `the drop bar is below selection.ts's own bench bar of 34 (got ${YOUTH_DROP_AT})`);
   check(COLLAPSE_RATING < 6, `…and a "bad game" really is a bad game (${COLLAPSE_RATING})`);
 
   // The label is honest about who it is talking to.
@@ -352,6 +355,42 @@ function runSpell(career: CareerState, weeks: number, seed: number): { at: numbe
     "an older player is in the reserves, not the under-18s");
   const kid = { ...down, player: { ...down.player, age: 17 } };
   check(placementLabel(kid) === "Youth team", "a seventeen-year-old is in the youth team");
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  5b. PLACE, WARNING, DROP, AND BACK IN WEEKS (card K15, 25 Dec 2026)
+// ═══════════════════════════════════════════════════════════════════════
+{
+  const club = clubsForDivision("premier")[0];
+  let c = atClub(club, "premier", {
+    form: [], relationships: { boss: 45, team: 40, fans: 40, girlfriend: null, sponsors: 0 }, starRating: 1.5, matchFitness: 80,
+  });
+  c = { ...c, careerStats: { ...c.careerStats, appearances: NEW_PLAYER_GAMES } };
+  const play = (s: CareerState, rating: number) => afterClubMatch({ ...s, form: [rating, ...s.form].slice(0, 5), rawForm: [rating, ...(s.rawForm ?? [])].slice(0, 5) });
+
+  const one = play(c, 4.2);
+  check(!one.youthWarning && youthNotice(one) === null, "one very poor game: nothing said");
+  const two = play(one, 4.8);
+  check(youthNotice(two) === "warning" && two.youthWarning!.ratings.join() === "4.2,4.8", `two, out of favour: the last warning, with both ratings (${JSON.stringify(two.youthWarning)})`);
+  check(youthNotice(noticeTold(two)) === null, "…said once");
+  const saved = play(noticeTold(two), 6.4);
+  check(!saved.youthWarning && !saved.placement, "a decent game wipes the warning");
+  const three = play(noticeTold(two), 4.1);
+  check(three.placement?.reason === "form" && youthNotice(three) === "dropped" && !three.youthWarning, "a third very poor game: the youth team, and Home says so");
+  check(youthNotice(noticeTold(three)) === null, "…once");
+  const loved = { ...c, relationships: { ...c.relationships, boss: 95 }, starRating: 4.5 };
+  check(!play(play(play(loved, 4), 4), 4).placement, "still in favour: your place goes first, not straight to the youth team");
+  const boy = { ...c, careerStats: { ...c.careerStats, appearances: 3 } };
+  check(!play(play(play(boy, 4), 4), 4).placement, "never in a new player's first games");
+  check(poorRun({ form: [6.6, 6.4], rawForm: [4, 5] }) === 2, "a cameo is judged on its real rating");
+
+  // The way back: weeks, not seasons, however far below the level you are.
+  for (const [who, v, lo, hi] of [["untrained", 38, 6, 16], ["at the level", 56, 4, 12], ["too good for it", 72, 3, 9]] as const) {
+    const down: CareerState = { ...c, skills: { pace: v, power: v, technique: v, vision: v, freeKick: v, aerial: v }, placement: startYouthSpell(club, "premier", "form") };
+    const weeks = Array.from({ length: 200 }, (_, i) => runSpell(down, 60, (i + 1) * 7919).at ?? 999).sort((x, y) => x - y);
+    console.log(`dropped at ${club}, ${who} (${v}): back in ${weeks[0]} to ${weeks[199]} weeks, typically ${weeks[100]}`);
+    check(weeks[100] >= lo && weeks[100] <= hi && weeks[199] <= 100 / DROPPED_WEEK_MIN + 1, `dropped, ${who}: back in weeks (typically ${weeks[100]}, longest ${weeks[199]})`);
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════════
