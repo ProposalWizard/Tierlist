@@ -25,7 +25,7 @@ export function accountViews(c: Ctx, as: T.Account[]): AccountView[] {
   const week = c.db.all<{ accountId: string; kind: (typeof KINDS)[number]; n: number }>("SELECT accountId, kind, count(*) n FROM published WHERE at>=? AND goneAt IS NULL GROUP BY accountId, kind", from);
   const last = new Map(c.db.all<{ accountId: string; at: number }>("SELECT accountId, max(at) at FROM published WHERE goneAt IS NULL GROUP BY accountId").map((r) => [r.accountId, r.at]));
   const fol = new Map(c.db.all<{ accountId: string; followers: number }>("SELECT d.accountId, d.followers FROM days d JOIN (SELECT accountId, max(day) day FROM days WHERE followers IS NOT NULL GROUP BY accountId) m ON m.accountId=d.accountId AND m.day=d.day").map((r) => [r.accountId, r.followers]));
-  return as.map((a) => ({ ...a, picture: urlOf(c, pics.get(a.pictureId ?? "")) ?? null, lastPostAt: last.get(a.id) ?? null, followers: fol.get(a.id) ?? null, thisWeek: Object.fromEntries(week.filter((w) => w.accountId === a.id).map((w) => [w.kind, w.n])) }));
+  return as.map((a) => ({ ...a, /** Its own picture there, fresh from every reading. */ picture: urlOf(c, pics.get(a.pictureId ?? "")) ?? a.pictureUrl, lastPostAt: last.get(a.id) ?? null, followers: fol.get(a.id) ?? null, thisWeek: Object.fromEntries(week.filter((w) => w.accountId === a.id).map((w) => [w.kind, w.n])) }));
 }
 
 export const accountRules = {
