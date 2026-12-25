@@ -1,0 +1,4 @@
+import { makeInitialCareer } from "./lib/star/careerFlow"; import * as C from "./lib/star/clubs"; import fs from "node:fs";
+const clubs = C.NATIONAL_LEAGUE_SOUTH_CLUBS as any; const club = process.argv[3] ?? "Farnborough";
+const c: any = makeInitialCareer({ firstName: "Harry", lastName: "Star", age: 16, skinTone: "medium", club, clubBadge: null, position: "ST", nationality: "England", startYear: 2026 } as any, clubs, "national_league_south"); delete c.unlocks;
+console.log(c.division, c.league.map((t: any) => [t.name, t.strength]).sort((a: any, b: any) => a[1] - b[1]).slice(0, 5), c.league.length, c.fixtures.length); fs.writeFileSync(process.argv[2], JSON.stringify(c));

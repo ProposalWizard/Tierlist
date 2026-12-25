@@ -31,6 +31,7 @@
  *             tape, a headband, a snood)
  * Known managers (managerFace.ts KNOWN) keep their broad strokes: bald stays bald, a beard stays.
  */
+import { ageLook, beardForAge, greyAt, hairlineAt } from "./age";
 import { beardThisWeek, groomOf, peopleWeek } from "./grooming";
 import { SKIN_TONES, type HairStyle, type SkinTone } from "../playerIdentity";
 import { MANAGER_HAIR_COLOURS, type ManagerBeard, type ManagerLook } from "../managerFace";
@@ -360,6 +361,8 @@ export interface PersonLookOptions {
   known?: ManagerLook;
   /** Another try at the preset (castScene uses it when two people would match). */
   salt?: number;
+  /** His real age (a squad player's, a dad's): his face, body, beard, grey and hairline go by it. Unset: the preset's own. */
+  age?: number;
 }
 
 const unit = (id: string, what: string) => hashId(`${id}#${what}`) / 4294967296;
@@ -452,20 +455,24 @@ export function presetLook(preset: PeoplePreset, id: string, role: PersonRole, o
     const next = HAIR_ORDER[Math.min(HAIR_ORDER.length - 1, Math.max(0, k))];
     if (H.hair.includes(next)) hairId = next;
   }
-  const grey = known ? known.grey : exact ? preset.grey : Math.min(1, Math.max(0, preset.grey + (unit(id, "grey") - 0.5) * (preset.grey > 0 ? 0.24 : 0.06)));
+  const age = opts.age ?? (exact ? preset.age : Math.round(preset.age + (unit(id, "age") - 0.5) * 6));
+  const aged = ageLook(exact ? preset.id : id, age);
+  const grey = opts.age !== undefined && !known ? greyAt(id, aged) : known ? known.grey : exact ? preset.grey : Math.min(1, Math.max(0, preset.grey + (unit(id, "grey") - 0.5) * (preset.grey > 0 ? 0.24 : 0.06)));
   const hairColour = mixHex(MANAGER_HAIR_COLOURS[hairId], "#c9c9c9", grey);
 
   // the haircut: the preset's, with stubble now and then on a clean face (never on a known manager)
   const cut: HairCut = { ...CUTS[preset.cut] };
+  // (told his age: his hairline goes with it, on straight, wavy and curly hair)
+  const line = opts.age !== undefined && !known && preset.texture !== "coily" && cut.scalp < 0.9 ? hairlineAt(id, aged) : "as";
+  const hairMesh = line !== "as" && toonHairFits(preset.head) ? line : preset.hairMesh;
   // a modelled hairstyle that is all the hair there is (thinning, receding): the head's own scalp hair is painted as skin
-  if (preset.hairMesh) cut.scalp = Math.max(cut.scalp, TOON_HAIR_INFO[preset.hairMesh].scalp);
+  if (hairMesh) cut.scalp = Math.max(cut.scalp, TOON_HAIR_INFO[hairMesh].scalp);
   const bare = beardOf(preset.head, cut) === "none";
   if (!known && !exact && bare && unit(id, "stubble") < 0.2) cut.stubble = 0.55;
   if (cut.stubble > 0 && !exact) cut.stubble = Math.min(0.95, cut.stubble + (unit(id, "stubk") - 0.5) * 0.2);
 
   // his face: one of his heritage's face types, the same for the same id (the preset's own on a labelled card)
   const fc = exact ? { face: faceFor(preset.id, preset.heritage).face, k: 1 } : faceFor(id, preset.heritage);
-  const age = exact ? preset.age : Math.round(preset.age + (unit(id, "age") - 0.5) * 6);
   const kit = opts.kit ?? (opts.club ? kitsOf(opts.club).home : undefined);
   const clubShirt = kit?.shirt ?? TIES.maroon;
   const clubTrim = kit?.trim ?? SHIRTS.white;
@@ -485,7 +492,7 @@ export function presetLook(preset: PeoplePreset, id: string, role: PersonRole, o
     }
     if (preset.outfit === "casual" && preset.tie === "club") tie = clubShirt;
     const trousers = COATS[preset.trousers ?? (preset.coat === "club" || !preset.coat ? "navy" : preset.coat)];
-    const shoes = preset.outfit === "tracksuit" || preset.outfit === "casual" ? (unit(id, "shoes") < 0.5 ? "#f2f2ef" : "#141416") : unit(id, "shoes") < 0.8 ? "#141416" : "#4a2e1c";
+    const shoes = preset.outfit === "tracksuit" || preset.outfit === "casual" ? ["#f2f2ef", "#141416", "#34527e", "#7c828a", "#8e3530"][Math.floor(unit(id, "shoes") * 5)] : unit(id, "shoes") < 0.8 ? "#141416" : "#4a2e1c";
     suit = { coat, trousers, shirt, tie, shoes };
   } else {
     accessories.push({ slot: "boots", color: BOOTS[hashId(`${id}#boots`) % BOOTS.length] });
@@ -504,23 +511,25 @@ export function presetLook(preset: PeoplePreset, id: string, role: PersonRole, o
 
   // his hair's own kind, and how far it and his beard have grown this week (grooming.ts; a labelled card, a story's cast: as written)
   faceId.coily = preset.texture === "coily" ? 1 : preset.texture === "curly" ? 0.55 : 0;
-  faceId.hairRing = preset.hairMesh === "thinning" || preset.hairMesh === "receding" ? 1 : 0;
+  faceId.hairRing = hairMesh === "thinning" || hairMesh === "receding" ? 1 : 0;
   // his tattoos: worked out from who he is (a story's cast only when the story says so)
   if (!exact) faceId.ink = tattoosFor(id, age, role === "player");
   const wk = peopleWeek();
   if (!exact && !known && wk !== null) {
     const g = groomOf(id, wk, role);
     faceId.hairWeeks = g.hairWeeks;
-    Object.assign(faceId, beardThisWeek(faceId, g));
+    Object.assign(faceId, beardForAge(beardThisWeek(faceId, g), aged.beard));
   }
+  // (too young for the beard his head is modelled with: it is off in the paint too)
+  if (beard !== "none" && aged.beard < 0.65) { cut.beard = Math.max(cut.beard, 1); cut.stubble = faceId.beardStyle === "none" ? 0 : 0.55; }
 
   return {
     faceId,
     id, role, preset: preset.id, presetName: preset.name, outfit: preset.outfit,
     head: preset.head, build: preset.build, skin: toonSkinHex(skinIdx), skinId: skinTone.id,
-    hairColour, hairId, grey, hairStyle: hairStyleOf(preset.head, cut, preset.hairMesh), beard: beardOf(preset.head, cut), age, cut, hairMesh: preset.hairMesh, face: fc.face, faceK: fc.k,
+    hairColour, hairId, grey, hairStyle: hairStyleOf(preset.head, cut, hairMesh), beard: beardOf(preset.head, cut), age, cut, hairMesh, face: fc.face, faceK: fc.k,
     suit, kit: preset.outfit === "kit" ? kit : undefined, accessories,
-    dress: { skin: toonSkinHex(skinIdx), hair: hairColour, grey: 0, hairCut: cut, hairMesh: preset.hairMesh, browDark: toonBrowDark(hairId, grey), suit, kit: preset.outfit === "kit" ? kit : undefined, accessories },
+    dress: { skin: toonSkinHex(skinIdx), hair: hairColour, grey: 0, hairCut: cut, hairMesh, browDark: toonBrowDark(hairId, grey), suit, kit: preset.outfit === "kit" ? kit : undefined, accessories },
   };
 }
 

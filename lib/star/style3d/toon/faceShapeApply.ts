@@ -14,9 +14,35 @@ import { TOON_FACE_LANDMARKS } from "./faceLandmarks";
 import { TOON_SHAPE_HEADS } from "./bodies";
 import { BEARD_FIT } from "./beardFit";
 import { TOON_FACE_FILE_LANDMARKS } from "./faceFileLandmarks";
-import { TOON_FACE_TYPES, faceFrame, faceShapePoint, faceZone, faceOutlineZone, faceCheekZone, faceEarZone, skullScale, type FaceShape, type ToonFaceId } from "./faceShape";
+import { TOON_FACE_TYPES, faceFrame, faceShapePoint, faceZone, faceOutlineZone, faceCheekZone, faceEarZone, hasSkull, skullPoint, skullScale, type FaceFrame, type FaceShape, type ToonFaceId } from "./faceShape";
 
 type Three = typeof THREE;
+
+type Skulled = Person3D & { skull?: { F: FaceFrame; S: FaceShape } };
+type V3 = [number, number, number];
+const cross = (u: V3, w: V3): V3 => [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+/** Move a mesh's points (its own arrays) by this skull's rule, worked out at each point's rest place; the normals turn with it. */
+function bendSkull(geo: THREE.BufferGeometry, F: FaceFrame, S: FaceShape, rest?: THREE.BufferAttribute): void {
+  const pos = geo.getAttribute("position") as THREE.BufferAttribute, nor = geo.getAttribute("normal") as THREE.BufferAttribute, E = 5e-4;
+  for (let i = 0; i < pos.count; i++) {
+    const src = rest ?? pos, q: V3 = [src.getX(i), src.getY(i), src.getZ(i)];
+    if (q[1] < F.collarY - 0.003) continue;
+    const o = skullPoint(q, F, S), d = [o[0] - q[0], o[1] - q[1], o[2] - q[2]];
+    const along = (k: number): V3 => { const r: V3 = [q[0], q[1], q[2]]; r[k] += E; const s = skullPoint(r, F, S); return [(s[0] - o[0]) / E, (s[1] - o[1]) / E, (s[2] - o[2]) / E]; };
+    // the normal by the rule's cofactors
+    const a = along(0), b = along(1), c = along(2), bc = cross(b, c), ca = cross(c, a), ab = cross(a, b), nx = nor.getX(i), ny = nor.getY(i), nz = nor.getZ(i);
+    const m = [0, 1, 2].map((k) => bc[k] * nx + ca[k] * ny + ab[k] * nz), l = Math.hypot(m[0], m[1], m[2]) || 1;
+    pos.setXYZ(i, pos.getX(i) + d[0], pos.getY(i) + d[1], pos.getZ(i) + d[2]);
+    nor.setXYZ(i, m[0] / l, m[1] / l, m[2] / l);
+  }
+}
+/** A modelled hairstyle put on this man follows his skull (hair.ts, before it is worn). */
+export function followSkull(T: Three, p: Person3D, geo: THREE.BufferGeometry): void {
+  const k = (p as Skulled).skull;
+  if (!k) return;
+  for (const name of ["position", "normal"]) { const a = geo.getAttribute(name), f = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) f.set([a.getX(i), a.getY(i), a.getZ(i)], i * 3); geo.setAttribute(name, new T.BufferAttribute(f, 3)); }
+  bendSkull(geo, k.F, k.S);
+}
 
 export function applyToonFaceShape(T: Three, p: Person3D, face: ToonFaceId, k = 1): boolean {
   const shape = TOON_FACE_TYPES[face]?.shape;
@@ -78,6 +104,11 @@ export function applyToonFaceShapeRaw(T: Three, p: Person3D, shape: FaceShape, k
   geo.setAttribute("normal", new T.BufferAttribute(N, 3));
   p.body.geometry = geo;
   p.outline.geometry = geo;
+  // (men only: a woman's and a child's hair is cut for the file's own skull)
+  if (hasSkull(shape) && /^[hm]\d/.test(p.toonHead) && !/^toon-[wk]\d/.test(String(p.meta.file ?? ""))) {
+    (p as Skulled).skull = { F, S: shape };
+    bendSkull(geo, F, shape, geo.getAttribute("aRest") as THREE.BufferAttribute);
+  }
   const mat = p.body.material as THREE.MeshStandardMaterial;
   mat.defines = { ...(mat.defines ?? {}), TOON_AREST: "" };
   mat.needsUpdate = true;

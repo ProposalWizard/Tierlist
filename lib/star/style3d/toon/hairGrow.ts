@@ -21,7 +21,7 @@ type Three = typeof THREE;
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** Hair grows this much a week (metres on a toon head), and stops showing more after this many weeks. */
-export const HAIR_WEEK = 0.0015;
+export const HAIR_WEEK = 0.0019;
 export const HAIR_FULL_WEEKS = 22;
 export const hairLength = (weeks: number) => HAIR_WEEK * Math.min(HAIR_FULL_WEEKS, Math.max(0, weeks));
 
