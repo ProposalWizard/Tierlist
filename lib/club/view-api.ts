@@ -1,0 +1,110 @@
+/**
+ * THE CLUB BUILDER: the line between the game and its picture.
+ *
+ * The game (rules, timers, money, saving, menus, fingers) owns the numbers.
+ * The picture (components/club/view) owns everything you see. They only talk
+ * through this file: plain data in, squares and building ids out. The picture
+ * never changes the game, and the game never touches three.js.
+ *
+ * The map is LAND by LAND squares. x runs left to right on the plan, y runs
+ * top to bottom; the camera looks down from the south corner, so on screen x
+ * goes down-right and y goes down-left. A building sits on squares
+ * x to x+w-1 and y to y+h-1.
+ */
+export const LAND = 44;
+/** One square in the 3D world's units. */
+export const SQUARE = 2;
+
+/** Section 4 of docs/new-games-2026-12/full-club-builder.md, plus what lies about on the land. */
+export type Building =
+  | "stadium"
+  | "turnstiles" | "pies" | "shop" | "tickets"
+  | "scout" | "academy" | "vault"
+  | "training" | "changing" | "tactics" | "physio" | "gate"
+  | "cannon" | "sprinkler" | "floodlight" | "keeper" | "stopper" | "drum" | "wall"
+  | "hut"
+  | "statue" | "flag" | "mural" | "road";
+/** Things you clear away. */
+export type Clutter = "tree" | "bush" | "skip" | "scrap" | "allotment" | "rocks";
+export type Kind = Building | Clutter;
+
+/** The squares each one covers. The game should place with these: the models are made to them. */
+export const FOOT: Record<Kind, readonly [w: number, h: number]> = {
+  stadium: [12, 12],
+  turnstiles: [3, 3], pies: [3, 3], shop: [4, 4], tickets: [3, 3],
+  scout: [3, 3], academy: [5, 5], vault: [3, 3],
+  training: [5, 5], changing: [4, 4], tactics: [3, 3], physio: [3, 3], gate: [4, 3],
+  cannon: [2, 2], sprinkler: [2, 2], floodlight: [2, 2], keeper: [3, 2], stopper: [2, 2], drum: [2, 2], wall: [1, 1],
+  hut: [2, 2],
+  statue: [2, 2], flag: [1, 1], mural: [3, 1], road: [1, 1],
+  tree: [2, 2], bush: [1, 1], skip: [2, 2], scrap: [2, 2], allotment: [4, 3], rocks: [2, 2],
+};
+
+export interface Thing {
+  id: string;
+  kind: Kind;
+  /** 1 and up. 0 = the first build has not finished: only the site is there. */
+  level: number;
+  x: number; y: number; w: number; h: number;
+  /** builders are on it: scaffolding, and a crane on big ones. `busy` 0 to 1 = how far along. Leave out when idle. */
+  busy?: number;
+  /** something to collect: a coin, a star or a player waits over it. */
+  ready?: "cash" | "talent" | "player";
+}
+
+export interface ClubState {
+  things: Thing[];
+  /** open land: squares x0 <= x < x1, y0 <= y < y1. Everything else is behind the fence. */
+  open: { x0: number; y0: number; x1: number; y1: number };
+  /** your colours: shirt, second colour */
+  kit: [string, string];
+  /** how many fans are walking about, 0 to 1. Default 0.5 */
+  crowd?: number;
+}
+
+/** What is under a finger. x and y are squares and can be off the map; id is the building you see there, roof included. */
+export interface Hit { x: number; y: number; fx: number; fy: number; id: string | null; bubble: boolean }
+export interface CameraPose { /** the square in the middle of the screen */ x: number; y: number; /** 0 = the whole open land fits, 1 = one man with a pie */ zoom: number }
+export type Quality = "low" | "mid" | "high";
+
+export interface ClubView {
+  /** Resolves when the first picture can be drawn. */
+  ready: Promise<void>;
+  /** The whole truth, whenever it changes. Cheap to call: only what differs is rebuilt. */
+  setState(s: ClubState): void;
+  /** Screen points are CSS pixels from the canvas's top left. */
+  pick(px: number, py: number): Hit;
+  /** Where a square (or a building's roof, up = height above ground in world units) is on screen. */
+  project(x: number, y: number, up?: number): { x: number; y: number };
+  /** The building lifts and glows. null = nothing chosen. */
+  select(id: string | null): void;
+  /** Draw a building where it might go, green or red squares under it. `of` = the one being moved (hidden meanwhile). null = stop. */
+  ghost(g: { kind: Kind; level: number; x: number; y: number; ok: boolean; of?: string } | null): void;
+  camera: {
+    get(): CameraPose;
+    /** ms = glide there; 0 or left out = at once */
+    set(p: Partial<CameraPose>, ms?: number): void;
+    /** A finger moved this many CSS pixels: the ground stays under it. */
+    pan(dx: number, dy: number): void;
+    /** Pinch or wheel: k > 1 is closer, held at this screen point. */
+    zoomBy(k: number, px: number, py: number): void;
+    /** Let go: carry on a little, then settle inside the land. Pixels a second. */
+    fling(vx: number, vy: number): void;
+  };
+  /** Coins or stars burst from it and fly to a screen point (the counter). */
+  collect(id: string, what: "cash" | "talent" | "player", to?: { x: number; y: number }): void;
+  /** Dust, a bounce and confetti: a building has gone up or up a level. */
+  celebrate(id: string): void;
+  /** 0 = late afternoon, 1 = night. Glides there. Default 0. */
+  setDusk(v: number): void;
+  setQuality(q: Quality | "auto"): void;
+  resize(): void;
+  /** The view runs its own frames. Pause it behind a full-screen menu. */
+  pause(v: boolean): void;
+  /** For tests: move time by hand. */
+  step(dt: number): void;
+  stats(): { draws: number; triangles: number; fps: number; quality: Quality };
+  dispose(): void;
+}
+/** components/club/view/index.ts exports `createClubView` with this shape. */
+export type CreateClubView = (canvas: HTMLCanvasElement, o?: { quality?: Quality | "auto"; /** time only moves through step() */ manual?: boolean }) => ClubView;
