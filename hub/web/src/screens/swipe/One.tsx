@@ -75,7 +75,7 @@ function Saw({ s, onBeat }: { s: SwipeView; onBeat?: (at: number) => void }) {
   if (!r) return (
     <section className={css.saw} style={{ gap: 10 }}><h3 style={{ margin: 0 }}>What Claude saw</h3>
       <p className="dim">{look ? `Not read yet. Press For Claude: it looks at the ${isPicture(s) ? "picture" : "frames"} and writes it up.` : `Not read yet. ${s.stateNote ?? `${s.url ? "Claude often can't open a link like this, so add" : "Add"} the video or a screenshot first.`}`}</p>
-      {!look && space.may.edit && <p><Button icon={Upload} onClick={() => void add(space.id, s.id)}>Add the video or a picture</Button></p>}
+      {!look && space.may.edit && <p><Button icon={Upload} onClick={() => void add(space.id, s)}>Add the video or a picture</Button></p>}
     </section>
   );
   const hook = beatOf(r.hook);
@@ -92,7 +92,7 @@ function Saw({ s, onBeat }: { s: SwipeView; onBeat?: (at: number) => void }) {
   );
 }
 function Points({ text }: { text: string }) { return <ul className={css.points}>{pointsOf(text).map((p, i) => <li key={i} className={p.point ? css.dot : undefined}>{p.words}</li>)}</ul>; }
-async function add(space: string, id: string) { const [f] = await choose(); if (f) { void sendFile(space, id, f); toast("Sending it. You can carry on."); } }
+async function add(space: string, s: SwipeView) { const [f] = await choose(); if (f) { void sendFile(space, s.id, f, !!s.file); toast("Sending it. You can carry on."); } }
 
 /* ------------------------------------------------ ours */
 function Ours({ s }: { s: SwipeView }) {
@@ -115,7 +115,7 @@ function Ours({ s }: { s: SwipeView }) {
 /* ------------------------------------------------ the buttons at the bottom */
 const JOB = "Write up this saved example in the swipe file: what the hook is, the beats with their times, why it works, what we should copy, the sound, and the words on screen.";
 function AskClaude({ s }: { s: SwipeView }) {
-  const from = s.sheet ? "The hub has a contact sheet of it: many frames in one picture, each with its time. Look at that first." : isPicture(s) ? "The hub has a picture of it. Look at that." : s.url ? `There are no frames of it in the hub yet, only this link: ${s.url} . If you can't open it, say so and ask for the video or a screenshot.` : "";
+  const from = isPicture(s) ? "The hub has a picture of it. Look at that." : s.sheet ? "The hub has a contact sheet of it: many frames in one picture, each with its time. Look at that first." : s.url ? `There are no frames of it in the hub yet, only this link: ${s.url} . If you can't open it, say so and ask for the video or a screenshot.` : "";
   return <ForClaude kind="swipe" job={JOB} swipe={{ id: s.id, title: s.title }} more={[from, s.note && `Our own note on it: ${s.note}`].filter(Boolean).join("\n")} />;
 }
 function More({ s, onClose }: { s: SwipeView; onClose: () => void }) {
@@ -123,8 +123,8 @@ function More({ s, onClose }: { s: SwipeView; onClose: () => void }) {
   const putAway = async () => { if (!(await away.run({ id: s.id, on: !s.archivedAt }))) return; if (s.archivedAt) toast("It's back in the swipe file."); else { onClose(); toast("Put away.", { label: "Undo", go: () => void away.run({ id: s.id, on: false }) }); } };
   const items = [
     s.file && { label: isVideo(s) ? "Download the video" : "Download the picture", icon: Download, href: s.file.download },
-    s.sheet && { label: "See its frames", note: "The picture Claude looks at", icon: Images, href: s.sheet },
-    space.may.edit && { label: s.file ? "Change the video or picture" : "Add the video or a picture", icon: Upload, onPick: () => void add(space.id, s.id) },
+    s.sheet && !isPicture(s) && { label: "See its frames", note: "The picture Claude looks at", icon: Images, href: s.sheet },
+    space.may.edit && { label: s.file ? "Change the video or picture" : "Add the video or a picture", icon: Upload, onPick: () => void add(space.id, s) },
     space.may.edit && s.url && { label: "Look at the link again", icon: RotateCw, onPick: () => void look.run({ id: s.id }) },
     space.may.edit && { label: s.archivedAt ? "Bring it back" : "Put away", icon: s.archivedAt ? ArchiveRestore : Archive, onPick: () => void putAway() },
   ].filter((x) => !!x);

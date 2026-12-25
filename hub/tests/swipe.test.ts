@@ -160,6 +160,19 @@ describe("the swipe file", () => {
     const f = w.as(harry, "file.start", { name: "frames.jpg", type: "image/jpeg", bytes: 1000, what: { to: "swipe-sheet", swipeId: a.id } }); w.hub("file.ready", { id: f.id, bytes: 1000 }); expect(note()).toBeNull();
     w.hub("swipe.found", { id: a.id, note: shutNote("instagram"), failed: true }); expect(note()).toBeNull(); w.hub("swipe.found", { id: a.id, note: "There is nothing at this link any more.", failed: true }); expect(note()).toMatch(/nothing at this link/);
   });
+  it("another file for the same example: the old one's frames go, so nobody reads the wrong video", () => {
+    const w = world(), send = (id: string, to: "swipe" | "swipe-sheet" | "swipe-thumb", type = "image/jpeg", more: { seconds?: number } = {}) => { const f = w.as(harry, "file.start", { name: "a", type, bytes: 1000, what: { to, swipeId: id } }); w.hub("file.ready", { id: f.id, bytes: 1000, ...more }); return f.id; }, now = (id: string) => w.as(harry, "swipe.get", { id });
+    const a = w.as(harry, "swipe.save", { title: "A clip I was sent" }).id, first = send(a, "swipe", "video/mp4", { seconds: 21 }), still = send(a, "swipe-thumb"), frames = send(a, "swipe-sheet"); w.as(harry, "swipe.update", { id: a, note: "Good ending" }); expect(now(a)).toMatchObject({ fileId: first, thumbId: still, sheetId: frames });
+    const second = send(a, "swipe", "video/mp4", { seconds: 9 }); expect(now(a)).toMatchObject({ fileId: second, thumbId: null, sheetId: null, seconds: 9, note: "Good ending" });
+    const newer = send(a, "swipe-sheet"); expect(now(a).sheetId).toBe(newer);
+    // The first file keeps the frames that came before it, and a link keeps the picture its own site gave it.
+    const b = w.as(harry, "swipe.save", { url: LINK }).id, theirs = send(b, "swipe-thumb"), early = send(b, "swipe-sheet"); send(b, "swipe", "video/mp4"); expect(now(b)).toMatchObject({ thumbId: theirs, sheetId: early }); send(b, "swipe", "video/mp4"); expect(now(b)).toMatchObject({ thumbId: theirs, sheetId: null });
+  });
+  it("shows a saved picture by its small copy once there is one, and never calls that frames", () => {
+    const w = world(), a = w.as(harry, "swipe.save", { title: "A screenshot", kind: "static" }).id, send = (to: "swipe" | "swipe-sheet") => { const f = w.as(harry, "file.start", { name: to, type: to === "swipe" ? "image/png" : "image/jpeg", bytes: 1000, what: { to, swipeId: a } }); w.hub("file.ready", { id: f.id, bytes: 1000 }); return f.id; }, now = () => w.as(harry, "swipe.get", { id: a });
+    const whole = send("swipe"); expect(now().thumb).toContain(whole); const small = send("swipe-sheet"); expect(now().thumb).toContain(small); expect(now().file!.url).toContain(whole);
+    expect(w.as(claude, "file.look", { id: small }).as).toBe("still"); expect(w.as(claude, "file.look", { id: whole }).as).toBe("example");
+  });
   it("finds words in what Claude saw, and lets a viewer only look", () => {
     const w = world(), a = w.as(harry, "swipe.save", { url: LINK, title: "A" }); w.as(harry, "swipe.save", { url: "https://example.com/b", title: "B" }); w.as(claude, "swipe.write", { id: a.id, read: { hook: "Black card held up", beats: ["0:00 The referee"], why: "It is odd", copy: "Use a prop" } });
     expect(w.as(viewer, "swipes.list", { q: "black CARD" }).map((s) => s.title)).toEqual(["A"]); expect(w.as(viewer, "swipes.list", { q: "100%" })).toEqual([]); expect(() => w.as(viewer, "swipe.save", { url: LINK })).toThrow(); expect(w.as(helper, "swipe.save", { url: LINK }).already).toBe(true);
