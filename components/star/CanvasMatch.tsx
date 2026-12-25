@@ -171,7 +171,8 @@ import { airborneOn, airborneMotion, applyAirborne, type StrikeContact } from "@
 import { isAirKind, airWaitZ, airZOf, HEADER_Z } from "@/lib/star/airDrawings";
 import { crossDrawT, syntheticCross, headerBeat, headerLiftPx, headerBallLiftK, CROSS_TAIL_S, HEADER_RISE_S, HEAD_AT, BALL_SETTLE_S, type CrossPath } from "@/lib/star/headerBeat";
 import { airTapOn, airTapAim, airTapStrike, AIR_TAP_OPEN_S, AIR_TAP_OPEN_NO_LEAD_S, type AirKind } from "@/lib/star/airTap";
-import { airControlMode, type AirStrikeOut } from "@/lib/star/airControl";
+import { airControlMode, type AirControlMode, type AirStrikeOut } from "@/lib/star/airControl";
+import { airBallAt, airCamK, airCloseFrame, airCrossClock, airPathFor, airWideFrame, mixFrame, nearEdge, LATE_SHIFT_MAX_M } from "@/lib/star/airLive";
 import AirControlLab, { type AirLabFrame } from "@/components/star/AirControlLab";
 import { aerialMovesOn, forcedAerialMove, pickAerialMove, aerialFacing, aerialRise, aerialFollow, aerialStrikeTint, liftToMeet, AERIAL_SPECS, CONTACT_SHOW_S, type AerialMove } from "@/lib/star/aerialMoves";
 import { spritePoints, type SpritePoint } from "@/lib/star/sprites";
@@ -1581,12 +1582,17 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const airTapWaitRef = useRef<{ sc: Scenario; t: number } | null>(null);
   const airTapOpenedRef = useRef<Scenario | null>(null);
   /**
-   * The aerials test page's other ways to hit a header or volley
-   * (lib/star/airControl.ts; only while /star-aerials-dev sets one): the whole
-   * cross on the pitch, from the crosser to where you meet it, on one clock.
-   * t = 0 when the cross is struck; it arrives at D. Null in the game.
+   * A header or volley hit on the pitch (lib/star/airControl.ts, M25): the whole
+   * cross, from the crosser to where you meet it, on one clock. t = 0 when the
+   * cross is struck; it arrives at D. After a build-up it is the build-up's own cross.
    */
-  const airLabRef = useRef<{ sc: Scenario; path: CrossPath; t0: number; done: boolean } | null>(null);
+  const airLabRef = useRef<{ sc: Scenario; path: CrossPath; t: number; done: boolean } | null>(null);
+  /** What your thumb has done with it: holding (up he goes), and the hit, kept until the ball reaches you. */
+  const airInRef = useRef<{ sc: Scenario; held: boolean; out: AirStrikeOut | null; move: AerialMove | null } | null>(null);
+  /** The chance's own frame, while the camera is closer for the cross (lib/star/airLive.ts). */
+  const airCamRef = useRef<{ sc: Scenario; base: Viewport; from: Vec2 } | null>(null);
+  const [airCrossOn, setAirCrossOnState] = useState(false);
+  const airCrossOnRef = useRef(false);
   /** The chance whose build-up has just handed over (a header/volley opens its ball screen sooner after one). */
   const airTapLeadRef = useRef<Scenario | null>(null);
   /**
@@ -2341,7 +2347,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     awayKeeper: { strength: number; id?: string; name?: string; shortName?: string; face?: string };
   } | null>(null);
   /** The latest handleContact, for an automatic kick struck from a timer. */
-  const handleContactRef = useRef<((contact: { cx: number; cy: number }, over?: { dir: { x: number; y: number }; power: number; skills?: KickSkills }) => void) | null>(null);
+  const handleContactRef = useRef<((contact: { cx: number; cy: number; lift?: number; late?: boolean; aim?: { dir: { x: number; y: number }; power: number } }, over?: { dir: { x: number; y: number }; power: number; skills?: KickSkills }) => void) | null>(null);
   const dragRef = useRef<{ x: number; y: number } | null>(null);
   const draggingRef = useRef(false);
   // ── v0.15 items 21 + 22 ──
@@ -5018,7 +5024,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       const spec = AERIAL_SPECS[aer.move];
       const clip = spec.clip as SpriteClip;
       const fps = spriteClipFps("player", clip) || 10;
-      const G = { x: sc.ball.x, y: sc.ball.y };
+      // (While the build-up's cross is still coming, sc.ball is that ball: the chance's own spot is the lead-in's.)
+      const G = leadRef.current ? { ...leadRef.current.ball } : { x: sc.ball.x, y: sc.ball.y };
       const gP = toPx(G.x, G.y);
       const unitH = heightScale * gP.scale; // px per metre of height at the ball
       // His drawn size (paintFootballer's own numbers) and the ball's radius there.
@@ -5064,6 +5071,12 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       aerialFig = { clip, t: tFrame, facing, mirror, liftPx: meet.liftPx * ph.liftK };
       const zDraw = meet.ballUpPx / unitH;
       aer.contactBall = { x: G.x, y: G.y, z: zDraw };
+      // Hit on the pitch (airLabNow): the ball stays on its own cross, its height drawn onto the contact point as he gets there.
+      const labAt = st ? null : airLabNow(sc);
+      if (labAt) {
+        const k = Math.min(1, riseE / Math.max(1e-3, spec.riseS));
+        headerBallAt = { x: labAt.at.x, y: labAt.at.y, z: labAt.at.z + (zDraw - zReal) * k * k };
+      }
       if (!st) {
         // The ball comes in to the touch: from where it was at the hand-over to
         // the contact point, arriving on the touch frame. A chest-down volley
@@ -6615,62 +6628,114 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   // A replay: the people and the ball are put where it says, and the frame is
   // carried with the ball. Nothing is stepped. At the end everyone is put back
   // exactly where the chance has them, and the chance starts.
-  /** The aerials test page's cross (airLabRef): where it is now and its clock. Null in the game. */
-  const AIR_LAB_PRE_S = 0.5;
+  /** How this chance's header or volley is hit: "screen" = the old ball screen (and any other kind of chance). */
+  const airModeNow = (sc: Scenario): AirControlMode =>
+    isAirKind(sc.kind) && airTapOn() && !autoKickOf(sc) && !replayOfRef.current ? airControlMode(sc.kind) : "screen";
+  /** The cross to you (airLabRef, or the last pass of the build-up playing now): where it is and its clock. Null = no such cross. */
   const airLabNow = (sc: Scenario): { at: { x: number; y: number; z: number }; t: number; D: number } | null => {
-    if (airControlMode() === "screen" || !isAirKind(sc.kind) || leadRef.current) return null;
-    let L = airLabRef.current;
-    if (!L || L.sc !== sc) {
-      const path = syntheticCross(sc);
-      if (!path) { airLabRef.current = null; return null; }
-      L = airLabRef.current = { sc, path, t0: performance.now() / 1000 + AIR_LAB_PRE_S, done: false };
+    if (airModeNow(sc) === "screen") return null;
+    const lead = leadRef.current;
+    if (lead) {
+      if (lead.lead.offside) return null;
+      const c = airCrossClock(lead.lead);
+      return lead.t < c.t0 ? null : { at: lead.lead.ballAt(lead.t), t: lead.t - c.t0, D: c.D };
     }
-    if (L.done) return null;
-    const t = performance.now() / 1000 - L.t0, D = L.path.durS;
-    if (t <= D) return { at: L.path.at(Math.max(0, t)), t, D };
-    // Past you: it carries on along its line and drops.
-    const a = L.path.at(D), b = L.path.at(D - 0.05), k = (t - D) / 0.05;
-    return { at: { x: a.x + (a.x - b.x) * k, y: a.y + (a.y - b.y) * k, z: Math.max(0.11, a.z - 4.9 * (t - D) * (t - D) - 2 * (t - D)) }, t, D };
+    let L = airLabRef.current;
+    if (!L || L.sc !== sc) L = airLabRef.current = { sc, path: airPathFor(sc), t: -AIR_LAB_PRE_S, done: false };
+    return L.done ? null : { at: airBallAt(L.path, L.t), t: L.t, D: L.path.durS };
   };
-  /** What the test page's overlay needs this frame: the ball and its meeting spot on the glass, the goal, the clock. */
+  /** Before the cross is struck when no build-up played: a moment to see who has it. */
+  const AIR_LAB_PRE_S = 0.5;
+  /** What the overlay (AirControlLab) needs this frame: the ball and its meeting spot on the glass, the goal, the clock. */
   const airLabFrame = (): AirLabFrame | null => {
     const sc = scenarioRef.current;
     if (phaseRef.current !== "aim" || ballRef.current) return null;
     const lab = airLabNow(sc);
     if (!lab) return null;
-    const g = pitchToClient(lab.at), g1 = pitchToClient({ x: lab.at.x + 1, y: lab.at.y });
-    const pxPerM = Math.hypot(g1.x - g.x, g1.y - g.y);
-    const meetZ = airLabRef.current!.path.at(lab.D).z;
-    const m = pitchToClient(sc.ball);
+    const spot = leadRef.current ? leadRef.current.ball : sc.ball;
+    const meetZ = airZOf(sc);
     const box = canvasBox();
+    const see3d = frameObsRef.current?.hide2D ? frameObsRef.current.project : undefined;
+    const flat = (p: { x: number; y: number }, z: number) => {
+      const g = pitchToClient(p), g1 = pitchToClient({ x: p.x + 1, y: p.y });
+      return { x: g.x, y: g.y - z * Math.hypot(g1.x - g.x, g1.y - g.y) };
+    };
+    const at = (p: { x: number; y: number }, z = 0) => see3d?.(p.x, p.y, z) ?? flat(p, z);
+    const s0 = at(spot), s1 = at({ x: spot.x + 1, y: spot.y });
     return {
       t: lab.t, D: lab.D, kind: sc.kind as AirKind, aerial: airAerialNow() ?? 60, seed: seedRef.current,
-      ball: { x: g.x, y: g.y - lab.at.z * pxPerM }, ballGround: g,
-      meet: { x: m.x, y: m.y - meetZ * pxPerM }, meetPitch: { x: sc.ball.x, y: sc.ball.y },
-      postL: pitchToClient({ x: CX - GOAL_W / 2, y: 0 }), postR: pitchToClient({ x: CX + GOAL_W / 2, y: 0 }),
-      pxPerM, box: { x: box.left, y: box.top, w: box.width, h: box.height },
+      ball: at(lab.at, lab.at.z), ballGround: at(lab.at),
+      meet: at(spot, meetZ), meetPitch: { x: spot.x, y: spot.y },
+      postL: at({ x: CX - GOAL_W / 2, y: 0 }), postR: at({ x: CX + GOAL_W / 2, y: 0 }),
+      pxPerM: Math.hypot(s1.x - s0.x, s1.y - s0.y), box: { x: box.left, y: box.top, w: box.width, h: box.height },
     };
   };
-  /** The overlay's hit: met where the ball is now (within 2.5 m of the spot), struck through the match's own handleContact. */
-  const airLabStrike = (out: AirStrikeOut) => {
-    const sc = scenarioRef.current, L = airLabRef.current;
-    if (!L || L.sc !== sc || L.done || phaseRef.current !== "aim") return;
-    const lab = airLabNow(sc);
-    L.done = true;
-    if (lab && out.word !== "MISSED IT") {
-      const dx = lab.at.x - sc.ball.x, dy = lab.at.y - sc.ball.y, d = Math.hypot(dx, dy), k = d > 2.5 ? 2.5 / d : 1;
-      sc.ball.x += dx * k; sc.ball.y += dy * k;
+  const airIn = (sc: Scenario) => (airInRef.current?.sc === sc ? airInRef.current : (airInRef.current = { sc, held: false, out: null, move: null }));
+  /** The overlay's hold: up he goes (a header). */
+  const airLabHold = (held: boolean) => { const i = airIn(scenarioRef.current); if (!i.out) i.held = held; };
+  /** The overlay's hit. Let go early, he still meets the ball when it gets to him (stepAirLab). */
+  const airLabStrike = (out: AirStrikeOut) => { const i = airIn(scenarioRef.current); if (!i.out && phaseRef.current === "aim") i.out = out; };
+  /** Each frame of a cross to you: its clock, your man going up for it, and the hit once the ball is there. */
+  const stepAirLab = (dt: number) => {
+    const sc = scenarioRef.current;
+    const lab = phaseRef.current === "aim" && !ballRef.current && !playOnRef.current && !heldRef.current ? airLabNow(sc) : null;
+    if (!!lab !== airCrossOnRef.current) { airCrossOnRef.current = !!lab; setAirCrossOnState(!!lab); }
+    if (!lab) return;
+    if (!leadRef.current && airLabRef.current) airLabRef.current.t += dt;
+    const inp = airIn(sc);
+    const spot = leadRef.current ? leadRef.current.ball : sc.ball;
+    if (aerialMovesOn() && sceneRef.current?.you !== false && (inp.held || inp.out || airModeNow(sc) !== "beat")) {
+      const kind = sc.kind as AirKind, tech = careerRef.current?.skills.technique ?? skills.technique;
+      const before = airBallAt({ durS: lab.D, at: (t) => (leadRef.current ? leadRef.current.lead.ballAt(leadRef.current.lead.durS - lab.D + t) : airLabRef.current!.path.at(t)) }, 0);
+      let move = inp.move ?? forcedAerialMove(kind) ?? pickAerialMove({
+        kind, ballZ: airZOf(sc), inDir: { x: spot.x - before.x, y: spot.y - before.y }, toGoal: { x: CX - spot.x, y: -spot.y },
+        aerial: airAerialNow() ?? 60, flair: tech ?? 50,
+        seed: (seedRef.current ^ Math.imul(Math.round(spot.x * 100), 31) ^ Math.round(spot.y * 100)) >>> 0,
+      });
+      // A chest-down needs the ball at his chest first: the ball stays on its own path here.
+      if (move === "chestVolley") move = "frontVolley";
+      if (!inp.move) { inp.move = move; spriteClipReady("player", AERIAL_SPECS[move].clip as SpriteClip); }
+      // He is up as the ball gets there; pressed late, he hurries.
+      const e = lab.t - (lab.D - AERIAL_SPECS[move].riseS);
+      if (e >= 0) {
+        const ar = aerialRef.current;
+        if (!ar || ar.sc !== sc) {
+          aerialRef.current = { sc, move, e: Math.min(e, dt), preS: 0, foot: 1, from: { x: sc.player.x, y: sc.player.y }, ballFrom: lab.at, opened: false, struck: null, contactBall: null, probe: null };
+        } else ar.e = Math.min(e, ar.e + dt * 2.5);
+      }
     }
-    const ax = out.aimX - sc.ball.x, ay = -sc.ball.y, al = Math.hypot(ax, ay) || 1;
-    showAction(out.word === "PERFECT" ? "PERFECT TIMING!" : out.word === "MISSED IT" ? "MISSED THE TIMING" : out.word === "EARLY" ? "A TOUCH EARLY" : "A TOUCH LATE");
-    try { window.dispatchEvent(new CustomEvent("kib-air-lab-hit", { detail: { word: out.word, t: lab?.t, D: lab?.D, contact: out.contact, power: out.aim.power, aimX: out.aimX } })); } catch { /* fine */ }
-    handleContact({ ...out.contact, aim: { dir: { x: ax / al, y: ay / al }, power: out.aim.power } });
+    if (inp.out && !leadRef.current && lab.t >= lab.D) {
+      const out = inp.out;
+      if (out.word !== "MISSED IT") {
+        const dx = lab.at.x - sc.ball.x, dy = lab.at.y - sc.ball.y, d = Math.hypot(dx, dy), k = d > LATE_SHIFT_MAX_M ? LATE_SHIFT_MAX_M / d : 1;
+        sc.ball.x += dx * k; sc.ball.y += dy * k;
+      }
+      if (aerialRef.current?.sc === sc) aerialRef.current.opened = true;
+      const ax = out.aimX - sc.ball.x, ay = -sc.ball.y, al = Math.hypot(ax, ay) || 1;
+      showAction(out.word === "PERFECT" ? "PERFECT TIMING!" : out.word === "MISSED IT" ? "MISSED THE TIMING" : out.word === "EARLY" ? "A TOUCH EARLY" : "A TOUCH LATE");
+      try { window.dispatchEvent(new CustomEvent("kib-air-lab-hit", { detail: { word: out.word, t: lab.t, D: lab.D, contact: out.contact, power: out.aim.power, aimX: out.aimX } })); } catch { /* fine */ }
+      handleContactRef.current?.({ ...out.contact, aim: { dir: { x: ax / al, y: ay / al }, power: out.aim.power } });
+      if (airLabRef.current) airLabRef.current.done = true;
+      airCrossOnRef.current = false; setAirCrossOnState(false);
+    }
+  };
+  /** The camera for a cross to you: the crosser and the goal, then in close on you before you hit it. Set after the frame's own camera. */
+  const stepAirCam = () => {
+    const sc = scenarioRef.current, lead = leadRef.current;
+    if (!newViewRef.current || sceneRef.current?.ownFrame || facingRef.current !== "up" || phaseRef.current !== "aim") return;
+    const lab = airLabNow(sc);
+    if (!lab) return;
+    if (airCamRef.current?.sc !== sc) airCamRef.current = { sc, base: { ...baseViewportRef.current }, from: { x: lab.at.x, y: lab.at.y } };
+    const C = airCamRef.current, hw = canvasHW(), spot = lead ? lead.ball : sc.ball;
+    const v = mixFrame(lead ? viewportRef.current : airWideFrame(C.from, spot, C.base, hw), airCloseFrame(spot, C.base, hw), airCamK(lab.t, lab.D));
+    viewportRef.current = v;
+    if (!lead) baseViewportRef.current = v;
   };
   /** Where a header's cross is drawn right now while you aim (headerBeat.ts): null for any other chance. */
   const crossBallNow = (sc: Scenario): { x: number; y: number; z: number } | null => {
     const lab = airLabNow(sc);
     if (lab) return lab.at;
-    if (sc.kind !== "header") return null;
+    if (sc.kind !== "header" || airModeNow(sc) !== "screen") return null;
     let ct = crossTailRef.current;
     if (!ct || ct.sc !== sc) {
       const path = syntheticCross(sc);
@@ -6685,7 +6750,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     const sc = scenarioRef.current;
     L.ents.forEach((e) => { const p = L.lead.posAt(e.key, L.t); if (p) e.set(p); });
     // A header: the cross's last part slows into the aim and never stops dead (headerBeat.ts).
-    const b = L.lead.ballAt(sc.kind === "header" ? crossDrawT(L.t, L.lead.durS) : L.t);
+    // (Hit on the pitch, airLabNow: it comes at its own speed.)
+    const b = L.lead.ballAt(sc.kind === "header" && airModeNow(sc) === "screen" ? crossDrawT(L.t, L.lead.durS) : L.t);
     sc.ball.x = b.x; sc.ball.y = b.y; L.z = b.z;
     viewportRef.current = L.cam.at(L.t, baseViewportRef.current);
     leadFigSize();
@@ -6794,6 +6860,11 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     crossTailRef.current = sc.kind === "header"
       ? { sc, path: { durS: L.lead.durS, at: (t) => L.lead.ballAt(t) }, startS: L.lead.durS, t0: performance.now() / 1000 }
       : null;
+    // Hit on the pitch: the same cross, on the same clock, reaches you now (stepAirLab).
+    if (airModeNow(sc) !== "screen") {
+      const c = airCrossClock(L.lead);
+      airLabRef.current = { sc, path: { durS: c.D, at: (t) => L.lead.ballAt(c.t0 + t) }, t: L.t - c.t0, done: false };
+    }
     viewportRef.current = baseViewportRef.current;
     figShrinkRef.current = figShrinkBaseRef.current;
     leadRef.current = null;
@@ -7299,6 +7370,12 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const skipLeadIn = () => {
     const L = leadRef.current;
     if (!L) return;
+    // A cross you hit on the pitch is never skipped: straight to the moment it is struck.
+    if (airModeNow(scenarioRef.current) !== "screen" && !L.lead.offside) {
+      const c = airCrossClock(L.lead);
+      if (L.t < c.t0) { L.t = c.t0; applyLeadIn(); }
+      return;
+    }
     L.t = L.live ? Math.max(L.t, L.live.handT) : L.lead.durS;
     stepLeadIn(0);
   };
@@ -7399,6 +7476,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           setPhase("contact");
         }
       }
+      stepAirLab(dt);
       // ── A header or volley: no arrow (lib/star/airTap.ts, Harry 25 Oct
       // 2026: "skip straight to the ball-hitting animation ... where you just
       // click on the ball"). Once the build-up has handed over, the cross
@@ -7408,7 +7486,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         const sc = scenarioRef.current;
         if (phaseRef.current === "aim" && !leadRef.current && !playOnRef.current && !ballRef.current && !heldRef.current
           && isAirKind(sc.kind) && airTapOn() && !autoKickOf(sc) && windUpRef.current === null && !draggingRef.current
-          && aerialMovesOn() && sceneRef.current?.you !== false && airControlMode() === "screen") {
+          && aerialMovesOn() && sceneRef.current?.you !== false && airModeNow(sc) === "screen") {
           // ── Your aerial move (lib/star/aerialMoves.ts, Harry 25 Oct 2026) ──
           // The cross comes in (preS with no build-up, as before), you take
           // off and rise (the move's riseS), and the ball screen opens on the
@@ -7445,7 +7523,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           }
         } else if (phaseRef.current === "aim" && !leadRef.current && !playOnRef.current && !ballRef.current && !heldRef.current
           && isAirKind(sc.kind) && airTapOn() && !autoKickOf(sc) && windUpRef.current === null && !draggingRef.current
-          && airControlMode() === "screen") {
+          && airModeNow(sc) === "screen") {
           const w = airTapWaitRef.current;
           const t = w && w.sc === sc ? w.t + dt : 0;
           airTapWaitRef.current = { sc, t };
@@ -7904,6 +7982,10 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             const k = 1 - Math.exp(-2.6 * dt);
             baseViewportRef.current = { x1: v.x1 + (want.x1 - v.x1) * k, x2: v.x2 + (want.x2 - v.x2) * k, y1: v.y1 + (want.y1 - v.y1) * k, y2: v.y2 + (want.y2 - v.y2) * k };
           }
+        } else if (nvOk && airCamRef.current?.sc === scenarioRef.current && phaseRef.current === "flight" && ballRef.current && !ballRef.current.inNet && nearEdge(ballRef.current.pos, baseViewportRef.current)) {
+          // A header or volley was filmed close (airLive.ts): the ball is leaving that frame, so ease back to the chance's own.
+          camEaseRef.current = { from: { ...baseViewportRef.current }, to: airCamRef.current.base, t: 0, zoom0: playZoomRef.current };
+          airCamRef.current = null;
         } else if (nvOk && playOnRef.current && phaseRef.current === "flight") {
           const sc = scenarioRef.current, po = playOnRef.current, b = ballRef.current;
           const pts = [sc.player, ...(po.layOffLive && b ? [b.pos] : [])];
@@ -7942,6 +8024,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         else runOnRef.current = null; // the chance ended some other way: they stop where they are
       }
       if (leadRef.current) stepLeadIn(replayDt);
+      stepAirCam();
       if (liveRef.current) stepLive(dt);
       recordGoalFrame(dt);
       // During the commentary the pitch is completely covered (MatchCommentary is an
@@ -11476,7 +11559,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           </div>
         )}
         {/* A build-up before the chance (lib/star/leadInGen.ts): a tap skips it. */}
-        {leadInOn && leadRef.current?.lead.skippable && (
+        {leadInOn && !airCrossOn && leadRef.current?.lead.skippable && (
           <div data-buildup className="absolute bottom-2 left-1/2 -translate-x-1/2 pointer-events-none rounded-full bg-black/60 px-3 py-1 text-[11px] font-black text-white">
             {leadCap ?? "Build-up"} · tap to skip
           </div>
@@ -11578,13 +11661,13 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             (penaltyRunup.ts); run out and the kick is scuffed. */}
         {/* The coach lines sit clear of the skip pill and STAMINA (aim), the
             power bar on the right, and a header's ball in mid-air (playtest 25 Oct). */}
-        {coachFirstHeader && (phase === "aim" || phase === "contact") && (
+        {coachFirstHeader && (phase === "aim" || phase === "contact") && airControlMode("header") === "screen" && (
           <div data-first-header-coach className={`pointer-events-none absolute z-40 ${phase === "aim" ? "inset-x-3 bottom-[64px]" : "left-3 right-14 bottom-[64px]"} rounded-xl px-3 py-2 text-center text-[13px] font-black leading-snug text-white`}
             style={{ background: "rgba(5,8,15,.82)", boxShadow: "inset 0 0 0 2px #fde047, 0 8px 20px -8px rgba(0,0,0,.9)" }}>
             {phase === "aim" ? "A header! Watch him go up for the cross" : "A header! Tap the ball before the ring runs out. Its left side sends it right"}
           </div>
         )}
-        {coachLines && (phase === "aim" || phase === "contact") && !(isAirKind(scenarioRef.current.kind) && airControlMode() !== "screen") && (
+        {coachLines && (phase === "aim" || phase === "contact") && airControlMode(scenarioRef.current.kind) === "screen" && (
           <div data-first-chance-coach className={`pointer-events-none absolute z-40 ${phase === "aim" ? "inset-x-3 bottom-[64px]" : "left-3 right-14 top-[40%]"} rounded-xl px-3 py-2 text-center text-[13px] font-black leading-snug text-white`}
             style={{ background: "rgba(5,8,15,.82)", boxShadow: "inset 0 0 0 2px #fde047, 0 8px 20px -8px rgba(0,0,0,.9)" }}>
             {/* A header or volley has no arrow to drag (airTap.ts): say what happens instead. */}
@@ -11607,9 +11690,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             {firstUse.text}
           </div>
         )}
-        {/* The aerials test page's other ways to hit it (lib/star/airControl.ts). Never in the game. */}
-        {phase === "aim" && airControlMode() !== "screen" && isAirKind(scenarioRef.current.kind) && !autoKickOf(scenarioRef.current) && !leadInOn && (
-          <AirControlLab key={`${seedRef.current}-${scenarioRef.current.ball.x.toFixed(2)}`} mode={airControlMode()} getFrame={airLabFrame} onStrike={airLabStrike} />
+        {/* A header or volley, hit on the pitch as the cross comes in (lib/star/airControl.ts). */}
+        {phase === "aim" && airCrossOn && (
+          <AirControlLab key={seedRef.current} mode={airControlMode(scenarioRef.current.kind)} getFrame={airLabFrame} onHold={airLabHold} onStrike={airLabStrike} />
         )}
         {phase === "contact" && aim && powerStrike && (
           <PowerShotContact power={aim.power} onStrike={(q) => {

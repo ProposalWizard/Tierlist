@@ -20,11 +20,9 @@
  *   Skill moves           Technique 65
  *   One-twos              Vision 60
  *
- * Taken out for now (`paused: true`, Mikey, 30 Nov 2026: "remove headers and
- * volleys from the game ... still keep everything to do with it saved"): the
- * rules, guide and drills stay written, but no career of any age gets them,
- * the guide never shows, and game 4 brings no header or volley. Set `paused`
- * back to false (and empty lib/star/switchedOffKinds.ts) to bring it back.
+ * `paused: true` takes a move out of every career, old saves too, with its
+ * guide, stat and drills (headers and volleys, 30 Nov to 25 Dec 2026). A kind
+ * of chance is switched off in lib/star/switchedOffKinds.ts.
  *
  * Every save from before the story order keeps everything open, as it was
  * (except a paused move).
@@ -61,9 +59,9 @@ export const DRIBBLE_AFTER_GAMES = 4;
 
 export const MECHANICS: MechanicDef[] = [
   {
-    id: "aerial", released: true, paused: true, when: "After your third game",
+    id: "aerial", released: true, when: "After your third game",
     opens: (c) => games(c) >= AERIAL_AFTER_GAMES,
-    guide: { icon: "🤸", title: "Headers and volleys", line: "Crosses can come to you in the air now. When one does, tap the ball before the ring runs out. Its left side sends it right. Your Aerial drill is open in Training." },
+    guide: { icon: "🤸", title: "Headers and volleys", line: "Crosses can come to you in the air now. For a header, hold to jump, slide to aim, and let go on the green. Your Aerial drill is open in Training." },
     firstUse: null, // the header and the volley each have their own line (CanvasMatch)
   },
   {

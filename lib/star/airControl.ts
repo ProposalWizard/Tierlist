@@ -4,8 +4,8 @@
  * just has never worked with WHEN you hit the ball, I think we need to think
  * of different ideas of how this could work").
  *
- * Test page only (/star-aerials-dev). The live match keeps "screen" (the
- * "Head it?" / "Volley it?" ball screen, lib/star/airTap.ts) until Harry picks.
+ * Picked (M25, 25 Dec 2026): a header in the game is "beat" (tap, hold,
+ * release); GAME_AIR_CONTROL below. /star-aerials-dev can play any of them.
  *
  * Every idea is played on the ONE engine: the cross comes in on the real
  * pitch, and the idea only decides three things the engine already reads,
@@ -43,18 +43,26 @@ export const AIR_CONTROL_MODES: readonly AirControlMode[] = ["screen", "ghost", 
 
 export const AIR_CONTROL_INFO: Readonly<Record<AirControlMode, { name: string; line: string; how: string }>> = {
   screen: { name: "Today: ball screen", line: "The game as it is: the cross comes in, then the Head it? / Volley it? screen opens with its ring.", how: "Tap the ball before the ring runs out" },
-  ghost: { name: "1 · Landing ring", line: "A ring on the pitch closes onto where you meet the ball. Drag back to aim and power, let go as the ring goes green.", how: "Drag back · let go as the ring closes" },
+  ghost: { name: "1 · Landing ring", line: "A ring on the pitch closes onto where you meet the ball. Drag back to aim and power, let go as the ring goes green.", how: "Drag back. Let go as the ring closes." },
   preaim: { name: "2 · Aim first", line: "Tap where in the goal while the cross is in the air. Your man times it himself (his Aerial).", how: "Tap a spot in the goal before it arrives" },
   swipe: { name: "3 · Swipe through", line: "Swipe through the ball as it reaches the ring. Swipe direction aims it, speed is power.", how: "Swipe through the ball at the ring" },
-  beat: { name: "4 · Tap, hold, release", line: "Press in the blue UP zone to take off, hold to wind up, let go on the green HIT line. Your thumb's place across the screen aims it.", how: "Press · hold · let go on the line" },
+  beat: { name: "4 · Tap, hold, release", line: "Press in the blue UP zone to take off, hold to wind up, let go on the green HIT line. Your thumb's place across the screen aims it.", how: "Hold to jump. Slide to aim. Let go on the green." },
 };
 
-// ── The test switch (this page only, as setTestAerialMove) ──
-let testMode: AirControlMode = "screen";
+// ── Which control ── (the test page's switch, as setTestAerialMove)
+let testMode: AirControlMode | null = null;
 /** Set by /star-aerials-dev while it is open; cleared when it closes. */
-export function setTestAirControl(m: AirControlMode | null): void { testMode = m ?? "screen"; }
-/** The idea the match plays a header or volley with. Always "screen" outside the test page. */
-export function airControlMode(): AirControlMode { return testMode; }
+export function setTestAirControl(m: AirControlMode | null): void { testMode = m; }
+/** THE GAME'S CONTROL for each kind. "screen" = the old "Head it?" / "Volley it?" ball screen. */
+export const GAME_AIR_CONTROL: Readonly<Record<AirKind, AirControlMode>> = { header: "beat", volley: "screen" };
+/** How the match plays a header or volley: the test page's pick while it is open, else the game's. Any other kind: "screen". */
+export function airControlMode(kind: string): AirControlMode {
+  if (kind !== "header" && kind !== "volley") return "screen";
+  return testMode ?? GAME_AIR_CONTROL[kind];
+}
+/** Let go this long before the ball arrives (s past the miss window) and it does not count: he is not up yet, press again. */
+export const TOO_SOON_S = 0.1;
+export const tooSoon = (dt: number, aerial?: number, kind?: AirKind): boolean => dt < -(airWhiffS(aerial, kind) + TOO_SOON_S);
 
 // ── The clock ──
 

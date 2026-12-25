@@ -56,7 +56,7 @@ export default function AerialsDevPage() {
   const [round, setRound] = useState(0);
   const [replay, setReplay] = useState(0);
   const n = useRef(0);
-  const [pick, setPick] = useState<Pick>("screen");
+  const [pick, setPick] = useState<Pick>("beat");
   const control: AirControlMode = pick === "procam" ? "screen" : pick;
   // ?control=ghost|preaim|swipe|beat|procam opens on one.
   useEffect(() => {
