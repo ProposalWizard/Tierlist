@@ -1,0 +1,55 @@
+{
+ "code": "046",
+ "slug": "boots",
+ "title": "Thirteen Goals In Borrowed Boots",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "THEY WEREN'T",
+  "HIS BOOTS"
+ ],
+ "caption": "lending them to your rival is mad behaviour #football #worldcup #goldenboot",
+ "lines": [
+  [
+   "l1",
+   "He only took one pair of boots to the World Cup. And they broke."
+  ],
+  [
+   "l2",
+   "He wasn't even meant to play."
+  ],
+  [
+   "l3",
+   "Then the striker got injured. And he was in."
+  ],
+  [
+   "l4",
+   "Only one man had boots that fitted him."
+  ],
+  [
+   "l5",
+   "And he was after the same place in the team."
+  ],
+  [
+   "l6",
+   "He lent them to him anyway."
+  ],
+  [
+   "l7",
+   "In those boots, he scored thirteen goals. In six matches."
+  ],
+  [
+   "l8",
+   "That was in nineteen fifty-eight. And nobody's beaten it."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

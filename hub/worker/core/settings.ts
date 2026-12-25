@@ -1,20 +1,43 @@
 /** Choices, saved views, rulebook changes, people's names, partners, the list for Claude, the activity log and outgoing messages. */
 import { EVENTS, FIRST_CHOICES, type ChoiceList } from "../../shared/lists";
+import { cleanLink, linkKey, makerFromLink } from "../../shared/link";
 import type * as T from "../../shared/types";
 import { action, newId, oops, query, z, zId, zMaybe, zText, zUrl, type Ctx } from "./kit";
-import { findVideo, label } from "./videos";
+import { findVideo, label, useChoice } from "./videos";
 
 const zList = z.enum(Object.keys(FIRST_CHOICES) as [ChoiceList, ...ChoiceList[]]);
-export const choicesOf = (c: Ctx) => { const o: Record<ChoiceList, string[]> = { hook: [], audience: [], series: [] }; for (const r of c.db.all<{ kind: ChoiceList; value: string }>("SELECT kind,value FROM lists ORDER BY value COLLATE NOCASE")) o[r.kind]?.push(r.value); return o; };
+/** A to Z, unless someone put a list in their own order. A word added since then goes to the end. */
+const OWN_ORDER = "ownOrder", ownOrder = (c: Ctx) => c.meta<ChoiceList[]>(OWN_ORDER) ?? [];
+export const choicesOf = (c: Ctx) => {
+  const o: Record<ChoiceList, string[]> = { hook: [], audience: [], series: [] }, own = ownOrder(c), last = 1e9, rows = c.db.all<{ kind: ChoiceList; value: string; sort: number }>("SELECT kind,value,sort FROM lists ORDER BY value COLLATE NOCASE");
+  for (const k of Object.keys(o) as ChoiceList[]) { const mine = rows.filter((r) => r.kind === k); o[k] = (own.includes(k) ? mine.sort((a, b) => (a.sort || last) - (b.sort || last)) : mine).map((r) => r.value); }
+  return o;
+};
+/** The same word in other capitals is the same word. */
+const sameChoice = (c: Ctx, list: ChoiceList, value: string, not = "") => c.db.all<{ value: string }>("SELECT value FROM lists WHERE kind=? AND lower(value)=lower(?) AND value<>?", list, value, not)[0]?.value ?? null;
 
 export const settingRules = {
-  "choice.add": action(z.object({ list: zList, value: zText(60) }).strict(), {}, (c, a) => { c.db.run("INSERT OR IGNORE INTO lists (kind,value,sort) VALUES (?,?,0)", a.list, a.value); c.touch("settings"); return choicesOf(c); }),
+  "choice.add": action(z.object({ list: zList, value: zText(60) }).strict(), {}, (c, a) => { useChoice(c, a.list, a.value); return choicesOf(c); }),
   /** A new spelling changes it everywhere. Renaming to one that exists joins the two. */
   "choice.rename": action(z.object({ list: zList, from: zText(60), to: zText(60) }).strict(), { site: true }, (c, a) => {
-    c.db.run("INSERT OR IGNORE INTO lists (kind,value,sort) VALUES (?,?,0)", a.list, a.to); if (a.from !== a.to) c.db.run("DELETE FROM lists WHERE kind=? AND value=?", a.list, a.from);
-    c.db.run(`UPDATE videos SET ${a.list}=? WHERE ${a.list}=?`, a.to, a.from); if (a.list === "hook") c.db.run("UPDATE swipes SET hook=? WHERE hook=?", a.to, a.from); c.touch("settings", "videos", "swipes", "results"); return choicesOf(c);
+    const was = c.db.all<{ sort: number }>("SELECT sort FROM lists WHERE kind=? AND value=?", a.list, a.from)[0]; if (!was) throw oops("gone", `"${a.from}" isn't on the list any more. Someone may have just renamed it.`); if (a.from === a.to) return choicesOf(c);
+    const to = sameChoice(c, a.list, a.to, a.from) ?? a.to; c.db.run("DELETE FROM lists WHERE kind=? AND value=?", a.list, a.from); c.db.run("INSERT OR IGNORE INTO lists (kind,value,sort) VALUES (?,?,?)", a.list, to, was.sort);
+    c.db.run(`UPDATE videos SET ${a.list}=? WHERE ${a.list}=?`, to, a.from); if (a.list === "hook") c.db.run("UPDATE swipes SET hook=? WHERE hook=?", to, a.from);
+    // A saved view that looked for the old word looks for the new one.
+    for (const v of c.t.savedViews.where("1=1")) if (v.data[a.list] === a.from) c.t.savedViews.patch(v.id, { data: { ...v.data, [a.list]: to } });
+    c.touch("settings", "videos", "swipes", "results"); return choicesOf(c);
   }),
-  "choice.remove": action(z.object({ list: zList, value: zText(60) }).strict(), { site: true }, (c, a) => { const n = c.count(`SELECT count(*) n FROM videos WHERE ${a.list}=? AND archivedAt IS NULL`, a.value); if (n) throw oops("no", `${n} video${n === 1 ? " uses" : "s use"} "${a.value}". Rename it instead, or change those first.`); c.db.run("DELETE FROM lists WHERE kind=? AND value=?", a.list, a.value); c.touch("settings"); return choicesOf(c); }),
+  /** Your own order. `values` null puts the list back to A to Z. Words left out (someone just added one) go to the end. */
+  "choice.order": action(z.object({ list: zList, values: z.array(z.string().max(60)).max(2000).nullable() }).strict(), { site: true }, (c, a) => {
+    const own = ownOrder(c).filter((k) => k !== a.list); c.setMeta(OWN_ORDER, a.values ? [...own, a.list] : own); c.db.run("UPDATE lists SET sort=0 WHERE kind=?", a.list); a.values?.forEach((v, i) => c.db.run("UPDATE lists SET sort=? WHERE kind=? AND value=?", i + 1, a.list, v)); c.touch("settings"); return choicesOf(c);
+  }),
+  /** Every word on the three lists and how many videos and examples use it, for the page where they are looked after. */
+  "choices.list": query(["settings", "videos", "swipes"], z.object({}).strict(), (c) => {
+    const all = choicesOf(c), own = ownOrder(c), used = (list: ChoiceList) => new Map(c.db.all<{ v: string; n: number }>(`SELECT ${list} v, count(*) n FROM videos WHERE ${list} IS NOT NULL AND archivedAt IS NULL GROUP BY ${list}`).map((r) => [r.v, r.n])), saved = new Map(c.db.all<{ v: string; n: number }>("SELECT hook v, count(*) n FROM swipes WHERE hook IS NOT NULL AND archivedAt IS NULL GROUP BY hook").map((r) => [r.v, r.n]));
+    const one = (list: ChoiceList) => { const u = used(list); return { own: own.includes(list), rows: all[list].map((value) => ({ value, videos: u.get(value) ?? 0, examples: list === "hook" ? (saved.get(value) ?? 0) : 0 })) }; };
+    return { hook: one("hook"), series: one("series"), audience: one("audience") } satisfies Record<ChoiceList, unknown>;
+  }),
+  "choice.remove": action(z.object({ list: zList, value: zText(60) }).strict(), { site: true }, (c, a) => { const n = c.count(`SELECT count(*) n FROM videos WHERE ${a.list}=? AND archivedAt IS NULL`, a.value), m = a.list === "hook" ? c.count("SELECT count(*) n FROM swipes WHERE hook=? AND archivedAt IS NULL", a.value) : 0; if (n + m) throw oops("no", `${[n && `${n} video${n === 1 ? "" : "s"}`, m && `${m} example${m === 1 ? "" : "s"}`].filter(Boolean).join(" and ")} use${n + m === 1 ? "s" : ""} "${a.value}". Rename it instead, or change those first.`); c.db.run("DELETE FROM lists WHERE kind=? AND value=?", a.list, a.value); c.touch("settings"); return choicesOf(c); }),
 
   "view.save": action(z.object({ id: zId.optional(), name: zText(60), screen: z.string().max(20), data: z.record(z.string(), z.unknown()) }).strict(), { site: true, may: "note" }, (c, a) => { c.touch("settings"); if (a.id && c.t.savedViews.get(a.id)) return c.t.savedViews.patch(a.id, { name: a.name, data: a.data }); return c.t.savedViews.insert({ id: newId("q"), name: a.name, screen: a.screen, data: a.data, by: c.who.personId, at: c.now }); }),
   "view.remove": action(z.object({ id: zId }).strict(), { site: true, may: "note" }, (c, a) => { c.t.savedViews.remove(a.id); c.touch("settings"); return { ok: true }; }),
@@ -53,13 +76,16 @@ export const settingRules = {
 };
 
 const PARTNER = z.enum(["idea", "asked", "talking", "yes", "no"]);
+/** "YouTube", "yt" and "youtube" are one platform. Anything else ("Podcast") stays as it was written. */
+const platformOf = (s: string | null) => { const k = (s ?? "").toLowerCase().replace(/[^a-z]/g, ""), at: Record<string, string> = { youtube: "youtube", yt: "youtube", tiktok: "tiktok", instagram: "instagram", insta: "instagram", ig: "instagram", facebook: "facebook_page", facebookpage: "facebook_page", fb: "facebook_page", x: "x", twitter: "x" }; return at[k] ?? s; };
 export const partnerRules = {
-  "partner.save": action(z.object({ id: zId.optional(), name: zText(120).optional(), platform: zMaybe(30).optional(), link: zUrl.nullable().optional(), followers: z.number().int().min(0).nullable().optional(), idea: zMaybe(3000).optional(), state: PARTNER.optional(), who: z.string().max(60).nullable().optional() }).strict(), {}, (c, a) => {
-    const who = a.who === undefined ? undefined : a.who ? c.person(a.who) : null; c.touch("partners");
-    if (a.id) { const p = c.t.partners.get(a.id); if (!p) throw oops("gone", "That partner is gone."); const { id, ...rest } = a; for (const [k, v] of Object.entries({ ...rest, who, changedAt: c.now })) if (v !== undefined) c.db.run(`UPDATE partners SET ${k}=? WHERE id=?`, v as string | number | null, id); return c.t.partners.get(id)!; }
-    if (!a.name) throw oops("bad", "Give the partner a name.");
-    const was = c.t.partners.first("lower(name)=lower(?) AND archivedAt IS NULL", a.name); if (was) throw oops("clash", `${was.name} is already on the list.`);
-    const p = c.t.partners.insert({ id: newId("m"), name: a.name, platform: a.platform ?? null, link: a.link ?? null, followers: a.followers ?? null, idea: a.idea ?? null, state: a.state ?? "idea", who: who ?? null, by: c.who.personId, via: c.who.via, at: c.now, changedAt: c.now, archivedAt: null }); c.event("partner_added", { text: p.name }); return p;
+  /** Adds a creator or changes one. A link to their page is enough: it says the platform and the name. */
+  "partner.save": action(z.object({ id: zId.optional(), name: zText(120).optional(), platform: zMaybe(30).optional(), link: zUrl.nullable().optional(), followers: z.number().int().min(0).max(1e10).nullable().optional(), idea: zMaybe(3000).optional(), state: PARTNER.optional(), who: z.string().max(60).nullable().optional() }).strict(), {}, (c, a) => {
+    const who = a.who === undefined ? undefined : a.who ? c.person(a.who) : null, link = a.link ? cleanLink(a.link) : a.link, at = link ? makerFromLink(link) : null, platform = a.platform === undefined ? undefined : platformOf(a.platform), was = a.id ? c.t.partners.get(a.id) : null; if (a.id && !was) throw oops("gone", "That partner is gone.");
+    const name = a.name ?? (a.id ? undefined : at?.name); if (!a.id && !name) throw oops("bad", "Give the partner a name.");
+    const same = c.t.partners.where("archivedAt IS NULL AND id<>?", a.id ?? "").find((p) => (name && p.name.toLowerCase() === name.toLowerCase()) || (link && p.link && linkKey(p.link) === linkKey(link))); if (same) throw oops("clash", `${same.name} is already on the list.`); c.touch("partners");
+    if (was) return c.t.partners.patch(was.id, { name, platform, link, followers: a.followers, idea: a.idea, state: a.state, who, changedAt: c.now });
+    const p = c.t.partners.insert({ id: newId("m"), name: name!, platform: platform ?? at?.platform ?? null, link: link ?? null, followers: a.followers ?? null, idea: a.idea ?? null, state: a.state ?? "idea", who: who ?? null, by: c.who.personId, via: c.who.via, at: c.now, changedAt: c.now, archivedAt: null }); c.event("partner_added", { text: p.name }); return p;
   }),
   "partner.archive": action(z.object({ id: zId, on: z.boolean().default(true) }).strict(), { site: true }, (c, a) => { c.db.run("UPDATE partners SET archivedAt=? WHERE id=?", a.on ? c.now : null, a.id); c.touch("partners"); return { ok: true }; }),
   "partners.list": query(["partners"], z.object({ archived: z.boolean().optional() }).strict(), (c, a) => c.t.partners.where(`archivedAt IS ${a.archived ? "NOT " : ""}NULL ORDER BY name COLLATE NOCASE LIMIT 500`)),

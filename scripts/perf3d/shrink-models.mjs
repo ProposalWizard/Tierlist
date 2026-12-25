@@ -79,6 +79,8 @@ const POLICY = {
   // Motion capture (CMU) on both skeletons (tools/mocap3d/build.py), Settings → Look → Motion: Mocap.
   "star/anims3d/mocap.glb": ANIM,
   "star/anims3d/mocap-ual.glb": ANIM,
+  // Skill moves with the ball, hand-made (tools/skillmoves/build.py).
+  "star/anims3d/skills.glb": ANIM,
   // The ovation's hugs, dap-ups, pats and claps (tools/ovation3d/author_greetings.py).
   "star/ovation3d/greetings.glb": ANIM,
   // The human body (tools/human3d/build_human.py): float positions on purpose — the game

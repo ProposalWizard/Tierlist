@@ -137,8 +137,8 @@ if (isMain) {
   const same = (a: number[]) => a.every((v) => v === a[0]);
   ok(same(ks) && same(keeperKs) && same(goalKs), `one fixed scale in every chance: men ${ks[0]}x, keeper ${keeperKs[0]}x, goal ${goalKs[0]}x (option "${MATCH_SCALE_PICK}")`);
   const ev = fs.readFileSync(new URL("../../lib/star/style3d/engineView.ts", import.meta.url), "utf8");
-  const pm = ev.slice(ev.indexOf("const placeMatch2D"), ev.indexOf("const placeCamera"));
-  ok(pm.length > 0 && !/=\s*c\.k\b/.test(pm) && /fig: SIZE3D\.man/.test(pm), "the 2D-frame camera never takes a size from the camera solve (c.k); sizes are SIZE3D (size3d.ts)");
+  const pm = ev.slice(ev.indexOf("const placeCamera"), ev.indexOf("// ── touch:"));
+  ok(pm.length > 0 && !/=\s*c\.k\b/.test(pm) && /fig: SIZE3D\.man/.test(pm), "the match camera never takes a size from the camera solve (c.k); sizes are SIZE3D (size3d.ts)");
   if (MATCH_SCALE_PICK === "A") ok(keeperBar.length > 20 && Math.max(...keeperBar) < 0.85 && Math.min(...keeperBar) > 0.68, `the keeper's height on the 3D screen sits under the bar in every chance: ${(Math.min(...keeperBar)).toFixed(2)}–${(Math.max(...keeperBar)).toFixed(2)} of the bar's (real: 1.8 / 2.44 = 0.74; ${keeperBar.length} chances with a goal)`);
   ok(Math.max(...keeperBar) < 1, `the keeper never stands taller than the bar on the screen (max ${(Math.max(...keeperBar)).toFixed(2)})`);
   for (const [id, sc] of Object.entries(MATCH_SCALES)) ok(sc.man > 0 && sc.keeper > 0 && sc.goal > 0, `scale option ${id} is a set of fixed numbers`);
@@ -190,7 +190,7 @@ if (isMain) {
   {
     const OPEN_K = 1;
     const ev2 = fs.readFileSync(new URL("../../lib/star/style3d/engineView.ts", import.meta.url), "utf8");
-    ok(ev2.includes("m2.aimBall && (sp || zoom !== 0) ? keepDragRoom(c0, m2.aimBall, W, H) : c0") && ev2.includes("const OPEN_DEFAULT_K = 1;"), "the 3D view: open play at the default zoom is the 2D frame untouched; the drag room is kept on set pieces, corners and when pinched (engineView.ts)");
+    ok(ev2.includes("m2.aimBall && zoom !== 0 && !f.leadIn ? keepDragRoom(c0, m2.aimBall, W, H, S) : c0"), "the 3D view: the game camera keeps the drag room itself (tests/star/gameCam.mts); pinched in or out, keepDragRoom does (engineView.ts)");
     for (const [w, h] of [[372, 704], [390, 844]] as const) {
       const full = dragForFullPower(0) * 1.6 * w;
       let n2 = 0, before = 0, after = 0, worst = Infinity, skipped = 0;
@@ -271,8 +271,6 @@ if (isMain) {
   {
     ok(usesKindCam("cutback") && usesKindCam("tight_angle") && !usesKindCam("one_on_one") && !usesKindCam("corner"), "only cutbacks and tight angles get the 3D-only kind camera");
     ok(usesCornerCam("byline_cross") && usesCornerCam("corner") && !usesCornerCam("cutback"), "byline crosses take the corner's camera and glide");
-    const ev3 = fs.readFileSync(new URL("../../lib/star/style3d/engineView.ts", import.meta.url), "utf8");
-    ok(ev3.includes("solveKindCam(f.kind, fr2") && ev3.includes("usesKindCam(f.kind)"), "the 3D view uses the kind camera (engineView.ts)");
     const manPx = (cam: BcCamera, p: BcPoint) => leanedManShare(cam, W, H, p, 1.8, 0) * H;
     const ref: number[] = [];
     for (const c of cleanServed("one_on_one", 6)) ref.push(manPx(solveMatch2D(c.f), c.sc.ball));

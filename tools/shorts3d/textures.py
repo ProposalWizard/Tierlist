@@ -56,7 +56,7 @@ def bricks(name='bricks',c=(150,74,56),mo=(168,156,144),rows=16,cols=8,var=.16,o
 def wood():
     n=1024;y,x=np.mgrid[0:n,0:n];b=np.floor(x/128);v=.86+.1*np.sin((y/n*2*np.pi*3)+b*2.1+3*tile_noise(n,300,6))+.18*(tile_noise(n,6,7)-.5);e=(x%128<4);im=np.array((150,98,56))*(v*(.9+.2*((b*37%7)/7)))[...,None];im[e]*=.45;save('wood',im)
 def fog():
-    n=1024;a=.5*tile_noise(n,256,11)+.3*tile_noise(n,110,12)+.2*tile_noise(n,48,13);a=np.clip((a-.36)*2.4,0,1);y,x=np.mgrid[0:n,0:n]/n*2-1;e=np.clip(1-np.abs(y)**2.2,0,1)*np.clip(1-np.abs(x)**6,0,1);save('fogcard',np.dstack([np.full((n,n,3),255.),a*e*255]))
+    n=1024;a=.5*tile_noise(n,256,11)+.3*tile_noise(n,110,12)+.2*tile_noise(n,48,13);a=cv2.GaussianBlur(np.clip((a-.36)*2.4,0,1).astype(np.float32),(0,0),9);y,x=np.mgrid[0:n,0:n]/n*2-1;e=np.clip(1-np.abs(y)**2.2,0,1)*np.clip(1-np.abs(x)**6,0,1);save('fogcard',np.dstack([np.full((n,n,3),255.),a*e*255]))
 def ball(name='ball_classic',pent=(24,24,26),hexa=(244,244,242),seam=(120,120,120)):
     ph=(1+5**.5)/2;V=np.array([(0,s1,s2*ph) for s1 in(-1,1) for s2 in(-1,1)]+[(s1,s2*ph,0) for s1 in(-1,1) for s2 in(-1,1)]+[(s2*ph,0,s1) for s1 in(-1,1) for s2 in(-1,1)],np.float64);V/=np.linalg.norm(V,axis=1,keepdims=True)
     F=[]
@@ -71,10 +71,34 @@ def leather():
     h,w=1024,2048;y,x=np.mgrid[0:h,0:w];n=cv2.resize(tile_noise(1024,40,21),(w,h));c=np.array((146,84,40))*(.8+.4*n)[...,None];u=(x/w*8)%1;v=(y/h*6)%1;k=(np.floor(x/w*8)+np.floor(y/h*6))%2;s=np.where(k==0,np.minimum(abs((v*3)%1-.0),abs(1-(v*3)%1)),np.minimum(abs((u*3)%1),abs(1-(u*3)%1)));e=np.minimum(np.minimum(u,1-u),np.minimum(v,1-v));c[(s<.05)|(e<.018)]*=.42
     for i in range(7): yy=int(h*.43+i*22);cv2.line(c,(int(w*.5)-26,yy),(int(w*.5)+26,yy),(222,205,170),7)
     save('ball_1937',c)
+def moon():
+    """grey dust that tiles, a dust pitch with lines, a sky full of stars, a painted Earth"""
+    n=1024;v=.86+.16*tile_noise(n,340,31)+.10*tile_noise(n,90,32)+.10*(tile_noise(n,18,33)-.5)+.08*(tile_noise(n,5,34)-.5);im=np.array((168,168,174))*v[...,None];r=random.Random(5);k=np.zeros((n,n),np.float32);hi=np.zeros((n,n),np.float32)
+    for _ in range(150):
+        x,y,q=r.randrange(n),r.randrange(n),r.choice((3,4,5,7,10,16));
+        for ox in(-n,0,n):
+            for oy in(-n,0,n):
+                if -40<x+ox<n+40 and -40<y+oy<n+40: cv2.circle(k,(x+ox,y+oy),q,.34,-1,cv2.LINE_AA);cv2.ellipse(hi,(x+ox,y+oy),(q+1,q+1),0,20,200,.3,max(1,q//4),cv2.LINE_AA)
+    im=im*(1-cv2.GaussianBlur(k,(0,0),1.2))[...,None]*(1+cv2.GaussianBlur(hi,(0,0),.8))[...,None];save('moon',im)
+    pitch('pitch_moon',(150,150,156),(160,160,167));g=np.asarray(Image.open(O+'pitch_moon.png'),np.float32);h,w=g.shape[:2];q=cv2.resize(np.tile(v,(3,4)),(w,h))[...,None];r=random.Random(9);k=np.zeros((h,w),np.float32)
+    for _ in range(420):   # boot prints
+        x,y,a=r.randrange(w),r.randrange(h),r.uniform(0,360)
+        for j in range(r.randrange(4,12)): cv2.ellipse(k,(int(x+j*21*math.cos(math.radians(a))+(j%2)*7),int(y+j*21*math.sin(math.radians(a))-(j%2)*7)),(5,3),a,0,360,.22,-1,cv2.LINE_AA)
+    save('pitch_moon',g*q*(1-k)[...,None])
+    h,w=1024,2048;im=np.zeros((h,w,3),np.float32);r=random.Random(2)
+    for _ in range(1500): x,y=r.randrange(w),int(h*(math.acos(r.uniform(-1,1))/math.pi));c=r.choice(((255,255,255),(200,220,255),(255,236,205)));m=r.random()**3;cv2.circle(im,(x,min(h-1,y)),1 if m<.7 else 2,tuple(a*(.35+.65*m) for a in c),-1,cv2.LINE_AA)
+    save('stars',im+np.array((7,9,18)))
+    y,x=np.mgrid[0:h,0:w];la=(y/h-.5)*np.pi;P=np.stack([np.cos(la)*np.cos(x/w*2*np.pi),np.cos(la)*np.sin(x/w*2*np.pi),np.sin(la)],-1)
+    def ball_noise(f,sd):
+        g=np.random.default_rng(sd);t=np.zeros((h,w),np.float32)
+        for o in range(5):
+            for _ in range(7): d=g.normal(size=3);d/=np.linalg.norm(d);t+=np.sin((P@d)*f*2**o*(1+g.random()*.4)+g.random()*6.28)*.6**o
+        return t/np.abs(t).max()
+    L=ball_noise(3.2,8);C=ball_noise(5.,15);sea=np.array((28,96,190))*(1+.12*ball_noise(3,4))[...,None];land=np.where((ball_noise(6,3)>.12)[...,None],np.array((196,172,112)),np.array((70,150,78)));m=np.clip((L-.16)*26,0,1)[...,None];im=sea*(1-m)+land*m;ic=np.clip((np.abs(la)-1.22)*9,0,1)[...,None];im=im*(1-ic)+245*ic;c=np.clip((C-.20)*7,0,1)[...,None]*.92;save('earth',im*(1-c)+250*c)
 if __name__=='__main__':
     SK=[(236,196,160),(222,178,140),(205,158,118),(240,206,176)];SKM=SK+[(150,98,62),(104,66,42),(176,122,84)]
     grass();pitch();pitch('pitch_old',(74,112,52),(82,120,57),wear=.9);net()
     for i in range(3): crowd(f'crowd37_{i}',[(70,60,52),(52,56,64),(92,78,60),(44,42,46),(108,96,84),(60,68,60)],SK,hats=[(88,80,70),(60,58,60),(110,96,74),(74,64,52)],scarf=[(176,30,40),(230,226,214),(28,62,150)],seed=10+i)
     for nm,co in dict(red=[(200,24,36),(176,18,30),(230,228,226),(150,16,26),(214,40,48)],blue=[(26,62,160),(20,48,130),(236,236,238),(40,84,190)],yellow=[(244,212,50),(236,196,30),(34,120,60),(40,80,180),(250,226,90)],mixed=[(200,40,40),(40,80,170),(236,236,236),(50,50,56),(240,190,40),(50,130,80),(110,110,120)],sky=[(120,190,232),(150,206,240),(236,238,240),(60,90,140)],green=[(20,120,60),(16,96,48),(236,236,232),(240,200,40)]).items():
         for i in range(2): crowd(f'crowd_{nm}_{i}',co,SKM,arms=.28,seed=30+i)
-    bricks();bricks('tiles',(226,232,230),(170,178,176),8,8,.03,False,.05);bricks('bricks_dark',(92,60,52),(110,102,96));wood();fog();ball();leather();ball('ball_modern',(30,90,200),(246,246,246));print(len(os.listdir(O)),'surfaces')
+    bricks();bricks('tiles',(226,232,230),(170,178,176),8,8,.03,False,.05);bricks('bricks_dark',(92,60,52),(110,102,96));wood();fog();moon();ball();leather();ball('ball_modern',(30,90,200),(246,246,246));print(len(os.listdir(O)),'surfaces')

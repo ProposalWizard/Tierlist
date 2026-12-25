@@ -1,0 +1,53 @@
+/* "Saved", beside the heading of the part it belongs to */
+.saved { display: inline-flex; align-items: center; gap: 5px; font: 500 14px/1 var(--body); letter-spacing: 0; color: var(--good); margin-left: 12px; vertical-align: middle; }
+.saved svg { width: 16px; height: 16px; }
+
+.part { display: grid; gap: 16px; align-content: start; }
+.part > header { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; min-height: 44px; }
+.part > header h2 { font-size: 24px; }
+.part > header p { color: var(--dim); margin-top: 5px; max-width: 60ch; }
+.inner { gap: 10px; padding-top: 26px; }
+.inner > header { min-height: 0; }
+
+.news { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-start; }
+.news > div { flex: 1 1 230px; overflow-wrap: anywhere; }
+@media (min-width: 861px) { .news > :not(div) { margin-block: -6px; } }
+
+/* pick one of a few */
+.one { border: 0; margin: 0; padding: 0; }
+.one legend { padding: 0 0 4px; font-size: 14px; color: var(--dim); font-weight: 500; }
+.one label { display: flex; gap: 11px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.one label:last-child { border-bottom: 0; }
+.one label[aria-disabled] { cursor: default; color: var(--dim); }
+.one input { appearance: none; flex: none; width: 22px; height: 22px; margin: 1px 0 0; border: 1.5px solid var(--edge); border-radius: 50%; background: var(--raise); cursor: inherit; }
+.one input:checked { border: 7px solid var(--act); }
+.one input:focus-visible { border-radius: 50%; }
+.one label > svg { margin-top: 3px; }
+.one span { flex: 1; }
+.one b { font-weight: 600; }
+.one i { font-style: normal; color: var(--dim); margin-left: 8px; }
+.one small { display: block; color: var(--dim); margin-top: 2px; }
+
+/* less and more */
+.step { display: flex; align-items: center; min-height: 52px; border-bottom: 1px solid var(--line); }
+.step:last-child { border-bottom: 0; }
+.step > span { flex: 1; font-weight: 500; }
+.step button { width: 44px; height: 40px; border: 1px solid var(--edge); border-radius: var(--r); background: var(--raise); font-size: 20px; line-height: 1; text-align: center; }
+@media (hover: hover) { .step button:hover:not(:disabled) { background: var(--soft); border-color: var(--dim); } }
+.step button:disabled { color: var(--dim); border-color: var(--line); background: var(--soft); }
+.step output { width: 58px; text-align: center; font-weight: 600; }
+.step output i { font-style: normal; font-weight: 400; font-size: 14px; color: var(--dim); }
+
+/* a list you can drag */
+.sort > li { position: relative; background: var(--bg); }
+.sort[data-moving] { cursor: grabbing; user-select: none; }
+.sort[data-moving] > li:not([data-held]) { transition: transform 110ms; }
+.sort > li[data-held] { z-index: 2; background: var(--soft); border-radius: var(--r); box-shadow: 0 6px 20px var(--shade); }
+.grip { width: 40px; height: 44px; flex: none; display: grid; place-items: center; color: var(--dim); cursor: grab; touch-action: none; border-radius: var(--r); }
+.grip svg { width: 18px; height: 18px; }
+@media (hover: hover) { .grip:hover { background: var(--soft); color: var(--ink); } }
+.sort[data-moving] .grip { cursor: grabbing; }
+
+.add { display: flex; gap: 10px; align-items: flex-end; }
+.add > label { flex: 1; }
+.add:has([role="alert"]) { align-items: center; }

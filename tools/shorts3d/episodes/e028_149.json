@@ -1,0 +1,55 @@
+{
+ "code": "028",
+ "slug": "149",
+ "title": "One Hundred And Forty Nine Nil",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "149",
+  "NIL"
+ ],
+ "caption": "the other team's goal difference that season must be mad #football #owngoal #footballstories",
+ "lines": [
+  [
+   "l1",
+   "This team scored a hundred and forty-nine goals in one match. All in their own net."
+  ],
+  [
+   "l2",
+   "They were angry about a referee."
+  ],
+  [
+   "l3",
+   "So they kicked off, turned round, and scored."
+  ],
+  [
+   "l4",
+   "Then they did it again. And again."
+  ],
+  [
+   "l5",
+   "One every thirty-six seconds."
+  ],
+  [
+   "l6",
+   "The other team just stood there, and watched."
+  ],
+  [
+   "l7",
+   "The fans asked for their money back."
+  ],
+  [
+   "l8",
+   "And it's still the biggest score in the world."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "code": "019",
+ "slug": "tooearly",
+ "title": "He Celebrated Too Early",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "LOOK BEHIND",
+  "YOU"
+ ],
+ "caption": "never turn your back on a football #football #goalkeeper #penalty",
+ "lines": [
+  [
+   "l1",
+   "He saved the penalty. So he turned round to celebrate."
+  ],
+  [
+   "l2",
+   "But the ball was still spinning."
+  ],
+  [
+   "l3",
+   "It bounced once. It bounced twice. And it started to roll back."
+  ],
+  [
+   "l4",
+   "He was banging his chest at the crowd."
+  ],
+  [
+   "l5",
+   "Behind him, it rolled over the line."
+  ],
+  [
+   "l6",
+   "Then he saw the other team celebrating."
+  ],
+  [
+   "l7",
+   "And he looked round."
+  ],
+  [
+   "l8",
+   "It counted. And they lost the shoot-out by one."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

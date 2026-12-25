@@ -1,0 +1,23 @@
+import { afterEach, expect, test, vi } from "vitest";
+import { HANDLERS, nextJobAt, tick } from "./index";
+import { CALLS, Engine } from "./engine";
+import { world } from "../../tests/world";
+
+afterEach(() => { vi.unstubAllGlobals(); delete HANDLERS["test.calls"]; });
+const engine = (w: ReturnType<typeof world>) => new Engine({ HUB_SECRET: "x".repeat(32) } as never, w.db, w.out, () => undefined, {} as never);
+
+test("one run of the clock never makes more than 50 calls to other services, and nothing is left behind", async () => {
+  vi.stubGlobal("fetch", async () => new Response("ok")); const w = world(), e = engine(w), most: number[] = []; w.db.run("DELETE FROM jobs"); let done = 0;
+  HANDLERS["test.calls"] = async (x) => { for (let i = 0; i < 8; i++) { await x.fetch("https://example.com/"); await new Promise((r) => setTimeout(r, 0)); } done++; };
+  w.in((c) => { for (let i = 0; i < 40; i++) c.job("test.calls", String(i)); }); let runs = 0;
+  while ((nextJobAt(w.db) ?? Infinity) <= w.clock.now) { runs++; await tick(e); most.push(e.calls); expect(runs).toBeLessThan(20); }
+  expect(done).toBe(40); expect(Math.max(...most)).toBeLessThanOrEqual(CALLS); expect(runs).toBeGreaterThan(5);
+});
+test("a job that makes far too many is stopped before the call that Cloudflare would refuse", async () => {
+  let sent = 0; vi.stubGlobal("fetch", async () => { sent++; return new Response("ok"); }); vi.spyOn(console, "warn").mockImplementation(() => undefined); const w = world(), e = engine(w); w.db.run("DELETE FROM jobs");
+  HANDLERS["test.calls"] = async (x) => { for (let i = 0; i < 80; i++) await x.fetch("https://example.com/"); }; w.in((c) => c.job("test.calls", "one")); await tick(e); expect(sent).toBe(CALLS); expect(nextJobAt(w.db)).toBeGreaterThan(w.clock.now);
+});
+test("the clock knows its next job without reading them all", () => {
+  const w = world(); w.db.run("DELETE FROM jobs"); expect(nextJobAt(w.db)).toBe(null); w.in((c) => { c.job("daily", "b", w.clock.now + 5000); c.job("daily", "a", w.clock.now + 9000); }); expect(nextJobAt(w.db)).toBe(w.clock.now + 5000);
+  w.db.run("UPDATE jobs SET busyUntil=? WHERE key='b'", w.clock.now + 60_000); expect(nextJobAt(w.db)).toBe(w.clock.now + 9000); w.db.run("DELETE FROM jobs WHERE key='a'"); expect(nextJobAt(w.db)).toBe(w.clock.now + 60_000);
+});

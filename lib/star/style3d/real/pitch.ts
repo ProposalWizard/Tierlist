@@ -34,6 +34,8 @@ varying vec2 vH;
 uniform sampler2D tGCol, tGNrm, tGOrh;
 uniform vec3 uGrassA, uGrassB, uLine, uDirt;
 uniform float uWet, uL, uHW, uStripes, uLines, uBlades, uStripeK, uFrost, uSpec;
+uniform float uMip, uClose, uBump, uSoil;
+uniform vec2 uFade;
 float hh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hh(i), hh(i + vec2(1, 0)), f.x), mix(hh(i + vec2(0, 1)), hh(i + vec2(1, 1)), f.x), f.y); }
@@ -72,24 +74,28 @@ float gPaint = 0.0;
 float gStripe = 0.0;
 float gWear = 0.0;
 float gNear = 0.0;
+float gFar = 0.0;
 `;
 
 const FRAG_MAP = /* glsl */ `
 {
   vec2 P = vH;
   vec2 tuv = P / 1.55;
-  vec3 d1 = texture2D(tGCol, tuv).rgb * 2.0;
-  vec3 d2 = texture2D(tGCol, P / 4.7 + vec2(0.37, 0.11)).rgb * 2.0;
+  // uMip: the blades read a little softer than the screen could show (a grain of one pixel is television static)
+  vec3 d1 = texture2D(tGCol, tuv, uMip).rgb * 2.0;
+  vec3 d2 = texture2D(tGCol, P / 4.7 + vec2(0.37, 0.11), uMip).rgb * 2.0;
   vec3 det = mix(d1, d2, 0.38);
-  vec4 orh = texture2D(tGOrh, tuv);
+  vec4 orh = texture2D(tGOrh, tuv, uMip);
+  float foot = max(fwidth(P.x), fwidth(P.y));   // how many metres of grass one pixel covers
+  gFar = smoothstep(uFade.x, uFade.y, foot);
   // close to the camera (a metre of grass over many pixels): a third, finer layer of blades and their own
   // little shadows fades in; at broadcast distance it is gone (same picture, no shimmer)
-  gNear = 1.0 - smoothstep(0.004, 0.022, max(fwidth(P.x), fwidth(P.y)));
+  gNear = (1.0 - smoothstep(0.004, 0.022, foot)) * uClose;
   // (read every pixel, not in a branch: a texture read under an if loses its mip level on some phones)
   vec2 fuv = P / 0.43 + vec2(0.71, 0.29);
-  vec3 d3 = texture2D(tGCol, fuv).rgb * 2.0;
+  vec3 d3 = texture2D(tGCol, fuv, uMip).rgb * 2.0;
   det = mix(det, det * mix(vec3(1.0), d3, 0.55), gNear);
-  det *= mix(1.0, 0.72 + 0.4 * texture2D(tGOrh, fuv).r, gNear * 0.7);
+  det *= mix(1.0, 0.72 + 0.4 * texture2D(tGOrh, fuv, uMip).r, gNear * 0.7);
   // stripes down the pitch, and a faint cross-cut
   float band = floor(P.y / (uL / 18.0));
   gStripe = mod(band, 2.0);
@@ -121,13 +127,17 @@ const FRAG_MAP = /* glsl */ `
   wm += 0.3 * exp(-pow(q.x / 7.5, 2.0) - pow((q.y - 2.0) / 3.2, 2.0));
   wm += 0.18 * exp(-pow(P.x / 7.0, 2.0) - pow((P.y - uL * 0.5) / 5.0, 2.0));
   float wn = fbm3(P * 1.7);
-  gWear = clamp(wm * smoothstep(0.3, 0.75, wn + wm * 0.35), 0.0, 1.0) * inPitch;
+  // (uSoil: worn in broken patches with grass left between them, never one smooth disc)
+  gWear = clamp(wm * smoothstep(0.3, mix(0.75, 1.02, uSoil), wn + wm * mix(0.35, 0.22, uSoil)), 0.0, 1.0) * inPitch;
   // worn grass first goes thin and yellow, then to soil
   g = mix(g, g * vec3(1.15, 1.02, 0.62), smoothstep(0.0, 0.45, gWear) * 0.45);
   g = mix(g, uDirt, smoothstep(0.25, 1.0, gWear) * 0.8);
   // blade detail (the look's dial): the grass photo's own light and dark, stretched round its middle
   det = max(mix(vec3(dot(det, vec3(0.3333))), det, 1.0) + (det - vec3(1.0)) * (uBlades - 1.0), vec3(0.0));
-  vec3 col = g * mix(vec3(1.0), det, 0.85) * (0.82 + 0.18 * mix(1.0, orh.r, min(uBlades, 2.0)));
+  // far off (gFar) the blades run together into one even green; bare soil (uSoil) has no blades to begin with
+  float soil = smoothstep(0.25, 1.0, gWear) * uSoil;
+  det = mix(det, vec3(1.0), max(gFar, soil * 0.75));
+  vec3 col = g * mix(vec3(1.0), det, 0.85) * (0.82 + 0.18 * mix(1.0, mix(orh.r, 1.0, max(gFar, soil)), min(uBlades, 2.0)));
   // lines, painted into the grass
   float d = pitchD(P);
   float aa = max(fwidth(d), 0.004);
@@ -167,10 +177,10 @@ roughnessFactor = mix(roughnessFactor, roughnessFactor * 0.82, uWet);
 
 const FRAG_NORMAL = /* glsl */ `
 {
-  vec3 nT = texture2D(tGNrm, vH / 1.55).xyz * 2.0 - 1.0;
+  vec3 nT = texture2D(tGNrm, vH / 1.55, uMip).xyz * 2.0 - 1.0;
   // close up: the finer blades' bumps on top (they catch the light and shade one another)
-  nT.xy += (texture2D(tGNrm, vH / 0.43 + vec2(0.71, 0.29)).xy * 2.0 - 1.0) * gNear * 0.9;
-  nT.xy *= (0.75 + 0.35 * gNear) * (1.0 - gPaint * 0.6);
+  nT.xy += (texture2D(tGNrm, vH / 0.43 + vec2(0.71, 0.29), uMip).xy * 2.0 - 1.0) * gNear * 0.9;
+  nT.xy *= (0.75 + 0.35 * gNear) * (1.0 - gPaint * 0.6) * uBump * (1.0 - gFar);
 #ifdef H_FLAT
   nT = vec3(0.0, 0.0, 1.0);
 #endif
@@ -191,11 +201,26 @@ const FRAG_SPEC = /* glsl */ `
 }
 `;
 
+/** How fine and how rough the grass itself reads. TURF is the pitch as built. */
+export interface Turf {
+  /** How many mip levels softer the blades are read (0 = as sharp as the screen can show). */
+  mip: number;
+  /** The extra layer of fine blades right at the camera, 0..1. */
+  close: number;
+  /** The blades' bumps in the light, 1 = as built. */
+  bump: number;
+  /** Metres of grass a pixel covers where the blades start to run together, and where they are gone. */
+  fade: [number, number];
+  /** The bare soil of the goalmouth: its colour, and 1 = smooth soil without blades on it. */
+  dirt: string; soil: number;
+}
+export const TURF: Turf = { mip: 0, close: 1, bump: 1, fade: [1e3, 2e3], dirt: "#6b5a3a", soil: 0 };
+
 export interface RealPitch {
   mesh: any;
   material: any;
   /** blades/stripes: Look H's dials (lib/star/look/params.ts), 1 = as built. */
-  setLook(o: { grass: [string, string]; wet: number; blades?: number; stripes?: number; frost?: number }): void;
+  setLook(o: { grass: [string, string]; wet: number; blades?: number; stripes?: number; frost?: number; turf?: Turf }): void;
   dispose(): void;
 }
 
@@ -213,6 +238,8 @@ export function buildRealPitch(T: any, maps: GrassMaps, o: { w?: number; l?: num
     uStripes: { value: o.stripes === false ? 0 : 1 }, uLines: { value: o.lines === false ? 0 : 1 },
     uBlades: { value: 1 }, uStripeK: { value: 1 }, uFrost: { value: 0 },
     uSpec: { value: PITCH_SPEC },
+    uMip: { value: TURF.mip }, uClose: { value: TURF.close }, uBump: { value: TURF.bump }, uSoil: { value: TURF.soil },
+    uFade: { value: new T.Vector2(TURF.fade[0], TURF.fade[1]) },
   };
   const mat = new T.MeshStandardMaterial({ color: "#ffffff", roughness: 0.95, metalness: 0 });
   mat.onBeforeCompile = (sh: any) => {
@@ -227,7 +254,7 @@ export function buildRealPitch(T: any, maps: GrassMaps, o: { w?: number; l?: num
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n${FRAG_NORMAL}`)
       .replace("#include <lights_fragment_end>", FRAG_SPEC);
   };
-  mat.customProgramCacheKey = () => (o.flat ? "h-pitch-v2-flat" : "h-pitch-v2");
+  mat.customProgramCacheKey = () => (o.flat ? "h-pitch-v3-flat" : "h-pitch-v3");
   if (o.flat) mat.defines = { ...(mat.defines ?? {}), H_FLAT: "" };
   const mesh = new T.Mesh(new T.PlaneGeometry(w, l), mat);
   mesh.rotation.x = -Math.PI / 2;
@@ -242,6 +269,11 @@ export function buildRealPitch(T: any, maps: GrassMaps, o: { w?: number; l?: num
       if (lk.blades !== undefined) u.uBlades.value = lk.blades;
       if (lk.stripes !== undefined) u.uStripeK.value = lk.stripes;
       if (lk.frost !== undefined) u.uFrost.value = lk.frost;
+      if (lk.turf) {
+        const t = lk.turf;
+        u.uMip.value = t.mip; u.uClose.value = t.close; u.uBump.value = t.bump; u.uSoil.value = t.soil;
+        u.uFade.value.set(t.fade[0], t.fade[1]); u.uDirt.value.set(t.dirt);
+      }
     },
     dispose() { mesh.geometry.dispose(); mat.dispose(); },
   };

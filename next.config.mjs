@@ -18,7 +18,8 @@ try { writeAssetVersions(); } catch (e) { console.warn("asset versions not refre
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}), // lets two dev servers run side by side (NEXT_DIST_DIR=.next-xyz); inert when unset
-  env: { NEXT_PUBLIC_KIB_LATE_V: JSON.stringify(lateVersions) },
+  // NEXT_PUBLIC_KIB_TEST_BUILD: "1" only on a Vercel test build, so unfinished work can show there and never on the live site (lib/star/storyMode/flag.ts)
+  env: { NEXT_PUBLIC_KIB_LATE_V: JSON.stringify(lateVersions), NEXT_PUBLIC_KIB_TEST_BUILD: process.env.VERCEL_ENV === "preview" ? "1" : "" },
   // The type check runs as its own step in `npm run build`, just before
   // `next build` (package.json), so a type error still stops every deploy.
   // Next's built-in copy of the same check ran inside the build while the

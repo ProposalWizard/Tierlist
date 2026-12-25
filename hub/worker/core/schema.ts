@@ -80,5 +80,23 @@ CREATE TABLE rules (id TEXT PRIMARY KEY, data TEXT NOT NULL, by TEXT NOT NULL, a
 CREATE TABLE hooks (id TEXT PRIMARY KEY, name TEXT NOT NULL, url TEXT NOT NULL, kinds TEXT NOT NULL, format TEXT NOT NULL, sealed TEXT, isOn INTEGER NOT NULL DEFAULT 1, by TEXT NOT NULL, at INTEGER NOT NULL, lastAt INTEGER, lastState TEXT);
 CREATE TABLE jobs (id TEXT PRIMARY KEY, kind TEXT NOT NULL, key TEXT NOT NULL, runAt INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 0, data TEXT, busyUntil INTEGER);
 CREATE INDEX jobs_run ON jobs (runAt);
+CREATE INDEX jobs_busy ON jobs (busyUntil) WHERE busyUntil IS NOT NULL;
+
+-- review: which picture of a static a note is on, counted from 0
+ALTER TABLE notes ADD COLUMN page INTEGER;
+/* video lane: whose chat or bot wrote a page, for its history */
+ALTER TABLE docs ADD COLUMN changedLabel TEXT;
+ALTER TABLE docRevs ADD COLUMN label TEXT;
+/* swipe file: every link that leads to one example (short ones too), where a joined example went, when its link is next looked up (lookAt),
+   when that last happened, and the line in the activity log that still holds the hub's own guess at its title */
+CREATE TABLE swipeLinks (link TEXT PRIMARY KEY, swipeId TEXT NOT NULL) WITHOUT ROWID;
+CREATE INDEX swipes_post ON swipes (platform, externalId);
+CREATE INDEX videoSwipes_swipe ON videoSwipes (swipeId);
+ALTER TABLE swipes ADD COLUMN joinedTo TEXT;
+ALTER TABLE swipes ADD COLUMN lookAt INTEGER;
+ALTER TABLE swipes ADD COLUMN lookTries INTEGER;
+ALTER TABLE swipes ADD COLUMN lookedAt INTEGER;
+ALTER TABLE swipes ADD COLUMN titleGuess INTEGER;
+CREATE INDEX swipes_look ON swipes (lookAt) WHERE lookAt IS NOT NULL;
 `,
 ];
