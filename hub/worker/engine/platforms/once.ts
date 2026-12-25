@@ -12,7 +12,16 @@ import { Plain, type Going, type Step } from "../platform";
 
 /** A platform has to say for this long that something isn't out before the hub believes it. */
 export const SURE = 15 * 60_000;
-export interface Told { /** People were told to look, with these words. */ told?: string; /** And since then one of them said: once more. */ more?: boolean }
+export interface Told { /** People were told to look, with these words. */ told?: string; /** And since then one of them said: once more. */ more?: boolean; /** Since when the platform says, without a break, that it isn't out. */ denies?: number }
+/**
+ * For how long it has been saying so. That counts from when it began, not from when the hub asked: it may have worked on a video for an hour, and have put it out a
+ * minute ago. Whoever calls this reads the step again afterwards.
+ */
+export function denied(g: Going, asked: number): number { const s = g.step as Told; if (s.denies == null) g.save({ ...s, denies: g.now }); return g.now - Math.max(asked, (g.step as Told).denies!); }
+/** It is still at work on it, or it sees it again. */
+export function notDenied(g: Going): void { const { denies, ...s } = g.step as Told; if (denies != null) g.save(s); }
+/** What is out isn't what people have in the hub by now: they changed it after it was sent, because nobody could tell that it was out. */
+export const BEFORE = "It was out already, the way it was before the last change here.";
 
 /** Comes first when something was asked for. Has anyone pressed "Try again" since people were told to look? That is what takes it out of "checking". When the hub stopped before it could tell them, nobody has: then they hear it first. */
 export function sinceTold(g: Going): Step { const { told, ...s } = g.step as Told; if (told) { if (g.target.state === "checking") throw new Plain(told); g.save({ ...s, more: true }); } return g.step; }

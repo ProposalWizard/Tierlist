@@ -161,8 +161,10 @@ async function insist(e: Engine, j: Job, l: Loose, work: (login: Step, told: boo
   return go(now < l.goes - LAST && again > l.goes - LAST ? l.goes - LAST : again, told || loud);
 }
 export const postHold: Handler = (e, j) => alone(e, j.key, async () => {
-  const t = e.t.targets.get(j.key), p = t && e.t.posts.get(t.postId), a = t && e.t.accounts.get(t.accountId), ad = a && adapterOf(a); if (!t?.step || !p || !a || !ad?.hold || t.state === "done" || t.state === "cancelled") return;
-  let s = t.step; const goes = ad.goesAt?.(s) ?? null; if (goes == null) return;
+  const t = e.t.targets.get(j.key), p = t && e.t.posts.get(t.postId), a = t && e.t.accounts.get(t.accountId), ad = a && adapterOf(a); if (!t?.step || !p || !a || !ad || t.state === "done" || t.state === "cancelled") return;
+  // Asked for once, given up on, and then changed or moved without a new yes: it may be out all the same. Looking needs no yes, and without it nobody would ever hear how it ended.
+  if (p.state === "draft" && t.state !== "failed" && ad.maybeLive?.(t.step)) e.within((c) => { if (!c.count("SELECT count(*) n FROM jobs WHERE kind='post.step' AND key=?", t.id)) c.job("post.step", t.id); });
+  let s = t.step; const goes = ad.hold ? (ad.goesAt?.(s) ?? null) : null; if (goes == null) return;
   const save = (next: Step) => e.within((c) => { const x = c.t.targets.get(t.id); if (x && same(x.step, s)) { c.t.targets.patch(x.id, { step: next }); s = next; } });
   // There is a yes for exactly this time: then the timer is right, and the next step puts the right words on it. Unless that step just said it can't.
   if (t.state !== "failed" && j.data?.wrong !== printOf(s) && goes === p.at && (p.state === "approved" || p.state === "sending") && e.within((c) => yesStands(c, p))) return;

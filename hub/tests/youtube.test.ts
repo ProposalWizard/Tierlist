@@ -143,6 +143,13 @@ describe("when it isn't that easy", () => {
     e.fetch = async (url, init, sec) => { const now = s.w.clock.now, ask = init?.method ?? "GET"; if (now < from || now >= till || !/(?<!\/upload)\/youtube\/v3\/videos$/.test(new URL(url).pathname) || (ask !== "GET" && lists)) return real(url, init, sec); lies++; e.calls++; return ask === "GET" ? Response.json({ items: [] }) : Response.json({ error: { code: 404, errors: [{ domain: "youtube.video", reason: "videoNotFound" }] } }, { status: 404 }); };
     await s.to(AT + HOUR); expect(lies).toBeGreaterThan(0); once(AT)(p, what);
   });
+  it("YouTube is still working on it long after its time: it goes out after half an hour, and the cover follows. When that takes far too long, people hear what to do", async () => {
+    for (const [work, cover] of [[65 * MIN, true], [3 * HOUR, false]] as const) {
+      const a = await begin(); s.how.google = { processing: work }; s.w.clock.now = AT - 2 * MIN; const p = s.post({ accounts: [a] }); await s.to(AT + 50 * MIN); expect(s.went.length).toBe(1); expect(s.went[0]!.at).toBeLessThan(AT + 32 * MIN);
+      expect(p.t()).toMatchObject({ state: "checking", error: "It is out. Its cover follows as soon as YouTube is done with the video." }); await s.to(AT + 2 * HOUR); expect(p.t().state).toBe("done"); expect(s.went.length).toBe(1); expect(mine()[0]!.cover?.sha).toBe(cover ? p.cover!.sha : undefined);
+      expect(s.told()).toEqual([]); const out = s.told("post_out"); expect(out.length).toBe(1); if (cover) expect(out[0]!.text).not.toMatch(/cover/); else expect(out[0]!.text).toMatch(/It has no cover yet, because YouTube is still working on it\. Set the cover in YouTube Studio\.$/);
+    }
+  });
   it("YouTube is slow in every way: not in lists yet, slow to finish, slow to put it out", async () => { const a = await begin(), p = s.post({ accounts: [a] }); s.how.google = { hides: 5 * MIN, processing: 25 * MIN, laggy: 4 * MIN }; await s.to(AT + 10 * MIN); once(AT, 4 * MIN)(p, "slow"); expect(mine()[0]!.cover).toBeTruthy(); });
   it("YouTube never puts it out: the hub does it itself after five minutes, once", async () => { const a = await begin(), p = s.post({ accounts: [a] }); s.how.google = { laggy: 3 * HOUR }; await s.to(AT + 4 * HOUR); once(AT + 5 * MIN, MIN)(p, "never"); expect(s.went[0]!.by).toBe("change"); });
   it("a channel that may not set covers: it goes out without, and says so", async () => { const a = await begin(), p = s.post({ accounts: [a] }); s.how.google = { noCovers: true }; await s.to(AT + MIN); once(AT)(p, "no covers"); expect(s.told("post_out")[0]!.text).toMatch(/YouTube didn't take the cover: this channel may not set its own yet/); });
@@ -170,15 +177,17 @@ describe("when it isn't that easy", () => {
   });
 });
 
-/** Many days in the life of a post, each one different: people change their minds, requests go wrong, YouTube is slow. SWEEP=full does five hundred of them. */
-describe("anything at any moment", () => {
-  const days = FULL ? 500 : 30;
-  it(`${days} days with changes and trouble: never without a yes, never early, never twice`, async () => {
-    const size = PIECE.size; PIECE.size = 262_144; try { for (let seed = 1; seed <= days; seed++) await life(seed); } finally { PIECE.size = size; }
-  }, 900_000);
+/** Many days in the life of a post, each one different: people change their minds, requests go wrong, YouTube is slow. SWEEP=full does five hundred of them, DAYS=2000 that many, FROM=1000 the ones after the first thousand. */
+describe("anything at any moment: never without a yes, never early, never twice", () => {
+  const days = FULL ? Number(process.env.DAYS ?? 500) : 36, first = FULL ? Number(process.env.FROM ?? 0) : 0, each = FULL ? 50 : 18; for (let d = first; d < first + days; d += each) it(`days ${d + 1} to ${Math.min(d + each, first + days)}`, async () => {
+    const size = PIECE.size; PIECE.size = 262_144; try { for (let seed = d + 1; seed <= Math.min(d + each, first + days); seed++) await life(seed); } finally { PIECE.size = size; }
+  }, 300_000);
   async function life(seed: number) {
     let x = seed * 2654435761 % 2 ** 32; const rnd = () => { x = (Math.imul(x ^ (x >>> 15), 2246822519) + 0x9e3779b9) >>> 0; return ((x ^ (x >>> 13)) >>> 0) / 2 ** 32; }, one = <V>(...l: V[]) => l[Math.floor(rnd() * l.length)]!, upTo = (n: number) => Math.floor(rnd() * n), what: string[] = [`seed ${seed}`], note = () => what.join("\n");
-    const a = await begin(); s.how.google = { processing: one(12 * SEC, 12 * SEC, 5 * MIN, 40 * MIN), hides: one(0, 0, MIN), laggy: one(0, 0, MIN, 2 * MIN), noCovers: rnd() < 0.1 }; const p = s.post({ accounts: [a], file: { size: one(90_000, 700_000, 1_300_000) }, options: one<T.PostOptions>({}, {}, { ai: true }, { notify: false }, { playlist: "PLpretendShorts00000001" }) }); what.push(JSON.stringify(s.how.google));
+    const a = await begin(); s.how.google = { processing: one(12 * SEC, 12 * SEC, 5 * MIN, 40 * MIN), hides: one(0, 0, MIN), laggy: one(0, 0, MIN, 2 * MIN), noCovers: rnd() < 0.1 };
+    // Every third day YouTube denies for up to 14 minutes what is out: "private", "no such video" or "it is broken". Asked once more it says no.
+    const denies = seed % 3 === 0, of = <V>(l: V[], n: number) => l[Math.floor(seed / n) % l.length]!; if (denies) Object.assign(s.how.google, { denies: of([2, 5, 9, 14], 3) * MIN, wrong: of([undefined, "gone", "failed"], 12), again: of([undefined, "no", "gone"], 36) });
+    const p = s.post({ accounts: [a], file: { size: one(90_000, 700_000, 1_300_000) }, options: one<T.PostOptions>({}, {}, { ai: true }, { notify: false }, { playlist: "PLpretendShorts00000001" }) }); what.push(JSON.stringify(s.how.google));
     /** Which time had a yes, from when on. */ const yes: { from: number; at: number | null }[] = [], keep = () => { const q = p.get(); yes.push({ from: s.w.clock.now, at: q.state === "approved" || q.state === "sending" ? q.at : null }); what.push(`${new Date(s.w.clock.now).toISOString()} ${q.state} ${q.at && new Date(q.at).toISOString()}`); }; keep();
     const clock = (ms: number) => { const d = new Date(Math.ceil(ms / MIN) * MIN).toISOString(); return { day: d.slice(0, 10), time: d.slice(11, 16) }; };
     for (let i = 0, n = 2 + upTo(6); i < n; i++) {
@@ -193,6 +202,13 @@ describe("anything at any moment", () => {
     }
     await s.to(Math.max(s.w.clock.now, p.get().at ?? 0) + DAY); const q = p.get(), t = p.t(), out = s.went; what.push(`end: ${q.state} ${t.state} ${t.error}`, JSON.stringify(out), ...s.told().map((e) => e.text));
     expect(out.length, note()).toBeLessThanOrEqual(1); for (const w of out) { const had = [...yes].reverse().find((y) => y.from <= w.at)!; expect(had.at, note()).not.toBe(null); expect(w.at, note()).toBeGreaterThanOrEqual(had.at!); }
+    // Whatever it denied, and whatever people pressed meanwhile: what is out stays, and the hub knows it in the end. Only what was cancelled is made private again. People hear that, and otherwise only that they should look.
+    if (denies) {
+      const back = q.state === "cancelled"; for (const w of out) { expect(s.google.deleted.map((d: { id: string }) => d.id), note()).not.toContain(w.videoId); if (back) expect(s.google.videos[w.videoId].status.privacyStatus, note()).toBe("private"); } for (const e of s.told()) expect(e.text, note()).toMatch(back ? / so look on |The hub made it private again\.$/ : / so look on /);
+      // Nobody has to press anything: it also finds it when it reads the channel.
+      s.w.as(harry, "account.sync", { id: a.id }); await s.to(s.w.clock.now + 5 * MIN, true); if (out.length && !back) { expect(p.t(), note()).toMatchObject({ state: "done", externalId: out[0]!.videoId, error: null, step: null }); expect(s.w.in((c) => c.t.published.first("externalId=?", out[0]!.videoId)), note()).toMatchObject({ goneAt: null }); } if (q.state !== "draft" && !back) expect(out.length, note()).toBe(1);
+      expect(s.leaks(), note()).toEqual([]); expect(s.google.oops, note()).toEqual([]); return;
+    }
     if (q.state === "cancelled") { expect(out, note()).toEqual([]); expect(mine(), note()).toEqual([]); } else if (q.state === "draft") { expect(out, note()).toEqual([]); for (const v of mine()) expect(v.status, note()).toMatchObject({ privacyStatus: "private", publishAt: null }); }
     else { expect(q.state, note()).toBe("done"); expect(out.length, note()).toBe(1); expect(mine().length, note()).toBe(1); const v = mine()[0]!; expect(q.versionId, note()).toBe(p.ver.id); expect(v.sha, note()).toBe(shaOf(s.bucket.kept.get(s.w.in((c) => c.t.files.get(p.ver.files[0]!)!.key))!.bytes)); expect(v.snippet.description, note()).toBe(sentText("youtube", "short", t.words).text); expect(t, note()).toMatchObject({ externalId: v.id, step: null }); if (!s.how.google.noCovers) expect(v.cover?.sha, note()).toBe(p.cover!.sha); }
     expect(s.told(), note()).toEqual([]); expect(s.leaks(), note()).toEqual([]); expect(s.google.oops, note()).toEqual([]);
