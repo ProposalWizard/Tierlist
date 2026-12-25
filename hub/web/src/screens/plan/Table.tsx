@@ -4,7 +4,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { Link } from "wouter";
 import type { Stage } from "../../../../shared/lists";
 import type { VideoCard } from "../../../../shared/types";
-import { Button, Check, ChoicePick, copy, cx, IconButton, Input, KindMark, Menu, PersonPick, Pick, StageMark, StagePick, Thumb, Who, type MenuItem } from "../../kit";
+import { Button, Check, copy, cx, IconButton, Input, KindMark, Menu, PersonPick, Pick, StageMark, StagePick, Thumb, Who, type MenuItem } from "../../kit";
 import { usePeople, useSpace } from "../../lib/me";
 import { many } from "../../lib/words";
 import { CodeLine, DayWords, Dot, Month, Pop, useNew, usePress, WhenOf, type Edits } from "./bits";
@@ -32,10 +32,10 @@ export function useDraw(first: number, onDrawn: (n: number) => void): [number, (
 }
 /** Only the first `n` rows of all the groups together. */
 function cut(groups: readonly Part[], n: number): Part[] { const out: Part[] = []; for (const g of groups) { if (n <= 0) break; out.push(g.rows.length > n ? { ...g, rows: g.rows.slice(0, n) } : g); n -= g.rows.length; } return out; }
-/** How much fits: 2 is every column, 1 leaves out the hook, 0 the format too. */
+/** How much fits: 1 is every column, 0 leaves out the format. */
 function useRoom(box: RefObject<HTMLElement | null>): number {
-  const [room, setRoom] = useState(2);
-  useLayoutEffect(() => { const el = box.current!, f = () => { const w = el.clientWidth; setRoom(w >= 880 ? 2 : w >= 760 ? 1 : 0); }; f(); const o = new ResizeObserver(f); o.observe(el); return () => o.disconnect(); }, [box]);
+  const [room, setRoom] = useState(1);
+  useLayoutEffect(() => { const el = box.current!, f = () => setRoom(el.clientWidth >= 760 ? 1 : 0); f(); const o = new ResizeObserver(f); o.observe(el); return () => o.disconnect(); }, [box]);
   return room;
 }
 
@@ -43,7 +43,7 @@ function useRoom(box: RefObject<HTMLElement | null>): number {
 export const Older = ({ folded, unfolded, onFold }: Pick<ListProps, "folded" | "unfolded" | "onFold">) => (folded > 0 ? <Button text small onClick={() => onFold(true)}>Show {folded} older</Button> : unfolded > 0 ? <Button text small onClick={() => onFold(false)}>Hide the older ones</Button> : null);
 
 /* ------------------------------------------------ the table */
-const HEADS: { by: SortBy; name: string; room: number }[] = [{ by: "title", name: "Video", room: 0 }, { by: "stage", name: "Stage", room: 0 }, { by: "who", name: "Responsible", room: 0 }, { by: "kind", name: "Format", room: 1 }, { by: "hook", name: "Hook", room: 2 }, { by: "date", name: "Date", room: 0 }];
+const HEADS: { by: SortBy; name: string; room: number }[] = [{ by: "title", name: "Video", room: 0 }, { by: "stage", name: "Stage", room: 0 }, { by: "who", name: "Responsible", room: 0 }, { by: "kind", name: "Format", room: 1 }, { by: "date", name: "Date", room: 0 }];
 
 export function PlanTable({ rows, groups, edits, details, folded, unfolded, onFold, first, onDrawn, start, shows, moved, sort, onSort, group, onGroup, ticked, onTicked, onHold }: ListProps & {
   sort: string; onSort: (s: string) => void; group: string; onGroup: (g: string) => void; ticked: ReadonlySet<string>; onTicked: (s: ReadonlySet<string>) => void;
@@ -62,7 +62,7 @@ export function PlanTable({ rows, groups, edits, details, folded, unfolded, onFo
   return (
     <div ref={box} onPointerDownCapture={(e) => { shift.current = e.shiftKey; }} onKeyDownCapture={(e) => { shift.current = e.shiftKey; }}>
       <table className={css.table} aria-label="Videos">
-        <colgroup>{may.edit && <col style={{ width: 34 }} />}<col style={{ width: 74 }} /><col /><col style={{ width: 136 }} /><col style={{ width: 118 }} />{room > 0 && <col style={{ width: 84 }} />}{room > 1 && <col style={{ width: 116 }} />}<col style={{ width: 108 }} />{may.edit && <col style={{ width: 40 }} />}</colgroup>
+        <colgroup>{may.edit && <col style={{ width: 34 }} />}<col style={{ width: 74 }} /><col /><col style={{ width: 136 }} /><col style={{ width: 118 }} />{room > 0 && <col style={{ width: 84 }} />}<col style={{ width: 108 }} />{may.edit && <col style={{ width: 40 }} />}</colgroup>
         <thead>
           {picked.length > 0 ? <tr><th colSpan={wide} scope="col" className={css.bulk}><Bulk picked={picked} all={picked.length === rows.length} edits={edits} away={away} onAll={every} onNone={() => onTicked(new Set())} /></th></tr> : (
             <tr>
@@ -121,11 +121,10 @@ const TableRow = memo(function TableRow({ r, on, edit, room, edits, onTick, deta
     <tr className={cx(css.line, on && css.on, moved && css.moved)} data-id={v.id}>
       {edit && <td><Check checked={on} onChecked={(x) => onTick(v.id, x)} label={`Tick ${v.code} ${v.title}`} className={css.tick} /></td>}
       <td><Link href={href} tabIndex={-1} aria-hidden="true"><Thumb src={v.poster} title={v.title} kind={v.kind} words={false} className={css.pic} /></Link></td>
-      <td className={css.name}><CodeLine v={v} /><Link href={href} className={css.title}>{v.title}</Link></td>
+      <td className={css.name}><CodeLine v={v} about /><Link href={href} className={css.title}>{v.title}</Link></td>
       <td>{edit ? <span className={css.dotted}><Dot stage={v.stage} /><StagePick quiet aria-label={`Stage of ${v.code}`} value={v.stage} onValue={(stage) => stage && edits.set(v, { stage })} /></span> : <span className={css.dotted}><StageMark stage={v.stage} /></span>}</td>
       <td>{edit ? <span className={css.dotted}>{v.who && <Who id={v.who} bare />}<PersonPick quiet aria-label={`Responsible for ${v.code}`} value={v.who} onValue={(who) => edits.set(v, { who })} /></span> : <span className={css.dotted}><Who id={v.who} /></span>}</td>
       {room > 0 && <td><span className={css.dotted}><KindMark kind={v.kind} /></span></td>}
-      {room > 1 && <td className={cx(edit && css.hook)}>{edit ? <ChoicePick list="hook" quiet aria-label={`Hook of ${v.code}`} value={v.hook} onValue={(hook) => edits.set(v, { hook })} /> : v.hook ?? <span className="dim">No hook</span>}</td>}
       <td><WhenOf r={r} edits={edits} onOpen={onHold} /></td>
       {edit && <td><Menu end items={menuFor(v, handle, edits, details)} button={(p) => <IconButton small icon={Ellipsis} label={`More for ${v.code}`} {...p} />} /></td>}
     </tr>

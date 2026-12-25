@@ -14,7 +14,8 @@ import { approveVersion } from "./files";
 import { action, HUB, newId, oops, query, z, zClock, zDay, zId, zMaybe, zMoment, zText, zUrl, zWords, type Ctx } from "./kit";
 import { findVideo, label, pushStage, setStage, zKind } from "./videos";
 import { markOf, printOf } from "./print";
-import { askedAbout, elsewhere, goingThere, maybeThere, MOST, postViews, SHOWN, there, videoCards } from "./views";
+import { allCards } from "./cards";
+import { askedAbout, elsewhere, goingThere, maybeThere, MOST, postViews, SHOWN, there } from "./views";
 import { typedNumbers } from "./readings";
 import { firstWords, onlyDifferent, ownWords, saveOwn, wordsFor, zOptions } from "./words";
 
@@ -401,15 +402,17 @@ export const postRules = {
   /** What needs a person, and what is about to happen. */
   today: query(["posts", "videos", "notes", "accounts", "asks", "results", "numbers"], z.object({}).strict(), (c) => {
     const start = c.moment(c.today, "00:00"), end = start + 86_400_000 + 7_200_000, inDay = (ms: number | null) => ms != null && c.day(ms) === c.today;
-    const drafts = postViews(c, c.t.posts.where(`state='draft' AND ${SHOWN} ORDER BY coalesce(at, 9e15) LIMIT 60`)), live = postViews(c, c.t.posts.where("state IN ('approved','sending') ORDER BY at LIMIT 80")), bad = postViews(c, c.t.posts.where(`state IN ('failed','part') AND changedAt>? AND ${SHOWN} ORDER BY changedAt DESC LIMIT 20`, c.now - 7 * 86_400_000));
+    // Posts of a video that was put away wait for nobody. The cards know which those are.
+    const pick = allCards(c), away = new Set(pick.all.filter((v) => v.archivedAt).map((v) => v.id)), wait = c.t.posts.where("state='draft'").filter((p) => !away.has(p.videoId)).sort((x, y) => (x.at ?? 9e15) - (y.at ?? 9e15)), drafts = postViews(c, wait.slice(0, 60)), live = postViews(c, c.t.posts.where("state IN ('approved','sending') ORDER BY at LIMIT 80")), bad = postViews(c, c.t.posts.where(`state IN ('failed','part') AND changedAt>? AND ${SHOWN} ORDER BY changedAt DESC LIMIT 20`, c.now - 7 * 86_400_000));
     const out = c.t.published.where("at>=? AND at<? AND goneAt IS NULL ORDER BY at", start, end).filter((p) => inDay(p.at));
     const pract = new Set(c.t.accounts.where("platform='practice'").map((a) => a.id)), nothingToday = !out.some((p) => !pract.has(p.accountId)) && !live.some((p) => inDay(p.at) && p.targets.some((t) => t.account.platform !== "practice"));
+    const timed = new Set(wait.flatMap((p) => (p.at != null ? [p.videoId] : [])));
     return {
       needYes: drafts, failed: [...bad, ...live].filter((p) => p.targets.some((t) => t.state === "failed")), byHand: live.filter((p) => p.targets.some((t) => t.state === "hand")), next: live.filter((p) => p.at != null && p.at > c.now).slice(0, 20),
       // Also one that is booked or out already and then got another version: nobody would look at that one otherwise, and the old one goes out.
-      toReview: videoCards(c, [...c.t.videos.where("archivedAt IS NULL AND stage IN ('review','scheduled','posted') AND latestVersionId IS NOT NULL AND approvedVersionId IS NOT latestVersionId AND (stage<>'posted' OR (SELECT at FROM versions WHERE id=latestVersionId)>stageAt) ORDER BY changedAt DESC LIMIT 40")].sort(dueFirst)),
+      toReview: pick((v) => !v.archivedAt && ["review", "scheduled", "posted"].includes(v.stage) && !!v.latest && v.approvedVersionId !== v.latestVersionId && (v.stage !== "posted" || v.latest.at > v.stageAt), 40).sort(dueFirst),
       outToday: out.filter((p) => !pract.has(p.accountId)).length, nothingToday, /** What was meant for today while nothing is booked: nobody would hear otherwise that it is not going out. */
-      planned: nothingToday ? videoCards(c, c.t.videos.where("archivedAt IS NULL AND planDate=? AND stage<>'posted' AND id NOT IN (SELECT videoId FROM posts WHERE state='draft' AND at IS NOT NULL) ORDER BY coalesce(planTime,'99') LIMIT 20", c.today)) : [],
+      planned: nothingToday ? pick((v) => !v.archivedAt && v.planDate === c.today && v.stage !== "posted" && !timed.has(v.id)).sort(dueFirst).slice(0, 20) : [],
       /** 0.72 once 72% of the day's free allowance is gone. Null while there is plenty. */ allowance: spent(c),
       waitingForClaude: c.count("SELECT count(*) n FROM asks WHERE state IN ('waiting','taken')"), lost: c.t.accounts.where("state='lost' AND archivedAt IS NULL").map((a) => ({ id: a.id, name: a.name, note: a.stateNote })),
     };

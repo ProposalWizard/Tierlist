@@ -198,10 +198,10 @@ export function DayWords({ r, line }: { r: Row; /** On one line, for cards. */ l
 
 /* ------------------------------------------------ what state it is in */
 export const Dot = ({ stage }: { stage: Stage }) => <i className={css.dot} style={{ "--c": STAGE_COLOUR[stage] } as CSSProperties} aria-hidden />;
-/** "075  v3 to review  2 notes". On a phone the stage stands here too, and the notes go to the last line. */
-export function CodeLine({ v, stage }: { v: VideoCard; stage?: boolean }) {
+/** "075  v3 to review  2 notes". On a phone the stage stands here too, and the notes go to the last line. In the wide table there is room for what it is about: the series and the hook. */
+export function CodeLine({ v, stage, about }: { v: VideoCard; stage?: boolean; about?: boolean }) {
   const s = signOf(v);
-  return <span className={css.code}><b>{v.code}</b>{stage && <StageMark stage={v.stage} />}{s && <span className={s.tone && css[s.tone]}>{s.text}</span>}{!stage && v.openNotes > 0 && v.stage !== "posted" && <span>{many(v.openNotes, "note")}</span>}</span>;
+  return <span className={css.code}><b>{v.code}</b>{stage && <StageMark stage={v.stage} />}{about && v.series && <span>{v.series}</span>}{about && v.hook && <span>{v.hook}</span>}{s && <span className={s.tone && css[s.tone]}>{s.text}</span>}{!stage && v.openNotes > 0 && v.stage !== "posted" && <span>{many(v.openNotes, "note")}</span>}</span>;
 }
 
 /* ------------------------------------------------ everything about one video, to change in one place */

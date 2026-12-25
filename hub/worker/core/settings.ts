@@ -2,6 +2,7 @@
 import { EVENTS, FIRST_CHOICES, type ChoiceList } from "../../shared/lists";
 import { cleanLink, linkKey, makerFromLink } from "../../shared/link";
 import type * as T from "../../shared/types";
+import { allCards } from "./cards";
 import { action, newId, oops, query, z, zId, zMaybe, zText, zUrl, type Ctx } from "./kit";
 import { findVideo, label, useChoice } from "./videos";
 
@@ -36,8 +37,9 @@ export const settingRules = {
   }),
   /** Every word on the three lists and how many videos and examples use it, for the page where they are looked after. */
   "choices.list": query(["settings", "videos", "swipes"], z.object({}).strict(), (c) => {
-    const all = choicesOf(c), own = ownOrder(c), used = (list: ChoiceList) => new Map(c.db.all<{ v: string; n: number }>(`SELECT ${list} v, count(*) n FROM videos WHERE ${list} IS NOT NULL AND archivedAt IS NULL GROUP BY ${list}`).map((r) => [r.v, r.n])), saved = new Map(c.db.all<{ v: string; n: number }>("SELECT hook v, count(*) n FROM swipes WHERE hook IS NOT NULL AND archivedAt IS NULL GROUP BY hook").map((r) => [r.v, r.n]));
-    const one = (list: ChoiceList) => { const u = used(list); return { own: own.includes(list), rows: all[list].map((value) => ({ value, videos: u.get(value) ?? 0, examples: list === "hook" ? (saved.get(value) ?? 0) : 0 })) }; };
+    const all = choicesOf(c), own = ownOrder(c), count = (xs: (string | null)[]) => { const m = new Map<string, number>(); for (const x of xs) if (x) m.set(x, (m.get(x) ?? 0) + 1); return m; };
+    const vs = allCards(c).all.filter((v) => !v.archivedAt), saved = count(c.db.all<{ hook: string }>("SELECT hook FROM swipes WHERE hook IS NOT NULL AND archivedAt IS NULL").map((r) => r.hook));
+    const one = (list: ChoiceList) => { const u = count(vs.map((v) => v[list])); return { own: own.includes(list), rows: all[list].map((value) => ({ value, videos: u.get(value) ?? 0, examples: list === "hook" ? (saved.get(value) ?? 0) : 0 })) }; };
     return { hook: one("hook"), series: one("series"), audience: one("audience") } satisfies Record<ChoiceList, unknown>;
   }),
   "choice.remove": action(z.object({ list: zList, value: zText(60) }).strict(), { site: true }, (c, a) => { const n = c.count(`SELECT count(*) n FROM videos WHERE ${a.list}=? AND archivedAt IS NULL`, a.value), m = a.list === "hook" ? c.count("SELECT count(*) n FROM swipes WHERE hook=? AND archivedAt IS NULL", a.value) : 0; if (n + m) throw oops("no", `${[n && `${n} video${n === 1 ? "" : "s"}`, m && `${m} example${m === 1 ? "" : "s"}`].filter(Boolean).join(" and ")} use${n + m === 1 ? "s" : ""} "${a.value}". Rename it instead, or change those first.`); c.db.run("DELETE FROM lists WHERE kind=? AND value=?", a.list, a.value); c.touch("settings"); return choicesOf(c); }),

@@ -85,7 +85,7 @@ test("however often a video goes to one account, a post only remembers the newes
 });
 
 describe("a hub that stands one step before this one", () => {
-  const mine = MIGRATIONS.findIndex((m) => /posts ADD COLUMN again/.test(m)), names = (db: Db) => db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").map((t) => t.name);
+  const mine = MIGRATIONS.findIndex((m) => /posts ADD COLUMN again/.test(m)), /** Every table, but not the ready-made cards: after each step the hub makes those again by itself (worker/core/cards.ts). */ names = (db: Db) => db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'cards%' ORDER BY name").map((t) => t.name);
   /** The same content, in tables that were made without this step. */
   function before(full: Db): Db {
     const db = memoryDb(), later = MIGRATIONS.splice(mine); try { migrate(db); } finally { MIGRATIONS.push(...later); }
@@ -100,7 +100,7 @@ describe("a hub that stands one step before this one", () => {
     const over = send(v, [a], 2, true), first = send(u, [a], 3), next = send(u, [a], 4, true), plain = send(v, [b], 5), wait = w.as(harry, "post.prepare", { videoId: v, at: START + 6 * HOUR, accounts: [{ accountId: a }], repeatOk: true }).id;
     w.db.run(`${OLD} WHERE id=?`, first);
     const old = before(w.db), tables = names(old), was = all(old, tables); expect(was.posts![0]).not.toHaveProperty("again"); expect(was.posts!.filter((p) => p.repeatOk === 1)).toHaveLength(4); expect(was.posts!.length + was.targets!.length + was.jobs!.length).toBeGreaterThan(12);
-    migrate(old); migrate(old); expect(old.all("SELECT value FROM meta WHERE key='schema'")).toEqual([{ value: String(MIGRATIONS.length) }]); expect(all(old, tables)).toEqual({ ...was, posts: was.posts!.map((p) => ({ ...p, again: null })) });
+    migrate(old); migrate(old); expect(old.all("SELECT value FROM meta WHERE key='schema'")).toEqual([{ value: String(MIGRATIONS.length) }]); expect(all(old, tables)).toEqual({ ...was, posts: was.posts!.map((p) => ({ ...p, again: null })) }); expect(run(old, harry, w.out, "videos.list", {}).result).toEqual(w.as(harry, "videos.list", {}));
 
     const as = <N extends RuleName>(name: N, args: ArgsOf<N>) => run(old, harry, w.out, name, args).result, stops = (id: string) => as("post.get", { id }).problems.filter((p) => p.level === "stop").map((p) => p.text);
     const already = (id: string) => within(old, HUB, w.out, (c) => outThere(c, c.t.posts.get(id)!, c.t.targets.first("postId=?", id)!, "P")).result;

@@ -280,12 +280,18 @@ export function gained(days: DayStat[], fromDay: string | null, toDay: string): 
 
 export interface Totals {
   posts: number; videos: number; /** Views so far. null when no post has any. */ views: number | null; /** Posts without a number. */ blind: number; times: number | null; scored: number;
-  before: { posts: number; /** What the posts before had at the same point. null when it can't be read. */ views: number | null; growth: number | null } | null;
+  before: { posts: number; /** What the posts before had at the same point. null when it can't be read. */ views: number | null; /** What they stand at today. */ now: number | null; growth: number | null } | null;
 }
 export function totals(rows: ResultRow[], before: ResultRow[] | null, sc: Map<string, Score>, now: number, shift: number): Totals {
   const p = pile("", rows, sc), seen = rows.filter((r) => r.views != null).length; let was: Totals["before"] = null;
-  if (before) { const has = before.filter((r) => r.views != null), then = has.map((r) => viewsAt(r, now - shift)).filter((v) => v != null); was = { posts: before.length, views: has.length >= FEW && then.length >= 0.9 * has.length ? then.reduce((a, b) => a + b, 0) : null, growth: growth(rows, before)?.times ?? null }; }
+  if (before) { const has = before.filter((r) => r.views != null), then = has.map((r) => viewsAt(r, now - shift)).filter((v) => v != null); was = { posts: before.length, views: has.length >= FEW && then.length >= 0.9 * has.length ? then.reduce((a, b) => a + b, 0) : null, now: has.length ? has.reduce((a, r) => a + r.views!, 0) : null, growth: growth(rows, before)?.times ?? null }; }
   return { posts: rows.length, videos: new Set(rows.map((r) => r.videoId ?? r.id)).size, views: p.views, blind: rows.length - seen, times: p.times, scored: p.scored, before: was };
+}
+
+/** A video on five accounts is five posts and one video. Its views added up, the most first: what "our best short ever" means to a person. */
+export interface Seen { /** Its first post. */ row: ResultRow; views: number; /** How many accounts. */ on: number }
+export function mostViewed(rows: readonly ResultRow[]): Seen[] {
+  return [...groupBy(rows.filter((r) => r.views != null), (r) => r.videoId ?? r.id).values()].map((g) => ({ row: byDate(g)[0]!, views: g.reduce((s, r) => s + r.views!, 0), on: new Set(g.map((r) => r.accountId)).size })).sort((a, b) => b.views - a.views);
 }
 
 /** What we need to know about an account here. */
