@@ -26,7 +26,7 @@
 @media (hover: hover) { .card:hover, .row:hover, .line:hover { background: var(--soft2); } }
 .marks { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .card .marks { gap: 6px 4px; }
-.byhand { font-size: 14px; line-height: 1.3; color: var(--bad); }
+.byhand { font-size: 14px; line-height: 1.3; color: var(--dim); }
 .hand { position: relative; z-index: 1; justify-self: start; }
 .more { position: absolute; top: 4px; right: 4px; z-index: 1; }
 @media (hover: hover) { .card .more, .line .more { opacity: 0; } .card:hover .more, .line:hover .more, .more:focus-within, .more:has([aria-expanded="true"]) { opacity: 1; } }
