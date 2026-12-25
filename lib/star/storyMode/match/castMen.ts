@@ -17,7 +17,7 @@ const MUDDY = "#3a322b", CLEAN = "#141416";
 const GINGER = "#d06a34";
 
 /** The old navy: the same on the screen as in the scenes, about rgb(58, 68, 92). Measured, not guessed. */
-const PAINT: Record<string, { shirt: string; shorts: string } | undefined> = { feathers: { shirt: "#6c7690", shorts: "#525b6e" } };
+const PAINT: Record<string, { shirt: string; shorts: string } | undefined> = { feathers: { shirt: "#5e6881", shorts: "#485063" } };
 
 const SIDES = { city: KINGSMOOR, stanmere: STANMERE, dunmere: TARNWICK, ashcombe: ASHCOMBE, feathers: FEATHERS, redlion: RED_LION };
 
