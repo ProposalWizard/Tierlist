@@ -169,11 +169,12 @@ export function menuScene(c: MenuCareer | null | undefined, stars?: number): Men
 
 // ── The choices ────────────────────────────────────────────────────────────
 
-export type MenuItem = "continue" | "load" | "new" | "settings";
+export type MenuItem = "continue" | "story" | "load" | "new" | "settings";
 
 /** What each choice does in app/star-dev/page.tsx: one existing handler each. */
-export const MENU_ROUTE: Record<MenuItem, "close-title" | "load-sheet" | "new-career" | "settings"> = {
+export const MENU_ROUTE: Record<MenuItem, "close-title" | "story-mode" | "load-sheet" | "new-career" | "settings"> = {
   continue: "close-title",
+  story: "story-mode",
   load: "load-sheet",
   new: "new-career",
   settings: "settings",
@@ -182,16 +183,19 @@ export const MENU_ROUTE: Record<MenuItem, "close-title" | "load-sheet" | "new-ca
 /**
  * The big choices, top to bottom, and which one is the gold one. With a save: Continue (one tap into
  * the game), then Load, New career, Settings. No save (or signed out): no Continue, New career gold.
+ * Story ("Half Each", its own mode: Harry, 25 Dec 2026) is a line of its own right under the gold one.
  */
 export function menuItems(hasSave: boolean): { id: MenuItem; primary: boolean }[] {
   if (hasSave) return [
     { id: "continue", primary: true },
+    { id: "story", primary: false },
     { id: "load", primary: false },
     { id: "new", primary: false },
     { id: "settings", primary: false },
   ];
   return [
     { id: "new", primary: true },
+    { id: "story", primary: false },
     { id: "load", primary: false },
     { id: "settings", primary: false },
   ];

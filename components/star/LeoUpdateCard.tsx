@@ -2,10 +2,10 @@
 /**
  * Settings → Updates → "Leo's 26 Oct update" (admins only; the 24 Oct update plus the 25-26 Oct fixes and weather). One switch for
  * the whole update, then one per part (lib/star/leoUpdate.ts). Off = the game
- * exactly as before. Per device.
+ * as players have it. Parts made live (LEO_LIVE) are not listed. Per device.
  */
 import { useEffect, useState } from "react";
-import { LEO_FEATURES, GOAL_VIDEO_LOOKS, goalVideoLookChoice, keeperLookChoice, leoUpdateOn, setGoalVideoLookChoice, setKeeperLookChoice, setLeoFeature, setLeoUpdate, type LeoFeature } from "@/lib/star/leoUpdate";
+import { LEO_FEATURES, LEO_LIVE, GOAL_VIDEO_LOOKS, goalVideoLookChoice, keeperLookChoice, leoUpdateOn, setGoalVideoLookChoice, setKeeperLookChoice, setLeoFeature, setLeoUpdate, type LeoFeature } from "@/lib/star/leoUpdate";
 import { KEEPER_LOOKS } from "@/lib/star/keeperShow";
 import LiveChancesSettings from "./LiveChancesSettings";
 import { SetCard, SetHead, SetNote, SetToggle } from "./settingsKit";
@@ -20,6 +20,9 @@ const TEST_PAGES: [string, string][] = [
   ["/star-goals-gallery-dev", "Goals list"],
 ];
 
+/** Live parts are decided: they are in the game for everyone, with no switch here. */
+const PARTS = LEO_FEATURES.filter((f) => !LEO_LIVE.includes(f.id));
+
 export default function LeoUpdateCard({ glow }: { glow: string }) {
   const [, bump] = useState(0);
   useEffect(() => {
@@ -32,12 +35,12 @@ export default function LeoUpdateCard({ glow }: { glow: string }) {
   return (
     <SetCard tone={glow} data-leo-update>
       <SetHead>Leo&apos;s 26 Oct update</SetHead>
-      <SetNote>Admins only, this phone only. Off = the game exactly as before. Turn it on to try everything; each part has its own switch. Includes the 24 Oct parts plus 26 Oct: weather, smooth feed, no banner, celebration and end-of-season fixes.</SetNote>
+      <SetNote>Admins only, this phone only. These parts are not live yet. Off = the game as every player has it. Turn it on to try them all; each part has its own switch.</SetNote>
       <div className="mt-2">
-        <SetToggle label={on ? "On: the update is in your game" : "Off: the game as before"} on={on} onClick={() => setLeoUpdate(!on)} last={!on} />
-        {on && LEO_FEATURES.map((f, i) => (
+        <SetToggle label={on ? "On: the update is in your game" : "Off: the game as players have it"} on={on} onClick={() => setLeoUpdate(!on)} last={!on} />
+        {on && PARTS.map((f, i) => (
           <div key={f.id} data-leo-feature={f.id}>
-            <SetToggle label={f.label} on={partOn(f.id)} onClick={() => setLeoFeature(f.id, !partOn(f.id))} last={i === LEO_FEATURES.length - 1} />
+            <SetToggle label={f.label} on={partOn(f.id)} onClick={() => setLeoFeature(f.id, !partOn(f.id))} last={i === PARTS.length - 1} />
             <p className="-mt-1 mb-1 pl-1 text-[10.5px] font-semibold leading-snug text-white/70">{f.line}</p>
             {f.id === "keeperCatch" && partOn("keeperCatch") && (
               <div className="mb-2 flex flex-wrap gap-1.5 pl-1" data-keeper-look>

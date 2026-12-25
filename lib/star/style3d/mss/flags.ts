@@ -11,8 +11,6 @@ export interface MssFlags {
   trail: boolean;
   /** On a goal: glowing posts, a word on the net (by the kind of shot) and confetti. */
   goal: boolean;
-  /** On a strike at goal: a close-up cut, a camera that chases the ball, then a low camera behind the goal. */
-  shotCam: boolean;
   /** After your goal: the camera comes in on you for your celebration. */
   celebCam: boolean;
   /** The kick screen ("where do you strike it") shows the 3D pitch from the ball, looking down your aim, instead of a sky picture. */
@@ -25,21 +23,17 @@ export interface MssFlags {
   keeperFx: boolean;
   /** On the kick screen the man closing you down keeps coming, in slow motion. */
   pressSlow: boolean;
-  /** The aim camera turns left and right only, never up and down (as in Mini Soccer Star). */
-  yawOnly: boolean;
   /** Power as a number and a dotted fan at the aim. */
   aimHud: boolean;
   /** A boot hitting a ball: a thump, a short freeze, a shake and a visible spin. */
   impactFx: boolean;
-  /** The camera leans into a curl, and breathes a little while you aim. */
-  camLean: boolean;
   /** After a goal: a cut to the crowd as the celebration ends, and Man of the Match at the end. */
   celebFinish: boolean;
   /** Rain or snow in the 3D pitch. */
   weather: "clear" | "rain" | "snow";
 }
 
-export const MSS_OFF: MssFlags = { trail: false, goal: false, shotCam: false, celebCam: false, kickScreen: false, flightSlow: false, flightShape: false, keeperFx: false, pressSlow: false, yawOnly: false, aimHud: false, impactFx: false, camLean: false, celebFinish: false, weather: "clear" };
+export const MSS_OFF: MssFlags = { trail: false, goal: false, celebCam: false, kickScreen: false, flightSlow: false, flightShape: false, keeperFx: false, pressSlow: false, aimHud: false, impactFx: false, celebFinish: false, weather: "clear" };
 
 let flags: MssFlags = { ...MSS_OFF };
 
@@ -52,7 +46,7 @@ export function setMssFlags(f: Partial<MssFlags> | null): void {
 }
 
 /** Is any switch on? The 3D view builds nothing while this is false. */
-export const mssAny = (): boolean => flags.trail || flags.goal || flags.shotCam || flags.celebCam || flags.kickScreen || flags.flightSlow || flags.flightShape || flags.keeperFx || flags.pressSlow || flags.yawOnly || flags.aimHud || flags.impactFx || flags.camLean || flags.celebFinish || flags.weather !== "clear";
+export const mssAny = (): boolean => flags.trail || flags.goal || flags.celebCam || flags.kickScreen || flags.flightSlow || flags.flightShape || flags.keeperFx || flags.pressSlow || flags.aimHud || flags.impactFx || flags.celebFinish || flags.weather !== "clear";
 
 /**
  * The kick screen's ball is a real 3D model (set by ContactBall while it hides its own picture).

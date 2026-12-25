@@ -7,6 +7,7 @@ import fs from "fs"; import path from "path";
 import { useWar } from "../../ucl-imperialism/video/war.mjs";
 import { runPL } from "../war.mjs";
 import { RULE_LINE, useOpening } from "../../ucl-imperialism/video/opening.mjs";
+import { usePlan, onBeat } from "../../ucl-imperialism/video/plan.mjs";
 import { kits } from "../data/kits.mjs";
 const here = path.dirname(new URL(import.meta.url).pathname);
 const REC = "/home/user/Tierlist/.recordings";
@@ -14,6 +15,8 @@ export const LOCKED = process.env.PL_LOCKED === "1";
 const lockedSeed = () => +fs.readFileSync(path.join(here, "../locked-seed.txt"), "utf8").split("\n")[0];
 // the shared plan only builds wars from practice seeds (5000+); in locked mode the seed on the command line is ignored
 useWar(seed => runPL(LOCKED ? lockedSeed() : seed));
+// 25 Dec 2026: two facts a side for the match card (../data/facts.json; IMP_FACTS = another file, to try the card), and the time goes to the end of the war
+usePlan({ late: true, unit: "side", facts: process.env.IMP_FACTS || path.join(here, "../data/facts.json") });
 export const OUT = LOCKED ? path.join(REC, "pl-past-present/SPOILER-locked/video") : path.join(REC, "pl-past-present/video");
 
 // the opening Harry speaks (shape and checks: ucl-imperialism/video/opening.mjs). Names from ../data/squads.json.
@@ -68,8 +71,8 @@ function patchPlan(plan) {
       const a = clubs[ev.att], d = clubs[ev.def], past = a.era === "past" ? a : d, now = past === a ? d : a;
       const coaches = past.coach && now.coach ? (past.coach === now.coach ? ` ${surname(now.coach)} against himself.` : ` ${surname(past.coach)} v ${surname(now.coach)}.`) : "";
       out.push(s);
-      out.push({ game: s.game, phase: s.phase, music: s.music, kind: "rule", dur: 4.5, head: `${a.clubShort.toUpperCase()} CIVIL WAR`, body: `${past.short} v ${now.short}.${coaches} Then or now?`, label: `CIVIL WAR: ${past.short} v ${now.short}` });
-      if (!segs.some(x => x.game === s.game && x.kind === "call")) out.push({ game: s.game, phase: s.phase, music: s.music, kind: "call", speak: true, dur: 6, label: "YOUR CALL", cut: "trim to 4 s, or cut", prompt: `CIVIL WAR. ${a.clubShort}: then or now? Who wins this?` });
+      out.push({ game: s.game, phase: s.phase, music: s.music, kind: "rule", dur: onBeat({ ...s, kind: "rule", dur: 4.5 }), head: `${a.clubShort.toUpperCase()} CIVIL WAR`, body: `${past.short} v ${now.short}.${coaches} Then or now?`, label: `CIVIL WAR: ${past.short} v ${now.short}` });
+      if (!segs.some(x => x.game === s.game && x.kind === "call")) out.push({ game: s.game, phase: s.phase, music: s.music, kind: "call", speak: true, dur: onBeat({ ...s, kind: "call", dur: 6 }), label: "YOUR CALL", cut: "trim to 4 s, or cut", prompt: `CIVIL WAR. ${a.clubShort}: then or now? Who wins this?` });
       continue;
     }
     out.push(s);
@@ -98,6 +101,7 @@ export default {
   patchPlan,
   kits, dataDir: path.join(here, "../data"), movesWww: path.join(REC, "pl-past-present/moves-www"),
   stars: path.join(REC, "pl-past-present/video"),   // the opening's players: the same for every war, so never in the locked folder
+  score: true,   // PAST n · PRESENT n stays up over the winner too
   home: "home ground",   // the wildcard card: "One match to win their home ground back"
   // the opening lights up these pairs in turn: a club's Past and Present side by side
   hookPairs: [["Man United Past", "Man United Present"], ["Arsenal Past", "Arsenal Present"], ["Liverpool Past", "Liverpool Present"], ["Chelsea Past", "Chelsea Present"], ["Man City Past", "Man City Present"]],

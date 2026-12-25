@@ -40,6 +40,7 @@ import { filmPass } from "./cinema";
 import { blinkAt, wanderGaze } from "../style3d/toon/face";
 import { cutsceneCameraLook, type CutsceneCameraLook } from "./look";
 import { gripTo, heldPropOf, twoHandPlace, type HeldProp } from "./hold";
+import { PROP_GRIPS } from "../people/grip";
 
 export interface DirectorOptions {
   career?: CareerContext;
@@ -817,6 +818,9 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
           const a = cast.get(held!.actor)!.actor;
           if (held!.part) { pos = a.point(held!.part as any); q = new T.Quaternion(); a.bone("Spine02")?.getWorldQuaternion(q); }
           else {
+            // the hand closes on the thing's own size (people/grip.ts), as it settles in
+            const thing = p.hold ?? PROP_GRIPS[p.spec.kind];
+            if (thing && p.grip !== "pen") a.holding?.(held!.hand ?? "R", thing, smooth((t - held!.at) / Math.max(0.01, held!.dur)));
             const g = a.gripFrame(held!.hand ?? "R", p.grip === "pen" ? "pen" : "grip");
             const Y = g.axis.clone().normalize();
             const Zr = g.up.clone().sub(Y.clone().multiplyScalar(g.up.dot(Y))).normalize();

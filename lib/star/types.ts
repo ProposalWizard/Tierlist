@@ -204,6 +204,8 @@ export interface Contract {
   loyaltyBonus?: number;
   /** The price at which the club cannot say no. Cuts both ways. */
   releaseClause?: number;
+  /** The season you last signed a new deal here: your club talks money once a season (lib/star/renewal.ts). */
+  signedSeason?: number;
 }
 
 export interface SeasonStats {

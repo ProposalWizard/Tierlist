@@ -28,6 +28,7 @@
  */
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { bare, bubblePath, nameColour, placeBubble, readSeconds, splitPages, tightWidth, wrapLines, type BubbleSide, type HeadOnStage } from "./talkText";
+import { measurer } from "./measureText";
 import "./talkUi.css";
 
 export interface TalkLine { id: string; who: string; name: string; text: string; you?: boolean; how?: "say" | "shout" | "quiet" | "narration" | "phone" }
@@ -97,21 +98,6 @@ function useStill(): boolean {
     return () => m.removeEventListener("change", on);
   }, []);
   return r;
-}
-
-let ctx: CanvasRenderingContext2D | null = null;
-/** Width of a word in this font (measured once each). */
-function measurer(font: string): (s: string) => number {
-  const seen = new Map<string, number>();
-  return (s) => {
-    let w = seen.get(s);
-    if (w === undefined) {
-      ctx ??= document.createElement("canvas").getContext("2d");
-      if (ctx) { ctx.font = font; w = ctx.measureText(s).width; } else w = s.length * 8;
-      seen.set(s, w);
-    }
-    return w;
-  };
 }
 
 const typing = (t: EventTarget | null) => t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement;
