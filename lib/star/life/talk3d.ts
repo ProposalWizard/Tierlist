@@ -14,6 +14,7 @@
 import type { CareerState } from "../types";
 import type { CastMember, CareerContext, CutsceneScript, LocationId, MoodId, Role, Track, Vec3 } from "../cutscene/types";
 import { kitsOf } from "../kits";
+import { outfitOf, wornAt } from "../home3d/outfits";
 import { skinToneHex, resolveHairStyle, hairColourHex } from "../playerIdentity";
 import { personInfo, roleOf } from "./people";
 import { herCast, herLook } from "./women";
@@ -162,6 +163,19 @@ export interface Talk3D {
   /** A cut scene handed over to (withCutScene): it starts at `at`, in the same scene. */
   cut?: { at: number; duration: number; title: string };
   who: { id: string; role: Role; name: string };
+  /** Your own clothes (DirectorOptions.youWear), away from the football; undefined = the kit. */
+  wear?: unknown;
+}
+
+/** The places you are in your kit. Everywhere else a talk finds you in the clothes you picked in your wardrobe. */
+const IN_KIT = new Set<string>(["pitch", "tunnel", "dressing-room", "training-ground"]);
+function ownClothes(c: CareerState, location: LocationId): unknown {
+  if (IN_KIT.has(location)) return undefined;
+  return {
+    worn: wornAt({ ...c, outfit: { ...outfitOf(c), wear: "casual" } }, "garden"), kits: kitsOf(c.player.club, c.clubKits?.[c.player.club]), number: null,
+    skin: skinToneHex(c.player.skinTone), hair: hairColourHex(c.player.hairColour), hairStyle: resolveHairStyle(c.player.hairStyle),
+    cloth: true, outline: 0, castShadow: true,
+  };
 }
 
 /** The live talk for a script of ours, and the script with its tracks in it. */
@@ -236,7 +250,7 @@ export function talk3dIn(c: CareerState, personId: string, { location, mood }: {
     { id: "you", at: at.you, yaw: at.youYaw, room: spot.room ?? 0.6 },
     { id: O, at: at.him, yaw: at.himYaw, room: spot.room ?? 0.6, ...(boss ? { rest: "idle-boss", talk: ["talk-boss", "idle-talk"], jacket: true } : {}) },
   ];
-  return { script, career: careerContext(c), people, live: { side: at.side, seed: 7 }, opening: from ? Math.max(1.1, intro - 0.6) : 1.1, intro, who: { id: O, role, name: info?.short ?? "" } };
+  return { script, career: careerContext(c), wear: ownClothes(c, location), people, live: { side: at.side, seed: 7 }, opening: from ? Math.max(1.1, intro - 0.6) : 1.1, intro, who: { id: O, role, name: info?.short ?? "" } };
 }
 
 // ── THE HAND-OVER TO A CUT SCENE (Harry 28 Nov 2026: "when you get to certain points, the 3D scenes
@@ -315,5 +329,5 @@ function soloScript(c: CareerState, set: { location: LocationId; mood: MoodId },
   };
   // on a call he looks into the lens; you, alone, only stand there (the script does that)
   const people: RigPerson[] = mode === "solo" ? [{ id, eyesOn: cam.pos }] : [];
-  return { script, career: careerContext(c), people, live: { ownCamera: true, seed: 7 }, opening: 0.4, intro: 0, who: { id, role: mode === "solo" ? role : "you", name } };
+  return { script, career: careerContext(c), wear: ownClothes(c, set.location), people, live: { ownCamera: true, seed: 7 }, opening: 0.4, intro: 0, who: { id, role: mode === "solo" ? role : "you", name } };
 }

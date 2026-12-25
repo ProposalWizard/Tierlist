@@ -332,8 +332,8 @@ function talkPose(a: CutsceneActor, pose: PoseHold, w: number, c: PoseCtx): bool
     case "fold-arms": {
       // the right forearm over the left one, high on the chest, a hand round each upper arm
       const y = up("chest");
-      one("L", -0.115, y - 0.065, 0.2, [-0.9, 0.2, -0.38], [0.15, 0.1, -1], [0.75, -1, -0.05]); a.hand("L", "grip", w * 0.55);
-      one("R", -0.125, y + 0.045, 0.245, [-0.86, 0.26, -0.5], [0.2, 0, -1], [0.75, -1, -0.05]); a.hand("R", "grip", w * 0.7);
+      one("L", -0.06, y - 0.05, 0.19, [-0.9, 0.2, -0.38], [0.15, 0.1, -1], [0.75, -1, -0.05]); a.hand("L", "grip", w * 0.55);
+      one("R", -0.07, y + 0.04, 0.235, [-0.86, 0.26, -0.5], [0.2, 0, -1], [0.75, -1, -0.05]); a.hand("R", "grip", w * 0.7);
       return true;
     }
     case "hand-on-heart":

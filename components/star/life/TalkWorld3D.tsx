@@ -58,7 +58,7 @@ export default function TalkWorld3D({ talk, onFail, onReady, cutScene, onCutDone
         if (dead) return;
         const still = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
         const { live, script } = liveTalk(talk, { still });
-        const dir = await createDirector(el, script, { career: talk.career, camera: "old", light: "soft" });
+        const dir = await createDirector(el, script, { career: talk.career, camera: "old", light: "soft", youWear: talk.wear });
         if (dead) { dir.dispose(); return; }
         d = dir;
         let t = 0, last = performance.now(), parked = false, ended = false;
