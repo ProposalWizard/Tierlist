@@ -10,7 +10,7 @@ import { keep } from "../../lib/look";
 import { useMe, usePeople, useSpace } from "../../lib/me";
 import { PickExamples } from "../swipe/Example";
 import css from "./board.module.css";
-import { Desk, linkThing, SIZE, type Host } from "./desk";
+import { cardTall, Desk, linkThing, SIZE, type Host } from "./desk";
 import { takeFiles } from "./files";
 import { Over } from "./over";
 import { lay, STARTS } from "./starts";
@@ -41,7 +41,7 @@ export function Board({ boardId, videoId = null, head, full = false, onFull, cla
   const far = useRef<Host>(null!), desk = useMemo(() => new Desk(store, space.id, new Proxy({} as Host, { get: (_, k) => far.current[k as keyof Host] })), [store, space.id]), stale = useRef(0), files = useRef<HTMLInputElement>(null), [ask, setAsk] = useState<Ask | null>(null);
   const q = useNews(store), away = useSyncExternalStore(store.on("board"), () => !!store.board?.archivedAt), lost = useSyncExternalStore(store.onAny, () => store.lost) || q.error?.code === "gone", loaded = useSyncExternalStore(store.onAny, () => store.loaded);
   far.current = {
-    files: (f, at) => void takeFiles(desk, space.id, f, at), says: (t) => toast(t), name: people.name, open: go, escape: () => { if (full) onFull?.(false); },
+    files: (f, at, exact) => void takeFiles(desk, space.id, f, at, exact), says: (t) => toast(t), name: people.name, open: go, escape: () => { if (full) onFull?.(false); },
     link: (url) => ours(url) ?? linkThing(url, cleanLink),
     colour: { get: () => { const c = keep.get("note-colour"); return NOTE_COLOURS.includes(c as NoteColour) ? (c as NoteColour) : "yellow"; }, set: (c) => keep.set("note-colour", c) },
     stale: () => { if (!store.id || Date.now() - stale.current < 60_000) return; stale.current = Date.now(); void read(space.id, "board.get", { id: store.id }).then((n) => store.hear(n, true)).catch(() => {}); },
@@ -58,7 +58,7 @@ export function Board({ boardId, videoId = null, head, full = false, onFull, cla
       </section>
       <input ref={files} type="file" accept="image/*,video/*" multiple hidden onChange={(e) => { const f = [...(e.target.files ?? [])]; e.target.value = ""; if (f.length) void takeFiles(desk, space.id, f, null); }} />
       {ask === "example" && <Examples onClose={() => setAsk(null)} />}
-      {ask === "ours" && <PickVideo not={videoId} onClose={() => setAsk(null)} onPick={(v) => { setAsk(null); desk.addThing("video", v.kind === "long" ? SIZE.wide : SIZE.tall, 300, { videoId: v.id }); }} />}
+      {ask === "ours" && <PickVideo not={videoId} onClose={() => setAsk(null)} onPick={(v) => { setAsk(null); const w = v.kind === "long" ? SIZE.wide : SIZE.tall; desk.addThing("video", w, cardTall(w, v.kind === "long" ? 16 / 9 : v.kind === "static" ? 1 : 9 / 16), { videoId: v.id }); }} />}
       {ask === "link" && <AskLink onClose={() => setAsk(null)} onAdd={(u) => { setAsk(null); desk.addLinks([u], null); }} />}
       <Showing /><RightClick onAsk={setAsk} />
     </DeskProvider>
@@ -70,7 +70,7 @@ function ours(url: string): ReturnType<Host["link"]> | null {
 }
 function Examples({ onClose }: { onClose: () => void }) {
   const desk = useDesk(), { store } = desk; useSyncExternalStore(store.onAny, store.stampAny); const on = new Map([...store.shown.values()].filter((t) => typeof t.data.swipeId === "string").map((t) => [t.data.swipeId as string, t.id]));
-  return <PickExamples picked={[...on.keys()]} onClose={onClose} onPick={(id, yes) => { const was = on.get(id); if (yes && !was) desk.addThing("video", SIZE.tall, 420, { swipeId: id }); else if (!yes && was) store.act(() => store.drop([was])); }} />;
+  return <PickExamples picked={[...on.keys()]} onClose={onClose} onPick={(id, yes) => { const was = on.get(id); if (yes && !was) desk.addThing("video", SIZE.tall, cardTall(SIZE.tall, 9 / 16), { swipeId: id }); else if (!yes && was) store.act(() => store.drop([was])); }} />;
 }
 /** The menu of the right mouse button, at the mouse. */
 function RightClick({ onAsk }: { onAsk: (w: Ask) => void }) { const desk = useDesk(), at = useSyncExternalStore(desk.on, () => desk.menu); return at ? <Popped key={`${at.x} ${at.y}`} at={at} onAsk={onAsk} /> : null; }

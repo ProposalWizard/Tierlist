@@ -2,13 +2,13 @@
 import { KINDS, PLATFORM } from "../../shared/lists";
 import { idFromLink } from "../../shared/link";
 import { sureVideo } from "../../shared/match";
-import { AGES, DIMS, LENGTHS, only, scores, spanOf, usualCurve, type Acc, type Look, type ResultRow } from "../../shared/results";
+import { AGES, DIMS, LENGTHS, scores, spanOf, usualCurve, type Acc, type Look, type ResultRow } from "../../shared/results";
 import { read, summary, type Given } from "../../shared/reading";
 import type * as T from "../../shared/types";
 import { action, newId, oops, query, z, zDay, zId, zText, type Ctx } from "./kit";
 import { NO_AGES, NO_NUMBERS } from "./posts";
 import { fillAges, keepReading, readingsOf, typedNumbers } from "./readings";
-import { each, postViews, videoCards } from "./views";
+import { each, posterOf, postViews, urlOf, videoCards } from "./views";
 import { addDays } from "../../shared/time";
 import { choicesOf } from "./settings";
 import { tidyTags } from "../../shared/words";
@@ -102,6 +102,11 @@ export const resultRules = {
 
   /** Everything the Results screen needs in one go. All filters then work at once, without asking the server again. Far too big for a chat: that is what `results.read` is for. */
   "results.data": query(["results", "accounts", "videos", "settings"], z.object({}).strict(), (c) => ({ ...givenOf(c), reads: c.t.reads.where("1=1 ORDER BY at DESC LIMIT 40") }), { site: true }),
+  /** The pictures of the videos on screen: the cover, or the newest version's own. */
+  "results.pictures": query(["videos"], z.object({ ids: z.array(zId).max(200) }).strict(), (c, a) => {
+    const vs = [...c.t.videos.many(a.ids).values()], versions = c.t.versions.many(vs.map((v) => v.latestVersionId)), pics = c.t.files.many([...vs.map((v) => v.coverId), ...[...versions.values()].flatMap((v) => [v.posterId, v.files[0]])]);
+    return Object.fromEntries(vs.flatMap((v) => { const url = urlOf(c, pics.get(v.coverId ?? "")) ?? posterOf(c, versions.get(v.latestVersionId ?? ""), pics); return url ? [[v.id, url]] : []; })) as Record<string, string>;
+  }, { site: true }),
   /**
    * What works, in under 6,000 letters, for any Claude or bot: the finding, what to keep and rethink, what was never tried, the grid, the accounts, the best and
    * weakest posts, the gaps and what is missing. The same filters as the page, and the same words. Without filters: everything, the last 28 days.

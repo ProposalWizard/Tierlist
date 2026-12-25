@@ -56,7 +56,7 @@ function Done({ saved }: { saved: Saved }) {
   return (
     <main className={css.page}>
       <div className={css.box}>
-        <h1 className={css.done} role="status"><CircleCheck aria-hidden />{saved.wasAway ? "It's back in the swipe file" : saved.already ? "You already had this one" : "Saved"}</h1>
+        <div role="status"><h1 className={css.done}><CircleCheck aria-hidden />{saved.wasAway ? "It's back in the swipe file" : saved.already ? "You already had this one" : "Saved"}</h1></div>
         <What s={s} under={looking ? "Getting its title and picture…" : s.author ?? nameFor(s.url ?? "")} />
         {!looking && s.stateNote && <Notice>{s.stateNote}</Notice>}
         {/* A page may only close itself when an app or a button opened it. */}

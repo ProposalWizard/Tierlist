@@ -29,9 +29,11 @@ export interface Going {
   at: number; now: number;
   /** More than three hours late. Look whether it went out, but don't send it any more. */
   late: boolean;
+  /** A person's yes covers exactly this. False only when it may be out already and the yes is gone: then look, and change nothing. */
+  yes: boolean;
   /** Writes down where we are, at once. Always before a request that makes something. */
   save(step: Step, state?: TargetState): void;
-  /** What was made with this step is no use any more (another file, another cover): a job of its own clears it off the platform. Start again with an empty step. */
+  /** What was made is no use any more (another file, say): a job of its own clears it off the platform, and from here on `g.step` is empty. Only for something that is not live and can't go live by itself any more. */
   leave(step: Step): void;
 }
 export type Next =
@@ -64,6 +66,8 @@ export interface Adapter {
   /** Shorter wait between readings for young posts. Default one hour. */
   every?: number;
 }
+/** What people read when nobody is waiting for the post any more. */
+export const LATE_WORDS = "It was more than 3 hours late, so it was not sent. Pick a new time.";
 /** Thrown by a platform file when the login has stopped working. */
 export class Lost extends Error { constructor(message = "The sign-in has run out. Connect it again on Accounts.") { super(message); this.name = "Lost"; } }
 /** Thrown for anything a person should read as it is. `again`: not before this time. */

@@ -1,5 +1,93 @@
-/** Everything about one live post: its numbers, how it grew, how it did against the normal for its account. */
-import { Button, Dialog } from "../../kit";
-export function PostNumbers({ onClose }: { /** The id of the published post. */ id: string; onClose: () => void }) {
-  return <Dialog title="How it did" onClose={onClose} wide foot={<Button onClick={onClose}>Close</Button>}><p>Being built.</p></Dialog>;
+/** One post and everything known about it: its views against a usual post here, all its numbers, where viewers left, where they came from, and the same video elsewhere. Other pages open it too. */
+import { Reply } from "lucide-react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Link } from "wouter";
+import { KIND_NAMES, PLATFORM } from "../../../../shared/lists";
+import { listOf, NUMBER_NAMES, whyNone } from "../../../../shared/reading";
+import { AGES, biggestDrop, pct, rate, readLeft, readParts, rising, timesShort, timesWord } from "../../../../shared/results";
+import { clip } from "../../../../shared/time";
+import type { Numbers } from "../../../../shared/types";
+import { Answer, Button, ButtonLink, Dialog, Notice, Seg } from "../../kit";
+import { useQ, type ResultOf } from "../../lib/hub";
+import { useSpace, useWhen } from "../../lib/me";
+import { full, many } from "../../lib/words";
+import { AccountName, Dash, Pic, Times } from "./bits";
+import { Bars, Climb, Watching } from "./charts";
+import { countrySays, fromSays, whoSays } from "./names";
+import { usePictures } from "./look";
+import css from "./results.module.css";
+import { MatchOne } from "./Tidy";
+import { TypeOne } from "./Type";
+
+const DAY = 86_400_000;
+type One = ResultOf<"published.get">;
+const web = (s: string | null | undefined) => (s && /^https?:\/\//i.test(s) ? s : null);
+
+export function PostNumbers({ id, onClose }: { /** The id of the published post. */ id: string; onClose: () => void }) {
+  const [at, setAt] = useState(id), q = useQ("published.get", { id: at }, { keep: true }), { may } = useSpace(), [job, setJob] = useState<"" | "type" | "match">(""); useEffect(() => setAt(id), [id]);
+  const d = q.data, link = web(d?.post.link), hand = d?.account.how === "hand" && !d.post.goneAt && may.edit;
+  return (
+    <Dialog title="How it did" wide onClose={onClose} foot={d && !q.error && (link || d.video) ? <>{d.video && <Link href={`/video/${d.video.id}`} className={css.flink} onClick={onClose}>Open the video</Link>}{link && <ButtonLink href={link}>See it on {PLATFORM[d.account.platform]?.name ?? "the site"}</ButtonLink>}</> : undefined}>
+      <Answer of={q.error ? { ...q, data: undefined } : q} lines={7}>{(x) => <Body key={x.post.id} d={x} onSwitch={setAt} bar={(hand || (may.edit && !x.post.videoId && !x.post.alone)) && <div className="row">{hand && job !== "type" && <Button small go={x.post.views == null} onClick={() => setJob("type")}>{x.post.views == null ? "Type in its numbers" : "Type in new numbers"}</Button>}{may.edit && !x.post.videoId && !x.post.alone && <Button small onClick={() => setJob("match")}>Which video is this?</Button>}</div>}>{job === "type" && <TypeOne post={x.post} onDone={() => setJob("")} />}</Body>}</Answer>
+      {job === "match" && d && <MatchOne post={d.post} onClose={() => setJob("")} />}
+    </Dialog>
+  );
+}
+
+function Body({ d, onSwitch, bar, children }: { d: One; onSwitch: (id: string) => void; bar?: ReactNode; children?: ReactNode }) {
+  const { post: p, account: a, score, usual } = d, when = useWhen(), pictures = usePictures([p.videoId]), age = (Date.now() - p.at) / DAY, title = d.video?.title ?? p.title;
+  const mine = useMemo(() => { const r = rising(d.snaps).map((s) => ({ day: Math.max(0, (s.at - p.at) / DAY), views: s.views! })), last = r.at(-1); if (p.views != null && p.numbersAt != null) { const day = (p.numbersAt - p.at) / DAY; if (!last || (day > last.day + 0.02 && p.views >= last.views)) r.push({ day, views: p.views }); } return r; }, [d]);
+  const early = mine.some((m) => m.day <= 28.5), long = mine.some((m) => m.day > 28.5), [whole, setWhole] = useState(!early), to = whole && long ? Math.ceil(Math.max(...mine.map((m) => m.day))) : ([3, 7, 14, 28].find((x) => age <= x) ?? 28);
+  const kind = <>{KIND_NAMES[p.kind]}{p.seconds ? `, ${clip(p.seconds)}` : ""}</>;
+  return (
+    <>
+      <div className={css.one}><Pic r={{ videoId: p.videoId, thumb: web(p.thumb), title, kind: p.kind }} pictures={pictures} className={css.big} />
+        <div className="stack"><h3>{title}</h3><p className={css.meta}><AccountName a={a} /><span>{when.at(p.at)}</span><span>{kind}</span></p>
+          <p className={css.verdict}><Times of={score} big /><span><b>{score?.times == null ? "Too early to say" : cap(timesWord(score.times))}</b><small>{score?.why ?? "No numbers yet"}</small></span></p>{bar}</div></div>
+      {p.goneAt && <Notice tone="warn">This post was taken down. These are its last numbers.</Notice>}
+      {children}
+      {mine.length > 0 ? <section><div className={css.h}><h3>{full(p.views)} views{p.numbersAt ? <small className={css.aside1}>read {when.ago(p.numbersAt)}</small> : null}</h3>{early && long && <Seg label="Days to show" value={whole ? "all" : "28"} onValue={(v) => setWhole(v === "all")} options={[{ value: "28", label: "First 28 days" }, { value: "all", label: "All" }]} />}</div>
+        <Climb mine={mine} usual={usual} to={to} /><p className={css.key}><i className={css.kmine} /><span>This post</span>{usual.length > 0 && <><i className={css.kusual} /><span>A usual {p.kind === "static" ? "static" : p.kind} here</span><i className={css.kband} /><span>Half of them land in here</span></>}</p><Ages d={d} age={age} /></section>
+        : <p className="dim">{a.how === "hand" ? "Its numbers are typed in by hand, and nobody has yet." : a.state === "ok" ? "No numbers yet. They are read a few times a day." : "No numbers: this account isn't connected."}</p>}
+      <All d={d} /><Left d={d} /><From d={d} /><Same d={d} onSwitch={onSwitch} /><Comments d={d} />
+    </>
+  );
+}
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** The fair comparison, written out: this post and the usual one at the same ages. */
+function Ages({ d: { post: p, usual, score }, age }: { d: One; age: number }) {
+  const cols = [...AGES].reverse().filter((a) => age >= a); if (!cols.length) return <p className="dim s">The first fair comparison comes 24 hours after it went out.</p>;
+  const at = (a: number) => p[`v${a}` as "v1"], mid = (a: number) => (score?.age === a ? score.normal : usual.find((u) => u.age === a)?.mid ?? null), cell = (n: number | null, why: string) => (n == null ? <Dash why={why} /> : full(n));
+  return <div className={css.scroll}><table className={css.ages}><thead><tr><td />{cols.map((a) => <th key={a} scope="col">{a === 1 ? "24 hours" : `${a} days`}</th>)}</tr></thead><tbody><tr><th scope="row">This post</th>{cols.map((a) => <td key={a}>{cell(at(a), "Nobody read it at that age")}</td>)}</tr><tr><th scope="row">Usual here</th>{cols.map((a) => <td key={a}>{cell(mid(a), "It takes 5 other posts read at that age")}</td>)}</tr><tr><th scope="row">Times normal</th>{cols.map((a) => { const v = at(a), m = mid(a); return <td key={a}>{v == null || !m ? <Dash why="Needs both numbers" /> : timesShort(v / m)}</td>; })}</tr></tbody></table></div>;
+}
+
+const LIST: (keyof Numbers)[] = ["likes", "comments", "shares", "saves", "follows", "reach", "avgPct", "avgSeconds", "minutes", "impressions", "clickRate", "skipRate"];
+/** Every number there is. The missing ones are named together, each with its reason, never as a 0. */
+function All({ d: { post: p, account: a } }: { d: One }) {
+  const says = (k: keyof Numbers, v: number) => (k === "avgPct" || k === "clickRate" || k === "skipRate" ? pct(v, v < 0.1 ? 1 : 0) : k === "avgSeconds" ? clip(v) : k === "minutes" ? (v >= 120 ? `${full(v / 60)} hours` : many(Math.round(v), "minute")) : k === "follows" ? `${v >= 0 ? "+" : "-"}${full(Math.abs(v))}` : full(v));
+  const has = LIST.filter((k) => p[k] != null), why = new Map<string, string[]>(); for (const k of LIST) if (p[k] == null) { const w = whyNone(k, { ...p, platform: a.platform }, a.how, Date.now()); (why.get(w) ?? why.set(w, []).get(w)!).push(NUMBER_NAMES[k]); }
+  return <section><h3>All numbers</h3>{has.length > 0 && <dl className={css.all12}>{has.map((k) => { const of = k === "likes" || k === "comments" || k === "shares" || k === "saves" ? rate(p[k], p.views) : null; return <div key={k}><dt>{NUMBER_NAMES[k]}</dt><dd>{says(k, p[k]!)}</dd>{of != null && <small>{of < 0.001 ? "under 0.1" : (of * 100).toFixed(1)}% of views</small>}</div>; })}</dl>}{[...why].map(([w, ks]) => <p key={w} className={css.under}><b>{w}:</b> {listOf(ks.map((k) => k.charAt(0).toLowerCase() + k.slice(1)))}.</p>)}</section>;
+}
+
+function Left({ d: { post: p, details } }: { d: One }) {
+  const left = useMemo(() => readLeft(details.retention), [details]); if (!left.length) return null;
+  const s = p.seconds, says = (at: number) => (s ? clip(at * s) : `${Math.round(at * 100)}% in`), drop = biggestDrop(left, s), near = (at: number) => left.reduce((b, x) => (Math.abs(x.at - at) < Math.abs(b.at - at) ? x : b)).left, half = left.find((x) => x.at > 0.02 && x.left < 0.5);
+  return <section><div className={css.h}><h3>Where they left</h3></div><p className={css.lead}>{drop ? <>Most left at once at <b>{says(drop.at)}</b>: {Math.round(drop.lost * 100)} of every 100.</> : <>No single moment lost many.</>} {half ? <>Half were gone by <b>{says(half.at)}</b>.</> : <>More than half stayed to the end.</>}</p><Watching left={left} seconds={s} drop={drop} says={says} /><p className={css.under}>Still watching: {[0.25, 0.5, 0.75].map((x) => `${Math.round(near(x) * 100)}% at ${says(x)}`).join(", ")} and {Math.round(near(1) * 100)}% at the end.</p></section>;
+}
+/** Where viewers came from, who they are and where they live: only what the platform told us. */
+function From({ d: { details } }: { d: One }) {
+  const some = (x: unknown, name: (s: string) => string) => { const m = new Map<string, number>(); for (const p of readParts(x)) m.set(name(p.name), (m.get(name(p.name)) ?? 0) + p.share); const all = [...m].map(([n, share]) => ({ name: n, share })).sort((a, b) => b.share - a.share); return all.length > 6 ? [...all.slice(0, 5), { name: "Everything else", share: all.slice(5).reduce((s, p) => s + p.share, 0) }] : all; };
+  const three = [["Where they came from", some(details.traffic, fromSays)], ["Who watched", some(details.audience, whoSays)], ["Where they live", some(details.countries, countrySays)]] as const, has = three.filter(([, p]) => p.length); if (!has.length) return null;
+  return <div className={css.from}>{has.map(([t, p]) => <section key={t}><h3>{t}</h3><Bars parts={p} /></section>)}</div>;
+}
+/** The same video on the other accounts, side by side. */
+function Same({ d, onSwitch }: { d: One; onSwitch: (id: string) => void }) {
+  const when = useWhen(); if (!d.sameVideo.length) return null; const rows = [{ ...d.post, account: d.account, score: d.score }, ...d.sameVideo].sort((a, b) => (b.score?.times ?? -1) - (a.score?.times ?? -1));
+  return <section><h3>The same video elsewhere</h3><div className={css.scroll}><table className={css.same}><thead><tr><th scope="col">Account</th><th scope="col">Out</th><th scope="col">Views</th><th scope="col">Times normal</th><th scope="col">Watched</th></tr></thead><tbody>{rows.map((x) => <tr key={x.id} className={x.id === d.post.id ? css.here : undefined}><td>{x.id === d.post.id ? <span className={css.acc}><AccountName a={x.account} /><small>This one</small></span> : <button type="button" className={css.open} onClick={() => onSwitch(x.id)}><AccountName a={x.account} /></button>}</td><td>{when.date(when.dayOf(x.at)).slice(4)}</td><td>{x.views == null ? <Dash why={x.score?.why ?? "No numbers yet"} /> : full(x.views)}</td><td><Times of={x.score} /></td><td>{x.avgPct == null ? <Dash why={whyNone("avgPct", { ...x, platform: x.account.platform }, x.account.how, Date.now())} /> : pct(x.avgPct, 0)}</td></tr>)}</tbody></table></div></section>;
+}
+/** What people wrote. It comes from outside, so it is only ever shown as plain letters. */
+function Comments({ d: { comments, post: p } }: { d: One }) {
+  const when = useWhen(), [all, setAll] = useState(false); if (!comments.length) return null; const n = 4;
+  return <section><h3>Comments{p.comments != null && p.comments > comments.length ? <small className={css.aside1}>{comments.length} of {full(p.comments)}</small> : null}</h3><ul className={css.talk}>{(all ? comments : comments.slice(0, n)).map((c) => <li key={c.id}><p>{c.text}</p><small>{c.author}, {when.ago(c.at)}{c.likes ? `, ${many(c.likes, "like")}` : ""}{c.replied ? <span className={css.trust}><Reply size={14} aria-hidden />Answered</span> : null}</small></li>)}</ul>{comments.length > n && <button type="button" className={css.link} onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${comments.length}`}</button>}</section>;
 }

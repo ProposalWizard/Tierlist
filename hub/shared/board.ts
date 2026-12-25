@@ -6,6 +6,8 @@ import type { BoardItem } from "./types";
 
 export const NOTE_COLOURS = ["yellow", "green", "blue", "pink", "orange", "grey"] as const;
 export type NoteColour = (typeof NOTE_COLOURS)[number];
+/** What a link says about itself. The hub looks it up and keeps it here, apart from what people wrote: it is nobody's change. */
+export interface Found { title?: string; /** Who made it. */ by?: string; /** The full link, when a short one was pasted. */ url?: string; /** Its picture, kept in the hub. */ picId?: string }
 /** `data` for each kind of thing. x, y, w and h (on the item) are the box it fills, in board units; arrows and pen lines are measured from x, y. */
 export interface BoardData {
   /** tall: the height it was pulled to by hand. It never gets shorter than that; it grows with its words by itself. hint: what to write here, shown faintly while it is empty. */
@@ -15,9 +17,9 @@ export interface BoardData {
   box: { text?: string; colour?: NoteColour };
   /** ratio: width over height of the picture itself. text: the words under it. */
   image: { fileId: string; name?: string; text?: string; ratio?: number };
-  link: { url: string; title?: string; text?: string };
+  link: { url: string; title?: string; text?: string; found?: Found };
   /** A saved example, one of our own videos, an uploaded file, or a link that plays. */
-  video: { swipeId?: string; videoId?: string; fileId?: string; url?: string; title?: string; text?: string; ratio?: number };
+  video: { swipeId?: string; videoId?: string; fileId?: string; url?: string; title?: string; text?: string; ratio?: number; found?: Found };
   /** fromId and toId: the things it is tied to. It follows them when they move. */
   arrow: { from: [number, number]; to: [number, number]; fromId?: string; toId?: string; text?: string; colour?: NoteColour };
   /** x1, y1, x2, y2, … */
@@ -69,12 +71,12 @@ export function numbered(items: readonly BoardItem[]): Numbered[] {
   walk(null, 0); return out;
 }
 const KIND: Partial<Record<BoardItem["kind"], string>> = { note: "Note", text: "Words", box: "Box", image: "Picture", link: "Link", video: "Video" };
-interface Said { text?: string; title?: string; name?: string; url?: string; colour?: string; swipeId?: string; videoId?: string; hint?: string }
+interface Said { text?: string; title?: string; name?: string; url?: string; colour?: string; swipeId?: string; videoId?: string; hint?: string; found?: Found }
 /** `names`: what an example or one of our videos is called, by its id. */
 export type Names = Readonly<Record<string, string>>;
 function line(i: BoardItem, names: Names): string {
-  const d = i.data as Said, name = names[d.swipeId ?? d.videoId ?? ""] ?? d.title ?? d.name, kind = i.kind === "video" ? (d.swipeId ? "Example" : d.videoId ? "Our video" : "Video") : (KIND[i.kind] ?? i.kind);
-  return `${kind}${d.colour && i.kind !== "arrow" ? ` (${d.colour})` : ""}: ${[name, d.text?.trim(), d.url].filter(Boolean).join(" · ") || (d.hint ? `(empty, for: ${d.hint})` : "(empty)")}`;
+  const d = i.data as Said, name = names[d.swipeId ?? d.videoId ?? ""] ?? d.title ?? (d.found?.title && `${d.found.title}${d.found.by ? ` by ${d.found.by}` : ""}`) ?? d.name, kind = i.kind === "video" ? (d.swipeId ? "Example" : d.videoId ? "Our video" : "Video") : (KIND[i.kind] ?? i.kind);
+  return `${kind}${d.colour && i.kind !== "arrow" ? ` (${d.colour})` : ""}: ${[name, d.text?.trim(), d.found?.url ?? d.url].filter(Boolean).join(" · ") || (d.hint ? `(empty, for: ${d.hint})` : "(empty)")}`;
 }
 /** The whiteboard in reading order, with what is inside each box under it, then what the arrows join. */
 export function boardText(items: readonly BoardItem[], names: Names = {}): string {
