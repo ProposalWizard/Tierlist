@@ -14,6 +14,7 @@ import { useMissing } from "../../lib/upload";
 import { bytes, many } from "../../lib/words";
 import { ApproveMany } from "./Approve";
 import { copyName, download, pickFiles, useDrop } from "./files";
+import { Over } from "./Over";
 import css from "./library.module.css";
 import { asked, fitsFile, layOut, rowsIn, START, type LibraryFile } from "./list";
 
@@ -76,7 +77,7 @@ function Page() {
         : !rows.length && (whole || first.data) ? <Empty title={f.q.trim() ? `Nothing matches "${f.q.trim()}"` : fl.n ? "No file fits these filters" : f.state === "wait" ? "Nothing is waiting" : "Nothing is approved yet"} action={<Button onClick={() => fl.set(START)}>Show all videos</Button>}>{f.q.trim() ? "Titles, numbers and the notes about versions were searched." : fl.n ? "Take one filter away, or start again." : f.state === "wait" ? "The newest version of every video is approved." : "Open a video and press Approve when it is ready to go out."}</Empty>
         : !rows.length ? <Waiting /> : <Grid rows={rows} narrow={narrow} picking={picking} ticked={ticked} tick={tick} version={may.edit ? version : null} more={more} further={further} busy={later.some((q) => q.isFetching && !q.data)} />
       )}</Answer>
-      {over && <div className={css.drop} aria-hidden><UploadIcon /><b>Drop to upload</b></div>}
+      {over && <Over />}
       {yes && <ApproveMany rows={yes} onClose={() => setYes(null)} onDone={stop} />}
       {up && <Suspense><Upload files={up.files} video={up.video} onClose={() => setUp(null)} /></Suspense>}
     </>

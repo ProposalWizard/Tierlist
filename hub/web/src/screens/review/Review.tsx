@@ -1,5 +1,5 @@
 /** The Review part of a video: watch a version, leave notes on moments, approve it. */
-import { Upload as UploadIcon } from "lucide-react";
+import { RotateCw, Upload as UploadIcon } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { useSearchParams } from "wouter";
@@ -10,6 +10,7 @@ import { change, useQ } from "../../lib/hub";
 import { useMe, useSpace } from "../../lib/me";
 import { useMissing, useUploads } from "../../lib/upload";
 import { pickFiles, useDrop } from "../library/files";
+import { Over } from "../library/Over";
 import type { VideoPart } from "../video/part";
 import { Deck, useDeck } from "./deck";
 import { Notes } from "./Notes";
@@ -30,7 +31,7 @@ export default function Review({ data }: VideoPart) {
   return (
     <>
       {versions.length ? <Screening key={video.id} data={data} onUpload={pick} /> : <Nothing videoId={video.id}><Empty action={may.edit && <><Button go icon={UploadIcon} onClick={pick}>{video.kind === "static" ? "Upload the picture" : "Upload the video"}</Button><p className={css.dropit}>Or drop it anywhere on this page.</p></>}>Nothing has been uploaded yet.</Empty></Nothing>}
-      {over && <div className={css.drop}><p>Drop it to upload{versions.length ? ` version ${versions[0]!.n + 1}` : ""}</p></div>}
+      {over && <Over n={versions.length ? versions[0]!.n + 1 : 1} />}
       {files && <Suspense><Upload files={files} video={{ id: video.id, code: video.code, title: video.title }} onClose={() => setFiles(null)} /></Suspense>}
     </>
   );
@@ -39,7 +40,8 @@ export default function Review({ data }: VideoPart) {
 /** No file yet. While the first one is on its way, that. */
 function Nothing({ videoId, children }: { videoId: string; children: ReactNode }) {
   const u = useUploads().find((x) => x.videoId === videoId); if (!u) return <div className={css.empty}>{children}</div>;
-  return <div className={css.empty}><p>{u.state === "failed" ? "The upload stopped. Press Try again in the corner." : `Uploading ${u.name}. You can leave this page.`}</p><Meter at={u.bytes ? u.sent / u.bytes : 0} label="Upload" /></div>;
+  if (u.state === "failed") return <div className={css.empty}><Empty action={<Button go icon={u.cut ? UploadIcon : RotateCw} onClick={u.again}>{u.cut ? "Choose the file" : "Try again"}</Button>}>{u.why}</Empty></div>;
+  return <div className={css.empty}><p>{`Uploading ${u.name}. You can leave this page.`}</p><Meter at={u.bytes ? u.sent / u.bytes : 0} label="Upload" /></div>;
 }
 
 function Screening({ data, onUpload }: { data: VideoPart["data"]; onUpload: () => void }) {

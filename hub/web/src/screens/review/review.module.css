@@ -175,13 +175,11 @@
 .alone.idle { cursor: none; }
 .alone.idle .under { opacity: 0; pointer-events: none; }
 
-/* ---- nothing there yet, and a file held over the page ---- */
+/* ---- nothing there yet ---- */
 .empty { margin-top: 18px; }
 .empty > p { margin-bottom: 10px; }
 .dropit { font-size: 14px; }
 @media (max-width: 860px), (hover: none) { .dropit { display: none; } }
-.drop { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 82%, transparent); pointer-events: none; }
-.drop p { padding: 34px 44px; border: 3px dashed var(--act); border-radius: 18px; background: var(--raise); font: 700 24px/1.2 var(--head); }
 .keylist { display: grid; gap: 4px; }
 .keylist > div { display: flex; align-items: center; gap: 14px; min-height: 38px; }
 .keylist dt { width: 130px; display: flex; gap: 5px; }

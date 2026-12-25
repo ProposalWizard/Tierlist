@@ -8,7 +8,8 @@ import { backTo } from "../../lib/back";
 import { cache, useQ } from "../../lib/hub";
 import { usePeople, useSpace, useWhen } from "../../lib/me";
 import { useTitle } from "../../lib/title";
-import { pickFiles } from "../library/files";
+import { pickFiles, useDrop } from "../library/files";
+import { Over } from "../library/Over";
 import { useEdits, type Edits } from "../plan/bits";
 import { canSayYes } from "../post/say";
 import { Facts } from "./Facts";
@@ -47,10 +48,13 @@ export default function Video() {
 function Step({ v, posts, part, go }: { v: VideoCard; posts?: VideoData["posts"]; part: Part; go: VideoPart["go"] }) {
   const { may } = useSpace(), when = useWhen(), people = usePeople(), [files, setFiles] = useState<File[] | null>(null);
   const n = nextStep(v, { edit: may.edit, approve: may.approve, yes: canSayYes(people.list), at: when.at, now: Date.now() }, posts);
+  // The other parts take what is dropped on them themselves.
+  const over = useDrop(part === "post" && may.edit && !files ? setFiles : null);
   const act = () => { if (!n) return; go(n.part); if (n.file) { void Upload.get().catch(() => {}); void pickFiles().then((f) => { if (f.length) setFiles(f); }); } };
   return (
     <>
       {n && n.part !== part && (n.todo ? <Button go onClick={act}>{n.say}</Button> : <p>{n.say.split(/(?<=\d\d:\d\d) /).map((x, i) => <Fragment key={x}>{i ? " " : ""}<span>{x}</span></Fragment>)}</p>)}
+      {over && <Over n={(v.latest?.n ?? 0) + 1} />}
       {files && <Suspense><Upload files={files} video={{ id: v.id, code: v.code, title: v.title }} onClose={() => setFiles(null)} /></Suspense>}
     </>
   );
