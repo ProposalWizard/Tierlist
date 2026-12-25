@@ -257,7 +257,8 @@ export function openBeat(c: CareerState, arcId: string, beatId: string): { caree
   // old book's replay is unchanged. A spine story's people are pinned (spine.ts), never forgotten.
   if (ARCS.some((a) => a.start?.tier)) for (const id of Array.from(new Set(Object.values(cast)))) {
     if (!id || id.startsWith("oneoff:")) continue;
-    meet(life, id, now);
+    // his name is kept, so a story can still say it once he has left (not after you moved: ids repeat between made-up squads)
+    meet(life, id, now, run.club === c.player.club ? c.squad?.find((s) => s.id === id)?.name : undefined);
     const p = life.people[id];
     if (p) p.t = Math.min(99, (p.t ?? 0) + 1);
   }
