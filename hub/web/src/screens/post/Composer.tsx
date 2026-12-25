@@ -10,7 +10,7 @@ import { clean, fitWords, type Words } from "../../../../shared/words";
 import { Button, ButtonLink, Check, cx, ForClaude, Input, PlatformMark, sure, TextBox, Thumb, toast, useAccounts, Wait } from "../../kit";
 import { cache, read, saying, useAct, useQ, type HubError, type ResultOf } from "../../lib/hub";
 import { usePeople, useSpace, useWhen } from "../../lib/me";
-import { uploadFiles } from "../../lib/upload";
+import { uploadFiles, useMissing } from "../../lib/upload";
 import { many } from "../../lib/words";
 import { Upload } from "../library/Upload";
 import type { VideoData } from "../video/part";
@@ -39,6 +39,8 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
   const { video: v } = data, space = useSpace(), when = useWhen(), people = usePeople(), clock = useNow(), wrongAt = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState<string | null>(null), [win, setWin] = useState<"" | "cover" | "upload" | { moment: string }>(""), [twice, setTwice] = useState<string[]>([]), [now, setNow] = useState(false), [touched, setTouched] = useState(false);
   const ver = useVersion(data, draft), { version } = ver, waits = canSayYes(people.list);
+  // A version a Claude sent has no picture yet: this page makes it, so the post can be checked by eye.
+  useMissing(space.id, version ? [version] : [], { on: space.may.edit });
 
   /* ---- which accounts */
   const was = useMemo(() => {

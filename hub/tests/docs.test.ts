@@ -90,4 +90,16 @@ describe("words in a page", () => {
     expect(saidWords("# Hook\n\nThey won it **three** times. *Who* is ~~not~~ still there?\\\nNobody.\n\n[B-ROLL: Ramos]\n\n1. (slowly) Marcelo, [left foot] of course\n2. Read [this](https://x.com/a) at 5 * 3 = 15\n- [ ] snake_case\n\n| a | b |\n| --- | --- |\n\n[Harry]: And you?\n\n---\n\n[An example](hub:swipe/w1234)"))
       .toBe("They won it three times. Who is not still there?\nNobody.\n\nMarcelo, of course\nRead this at 5 * 3 = 15\nsnake_case\n\nAnd you?");
   });
+  it("takes the times on the lines over counting words, and a time of day is not one", () => {
+    const kit = 'Format: one sleeve on screen, then the full shirt.\n\n**0:00-0:03** Screen: one sleeve, big. Say and show: "Can you name the kit from one sleeve?"\n\n**0:03-0:09** Kit 1 (easy). Say: "Number one. Easy start." Timer. Reveal: CELTIC home.\n\n**0:09-0:35** Kit 2. Say: "Number two." Timer.';
+    expect(saySeconds(kit)).toBe(35); expect(saidWords(kit)).toBe("Can you name the kit from one sleeve?\nNumber one. Easy start.\nNumber two.");
+    const open = "**0:00** If you were born as Ronaldo, a debt would buy you.\n> DRAWN: a boy on a plane\n\n**0:06** Your dad would die.\n\n**10:02** " + "goal ".repeat(55); expect(saySeconds(open)).toBe(602 + 20); expect(saidWords(open)).toMatch(/^If you were born as Ronaldo, a debt would buy you\.\n\nYour dad would die\.\n\ngoal goal/);
+    expect(saidWords("20:45 at the Bernabéu.\n\n21:10 he scores.\n\n22:30 it is over.")).toBe("20:45 at the Bernabéu.\n\n21:10 he scores.\n\n22:30 it is over."); expect(saidWords('Fans say: "he is finished." But look at this.')).toBe('Fans say: "he is finished." But look at this.');
+  });
+  it("finds what is said in every way our own scripts are written, and leaves out the rest of the page", () => {
+    const table = '# 001 script v3\n\nRewrite from the notes.\n\n## Visual rules\n- No cut-outs\n\n## The script\n\n| Key | Part | Spoken | On screen |\n|---|---|---|---|\n| L01 | intro | "He barely touches the ball." | Haaland, **full body** |\n| L02 | intro | "Twenty-four." | Counter to **24** |\n| L03 | one | "And that\'s *normal* for him." | |\n\n## Facts and sources\n\n| Claim | Status |\n|---|---|\n| 24 touches | one source |';
+    expect(saidWords(table)).toBe("He barely touches the ball.\nTwenty-four.\nAnd that's normal for him.");
+    expect(saidWords("**What was wrong:** the hook came late.\n\n### THE CHARGE\n> {H1} (old) He is always on the floor.\n> {O1} (new) He's not the only one.\n\n### THE VERDICT\n> {V1} (new) So our answer is no.\n\n## Cut from v5, and why\n- The purple cards")).toBe("He is always on the floor.\nHe's not the only one.\nSo our answer is no.");
+    expect(saidWords("Everybody left without him.\n\nHe stayed in goal.\n\n## Where the facts come from\n- A newspaper, 1937")).toBe("Everybody left without him.\n\nHe stayed in goal."); expect(saidWords("## Hook\nThree facts nobody knows.\n\n## 3 facts about Pelé\nHe scored.\n\n## Titles he won\nThree.")).toBe("Three facts nobody knows.\n\nHe scored.\n\nThree.");
+  });
 });
