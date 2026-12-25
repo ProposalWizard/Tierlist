@@ -4,6 +4,8 @@ import type { Acc } from "../../../../shared/results";
 
 /** A Facebook page and a Facebook profile are both on Facebook. */
 export const siteOf = (p: string) => (p.startsWith("facebook") ? "facebook" : p), siteName = (p: string) => (p === "facebook" ? "Facebook" : (PLATFORM[p as Platform]?.name ?? p));
+/** "See it on Facebook", "See it on its site". */
+export const onSite = (p: string) => (p === "other" ? "its site" : siteName(siteOf(p)));
 const WORDS: Record<string, RegExp> = { youtube: /\b(you ?tube|yt)\b/gi, tiktok: /\b(tik ?tok|tt)\b/gi, instagram: /\b(instagram|insta|ig)\b/gi, facebook: /\b(facebook|fb)\b/gi, x: /\b(x|twitter)\b/gi };
 
 /** "Knowitball TikTok" is Knowitball beside TikTok's mark, and "Knowitball Page" is Page. Two that would read the same keep their whole names. */

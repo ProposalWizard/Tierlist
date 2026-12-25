@@ -92,7 +92,7 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
     const there = data.versions.find((x) => x.n > version!.n && x.note?.startsWith("The same picture") && x.urls.length === version!.urls.length && x.urls.every((f) => /jpe?g/.test(f.type))); if (there) return ver.pick(there.id);
     setMaking(true);
     try { const files = await Promise.all(version!.urls.map(async (f, i) => { const r = await fetch(f.url); if (!r.ok) throw new Error("not there"); return new File([await asJpeg(await r.blob(), 2160, 0.92)], `picture-${i + 1}.jpg`, { type: "image/jpeg" }); })), up = await uploadFiles(space.id, files, { to: "version", videoId: v.id }, { note: files.length > 1 ? "The same pictures as JPGs" : "The same picture as a JPG", name: v.title }), made = up.at(-1)?.version; if (made) ver.pick(made.id); }
-    catch { toast.bad("This browser can't turn it into a JPG. Save it as a JPG yourself and upload that."); } finally { setMaking(false); }
+    catch (e) { toast.bad(e instanceof TypeError ? "The connection dropped. Try again in a moment." : "This browser can't turn it into a JPG. Save it as a JPG yourself and upload that."); } finally { setMaking(false); }
   };
   const fixes: Fix[] = [], out = (ids: string[]) => ({ label: ids.length > 1 ? "Take them out" : "Take it out", go: () => takeOut(ids) });
   const show = (id: string, field: string) => { setOpen(id); setTimeout(() => { const el = document.querySelector<HTMLElement>(`[data-acc="${id}"] [data-field="${field}"]`); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); }, 30); };
@@ -198,7 +198,7 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
 function toPost(id: string) { const el = document.querySelector<HTMLElement>(`[data-post="${id}"]`); el?.querySelector("h2")?.focus({ preventScroll: true }); if (el && el.getBoundingClientRect().top > innerHeight * 0.6) el.scrollIntoView({ block: "start" }); }
 
 function AccountRow({ row: r, kind, news, open, onOpen, onTick, editor }: { row: Row; kind: Kind; /** It was changed by somebody else a moment ago. */ news: string | null; open: boolean; onOpen: (to: boolean) => void; onTick: (to: boolean) => void; editor: ReactNode }) {
-  const when = useWhen(), how = howSaid(r.a), loud = r.problems.filter((p) => p.level === "stop" ? p.where !== "account" : p.where === "video");
+  const when = useWhen(), how = howSaid(r.a), loud = r.problems.filter((p) => p.loud || (p.level === "stop" ? p.where !== "account" : p.where === "video"));
   return (
     <li className={css.acc} data-acc={r.a.id}>
       <div className={css.head}>

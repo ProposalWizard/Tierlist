@@ -194,7 +194,9 @@ async function twin(g: Going, l: Line, s: Way, before: number | undefined, no: N
   const id = typeof no.details.existingPostId === "string" ? no.details.existingPostId : null, r = id ? await ask<There>(l, "GET", `/posts/${encodeURIComponent(id)}`) : null, now = g.e.now;
   if (r && !r.ok && r.status !== 404) return { wait: now + (r.wait ?? 30 * SEC) };
   if (r?.ok && r.v.externalId?.startsWith(`hub-${g.e.space.id}-${g.target.id}-`) && !DEAD.test(legOf(r.v, g).status ?? r.v.status)) { g.save({ ...without(s, "body", "open"), id: id!, ref: r.v.externalId }, "checking"); return { wait: now, state: "checking" }; }
-  return clearNo(g, s, r?.ok ? before : s.open, { fail: `The same ${g.post.kind === "static" ? "pictures" : "video"} with the same words went to ${g.account.name} in the last 24 hours, and the posting service takes that only once a day. Change the words a little, or wait a day.` });
+  // Of a photo post on TikTok they compare the title, because that is what we send as its words (bodyOf).
+  const still = g.post.kind === "static", what = still && g.account.platform === "tiktok" ? "title" : "words";
+  return clearNo(g, s, r?.ok ? before : s.open, { fail: `The same ${still ? "pictures" : "video"} with the same ${what} went to ${g.account.name} in the last 24 hours, and the posting service takes that only once a day. Change the ${what} a little, or wait a day.` });
 }
 
 /** These never go out any more by themselves. */
@@ -334,8 +336,8 @@ const speak = (r: No, a: T.Account): Error => { const n = refusal(r, a); return 
  */
 const NEW = 30, SPAN = 60, YEAR = 365;
 interface Spot { from: string; to: string; cursor?: string }
-/** Where the older days are: `m` the numbers, `x` the posts made outside the hub. Null: read to the end. */
-interface Place { m: Spot | null; x: Spot | null }
+/** Where the older days are: `m` the numbers, `x` the posts made outside the hub. Null: read to the end. `off` is what only the first part sees and the last one says: the numbers are switched off over there. */
+interface Place { m: Spot | null; x: Spot | null; off?: true }
 const begin = (today: string): Place => { const s = { from: addDays(today, -NEW - SPAN), to: addDays(today, -NEW) }; return { m: s, x: s }; };
 async function older<R>(l: Line, path: string, accountId: string, s: Spot, today: string): Promise<Said<{ rows: R[]; next: Spot | null }>> {
   const r = await ask<Page<R>>(l, "GET", path, { q: { accountId, fromDate: s.from, toDate: s.to, limit: 100, cursor: s.cursor } });
@@ -351,7 +353,7 @@ async function read({ e, account: a, login, posts, asked, place }: Syncing): Pro
     const q = { ...p }; for (let i = 0; i < pages && (q.m || q.x); i++) if (q.m && (i % 2 === 0 || !q.x)) { const o = ok(await older<Row>(l, "/metrics/posts", id, q.m, today)); rows.push(...o.rows); q.m = o.next; } else { const o = ok(await older<Outside>(l, "/external-posts", id, q.x!, today)); elsewhere.push(...o.rows); q.x = o.next; }
     return q.m || q.x ? q : null;
   };
-  if (next) next = await more(next, 6);
+  if (next) { off = !!next.off; next = await more(next, 6); }
   else {
     me = ok(await accountThere(l, a.platform, login)); const bad = broken(me, a); if (bad) throw bad.lost ? new Lost(bad.fail) : new Plain(bad.fail); if (a.state === "lost") e.do("account.back", { id: a.id });
     // X charges for every post that is read, so its numbers stay off unless a person switches them on over there. The hub never does.
@@ -361,7 +363,7 @@ async function read({ e, account: a, login, posts, asked, place }: Syncing): Pro
     if (!paid) {
       const one = ok(await ask<Page<Row>>(l, "GET", "/metrics/posts", { q })), cursor = nextOf(one); rows.push(...rowsOf(one)); off = !!one.meta?.analyticsOff?.includes(id);
       if (cursor) rows.push(...rowsOf(ok(await ask<Page<Row>>(l, "GET", "/metrics/posts", { q: { ...q, cursor } })))); elsewhere.push(...rowsOf(ok(await ask<Page<Outside>>(l, "GET", "/external-posts", { q }))));
-      if (asked || !a.syncedAt) next = begin(today); else { const key = `service.older:${a.id}`, spot = await more(e.within((c) => c.meta<Place>(key)) ?? begin(today), 2); e.within((c) => c.setMeta(key, spot ?? begin(today))); }
+      if (asked || !a.syncedAt) next = { ...begin(today), ...(off ? { off: true } : {}) }; else { const key = `service.older:${a.id}`, spot = await more(e.within((c) => c.meta<Place>(key)) ?? begin(today), 2); e.within((c) => c.setMeta(key, spot ?? begin(today))); }
     }
   }
 
@@ -387,6 +389,7 @@ async function read({ e, account: a, login, posts, asked, place }: Syncing): Pro
   const days = new Map<string, number>(), from = asked || !a.syncedAt ? "2000-01-01" : addDays(today, -4);
   if (fol?.ok) for (const d of rowsOf(fol.v)) { const day = (d.date ?? "").slice(0, 10), n = num(d.metrics?.followers); if (/^\d{4}-\d\d-\d\d$/.test(day) && day >= from && n != null) days.set(day, Math.round(n)); } if (me && num(me.followersCount) != null) days.set(dayOf(e.now, e.space.tz), Math.round(me.followersCount!));
   const profile = me && { ...(me.username ? { handle: `@${me.username}`.slice(0, 200) } : {}), ...(linkOf(me.profileUrl, a.platform) ? { url: me.profileUrl!.slice(0, 500) } : {}), ...(me.profilePicture && /^https:\/\//.test(me.profilePicture) ? { pictureUrl: me.profilePicture.slice(0, 2000) } : {}) };
+  // Only the very last save of the very last part is the end of a reading: that one sets the time, and says or clears the note.
   for (let i = 0; i === 0 || i < list.length; i += 400) { const last = i + 400 >= list.length; e.do("sync.save", { accountId: a.id, posts: list.slice(i, i + 400), done: last && !next, ...(last && me ? { days: [...days].slice(-800).map(([day, followers]) => ({ day, followers })), profile: profile! } : {}), ...(last ? { gone: gone.slice(0, 200), note: !off ? null : a.platform === "x" ? "X charges for reading numbers, so they are off. Harry can switch them on at the posting service's website." : "The numbers for this account are switched off at the posting service. Harry can switch them on at its website." } : {}) }); }
   if (next) return { place: next as unknown as Step };
 }

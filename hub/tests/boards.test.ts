@@ -84,6 +84,16 @@ describe("two people in one note", () => {
 
 describe("the rules", () => {
   const ready = () => { const w = world(), v = w.as(harry, "video.create", { title: "Where are they now" }), b = w.as(harry, "board.open", { videoId: v.id }); return { w, v, b }; };
+  it("a chat draws notes and arrows in one go, with names it makes up", () => {
+    const { w, b } = ready(), out = w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "arrow", data: { fromId: "a", toId: "b", text: "then" } }, { id: "a", kind: "note", data: { text: "Hook" } }, { id: "b", kind: "note", x: 400, data: { text: "Payoff" } }, { id: "b", data: { colour: "green" } }] });
+    const [arrow, a, z] = out; expect(arrow!.data).toMatchObject({ fromId: a!.id, toId: z!.id }); expect(new Set(out.map((i) => i.id)).size).toBe(3); expect(a!.id.length).toBeGreaterThan(5); expect(w.as(harry, "board.get", { id: b.id }).items).toHaveLength(3);
+    expect(w.as(harry, "board.read", { boardId: b.id }).text).toMatch(/Hook[\s\S]*Payoff[\s\S]*then/);
+    // The same short names again are new things, not the first ones.
+    w.as(harry, "board.put", { boardId: b.id, items: [{ id: "a", kind: "note", y: 300, data: { text: "Another" } }] }); expect(w.as(harry, "board.get", { id: b.id }).items).toHaveLength(4);
+    expect(() => w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "arrow", data: { fromId: a!.id, toId: "nowhere99" } }] })).toThrow(/only join things on this whiteboard/); expect(w.as(harry, "board.get", { id: b.id }).items).toHaveLength(4);
+    // An arrow drawn by hand has points as well: it stays, loose at that end.
+    w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "arrow", data: { from: [0, 0], to: [90, 0], fromId: a!.id, toId: "nowhere99" } }] }); expect(w.as(harry, "board.get", { id: b.id }).items).toHaveLength(5);
+  });
   it("answers with only what changed, and what went, since a moment", () => {
     const { w, b } = ready(), [a, c] = w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "note", data: { text: "a" } }, { kind: "note", x: 300, data: { text: "c" } }] }), first = w.as(mikey, "board.get", { id: b.id }); expect(first.items).toHaveLength(2);
     w.clock.now += 1000; w.as(harry, "board.put", { boardId: b.id, items: [{ id: a!.id, x: 9 }] }); w.as(harry, "board.take", { boardId: b.id, ids: [c!.id] });
@@ -166,6 +176,11 @@ describe("the whiteboard on the screen", () => {
     const n = put("note", { text: "A", colour: "blue", tall: null }, { w: 1, h: 0 }); expect(n).toMatchObject({ w: 40, h: 20, data: { text: "A", colour: "blue" } }); expect(n.data).not.toHaveProperty("tall"); expect(() => put("note", {}, { w: -5 })).toThrow("too small"); put("arrow", { fromId: n.id, toId: n.id });
     expect(w.as(claude, "board.put", { boardId: b.id, items: [{ id: n.id, data: { colour: null } }] })[0]!.data).toEqual({ text: "A" }); expect(() => w.as(claude, "board.put", { boardId: b.id, items: [{ id: n.id, kind: "box" }] })).toThrow("can't become another kind");
     const l = put("link", { url: "https://example.com/a" }); expect(() => w.as(claude, "board.put", { boardId: b.id, items: [{ id: l.id, data: { url: null } }] })).toThrow("A link needs its address"); expect(w.as(claude, "board.read", { boardId: b.id }).text).toContain("1. Note: A");
+  });
+  it("many links in one go: a link that is known here gets its name at once, and the whiteboard is read once, not once for every link", () => {
+    const w = world(), b = w.as(mikey, "board.create", { title: "Links" }), link = (n: number) => ({ kind: "link" as const, data: { url: `https://example.com/${n}` } }), put = (items: ReturnType<typeof link>[]) => w.as(mikey, "board.put", { boardId: b.id, items }), [first] = put([link(1)]); w.in((c) => linkFound(c, first!.id, "https://example.com/1", { title: "The first" })); w.db.run("DELETE FROM jobs");
+    let reads = 0; const all = w.db.all; w.db.all = (sql, ...a) => { if (/json_extract\(data,'\$\.url'\)/.test(sql)) reads++; return all(sql, ...a); }; const now = put([link(1), ...Array.from({ length: 40 }, (_, i) => link(i + 2)), link(1)]); w.db.all = all;
+    expect(reads).toBe(1); expect([now[0], now.at(-1)].map((t) => t!.data.found)).toEqual([{ title: "The first" }, { title: "The first" }]); expect(w.jobs().filter((j) => j.kind === "board.look")).toHaveLength(40);
   });
   it("undo still takes a link off after the hub has looked it up, and its name comes back with it", async () => {
     const { join, run, one, w, b } = desk(), h = join(harry), m = join(mikey); await run(); const id = h.s.act(() => h.s.add({ kind: "link", x: 0, y: 0, w: 280, h: 76, data: { url: "https://example.com/story" } })); await run(); expect(w.jobs().filter((j) => j.kind === "board.look").map((j) => j.key)).toEqual([id]);

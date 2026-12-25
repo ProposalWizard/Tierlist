@@ -15,7 +15,7 @@ import type * as T from "../../../shared/types";
 import { hashed } from "../../lib/secret";
 import type { Engine } from "../engine";
 import { Lost, Plain, type Adapter, type Going, type Next, type Undone } from "../platform";
-import { isId, Meta, says, Trouble, type Login } from "./graph";
+import { isId, Meta, rest, says, Trouble, type Login } from "./graph";
 import { instagramNumbers } from "./meta-numbers";
 
 const SEC = 1000, MIN = 60 * SEC, HOUR = 60 * MIN, MB = 1024 ** 2;
@@ -108,14 +108,16 @@ async function build(g: Going, ig: Meta, s: S, w: Wanted): Promise<Next> {
 }
 /** Instagram couldn't work with it. A cover or a bad moment is worth another go, a video it can't read is not. */
 function spoiled(g: Going, s: S, w: Wanted, why: number): Next {
-  const x = says({ status: 400, code: 0, sub: why, on: "Instagram", name: g.account.name, now: g.now, tz: g.e.space.tz }) as Plain, n = (s.n ?? 0) + 1, picture = w.cover && ([2207004, 2207005, 2207009].includes(why) || (n >= 2 && x.retry));
-  if (picture) { g.save({ no: w.cover!, why: "Instagram didn't take the cover, so it shows a picture from the video. You can change that in the Instagram app." }, "preparing"); return { wait: g.now + 5 * SEC }; }
-  if (!x.retry) { g.save({ ...carried({ ...s, n: undefined }) }, "preparing"); throw x; } g.save({ ...carried(s), n }, "preparing"); return again(g, x);
+  const x = says({ status: 400, code: 0, sub: why, on: "Instagram", name: g.account.name, now: g.now, tz: g.e.space.tz }) as Plain, n = (s.n ?? 0) + 1, away = why === 2207003 || why === 2207052, picture = w.cover && ([2207004, 2207005, 2207009].includes(why) || (n >= (away ? 4 : 2) && x.retry));
+  if (picture) { g.save({ no: w.cover!, why: "Instagram didn't take the cover, so it shows a picture from the video. You can change that in the Instagram app.", n }, "preparing"); return { wait: g.now + 5 * SEC }; }
+  if (!x.retry) { g.save({ ...carried({ ...s, n: undefined }) }, "preparing"); throw x; }
+  // It couldn't get to the hub. That passes, so the hub goes on until an hour after its time. If it is no better without the cover, it wasn't the cover.
+  if (away) { g.save({ n }, "preparing"); throw new Plain(x.message, true, g.now + rest(n, g.now >= g.at)); } g.save({ ...carried(s), n }, "preparing"); return again(g, x);
 }
 /** Once more, but not for ever. */
 function again(g: Going, x: Error): Next {
-  const n = (g.step as S).n ?? 0; if (n < 4) return { wait: g.now + (n < 2 ? 10 : 60) * SEC }; g.save({ ...carried({ ...(g.step as S), n: undefined }) }, "preparing");
-  throw new Plain(`${x.message.replace(/\.$/, "")}, four times in a row. ${g.post.kind === "static" ? "Upload the pictures again as a new version" : "Export the video again as an MP4 (H.264, with AAC sound) and upload it as a new version"}, or post it by hand.`);
+  const n = (g.step as S).n ?? 0; if (n < 5) return { wait: g.now + rest(n, g.now >= g.at) }; g.save({ ...carried({ ...(g.step as S), n: undefined }) }, "preparing");
+  throw new Plain(`${x.message.replace(/\.$/, "")}, again and again. ${g.post.kind === "static" ? "Upload the pictures again as a new version" : "Export the video again as an MP4 (H.264, with AAC sound) and upload it as a new version"}, or post it by hand.`);
 }
 
 /* ------------------------------------------------------------ putting it out */
@@ -136,13 +138,14 @@ async function after(g: Going, ig: Meta, s: S): Promise<Next> {
   if (s.media || !s.box) return out(g, ig, s); const { now } = g, asked = s.asked ?? now, from = s.first ?? asked, age = now - asked, reel = g.post.kind !== "static", box = await look(ig, s.box);
   const m = box.is === "out" || age >= 45 * SEC ? await find(ig, g.target.id, reel, g.text.text, from, box.is === "out") : null; if (m) { g.save({ ...s, media: m.id }); return out(g, ig, g.step as S, m); }
   if (box.is === "out") return now - from < 30 * MIN ? { wait: now + (age < 2 * MIN ? 10 : 60) * SEC, state: "checking", note: age > 2 * MIN ? "It is out. Instagram hasn't said yet where." : undefined } : { done: { externalId: null, link: null, at: from, note: "Instagram didn't say where it is. Look at the account." } };
-  // It takes a moment before Instagram says that something is out. Nothing is asked again before that.
-  if (age < 90 * SEC || box.is === "working") return { wait: now + 15 * SEC, state: "checking" }; if (box.is === "unknown") return { wait: now + Math.min(10 * MIN, 30 * SEC + age / 4), state: "checking" };
+  // It takes a moment before Instagram says that something is out. Nothing is asked again before that, and the more often it was asked, the longer that is.
+  const often = (s.asks ?? 0) >= 3; if (age < (often ? 15 * MIN : 90 * SEC) || box.is === "working") return { wait: now + (age < 5 * MIN ? 15 : 60) * SEC, state: "checking" }; if (box.is === "unknown") return { wait: now + Math.min(10 * MIN, 30 * SEC + age / 4), state: "checking" };
   const step = { ...s, asked: undefined }; if (box.is === "bad" || box.is === "gone") { g.save({ ...carried(s), n: (s.n ?? 0) + 1 }); return { wait: now }; }
   if (g.late || !g.yes) { if (age < 10 * MIN) return { wait: now + 30 * SEC, state: "checking" }; g.save(step); return { wait: now }; }
-  if ((s.asks ?? 0) < 3) { g.save(step, "ready"); return publish(g, ig, g.step as S); }
+  // One of them never got an answer, so it may be out after all. Nobody should be able to send it again with one press, so the hub goes on asking for this very one, until it is too late.
+  if (!often || s.open) { g.save(step, "ready"); return publish(g, ig, g.step as S); }
   // Said no every time, and never left us without an answer: then a new container is safe, and it is what Instagram says to do.
-  if (!s.open && (s.n ?? 0) < 2) { g.save({ ...carried(s), n: (s.n ?? 0) + 1 }, "ready"); return { wait: now }; }
+  if ((s.n ?? 0) < 2) { g.save({ ...carried(s), n: (s.n ?? 0) + 1 }, "ready"); return { wait: now }; }
   g.save({ ...step, asks: undefined }); throw new Plain("Instagram doesn't put this out, and doesn't say why. Look in the Instagram app before you try again.");
 }
 /** It is out. Where? */
