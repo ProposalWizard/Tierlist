@@ -169,7 +169,7 @@
       "b1": {
        "who": "legend",
        "say": [
-        "\"Look at that. That's the one. That blew on me. Seventieth minute. I'd got two.\"{if ended(arc-the-lights)} \"You've had them go on you and all, I heard. So, yeah. You know.\"{/if}"
+        "\"Look at that. That's the one. That blew on me. Seventieth minute. I'd got two.\"{if ended(arc-the-lights)} \"You were there the night the kids' game went dark. With your chips. So, yeah. You know.\"{/if}"
        ],
        "replies": [
         {
