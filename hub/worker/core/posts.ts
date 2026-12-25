@@ -11,9 +11,9 @@ import { clean, type Words } from "../../shared/words";
 import { niceWhen } from "../../shared/time";
 import { idFromLink } from "../../shared/link";
 import { approveVersion } from "./files";
-import { hashed } from "../lib/secret";
 import { action, HUB, newId, oops, query, z, zClock, zDay, zId, zMaybe, zMoment, zText, zUrl, zWords, type Ctx } from "./kit";
 import { findVideo, label, pushStage, setStage, zKind } from "./videos";
+import { markOf, printOf } from "./print";
 import { postViews, videoCards } from "./views";
 import { typedNumbers } from "./readings";
 import { firstWords, onlyDifferent, ownWords, saveOwn, wordsFor, zOptions } from "./words";
@@ -33,13 +33,6 @@ function whenOf(c: Ctx, a: { at?: number | null; day?: string; time?: string; no
 }
 const notPast = (c: Ctx, at: number | null | undefined) => { if (at != null && at < c.now - 60_000) throw oops("bad", "That time has already gone by."); return at; };
 
-const tidy = (o: Record<string, unknown> | null) => (o ? Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null).sort(([a], [b]) => (a < b ? -1 : 1))) : {});
-/** Exactly what a yes covers, as text. Compared again at the second the post is sent. */
-export function printOf(p: T.Post, ts: T.Target[], cover: string | null): string {
-  return JSON.stringify({ version: p.versionId, cover, at: p.at, again: p.repeatOk, to: ts.filter((t) => t.state !== "cancelled").map((t) => [t.accountId, tidy(clean(t.words) as Record<string, unknown>), tidy(t.options as Record<string, unknown> | null)]).sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1)) });
-}
-/** The same, short. A screen gets it with the post and gives it back with the yes (`seen`), so nobody says yes to something they weren't shown. */
-export const markOf = (print: string) => hashed(print).slice(0, 16);
 export const targetsOf = (c: Ctx, postId: string) => c.t.targets.where("postId=? ORDER BY rowid", postId);
 const printNow = (c: Ctx, p: T.Post) => printOf(p, targetsOf(c, p.id), c.t.videos.get(p.videoId)?.coverId ?? null);
 export function yesStands(c: Ctx, p: T.Post): boolean { return !!p.approvedBy && !!p.approvedAt && p.approvedPrint === printNow(c, p); }

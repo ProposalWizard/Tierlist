@@ -4,7 +4,7 @@ import type * as T from "../../shared/types";
 import { niceDay, niceWhen } from "../../shared/time";
 import { sentText } from "../../shared/words";
 import type { Ctx } from "./kit";
-import { markOf, printOf } from "./posts";
+import { markOf, printOf } from "./print";
 
 const marks = (n: number) => Array(n).fill("?").join(",");
 /** Runs a query over many ids, 80 at a time (the database takes 100 values at once). */
