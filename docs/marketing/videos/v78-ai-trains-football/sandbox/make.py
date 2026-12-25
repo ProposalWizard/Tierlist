@@ -45,6 +45,13 @@ def numbers(films):
 
 
 def step_train(w, a):
+    real = [Path(c) for c in a[:2] if Path(c).resolve().parent.name == 'real']
+    if real:                                                # the two real coaches: nobody plays a game until both files are checked, sealed and unchanged
+        s = real[0].parent / 'sealed.json'; D = json.loads(s.read_text()) if s.exists() else {}; bad = [c.name for c in real if not c.exists() or D.get(c.name, {}).get('sha256') != hashlib.sha256(c.read_bytes()).hexdigest()]
+        if len(real) < 2 or bad: sys.exit(f'Not started. Both files must be in real/ and pass check_coach.py first. Not sealed, or changed since: {bad or "the other file is missing"}')
+        import time
+        f = w.d / 'sealed.json'
+        if not f.exists(): f.write_text(json.dumps(dict(coaches={c.name: D[c.name] for c in real}, first_game=time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime())), indent=1))
     env = dict(os.environ, OMP_NUM_THREADS='1', MKL_NUM_THREADS='1'); g = a[a.index('--games') + 1] if '--games' in a else '50000'
     ps = [subprocess.Popen(['nice', '-n', '10', 'python3', str(H / 'train.py'), c, str(w.t / s), '--games', g], env=env) for s, c in (('a', a[0]), ('b', a[1]))]; sys.exit(max(p.wait() for p in ps))
 
@@ -197,7 +204,7 @@ class Cut:
     def lineup(s, z):
         """who 0 or 1: the three robots of one team, looking at us. who 2: both teams face to face, behind team A (dir -1: behind team B)"""
         t = z['lineup']; f = s.film('g0')[0]; q = f'lineup_{t}'; s.keep.add(q + '.json'); far = [[-60, -20], [-60, 0], [-60, 20]]; row = [[0, -1.75], [0, 0], [0, 1.75]]
-        pos = row + far if t == 0 else far + row if t == 1 else [[-3, -2.5], [-1.9, -.7], [-3, 1.9], [3, 2.5], [1.9, .7], [3, -1.9]]; face = [[-1, 0]] * 6 if t < 2 else [[1, 0]] * 3 + [[-1, 0]] * 3; b = [-1.2, 1.0] if t < 2 else [0, 0]
+        pos = row + far if t == 0 else far + row if t == 1 else [[-3, -2.5], [-1.9, -.7], [-3, 1.9], [3, 2.5], [1.9, .7], [3, -1.9]]; face = [[-1, 0]] * 6 if t < 2 else [[1, 0]] * 3 + [[-1, 0]] * 3; b = [-.9, 3.1] if t < 2 else [0, 0]
         fr = [v for p in pos for v in p] + [v for p in face for v in p] + b + [-1, 0, 0]; (s.w.c / f'{q}.json').write_text(json.dumps(dict(teams=f['teams'], fps=30, swap=False, score=[0, 0], events=[], frames=[fr] * 3)))
         o = dict(cam='line', pose='line', label=[] if 'mood' in z else [3 * t, 3 * t + 1, 3 * t + 2], mood=z.get('mood')) if t < 2 else dict(cam='face', dir=z.get('dir', 1), names=False)
         t0 = s.now; s.add(kind='play', match=q, **{'from': 1, 'to': 1}, speed=1, secs=z.get('secs', 3.6), o=o, score=None, big=s.words(z.get('big', '')), bigFrom=z.get('big_from', 0), says=[], hud=dict(clock='none'), sfx=[]); s.caps(len(s.seg) - 1, t0, [[*c[:4], {**(c[4] if len(c) > 4 else {}), **(dict(y=905) if s.size[0] < s.size[1] else {})}] for c in z.get('says', [])], f)
