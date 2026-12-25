@@ -54,7 +54,7 @@ for (const [name, p] of Object.entries(LIST)) {
   if (arg.only && !arg.only.split(",").includes(name)) continue;
   for (const [end, size, dpr, w] of [["", "390x844", 2, 720], ["-w", "1440x900", 1, 1440]]) {
     const shoot = [path.join(here, "setbench/shoot.mjs"), `--set=${p.set}`, `--size=${size}`, `--dpr=${dpr}`, `--out=${path.join(tmp, name)}`, p.shot ? `--shot=${p.shot}` : `--cam=${p.cam}`];
-    execFileSync("flock", ["-w", "7200", path.resolve(root, "../gl.lock"), "timeout", "240", "nice", "-n", "10", process.execPath, ...shoot], { cwd: root, stdio: ["ignore", "ignore", "inherit"] });
+    for (let go = 0; ; go++) try { execFileSync("flock", ["-w", "7200", path.resolve(root, "../gl.lock"), "timeout", "240", "nice", "-n", "10", process.execPath, ...shoot], { cwd: root, stdio: ["ignore", "ignore", "inherit"] }); break; } catch (e) { if (go) throw e; } // (a full machine: once more)
     process.stdout.write(execFileSync("python3", ["-I", "-c", SAVE, path.join(tmp, `${name}-${size}-1.png`), path.join(to, `place-${name}${end}.webp`), String(w), String(p.light ?? 1), String(p.grass ?? 1)], { encoding: "utf8" }));
   }
 }

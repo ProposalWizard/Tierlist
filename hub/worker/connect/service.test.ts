@@ -35,7 +35,7 @@ function open(): Bench {
     };
   };
   const enter = async (t: string, id: string) => { const who = WHO[t]; return { ok: true, value: who && spaces[id] && (id === "sp1" || who === harry) ? { actor: who, space: { id, handle: id === "sp1" ? "knowitball" : "harry", name: id === "sp1" ? "Knowitball" : "Harry", tz: "Europe/London" } } : null }; };
-  const env = { HUB_SECRET: SECRET, SITE, DIRECTORY: { idFromName: () => "d", get: () => ({ enter, appSealed: async (n: string) => (keys[n] ? seal(SECRET, `app/${n}`, { key: keys[n] }) : null), allSpaces: async () => Object.keys(spaces) }) }, SPACE: { idFromName: (id: string) => id, get: (id: string) => space(id) } } as unknown as Env;
+  const env = { HUB_SECRET: SECRET, SITE, DIRECTORY: { idFromName: () => "d", get: () => ({ enter, appSealed: async (n: string) => (keys[n] ? seal(SECRET, `app/${n}`, { key: keys[n] }) : null), allSpaces: async () => Object.keys(spaces), everywhere: async (t: string) => (await Promise.all(Object.keys(spaces).map(async (id) => (await enter(t, id)).value))).filter(Boolean) }) }, SPACE: { idFromName: (id: string) => id, get: (id: string) => space(id) } } as unknown as Env;
   return { spaces, ctx, env, there: pretend.stateOf(ctx), calls: [], net: {}, keys };
 }
 beforeEach(() => {

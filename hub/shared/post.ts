@@ -1,4 +1,5 @@
 /** Getting a post ready, the parts that are only maths: which accounts, which settings, which times, how full the week is. Pure. */
+import { A_KIND } from "./checks";
 import { PLATFORM, type Kind, type Platform } from "./lists";
 import type { Account, PostOptions, Video } from "./types";
 import { addDays, clockOf, dayOf, momentOf, weekday } from "./time";
@@ -9,10 +10,10 @@ export const TOO_LATE = 3 * HOUR;
 
 /** Can this account take this kind of video, by itself or by hand? */
 export const takes = (a: Pick<Account, "platform" | "how">, k: Kind) => a.how === "hand" || PLATFORM[a.platform].auto.includes(k);
-/** The accounts a video goes to when nobody says: its own plan, else everything in the first group that can take it. */
-export function usualOf<A extends Pick<Account, "id" | "groupId" | "platform" | "how" | "state">>(v: Pick<Video, "kind" | "planAccounts">, accounts: readonly A[], firstGroup: string | null | undefined): A[] {
+/** The accounts a video goes to when nobody says: its own plan, else everything in the first group that can take it. `all` counts the ones nobody has connected yet too: a plan is for them as well. */
+export function usualOf<A extends Pick<Account, "id" | "groupId" | "platform" | "how" | "state">>(v: Pick<Video, "kind" | "planAccounts">, accounts: readonly A[], firstGroup: string | null | undefined, all = false): A[] {
   const planned = accounts.filter((a) => v.planAccounts?.includes(a.id)); if (planned.length) return planned;
-  return accounts.filter((a) => a.groupId === firstGroup && a.platform !== "practice" && a.state !== "off" && takes(a, v.kind));
+  return accounts.filter((a) => a.groupId === firstGroup && a.platform !== "practice" && (all || a.state !== "off") && takes(a, v.kind));
 }
 
 /* ------------------------------------------------ what a yes covers */
@@ -46,6 +47,16 @@ export function fullOptions(p: Platform, k: Kind, how: Account["how"], o: PostOp
   const out: Record<string, unknown> = {}; for (const s of list) { const v = o?.[s.key] ?? s.usual; if (v != null) out[s.key] = v; }
   if (p === "youtube" && o?.playlist) out.playlist = o.playlist;
   return out as PostOptions;
+}
+
+/** What happens anyway where a place doesn't have the setting. */
+const ANYWAY: { key: keyof PostOptions; is: unknown; label: string }[] = [
+  { key: "visibility", is: "public", label: "Who can see it" }, { key: "ai", is: false, label: AI.label }, { key: "comments", is: true, label: "Let people comment" }, { key: "duet", is: true, label: "Let people duet it" }, { key: "stitch", is: true, label: "Let people stitch it" },
+  { key: "shareToFeed", is: true, label: "Show it in the feed too" }, { key: "trial", is: false, label: "Trial Reel" }, { key: "notify", is: true, label: "Tell subscribers" }, { key: "playlist", is: undefined, label: "Playlist" }];
+/** Why something that was asked for can't be set there, or null. Leaving it out without a word would be worse: "only you" would go out to everyone. */
+export function cantSet(a: Pick<Account, "name" | "platform" | "how">, k: Kind, o: PostOptions | null | undefined): string | null {
+  const has = (key: keyof PostOptions) => a.how !== "hand" && (settingsFor(a.platform, k).some((s) => s.key === key) || (key === "playlist" && a.platform === "youtube")), odd = ANYWAY.find((s) => o?.[s.key] != null && o[s.key] !== s.is && !has(s.key)); if (!odd) return null;
+  return a.how === "hand" ? `${a.name} is posted by hand, so "${odd.label}" is set there by whoever posts it. Leave it out here.` : `${a.name} has no setting for "${odd.label}" on ${A_KIND[k]}. Leave it out, or post there by hand.`;
 }
 
 /* ------------------------------------------------ good times */

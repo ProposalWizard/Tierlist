@@ -17,10 +17,10 @@ export default [
   // ── Vic's office ──
   { name: "office-paper", set: "gaffer-office", mood: "interior-warm", scene: ["paper", 2, "office"],
     cast: [sit("vic", "desk", { feel: ["focused", 0.5], eyes: "you" }), sit("you", "chair", { feel: ["tense", 0.6], eyes: "vic" })],
-    shots: [{ name: "wide", pos: [0.72, 1.44, 2.05], look: [-0.06, 0.92, -1.0], lens: 23 }, { name: "vic", face: "vic", preset: "medium", pos: [0.42, 1.28, 0.55], look: [-0.08, 1.12, -1.2], lens: 30 }, { name: "you", face: "you", preset: "medium", pos: [-0.5, 1.3, -1.35], look: [0.1, 1.02, 0.2], lens: 30 }] },
+    shots: [{ name: "wide", pos: [1.12, 1.46, 1.95], look: [-0.16, 0.92, -1.0], lens: 23 }, { name: "vic", face: "vic", preset: "medium", pos: [0.42, 1.28, 0.55], look: [-0.08, 1.12, -1.2], lens: 30 }, { name: "you", face: "you", preset: "medium", pos: [-0.5, 1.3, -1.35], look: [0.1, 1.02, 0.2], lens: 30 }] },
   { name: "office-meeting", set: "gaffer-office", mood: "interior-cool", scene: ["meeting", 5, "office"],
     cast: [sit("vic", "desk", { feel: ["focused", 0.7], eyes: "you" }), at("clive", "window", { feel: ["neutral", 0.5] }), at("len", "corner", { feel: ["sad", 0.6], eyes: "you" }), sit("you", "chair", { feel: ["tense", 0.7], eyes: "vic" })],
-    shots: [{ name: "wide", pos: [0.72, 1.44, 2.05], look: [-0.06, 0.92, -1.0], lens: 23 }] },
+    shots: [{ name: "wide", pos: [1.12, 1.46, 1.95], look: [-0.16, 0.92, -1.0], lens: 23 }] },
   // ── The Feathers ──
   { name: "pub-grill", set: "feathers", mood: "interior-warm", scene: ["grill", 6, "pub"],
     cast: [sit("nicky", "table", { feel: ["grin", 0.7], eyes: "you" }), sit("clive", "table2", { feel: ["neutral", 0.6], eyes: "nicky" }), sit("you", "chair", { feel: ["tense", 0.6], eyes: "nicky" })],

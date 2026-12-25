@@ -10,6 +10,11 @@
 //   broken: "codec"         the next video fails in processing   rejected: "duplicate"             the next video is turned down
 //   noCovers: true          the channel may not set covers       laggy: <ms>                       a timed video goes public this much later
 //   seconds, width, height  what the next uploads look like      session: <ms>                     how long an upload address lives (1 week)
+//   off: ["youtube"]        that API isn't turned on in Google Cloud (also "youtubeanalytics", "youtubereporting")
+//   hides: <ms>             a new video doesn't show up in lists for this long
+//   denies: <ms>            it is public, and for this long YouTube says that it is private; with wrong: "gone" that there is no such
+//                           video, with "failed" that it is broken. again: "no" or "gone": what a second request to make it public gets
+//   blank: true             there is no such video, whatever is asked about one that somebody uploaded with the hub
 import { createHash, randomBytes } from "node:crypto";
 
 const HOUR = 3_600_000, DAY = 24 * HOUR, KB256 = 262_144, SCOPE = "https://www.googleapis.com/auth/";
@@ -32,6 +37,7 @@ function world(ctx) {
   const now = ctx.now(), g = ctx.save.google = { people: {}, codes: {}, refresh: {}, access: {}, granted: {}, channels: {}, videos: {}, sessions: {}, playlists: {}, threads: [], jobs: [], used: { day: pacific(now), units: 0, uploads: 0 }, went: [], deleted: [], oops: [] };
   const channel = (cid, title, handle, subs, more = {}) => { g.channels[cid] = { id: cid, title, handle, subs, uploads: `UU${cid.slice(2)}`, since: now - 400 * DAY, long: "allowed", ...more }; return cid; };
   const kib = channel("UCpretendKnowItBall00001", "KnowItBall", "@knowitball", 48_300), cuts = channel("UCpretendKibCuts00000002", "KnowItBall Cuts", "@knowitballcuts", 1_240, { long: "eligible" });
+  g.playlists = { PLpretendShorts00000001: { channelId: kib, title: "All Shorts", items: [] } };
   g.people = { main: { name: "The KnowItBall account", channel: kib }, cuts: { name: "The Cuts account", channel: cuts }, empty: { name: "An account without a channel", channel: null } };
   const old = [["Why Arsenal can't stop scoring from corners", 41, 3, true], ["The slip that cost a title", 58, 9, true], ["Guess the club from three transfers", 35, 16, true], ["How PSG press, explained in 9 minutes", 544, 24, false], ["Every last-minute winner of the season", 612, 40, false], ["The keeper who scored five", 47, 55, true]];
   old.forEach(([title, seconds, days, short], i) => { const v = video(g, kib, { snippet: { title, description: `${title}. #football`, tags: ["football"], categoryId: "17" }, status: { privacyStatus: "public" } }, { at: now - days * DAY, seconds, width: short ? 1080 : 1920, height: short ? 1920 : 1080, id: `oldvideo00${i}` }); v.publicAt = v.uploadedAt; });
@@ -95,7 +101,7 @@ async function token(req, url, ctx) {
     const c = g.codes[f.get("code")]; if (!c || c.used || now - c.at > 10 * 60_000 || c.client !== f.get("client_id")) return bad(400, "invalid_grant", "Malformed auth code."); if (c.to !== f.get("redirect_uri")) return bad(400, "redirect_uri_mismatch", "Bad Request");
     // A refresh token comes only when it was asked for, and after the first time only with prompt=consent.
     c.used = true; const key = `1//0${id(48)}`, first = !g.granted[`${c.client}/${c.who}`]; g.granted[`${c.client}/${c.who}`] = true; g.refresh[key] = { key, client: c.client, scope: c.scope, who: c.who, at: now, endsAt: how.testing ? now + 7 * DAY : null };
-    return say({ access_token: access(g.refresh[key]), expires_in: 3599, ...(c.offline && (first || c.consent) ? { refresh_token: key } : {}), scope: c.scope, token_type: "Bearer" });
+    return say({ access_token: access(g.refresh[key]), expires_in: 3599, ...(c.offline && (first || c.consent) ? { refresh_token: key, ...(how.testing ? { refresh_token_expires_in: 604_799 } : {}) } : {}), scope: c.scope, token_type: "Bearer" });
   }
   if (f.get("grant_type") === "refresh_token") {
     const r = g.refresh[f.get("refresh_token")]; if (!r || r.dead || how.revoked || r.client !== f.get("client_id") || (r.endsAt && r.endsAt <= now)) return bad(400, "invalid_grant", "Token has been expired or revoked."); return say({ access_token: access(r), expires_in: 3599, scope: r.scope, token_type: "Bearer" });
@@ -104,6 +110,8 @@ async function token(req, url, ctx) {
 }
 
 /* ---------- YouTube ---------- */
+/** An API that isn't turned on in the project answers in Google's newer way: the reason is in `details`. */
+const off = (c, api, name) => { if (!(c.how.off ?? []).includes(api)) return; const message = `${name} has not been used in project 123456789012 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/${api}.googleapis.com/overview?project=123456789012 then retry.`; throw new Refuse(say({ error: { code: 403, message, errors: [{ message, domain: "usageLimits", reason: "accessNotConfigured", extendedHelp: "https://console.developers.google.com" }], status: "PERMISSION_DENIED", details: [{ "@type": "type.googleapis.com/google.rpc.ErrorInfo", reason: "SERVICE_DISABLED", domain: "googleapis.com", metadata: { service: `${api}.googleapis.com`, consumer: "projects/123456789012" } }] } }, 403)); };
 /** Who is calling, and may they? Gives back their channel. */
 function caller(c, req, scopes, channel = true) {
   const { g, now, how } = c, t = /^Bearer (\S+)$/.exec(req.headers.get("authorization") ?? "")?.[1], a = t && g.access[t]; if (!t) stop(401, "required", "Login Required.", "global");
@@ -135,7 +143,11 @@ function details(b, want, now, old) {
 const upload = (v, now) => (v.doneAt > now ? "uploaded" : v.broken ? "failed" : v.rejected ? "rejected" : "processed"), pic = (ctx, v, name = "mqdefault") => `${ctx.base}/i.ytimg.com/vi/${v.id}/${name}.jpg`;
 const seen = (v, now) => { if (!v.publicAt || v.publicAt > now) return { views: 0, likes: 0, comments: 0 }; const h = num(v.id), top = 1500 + (h % 60_000), age = (now - v.publicAt) / DAY, views = Math.round(top * (1 - Math.exp(-age / 3)) + age * (h % 40)); return { views, likes: Math.round(views * 0.045), comments: Math.round(views * 0.003) }; };
 const length = (v) => { const s = Math.round(v.seconds), m = Math.floor(s / 60), h = Math.floor(m / 60); return `PT${h ? `${h}H` : ""}${m % 60 ? `${m % 60}M` : ""}${s % 60 ? `${s % 60}S` : ""}`; };
+const blank = (c, v) => !!c.how.blank && !/^old/.test(v.id);
+/** It is public, and YouTube doesn't say so yet. */
+const denied = (ctx, v, now) => v.publicAt != null && now - v.publicAt < (ctx.how.google?.denies ?? 0);
 function shape(ctx, g, v, list, mine, now, q) {
+  if (denied(ctx, v, now)) v = { ...v, broken: ctx.how.google.wrong === "failed" ? "codec" : v.broken, publicAt: null, snippet: { ...v.snippet, publishedAt: v.uploadedAt }, status: { ...v.status, privacyStatus: "private", publishAt: null } };
   const s = seen(v, now), done = v.doneAt <= now, o = { kind: "youtube#video", etag: id(12), id: v.id }, thumb = (name, width, height) => ({ url: pic(ctx, v, name), width, height });
   if (list.includes("snippet")) o.snippet = { publishedAt: iso(v.snippet.publishedAt), channelId: v.channelId, title: v.snippet.title, description: v.snippet.description, thumbnails: { default: thumb("default", 120, 90), medium: thumb("mqdefault", 320, 180), high: thumb("hqdefault", 480, 360) }, channelTitle: g.channels[v.channelId].title, ...(v.snippet.tags.length ? { tags: v.snippet.tags } : {}), categoryId: v.snippet.categoryId, liveBroadcastContent: "none", ...(v.snippet.defaultLanguage ? { defaultLanguage: v.snippet.defaultLanguage } : {}), localized: { title: v.snippet.title, description: v.snippet.description } };
   // `containsSyntheticMedia` is only told back on a write, never when reading.
@@ -181,10 +193,10 @@ const YOUTUBE = {
   },
   async "GET /youtube/v3/videos"({ req, url, q, c, ctx }) {
     const { g, now } = c; only(url, ["part", "id", "maxHeight", "maxWidth", "hl"], ["id"]); const ch = caller(c, req, READ), want = parts(url, VIDEO_PARTS), ids = q.get("id").split(","); pay(c, 1); if (ids.length > 50) stop(400, "invalidFilters", "The request specifies too many ids.", "youtube.parameter");
-    return list("videoListResponse", ids.map((i) => g.videos[i]).filter((v) => v && (v.channelId === ch.id || v.status.privacyStatus !== "private")).map((v) => { if (v.channelId !== ch.id && want.includes("processingDetails")) stop(403, "forbidden", "The request is not properly authorized to access video file or processing information."); return shape(ctx, g, v, want, v.channelId === ch.id, now, q); }));
+    return list("videoListResponse", ids.map((i) => g.videos[i]).filter((v) => v && !blank(c, v) && now >= v.uploadedAt + (c.how.hides ?? 0) && !(c.how.wrong === "gone" && denied(ctx, v, now)) && (v.channelId === ch.id || v.status.privacyStatus !== "private")).map((v) => { if (v.channelId !== ch.id && want.includes("processingDetails")) stop(403, "forbidden", "The request is not properly authorized to access video file or processing information."); return shape(ctx, g, v, want, v.channelId === ch.id, now, q); }));
   },
   async "PUT /youtube/v3/videos"({ req, url, c, ctx, mine }) {
-    const { g, now } = c; only(url, ["part"]); const ch = caller(c, req, WRITE), want = parts(url, VIDEO_PARTS), b = await body(req); pay(c, 50); if (!b.id) stop(400, "missingRequiredParameter", "Missing video id", "youtube.parameter"); const v = mine(b.id, ch); details(b, want, now, v); v.edits++;
+    const { g, now } = c; only(url, ["part"]); const ch = caller(c, req, WRITE), want = parts(url, VIDEO_PARTS), b = await body(req); pay(c, 50); if (!b.id) stop(400, "missingRequiredParameter", "Missing video id", "youtube.parameter"); const v = mine(b.id, ch); if (c.how.again && v.publicAt && b.status?.privacyStatus === "public") { v.again = (v.again ?? 0) + 1; if (c.how.again === "gone") stop(404, "videoNotFound", "The video that you are trying to update cannot be found.", "youtube.video"); stop(403, "forbidden", "The video is public already."); } details(b, want, now, v); v.edits++;
     // What is left out of a part that was named is cleared, or goes back to what YouTube starts with.
     if (want.includes("snippet")) { const s = b.snippet; v.snippet = { ...v.snippet, title: s.title, description: s.description ?? "", tags: s.tags ?? [], categoryId: String(s.categoryId), defaultLanguage: s.defaultLanguage ?? v.snippet.defaultLanguage }; } if (want.includes("paidProductPlacementDetails")) v.paid = b.paidProductPlacementDetails?.hasPaidProductPlacement ?? false;
     if (want.includes("status")) {
@@ -203,10 +215,15 @@ const YOUTUBE = {
   },
   async "GET /youtube/v3/playlistItems"({ req, url, q, c, ctx }) {
     const { g } = c; only(url, ["part", "playlistId", "maxResults", "pageToken", "videoId"], ["playlistId"]); const ch = caller(c, req, READ), want = parts(url, ["snippet", "contentDetails", "status", "id"]), max = Number(q.get("maxResults") ?? 5); pay(c, 1); if (!(max >= 0 && max <= 50)) stop(400, "invalidValue", `Invalid value '${max}'. Values must be within the range: [0, 50]`, "youtube.parameter");
+    const own = g.playlists[q.get("playlistId")]; if (own) { const items = own.items.filter((i) => !q.get("videoId") || i.videoId === q.get("videoId")).slice(0, max); return list("playlistItemListResponse", items.map((i) => ({ kind: "youtube#playlistItem", etag: id(12), id: i.id, ...(want.includes("snippet") ? { snippet: { playlistId: q.get("playlistId"), resourceId: { kind: "youtube#video", videoId: i.videoId } } } : {}) }))); }
     const owner = Object.values(g.channels).find((x) => x.uploads === q.get("playlistId")), from = q.get("pageToken") ? Number(Buffer.from(q.get("pageToken"), "base64url").toString()) : 0; if (Number.isNaN(from)) stop(400, "invalidPageToken", "Invalid page token.", "youtube.parameter"); if (!owner) stop(404, "playlistNotFound", "The playlist identified with the request's playlistId parameter cannot be found.", "youtube.playlistItem");
     const all = Object.values(g.videos).filter((v) => v.channelId === owner.id && (owner.id === ch.id || v.status.privacyStatus === "public") && (!q.get("videoId") || v.id === q.get("videoId"))).sort((a, b) => b.uploadedAt - a.uploadedAt);
     const items = all.slice(from, from + max).map((v, i) => ({ kind: "youtube#playlistItem", etag: id(12), id: `${owner.uploads}.${v.id}`, ...(want.includes("snippet") ? { snippet: { publishedAt: iso(v.uploadedAt), channelId: v.channelId, title: v.snippet.title, description: v.snippet.description, thumbnails: { medium: { url: pic(ctx, v), width: 320, height: 180 } }, channelTitle: owner.title, playlistId: owner.uploads, position: from + i, resourceId: { kind: "youtube#video", videoId: v.id } } } : {}), ...(want.includes("contentDetails") ? { contentDetails: { videoId: v.id, ...(v.publicAt ? { videoPublishedAt: iso(v.publicAt) } : {}) } } : {}), ...(want.includes("status") ? { status: { privacyStatus: v.status.privacyStatus } } : {}) }));
     return list("playlistItemListResponse", items, { pageInfo: { totalResults: all.length, resultsPerPage: max }, ...(max && from + max < all.length ? { nextPageToken: Buffer.from(String(from + max)).toString("base64url") } : {}) });
+  },
+  async "POST /youtube/v3/playlistItems"({ req, url, c, mine }) {
+    const { g } = c; only(url, ["part"]); const ch = caller(c, req, WRITE), want = parts(url, ["snippet", "contentDetails", "status", "id"]), b = await body(req); pay(c, 50); const l = g.playlists[b.snippet?.playlistId], vid = b.snippet?.resourceId?.videoId; if (!want.includes("snippet") || b.snippet?.resourceId?.kind !== "youtube#video") stop(400, "resourceIdRequired", "The request must specify a resource.", "youtube.playlistItem");
+    if (!l) stop(404, "playlistNotFound", "The playlist identified with the request's playlistId property cannot be found.", "youtube.playlistItem"); if (l.channelId !== ch.id) stop(403, "playlistItemsNotAccessible", "Forbidden", "youtube.playlistItem"); mine(vid, ch); if (l.items.some((i) => i.videoId === vid)) g.oops.push("a video put in the same playlist twice"); const i = { id: id(40), videoId: vid }; l.items.push(i); return say({ kind: "youtube#playlistItem", id: i.id, snippet: { playlistId: b.snippet.playlistId, resourceId: b.snippet.resourceId } });
   },
   async "GET /youtube/v3/commentThreads"({ req, url, q, c }) {
     const { g } = c; only(url, ["part", "videoId", "allThreadsRelatedToChannelId", "id", "order", "maxResults", "pageToken", "textFormat"]); const ch = caller(c, req, WRITE), want = parts(url, ["snippet", "replies", "id"]), max = Number(q.get("maxResults") ?? 20), by = ["videoId", "allThreadsRelatedToChannelId", "id"].filter((k) => q.get(k)); pay(c, 1);
@@ -219,7 +236,7 @@ const YOUTUBE = {
   async "GET /youtube/v3/videoCategories"({ req, url, c }) { only(url, ["part", "regionCode", "id", "hl"]); caller(c, req, READ); pay(c, 1); return list("videoCategoryListResponse", CATEGORIES.map((k) => ({ kind: "youtube#videoCategory", id: k, snippet: { title: { 17: "Sports", 24: "Entertainment", 20: "Gaming", 22: "People & Blogs" }[k] ?? `Category ${k}`, assignable: true } }))); },
 };
 async function youtube(req, url, ctx) {
-  const c = live(ctx), line = `${req.method} ${url.pathname}`, mine = (vid, ch) => { const v = c.g.videos[vid]; if (!v) stop(404, "videoNotFound", "The video cannot be found. Check the value of the id.", "youtube.video"); if (v.channelId !== ch.id) stop(403, "forbidden", "Forbidden"); return v; };
+  const c = live(ctx); off(c, "youtube", "YouTube Data API v3"); const line = `${req.method} ${url.pathname}`, mine = (vid, ch) => { const v = c.g.videos[vid]; if (!v || blank(c, v)) stop(404, "videoNotFound", "The video cannot be found. Check the value of the id.", "youtube.video"); if (v.channelId !== ch.id) stop(403, "forbidden", "Forbidden"); return v; };
   return Object.hasOwn(YOUTUBE, line) ? YOUTUBE[line]({ req, url, q: url.searchParams, c, ctx, mine }) : no(404, "notFound", `Not found: ${line}`, "global");
 }
 
@@ -227,6 +244,7 @@ async function youtube(req, url, ctx) {
 const noon = (s) => Date.parse(`${s}T12:00:00Z`), METRICS = ["views", "engagedViews", "estimatedMinutesWatched", "averageViewDuration", "averageViewPercentage", "likes", "comments", "shares", "subscribersGained", "subscribersLost", "audienceWatchRatio", "relativeRetentionPerformance", "viewerPercentage"], ASK = ["ids", "startDate", "endDate", "metrics", "dimensions", "filters", "sort", "maxResults", "startIndex"];
 async function analytics(req, url, ctx) {
   const c = live(ctx), { g, now } = c, q = url.searchParams, bad = (why = "The query is not supported.") => stop(400, "badRequest", why, "global"); if (`${req.method} ${url.pathname}` !== "GET /v2/reports") return no(404, "notFound", "Not found", "global");
+  off(c, "youtubeanalytics", "YouTube Analytics API");
   // Both scopes are needed: the numbers one and the plain reading one.
   const ch = caller(c, req, NUMBERS); caller(c, req, [SCOPE + "youtube.readonly"]); if (c.how.quota) stop(429, "rateLimitExceeded", "Quota exceeded for quota metric 'Queries' and limit 'Queries per day'.", "global"); for (const k of q.keys()) if (!ASK.includes(k)) bad(`Unknown parameter ${k}`); for (const k of ASK.slice(0, 4)) if (!q.get(k)) bad(`Required parameter: ${k}`);
   if (!["channel==MINE", `channel==${ch.id}`].includes(q.get("ids"))) stop(403, "forbidden", "Forbidden", "global"); for (const k of ["startDate", "endDate"]) if (!/^\d{4}-\d\d-\d\d$/.test(q.get(k))) bad(`Invalid value for parameter ${k}`); if (q.get("startDate") > q.get("endDate")) bad("startDate must not be after endDate");
@@ -248,7 +266,7 @@ async function analytics(req, url, ctx) {
   return say({ kind: "youtubeAnalytics#resultTable", columnHeaders: cols, ...(rows.length ? { rows } : {}) });
 }
 async function reporting(req, url, ctx) {
-  const c = live(ctx), { g, now } = c, ch = caller(c, req, NUMBERS), at = `${req.method} ${url.pathname}`, mine = g.jobs.filter((j) => j.channelId === ch.id), bare = ({ channelId: _c, ...j }) => j, gone = () => stop(404, "notFound", "Requested entity was not found.", "global");
+  const c = live(ctx); off(c, "youtubereporting", "YouTube Reporting API"); const { g, now } = c, ch = caller(c, req, NUMBERS), at = `${req.method} ${url.pathname}`, mine = g.jobs.filter((j) => j.channelId === ch.id), bare = ({ channelId: _c, ...j }) => j, gone = () => stop(404, "notFound", "Requested entity was not found.", "global");
   if (at === "GET /v1/jobs") return say(mine.length ? { jobs: mine.map(bare) } : {});
   if (at === "POST /v1/jobs") { const b = await body(req); if (!["channel_reach_basic_a1", "channel_reach_combined_a1"].includes(b.reportTypeId) || !b.name) stop(400, "badRequest", "Invalid report type.", "global"); if (mine.some((j) => j.reportTypeId === b.reportTypeId)) stop(409, "alreadyExists", "Requested entity already exists", "global"); const j = { id: id(36), reportTypeId: b.reportTypeId, name: b.name, createTime: iso(now), channelId: ch.id }; g.jobs.push(j); return say(bare(j)); }
   const files = /^GET \/v1\/jobs\/([^/]+)\/reports$/.exec(at), get = /^GET \/v1\/media\/CHANNEL\/([^/]+)\/jobs\/([^/]+)\/reports\/(\d+)$/.exec(at);
@@ -267,4 +285,10 @@ async function reporting(req, url, ctx) {
 /** Little pictures, so a list of videos doesn't look broken. */
 const picture = async (_req, url) => { const h = num(url.pathname.split("/")[1] === "vi" ? url.pathname.split("/")[2] : url.pathname.split("/")[1]) % 360; return new Response(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="hsl(${h} 45% 32%)"/><circle cx="160" cy="90" r="34" fill="hsl(${h} 60% 72%)"/></svg>`, { headers: { "content-type": "image/svg+xml", "cache-control": "max-age=600" } }); };
 const safe = (fn) => async (req, url, ctx) => { try { return await fn(req, url, ctx); } catch (e) { if (e instanceof Refuse) return e.answer; throw e; } };
+/** What anybody can see without signing in: the newest 15 shorts (UUSH…) or long videos (UULF…) of one of these channels, as YouTube's list for feed readers says it. Null for any other channel. */
+export function publicList(ctx, list) {
+  const cid = `UC${list.slice(4)}`, { g, now } = live(ctx); if (!g.channels[cid]) return null; const short = list.startsWith("UUSH"), upright = (v) => v.height >= v.width && v.seconds <= 180;
+  const l = Object.values(g.videos).filter((v) => v.channelId === cid && v.status.privacyStatus === "public" && !denied(ctx, v, now) && upright(v) === short).sort((a, b) => b.publicAt - a.publicAt).slice(0, 15);
+  return l.map((v) => ({ id: v.id, title: v.snippet.title, words: v.snippet.description, at: v.publicAt, views: Math.round((num(v.id) % 40_000) * Math.min(1, (now - v.publicAt) / (6 * DAY))) }));
+}
 export const hosts = { "accounts.google.com": safe(accounts), "oauth2.googleapis.com": safe(token), "www.googleapis.com": safe(youtube), "youtubeanalytics.googleapis.com": safe(analytics), "youtubereporting.googleapis.com": safe(reporting), "i.ytimg.com": picture, "yt3.ggpht.com": picture };

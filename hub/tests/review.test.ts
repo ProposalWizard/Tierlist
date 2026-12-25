@@ -1,8 +1,9 @@
 /** Review and library: notes on a moment, versions, reading a video file's own frames, reading file names. */
 import { describe, expect, it } from "vitest";
-import { frameOf, middleOf, readFilm } from "../shared/film";
+import { frameOf, middleOf, readFilm, readParts, wayTo } from "../shared/film";
 import { aboutName, fit, inOrder, inTurn, noteFrom, readName, versionsOf, whichVideo, worries, wrongFile, type Candidate } from "../shared/names";
 import { fixList, markWords, readDrawing, thin } from "../shared/notes";
+import { layOut, rowsIn } from "../web/src/screens/library/list";
 import { claude, harry, helper, mikey, START, viewer, world } from "./world";
 
 const H = 3600_000, box = { shapes: [{ k: "box", c: "red", p: [[0.1, 0.1], [0.3, 0.2]] }] };
@@ -30,7 +31,9 @@ describe("notes on a moment", () => {
     expect(w.as(mikey, "note.edit", { id: n.id, atS: 1.5 })).toMatchObject({ atS: 1.5, toS: null, text: "Too late" }); expect(w.as(mikey, "note.edit", { id: n.id, text: "Half a second too late" }).atS).toBe(1.5);
     expect(() => w.as(helper, "note.edit", { id: n.id, text: "no" })).toThrow(/Only the person who wrote/); expect(() => w.as(claude, "note.edit", { id: n.id, text: "no" })).toThrow(/Only the person who wrote/);
     expect(() => w.as(helper, "note.remove", { id: n.id })).toThrow(/Only the person who wrote/); expect(() => w.as(claude, "note.remove", { id: n.id })).toThrow(/on the website/);
-    w.as(helper, "note.add", { videoId: v.id, parentId: n.id, text: "ok" }); w.as(harry, "note.remove", { id: n.id }); expect(w.as(harry, "notes.list", { videoId: v.id })).toEqual([]);
+    // An answer has words of its own, and never a moment.
+    const r = w.as(helper, "note.add", { videoId: v.id, parentId: n.id, text: "ok" }); expect(w.as(helper, "note.edit", { id: r.id, text: "Fixed in version 2", atS: 3 })).toMatchObject({ text: "Fixed in version 2", atS: null, parentId: n.id }); expect(() => w.as(mikey, "note.edit", { id: r.id, text: "no" })).toThrow(/Only the person who wrote/);
+    w.as(harry, "note.remove", { id: n.id }); expect(w.as(harry, "notes.list", { videoId: v.id })).toEqual([]);
   });
   it("stays with the first person when two tick the same note, and an answer opens it again", () => {
     const { w, v } = ready(); w.upload(mikey, v.id); const n = w.as(harry, "note.add", { videoId: v.id, atS: 2, text: "Louder" });
@@ -73,11 +76,12 @@ describe("the frames of a video file", () => {
   /** A tiny real MP4 head: one picture track, with whatever times the test needs. */
   const u32 = (...n: number[]) => n.flatMap((x) => [(x >>> 24) & 255, (x >>> 16) & 255, (x >>> 8) & 255, x & 255]), u16 = (...n: number[]) => n.flatMap((x) => [(x >> 8) & 255, x & 255]), text = (s: string) => [...s].map((c) => c.charCodeAt(0));
   const b = (name: string, ...inside: number[][]) => { const body = inside.flat(); return [...u32(body.length + 8), ...text(name), ...body]; };
-  function film(o: { stts: [number, number][]; ctts?: [number, number][]; edit?: [number, number][]; scale?: number; four?: string; turned?: boolean; sound?: boolean }) {
+  function film(o: { stts: [number, number][]; ctts?: [number, number][]; edit?: [number, number][]; scale?: number; four?: string; turned?: boolean; sound?: boolean; parts?: { sizes: number[]; runs: [number, number][]; chunks: number[]; whole?: number[] } }) {
     const scale = o.scale ?? 30000, long = o.stts.reduce((a, [n, d]) => a + n * d, 0), flat = (l: [number, number][]) => [...u32(0, l.length), ...l.flatMap(([a, c]) => u32(a, c))];
     const matrix = o.turned ? u32(0, 65536, 0, -65536, 0, 0, 0, 0, 0x40000000) : u32(65536, 0, 0, 0, 65536, 0, 0, 0, 0x40000000);
     const track = b("trak", b("tkhd", u32(0, 0, 0, 1, 0, long), u32(0, 0, 0, 0), matrix, u32(1920 * 65536, 1080 * 65536)), o.edit ? b("edts", b("elst", u32(0, o.edit.length), o.edit.flatMap(([d, at]) => u32(d, at, 65536)))) : [],
-      b("mdia", b("mdhd", u32(0, 0, 0, scale, long, 0)), b("hdlr", u32(0, 0), text("vide"), u32(0, 0, 0, 0)), b("minf", b("stbl", b("stsd", u32(0, 1), b(o.four ?? "avc1", u32(0, 1, 0, 0, 0, 0), u16(1920, 1080), u32(0, 0))), b("stts", flat(o.stts)), o.ctts ? b("ctts", flat(o.ctts)) : []))));
+      b("mdia", b("mdhd", u32(0, 0, 0, scale, long, 0)), b("hdlr", u32(0, 0), text("vide"), u32(0, 0, 0, 0)), b("minf", b("stbl", b("stsd", u32(0, 1), b(o.four ?? "avc1", u32(0, 1, 0, 0, 0, 0), u16(1920, 1080), u32(0, 0), o.parts ? [...Array(42).fill(0), ...b("avcC", [1, 100, 0, 40, 255, 225, 0, 0])] : [])), b("stts", flat(o.stts)), o.ctts ? b("ctts", flat(o.ctts)) : [],
+        ...(o.parts ? [b("stsz", u32(0, 0, o.parts.sizes.length, ...o.parts.sizes)), b("stsc", u32(0, o.parts.runs.length), o.parts.runs.flatMap(([a, n]) => u32(a, n, 1))), b("stco", u32(0, o.parts.chunks.length, ...o.parts.chunks)), o.parts.whole ? b("stss", u32(0, o.parts.whole.length, ...o.parts.whole)) : []] : [])))));
     const moov = b("moov", b("mvhd", u32(0, 0, 0, 1000, 0)), track, o.sound ? b("trak", b("mdia", b("hdlr", u32(0, 0), text("soun"), u32(0, 0, 0)))) : []);
     const all = new Uint8Array([...b("ftyp", text("isom"), u32(0)), ...b("mdat", Array(200_000).fill(7)), ...moov]); let read = 0; return { all, bytes: async (from: number, to: number) => { read += to - from; return all.slice(from, to); }, read: () => read };
   }
@@ -93,8 +97,34 @@ describe("the frames of a video file", () => {
     for (const stts of [[[200, 1001]], [[30, 1000], [1, 1900], [40, 700], [10, 1000]]] as [number, number][][]) { const t = (await load({ stts })).times!; let s = middleOf(t, 0); for (let i = 1; i < t.length; i++) { s = middleOf(t, frameOf(t, s) + 1); expect(frameOf(t, s)).toBe(i); } for (let i = t.length - 2; i >= 0; i--) { s = middleOf(t, frameOf(t, s) - 1); expect(frameOf(t, s)).toBe(i); } }
     const t = (await load({ stts: [[30, 1000]] })).times!; expect(frameOf(t, 0)).toBe(0); expect(frameOf(t, 99)).toBe(29); expect(middleOf(t, -5)).toBeCloseTo(1 / 60, 5); expect(middleOf(t, 99)).toBeCloseTo(29.5 / 30, 5);
   });
+  it("knows which bytes are one picture, and reads no more than it needs", async () => {
+    const parts = { sizes: [900, 10, 20, 30, 40, 50, 800, 60, 70, 80], runs: [[1, 4], [3, 2]] as [number, number][], chunks: [1000, 5000, 9000], whole: [1, 7] }, f = film({ stts: [[10, 15000]], parts }), p = (await readParts(f.bytes, f.all.length))!;
+    expect(p.codec).toBe("avc1.640028"); expect([...p.about.slice(0, 4)]).toEqual([1, 100, 0, 40]); expect([...p.from]).toEqual([1000, 1900, 1910, 1930, 5000, 5040, 5090, 5890, 9000, 9070]); expect([...p.whole]).toEqual([1, 0, 0, 0, 0, 0, 1, 0, 0, 0]); expect(p.at[3]).toBeCloseTo(1.5, 5);
+    // Exactly this one: from the last whole picture up to it. When one close by will do: the whole one, if it is near enough.
+    expect(wayTo(p, 2.5)).toEqual({ first: 0, last: 5 }); expect(wayTo(p, 2.6, 0.6)).toEqual({ first: 6, last: 6 }); expect(wayTo(p, 1.8, 0.4)).toEqual({ first: 0, last: 4 }); expect(wayTo(p, 99, 0.1)).toEqual({ first: 6, last: 9 }); expect(wayTo(p, 0, 1)).toEqual({ first: 0, last: 0 });
+    // Every picture stands by itself in a file without that list. Turned, or of another kind: the player has to show it.
+    const all = film({ stts: [[10, 15000]], parts: { ...parts, whole: undefined } }); expect([...(await readParts(all.bytes, all.all.length))!.whole]).toEqual(Array(10).fill(1));
+    for (const o of [{ turned: true }, { four: "hvc1" }, { parts: undefined }, { parts: { ...parts, sizes: [1, 2] } }, { parts: { ...parts, chunks: [1000] } }]) { const x = film({ stts: [[10, 15000]], parts, ...o }); expect(await readParts(x.bytes, x.all.length)).toBeNull(); }
+  });
   it("says nothing about a file it can't read", async () => {
     const no = async (a: number[]) => readFilm(async (x, y) => new Uint8Array(a).slice(x, y), a.length); expect(await no([])).toBeNull(); expect(await no(text("RIFF....WEBPVP8 "))).toBeNull(); expect(await no([...u32(16), ...text("ftypisom"), ...u32(0), ...u32(9999), ...text("moov")])).toBeNull(); expect(await no([...u32(8), ...text("ftyp"), ...u32(3), ...text("mdat")])).toBeNull();
+  });
+});
+
+describe("who makes the poster and the contact sheet", () => {
+  const put = (w: ReturnType<typeof world>, versionId: string, to: "poster" | "sheet") => { const f = w.as(mikey, "file.start", { name: `${to}.jpg`, type: "image/jpeg", bytes: 900, what: { to, versionId } }); w.hub("file.ready", { id: f.id, bytes: 900 }); };
+  it("gives the job to one device, and to nobody once they are there", () => {
+    const { w, v } = ready(), r = w.upload(claude, v.id), ask = (who = harry, o: { failed?: true; soon?: true } = {}) => w.as(who, "version.shoot", { id: r.id, ...o }), ours = { poster: true, sheet: true, facts: false };
+    expect(ask()).toMatchObject(ours); expect(ask(mikey)).toEqual({ wait: 240_000 }); w.clock.now += 60_000; expect(ask()).toEqual({ wait: 180_000 });
+    // The first one couldn't read the film: the other may try at once. A device that just went away blocks it for four minutes, no longer.
+    expect(ask(harry, { failed: true })).toBeNull(); expect(ask(mikey)).toMatchObject(ours); w.clock.now += 240_000; expect(ask()).toMatchObject(ours); ask(harry, { failed: true });
+    // The one who uploaded it has the film at hand, so a minute is plenty.
+    expect(ask(mikey, { soon: true })).toMatchObject(ours); expect(ask()).toEqual({ wait: 60_000 }); w.clock.now += 60_000;
+    put(w, r.id, "poster"); expect(ask()).toMatchObject({ poster: false, sheet: true }); put(w, r.id, "sheet"); expect(ask()).toBeNull(); w.clock.now += H; expect(ask()).toBeNull();
+  });
+  it("is for people who may edit, on the website; a static only needs the sheet", () => {
+    const { w, v } = ready(), r = w.upload(claude, v.id); expect(() => w.as(viewer, "version.shoot", { id: r.id })).toThrow(/look and leave notes/); expect(() => w.as(claude, "version.shoot", { id: r.id })).toThrow(/on the website/);
+    const s = ready("static"), p = pictures(s.w, s.v.id, 3); expect(s.w.as(harry, "version.shoot", { id: p.id })).toMatchObject({ film: false, poster: false, sheet: true, facts: false, urls: { length: 3 } }); expect(w.as(harry, "version.shoot", { id: "r_gone_long_ago" })).toBeNull();
   });
 });
 
@@ -103,6 +133,7 @@ describe("which video a file is", () => {
   const all = [V("a", 47, "short", "Where are they now: Real Madrid 2018"), V("b", 48, "short", "Guess the player from 3 clubs"), V("c", 14, "long", "What if you were born as Ronaldo?"), V("d", 47, "long", "The Football Iceberg, part 1"), V("e", 9, "static", "Combined XI: Arsenal and City"), V("f", 442, "short", "Why keepers wear gloves now"), V("g", 50, "short", "Ronaldo or Messi: 10 questions")];
   it.each([
     ["047.mp4", 47, null, ""], ["047 - Where are they now - v2.mp4", 47, 2, "Where are they now"], ["v2_Real Madrid_final.mov", null, 2, "Real Madrid"], ["KIB_047_real-madrid_v03 (1).mp4", 47, 3, "real-madrid"], ["short 47 v3.mp4", 47, 3, ""], ["7 - Goals of the week.mp4", 7, null, "Goals of the week"],
+    ["keepers gloves FINAL 2.mp4", null, null, "keepers gloves"], ["Real Madrid_final2.mov", null, null, "Real Madrid"], ["Top 10 edit 3.mp4", null, null, "Top 10"], ["Champions League Final 2.mp4", null, null, "Champions League Final 2"],
     ["7-1 Brazil Germany.mp4", null, null, "7-1 Brazil Germany"], ["2018 where are they now.mp4", null, null, "2018 where are they now"], ["10 greatest goals.mp4", null, null, "10 greatest goals"], ["IMG_2034.MOV", null, null, ""], ["Screen Recording 2026-12-25 at 10.31.22.mov", null, null, ""], ["Guess the player FINAL FINAL 1080x1920 60fps.mp4", null, null, "Guess the player"],
     ["#12 born as ronaldo.mp4", 12, null, "born as ronaldo"], ["born as ronaldo version 4.mp4", null, 4, "born as ronaldo"], ["3a7d1f2e-9b1c-4c55-8a11-1c2d3e4f5a6b.mp4", null, null, ""], ["Mbappé penalty.mp4", null, null, "Mbappé penalty"],
   ] as const)("reads %s", (file, num, version, title) => { expect(readName(file)).toMatchObject({ num, version, title }); });
@@ -130,6 +161,11 @@ describe("which video a file is", () => {
       expect(whichVideo(name, one, "short")).toMatchObject({ id: "s", sure: true }); expect(whichVideo(name, one)).toMatchObject({ id: "s", sure: true });
       expect(whichVideo(name, one, "long")).toMatchObject({ id: "s", sure: false, maybe: ["s", "l"], why: 'The name fits 001 "Where are they now: Real Madrid 2018", but that is a short and this file is wide.' });
       expect(whichVideo("001 - Where are they now Real Madrid 2018 - Long - v1.mp4", one, "short").why).toBe('The name fits 001 "Where are they now: Real Madrid 2018", but that is a short and the name says long video.');
+    });
+    it("doesn't take one plain word for a title", () => {
+      const all = [V("a", 1, "short", "Where are they now: Real Madrid 2018"), V("b", 2, "short", "What if Messi had stayed?"), V("c", 3, "short", "Who am I?")];
+      for (const f of ["where.mp4", "what if.mp4", "who.mp4"]) expect(whichVideo(f, all, "short"), f).toMatchObject({ id: null, sure: false, maybe: [] });
+      expect(whichVideo("who am i v2.mp4", all, "short")).toMatchObject({ id: "c", sure: true }); expect(whichVideo("madrid.mp4", all, "short")).toMatchObject({ id: "a", sure: false });
     });
     it("offers nothing that only shares words every title has", () => { expect(whichVideo("003 - The Footballer Who Never Played - v1.mp4", [V("a", 3, "short", "The slip that cost the title"), V("b", 7, "short", "Penalty kings: who never misses")], "short").maybe).toEqual(["a"]); expect(fit("What if you were born as Cristiano", "What if you were born as Messi").how).toBe("near"); });
     it("goes by the title when it belongs to another video, and still asks", () => {
@@ -173,6 +209,19 @@ describe("which video a file is", () => {
   });
 });
 
+describe("where the cards of the library go", () => {
+  const o = { least: 200, under: 100, gap: [20, 20] as [number, number] }, rowsOf = (l: ReturnType<typeof layOut>) => l.places.reduce<number[][]>((a, p, i) => { (a[p.row] ??= []).push(i); return a; }, []);
+  it("gives a wide one two places and fills a hole with the next narrow one, and forgets nobody", () => {
+    // 1080 wide: five columns of 200. The wide one, number 4, doesn't fit in the last place, so number 5 goes there.
+    const l = layOut([false, false, false, false, true, false, false], 1080, o); expect(rowsOf(l)).toEqual([[0, 1, 2, 3, 5], [4, 6]]);
+    expect(l.places[5]).toEqual({ row: 0, x: 880, w: 200 }); expect(l.places[4]).toEqual({ row: 1, x: 0, w: 420 }); expect(l.places[6]).toEqual({ row: 1, x: 440, w: 200 });
+    expect(l.tops).toEqual([0, 370]); expect(l.pics).toEqual([250, 250]); expect(l.high).toBe(720); expect(layOut([], 1080, o)).toEqual({ places: [], tops: [], pics: [], high: 0 });
+    for (const width of [300, 358, 700, 1140, 2000]) { const many = layOut(Array.from({ length: 500 }, (_, i) => i % 7 === 3), width, o); for (const p of many.places) { expect(p.x + p.w).toBeLessThanOrEqual(width + 0.01); expect(p.row).toBeLessThan(many.tops.length); } }
+  });
+  it("gives a wide one the whole width of a phone, in its own shape", () => { const l = layOut([false, false, true, false], 356, { ...o, gap: [12, 18] }); expect(rowsOf(l)).toEqual([[0, 1], [2], [3]]); expect(l.places[2]).toEqual({ row: 1, x: 0, w: 356 }); expect(l.pics[1]).toBeCloseTo(200.25); expect(l.pics[0]).toBeCloseTo(215); });
+  it("knows which rows are near the screen", () => { const l = layOut(Array.from({ length: 50 }, () => false), 1080, o); expect(l.tops.length).toBe(10); expect(rowsIn(l, -500, 300)).toEqual([0, 0]); expect(rowsIn(l, 400, 1200)).toEqual([1, 3]); expect(rowsIn(l, 99999, 199999)).toEqual([9, 9]); expect(rowsIn(layOut([], 1080, o), 0, 900)).toEqual([0, 0]); });
+});
+
 describe("versions and the library", () => {
   it("keeps the number in the name when it is higher than what is here, and never goes back", () => {
     const { w, v } = ready(), up = (n?: number) => { const f = w.as(harry, "file.start", { name: "a.mp4", type: "video/mp4", what: { to: "version", videoId: v.id, ...(n ? { n } : {}) } }); return w.hub("file.ready", { id: f.id, bytes: 5 }).version!.n; };
@@ -196,6 +245,20 @@ describe("versions and the library", () => {
     const two = w.upload(claude, v.id); w.as(harry, "version.approve", { id: two.id }); const g = w.as(harry, "video.get", { id: v.id }); expect(g.video.approved?.n).toBe(2); expect(g.posts[0]).toMatchObject({ state: "approved", version: { n: 1 } });
     expect(() => w.as(harry, "version.unapprove", { id: one.id })).toThrow(/on its way/); expect(() => w.as(harry, "version.remove", { id: one.id })).toThrow(/used in a post/);
     expect(w.as(harry, "post.version", { id: p.id, versionId: two.id })).toMatchObject({ state: "approved", version: { n: 2 } }); w.as(harry, "version.remove", { id: one.id }); expect(w.as(harry, "video.get", { id: v.id }).versions.map((r) => r.n)).toEqual([2]);
+  });
+  it("a post says so when a newer version came in than the one it sends, and that version waits for a look again", () => {
+    const { w, v } = ready(); w.upload(mikey, v.id); w.as(harry, "account.add", { platform: "practice", name: "Practice" }); const accounts = [{ accountId: w.as(harry, "accounts.list", {}).accounts[0]!.id }];
+    const p = w.as(harry, "post.prepare", { videoId: v.id, at: START + 8 * H, accounts }), now = () => w.as(harry, "post.get", { id: p.id }), review = () => w.as(harry, "today", {}).toReview.map((x) => x.latest!.n); expect(now().newer).toBeNull(); expect(review()).toEqual([1]);
+    // Waiting for a yes: it moves along by itself once somebody approves the new one.
+    w.clock.now += H; const two = w.upload(claude, v.id); expect(now()).toMatchObject({ version: { n: 1 }, newer: { id: two.id, n: 2, approved: false, takes: true, by: "u_mikey", via: "claude", label: "Mikey's Claude", at: w.clock.now } });
+    w.as(harry, "version.approve", { id: two.id }); expect(now()).toMatchObject({ version: { n: 2 }, newer: null }); expect(review()).toEqual([]);
+    // It has its yes: it stays on what was approved, whatever comes in, and the new one is not forgotten because the video is booked.
+    w.as(harry, "post.approve", { id: p.id }); expect(w.as(harry, "video.get", { id: v.id }).video.stage).toBe("scheduled"); const three = w.upload(mikey, v.id); expect(now()).toMatchObject({ state: "approved", version: { n: 2 }, newer: { n: 3, approved: false, takes: false } }); expect(review()).toEqual([3]);
+    expect(w.as(harry, "today", {}).next[0]).toMatchObject({ id: p.id, newer: { n: 3 } }); expect(w.as(harry, "calendar.range", { from: "2026-12-28", to: "2026-12-28" }).posts[0]).toMatchObject({ newer: { n: 3 } });
+    w.as(harry, "version.approve", { id: three.id }); expect(now()).toMatchObject({ version: { n: 2 }, newer: { n: 3, approved: true, takes: false } }); expect(review()).toEqual([]); w.as(harry, "post.version", { id: p.id, versionId: three.id }); expect(now()).toMatchObject({ version: { n: 3 }, newer: null });
+    // Out: there is nothing left to change, but a cut that comes in after that still waits for a look.
+    const t = now().targets[0]!; w.db.run("UPDATE targets SET state='done', doneAt=? WHERE id=?", w.clock.now, t.id); w.db.run("UPDATE posts SET state='done' WHERE id=?", p.id); w.db.run("UPDATE videos SET stage='posted', stageAt=? WHERE id=?", w.clock.now, v.id); expect(review()).toEqual([]);
+    w.clock.now += H; w.upload(mikey, v.id); expect(now().newer).toBeNull(); expect(review()).toEqual([4]);
   });
   describe("saying yes to many at once", () => {
     const many = (n: number) => { const w = world(), vs = Array.from({ length: n }, (_, i) => { const v = w.as(harry, "video.create", { title: `Copied ${i + 1}` }); return { v, r: w.upload(mikey, v.id) }; }); return { w, vs, ids: vs.map((x) => x.r.id) }; };

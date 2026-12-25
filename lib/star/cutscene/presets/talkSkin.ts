@@ -22,15 +22,15 @@ import type { Vec3 } from "../types";
 /** The numbers (scripts/talk/sheet.mjs --vary "skin.…"). */
 export const TALK_SKIN = {
   /** How dark the shade side is (1 = as the lit side), its colour against the lit one, and how strong the thrown shadows are. */
-  shade: 0.44, tone: [1.03, 0.97, 0.98] as Vec3, cast: 0.75,
+  shade: 0.4, tone: [1.03, 0.97, 0.98] as Vec3, cast: 0.75,
   /** Where the light side ends: cos of the angle to the key, from (all shade) … to (all light). */
-  edge: [-0.02, 0.6] as [number, number],
+  edge: [0.08, 0.62] as [number, number],
   /** How much of the room's colour is taken off his skin (1 = all). */
   own: 0.8,
   /** The shine of skin towards the key. */
   sheen: 0.1,
   /** Cloth against skin; the brightest cloth may be; how much of its shape shows. */
-  cloth: 0.8, white: 0.5, form: 0.55,
+  cloth: 0.8, white: 0.36, form: 0.55,
   catch: 1,
 };
 
@@ -133,7 +133,7 @@ if (uTkK.w > 0.0) {
   if (tnTone > 0.0) {
     // his own colour, whatever the room's
     vec3 own = diffuseColor.rgb * (dot(outgoingLight, tkY) / max(dot(diffuseColor.rgb, tkY), 1e-4));
-    outgoingLight = mix(outgoingLight, own, uTkS.z * tnTone);
+    outgoingLight = mix(outgoingLight, own, uTkS.z * tnTone * tnTone * tnTone);
     float head = smoothstep(uTkB.z - 0.02, uTkB.z, vRest.y);
     float thrown = tkCast(vRest) * head * smoothstep(uTkB.x - 0.1, uTkB.x - 0.07, vRest.z);
     // the head stands over the neck
@@ -147,10 +147,54 @@ if (uTkK.w > 0.0) {
     float n = clamp(dot(normal, tkV), 0.0, 1.0);
     outgoingLight *= mix(1.0, uTkC.x, uTkK.w) * mix(1.0, 0.62 + 0.46 * tkL, uTkC.z) * mix(1.0, 0.72 + 0.28 * n, uTkC.z);
     // near-black cloth shows its form by a little light of its own, never by a line
-    outgoingLight += vec3(0.9, 0.95, 1.05) * 0.012 * tkL * uTkC.z * (1.0 - smoothstep(0.02, 0.12, tkWhite));
+    outgoingLight += vec3(0.92, 0.96, 1.05) * (0.01 + 0.045 * tkL * n) * uTkC.z * (1.0 - smoothstep(0.05, 0.3, tkWhite));
   } else outgoingLight *= mix(1.0, 0.72 + 0.32 * tkL, uTkK.w);
 }
 #include <opaque_fragment>`;
+
+/** The same light on his clothes, when they are a mesh of their own ("Cloth", toon/clothes): the picture's eye goes to his
+ *  face, black cloth has a shape, white cloth is not the brightest thing there. */
+const CLOTH_PAINT = /* glsl */ `
+float tkWhite = 0.0;
+if (uTkK.w > 0.0) {
+  // under a jacket the shirt is only in the V and at the cuffs: in the creases of the arms it came through as white specks
+  if (uTkCoat.w > 0.5 && abs(vRest.x) > 0.15 && min(length(vRest - uTkWrL), length(vRest - uTkWrR)) > 0.13 && dot(diffuseColor.rgb, vec3(0.333)) > dot(uTkCoat.rgb, vec3(0.333)) * 1.6 + 0.05) diffuseColor.rgb = uTkCoat.rgb;
+  float l = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
+  tkWhite = l;
+  if (l > uTkC.y) diffuseColor.rgb *= (uTkC.y + (l - uTkC.y) * 0.3) / l;
+}
+`;
+const CLOTH_LIGHT = /* glsl */ `
+if (uTkK.w > 0.0) {
+  vec3 tkK = normalize((viewMatrix * vec4(uTkK.xyz, 0.0)).xyz), tkV = normalize(vViewPosition);
+  // (some panels are wound the wrong way round, a coat's skirt among them: they face us all the same)
+  vec3 tkN = dot(normal, tkV) < 0.0 ? -normal : normal;
+  float tkL = smoothstep(uTkE.x, uTkE.y, dot(tkN, tkK)), n = clamp(dot(tkN, tkV), 0.0, 1.0);
+  outgoingLight *= mix(1.0, uTkC.x, uTkK.w) * mix(1.0, 0.62 + 0.46 * tkL, uTkC.z) * mix(1.0, 0.72 + 0.28 * n, uTkC.z);
+  outgoingLight += vec3(0.92, 0.96, 1.05) * (0.01 + 0.045 * tkL * n) * uTkC.z * (1.0 - smoothstep(0.05, 0.3, tkWhite));
+}
+#include <opaque_fragment>`;
+function wearCloth(T: any, p: any, u: any) {
+  const mesh = p.body?.parent?.children?.find((o: any) => o.name === "Cloth"), mat = mesh?.material;
+  if (!mat?.onBeforeCompile) return;
+  const c = p.u?.uSuitCoat?.value, on = p.u?.uSuit?.value > 0.5 && c;
+  const more = {
+    uTkK: u.uTkK, uTkC: u.uTkC, uTkE: u.uTkE, uTkCoat: { value: on ? new T.Vector4(c.r, c.g, c.b, 1) : new T.Vector4(0, 0, 0, 0) },
+    uTkWrL: { value: p.u?.uWrL?.value ?? new T.Vector3() }, uTkWrR: { value: p.u?.uWrR?.value ?? new T.Vector3() },
+  };
+  const before = mat.onBeforeCompile, key = mat.customProgramCacheKey?.bind(mat) ?? (() => "");
+  mat.onBeforeCompile = function (sh: any, r: any) {
+    before.call(this, sh, r);
+    Object.assign(sh.uniforms, more);
+    // (after the cloth's own paint: the last thing before the light is worked out)
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform vec4 uTkK, uTkC, uTkE, uTkCoat; uniform vec3 uTkWrL, uTkWrR;")
+      .replace("#include <alphamap_fragment>", `${CLOTH_PAINT}\n#include <alphamap_fragment>`)
+      .replace("#include <opaque_fragment>", CLOTH_LIGHT);
+  };
+  mat.customProgramCacheKey = () => `${key()}-talk1`;
+  mat.needsUpdate = true;
+}
 
 /** His material takes the talk's piece (once). */
 function wear(T: any, p: any): Worn | null {
@@ -183,6 +227,7 @@ function wear(T: any, p: any): Worn | null {
   };
   mat.customProgramCacheKey = () => `${key()}-talk1`;
   mat.needsUpdate = true;
+  wearCloth(T, p, u);
   const bones: any[] = p.body.skeleton?.bones ?? [], w = { u, head: bones.findIndex((b) => /(^|:)Head$/.test(b.name)) };
   WORN.set(p, w);
   return w;

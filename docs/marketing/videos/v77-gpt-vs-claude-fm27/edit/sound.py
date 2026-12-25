@@ -23,8 +23,12 @@ def effect(name):
         for at, g in ((0, .55), (.2, 1.0)):
             t = _t(.16); y = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, a, d in ((1870, 1, .02), (3140, .7, .015), (5210, .5, .01), (420, .8, .02))); out[int(at * SR):int(at * SR) + len(y)] += g * y
         return _norm(out)
+    if name == "click":                                 # a mouse button: down, then up
+        out = np.zeros(int(.16 * SR))
+        for at, g, f in ((0, 1.0, 2400), (.075, .6, 3100)): t = _t(.03); y = (np.sin(2 * np.pi * f * t) * np.exp(-t / .0022) + _noise(.03, 1500, 9000, 7) / 3 * np.exp(-t / .003)) * g; out[int(at * SR):int(at * SR) + len(y)] += y
+        return _norm(out)
     raise KeyError(name)
-GAIN = {"stamp": .42, "boom": .62, "tick": .10, "unlock": .35}
+GAIN = {"stamp": .42, "boom": .62, "tick": .10, "unlock": .35, "click": .30}
 
 # ------------------------------------------------------------------ our own game music (public/star/music, written for Knowitball)
 @functools.lru_cache(4)

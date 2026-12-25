@@ -60,7 +60,7 @@ def puddle_drop(r):
     return y * 0.55
 
 
-def rain_open(sec=16):
+def rain_open(sec=12):
     """Rain on the Rec: grass, mud and the odd puddle, no roof."""
     r = rng(1); n = n_of(sec)
     w = 1 + 0.16 * slow(n, r, 0.22) + 0.07 * slow(n, r, 1.1)
@@ -86,7 +86,7 @@ def panel_drop(r, thin=1.0):
     return y / (rms(y) + 1e-9)
 
 
-def rain_roof(sec=16):
+def rain_roof(sec=12):
     """Sat in the van in the rain: the roof drums, the rest of the rain is outside."""
     r = rng(2); n = n_of(sec)
     w = 1 + 0.2 * slow(n, r, 0.2) + 0.1 * slow(n, r, 0.9)
@@ -122,7 +122,7 @@ def rumble(n, r):
     return out / rms(out)
 
 
-def air_day(sec=16):
+def air_day(sec=12):
     """Open ground on a still day: next to nothing, a road a long way off, leaves."""
     r = rng(3); n = n_of(sec)
     base = shape(white(n, r), curve([(50, -10), (120, -4), (350, -8), (900, -17), (2500, -25), (6000, -32), (14000, -46)]), True) * (1 + 0.2 * slow(n, r, 0.15))
@@ -132,7 +132,7 @@ def air_day(sec=16):
     return x, sec
 
 
-def wind(sec=16):
+def wind(sec=12):
     """The training ground: wind over an open field and through a wire fence. Gusts, never a howl."""
     r = rng(4); n = n_of(sec)
     g = np.clip(0.72 + 0.34 * slow(n, r, 0.2) + 0.14 * slow(n, r, 0.7), 0.3, 1.5); gt = lambda t: g[int(t * SR) % n]
@@ -146,7 +146,7 @@ def wind(sec=16):
     return x, sec
 
 
-def night(sec=16):
+def night(sec=12):
     """A town at night from a back street: a road far off, one car that never gets near, a bit of hiss from nowhere."""
     r = rng(5); n = n_of(sec)
     hush = shape(white(n, r), curve([(40, -12), (90, -2), (220, 0), (480, -7), (1000, -17), (2500, -31), (8000, -42)]), True) * (1 + 0.22 * slow(n, r, 0.12))
@@ -238,7 +238,7 @@ def murmur(sec, r, people, busy=0.6):
     return x
 
 
-def pub(sec=16):
+def pub(sec=12):
     """The Feathers at eleven in the morning: a dozen people, none of them near, no words."""
     r = rng(10); x = murmur(sec, r, 13, 0.6); n = len(x)
     x = verb(x, room(0.55, r, 3000, 0.010), 0.55, True)
@@ -261,7 +261,7 @@ def grains(src, n, r, size=(0.35, 0.8), each=9, semis=2.0, part=(0.2, 0.8), swel
     return out
 
 
-def crowd_line(sec=16):
+def crowd_line(sec=12):
     """A Sunday league touchline: about twenty people, mostly not looking. Claps, one laugh of a man, no roar."""
     r = rng(11); n = n_of(sec)
     x = murmur(sec, r, 9, 0.34)
@@ -289,7 +289,7 @@ def shout(r, f0, vowels, L, rough=0.035):
     return y / (np.abs(y).max() + 1e-9)
 
 
-def crowd_small(sec=16):
+def crowd_small(sec=12):
     """Four to eight thousand in an old ground: you can still hear that it is people."""
     r = rng(12); n = n_of(sec)
     sw = np.clip(1 + 0.35 * slow(n, r, 0.14), 0.4, 1.7)
@@ -298,14 +298,14 @@ def crowd_small(sec=16):
     m = murmur(sec, r, 12, 0.7)
     x = 0.42 * a / rms(a) + 0.9 * b / rms(b) + 0.55 * m / rms(m)
     shouts = np.zeros(n)
-    for i in range(16):
+    for i in range(sec):
         add(shouts, shout(r, r.uniform(150, 260), "".join(r.choice(list("Aoae@"), 2)), r.uniform(0.2, 0.5)), r.uniform(0, sec), r.uniform(0.15, 0.5), True)
     x = x / rms(x) + 0.20 * shouts / rms(shouts)
     x = shape(x, curve([(60, -16), (150, -6), (350, 0), (900, 0), (1800, -5), (3500, -12), (7000, -22), (12000, -36)]), True)
     return verb(x, room(1.1, r, 2400, 0.03), 0.5, True), sec
 
 
-def crowd_big(sec=16):
+def crowd_big(sec=12):
     """Eighty thousand: no people in it any more, only weather."""
     r = rng(13); n = n_of(sec)
     sw = np.clip(1 + 0.22 * slow(n, r, 0.10), 0.5, 1.5)
@@ -318,7 +318,7 @@ def crowd_big(sec=16):
 
 
 # ── work ─────────────────────────────────────────────────────────────────
-def wash(sec=16):
+def wash(sec=12):
     """Baz's Hand Car Wash: the jet on a car, water running off it, drips from the roof, a radio through the wall."""
     r = rng(14); n = n_of(sec); t = np.arange(n) / SR
     # the lance sweeps along a panel and back: near, away, and off the car for a moment
@@ -333,7 +333,7 @@ def wash(sec=16):
     return verb(x, room(0.7, r, 3500, 0.02), 0.35, True), sec
 
 
-def van(sec=16):
+def van(sec=12):
     """The van, driving: an old diesel that knocks, a road, and a dashboard with things loose in it."""
     r = rng(15); n = n_of(sec); t = np.arange(n) / SR
     # four cylinders, never even: 25 firings a second for a slow road, with a slow lean on the pedal
@@ -357,7 +357,7 @@ def van(sec=16):
     return verb(y, room(0.08, r, 2200, 0.004), 0.25, True), sec
 
 
-def pipes(sec=16):
+def pipes(sec=12):
     """The dressing room: water going somewhere in the wall, a vent, tiles that give everything back."""
     r = rng(16); n = n_of(sec)
     vent = shape(white(n, r), curve([(40, -8), (110, 0), (260, -3), (600, -10), (1500, -20), (4000, -32), (10000, -48)]), True)
@@ -369,7 +369,7 @@ def pipes(sec=16):
     return verb(x, room(1.3, r, 4200, 0.009), 0.5, True), sec
 
 
-def gap(sec=16):
+def gap(sec=12):
     """The van's window, an inch down since March: air through a slot (it hisses, it flutters, now and then it nearly
     whistles) and the wet road outside. In every van scene until the day it is shut."""
     r = rng(17); n = n_of(sec)
@@ -388,7 +388,7 @@ def gap(sec=16):
     return shape(x, curve([(40, -14), (90, -5), (250, 0), (3000, 0), (6000, -5), (12000, -22)]), True), sec
 
 
-def match_on_a_set(sec=14):
+def match_on_a_set(sec=12):
     """A match on something small: a van's radio, a telly in a hut. A man who never stops talking, a crowd behind him,
     and a speaker the size of a saucer. No words, and nobody anybody knows."""
     r = rng(18); n = n_of(sec); man = np.zeros(n); at = 0.15
@@ -410,22 +410,22 @@ def match_on_a_set(sec=14):
 # (each is stored at the sample rate it needs, no more: about 1.3 bits a sample everywhere, as 128 kbps stereo has)
 #      name                 maker         kbps  loudness of the file (LUFS)  samples a second
 PLACES = {
-    "story-rain-open":     (rain_open, 40, -26, 32000),
-    "story-rain-roof":     (rain_roof, 32, -25, 24000),
-    "story-air-day":       (air_day, 32, -28, 24000),
+    "story-rain-open":     (rain_open, 32, -26, 32000),
+    "story-rain-roof":     (rain_roof, 24, -25, 16000),
+    "story-air-day":       (air_day, 24, -28, 24000),
     "story-wind":          (wind, 24, -26, 24000),
-    "story-night":         (night, 24, -28, 24000),
-    "story-lamp":          (lamp, 32, -28, 24000),
-    "story-fridge":        (fridge, 24, -28, 16000),
-    "story-extractor":     (extractor, 32, -26, 24000),
-    "story-clock":         (clock, 40, -30, 32000),
-    "story-pub":           (pub, 32, -26, 24000),
-    "story-wash":          (wash, 40, -25, 32000),
-    "story-van":           (van, 24, -25, 16000),
-    "story-gap":           (gap, 32, -26, 24000),
-    "story-set":           (match_on_a_set, 24, -26, 16000),
-    "story-pipes":         (pipes, 24, -28, 24000),
-    "story-crowd-line":    (crowd_line, 32, -26, 24000),
-    "story-crowd-small":   (crowd_small, 32, -24, 24000),
-    "story-crowd-big":     (crowd_big, 32, -24, 24000),
+    "story-night":         (night, 16, -28, 16000),
+    "story-lamp":          (lamp, 16, -28, 16000),
+    "story-fridge":        (fridge, 16, -28, 16000),
+    "story-extractor":     (extractor, 24, -26, 24000),
+    "story-clock":         (clock, 24, -30, 24000),
+    "story-pub":           (pub, 24, -26, 16000),
+    "story-wash":          (wash, 32, -25, 32000),
+    "story-van":           (van, 16, -25, 16000),
+    "story-gap":           (gap, 24, -26, 24000),
+    "story-set":           (match_on_a_set, 16, -26, 16000),
+    "story-pipes":         (pipes, 16, -28, 16000),
+    "story-crowd-line":    (crowd_line, 24, -26, 16000),
+    "story-crowd-small":   (crowd_small, 24, -24, 16000),
+    "story-crowd-big":     (crowd_big, 24, -24, 16000),
 }

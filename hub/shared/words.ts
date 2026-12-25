@@ -42,6 +42,8 @@ export const pieces = (s: string): string[] => (seg ? Array.from(seg.segment(s),
 const isEmoji = (g: string) => (/\p{Extended_Pictographic}/u.test(g) && !/^[©®™]$/.test(g)) || /\p{Regional_Indicator}|\u20e3/u.test(g);
 /** A web address as X sees one: with https, or a plain "knowitball.co.uk". */
 const WEB = /https?:\/\/\S+|(?<![\w@.-])(?:[a-z0-9-]+\.)+(?:com|co\.uk|uk|net|org|io|gg|tv|app|me|fm|football)(?![\w-])(?:\/\S*)?/gi;
+/** Does X see a link in these words? It charges far more for a post with one. */
+export const hasWebLink = (s: string) => s.search(WEB) >= 0;
 /** X counts a link as 23 and an emoji as 2, even a flag. Most signs outside our alphabet are 2 as well. */
 export function xLength(s: string): number {
   const t = s.normalize("NFC"); let n = (t.match(WEB) ?? []).length * 23;

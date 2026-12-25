@@ -193,5 +193,8 @@
 .setup { display: grid; gap: 20px; padding: 2px 0 24px; }
 .setup .steps { gap: 13px; }
 .setup .steps li > div { margin-top: 6px; }
+.setup .steps .asks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 12px 28px; margin-top: 8px; }
+.asks p { font-size: 14px; color: var(--dim); }
+.asks li { font: 500 14px/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
 .keys { display: grid; gap: 14px; padding: 18px; border-radius: var(--r2); background: var(--soft); }
 .keys > label { max-width: 520px; }

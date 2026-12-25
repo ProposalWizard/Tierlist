@@ -1,6 +1,7 @@
 /** Scripts and pages: nothing written is lost, whoever wrote it and whatever they wrote over. */
 import { describe, expect, it } from "vitest";
 import { refLine, refsIn, saidWords, saySeconds } from "../shared/page";
+import { run } from "../worker/core/areas";
 import { claude, harry, mikey, viewer, world, type World } from "./world";
 
 const MIN = 60_000;
@@ -33,16 +34,38 @@ describe("saving a script", () => {
     rev = w.as(harry, "doc.save", { id: d.id, body: "mine", rev }).rev; rev = w.as(harry, "doc.save", { id: d.id, body: "mine too", rev, keep: true }).rev; expect(kept(w, d.id)).toEqual(["mine", long]);
     w.as(harry, "doc.restore", { id: d.id, revId: w.as(harry, "doc.history", { id: d.id })[1]!.id }); expect(kept(w, d.id)).toEqual(["mine too", "mine", long]);
   });
+  it("keeps even a short text that is emptied a moment after it was written", () => { const w = world(), { d } = script(w); w.as(harry, "doc.save", { id: d.id, body: "one two", rev: 1 }); expect(kept(w, d.id)).toEqual([]); w.as(harry, "doc.save", { id: d.id, body: " ", rev: 2 }); expect(kept(w, d.id)).toEqual(["one two"]); });
   it("brings an older version back without losing the one it replaces, even a minute old", () => {
     const w = world(), { d } = script(w); w.as(claude, "doc.save", { id: d.id, body: "two", rev: 1 }); w.as(claude, "doc.save", { id: d.id, body: "two and a bit", rev: 2 });
     const h = w.as(claude, "doc.history", { id: d.id }); expect(w.as(claude, "doc.restore", { id: d.id, revId: h[0]!.id }).body).toBe("one"); expect(kept(w, d.id)).toEqual(["two and a bit", "one"]);
     expect(() => w.as(harry, "doc.restore", { id: d.id, revId: "nope1" })).toThrow(/gone/);
+  });
+  it("puts words that gave way in the history, and leaves the page as it is", () => {
+    const w = world(), { d } = script(w); w.as(mikey, "doc.save", { id: d.id, body: "one by Mikey", rev: 1 }); const now = w.as(harry, "doc.aside", { id: d.id, body: "one by Harry" });
+    expect(now).toMatchObject({ body: "one by Mikey", rev: 4 }); expect(kept(w, d.id)).toEqual(["one by Harry", "one by Mikey", "one"]); expect(w.as(harry, "doc.history", { id: d.id })[0]).toMatchObject({ by: "u_harry", rev: 3 });
+    expect(w.as(harry, "doc.aside", { id: d.id, body: "one by Mikey" }).rev).toBe(4); expect(w.as(harry, "doc.aside", { id: d.id, body: " " }).rev).toBe(4); expect(kept(w, d.id)).toHaveLength(3); expect(() => w.as(viewer, "doc.aside", { id: d.id, body: "x" })).toThrow(/look and leave notes/);
+  });
+  it("never keeps an empty end, and never takes one for a change", () => {
+    const w = world(), v = w.as(harry, "video.create", { title: "Quiz", script: "Hook\n\n" }), d = w.as(harry, "doc.get", { videoId: v.id })!; expect(d.body).toBe("Hook"); const said = () => w.db.all<{ n: number }>("SELECT count(*) n FROM events WHERE kind='script_saved'")[0]!.n, was = said();
+    w.clock.now += 40 * MIN; for (const body of ["Hook\n", "Hook  ", "Hook\n\n\n", "Hook"]) for (const who of [mikey, claude, harry]) expect(w.as(who, "doc.save", { id: d.id, body, rev: 1 })).toMatchObject({ rev: 1, body: "Hook", changedBy: d.changedBy, changedAt: d.changedAt });
+    expect(said()).toBe(was); expect(w.as(harry, "doc.history", { id: d.id })).toEqual([]);
+    expect(w.as(claude, "doc.save", { id: d.id, body: "  Hook\n\nBeats\n", rev: 1 })).toMatchObject({ rev: 2, body: "  Hook\n\nBeats" }); expect(said()).toBe(was + 1); expect(w.as(harry, "doc.save", { kind: "page", title: "Plan", body: "January\n" }).body).toBe("January");
+    // One that is in there from before, with an empty end: opened and saved by somebody else, it is still nobody's change. The next real change tidies it.
+    w.db.run("UPDATE docs SET body=? WHERE id=?", "Hook\n\nBeats\n", d.id); expect(w.as(harry, "doc.save", { id: d.id, body: "Hook\n\nBeats", rev: 2 })).toMatchObject({ rev: 2, changedVia: "claude" }); expect(w.as(harry, "doc.save", { id: d.id, body: "Hook\n\nBeats", rev: 1 }).rev).toBe(2); // the same words are no quarrel either
+    expect(w.as(harry, "doc.save", { id: d.id, body: "Hook\n\nBeats\n\nEnd\n", rev: 2 })).toMatchObject({ rev: 3, body: "Hook\n\nBeats\n\nEnd", changedBy: "u_harry" }); expect(kept(w, d.id)[0]).toBe("Hook\n\nBeats\n");
+    const old = w.as(harry, "doc.history", { id: d.id })[0]!; expect(w.as(harry, "doc.restore", { id: d.id, revId: old.id })).toMatchObject({ rev: 4, body: "Hook\n\nBeats" }); expect(w.as(harry, "doc.restore", { id: d.id, revId: old.id }).rev).toBe(4);
   });
   it("shows a version with the one before it", () => {
     const w = world(), { d } = script(w); w.as(claude, "doc.save", { id: d.id, body: "two", rev: 1 }); w.as(harry, "doc.save", { id: d.id, body: "three", rev: 2 });
     const h = w.as(viewer, "doc.history", { id: d.id }); expect(w.as(viewer, "doc.version", { id: d.id })).toMatchObject({ body: "three", before: "two", by: "u_harry", label: null, rev: 3 });
     expect(w.as(viewer, "doc.version", { id: d.id, revId: h[0]!.id })).toMatchObject({ body: "two", before: "one", label: "Mikey's Claude" }); expect(w.as(viewer, "doc.version", { id: d.id, revId: h[1]!.id }).before).toBeNull();
     const other = w.as(harry, "doc.save", { title: "Other", body: "x" }); expect(() => w.as(viewer, "doc.version", { id: other.id, revId: h[0]!.id })).toThrow(/gone/);
+  });
+  it("typing wakes the Plan when a script begins or is emptied, not at every save: an open Plan reads every video again each time", () => {
+    const w = world(), v = w.as(harry, "video.create", { title: "Real Madrid 2018" }); let rev = 0;
+    const wakes = (body: string) => { const r = run(w.db, harry, w.out, "doc.save", { videoId: v.id, body, rev }); rev = r.result.rev; expect(r.changed).toContain("docs"); return r.changed.includes("videos"); }, has = () => w.as(harry, "videos.list", {})[0]!.hasScript;
+    expect([wakes("They"), has()]).toEqual([true, true]); expect([wakes("They won"), wakes("They won it"), wakes("They won it three times")]).toEqual([false, false, false]); expect([wakes(" "), has()]).toEqual([true, false]); expect(run(w.db, harry, w.out, "doc.save", { videoId: v.id, body: "  ", rev }).changed).toEqual([]); expect([wakes("Again"), has()]).toEqual([true, true]);
+    const d = w.as(harry, "doc.get", { videoId: v.id })!, old = w.as(harry, "doc.history", { id: d.id })[0]!; expect([wakes(""), has()]).toEqual([true, false]); expect(run(w.db, harry, w.out, "doc.restore", { id: d.id, revId: old.id }).changed.sort()).toEqual(["docs", "videos"]); expect(has()).toBe(true); // brought back, the Plan knows there is a script again
   });
   it("an empty script is a place to put a picture, not a script", () => {
     const w = world(), v = w.as(harry, "video.create", { title: "Ten questions" }); const d = w.as(harry, "doc.save", { videoId: v.id, body: "", rev: 0 }); expect(w.as(harry, "video.get", { id: v.id }).video).toMatchObject({ stage: "idea", hasScript: false });
@@ -78,5 +101,17 @@ describe("words in a page", () => {
   it("gives back the words to say, as plain words", () => {
     expect(saidWords("# Hook\n\nThey won it **three** times. *Who* is ~~not~~ still there?\\\nNobody.\n\n[B-ROLL: Ramos]\n\n1. (slowly) Marcelo, [left foot] of course\n2. Read [this](https://x.com/a) at 5 * 3 = 15\n- [ ] snake_case\n\n| a | b |\n| --- | --- |\n\n[Harry]: And you?\n\n---\n\n[An example](hub:swipe/w1234)"))
       .toBe("They won it three times. Who is not still there?\nNobody.\n\nMarcelo, of course\nRead this at 5 * 3 = 15\nsnake_case\n\nAnd you?");
+  });
+  it("takes the times on the lines over counting words, and a time of day is not one", () => {
+    const kit = 'Format: one sleeve on screen, then the full shirt.\n\n**0:00-0:03** Screen: one sleeve, big. Say and show: "Can you name the kit from one sleeve?"\n\n**0:03-0:09** Kit 1 (easy). Say: "Number one. Easy start." Timer. Reveal: CELTIC home.\n\n**0:09-0:35** Kit 2. Say: "Number two." Timer.';
+    expect(saySeconds(kit)).toBe(35); expect(saidWords(kit)).toBe("Can you name the kit from one sleeve?\nNumber one. Easy start.\nNumber two.");
+    const open = "**0:00** If you were born as Ronaldo, a debt would buy you.\n> DRAWN: a boy on a plane\n\n**0:06** Your dad would die.\n\n**10:02** " + "goal ".repeat(55); expect(saySeconds(open)).toBe(602 + 20); expect(saidWords(open)).toMatch(/^If you were born as Ronaldo, a debt would buy you\.\n\nYour dad would die\.\n\ngoal goal/);
+    expect(saidWords("20:45 at the Bernabéu.\n\n21:10 he scores.\n\n22:30 it is over.")).toBe("20:45 at the Bernabéu.\n\n21:10 he scores.\n\n22:30 it is over."); expect(saidWords('Fans say: "he is finished." But look at this.')).toBe('Fans say: "he is finished." But look at this.');
+  });
+  it("finds what is said in every way our own scripts are written, and leaves out the rest of the page", () => {
+    const table = '# 001 script v3\n\nRewrite from the notes.\n\n## Visual rules\n- No cut-outs\n\n## The script\n\n| Key | Part | Spoken | On screen |\n|---|---|---|---|\n| L01 | intro | "He barely touches the ball." | Haaland, **full body** |\n| L02 | intro | "Twenty-four." | Counter to **24** |\n| L03 | one | "And that\'s *normal* for him." | |\n\n## Facts and sources\n\n| Claim | Status |\n|---|---|\n| 24 touches | one source |';
+    expect(saidWords(table)).toBe("He barely touches the ball.\nTwenty-four.\nAnd that's normal for him.");
+    expect(saidWords("**What was wrong:** the hook came late.\n\n### THE CHARGE\n> {H1} (old) He is always on the floor.\n> {O1} (new) He's not the only one.\n\n### THE VERDICT\n> {V1} (new) So our answer is no.\n\n## Cut from v5, and why\n- The purple cards")).toBe("He is always on the floor.\nHe's not the only one.\nSo our answer is no.");
+    expect(saidWords("Everybody left without him.\n\nHe stayed in goal.\n\n## Where the facts come from\n- A newspaper, 1937")).toBe("Everybody left without him.\n\nHe stayed in goal."); expect(saidWords("## Hook\nThree facts nobody knows.\n\n## 3 facts about Pelé\nHe scored.\n\n## Titles he won\nThree.")).toBe("Three facts nobody knows.\n\nHe scored.\n\nThree.");
   });
 });

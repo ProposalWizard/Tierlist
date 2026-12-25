@@ -1207,10 +1207,10 @@ export const ADMIN_GUIDES = {
   },
   "/star-aerials-dev": {
     title: "Headers and volleys",
-    what: "A test page: five ways to decide WHEN and HOW you hit a header or volley (Harry, 28 Nov 2026: \"the headers and volleys system just has never worked with WHEN you hit the ball\"), side by side with today's ball screen, on the real match. Also one aerial move forced at a time.",
+    what: "A test page: five ways to decide WHEN and HOW you hit a header or volley (Harry, 28 Nov 2026: \"the headers and volleys system just has never worked with WHEN you hit the ball\"), side by side with the old ball screen, on the real match. Also one aerial move forced at a time.",
     buttons: [
       { group: "1 · How you hit it", items: [
-        ["Today: ball screen", "The game as it is: the cross comes in, then the Head it? / Volley it? screen opens with its ring and you tap the ball."],
+        ["Old: ball screen", "The old way: the cross comes in, then the Head it? / Volley it? screen opens with its ring and you tap the ball."],
         ["1 · Landing ring", "A ring on the pitch closes onto where you meet the ball. Drag back (anywhere) to aim and set power, let go as the ring goes green. Early: under it. Late: off its edge."],
         ["2 · Aim first", "Tap where in the goal (the dashed box) while the cross is in the air. Your man meets it himself; his Aerial sets how good his timing is."],
         ["3 · Swipe through", "Swipe through the ball as it reaches the white ring: the swipe's direction aims it, its speed is the power, off the middle glances it."],
@@ -1222,16 +1222,17 @@ export const ADMIN_GUIDES = {
         ["Header chance / Volley chance", "Which chance plays. Picking the other kind while a move is forced goes back to Random."],
         ["Replay", "The same chance again, from the cross."],
         ["New chance", "A fresh chance of the same kind."],
+        ["With its build-up / Just the cross", "With: a chance the match serves, after its own build-up, as in a career. Just the cross: a made-up chance that starts as the ball is crossed."],
       ] },
       { group: "3 · The move", items: [
-        ["Standing header / Jumping header / Diving header", "Forces that header on every header chance (today's ball screen), and plays a header chance now."],
-        ["Chest volley / Front volley / Side volley / Bicycle kick / Scorpion kick", "Forces that volley move on every volley chance (today's ball screen), and plays a volley chance now."],
+        ["Standing header / Jumping header / Diving header", "Forces that header on every header chance, and plays a header chance now."],
+        ["Chest volley / Front volley / Side volley / Bicycle kick / Scorpion kick", "Forces that volley move on every volley chance, and plays a volley chance now."],
         ["🎲 Random (game picks)", "No force: the game picks the move from the ball's height and angle, your Aerial and your Technique, as in a career."],
       ] },
     ],
     saving: ["Nothing. The way you hit it and the forced move live on this page only and are cleared when you leave. Nothing commits to the repo."],
-    inGame: ["Nowhere yet: the game keeps today's ball screen until Harry picks one of the five. The moves are the game's own (career, highlights, the Head & Volley drill)."],
-    dev: "app/star-aerials-dev/page.tsx · lib/star/airControl.ts (setTestAirControl, the timing rule, each idea's strike, AIR_CONTROL_NUMBERS) · components/star/AirControlLab.tsx (the marks and the input) · components/star/CanvasMatch.tsx (airLabNow, airLabFrame, airLabStrike; only with the switch set) · lib/star/aerialMoves.ts (setTestAerialMove) · scripts/aerial/control-measure.mts · tests/star/airControl.mts · docs/plans/AERIALS_OPTIONS_2026-11-28.md",
+    inGame: ["The game uses 4 (tap, hold, release) for a header and 1 (the landing ring) for a volley: career, highlights and the Aerial drill. The moves are the game's own (career, highlights, the Head & Volley drill)."],
+    dev: "app/star-aerials-dev/page.tsx · lib/star/airControl.ts (setTestAirControl, the timing rule, each idea's strike, AIR_CONTROL_NUMBERS) · components/star/AirControlLab.tsx (the marks and the input) · components/star/CanvasMatch.tsx (airLabNow, airLabFrame, airLabStrike) · lib/star/airLive.ts (the cross's clock and the camera) · lib/star/aerialMoves.ts (setTestAerialMove) · scripts/aerial/control-measure.mts · tests/star/airControl.mts · docs/plans/AERIALS_OPTIONS_2026-11-28.md",
   },
   "/star-live-chances-dev": {
     title: "Live chances",
@@ -2809,6 +2810,7 @@ export const ADMIN_GUIDES = {
         ["↻ Restart (above the scene)", "Builds the garden again from the start."],
         ["Scene editor › (above the scene)", "Opens the 3D Scene Editor on the garden: the walking camera (turn, rise, distance, lens) and the sun, Approve, Commit to game."],
         ["?bare=1 (in the address)", "The garden full screen, as before the admin frame (its switches float top left). ?film=1 does the same for the film tools."],
+        ["?rec=1 (in the address)", "The first garden made like the Rec's picture, on a brand-new career: rain, puddles, a shed, washing, people, houses behind the fence. Two more buttons show: Like the Rec / Today's garden, and Walking camera / Low camera. &month=1 is winter, 4 spring, 8 summer, 10 autumn. Only on this page: the garden in a career is not changed."],
         ["?outfit=coat (in the address)", "He walks the garden in that casual set, as if picked at your house's wardrobe: hoodie, tee, shirt, tracksuit or coat. Without it: the club kit."],
         ["The stick (bottom left)", "Drag it to walk. A little way is a walk, all the way is a jog. On a computer, WASD or the arrow keys work too (hold Shift to jog)."],
         ["Drag the view", "Swings the camera round him."],
@@ -2856,6 +2858,38 @@ export const ADMIN_GUIDES = {
     saving: ["Nothing on the career here is saved. \"In my garden\" is kept on this device only.", "In a career (with the setting on): garden XP, best lap times, laps and the stable horse's energy are saved with the career; your own horse's energy is its normal energy."],
     inGame: ["Phone → Garden, only while \"In my garden\" is On on that device (off for everyone until Harry tries it).", "Riding training (match fitness, and the horse's speed and stamina) stays off behind its own switch, like the gym's."],
     dev: "lib/star/gardenLevels.ts (XP, levels, applyRide), lib/star/garden3d/levelLayout.ts (the plan), levelZones.ts (the 3D, riding, HUD), rideHorse.ts (horse, tack, rider pose), riding.ts (gaits, energy, laps, RIDE_CAREER_EFFECT), levelsFlag.ts; scene.ts opts.levels; tests/star/gardenLevels.mts.",
+  },
+  "/star-free-roam-dev": {
+    title: "Secret Free Roam",
+    what: "The game for a video: your mate plays Free Roam here while you change it with your voice from your own phone.",
+    buttons: [{ items: [
+      ["The code", "Type it on your phone at knowitball.co.uk/star-free-roam-dev/remote. This device keeps the same code."],
+      ["Start the game", "Opens Free Roam full screen, with no menus and nothing that says it can change. No clock: it goes on until you close the page."],
+      ["The game (phone)", "Left thumb: move. Tap: pass. Swipe: shoot. Call: ask for the ball."],
+      ["The game (computer)", "WASD or arrows: move. Shift: sprint. Click: pass. Hold and let go: shoot. F: call for the ball."],
+    ] }],
+    saving: ["Nothing is saved. The player and the score are made up for this page."],
+    inGame: ["Nowhere. Players never get the changes: only this page can switch them on."],
+    dev: "app/star-free-roam-dev/page.tsx; lib/star/play3d/tricks.ts (the changes and their limits), World.setTricks, scene.ts showTricks; the line is lib/gaffers/net/wire.ts on a \"secret-<code>\" channel. Test: tests/star/tricks.mts.",
+  },
+  "/star-free-roam-dev/remote": {
+    title: "Secret remote",
+    what: "Your screen for Secret Free Roam. Whisper a change and it happens in your mate's game.",
+    buttons: [{ items: [
+      ["Connect", "Joins the game with that code, and turns your microphone on."],
+      ["Hold and whisper", "Hold it, say the change, let go. Only what you say while holding it is used."],
+      ["\"Claude, …\"", "Start with the name Claude and you don't need the button. Anything else said in the room is ignored."],
+      ["Or type it / Send", "The same, without your voice."],
+      ["Undo", "Takes back the last change."],
+      ["Back to normal", "Puts the whole game back."],
+      ["Photo mode", "Hides the score and the hints on the game, for thumbnail photos. Tap again to bring them back."],
+      ["One tap", "Ready-made changes that don't need Claude. Tap again to turn one off."],
+      ["What changed", "Each change, and the time from your last word to when it was on your mate's screen."],
+    ] }],
+    saving: ["Nothing is saved, except the code on this device. Your browser's own speech service turns your voice into words; the words said to Claude go to the AI service. No sound is kept by us."],
+    inGame: ["Nowhere. It only reaches the game on /star-free-roam-dev with the same code."],
+    needs: ["Claude only answers on the live site. It shares the £5 a month limit with Talk back. If Claude is slow or off, plain words such as \"tiny goal\" still work."],
+    dev: "app/star-free-roam-dev/remote/page.tsx; lib/secretGame.ts (the prompt, reading the answer, the back-up words, Hear); POST /api/admin/secret-game; lib/liveSpend.ts (limit).",
   },
   "/star-training3d-dev": {
     title: "3D Training",
@@ -3599,18 +3633,18 @@ export const ADMIN_GUIDES = {
 
   "/star-dribble-stick-dev": {
     title: "Dribble on the stick (test)",
-    what: "The real match, where every chance you get is a dribble run. Try moving with a stick, as in the 3D games, against the game's own swipe.",
+    what: "The real match, where every chance you get is a dribble run. The game's thumb stick against the old swipe.",
     buttons: [
       {
         items: [
-          ["Stick / Swipe", "How you move on the run. Stick: a stick under your left thumb sets your speed and direction. Swipe: the game's own controls. Each press starts a new match."],
-          ["The stick (left half)", "Put your thumb down anywhere on the left. A small push walks, a full push sprints. Let go and you stop. A fast flick sideways knocks the ball past a man."],
+          ["Stick / Swipe", "How you move on the run. Stick: a stick under your left thumb sets your speed and direction, on your own legs and stamina bar (the game's way). Swipe: the old way. Each press starts a new match."],
+          ["The stick (left half)", "Put your thumb down anywhere on the left. A small push jogs, a full push sprints and drains the stamina bar. Let go and you stop. A fast flick sideways knocks the ball past a man. On a computer: W A S D, Shift sprints, Space knocks it past."],
           ["Right half", "Tap a team-mate to pass to him. A fast sideways swipe knocks the ball past a man."],
         ],
       },
     ],
     saving: ["Nothing is saved. It is a test match: no career, nothing counted."],
-    inGame: ["Nothing here is in the game yet. The game still uses the swipe."],
+    inGame: ["The stick is in the game: every run with the ball in a match (since 25 Dec 2026). The swipe is only here."],
     dev: "app/star-dribble-stick-dev/page.tsx · lib/star/firstPersonDribble.ts (THE STICK) · components/star/CanvasMatch.tsx (dribbleControl, dribbleOnly) · tests/star/dribbleStick.mts",
   },
 

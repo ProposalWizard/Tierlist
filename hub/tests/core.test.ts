@@ -84,7 +84,7 @@ describe("the recorded yes", () => {
 describe("who can do what", () => {
   it("chats can't delete, connect, or read hidden things", () => {
     const { w, v, yt } = ready(); const r = w.upload(claude, v.id);
-    for (const [n, a] of [["video.archive", { id: v.id }], ["version.remove", { id: r.id }], ["account.archive", { id: yt.id }], ["account.add", { platform: "x", name: "X" }], ["account.update", { id: yt.id, name: "Z" }], ["hooks.list", {}], ["swipe.archive", { id: "x" }]] as const) expect(() => w.as(claude, n, a as never), n).toThrow(/Only a person can do that/);
+    for (const [n, a] of [["video.archiveMany", { ids: [v.id] }], ["partner.archive", { id: "x" }], ["version.remove", { id: r.id }], ["account.archive", { id: yt.id }], ["account.add", { platform: "x", name: "X" }], ["account.update", { id: yt.id, name: "Z" }], ["hooks.list", {}]] as const) expect(() => w.as(claude, n, a as never), n).toThrow(/Only a person can do that/);
     for (const n of ["account.joined", "file.ready", "sync.save", "load", "people.set"] as const) expect(() => w.as(harry, n, {} as never), n).toThrow(/Only the hub itself/);
     expect(JSON.stringify(w.as(claude, "accounts.list", {}))).not.toContain("sealed");
   });
@@ -145,6 +145,12 @@ describe("today and results", () => {
     const { w, v, fb } = ready(); expect(w.as(claude, "today", {}).nothingToday).toBe(true); w.upload(claude, v.id); const p = w.as(claude, "post.prepare", { videoId: v.id, day: "2026-12-28", time: "18:00", accounts: [{ accountId: fb.id }] });
     const t = w.as(harry, "today", {}); expect(t.needYes.map((x) => x.id)).toEqual([p.id]); expect(t.toReview.length).toBe(1); w.as(harry, "post.approve", { id: p.id }); expect(w.as(harry, "today", {})).toMatchObject({ needYes: [], nothingToday: false });
     w.as(harry, "post.log", { accountId: fb.id, title: "Something else", link: "https://www.facebook.com/reel/77" }); expect(w.as(harry, "today", {}).outToday).toBe(1);
+  });
+  it("names what was meant for today as long as nothing is booked", () => {
+    const { w, v, fb } = ready(); w.as(harry, "video.update", { id: v.id, planDate: "2026-12-28" }); expect(w.as(harry, "today", {})).toMatchObject({ nothingToday: true, planned: [{ id: v.id }] });
+    // One that waits for a yes is on the list already, and a booked one goes out.
+    w.upload(claude, v.id); const p = w.as(claude, "post.prepare", { videoId: v.id, day: "2026-12-28", time: "18:00", accounts: [{ accountId: fb.id }] }); expect(w.as(harry, "today", {})).toMatchObject({ nothingToday: true, planned: [], needYes: [{ id: p.id }] });
+    w.as(harry, "post.approve", { id: p.id }); expect(w.as(harry, "today", {})).toMatchObject({ nothingToday: false, planned: [] });
   });
   it("finds posts the hub did not make, joins them to the right video, and compares at the same age", () => {
     const { w, yt, v } = ready(); const day = 24 * HOUR, t0 = START - 60 * day; w.clock.now = t0;

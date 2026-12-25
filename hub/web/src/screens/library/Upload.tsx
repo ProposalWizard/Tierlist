@@ -7,12 +7,13 @@ import type { VideoCard } from "../../../../shared/types";
 import { Button, cx, Dialog, Err, IconButton, Input, KindPick, Wait } from "../../kit";
 import { change, useQ } from "../../lib/hub";
 import { useSpace } from "../../lib/me";
+import { glance } from "../../lib/frames";
 import { typeOf, uploadFiles, useUploads } from "../../lib/upload";
 import { bytes, many } from "../../lib/words";
 import { pickFiles, useDrop } from "./files";
 import css from "./library.module.css";
 import { PickVideo } from "./PickVideo";
-import { freshOf, rowOf, settled, sortIn, tell, type Row } from "./rows";
+import { freshOf, rowOf, settled, sortIn, tell, useless, type Row } from "./rows";
 
 export function Upload({ onClose, files, video }: { onClose: () => void; /** Files already dropped or picked. */ files?: File[]; /** The video they belong to, when that is known. */ video?: { id: string; code: string; title: string } }) {
   const { id: space } = useSpace(), q = useQ("videos.list", {}), lib = useQ("library.list", {}), videos = useMemo(() => q.data ?? [], [q.data]), known = video?.id ?? null, there = !!q.data, all = useRef(videos); all.current = videos;
@@ -23,22 +24,22 @@ export function Upload({ onClose, files, video }: { onClose: () => void; /** Fil
   const over = useDrop(there ? add : null), pick = async () => add(await pickFiles()), set = (id: number, p: Partial<Row>) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...p } : r)));
   const coming = useUploads(), get = (id: string | null) => videos.find((v) => v.id === id) ?? null, n = versionsOf(rows, (id) => (get(id)?.latest?.n ?? 0) + coming.filter((u) => u.videoId === id && !u.cut).length);
   const already = (r: Row) => (f: File) => lib.data?.find((x) => x.videoId === r.to && x.urls[0]?.name === f.name && x.urls[0].bytes === f.size)?.n ?? null, about = (r: Row) => tell(r, get(r.to), already(r));
-  const open = rows.filter((r) => !settled(r) && !about(r).stop), stuck = rows.filter((r) => about(r).stop), total = rows.reduce((a, r) => a + r.files.length, 0);
+  const goes = rows.filter((r) => !useless(r)), open = goes.filter((r) => !settled(r) && !about(r).stop), stuck = goes.filter((r) => about(r).stop), total = goes.reduce((a, r) => a + r.files.length, 0);
   /** Two sets of pictures for one static are one set. */
   const join = (id: number, p: Partial<Row>) => setRows((rs) => { const next = rs.map((r) => (r.id === id ? { ...r, ...p, error: null } : r)), me = next.find((r) => r.id === id), other = me?.pics && me.to ? next.find((r) => r.id !== id && r.pics && r.to === me.to) : null; return other && me ? next.filter((r) => r.id !== id).map((r) => (r.id === other.id ? { ...r, files: [...r.files, ...me.files] } : r)) : next; });
   async function go() {
-    if (stuck.length || open.length || rows.some((r) => r.fresh && !r.fresh.title.trim())) { setNag(true); setTimeout(() => body.current?.querySelector("[data-open]")?.scrollIntoView({ block: "center", behavior: "smooth" }), 0); return; }
-    setBusy(true); const left = new Set(rows.map((r) => r.id));
-    for (const r of inTurn(rows)) {
+    if (stuck.length || open.length || goes.some((r) => r.fresh && !r.fresh.title.trim())) { setNag(true); setTimeout(() => body.current?.querySelector("[data-open]")?.scrollIntoView({ block: "center", behavior: "smooth" }), 0); return; }
+    setBusy(true); const left = new Set(goes.map((r) => r.id));
+    for (const r of inTurn(goes)) {
       const f = r.fresh, to = r.to ?? (await change(space, "video.create", { title: f!.title.trim(), kind: f!.kind, ...(f!.num ? { num: f!.num } : {}) }, { failed: (why, e) => set(r.id, e.code === "clash" && f!.num ? { error: `${why} This one gets the next free number instead.`, fresh: { ...f!, num: null } } : { error: why }) }))?.id; if (!to) continue;
       const v = get(to); left.delete(r.id); void uploadFiles(space, r.files, { to: "version", videoId: to, ...(r.read.version ? { n: r.read.version } : {}) }, { note: r.note.trim() || undefined, name: v ? `${v.code} ${v.title}` : f?.title.trim() });
     }
     setBusy(false); if (!left.size) onClose(); else setRows((rs) => rs.filter((r) => left.has(r.id)));
   }
-  const what = total > 1 ? many(total, rows.every((r) => r.pics) ? "picture" : "file") : "";
+  const what = total > 1 ? many(total, goes.every((r) => r.pics) ? "picture" : "file") : "";
   return (
-    <Dialog wide={rows.length > 0 || reading > 0} title={video ? `Upload to ${video.code}` : "Upload"} onClose={onClose} onSubmit={() => void (rows.length ? go() : pick())} className={css.upload}
-      foot={rows.length > 0 && <>{<Button text icon={Plus} className={css.more} onClick={() => void pick()}>Add more</Button>}<Button className={css.cancel} onClick={onClose}>Cancel</Button><Button go submit icon={UploadIcon} busy={busy || reading > 0}>Upload{what && ` ${what}`}</Button></>}>
+    <Dialog wide={rows.length > 0 || reading > 0} title={video ? `Upload to ${video.code}` : "Upload"} onClose={onClose} onSubmit={() => void (goes.length ? go() : pick())} className={css.upload}
+      foot={rows.length > 0 && <>{goes.length > 0 && <Button text icon={Plus} className={css.more} onClick={() => void pick()}>Add more</Button>}<Button className={css.cancel} onClick={onClose}>Cancel</Button>{goes.length > 0 ? <Button go submit icon={UploadIcon} busy={busy || reading > 0}>Upload{what && ` ${what}`}</Button> : <Button go submit icon={FolderOpen}>Choose files</Button>}</>}>
       <div ref={body} className={css.rows}>
         {!rows.length && !reading && there && <div className={cx(css.dropbox, over && css.over)}><UploadIcon aria-hidden /><p>Drop files here</p><Button go icon={FolderOpen} onClick={() => void pick()}>Choose files</Button><p className="dim s">Videos, or pictures for a static. The hub reads the names and works out which video each one is.</p></div>}
         {open.length > 1 && <div className={css.all}><span>{open.length} files need an answer from you.</span><Button small icon={Plus} onClick={() => setRows((rs) => rs.map((r) => (open.some((x) => x.id === r.id) ? { ...r, fresh: freshOf(r, videos) } : r)))}>Make a new video for each of them</Button></div>}
@@ -55,7 +56,7 @@ function One({ r, v, n, videos, about, nag, fixed, set, type, remove, split }: {
   const [choosing, setChoosing] = useState(false), f = r.files[0]!, size = r.files.reduce((a, x) => a + x.size, 0), fits = videos.filter((x) => (x.kind === "static") === r.pics), maybe = r.read.maybe.flatMap((id) => videos.find((x) => x.id === id) ?? []), ask = !settled(r) && !r.fresh && !about.stop, fresh = r.fresh, mine = v?.id;
   const facts = [r.files.length > 1 ? many(r.files.length, "picture") : f.name, r.look.seconds ? clip(r.look.seconds) : null, bytes(size)].filter(Boolean).join(", ");
   return (
-    <section className={cx(css.one, r.files.length > 1 && css.set)} data-open={ask || about.stop || (fresh && !fresh.title.trim()) ? "" : undefined} aria-label={f.name}>
+    <section className={cx(css.one, r.files.length > 1 && css.set)} data-open={ask || (about.stop && !useless(r)) || (fresh && !fresh.title.trim()) ? "" : undefined} aria-label={f.name}>
       {r.files.length > 1 ? <Pictures files={r.files} onFiles={(files) => type({ files })} /> : <Peek file={f} look={r.look} />}
       <div className={css.about}>
         {about.stop ? <><h3 className="cut">{f.name}</h3><div className={css.bad}><Err>{about.stop}{v ? ` It can't go on ${v.code} "${v.title}".` : ""}</Err></div>{v && <div className={css.ways}><Button small onClick={() => setChoosing(true)}>Choose another video</Button></div>}</> : ask ? (
@@ -71,12 +72,12 @@ function One({ r, v, n, videos, about, nag, fixed, set, type, remove, split }: {
           </div>
         ) : (
           <>
-            <div className={cx(css.goes, fresh && css.makes)}>
+            <div className={css.goes}>
               <span className="dim">{fresh ? `This makes a new ${fresh.kind === "static" ? "static" : "video"}` : "This goes on"}</span>
               {fresh ? <div className={css.fresh}>{fresh.num && <b className="nums">{three(fresh.num)}</b>}<Input data-first={!fresh.title || undefined} aria-label="Title of the new video" placeholder="Title" value={fresh.title} maxLength={200} bad={nag && !fresh.title.trim()} onValue={(title) => type({ fresh: { ...fresh, title } })} />{!r.pics && <KindPick aria-label="Format" value={fresh.kind} onValue={(k) => k && k !== "static" && type({ fresh: { ...freshOf(r, videos, k), title: fresh.title } })} />}</div> : <b className={css.video}>{v!.code} {v!.title}</b>}
               <Button small onClick={() => setChoosing(true)}>Change</Button>
             </div>
-            {!fresh && <p className={css.vers}>It will be version {n}.</p>}<p className="dim s">{facts}</p>
+            {!fresh && <p>It will be version {n}.</p>}<p className="dim s">{facts}</p>
             {about.lines.map((x) => <p key={x} className={css.worry}><TriangleAlert aria-hidden />{x}</p>)}
             {(n > 1 || r.note) && <Input className={css.note} data-first={fixed || undefined} aria-label="What changed" placeholder="What changed? (if you like)" value={r.note} maxLength={1000} onValue={(note) => type({ note })} />}
           </>
@@ -93,14 +94,11 @@ const Way = ({ v, onPick }: { v: VideoCard; onPick: () => void }) => <Button onC
 
 /** The file's own picture, straight from this device. */
 function Peek({ file, look }: { file: File; look: { width?: number | null; height?: number | null; seconds?: number | null } }) {
-  const url = useUrl(file), [bad, setBad] = useState(false), pic = isPicture({ name: file.name, type: file.type }), wide = !!look.width && !!look.height && look.width > look.height, I = /^(video|image)\//.test(typeOf(file)) ? Film : FileWarning;
-  return (
-    <span className={cx(css.peek, wide && css.flat)}>
-      {!url || bad ? <I aria-hidden /> : pic ? <img src={url} alt="" onError={() => setBad(true)} /> : <video src={url} muted playsInline preload="metadata" tabIndex={-1} aria-hidden onLoadedMetadata={(e) => { const m = e.currentTarget; if (!m.videoWidth) setBad(true); else m.currentTime = Math.min(0.8, (m.duration || 1) / 3); }} onError={() => setBad(true)} />}
-    </span>
-  );
+  const pic = isPicture({ name: file.name, type: file.type }), [still, setStill] = useState<Blob | null>(null), url = useUrl(pic ? file : still), [bad, setBad] = useState(false), wide = !!look.width && !!look.height && look.width > look.height, I = /^(video|image)\//.test(typeOf(file)) ? Film : FileWarning;
+  useEffect(() => { if (pic || !typeOf(file).startsWith("video/")) return; let on = true; void glance(file).then((b) => { if (on) setStill(b); }); return () => { on = false; }; }, [file, pic]);
+  return <span className={cx(css.peek, wide && css.flat)}>{!url || bad ? <I aria-hidden /> : <img src={url} alt="" onError={() => setBad(true)} />}</span>;
 }
-function useUrl(file: File): string | null { const [u, set] = useState<string | null>(null); useEffect(() => { const x = URL.createObjectURL(file); set(x); return () => URL.revokeObjectURL(x); }, [file]); return u; }
+function useUrl(file: Blob | null): string | null { const [u, set] = useState<string | null>(null); useEffect(() => { if (!file) return; const x = URL.createObjectURL(file); set(x); return () => URL.revokeObjectURL(x); }, [file]); return u; }
 
 /** Pictures of one static, in order. Drag one along, or press it and move it with the buttons. */
 function Pictures({ files, onFiles }: { files: File[]; onFiles: (f: File[]) => void }) {

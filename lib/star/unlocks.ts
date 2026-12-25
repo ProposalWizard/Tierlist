@@ -532,7 +532,8 @@ export const CASINO_AGE = 18;
 /** Why an app is not in the App Store for you yet, in a word or two; null = you can have it. */
 export function appLock(c: Rules, id: string): string | null {
   if (!c.unlocks || appInstalled(c, id)) return null;
-  if (id === "garden") return "Free after season 1";
+  // from season 2 it can be taken here too, before the agent's message has had its turn on Home
+  if (id === "garden") return gardenGiftDue(c) ? null : "Free after season 1";
   if (id === "casino-menu" && c.player.age < CASINO_AGE) return `From age ${CASINO_AGE}`;
   return null;
 }

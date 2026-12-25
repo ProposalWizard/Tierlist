@@ -4,7 +4,7 @@ import { lazy, Suspense, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Redirect, useParams } from "wouter";
 import type { Doc } from "../../../../shared/types";
-import { Answer, Back, Button, copy, Empty, IconButton, Menu, Notice, toast, Wait, Who } from "../../kit";
+import { Answer, Back, Button, copy, Empty, IconButton, Menu, Notice, Wait, Who } from "../../kit";
 import { backTo } from "../../lib/back";
 import { cache, useAct, useQ } from "../../lib/hub";
 import { usePeople, useSpace, useWhen } from "../../lib/me";
@@ -20,14 +20,15 @@ const Versions = lazy(() => import("./Versions").then((m) => ({ default: m.Versi
 const notebook = () => { const to = backTo("/plan"); return /[?&]view=notebook\b/.test(to) ? to : "/plan?view=notebook"; };
 export default function PageScreen() {
   const { id = "" } = useParams<{ id: string }>(), q = useQ("doc.get", { id });
-  if (q.error?.code === "gone" && !q.data) return <><Back href={notebook()} label="Notebook" /><Empty title="This page is gone">It may have been taken off the hub.</Empty></>;
+  if (q.error && !q.data) return <><Back href={notebook()} label="Notebook" />{q.error.code === "gone" ? <Empty title="This page is gone">It may have been taken off the hub.</Empty> : <Answer of={q}>{() => null}</Answer>}</>;
   return <Answer of={q} wait={<Wait lines={8} />}>{(d) => (!d ? null : d.kind === "script" && d.videoId ? <Redirect to={`/video/${d.videoId}?tab=script`} replace /> : <One key={d.id} d={d} />)}</Answer>;
 }
 function One({ d }: { d: Doc }) {
   const space = useSpace(), { may } = space, when = useWhen(), people = usePeople(), pen = useRef<Pen | null>(null), [old, setOld] = useState(false), [slot, setSlot] = useState<HTMLElement | null>(null), phone = usePhone(), [picking, setPicking] = useState(false); useTitle(d.title);
   const video = useQ("videos.list", {}, { on: !!d.videoId }).data?.find((v) => v.id === d.videoId), put = (x: Doc) => cache.setQueryData([space.id, "doc.get", { id: d.id }], x);
   const name = useAct("doc.save", { first: (see, a) => see("doc.get", (o) => (o && o.id === a.id && a.title ? { ...o, title: a.title } : o)) }), belong = useAct("doc.belong", { done: put }), shelf = useAct("doc.archive", { first: (see, a) => see("doc.get", (o) => (o && o.id === a.id ? { ...o, archivedAt: a.on === false ? null : Date.now() } : o)) });
-  const away = async (on: boolean) => { await pen.current?.save(); if (await shelf.run({ id: d.id, on })) toast(on ? "The page is put away." : "The page is back.", { label: "Undo", go: () => void shelf.run({ id: d.id, on: !on }) }); };
+  // The strip above the words says it and brings it back, so there is no message as well.
+  const away = async (on: boolean) => { await pen.current?.save(); await shelf.run({ id: d.id, on }); };
   return (
     <div className={css.lone}>
       <Back {...(d.videoId ? { href: `/video/${d.videoId}?tab=script`, label: video?.code ?? "Video" } : { href: notebook(), label: "Notebook" })} />

@@ -42,7 +42,7 @@ W.__stage = {
   /** He hears it, as it happens in a talk: `begin`, then `go` from frame to frame. */
   begin(what: string, on: ShotWish["size"]) {
     const h = HEARS[what], him = ids.find((i) => i !== "you")!, takes = reactionTo({ ...h, seed: 1 });
-    live!.rig.cue({ n: ++n, kind: "react", who: him, text: "", seconds: 1, feel: { face: "neutral", amount: 0.6, act: "none" } }, t);
+    live!.rig.cue({ n: ++n, kind: "react", who: him, text: "", seconds: 1, feel: { face: "neutral", amount: 0.6, act: "none", how: "say" } }, t);
     live!.want({ size: on, who: him }); go(3);
     live!.rig.cue({ n: ++n, kind: "say", who: "you", text: h.text, seconds: 1.9, feel: feelingOf({ text: h.text, tone: h.tone, seed: 1 }), takes, first: true }, t);
     W.__stageAfter = () => live!.rig.cue({ n: ++n, kind: "react", who: him, text: "", seconds: 1, feel: takes }, t);

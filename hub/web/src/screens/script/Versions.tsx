@@ -43,5 +43,5 @@ function One({ id, at, marked, onMarked }: { id: string; at: string; marked: boo
 
 /** Somebody else changed the same words: what taking theirs would do to mine. */
 export function Theirs({ who, mine, theirs, onUse, onKeep, onClose }: { who: ReactNode; mine: string; theirs: string; onUse: () => void; onKeep: () => void; onClose: () => void }) {
-  return <Dialog wide title={<>{who} wrote this</>} onClose={onClose} foot={<><Button onClick={onUse}>Use theirs</Button><Button go onClick={onKeep}>Keep mine</Button></>}><p className="dim">What is underlined is theirs. What is struck through is yours. The one you don't take stays in Older versions.</p><Changes before={mine} after={theirs} count={false} /></Dialog>;
+  return <Dialog wide title={<>{who} wrote this</>} onClose={onClose} foot={<><Button onClick={onUse}>Use theirs</Button><Button go onClick={onKeep}>Keep mine</Button></>}><p className="dim">Underlined is theirs, struck through is yours. Both stay in Older versions.</p><Changes before={mine} after={theirs} count={false} /></Dialog>;
 }
