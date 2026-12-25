@@ -1821,5 +1821,95 @@
    "2026-12-24 Hook 1 locked. Re-scripted as a case (script-v6.md, about 4 min), picture v6 being rebuilt.",
    "2026-12-25 v6 cut done (3:37), new teleprompter ready. Waiting on Harry: voiceover, 38 lines."
   ]
+ },
+ {
+  "id": "v77-gpt-vs-claude-fm27",
+  "title": "v77 · ChatGPT vs Claude Make Football Manager 27",
+  "stage": "script",
+  "owner": "Claude",
+  "updated": "2026-12-25T04:50:00Z",
+  "postOn": null,
+  "line": "Both AIs get the same prompt and two hours. The mission in both games: save Man United, bottom at Christmas. Eight challenges, then three judges play them blind.",
+  "script": "docs/marketing/videos/v77-gpt-vs-claude-fm27/kit/FILM.md",
+  "cover": null,
+  "video": null,
+  "seconds": null,
+  "links": [],
+  "log": [
+   "2026-12-25 Harry: FM27 instead of FC 27. Mission: save Man United from relegation. Both AIs on High.",
+   "2026-12-25 Opening prompt written and given to Harry. Kit, teleprompter and timer ready.",
+   "2026-12-25 Breakdown of the 8:54 FIFA 27 one: challenge eight now hides behind a padlock. A private rehearsal of the Claude side is running to test the prompt."
+  ]
+ },
+ {
+  "id": "v78-ai-trains-football",
+  "title": "v78 · I Made ChatGPT Play Football Against Claude",
+  "stage": "making",
+  "owner": "Claude",
+  "updated": "2026-12-25T04:50:00Z",
+  "postOn": null,
+  "line": "No voice. Each AI coaches a team that starts knowing nothing and practises tens of thousands of games, then a best of five.",
+  "script": "docs/marketing/videos/v78-ai-trains-football/",
+  "cover": null,
+  "video": null,
+  "seconds": null,
+  "links": [],
+  "log": [
+   "2026-12-25 Harry: \"i MADE chat gpt play football against claude is a banger\".",
+   "2026-12-25 Test pitch works: 3 v 3, both test teams learning (from 0.04 to 3 goals a game). Real coaches still to come: one from ChatGPT, one from a fresh Claude."
+  ]
+ },
+ {
+  "id": "v79-ai-saves-man-united",
+  "title": "v79 · I Gave Claude and ChatGPT the Man United Job",
+  "stage": "making",
+  "owner": "Claude",
+  "updated": "2026-12-25T04:50:00Z",
+  "postOn": null,
+  "line": "One save copied three times: Claude, ChatGPT and nobody. Who keeps United up?",
+  "script": "docs/marketing/videos/v79-ai-saves-man-united/concept.md",
+  "cover": null,
+  "video": null,
+  "seconds": null,
+  "links": [],
+  "log": [
+   "2026-12-25 Harry liked the \"fight\" format with a mission: save Man United.",
+   "2026-12-25 Kit written for the real Football Manager 27. A version on our own season is being built so it needs no game and no voice."
+  ]
+ },
+ {
+  "id": "v80-ai-football-ad",
+  "title": "v80 · ChatGPT vs Claude Make a Football Advert",
+  "stage": "making",
+  "owner": "Claude",
+  "updated": "2026-12-25T04:50:00Z",
+  "postOn": null,
+  "line": "Both direct a 30-second boot advert for a made-up brand from the same folder of 3D parts. Viewers vote blind.",
+  "script": "docs/marketing/videos/v80-ai-football-ad/kit/PROMPT.md",
+  "cover": null,
+  "video": null,
+  "seconds": null,
+  "links": [],
+  "log": [
+   "2026-12-25 Harry: \"Making a nike ad with claude vs astra\". Made-up brand, so no real logo is copied. No Higgsfield: everything is built in our 3D."
+  ]
+ },
+ {
+  "id": "v81-devlog-shorts",
+  "title": "v81 · How we made the game: the \"Day N\" shorts",
+  "stage": "making",
+  "owner": "Claude",
+  "updated": "2026-12-25T04:50:00Z",
+  "postOn": null,
+  "line": "One broken thing, one fix, one number, 20 to 35 seconds. First three being built with no voice.",
+  "script": "docs/marketing/plans/series-how-we-made-the-game.md",
+  "cover": null,
+  "video": null,
+  "seconds": null,
+  "links": [],
+  "log": [
+   "2026-12-25 Harry: \"how we made the game devlogs - let's analyse the videos u found and how to make shorts out of it for facebook/youtube\".",
+   "2026-12-25 Two devlogs broken down (Josh Day 64, GAFFER 2). First three shorts in the build."
+  ]
  }
 ]
