@@ -4,7 +4,7 @@ import { PLATFORM, type Kind, type Platform } from "../../../shared/lists";
 import { takes } from "../../../shared/post";
 import { addDays, clockOf, dayOf, daysBetween, isDay, momentOf, weekday, weekStart } from "../../../shared/time";
 import type * as T from "../../../shared/types";
-import { called, either, line, list, oops, place, quote, tidy, type Desk } from "./kit";
+import { called, either, line, list, oops, part, place, quote, tidy, videoLine, type Desk } from "./kit";
 
 /* ---------------------------------------------------------------- days and times */
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -97,11 +97,15 @@ export function readLink(d: Desk, s: string): Spot | null {
 }
 /**
  * The video somebody means. `sure`: only an exact number, id, link or title counts, for things that can't be taken back.
- * Otherwise a few words of the title are enough when only one video fits.
+ * Otherwise a few words of the title are enough when only one video fits. `back`: it is about bringing one back, so the ones that were put away count too.
  */
-export function theVideo(d: Desk, said: string, sure = false): T.VideoCard {
+export function theVideo(d: Desk, said: string, sure = false, back = false): T.VideoCard {
   const at = readLink(d, said); if (at && at.what !== "video") throw oops("bad", "That link is not a video's page."); const q = at?.id ?? tidy(said).replace(/^(the )?(video|number|no\.?) (?=\S*\d)/i, "").replace(/^v0*(\d{1,5})$/i, "$1"); if (!q) throw oops("bad", "Say which video.");
-  const r = d.ask("video.find", { q: q.slice(0, 300) }); if (r.video) return r.video; if (r.close.length === 1 && !sure) return r.close[0]!;
+  const r = d.ask("video.find", { q: q.slice(0, 300) }); if (r.video) return r.video; if (r.close.length === 1 && !sure && !back) return r.close[0]!;
+  // Somebody who asks for one that was put away should hear that, not that it never was.
+  const words = tidy(q).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1 && !/^(the|video|short|long|static|one|about|and|of)$/.test(w)), away = words.length && (back || !r.close.length) ? d.ask("videos.list", { archived: true }).filter((v) => words.every((w) => v.title.toLowerCase().includes(w))).slice(0, 6) : [];
+  if (away.length === 1 && back) return away[0]!; if (away.length === 1) throw oops("gone", `${called(away[0]!)} was put away.${d.may("video.archive") ? ` To bring it back: save_video with video "${away[0]!.kind} ${away[0]!.code}" and away false.` : ""}`);
+  if (away.length) throw oops("gone", part(`${r.why} These were put away. Say which, by its number:`, away.map((v) => videoLine(d, v)))!);
   throw oops("gone", r.close.length ? `${r.why} It could be ${either(r.close.map((v) => called(v, 60)))}. Use its number.` : `${r.why} Use find to look for it.`);
 }
 /** One of a video's versions: "3", "v3", "version 3", "latest", "approved", or its id. */

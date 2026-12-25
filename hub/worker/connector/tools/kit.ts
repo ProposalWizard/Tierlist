@@ -109,8 +109,10 @@ export const places = (as: { name: string; platform: Platform }[], most = 5): st
 export function videoLine(d: Desk, v: T.VideoCard, most = 60): string {
   const when = v.nextPostAt && v.postState !== "done" ? d.when(v.nextPostAt) : v.planDate && v.stage !== "posted" ? `${d.day(v.planDate)}${v.planTime ? ` ${v.planTime}` : ""}` : null;
   const state = v.postState === "draft" ? "post needs a yes" : v.postState === "failed" || v.postState === "part" ? "did not go out everywhere" : v.latest && !v.latest.approved && v.stage !== "posted" ? `v${v.latest.n} needs a yes` : null;
-  return dots(called(v, most), STAGE_NAMES[v.stage].toLowerCase(), v.who && d.name(v.who), when, state, v.openNotes > 0 && v.stage !== "posted" && n(v.openNotes, "open note"), v.out > 0 && `out on ${v.out}${v.views != null ? `, ${views(v.views)}` : ""}`, v.id);
+  return dots(called(v, most), v.archivedAt && "put away", STAGE_NAMES[v.stage].toLowerCase(), v.who && d.name(v.who), when, state, v.openNotes > 0 && v.stage !== "posted" && n(v.openNotes, "open note"), v.out > 0 && `out on ${v.out}${v.views != null ? `, ${views(v.views)}` : ""}`, v.id);
 }
+/** One name, however it was typed. */
+export const sameName = (x: string, y: string): boolean => tidy(x).toLowerCase() === tidy(y).toLowerCase();
 export const kindWord = (k: Kind | null | undefined): string | null => (k ? KIND_NAMES[k].toLowerCase() : null);
 
 /* ---------------------------------------------------------------- declaring a tool */
