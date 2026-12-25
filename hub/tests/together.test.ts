@@ -2,11 +2,12 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Platform } from "../shared/lists";
 import type { Account } from "../shared/types";
-import { migrate } from "../worker/core/areas";
+import { migrate, run, within } from "../worker/core/areas";
 import { MIGRATIONS } from "../worker/core/schema";
 import { afterRestore, beforeRestore, pack, unpack } from "../worker/core/copies";
 import { postMissed, settle, targetDone, targetFailed, targetsOf } from "../worker/core/posts";
-import { harry, world } from "./world";
+import { HUB } from "../worker/core/kit";
+import { harry, helper, world } from "./world";
 
 const HOUR = 3_600_000;
 function ready(platforms: Platform[]) {
@@ -85,4 +86,13 @@ describe("a profile brought back from its copy of last night", () => {
     const { w } = ready(["instagram"]), copy = pack(w.db); MIGRATIONS.push("ALTER TABLE videos ADD COLUMN later TEXT"); try { migrate(w.db); unpack(w.db, copy); expect(() => migrate(w.db)).not.toThrow(); expect(w.as(harry, "videos.list", {})).toBeTruthy(); } finally { MIGRATIONS.pop(); }
   });
   it("comes back even when what is there now can't be read any more", () => { const r = ready(["instagram"]), { w } = r, copy = pack(w.db), warn = vi.spyOn(console, "warn").mockImplementation(() => undefined); w.db.run("INSERT INTO targets (id,postId,accountId,words,state,step,changedAt) VALUES ('t1','s1','a1','{','ready','{',1)"); expect(() => back(r, copy)).not.toThrow(); expect(warn).toHaveBeenCalled(); warn.mockRestore(); expect(w.db.all("SELECT id FROM targets")).toEqual([]); });
+});
+
+describe("a page somebody else has open", () => {
+  it("hears that a post went back for a new yes, and how one ended that has no yes any more", () => {
+    const { w, v, on, get, target, fail } = ready(["instagram"]), p = w.as(harry, "post.send", { videoId: v.id, at: w.clock.now, accounts: on(["instagram"]) }), t = () => target(p.id, "instagram"); fail(p.id, "instagram"); w.as(helper, "post.words", { targetId: t().id, words: { caption: "Other" } });
+    const moved = run(w.db, harry, w.out, "post.move", { id: p.id, at: w.clock.now + HOUR }); expect(moved.result.state).toBe("draft"); expect(moved.changed).toContain("posts");
+    // It was still running somewhere when the yes went away.
+    const x = t(), ended = within(w.db, HUB, w.out, (c) => targetFailed(c, x, "It said no.")); expect(get(p.id).state).toBe("draft"); expect(t().state).toBe("failed"); expect(ended.changed).toContain("posts");
+  });
 });

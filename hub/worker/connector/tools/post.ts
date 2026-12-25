@@ -6,31 +6,15 @@ import { canRead } from "../../../shared/account";
 import { KINDS, STAGE_NAMES } from "../../../shared/lists";
 import { linkIn, siteOf } from "../../../shared/link";
 import type * as T from "../../../shared/types";
-import type { Words } from "../../../shared/words";
-import { BRIEF, called, either, line, list, oops, part, parts, place, places, planOf, quote, tool, VIDEO, views, type Desk } from "./kit";
-import { readWords, zSaid } from "./make";
+import { called, either, line, list, oops, part, parts, place, places, planOf, quote, tool, VIDEO, views, type Desk } from "./kit";
 import { ownTime, pickAccounts, readLink, readPast, readWhen, theVersion, theVideo, type Picked, type When } from "./pick";
 import { askYes, handFiles, inTheWay, live, newerLine, openOn, outLine, postFull, postLine, versionLines } from "./show";
+import { givenWords, keepWords, zWords, type Given, type Own } from "./words";
 
 const big = (s: string) => s[0]!.toUpperCase() + s.slice(1);
-const zAccounts = z.array(z.string()).optional(), zWords = z.array(z.strictObject({ accounts: zAccounts.describe("Only these. Left out: all"), ...zSaid, settings: z.record(z.string(), z.any()).optional().describe("visibility (public, unlisted, private); ai, comments, duet, stitch, shareToFeed, notify, trial (true or false); playlist; coverAt (seconds)") })).optional();
+const zAccounts = z.array(z.string()).optional();
 const zDay = z.string().optional().describe("friday, 2026-12-31"), zTime = z.string().optional().describe("18:00, or \"now\": the moment somebody says yes");
-type Given = NonNullable<z.output<typeof zWords>>;
 const leftOut = (p: Picked | null) => p?.notes.map((x) => `${big(x)}.`) ?? [];
-
-/* ---------------------------------------------------------------- the words */
-/** Splits what a chat gives into the words for everybody and the words of single accounts. */
-interface Own { a: Desk["accounts"][number]; words: Words | null; options: T.PostOptions | null }
-function sort(d: Desk, v: T.VideoCard, given: Given): { all: Words | null; own: Own[] } {
-  let all: Words | null = null; const own = new Map<string, Own>();
-  for (const w of given) {
-    const said = readWords(w), options = w.settings && Object.keys(w.settings).length ? (w.settings as T.PostOptions) : null;
-    if (!w.accounts?.length) { if (options) throw oops("bad", "Say which accounts those settings are for."); if (said) all = Object.assign(all ?? {}, said); continue; }
-    for (const a of pickAccounts(d, w.accounts, v.kind).accounts) { const was = own.get(a.id); own.set(a.id, { a, words: said ? { ...was?.words, ...said } : (was?.words ?? null), options: options ? { ...was?.options, ...options } : (was?.options ?? null) }); }
-  }
-  return { all, own: [...own.values()] };
-}
-const keep = (d: Desk, v: T.VideoCard, all: Words | null, own: Own[]) => { if (all || own.length) d.ask("words.save", { videoId: v.id, ...(all ? { words: all } : {}), ...(own.length ? { accounts: own.map((o) => ({ accountId: o.a.id, ...(o.words ? { words: o.words } : {}), ...(o.options ? { options: o.options } : {}) })) } : {}) }); };
 
 /* ---------------------------------------------------------------- finding a post */
 const OPEN: T.Post["state"][] = ["draft", "approved", "sending", "part", "failed"], isPost = (s: string) => /^[st][a-hj-km-np-z2-9]{9}$/.test(s), /** The record of something that is out. */ isOut = (s: string) => /^p[a-hj-km-np-z2-9]{9}$/.test(s);
@@ -45,22 +29,22 @@ export const preparePost = tool({
   name: "prepare_post", title: "Get a post ready", uses: ["post.prepare"],
   about: "Gets a video ready to post or schedule. Nothing goes out: a person says yes after. For \"schedule 047 for 9pm on all the main accounts\" or \"post this now\". Filled in when left out: the approved version, else the newest; the planned time; the usual accounts; the saved words. One post has one time: call it again for another. Show the person the answer.",
   args: z.strictObject({
-    video: z.string().describe(VIDEO), day: zDay, time: zTime, accounts: zAccounts.describe("Names, platforms (\"tiktok\"), groups (\"main\") or \"all\""), words: zWords.meta({ ...BRIEF, description: "Each: accounts (left out: all), title, caption (without hashtags), hashtags (list), first_comment, link, tags (list, YouTube search), settings: visibility (public, unlisted, private), ai, comments, duet, stitch, shareToFeed, notify, trial (true or false), playlist, coverAt (seconds)" }), version: z.string().optional().describe("Its number"), note: z.string().optional().describe("For whoever says yes"), again: z.boolean().optional().describe("Only if they want it on an account twice"),
+    video: z.string().describe(VIDEO), day: zDay, time: zTime, accounts: zAccounts.describe("Names, platforms (\"tiktok\"), groups (\"main\") or \"all\""), words: zWords("title, caption (without hashtags), hashtags (list), first_comment, link, tags (list, YouTube search). Different on one platform or account: for: {tiktok: {caption}}, with settings there: visibility (public, unlisted, private), ai, comments, duet, stitch, shareToFeed, notify, trial (true or false), playlist, coverAt (seconds)"), version: z.string().optional().describe("Its number"), note: z.string().optional().describe("For whoever says yes"), again: z.boolean().optional().describe("Only if they want it on an account twice"),
   }),
   run: (d, a) => {
     const v = theVideo(d, a.video); if (!v.latest) throw oops("bad", nothingYet(d, v, a)); const r = a.version ? theVersion(v, d.ask("video.get", { id: v.id }).versions, a.version) : null, when = readWhen(d, a, ownTime(d, v)), picked = a.accounts?.length ? pickAccounts(d, a.accounts, v.kind) : null; if (picked && !picked.accounts.length) throw oops("bad", `None of those accounts can take a ${v.kind}. ${leftOut(picked).join(" ")}`.trim());
     const drafts = a.again ? [] : d.ask("posts.list", { videoId: v.id, states: ["draft"], limit: 20 }).filter((p) => !picked || live(p).some((t) => picked.accounts.some((x) => x.id === t.accountId)));
     if (drafts.length) throw oops("clash", `${called(v)} has a post waiting for a yes already, so this one was not made. Change that one with change_post:\n${drafts.map((p) => `- ${postLine(d, p)}`).join("\n")}`);
-    const w = sort(d, v, a.words ?? []); keep(d, v, w.all, w.own);
-    const p = d.ask("post.prepare", { videoId: v.id, ...(r ? { versionId: r.id } : {}), ...(when?.when ?? {}), ...(picked ? { accounts: picked.accounts.map((x) => ({ accountId: x.id })) } : {}), ...(a.note?.trim() ? { note: a.note.trim() } : {}), ...(a.again ? { repeatOk: true } : {}) }), off = w.own.filter((o) => !live(p).some((t) => t.accountId === o.a.id));
-    return parts(readyOr(d, p), postFull(d, p, { said: true }), [!when || when.now ? "" : !a.day?.trim() && when.when.day !== d.today ? `No day was given, so it is on the day the video is planned for: ${d.day(when.when.day!)}.` : !a.time?.trim() ? `No time was given, so it is at the time the video is planned for: ${when.when.time}.` : "", ...leftOut(picked), off.length ? `The words for ${places(off.map((o) => o.a))} are kept with the video, but ${off.length === 1 ? "it is" : "they are"} not in this post.` : ""].filter(Boolean).join(" "), askYes(d, p));
+    const w = givenWords(d, v, a.words); keepWords(d, v.id, w);
+    const p = d.ask("post.prepare", { videoId: v.id, ...(r ? { versionId: r.id } : {}), ...(when?.when ?? {}), ...(picked ? { accounts: picked.accounts.map((x) => ({ accountId: x.id })) } : {}), ...(a.note?.trim() ? { note: a.note.trim() } : {}), ...(a.again ? { repeatOk: true } : {}) }), on = (o: Own) => live(p).some((t) => t.accountId === o.a.id), off = (w?.own ?? []).filter((o) => !on(o) && !(o.wide && w!.own.some((x) => x.a.platform === o.a.platform && on(x))));
+    return parts(readyOr(d, p), postFull(d, p, { said: true }), [!when || when.now ? "" : !a.day?.trim() && when.when.day !== d.today ? `No day was given, so it is on the day the video is planned for: ${d.day(when.when.day!)}.` : !a.time?.trim() ? `No time was given, so it is at the time the video is planned for: ${when.when.time}.` : "", ...leftOut(picked), ...(w?.notes ?? []).map((x) => `${big(x)}.`), off.length ? `The words for ${places(off.map((o) => o.a))} are kept with the video, but ${off.length === 1 ? "it is" : "they are"} not in this post.` : ""].filter(Boolean).join(" "), askYes(d, p));
   },
 });
 /** There is nothing to post yet. "Schedule it for friday" can still be done in part: the day can be held. */
-function nothingYet(d: Desk, v: T.VideoCard, a: { day?: string; time?: string; words?: Given }): string {
+function nothingYet(d: Desk, v: T.VideoCard, a: { day?: string; time?: string; words?: unknown }): string {
   // A day without a time is no reason to ask for the time first, when nothing can be booked anyway.
   let asked: When | undefined; try { asked = readWhen(d, a, ownTime(d, v))?.when; } catch { asked = { day: "" }; }
-  const plan = planOf(d, v), words = !!a.words?.length, held = plan && (asked?.day == null || asked.day === v.planDate) && (asked?.time == null || asked.time === v.planTime);
+  const plan = planOf(d, v), words = !!givenWords(d, v, a.words), held = plan && (asked?.day == null || asked.day === v.planDate) && (asked?.time == null || asked.time === v.planTime);
   return `Nothing booked: ${called(v)} has no ${v.kind === "static" ? "picture" : "video"} yet. ${held ? `Its day is held already: planned for ${plan}.${words ? " To keep the words until then: save_video with words." : ""}` : `To hold the day: save_video with day, time, accounts${words ? " and words" : ""}.${plan ? ` Now it is planned for ${plan}.` : ""}`}`;
 }
 /** The first line about a draft: ready, or what has to happen before it can go out at all. Nobody should read that at the end, after saying yes. */
@@ -71,7 +55,7 @@ export const changePost = tool({
   name: "change_post", title: "Change a post", uses: ["post.move", "post.accounts", "post.words", "post.version", "post.note", "post.cancel", "post.retry"],
   about: "Moves, changes or cancels a post that has not gone out: time, accounts, words, version. Every such change needs a new yes. Or sends the accounts that failed again (retry), on the yes it has.",
   args: z.strictObject({
-    post: z.string().describe("s..., or the video if it has one open post"), day: zDay, time: zTime, only: zAccounts.describe("Move just these to that time (\"make tiktok 8pm\")"), accounts: zAccounts.describe("The whole new list. Or use add and drop"), add: zAccounts, drop: zAccounts, words: zWords.meta({ ...BRIEF, description: "Each: accounts (left out: all), title, caption, hashtags (list), first_comment, link, tags (list), settings" }), version: z.string().optional(), note: z.string().optional(), retry: z.boolean().optional().describe("Send the failed ones again"), cancel: z.boolean().optional(),
+    post: z.string().describe("s..., or the video if it has one open post"), day: zDay, time: zTime, only: zAccounts.describe("Move just these to that time (\"make tiktok 8pm\")"), accounts: zAccounts.describe("The whole new list. Or use add and drop"), add: zAccounts, drop: zAccounts, words: zWords("title, caption, hashtags (list), first_comment, link, tags (list). Only on one platform or account: for: {tiktok: {caption, settings}}"), version: z.string().optional(), note: z.string().optional(), retry: z.boolean().optional().describe("Send the failed ones again"), cancel: z.boolean().optional(),
   }),
   run: (d, a) => {
     let p = thePost(d, a.post, a.cancel === true); const v = d.ask("video.find", { q: p.video.id }).video!, was = p.state, had = p, did: string[] = [], notes: string[] = [];
@@ -82,7 +66,7 @@ export const changePost = tool({
       const all = a.accounts?.length ? pickAccounts(d, a.accounts, v.kind) : null, more = a.add?.length ? pickAccounts(d, a.add, v.kind) : null, less = a.drop?.length ? pickAccounts(d, a.drop).accounts.map((x) => x.id) : [], ids = [...new Set([...(all?.accounts.map((x) => x.id) ?? live(p).map((t) => t.accountId)), ...(more?.accounts.map((x) => x.id) ?? [])])].filter((x) => !less.includes(x));
       if (!ids.length) throw oops("bad", "That leaves no account. To stop the post, use cancel."); p = d.ask("post.accounts", { id: p.id, accountIds: ids }); did.push(`it goes to ${places(live(p).map((t) => t.account), 12)}`); notes.push(...leftOut(all), ...leftOut(more));
     }
-    if (a.words?.length) { const w = sort(d, v, a.words), gone = w.own.filter((o) => !live(p).some((t) => t.accountId === o.a.id)); if (gone.length) throw oops("bad", `${places(gone.map((o) => o.a))} ${gone.length === 1 ? "is" : "are"} not in this post. Add ${gone.length === 1 ? "it" : "them"} with add first.`); p = reword(d, v, p, w, notes); did.push("its words changed"); }
+    const w = givenWords(d, v, a.words); if (w) { const on = (o: Own) => live(p).some((t) => t.accountId === o.a.id), gone = w.own.filter((o) => !on(o) && !(o.wide && w.own.some((x) => x.a.platform === o.a.platform && on(x)))); notes.push(...w.notes.map((x) => `${big(x)}.`)); if (gone.length) throw oops("bad", `${places(gone.map((o) => o.a))} ${gone.length === 1 ? "is" : "are"} not in this post. Add ${gone.length === 1 ? "it" : "them"} with add first.`); p = reword(d, v, p, w, notes); did.push("its words changed"); }
     if (a.note !== undefined) { d.ask("post.note", { id: p.id, note: a.note.trim() || null }); did.push("its note changed"); }
     const when = left ? undefined : readWhen(d, a, ownTime(d, v, p)), bad = live(p).filter((t) => t.state === "failed");
     if (a.retry && !when) {
@@ -122,10 +106,10 @@ function split(d: Desk, a: { only?: string[]; day?: string; time?: string; accou
   return { left, p: d.ask("post.prepare", { videoId: v.id, versionId: p.versionId, ...when.when, accounts: mine.map((t) => ({ accountId: t.accountId, words: t.words, ...(t.options ? { options: t.options } : {}) })), ...(p.note ? { note: p.note } : {}), ...(p.repeatOk ? { repeatOk: true } : {}) }) };
 }
 /** New words on a post. Accounts that a person gave their own words by hand keep them, unless they are named. */
-function reword(d: Desk, v: T.VideoCard, p: T.PostView, w: ReturnType<typeof sort>, notes: string[]): T.PostView {
-  keep(d, v, w.all, w.own.map((o) => ({ ...o, options: null }))); const open = () => live(d.ask("post.get", { id: p.id })).filter((t) => t.state !== "done"), draft = p.state === "draft", own = d.ask("words.get", { videoId: v.id }).accounts;
+function reword(d: Desk, v: T.VideoCard, p: T.PostView, w: Given, notes: string[]): T.PostView {
+  keepWords(d, v.id, w, false); const open = () => live(d.ask("post.get", { id: p.id })).filter((t) => t.state !== "done"), draft = p.state === "draft", own = d.ask("words.get", { videoId: v.id }).accounts;
   for (const t of open()) {
-    const mine = w.own.find((o) => o.a.id === t.accountId); if (mine) { if (mine.options || (mine.words && (!draft || t.edited))) d.ask("post.words", { targetId: t.id, ...(mine.words && (!draft || t.edited) ? { words: mine.words } : {}), ...(mine.options ? { options: mine.options } : {}) }); continue; } if (!w.all) continue;
+    const mine = w.own.find((o) => o.a.id === t.accountId); if (mine?.usual) { if (!draft || t.edited) d.ask("post.words", { targetId: t.id, reset: true }); continue; } if (mine) { if (mine.options || (mine.words && (!draft || t.edited))) d.ask("post.words", { targetId: t.id, ...(mine.words && (!draft || t.edited) ? { words: mine.words } : {}), ...(mine.options ? { options: mine.options } : {}) }); continue; } if (!w.all) continue;
     if (t.edited) { notes.push(`${place(t.account)} keeps the words a person gave it by hand. Name it in words to change them.`); continue; } const has = own[t.accountId]?.words; if (has && Object.keys(w.all).some((k) => k in has)) notes.push(`${place(t.account)} has words of its own, so it keeps those. Name it in words to change them.`);
     if (!draft) d.ask("post.words", has ? { targetId: t.id, words: d.ask("words.first", { videoId: v.id, accountIds: [t.accountId] })[t.accountId] ?? {} } : { targetId: t.id, reset: true });
   }
@@ -213,7 +197,7 @@ export const markPosted = tool({
     const twice = now.map((x) => ({ x, ts: live(x).filter((t) => logged.has(t.accountId) && ["waiting", "preparing", "ready"].includes(t.state)) })).filter((o) => o.ts.length).map(({ x, ts }) => {
       const at = places(ts.map((t) => t.account)), it = ts.length === 1 ? "it" : "them", out = `${d.may("post.accounts") ? `Take ${it} out with change_post and drop, or` : `${d.hands} can take ${it} out`} here: ${d.url(`video/${v!.id}?tab=post`)}`, name = `Post ${x.id}${x.at ? ` for ${d.mid(x.at)}` : ""}`;
       if (x.state === "draft" && ts.length === live(x).filter((t) => t.state !== "done").length) return `${name} still waits for a yes, but it has nothing left to do. ${d.may("post.cancel") ? "Cancel it with change_post and cancel, or" : `${d.hands} can cancel it`} here: ${d.url(`video/${v!.id}?tab=post`)}`;
-      return x.state === "draft" ? `${name} still waits for a yes and has ${at} in it too. It can't get its yes like that. ${out}` : x.repeatOk ? `${name} was booked to go there as well, on purpose, so it still goes out on ${at}. ${out}` : `${name} still has ${at} in it. The hub won't send it there a second time: it stops there and says so. ${out}`;
+      return x.state === "draft" ? `${name} still waits for a yes and has ${at} in it too. It can't get its yes like that. ${out}` : `${name} still has ${at} in it. The hub won't send it there a second time: it stops there and says so. ${out}`;
     });
     const name = v ? called(v) : quote(a.title!.trim(), 60), lines = (ks: Row[]) => ks.map((k) => outLine(d, k.row)), changed = some || !!link, twiceSays = "If it really went up there a second time: the same call with again: true", bare = [...fresh, ...kept].some((k) => !k.row.link);
     return parts(

@@ -112,6 +112,14 @@ describe("the history", () => {
     tick(); set({ stage: "script", series: "Where are they now" }); expect(w.as(harry, "video.get", { id: v.id }).events.slice(0, 2).map((e) => e.kind)).toEqual(["stage", "changed"]);
     tick(); w.as(helper, "video.archive", { id: v.id }); expect(w.as(harry, "video.get", { id: v.id }).events[0]).toMatchObject({ kind: "changed", by: "u_help", data: { was: { away: false }, now: { away: true } } }); w.as(helper, "video.restore", { id: v.id }); expect(w.as(harry, "video.get", { id: v.id }).events[0]!.kind).toBe("stage");
   });
+  it("lets an owner take old names and dates out of its history for good, and leaves what happened", () => {
+    const { w, v } = told(), later = () => { w.clock.now += 11 * 60_000; }, all = () => JSON.stringify(w.db.all("SELECT * FROM events")), kinds = () => w.as(harry, "events.list", { videoId: v.id }).map((e) => e.kind);
+    w.as(harry, "video.update", { id: v.id, title: "The secret trick", hook: "Don't say a word" }); later(); w.as(harry, "video.update", { id: v.id, stage: "making" }); w.as(claude, "video.working", { id: v.id, text: "Making the images" }); later(); w.as(harry, "video.update", { id: v.id, title: "One on one", hook: null });
+    expect(all()).toContain("The secret trick"); expect(all()).toContain("Don't say a word"); const was = kinds(); expect(was).toEqual(["changed", "working", "stage", "changed", "video_made"]);
+    for (const who of [helper, claude, viewer]) expect(() => w.as(who, "video.forget", { id: v.id }), who.name).toThrow(); expect(kinds()).toEqual(was);
+    expect(w.as(harry, "video.forget", { id: v.id })).toEqual({ gone: 2 }); expect(all()).not.toMatch(/secret|say a word|Real Madrid 2018/); expect(kinds()).toEqual(["working", "stage", "video_made"]);
+    expect(w.as(harry, "events.list", { videoId: v.id }).map((e) => e.text)).toEqual(["001 One on one: Making the images", "001 One on one: Idea to Making", "001 One on one"]); expect(w.as(harry, "video.forget", { id: v.id })).toEqual({ gone: 0 });
+  });
   it("writes a line for each of many, and sends no message for each of them", () => {
     const { w, v } = told(), ids = [v.id, ...[1, 2, 3].map((i) => w.as(harry, "video.create", { title: `Another ${i}` }).id)]; w.as(harry, "hook.save", { name: "Everything", url: "https://example.com/x", kinds: ["changed", "stage"] });
     const jobs = () => w.in((c) => c.count("SELECT count(*) n FROM jobs WHERE kind='hook.send'")), of = (id: string) => w.as(harry, "events.list", { videoId: id }).map((e) => e.kind);
@@ -129,6 +137,8 @@ describe("the history", () => {
     tick(); w.as(harry, "post.approve", { id: p.id, at: w.clock.now + 60_000 }); expect(news()).toEqual(["Harry: Said yes to the post for Mon 28 Dec, 20:02"]);
     tick(); w.in((c) => { const [a, b] = targetsOf(c, p.id); targetDone(c, a!, { externalId: "x", link: "https://youtu.be/x", at: c.now, source: "hub" }); targetFailed(c, b!, "TikTok said: the video is too long."); });
     expect(news()).toEqual(["The hub: It did not go out on Knowit: Daily (TikTok said: the video is too long.)", "The hub: It went out on Knowit Ball https://youtu.be/x"]);
+    // Something that has to come off there again is no post that failed.
+    tick(); w.in((c) => c.event("post_failed", { videoId: v.id, postId: p.id, accountId: yt.id, text: `001 One on one on Knowit Ball: it had gone public on YouTube before it could be taken back. The hub made it private again.`, data: { link: "https://studio.youtube.com/video/x/edit" } })); expect(news()).toEqual(["The hub: Taking it back from Knowit Ball (It had gone public on YouTube before it could be taken back. The hub made it private again.) https://studio.youtube.com/video/x/edit"]);
     tick(); w.in((c) => targetByHand(c, targetsOf(c, p.id)[1]!)); tick(); w.as(harry, "post.handDone", { targetId: p.targets[1]!.id, link: "https://tiktok.com/x" }); expect(news()).toEqual(["Harry: Posted it on Knowit: Daily by hand https://tiktok.com/x", "The hub: Time to post it by hand on Knowit: Daily"]);
     expect(read().every((l) => !/Today|Tomorrow|Yesterday|undefined|null/.test(l.says))).toBe(true);
   });
