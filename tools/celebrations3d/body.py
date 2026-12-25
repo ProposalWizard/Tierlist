@@ -399,6 +399,28 @@ class Take:
             self.r["toe" + s] = mix(self.r["toe" + s], r, tw)
         return done
 
+    def over(self, runs, high=0.075, before=9, which="toon-p1"):
+        """A boot on its way to the grass comes DOWN on it: captured runs let the heel skim the last few frames. runs:
+        plant()'s list (side, first frame down, last); the boot is held over a height that falls to 0 as it lands."""
+        on = self.on(which)
+        f = np.arange(self.n)
+        for s in "LR":
+            need = np.zeros(self.n)
+            for sd, i, j in runs:
+                if sd == s and i > 1:
+                    k = np.clip((i - f) / before, 0, 1)
+                    # only on the way to this one, never while the same boot is still on the grass from the step before
+                    last = max([b for q, a, b in runs if q == s and b < i], default=-99)
+                    free = np.clip((f - last - 1) / 5, 0, 1)
+                    need = np.maximum(need, np.where(f < i, high * np.sin(k * np.pi / 2) * free, 0))
+            up = np.maximum(need - self.low(["foot" + s, "toe" + s], which, on=on), 0) * (need > 0)
+            if up.max() < 1e-3:
+                continue
+            up = np.minimum(soften(up, 3), up + .01) * np.where(need > 0, 1, 0)
+            D, P = self.fk()
+            self.leg(s, P["foot" + s] + np.stack([0 * up, up, 0 * up], -1), D["foot" + s])
+        return self
+
     def weight(self, dh=0.0, tilt=None, only=None):
         """Shift his weight: hips moved by dh (scene, (n, 3)) and turned by `tilt` (his own frame), boots staying put."""
         D, P = self.fk()

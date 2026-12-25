@@ -14,7 +14,8 @@
  *   small   under 5,000      a rail round the pitch, a few rows of fans, one low covered stand, trees
  *
  * script.set.options: capacity (number), end ("home" | "away": whose fans are in this corner), away and
- * away2 (the other club's colours), nearX / nearZ (where the camera looks at the fans: real people there).
+ * away2 (the other club's colours), nearX / nearZ (where the camera looks at the fans: real people there), beats
+ * (the seconds his fans leap with him, "1.9,3.4").
  */
 import type { StyleKit } from "../style3d/kit";
 import type { Quality3d } from "../three3d/quality";
@@ -162,7 +163,9 @@ export function buildCornerSet(T: any, kit: StyleKit, tier: Quality3d, o: SetOpt
       if (!list.length || dead) continue;
       const crowd = await buildCrowd(T, o.renderer, {
         seed: o.seed + (mood === "idle" ? 5 : 0), tier, spots: list, groups: [group], dress: "fan", focus: [fx, 1.4, fz], near: n, nearMenOnly: true, plainTops: true, light, tint, mood,
-        nearCut: 1.5,
+        nearCut: 1.5, coarseAt: { low: 6, medium: 11, high: 15 }[tier],
+        // the scorer's own fans leap with him: on the beats the scene names (not on Low: two more pictures a look)
+        ...(mood === "cheer" && opt.beats && tier !== "low" ? { beats: String(opt.beats).split(",").map(Number).filter(Number.isFinite) } : {}),
       });
       if (dead) { crowd.dispose(); return; }
       crowd.root.userData.cameraPass = true;

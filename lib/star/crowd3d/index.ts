@@ -25,8 +25,8 @@ import { farBodies } from "../world3d/farBodies";
 import { withMeshopt } from "../three3d/meshopt";
 import { cullSkinned } from "../three3d/cullPeople";
 import { guardRand } from "../guardOfHonour";
-import { CROWD_BUDGET, castCrowd, nearSpots, variantKinds, type CrowdDress, type CrowdGroup, type CrowdMix, type CrowdMood, type CrowdPose, type CrowdSpot, type CrowdKind, type CardSide } from "./cast";
-import { loadCrowdAnims, loadCrowdMen, makeCrowdPerson, clipFor, type CrowdLookIn, type CrowdPerson } from "./people";
+import { CROWD_BUDGET, castCrowd, erupt, nearSpots, variantKinds, type CrowdDress, type CrowdGroup, type CrowdMix, type CrowdMood, type CrowdPose, type CrowdSpot, type CrowdKind, type CardSide } from "./cast";
+import { loadCrowdAnims, loadCrowdMen, makeCrowdPerson, clipFor, raiseArms, type CrowdLookIn, type CrowdPerson } from "./people";
 import { bakeCards, makeCards, CARD_FRAMES, type CardBake, type Cards } from "./cards";
 
 type Three = typeof import("three");
@@ -77,6 +77,12 @@ export interface CrowdOptions {
   nearMenOnly?: boolean;
   /** Fans in plain club tops, some with a scarf (people.ts CrowdLookIn.plain): a stand the camera comes close to. */
   plainTops?: boolean;
+  /** Real people further from the lens than this (m) wear their coarse body, which has no face left (default by
+   *  tier: cast.ts coarseM). A long lens at the crowd asks for more. */
+  coarseAt?: number;
+  /** The moments (s, on update's clock) this crowd erupts: everyone leaps for a couple of seconds, most with both
+   *  arms up (cast.ts erupt). Two more pictures per look. */
+  beats?: readonly number[];
 }
 
 export interface CrowdStats {
@@ -110,7 +116,7 @@ function texturesOf(m: any, into: Set<any>) {
   }
 }
 
-interface Near { cp: CrowdPerson; spot: CrowdSpot; i: number; cur: THREE.AnimationAction | null; prev: THREE.AnimationAction | null; fade: number; acc: number; every: number; slot: number; pick: number; rate: number }
+interface Near { cp: CrowdPerson; spot: CrowdSpot; i: number; cur: THREE.AnimationAction | null; prev: THREE.AnimationAction | null; fade: number; acc: number; every: number; slot: number; pick: number; rate: number; arms: number }
 
 /** Build a crowd into `scene` (added under one group). Async: the people's files load once. */
 export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: CrowdOptions): Promise<Crowd> {
@@ -167,7 +173,7 @@ export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: Cro
         }
       }
     }
-    bake = bakeCards(T, renderer, looks, { cell: o.cell ?? B.cell, side: o.side ?? "front" });
+    bake = bakeCards(T, renderer, looks, { cell: o.cell ?? B.cell, side: o.side ?? "front", up: !!o.beats?.length });
     for (const list of Object.values(built)) for (const cp of list) { if (cp.kind !== "man") cp.p.root.traverse((m: any) => texturesOf(m, bakeOnly)); cp.dispose(); }
     if (farIdx.length) {
       const off: number[] = []; let acc = 0; for (const s of share) { off.push(acc); acc += s; }
@@ -223,7 +229,7 @@ export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: Cro
     for (const a of Object.values(cp.p.actions)) a.setEffectiveWeight(0);
     // near the camera: every frame; further back, every 2nd; on Low every 2nd and 3rd (world3d/budget.ts)
     const every = o.tier === "low" ? (k < 4 ? 2 : 3) : o.tier === "medium" ? (k < 6 ? 1 : 2) : (k < 12 ? 1 : 2);
-    near.push({ cp, spot: s, i, cur: null, prev: null, fade: 1, acc: 0, every, slot: k % 3, pick: guardRand(o.seed, i, 908), rate: m.rate });
+    near.push({ cp, spot: s, i, cur: null, prev: null, fade: 1, acc: 0, every, slot: k % 3, pick: guardRand(o.seed, i, 908), rate: m.rate, arms: 0 });
   }
   const play = (n: Near, instant: boolean) => {
     const name = clipFor(n.spot.pose ?? "stand", mood, n.pick);
@@ -246,7 +252,7 @@ export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: Cro
   // draw, since the scene's own people can share a body's geometry with a crowd man
   const fullOf = new Map<any, number>();
   for (const n of near) n.cp.p.root.traverse((m: any) => { if (m.isMesh && m.geometry?.attributes?.position) { const g = m.geometry; fullOf.set(m, Number.isFinite(g.drawRange.count) ? g.drawRange.count : g.index ? g.index.count : g.attributes.position.count); } });
-  const coarse = farBodies(T, near.map((n) => ({ root: n.cp.p.root, where: () => [n.spot.x, n.spot.z] as [number, number] })), { far: B.coarseM, cellOfHeight: 26 });
+  const coarse = farBodies(T, near.map((n) => ({ root: n.cp.p.root, where: () => [n.spot.x, n.spot.z] as [number, number] })), { far: o.coarseAt ?? B.coarseM, cellOfHeight: 26 });
   fullOf.forEach((full, m) => {
     const back = () => m.geometry.setDrawRange(0, full);
     const pa = m.onAfterRender, ps = m.onAfterShadow;
@@ -273,7 +279,16 @@ export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: Cro
       frame++;
       coarse.update(camera.position);
       cards?.tick(t);
+      const beats = o.beats?.filter((b) => t > b - 1 && t < b + 3).slice(0, 3) ?? [];
+      if (o.beats) cards?.setBeats(beats);
       for (const n of near) {
+        let reach = 0;
+        if (o.beats) {
+          const e = erupt(beats, t, n.pick);
+          n.cp.p.root.position.y = n.spot.y + e.lift * 0.24;
+          n.arms = Math.max(0, Math.min(1, n.arms + (e.up ? dt / 0.16 : -dt / 0.4)));
+          reach = 0.25 + 0.75 * Math.min(1, e.lift * 1.6);
+        }
         n.acc += dt;
         if ((frame + n.slot) % n.every !== 0 || !n.cp.p.root.visible) continue;
         const step = n.acc * n.rate; n.acc = 0;
@@ -284,6 +299,7 @@ export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: Cro
           if (n.fade >= 1) { n.prev?.setEffectiveWeight(0); n.prev = null; }
         }
         n.cp.p.mixer.update(step);
+        if (n.arms > 0) raiseArms(T, n.cp.p, reach, n.arms * n.arms * (3 - 2 * n.arms));
         n.cp.after(step);
       }
     },

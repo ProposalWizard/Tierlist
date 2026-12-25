@@ -208,4 +208,31 @@ export function clapMoments(T: Three, p: Person3D, clip: string): [number, numbe
   return [farT, nearT];
 }
 
+/**
+ * Both arms up, over whatever he is doing (a crowd erupting: CrowdOptions.beats). `k`: 0 elbows bent, fists by the
+ * ears, 1 reaching; `w`: how much of it. Laid over the pose the clip has just set, so call it after the mixer.
+ */
+export function raiseArms(T: Three, p: Person3D, k: number, w: number) {
+  if (w <= 0) return;
+  const root = p.root.getWorldQuaternion(new T.Quaternion()), a = new T.Vector3(), b = new T.Vector3(), to = new T.Vector3();
+  const pq = new T.Quaternion(), q = new T.Quaternion(), turn = new T.Quaternion();
+  // turn a bone so the next joint lies along `to` (his own frame), a share w of the way
+  const aim = (bone: any, next: any, x: number, y: number, z: number) => {
+    if (!bone || !next) return;
+    bone.updateWorldMatrix(true, true);
+    bone.getWorldPosition(a); next.getWorldPosition(b);
+    b.sub(a).normalize(); to.set(x, y, z).normalize().applyQuaternion(root);
+    turn.setFromUnitVectors(b, to);
+    bone.getWorldQuaternion(q).premultiply(turn);
+    bone.parent.getWorldQuaternion(pq);
+    bone.quaternion.slerp(q.premultiply(pq.invert()), w);
+  };
+  for (const [side, s] of [["Left", 1], ["Right", -1]] as const) {
+    const B = p.bones as Record<string, any>;
+    aim(B[`${side}Arm`], B[`${side}ForeArm`], s * (0.86 - 0.42 * k), 0.42 + 0.5 * k, 0.24);
+    aim(B[`${side}ForeArm`], B[`${side}Hand`], s * (0.1 + 0.16 * k), 1, 0.2 - 0.1 * k);
+  }
+  p.root.updateMatrixWorld(true);
+}
+
 export type { CrowdMood, CrowdPose };

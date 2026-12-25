@@ -5,9 +5,10 @@
  * the grass and the sounds on its beats. The same script plays in any ground, light and kit.
  */
 import type { CameraRail, CastMember, CutsceneScript, Expression, HandPose, MoodId, Track } from "../types";
+import landing from "./big-landing.json";
 import slide from "./long-slide.json";
 
-export type CelebrationId = "long-slide";
+export type CelebrationId = "long-slide" | "big-landing";
 
 /** Where it happens: the ground's size, the light, and whose fans are in this corner. */
 export interface CelebrationGround { capacity?: number; mood?: MoodId; end?: "home" | "away"; away?: string; away2?: string; seed?: number }
@@ -38,13 +39,14 @@ const sounds = (list: [number, string, number][]): Track[] => list.map(([at, cue
 const shot = (name: string, at: number, to: number, rail: CameraRail): Track =>
   ({ type: "camera", at, dur: to - at, cut: "cut", name, shot: { preset: "full", subject: { actor: "you" }, rail } });
 
-type Beats = { title: string; key: [number, number, number]; near: [number, number]; tracks: (P: Performance) => Track[] };
+/** crowd: the moments his fans leap with him. */
+type Beats = { title: string; key: [number, number, number]; near: [number, number]; crowd: (m: Record<string, number>) => number[]; tracks: (P: Performance) => Track[] };
 
 const SCENES: Record<CelebrationId, { data: Performance; beats: Beats }> = {
   "long-slide": {
     data: slide as unknown as Performance,
     beats: {
-      title: "The Long Slide", key: [0.55, 0.75, 0.45], near: [1, -4],
+      title: "The Long Slide", key: [0.55, 0.75, 0.45], near: [1, -4], crowd: (m) => [m.hit, m.stop + 0.44, m.cheer],
       tracks: ({ dur, moments: m }) => [
         // the run: a man with a camera on his heels, sinking as he drops; the cut comes with the knees
         shot("On his heels", 0, m.hit, {
@@ -89,6 +91,34 @@ const SCENES: Record<CelebrationId, { data: Performance; beats: Beats }> = {
       ],
     },
   },
+  "big-landing": {
+    data: landing as unknown as Performance,
+    beats: {
+      title: "The Big Landing", key: [-0.6, 0.8, 0.5], near: [0.5, -5], crowd: (m) => [m.land, m.second],
+      tracks: ({ dur, moments: m }) => [
+        // one man with a camera, one take: on his heels as he runs at the fans, down as he leaps, and there he is,
+        // landing with his face to the lens. In for the roar, back to let the others in
+        shot("One take, on his heels", 0, dur, {
+          with: { actor: "you", pos: true, look: true, lag: 0.14 }, hand: 0.014,
+          keys: [
+            { t: 0, pos: [-0.7, 0.95, 3.25], look: [0.35, 1.15, -0.5], lens: 50 },
+            { t: m.plant - 0.1, pos: [-1.0, 0.62, 3.1], look: [0.25, 1.12, -0.35], lens: 45 },
+            { t: m.off + 0.26, pos: [-1.35, 0.4, 3.2], look: [0.05, 1.42, -0.05], lens: 38 },
+            { t: m.land + 0.02, pos: [-1.52, 0.36, 3.12], look: [0, 1.04, 0], lens: 39 },
+            { t: m.land + 1.2, pos: [-1.36, 0.46, 2.72], look: [0, 1.16, 0], lens: 43 },
+            { t: m.second - 0.15, pos: [-1.5, 0.52, 3.6], look: [0.3, 1.12, 0.12], lens: 40 },
+            { t: dur, pos: [-1.6, 0.8, 4.0], look: [0.3, 1.15, 0.12], lens: 40 },
+          ],
+          kicks: [[m.land + 0.01, 0.03], [m.second + 0.01, 0.012]],
+        }),
+        ...faces("you", dur, [[0, "whoop", 0.6], [m.plant - 0.1, "determined"], [m.off + 0.2, "whoop", 0.8], [m.land - 0.04, "determined"], [m.land + 0.24, "bellow"], [m.land + 1.3, "whoop", 0.7]]),
+        ...hands("you", "both", dur, [[0, "relax"], [m.off - 0.2, "open"], [m.land - 0.2, "spread"], [m.land + 1.7, "fist"]]),
+        { type: "fx", fx: "turf", at: m.off - 0.05, dur: 0.06, around: { actor: "you", local: [0, 0, -0.1] }, width: 0.06, amount: 0.25 },
+        { type: "fx", fx: "turf", at: m.land, dur: 0.08, around: { actor: "you", local: [0, 0, 0.04] }, width: 0.92 },
+        ...sounds([[0.01, "crowd-roar", 0.8], [m.land, "turf-land", 1], [m.land + 0.22, "crowd-roar", 1], [m.second, "turf-land", 0.6], [m.second + 0.5, "fans-chant", 0.8]]),
+      ],
+    },
+  },
 };
 
 export const CELEBRATIONS = (Object.keys(SCENES) as CelebrationId[]).map((id) => ({ id, title: SCENES[id].beats.title, dur: SCENES[id].data.dur }));
@@ -100,7 +130,7 @@ export function celebrationScene(id: CelebrationId, g: CelebrationGround = {}): 
     id: `celebration-${id}`, title: beats.title, duration: P.dur, seed: g.seed ?? 5, cuts: "own", clipFiles: [`celeb-${id}`],
     set: {
       location: "corner", mood: g.mood ?? "floodlit-night", look: "real",
-      options: { capacity: g.capacity ?? 42000, end: g.end ?? "home", away: g.away ?? "#1d4ed8", away2: g.away2 ?? "#ffffff", nearX: beats.near[0], nearZ: beats.near[1], keyX: beats.key[0], keyY: beats.key[1], keyZ: beats.key[2] },
+      options: { capacity: g.capacity ?? 42000, end: g.end ?? "home", away: g.away ?? "#1d4ed8", away2: g.away2 ?? "#ffffff", nearX: beats.near[0], nearZ: beats.near[1], beats: beats.crowd(P.moments).map((x) => x.toFixed(2)).join(","), keyX: beats.key[0], keyY: beats.key[1], keyZ: beats.key[2] },
     },
     cast,
     tracks: [...tracks, ...beats.tracks(P)],
