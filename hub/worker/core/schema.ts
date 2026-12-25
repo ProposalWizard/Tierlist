@@ -76,5 +76,8 @@ CREATE TABLE rules (id TEXT PRIMARY KEY, data TEXT NOT NULL, by TEXT NOT NULL, a
 CREATE TABLE hooks (id TEXT PRIMARY KEY, name TEXT NOT NULL, url TEXT NOT NULL, kinds TEXT NOT NULL, format TEXT NOT NULL, sealed TEXT, isOn INTEGER NOT NULL DEFAULT 1, by TEXT NOT NULL, at INTEGER NOT NULL, lastAt INTEGER, lastState TEXT);
 CREATE TABLE jobs (id TEXT PRIMARY KEY, kind TEXT NOT NULL, key TEXT NOT NULL, runAt INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 0, data TEXT, busyUntil INTEGER);
 CREATE INDEX jobs_run ON jobs (runAt);
+/* video lane: whose chat or bot wrote a page, for its history */
+ALTER TABLE docs ADD COLUMN changedLabel TEXT;
+ALTER TABLE docRevs ADD COLUMN label TEXT;
 `,
 ];

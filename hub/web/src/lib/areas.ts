@@ -15,6 +15,7 @@ export const AREAS_OF: Record<QueryName, readonly Area[]> = {
   "comments.list": ["comments"],
   "doc.get": ["docs"],
   "doc.history": ["docs"],
+  "doc.version": ["docs"],
   "docs.list": ["docs"],
   "events.list": ["events"],
   "file.links": ["files"],

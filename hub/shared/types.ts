@@ -34,8 +34,8 @@ export type FileUse =
   | { to: "poster"; versionId: string } | { to: "sheet"; versionId: string } | { to: "cover"; videoId: string } | { to: "swipe"; swipeId: string }
   | { to: "swipe-thumb"; swipeId: string } | { to: "swipe-sheet"; swipeId: string } | { to: "board"; boardId: string } | { to: "doc"; docId: string } | { to: "account"; accountId: string } | { to: "loose" };
 
-export interface Doc { id: string; videoId: string | null; kind: "script" | "page"; title: string; body: string; rev: number; by: string; via: Via; at: number; changedBy: string; changedVia: Via; changedAt: number; archivedAt: number | null }
-export interface DocRev { id: string; docId: string; rev: number; body: string; by: string; via: Via; at: number }
+export interface Doc { id: string; videoId: string | null; kind: "script" | "page"; title: string; body: string; rev: number; by: string; via: Via; at: number; changedBy: string; changedVia: Via; changedLabel?: string | null; changedAt: number; archivedAt: number | null }
+export interface DocRev { id: string; docId: string; rev: number; body: string; by: string; via: Via; label: string | null; at: number }
 export interface Board { id: string; videoId: string | null; title: string; by: string; at: number; changedAt: number; archivedAt: number | null }
 export interface BoardItem { id: string; boardId: string; kind: "note" | "text" | "image" | "link" | "video" | "box" | "arrow" | "pen"; x: number; y: number; w: number; h: number; z: number; data: Record<string, unknown>; by: string; changedAt: number; goneAt: number | null }
 
