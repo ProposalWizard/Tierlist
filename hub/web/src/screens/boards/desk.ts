@@ -55,7 +55,16 @@ export class Desk {
   private ears = new Set<() => void>(); private n = 0;
   readonly on = (f: () => void) => { this.ears.add(f); return () => { this.ears.delete(f); }; };
   readonly stamp = () => this.n;
-  tell() { this.n++; this.ears.forEach((f) => f()); }
+  tell() {
+    this.n++; const { picked, writing } = this, d = this.draft?.is === "arrow" ? this.draft : null, now = { picked, writing, over: d?.over ?? null, hide: d?.hide ?? null }, was = this.told; this.told = now; const ids = new Set<string | null>();
+    if (picked !== was.picked) { for (const i of picked) if (!was.picked.has(i)) ids.add(i); for (const i of was.picked) if (!picked.has(i)) ids.add(i); } for (const k of ["writing", "over", "hide"] as const) if (now[k] !== was[k]) ids.add(now[k]).add(was[k]);
+    for (const i of ids) if (i) this.own.get(i)?.forEach((f) => f()); this.ears.forEach((f) => f());
+  }
+  /** One thing listens only to what happens to itself, so 500 of them stay quiet while you pull a frame over ten. */
+  private own = new Map<string, Set<() => void>>(); private told = { picked: this.picked, writing: null as string | null, over: null as string | null, hide: null as string | null };
+  readonly of = (id: string) => (f: () => void) => { let s = this.own.get(id); if (!s) this.own.set(id, (s = new Set())); s.add(f); return () => { s.delete(f); if (!s.size && this.own.get(id) === s) this.own.delete(id); }; };
+  /** Picked 1, written in 2, an arrow is pulled to it 4, hidden while its end is pulled 8. */
+  state(id: string) { const d = this.draft?.is === "arrow" ? this.draft : null; return (this.picked.has(id) ? 1 : 0) | (this.writing === id ? 2 : 0) | (d?.over === id ? 4 : 0) | (d?.hide === id ? 8 : 0); }
 
   /* ------------------------------------------------ listening to the page */
   attach(stage: HTMLElement): () => void {
@@ -334,7 +343,7 @@ export class Desk {
   }
   private pasteCopied(c: Copied, at: Pt | null) {
     // Files, examples and videos belong to one profile and never move to another one.
-    const own = c.space === this.space, things = own ? c.things : c.things.filter((t) => t.kind !== "image" && !(t.kind === "video" && !t.data.url)).map((t) => { const { found: _, ...data } = t.data; return { ...t, data }; }); if (things.length < c.things.length) this.host.says(things.length ? "Pictures and videos stay in their own profile. The rest is here." : "Pictures and videos stay in their own profile."); if (!things.length) return;
+    const own = c.space === this.space, things = c.things.filter((t) => own || (t.kind !== "image" && !(t.kind === "video" && !t.data.url))).map((t) => { if (this.store.shown.has(t.id)) return t; const { found: _, ...data } = t.data; return { ...t, data }; }); if (things.length < c.things.length) this.host.says(things.length ? "Pictures and videos stay in their own profile. The rest is here." : "Pictures and videos stay in their own profile."); if (!things.length) return;
     const r = around(things)!, to = at ? { x: at.x - r.w / 2, y: at.y - r.h / 2 } : near(r, this.view.sight(-0.1)) && own ? { x: r.x + 28, y: r.y + 28 } : (() => { const m = this.view.toBoard({ x: this.view.w / 2, y: this.view.h / 2 }); return { x: m.x - r.w / 2, y: m.y - r.h / 2 }; })(); this.store.act(() => this.pasteThings({ ...c, things }, { x: to.x - r.x, y: to.y - r.y }));
   }
   private pasteThings(c: Copied, by: Pt) {

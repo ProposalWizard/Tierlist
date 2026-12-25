@@ -100,8 +100,8 @@ export class Site {
     getAlarm: async () => this.alarm, setAlarm: async (at: number) => { this.setAlarm(at); }, deleteAlarm: async () => { this.alarm = null; },
   };
   private setAlarm(at: number) { this.alarm = at; this.w.time.at(at, () => { if (this.alarm === at) this.ring(); }); }
-  /** The address book, that adds up what the whole hub used today. */
-  private book = { idFromName: () => "directory", get: () => ({ tally: async (m: { read: number; wrote: number }) => { this.used.read += m.read; this.used.wrote += m.wrote; return { day: new Date(this.w.time.now).toISOString().slice(0, 10), ...this.used, days: [] }; } }) };
+  /** The address book: it adds up what the whole hub used today. Nobody has a phone there, and there are no app keys. */
+  private book = { idFromName: () => "directory", get: () => ({ phonesOf: async () => [], appSealed: async () => null, tally: async (m: { read: number; wrote: number }) => { this.used.read += m.read; this.used.wrote += m.wrote; return { day: new Date(this.w.time.now).toISOString().slice(0, 10), ...this.used, days: [] }; } }) };
   private bucket = {
     put: async (k: string, b: Uint8Array) => { this.files.set(k, b); return {}; }, get: async (k: string) => { const b = this.files.get(k); return b ? { arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) } : null; },
     list: async (o: { prefix: string }) => ({ objects: [...this.files.keys()].filter((k) => k.startsWith(o.prefix)).map((key) => ({ key })) }), delete: async (k: string) => { this.files.delete(k); }, head: async () => null,

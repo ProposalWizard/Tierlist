@@ -13,7 +13,7 @@ export const accountSync: Handler = async (e, j) => {
   try { const more = await ad.numbers({ e, account: a, login, posts, asked: !!j.data?.asked, place: (j.data?.place ?? null) as Record<string, unknown> | null }); if (more && part < 40) return { again: e.now + 1000, data: { ...j.data, place: more.place, part: part + 1 } }; }
   catch (x) {
     if (x instanceof Lost) { e.do("account.lost", { id: a.id, why: x.message }); return { again: e.now + DAY, data: null }; }
-    e.do("sync.failed", { accountId: a.id, note: x instanceof Plain ? x.message : "The numbers could not be read. The hub will try again." }); if (!(x instanceof Plain)) console.warn("sync", a.platform, x instanceof Error ? `${x.name}: ${x.message}` : String(x)); return { again: e.now + 2 * HOUR, data: null };
+    e.do("sync.failed", { accountId: a.id, note: x instanceof Plain ? x.message : "The numbers could not be read. The hub will try again." }); if (!(x instanceof Plain)) console.warn("sync", a.platform, x instanceof Error ? `${x.name}: ${x.message}` : String(x)); return { again: Math.max(e.now + 2 * HOUR, x instanceof Plain ? (x.again ?? 0) : 0), data: null };
   }
   return next;
 };

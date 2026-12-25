@@ -47,8 +47,10 @@ export class Desk {
 /** Signs nobody sees, and signs that turn the reading direction round. The flags of England, Scotland and Wales are made of such signs, so those stay. */
 const HIDDEN = /(\u{1F3F4}\u{E0067}\u{E0062}(?:\u{E0065}\u{E006E}\u{E0067}|\u{E0073}\u{E0063}\u{E0074}|\u{E0077}\u{E006C}\u{E0073})\u{E007F})|[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u00ad\u061c\u180e\u200b\u200e\u200f\u2028-\u202e\u2060-\u206f\ufeff\ufff9-\ufffb]|[\u{E0000}-\u{E0FFF}]/gu;
 export const seen = (s: string | null | undefined): string => (s ?? "").replace(/\r\n?/g, "\n").replace(HIDDEN, (_, flag?: string) => flag ?? "");
+/** What somebody typed, with every run of white space as one space. Do this first: a pattern that looks for "some spaces, then a word" takes minutes on a very long run of spaces. */
+export const tidy = (s: string): string => s.replace(/\s+/g, " ").trim();
 /** Any words as one line, cut to a length. */
-export function line(s: string | null | undefined, most = 90): string { const one = seen(s).replace(/\s+/g, " ").trim(), l = [...one]; return l.length <= most ? one : `${l.slice(0, most - 1).join("").trimEnd()}…`; }
+export function line(s: string | null | undefined, most = 90): string { const one = tidy(seen(s)), l = [...one]; return l.length <= most ? one : `${l.slice(0, most - 1).join("").trimEnd()}…`; }
 /** Somebody's own words inside a sentence: one line, in quotes that the words themselves can't close. */
 export const quote = (s: string | null | undefined, most = 90): string => `"${line(s, most).replace(/["“”]/g, "'")}"`;
 /** Somebody's own words exactly as they are, every line marked, so they can't be taken for the hub's own words. */
