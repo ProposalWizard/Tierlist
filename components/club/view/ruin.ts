@@ -12,7 +12,9 @@ export function slump(m: Model, big: boolean): { near: THREE.BufferGeometry; far
     if (y > from) { const t = (y - from) / (T - from), q = (x - cx) / w, dip = Math.exp(-(((q - 0.15) / 0.42) ** 2)); y -= Math.min(1, t * 1.7) * deep * (0.55 * dip + 0.42 * (q + 1) * 0.5) ; x += t * t * T * 0.09; z += t * T * 0.03; }
     p.setXYZ(i, x, y, z);
   }
-  g.computeVertexNormals(); const f = new THREE.BufferGeometry(); for (const k in g.attributes) f.setAttribute(k, g.attributes[k]); f.setIndex(m.far.index); f.boundingSphere = m.geo.boundingSphere; return { near: g, far: f };
+  // only what moved gets new slopes; walls and yards keep their own
+  const old = m.geo.attributes.normal, was = m.geo.attributes.position; g.deleteAttribute("normal"); g.computeVertexNormals(); const nn = g.attributes.normal; for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i) - was.getY(i)) < 0.02) nn.setXYZ(i, old.getX(i), old.getY(i), old.getZ(i)); else if (nn.getX(i) * old.getX(i) + nn.getY(i) * old.getY(i) + nn.getZ(i) * old.getZ(i) < 0) nn.setXYZ(i, -nn.getX(i), -nn.getY(i), -nn.getZ(i));
+  const f = new THREE.BufferGeometry(); for (const k in g.attributes) f.setAttribute(k, g.attributes[k]); f.setIndex(m.far.index); f.boundingSphere = m.geo.boundingSphere; return { near: g, far: f };
 }
 const TINNY = "#a3b0b5";
 /** Steel shutters over every door, hatch and shop window you can see. */

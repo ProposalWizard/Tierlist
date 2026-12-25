@@ -53,10 +53,10 @@ export const createClubView: CreateClubView = (canvas, opt = {}) => {
   }
   function ruin(id: string, dt: number) {
     const q = shut.get(id)!, b = built.get(id); if (!b) return; const was = q.t, t = (q.t += dt), hit = (at: number) => was <= at && t > at, w = b.t.w * SQUARE, d = b.t.h * SQUARE, x = cx(b.t), z = cz(b.t), T = Math.min(b.m.top, 9);
-    if (t < 1.2) { size(b, -0.2 * Math.exp(-t * 6) * Math.cos(t * 21) * (dt ? 1 : 0)); if (hit(FALL) || hit(0.62) || hit(1.08)) gl.shadowMap.needsUpdate = true; } // three times, not every frame: it draws the whole club again
+    if (t < 1.2) { size(b, !dt ? 0 : t < FALL ? -0.12 * Math.sin((t / FALL) * Math.PI) : 0.14 * (1 - drop((t - FALL) / 0.42))); if (hit(FALL) || hit(0.62) || hit(1.08)) gl.shadowMap.needsUpdate = true; } // three times, not every frame: it draws the whole club again
     if (hit(FALL) || !dt) { wear(id); if (b.t.kind === "stadium") crowdG.visible = false; if (dt) { bits.spill(x, T * 0.45, z + d * 0.2, w); for (let i = 0; i < 9; i++) smoke.add(x + (Math.random() - 0.5) * w * 0.6, T * 0.75, z + (Math.random() - 0.5) * d * 0.5, (Math.random() - 0.5) * 3, 1.6 + Math.random() * 1.6, (Math.random() - 0.5) * 3, 0.9 + Math.random() * 0.8, 1.1 + Math.random() * 0.7, 0.7, i % 3 ? "#b9ad98" : "#6e6a66"); } }
     b.mesh.material = t > 0.5 || (t > FALL && Math.sin(t * 60) > 0) ? dim : mat; q.floor.visible = t > 1;
-    if (q.doors) { q.doors.visible = t > 0.26; q.doors.position.y = 1.9 * (1 - drop((t - 0.26) / 0.3)); }
+    if (q.doors) { q.doors.visible = t > 0.26; const k = drop((t - 0.26) / 0.3); q.doors.scale.y = 1; q.doors.position.y = 0.6 * (1 - k); }
     q.sign.visible = t > 0.5; const k = drop((t - 0.5) / 0.55); q.sign.position.set(q.at[0], q.at[1] + (1 - k) * 6, q.at[2]); q.sign.rotation.z = 0.1 + Math.sin(Math.max(0, t - 0.7) * 11) * 0.16 * Math.exp(-Math.max(0, t - 0.7) * 3); if (hit(0.7) && dt) smoke.ring(x + q.at[0], z + q.at[2] + 0.4, 2, 1, 7);
     if (dt && t > 0.4 && (q.puff -= dt) < 0) { q.puff = t < 4 ? 0.22 : 0.75; smoke.add(x + w * 0.1 + (Math.random() - 0.5) * 0.8, T * 0.62, z - d * 0.08, 0.35, 1.5 + Math.random() * 0.5, -0.2, 0.55 + Math.random() * 0.35, 2.2, t < 4 ? 0.6 : 0.4, "#77736f"); }
   }
