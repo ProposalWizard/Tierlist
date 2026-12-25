@@ -185,9 +185,9 @@ export interface GardenOptions {
   /** Garden levels (lib/star/gardenLevels.ts, ./levelZones.ts; the setting ./levelsFlag.ts). Absent, or level 1:
    *  the garden exactly as before. Level 2+ opens the west gate and the new areas, and you can ride your horse. */
   levels?: GardenLevelsOpt;
-  /** Test page only (/star-garden3d-dev?rec=1, ./rec.ts; Harry, 25 Dec 2026): level 1's garden by day, made like the
-   *  Rec's picture, in the weather of this month (1-12). Absent: the garden exactly as before, and ./rec.ts never loads. */
-  rec?: { month: number; weather?: "sun" | "rain" } | null;
+  /** The day's month (1-12) and weather, for level 1's garden (./rec.ts, recLook.ts recDay). Absent: a summer's day, the sun
+   *  just out after rain. */
+  rec?: { month: number; weather?: "sun" | "rain" };
 }
 
 // ── The plan of the garden (metres; north is -z, the gate is south) ──
@@ -267,8 +267,8 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   // "make the light golden-hour quality"). The day sky's sun was high and near white
   // and the H pass graded it as plain day; now the sun sits lower and warmer (longer
   // shadows, warm fronts) and the H pass uses its golden grade. Old look: as before.
-  const rec: RecGarden | null = opts.rec && gardenLevelOf(opts.levels?.xp ?? 0).level === 1
-    ? (await import("./rec")).makeRec(THREE, { month: opts.rec.month, weather: opts.rec.weather, time: data.sky, tier, kit: data.kit, number: data.number }) : null;
+  const rec: RecGarden | null = gardenLevelOf(opts.levels?.xp ?? 0).level === 1
+    ? (await import("./rec")).makeRec(THREE, { month: opts.rec?.month ?? 8, weather: opts.rec?.weather, time: data.sky, tier, kit: data.kit, number: data.number }) : null;
   const goldenDay = !rec && data.sky === "day" && look3dStyle() === "h";
   const look = rec ? rec.sky : goldenDay
     ? { ...SKY.day, sun: "#ffc98c", sunI: 3.3, dir: [0.75, 0.26, 0.6] as [number, number, number] /* the golden bake's own sun (tools/bake3d), so baked and live shadows agree */, low: "#f7d39c", fog: "#e8cfa8", hemi: ["#d6e2f0", "#5a4a2a", 0.5] as [string, string, number] }

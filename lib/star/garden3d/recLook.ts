@@ -113,3 +113,12 @@ LOOKS.rain.night = { ...LOOKS.sun.night, weather: "rain", rain: 0.5, wind: [1.5,
 /** The time of year for a month (1..12). */
 export const recSeasonOf = (month: number): RecSeason => (month >= 6 && month <= 8 ? "summer" : month >= 9 && month <= 11 ? "autumn" : month >= 3 && month <= 5 ? "spring" : "winter");
 export const recLook = (month: number, weather: RecWeather = "sun", time: RecTime = "day"): RecLook => ({ ...LOOKS[weather][time], ...SEASONS[recSeasonOf(month)] });
+
+/** The garden's weather on a day of the career: its month, and rain on some days (about one in nine in summer, one in four in
+ *  winter), the same all day long however often you go out. Every other day: the sun out after rain. */
+export function recDay(date: Date): { month: number; weather: RecWeather } {
+  const month = date.getMonth() + 1, n = Math.round(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+  let h = Math.imul(n ^ 0x5bd1e995, 0x9e3779b1); h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13;
+  const wet: Record<RecSeason, number> = { summer: 0.11, spring: 0.17, autumn: 0.22, winter: 0.25 };
+  return { month, weather: ((h >>> 0) % 1000) / 1000 < wet[recSeasonOf(month)] ? "rain" : "sun" };
+}

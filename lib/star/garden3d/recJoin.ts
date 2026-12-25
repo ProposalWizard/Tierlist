@@ -13,7 +13,7 @@ export function joinPlain(T: any, group: any): any[] {
   group.traverse((o: any) => {
     const m = o.material; if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || !o.visible || Array.isArray(m) || !m?.isMeshStandardMaterial || m.isMeshPhysicalMaterial) return;
     if (m.transparent || m.alphaTest || m.vertexColors || m.flatShading || o.children.length || o.renderOrder || PICTURES.some((k) => m[k]) || Object.prototype.hasOwnProperty.call(m, "onBeforeCompile")) return;
-    const key = `${m.side}|${o.castShadow}`, s = sets.get(key) ?? { me: [], geo: [], side: m.side, cast: o.castShadow }; sets.set(key, s);
+    const key = `${m.side}|${o.castShadow}`, s: { me: any[]; geo: any[]; side: number; cast: boolean } = sets.get(key) ?? { me: [], geo: [], side: m.side, cast: o.castShadow }; sets.set(key, s);
     const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); for (const k of Object.keys(g.attributes)) if (k !== "position" && k !== "normal") g.deleteAttribute(k); g.clearGroups();
     g.applyMatrix4(new T.Matrix4().multiplyMatrices(back, o.matrixWorld));
     const n = g.attributes.position.count, fill = (v: number[]) => { const a = new Float32Array(n * v.length); for (let i = 0; i < a.length; i++) a[i] = v[i % v.length]; return new T.BufferAttribute(a, v.length); }, e = m.emissive, k = m.emissiveIntensity;

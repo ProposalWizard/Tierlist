@@ -10,7 +10,7 @@ import { dressCloth, HOME_WB } from "../style3d/toon/clothes";
 import { handWorldQuat, setBoneWorldQuat, solveArm } from "../signing3dRig";
 import type { PaintBag } from "./recTown";
 import { SPOTS } from "./recThings";
-import { thinSkin } from "./recThin";
+import { layers, thinSkin } from "./recThin";
 
 export interface RecPeopleKit { /** Low quality: only the man on the bench. */ low?: boolean; /** Raining: the man on the bench has his umbrella up, else he is reading the paper. */ rain?: boolean; SK: any; charG: any; animG: any; outline: number; kit: { shirt: string; trim: string }; /** You, as scene.ts built you. */ you?: Person3D | null }
 export interface RecPeople { roots: any[]; update(t: number, dt: number, seen: (x: number, y: number, z: number, r: number) => boolean): void }
@@ -72,7 +72,7 @@ export function recPeople(T: any, c: RecPeopleKit, P: PaintBag): RecPeople {
   const make = (who: string, skin: string, hair: string, kind: any, colours: any) => {
     const m: Person3D = makePerson3d(T, c.SK, c.charG, c.animG, { outline: c.outline, castShadow: false, who });
     dressPerson3d(T, m, { skin, hair, kit: c.kit, number: null }); dressCloth(T, m, kind, who, { colours, whiteBalance: HOME_WB }); relaxHands(T, m);
-    m.root.updateMatrixWorld(true); m.root.traverse((x: any) => { if (!x.isSkinnedMesh || x === m.outline) return; const R = x.geometry.attributes.aRest, far = thinSkin(T, x, (/cloth/i.test(x.name) ? 0.06 : 0.035) * (c.low ? 2 : 1), R && !c.low ? (i) => { const y = R.getY(i); return y > 0.84 && y < 0.98; } : undefined); if (far) { looks.push({ root: m.root, mesh: x, full: x.geometry, far }); x.geometry = far; } });
+    m.root.updateMatrixWorld(true); m.root.traverse((x: any) => { if (!x.isSkinnedMesh || x === m.outline) return; const q = c.low ? null : layers(x.geometry), far = thinSkin(T, x, (/cloth/i.test(x.name) ? 0.07 : 0.04) * (c.low ? 2 : 1), q?.keep, q?.hidden); if (far) { looks.push({ root: m.root, mesh: x, full: x.geometry, far }); x.geometry = far; } });
     return m;
   };
   const local = (x: number, y: number, z: number, at: { x: number; z: number; yaw: number }) => new T.Vector3(at.x + x * Math.cos(at.yaw) + z * Math.sin(at.yaw), y, at.z - x * Math.sin(at.yaw) + z * Math.cos(at.yaw));
@@ -86,7 +86,7 @@ export function recPeople(T: any, c: RecPeopleKit, P: PaintBag): RecPeople {
   { const hp = new T.Vector3(), want = local(-0.36, 0, -0.05, B); sat.bones.Hips.getWorldPosition(hp); sat.root.position.x += want.x - hp.x; sat.root.position.z += want.z - hp.z; sat.root.position.y += 0.56 - hp.y; sat.root.updateMatrixWorld(true); sat.bones.Hips.getWorldPosition(hp); const u = seatUnder(T, sat, hp); if (isFinite(u)) sat.root.position.y += 0.472 - u; sat.root.updateMatrixWorld(true); }
   // his right hand has the handle, in front of his chest; the canopy sits over him, a little back
   const grip = local(-0.36 - 0.12, 1.03, 0.27, B), lean = local(0.05, 0, -0.16, { x: 0, z: 0, yaw: B.yaw });
-  const page = [local(-0.36 - 0.3, 1.0, 0.36, B), local(-0.36 + 0.3, 1.0, 0.36, B)];
+  const page = [local(-0.36 - 0.35, 1.0, 0.27, B), local(-0.36 + 0.35, 1.0, 0.27, B)];
   // (the canopy's second colour is gold, never white: under cloud half the umbrella went grey)
   // his shadow, for next to nothing: two plain blocks well inside him, part of the things around him (a second drawing of
   // the whole man for the sun's shadow cost 4,000 triangles a frame, for somebody who does not move)

@@ -3,8 +3,8 @@
  * THE GARDEN "LIKE THE REC" (Harry, 25 Dec 2026: the depth of the Rec's picture, in our places; RUL-3D-012). Level 1's
  * garden, the same place with the same doors, gates and bench, in the weather of its month: old flagstones, puddles
  * that hold the shop's lit front, a shed, washing, somebody on the bench, and a town behind the fence going off into
- * the haze. ONLY on the test page: /star-garden3d-dev?rec=1 (components/star/Garden3D.tsx `rec`). The career's garden
- * never loads this file. scene.ts calls it at the few places marked `rec`; the light, the haze and the finishing pass
+ * the haze. This IS level 1's garden, in the career and on the test page (the look before it went on 25 Dec 2026, no
+ * switch). Levels 2 to 5 do not load it yet. scene.ts calls it at the few places marked `rec`; the light, the haze and the finishing pass
  * stay scene.ts's own, with the numbers of recLook.ts.
  */
 import { brickTile, footballer, Glows, Greens, Limbs, litBank, Loop, mongrel, paintMat, rainField, skyDome, slateTile, tex } from "../cutscene/storyOutKit";
@@ -13,7 +13,7 @@ import type { Quality3d } from "../three3d/quality";
 import type { BushAt, TreeAt } from "./plantZones";
 import { foldCloth } from "./recCloth";
 import { joinPlain } from "./recJoin";
-import { thinSkin } from "./recThin";
+import { layers, thinSkin } from "./recThin";
 import { recGround, type RecGround } from "./recGround";
 import { recLook, type RecLook, type RecTime, type RecWeather } from "./recLook";
 import { cell, growPicture, townPicture } from "./recPaint";
@@ -146,7 +146,7 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
       // the people's clothes take the light in three steps so close together that one colour read as flat: in here the shade side is a real shade
       const steps = new T.DataTexture(new Uint8Array([72, 158, 250]), 3, 1, T.RedFormat); steps.minFilter = steps.magFilter = T.LinearFilter; steps.needsUpdate = true; own.push(steps);
       for (const p of [...(people?.roots ?? []), ...(you ? [you.root] : [])]) p.traverse((x: any) => { if (x.name === "Cloth" && x.material?.gradientMap) x.material.gradientMap = steps; });
-      if (you) you.root.traverse((x: any) => { if (x.name === "Cloth" && x.material?.gradientMap) { const m = foldCloth(T, x.material); own.push(m, m.gradientMap); x.material = m; const R = x.geometry.attributes.aRest, lighter = R ? thinSkin(T, x, 0.02, (i) => { const y = R.getY(i); return (y > 0.78 && y < 1.03) || y < 0.2; }) : null; if (lighter) x.geometry = lighter; } }); // (his clothes were 15,800 triangles: points under 2 cm apart are one, but not where one garment lies over another, the waist and the ankles)
+      if (you) you.root.traverse((x: any) => { if (x.name === "Cloth" && x.material?.gradientMap) { const m = foldCloth(T, x.material); own.push(m, m.gradientMap); x.material = m; const q = layers(x.geometry), lighter = q ? thinSkin(T, x, 0.02, q.keep, q.hidden) : null; if (lighter) x.geometry = lighter; } }); // (his clothes were 15,800 triangles: points under 2 cm apart are one, but not where one garment lies over another, the waist and the ankles)
     },
 
     join(g) { own.push(...joinPlain(T, g)); },

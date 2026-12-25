@@ -19,7 +19,7 @@ const HEAD = `
 uniform sampler2D tA, tB, tC, tD, tM, tE, tN;
 uniform vec4 uRect, uSc, uShop;
 uniform vec3 uStone, uWarm;
-uniform float uDeep;
+uniform float uDeep, uPool;
 uniform float uT, uRain, uWet;
 varying vec3 vGW;
 float gKc = 0.0, gPud = 0.0, gHard = 0.0;
@@ -82,7 +82,7 @@ const SHINE = `
   {
     outgoingLight += reflectedLight.directDiffuse * uWarm * gKc - reflectedLight.indirectDiffuse * uDeep * vec3(1.12, 1.0, 0.8); // shade is deep and a little blue
     // under a lantern the ground itself is lit: the grass stays green and the stone stays stone
-    for (int i = 0; i < LAMP_N; i++) { vec2 lp = vGW.xz - uLp[i].xz; if (uLp[i].w < 0.1) outgoingLight += diffuseColor.rgb * uLc[i] * 2.6 * exp(-dot(lp, lp) / 2.4); }
+    for (int i = 0; i < LAMP_N; i++) { vec2 lp = vGW.xz - uLp[i].xz; if (uLp[i].w < 0.1) outgoingLight += diffuseColor.rgb * uLc[i] * uPool * exp(-dot(lp, lp) / 2.4); }
     vec3 V = vGW - cameraPosition; float far = length(V); V /= far;
     float ct = clamp(-V.y, 0.0, 1.0);
     vec2 rp = uRain > 0.0 ? gRings(vGW.xz, uT) * uRain / (1.0 + far * 0.16) : vec2(0.0);
@@ -152,7 +152,7 @@ export function recGround(T: any, L: RecLook, low: boolean, lamps: number): RecG
     tM: { value: bytes(groundMap(low ? 512 : 1024), {}) }, tE: { value: pic(mc, { mips: false, aniso: 1, repeat: false }) }, tN: { value: pic(noiseCanvas(), { srgb: false }) },
     uRect: { value: new T.Vector4(MAP_RECT[0], MAP_RECT[1], 1 / MAP_RECT[2], 1 / MAP_RECT[3]) }, uSc: { value: new T.Vector4(0.46, 0.34, 1 / FLAG_METRES, 0.7) },
     uShop: { value: new T.Vector4(MIRROR.x, MIRROR.z, MIRROR.half, MIRROR.high) },
-    uStone: { value: new T.Vector3(...L.stone) }, uWarm: { value: new T.Vector3(...L.warm) }, uDeep: { value: L.deep }, uT: { value: 0 }, uRain: { value: Math.min(1, L.rain * 2.6) }, uWet: { value: L.wet },
+    uStone: { value: new T.Vector3(...L.stone) }, uWarm: { value: new T.Vector3(...L.warm) }, uDeep: { value: L.deep }, uPool: { value: L.time === "night" ? 2.6 : 0.6 }, uT: { value: 0 }, uRain: { value: Math.min(1, L.rain * 2.6) }, uWet: { value: L.wet },
     uLp: { value: Array.from({ length: lamps }, () => new T.Vector4(0, 1, 0, 0.1)) }, uLc: { value: Array.from({ length: lamps }, () => new T.Vector3()) },
   };
   const m = new T.MeshStandardMaterial({ color: "#ffffff", roughness: 0.95, metalness: 0 });

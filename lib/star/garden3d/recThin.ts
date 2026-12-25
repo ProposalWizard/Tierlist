@@ -5,7 +5,7 @@
  * one of them, so the triangles between them go. Same body, same size, same clothes, bones and pictures (the points are
  * shared, only the list of triangles is new), and seams in the picture stay where they were.
  */
-export function thinSkin(T: any, mesh: any, cube: number, keep?: (i: number) => boolean): any | null {
+export function thinSkin(T: any, mesh: any, cube: number, keep?: (i: number) => boolean, hidden?: (i: number) => boolean): any | null {
   const g = mesh.geometry, P = g?.attributes.position, B = g?.attributes.skinIndex, W = g?.attributes.skinWeight, U = g?.attributes.uv, ix = g?.index;
   if (!P || !B || !W || !ix) return null;
   // how big he is in his own units (a packed model is not in metres)
@@ -34,8 +34,18 @@ export function thinSkin(T: any, mesh: any, cube: number, keep?: (i: number) => 
     const t = twins[to[point[i]]]; if (t.length === 1 || !U) return t[0];
     let pick = t[0], d0 = Infinity; for (const k of t) { const d = (U.getX(k) - U.getX(i)) ** 2 + (U.getY(k) - U.getY(i)) ** 2; if (d < d0) { d0 = d; pick = k; } } return pick;
   };
-  const build = (from: number, n: number, out: number[]) => { for (let f = from; f < from + n; f += 3) { const a = ix.getX(f), b = ix.getX(f + 1), c = ix.getX(f + 2), A = to[point[a]], Bq = to[point[b]], C = to[point[c]]; if (A !== Bq && Bq !== C && A !== C) out.push(vert(a), vert(b), vert(c)); } };
+  const build = (from: number, n: number, out: number[]) => { for (let f = from; f < from + n; f += 3) { const a = ix.getX(f), b = ix.getX(f + 1), c = ix.getX(f + 2); if (hidden && hidden(a) && hidden(b) && hidden(c)) continue; const A = to[point[a]], Bq = to[point[b]], C = to[point[c]]; if (A !== Bq && Bq !== C && A !== C) out.push(vert(a), vert(b), vert(c)); } };
   const o = new T.BufferGeometry(), out: number[] = []; for (const k of Object.keys(g.attributes)) o.setAttribute(k, g.attributes[k]);
   if (g.groups?.length) for (const q of g.groups) { const was = out.length; build(q.start, q.count, out); o.addGroup(was, out.length - was, q.materialIndex); } else build(0, ix.count, out);
   o.setIndex(out); o.boundingBox = g.boundingBox; o.boundingSphere = g.boundingSphere; return o;
+}
+
+/** What of a man's clothes must stay as fine as it is (the hem over his belt, the trouser ends over his shoes: joined up, one came
+ *  through the other), and what nobody can see (the top of his trousers, under the hoodie). For thinSkin's `keep` and `hidden`. */
+export function layers(g: any): { keep: (i: number) => boolean; hidden: (i: number) => boolean } | null {
+  const R = g.attributes.aRest, G = g.attributes.aGarment; if (!R || !G) return null;
+  return {
+    keep: (i) => { const y = R.getY(i), k = Math.round(G.getX(i)); return k === 0 ? y < 0.86 : k === 1 ? (y > 0.8 && y < 0.88) || y < 0.14 : false; },
+    hidden: (i) => Math.round(G.getX(i)) === 1 && R.getY(i) > 0.88,
+  };
 }
