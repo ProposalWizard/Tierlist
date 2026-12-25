@@ -28,7 +28,7 @@ import { personInfo, roleOf } from "@/lib/star/life/people";
 import { isWomanPerson } from "@/lib/star/life/women";
 import { doneBy, feelingOf, reactionTo, type FeelNote, type TalkFeel } from "@/lib/star/life/talkFeel";
 import TalkUI, { type TalkAnswer, type TalkLine } from "../talk/TalkUI";
-import { answerWords, cutLines, type Piece, type Speaker } from "../talk/talkLines";
+import { CALLED, answerWords, cutLines, type Piece, type Speaker } from "../talk/talkLines";
 import { countWords, readSeconds, type HeadOnStage } from "../talk/talkText";
 import { useWordsMay, type TalkStage } from "../talk/talkStage";
 import LifeFace from "./LifeFace";
@@ -90,15 +90,10 @@ export function StoryBar({ story }: { story: StoryStrip }) {
 }
 
 
-/** What the words may call the person you talk to, so his words are known from somebody else's. */
-const CALLED: Record<string, string[]> = {
-  manager: ["the gaffer", "your gaffer", "the manager", "your manager", "the boss"], dad: ["your dad", "dad"], mum: ["your mum", "mum"], brother: ["your brother"], sister: ["your sister"],
-  partner: ["your partner", "your girlfriend", "your wife"], agent: ["your agent", "the agent"], chairman: ["the chairman", "the owner"], physio: ["the physio"], kitman: ["the kit man"], coach: ["the coach"],
-  groundsman: ["the groundsman"], canteen: ["the chef", "the cook"], legend: ["the old man"], referee: ["the referee", "the ref"], tabloid: ["the reporter"], fan: ["the fan"],
-};
-function speakerOf(career: CareerState, id: string): Speaker {
+function speakerOf(career: CareerState, id: string, cast: Record<string, string> = {}): Speaker {
   const i = id && !id.startsWith("oneoff:") ? personInfo(career, id) : null;
-  return { names: [i?.name, i?.short, i?.name?.split(" ")[0], ...(CALLED[roleOf(id)] ?? [])].filter((x): x is string => !!x), she: id ? isWomanPerson(career, id) : undefined };
+  return { names: [i?.name, i?.short, i?.name?.split(" ")[0], ...(CALLED[roleOf(id)] ?? []), ...Object.keys(cast).filter((k) => cast[k] === id).map((k) => `the ${k}`)].filter((x): x is string => !!x), she: id ? isWomanPerson(career, id) : undefined,
+    others: Object.values(cast).filter((x) => x && x !== id).flatMap((x) => { const o = personInfo(career, x); return [o?.name, o?.short]; }).filter((x): x is string => !!x && x !== i?.short) };
 }
 
 /** The strip over a talk: the story and how it is going, small and quiet. */
@@ -174,7 +169,7 @@ export default function Telltale({ career, live, clock, onChoose, picked, onCont
   const silent = silentChoice(live);
   const secs = clockSecondsFor(live.event, clock);
   const name = info?.short ?? (live.event.template === "text-thread" ? "Unknown number" : live.event.template === "phone-call" ? "Withheld number" : "Stranger");
-  const speaker = useMemo(() => speakerOf(career, sp), [career, sp]);
+  const speaker = useMemo(() => speakerOf(career, sp, live.cast), [career, sp, live.cast]);
   const onCall = live.event.template === "phone-call";
 
   // ── the lines of this exchange, or of what came of it ──
