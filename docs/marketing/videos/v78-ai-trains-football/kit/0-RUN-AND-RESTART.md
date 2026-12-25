@@ -21,6 +21,9 @@ cd /home/user/Tierlist/docs/marketing/videos/v78-ai-trains-football/sandbox && R
 - The drawing takes 2 minutes (measured with the test teams), the other steps are short. It ends up at `real/short/final.mp4`.
 - It stops as the first shot of match 1 is hit, and never shows who wins. Look at one picture a second before it goes out.
 - The first command throws away hand-made changes to `short.json`. To keep them, start from the `cut` step.
+- **Two things to do with the real teams (seen on the test short, 25 Dec):**
+  - The first 3 seconds must be the funniest failure either real team has in game 1 (an own goal, a fall, a crowd running away from the ball). One robot next to a ball is too quiet for a first second.
+  - Move "GAME 1" and the other game numbers down: nothing we need to read may sit in the top 14% (268 of 1,920), because the phone apps put their own buttons there.
 
 ## When it stops because of the rules answer
 
