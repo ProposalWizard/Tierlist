@@ -1,0 +1,52 @@
+/** World 3, the School Playground, as the picture sees it: a bright frosty morning, long blue shadows, the lights on in class. */
+import * as T from "three";
+import L from "../../../../lib/toss/sets/playground.light.json";
+import G from "../../../../lib/toss/sets/playground.json";
+import type { WorldArt } from "../art";
+import { Grass } from "./grass";
+import { PLAYGROUND_GLSL, Sunlight } from "./light";
+import { MAP, mapShot } from "./shots";
+import { lamp, pane, STILLS, stuff, TOYS } from "./surfaces";
+import { PLAYGROUND_VIEWS } from "./toys";
+
+const OWN = ["pbrick_d", "pbrick_nr", "tarmac_d", "tarmac_nr", "pslate_d", "pslate_nr", "wood_d", "wood_nr", "parquet_d", "parquet_nr", "school_d", "school_nr", "art_d", "felt_d", "felt_nr", "bark_d", "bark_nr", "paint"];
+/** Where the frost has melted into puddles (x, z, how far across): see paint.webp. */
+const PUDDLES = (G.puddles as number[][]).map(([x, z, a, b]) => [x, z, Math.max(a, b) * 1.3]);
+let sun: Sunlight | null = null;
+const dot = (x: number, y: number, r = 2.6) => <circle cx={x} cy={y} r={r} fill="currentColor" stroke="none" />;
+export const PLAYGROUND_ART: WorldArt = {
+  id: "playground",
+  files: { set: "playground/set.glb", shapes: ["toys.glb", "playground/toys.glb"], ground: "playground/ground.webp", pano: "playground/pano.webp", sky: "playground/sky.webp", pics: { ...Object.fromEntries(OWN.map((n) => [n, "playground"])), ball_d: "tex", ball_nr: "tex" } },
+  light: L as unknown as WorldArt["light"], glsl: PLAYGROUND_GLSL, haze: [0.86, 0.90, 1.0], sharp: /tarmac|pbrick|wood|paint|parquet/,
+  still(kind, zone, u, pics) {
+    if (kind === "glass") return ["glass", () => pane(u)]; if (kind === "glow") return ["glow", () => lamp(u)];
+    const k = STILLS[kind] ?? STILLS.plain, inside = zone === "i" || zone === "h"; return [`${kind}${inside && k.frosty ? " in" : ""}`, () => stuff(u, pics, true, inside ? { ...k, frosty: 0, def: kind === "wood" ? ["CALM"] : k.def } : k)];
+  },
+  toy: (kind, u, pics) => stuff(u, pics, false, TOYS[kind] ?? TOYS.plain),
+  uniforms() { sun?.dispose(); sun = new Sunlight(); return sun.u; },
+  views: PLAYGROUND_VIEWS,
+  extra({ kit, stage }) {
+    const g = new Grass(kit.u); sun!.cast(stage); let tier = 0;
+    // what is worth seeing upside down in a puddle: the big outside pieces, the toys and the ball
+    const small: T.Object3D[] = []; stage.scene.traverse((o) => { const n = o.userData.name as string | undefined; if (n !== undefined && !/^(pbrick@[sabt]|plain@[sab]|pslate|glass@s|bark|paint@f|field)/.test(n)) small.push(o); }); const seen = new T.Frustum(), M = new T.Matrix4(), spot = new T.Sphere();
+    return { group: g.group, materials: g.material, level: (l, stands) => { g.stands = stands; if (!l.toys.some((t) => t.kind === "lights")) kit.u.uLamp.value = 1; }, see: (cam, force) => g.fill(cam, force), frame: () => {
+      seen.setFromProjectionMatrix(M.multiplyMatrices(stage.cam.projectionMatrix, stage.cam.matrixWorldInverse)); const near = tier < 2 && PUDDLES.some(([x, z, r]) => { spot.center.set(x, 0, z); spot.radius = r; return seen.intersectsSphere(spot); }); if (!near) { sun!.u.uMirOn.value = 0; return; }
+      const hid = small.filter((o) => o.visible); for (const o of hid) o.visible = false; g.group.visible = false; sun!.look(stage, stage.gl.domElement.width * (tier ? 0.36 : 0.5)); g.group.visible = true; for (const o of hid) o.visible = true;
+    }, tier: (t) => { tier = t; g.density = [1, 1, 0.62, 0.36][t]; }, get tris() { return g.tris; }, dispose: () => { g.dispose(); sun?.dispose(); sun = null; } };
+  },
+  icons: {
+    board: <><path d="M4 3.500h16v10H4z" /><path d="M9 7.500h6v6H9z" /><path d="M8.500 16.500h7" />{dot(12, 10.500, 1.7)}</>,
+    swish: <><path d="M4.500 7.500h15" /><path d="M6 7.500 8.500 20M18 7.500 15.500 20M10 7.500l4 12.500M14 7.500 10 20M7 13h10" />{dot(12, 3.600, 2)}</>,
+    hopper: <><circle cx="12" cy="14.500" r="6.500" /><path d="M9.500 8.500C8.500 6 8.500 4 9.500 2.500M14.500 8.500c1-2.500 1-4.500 0-6" /><path d="M9.700 13v.6M14.300 13v.6M9.500 16.500c1.500 1.400 3.500 1.400 5 0" /></>,
+    bell: <><path d="M5 17.500c2-2 2-4 2.300-7a4.700 4.700 0 0 1 9.400 0c.3 3 .3 5 2.300 7H5Z" /><path d="M12 5.800V3M10 20.500a2.200 2.200 0 0 0 4 0" /></>,
+    walls: <><path d="M4 21V3M20 21V3" /><path d="M10 20 19 13 5.500 6.500" />{dot(8.500, 4.600, 2)}</>,
+    seesaw: <><path d="M2.500 18 21.500 9M12 13.500 9 21h6l-3-7.500Z" />{dot(5, 13.200, 2.200)}</>,
+    roundabout: <><ellipse cx="12" cy="16" rx="9" ry="3.600" /><path d="M12 16V8M7 9.500h10" /><path d="M5 6.500C8 3 16 3 19 6.500M19.300 3v3.700h-3.700" /></>,
+    slide: <><path d="M6 21V5M10 21V8M6 9h4M6 13h4M6 17h4" /><path d="M6 5h4c3 0 4 13 11 14" />{dot(16, 11.500, 2.200)}</>,
+    swing: <><path d="M3 3h18M8 3l3.500 13M16 3l3.500 13M10 16.500l11 0" />{dot(5.500, 16.500, 2.300)}</>,
+    lost: <><path d="M2.500 13h13v8" />{dot(9, 9.800, 2.400)}<path d="M13 6c4 0 6.500 3 6.500 9M17 13l2.500 3 2.300-3.200" /></>,
+    desks: <><path d="M2.500 12h8v8M13.500 12h8v8M4.500 12v8M15.500 12v8" /><path d="M3 7c3-3 5-3 7 1 2-4 4-4 6.500-1" />{dot(19, 7.500, 2)}</>,
+  },
+  map: { level: MAP, shot: mapShot, stops: [[0.2, 0.9], [0.5, 0.925], [0.8, 0.875], [0.79, 0.765], [0.5, 0.79], [0.21, 0.755], [0.22, 0.645], [0.5, 0.665], [0.78, 0.635], [0.75, 0.525], [0.5, 0.545], [0.26, 0.51]] },
+  bed: { file: "frost", loop: [0.04, 24.04], gain: 0.4 },
+};
