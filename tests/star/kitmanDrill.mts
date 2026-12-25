@@ -17,7 +17,8 @@
  */
 import { launch, stepBall, stepDefenders, stepKeeper, stepReactions } from "../../lib/star/canvasEngine";
 import { challenge, feedsFor, HUNDRED_FEEDS, judge, promptOf, rollHundred, SKIP_H, type Feed } from "../../lib/star/life/drill";
-import { feederSpot, hundredMarkers, hundredScenario, seedFor } from "../../lib/star/life/drillScene";
+import { strikeMotion } from "../../lib/star/airborneChance";
+import { feederSpot, hundredMarkers, hundredScenario } from "../../lib/star/life/drillScene";
 import { mulberry32 } from "../../lib/star/season";
 import { CX, POST_L, POST_R } from "../../lib/star/pitch";
 
@@ -47,9 +48,7 @@ const check = (ok: boolean, what: string) => { console.log(`${ok ? "ok  " : "FAI
   const by = (k: string) => HUNDRED_FEEDS.find((x) => x.round === k)!;
   check(sc(by("volley")).kind === "volley" && sc(by("half-volley")).kind === "volley", "the volley and the half-volley are the match's own volley");
   check(sc(by("header")).kind === "header", "the header is the match's own header");
-  const cut = by("cutback");
-  const s = seedFor(cut, 12345);
-  check(((Math.imul(s, 2654435761) >>> 0) % 100) < 35 && seedFor(by("skip"), 12345) === 12345, "the cut-back's seed rolls the ball on the strike screen; other balls keep theirs");
+  check(strikeMotion(sc(by("cutback")).kind, 12345) === "still", "the cut-back is a ball at your feet: still on the strike screen (M42)");
   const dummy = sc(by("chip"));
   check(dummy.defenders.length === 1 && dummy.defenders[0].baseRole === "hold" && dummy.defenders[0].fixed === true && dummy.defenders[0].y < by("chip").dist, "the dummy is one engine defender, a hold man, between you and goal");
   check(HUNDRED_FEEDS.filter((x) => !x.dummy).every((x) => sc(x).defenders.length === 0), "nobody else in the way");

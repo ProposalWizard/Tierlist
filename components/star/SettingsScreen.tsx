@@ -377,7 +377,7 @@ export default function SettingsScreen({
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="text-[11px] font-black text-white">Headers &amp; volleys (test)</div>
-              <SetNote className="mt-0.5">About 1 close chance in 10 arrives in the air (a header), 1 in 8 bouncing (a volley). The strike screen shows it off the ground with a shadow, and the shot starts from that height. No more random bobbles. Off = today.</SetNote>
+              <SetNote className="mt-0.5">About 1 close chance in 10 arrives in the air (a header), 1 in 8 bouncing (a volley). The strike screen shows it off the ground with a shadow, and the shot starts from that height. Off = today.</SetNote>
             </div>
             <Switch on={airborne} onClick={() => setAirborne(!airborne)} label="Headers and volleys (test)" />
           </div>

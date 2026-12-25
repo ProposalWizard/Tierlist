@@ -115,8 +115,6 @@ export interface Feed {
   voice?: string;
   /** Which of the match's own balls this is: on the volley, a header, or at your feet (default). */
   engine?: "volley" | "header" | "ground";
-  /** A ball rolled to you (the strike screen's moving ball): the cut-back. */
-  rolling?: boolean;
   /** The dummy in the way (metres in front of the ball, toward goal): a real blocker. */
   dummy?: number;
   /** Where the feeder stands, from the ball (metres across, metres toward goal); drawn on the pitch. */
@@ -199,7 +197,7 @@ export const ROUND_LIBRARY: Record<RoundKind, { name: string; line: string; ball
   },
   cutback: {
     name: "First time", line: "I roll it back from the byline. No touch. Far corner.", balls: 1, maxDist: 14,
-    ball: (k) => ({ label: k ? "Another cut-back" : "The cut-back", x: 0.5, dist: 11, rolling: true, feeder: { dx: 5.2, dy: -8.4 }, target: { kind: "corner", side: "L" }, diff: 0.18, call: "First time. Far corner." }),
+    ball: (k) => ({ label: k ? "Another cut-back" : "The cut-back", x: 0.5, dist: 11, feeder: { dx: 5.2, dy: -8.4 }, target: { kind: "corner", side: "L" }, diff: 0.18, call: "First time. Far corner." }),
   },
   "half-volley": {
     name: "On the bounce", line: "I drop it, you hit it on the bounce. Inside a post.", balls: 1, maxDist: 18,

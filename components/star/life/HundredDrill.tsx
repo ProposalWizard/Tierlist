@@ -28,7 +28,7 @@ import type { ActivityResult } from "@/lib/star/life/arcs";
 import { mulberry32 } from "@/lib/star/season";
 import { CX, GOAL_H, POST_L, POST_R } from "@/lib/star/pitch";
 import { challenge, denAfter, HUNDRED_ROUNDS, judge, pointsOf, promptOf, shoutOf, SKIP_H, TARGET_LOW, TARGET_WIDTH, type BallEnd, type ReactionLines, type RoundSpec } from "@/lib/star/life/drill";
-import { closeFrame, hundredMarkers, hundredScenario, seedFor } from "@/lib/star/life/drillScene";
+import { closeFrame, hundredMarkers, hundredScenario } from "@/lib/star/life/drillScene";
 import { EngineFeature } from "../EnginePlay";
 import type { ChanceResolved } from "../CanvasMatch";
 import { speak, stopVoice } from "@/lib/star/life/voice";
@@ -131,7 +131,7 @@ export default function HundredDrill({ career, title, seed0, extraDist, calls, c
   // The skip: where the ball first came down through its sides' height.
   const landRef = useRef<{ x: number; y: number } | null>(null);
   // The match's own seed for this ball (the cut-back takes a seed whose strike screen rolls it).
-  const ballSeed = useMemo(() => seedFor(feed, seed0 * 7 + ball * 13), [feed, seed0, ball]);
+  const ballSeed = useMemo(() => seed0 * 7 + ball * 13, [seed0, ball]);
 
   const openOn = useCallback((): Scenario => {
     prevRef.current = null; crossRef.current = null; barRef.current = false; landRef.current = null;

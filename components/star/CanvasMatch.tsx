@@ -113,13 +113,6 @@ const COACH_LINES: { aim: string; strike: string }[] = [
   { aim: "Pull further back to hit it harder", strike: "Tap low on the ball to lift it, high to keep it down" },
   { aim: "You can pass too: aim at a team-mate", strike: "Tap one side of the ball to bend it" },
 ];
-/**
- * How the ball moves on the contact screen for this chance (Mikey, 27 Sep
- * 2026): a header floats across in the air, a volley bounces across, and a
- * ball at your feet bobbles about a third of the time. Dead balls — penalties,
- * free kicks, corners — and passes you play from your feet stay still.
- * Picked from the chance's seed, so it never draws a random number.
- */
 /** What the commentator says about a strike that came off the boot badly — or
  *  knuckled (Shots / Knuckleball switches, lib/star/shotModel.ts). */
 const SHOT_LINES: Partial<Record<ContactRead["grade"], string>> = {
@@ -128,21 +121,6 @@ const SHOT_LINES: Partial<Record<ContactRead["grade"], string>> = {
   topped: "Topped it! Straight into the turf.",
   scuffed: "Scuffed! He's barely caught it.",
 };
-
-/** The strike screen's ball: the airborne test switch's picks when it is on
- *  (lib/star/airborneChance.ts), today's otherwise. */
-function strikeMotion(kind: string, seed: number): BallMotion {
-  return airborneOn() ? airborneMotion(kind, seed) : contactMotion(kind, seed);
-}
-
-function contactMotion(kind: string, seed: number): BallMotion {
-  if (kind === "header") return "float";
-  if (kind === "volley") return "bounce";
-  if (kind === "one_on_one" || kind === "tight_angle" || kind === "long_range") {
-    return ((Math.imul(seed, 2654435761) >>> 0) % 100) < 35 ? "bobble" : "still";
-  }
-  return "still";
-}
 
 /** A goal or assist line that varies without drawing a random number (so
  *  nothing else in a seeded match moves): picked by the minute and the name. */
@@ -168,7 +146,7 @@ import {
 } from "@/lib/star/runupStyles";
 import { goldenTrailAt, mirrorTrail, isGolden, goldTrailPoints, type GoldenTrail } from "@/lib/star/goldenTrail";
 import { createFaceImageCache, fallbackFaceFor } from "@/lib/star/faceImageCache";
-import { airborneOn, airborneMotion, applyAirborne, type StrikeContact } from "@/lib/star/airborneChance";
+import { airborneOn, strikeMotion, applyAirborne, type StrikeContact } from "@/lib/star/airborneChance";
 import { isAirKind, airWaitZ, airZOf, HEADER_Z } from "@/lib/star/airDrawings";
 import { crossDrawT, syntheticCross, headerBeat, headerLiftPx, headerBallLiftK, CROSS_TAIL_S, HEADER_RISE_S, HEAD_AT, BALL_SETTLE_S, type CrossPath } from "@/lib/star/headerBeat";
 import { airTapOn, airTapAim, airTapStrike, AIR_TAP_OPEN_S, AIR_TAP_OPEN_NO_LEAD_S, type AirKind } from "@/lib/star/airTap";
@@ -193,7 +171,7 @@ import LiveShootout, { type LiveKick } from "./LiveShootout";
 import { shortClub } from "@/lib/star/media/grammar";
 import { divisionOf } from "@/lib/star/calendar";
 import type { CareerState, MatchStats, Fixture, GoalEvent, OppGoalEvent, SquadPlayer, GoalReplay } from "@/lib/star/types";
-import ContactBall, { type BallMotion } from "./ContactBall";
+import ContactBall from "./ContactBall";
 import PowerShotContact from "./PowerShotContact";
 import {
   shotsPro, knucklePowerOn, launchShot, shotSeedFor, stepKnuckle, stepWindUp, aimedAtGoal, spreadDeg,
