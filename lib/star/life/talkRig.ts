@@ -290,7 +290,7 @@ export class TalkRig {
     this.people.forEach((_, id) => { const h = headAt(see, id); if (h) eyes.set(id, h.eyes); });
     this.people.forEach((p) => {
       this.faceOn(p, t, dt);
-      this.standOn(p, dt, see);
+      this.standOn(p, t, dt, see);
       this.eyesOn(p, t, dt, eyes, see);
       if (!p.who.seated && t >= p.nextShift) this.shift(p, t);
     });
@@ -323,14 +323,17 @@ export class TalkRig {
   }
 
   /** The chest, the shoulders and the way he holds his head go with his face, a little behind it. */
-  private standOn(p: Person, dt: number, see: RigEyes) {
+  private standOn(p: Person, t: number, dt: number, see: RigEyes) {
     const to: Stance = { open: 0, low: 0, hard: 0, shy: 0, turn: 0, up: 0, tip: 0, sway: 0, ex: 0, ey: 0 };
     p.faces.forEach((w, name) => {
       const b = BEARING[name];
       if (!b) return;
       for (const k of ["open", "low", "hard", "shy", "turn", "up", "tip", "sway"] as const) to[k] += (b[k] ?? 0) * w;
       // his eyes stay on whoever he looks at while the head goes off him, unless the feeling takes them too
-      to.ex += (b.eyes ? b.eyes[0] : -(b.turn ?? 0) / 0.45) * w; to.ey += (b.eyes ? b.eyes[1] : -(b.up ?? 0) / 0.3) * w;
+      const back = -(b.turn ?? 0) / 0.45, level = -(b.up ?? 0) / 0.3;
+      // (a dart: off you for 1.15 s, on you for 0.6, off again)
+      const off = b.eyes && !(b.darts && (t - p.face.at + 0.9) % 1.75 < 0.6);
+      to.ex += (off ? b.eyes![0] : back) * w; to.ey += (off ? b.eyes![1] : level) * w;
     });
     // which side of him the camera is on: his left (+1) or his right
     const sl = see.partAt(p.who.id, "shoulder.L"), sr = see.partAt(p.who.id, "shoulder.R");
