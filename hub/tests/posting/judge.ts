@@ -16,7 +16,7 @@ export interface Answer { box?: string; state?: "none" | "working" | "ready" | "
 interface Box { id: string; key: string; thing: Thing; readyAt: number; sent: boolean; state: "working" | "ready" | "live"; at?: number; timer: number | null }
 export interface Live { thing: Thing; at: number; box: string; /** It went out by the platform's own timer after the yes was gone. */ loose?: boolean; /** What was on record about it when it went out. */ was?: Known }
 /** Since when a post was going to an account, without a break, and when somebody was last asked whether the video may go there a second time. */
-interface Known { from: number; asked: number }
+interface Known { from: number; asked: number; /** The yes is gone, so with the next one it starts anew. */ over?: boolean }
 
 export class Judge {
   readonly wrong: string[] = []; live: Live[] = []; /** Login of each account. */ readonly tokens = new Map<string, string>(); readonly boxes = new Map<string, Box>(); private readonly keys = new Map<string, Box>(); private n = 0;
@@ -29,13 +29,15 @@ export class Judge {
   /* ---- what people do */
   says(yes: Seen) {
     const was = this.known.get(yes.post), now = this.now(); this.yes.set(yes.post, { ...yes, when: now }); this.gone.delete(yes.post);
-    this.known.set(yes.post, new Map(Object.keys(yes.to).map((a) => [a, { from: was?.get(a)?.from ?? now, asked: yes.again || yes.looked?.includes(a) ? now : (was?.get(a)?.asked ?? -1) }])));
+    this.known.set(yes.post, new Map(Object.keys(yes.to).map((a) => [a, { from: was?.get(a)?.over ? now : (was?.get(a)?.from ?? now), asked: yes.again || yes.looked?.includes(a) ? now : (was?.get(a)?.asked ?? -1) }])));
   }
   /** What failed in one post was given another time, so the hub gave it a post of its own. */
   moved(from: string, to: string) { const k = this.known.get(from); if (k && from !== to && !this.known.has(to)) this.known.set(to, new Map(k)); }
   /** The same yes, now for another cover or for fewer accounts. */
   still(post: string, now: Partial<Seen>) { const y = this.yes.get(post); if (y) this.yes.set(post, { ...y, ...now }); }
   takesBack(post: string) { this.known.delete(post); if (this.yes.delete(post)) this.gone.set(post, this.now()); }
+  /** A copy made at that moment was brought back. Every yes is gone, and so is what people were asked since then. What they were asked before that is still true. */
+  broughtBack(post: string, made: number) { const k = this.known.get(post); this.takesBack(post); if (k) this.known.set(post, new Map([...k].map(([a, w]) => [a, { from: w.from, asked: w.asked <= made ? w.asked : -1, over: true }]))); }
   said(post: string) { return this.yes.get(post); }
   /** Somebody puts the video on the account themselves, with their phone, and writes that down in the hub. */
   byHand(video: string, account: string) { this.live.push({ thing: { token: "", account, target: "", post: "by hand", video, files: [], cover: null, title: "", text: "", options: "" }, at: this.now(), box: "phone" }); }
