@@ -15,5 +15,6 @@ export const accountSync: Handler = async (e, j) => {
     if (x instanceof Lost) { e.do("account.lost", { id: a.id, why: x.message }); return { again: e.now + DAY, data: null }; }
     e.do("sync.failed", { accountId: a.id, note: x instanceof Plain ? x.message : "The numbers could not be read. The hub will try again." }); if (!(x instanceof Plain)) console.warn("sync", a.platform, x instanceof Error ? `${x.name}: ${x.message}` : String(x)); return { again: Math.max(e.now + 2 * HOUR, x instanceof Plain ? (x.again ?? 0) : 0), data: null };
   }
-  return next;
+  // Somebody pressed "Read the numbers now" and is waiting for them. Readings by the clock wake nobody up.
+  if (j.data?.asked) e.within((c) => c.touch("accounts", "results")); return next;
 };

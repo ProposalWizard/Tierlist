@@ -362,7 +362,7 @@ export const postRules = {
   "cover.clear": action(z.object({ videoId: zId }).strict(), {}, (c, a) => { const v = findVideo(c, a.videoId); if (v.coverId) { c.t.videos.patch(v.id, { coverId: null, changedAt: c.now }); coverChanged(c, v.id, c.who); c.touch("videos"); } return { ok: true }; }),
 
   /** What needs a person, and what is about to happen. */
-  today: query(["posts", "videos", "notes", "accounts", "asks", "results"], z.object({}).strict(), (c) => {
+  today: query(["posts", "videos", "notes", "accounts", "asks", "results", "numbers"], z.object({}).strict(), (c) => {
     const start = c.moment(c.today, "00:00"), end = start + 86_400_000 + 7_200_000, inDay = (ms: number | null) => ms != null && c.day(ms) === c.today;
     const drafts = postViews(c, c.t.posts.where("state='draft' ORDER BY coalesce(at, 9e15) LIMIT 60")), live = postViews(c, c.t.posts.where("state IN ('approved','sending') ORDER BY at LIMIT 80")), bad = postViews(c, c.t.posts.where("state IN ('failed','part') AND changedAt>? ORDER BY changedAt DESC LIMIT 20", c.now - 7 * 86_400_000));
     const out = c.t.published.where("at>=? AND at<? AND goneAt IS NULL ORDER BY at", start, end).filter((p) => inDay(p.at));
