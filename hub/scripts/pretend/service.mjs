@@ -8,7 +8,9 @@
 //   end     what becomes of new posts: "out" (usual), "failed", "unsure" (nobody knows), "stuck", "held", "queued", "cancelled"
 //   why     the words or the reason for that end   isLive: true with "unsure": it is on TikTok after all   wait: minutes a queued one waits
 //   pace    milliseconds per step (usual 700)   linkAfter: milliseconds until TikTok's link is there   lost: ["teamclips"]: accounts that lost their sign-in
+//   off     ["acc_…"]: accounts whose numbers are switched off over there
 import { createHash, createHmac, randomBytes } from "node:crypto";
+import { allowed } from "./meta.mjs";
 
 const DAY = 86_400_000, HOUR = 3_600_000;
 export const PEOPLE = {
@@ -117,7 +119,10 @@ async function makePost(ctx, b) {
   const p = { id: id(s, "post"), status: "scheduled", content, title: b.title ?? null, profileId: a.profileId, externalId: b.externalId ?? null, scheduledFor: iso(now(ctx)), timezone: "UTC", mediaItems: media, platforms: [{ id: id(s, "leg"), platform: leg.platform, accountId: a.id, username: a.username, status: "pending", scheduledFor: iso(now(ctx)), publishedAt: null, platformPostId: null, platformPostUrl: null, error: null, platformError: null, publishAttempts: 0, platformOptions: leg.platformOptions ?? {} }], metadata: {}, createdAt: iso(now(ctx)), updatedAt: iso(now(ctx)), warnings: [], madeMs: now(ctx), plan: { end: full ? "queued" : (h.end ?? "out"), why: h.why, isLive: h.isLive, pace: h.pace ?? 700, linkAfter: h.linkAfter ?? (leg.platform === "tiktok" ? 1500 : 0), wait: (h.wait ?? 600) * 60_000 } };
   s.posts.push(p); if (h.cut) h.cut = typeof h.cut === "number" && h.cut > 1 ? h.cut - 1 : false; if (!still(ctx)) for (const ms of [3 * p.plan.pace + 20, 3 * p.plan.pace + p.plan.linkAfter + 40]) setTimeout(() => ripen(ctx, p), ms).unref?.();
   // The real one fetches the file itself, so the pretend one does too: a link that doesn't work has to fail here first.
-  const cover = leg.platformOptions?.thumbnailUrl; for (const m of [...media, ...(cover ? [{ type: "image", url: cover }] : [])]) { const r = await (ctx.fetch ?? fetch)(m.url, { headers: { range: "bytes=0-99" }, redirect: "manual" }).catch((e) => ({ ok: false, status: String(e), headers: new Headers(), arrayBuffer: async () => null })); await r.arrayBuffer(); const type = r.headers.get("content-type") ?? ""; if (!r.ok) p.badMedia = `answer ${r.status}`; else if (!type.startsWith(m.type === "video" ? "video/" : "image/")) p.badMedia = `it is ${type || "nothing"}`; }
+  const cover = leg.platformOptions?.thumbnailUrl; for (const m of [...media, ...(cover ? [{ type: "image", url: cover }] : [])]) {
+    // Nobody knows whether the real one asks robots.txt before it fetches a file, as Facebook does. So this one does.
+    const at = new URL(m.url), rules = await (ctx.fetch ?? fetch)(new URL("/robots.txt", at).href, {}).then((r) => (r.ok ? r.text() : ""), () => ""); if (!allowed(rules, at.pathname, "the posting service")) { p.badMedia = "robots.txt keeps it out"; continue; }
+    const r = await (ctx.fetch ?? fetch)(m.url, { headers: { range: "bytes=0-99" }, redirect: "manual" }).catch((e) => ({ ok: false, status: String(e), headers: new Headers(), arrayBuffer: async () => null })); await r.arrayBuffer(); const type = r.headers.get("content-type") ?? ""; if (!r.ok) p.badMedia = `answer ${r.status}`; else if (!type.startsWith(m.type === "video" ? "video/" : "image/")) p.badMedia = `it is ${type || "nothing"}`; }
   return { status: 202, json: shown(ripen(ctx, p)), head: { location: `/v2/jobs/job_post_${p.id}` } };
 }
 /** Live, but the service itself doesn't know: it finds such a post on the account only after someone asked for a fresh look, and that look is done. */
