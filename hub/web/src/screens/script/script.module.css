@@ -72,7 +72,7 @@
 
 @media (max-width: 860px) {
   .writer { border: 0; border-radius: 0; background: none; }
-  .head { position: static; padding: 0 0 8px; border: 0; background: none; } .side { margin: 0; flex: 1; gap: 14px; } .side > :first-child { margin-right: auto; }
+  .head { position: static; padding: 0 0 8px; border: 0; background: none; } .side { margin: 0; flex: 1; gap: 14px; } .side > :first-child { margin-right: auto; } .side > button:first-child { margin-left: -11px; }
   .bar { position: sticky; top: calc(58px + env(safe-area-inset-top)); z-index: 4; margin-bottom: 10px; }
   .text { min-height: 46vh; padding: 4px 0 64px; } .text:focus { padding-bottom: calc(300px + var(--kb, 0px)); } .reading { padding: 4px 0 24px; }
   .slash { position: fixed; inset: auto 8px calc(max(var(--foot), var(--kb, 0px)) + 58px); width: auto; max-height: 190px; z-index: 26; } .slash button { min-height: 44px; }
