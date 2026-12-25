@@ -58,16 +58,16 @@ export function socialCost(kind: SocialKind): string {
 /** Why you cannot do it now (null = you can). */
 export function socialBlocked(c: CareerState, id: string, kind: SocialKind): string | null {
   if (roleOf(id) !== "teammate") return "Only with team-mates for now";
-  if (socToday(c, id) >= SOCIAL_PER_PERSON_WEEK) return "He has seen enough of you this week";
-  if (kind === "chat") return chattedThisWeek(c, id) ? "You spoke this week" : null;
+  if (socToday(c, id) >= SOCIAL_PER_PERSON_WEEK) return "He's seen enough of you this week";
+  if (kind === "chat") return chattedThisWeek(c, id) ? "You've already spoken this week" : null;
   if (kind === "drive" && carTier(c) === 0) return "You need a car";
   const rec = lifeOf(c).people[id];
   const bond = rec?.b ?? 30;
-  if (kind === "races" && bond < RACES_MIN_BOND) return `He is not close enough yet (bond ${RACES_MIN_BOND}+)`;
+  if (kind === "races" && bond < RACES_MIN_BOND) return `He doesn't know you well enough yet (bond ${RACES_MIN_BOND}+)`;
   const ev = EVENTS.find((x) => x.trigger.when.includes(EVENT_OF[kind as "drive" | "races"]));
   if (kind === "races" && ev) {
     const last = lifeOf(c).fired[ev.id]?.slice(-1)[0];
-    if (last !== undefined && lifeWeek(c) - last < (ev.trigger.cooldownWeeks ?? 0)) return "You were at the races lately";
+    if (last !== undefined && lifeWeek(c) - last < (ev.trigger.cooldownWeeks ?? 0)) return "You've only just been to the races";
   }
   const pay = cantPay(c, ev?.cost);
   if (pay) return pay;
@@ -128,8 +128,8 @@ export function chat(c0: CareerState, id: string, rng: () => number, facts?: Fac
   const db = nudge(p, "b", blank ? -1 : 1 + Math.floor(rng() * 3));
   if (db) changes.push({ kind: "person", label: `${who} bond`, delta: db });
   const tm = moveTeamFromPerson(life, id, db);
-  if (tm.fellOut) changes.push({ kind: "team-rule", label: `You and ${who} have fallen out. The dressing room takes sides.` });
-  if (tm.madeUp) changes.push({ kind: "team-rule", label: `You and ${who} are good again.` });
+  if (tm.fellOut) changes.push({ kind: "team-rule", label: `You and ${who} have fallen out. The lads are picking sides.` });
+  if (tm.madeUp) changes.push({ kind: "team-rule", label: `You and ${who} are all right again.` });
   life.log = [...life.log, { w: now, e: "chat", c: id, t: line.slice(0, 140) }].slice(-12);
   c = { ...c, life };
   if (tm.team) {
@@ -137,7 +137,7 @@ export function chat(c0: CareerState, id: string, rng: () => number, facts?: Fac
     changes.push({ kind: "bar", label: "Team", delta: team - c.relationships.team });
     c = { ...c, relationships: { ...c.relationships, team } };
   }
-  return { career: c, who, line: blank ? `${line} He does not really want to talk.` : line, changes, callback };
+  return { career: c, who, line: blank ? `${line} Then he walks off.` : line, changes, callback };
 }
 
 export interface OutingStart { career: CareerState; live: LiveEvent }
@@ -161,7 +161,7 @@ export function startOuting(c0: CareerState, id: string, kind: "drive" | "races"
     const tm = moveTeamFromPerson(life, id, db);
     c = { ...c, life, weekActions: Math.max(0, actionsLeft(c) - 1) };
     if (tm.team) c = { ...c, relationships: { ...c.relationships, team: Math.max(0, Math.min(100, c.relationships.team + tm.team)) } };
-    return { career: c, plain: { career: c, who, line: `A quiet drive with ${who}. Good music, no phones.`, changes: db ? [{ kind: "person", label: `${who} bond`, delta: db }] : [], callback: false } };
+    return { career: c, plain: { career: c, who, line: `An hour in the car with ${who}. He picks the music. He sings the wrong words.`, changes: db ? [{ kind: "person", label: `${who} bond`, delta: db }] : [], callback: false } };
   }
   const c = startEvent(countSocial(c0, id), live);
   return { career: c, live };

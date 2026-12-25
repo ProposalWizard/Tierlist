@@ -190,25 +190,25 @@ export function lunchMates(c: CareerState, n = 3): LunchMate[] {
 
 /** Short chat lines over lunch (invented; {name} is the team-mate). Free: a line and nothing else. */
 export const CHAT_LINES = [
-  "{name} reckons the gaffer's got a new drill for this afternoon. Nobody's looking forward to it.",
-  "{name} is telling the table about his dog eating a whole box of boots.",
-  "{name} wants to know if you've seen the fixtures. \"Brutal month, that.\"",
-  "{name} nicks a chip off your plate and acts like it never happened.",
-  "{name} is arguing that crossbar challenge should count as training.",
-  "{name} asks where you get your haircut. You don't tell him.",
-  "{name} says the physio's music in the treatment room is a crime.",
-  "{name}: \"Did you see that finish yesterday? Mine, I mean.\"",
-  "{name} is trying to start a quiz. Nobody knows the answers.",
-  "{name} has opinions on the new away kit. Strong ones.",
-  "{name} shows you a video of his little lad scoring in the park.",
-  "{name} says the kit man has been in a mood all week.",
+  "\"He's got cones out,\" says {name}. \"He's got about sixty cones out.\" Everybody stops eating.",
+  "{name}'s dog has eaten a boot. He's brought the other one in. He's passing it round.",
+  "{name}: \"Have you seen the fixtures? I've not. I've heard about them.\"",
+  "{name} has a chip off your plate. He looks at you the whole time he's doing it.",
+  "\"Crossbar challenge is training,\" {name}'s telling the physio. She's still writing something down.",
+  "{name}: \"Where d'you get your hair cut? No reason. I'm just not going there.\"",
+  "{name}: \"It's whales. In the treatment room. She plays whales. I've only got a tight calf.\"",
+  "{name}: \"Did you see that finish in training? The good one? That was me.\"",
+  "{name}'s doing a quiz. He's got all the questions. He's left the answers at home.",
+  "{name}: \"What colour would you say that away kit is? No, but what would you say?\"",
+  "{name}'s got a video of his little lad scoring. The keeper's sat down. He plays it again.",
+  "{name}: \"Don't ask the kit man for socks. I'm only telling you. Don't mention socks.\"",
 ];
 /** Words for the long lunch (invented). */
 export const LONG_LINES = [
-  "You and {name} stay on long after the trays have gone. He tells you about growing up, the trials he failed, the coach who kept him going.",
-  "A long one with {name}. Football first, then everything else. You leave knowing him a lot better.",
-  "{name} opens up about how hard the move here was for his family. You listen. It means something to him.",
-  "You and {name} talk through the next match, then his plans for after football. Proper chat.",
+  "They've taken the trays and turned half the lights off. {name}'s on his third trial. \"So he says, what position are you. I said, what've you got?\"",
+  "An hour with {name}. You get his mum's extension, start to finish. He draws it on a napkin. He draws the drains.",
+  "\"They don't like it here, my lot,\" says {name}. \"It's the wind.\" He's folding a napkin up very small. \"Anyway. You finishing that?\"",
+  "{name} does the next match with the salt and pepper. Then he says he'd like a garage, one day. The pepper's the garage.",
 ];
 
 function lineFor(list: string[], seed: string, name: string): string {
