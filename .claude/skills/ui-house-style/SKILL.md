@@ -41,6 +41,14 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 25 Dec 2026 — the story's score card: the real place behind it (Harry)
+- **"b but make it better."** Picked the score card over holding a frozen picture between a story scene and its
+  match. The card is a still of that very place, full screen, moving in slowly; the names, score and minute sit low
+  left, team colours only as a thin edge; no big colour blocks, no loading ring. On the way back it shows only if the
+  score changed, and the number turns over.
+- (inferred, from the pictures) On a wide screen the words keep to the bottom left corner: at 844x390 the first
+  version covered the players.
+
 ### 25 Dec 2026 — Live share sits on the Admin home (Harry)
 - **"put LiveShare onto the main admin section without having to go back in there myself."** The Live share
   panel is the first thing on the Admin home (components/admin/live/LiveSharePanel.tsx): one line of words,

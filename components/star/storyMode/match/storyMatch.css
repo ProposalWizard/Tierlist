@@ -108,6 +108,16 @@
 .sm-mini b { font-weight: 400; font-size: 0.72em; color: var(--paper); }
 .sm-you .sm-name { font-size: clamp(100px, calc(var(--u) * 33), 230px); line-height: 0.9; display: flex; align-items: baseline; gap: 0.16em; }
 .sm-you .sm-name i { font-style: normal; font-size: 0.5em; color: var(--amber); }
+/* a wide screen: the words keep to the bottom left corner, the place has the rest */
+@media (min-aspect-ratio: 1/1) {
+  .sm-low { --n: clamp(27px, 7.4vh, 62px); max-width: calc(var(--n) * 8.8); gap: clamp(5px, 1.1vh, 10px); padding-bottom: calc(var(--b) + 2vh); }
+  .sm-low .sm-said { font-size: clamp(16px, 2.9vh, 25px); }
+  .sm-head, .sm-where { font-size: clamp(15px, calc(var(--n) * 0.42), 26px); }
+  .sm-row { padding-top: clamp(3px, 0.8vh, 8px); }
+  .sm-clock { font-size: clamp(52px, 15vh, 130px); }
+  .sm-you .sm-name { font-size: clamp(84px, 25vh, 210px); }
+  .sm-dusk { background: linear-gradient(180deg, rgba(5, 7, 10, 0) 58%, rgba(5, 7, 10, 0.42)), radial-gradient(75% 85% at 0% 100%, rgba(5, 7, 10, 0.84), rgba(5, 7, 10, 0.55) 45%, rgba(5, 7, 10, 0) 78%); }
+}
 /* on its own, over a place that is getting ready (../ScenePlayer.tsx) */
 .sm-back { background: none; }
 
