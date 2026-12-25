@@ -36,6 +36,11 @@ describe("the next step", () => {
     expect([harry, helper, viewer].map(say)).toEqual(["[Say yes to the post]", "Waiting for Harry or Mikey", "Waiting for Harry or Mikey"]);
     w.as(harry, "post.approve", { id: p.id }); for (const who of [harry, helper, viewer]) expect(say(who)).toBe("Goes out tomorrow, 18:00 to Knowit Ball");
   });
+  it("doesn't ask for a yes that nobody can give yet", () => {
+    const { w, v, yt, say } = start(); w.upload(mikey, v.id); w.as(harry, "post.prepare", { videoId: v.id, day: "2026-12-29", time: "18:00", accounts: [{ accountId: yt.id }] }); expect(say(harry)).toBe("[Say yes to the post]");
+    w.in((c) => c.t.accounts.patch(yt.id, { state: "lost" })); const p = w.as(harry, "video.get", { id: v.id }).posts[0]!; expect([...p.problems, ...p.targets.flatMap((t) => t.problems)].map((x) => x.level)).toContain("stop");
+    expect([harry, helper, viewer].map(say)).toEqual(["[Fix the post]", "[Fix the post]", "Can't go out yet"]);
+  });
   it("says which version goes out when a newer one came in, and offers what helps", () => {
     const { w, v, yt, next, say, card } = start(), newest = () => w.as(harry, "video.get", { id: v.id }).versions[0]!.id; w.upload(mikey, v.id);
     const p = w.as(harry, "post.prepare", { videoId: v.id, day: "2026-12-29", time: "18:00", accounts: [{ accountId: yt.id }] });
@@ -119,6 +124,12 @@ describe("the history", () => {
     for (const who of [helper, claude, viewer]) expect(() => w.as(who, "video.forget", { id: v.id }), who.name).toThrow(); expect(kinds()).toEqual(was);
     expect(w.as(harry, "video.forget", { id: v.id })).toEqual({ gone: 2 }); expect(all()).not.toMatch(/secret|say a word|Real Madrid 2018/); expect(kinds()).toEqual(["working", "stage", "video_made"]);
     expect(w.as(harry, "events.list", { videoId: v.id }).map((e) => e.text)).toEqual(["001 One on one: Making the images", "001 One on one: Idea to Making", "001 One on one"]); expect(w.as(harry, "video.forget", { id: v.id })).toEqual({ gone: 0 });
+  });
+  it("changes only the name in the lines that stay, also when an old one is one letter or the start of the new one", () => {
+    for (const old of ["1", "The slip"]) {
+      const w = world(), v = w.as(harry, "video.create", { kind: "short", title: old }), title = "The slip that cost the title"; w.clock.now += 11 * 60_000; w.as(harry, "video.update", { id: v.id, title }); w.as(harry, "video.update", { id: v.id, stage: "making" }); w.as(claude, "video.working", { id: v.id, text: "Making version 1 of The slip" });
+      w.as(harry, "video.forget", { id: v.id }); expect(w.as(harry, "events.list", { videoId: v.id }).map((e) => e.text)).toEqual([`001 ${title}: Making version 1 of The slip`, `001 ${title}: Idea to Making`, `001 ${title}`]);
+    }
   });
   it("writes a line for each of many, and sends no message for each of them", () => {
     const { w, v } = told(), ids = [v.id, ...[1, 2, 3].map((i) => w.as(harry, "video.create", { title: `Another ${i}` }).id)]; w.as(harry, "hook.save", { name: "Everything", url: "https://example.com/x", kinds: ["changed", "stage"] });

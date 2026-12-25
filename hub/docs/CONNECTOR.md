@@ -69,7 +69,7 @@ The hub keeps the name, the time and the person's own words. A yes counts for ex
 | Where are the gaps this week? | `calendar` | every day, and every account against its weekly target |
 | Which ones are waiting for me? | `find` | one line a video, by stage, person, series or a word |
 | Read me the script of 047 | `open` | the script, with the pictures and links that stand in it |
-| I'm making the Messi short now, it goes up tonight | `save_video` | makes it or changes it, and everybody sees that you are on it |
+| I'm making the Messi short now, it goes up tonight | `save_video` | makes it or changes it, and its page says that you are on it |
 | Write the script with me | `write` | keeps it. If somebody changed it meanwhile, nothing is overwritten |
 | Read the notes and fix them | `notes` | the open ones with their moment. It answers and ticks them off |
 | Put this file up as the next version | `upload` | one line to run that sends the file straight to the hub |
