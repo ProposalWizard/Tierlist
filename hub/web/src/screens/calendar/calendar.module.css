@@ -27,6 +27,7 @@
 .marks { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .card .marks { gap: 6px 4px; }
 .byhand { font-size: 14px; line-height: 1.3; color: var(--dim); }
+.newer { font-size: 14px; line-height: 1.3; color: var(--warn); }
 .hand { position: relative; z-index: 1; justify-self: start; }
 .card .hand { justify-self: stretch; height: auto; min-height: 36px; padding: 6px; gap: 6px; white-space: normal; line-height: 1.25; }
 .card .hand > svg { display: none; }

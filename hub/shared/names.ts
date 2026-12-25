@@ -9,7 +9,7 @@ export interface Named {
   /** Made for one platform: "Facebook" from "… - v1 - FB". */ only: string | null;
 }
 /** Words people and programs put in file names that say nothing about which video it is. */
-const NOISE = /^(final+|finals|def|definitive|draft|export(ed)?|render(ed)?|edit(ed)?|master|copy|kopie|new|newest|latest|ok|done|ready|posted|approved|upload|video|clip|short|shorts|long|static|reel|tiktok|tt|yt|ig|fb|insta|knowitball|kib|capcut|premiere|davinci|sequence|timeline|untitled|output|comp|composition|captions?|captioned|subs?|subtitled|nosound|muted|h ?26[45]|hevc|prores|mp4|mov|img|dsc|dscf|pxl|vid|mvi|rec|screenshot|\d{3,4}p|[248]k|uhd|hd|fhd|\d{2,3}fps|\d{3,4}x\d{3,4}|9x16|16x9|1x1|4x5|vertical|horizontal|portrait|landscape)$/i;
+const NOISE = /^(final+|finals|(final|export|edit|draft|render|cut)\d{1,2}|def|definitive|draft|export(ed)?|render(ed)?|edit(ed)?|master|copy|kopie|new|newest|latest|ok|done|ready|posted|approved|upload|video|clip|short|shorts|long|static|reel|tiktok|tt|yt|ig|fb|insta|knowitball|kib|capcut|premiere|davinci|sequence|timeline|untitled|output|comp|composition|captions?|captioned|subs?|subtitled|nosound|muted|h ?26[45]|hevc|prores|mp4|mov|img|dsc|dscf|pxl|vid|mvi|rec|screenshot|\d{3,4}p|[248]k|uhd|hd|fhd|\d{2,3}fps|\d{3,4}x\d{3,4}|9x16|16x9|1x1|4x5|vertical|horizontal|portrait|landscape)$/i;
 const FORMAT = /^(short|long|static)s?$/i, ONLY: [RegExp, string][] = [[/^(fb|facebook)$/i, "Facebook"], [/^(ig|insta|instagram)$/i, "Instagram"], [/^(tt|tiktok)$/i, "TikTok"], [/^(yt|youtube)$/i, "YouTube"], [/^(x|twitter)$/i, "X"]];
 const platform = (s: string) => ONLY.find(([r]) => r.test(s.trim()))?.[1] ?? null;
 const dates = /\b(19|20)\d\d[-_.](0\d|1[0-2])[-_.]([0-2]\d|3[01])\b([ _T-]*(at)?[ _]*\d{1,2}[-_.:]\d{2}([-_.:]\d{2})?)?/g, made = /\b(screen ?rec(ording)?|whatsapp (video|image)|rpreplay final\d*)\b/gi;
@@ -18,7 +18,7 @@ const idle = (x: string, before = "") => NOISE.test(x) && !(/^finals?$/i.test(x)
 /** A piece of a name as words. `whole`: a well-formed name, so its title keeps every word; a sloppy one loses "final", "1080p" and the like at both ends. */
 const tidy = (s: string, whole: boolean) => {
   let w = s.replace(dates, " ").replace(/[_\s.]+/g, " ").replace(made, " ").replace(/\s[-–—]+\s|^[-–—\s]+|[-–—\s]+$/g, " ").split(/\s+/).filter(Boolean);
-  if (w.every((x, i) => idle(x, w[i - 1]))) return ""; if (!whole) { while (idle(w[0]!)) w = w.slice(1); while (idle(w[w.length - 1]!, w[w.length - 2])) w = w.slice(0, -1); }
+  if (w.every((x, i) => idle(x, w[i - 1]))) return ""; if (!whole) { while (idle(w[0]!)) w = w.slice(1); for (;;) { const n = w.length, x = w[n - 1]!; /* "final 2" is as empty as "final" */ if (idle(x, w[n - 2])) w = w.slice(0, -1); else if (n > 2 && /^\d{1,2}$/.test(x) && idle(w[n - 2]!, w[n - 3])) w = w.slice(0, -2); else break; } }
   const t = w.join(" ").replace(/\s+([,:;!?])/g, "$1").trim(); if (!/\p{L}{2,}/u.test(t) || /^[a-f0-9-]{16,}$/i.test(t)) return ""; return /\s/.test(t) ? t : t.replace(/(\p{Ll})(\p{Lu})/gu, "$1 $2");
 };
 export function readName(file: string): Named {
@@ -55,7 +55,7 @@ export type Fit = "same" | "inside" | "near" | "no";
 export function fit(a: string, b: string): { how: Fit; score: number; /** How many words they share. */ words: number } {
   const x = bag(a), y = bag(b); if (!x.length || !y.length) return { how: "no", score: 0, words: 0 };
   const shared = x.filter((p) => y.some((q) => word(p, q))), both = shared.length, how = both === x.length && both === y.length ? "same" : both === x.length || both === y.length ? "inside" : "near";
-  return !both || (how === "near" && shared.every((p) => COMMON.has(p))) ? { how: "no", score: 0, words: 0 } : { how, score: both / Math.max(x.length, y.length), words: both };
+  return !both || (how !== "same" && shared.every((p) => COMMON.has(p))) ? { how: "no", score: 0, words: 0 } : { how, score: both / Math.max(x.length, y.length), words: both };
 }
 
 export interface Candidate { id: string; num: number; kind: Kind; title: string; /** When it last changed, to settle a draw. */ changedAt?: number }

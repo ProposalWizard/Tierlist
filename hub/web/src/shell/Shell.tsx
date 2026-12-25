@@ -10,7 +10,7 @@ import { cache, changeBook, useQ, warm } from "../lib/hub";
 import { startLive } from "../lib/live";
 import { keep } from "../lib/look";
 import { useMe, useSpace, useWhen } from "../lib/me";
-import { addDays, weekStart } from "../../../shared/time";
+import { addDays, dayOf, weekStart } from "../../../shared/time";
 import { Find } from "./Find";
 import { isOn, PAGES, ready, TABS } from "./screens";
 import css from "./shell.module.css";
@@ -24,7 +24,7 @@ export function Shell() {
   const space = useSpace(), me = useMe(), when = useWhen(), [at, go] = useLocation(), [folded, setFolded] = useState(() => keep.get("folded") === "1"), [find, setFind] = useState(false), [fresh, setFresh] = useState(false), main = useRef<HTMLElement>(null), popped = useRef(false);
   const today = useQ("today", {}), needs = today.data ? today.data.needYes.length + today.data.failed.length + today.data.byHand.length + today.data.lost.length : 0;
 
-  useEffect(() => startLive(space.id, (why) => { toast.bad(why === "put away" ? `${space.name} was put away.` : `You're no longer in ${space.name}.`); void cache.invalidateQueries({ queryKey: ["me"] }); }), [space.id, space.name]);
+  useEffect(() => startLive(space.id, (why) => { toast.bad(why === "put away" ? `${space.name} was put away.` : `You're no longer in ${space.name}.`); void cache.invalidateQueries({ queryKey: ["me"] }); }, () => dayOf(Date.now(), space.tz)), [space.id, space.name, space.tz]);
   // The first answer of every tab is fetched early, so a tap shows a full page at once.
   useEffect(() => { ready(); const t = setTimeout(() => { const from = weekStart(when.today); void warm(space.id, "videos.list", {}); void warm(space.id, "accounts.list", {}); void warm(space.id, "swipes.list", {}); void warm(space.id, "library.list", {}); void warm(space.id, "calendar.range", { from, to: addDays(from, 6) }); }, 400); return () => clearTimeout(t); }, [space.id]); // eslint-disable-line
   useEffect(() => { const back = () => { popped.current = true; }; addEventListener("popstate", back); return () => removeEventListener("popstate", back); }, []);

@@ -14,7 +14,7 @@ export interface Video {
   hook: string | null; series: string | null; audience: string | null; note: string | null;
   planDate: string | null; planTime: string | null; planAccounts: string[] | null; words: Words | null;
   approvedVersionId: string | null; latestVersionId: string | null; coverId: string | null; swipeId: string | null;
-  by: string; via: Via; at: number; changedAt: number; stageAt: number; archivedAt: number | null;
+  by: string; via: Via; /** The chat or bot that put it on the plan. */ label?: string | null; at: number; changedAt: number; stageAt: number; archivedAt: number | null;
 }
 export interface Version {
   id: string; videoId: string; n: number; files: string[]; posterId: string | null;
@@ -33,11 +33,11 @@ export interface FileRow {
 export type FileUse =
   | { to: "version"; videoId: string; note?: string; group?: string; of?: number; index?: number; /** The number in its own name ("v3"). Used when nothing here has it or a higher one. */ n?: number }
   | { to: "poster"; versionId: string } | { to: "sheet"; versionId: string } | { to: "cover"; videoId: string } | { to: "swipe"; swipeId: string }
-  | { to: "swipe-thumb"; swipeId: string } | { to: "swipe-sheet"; swipeId: string } | { to: "board"; boardId: string } | { to: "doc"; docId: string } | { to: "account"; accountId: string } | { to: "loose" };
+  | { to: "swipe-thumb"; swipeId: string } | { to: "swipe-sheet"; swipeId: string } | { to: "board"; boardId: string } | /** Something to cut from, not a version: it goes on the video's whiteboard. */ { to: "clip"; videoId: string } | { to: "doc"; docId: string } | { to: "account"; accountId: string } | { to: "loose" };
 
-export interface Doc { id: string; videoId: string | null; kind: "script" | "page"; title: string; body: string; rev: number; by: string; via: Via; at: number; changedBy: string; changedVia: Via; changedLabel?: string | null; changedAt: number; archivedAt: number | null }
+export interface Doc { id: string; videoId: string | null; kind: "script" | "page"; title: string; body: string; rev: number; by: string; via: Via; label?: string | null; at: number; changedBy: string; changedVia: Via; changedLabel?: string | null; changedAt: number; archivedAt: number | null }
 export interface DocRev { id: string; docId: string; rev: number; body: string; by: string; via: Via; label: string | null; at: number }
-export interface Board { id: string; videoId: string | null; title: string; by: string; at: number; changedAt: number; archivedAt: number | null }
+export interface Board { id: string; videoId: string | null; title: string; by: string; via?: Via; label?: string | null; at: number; changedAt: number; archivedAt: number | null }
 export interface BoardItem { id: string; boardId: string; kind: "note" | "text" | "image" | "link" | "video" | "box" | "arrow" | "pen"; x: number; y: number; w: number; h: number; z: number; data: Record<string, unknown>; by: string; changedAt: number; goneAt: number | null }
 
 export interface SwipeRead { hook: string; beats: string[]; why: string; copy: string; sound?: string; words?: string }
@@ -45,7 +45,7 @@ export interface Swipe {
   id: string; url: string | null; platform: string; title: string; author: string | null; authorUrl: string | null; externalId: string | null;
   thumbId: string | null; thumbUrl: string | null; fileId: string | null; sheetId: string | null; note: string | null; tags: string[] | null; kind: Kind | null; hook: string | null;
   seconds: number | null; views: number | null; state: "new" | "read" | "failed"; stateNote: string | null; read: SwipeRead | null; readBy: string | null; readAt: number | null;
-  by: string; via: Via; at: number; archivedAt: number | null;
+  by: string; via: Via; label?: string | null; at: number; archivedAt: number | null;
   /** The same post had two cards: this one was folded into that one. */ joinedTo?: string | null; /** Waiting to be looked up since, or again at. */ lookAt?: number | null; lookTries?: number | null; /** When its link was last looked up. */ lookedAt?: number | null; /** While the title is only the hub's guess: the line in the activity log that says it too. */ titleGuess?: number | null;
 }
 export interface Note {
@@ -94,10 +94,10 @@ export interface Comment { id: string; publishedId: string; externalId: string; 
 /** A saved example with its links ready to show. */
 export interface SwipeView extends Swipe { /** Its title and picture are being fetched right now. */ looking: boolean; thumb: string | null; file: { url: string; type: string; name: string; download: string } | null; sheet: string | null; usedIn: { id: string; code: string; title: string }[] }
 
-export interface Partner { id: string; name: string; platform: string | null; link: string | null; followers: number | null; idea: string | null; state: "idea" | "asked" | "talking" | "yes" | "no"; who: string | null; by: string; via: Via; at: number; changedAt: number; archivedAt: number | null }
+export interface Partner { id: string; name: string; platform: string | null; link: string | null; /** An email address, a handle or whoever to ask for. */ contact?: string | null; followers: number | null; idea: string | null; state: "idea" | "asked" | "talking" | "yes" | "no"; who: string | null; by: string; via: Via; label?: string | null; at: number; changedAt: number; archivedAt: number | null }
 export interface Read { id: string; kind: "week" | "note"; title: string; body: string; data: unknown | null; fromDay: string | null; toDay: string | null; by: string; via: Via; label: string | null; at: number }
-/** A job left for whichever Claude looks next. */
-export interface Ask { id: string; kind: "script" | "words" | "swipe" | "notes" | "read" | "other"; videoId: string | null; swipeId: string | null; text: string; state: "waiting" | "taken" | "done" | "dropped"; by: string; at: number; takenBy: string | null; takenAt: number | null; doneAt: number | null; answer: string | null }
+/** A job left for whichever Claude looks next. `forId`: for the Claude of this person. `forLabel`: for one chat or bot, by its name. It comes first there. */
+export interface Ask { id: string; kind: "script" | "words" | "cover" | "swipe" | "notes" | "read" | "other"; videoId: string | null; swipeId: string | null; forId: string | null; forLabel: string | null; text: string; state: "waiting" | "taken" | "done" | "dropped"; by: string; via: Via; label: string | null; at: number; takenBy: string | null; takenAt: number | null; doneAt: number | null; answer: string | null }
 export interface EventRow { id: number; at: number; kind: string; by: string; via: Via; label: string | null; text: string | null; videoId: string | null; postId: string | null; accountId: string | null; data: Record<string, unknown> | null }
 /** Who did something: the person, and the chat or bot that did it for them. */
 export interface EventBy { personId: string; via: Via; label: string | null }
@@ -115,12 +115,15 @@ export interface VideoCard extends Video {
 }
 export interface Doing { text: string; by: string; via: Via; label: string | null; at: number }
 export interface TargetView extends Target { account: Pick<Account, "id" | "name" | "platform" | "how" | "handle" | "state" | "url">; problems: Problem[]; text: { title: string; text: string } }
+/** `takes`: the post still waits for a yes and moves to this version by itself once somebody approves it. A post that has its yes never swaps by itself: what was approved is what goes out. */
+export interface NewerVersion { id: string; n: number; approved: boolean; takes: boolean; by: string; via: Via; label: string | null; at: number; note: string | null }
 export interface PostView extends Post {
   /** Changes with everything a yes covers. Give it back as `seen` with the yes, so it only counts for what was on the screen. */ print: string;
   targets: TargetView[]; problems: Problem[]; missed: boolean;
   /** It had its yes, and somebody who can't give one changed it after that. Going on takes a new yes. */ yesGone: boolean;
   video: { id: string; code: string; title: string; kind: Kind; poster: string | null; coverId: string | null; who: string | null };
   version: { id: string; n: number; approved: boolean };
+  /** A newer version of the video that this post does not send, while nothing of the post is out. Everything that shows a planned post says so. */ newer: NewerVersion | null;
   /** Everything a person needs to post by hand. */
   files: { name: string; type: string; url: string; download: string }[];
 }

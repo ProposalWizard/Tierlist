@@ -11,10 +11,13 @@ export function frameAt(track, t) {
   const ball = {}; for (const q of Object.keys(A.ball)) ball[q] = typeof A.ball[q] === "number" ? lerp(A.ball[q], B.ball[q], k) : A.ball[q]; return { t, men, ball };
 }
 export async function open(www, w, h) {
-  const server = http.createServer((q, res) => { const p = decodeURIComponent(new URL(q.url, "http://x").pathname), f = p.startsWith("/star/") || p.startsWith("/shop/") ? path.join(PUB, p) : path.join(www, p === "/" ? "index.html" : p); fs.stat(f, (e, s) => { if (e || !s.isFile()) { res.writeHead(404); return res.end(); } res.writeHead(200, { "content-type": types[path.extname(f)] || "application/octet-stream", "content-length": s.size, "cache-control": "no-store" }); fs.createReadStream(f).pipe(res); }); });
+  const read = new Set(), server = http.createServer((q, res) => { const p = decodeURIComponent(new URL(q.url, "http://x").pathname), f = p.startsWith("/star/") || p.startsWith("/shop/") ? path.join(PUB, p) : path.join(www, p === "/" ? "index.html" : p); fs.stat(f, (e, s) => { if (e || !s.isFile()) { res.writeHead(404); return res.end(); } if (f.startsWith(PUB)) read.add(p); res.writeHead(200, { "content-type": types[path.extname(f)] || "application/octet-stream", "content-length": s.size, "cache-control": "no-store" }); fs.createReadStream(f).pipe(res); }); });
   await new Promise(r => server.listen(0, r)); const port = server.address().port, browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   return {
+    /** every model and picture of the game the page has asked for since the last goal was loaded (late/ is lists of the game itself, nothing that is seen here) */
+    read: () => [...read].filter(p => !p.startsWith("/star/late/")).sort(),
     async load(track, frames, { tier = "high", settle = 3500, log = console.log } = {}) {
+      read.clear();
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 }); await ctx.addInitScript(() => { localStorage.setItem("star-look-3d-camera", "new"); }); const page = await ctx.newPage(); page.on("pageerror", e => log("page error", String(e).slice(0, 300)));
       await page.goto(`http://localhost:${port}/index.html?gov=0&tod=night`); await page.evaluate(t => { window.__track = t; }, { ...track, tier, fps: 30, frames }); const info = await page.evaluate(() => window.__moves.boot()); if (info.missing.length) log("moves the body does not have:", info.missing.join(", ")); await page.waitForTimeout(settle);
       // several frames in one call: on a busy machine most of a frame's time is waiting for a turn, and each call is a turn

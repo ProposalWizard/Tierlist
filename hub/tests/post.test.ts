@@ -43,7 +43,7 @@ describe("one press: ready and approved", () => {
   });
   it("posts now by the hub's own clock", () => { const { w, v, a } = ready(["tiktok"]); expect(w.as(harry, "post.send", { videoId: v.id, now: true, accounts: [{ accountId: a.tiktok.id }] }).at).toBe(START); expect(w.jobs().find((j) => j.kind === "post.step")!.runAt).toBe(START); });
   it("stops a second post of the same video to the same account, unless someone means it, and then neither stops the other", () => {
-    const { w, send, stands } = ready(["tiktok"]), one = send(); expect(() => send(mikey, ["tiktok"], { time: "20:00" })).toThrow(/already set to go to My tiktok, Today, 18:00/);
+    const { w, send, stands } = ready(["tiktok"]), one = send(); expect(() => send(mikey, ["tiktok"], { time: "20:00" })).toThrow(/already set to go to My tiktok, today, 18:00/);
     const two = send(mikey, ["tiktok"], { time: "20:00", repeatOk: true }); expect(two.state).toBe("approved"); expect(stands(one.id)).toBe(true); expect(w.as(harry, "post.move", { id: one.id, day: "2026-12-28", time: "19:00" }).state).toBe("approved"); expect(stands(two.id)).toBe(true);
   });
   it("takes twelve accounts at once", () => {

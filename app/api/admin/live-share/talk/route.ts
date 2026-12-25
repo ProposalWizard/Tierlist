@@ -17,77 +17,20 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { createClient } from "@/lib/supabase/server";
-import { createServiceClient } from "@/lib/supabase/service";
-import { isAdmin } from "@/lib/admin";
-import { offlineDevPlayEnabled } from "@/lib/star/devMode";
 import { cleanLines, cleanPage } from "@/lib/liveShare";
-import { PASS_HEADER, PASS_MS, makePass, readPass } from "@/lib/livePass";
+import { addToTotal, bad, denied, overLimit, passAnswer } from "@/lib/liveSpend";
+import { PASS_HEADER, readPass } from "@/lib/livePass";
 import { TALK, TALK_SYSTEM, talkText, type TalkAsk } from "@/lib/liveTalk";
-import { CLAUDE_BOT, costUsd, gbp, monthOf, pounds } from "@/lib/teamRoom/claudeBot";
+import { costUsd } from "@/lib/teamRoom/claudeBot";
 import { keyFor } from "@/lib/teamRoom/claudeClient";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
 const MAX_PICTURE_BYTES = 1_500_000;
-const bad = (error: string, status: number) => NextResponse.json({ error }, { status });
-
-async function denied(): Promise<NextResponse | null> {
-  if (offlineDevPlayEnabled()) return null;
-  try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (user && (await isAdmin(user.id))) return null;
-  } catch { /* fall through */ }
-  return bad("Admins only.", 403);
-}
-
-/* ── The month's running total ── */
-
-type Total = { month: string; usd: number; replies: number };
-let local: Total | null = null; // a local dev copy with no storage key counts in memory
-/** The newest total this running copy knows, on top of what the pass says. */
-let known: Total | null = null;
-
-const db = (): SupabaseClient | null => (process.env.SUPABASE_SERVICE_ROLE_KEY ? createServiceClient() : null);
-
-async function readTotal(): Promise<Total> {
-  const month = monthOf(Date.now()), none = { month, usd: 0, replies: 0 };
-  const sb = db();
-  if (!sb) {
-    if (!offlineDevPlayEnabled()) throw new Error("no storage key");
-    return local?.month === month ? local : none;
-  }
-  const { data, error } = await sb.from("team_bot_posts").select("meta").eq("bot", TALK.tallyBot).order("id", { ascending: false }).limit(1);
-  if (error) throw new Error(error.message);
-  const m = data?.[0]?.meta as Partial<Total> | undefined;
-  return m?.month === month ? { month, usd: Number(m.usd) || 0, replies: Number(m.replies) || 0 } : none;
-}
-
-async function addToTotal(usd: number): Promise<void> {
-  const t = await readTotal();
-  const next = { month: t.month, usd: Math.round((t.usd + usd) * 1e6) / 1e6, replies: t.replies + 1 };
-  known = next;
-  const sb = db();
-  if (!sb) { local = next; return; }
-  const { data, error } = await sb.from("team_bot_posts").insert({
-    bot: TALK.tallyBot, channel: CLAUDE_BOT.settingsChannel, title: `Live share talk ${next.month}`, body: "", url: null, everyone: false, meta: { kind: "tally", ...next },
-  }).select("id").single();
-  if (error) throw new Error(error.message);
-  await sb.from("team_bot_posts").delete().eq("bot", TALK.tallyBot).lt("id", (data as { id: number }).id);
-}
 
 export async function GET() {
-  const no = await denied();
-  if (no) return no;
-  const on = !!keyFor("claude").key;
-  const t = await readTotal().catch(() => null);
-  return NextResponse.json({
-    on, spent: t ? `${pounds(gbp(t.usd))} of ${pounds(TALK.capGbp)} this month` : null,
-    pass: makePass(monthOf(Date.now()), t ? t.usd : null), passMs: PASS_MS,
-  }, { headers: { "cache-control": "no-store" } });
+  return (await denied()) ?? passAnswer();
 }
 
 export async function POST(req: NextRequest) {
@@ -109,14 +52,8 @@ export async function POST(req: NextRequest) {
   const timesRaw = json("times");
   const times = (Array.isArray(timesRaw) ? timesRaw.map((x) => Math.max(0, Number(x) || 0)) : []).slice(-pictures.length);
 
-  // The limit is checked before every call: from the pass (at most four minutes old, plus what this copy
-  // has added since), or read now. If it can't be read, no call is made.
-  let usd = pass?.usd ?? null;
-  if (usd == null || pass?.month !== monthOf(Date.now())) {
-    try { usd = (await readTotal()).usd; } catch { return bad("Couldn't check this month's limit, so I didn't ask. Try again.", 503); }
-  }
-  if (known?.month === monthOf(Date.now())) usd = Math.max(usd, known.usd);
-  if (gbp(usd) >= TALK.capGbp) return bad(`This month's talk back limit is reached (${pounds(TALK.capGbp)}). It starts again on the 1st.`, 429);
+  const over = await overLimit(pass);
+  if (over) return over;
 
   const images = await Promise.all(pictures.map(async (p) => ({
     type: "image" as const, source: { type: "base64" as const, media_type: p.type === "image/webp" ? "image/webp" as const : "image/jpeg" as const, data: Buffer.from(await p.arrayBuffer()).toString("base64") },

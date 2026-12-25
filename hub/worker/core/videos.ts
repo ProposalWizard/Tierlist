@@ -1,11 +1,12 @@
 /** Videos: the plan. One row per video from idea to posted. */
 import { sayChange, type Changed, type Facts } from "../../shared/changes";
 import { FIRST_CHOICES, KINDS, KIND_NAMES, STAGES, STAGE_NAMES, stageIndex, type ChoiceList, type Kind, type Stage } from "../../shared/lists";
+import { tidyEnd } from "../../shared/page";
 import type * as T from "../../shared/types";
 import { action, has, needle, newId, oops, query, z, zClock, zDay, zId, zMaybe, zText, zWords, type Ctx } from "./kit";
 import { postViews, versionViews, videoCards } from "./views";
 import { refit } from "./words";
-import { niceWhen } from "../../shared/time";
+import { midWhen } from "../../shared/time";
 
 export const zKind = z.enum(KINDS), zStage = z.enum(STAGES);
 const pad = (n: number) => String(n).padStart(3, "0");
@@ -24,12 +25,12 @@ export function findVideo(c: Ctx, x: string): T.Video {
 }
 export const nextNum = (c: Ctx, kind: Kind) => c.count("SELECT coalesce(max(num),0)+1 n FROM videos WHERE kind=?", kind);
 
-/** A new word in a list (a new series, a new hook) is added to the list, so it can be picked next time. */
-export function useChoice(c: Ctx, kind: ChoiceList, value: string | null | undefined): string | null {
+/** A new word in a list (a new series, a new hook) is added to the list, so it can be picked next time. `own`: somebody put it on the list by hand, so it stays there when nothing uses it. */
+export function useChoice(c: Ctx, kind: ChoiceList, value: string | null | undefined, own = false): string | null {
   if (!value) return null;
-  const was = c.db.all<{ value: string }>("SELECT value FROM lists WHERE kind=? AND lower(value)=lower(?)", kind, value)[0];
-  if (was) return was.value;
-  c.db.run("INSERT INTO lists (kind,value,sort) VALUES (?,?,0)", kind, value); c.touch("settings");
+  const was = c.db.all<{ value: string; auto: number }>("SELECT value, auto FROM lists WHERE kind=? AND lower(value)=lower(?)", kind, value)[0];
+  if (was) { if (own && was.auto) c.db.run("UPDATE lists SET auto=0 WHERE kind=? AND value=?", kind, was.value); return was.value; }
+  c.db.run("INSERT INTO lists (kind,value,sort,auto) VALUES (?,?,0,?)", kind, value, own ? 0 : 1); c.touch("settings");
   return value;
 }
 export function setStage(c: Ctx, v: T.Video, stage: Stage, quiet = false) {
@@ -61,7 +62,7 @@ const ownsDay = (c: Ctx, videoId: string) => c.t.posts.first("videoId=? AND stat
 const movesDay = (c: Ctx, p: T.Post, a: { planDate?: string | null; planTime?: string | null }) => (a.planDate !== undefined && a.planDate !== c.day(p.at!)) || (a.planTime !== undefined && a.planTime !== c.clock(p.at!));
 function keepDay(c: Ctx, v: T.Video, a: { planDate?: string | null; planTime?: string | null }) {
   const p = a.planDate === undefined && a.planTime === undefined ? null : ownsDay(c, v.id); if (!p || !movesDay(c, p, a)) return;
-  throw oops("no", `${label(v)} has a post ${p.state === "draft" ? "waiting for a yes" : "booked"} for ${niceWhen(p.at!, c.tz, c.now).replace(/^(To|Yes)/, (x) => x.toLowerCase())}. Move that post instead.`);
+  throw oops("no", `${label(v)} has a post ${p.state === "draft" ? "waiting for a yes" : "booked"} for ${midWhen(p.at!, c.tz, c.now)}. Move that post instead.`);
 }
 
 export const card = (c: Ctx, id: string) => videoCards(c, [c.t.videos.get(id)!])[0]!;
@@ -95,10 +96,10 @@ export const videoRules = {
       id: newId("v"), kind, num, code: pad(num), title: a.title, stage: a.stage ?? (a.script?.trim() ? "script" : "idea"), who: a.who ? c.person(a.who) : a.who === null ? null : (c.t.people.get(c.who.personId)?.id ?? null),
       hook: useChoice(c, "hook", a.hook ?? swipe?.hook), series: useChoice(c, "series", a.series), audience: useChoice(c, "audience", a.audience), note: a.note ?? null,
       planDate: a.planDate ?? null, planTime: a.planTime ?? null, planAccounts: a.planAccounts ?? null, words: a.words ?? null, approvedVersionId: null, latestVersionId: null, coverId: null, swipeId: swipe?.id ?? null,
-      by: c.who.personId, via: c.who.via, at: c.now, changedAt: c.now, stageAt: c.now, archivedAt: null,
+      by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now, changedAt: c.now, stageAt: c.now, archivedAt: null,
     });
     if (swipe) c.db.run("INSERT OR IGNORE INTO videoSwipes (videoId,swipeId,at) VALUES (?,?,?)", v.id, swipe.id, c.now);
-    if (a.script?.trim()) c.t.docs.insert({ id: newId("d"), videoId: v.id, kind: "script", title: "Script", body: a.script, rev: 1, by: c.who.personId, via: c.who.via, at: c.now, changedBy: c.who.personId, changedVia: c.who.via, changedAt: c.now, archivedAt: null });
+    if (a.script?.trim()) c.t.docs.insert({ id: newId("d"), videoId: v.id, kind: "script", title: "Script", body: tidyEnd(a.script), rev: 1, by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now, changedBy: c.who.personId, changedVia: c.who.via, changedLabel: c.who.label, changedAt: c.now, archivedAt: null });
     c.event("video_made", { videoId: v.id, text: label(v) }); c.touch("videos", "swipes");
     return card(c, v.id);
   }),
@@ -162,7 +163,7 @@ export const videoRules = {
     c.touch("videos", "swipes"); return { ok: true };
   }),
 
-  "videos.list": query(["videos", "files", "notes", "posts", "results"], z.object({ archived: z.boolean().optional(), kind: zKind.optional(), stage: zStage.optional(), who: z.string().max(60).optional(), q: z.string().max(200).optional(), from: zDay.optional(), to: zDay.optional(), limit: z.number().int().min(1).max(2000).optional() }).strict(), (c, a) => {
+  "videos.list": query(["videos", "files", "notes", "posts", "results", "numbers"], z.object({ archived: z.boolean().optional(), kind: zKind.optional(), stage: zStage.optional(), who: z.string().max(60).optional(), q: z.string().max(200).optional(), from: zDay.optional(), to: zDay.optional(), limit: z.number().int().min(1).max(2000).optional() }).strict(), (c, a) => {
     const w: string[] = [a.archived ? "archivedAt IS NOT NULL" : "archivedAt IS NULL"], v: (string | number)[] = [];
     if (a.kind) { w.push("kind=?"); v.push(a.kind); }
     if (a.stage) { w.push("stage=?"); v.push(a.stage); }
@@ -188,13 +189,13 @@ export const videoRules = {
     const row = (r: Raw, x: Pick<NotebookRow, "type" | "start" | "things" | "via">): NotebookRow => ({ id: r.id, title: r.title, ...x, video: r.videoId ? { id: r.videoId, code: r.code ?? "", title: r.vtitle ?? "" } : null, by: r.by, label: r.label, at: r.at });
     const docs = c.db.all<Raw & { kind: "page" | "script"; body: string; via: T.Via }>(`SELECT t.id, t.kind, t.title, substr(t.body,1,900) body, t.changedBy "by", t.changedVia via, t.changedLabel label, t.changedAt at, t.videoId, v.code, v.title vtitle FROM docs t LEFT JOIN videos v ON v.id=t.videoId WHERE ${own} AND ${kept}${q ? ` AND ${has("t.title", "t.body", "v.title")}` : ""} ORDER BY t.changedAt DESC LIMIT 400`, ...(q ? [q, q, q] : [])).map((r) => row(r, { type: r.kind, start: firstWords(r.body), things: 0, via: r.via }));
     // Every thing on these whiteboards is read once: how many there are, their words in reading order, and who changed one last.
-    const things = `SELECT boardId, sum(gone IS NULL) things, max(changedAt) last, "by", group_concat(w, ' · ') words FROM (SELECT i.boardId, i.goneAt gone, i.changedAt, i.by, CASE WHEN i.goneAt IS NULL AND i.kind<>'arrow' THEN substr(coalesce(json_extract(i.data,'$.text'), json_extract(i.data,'$.title')),1,400) END w FROM boardItems i JOIN boards t ON t.id=i.boardId LEFT JOIN videos v ON v.id=t.videoId WHERE ${own} ORDER BY i.boardId, round(i.y/120), i.x) GROUP BY boardId`;
+    const things = `SELECT boardId, sum(gone IS NULL) things, max(changedAt) last, "by", group_concat(w, ' · ') words FROM (SELECT i.boardId, i.goneAt gone, i.changedAt, i.by, CASE WHEN i.goneAt IS NULL AND i.kind<>'arrow' THEN substr(coalesce(nullif(trim(json_extract(i.data,'$.text')),''), nullif(trim(json_extract(i.data,'$.title')),'')),1,400) END w FROM boardItems i JOIN boards t ON t.id=i.boardId LEFT JOIN videos v ON v.id=t.videoId WHERE ${own} ORDER BY i.boardId, round(i.y/120), i.x) GROUP BY boardId`;
     const boards = c.db.all<Raw & { things: number; words: string | null }>(`SELECT t.id, t.title, t.changedAt at, coalesce(n."by", t.by) "by", NULL label, t.videoId, v.code, v.title vtitle, coalesce(n.things,0) things, n.words FROM boards t LEFT JOIN videos v ON v.id=t.videoId LEFT JOIN (${things}) n ON n.boardId=t.id WHERE ${own}${q ? ` AND ${has("t.title", "n.words", "v.title")}` : ""} ORDER BY t.changedAt DESC LIMIT 400`, ...(q ? [q, q, q] : [])).map((r) => row(r, { type: "board", start: (r.words ?? "").replace(/\s+/g, " ").trim().slice(0, 180), things: r.things, via: "site" }));
     const both = (d: string, b: string) => c.count(`SELECT (SELECT count(*) FROM docs t LEFT JOIN videos v ON v.id=t.videoId WHERE ${d}) + (SELECT count(*) FROM boards t LEFT JOIN videos v ON v.id=t.videoId WHERE ${b}) n`), used = "t.archivedAt IS NULL AND t.videoId IS NOT NULL AND v.archivedAt IS NULL", gone = "t.archivedAt IS NOT NULL AND t.videoId IS NULL";
     return { rows: [...docs, ...boards].sort((x, y) => y.at - x.at), inside: both(`${used} AND ${kept}`, used), gone: both(gone, gone) };
   }),
 
-  "video.get": query(["videos", "files", "notes", "posts", "docs", "boards", "swipes", "results", "events"], z.object({ id: zId }).strict(), (c, a) => {
+  "video.get": query(["videos", "files", "notes", "posts", "docs", "boards", "swipes", "results", "numbers", "events"], z.object({ id: zId }).strict(), (c, a) => {
     const v = findVideo(c, a.id);
     return {
       video: card(c, v.id), versions: versionViews(c, c.t.versions.where("videoId=? ORDER BY n DESC", v.id)),

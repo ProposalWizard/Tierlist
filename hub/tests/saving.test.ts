@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { read, write } from "../shared/markdown";
 import { mergeText } from "../web/src/screens/script/changes";
 import { Saver, type Draft, type Saved, type SaveState } from "../web/src/screens/script/saving";
-import { dice } from "./dice";
+import { Keeper } from "../web/src/screens/script/keeper";
+import { schemaOf } from "../web/src/screens/script/schema";
+import { dice, SEEN } from "./dice";
 
 /** A hub with one page in it, and people's screens looking at it. */
 function hub(body: string | null) {
@@ -51,6 +53,27 @@ describe("one person writing", () => {
   it("says why the hub said no, and keeps the words", async () => { const { h, screen } = hub("One"), s = screen("harry"); h.no = "Too long."; s.type("Two"); await pass(1500); expect(s.saver.state).toEqual({ is: "stopped", why: "Too long." }); expect(s.drawer.d!.body).toBe("Two"); h.no = null; s.type("Twa"); await pass(1500); expect(h.page!.body).toBe("Twa"); });
   it("makes the copy first when the tab closes", async () => { const { h, screen } = hub("One"), s = screen("harry"); h.slow = 50; s.type("Two"); void s.saver.save({ closing: true }); expect(s.drawer.d!.body).toBe("Two"); await pass(100); expect(h.page!.body).toBe("Two"); expect(s.drawer.d).toBeNull(); });
   it("starts a script that did not exist", async () => { const { h, screen } = hub(null), s = screen("harry"); s.type("Hook"); await pass(1100); expect(h.page).toMatchObject({ rev: 1, body: "Hook" }); expect(s.saver.id).toBe("d1"); });
+});
+
+describe("only looking at a page", () => {
+  // What is on the screen here is the text as this editor would write it, which is often not letter for letter what was saved.
+  it.each(SEEN)("never saves it: %s", async (_, body) => {
+    const { h, screen } = hub(body), s = screen("harry"), rough = write(read(body)); s.text = rough; expect(s.saver.open()).toBeNull(); expect(s.saver.dirty).toBe(false);
+    await s.saver.save(); await s.saver.save({ closing: true }); s.saver.online(); await pass(60_000); await s.saver.leave(); expect(s.saver.hand()).toBeNull(); await pass(60_000);
+    expect(h.asked).toBe(0); expect(h.page).toMatchObject({ body, rev: 1, changedBy: "mikey" }); expect(s.said).toEqual([]); expect(s.drawer.d).toBeNull();
+    // Somebody else's change comes in: it is shown, and that is all.
+    const b = screen("harry"); b.text = rough; h.page = { ...h.page!, rev: 2, body: `Quite another thing.\n\n${body}` }; b.saver.arrived({ ...h.page }); await b.saver.save({ closing: true }); await b.saver.leave(); await pass(60_000); expect(b.text).toBe(h.page.body); expect(h.asked).toBe(0); expect(h.page.rev).toBe(2);
+  });
+  it("gives a page nobody touched back letter for letter, also after a word was typed and taken out again", () => {
+    const schema = schemaOf(); for (const [name, body] of [...SEEN, ...Array.from({ length: 300 }, (_, i) => [`random ${i}`, `${dice(i).text()}\n \n`] as const)]) {
+      const k = new Keeper(schema), doc = k.open(body); expect(k.text(doc), name).toBe(body); const line = schema.nodes.paragraph!, more = doc.copy(doc.content.addToEnd(line.create(null, schema.text("More")))), back = schema.nodeFromJSON(doc.toJSON()) as typeof doc;
+      expect(k.text(more), name).toMatch(/More$/); expect(k.text(back), name).toBe(body); expect(k.text(back.copy(back.content.addToEnd(line.create()).addToEnd(line.create()))), name).toBe(body); // the editor likes an empty line at the end
+    }
+  });
+  it("still saves the first real letter, and only once", async () => {
+    const { h, screen } = hub("Hello there.\n"), s = screen("harry"); s.text = "Hello there."; s.type("Hello there. Hi"); await pass(1100); expect(h.page).toMatchObject({ body: "Hello there. Hi", rev: 2 }); await s.saver.save({ closing: true }); await s.saver.leave(); await pass(5000); expect(h.asked).toBe(1);
+    const t = screen("harry"); t.type("Hello there. Hi\n\n"); await pass(3000); expect(h.asked).toBe(1); expect(t.saver.state.is).toBe("saved"); // an empty line at the end is nothing to save
+  });
 });
 
 describe("words that never reached the hub", () => {

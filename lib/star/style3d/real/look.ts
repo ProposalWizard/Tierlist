@@ -102,6 +102,8 @@ export interface RealLookOptions {
   arena?: boolean;
   lines?: boolean;
   colours?: ArenaColours;
+  /** The near goal stays its own object, so it can change size (play3d/tricks.ts). */
+  looseGoal?: boolean;
   /** play3d's ball group, to dress. */
   ball?: any;
   /**
@@ -327,7 +329,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
     const an = Math.min(tier === "low" && !o.sharp ? 4 : 8, renderer.capabilities?.getMaxAnisotropy?.() ?? 4);
     for (const t of [maps.col, maps.nrm, maps.orh, crowdTex, ledTex]) if (t && t.anisotropy < an) { t.anisotropy = an; t.needsUpdate = true; }
   }
-  const arena: Arena | null = withArena ? buildArena(T, tier, { crowd: crowdTex, led: ledTex }, { colours: o.colours, merge: (bgu as any)?.mergeGeometries, play: o.play }) : null;
+  const arena: Arena | null = withArena ? buildArena(T, tier, { crowd: crowdTex, led: ledTex }, { colours: o.colours, looseGoal: o.looseGoal, merge: (bgu as any)?.mergeGeometries, play: o.play }) : null;
   if (arena) root.add(arena.group);
   if (arena && o.vivid) arena.setVivid?.(true);
   // the crowd keeps a neutral, lifted shade under the baked light (lib/star/look/bakedLight.ts)
