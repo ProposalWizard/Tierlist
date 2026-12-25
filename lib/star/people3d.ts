@@ -515,13 +515,16 @@ function patchBody(mat: THREE.MeshStandardMaterial, u: Record<string, { value: u
  *  same few pixels in a close-up as in a medium shot (a fixed 3.5 mm was a
  *  thick black band round every finger in the hand close-ups, and poked out
  *  between them as shards). Further than `near`, exactly as without it. */
-function outlineMaterial(T: Three, width: number, near?: number, thin?: { chinY: number; handX: number; k: number }): THREE.MeshBasicMaterial {
+function outlineMaterial(T: Three, width: number, near?: number, thin?: { chinY: number; handX: number; k: number }, nose?: [number, number]): THREE.MeshBasicMaterial {
   const m = new T.MeshBasicMaterial({ color: 0x15171c, side: T.BackSide });
   // Style A: the ink thinner on the face and the hands (rest-pose position: above the chin, out past the wrists)
   const W = thin
     ? `(${width.toFixed(4)} * mix(1.0, ${thin.k.toFixed(3)}, max(step(${thin.chinY.toFixed(3)}, position.y), step(${thin.handX.toFixed(3)}, abs(position.x)))))`
     : width.toFixed(4);
-  const key = thin ? `-thin${thin.chinY.toFixed(3)}-${thin.handX.toFixed(3)}-${thin.k.toFixed(2)}` : "";
+  const key = (thin ? `-thin${thin.chinY.toFixed(3)}-${thin.handX.toFixed(3)}-${thin.k.toFixed(2)}` : "") + (nose ? `-nose${nose[0].toFixed(3)}` : "");
+  // `nose` (its lowest and highest point, rest pose): the line set back behind the cheek there, so a head turned
+  // away close to the camera has no short black tick beside the nose
+  const back = nose ? ` + 0.05 * step(abs(position.x), 0.034) * step(${nose[0].toFixed(3)}, position.y) * step(position.y, ${nose[1].toFixed(3)})` : "";
   if (near) {
     m.onBeforeCompile = (sh) => {
       sh.vertexShader = sh.vertexShader.replace(
@@ -534,7 +537,7 @@ vec3 p3n = normalize(transformedNormal);
 p3n = -p3n;
 #endif
 mvPosition.xyz += p3n * ${W} * p3k;
-mvPosition.z -= 0.015 * p3k;
+mvPosition.z -= 0.015 * p3k${back};
 gl_Position = projectionMatrix * mvPosition;`,
       );
     };
@@ -596,6 +599,8 @@ export interface MakePersonOptions {
   outlineNear?: number;
   /** The outline this many SCREEN pixels thick at any distance (setPeople3dOutlineRes keeps the size). Overrides `outline`'s metres. */
   outlinePx?: number;
+  /** With `outlineNear`: no ink line beside the nose (a scene that holds on a turned head close up). Unset: as before. */
+  noseInkOff?: boolean;
   /** The human body only: who to build (height, build, hair, outfit …). Unset: by the file name asked for. */
   human?: HumanSpec;
   /** Style A: who this is (a stable id seeds his body), or `you` for your player (your chosen body). */
@@ -755,7 +760,7 @@ export function makePerson3d(
   // Style A's ink line is a little bolder (the look test's 7 mm against the old 4.5).
   const tlk = toon ? { ...TOON_LOOK_DEFAULT, ...meta.look, ...(prop && prop.id !== "a" ? { head: prop.head } : {}), ...opts.toonLook } : null;
   const thin = tlk && tlk.outlineThin < 1 ? { chinY: meta.face.chinY - 0.03, handX: Math.abs(meta.joints.LeftHand?.[0] ?? 0.4) - 0.01, k: tlk.outlineThin } : undefined;
-  const outline = new T.SkinnedMesh(body.geometry, opts.outlinePx ? outlinePxMaterial(T, opts.outlinePx) : outlineMaterial(T, (opts.outline ?? 0.0045) * (toon ? 1.3 : 1), opts.outlineNear, thin));
+  const outline = new T.SkinnedMesh(body.geometry, opts.outlinePx ? outlinePxMaterial(T, opts.outlinePx) : outlineMaterial(T, (opts.outline ?? 0.0045) * (toon ? 1.3 : 1), opts.outlineNear, thin, opts.noseInkOff && toon ? [meta.face.chinY + 0.45 * (meta.face.eyeY - meta.face.chinY), meta.face.browY] : undefined));
   outline.name = "Outline";
   outline.frustumCulled = false;
   outline.visible = !!opts.outlinePx || (opts.outline ?? 0.0045) > 0;

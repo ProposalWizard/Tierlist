@@ -215,28 +215,29 @@ export function buildCornerSet(T: any, kit: StyleKit, tier: Quality3d, o: SetOpt
 
   /** Under the roof near the flag: a beam every 4.5 m from the back wall to the front edge, and rails along it. One draw. */
   const roofSteel = (path: ReturnType<typeof bowlPath>, d: ReturnType<typeof bowlDims>) => {
-    const pos: number[] = [], idx: number[] = [], REACH = 62, y1 = d.roofY + 0.06;
-    const quad = (a: number[], b: number[], c: number[], e: number[]) => { const i = pos.length / 3; pos.push(...a, ...b, ...c, ...e); idx.push(i, i + 1, i + 2, i, i + 2, i + 3); };
+    const pos: number[] = [], tone: number[] = [], idx: number[] = [], REACH = 62, y1 = d.roofY + 0.06;
+    // a steel's thin sides a shade under its face: it reads as a beam, not a stripe
+    const quad = (a: number[], b: number[], c: number[], e: number[], k = 1) => { const i = pos.length / 3; pos.push(...a, ...b, ...c, ...e); for (let q = 0; q < 12; q++) tone.push(k); idx.push(i, i + 1, i + 2, i, i + 2, i + 3); };
     const from = d.roofFront + 0.42, to = d.backOut - 0.05, w = 0.13, h = 0.36;
     for (const p of along(path, from, 4.5, 1)) {
       if (Math.hypot(p.x, p.z) > REACH) continue;
       const tx = -p.nz * w, tz = p.nx * w, ex = p.x + p.nx * (to - from), ez = p.z + p.nz * (to - from), y0 = y1 - h;
       quad([p.x - tx, y0, p.z - tz], [p.x + tx, y0, p.z + tz], [ex + tx, y0, ez + tz], [ex - tx, y0, ez - tz]);
-      for (const s of [-1, 1]) quad([p.x + s * tx, y0, p.z + s * tz], [p.x + s * tx, y1, p.z + s * tz], [ex + s * tx, y1, ez + s * tz], [ex + s * tx, y0, ez + s * tz]);
+      for (const s of [-1, 1]) quad([p.x + s * tx, y0, p.z + s * tz], [p.x + s * tx, y1, p.z + s * tz], [ex + s * tx, y1, ez + s * tz], [ex + s * tx, y0, ez + s * tz], 0.68);
     }
     for (let out = from + 1.5; out < to; out += 2.1) {
       const a = offsetPath(path, out), b = offsetPath(path, out + 0.12);
       for (let i = 0; i < a.length - 1; i++) {
         if (Math.hypot(a[i].x, a[i].z) > REACH) continue;
         quad([a[i].x, y1 - 0.15, a[i].z], [b[i].x, y1 - 0.15, b[i].z], [b[i + 1].x, y1 - 0.15, b[i + 1].z], [a[i + 1].x, y1 - 0.15, a[i + 1].z]);
-        quad([a[i].x, y1 - 0.15, a[i].z], [a[i].x, y1, a[i].z], [a[i + 1].x, y1, a[i + 1].z], [a[i + 1].x, y1 - 0.15, a[i + 1].z]);
+        quad([a[i].x, y1 - 0.15, a[i].z], [a[i].x, y1, a[i].z], [a[i + 1].x, y1, a[i + 1].z], [a[i + 1].x, y1 - 0.15, a[i + 1].z], 0.68);
       }
     }
     const g = keep(new T.BufferGeometry());
-    g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-    const c = night ? "#2a2c31" : golden ? "#8a7a66" : "#8d96a1";
-    // pushed back a hair: a beam seen dead along its side would print a line through the roof's front edge
-    const m = new T.Mesh(g, keep(new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: night ? 0.3 : 0.5, roughness: 0.7, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })));
+    g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new T.Float32BufferAttribute(tone, 3)); g.setIndex(idx); g.computeBoundingSphere();
+    // its own flat colour, no light on it: a lamp on the thin side of a beam drew a pale line that flickered as the
+    // camera moved. Pushed back a hair: a beam seen dead along its side would print a line through the roof's front edge
+    const m = new T.Mesh(g, keep(new T.MeshBasicMaterial({ color: night ? "#1b1d22" : golden ? "#8a7a66" : "#87919c", vertexColors: true, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })));
     m.userData.cameraPass = true; G.add(m);
   };
 

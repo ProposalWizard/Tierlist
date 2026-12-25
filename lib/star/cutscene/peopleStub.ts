@@ -12,7 +12,7 @@
  * face moves (style3d/toon/face.ts): blinks, eyes that look where he looks and
  * wander a little, the expression of the beat, lips that move as he speaks.
  */
-import { dressCloth, type ClothKind } from "../style3d/toon/clothes";
+import { dressCloth, layBackPrint, type ClothKind } from "../style3d/toon/clothes";
 import { groundSpeedOf } from "../three3d/stride";
 import type * as THREE from "three";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -83,6 +83,8 @@ export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
   // this scene's own clip files (a whole-body performance made for it), fitted to every body's own joints
   let ownP: Promise<GLTF[]> | null = null;
   const own = () => (ownP ??= Promise.all((init.clipFiles ?? []).map((f) => loadClipFile(loader as never, f))));
+  // a scene made for a performance holds on him close up, his arms right up: finer clothes and ink (default off)
+  const show = !!init.clipFiles?.length;
   const made: StubActor[] = [];
   return {
     async create(spec) {
@@ -128,7 +130,7 @@ export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
       const model = await loadPeople3d(loader, L ? "player" : body, init.body, L ? [L.head] : toonHeadsFor([{ who: spec.id, you: (spec.role === "you" || spec.id === "you"), suit: out === "suit" }]));
       const preset = !!L && !!(model as { toonBodies?: unknown }).toonBodies;
       const p = makePerson3d(T, init.SkeletonUtils, model, a, {
-        outline: spec.outline, castShadow: spec.castShadow, outlineNear: 2.5,
+        outline: spec.outline, castShadow: spec.castShadow, outlineNear: 2.5, noseInkOff: show,
         who: spec.id, you: (spec.role === "you" || spec.id === "you"), suit: out === "suit",
         ...(preset ? { toonHead: L!.head, toonBody: L!.build } : {}),
       });
@@ -141,14 +143,17 @@ export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
       const kind = clothKindFor(spec, out);
       if (preset && p.toonHead === L!.head) {
         dressPreset(T, p, spec, L!);
-        if (kind) dressCloth(T, p, kind, spec.id, { back: shirtBack(T, p, spec) });
+        if (kind) dressCloth(T, p, kind, spec.id, { back: shirtBack(T, p, spec), armsUp: show });
         applyToonFaceId(T, p, L!.faceId, { detail: spec.look.detail ?? 1 });
         if (L!.hairMesh) hair = await wearToonHair(T, loader, p, L!.hairMesh, { outline: spec.outline ? 0.0045 : 0, castShadow: spec.castShadow }).catch(() => null);
-      } else { dress(T, p, spec); if (kind) dressCloth(T, p, kind, spec.id, { back: shirtBack(T, p, spec) }); }
+      } else { dress(T, p, spec); if (kind) dressCloth(T, p, kind, spec.id, { back: shirtBack(T, p, spec), armsUp: show }); }
       const actor = new StubActor(T, spec.id, p);
       // the face that moves (a Style A head with measured spots; anything else stays as painted)
       actor.face = addToonFace(T, p);
       actor.hair = hair;
+      // his name and number lie flat as he runs into his own performance (a clip named "<scene>:<him>"), not in the rest pose
+      const his = spec.look.back ? actor.clips().find((n) => n.endsWith(`:${spec.id}`)) : undefined;
+      if (his) layBackPrint(T, p, 9, (k) => actor.poseClips([[his, k * 0.15, 1]]));
       made.push(actor);
       return actor;
     },
