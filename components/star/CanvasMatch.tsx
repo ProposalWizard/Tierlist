@@ -11450,7 +11450,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       {!bare && (
       <div data-match-plate className="mb-2 rounded-lg overflow-hidden border border-emerald-800/70 bg-gradient-to-r from-gray-950 via-gray-900 to-gray-950 shadow-lg">
         <div className="flex items-stretch">
-          <div className="min-w-0 px-2.5 max-[429px]:px-1.5 flex items-center border-r border-white/5 whitespace-normal text-[11px] max-[429px]:text-[10px] leading-tight font-black uppercase tracking-[0.08em] text-emerald-300/90">
+          <div className="min-w-0 px-2.5 max-[429px]:px-1.5 flex items-center border-r border-white/5 whitespace-normal text-[11px] max-[429px]:text-[10px] leading-tight font-black uppercase tracking-normal text-emerald-300/90">
             {matchMode && career ? (farewell ? "Farewell" : realGoal?.badge ?? competitionAbbrev(fixture!, divisionOf(career))) : "Match Lab"}
           </div>
           <div data-match-stats className="flex-auto shrink-0 flex divide-x divide-white/5">
