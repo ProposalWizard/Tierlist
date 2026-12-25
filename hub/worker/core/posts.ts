@@ -8,7 +8,7 @@ import { stops } from "../../shared/checks";
 import { alike, cantSet, fullOptions, TOO_LATE, usualOf } from "../../shared/post";
 import type * as T from "../../shared/types";
 import { clean, type Words } from "../../shared/words";
-import { niceWhen } from "../../shared/time";
+import { midWhen, niceWhen } from "../../shared/time";
 import { idFromLink } from "../../shared/link";
 import { approveVersion } from "./files";
 import { action, HUB, newId, oops, query, z, zClock, zDay, zId, zMaybe, zMoment, zText, zUrl, zWords, type Ctx } from "./kit";
@@ -178,7 +178,7 @@ export function sameAsLogged(c: Ctx, row: T.Published): T.Published {
 /** The link of a post that was logged without one, so its numbers can be read from now on. */
 export function giveLink(c: Ctx, p: T.Published, link: string): T.Published {
   const ext = idFromLink(link), was = c.t.published.first("accountId=? AND id<>? AND (link=? OR externalId=?)", p.accountId, p.id, link, ext ?? "-");
-  if (was) { if ((was.videoId && was.videoId !== p.videoId) || Math.abs(was.at - p.at) >= SAME) throw oops("clash", `That link belongs to another post: "${was.title}", ${niceWhen(was.at, c.tz, c.now)}.`); return becomeOne(c, c.t.published.patch(was.id, { link: was.link ?? link, externalId: was.externalId ?? ext }), p); }
+  if (was) { if ((was.videoId && was.videoId !== p.videoId) || Math.abs(was.at - p.at) >= SAME) throw oops("clash", `That link belongs to another post: "${was.title}", ${midWhen(was.at, c.tz, c.now)}.`); return becomeOne(c, c.t.published.patch(was.id, { link: was.link ?? link, externalId: was.externalId ?? ext }), p); }
   if (p.targetId) c.t.targets.patch(p.targetId, { link, ...(ext ? { externalId: ext } : {}) }); c.touch("posts", "results"); return c.t.published.patch(p.id, { link, ...(ext ? { externalId: ext } : {}) });
 }
 export function targetFailed(c: Ctx, t: T.Target, error: string) {
@@ -278,7 +278,7 @@ export const postRules = {
     const stood = p.state === "draft" || yesStands(c, p); if (p.state === "failed" || p.state === "sending") { for (const t of ts) if (t.state === "failed" || t.state === "hand") freshStart(c, t); c.t.posts.patch(p.id, { state: "approved" }); }
     for (const t of ts) lookAgain(c, t);
     c.db.run("UPDATE posts SET at=? WHERE id=?", at, p.id);
-    c.event("post_moved", { videoId: v.id, postId: p.id, text: `${label(v)} to ${at ? niceWhen(at, c.tz, c.now) : "no time yet"}` });
+    c.event("post_moved", { videoId: v.id, postId: p.id, text: `${label(v)} to ${at ? midWhen(at, c.tz, c.now) : "no time yet"}` });
     if (at != null) c.job("post.missed", p.id, at + 60_000); else c.dropJob("post.missed", p.id);
     if (stood) changed(c, p.id, "the time changed"); else sendBack(c, c.t.posts.patch(p.id, { changedAt: c.now }), "it was changed after the yes"); return view(c, p.id);
   }),
