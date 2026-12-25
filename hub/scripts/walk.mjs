@@ -60,7 +60,7 @@ try {
     await mikey.go(`/video/${id}?tab=post`); const tick = (name) => mikey.g.locator("li[data-acc]", { hasText: name }).getByRole("checkbox").first(); await tick("Practice").waitFor();
     for (const li of await mikey.g.locator("li[data-acc]").all()) { const box = li.getByRole("checkbox").first(), practice = /Practice/.test(await li.innerText()); if ((await box.isChecked()) !== practice) await box.click(); }
     await mikey.g.getByLabel(/^Caption/).first().fill("He guarded an empty goal for 15 minutes. Would you have noticed?"); await mikey.g.getByRole("button", { name: "Now", exact: true }).click(); await mikey.pic("post");
-    await mikey.g.getByRole("button", { name: /^Post to Practice now/ }).click(); await mikey.g.getByText(/^Posted/).first().waitFor({ timeout: 40_000 }); await mikey.pic("posted");
+    await mikey.g.getByRole("button", { name: /^Post to Practice now/ }).click(); await mikey.g.getByText(/^Posted \d/).first().waitFor({ timeout: 40_000 }); await mikey.pic("posted");
   });
   await step("Harry sees it posted: in the calendar and in the results", async () => {
     await harry.go("/calendar"); await harry.g.getByText(title).first().waitFor(); await harry.pic("calendar"); await harry.go("/results"); await harry.g.getByText("Posts out").first().waitFor(); await harry.g.waitForTimeout(1500); await harry.pic("results");
