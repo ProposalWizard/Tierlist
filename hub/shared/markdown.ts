@@ -205,7 +205,7 @@ export interface Part { block: Block; text: string | null; gap: string; /** It w
 /** Lists in lists and quotes in quotes, counted in layers. Nobody means more than this, and it would hold up or break every screen that shows the page, so that part is shown as plain lines. */
 const DEEP = 80, tooDeep = (b: Block[]) => { let n = 0; for (let row = b; row.length; row = row.flatMap((x) => x.content ?? [])) if (++n > DEEP) return true; return false; };
 const plainly = (raw: string): Block[] => [{ type: "paragraph", content: raw.split("\n").flatMap((l, i): Block[] => [...(i ? [{ type: "hardBreak" }] : []), ...(l ? [{ type: "text", text: l }] : [])]) }];
-const orDeep = <T>(f: () => T): T | null => { try { return f(); } catch (e) { if (e instanceof RangeError) return null; throw e; } };
+const orDeep = <T>(f: () => T): T | null => { try { return f(); } catch (e) { if (e instanceof RangeError || (e as Error)?.name === "InternalError") return null; throw e; } }; // InternalError: Firefox's own name for "too deep"
 export function readParts(text: string): Part[] {
   const src = text.replace(/\r\n?/g, "\n"), out: Part[] = [];
   // Too deep for the whole page to be read at once: then piece by piece, so only the odd piece is shown plain.
