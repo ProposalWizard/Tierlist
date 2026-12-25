@@ -47,7 +47,7 @@ import { inTestArea } from "@/lib/star/testArea";
 import { setBallPhysics, realBallOn } from "@/lib/star/ballPhysics";
 import { getTuning } from "@/lib/star/tuningStore";
 import type { FpIdentity } from "@/lib/star/firstPersonDribble";
-import { SKILL_MOVES, flickKind, moveForFlick, type ThumbPoint } from "@/lib/star/skillMoves";
+import { SKILL_MOVES, flickKind, manGoingIn, moveForFlick, sellMen, type GoneIn, type ThumbPoint } from "@/lib/star/skillMoves";
 import {
   PITCH_W, HALF_LEN, CX, GOAL_W,
   SIX_L, SIX_R, SIX_DEPTH, BOX_L, BOX_R, BOX_DEPTH,
@@ -1490,11 +1490,11 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const tdNoteCountRef = useRef(0);
   const [tdReady, setTdReady] = useState(false);
   /** Top-down with a 3D picture of it (lib/star/engineFrame.ts) only: the skill move the last flick showed
-   *  (lib/star/skillMoves.ts: a look, never an odds), the thumb's path that chose it, and when each man went in. */
+   *  (lib/star/skillMoves.ts: a look, never an odds), the thumb's path that chose it, and the men who have gone in. */
   const tdSkillRef = useRef<{ id: string; name: string; dir: 1 | -1; n: number; at: number } | null>(null);
   const tdFlicksRef = useRef(0);
   const tdPathRef = useRef<ThumbPoint[]>([]);
-  const tdLungeRef = useRef<Map<number, number>>(new Map());
+  const tdGoneInRef = useRef<GoneIn>(new Map());
   /** Settings → Look → "Dribble runs 3D", read once per match (switching mid-run would remount it). */
   const flickStartRef = useRef<{ x: number; y: number } | null>(null);
   // Curve boots: a swipe captured in screen pixels (not pitch metres — the
@@ -4447,11 +4447,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         const nowS = performance.now() / 1000, box = canvasBox();
         for (const g of rec.figures) {
           if (g.sid === "you") { g.skill = tdSkillRef.current; continue; }
+          // a man who goes in for it: sold by your flick, or his tackle when he has read you
           const i = /^td(\d+)$/.exec(g.sid), d = i ? td.defenders[+i[1]] : null;
-          if (!i || !d) continue;
-          // the man who has gone in for it: his tackle, from the moment he went
-          if (d.phase !== "committed" && d.phase !== "won") tdLungeRef.current.delete(+i[1]);
-          else { if (!tdLungeRef.current.has(+i[1])) tdLungeRef.current.set(+i[1], nowS); g.act = { kind: "block", start: tdLungeRef.current.get(+i[1])! }; }
+          if (i && d) Object.assign(g, manGoingIn(tdGoneInRef.current, +i[1], d, nowS));
         }
         try {
           tdObs.onFrame({
@@ -4460,6 +4458,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             ball: { ...tdBallAt, z: 0, vx: 0, vy: 0, vz: 0, live: false, inNet: false },
             landing: null, aim: null, ring: null, goalSide: null, goalInView: false, figures: rec.figures,
             keeper: frameHasKeeper(sceneRef.current?.keeper) ? keeperFrame(sc.keeper, kitsRef.current.keeper, fakeFaceFor("keeper"), undefined, false) : null,
+            orders: { pickable: td.mates.map((_, i) => `tdm${i}`), runs: [], relay: null, drag: null }, // a tap on his body is a tap on him
             run: {
               line: { y: td.clearY, x0: td.minX - 8, x1: td.maxX + 8 },
               arrows: td.defenders.flatMap((d): EngineFrameRun["arrows"] => d.phase === "telegraph"
@@ -6593,6 +6592,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         const r = tdRef.current, m = SKILL_MOVES.find((q) => q.id === id);
         if (!r || !m || phaseRef.current !== "tdDribble" || !fpBurst(r, dir)) return false;
         tdSkillRef.current = { id, name: m.name, dir, n: ++tdFlicksRef.current, at: performance.now() };
+        sellMen(tdGoneInRef.current, r.defenders, dir, m.flick ?? "out");
         return true;
       },
     };
@@ -8937,7 +8937,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     tdNoteCountRef.current = 0;
     setTdNote(null);
     tdSkillRef.current = null;
-    tdLungeRef.current.clear();
+    tdGoneInRef.current.clear();
     tdBallRef.current = { x: run.x + 0.3, vx: 0 };
     tdTouchRef.current = null;
     facingRef.current = "up";
@@ -8967,8 +8967,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const showSkill = (dir: 1 | -1, width: number) => {
     if (!frameObsRef.current) return;
     const tech = careerRef.current?.skills.technique ?? skills.technique;
-    const m = moveForFlick(flickKind(tdPathRef.current, dir, width), tech, tdFlicksRef.current++);
+    const kind = flickKind(tdPathRef.current, dir, width), m = moveForFlick(kind, tech, tdFlicksRef.current++);
     tdSkillRef.current = { id: m.id, name: m.name, dir, n: tdFlicksRef.current, at: performance.now() };
+    sellMen(tdGoneInRef.current, tdRef.current?.defenders ?? [], dir, kind);
     tdPathRef.current = [];
   };
 

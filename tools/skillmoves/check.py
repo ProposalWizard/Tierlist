@@ -5,14 +5,15 @@
   inside    no body part inside another (the same volumes and the same limits as tools/motionref/body_overlap.mts;
             the folds skin always makes at a hip, a knee or an armpit are that tool's named exceptions)
   slide     a foot that carries weight stays put on the grass
-  grass     no boot under the grass, none held up over it while it should be standing on it
+  grass     no boot under the grass, none held up over it while it should be standing on it; no other part of him more
+            than 3 cm into it (a hand pressed down, a hip he slides on), and a man who lies down is on it, not over it
   reach     no leg is asked to be longer than it is (that would stretch it or drag the foot)
   turn      no bone turns more than 60 degrees in one frame at 60 a second, and none jumps
 """
 import numpy as np
 from body import BR, qrot, qmul, qinv, qmat
 
-LIMIT = dict(touch=2.0, ball=1.2, slide=2.0, grass=1.6, reach=0.6, turn=60.0)
+LIMIT = dict(touch=2.0, ball=1.2, slide=2.0, grass=1.6, press=3.0, reach=0.6, turn=60.0)
 # tools/motionref/overlap_exceptions.json: folds of skin at a joint, on today's bodies (cm)
 FOLD = {"thigh+torso": 17.2, "thighL+thighR": 10.5, "shin+thigh": 8.3, "torso+upperarm": 20.8, "forearm+hand": 6.3, "forearm+upperarm": 6.3, "foot+shin": 8.3}
 TOL = 0.8                        # cm: deeper than this is an overlap
@@ -318,6 +319,17 @@ def check(clip, loc, hipsT, ball, t, bd=None, match=False, every=2):
         fail.append(f"boot {under:.1f} cm under the grass ({un})")
     if short > LIMIT["reach"]:
         fail.append(f"leg {short:.1f} cm too short for the step ({sh})")
+    # the rest of him: a hand, a knee, a hip on the grass
+    rest = np.where(~np.isin(bd.dom, ["LeftFoot", "LeftToeBase", "RightFoot", "RightToeBase"]))[0]
+    low = np.array([V[rest][:, 1].min() for V in skins]) * 100
+    if -low.min() > LIMIT["press"]:
+        i = int(low.argmin())
+        fail.append(f"{part_of(bd.dom[rest[int(skins[i][rest][:, 1].argmin())]])} {-low.min():.1f} cm under the grass at {t[i]:.2f}")
+    down = P["hips"][:, 1] < 0.24
+    if down.any() and low[down].max() > 2.5:
+        i = np.where(down)[0][int(low[down].argmax())]
+        fail.append(f"he lies {low[i]:.1f} cm over the grass at {t[i]:.2f}")
+    out["low"] = round(float(low.min()), 1)
     # turns
     big, jump, bn = 0.0, 0.0, ""
     jn = ""
