@@ -94,7 +94,7 @@ export class Book {
     if (this.blocked(k1) || this.blocked(k3) || ((this.blocked(k2) || this.blocked(k4)) && !this.knows(login, from))) throw oops("slow", "Too many wrong tries. Wait 15 minutes, then try again.");
     const p = one<{ id: string; hash: string | null }>(this.db, "SELECT id,hash FROM people WHERE login=? AND goneAt IS NULL", login);
     // The same work is done for a name that does not exist, so nobody can tell from the time it takes.
-    const right = passwordRight(a.password.slice(0, 500), p?.hash ?? DUMMY); if (!p?.hash || !right) { this.miss(k1, 8, 15 * MIN); this.miss(k2, 40, 15 * MIN); this.miss(k3, 40, 15 * MIN); if (this.miss(k4, 300, 15 * MIN) === 1) this.sweep(); throw oops("login", "That name and password don't match."); }
+    const right = passwordRight(a.password.slice(0, 500), p?.hash ?? DUMMY); if (!p?.hash || !right) { this.miss(k1, 8, 15 * MIN); this.miss(k2, 40, 15 * MIN); this.miss(k3, 40, 15 * MIN); if (this.miss(k4, 100, 15 * MIN) === 1) this.sweep(); throw oops("login", "That name and password don't match."); }
     this.hit(k1, k2); this.sweep(); this.know(login, from); return this.startSession(p.id, a.device);
   }
   /** The password asked for once more before a change. Wrong ones are counted, like at the door. */
