@@ -1,14 +1,46 @@
 /* The page of one video. */
-.part { margin-top: 20px; }
-@media (max-width: 860px) {
-  /* All four parts can be read at once on the smallest phone: the words alone, a little closer together. */
-  .tabs { gap: 20px; } .tabs svg { display: none; }
-}
+/* Back on the left, what to do next on the right. It stays one line, so nothing under it moves when the words change. */
+.bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: 44px; margin: -8px 0 2px; }
+.bar > :first-child { margin: 8px auto -4px 0; }
+.bar > p { color: var(--dim); font-weight: 500; line-height: 1.25; text-align: right; text-wrap: balance; }
+/* On two lines it reads "Goes out tomorrow, 17:00" and "to 2 accounts". */
+.bar > p > span { display: inline-block; }
 
 /* A title changed where it stands: the words behind it give the box its height, so a long one wraps and is never cut. */
-.title { display: grid; margin-inline: -8px; border-radius: 8px; overflow-wrap: anywhere; text-wrap: wrap; } .title > span { padding: 2px 8px; }
-.title::after { content: attr(data-words) " "; visibility: hidden; white-space: pre-wrap; }
-.title > textarea, .title[data-words]::after { grid-area: 1 / 1; padding: 2px 8px; font: inherit; letter-spacing: inherit; }
+.title { display: grid; margin-inline: -8px; border-radius: 8px; overflow-wrap: anywhere; text-wrap: wrap; }
+.title[data-words]::after { content: attr(data-words) " "; visibility: hidden; white-space: pre-wrap; }
+.title > *, .title[data-words]::after { grid-area: 1 / 1; padding: 2px 8px; font: inherit; letter-spacing: inherit; }
 .title > textarea { width: 100%; resize: none; overflow: hidden; border: 0; border-radius: 8px; background: none; color: inherit; }
 @media (hover: hover) { .title > textarea:hover:not(:focus) { background: var(--soft); } }
 .title > textarea:focus-visible { outline-offset: 0; }
+.title[data-long] { font-size: clamp(22px, 3vw, 28px); line-height: 1.18; }
+/* The number stands where the first line begins. */
+.title > .code { z-index: 1; justify-self: start; padding-right: 0; color: var(--dim); pointer-events: none; }
+.title[data-code]::after, .title[data-code] > textarea, .title[data-code] > .said { text-indent: calc(var(--w, 0px) - 8px + .3em); }
+
+/* Seven fields in one row, each as wide as its words need: stage, person, format, hook, series, audience, date. */
+.facts { display: grid; grid-template-columns: 1.28fr 1.35fr .92fr 1.17fr 1.19fr 1.54fr 1.71fr; gap: 10px 8px; margin: 10px 0 8px; }
+.facts > * { min-width: 0; }
+@media (max-width: 1240px) { .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.facts.read { display: flex; flex-wrap: wrap; gap: 6px 34px; }
+.away { margin: 4px 0 8px; }
+.part { margin-top: 20px; }
+
+/* On a phone: "● Making · Mikey · Mon 28 Dec". */
+.line { display: flex; align-items: center; gap: 6px; max-width: 100%; min-height: 44px; margin: 0 0 2px; font-size: 15px; font-weight: 500; color: var(--dim); }
+.line > span { display: flex; min-width: 0; white-space: nowrap; } .line > span > * { flex: none; } .line > span > :last-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.line i { font-style: normal; } .line i::before { content: "·"; margin: 0 6px; color: var(--dim); } .line .late { color: var(--warn); }
+.line > svg { width: 17px; height: 17px; flex: none; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+
+.past { list-style: none; margin: 0; padding: 0; }
+.past li { padding: 12px 0; border-top: 1px solid var(--line); } .past li:first-child { border-top: 0; padding-top: 0; }
+.past p { font-weight: 500; overflow-wrap: anywhere; } .past p a { display: inline-flex; align-items: center; gap: 3px; margin-left: 9px; } .past p svg { width: 15px; height: 15px; }
+.past blockquote { margin: 4px 0 0; padding-left: 11px; border-left: 3px solid var(--line); overflow-wrap: anywhere; white-space: pre-line; }
+.past small { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 5px; font-size: 14px; color: var(--dim); }
+
+@media (max-width: 860px) {
+  /* All four parts can be read at once on the smallest phone: the words alone, a little closer together. */
+  .tabs { gap: 20px; } .tabs svg { display: none; }
+  .bar > p { font-size: 14px; max-width: 190px; }
+}

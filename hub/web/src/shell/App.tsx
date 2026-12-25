@@ -8,6 +8,7 @@ import { call, HubError, onSignedOut } from "../lib/api";
 import { cache, useQ } from "../lib/hub";
 import { keep, wear } from "../lib/look";
 import { MeProvider, SpaceOnly, SpaceProvider, useMe, type Me, type MySpace } from "../lib/me";
+import { start } from "../lib/start";
 import { setPlace } from "../lib/title";
 import { SignIn, Invite } from "./Doors";
 import { Save } from "./screens";
@@ -19,7 +20,7 @@ export function App() {
   return <QueryClientProvider client={cache}><Boundary of="all"><Switch><Route path="/in/:token">{(p) => <Invite token={p.token} />}</Route><Route><Gate /></Route></Switch></Boundary><SureHost /><Toaster /></QueryClientProvider>;
 }
 function Gate() {
-  const q = useQuery<Me, HubError>({ queryKey: ["me"], queryFn: async () => (await call<Me>("/api/me", undefined, { quiet: true })).value, staleTime: 60_000, retry: (n, e) => e.code !== "login" && n < 2 }), [out, setOut] = useState(false);
+  const q = useQuery<Me, HubError>({ queryKey: ["me"], queryFn: async () => (await call<Me>("/api/me", undefined, { quiet: true })).value, staleTime: 60_000, retry: (n, e) => e.code !== "login" && n < 2 }), [out, setOut] = useState(start.out);
   useEffect(() => onSignedOut(() => setOut(true)), []);
   if (out || q.error?.code === "login") return <SignIn />;
   return <Answer of={q} wait={<main className={css.main}><Wait lines={6} /></main>}>{(me) => <MeProvider me={me}><Inside /></MeProvider>}</Answer>;

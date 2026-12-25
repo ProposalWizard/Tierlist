@@ -100,7 +100,7 @@ function Bulk({ picked, all, edits, away, onAll, onNone }: { picked: VideoCard[]
       <StagePick aria-label="Stage for the ticked ones" value={null} empty="Stage" onValue={(stage) => stage && edits.all(picked, { stage })} />
       <Pick aria-label="Responsible for the ticked ones" value={null} empty="Responsible" options={[...list.map((p) => ({ value: p.id, label: p.name })), { value: NONE, label: "Nobody yet" }]} onValue={(who) => who && edits.all(picked, { who: who === NONE ? null : who })} />
       <Pop label="Date for the ticked ones" button={(p) => <Button icon={CalendarDays} {...p}>Date</Button>}>{(close) => <><Month value={null} onPick={(planDate) => { close(); edits.all(picked, { planDate }); }} /><div className={css.clock}><Button text small onClick={() => { close(); edits.all(picked, { planDate: null, planTime: null }); }}>No date</Button></div></>}</Pop>
-      <Button icon={away ? ArchiveRestore : Archive} onClick={() => { onNone(); edits.away(picked, !away); }}>{away ? "Bring back" : "Put away"}</Button>
+      <Button icon={away ? ArchiveRestore : Archive} onClick={() => { onNone(); void edits.away(picked, !away); }}>{away ? "Bring back" : "Put away"}</Button>
       <IconButton icon={X} label="Untick all of them" onClick={onNone} />
     </div>
   );
@@ -111,7 +111,7 @@ export function menuFor(v: VideoCard, handle: string, edits: Edits, details: (v:
   return [
     { label: "Change details", icon: SquarePen, onPick: () => details(v) },
     { label: "Copy its link", icon: Copy, onPick: () => void copy(`${location.origin}/${handle}/video/${v.id}`, "Link copied.") }, "line",
-    { label: v.archivedAt ? "Bring back" : "Put away", icon: v.archivedAt ? ArchiveRestore : Archive, onPick: () => edits.away([v], !v.archivedAt) },
+    { label: v.archivedAt ? "Bring back" : "Put away", icon: v.archivedAt ? ArchiveRestore : Archive, onPick: () => void edits.away([v], !v.archivedAt) },
   ];
 }
 interface RowProps { r: Row; edit: boolean; edits: Edits; details: (v: VideoCard) => void; moved: boolean }
@@ -122,8 +122,8 @@ const TableRow = memo(function TableRow({ r, on, edit, room, edits, onTick, deta
       {edit && <td><Check checked={on} onChecked={(x) => onTick(v.id, x)} label={`Tick ${v.code} ${v.title}`} className={css.tick} /></td>}
       <td><Link href={href} tabIndex={-1} aria-hidden="true"><Thumb src={v.poster} title={v.title} kind={v.kind} words={false} className={css.pic} /></Link></td>
       <td className={css.name}><CodeLine v={v} /><Link href={href} className={css.title}>{v.title}</Link></td>
-      <td>{edit ? <span className={css.dotted}><Dot stage={v.stage} /><StagePick quiet aria-label={`Stage of ${v.code}`} value={v.stage} onValue={(stage) => stage && edits.set(v, { stage })} /></span> : <StageMark stage={v.stage} />}</td>
-      <td>{edit ? <span className={css.dotted}>{v.who && <Who id={v.who} bare />}<PersonPick quiet aria-label={`Responsible for ${v.code}`} value={v.who} onValue={(who) => edits.set(v, { who })} /></span> : <Who id={v.who} />}</td>
+      <td>{edit ? <span className={css.dotted}><Dot stage={v.stage} /><StagePick quiet aria-label={`Stage of ${v.code}`} value={v.stage} onValue={(stage) => stage && edits.set(v, { stage })} /></span> : <span className={css.dotted}><StageMark stage={v.stage} /></span>}</td>
+      <td>{edit ? <span className={css.dotted}>{v.who && <Who id={v.who} bare />}<PersonPick quiet aria-label={`Responsible for ${v.code}`} value={v.who} onValue={(who) => edits.set(v, { who })} /></span> : <span className={css.dotted}><Who id={v.who} /></span>}</td>
       {room > 0 && <td><span className={css.dotted}><KindMark kind={v.kind} /></span></td>}
       {room > 1 && <td className={cx(edit && css.hook)}>{edit ? <ChoicePick list="hook" quiet aria-label={`Hook of ${v.code}`} value={v.hook} onValue={(hook) => edits.set(v, { hook })} /> : v.hook ?? <span className="dim">No hook</span>}</td>}
       <td><WhenOf r={r} edits={edits} onOpen={onHold} /></td>

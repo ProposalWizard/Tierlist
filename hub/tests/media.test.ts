@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import type * as T from "../shared/types";
 import { attempt } from "../worker/lib/reply";
-import { harry, world } from "./world";
+import { harry, mikey, world } from "./world";
 
 interface Env { SITE: string; HUB_SECRET: string; MEDIA: ReturnType<typeof bucket>; SPACE: unknown }
 type Door = (req: Request, env: Env, url: URL) => Promise<Response>;
@@ -39,6 +39,11 @@ describe("files coming in", () => {
   it("a type that makes no sense never breaks a file: its name decides then", async () => {
     const w = world(), start = (name: string, type: string) => w.as(harry, "file.start", { name, type, what: { to: "loose" } }).type;
     expect([start("a.mp4", "video/mp4\nx: y"), start("a.mov", "nonsense"), start("a.jpg", ""), start("a.strange", "<b>"), start("a.mp4", "Video/MP4; codecs=x")]).toEqual(["video/mp4", "video/quicktime", "image/jpeg", "application/octet-stream", "video/mp4"]);
+  });
+  it("a link asked for by someone who has been taken out since brings nothing in any more", async () => {
+    const { w, env, v, send, versions } = setup(), ask = (to: "version" | "cover", name: string, type: string) => openUpload(env, "sp1", w.as(mikey, "file.start", { name, type, bytes: 4, what: { to, videoId: v.id } }), true), film = await ask("version", "a.mp4", "video/mp4"), cover = await ask("cover", "c.png", "image/png"), before = await ask("version", "b.mp4", "video/mp4");
+    expect((await send(before.url, "good")).status).toBe(200); const people = w.hub("basics", {}).people; w.hub("people.set", { space: w.hub("basics", {}).space, people: people.filter((p) => p.id !== mikey.personId).map((p) => ({ id: p.id, name: p.name, colour: p.colour, role: p.role, canApprove: p.canApprove })) });
+    for (const url of [film.url, cover.url, `${before.url}/poster`]) await expect(send(url, "RIFF....WEBP late")).rejects.toThrow("isn't in this profile any more"); expect(versions()).toHaveLength(1); expect(w.db.all("SELECT id FROM files WHERE key LIKE '%poster%'")).toEqual([]); expect(w.as(harry, "video.get", { id: v.id }).video.coverId ?? null).toBeNull();
   });
   it("a changed link opens nothing", async () => {
     const { env, start, send, b } = setup(), up = await start(4), t = up.url.split("/u/")[1]!, [data, mark] = t.split("."); await send(up.url, "good"); const other = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(data!, "base64url").toString()), sp: "sp2" })).toString("base64url");

@@ -27,7 +27,7 @@ import type { NightSceneHandle } from "@/lib/star/ballonDor3d";
 import { kitsOf, type Kit } from "@/lib/star/kits";
 import { shortClub } from "@/lib/star/media/grammar";
 import { playCrowdSwell } from "@/lib/star/matchSound";
-import BallonDor from "./BallonDor";
+import BallonDor, { type AfterBallonDor } from "./BallonDor";
 import ClubBadge, { drawnBadgeUrl } from "./ClubBadge";
 import { getClubLogoMap, lookupClubLogo } from "@/lib/star/clubLogos";
 import { useBadgeLook } from "@/lib/star/badgeLook";
@@ -45,7 +45,7 @@ const GOLD = "#fbbf24";
 const LOAD_LIMIT_MS = 20000;
 
 /** The Ballon d'Or night: the New ceremony then the result page, or the Old screen. */
-export default function BallonDorNight({ career, onContinue }: { career: CareerState; onContinue: (userWon: boolean) => void }) {
+export default function BallonDorNight({ career, onContinue, next }: { career: CareerState; onContinue: (userWon: boolean) => void; next?: AfterBallonDor }) {
   const look = useBallonDorNightLook();
   const result = useMemo(() => computeBallonDorShortlist(career), [career]);
   const [stage, setStage] = useState<"ceremony" | "result">("ceremony");
@@ -56,9 +56,9 @@ export default function BallonDorNight({ career, onContinue }: { career: CareerS
     setMusicScene("bdor", { kind: "ballon-dor", won: ceremonyShown ? null : youWon }, 10);
   }, [ceremonyShown, youWon]);
   useEffect(() => () => clearMusicScene("bdor"), []);
-  if (look === "old") return <BallonDor career={career} onContinue={onContinue} />;
+  if (look === "old") return <BallonDor career={career} next={next} onContinue={onContinue} />;
   // Fewer than three on the list: no podiums to fill, straight to the result.
-  if (stage === "result" || result.entries.length < 3) return <BallonDor career={career} onContinue={onContinue} startAt="result" result={result} />;
+  if (stage === "result" || result.entries.length < 3) return <BallonDor career={career} next={next} onContinue={onContinue} startAt="result" result={result} />;
   return <BallonDorCeremony career={career} result={result} onDone={() => setStage("result")} />;
 }
 

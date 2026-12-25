@@ -16,10 +16,10 @@ const CODEC: Record<string, string> = { avc1: "h264", avc3: "h264", hvc1: "hevc"
 const view = (b: Uint8Array) => new DataView(b.buffer, b.byteOffset, b.byteLength), word = (d: DataView, at: number) => String.fromCharCode(d.getUint8(at), d.getUint8(at + 1), d.getUint8(at + 2), d.getUint8(at + 3));
 const big = (d: DataView, at: number) => d.getUint32(at) * 2 ** 32 + d.getUint32(at + 4);
 interface Box { name: string; from: number; to: number }
-/** The boxes inside a stretch of bytes. Stops at the first one that makes no sense. */
+/** The boxes inside a stretch of bytes. Stops at the first one that makes no sense, and at more than any real film has side by side: a file that was made to be nasty has millions of empty ones. */
 function boxes(d: DataView, from: number, to: number): Box[] {
   const out: Box[] = [];
-  for (let at = from; at + 8 <= to; ) {
+  for (let at = from; at + 8 <= to && out.length < 2000; ) {
     let len = d.getUint32(at), head = 8; if (len === 1) { if (at + 16 > to) break; len = big(d, at + 8); head = 16; } else if (len === 0) len = to - at;
     if (len < head || at + len > to) break; out.push({ name: word(d, at + 4), from: at + head, to: at + len }); at += len;
   }
@@ -28,20 +28,21 @@ function boxes(d: DataView, from: number, to: number): Box[] {
 const inside = (d: DataView, b: Box | undefined, ...path: string[]): Box | undefined => { let x = b; for (const p of path) { if (!x) return undefined; x = boxes(d, x.from, x.to).find((y) => y.name === p); } return x; };
 
 const MOST = 48 * 1024 ** 2, START = new Set(["ftyp", "moov", "mdat", "wide", "free", "skip", "pnot", "uuid", "styp"]);
-export async function readFilm(bytes: Bytes, size: number): Promise<Film | null> {
+/** `most`: the biggest head it takes into memory, in bytes. The list of pictures never takes more than half as much again. */
+export async function readFilm(bytes: Bytes, size: number, most = MOST): Promise<Film | null> {
   let at = 0, have: Uint8Array = new Uint8Array(0), haveFrom = 0;
   const take = async (from: number, to: number) => { if (from < haveFrom || to > haveFrom + have.length) { have = await bytes(from, Math.min(size, Math.max(to, from + 96 * 1024))); haveFrom = from; } return have.subarray(from - haveFrom, to - haveFrom); };
   for (let i = 0; i < 200 && at + 8 <= size; i++) {
     const h = view(await take(at, Math.min(size, at + 16))), name = word(h, 4); let len = h.getUint32(0); if (len === 1) len = big(h, 8); else if (len === 0) len = size - at;
     if (len < 8 || (i === 0 && !START.has(name))) return null;
-    if (name === "moov") { if (len > MOST || at + len > size) return null; const b = await take(at, at + len); return b.length === len ? readHead(b) : null; }
+    if (name === "moov") { if (len > most || at + len > size) return null; const b = await take(at, at + len); return b.length === len ? readHead(b, most) : null; }
     at += len;
   }
   return null;
 }
 
 /** The "moov" part of the file: everything about it except the pictures themselves. */
-function readHead(b: Uint8Array): Film | null {
+function readHead(b: Uint8Array, most: number): Film | null {
   const d = view(b), moov = boxes(d, 0, b.length)[0]; if (!moov) return null;
   const tracks = boxes(d, moov.from, moov.to).filter((x) => x.name === "trak"), kind = (t: Box) => { const h = inside(d, t, "mdia", "hdlr"); return h ? word(d, h.from + 8) : ""; };
   const video = tracks.find((t) => kind(t) === "vide"), sound = tracks.some((t) => kind(t) === "soun"); if (!video) return null;
@@ -51,14 +52,14 @@ function readHead(b: Uint8Array): Film | null {
   if (tk) { // The size it is shown at, turned the way the phone was held.
     const m = tk.from + (d.getUint8(tk.from) ? 52 : 40), w = d.getUint32(m + 36) / 65536, h = d.getUint32(m + 40) / 65536; if (w && h) { width = Math.round(w); height = Math.round(h); } if (Math.abs(d.getInt32(m + 4)) > 32768) [width, height] = [height, width];
   }
-  const times = frameTimes(d, stbl, inside(d, video, "edts", "elst"), scale, movie), seconds = long / scale, n = times?.length ?? 0;
+  const times = frameTimes(d, stbl, inside(d, video, "edts", "elst"), scale, movie, most / 16), seconds = long / scale, n = times?.length ?? 0;
   const end = times && n > 1 ? times[n - 1]! + (times[n - 1]! - times[0]!) / (n - 1) : seconds;
   return { seconds: Math.round(Math.max(end, 0) * 1000) / 1000, width, height, fps: rateOf(times), times, codec, sound };
 }
-function frameTimes(d: DataView, stbl: Box, elst: Box | undefined, scale: number, movie: number): Float64Array | null {
+function frameTimes(d: DataView, stbl: Box, elst: Box | undefined, scale: number, movie: number, most: number): Float64Array | null {
   const stts = inside(d, stbl, "stts"), ctts = inside(d, stbl, "ctts"); if (!stts) return null;
   const pairs = (b: Box) => Math.min(d.getUint32(b.from + 4), Math.floor((b.to - b.from - 8) / 8)); let n = 0; for (let i = 0; i < pairs(stts); i++) n += d.getUint32(stts.from + 8 + i * 8);
-  if (!n || n > 3e6) return null;
+  if (!n || n > most) return null;
   const t = new Float64Array(n); let at = 0, k = 0; for (let i = 0; i < pairs(stts); i++) { const many = d.getUint32(stts.from + 8 + i * 8), step = d.getUint32(stts.from + 12 + i * 8); for (let j = 0; j < many; j++) { t[k++] = at; at += step; } }
   if (ctts) { k = 0; for (let i = 0; i < pairs(ctts) && k < n; i++) { const many = d.getUint32(ctts.from + 8 + i * 8), later = d.getInt32(ctts.from + 12 + i * 8); for (let j = 0; j < many && k < n; j++) t[k++]! += later; } t.sort(); }
   // The edit list says where in the track the film starts, and whether it starts a little late.

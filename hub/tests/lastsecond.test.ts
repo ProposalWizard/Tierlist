@@ -3,7 +3,7 @@
  * Either the hub says "too late, this is going out right now" and it goes out as it was approved, or the change counts and the old one never shows.
  */
 import { afterEach, describe, expect, test } from "vitest";
-import { HUB, MIN, seen, Site, world, type World } from "./posting/site";
+import { HUB, MIN, seen, Site, SWEEP, world, type World } from "./posting/site";
 import { claude, harry, helper, mikey } from "./world";
 import type * as T from "../shared/types";
 import type { Actor } from "../worker/core/kit";
@@ -40,15 +40,14 @@ function wrong(x: Scene, p: T.PostView): string | null {
   if (x.w.judge.wrong.length) return say(x.w.judge.wrong[0]!); if (live.length > 1) return say("it is out twice"); if (["approved", "sending"].includes(p.state) && t?.state !== "hand") return say("it hangs");
   if (t?.state === "done" && !live.length) return say("it says it is out, and it isn't"); if (t?.state !== "done" && live.length && !told.some((m) => /already gone out|may be public now|may have gone out/.test(m))) return say("it is out, and nobody was told"); return null;
 }
-const steps = async (place: Place) => { const x = await scene(place); let n = 0; while ((await x.post()).state !== "done" && (await x.w.time.next(x.at + HOUR))) n++; return n + 1; };
+/** How many things happen from the yes until it is out. Asking the hub would be one more thing each time, so this looks in its tables. */
+const steps = async (place: Place) => { const x = await scene(place); let n = 0; while (x.s.rows<{ state: string }>("SELECT state FROM posts")[0]!.state !== "done" && (await x.w.time.next(x.at + HOUR))) n++; return n + 1; };
 
-/** One in so many of all pairs of a step and a change. 1 tries every single one. */
-const PART = 4;
-describe("at every step", () => {
+describe(`at every step, ${SWEEP.name}`, () => {
   for (const place of PLACES) test(place, async () => {
-    const n = await steps(place), bad: string[] = [], sum = { late: 0, out: 0, not: 0 };
-    for (let k = 0; k <= n; k++) for (const [i, [what, change]] of Object.entries(CHANGES).entries()) {
-      if ((k + i) % PART) continue;
+    const n = await steps(place), bad: string[] = [], sum = { late: 0, out: 0, not: 0 }; let pair = 0;
+    for (let k = 0; k <= n; k++) for (const [what, change] of Object.entries(CHANGES)) {
+      if (!SWEEP.has(pair++)) continue;
       const x = await scene(place); for (let i = 0; i < k; i++) await x.w.time.next(x.at + HOUR); const no = await change(x); await x.w.time.to(x.at + 3 * HOUR); const p = await x.post(), why = wrong(x, p) ?? (no && !/right now|already gone out|has already|post on its way|nothing to skip/i.test(no) ? `it said "${no}"` : no && !x.w.judge.live.length ? `it said "${no}", and then it did not go out` : null);
       if (why) bad.push(`step ${k} of ${n}, ${what}: ${why}`); if (no) sum.late++; else if (x.w.judge.live.length) sum.out++; else sum.not++;
     }

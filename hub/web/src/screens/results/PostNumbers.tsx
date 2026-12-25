@@ -3,15 +3,15 @@ import { Reply } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { KIND_NAMES, PLATFORM } from "../../../../shared/lists";
-import { listOf, NUMBER_NAMES, whyNone } from "../../../../shared/reading";
-import { AGES, biggestDrop, pct, rate, readLeft, readParts, rising, timesShort, timesWord } from "../../../../shared/results";
+import { ageSays, earlier, listOf, NUMBER_NAMES, ONE, scoreSays, whyNone } from "../../../../shared/reading";
+import { biggestDrop, ENOUGH, pct, rate, readLeft, readParts, rising, timesShort, timesWord } from "../../../../shared/results";
 import { clip } from "../../../../shared/time";
 import type { Numbers } from "../../../../shared/types";
 import { Answer, Button, ButtonLink, cx, Dialog, Notice, Seg } from "../../kit";
 import { useQ, type ResultOf } from "../../lib/hub";
 import { useSpace, useWhen } from "../../lib/me";
 import { full, many } from "../../lib/words";
-import { AccountName, Dash, Key, Pic, Times, useNarrow } from "./bits";
+import { AccountName, Dash, Key, Pic, Then, Times, useNarrow } from "./bits";
 import { Bars, Climb, Watching } from "./charts";
 import { countrySays, fromSays, whoSays } from "./names";
 import { usePictures } from "./look";
@@ -27,7 +27,7 @@ export function PostNumbers({ id, onClose }: { /** The id of the published post.
   const [at, setAt] = useState(id), q = useQ("published.get", { id: at }, { keep: true }), { may } = useSpace(), [job, setJob] = useState<"" | "type" | "match">(""); useEffect(() => setAt(id), [id]);
   const d = q.data, link = web(d?.post.link), hand = d?.account.how === "hand" && !d.post.goneAt && may.edit;
   return (
-    <Dialog title="How it did" wide onClose={onClose} foot={d && !q.error && (link || d.video) ? <>{d.video && <Link href={`/video/${d.video.id}`} className={css.flink} onClick={onClose}>Open the video</Link>}{link && <ButtonLink href={link}>See it on {PLATFORM[d.account.platform]?.name ?? "the site"}</ButtonLink>}</> : undefined}>
+    <Dialog title="How it did" wide onClose={onClose} foot={d && !q.error && (link || d.video) ? <>{d.video && <Link href={`/video/${d.video.id}`} className={css.flink} onClick={onClose}>Open the video</Link>}{link && <ButtonLink href={link}>See it on {d.account.platform.startsWith("facebook") ? "Facebook" : PLATFORM[d.account.platform]?.name ?? "the site"}</ButtonLink>}</> : undefined}>
       <Answer of={q.error ? { ...q, data: undefined } : q} lines={7}>{(x) => <Body key={x.post.id} d={x} onSwitch={setAt} bar={(hand || (may.edit && !x.post.videoId && !x.post.alone)) && <div className="row">{hand && job !== "type" && <Button small go={x.post.views == null} onClick={() => setJob("type")}>{x.post.views == null ? "Type in its numbers" : "Type in new numbers"}</Button>}{may.edit && !x.post.videoId && !x.post.alone && <Button small onClick={() => setJob("match")}>Which video is this?</Button>}</div>}>{job === "type" && <TypeOne post={x.post} onDone={() => setJob("")} />}</Body>}</Answer>
       {job === "match" && d && <MatchOne post={d.post} onClose={() => setJob("")} />}
     </Dialog>
@@ -43,11 +43,11 @@ function Body({ d, onSwitch, bar, children }: { d: One; onSwitch: (id: string) =
     <>
       <div className={css.one}><Pic r={{ videoId: p.videoId, thumb: web(p.thumb), title, kind: p.kind }} pictures={pictures} className={css.big} />
         <div className={css.told}><h3>{title}</h3><p className={css.meta}><AccountName a={a} /><span>{when.at(p.at)}</span><span>{kind}</span></p></div>
-        <div className={css.judged}><p className={css.verdict}><Times of={score} big /><span><b>{score?.times == null ? "Too early to say" : cap(timesWord(score.times))}</b><small>{score?.why ?? "No numbers yet"}</small></span></p>{bar}</div></div>
+        <div className={css.judged}><p className={css.verdict}><Times of={score} kind={p.kind} big /><span><b>{score?.times == null ? "Too early to say" : cap(timesWord(score.times))}</b><small>{score ? scoreSays(score, p.kind) : "No numbers yet"}{earlier(score, p.views) && ` This one has ${full(p.views)} now, but fewer than ${ENOUGH} others were read that late.`}</small></span></p>{bar}</div></div>
       {p.goneAt && <Notice tone="warn">This post was taken down. These are its last numbers.</Notice>}
       {children}
-      {mine.length > 0 ? <section className={css.part}><div className={css.h}><h3>{full(p.views)} views{p.numbersAt ? <small className={css.aside1}>read {when.ago(p.numbersAt)}</small> : null}</h3>{early && long && <Seg label="Days to show" value={whole ? "all" : "28"} onValue={(v) => setWhole(v === "all")} options={[{ value: "28", label: "First 28 days" }, { value: "all", label: "All" }]} />}</div>
-        <Climb mine={mine} usual={usual} to={to} /><Key of={[[css.kmine, "This post"], usual.length > 0 && [css.kusual, `A usual ${p.kind} here`], usual.length > 0 && [css.kband, "Half of them land in here"]]} /><Ages d={d} age={age} /></section>
+      {mine.length > 0 ? <section className={css.part}><div className={css.h}><h3>{full(p.views)} views{p.numbersAt ? <small className={css.aside1}>{a.how === "hand" ? "typed in" : "read"} {when.ago(p.numbersAt)}</small> : null}</h3>{early && long && <Seg label="Days to show" value={whole ? "all" : "28"} onValue={(v) => setWhole(v === "all")} options={[{ value: "28", label: "First 28 days" }, { value: "all", label: "All" }]} />}</div>
+        <Climb mine={mine} usual={usual} to={to} /><Key of={[[css.kmine, "This post"], usual.length > 0 && [css.kusual, `The usual ${ONE[p.kind]} here`], usual.length > 0 && [css.kband, "Half of them land in here"]]} /><Ages d={d} young={age < 1} /></section>
         : <p className="dim">{a.how === "hand" ? "Its numbers are typed in by hand, and nobody has yet." : a.state === "ok" ? "No numbers yet. They are read a few times a day." : "No numbers: this account isn't connected."}</p>}
       <All d={d} /><Left d={d} /><From d={d} /><Same d={d} onSwitch={onSwitch} /><Comments d={d} />
     </>
@@ -55,19 +55,21 @@ function Body({ d, onSwitch, bar, children }: { d: One; onSwitch: (id: string) =
 }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** The fair comparison, written out: this post and the usual one at the same ages. */
-function Ages({ d: { post: p, usual, score }, age }: { d: One; age: number }) {
-  const cols = [...AGES].reverse().filter((a) => age >= a); if (!cols.length) return <p className="dim s">The first fair comparison comes 24 hours after it went out.</p>;
-  const at = (a: number) => p[`v${a}` as "v1"], mid = (a: number) => (score?.age === a ? score.normal : usual.find((u) => u.age === a)?.mid ?? null), cell = (n: number | null, why: string) => (n == null ? <Dash why={why} /> : full(n));
-  return <div className={css.scroll}><table className={css.ages}><thead><tr><td />{cols.map((a) => <th key={a} scope="col">{a === 1 ? "24 hours" : `${a} days`}</th>)}</tr></thead><tbody><tr><th scope="row">This post</th>{cols.map((a) => <td key={a}>{cell(at(a), "Nobody read it at that age")}</td>)}</tr><tr><th scope="row">Usual here</th>{cols.map((a) => <td key={a}>{cell(mid(a), "It takes 5 other posts read at that age")}</td>)}</tr><tr><th scope="row">Times normal</th>{cols.map((a) => { const v = at(a), m = mid(a); return <td key={a}>{v == null || !m ? <Dash why="Needs both numbers" /> : timesShort(v / m)}</td>; })}</tr></tbody></table></div>;
+/** The fair comparison, written out: this post and the usual one at each age this one was read. */
+function Ages({ d: { ages, score }, young }: { d: One; young: boolean }) {
+  if (!ages.length) return young ? <p className="dim s">The first fair comparison comes 24 hours after it went out.</p> : null;
+  const cols = ages.slice(-6), head = (d: number) => (d < 1.05 ? "24 hours" : d < 1.95 ? `${Math.round(d * 24)} hours` : ageSays(d)), none = <Dash why={`Fewer than ${ENOUGH} other posts were read at this age`} />;
+  return <div className={css.scroll}><table className={css.ages}><thead><tr><td />{cols.map((x) => <th key={x.age} scope="col">{head(x.age)}</th>)}</tr></thead><tbody><tr><th scope="row">This post</th>{cols.map((x) => <td key={x.age}>{full(x.views)}</td>)}</tr><tr><th scope="row">The usual one</th>{cols.map((x) => <td key={x.age}>{x.usual == null ? none : full(x.usual)}</td>)}</tr><tr><th scope="row">Times normal</th>{cols.map((x) => <td key={x.age} className={x.age === score?.age ? css.used : undefined}>{!x.usual ? none : timesShort(x.views / x.usual)}</td>)}</tr></tbody></table></div>;
 }
 
+/** What a person is asked to type in by hand. */
+const TYPED = new Set<keyof Numbers>(["likes", "comments", "shares", "saves"]);
 const LIST: (keyof Numbers)[] = ["likes", "comments", "shares", "saves", "follows", "reach", "avgPct", "avgSeconds", "minutes", "impressions", "clickRate", "skipRate"];
 /** Every number there is. The missing ones are named together, each with its reason, never as a 0. */
 function All({ d: { post: p, account: a } }: { d: One }) {
   const says = (k: keyof Numbers, v: number) => (k === "avgPct" || k === "clickRate" || k === "skipRate" ? pct(v, v < 0.1 ? 1 : 0) : k === "avgSeconds" ? clip(v) : k === "minutes" ? (v >= 120 ? `${full(v / 60)} hours` : many(Math.round(v), "minute")) : k === "follows" ? `${v >= 0 ? "+" : "-"}${full(Math.abs(v))}` : full(v));
-  const has = LIST.filter((k) => p[k] != null), why = new Map<string, string[]>(); for (const k of LIST) if (p[k] == null) { const w = whyNone(k, { ...p, platform: a.platform }, a.how, Date.now()); (why.get(w) ?? why.set(w, []).get(w)!).push(NUMBER_NAMES[k]); }
-  return <section className={css.part}><h3>All numbers</h3>{has.length > 0 && <dl className={css.all12}>{has.map((k) => { const of = k === "likes" || k === "comments" || k === "shares" || k === "saves" ? rate(p[k], p.views) : null; return <div key={k}><dt>{NUMBER_NAMES[k]}</dt><dd>{says(k, p[k]!)}</dd>{of != null && <small>{of < 0.001 ? "under 0.1" : (of * 100).toFixed(1)}% of views</small>}</div>; })}</dl>}{[...why].map(([w, ks]) => <p key={w} className={css.under}><b>{w}:</b> {listOf(ks.map((k) => k.charAt(0).toLowerCase() + k.slice(1)))}.</p>)}</section>;
+  const has = LIST.filter((k) => p[k] != null), why = new Map<string, string[]>(); for (const k of LIST) if (p[k] == null && !(a.how === "hand" && !TYPED.has(k))) { const w = whyNone(k, { ...p, platform: a.platform }, a.how, Date.now()); (why.get(w) ?? why.set(w, []).get(w)!).push(NUMBER_NAMES[k]); }
+  return <section className={css.part}><h3>All numbers</h3>{has.length > 0 && <dl className={css.all12}>{has.map((k) => { const of = k === "likes" || k === "comments" || k === "shares" || k === "saves" ? rate(p[k], p.views) : null; return <div key={k}><dt>{NUMBER_NAMES[k]}</dt><dd>{says(k, p[k]!)}</dd>{!!of && <small>{of < 0.001 ? "under 0.1" : (of * 100).toFixed(1)}% of views</small>}</div>; })}</dl>}{[...why].map(([w, ks]) => <p key={w} className={css.under}><b>{w}:</b> {listOf(ks.map((k) => k.charAt(0).toLowerCase() + k.slice(1)))}.</p>)}</section>;
 }
 
 function Left({ d: { post: p, details } }: { d: One }) {
@@ -84,8 +86,8 @@ function From({ d: { details } }: { d: One }) {
 /** The same video on the other accounts, side by side. */
 function Same({ d, onSwitch }: { d: One; onSwitch: (id: string) => void }) {
   const when = useWhen(), narrow = useNarrow(); if (!d.sameVideo.length) return null; const rows = [{ ...d.post, account: d.account, score: d.score }, ...d.sameVideo].sort((a, b) => (b.score?.times ?? -1) - (a.score?.times ?? -1));
-  if (narrow) return <section className={css.part}><h3>The same video elsewhere</h3><ul className={css.lines}>{rows.map((x) => <li key={x.id} className={cx(css.sline, x.id === d.post.id && css.here)}><div>{x.id === d.post.id ? <AccountName a={x.account} /> : <button type="button" className={css.open} onClick={() => onSwitch(x.id)}><AccountName a={x.account} /></button>}<small>{x.id === d.post.id ? "This one, " : ""}{when.date(when.dayOf(x.at)).slice(4)}</small></div><span className={css.pend}><Times of={x.score} /><small>{x.views == null ? "No views known" : `${full(x.views)} views`}</small></span></li>)}</ul></section>;
-  return <section className={css.part}><h3>The same video elsewhere</h3><div className={css.scroll}><table className={css.same}><thead><tr><th scope="col">Account</th><th scope="col">Out</th><th scope="col">Views</th><th scope="col">Times normal</th><th scope="col">Watched</th></tr></thead><tbody>{rows.map((x) => <tr key={x.id} className={x.id === d.post.id ? css.here : undefined}><td>{x.id === d.post.id ? <span className={css.acc}><AccountName a={x.account} /><small>This one</small></span> : <button type="button" className={css.open} onClick={() => onSwitch(x.id)}><AccountName a={x.account} /></button>}</td><td>{when.date(when.dayOf(x.at)).slice(4)}</td><td>{x.views == null ? <Dash why={x.score?.why ?? "No numbers yet"} /> : full(x.views)}</td><td><Times of={x.score} /></td><td>{x.avgPct == null ? <Dash why={whyNone("avgPct", { ...x, platform: x.account.platform }, x.account.how, Date.now())} /> : pct(x.avgPct, 0)}</td></tr>)}</tbody></table></div></section>;
+  if (narrow) return <section className={css.part}><h3>The same video elsewhere</h3><ul className={css.lines}>{rows.map((x) => <li key={x.id} className={cx(css.sline, x.id === d.post.id && css.here)}><div>{x.id === d.post.id ? <AccountName a={x.account} /> : <button type="button" className={css.open} onClick={() => onSwitch(x.id)}><AccountName a={x.account} /></button>}<small>{x.id === d.post.id ? "This one, " : ""}{when.date(when.dayOf(x.at)).slice(4)}</small></div><span className={css.pend}><Times of={x.score} kind={x.kind} /><Then of={x.score} views={x.views} /><small>{x.views == null ? "No views known" : `${full(x.views)} ${earlier(x.score, x.views) ? "now" : "views"}`}</small></span></li>)}</ul></section>;
+  return <section className={css.part}><h3>The same video elsewhere</h3><div className={css.scroll}><table className={css.same}><thead><tr><th scope="col">Account</th><th scope="col">Out</th><th scope="col">Views</th><th scope="col">Times normal</th><th scope="col">Watched</th></tr></thead><tbody>{rows.map((x) => <tr key={x.id} className={x.id === d.post.id ? css.here : undefined}><td>{x.id === d.post.id ? <span className={css.acc}><AccountName a={x.account} /><small>This one</small></span> : <button type="button" className={css.open} onClick={() => onSwitch(x.id)}><AccountName a={x.account} /></button>}</td><td>{when.date(when.dayOf(x.at)).slice(4)}</td><td>{x.views == null ? <Dash why={x.score?.why || "No numbers yet"} /> : full(x.views)}</td><td><Times of={x.score} kind={x.kind} /><Then of={x.score} views={x.views} /></td><td>{x.avgPct == null ? <Dash why={whyNone("avgPct", { ...x, platform: x.account.platform }, x.account.how, Date.now())} /> : pct(x.avgPct, 0)}</td></tr>)}</tbody></table></div></section>;
 }
 /** What people wrote. It comes from outside, so it is only ever shown as plain letters. */
 function Comments({ d: { comments, post: p } }: { d: One }) {

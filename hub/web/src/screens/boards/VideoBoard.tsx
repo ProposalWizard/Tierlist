@@ -8,7 +8,7 @@ import { jobFor } from "./BoardScreen";
 import { ClipboardCopy } from "lucide-react";
 
 export default function VideoBoard({ data }: VideoPart) {
-  const { video: v, boards } = data, space = useSpace(), [hole, top] = useTop(), [full, setFull] = useState(false), id = boards[0]?.id ?? null, job = { ...jobFor(v.title, id), video: v };
+  const { video: v, boards } = data, space = useSpace(), [hole, top] = useTop(), [full, setFull] = useState(false), id = boards[0]?.id ?? null, job = { ...jobFor(v.title, id, space.may.edit), video: v };
   useEffect(() => { if (!full) return; const was = document.documentElement.style.overflow; document.documentElement.style.overflow = "hidden"; return () => { document.documentElement.style.overflow = was; }; }, [full]);
   return (
     <>

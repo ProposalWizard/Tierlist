@@ -1,7 +1,8 @@
 /** The top of a video's page: the one next step, and what its history says. Worked out from real rules, so a changed rule shows here. */
 import { describe, expect, it } from "vitest";
+import type { Stage } from "../shared/lists";
 import { niceWhen } from "../shared/time";
-import { lines } from "../web/src/screens/video/history";
+import { lines } from "../web/src/screens/video/lines";
 import { nextStep, type Reader } from "../web/src/screens/video/next";
 import { postMissed, targetByHand, targetDone, targetFailed, targetsOf } from "../worker/core/posts";
 import { claude, harry, helper, mikey, START, trusted, viewer, world } from "./world";
@@ -53,6 +54,9 @@ describe("the next step", () => {
     // Of two that are set, the first to go; one whose moment is here; one that was cancelled.
     expect(nextStep(v, { ...me, at: (ms) => String(ms) }, [post("approved", [], at + 5), post("approved", [], at)] as never)!.say).toBe(`Goes out ${at}`); expect(said(me, post("approved", [], START))).toBe("Goes out now"); expect(said(me, post("cancelled", [t("cancelled")]))).toBe("Write the script");
   });
+  it("doesn't ask for a script once the video is being made", () => {
+    const { w, v, say } = start(), at = (stage: Stage) => { w.as(harry, "video.update", { id: v.id, stage }); return say(); }; expect((["idea", "script", "making", "review"] as const).map(at)).toEqual(["[Write the script]", "[Write the script]", "[Upload the video]", "[Upload the video]"]);
+  });
   it("knows a static has no script, a posted one without a link, and one that was put away", () => {
     const s = start({ kind: "static" }); expect(s.next()).toEqual({ say: "Upload the picture", part: "review", todo: true, file: true });
     const { w, v, say } = start(); w.as(harry, "video.update", { id: v.id, stage: "posted" }); expect([harry, viewer].map(say)).toEqual(["[Add its link]", null]); w.as(harry, "video.archive", { id: v.id }); expect(say()).toBeNull();
@@ -69,7 +73,7 @@ describe("the history", () => {
     return { ...s, read, news };
   }
   it("says who did what, without the video's name in every line", () => {
-    const { w, v, news } = told(); expect(news()).toEqual(["Harry: Made this video"]); const tick = () => { w.clock.now += 60_000; };
+    const { w, v, news, read } = told(); expect(news()).toEqual(["Harry: Made this video"]); const tick = () => { w.clock.now += 60_000; };
     tick(); w.as(harry, "video.update", { id: v.id, stage: "script" }); expect(news()).toEqual(["Harry: Moved it from Idea to Script"]);
     tick(); w.as(claude, "video.working", { id: v.id, text: "Making the images, posting tonight" }); expect(news()).toEqual(["Mikey's Claude: Is working on it (Making the images, posting tonight)"]);
     tick(); w.as(claude, "doc.save", { videoId: v.id, kind: "script", body: "They won it three times in a row." }); expect(news()).toEqual(["Mikey's Claude: Changed the script"]);
@@ -77,8 +81,30 @@ describe("the history", () => {
     tick(); const n = w.as(harry, "note.add", { videoId: v.id, atS: 7, text: "Too small: make it bigger, version 2: louder" }); expect(news()).toEqual(["Harry: Wrote a note on version 1 at 0:07 (Too small: make it bigger, version 2: louder)"]);
     tick(); w.as(claude, "note.done", { ids: [n.id] }); expect(news()).toEqual(["Mikey's Claude: Ticked off a note"]);
     tick(); w.as(harry, "version.approve", { id: one.id }); tick(); w.as(harry, "version.unapprove", { id: one.id }); expect(news()).toEqual(["Harry: Took back the yes for version 1", "Harry: Approved version 1"]);
-    // A new title later changes nothing about the lines there are.
-    w.as(harry, "video.update", { id: v.id, title: "Real Madrid 2018: where are they now?" }); expect(news()).toEqual([]);
+    // A new title is a line of its own, and changes nothing about the lines there are.
+    const all = read().map((l) => l.says); w.as(harry, "video.update", { id: v.id, title: "Real Madrid 2018: where are they now?" }); expect(read().map((l) => l.says)).toEqual(["Gave it a new title", ...all]);
+  });
+  it("says who changed the title, the date, the person or the format, and close changes are one line", () => {
+    const { w, v, news } = told(), tick = (min = 1) => { w.clock.now += min * 60_000; }, set = (o: object, who = harry) => w.as(who, "video.update", { id: v.id, ...o }); news();
+    set({ title: "Real Madrid 2018: where are they now?" }); expect(news()).toEqual(['Harry: Gave it a new title (It was "Where are they now: Real Madrid 2018")']);
+    // The same hand, a minute later: still that line, with everything in it. What it was before is what it was before the first.
+    tick(); set({ title: "Where did they go?" }); set({ who: "u_mikey" }); set({ planDate: "2027-01-04", planTime: "18:00" }); expect(news()).toEqual([]);
+    const one = () => w.as(harry, "events.list", { videoId: v.id, kinds: ["changed"] }); expect(one().length).toBe(1);
+    expect(one()[0]!.text).toBe('001 Where did they go?: Changed the title, who does it and the date. Gave it a new title. It was "Where are they now: Real Madrid 2018". Gave it to Mikey. Planned it for Mon 4 Jan, 18:00');
+    // Somebody else, or the same person's Claude, gets a line of their own. So does the same hand much later.
+    tick(); set({ planTime: "19:00" }, claude); expect(news()).toEqual(["Mikey's Claude: Planned it for Mon 4 Jan, 19:00"]); tick(); set({ who: null }); expect(news()).toEqual(["Harry: Took the name off it"]); tick(11); set({ planDate: null, planTime: null }); expect(news()).toEqual(["Harry: Took the date off"]);
+    // Put right again: as if nothing happened. And saying the same thing twice is no change.
+    tick(11); set({ hook: "Question" }); expect(news()).toEqual(['Harry: Set the hook to "Question"']); const n = one().length; set({ hook: null }); expect(one().length).toBe(n - 1); set({ title: "Where did they go?" }); expect(one().length).toBe(n - 1);
+    // A change of stage is its own line and doesn't swallow the other one.
+    tick(); set({ stage: "script", series: "Where are they now" }); expect(w.as(harry, "video.get", { id: v.id }).events.slice(0, 2).map((e) => e.kind)).toEqual(["stage", "changed"]);
+    tick(); w.as(helper, "video.archive", { id: v.id }); expect(w.as(harry, "video.get", { id: v.id }).events[0]).toMatchObject({ kind: "changed", by: "u_help", data: { was: { away: false }, now: { away: true } } }); w.as(helper, "video.restore", { id: v.id }); expect(w.as(harry, "video.get", { id: v.id }).events[0]!.kind).toBe("stage");
+  });
+  it("writes a line for each of many, and sends no message for each of them", () => {
+    const { w, v } = told(), ids = [v.id, ...[1, 2, 3].map((i) => w.as(harry, "video.create", { title: `Another ${i}` }).id)]; w.as(harry, "hook.save", { name: "Everything", url: "https://example.com/x", kinds: ["changed", "stage"] });
+    const jobs = () => w.in((c) => c.count("SELECT count(*) n FROM jobs WHERE kind='hook.send'")), of = (id: string) => w.as(harry, "events.list", { videoId: id }).map((e) => e.kind);
+    w.as(harry, "video.many", { ids, set: { who: "u_mikey", stage: "making" } }); for (const id of ids) expect(of(id)).toEqual(["stage", "changed", "video_made"]); expect(jobs()).toBe(0);
+    w.as(harry, "video.archiveMany", { ids }); expect(of(ids[3]!)[0]).toBe("changed"); expect(jobs()).toBe(0);
+    w.as(harry, "video.archiveMany", { ids, on: false }); expect(of(ids[3]!)[0]).toBe("stage"); w.as(mikey, "video.many", { ids: ids.slice(0, 2), set: { who: null } }); expect(jobs()).toBe(2);
   });
   it("follows a post, with dates that stay true", () => {
     const { w, v, yt, acc, news, read } = told(), tt = acc("tiktok", "Knowit: Daily"), tick = () => { w.clock.now += 60_000; }; w.upload(mikey, v.id); news();
@@ -100,5 +126,16 @@ describe("the history", () => {
     expect(lines([e(1, "script_saved"), e(2, "script_saved"), e(3, "script_saved", { by: "u_mikey" }), e(4, "something_new")] as never, [], n, true).map((l) => [l.id, l.says, l.more])).toEqual([["4", "Something changed", "something_new"], ["3", "Changed the script", null], ["2", "Changed the script", null]]);
     // While older lines are not loaded yet, a yes from before them is not put in the wrong place.
     const old = [{ id: "r1", n: 1, approvedBy: "u_harry", approvedAt: 1, approvedVia: null }]; expect(lines([e(5, "video_made")] as never, old, n, false).length).toBe(1); expect(lines([e(5, "video_made")] as never, old, n, true).length).toBe(2);
+  });
+});
+
+describe("the format", () => {
+  it("gives another number when that one is taken, and the old one back", () => {
+    const { w, v } = start(), long = w.as(harry, "video.create", { title: "A long one", kind: "long" }), set = (o: object) => { const r = w.as(harry, "video.update", { id: v.id, ...o }); return `${r.kind} ${r.code}`; }; expect([v.code, long.code]).toEqual(["001", "001"]);
+    expect(set({ kind: "long" })).toBe("long 002"); expect(w.as(harry, "events.list", { videoId: v.id })[0]!.text).toBe("002 Where are they now: Real Madrid 2018: Made it a long. Its number is 002 now, it was 001");
+    // Undo gives back the very number it had, and the history forgets it.
+    expect(set({ kind: "short", num: 1 })).toBe("short 001"); expect(w.as(harry, "events.list", { videoId: v.id }).map((e) => e.kind)).toEqual(["video_made"]);
+    // Not when somebody else has that number by now, and never without the format.
+    set({ kind: "long" }); w.as(harry, "video.create", { title: "Took the place", kind: "short" }); expect(set({ kind: "short", num: 1 })).toBe("short 002"); expect(() => set({ num: 7 })).toThrow("keeps its number");
   });
 });

@@ -1,9 +1,10 @@
 /** The tools that make things: videos, scripts, pages, whiteboards, uploads, notes, examples, partners and jobs. Nothing here can post, and nothing here can throw anything away. */
 import type { ArgsOf } from "../../core/areas";
+import { typeFor } from "../../core/files";
 import { newId, z } from "../../core/kit";
 import { ASK_NAMES } from "../../core/settings";
 import { NOTE_COLOURS } from "../../../shared/board";
-import { KINDS, STAGES } from "../../../shared/lists";
+import { KINDS, STAGE_NAMES, STAGES } from "../../../shared/lists";
 import { refLine } from "../../../shared/page";
 import { bytes as sizeOf, clip } from "../../../shared/time";
 import type * as T from "../../../shared/types";
@@ -34,9 +35,9 @@ export const saveVideo = tool({
     const kind = a.kind ?? was?.kind ?? "short", picked = a.accounts ? pickAccounts(d, a.accounts, kind) : null, time = a.time === undefined ? undefined : blank(a.time) ? null : readTime(a.time); if (time === "now") throw oops("bad", "A plan needs a time like 18:00. To post now, use prepare_post.");
     const set = { ...(a.title?.trim() && was ? { title: a.title } : {}), ...(a.kind ? { kind: a.kind } : {}), ...(a.stage ? { stage: a.stage } : {}), ...(a.who !== undefined ? { who: blank(a.who) ? null : whoIs(d, a.who) } : {}), ...(a.hook !== undefined ? { hook: a.hook } : {}), ...(a.series !== undefined ? { series: a.series } : {}), ...(a.audience !== undefined ? { audience: a.audience } : {}), ...(a.note !== undefined ? { note: a.note } : {}), ...(a.day !== undefined ? { planDate: blank(a.day) ? null : readDay(d, a.day) } : time ? { planDate: was?.planDate ?? d.today } : {}), ...(time !== undefined ? { planTime: time } : a.day !== undefined && blank(a.day) ? { planTime: null } : {}), ...(picked ? { planAccounts: picked.accounts.length ? picked.accounts.map((x) => x.id) : null } : {}) } satisfies Omit<ArgsOf<"video.update">, "id">;
     const words = a.words ? readWords(a.words) : null; let v = was ?? d.ask("video.create", { ...set, title: a.title!.trim(), ...(words ? { words } : {}) }); if (was && Object.keys(set).length) v = d.ask("video.update", { id: v.id, ...set });
-    if (words && was) d.ask("words.save", { videoId: v.id, words }); if (a.working?.trim()) v = d.ask("video.working", { id: v.id, text: a.working });
+    if (words && was) d.ask("words.save", { videoId: v.id, words }); if (a.working?.trim()) v = d.ask("video.working", { id: v.id, text: a.working, ...(a.stage ? { stay: true } : {}) });
     if (was && !Object.keys(set).length && !words && !a.working?.trim()) throw oops("bad", "Say what to change."); const now = d.ask("video.find", { q: v.id }).video!;
-    return parts([`${was ? "Changed" : "Made"}: ${videoLine(d, now, 120)}`, picked && `For: ${places(picked.accounts, 12) || "the usual accounts"}${picked.notes.length ? `. ${picked.notes.map((x) => x[0]!.toUpperCase() + x.slice(1)).join(". ")}` : ""}.`, a.working?.trim() && `Everyone now sees: ${quote(a.working, 300)}`, d.url(`video/${now.id}`)].filter(Boolean).join("\n"), words && `Its words are now:\n${wordsLines(now.words).join("\n")}`);
+    return parts([`${was ? "Changed" : "Made"}: ${videoLine(d, now, 120)}`, picked && `For: ${places(picked.accounts, 12) || "the usual accounts"}${picked.notes.length ? `. ${picked.notes.map((x) => x[0]!.toUpperCase() + x.slice(1)).join(". ")}` : ""}.`, a.working?.trim() && `Everyone now sees: ${quote(a.working, 300)}, for a day, or until it is booked or a new version comes in.${was && !a.stage && now.stage !== was.stage ? ` That moved it from ${STAGE_NAMES[was.stage]} to ${STAGE_NAMES[now.stage]}.` : ""}`, d.url(`video/${now.id}`)].filter(Boolean).join("\n"), words && `Its words are now:\n${wordsLines(now.words).join("\n")}`);
   },
 });
 
@@ -47,7 +48,7 @@ function swapIn(body: string, swaps: { old: string; new: string }[]): string {
 }
 export const write = tool({
   name: "write", title: "Write", uses: ["doc.save", "board.write", "board.create", "doc.belong", "read.save"],
-  about: "Writes a video's script, a page, whiteboard notes, or a reading of the results, in Markdown. For a small change use swap or add. To replace a whole text, send text with the rev you read. Older versions are kept.",
+  about: "Writes a video's script, a page, whiteboard notes, or a reading of the results, in Markdown. For a small change use swap or add. To replace a whole text, send text with the rev you read.",
   args: z.strictObject({
     to: z.enum(["script", "page", "whiteboard", "results"]), video: z.string().optional().describe(VIDEO), id: z.string().optional().describe("Or a page (d...) or whiteboard (b...)"), title: z.string().optional(),
     text: z.string().optional(), rev: z.number().int().optional(), add: z.string().optional().describe("Goes at the end"), swap: z.array(z.strictObject({ old: z.string(), new: z.string() })).optional().describe("old: one exact passage"),
@@ -72,35 +73,55 @@ export const write = tool({
 
 /* ---------------------------------------------------------------- uploads */
 const FOR = ["version", "cover", "example", "whiteboard", "page"] as const, MB = 1024 ** 2;
-const TYPES: Record<string, string> = { version: "video.mp4", cover: "cover.jpg", example: "example.mp4", whiteboard: "picture.png", page: "picture.png" };
 export const upload = tool({
   name: "upload", title: "Upload a file", uses: ["file.start"],
   about: "Gives a one-use link and the exact command to send a file from this computer: a new version of a video, its cover, the file of a saved example, or a picture for a whiteboard or page.",
-  args: z.strictObject({ for: z.enum(FOR).optional(), to: z.string().describe("The video, or the id of the example, whiteboard or page"), files: z.array(z.string()).optional().describe("Paths. Several pictures make one static"), bytes: z.number().int().optional().describe("Size, if known"), note: z.string().optional().describe("What changed") }),
+  args: z.strictObject({ for: z.enum(FOR).optional(), to: z.string().describe("The video, or the id of the example, whiteboard or page"), files: z.array(z.string()).optional().describe("Paths. Several pictures make one static"), bytes: z.number().int().optional().describe("Size. Needed over 100 MB"), note: z.string().optional().describe("What changed") }),
   run: (d, a) => {
-    const what = a.for ?? "version", v = what === "version" || what === "cover" ? theVideo(d, a.to, true) : null, names = a.files?.length ? a.files.map((f) => f.trim()).filter(Boolean) : [v?.kind === "static" && what === "version" ? "picture.png" : TYPES[what]!], id = v ? "" : (readLink(d, a.to)?.id ?? a.to.trim()); if (names.length > 1 && !(what === "version" && v!.kind === "static")) throw oops("bad", "One file at a time. Only a static can have several pictures."); if (names.length > 35) throw oops("bad", "A static has 35 pictures at most.");
-    const board = what === "whiteboard" ? boardOf(d, id) : null, group = names.length > 1 ? newId("u") : null, base = (p: string) => p.split(/[\\/]/).pop()! || p;
-    const rows = names.map((p, i) => d.ask("file.start", { name: base(p), type: "", ...(a.bytes && names.length === 1 ? { bytes: a.bytes } : {}), what: what === "version" ? { to: "version", videoId: v!.id, ...(a.note?.trim() ? { note: a.note.trim() } : {}), ...(group ? { group, of: names.length, index: i } : {}) } : what === "cover" ? { to: "cover", videoId: v!.id } : what === "example" ? { to: "swipe", swipeId: id } : what === "whiteboard" ? { to: "board", boardId: board! } : { to: "doc", docId: id } }));
-    return { files: rows, say: (at) => uploadWords(d, { what, v, rows, at, names, bytes: a.bytes ?? null }) };
+    const what = a.for ?? "version", v = what === "version" || what === "cover" ? theVideo(d, a.to, true) : null, id = v ? "" : (readLink(d, a.to)?.id ?? a.to.trim()), board = what === "whiteboard" ? boardOf(d, id) : null, still = v?.kind === "static";
+    const names = (a.files ?? []).map((f) => f.trim()).filter(Boolean), base = (p: string) => p.split(/[\\/]/).pop()! || p, drop = v ? d.url(`video/${v.id}?tab=${what === "cover" ? "post" : "review"}`) : what === "example" ? d.url(`swipe?open=${id}`) : board ? d.url(`board/${board}`) : d.url(`page/${id}`);
+    // With no file named there is nothing to send, but a person can still do it.
+    if (!names.length) return `To get a link and a command, say which file: its path on this computer. If this chat can't reach the file, a person can drop it here: ${drop}`;
+    if (names.length > 1 && !(what === "version" && still)) throw oops("bad", "One file at a time. Only a static can have several pictures."); if (names.length > 35) throw oops("bad", "A static has 35 pictures at most.");
+    const need = what === "version" ? (still ? "image" : "video") : what === "cover" || what === "whiteboard" ? "image" : null, wrong = need && names.find((p) => !typeFor(base(p), "").startsWith(need));
+    if (wrong) throw oops("bad", `${quote(base(wrong), 60)} can't go there: ${what === "version" ? `${called(v!, 50)} is a ${v!.kind}, so it needs` : `a ${what} needs`} ${need === "video" ? "a video file (mp4 or mov)" : "a picture (jpg, png or webp)"}.`);
+    const group = names.length > 1 ? newId("u") : null, rows = names.map((p, i) => d.ask("file.start", { name: base(p), type: "", ...(a.bytes && names.length === 1 ? { bytes: a.bytes } : {}), what: what === "version" ? { to: "version", videoId: v!.id, ...(a.note?.trim() ? { note: a.note.trim() } : {}), ...(group ? { group, of: names.length, index: i } : {}) } : what === "cover" ? { to: "cover", videoId: v!.id } : what === "example" ? { to: "swipe", swipeId: id } : board ? { to: "board", boardId: board } : { to: "doc", docId: id } }));
+    return { files: rows, say: (at) => uploadWords(d, { what, v, rows, at, names, bytes: a.bytes ?? null, drop }) };
   },
 });
 function boardOf(d: Desk, id: string): string { if (/^b[a-hj-km-np-z2-9]{9}$/.test(id)) return id; const v = theVideo(d, id, true), b = d.ask("board.read", { videoId: v.id }).boardId; if (!b) throw oops("gone", `${called(v)} has no whiteboard yet. Write something on it first.`); return b; }
 const shell = (s: string) => `'${s.replace(/'/g, "'\\''")}'`;
-function uploadWords(d: Desk, o: { what: string; v: T.VideoCard | null; rows: T.FileRow[]; at: Plan[]; names: string[]; bytes: number | null }): string {
-  const get = `curl -fsS ${d.site}/hub.mjs -o hub.mjs`, sends = o.at.map((p, i) => `node hub.mjs put ${shell(o.names[i]!)} ${shell(p.url)}`), plain = o.at.map((p, i) => `curl -fsS -T ${shell(o.names[i]!)} ${shell(p.url)}`), video = o.what === "version" && o.v?.kind !== "static", big = o.bytes != null && o.bytes > 95 * MB, one = o.at.length === 1;
-  return parts(`${o.what === "version" ? `Ready for a new version of ${called(o.v!)}` : o.what === "cover" ? `Ready for the cover of ${called(o.v!)}` : `Ready for ${one ? "the file" : "the files"}`}${o.bytes ? ` (${sizeOf(o.bytes)})` : ""}. Run this where the file is:`, "```\n" + [get, ...sends].join("\n") + "\n```",
-    big ? "It needs Node 20 or newer." : `Without Node, for a file under 100 MB:\n\`\`\`\n${plain.join("\n")}\n\`\`\``, video ? "The first way also makes a still and a sheet of frames when ffmpeg is there, so every Claude can look at the video." : null, o.what === "page" ? `When it is in, put this line in the text with write: ${refLine({ what: "file", id: o.rows[0]!.id, name: o.rows[0]!.name, picture: true })}` : null,
-    `Each link takes one file, once, and stops working ${d.when(o.at[0]!.ends)}. ${o.what === "version" ? `The answer says which version it became. A person can also drop the file here: ${d.url(`video/${o.v!.id}?tab=review`)}` : ""}`.trim());
+const code = (...lines: string[]) => ["```", ...lines, "```"].join("\n");
+/**
+ * One command that does the best thing there is: the hub's own command line file where there is Node, plain curl where there isn't. A chat has nothing to choose.
+ * curl without -f, because the hub's own sentence ("A file has already come in on this link") helps more than "error: 409". Over 100 MB one go is too much for
+ * Cloudflare, so then the second half cuts the file up itself.
+ */
+function uploadWords(d: Desk, o: { what: (typeof FOR)[number]; v: T.VideoCard | null; rows: T.FileRow[]; at: Plan[]; names: string[]; bytes: number | null; drop: string }): string {
+  const many = o.at.length > 1, f = o.rows[0]!, film = f.kind === "video", look = film || o.what === "version", heavy = film && o.bytes != null && o.bytes > 95 * MB, L = (i: number) => (many ? `L${i + 1}` : "L"), links = o.at.map((p, i) => `${L(i)}=${shell(p.url)}`), pair = (p: string, i: number) => `${shell(p)} "$${L(i)}"`;
+  const plain = o.names.map((p, i) => `curl -sS -T ${pair(p, i)}`).join("; "), own = `curl -fsS ${d.site}/hub.mjs -o /tmp/hub.mjs && node /tmp/hub.mjs put ${heavy ? '"$F" "$L"' : o.names.map(pair).join(" ")}`;
+  const cut = ["  n=0; all=", `  while dd if="$F" of=/tmp/hub.part bs=${o.at[0]!.partSize} skip=$n count=1 2>/dev/null && [ -s /tmp/hub.part ]; do n=$((n+1)); all="$all,$(curl -sS --retry 5 -T /tmp/hub.part "$L/$n")"; done`, '  curl -sS "$L/done" -d "{\\"parts\\":[${all#,}],\\"bytes\\":$(wc -c < "$F")}"', "}"];
+  const ready = o.what === "version" ? `a new version of ${called(o.v!)}` : o.what === "cover" ? `the cover of ${called(o.v!)}` : o.what === "example" ? "the file of that example" : o.what === "page" ? "a file in that page" : "a picture on that whiteboard";
+  return parts(`Ready for ${ready}${o.bytes ? ` (${sizeOf(o.bytes)})` : ""}. Run this on the computer that has the ${many ? "files" : "file"}:`,
+    heavy ? code(`${links[0]}; F=${shell(o.names[0]!)}`, `${own} || {`, ...cut) : code(...links, look ? `${own} || ${many ? `{ ${plain}; }` : plain}` : plain),
+    look && `hub.mjs is the hub's own command line file (Node 20 or newer). It ${film ? "takes any size, tries again when the connection drops, and makes a still and a sheet of frames" : "also makes one small sheet of the pictures"} with ffmpeg, so every Claude can look at the ${film ? "video" : "static"}. ${heavy ? "Without Node, the second half sends the file in parts." : film ? "Without Node, curl sends it in one go, up to 100 MB. For a bigger file ask again with bytes, its size: then the command sends it in parts." : "Without Node, curl sends them as they are."}`,
+    o.what === "page" && `When it is in, put this line in the text with write: ${refLine({ what: "file", id: f.id, name: f.name, picture: f.kind === "image" })}`,
+    `${o.what === "version" ? `The answer starts with which version it became. ` : ""}${many ? "Each" : "The"} link takes one file, once, and stops working ${d.when(o.at[0]!.ends)}. A person can also drop ${many ? "them" : "it"} here: ${o.drop}`);
 }
 
 /* ---------------------------------------------------------------- notes */
+/** "Tell Mikey the start is slow": who will see it, and where. Said only as far as it is true. */
+function seenBy(d: Desk, v: T.VideoCard): string | null {
+  if (!v.who) return "Nobody makes this one yet, so nobody in particular sees it. To give it to somebody: save_video with who."; if (v.who === d.who.personId && d.who.via !== "bot") return null; const name = d.name(v.who);
+  return v.stage === "posted" ? `${name} made this one. It is out already, so the note only shows on the video's page.` : `${name} makes this one: it shows on the video's card on the plan, and ${name}'s Claude sees it with today.`;
+}
 /** "0:07", "0:07.5", "7", "0:03-0:05" as seconds. */
 function moment(s: string): { atS: number; toS?: number } {
   const one = (x: string): number => { const m = /^(?:(?:(\d+):)?(\d{1,3}):)?(\d{1,4}(?:\.\d+)?)s?$/.exec(x.trim()); if (!m) throw oops("bad", `${quote(s, 30)} is not a moment in a video. Use 0:07 or 0:03-0:05.`); return Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3]); }, [x, y, more] = tidy(s).split(/ ?(?:-|–|to) ?/); if (more !== undefined) one(s); return { atS: one(x!), ...(y ? { toS: one(y) } : {}) };
 }
 export const notes = tool({
   name: "notes", title: "Notes on a video", uses: ["note.add", "note.done"],
-  about: "Reads the notes people left on a video, answers them, adds some, or ticks them off. With only a video it lists the open ones with their moments. Tick off only what is really fixed in the newest version.",
+  about: "Reads the notes people left on a video, answers them, adds some, or ticks them off. With only a video it lists the open ones. Tick off only what is really fixed in the newest version.",
   args: z.strictObject({
     video: z.string().describe(VIDEO), version: z.string().optional(), add: z.array(z.strictObject({ text: z.string(), at: z.string().optional().describe("0:07 or 0:03-0:05"), picture: z.number().int().min(1).optional().describe("Of a static") })).optional(), answer: z.array(z.strictObject({ note: z.string(), text: z.string() })).optional(),
     done: z.array(z.string()).optional().describe("Note ids"), reopen: z.array(z.string()).optional(), all: z.boolean().optional().describe("Show ticked ones too"),
@@ -111,7 +132,7 @@ export const notes = tool({
     for (const id of [...(a.answer ?? []).map((x) => x.note), ...(a.done ?? []), ...(a.reopen ?? [])]) { const k = /^n[a-hj-km-np-z2-9]{9}$/.test(id) ? d.ask("id.find", { id }) : null; if (k?.videoId !== v.id || k.what !== "note") throw oops("gone", `${called(v)} has no note ${quote(id, 30)}. Ask for its notes first, and use their ids.`); }
     for (const x of a.answer ?? []) { d.ask("note.add", { videoId: v.id, text: x.text, parentId: x.note }); said.push(`Answered ${x.note}.`); }
     if (a.done?.length) { d.ask("note.done", { ids: a.done, done: true }); said.push(`Ticked off ${n(a.done.length, "note")}.`); } if (a.reopen?.length) { d.ask("note.done", { ids: a.reopen, done: false }); said.push(`Opened ${n(a.reopen.length, "note")} again.`); }
-    return parts(`${called(v)}${v.latest ? `, version ${v.latest.n} is the newest` : ", no version yet"}. ${d.url(`video/${v.id}?tab=review`)}`, said.join(" "), notesPart(d, v, { all: a.all ?? false, ...(r && !a.add ? { versionId: r.id } : {}) }));
+    return parts(`${called(v)}${v.latest ? `, version ${v.latest.n} is the newest` : ", no version yet"}. ${d.url(`video/${v.id}?tab=review`)}`, said.join(" "), a.add?.length && seenBy(d, v), notesPart(d, v, { all: a.all ?? false, ...(r && !a.add ? { versionId: r.id } : {}) }));
   },
 });
 
@@ -121,7 +142,7 @@ export const saveExample = tool({
   about: "Keeps a TikTok, Short, Reel or other video worth learning from in the swipe file, or adds to a saved one. The hub looks up its title and picture itself. Fill read only after really watching it.",
   args: z.strictObject({
     link: z.string().optional(), id: z.string().optional().describe("A saved one (w...)"), title: z.string().optional(), note: z.string().optional().describe("Why we want it"), tags: z.array(z.string()).optional(), kind: zKind, hook: z.string().optional().describe("Kind of hook, like Question"), video: z.string().optional().describe("Our video that learns from it"),
-    read: z.strictObject({ hook: z.string(), beats: z.array(z.string()), why: z.string(), copy: z.string(), sound: z.string().optional(), words: z.string().optional() }).optional().describe("hook: the first words and picture. beats: \"0:00 ...\". copy: what we take from it. words: what is said"),
+    read: z.strictObject({ hook: z.string(), beats: z.array(z.string()), why: z.string(), copy: z.string(), sound: z.string().optional(), words: z.string().optional() }).optional().meta({ ...BRIEF, description: "hook (the first words and picture), beats (list, \"0:00 ...\"), why, copy (what we take from it). Also sound, words (what is said)" }),
   }),
   run: (d, a) => {
     if (!a.link && !a.id && !a.title) throw oops("bad", "Give a link, the id of a saved example, or a title."); const facts = { ...(a.title ? { title: a.title } : {}), ...(a.note ? { note: a.note } : {}), ...(a.tags ? { tags: a.tags } : {}), ...(a.kind ? { kind: a.kind } : {}), ...(a.hook ? { hook: a.hook } : {}) };
@@ -146,7 +167,7 @@ export const savePartner = tool({
 const JOBS = Object.keys(ASK_NAMES) as T.Ask["kind"][];
 export const jobs = tool({
   name: "jobs", title: "Jobs for Claude", uses: ["ask.create", "ask.take", "ask.done"],
-  about: "Jobs people left for any Claude (\"write the script for 047\"). Without do it lists the open ones. Take one before you start, so two chats don't do the same; done with a short answer ends it; leave gives one to another chat.",
+  about: "Jobs people left for any Claude (\"write the script for 047\"). Without do: the open ones. Take one before you start, so two chats don't do the same; done with a short answer ends it; leave gives one to another chat.",
   args: z.strictObject({ do: z.enum(["list", "take", "done", "leave"]).optional(), id: z.string().optional(), text: z.string().optional().describe("The answer, or what you want done"), kind: z.enum(JOBS as [T.Ask["kind"], ...T.Ask["kind"][]]).optional(), video: z.string().optional(), example: z.string().optional() }),
   run: (d, a) => {
     if (a.do === "take" || a.do === "done") { if (!a.id) throw oops("bad", "Say which job, by its id."); const q = a.do === "take" ? d.ask("ask.take", { id: a.id }) : d.ask("ask.done", { id: a.id, answer: a.text ?? "" }); return a.do === "done" ? `Done: ${q.id}. Whoever left it sees your answer.` : `It is yours: ${q.id} ${quote(q.text || ASK_NAMES[q.kind], 3000)}${q.videoId ? `\nVideo: ${q.videoId}` : ""}${q.swipeId ? `\nExample: ${q.swipeId}` : ""}`; }

@@ -28,6 +28,8 @@ function known(db: Db): Was {
   const t = tables(db), done = t.targets.where("state='done' ORDER BY changedAt DESC LIMIT 2000");
   return { open: t.targets.where("step IS NOT NULL AND state<>'done'"), done, out: t.published.where("1=1 ORDER BY at DESC LIMIT 5000"), back: db.all<{ key: string; data: string | null }>("SELECT key,data FROM jobs WHERE kind='post.tidy' AND data IS NOT NULL").map((j) => ({ key: j.key, data: JSON.parse(j.data!) as Record<string, unknown> })).filter((j) => j.data.step) };
 }
+/** It was being sent this very minute. */
+const going = (t: T.Target) => t.state === "sending" || t.state === "checking";
 /** Puts what we knew about the platforms back on top of the copy. */
 function carryOver(c: Ctx, was: Was) {
   for (const j of was.back) c.job("post.tidy", j.key, c.now, j.data);
@@ -41,18 +43,20 @@ function carryOver(c: Ctx, was: Was) {
     const x = c.t.targets.get(t.id); if (x?.state === "done") continue;
     // The post was made after the copy: nobody can say yes to it any more. What is live stays, the rest is cleared away.
     if (!x) { c.job("post.tidy", `${t.id}/${newId("")}`, c.now, { step: t.step, accountId: t.accountId, postId: t.postId, keepLive: true }); continue; }
+    // Whatever the copy says about it: the hub goes on looking how that ended. It never sends it again, because the yes is gone.
+    if (going(t)) { c.t.targets.patch(x.id, { step: t.step, state: t.state, changedAt: c.now }); c.job("post.step", x.id); continue; }
     c.t.targets.patch(x.id, { step: t.step }); if (x.state === "cancelled") clearAway(c, { ...x, step: t.step }, t.state !== "cancelled"); else hold(c, { ...x, step: t.step });
   }
 }
 /** A copy is hours or days old, so anything that was about to go out may be out already: nothing is sent again without a new yes. */
 export function afterRestore(c: Ctx, day: string, was?: Was) {
-  const did = { posts: 0, accounts: 0 };
+  const did = { posts: 0, accounts: 0 }, looking = new Set(was?.open.filter(going).map((t) => t.id));
   c.db.run("DELETE FROM jobs WHERE kind<>'daily'"); if (was) carryOver(c, was);
   for (const p of c.t.posts.where("state IN ('approved','sending')")) {
     const v = c.t.videos.get(p.videoId), left = targetsOf(c, p.id).filter((t) => ["waiting", "preparing", "ready", "sending", "checking"].includes(t.state)); if (!v || !left.length) continue; did.posts++;
     // What was half made there is kept: with it the hub can look whether it went out, and take its time off.
     if (p.state === "approved") { c.t.posts.patch(p.id, { changedAt: c.now }); sendBack(c, p, `the hub was brought back from its copy of ${day}`); }
-    else for (const t of left) targetFailed(c, t, ASK);
+    else for (const t of left) if (!looking.has(t.id)) targetFailed(c, t, ASK);
   }
   // "Try again" on one that failed or was half way out may be a second time: it takes a new yes.
   c.db.run("UPDATE posts SET approvedPrint=NULL WHERE state IN ('sending','failed','part')");

@@ -111,6 +111,45 @@ describe("a yes is for what was on the screen", () => {
   });
 });
 
+describe("which version goes out", () => {
+  /** A video with version 1 approved or not, a draft made by the helper, and ways to add and approve more. */
+  const two = (approved = true) => {
+    const r = ready(["tiktok", "youtube"]), { w, v } = r, versions = () => w.as(harry, "video.get", { id: v.id }).versions, id = (n: number) => versions().find((x) => x.n === n)!.id, more = (n: number, yes = false) => { w.upload(mikey, v.id); if (yes) w.as(harry, "version.approve", { id: id(n) }); };
+    if (approved) w.as(harry, "version.approve", { id: id(1) }); const draft = (extra: object = {}) => w.as(helper, "post.prepare", { videoId: v.id, ...SIX, ...extra });
+    return { ...r, id, more, draft, n: (post: string) => r.get(post).version.n };
+  };
+  it("a post that waits for a yes moves to the newest approved version, and the yes is for that one", () => {
+    const { w, draft, more, n, get, id } = two(), p = draft(), seen = get(p.id).print; expect(n(p.id)).toBe(1); more(2); expect(n(p.id)).toBe(1); w.as(harry, "version.approve", { id: id(2) }); expect(n(p.id)).toBe(2);
+    expect(() => w.as(harry, "post.approve", { id: p.id, seen })).toThrow("This changed while you were looking at it"); expect(w.as(harry, "post.approve", { id: p.id, seen: get(p.id).print })).toMatchObject({ state: "approved", pinned: false, version: { n: 2 } });
+  });
+  it("not when somebody chose its version: in the post, or when it was made", () => {
+    const { w, draft, more, n, id } = two(), p = draft(); more(2); w.as(mikey, "post.version", { id: p.id, versionId: id(2) }); more(3, true); expect(n(p.id)).toBe(2);
+    const q = draft({ versionId: id(1) }); expect(q.pinned).toBe(true); more(4, true); expect([n(p.id), n(q.id)]).toEqual([2, 1]); w.as(mikey, "post.version", { id: q.id, versionId: id(4) }); more(5, true); expect([n(p.id), n(q.id)]).toEqual([2, 5]);
+  });
+  it("choosing a version for a post that still waits is not a yes to that version yet", () => {
+    const { w, draft, more, id } = two(), p = draft(); more(2); const ok = (k: number) => w.in((c) => !!c.t.versions.get(id(k))!.approvedAt);
+    w.as(harry, "post.version", { id: p.id, versionId: id(2) }); expect(ok(2)).toBe(false); w.as(harry, "post.approve", { id: p.id }); expect(ok(2)).toBe(true); more(3); w.as(harry, "post.version", { id: p.id, versionId: id(3) }); expect(ok(3)).toBe(true);
+  });
+  it("an upload nobody has said yes to changes nothing: a chat may be passing on a yes to the one it showed", () => {
+    const { w, draft, more, n, id } = two(false), p = draft(); more(2); expect(n(p.id)).toBe(1); w.as(harry, "version.approve", { id: id(2) }); expect(n(p.id)).toBe(2);
+  });
+  it("a yes taken back from a version, or the version itself, takes the post back to the one before", () => {
+    const { w, draft, more, n, id } = two(), p = draft(); more(2, true); expect(n(p.id)).toBe(2); w.as(harry, "version.unapprove", { id: id(2) }); expect(n(p.id)).toBe(1); w.as(harry, "version.approve", { id: id(2) }); expect(n(p.id)).toBe(2);
+    w.as(mikey, "version.remove", { id: id(2) }); expect(n(p.id)).toBe(1); more(2); expect(() => w.as(mikey, "version.remove", { id: id(1) })).toThrow("This version is used in a post, so it stays."); w.as(mikey, "post.version", { id: p.id, versionId: id(2) }); expect(() => w.as(mikey, "version.remove", { id: id(2) })).toThrow("used in a post");
+  });
+  it("a post that has its yes stays what it was, until somebody changes it; sent back for a new yes, it uses the newest approved one", () => {
+    const { w, send, more, n, stands, get } = two(), p = send(); more(2, true); expect(n(p.id)).toBe(1); expect(stands(p.id)).toBe(true); w.as(helper, "post.move", { id: p.id, day: "2026-12-29", time: "18:00" }); expect(get(p.id)).toMatchObject({ state: "draft", version: { n: 2 } });
+  });
+  it("half of it is out: the rest keeps the version that went out", () => {
+    const { w, send, more, n, target, get } = two(), p = send(harry, ["tiktok", "youtube"]); w.in((c) => targetDone(c, target(p.id, "tiktok"), { externalId: null, link: null, at: c.now, source: "hand" })); expect(get(p.id).state).toBe("approved");
+    w.as(helper, "post.words", { targetId: target(p.id, "youtube").id, words: { title: "Another" } }); expect(get(p.id).state).toBe("draft"); more(2, true); expect(n(p.id)).toBe(1);
+  });
+  it("another version was approved in the second before the press: nothing is made until it was looked at", () => {
+    const { w, v, send, more, id } = two(), one = id(1); more(2, true); expect(() => send(harry, ["tiktok"], { versionId: one, approved: one })).toThrow("Another version was approved while you were looking at this one"); expect(w.as(harry, "posts.list", { videoId: v.id })).toEqual([]);
+    expect(send(harry, ["tiktok"], { versionId: id(2), approved: id(2) })).toMatchObject({ pinned: false, version: { n: 2 } });
+  });
+});
+
 describe("after the yes", () => {
   it("one word changed by Harry stays approved, by a helper or a chat it needs a new yes", () => {
     const { w, send, stands, target } = ready(["tiktok"]), p = send(), id = target(p.id, "tiktok").id; expect(w.as(mikey, "post.words", { targetId: id, words: { caption: "Better" } })).toMatchObject({ state: "approved", approvedBy: "u_mikey" }); expect(stands(p.id)).toBe(true);
@@ -265,12 +304,31 @@ describe("words at the exact limit", () => {
   it("knows what shows before somebody taps more", () => {
     const [seen, rest] = seenText("instagram", "short", { caption: `${"a".repeat(60)} b`, hashtags: ["x"] }).text; expect(seen.length).toBe(55); expect(seen + rest).toBe(`${"a".repeat(60)} b\n\n#x`); expect(seenText("instagram", "short", { caption: "One line\nTwo" }).text).toEqual(["One line", "\nTwo"]); expect(seenText("x", "short", { caption: "hello" }).text).toEqual(["hello", ""]); expect(seenText("youtube", "short", { title: "b".repeat(50) }).title.map((x) => x.length)).toEqual([40, 10]);
   });
+  it("knows which kinds of file each place takes, and when a JPG puts it right", () => {
+    const say = (platform: Platform, kind: Kind, type: string, more: { bytes?: number; how?: "own" | "hand" } = {}) => checkTarget({ platform, name: "Mine", kind, how: more.how ?? "own", connected: true, words: { title: "A", caption: "b" }, files: [{ type, bytes: more.bytes ?? 1e6, seconds: null, width: 1080, height: 1350 }] }).filter((p) => p.where === "video" && p.level === "stop").map((p) => `${p.text}${p.jpg ? " [JPG]" : ""}`);
+    expect(say("instagram", "static", "image/png")).toEqual(["Instagram only takes JPG pictures. This one is a PNG. [JPG]"]); expect(say("instagram", "static", "image/jpeg")).toEqual([]);
+    expect(say("tiktok", "static", "image/gif")).toEqual(["TikTok takes JPG, PNG or WebP pictures. This one is a GIF. [JPG]"]); expect(say("facebook_page", "static", "image/webp")[0]).toMatch(/This one is a WEBP\. \[JPG\]$/);
+    for (const p of ["tiktok", "x", "facebook_page"] as const) expect(say(p, "static", "image/png")).toEqual([]);
+    expect(say("tiktok", "short", "video/x-matroska")).toEqual(["TikTok takes MP4, MOV or WebM videos. This is an MKV."]); expect(say("x", "short", "video/webm")).toEqual(["X takes MP4 or MOV videos. This is a WEBM."]); expect(say("tiktok", "short", "video/webm")).toEqual([]); expect(say("youtube", "short", "video/x-matroska")).toEqual([]);
+    for (const p of ["instagram", "facebook_page", "tiktok", "x"] as const) for (const t of ["video/mp4", "video/quicktime", "video/x-m4v"]) expect(say(p, "short", t)).toEqual([]);
+    // Too big as well as the wrong kind is one thing to fix, and by hand a person sees it for themselves.
+    expect(say("instagram", "static", "image/png", { bytes: 12e6 })).toHaveLength(1); expect(say("instagram", "static", "image/jpeg", { bytes: 12e6 })).toEqual(["The file is too big for Mine: 11 MB, and it takes 8 MB. [JPG]"]); expect(say("facebook_profile", "static", "image/webp", { how: "hand" })).toEqual([]);
+  });
   it("counts hashtags wherever they are typed", () => { expect(hashtagsIn("#one two#three #four, http://x.com/#five #6 #7a")).toEqual(["#one", "#four", "#7a"]); expect(checkTarget({ platform: "youtube", name: "Mine", kind: "short", how: "own", connected: true, files: [], words: { title: "A", caption: Array.from({ length: 61 }, (_, i) => `#t${i}`).join(" ") } }).some((p) => p.where === "hashtags" && p.level === "stop")).toBe(true); });
 });
 
 describe("the small things each place has", () => {
   it("only shows a setting where it exists, and says in full what will be used", () => {
     expect(fullOptions("youtube", "short", "own", null)).toEqual({ visibility: "public", category: "17", notify: true, ai: false }); expect(fullOptions("tiktok", "short", "service", { duet: false, visibility: "private" })).toEqual({ comments: true, duet: false, stitch: true, ai: false }); expect(fullOptions("facebook_profile", "short", "hand", { ai: true })).toBeNull(); expect(settingsFor("tiktok", "static").map((s) => s.key)).toEqual(["comments"]);
+  });
+  it("refuses a setting a place doesn't have, instead of quietly leaving it out", () => {
+    const { w, v, a, send, target } = ready(), to = (p: Platform, options: object) => send(harry, [p], { accounts: [{ accountId: a[p].id, options }] });
+    expect(() => to("tiktok", { visibility: "private" })).toThrow('My tiktok has no setting for "Who can see it" on a short. Leave it out, or post there by hand.'); expect(() => to("facebook_profile", { ai: true })).toThrow(/is posted by hand, so "Made with AI" is set there/);
+    expect(() => w.as(claude, "words.save", { videoId: v.id, accounts: [{ accountId: a.tiktok.id, options: { playlist: "PL1" } }] })).toThrow(/no setting for "Playlist"/); expect(w.as(harry, "posts.list", { videoId: v.id })).toEqual([]); expect(w.as(harry, "words.get", { videoId: v.id }).accounts).toEqual({});
+    // Asking for what happens there anyway is fine, and so is what does exist.
+    const p = send(harry, ["youtube", "tiktok"], { accounts: [{ accountId: a.youtube.id, options: { visibility: "private", playlist: "PL1" } }, { accountId: a.tiktok.id, options: { visibility: "public", ai: true } }] });
+    expect(target(p.id, "youtube").options).toMatchObject({ visibility: "private", playlist: "PL1" }); expect(target(p.id, "tiktok").options).toEqual({ comments: true, duet: true, stitch: true, ai: true });
+    expect(() => w.as(harry, "post.words", { targetId: target(p.id, "tiktok").id, options: { notify: false } })).toThrow(/Tell subscribers/); expect(w.as(harry, "post.get", { id: p.id }).state).toBe("approved");
   });
   it("picks the accounts that make sense for the format", () => { const acc = (id: string, platform: Platform, how: "own" | "hand", state: "ok" | "off" = "ok") => ({ id, groupId: "g", platform, how, state }), all = [acc("yt", "youtube", "own"), acc("fb", "facebook_profile", "hand"), acc("off", "tiktok", "own", "off"), { ...acc("other", "youtube", "own"), groupId: "h" }]; expect(usualOf({ kind: "short", planAccounts: null }, all, "g").map((x) => x.id)).toEqual(["yt", "fb"]); expect(usualOf({ kind: "static", planAccounts: null }, all, "g").map((x) => x.id)).toEqual(["fb"]); expect(usualOf({ kind: "short", planAccounts: ["other", "gone"] }, all, "g").map((x) => x.id)).toEqual(["other"]); });
 });
