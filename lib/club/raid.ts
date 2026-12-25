@@ -17,7 +17,7 @@ export interface Ball { x: number; y: number; fx: number; fy: number; n: number;
 export type Noise = { what: "kick" | "shot" } | { what: "thump" | "shut"; id: number } | { what: "off"; id: number };
 export interface Fight {
   ground: Ground; bench: Squad; step: number; men: Man[]; balls: Ball[]; left: Map<number, number>; full: Map<number, number>; cool: Map<number, number>; soak: number[];
-  solid: Uint8Array; /** trees and heaps: they push through, but would rather not */ rough: Uint8Array; /** what each kind of man starts with */ fit: Squad; edge: [number, number, number, number]; sent: Squad; log: Send[]; noise: Noise[]; over: boolean;
+  solid: Uint8Array; /** trees and heaps: they push through, but would rather not */ rough: Uint8Array; zone: Int16Array; /** what each kind of man starts with */ fit: Squad; edge: [number, number, number, number]; sent: Squad; log: Send[]; noise: Noise[]; over: boolean;
 }
 
 const rect = (b: Stand) => ({ x0: b.x, y0: b.y, x1: b.x + FOOT[b.type][0], y1: b.y + FOOT[b.type][1] });
@@ -33,8 +33,10 @@ export function begin(ground: Ground, squad: Squad): Fight {
   const solid = new Uint8Array(LAND * LAND), rough = new Uint8Array(LAND * LAND), left = new Map<number, number>(), full = new Map<number, number>(); let x0 = LAND, y0 = LAND, x1 = 0, y1 = 0;
   for (const b of ground.buildings) { const r = rect(b), n = toughness(b); left.set(b.id, n); full.set(b.id, n); for (let y = r.y0; y < r.y1; y++) for (let x = r.x0; x < r.x1; x++) solid[y * LAND + x] = 1; x0 = Math.min(x0, r.x0); y0 = Math.min(y0, r.y0); x1 = Math.max(x1, r.x1); y1 = Math.max(y1, r.y1); }
   for (const [type, x, y] of ground.clutter ?? []) for (let j = y; j < y + FOOT[type][1]; j++) for (let i = x; i < x + FOOT[type][0]; i++) if (i >= 0 && j >= 0 && i < LAND && j < LAND) rough[j * LAND + i] = 1;
+  // Squares you can walk between have the same number, so nobody ever searches for a way that is not there.
+  const zone = new Int16Array(LAND * LAND); for (let s = 0, n = 0; s < zone.length; s++) if (!zone[s] && !solid[s]) { zone[s] = ++n; const todo = [s]; while (todo.length) { const k = todo.pop()!, x = k % LAND; for (const j of [x ? k - 1 : -1, x < LAND - 1 ? k + 1 : -1, k - LAND, k + LAND]) if (j >= 0 && j < zone.length && !zone[j] && !solid[j]) { zone[j] = n; todo.push(j); } } }
   const none = () => Object.fromEntries(PLAYER_IDS.map((p) => [p, 0])) as Squad;
-  return { ground, bench: { ...squad }, step: 0, men: [], balls: [], left, full, cool: new Map(), soak: [], solid, rough, fit: Object.fromEntries(PLAYER_IDS.map((p) => [p, KICKS[p].hp])) as Squad, edge: [Math.max(1, x0 - 2), Math.max(1, y0 - 2), Math.min(LAND - 1, x1 + 2), Math.min(LAND - 1, y1 + 2)], sent: none(), log: [], noise: [], over: false };
+  return { ground, bench: { ...squad }, step: 0, men: [], balls: [], left, full, cool: new Map(), soak: [], solid, rough, zone, fit: Object.fromEntries(PLAYER_IDS.map((p) => [p, KICKS[p].hp])) as Squad, edge: [Math.max(1, x0 - 2), Math.max(1, y0 - 2), Math.min(LAND - 1, x1 + 2), Math.min(LAND - 1, y1 + 2)], sent: none(), log: [], noise: [], over: false };
 }
 export type NoSend = "over" | "none" | "line" | "crowd";
 export function whyNotSend(f: Fight, p: PlayerId, x: number, y: number): NoSend | null {
@@ -57,6 +59,7 @@ function choose(f: Fight, m: Man): Stand | null {
 function route(f: Fight, m: Man, b: Stand | null): { way: number[]; to: Stand } | null {
   const goals = b ? [b] : f.ground.buildings.filter((k) => standing(f, k)), sx = 0.5 + own(m.id * 7 + 3) * 0.6 - 0.3, sy = 0.5 + own(m.id * 11 + 5) * 0.6 - 0.3; // the spot in a square where he likes to stand
   const range = KICKS[m.kind].range * 0.97, from = Math.min(LAND - 1, Math.max(0, Math.floor(m.y))) * LAND + Math.min(LAND - 1, Math.max(0, Math.floor(m.x))), cost = new Float64Array(LAND * LAND).fill(Infinity), back = new Int32Array(LAND * LAND).fill(-1), shut = new Uint8Array(LAND * LAND);
+  if (b && !f.solid[from]) { const r = rect(b), e = Math.ceil(range); let any = false; for (let y = Math.max(0, r.y0 - e); y < Math.min(LAND, r.y1 + e) && !any; y++) for (let x = Math.max(0, r.x0 - e); x < Math.min(LAND, r.x1 + e); x++) if (f.zone[y * LAND + x] === f.zone[from] && reach(b, x + sx, y + sy) <= range) { any = true; break; } if (!any) return null; }
   const heap: [number, number][] = [[0, from]], add = (k: [number, number]) => { let i = heap.push(k) - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
   const take = () => { const top = heap[0], last = heap.pop()!; if (heap.length) { heap[0] = last; for (let i = 0; ;) { let c = i * 2 + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[i][0] <= heap[c][0]) break; [heap[c], heap[i]] = [heap[i], heap[c]]; i = c; } } return top; };
   cost[from] = 0; const guess = (x: number, y: number) => (b ? Math.max(0, reach(b, x + sx, y + sy) - range) : 0);

@@ -6,23 +6,26 @@
  * and they walk off one by one as the group takes knocks.
  */
 import { FOOT, LAND, MATES, PLAYER_IDS, type PlayerId } from "../../lib/club/data";
-import { FOES } from "../../lib/club/foes";
-import { begin, score, send, tick, STEP, type Fight, type Man, type NoSend, type Noise, type Score, type Squad } from "../../lib/club/raid";
+import type { Ground } from "../../lib/club/foes";
+import { begin, score, send, tick, STEP, type Fight, type Man, type NoSend, type Noise, type Score, type Send, type Squad } from "../../lib/club/raid";
 import type { RaidPicture } from "../../lib/club/view-api";
 
 interface Mate { id: number; of: Man; n: number; many: number; x: number; y: number; face: number; off: boolean; side: number; back: number; kick: number }
 const some = (n: number) => { const h = Math.sin(n * 127.1 + 11.7) * 43758.5453; return h - Math.floor(h); };
 export class Away {
   readonly f: Fight; pick: PlayerId; fast = false; slow = 0; private left = 0; private stars = 0; private mates: Mate[] = []; private known = 0;
-  constructor(readonly foe: number, squad: Squad, private kit: [string, string], private most: { men: number; balls: number }, private heard: (n: Noise, f: Fight) => void, private won: (s: Score, had: number) => void) { this.f = begin(FOES[foe].ground, squad); this.pick = PLAYER_IDS.find((p) => squad[p] > 0) ?? "sunday"; this.shy = Math.min(1, most.men / Math.max(1, PLAYER_IDS.reduce((n, p) => n + squad[p] * MATES[p], 0))); }
+  constructor(readonly foe: number, readonly ground: Ground, squad: Squad, private kit: [string, string], private most: { men: number; balls: number }, private heard: (n: Noise, f: Fight) => void, private won: (s: Score, had: number) => void, /** a day that has been: who went on when, and when it stopped */ private log: Send[] | null = null, private end = 0) { this.f = begin(ground, squad); this.pick = PLAYER_IDS.find((p) => squad[p] > 0) ?? "sunday"; this.shy = Math.min(1, most.men / Math.max(1, PLAYER_IDS.reduce((n, p) => n + squad[p] * MATES[p], 0))); }
   /** A very big squad brings fewer mates each, so the picture never has more people than it can draw. */
   private shy = 1;
+  /** A day that has been plays itself. */
+  start() { this.due(); }
+  private due() { if (!this.log) return; while (this.log.length && this.log[0][0] <= this.f.step) { const [, p, x, y] = this.log[0]; this.log = this.log.slice(1); send(this.f, p, x / 10, y / 10); } if (this.f.step >= this.end) this.f.over = true; }
   get started() { return this.f.men.length > 0; }
   send(x: number, y: number): NoSend | null { const why = send(this.f, this.pick, x, y); if (!why && !this.f.bench[this.pick]) this.pick = PLAYER_IDS.find((p) => this.f.bench[p] > 0) ?? this.pick; return why; }
   /** Moves on by dt seconds. A moment that matters (a building shutting) runs slow for a blink; the rules never know. */
   go(dt: number) {
     if (this.slow > 0) { this.slow -= dt; dt *= 0.25; } if (this.f.over || !this.started) { this.walk(dt); return; } this.left += dt * 1000 * (this.fast ? 2 : 1);
-    while (this.left >= STEP && !this.f.over) { this.left -= STEP; tick(this.f); for (const n of this.f.noise) this.heard(n, this.f); const s = score(this.f); if (s.stars > this.stars) { const had = this.stars; this.stars = s.stars; this.won(s, had); } } this.walk(dt * (this.fast ? 2 : 1));
+    while (this.left >= STEP && !this.f.over) { this.left -= STEP; tick(this.f); this.due(); for (const n of this.f.noise) this.heard(n, this.f); const s = score(this.f); if (s.stars > this.stars) { const had = this.stars; this.stars = s.stars; this.won(s, had); } } this.walk(dt * (this.fast ? 2 : 1));
   }
   private free(x: number, y: number) { const i = Math.floor(x), j = Math.floor(y); return i < 0 || j < 0 || i >= LAND || j >= LAND || !this.f.solid[j * LAND + i]; }
   private walk(dt: number) {

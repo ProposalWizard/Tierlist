@@ -241,7 +241,7 @@ export function act(club: Club, a: Action, time: number): Result {
     c.claimed.push(g.id); c.tickets += g.tickets; return yes({ got: g.tickets });
   }
   if (a.do === "knock") {
-    const lv = stadiumLevel(c); if (!visitable(c) || t < c.nextVisit) return no("what"); const luck = (n: number) => roll(c.seed, Math.floor(c.nextVisit / 1000) + c.nextId * 31 + n), open = openFoes(c), foe = Math.max(0, open - 1 - Math.floor(luck(9) * Math.min(4, open))), k = c.visits.length ? 0.7 + luck(8) * 0.4 : 0.6; // the first ever is a gentle one
+    const lv = stadiumLevel(c); if (!visitable(c) || t < c.nextVisit) return no("what"); const luck = (n: number) => roll(c.seed, Math.floor(c.nextVisit / 1000) + c.nextId * 31 + n), open = openFoes(c), foe = Math.max(0, open - 1 - Math.floor(luck(9) * Math.min(4, open))), k = c.visits.length ? 0.5 + luck(8) * 0.4 : 0.5; // the first ever is a gentle one
     const squad = Object.fromEntries(PLAYER_IDS.map((p) => [p, Math.round(THEIRS[lv - 1][p] * k)])) as Record<PlayerId, number>, ground = groundOf(c), out = invade(ground, squad, luck), s = out.score, visit: Visit = { foe, at: t, ground, squad, log: out.log, end: out.steps, stars: s.stars, cash: s.stars ? s.cash : 0, talent: s.stars ? s.talent : 0, beaten: PLAYER_IDS.reduce((n, p) => n + out.beaten[p], 0) };
     c.cash -= visit.cash; c.talent -= visit.talent; if (s.stars) c.owed[foe] = true; else c.tickets++; c.visits = [visit, ...c.visits].slice(0, VISIT.keeps); c.nextVisit = t + (s.stars ? VISIT.sorry : VISIT.after) * 1000; return yes({ visit });
   }

@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { BUILDINGS, BUILDING_IDS, CLEAR, KICKS, OPEN, PLAYERS, PLAYER_IDS, STADIUM_NAMES, STADIUM_WANTS, type BuildingId, type Coin, type Price } from "../../lib/club/data";
 import { GOALS, ready } from "../../lib/club/goals";
-import { boostOf, buildersOf, openFoes, pot, byId, countOf, holds, hourly, limitOf, priceOf, squadRoom, squadSize, standing, stadiumLevel, ticketsFor, waiting, whyNotClear, whyNotPlace, whyNotTrain, whyNotUpgrade, type Building, type Club, type Happening, type No } from "../../lib/club/rules";
+import { boostOf, buildersOf, openFoes, pot, byId, countOf, holds, hourly, limitOf, priceOf, squadRoom, squadSize, standing, stadiumLevel, ticketsFor, waiting, whyNotClear, whyNotPlace, whyNotTrain, whyNotUpgrade, type Building, type Club, type Happening, type No, type Visit } from "../../lib/club/rules";
 import type { CreateClubView } from "../../lib/club/view-api";
 import { FOES } from "../../lib/club/foes";
 import { bubble, Game, SAY, type Shot } from "./game";
@@ -152,6 +152,7 @@ function Goals({ g, s }: { g: Game; s: Shot }) {
 function WhileAway({ g, s }: { g: Game; s: Shot }) {
   const a = s.away!, built = a.done.filter((h): h is Extract<Happening, { what: "built" }> => h.what === "built"), men = a.done.filter((h) => h.what === "trained").length, cleared = a.done.filter((h) => h.what === "cleared").length;
   return <div className="cb-away" role="dialog" aria-label="While you were away"><h2>While you were away</h2><p>{span(a.ms)}</p>
+    {a.visit && <div className="cb-visit"><Kit of={FOES[a.visit.foe].kit} /><div><b>{FOES[a.visit.foe].name} {a.visit.stars ? "got in" : "were seen off"}</b><small>{took(a.visit)}</small></div><button onClick={() => g.watch(a.visit!)}>Watch</button></div>}
     {built.length > 0 && <ul>{built.slice(0, 6).map((h) => <li key={`${h.id}-${h.level}`}><Picture g={g} type={h.type} level={h.level} /><b>{BUILDINGS[h.type].name}</b><small>{h.level === 1 ? "Open" : `Level ${h.level}`}</small></li>)}</ul>}
     {men > 0 && <p>{men} {men === 1 ? "player" : "players"} ready</p>}{cleared > 0 && <p>{cleared} cleared</p>}
     <div className="cb-haul">{a.cash > 0 && <span><Coins.cash s={34} />{num(a.cash)}</span>}{a.talent > 0 && <span><Coins.talent s={34} />{num(a.talent)}</span>}</div>
@@ -165,19 +166,20 @@ const Kit = ({ of }: { of: [string, string] }) => <svg className="cb-kit" width=
 function Attack({ g, s }: { g: Game; s: Shot }) {
   const { club: c, t } = s, open = openFoes(c), next = FOES.findIndex((_, i) => i < open && (c.stars[i] ?? 0) < 3), tired = c.resting.reduce((n, r) => n + r.n, 0), back = Math.max(0, ...c.resting.map((r) => r.end - t));
   return <section className="cb-page" role="dialog" aria-label="Attack"><header><h2>Attack</h2><button onClick={() => g.sheet(null)} aria-label="Close"><Cross s={22} /></button></header>
+    {c.visits.length > 0 && <ul className="cb-came"><li><h3>They came to you</h3></li>{c.visits.slice(0, 2).map((v) => <li key={v.at}><div><b>{FOES[v.foe].name}</b><small>{took(v)}</small></div><button onClick={() => g.watch(v)}>Watch</button>{c.owed[v.foe] && <button data-main onClick={() => g.visit(v.foe)}>Revenge</button>}</li>)}</ul>}
     <ul className="cb-rules">{RULES.map((r) => <li key={r}><Star s={20} />{r}</li>)}</ul>
     <ul className="cb-foes">{FOES.map((f, i) => { const n = c.stars[i] ?? 0, shut = i >= open; return <li key={f.name} data-shut={shut || undefined}><Kit of={f.kit} /><div><b>{f.name}</b>{shut ? <small>Win a star at {FOES[i - 1].name}</small> : <small><Coins.cash s={17} />{num(pot(c, i, f.ground.cash, t))} <Coins.talent s={17} />{num(pot(c, i, f.ground.talent, t))}</small>}</div><Stars n={n} />{shut ? <i><Lock s={20} /></i> : <button data-aim={i === next ? "visit" : undefined} data-main={i === next || undefined} onClick={() => g.visit(i)}>Go</button>}</li>; })}</ul>
     <footer>{PLAYER_IDS.filter((p) => c.players[p] > 0).map((p) => <span key={p}><b>{c.players[p]}</b> {PLAYERS[p].name}{c.players[p] > 1 && "s"}</span>)}{tired > 0 && <span className="cb-tired"><b>{tired}</b> resting, {span(back)}</span>}{squadSize(c) === 0 && <span>No players yet. Sign some at the training pitch</span>}</footer></section>;
 }
 /** Over somebody else's ground: the three things worth a star, the clock, and your men. */
 function AwayDay({ g, s }: { g: Game; s: Shot }) {
-  const d = s.trip!, f = FOES[d.foe], w = d.score, won = [w.half, w.stadium, w.all], [sure, setSure] = useState(false), left = Math.ceil(d.left); if (d.phase === "end") return <FullTime g={g} s={s} />;
+  const d = s.trip!, f = FOES[d.foe], w = d.score, won = [w.half, w.stadium, w.all], [sure, setSure] = useState(false), left = Math.ceil(d.left); if (d.phase === "end") return d.watch ? <Seen g={g} s={s} /> : <FullTime g={g} s={s} />;
   return <>
-    <header className="cb-day"><div><button onClick={() => (d.phase === "look" || sure ? g.whistle() : setSure(true))}>{d.phase === "look" ? "Leave" : sure ? "Sure?" : "End"}</button><b>{f.name}</b><time data-low={left <= 30 || undefined}>{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</time></div>
+    <header className="cb-day"><div><button onClick={() => (d.watch || d.phase === "look" || sure ? g.whistle() : setSure(true))}>{d.watch ? "Skip" : d.phase === "look" ? "Leave" : sure ? "Sure?" : "End"}</button><b>{f.name}{d.watch && " at yours"}</b><time data-low={left <= 30 || undefined}>{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</time></div>
       <ul>{RULES.map((r, i) => <li key={r} data-won={won[i] || undefined}><Star s={19} on={won[i]} />{r}{i !== 1 && !won[i] && <i style={{ transform: `scaleX(${Math.min(1, i ? w.part : w.part * 2)})` }} />}</li>)}</ul></header>
-    <div className="cb-take"><span data-take="cash"><Coins.cash s={24} /><Count n={pot(s.club, d.foe, w.cash, s.t)} /></span><span data-take="talent"><Coins.talent s={24} /><Count n={pot(s.club, d.foe, w.talent, s.t)} /></span></div>
+    <div className="cb-take"><span data-take="cash"><Coins.cash s={24} /><Count n={d.watch ? w.cash : pot(s.club, d.foe, w.cash, s.t)} /></span><span data-take="talent"><Coins.talent s={24} /><Count n={d.watch ? w.talent : pot(s.club, d.foe, w.talent, s.t)} /></span></div>
     {s.lit && s.lit.which >= 0 && <div className="cb-lit" key={s.lit.n} data-which={s.lit.which} aria-live="polite"><Star s={150} /><b>{RULES[s.lit.which]}</b></div>}
-    <nav className="cb-bench">{PLAYER_IDS.map((p) => <button key={p} data-on={d.pick === p && d.bench[p] > 0 || undefined} data-off={!d.bench[p] || undefined} onClick={() => g.choose(p)}><b>{PLAYERS[p].name}</b><small>{KICKS[p].how}</small><u>{d.bench[p]}</u></button>)}<button className="cb-fast" aria-pressed={d.fast} data-on={d.fast || undefined} onClick={() => g.hurry()} aria-label="Twice as fast"><b>2x</b></button></nav>
+    <nav className="cb-bench" data-watch={d.watch ? "" : undefined}>{!d.watch && PLAYER_IDS.map((p) => <button key={p} data-on={d.pick === p && d.bench[p] > 0 || undefined} data-off={!d.bench[p] || undefined} onClick={() => g.choose(p)}><b>{PLAYERS[p].name}</b><small>{KICKS[p].how}</small><u>{d.bench[p]}</u></button>)}<button className="cb-fast" aria-pressed={d.fast} data-on={d.fast || undefined} onClick={() => g.hurry()} aria-label="Twice as fast"><b>2x</b></button></nav>
   </>;
 }
 function FullTime({ g, s }: { g: Game; s: Shot }) {
@@ -188,6 +190,14 @@ function FullTime({ g, s }: { g: Game; s: Shot }) {
     <footer><div className="cb-haul">{k.cash > 0 && <span><Coins.cash s={30} /><RunUp n={k.cash} /></span>}{k.talent > 0 && <span><Coins.talent s={30} /><RunUp n={k.talent} /></span>}{k.tickets > 0 && <span><Coins.tickets s={30} />{k.tickets}</span>}{k.cash + k.talent + k.tickets === 0 && <span>Nothing this time</span>}</div>
     {k.full ? <p>No room for more cash</p> : opens && <p>Next: {opens.name}</p>}
     <button className="cb-go" onClick={() => g.back()}>Home</button></footer></div>;
+}
+/** What somebody else's visit came to. */
+const took = (v: Visit) => (v.stars ? <>{v.cash > 0 && <><Coins.cash s={18} />-{num(v.cash)} </>}{v.talent > 0 && <><Coins.talent s={18} />-{num(v.talent)}</>}{v.cash + v.talent === 0 && "Took nothing"}</> : <>Seen off <Coins.tickets s={18} />+1</>);
+function Seen({ g, s }: { g: Game; s: Shot }) {
+  const v = s.trip!.watch!, able = squadSize(s.club) > 0;
+  return <div className="cb-full" role="dialog" aria-label="How it went"><header><small>{FOES[v.foe].name}</small><h2>{v.stars ? "They got in" : "Seen off"}</h2></header><ul />
+    <footer><div className="cb-haul"><span>{took(v)}</span></div>{v.stars === 0 ? <p>{v.beaten} walked home early</p> : s.club.owed[v.foe] && <p>Go back and their till is full</p>}
+      <div className="cb-two">{s.club.owed[v.foe] && able && <button className="cb-go" onClick={() => { g.back(); g.visit(v.foe); }}>Revenge</button>}<button className="cb-go" data-plain={(s.club.owed[v.foe] && able) || undefined} onClick={() => g.back()}>Home</button></div></footer></div>;
 }
 const RunUp = ({ n }: { n: number }) => { const [v, set] = useState(0); useEffect(() => { const k = window.setTimeout(() => set(n), 500); return () => clearTimeout(k); }, [n]); return <Count n={v} />; };
 /** The stadium has gone up: the one big moment. */
