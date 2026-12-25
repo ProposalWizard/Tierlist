@@ -3647,6 +3647,20 @@ export const ADMIN_GUIDES = {
     inGame: ["Nowhere yet. It is not linked from the site; players who type the address are turned away."],
     dev: "app/mind-the-window, components/toss, lib/toss (ball and rules in sim.ts and stars.ts, levels in levels/garden.ts). The garden is built and lit by tools/toss (README there). Add ?flick to the address to swipe instead of pull, ?level=5 to open a level. Tests: npx tsx tests/toss/physics.mts, npx tsx tests/toss/stars.mts.",
   },
+  "/club-builder-dev": {
+    title: "Club builder",
+    what: "Build a football club from a park pitch. Your land fills the screen: put buildings on it, collect what they make, spend it on bigger ones, and take the stadium from level 1 to 4. Attacking other clubs is the next step and is not in yet. Only the team can open it for now.",
+    buttons: [
+      { group: "The land", items: [["Drag", "Move round your land."], ["Pinch or mouse wheel", "Closer or further away."], ["Tap a building", "It lifts and shows its name, level and what you can do with it. If a coin or star is over it, the first tap collects."], ["Hold a building, then drag", "Pick it up. Squares under it go green or red. The tick puts it down, the cross puts it back."], ["Tap a tree, skip or heap", "Clear it for a small reward. Things outside the fence wait for a bigger stadium."]] },
+      { group: "Along the top", items: [["Green coin", "Cash, and how much you can keep."], ["Blue star", "Talent, and how much you can keep."], ["Gold ticket", "Rare. Finishes a job early or hires a builder."], ["Yellow hat", "Builders free, out of how many you have."]] },
+      { group: "Along the bottom", items: [["Attack", "Locked. It opens with the next step."], ["Goals", "Things to aim for. Each pays gold tickets. Sound on or off is here too."], ["Build", "Every building, its price, and how many you may have."]] },
+      { group: "On a building", items: [["Level 2, Level 3 …", "Send a builder to make it bigger."], ["Finish now", "End the job at once with gold tickets."], ["Collect", "Pick up what it has made."], ["Quick tray, Full oven and the like", "Choose a short job or a long one. It keeps doing the one you chose last."], ["Move", "Pick it up."], ["Sunday Leaguer, Winger, Big Centre-Half", "On the training pitch: sign one more."]] },
+      { group: "For testing (inside Goals)", items: [["Skip 1 hour, Skip 8 hours", "Jump ahead, as if you had been away."], ["Start again", "Tap twice. Your club is wiped."]] },
+    ],
+    saving: ["Your club is saved in this browser only, by itself, after every move. Another phone starts from scratch."],
+    inGame: ["Nowhere yet. It is not linked from the site; players who type the address are turned away."],
+    dev: "app/club-builder-dev, components/club (screen and fingers), components/club/view (the picture), lib/club (all the rules; every price and time is in data.ts). The plan: docs/new-games-2026-12/full-club-builder.md. Tests: npx tsx tests/club/rules.mts, npx tsx tests/club/econ.mts (plays 14 days as three kinds of player), node tests/club/play.mjs (a real browser). A folder that runs on its own: node tools/club/page.mjs. Add ?boxes to the address for plain boxes instead of the art.",
+  },
   "/draft-dev": {
     title: "Draft (dev)",
     what: "A copy of the PL Draft game with the V2 setup screen, for trying a new look.",

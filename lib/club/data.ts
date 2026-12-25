@@ -18,6 +18,8 @@ const S = 1, M = 60, H = 3600;
 /** How many squares wide the open part of the land is at stadium level 1, 2, 3, 4. */
 export const OPEN = [22, 28, 34, 40];
 export const TOP_STADIUM = 4;
+/** What the ground is at each level, as people would say it. */
+export const STADIUM_NAMES = ["The park pitch", "Railings and a stand", "The tin-roof terrace", "Two proper stands"];
 
 export interface Batch { name: string; secs: number; pay: number[] }
 export interface BuildingDef {

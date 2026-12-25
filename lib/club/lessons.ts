@@ -13,8 +13,8 @@ const first = (c: Club, type: BuildingId) => c.buildings.find((b) => b.type === 
 const buy = (type: BuildingId, say: string, many = 1): Lesson => ({ id: type, say, done: (c) => countOf(c, type) >= many, point: () => ({ buy: type }), robot: (c) => { const at = spotFor(c, type, 24, 30); return at && { do: "place", type, ...at }; } });
 export const LESSONS: Lesson[] = [
   buy("turnstiles", "Let the fans in"),
-  { id: "collect", say: "Take the gate money", done: (c) => c.tally.cash > 0, point: (c, t) => { const b = first(c, "turnstiles"), w = b && waiting(c, b, t); return b && w && w.n >= 5 ? { pick: b.id } : null; }, robot: (c, t) => { const b = first(c, "turnstiles")!; return (waiting(c, b, t)?.n ?? 0) >= 5 ? { do: "collect", id: b.id } : null; } },
   buy("hut", "Hire a second builder", 2),
+  { id: "collect", say: "Take the gate money", done: (c) => c.tally.cash > 0, point: (c, t) => { const b = first(c, "turnstiles"), w = b && waiting(c, b, t); return b && w && w.n >= 10 ? { pick: b.id } : null; }, robot: (c, t) => { const b = first(c, "turnstiles")!; return (waiting(c, b, t)?.n ?? 0) >= 10 ? { do: "collect", id: b.id } : null; } },
   buy("scout", "Go and find talent"),
   buy("changing", "Somewhere to get changed"),
   buy("training", "Somewhere to train"),

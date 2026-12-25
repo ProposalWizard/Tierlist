@@ -171,7 +171,7 @@ function step(c: Club, at: number, out: Happening[]) {
   for (const b of c.buildings) {
     if (b.job && b.job.end <= at) {
       settle(c, at); b.level++; delete b.job; const d = BUILDINGS[b.type];
-      if (b.level === 1) { if (d.flow) { b.stock = 0; b.since = at; } if (d.batch) startBatch(c, b, "short", at); if (b.type === "training") b.queue = []; }
+      if (b.level === 1) { if (d.flow) { b.stock = d.flow.holds[0] / 10; b.since = at; } /* a few were waiting for the doors to open */ if (d.batch) startBatch(c, b, "short", at); if (b.type === "training") b.queue = []; }
       out.push({ what: "built", id: b.id, type: b.type, level: b.level, at });
     }
     while (b.queue?.length && b.queue[0].end <= at) { const q = b.queue.shift()!; c.players[q.player]++; out.push({ what: "trained", id: b.id, player: q.player, at }); }

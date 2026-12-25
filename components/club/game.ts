@@ -1,0 +1,210 @@
+/**
+ * THE GAME BEHIND THE SCREEN. Holds the club, its time and its save, reads the fingers, and tells the picture and
+ * the menus what to show. It decides nothing about prices or times: every change goes through act() in lib/club/rules.ts.
+ */
+import { BUILDINGS, FOOT, LAND, type BuildingId, type Coin, type PlayerId } from "../../lib/club/data";
+import { gameTime, pack, unpack } from "../../lib/club/clock";
+import { lesson, type Lesson } from "../../lib/club/lessons";
+import { act, advance, boostAt, buildersOf, byId, clashes, nextTime, openLand, spotFor, stadiumLevel, waiting, whyNotPlace, type Action, type Building, type Club, type Happening, type No } from "../../lib/club/rules";
+import type { ClubView, CreateClubView, Thing } from "../../lib/club/view-api";
+import { Sound } from "./sound";
+
+const KEY = "club-builder:v1", KIT: [string, string] = ["#d3222a", "#ffffff"];
+export interface Placing { type: BuildingId; x: number; y: number; of: number | null; ok: boolean; more: number }
+export interface Away { ms: number; done: Happening[]; cash: number; talent: number }
+export interface Shot {
+  club: Club; t: number; up: boolean; sel: number | null; sheet: null | "build" | "goals"; placing: Placing | null;
+  toast: { text: string; n: number } | null; away: Away | null; party: { level: number; n: number } | null; muted: boolean; lesson: Lesson | null; wobble: number;
+}
+export const SAY: Record<No, string> = { money: "Not enough yet", tickets: "Not enough gold tickets", builders: "All your builders are busy", limit: "That is all you can have", stadium: "Needs a bigger stadium", space: "It doesn't fit there", busy: "Not finished yet", empty: "Nothing to collect yet", full: "No room for more", room: "Changing rooms are full", top: "Top level", wants: "Build more first", locked: "Not yet", done: "Already done", what: "Not now" };
+const FULL: Record<Coin, string> = { cash: "No room for more cash. Spend it, or grow the ticket office", talent: "No room for more talent. Spend it, or grow the trophy vault" };
+
+/** Is there enough waiting to be worth a bubble? */
+export const bubble = (c: Club, b: Building, t: number) => { const w = waiting(c, b, t); return w && w.n > 0 && (b.batch || w.n >= Math.max(10, w.of * 0.05)) ? w : null; };
+type XY = { x: number; y: number };
+const onLand = (v: number, n: number) => Math.min(LAND - n, Math.max(0, Math.round(v)));
+
+export class Game {
+  private club: Club; private wall: number; private view: ClubView | null = null; private raf = 0; private last = 0; private look = 0; private saved = 0; private shot: Shot; private listeners = new Set<() => void>(); private n = 0; private toastOff = 0; private partyOff = 0; private saidLesson = ""; private pictures = new Map<string, Promise<string>>(); private gone = false;
+  readonly sound: Sound;
+  /** Little signs that ride on buildings: the menus put them here, the frame moves them. */
+  readonly tags = new Map<string, HTMLElement>();
+  hand: HTMLElement | null = null;
+
+  constructor(private root: HTMLElement, private canvas: HTMLCanvasElement) {
+    let text: string | null = null, muted = false; try { text = localStorage.getItem(KEY); muted = localStorage.getItem(`${KEY}:quiet`) === "1"; } catch { /* no storage: play without it */ }
+    const now = Date.now(), s = unpack(text, now, Math.floor(Math.random() * 1e9)); if (s.broken) try { localStorage.setItem(`${KEY}:broken`, text!); } catch { /* full */ }
+    this.club = s.club; this.wall = s.wall; this.sound = new Sound(muted);
+    this.shot = { club: s.club, t: s.club.t, up: false, sel: null, sheet: null, placing: null, toast: null, away: null, party: null, muted, lesson: null, wobble: 0 };
+    if (!s.fresh) this.comeBack();
+  }
+  subscribe = (f: () => void) => { this.listeners.add(f); return () => { this.listeners.delete(f); }; };
+  get = () => this.shot;
+  private tell(p: Partial<Shot> = {}) { if (this.gone) return; const s = { ...this.shot, club: this.club, t: this.now(), ...p }; s.lesson = s.up && !s.away ? lesson(this.club) : null; this.shot = s; this.listeners.forEach((f) => f()); }
+  now() { return gameTime(this.club.t, this.wall, Date.now()); }
+
+  async start(make: CreateClubView) {
+    if (this.gone) return; const v = (this.view = make(this.canvas, { manual: true })); v.resize(); this.show(); const mid = this.middle(); v.camera.set({ ...mid, zoom: 0.05 }); await v.ready; if (this.gone) return;
+    this.last = performance.now(); this.raf = requestAnimationFrame(this.frame); this.tell({ up: true }); v.camera.set({ ...mid, zoom: 0.2 }, 900);
+  }
+  private middle(): XY { const { from, to } = openLand(this.club), k = 0.55; return { x: from + (to - from) * k, y: from + (to - from) * k }; }
+
+  /* ---------- time ---------- */
+  private frame = (n: number) => {
+    this.raf = requestAnimationFrame(this.frame); const dt = Math.min(0.1, Math.max(0, (n - this.last) / 1000)); this.last = n;
+    if (Date.now() < this.wall) this.wall = Date.now(); // the phone's clock went back: carry on from here
+    const t = this.now(); if (t >= nextTime(this.club)) { const r = advance(this.club, t); this.set(r.club); this.show(); for (const h of r.happened) this.happen(h); this.tell(); }
+    if (n - this.look > 250) { this.look = n; this.tell(); this.show(); } if (n - this.saved > 8000) this.save();
+    this.edge(dt); this.view?.step(dt); this.ride();
+  };
+  /** The club has moved on. Its time and the phone's are read together, so the two never drift. */
+  private set(c: Club) { const t = this.now(); this.club = c.t < t && nextTime(c) > t ? { ...c, t } : c; this.wall = Date.now(); }
+  private happen(h: Happening) {
+    const id = String(h.id);
+    if (h.what === "built") {
+      this.view?.celebrate(id); buzz(12);
+      if (h.type === "stadium") { this.sound.play("crowd", 0.5); this.sound.play("up", 0.4); const s = byId(this.club, h.id)!; this.view?.camera.set({ x: s.x + 8, y: s.y + 8, zoom: 0.1 }, 1100); this.pick(null); this.tell({ party: { level: h.level, n: ++this.n }, sheet: null }); clearTimeout(this.partyOff); this.partyOff = window.setTimeout(() => this.tell({ party: null }), 5200); }
+      else this.sound.play(h.level === 1 ? "cheer" : "done", 0.35);
+    } else if (h.what === "cleared") { this.sound.play("done", 0.4); if (this.shot.sel === h.id) this.pick(null); }
+    else if (h.what === "trained") this.sound.play("thump", 0.4);
+  }
+  /** Back from being away: run everything that finished, and say so if it was more than a moment. */
+  private comeBack() {
+    const was = this.club.t, r = advance(this.club, this.now()); this.set(r.club); const c = this.club, ms = c.t - was, sum = (coin: Coin) => c.buildings.reduce((n, b) => { const w = waiting(c, b, c.t); return w?.coin === coin ? n + w.n : n; }, 0);
+    const done = r.happened.filter((h) => h.what !== "grew"), cash = sum("cash"), talent = sum("talent"), long = ms > 180e3 && (done.length > 0 || cash + talent > 50);
+    if (long) { this.drop(); this.pick(null); } this.show(); this.tell(long ? { away: { ms, done, cash, talent }, sheet: null } : {});
+  }
+  hidden(h: boolean) { this.sound.hush(h); if (h) this.save(); else if (this.shot.up) { this.last = performance.now(); this.comeBack(); } }
+  save() { this.saved = performance.now(); if (this.gone) return; this.set(this.club); try { localStorage.setItem(KEY, pack(this.club, this.wall)); } catch { /* no room: the game goes on */ } }
+  /** The same club, open in another tab, saved: take that one, never write over it with this. */
+  other(e: StorageEvent) { if (e.key !== KEY || !e.newValue) return; const s = unpack(e.newValue, Date.now(), 1); if (s.broken) return; this.club = s.club; this.wall = s.wall; this.drop(); this.pick(null); this.show(); this.tell(); }
+
+  /* ---------- doing ---------- */
+  private do(a: Action): boolean {
+    const r = act(this.club, a, this.now()); this.set(r.club); for (const h of r.happened) this.happen(h); this.show();
+    if (!r.ok) { this.no(r.why === "full" && "id" in a ? FULL[waiting(this.club, byId(this.club, a.id)!, this.club.t)!.coin] : SAY[r.why]); return false; }
+    if (a.do === "collect") { const el = this.root.querySelector(`[data-count="${r.coin}"]`)?.getBoundingClientRect(), o = this.canvas.getBoundingClientRect(); this.view?.collect(String(a.id), r.coin!, el && { x: el.left - o.left + 14, y: el.top - o.top + el.height / 2 }); this.pop(a.id, `+${r.got!.toLocaleString("en-GB")}`, r.coin!); this.sound.play("coin", 0.45, r.coin === "cash" ? 1 : 1.2); buzz(8); }
+    this.save(); this.tell(); return true;
+  }
+  /** Say why not, with a shake and a dull knock. */
+  no(text: string) { this.toast(text); this.sound.play("thump", 0.3, 0.8); this.tell({ wobble: ++this.n }); }
+  collect(id: number) { return this.do({ do: "collect", id }); }
+  upgrade(id: number) { if (this.do({ do: "upgrade", id })) { this.sound.play("tap", 0.5); buzz(10); } }
+  finish(id: number) { if (this.do({ do: "finish", id })) this.sound.play("pop", 0.4); }
+  batch(id: number, size: "short" | "long") { if (this.do({ do: "batch", id, size })) this.sound.play("tap", 0.5); }
+  train(id: number, player: PlayerId) { if (this.do({ do: "train", id, player })) this.sound.play("tap", 0.5); }
+  clear(id: number) { if (this.do({ do: "clear", id })) this.sound.play("tap", 0.5); }
+  claim(goal: string) { if (this.do({ do: "claim", goal })) this.sound.play("pop", 0.5); }
+  collectAll() { this.tell({ away: null }); let i = 0; for (const b of this.club.buildings) if (bubble(this.club, b, this.now())) setTimeout(() => { if (!this.gone && bubble(this.club, byId(this.club, b.id)!, this.now())) this.do({ do: "collect", id: b.id }); }, 90 * i++); }
+
+  /* ---------- the screen ---------- */
+  sheet(s: Shot["sheet"]) { this.sound.wake(); this.sound.play("tap", 0.4); this.pick(null); this.tell({ sheet: s }); }
+  shut() { this.tell({ away: null, party: null }); }
+  quiet() { const muted = !this.shot.muted; this.sound.muted = muted; try { localStorage.setItem(`${KEY}:quiet`, muted ? "1" : "0"); } catch { /* fine */ } this.tell({ muted }); }
+  toast(text: string) { this.tell({ toast: { text, n: ++this.n } }); clearTimeout(this.toastOff); this.toastOff = window.setTimeout(() => this.tell({ toast: null }), 2200); }
+  pick(id: number | null) { if (id !== null && id !== this.shot.sel) this.sound.play("tap", 0.35); this.view?.select(id === null ? null : String(id)); if (this.shot.sel !== id) this.tell({ sel: id }); if (id !== null) this.reveal(id); }
+  /** The panel covers the bottom of the screen: bring what you tapped up above it. */
+  private reveal(id: number) { const p = this.spot(id), v = this.view; if (!p || !v) return; const W = this.canvas.clientWidth, H = this.canvas.clientHeight, x = Math.min(W - 60, Math.max(60, p.x)), y = W < 700 && p.y > H - 300 ? H * 0.34 : Math.max(110, p.y); if (x === p.x && y === p.y) return; const g = v.pick(W / 2 + p.x - x, H / 2 + p.y - y); v.camera.set({ x: g.fx, y: g.fy }, 260); }
+  picture(type: BuildingId, level: number) { const k = `${type}${level}`; let p = this.pictures.get(k); if (!p && this.view) this.pictures.set(k, (p = this.view.picture(type, level))); return p; }
+  /** For testing: jump on in time, or start from nothing. */
+  skip(hours: number) { this.wall -= hours * 36e5; this.tell({ sheet: null }); this.comeBack(); this.save(); }
+  again() { const u = unpack(null, Date.now(), Math.floor(Math.random() * 1e9)); this.club = u.club; this.wall = u.wall; this.saidLesson = ""; this.save(); this.drop(); this.pick(null); this.show(); this.tell({ sheet: null, away: null }); this.view?.camera.set({ ...this.middle(), zoom: 0.2 }, 600); }
+
+  buy(type: BuildingId) {
+    const why = whyNotPlace(this.club, type); if (why) { this.no(SAY[why]); return; }
+    const cam = this.view!.camera.get(), at = spotFor(this.club, type, cam.x, cam.y); if (!at) { this.no("No room. Clear something first"); return; }
+    this.sound.play("tap", 0.5); this.pick(null); this.tell({ sheet: null }); this.hold(type, at.x, at.y, null); const [w, h] = FOOT[type]; this.view!.camera.set({ x: at.x + w / 2, y: at.y + h / 2, zoom: Math.max(0.36, cam.zoom) }, 420);
+  }
+  move(id: number) { const b = byId(this.club, id); if (!b) return; this.pick(null); this.hold(b.type, b.x, b.y, id); }
+  private hold(type: BuildingId, x: number, y: number, of: number | null) {
+    const bad = clashes(this.club, type, x, y, of ?? undefined), was = this.shot.placing; if (was && (was.x !== x || was.y !== y)) buzz(4);
+    this.view!.ghost({ kind: type, level: Math.max(1, (of !== null && byId(this.club, of)?.level) || 1), x, y, ok: !bad.length, bad, of: of === null ? undefined : String(of) }); this.tell({ placing: { type, x, y, of, ok: !bad.length, more: boostAt(this.club, type, x, y, of ?? undefined) } });
+  }
+  /** The tick. */
+  put() {
+    const p = this.shot.placing; if (!p) return; if (!p.ok) { this.no(SAY.space); return; }
+    if (this.do(p.of === null ? { do: "place", type: p.type, x: p.x, y: p.y } : { do: "move", id: p.of, x: p.x, y: p.y })) { this.drop(); this.sound.play("thump", 0.6); buzz(15); }
+  }
+  /** The cross. */
+  drop() { this.view?.ghost(null); if (this.shot.placing) this.tell({ placing: null }); }
+
+  /** The club as the picture wants it. */
+  private show() {
+    const c = this.club, t = this.now(), { from, to } = openLand(c), part = (j: { start: number; end: number }) => Math.min(1, Math.max(0, (t - j.start) / Math.max(1, j.end - j.start)));
+    const things: Thing[] = c.buildings.map((b) => { const w = waiting(c, b, t), [wide, deep] = FOOT[b.type]; return { id: String(b.id), kind: b.type, level: b.level, x: b.x, y: b.y, w: wide, h: deep, ...(b.job ? { busy: part(b.job) } : {}), ...(w ? { ready: w.n / Math.max(1, w.of) } : {}) }; });
+    for (const o of c.obstacles) things.push({ id: String(o.id), kind: o.type, level: 1, x: o.x, y: o.y, w: FOOT[o.type][0], h: FOOT[o.type][1], ...(o.job ? { clearing: true, busy: part(o.job) } : {}) });
+    this.view?.setState({ things, open: { x0: from, y0: from, x1: to, y1: to }, kit: KIT, crowd: Math.min(1, 0.12 + stadiumLevel(c) * 0.12 + c.buildings.filter((b) => BUILDINGS[b.type].group === "cash" && b.level > 0).length * 0.05), players: c.players, builders: buildersOf(c).total });
+  }
+  private spot(id: number): XY | null { const k = byId(this.club, id) ?? this.club.obstacles.find((o) => o.id === id); if (!k || !this.view) return null; const [w, h] = FOOT[k.type]; return this.view.project(k.x + w / 2, k.y + h / 2, this.view.top(String(id))); }
+  /** Each frame: carry the signs with their buildings, and point the hand. */
+  private ride() {
+    const v = this.view; if (!v) return; const W = this.canvas.clientWidth, H = this.canvas.clientHeight;
+    for (const [k, el] of Array.from(this.tags)) {
+      if (k === "place") { const p = this.shot.placing; if (!p) continue; const [w, h] = FOOT[p.type], a = v.project(p.x + w, p.y + h); el.style.transform = `translate3d(${Math.min(W - 78, Math.max(78, a.x)).toFixed(1)}px,${Math.min(H - 112, Math.max(120, a.y + 14)).toFixed(1)}px,0)`; continue; }
+      const p = this.spot(Number(k)); if (p) el.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0)`;
+    }
+    const hand = this.hand; if (!hand) return; const to = this.touches.size ? null : this.aim(); if (!to) { hand.style.opacity = "0"; return; }
+    hand.style.opacity = "1"; hand.style.transform = `translate3d(${to.x.toFixed(1)}px,${to.y.toFixed(1)}px,0)`; hand.dataset.from = to.y > H * 0.7 ? "above" : "below"; hand.dataset.side = to.x < 130 ? "l" : to.x > W - 130 ? "r" : "m";
+  }
+  /** Where the lesson's hand goes: the real button, or the real building. */
+  private aim(): XY | null {
+    const { lesson: l, sheet, sel, placing, away, party } = this.shot; if (!l || away || party || sheet === "goals") return null; const o = this.root.getBoundingClientRect();
+    const at = (name: string): XY | null => { const r = this.root.querySelector(`[data-aim="${name}"]`)?.getBoundingClientRect(); if (!r?.width) return null; const top = r.top - o.top; return { x: r.left - o.left + r.width / 2, y: r.height > 90 ? top + r.height * 0.55 : top > o.height * 0.7 ? top + 6 : top + r.height - 6 }; };
+    const p = l.point(this.club, this.now()); if (placing) return p && "buy" in p && placing.type === p.buy && placing.ok ? at("tick") : null; if (!p) return null;
+    if (sel !== null && "buy" in p) return whyNotPlace(this.club, p.buy) ? null : at("close"); if ("buy" in p) { if (whyNotPlace(this.club, p.buy)) return null; return at(sheet === "build" ? `buy-${p.buy}` : "build"); }
+    if (sheet) return null; const id = "pick" in p ? p.pick : p.on; if (sel === id) return at("on" in p ? p.press : "collect"); if (sel !== null) return at("close");
+    if (this.saidLesson !== l.id) { this.saidLesson = l.id; const b = byId(this.club, id)!, [w, h] = FOOT[b.type]; this.view!.camera.set({ x: b.x + w / 2, y: b.y + h / 2 }, 600); }
+    return this.spot(id);
+  }
+  private pop(id: number, text: string, coin: Coin) { const p = this.spot(id); if (!p) return; const el = document.createElement("i"); el.className = `cb-pop cb-${coin}`; el.textContent = text; el.style.left = `${p.x}px`; el.style.top = `${p.y}px`; this.root.append(el); setTimeout(() => el.remove(), 900); }
+
+  /* ---------- fingers ---------- */
+  private touches = new Map<number, XY>(); private from: (XY & { at: number; id: number | null }) | null = null; private grab: { dx: number; dy: number } | null = null; private moved = false; private pinched = false; private speed = { x: 0, y: 0, at: 0 }; private longer = 0; private drag: XY | null = null;
+  private xy(e: { clientX: number; clientY: number }): XY { const r = this.canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  /** Is this point on the building in hand? A finger is fat, so the squares round it count too. */
+  private onGhost(p: XY) { const g = this.shot.placing; if (!g) return null; const h = this.view!.pick(p.x, p.y), [w, d] = FOOT[g.type], on = h.fx >= g.x - 0.8 && h.fy >= g.y - 0.8 && h.fx <= g.x + w + 0.8 && h.fy <= g.y + d + 0.8, roof = this.view!.project(g.x + w / 2, g.y + d / 2, 2); return on || Math.hypot(roof.x - p.x, roof.y - p.y) < 34 ? { dx: h.fx - g.x, dy: h.fy - g.y } : null; }
+  down(e: PointerEvent) {
+    if (!this.view || this.shot.away || (e.pointerType === "mouse" && e.button !== 0)) return; this.sound.wake(); const p = this.xy(e); try { this.canvas.setPointerCapture(e.pointerId); } catch { /* already up */ } this.touches.set(e.pointerId, p); clearTimeout(this.longer);
+    if (this.touches.size > 1) { this.pinched = true; this.grab = null; this.drag = null; return; } // a second finger is always the camera
+    this.view.camera.pan(0, 0); this.moved = this.pinched = false; this.speed = { x: 0, y: 0, at: performance.now() }; const hit = this.view.pick(p.x, p.y), id = hit.id === null ? null : Number(hit.id); this.from = { ...p, at: performance.now(), id }; this.grab = this.onGhost(p);
+    if (!this.grab && !this.shot.placing && !this.shot.sheet && id !== null && byId(this.club, id)) this.longer = window.setTimeout(() => { if (this.moved || this.pinched || !this.from) return; this.lift(id); buzz(20); }, 340);
+  }
+  private lift(id: number) { this.move(id); const g = this.shot.placing!, h = this.view!.pick(this.from!.x, this.from!.y); this.grab = { dx: h.fx - g.x, dy: h.fy - g.y }; }
+  over(e: PointerEvent) {
+    const was = this.touches.get(e.pointerId); if (!was || !this.view) return; const p = this.xy(e), cam = this.view.camera; this.touches.set(e.pointerId, p);
+    if (this.touches.size > 1) {
+      const two = Array.from(this.touches).slice(0, 2); if (!two.some(([id]) => id === e.pointerId)) return; const now = two.map(([, k]) => k), old = two.map(([id, k]) => (id === e.pointerId ? was : k)), far = (k: XY[]) => Math.hypot(k[0].x - k[1].x, k[0].y - k[1].y), mid = (k: XY[]) => ({ x: (k[0].x + k[1].x) / 2, y: (k[0].y + k[1].y) / 2 }), a = mid(old), b = mid(now);
+      cam.pan(b.x - a.x, b.y - a.y); if (far(old) > 10) cam.zoomBy(far(now) / far(old), b.x, b.y); return;
+    }
+    if (!this.from || this.pinched) return;
+    if (!this.moved) {
+      if (Math.hypot(p.x - this.from.x, p.y - this.from.y) < 8) return; this.moved = true; clearTimeout(this.longer);
+      if (!this.grab && !this.shot.placing && this.shot.sel !== null && this.from.id === this.shot.sel && byId(this.club, this.from.id)) this.lift(this.from.id); else if (!this.grab) { cam.pan(p.x - this.from.x, p.y - this.from.y); return; }
+    }
+    if (this.grab) { this.drag = p; this.carry(p); return; }
+    const now = performance.now(), dt = Math.max(4, now - this.speed.at) / 1000, k = Math.min(1, dt * 18); this.speed = { x: this.speed.x + ((p.x - was.x) / dt - this.speed.x) * k, y: this.speed.y + ((p.y - was.y) / dt - this.speed.y) * k, at: now }; cam.pan(p.x - was.x, p.y - was.y);
+  }
+  private carry(p: XY) { const g = this.shot.placing; if (!g || !this.grab) return; const h = this.view!.pick(p.x, p.y), [w, d] = FOOT[g.type], x = onLand(h.fx - this.grab.dx, w), y = onLand(h.fy - this.grab.dy, d); if (x !== g.x || y !== g.y) this.hold(g.type, x, y, g.of); }
+  /** Carrying something to the edge of the screen moves the land along. */
+  private edge(dt: number) { const p = this.drag; if (!p || !this.grab) return; const push = (v: number, n: number, a: number, b: number) => Math.max(-1, Math.min(1, v < a ? (a - v) / a : v > n - b ? -(v - n + b) / b : 0)), x = push(p.x, this.canvas.clientWidth, 44, 44), y = push(p.y, this.canvas.clientHeight, 96, 70); if (x || y) { this.view!.camera.pan(x * 420 * dt, y * 420 * dt); this.carry(p); } }
+  up(e: PointerEvent, lost = false) {
+    clearTimeout(this.longer); if (!this.touches.delete(e.pointerId) || !this.view || this.touches.size) return; const f = this.from, held = this.grab; this.drag = null; this.from = null; this.grab = null; if (!f || this.pinched || lost) return;
+    if (this.moved) { if (!held && performance.now() - this.speed.at < 60) this.view.camera.fling(this.speed.x, this.speed.y); return; }
+    if (held) return; const g = this.shot.placing; if (g) { const h = this.view.pick(f.x, f.y), [w, d] = FOOT[g.type], x = onLand(h.fx - w / 2, w), y = onLand(h.fy - d / 2, d), near = clashes(this.club, g.type, x, y, g.of ?? undefined).length ? spotFor(this.club, g.type, h.fx, h.fy) : null, use = near && Math.hypot(near.x - x, near.y - y) < 6 ? near : { x, y }; this.hold(g.type, use.x, use.y, g.of); return; }
+    this.tap(f.id);
+  }
+  /** A finger came down and up in one place. */
+  tap(id: number | null) {
+    if (this.shot.party) this.tell({ party: null }); if (this.shot.sheet) { this.tell({ sheet: null }); return; } const c = this.club, b = id === null ? undefined : byId(c, id);
+    if (b && this.shot.sel !== id && bubble(c, b, this.now())) { if (!this.collect(b.id)) this.pick(b.id); return; }
+    if (b) { this.pick(this.shot.sel === id ? null : id); return; }
+    const o = c.obstacles.find((k) => k.id === id), { from, to } = openLand(c); this.pick(o && o.x + FOOT[o.type][0] > from && o.y + FOOT[o.type][1] > from && o.x < to && o.y < to ? o.id : null);
+  }
+  wheel(e: WheelEvent) { e.preventDefault(); const p = this.xy(e); this.view?.camera.zoomBy(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? 0.012 : 0.004)), p.x, p.y); }
+  key(e: KeyboardEvent) { if (e.key === "Escape") { if (this.shot.placing) this.drop(); else { this.tell({ sheet: null, away: null }); this.pick(null); } } if (e.key === "Enter" && this.shot.placing && !(e.target instanceof HTMLButtonElement)) this.put(); }
+  fit() { this.view?.resize(); }
+  dispose() { this.save(); this.gone = true; cancelAnimationFrame(this.raf); clearTimeout(this.toastOff); clearTimeout(this.partyOff); clearTimeout(this.longer); this.view?.dispose(); this.sound.dispose(); }
+  /** For tests. */
+  get test() { return { view: this.view, club: this.club, put: (p: Partial<Club>) => { this.club = { ...this.club, ...p }; this.show(); this.tell(); this.save(); } }; }
+}
+const buzz = (ms: number) => { try { navigator.vibrate?.(ms); } catch { /* not on this phone */ } };
