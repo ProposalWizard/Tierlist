@@ -22,7 +22,7 @@ body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px;box
 main{max-width:340px;text-align:center}
 svg{width:56px;height:56px;display:block;margin:0 auto 20px}
 h1{font:700 28px/1.12 "Inter Tight Variable","Inter Variable",system-ui,sans-serif;letter-spacing:-.01em;margin:0 0 8px}
-p{margin:0;color:light-dark(#5b635c,#a3aca4)}
+p{margin:0;color:light-dark(#5b635c,#a3aca4);text-wrap:balance}
 a{display:inline-flex;align-items:center;min-height:44px;margin-top:22px;padding:0 20px;border-radius:9px;background:light-dark(#14432a,#a9dcb9);color:light-dark(#fff,#0f2417);font-weight:600;text-decoration:none}
 a:focus-visible{outline:3px solid light-dark(#14432a,#a9dcb9);outline-offset:2px}
 </style></head><body><main>

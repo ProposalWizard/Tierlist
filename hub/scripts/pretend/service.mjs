@@ -95,7 +95,7 @@ export function message(ctx, hook, type, object, o = {}) {
   const at = Math.floor((o.at ?? now(ctx)) / 1000), mid = o.id ?? `msg_${randomBytes(6).toString("hex")}`, body = JSON.stringify({ id: `evt_${mid.slice(4)}`, type, apiVersion: 2, createdAt: iso(at * 1000), data: { object } });
   return { url: hook.url, body, headers: { "content-type": "application/json", "webhook-id": mid, "webhook-timestamp": String(at), "webhook-signature": signed(o.secret ?? hook.secret, body, at, mid) } };
 }
-function tell(ctx, type, object) { const s = stateOf(ctx); for (const w of s.webhooks) if (w.isActive && w.events.includes(type)) { const m = message(ctx, w, type, object.platforms ? shown(object) : object); s.sent.push({ type, url: m.url }); if (!still(ctx)) void fetch(m.url, { method: "POST", headers: m.headers, body: m.body }).then((r) => r.arrayBuffer()).catch(() => {}); } }
+function tell(ctx, type, object) { const s = stateOf(ctx); for (const w of s.webhooks) if (w.isActive && w.events.includes(type)) { const m = message(ctx, w, type, object.platforms ? shown(object) : object); const kept = { type, url: m.url, answer: null }; s.sent.push(kept); if (!still(ctx)) void fetch(m.url, { method: "POST", headers: m.headers, body: m.body }).then((r) => { kept.answer = r.status; return r.arrayBuffer(); }).catch(() => { kept.answer = 0; }); } }
 
 /* ------------------------------------------------ the questions it answers */
 const page = (list, q, most = 100) => { const limit = Math.min(Number(q.get("limit") ?? 50), most), from = Number(q.get("cursor") ?? 0), data = list.slice(from, from + limit), more = from + limit < list.length; return { data, pagination: { nextCursor: more ? String(from + limit) : null, hasMore: more } }; };
