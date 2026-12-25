@@ -23,13 +23,13 @@ export function putStoryMen(T: Three, matchId: string, yours: number, ground: Gr
   const own = ground === "cage" || ground === "garages", park = own || ground === "rec";
   const men: Partial<Record<CastId, StoryMan>> = {};
   for (const id of Object.keys(CAST) as CastId[]) {
-    const L: PersonLookResult | undefined = castMember(id === "jamie" ? "you" : id, { id: "match", chapter: 1, place: "pitch" }).look?.people;
+    const L: PersonLookResult | null | undefined = castMember(id === "jamie" ? "you" : id, { id: "match", chapter: 1, place: "pitch" }).look?.people;
     if (!L) continue;
     men[id] = {
       key: id, number: id === "garrity" ? 8 : numberOf(id === "jamie" ? "you" : id, matchId, yours),
       head: L.head, body: L.build, skin: L.dress.skin, hair: L.dress.hair, boots: park ? MUDDY : id === "ellis" ? "#f2f3f5" : CLEAN, height: 1,
       ...(own ? { plain: id === "jamie" ? "#7b8188" : "#5b3e2b" } : {}),
-      hairCut: L.dress.hairCut, browDark: L.dress.browDark, 
+      hairCut: L.dress.hairCut, browDark: L.dress.browDark,
       hairMesh: L.dress.hairMesh,
       face: (p) => { applyToonFaceId(T, p as Parameters<typeof applyToonFaceId>[1], L.faceId, { detail: 1 }); },
     };
