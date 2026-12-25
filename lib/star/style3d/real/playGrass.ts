@@ -13,26 +13,29 @@
  */
 import type { TimeOfDay } from "./assets";
 import type { Turf } from "./pitch";
+import type { PlayGround } from "./playPitch";
 
 /**
  * The dark band's share of the light one, in light (not in screen brightness: the broadcast grade stretches it,
  * so 0.74 here is measured at 60 to 70% on the screen).
  */
-export const DARK: Record<TimeOfDay, number> = { day: 0.74, golden: 0.76, night: 0.8 };
+export const DARK: Record<TimeOfDay, number> = { day: 0.8, golden: 0.8, night: 0.8 };
 /** Both bands, times this: without the static's black specks in it the same paint reads lighter, by day too light. */
-export const GAIN: Record<TimeOfDay, number> = { day: 0.55, golden: 0.8, night: 1.02 };
-/** Both bands by day a little less yellow (red, green, blue in light): the light one read lime under a high sun. */
-export const TINT: Record<TimeOfDay, [number, number, number]> = { day: [0.88, 1, 1.06], golden: [1, 1, 1], night: [1, 1, 1] };
+export const GAIN: Record<TimeOfDay, number> = { day: 0.53, golden: 0.81, night: 0.77 };
+/** Both bands (red, green, blue in light), set by eye on real pictures from behind the ball. */
+export const TINT: Record<TimeOfDay, [number, number, number]> = { day: [1.1, 1, 1], golden: [1.12, 1, 0.95], night: [1.28, 1, 1.14] };
 
 export interface PlayTurf extends Turf {
   /** The look's own blade contrast and sharpening, times this. */
   blades: number; sharpen: number;
 }
-const BASE: PlayTurf = { mip: 1.4, close: 0.3, bump: 0.5, fade: [0.02, 0.1], dirt: "#766346", soil: 1, blades: 0.5, sharpen: 0.35 };
+const BASE: PlayTurf = { mip: 1.4, close: 0.3, bump: 0.35, fade: [0.02, 0.1], dirt: "#766346", soil: 1, blades: 0.35, sharpen: 0.35 };
+/** The match's own pitch (playPitch.ts): how strong each part of it is. */
+const GROUND: PlayGround = { lay: 0.22, cross: 0.16, clump: 0.34, patch: 0.5, edge: 0, pool: 0, poolTint: [1, 1, 1], haze: 0.3 };
 export const PLAY_TURF: Record<TimeOfDay, PlayTurf> = {
-  day: { ...BASE, dirt: "#54493c" },
-  golden: { ...BASE, dirt: "#745f43" },
-  night: { ...BASE, dirt: "#86684a", blades: 0.3 },
+  day: { ...BASE, dirt: "#665238", ground: { ...GROUND, edge: 0.02, pool: 0.03 } },
+  golden: { ...BASE, dirt: "#5f5642", ground: { ...GROUND, edge: 0.05, pool: 0.12, poolTint: [1.3, 1, 0.75] } },
+  night: { ...BASE, dirt: "#6d5a40", blades: 0.3, ground: { ...GROUND, edge: 0.08, pool: 0.14, poolTint: [0.95, 1, 1.05] } },
 };
 
 const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -55,9 +58,16 @@ export function playGrass(a: string, b: string, stripes: number, dark: number, g
   return [lay(out), lay(lit)];
 }
 
-export interface PitchDials { grass: [string, string]; wet: number; blades?: number; stripes?: number; frost?: number }
+export interface PitchDials { grass: [string, string]; wet: number; blades?: number; stripes?: number; frost?: number; /** The match: both bands and the soil times this (lights.ts: the ground is never darker than NEAR). */ lift?: number }
 /** Any pack's pitch dials → the same pack in the match. */
 export function playPitch(tod: TimeOfDay, lk: PitchDials): PitchDials & { turf: Turf } {
-  const t = PLAY_TURF[tod];
-  return { ...lk, grass: playGrass(lk.grass[0], lk.grass[1], lk.stripes ?? 1, DARK[tod], GAIN[tod], TINT[tod]), stripes: 1, blades: Math.max(0.6, (lk.blades ?? 1) * t.blades), turf: t };
+  const t = PLAY_TURF[tod], k = lk.lift ?? 1;
+  const grass = playGrass(lk.grass[0], lk.grass[1], lk.stripes ?? 1, DARK[tod], GAIN[tod] * k, TINT[tod]);
+  return { ...lk, grass, stripes: 1, blades: Math.max(0.6, (lk.blades ?? 1) * t.blades), turf: { ...t, dirt: soilUnder(t.dirt, grass) } };
+}
+/** The mud goes with the grass round it: never brighter than MUD_TOP of the light band, never under MUD_LEAST of the dark one. */
+const MUD_TOP = 1.15, MUD_LEAST = 0.8;
+function soilUnder(dirt: string, grass: [string, string]): string {
+  const c = toLin(dirt), l = lumaOf(dirt), k = Math.max(MUD_LEAST * lumaOf(grass[0]), Math.min(MUD_TOP * lumaOf(grass[1]), l)) / l;
+  return toHex(c.map((x) => x * k) as V3);
 }
