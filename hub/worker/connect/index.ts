@@ -29,7 +29,7 @@ const DOORS: Record<string, Door> = { google, meta, service }, MIN = 60_000;
 /** What goes to the platform and must come back untouched. Signed, so nobody can change it. */
 interface Note { app: string; person: string; space: string; account: string | null; group: string | null; platform: Platform | null; nonce: string }
 /** Found accounts waiting for someone to pick, sealed. */
-interface Kept { person: string; app: string; account: string | null; group: string | null; found: Found[] }
+interface Kept { person: string; app: string; platform?: Platform | null; account: string | null; group: string | null; found: Found[] }
 
 const cookie = (env: Env) => (env.SITE.startsWith("https:") ? "__Host-hub-join" : "hub-join");
 const read = (req: Request, name: string) => (req.headers.get("cookie") ?? "").split(/;\s*/).find((c) => c.startsWith(`${name}=`))?.slice(name.length + 1) ?? null;
@@ -83,7 +83,7 @@ async function back(req: Request, env: Env, url: URL, door: Door, session: strin
     const more = account ? [] : all.filter((f) => !f.stop && !asked.includes(f) && !here(f));
     const one = !account ? (more.length ? null : only) : fits.length === 1 ? fits[0]! : only && (here(only) || (isCard(account, only) !== false && !cardFor(have.filter((a) => a.id !== account.id), only))) ? only : null;
     if (one) return done({ joined: await join(env, e, door, one, { id: (account ?? cardFor(have, one))?.id, groupId: note.group ?? undefined }) });
-    const id = token(12), kept: Kept = { person: note.person, app: door.app, account: note.account, group: note.group, found: [...asked, ...more] };
+    const id = token(12), kept: Kept = { person: note.person, app: door.app, platform: note.platform, account: note.account, group: note.group, found: [...asked, ...more] };
     await spaceOf(env, e.space.id).keep(`join:${id}`, seal(env.HUB_SECRET, `${e.space.id}/join/${id}`, kept), Date.now() + 20 * MIN); return done({ choose: id });
   } catch (x) { return done({ why: sentence(x) }); }
 }
@@ -101,7 +101,7 @@ const GONE = "That list has run out. Connect again from Accounts.";
 async function found(env: Env, url: URL, session: string | null): Promise<Response> {
   const k = await keptFor(env, session, url.searchParams.get("space") ?? "", url.searchParams.get("id") ?? ""); if (!k) return refuse("gone", GONE);
   const have = await accountsOf(env, k.e.space.id, k.e.actor);
-  return json({ value: { account: k.kept.account, group: k.kept.group, found: k.kept.found.map(({ login: _never, endsAt: _e, ...f }) => ({ ...f, already: have.find((a) => a.platform === f.platform && a.externalId === f.externalId)?.id ?? null })) } });
+  return json({ value: { platform: k.kept.platform ?? null, account: k.kept.account, group: k.kept.group, found: k.kept.found.map(({ login: _never, endsAt: _e, ...f }) => ({ ...f, already: have.find((a) => a.platform === f.platform && a.externalId === f.externalId)?.id ?? null })) } });
 }
 async function pick(req: Request, env: Env, session: string | null): Promise<Response> {
   // Read with a limit: this comes in before the hub knows who is asking.

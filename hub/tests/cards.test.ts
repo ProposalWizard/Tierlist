@@ -24,7 +24,7 @@ function site() {
   /** The whole way: the button, the platform's page, and back. Gives what the address says then, and the list to pick from if there is one. */
   const through = async (platform: Platform, found: unknown[], o: { account?: string; group?: string } = {}) => {
     there.found = found; const app = platform === "instagram" || platform === "facebook_page" ? "meta" : "google", off = await ask(`/connect/${app}?${new URLSearchParams({ space: "sp1", platform, ...o })}`), state = new URL(off.headers.get("location")!).searchParams.get("state")!, cookie = off.headers.get("set-cookie")!.split(";")[0]!;
-    const back = await ask(`/connect/${app}/back?${new URLSearchParams({ code: "x", state })}`, { cookie }), q = new URL(back.headers.get("location")!).searchParams, choose = q.get("choose"), list = choose ? (await (await ask(`/connect/found?space=sp1&id=${choose}`)).json() as { value: { account: string | null; found: { platform: string; name: string; externalId: string; already: string | null }[] } }).value : null;
+    const back = await ask(`/connect/${app}/back?${new URLSearchParams({ code: "x", state })}`, { cookie }), q = new URL(back.headers.get("location")!).searchParams, choose = q.get("choose"), list = choose ? (await (await ask(`/connect/found?space=sp1&id=${choose}`)).json() as { value: { platform: string | null; account: string | null; found: { platform: string; name: string; externalId: string; already: string | null }[] } }).value : null;
     return { joined: q.get("joined"), choose, list, said: /hub-said=([^;]*)/.exec(back.headers.get("set-cookie") ?? "")?.[1] ? decodeURIComponent(/hub-said=([^;]*)/.exec(back.headers.get("set-cookie")!)![1]!) : null, pick: async (picks: unknown[]) => { const r = await ask("/connect/pick", { body: { space: "sp1", id: choose, picks } }); return { status: r.status, ...((await r.json()) as { value?: { joined: string[] }; message?: string }) }; } };
   };
   const add = (platform: Platform, name: string, handle?: string, more: { byHand?: boolean; url?: string } = {}) => w.as(harry, "account.add", { platform, name, handle: handle ?? null, ...more });
@@ -51,7 +51,7 @@ describe("adding an account", () => {
   });
   it("one sign-in at Facebook shows everything it can take, and why not only for what was asked. What is here already isn't offered again", async () => {
     const s = site(), all = [seen("facebook_page", "The Page", "@thepage"), seen("instagram", "clips", "@clips"), seen("facebook_page", "Old", null, { stop: "You can look at Old, but not post there." }), seen("instagram", "none", null, { stop: "No Instagram account is tied to Old." })];
-    const r = await s.through("instagram", all); expect(r.joined).toBe(null); expect(r.list!.found.map((f) => f.name)).toEqual(["clips", "none", "The Page"]); expect((await r.pick(r.list!.found.filter((f) => f.name !== "none"))).value!.joined).toHaveLength(2);
+    const r = await s.through("instagram", all); expect(r.joined).toBe(null); expect(r.list!.found.map((f) => f.name)).toEqual(["clips", "none", "The Page"]); expect(r.list!.platform).toBe("instagram"); expect((await r.pick(r.list!.found.filter((f) => f.name !== "none"))).value!.joined).toHaveLength(2);
     const again = await s.through("instagram", all); expect(again.joined).toBeTruthy(); expect(s.accounts()).toHaveLength(2);
   });
   it("when nothing of that kind can be connected it says why, and never takes something else instead", async () => {
