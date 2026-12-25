@@ -553,7 +553,7 @@
      },
      {
       "id": "cheque",
-      "label": "\"I'll send them something.\"",
+      "label": "\"Can I not just send some money?\"",
       "tone": "calm",
       "outcomes": [
        {

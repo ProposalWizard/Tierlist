@@ -454,7 +454,7 @@
     "choices": [
      {
       "id": "go",
-      "label": "{if arc.went==1 || arc.left==1}\"I'll bring a spanner.\"{/if}{if !arc.went==1 && !arc.left==1}\"What time Wednesday?\"{/if}",
+      "label": "{if arc.went==1 || arc.left==1}\"Has Dad got a spanner?\"{/if}{if !arc.went==1 && !arc.left==1}\"What time Wednesday?\"{/if}",
       "tone": "kind",
       "outcomes": [
        {

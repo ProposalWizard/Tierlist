@@ -328,7 +328,7 @@
         },
         {
          "id": "photo",
-         "label": "\"I'll pay for a new head.\"",
+         "label": "\"What does a new head cost?\"",
          "tone": "honest",
          "end": "photo"
         },
@@ -396,7 +396,7 @@
       ],
       "photo": [
        {
-        "text": "\"Heads are extra,\" he says. He's got what it comes to on a bit of paper, in his top pocket. The paper's gone soft.",
+        "text": "\"Heads are extra,\" he says. He's got what it comes to on a bit of paper, in his top pocket. The paper's gone soft. So you pay it.",
         "npc": [
          {
           "slot": "legend",
