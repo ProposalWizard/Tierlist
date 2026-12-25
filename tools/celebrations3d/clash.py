@@ -106,31 +106,34 @@ def way_round(A, s, B, spots, poles, along, which=("toon-p1", "toon-p1"), others
     return sorted(res, key=lambda r: r[0])
 
 
-def arms_clear(take, which="toon-p1", gap=0.016, only=None):
+def arms_clear(take, which=None, gap=0.016, only=None):
     """A swinging arm that brushes his own hip or thigh passes a little wider: the whole arm turns out from the
-    shoulder by what the forearm and hand are inside him, eased in and out. only: a share per frame (n,)."""
-    S = take.b.surface(which)
+    shoulder by what the forearm and hand are inside him, eased in and out. Clear on every one of the game's bodies
+    (which: only these). only: a share per frame (n,)."""
+    bodies = [which] if isinstance(which, str) else list(which or take.b.skin)
     D, P = take.fk()
     n = take.n
     fw = qr(D["spine3"], np.array([0, 0, 1.0]))
-    body_ = np.flatnonzero(np.isin(S["main"], [CANON.index(k) for k in ("hips", "spine1", "spine2", "spine3", "thighL", "thighR")]))[::3]
+    trunk = [CANON.index(k) for k in ("hips", "spine1", "spine2", "spine3", "thighL", "thighR")]
     for _ in range(3):
-        on = take.on(which)
-        x = take.skin(which, on=on)[:, body_]
+        dep = {s: np.zeros(n) for s in "LR"}
+        for w in bodies:
+            on = take.on(w)
+            x = take.skin(w, on=on)[:, np.flatnonzero(np.isin(take.b.surface(w)["main"], trunk))[::3]]
+            for s in "LR":
+                for k in ("fore" + s, "hand" + s):
+                    c, r = beads(take.b, w)[k]
+                    g = np.where(np.arange(len(r)) < 2, 0.014, gap) if k[:-1] == "fore" else gap  # the elbow end may pass close to the ribs, never into them
+                    at = on[1][k][:, None] + qr(on[0][k][:, None], np.broadcast_to(c, (n,) + c.shape))
+                    near = np.linalg.norm(x[:, :, None] - at[:, None], axis=-1)
+                    dep[s] = np.maximum(dep[s], (r + g - near).max((1, 2)))
         worst = 0.0
         for s, sg in (("L", 1.0), ("R", -1.0)):
-            dep = np.zeros(n)
-            for k in ("fore" + s, "hand" + s):
-                c, r = beads(take.b, which)[k]
-                g = np.where(np.arange(len(r)) < 2, 0.014, gap) if k[:-1] == "fore" else gap      # the elbow end may pass close to the ribs, never into them
-                at = on[1][k][:, None] + qr(on[0][k][:, None], np.broadcast_to(c, (n,) + c.shape))
-                near = np.linalg.norm(x[:, :, None] - at[:, None], axis=-1)
-                dep = np.maximum(dep, (r + g - near).max((1, 2)))
-            dep = np.maximum(dep, 0) * (1 if only is None else only)
-            worst = max(worst, float(dep.max()))
-            if dep.max() < 0.002:
+            d = np.maximum(dep[s], 0) * (1 if only is None else only)
+            worst = max(worst, float(d.max()))
+            if d.max() < 0.002:
                 continue
-            k = np.max([np.roll(dep, q) for q in range(-5, 6)], 0)
+            k = np.max([np.roll(d, q) for q in range(-5, 6)], 0)
             D, P = take.fk()
             ang = soften(k, 14) / np.maximum(np.linalg.norm(P["hand" + s] - P["arm" + s], axis=-1), 0.3) * 1.15
             take.put("arm" + s, qm(qx(fw, sg * ang), D["arm" + s]))

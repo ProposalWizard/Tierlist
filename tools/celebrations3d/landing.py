@@ -117,7 +117,7 @@ def leaper(body, caps, n, spot, face, land, side=1, air=AIR, run=("127_08", 0.35
                keys([(P - .14, 58), (P - .02, 16), (P + .07, 44), (O, 8), (O + .11, 40), (O + .24, 38), (O + .42, 22), (L, 15)], t),
                keys([(P - .1, -4), (P, -10), (O - .08, 0), (O, 58), (O + .2, 42), (L - .14, 22), (L, 7)], t)),
         free: (keys([(P - .14, -28), (P, -8), (P + .10, 30), (O - .02, 66), (O + .09, 68), (O + .26, 36), (L - .1, 10), (L, 8)], t),
-               keys([(P, 0), (O - .02, -7), (O + .12, -9), (O + .34, 17), (L, 25)], t),
+               keys([(P, 0), (O - .05, 2), (O + .03, -1), (O + .14, -9), (O + .34, 17), (L, 25)], t),
                keys([(P - .14, 84), (P, 112), (P + .10, 112), (O, 92), (O + .11, 86), (O + .28, 50), (O + .42, 22), (L, 15)], t),
                keys([(P - .14, 40), (O - .02, 22), (O + .2, 34), (L - .14, 22), (L, 7)], t)),
     }
@@ -219,9 +219,9 @@ FWD, LEFT = np.array([np.sin(FACE * RAD), np.cos(FACE * RAD)]), np.array([np.cos
 FREE = (3.60, 3.86)                    # the second landing springs him out of his pose
 BOUNCE = [(4.46, 4.72), (4.90, 5.16), (5.34, 5.60)]  # then they all bounce together
 CHEER = [a + .06 for a, _ in BOUNCE]
-SPOT1 = SPOT + LEFT * 1.30 - FWD * .26
+SPOT1 = SPOT + LEFT * 1.35 - FWD * .34
 NEXT1 = SPOT + LEFT * 1.18 + FWD * .10  # the second man, after he has sprung round to face the scorer
-NEXT2 = SPOT - LEFT * .60 + FWD * .03
+NEXT2 = SPOT - LEFT * .62 + FWD * .03
 
 
 def mate1(body, caps, n):
@@ -268,7 +268,7 @@ def together(body, you, a, b, c):
     jump = lambda off, on, at, face, **o: dict(off=off, on=on, at=at, face=face, **o)
     you = hops(you, [jump(*FREE, SPOT, FACE + 20, gap=.21)] + [jump(p, q, SPOT, FACE + v) for (p, q), v in zip(BOUNCE, (-15, -20, -16))],
                back=keys([(FREE[0], 8), (4.0, 10), (4.4, 2), (n / FPS, -2)], t), look=-6, turnh=keys([(3.3, 0), (3.55, 26), (4.1, 20), (4.35, -14), (4.7, 0), (n / FPS, 0)], t),
-               roll=keys([(FREE[1], 0), (HUG + .06, 0), (HUG + .16, -7), (4.6, 3), (n / FPS, 3)], t))
+               roll=keys([(FREE[1], 0), (HUG + .06, 0), (HUG + .16, -7), (4.6, 3), (5.0, 0), (n / FPS, 0)], t))
     a = hops(a, [jump(3.82, 4.09, NEXT1, FACE - 48, gap=.22)] + [jump(p + .03, q + .03, NEXT1, FACE - v, gap=.2) for (p, q), v in zip(BOUNCE, (44, 38, 40))],
              back=keys([(3.8, 0), (4.1, 12), (n / FPS, 8)], t), look=-8)
     b = hops(b, [jump(p - .015, q - .015, NEXT2, FACE + v, gap=.17) for (p, q), v in zip(BOUNCE, (6, 0, -2))], back=2, look=-6, start=.16, blend=.3)
@@ -294,7 +294,7 @@ def together(body, you, a, b, c):
     w = ramp(t, FREE[0] - .16, FREE[0] + .04)
     for sd, sg in (("L", 1), ("R", -1)):
         away = ramp(t, FREE[1] + .02, HUG + .02) if sd == "R" else 0 * t      # the right one hangs low behind his hip, out of the next man's way
-        out = keys([(FREE[0], 34), (FREE[1], 40), (4.3, 30), (n / FPS, 30)], t) * (1 - away) - 72 * away
+        out = keys([(FREE[0], 34), (FREE[1], 40), (4.3, 30), (n / FPS, 30)], t) * (1 - away) - 82 * away
         rise = spring(keys([(FREE[0] - .1, -46), (FREE[0] + .10, -26), (FREE[1] - .06, -22), (FREE[1] + .04, -58), (4.1, -50), (n / FPS, -46)], t), 6, .6) - 8 * away
         bend = spring(keys([(FREE[0] - .1, 34), (FREE[0] + .10, 118), (FREE[1] - .06, 122), (FREE[1] + .04, 84), (4.1, 92), (n / FPS, 88)], t), 6, .6) * (1 - away) + 30 * away
         inn = unit(-l3 * sg + up * .3)
@@ -307,10 +307,10 @@ def together(body, you, a, b, c):
     bw = ramp(t, HUG - .62, HUG - .30)
     b.arm("L", keys([(3.4, 30), (HUG - .1, 14), (HUG + .1, 6), (n / FPS, 6)], t), keys([(3.4, -10), (HUG - .22, 40), (HUG, 34), (n / FPS, 20)], t), swivel=-20, bend=keys([(3.4, 60), (HUG - .2, 26), (HUG, 40), (n / FPS, 50)], t), palm=pf, wrist=0, w=bw)
     p, m = you.mark([0.0, 1.41, -0.12], ["spine3", "shR", "shL", "armL"])
-    b.hold("L", p, m, l3 * .95 - up * .25, -f3 * .2 + up, w=ramp(t, HUG - .02, HUG + .16), gap=.044)
+    b.hold("L", p, m, l3 * .95 - up * .25, -f3 * .2 + up, w=ramp(t, HUG - .02, HUG + .16), gap=.070)
     # his own hand waits low until the man is up on his feet, then goes round him on the first bounce (never across him)
     p, m = b.mark([0.11, 1.22, -0.13], ["spine1", "spine2", "spine3"])
-    you.hold("R", p, m, -l3 + up * .12, -l3 * .2 - f3 - up * .1, w=ramp(t, HUG + .52, HUG + .76), gap=.052, press=.06 * (1 - ramp(t, HUG + .66, HUG + .88)))
+    you.hold("R", p, m, -l3 + up * .12, -l3 * .2 - f3 - up * .1, w=ramp(t, HUG + .52, HUG + .76), gap=.064, press=.06 * (1 - ramp(t, HUG + .66, HUG + .88)))
     b.arm("R", 34, spring(-6 + 54 * cheer, 4.6, .5), swivel=-74, bend=np.clip(spring(112 - 64 * cheer, 4.8, .55), 10, 130), palm=pf, wrist=12, w=ramp(t, HUG - .3, HUG + .1))
 
     # the second man: "him, him": one hand at the scorer, jabbed with every bounce, the other fist up

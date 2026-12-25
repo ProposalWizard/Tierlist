@@ -456,16 +456,18 @@ class Take:
             need[f] = max(0.0, d + gap)
         return np.where(np.isfinite(need), need, 0), left
 
-    def apart(self, track=0.66, stand=1.18, which="toon-p1", passes=5):
+    def apart(self, track=0.66, stand=1.18, which=None, passes=6):
         """No boot or shin goes into the other leg (RUL-3D-005), and no run lands on one line. The captured men are
         slimmer than ours, so (as lib/star/three3d/stride.ts does for the walking and running loops) every step
         lands at least `track` of the hips' width apart, and the leg swinging past goes round the standing one.
         On both feet (a landing, standing) they are `stand` of it apart: nobody comes down with his heels together.
-        A boot on the grass is moved for the whole of its step: it still never slides."""
+        A boot on the grass is moved for the whole of its step: it still never slides. Your own player can have any of
+        the six bodies, so the legs must clear on all of them (which: only these)."""
+        bodies = [which] if isinstance(which, str) else list(which or self.b.skin)
         n, sg = self.n, {"L": 1.0, "R": -1.0}
         t = np.arange(n)
         steps = self.steps()
-        _, left = self.crossed(which)
+        _, left = self.crossed(bodies[0])
         P0 = self.fk()[1]
         on_grass = {s: np.zeros(n, bool) for s in "LR"}
         for s, i, j in steps:
@@ -502,7 +504,7 @@ class Take:
                     self.leg(s, P["foot" + s] + move, D["foot" + s])
             if turn_ == passes - 1:
                 break
-            need, _ = self.crossed(which)
+            need = np.max([self.crossed(w)[0] for w in bodies], 0)
             if need.max() < 0.002:
                 break
             free = {s: 1 - down[s] for s in "LR"}
