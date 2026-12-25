@@ -17,7 +17,7 @@ import { Deck, useDeck } from "./deck";
 import { Notes } from "./Notes";
 import { Player, shapeOf, WriteBar, type Screen } from "./Player";
 import css from "./review.module.css";
-import { RoomProvider, setDraft, type NoteRow, type Room, type Tool } from "./room";
+import { draftOf, RoomProvider, setDraft, type NoteRow, type Room, type Tool } from "./room";
 import { Stills } from "./Stills";
 import { Versions } from "./Versions";
 import { Write } from "./Write";
@@ -52,10 +52,11 @@ function Screening({ data, onUpload }: { data: VideoPart["data"]; onUpload: () =
   useEffect(() => () => deck.close(), [deck]);
   useEffect(() => { setRatio(shapeOf(version, video.kind)); setPage(0); }, [version.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const [came, setCame] = useState<string | null>(null), open = useCallback((id: string) => { start.current = deck.time; setCame(null); setShown(id); setSearch((q) => { const n = new URLSearchParams(q); if (id === newest.id) n.delete("v"); else n.set("v", id); return n; }, { replace: true }); }, [deck, setSearch, newest.id]);
-  // Your own new version opens by itself. Somebody else's waits for you to press it. On a phone the line that says so is below the picture, so a message says it too.
-  const seen = useRef(newest.id), here = useRef(true), [, walk] = useLocation(); useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
+  // Your own new version opens by itself, unless you are in the middle of a note on this one. Somebody else's waits for you to press it. On a phone the line that says so is below the picture, so a message says it too.
+  const seen = useRef(newest.n), here = useRef(true), [, walk] = useLocation(); useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
   useEffect(() => {
-    if (seen.current === newest.id) return; const { id, n } = newest; seen.current = id; if (newest.by === me.person.id && newest.via === "site") return open(id); setCame(id);
+    const { id, n } = newest, was = seen.current, d = draftOf(video.id); seen.current = n; if (n <= was) return;
+    if (newest.by === me.person.id && newest.via === "site" && !d.text.trim() && !d.shapes.length && d.x === null && !room.current?.querySelector(`.${css.small}`)) return open(id); setCame(id);
     if (PHONE.matches) toast(`Version ${n} is here.`, { label: "Watch it", go: () => (here.current ? open(id) : walk(`/video/${video.id}?tab=review&v=${id}`)) });
   }, [newest, me.person.id, open, video.id, walk]);
   // Length, size and pictures are filled in by the first browser that opens the file, if the one that sent it couldn't.
