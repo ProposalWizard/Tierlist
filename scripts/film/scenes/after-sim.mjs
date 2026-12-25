@@ -34,7 +34,7 @@ while (sim && at() < 170) {
   const home = await p.locator('[data-tour="nav-play"]').isVisible().catch(() => false);
   if (process.env.HTML) fs.writeFileSync(path.join(OUT, `${n + 1}.html`), await p.content());
   n++; await p.screenshot({ path: path.join(OUT, `${n}${home ? "-home" : ""}.jpg`), type: "jpeg", quality: 88 }); log("still", n, home ? "HOME" : now.slice(0, 90)); if (home) break;
-  for (let i = 0; i < 8; i++) { const h = await press(/^\s*(run the draw)\s*$/i) || await press(/^\s*(skip ›|next|next ▸|continue\b.*|done|see the.*|skip.*|home|show.*|ok|close)\W*$/i); if (h) log("  pressed", h); else await p.mouse.click(195, 700); await wait(700); const t = await text(); if (t.slice(0, 60) !== now.slice(0, 60)) break; }
+  for (let i = 0; i < 8; i++) { const h = await press(/^\s*(run the draw|start negotiation|higher)\s*$/i) || await press(/^\s*(skip ›|next|next ▸|continue\b.*|done|see the.*|skip.*|home|show.*|ok|close)\W*$/i); if (h) log("  pressed", h); else await p.mouse.click(195, 700); await wait(700); const t = await text(); if (t.slice(0, 60) !== now.slice(0, 60)) break; }
   if (now === last) { log("stuck"); break; } last = now;
 }
 log("done", n, errs.slice(0, 3).join(" | ")); await b.close();
