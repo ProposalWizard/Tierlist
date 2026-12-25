@@ -28,6 +28,11 @@ import { MATCH_VIEW_3D_KEY, matchView3d, matchView3dStored, setMatchView3d } fro
 
 const copy = (sc: Scenario): Scenario => JSON.parse(JSON.stringify(sc));
 const KIND = (k: string) => k.replace(/_/g, " ");
+/** ?tod=day|golden|night: the light the match is played in (a career rolls one per fixture, matchTod.ts). */
+const todAsked = () => {
+  const t = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("tod");
+  return t === "day" || t === "night" || t === "golden" ? t : undefined;
+};
 /** Chances with a shot to take (no penalties, corners or throw-ins; free kicks are in, for the free-kick camera). */
 const SHOT_KINDS = (k: string) => !/penalty|corner|throw/.test(k);
 
@@ -131,7 +136,7 @@ export default function MssDev() {
           </div>
           {chance && (
             <div style={{ position: "relative" }}>
-            <Match3DLayer key={`3d-${key}`}>
+            <Match3DLayer key={`3d-${key}`} tod={todAsked()}>
               <EnginePlay key={key} seed={11} openOn={openOn} settings={mssSettings}
                 onChanceResolved={(r) => {
                   setLog((l) => [`${KIND(r.kind)}: ${r.outcome}`, ...l].slice(0, 10));

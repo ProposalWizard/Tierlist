@@ -84,6 +84,9 @@ float gA;
 bool isMan(float a) { return abs(a - 0.5) < 0.12 || (menClean > 0.5 && abs(a - ${TOON_SKIN_MARK.toFixed(2)}) < 0.06); }
 // bare skin (toon/shader.ts TOON_SKIN): its alpha mark, and the curve by brightness only (hue kept)
 float skinOf(float a) { return skinFix > 0.5 ? 1.0 - smoothstep(0.03, 0.09, abs(a - ${TOON_SKIN_MARK.toFixed(2)})) : 0.0; }
+// a match man's kit (toon/shader.ts, alpha 0.5; Harry, 25 Dec 2026: "why are the players so BRIGHT"): the stadium's colour
+// grade is made for grass and stands. On him it is mostly spared, so a white shirt keeps its folds and red stays red
+float kitOf(float a) { return 1.0 - smoothstep(0.03, 0.09, abs(a - 0.5)); }
 vec3 acesHue(vec3 x) { float m = max(max(x.r, x.g), x.b); return x * (aces(vec3(m)).r / max(m, 1e-5)); }
 vec3 scene(vec2 uv) {
   vec4 t4 = texture2D(tColor, uv);
@@ -95,7 +98,7 @@ vec3 scene(vec2 uv) {
     c = mix(c, texture2D(tSoft, uv).rgb, k);
   }
   if (lite < 0.5 && dofOnce < 0.5) c += texture2D(tBloom, uv).rgb * bloom;
-  float sk = skinOf(gA);
+  float sk = max(skinOf(gA), 0.6 * kitOf(gA));
   return toSRGB(sk > 0.0 ? mix(aces(c), acesHue(c), sk) : aces(c));
 }
 void main() {
@@ -156,14 +159,15 @@ void main() {
   c += glow;
   // the grade: S-curve, split tone, saturation (bare skin is spared most of the tint, split tone and
   // colour cube and all of the extra colour: the place keeps its light, his face keeps its tone)
-  float skS = skinOf(aM), skK = skS * ${TOON_SKIN.gradeOff.toFixed(2)};
+  float kit = kitOf(aM);
+  float skS = skinOf(aM), skK = max(skS * ${TOON_SKIN.gradeOff.toFixed(2)}, kit * 0.75);
   c = c * mix(tint, vec3(1.0), skK) + lift * (1.0 - skK);
   vec3 s = c * c * (3.0 - 2.0 * c);
   // skin is spared most of the S-curve too (it pushed warm mid-tones to orange: brown 1.30 / 1.20 / 1.25 of its paint at night)
   c = mix(c, s, clamp(contrast - 1.0, 0.0, 1.0) * 2.0 * (1.0 - skK));
   float l = luma(c);
   c *= mix(mix(shadowTint, lightTint, smoothstep(0.15, 0.75, l)), vec3(1.0), skK);
-  c = mix(vec3(luma(c)), c, mix(sat, ${TOON_SKIN.sat.toFixed(2)}, skS));
+  c = mix(vec3(luma(c)), c, mix(mix(sat, 1.0, kit * 0.8), ${TOON_SKIN.sat.toFixed(2)}, skS));
   vec2 v = vUv - 0.5;
   c *= 1.0 - vignette * dot(v, v) * 1.5;
   // lutKeep (the house look, 3 Dec 2026): strong colours (a red kit) keep more of their own colour; the cube

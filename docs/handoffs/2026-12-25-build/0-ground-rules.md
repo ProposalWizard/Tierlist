@@ -15,6 +15,7 @@ Harry's order, 25 Dec: build the story mode as its own mode, put the approved wa
 
 ## The machine is shared (4 processors, no graphics chip, 15 GB)
 - One local site for your lane, on your own port: `cd /home/user/wt/<lane> && NEXT_PUBLIC_SUPABASE_URL=https://placeholder.supabase.co NEXT_PUBLIC_SUPABASE_ANON_KEY=placeholder nice -n 10 npx next dev -p <port>` in the background. Stop it by its process id when you will not need it for ten minutes. Never kill by name.
+- **Memory is short** (a site was killed on 25 Dec with five open at once). Start yours with `NODE_OPTIONS=--max-old-space-size=2200`, restart it when it passes about 3 GB (`ps -o rss= -p <pid>`), and stop it while you write code for more than a few minutes. Take pictures in batches.
 - **Take turns on the two heavy things** (three builders share this machine). Put these in front of the command:
   - every browser or 3D picture run: `flock -w 600 /home/user/wt/gl.lock nice -n 10 node …` (hold it for two minutes at most, then let go);
   - every whole-project type check: `flock -w 900 /home/user/wt/tsc.lock …`, and only when a piece is finished, not after every edit.
