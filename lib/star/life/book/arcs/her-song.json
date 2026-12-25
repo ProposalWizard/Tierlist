@@ -29,7 +29,7 @@
    ],
    "waitSeasons": 2,
    "else": {
-    "text": "Nobody asked {kitman.short} for a song in the end. He still hums it, in the kit room.",
+    "text": "{kitman.short}'s still got that tune stuck in his head. Nobody's asked him about it since.",
     "npc": [
      {
       "slot": "kitman",
