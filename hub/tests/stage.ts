@@ -53,8 +53,8 @@ const servers = () => (shared ??= (async () => {
 })());
 export async function closeStage() { if (!shared) return; const { P, site } = await shared; await P.stop(); site.closeAllConnections(); await new Promise((ok) => site.close(ok)); }
 
-/** When and how the hub dies: at its nth request to a platform from now on, just before it leaves or right after it was done there. Or the line drops, or the platform has a hiccup. */
-export interface Trouble { at: number; how: "dies before" | "dies after" | "cut before" | "cut after" | "500" }
+/** When and how the hub dies: at its nth request to a platform from now on, just before it leaves or right after it was done there. Or the line drops, the platform has a hiccup, or the request takes five seconds to get there. */
+export interface Trouble { at: number; how: "dies before" | "dies after" | "cut before" | "cut after" | "500" | "slow" }
 /** The most outside calls one step of one job made, over all tests. */
 export const most = { step: 0, run: 0, where: "" };
 for (const kind of ["post.step", "post.hold", "post.tidy", "account.sync"]) { const was = HANDLERS[kind]!; HANDLERS[kind] = async (e, j) => { const from = e.calls; try { return await was(e, j); } finally { const n = e.calls - from; if (n > most.step) { most.step = n; most.where = kind; } if (e.calls > most.run) most.run = e.calls; } }; }
@@ -64,12 +64,12 @@ export async function stage(o: { size?: number } = {}) {
   const { P, siteAt } = await servers(), w = world(), bucket = new Bucket(); P.ctx.save = {}; P.ctx.log.length = 0; for (const k of Object.keys(P.ctx.how)) delete P.ctx.how[k]; P.ctx.now = () => w.clock.now; strayed = []; heard.length = 0;
   const env = { HUB_SECRET: "a-secret-only-for-tests-0123456789", SITE: siteAt, PRETEND: P.base, MEDIA: bucket, DIRECTORY: { idFromName: (n: string) => n, get: () => ({ appSealed: async (n: string) => (KEYS[n] ? seal("a-secret-only-for-tests-0123456789", `app/${n}`, KEYS[n]) : null) }) } } as unknown as Env; media = (req, url) => serveMedia(req, env, url);
   /** Requests to the platforms so far, over all lives of the hub. */
-  let sent = 0, deaths = 0, plan: (Trouble & { from: number }) | null = null, fell: ((v: "died") => void) | null = null;
+  let sent = 0, deaths = 0, lag = 0, plan: (Trouble & { from: number }) | null = null, fell: ((v: "died") => void) | null = null;
   function engine() {
     const e = new Engine(env, w.db, w.out, () => undefined, bucket as unknown as R2Bucket), real = e.fetch.bind(e); let dead = false; const never = () => new Promise<Response>(() => undefined);
     e.fetch = async (url, init, s) => {
       if (dead) return never(); const n = ++sent, x = plan && n - plan.from === plan.at ? plan : null; if (x) plan = null; const die = () => { dead = true; deaths++; fell?.("died"); return never(); };
-      if (x?.how === "dies before") return die(); if (x?.how === "cut before") { e.calls++; throw new TypeError("fetch failed"); } if (x?.how === "500") { e.calls++; return /facebook\.com/.test(url) ? Response.json({ error: { message: "An unknown error has occurred.", type: "OAuthException", code: 1, is_transient: false, fbtrace_id: "Apretend" } }, { status: 500 }) : Response.json({ error: { code: 500, message: "Internal error encountered.", errors: [{ message: "Internal error encountered.", domain: "global", reason: "internalError" }], status: "INTERNAL" } }, { status: 500 }); }
+      if (lag || x?.how === "slow") { w.clock.now += lag + (x?.how === "slow" ? 5 * SEC : 0); await pass(); } if (x?.how === "dies before") return die(); if (x?.how === "cut before") { e.calls++; throw new TypeError("fetch failed"); } if (x?.how === "500") { e.calls++; return /facebook\.com/.test(url) ? Response.json({ error: { message: "An unknown error has occurred.", type: "OAuthException", code: 1, is_transient: false, fbtrace_id: "Apretend" } }, { status: 500 }) : Response.json({ error: { code: 500, message: "Internal error encountered.", errors: [{ message: "Internal error encountered.", domain: "global", reason: "internalError" }], status: "INTERNAL" } }, { status: 500 }); }
       const r = await real(url, init, s); if (dead) return never(); if (x?.how === "dies after") return die(); if (x?.how === "cut after") throw new TypeError("fetch failed"); return r;
     };
     return e;
@@ -122,7 +122,7 @@ export async function stage(o: { size?: number } = {}) {
     w, P, env, bucket, how: P.ctx.how, get e() { return e; }, restart, to, pass, join, joining, visit, signIn, version, picture, pictures, post, told, leaks, calls,
     /** What went public on the pretend platform, in order. */ get went() { return ((P.ctx.save.google?.went ?? []) as { videoId: string; channelId: string; title: string; at: number; to: string; by: string }[]).filter((x) => x.to !== "private"); },
     get google() { return P.ctx.save.google; }, get meta() { return P.ctx.save.meta; }, get sent() { return sent; }, get deaths() { return deaths; }, /** Whether the trouble that was planned has happened. */ get struck() { return plan === null; },
-    trouble(t: Trouble | null) { plan = t && { ...t, from: sent }; }, strayed: () => strayed,
+    trouble(t: Trouble | null) { plan = t && { ...t, from: sent }; }, /** From now on every request takes this long to get there. */ slowly(ms: number) { lag = ms; }, strayed: () => strayed,
   };
 }
 export { CALLS, STEP_CALLS };

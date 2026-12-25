@@ -35,6 +35,7 @@ function tell(e: Row, n: Names, version: (id: unknown) => number | undefined): [
     case "post_out": return [`It went out${on}`, null];
     case "hand_due": return [`Time to post it by hand${on}`, null];
     case "hand_done": return [`Posted it${on} by hand`, null];
+    case "hand_undone": return [`Took back that it went up${on} by hand`, null];
     case "post_failed": { const i = on ? t.lastIndexOf(`${on}: `) : -1; return [`It did not go out${on}`, i >= 0 ? t.slice(i + on.length + 2) : null]; }
     case "hit": return [`${typeof d.times === "number" ? `${d.times.toFixed(1)} times the usual views` : "Many more views than usual"}${on}`, null];
     case "put_away": return [t || "Put something away", null];

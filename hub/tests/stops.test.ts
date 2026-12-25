@@ -54,7 +54,7 @@ describe("somebody puts the video there with their phone, and writes it down in 
     const n = await steps(place), bad: string[] = []; let stopped = 0;
     for (let k = 0; k <= n; k++) {
       const x = await scene(place); for (let i = 0; i < k; i++) await x.w.time.next(x.at + HOUR); const busy = ["sending", "checking", "done"].includes(x.target().state) || x.w.judge.live.length > 0;
-      x.w.judge.byHand(x.v.id, x.a.id); await x.s.must(helper, "post.log", { accountId: x.a.id, videoId: x.v.id }); await x.w.time.on(MIN); const t = x.target(); await x.w.time.to(x.at + 2 * HOUR);
+      x.w.judge.byHand(x.v.id, x.a.id); await x.s.must(helper, "post.log", { accountId: x.a.id, videoId: x.v.id, /* Also when ours is out there already: then it is there twice, and they say so. */ again: true }); await x.w.time.on(MIN); const t = x.target(); await x.w.time.to(x.at + 2 * HOUR);
       const why = wrong(x, busy ? "done" : "failed"); if (why) bad.push(`step ${k}: ${why}`); if (busy) continue; stopped++;
       // It says so within the minute, not when the time comes, and trying again says why not.
       if (t.state !== "failed" || !/^This video already went to It on .*\. It was not sent again\.$/.test(t.error ?? "")) bad.push(`step ${k}: a minute later it is ${t.state}: ${t.error}`); if (x.w.judge.boxes.size && [...x.w.judge.boxes.values()].some((b) => b.timer != null)) bad.push(`step ${k}: its time is still on the platform`);

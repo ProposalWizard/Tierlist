@@ -76,3 +76,39 @@ describe("the number a video gets", () => {
     const t = await say(me, "save_video", { video: "short 2", kind: "long", code: "2" }); expect(t).toContain("\nThe number 2 was taken."); expect(t).toMatch(/^Changed: .*long 0\d\d "/);
   });
 });
+
+describe("a post that is on record already", () => {
+  const LINK = "https://www.youtube.com/watch?v=abcdefghijk", outOf = (i: number) => f.r.as(H(), "video.get", { id: f.videos[i]! }), old = () => { const x = f.r.as(H(), "post.log", { accountId: f.acc.yt.id, videoId: f.videos[7]!, at: d.clock.now - 21 * DAY, link: LINK }); f.r.as(H(), "published.numbers", { id: x.id, views: 238_000 }); return x; };
+  it("\"I just put short 8 on YouTube\" records nothing when it is there since three weeks, and says what is there", async () => {
+    const x = old(), t = await say(grok, "mark_posted", { video: "short 8", accounts: ["youtube"], day: "today" }); expect(t).toMatch(new RegExp(`^Nothing was recorded\\. short 008 "[^"]+" is out there already:\\n- ${x.id} · Knowitball \\(YouTube\\) · out Mon 7 Dec 10:00 · 238K views · .*abcdefghijk\\n\\nIf it really went up there a second time: the same call with again: true\\.`)); expect(outOf(7).published).toHaveLength(1);
+    const u = await say(grok, "mark_posted", { video: "short 8", accounts: ["youtube"], day: "today", again: true, link: "https://www.youtube.com/watch?v=zzzzzzzzzzz" }); expect(u).toMatch(/^Marked as posted: short 008/); expect(outOf(7).published.map((y) => y.link)).toEqual(["https://www.youtube.com/watch?v=zzzzzzzzzzz", LINK]);
+  });
+  it("never saves numbers or a link it did not know where to put", async () => {
+    const x = old(); expect(first(await say(me, "mark_posted", { video: "short 8", accounts: ["youtube"], day: "today", views: 1_200 }))).toMatch(/^Nothing was recorded, no numbers either\. short 008/); expect(await say(me, "mark_posted", { video: "short 8", accounts: ["youtube"], day: "today", views: 1_200 })).toContain(`If the numbers are for the post that is there: post ${x.id}, and no day.`); expect(outOf(7).published[0]!.views).toBe(238_000);
+    expect(await no(me, "mark_posted", { video: "short 8", accounts: ["youtube"], link: "https://www.tiktok.com/@x/video/7300000000000000001" })).toMatch(/^That is a link to TikTok, and .* is on YouTube\.$/); expect(outOf(7).published).toHaveLength(1);
+  });
+  it("records the accounts that are new and says which one already had it", async () => {
+    old(); const t = await say(me, "mark_posted", { video: "short 8", accounts: ["youtube", "instagram"], day: "today" }); expect(t).toMatch(/^Marked as posted: short 008 "[^"]+"\n- p\w+ · Knowitball \(Instagram\) · out Mon 28 Dec 10:00 \(today\)/); expect(t).toContain("\n\nNothing was recorded for Knowitball (YouTube). short 008"); expect(outOf(7).published).toHaveLength(2);
+  });
+  it("is not made twice when the chat lost the connection and sends a post without a video again", async () => {
+    const a = { title: "Live from the pub", accounts: ["knowitball tiktok"], views: 40 }; await say(me, "mark_posted", a); const t = await say(me, "mark_posted", { ...a, views: 55 }); expect(first(t)).toBe("Added to the post from Mon 28 Dec 10:00 (today)."); expect(f.r.as(H(), "out.find", { q: "live from the pub" }).map((x) => x.views)).toEqual([55]);
+  });
+});
+
+describe("a record that was a mistake", () => {
+  const typed = (i: number, account = f.acc.ig.id) => f.r.as(H(), "post.log", { accountId: account, videoId: f.videos[i]! });
+  it("\"no, that was the wrong video, take it back\"", async () => {
+    const x = typed(9); f.r.as(H(), "published.numbers", { id: x.id, views: 40 }); const t = await say(grok, "mark_posted", { video: "short 9", accounts: ["instagram"], undo: true }); expect(t).toMatch(/^Taken out: short 009 "[^"]+" on Knowitball \(Instagram\), today, 10:00\. It counts nowhere any more, and the 40 views typed in for it went with it\.\n\nIt is out nowhere now, so it is back to Making\./);
+    expect(f.r.as(H(), "video.get", { id: f.videos[9]! }).video.stage).toBe("making"); expect(await say(me, "open", { what: "short 9", parts: ["history"] })).toMatch(/ · Grok · Not posted by hand after all: "/); expect(await no(me, "mark_posted", { video: "short 9", accounts: ["instagram"], undo: true })).toMatch(/^The hub has no post of short 009 "[^"]+" there, so there is nothing to take out\.$/);
+  });
+  it("is asked for by its id when there are two, and says where the video is still out", async () => {
+    const a = typed(9), b = typed(9, f.acc.tt.id); expect(await no(me, "mark_posted", { video: "short 9", undo: true })).toMatch(new RegExp(`^Which one: (${a.id}|${b.id}) \\(.*\\) or (${a.id}|${b.id}) \\(.*\\)\\? Send it as post\\.$`)); const t = await say(maker, "mark_posted", { post: a.id, undo: true }); expect(t).toMatch(new RegExp(`\\n\\nStill out:\\n- ${b.id} · Knowitball \\(TikTok\\)`));
+  });
+  it("is only ever something typed in by hand: not what the platform showed, and not a post of the hub", async () => {
+    f.r.hub("sync.save", { accountId: f.acc.yt.id, posts: [{ externalId: "abcdefghijk", title: "Something from the phone", at: d.clock.now - DAY, kind: "short", numbers: { views: 10 } }] } as never); const [x] = f.r.as(H(), "out.find", { q: "something from the phone" }); expect(await no(me, "mark_posted", { post: x!.id, undo: true })).toMatch(/^The hub saw that post on .* itself, so it can't be taken out\.$/);
+    const { id } = await ready(me); expect(await no(me, "mark_posted", { post: id, undo: true })).toContain("To stop one: change_post with cancel."); expect(await no(me, "mark_posted", { post: x!.id, undo: true, views: 5 })).toContain("undo only takes a record out.");
+  });
+  it("tied to the wrong video goes to the right one, and the wrong one is not called posted any more", async () => {
+    const x = typed(9); expect(await say(me, "mark_posted", { post: x.id, video: "short 10" })).toContain("It is now tied to short 010"); expect([9, 11].map((i) => f.r.as(H(), "video.get", { id: f.videos[i]! }).video.stage)).toEqual(["making", "posted"]);
+  });
+});
