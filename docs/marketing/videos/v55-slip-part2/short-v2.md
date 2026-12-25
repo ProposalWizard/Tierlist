@@ -41,5 +41,6 @@ The study's credit moved to the left under ILLUSTRATION on 25 Dec, after `short-
 - de-ai check (`measure.py`, spoken lines): 0 STRICT, 0 SOFT.
 
 ## Post
+- Cover: `python3 short/cover55.py <out.jpg>` (the plain Cunha cover, him big). Made 25 Dec, attached to the short on Frame.io; the picture stays in `.recordings/v55-slip2/covers/`.
 - Title: Is Bellingham cheating? Set the long video as the short's Related video in Studio.
 - On Facebook and TikTok the last line still works ("on YouTube"); put the link in the first comment.
