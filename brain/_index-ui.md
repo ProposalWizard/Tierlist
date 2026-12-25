@@ -34,6 +34,8 @@ FACT-UI-031 | Keepers: the New keeper is the only keeper; both Keepers New/Old r
 FACT-UI-032 | Chance mix: a striker gets the real mix (about 52 deep, 26 mid-range, 12 close, 10 headers and volleys in 100); wingers and midfielders have their own; play style tilts it. | ui
 FACT-UI-033 | Rows that stay: full screen, sound, 3D quality, skip the line-up, Match view 3D, player names, UI Old/New, v0.15 test box (Keepers is gone). | three-d,ui
 FACT-UI-034 | 30 new chance drawings (9 cutbacks, 7 crosses, 8 through balls, 6 corners) are in the game but not yet picked by Harry; one line per set in NEW_DRAWINGS takes it out. | ui
+FACT-UI-035 | Gems for real money are built but off: a Gems tab in the Store, Stripe checkout and webhook, refunds and the Golden Pass; they switch on only once two Stripe keys are in Vercel and star_gems_shop.sql has run; no rewarded adverts are built. | economy,ui
+FACT-UI-036 | Every career has an invented rival you chase in goals and the Golden Ball vote; if you win a major trophy and outscore him that season, you always finish above him in the vote. | career,ui
 RUL-UI-001 | [SUPERSEDED] Decide, don't toggle: a new look or gameplay change is built as THE game, with no new New/Old row in Settings. | ui
 RUL-UI-002 | Unfinished work lives on a test page (a /star-*-dev page), not behind a switch in the real game. | ui,admin
 RUL-UI-003 | Existing switches stay until someone decides each one; never delete one unasked. | rule,ui
@@ -49,3 +51,6 @@ RUL-UI-012 | The original blink was better (one quick half-blink, ~0.8 s); the h
 RUL-UI-013 | Red Dead Redemption hair idea (hair and facial hair grow over a szn, style it in your bathroom, go to a barbers), a training centre food hall where teammates naturally go about their day, random events; bit by bit, mobile and PC. | team,ui
 RUL-UI-014 | Any change to the site's look must pass the readability check (scripts/site-look/contrast.mjs) on every public page, light and dark, signed out AND signed in, phone and computer, before it ships; never only signed-out pictures. | ui,rule
 RUL-UI-015 | Stats (with Records, Achievements, Contract), Shop, Training and Store wear the League page's look (Mikey picked Stats B, Shop C, Training A, Store B); each screen's frozen original is in components/star/legacy-ui-2026-12 and one word in lib/star/screenLooks.ts brings it back. | ui,economy,team
+RUL-UI-016 | Rest is automatic in the career: there is no Rest button or trip to bed, every gym session counts as rested, and nothing a player must remember to do should make the game longer. | career,rule,ui
+RUL-UI-017 | The daily goal lives on Home as a short film of the goal to score, never inside the match; score it in a real match that day and the day's reward is paid. | process,rule,ui
+RUL-UI-018 | Breaking News must not look AI-made: a sports front cover with one huge word on the stand and YOU, the same player as on Home, in front of it; no glows, no scan-lines, no round portrait of a stranger. | ui,rule

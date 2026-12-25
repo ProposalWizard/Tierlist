@@ -258,7 +258,7 @@ export const EXTRA_RESULT_SELF: Record<string, string[]> = {
   blocked: ["Straight into a defender.", "Deflected away!"],
   tackled: ["Nicked away just in time.", "A superb tackle stops him."],
   out: ["Out for a goal kick.", "Straight out of play."],
-  short: ["Not enough on it.", "Rolls tamely into nothing."],
+  short: ["It never gets there.", "Nobody on the end of it."],
   offside: ["Flagged offside.", "The assistant's flag goes up."],
 };
 

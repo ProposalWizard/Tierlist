@@ -146,8 +146,8 @@ export function recordTrainingDayDrill(c: CareerState, skill: string): CareerSta
   return { ...c, unlocks: { ...c.unlocks!, trainingDay: [...done, skill] } };
 }
 
-/** The first KIB can at half price: a Basic can is two weeks' wage, so half
- *  is one week's, which game 1 has just paid you (Mikey, 24 Oct 2026). */
+/** The first KIB can at half price: a Basic can is a week's wage at the start
+ *  (£35), so half is £18, well inside what game 1 has just paid you. */
 export function firstCanDealPrice(c: Pick<CareerState, "contract">): number {
   return Math.max(1, Math.round(kibCanPrice(KIB_CANS[0], c.contract.wage) / 2));
 }
