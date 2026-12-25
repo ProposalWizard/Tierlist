@@ -87,6 +87,18 @@ export function pickAccounts(d: Desk, said: string[], kind?: Kind): Picked {
   return { accounts: [...got.values()], notes };
 }
 
+/* ---------------------------------------------------------------- the lists */
+/**
+ * A kind of hook or an audience, as it stands on the list: "a question hook" is Question and "kids" is Kids and Roblox. What isn't there is asked about: somebody's
+ * Claude once put the opening line of a video here, and the results went on naming it as a kind of hook nobody had tried yet. `sure`: the person wants a new one.
+ */
+export function theWord(d: Desk, kind: "hook" | "audience", said: string, own: string, sure = false): string {
+  const x = tidy(said), low = x.toLowerCase(), bare = (s: string) => tidy(s).toLowerCase().replace(/^an? /, "").replace(/ hooks?$/, "").replace(/s$/, ""), all = d.basics.choices[kind], same = all.find((v) => v.toLowerCase() === low); if (same || sure) return same ?? x;
+  const like = all.filter((v) => bare(v) === bare(x)), start = like.length || bare(x).length < 3 ? like : all.filter((v) => bare(v).startsWith(bare(x))); if (start.length === 1) return start[0]!;
+  const there = all.slice(0, 30).map((v) => line(v, 40)), what = kind === "hook" ? "a kind of hook" : "an audience on the list"; if (!all.length) throw oops("bad", `${line(d.space.name, 40)} has no ${kind === "hook" ? "kinds of hook" : "audiences"} yet. If the person wants ${quote(x, 60)} as the first, send it again with new_kind: true.`);
+  throw oops("bad", `${quote(x, 100)} is not ${what}. There is: ${there.join(", ")}${all.length > there.length ? ` and ${all.length - there.length} more` : ""}.${kind === "hook" ? ` An opening line goes in ${own}.` : ""} Nothing was saved. If the person wants a new one, send it again with new_kind: true.`);
+}
+
 /* ---------------------------------------------------------------- videos and links */
 export interface Spot { what: "video" | "page" | "board" | "swipe" | "screen"; id: string; tab: string | null }
 /** One of the hub's own addresses, or null. A link into another profile is refused, so two profiles never mix. */

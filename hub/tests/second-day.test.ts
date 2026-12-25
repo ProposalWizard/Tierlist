@@ -133,3 +133,30 @@ describe("planned is not booked", () => {
   });
   it("says in the morning what is only planned for today", async () => { expect(first(await say(me, "today"))).toMatch(/ Nothing has gone out today and nothing is booked\. Only planned for today: short 001 12:30, short 003 12:30, short 002 18:00 and short 004 18:00\.$/); await ready(me); f.r.as(H(), "post.approve", { id: f.r.as(H(), "today", {}).needYes[0]!.id }); expect(first(await say(me, "today"))).not.toContain("planned"); });
 });
+
+describe("a kind of hook is not the opening line", () => {
+  const lists = () => f.r.as(H(), "basics", {}).choices, vid = (id: string) => f.r.as(H(), "video.find", { q: id }).video!, LINE = "Can you name the kit from one sleeve?"; let KINDS = ""; beforeEach(() => { KINDS = lists().hook.join(", "); expect(KINDS).toMatch(/Hot take, Number, Question, Story, Versus/); });
+  it("knows the kinds by the words people use for them", async () => {
+    const v = f.videos[6]!; for (const [said, kind] of [["question", "Question"], ["a question hook", "Question"], ["hot takes", "Hot take"], ["Story hook", "Story"], ["vers", "Versus"]] as const) { await say(me, "save_video", { video: v, hook: said }); expect(vid(v).hook).toBe(kind); }
+    for (const [said, who] of [["kids", "Kids and Roblox"], ["hardcore", "Hardcore fans"], ["casual fan", "Casual fans"]] as const) { await say(me, "save_video", { video: v, audience: said }); expect(vid(v).audience).toBe(who); }
+    await say(me, "save_video", { video: v, hook: "none", audience: "" }); expect(vid(v)).toMatchObject({ hook: null, audience: null }); expect(lists().hook.join(", ")).toBe(KINDS);
+  });
+  it("refuses the opening line, says where it goes, and saves nothing of that call", async () => {
+    const v = f.videos[6]!, was = vid(v), t = await no(me, "save_video", { video: "short 7", hook: LINE, note: "Use the sleeve", stage: "review" });
+    expect(t).toBe(`"${LINE}" is not a kind of hook. There is: ${KINDS}. An opening line goes in the script or the note. Nothing was saved. If the person wants a new one, send it again with new_kind: true.`); expect(vid(v)).toMatchObject({ hook: was.hook, note: was.note, stage: was.stage });
+    const n = f.r.as(H(), "videos.list", {}).length; await no(me, "save_video", { title: "Kit quiz", hook: LINE }); expect(f.r.as(H(), "videos.list", {})).toHaveLength(n); expect(await no(me, "save_video", { video: "short 7", audience: "Dads" })).toMatch(/^"Dads" is not an audience on the list\. There is: Casual fans, Game players, Hardcore fans, Kids and Roblox\. Nothing was saved\./);
+    expect(await no(d.key({ kind: "bot", label: "Game dev", job: "game" }), "save_video", { title: "Kit quiz", hook: LINE })).toContain("An opening line goes in the note."); expect(await no(me, "save_example", { link: "https://www.tiktok.com/@a/video/7300000000000000001", hook: LINE })).toContain("An opening line goes in read or the note."); expect(f.r.as(H(), "swipes.list", {})).toHaveLength(0); expect(lists().hook.join(", ")).toBe(KINDS);
+    // Bringing something back with a word that is refused leaves it where it was.
+    await say(me, "save_video", { video: "short 7", away: true }); await no(me, "save_video", { video: v, away: false, hook: LINE }); expect(vid(v).archivedAt).not.toBeNull();
+  });
+  it("adds a new one when the person wants it, and forgets it with the last video that had it", async () => {
+    for (let i = 0; i < 6; i++) f.r.as(H(), "post.log", { accountId: f.acc.tt.id, link: `https://www.tiktok.com/@knowitball/video/73000000000000001${i}0`, title: `Out ${i}`, kind: "short", at: d.clock.now - (i + 2) * 86_400_000, videoId: f.videos[i]! });
+    const never = async () => /Never tried[^\n]*(\n- [^\n]*)*/.exec(await say(me, "results"))?.[0] ?? ""; for (let i = 0; i < 6; i++) await say(me, "save_video", { video: f.videos[i]!, hook: "Question" }); expect(await never()).toMatch(/Never tried/);
+    await say(me, "save_video", { video: "short 7", hook: "Countdown", new_kind: true }); expect(lists().hook).toContain("Countdown"); expect(await never()).toContain("Countdown"); expect(first(await say(me, "save_video", { video: "short 8", hook: "countdown" }))).toMatch(/^Changed/);
+    await say(me, "save_video", { video: "short 7", hook: "Question" }); expect(lists().hook).toContain("Countdown"); await say(me, "save_video", { video: "short 8", hook: "Question" }); expect(lists().hook).not.toContain("Countdown"); expect(await never()).not.toContain("Countdown");
+  });
+  it("says when a series is new, so a slip of the pen is seen", async () => {
+    const t = await say(me, "save_video", { video: "short 7", series: "Guess the kit" }); expect(t).toMatch(/\nNew series: "Guess the kit"\./); expect(await say(me, "save_video", { video: "short 8", series: "guess the kit" })).not.toContain("New series"); expect(vid(f.videos[7]!).series).toBe("Guess the kit");
+    expect(await say(me, "save_video", { video: "short 8", series: "Gues the kit" })).toMatch(/\nNew series: "Gues the kit"\. The others: (.*, )?"Guess the kit"/); await say(me, "save_video", { video: "short 8", series: "Guess the kit" }); expect(lists().series).not.toContain("Gues the kit");
+  });
+});
