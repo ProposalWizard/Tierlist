@@ -95,7 +95,8 @@ export function wentWithout(c: Ctx, videoId: string | null | undefined, accountI
 }
 /** The jobs that take something back from one account. Their key starts with the account's place in the post. */
 const BACK = "kind IN ('post.hold','post.tidy') AND substr(key,1,instr(key||'/','/')-1) IN (SELECT id FROM targets WHERE accountId=?)";
-export const takingBack = (c: Ctx, accountId: string) => c.count(`SELECT count(*) n FROM jobs WHERE ${BACK}`, accountId) > 0;
+/** Not counted: what must be gone already, and is only kept an eye on (`quiet`, worker/engine/post.ts). */
+export const takingBack = (c: Ctx, accountId: string) => c.count(`SELECT count(*) n FROM jobs WHERE ${BACK} AND json_extract(data,'$.quiet') IS NULL`, accountId) > 0;
 /** An account was joined again, or is posted to in another way from now on: whatever was waiting for it goes on right away. */
 export function wakeTargets(c: Ctx, accountId: string) {
   c.db.run(`UPDATE jobs SET runAt=? WHERE runAt>? AND ${BACK}`, c.now, c.now, accountId);
