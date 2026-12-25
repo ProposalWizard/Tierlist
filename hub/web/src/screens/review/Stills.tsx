@@ -1,5 +1,5 @@
 /** A static: one or several pictures. Swipe between them, zoom in, point at something. */
-import { ChevronLeft, ChevronRight, Maximize, Minimize, PanelRight, ZoomIn, ZoomOut } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize, MessageSquarePlus, Minimize, PanelRight, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { readDrawing, type Shape } from "../../../../shared/notes";
 import { cx } from "../../kit";
@@ -10,7 +10,7 @@ import { setDraft, useDraft, useRoom } from "./room";
 
 const MOST = 6;
 export function Stills({ screen, children }: { screen: Screen; children?: ReactNode }) {
-  const { version: v, video, page, turn, picked, tool, ink, notes, phone } = useRoom(), draft = useDraft(video.id), n = v.urls.length, file = v.urls[page] ?? v.urls[0]!, [ratio, setRatio] = useState(shapeOf(v, "static")), [fit, room] = useSize<HTMLDivElement>(), [view, setView] = useState({ z: 1, x: 0, y: 0 }), [drag, setDrag] = useState(0), [bad, setBad] = useState(false);
+  const { version: v, video, page, turn, picked, tool, ink, notes, phone, start } = useRoom(), draft = useDraft(video.id), n = v.urls.length, file = v.urls[page] ?? v.urls[0]!, [ratio, setRatio] = useState(shapeOf(v, "static")), [fit, room] = useSize<HTMLDivElement>(), [view, setView] = useState({ z: 1, x: 0, y: 0 }), [drag, setDrag] = useState(0), [bad, setBad] = useState(false);
   const w = Math.min(room.w, room.h * ratio), h = w / ratio, fingers = useRef(new Map<number, { x: number; y: number }>()), from = useRef<{ z: number; x: number; y: number; far: number; cx: number; cy: number; page: boolean } | null>(null), tap = useRef(0);
   /** Keeps the picture from sliding out of sight. */
   const hold = useCallback((z: number, x: number, y: number) => { const k = Math.max(1, Math.min(MOST, z)), mx = Math.max(0, (w * k - room.w) / 2), my = Math.max(0, (h * k - room.h) / 2); return { z: k, x: Math.max(-mx, Math.min(mx, x)), y: Math.max(-my, Math.min(my, y)) }; }, [w, h, room.w, room.h]);
@@ -47,12 +47,14 @@ export function Stills({ screen, children }: { screen: Screen; children?: ReactN
             </div>}
           </div></div>
         </div>
+        <div className={css.under}>
         {n > 1 && <div className={css.strip} role="group" aria-label="All pictures">{v.urls.map((f, i) => <button key={f.id} type="button" aria-label={`Picture ${i + 1}${on(i) ? `, ${on(i)} open notes` : ""}`} aria-current={i === page || undefined} onMouseDown={(e) => e.preventDefault()} onClick={() => turn(i)}><img src={steady(f)} alt="" loading="lazy" />{on(i) > 0 && <i>{on(i)}</i>}</button>)}</div>}
         <div className={css.bar}>
           <span className={css.keys}>{n > 1 && <><Quick icon={ChevronLeft} label="The one before" disabled={page === 0} onClick={() => turn(page - 1)} /><span className={cx(css.now, "nums")}><b>Picture {page + 1}</b> of {n}</span><Quick icon={ChevronRight} label="The next one" disabled={page === n - 1} onClick={() => turn(page + 1)} /></>}</span>
-          <span className={css.keys}><Quick icon={ZoomOut} label="Smaller" disabled={view.z <= 1} onClick={() => zoom(view.z / 1.6)} /><span className={cx(css.now, "nums")}>{Math.round(view.z * 100)}%</span><Quick icon={ZoomIn} label="Bigger" disabled={view.z >= MOST} onClick={() => zoom(view.z * 1.6)} />{screen.full && !phone && <Quick icon={PanelRight} label={screen.side ? "Hide the notes" : "Show the notes"} on={screen.side} onClick={screen.onSide} />}<Quick icon={screen.full ? Minimize : Maximize} label={screen.full ? "Leave full screen (F)" : "Full screen (F)"} onClick={screen.onFull} /></span>
+          <span className={css.keys}><Quick icon={ZoomOut} label="Smaller" disabled={view.z <= 1} onClick={() => zoom(view.z / 1.6)} /><span className={cx(css.now, "nums")}>{Math.round(view.z * 100)}%</span><Quick icon={ZoomIn} label="Bigger" disabled={view.z >= MOST} onClick={() => zoom(view.z * 1.6)} />{screen.full && phone && <Quick icon={MessageSquarePlus} label="Write a note" onClick={start} />}{screen.full && !phone && <Quick icon={PanelRight} label={screen.side ? "Hide the notes" : "Show the notes"} on={screen.side} onClick={screen.onSide} />}<Quick icon={screen.full ? Minimize : Maximize} label={screen.full ? "Leave full screen (F)" : "Full screen (F)"} onClick={screen.onFull} /></span>
         </div>
         {children}
+        </div>
       </div>
     </section>
   );

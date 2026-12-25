@@ -18,7 +18,8 @@ export function Notes() {
   const room = useRoom(), { notes, version, video, still } = room, { may } = useSpace(), me = useMe(), people = usePeople(), [show, setShow] = useState<Show>("open"), [held, setHeld] = useState<ReadonlySet<string>>(new Set()), [older, setOlder] = useState<ReadonlyMap<number, boolean>>(new Map()), list = useRef<HTMLDivElement>(null);
   const hold = useCallback((id: string, on: boolean) => setHeld((s) => { if (s.has(id) === on) return s; const n = new Set(s); if (on) n.add(id); else n.delete(id); return n; }), []);
   const done = useAct("note.done", { first: (see, a) => tickAll(see, a.ids, a.done !== false, me.person.id) }), run = done.run;
-  const tick = useCallback((ids: string[], on: boolean) => { void run({ ids, done: on }).then((r) => { if (r && on) toast(ids.length > 1 ? `${ids.length} notes ticked off.` : "Ticked off.", { label: "Undo", go: () => void run({ ids, done: false }) }); }); }, [run]);
+  // A note you tick off stays where it is for a moment, so a wrong press is put right by pressing it again.
+  const tick = useCallback((ids: string[], on: boolean) => { if (on && ids.length === 1) { hold(ids[0]!, true); setTimeout(() => hold(ids[0]!, false), 4500); } void run({ ids, done: on }).then((r) => { if (r && on && ids.length > 1) toast(`${ids.length} notes ticked off.`, { label: "Undo", go: () => void run({ ids, done: false }) }); }); }, [run, hold]);
   const fits = (n: NoteRow) => held.has(n.id) || (show === "all" ? true : show === "open" ? !n.doneAt : !!n.doneAt), all = notes ?? [], here = all.filter((n) => n.versionId === version.id), open = here.filter((n) => !n.doneAt), shown = here.filter(fits);
   const before = useMemo(() => [...new Set(all.filter((n) => n.version < version.n).map((n) => n.version))].map((v) => ({ v, notes: all.filter((n) => n.version === v) })), [all, version.n]).map((g) => ({ ...g, notes: g.notes.filter(fits) })).filter((g) => g.notes.length);
   // A note picked on the picture, or by its web address, is always in sight.
@@ -35,14 +36,14 @@ export function Notes() {
       </div>
       <div ref={list} className={css.list}>
         {!notes ? <Wait lines={3} /> : nothing ? <p className={css.none}>{here.length ? (show === "open" ? "All done. Nothing left to fix here." : "Nothing is ticked off yet.") : still ? "No notes yet." : "No notes yet. Stop where something should change, and write it down."}</p> : <ul>{shown.map((n) => <Item key={n.id} n={n} on={id === n.id} still={still} hold={hold} tick={tick} />)}</ul>}
-        {before.map((g) => <div key={g.v} className={css.older}><button type="button" aria-expanded={unfolded(g.v)} onClick={() => { const o = unfolded(g.v); setOlder((s) => new Map(s).set(g.v, !o)); }}><ChevronDown aria-hidden />{many(g.notes.length, show === "open" ? "open note" : "note")} from version {g.v}</button>{unfolded(g.v) && <ul>{g.notes.map((n) => <Item key={n.id} n={n} on={id === n.id} still={still} hold={hold} tick={tick} />)}</ul>}</div>)}
+        {before.map((g) => <div key={g.v} className={css.older}><button type="button" aria-expanded={unfolded(g.v)} onClick={(e) => { const o = unfolded(g.v), box = e.currentTarget.parentElement; setOlder((s) => new Map(s).set(g.v, !o)); if (!o) requestAnimationFrame(() => box?.scrollIntoView({ block: box.offsetHeight > (list.current?.offsetHeight ?? 0) ? "start" : "nearest" })); }}><ChevronDown aria-hidden />{show === "open" ? many(g.notes.filter((n) => !n.doneAt).length, "open note") : many(g.notes.length, "note")} from version {g.v}</button>{unfolded(g.v) && <ul>{g.notes.map((n) => <Item key={n.id} n={n} on={id === n.id} still={still} hold={hold} tick={tick} />)}</ul>}</div>)}
       </div>
     </section>
   );
 }
 
 const Item = memo(function Item({ n, on, still, hold, tick }: { n: NoteRow; on: boolean; still: boolean; hold: (id: string, on: boolean) => void; tick: (ids: string[], on: boolean) => void }) {
-  const room = useRoom(), { may } = useSpace(), me = useMe(), when = useWhen(), [box, setBox] = useState<"answer" | "edit" | null>(null), [text, setText] = useState(""), fresh = n.id.startsWith("new-"), mine = n.by === me.person.id && n.via === "site", marked = n.x !== null || n.drawing !== null, old = n.versionId !== room.version.id;
+  const room = useRoom(), { may } = useSpace(), me = useMe(), people = usePeople(), when = useWhen(), [box, setBox] = useState<"answer" | "edit" | null>(null), [text, setText] = useState(""), fresh = n.id.startsWith("new-"), mine = n.by === me.person.id && n.via === "site", marked = n.x !== null || n.drawing !== null, old = n.versionId !== room.version.id;
   const open = (b: typeof box, t = "") => { setBox(b); setText(t); hold(n.id, b !== null); };
   const answer = useAct("note.add", { first: (see, a) => see("notes.list", (l) => l.map((x) => (x.id === n.id ? { ...x, doneAt: null, doneBy: null, answers: [...x.answers, { id: `new-${Date.now()}`, videoId: n.videoId, versionId: n.versionId, atS: null, toS: null, x: null, y: null, drawing: null, page: null, text: a.text, by: me.person.id, via: "site", label: null, at: Date.now(), doneBy: null, doneAt: null, parentId: n.id } satisfies Note] } : x))) });
   const edit = useAct("note.edit", { first: (see, a) => see("notes.list", (l) => l.map((x) => (x.id !== a.id ? x : { ...x, ...(a.text !== undefined ? { text: a.text } : {}), ...(a.atS !== undefined ? { atS: a.atS, toS: a.toS ?? null } : {}) }))) });
@@ -59,7 +60,7 @@ const Item = memo(function Item({ n, on, still, hold, tick }: { n: NoteRow; on: 
           <Who id={n.by} label={n.label} /><span className="dim">{fresh ? "sending" : when.ago(n.at)}</span>
         </div>
         {box === "edit" ? <Small text={text} onText={setText} label="Change the note" yes="Save" onSave={() => void save()} onStop={() => open(null)} /> : <p className={css.words} onClick={go}>{n.text}</p>}
-        {n.doneAt && <p className={css.doneby}>Done by {useName(n.doneBy)}, {when.at(n.doneAt)}</p>}
+        {n.doneAt && <p className={css.doneby}>Done by {people.name(n.doneBy)}, {when.at(n.doneAt)}</p>}
         {n.answers.map((a) => <div key={a.id} className={css.answer}><div className={css.meta}><CornerDownRight aria-hidden /><Who id={a.by} label={a.label} /><span className="dim">{a.id.startsWith("new-") ? "sending" : when.ago(a.at)}</span>{(a.by === me.person.id || may.own) && !a.id.startsWith("new-") && <IconButton small icon={Trash2} className={css.bin} label="Remove this answer" onClick={() => drop(a.id, "this answer")} />}</div><p className={css.words}>{a.text}</p></div>)}
         {box === "answer" ? <Small text={text} onText={setText} label="Your answer" yes="Answer" onSave={() => void save()} onStop={() => open(null)} /> : box === null && !fresh && (
           <div className={css.acts}>
@@ -72,7 +73,6 @@ const Item = memo(function Item({ n, on, still, hold, tick }: { n: NoteRow; on: 
     </li>
   );
 });
-const useName = (id: string | null) => usePeople().name(id);
 function Small({ text, onText, label, yes, onSave, onStop }: { text: string; onText: (t: string) => void; label: string; yes: string; onSave: () => void; onStop: () => void }) {
   const box = useRef<HTMLTextAreaElement>(null); useEffect(() => { const b = box.current; b?.focus(); b?.setSelectionRange(b.value.length, b.value.length); }, []);
   return <form className={css.small} onSubmit={(e) => { e.preventDefault(); onSave(); }}><TextBox ref={box} rows={2} aria-label={label} placeholder={label} value={text} maxLength={4000} onValue={onText} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && matchMedia("(hover: hover)").matches && !e.nativeEvent.isComposing) { e.preventDefault(); onSave(); } if (e.key === "Escape") { e.stopPropagation(); onStop(); } }} /><div className="row"><Button small go submit disabled={!text.trim()}>{yes}</Button><Button small bare onClick={onStop}>Cancel</Button></div></form>;

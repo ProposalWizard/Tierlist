@@ -39,7 +39,7 @@ export class Deck {
     const length = () => { const d = Math.max(...this.all.map((s) => (Number.isFinite(s.el.duration) ? s.el.duration : 0)), 0); if (d) this.set({ seconds: d }); };
     const quiet = () => { clearTimeout(this.slow); this.slow = 0; this.set({ stalled: false }); }, wait = () => { if (!this.slow) this.slow = window.setTimeout(() => this.set({ stalled: true }), 350); };
     const offs = [
-      on("loadedmetadata", () => { again = 0; length(); el.playbackRate = this.state.rate; this.sound(); if (first) { this.want = clamp(first, 0, this.end); first = 0; } if (this.want === null && i === 1) this.want = this.time; if (this.want !== null) this.go(side); this.set({ broken: el.videoWidth ? null : "kind" }); this.tell(); }),
+      on("loadedmetadata", () => { again = 0; length(); el.playbackRate = this.state.rate; this.sound(); if (first) { this.want = clamp(first, 0, this.end); first = 0; } if (this.want === null && i === 1) this.want = this.time; if (this.want !== null) { this.go(side); this.landed(); } this.set({ broken: el.videoWidth ? null : "kind" }); this.tell(); }),
       on("durationchange", length), on("loadeddata", () => { quiet(); this.set({ ready: true }); this.tell(); }),
       on("seeked", () => { quiet(); this.landed(); }), on("canplay", quiet), on("playing", quiet), on("waiting", wait), on("seeking", wait),
       on("play", () => { if (side === this.lead) { this.set({ playing: true, back: false }); this.run(); } }),
@@ -62,7 +62,7 @@ export class Deck {
   private go(s: Side) { if (this.want === null || s.el.readyState < 1) return; const to = Math.min(this.want, Math.max(0, (s.el.duration || 0) - 0.001)); if (!s.el.seeking && Math.abs(s.el.currentTime - to) > 0.0005) s.el.currentTime = to; }
   private landed() {
     const w = this.want; if (w === null) return; let busy = false;
-    for (const s of this.all) { if (s.el.seeking) { busy = true; continue; } const to = Math.min(w, Math.max(0, (s.el.duration || 0) - 0.001)); if (Math.abs(s.el.currentTime - to) > 0.004) { this.go(s); busy = true; } }
+    for (const s of this.all) { if (s.el.seeking) { busy = true; continue; } const to = Math.min(w, Math.max(0, (s.el.duration || 0) - 0.001)); const off = s.el.currentTime - to; if (off < -0.004 || off > (s.el.paused ? 0.004 : 0.5)) { this.go(s); busy ||= s.el.seeking; } }
     if (!busy) this.want = null; this.tell();
   }
   /** Jumps to a moment. Fast moves (dragging the line) only ask for the newest place. */
@@ -97,7 +97,7 @@ export class Deck {
     cancelAnimationFrame(this.raf); const tick = () => {
       const l = this.lead; if (!l || l.el.paused) { this.raf = 0; return; } const now = this.time, { part, loop } = this.state; this.tell();
       if (loop && part && this.want === null && (now >= part[1] || now < part[0] - 0.3)) this.seek(part[0]);
-      for (const s of this.all) if (s !== l && !s.el.seeking && this.want === null) { const d = s.el.currentTime - l.el.currentTime, over = l.el.currentTime >= (s.el.duration || 0) - 0.05, r = this.state.rate * this.boost; if (over) { if (!s.el.paused) s.el.pause(); continue; } if (s.el.paused) { s.el.currentTime = l.el.currentTime; void s.el.play().catch(() => {}); } else if (Math.abs(d) > 0.3) s.el.currentTime = l.el.currentTime + 0.05; else s.el.playbackRate = clamp(Math.abs(d) < 0.012 ? r : r * (1 - clamp(d * 1.4, -0.12, 0.12)), 0.1, 8); }
+      for (const s of this.all) if (s !== l && !s.el.seeking && this.want === null) { const d = s.el.currentTime - l.el.currentTime, over = l.el.currentTime >= (s.el.duration || 0) - 0.05, r = this.state.rate * this.boost; if (over) { if (!s.el.paused) s.el.pause(); continue; } if (s.el.paused) { s.el.currentTime = l.el.currentTime; void s.el.play().catch(() => {}); } else if (Math.abs(d) > 0.3) s.el.currentTime = l.el.currentTime + 0.05; else s.el.playbackRate = clamp(Math.abs(d) < 0.012 ? r : r * (1 - clamp(d * 3, -0.15, 0.15)), 0.1, 8); }
       this.raf = requestAnimationFrame(tick);
     }; this.raf = requestAnimationFrame(tick);
   }

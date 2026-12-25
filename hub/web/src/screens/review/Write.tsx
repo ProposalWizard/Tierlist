@@ -29,7 +29,7 @@ export function Write({ box }: { box: RefObject<HTMLTextAreaElement | null> }) {
   };
   const words = () => (still ? (version.urls.length > 1 ? `Picture ${page + 1}` : "This picture") : d.whole ? "Whole video" : s.part ? momentWords({ atS: s.part[0], toS: s.part[1] }) : clip(deck.time, true));
   useClock(deck, () => { if (when.current) when.current.textContent = words(); });
-  const hold = (t: Tool) => { deck.pause(); room.setTool(tool === t ? null : t); if (phone) box.current?.blur(); }, drawn = d.shapes.length > 0 || d.x !== null, drawing = tool && tool !== "point";
+  const hold = (t: Tool) => { deck.pause(); room.setTool(tool === t ? null : t); if (phone) box.current?.blur(); }, drawn = d.shapes.length > 0 || d.x !== null, drawing = tool && tool !== "point", dot = d.x !== null && (tool === "point" || !d.shapes.length);
   const mark = () => { if (s.part) { deck.part(null); return; } deck.pause(); const a = Math.min(deck.time, Math.max(0, s.seconds - 0.5)); setDraft(video.id, { whole: false }); deck.part([a, Math.min(s.seconds, a + Math.min(2, Math.max(0.5, s.seconds / 5)))]); };
   return (
     <form className={css.write} aria-label="Write a note" onSubmit={(e) => { e.preventDefault(); void send(); }}>
@@ -38,19 +38,15 @@ export function Write({ box }: { box: RefObject<HTMLTextAreaElement | null> }) {
         {!still && <Button small bare icon={Brackets} title="From here to there (I and O)" onMouseDown={(e) => e.preventDefault()} onClick={mark}>{s.part ? "Just one moment" : "Mark a part"}</Button>}
         {phone && <IconButton small className={css.shut} icon={X} label="Close" onClick={() => room.stop()} />}
       </div>
-      <TextBox ref={box} rows={2} aria-label="Your note" placeholder="Write a note at this moment" value={d.text} maxLength={4000} enterKeyHint={phone ? "enter" : "send"}
+      <TextBox ref={box} rows={2} aria-label="Your note" placeholder={still ? "Write a note on this picture" : d.whole ? "Write a note on the whole video" : s.part ? "Write a note on this part" : "Write a note at this moment"} value={d.text} maxLength={4000} enterKeyHint={phone ? "enter" : "send"}
         onValue={(text) => { if (!d.text && text) deck.pause(); setDraft(video.id, { text }); }}
         onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !phone && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } if (e.key === "Escape") { e.stopPropagation(); if (tool) room.setTool(null); else { e.currentTarget.blur(); if (phone) room.stop(); } } }} />
       <div className={css.tools}>
         {TOOLS.map(([t, icon, label]) => <IconButton key={t} small icon={icon} label={label} on={tool === t} onMouseDown={(e) => e.preventDefault()} onClick={() => hold(t)} />)}
+        {drawn && <IconButton small icon={Undo2} label={dot ? "Take the point off" : "Undo the last line"} onMouseDown={(e) => e.preventDefault()} onClick={() => setDraft(video.id, dot ? { x: null, y: null } : { shapes: d.shapes.slice(0, -1) })} />}
         <Button small go submit className={css.send} disabled={!d.text.trim()} title={phone ? undefined : "Send (Enter)"}>Send</Button>
       </div>
-      {(drawing || drawn) && (
-        <div className={css.tools}>
-          {drawing && <span role="radiogroup" aria-label="Colour" className={css.inks}>{INKS.map((c) => <button key={c} type="button" role="radio" aria-checked={ink === c} aria-label={INK_NAME[c]} title={INK_NAME[c]} onMouseDown={(e) => e.preventDefault()} onClick={() => room.setInk(c)}><Circle aria-hidden fill={INK[c]} /></button>)}</span>}
-          {drawn && <Button small bare icon={Undo2} className={css.send} onMouseDown={(e) => e.preventDefault()} onClick={() => setDraft(video.id, d.shapes.length ? { shapes: d.shapes.slice(0, -1) } : { x: null, y: null })}>{d.shapes.length ? "Undo the last line" : "Take the point off"}</Button>}
-        </div>
-      )}
+      {drawing && <div role="radiogroup" aria-label="Colour" className={css.inks}>{INKS.map((c) => <button key={c} type="button" role="radio" aria-checked={ink === c} aria-label={INK_NAME[c]} title={INK_NAME[c]} onMouseDown={(e) => e.preventDefault()} onClick={() => room.setInk(c)}><Circle aria-hidden fill={INK[c]} /></button>)}</div>}
     </form>
   );
 }

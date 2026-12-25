@@ -33,7 +33,7 @@ export function Player({ start, screen, ratio, onShape, other, onOther, onKeys, 
   const room = useRoom(), { deck, version, versions, picked, tool, ink, video } = room, s = useDeck(deck), draft = useDraft(video.id), [box, size] = useSize<HTMLDivElement>(), [wide, setWide] = useState<number | null>(null);
   const mine = draft.shapes.length > 0 || draft.x !== null, own: { shapes: readonly Shape[]; x: number | null; y: number | null } = mine ? draft : picked ? { shapes: readDrawing(picked.drawing)?.shapes ?? [], x: picked.x, y: picked.y } : { shapes: [], x: null, y: null };
   const press = () => { if (!tool && !s.broken) deck.toggle(); }, cap = (v: VersionView, i: 0 | 1) => (
-    <div className={css.cap}><PickVersion versions={versions} value={v.id} onPick={(id) => (i ? (id === version.id ? undefined : onOther(id)) : id === other?.id ? undefined : room.open(id))} />{(!s.muted && s.heard === i) ? <span className="dim s"><Volume2 aria-hidden />You hear this one</span> : <Button small bare icon={VolumeX} onMouseDown={(e) => e.preventDefault()} onClick={() => { deck.hear(i); if (s.muted) deck.mute(false); }}>Hear this one</Button>}</div>);
+    <div className={css.cap}><PickVersion versions={versions} value={v.id} onPick={(id) => (i ? (id === version.id ? undefined : onOther(id)) : id === other?.id ? undefined : room.open(id))} /><span>{!s.muted && s.heard === i ? <em className="s"><Volume2 aria-hidden />You hear this one</em> : <Button small bare icon={VolumeX} onMouseDown={(e) => e.preventDefault()} onClick={() => { deck.hear(i); if (s.muted) deck.mute(false); }}>Hear this one</Button>}{i === 1 && <Quick icon={X} label="Stop comparing (Esc)" onClick={() => onOther(null)} />}</span></div>);
   return (
     <section className={css.player} aria-label="Player">
       <div className={css.face}>
@@ -52,6 +52,7 @@ export function Player({ start, screen, ratio, onShape, other, onOther, onKeys, 
             </div>
           </div>
         </div>
+        <div className={css.under}>
         <Timeline />
         <div className={css.bar}>
           <span className={css.keys}>
@@ -59,17 +60,17 @@ export function Player({ start, screen, ratio, onShape, other, onOther, onKeys, 
             <Now deck={deck} />
           </span>
           <span className={css.keys}>
-            {other && <Button small className={css.quick} icon={X} onMouseDown={(e) => e.preventDefault()} onClick={() => onOther(null)}>Stop comparing</Button>}
             <Quick className={css.wide} icon={Repeat} label={s.loop ? "Stop repeating" : s.part ? "Repeat this part" : "Repeat"} on={s.loop} onClick={() => deck.loop()} />
             <Menu end items={[{ heading: "Speed" }, ...RATES.map((r) => ({ label: `${r}x`, on: r === s.rate, onPick: () => deck.rate(r) })), room.phone && "line", room.phone && { label: s.part ? "Repeat this part" : "Repeat", icon: Repeat, on: s.loop, onPick: () => deck.loop() }]} button={(p) => <Button bare className={cx(css.quick, css.rate)} title="Speed" aria-label={`Speed: ${s.rate}x`} {...p}>{s.rate}x</Button>} />
             <Quick icon={s.muted ? VolumeX : Volume2} label={s.muted ? "Sound on" : "Sound off"} onClick={() => deck.mute()} />
             <input className={cx(css.vol, css.wide)} type="range" min={0} max={1} step={0.05} value={s.muted ? 0 : s.volume} aria-label="How loud" title="How loud" onChange={(e) => deck.volume(Number(e.target.value))} style={{ "--at": s.muted ? 0 : s.volume } as CSSProperties} />
             <Quick className={css.wide} icon={Keyboard} label="Keys" onClick={onKeys} />
-            {screen.full && !room.phone && <Quick icon={PanelRight} label={screen.side ? "Hide the notes" : "Show the notes"} on={screen.side} onClick={screen.onSide} />}
+            {screen.full && room.phone && <Quick icon={MessageSquarePlus} label="Write a note" onClick={room.start} />}{screen.full && !room.phone && <Quick icon={PanelRight} label={screen.side ? "Hide the notes" : "Show the notes"} on={screen.side} onClick={screen.onSide} />}
             <Quick icon={screen.full ? Minimize : Maximize} label={screen.full ? "Leave full screen (F)" : "Full screen (F)"} onClick={screen.onFull} />
           </span>
         </div>
         {children}
+        </div>
       </div>
     </section>
   );

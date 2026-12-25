@@ -63,23 +63,25 @@ function Screening({ data, onUpload }: { data: VideoPart["data"]; onUpload: () =
   const link = useCallback((o: { t?: number; n?: string }) => { const x = new URLSearchParams({ tab: "review", v: version.id }); if (o.n) x.set("n", o.n); if (o.t !== undefined) x.set("t", String(o.t)); return `${location.origin}${location.pathname}?${x}`; }, [version.id]);
 
   /* ---------------------------------------- writing */
-  const box = useRef<HTMLTextAreaElement>(null), room = useRef<HTMLDivElement>(null), [tool, setTool] = useState<Tool | null>(null), [ink, setInk] = useState<Ink>("red"), [writing, setWriting] = useState(false), [held, setHeld] = useState(0);
-  const begin = useCallback(() => { deck.pause(); if (PHONE.matches) { setHeld(room.current?.offsetHeight ?? 0); flushSync(() => setWriting(true)); } box.current?.focus({ preventScroll: true }); }, [deck]);
+  const box = useRef<HTMLTextAreaElement>(null), room = useRef<HTMLDivElement>(null), [tool, setTool] = useState<Tool | null>(null), [ink, setInk] = useState<Ink>("red"), [writing, setWriting] = useState(false), [held, setHeld] = useState(0), [full, setFull] = useState<false | "real" | "pretend">(false);
+  const begin = useCallback(() => { deck.pause(); if (PHONE.matches) { if (document.fullscreenElement) void document.exitFullscreen(); setFull(false); setHeld(room.current?.offsetHeight ?? 0); flushSync(() => setWriting(true)); } box.current?.focus({ preventScroll: true }); }, [deck]);
   const stop = useCallback(() => { setWriting(false); if (PHONE.matches) { setTool(null); box.current?.blur(); } }, []);
   useEffect(() => { if (!phone) setWriting(false); }, [phone]);
 
   /* ---------------------------------------- two versions, full screen, keys */
-  const [otherId, setOther] = useState<string | null>(null), other = !phone && !still && otherId && otherId !== version.id ? (versions.find((v) => v.id === otherId) ?? null) : null, [side, setSide] = useState(false), [full, setFull] = useState<false | "real" | "pretend">(false), [keysOpen, setKeysOpen] = useState(false);
+  const [otherId, setOther] = useState<string | null>(null), other = !phone && !still && otherId && otherId !== version.id ? (versions.find((v) => v.id === otherId) ?? null) : null, [side, setSide] = useState(false), [keysOpen, setKeysOpen] = useState(false);
   const compare = !phone && !still && versions.length > 1 ? () => setOther((versions.find((v) => v.n < version.n) ?? versions.find((v) => v.id !== version.id))!.id) : undefined;
-  const onFull = useCallback(() => { const el = room.current; if (!el) return; if (document.fullscreenElement) { void document.exitFullscreen(); return; } setFull((f) => { if (f) return false; if (!el.requestFullscreen) return "pretend"; el.requestFullscreen().catch(() => setFull("pretend")); return f; }); }, []);
+  const fullNow = useRef(full); fullNow.current = full; const onFull = useCallback(() => { const el = room.current; if (!el) return; if (document.fullscreenElement) void document.exitFullscreen(); else if (fullNow.current) setFull(false); else if (!el.requestFullscreen) setFull("pretend"); else el.requestFullscreen().catch(() => setFull("pretend")); }, []);
+  // Turn the phone on its side and the picture fills it. Turn it back and the notes are there again.
+  useEffect(() => { const side = matchMedia("(pointer: coarse) and (orientation: landscape) and (max-height: 500px)"), f = () => { if (document.activeElement?.closest("input, textarea") || document.fullscreenElement) return; setFull(side.matches ? "pretend" : false); }; if (side.matches) f(); side.addEventListener("change", f); return () => side.removeEventListener("change", f); }, []);
   useEffect(() => { const f = () => setFull(document.fullscreenElement && document.fullscreenElement === room.current ? "real" : false); document.addEventListener("fullscreenchange", f); return () => document.removeEventListener("fullscreenchange", f); }, []);
   const act = { deck, begin, stop, tool, setTool, onFull, full, other, setOther, still, page, turn: setPage, pages: version.urls.length, pickedId, setPicked, openKeys: () => setKeysOpen(true), startPart: () => setDraft(video.id, { whole: false }) }, keys = useRef(act); keys.current = act;
-  useEffect(() => { const f = (e: KeyboardEvent) => press(e, keys.current); addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, []);
+  useEffect(() => { let tabbed = false; const f = (e: KeyboardEvent) => { if (e.key === "Tab") tabbed = true; press(e, { ...keys.current, tabbed }); }, m = () => { tabbed = false; }; addEventListener("keydown", f); addEventListener("pointerdown", m, true); return () => { removeEventListener("keydown", f); removeEventListener("pointerdown", m, true); }; }, []);
   useSizes(room, { phone, writing, full: !!full, ratio });
-  useIdle(room, !!full && s.playing);
+  useIdle(room, !!full && !side && !tool);
 
   const value = useMemo<Room>(() => ({ video, versions, version, still, deck, notes, picked, pick, open, page, turn: setPage, tool, setTool, ink, setInk, start: begin, stop, writing, phone, link }), [video, versions, version, still, deck, notes, picked, pick, open, page, tool, ink, begin, stop, writing, phone, link]);
-  const screen: Screen = { full: !!full, onFull, side, onSide: () => setSide((x) => !x) }, bar = phone && !writing && <WriteBar onStart={begin} />, behind = newest.id !== version.id && newest.by !== me.person.id && seen.current !== shown;
+  const screen: Screen = { full: !!full, onFull, side, onSide: () => setSide((x) => !x) }, bar = phone && !writing && !full && <WriteBar onStart={begin} />, behind = newest.id !== version.id && newest.by !== me.person.id && seen.current !== shown;
   return (
     <RoomProvider value={value}>
       <div style={writing ? { minHeight: held } : undefined}>
@@ -97,12 +99,13 @@ function Screening({ data, onUpload }: { data: VideoPart["data"]; onUpload: () =
 }
 
 /* ------------------------------------------------ keys */
-interface Acts { deck: Deck; begin: () => void; stop: () => void; tool: Tool | null; setTool: (t: null) => void; onFull: () => void; full: false | string; other: VersionView | null; setOther: (id: null) => void; still: boolean; page: number; pages: number; turn: (p: number) => void; pickedId: string | null; setPicked: (id: null) => void; openKeys: () => void; startPart: () => void }
+interface Acts { deck: Deck; begin: () => void; stop: () => void; tool: Tool | null; setTool: (t: null) => void; onFull: () => void; full: false | string; other: VersionView | null; setOther: (id: null) => void; still: boolean; page: number; pages: number; turn: (p: number) => void; pickedId: string | null; setPicked: (id: null) => void; openKeys: () => void; startPart: () => void; tabbed: boolean }
 function press(e: KeyboardEvent, a: Acts) {
   const el = e.target as HTMLElement, { deck } = a, s = deck.state, t = deck.time; if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open], [popover]:popover-open[role=menu]")) return;
-  if (el.closest?.("input, textarea, select, [contenteditable=true]")) return; const button = el.closest?.("button, a, [role=radio], [role=tab]"), k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (el.closest?.("input, textarea, select, [contenteditable=true]")) return; const button = el.closest?.<HTMLElement>("button, a, [role=radio], [role=tab]"), k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (k === "Escape") { if (a.tool) a.setTool(null); else if (s.part) deck.part(null); else if (a.pickedId) a.setPicked(null); else if (a.other) a.setOther(null); else if (a.full === "pretend") a.onFull(); else return; e.preventDefault(); return; }
-  if ((k === " " || k === "Enter") && button) return; if (k.startsWith("Arrow") && el.closest?.("[role=radiogroup], [role=tablist]")) return;
+  // A button you reached with Tab is pressed by space. One you clicked a moment ago is not: space plays.
+  if (button && (k === "Enter" || (k === " " && a.tabbed))) return; if (button && k === " ") button.blur(); if (k.startsWith("Arrow") && el.closest?.("[role=radiogroup], [role=tablist]")) return;
   const film: Record<string, () => void> = {
     " ": () => deck.toggle(), j: () => deck.backwards(), k: () => deck.pause(), l: () => deck.forwards(), ",": () => deck.step(-1), ".": () => deck.step(1), "<": () => deck.step(-1), ">": () => deck.step(1),
     ArrowLeft: () => deck.jump(e.shiftKey ? -5 : -1), ArrowRight: () => deck.jump(e.shiftKey ? 5 : 1), Home: () => deck.to(0), End: () => deck.to(s.seconds),
