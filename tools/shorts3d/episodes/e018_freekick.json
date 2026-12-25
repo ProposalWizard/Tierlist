@@ -1,0 +1,55 @@
+{
+ "code": "018",
+ "slug": "freekick",
+ "title": "He Kicked Their Free Kick Away",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "ON",
+  "PURPOSE"
+ ],
+ "caption": "all those years of people laughing at the wrong thing #football #worldcup #footballstories",
+ "lines": [
+  [
+   "l1",
+   "Everyone laughed when he did this. But he did it on purpose."
+  ],
+  [
+   "l2",
+   "It was the World Cup. The other team had a free kick."
+  ],
+  [
+   "l3",
+   "The whistle went. And he ran out of the wall, and kicked it away."
+  ],
+  [
+   "l4",
+   "People said he didn't know the rules."
+  ],
+  [
+   "l5",
+   "He knew the rules."
+  ],
+  [
+   "l6",
+   "His team hadn't been paid. And he was furious."
+  ],
+  [
+   "l7",
+   "So he was trying to get sent off, in front of the whole world."
+  ],
+  [
+   "l8",
+   "He only got a yellow card."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

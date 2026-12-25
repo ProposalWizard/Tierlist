@@ -41,8 +41,8 @@ async function api(req: Request, env: Env, url: URL): Promise<Response> {
   switch (area) {
     case "login": { const r = (await dir.signIn({ login: String(b.login ?? ""), password: String(b.password ?? ""), from: from(req), device: device(req) })) as Reply<string>; return r.ok ? json({ value: { ok: true } }, 200, { "set-cookie": setCookie(env, r.value, 180) }) : answer(r); }
     case "logout": if (t) await dir.signOut(t); return json({ value: { ok: true } }, 200, { "set-cookie": setCookie(env, "", 0) });
-    case "invite": { const tok = String(b.token ?? ""); if (id === "look") return answer(await dir.lookInvite(tok, t)); const s = (k: string) => (typeof b[k] === "string" ? (b[k] as string) : undefined), r = (await dir.acceptInvite(tok, { name: s("name"), login: s("login"), password: s("password"), asMe: b.asMe === true ? t : null, device: device(req) })) as Reply<string | null>; return r.ok ? json({ value: { ok: true } }, 200, r.value ? { "set-cookie": setCookie(env, r.value, 180) } : {}) : answer(r); }
-    case "hub": if (!t) return refuse("login", "You're signed out. Sign in again."); if (id === "apps") return json({ value: await dir.apps() }); if (id === "app") return answer(await dir.setApp(t, String(b.name ?? ""), b.value ?? null)); return answer(await dir.ask(t, String(b.do ?? ""), b.with ?? {}));
+    case "invite": { const tok = String(b.token ?? ""); if (id === "look") return answer(await dir.lookInvite(tok, t)); const s = (k: string) => (typeof b[k] === "string" ? (b[k] as string) : undefined), r = (await dir.acceptInvite(tok, { name: s("name"), login: s("login"), password: s("password"), asMe: b.asMe === true ? t : null, device: device(req) })) as Reply<string | null>; if (r.ok && r.value && t) await dir.signOut(t); return r.ok ? json({ value: { ok: true } }, 200, r.value ? { "set-cookie": setCookie(env, r.value, 180) } : {}) : answer(r); }
+    case "hub": if (!t) return refuse("login", "You're signed out. Sign in again."); if (id === "apps") return answer(await dir.apps(t)); if (id === "app") return answer(await dir.setApp(t, String(b.name ?? ""), b.value ?? null)); return answer(await dir.ask(t, String(b.do ?? ""), b.with ?? {}));
     case "s": {
       const w = await who(req, env, id === "key" ? null : id); if (!w.ok) return answer(w); const { actor, space } = w.value, sp = spaceOf(env, space.id);
       if (verb === "run") return answer(await sp.run(actor, String(b.do ?? ""), b.with ?? {})); if (verb === "many") return json({ value: await sp.many(actor, (Array.isArray(b.all) ? b.all : []).slice(0, 40) as { do: string; with: unknown }[]) });
@@ -61,7 +61,7 @@ async function setup(req: Request, env: Env): Promise<Response> {
   const k = env.HUB_SETUP_KEY; if (!k || k.length < 24 || req.method !== "POST" || !same(req.headers.get("x-hub-setup") ?? "", k)) return refuse("gone", "There is nothing at that address.");
   const b = await body(req, 20_000_000); try {
     if (b.do === "setup") return json({ value: await directory(env).setup(b.with as never) }); if (b.do === "load") return json({ value: got(await spaceOf(env, String(b.space)).run(HUB, "load", b.with)) });
-    if (b.do === "run") return json({ value: got(await spaceOf(env, String(b.space)).run(HUB, String(b.name), b.with)) }); if (b.do === "restore") return json({ value: got(await spaceOf(env, String(b.space)).restore(String(b.day))) });
+    if (b.do === "run") return json({ value: got(await spaceOf(env, String(b.space)).run(HUB, String(b.name), b.with)) }); if (b.do === "restore") return json({ value: got(b.space === "address-book" ? await directory(env).restore(String(b.day)) as Reply<unknown> : await spaceOf(env, String(b.space)).restore(String(b.day))) });
   } catch (e) { return answer(sorry(e)); } return refuse("bad", "Unknown set-up step.");
 }
 
@@ -76,5 +76,5 @@ export default {
     } catch (e) { return answer(sorry(e)); }
   },
   /** A safety net. Every profile has its own clock; this only wakes one that was missed. */
-  async scheduled(_c, env, ctx) { ctx.waitUntil((async () => { for (const id of await directory(env).allSpaces()) await spaceOf(env, id).wake().catch((e) => console.error("wake", id, String(e))); })()); },
+  async scheduled(_c, env, ctx) { ctx.waitUntil((async () => { await directory(env).nightly().catch((e) => console.error("address book copy", String(e))); for (const id of await directory(env).allSpaces()) await spaceOf(env, id).wake().catch((e) => console.error("wake", id, String(e))); })()); },
 } satisfies ExportedHandler<Env>;

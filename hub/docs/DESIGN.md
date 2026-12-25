@@ -13,6 +13,10 @@ file store). Nothing here touches the game, its database or its site.
    actions in `worker/core/*`. No screen and no tool has its own rules.
 3. **Profiles never mix.** Each profile (Knowitball, Harry) is its own database object. A key belongs to one profile.
 4. **Never offered to a chat or a bot:** deleting, connecting accounts, seeing logins, people, keys.
+   **One connector, one key each, and every key has a job** (`shared/jobs.ts`): Runs the posting (Grok), Makes videos (a creator bot), Brings game
+   news (a game dev bot), Finds ideas and people, Only looks. A person's own Claude does everything a helper does. A bot is shown only the tools of its job.
+   **Cheap to talk to** (Harry, 25 Dec 2026: "is that bad for usage"): all tools together under 16,000 characters, "what's on today" under 6,000, a list
+   is one line a video, a long answer is cut with a way to get the rest, and files never pass through a chat. `tests/connector.test.ts` holds these numbers.
 5. **Tokens and app keys go in, never out.** Sealed before they are stored. No query returns them.
 6. **"Latest video" means the newest APPROVED version**, never the newest file.
 7. **Plain English everywhere.** Short sentences. Error messages say what happened and what to do.
@@ -47,6 +51,12 @@ file store). Nothing here touches the game, its database or its site.
   profile's own time zone (`Europe/London`).
 - Schema changes: once the site is live, add a new entry at the END of `MIGRATIONS` in `worker/core/schema.ts` and never edit
   an old one. (Not live yet: change the first one and start with `--fresh`.)
+
+## Cloudflare's free plan (seen on 25 Dec 2026: the account is on it)
+- **The front Worker gets 10 ms of processor time a request.** It only checks who you are and passes things on. Building long texts, reading lists and sums belong inside the profile's object (`Space`), which gets 30 seconds.
+- **At most 50 calls to other services in one go.** One run of a job makes 40 at the most, then saves where it is and comes back (`{ again }`).
+- **5,000,000 rows read and 100,000 written a day, over all profiles.** Going over stops the whole hub until midnight UTC. So: `Answers` (worker/core/areas.ts) keeps an answer until anything changes, a list never reads a table once per row, a question asked after every change looks at a handful of rows, and nothing asks "anything new?" on a timer when the live line can say so. The Plan with 143 videos read 1,271 rows the first time and 0 after that.
+- The site's own files travel inside the server (`scripts/carry.mjs`), because the cloud machines can't use Cloudflare's separate file upload.
 
 ## Screens
 

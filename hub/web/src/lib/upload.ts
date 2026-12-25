@@ -11,7 +11,7 @@ import { call, saying } from "./api";
 import { factsOf, shotsOf, type Facts } from "./frames";
 import { refresh } from "./hub";
 
-export interface Uploading { id: number; name: string; bytes: number; sent: number; state: "reading" | "sending" | "finishing" | "failed"; why: string | null; again: () => void }
+export interface Uploading { id: number; name: string; /** The video it is a new version of. */ videoId: string | null; bytes: number; sent: number; state: "reading" | "sending" | "finishing" | "failed"; why: string | null; again: () => void }
 export interface Uploaded { fileId: string; version: Version | null; says: string; name: string }
 
 let list: Uploading[] = [], n = 0; const ears = new Set<() => void>(), tell = () => { list = [...list]; ears.forEach((f) => f()); };
@@ -45,7 +45,7 @@ async function send(space: string, blob: Blob, name: string, type: string, what:
 export function uploadFile(space: string, file: Blob & { name?: string }, what: FileUse, o: { name?: string; /** No tray and no message: for posters and sheets. */ quiet?: boolean } = {}): Promise<Uploaded | null> {
   const name = o.name ?? file.name ?? "file", type = typeOf({ name, type: file.type });
   return new Promise((ok) => {
-    const u: Uploading = { id: ++n, name, bytes: file.size, sent: 0, state: "reading", why: null, again: () => void go() }; if (!o.quiet) { list.push(u); tell(); }
+    const u: Uploading = { id: ++n, name, videoId: what.to === "version" ? what.videoId : null, bytes: file.size, sent: 0, state: "reading", why: null, again: () => void go() }; if (!o.quiet) { list.push(u); tell(); }
     const set = (p: Partial<Uploading>) => { Object.assign(u, p); if (!o.quiet) { list = list.map((x) => (x.id === u.id ? { ...u } : x)); tell(); } };
     async function go() {
       try {

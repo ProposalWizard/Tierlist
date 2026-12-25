@@ -34,8 +34,8 @@ export type FileUse =
   | { to: "poster"; versionId: string } | { to: "sheet"; versionId: string } | { to: "cover"; videoId: string } | { to: "swipe"; swipeId: string }
   | { to: "swipe-thumb"; swipeId: string } | { to: "swipe-sheet"; swipeId: string } | { to: "board"; boardId: string } | { to: "doc"; docId: string } | { to: "account"; accountId: string } | { to: "loose" };
 
-export interface Doc { id: string; videoId: string | null; kind: "script" | "page"; title: string; body: string; rev: number; by: string; via: Via; at: number; changedBy: string; changedVia: Via; changedAt: number; archivedAt: number | null }
-export interface DocRev { id: string; docId: string; rev: number; body: string; by: string; via: Via; at: number }
+export interface Doc { id: string; videoId: string | null; kind: "script" | "page"; title: string; body: string; rev: number; by: string; via: Via; at: number; changedBy: string; changedVia: Via; changedLabel?: string | null; changedAt: number; archivedAt: number | null }
+export interface DocRev { id: string; docId: string; rev: number; body: string; by: string; via: Via; label: string | null; at: number }
 export interface Board { id: string; videoId: string | null; title: string; by: string; at: number; changedAt: number; archivedAt: number | null }
 export interface BoardItem { id: string; boardId: string; kind: "note" | "text" | "image" | "link" | "video" | "box" | "arrow" | "pen"; x: number; y: number; w: number; h: number; z: number; data: Record<string, unknown>; by: string; changedAt: number; goneAt: number | null }
 
@@ -45,10 +45,12 @@ export interface Swipe {
   thumbId: string | null; thumbUrl: string | null; fileId: string | null; sheetId: string | null; note: string | null; tags: string[] | null; kind: Kind | null; hook: string | null;
   seconds: number | null; views: number | null; state: "new" | "read" | "failed"; stateNote: string | null; read: SwipeRead | null; readBy: string | null; readAt: number | null;
   by: string; via: Via; at: number; archivedAt: number | null;
+  /** The same post had two cards: this one was folded into that one. */ joinedTo?: string | null; /** Waiting to be looked up since, or again at. */ lookAt?: number | null; lookTries?: number | null; /** When its link was last looked up. */ lookedAt?: number | null; /** While the title is only the hub's guess: the line in the activity log that says it too. */ titleGuess?: number | null;
 }
 export interface Note {
   id: string; videoId: string; versionId: string; atS: number | null; toS: number | null; x: number | null; y: number | null; drawing: unknown | null;
   text: string; by: string; via: Via; label: string | null; at: number; doneBy: string | null; doneAt: number | null; parentId: string | null;
+  /** Which picture of a static it is on, counted from 0. Null: all of them, or a video. */ page: number | null;
 }
 
 export interface Group { id: string; name: string; sort: number; at: number }
@@ -88,7 +90,7 @@ export interface Detail { publishedId: string; kind: "retention" | "traffic" | "
 export interface Comment { id: string; publishedId: string; externalId: string; author: string; text: string; likes: number; at: number; replies: number; replied: boolean; hiddenAt: number | null }
 
 /** A saved example with its links ready to show. */
-export interface SwipeView extends Swipe { thumb: string | null; file: { url: string; type: string; name: string; download: string } | null; sheet: string | null; usedIn: { id: string; code: string; title: string }[] }
+export interface SwipeView extends Swipe { /** Its title and picture are being fetched right now. */ looking: boolean; thumb: string | null; file: { url: string; type: string; name: string; download: string } | null; sheet: string | null; usedIn: { id: string; code: string; title: string }[] }
 
 export interface Partner { id: string; name: string; platform: string | null; link: string | null; followers: number | null; idea: string | null; state: "idea" | "asked" | "talking" | "yes" | "no"; who: string | null; by: string; via: Via; at: number; changedAt: number; archivedAt: number | null }
 export interface Read { id: string; kind: "week" | "note"; title: string; body: string; data: unknown | null; fromDay: string | null; toDay: string | null; by: string; via: Via; label: string | null; at: number }
@@ -103,7 +105,8 @@ export interface VideoCard extends Video {
   poster: string | null; latest: { id: string; n: number; at: number; by: string; approved: boolean; seconds: number | null } | null;
   /** The newest approved version. This is what "the latest video" means. */
   approved: { id: string; n: number } | null;
-  versions: number; openNotes: number; hasScript: boolean; examples: number; nextPostAt: number | null; postState: PostState | null; views: number | null; out: number;
+  versions: number; openNotes: number; hasScript: boolean; examples: number; nextPostAt: number | null; postState: PostState | null; /** The post nextPostAt and postState talk about. */ postId: string | null; views: number | null; out: number;
+  /** When it last went out somewhere. */ outAt: number | null;
 }
 export interface TargetView extends Target { account: Pick<Account, "id" | "name" | "platform" | "how" | "handle" | "state" | "url">; problems: Problem[]; text: { title: string; text: string } }
 export interface PostView extends Post {

@@ -1,0 +1,55 @@
+{
+ "code": "020",
+ "slug": "handball",
+ "title": "The Save That Wasn't Allowed",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "WORTH THE",
+  "RED CARD"
+ ],
+ "caption": "would you have done it though #football #worldcup #suarez",
+ "lines": [
+  [
+   "l1",
+   "He stopped the winning goal with his hands. And it worked."
+  ],
+  [
+   "l2",
+   "It was the last minute of a World Cup quarter-final."
+  ],
+  [
+   "l3",
+   "The ball was going in. So he hit it away, like a goalkeeper."
+  ],
+  [
+   "l4",
+   "Red card. Penalty."
+  ],
+  [
+   "l5",
+   "He walked off crying."
+  ],
+  [
+   "l6",
+   "One kick, and the other team was in the semi-final."
+  ],
+  [
+   "l7",
+   "He stopped in the tunnel to watch."
+  ],
+  [
+   "l8",
+   "It hit the bar. And his team won the shoot-out."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}
