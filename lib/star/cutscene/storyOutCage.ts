@@ -11,7 +11,7 @@
  * chainCanvas, chainFence and goalBoards are plain functions: the match's own cage is made of them too.
  */
 import { SKIES, Signs, mirrorRoofs, passers, railCanvas, smear, type Sheet, type Stage } from "./storyOutStage";
-import { Town, flats, streetLamp, wheelieBin, type Panes } from "./storyOutTown";
+import { Town, flats, gasholder, streetLamp, wheelieBin, type Panes } from "./storyOutTown";
 import { Bag, Decals, Greens, cv, grassTile, groundMat, hardTile, maskCanvas, mixHex, mudTile, paintMat, panorama, patch, rand, tex, tone, type P3 } from "./storyOutKit";
 import { CAGE } from "./presets/storyLocationsOut";
 
@@ -94,13 +94,6 @@ export function boardQuads(b: Bag, x: number, z: number) {
     const half = i < nx / 2 ? 0 : 1, k = (i % (nx / 2)) / (nx / 2), k1 = k + 2 / nx, v0 = (half ? 0 : 0.5) + (j / ny) * 0.5, x0 = x - w / 2 + (i * w) / nx, y0 = (j * h) / ny;
     b.quad([x0, y0, z], [x0 + w / nx, y0, z], [x0 + w / nx, y0 + h / ny, z], [x0, y0 + h / ny, z], "#ffffff", { cell: [Math.max(k, e), v0 + (j === 0 ? e : 0), Math.min(k1, 1 - e), v0 + 0.5 / ny - (j === ny - 1 ? e : 0)] });
   }
-}
-
-/** A gasholder a long way off: a ring of iron columns, and the drum half way up inside it. */
-function gasholder(b: Bag, x: number, z: number, r: number, h: number, color: string, up = 0.42) {
-  const T = b.T, n = 16, at = (i: number, y: number, q = r): P3 => [x + Math.cos((i / n) * 6.2832) * q, y, z + Math.sin((i / n) * 6.2832) * q];
-  for (let i = 0; i < n; i++) { b.rod(at(i, 0), at(i, h), 0.3, color, 4); for (const k of [0.36, 0.7, 1]) b.rod(at(i, h * k), at(i + 1, h * k), k === 1 ? 0.3 : 0.2, color, 3); b.rod(at(i, h * 0.7), at(i + 1, h), 0.08, color, 3); b.rod(at(i + 1, h * 0.7), at(i, h), 0.08, color, 3); }
-  b.add(new T.CylinderGeometry(r * 0.93, r * 0.93, h * up, 20, 1, true), tone(color, 0.03), { at: [x, (h * up) / 2, z] }); b.add(new T.SphereGeometry(r * 1.6, 20, 4, 0, 6.2832, 0, 0.62), tone(color, 0.05), { at: [x, h * up - r * 1.6 * Math.cos(0.62), z] });
 }
 
 /** A low block of flats with a walkway along the front of each floor: doors, windows, a lamp by some of the doors, stairs at the end. */

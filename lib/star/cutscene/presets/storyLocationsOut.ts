@@ -151,7 +151,47 @@ const cage: LocationPreset = {
   ],
 };
 
-export const STORY_LOCATIONS_OUT = { rec, cage, carwash, busstop };
+/**
+ * YOUR STREET: two rows of terraces with the road (along x) between them. Your house is the end of its row: its front is
+ * on z 0, its drive with Dad's van and the lane to the garages are beside it, towards −x. The wide shot stands on your
+ * pavement and looks down the street, −x, to the chip shop at the bottom. The garages are behind the house: the goal is
+ * chalked on their end wall, facing −z; stood in front of it you see Marv's window over the road, up the lane.
+ */
+export const STREET = {
+  /** The two kerbs, the fronts over the road; where your pavement starts. */
+  kerb: 3.8, far: 9.3, over: 11.4, path: 1.57,
+  /** Your house from x to x, the middle of its door; the front wall you sit on, how high; the next row starts at. */
+  x0: -3.9, x1: 0.6, door: -3.005, wall: { x0: -2.35, x1: 3.6, z: 1.45, h: 0.46 }, next: -10.8,
+  van: [-5.35, 0, -2.95] as Vec3, lane: [-10.6, -6.95] as [number, number],
+  /** The garages: the wall with the goal on it, from x to x, how high; the goal's middle, its width and height. */
+  garages: { z: -9.6, x0: -6.5, x1: 2.3, h: 2.5, goal: -4.5, w: 3.2, gh: 1.95 },
+  /** The row over the road runs from this x towards −x; Marv's is the fifth house: the middle of his window's sill. */
+  over0: 9.03, marvHouse: 4, marv: [-11.6, 3.12, 11.4] as Vec3,
+  /** The street lamps: x, z, which way the arm points. The second is over the road from your house, the third at the garages. */
+  lamps: [[-14.4, 3.45, 0], [2.6, 9.75, Math.PI], [-6.95, -10.35, 2.6], [-27, 9.75, Math.PI]] as [number, number, number][],
+  /** The way the car takes: up your side of the road and away. */
+  wayIn: [[-40, 5.1], [-20, 5.1], [-6, 5.05], [1.7, 4.95]] as [number, number][], wayOut: [[1.7, 4.95], [9, 5.3], [20, 5.4], [44, 5.4]] as [number, number][],
+};
+const terrace: LocationPreset = {
+  id: "terrace", name: "Your street", mood: "street-night", indoor: false,
+  marks: {
+    // on the front step; sat on the front wall (0.46 up); stood in front of whoever is; at the kerb by a car's back door
+    door: m(STREET.door, 0.16, 0.12, 16), wall: m(-1.3, 0, STREET.wall.z, 46), wall2: m(-0.35, 0, STREET.wall.z, 345), pavement: m(0.15, 0, 2.41, 236), kerb: m(-1.35, 0, 3.4, 208),
+    // Marv's bedroom, over the road
+    off: m(STREET.marv[0], 2.95, 12.2, 180),
+    // in front of the chalk goal
+    garage: m(-4.1, 0, -12.6, 330), garage2: m(-5.5, 0, -11.9, 118),
+  },
+  establish: { pos: [4.4, 1.55, 3.05], look: [-5.45, 0.25, 1.31], lens: 30 },
+  bounds: { min: [-13.5, 0, -21.5], max: [8.5, 5.6, 10.9] },
+  solids: [
+    { name: "the front wall", min: [STREET.wall.x0, 0, 1.32], max: [STREET.wall.x1, 0.48, 1.58] }, { name: "your row", min: [STREET.x0, 0, -8], max: [9.6, 7.6, 0] }, { name: "the next row", min: [-38, 0, -8], max: [STREET.next, 7.6, 0] },
+    { name: "over the road", min: [-41, 0, STREET.over], max: [9.1, 7.6, 19.4] }, boxed("the van", STREET.van, 2.0, 2.2, 4.9, 0), { name: "the garages", min: [STREET.garages.x0, 0, STREET.garages.z], max: [STREET.garages.x1, 2.7, -6] },
+    { name: "more garages", min: [-16.5, 0, -22.5], max: [-11.15, 2.7, -11.5] }, post("the garages' lamp", -6.95, -10.35, 0.12, 5), post("the lamp over the road", 2.6, 9.75, 0.12, 5.8), post("the bin", -7.05, -15.7, 0.36, 1.1),
+  ],
+};
+
+export const STORY_LOCATIONS_OUT = { rec, cage, carwash, busstop, terrace };
 
 export interface OutShot { pos: Vec3; look: Vec3; lens: number }
 /** More ways to look at each place than its one wide shot, placed by eye for an upright phone. */
@@ -186,6 +226,16 @@ export const STORY_OUT_SHOTS: Record<string, Record<string, OutShot>> = {
     /** Marv in the bay on the left, room for a car to pull in on the right, the hut between them. */
     pullin: { pos: [0.95, 1.6, 9.4], look: [0.8, 1.5, -1], lens: 28 },
   },
+  terrace: {
+    /** The garages: the lad, the chalk goal, and up the lane Marv's window over the road. The wide shot of every scene there. */
+    garage: { pos: [-5.8, 1.6, -18.6], look: [-4.85, 0.65, -9.6], lens: 30 },
+    /** Ten to seven: the club's car at the kerb, Dad at the door, the van on the drive. */
+    car: { pos: [-0.5, 1.6, 7.9], look: [-2.92, 0.46, -1.8], lens: 30 },
+    /** Marv's window, from the mouth of the lane. */
+    marv: { pos: [-7.6, 1.6, 1.5], look: [-11.3, 3.4, 11.4], lens: 46 },
+    /** Your front door and its letter box. */
+    door: { pos: [-1.0, 1.5, 3.5], look: [-3.0, 1.1, 0], lens: 38 },
+  },
   busstop: {
     /** Outside the Kingsmoor Post: its door and its hanging sign on the left, the road (and a bus's back) on the right. */
     post: { pos: [-1.5, 1.6, 10.2], look: [-0.9, 1.3, 0], lens: 30 },
@@ -199,6 +249,7 @@ export const STORY_OUT_SHOTS: Record<string, Record<string, OutShot>> = {
 export const STORY_OUT_THINGS: Record<string, Record<string, Vec3>> = {
   rec: { car: [-19.4, 1.0, -3.0], car2: [-19.7, 1.0, -7.0], tree: [-17.5, 1.5, -10.6], bags: [-7.7, 0.3, 0.75] },
   cage: { boards: [-1.4, 1.3, -8.45], chips: CAGE.chips, light: CAGE.lamp, low: CAGE.low, seven: [-0.485, 0.68, -8.4], gate: [0.2, 1.1, 7.5], pigeon: [-5.75, 2.9, -8.48] },
+  terrace: { door: [STREET.door, 1.1, 0], letterbox: [STREET.door, 1.06, -0.08], wall: [-1.3, 0.5, STREET.wall.z], van: [-5.35, 1.2, -0.6], goal: [-4.5, 1.0, -9.6], roof: [-3.6, 2.75, -9.4], marv: [STREET.marv[0], 3.7, 11.4], chips: [-46, 2.4, 6.5] },
   carwash: { van: [-2.35, 1.1, 1.9], car: [2.35, 1.0, 1.0], hut: [1.0, 1.55, -4.7], telly: [0.62, 1.78, -5.75], price: [0, 3.0, 2.56], bag: [1.8, 1.76, -4.84], hose: [-0.28, 0.45, 2.86] },
   busstop: { chippy: [-2.9, 1.7, -14], timetable: [-3.4, 1.62, -0.98], shelter: [-2.7, 1.6, 0], post: [-3.6, 2.2, 3.2], bus: [1.6, 1.6, -7.25], car: [0, 1.0, 1.25], window: [-0.8, 1.05, 1.2] },
 };

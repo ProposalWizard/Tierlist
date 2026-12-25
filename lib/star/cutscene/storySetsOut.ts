@@ -22,6 +22,7 @@ import { bigCar, dadsVan, oldHatch, parkedCar, sitter, theBus, type Vehicle } fr
 import { Town, busShelter, flats, pylon, shop, streetLamp, wheelieBin, wires, type Panes } from "./storyOutTown";
 import { Bag, Decals, Greens, Limbs, Loop, Water, cv, footballer, grassTile, groundMat, hardTile, maskCanvas, mixHex, mongrel, mudTile, paintMat, panorama, patch, rand, tex, tone, type P3, type PieceOpts, type Put } from "./storyOutKit";
 import { buildCage } from "./storyOutCage";
+import { buildStreet } from "./storyOutStreet";
 import { REC, STOP, WASH } from "./presets/storyLocationsOut";
 
 export { STORY_OUT_IDS, isStoryOut, outsideControls, type OutsideControls, type StoryOutId } from "./storyOutStage";
@@ -550,7 +551,7 @@ function buildStop(S: Stage) {
 
 // ═════════════════════════════════ build one ═════════════════════════════════
 
-const BUILD: Partial<Record<StoryOutId, (S: Stage) => void>> = { rec: buildRec, cage: buildCage, carwash: buildWash, busstop: buildStop };
+const BUILD: Partial<Record<StoryOutId, (S: Stage) => void>> = { rec: buildRec, cage: buildCage, terrace: buildStreet, carwash: buildWash, busstop: buildStop };
 
 export function buildStoryOutSet(T: any, kit: StyleKit, tier: Quality3d, id: StoryOutId, o: SetOpts): BuiltSet {
   const S = new Stage(T, kit, tier, id, o);
