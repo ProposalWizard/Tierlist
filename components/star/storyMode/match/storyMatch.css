@@ -78,28 +78,38 @@
 .sm .sm-second { background: rgba(10, 13, 18, 0.86); border: 1.5px solid rgba(244, 236, 220, 0.34); }
 .sm .sm-go:active, .sm .sm-second:active { transform: translateY(2px); box-shadow: none; }
 
-/* ---- the cards ---- */
-.sm .sm-card { position: absolute; inset: 0; z-index: 20; display: block; width: 100%; height: 100%; background: #07090d; text-align: center; overflow: hidden; }
-.sm-col { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 2.2); padding: 24px 20px; font-family: var(--disp); text-transform: uppercase; }
-.sm-half { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 100% 38%, 0 58%); }
-.sm-half2 { clip-path: polygon(0 58%, 100% 38%, 100% 100%, 0 100%); }
-.sm-shade { position: absolute; inset: 0; background: radial-gradient(120% 70% at 50% 50%, rgba(5, 7, 10, 0.34), rgba(5, 7, 10, 0.86)), linear-gradient(rgba(5, 7, 10, 0.3), rgba(5, 7, 10, 0.3)); }
-.sm-where { font-size: clamp(15px, calc(var(--u) * 4.4), 26px); letter-spacing: 0.08em; color: var(--amber); }
-.sm-team { font-size: clamp(30px, calc(var(--u) * 11), 76px); line-height: 1; }
-.sm-one { max-width: 12ch; }
-.sm-big { font-size: clamp(76px, calc(var(--u) * 30), 210px); line-height: 0.95; }
-.sm-big i { font-style: normal; opacity: 0.5; margin: 0 0.12em; }
-.sm-min { font-size: clamp(17px, calc(var(--u) * 5), 30px); color: var(--paper); }
-.sm-wait { position: absolute; left: 0; right: 0; bottom: calc(var(--b) + 26px); display: flex; justify-content: center; }
-.sm-wait i { width: 26px; height: 26px; border-radius: 50%; border: 3px solid rgba(244, 236, 220, 0.24); border-top-color: var(--amber); animation: sm-spin 0.9s linear infinite; }
-@keyframes sm-spin { to { transform: rotate(1turn); } }
-.sm-clock { font-size: clamp(64px, calc(var(--u) * 24), 170px); line-height: 1; }
-.sm-said { font-family: inherit; text-transform: none; font-size: clamp(20px, calc(var(--u) * 5.6), 36px); line-height: 1.2; max-width: 24ch; text-wrap: balance; color: var(--paper); }
+/* ---- the cards ----
+   The place fills the screen (a still of it, never live), a slow step towards it; the words stand low on it, on the
+   left, with only as much dark under them as they need. Yours is amber, theirs is paper: HALF / EACH. */
+.sm .sm-card { position: absolute; inset: 0; z-index: 20; display: block; width: 100%; height: 100%; background: #07090d; text-align: left; overflow: hidden; }
+.sm-still { position: absolute; inset: 0; transform-origin: 50% 42%; animation: sm-step 9s linear both; will-change: transform; }
+.sm-still .sty-fill, .sm-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+@keyframes sm-step { from { transform: scale(1); } to { transform: scale(1.09); } }
+.sm-dusk { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 7, 10, 0) 46%, rgba(5, 7, 10, 0.5) 66%, rgba(5, 7, 10, 0.86) 100%); }
+.sm-low { --n: clamp(36px, calc(var(--u) * 11.4), 78px); position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: calc(var(--n) * 11.5);
+  padding: 0 max(22px, env(safe-area-inset-right)) calc(var(--b) + 5.5vh) max(22px, env(safe-area-inset-left)); font-family: var(--disp); text-transform: uppercase; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6); }
+.sm-head { display: flex; justify-content: space-between; align-items: baseline; font-size: clamp(17px, calc(var(--n) * 0.44), 32px); line-height: 1; }
+.sm-head b { font-weight: 400; }
+.sm-head u { text-decoration: none; }
+.sm-row { display: flex; align-items: center; height: calc(var(--n) * 1.34); line-height: 1; border-top: 1px solid rgba(244, 236, 220, 0.34); padding-top: 8px; }
+.sm-row > i { width: 6px; height: calc(var(--n) * 0.92); margin-right: 12px; box-shadow: 0 0 0 1px rgba(244, 236, 220, 0.42); }
+.sm-row b { flex: 1; font-weight: 400; font-size: var(--n); white-space: nowrap; }
+.sm-row em { font-style: normal; font-size: calc(var(--n) * 1.44); text-align: right; perspective: 400px; }
+.sm-row em > span { display: inline-block; transform-origin: 50% 100%; }
+.sm-row em > span[data-turn] { animation: sm-over 0.46s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.sm-row[data-half="0"] em { color: var(--amber); }
+@keyframes sm-over { from { transform: translateY(-0.5em) rotateX(84deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.sm-here { font-size: calc(var(--n) * 1.5); line-height: 0.98; color: var(--amber); }
+.sm-own { font-size: calc(var(--n) * 0.78); line-height: 1; }
+.sm-clock { font-size: clamp(64px, calc(var(--u) * 24), 150px); line-height: 1; }
+.sm-said { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-transform: none; font-weight: 600; font-size: clamp(18px, calc(var(--u) * 4.9), 28px); line-height: 1.28; max-width: 26ch; text-wrap: balance; color: var(--paper); }
+.sm-where { font-size: clamp(17px, calc(var(--n) * 0.44), 32px); line-height: 1; }
 .sm-mini { display: inline-flex; align-items: center; gap: 10px; font-size: clamp(20px, calc(var(--u) * 6), 40px); color: var(--amber); }
-.sm-mini b { font-weight: 400; font-size: 0.72em; color: var(--dim); }
-.sm-you .sm-name { font-size: clamp(110px, calc(var(--u) * 36), 270px); line-height: 0.9; display: flex; align-items: baseline; gap: 0.16em; border-bottom: 0.05em solid var(--c); padding-bottom: 0.05em; }
+.sm-mini b { font-weight: 400; font-size: 0.72em; color: var(--paper); }
+.sm-you .sm-name { font-size: clamp(100px, calc(var(--u) * 33), 230px); line-height: 0.9; display: flex; align-items: baseline; gap: 0.16em; }
 .sm-you .sm-name i { font-style: normal; font-size: 0.5em; color: var(--amber); }
-.sm-end .sm-said { margin-top: 4px; color: var(--dim); }
+/* on its own, over a place that is getting ready (../ScenePlayer.tsx) */
+.sm-back { background: none; }
 
 @media (max-height: 460px) {
   .sm-bar { height: 28px; }
@@ -109,7 +119,7 @@
   .sm .sm-go, .sm .sm-second { height: 46px; }
   .sm-boots[data-pick] button { height: 46px; min-width: 104px; }
 }
-@media (prefers-reduced-motion: reduce) { .sm-roll { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sm-roll, .sm-still, .sm-row em > span[data-turn] { animation: none; } }
 
 /* ---- the number to hit (the cage) ---- */
 .sm-number { font-family: var(--disp); font-weight: 400; font-size: 34px; line-height: 1; min-width: 50px; padding: 7px 10px; text-align: center; border-radius: 8px; background: var(--amber); color: #241600; }
@@ -119,9 +129,3 @@
 /* the strike screen writes its own line at the very top */
 .sm[data-phase="contact"][data-stage="live"] .sm-top { visibility: hidden; }
 .sm [data-celebration], .sm [data-call-msg], .sm .z-20.inset-x-0[class*="top-[64%]"] { display: none !important; }
-
-/* the kick-off card lies over the place itself, once it is there */
-.sm-kickoff[data-ready="true"] { background: transparent !important; }
-.sm-kickoff[data-ready="true"] .sm-half { display: none; }
-.sm-kickoff[data-ready="true"] .sm-shade { background: linear-gradient(rgba(5, 7, 10, 0.62), rgba(5, 7, 10, 0.4) 46%, rgba(5, 7, 10, 0) 72%); }
-.sm-kickoff[data-ready="true"] .sm-col { justify-content: flex-start; padding-top: 13vh; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7); }

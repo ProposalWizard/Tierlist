@@ -9,12 +9,12 @@ const still = () => typeof matchMedia === "function" && matchMedia("(prefers-red
 export class View {
   x = 0; y = 0; k = 1; /** The size of the window onto the whiteboard. */ w = 0; h = 0;
   /** Goes up when a person moves the view, not when the hub does. */ byHand = 0;
-  private world: HTMLElement | null = null; private dots: HTMLElement | null = null; private rest = 0; private run = 0; private ears = new Set<() => void>(); private n = 0;
+  /** How far a change of size moved everything while it was sliding. */ private slid = { x: 0, y: 0 }; private world: HTMLElement | null = null; private dots: HTMLElement | null = null; private rest = 0; private run = 0; private ears = new Set<() => void>(); private n = 0;
   readonly on = (f: () => void) => { this.ears.add(f); return () => { this.ears.delete(f); }; };
   readonly stamp = () => this.n;
   attach(world: HTMLElement | null, dots: HTMLElement | null) { this.world = world; this.dots = dots; if (world) this.paint(); }
   /** What was in the middle stays in the middle, unless `still` (a keyboard that came up). */
-  size(w: number, h: number, still = false) { if (w === this.w && h === this.h) return; const dx = this.w && !still ? (w - this.w) / 2 : 0, dy = this.h && !still ? (h - this.h) / 2 : 0; this.w = w; this.h = h; if (dx || dy) { this.x += dx; this.y += dy; this.paint(); } this.tell(); }
+  size(w: number, h: number, still = false) { if (w === this.w && h === this.h) return; const dx = this.w && !still ? (w - this.w) / 2 : 0, dy = this.h && !still ? (h - this.h) / 2 : 0; this.w = w; this.h = h; if (dx || dy) { this.x += dx; this.y += dy; this.slid.x += dx; this.slid.y += dy; this.paint(); } this.tell(); }
   private tell() { this.n++; this.ears.forEach((f) => f()); }
   private paint() {
     if (this.world) { this.world.style.transform = `translate(${this.x}px, ${this.y}px) scale(${this.k})`; this.world.dataset.far = this.k < 0.3 ? "2" : this.k < 0.6 ? "1" : "0"; }
@@ -24,7 +24,7 @@ export class View {
     const z = Math.max(LEAST, Math.min(MOST, k)); if (![x, y, z].every(Number.isFinite) || (x === this.x && y === this.y && z === this.k)) return;
     this.x = x; this.y = y; this.k = z;
     // While it moves the picture is only slid and stretched. When it rests it is drawn sharp again.
-    if (this.world) { this.world.style.willChange = "transform"; clearTimeout(this.rest); this.rest = window.setTimeout(() => { if (this.world) this.world.style.willChange = ""; }, 160); }
+    const lift = (v: string) => { for (const e of [this.world, this.dots]) if (e) e.style.willChange = v; }; lift("transform"); clearTimeout(this.rest); this.rest = window.setTimeout(() => lift(""), 160);
     this.paint(); this.tell();
   }
   private stop() { cancelAnimationFrame(this.run); this.run = 0; }
@@ -38,7 +38,7 @@ export class View {
   /** A short slide, so you see where you went. */
   glide(x: number, y: number, k: number, ms = 140) {
     this.stop(); if (still() || !this.w) { this.set(x, y, k); return; }
-    const a = { x: this.x, y: this.y, k: this.k }, t0 = performance.now(), go = (now: number) => { const t = Math.min(1, (now - t0) / ms), e = 1 - (1 - t) ** 3, z = a.k * (k / a.k) ** e, f = Math.abs(k - a.k) < 1e-4 ? e : (z - a.k) / (k - a.k); this.set(t === 1 ? x : a.x + (x - a.x) * f, t === 1 ? y : a.y + (y - a.y) * f, t === 1 ? k : z); if (t < 1) this.run = requestAnimationFrame(go); else this.run = 0; };
+    this.slid = { x: 0, y: 0 }; const a = { x: this.x, y: this.y, k: this.k }, t0 = performance.now(), go = (now: number) => { const t = Math.min(1, (now - t0) / ms), e = 1 - (1 - t) ** 3, z = a.k * (k / a.k) ** e, f = Math.abs(k - a.k) < 1e-4 ? e : (z - a.k) / (k - a.k); this.set((t === 1 ? x : a.x + (x - a.x) * f) + this.slid.x, (t === 1 ? y : a.y + (y - a.y) * f) + this.slid.y, t === 1 ? k : z); if (t < 1) this.run = requestAnimationFrame(go); else this.run = 0; };
     this.run = requestAnimationFrame(go);
   }
   /** Where the view has to be to show all of this. */

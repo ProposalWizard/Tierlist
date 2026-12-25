@@ -3,6 +3,7 @@
  * cut-scene director), runs one clock, and swaps places behind the black. One place in memory, and the next one while
  * the last lines are read. If the phone cannot run it, `onFail`: the plain picture stays and the story goes on.
  */
+import { storySound } from "./storySound";
 import type { Director } from "@/lib/star/cutscene/director";
 import type { CareerContext, Vec3 } from "@/lib/star/cutscene/types";
 import type { ChoiceOption, StoryScene, StoryState } from "@/lib/star/storyMode/types";
@@ -11,7 +12,6 @@ import { CLUB } from "@/lib/star/storyMode/cast";
 import { headsOnScreen } from "../talk/talkHeads";
 import type { HeadOnStage } from "../talk/talkText";
 import type { StageLike } from "./player";
-import type { HeldPicture } from "./held";
 
 export interface LiveStage extends StageLike { headOf(who: string): HeadOnStage | null; dispose(): void }
 
@@ -46,7 +46,7 @@ export class StoryStage implements LiveStage {
   /** (one place is built at a time) */
   private queue: Promise<unknown> = Promise.resolve();
 
-  constructor(private readonly el: HTMLElement, private readonly o: { onFail?(why: string): void; onReady?(on: boolean): void; /** Where a last picture is held while something else gets ready. */ hold?: HeldPicture | null } = {}) {
+  constructor(private readonly el: HTMLElement, private readonly o: { onFail?(why: string): void; onReady?(on: boolean): void; } = {}) {
     this.calm = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     this.raf = requestAnimationFrame(this.loop);
   }
@@ -69,6 +69,7 @@ export class StoryStage implements LiveStage {
         dbg.cast.forEach((c, id) => { if (id.includes("~")) c.actor.root.visible = false; });
         place.join(dir, {
           rootAt: (id, t) => dbg.rootAt(id, t), controls: outside as never,
+          steps: (w) => storySound().walk(w),
           swap: (seen, spare) => { const a = dbg.cast.get(seen), b = dbg.cast.get(spare); if (!a || !b) return; [a.actor, b.actor] = [b.actor, a.actor]; a.actor.root.visible = true; b.actor.root.visible = false; },
           thingAt: (id) => { const g = dbg.props.get(id)?.group; return g?.visible ? [g.position.x, g.position.y, g.position.z] : null; },
         });
@@ -128,8 +129,7 @@ export class StoryStage implements LiveStage {
     this.ahead = { key: keyOf(scene), made: this.build(scene, st.flags) };
   }
   /** A match takes the screen: the place goes, everybody's spot is remembered. */
-  leave(hold = false) {
-    if (hold && this.on) { this.draw(this.on, performance.now()); this.o.hold?.take(this.on.dbg.renderer.domElement); }
+  leave() {
     if (this.on) this.away = { scene: this.on.place.scene, flags: this.flags, was: this.on.place.snapshot() };
     this.scrap(); this.drop();
   }

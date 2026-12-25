@@ -28,7 +28,7 @@ export interface StageLike {
   next(scene: StoryScene, st: StoryState, left: number): void;
   /** A match takes the screen (the place may go), and is over: the place is there again when this is done.
    *  `hold`: the match starts right here, so the last picture stays up until it is there. */
-  leave(hold?: boolean): void;
+  leave(): void;
   back(): Promise<void>;
   /** The game is stopped for a moment. */
   pause(on: boolean): void;
@@ -41,6 +41,8 @@ export interface SoundLike {
   /** [slow]: the bed drops until the next cut or the next scene. */
   hush(on: boolean): void;
   match(on: boolean): void;
+  /** This scene comes next: fetch what it needs. */
+  soon?(id: string): void;
 }
 
 export interface StoryView {
@@ -57,7 +59,7 @@ export interface StoryView {
   title: boolean;
   /** A silence is playing: a tap goes on. */
   silence: boolean;
-  match: { match: StoryMatch; flags: Record<string, FlagValue>; /** It starts in the place you are looking at: no card, no black. */ join: boolean } | null;
+  match: { match: StoryMatch; flags: Record<string, FlagValue> } | null;
 }
 const EMPTY: StoryView = { scene: null, line: null, speaker: null, heard: null, answers: null, clock: null, black: true, title: false, silence: false, match: null };
 
@@ -67,8 +69,8 @@ export const TIMES = {
   cut: 0.34,
   /** The place is seen before anybody talks: with a card on it, and without; and the first picture of the game. */
   open: 2.2, openPlain: 1.1, first: 2.6,
-  /** A shot that leads straight into a match is seen this long; and when the match starts right there, where it is held on. */
-  lead: 2, leadIn: 1.3,
+  /** The shot that leads into a match is seen this long before its score card. */
+  lead: 1.4,
   /** HALF EACH stays up. */
   title: 3.6,
   /** The script's own [black]. */
@@ -84,11 +86,6 @@ export const TIMES = {
 export function clockFor(clock: number | undefined, options: ChoiceOption[], setting: "normal" | "long" | "off" = "normal"): number | null {
   return !clock || setting === "off" || !options.some((o) => o.silent) ? null : clock * (setting === "long" ? 2 : 1);
 }
-
-/** Matches that open on their card: teams, score, minute. Every other one played where the scene stands is just the next shot. */
-const CARDED = new Set(["sunday", "january", "semi", "secondmarv", "secondpair", "secondalone"]);
-const GROUNDS = new Set(["rec", "cage", "street", "training-ground", "pitch"]);
-export const joins = (scene: StoryScene | null, m: StoryMatch): boolean => !!scene && GROUNDS.has(scene.place) && !CARDED.has(m.id);
 
 /** The answers as the talk screen shows them. */
 export const answersOf = (options: ChoiceOption[]): TalkAnswer[] => options.map((o) => ({ id: o.id, text: o.silent ? "Say nothing" : o.text, silent: !!o.silent }));
@@ -162,6 +159,8 @@ export class StoryPlayer {
   private onPick: ((id: string) => void) | null = null;
   private onPlayed: ((r: Record<string, boolean>) => void) | null = null;
   private onTap: (() => void) | null = null;
+  /** The score card on the way back: done when it has been read. */
+  private cover: Promise<void> | undefined;
   private halted = false;
   private clocks = new Set<(on: boolean) => void>();
 
@@ -189,7 +188,8 @@ export class StoryPlayer {
   /** The line has been read. */
   readonly advance = () => { const f = this.onRead; this.onRead = null; f?.(); };
   readonly pick = (id: string) => { const f = this.onPick; this.onPick = null; f?.(id); };
-  readonly matchDone = (r: Record<string, boolean>) => { const f = this.onPlayed; this.onPlayed = null; f?.(r); };
+  /** `read`: something is over the picture on the way back (the score card): nobody talks until it has been read. */
+  readonly matchDone = (r: Record<string, boolean>, read?: Promise<void>) => { this.cover = read; const f = this.onPlayed; this.onPlayed = null; f?.(r); };
   /** A tap (or Space) in a silence. */
   readonly tap = () => { this.onTap?.(); };
 
@@ -329,23 +329,18 @@ export class StoryPlayer {
         return !gone();
       }
       case "play": {
-        const join = joins(this.view.scene, b.match);
         // (a shot that leads into the match: over his shoulder, the goal in front of him)
-        if (this.shown) { this.waiting = "silence"; this.set({ line: null, speaker: null, heard: null, answers: null, clock: null, silence: true }); await this.wait(join ? TIMES.leadIn : TIMES.lead, 0.5); if (gone()) return false; }
-        if (!join) {
-          this.set({ line: null, speaker: null, heard: null, answers: null, clock: null, silence: false, black: true });
-          await this.wait(TIMES.cut);
-          if (gone()) return false;
-        }
+        if (this.shown) { this.waiting = "silence"; this.set({ line: null, speaker: null, heard: null, answers: null, clock: null, silence: true }); await this.wait(TIMES.lead, 0.5); if (gone()) return false; }
         this.waiting = "match";
-        stage.leave(join); sound.match(true);
-        this.set({ line: null, speaker: null, heard: null, answers: null, clock: null, silence: false, black: true, match: { match: b.match, flags: this.st.flags, join } });
+        stage.leave(); sound.match(true);
+        this.set({ line: null, speaker: null, heard: null, answers: null, clock: null, silence: false, black: true, match: { match: b.match, flags: this.st.flags } });
         const res = this.o.auto ? this.o.auto.match(b.match) : await this.until<Record<string, boolean>>((ok) => { this.onPlayed = ok; });
         if (!res || gone()) return false;
         this.st = played(book, this.st, res);
         sound.match(false);
         this.lastLine = null; this.shown = false;
         this.set({ match: null });
+        const read = this.o.auto ? undefined : this.cover; this.cover = undefined; // the score card on the way back
         // back to the same place, unless the match was the end of it
         const x = this.pull();
         this.held = x;
@@ -357,8 +352,9 @@ export class StoryPlayer {
           let y: Beat = x;
           while (y.kind === "dir" && !WAITS.has(y.verb)) { if (y.verb === "sound") sound.play(y.args[0] ?? ""); else stage.dir({ verb: y.verb, args: y.args }); y = this.pull(); }
           this.held = y;
+          if (read) { await this.until<true>((ok) => { void read.then(() => ok(true)); }); if (gone()) return false; }
           this.waiting = "silence"; this.set({ black: false }); await this.wait(0.7, 0.3);
-        }
+        } else if (read) { this.waiting = "place"; await this.until<true>((ok) => { void read.then(() => ok(true)); }); }
         return !gone();
       }
       case "chapter-end":
@@ -387,7 +383,7 @@ export class StoryPlayer {
     this.set({ line, speaker: l.who, heard, answers: null, clock: null, silence: false });
     stage.line({ id, ...l }, whatFollows(this.o.book, this.st));
     const up = upcoming(this.o.book, this.st);
-    if (up) stage.next(up.scene, up.st, up.left);
+    if (up) { stage.next(up.scene, up.st, up.left); this.o.sound.soon?.(up.scene.id); }
     if (this.o.fast?.lines) return;
     await this.until<true>((ok) => { this.onRead = () => ok(true); });
   }

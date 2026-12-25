@@ -7,6 +7,7 @@ import type { VideoCard } from "../../../../shared/types";
 import { cx, IconButton, Menu, Thumb, Who } from "../../kit";
 import { useSpace } from "../../lib/me";
 import { many } from "../../lib/words";
+import { videoHref } from "../../lib/video";
 import { CodeLine, DayWords, Dot, type Edits } from "./bits";
 import { useDrag } from "./drag";
 import { fold, usual, type Row } from "./order";
@@ -82,7 +83,7 @@ const BoardCard = memo(function BoardCard({ r, edit, edits, details, move, moved
   const { v } = r, { handle } = useSpace();
   return (
     <li className={cx(css.bcard, moved && css.moved, held && css.held)} data-id={v.id}>
-      <Link href={`/video/${v.id}`} className={css.face} draggable={false} title={v.title} aria-description={edit ? "Space picks it up to move it" : undefined}><Thumb src={v.poster} title={v.title} kind={v.kind} className={css.tile} />{v.poster && <b>{v.title}</b>}</Link>
+      <Link href={videoHref(v)} className={css.face} draggable={false} title={v.title} aria-description={edit ? "Space picks it up to move it" : undefined}><Thumb src={v.poster} title={v.title} kind={v.kind} className={css.tile} />{v.poster && <b>{v.title}</b>}</Link>
       <CodeLine v={v} />
       <span className={css.bfacts}>{r.day ? <DayWords r={r} line /> : <span>No date</span>}<Who id={v.who} bare none="" /></span>
       {edit && <Menu end items={[{ heading: "Move to" }, ...STAGES.map((s) => ({ label: STAGE_NAMES[s], mark: <span className={css.mdot}><Dot stage={s} /></span>, on: s === v.stage, onPick: () => move(v, s, true) })), "line", ...menuFor(v, handle, edits, details)]} button={(p) => <IconButton small icon={Ellipsis} label={`Move or change ${v.code}`} className={css.corner} {...p} />} />}

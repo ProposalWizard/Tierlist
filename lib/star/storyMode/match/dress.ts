@@ -4,9 +4,13 @@
  */
 import type { EngineFrame, EngineFrameFigure } from "../../engineFrame";
 import type { StoryMoment } from "../types";
+import type { GroundId } from "./ground";
 import { planFor } from "./moments";
 import { extraSid, namesOf } from "./pictures";
 import { setupFor } from "./teams";
+
+/** How high the thing behind the painted goal goes: the cage's boards and wire, the garage doors. 0: there is a net, or nothing. */
+export const wallHeight = (g: GroundId): number => (g === "cage" ? 4 : g === "garages" ? 2.6 : 0);
 
 export function dressFrame(f: EngineFrame, matchId: string, m: StoryMoment): EngineFrame {
   const setup = setupFor(matchId), plan = planFor(matchId, m.id), names = namesOf(plan);
@@ -18,8 +22,11 @@ export function dressFrame(f: EngineFrame, matchId: string, m: StoryMoment): Eng
   const gk = plan.keeperKit ?? them.keeper;
   // the run he is making, drawn on the grass while you aim
   const runs = f.phase === "aim" ? (plan.mates ?? []).flatMap((r, i) => { const g = f.figures.find((x) => x.sid === `run${i}`); return r.go && g ? [{ from: { x: g.x, y: g.y }, to: { x: r.go[0], y: r.go[1] } }] : []; }) : [];
+  // boards, or garage doors, where a net would be: it comes back off them (the match has it lying behind the line)
+  const wall = wallHeight(setup.ground), off = 0.13;
+  const ball = f.ball && wall && f.ball.y < off && f.ball.z < wall ? { ...f.ball, y: off + (off - f.ball.y) * 0.6 } : f.ball;
   return {
-    ...f, figures,
+    ...f, figures, ball,
     keeper: f.keeper && { ...f.keeper, shirt: gk.shirt, shorts: gk.shorts },
     ...(runs.length ? { orders: { pickable: [], runs, relay: null, drag: null } } : {}),
   };

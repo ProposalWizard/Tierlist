@@ -26,6 +26,14 @@ export function curve(a: End, b: End, gap = 6): Curve {
 }
 export function along({ p: [a, b, c, d] }: Curve, t: number): Pt { const u = 1 - t, k0 = u * u * u, k1 = 3 * u * u * t, k2 = 3 * u * t * t, k3 = t * t * t; return { x: a.x * k0 + b.x * k1 + c.x * k2 + d.x * k3, y: a.y * k0 + b.y * k1 + c.y * k2 + d.y * k3 }; }
 const r1 = (n: number) => Math.round(n * 10) / 10;
+/** Where the middle of the words on an arrow goes: on the line, or right beside it when they would hide nearly all of a short one. */
+export function wordsAt(c: Curve, w: number, h: number): Pt {
+  const m = along(c, 0.5), [a, , , d] = c.p, dx = Math.abs(d.x - a.x), dy = Math.abs(d.y - a.y), long = Math.hypot(dx, dy) || 1;
+  if (long - Math.min(w / Math.max(dx / long, 1e-3), h / Math.max(dy / long, 1e-3)) >= 56) return m;
+  return dx >= dy ? { x: m.x, y: m.y - h / 2 - 5 - Math.min(dy / 2, ((dy / Math.max(1, dx)) * w) / 2) } : { x: m.x + w / 2 + 6 + Math.min(dx / 2, ((dx / dy) * h) / 2), y: m.y };
+}
+/** How wide those words may get before they go on a new line: not wider than the gap they stand in. */
+export const wordsWide = ({ p: [a, , , d] }: Curve) => { const dx = Math.abs(d.x - a.x); return dx >= Math.abs(d.y - a.y) ? Math.round(Math.max(88, Math.min(220, dx - 6))) : 220; };
 /** The line and its head as SVG paths, measured from `o`. */
 export function arrowPaths(c: Curve, o: Pt): { line: string; head: string } {
   const [a, b, d, e] = c.p, back = dist(d, e) > 0.5 ? d : dist(b, e) > 0.5 ? b : a, len = dist(back, e) || 1, ux = (e.x - back.x) / len, uy = (e.y - back.y) / len, size = 11, wide = 6;
@@ -70,7 +78,8 @@ export function snap(m: Rect, others: readonly Rect[], reach: number): { dx: num
   const at: Rect = { ...m, x: m.x + move.x, y: m.y + move.y }, guides: Guide[] = [];
   for (const a of ["x", "y"] as const) {
     if (!found[a]) continue; const s = SIZE[a], b = OTHER[a], t = SIZE[b], lines = new Map<number, [number, number]>();
-    for (const v of [at[a], at[a] + at[s] / 2, at[a] + at[s]]) for (const o of others) if ([o[a], o[a] + o[s] / 2, o[a] + o[s]].some((w) => Math.abs(w - v) < 0.6)) { const k = Math.round(v * 2) / 2, l = lines.get(k) ?? [at[b], at[b] + at[t]]; lines.set(k, [Math.min(l[0], o[b]), Math.max(l[1], o[b] + o[t])]); }
+    // One line for each neighbour says enough: two notes of the same size would show three.
+    for (const o of others) { const v = [at[a], at[a] + at[s], at[a] + at[s] / 2].find((v) => [o[a], o[a] + o[s] / 2, o[a] + o[s]].some((w) => Math.abs(w - v) < 0.6)); if (v === undefined) continue; const k = Math.round(v * 2) / 2, l = lines.get(k) ?? [at[b], at[b] + at[t]]; lines.set(k, [Math.min(l[0], o[b]), Math.max(l[1], o[b] + o[t])]); }
     for (const [v, [from, to]] of lines) guides.push({ flat: a === "y", at: v, from, to });
     for (const g of gaps(at, others, a)) guides.push(g);
   }

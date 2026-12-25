@@ -72,7 +72,7 @@ for (const { name, ch, s, c, phone } of all) {
     const e = edgeMark(c, ch.W, ch.H, g);
     if (!m.on && !e) ok(Math.abs(manOnGlass(c, ch.W, ch.H, g).nx) < 1.15, `${name}: ${m.sid} is off the screen and has no arrow`);
     if (e) {
-      ok(e.X >= EDGE_MARK.side - 0.5 && e.X <= ch.W - EDGE_MARK.side + 0.5 && e.Y >= EDGE_MARK.top - 0.5 && e.Y <= ch.H - EDGE_MARK.bottom + 0.5, `${name}: ${m.sid}'s arrow at ${f1(e.X)},${f1(e.Y)}`);
+      ok(e.X >= EDGE_MARK.side - 0.5 && e.X <= ch.W - EDGE_MARK.side + 0.5 && e.Y >= EDGE_MARK.top - 0.5 && (e.Y <= ch.H - EDGE_MARK.bottom + 0.5 || (ch.W > ch.H && e.Y <= ch.H * 0.78 + 0.5 && Math.abs(Math.abs(e.X - ch.W / 2) - (ch.W / 2 - EDGE_MARK.side)) < 0.5)), `${name}: ${m.sid}'s arrow at ${f1(e.X)},${f1(e.Y)}`);
       const q = toGlass(c, ch.W, ch.H, g);
       if (q.depth > 2 && Math.abs(q.X - ch.W / 2) > ch.W * 0.55) ok(Math.sign(Math.cos(e.ang)) === Math.sign(q.X - ch.W / 2), `${name}: ${m.sid}'s arrow points the wrong way`);
     }

@@ -184,13 +184,13 @@ function buildRec(S: Stage) {
     S.switch("van", 0, (v) => { van.visible = v > 0; van.position.z = -60 + 41.2 * (1 - (1 - v) * (1 - v)); }); }
 
   // ── ten of them, a ball, and a dog that is nobody's ──
-  const N = 10, squad = new Limbs(T, kit, footballer(T), N, ["#33406a", "#7c2531"]); S.add(squad.mesh); S.keep(squad);
+  const N = 10, squad = new Limbs(T, kit, footballer(T), N, ["#1f2947", "#7c2531"]); S.add(squad.mesh); S.keep(squad); squad.mesh.name = "men";
   const mans = Array.from({ length: N }, (_, i) => { const c = REC.runs[i % REC.runs.length], a = r() * 6.28, q = 2.2 + r() * 2.4; return { loop: new Loop(Array.from({ length: 6 }, (_, k): [number, number] => { const b = a + (k / 6) * Math.PI * 2; return [c[0] + Math.cos(b) * q * (0.8 + r() * 0.7), c[1] + Math.sin(b) * q * (0.7 + r() * 0.6)]; })), v: 1.5 + r() * 1.3, w: 0.5 + r() * 0.5, p: r() * 6.28, off: r() * 30, dir: 1 }; });
   const gone = (m: (typeof mans)[number], t: number) => m.off + m.v * t - ((m.v * 0.72) / m.w) * Math.cos(m.w * t + m.p);
   // calls.room({ move }): story mode puts a man's whole loop, or the dog's, down somewhere else on a cut, so nobody runs through the picture (storyMode/room.ts); null leaves him out
-  type Put = [number, number] | null; const put: Put[] = mans.map(() => [0, 0]); let dogPut: Put = [0, 0];
+  const put: Put[] = mans.map(() => [0, 0]); let dogPut: Put = [0, 0];
   const round = (l: Loop) => Array.from({ length: 28 }, (_, k): [number, number] => { const p = l.at((k / 28) * l.len); return [p.x, p.z]; });
-  S.calls.room = (q: { move: (loop: [number, number][], was: Put) => Put }) => { mans.forEach((m, i) => { put[i] = q.move(round(m.loop), put[i]); }); dogPut = q.move(round(way), dogPut); };
+  S.room((move) => { mans.forEach((m, i) => { put[i] = move(round(m.loop), put[i]); }); dogPut = move(round(way), dogPut); });
   const moved = <P extends { x: number; z: number }>(p: P, o: Put): P => (o && (o[0] || o[1]) ? { ...p, x: p.x + o[0], z: p.z + o[1] } : p);
   const pos = (i: number, t: number) => moved(mans[i].loop.at(gone(mans[i], t)), put[i]);
   const shade = S.add(new T.InstancedMesh(S.keep(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), S.keep(new T.MeshBasicMaterial({ map: S.keep(blobTex(T)), transparent: true, depthWrite: false, color: "#1a140e", opacity: 0.5 })), N + 2)); shade.renderOrder = 2; shade.frustumCulled = false; shade.userData.cameraPass = true; S.keep({ dispose: () => shade.dispose() });

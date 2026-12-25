@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { afterStop, nextJobAt, tick } from "./index";
 import { Engine } from "./engine";
 import { Lost, Plain, Stopped, type Adapter, type Going, type Next, type Step } from "./platform";
+import { PHONE } from "../core/areas";
 import { targetsOf } from "../core/posts";
 import { afterRestore, beforeRestore, pack, unpack } from "../core/copies";
 import type { Platform } from "../../shared/lists";
@@ -67,6 +68,11 @@ describe("a post that goes out", () => {
   });
   it("after the hub stopped in the middle, within a minute", async () => {
     const s = stage(); s.w.db.run("UPDATE jobs SET busyUntil=? WHERE kind='post.step'", AT - 2 * HOUR); s.w.clock.now = AT - 3 * HOUR + MIN; s.restart(); await s.to(AT - 3 * HOUR + 2 * MIN); expect(s.place.boxes.length).toBe(1); await s.to(AT + MIN); expect(s.place.went.length).toBe(1);
+  });
+  it("with the file of the version the yes was for, whether a newer one came in before the yes or after it", async () => {
+    const sent = new Set<string>(), s = stage({ middle: (g) => { sent.add(`${g.version.n} ${g.files.map((x) => x.id).join()}`); } }), one = s.w.as(harry, "video.get", { id: s.v.id }).versions[0]!; s.w.as(harry, "post.cancel", { id: s.p.id }); const p = s.w.as(harry, "post.prepare", { videoId: s.v.id, ...SIX, accounts: [{ accountId: s.accounts[0]!.id }] }); s.w.upload(helper, s.v.id);
+    expect(s.w.as(harry, "post.get", { id: p.id })).toMatchObject({ state: "draft", version: { n: 1 }, newer: { n: 2, takes: true } }); s.w.as(harry, "post.approve", { id: p.id }); s.w.upload(helper, s.v.id); s.w.as(harry, "version.approve", { id: s.w.as(harry, "video.get", { id: s.v.id }).versions[0]!.id }); expect(s.w.as(harry, "post.get", { id: p.id })).toMatchObject({ state: "approved", version: { id: one.id, n: 1 }, newer: { n: 3 } });
+    await s.to(AT + MIN); expect(s.place.went.map((x) => x.at)).toEqual([AT]); expect([...sent]).toEqual([`1 ${one.files.join()}`]); expect(s.w.as(harry, "post.get", { id: p.id })).toMatchObject({ state: "done", version: { n: 1 } });
   });
   it("one that breaks the hub every time stops, and a person hears about it", async () => {
     const s = stage(); s.w.clock.now = AT - 2 * HOUR; for (let i = 0; i < 6; i++) { s.w.db.run("UPDATE jobs SET busyUntil=? WHERE kind='post.step'", s.w.clock.now + HOUR); s.restart(); s.w.clock.now += MIN; } await s.to(AT - HOUR); expect(s.t()).toMatchObject({ state: "failed", error: "Something went wrong in the hub, so it was not sent. Try again." }); expect(s.place.boxes).toEqual([]);
@@ -142,6 +148,21 @@ describe("what a platform file is told, and what it may leave behind", () => {
     const s = stage({ timed: false }); await s.to(AT - MIN); const ask = s.place.ask.bind(s.place); let lost = 0; s.place.ask = async (fn) => { if (s.t().state === "sending" && !lost++) throw new Error("it never arrived"); return ask(fn); };
     const states: string[] = [], a = now.adapter as Adapter, was = a.advance; a.advance = async (g) => { const had = !!g.step.asked, n = await was(g); if (had && !g.step.asked) states.push(s.t().state); return n; }; await s.to(AT + 5 * MIN); expect(states).toEqual(["preparing"]); expect(s.place.went.length).toBe(1);
   });
+  it("a time on the platform for older words that can't be changed there: it comes off, although there is a yes for that time", async () => {
+    const s = stage(), a = now.adapter as Adapter, was = a.advance; await s.to(AT - HOUR); expect(s.place.boxes[0]!.timer).toBe(AT); let stuck = true;
+    a.old = (g) => g.step.text !== g.text.text; a.advance = async (g) => { if (stuck && g.step.text !== g.text.text) throw new Plain("YouTube is busy.", true); return was(g); };
+    s.w.as(harry, "post.words", { targetId: s.t().id, words: { caption: "Other" } }); expect(s.post().state).toBe("approved"); await s.to(AT - 58 * MIN); expect(s.place.boxes[0]!.timer).toBe(null); await s.to(AT + 2 * MIN); expect(s.place.went).toEqual([]);
+    stuck = false; await s.to(AT + 30 * MIN); expect(s.place.went.map((x) => x.text)).toEqual([expect.stringContaining("Other")]); expect(s.t().state).toBe("done"); expect(s.told()).toEqual([]);
+  });
+  it("the platform file sees something it can't leave like that (`hold`): the job that takes times off does it, and says it loudly when it can't", async () => {
+    const s = stage(), a = now.adapter as Adapter, was = a.advance; await s.to(AT - HOUR); a.advance = async (g) => (g.step.goes ? { wait: g.now + 20 * SEC, hold: true } : was(g)); s.w.in((c) => c.job("post.step", s.t().id)); s.place.down = true; await s.to(AT - 50 * MIN); expect(s.told().length).toBe(1); expect(s.told()[0]!.text).toMatch(/still has it set for 18:00/);
+    s.place.down = false; await s.to(AT - 40 * MIN); expect(s.told()[1]!.text).toMatch(/The time is off, and nothing went out/); a.advance = was; await s.to(AT + MIN); expect(s.place.went.length).toBe(1);
+  });
+  it("taken back while it was being looked for: it is being prepared again, and the post is not left on its way", async () => {
+    const s = stage(), a = now.adapter as Adapter, was = a.advance; await s.to(AT - HOUR); a.advance = async (g) => (g.step.goes ? { wait: g.now + 20 * SEC, state: "checking", hold: true } : { wait: g.now + HOUR }); s.w.in((c) => c.job("post.step", s.t().id)); await s.to(AT - 59 * MIN); expect(s.t()).toMatchObject({ state: "preparing" }); expect(s.t().step).not.toHaveProperty("goes"); a.advance = was; await s.to(AT + MIN); expect(s.place.went.length).toBe(1);
+  });
+  it("something small that didn't work goes with the good news", async () => { const s = stage(), a = now.adapter as Adapter, was = a.advance; a.advance = async (g) => { const n = await was(g); return "done" in n ? { done: { ...n.done, note: "It has no cover." } } : n; }; await s.to(AT + MIN); expect(s.w.db.all("SELECT text FROM events WHERE kind='post_out'")).toEqual([{ text: "001 Real Madrid 2018 on My youtube. It has no cover." }]); });
+  it("writes down that it is taking a time off before it does", async () => { const s = stage(), a = now.adapter as Adapter, was = a.hold!; let wrote: unknown; await s.to(AT - HOUR); a.hold = async (e, x, l, step, since, save) => { save({ ...step, off: true }); wrote = s.t().step; return was(e, x, l, step, since, save); }; s.w.as(helper, "post.words", { targetId: s.t().id, words: { caption: "Other" } }); await s.to(AT - 59 * MIN); expect(wrote).toMatchObject({ goes: AT, off: true }); expect(s.t().step).not.toHaveProperty("goes"); });
   it("stopped at the gate over and over with nothing changed: not every second", async () => {
     const s = stage(); await s.to(AT - 2 * HOUR); let n = 0; const a = now.adapter as Adapter; a.advance = async () => { n++; throw new Stopped(); }; s.w.in((c) => c.job("post.step", s.t().id)); await s.to(AT - 110 * MIN); expect(n).toBeLessThan(25);
   });
@@ -157,6 +178,22 @@ describe("when it doesn't work", () => {
   it("may have gone out and nobody can tell for a day: says so, and trying again looks first", async () => {
     const s = stage({ timed: false }); await s.to(AT - MIN); const ask = s.place.ask.bind(s.place); s.place.ask = async (fn) => { const r = await ask(fn); if (s.t().state === "sending") { s.place.down = true; throw new Error("cut"); } return r; }; await s.to(AT + 25 * HOUR); expect(s.t()).toMatchObject({ state: "failed", error: "YouTube didn't answer. It may have gone out anyway, so look on My youtube before you try again." });
     s.place.ask = ask; s.place.down = false; s.w.as(harry, "post.retry", { targetId: s.t().id }); await s.to(AT + 26 * HOUR); expect(s.place.went.length).toBe(1); expect(s.t().state).toBe("done");
+  });
+  describe("nobody can tell whether it went out", () => {
+    const unsure = (s: ReturnType<typeof stage>) => s.w.db.all<{ at: number; text: string }>("SELECT at,text FROM events WHERE kind='post_unsure' ORDER BY id"), SAID = "001 Real Madrid 2018 on My youtube: the hub can't tell yet whether it went out. Look on My youtube before you post it again.";
+    it("no answer to the one request that matters: people hear it once, after an hour, and it keeps looking for a day", async () => {
+      const s = stage({ timed: false }); await s.to(AT - MIN); const ask = s.place.ask.bind(s.place); s.place.ask = async (fn) => { const r = await ask(fn); if (s.t().state === "sending") { s.place.down = true; throw new Error("cut"); } return r; };
+      await s.to(AT + 59 * MIN); expect(unsure(s)).toEqual([]); await s.to(AT + 61 * MIN); expect(unsure(s).map((x) => x.text)).toEqual([SAID]); expect(PHONE.has("post_unsure")).toBe(true); await s.to(AT + 23 * HOUR); expect(unsure(s).length).toBe(1); expect(s.t().state).toBe("sending"); expect(s.told()).toEqual([]);
+      s.place.ask = ask; s.place.down = false; await s.to(AT + 24 * HOUR - MIN); expect(s.t()).toMatchObject({ state: "done", doneAt: AT }); expect(s.place.went.length).toBe(1); expect(s.jobs("post.step")).toEqual([]);
+    });
+    it("the platform is still working on it, and never stops: once after an hour, and a person looks after two days", async () => {
+      const s = stage({ timed: false }), a = now.adapter as Adapter, was = a.advance; a.advance = async (g) => (g.step.asked ? { wait: g.now + 6 * HOUR, state: "checking" } : was(g)); await s.to(AT + 61 * MIN); expect(unsure(s).length).toBe(1); expect(unsure(s)[0]!.at).toBeLessThan(AT + 61 * MIN); expect(s.t().state).toBe("checking");
+      await s.to(AT + 49 * HOUR - MIN); expect(s.t().state).toBe("checking"); await s.to(AT + 49 * HOUR + MIN); expect(s.t()).toMatchObject({ state: "failed", error: "YouTube has not said for two whole days whether it went out. Look on My youtube before you try again." }); expect(unsure(s).length).toBe(1); expect(s.told().length).toBe(1);
+      // Trying again gives it a time of its own, and never sends it a second time.
+      s.w.as(harry, "post.approve", { id: s.p.id, day: "2026-12-30", time: "20:00" }); await s.to(AT + 51 * HOUR + 2 * MIN); expect(unsure(s).length).toBe(2); expect(s.t().state).toBe("checking"); a.advance = was; await s.to(AT + 72 * HOUR); expect(s.t()).toMatchObject({ state: "done", doneAt: AT }); expect(s.place.went.length).toBe(1);
+    });
+    it("the platform's own timer ran out while it doesn't answer", async () => { const s = stage(); await s.to(AT - MIN); s.place.down = true; await s.to(AT + 59 * MIN); expect(unsure(s)).toEqual([]); await s.to(AT + 3 * HOUR); expect(unsure(s).map((x) => x.text)).toEqual([SAID]); s.place.down = false; await s.to(AT + 4 * HOUR); expect(s.t()).toMatchObject({ state: "done", doneAt: AT }); });
+    it("the platform has looked, and is sure it isn't out: nobody is told anything else", async () => { const s = stage(), a = now.adapter as Adapter, was = a.advance; await s.to(AT - MIN); a.advance = async (g) => ({ wait: g.now + 10 * MIN, state: "ready", note: "Somebody gave it another time there." }); await s.to(AT + 30 * HOUR); expect(unsure(s)).toEqual([]); expect(s.t()).toMatchObject({ state: "ready", error: "Somebody gave it another time there." }); a.advance = was; await s.to(AT + 31 * HOUR); expect(s.t().state).toBe("done"); });
   });
   it("signed out before its time: waits, and goes on as soon as it is joined again", async () => {
     const s = stage(); s.place.dead = true; await s.to(AT - 2 * HOUR); expect(s.t()).toMatchObject({ error: "Signed out." }); expect(s.w.events.filter((x) => x === "account_lost").length).toBeLessThanOrEqual(1); s.place.dead = false;

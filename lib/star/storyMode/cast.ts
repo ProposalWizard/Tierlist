@@ -17,7 +17,8 @@ export const CLUB = {
   stanmere: { shirt: "#c3272f", trim: "#f3f0e8", shorts: "#f3f0e8", socks: "#c3272f" },
   dunmere: { shirt: "#eeece6", trim: "#23262c", shorts: "#23262c", socks: "#eeece6" },
   ashcombe: { shirt: "#1f7a4a", trim: "#f0efe6", shorts: "#f0efe6", socks: "#1f7a4a" },
-  feathers: { shirt: "#32405f", trim: "#cfcbbd", shorts: "#262f45", socks: "#32405f" },
+  // (paint, not what you see: the talking scenes' soft light lifts a dark blue to royal. This one comes out as an old navy)
+  feathers: { shirt: "#1f2a41", trim: "#cfcbbd", shorts: "#182031", socks: "#1f2a41" },
   redlion: { shirt: "#6d1f26", trim: "#e8dcc4", shorts: "#241a1c", socks: "#6d1f26" },
 } as const;
 export type ClubId = keyof typeof CLUB;

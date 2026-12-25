@@ -54,7 +54,7 @@ export const STORY_LOCATIONS_IN = {
       "put.desk": m(0.02, O.top + 0.002, -0.4, 0), "put.pass": m(0.26, O.top + 0.002, -0.3, 20), "put.drawing": m(-0.52, 1.56, -2.075, 0), "put.floor": m(0.5, 0.002, 0.35, 0),
     },
     // behind your chair, at your height, so you look past the flags and his coat at him, and past him at the rain
-    establish: { pos: [0.72, 1.44, 2.05], look: [-0.06, 0.92, -1.0], lens: 23 },
+    establish: { pos: [1.12, 1.46, 1.95], look: [-0.16, 0.92, -1.0], lens: 23 },
     bounds: { min: [-1.75, 0.3, -1.95], max: [1.75, 1.95, 4] },
     solids: [solid("desk", O.x, O.z, O.w, O.d, O.top), solid("cabinet", -1.66, -1.35, 0.5, 0.56, 1.34), solid("cupboard", 1.74, 0.1, 0.4, 1.4, 0.8)],
   },
@@ -64,7 +64,7 @@ export const STORY_LOCATIONS_IN = {
       // Nicky on the settle with the clean square behind him, Clive round the side, your back to the room
       table: m(-1.62, 0, -2.74, 0), table2: m(-2.36, 0, -1.4, 82), chair: m(-1.34, 0, -0.68, 194),
       // the bar: Dad on a high stool, you next to him, Keith behind it; both of them can see the telly
-      bar: m(0.94, PUB.stool, -1.0, 100), bar2: m(0.86, 0, 0.16, 140), behind: m(2.14, 0, -0.9, 262), door: m(-0.1, 0, 1.75, 180),
+      bar: m(0.94, PUB.stool, -1.0, 100), bar2: m(0.92, 0, 0.36, 140), behind: m(2.14, 0, -0.9, 262), door: m(-0.1, 0, 1.75, 180),
       "put.table": m(-1.52, PUB.table.top + 0.003, -1.28, 180), "put.coat": m(-1.34, 0.92, -0.45, 0), "put.bar": m(1.34, PUB.bar.top + 0.003, -0.72, 90), "put.square": m(-1.62, 1.72, -3.08, 0),
     },
     establish: { pos: [-0.12, 1.42, 2.0], look: [-0.3, 1.04, -1.6], lens: 23 },

@@ -1,5 +1,5 @@
 /** An example, one of our videos, a whiteboard, a page or a file standing in the text as a card. The same card to read and to write. */
-import { ArrowDown, ArrowUp, Bookmark, ChevronDown, Ellipsis, ExternalLink, Play, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Bookmark, ChevronDown, Ellipsis, ExternalLink, ImageOff, Play, Trash2, X } from "lucide-react";
 import { NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from "@tiptap/react";
 import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
@@ -26,7 +26,7 @@ export function PlacedCard({ of: r, end }: CardOf) {
 }
 const isDark = () => { const l = lookNow(); return l === "dark" || (l === "auto" && matchMedia("(prefers-color-scheme: dark)").matches); };
 /** It was taken off the hub, or it could not be fetched. */
-const Missing = ({ of: r, end, e }: CardOf & { e?: HubError | null }) => { const I = PLACED_ICON[r.what]; return <Small icon={<I aria-hidden />} end={end} title={r.name} line={!e || e.code === "gone" ? `This ${r.picture ? "picture" : A_NAME[r.what]} is gone.` : "It can't be shown right now."} />; };
+const Missing = ({ of: r, end, e, broken }: CardOf & { e?: HubError | null; broken?: boolean }) => { const I = r.picture ? ImageOff : PLACED_ICON[r.what]; return <Small icon={<I aria-hidden />} end={end} title={r.name} line={!broken && (!e || e.code === "gone") ? `This ${r.picture ? "picture" : A_NAME[r.what]} is gone.` : "It can't be shown right now."} />; };
 /** One line with a sign in front: whiteboards, pages, files. */
 const Small = ({ icon, title, line, end, href, out }: { icon: ReactNode; title: ReactNode; line: ReactNode; end?: ReactNode; href?: string | null; out?: boolean }) => (
   <div className={cx(css.card, css.small)}><span className={css.sign}>{icon}</span><div className={css.says}>{href ? (out ? <a href={href} target="_blank" rel="noreferrer">{title}</a> : <Link href={href}>{title}</Link>) : <b>{title}</b>}<p>{line}</p></div>{end}</div>
@@ -36,15 +36,15 @@ const Small = ({ icon, title, line, end, href, out }: { icon: ReactNode; title: 
 /** "TikTok, @name". A file from somebody's own device has neither. */
 export const madeBy = (s: SwipeView) => <><PlatformMark platform={s.platform} size={16} named={!s.author} />{s.author && <span>{s.author}</span>}</>;
 function Example({ of: r, end }: CardOf) {
-  const q = useQ("swipe.get", { id: r.id }), s = q.data, [play, setPlay] = useState<"alone" | "beside" | null>(null), [open, setOpen] = useState(false); if (q.error && !s) return <Missing of={r} end={end} e={q.error} />;
+  const q = useQ("swipe.get", { id: r.id }), s = q.data, [play, setPlay] = useState<{ src: string; beside: boolean } | null>(null), [open, setOpen] = useState(false); if (q.error && !s) return <Missing of={r} end={end} e={q.error} />;
   const embed = s?.url && !s.file ? embedOf(s.url, { dark: isDark() }) : null, title = s?.title ?? r.name, tall = s?.file ? s.kind !== "long" : embed ? embed.tall : s?.kind !== "long", still = !!s?.file && s.file.type.startsWith("image/");
-  // A tall one leaves room beside it on a computer: what Claude saw stands there, to watch and read at once.
-  const start = () => setPlay(tall && matchMedia("(min-width: 861px)").matches ? "beside" : "alone"), all = open || play === "beside";
+  // A tall one leaves room beside it on a computer: what Claude saw stands there, to watch and read at once. Addresses change once a day: the one it started with is kept, or it would begin again in the middle.
+  const start = () => setPlay({ src: s?.file?.url ?? embed!.src, beside: tall && matchMedia("(min-width: 861px)").matches }), all = open || !!play?.beside;
   return (
     <div className={cx(css.card, play && css.playing)}>
       {play ? (
         <div className={cx(css.screen, tall && css.tall)}>
-          {still ? <img src={s!.file!.url} alt={title} /> : s!.file ? <video src={s!.file.url} poster={s!.thumb ?? undefined} controls autoPlay playsInline /> : <iframe src={embed!.src} title={title} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />}
+          {still ? <img src={play.src} alt={title} /> : s?.file ? <video src={play.src} poster={s.thumb ?? undefined} controls autoPlay playsInline /> : <iframe src={play.src} title={title} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />}
           <IconButton small bare={false} icon={X} label="Close the video" onClick={() => setPlay(null)} />
         </div>
       ) : (
@@ -55,7 +55,7 @@ function Example({ of: r, end }: CardOf) {
       <div className={css.says}>
         <b>{title}</b>{s && (s.url || s.author) && <p className={css.meta}>{madeBy(s)}{s.url && !s.file && !embed && <a href={s.url} target="_blank" rel="noreferrer nofollow">Open it<ExternalLink aria-hidden /></a>}</p>}
         {s && !all && s.read && <p className={css.first}>{s.read.hook}</p>}
-        {s && (s.read ? play !== "beside" && <button type="button" className={css.saw} aria-expanded={open} onClick={() => setOpen(!open)}>What Claude saw<ChevronDown aria-hidden /></button> : s.state === "new" && <p className="dim">Claude hasn't looked at it yet.</p>)}
+        {s && (s.read ? !play?.beside && <button type="button" className={css.saw} aria-expanded={open} onClick={() => setOpen(!open)}>What Claude saw<ChevronDown aria-hidden /></button> : s.state === "new" && <p className="dim">Claude hasn't looked at it yet.</p>)}
         {all && s?.read && <Saw of={s.read} />}
       </div>
       {end}
@@ -90,9 +90,8 @@ function PageCard({ of: r, end }: CardOf) {
 
 /* ------------------------------------------------ files */
 function Picture({ of: r, end }: CardOf) {
-  const { url, gone, again } = useFile(r.id), [bad, setBad] = useState(0); if (gone) return <Missing of={r} end={end} />;
-  // A link that ran out while the page was open: a new one is asked for, twice at most.
-  return <figure className={css.picture}>{url ? <img src={url} alt={r.name} draggable={false} onError={() => { if (bad < 2) { setBad(bad + 1); again(); } }} /> : <span className={css.hold} />}{end}</figure>;
+  const { url, gone, broken, again } = useFile(r.id); if (gone || broken) return <Missing of={r} end={end} broken={broken} />;
+  return <figure className={css.picture}>{url ? <img src={url} alt={r.name} draggable={false} onError={again} /> : <span className={css.hold} />}{end}</figure>;
 }
 function FileCard({ of: r, end }: CardOf) { const { url, gone } = useFile(r.id), I = PLACED_ICON.file; return gone ? <Missing of={r} end={end} /> : <Small icon={<I aria-hidden />} end={end} href={url} out title={r.name} line="File" />; }
 

@@ -38,6 +38,8 @@ export interface PlaceSpec {
   night: boolean;
   /** The old hatchback is parked by the gate, its lamps on. */
   oldCar?: boolean;
+  /** The hedge behind the goal, and Len (the training ground). A ball in the garages' gutter. December. */
+  hedge?: boolean; roof?: boolean; frost?: boolean;
 }
 
 /** A camera stood on the ground: where, what it looks at, how wide on a phone held up and on a screen (degrees up and down). */
@@ -85,8 +87,14 @@ export function setPlaceLive(p: Partial<PlaceLive>): void { if (now) Object.assi
 
 /** The day at these places: the story's own hours of light (cutscene presets), on the match's three lights. */
 function lightOf(g: PlaceSpec, base: TodLook): TodLook {
-  if (g.night) return base;
+  if (g.night) return {
+    ...base, floods: false, // one lamp, not four banks of them: a cold one in the cage, a street lamp at the garages
+    ...(g.id === "cage" ? { sunDir: [0.42, 0.8, 0.42] as const, sunColor: "#dbe7ff" } : { sunDir: [0.5, 0.8, 0.36] as const, sunColor: "#ffc894" }), sunIntensity: 0.9, sunDisc: 0,
+    env: 0.3, hemi: { sky: "#8ea4d6", ground: "#2a2d38", intensity: 1.15 }, fog: { color: "#141f38", near: 26, far: 150 },
+    exposure: 1.15, contrast: 1, sat: 1, tint: [1, 0.99, 1.03], lift: [0.004, 0.004, 0.012], bloom: 0.25, vignette: 0.28,
+  };
   if (g.gold) return { ...base, fog: { color: "#d2a07e", near: 60, far: 330 }, sunDisc: 0 };
+  if (!g.grey) return { ...base, sunDir: [-0.5, 0.7, 0.42], sunIntensity: 2.6, sunDisc: 0, hemi: { sky: "#dbe9ff", ground: "#6c7a52", intensity: 1.7 }, fog: { color: "#cfdde0", near: 40, far: 260 }, vignette: 0.16 };
   return {
     ...base,
     sunDir: [-0.46, 0.78, 0.42], sunColor: "#eaf0ea", sunIntensity: 1.9, sunDisc: 0,
@@ -97,7 +105,7 @@ function lightOf(g: PlaceSpec, base: TodLook): TodLook {
 }
 
 /** The cage, pitch metres: the painted goal is the match's goal, the fence stands just behind it. */
-export const CAGE = { x0: CX - 16, x1: CX + 16, y0: -0.9, y1: 38, fenceH: 4.5 };
+export const CAGE = { x0: CX - 6.1, x1: CX + 7.2, y0: -0.4, y1: 38, fenceH: 4 };
 
 /** What is round the pitch, for the camera (style3d/gameCam.ts). undefined: the stadium. */
 export function cameraGround(id: GroundId): CamGround | undefined {

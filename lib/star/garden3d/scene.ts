@@ -73,6 +73,7 @@ import { OrbitCam, CAM_MIN_Y } from "../three3d/orbitCam";
 import { FOLLOW_CAM_D, FollowCarry, FollowZoom, attachFollowZoom, loadFollowZoom, riseForMin, zoomedFollowCam, type FollowCam } from "../three3d/followCam";
 import { ViewCam, findHeadBone, headWorld, loadViewMode, showBody, type ViewMode } from "../three3d/viewCam";
 import { editCamera, editFov, makeLightEditor, type WalkSceneEdit } from "../sceneEdits/walkEdit";
+import type { RecGarden } from "./rec";
 import { cullSkinned } from "../three3d/cullPeople";
 import {
   gravelCanvas, pavingCanvas, strawCanvas, boardsCanvas, skyCanvas, countCanvas, glowCanvas,
@@ -156,7 +157,7 @@ export interface GardenController {
   where: () => { x: number; z: number; yaw: number; t: number; cam?: number[]; dodge?: number; block?: { d: number; what: string } | null };
   stats: () => { calls: number; triangles: number; pixelRatio: number; loaded: number; impostor?: boolean; shadowRenders?: number; frames?: number; quality?: string; merged?: { before: number; after: number }; carImpostor?: boolean; shadowCalls?: number; shadowTris?: number };
   /** For checking: a fixed test camera (null: back to the follow camera). */
-  debugCamera?: (pos: [number, number, number] | null, look?: [number, number, number]) => void;
+  debugCamera?: (pos: [number, number, number] | null, look?: [number, number, number], /** its lens: degrees up and down (absent: the walking camera's) */ fov?: number) => void;
   /** For checking: where the horse and the bird are, and how big they draw. */
   debug: () => Record<string, unknown>;
   /** 3D Scene Editor (and approved edits in the game): the edit to play with (null = as written). */
@@ -184,6 +185,9 @@ export interface GardenOptions {
   /** Garden levels (lib/star/gardenLevels.ts, ./levelZones.ts; the setting ./levelsFlag.ts). Absent, or level 1:
    *  the garden exactly as before. Level 2+ opens the west gate and the new areas, and you can ride your horse. */
   levels?: GardenLevelsOpt;
+  /** Test page only (/star-garden3d-dev?rec=1, ./rec.ts; Harry, 25 Dec 2026): level 1's garden by day, made like the
+   *  Rec's picture, in the weather of this month (1-12). Absent: the garden exactly as before, and ./rec.ts never loads. */
+  rec?: { month: number } | null;
 }
 
 // ── The plan of the garden (metres; north is -z, the gate is south) ──
@@ -263,8 +267,10 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   // "make the light golden-hour quality"). The day sky's sun was high and near white
   // and the H pass graded it as plain day; now the sun sits lower and warmer (longer
   // shadows, warm fronts) and the H pass uses its golden grade. Old look: as before.
-  const goldenDay = data.sky === "day" && look3dStyle() === "h";
-  const look = goldenDay
+  const rec: RecGarden | null = opts.rec && data.sky === "day" && gardenLevelOf(opts.levels?.xp ?? 0).level === 1
+    ? (await import("./rec")).makeRec(THREE, { month: opts.rec.month, tier, kit: data.kit, number: data.number }) : null;
+  const goldenDay = !rec && data.sky === "day" && look3dStyle() === "h";
+  const look = rec ? rec.sky : goldenDay
     ? { ...SKY.day, sun: "#ffc98c", sunI: 3.3, dir: [0.75, 0.26, 0.6] as [number, number, number] /* the golden bake's own sun (tools/bake3d), so baked and live shadows agree */, low: "#f7d39c", fog: "#e8cfa8", hemi: ["#d6e2f0", "#5a4a2a", 0.5] as [string, string, number] }
     : SKY[data.sky];
   // test page switches, to check a lag measure on its own (?noimp, ?nofreeze)
@@ -340,7 +346,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   const scene = new THREE.Scene();
   own.root = scene;
   // (garden levels 3+: the field reaches 95 m out, so the haze starts and ends further away)
-  scene.fog = new THREE.Fog(look.fog, gLevel >= 3 ? 42 : 30, gLevel >= 3 ? 150 : 110);
+  scene.fog = new THREE.Fog(look.fog, rec ? rec.look.fog.near : gLevel >= 3 ? 42 : 30, rec ? rec.look.fog.far : gLevel >= 3 ? 150 : 110);
   scene.background = new THREE.Color(look.fog);
   // The shop's soft room reflection, so the people and the glass are lit as
   // they are in the shop (the old garden had none).
@@ -351,7 +357,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   scene.environmentIntensity = look.env;
   // Settings → Look → "3D look: H": light from a real sky and the broadcast pass (Old: exactly as before)
   const hEnh = look3dStyle() === "h"
-    ? (await import("../style3d/real/enhance")).enhanceH(THREE, renderer, scene, tier, data.sky === "sunset" || goldenDay ? "golden" : data.sky, { exposure: look.exp, envIntensity: look.env })
+    ? (await import("../style3d/real/enhance")).enhanceH(THREE, renderer, scene, tier, data.sky === "sunset" || goldenDay ? "golden" : data.sky, { exposure: look.exp, envIntensity: look.env, ...(rec ? { bake: null, lutAmt: rec.look.lut } : {}) })
     : null;
   const camera = new THREE.PerspectiveCamera(56, 1, 0.1, 160);
   camera.layers.enable(MATE_LAYER);
@@ -508,6 +514,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   sun.shadow.bias = -0.0005;
   sun.shadow.normalBias = 0.04;
   scene.add(sun, sun.target);
+  if (rec) sun.shadow.intensity = 0.6; // cloud: a shadow, never a hard one
   // a soft light from behind the camera, so he isn't a silhouette after dark
   const fillLight = new THREE.PointLight(night ? "#ffd9a8" : "#ffe6cc", night ? 7 : data.sky === "sunset" ? 3 : 0, 9, 1.6);
   fillLight.userData.moves = true; // it follows you (three3d/lightReach.ts)
@@ -594,6 +601,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   kerbZ(-4.83, -7.1, -4.2); kerbZ(-6.77, -7.1, -4.2); // to the cabinet
   kerbZ(1.23, 1.37, 7.1); kerbZ(3.17, 1.37, 7.1); // to the gazebo
   kerbs.done();
+  rec?.ground(scene, (o) => o.position.x === GAZEBO.x && o.position.z === GAZEBO.z); // all but the gazebo's deck
 
   // Things the camera must not sit behind: it moves in front of them instead.
   const occluders: any[] = [];
@@ -602,6 +610,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   const BOXES: [number, number, number, number][] = [];
   const CIRCLES: [number, number, number][] = [];
   const solid = (x0: number, x1: number, z0: number, z1: number) => BOXES.push([x0, x1, z0, z1]);
+  if (rec) { BOXES.push(...rec.solids.boxes); CIRCLES.push(...rec.solids.circles); }
 
   // ── The loaders ──
   const draco = new DRACOLoader();
@@ -749,10 +758,10 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
     for (const sd of sides) runOf(sd, 1.9, 0.9, hedgeM);
     for (const x of [-GATE - 0.25, GATE + 0.25]) bound.box(0.35, 2.2, 0.35, mat("#7a5a3c", { roughness: 0.8 }), x, 1.1, B);
   } else {
-    const fenceT = canvasTex(boardsCanvas("#8d6440"));
+    const fenceT = canvasTex(boardsCanvas(rec?.fence ?? "#8d6440"));
     fenceT.userData.tile = 1.0; fenceT.userData.tileH = 1.6;
     const fenceM = mat("#ffffff", { map: fenceT, roughness: 0.85 });
-    const postM = mat("#5e4029", { roughness: 0.85 });
+    const postM = mat(rec?.post ?? "#5e4029", { roughness: 0.85 });
     for (const sd of sides) {
       runOf(sd, 1.6, 0.06, fenceM);
       const [x0, z0, x1, z1] = sd;
@@ -814,7 +823,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   const leafAt: number[][] = [];
   const bloomAt: number[][][] = bloomCols.map(() => []);
   const beds: [number, number, number][] = [[-2.15, 7.9, 7.6], [2.15, 7.9, 7.6], [-2.15, 14.4, 3.2], [2.15, 14.4, 3.2], [-2.15, -5.4 + 6.2, 2.2], [2.15, -5.4 + 6.2, 2.2]];
-  for (const [x, zc, len] of beds) {
+  for (const [x, zc, len] of rec ? [] : beds) { // (rec: borders of its own, ./recThings.ts)
     box(0.95, 0.12, len, soilM, x, 0.06, zc, false);
     box(1.05, 0.14, 0.08, mat("#d9d2c4"), x, 0.07, zc - len / 2, false);
     box(1.05, 0.14, 0.08, mat("#d9d2c4"), x, 0.07, zc + len / 2, false);
@@ -832,7 +841,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
     scene.add(im);
     return im;
   };
-  if (nature) {
+  if (rec) { /* none */ } else if (nature) {
     // look H: hydrangea bushes along each bed (leaf cards, white / blue / pink heads)
     const fb = makeFlowerBeds(THREE, nature, beds, 7);
     for (const m of [fb.leaves, fb.heads]) { m.receiveShadow = true; scene.add(m); }
@@ -869,7 +878,8 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   const treeStyle: PlantStyle = lowPolyPick ?? (cardAtlas ? "cards" : TREE_STYLE);
   const cardMat = cardAtlas ? cardMaterial(THREE, cardAtlas.map, cardAtlas.nrm) : null;
   // zones wholly behind the shop or the casino are left out of the picture (a little inside their walls, to be safe)
-  const plants = buildPlantZones(THREE, plantTrees, plantBushes, {
+  if (rec && cardMat) rec.sway(cardMat);
+  const plants = buildPlantZones(THREE, rec ? rec.trees(plantTrees) : plantTrees, rec ? rec.bushes(plantBushes) : plantBushes, {
     style: treeStyle,
     cardMaterial: cardMat,
     occluders: dbg.get("plantcull") === "0" ? [] : [
@@ -948,7 +958,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   // upper storey: brick over the shopfront, two sash windows, a stone cornice
   sb.box(W, TOP - 3.9, 0.3, shopBrickM, 0, 3.9 + (TOP - 3.9) / 2, FF - 0.15);
   // the flat upstairs: grey-blue glass by day, a warm lamp on after dark
-  const upWinM = mat("#4d6470", { roughness: 0.15, metalness: 0.3, emissive: "#ffc77a", emissiveIntensity: night ? 0.9 : data.sky === "sunset" ? 0.25 : 0 });
+  const upWinM = mat("#4d6470", { roughness: 0.15, metalness: 0.3, emissive: "#ffc77a", emissiveIntensity: night ? 0.9 : rec ? 0.6 : data.sky === "sunset" ? 0.25 : 0 });
   for (const sx of [-1, 1]) {
     const wx = sx * 3.3;
     sb.box(1.4, 1.6, 0.06, upWinM, wx, 5.15, FF + 0.02);
@@ -1067,7 +1077,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   many("lantern", lampAt.map(([x, z]) => [x, z, 1.25]));
   const lampHeads: any[] = [];
   for (const [x, z] of lampAt) {
-    const g = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), glow("#ffd28a", night ? 3.2 : 0.6));
+    const g = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), glow("#ffd28a", night ? 3.2 : rec ? 1.5 : 0.6));
     g.position.set(x, 1.83, z);
     scene.add(g);
     lampHeads.push(g);
@@ -1221,7 +1231,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
     };
   }
   // the path to it: from the forecourt's right-hand hedge, along, then up to the doors
-  const sidePave = (w: number, d: number, x: number, z: number, y: number) => flat(w, d, oldPaveM, x, z, y, 0, 0.9);
+  const sidePave = (w: number, d: number, x: number, z: number, y: number) => { if (!rec) flat(w, d, oldPaveM, x, z, y, 0, 0.9); }; // (rec: painted in its ground)
   sidePave(CASINO.door + 1.0 - 4.2, 1.4, (4.2 + CASINO.door + 1.0) / 2, -6.0, 0.0155);
   sidePave(2.0, -6.7 - CASINO.z1, CASINO.door, (CASINO.z1 - 6.7) / 2, 0.016);
 
@@ -1254,7 +1264,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
     hall.position.set(X + 0.01, HOUSE_DOOR.h / 2, Z);
     houseG.add(hall);
     // two windows either side, lit after dark
-    const winM = new THREE.MeshStandardMaterial({ color: "#2a3646", emissive: "#ffcf8a", emissiveIntensity: night ? 1.2 : 0.05, roughness: 0.1, metalness: 0.4 });
+    const winM = new THREE.MeshStandardMaterial({ color: "#2a3646", emissive: "#ffcf8a", emissiveIntensity: night ? 1.2 : rec ? 0.7 : 0.05, roughness: 0.1, metalness: 0.4 });
     for (const s of [-1, 1]) {
       hb.box(0.05, 1.1, 0.8, winM, X - 0.01, 1.6, Z + s * 1.7);
       hb.box(0.08, 0.08, 0.95, trimM2, X - 0.03, 1.05, Z + s * 1.7);
@@ -2108,7 +2118,8 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   // draw: here every still piece is joined with the others of the same
   // material in the same group, so the garden draws in far fewer calls. The
   // picture is exactly the same.
-  const frozen = dbg.has("nofreeze") ? { before: 0, after: 0 } : freezeStatic(THREE, mergeGeometries, scene, new Set<any>([player, playerBlob, column, bowl, bowlWater, topper, dome, sunSprite, plants.group, ...mates.map((m) => m.root), ...(ext?.movers ?? [])]));
+  rec?.build(scene, newPerson ? { SK: SkeletonUtils.default ?? SkeletonUtils, charG, animG, outline: 0, you: personRef } : null);
+  const frozen = dbg.has("nofreeze") ? { before: 0, after: 0 } : freezeStatic(THREE, mergeGeometries, scene, new Set<any>([player, playerBlob, column, bowl, bowlWater, topper, dome, sunSprite, plants.group, ...mates.map((m) => m.root), ...(ext?.movers ?? []), ...(rec ? [rec.group] : [])]));
   // the soft patch under every person's feet (three3d/contactShadows.ts, audit fix 1, Dec 2026): you and the
   // team-mates; it follows the feet, so your old blob under the root is off (the sun streak below stays)
   installContactShadows(THREE, scene);
@@ -2533,7 +2544,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   };
   let dodge = 0; // the camera's swing round the gazebo and off the boundary (radians)
   let lastBlock: { d: number; what: string } | null = null;
-  let testCam: [[number, number, number], [number, number, number]] | null = null;
+  let testCam: [[number, number, number], [number, number, number]] | null = null, testFov = 0;
   const GZ_BOX: [number, number, number, number] = [GAZEBO.x - GAZEBO.w / 2 - 0.35, GAZEBO.x + GAZEBO.w / 2 + 0.35, GAZEBO.z - GAZEBO.d / 2 - 0.35, GAZEBO.z + GAZEBO.d / 2 + 0.35];
 
   // the frame limiter and the pixels: see the renderer above
@@ -2562,7 +2573,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   camera.position.set(player.position.x, CAM_UP, player.position.z + CAM_BACK);
   camera.lookAt(player.position.x, 1.3, player.position.z);
   // Look H: shade where things meet the grass, and long-grass tufts round them and along the boundary
-  if (nature) {
+  if (nature && !rec) { // (rec: its own, ./rec.ts)
     const spots: [number, number, number][] = CIRCLES.filter(([, , rr]) => rr >= 0.45 && rr <= 1.2).map(([x, z, rr]) => [x, z, rr]);
     for (const list of Object.values(treeAt)) for (const [x, z, s] of list) if (Math.hypot(x, z) < 30 && !levelCleared(x, z)) spots.push([x, z, Math.min(1.1, 0.16 * s)]);
     const gd = makeGroundDetail(THREE, nature, spots, B, 11);
@@ -2573,7 +2584,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   // same picture, less work: still shadows kept, lamps only where they reach (before the shaders are built)
   const savings = sceneSavings(THREE, renderer, scene);
   // don't draw what the camera can't see: each still piece by its real box, and the tree zones behind the shop (three3d/tightCull.ts)
-  const cull = tightCull(THREE, scene, renderer, { moving: new Set<any>([player, playerBlob, column, bowl, bowlWater, topper, sunSprite, ...mates.map((m) => m.root), ...(ext ? [dome, ...ext.movers] : [])]), extraHide: (cam: any) => (ext ? [...plants.behind(), ...ext.behindWall(cam)] : plants.behind()) });
+  const cull = tightCull(THREE, scene, renderer, { moving: new Set<any>([player, playerBlob, column, bowl, bowlWater, topper, sunSprite, ...mates.map((m) => m.root), ...(ext ? [dome, ...ext.movers] : []), ...(rec ? [rec.group] : [])]), extraHide: (cam: any) => (ext ? [...plants.behind(), ...ext.behindWall(cam)] : plants.behind()) });
   // look H draws into its pass's picture: build the shaders for THAT (enhance.ts compile), not the screen
   try {
     await Promise.all([
@@ -2798,6 +2809,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
     waterM.emissiveIntensity = 0.35 + 0.08 * Math.sin(gameT * 2.2);
     casinoPulse?.(gameT);
     clouds.forEach((c, i) => { c.position.x += Math.sin(i) * dt * 0.25; });
+    rec?.update(gameT, dt, inView);
 
     // the camera follows behind him: camera D at the zoom's distance
     zoom.step(dt);
@@ -2930,7 +2942,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
     headBone ??= findHeadBone(player);
     const seen = view.place(camera, camPos, camLook, headWorld(headBone, player, viewHead), -Math.sin(camYaw), -Math.cos(camYaw), 99, dt);
     if (seen !== seenWas) { seenWas = seen; showBody(player, seen); shadowDirty = true; } // in his eyes: not drawn at all
-    if (testCam) { camera.position.set(...testCam[0]); camera.lookAt(...testCam[1]); }
+    if (testCam) { camera.position.set(...testCam[0]); camera.lookAt(...testCam[1]); if (testFov && camera.fov !== testFov) { camera.fov = testFov; camera.updateProjectionMatrix(); } }
     fillLight.position.set(camPos.x * 0.6 + player.position.x * 0.4, 2.6, camPos.z * 0.6 + player.position.z * 0.4);
     if (ext) { dome.position.set(camera.position.x, 0, camera.position.z); sunSprite.position.copy(sunDir).multiplyScalar(105).add(dome.position); }
     camera.updateMatrixWorld();
@@ -3046,7 +3058,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
       const hit = tapFloorPoint(ray.ray.origin, ray.ray.direction, from);
       return hit && walkToTap(() => grid, from, hit, (to) => walkTo(to, null)) ? { spot: null } : null;
     },
-    debugCamera: (pos, look) => { testCam = pos ? [pos, look ?? [0, 1, 0]] : null; },
+    debugCamera: (pos, look, fov) => { testCam = pos ? [pos, look ?? [0, 1, 0]] : null; if (testFov) { camera.fov = baseFov; camera.updateProjectionMatrix(); } testFov = pos && fov ? fov : 0; },
     levels: ext?.test,
     walking: () => ({ to: walker.goal ? [walker.goal[0], walker.goal[1]] : null, active: walker.active }),
     place: (x, z, y = yaw) => { stopWalk(); player.position.x = x; player.position.z = z; yaw = y; camYaw = y + Math.PI; orb.reset(); first = true; },
@@ -3111,6 +3123,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
     dispose: () => {
       disposed = true;
       ext?.dispose();
+      rec?.dispose();
       detachZoom();
       gov.dispose();
       savings.dispose();

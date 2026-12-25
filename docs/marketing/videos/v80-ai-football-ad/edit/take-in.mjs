@@ -7,9 +7,11 @@
  * height: 540 for a preview, 1080 for the real thing (the default). A render that was stopped carries on where it was.
  * FILM=<file.mp4> in front: use the mp4 that the page's own "Make the mp4" button made on a faster computer. Do it for both adverts or for neither.
  * Then: python3 edit/build_edit.py look claude, LOOK at the pictures, type the idea and the three fixes into edit.json, and build.
+ * Pick the two moments for the opening ("hook") by eye: its first action and a later action. Never the first face and never the drop: those belong to the film.
  *
  * The rules, the same for both films:
- *   first face   the first moment the main player's face is turned to us (within 70 degrees), in the picture, and at least 1/20 of its height
+ *   first face   the first moment you can see the main player's face: turned to us (within 70 degrees), in the picture, from brow to chin at least 1/30 of its height
+ *                (he is about half as tall as the picture), and with light on it (30 of 255 or more). A black outline against the light is not a face
  *   the drop     the biggest jump in loudness (0.8 s after against 0.8 s before, at least 3 dB) that lands within 0.3 s of a big change in the picture
  *                (a cut, or a flash that ffmpeg sees). No such moment: null, and the video says "None found"
  *   shot length  the middle one of all the shots, from the film's own list, checked against the cuts seen in the picture
@@ -21,14 +23,21 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), VIDEO = path.dirname(
 const [who, from, ...rest] = process.argv.slice(2); if (!["claude", "chatgpt", "kit", "test"].includes(who)) { console.log("say claude, chatgpt, kit or test"); process.exit(1); }
 const height = +(who === "kit" ? from : rest[0]) || 1080, out = who === "test" ? path.resolve(rest[1]) : REC, work = path.join(who === "test" ? out : REC, "renders"), run = (cmd, args, o = {}) => { const r = spawnSync(cmd, args, { stdio: "inherit", ...o }); if (r.status) throw new Error(`${cmd} stopped with ${r.status}`); return r; };
 fs.mkdirSync(work, { recursive: true });
-const hash = (f) => (fs.existsSync(f) ? crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex") : null), find = (d) => (fs.existsSync(path.join(d, "START-HERE.html")) ? d : fs.readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory() && e.name !== "first-film" && !e.name.startsWith("__")).map((e) => path.join(d, e.name)).find((q) => fs.existsSync(path.join(q, "START-HERE.html"))));
+const hash = (f) => (fs.existsSync(f) ? crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex") : null), find = (d, deep = 3) => {          // the folder with the film in it, also when it was zipped inside another folder
+  if (fs.existsSync(path.join(d, "START-HERE.html"))) return d; if (!deep) return;
+  for (const e of fs.readdirSync(d, { withFileTypes: true })) if (e.isDirectory() && e.name !== "first-film" && !e.name.startsWith("__")) { const q = find(path.join(d, e.name), deep - 1); if (q) return q; }
+};
 const unzip = (zip, dir) => { if (fs.existsSync(dir)) fs.rmSync(dir, { recursive: true }); fs.mkdirSync(dir, { recursive: true }); run("unzip", ["-q", zip, "-d", dir]); return find(dir); };
+
+/** Makes a new file and then moves it into place. Never write over a film: it can be one file under two names, and both would change. */
+const place = (to, make) => { const t = to + ".new"; fs.rmSync(t, { force: true }); make(t); fs.renameSync(t, to); fs.rmSync(t, { force: true }); };          // moving a file onto itself leaves the new name behind, so that goes too
 
 /** Films one folder. The finished film is kept by what is in the folder, so the same film is never made twice. */
 function render(dir, name, h) {
   const files = (d) => fs.readdirSync(d, { withFileTypes: true }).filter((e) => e.name !== "first-film").sort((a, b) => (a.name < b.name ? -1 : 1)).flatMap((e) => (e.isDirectory() ? files(path.join(d, e.name)) : [e.name + hash(path.join(d, e.name))])), key = crypto.createHash("sha256").update(files(dir).join()).digest("hex").slice(0, 10), parts = path.join(work, `${name}-${h}-${key}`), film = path.join(parts, "film.mp4");
   if (!fs.existsSync(film)) run("node", [TOOL, dir, "frames", parts, String(h)]);
-  if (!fs.existsSync(film)) throw new Error("no film came out of " + dir); const to = path.join(out, name + ".mp4"); fs.copyFileSync(film, to); fs.utimesSync(to, fs.statSync(film).atime, fs.statSync(film).mtime);
+  if (!fs.existsSync(film)) throw new Error("no film came out of " + dir); const to = path.join(out, name + ".mp4");
+  place(to, (t) => { try { fs.linkSync(film, t); } catch { fs.copyFileSync(film, t); fs.utimesSync(t, fs.statSync(film).atime, fs.statSync(film).mtime); } });          // one file under two names: a full-size film is about 150 MB
   for (const f of fs.readdirSync(parts)) if (f !== "film.mp4") fs.rmSync(path.join(parts, f)); console.log("made", to); return to;
 }
 
@@ -36,7 +45,7 @@ function render(dir, name, h) {
 function made(file, name, m) {
   const q = JSON.parse(spawnSync("ffprobe", ["-v", "error", "-show_entries", "stream=codec_type,height:format=duration", "-of", "json", file], { encoding: "utf8" }).stdout || "{}"), h = q.streams?.find((x) => x.codec_type === "video")?.height, long = +(q.format?.duration ?? 0);
   if (!h || !q.streams.some((x) => x.codec_type === "audio") || Math.abs(long - m.seconds) > 0.15 || h !== m.size[1]) throw new Error(`that mp4 is not this film: ${long} s and ${h} high, the folder's film is ${m.seconds} s and ${m.size[1]} high`);
-  const to = path.join(out, name + ".mp4"); fs.copyFileSync(file, to); console.log("used the mp4 from the page's button:", to); return to;
+  const to = path.join(out, name + ".mp4"); place(to, (t) => fs.copyFileSync(file, t)); console.log("used the mp4 from the page's button:", to); return to;
 }
 
 async function measure(dir) {
@@ -47,7 +56,7 @@ async function measure(dir) {
     const F = KIB.film, V3 = THREE.Vector3, ids = Object.keys(KIB.players), cam = () => KIB.camera(), P = (v) => v.clone().project(cam()), on = (q) => Math.abs(q.x) < 1 && Math.abs(q.y) < 1 && q.z < 1, r = { seconds: F.seconds, fps: F.fps ?? 30, size: F.size ?? [1920, 1080], cuts: F.shots.map((s) => +s.start.toFixed(3)), people: {}, words: [], sound: [] };
     // who is in the picture, and whose face can be seen
     const shotAt = (t) => F.shots.reduce((a, s) => (t >= s.start - 1e-9 ? s : a), F.shots[0]); KIB.checking = true;
-    for (const id of ids) r.people[id] = { seen: 0, last: null, face: null };
+    for (const id of ids) r.people[id] = { seen: 0, last: null, face: null, turned: [] };
     try {
       for (let i = 0; i < F.seconds * 20; i++) {
         const t = i / 20; KIB.draw(t); cam().updateMatrixWorld(true); cam().matrixWorldInverse.copy(cam().matrixWorld).invert(); const eye = new V3().setFromMatrixPosition(cam().matrixWorld);
@@ -55,10 +64,17 @@ async function measure(dir) {
           if (!shotAt(t).players?.[id]) continue; const o = r.people[id], h = KIB.bone(id, "Head"), f = KIB.bone(id, "headfront").sub(h).normalize(), u = KIB.bone(id, "head_end").sub(h); u.addScaledVector(f, -u.dot(f)).normalize();
           if (["Head", "Hips", "LeftHand", "RightHand", "LeftFoot", "RightFoot"].some((b) => on(P(KIB.bone(id, b))))) { o.seen += 0.05; o.last = t; }
           const meta = KIB.players[id].p.meta, y0 = meta.joints.Head[1], at = (y) => h.clone().addScaledVector(u, y - y0).addScaledVector(f, 0.09), brow = P(at(meta.face.browY)), chin = P(at(meta.face.chinY)), turn = Math.acos(Math.max(-1, Math.min(1, f.dot(eye.clone().sub(h).normalize())))) * 57.3;
-          if (o.face === null && on(brow) && on(chin) && turn < 70 && Math.hypot(brow.x - chin.x, brow.y - chin.y) / 2 > 1 / 20) o.face = t;
+          if (on(brow) && on(chin) && turn < 70 && Math.hypot(brow.x - chin.x, brow.y - chin.y) / 2 > 1 / 30) o.turned.push([t, brow.x, brow.y, chin.x, chin.y]);
         }
       }
     } finally { KIB.checking = false; }
+    // is there light on that face? The first moment with enough of it is the first time you can see him
+    const main = r.people[ids.reduce((a, id) => (r.people[id].seen > r.people[a].seen ? id : a), ids[0])], C2 = document.getElementById("screen"), G2 = C2.getContext("2d"); r.dark = [];
+    for (const [t, bx, by, cx, cy] of main.turned) {
+      KIB.draw(t); const w = C2.width, h = C2.height, x = ((bx + cx) / 2 + 1) / 2 * w, y = (1 - (by + cy) / 2) / 2 * h, z = Math.max(2, Math.hypot((bx - cx) * w, (by - cy) * h) / 2 * 0.4), d = G2.getImageData(Math.round(x - z), Math.round(y - z), Math.ceil(2 * z), Math.ceil(2 * z)).data;
+      let a = 0; for (let i = 0; i < d.length; i += 4) a += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; a = Math.round(a / (d.length / 4)); if (a >= 30) { main.face = t; main.light = a; break; } r.dark.push([t, a]);
+    }
+    for (const id of ids) delete r.people[id].turned;
     // the words on screen, read as they are drawn
     const C = CanvasRenderingContext2D.prototype, was = C.fillText; let now = null; C.fillText = function (s, ...a) { if (now && this.globalAlpha > 0.3 && String(s).trim()) now.add(String(s).trim()); return was.call(this, s, ...a); };
     for (let t = 0.25; t < F.seconds; t += 0.5) { now = new Set(); KIB.draw(t); r.words.push([t, [...now].join(" / ")]); } now = new Set(); KIB.draw(F.seconds - 0.1); r.words.push([F.seconds - 0.1, [...now].join(" / ")]); now = null; C.fillText = was;
@@ -77,6 +93,9 @@ function read(m, film) {
   return { main, he, len, middle: +middle.toFixed(1), drops, drop, seen, lastWords, back: he.last !== null && he.last >= m.seconds - 5 };
 }
 
+/** Two moments of 1.7 s for the opening: the first shot, and the last cut that is over before his face shows. */
+const opening = (cuts, face) => [0, cuts.filter((c) => c >= 1.7 && c + 1.7 <= face).at(-1) ?? 2];
+
 // ── go ──
 if (who === "kit") {
   const dir = unzip(ZIP, path.join(work, "kit-folder")); fs.copyFileSync(path.join(HERE, "kit-film.js"), path.join(dir, "my-film.js")); render(dir, "kit-shots", height); fs.rmSync(path.join(work, "kit-folder"), { recursive: true });
@@ -87,12 +106,13 @@ if (who === "kit") {
   // its first try: a whole copy, or only the film file laid over the final folder
   let first = path.join(dir, "first-film"); if (!fs.existsSync(first)) { console.log("NO first-film FOLDER. The before and after part has nothing to show for this one."); first = null; }
   else if (!find(first)) { const t = path.join(work, who + "-first-folder"); fs.rmSync(t, { recursive: true, force: true }); fs.cpSync(dir, t, { recursive: true, filter: (f) => !f.startsWith(first) }); fs.cpSync(first, t, { recursive: true }); first = t; } else first = find(first);
-  const m = await measure(dir), film = process.env.FILM ? made(process.env.FILM, who + "-advert", m) : render(dir, who + "-advert", height); if (first) render(first, who + "-first", Math.min(height, 540)); const r = read(m, film); fs.rmSync(path.join(work, "clean-kit"), { recursive: true });
+  const m = await measure(dir), film = process.env.FILM ? made(process.env.FILM, who + "-advert", m) : render(dir, who + "-advert", height); if (first) render(first, who + "-first", height); const r = read(m, film); fs.rmSync(path.join(work, "clean-kit"), { recursive: true });
   console.log(`\nlength ${m.seconds} s, ${m.size.join(" x ")}, ${m.fps} a second | bodies check: ${Array.isArray(m.check) ? m.check.join(" · ") : m.check} | asked the internet for: ${m.asked.join(", ") || "nothing"}`);
+  if (m.dark.length) console.log(`his face is turned to us but too dark to see from ${m.dark[0][0]} to ${m.dark.at(-1)[0]} s (light ${Math.min(...m.dark.map((q) => q[1]))} to ${Math.max(...m.dark.map((q) => q[1]))} of 255). First seen with light ${r.he.light ?? "never"}`);
   console.log(`main player: ${r.main} (${Object.entries(m.people).map(([k, v]) => `${k} seen ${v.seen.toFixed(1)} s, face ${v.face ?? "never"}, last ${v.last}`).join("; ")})`);
   console.log(`shots: ${r.len.length}, lengths ${r.len.join(" ")}, middle ${r.middle} s | cuts seen in the picture: ${r.seen.length} (${r.seen.map((x) => x.toFixed(2)).join(" ")})`);
   console.log(`biggest jumps in sound: ${r.drops.map((d) => `${d.at} s ${d.db > 0 ? "+" : ""}${d.db} dB (nearest change in the picture ${d.cut})`).join("; ")} | THE DROP: ${r.drop ? `${r.drop.cut} s, ${r.drop.db} dB louder` : "none found"}`); let was = null; console.log("words on screen:"); for (const [t, s] of m.words) if (s !== was) { console.log(`  ${t.toFixed(2)}  ${s || "-"}`); was = s; }
   const new_ = { face: r.he.face, drop: r.drop?.cut ?? null, cuts: m.cuts, shots: r.len.length, middle_shot: r.middle, comes_back: r.back, last_seen: r.he.last, last_words_drawn: r.lastWords, changed_in_kit: changed, bodies_check: m.check, length: m.seconds, made_at_height: process.env.FILM ? m.size[1] : height };
   if (who === "test") fs.writeFileSync(path.join(out, "numbers.json"), JSON.stringify(new_, null, 2));
-  else { const j = JSON.parse(fs.readFileSync(JSON_, "utf8")), old = j[who]; j[who] = { ...old, ...new_, last_line: old.last_line || r.lastWords, hook: old.hook?.[0] != null ? old.hook : [r.drop ? +(r.drop.cut + 0.1).toFixed(2) : null, r.he.last !== null ? +Math.max(0, r.he.last - 2).toFixed(2) : null], looked_at: false }; fs.writeFileSync(JSON_, JSON.stringify(j, null, 2) + "\n"); console.log("\nwritten to edit.json. These are measured, not looked at: run  python3 edit/build_edit.py look " + who); }
+  else { const j = JSON.parse(fs.readFileSync(JSON_, "utf8")), old = j[who]; j[who] = { ...old, ...new_, last_line: old.last_line || r.lastWords, hook: old.hook?.[0] != null ? old.hook : opening(m.cuts, r.he.face ?? m.seconds), looked_at: false }; fs.writeFileSync(JSON_, JSON.stringify(j, null, 2) + "\n"); console.log("\nwritten to edit.json. These are measured, not looked at: run  python3 edit/build_edit.py look " + who); }
 }
