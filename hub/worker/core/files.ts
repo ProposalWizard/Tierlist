@@ -54,7 +54,11 @@ function place(c: Ctx, f: T.FileRow) {
   if (w.to === "sheet") { if (c.t.versions.get(w.versionId)) c.t.versions.patch(w.versionId, { sheetId: f.id }); c.touch("videos"); }
   if (w.to === "swipe-sheet") { if (c.t.swipes.get(w.swipeId)) c.t.swipes.patch(w.swipeId, { sheetId: f.id }); c.touch("swipes"); }
   if (w.to === "cover") { if (c.t.videos.get(w.videoId)) { c.t.videos.patch(w.videoId, { coverId: f.id, changedAt: c.now }); coverChanged(c, w.videoId, { personId: f.by, via: f.via, label: f.label }); } c.touch("videos"); }
-  if (w.to === "swipe") { if (c.t.swipes.get(w.swipeId)) c.t.swipes.patch(w.swipeId, { fileId: f.id }); c.touch("swipes"); }
+  if (w.to === "swipe") {
+    // Another file for the same example: the old one's frames go, and without a link its picture and length too. The new ones follow the file.
+    const s = c.t.swipes.get(w.swipeId), other = !!s?.fileId && s.fileId !== f.id;
+    if (s) c.t.swipes.patch(s.id, { fileId: f.id, ...(other ? { sheetId: null, ...(s.url ? {} : { thumbId: null, seconds: f.seconds }) } : {}) }); c.touch("swipes");
+  }
   if (w.to === "swipe-thumb") { if (c.t.swipes.get(w.swipeId)) c.t.swipes.patch(w.swipeId, { thumbId: f.id }); c.touch("swipes"); }
   if (w.to === "account") { if (c.t.accounts.get(w.accountId)) c.t.accounts.patch(w.accountId, { pictureId: f.id }); c.touch("accounts"); }
   if (w.to === "board") { c.touch("boards"); if (fromChat(f) && f.width) hang(c, w.boardId, f); }

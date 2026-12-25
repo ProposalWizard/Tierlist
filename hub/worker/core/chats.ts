@@ -15,7 +15,10 @@ function useOf(c: Ctx, f: T.FileRow): Pick<Look, "as" | "n" | "videoId" | "swipe
   if (w.to === "poster" || w.to === "sheet") { const r = c.t.versions.get(w.versionId); return { as: w.to === "sheet" ? "frames" : "still", ...none, n: r?.n ?? null, videoId: r?.videoId ?? null }; }
   if (w.to === "version") return { as: "version", ...none, n: c.t.versions.first("videoId=? AND instr(files, ?)>0", w.videoId, f.id)?.n ?? null, videoId: w.videoId };
   if (w.to === "cover") return { as: "cover", ...none, videoId: w.videoId };
-  if (w.to === "swipe" || w.to === "swipe-thumb" || w.to === "swipe-sheet") return { as: w.to === "swipe" ? "example" : w.to === "swipe-sheet" ? "frames" : "still", ...none, swipeId: w.swipeId };
+  if (w.to === "swipe" || w.to === "swipe-thumb" || w.to === "swipe-sheet") {
+    // Where a saved video has its frames, a saved picture has a small copy of itself.
+    const frames = w.to === "swipe-sheet" && c.t.files.get(c.t.swipes.get(w.swipeId)?.fileId ?? "")?.kind !== "image"; return { as: w.to === "swipe" ? "example" : frames ? "frames" : "still", ...none, swipeId: w.swipeId };
+  }
   return { as: w.to === "board" ? "whiteboard" : w.to === "doc" ? "page" : "file", ...none };
 }
 
