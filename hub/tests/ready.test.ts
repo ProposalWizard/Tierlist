@@ -1,10 +1,11 @@
 /** The ready-made cards (worker/core/cards.ts) must never say anything else than a card made on the spot. Whatever changes, by whichever rule. */
 import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { cardsOff, facts, show, videoCards } from "../worker/core/cards";
+import { allCards, cardsOff, facts, show, videoCards } from "../worker/core/cards";
 import { migrate } from "../worker/core/areas";
 import { pack, unpack } from "../worker/core/copies";
 import type { Db, Row, Val } from "../worker/core/db";
+import type { Ctx } from "../worker/core/kit";
 import { MIGRATIONS } from "../worker/core/schema";
 import { claude, harry, helper, mikey, world, type World } from "./world";
 
@@ -21,17 +22,19 @@ function full() {
   });
   w.as(harry, "video.create", { title: "An idea", kind: "static" }); w.as(harry, "doc.save", { title: "Rules", kind: "page", body: "Say one thing." }); return { w, made, yt, ig };
 }
-/** Every card the way the site gets it, next to every card made on the spot. */
+/** Every card the way the site gets it, and all that is kept of it, next to every card made on the spot. (What somebody said they are doing stays on a kept card, and is shown for a day.) */
 const kept = (w: World) => w.in((c) => videoCards(c, c.db.all<{ id: string }>("SELECT id FROM videos ORDER BY id")));
-const fresh = (w: World) => w.in((c) => facts(c, c.t.videos.where("1=1 ORDER BY id")).map((v) => show(c, v)));
-const same = (w: World, what: string) => expect(kept(w), what).toEqual(fresh(w));
+const forADay = (c: Ctx) => (v: ReturnType<typeof facts>[number]) => ({ ...v, said: show(c, v).working });
+const known = (w: World) => w.in((c) => [...allCards(c).all].sort((x, y) => (x.id < y.id ? -1 : 1)).map(forADay(c)));
+const fresh = (w: World) => w.in((c) => { const l = facts(c, c.t.videos.where("1=1 ORDER BY id")); return { cards: l.map((v) => show(c, v)), known: l.map(forADay(c)) }; });
+const same = (w: World, what: string) => expect({ cards: kept(w), known: known(w) }, what).toEqual(fresh(w));
 /** Does something, looks, and takes it back. */
 const tried = (db: Db, fn: () => void) => { const back = new Error("back"); try { db.tx(() => { fn(); throw back; }); } catch (e) { if (e !== back) throw e; } };
 const tablesOf = (db: Db) => db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT IN ('cards','cardsDue','meta') ORDER BY name").map((t) => t.name);
 
 describe("the ready-made cards", () => {
   it("are right after any change to any column of any table, and after any row that goes or comes", () => {
-    const { w } = full(); same(w, "to begin with"); const db = w.db; let changes = 0; const moved = new Set<string>(), before = JSON.stringify(kept(w));
+    const { w } = full(); same(w, "to begin with"); const db = w.db; let changes = 0; const moved = new Set<string>(), before = JSON.stringify(known(w));
     for (const t of tablesOf(db)) {
       const cols = db.all<{ name: string; type: string; pk: number }>(`SELECT name,type,pk FROM pragma_table_info('${t}')`), key = cols.filter((c) => c.pk).map((c) => c.name), rows = db.all<Row>(`SELECT * FROM ${t} ORDER BY 1 DESC LIMIT 9`), at = key.map((k) => `${k}=?`).join(" AND ");
       for (const r of rows) {
@@ -39,13 +42,13 @@ describe("the ready-made cards", () => {
         for (const c of cols) if (c.name !== "id") {
           // Empty, another plain value, what it was with something added, and what every other row has there: another video's id, another state.
           const was = r[c.name]!, tries: Val[] = [null, "", 0, 1, typeof was === "number" ? was + 1 : typeof was === "string" ? `${was}x` : "x", ...new Set(rows.map((x) => x[c.name]!))];
-          for (const to of tries) if (to !== was) tried(db, () => { try { db.run(`UPDATE ${t} SET ${c.name}=? WHERE ${at}`, to, ...id); } catch { return; } let now: string; try { fresh(w); now = JSON.stringify(kept(w)); } catch (e) { if (e instanceof SyntaxError) return; throw e; } changes++; if (now !== before) moved.add(`${t}.${c.name}`); same(w, `${t}.${c.name}: ${was} -> ${to}`); });
+          for (const to of tries) if (to !== was) tried(db, () => { try { db.run(`UPDATE ${t} SET ${c.name}=? WHERE ${at}`, to, ...id); } catch { return; } let now: string; try { fresh(w); now = JSON.stringify(known(w)); } catch (e) { if (e instanceof SyntaxError) return; throw e; } changes++; if (now !== before) moved.add(`${t}.${c.name}`); same(w, `${t}.${c.name}: ${was} -> ${to}`); });
         }
         tried(db, () => { db.run(`DELETE FROM ${t} WHERE ${at}`, ...id); same(w, `${t}: a row gone`); const ks = Object.keys(r); db.run(`INSERT INTO ${t} (${ks.join(",")}) VALUES (${ks.map(() => "?").join(",")})`, ...ks.map((k) => r[k]!)); same(w, `${t}: a row that came`); });
       }
     }
     // It did change what the cards say, in every table they are made from.
-    expect(changes).toBeGreaterThan(2000); for (const x of ["videos.title", "videos.coverId", "versions.seconds", "notes.doneAt", "docs.body", "videoSwipes.videoId", "posts.state", "posts.at", "published.views", "published.goneAt", "files.state", "files.key", "events.data", "events.kind"]) expect([...moved]).toContain(x);
+    expect(changes).toBeGreaterThan(2000); for (const x of ["videos.title", "videos.coverId", "versions.seconds", "notes.doneAt", "docs.body", "videoSwipes.videoId", "posts.state", "posts.at", "published.views", "published.thumb", "published.goneAt", "files.state", "files.key", "events.data", "events.kind"]) expect([...moved]).toContain(x);
   }, 120_000);
 
   it("what somebody is doing on a video ends by itself, whatever is kept", () => {

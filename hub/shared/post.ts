@@ -10,10 +10,10 @@ export const TOO_LATE = 3 * HOUR;
 
 /** Can this account take this kind of video, by itself or by hand? */
 export const takes = (a: Pick<Account, "platform" | "how">, k: Kind) => a.how === "hand" || PLATFORM[a.platform].auto.includes(k);
-/** The accounts a video goes to when nobody says: its own plan, else everything in the first group that can take it. */
-export function usualOf<A extends Pick<Account, "id" | "groupId" | "platform" | "how" | "state">>(v: Pick<Video, "kind" | "planAccounts">, accounts: readonly A[], firstGroup: string | null | undefined): A[] {
+/** The accounts a video goes to when nobody says: its own plan, else everything in the first group that can take it. `all` counts the ones nobody has connected yet too: a plan is for them as well. */
+export function usualOf<A extends Pick<Account, "id" | "groupId" | "platform" | "how" | "state">>(v: Pick<Video, "kind" | "planAccounts">, accounts: readonly A[], firstGroup: string | null | undefined, all = false): A[] {
   const planned = accounts.filter((a) => v.planAccounts?.includes(a.id)); if (planned.length) return planned;
-  return accounts.filter((a) => a.groupId === firstGroup && a.platform !== "practice" && a.state !== "off" && takes(a, v.kind));
+  return accounts.filter((a) => a.groupId === firstGroup && a.platform !== "practice" && (all || a.state !== "off") && takes(a, v.kind));
 }
 
 /* ------------------------------------------------ what a yes covers */

@@ -32,8 +32,15 @@ export const chatRules = {
    */
   "video.working": action(z.object({ id: zId, text: zText(300), stay: z.boolean().optional() }).strict(), {}, (c, a) => {
     const v = findVideo(c, a.id); if (v.archivedAt) throw oops("no", `${label(v)} was put away. Bring it back first.`);
-    if (!v.who && c.t.people.get(c.who.personId)) c.t.videos.patch(v.id, { who: c.who.personId, changedAt: c.now });
+    if (!v.who && c.who.via !== "bot" && c.t.people.get(c.who.personId)) c.t.videos.patch(v.id, { who: c.who.personId, changedAt: c.now });
     if (!a.stay) pushStage(c, v, "making"); c.event("working", { videoId: v.id, text: `${label(v)}: ${a.text}`, data: { text: a.text } }); c.touch("videos"); return card(c, v.id);
+  }),
+
+  /** A note on a video that has no version yet. There is nothing to put it on, so it becomes a line in the video's own note, with the name of whoever says it. */
+  "video.jot": action(z.object({ id: zId, text: zText(1000) }).strict(), { may: "note" }, (c, a) => {
+    const v = findVideo(c, a.id), line = `${c.who.label ?? c.who.name}: ${a.text}`, was = v.note?.trim() ?? ""; if (was.split("\n").includes(line)) return { ok: true };
+    const note = was ? `${was}\n${line}` : line; if (note.length > 4000) throw oops("bad", `The note of ${label(v)} is full. Write a page for it instead.`);
+    c.t.videos.patch(v.id, { note, changedAt: c.now }); c.event("note_added", { videoId: v.id, text: `${label(v)}: ${a.text.slice(0, 140)}`, data: { jot: true } }); c.touch("videos"); return { ok: true };
   }),
 
   /** The video somebody means: by id, number, "long 14", title, or a few words of the title, all together first. `close`: what it could be instead. */

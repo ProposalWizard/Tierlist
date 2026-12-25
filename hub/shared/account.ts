@@ -30,3 +30,8 @@ export function isCard(a: Card, f: Shown): boolean | null {
 export function cardFor<A extends Card>(cards: readonly A[], f: Shown): A | null {
   const l = cards.filter((a) => a.platform === f.platform && !a.externalId && a.how !== "hand" && isCard(a, f)), sure = l.filter((a) => handleOf(a) && at(f.handle)), best = sure.length ? sure : l; return best.length === 1 ? best[0]! : null;
 }
+
+/** YouTube shows a channel's newest videos and their views to everyone. So when we know which channel an account is, its numbers can be read before it is connected, and after its sign-in ended (worker/engine/platforms/youtube-open.ts). */
+export const isPublic = (a: Pick<Account, "platform" | "how" | "externalId">) => a.platform === "youtube" && a.how === "own" && /^UC[\w-]{22}$/.test(a.externalId ?? "");
+/** Can the hub read this one's numbers by itself right now? */
+export const canRead = (a: Pick<Account, "platform" | "how" | "externalId" | "state" | "archivedAt">) => !a.archivedAt && a.how !== "hand" && (a.state === "ok" || isPublic(a));

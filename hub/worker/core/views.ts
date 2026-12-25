@@ -41,6 +41,8 @@ export const extOf = (name: string, type: string) => (/\.([a-z0-9]{2,5})$/i.exec
 
 /** A cancelled post can outlive its version. Then it is still a post that people can look at. */
 const REMOVED = { n: 0, files: [] as string[], posterId: null, sheetId: null, seconds: null, width: null, height: null, approvedAt: null } as unknown as T.Version;
+/** For lists of what is waiting: a post whose video was put away waits for nobody, until the video is brought back. */
+export const SHOWN = "NOT EXISTS (SELECT 1 FROM videos WHERE videos.id=posts.videoId AND videos.archivedAt IS NOT NULL)";
 /** Not out, and it could still send another version. */
 const waits = (p: Pick<T.Post, "state">) => p.state === "draft" || p.state === "approved" || p.state === "failed";
 export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
@@ -61,7 +63,7 @@ export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
     });
     const missed = p.state === "draft" && p.at != null && p.at < c.now, last = waits(p) && !tv.some((t) => t.state === "done") ? versions.get(v.latestVersionId ?? "") : undefined, newer: T.NewerVersion | null = last && last.n > ver.n ? { id: last.id, n: last.n, approved: !!last.approvedAt, takes: p.state === "draft" && !p.pinned, by: last.by, via: last.via, label: last.label, at: last.at, note: last.note } : null;
     const print = printOf(p, targets.filter((t) => t.postId === p.id), v.coverId);
-    return { ...p, approvedPrint: null, print: markOf(print), yesGone: !!p.approvedPrint && p.approvedPrint !== print, targets: tv, missed, problems: postProblems(c, p, ver, vf, tv, missed),
+    return { ...p, approvedPrint: null, print: markOf(print), yesGone: !!p.approvedPrint && p.approvedPrint !== print, targets: tv, missed, problems: postProblems(c, p, v, ver, vf, tv, missed),
       video: { id: v.id, code: v.code, title: v.title, kind: v.kind, poster: urlOf(c, files.get(v.coverId ?? "")) ?? posterOf(c, ver, files), coverId: v.coverId, who: v.who }, version: { id: ver.id, n: ver.n, approved: !!ver.approvedAt }, newer,
       files: vf.map((f, i) => { const name = fileName(v, ver.n, extOf(f.name, f.type), vf.length > 1 ? i + 1 : undefined); return { name, type: f.type, url: c.out.link(f), download: c.out.link(f, { download: true, as: name }) }; }) };
   });
@@ -81,9 +83,10 @@ export function there(c: Ctx, p: T.Post, t: Pick<T.Target, "id" | "accountId">, 
   const next = there.find((x) => (x.post === "approved" || x.post === "sending") && !["done", "failed", "cancelled"].includes(x.state));
   return next ? `This video is already set to go to ${name}, ${midWhen(next.at, c.tz, c.now)}.` : null;
 }
-function postProblems(c: Ctx, p: T.Post, ver: T.Version, files: T.FileRow[], ts: T.TargetView[], missed: boolean): Problem[] {
+function postProblems(c: Ctx, p: T.Post, v: T.Video, ver: T.Version, files: T.FileRow[], ts: T.TargetView[], missed: boolean): Problem[] {
   if (p.state !== "draft" && p.state !== "approved") return [];
   const out: Problem[] = [];
+  if (v.archivedAt) out.push({ level: "stop", where: "video", text: "This video was put away. Bring it back first." });
   if (!files.length) out.push({ level: "stop", where: "video", text: "The file for this version is missing. Upload it again." });
   if (!ver.approvedAt) out.push({ level: "warn", where: "yes", text: `Version ${ver.n} hasn't been approved yet. Saying yes to this post approves it too.` });
   if (missed) out.push({ level: "stop", where: "time", text: "The time has gone by. Pick a new one." });

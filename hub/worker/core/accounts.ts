@@ -1,5 +1,5 @@
 /** Groups of accounts and the accounts in them. Logins are never here: they are sealed in their own table and no answer has them in it. */
-import { goalsWith, timesWith, wordsWith } from "../../shared/account";
+import { canRead, goalsWith, timesWith, wordsWith } from "../../shared/account";
 import { KINDS, PLATFORM, PLATFORMS } from "../../shared/lists";
 import type * as T from "../../shared/types";
 import { one } from "./db";
@@ -48,7 +48,7 @@ export const accountRules = {
     const was = acc(c, a.id), { id, byHand, addTime, dropTime, ...rest } = a; if (a.groupId) group(c, a.groupId);
     const set: Record<string, unknown> = { ...rest };
     if (byHand !== undefined) { const how = byHand ? "hand" : PLATFORM[was.platform].how; set.how = how; // Back to posting by itself: only "connected" when its login is still here and still good.
-      set.state = how === "hand" || how === "practice" ? "ok" : !hasLogin(c, id) ? "off" : was.stateNote ? "lost" : "ok"; if (set.state === "ok" && how !== "hand") c.job("account.sync", id); }
+      set.state = how === "hand" || how === "practice" ? "ok" : !hasLogin(c, id) ? "off" : was.stateNote ? "lost" : "ok"; if (canRead({ ...was, how, state: set.state as T.Account["state"] })) c.job("account.sync", id); }
     if (a.target !== undefined) set.target = goalsWith(was.target, a.target); if (a.words !== undefined) set.words = wordsWith(was.words, a.words);
     if (a.times) set.times = timesWith(a.times); if (addTime || dropTime) { const ts = timesWith(was.times, addTime, dropTime); if ((ts?.length ?? 0) > 12) throw oops("bad", "That is 12 times already. Take one out first."); set.times = ts; }
     for (const [k, v] of Object.entries(set)) if (v !== undefined) c.db.run(`UPDATE accounts SET ${k}=? WHERE id=?`, v === null ? null : typeof v === "object" ? JSON.stringify(v) : (v as string), id);
@@ -65,9 +65,9 @@ export const accountRules = {
       if (x.state === "ok" && takingBack(c, x.id)) throw oops("no", `The hub is still taking a post back from ${x.name}. Try again in a few minutes.`);
       // The platform may have to be told as well. That takes the login, so the job keeps it, sealed, until it is done (worker/engine/bye.ts).
       const kept = c.db.all<{ sealed: string }>("SELECT sealed FROM secrets WHERE name=?", `account:${x.id}`)[0]; if (kept) c.job("account.bye", x.id, c.now, { sealed: kept.sealed }); c.db.run("DELETE FROM secrets WHERE name=?", `account:${x.id}`); c.dropJob("account.sync", x.id); c.db.run("UPDATE accounts SET state=? WHERE id=?", x.how === "hand" || x.how === "practice" ? "ok" : "off", x.id); }
-    c.db.run("UPDATE accounts SET archivedAt=? WHERE id=?", a.on ? c.now : null, x.id); if (!a.on) { home(c, x); if (x.how === "practice") c.job("account.sync", x.id); } c.touch("accounts", "posts"); return { ok: true };
+    c.db.run("UPDATE accounts SET archivedAt=? WHERE id=?", a.on ? c.now : null, x.id); if (!a.on) { home(c, x); if (canRead({ ...x, archivedAt: null })) c.job("account.sync", x.id); } c.touch("accounts", "posts"); return { ok: true };
   }),
-  "account.sync": action(z.object({ id: zId.optional() }).strict(), {}, (c, a) => { const as = a.id ? [acc(c, a.id)] : c.t.accounts.where("archivedAt IS NULL AND state='ok' AND how<>'hand'"); for (const x of as) c.job("account.sync", x.id, c.now, { asked: true }); return { ok: true, accounts: as.length }; }),
+  "account.sync": action(z.object({ id: zId.optional() }).strict(), {}, (c, a) => { const as = a.id ? [acc(c, a.id)] : c.t.accounts.where("archivedAt IS NULL").filter(canRead); for (const x of as) c.job("account.sync", x.id, c.now, { asked: true }); return { ok: true, accounts: as.length }; }),
 
   /** The platform said yes: the account is joined. Only the hub's own sign-in pages call this. */
   "account.joined": action(z.object({ id: zId.optional(), groupId: zId.optional(), platform: z.enum(PLATFORMS), how: z.enum(["own", "service"]), externalId: z.string().min(1).max(200), name: z.string().min(1).max(200), handle: z.string().max(200).nullable().optional(), url: z.string().max(500).nullable().optional(), pictureUrl: z.string().max(2000).nullable().optional(), can: z.record(z.string(), z.unknown()).optional(), personId: zId, sealed: z.string().max(20_000), endsAt: z.number().nullable().optional() }).strict(), { hub: true }, (c, a) => {

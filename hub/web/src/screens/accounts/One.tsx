@@ -2,7 +2,7 @@
 import { Archive, Ellipsis, ExternalLink, Plug, RotateCw, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
-import { goalsWith, timesWith } from "../../../../shared/account";
+import { goalsWith, isPublic, timesWith } from "../../../../shared/account";
 import { PLATFORM, type Kind } from "../../../../shared/lists";
 import { readTags } from "../../../../shared/words";
 import { Button, ClockInput, Dialog, Field, Menu, sure, Switch } from "../../kit";
@@ -40,9 +40,11 @@ function State({ of: a, doors }: { of: View; doors: Doors }) {
   const when = useWhen(), read = useAct("account.sync", { says: "Reading the numbers. This can take a minute." }), p = PLATFORM[a.platform], again = <Button small icon={RotateCw} busy={read.busy} onClick={() => void read.run({ id: a.id })}>Read the numbers now</Button>;
   if (a.how === "practice") return <News action={again}>Pretend. Nothing goes out, and the numbers are made up.</News>;
   if (a.how === "hand") return <News>You post here by hand. The hub reminds you, with everything ready to copy.</News>;
-  if (a.state !== "ok" && doors.open(a.platform) === false) return <KeysFirst platforms={[a.platform]} doors={doors} />;
-  if (a.state === "lost") return <News tone="bad" action={<Connect of={a} doors={doors} go small>Connect again</Connect>}><b>Needs reconnecting.</b> {a.stateNote}</News>;
-  if (a.state === "off") return <News action={doors.open(a.platform) && <Connect of={a} doors={doors} go small />}>Not connected yet. You sign in on {doors.door(a.platform)?.to ?? p.name}'s own page. {doors.door(a.platform)?.warn ?? "The hub never sees your password."}</News>;
+  // Nobody is signed in, but this channel shows its newest videos to everyone.
+  const open = isPublic(a) && <p>{a.syncNote ?? `Until then the views of its newest videos come from YouTube's public list${a.syncedAt ? `, read ${when.ago(a.syncedAt)}` : ""}.`}</p>;
+  if (a.state !== "ok" && doors.open(a.platform) === false) return <><KeysFirst platforms={[a.platform]} doors={doors} />{open && <div className="dim s">{open}</div>}</>;
+  if (a.state === "lost") return <News tone="bad" action={<Connect of={a} doors={doors} go small>Connect again</Connect>}><b>Needs reconnecting.</b> {a.stateNote}{open}</News>;
+  if (a.state === "off") return <News action={doors.open(a.platform) && <Connect of={a} doors={doors} go small />}>Not connected yet. You sign in on {doors.door(a.platform)?.to ?? p.name}'s own page. {doors.door(a.platform)?.warn ?? "The hub never sees your password."}{open}</News>;
   return <News tone={a.syncNote ? "warn" : "good"} action={again}>Connected. {a.syncNote ?? (a.syncedAt ? `Numbers read ${when.ago(a.syncedAt)}.` : "No numbers read yet.")}</News>;
 }
 

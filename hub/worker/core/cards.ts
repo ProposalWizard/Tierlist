@@ -17,8 +17,8 @@ import type { Ctx } from "./kit";
 import { MIGRATIONS } from "./schema";
 import { each, picOf } from "./views";
 
-/** A card without what can't be kept: the link to its picture runs out (`pic` is where the picture lies), and what somebody said they are doing on it is gone after a day (`said`). */
-type Kept = Omit<T.VideoCard, "poster" | "working"> & { pic: string | null; said: T.Doing | null };
+/** A card without what can't be kept: the link to its picture runs out (`pic` is where the picture lies, `thumb` the one its newest post has), and what somebody said they are doing on it is gone after a day (`said`). */
+type Kept = Omit<T.VideoCard, "poster" | "working"> & { pic: string | null; thumb: string | null; said: T.Doing | null };
 const DAY = 86_400_000;
 /**
  * "Making the images, posting tonight." The newest line for each video counts. It ends when a post of the video is made, gets its yes or goes out, when a new version comes in, and
@@ -34,7 +34,8 @@ export function facts(c: Ctx, vs: T.Video[]): Kept[] {
   const open = count((l) => `SELECT videoId k, count(*) n FROM notes WHERE videoId IN (${l}) AND doneAt IS NULL AND parentId IS NULL GROUP BY videoId`);
   const script = count((l) => `SELECT videoId k, count(*) n FROM docs WHERE videoId IN (${l}) AND kind='script' AND archivedAt IS NULL AND length(trim(body))>0 GROUP BY videoId`);
   const ex = count((l) => `SELECT videoId k, count(*) n FROM videoSwipes WHERE videoId IN (${l}) GROUP BY videoId`);
-  const pub = new Map(each<{ k: string; n: number; v: number | null; last: number }>(c, ids, (l) => `SELECT videoId k, count(*) n, sum(views) v, max(at) last FROM published WHERE videoId IN (${l}) AND goneAt IS NULL GROUP BY videoId`).map((r) => [r.k, r]));
+  // With no picture of its own, a video that is out shows the one its newest post has: the day in front puts the newest first.
+  const pub = new Map(each<{ k: string; n: number; v: number | null; last: number; pic: string | null }>(c, ids, (l) => `SELECT videoId k, count(*) n, sum(views) v, max(at) last, substr(max(printf('%015d', at) || thumb), 16) pic FROM published WHERE videoId IN (${l}) AND goneAt IS NULL GROUP BY videoId`).map((r) => [r.k, r]));
   const posts = new Map<string, { id: string; state: T.Post["state"]; at: number | null }>();
   for (const p of each<{ id: string; videoId: string; state: T.Post["state"]; at: number | null }>(c, ids, (l) => `SELECT id, videoId, state, at FROM posts WHERE videoId IN (${l}) AND state<>'cancelled' ORDER BY coalesce(at, 0)`)) {
     const was = posts.get(p.videoId), live = (s: string) => s === "draft" || s === "approved" || s === "sending" || s === "failed" || s === "part";
@@ -49,7 +50,7 @@ export function facts(c: Ctx, vs: T.Video[]): Kept[] {
   return vs.map((v) => {
     const l = v.latestVersionId ? vers.get(v.latestVersionId) : null, a = v.approvedVersionId ? vers.get(v.approvedVersionId) : null, p = posts.get(v.id), out = pub.get(v.id);
     return {
-      ...v, pic: ready(pics.get(v.coverId ?? "")) ?? ready(picOf(l, pics)), said: said.get(v.id) ?? null,
+      ...v, pic: ready(pics.get(v.coverId ?? "")) ?? ready(picOf(l, pics)), thumb: out?.pic ?? null, said: said.get(v.id) ?? null,
       latest: l ? { id: l.id, n: l.n, at: l.at, by: l.by, approved: !!l.approvedAt, seconds: l.seconds } : null, approved: a ? { id: a.id, n: a.n } : null,
       versions: nVer.get(v.id) ?? 0, openNotes: open.get(v.id) ?? 0, hasScript: (script.get(v.id) ?? 0) > 0, examples: ex.get(v.id) ?? 0,
       nextPostAt: p?.at ?? null, postState: p?.state ?? null, postId: p?.id ?? null, views: out?.v ?? null, out: out?.n ?? 0, outAt: out?.last ?? null,
@@ -63,7 +64,7 @@ const SHOWN: [table: string, video: string, shows?: string[]][] = [
   ["notes", "SELECT ROW.videoId", ["ROW.videoId", "ROW.doneAt IS NULL", "ROW.parentId IS NULL"]],
   ["docs", "SELECT ROW.videoId", ["ROW.videoId", "ROW.kind", "ROW.archivedAt IS NULL", "length(trim(ROW.body))>0"]],
   ["posts", "SELECT ROW.videoId", ["ROW.videoId", "ROW.state", "ROW.at"]],
-  ["published", "SELECT ROW.videoId", ["ROW.videoId", "ROW.views", "ROW.at", "ROW.goneAt IS NULL"]],
+  ["published", "SELECT ROW.videoId", ["ROW.videoId", "ROW.views", "ROW.at", "ROW.thumb", "ROW.goneAt IS NULL"]],
   ["events", `SELECT ROW.videoId WHERE ROW.kind IN ${DOING}`, ["ROW.videoId", "ROW.kind", "ROW.data", "ROW.by", "ROW.via", "ROW.label", "ROW.at"]],
   ["files", "SELECT json_extract(ROW.what,'$.videoId') UNION SELECT videoId FROM versions WHERE id=json_extract(ROW.what,'$.versionId')", ["ROW.key", "ROW.kind", "ROW.state='ready'"]],
 ];
@@ -111,12 +112,14 @@ function kept(c: Ctx, ids?: string[]): Map<string, Kept> {
 }
 
 /** Puts what depends on the hour on a card. */
-export const show = (c: Ctx, { pic, said, ...v }: Kept): T.VideoCard => ({ ...v, poster: pic ? c.out.link({ key: pic }) : null, working: said && c.now - said.at < DAY ? said : null });
+export const show = (c: Ctx, { pic, thumb, said, ...v }: Kept): T.VideoCard => ({ ...v, poster: pic ? c.out.link({ key: pic }) : thumb, working: said && c.now - said.at < DAY ? said : null });
 /** The cards of these videos, in the same order. */
 export function videoCards(c: Ctx, vs: Pick<T.Video, "id">[]): T.VideoCard[] { if (!vs.length) return []; const m = kept(c, vs.map((v) => v.id)); return vs.flatMap((v) => { const k = m.get(v.id); return k ? [show(c, k)] : []; }); }
-/** What is on all of them, to count or to look up: without the links to the pictures. */
-export const allFacts = (c: Ctx): Kept[] => [...kept(c).values()];
-/** All cards, to pick from as often as you like: the last changed first. What came in at the very same moment (a whole list of videos at once) stands in the order of its numbers. */
-export function allCards(c: Ctx): (fits: (v: Kept) => boolean, most?: number) => T.VideoCard[] {
-  const l = allFacts(c).sort((x, y) => y.changedAt - x.changedAt || x.at - y.at || KINDS.indexOf(x.kind) - KINDS.indexOf(y.kind) || x.num - y.num); return (fits, most) => l.filter(fits).slice(0, most).map((v) => show(c, v));
+/**
+ * All cards, to pick from as often as you like: the last changed first. What came in at the very same moment (a whole list of videos at once) stands in the order of its numbers.
+ * `all` is what is on them, to count or to look up without making a link to every picture.
+ */
+export function allCards(c: Ctx) {
+  const all: readonly Kept[] = [...kept(c).values()].sort((x, y) => y.changedAt - x.changedAt || x.at - y.at || KINDS.indexOf(x.kind) - KINDS.indexOf(y.kind) || x.num - y.num);
+  return Object.assign((fits: (v: Kept) => boolean, most?: number): T.VideoCard[] => all.filter(fits).slice(0, most).map((v) => show(c, v)), { all });
 }

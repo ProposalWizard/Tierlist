@@ -53,20 +53,20 @@ function Keys() {
   return (
     <Answer of={q} lines={2}>{(keys) => keys.length === 0 ? <p className="dim">No keys yet.</p> : (
       <ul className={css.rows}>{keys.map((k) => { const mine = k.personId === person.id; return (
-        <li key={k.id}><span><b>{k.label}</b><small>{keyJob(k.job).name}{k.mayApprove && <>, <em>may pass on {mine ? "your" : `${k.person}'s`} yes</em></>}</small><small>Made by {mine ? "you" : k.person}, {k.usedAt ? `last used ${when.ago(k.usedAt)}` : "never used"}</small></span>
+        <li key={k.id}><span><b>{k.label}</b><small>{keyJob(k.job).name}{k.mayApprove && <>, <em>may pass on {keyJob(k.job).may?.includes("team") ? "everybody's" : mine ? "your" : `${k.person}'s`} yes</em></>}</small><small>Made by {mine ? "you" : k.person}, {k.usedAt ? `last used ${when.ago(k.usedAt)}` : "never used"}</small></span>
           <Button small onClick={() => void sure({ title: `Switch off "${k.label}"?`, text: "The key stops working at once, for good. You can make a new one any time.", yes: "Switch it off", danger: true }).then((y) => { if (y) void changeBook("keys.revoke", { id: k.id }, { says: `${k.label} is switched off` }); })}>Switch off</Button></li>); })}</ul>)}</Answer>
   );
 }
 
 const NAMES: Partial<Record<KeyJobId, string>> = { helper: "My Claude", social: "Grok in Slack", maker: "Creator bot", game: "Game dev bot", scout: "Scout bot", look: "New bot" };
 function MakeKey({ onClose, onMade }: { onClose: () => void; onMade: (m: Made) => void }) {
-  const space = useSpace(), [job, setJob] = useState<KeyJobId>("helper"), [label, setLabel] = useState(""), [yes, setYes] = useState(false), [why, setWhy] = useState<string | null>(null), [busy, setBusy] = useState(false), offer = keyJob(job).yes && space.canApprove;
+  const space = useSpace(), [job, setJob] = useState<KeyJobId>("helper"), [label, setLabel] = useState(""), [yes, setYes] = useState(false), [why, setWhy] = useState<string | null>(null), [busy, setBusy] = useState(false), offer = keyJob(job).yes && space.canApprove, team = !!keyJob(job).may?.includes("team");
   const go = async () => { if (!label.trim()) { setWhy("Give it a name, so you know which one it is."); return; } setBusy(true); const r = await changeBook("keys.create", { space: space.id, label: label.trim(), kind: job === "helper" ? "claude" : "bot", job, mayApprove: offer && yes }, { failed: setWhy }); setBusy(false); if (r) onMade({ label: label.trim(), job, secret: r.key }); };
   return (
     <Dialog title="Make a key" onClose={onClose} onSubmit={() => void go()} foot={<><Button onClick={onClose}>Cancel</Button><Button go submit busy={busy}>Make the key</Button></>}>
       <PickOne label="What is it for?" value={job} onValue={setJob} options={KEY_JOB_IDS.filter((j) => !keyJob(j).hidden).map((j) => ({ value: j, name: KEY_JOBS[j].name, beside: KEY_JOBS[j].who, says: KEY_JOBS[j].says }))} />
       <Field label="Its name" error={why}><Input value={label} onValue={(v) => { setLabel(v); setWhy(null); }} maxLength={60} placeholder={NAMES[job]} bad={!!why} /></Field>
-      {offer && <div><Check checked={yes} onChecked={setYes}>May pass on my yes to posts</Check><p className={css.under}>When you tell it yes, the post goes out as your yes. Anyone else who can write to it could do the same, so only tick this for a chat you alone use.</p></div>}
+      {offer && <div><Check checked={yes} onChecked={setYes}>{team ? "May pass on a yes to posts" : "May pass on my yes to posts"}</Check><p className={css.under}>{team ? "When somebody who may approve tells it yes, the post goes out as that person's yes. It goes by the name the chat app shows, so only tick this where nobody but the team can write to it." : "When you tell it yes, the post goes out as your yes. Anyone else who can write to it could do the same, so only tick this for a chat you alone use."}</p></div>}
     </Dialog>
   );
 }
