@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { kitsFor, type Kit } from "@/lib/star/kits";
+import { shortClub } from "@/lib/star/media/grammar";
 import ClubBadge from "./ClubBadge";
 import { Burst, PressButton, Shine } from "./ui";
 import { Screen, Dots } from "./ui/Screen";
@@ -88,6 +89,8 @@ const TIE_GAP_MS = 950;  // pause after a tie completes, before the next one sta
  * `mix-blend-mode: screen` (screen(black, x) = x — the black contributes
  * nothing, only the bright subject shows through) instead of needing a real
  * masking pipeline. `ConfettiOverlay`/`StadiumGlow` below are that trick.
+ * The trophy photo went on 25 Dec 2026 (its box showed, and it was not one of
+ * our own trophies): the bowl of balls (`Pot`, big) stands there now.
  */
 export default function CupDrawReveal({ competition, round, yourClub, onContinue }: Props) {
   const [started, setStarted] = useState(false);
@@ -168,19 +171,9 @@ export default function CupDrawReveal({ competition, round, yourClub, onContinue
                   }}
                 >
                   <ConfettiOverlay opacity={0.65} />
-                  <img
-                    src={TROPHY_SRC}
-                    alt=""
-                    aria-hidden
-                    className="relative h-32 w-auto"
-                    style={{
-                      mixBlendMode: "screen",
-                      filter: "drop-shadow(0 0 26px rgba(251,191,36,0.5)) drop-shadow(0 12px 16px rgba(0,0,0,0.5))",
-                    }}
-                  />
-                  <div className="relative -mt-1 text-3xl rotate-[-8deg]" style={{ filter: "drop-shadow(0 2px 6px rgba(0,0,0,0.5))" }}>
-                    🎟️
-                  </div>
+                  {/* The bowl itself, full of balls. A stock photo of a cup stood here, in a visible box
+                      and not one of our own trophies (Everything Left N2). */}
+                  <Pot left={Math.max(8, total * 2)} big />
                 </div>
 
                 <div className="text-sm font-bold text-white/80 text-center px-4">
@@ -249,7 +242,7 @@ export default function CupDrawReveal({ competition, round, yourClub, onContinue
                           }`}
                           style={isCurrent ? { animationDelay: "300ms" } : undefined}
                         >
-                          {tie.home}
+                          {shortClub(tie.home)}
                         </span>
                       </div>
 
@@ -264,7 +257,7 @@ export default function CupDrawReveal({ competition, round, yourClub, onContinue
                               }`}
                               style={isCurrent ? { animationDelay: "300ms" } : undefined}
                             >
-                              {tie.away}
+                              {shortClub(tie.away)}
                             </span>
                             <span className={isCurrent ? "kit-ball-drop" : ""}><TeamBadge club={tie.away} kit={kits.away} /></span>
                           </>
@@ -329,30 +322,38 @@ export default function CupDrawReveal({ competition, round, yourClub, onContinue
 }
 
 /** The pot the balls come out of: a glass bowl of little numbered balls that
- *  jiggle while the draw runs. CSS only; still for reduced motion. */
-function Pot({ left }: { left: number }) {
-  const n = Math.min(14, left);
+ *  jiggle while the draw runs. CSS only; still for reduced motion. `big` is
+ *  the bowl before the draw starts, large enough to read the numbers. */
+function Pot({ left, big = false }: { left: number; big?: boolean }) {
+  const n = Math.min(big ? 22 : 14, left);
+  // The big bowl's balls lie in rows, narrow at the bottom where the glass is.
+  const rows = [4, 6, 7, 5];
+  const seat = (i: number) => { let r = 0, k = i; while (r < rows.length - 1 && k >= rows[r]) k -= rows[r++]; const w = 13.2; return { left: 50 - (rows[r] * w) / 2 + k * w + (r % 2 ? 0.8 : -0.8), bottom: 4 + r * 17.5 + ((i * 53) % 5) }; };
   return (
-    <div className="relative mx-auto mb-1 h-16 w-40">
+    <div className={`relative mx-auto ${big ? "h-[150px] w-[236px]" : "mb-1 h-16 w-40"}`} data-draw-bowl={big ? "big" : "small"}>
       <div
-        className="absolute inset-x-0 bottom-0 h-14 overflow-hidden rounded-b-[48%] rounded-t-lg"
+        className={`absolute inset-x-0 bottom-0 overflow-hidden rounded-t-lg ${big ? "h-[140px] rounded-b-[46%]" : "h-14 rounded-b-[48%]"}`}
         style={{ background: "radial-gradient(120% 90% at 50% 10%, rgba(255,255,255,.14), rgba(147,197,253,.05) 60%, rgba(0,0,0,.25))", boxShadow: "inset 0 0 0 1.5px rgba(191,219,254,.35), inset 0 -8px 16px rgba(0,0,0,.35), 0 8px 18px -8px rgba(0,0,0,.8)" }}
       >
         {Array.from({ length: n }, (_, i) => (
           <span
             key={i}
-            className="kit-pot-jiggle absolute block h-4 w-4 rounded-full"
+            className={`kit-pot-jiggle absolute grid place-items-center rounded-full font-black tabular-nums text-slate-800 ${big ? "h-[30px] w-[30px] text-[12px]" : "h-4 w-4"}`}
             style={{
-              left: `${10 + ((i * 37) % 76)}%`,
-              bottom: `${6 + ((i * 53) % 34)}%`,
-              background: "radial-gradient(circle at 35% 30%, #ffffff, #cbd5e1 55%, #64748b)",
+              left: `${big ? seat(i).left : 10 + ((i * 37) % 76)}%`,
+              bottom: `${big ? seat(i).bottom : 6 + ((i * 53) % 34)}%`,
+              background: "radial-gradient(circle at 35% 30%, #ffffff, #e2e8f0 50%, #94a3b8 82%, #64748b)",
               boxShadow: "0 1px 2px rgba(0,0,0,.5)",
               animationDelay: `${(i % 5) * 90}ms`,
+              animationDuration: big ? "2400ms" : undefined, // lying in the bowl, not being stirred yet
             }}
-          />
+          >
+            {big ? ((i * (n % 7 ? 7 : 5)) % n) + 1 : null}
+          </span>
         ))}
+        {big && <span className="absolute left-[9%] top-[10%] h-[62%] w-[7%] rotate-[9deg] rounded-full bg-gradient-to-b from-white/45 to-white/0" />}
       </div>
-      <div className="absolute inset-x-3 top-0 h-2 rounded-full bg-gradient-to-b from-sky-200/40 to-sky-300/10" />
+      <div className={`absolute top-0 rounded-full bg-gradient-to-b from-sky-200/40 to-sky-300/10 ${big ? "inset-x-0 h-4 ring-1 ring-sky-100/40" : "inset-x-3 h-2"}`} />
     </div>
   );
 }
@@ -367,7 +368,6 @@ function TeamBadge({ club, kit }: { club: string; kit: Kit }) {
   return <ClubBadge club={club} kit={kit} size={26} />;
 }
 
-const TROPHY_SRC = "/star/cup-draw/trophy.webp";
 const CONFETTI_SRC = "/star/cup-draw/confetti.webp";
 const STADIUM_SRC = "/star/cup-draw/stadium-lights.webp";
 
