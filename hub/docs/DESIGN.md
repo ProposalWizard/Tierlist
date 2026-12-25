@@ -23,9 +23,11 @@ file store). Nothing here touches the game, its database or its site.
 |---|---|
 | `shared/` | Pure code used by the server and the screens: lists, times, word limits, checks, results maths, rulebooks |
 | `worker/core/` | The rules. Pure and **synchronous** over a tiny `Db` interface, so it runs in tests with Node's SQLite |
-| `worker/directory.ts` | One object for everyone: people, sign-ins, invites, profiles, who is in which, keys, Claude connections |
+| `worker/index.ts` | The front door: who is asking, then on to the right part. All addresses are listed there |
+| `worker/directory.ts`, `core/book.ts` | One object for everyone: people, sign-ins, invites, profiles, who is in which, keys, Claude connections |
 | `worker/space.ts` | One object per profile: its whole database, live updates, the clock that posts and reads numbers |
-| `worker/engine/` | The async part: jobs, posting step by step, reading numbers, link previews |
+| `worker/engine/` | The async part: jobs, posting step by step, reading numbers, link previews, messages out, the nightly copy |
+| `worker/connect/` | Joining accounts through each platform's own sign-in page, and messages platforms send us |
 | `worker/connector/` | The connector for Claude chats and bots (MCP) and its sign-in |
 | `web/` | The site (React). `kit/` is the shared look, `lib/` the client, `screens/<area>/` one folder per area |
 | `extension/`, `cli/` | The browser button and the command line file |
@@ -43,17 +45,12 @@ file store). Nothing here touches the game, its database or its site.
 - Throw `oops('bad' | 'no' | 'gone' | 'clash', 'Plain sentence.')`. The sentence is shown to the person as it is.
 - Rows are camelCase in SQL and in code. Times are milliseconds since 1970 (`at`, `madeAt`). Days are `YYYY-MM-DD` in the
   profile's own time zone (`Europe/London`).
-- Schema changes: add a new entry at the END of `MIGRATIONS` in `worker/core/schema.ts`. Never edit an old one.
+- Schema changes: once the site is live, add a new entry at the END of `MIGRATIONS` in `worker/core/schema.ts` and never edit
+  an old one. (Not live yet: change the first one and start with `--fresh`.)
 
-## Screen rules
+## Screens
 
-- Only use the shared pieces in `web/src/kit` for buttons, fields, dialogs, pickers. Read `kit/index.ts` first.
-- `useQ('videos.list', args)` reads and stays live. `useAct('video.update')` changes. Never call `fetch` yourself.
-- Tap targets 44px, text at least 14px, contrast at least 4.5:1, works at 390px and 1440px, light and dark.
-- One filled button per screen part (the main action). No floating pills, no capitals-with-spacing labels.
-- Screens open at once: no entrance animation. A list you pick from is A to Z.
-- An empty screen says one useful line and offers the next step.
-- Every icon-only button has a label (`title` and `aria-label`).
+How to build one, the shared pieces and the look are in `BUILDING.md`.
 
 ## Media
 
@@ -65,3 +62,20 @@ link that runs out (`/m/...?e=&s=`). Uploads go in parts through `/u/<ticket>`; 
 `posts` (one per go) has `targets` (one per account). States: post `draft → approved → sending → done | part | failed`,
 or `cancelled`. Target `waiting → preparing → ready → sending → checking → done | failed`, or `hand` (a person posts it).
 The engine saves what it is about to do BEFORE it does it, so a crash can never post twice.
+
+The yes covers one version, one time, one set of accounts, one set of words. A change by someone who may approve, on the site,
+keeps it. A change by anyone or anything else sends the post back to "Needs a yes". More than 3 hours late: it stops and asks.
+
+## Who may do what
+
+| | Look | Notes | Work | Say yes | Run it |
+|---|---|---|---|---|---|
+| Runs it (owner) | yes | yes | yes | yes, if ticked | yes |
+| Works on it (member) | yes | yes | yes | if ticked | no |
+| Can look (viewer) | yes | yes | no | no | no |
+| A Claude, bot or browser button | as its person, never more than "works on it" | | | only if its key says "may pass on my yes", with the person's words | never |
+
+## Secrets
+
+`HUB_SECRET` is the one master secret, kept by Cloudflare. Logins are sealed for one account in one profile, app keys for one
+name, media links and tickets are signed. Nothing that leaves the server contains a login, and no log line may.

@@ -173,6 +173,8 @@ console.log("The one lock (test run only: Harry, ADM-Q110 B)");
   const fs = await import("node:fs");
   const own = new Set(["/star-dev", "/admin/site-content", "/admin/patch-notes"]); // open game; Site content and patch notes check inside the page
   const gated = (url: string) => {
+    const page = `app${url}/page.tsx`; // the lock may sit in the page itself (Gaffers: it needs the room code)
+    if (fs.existsSync(page) && /return <DevGate url="/.test(fs.readFileSync(page, "utf8"))) return true;
     for (let u = url; u.length > 1; u = u.slice(0, u.lastIndexOf("/")) || "/") {
       const f = `app${u}/layout.tsx`;
       if (fs.existsSync(f) && fs.readFileSync(f, "utf8").includes("DevGate")) return true;

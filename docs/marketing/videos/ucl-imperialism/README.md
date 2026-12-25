@@ -30,4 +30,12 @@ Read by eye on 25 Dec: all 36 line-ups are in sensible positions and nobody is w
    Nélson Cabral Semedo = Nélson Semedo, Rômulo José Cardoso = Rômulo, all the "R. Calafiori" style names, and every double space.
    Rename in squads.json, likeness.json, managers.json and positions-patch.json together.
 4. No joke, fact or thumbnail about a man with a conviction or an open criminal case. He can be in his squad; he is not the story.
-
+5. **Pace, from the 224k Russian one** (`docs/marketing/research/ref-breakdowns/D1.md`). The Premier League film gets these first, so copy them from it:
+   a few long games picked by rule and the rest about 8 s · result and steal on one card · the rules shown as the first real spin, football by 0:20 ·
+   a row of badges for a man who keeps being stolen · the final as the longest game. The code is shared, so it is one line:
+   `usePlan({ late: true, uneven: true, facts })`, once the Premier League film looks right on screen. Tried on two practice wars, nothing saved: 23:53 and
+   21:37 long, 7 s between games, 100 s of football in the final.
+   - **Two true facts for each of the 36 clubs** (`data/facts.json`), said over the football. The slowest job, so it starts first.
+   - **The rules are the first real spin.** His football starts at 0:19, ours at 0:37, and still 0:34 after the switch.
+   - **Our own 3D man in the new shirt for 1.5 s** when a big name is stolen. He does this about 23 times.
+6. **All 36 are really in.** Sabah and Slovan are not in FC 27, so he swapped them for two other clubs. We didn't: say it in the first minute.

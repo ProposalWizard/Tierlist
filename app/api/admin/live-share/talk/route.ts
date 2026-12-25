@@ -1,10 +1,15 @@
 /**
  * /api/admin/live-share/talk — "Talk back" on a live share (lib/liveTalk.ts).
  *
- *   GET          is it switched on, and this month's spend
+ *   GET          is it switched on, this month's spend, and a pass
+ *                (lib/livePass.ts). A share asks about once a minute, which
+ *                also keeps this route awake, so no answer waits for it to
+ *                start up.
  *   POST (form)  question, name, at, windowMs, lines (JSON), times (JSON),
- *                picture × 1–4. Answers with plain text as it is written, so
- *                the browser can start talking after the first sentence.
+ *                strip (JSON), page, jobs, picture × 1–4. Answers with plain
+ *                text as it is written, so the browser can start talking after
+ *                the first sentence. A last line "JOB: …" is a change for the
+ *                build chat (lib/liveTalk.ts splitJob).
  *
  * Admins only. The AI gets no tools: it can only write words back. The key is
  * the Team room's ANTHROPIC_API_KEY (Vercel only). Nothing sent here is kept
@@ -17,8 +22,9 @@ import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { isAdmin } from "@/lib/admin";
 import { offlineDevPlayEnabled } from "@/lib/star/devMode";
-import { cleanLines } from "@/lib/liveShare";
-import { TALK, TALK_SYSTEM, talkText } from "@/lib/liveTalk";
+import { cleanLines, cleanPage } from "@/lib/liveShare";
+import { PASS_HEADER, PASS_MS, makePass, readPass } from "@/lib/livePass";
+import { TALK, TALK_SYSTEM, talkText, type TalkAsk } from "@/lib/liveTalk";
 import { CLAUDE_BOT, costUsd, gbp, monthOf, pounds } from "@/lib/teamRoom/claudeBot";
 import { keyFor } from "@/lib/teamRoom/claudeClient";
 
@@ -42,6 +48,8 @@ async function denied(): Promise<NextResponse | null> {
 
 type Total = { month: string; usd: number; replies: number };
 let local: Total | null = null; // a local dev copy with no storage key counts in memory
+/** The newest total this running copy knows, on top of what the pass says. */
+let known: Total | null = null;
 
 const db = (): SupabaseClient | null => (process.env.SUPABASE_SERVICE_ROLE_KEY ? createServiceClient() : null);
 
@@ -61,6 +69,7 @@ async function readTotal(): Promise<Total> {
 async function addToTotal(usd: number): Promise<void> {
   const t = await readTotal();
   const next = { month: t.month, usd: Math.round((t.usd + usd) * 1e6) / 1e6, replies: t.replies + 1 };
+  known = next;
   const sb = db();
   if (!sb) { local = next; return; }
   const { data, error } = await sb.from("team_bot_posts").insert({
@@ -75,11 +84,15 @@ export async function GET() {
   if (no) return no;
   const on = !!keyFor("claude").key;
   const t = await readTotal().catch(() => null);
-  return NextResponse.json({ on, spent: t ? `${pounds(gbp(t.usd))} of ${pounds(TALK.capGbp)} this month` : null });
+  return NextResponse.json({
+    on, spent: t ? `${pounds(gbp(t.usd))} of ${pounds(TALK.capGbp)} this month` : null,
+    pass: makePass(monthOf(Date.now()), t ? t.usd : null), passMs: PASS_MS,
+  }, { headers: { "cache-control": "no-store" } });
 }
 
 export async function POST(req: NextRequest) {
-  const no = await denied();
+  const pass = readPass(req.headers.get(PASS_HEADER));
+  const no = pass ? null : await denied();
   if (no) return no;
   const { key } = keyFor("claude");
   if (!key) return bad("Talk back is not switched on: ANTHROPIC_API_KEY is not set in Vercel.", 503);
@@ -96,14 +109,25 @@ export async function POST(req: NextRequest) {
   const timesRaw = json("times");
   const times = (Array.isArray(timesRaw) ? timesRaw.map((x) => Math.max(0, Number(x) || 0)) : []).slice(-pictures.length);
 
-  // The cap is read before every call. If it can't be read, no call is made.
-  let total: Total;
-  try { total = await readTotal(); } catch { return bad("Couldn't check this month's limit, so I didn't ask. Try again.", 503); }
-  if (gbp(total.usd) >= TALK.capGbp) return bad(`This month's talk back limit is reached (${pounds(TALK.capGbp)}). It starts again on the 1st.`, 429);
+  // The limit is checked before every call: from the pass (at most four minutes old, plus what this copy
+  // has added since), or read now. If it can't be read, no call is made.
+  let usd = pass?.usd ?? null;
+  if (usd == null || pass?.month !== monthOf(Date.now())) {
+    try { usd = (await readTotal()).usd; } catch { return bad("Couldn't check this month's limit, so I didn't ask. Try again.", 503); }
+  }
+  if (known?.month === monthOf(Date.now())) usd = Math.max(usd, known.usd);
+  if (gbp(usd) >= TALK.capGbp) return bad(`This month's talk back limit is reached (${pounds(TALK.capGbp)}). It starts again on the 1st.`, 429);
 
   const images = await Promise.all(pictures.map(async (p) => ({
-    type: "image" as const, source: { type: "base64" as const, media_type: "image/jpeg" as const, data: Buffer.from(await p.arrayBuffer()).toString("base64") },
+    type: "image" as const, source: { type: "base64" as const, media_type: p.type === "image/webp" ? "image/webp" as const : "image/jpeg" as const, data: Buffer.from(await p.arrayBuffer()).toString("base64") },
   })));
+  const s = json("strip") as Partial<NonNullable<TalkAsk["strip"]>> | null;
+  const strip = s && typeof s === "object" && Number(s.count) > 1 && Number(s.index) >= 0 && Number(s.index) < pictures.length
+    ? { index: Math.floor(Number(s.index)), from: Math.max(0, Number(s.from) || 0), to: Math.max(0, Number(s.to) || 0), count: Math.min(64, Math.floor(Number(s.count))) } : null;
+  const text = talkText({
+    question, name, at, windowMs, lines: cleanLines(json("lines")), pictureTimes: times, strip,
+    page: cleanPage(String(form.get("page") ?? "")), jobs: String(form.get("jobs") ?? "").slice(0, 1500),
+  });
   const client = new Anthropic({ apiKey: key, timeout: TALK.timeoutMs, maxRetries: 1 });
   const stream = client.messages.stream({
     model: TALK.model,
@@ -112,7 +136,7 @@ export async function POST(req: NextRequest) {
     thinking: { type: "disabled" },
     output_config: { effort: "low" },
     system: TALK_SYSTEM,
-    messages: [{ role: "user", content: [...images, { type: "text", text: talkText({ question, name, at, windowMs, lines: cleanLines(json("lines")), pictureTimes: times }) }] }],
+    messages: [{ role: "user", content: [...images, { type: "text", text }] }],
   }, { signal: req.signal });
 
   const enc = new TextEncoder();

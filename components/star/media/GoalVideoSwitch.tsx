@@ -15,7 +15,8 @@ export function useLeoNow(f: LeoFeature): boolean {
   // Read at once on the phone (these screens only exist after the career has
   // loaded, so there is no server render to match): the old player never
   // starts work for a moment before the new one takes over.
-  const [on, setOn] = useState(() => (typeof window !== "undefined" ? leoUpdateOn(f) : false));
+  // (On a server leoUpdateOn is true for a live part only.)
+  const [on, setOn] = useState(() => leoUpdateOn(f));
   useEffect(() => {
     const sync = () => setOn(leoUpdateOn(f));
     sync();

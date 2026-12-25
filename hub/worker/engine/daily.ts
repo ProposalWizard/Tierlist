@@ -17,6 +17,7 @@ export const daily: Handler = async (e, j) => {
   // Keep a month of days, then the first of each month.
   const old = await e.bucket.list({ prefix: `backups/${e.space.id}/`, limit: 200 }); for (const o of old.objects) { const d = /(\d{4}-\d{2}-\d{2})\.json/.exec(o.key)?.[1]; if (d && d < addDays(day, -31) && !d.endsWith("-01")) await e.bucket.delete(o.key); }
   for (const f of e.t.files.where("state='uploading' AND at<?", e.now - 3 * DAY)) { await e.bucket.delete(f.key); e.t.files.remove(f.id); }
+  e.db.run("DELETE FROM secrets WHERE substr(name,1,5)='join:' AND endsAt<?", e.now);
   e.db.run("DELETE FROM jobs WHERE runAt<? AND kind IN ('hook.send','push.send')", e.now - 2 * DAY); e.db.run("DELETE FROM docRevs WHERE at<? AND id NOT IN (SELECT id FROM docRevs r WHERE r.docId=docRevs.docId ORDER BY rev DESC LIMIT 20)", e.now - 120 * DAY); return { again: next(e, "03:40") };
 };
 /** Everything in the profile except logins and the job list. */

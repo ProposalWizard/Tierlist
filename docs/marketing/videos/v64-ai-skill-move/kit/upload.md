@@ -52,17 +52,6 @@ new skill move, ai invents skill move, ai invented football moves, new football 
 If you've seen this move before, post the video. Mikey gave the name [X] out of 10.
 ```
 
-## The short (cut from it, 30-40 s, 9:16)
+## The short
 
-The first AI go on Mikey, "What do you think that was?", his answer, the reveal, the two numbers.
-
-```
-TITLE
-AI Invented This Skill Move. He Had No Idea. #Shorts
-
-DESCRIPTION
-Claude invented the move. Mikey had to defend it without being told. Full video on the channel.
-
-#SkillMove #AI #Football #Shorts
-```
-Set the short's related video to the long one.
+"He doesn't know": shots, title and caption are in `../short.md`. It stops before the reveal. Set its Related video to the long one.

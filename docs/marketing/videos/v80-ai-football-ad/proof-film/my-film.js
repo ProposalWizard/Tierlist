@@ -96,7 +96,6 @@ window.FILM = {
     }
     for (const s of [shots[1], shots[2], shots[3], shots[4]]) { const q = t - s.start; if (q >= 0 && q < 0.14) { g.fillStyle = `rgba(255,255,255,${0.75 * (1 - q / 0.14)})`; g.fillRect(0, 0, w, h); } }
     if (t < 0.7) { g.fillStyle = `rgba(0,0,0,${1 - t / 0.7})`; g.fillRect(0, 0, w, h); }
-    g.font = `700 ${h * 0.028}px ${FONT}`; g.textAlign = "left"; g.textBaseline = "top"; g.fillStyle = "rgba(0,0,0,.65)"; g.fillRect(0, 0, w * 0.335, h * 0.05); g.fillStyle = "#fff"; g.fillText("OUR EXAMPLE OF THE KIT. NOT AN ENTRY.", h * 0.012, h * 0.012);
     const e = t - shots[12].start; if (e < 0) return;
     const dark = g.createLinearGradient(0, h * 0.3, 0, h * 0.72), a = smooth(0, 0.35, e); dark.addColorStop(0, `rgba(6,8,18,${0.93 * a})`); dark.addColorStop(1, "rgba(6,8,18,0)"); g.fillStyle = dark; g.fillRect(0, 0, w, h);
     g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff";
@@ -121,5 +120,11 @@ window.FILM = {
     v.gain.setValueAtTime(0, 0); v.gain.linearRampToValueAtTime(0.9, 0.8); v.gain.setValueAtTime(0.9, TURN); v.gain.linearRampToValueAtTime(0.45, TURN + 1.2); v.gain.setValueAtTime(0.45, 28); v.gain.linearRampToValueAtTime(0, 30);
     s.connect(f).connect(v).connect(out); s.start(0); s.stop(30);
   },
+};
+// the label goes on last, so nothing in the film can cover it
+const picture = window.FILM.overlay;
+window.FILM.overlay = (g, t, w, h) => {
+  g.save(); picture(g, t, w, h); g.restore();
+  g.font = `700 ${h * 0.028}px ${FONT}`; g.textAlign = "left"; g.textBaseline = "top"; g.fillStyle = "rgba(0,0,0,.65)"; g.fillRect(0, 0, w * 0.335, h * 0.05); g.fillStyle = "#fff"; g.fillText("OUR EXAMPLE OF THE KIT. NOT AN ENTRY.", h * 0.012, h * 0.012);
 };
 })();

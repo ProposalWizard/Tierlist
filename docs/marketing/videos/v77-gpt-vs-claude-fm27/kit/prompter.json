@@ -90,6 +90,12 @@
   "t": "That's an hour. Let's see what we've got."
  },
  {
+  "k": "Z1",
+  "c": "F06 · ROUND 1 FIRST PLAY (OBS)",
+  "q": "In EACH game: say whose game it is, start the next match, then hands off for 10 seconds at normal speed. This line only tells the cutter where to look. It is not in the video.",
+  "t": "Same shot. Round one."
+ },
+ {
   "k": "E2",
   "c": "F06 · ROUND 1 FIRST PLAY (OBS)",
   "q": "After playing both. Say it honestly. We come back to this line at the end.",
@@ -108,10 +114,22 @@
   "t": "Okay, [AI] actually got worse."
  },
  {
+  "k": "Z2",
+  "c": "F08 · ROUND 3 (OBS)",
+  "q": "In EACH game: say whose game it is, start the next match, then hands off for 10 seconds at normal speed. This line only tells the cutter where to look. It is not in the video.",
+  "t": "Same shot. Round two."
+ },
+ {
   "k": "N4",
   "c": "F08 · ROUND 3 (OBS)",
   "q": "Paste the round 3 message in both. Send CLAUDE first. Timer = 30:00.",
   "t": "Last round, and they both get the same message. Make me want to play one more game."
+ },
+ {
+  "k": "Z3",
+  "c": "F09 · THE LADDER (OBS + webcam)",
+  "q": "In EACH game: say whose game it is, start the next match, then hands off for 10 seconds at normal speed. This line only tells the cutter where to look. It is not in the video.",
+  "t": "Same shot. Round three."
  },
  {
   "k": "L0",
@@ -232,5 +250,17 @@
   "c": "F12 · THE END (DJI)",
   "q": "Last words of the video (RUL-KIB-005).",
   "t": "Follow for more."
+ },
+ {
+  "k": "SH1",
+  "c": "THE SHORT (voice-over, any time)",
+  "q": "For the 30-second short. Over both title screens.",
+  "t": "One of these was made by Claude and the other one by ChatGPT, and they had two hours each."
+ },
+ {
+  "k": "SH2",
+  "c": "THE SHORT (voice-over, any time)",
+  "q": "For the 30-second short. It stops just before the second game answers your £1 bid.",
+  "t": "What it said back is in the full video."
  }
 ]

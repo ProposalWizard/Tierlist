@@ -48,7 +48,7 @@ Before the vote we show five things that anyone can check:
 | Check | How it is measured, the same for both |
 |---|---|
 | The first time you see his face | First moment his face is turned to us and is at least 1/20 of the picture high |
-| The drop | The biggest jump in sound that lands on a cut |
+| The drop | The biggest jump in sound that lands on a big change in the picture (a cut or a flash) |
 | How long a shot lasts | The middle one of all its shots |
 | Does he come back at the end? | Is he in the picture in the last 5 seconds |
 | The last line | Its own words |
