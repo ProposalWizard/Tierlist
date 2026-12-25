@@ -41,8 +41,8 @@ CREATE TABLE videoSwipes (videoId TEXT NOT NULL, swipeId TEXT NOT NULL, at INTEG
 CREATE INDEX videoSwipes_swipe ON videoSwipes (swipeId);
 
 /* page: which picture of a static the note is on, counted from 0 */
-CREATE TABLE notes (id TEXT PRIMARY KEY, videoId TEXT NOT NULL, versionId TEXT NOT NULL, atS REAL, toS REAL, x REAL, y REAL, drawing TEXT, text TEXT NOT NULL, by TEXT NOT NULL, via TEXT NOT NULL, label TEXT,
-  at INTEGER NOT NULL, doneBy TEXT, doneAt INTEGER, parentId TEXT, page INTEGER);
+CREATE TABLE notes (id TEXT PRIMARY KEY, videoId TEXT NOT NULL, versionId TEXT NOT NULL, page INTEGER, atS REAL, toS REAL, x REAL, y REAL, drawing TEXT, text TEXT NOT NULL, by TEXT NOT NULL, via TEXT NOT NULL, label TEXT,
+  at INTEGER NOT NULL, doneBy TEXT, doneAt INTEGER, parentId TEXT);
 CREATE INDEX notes_video ON notes (videoId);
 
 CREATE TABLE groups (id TEXT PRIMARY KEY, name TEXT NOT NULL, sort INTEGER NOT NULL, at INTEGER NOT NULL);
