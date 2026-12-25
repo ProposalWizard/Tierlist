@@ -10,8 +10,8 @@ import css from "./results.module.css";
 export function useSame<A extends unknown[], R>(fn: (...a: A) => R): (...a: A) => R { const now = useRef(fn); useLayoutEffect(() => { now.current = fn; }); return useCallback((...a: A) => now.current(...a), []); }
 export function useNarrow(most = 860) { const q = `(max-width: ${most}px)`, tell = useCallback((f: () => void) => { const m = matchMedia(q); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, [q]); return useSyncExternalStore(tell, () => matchMedia(q).matches); }
 
-/** The colour of a result: green above normal, amber below, grey in between. The number always stands beside it, so colour is never the only sign. */
-export const heat = (t: number | null | undefined) => (t == null ? css.none : t >= 1.9 ? css.u3 : t >= 1.4 ? css.u2 : t > 1.1 ? css.u1 : t >= 0.9 ? css.u0 : t > 0.7 ? css.d1 : t > 0.5 ? css.d2 : css.d3);
+/** The colour of a result: green above normal, amber below, grey in between, by the number as it is shown. The number always stands beside it, so colour is never the only sign. */
+export const heat = (x: number | null | undefined) => { if (x == null) return css.none; const t = +x.toFixed(1); return t >= 1.9 ? css.u3 : t >= 1.4 ? css.u2 : t >= 1.2 ? css.u1 : t >= 0.9 ? css.u0 : t >= 0.8 ? css.d1 : t >= 0.6 ? css.d2 : css.d3; };
 /** "1.7x" on its colour, or a dash with the reason. Point at the one of a post to see what it is made of. */
 export function Times({ of: s, kind, big }: { of: Score | Pick<Score, "times" | "why"> | null | undefined; kind?: Kind; big?: boolean }) {
   const t = s?.times, says = s && "against" in s ? scoreSays(s, kind) : s?.why || undefined; return <span className={cx(css.times, big && css.big, heat(t))} title={says}>{timesShort(t)}{t == null && <span className="sr">: {says ?? "too early to say"}</span>}</span>;
