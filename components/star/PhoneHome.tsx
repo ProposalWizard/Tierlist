@@ -88,8 +88,10 @@ const APP_STORE_ICON: App = { id: "appstore", label: "App Store", icon: "🅰️
 const short = (club: string) => CLUB_SHORT_NAMES[club] ?? club.replace(/\s+(FC|AFC)$/i, "");
 const appOf = (id: AppId | NativeApp | "relations") => (id === "appstore" ? APP_STORE_ICON : id === "scout" ? SCOUT_APP : APPS.find((a) => a.id === (id === "relationships" ? "relations" : id))!);
 
-export default function PhoneHome({ career, onToggleLike, onVote, onLeave, onClose, installed, onInstall, isNew, onOpened, hallChase, relations, relationsIntro, fill = false, onPhoneHome, onApp, apps }: {
+export default function PhoneHome({ career, onToggleLike, onVote, onLeave, onClose, installed, onInstall, isNew, onOpened, hallChase, relations, relationsIntro, fill = false, onPhoneHome, onApp, apps, startApp }: {
   career: CareerState;
+  /** Open on this app (Back from a screen it opened). Absent: the home screen. */
+  startApp?: string | null;
   /** Every app works INSIDE the phone (the 3D phone, Harry 27 Nov 2026: "each app has to work natively
    *  inside the phone"): Sponsors, Shop, Store, Casino, Owner, Garden, Your house and Settings open on
    *  the glass (PhoneApps.tsx), with the page's own handlers; a screen too big for the phone has an
@@ -127,7 +129,7 @@ export default function PhoneHome({ career, onToggleLike, onVote, onLeave, onClo
   onOpened?: (id: string) => void;
 }) {
   const theme = useClubTheme(career);
-  const [app, setApp] = useState<AppId | NativeApp | null>(null);
+  const [app, setApp] = useState<AppId | NativeApp | null>(startApp === "relationships" && relations ? "relationships" : null);
   const screenRef = useRef<HTMLDivElement>(null);
   // the status bar shows the game time (the career clock, lib/star/life/clock.ts; Harry, 27 Nov 2026).
   // Menus stop the clock: the phone shows the time it was when you picked it up.

@@ -16,7 +16,15 @@ check(b.rest.length === 0, "the stack is empty after going back");
 
 // Owner → Reputation is inside Ownership: Back from Reputation's own screen is
 // Ownership's job; Back from Ownership still knows the Phone.
-check(backFrom(s, "reputation").spot?.phase === "media", "Ownership's inner screens share its way out");
+check(backFrom(s, "rule-book").spot?.phase === "media", "Ownership's inner screens share its way out");
+
+// Reputation goes back to whichever screen opened it (K9).
+b = backFrom(openFrom(s, { phase: "ownership", nav: "media" }, "reputation"), "reputation");
+check(b.spot?.phase === "ownership", "Ownership → Reputation → Back should land on Ownership");
+check(backFrom(b.rest, "ownership").spot?.phase === "media", "and Ownership still knows the Phone");
+b = backFrom(openFrom([], { ...PHONE, phoneApp: "relationships" }, "reputation"), "reputation");
+check(b.spot?.phoneApp === "relationships", "Relationships → Reputation → Back should land on Relationships");
+check(backFrom([], "reputation").spot === null, "Reputation from Home goes back Home");
 
 // Phone → Shop → Store (the rail) → Back = Shop → Back = Phone.
 s = openFrom([], PHONE, "shop-kib");

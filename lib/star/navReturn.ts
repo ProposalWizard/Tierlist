@@ -22,6 +22,8 @@ export interface NavSpot {
   homePage?: 0 | 1 | 2;
   /** Training or Relations, on the "skills" phase. */
   trainingTab?: "training" | "life";
+  /** The app open inside the Phone (PhoneHome.tsx), so Back opens the Phone on it. */
+  phoneApp?: string;
   /** The Shop's shelf and the item on show (MenuShop.tsx), so Back opens it there. */
   shop?: { cat: string; id: string; level: number };
 }
@@ -38,7 +40,8 @@ const FAMILIES: StarPhase[][] = [
   ["shop-kib", "shop-boots", "shop-lifestyle"],
   ["casino-menu", "casino-3d"],
   ["sponsors", "sponsor-negotiation"],
-  ["ownership", "reputation", "rule-book", "investments"],
+  // Reputation is not in here: it opens from Relationships and Home too, so it keeps its own way back (K9).
+  ["ownership", "rule-book", "investments"],
   ["settings", "face-editor", "fake-face-editor"],
 ];
 

@@ -519,6 +519,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // New look: the Shop page has no front page any more (Harry, 9 Oct 2026: the
   // framed-card grid was "horrendous"). Every way into the shop opens the
   // Showroom, on the category you were last on (Cans first time).
+  /** The app the phone opens on when Back returns to it from a screen that app opened (Relationships, K9). */
+  const [phoneStart, setPhoneStart] = useState<string | null>(null);
   const lastShowroom = useRef<"shop-kib" | "shop-boots" | "shop-lifestyle">("shop-kib");
   // v0.25 item 4: the foot you kick with, for the trial and training (they
   // mount the engine without the save). Looks only — lib/star/kickFoot.ts.
@@ -538,7 +540,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const navStack = useRef<NavEntry[]>([]);
   const phaseNow = useRef<StarPhase>("profile-setup");
   phaseNow.current = phase;
-  useEffect(() => { if (ROOT_PHASES.includes(phase)) navStack.current = []; }, [phase]);
+  useEffect(() => { if (ROOT_PHASES.includes(phase)) navStack.current = []; if (phase !== "media") setPhoneStart(null); }, [phase]);
   // The speed recorder (lib/star/perfRecorder.ts): team accounts and ?fps=1 phones only; it files each sample under this screen.
   useEffect(() => { startPerfRecorder(); }, []);
   useEffect(() => { perfScreen(phase, activeNav); }, [phase, activeNav]);
@@ -549,6 +551,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     setActiveNav((spot.nav ?? "home") as NavTab);
     // The Shop opens again on the shelf and the item you were looking at.
     if (spot.shop) { setMenuStart(spot.shop.cat === "cans" || spot.shop.cat === "boots" ? null : spot.shop.cat as StyleGroup); setShopFocus({ phase: spot.phase, id: spot.shop.id, level: spot.shop.level }); }
+    setPhoneStart(spot.phoneApp ?? null);
     setPhase(spot.phase);
   }, []);
   /** Open `to`, remembering `from` as its way back. */
@@ -1374,8 +1377,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     setPhase("dashboard");
   }, [career, goBackRemembered]);
 
-  // Reputation, the Rule Book, and Investments (see the "ownership" phase
-  // below) are only ever reached FROM the Ownership hub now — Reputation/
+  // The Rule Book and Investments (see the "ownership" phase below) are only
+  // ever reached FROM the Ownership hub now (Reputation also opens from
+  // Relationships and Home, so it remembers instead: lib/star/navReturn.ts).
   // Rule Book/Invest stopped being their own separate dashboard buttons when
   // Ownership consolidated them into one. Reported directly: their own back
   // button dropped all the way to the dashboard instead of returning to
@@ -5361,6 +5365,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     setPhase(ph);
   };
   const FROM_PHONE: NavSpot = { phase: "media", nav: "media" };
+  const FROM_PHONE_RELATIONS: NavSpot = { ...FROM_PHONE, phoneApp: "relationships" };
   // The phone: flat (as before), or on the glass of the 3D phone (`glass`, HousePhone.tsx).
   const phoneApp = (glass?: PhoneGlass) => (
     <PhoneHome
@@ -5369,7 +5374,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       onVote={handleVote}
       onLeave={(ph) => (ph === "relations" ? navTo("life") : openHub(ph, FROM_PHONE))}
       // Relationships open inside the phone, like Squad (Mikey's playtest, 24 Oct 2026).
-      relations={<RelationsPage career={career} onPlayRelationshipGame={handleOpenRelationshipGame} onRest={handleRest} onOpen={(ph) => openHub(ph, FROM_PHONE)} />}
+      relations={<RelationsPage career={career} onPlayRelationshipGame={handleOpenRelationshipGame} onRest={handleRest} onOpen={(ph) => openHub(ph, FROM_PHONE_RELATIONS)} />}
+      startApp={phoneStart}
       relationsIntro={career.unlocks && !hasSeen(career, "help-relations")
         ? <PointerTour forced={!!career.unlocks.story} key="phone-relations" steps={[{ target: "phone-relations", text: HELP_TOURS.relations[0].text }]} onDone={() => setCareer(c => (c ? markSeen(c, "help-relations") : c))} />
         : undefined}
@@ -5448,7 +5454,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       </>
     );
   }
-  if (phase === "reputation") return <ReputationScreen career={career} onBack={handleBackToOwnership} />;
+  // Back to where it was opened from: Relationships, Home or Ownership (K9).
+  if (phase === "reputation") return <ReputationScreen career={career} onBack={handleBackToDashboard} />;
 
   if (phase === "ownership") {
     return (
@@ -5456,7 +5463,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         career={career}
         hud={screenHud("investments")}
         onBack={handleBackToDashboard}
-        onReputation={() => setPhase("reputation")}
+        onReputation={() => openHub("reputation", { phase: "ownership", nav: activeNav })}
         onRuleBook={() => setPhase("rule-book")}
         onOpenMarket={() => { setInvestmentsEntry({ tab: "market" }); setPhase("investments"); }}
         onOpenBoardroom={club => { setInvestmentsEntry({ tab: "boardroom", club }); setPhase("investments"); }}
