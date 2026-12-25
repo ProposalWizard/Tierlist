@@ -48,6 +48,7 @@ import { matchPlayerStyle, matchPlayersStyleLook } from "./toon/matchLook";
 import { HOME_MATCH_BUILD, MATCH_LIGHT } from "./toon/shader";
 import { playerLookFor } from "../playerLook";
 import { activeFoot } from "../kickFoot";
+import { joyCam } from "../storyMode/match/joy";
 import { storyDraw, storyHeads, storyKit, storyMan, storyOn } from "../storyMode/match/people"; // story mode only: null in the real game
 import { TOON_PLAYER_HEADS, toonBodyFor, toonHeadFor, toonHairFor, toonSkinFor, toonYou, type ToonHead } from "./toon/bodies";
 import { addClips, clipInfo, ClipPlayer, loadAnims3d } from "../three3d/footballAnims";
@@ -2264,7 +2265,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           if (hb) { yb.p.root.updateMatrixWorld(true); hb.getWorldPosition(mssHead); head = [mssHead.x, mssHead.y, mssHead.z]; }
           else head = [yb.p.root.position.x, 1.7, yb.p.root.position.z];
         }
-        const cp = mssCeleb.update({ t: f.t, celebrating: !!f.celebrating, left: f.celebLeft, crowd: mssFlags().celebFinish, cam: [camera.position.x, camera.position.y, camera.position.z], head });
+        const cp = sDraw ? joyCam(camera.aspect) : mssCeleb.update({ t: f.t, celebrating: !!f.celebrating, left: f.celebLeft, crowd: mssFlags().celebFinish, cam: [camera.position.x, camera.position.y, camera.position.z], head });
         if (cp && cp.w > 0) {
           mssCamObj.position.set(cp.pos[0], cp.pos[1], cp.pos[2]);
           mssCamObj.up.set(0, 1, 0);
