@@ -265,6 +265,8 @@ import { formatMoneyPrecise, MONEY_SIGN } from "@/lib/star/money";
 const LegacyStarDevPage = lazyScreen(() => import("@/components/star/legacy/LegacyStarDevPage"));
 const GoalClipViewer = lazyScreen(() => import("@/components/star/GoalClipViewer"));
 const HallOfFame = lazyScreen(() => import("@/components/star/HallOfFame"));
+/** Story mode ("Half Each"): its own mode with its own save; opened from the main menu, it never touches a career. */
+const StoryMode = lazyScreen(() => import("@/components/star/storyMode/StoryMode"));
 const CareerOverview = lazyScreen(() => import("@/components/star/CareerOverview"));
 const SaveClashPrompt = lazyScreen(() => import("@/components/star/SaveClashPrompt"));
 const ScoutOffers = lazyScreen(() => import("@/components/star/ScoutOffers"));
@@ -841,6 +843,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   /** The Hall of Fame (HallOfFame.tsx): over whatever is underneath, the
    *  title or the end of a career. Back closes it. */
   const [hallOpen, setHallOpen] = useState(false);
+  const [storyOpen, setStoryOpen] = useState(false);
   /** How many careers are in it, for the title's button. */
   const [hallCount, setHallCount] = useState(0);
   /** The Hall's careers on this device: their bests are records every later
@@ -3918,6 +3921,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     return <HallOfFame account={scopeRef.current} onBack={() => setHallOpen(false)} />;
   }
 
+  if (titleOpen && storyOpen) return <StoryMode onExit={() => setStoryOpen(false)} />;
   if (titleOpen && globalSettings) {
     return (
       <GlobalSettingsScreen
@@ -3940,6 +3944,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onRestored={handleRestoredSave}
         accountScope={scopeRef.current}
         onSettings={() => setGlobalSettings(true)}
+        onStory={() => setStoryOpen(true)}
         onTutorial={handleTitleTutorial}
         onHallOfFame={() => setHallOpen(true)}
         hallCount={hallCount}
