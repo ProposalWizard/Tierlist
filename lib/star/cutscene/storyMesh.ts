@@ -296,7 +296,7 @@ export function speckle(g: CanvasRenderingContext2D, w: number, h: number, n: nu
 // ───────────────────────────── the story's photographs ─────────────────────────────
 
 /** Where each photograph is in photos.webp (pixels). Made from our own 3D people: scripts/story-mode/setbench/photos.mjs. */
-export const PHOTO_BOX: Record<string, [number, number, number, number]> = {};
+export const PHOTO_BOX: Record<string, [number, number, number, number]> = { wash: [0, 0, 256, 300], hero: [0, 300, 324, 211], landlord: [324, 300, 180, 135], len: [0, 511, 180, 144], school: [180, 511, 250, 169] };
 export type PhotoName = string;
 let photoP: Promise<HTMLImageElement | null> | null = null;
 /** The photographs' file, once for the whole visit (null: it did not come; the drawn stand-in stays). */

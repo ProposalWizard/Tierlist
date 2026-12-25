@@ -31,7 +31,7 @@ const PEOPLE: Record<string, () => PersonLookResult> = {
 
 /** The two of them at eleven, in one kit (the photograph on the fridge). */
 const boy = (id: string, hair: string, kidHair: string): ActorLook => {
-  const L = ladLook(id, "boy", { outfit: "fan", heritage: id.startsWith("m") ? "white" : "latin" }) as unknown as Record<string, any>, kit = { shirt: "#26407a", trim: "#f0ece0" };
+  const L = ladLook(id, "boy", { outfit: "fan", heritage: "white" }) as unknown as Record<string, any>, kit = { shirt: "#26407a", trim: "#f0ece0" };
   Object.assign(L, { hairColour: hair, kidHair, scarf: undefined, kit, clothColours: { top: kit.shirt, trim: kit.trim, trousers: "#1b1d22", shoes: "#17181b" } }); L.dress = { ...L.dress, hair, kit };
   return { people: L as never, skin: L.skin, hair } as ActorLook;
 };
