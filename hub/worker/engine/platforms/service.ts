@@ -95,7 +95,7 @@ const refused = (g: Going, r: No): Bad & { retry?: boolean; again?: number } => 
 interface Way {
   /** Which go this is. */ n?: number;
   /** Our own name for this go, and exactly what was sent under it, so that sending it again is the very same request. */ ref?: string; body?: J;
-  /** The first words, as sent. */ say?: string;
+  /** How its words start, as sent. A photo post has two: the short title and the words under it. */ say?: string[];
   /** When it was first sent. From here on it may be live, until the service says otherwise. */ asked?: number;
   /** When it was last sent, how often, and the last time that nobody answered. */ last?: number; sent?: number; open?: number;
   /** A later try of the same go got a clear no, but an earlier one may still have come in. This is what the person reads then. */ no?: Bad;
@@ -170,7 +170,7 @@ async function start(g: Going, l: Line, s: Way): Promise<Next> {
   if (now < g.at) { g.save(without(s), "ready"); return { wait: g.at }; }
   // Still the same post as the last time it was tried: the very same request under the same name. Anything else gets a new one.
   if (s.gone && s.ref && now - s.asked! < NAME_LIVES && same(s.body, bodyOf(g, s.ref))) return send(g, l, s);
-  const n = (s.n ?? 0) + 1, ref = `hub-${g.e.space.id}-${g.target.id}-${n}-${newId("g")}`; return send(g, l, { n, ref, body: bodyOf(g, ref), say: start60(g.text.text || g.text.title) });
+  const n = (s.n ?? 0) + 1, ref = `hub-${g.e.space.id}-${g.target.id}-${n}-${newId("g")}`; return send(g, l, { n, ref, body: bodyOf(g, ref), say: [...new Set([start60(g.text.text), start60(g.text.title)])].filter(Boolean) });
 }
 async function send(g: Going, l: Line, was: Way): Promise<Next> {
   const t = g.e.now, s: Way = { ...was, gone: undefined, no: undefined, asked: was.asked ?? t, last: t, open: t, sent: (was.sent ?? 0) + 1 }; g.save(without(s), "sending");
@@ -286,7 +286,10 @@ async function again(g: Going, l: Line, s: Way): Promise<Next> {
   if (s.unsure && g.account.platform === "tiktok") { const n = await onTikTok(g, l, s); if (n) return n; }
   g.save(without({ n: s.n }), "preparing"); return { wait: g.e.now };
 }
-/** The hub looks through the account itself before it sends again. Matching words are never proof that a post is ours. But they are a reason to ask once more. Null: nothing like it there. */
+/**
+ * The hub looks through the account itself before it sends again. Matching words are never proof that a post is ours, but they are a reason to ask
+ * once more. So it takes a match rather too often than too seldom: a post of ours without words is like any new one. Null: nothing like it there.
+ */
 async function onTikTok(g: Going, l: Line, s: Way): Promise<Next | null> {
   const id = String(g.login.accountId), note = "The hub looks on TikTok first."; let now = g.e.now;
   if (!s.look) {
@@ -298,9 +301,9 @@ async function onTikTok(g: Going, l: Line, s: Way): Promise<Next | null> {
   // ASSUMED: this job can be asked about like the one of a post. If it can't, the hub gives it a minute and a half.
   if (j?.ok ? /^(queued|running)$/.test(j.v.status ?? "") && age < 10 * MIN : age < 90 * SEC) return { wait: g.e.now + 15 * SEC, note };
   const x = await ask<Page<Outside>>(l, "GET", "/external-posts", { q: { accountId: id, fromDate: dayOf(s.asked! - 24 * HOUR, "UTC"), limit: 100 } }); if (!x.ok) return silent(g, s, x);
-  const other = (ext: string) => g.e.t.published.first("accountId=? AND externalId=? AND targetId IS NOT NULL AND targetId<>?", g.account.id, ext, g.target.id), hit = s.say && rowsOf(x.v).find((v) => v.platformPostId && Date.parse(v.publishedAt ?? "") > s.asked! - 5 * MIN && start60(v.content) === s.say && !other(v.platformPostId));
-  if (!hit || s.shown === hit.platformPostId) return null;
-  return ask1st(g, { ...s, look: undefined, shown: hit.platformPostId! }, `TikTok has a post with these words since ${clockOf(Date.parse(hit.publishedAt!), g.e.space.tz)}. If that is this one, pick "I posted it myself" and paste its link.`);
+  const other = (ext: string) => g.e.t.published.first("accountId=? AND externalId=? AND targetId IS NOT NULL AND targetId<>?", g.account.id, ext, g.target.id), says = s.say ?? [], like = (t: string) => !says.length || !t || says.some((w) => w === t || (t.length > 11 && (w.startsWith(t) || t.startsWith(w))));
+  const hit = rowsOf(x.v).find((v) => v.platformPostId && v.platformPostId !== s.shown && Date.parse(v.publishedAt ?? "") > s.asked! - 5 * MIN && like(start60(v.content)) && !other(v.platformPostId)); if (!hit) return null;
+  return ask1st(g, { ...s, look: undefined, shown: hit.platformPostId! }, `TikTok has a post ${says.length && start60(hit.content) ? "with these words" : "that the hub doesn't know"} since ${clockOf(Date.parse(hit.publishedAt!), g.e.space.tz)}. If that is this one, pick "I posted it myself" and paste its link.`);
 }
 /** Nobody wants it any more. What hasn't gone out is taken back. What is out stays: the hub can't delete from TikTok, and says so. */
 async function tidy(e: Engine, a: T.Account, login: Record<string, unknown>, step: Step): Promise<Undone | void> {
@@ -384,7 +387,7 @@ async function read({ e, account: a, login, posts, asked, place }: Syncing): Pro
   const days = new Map<string, number>(), from = asked || !a.syncedAt ? "2000-01-01" : addDays(today, -4);
   if (fol?.ok) for (const d of rowsOf(fol.v)) { const day = (d.date ?? "").slice(0, 10), n = num(d.metrics?.followers); if (/^\d{4}-\d\d-\d\d$/.test(day) && day >= from && n != null) days.set(day, Math.round(n)); } if (me && num(me.followersCount) != null) days.set(dayOf(e.now, e.space.tz), Math.round(me.followersCount!));
   const profile = me && { ...(me.username ? { handle: `@${me.username}`.slice(0, 200) } : {}), ...(linkOf(me.profileUrl, a.platform) ? { url: me.profileUrl!.slice(0, 500) } : {}), ...(me.profilePicture && /^https:\/\//.test(me.profilePicture) ? { pictureUrl: me.profilePicture.slice(0, 2000) } : {}) };
-  for (let i = 0; i === 0 || i < list.length; i += 400) { const last = i + 400 >= list.length; e.do("sync.save", { accountId: a.id, posts: list.slice(i, i + 400), done: last && !next, ...(last && me ? { days: [...days].slice(-800).map(([day, followers]) => ({ day, followers })), profile: profile! } : {}), ...(last ? { gone: gone.slice(0, 200), note: off ? "X charges for reading numbers, so they are off. Harry can switch them on at the posting service's website." : null } : {}) }); }
+  for (let i = 0; i === 0 || i < list.length; i += 400) { const last = i + 400 >= list.length; e.do("sync.save", { accountId: a.id, posts: list.slice(i, i + 400), done: last && !next, ...(last && me ? { days: [...days].slice(-800).map(([day, followers]) => ({ day, followers })), profile: profile! } : {}), ...(last ? { gone: gone.slice(0, 200), note: !off ? null : a.platform === "x" ? "X charges for reading numbers, so they are off. Harry can switch them on at the posting service's website." : "The numbers for this account are switched off at the posting service. Harry can switch them on at its website." } : {}) }); }
   if (next) return { place: next as unknown as Step };
 }
 /** The hub gave up on this post ("nobody can tell"), and now the service says it is out. Look at it once more: that marks it as posted. */
