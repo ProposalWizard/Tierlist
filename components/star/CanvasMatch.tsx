@@ -3244,7 +3244,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     const fx = (sc.ball.x - cam.x1) / (cam.x2 - cam.x1);
     const f = facingRef.current;
     const down = f === "right" ? fx : f === "left" ? 1 - fx : (sc.ball.y - cam.y1) / (cam.y2 - cam.y1);
-    setOverlayTop(f !== "up" && down > 0.62);
+    setOverlayTop(f !== "up" && down > 0.62 && !frameObsRef.current?.hide2D); // the 3D camera leaves the room under every ball
   }
 
   /** The canvas's height / width; until it is measured, the height the pitch box is asking for. */
@@ -3385,6 +3385,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const updateBarCorner = () => {
     const w = wrapRef.current;
     if (!w) return;
+    // in 3D the picture above is not the 2D's: its camera keeps the ball and you low in the middle and the goal up top, so the
+    // bottom right is grass in every chance (the Power shot button has the bottom left)
+    if (frameObsRef.current?.hide2D) { if (barCornerRef.current !== "br") { barCornerRef.current = "br"; setBarCorner("br"); } return; }
     const r = w.getBoundingClientRect();
     if (!(r.width > 0 && r.height > 0)) return;
     const loc = (p: { x: number; y: number }) => { const q = pitchToClient(p); return { x: q.x - r.left, y: q.y - r.top }; };
@@ -4466,7 +4469,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         }
         try {
           tdObs.onFrame({
-            t: nowS, phase: phaseRef.current, kind: sc.kind,
+            t: nowS, phase: phaseRef.current, kind: sc.kind, clubs: kitsRef.current,
             cam: { viewport: { ...viewportRef.current }, facing: facingRef.current, tilt: tiltGeomRef.current, W: box.width, H: box.height },
             ball: { ...tdBallAt, z: 0, vx: 0, vy: 0, vz: 0, live: false, inNet: false },
             landing: null, aim: null, ring: null, goalSide: null, goalInView: false, figures: rec.figures,
@@ -6181,6 +6184,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         t: performance.now() / 1000,
         phase: phaseRef.current,
         kind: sc.kind,
+        clubs: kitsRef.current,
         cam: { viewport: { ...viewportRef.current }, facing: facingRef.current, tilt: tiltGeomRef.current, W: box.width, H: box.height },
         ball: ballAt ? {
           x: ballAt.x, y: ballAt.y, z: ballAt.z,
@@ -7320,7 +7324,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // Big moments: the last half-second of your shot that is going in, slowed.
       // The new ball steps in fixed 1/180 s steps, so the flight is step for step the same.
       if (bigSlowNow()) dt *= BIG_SLOW_RATE;
-      // Mini Soccer Star slow flight (test pages only: the observer carries the rate, the game never does)
+      // a shot's flight a touch slower, only in 3D (the observer carries the rate: Match3DLayer SHOT_RATE). The physics steps are the same, only the clock is slower
       if (phaseRef.current === "flight" && frameObsRef.current?.flightRate) dt *= frameObsRef.current.flightRate;
       // Mini Soccer Star hit-stop: the first 0.07 s of the flight nearly stands still as the boot meets the ball (test page only)
       if (phaseRef.current === "flight" && frameObsRef.current?.hitStop && (ballRef.current?.clock ?? 1) < 0.07) dt *= 0.06;
@@ -11244,7 +11248,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   );
 
   return (
-    <div ref={rootRef} className="w-full max-w-sm mx-auto">
+    <div ref={rootRef} data-match-root className="w-full max-w-sm mx-auto">
       {/* Local keyframes; disabled wholesale under prefers-reduced-motion */}
       <style>{`
         @keyframes kibPop { 0% { transform: scale(0.55); opacity: 0; } 60% { transform: scale(1.07); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
@@ -11258,7 +11262,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
 
       {/* Live match scoreboard (career mode only) */}
       {matchMode && (
-        <div className="mb-2 flex items-center justify-between gap-1">
+        <div data-match-score className="mb-2 flex items-center justify-between gap-1">
           <div
             className="flex-1 rounded-l-lg border px-2 py-1.5 text-white font-black text-xs truncate"
             style={{ backgroundColor: kitsRef.current.home.shirt, borderColor: kitsRef.current.home.trim, ...NAME_OUTLINE }}
@@ -11290,7 +11294,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
 
       {/* Scoreboard plate. Hidden in `bare` — see the prop. */}
       {!bare && (
-      <div className="mb-2 rounded-lg overflow-hidden border border-emerald-800/70 bg-gradient-to-r from-gray-950 via-gray-900 to-gray-950 shadow-lg">
+      <div data-match-plate className="mb-2 rounded-lg overflow-hidden border border-emerald-800/70 bg-gradient-to-r from-gray-950 via-gray-900 to-gray-950 shadow-lg">
         <div className="flex items-stretch">
           <div className="px-2.5 flex items-center border-r border-white/5 text-[11px] font-black uppercase tracking-[0.08em] text-emerald-300/90">
             {matchMode && career ? (farewell ? "Farewell" : realGoal?.badge ?? competitionAbbrev(fixture!, divisionOf(career))) : "Match Lab"}
@@ -11344,6 +11348,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
 
       <div
         ref={wrapRef}
+        data-match-pitch
         className={`relative w-full ${newView && newViewH ? "" : "aspect-[5/8]"} rounded-xl overflow-hidden border-2 border-emerald-800/80 shadow-2xl shadow-emerald-950/60`}
         style={{ touchAction: "none", userSelect: "none", WebkitUserSelect: "none", ...(newView && newViewH ? { height: newViewH } : {}) }}
       >
@@ -11365,6 +11370,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             phase === "contact" ? " invisible pointer-events-none" : ""}`}
         />
 
+        {/* Everything over the pitch, in one box of its own: no box here (`contents`), so nothing moves; where the 3D
+            picture fills the window (Match3DLayer `wide`) its style sheet lays this box over that picture. */}
+        <div data-match-overlays className="contents">
         {/* Leo's update, "weather": light rain and the wind arrow, only when the
             match was handed conditions that ask to be drawn (matchWeather.ts). On the pitch
             only: not over the strike screen or the commentary feed. */}
@@ -11374,7 +11382,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             the commentary, so a chance in added time says so. */}
         {ADDED > 0 && matchMinute > MATCH_DURATION && extraTimeStageRef.current === 0
           && (phase === "aim" || phase === "contact" || phase === "flight" || phase === "result") && (
-          <div className="pointer-events-none absolute left-2 top-2 z-30 rounded-md bg-amber-400 px-1.5 py-0.5 text-[12px] font-black tabular-nums text-gray-950 shadow-lg">
+          <div className={`pointer-events-none absolute ${frameObs?.hide2D ? "left-14" : "left-2"} top-2 z-30 rounded-md bg-amber-400 px-1.5 py-0.5 text-[12px] font-black tabular-nums text-gray-950 shadow-lg`}>
             ⏱ {minuteLabel(matchMinute, ADDED, MATCH_DURATION)}&apos;
           </div>
         )}
@@ -11509,13 +11517,25 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         {phase === "tdDribble" && (
           <div className="pointer-events-none absolute inset-0 z-20" data-td-dribble>
             {tdNote && !tdReady && (
-              <div key={`${tdNote.t}-${tdNote.text}`} className="absolute inset-x-0 top-[16%] flex justify-center px-3">
+              <div key={`${tdNote.t}-${tdNote.text}`} className={`absolute inset-x-0 flex justify-center px-3 ${frameObs?.hide2D ? "top-[8%]" : "top-[16%]"}`}>
                 <span className="bg-black/70 px-3 py-1 text-[15px] font-black uppercase tracking-wide" style={{ color: tdNote.tone === "good" ? "#6ee7b7" : tdNote.tone === "bad" ? "#fca5a5" : "#fff", boxShadow: "inset 0 0 0 1.5px rgba(255,255,255,.9)" }} data-duel-note>
                   {tdNote.text}
                 </span>
               </div>
             )}
-            {tdReady ? (
+            {tdReady && frameObs?.hide2D ? (
+              // 3D: under his boots, clear of the goal, the keeper and the man in front of you (25 Dec 2026)
+              <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-1.5 px-2 pb-2 text-center" data-td-ready>
+                <span className="shrink-0 bg-emerald-500 px-6 py-2.5 text-base font-black uppercase tracking-widest text-emerald-950" style={{ boxShadow: "inset 0 0 0 1.5px rgba(255,255,255,.92)" }}>{tdRef.current?.stick ? "Push to start" : "Tap to start"}</span>
+                <span className="bg-black/70 px-3 py-1.5 text-[12px] font-bold leading-snug text-white" style={{ textWrap: "balance" }}>
+                  {tdRef.current?.stick
+                    ? "Left thumb: run. Flick it sideways: past him. Tap a team-mate: pass."
+                    : tdRef.current?.duels
+                    ? `He shows you one way. ${mechOpen("skillMoves") ? "Sell him a step-over" : "Drop a shoulder"}, then go the other.`
+                    : "Drag to steer. Flick to burst past him."}
+                </span>
+              </div>
+            ) : tdReady ? (
               <div className="absolute inset-x-0 top-[10%] flex flex-col items-center gap-1.5 px-6 text-center">
                 <span className="bg-emerald-500 px-6 py-3 text-base font-black uppercase tracking-widest text-emerald-950" style={{ boxShadow: "inset 0 0 0 1.5px rgba(255,255,255,.92)" }}>{tdRef.current?.stick ? "Push to start" : "Tap to start"}</span>
                 <span className="bg-black/70 px-3 py-1.5 text-[12px] font-bold leading-snug text-white">
@@ -11602,7 +11622,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           </div>
         )}
         {firstUse && (
-          <div data-first-use-coach={firstUse.key} className={`pointer-events-none absolute z-40 left-3 right-14 ${firstUse.key === "volley" ? "bottom-[64px]" : "top-[12%]"} rounded-xl px-3 py-2 text-center text-[13px] font-black leading-snug text-white`}
+          <div data-first-use-coach={firstUse.key} className={`pointer-events-none absolute z-40 left-3 right-14 ${firstUse.key === "volley" || frameObs?.hide2D ? "bottom-[64px]" : "top-[12%]"} rounded-xl px-3 py-2 text-center text-[13px] font-black leading-snug text-white`}
             style={{ background: "rgba(5,8,15,.82)", boxShadow: "inset 0 0 0 2px #fde047, 0 8px 20px -8px rgba(0,0,0,.9)" }}>
             {firstUse.text}
           </div>
@@ -11736,13 +11756,14 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         )}
 
         {/* New view: the sandbox's commentary and hint, on the pitch. One thing at a time down there (25 Dec 2026):
-            while a coach line is up they wait. data-match-lines: a page with its own button there hides them the same way. */}
-        {newView && !matchMode && !bare && !coachLineUp && phase !== "feed" && phase !== "contact" && phase !== "fpDribble" && (
+            while a coach line is up they wait, and a dribble run has its own line there. data-match-lines: a page with its own button there hides them the same way. */}
+        {newView && !matchMode && !bare && !coachLineUp && phase !== "feed" && phase !== "contact" && phase !== "fpDribble" && phase !== "tdDribble" && (
           <div data-match-lines className={`pointer-events-none absolute inset-x-1.5 z-20 flex flex-col gap-1 ${overlayTop ? "top-1.5" : "bottom-1.5"}`}>
             {commentaryBox(true)}
             {hintBox(true)}
           </div>
         )}
+        </div>
       </div>
 
       {/* Live commentary ticker and the situation hint — both only for the
@@ -11765,7 +11786,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           actually been given rather than repeating the instructions forever —
           a line you have already acted on is clutter. */}
       {isCaptain && phase === "aim" && acceptsCaptainOrders(scenarioRef.current.kind) && (
-        <div className="mt-1.5 bg-amber-500/10 border border-amber-500/40 rounded-lg px-3 py-1.5 text-[10px] text-amber-200/90 text-center">
+        <div data-match-captain className="mt-1.5 bg-amber-500/10 border border-amber-500/40 rounded-lg px-3 py-1.5 text-[10px] text-amber-200/90 text-center">
           <span className="font-black text-amber-300">© CAPTAIN</span>
           {(() => {
             // Orders live on the scenario (a ref), so this line is re-read when
