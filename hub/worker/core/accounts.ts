@@ -2,6 +2,7 @@
 import { goalsWith, timesWith, wordsWith } from "../../shared/account";
 import { KINDS, PLATFORM, PLATFORMS } from "../../shared/lists";
 import type * as T from "../../shared/types";
+import { one } from "./db";
 import { action, newId, oops, query, z, zClock, zId, zMaybe, zText, zUrl, type Ctx } from "./kit";
 import { takingBack, wakeTargets } from "./posts";
 import { urlOf } from "./views";
@@ -22,10 +23,10 @@ const home = (c: Ctx, x: T.Account) => { if (!c.t.groups.get(x.groupId)) c.db.ru
 export interface AccountView extends T.Account { picture: string | null; thisWeek: Partial<Record<(typeof KINDS)[number], number>>; lastPostAt: number | null; followers: number | null }
 export function accountViews(c: Ctx, as: T.Account[]): AccountView[] {
   const pics = c.t.files.many(as.map((a) => a.pictureId)), from = c.moment(weekStart(c.today), "00:00");
-  const week = c.db.all<{ accountId: string; kind: (typeof KINDS)[number]; n: number }>("SELECT accountId, kind, count(*) n FROM published WHERE at>=? AND goneAt IS NULL GROUP BY accountId, kind", from);
-  const last = new Map(c.db.all<{ accountId: string; at: number }>("SELECT accountId, max(at) at FROM published WHERE goneAt IS NULL GROUP BY accountId").map((r) => [r.accountId, r.at]));
-  const fol = new Map(c.db.all<{ accountId: string; followers: number }>("SELECT d.accountId, d.followers FROM days d JOIN (SELECT accountId, max(day) day FROM days WHERE followers IS NOT NULL GROUP BY accountId) m ON m.accountId=d.accountId AND m.day=d.day").map((r) => [r.accountId, r.followers]));
-  return as.map((a) => ({ ...a, /** Its own picture there, fresh from every reading. */ picture: urlOf(c, pics.get(a.pictureId ?? "")) ?? a.pictureUrl, lastPostAt: last.get(a.id) ?? null, followers: fol.get(a.id) ?? null, thisWeek: Object.fromEntries(week.filter((w) => w.accountId === a.id).map((w) => [w.kind, w.n])) }));
+  // Counted here, and the newest of each looked up account by account: left to the database, all three go through everything that was ever posted.
+  const week = new Map<string, AccountView["thisWeek"]>(); for (const p of c.db.all<{ accountId: string; kind: (typeof KINDS)[number] }>("SELECT accountId, kind FROM published WHERE at>=? AND goneAt IS NULL", from)) { const w = week.get(p.accountId) ?? {}; w[p.kind] = (w[p.kind] ?? 0) + 1; week.set(p.accountId, w); }
+  const last = (id: string) => one<{ at: number }>(c.db, "SELECT at FROM published WHERE accountId=? AND goneAt IS NULL ORDER BY at DESC LIMIT 1", id)?.at ?? null, followers = (id: string) => one<{ n: number }>(c.db, "SELECT followers n FROM days WHERE accountId=? AND followers IS NOT NULL ORDER BY day DESC LIMIT 1", id)?.n ?? null;
+  return as.map((a) => ({ ...a, /** Its own picture there, fresh from every reading. */ picture: urlOf(c, pics.get(a.pictureId ?? "")) ?? a.pictureUrl, lastPostAt: last(a.id), followers: followers(a.id), thisWeek: week.get(a.id) ?? {} }));
 }
 
 export const accountRules = {

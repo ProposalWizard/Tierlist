@@ -4,7 +4,7 @@ import { tidyEnd } from "../../shared/page";
 import { ago } from "../../shared/time";
 import { action, has, needle, newId, oops, query, z, zId, zMaybe, type Ctx } from "./kit";
 import { findVideo, label, pushStage } from "./videos";
-import { videoCards } from "./views";
+import { videoCards } from "./cards";
 import { boardsWith } from "./boards";
 
 const doc = (c: Ctx, id: string) => { const d = c.t.docs.get(id); if (!d) throw oops("gone", "That page is gone."); return d; };

@@ -6,8 +6,8 @@ import { newId, oops, tables, type Ctx } from "./kit";
 import { ALLOWED } from "./meter";
 import { clearAway, hold, sendBack, settle, startsAt, targetFailed, targetsOf } from "./posts";
 
-/** Everything in the profile except logins and the job list. */
-const SKIP = new Set(["secrets", "jobs"]);
+/** Everything in the profile except logins, the job list and the ready-made cards, which are made again. */
+const SKIP = new Set(["secrets", "jobs", "cards", "cardsDue"]);
 const names = (db: Db) => db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").map((t) => t.name).filter((n) => !/^(sqlite_|_cf_)/.test(n) && !SKIP.has(n));
 /**
  * A copy is a text of many lines: {"v":2}, then for each table {"table":…,"cols":[…]} and one line for every row in it. Neither making nor reading one
