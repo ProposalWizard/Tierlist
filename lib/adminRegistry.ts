@@ -126,10 +126,10 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/admin/football", "Tic Tac Toe data", "Wikidata data behind Tic Tac Toe", "site", "site", "Harry", "live", "shared", "admin"),
   P("/squad-builder", "Dream XI builder", "Pick a formation and drag players into a dream XI", "old", "old", "Harry", "old", "none", "team"),
   P("/gaffers", "Gaffers", "The football card battler: collect stickers, pick eight, three-minute matches", "site", "site", "Leo", "live", "browser", "team"),
-  // The daily games (Harry, 25 Dec 2026): not linked from the site until he says so.
+  // Harry, 25 Dec 2026: on the site for the team only (home page, Team only row) until he opens them.
   P("/unsaveable", "Unsaveable", "The daily rare-answer game: name a player who fits both labels, the rarer the better goal", "site", "site", "Harry", "live", "browser", "team"),
   P("/read-the-game", "Read the Game", "The daily football IQ test: five real match moments, one question each", "site", "site", "Harry", "live", "browser", "team"),
-  P("/mind-the-window", "Mind the Window", "Kick a ball into things round the back garden: 12 levels, three stars each", "site", "site", "Harry", "live", "browser", "team"),
+  P("/mind-the-window", "Mind the Window", "Kick a ball into things: a back garden and a rainy street, 18 levels, three stars each", "site", "site", "Harry", "live", "browser", "team"),
   P("/mb", "Moss & Bramble", "Two-player run-and-jump game, online with a friend: eight places, three hidden seeds in each", "site", "site", "Leo", "live", "browser", "team"),
   P("/admin/new-look", "New look", "Try the new site look on your own device (Light or Dark); nobody else sees it", "site", "site", "Leo", "live", "browser", "admin"),
   P("/admin/site-content", "Site content", "Tierlists, votes, blind rankings, daily games, objectives, cards, feedback", "tierlists", "tierlists", "Harry", "live", "shared", "admin"),
