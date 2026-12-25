@@ -15,11 +15,11 @@ export type Group = "cash" | "talent" | "team" | "defend" | "looks";
 
 const S = 1, M = 60, H = 3600;
 
-/** How many squares wide the open part of the land is at stadium level 1, 2, 3, 4. */
-export const OPEN = [22, 28, 34, 40];
-export const TOP_STADIUM = 4;
+/** How many squares wide the open part of the land is at each stadium level, 1 to 10. */
+export const OPEN = [22, 28, 34, 40, 42, 42, 42, 42, 42, 42];
+export const TOP_STADIUM = 10;
 /** What the ground is at each level, as people would say it. */
-export const STADIUM_NAMES = ["The park pitch", "Railings and a stand", "The tin-roof terrace", "Two proper stands"];
+export const STADIUM_NAMES = ["The park pitch", "Railings and a stand", "The tin-roof terrace", "Two proper stands", "Four stands and gates", "The old First Division ground", "Double decker", "Glass all the way round", "The glowing bowl", "The biggest stadium in the world"];
 
 export interface Batch { name: string; secs: number; pay: number[] }
 export interface BuildingDef {
@@ -28,7 +28,7 @@ export interface BuildingDef {
   coin: Coin | "tickets"; cost: number[]; secs: number[];
   /** The stadium level each of its levels needs. */
   needs: number[];
-  /** How many you may have at stadium level 1, 2, 3, 4. */
+  /** How many you may have at stadium level 1 to 10. */
   limit: number[];
   /** Fills up by itself: how much an hour, and how much it can hold. */
   flow?: { coin: Coin; hour: number[]; holds: number[] };
@@ -44,76 +44,76 @@ export interface BuildingDef {
   room?: number[];
 }
 
-const EIGHT = [1, 1, 2, 2, 3, 3, 4, 4], SIX = [1, 2, 2, 3, 3, 4];
+const EIGHT = [1, 1, 2, 2, 3, 4, 5, 7], TEAM = [1, 2, 2, 3, 4, 5, 6, 8], LATE = [2, 2, 3, 4, 5, 6, 7, 9];
 
 export const BUILDINGS: Record<BuildingId, BuildingDef> = {
   stadium: {
     name: "Stadium", group: "looks", about: "The heart of the club. Every level opens more land and more to build.",
-    coin: "cash", cost: [0, 600, 38000, 150000], secs: [0, 60 * S, 6 * H, 18 * H], needs: [1, 1, 2, 3], limit: [1, 1, 1, 1],
+    coin: "cash", cost: [0, 600, 38000, 150000, 280000, 580000, 1000000, 1600000, 2200000, 3000000], secs: [0, 60 * S, 6 * H, 18 * H, 24 * H, 36 * H, 48 * H, 60 * H, 72 * H, 96 * H], needs: [1, 1, 2, 3, 4, 5, 6, 7, 8, 9], limit: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   },
   turnstiles: {
     name: "Turnstiles", group: "cash", about: "Fans pay to come in, all day long.",
-    coin: "talent", cost: [60, 150, 1800, 9000, 26000, 48000, 95000, 180000], secs: [10 * S, 40 * S, 12 * M, 1 * H, 3 * H, 8 * H, 10 * H, 18 * H], needs: EIGHT, limit: [2, 3, 4, 5],
+    coin: "talent", cost: [60, 150, 1800, 9000, 26000, 48000, 120000, 300000], secs: [10 * S, 40 * S, 12 * M, 1 * H, 3 * H, 8 * H, 16 * H, 30 * H], needs: EIGHT, limit: [2, 3, 4, 5, 5, 6, 6, 7, 7, 8],
     flow: { coin: "cash", hour: [2400, 3000, 3600, 4200, 5000, 6000, 7200, 8600], holds: [200, 700, 2600, 6000, 12000, 22000, 36000, 56000] },
   },
   pies: {
     name: "Pie stand", group: "cash", about: "A quick tray now or a full oven for later. Sells more beside the turnstiles.",
-    coin: "talent", cost: [80, 200, 1600, 7500, 21000, 40000, 85000, 160000], secs: [12 * S, 45 * S, 10 * M, 50 * M, 2 * H, 5 * H, 10 * H, 15 * H], needs: EIGHT, limit: [1, 2, 2, 3],
+    coin: "talent", cost: [80, 200, 1600, 7500, 21000, 40000, 105000, 260000], secs: [12 * S, 45 * S, 10 * M, 50 * M, 2 * H, 5 * H, 14 * H, 26 * H], needs: EIGHT, limit: [1, 2, 2, 3, 4, 4, 5, 5, 6, 6],
     batch: { coin: "cash", short: { name: "Quick tray", secs: 2 * M, pay: [100, 150, 220, 310, 420, 560, 750, 1000] }, long: { name: "Full oven", secs: 30 * M, pay: [600, 900, 1400, 2100, 3000, 4200, 6000, 8500] } },
     likes: { near: "turnstiles", more: 0.25 },
   },
   shop: {
     name: "Club shop", group: "cash", about: "Shirts and scarves. The big delivery sells while you sleep. Does best beside the stadium.",
-    coin: "talent", cost: [1500, 5000, 14000, 32000, 65000, 120000], secs: [5 * M, 40 * M, 6 * H, 7 * H, 9 * H, 16 * H], needs: [2, 2, 2, 3, 3, 4], limit: [0, 1, 1, 2],
-    batch: { coin: "cash", short: { name: "Scarf stall", secs: 1 * H, pay: [2000, 3000, 4500, 6500, 9000, 12000] }, long: { name: "Big delivery", secs: 8 * H, pay: [9000, 13500, 20000, 29000, 40000, 54000] } },
+    coin: "talent", cost: [1500, 5000, 14000, 32000, 65000, 130000, 220000, 380000], secs: [5 * M, 40 * M, 6 * H, 7 * H, 9 * H, 16 * H, 24 * H, 36 * H], needs: LATE, limit: [0, 1, 1, 2, 2, 3, 3, 4, 4, 4],
+    batch: { coin: "cash", short: { name: "Scarf stall", secs: 1 * H, pay: [2000, 3000, 4500, 6500, 9000, 12000, 15500, 20000] }, long: { name: "Big delivery", secs: 8 * H, pay: [9000, 13500, 20000, 29000, 40000, 54000, 72000, 95000] } },
     likes: { near: "stadium", more: 0.25 },
   },
   tickets: {
     name: "Ticket office", group: "cash", about: "Keeps your cash. Bigger office, more you can hold.",
-    coin: "talent", cost: [120, 300, 1800, 6500, 18000, 38000, 95000, 180000], secs: [10 * S, 40 * S, 12 * M, 1 * H, 3 * H, 8 * H, 10 * H, 18 * H], needs: EIGHT, limit: [1, 1, 2, 2],
-    store: { coin: "cash", adds: [1500, 4000, 12000, 28000, 55000, 90000, 140000, 200000] },
+    coin: "talent", cost: [120, 300, 1800, 6500, 18000, 38000, 110000, 260000], secs: [10 * S, 40 * S, 12 * M, 1 * H, 3 * H, 8 * H, 16 * H, 30 * H], needs: EIGHT, limit: [1, 1, 2, 2, 2, 3, 3, 3, 4, 4],
+    store: { coin: "cash", adds: [1500, 4000, 12000, 28000, 60000, 120000, 240000, 450000] },
   },
   scout: {
     name: "Scout hut", group: "talent", about: "Scouts watch every park game and bring back talent. Better beside the training pitch.",
-    coin: "cash", cost: [100, 180, 1800, 9000, 26000, 48000, 95000, 180000], secs: [10 * S, 40 * S, 12 * M, 1 * H, 3 * H, 8 * H, 10 * H, 18 * H], needs: EIGHT, limit: [1, 2, 3, 4],
+    coin: "cash", cost: [100, 180, 1800, 9000, 26000, 48000, 120000, 300000], secs: [10 * S, 40 * S, 12 * M, 1 * H, 3 * H, 8 * H, 16 * H, 30 * H], needs: EIGHT, limit: [1, 2, 3, 4, 4, 5, 5, 6, 6, 7],
     flow: { coin: "talent", hour: [2400, 3000, 3600, 4200, 5000, 6000, 7200, 8600], holds: [200, 700, 2600, 6000, 12000, 22000, 36000, 56000] },
     likes: { near: "training", more: 0.25 },
   },
   academy: {
     name: "Academy", group: "talent", about: "Local kids learn the game. A morning session or a full day. Better beside the training pitch.",
-    coin: "cash", cost: [2500, 8000, 20000, 40000, 75000, 130000], secs: [10 * M, 6 * H, 6 * H, 7 * H, 10 * H, 16 * H], needs: [2, 2, 3, 3, 3, 4], limit: [0, 1, 1, 2],
-    batch: { coin: "talent", short: { name: "Morning session", secs: 30 * M, pay: [1500, 2200, 3200, 4600, 6500, 9000] }, long: { name: "Full day", secs: 8 * H, pay: [10000, 15000, 22000, 32000, 45000, 60000] } },
+    coin: "cash", cost: [2500, 8000, 20000, 40000, 75000, 140000, 230000, 400000], secs: [10 * M, 6 * H, 6 * H, 7 * H, 10 * H, 16 * H, 24 * H, 36 * H], needs: LATE, limit: [0, 1, 1, 2, 2, 2, 3, 3, 3, 3],
+    batch: { coin: "talent", short: { name: "Morning session", secs: 30 * M, pay: [1500, 2200, 3200, 4600, 6500, 9000, 12000, 16000] }, long: { name: "Full day", secs: 8 * H, pay: [10000, 15000, 22000, 32000, 45000, 60000, 80000, 105000] } },
     likes: { near: "training", more: 0.25 },
   },
   vault: {
     name: "Trophy vault", group: "talent", about: "Talent wants to be round silverware. Bigger vault, more you can hold.",
-    coin: "cash", cost: [150, 300, 1800, 6500, 18000, 38000, 95000, 180000], secs: [10 * S, 40 * S, 12 * M, 1 * H, 3 * H, 8 * H, 10 * H, 18 * H], needs: EIGHT, limit: [1, 1, 2, 2],
-    store: { coin: "talent", adds: [1500, 4000, 12000, 28000, 55000, 90000, 140000, 200000] },
+    coin: "cash", cost: [150, 300, 1800, 6500, 18000, 38000, 110000, 260000], secs: [10 * S, 40 * S, 12 * M, 1 * H, 3 * H, 8 * H, 16 * H, 30 * H], needs: EIGHT, limit: [1, 1, 2, 2, 2, 3, 3, 3, 4, 4],
+    store: { coin: "talent", adds: [1500, 4000, 12000, 28000, 60000, 120000, 240000, 450000] },
   },
   training: {
     name: "Training pitch", group: "team", about: "Turns talent into players for your away days.",
-    coin: "cash", cost: [150, 2000, 7000, 20000, 45000, 110000], secs: [20 * S, 20 * M, 6 * H, 7 * H, 9 * H, 16 * H], needs: SIX, limit: [1, 1, 1, 2],
+    coin: "cash", cost: [150, 2000, 7000, 20000, 45000, 110000, 210000, 380000], secs: [20 * S, 20 * M, 6 * H, 7 * H, 9 * H, 16 * H, 24 * H, 36 * H], needs: TEAM, limit: [1, 1, 1, 2, 2, 2, 3, 3, 3, 3],
   },
   changing: {
     name: "Changing rooms", group: "team", about: "A peg for every player. More pegs, bigger squad.",
-    coin: "cash", cost: [120, 1800, 6500, 18000, 42000, 100000], secs: [20 * S, 20 * M, 6 * H, 7 * H, 9 * H, 16 * H], needs: SIX, limit: [1, 1, 2, 2],
-    room: [10, 16, 22, 28, 34, 40],
+    coin: "cash", cost: [120, 1800, 6500, 18000, 42000, 100000, 200000, 360000], secs: [20 * S, 20 * M, 6 * H, 7 * H, 9 * H, 16 * H, 24 * H, 36 * H], needs: TEAM, limit: [1, 1, 2, 2, 2, 2, 3, 3, 3, 3],
+    room: [10, 16, 22, 28, 34, 40, 46, 52],
   },
   cannon: {
     name: "Ball cannon", group: "defend", about: "Fires footballs at anyone who turns up uninvited.",
-    coin: "cash", cost: [150, 1500, 6000, 18000, 40000, 95000], secs: [15 * S, 6 * M, 6 * H, 7 * H, 8 * H, 14 * H], needs: SIX, limit: [1, 2, 3, 4],
+    coin: "cash", cost: [150, 1500, 6000, 18000, 40000, 95000, 190000, 350000], secs: [15 * S, 6 * M, 6 * H, 7 * H, 8 * H, 14 * H, 22 * H, 34 * H], needs: TEAM, limit: [1, 2, 3, 4, 4, 5, 6, 6, 7, 8],
   },
   sprinkler: {
     name: "Sprinkler", group: "defend", about: "Soaks the grass and slows visitors down.",
-    coin: "cash", cost: [1000, 3000, 8000, 20000, 40000, 85000], secs: [2 * M, 40 * M, 1 * H, 6 * H, 7 * H, 9 * H], needs: [2, 2, 3, 3, 4, 4], limit: [0, 2, 3, 4],
+    coin: "cash", cost: [1000, 3000, 8000, 20000, 40000, 85000, 170000, 320000], secs: [2 * M, 40 * M, 1 * H, 6 * H, 7 * H, 9 * H, 20 * H, 32 * H], needs: LATE, limit: [0, 2, 3, 4, 4, 4, 5, 5, 6, 6],
   },
   hut: {
     name: "Builder's hut", group: "looks", about: "One more builder, for good.",
-    coin: "tickets", cost: [0], secs: [5 * S], needs: [1], limit: [2, 3, 4, 5],
+    coin: "tickets", cost: [0], secs: [5 * S], needs: [1], limit: [2, 3, 4, 5, 5, 5, 5, 5, 5, 5],
   },
   statue: {
     name: "Statue", group: "looks", about: "Fans stop for a photo. Cash buildings near it earn more.",
-    coin: "cash", cost: [3000, 18000, 90000], secs: [5 * M, 6 * H, 10 * H], needs: [2, 3, 4], limit: [0, 1, 2, 3],
+    coin: "cash", cost: [3000, 18000, 90000], secs: [5 * M, 6 * H, 10 * H], needs: [2, 3, 5], limit: [0, 1, 2, 3, 3, 3, 4, 4, 4, 5],
     cheer: [0.1, 0.15, 0.2],
   },
 };
@@ -123,10 +123,10 @@ export const BUILDING_IDS = Object.keys(BUILDINGS) as BuildingId[];
 export const HUT_TICKETS = [0, 5, 15, 35, 60];
 
 /** What the club can keep with no ticket office or vault, by stadium level. */
-export const BASE_HOLDS = [1500, 12000, 45000, 120000];
+export const BASE_HOLDS = [1500, 12000, 45000, 120000, 250000, 400000, 650000, 950000, 1400000, 2000000];
 
-/** Buildings standing (the stadium not counted) before the stadium can go up to level 2, 3, 4. */
-export const STADIUM_WANTS = [0, 7, 16, 25];
+/** Buildings standing (the stadium not counted) before the stadium can go up to each level, 2 to 10. */
+export const STADIUM_WANTS = [0, 7, 16, 25, 34, 36, 40, 44, 48, 52];
 
 export interface ClearDef { name: string; cost: number; secs: number; talent: number; tickets: number }
 /** Things in the way. Paid in cash; each one gives a little back. */

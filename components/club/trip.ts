@@ -27,22 +27,22 @@ export class Away {
   private free(x: number, y: number) { const i = Math.floor(x), j = Math.floor(y); return i < 0 || j < 0 || i >= LAND || j >= LAND || !this.f.solid[j * LAND + i]; }
   private walk(dt: number) {
     const f = this.f, k = f.over ? 1 : this.left / STEP;
-    for (; this.known < f.men.length; this.known++) { const m = f.men[this.known], many = Math.max(1, Math.floor(MATES[m.kind] * this.shy)); for (let n = 0; n < many; n++) { const r = m.id * 13 + n; this.mates.push({ id: m.id * 10 + n, of: m, n, many, x: m.x + (some(r) - 0.5) * 1.2, y: m.y + (some(r + 5) - 0.5) * 1.2, face: 0, off: false, side: many > 1 ? n - (many - 1) / 2 + (some(r + 9) - 0.5) * 0.3 : 0, back: many > 1 ? some(r + 3) : 0, kick: 0 }); } }
+    for (; this.known < f.men.length; this.known++) { const m = f.men[this.known], many = Math.max(1, Math.floor(MATES[m.kind] * this.shy)); for (let n = 0; n < many; n++) { const r = m.id * 13 + n; this.mates.push({ id: m.id * 10 + n, of: m, n, many, x: m.x + (some(r) - 0.5) * 1.2, y: m.y + (some(r + 5) - 0.5) * 1.2, face: 0, off: false, side: many > 1 ? n - (many - 1) / 2 + (some(r + 9) - 0.5) * 0.8 : 0, back: many > 1 ? (n % 2) * 0.5 + some(r + 3) * 0.5 : 0, kick: 0 }); } }
     for (const q of this.mates) {
       const m = q.of; q.kick -= dt; if (!q.off && (m.off || q.n >= Math.ceil(m.hp / f.fit[m.kind] * q.many - 1e-9))) q.off = true;
       if (q.off) { const c = LAND / 2, a = Math.atan2(q.y - c, q.x - c) + (some(q.id) - 0.5) * 0.7; q.face = a; q.x += Math.cos(a) * 1.5 * dt; q.y += Math.sin(a) * 1.5 * dt; continue; }
-      const mx = m.px + (m.x - m.px) * k, my = m.py + (m.y - m.py) * k, stand = m.path.length < 2 && !!m.at, wide = stand ? 0.62 : 0.42, deep = stand ? 0.45 : 1.3; // in a line at the wall, in a bunch on the run
+      const mx = m.px + (m.x - m.px) * k, my = m.py + (m.y - m.py) * k, stand = m.path.length < 2 && !!m.at, wide = stand ? 0.62 : 0.42, deep = stand ? 1.15 : 1.3; // a ragged crowd at the wall, two or three deep; a bunch on the run
       let tx = mx - m.fy * q.side * wide - m.fx * q.back * deep, ty = my + m.fx * q.side * wide - m.fy * q.back * deep; if (!this.free(tx, ty)) { tx = mx; ty = my; }
       const dx = tx - q.x, dy = ty - q.y, d = Math.hypot(dx, dy), step = Math.min(d, Math.max(1.5, d * 6) * dt); if (d > 0.001) { q.x += dx / d * step; q.y += dy / d * step; }
       const to = stand || d < 0.05 ? Math.atan2(m.fy, m.fx) : Math.atan2(dy, dx); q.face += Math.atan2(Math.sin(to - q.face), Math.cos(to - q.face)) * Math.min(1, dt * 12);
-      if (m.kick === 4 && q.kick < -0.1) q.kick = 0.28 + q.n * 0.05;
+      if (m.kick === 4 && q.kick < -0.1) q.kick = 0.28 + some(q.id + f.step) * 0.3; // never all together
     }
   }
   /** Where the camera would like to look: the busiest of the men still on. */
   middle(): { x: number; y: number } | null { const up = this.f.men.filter((m) => !m.off); if (!up.length) return null; const lead = up.reduce((a, b) => (up.filter((m) => Math.hypot(m.x - b.x, m.y - b.y) < 7).length > up.filter((m) => Math.hypot(m.x - a.x, m.y - a.y) < 7).length ? b : a)), near = up.filter((m) => Math.hypot(m.x - lead.x, m.y - lead.y) < 7); return { x: near.reduce((n, m) => n + m.x, 0) / near.length, y: near.reduce((n, m) => n + m.y, 0) / near.length }; }
   picture(): RaidPicture {
     const f = this.f, k = f.over ? 1 : this.left / STEP, hurt: Record<string, number> = {}; for (const [id, n] of Array.from(f.left)) { const p = n / f.full.get(id)!; if (p < 1) hurt[id] = p; }
-    const men: RaidPicture["men"] = this.mates.map((q) => ({ id: q.id, kind: q.of.kind, x: q.x, y: q.y, face: q.face, act: q.off ? "off" : f.over ? "cheer" : q.kick > 0 ? "kick" : "run", hp: q.many > 1 || q.off ? 1 : Math.max(0, q.of.hp / f.fit[q.of.kind]) }));
+    const men: RaidPicture["men"] = this.mates.map((q) => ({ id: q.id, kind: q.of.kind, x: q.x, y: q.y, face: q.face, act: q.off ? "off" : f.over ? "cheer" : q.kick > 0 && q.kick <= 0.28 ? "kick" : "run", hp: q.many > 1 || q.off ? 1 : Math.max(0, q.of.hp / f.fit[q.of.kind]) }));
     const balls: RaidPicture["balls"] = [];
     for (const b of f.balls) {
       const p = Math.min(1, Math.max(0, (b.n + k) / b.of)), arc = (x: number, y: number, tx: number, ty: number, from: number) => { if (balls.length < this.most.balls) balls.push({ x: x + (tx - x) * p, y: y + (ty - y) * p, up: from + (0.7 - from) * p + b.high * 2 * p * (1 - p) }); };

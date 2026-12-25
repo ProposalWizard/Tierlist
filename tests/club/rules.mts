@@ -1,7 +1,7 @@
 /** The rules hold: npx tsx tests/club/rules.mts */
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { BUILDINGS, BUILDING_IDS, FOOT, PLAYER_IDS } from "../../lib/club/data";
+import { BUILDINGS, BUILDING_IDS, FOOT, OPEN, PLAYER_IDS } from "../../lib/club/data";
 import { gameTime, pack, unpack } from "../../lib/club/clock";
 import { act, advance, buildersOf, byId, clashes, holds, newClub, nextTime, openLand, spotFor, stadiumLevel, waiting, type Action, type Club , SAVE_VERSION} from "../../lib/club/rules";
 import { lesson, LESSONS } from "../../lib/club/lessons";
@@ -12,7 +12,7 @@ const go = (c: Club, a: Action, t: number) => { const r = act(c, a, t); assert(r
 const put = (c: Club, type: (typeof BUILDING_IDS)[number], t: number) => { const at = spotFor(c, type, 24, 30)!; assert(at, type); return go(c, { do: "place", type, ...at }, t); };
 
 ok("a table with a price, a time and a stadium level for every level", () => {
-  for (const id of BUILDING_IDS) { const d = BUILDINGS[id]; for (const list of [d.secs, d.needs, d.flow?.hour, d.flow?.holds, d.batch?.short.pay, d.batch?.long.pay, d.store?.adds, d.room, d.cheer]) if (list) assert.equal(list.length, d.cost.length, id); assert.equal(d.limit.length, 4, id); for (let i = 1; i < d.cost.length; i++) { assert(d.needs[i] >= d.needs[i - 1], id); if (d.flow) assert(d.flow.hour[i] > d.flow.hour[i - 1] && d.flow.holds[i] > d.flow.holds[i - 1], id); } }
+  for (const id of BUILDING_IDS) { const d = BUILDINGS[id]; for (const list of [d.secs, d.needs, d.flow?.hour, d.flow?.holds, d.batch?.short.pay, d.batch?.long.pay, d.store?.adds, d.room, d.cheer]) if (list) assert.equal(list.length, d.cost.length, id); assert.equal(d.limit.length, OPEN.length, id); for (let i = 1; i < d.cost.length; i++) { assert(d.needs[i] >= d.needs[i - 1], id); if (d.flow) assert(d.flow.hour[i] > d.flow.hour[i - 1] && d.flow.holds[i] > d.flow.holds[i - 1], id); } }
 });
 ok("a new club: nothing on top of anything, 60 seeds", () => {
   for (let s = 0; s < 60; s++) { const c = newClub(0, s), seen = new Set<string>(); for (const k of [...c.buildings, ...c.obstacles]) for (let i = 0; i < FOOT[k.type][0]; i++) for (let j = 0; j < FOOT[k.type][1]; j++) { const q = `${k.x + i},${k.y + j}`; assert(!seen.has(q), `seed ${s} ${k.type} ${q}`); assert(k.x + i >= 0 && k.x + i < 44 && k.y + j >= 0 && k.y + j < 44); seen.add(q); } }

@@ -6,6 +6,7 @@ import { BUILDING_IDS, BUILDINGS, FOOT, LAND, PLAYER_IDS, type BuildingId, type 
 import { gameTime, pack, unpack } from "../../lib/club/clock";
 import { lesson, type Lesson } from "../../lib/club/lessons";
 import { FOES, openOf } from "../../lib/club/foes";
+import { footpaths, greenery } from "../../lib/club/dress";
 import { carries, score, type Score } from "../../lib/club/raid";
 import { act, advance, boostAt, buildersOf, byId, clashes, nextTime, openLand, spotFor, stadiumLevel, waiting, whyNotPlace, type Action, type Building, type Club, type Happening, type No, type Trip } from "../../lib/club/rules";
 import { asset } from "./asset";
@@ -201,11 +202,12 @@ export class Game {
 
   /** The club as the picture wants it. */
   private show() {
-    if (this.day) { const { ground, kit } = FOES[this.day.foe], o = openOf(ground), lv = ground.buildings.find((b) => b.type === "stadium")?.level ?? 1; this.shown = ""; this.view?.setState({ things: ground.buildings.map((b) => ({ id: String(b.id), kind: b.type, level: b.level, x: b.x, y: b.y, w: FOOT[b.type][0], h: FOOT[b.type][1] })), open: o, kit, crowd: Math.min(1, 0.2 + lv * 0.12), players: { sunday: 0, winger: 0, centrehalf: 0 }, builders: 0 }); return; }
+    if (this.day) { const { ground, kit } = FOES[this.day.foe], o = openOf(ground), walks = footpaths(ground.buildings, o), lv = ground.buildings.find((b) => b.type === "stadium")?.level ?? 1; this.shown = ""; this.view?.setState({ things: ground.buildings.map((b) => ({ id: String(b.id), kind: b.type, level: b.level, x: b.x, y: b.y, w: FOOT[b.type][0], h: FOOT[b.type][1] } as Thing)).concat(walks, greenery(ground.buildings, walks, o, this.day.foe + 1)), open: o, kit, crowd: Math.min(1, 0.2 + lv * 0.12), players: { sunday: 0, winger: 0, centrehalf: 0 }, builders: 0 }); return; }
     const c = this.club, t = this.now(), { from, to } = openLand(c), tidy = (k: number) => Math.round(Math.min(1, Math.max(0, k)) * 20) / 20, part = (j: { start: number; end: number }) => tidy((t - j.start) / Math.max(1, j.end - j.start));
     const things: Thing[] = c.buildings.map((b) => { const w = waiting(c, b, t), [wide, deep] = FOOT[b.type]; return { id: String(b.id), kind: b.type, level: b.level, x: b.x, y: b.y, w: wide, h: deep, ...(b.job ? { busy: part(b.job) } : {}), ...(w ? { ready: tidy(w.n / Math.max(1, w.of)) } : {}) }; });
     for (const o of c.obstacles) things.push({ id: String(o.id), kind: o.type, level: 1, x: o.x, y: o.y, w: FOOT[o.type][0], h: FOOT[o.type][1], ...(o.job ? { clearing: true, busy: part(o.job) } : {}) });
-    const next: ClubState = { things, open: { x0: from, y0: from, x1: to, y1: to }, kit: KIT, crowd: Math.min(1, 0.12 + stadiumLevel(c) * 0.12 + c.buildings.filter((b) => BUILDINGS[b.type].group === "cash" && b.level > 0).length * 0.05), players: c.players, builders: buildersOf(c).total }, key = JSON.stringify(next); if (this.view && key !== this.shown) { this.shown = key; this.view.setState(next); }
+    const open = { x0: from, y0: from, x1: to, y1: to }; things.push(...footpaths([...c.buildings, ...c.obstacles], open));
+    const next: ClubState = { things, open, kit: KIT, crowd: Math.min(1, 0.12 + stadiumLevel(c) * 0.12 + c.buildings.filter((b) => BUILDINGS[b.type].group === "cash" && b.level > 0).length * 0.05), players: c.players, builders: buildersOf(c).total }, key = JSON.stringify(next); if (this.view && key !== this.shown) { this.shown = key; this.view.setState(next); }
   }
   private spot(id: number): XY | null { const k = byId(this.club, id) ?? this.club.obstacles.find((o) => o.id === id); if (!k || !this.view) return null; const [w, h] = FOOT[k.type]; return this.view.project(k.x + w / 2, k.y + h / 2, this.view.top(String(id))); }
   /** Each frame: carry the signs with their buildings, and point the hand. */

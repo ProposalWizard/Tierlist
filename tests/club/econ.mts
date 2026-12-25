@@ -11,6 +11,7 @@ import { ready } from "../../lib/club/goals";
 
 const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR, LOG = process.argv.includes("--log");
 interface Kind { name: string; visits: number[]; mins: number; think: number }
+const DAYS = Number(process.argv.find((a) => a.startsWith("--days="))?.slice(7) ?? 14);
 export const KINDS: Kind[] = [
   { name: "casual", visits: [8, 20], mins: 6, think: 6 },
   { name: "regular", visits: [8, 13, 18, 22], mins: 8, think: 4.5 },
@@ -48,8 +49,8 @@ function overnight(c: Club) {
   const n = all.length + up.length; all = all.filter((o) => o.job || c.cash >= CLEAR[o.type].cost); up = up.filter((b) => b.job || canPay(c, priceOf(c, b.type, b.level + 1))); return { offered: n > 0, payable: all.length + up.length > 0 };
 }
 
-export function live(k: Kind, seed: number, days = 14) {
-  let c = newClub(0, seed); const day: number[] = [], reach = [0, 0, NaN, NaN, NaN], acts: number[] = []; let nights = 0, offered = 0, payable = 0, blank = 0, worst = 0, idle = 0, all = 0, deadVisits = 0, visits = 0, gapAt = 0;
+export function live(k: Kind, seed: number, days = DAYS) {
+  let c = newClub(0, seed); const day: number[] = [], reach = [0, 0, ...Array<number>(9).fill(NaN)], acts: number[] = []; let nights = 0, offered = 0, payable = 0, blank = 0, worst = 0, idle = 0, all = 0, deadVisits = 0, visits = 0, gapAt = 0;
   /** Runs on to t, counting builders with nothing to do. */
   const watch = (t: number) => { while (c.t < t) { const b = buildersOf(c), to = Math.max(c.t + 1, Math.min(t, nextTime(c))); idle += b.free * (to - c.t); all += b.total * (to - c.t); c = advance(c, to).club; } };
   const visit = (start: number, mins: number, first: boolean) => {
@@ -83,14 +84,14 @@ export function stuck(): string[] {
 if (process.argv[1]?.endsWith("econ.mts")) {
   const mid = (a: number[]) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; }, seeds = LOG ? [1] : [1, 2, 3, 4];
   for (const k of KINDS) {
-    const r = seeds.map((s) => live(k, s)), when = (lv: number) => { const v = mid(r.map((x) => (Number.isNaN(x.reach[lv]) ? 99 : x.reach[lv]))); return v > 90 ? "not in 14 days" : v < 0.02 ? `${(v * 1440).toFixed(1)} min` : `day ${(v + 1).toFixed(1)}`; };
+    const r = seeds.map((s) => live(k, s)), when = (lv: number) => { const v = mid(r.map((x) => (Number.isNaN(x.reach[lv]) ? 99 : x.reach[lv]))); return v > 98.9 ? "not yet" : v < 0.02 ? `${(v * 1440).toFixed(1)} min` : `day ${(v + 1).toFixed(1)}`; };
     console.log(`\n${k.name.padEnd(8)} ${k.visits.length} visits a day of ${k.mins} min`);
     console.log(`  stadium at the end of each day  ${r[0].day.map((_, d) => mid(r.map((x) => x.day[d]))).join(" ")}`);
-    console.log(`  reached 2: ${when(2)}   3: ${when(3)}   4: ${when(4)}`);
+    console.log(`  reached 2: ${when(2)}   3: ${when(3)} ${[4, 5, 6, 7, 8, 9, 10].map((l) => `   ${l}: ${when(l)}`).join("")}`);
     console.log(`  first 15 min: ${mid(r.map((x) => x.blank)).toFixed(0)} s of waiting more than 20 s with nothing to do, longest wait ${Math.max(...r.map((x) => x.worst)).toFixed(0)} s (at ${mid(r.map((x) => x.gapAt)).toFixed(1)} min)`);
     console.log(`  builders idle ${(mid(r.map((x) => x.idle)) * 100).toFixed(0)}% of all time · ${mid(r.map((x) => x.acts)).toFixed(0)} moves a visit · ${mid(r.map((x) => x.deadVisits))} of ${r[0].visits} visits with under 4 moves`);
     console.log(`  leaving a visit from stadium 2 on: a 6 to 10 hour job was on offer ${(mid(r.map((x) => x.offered)) * 100).toFixed(0)}% of the time, and could be paid for ${(mid(r.map((x) => x.payable)) * 100).toFixed(0)}%`);
-    const c = r[0].c; console.log(`  after 14 days: ${standing(c)} buildings, ${buildersOf(c).total} builders, ${c.cash} cash, ${c.talent} talent, ${c.tickets} tickets, ${Object.values(c.players).join("/")} players`);
+    const c = r[0].c; console.log(`  after ${DAYS} days: ${standing(c)} buildings, ${buildersOf(c).total} builders, ${c.cash} cash, ${c.talent} talent, ${c.tickets} tickets, ${Object.values(c.players).join("/")} players`);
   }
   const s = stuck(); console.log(s.length ? `\nDEAD ENDS\n${s.join("\n")}` : "\nno price is bigger than the stores can hold"); if (s.length) process.exitCode = 1;
  

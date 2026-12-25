@@ -25,7 +25,7 @@ const far = (x: number, y: number) => Math.sqrt(x * x + y * y);
 /** From a point to the nearest wall of a building. */
 const reach = (b: Stand, x: number, y: number) => { const r = rect(b); return far(Math.max(r.x0 - x, 0, x - r.x1), Math.max(r.y0 - y, 0, y - r.y1)); };
 const middle = (b: Stand) => ({ x: b.x + FOOT[b.type][0] / 2, y: b.y + FOOT[b.type][1] / 2 });
-export const toughness = (b: Stand) => Math.round(SHUTS[b.type] * 1.32 ** (b.level - 1));
+export const toughness = (b: Stand) => Math.round(SHUTS[b.type] * (b.type === "stadium" ? 1.2 : 1.32) ** (b.level - 1));
 /** Turns a small whole number into one from 0 to 1. Not luck: the same man always gets the same. */
 const own = (n: number) => { const h = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); return ((h ^ (h >>> 12)) >>> 0) / 4294967296; };
 
@@ -34,7 +34,7 @@ export function begin(ground: Ground, squad: Squad): Fight {
   for (const b of ground.buildings) { const r = rect(b), n = toughness(b); left.set(b.id, n); full.set(b.id, n); for (let y = r.y0; y < r.y1; y++) for (let x = r.x0; x < r.x1; x++) solid[y * LAND + x] = 1; x0 = Math.min(x0, r.x0); y0 = Math.min(y0, r.y0); x1 = Math.max(x1, r.x1); y1 = Math.max(y1, r.y1); }
   for (const [type, x, y] of ground.clutter ?? []) for (let j = y; j < y + FOOT[type][1]; j++) for (let i = x; i < x + FOOT[type][0]; i++) if (i >= 0 && j >= 0 && i < LAND && j < LAND) rough[j * LAND + i] = 1;
   const none = () => Object.fromEntries(PLAYER_IDS.map((p) => [p, 0])) as Squad;
-  return { ground, bench: { ...squad }, step: 0, men: [], balls: [], left, full, cool: new Map(), soak: [], solid, rough, fit: Object.fromEntries(PLAYER_IDS.map((p) => [p, KICKS[p].hp])) as Squad, edge: [x0 - 2, y0 - 2, x1 + 2, y1 + 2], sent: none(), log: [], noise: [], over: false };
+  return { ground, bench: { ...squad }, step: 0, men: [], balls: [], left, full, cool: new Map(), soak: [], solid, rough, fit: Object.fromEntries(PLAYER_IDS.map((p) => [p, KICKS[p].hp])) as Squad, edge: [Math.max(1, x0 - 2), Math.max(1, y0 - 2), Math.min(LAND - 1, x1 + 2), Math.min(LAND - 1, y1 + 2)], sent: none(), log: [], noise: [], over: false };
 }
 export type NoSend = "over" | "none" | "line" | "crowd";
 export function whyNotSend(f: Fight, p: PlayerId, x: number, y: number): NoSend | null {
@@ -54,21 +54,24 @@ function choose(f: Fight, m: Man): Stand | null {
   for (const b of f.ground.buildings) if (standing(f, b)) { const d = reach(b, m.x, m.y) + (wants && !wants.includes(b.type) ? 1000 : 0); if (d < score) { score = d; best = b; } } return best;
 }
 /** The way round: the shortest walk to anywhere he can kick it from. Eight ways, never through a corner. */
-function route(f: Fight, m: Man, b: Stand): number[] {
-  const range = KICKS[m.kind].range * 0.92, from = Math.min(LAND - 1, Math.max(0, Math.floor(m.y))) * LAND + Math.min(LAND - 1, Math.max(0, Math.floor(m.x))), cost = new Float64Array(LAND * LAND).fill(Infinity), back = new Int32Array(LAND * LAND).fill(-1), shut = new Uint8Array(LAND * LAND);
+function route(f: Fight, m: Man, b: Stand | null): { way: number[]; to: Stand } | null {
+  const goals = b ? [b] : f.ground.buildings.filter((k) => standing(f, k)), sx = 0.5 + own(m.id * 7 + 3) * 0.6 - 0.3, sy = 0.5 + own(m.id * 11 + 5) * 0.6 - 0.3; // the spot in a square where he likes to stand
+  const range = KICKS[m.kind].range * 0.97, from = Math.min(LAND - 1, Math.max(0, Math.floor(m.y))) * LAND + Math.min(LAND - 1, Math.max(0, Math.floor(m.x))), cost = new Float64Array(LAND * LAND).fill(Infinity), back = new Int32Array(LAND * LAND).fill(-1), shut = new Uint8Array(LAND * LAND);
   const heap: [number, number][] = [[0, from]], add = (k: [number, number]) => { let i = heap.push(k) - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
   const take = () => { const top = heap[0], last = heap.pop()!; if (heap.length) { heap[0] = last; for (let i = 0; ;) { let c = i * 2 + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[i][0] <= heap[c][0]) break; [heap[c], heap[i]] = [heap[i], heap[c]]; i = c; } } return top; };
-  cost[from] = 0; const guess = (x: number, y: number) => Math.max(0, reach(b, x + 0.5, y + 0.5) - range);
+  cost[from] = 0; const guess = (x: number, y: number) => (b ? Math.max(0, reach(b, x + sx, y + sy) - range) : 0);
   while (heap.length) {
     const [, k] = take(); if (shut[k]) continue; shut[k] = 1; const x = k % LAND, y = (k - x) / LAND;
-    if (reach(b, x + 0.5, y + 0.5) <= range && (!f.solid[k] || k === from)) { const way: number[] = []; for (let i = k; i !== from && i >= 0; i = back[i]) way.push(i); return way; }
+    const to = f.solid[k] && k !== from ? undefined : goals.find((g) => reach(g, x + sx, y + sy) <= range); if (to) { const way = [k]; for (let i = back[k]; i !== from && i >= 0; i = back[i]) way.push(i); return { way, to }; }
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
       const i = x + dx, j = y + dy; if ((!dx && !dy) || i < 0 || j < 0 || i >= LAND || j >= LAND) continue; const n = j * LAND + i; if (shut[n] || f.solid[n] || (dx && dy && (f.solid[y * LAND + i] || f.solid[j * LAND + x]))) continue;
       const c = cost[k] + (dx && dy ? Math.SQRT2 : 1) * (f.rough[n] ? 3 : 1); if (c < cost[n]) { cost[n] = c; back[n] = k; add([c + guess(i, j), n]); }
     }
   }
-  return [];
+  return null;
 }
+/** Finds his way to the one he fancies; walled off, to whatever he can get at. False: nowhere to go just now. */
+function lead(f: Fight, m: Man): boolean { const r = route(f, m, m.at) ?? route(f, m, null); if (!r) { m.at = null; m.path = []; m.wait = 20; return false; } m.at = r.to; m.path = r.way; return true; }
 function thump(f: Fight, b: Stand, n: number) {
   const had = f.left.get(b.id)!; if (had <= 0) return; f.left.set(b.id, Math.max(0, had - n)); f.noise.push({ what: "thump", id: b.id });
   if (had - n <= 0) { f.noise.push({ what: "shut", id: b.id }); for (const m of f.men) if (m.at === b) { m.at = null; m.path = []; m.wait = 2 + Math.floor(own(m.id) * 5); } }
@@ -88,14 +91,14 @@ export function tick(f: Fight) {
   for (const m of f.men) {
     if (m.off) { const c = LAND / 2, dx = m.x - c, dy = m.y - c, d = far(dx, dy) || 1; m.fx = dx / d; m.fy = dy / d; m.x += m.fx * 0.13; m.y += m.fy * 0.13; continue; } // beaten: walks off, straight home
     if (m.wait > 0) m.wait--; const k = KICKS[m.kind];
-    if (!m.at) { if (m.wait > 0) continue; m.at = choose(f, m); if (!m.at) continue; m.path = route(f, m, m.at); }
+    if (!m.at) { if (m.wait > 0) continue; m.at = choose(f, m); if (!m.at || !lead(f, m)) continue; }
     const c = middle(m.at), near = reach(m.at, m.x, m.y);
     if (near <= k.range && m.path.length < 2) {
       const r = rect(m.at), tx = Math.min(r.x1 - 0.4, Math.max(r.x0 + 0.4, m.x)), ty = Math.min(r.y1 - 0.4, Math.max(r.y0 + 0.4, m.y)), d = far(c.x - m.x, c.y - m.y) || 1; m.fx = (c.x - m.x) / d; m.fy = (c.y - m.y) / d;
       if (m.wait <= 0) { m.wait = k.every; m.kick = 4; f.balls.push({ x: m.x, y: m.y, fx: m.x, fy: m.y, n: 0, of: Math.max(2, Math.round(near / k.pace) + 1), high: k.high, hurt: k.hurt * (k.wants?.includes(m.at.type) ? k.more : 1), by: m, man: null, stand: m.at }); m.path = [-1 - Math.round(tx * 10) - Math.round(ty * 10) * 1000]; f.noise.push({ what: "kick" }); }
       continue;
     }
-    if (m.path.length && m.path[0] < 0) m.path = []; if (!m.path.length) { m.path = route(f, m, m.at); if (!m.path.length) { let near2 = Infinity; for (const b of f.ground.buildings) if (standing(f, b) && b !== m.at) { const d = reach(b, m.x, m.y); if (d < near2) { near2 = d; m.at = b; } } m.path = route(f, m, m.at); if (!m.path.length && reach(m.at, m.x, m.y) > k.range) m.wait = 20; continue; } } // walled off: whatever is in the way will do
+    if (m.path.length && m.path[0] < 0) m.path = []; if (!m.path.length && !lead(f, m)) continue;
     let go = k.speed * (m.wet ? GUARDS.sprinkler!.slows! : 1) * 0.1; const sway = own(m.id * 7 + 3) * 0.6 - 0.3, lean = own(m.id * 11 + 5) * 0.6 - 0.3;
     while (go > 0 && m.path.length) { const n = m.path[m.path.length - 1], x = (n % LAND) + 0.5 + sway, y = Math.floor(n / LAND) + 0.5 + lean, dx = x - m.x, dy = y - m.y, d = far(dx, dy); if (d > 0.001) { m.fx = dx / d; m.fy = dy / d; } if (d <= go) { m.x = x; m.y = y; go -= d; m.path.pop(); } else { m.x += m.fx * go; m.y += m.fy * go; go = 0; } }
   }
