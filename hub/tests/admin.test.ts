@@ -104,7 +104,7 @@ describe("people and profiles", () => {
   });
 
   it("opening an invite you don't need changes nothing, and it still works for the right person", () => {
-    const { token } = as(T.Harry!, "people.invite", { space: own, name: "Sam", role: "viewer" }); expect(b.lookInvite(token, T.Harry!)).toMatchObject({ signedInAs: "Harry", alreadyIn: true, name: "Sam" }); expect(() => b.acceptInvite(token, { asMe: T.Harry, device: "x" })).toThrow("already in Harry");
+    const { token } = as(T.Harry!, "people.invite", { space: own, name: "Sam", role: "viewer" }); expect(b.lookInvite(token, T.Harry!)).toMatchObject({ signedInAs: "Harry", alreadyIn: true, name: "Sam", handle: "harry" }); expect(() => b.acceptInvite(token, { asMe: T.Harry, device: "x" })).toThrow("already in Harry");
     expect(b.me(T.Harry!)!.spaces.find((s) => s.id === own)!.role).toBe("owner"); const S = b.acceptInvite(token, { login: "sam", password: PW, device: "x" })!; expect(b.me(S)!.spaces.map((s) => s.role)).toEqual(["viewer"]); expect(b.lookInvite(as(T.Harry!, "people.invite", { space: own, name: "Mikey" }).token, T.Mikey!)).toMatchObject({ signedInAs: "Mikey", alreadyIn: false });
   });
   it("the last one who runs a profile stays the one who runs it, whichever way it is tried", () => {

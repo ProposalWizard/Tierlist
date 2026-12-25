@@ -213,8 +213,8 @@ export class Book {
   }
   private invite(t: string) { const i = one<{ id: string; personId: string | null; name: string | null; spaceId: string | null; role: Role; canApprove: number; by: string; endsAt: number; usedAt: number | null }>(this.db, "SELECT * FROM invites WHERE hash=?", hashed(t)); if (!i || i.usedAt || i.endsAt < this.now() || (i.spaceId && !one(this.db, "SELECT 1 FROM spaces WHERE id=? AND archivedAt IS NULL", i.spaceId))) throw oops("gone", "This invite link has been used or has run out. Ask for a new one."); return i; }
   lookInvite(t: string, session: string | null) {
-    const i = this.invite(t), p = i.personId ? this.person(i.personId) : null, s = i.spaceId ? one<{ name: string }>(this.db, "SELECT name FROM spaces WHERE id=?", i.spaceId) : null, by = this.person(i.by), me = session ? this.me(session) : null;
-    return { name: p?.name ?? i.name ?? "", login: p?.login ?? null, space: s?.name ?? null, by: by?.name ?? "Harry", reset: !!p?.hash, signedInAs: me && !i.personId ? me.person.name : null, /** They opened their own invite by mistake: nothing to join. */ alreadyIn: !!me && !i.personId && me.spaces.some((x) => x.id === i.spaceId) };
+    const i = this.invite(t), p = i.personId ? this.person(i.personId) : null, s = i.spaceId ? one<{ name: string; handle: string }>(this.db, "SELECT name,handle FROM spaces WHERE id=?", i.spaceId) : null, by = this.person(i.by), me = session ? this.me(session) : null;
+    return { name: p?.name ?? i.name ?? "", login: p?.login ?? null, space: s?.name ?? null, /** Its place in the address, so whoever joins lands there. */ handle: s?.handle ?? null, by: by?.name ?? "Harry", reset: !!p?.hash, signedInAs: me && !i.personId ? me.person.name : null, /** They opened their own invite by mistake: nothing to join. */ alreadyIn: !!me && !i.personId && me.spaces.some((x) => x.id === i.spaceId) };
   }
   acceptInvite(t: string, a: { name?: string; login?: string; password?: string; asMe?: string | null; device: string; from?: string }): string | null {
     return this.db.tx(() => {
