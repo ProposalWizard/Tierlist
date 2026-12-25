@@ -68,14 +68,14 @@ async function step(e: Engine, id: string, kept: Unsure | null): Promise<After> 
     },
     save(next, state) {
       const no = e.within((c): Error | null => {
-        const x = c.t.targets.get(t.id), q = x && c.t.posts.get(x.postId), asks = (live(next) && !live(seen)) || (state === "sending" && !!x && !busy(x)), sets = goes(next) !== goes(seen) && goes(next) != null;
+        const x = c.t.targets.get(t.id), q = x && c.t.posts.get(x.postId), asks = state === "sending" || (live(next) && !live(seen)), sets = goes(next) !== goes(seen) && goes(next) != null;
         // What was about to be asked for is not asked for after all, so it isn't written down either.
         const known = asks || goes(next) !== goes(seen) ? seen : next;
         if (!x || !q || !same(x.step, seen)) { if (known) leave(c, known); return new Stopped(); }
         if (OVER.has(x.state)) { if (known) { c.t.targets.patch(x.id, { step: known }); if (x.state === "cancelled") clearAway(c, { ...x, step: known }); } return new Stopped(); }
         const mine = q.approvedPrint === p.approvedPrint && yesStands(c, q);
-        // Looking for something that may be live goes on without a yes. Everything else stops here, and starts again with what is true now.
-        if (!mine && !(live(seen) && live(next))) { if (known) c.t.targets.patch(x.id, { step: known, ...(busy(x) && !live(known) ? { state: "preparing" as const } : {}), changedAt: c.now }); settle(c, q.id); return new Stopped(); }
+        // Looking for something that may be live goes on without a yes. Everything else stops here, also asking for the same thing once more, and starts again with what is true now.
+        if (!mine && (asks || sets || !(live(seen) && live(next)))) { if (known) c.t.targets.patch(x.id, { step: known, ...(busy(x) && !live(known) ? { state: "preparing" as const } : {}), changedAt: c.now }); settle(c, q.id); return new Stopped(); }
         if (asks && c.now < q.at!) return new Error(`${a.platform} asked to go live before its time`); if (sets && goes(next) !== q.at) return new Error(`${a.platform} set a timer for another time than was approved`);
         if ((asks || sets) && c.now > q.at! + TOO_LATE) return new Plain(LATE_WORDS); const why = asks || sets ? already(c, q, x, a) : null; if (why) return new Plain(why);
         const to = state ?? (asks ? "sending" : x.state === "waiting" || (busy(x) && live(seen) && !live(next)) ? "preparing" : x.state); c.t.targets.patch(x.id, { step: next, state: to, changedAt: c.now }); seen = next; if (to !== x.state) { settle(c, q.id); c.touch("posts"); } return null;
@@ -180,6 +180,8 @@ export const postTidy: Handler = (e, j) => { const id = j.key.split("/")[0]!; re
   const own = (j.data?.step ?? null) as Step | null, t = e.t.targets.get(id), a = e.t.accounts.get(String(j.data?.accountId ?? t?.accountId ?? "")), p = e.t.posts.get(String(j.data?.postId ?? t?.postId ?? "")), s = own ?? t?.step ?? null, ad = a && adapterOf(a); if (!a || !s || !ad?.tidy) return;
   // It was put back in the post before we got to it.
   if (!own && t!.state !== "cancelled" && t!.state !== "done") return;
+  // They posted it by hand, and the link they gave is this very upload: they put it out there themselves. Then there is nothing to clear away.
+  if (!own && t!.state === "done" && t!.externalId && Object.values(s).includes(t!.externalId)) { e.db.run("UPDATE targets SET step=NULL WHERE id=?", id); return; }
   const l: Loose = { a, p, step: s, goes: ad.goesAt?.(s) ?? null, where: ad.where?.(s) ?? a.url ?? null, maybe: ad.maybeLive?.(s) }, there = PLATFORM[a.platform].name, keep = !!j.data?.keepLive;
   return insist(e, j, l, async (login, told) => {
     const u = (await ad.tidy!(e, a, login, s, keep)) ?? {}, x = own ? null : e.t.targets.get(id);

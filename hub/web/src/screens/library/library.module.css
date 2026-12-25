@@ -92,7 +92,9 @@
 .pic { position: relative; margin-bottom: 9px; border-radius: 9px; overflow: hidden; background: #000; }
 .pic > span:first-child { width: 100%; height: 100%; border-radius: 0; }
 .pic video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.count { position: absolute; right: 5px; top: 5px; display: flex; gap: 5px; align-items: center; padding: 1px 7px; border-radius: 5px; background: #000c; color: #fff; font: 600 13px/1.45 var(--body); }
+/* A card is less tall than a short. The hook is written near the top of the film, so more of the bottom goes. */
+.pic img, .pic video { object-position: 50% 22%; }
+.count { position: absolute; right: 5px; bottom: 5px; display: flex; gap: 5px; align-items: center; padding: 1px 7px; border-radius: 5px; background: #000c; color: #fff; font: 600 13px/1.45 var(--body); }
 .count svg { width: 15px; height: 15px; }
 .check { position: absolute; top: 10px; left: 10px; z-index: 2; width: 26px; height: 26px; margin: 0; accent-color: var(--act); border-radius: 5px; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #0007; opacity: 0; cursor: pointer; }
 .picking .check, .check:focus-visible, .check:checked { opacity: 1; }

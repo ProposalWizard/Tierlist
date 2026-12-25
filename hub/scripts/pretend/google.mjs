@@ -12,6 +12,8 @@
 //   seconds, width, height  what the next uploads look like      session: <ms>                     how long an upload address lives (1 week)
 //   off: ["youtube"]        that API isn't turned on in Google Cloud (also "youtubeanalytics", "youtubereporting")
 //   hides: <ms>             a new video doesn't show up in lists for this long
+//   denies: <ms>            it is public, and for this long YouTube says that it is private; with wrong: "gone" that there is no such
+//                           video, with "failed" that it is broken. again: "no" or "gone": what a second request to make it public gets
 import { createHash, randomBytes } from "node:crypto";
 
 const HOUR = 3_600_000, DAY = 24 * HOUR, KB256 = 262_144, SCOPE = "https://www.googleapis.com/auth/";
@@ -140,7 +142,10 @@ function details(b, want, now, old) {
 const upload = (v, now) => (v.doneAt > now ? "uploaded" : v.broken ? "failed" : v.rejected ? "rejected" : "processed"), pic = (ctx, v, name = "mqdefault") => `${ctx.base}/i.ytimg.com/vi/${v.id}/${name}.jpg`;
 const seen = (v, now) => { if (!v.publicAt || v.publicAt > now) return { views: 0, likes: 0, comments: 0 }; const h = num(v.id), top = 1500 + (h % 60_000), age = (now - v.publicAt) / DAY, views = Math.round(top * (1 - Math.exp(-age / 3)) + age * (h % 40)); return { views, likes: Math.round(views * 0.045), comments: Math.round(views * 0.003) }; };
 const length = (v) => { const s = Math.round(v.seconds), m = Math.floor(s / 60), h = Math.floor(m / 60); return `PT${h ? `${h}H` : ""}${m % 60 ? `${m % 60}M` : ""}${s % 60 ? `${s % 60}S` : ""}`; };
+/** It is public, and YouTube doesn't say so yet. */
+const denied = (ctx, v, now) => v.publicAt != null && now - v.publicAt < (ctx.how.google?.denies ?? 0);
 function shape(ctx, g, v, list, mine, now, q) {
+  if (denied(ctx, v, now)) v = { ...v, broken: ctx.how.google.wrong === "failed" ? "codec" : v.broken, publicAt: null, snippet: { ...v.snippet, publishedAt: v.uploadedAt }, status: { ...v.status, privacyStatus: "private", publishAt: null } };
   const s = seen(v, now), done = v.doneAt <= now, o = { kind: "youtube#video", etag: id(12), id: v.id }, thumb = (name, width, height) => ({ url: pic(ctx, v, name), width, height });
   if (list.includes("snippet")) o.snippet = { publishedAt: iso(v.snippet.publishedAt), channelId: v.channelId, title: v.snippet.title, description: v.snippet.description, thumbnails: { default: thumb("default", 120, 90), medium: thumb("mqdefault", 320, 180), high: thumb("hqdefault", 480, 360) }, channelTitle: g.channels[v.channelId].title, ...(v.snippet.tags.length ? { tags: v.snippet.tags } : {}), categoryId: v.snippet.categoryId, liveBroadcastContent: "none", ...(v.snippet.defaultLanguage ? { defaultLanguage: v.snippet.defaultLanguage } : {}), localized: { title: v.snippet.title, description: v.snippet.description } };
   // `containsSyntheticMedia` is only told back on a write, never when reading.
@@ -186,10 +191,10 @@ const YOUTUBE = {
   },
   async "GET /youtube/v3/videos"({ req, url, q, c, ctx }) {
     const { g, now } = c; only(url, ["part", "id", "maxHeight", "maxWidth", "hl"], ["id"]); const ch = caller(c, req, READ), want = parts(url, VIDEO_PARTS), ids = q.get("id").split(","); pay(c, 1); if (ids.length > 50) stop(400, "invalidFilters", "The request specifies too many ids.", "youtube.parameter");
-    return list("videoListResponse", ids.map((i) => g.videos[i]).filter((v) => v && now >= v.uploadedAt + (c.how.hides ?? 0) && (v.channelId === ch.id || v.status.privacyStatus !== "private")).map((v) => { if (v.channelId !== ch.id && want.includes("processingDetails")) stop(403, "forbidden", "The request is not properly authorized to access video file or processing information."); return shape(ctx, g, v, want, v.channelId === ch.id, now, q); }));
+    return list("videoListResponse", ids.map((i) => g.videos[i]).filter((v) => v && now >= v.uploadedAt + (c.how.hides ?? 0) && !(c.how.wrong === "gone" && denied(ctx, v, now)) && (v.channelId === ch.id || v.status.privacyStatus !== "private")).map((v) => { if (v.channelId !== ch.id && want.includes("processingDetails")) stop(403, "forbidden", "The request is not properly authorized to access video file or processing information."); return shape(ctx, g, v, want, v.channelId === ch.id, now, q); }));
   },
   async "PUT /youtube/v3/videos"({ req, url, c, ctx, mine }) {
-    const { g, now } = c; only(url, ["part"]); const ch = caller(c, req, WRITE), want = parts(url, VIDEO_PARTS), b = await body(req); pay(c, 50); if (!b.id) stop(400, "missingRequiredParameter", "Missing video id", "youtube.parameter"); const v = mine(b.id, ch); details(b, want, now, v); v.edits++;
+    const { g, now } = c; only(url, ["part"]); const ch = caller(c, req, WRITE), want = parts(url, VIDEO_PARTS), b = await body(req); pay(c, 50); if (!b.id) stop(400, "missingRequiredParameter", "Missing video id", "youtube.parameter"); const v = mine(b.id, ch); if (c.how.again && v.publicAt && b.status?.privacyStatus === "public") { v.again = (v.again ?? 0) + 1; if (c.how.again === "gone") stop(404, "videoNotFound", "The video that you are trying to update cannot be found.", "youtube.video"); stop(403, "forbidden", "The video is public already."); } details(b, want, now, v); v.edits++;
     // What is left out of a part that was named is cleared, or goes back to what YouTube starts with.
     if (want.includes("snippet")) { const s = b.snippet; v.snippet = { ...v.snippet, title: s.title, description: s.description ?? "", tags: s.tags ?? [], categoryId: String(s.categoryId), defaultLanguage: s.defaultLanguage ?? v.snippet.defaultLanguage }; } if (want.includes("paidProductPlacementDetails")) v.paid = b.paidProductPlacementDetails?.hasPaidProductPlacement ?? false;
     if (want.includes("status")) {

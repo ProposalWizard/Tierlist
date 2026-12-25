@@ -31,7 +31,9 @@ describe("notes on a moment", () => {
     expect(w.as(mikey, "note.edit", { id: n.id, atS: 1.5 })).toMatchObject({ atS: 1.5, toS: null, text: "Too late" }); expect(w.as(mikey, "note.edit", { id: n.id, text: "Half a second too late" }).atS).toBe(1.5);
     expect(() => w.as(helper, "note.edit", { id: n.id, text: "no" })).toThrow(/Only the person who wrote/); expect(() => w.as(claude, "note.edit", { id: n.id, text: "no" })).toThrow(/Only the person who wrote/);
     expect(() => w.as(helper, "note.remove", { id: n.id })).toThrow(/Only the person who wrote/); expect(() => w.as(claude, "note.remove", { id: n.id })).toThrow(/on the website/);
-    w.as(helper, "note.add", { videoId: v.id, parentId: n.id, text: "ok" }); w.as(harry, "note.remove", { id: n.id }); expect(w.as(harry, "notes.list", { videoId: v.id })).toEqual([]);
+    // An answer has words of its own, and never a moment.
+    const r = w.as(helper, "note.add", { videoId: v.id, parentId: n.id, text: "ok" }); expect(w.as(helper, "note.edit", { id: r.id, text: "Fixed in version 2", atS: 3 })).toMatchObject({ text: "Fixed in version 2", atS: null, parentId: n.id }); expect(() => w.as(mikey, "note.edit", { id: r.id, text: "no" })).toThrow(/Only the person who wrote/);
+    w.as(harry, "note.remove", { id: n.id }); expect(w.as(harry, "notes.list", { videoId: v.id })).toEqual([]);
   });
   it("stays with the first person when two tick the same note, and an answer opens it again", () => {
     const { w, v } = ready(); w.upload(mikey, v.id); const n = w.as(harry, "note.add", { videoId: v.id, atS: 2, text: "Louder" });
@@ -131,6 +133,7 @@ describe("which video a file is", () => {
   const all = [V("a", 47, "short", "Where are they now: Real Madrid 2018"), V("b", 48, "short", "Guess the player from 3 clubs"), V("c", 14, "long", "What if you were born as Ronaldo?"), V("d", 47, "long", "The Football Iceberg, part 1"), V("e", 9, "static", "Combined XI: Arsenal and City"), V("f", 442, "short", "Why keepers wear gloves now"), V("g", 50, "short", "Ronaldo or Messi: 10 questions")];
   it.each([
     ["047.mp4", 47, null, ""], ["047 - Where are they now - v2.mp4", 47, 2, "Where are they now"], ["v2_Real Madrid_final.mov", null, 2, "Real Madrid"], ["KIB_047_real-madrid_v03 (1).mp4", 47, 3, "real-madrid"], ["short 47 v3.mp4", 47, 3, ""], ["7 - Goals of the week.mp4", 7, null, "Goals of the week"],
+    ["keepers gloves FINAL 2.mp4", null, null, "keepers gloves"], ["Real Madrid_final2.mov", null, null, "Real Madrid"], ["Top 10 edit 3.mp4", null, null, "Top 10"], ["Champions League Final 2.mp4", null, null, "Champions League Final 2"],
     ["7-1 Brazil Germany.mp4", null, null, "7-1 Brazil Germany"], ["2018 where are they now.mp4", null, null, "2018 where are they now"], ["10 greatest goals.mp4", null, null, "10 greatest goals"], ["IMG_2034.MOV", null, null, ""], ["Screen Recording 2026-12-25 at 10.31.22.mov", null, null, ""], ["Guess the player FINAL FINAL 1080x1920 60fps.mp4", null, null, "Guess the player"],
     ["#12 born as ronaldo.mp4", 12, null, "born as ronaldo"], ["born as ronaldo version 4.mp4", null, 4, "born as ronaldo"], ["3a7d1f2e-9b1c-4c55-8a11-1c2d3e4f5a6b.mp4", null, null, ""], ["Mbappé penalty.mp4", null, null, "Mbappé penalty"],
   ] as const)("reads %s", (file, num, version, title) => { expect(readName(file)).toMatchObject({ num, version, title }); });
@@ -158,6 +161,11 @@ describe("which video a file is", () => {
       expect(whichVideo(name, one, "short")).toMatchObject({ id: "s", sure: true }); expect(whichVideo(name, one)).toMatchObject({ id: "s", sure: true });
       expect(whichVideo(name, one, "long")).toMatchObject({ id: "s", sure: false, maybe: ["s", "l"], why: 'The name fits 001 "Where are they now: Real Madrid 2018", but that is a short and this file is wide.' });
       expect(whichVideo("001 - Where are they now Real Madrid 2018 - Long - v1.mp4", one, "short").why).toBe('The name fits 001 "Where are they now: Real Madrid 2018", but that is a short and the name says long video.');
+    });
+    it("doesn't take one plain word for a title", () => {
+      const all = [V("a", 1, "short", "Where are they now: Real Madrid 2018"), V("b", 2, "short", "What if Messi had stayed?"), V("c", 3, "short", "Who am I?")];
+      for (const f of ["where.mp4", "what if.mp4", "who.mp4"]) expect(whichVideo(f, all, "short"), f).toMatchObject({ id: null, sure: false, maybe: [] });
+      expect(whichVideo("who am i v2.mp4", all, "short")).toMatchObject({ id: "c", sure: true }); expect(whichVideo("madrid.mp4", all, "short")).toMatchObject({ id: "a", sure: false });
     });
     it("offers nothing that only shares words every title has", () => { expect(whichVideo("003 - The Footballer Who Never Played - v1.mp4", [V("a", 3, "short", "The slip that cost the title"), V("b", 7, "short", "Penalty kings: who never misses")], "short").maybe).toEqual(["a"]); expect(fit("What if you were born as Cristiano", "What if you were born as Messi").how).toBe("near"); });
     it("goes by the title when it belongs to another video, and still asks", () => {
@@ -237,6 +245,20 @@ describe("versions and the library", () => {
     const two = w.upload(claude, v.id); w.as(harry, "version.approve", { id: two.id }); const g = w.as(harry, "video.get", { id: v.id }); expect(g.video.approved?.n).toBe(2); expect(g.posts[0]).toMatchObject({ state: "approved", version: { n: 1 } });
     expect(() => w.as(harry, "version.unapprove", { id: one.id })).toThrow(/on its way/); expect(() => w.as(harry, "version.remove", { id: one.id })).toThrow(/used in a post/);
     expect(w.as(harry, "post.version", { id: p.id, versionId: two.id })).toMatchObject({ state: "approved", version: { n: 2 } }); w.as(harry, "version.remove", { id: one.id }); expect(w.as(harry, "video.get", { id: v.id }).versions.map((r) => r.n)).toEqual([2]);
+  });
+  it("a post says so when a newer version came in than the one it sends, and that version waits for a look again", () => {
+    const { w, v } = ready(); w.upload(mikey, v.id); w.as(harry, "account.add", { platform: "practice", name: "Practice" }); const accounts = [{ accountId: w.as(harry, "accounts.list", {}).accounts[0]!.id }];
+    const p = w.as(harry, "post.prepare", { videoId: v.id, at: START + 8 * H, accounts }), now = () => w.as(harry, "post.get", { id: p.id }), review = () => w.as(harry, "today", {}).toReview.map((x) => x.latest!.n); expect(now().newer).toBeNull(); expect(review()).toEqual([1]);
+    // Waiting for a yes: it moves along by itself once somebody approves the new one.
+    w.clock.now += H; const two = w.upload(claude, v.id); expect(now()).toMatchObject({ version: { n: 1 }, newer: { id: two.id, n: 2, approved: false, takes: true, by: "u_mikey", via: "claude", label: "Mikey's Claude", at: w.clock.now } });
+    w.as(harry, "version.approve", { id: two.id }); expect(now()).toMatchObject({ version: { n: 2 }, newer: null }); expect(review()).toEqual([]);
+    // It has its yes: it stays on what was approved, whatever comes in, and the new one is not forgotten because the video is booked.
+    w.as(harry, "post.approve", { id: p.id }); expect(w.as(harry, "video.get", { id: v.id }).video.stage).toBe("scheduled"); const three = w.upload(mikey, v.id); expect(now()).toMatchObject({ state: "approved", version: { n: 2 }, newer: { n: 3, approved: false, takes: false } }); expect(review()).toEqual([3]);
+    expect(w.as(harry, "today", {}).next[0]).toMatchObject({ id: p.id, newer: { n: 3 } }); expect(w.as(harry, "calendar.range", { from: "2026-12-28", to: "2026-12-28" }).posts[0]).toMatchObject({ newer: { n: 3 } });
+    w.as(harry, "version.approve", { id: three.id }); expect(now()).toMatchObject({ version: { n: 2 }, newer: { n: 3, approved: true, takes: false } }); expect(review()).toEqual([]); w.as(harry, "post.version", { id: p.id, versionId: three.id }); expect(now()).toMatchObject({ version: { n: 3 }, newer: null });
+    // Out: there is nothing left to change, but a cut that comes in after that still waits for a look.
+    const t = now().targets[0]!; w.db.run("UPDATE targets SET state='done', doneAt=? WHERE id=?", w.clock.now, t.id); w.db.run("UPDATE posts SET state='done' WHERE id=?", p.id); w.db.run("UPDATE videos SET stage='posted', stageAt=? WHERE id=?", w.clock.now, v.id); expect(review()).toEqual([]);
+    w.clock.now += H; w.upload(mikey, v.id); expect(now().newer).toBeNull(); expect(review()).toEqual([4]);
   });
   describe("saying yes to many at once", () => {
     const many = (n: number) => { const w = world(), vs = Array.from({ length: n }, (_, i) => { const v = w.as(harry, "video.create", { title: `Copied ${i + 1}` }); return { v, r: w.upload(mikey, v.id) }; }); return { w, vs, ids: vs.map((x) => x.r.id) }; };
