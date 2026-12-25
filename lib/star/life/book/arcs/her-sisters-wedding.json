@@ -2,7 +2,7 @@
  "id": "arc-her-sisters-wedding",
  "title": "Plus One",
  "owner": "partner",
- "summary": "Your partner's sister's getting married, on a Saturday, and you're at home that day. She's not saying anything. It just says plus one on the invite. She'd like to put a name. If not, she can always put her coat on the chair.",
+ "summary": "Your partner's sister's getting married, on a Saturday, and you've got a game on. She's not saying anything. It just says plus one on the invite. She'd like to put a name. If not, she can always put her coat on the chair.",
  "size": "medium",
  "about": {
   "who": [
@@ -185,7 +185,7 @@
       "p1": {
        "who": "partner",
        "say": [
-        "\"My sister's got a date. It's a Saturday. You're at home, three o'clock. I'm not saying anything. I'm just telling you.\""
+        "\"My sister's got a date. It's a Saturday. I've had a look, and you've got one on. I'm not saying anything. I'm just telling you.\""
        ],
        "replies": [
         {
@@ -518,7 +518,7 @@
       "outcomes": [
        {
         "if": "arc.went=='no'",
-        "text": "\"How far's the church?\" he says. \"Twenty minutes, on a Saturday?\" You're there at one, and she has to move her coat. You're back in the dressing room for quarter past two with a flower on. You're on the bench.",
+        "text": "\"How far's the church?\" he says. \"Twenty minutes, on a Saturday?\" You're there at one, and she has to move her coat. You're in the dressing room for quarter past two, with a flower on. You're on the bench.",
         "effects": {
          "boss": -4
         },
@@ -551,7 +551,7 @@
         }
        },
        {
-        "text": "\"How far's the church?\" he says. \"Twenty minutes, on a Saturday?\" You see them do the rings. You're back in the dressing room for quarter past two with a flower on. You're on the bench.",
+        "text": "\"How far's the church?\" he says. \"Twenty minutes, on a Saturday?\" You see them do the rings. You're in the dressing room for quarter past two, with a flower on. You're on the bench.",
         "effects": {
          "boss": -4
         },

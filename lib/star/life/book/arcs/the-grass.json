@@ -580,7 +580,7 @@
       "outcomes": [
        {
         "if": "arc.spoke==1",
-        "text": "He waves back, with everything but his back. He goes a bit wrong on the stripe. He has to get down and look at it, and he's there till dinner.",
+        "text": "He waves back, with everything but his back. The stripe goes a bit wrong. He points at your boots till you take them off. You go in over it in your socks. He's there till dinner, putting it straight.",
         "npc": [
          {
           "slot": "groundsman",

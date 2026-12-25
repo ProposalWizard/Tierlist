@@ -262,7 +262,7 @@
        "replies": [
         {
          "id": "ring",
-         "label": "\"I'll ring them. I'll get it cut.\"",
+         "label": "\"Give me their number.\"",
          "tone": "kind",
          "end": "ring"
         },

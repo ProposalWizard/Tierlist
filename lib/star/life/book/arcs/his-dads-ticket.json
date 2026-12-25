@@ -681,7 +681,7 @@
     "choices": [
      {
       "id": "now",
-      "label": "\"Get your coat. We'll go now.\"",
+      "label": "\"Get your coat. Come on.\"",
       "tone": "brave",
       "outcomes": [
        {

@@ -307,7 +307,7 @@
         },
         {
          "id": "bed",
-         "label": "\"I'm going to bed.\"",
+         "label": "\"I'm off to bed.\"",
          "tone": "calm",
          "end": "bed"
         }

@@ -1,15 +1,16 @@
 {
  "id": "arc-the-last-highlighter",
- "title": "The last highlighter",
+ "title": "What time d'you finish?",
  "owner": "dad",
- "summary": "Your last contract is on the kitchen table, and your dad has taken a day off to read it with a highlighter, the same as he did with your first. He's brought the first one too.",
+ "summary": "Your dad's asked to have a look at your contract. He did every word of your first one. This time he's only done the one line. It's the last day. It says the date, he says. It doesn't say what time.",
  "size": "small",
  "about": {
   "who": [
    "your dad"
   ],
   "tone": [
-   "family"
+   "funny",
+   "warm"
   ]
  },
  "start": {
@@ -39,28 +40,28 @@
  "ends": [
   {
    "id": "both-copies",
-   "title": "Both copies",
-   "text": "Your dad keeps your first contract and your last one in the same folder, both highlighted, in the same yellow."
+   "title": "Half four, ish",
+   "text": "He's put them both in a folder, your first one and that one. There's a lot of yellow in one, and there's one line in the other. He still has a practice, now and then. He's got it down to twenty-four minutes."
   },
   {
    "id": "signed-quick",
-   "title": "Signed quick",
-   "text": "You signed your last contract before your dad could read it. He highlighted his copy anyway, after."
+   "title": "In case",
+   "text": "The man on the gate's still got that towel. He wants to know if anybody's coming back for it."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "lhl-1-table",
-   "title": "The kitchen table",
+   "title": "Just the one line",
    "stage": "screen",
    "gameScreen": "contract",
    "n": 1,
    "event": {
     "id": "arc-lhl-1-table",
-    "title": "The kitchen table",
+    "title": "Just the one line",
     "category": "life",
-    "place": "home",
+    "place": "home:dads",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -72,7 +73,7 @@
      ]
     },
     "setup": [
-     "Your last contract on the kitchen table. Your dad has a highlighter and his reading glasses, and a folder with your first contract in it, the pages gone soft. \"Same as last time. Line by line.\""
+     "Your dad's asked to have a look at your contract, the one you're on now. He's got your first one out as well. That one's all yellow, every word. This time he's only done one line."
     ],
     "talk": {
      "start": "a",
@@ -80,50 +81,146 @@
       "a": {
        "who": "dad",
        "say": [
-        "\"Clause nine. They've done it again.\"",
-        "{if told(arc-the-highlighter:page-by-page)}\"You said page by page, the first time. Same again.\"{/if}",
-        "{if told(arc-the-highlighter:page-four)}\"Page four, you said, the first time. Your face.\"{/if}",
-        "{if told(arc-the-highlighter:signed-early)}\"You signed the first one while I was still on page four.\"{/if}",
-        "{if told(arc-the-highlighter:signing-tonight)}\"You said you were signing that night, and you did. Not this time.\"{/if}"
+        "\"There,\" he says. He's got his finger on it. It's the last day. \"It doesn't say what time.\""
        ],
        "replies": [
         {
-         "id": "read",
-         "label": "Sit down and read it with him.",
+         "id": "what",
+         "label": "\"What time what?\"",
+         "tone": "honest",
+         "goto": "b"
+        },
+        {
+         "id": "why",
+         "label": "\"They never put a time on, Dad.\"",
+         "tone": "calm",
+         "goto": "b"
+        }
+       ]
+      },
+      "b": {
+       "who": "dad",
+       "say": [
+        "\"What time you finish,\" he says. \"Only I'll have to see about parking.\""
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"Parking for what?\"",
+         "tone": "confident",
+         "goto": "c"
+        },
+        {
+         "id": "age",
+         "label": "\"Dad. I'm {you.age}.\"",
+         "tone": "honest",
+         "goto": "c2"
+        }
+       ]
+      },
+      "c": {
+       "who": "dad",
+       "say": [
+        "\"Well, how else are you getting home?\" he says."
+       ],
+       "replies": [
+        {
+         "id": "four",
+         "label": "\"About half four.\"",
          "tone": "kind",
-         "end": "read",
+         "end": "four",
          "told": "read-with-him"
         },
         {
-         "id": "sign",
-         "label": "\"Dad, it's fine. I'll just sign.\"",
+         "id": "taxi",
+         "label": "\"There's taxis, Dad.\"",
          "tone": "calm",
-         "end": "sign",
+         "end": "taxi",
+         "told": "just-sign"
+        },
+        {
+         "id": "last",
+         "label": "\"It might not be the last one.\"",
+         "tone": "honest",
+         "goto": "d"
+        }
+       ]
+      },
+      "c2": {
+       "who": "dad",
+       "say": [
+        "\"I know how old you are,\" he says. \"How are you getting home?\""
+       ],
+       "replies": [
+        {
+         "id": "four",
+         "label": "\"About half four.\"",
+         "tone": "kind",
+         "end": "four",
+         "told": "read-with-him"
+        },
+        {
+         "id": "taxi",
+         "label": "\"There's taxis, Dad.\"",
+         "tone": "calm",
+         "end": "taxi",
+         "told": "just-sign"
+        },
+        {
+         "id": "last",
+         "label": "\"It might not be the last one.\"",
+         "tone": "honest",
+         "goto": "d"
+        }
+       ]
+      },
+      "d": {
+       "who": "dad",
+       "say": [
+        "\"No,\" he says. \"No, course.\" He's not moved his finger. \"Only it's June. It'll be light.\""
+       ],
+       "replies": [
+        {
+         "id": "four",
+         "label": "\"Half four, then.\"",
+         "tone": "kind",
+         "end": "four",
+         "told": "read-with-him"
+        },
+        {
+         "id": "taxi",
+         "label": "\"There's taxis, Dad.\"",
+         "tone": "calm",
+         "end": "taxi",
          "told": "just-sign"
         }
        ]
       }
      },
      "ends": {
-      "read": [
+      "four": [
        {
-        "text": "Three hours. Clause nine is fine this time. He highlights it anyway.",
+        "text": "He writes it in. \"Half four,\" he puts, in pen, on your contract. He has a look at it. He puts \"ish\".",
+        "effects": {
+         "boss": -1
+        },
         "npc": [
          {
           "slot": "dad",
-          "bond": 6
+          "bond": 8,
+          "respect": 2
          }
         ],
         "arc": {
          "set": {
-          "path": "read"
+          "path": "four"
          }
         }
        }
       ],
-      "sign": [
+      "taxi": [
        {
-        "text": "You sign it on the worktop. He puts the highlighter back in his pocket with the lid on.",
+        "text": "\"No, that's sensible,\" he says. He puts the lid on. He knows a good one, he says. He's got their card. He goes through every drawer in the kitchen.",
         "npc": [
          {
           "slot": "dad",
@@ -132,7 +229,7 @@
         ],
         "arc": {
          "set": {
-          "path": "sign"
+          "path": "taxi"
          }
         }
        }
@@ -148,30 +245,29 @@
      }
     ]
    },
-   "hint": "Your dad wants to read your last contract"
+   "hint": "Your dad's asked to see your contract"
   },
   {
    "id": "lhl-2-later",
-   "title": "The folder",
-   "stage": "screen",
-   "gameScreen": "contract",
+   "title": "Twenty-six minutes",
+   "stage": "3d",
    "after": {
     "beat": "lhl-1-table",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     2,
+     8
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-lhl-2-later",
-    "title": "The folder",
+    "title": "Twenty-six minutes",
     "category": "life",
-    "place": "home:dads",
+    "place": "compound:car-park",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "dad",
     "trigger": {
      "when": [
@@ -179,119 +275,111 @@
      ]
     },
     "setup": [
-     "A season on. Your dad's folder is out on the table at Christmas.",
-     "{if told(read-with-him)}\"Three hours you sat with me,\" he says. \"Clause nine and all.\"{/if}{if told(just-sign)}\"You said it was fine and just signed,\" he says. \"It was fine.\"{/if}"
+     "You come out after training, and your dad's parked outside. He's got the engine on. There's a towel on the front seat. {if arc.path=='four'}It's twenty-eight minutes past four.{/if}"
     ],
-    "choices": [
-     {
-      "id": "look",
-      "label": "Look in the folder.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='read'",
-        "text": "First contract, last contract, both yellow. Clause nine on both.",
-        "npc": [
-         {
-          "slot": "dad",
-          "bond": 8
-         }
-        ],
-        "remember": [
-         {
-          "slot": "dad",
-          "tag": "read-both-my-contracts",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "both-copies"
-        },
-        "cutscene": "cs-handshake",
-        "book": "both-contracts-highlighted"
-       },
-       {
-        "text": "Your last contract, highlighted after you'd signed it. Clause nine twice.",
-        "npc": [
-         {
-          "slot": "dad",
-          "bond": -2,
-          "respect": -2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "dad",
-          "tag": "signed-the-last-one-without-me",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "signed-quick"
-        },
-        "cutscene": "cs-handshake"
-       }
-      ]
-     },
-     {
-      "id": "leave",
-      "label": "Leave it for him.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='read'",
-        "text": "He shows the whole table anyway.",
-        "npc": [
-         {
-          "slot": "dad",
-          "bond": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "dad",
-          "tag": "read-both-my-contracts",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "both-copies"
-        },
-        "cutscene": "cs-drive-past",
-        "book": "both-contracts-highlighted"
-       },
-       {
-        "text": "He puts it away before you can see.",
-        "npc": [
-         {
-          "slot": "dad",
-          "bond": -4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "dad",
-          "tag": "signed-the-last-one-without-me",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "signed-quick"
-        },
-        "cutscene": "cs-drive-past"
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "dad",
       "pick": "dad"
      }
-    ]
+    ],
+    "talk": {
+     "start": "p1",
+     "nodes": {
+      "p1": {
+       "who": "dad",
+       "say": [
+        "{if arc.path=='four'}\"It's only a practice,\" he says. \"Twenty-six minutes. I came the back way.\"{/if}{if arc.path=='taxi'}\"I'm not stopping,\" he says. \"I'm only seeing what the parking's like.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "in",
+         "label": "Get in.",
+         "tone": "kind",
+         "end": "in"
+        },
+        {
+         "id": "mud",
+         "label": "\"What's the towel for?\"",
+         "tone": "honest",
+         "goto": "p2"
+        },
+        {
+         "id": "cant",
+         "label": "\"I can't, Dad. I've got the physio.\"",
+         "tone": "calm",
+         "end": "cant"
+        }
+       ]
+      },
+      "p2": {
+       "who": "dad",
+       "say": [
+        "\"Well, you're not getting in my car like that,\" he says. You've had a shower. You've got your good coat on."
+       ],
+       "replies": [
+        {
+         "id": "in",
+         "label": "Sit on the towel.",
+         "tone": "kind",
+         "end": "in"
+        },
+        {
+         "id": "cant",
+         "label": "\"I can't, Dad. I've got the physio.\"",
+         "tone": "calm",
+         "end": "cant"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "in": [
+       {
+        "text": "\"How was it?\" he says. \"All right,\" you say. \"Did you score?\" It was only training. You tell him you got two. He misses the turning. You've left your bag in there, and you've got to go back for it on the bus.",
+        "effects": {
+         "energy": -4
+        },
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 10,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "let-me-pick-him-up",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "both-copies"
+        },
+        "book": "both-contracts-highlighted"
+       }
+      ],
+      "cant": [
+       {
+        "text": "\"No, you get on,\" he says. He's still there when you have a look out of the window. He's gone when you come out. He's left the towel with the man on the gate, in case.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "end": "signed-quick"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, your dad's folder"
+   "hint": "Your dad's parked outside training"
   }
  ]
 }

@@ -113,7 +113,7 @@
         },
         {
          "id": "next",
-         "label": "\"Ask me next time.\"",
+         "label": "\"Ask me again.\"",
          "tone": "calm",
          "end": "next",
          "told": "next-time"
@@ -1223,7 +1223,7 @@
         },
         {
          "id": "no",
-         "label": "\"I'm in my slippers.\"",
+         "label": "\"I've got my slippers on.\"",
          "tone": "honest",
          "end": "no"
         }

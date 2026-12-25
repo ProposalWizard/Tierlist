@@ -1,8 +1,8 @@
 {
  "id": "arc-his-boots",
- "title": "His boots",
+ "title": "One's an eight",
  "owner": "vet",
- "summary": "At seventeen you clean an old pro's boots, the old way. One morning he throws them back at you. A season on he's leaving, and there's an envelope on his peg.",
+ "summary": "You do the old pro's boots every morning, before anybody's in. Today he's brought them back. There's mud in the left one, he says. There isn't. What he wants to know is, did you look inside it?",
  "size": "small",
  "about": {
   "who": [
@@ -37,31 +37,32 @@
   }
  ],
  "vars": {
-  "path": "none"
+  "path": "none",
+  "foot": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-envelope",
-   "title": "The envelope",
-   "text": "You cleaned his boots for a year, and when he left he paid for your driving lessons."
+   "title": "Somebody",
+   "text": "They buy two pairs between them now, him and the postman. They send you a card, every birthday. It's got a twenty in it."
   },
   {
    "id": "cleaned-my-own",
-   "title": "Clean your own",
-   "text": "You told an old pro to clean his own boots. He did, and he never spoke to you again."
+   "title": "There must be somebody",
+   "text": "He's still got forty odd boots in the back of his car. You always know when he's coming."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "hbt-1",
-   "title": "Not clean enough",
+   "title": "Did you look inside?",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-hbt-1",
-    "title": "Not clean enough",
+    "title": "Did you look inside?",
     "category": "squad",
     "place": "compound:boot-room",
     "size": "small",
@@ -79,7 +80,7 @@
      ]
     },
     "setup": [
-     "You clean {vet.short}'s boots every morning before the first team comes in. It's how it's always been done. Today he comes into the boot room holding them by the laces."
+     "You do {vet.name}'s boots every morning, before anybody's in. Today he's brought them back. He shuts the door behind him."
     ],
     "talk": {
      "start": "v1",
@@ -87,31 +88,25 @@
       "v1": {
        "who": "vet",
        "say": [
-        "He drops them at your feet. \"There's mud in the studs. I've told you. Do them again before I'm out of the shower.\""
+        "\"There's mud in the left one,\" he says. There isn't. He's not letting go of it. \"Did you look inside it?\""
        ],
        "replies": [
         {
-         "id": "again",
-         "label": "Do them again.",
-         "tone": "humble",
-         "end": "again"
+         "id": "nine",
+         "label": "\"It says nine.\"",
+         "tone": "honest",
+         "goto": "v3"
         },
         {
-         "id": "where",
-         "label": "\"Show me where.\"",
-         "tone": "honest",
+         "id": "no",
+         "label": "\"No.\"",
+         "tone": "lie",
          "goto": "v2"
         },
         {
-         "id": "own",
-         "label": "\"Do your own.\"",
-         "tone": "fiery",
-         "end": "own"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
+         "id": "again",
+         "label": "\"I'll do them again.\"",
+         "tone": "humble",
          "end": "again"
         }
        ]
@@ -119,72 +114,158 @@
       "v2": {
        "who": "vet",
        "say": [
-        "He crouches and digs a matchstick of mud out of the front stud with his thumbnail. \"There. That's a slip in the box in March. That's a goal.\""
+        "\"Right. Good,\" he says. He stands there. \"Why, what would you have seen?\""
        ],
        "replies": [
         {
-         "id": "again",
-         "label": "\"Right. Again.\"",
-         "tone": "humble",
-         "end": "again"
+         "id": "eight",
+         "label": "\"One's a nine, and one's an eight.\"",
+         "tone": "honest",
+         "goto": "v4"
         },
         {
-         "id": "own",
-         "label": "\"It's one bit of mud.\"",
-         "tone": "fiery",
-         "end": "own"
+         "id": "boots",
+         "label": "\"Nothing. Boots.\"",
+         "tone": "lie",
+         "end": "again"
+        }
+       ]
+      },
+      "v3": {
+       "who": "vet",
+       "say": [
+        "\"What does the other one say?\" he says."
+       ],
+       "replies": [
+        {
+         "id": "eight",
+         "label": "\"Eight.\"",
+         "tone": "honest",
+         "goto": "v4"
+        },
+        {
+         "id": "boots",
+         "label": "\"I didn't look, honest.\"",
+         "tone": "lie",
+         "end": "again"
+        }
+       ]
+      },
+      "v4": {
+       "who": "vet",
+       "say": [
+        "He's got his foot against the door. \"Who've you told?\""
+       ],
+       "replies": [
+        {
+         "id": "nobody",
+         "label": "\"Nobody.\"",
+         "tone": "humble",
+         "end": "kept"
+        },
+        {
+         "id": "hurt",
+         "label": "\"Does it hurt?\"",
+         "tone": "kind",
+         "goto": "v5"
+        },
+        {
+         "id": "lads",
+         "label": "\"The lads'll love this.\"",
+         "tone": "reckless",
+         "end": "told"
+        }
+       ]
+      },
+      "v5": {
+       "who": "vet",
+       "say": [
+        "\"Only in shops,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "nobody",
+         "label": "\"I've not told anybody.\"",
+         "tone": "kind",
+         "end": "kept"
+        },
+        {
+         "id": "lads",
+         "label": "\"The lads'll love this.\"",
+         "tone": "reckless",
+         "end": "told"
         }
        ]
       }
      },
      "ends": {
-      "again": [
+      "kept": [
        {
-        "text": "You do them with a toothpick. He checks every stud and puts them on without a word. On Saturday he scores with his left.",
+        "text": "He gives you a tenner, and he goes out. He comes back in. He takes the tenner off you, and he gives you a twenty. He's never given anybody a twenty.",
         "npc": [
          {
           "slot": "vet",
-          "respect": 6,
-          "bond": 4
+          "bond": 7,
+          "respect": 5
          }
         ],
         "remember": [
          {
           "slot": "vet",
-          "tag": "did-his-boots-again",
+          "tag": "kept-quiet-about-his-feet",
           "strength": 2
          }
         ],
         "arc": {
          "set": {
-          "path": "again"
+          "path": "kept"
          }
         }
        }
       ],
-      "own": [
+      "told": [
        {
-        "text": "The boot room goes quiet. He picks the boots up and cleans them himself on the bench next to you. It takes him two minutes.",
+        "text": "You only tell one of them. By dinner time there's a clown's shoe hung on his peg. It's just the left one.",
         "effects": {
-         "team": -1
+         "team": 3
         },
         "npc": [
          {
           "slot": "vet",
-          "respect": -4,
-          "grudge": 10
+          "bond": -4,
+          "grudge": 8
          }
         ],
         "remember": [
          {
           "slot": "vet",
-          "tag": "told-me-to-clean-my-own",
+          "tag": "told-the-lads-about-his-feet",
           "strength": 2
          }
         ],
         "arc": {
          "set": {
-          "path": "own"
+          "path": "told"
+         }
+        }
+       }
+      ],
+      "again": [
+       {
+        "text": "You do them again. He stands there the whole time. \"And you didn't see anything?\" he says. He asks you on the stairs, as well. He asks you in the dinner queue.",
+        "effects": {
+         "energy": -2
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": 1,
+          "respect": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "kept"
          }
         }
        }
@@ -204,125 +285,182 @@
      }
     ]
    },
-   "hint": "The old pro's boots"
+   "hint": "He's brought his boots back"
   },
   {
-   "id": "hbt-2",
-   "title": "His last day",
+   "id": "hbt-1b-back",
+   "title": "There must be somebody",
    "stage": "3d",
-   "after": {
-    "beat": "hbt-1",
-    "seasons": [
-     1,
-     1
-    ]
-   },
-   "n": 2,
+   "n": 1,
    "event": {
-    "id": "arc-hbt-2",
-    "title": "His last day",
+    "id": "hbt-1b-back",
+    "title": "There must be somebody",
     "category": "squad",
-    "place": "compound:dressing-room",
+    "place": "compound:car-park",
     "size": "small",
-    "rarity": "callback",
+    "rarity": "common",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "vet",
     "trigger": {
      "when": [
-      "arrive:training"
+      "arrive:training",
+      "home:evening"
      ]
     },
     "setup": [
-     "A season on. {vet.short} has been released. His peg is empty except for an envelope with your name on it.",
-     "{if arc.path=='own'}You haven't cleaned his boots since that morning.{/if}"
+     "{if arc.path=='kept'}{vet.short} wants to show you something. He has a look round the car park, and he opens the back of his car. It's full of football boots. They're brand new. There's about forty of them, and there isn't a pair.{/if}",
+     "{if arc.path=='told'}{vet.short} does his own boots now. He's got the back of his car open, and it's full of football boots, all brand new. There's about forty, and there isn't a pair. He sees you, and he shuts it on his coat.{/if}"
     ],
-    "choices": [
-     {
-      "id": "open",
-      "label": "Open it.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='again'",
-        "text": "It's a voucher for ten driving lessons and a note: \"Studs.\" One of the old lads tells you he's done it for every boot boy for nine years.",
-        "npc": [
-         {
-          "slot": "vet",
-          "respect": 4,
-          "bond": 8
-         }
-        ],
-        "remember": [
-         {
-          "slot": "vet",
-          "tag": "left-me-the-driving-lessons",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "the-envelope"
-        },
-        "cutscene": "cs-kit-room"
-       },
-       {
-        "text": "It's the boot room key. A note on the back says: \"Your turn to teach one.\" Nothing else.",
-        "npc": [
-         {
-          "slot": "vet",
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "cleaned-my-own"
-        },
-        "cutscene": "cs-kit-room"
-       }
-      ]
+    "talk": {
+     "start": {
+      "if": "arc.path=='told'",
+      "then": "t1",
+      "else": "a"
      },
-     {
-      "id": "ring",
-      "label": "Ring him first.",
-      "tone": "kind",
-      "outcomes": [
+     "nodes": {
+      "t1": {
+       "who": "vet",
+       "say": [
+        "\"What are you looking at?\" he says. He can't go anywhere. He's shut in."
+       ],
+       "replies": [
+        {
+         "id": "coat",
+         "label": "Open it for him.",
+         "tone": "kind",
+         "goto": "a"
+        },
+        {
+         "id": "sorry",
+         "label": "\"I only told one of them.\"",
+         "tone": "humble",
+         "goto": "t2"
+        },
+        {
+         "id": "off",
+         "label": "\"Nothing. See you, then.\"",
+         "tone": "cold",
+         "end": "bin"
+        }
+       ]
+      },
+      "t2": {
+       "who": "vet",
+       "say": [
+        "\"It only takes one,\" he says. You have to open it for him. The boots start coming out."
+       ],
+       "replies": [
+        {
+         "id": "look",
+         "label": "Pick them up.",
+         "tone": "kind",
+         "goto": "a"
+        },
+        {
+         "id": "off",
+         "label": "Leave him to it.",
+         "tone": "cold",
+         "end": "bin"
+        }
+       ]
+      },
+      "a": {
+       "who": "vet",
+       "say": [
+        "\"You've got to buy two pairs, see,\" he says. \"Every time, since I was fourteen. And then you've got these.\" It's a left eight and a right nine. \"They're good boots, them. There must be SOMEBODY.\""
+       ],
+       "replies": [
+        {
+         "id": "look",
+         "label": "\"I'll have a look for him.\"",
+         "tone": "kind",
+         "end": "look"
+        },
+        {
+         "id": "asked",
+         "label": "\"Have you ever asked anybody?\"",
+         "tone": "honest",
+         "goto": "a2"
+        },
+        {
+         "id": "bin",
+         "label": "\"Can you not just bin them?\"",
+         "tone": "cold",
+         "end": "bin"
+        }
+       ]
+      },
+      "a2": {
+       "who": "vet",
+       "say": [
+        "\"Asked them WHAT?\" he says."
+       ],
+       "replies": [
+        {
+         "id": "look",
+         "label": "\"I'll have a look for him.\"",
+         "tone": "kind",
+         "end": "look"
+        },
+        {
+         "id": "bin",
+         "label": "\"Right. Yeah. Bin them, then.\"",
+         "tone": "cold",
+         "end": "bin"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "look": [
        {
-        "if": "arc.path=='again'",
-        "text": "He answers on the first ring. \"Open it, then.\" It's ten driving lessons, already paid for.",
+        "text": "You put a card up in the chip shop. WANTED, MAN, LEFT FOOT EIGHT, RIGHT FOOT NINE. You've put your own number on it. You get six calls, all after midnight. They're none of them about boots.",
+        "effects": {
+         "energy": -2,
+         "reputation": -2
+        },
         "npc": [
          {
           "slot": "vet",
+          "bond": 5,
           "respect": 4,
-          "bond": 10
+          "grudge": -4
          }
         ],
         "remember": [
          {
           "slot": "vet",
-          "tag": "left-me-the-driving-lessons",
-          "strength": 3
+          "tag": "looked-for-the-other-man",
+          "strength": 2
          }
         ],
         "arc": {
-         "end": "the-envelope"
-        },
-        "cutscene": "cs-drive-call"
-       },
+         "set": {
+          "foot": "look"
+         }
+        }
+       }
+      ],
+      "bin": [
        {
-        "text": "It rings out. The envelope has the boot room key in it and nothing else.",
+        "text": "\"They're GOOD BOOTS,\" he says. You can hear them all sliding about in the back, right the way down to the roundabout.",
         "npc": [
          {
           "slot": "vet",
-          "grudge": -2
+          "bond": -3
          }
         ],
         "arc": {
-         "end": "cleaned-my-own"
-        },
-        "cutscene": "cs-drive-call"
+         "set": {
+          "foot": "bin"
+         }
+        }
        }
       ]
      }
-    ],
+    },
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -335,7 +473,192 @@
      }
     ]
    },
-   "hint": "A season on, the old pro is leaving"
+   "hint": "He's got the back of his car open",
+   "after": {
+    "beat": "hbt-1",
+    "weeks": [
+     3,
+     7
+    ]
+   }
+  },
+  {
+   "id": "hbt-2",
+   "title": "What size are you?",
+   "stage": "3d",
+   "after": {
+    "beat": "hbt-1b-back",
+    "weeks": [
+     4,
+     10
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-hbt-2",
+    "title": "What size are you?",
+    "category": "squad",
+    "place": "compound:car-park",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "vet",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{if arc.foot=='look'}There's a postman at the gate, and he's not got any post. He's seen a card in the chip shop. \"I've come about the boots,\" says the postman. {vet.short}'s come out to see.{/if}",
+     "{if arc.foot=='bin'}There's a postman at the gate, with a parcel for you to sign. His right shoe's done up tight. His left one's got newspaper sticking out of it. {vet.short}'s just going past you to his car.{/if}"
+    ],
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "vet",
+      "pick": "squad",
+      "where": [
+       "veteran"
+      ],
+      "order": "best"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.foot=='look'",
+      "then": "m1",
+      "else": "n1"
+     },
+     "nodes": {
+      "m1": {
+       "who": "vet",
+       "say": [
+        "\"Left eight?\" he says. \"Right nine,\" says the postman. They look at each other. Neither of them's blinked."
+       ],
+       "replies": [
+        {
+         "id": "car",
+         "label": "Go and get the boots.",
+         "tone": "kind",
+         "end": "meet"
+        },
+        {
+         "id": "photo",
+         "label": "Get your phone out.",
+         "tone": "reckless",
+         "end": "photo"
+        }
+       ]
+      },
+      "n1": {
+       "who": "vet",
+       "say": [
+        "\"Night, then,\" he says to you. He's got his keys out. He's not looking at anybody's feet."
+       ],
+       "replies": [
+        {
+         "id": "size",
+         "label": "\"What size are you, mate?\"",
+         "tone": "kind",
+         "end": "stop"
+        },
+        {
+         "id": "sign",
+         "label": "Sign for the parcel.",
+         "tone": "calm",
+         "end": "missed"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "meet": [
+       {
+        "text": "When you get back they're sat on the kerb in their socks. They've got their feet next to each other, to see. Then they go off for some chips. Nobody asks if you want any.",
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": 10,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "vet",
+          "tag": "found-the-other-man",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-envelope"
+        }
+       }
+      ],
+      "photo": [
+       {
+        "text": "It's everywhere by dinner time. It's just four feet, in socks. He's not spoken to you. He's not had time. He's had nine hundred messages. There's a nurse, and there's a man with a boat, and they're a perfect pair.",
+        "effects": {
+         "fans": 3,
+         "fame": 1
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": 3,
+          "respect": -3
+         }
+        ],
+        "arc": {
+         "end": "the-envelope"
+        }
+       }
+      ],
+      "stop": [
+       {
+        "text": "\"Don't,\" says the postman. \"I'm an eight and a nine.\" {vet.short} puts his bag down. He goes and gets the back of his car open. He's dropped his keys twice.",
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": 10,
+          "respect": 4,
+          "grudge": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "vet",
+          "tag": "found-the-other-man",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-envelope"
+        }
+       }
+      ],
+      "missed": [
+       {
+        "text": "The postman goes off down the road, flapping. {vet.short} pulls out behind him. He's behind him the whole way to the lights. He puts his radio on.",
+        "effects": {
+         "reputation": -1
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": -1
+         }
+        ],
+        "arc": {
+         "end": "cleaned-my-own"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "hint": "There's a postman at the gate"
   }
  ]
 }

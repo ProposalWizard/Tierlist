@@ -1,16 +1,16 @@
 {
  "id": "arc-the-highlighter",
- "title": "Dad and the highlighter",
+ "title": "Just the important bits",
  "owner": "dad",
- "summary": "Your first proper contract is on the kitchen table and your dad has taken a day off work to read it with a highlighter. A season on, he still has his copy.",
+ "summary": "Your first proper contract's on the kitchen table. Your dad's had the afternoon off to read it. He's just highlighted the important bits, he says. It's all yellow. He wants to know why they need your face.",
  "size": "small",
  "about": {
   "who": [
    "dad"
   ],
   "tone": [
-   "warm",
-   "awkward"
+   "funny",
+   "warm"
   ]
  },
  "start": {
@@ -38,26 +38,26 @@
  "ends": [
   {
    "id": "his-copy",
-   "title": "His copy",
-   "text": "Your dad read your first contract line by line, and he still has the copy he highlighted."
+   "title": "Hereinafter",
+   "text": "He does Tuesdays and Thursdays now. You've got to ring first. Yours is still in the drawer, with the batteries. It's a bit see-through, where he's done it twice."
   },
   {
    "id": "signed-alone",
-   "title": "Signed it alone",
-   "text": "You signed your first contract without him. He found out from the club's website."
+   "title": "Page four",
+   "text": "That lad's signed for somebody. He's sent your dad a photo of him doing it. It's on the fridge."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "hil-1",
-   "title": "The kitchen table",
+   "title": "They want your face",
    "stage": "screen",
    "gameScreen": "contract",
    "n": 1,
    "event": {
     "id": "arc-hil-1",
-    "title": "The kitchen table",
+    "title": "They want your face",
     "category": "family",
     "place": "home:kitchen",
     "size": "small",
@@ -74,7 +74,7 @@
      ]
     },
     "setup": [
-     "Your first professional contract is on the kitchen table, eleven pages. Your dad has a yellow highlighter, his reading glasses and a day off work he booked a month ago."
+     "The club's sent your contract, for you to sign. It's your first proper one. It's on the kitchen table, all fourteen pages. Your dad's had the afternoon off to have a look at it. He's got a yellow highlighter."
     ],
     "talk": {
      "start": "f1",
@@ -82,53 +82,68 @@
       "f1": {
        "who": "dad",
        "say": [
-        "\"I just want to go through it. I'm not saying there's anything wrong. Page four, what does image rights mean? Is that your face?\""
+        "\"I've just done the important bits,\" he says. It's all yellow. It's every word. \"Page four. It says here they want your face.\""
        ],
        "replies": [
         {
-         "id": "read",
-         "label": "\"Go on, then. Page by page.\"",
-         "tone": "kind",
-         "end": "read",
-         "told": "page-by-page"
+         "id": "photos",
+         "label": "\"It's just for photos, Dad.\"",
+         "tone": "calm",
+         "goto": "f2"
         },
         {
          "id": "agent",
          "label": "\"The agent's read it, Dad.\"",
          "tone": "honest",
-         "goto": "f2"
+         "goto": "f3"
         },
         {
          "id": "sign",
          "label": "Sign it while he's on page four.",
          "tone": "reckless",
-         "end": "signed",
+         "end": "quick",
          "told": "signed-early"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "goto": "f2"
         }
        ]
       },
       "f2": {
        "who": "dad",
        "say": [
-        "He takes his glasses off. \"I know he has. I'd like to and all. I've never read one before.\""
+        "\"Well, have they asked your mum?\" he says. \"She did most of that.\" He turns over. He licks his thumb first. \"Page five.\""
        ],
        "replies": [
         {
          "id": "read",
-         "label": "\"Page four, then.\"",
+         "label": "Sit down. \"Go on. Page five.\"",
+         "tone": "kind",
+         "end": "read",
+         "told": "page-by-page"
+        },
+        {
+         "id": "sign",
+         "label": "\"I'm just going to sign it, Dad.\"",
+         "tone": "cold",
+         "end": "signed",
+         "told": "signing-tonight"
+        }
+       ]
+      },
+      "f3": {
+       "who": "dad",
+       "say": [
+        "\"Has he?\" he says. He puts the lid on. \"No, good. That's good.\" He squares all the pages up. \"What did he say about page four?\""
+       ],
+       "replies": [
+        {
+         "id": "read",
+         "label": "\"What's on page four?\"",
          "tone": "kind",
          "end": "read",
          "told": "page-four"
         },
         {
          "id": "sign",
-         "label": "\"I'm signing it tonight.\"",
+         "label": "\"He said it's fine.\"",
          "tone": "cold",
          "end": "signed",
          "told": "signing-tonight"
@@ -139,12 +154,16 @@
      "ends": {
       "read": [
        {
-        "text": "It takes three hours. He highlights eleven things and rings the club about one of them himself. They change a word. He's unbearable about it for a month.",
+        "text": "It takes three hours. You were meant to be going out. He rings the club up himself, about your face, and they won't budge. He gets a parking space off them, though. It's for him.",
+        "effects": {
+         "energy": -3,
+         "boss": -1
+        },
         "npc": [
          {
           "slot": "dad",
-          "respect": 4,
-          "bond": 10
+          "bond": 10,
+          "respect": 4
          }
         ],
         "remember": [
@@ -158,17 +177,21 @@
          "set": {
           "path": "read"
          }
+        },
+        "contract": {
+         "years": 3,
+         "wagePct": 5
         }
        }
       ],
       "signed": [
        {
-        "text": "You sign it on the side. He puts the highlighter back in the drawer with the batteries and says well done.",
+        "text": "You sign it on the side, by the toaster. \"Right,\" he says. \"Well done.\" He's still got the lid in his other hand.",
         "npc": [
          {
           "slot": "dad",
-          "respect": -2,
-          "bond": -6
+          "bond": -6,
+          "respect": -2
          }
         ],
         "remember": [
@@ -182,6 +205,38 @@
          "set": {
           "path": "signed"
          }
+        },
+        "contract": {
+         "years": 3,
+         "wagePct": 5
+        }
+       }
+      ],
+      "quick": [
+       {
+        "text": "He's still going. \"And who's 'the Player'?\" he says. He looks up. \"Oh,\" he says. \"Right. Well done.\" He's still got the lid in his other hand.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -6,
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "signed-without-me",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "signed"
+         }
+        },
+        "contract": {
+         "years": 3,
+         "wagePct": 5
         }
        }
       ]
@@ -196,29 +251,29 @@
      }
     ]
    },
-   "hint": "Your first contract is on the table"
+   "hint": "Your dad's got your contract out"
   },
   {
    "id": "hil-2",
-   "title": "The glovebox",
+   "title": "Next",
    "stage": "3d",
    "after": {
     "beat": "hil-1",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     4,
+     10
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-hil-2",
-    "title": "The glovebox",
+    "title": "Next",
     "category": "family",
-    "place": "home:driveway",
+    "place": "home:dads",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "dad",
     "trigger": {
      "when": [
@@ -226,75 +281,236 @@
      ]
     },
     "setup": [
-     "A season on. You borrow your dad's van to move a sofa. In the glovebox, under the tax disc and the mints, is a folded contract with yellow lines all over it.",
-     "{if arc.path=='signed'}It's your contract. He must have printed his own copy off.{/if}"
+     "There's a queue coming out of your mum and dad's kitchen. There's a man with a caravan, and there's a woman with her broadband. They've all brought something in an envelope. \"Next,\" your dad's saying.",
+     "{if arc.path=='read'}He's told the whole street he got you a parking space. There's a photo of it on the fridge.{/if}",
+     "{if arc.path=='signed'}There's a lad in your chair. He's about sixteen. He's got his first contract with him. \"That's your face, that,\" your dad's telling him. \"Your mum did that.\"{/if}"
     ],
-    "choices": [
-     {
-      "id": "ask",
-      "label": "Ask him about it.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "text": "\"Somebody had to read it properly,\" he says. He shows you page four. He's written \"FACE\" in the margin.",
-        "npc": [
-         {
-          "slot": "dad",
-          "respect": 2,
-          "bond": 6
-         }
-        ],
-        "arc": {
-         "end": "his-copy"
-        },
-        "cutscene": "cs-car-park"
-       }
-      ]
-     },
-     {
-      "id": "back",
-      "label": "Put it back where it was.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='read'",
-        "text": "You put it back under the mints. He never knows you saw it.",
-        "npc": [
-         {
-          "slot": "dad",
-          "bond": 1
-         }
-        ],
-        "arc": {
-         "end": "his-copy"
-        },
-        "cutscene": "cs-sofa-text"
-       },
-       {
-        "text": "You put it back under the mints and drive the sofa round to your flat.",
-        "npc": [
-         {
-          "slot": "dad",
-          "bond": 1
-         }
-        ],
-        "arc": {
-         "end": "signed-alone"
-        },
-        "cutscene": "cs-sofa-text"
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "dad",
       "pick": "dad"
      }
-    ]
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='read'",
+      "then": "r1",
+      "else": "s1"
+     },
+     "nodes": {
+      "r1": {
+       "who": "dad",
+       "say": [
+        "\"Sit down a sec,\" he says. He slides a page over to you, so the others can't see. \"What's 'hereinafter'?\""
+       ],
+       "replies": [
+        {
+         "id": "means",
+         "label": "\"It means from now on.\"",
+         "tone": "kind",
+         "goto": "r2"
+        },
+        {
+         "id": "mine",
+         "label": "\"What did you do when it was in mine?\"",
+         "tone": "honest",
+         "goto": "r3"
+        },
+        {
+         "id": "loud",
+         "label": "\"Dad. D'you know what ANY of it means?\"",
+         "tone": "reckless",
+         "end": "loud"
+        }
+       ]
+      },
+      "r2": {
+       "who": "dad",
+       "say": [
+        "\"Oh, thank God,\" he says. He does it in yellow. \"Are you stopping? Only there's nine of them. One of them's a timeshare.\""
+       ],
+       "replies": [
+        {
+         "id": "stop",
+         "label": "Do the man with the caravan.",
+         "tone": "kind",
+         "end": "stop"
+        },
+        {
+         "id": "go",
+         "label": "\"I can't, Dad. I've got training.\"",
+         "tone": "calm",
+         "end": "go"
+        }
+       ]
+      },
+      "r3": {
+       "who": "dad",
+       "say": [
+        "\"I carried on,\" he says. \"It was mostly 'hereinafter', yours.\" He has a look at the queue. \"Are you stopping? Only there's nine of them.\""
+       ],
+       "replies": [
+        {
+         "id": "stop",
+         "label": "Do the man with the caravan.",
+         "tone": "kind",
+         "end": "stop"
+        },
+        {
+         "id": "go",
+         "label": "\"I can't, Dad. I've got training.\"",
+         "tone": "calm",
+         "end": "go"
+        }
+       ]
+      },
+      "s1": {
+       "who": "dad",
+       "say": [
+        "He looks up. \"I won't be long,\" he says. \"There's three in front of you.\""
+       ],
+       "replies": [
+        {
+         "id": "queue",
+         "label": "Get in the queue.",
+         "tone": "humble",
+         "end": "queue"
+        },
+        {
+         "id": "page",
+         "label": "\"Is he on page four?\"",
+         "tone": "honest",
+         "goto": "s2"
+        },
+        {
+         "id": "own",
+         "label": "\"I've done mine, Dad.\"",
+         "tone": "cold",
+         "end": "own"
+        }
+       ]
+      },
+      "s2": {
+       "who": "dad",
+       "say": [
+        "\"He is, yeah,\" he says. \"We're doing it properly.\" The lad's got his own highlighter."
+       ],
+       "replies": [
+        {
+         "id": "queue",
+         "label": "Get in the queue.",
+         "tone": "humble",
+         "end": "queue"
+        },
+        {
+         "id": "own",
+         "label": "\"Well, I've done mine.\"",
+         "tone": "cold",
+         "end": "own"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "loud": [
+       {
+        "text": "It goes quiet, all the way down the queue. \"We're shut,\" he says. He puts the lid on. The man with the caravan's got to reverse it all the way down the road.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -6,
+          "respect": -2
+         }
+        ],
+        "arc": {
+         "end": "his-copy"
+        }
+       }
+      ],
+      "stop": [
+       {
+        "text": "You're there till gone eleven. You do a caravan, a gym and two phones. He gives you your own highlighter. It's the green one. \"Nobody likes that one,\" he says.",
+        "effects": {
+         "energy": -5
+        },
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 9,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "did-a-caravan-with-me",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "his-copy"
+        }
+       }
+      ],
+      "go": [
+       {
+        "text": "\"No, course,\" he says. He gets his page back, and he coughs. \"Hereinafter,\" he says to the woman with the broadband, quite loud. \"Well, there's your problem.\"",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "his-copy"
+        }
+       }
+      ],
+      "queue": [
+       {
+        "text": "You're behind the caravan. It's gone ten when he gets to you. \"Next,\" he says. He gets yours out of the drawer. It's been in there the whole time, all yellow. \"Page four,\" he says.",
+        "effects": {
+         "energy": -4
+        },
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 10,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "got-in-the-queue",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-copy"
+        }
+       }
+      ],
+      "own": [
+       {
+        "text": "\"I know you have,\" he says. \"I was there.\" He goes back to page four. The lad picks a pen up. Your dad moves it.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "end": "signed-alone"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, Dad's van"
+   "hint": "There's a queue out of your mum and dad's kitchen"
   }
  ]
 }

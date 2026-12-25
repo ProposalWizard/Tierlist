@@ -2558,7 +2558,7 @@
       "outcomes": [
        {
         "if": "arc.trained>=1 && !arc.shirt=='took'",
-        "text": "\"Can't talk, I'm crossing,\" he says. Behind him somebody shouts, \"Is he any good?\"",
+        "text": "\"Can't talk, I'm crossing,\" he says. \"Is he any good?\" says a voice behind him.",
         "npc": [
          {
           "slot": "kid",

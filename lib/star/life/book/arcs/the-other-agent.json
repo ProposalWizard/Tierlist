@@ -585,7 +585,7 @@
         },
         {
          "id": "mine",
-         "label": "\"I'll sort it out myself.\"",
+         "label": "\"I can sort it out myself.\"",
          "tone": "cold",
          "end": "mine"
         }

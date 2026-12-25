@@ -1,8 +1,8 @@
 {
  "id": "arc-row-f-again",
- "title": "Row F, again",
+ "title": "He's in row G",
  "owner": "fan",
- "summary": "The man in row F who used to shout at you, and then started shouting for you, has a new target: the young lad who's taken your old place on the wing. He asks you how to stop himself.",
+ "summary": "The man from row F has come to find you. It's his grandson. He's moved. He's in row G now, and he's telling people he's never seen him before in his life. It's the shouting. He'd like to know how you stop.",
  "size": "small",
  "about": {
   "who": [
@@ -39,25 +39,25 @@
  "ends": [
   {
    "id": "row-f-quiet",
-   "title": "Row F, quiet",
-   "text": "The man in row F learned to shout for the young lad too. He says you taught him."
+   "title": "Course I know him",
+   "text": "There's two of them in row F again. One of them shouts. The other one's got hold of his sleeve, for when it gets too loud."
   },
   {
    "id": "row-f-loud",
-   "title": "Row F, loud",
-   "text": "The man in row F still shouts at the young lad. Some people don't change."
+   "title": "Row G",
+   "text": "He's still in row F, and he still says what he sees. There's a little lad sat behind him who's never seen him before in his life."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "rfa-1-ask",
-   "title": "A word in the car park",
+   "title": "He says he doesn't know me",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-rfa-1-ask",
-    "title": "A word in the car park",
+    "title": "He says he doesn't know me",
     "category": "life",
     "place": "club:car-park",
     "size": "small",
@@ -71,7 +71,7 @@
      ]
     },
     "setup": [
-     "{fan.name}, row F, catches you by the car. \"That new lad on the wing. I've been at him all season. I can hear myself and I can't stop. How did you put up with me?\""
+     "{fan.name} from row F's stood by the players' gate with a bag of toffees. He's on his own. He's usually got Maurice with him."
     ],
     "talk": {
      "start": "a",
@@ -79,30 +79,104 @@
       "a": {
        "who": "fan",
        "say": [
-        "He means it. He's holding his season ticket like it might bite him.",
-        "{if told(arc-the-heckler:not-wrong)}\"You told me I wasn't wrong, that first time. Nobody ever said that to me.\"{/if}{if told(arc-the-heckler:come-take-one)}\"You told me to come and take one. I nearly climbed over.\"{/if}"
+        "\"He's moved,\" he says. \"Our Maurice. He's in row G. He's telling people he doesn't know me.\""
        ],
        "replies": [
         {
-         "id": "tell",
-         "label": "\"Shout his name when he gets it right. Just once.\"",
+         "id": "why",
+         "label": "\"What have you done?\"",
+         "tone": "honest",
+         "goto": "b"
+        },
+        {
+         "id": "back",
+         "label": "\"That's only one row back.\"",
+         "tone": "confident",
+         "goto": "c"
+        },
+        {
+         "id": "off",
+         "label": "\"I've got to get off.\"",
+         "tone": "cold",
+         "end": "leave"
+        }
+       ]
+      },
+      "b": {
+       "who": "fan",
+       "say": [
+        "\"I've not done ANYTHING,\" he says. \"It's that lad on the wing. I only say what I see.\" He has a toffee. \"He's got him on his lunch box. Our Maurice has.\""
+       ],
+       "replies": [
+        {
+         "id": "nice",
+         "label": "\"Shout something nice, then.\"",
          "tone": "kind",
-         "end": "tell",
+         "goto": "d",
          "told": "name-once"
         },
         {
-         "id": "honest",
-         "label": "\"I didn't. I hated it.\"",
+         "id": "hated",
+         "label": "\"I hated it, you know.\"",
          "tone": "honest",
-         "end": "honest",
+         "end": "hated",
          "told": "hated-it"
         },
         {
-         "id": "laugh",
-         "label": "\"Shout at the ref instead.\"",
-         "tone": "confident",
-         "end": "laugh",
+         "id": "me",
+         "label": "\"Shout at me instead.\"",
+         "tone": "brave",
+         "end": "me",
          "told": "shout-ref"
+        }
+       ]
+      },
+      "c": {
+       "who": "fan",
+       "say": [
+        "\"I know where it IS,\" he says. \"I can hear him breathing.\""
+       ],
+       "replies": [
+        {
+         "id": "nice",
+         "label": "\"Try shouting something nice.\"",
+         "tone": "kind",
+         "goto": "d",
+         "told": "name-once"
+        },
+        {
+         "id": "hated",
+         "label": "\"I hated it, you know.\"",
+         "tone": "honest",
+         "end": "hated",
+         "told": "hated-it"
+        },
+        {
+         "id": "me",
+         "label": "\"Shout at me instead.\"",
+         "tone": "brave",
+         "end": "me",
+         "told": "shout-ref"
+        }
+       ]
+      },
+      "d": {
+       "who": "fan",
+       "say": [
+        "\"Like what?\" he says."
+       ],
+       "replies": [
+        {
+         "id": "well",
+         "label": "\"Well done?\"",
+         "tone": "kind",
+         "end": "tell"
+        },
+        {
+         "id": "name",
+         "label": "\"Just his name.\"",
+         "tone": "calm",
+         "end": "tell"
         }
        ]
       }
@@ -110,7 +184,7 @@
      "ends": {
       "tell": [
        {
-        "text": "He writes it on the back of his ticket. YOU NAME. ONCE.",
+        "text": "\"Well done,\" he says. He says it like he's reading it off a jar. You can hear him doing it all the way to the bus stop. \"Well DONE. WELL done.\"",
         "npc": [
          {
           "slot": "fan",
@@ -121,36 +195,59 @@
          "set": {
           "path": "tell"
          }
-        },
-        "cutscene": "cs-car-park"
+        }
        }
       ],
-      "honest": [
+      "hated": [
        {
-        "text": "He goes quiet and nods for a long time.",
+        "text": "\"Did you?\" he says. He looks at you for a bit. \"You never said.\" He gives you a toffee. He goes off, and then he comes back, and he gives you the bag.",
         "npc": [
          {
           "slot": "fan",
-          "respect": 5
+          "bond": 2,
+          "respect": 6
          }
         ],
         "arc": {
          "set": {
           "path": "honest"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
-      "laugh": [
+      "me": [
        {
-        "text": "He laughs. The next home game, the referee gets the lot.",
+        "text": "\"Why, what have you done?\" he says. He has a think about it. Next game, you've not even touched it yet. \"WHO CUT THAT?\" You can hear a little lad laughing, one row back.",
+        "effects": {
+         "fans": -2
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 6
+         }
+        ],
         "arc": {
          "set": {
-          "path": "laugh"
+          "path": "me"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
+       }
+      ],
+      "leave": [
+       {
+        "text": "\"No, course,\" he says. \"You get off.\" You have a look back, from the corner. He's holding the bag out to a steward.",
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "leave"
+         }
+        }
        }
       ]
      }
@@ -164,29 +261,29 @@
      }
     ]
    },
-   "hint": "The man from row F wants a word"
+   "hint": "The man from row F's got a bag of toffees"
   },
   {
    "id": "rfa-2-later",
-   "title": "Row F",
+   "title": "What's he ducking for?",
    "stage": "3d",
    "after": {
     "beat": "rfa-1-ask",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     4,
+     10
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-rfa-2-later",
-    "title": "Row F",
+    "title": "What's he ducking for?",
     "category": "life",
     "place": "ground:pitch",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "fan",
     "trigger": {
      "when": [
@@ -194,114 +291,140 @@
      ]
     },
     "setup": [
-     "A season on. You can hear row F from the pitch, same as ever.",
-     "{if told(name-once)}In the warm-up he leans over. \"His name, once. Like you said.\"{/if}",
-     "{if told(hated-it)}In the warm-up he leans over. \"You said you hated it. I've not forgotten.\"{/if}",
-     "{if told(shout-ref)}In the warm-up he leans over. \"I tried the ref, like you said. Didn't last.\"{/if}"
+     "{if arc.path=='tell'}You've been able to hear him all game. \"WELL DONE!\" It's exactly the same voice. Every time he does it the lad on the wing ducks.{/if}",
+     "{if arc.path=='honest'}Row F's been quiet all game. He's got his scarf in his mouth. The lad on the wing keeps having a look over, to see if he's all right.{/if}",
+     "{if arc.path=='me'}You've had it all game. \"WHO CUT THAT?\" \"HAVE YOU GOT A BUS TO CATCH?\" The lad on the wing's not had a thing. He's had a very good game.{/if}",
+     "{if arc.path=='leave'}The lad on the wing's had it all game. \"You're not {you.short}!\" There's an empty seat on each side of him.{/if}",
+     "It's full time, and he's come down to the front. There's a little lad in row G with his hood up."
     ],
-    "choices": [
-     {
-      "id": "listen",
-      "label": "Listen for what he's shouting.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='tell' || arc.path=='honest'",
-        "text": "The young lad's name, once, when he beats his man. Then quiet.",
-        "effects": {
-         "fans": 2
-        },
-        "npc": [
-         {
-          "slot": "fan",
-          "bond": 4,
-          "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "fan",
-          "tag": "taught-me-to-shout-for-the-lad",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "row-f-quiet"
-        }
-       },
-       {
-        "text": "The same old stuff, at the young lad.",
-        "effects": {
-         "fans": -1
-        },
-        "npc": [
-         {
-          "slot": "fan",
-          "respect": -2
-         }
-        ],
-        "arc": {
-         "end": "row-f-loud"
-        }
-       }
-      ]
-     },
-     {
-      "id": "wave",
-      "label": "Wave at row F.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "!arc.path=='laugh'",
-        "text": "He waves back and points at the young lad, thumbs up.",
-        "effects": {
-         "fans": 2
-        },
-        "npc": [
-         {
-          "slot": "fan",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "fan",
-          "tag": "taught-me-to-shout-for-the-lad",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "row-f-quiet"
-        }
-       },
-       {
-        "text": "He waves back and goes straight back to the lad.",
-        "effects": {
-         "fans": -1
-        },
-        "npc": [
-         {
-          "slot": "fan",
-          "bond": 1
-         }
-        ],
-        "arc": {
-         "end": "row-f-loud"
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "fan",
       "pick": "fan"
      }
-    ]
+    ],
+    "talk": {
+     "start": "w1",
+     "nodes": {
+      "w1": {
+       "who": "fan",
+       "say": [
+        "{if arc.path=='tell'}\"I'm being NICE,\" he says. \"What's he ducking for?\"{/if}{if arc.path=='honest'}\"I've not said a word,\" he says. He has to take the scarf out first.{/if}",
+        "{if arc.path=='me'}\"Was that all right?\" he says. \"I'd got some more.\"{/if}{if arc.path=='leave'}\"I can't stop,\" he says. \"I've tried a toffee. I shouted it out. It hit a steward.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "sit",
+         "label": "Go and sit in Maurice's seat.",
+         "tone": "kind",
+         "end": "sit"
+        },
+        {
+         "id": "lad",
+         "label": "Bring the lad on the wing over.",
+         "tone": "brave",
+         "end": "lad"
+        },
+        {
+         "id": "in",
+         "label": "\"I've got to go in.\"",
+         "tone": "cold",
+         "end": "in"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "sit": [
+       {
+        "text": "It's a very small seat. \"That's MINE,\" says a voice behind you. He's got one leg over it already. He's got his elbow in your ear. You're there an hour. Everybody in row F wants a photo.",
+        "effects": {
+         "energy": -4,
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 10,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "fan",
+          "tag": "got-our-maurice-back",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "row-f-quiet"
+        }
+       }
+      ],
+      "lad": [
+       {
+        "text": "The lad comes over with his shoulders up round his ears. \"Well done,\" says {fan.short}. He says it quite quietly, close up. The hood comes down, in row G. \"Do you KNOW him?\" says Maurice. \"Course I know him,\" says {fan.short}.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 8,
+          "respect": 5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "fan",
+          "tag": "got-our-maurice-back",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "row-f-quiet"
+        }
+       }
+      ],
+      "in": [
+       {
+        "if": "arc.path=='tell'",
+        "text": "\"WELL DONE!\" you get, all the way down the tunnel. You duck.",
+        "effects": {
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "end": "row-f-loud"
+        }
+       },
+       {
+        "text": "You have a look back. He's holding a toffee up over his shoulder. He's not looking round. Nobody's taking it.",
+        "effects": {
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "end": "row-f-loud"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, row F"
+   "hint": "You can hear row F from here"
   }
  ]
 }

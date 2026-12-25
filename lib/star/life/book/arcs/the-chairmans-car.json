@@ -1,8 +1,8 @@
 {
  "id": "arc-the-chairmans-car",
- "title": "The chairman's car",
+ "title": "It's very well insured",
  "owner": "chairman",
- "summary": "Your car's in the garage, and the chairman throws you the keys to his for the week. It's old and very, very clean. A season on, he wants to know who scratched it.",
+ "summary": "The chairman wants you to have his car till Friday. It's cream, and it's about forty foot long. There's nothing wrong with it. It's very well insured, he says. You'd not asked.",
  "size": "small",
  "about": {
   "who": [
@@ -39,25 +39,25 @@
  "ends": [
   {
    "id": "owned-up",
-   "title": "Owned up",
-   "text": "You put a scratch on the chairman's old car and told him. He still lends it to you."
+   "title": "Sundays",
+   "text": "You've got a cream car on Sundays, and the chairman's wife's in the back of it. You've asked about the seat. You can't."
   },
   {
    "id": "the-scratch",
-   "title": "The scratch",
-   "text": "Somebody put a scratch on the chairman's old car. He still asks about it."
+   "title": "No accidents, I hope",
+   "text": "The chairman's still got that car. He leaves it outside the station every night, with the window down. It's there every morning. Somebody's always washed it."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "chc-1",
-   "title": "The keys",
+   "title": "Between us",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-chc-1",
-    "title": "The keys",
+    "title": "Between us",
     "category": "club",
     "place": "compound:car-park",
     "size": "small",
@@ -74,8 +74,7 @@
      ]
     },
     "setup": [
-     "Your car's in the garage until Friday. {chairman.short} walks past in the car park and throws you a set of keys on a leather fob. \"Have mine. I've got the wife's. Don't touch the radio.\"",
-     "{if mem(chairman,'zipped-the-jacket-at-the-launch')}\"And don't zip your jacket up over anything in it.\"{/if}"
+     "{chairman.name}'s waiting for you in the car park, next to his car. It's cream, and it's about forty foot long. He's got the keys out. \"Between us,\" he says. \"How d'you get in, in the mornings?\""
     ],
     "talk": {
      "start": "k1",
@@ -83,98 +82,85 @@
       "k1": {
        "who": "chairman",
        "say": [
-        "It's thirty years old, cream, with leather seats and a smell of polish. On Thursday, in the training ground car park, you reverse it into the bollard by the bins. There's a scratch on the back bumper the length of your finger."
+        "\"Well, have this one,\" he says. You'd not said anything yet. \"Have it till Friday. It's very well insured.\""
        ],
        "replies": [
         {
-         "id": "tell",
-         "label": "Ring him straight away.",
+         "id": "wrong",
+         "label": "\"What's wrong with it?\"",
          "tone": "honest",
-         "end": "tell"
+         "goto": "k2"
         },
         {
-         "id": "fix",
-         "label": "Get it fixed before Friday.",
+         "id": "care",
+         "label": "\"I'll really look after it.\"",
+         "tone": "kind",
+         "goto": "k3"
+        },
+        {
+         "id": "ta",
+         "label": "\"Go on, then. Cheers.\"",
+         "tone": "confident",
+         "end": "took"
+        }
+       ]
+      },
+      "k2": {
+       "who": "chairman",
+       "say": [
+        "\"Nothing,\" he says. \"Nothing's wrong with it. It was my wife's father's. You can't move the seat, that's all. She likes it where he had it.\""
+       ],
+       "replies": [
+        {
+         "id": "care",
+         "label": "\"It's safe with me.\"",
+         "tone": "kind",
+         "goto": "k3"
+        },
+        {
+         "id": "ta",
+         "label": "\"Go on, then. Cheers.\"",
+         "tone": "confident",
+         "end": "took"
+        }
+       ]
+      },
+      "k3": {
+       "who": "chairman",
+       "say": [
+        "His face drops. \"Well,\" he says. \"Don't go mad.\" He gives you the keys. \"I wouldn't worry about locking it. It's VERY well insured.\""
+       ],
+       "replies": [
+        {
+         "id": "ta",
+         "label": "\"Right. See you Friday.\"",
          "tone": "calm",
-         "end": "fix"
+         "end": "took"
         },
         {
-         "id": "hide",
-         "label": "Give the keys back and say nothing.",
-         "tone": "lie",
-         "end": "hide"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "end": "hide"
+         "id": "said",
+         "label": "\"You keep saying that.\"",
+         "tone": "honest",
+         "end": "took"
         }
        ]
       }
      },
      "ends": {
-      "tell": [
+      "took": [
        {
-        "text": "He's quiet for a long time on the phone. Then he says he did the same thing in 1994, to the bollard by the bins. He pays for it himself.",
+        "text": "Her father was five foot two. You drive home with your knees round your ears. Everybody stops to let you go. They're all having a look in the back, for the bride.",
         "npc": [
          {
           "slot": "chairman",
-          "respect": 6,
-          "bond": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "chairman",
-          "tag": "owned-up-about-the-car",
-          "strength": 2
+          "bond": 3
          }
         ],
         "arc": {
          "set": {
-          "path": "told"
+          "path": "took"
          }
-        },
-        "cutscene": "cs-drive-call"
-       }
-      ],
-      "fix": [
-       {
-        "text": "A man in an industrial unit fixes it for two weeks' wages, cash, and the colour is nearly right.",
-        "effects": {
-         "moneyWeeks": -2
-        },
-        "npc": [
-         {
-          "slot": "chairman",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "fixed"
-         }
-        },
-        "cutscene": "cs-car-park"
-       }
-      ],
-      "hide": [
-       {
-        "text": "You give him the keys back on Friday with a thank you card. He finds it on Saturday.",
-        "npc": [
-         {
-          "slot": "chairman",
-          "respect": -4,
-          "grudge": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "hid"
-         }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -188,102 +174,99 @@
      }
     ]
    },
-   "hint": "The chairman lends you his car"
+   "hint": "The chairman's got his car keys out"
   },
   {
-   "id": "chc-2",
-   "title": "The bollard",
+   "id": "chc-1b-bollard",
+   "title": "It can happen to anybody",
    "stage": "3d",
-   "after": {
-    "beat": "chc-1",
-    "seasons": [
-     1,
-     1
-    ]
-   },
-   "n": 2,
+   "n": 1,
    "event": {
-    "id": "arc-chc-2",
-    "title": "The bollard",
+    "id": "chc-1b-bollard",
+    "title": "It can happen to anybody",
     "category": "club",
     "place": "compound:car-park",
     "size": "small",
-    "rarity": "callback",
+    "rarity": "common",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "chairman",
     "trigger": {
      "when": [
-      "arrive:training"
+      "home:evening"
      ]
     },
     "setup": [
-     "A season on. The car park. {chairman.short} is standing by the bollard by the bins with his hands in his pockets.",
-     "{if arc.path=='told'}\"Do you want the car again? Mine's free on Tuesday. Mind the bollard.\"{/if}",
-     "{if !arc.path=='told'}\"Somebody touched my car last season. I've had a year to think about who.\"{/if}"
+     "It's the night before you give it back. There's nobody in the car park. There's you, and the car, and that concrete bollard by the bins.",
+     "Your phone goes. \"How is she?\" puts {chairman.short}. \"No accidents, I hope.\" Then there's another one. \"It can happen to anybody.\""
     ],
     "choices": [
      {
-      "id": "own",
-      "label": "\"It was me.\"",
-      "tone": "honest",
+      "id": "park",
+      "label": "Park it nicely.",
+      "tone": "calm",
       "outcomes": [
        {
-        "if": "!arc.path=='told'",
-        "text": "\"I know. I just wanted to hear it.\" He throws you the keys again.",
+        "text": "You put it under a tree. In the morning there's been about forty birds. You're out there at ten to seven with a bucket and a sponge, and it comes up lovely.",
+        "effects": {
+         "energy": -3
+        },
         "npc": [
          {
           "slot": "chairman",
-          "respect": 4,
-          "bond": 4
+          "bond": -2,
+          "respect": 2
          }
         ],
         "arc": {
-         "end": "owned-up"
-        }
-       },
-       {
-        "text": "\"I know, you daft lad. Tuesday.\" He throws you the keys.",
-        "npc": [
-         {
-          "slot": "chairman",
-          "bond": 4
+         "set": {
+          "path": "park"
          }
-        ],
-        "arc": {
-         "end": "owned-up"
         }
        }
       ]
      },
      {
-      "id": "shrug",
-      "label": "Shrug.",
-      "tone": "lie",
+      "id": "back",
+      "label": "Back it into the bollard.",
+      "tone": "reckless",
       "outcomes": [
        {
-        "if": "!arc.path=='told'",
-        "text": "He looks at you, then at the bollard. \"Hm.\" He walks off.",
+        "text": "There's a terrible noise. You get out, and you go round the back to have a look. It's the bollard. It's in two bits. There isn't a mark on the car.",
+        "effects": {
+         "boss": -2
+        },
         "npc": [
          {
           "slot": "chairman",
-          "respect": -2
+          "bond": 4
          }
         ],
         "arc": {
-         "end": "the-scratch"
+         "set": {
+          "path": "bollard"
+         }
         }
-       },
+       }
+      ]
+     },
+     {
+      "id": "leave",
+      "label": "Leave it at the station with the keys in.",
+      "tone": "brave",
+      "outcomes": [
        {
-        "text": "\"Tuesday, then.\" He throws you the keys anyway.",
+        "text": "You go back in the morning. It's still there. It's cleaner. Somebody's wound your window up for you.",
         "npc": [
          {
           "slot": "chairman",
-          "bond": 2
+          "bond": 3
          }
         ],
         "arc": {
-         "end": "owned-up"
+         "set": {
+          "path": "station"
+         }
         }
        }
       ]
@@ -297,7 +280,151 @@
      }
     ]
    },
-   "hint": "A season on, the chairman"
+   "hint": "There's nobody in the car park",
+   "after": {
+    "beat": "chc-1",
+    "weeks": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "chc-2",
+   "title": "Not a mark on it",
+   "stage": "3d",
+   "after": {
+    "beat": "chc-1b-bollard",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-chc-2",
+    "title": "Not a mark on it",
+    "category": "club",
+    "place": "compound:car-park",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "chairman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "He's been round it three times. \"There's not a mark on it,\" says {chairman.short}. He sounds like somebody's told him bad news. His wife's come with him. She's stroking the bonnet.",
+     "{if arc.path=='bollard'}He has a look at the bollard. He has a look at you. He looks like he might shake your hand.{/if}"
+    ],
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     }
+    ],
+    "talk": {
+     "start": "z1",
+     "nodes": {
+      "z1": {
+       "who": "chairman",
+       "say": [
+        "\"Daddy would have loved you,\" says his wife. \"You can have it Sundays.\" He's stood behind her, where she can't see him. He's nodding, with his whole head."
+       ],
+       "replies": [
+        {
+         "id": "take",
+         "label": "\"I'd love it on Sundays.\"",
+         "tone": "kind",
+         "end": "take"
+        },
+        {
+         "id": "dad",
+         "label": "\"I couldn't. It's your dad's.\"",
+         "tone": "humble",
+         "end": "no"
+        },
+        {
+         "id": "rid",
+         "label": "\"I think he wants rid of it.\"",
+         "tone": "honest",
+         "end": "tell"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "take": [
+       {
+        "text": "So you've got it on Sundays, with your knees round your ears. She sits in the back and shows you where she went to school. He waves you off from the step. He's got the paper, and a chair, and his shoes off.",
+        "effects": {
+         "energy": -4,
+         "boss": 3
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 12,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "chairman",
+          "tag": "took-the-car-on-sundays",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "owned-up"
+        }
+       }
+      ],
+      "no": [
+       {
+        "text": "\"No,\" he says. \"No, he couldn't.\" He gets in. You watch them go out of the gate. You can just see his knees.",
+        "effects": {
+         "boss": -2
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": -4,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "the-scratch"
+        }
+       }
+      ],
+      "tell": [
+       {
+        "text": "It goes ever so quiet. She holds her hand out, and he gives her the keys. She drives it home. He walks.",
+        "effects": {
+         "boss": -3
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": -4,
+          "grudge": 6
+         }
+        ],
+        "arc": {
+         "end": "the-scratch"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "hint": "You're giving the chairman his car back"
   }
  ]
 }

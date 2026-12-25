@@ -102,6 +102,13 @@
       "bond": -6,
       "grudge": 6
      }
+    ],
+    "remember": [
+     {
+      "slot": "rival",
+      "tag": "missed-his-testimonial",
+      "strength": 2
+     }
     ]
    }
   }
@@ -248,7 +255,6 @@
    "id": "toe-1b-sunday",
    "title": "Don't be nice",
    "stage": "screen",
-   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "toe-1b-sunday",
@@ -547,6 +553,7 @@
     ]
    },
    "hint": "It's Sunday, three o'clock",
+   "gameScreen": "game",
    "requires": [
     "arc.path=='yes'"
    ],

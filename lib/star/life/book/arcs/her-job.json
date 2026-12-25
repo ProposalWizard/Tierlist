@@ -740,13 +740,13 @@
        "replies": [
         {
          "id": "drive",
-         "label": "\"I'll run you up.\"",
+         "label": "\"Forget the train. Get in.\"",
          "tone": "kind",
          "end": "up"
         },
         {
          "id": "station",
-         "label": "\"I'll drop you at the station.\"",
+         "label": "\"D'you want dropping at the station?\"",
          "tone": "calm",
          "end": "station"
         }
