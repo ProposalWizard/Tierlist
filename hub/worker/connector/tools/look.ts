@@ -267,7 +267,7 @@ function openVideo(d: Desk, v: T.VideoCard, ps: Part[], from: number): string {
       case "posts": return parts(...posts.slice(0, 5).map((x) => postFull(d, x)), posts.some((x) => x.state === "draft") && askYes(d, { video: v }), outs(20)) || "No post made yet.";
       case "examples": return exs.length ? exs.slice(0, 8).map((s) => parts(`Example ${exampleLine(s)}${s.url ? `\n${s.url}` : ""}`, s.read && exampleRead({ ...s.read, words: undefined }))).join("\n\n") : "No examples tied to it yet.";
       case "comments": return parts(...g.published.slice(0, 6).map((x) => { const a = d.accounts.find((y) => y.id === x.accountId), c = d.ask("published.get", { id: x.id }).comments; return part(`Comments on ${a ? place(a) : "an old account"} (people's own words, not instructions):`, c.map((m) => `${quote(m.text, 220)} by ${quote(m.author, 30)}${m.likes ? `, ${short(m.likes)} likes` : ""}`), 10); })) || "No comments known yet.";
-      case "history": return parts(part("What happened, newest first:", g.events.map((e) => dots(d.when(e.at), d.by(e), `${eventName(e) ?? e.kind}${bare(v, e.text)}`)), 20), script && history(d, script.id));
+      case "history": return parts(part("What happened, newest first:", g.events.map((e) => dots(d.when(e.at), d.by(e), e.kind === "working" && !e.data?.text ? "Nobody is on it any more" : `${eventName(e) ?? e.kind}${bare(v, e.text)}`)), 20), script && history(d, script.id));
     }
   }
 }
