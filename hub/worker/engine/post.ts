@@ -167,9 +167,10 @@ async function insist(e: Engine, j: Job, l: Loose, work: (login: Step, told: boo
   // The last word. After that it goes on for a day without one, so that they also hear it when it works after all.
   if (now > l.goes + HOUR) { say(); return { again: nextLook(now, l.goes), data: { ...j.data, told: true, quiet: true } }; }
   // Loud when it matters: at once without a login, after three tries, or when time is running out.
-  const loud = !told && (lost || n >= 2 || l.goes - now < SOON), again = now + (lost ? 2 * MIN : nth([3 * SEC, 10 * SEC, 30 * SEC, MIN, 2 * MIN, 4 * MIN], n));
+  const left = l.goes - now, loud = !told && (lost || n >= 2 || left < SOON), again = now + (lost ? 2 * MIN : Math.min(nth([3 * SEC, 10 * SEC, 30 * SEC, MIN, 2 * MIN, 4 * MIN], n), Math.abs(left) < SOON ? MIN : HOUR));
   if (loud) say();
-  return go(now < l.goes - LAST && again > l.goes - LAST ? l.goes - LAST : again, told || loud);
+  // Once just before its time and once just after it, whatever the rhythm: every second counts there.
+  return go([l.goes - LAST, l.goes + 5 * SEC].find((x) => now < x && x < again) ?? again, told || loud);
 }
 export const postHold: Handler = (e, j) => alone(e, j.key, async () => {
   const t = e.t.targets.get(j.key), p = t && e.t.posts.get(t.postId), a = t && e.t.accounts.get(t.accountId), ad = a && adapterOf(a); if (!t?.step || !p || !a || !ad || t.state === "done" || t.state === "cancelled") return;
