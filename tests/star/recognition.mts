@@ -1,5 +1,5 @@
 import {
-  goldenBootRace, leadingScorer, monthlyAward, seasonAwards, captaincyEarned,
+  goldenBootRace, leadingScorer, monthlyAward, seasonAwards, captaincyEarned, captainProgress, CAPTAIN_RULE,
   assignSquadNumber, MONTH_WEEKS,
 } from "../../lib/star/recognition";
 import { makeInitialCareer, creditMatchResult, advanceSeason } from "../../lib/star/careerFlow";
@@ -143,6 +143,15 @@ function playN(c: CareerState, n: number, goals: number, rating: number): Career
     "nor one the manager does not");
   check(!captaincyEarned({ ...leader, clubAppearances: 3 }),
     "nor one who signed three weeks ago, however good he is");
+
+  // How near it is, and what it waits on: the test you are furthest from.
+  const near = (rel: Partial<typeof leader.relationships>, more: object = {}) => captainProgress({ ...leader, ...more, relationships: { ...leader.relationships, ...rel } });
+  check(near({}).next === null && near({}).share === 1, "a captain's bar is full");
+  check(near({ team: CAPTAIN_RULE.team - 1 }).next === "team", "one short with the team: it says the team");
+  check(near({ boss: CAPTAIN_RULE.boss - 1 }).next === "boss", "one short with the boss: it says your boss");
+  check(near({}, { clubAppearances: 0 }).next === "apps" && near({}, { clubAppearances: 0 }).share === 0, "a new signing starts at nothing");
+  check(near({}, { starRating: 2.6 }).next === "stars", "not good enough yet: it says your stars");
+  check(near({ team: 60 }).share < near({ team: 65 }).share, "winning the team over moves the bar");
 
   // It is given in play, and a transfer takes it away.
   let played = base();

@@ -19,3 +19,6 @@ Built ahead, to show him when we reach them:
 - **N2** cup draw: the results board no longer names your next opponent before the draw, and the draw has a bowl of balls. Nothing else needs cutting: 77% of matches go feed, then Home (1,438 matches measured).
 - **N3** Deadline Day: opens on the news (your club, then the three dearest deals), all clubs one tap away.
 - **N4** contract offer: a real offer from how good you are and what your club pays; the cards add 4% each; never a pay cut. A man who stays at his first club all the way to the Championship earned £200 to £280 a week, now £1,770.
+- **N6** captaincy: the team bar's line is 70 (was 78), and the phone's Relations page shows the armband, how close you are and what is next. Measured on robot careers: with the Team game every fourth match, captain by season three or four for 17% to 58% of matches; never playing it, still rarely.
+
+Merged on 25 Dec, 06:24: his two "Turn on" answers (W26 the bug fixes, W10 the faster feed) are on for every player on the Harry branch (`LEO_LIVE`, lib/star/leoUpdate.ts). Not live until he says push. Found while checking: refreshing in the middle of a TRANSFER talk gives a new random first offer, so a player could reroll it.
