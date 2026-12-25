@@ -76,6 +76,14 @@ export interface PlaceTools {
 
 export interface PlaceOptions { still?: boolean; flags?: Record<string, unknown>; /** Where everybody was, what he held and wore, when a match took the picture away. */ stands?: Map<string, Stand>; held?: [string, string][]; worn?: Map<string, number> }
 
+/** How each of them stands about while somebody else talks, the likeliest first (never the way the one next to him stands). Jamie has none: his arms hang. */
+const HABITS: Record<string, readonly PoseHold[]> = {
+  marv: ["hands-on-hips", "fold-arms"], dad: ["hands-behind", "hands-on-hips"], mum: ["hands-on-hips", "fold-arms"], cass: ["fold-arms", "hands-on-hips"],
+  len: ["hands-behind", "hands-on-hips"], vic: ["hands-behind", "hands-on-hips"], ellis: ["fold-arms", "hands-behind"], garrity: ["hands-on-hips", "hands-behind"],
+  nicky: ["fold-arms", "hands-on-hips"], clive: ["hands-behind"], tull: ["hands-behind", "hands-on-hips"], keith: ["fold-arms", "hands-on-hips"], baz: ["hands-on-hips", "fold-arms"],
+  ref: ["hands-on-hips", "hands-behind"], steward: ["hands-behind", "fold-arms"],
+};
+
 export class StoryPlace implements Show {
   readonly script: CutsceneScript;
   readonly set: StorySet;
@@ -111,7 +119,7 @@ export class StoryPlace implements Show {
     const L = this.set.location, stands = o.stands ?? blocking(scene, L, this.notes.start), side = this.notes.side ?? sideOf(L);
     const wear = { id: scene.id, chapter: scene.chapter, place: scene.place, flags: o.flags };
     const cast: CastMember[] = [], spares: CastMember[] = [], tracks: Track[] = [], ids = Array.from(stands.keys());
-    this.rig = new TalkRig(ids.map((id) => { const s = stands.get(id)!; return { id, seated: !!s.seat, rest: restOn(s.seat), at: s.pos, yaw: s.yaw }; }), { seed: scene.id.length * 13 + scene.chapter });
+    this.rig = new TalkRig(ids.map((id) => { const s = stands.get(id)!; return { id, seated: !!s.seat, rest: restOn(s.seat), at: s.pos, yaw: s.yaw, habit: HABITS[id] }; }), { seed: scene.id.length * 13 + scene.chapter });
     ids.forEach((id, i) => {
       const s = stands.get(id)!, on = o.worn?.get(id) ?? 0, clothes = (n: number) => castMember(id, wear, { ...this.notes.wear?.[id], ...(n ? this.notes.change?.[id]?.[n - 1] : null) }), root = FAR - 1000 + i * 10, mine = FAR + i * 1000;
       cast.push({ ...clothes(on), mark: this.floor(s), face: s.yaw });
@@ -392,6 +400,7 @@ export class StoryPlace implements Show {
     return secs;
   }
   private walkOff(b: Body, from: Vec3, way: Vec3[], yaw: number | null, secs: number, speed: number, gone: boolean) {
+    this.rig.loose(b.id, this.t);
     const now = this.rootOf(b.id);
     b.at.to = from; b.at.yaw = now.yaw;
     // (a hair's breadth: the director works a path out again only when it starts somewhere else)
@@ -465,6 +474,7 @@ export class StoryPlace implements Show {
     p.lay.at = FAR * 2; p.put.at = FAR * 2 + 2;
     p.by = who;
     if (!b.things.includes(word)) b.things.push(word);
+    this.rig.full(who, true, this.t);
     for (const x of holdTracks(who, word, how ?? p.is.hold, this.t, 1e6, { seated: b.seated, hand, span: p.is.span })) {
       if (x.type === "prop") Object.assign(p.hold, { at: this.t, actor: who, hand, dur: x.dur ?? 0.16 });
       else if (x.type === "reach") {
@@ -482,7 +492,7 @@ export class StoryPlace implements Show {
     Object.assign(b.reach[hand === "L" ? 1 : 0], { along: undefined, palm: undefined, grip: undefined, toolGrip: undefined, pole: undefined, blendIn: 0.45, blendOut: 0.4 }, x, { at: this.t, actor: b.id, hand });
   }
   private lower(b: Body) { for (const r of b.reach) if (r.at < FAR / 2) { r.dur = Math.max(0.01, this.t - r.at); } }
-  private letGo(who: string, word: string) { const b = this.bodies.get(who); if (!b) return; b.things = b.things.filter((x) => x !== word); this.lower(b); }
+  private letGo(who: string, word: string) { const b = this.bodies.get(who); if (!b) return; b.things = b.things.filter((x) => x !== word); this.rig.full(who, b.things.length > 0, this.t); this.lower(b); }
   /** Where the hands of two people meet: half way, at the height both can reach (one may sit on the ground). */
   private between(a: Body, b: Body): Vec3 {
     const A = this.rootOf(a.id).pos, B = this.rootOf(b.id).pos, high = (x: Body) => (x.stand.seat === "ground" ? 0.66 : x.seated ? 1 : 1.16);

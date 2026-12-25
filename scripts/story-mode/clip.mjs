@@ -32,7 +32,7 @@ if (arg.places) {
     await page.goto(`${bench.base}/star-story-mode-dev?bare=1&film=1&gov=0&scene=${id}`);
     await page.addStyleTag({ content: "[data-talkui], [data-sty-page] button, button { visibility: hidden !important }" });
     await page.waitForFunction(() => window.__story?.stage?.on && window.__story.waiting !== "place", null, { timeout: 150000, polling: 50 });
-    await vStart(page);
+    await vStart(page, { scale: wide / 390 });
     // a slow step sideways and in, past what is near
     await page.evaluate((secs) => {
       const p = window.__story.stage.on.place, w = p.withThem(p.wideSpot()), dx = w.look[0] - w.pos[0], dz = w.look[2] - w.pos[2], r = Math.hypot(dx, dz), f = [dx / r, dz / r];
@@ -48,7 +48,7 @@ if (arg.places) {
   const phase = () => page.evaluate(() => document.querySelector("[data-talkui]")?.dataset.phase ?? "");
   for (let k = 0; k < 400 && !/line/.test(await phase()); k++) { await page.evaluate(() => { [...document.querySelectorAll("button")].find((x) => /^Skip/.test(x.textContent.trim()))?.click(); }); await page.waitForTimeout(250); }
   console.log(`${secsNow()} he talks`);
-  await vStart(page); await vCapture(page, dir);
+  await vStart(page, { scale: wide / 390 }); await vCapture(page, dir);
   let since = 0, was = "", given = false;
   await roll(secs * fps, async () => {
     const now = await phase(), key = `${now}|${(await says()).slice(0, 60)}`;
@@ -71,7 +71,7 @@ if (arg.from) {
   }
   console.log(`${((Date.now() - t0) / 1000).toFixed(0)}s at the words`);
 }
-await vStart(page); await vCapture(page, dir);
+await vStart(page, { scale: wide / 390 }); await vCapture(page, dir);
 let up = 0;
 for (; n < secs * fps && Date.now() - t0 < limit; n++) {
   await vStep(page, 1);

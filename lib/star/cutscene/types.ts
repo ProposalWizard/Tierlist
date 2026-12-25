@@ -214,7 +214,7 @@ export type PoseHold =
   | "shrug" | "open-hands" | "palm-out" | "neck-rub" | "chin-rub" | "jab" | "laugh" | "sigh" | "one-finger" | "hand-on-heart"
   | "head-shake" | "talk-head" | "weight-left" | "weight-right" | "step-back" | "step-in"
   // how a man stands with a feeling, under whatever else he does (lib/star/life/talkFace.ts BEARING)
-  | "bear-open" | "bear-low" | "bear-hard" | "bear-shy" | "tip-left" | "tip-right" | "uneven-left" | "uneven-right" | "fold-arms";
+  | "bear-open" | "bear-low" | "bear-hard" | "bear-shy" | "tip-left" | "tip-right" | "uneven-left" | "uneven-right" | "fold-arms" | "hands-behind";
 
 /** The camera's framing presets (presets/camera.ts turns these into a lens and a place). */
 export type ShotPreset =

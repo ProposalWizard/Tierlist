@@ -14,6 +14,7 @@ import { refArms, type RefArmClip } from "./refMotion";
 import { PRESS_DESK_TOP, PRESS_SEAT_LIFT } from "./presets/locations";
 import { gripTo, armReach, liftPlace, chestPlace, type HeldProp } from "./hold";
 import { smooth } from "./math";
+import { standAbout } from "../three3d/stoodAbout";
 
 /**
  * `lag`: the overlap weights for this hold's arms (the forearm and hand a beat
@@ -410,6 +411,12 @@ function talkPose(a: CutsceneActor, pose: PoseHold, w: number, c: PoseCtx): bool
   return false;
 }
 
+/** Stood up (not in a chair, not on the ground), on the people's own bodies. */
+function onHisFeet(T: PoseCtx["T"], a: CutsceneActor): boolean {
+  const B = (a as unknown as { person?: { bones: Record<string, import("three").Bone> } }).person?.bones;
+  return !!B?.LeftUpLeg && new T.Vector3().setFromMatrixPosition(B.LeftUpLeg.matrixWorld).y - new T.Vector3().setFromMatrixPosition(B.LeftLeg.matrixWorld).y > 0.24;
+}
+
 export function applyPose(a: CutsceneActor, pose: PoseHold, w: number, c: PoseCtx) {
   if (w <= 0 && !(c.lag && c.lag.lower > 0)) return;
   if (talkPose(a, pose, w, c)) return;
@@ -466,7 +473,11 @@ export function applyPose(a: CutsceneActor, pose: PoseHold, w: number, c: PoseCt
       twoHands(a, c, w, [0.12, head + 0.1, -0.02], [-0.12, head + 0.1, -0.02], [-0.6, 0.2, 0.2], [0, -1, 0], [0.6, 0.2, 0.2], [0, -1, 0], [0, 0.3, 1]);
       a.hand("L", "flat", w); a.hand("R", "flat", w);
       break;
+    case "hands-behind":
     case "hands-on-hips":
+      // (worked out from his own body and clothes: three3d/stoodAbout.ts. A coat's hips stick out further than a shirt's)
+      if (onHisFeet(T, a)) { standAbout(T, a as unknown as Parameters<typeof standAbout>[1], pose === "hands-behind" ? "behind" : "hips", t, c.seed ?? 0, w); break; }
+      if (pose === "hands-behind") break;
       twoHands(a, c, w, [0.22, hips + 0.08, -0.02], [-0.22, hips + 0.08, -0.02], [0, -1, 0.2], [-1, 0, 0], [0, -1, 0.2], [1, 0, 0], [0, 0, -1]);
       break;
     case "arms-folded":
