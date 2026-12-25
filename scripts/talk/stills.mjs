@@ -8,6 +8,8 @@
  * <answer> which answer is picked each time, 1 to 9, 0 says nothing.
  * <steps>  which pictures, joined with commas: line, answers, you, next, end (default: line,answers,you,next).
  * Each picture is <out>/<what>-<size>-<n>-<step>.png, and one line of JSON says where the head and the words were.
+ * This machine draws about a frame a second, so the scene is moved on by its own clock (window.__talkSkip) before each
+ * picture: SKIP=<seconds> into each step (default 1.3).
  */
 import fs from "node:fs";
 import { openBench, openBrowser } from "./bench/bench.mjs";
@@ -17,7 +19,7 @@ if (!out || !jobs.length) { console.log("usage: stills.mjs <out> \"<what> <w>x<h
 const bench = process.env.SITE ? null : await openBench();
 const base = process.env.SITE ?? bench.base;
 fs.mkdirSync(out, { recursive: true });
-const Q = process.env.Q ?? "medium", WAIT = Number(process.env.WAIT ?? 90);
+const Q = process.env.Q ?? "medium", WAIT = Number(process.env.WAIT ?? 90), SKIP = Number(process.env.SKIP ?? 1.3);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const browser = await openBrowser();
@@ -34,14 +36,17 @@ for (const job of jobs) {
   const t0 = Date.now();
   const url = /^\d+$/.test(what) ? `${base}/star-talk3d-dev?shot=1&play=${what}` : `${base}/star-talk3d-dev?shot=1&arc=${what.split(":")[0]}&beat=${what.split(":")[1]}`;
   let n = 0;
+  // the scene on by so many seconds, then two drawn frames
+  const go = (secs) => page.evaluate((s) => new Promise((done) => { window.__talkSkip?.(s); requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done))); }), secs);
   const shot = async (step) => {
     n++;
+    await go(SKIP);
     if (!want.includes(step)) return;
     await page.evaluate(() => document.querySelectorAll("[data-cookie-banner],[data-team-bubble]").forEach((e) => { e.style.display = "none"; }));
     const info = await page.evaluate(() => {
       const u = document.querySelector("[data-talkui]"), b = document.querySelector("[data-talk-words]")?.getBoundingClientRect();
       const s = window.__talkStage;
-      return { words: u?.dataset.words, phase: u?.dataset.phase, text: document.querySelector("[data-talk-words]")?.textContent?.slice(0, 90), at: b ? [b.left, b.top, b.width, b.height].map(Math.round) : null, cue: s?.last ? { kind: s.last.kind, who: s.last.who, feel: s.last.feel, big: s.last.big } : null, shot: window.__talkShot ?? null };
+      return { words: u?.dataset.words, phase: u?.dataset.phase, text: document.querySelector("[data-talk-words]")?.textContent?.slice(0, 90), at: b ? [b.left, b.top, b.width, b.height].map(Math.round) : null, cue: s?.last ? { kind: s.last.kind, who: s.last.who, feel: s.last.feel, big: s.last.big } : null, shot: window.__talkShot?.() ?? null, heads: (window.__talkHeads?.() ?? []).map((q) => `${q.id.slice(-9)} ${Math.round(q.x)},${Math.round(q.y)} r${Math.round(q.r)} f${q.face.toFixed(1)}`) };
     });
     // RINGS=1: where the talk screen thinks the heads are (yellow: a face, grey: the back of a head)
     if (process.env.RINGS) await page.evaluate(() => {
@@ -59,8 +64,8 @@ for (const job of jobs) {
     for (let k = 0; k < max; k++) {
       const now = await page.evaluate((s) => document.querySelector(s)?.dataset.phase, ui);
       if (now === p) return true;
-      const go = await page.$("[data-talk-go]");
-      if (go) await go.click({ force: true, timeout: 5000 }).catch(() => {});
+      const on = await page.$("[data-talk-go]");
+      if (on) await on.click({ force: true, timeout: 5000 }).catch(() => {});
       await sleep(320);
     }
     return false;
@@ -68,26 +73,26 @@ for (const job of jobs) {
   try {
     await page.goto(url, { waitUntil: "domcontentloaded", timeout: 120000 });
     await page.waitForFunction((s) => { const u = document.querySelector(s); return u && u.dataset.phase !== "hidden"; }, ui, { timeout: WAIT * 1000 });
-    await sleep(900);
+    await sleep(300);
     await shot("line");
     if (want.some((s) => s !== "line")) {
       if (!(await toPhase("answers"))) throw new Error("no answers came up");
-      await sleep(700);
+      await sleep(300);
       await shot("answers");
       const btn = ans === "0" ? "[data-silent]" : `[data-choice]:nth-of-type(${ans})`;
       const el = (await page.$(btn)) ?? (await page.$("[data-choice]:not([disabled])"));
       await el.click({ force: true });
-      await sleep(1000);
+      await sleep(400);
       await shot("you");
       await page.evaluate(() => { const g = document.querySelector("[data-talk-go]"); if (g) g.click(); });
-      await sleep(1700);
+      await sleep(900);
       await shot("next");
       if (want.includes("end")) {
         for (let k = 0; k < 30; k++) {
           const p = await page.evaluate((s) => document.querySelector(s)?.dataset.phase, ui);
           if (p === "end") break;
           if (p === "answers") { const e = (await page.$(btn)) ?? (await page.$("[data-choice]:not([disabled])")); await e?.click({ force: true }); await sleep(900); }
-          const go = await page.$("[data-talk-go]"); if (go) await go.click({ force: true, timeout: 5000 }).catch(() => {});
+          const on = await page.$("[data-talk-go]"); if (on) await on.click({ force: true, timeout: 5000 }).catch(() => {});
           await sleep(350);
         }
         await sleep(600);
