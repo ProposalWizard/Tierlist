@@ -135,10 +135,7 @@ import { DrillIntroOff, DrillTutorial, DrillHelpButton } from "@/components/star
 import { ACHIEVEMENTS } from "@/lib/star/achievements";
 import EnergyBackToast from "@/components/star/EnergyBackToast";
 import PointerTour from "@/components/star/PointerTour";
-import BreakingNews from "@/components/star/BreakingNews";
-import { claimDailyGoal, dailyGoalDone } from "@/lib/star/dailyGoal";
 import { usePaidThings } from "@/lib/star/usePaidThings";
-import { utcDate } from "@/lib/star/realGoalDaily";
 import ManagerChat from "@/components/star/ManagerChat";
 import { signingNews, newsForMatch, rivalNews, type BreakingNews as News } from "@/lib/star/breakingNews";
 import { setPieceTalkDue, markSetPieceTold } from "@/lib/star/setPieceTalk";
@@ -320,6 +317,8 @@ const OwnershipScreen = lazyScreen(() => import("@/components/star/OwnershipScre
 const VoteCeremony = lazyScreen(() => import("@/components/star/VoteCeremony"));
 const RuleBookScreen = lazyScreen(() => import("@/components/star/RuleBookScreen"));
 const DilemmaModal = lazyScreen(() => import("@/components/star/DilemmaModal"));
+// Only when a story arrives: not in the first download (size guard).
+const BreakingNews = lazyScreen(() => import("@/components/star/BreakingNews"));
 const DailyGoal = lazyScreen(() => import("@/components/star/DailyGoal"), { fallback: loadingCover("training") });
 const Garden3D = lazyScreen(() => import("@/components/star/Garden3D"), { fallback: loadingCover("garden") });
 const Home3D = lazyScreen(() => import("@/components/star/Home3D"), { fallback: loadingCover("house") });
@@ -5792,8 +5791,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   if (dailyOpen && phase === "dashboard") {
     return (
       <DailyGoal
-        done={dailyGoalDone(career, utcDate(Date.now()))}
-        onScored={(day) => setCareer(c => (c ? claimDailyGoal(c, day) : c))}
+        dailyGoalDay={career.dailyGoalDay}
+        onClaim={(claim) => setCareer(c => (c ? claim(c) : c))}
         onClose={() => setDailyOpen(false)}
       />
     );

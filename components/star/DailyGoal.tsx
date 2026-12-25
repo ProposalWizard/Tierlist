@@ -21,7 +21,9 @@ import { DEFAULT_PLAY_SETTINGS, type PlaySettings } from "@/lib/star/playArea";
 import { fetchRealFile, type WyscoutShotFile } from "@/lib/star/realMoments";
 import { joinGoals, scenarioForGoal, viewForGoal, minuteOf, scorerShort, concededBy, type RealGoal, type RgFile } from "@/lib/star/realGoals";
 import { currentStreak, loadDaily, recordDaily, saveDaily } from "@/lib/star/realGoalDaily";
-import { filmOfGoal, todaysGoal, DAILY_GOAL_CANS } from "@/lib/star/dailyGoal";
+import { claimDailyGoal, dailyGoalDone, filmOfGoal, todaysGoal, DAILY_GOAL_CANS } from "@/lib/star/dailyGoal";
+import { utcDate } from "@/lib/star/realGoalDaily";
+import type { CareerState } from "@/lib/star/types";
 import { webglAvailable } from "@/lib/star/three3d/webglProbe";
 import { KIB_CANS } from "@/lib/star/shopData";
 import KibCanIcon from "./KibCanIcon";
@@ -48,7 +50,21 @@ async function loadGoal(id: string): Promise<RealGoal | null> {
   return goals.find((g) => g.id === id) ?? null;
 }
 
-export default function DailyGoal({ done, onScored, onClose }: {
+/** The game's door in: the save's own day and a way to pay the can, so the game's first download
+ *  needs none of the daily-goal code (size guard). */
+export default function DailyGoal({ dailyGoalDay, onClaim, onClose }: {
+  /** The last day whose can was paid (career.dailyGoalDay). */
+  dailyGoalDay?: string;
+  /** Pay today's can: the page runs this on the career. */
+  onClaim: (claim: (c: CareerState) => CareerState) => void;
+  onClose: () => void;
+}) {
+  const [done] = useState(() => dailyGoalDone({ dailyGoalDay }, utcDate(Date.now())));
+  const onScored = useCallback((day: string) => onClaim((c) => claimDailyGoal(c, day)), [onClaim]);
+  return <DailyGoalView done={done} onScored={onScored} onClose={onClose} />;
+}
+
+function DailyGoalView({ done, onScored, onClose }: {
   /** Today's can is already yours: you may still play it. */
   done: boolean;
   /** Scored it, on this day (the page gives the can). */

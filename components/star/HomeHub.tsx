@@ -39,7 +39,10 @@ import { hasDrawnFlag } from "@/lib/star/nationFlags";
 import { nationKits } from "@/lib/star/international";
 import { nationFor } from "@/lib/star/intl/nations";
 import KibCanIcon from "./KibCanIcon";
-import { DailyGoalTile, NextBigThing } from "./DailyGoalTile";
+import { lazyScreen } from "@/lib/star/lazyScreen";
+// Loaded once Home is on screen, not in the game's first download (the size guard: its goal list is about 7 KB packed).
+const DailyGoalTile = lazyScreen(() => import("./DailyGoalTile").then((m) => ({ default: m.DailyGoalTile })));
+const NextBigThing = lazyScreen(() => import("./DailyGoalTile").then((m) => ({ default: m.NextBigThing })));
 import { brandsOf } from "@/lib/star/sponsorDeals";
 import { isOpen } from "@/lib/star/unlocks";
 import { homeHides } from "@/lib/star/story";
