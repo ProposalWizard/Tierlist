@@ -1,8 +1,8 @@
 {
  "id": "arc-the-signs",
- "title": "The signs",
+ "title": "After his biscuits",
  "owner": "mate",
- "summary": "At the club's family day a team-mate's little boy, who is deaf, stands on his own while the other kids take penalties. You could learn a sign or two. His dad teaches you more. Dinner at theirs. A season on the boy is mascot, and you're on the pitch.",
+ "summary": "It's the club's family day. A team-mate's lad, who's six and deaf, is over by the corner flag with his own ball. His dad shows you the sign for your turn. You do it to the lad, and he gives you a biscuit. He'd like to teach you some more. He's very strict.",
  "size": "medium",
  "about": {
   "who": [
@@ -33,7 +33,7 @@
    ],
    "waitSeasons": 2,
    "else": {
-    "text": "{mate.short}'s boy was the mascot in the end. He held somebody else's hand.",
+    "text": "{mate.short}'s lad was the mascot in the end. He held the goalkeeper's hand, all the way round.",
     "npc": [
      {
       "slot": "mate",
@@ -68,25 +68,25 @@
  "ends": [
   {
    "id": "the-sign-for-goal",
-   "title": "The sign for goal",
-   "text": "A team-mate's deaf son was the mascot, and when you scored you signed it to him from the pitch. He'd taught you the sign himself, on the training ground, a season before."
+   "title": "He moves your thumb",
+   "text": "You can say good morning to a team-mate's lad. You're still doing it wrong. He comes over and moves your thumb."
   },
   {
    "id": "your-words",
-   "title": "Your words",
-   "text": "You learned enough sign language from a team-mate and his boy to say good morning, well done, and something rude about the referee. The boy taught you that one."
+   "title": "One for the referee",
+   "text": "You can do good morning with your hands, and pass, and well done. You can do one for the referee. The referee thinks it's good luck."
   },
   {
    "id": "the-quiet-one",
-   "title": "The quiet one",
-   "text": "A team-mate's deaf son stood on his own at the family day. You meant to learn a sign. You never did."
+   "title": "A thumbs up",
+   "text": "{mate.short}'s lad does you a sign when he sees you in the car park. You do him a thumbs up. You've no idea what he's saying. He looks very pleased with it."
   }
  ],
  "promises": {
   "p-sign-lesson": {
    "id": "p-sign-lesson",
    "to": "mate",
-   "text": "Ten minutes after training: a sign lesson from {mate.short}'s boy",
+   "text": "Ten minutes on the phone with {mate.short}'s lad, after training",
    "due": {
     "weeks": [
      1,
@@ -100,9 +100,9 @@
     ]
    },
    "dueText": "Next week, after training",
-   "remind": "\"He's practising being patient with you. {mate.short}\"",
+   "remind": "He's crossing the days off. {mate.short}",
    "kept": {
-    "text": "Ten minutes on a video call. You learn good morning and well done. He's very strict.",
+    "text": "He gave you four out of ten. {mate.short} says that's high.",
     "npc": [
      {
       "slot": "mate",
@@ -119,7 +119,7 @@
     ]
    },
    "broken": {
-    "text": "\"He waited by the laptop with his signs written out. Don't worry about it.\"",
+    "text": "He was sat by the laptop with his good jumper on. {mate.short} says not to worry about it.",
     "npc": [
      {
       "slot": "mate",
@@ -141,12 +141,12 @@
  "beats": [
   {
    "id": "sgl-1-familyday",
-   "title": "The family day",
+   "title": "By the corner flag",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-sgl-1-familyday",
-    "title": "The family day",
+    "title": "By the corner flag",
     "category": "teammates",
     "place": "training:corridor",
     "size": "medium",
@@ -160,7 +160,7 @@
      ]
     },
     "setup": [
-     "The club's family day on pitch one. Forty kids queueing to take penalties. {mate.name}'s boy, six, is deaf, and he's standing on his own by the corner flag with a ball under his arm, watching everyone else's mouths."
+     "The club's family day. There's forty kids in a queue to take a penalty. {mate.name}'s lad's over by the corner flag with his own ball. He's six, and he's deaf."
     ],
     "talk": {
      "start": "m1",
@@ -168,26 +168,60 @@
       "m1": {
        "who": "mate",
        "say": [
-        "{mate.short} sees you looking. \"He hates the queue. He can't hear when it's his go.\" He shows you a sign: a flat hand, then a thumb up. \"That means your turn.\""
+        "\"He's all right there,\" says {mate.short}. You didn't ask. \"He likes a corner flag.\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Does he not want a go?\"",
+         "tone": "kind",
+         "goto": "m2",
+         "set": [
+          "go"
+         ]
+        },
+        {
+         "id": "wait",
+         "label": "\"What's he waiting for?\"",
+         "tone": "honest",
+         "goto": "m2",
+         "set": [
+          "wait"
+         ]
+        },
+        {
+         "id": "leave",
+         "label": "\"Right. I'm off for a burger.\"",
+         "tone": "cold",
+         "end": "left",
+         "told": "left-it"
+        }
+       ]
+      },
+      "m2": {
+       "who": "mate",
+       "say": [
+        "{if said:go}\"Oh, he had a go. He couldn't hear when it was his. So he went, and it wasn't.\"{/if}{if said:wait}\"His go. He can't hear when it is. He went once, and it wasn't.\"{/if}",
+        "He does something quick with his hands. \"Look. That's your turn. That's all it is, that.\""
        ],
        "replies": [
         {
          "id": "sign",
-         "label": "Go and show the boy the sign. Your turn.",
-         "tone": "kind",
+         "label": "Go and do that to the lad.",
+         "tone": "brave",
          "end": "signed",
          "told": "your-turn"
         },
         {
          "id": "goal",
-         "label": "Take the boy in goal yourself, away from the queue.",
+         "label": "Go in goal for him, on the other pitch.",
          "tone": "kind",
          "end": "goal",
          "told": "in-goal"
         },
         {
-         "id": "leave",
-         "label": "Leave it to his dad.",
+         "id": "dad",
+         "label": "\"Go on, then. You tell him.\"",
          "tone": "calm",
          "end": "left",
          "told": "left-it"
@@ -198,7 +232,7 @@
      "ends": {
       "signed": [
        {
-        "text": "You do it badly. The boy laughs at you, then does it properly, slowly, so you can see. Then he takes a penalty and puts it past you.",
+        "text": "You do it. He watches it all the way through, very politely. Then he goes and gets his dad. \"You've just asked him for his biscuits,\" says {mate.short}. The lad gives you one.",
         "effects": {
          "team": 2
         },
@@ -225,9 +259,10 @@
       ],
       "goal": [
        {
-        "text": "You go in goal on pitch two with just him. He scores eleven. He does a celebration that's clearly yours. His dad films it.",
+        "text": "He gets eleven past you. After every one he comes right up and shows you how many, on his fingers. For eleven he has to borrow one of yours.",
         "effects": {
-         "team": 2
+         "team": 2,
+         "energy": -3
         },
         "npc": [
          {
@@ -252,7 +287,13 @@
       ],
       "left": [
        {
-        "text": "His dad goes over. The boy takes one penalty and goes and sits in the car.",
+        "text": "His dad goes over. They have one penalty each. Then they go and sit in the car, and you can see them through the window, chatting, with their hands going.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -1
+         }
+        ],
         "arc": {
          "set": {
           "path": "left"
@@ -271,11 +312,11 @@
      }
     ]
    },
-   "hint": "The club's family day"
+   "hint": "It's the club's family day"
   },
   {
    "id": "sgl-2-lessons",
-   "title": "A sign a day",
+   "title": "He says you're terrible",
    "stage": "3d",
    "after": {
     "beat": "sgl-1-familyday",
@@ -286,7 +327,7 @@
    },
    "event": {
     "id": "arc-sgl-2-lessons",
-    "title": "A sign a day",
+    "title": "He says you're terrible",
     "category": "teammates",
     "place": "training:corridor",
     "size": "small",
@@ -300,17 +341,21 @@
      ]
     },
     "setup": [
-     "{mate.short} catches you in the canteen. \"He keeps asking when you're coming back. He wants to teach you. Ten minutes after training, a sign a day? He says you're terrible.\"",
-     "{if told(your-turn)}\"You showed him 'your turn'. He does it to the dog now.\"{/if}{if told(in-goal)}\"You went in goal for him. He's told his whole class.\"{/if}{if told(left-it)}\"You left it to me. He saw you, though.\"{/if}"
+     "{mate.short}'s got his phone out, and he's holding it so you can't see it. \"It's him,\" he says. \"He wants to know when you're coming back. Ten minutes a day, he says. He says you're terrible, mate. Sorry.\"",
+     "{if told(your-turn)}\"He's told his class you're after his biscuits.\"{/if}{if told(in-goal)}\"He's told his whole class eleven. That's all he's told them. Eleven.\"{/if}",
+     "{if told(left-it)}\"He asked me who you were. I said you'd gone for a burger.\"{/if}"
     ],
     "choices": [
      {
       "id": "learn",
-      "label": "\"A sign a day. Tell him I'm ready.\"",
+      "label": "\"Go on, then. Ten minutes.\"",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "Ten minutes after training on a video call, three weeks. Good morning, well done, pass, and a sign for the referee that his dad pretends not to see.",
+        "text": "Ten minutes a day, with the phone propped up on the bench. He does a thing with his eyebrows when you're wrong. You can do good morning, and pass, and well done, and one for the referee. His dad says that one isn't a word.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "mate",
@@ -335,11 +380,14 @@
      },
      {
       "id": "juggle",
-      "label": "\"Only if I can teach him to juggle.\"",
-      "tone": "kind",
+      "label": "\"Only if he does keep-ups.\"",
+      "tone": "confident",
       "outcomes": [
        {
-        "text": "A swap: a sign for every keepy-up. By the end he can do eleven and you can say good morning.",
+        "text": "It's one keep-up for one sign. He gets to eleven. You get to good morning. \"He says you do it like you've got oven gloves on,\" says {mate.short}.",
+        "effects": {
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "mate",
@@ -357,11 +405,11 @@
      },
      {
       "id": "busy",
-      "label": "\"Next week, mate. Promise.\"",
+      "label": "\"Next week, mate.\"",
       "tone": "cold",
       "outcomes": [
        {
-        "text": "\"Next week, then. I'll tell him.\" The boy writes it on the kitchen calendar in red.",
+        "text": "\"Next week,\" says {mate.short}, and he tells the phone. The lad holds a calendar up to the camera. He wants you to point.",
         "arc": {
          "set": {
           "signs": "none"
@@ -385,11 +433,11 @@
      }
     ]
    },
-   "hint": "Your team-mate has an offer"
+   "hint": "Your team-mate's got his phone out"
   },
   {
    "id": "sgl-3-dinner",
-   "title": "Sunday dinner",
+   "title": "Since Thursday",
    "stage": "phone",
    "after": {
     "beat": "sgl-1-familyday",
@@ -401,12 +449,12 @@
    "n": 2,
    "event": {
     "id": "arc-sgl-3-dinner",
-    "title": "Sunday dinner",
+    "title": "Since Thursday",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "home",
     "size": "medium",
     "rarity": "callback",
-    "template": "talk-scene",
+    "template": "text-thread",
     "screen": "card",
     "speaker": "mate",
     "trigger": {
@@ -415,16 +463,18 @@
      ]
     },
     "setup": [
-     "A text from {mate.short}: \"Sunday dinner at ours. He's made you a card. Don't be late, he's been waiting at the window since Thursday.\""
+     "\"dinner at ours sunday\" \"hes made you a card\" \"hes been stood at the window since thursday\"",
+     "{if mem(mate,'never-came-for-the-lesson')}\"he says you dont have to do any signs\"{/if}"
     ],
     "choices": [
      {
       "id": "go",
-      "label": "Go for Sunday dinner.",
+      "label": "\"whats he having\"",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "The card has a drawing of you missing a penalty. All through dinner the boy signs things to his mum and they both laugh, and you've a fair idea who at.",
+        "if": "arc.signs=='learned' || arc.signs=='some'",
+        "text": "You do good morning to his mum, on the step. She goes red, and puts her hand over her mouth. It's not good morning. The lad's on his back on the hall floor. He's been teaching you that for weeks.",
         "npc": [
          {
           "slot": "mate",
@@ -443,42 +493,73 @@
          "set": {
           "dinner": "went"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
+       },
+       {
+        "text": "The lad does all the talking, and you do all the nodding. When you get up to go, he's got his coat on, and a bag. \"You've just said he can live with you,\" says {mate.short}.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "came-to-sunday-dinner",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "dinner": "went"
+         }
+        }
        }
       ]
      },
      {
       "id": "gift",
-      "label": "Send a ball and say you've got a family thing.",
-      "tone": "calm",
+      "label": "\"cant, got a family thing\"",
+      "tone": "lie",
       "outcomes": [
        {
-        "text": "His dad sends a video of the boy opening it. He signs something to the camera. His dad types underneath: \"He says you still owe him a dinner.\"",
+        "text": "He sends you a photo. There's a chair, and a card on it with your name on. Your name's been crossed out. It says DOG.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -3
+         }
+        ],
         "arc": {
          "set": {
           "dinner": "gift"
          }
         },
-        "snub": "mate",
-        "cutscene": "cs-drive-past"
+        "snub": "mate"
        }
       ]
      },
      {
       "id": "no",
-      "label": "\"Can't this week.\"",
+      "label": "\"cant this week\"",
       "tone": "cold",
       "outcomes": [
        {
-        "text": "\"No worries.\" There's no card, after that.",
+        "text": "\"no worries\" he sends. There's nothing about Sundays after that.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -4
+         }
+        ],
         "arc": {
          "set": {
           "dinner": "no"
          }
         },
-        "snub": "mate",
-        "cutscene": "cs-park-walk"
+        "snub": "mate"
        }
       ]
      }
@@ -491,11 +572,11 @@
      }
     ]
    },
-   "hint": "Your team-mate has an invitation"
+   "hint": "Your team-mate's texting"
   },
   {
    "id": "sgl-4-mascot",
-   "title": "The mascot",
+   "title": "One for the referee",
    "stage": "3d",
    "after": {
     "beat": "sgl-3-dinner",
@@ -507,7 +588,7 @@
    "n": 3,
    "event": {
     "id": "arc-sgl-4-mascot",
-    "title": "The mascot",
+    "title": "One for the referee",
     "category": "teammates",
     "place": "training:corridor",
     "size": "medium",
@@ -517,25 +598,93 @@
     "speaker": "mate",
     "trigger": {
      "when": [
-      "walkout",
-      "after-match"
+      "walkout"
      ]
     },
     "setup": [
-     "A season on. {mate.short}'s boy is the mascot, holding your hand in the tunnel, in a kit that comes down to his knees. Twenty minutes in, you score.",
-     "{if mem(mate,'never-came-for-the-lesson')}His dad gives you a nod. Just a nod.{/if}"
+     "The tunnel. {mate.short}'s lad's the mascot. The shorts come down to his socks. He's got hold of your hand, and there's something in it. It's a biscuit.",
+     "The referee bends down to say hello. The lad does him a sign, a big one, with a smile. \"Ah, bless him,\" says the referee. \"What's that mean?\""
     ],
     "choices": [
      {
-      "id": "sign",
-      "label": "Sign the goal to him in the stand.",
-      "tone": "kind",
+      "id": "luck",
+      "label": "\"It means good luck.\"",
+      "tone": "lie",
       "outcomes": [
        {
-        "if": "arc.signs=='learned' || arc.signs=='some' || arc.path=='signed'",
-        "text": "You do the sign for goal, the one he taught you, at the front of the family stand. He goes berserk. So does his dad, on the pitch, which he gets booked for.",
+        "if": "arc.signs=='learned'",
+        "text": "The referee does it back. He does it to the other captain, and then to both his linesmen. {mate.short}'s had to go and face the wall.",
         "effects": {
-         "fans": 3,
+         "fans": 2,
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "signed-to-my-boy",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "your-words"
+        },
+        "book": "signed-from-the-stand"
+       },
+       {
+        "text": "The referee does it back. {mate.short}'s had to go and face the wall. \"It doesn't, does it?\" you say. The lad has a think, and takes his biscuit back.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "the-quiet-one"
+        }
+       }
+      ]
+     },
+     {
+      "id": "sign",
+      "label": "Do the lad good morning.",
+      "tone": "kind",
+      "requires": [
+       "arc.signs=='learned' || arc.signs=='some'"
+      ],
+      "outcomes": [
+       {
+        "if": "arc.dinner=='went'",
+        "text": "You do him the proper one. He has a good look at it. He moves your thumb.",
+        "effects": {
+         "fans": 2,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 8,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "end": "the-sign-for-goal"
+        },
+        "book": "signed-from-the-stand"
+       },
+       {
+        "text": "He laughs that much he has to hold on to the wall. \"Yeah, that's not good morning,\" says {mate.short}. \"I've been meaning to tell you.\" You go out in front of a full ground with a mascot who can't walk straight.",
+        "effects": {
+         "fans": 2,
          "team": 2
         },
         "npc": [
@@ -547,43 +696,28 @@
         ],
         "arc": {
          "end": "the-sign-for-goal"
-        }
-       },
-       {
-        "text": "You try. You do the wrong one. He laughs so much his mum has to hold him up, and then he does the right one back.",
-        "effects": {
-         "fans": 2
         },
-        "arc": {
-         "end": "the-quiet-one"
-        }
+        "book": "signed-from-the-stand"
        }
       ]
      },
      {
       "id": "usual",
-      "label": "Do your usual celebration.",
+      "label": "\"You'd have to ask his dad.\"",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.signs=='learned'",
-        "text": "At full time he's at the tunnel, signing something very fast. You know enough to know it's rude, and about the referee.",
+        "text": "You know what it means. The lad knows you know. All the way out he keeps squeezing your hand and pointing at the referee.",
         "effects": {
-         "fans": 3,
+         "fans": 1,
          "team": 2
         },
         "npc": [
          {
           "slot": "mate",
-          "bond": 6,
+          "bond": 4,
           "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mate",
-          "tag": "signed-to-my-boy",
-          "strength": 3
          }
         ],
         "arc": {
@@ -592,40 +726,14 @@
         "book": "signed-from-the-stand"
        },
        {
-        "if": "arc.path=='goal'",
-        "text": "He does it with you from the stand, exactly, the way he did on pitch two.",
+        "text": "\"Oh, it's just hello,\" says his dad. He's gone a funny colour. The lad looks at you to see if you got it. You do him a thumbs up. He's very nice about it.",
         "effects": {
-         "fans": 3,
-         "team": 2
+         "team": 1
         },
         "npc": [
          {
           "slot": "mate",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mate",
-          "tag": "signed-to-my-boy",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "your-words"
-        },
-        "book": "signed-from-the-stand"
-       },
-       {
-        "text": "He claps with everyone else. You wish you'd learned the sign.",
-        "effects": {
-         "fans": 2
-        },
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": 2
+          "bond": 1
          }
         ],
         "arc": {
@@ -643,16 +751,16 @@
      }
     ]
    },
-   "hint": "A season on, the mascot"
+   "hint": "There's a mascot holding your hand"
   },
   {
    "id": "sgl-2b-nextweek",
-   "title": "Next week, then",
+   "title": "It's next week",
    "stage": "3d",
    "hint": "You said next week",
    "event": {
     "id": "arc-sgl-2b-nextweek",
-    "title": "Next week, then",
+    "title": "It's next week",
     "category": "teammates",
     "place": "training:corridor",
     "size": "small",
@@ -672,16 +780,19 @@
      }
     ],
     "setup": [
-     "{mate.short} has his phone out by the boot room. \"He's on. You said next week. It's next week.\""
+     "{mate.short}'s at the end of the corridor with his phone held up at you. There's a small face on it, and a calendar. \"It's next week,\" he says."
     ],
     "choices": [
      {
       "id": "stay",
-      "label": "Sit on the bench and do the lesson.",
+      "label": "Sit down and do the lesson.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "He teaches you pass and good morning. You get pass wrong four times and he signs something to his dad that makes his dad cough.",
+        "text": "You do good morning eleven times. He shuts his eyes for some of them. \"He says that was better,\" says {mate.short}. That's not what he said.",
+        "effects": {
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "mate",
@@ -698,11 +809,11 @@
      },
      {
       "id": "later",
-      "label": "\"Can't today, mate. Physio.\"",
+      "label": "\"I've got the physio, mate.\"",
       "tone": "cold",
       "outcomes": [
        {
-        "text": "{mate.short} turns the phone round. The boy's face drops before the screen goes off.",
+        "text": "{mate.short} turns the phone round and tells him. The lad crosses something out. Then he holds it up, so you can see him do it.",
         "npc": [
          {
           "slot": "mate",
@@ -716,15 +827,15 @@
           "strength": 3
          }
         ],
-        "promiseBroken": [
-         "p-sign-lesson"
-        ],
-        "snub": "mate",
         "arc": {
          "set": {
           "signs": "none"
          }
-        }
+        },
+        "promiseBroken": [
+         "p-sign-lesson"
+        ],
+        "snub": "mate"
        }
       ]
      }
