@@ -13,7 +13,8 @@ export const refAddress = (what: Placed, id: string) => `hub:${what}/${id}`;
 export const placedName = (name: string) => name.replace(/[[\]\\`\s\u0000-\u001f]+/g, " ").trim() || "Untitled";
 export const refLine = (r: { what: Placed; id: string; name: string; picture?: boolean }) => `${r.picture ? "!" : ""}[${placedName(r.name)}](${refAddress(r.what, r.id)})`;
 export function readAddress(href: string | null | undefined): { what: Placed; id: string } | null { const m = /^hub:(swipe|video|board|page|file)\/([A-Za-z0-9_-]{4,40})$/.exec(href ?? ""); return m ? { what: m[1] as Placed, id: m[2]! } : null; }
-export function refsIn(body: string): Ref[] { return [...body.matchAll(/(!?)\[([^\]\n]*)\]\(hub:(swipe|video|board|page|file)\/([A-Za-z0-9_-]{4,40})\)/g)].map((m) => ({ picture: m[1] === "!", name: m[2]!, what: m[3] as Placed, id: m[4]! })); }
+// Here and in saidWords a bracket that never closes is taken to the end of its line in one go, and then left alone. Looked for again from every bracket, a page of 20,000 of them kept a whole profile waiting for 17 seconds.
+export function refsIn(body: string): Ref[] { return [...body.matchAll(/(!?)\[([^\]\n]*)(?:\](?:\(hub:(swipe|video|board|page|file)\/([A-Za-z0-9_-]{4,40})\))?)?/g)].flatMap((m) => (m[3] ? [{ picture: m[1] === "!", name: m[2]!, what: m[3] as Placed, id: m[4]! }] : [])); }
 
 /**
  * The words of a script that are said out loud, without any formatting. Headings, quotes, tables and placed things are not said,
@@ -24,7 +25,7 @@ export function saidWords(body: string): string {
   for (const line of body.split("\n")) {
     if (/^\s*(```|~~~)/.test(line)) { code = !code; continue; }
     if (code || /^\s*(#{1,6}(\s|$)|>|\||([-*_]\s*){3,}$)/.test(line)) continue;
-    const said = line.replace(/^\s*(?:[-*+]|\d{1,9}[.)])(?:\s+\[[ xX]\])?(?=\s|$)/, "").replace(/!?\[([^\]]*)\]\((hub:)?[^)\s]*[^)]*\)/g, (_, name: string, hub?: string) => (hub ? " " : name)).replace(/(?<!\\)\[[^\]]*\]:?/g, " ").replace(/^\s*\([^)]*\)/, " ")
+    const said = line.replace(/^\s*(?:[-*+]|\d{1,9}[.)])(?:\s+\[[ xX]\])?(?=\s|$)/, "").replace(/!?\[([^\]]*)(?:\](?:\((hub:)?[^)]*(\))?)?)?/g, (all, name: string, hub?: string, end?: string) => (!end ? all : hub ? " " : name)).replace(/(?<!\\)\[[^\]]*(\]:?)?/g, (all, end?: string) => (end ? " " : all)).replace(/^\s*\([^)]*\)/, " ")
       .replace(/(?<![\\\p{L}\p{N}])[*_~`]+(?=\S)|(?<=[^\s\\])[*_~`]+(?![\p{L}\p{N}])/gu, "").replace(/\\([!-/:-@[-`{-~]|$)/g, "$1").replace(/\s+/g, " ").trim();
     if (said || !line.trim()) out.push(said);
   }
