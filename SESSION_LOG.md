@@ -7,7 +7,15 @@
 
 ## 25 Dec 2026 — Two daily games and the new games plan (Harry's session)
 
-Built Unsaveable (/unsaveable: rare answers on a tic-tac-toe goal) and Read the Game (/read-the-game: five real match moments, a football IQ). Both team only, both run in the browser with no server. Six research reports in docs/new-games-2026-12. The team's chat bubble hides while a round is on, because it sat on the Z key. Not checked by a person yet: sound on a phone, and whether the IQ scale fits real people. See FACT-KIB-024 to FACT-KIB-026.
+Built Unsaveable (/unsaveable: rare answers on a tic-tac-toe goal) and Read the Game (/read-the-game: five real match moments, a football IQ). Both team only, both run in the browser with no server. Six research reports in docs/new-games-2026-12. The team's chat bubble hides while a round is on, because it sat on the Z key. Not checked by a person yet: sound on a phone, and whether the IQ scale fits real people. See FACT-KIB-024, 025 and 027.
+
+## 25 Dec 2026 — Live share heard "Claude Claude Claude…"
+
+Harry's first real try of v2 (share 2P6CJJ, 43 s): the browser wrote its name hundreds of times over his real words, and it answered that. Most likely cause (reasoned, not reproduced: needs his browser): `lib/liveEar.ts` told the browser to expect "Claude" at strength 8 of 10; MDN warns a high value makes it hear other words as that one. Taken out. Guard: four or more names in a row are dropped, the rest of the line kept (`tidyNames`, `tests/star/liveTurn.mts`). The "hearing" box shows the last 220 letters only.
+
+## 25 Dec 2026 — Live share acts: spoken changes, made and pushed (Harry branch)
+
+Live share (FACT-TEAM-009) went live twice this day. 0.153: it answers out loud. 0.154: it starts on the Admin home, keeps running between pages (a pill), answers sooner, and a change asked for out loud goes to one Claude chat that makes it, shows a picture and, on "push it live", ships it. New: `components/admin/live/*`, `lib/live{Turn,Ear,Eye,Voice,Pass}.ts`, `/api/admin/live-share/say`, `scripts/live-{watch,where,shot,ship}`, `scripts/tests-for.mjs`. Measured in a test browser with a pretend microphone and a pretend AI that needs 0.45 s: first spoken word 1.26 s after the last word said. The push script was tried on a throwaway copy with a local stand-in for GitHub: a type error, a broken test, a clash, a failed Vercel build, someone else pushing at the same time, two pushes at once. That found one real fault (a push cut off halfway blocked the next ones), fixed. `realGoals.mts` part 1 is now its own quick test, `noStatsbomb.mts`. Not tried: a real voice, the real AI, a real push started by voice.
 
 ## 17 Dec 2026 — Vercel paused the site: processor time (Mikey's branch)
 

@@ -27,6 +27,232 @@ import type { PatchNote } from "./patchNotes";
 /** Newest first — the order the archive shows them in. */
 export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
     {
+      "version": "0.166",
+      "title": "Leo's patch notes: Moss & Bramble, an online two-player platformer",
+      "author": "Leo",
+      "publishedAt": "2026-12-25T13:26:05Z",
+      "updatedAt": "2026-12-25T13:26:05Z",
+      "artifactUrl": null,
+      "updateNote": "First version: eight places, online with a friend.",
+      "updates": [
+        {
+          "at": "2026-12-25T13:26:05Z",
+          "where": "Whole note",
+          "note": "First version: eight places, online with a friend."
+        }
+      ],
+      "summary": "A new run-and-jump game for two, open to the team and testers only at /mb. Play it online with a friend, on phones or computers. It is our own game: our own characters, places, art and music. It has not been tried on a real phone.",
+      "stats": [
+        {
+          "value": "2",
+          "label": "players, online"
+        },
+        {
+          "value": "8",
+          "label": "places"
+        },
+        {
+          "value": "24",
+          "label": "hidden seeds"
+        },
+        {
+          "value": "Team only",
+          "label": "who can open it"
+        }
+      ],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Check these",
+          "items": [
+            {
+              "title": "Play with a friend",
+              "detail": "/mb, Play with a friend, Send the link. They open it, then Pick a place. They must be on the team or a tester."
+            },
+            {
+              "title": "Try the thumb controls",
+              "detail": "Slide between the arrows, green arrow jumps, down arrow slams in the air."
+            },
+            {
+              "title": "Find a hidden seed",
+              "detail": "Three in every place."
+            },
+            {
+              "title": "Beat the beetle king",
+              "detail": "Place 4. Jump on him while he sits dazed."
+            },
+            {
+              "title": "Two on one computer",
+              "detail": "Two on this screen: one keyboard, or controllers."
+            },
+            {
+              "title": "Listen",
+              "detail": "Sound and music on. Nobody has listened to it yet."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "What is new",
+          "items": [
+            {
+              "title": "Online for two",
+              "detail": "A room with a five-letter code or a link. One is Moss, the other is Bramble."
+            },
+            {
+              "title": "You help each other",
+              "detail": "Bounce off your friend's head to reach higher. If you fall, you float back in beside them."
+            },
+            {
+              "title": "Losing signal does not end it",
+              "detail": "Refresh and you land back in the same place, with everything you both collected."
+            },
+            {
+              "title": "Eight places",
+              "detail": "Meadow, caves, treetops, dusk, ice and night, with a boss in the fourth and the eighth."
+            }
+          ]
+        },
+        {
+          "kind": "known",
+          "title": "Known issues",
+          "items": [
+            {
+              "title": "Not tried on a real phone",
+              "detail": "Only in phone-sized test browsers."
+            },
+            {
+              "title": "Your friend must be on the team or a tester",
+              "detail": "The page is locked."
+            },
+            {
+              "title": "Progress stays on one device",
+              "detail": "Another phone starts from the first place."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.154",
+      "title": "Harry's patch notes: Ask for a change out loud",
+      "author": "Harry",
+      "publishedAt": "2026-12-25T06:15:40Z",
+      "updatedAt": "2026-12-25T08:59:57Z",
+      "updateNote": "Fixed: it heard its own name over and over in Harry's first real share, and answered that instead of him.",
+      "updates": [
+        { "at": "2026-12-25T08:59:57Z", "where": "Admin → Live share", "note": "Fixed: it heard its own name over and over in Harry's first real share, and answered that instead of him." }
+      ],
+      "artifactUrl": null,
+      "summary": "Admins only. Live share now starts at the top of the Admin home and keeps running while you move around the site. Say \"Claude, make that button bigger\" and your Claude chat makes the change, tells you out loud and shows you a picture. Say \"push it live\" and it goes on the live site after every check. It also answers sooner and can see movement. The first real share (25 Dec) heard its own name over and over; that is fixed, and the next share will prove it.",
+      "stats": [
+        {
+          "value": "1.3 s",
+          "label": "from your last word to its first word (test, pretend AI)"
+        },
+        {
+          "value": "1",
+          "label": "wake-up of your Claude chat for each change"
+        }
+      ],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Check these",
+          "items": [
+            {
+              "title": "Start it from the Admin home",
+              "detail": "Admin → Live share, at the top → Start live share. Pick your screen."
+            },
+            {
+              "title": "Connect a Claude chat",
+              "detail": "Press \"Copy for Claude\" and paste the line into a new Claude chat."
+            },
+            {
+              "title": "Ask for a change",
+              "detail": "Say \"Claude, make that button bigger\"."
+            },
+            {
+              "title": "Walk around the site",
+              "detail": "The share keeps going. A small \"Live\" bar with Stop sits at the bottom of every page."
+            },
+            {
+              "title": "Put it on the live site",
+              "detail": "Say \"Claude, push it live\"."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "Added",
+          "items": [
+            {
+              "title": "You say it, a Claude chat makes it",
+              "detail": "The change goes to your Claude chat with a picture of your screen from that moment. You hear \"done\" and see a picture of it on whatever page you are on."
+            },
+            {
+              "title": "\"Push it live\"",
+              "detail": "Only that change goes on the live site, after every check and every test (about 40 minutes) and the site's own build (about 7). If a check fails, nothing goes live. Nothing goes live unless you say so."
+            },
+            {
+              "title": "It sees movement",
+              "detail": "Each question carries 16 small pictures of the last few seconds. Chrome and Edge only."
+            }
+          ]
+        },
+        {
+          "kind": "changed",
+          "title": "Changed",
+          "items": [
+            {
+              "title": "On the Admin home, and it keeps running",
+              "detail": "It was only on the Videos page and stopped when you left it."
+            },
+            {
+              "title": "It answers sooner",
+              "detail": "It starts on your words as you say them: 1.3 seconds in a test with a pretend AI. Before: about 2.4 (worked out, not measured)."
+            },
+            {
+              "title": "Follow-up questions need no name",
+              "detail": "Straight after an answer, just ask the next one."
+            }
+          ]
+        },
+        {
+          "kind": "known",
+          "title": "Known issues",
+          "items": [
+            {
+              "title": "The listening fix is not proved with a real voice yet",
+              "detail": "In the first real share it answered in 2.1 seconds, but wrote \"Claude\" over what was said. The cause we think it was is taken out, and a run of names is ignored now."
+            },
+            {
+              "title": "No real push has been started by voice yet",
+              "detail": "Tried on a copy that can't reach the real site."
+            },
+            {
+              "title": "Reloading the page ends a share",
+              "detail": "The browser stops the screen sharing. It asks you first."
+            }
+          ]
+        },
+        {
+          "kind": "next",
+          "title": "Next",
+          "items": [
+            {
+              "title": "Faster pushes for small changes",
+              "detail": "If Harry says yes to fewer checks: about 10 minutes instead of about 50."
+            },
+            {
+              "title": "Small look changes in seconds",
+              "detail": "Shown on your own screen first, before a Claude chat makes them for real."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.153",
       "title": "Harry's patch notes: Live share answers you out loud",
       "author": "Harry",
