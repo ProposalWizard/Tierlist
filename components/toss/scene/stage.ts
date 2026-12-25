@@ -74,6 +74,7 @@ export class Stage {
     this.kit = { u: this.u, pics: P, get: (n) => { const l = parts.get(n); if (!l) throw new Error(`no toy part called ${n}`); return l.map((x) => x.geo); }, kinds: (n) => parts.get(n)!.map((x) => x.kind), mat: (k) => mat(k, false), own: (n, make) => { let m = keep.get(`own ${n}`); if (!m) { m = make(); m.toneMapped = false; if (this.tier === 3) m.defines.DIRECT = ""; keep.set(`own ${n}`, m); this.mats.push(m); } return m; } };
     this.ball = new T.Group(); for (const x of parts.get("ball")!) { const m = new T.Mesh(x.geo, mat("ball", false)); m.applyMatrix4(x.geo.userData.at); this.ball.add(m); } this.scene.add(this.ball);
     this.grass = new Grass(this.u); this.mats.push(...this.grass.material); this.scene.add(this.grass.group);
+    this.gl.setRenderTarget(this.map); this.gl.clear(); this.gl.setRenderTarget(null); // every shader reads this map: it has to exist even in a level that has no toys
   }
 
   /** Other things to draw (dots, dust): their shaders follow the quality tier too. */

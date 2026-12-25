@@ -20,7 +20,7 @@ import { Guide } from "./scene/guide";
 import { Stage, type Shot, type Tier } from "./scene/stage";
 import type { Pose } from "./scene/toys";
 import { Sound } from "./sound";
-import { TITLE, titleShot } from "./title";
+import { MAP, mapShot, TITLE, titleShot } from "./title";
 
 export type At = "load" | "title" | "play" | "won" | "watch" | "map" | "broken";
 export interface Snap { at: At; load: number; i: number; flying: boolean; words: boolean; counts: Count[]; best: Three; got: Three; fresh: Three; shown: number; muted: boolean; sx: number; sy: number; teach: boolean; save: Save }
@@ -79,10 +79,10 @@ export class Toss {
       this.sound.fetch(); const s = this.stage; await s.load((k) => this.set({ load: k * 0.9 })); if (this.dead) return;
       this.guide = new Guide(s.u); this.bits = new Bits(s.u); s.add(this.guide.group, this.guide.materials); s.add(this.bits.group, this.bits.materials); this.fit();
       this.gov = new Governor({ start: "medium", name: "mind the window", onChange: (_r, i) => this.stage.setTier(([0, 0, 1, 2, 3] as Tier[])[i] ?? 3) }); this.gov.apply();
-      await s.warm([...LEVELS, TITLE], (l) => new Sim(l)); if (this.dead) return;
+      await s.warm([...LEVELS, TITLE, MAP], (l) => new Sim(l)); if (this.dead) return;
       const deep = new URLSearchParams(location.search).get("level"), i = deep ? Number(deep) - 1 : -1; this.set({ load: 1 }); if (LEVELS[i]) this.open(i); else this.title();
       // ?film: nothing moves by itself; whoever is filming asks for each frame
-      if (this.opt.film) (globalThis as unknown as { __frameStep?: (ms: number, blind?: boolean) => void }).__frameStep = (ms, blind = false) => { this.blind = blind; this.wall += ms / 1000; this.fade = Math.min(1, this.fade + ms / 220); if (this.snap.at !== "map") this.step(ms / 1000); };
+      if (this.opt.film) (globalThis as unknown as { __frameStep?: (ms: number, blind?: boolean) => void }).__frameStep = (ms, blind = false) => { this.blind = blind; this.wall += ms / 1000; this.fade = Math.min(1, this.fade + ms / 220); this.step(ms / 1000); };
       else { this.was = performance.now(); this.raf = requestAnimationFrame(this.tick); }
     } catch (e) { console.error(e); this.set({ at: "broken" }); }
   }
@@ -97,7 +97,9 @@ export class Toss {
     const l = LEVELS[i]; this.lay(l); this.lastKick = null; this.guide.last(null); this.fade = 0; this.sound.evening(true); const first = !this.snap.save.met.includes(l.id), save = { ...this.snap.save, at: l.id, met: first ? [...this.snap.save.met, l.id] : this.snap.save.met }; keep(save);
     this.set({ at: "play", i, flying: false, words: first, counts: this.count(), best: starsOf(save, l.id), got: NONE, fresh: NONE, shown: 0, sx: 0, sy: 0, teach: i === 0 && !save.pulled, save });
   }
-  map() { this.drop = 1; this.flight = null; this.set({ at: "map" }); }
+  map() { this.lay(MAP); this.fade = 0; this.away = false; this.sound.evening(true); this.set({ at: "map", flying: false, words: false, teach: false }); }
+  /** The map has been scrolled up past the garden: there is nothing to draw. */
+  away = false;
   again() { this.guide.last(null); this.lastKick = null; this.ghost = 0; this.reset(); this.set({ at: "play", flying: false, words: false, counts: this.count(), got: NONE, fresh: NONE, shown: 0 }); }
   onward() { const i = this.snap.i + 1; if (LEVELS[i]) this.open(i); else this.map(); }
   /** Read the three dares out again. */
@@ -107,7 +109,7 @@ export class Toss {
   private blind = false; private peek = 0; private since = -1; private misses = 0;
 
   /** Lay a level out: toys, camera, a fresh ball. */
-  private lay(l: Level) { this.level = l; this.flight = null; this.grab = null; this.aim = null; this.mend = null; this.fresh(); this.stage.cam.position.set(...l.cam.at); this.lean.set(l === TITLE ? titleShot(0, this.calm) : baseShot(l)); const s = this.lean.update(0, {}); this.stage.look(s); this.stage.setLevel(l, this.sim); this.poses = this.read(); this.prev = this.poses; this.drop = 1; this.bits.clear(); this.guide.hide(); this.thumbOff(); this.misses = 0; this.since = -0.35; const m = this.sim.toy(l.target)?.mouth(); if (m) this.guide.target(m); }
+  private lay(l: Level) { this.level = l; this.flight = null; this.grab = null; this.aim = null; this.mend = null; this.fresh(); this.stage.cam.position.set(...l.cam.at); this.lean.set(l === TITLE ? titleShot(0, this.calm) : l === MAP ? mapShot(0, this.calm) : baseShot(l)); const s = this.lean.update(0, {}); this.stage.look(s); this.stage.setLevel(l, this.sim); this.poses = this.read(); this.prev = this.poses; this.drop = 1; this.bits.clear(); this.guide.hide(); this.thumbOff(); this.misses = 0; this.since = -0.35; const m = this.sim.toy(l.target)?.mouth(); if (m) this.guide.target(m); }
   private fresh() { this.sim = new Sim(this.level); this.judge = new Judge(this.level); this.clock = 0; this.steps = 0; this.play = 0; this.rate = 1; this.evi = 0; }
   private read = () => this.stage.views.map((v) => v.read(this.sim.toy(v.id)!));
   private count = () => [0, 1, 2].map((i) => this.judge.star(i));
@@ -151,7 +153,7 @@ export class Toss {
 
   // ------------------------------------------------------------ time
   private tick = (now: number) => {
-    this.raf = requestAnimationFrame(this.tick); if (this.snap.at === "map") { this.was = now; return; } if (!this.gov.shouldDraw(now)) return; const dt = Math.min(0.05, Math.max(0, (now - this.was) / 1000)); this.was = now; this.gov.frame(now); this.wall += dt; this.fade = Math.min(1, this.fade + dt / 0.22); this.step(dt);
+    this.raf = requestAnimationFrame(this.tick); if (this.snap.at === "map" && this.away) { this.was = now; return; } if (!this.gov.shouldDraw(now)) return; const dt = Math.min(0.05, Math.max(0, (now - this.was) / 1000)); this.was = now; this.gov.frame(now); this.wall += dt; this.fade = Math.min(1, this.fade + dt / 0.22); this.step(dt);
   };
   private step(dt: number) {
     const at = this.snap.at, f = this.flight; let shot: Shot, bt = dt;
@@ -159,7 +161,7 @@ export class Toss {
       this.clock += dt; const want = Math.ceil(this.clock / STEP); while (this.steps < want) { if (this.steps === want - 1) this.prev = this.read(); this.sim.step(); this.steps++; } this.poses = this.read(); const k = 1 - (this.steps * STEP - this.clock) / STEP;
       this.mix = this.stage.views.map((v, i) => v.between(this.prev[i], this.poses[i], Math.min(1, Math.max(0, k)), this.mix[i] && this.mix[i].length === this.poses[i].length ? this.mix[i] : [])); if (this.mend) { const m = this.mend; m.k = Math.min(1, m.k + dt / 0.24); const e = 1 - (1 - m.k) ** 3; this.mix = this.stage.views.map((v, i) => v.between(m.from[i], this.mix[i], e)); if (m.k >= 1) this.mend = null; }
       this.drop = Math.min(1, this.drop + dt / 0.26); this.since += dt; if (this.level.target.startsWith("mower")) { const m = this.sim.toy(this.level.target)?.mouth(); if (m) this.guide.target(m); } this.guide.showTarget(at === "play" ? this.since : -1); if (this.peek > 0 && (this.peek -= dt) <= 0) this.guide.hide();
-      shot = at === "title" ? titleShot(this.wall, this.calm) : this.lean.update(dt, { pull: this.aim?.power, home: true });
+      shot = at === "title" ? titleShot(this.wall, this.calm) : at === "map" ? mapShot(this.wall, this.calm) : this.lean.update(dt, { pull: this.aim?.power, home: true });
     } else {
       if (!f.over) f.run(this.play < 0.05 ? 5 : 7); if (this.hold > 0) this.hold -= dt; const slow = f.slow.find(([a, b]) => this.play >= a && this.play < b), want = at === "watch" ? this.cuts[this.cut]?.rate ?? 1 : slow && !this.calm ? slow[2] : 1; this.rate += (want - this.rate) * (1 - Math.exp(-dt / (want < this.rate ? 0.05 : 0.09))); if (at === "watch") this.rate = want;
       bt = dt * this.rate; if (this.hold <= 0) this.play = Math.min(this.play + bt, f.over ? 60 : f.known); this.pose(f); this.tell(f);

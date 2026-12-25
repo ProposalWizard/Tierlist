@@ -50,7 +50,7 @@ float dapple(vec3 p) {
 float ballSun(vec3 p) { vec3 c = uBall.xyz - p; float t = dot(c, uSunDir); if (t < 0. || uBall.w <= 0.) return 1.; float w = .004 + t * .02; return smoothstep(uBall.w - w, uBall.w + w, length(c - uSunDir * t)); }
 float ballSky(vec3 p, vec3 n) { vec3 c = uBall.xyz - p; float d2 = max(dot(c, c), uBall.w * uBall.w); return 1. - clamp(max(dot(n, c), 0.) / sqrt(d2) * uBall.w * uBall.w / d2, 0., .94); }
 // ---- a soft patch right under the ball, smaller and fainter the higher it goes: this is how you read its height
-float under(vec3 p) { float h = max(uBall.y - uBall.w - p.y, 0.), k = smoothstep(0., 2.8, h); if (uBall.w <= 0. || p.y > uBall.y) return 1.; float d = length(p.xz - uBall.xz) / (uBall.w * mix(1.45, .85, k)); return 1. - mix(.70, .34, k) * (1. - smoothstep(.2, 1., d)); }
+float under(vec3 p) { float h = max(uBall.y - uBall.w - p.y, 0.), k = smoothstep(0., 2.8, h); if (uBall.w <= 0. || p.y > uBall.y) return 1.; float d = length(p.xz - uBall.xz) / (uBall.w * mix(1.6, 1.12, k)); return 1. - mix(.76, .56, k) * (1. - smoothstep(.28, 1., d)); }
 // ---- the dark round the feet of things
 float feet(vec2 g) {
   float o = 1.;

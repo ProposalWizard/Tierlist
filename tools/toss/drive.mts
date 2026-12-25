@@ -24,7 +24,7 @@ if (stills) mkdirSync(stills, { recursive: true });
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? "/opt/pw-browsers/chromium", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const page: Page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: dpr }), bad: string[] = [];
-page.on("console", (m) => { if (m.type() === "error") bad.push(m.text().slice(0, 300)); }); page.on("pageerror", (e) => bad.push(`error: ${e.message.slice(0, 300)}`)); page.on("response", (r) => { if (r.status() >= 400) bad.push(`missing: ${r.url()}`); });
+page.on("console", (m) => { const t = m.text(); if (m.type() === "error" || (/GL_|WebGL:|shader/i.test(t) && !/GPU stall|swiftshader|KHR_parallel/i.test(t))) bad.push(t.slice(0, 300)); }); page.on("pageerror", (e) => bad.push(`error: ${e.message.slice(0, 300)}`)); page.on("response", (r) => { if (r.status() >= 400) bad.push(`missing: ${r.url()}`); });
 await page.goto(`${url}?gov=0${real ? "" : "&film"}`); await page.waitForSelector('.mw-over[data-at="title"]', { timeout: 120000 });
 
 const at = () => page.evaluate(() => ({ ...(document.querySelector(".mw-over") as HTMLElement).dataset }) as Record<string, string>);

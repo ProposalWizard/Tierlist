@@ -36,6 +36,7 @@ function Over({ game }: { game: Toss }) {
   const s = useSyncExternalStore(game.subscribe, game.get, game.get), level = LEVELS[s.i], pad = useRef<HTMLDivElement>(null);
   const thumb = useCallback((el: SVGSVGElement | null) => { game.thumb = el ? { root: el, line: el.querySelector("line")!, from: el.querySelector(".from")!, to: el.querySelector(".to")!, trail: el.querySelector("polyline")! } : null; }, [game]);
   const at = (e: PointerEvent): [number, number, number] => { const r = pad.current!.getBoundingClientRect(); return [e.pointerId, e.clientX - r.left, e.clientY - r.top]; };
+  const away = useCallback((on: boolean) => { game.away = on; }, [game]);
   const click = (f: () => void) => tap(() => { game.sound.wake(); game.sound.play("tap", 0.5); f(); });
   const total = Object.values(s.save.stars).reduce((n, t) => n + t.filter(Boolean).length, 0);
   return (
@@ -61,7 +62,7 @@ function Over({ game }: { game: Toss }) {
         <footer><button className="mw-go" {...click(() => game.onward())}>{LEVELS[s.i + 1] ? "Next" : "Levels"}</button><div><button className="mw-text" {...click(() => game.again())}><Again size={20} />Again</button><button className="mw-text" {...click(() => game.watch())}><Eye />Watch it back</button></div></footer>
       </div>}
       {s.at === "watch" && <div className="mw-watch" aria-hidden />}
-      {s.at === "map" && <Journey save={s.save} here={s.i} total={total} open={(i) => { game.sound.play("tap", 0.5); game.open(i); }} home={() => { game.sound.play("tap", 0.5); game.title(); }} />}
+      {s.at === "map" && <Journey save={s.save} here={game.next} total={total} canvas={game.stage.gl.domElement} away={away} open={(i) => { game.sound.play("tap", 0.5); game.open(i); }} home={() => { game.sound.play("tap", 0.5); game.title(); }} />}
     </div>
   );
 }

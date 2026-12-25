@@ -3529,6 +3529,28 @@ export const ADMIN_GUIDES = {
     inGame: ["Nowhere yet. It is not linked from the site; players who type the address are turned away."],
     dev: "app/gaffers, components/gaffers, lib/gaffers (rules in sim.ts, stickers in cards.ts). Art and sound are made by tools/gaffers.",
   },
+  "/mind-the-window": {
+    title: "Mind the Window",
+    what: "A football version of paper toss. Kick a real-looking ball into things round a back garden on a golden evening: a barrel, the wheelie bin, the kitchen window. 12 levels, three stars each. Nine more worlds, from the street to the stadium, are drawn on the map but not built yet. Only the team can open it for now.",
+    buttons: [
+      { group: "First screen", items: [["Play", "Straight into the next level you have not done."], ["Levels", "The map. Scroll up to see the worlds still to come."]] },
+      {
+        group: "In a level",
+        items: [
+          ["Pull back and let go", "Touch the lower part of the screen and drag down for power, sideways to aim. Slide back up to cancel. The dots show the first part of the flight."],
+          ["The three pictures on the left", "The three stars. Tap them to read what each one asks for. A star you have won is gold."],
+          ["Ball in the bottom corner", "From level 8. Drag the red dot to bend, dip or backspin the ball. Tap twice to centre it."],
+          ["Speaker", "Sound on or off."],
+          ["Round arrow", "Start the level again."],
+          ["Arrow by the name", "Back to the map."],
+        ],
+      },
+      { group: "After a level", items: [["Next", "The next level."], ["Again", "The same level, to go for the stars you missed."], ["Watch it back", "Your winning kick again, filmed from three places. Tap to stop it."]] },
+    ],
+    saving: ["Stars, the level you were on and the sound setting are saved in this browser only, straight away. Another phone starts from scratch."],
+    inGame: ["Nowhere yet. It is not linked from the site; players who type the address are turned away."],
+    dev: "app/mind-the-window, components/toss, lib/toss (ball and rules in sim.ts and stars.ts, levels in levels/garden.ts). The garden is built and lit by tools/toss (README there). Add ?flick to the address to swipe instead of pull, ?level=5 to open a level. Tests: npx tsx tests/toss/physics.mts, npx tsx tests/toss/stars.mts.",
+  },
   "/draft-dev": {
     title: "Draft (dev)",
     what: "A copy of the PL Draft game with the V2 setup screen, for trying a new look.",
