@@ -554,7 +554,7 @@ export const pressAnswer: BeatDef = {
   weight: (e) => (e.kind === "press-conference" ? 1 : 0.5),
   build: (c, t) => {
     const Y = c.ids.you;
-    const a = c.ev.detail?.answer ?? (c.valence >= 0 ? "Yeah. No, really happy. Is there any water?" : "I've got nothing to say. I've got a train.");
+    const a = c.ev.detail?.answer ?? (c.valence >= 0 ? "Yeah. No, really happy. Is there any water?" : "No. Next one. No, not that one either.");
     const rec = recorded(a);
     const d = Math.max(3.2, rec ? rec.dur + 1.0 : 1.2 + a.length * 0.055);
     const perf = performFor(c.ev.emotion, c.ev.intensity ?? 0.5, c.valence);

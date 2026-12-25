@@ -329,11 +329,11 @@ export function ContractRenewal({ career, offerReason, onComplete }: {
       if (correct) {
         setWins((w) => w + 1);
         fireWon();
-        setMessage("✓ Correct! Your offer just improved — take it, or push again.");
+        setMessage("✓ Right! Your offer's gone up. Take it, or go again.");
       } else {
         setLocked(true);
         fireLost();
-        setMessage("✗ Wrong — talks sour and the offer drops. This is now their final position.");
+        setMessage("✗ Wrong. The offer's dropped, and that's their last word.");
       }
       setCurrent(n);
       setNext(null);
