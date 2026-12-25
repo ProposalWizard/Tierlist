@@ -97,7 +97,7 @@ export class Space extends DurableObject<Env> {
   async kept(name: string): Promise<string | null> { return one<{ sealed: string }>(this.db, "SELECT sealed FROM secrets WHERE name=? AND substr(name,1,8)<>'account:' AND endsAt>?", name, Date.now())?.sealed ?? null; }
   async forget(name: string) { this.db.run("DELETE FROM secrets WHERE name=? AND substr(name,1,8)<>'account:'", name); }
   /** How many posts have a yes and have not gone out yet, or are still being taken back from a platform. */
-  async onTheWay(): Promise<number> { return Number(one<{ n: number }>(this.db, "SELECT (SELECT count(*) FROM posts WHERE state IN ('approved','sending')) + (SELECT count(*) FROM jobs WHERE kind IN ('post.hold','post.tidy')) n")?.n ?? 0); }
+  async onTheWay(): Promise<number> { return Number(one<{ n: number }>(this.db, "SELECT (SELECT count(*) FROM posts WHERE state IN ('approved','sending')) + (SELECT count(*) FROM jobs WHERE kind IN ('post.hold','post.tidy') AND json_extract(data,'$.quiet') IS NULL) n")?.n ?? 0); }
   /** The profile was put away: nothing runs any more and every open screen is told. Nothing is thrown out. */
   async close() { this.db.run("INSERT OR REPLACE INTO meta (key,value) VALUES ('closed','true')"); this.closed = true; this.wakeAt = null; await this.ctx.storage.deleteAlarm(); for (const ws of this.ctx.getWebSockets()) { try { ws.close(4001, "put away"); } catch { /* closed */ } } }
   async open() { this.db.run("DELETE FROM meta WHERE key='closed'"); this.closed = false; await this.wake(); }

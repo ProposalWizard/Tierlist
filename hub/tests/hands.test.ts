@@ -18,7 +18,7 @@ describe("whose yes it is", () => {
   it("a bot for the whole team says whose, and the post then has that person's yes", () => {
     const v = video("The slip"); w.upload(harry, v.id); const p = post(v.id);
     expect(() => w.as(grok, "post.approve", { id: p.id, said: "go for it" })).toThrow('Say whose yes it is: "from" is Harry or Mikey.'); expect(w.as(harry, "post.get", { id: p.id }).state).toBe("draft");
-    const done = w.as(grok, "post.approve", { id: p.id, said: "go for it", from: "mikey" }); expect(done).toMatchObject({ state: "approved", approvedBy: "u_mikey", approvedHow: 'passed on by Grok: "go for it"' }); expect(w.as(harry, "video.get", { id: v.id }).versions[0]).toMatchObject({ approvedBy: "u_mikey" });
+    const done = w.as(grok, "post.approve", { id: p.id, said: "go for it", from: "mikey", seen: p.print }); expect(done).toMatchObject({ state: "approved", approvedBy: "u_mikey", approvedHow: 'passed on by Grok: "go for it"' }); expect(w.as(harry, "video.get", { id: v.id }).versions[0]).toMatchObject({ approvedBy: "u_mikey" });
     const e = last("post_approved"); expect(e).toMatchObject({ by: "u_mikey", via: "bot", label: "Grok" }); expect(whoDid(e, person)).toBe("Mikey (through Grok)"); expect(whoDid(last("version_approved"), person)).toBe("Mikey (through Grok)");
   });
   it("but never of somebody who can't say yes, or of a name nobody here has", () => {
@@ -28,7 +28,7 @@ describe("whose yes it is", () => {
   });
   it("any other chat only passes on the yes of the person it belongs to", () => {
     const v = video("The slip"); w.upload(harry, v.id); const p = post(v.id), r = w.as(harry, "video.get", { id: v.id }).versions[0]!.id;
-    expect(() => w.as(trusted, "post.approve", { id: p.id, said: "yes", from: "Harry" })).toThrow("You can only pass on Mikey's own yes. Harry says it on the site."); expect(() => w.as(trusted, "version.approve", { id: r, said: "yes", from: "Harry" })).toThrow("You can only pass on Mikey's own yes."); expect(w.as(trusted, "post.approve", { id: p.id, said: "yes", from: "Mikey" })).toMatchObject({ approvedBy: "u_mikey" });
+    expect(() => w.as(trusted, "post.approve", { id: p.id, said: "yes", from: "Harry" })).toThrow("You can only pass on Mikey's own yes. Harry says it on the site."); expect(() => w.as(trusted, "version.approve", { id: r, said: "yes", from: "Harry" })).toThrow("You can only pass on Mikey's own yes."); expect(w.as(trusted, "post.approve", { id: p.id, said: "yes", from: "Mikey", seen: p.print })).toMatchObject({ approvedBy: "u_mikey" });
   });
   it("a version the same way", () => { const v = video("The slip"), r = w.upload(harry, v.id); expect(() => w.as(grok, "version.approve" as "post.approve", { id: r.id, said: "yes" } as never)).toThrow(/isn't allowed/); expect(w.as({ ...trusted, only: ["look", "team", "version.approve"] }, "version.approve", { id: r.id, said: "love it", from: "Harry" })).toMatchObject({ approvedBy: "u_harry", approvedVia: 'passed on by Mikey\'s Claude: "love it"' }); });
   it("names the person first, whoever's chat it was", () => {
@@ -41,7 +41,7 @@ describe("a newer version", () => {
   it("is never passed over by a yes that came through a chat, unless the older one is asked for by its number", () => {
     const v = video("The slip"); w.upload(harry, v.id); w.upload(harry, v.id); const p = post(v.id, { versionId: w.as(harry, "video.get", { id: v.id }).versions.find((r) => r.n === 1)!.id });
     expect(() => w.as(trusted, "post.approve", { id: p.id, said: "yes" })).toThrow("Nothing was approved: version 2 is newer, and this post still sends version 1."); expect(() => w.as(trusted, "post.approve", { id: p.id, said: "yes", version: 2 })).toThrow("This post sends version 1, not version 2. Nothing was approved."); expect(w.as(harry, "post.get", { id: p.id }).state).toBe("draft");
-    expect(w.as(trusted, "post.approve", { id: p.id, said: "yes, the first one", version: 1 })).toMatchObject({ state: "approved", version: { n: 1 }, newer: { n: 2 } });
+    expect(w.as(trusted, "post.approve", { id: p.id, said: "yes, the first one", version: 1, seen: p.print })).toMatchObject({ state: "approved", version: { n: 1 }, newer: { n: 2 } });
   });
   it("doesn't stop a person on the site, where the post itself says it", () => { const v = video("The slip"); w.upload(harry, v.id); const p = post(v.id); w.upload(harry, v.id); const seen = w.as(harry, "post.get", { id: p.id }); expect(seen.newer).toMatchObject({ n: 2 }); expect(w.as(harry, "post.approve", { id: p.id, seen: seen.print }).state).toBe("approved"); });
   it("is in what a file says when it lands", () => {

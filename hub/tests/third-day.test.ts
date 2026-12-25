@@ -234,3 +234,98 @@ describe("a job on a video that is binned, and brought back", () => {
     f.r.as(H(), "ask.drop", { id: a }); const told = () => f.r.as(H(), "events.list", {}).filter((e) => e.kind === "ask").length, n = told(); expect(f.r.as(H(), "ask.open", { id: a })).toMatchObject({ state: "waiting", text: "Count the kits", answer: "Four", doneAt: null, takenBy: null }); f.r.answers.forget(); expect(told()).toBe(n);
   });
 });
+
+describe("\"schedule 7 for friday at 6\", and there is no video yet", () => {
+  it("nothing is booked, and the answer says how the day is held", async () => {
+    const what = 'Nothing booked: short 007 "The match that never ended 7" has no video yet. ', words = [{ caption: "He stood up" }]; for (const k of [me, grok]) expect(await no(k, "prepare_post", { video: "short 7", day: "friday", time: "18:00", accounts: ["tiktok"] })).toBe(`${what}To hold the day: save_video with day, time, accounts. Now it is planned for Tue 29 Dec (tomorrow) 12:30.`);
+    expect(await no(me, "prepare_post", { video: "short 7", day: "friday", words })).toContain("To hold the day: save_video with day, time, accounts and words."); expect(await no(me, "prepare_post", { video: "short 7" })).toBe(`${what}Its day is held already: planned for Tue 29 Dec (tomorrow) 12:30.`); expect(await no(me, "prepare_post", { video: "short 7", day: "tomorrow", time: "12:30", words })).toBe(`${what}Its day is held already: planned for Tue 29 Dec (tomorrow) 12:30. To keep the words until then: save_video with words.`);
+    expect(await no(me, "prepare_post", { video: "static 1", time: "now" })).toMatch(/^Nothing booked: static 001 "[^"]+" has no picture yet\. Its day is held already: planned for Wed 30 Dec 12:30\.$/); expect(await no(me, "prepare_post", { video: "short 11", day: "friday" })).toMatch(/ has no video yet\. To hold the day: save_video with day, time, accounts\.$/); expect(f.r.as(H(), "words.get", { videoId: f.videos[6]! }).words).toEqual({});
+    // Holding it is one call, and from then on the day is there.
+    expect(await say(me, "save_video", { video: "short 7", day: "friday", time: "18:00", accounts: ["tiktok"] })).toMatch(/planned Fri 1 Jan 18:00/); expect(await no(me, "prepare_post", { video: "short 7", day: "friday", time: "18:00" })).toBe(`${what}Its day is held already: planned for Fri 1 Jan 18:00.`);
+  });
+});
+
+describe("finding things without guessing", () => {
+  const LOOKED = "in videos (titles, numbers, notes, series, scripts), pages, whiteboards, examples, partners, accounts and posts that are out, not in what was put away.";
+  it("nothing found says where it looked, and which titles come closest", async () => {
+    const near = await say(me, "find", { search: "raphina leeds" }), [a, b, c, ...rest] = near.split("\n"); expect(a).toBe(`Nothing found for "raphina leeds". Looked for exactly these words, in this order, ${LOOKED}`); expect(b).toBe("The nearest titles:");
+    expect(c).toMatch(/^- short 001 "Why Raphinha left Leeds for less money 1" · review · /); expect(rest).toHaveLength(1); expect(rest[0]).toMatch(/^- long 001 "Why Raphinha left Leeds/);
+    // One word that isn't anywhere, and nothing like it: no guesses.
+    expect(await say(me, "find", { search: "zzz" })).toBe(`Nothing found for "zzz". Looked for that ${LOOKED}\nTry fewer or other words.`); expect(await say(me, "find", { search: "the and with" })).toMatch(/\nTry fewer or other words\.$/);
+    // Asked for one stage, the nearest may stand at another one: its line says so.
+    expect(await say(me, "find", { search: "Haalnd", stage: "making", kind: "short" })).toMatch(/^Nothing found for "Haalnd" in: Videos at Making \(Short\)\. Looked for that in their titles, numbers, notes, series, scripts and pages, not in what was put away\.\nThe nearest titles:\n- short 004 "Could prime Haaland stop the asteroid 4" · review · /);
+    expect(await no(me, "open", { what: "rafinha leeds" })).toBe('There is no video called "rafinha leeds". The nearest: short 001 "Why Raphinha left Leeds for less money 1" or long 001 "Why Raphinha left Leeds for less money 9". Use its number.');
+  });
+  it("a series is found by its name, and a wrong name shows the ones there are", async () => {
+    await say(me, "save_video", { video: "short 7", series: "How We Made The Game" }); expect(await say(me, "find", { what: "videos", search: "how we made" })).toMatch(/^Videos \(1\), .*\n- short 007 /); const t = await say(me, "find", { what: "videos", search: "football icebergs" }); expect(t).toMatch(/\nOur series: .*"How We Made The Game"/);
+    expect(await say(me, "find", { what: "partners", search: "Zlatan" })).toBe('Nothing found for "Zlatan". Looked for that in their names, ideas, platforms and states, not in what was put away.\nTry fewer or other words.'); expect(await say(me, "find", { what: "whiteboards" })).toBe("There are no whiteboards in Knowitball yet.");
+  });
+  it("\"what did Game-dev send, and was anything made from it?\"", async () => {
+    const game = d.key({ kind: "bot", label: "Game-dev", job: "game" }, [d.ids.harry, "harry"]), LINK = "https://www.tiktok.com/@somebody/video/730000000000000000"; await say(game, "save_video", { title: "Snow in the match engine", kind: "short" }); d.clock.now += HOUR; const idea = /\b(v[a-hj-km-np-z2-9]{9})\b/;
+    const ex = [await say(game, "save_example", { link: `${LINK}1`, title: "The slow walk" }), await say(game, "save_example", { link: `${LINK}2`, title: "Nobody saw it" })].map((t) => /\b(w[a-hj-km-np-z2-9]{9})\b/.exec(t)![1]!); await say(game, "write", { to: "page", title: "What is new in the game", text: "Snow. Rain." }); d.clock.now += HOUR; f.r.answers.forget();
+    // One became a video that is out, the idea is being made, and nobody used the other one.
+    await say(me, "save_example", { id: ex[0], video: "short 3" }); await say(me, "mark_posted", { video: "short 3", accounts: ["Harry"], link: "https://www.facebook.com/reel/123456789012345", day: "today", views: 54_000 }); await say(me, "save_video", { video: "short 013", stage: "making", who: "Mikey" });
+    const t = await say(me, "find", { by: "Game-dev" }); expect(t.split("\n")).toEqual([
+      `Added by Game-dev (4), newest first. Link: ${SITE}/knowitball/video/ID`, expect.stringMatching(/^- example "Nobody saw it" · not used for a video yet · w\w+ · 1 hour ago$/), expect.stringMatching(/^- example "The slow walk" · used for short 003 "Real Madrid 2018[^"]*" \(posted, 54K views\) · w\w+ · 1 hour ago$/),
+      expect.stringMatching(/^- page "What is new in the game" · d\w+ · 1 hour ago$/), expect.stringMatching(/^- short 013 "Snow in the match engine" · making · Mikey · v\w+ · 2 hours ago$/)].sort((x, y) => (typeof x === "string" ? -1 : typeof y === "string" ? 1 : 0)));
+    // However it is asked, and by the bot itself. Harry made its key, and still it is not Harry's.
+    for (const [k, a] of [[me, { who: "game-dev" }], [game, { who: "me" }], [game, { by: "me" }]] as const) expect((await say(k, "find", a)).split("\n").slice(1).sort(), JSON.stringify(a)).toEqual(t.split("\n").slice(1).sort());
+    const his = await say(me, "find", { by: "Harry", limit: 50 }); expect(his).toMatch(/^Added by Harry \(\d+\), newest first\. Bots have a list of their own: Game-dev\. Link: /); expect(his).not.toMatch(/Snow|slow walk|new in the game/); expect(his).toMatch(/\n- version 1 of short 001 "[^"]*" \(review\) · needs a yes · r\w+ · 2 hours ago/);
+    expect(await say(me, "find", { by: "Game-dev", what: "examples", search: "nobody" })).toMatch(/^Added by Game-dev \(1\), newest first\.\n- example "Nobody saw it"/); expect(await say(me, "find", { by: "Game-dev", stage: "making" })).toMatch(new RegExp(`\\(1\\).*\\n- short 013 .*${idea.exec(t)![1]}`)); expect(await say(me, "find", { by: "Game-dev", what: "partners" })).toBe("Added by Game-dev: nothing that fits. Without the rest of the question there are 4 things.");
+    // Newest first over everybody, a few at a time.
+    const all = await say(me, "find", { by: "anyone", limit: 2 }), more = /\n(\d+) more: ask again with from 2, or narrow it down\.$/.exec(all); expect(all).toMatch(/^Added \(\d+\), newest first\..*\n- .* · Game-dev, 1 hour ago\n- .* · Game-dev, 1 hour ago\n/); expect(Number(more?.[1])).toBeGreaterThan(5); expect(await say(me, "find", { by: "anyone", limit: 2, from: 2 })).toMatch(/\n\d+ more: ask again with from 4/);
+    expect(await no(me, "find", { by: "Zlatan" })).toBe("There is nobody called Zlatan here. People here: Harry, Mikey, Sam, Vee. Bots: Game-dev."); expect(await say(me, "find", { by: "Sam" })).toBe("Sam has not added anything yet.");
+  });
+  it("who means who makes the video, and the answer says so when there is none", async () => {
+    expect(await say(me, "find", { who: "Sam" })).toBe("Videos that Sam makes: none. who means who makes the video. For what somebody added, use by."); expect(await say(me, "find", { who: "me", stage: "review" })).toMatch(/^Videos at Review that Mikey makes \(\d+\), last changed first\./); expect(await say(me, "find", { limit: 2, stage: "review" })).toMatch(/\n4 more: ask again with from 2, or narrow it down\.$/);
+  });
+  it("a bot's \"me\" is never the person who made its key", async () => {
+    const game = d.key({ kind: "bot", label: "Game-dev", job: "game" }, [d.ids.harry, "harry"]), NO = 'A bot is nobody\'s "me". Say a name: Harry, Mikey or Sam.'; expect(await no(game, "save_video", { title: "Rain in the game", kind: "short", who: "me" })).toBe(NO); expect(await no(grok, "results", { who: "me" })).toBe(NO);
+    // The one that makes Mikey's videos works for him, so there it is him.
+    expect(await say(d.key({ kind: "bot", label: "Mikey-computer", job: "maker" }), "save_video", { title: "Rain in the game", kind: "short", who: "me" })).toMatch(/· Mikey ·/);
+  });
+  it("Harry's phone is Harry: the person always comes first", async () => {
+    const phone = d.key({ kind: "claude", label: "Harry-phone" }, [d.ids.harry, "harry"]); await say(phone, "write", { to: "page", title: "Boot money", text: "Who pays for them" }); expect(await say(me, "find", { what: "pages", search: "boot money" })).toMatch(/· Harry \(through Harry-phone\), /); expect(await say(me, "find", { by: "Harry", what: "pages" })).toMatch(/^Added by Harry \(1\).*\n- page "Boot money"/); expect(await say(me, "find", { by: "Harry-phone" })).toMatch(/\n- page "Boot money"/);
+  });
+});
+
+describe("\"which notes are still open?\", over all videos", () => {
+  const newest = (i: number) => f.r.as(H(), "video.get", { id: f.videos[i]! }).versions[0]!.id, left = (i: number, text: string, atS?: number) => (f.r.as(H(), "note.add", { videoId: f.videos[i]!, versionId: newest(i), text, ...(atS !== undefined ? { atS } : {}) }) as { id: string }).id;
+  it("the one something happened on last comes first, by video, and today has the number", async () => {
+    expect(await say(me, "notes")).toBe("No open notes on anything that is still being made."); expect(await say(me, "today")).not.toMatch(/OPEN NOTES/);
+    const a = left(0, "The caption covers the ball", 7); d.clock.now += HOUR; const b = left(2, "Too loud", 3); d.clock.now += MIN; const c = left(2, "Cut the last second"); d.clock.now += MIN; f.r.answers.forget();
+    expect((await say(me, "notes")).split("\n").filter(Boolean)).toEqual([`Open notes (3) on 2 videos, newest first. ${SITE}/knowitball/video/ID?tab=review`, expect.stringMatching(/^short 003 "[^"]+" · review · Mikey makes it · v\w+$/), `- ${c} · The whole video: "Cut the last second" (Harry, 1 min ago)`, `- ${b} · 0:03.0: "Too loud" (Harry, 2 min ago)`, expect.stringMatching(/^short 001 .* · Harry makes it · /), `- ${a} · 0:07.0: "The caption covers the ball" (Harry, 1 hour ago)`]);
+    // An answer brings the older one up. No video has to be named for it: the note knows where it is.
+    expect(await say(me, "notes", { answer: [{ note: a, text: "Moved it up" }] })).toMatch(new RegExp(`^short 001 [^]*\\nAnswered ${a}\\.\\n`.replace("\\nAnswered", "\\n+Answered"))); d.clock.now += MIN; f.r.answers.forget(); expect((await say(plain, "notes")).split("\n\n")[1]).toMatch(/^short 001 [^]*\n {2}answer "Moved it up" \(Mikey's Claude, 1 min ago\)$/);
+    // Mikey's own part names what he makes, the last line all of it. The page about today stays short.
+    const t = await say(me, "today"); expect(t).toMatch(/\nOPEN NOTES ON WHAT MIKEY MAKES \(use notes\)\n- short 003 [^\n]* · 2 notes · [^\n]*\n\nOPEN NOTES IN ALL: 3 on 2 videos \(notes without a video lists them\)\n/); expect(await say(grok, "today")).toMatch(/\n\nOPEN NOTES: 3 on 2 videos \(notes without a video lists them\)\n/); expect(await say(d.key({ kind: "bot", label: "Screen", job: "look" }), "today")).toMatch(/\n\nOPEN NOTES: 3 on 2 videos\n/);
+    // Ticked off in one go, whatever they are on.
+    expect(await say(me, "notes", { done: [a, b] })).toMatch(/^Ticked off 2 notes\.\n\nOpen notes \(1\) on 1 video, newest first\./); expect(await no(me, "notes", { done: ["nabcdefghj"] })).toBe('The hub has no note "nabcdefghj". Ask for the open notes first, and use their ids.'); expect(await no(me, "notes", { add: [{ text: "Louder" }] })).toBe("Say which video."); expect(await say(me, "today")).not.toMatch(/OPEN NOTES IN ALL/);
+  });
+  it("what is out or put away doesn't ask for anything any more, and the answer says so", async () => {
+    left(0, "Next time, start with the save"); left(1, "Wrong year"); await say(me, "mark_posted", { video: "short 1", accounts: ["Harry"], link: "https://www.facebook.com/reel/123456789012345", day: "today" }); await say(me, "save_video", { video: "short 2", away: true }); f.r.answers.forget();
+    expect(await say(me, "notes")).toBe("No open notes on anything that is still being made.\n\n1 open note on videos that are out already is not in this list."); expect(await say(me, "today")).not.toMatch(/OPEN NOTES/); expect(await say(me, "notes", { video: "short 1" })).toMatch(/Open notes \(1\):/);
+  });
+  it("many of them still fit in one answer", async () => {
+    for (let i = 0; i < 6; i++) for (let k = 0; k < 30; k++) left(i, `Note ${k}: ${"the names come in too late and nobody can read them ".repeat(6)}`, k % 12); f.r.answers.forget(); const t = await say(me, "notes"); expect(t.length).toBeLessThan(16_000); expect(t).toMatch(/^Open notes \(180\) on 6 videos, newest first\./); expect(t).toMatch(/\n- and 22 more: notes with video short 006\n/); expect(t).toMatch(/\nMore on: short 00\d \(30\).*\. Ask with one of them as video\.$/);
+  });
+});
+
+describe("saving a video says what was kept, and opening one with a long note stays short", () => {
+  it("whose it is now: a person's own Claude gives it to that person, a bot to nobody, and both say so", async () => {
+    const game = d.key({ kind: "bot", label: "Game-dev", job: "game" }, [d.ids.harry, "harry"]), idea = { title: "Snow in the match engine", kind: "short", note: "Both changed the ball", series: "How We Made The Game" };
+    expect((await say(game, "save_video", idea)).split("\n")).toEqual([expect.stringMatching(/^Made: short 013 "Snow in the match engine" · idea · v\w+$/), "Nobody makes it yet: who gives it to somebody.", 'Kept: note "Both changed the ball".', 'New series: "How We Made The Game".', expect.stringMatching(/^https:/)]);
+    expect((await say(me, "save_video", { ...idea, title: "Rain in the match engine", hook: "Story" })).split("\n")).toEqual([expect.stringMatching(/^Made: short 014 "Rain in the match engine" · idea · Mikey · v\w+$/), "Mikey makes it, because nobody else was named: who changes that.", 'Kept: series "How We Made The Game", hook Story and note "Both changed the ball".', expect.stringMatching(/^https:/)]);
+    expect(await say(game, "save_video", { ...idea, title: "Fog in the match engine", who: "Harry" })).not.toMatch(/makes it/); expect(f.r.as(H(), "videos.list", {}).filter((v) => v.num > 12 && v.kind === "short").map((v) => [v.title.split(" ")[0], v.who]).sort()).toEqual([["Fog", d.ids.harry], ["Rain", d.ids.mikey], ["Snow", null]]);
+  });
+  it("a note that is written over comes back in the answer, so it can be put back", async () => {
+    await say(me, "save_video", { video: "short 7", note: "Start with the save" }); expect(await say(me, "save_video", { video: "short 7", note: "Start with the save, then the crowd", hook: "none" })).toMatch(/\nKept: note "Start with the save, then the crowd"\.\nNow without: hook\.\nhttps:/);
+    const t = await say(me, "save_video", { video: "short 7", note: "Something else" }); expect(t).toMatch(/\nKept: note "Something else"\.\nThe old note is gone from the hub\. It said: "Start with the save, then the crowd"\n/); expect(await say(me, "save_video", { video: "short 7", note: "none" })).toMatch(/\nNow without: note\.\nThe old note is gone from the hub\. It said: "Something else"\n/); expect(f.r.as(H(), "video.get", { id: f.videos[6]! }).video.note).toBeNull();
+  });
+  it("open shows the start of a long note, and all of it when asked", async () => {
+    const long = Array.from({ length: 30 }, (_, i) => `Line ${i + 1}: the commentator first`).join("\n"); f.r.as(H(), "video.update", { id: f.videos[6]!, note: long.slice(0, 1000) }); f.r.answers.forget(); const all = long.slice(0, 1000).trim(), t = await say(me, "open", { what: "short 7" }), note = /\nNote: ("[^\n]*)\n/.exec(t)![1]!;
+    expect(note.length).toBeLessThan(360); expect(note).toMatch(new RegExp(`^"Line 1: the commentator first / Line 2: .*…" \\(all ${all.length} letters: part note\\)$`)); const part = await say(me, "open", { what: "short 7", parts: ["note"] }); expect(part).toContain(`\nThe video's own note:\n${all.split("\n").map((l) => `| ${l}`).join("\n")}`); expect(part).not.toMatch(/\nNote: /);
+    // A short one is there as it is, and nobody is sent to ask for more.
+    f.r.as(H(), "video.update", { id: f.videos[6]!, note: "x".repeat(330) }); f.r.answers.forget(); expect(await say(me, "open", { what: "short 7" })).toContain(`\nNote: "${"x".repeat(330)}"\n`); expect(await say(me, "open", { what: "short 8", parts: ["note"] })).toMatch(/There is nothing in the video's own note\.$/);
+  });
+});

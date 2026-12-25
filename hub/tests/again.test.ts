@@ -57,9 +57,16 @@ describe("when the hub can't know whether it is out", () => {
     const x = await late(); await x.w.time.on(20 * MIN); expect(x.told()).toEqual([expect.stringMatching(/ on It: this should not have gone out at 14:00, but the hub could not take the time off on YouTube .+ It may be public now, so look there\.$/)]);
     x.answers(); await x.w.time.on(10 * MIN); expect(x.target()).toEqual({ state: "done", error: null }); expect(await again(x)).toMatch(/^This video already went to It on /); expect(x.told()).toHaveLength(1); expect(x.w.judge.wrong).toEqual([]);
   });
-  test("then it stops, says so, and asks before that video goes there again", async () => {
-    const x = await late(); await x.w.time.on(9 * HOUR); expect(x.told()).toHaveLength(2); expect(x.told()[1]).toMatch(/ The hub has stopped trying\. It may be public now, so look there\.$/); x.answers();
-    expect(await again(x)).toMatch(/^The last try to put this on It may have gone out anyway, so look there first\./); expect((await x.s.must(harry, "post.get", { id: x.p.id })).targets[0]!.error).toBe("The hub could not take this back. It may have gone out anyway, so look on It before you post it again."); expect(x.w.judge.wrong).toEqual([]);
+  test("after that hour it is written on the post, and the hub asks before that video goes there again. It looks on for a day, without another word", async () => {
+    const x = await late(), busy = () => x.s.rows("SELECT kind FROM jobs WHERE kind LIKE 'post.%'"); await x.w.time.on(9 * HOUR); expect(x.told()).toHaveLength(1);
+    expect(await again(x)).toMatch(/^The last try to put this on It may have gone out anyway, so look there first\./); expect(x.target()).toEqual({ state: expect.any(String), error: "The hub could not take this back. It may have gone out anyway, so look on It before you post it again." }); expect(busy()).not.toEqual([]);
+    x.answers(); await x.w.time.on(HOUR); expect(x.target()).toEqual({ state: "done", error: null }); expect(await again(x)).toMatch(/^This video already went to It on /); expect(x.told()).toHaveLength(1); expect(x.w.judge.wrong).toEqual([]);
+    const y = await late(); await y.w.time.on(30 * HOUR); expect(y.s.rows("SELECT kind FROM jobs WHERE kind LIKE 'post.%'")).toEqual([]); expect(y.told()).toHaveLength(1); expect(await again(y)).toMatch(/look there first/);
+  });
+  test("when it works after all, that doubt is gone from the post again", async () => {
+    let down = false; const x = await scene("youtube", { in: 4 * HOUR, fate: () => (down ? LUCK.broke! : FINE) }); await x.w.time.to(x.at - HOUR); down = true; await x.s.must(helper, "post.words", { targetId: x.id, words: { caption: "Other" } }); x.w.judge.takesBack(x.p.id);
+    await x.w.time.to(x.at + 2 * HOUR); expect(x.told()).toEqual([expect.stringMatching(/still has it set for 14:00/), expect.stringMatching(/should not have gone out at 14:00.+It may be public now, so look there\.$/)]); expect(await again(x)).toMatch(/look there first/);
+    down = false; await x.w.time.on(HOUR); expect(x.told()[2]).toMatch(/it went public on YouTube by itself at its old time, when it should not any more\. The hub made it private again\.$/); expect(x.told()).toHaveLength(3); expect(x.target().error).toBeNull(); expect(x.w.judge.live).toEqual([]); expect(await again(x)).toBe("it goes");
   });
   test("a post that somebody cancels while nobody knows is not forgotten", async () => {
     let sent = 0; const x = await scene("tiktok", { fate: (a) => (a.do !== "send" ? FINE : sent++ ? LUCK["says no"]! : { done: 4 * MIN, answer: null }) }); await x.w.time.to(x.at + 2 * MIN); expect(x.target()).toEqual({ state: "failed", error: expect.stringMatching(/It may have gone out anyway, so look on It/) });
