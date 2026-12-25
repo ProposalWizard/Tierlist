@@ -36,6 +36,16 @@ describe("the same video on the same account through two posts", () => {
   });
 });
 
+describe("a yes that would come to nothing", () => {
+  it("is refused when every account was taken out: before, the post was cancelled without a word", () => {
+    const { w, v, on, target } = ready(["instagram"]), p = w.as(harry, "post.prepare", { videoId: v.id, at: w.clock.now + HOUR, accounts: on(["instagram"]) }); w.as(harry, "post.handSkip", { targetId: target(p.id, "instagram").id }); expect(() => w.as(harry, "post.approve", { id: p.id })).toThrow(/Pick at least one account/); expect(w.as(harry, "post.get", { id: p.id }).state).toBe("draft");
+  });
+  it("is refused for an account that was put away, also one that is posted to by hand", () => { const { w, v, a, on } = ready(["facebook_profile"]), p = w.as(harry, "post.prepare", { videoId: v.id, at: w.clock.now + HOUR, accounts: on(["facebook_profile"]) }); w.as(harry, "account.archive", { id: a.facebook_profile.id }); expect(() => w.as(harry, "post.approve", { id: p.id })).toThrow(/My facebook_profile was put away/); });
+  it("a cancelled post whose version was removed doesn't take the video's whole page with it", () => {
+    const { w, v, on } = ready(["instagram"]), p = w.as(harry, "post.prepare", { videoId: v.id, accounts: on(["instagram"]) }); w.upload(harry, v.id); w.as(harry, "post.cancel", { id: p.id }); w.as(harry, "version.remove", { id: p.versionId }); expect(w.as(harry, "video.get", { id: v.id }).video.id).toBe(v.id); expect(w.as(harry, "post.get", { id: p.id })).toMatchObject({ state: "cancelled", files: [] });
+  });
+});
+
 describe("a profile brought back from its copy of last night", () => {
   const back = (r: ReturnType<typeof ready>, copy: Uint8Array) => r.w.in((c) => { const was = beforeRestore(c.db); unpack(c.db, copy); return afterRestore(c, "2026-12-27", was); });
   it("remembers what went out since, also from a post the copy doesn't know: the same video asks before it goes there again", () => {
