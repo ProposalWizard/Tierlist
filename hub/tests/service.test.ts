@@ -11,6 +11,7 @@ import { seal } from "../worker/lib/secret";
 import { one, type Db } from "../worker/core/db";
 import { targetsOf } from "../worker/core/posts";
 import type { Env } from "../worker/env";
+import { checkTarget } from "../shared/checks";
 import type { Platform, TargetState } from "../shared/lists";
 import type * as T from "../shared/types";
 import type { Words } from "../shared/words";
@@ -187,6 +188,11 @@ describe("a clear no", () => {
   it("taken out over there", async () => { const { target } = send(); b.there.accounts.length = 0; await run({ to: AT + HOUR }); expect(target().error).toBe("Clips on tiktok isn't at the posting service any more. Connect it again on Accounts."); expect(b.w.in((c) => c.t.accounts.get(b.a.tiktok.id))!.state).toBe("lost"); });
   it("an account that sits in another profile's folder is never used", async () => { const { target } = send(); b.there.accounts[0]!.profileId = "prof_harry"; await run({ to: AT + HOUR }); expect(target()).toMatchObject({ state: "failed" }); expect(made()).toEqual([]); });
   it("without a key the hub says where to put one", async () => { const { target } = send(); b.env = { ...b.env, DIRECTORY: { idFromName: () => "d", get: () => ({ appSealed: async () => null }) } } as unknown as Env; await run({ to: AT + HOUR }); expect(target()).toMatchObject({ state: "failed", error: "The hub doesn't have its posting service key. Add it on Settings, App keys." }); });
+  it("a link makes a post on X cost ten times more: the hub says so before the yes, and only there", () => {
+    const says = (platform: Platform, how: "service" | "hand", words: Words) => checkTarget({ platform, name: "Clips", kind: "short", how, connected: true, words, files: [] }).filter((x) => /\$/.test(x.text)).map((x) => [x.level, x.text]), price = [["warn", "X charges about $0.20 for a post with a link. Without one it is less than $0.02."]];
+    expect(says("x", "service", { caption: "Play it at https://knowitball.co.uk/draft" })).toEqual(price); expect(says("x", "service", { caption: "Play it at knowitball.co.uk" })).toEqual(price); expect(says("x", "service", { caption: "Play it", link: "https://knowitball.co.uk" })).toEqual(price);
+    expect(says("x", "service", { caption: "2.5 goals a game. Is that good?" })).toEqual([]); expect(says("x", "hand", { caption: "https://knowitball.co.uk" })).toEqual([]); expect(says("tiktok", "service", { caption: "https://knowitball.co.uk" })).toEqual([]);
+  });
   it("the same words and video twice in a day", async () => {
     const one = send(); await run(); expect(one.target().state).toBe("done"); const at = b.w.clock.now + HOUR, again = b.w.as(harry, "post.send", { videoId: one.v.id, at, repeatOk: true, accounts: [{ accountId: b.a.tiktok.id }] }); await run(); const t = b.w.in((c) => targetsOf(c, again.id)[0]!);
     expect(t.state).toBe("failed"); expect(t.error).toMatch(/^The same video with the same words went to Clips on tiktok in the last 24 hours/); expect(live().length).toBe(1);
