@@ -136,7 +136,9 @@ export const PLAY_MAP = /* glsl */ `
 
   // blade detail: stretched round its middle, one even green far off, none on mud
   det = max(det + (det - vec3(1.0)) * (uBlades - 1.0), vec3(0.0));
-  det = mix(det, vec3(1.0), max(gFar, gWear * 0.8));
+  // (far off they run together into the blades' own middle, not into a paler green: the far half read lime, and your
+  // player's feet stood in the dark)
+  det = mix(mix(det, vec3(0.76, 0.86, 0.45), gFar), vec3(1.0), gWear * 0.8);
   vec3 col = g * mix(vec3(1.0), det, 0.85);
 
   // the farther and the flatter it is looked at, the paler (the blades' tips and the air between)
@@ -153,9 +155,9 @@ export const PLAY_MAP = /* glsl */ `
   col *= mix(vec3(1.0 - uPool.x), vec3(1.0) + uPool.y * uPoolTint, exp(-r2 * 1.4));
 
   // wet: soaked darker, the sky in the hollows, most where it is looked at flat
-  float soak = smoothstep(0.3, 0.9, uWet), pud = smoothstep(0.5, 0.72, nB.r * 0.6 + nA.g * 0.4 + gWear * 0.22 - nC.r * 0.12);
+  float soak = smoothstep(0.3, 0.9, uWet), pud = smoothstep(0.5, 0.72, nB.r * 0.6 + nA.g * 0.4 - gWear * 0.3 - nC.r * 0.12);
   col *= 1.0 - soak * (0.16 + 0.24 * pud);
-  col = mix(col, uSky, soak * (0.1 + 0.62 * pud) * pow(1.0 - up, 1.6) * (1.0 - gPaint * 0.6));
+  col = mix(col, uSky * 0.5, soak * (0.08 + 0.42 * pud) * pow(1.0 - up, 1.6) * (1.0 - gPaint * 0.6));
 
   // texture pack Winter: hoar frost, heaviest along the touchlines and in the corners (0 in every other pack)
   float fm = clamp(max(smoothstep(-6.0, 1.5, abs(P.x) - uHW), smoothstep(-3.0, 1.5, max(-P.y, P.y - uL)) * 0.3) * 0.9 + 0.08, 0.0, 1.0);

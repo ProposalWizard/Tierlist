@@ -23,7 +23,7 @@ import type { Person3D } from "../../people3d";
 import { envFor, grassMaps, hTexture, preloadHdr, SKY_SCALE, type TimeOfDay } from "./assets";
 import { TODS, PERSON_ROUGH, PERSON_ENV, type TodLook } from "./tod";
 import { buildRealPitch, type RealPitch } from "./pitch";
-import { matchGrade, matchLights } from "./lights";
+import { matchGrade, matchLights, skyStandIn } from "./lights";
 export { LOW_PITCH } from "./lights";
 import { playPitch, type PitchDials } from "./playGrass";
 import { buildArena, PLAY_VIEW, type Arena, type ArenaColours } from "./arena";
@@ -247,7 +247,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   root.add(sky);
 
   // ── lights ──
-  const hemi = new T.HemisphereLight("#ffffff", "#444444", 0.3);
+  const hemi = new T.HemisphereLight("#ffffff", "#444444", o.play ? 2.4 : 0.3); // (the match: lit from the first picture, before the sky's light is down)
   const sun = new T.DirectionalLight("#ffffff", 3);
   root.add(hemi, sun, sun.target);
   if (prof.shadows && !noCast) {
@@ -380,6 +380,8 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   blindCam.position.set(0, -500, 0); blindCam.lookAt(0, -1000, 0);
   const prevEnv = scene.environment, prevFog = scene.fog, prevBg = scene.background;
   let envToken = 0;
+  /** The sky's own light is on the scene; until then (or without it) plain light stands in (lights.ts skyStandIn). */
+  let skyLit = false;
   /** The pack's pitch; in the match, on the match's own turf (the flat packs have no blades to calm). */
   const layPitch = (lk: PitchDials) => pitch.setLook(o.play && !flat ? playPitch(tod, lk) : lk);
   /** The dials onto the lights, the grass and the bake (cheap: also run when the tuner turns one). */
@@ -391,7 +393,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
     for (const f of floods) f.intensity = look.floods ? sun.intensity * FLOOD_BANK : 0;
     // a bank at nothing (by day) leaves the lighting altogether: same picture, three fewer lights for every pixel
     for (const f of floods) f.visible = f.intensity > 0 || lightReachOff();
-    hemi.intensity = d.hemi; scene.environmentIntensity = d.env;
+    hemi.intensity = d.hemi + (skyLit ? 0 : skyStandIn(tod, d.env, look.hemi.sky)); scene.environmentIntensity = d.env;
     layPitch(d.pitch);
     if (d.bake) baked?.setStrength(d.bake);
     baked?.setLight(sun.color, sun.intensity);
@@ -412,11 +414,13 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
     hball?.setNight(look.floods);
     renderer.toneMappingExposure = look.exposure;
     void baked?.setTod(tod);
-    const [env, skyTex, lt] = await Promise.all([envFor(T, renderer, tod), hTexture(T, `sky-${tod}.webp`, { repeat: false }), lookLut(T, tod)]);
+    skyLit = !!scene.environment && scene.environment !== prevEnv;
+    applyDials();
+    // (a light or a sky that will not download is not the end of the 3D: the stand-in light stays)
+    const [env, skyTex, lt] = await Promise.all([envFor(T, renderer, tod).catch(() => null), hTexture(T, `sky-${tod}.webp`, { repeat: false }).catch(() => null), lookLut(T, tod)]);
     if (tk !== envToken) return;
-    skyTex.wrapS = T.RepeatWrapping; skyTex.needsUpdate = true;
-    su.tSky.value = skyTex;
-    scene.environment = env;
+    if (skyTex) { skyTex.wrapS = T.RepeatWrapping; skyTex.needsUpdate = true; su.tSky.value = skyTex; }
+    scene.environment = env ?? prevEnv; skyLit = !!env;
     lut = lt;
     applyDials();
   };

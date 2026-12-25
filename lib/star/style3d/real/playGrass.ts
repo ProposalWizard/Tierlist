@@ -19,11 +19,11 @@ import type { PlayGround } from "./playPitch";
  * The dark band's share of the light one, in light (not in screen brightness: the broadcast grade stretches it,
  * so 0.74 here is measured at 60 to 70% on the screen).
  */
-export const DARK: Record<TimeOfDay, number> = { day: 0.8, golden: 0.8, night: 0.8 };
+export const DARK: Record<TimeOfDay, number> = { day: 0.84, golden: 0.86, night: 0.86 };
 /** Both bands, times this: without the static's black specks in it the same paint reads lighter, by day too light. */
 export const GAIN: Record<TimeOfDay, number> = { day: 0.53, golden: 0.81, night: 0.77 };
 /** Both bands (red, green, blue in light), set by eye on real pictures from behind the ball. */
-export const TINT: Record<TimeOfDay, [number, number, number]> = { day: [1.1, 1, 1], golden: [1.12, 1, 0.95], night: [1.28, 1, 1.14] };
+export const TINT: Record<TimeOfDay, [number, number, number]> = { day: [1.1, 1, 1], golden: [0.95, 1, 1], night: [1.35, 1, 1.2] };
 
 export interface PlayTurf extends Turf {
   /** The look's own blade contrast and sharpening, times this. */
@@ -31,7 +31,7 @@ export interface PlayTurf extends Turf {
 }
 const BASE: PlayTurf = { mip: 1.4, close: 0.3, bump: 0.35, fade: [0.02, 0.1], dirt: "#766346", soil: 1, blades: 0.35, sharpen: 0.35 };
 /** The match's own pitch (playPitch.ts): how strong each part of it is. */
-const GROUND: PlayGround = { lay: 0.22, cross: 0.16, clump: 0.34, patch: 0.5, edge: 0, pool: 0, poolTint: [1, 1, 1], haze: 0.3 };
+const GROUND: PlayGround = { lay: 0.1, cross: 0.08, clump: 0.3, patch: 0.28, edge: 0, pool: 0, poolTint: [1, 1, 1], haze: 0.04 };
 export const PLAY_TURF: Record<TimeOfDay, PlayTurf> = {
   day: { ...BASE, dirt: "#665238", ground: { ...GROUND, edge: 0.02, pool: 0.03 } },
   golden: { ...BASE, dirt: "#5f5642", ground: { ...GROUND, edge: 0.05, pool: 0.12, poolTint: [1.3, 1, 0.75] } },

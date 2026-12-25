@@ -121,7 +121,7 @@ export function matchLights({ tod, look, p, pack, play, low: lowG = false }: Lig
     // ... and the ground is never darker than NEAR, whatever the hour, the pack and the quality make of it
     const e = nearLight({ tod, look, p, pack, play }, L), dark = lumaOf(playPitch(tod, L.pitch).grass[0]);
     // (a soaked pitch, the Rain pack, is drawn a fifth darker and under a greyer grade)
-    const k = ((lowG ? NEAR_LOW : NEAR)[tod] * (1 + 0.75 * Math.min(1, L.pitch.wet))) / Math.max(1e-4, dark * e * matchGrade({ tod, look, p, pack, play }).exposure);
+    const k = ((lowG ? NEAR_LOW : NEAR)[tod] * (1 + 0.35 * Math.min(1, L.pitch.wet))) / Math.max(1e-4, dark * e * matchGrade({ tod, look, p, pack, play }).exposure);
     L.pitch.lift = Math.max(1, Math.min(4, k));
   }
   return L;
@@ -133,11 +133,16 @@ export const PLAY_SHADE = 0.15;
  * The least light the match's dark mown band sends back in the shade, before the grade (25 Dec 2026: an evening pitch
  * was 0.02, dark green going on black from your player's feet down; Harry: "very gloomy and non vivid").
  */
-export const NEAR: Record<TimeOfDay, number> = { day: 0.062, golden: 0.077, night: 0.072 };
+export const NEAR: Record<TimeOfDay, number> = { day: 0.085, golden: 0.1, night: 0.1 };
 /** Low's own: its grade is a formula that takes more off a dark green than the real colour cube does. */
-export const NEAR_LOW: Record<TimeOfDay, number> = { day: 0.058, golden: 0.074, night: 0.086 };
+export const NEAR_LOW: Record<TimeOfDay, number> = { day: 0.07, golden: 0.085, night: 0.1 };
 /** The open sky's own light on flat ground (measured from public/star/h3d/env-*.hdr; its brightness only). */
 export const SKY_LIGHT: Record<TimeOfDay, [number, number, number]> = { day: [0.652, 0.823, 1.102], golden: [1.04, 1.03, 1.471], night: [0.109, 0.107, 0.102] };
+/**
+ * The sky's light is a picture that downloads. Until it is there, or if it never comes, the ground is lit by this much
+ * more plain light from above instead (the same brightness on flat ground): never a dark pitch while you wait.
+ */
+export const skyStandIn = (tod: TimeOfDay, env: number, hemiSky: string): number => (Math.PI * env * (0.2126 * SKY_LIGHT[tod][0] + 0.7152 * SKY_LIGHT[tod][1] + 0.0722 * SKY_LIGHT[tod][2])) / Math.max(0.05, lumaOf(hemiSky));
 /** How much light falls on the grass by your player when the stand's shade is on it (1 = a white sheet reads white). */
 function nearLight({ tod, look, p, pack }: LightIn, L: MatchLights): number {
   const b = L.bake ?? { ao: 0, shade: 0, bounce: 0 }, up = look.sunDir[1] / Math.hypot(...look.sunDir), y = (c: [number, number, number]) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];

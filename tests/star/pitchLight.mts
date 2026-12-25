@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
-import { matchGrade, matchLights, packSpecOf, SKY_LIGHT as SKY } from "../../lib/star/style3d/real/lights";
+import { matchGrade, matchLights, packSpecOf, SKY_LIGHT as SKY, skyStandIn } from "../../lib/star/style3d/real/lights";
 import { playPitch } from "../../lib/star/style3d/real/playGrass";
 import { TODS } from "../../lib/star/style3d/real/tod";
 import type { TimeOfDay } from "../../lib/star/style3d/real/assets";
@@ -19,7 +19,8 @@ import type { TexturePack } from "../../lib/star/style3d/texturePack";
  *   1. the grass near the camera, in the deepest shade there is, is under FLOOR, or is not green;
  *   2. the shade is under SHADE of the sunny grass beside it (a black half of the pitch);
  *   3. the mud is not brown (redder than a little over its green), or is a black smear;
- *   4. a white shirt is washed out, or a player does not stand out from the grass under him.
+ *   4. the same while the sky's light is still downloading, or never comes;
+ *   5. a white shirt is washed out, or a player does not stand out from the grass under him.
  * `npx tsx tests/star/pitchLight.mts --table` prints every number.
  */
 const FLOOR = 60, SHADE = 0.8;
@@ -75,20 +76,23 @@ function screen(c: V, tod: TimeOfDay, pack: TexturePack, low: boolean, kit = 0):
 
 const before = process.argv.includes("--before");
 /** The ground's light: the sun (and the lamps), the stands' shade over it, the sky, the bounce, the rim. */
-function light(tod: TimeOfDay, pack: TexturePack, low: boolean, shaded: boolean, sky: number) {
+function light(tod: TimeOfDay, pack: TexturePack, low: boolean, shaded: boolean, sky: number, noSky = false) {
   const look = TODS[tod], p = lookParams(tod), spec = packSpecOf(pack), L = matchLights({ tod, look, p, pack, play: true, low }), b = L.bake ?? { ao: 0, shade: 0, bounce: 0, shadePow: 1 };
   const up = look.sunDir[1] / Math.hypot(...look.sunDir), sunC = hex(spec?.sunColor ?? look.sunColor), lamp = hex("#dfe8ff"), hs = hex(look.hemi.sky), rim = hex("#fff6ea");
   // until 25 Dec 2026 the stands also threw their live shadow over the pitch, on top of the baked one
   const live = before && shaded && !low ? 1 - L.cast : 1, bake = shaded ? 1 - b.shade : 1;
   const direct = map((i) => ((sunC[i] * L.sun * up * live + (look.floods ? 3 * lamp[i] * L.sun * up * live : 0)) * bake + rim[i] * (look.floods ? 0.6 : 0.45) * p.rim * 0.23 * bake) / Math.PI);
-  const ind = map((i) => (SKY[tod][i] * L.env + (hs[i] * L.hemi) / Math.PI) * mix(1, sky, b.ao) + (sunC[i] * L.sun * b.bounce * BAKE.k[tod] * BAKE.bounce) / Math.PI);
+  const fill = noSky ? skyStandIn(tod, L.env, look.hemi.sky) : 0;
+  const ind = map((i) => ((noSky ? 0 : SKY[tod][i] * L.env) + (hs[i] * (L.hemi + fill)) / Math.PI) * mix(1, sky, b.ao) + (sunC[i] * L.sun * b.bounce * BAKE.k[tod] * BAKE.bounce) / Math.PI);
   return { E: map((i) => direct[i] + ind[i]), pitch: playPitch(tod, L.pitch) };
 }
 /** One spot of grass (a band, 0 dark or 1 light) or mud, as the playing camera sees it near your player or by the goal. */
-function ground(tod: TimeOfDay, pack: TexturePack, low: boolean, what: 0 | 1 | "mud", shaded: boolean, near = true): V {
-  const { E, pitch } = light(tod, pack, low, shaded, what === "mud" ? BAKE.mouth : BAKE.near), t = pitch.turf as any, g = t.ground;
-  const k = pitch.blades ?? 1, det = map((i) => { const d = Math.max(0, BLADES[i] + (BLADES[i] - 1) * (k - 1)); return mix(1, near ? d : 1, 0.85); });
-  const paint = what === "mud" ? hex(t.dirt) : map((i) => hex(pitch.grass[what])[i] * det[i]);
+function ground(tod: TimeOfDay, pack: TexturePack, low: boolean, what: 0 | 1 | "mud", shaded: boolean, near = true, noSky = false): V {
+  const { E, pitch } = light(tod, pack, low, shaded, what === "mud" ? BAKE.mouth : BAKE.near, noSky), t = pitch.turf as any, g = t.ground;
+  const k = pitch.blades ?? 1, det = map((i) => { const d = Math.max(0, BLADES[i] + (BLADES[i] - 1) * (k - 1)); return mix(1, near ? d : [0.76, 0.86, 0.45][i], 0.85); });
+  // (a dark band looked along, in a dark patch: the worst grass there is, measured on real pictures)
+  const low2 = g && what === 0 ? (1 - g.lay * 0.5 - g.cross * 0.2) * (1 - g.patch * 0.35) : 1;
+  const paint = what === "mud" ? hex(t.dirt) : map((i) => hex(pitch.grass[what])[i] * det[i] * low2);
   const pool = g ? (what === "mud" ? 1 + g.pool * 0.5 : 1 - g.edge * 0.86 + g.pool * 0.14) * (1 + g.haze * (near ? 0.35 : 0.85)) : 0.97;
   const fr = pitch.frost ? 0.08 * pitch.frost : 0, wet = g ? 1 - step(0.3, 0.9, pitch.wet) * 0.2 : 1;
   return screen(map((i) => mix(paint[i] * pool * wet, [0.62, 0.7, 0.72][i], fr) * E[i]), tod, pack, low);
@@ -113,6 +117,8 @@ for (const pack of PACKS) for (const t of TIMES) for (const low of [false, true]
   check(luma(dark) >= FLOOR, `${where}: the near pitch is ${luma(dark).toFixed(0)} of 255 bright (${f(dark)}); at least ${FLOOR}`);
   // (the Sunset pack is an orange evening on purpose: green, but only just)
   for (const c of [sun, dark]) check(c[1] > c[0] * (pack === "sunset" ? 1.05 : 1.15) && c[1] > c[2] * 1.2, `${where}: the grass is green (${f(c)})`);
+  const late = ground(t, pack, low, 0, true, true, true); check(luma(late) >= FLOOR * 0.9 && late[1] > late[0], `${where}: the sky's light has not come down yet, and the near pitch is ${luma(late).toFixed(0)} (${f(late)})`);
+  check(luma(far) <= luma(lit) * 1.6, `${where}: the far grass is not washed out beside the near (${f(far)} by ${f(lit)})`);
   check(luma(lit) >= luma(sun) * SHADE, `${where}: the shade is ${((100 * luma(lit)) / luma(sun)).toFixed(0)}% of the sun beside it`);
   check(mud[0] > mud[1] && mud[1] > mud[2] && mud[0] < mud[1] * (pack === "sunset" ? 2.1 : 1.6), `${where}: the mud is brown, not red (${f(mud)})`);
   check(luma(mud) >= FLOOR * 0.75, `${where}: the mud is not a black smear (${f(mud)})`);
