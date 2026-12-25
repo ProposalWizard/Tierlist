@@ -126,10 +126,11 @@ const NOTES: Record<string, SceneNotes> = {
     // straight back to where the ball went, not to the whole field: the kick and this are one film
     back(s) {
       s.hold("dad", "clipboard", "L"); s.hold("you", "bag", "R");
-      s.put("marv", [-13.2, 0, -13.6], 262);
+      s.put("marv", [-13.6, 0, -13.9], 262);
       s.act("marv", "hands-on-hips", 8);
-      fly(s, [-23.4, 0.9, -16.2], [-27.4, 0.11, -14.6], 0.9, 0.5, () => fly(s, [-27.4, 0.11, -14.6], [-29.3, 0.11, -11.8], 1.8, 0));
-      s.cut(spot([-11.6, 1.5, -12.2], [-27, 0.55, -15.4], 31));
+      fly(s, [-22.4, 1.5, -15.6], [-25.6, 0.11, -14.6], 0.7, 0.5, () => fly(s, [-25.6, 0.11, -14.6], [-26.4, 0.11, -13.4], 1.4, 0));
+      s.after(0.2, () => s.switch("van", 1, 2.2));
+      s.cut(spot([-10.9, 1.62, -12.4], [-26, 0.95, -15.2], 31));
     },
     do: {
       // you think it is you: his back, his number, the ball, the goal, the terraces

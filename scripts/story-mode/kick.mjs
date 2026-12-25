@@ -4,7 +4,7 @@
  */
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function playMatch(page, pic, { goals = true, seconds = 240 } = {}) {
+export async function playMatch(page, pic, { goals = true, seconds = 600 } = {}) {
   const state = () => page.evaluate(() => {
     const r = document.querySelector("[data-story-match-root]"), h = document.querySelector(".sty-held canvas");
     return { ...(r ? { ...r.dataset } : { gone: 1 }), held: h ? 1 : 0, ask: document.querySelector('[data-sm="on"]') ? 1 : 0, waiting: window.__story.waiting };

@@ -87,6 +87,8 @@
 .sty-play[data-3d="0"] .sty-stage { visibility: hidden; }
 .sty-black { position: absolute; inset: 0; z-index: 4; background: #030406; opacity: 0; pointer-events: none; transition: opacity .34s linear; }
 .sty-black[data-on="1"] { opacity: 1; }
+/* (under a held picture the black goes at once: the way back from a kick is a cut, never a dip) */
+.sty-black[data-cut="1"] { transition: none; }
 .sty-tap { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; }
 /* the talk screen's name in this person's own colour, and in front of the black */
 .sty-play .tk { z-index: 8; }
