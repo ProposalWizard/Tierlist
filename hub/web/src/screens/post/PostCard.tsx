@@ -47,7 +47,7 @@ export function PostCard({ post: p, data }: { post: PostView; data: VideoData })
           </div>
         )}
       </div>
-      {newer && <p className={css.newer}><span>Version {newer.n} is approved too. This goes out with version {p.version.n}.</span>{may.edit && <Button small busy={version.busy} onClick={() => void use(newer.n, newer.id)}>Use version {newer.n}</Button>}</p>}
+      {newer && <p className={css.newer}><span>{p.state === "failed" ? `Version ${newer.n} is approved. This tried version ${p.version.n}.` : `Version ${newer.n} is approved too. This goes out with version ${p.version.n}.`}</span>{may.edit && <Button small busy={version.busy} onClick={() => void use(newer.n, newer.id)}>Use version {newer.n}</Button>}</p>}
       <ul>{ts.map((t) => {
         const s = sayTarget(t, p, (ms) => (p.at != null && when.dayOf(ms) === when.dayOf(p.at) ? when.clock(ms) : when.at(ms))), n = numbers.get(t.id), done = t.state === "done", busy = t.state === "sending" || t.state === "checking", fix = !done && !busy && may.edit;
         return (

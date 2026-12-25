@@ -89,12 +89,13 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
   const show = (id: string, field: string) => { setOpen(id); setTimeout(() => { const el = document.querySelector<HTMLElement>(`[data-acc="${id}"] [data-field="${field}"]`); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); }, 30); };
   if (!version) fixes.push({ key: "video", text: "There is no finished video yet.", ways: [{ label: "Upload it", go: () => setWin("upload") }] });
   else if (!version.urls.length) fixes.push({ key: "file", text: `The file of version ${version.n} is missing.`, ways: [{ label: "Upload it again", go: () => setWin("upload") }] });
+  if (!accounts.length) fixes.push({ key: "none", text: "There is no account to post to yet.", ways: [{ label: "Add one", href: "/accounts" }] });
   const off = picked.filter((r) => !ready(r.a)); if (off.length) fixes.push({ key: "off", text: <><b>{andList(off.map((r) => r.a.name))}</b> {off.length > 1 ? "aren't" : "isn't"} connected.</>, ways: [{ label: "Connect", href: "/accounts" }, out(off.map((r) => r.a.id))] });
   const dup = picked.filter((r) => r.was && !twice.includes(r.a.id) && !draft?.repeatOk); if (dup.length) fixes.push({ key: "dup", text: <><b>{andList(dup.map((r) => r.a.name))}</b> {dup.length > 1 ? "already have" : "already has"} this video{dup.some((r) => r.was!.soon) ? " or a time for it" : ""}.</>, ways: [out(dup.map((r) => r.a.id)), { label: "Post it again", go: () => setTwice((t) => [...t, ...dup.map((r) => r.a.id)]) }] });
   for (const r of picked) for (const p of stops(r.problems)) if (p.where !== "account" || ready(r.a)) fixes.push({ key: r.a.id + p.text, text: p.text, ways: [p.where === "account" || p.where === "video" ? out([r.a.id]) : { label: "Fix it", go: () => show(r.a.id, p.where) }] });
   // With no account there is no good time to offer yet either: one thing at a time.
-  const none = !!version && !picked.length;
-  if (none) { /* the button says it */ } else if (gone) fixes.push({ key: "time", text: "That time has gone by.", ways: slots[0] ? [{ label: `Use ${when.day(slots[0].day)} ${slots[0].clock}`, go: () => setTime({ day: slots[0]!.day, clock: slots[0]!.clock }) }] : [] }); else if (!now && at == null) fixes.push({ key: "when", text: "Pick a day and a time.", ways: [] });
+  const none = !fixes.length && !picked.length;
+  if (!picked.length) { /* the button says it */ } else if (gone) fixes.push({ key: "time", text: "That time has gone by.", ways: slots[0] ? [{ label: `Use ${when.day(slots[0].day)} ${slots[0].clock}`, go: () => setTime({ day: slots[0]!.day, clock: slots[0]!.clock }) }] : [] }); else if (!now && at == null) fixes.push({ key: "when", text: "Pick a day and a time.", ways: [] });
 
   /* ---- the button */
   const [news, setNews] = useState<{ ids: string[]; says: string } | null>(null), failed = (why: string, e: HubError) => { if (e.code === "clash") setNews({ ids: [], says: why }); else toast.bad(why); };
@@ -138,7 +139,8 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
           </Fold>
         </section>
         <section>
-          <div className={css.sec}><h2>Accounts</h2><span className="dim s">{many(on.length, "account")} picked</span></div>
+          <div className={css.sec}><h2>Accounts</h2>{accounts.length > 0 && <span className="dim s">{many(on.length, "account")} picked</span>}</div>
+          {!accounts.length && <p className="dim">No accounts in this profile yet. <Link href="/accounts">Add the first one</Link></p>}
           {groups.map((g) => {
             const list = rows.filter((r) => g.accounts.some((a) => a.id === r.a.id) && fits(r.a)); if (!list.length) return null; const free = list.filter((r) => !r.was || twice.includes(r.a.id) || r.on), n = list.filter((r) => r.on).length;
             return (
