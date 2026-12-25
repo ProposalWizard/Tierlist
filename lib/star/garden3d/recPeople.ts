@@ -12,7 +12,7 @@ import type { PaintBag } from "./recTown";
 import { SPOTS } from "./recThings";
 import { layers, thinSkin } from "./recThin";
 
-export interface RecPeopleKit { /** The garden's level: from 2 there is a groom at the stable. */ level?: number; /** Low quality: only the man on the bench. */ low?: boolean; /** Raining: the man on the bench has his umbrella up, else he is reading the paper. */ rain?: boolean; SK: any; charG: any; animG: any; outline: number; kit: { shirt: string; trim: string }; /** You, as scene.ts built you. */ you?: Person3D | null }
+export interface RecPeopleKit { /** The garden's level: from 2 there is a groom at the stable. */ level?: number; /** Low quality: only the man on the bench. */ low?: boolean; /** Raining: the man on the bench has his umbrella up, else he is reading the paper. */ rain?: boolean; /** The camera: he is only drawn in the water when there is water between him and it. */ eye?: any; SK: any; charG: any; animG: any; outline: number; kit: { shirt: string; trim: string }; /** You, as scene.ts built you. */ you?: Person3D | null }
 export interface RecPeople { roots: any[]; /** Somebody the garden put here itself (the team-mates on the bench): lighter from a distance too. */ lighten(root: any, hoodie: boolean, outline?: any): void; update(t: number, dt: number, seen: (x: number, y: number, z: number, r: number) => boolean): void }
 
 /**

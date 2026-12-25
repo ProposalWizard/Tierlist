@@ -133,7 +133,7 @@ const MIRROR_FRAG = `
     vec3 nw = inverseTransformDirection(normal, viewMatrix); nw.y = -nw.y; float edge = smoothstep(0.04, 0.42, abs(dot(nw, normalize(d)))); // his outline melts into the water
     float k = edge * max(pud * (0.8 + 0.16 * fr), ruRn * kc * smoothstep(0.3, 0.66, h) * 0.22 * smoothstep(-0.7, 0.0, vMirror.y));
     if (k < 0.01) discard;
-    outgoingLight = mix(diffuseColor.rgb, outgoingLight, 0.35); outgoingLight = mix(vec3(dot(outgoingLight, vec3(0.3, 0.6, 0.1))), outgoingLight, 0.8) * 0.4; diffuseColor.a = k;
+    outgoingLight = mix(diffuseColor.rgb, outgoingLight, 0.12); outgoingLight = mix(vec3(dot(outgoingLight, vec3(0.3, 0.6, 0.1))), outgoingLight, 0.8) * 0.4; diffuseColor.a = k; if (k < 0.02) discard;
   }
   gl_FragColor = vec4(outgoingLight, diffuseColor.a);`;
 
@@ -187,13 +187,16 @@ export function recGround(T: any, L: RecLook, low: boolean, lamps: number, level
       for (const x of from) {
         const was = x.material, mat = was.clone(), key = was.customProgramCacheKey?.() ?? ""; mat.defines = was.defines ? { ...was.defines } : undefined;
         // drawn straight after the ground and before everything that stands on it; never under anything, and nothing is hidden by it
-        Object.assign(mat, { side: T.BackSide, depthTest: false, depthWrite: false, transparent: false, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor });
+        Object.assign(mat, { side: T.BackSide, depthTest: true, depthWrite: true, transparent: false, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor });
         mat.onBeforeCompile = (sh: any, r: any) => {
           was.onBeforeCompile.call(was, sh, r); sh.uniforms.ruRn = u.uRain; for (const n of ["tM", "tN", "tC", "uRect", "uSc", "uT", "uRain", "uWet"]) sh.uniforms[`r${n}`] = u[n];
           sh.vertexShader = `varying vec3 vMirror;\nuniform float ruT, ruRain;\n${sh.vertexShader}`.replace("#include <project_vertex>", `#include <project_vertex>
   { vec4 rw = modelMatrix * vec4(transformed, 1.0); float up = rw.y; rw.y = -up;
     rw.x += (sin(up * 13.0 + ruT * 2.3) * 0.5 + sin(up * 29.0 - ruT * 3.7) * 0.3) * (0.006 + 0.022 * ruRain) * (0.4 + up);
-    vMirror = rw.xyz; gl_Position = projectionMatrix * viewMatrix * rw; }`);
+    vMirror = rw.xyz; gl_Position = projectionMatrix * viewMatrix * rw;
+    // its depth lies a few millimetres over the ground it is seen through, his nearer parts a hair nearer: so the front of him hides the back of him
+    vec4 gp = projectionMatrix * viewMatrix * vec4(cameraPosition + (rw.xyz - cameraPosition) * (cameraPosition.y / max(cameraPosition.y + max(up, 0.0), 0.01)), 1.0);
+    gl_Position.z = (gp.z / gp.w + 0.004 * (gl_Position.z / gl_Position.w - 1.0)) * gl_Position.w; }`);
           sh.fragmentShader = `varying vec3 vMirror;\nuniform sampler2D rtM, rtN, rtC;\nuniform vec4 ruRect, ruSc;\nuniform float ruRn;\n${sh.fragmentShader}`.replace("#include <opaque_fragment>", MIRROR_FRAG);
         };
         mat.customProgramCacheKey = () => `${key}-rec-mirror`;

@@ -14,11 +14,11 @@ import type { BushAt, TreeAt } from "./plantZones";
 import { foldCloth } from "./recCloth";
 import { joinPlain } from "./recJoin";
 import { dropInside, thinShadow } from "./recThin";
-import { PLACE_START, placeSolids, recPlace, type Place } from "./recPlaces";
+import { LANTERNS5, PLACE_START, placeSolids, recPlace, type Place } from "./recPlaces";
 import { clearedRects, inRect } from "./levelLayout";
 import { recGround, type RecGround } from "./recGround";
 import { recLook, type RecLook, type RecTime, type RecWeather } from "./recLook";
-import { cell, growPicture, townPicture } from "./recPaint";
+import { PUDDLES, cell, growPicture, townPicture } from "./recPaint";
 import { recCarry, recPeople, type RecPeople, type RecPeopleKit } from "./recPeople";
 import { footballGeo, HOLD, recThings, SOLIDS } from "./recThings";
 import { LIT, PaintBag, recTown } from "./recTown";
@@ -86,7 +86,7 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
   // the kit makes its materials through a style; the garden's is the plain one
   const kit: any = { lit, mat: (color: string, k: any = {}) => { const m = new T.MeshStandardMaterial({ color, roughness: k.rough ?? 0.85, metalness: k.metal ?? 0 }); for (const n of ["map", "side", "transparent", "opacity", "alphaTest", "emissive", "emissiveIntensity"]) if (k[n] !== undefined) { if (n === "emissive") m.emissive.set(k[n]); else m[n] = k[n]; } own.push(m); return m; } };
   const wind = { value: 0 };
-  let hoodie = false, place: Place | null = null, wmarks: Decals | null = null, far: any[] = [], ground: RecGround | null = null, mirror: any[] = [], sky: any = null, rain: any = null, glows: Glows | null = null, marks: Decals | null = null, people: RecPeople | null = null, dog: Limbs | null = null, lads: Limbs | null = null, carry: (() => void) | null = null, inHand: any = null, you: any = null; const shade: [number, number, number][] = [];
+  let eye: any = null, hoodie = false, place: Place | null = null, wmarks: Decals | null = null, far: any[] = [], ground: RecGround | null = null, mirror: any[] = [], sky: any = null, rain: any = null, glows: Glows | null = null, marks: Decals | null = null, people: RecPeople | null = null, dog: Limbs | null = null, lads: Limbs | null = null, carry: (() => void) | null = null, inHand: any = null, you: any = null; const shade: [number, number, number][] = [];
   const loop = new Loop([[-3.5, 6.5], [-3.3, 9.2], [-4.4, 12.9], [-3.1, 14.6], [-1.75, 12.2], [-1.6, 9.0], [-1.9, 6.4]]); let gone = 1.5, trot = 1;
   // three lads on the training pitch, never far from each other
   const kick = [new Loop([[-15.6, -12.4], [-12.8, -11.6], [-11.2, -13.6], [-13.6, -15.2]]), new Loop([[-13.8, -14.8], [-15.9, -13.8], [-15.2, -16.2], [-12.2, -16.4]]), new Loop([[-10.4, -12.2], [-9.2, -14.4], [-11.4, -16.0], [-12.6, -13.0]])];
@@ -142,7 +142,8 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
       sky = skyDome(T, { top: L.sky.top, mid: L.sky.mid, low: L.sky.low, dark: L.sky.dark, light: L.sky.light, cover: L.sky.cover, solid: L.sky.solid, drift: L.sky.drift, sun: L.sun.dir, glow: L.sky.glow, glowK: L.sky.glowK, stars: L.sky.stars, town: L.sky.town, townK: L.sky.townK }); sky.mesh.geometry.scale(0.5, 0.5, 0.5); if (L.time === "night" && L.weather === "sun") nightSky(sky.mesh.material); group.add(sky.mesh); // (this camera sees 160 m, the kit's sky stands at 232)
       ground = recGround(T, L, low, low ? 3 : 7, level);
       const W = L.lit.window; ground.lamp(0, [0, 1.3, -9], 1.0, "#ffd9a4", 0.45 * W); ground.lamp(1, [-3.6, 1.6, -8.9], 1.7, "#ffcf94", 0.22 * W); ground.lamp(2, [3.6, 1.6, -8.9], 1.7, "#ffcf94", 0.22 * W);
-      if (!low && L.lit.lamp) [[-1.65, 6], [1.65, 6], [-1.65, 13], [1.65, 13]].forEach(([x, z], i) => ground!.lamp(3 + i, [x, 1.83, z], 0.07, "#ffd08a", 0.55 * L.lit.lamp));
+      if (!low && level >= 5) LANTERNS5.slice(0, 4).forEach(([x, z], i) => ground!.lamp(3 + i, [x, 0.4, z], 0.07, "#ff9c42", 1.5 * L.lit.lamp)); // (the lanterns along the way to the balloon)
+      else if (!low && L.lit.lamp) [[-1.65, 6], [1.65, 6], [-1.65, 13], [1.65, 13]].forEach(([x, z], i) => ground!.lamp(3 + i, [x, 1.83, z], 0.07, "#ffd08a", 0.55 * L.lit.lamp));
       group.add(ground.mesh); scene.add(group);
     },
 
@@ -179,7 +180,7 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
       rain.group.traverse((x: any) => { const n = x.geometry?.index?.count ?? 0; if (!low && n === 9000) x.geometry.setDrawRange(0, 1800); if (low && n === 3000) x.geometry.setDrawRange(0, 1200); }); } // 300 drops, not 1,500 (Low 200): a shower
       if (L.lit.lamp) { glows = new Glows(T, 12); for (const [x, z] of [[-1.65, 6], [1.65, 6], [-1.65, 13], [1.65, 13], [-1.65, -7.2], [1.65, -7.2]]) glows.add([x, 1.83, z], 0.62, "#ffc878", 0.3 * L.lit.lamp); glows.add([0, 1.7, -8.6], 3.2, "#ffc98a", 0.16 * L.lit.lamp); glows.flush(); group.add(glows.mesh); }
       for (const p of people?.roots ?? []) group.add(p);
-      if (kitP?.you) { you = kitP.you; const held = new PaintBag(T).add(footballGeo(T, 18, 12), "#ffffff", { rot: [0.5, 0.8, 0.3] }, { cell: true }).mesh(paint, { cast: !low, name: "rec-held" }); own.push(held.geometry); carry = recCarry(T, kitP.you, held); inHand = held; carry(); if (!low && ground) { mirror = ground.mirror(you); } }
+      if (kitP?.you) { you = kitP.you; eye = kitP.eye; const held = new PaintBag(T).add(footballGeo(T, 18, 12), "#ffffff", { rot: [0.5, 0.8, 0.3] }, { cell: true }).mesh(paint, { cast: !low, name: "rec-held" }); own.push(held.geometry); carry = recCarry(T, kitP.you, held); inHand = held; carry(); if (!low && ground) { mirror = ground.mirror(you); } }
       dog = new Limbs(T, kit, mongrel(T), 1, ["#6b4a2c"], { lean: 0, bob: 0.03 }); group.add(dog.mesh);
       if (!low) { lads = new Limbs(T, kit, footballer(T), 3, [o.kit.shirt, "#e6e2d6", "#3c5a7a"], { lean: 0.09 }); group.add(lads.mesh); }
       stone(_scene);
@@ -195,6 +196,12 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
     update(t, dt, seen) {
       carry?.(); wind.value = t; place?.update(t, dt, seen, you ? you.root.position : null);
       if (level > 1) { const on = seen(5, 4, -40, 26) || seen(45, 4, -5, 26) || seen(0, 4, 38, 22) || seen(-14, 4, -30, 9); for (const m of far) m.visible = on; } // (looking out west, the town behind you is not drawn)
+      if (mirror.length && you && eye) {
+        // his reflection lies on the ground from his feet towards the camera: with no puddle there it is not drawn at all
+        const f = you.root.matrixWorld.elements, e = eye.position, dx = e.x - f[12], dz = e.z - f[14], l = Math.hypot(dx, dz) || 1;
+        const on = f[12] < -19 || PUDDLES.some((p) => { const k = Math.max(0, Math.min(Math.min(l, 4), ((p.x - f[12]) * dx + (p.z - f[14]) * dz) / l)); return Math.hypot((f[12] + (dx / l) * k - p.x) / (p.rx + 0.25), (f[14] + (dz / l) * k - p.z) / (p.rz + 0.25)) < 1; });
+        for (const m of mirror) m.visible = on;
+      }
       ground?.update(t); sky?.update(t); rain?.update(t); people?.update(t, dt, seen);
       if (dog) { const busy = Math.sin(t * 0.31) + 0.6 * Math.sin(t * 0.83 + 2) > -0.35; trot += ((busy ? 1 : 0) - trot) * Math.min(1, dt * 2.5); gone += dt * 1.5 * trot; const p = loop.at(gone); if ((dog.mesh.visible = seen(p.x, 0.4, p.z, 0.9))) dog.set(0, { x: p.x, z: p.z, yaw: p.yaw, gone, go: trot, head: 0.25 + (1 - trot) * 0.55 }, 0.8, 1); }
       if (lads && (lads.mesh.visible = seen(-12.8, 1, -14, 4))) for (let i = 0; i < 3; i++) { const p = kick[i].at(t * (1.5 + i * 0.18) + i * 3.1), busy = 0.55 + 0.45 * Math.sin(t * (0.5 + i * 0.13) + i * 2); lads.set(i, { x: p.x, z: p.z, yaw: p.yaw, gone: t * (1.5 + i * 0.18) + i * 3.1, go: 0.45 + busy * 0.4 }, 1.75, 1); }

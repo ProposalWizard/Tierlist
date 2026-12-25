@@ -44,7 +44,6 @@ export function recThings(b: ThingBags, L: RecLook, kit: { shirt: string; trim: 
   const B = SPOTS.bench; bench(P, { at: [B.x, 0, B.z], rot: [0, B.yaw, 0] }, { wood: "#66503a", iron: "#2a2e2c", w: 1.75 }); blob(B.x, B.z, 0.95, 2.1, 0.6, B.yaw - Math.PI / 2);
   // his boots under it, and one that never made it that far
   boot(P, -2.0, 0, 9.02, 1.9, 0, "#d8d8d4", kit.shirt, true); boot(P, -2.12, 0, 9.24, 1.55, 0, "#d8d8d4", kit.shirt, true); blob(-2.06, 9.13, 0.42, 0.5, 0.5);
-  boot(P, 1.5, 0.045, 11.75, 0.75, 1.45, "#d8d8d4", kit.shirt); blob(1.5, 11.75, 0.4, 0.3, 0.55);
   // ── the ball, where it rolled to: the edge of the big puddle ──
   const q = SPOTS.ball; P.add(footballGeo(P.T, 14, 9), "#ffffff", { at: [q.x, 0.108, q.z], rot: [0.5, 0.7, 0.3] }, { cell: true }); blob(q.x, q.z, 0.4, 0.36, 0.8);
   for (const [x, z, a] of [[-5.55, 10.1, 1.1], [-4.7, 11.5, 2.2]] as [number, number, number][]) { P.add(footballGeo(P.T, 10, 7), "#ffffff", { at: [x, 0.1, z], rot: [a, a * 2, 0] }, { cell: true }); blob(x, z, 0.36, 0.34, 0.7); }
