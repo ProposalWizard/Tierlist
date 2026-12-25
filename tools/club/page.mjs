@@ -17,7 +17,7 @@ fs.writeFileSync(path.join(out, "index.html"), `<!doctype html><html lang="en"><
 const take = (from) => { const to = path.join(out, from); if (fs.existsSync(path.join(pub, from))) { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.cpSync(path.join(pub, from), to, { recursive: true }); } };
 for (const f of ["sofia-700", "sofia-900", "archivo-900"]) take(`unsaveable/fonts/${f}.woff2`); take("unsaveable/fonts/LICENSE.txt");
 for (const f of ["ui-tap", "coin-in", "star-tick", "level-up", "crowd-cheer-small", "crowd-cheer-stadium", "achievement-pop", "kick-soft"]) take(`sfx/${f}.mp3`);
-take("club-builder"); // the picture's own files, once there are any
+take("club"); // the picture
 const all = fs.readdirSync(out, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()), js = Object.entries(built.metafile.outputs).filter(([f]) => f.endsWith(".js")).reduce((s, [, o]) => s + o.bytes, 0);
 console.log(`built ${out}: ${all.length} files, ${(all.reduce((n, e) => n + fs.statSync(path.join(e.parentPath ?? e.path, e.name)).size, 0) / 1e6).toFixed(2)} MB, of which script ${(js / 1024).toFixed(0)} KB`);
 const port = arg("serve"); if (port) {

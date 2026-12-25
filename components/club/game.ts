@@ -6,7 +6,7 @@ import { BUILDINGS, FOOT, LAND, type BuildingId, type Coin, type PlayerId } from
 import { gameTime, pack, unpack } from "../../lib/club/clock";
 import { lesson, type Lesson } from "../../lib/club/lessons";
 import { act, advance, boostAt, buildersOf, byId, clashes, nextTime, openLand, spotFor, stadiumLevel, waiting, whyNotPlace, type Action, type Building, type Club, type Happening, type No } from "../../lib/club/rules";
-import type { ClubView, CreateClubView, Thing } from "../../lib/club/view-api";
+import type { ClubState, ClubView, CreateClubView, Thing } from "../../lib/club/view-api";
 import { Sound } from "./sound";
 
 const KEY = "club-builder:v1", KIT: [string, string] = ["#d3222a", "#ffffff"];
@@ -25,7 +25,7 @@ type XY = { x: number; y: number };
 const onLand = (v: number, n: number) => Math.min(LAND - n, Math.max(0, Math.round(v)));
 
 export class Game {
-  private club: Club; private wall: number; private view: ClubView | null = null; private raf = 0; private last = 0; private look = 0; private saved = 0; private shot: Shot; private listeners = new Set<() => void>(); private n = 0; private toastOff = 0; private partyOff = 0; private saidLesson = ""; private pictures = new Map<string, Promise<string>>(); private gone = false;
+  private club: Club; private wall: number; private view: ClubView | null = null; private raf = 0; private last = 0; private look = 0; private saved = 0; private shot: Shot; private listeners = new Set<() => void>(); private n = 0; private beat = 0; private toastOff = 0; private partyOff = 0; private saidLesson = ""; private pictures = new Map<string, Promise<string>>(); private gone = false; private shown = "";
   readonly sound: Sound;
   /** Little signs that ride on buildings: the menus put them here, the frame moves them. */
   readonly tags = new Map<string, HTMLElement>();
@@ -54,7 +54,7 @@ export class Game {
     this.raf = requestAnimationFrame(this.frame); const dt = Math.min(0.1, Math.max(0, (n - this.last) / 1000)); this.last = n;
     if (Date.now() < this.wall) this.wall = Date.now(); // the phone's clock went back: carry on from here
     const t = this.now(); if (t >= nextTime(this.club)) { const r = advance(this.club, t); this.set(r.club); this.show(); for (const h of r.happened) this.happen(h); this.tell(); }
-    if (n - this.look > 250) { this.look = n; this.tell(); this.show(); } if (n - this.saved > 8000) this.save();
+    if (n - this.look > 250) { this.look = n; this.tell(); if (++this.beat % 4 === 0) this.show(); } if (n - this.saved > 8000) this.save();
     this.edge(dt); this.view?.step(dt); this.ride();
   };
   /** The club has moved on. Its time and the phone's are read together, so the two never drift. */
@@ -130,10 +130,10 @@ export class Game {
 
   /** The club as the picture wants it. */
   private show() {
-    const c = this.club, t = this.now(), { from, to } = openLand(c), part = (j: { start: number; end: number }) => Math.min(1, Math.max(0, (t - j.start) / Math.max(1, j.end - j.start)));
-    const things: Thing[] = c.buildings.map((b) => { const w = waiting(c, b, t), [wide, deep] = FOOT[b.type]; return { id: String(b.id), kind: b.type, level: b.level, x: b.x, y: b.y, w: wide, h: deep, ...(b.job ? { busy: part(b.job) } : {}), ...(w ? { ready: w.n / Math.max(1, w.of) } : {}) }; });
+    const c = this.club, t = this.now(), { from, to } = openLand(c), tidy = (k: number) => Math.round(Math.min(1, Math.max(0, k)) * 20) / 20, part = (j: { start: number; end: number }) => tidy((t - j.start) / Math.max(1, j.end - j.start));
+    const things: Thing[] = c.buildings.map((b) => { const w = waiting(c, b, t), [wide, deep] = FOOT[b.type]; return { id: String(b.id), kind: b.type, level: b.level, x: b.x, y: b.y, w: wide, h: deep, ...(b.job ? { busy: part(b.job) } : {}), ...(w ? { ready: tidy(w.n / Math.max(1, w.of)) } : {}) }; });
     for (const o of c.obstacles) things.push({ id: String(o.id), kind: o.type, level: 1, x: o.x, y: o.y, w: FOOT[o.type][0], h: FOOT[o.type][1], ...(o.job ? { clearing: true, busy: part(o.job) } : {}) });
-    this.view?.setState({ things, open: { x0: from, y0: from, x1: to, y1: to }, kit: KIT, crowd: Math.min(1, 0.12 + stadiumLevel(c) * 0.12 + c.buildings.filter((b) => BUILDINGS[b.type].group === "cash" && b.level > 0).length * 0.05), players: c.players, builders: buildersOf(c).total });
+    const next: ClubState = { things, open: { x0: from, y0: from, x1: to, y1: to }, kit: KIT, crowd: Math.min(1, 0.12 + stadiumLevel(c) * 0.12 + c.buildings.filter((b) => BUILDINGS[b.type].group === "cash" && b.level > 0).length * 0.05), players: c.players, builders: buildersOf(c).total }, key = JSON.stringify(next); if (key !== this.shown) { this.shown = key; this.view?.setState(next); }
   }
   private spot(id: number): XY | null { const k = byId(this.club, id) ?? this.club.obstacles.find((o) => o.id === id); if (!k || !this.view) return null; const [w, h] = FOOT[k.type]; return this.view.project(k.x + w / 2, k.y + h / 2, this.view.top(String(id))); }
   /** Each frame: carry the signs with their buildings, and point the hand. */

@@ -63,7 +63,7 @@ function Over({ g }: { g: Game }) {
     </nav>}
     {s.sheet === "build" && <Build g={g} s={s} />}{s.sheet === "goals" && <Goals g={g} s={s} />}
     {s.away && <WhileAway g={g} s={s} />}
-    {s.lesson && <div className="cb-hand" ref={(el) => { g.hand = el; }}><div><Finger /><b>{s.lesson.say}</b></div></div>}
+    {s.lesson && <div className="cb-hand" ref={(el) => { g.hand = el; }}><div><Finger /><b>{s.lesson.id === "stadium" && c.cash < BUILDINGS.stadium.cost[1] ? `Save up ${BUILDINGS.stadium.cost[1]}` : s.lesson.say}</b></div></div>}
     {s.toast && <p className="cb-toast" role="status" key={s.toast.n}>{s.toast.text}</p>}
   </>;
 }

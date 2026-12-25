@@ -235,6 +235,8 @@ export function newClub(t: number, seed: number): Club {
   let n = 0;
   const put = (type: ClearId, within: boolean) => { for (let i = 0; i < 80; i++) { const r = rect(type, Math.floor(roll(seed, ++n) * (LAND - FOOT[type][0] + 1)), Math.floor(roll(seed, ++n) * (LAND - FOOT[type][1] + 1))), room = { x: r.x - 1, y: r.y - 1, w: r.w + 2, h: r.h + 2 }; if (within ? inside(r, from, to) && !inside(room, from, to) && empty(c, room) : gap(r, { x: from, y: from, w: OPEN[0], h: OPEN[0] }) >= 0 && empty(c, r)) { c.obstacles.push({ id: c.nextId++, type, x: r.x, y: r.y }); return; } } };
   for (const type of ["tree", "bush", "tree", "skip", "rocks", "tree", "bush"] as ClearId[]) put(type, true);
+  // Two allotments always lie on the land stadium 2 opens: a night's work each.
+  const ring = { from: (LAND - OPEN[1]) / 2, to: (LAND + OPEN[1]) / 2 }; for (let i = 0, got = 0; i < 400 && got < 2; i++) { const r = rect("allotment", ring.from + Math.floor(roll(seed, ++n) * OPEN[1]), ring.from + Math.floor(roll(seed, ++n) * OPEN[1])); if (inside(r, ring.from, ring.to) && empty(c, r) && (r.x + r.w <= from + 1 || r.y + r.h <= from + 1 || r.x >= to - 1 || r.y >= to - 1)) { c.obstacles.push({ id: c.nextId++, type: "allotment", x: r.x, y: r.y }); got++; } }
   const wild: [ClearId, number][] = [["allotment", 5], ["scrap", 7], ["skip", 5], ["rocks", 9], ["tree", 46], ["bush", 24]];
   for (const [type, many] of wild) for (let i = 0; i < many; i++) put(type, false);
   return c;
