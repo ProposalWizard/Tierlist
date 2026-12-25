@@ -111,10 +111,10 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
     setNews(null); setWait(true); const ok = await typing.flush(); await onSettled(); await timeSettled();
     // Somebody else, or a chat, may have changed it since: a phone that slept shows an old page. Then it is shown again first.
     const p = ok && draft ? await fresh().catch((e: unknown) => { toast.bad(saying(e)); return null; }) : null, ids = p && moved(p); setWait(false);
-    if (ids) setNews({ ids, says: "This changed while you were looking at it. Read it again, then say yes." }); if (!ok || ids || (draft && !p)) return;
+    if (ids) setNews({ ids, says: "This changed while you were looking at it. Read it again, then say yes." }); if (!ok) toast.bad("No connection, so nothing is scheduled yet. Your words are kept here."); if (!ok || ids || (draft && !p)) return;
     const t = now ? { now: true as const } : { day: time.day!, time: time.clock! }, rep = twice.some((id) => on.includes(id)) || undefined, /* Exactly what is on the screen. */ whole = { videoId: v.id, versionId: version!.id, cover: v.coverId, ...t, accounts: picked.map((r) => ({ accountId: r.a.id, words: r.words, ...(r.options ? { options: tidied(r.options) as PostOptions } : {}) })), repeatOk: rep };
     const r = !space.may.approve ? await prep.run(whole) : draft ? await yes.run({ id: draft.id, seen: p!.print, repeatOk: rep, ...t }) : await make.run(whole);
-    if (r) { toast(!space.may.approve ? `Sent. ${waits} can say yes.` : now ? "Going out now" : `Scheduled for ${low(says)}`); setTwice([]); setNow(false); onSent(); scrollTo({ top: 0 }); }
+    if (r) { toast(!space.may.approve ? `Sent. ${waits} can say yes.` : now ? "Going out now" : `Scheduled for ${low(says)}`); setTwice([]); setNow(false); onSent(); scrollTo({ top: 0 }); setTimeout(() => toPost(r.id), 60); }
   };
   const drop = useAct("post.cancel", { says: "Thrown away. The words are kept.", done: onSent });
 
@@ -128,7 +128,7 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
       <div className={css.left}>
         {draft && <p className={css.from}><span>{back ? <><b>{back.label ?? people.name(back.by)}</b>, {when.ago(back.at)}: {back.text?.split(": ").at(-1)}.</> : <><b>{draft.label ?? people.name(draft.by)}</b> got this ready {when.ago(draft.madeAt)}.{draft.note && <> “{draft.note}”</>}</>}</span><Button bare small danger icon={Trash2} busy={drop.busy} onClick={() => void sure({ title: "Throw this post away?", text: "Nothing goes out. The words are kept with the video.", yes: "Throw it away", danger: true }).then((y) => { if (y) void drop.run({ id: draft.id }); })}>Throw it away</Button></p>}
         <section className={css.words1}>
-          <div className={css.sec}><h2>Words</h2><span className="dim s" role="status">{{ "": "", saving: "Saving", saved: "Saved", waiting: "Waiting for a connection" }[typing.state]}</span><ForClaude small kind="words" video={v} job={wordsJob}>Write the words</ForClaude></div>
+          <div className={css.sec}><h2>Words</h2><span className="dim s" role="status">{{ "": "", saving: "Saving", saved: "Saved", waiting: "No connection" }[typing.state]}</span><ForClaude small kind="words" video={v} job={wordsJob}>Write the words</ForClaude></div>
           <Box label="Title" problems={[]}>{(id) => <Input id={id} value={baseRaw.title} maxLength={600} placeholder={v.title} onValue={(x) => typing.type("", "title", x)} onBlur={() => typing.leave("")} />}</Box>
           <Box label={v.kind === "static" ? "Caption" : "Caption, and the description on YouTube"} problems={[]}>{(id) => <TextBox id={id} value={baseRaw.caption} placeholder="What is it about? End with a question." onValue={(x) => typing.type("", "caption", x)} onBlur={() => typing.leave("")} />}</Box>
           <Box label="Hashtags" problems={[]}>{(id) => <Input id={id} value={baseRaw.hashtags} placeholder="#football #ucl" onValue={(x) => typing.type("", "hashtags", x)} onBlur={() => typing.leave("")} />}</Box>
@@ -156,7 +156,7 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
       <aside className={css.side} aria-label="When and send">
         {news && !news.ids.length && <p className={css.changed} data-news>{news.says}</p>}
         <div className={css.file}>
-          {v.kind === "static" ? <span className={css.pic} data-kind={v.kind}><Thumb src={v.poster} title={v.title} kind={v.kind} words={false} /></span> : <button type="button" className={css.pic} data-kind={v.kind} aria-label="Change the cover" onClick={() => setWin("cover")}><Thumb src={v.poster} title={v.title} kind={v.kind} words={false} /></button>}
+          {v.kind === "static" ? <span className={css.pic} data-kind={v.kind}><Thumb src={v.poster} title={v.title} kind={v.kind} words={false} /></span> : <button type="button" className={css.pic} data-kind={v.kind} tabIndex={-1} aria-hidden onClick={() => setWin("cover")}><Thumb src={v.poster} title={v.title} kind={v.kind} words={false} /></button>}
           <div>
             {version ? (others.length ? <Menu items={data.versions.map((x) => ({ label: `Version ${x.n}`, note: [x.approved ? "Approved" : "Not approved yet", x.note].filter(Boolean).join(". "), on: x.id === version.id, onPick: () => (draft ? void pickVersion.run({ id: draft.id, versionId: x.id }) : setVerId(x.id)) }))} button={(p) => <button type="button" className={css.ver} {...p}>Version {version.n}<ChevronDown aria-hidden /></button>} /> : <b>Version {version.n}</b>) : <b>No video yet</b>}
             <span className="dim s">{!version ? "Upload it to post it" : version.approved ? "Approved" : helper ? "Not approved yet" : "Not approved yet. Scheduling it approves it too."}</span>
@@ -179,6 +179,9 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
     </div>
   );
 }
+
+/** The post that was just made, in view and next for the keyboard, also when it is one of several. */
+function toPost(id: string) { const el = document.querySelector<HTMLElement>(`[data-post="${id}"]`); el?.querySelector("h2")?.focus({ preventScroll: true }); if (el && el.getBoundingClientRect().top > innerHeight * 0.6) el.scrollIntoView({ block: "start" }); }
 
 function AccountRow({ row: r, kind, news, open, onOpen, onTick, editor }: { row: Row; kind: Kind; /** It was changed by somebody else a moment ago. */ news: string | null; open: boolean; onOpen: (to: boolean) => void; onTick: (to: boolean) => void; editor: ReactNode }) {
   const when = useWhen(), how = howSaid(r.a), loud = r.problems.filter((p) => p.level === "stop" ? p.where !== "account" : p.where === "video");

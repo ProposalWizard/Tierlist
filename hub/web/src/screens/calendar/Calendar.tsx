@@ -94,7 +94,7 @@ export default function Calendar() {
 /** Posts that wait for a yes and have no day yet. Any of them can be dragged to one. */
 function Loose({ items, acts, most }: { items: Item[]; acts: Acts; most: number }) {
   const [all, setAll] = useState(false), shown = all || items.length <= most ? items : items.slice(0, Math.max(1, most - 1));
-  return <section className={css.loose}><h2>Waiting for a yes, no time yet</h2><div className={css.rows}>{shown.map((i) => <Card key={i.key} item={i} look="row" acts={acts} />)}</div>{shown.length < items.length && <Button text small onClick={() => setAll(true)}>+{items.length - shown.length} more</Button>}</section>;
+  return <section className={css.loose}><h2>Waiting for a yes, no time yet</h2><div className={css.rows}>{shown.map((i) => <Card key={i.key} item={i} look="row" acts={acts} />)}</div>{shown.length < items.length && <Button text small className={css.rest} onClick={() => setAll(true)}>+{items.length - shown.length} more</Button>}</section>;
 }
 function AccountsButton({ value, onValue }: { value: string[] | null; onValue: (v: string[] | null) => void }) {
   const [open, setOpen] = useState(false);
