@@ -69,6 +69,8 @@ export interface DrillSession {
    * wide; the small camera button cycles them). Unset: all three, opening over the shoulder (the camera above).
    */
   views?: DrillViews;
+  /** A camera of its own instead of `camera` (/star-free-roam-dev only). */
+  rig?: import("./scene").Play3DRig;
   /** The practice camera's brief: what to keep in shot with you; whether to track a cross in the air. */
   frame?: (w: World) => { target: { x: number; y: number }; trackBall?: boolean; play?: PlayState };
   /**
