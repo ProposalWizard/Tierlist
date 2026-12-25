@@ -39,7 +39,7 @@ export interface Pen { editor: Editor; /** The page as it would be saved. */ tex
 export interface WriterProps {
   /** What the hub has now. It may change while somebody writes. */ has: Doc | null;
   of: { videoId: string } | { id: string }; /** For a screen reader. */ label: string; /** Used only when nothing has been written yet. */ shape?: Start;
-  /** At the right end, above the text. `status`: "Saved", "Saving". */ side?: (p: Pen, status: ReactNode) => ReactNode; onVideoFile?: () => void;
+  /** At the right end, above the text. `status`: "Saved", "Saving". */ side?: (p: Pen, status: ReactNode) => ReactNode; /** Takes the films dropped on the text of a video's script. */ onVideoFile?: (films: File[]) => void;
 }
 
 /** Pages closed with words still on their way to the hub. Opened again, the new editor goes on where the old one was. */
@@ -99,7 +99,7 @@ export function Writer({ has, of, label, shape, side, onVideoFile }: WriterProps
   const thing = (t: Thing) => { if (t.go) t.go(editor); else { editor.view.focus(); if (t.pick === "picture") void pickFiles({ accept: "image/*" }).then((f) => pictures(f)); else setPicking(t.pick!); } }; // a window gives the focus back to where it was
   /** Files dropped, pasted or picked. Each keeps its place in the text while it is on its way. */
   const pictures = async (all: File[], at = editor.state.selection.to) => {
-    const films = all.filter((f) => typeOf(f).startsWith("video/")), files = all.filter((f) => !films.includes(f)); if (films.length) toast.bad(`${films.length > 1 ? "Videos go" : "A video goes"} in ${onVideoFile ? "the Review tab" : "a video's Review tab"}.`);
+    const films = all.filter((f) => typeOf(f).startsWith("video/")), files = all.filter((f) => !films.includes(f)); if (films.length) { if (onVideoFile) onVideoFile(films); else toast.bad(`${films.length > 1 ? "Videos go" : "A video goes"} in a video's Review tab.`); }
     if (!files.length) return; if (films.length === 0 && all.length > 20) { toast.bad("That is a lot at once. Pick 20 or fewer."); return; }
     const $at = editor.state.doc.resolve(Math.min(at, editor.state.doc.content.size)), pos = !$at.depth ? $at.pos : $at.node(1).content.size ? $at.after(1) : $at.before(1);
     const waiting = files.map((file) => { const id = crypto.randomUUID(), image = typeOf(file).startsWith("image/"), dom = document.createElement("div"), url = image ? URL.createObjectURL(file) : null; dom.className = css.sending!; if (url) { const i = document.createElement("img"); i.src = url; i.alt = ""; dom.append(i); } const p = document.createElement("span"); p.textContent = `Sending ${image ? "the picture" : file.name}`; dom.append(p); hold(editor.view, id, pos, dom); return { file, id, image, url }; });

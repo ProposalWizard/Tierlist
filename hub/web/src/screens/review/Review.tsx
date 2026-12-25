@@ -1,6 +1,6 @@
 /** The Review part of a video: watch a version, leave notes on moments, approve it. */
 import { RotateCw, Upload as UploadIcon } from "lucide-react";
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { useSearchParams } from "wouter";
 import type { Ink } from "../../../../shared/notes";
@@ -12,6 +12,7 @@ import { useMissing, useUploads } from "../../lib/upload";
 import { pickFiles, useDrop } from "../library/files";
 import { Over } from "../library/Over";
 import type { VideoPart } from "../video/part";
+import { soon } from "../video/soon";
 import { Deck, useDeck } from "./deck";
 import { Notes } from "./Notes";
 import { Player, shapeOf, WriteBar, type Screen } from "./Player";
@@ -20,14 +21,14 @@ import { RoomProvider, setDraft, type NoteRow, type Room, type Tool } from "./ro
 import { Stills } from "./Stills";
 import { Versions } from "./Versions";
 import { Write } from "./Write";
-const Upload = lazy(() => import("../library/Upload").then((m) => ({ default: m.Upload })));
+const Upload = soon(() => import("../library/Upload").then((m) => ({ default: m.Upload })));
 
 const PHONE = matchMedia("(max-width: 860px)");
 const usePhone = () => { const [p, setP] = useState(PHONE.matches); useEffect(() => { const f = () => setP(PHONE.matches); PHONE.addEventListener("change", f); return () => PHONE.removeEventListener("change", f); }, []); return p; };
 
 export default function Review({ data }: VideoPart) {
   const { video, versions } = data, { may } = useSpace(), [files, setFiles] = useState<File[] | null>(null), over = useDrop(may.edit && !files ? setFiles : null);
-  const pick = () => void pickFiles().then((f) => { if (f.length) setFiles(f); });
+  const pick = () => { void Upload.get().catch(() => {}); void pickFiles().then((f) => { if (f.length) setFiles(f); }); };
   return (
     <>
       {versions.length ? <Screening key={video.id} data={data} onUpload={pick} /> : <Nothing videoId={video.id}><Empty action={may.edit && <><Button go icon={UploadIcon} onClick={pick}>{video.kind === "static" ? "Upload the picture" : "Upload the video"}</Button><p className={css.dropit}>Or drop it anywhere on this page.</p></>}>Nothing has been uploaded yet.</Empty></Nothing>}
