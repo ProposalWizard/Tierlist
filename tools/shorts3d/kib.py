@@ -197,9 +197,19 @@ class Man:
         """put an object in his hand: off in metres along (fingers, palm, thumb)"""
         bpy.context.view_layer.update();h=s.meta.get('hands',{}).get(side);n='RightHand' if side=='R' else 'LeftHand';pb=s.arm.pose.bones[n];R=(s.arm.matrix_world@pb.matrix).to_quaternion()@s.arm.data.bones[n].matrix_local.to_quaternion().inverted();v=lambda a:(R@Vector((a[0],-a[2],a[1]))).normalized()
         al,pa,th=v(h['along']),v(h['palm']),v(h['thumb']);p=s.arm.matrix_world@pb.head;o.location=p+al*(off[0]+.09)*s.scale+pa*(off[1]+.03)*s.scale+th*off[2]*s.scale;M=Matrix((th,al,th.cross(al))).transposed().to_4x4();o.rotation_mode='QUATERNION';o.rotation_quaternion=M.to_quaternion()@Matrix.Rotation(math.radians(rot[2]),4,'Z').to_quaternion()@Matrix.Rotation(math.radians(rot[1]),4,'Y').to_quaternion()@Matrix.Rotation(math.radians(rot[0]),4,'X').to_quaternion()
-    def head(s,o,off=(0,0,0),rot=(0,0,0)):
-        """stick an object to his head (hats): off in metres from the head joint, his own x right, y back, z up"""
-        bpy.context.view_layer.update();pb=s.arm.pose.bones['Head'];R=(s.arm.matrix_world@pb.matrix).to_quaternion()@s.arm.data.bones['Head'].matrix_local.to_quaternion().inverted();o.location=s.arm.matrix_world@pb.head+R@(Vector(off)*s.scale);o.rotation_mode='QUATERNION';o.rotation_quaternion=R@Matrix.Rotation(math.radians(rot[0]),4,'X').to_quaternion()
+    def on(s,o,bone,off=(0,0,0),rot=(0,0,0)):
+        """fix an object to one of his bones: off in metres from the joint, his own x (his left), y back, z up"""
+        bpy.context.view_layer.update();pb=s.arm.pose.bones[bone];R=(s.arm.matrix_world@pb.matrix).to_quaternion()@s.arm.data.bones[bone].matrix_local.to_quaternion().inverted();o.location=s.arm.matrix_world@pb.head+R@(Vector(off)*s.scale);o.rotation_mode='QUATERNION';o.rotation_quaternion=R@Matrix.Rotation(math.radians(rot[0]),4,'X').to_quaternion()
+    def head(s,o,off=(0,0,0),rot=(0,0,0)): s.on(o,'Head',off,rot)   # hats, whistles, glasses
+    def near(s,n,off=(0,0,0)):
+        """a point beside one of his bones: off in metres, his own x (his left), y back, z up, turning with the bone"""
+        bpy.context.view_layer.update();pb=s.arm.pose.bones[n];R=(s.arm.matrix_world@pb.matrix).to_quaternion()@s.arm.data.bones[n].matrix_local.to_quaternion().inverted();return s.arm.matrix_world@pb.head+R@(Vector(off)*s.scale)
+    def reach(s,side,T,pole=(0,0,-1)):
+        """bend an arm so the wrist gets to T (world). pole: which way the elbow points (world). call after pose()"""
+        A='Left' if side=='L' else 'Right';pb=s.arm.pose.bones;M=s.arm.matrix_world;up=bpy.context.view_layer.update;up();w=lambda n:M@pb[n].head
+        def turn(n,o,a,b): R=Matrix.Translation(o)@a.rotation_difference(b).to_matrix().to_4x4()@Matrix.Translation(-o);pb[n].matrix=M.inverted()@(R@(M@pb[n].matrix));up()
+        S_,E,H=w(A+'Arm'),w(A+'ForeArm'),w(A+'Hand');a=(E-S_).length;b=(H-E).length;d=Vector(T)-S_;L=max(abs(a-b)+.01,min(d.length,(a+b)*.997));u=d.normalized();c=(a*a+L*L-b*b)/(2*a*L);p=Vector(pole);p=p-u*p.dot(u);p=p.normalized() if p.length>1e-4 else u.orthogonal().normalized()
+        turn(A+'Arm',S_,E-S_,u*(a*c)+p*(a*math.sqrt(max(0,1-c*c))));E=w(A+'ForeArm');turn(A+'ForeArm',E,w(A+'Hand')-E,S_+u*L-E);return s
     def mouth(s,out=.0):
         """where his mouth is, for m.head(): the painted mouth, just in front of the lips"""
         j=s.meta['joints']['Head'];f=s.meta['face'];return (0,-(f['frontZ']-j[2]+out),f['chinY']+.062-j[1])

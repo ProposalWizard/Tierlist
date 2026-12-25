@@ -124,6 +124,14 @@ def dips(B):
     if "N10" in L: out.append([B.S("N10") - 0.70, B.wt("N10", "no", end=True) + 0.30])
     return out
 
+def left_out(argv):
+    """--drop whip | whip,tick -> the sounds to leave out. A name that does not exist stops here: a typo must never pass for "done"."""
+    if "--drop" not in argv: return ()
+    i = argv.index("--drop") + 1; no = tuple(x.strip().lower() for x in (argv[i] if i < len(argv) else "").split(",") if x.strip()); ok = sorted({n.rstrip("012") for n in SOUNDS} | {"bed"})
+    bad = [n for n in no if n != "bed" and n not in ok and n not in SOUNDS]
+    if bad or not no: raise SystemExit(f"--drop {','.join(bad) or '(nothing)'}: no such sound. Pick from: {', '.join(ok)}")
+    return no
+
 # ================================================================== the effects track
 def load(p):
     out = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout

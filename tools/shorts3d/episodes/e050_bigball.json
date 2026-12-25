@@ -1,0 +1,55 @@
+{
+ "code": "050",
+ "slug": "bigball",
+ "title": "The Ball That Grows",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "IT KEEPS",
+  "GROWING"
+ ],
+ "caption": "who's heading that #football #whatif #footballtiktok",
+ "lines": [
+  [
+   "l1",
+   "What if the ball got five centimetres bigger, every minute?"
+  ],
+  [
+   "l2",
+   "Kick-off. It's normal."
+  ],
+  [
+   "l3",
+   "Ten minutes. It's up to your knees."
+  ],
+  [
+   "l4",
+   "Twenty minutes. Nobody's heading it any more."
+  ],
+  [
+   "l5",
+   "Thirty minutes. It's as tall as the striker."
+  ],
+  [
+   "l6",
+   "You can't kick it now. You can only push."
+  ],
+  [
+   "l7",
+   "Forty-five minutes. It's taller than the goal."
+  ],
+  [
+   "l8",
+   "So nobody can ever score again. And it's only half-time."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

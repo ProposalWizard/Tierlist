@@ -1,0 +1,55 @@
+{
+ "code": "013",
+ "slug": "threecards",
+ "title": "Three Yellow Cards",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "ONE. TWO.",
+  "THREE?"
+ ],
+ "caption": "someone tell him it's two #football #worldcup #referee",
+ "lines": [
+  [
+   "l1",
+   "This player got a yellow card. Then he got another one."
+  ],
+  [
+   "l2",
+   "And the referee forgot to send him off."
+  ],
+  [
+   "l3",
+   "It was the World Cup, and the whole stadium was shouting."
+  ],
+  [
+   "l4",
+   "But the referee had written the first one down against the wrong man."
+  ],
+  [
+   "l5",
+   "So he stayed on, and he kept playing."
+  ],
+  [
+   "l6",
+   "Then, at the very end, he shouted at the referee."
+  ],
+  [
+   "l7",
+   "Third yellow card. And finally, a red."
+  ],
+  [
+   "l8",
+   "The referee never did another World Cup match."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

@@ -7,8 +7,13 @@
  *     [--mood=interior-warm] [--cast=you@chair.you,marv@bar] [--size=390x844,1440x900] [--tier=medium] [--opt=key:value]
  *     [--cam="x,y,z>x,y,z:lens; x,y,z>x,y,z:lens"]     (no --cam: the place's own wide shot)
  *     [--light=soft|hard]                                (soft is what the story mode uses; default soft)
+ *     --cast="you@path*feathers,dad=family@touchline"   (clothes after *: feathers city lion casual suit tracksuit; role after =)
  *     --set=pub,office,tunnel                            (several places, one picture each per size)
  *     [--marks]                                          (print the place's marks and stop)
+ *     [--dpr=1.5]                                        (pixels to a point: 1.5 is what a phone draws at Medium)
+ *     [--shot=car,pitch]                                 (the outside places' extra shots by name, storyLocationsOut.ts STORY_OUT_SHOTS)
+ *     [--count]                                          (draw calls and triangles of each picture with nobody in it)
+ *     [--do="light=0;!rattle"]                           (the outside places: work a switch, or make something happen, before the pictures)
  *
  * One PNG per size and camera: <out>-<w>x<h>-<n>.png, and a sheet of all of them: <out>-sheet.png.
  */
@@ -53,34 +58,41 @@ const exe = fs.existsSync("/opt/pw-browsers/chromium") && fs.statSync("/opt/pw-b
 const browser = await chromium.launch({ ...exe, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const num = (s) => s.split(",").map(Number);
 const shots = typeof arg.cam === "string" ? arg.cam.split(";").map((c) => { const [a, b] = c.trim().split(">"); const [look, lens] = b.split(":"); return { pos: num(a), look: num(look), lens: Number(lens ?? 35) }; }) : [];
-const cast = typeof arg.cast === "string" ? arg.cast.split(",").map((c) => { const [id, mark] = c.split("@"); return { id, mark: mark?.includes("/") ? mark.split("/").map(Number) : mark }; }) : [];
+const cast = typeof arg.cast === "string" ? arg.cast.split(",").map((c) => { const [who, wear] = c.split("*"), [name, mark] = who.split("@"), [id, role] = name.split("="); return { id, role, wear, mark: mark?.includes("/") ? mark.split("/").map(Number) : mark }; }) : [];
 const opts = typeof arg.opt === "string" ? Object.fromEntries(arg.opt.split(",").map((o) => { const [k, v] = o.split(":"); return [k, v === "true" ? true : v === "false" ? false : isNaN(Number(v)) ? v : Number(v)]; })) : undefined;
 const files = [];
 let bad = 0;
-for (const size of String(arg.size ?? "390x844").split(",")) {
-  const [w, h] = size.split("x").map(Number);
-  const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+const sets = String(arg.set).split(","), dpr = Number(arg.dpr ?? 1);
+/** A clean page for every place: two big ones in one page can run a small machine out of memory. */
+async function open(w, h) {
+  const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: dpr });
   page.on("pageerror", (e) => { bad++; console.log("page error:", e.message); });
-  page.on("console", (m) => { if (m.type() === "error" && !/favicon|404/.test(m.text())) { bad++; console.log("console:", m.text().slice(0, 300)); } });
+  page.on("console", (m) => { if (m.type() === "error" && !/favicon|404/.test(m.text())) { bad++; console.log("console:", m.text().slice(0, 600)); } });
   page.on("response", (r) => { if (r.status() === 404 && !/favicon/.test(r.url())) console.log("missing file:", new URL(r.url()).pathname); });
   await page.goto(base);
   await page.waitForFunction(() => window.__benchReady, null, { timeout: 60000 });
-  if (arg.marks) { console.log(JSON.stringify(await page.evaluate((s) => window.__bench.marks(s), arg.set), null, 1)); break; }
-  const sets = String(arg.set).split(",");
+  return page;
+}
+if (arg.marks) { const page = await open(390, 844); console.log(JSON.stringify(await page.evaluate((s) => window.__bench.marks(s), arg.set), null, 1)); await page.close(); }
+else for (const size of String(arg.size ?? "390x844").split(",")) {
+  const [w, h] = size.split("x").map(Number);
   for (const set of sets) {
     // --set=pub:interior-cool gives one place its own mood
-    const [id, mood] = set.split(":");
-    const made = await page.evaluate((o) => window.__bench.open(o), { set: id, mood: mood ?? (typeof arg.mood === "string" ? arg.mood : undefined), options: opts, cast, shots, tier: arg.tier ?? "medium", light: arg.light });
+    const [id, mood] = set.split(":"), page = await open(w, h);
+    const named = typeof arg.shot === "string" ? await page.evaluate(([id, n]) => window.__bench.shots(id, n), [id, arg.shot.split(",")]) : [];
+    const made = await page.evaluate((o) => window.__bench.open(o), { set: id, mood: mood ?? (typeof arg.mood === "string" ? arg.mood : undefined), options: opts, cast, shots: [...named, ...shots], tier: arg.tier ?? "medium", light: arg.light });
     await page.waitForTimeout(Number(arg.settle ?? 1200));
+    if (typeof arg.do === "string") for (const w of arg.do.split(";")) await page.evaluate((w) => window.__bench.work(w), w.trim());
     for (let i = 0; i < made.shots; i++) {
+      if (arg.count) { const c = await page.evaluate((i) => window.__bench.count(i), i); if (c) console.log(`cost ${set} ${w}x${h} #${i + 1}: ${c.draws} draws, ${c.triangles} triangles (shadows: ${c.shadowDraws} draws, ${c.shadowTriangles} triangles; ${c.textures} textures)`); }
       await page.evaluate((i) => { window.__bench.draw(i); window.__bench.draw(i, 0.05); }, i);
       const f = `${arg.out ?? "/tmp/set"}${sets.length > 1 ? `-${set.replace(":", "-")}` : ""}-${w}x${h}-${i + 1}.png`;
       await page.screenshot({ path: f, timeout: 120000 });
       files.push(f);
       console.log("picture", f, `(built in ${(made.ms / 1000).toFixed(1)} s)`);
     }
+    await page.close();
   }
-  await page.close();
 }
 if (files.length > 1) {
   const p = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 });

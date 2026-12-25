@@ -639,6 +639,31 @@ export const ADMIN_GUIDES = {
     needs: ["The phone beats (texts, calls, FaceTime, posts) never need 3D: without it the phone is the same, over a soft picture of where you are (lib/star/life/phoneScene.ts picks the kind; components/star/life/StoryPhone.tsx draws it; tests/star/lifePhone.mts). A phone that runs 3D; without it a beat shows no picture. Women have no 3D body yet: their place is 3D, without her. Some places have no 3D room yet (the kit room, a pub, a hotel…): no picture (docs/plans/TALK_3D_PLAN.md)."],
     dev: "app/star-talk3d-dev/page.tsx; places lib/star/life/places.ts (+ tests/star/lifePlaces.mts); the 3D talk lib/star/life/talk3d.ts (a script for the cut-scene director, imported not edited; withCutScene is the hand-over) and components/star/life/TalkWorld3D.tsx; the office: components/star/Office3D.tsx (read-only); every place in 3D LivePlace3D.tsx (Home3D, the world kit's compound/canteen/reception/gym, Drive3D, all read-only); video calls VideoCall.tsx; the story phone (texts, calls, FaceTime, posts on the 3D phone in your hand, job P) StoryPhone.tsx + lib/star/life/phoneScene.ts; screens GameScreens.tsx; wired in StoryPlayer.tsx. Stills: scripts/life/talk3d-shots.mjs, phone stills scripts/life/phone/phone-shots.mjs. Plan: docs/plans/TALK_3D_PLAN.md.",
   },
+  "/star-story-mode-dev": {
+    title: "Story mode",
+    what: "Half Each, the story that is its own mode: play it like a player, or jump straight into any chapter or any one scene.",
+    buttons: [
+      { group: "Play it", items: [
+        ["Play (your own save)", "The real thing, from its cover, exactly as the main menu opens it."],
+        ["From the start (not saved)", "Chapter 1, without touching your save."],
+        ["Plays itself", "Watches like a film: it answers after a second and every chance goes in."],
+        ["The chapters page", "The chapter cards with a made-up save, halfway through."],
+        ["The endings page", "The five endings with two of them found."],
+      ] },
+      { group: "Each chapter", items: [
+        ["Play the chapter", "Starts at its first scene. Nothing is saved."],
+        ["A scene's name", "Starts at that scene and carries on from there."],
+      ] },
+      { group: "While it plays", items: [
+        ["Tap", "The next line (or go past a silence). Lines also go on by themselves."],
+        ["An answer", "Your reply. If there is a clock, doing nothing picks for you."],
+        ["The two bars, top right", "Stop for a moment: carry on, start the chapter again, or leave."],
+      ] },
+    ],
+    saving: ["Play (your own save): on this device, by itself, at the start of every scene. It is a separate save: your career is never touched.", "Everything else on this page: nothing is saved."],
+    inGame: ["Main menu, Story."],
+    dev: "app/star-story-mode-dev/page.tsx (addresses at the top of the file); components/star/storyMode/ (StoryMode, ScenePlayer, player.ts, Pages, StoryStage, storyMode.css); lib/star/storyMode/ (save.ts, stage.ts, marks.ts, cast.ts, sound.ts; the script in script/*.txt → scripts/story-mode/build.mts → book.json, run.ts plays it, check.ts checks it). Tests: tests/star/storyMode.mts, storySave.mts. Pictures: scripts/story-mode/film.mjs. How to write it: docs/story-mode/HOW_TO_WRITE_IT.md.",
+  },
   "/star-stories-dev": {
     title: "Stories",
     what: "Every story in the book, playable start to finish on the game's own story screens, with a map of the whole story that lights up as you play. Tap a story and it plays: no settings first. Stories stay off in the real game.",
@@ -699,6 +724,11 @@ export const ADMIN_GUIDES = {
         ["Voices", "Den and the gaffer speak the lines that have a clip (public/star/life/voice/hundred-balls): beat 1, the gaffer's beat 2, the note's penalties line and most of Thursdays; the rest is text. The game's sound setting turns them off."],
         ["📱 Phone", "Promises (what, who, when; kept and broken) and Stories (the quest log: the beats as dots, Den's clock, the next step and when)."],
         ["Nothing is saved", "The story lives in this sample career only; the real game does not read it (LIFE_IN_CAREER is false)."],
+      ] },
+      { group: "Simple mode", items: [
+        ["▶ The first thing that ever happens", "Shows the one-time message a player gets before his first event: what these are, and that Simple mode in Settings turns them off. Let things happen plays the event; Just the football turns Simple mode on and nothing starts."],
+        ["Arrive at training", "The same moment again with the message already answered: with Simple mode on, nothing happens."],
+        ["Simple mode", "The switch itself (this device's real setting). The line under it counts the weeks your stories have waited; turn it off and every promise, offer and visit is as far away as when you left."],
       ] },
       { group: "The phone: a Telltale moment", items: [
         ["The grey, slow world", "The other person (or the world) has forced the moment: the picture slows and goes grey, the man you answer keeps his colour. The bench picture stands in for the 3D world."],

@@ -14,7 +14,7 @@
 ```
 Two of us can't write a line of code. We're building a football game anyway, by telling an AI what we want in plain English.
 
-In March it was a website where you ranked footballers. In July the first match was a countdown and a coin flip. This is how it got from there to here, the three daftest bugs on the way, and one full match to find the worst thing in it.
+In March it was a website where you ranked footballers. In July the first match was a blue dot, a clock and a box that said SHOOT. This is how it got from there to here, the three daftest bugs on the way, and one full match to find the worst thing in it.
 
 Tell me the worst thing about it and we'll fix one for episode 2.
 

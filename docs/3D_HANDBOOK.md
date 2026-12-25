@@ -199,8 +199,8 @@ exactly today's bodies. You never pick a file yourself:
   `node scripts/bench3d/face-film.mjs OUTDIR`. Tests: `tests/star/peoplePresets.mts`. Not done: mouth shapes from sound.
 - A new head: concept picture → Higgsfield image-to-3D (Tripo H3.1, face limit
   15000) → `tools/modeltest/fit.py` → `scripts/people3d/build_toon_bodies.py <dir>
-  tag:dir/fit.glb[:suit]` (it also weights the fingers: `weight_fingers`) →
-  a POLICY line + `node scripts/perf3d/shrink-models.mjs` → `TOON_FILES` and
+  tag:dir/fit.glb[:suit]` → `node scripts/people3d/toon-hands.mjs star/people3d/toon-<tag>.glb` (the one made hand,
+  with a thumb that works; add the body to its `BODIES` table) → a POLICY line + `node scripts/perf3d/shrink-models.mjs` → `TOON_FILES` and
   `TOON_HEADS` in `bodies.ts` → `node scripts/assets3d-manifest.mjs`.
   Inputs live in `tools/modeltest/` (one folder per tag).
 
@@ -1483,3 +1483,19 @@ those). play3d takes `Play3DPerson.likeness`; any scene can put modelled hair on
 (`toon/yourHair.ts wearHairOn`). Dark skin's own shine now also under the match's Home light (`toon/shader.ts`).
 Hair is as matte as the body (`real/tod.ts PERSON_ROUGH`, `PERSON_ENV`). Audit: `docs/3d-audit-story-to-match.md`.
 Stills: `tools/people-port/`. Test: `tests/star/likeness.mts`.
+
+### People's hands: one made hand on every body (25 Dec 2026)
+
+Harry: "hands not picking things up or signing". The hands came out of the picture-to-3D maker: thumbs had no
+weight at all (0.000 on 16 bodies), and 12 of 34 hands had fingers grown together. Now `scripts/people3d/toon-hands.mjs`
+cuts each hand off at the wrist and joins ONE clean hand (434 triangles) with 15 working finger joints: men, women, kids
+and suits differ only in width and thickness. **Run it on a new body before `shrink-models.mjs`** (a body that has the
+hand is skipped), then `npx tsx scripts/fit3d/measure-bodies.mts` for the watch and phone fits.
+- `lib/star/people/grip.ts` closes a hand on a real thing: each finger folds until it touches (a bar of radius r, a flat
+  box), once per hand size and thing, then remembered. Held things lie 9 degrees aslant, as the knuckles do.
+- **A new prop somebody holds**: one line in `PROP_GRIPS` (grip.ts), or `hold` on the prop itself (`props3d.ts PropObj`):
+  its size where the hand goes (`r`), flat things `wide` and `long`, `edge` for paper and clipboards, `way: "fingers"` for
+  a phone, `side` for a mug's handle. The cut-scene director then closes the fingers as the thing settles in the hand.
+  Never type finger bends for it. No line = a handle 2.5 cm across.
+- `lib/star/cutscene/hands.ts` holds the named hands (fist, mic, pen, cup, phone, thumbs-up); its thumbs are real now.
+- Kept: hand size (0.88), the glove and tape paint, every body's file (4.3 MB in all before, 4.0 MB now).
