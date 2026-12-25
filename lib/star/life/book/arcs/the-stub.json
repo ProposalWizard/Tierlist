@@ -660,63 +660,6 @@
     ]
    },
    "hint": "A season on, the trophy room is being done up"
-  },
-  {
-   "id": "the-stub-cs-seen",
-   "title": "The empty shelf",
-   "stage": "3d",
-   "hint": "The empty shelf",
-   "after": {
-    "beat": "vs-1-shelf",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-quiet-moment",
-   "event": {
-    "id": "arc-the-stub-cs-seen",
-    "title": "The empty shelf",
-    "category": "story",
-    "place": "stadium:trophy-room",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "legend",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "The trophy room on a Monday. Someone has dusted the empty shelf again. {legend.short} is standing in front of it with his cap in his hands."
-    ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
-       {
-        "text": "You stand next to him for a minute. Neither of you says a thing.",
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "legend",
-      "pick": "legend"
-     }
-    ]
-   }
   }
  ]
 }

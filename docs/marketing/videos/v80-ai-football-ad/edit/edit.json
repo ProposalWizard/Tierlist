@@ -1,0 +1,68 @@
+{
+  "A": "claude",
+  "coin": "Flipped by the computer at 2026-12-25 05:19 UTC, before either advert existed. Never change it.",
+  "claude": {
+    "name": "Claude",
+    "with": "Opus 5.6 on High, in Claude Code",
+    "idea": "",
+    "last_line": "",
+    "comes_back": null,
+    "face": null,
+    "drop": null,
+    "shots": null,
+    "middle_shot": null,
+    "hook": [
+      null,
+      null
+    ],
+    "fixes": [
+      {
+        "said": "",
+        "first": null,
+        "second": null
+      },
+      {
+        "said": "",
+        "first": null,
+        "second": null
+      },
+      {
+        "said": "",
+        "first": null,
+        "second": null
+      }
+    ]
+  },
+  "chatgpt": {
+    "name": "ChatGPT",
+    "with": "GPT-6.3 Astra on High, in Codex",
+    "idea": "",
+    "last_line": "",
+    "comes_back": null,
+    "face": null,
+    "drop": null,
+    "shots": null,
+    "middle_shot": null,
+    "hook": [
+      null,
+      null
+    ],
+    "fixes": [
+      {
+        "said": "",
+        "first": null,
+        "second": null
+      },
+      {
+        "said": "",
+        "first": null,
+        "second": null
+      },
+      {
+        "said": "",
+        "first": null,
+        "second": null
+      }
+    ]
+  }
+}

@@ -44,7 +44,7 @@ import { makeRealBall } from "../three3d/realBall";
 import { loadPeople3d, makePerson3d, dressPerson3d, relaxHands, setToonBuild, setPeople3dOutlineRes, type Person3D, type PersonLook } from "../people3d";
 import { people3dLook } from "../look3d";
 import { matchPlayerStyle, matchPlayersStyleLook } from "./toon/matchLook";
-import { HOME_MATCH_BUILD } from "./toon/shader";
+import { HOME_MATCH_BUILD, MATCH_LIGHT } from "./toon/shader";
 import { playerLookFor } from "../playerLook";
 import { TOON_PLAYER_HEADS, toonBodyFor, toonHeadFor, toonHairFor, toonSkinFor, toonYou, type ToonHead } from "./toon/bodies";
 import { addClips, clipInfo, ClipPlayer, loadAnims3d } from "../three3d/footballAnims";
@@ -629,9 +629,31 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   // ...and built like him: a bigger head and broader at this small size (a man is ~6% of the screen; HOME_MATCH_BUILD)
   const homeLook = homeMen ? HOME_MATCH_BUILD.look : undefined;
   if (o.def.real) void import("./real/ball").then(({ setHBallLightRing }) => setHBallLightRing(!homeMen)).catch(() => {});
+  // The stadium's own light on every match man (toon/shader.ts MATCH_LIGHT; Harry, 25 Dec 2026: "why are the players
+  // so BRIGHT"): one set of numbers shared by all the men, changed with the time of day and turned with the camera.
+  const matchU = {
+    uHomeSky: { value: new THREE.Vector3() }, uHomeGnd: { value: new THREE.Vector3() }, uHomeSunC: { value: new THREE.Vector3() },
+    uHomeSun: { value: new THREE.Vector3(-0.5, 0.75, 0.45).normalize() }, uHomeK: { value: new THREE.Vector4(1, 0.4, 0.35, 0) },
+  };
+  let litTod: TimeOfDay | null = null;
+  const matchSunW = new THREE.Vector3();
+  const lightMatchMen = (tod: TimeOfDay) => {
+    if (tod !== litTod) {
+      litTod = tod;
+      const l = MATCH_LIGHT[tod];
+      matchU.uHomeSky.value.set(l.sky[0], l.sky[1], l.sky[2]); matchU.uHomeGnd.value.set(l.ground[0], l.ground[1], l.ground[2]);
+      matchU.uHomeSunC.value.set(l.sun[0], l.sun[1], l.sun[2]); matchU.uHomeK.value.set(1, l.sunInShade, l.side, 0);
+    }
+    // from the sun's own side of the picture, but never from behind the men: the side you see is the lit one
+    const sd = TODS[tod].sunDir;
+    matchSunW.set(sd[0], sd[1], sd[2]).normalize().transformDirection(camera.matrixWorldInverse);
+    const side = Math.abs(matchSunW.x) < 0.35 ? (matchSunW.x < 0 ? -0.35 : 0.35) : matchSunW.x;
+    matchU.uHomeSun.value.set(side, Math.max(0.6, matchSunW.y), Math.max(0.42, matchSunW.z)).normalize();
+  };
   const homeLight = (p: Person3D) => {
     const pu = p.u as any, hu = pu.uHome?.value;
     if (hu) hu.x = homeMen ? 1 : 0;
+    if (hu && homeMen) Object.assign(pu, matchU);
     // a small man reads cleanly (smallMen.ts): flat cel, a softer skin/hair picture, no kit weave at 35 px
     if (pu.uSmall?.value) pu.uSmall.value.set(homeMen && SMALL_MEN.flatCel ? 1 : 0, homeMen ? SMALL_MEN.mapBias : 0, 0, 0);
     if (pu.uCloth?.value && homeMen && !SMALL_MEN.kitNoise) { pu.uCloth.value.x = 0; pu.uCloth.value.y = 0; }
@@ -2229,6 +2251,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         const sd = TODS[h?.tod ?? hTod ?? (def.real || "day")]?.sunDir ?? TODS.day.sunDir;
         camera.updateMatrixWorld();
         solidU.uSolidRimDir.value.set(sd[0], sd[1], sd[2]).normalize().transformDirection(camera.matrixWorldInverse);
+        if (homeMen) lightMatchMen(h?.tod ?? hTod ?? (def.real || "day"));
         let nFeet = 0;
         for (const b of list) {
           const m = b.p.body.material as any;

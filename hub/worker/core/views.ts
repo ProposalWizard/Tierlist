@@ -1,0 +1,97 @@
+/** Joined-up rows for the screens and the chats: a video with its picture, versions with links, posts with their accounts. */
+import { checkTarget, type Problem } from "../../shared/checks";
+import type * as T from "../../shared/types";
+import { niceDay } from "../../shared/time";
+import { sentText } from "../../shared/words";
+import type { Ctx } from "./kit";
+
+const marks = (n: number) => Array(n).fill("?").join(",");
+/** Runs a query over many ids, 80 at a time (the database takes 100 values at once). */
+export function each<R>(c: Ctx, ids: string[], sql: (list: string) => string): R[] {
+  const out: R[] = [];
+  for (let i = 0; i < ids.length; i += 80) { const part = ids.slice(i, i + 80); out.push(...c.db.all<R>(sql(marks(part.length)), ...part)); }
+  return out;
+}
+export const urlOf = (c: Ctx, f: T.FileRow | null | undefined, download = false): string | null => (f && f.state === "ready" ? c.out.link(f, { download }) : null);
+
+export function videoCards(c: Ctx, vs: T.Video[]): T.VideoCard[] {
+  const ids = vs.map((v) => v.id);
+  const vers = new Map(each<T.Version & { files: unknown }>(c, vs.flatMap((v) => [v.latestVersionId, v.approvedVersionId]).filter((x): x is string => !!x).filter((x, i, a) => a.indexOf(x) === i), (l) => `SELECT * FROM versions WHERE id IN (${l})`).map((r) => [r.id, c.t.versions.read(r as never)]));
+  const count = (sql: (l: string) => string) => new Map(each<{ k: string; n: number }>(c, ids, sql).map((r) => [r.k, r.n]));
+  const nVer = count((l) => `SELECT videoId k, count(*) n FROM versions WHERE videoId IN (${l}) GROUP BY videoId`);
+  const open = count((l) => `SELECT videoId k, count(*) n FROM notes WHERE videoId IN (${l}) AND doneAt IS NULL AND parentId IS NULL GROUP BY videoId`);
+  const script = count((l) => `SELECT videoId k, count(*) n FROM docs WHERE videoId IN (${l}) AND kind='script' AND archivedAt IS NULL AND length(trim(body))>0 GROUP BY videoId`);
+  const ex = count((l) => `SELECT videoId k, count(*) n FROM videoSwipes WHERE videoId IN (${l}) GROUP BY videoId`);
+  const pub = new Map(each<{ k: string; n: number; v: number | null }>(c, ids, (l) => `SELECT videoId k, count(*) n, sum(views) v FROM published WHERE videoId IN (${l}) AND goneAt IS NULL GROUP BY videoId`).map((r) => [r.k, r]));
+  const posts = new Map<string, { state: T.Post["state"]; at: number | null }>();
+  for (const p of each<{ videoId: string; state: T.Post["state"]; at: number | null }>(c, ids, (l) => `SELECT videoId, state, at FROM posts WHERE videoId IN (${l}) AND state<>'cancelled' ORDER BY coalesce(at, 0)`)) {
+    const was = posts.get(p.videoId), live = (s: string) => s === "draft" || s === "approved" || s === "sending" || s === "failed" || s === "part";
+    if (!was || !live(was.state) || (live(p.state) && (p.at ?? 0) < (was.at ?? Infinity))) posts.set(p.videoId, p);
+  }
+  const pics = c.t.files.many([...vs.map((v) => v.coverId), ...[...vers.values()].flatMap((v) => [v.posterId, v.files[0]])]);
+  return vs.map((v) => {
+    const l = v.latestVersionId ? vers.get(v.latestVersionId) : null, a = v.approvedVersionId ? vers.get(v.approvedVersionId) : null, p = posts.get(v.id), out = pub.get(v.id);
+    return {
+      ...v, poster: urlOf(c, pics.get(v.coverId ?? "")) ?? posterOf(c, l ?? null, pics),
+      latest: l ? { id: l.id, n: l.n, at: l.at, by: l.by, approved: !!l.approvedAt, seconds: l.seconds } : null, approved: a ? { id: a.id, n: a.n } : null,
+      versions: nVer.get(v.id) ?? 0, openNotes: open.get(v.id) ?? 0, hasScript: (script.get(v.id) ?? 0) > 0, examples: ex.get(v.id) ?? 0,
+      nextPostAt: p?.at ?? null, postState: p?.state ?? null, views: out?.v ?? null, out: out?.n ?? 0,
+    };
+  });
+}
+export function posterOf(c: Ctx, v: T.Version | null | undefined, pics: Map<string, T.FileRow>): string | null {
+  if (!v) return null;
+  const p = pics.get(v.posterId ?? ""); if (p) return urlOf(c, p);
+  const f = pics.get(v.files[0] ?? ""); return f?.kind === "image" ? urlOf(c, f) : null;
+}
+
+export function versionViews(c: Ctx, versions: T.Version[]): T.VersionView[] {
+  const files = c.t.files.many(versions.flatMap((v) => [v.posterId, v.sheetId, ...v.files]));
+  const open = new Map(each<{ k: string; n: number }>(c, versions.map((v) => v.id), (l) => `SELECT versionId k, count(*) n FROM notes WHERE versionId IN (${l}) AND doneAt IS NULL AND parentId IS NULL GROUP BY versionId`).map((r) => [r.k, r.n]));
+  return versions.map((v) => ({
+    ...v, approved: !!v.approvedAt, openNotes: open.get(v.id) ?? 0, poster: posterOf(c, v, files), sheet: urlOf(c, files.get(v.sheetId ?? "")),
+    urls: v.files.map((id) => files.get(id)).filter((f): f is T.FileRow => !!f && f.state === "ready").map((f) => ({ id: f.id, url: c.out.link(f), type: f.type, name: f.name, bytes: f.bytes, download: c.out.link(f, { download: true }) })),
+  }));
+}
+
+/** "076 - Spurs 2019 Where Are They Now - v3.mp4": the team's own naming rule. */
+export function fileName(v: Pick<T.Video, "code" | "title">, n: number, ext: string, part?: number): string {
+  const safe = v.title.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "").replace(/\s+/g, " ").trim().slice(0, 90);
+  return `${v.code} - ${safe} - v${n}${part ? ` (${part})` : ""}.${ext}`;
+}
+export const extOf = (name: string, type: string) => (/\.([a-z0-9]{2,5})$/i.exec(name)?.[1] ?? type.split("/")[1]?.replace("quicktime", "mov").replace("jpeg", "jpg") ?? "bin").toLowerCase();
+
+export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
+  if (!posts.length) return [];
+  const ids = posts.map((p) => p.id);
+  const targets = each<T.Target>(c, ids, (l) => `SELECT * FROM targets WHERE postId IN (${l}) ORDER BY rowid`).map((r) => c.t.targets.read(r as never));
+  const videos = c.t.videos.many(posts.map((p) => p.videoId)), versions = c.t.versions.many(posts.map((p) => p.versionId)), accounts = c.t.accounts.many(targets.map((t) => t.accountId));
+  const files = c.t.files.many([...[...versions.values()].flatMap((v) => [v.posterId, ...v.files]), ...[...videos.values()].map((v) => v.coverId)]);
+  return posts.map((p) => {
+    const v = videos.get(p.videoId)!, ver = versions.get(p.versionId)!, vf = ver.files.map((id) => files.get(id)).filter((f): f is T.FileRow => !!f && f.state === "ready");
+    const facts = vf.map((f) => ({ bytes: f.bytes, seconds: f.seconds ?? ver.seconds, width: f.width ?? ver.width, height: f.height ?? ver.height, type: f.type }));
+    const live = p.state === "draft" || p.state === "approved" || p.state === "failed" || p.state === "part";
+    const tv: T.TargetView[] = targets.filter((t) => t.postId === p.id).map((t) => {
+      const a = accounts.get(t.accountId)!;
+      return { ...t, step: null, account: { id: a.id, name: a.name, platform: a.platform, how: a.how, handle: a.handle, state: a.state, url: a.url }, text: sentText(a.platform, p.kind, t.words),
+        problems: live && t.state !== "done" && t.state !== "cancelled" ? checkTarget({ platform: a.platform, name: a.name, kind: p.kind, how: a.how, connected: a.state === "ok" || a.how === "hand" || a.how === "practice", words: t.words, files: facts }).map((x) => ({ ...x, accountId: a.id })) : [] };
+    });
+    const missed = p.state === "draft" && p.at != null && p.at < c.now;
+    return { ...p, approvedPrint: null, targets: tv, missed, problems: postProblems(c, p, ver, vf, tv, missed),
+      video: { id: v.id, code: v.code, title: v.title, kind: v.kind, poster: urlOf(c, files.get(v.coverId ?? "")) ?? posterOf(c, ver, files), who: v.who }, version: { id: ver.id, n: ver.n, approved: !!ver.approvedAt },
+      files: vf.map((f, i) => ({ name: fileName(v, ver.n, extOf(f.name, f.type), vf.length > 1 ? i + 1 : undefined), type: f.type, url: c.out.link(f), download: c.out.link(f, { download: true }) })) };
+  });
+}
+function postProblems(c: Ctx, p: T.Post, ver: T.Version, files: T.FileRow[], ts: T.TargetView[], missed: boolean): Problem[] {
+  if (p.state !== "draft" && p.state !== "approved") return [];
+  const out: Problem[] = [];
+  if (!files.length) out.push({ level: "stop", where: "video", text: "The file for this version is missing. Upload it again." });
+  if (!ver.approvedAt) out.push({ level: "warn", where: "yes", text: `Version ${ver.n} hasn't been approved yet. Saying yes to this post approves it too.` });
+  if (missed) out.push({ level: "stop", where: "time", text: "The time has gone by. Pick a new one." });
+  if (!ts.length) out.push({ level: "stop", where: "account", text: "Pick at least one account." });
+  if (!p.repeatOk) for (const t of ts) {
+    const was = c.t.published.first("videoId=? AND accountId=? AND goneAt IS NULL AND (targetId IS NULL OR targetId<>?) ORDER BY at DESC", p.videoId, t.accountId, t.id);
+    if (was) out.push({ level: "stop", where: "account", accountId: t.accountId, text: `This video already went to ${t.account.name} on ${niceDay(c.day(was.at), c.today)}. Tick "post it again" if you mean to.` });
+  }
+  return out;
+}
