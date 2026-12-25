@@ -113,3 +113,23 @@ describe("accounts that aren't connected yet", () => {
     f.r.as(H(), "account.add", { platform: "tiktok", name: "Second tiktok" }); expect(await say(me, "find", { what: "accounts", search: "Second tiktok" })).not.toContain("public list");
   });
 });
+
+describe("planned is not booked", () => {
+  const PLAN = "Planned, not booked: nothing goes out until somebody gets a post ready and a person says yes.";
+  it("is said when a chat puts a day, a time or accounts on a video", async () => {
+    const t = await say(me, "save_video", { title: "The keeper who scored", day: "friday", time: "18:00", accounts: ["tiktok"] }); expect(first(t)).toMatch(/^Made: short \d+ "The keeper who scored" · idea · Mikey · planned Fri 1 Jan 18:00 · v/); expect(t).toContain(`\n${PLAN} To get it ready: prepare_post.\n`);
+    // The one that makes the videos can't get a post ready, so it says who can, and where.
+    expect(await say(d.key({ kind: "bot", label: "Mikey-computer", job: "maker" }), "save_video", { video: "The keeper who scored", time: "19:00" })).toContain(`${PLAN} Mikey can do that here: ${SITE}/knowitball/video/`);
+    expect(await say(me, "save_video", { video: "The keeper who scored", note: "Use the wide shot" })).not.toContain("booked"); expect(await say(me, "save_video", { video: "The keeper who scored", day: "none" })).not.toContain("booked");
+  });
+  it("names the post when there is one", async () => {
+    const p = await ready(me, { day: "friday" }); expect(await say(me, "save_video", { video: "short 1", day: "friday" })).toContain("\nNot booked yet: its post for Fri 1 Jan 21:30 needs a yes.\n"); f.r.as(H(), "post.approve", { id: p.id }); expect(await say(me, "save_video", { video: "short 1", day: "friday" })).toContain("\nIts post is booked for Fri 1 Jan 21:30.\n");
+    expect(first(await say(me, "save_video", { video: "short 1", note: "x" }))).toMatch(/ · booked for Fri 1 Jan 21:30 /);
+  });
+  it("never calls a day empty that has a plan, and says when the plan and the post are on different days", async () => {
+    f.r.as(H(), "video.update", { id: f.videos[0]!, planDate: "2027-01-03", planTime: "18:00" }); await ready(me, { day: "friday", time: "21:00" }); const t = await say(me, "calendar"), other = "its post is for Fri 1 Jan 21:00";
+    expect(t).toMatch(new RegExp(`\\nSun 3 Jan: nothing booked\\n- planned here, but ${other}: short 001 "Why Raphinha left Leeds for less money 1" · v`)); expect(/Nothing on: (.*)/.exec(t)![1]).toBe("Thu 31 Dec, Sat 2 Jan"); expect(t).toMatch(/\nFri 1 Jan\n- s\w+ · short 001/); expect(await say(me, "open", { what: "short 1" })).toContain(` · planned Sun 3 Jan 18:00, but ${other}`);
+    expect(await say(me, "open", { what: "short 7" })).toMatch(/ · planned \w+ \d+ Dec[^·]* \(not booked\)/); expect(await say(me, "calendar", { from: "last week" })).toMatch(/Nothing on: Mon 21 Dec/);
+  });
+  it("says in the morning what is only planned for today", async () => { expect(first(await say(me, "today"))).toMatch(/ Nothing has gone out today and nothing is booked\. Only planned for today: short 001 12:30, short 003 12:30, short 002 18:00 and short 004 18:00\.$/); await ready(me); f.r.as(H(), "post.approve", { id: f.r.as(H(), "today", {}).needYes[0]!.id }); expect(first(await say(me, "today"))).not.toContain("planned"); });
+});

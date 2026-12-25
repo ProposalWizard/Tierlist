@@ -10,7 +10,7 @@ import { refLine } from "../../../shared/page";
 import { bytes as sizeOf, clip } from "../../../shared/time";
 import type * as T from "../../../shared/types";
 import { readTags } from "../../../shared/words";
-import { BRIEF, called, dots, either, line, n, oops, part, parts, places, quote, sameName, tidy, tool, VIDEO, videoLine, type Desk, type Plan } from "./kit";
+import { BRIEF, called, dots, either, line, n, oops, otherDay, part, parts, places, quote, sameName, tidy, tool, VIDEO, videoLine, type Desk, type Plan } from "./kit";
 import { partnerLine, rowLine, whoIs } from "./look";
 import { pickAccounts, readDay, readLink, readTime, theVersion, theVideo } from "./pick";
 import { exampleFull, jobFor, jobFull, jobLine, jobsInOrder, notesPart, wordsLines } from "./show";
@@ -46,10 +46,17 @@ export const saveVideo = tool({
     const words = a.words ? readWords(a.words) : null; let v = was ?? d.ask("video.create", { ...set, title: a.title!.trim(), ...(words ? { words } : {}) }); if (was && Object.keys(set).length) v = d.ask("video.update", { id: v.id, ...set });
     if (words && was) d.ask("words.save", { videoId: v.id, words }); if (a.working?.trim()) v = d.ask("video.working", { id: v.id, text: a.working, ...(a.stage ? { stay: true } : {}) });
     if (was && !Object.keys(set).length && !words && !a.working?.trim() && a.away === undefined) throw oops("bad", "Say what to change."); if (a.away) return videoAway(d, v); const now = d.ask("video.find", { q: v.id }).video!;
-    return parts([`${back ? "Brought back" : a.away === false ? "It isn't put away" : was ? "Changed" : "Made"}: ${videoLine(d, now, 120)}`, now.archivedAt && `It is put away, so nobody sees it on the plan.${d.may("video.archive") ? " away false brings it back." : ""}`, picked && `For: ${places(picked.accounts, 12) || "the usual accounts"}${picked.notes.length ? `. ${picked.notes.map((x) => x[0]!.toUpperCase() + x.slice(1)).join(". ")}` : ""}.`, a.working?.trim() && `Everyone now sees: ${quote(a.working, 300)}, for a day, or until it is booked or a new version comes in.${was && !a.stage && now.stage !== was.stage ? ` That moved it from ${STAGE_NAMES[was.stage]} to ${STAGE_NAMES[now.stage]}.` : ""}`, d.url(`video/${now.id}`)].filter(Boolean).join("\n"), words && `Its words are now:\n${wordsLines(now.words).join("\n")}`);
+    const plans = now.planDate && (a.day !== undefined || time !== undefined || picked);
+    return parts([`${back ? "Brought back" : a.away === false ? "It isn't put away" : was ? "Changed" : "Made"}: ${videoLine(d, now, 120)}`, now.archivedAt && `It is put away, so nobody sees it on the plan.${d.may("video.archive") ? " away false brings it back." : ""}`, picked && `For: ${places(picked.accounts, 12) || "the usual accounts"}${picked.notes.length ? `. ${picked.notes.map((x) => x[0]!.toUpperCase() + x.slice(1)).join(". ")}` : ""}.`, a.working?.trim() && `Everyone now sees: ${quote(a.working, 300)}, for a day, or until it is booked or a new version comes in.${was && !a.stage && now.stage !== was.stage ? ` That moved it from ${STAGE_NAMES[was.stage]} to ${STAGE_NAMES[now.stage]}.` : ""}`, plans && planWords(d, now), d.url(`video/${now.id}`)].filter(Boolean).join("\n"), words && `Its words are now:\n${wordsLines(now.words).join("\n")}`);
   },
 });
 
+/** A day, a time and accounts on a video look like a booking to whoever asked for them. They are not, so it is said every time. */
+function planWords(d: Desk, v: T.VideoCard): string | null {
+  const other = otherDay(d, v), at = v.nextPostAt ? d.when(v.nextPostAt) : null; if (v.stage === "posted") return null; if (other) return `That is only the plan: ${other}, and the post is what counts.`;
+  if (v.postState === "approved" || v.postState === "sending") return at && `Its post is booked for ${at}.`; if (v.postState === "draft") return `Not booked yet: its post${at ? ` for ${at} needs a yes` : " has no time and no yes"}.`;
+  return `Planned, not booked: nothing goes out until somebody gets a post ready and a person says yes. ${d.has("prepare_post") ? "To get it ready: prepare_post." : `${d.hands} can do that here: ${d.url(`video/${v.id}?tab=post`)}`}`;
+}
 /** Puts a video away. One with a post on its way stays (worker/core/videos.ts), and then the answer says how that post comes off. */
 function videoAway(d: Desk, v: Pick<T.Video, "id" | "kind" | "code" | "title">): string {
   try { d.ask("video.archive", { id: v.id, on: true }); } catch (e) {

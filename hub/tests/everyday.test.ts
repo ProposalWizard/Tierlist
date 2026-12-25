@@ -11,7 +11,7 @@ const HOUR = 3_600_000;
 
 describe("the calendar", () => {
   it("goes day by day, and says what is empty and what has no time yet", async () => {
-    const t = await say(me, "calendar", { from: "this week" }); expect(first(t)).toBe("Knowitball, Mon 28 Dec (today) to Sun 3 Jan. London time."); expect(t).toMatch(/Tue 29 Dec \(tomorrow\)\n- planned: 12:30 · short 005/); expect(t).toContain("Nothing on: Thu 31 Dec, Fri 1 Jan, Sat 2 Jan, Sun 3 Jan"); expect(t).not.toContain("could fill an empty day");
+    const t = await say(me, "calendar", { from: "this week" }); expect(first(t)).toBe("Knowitball, Mon 28 Dec (today) to Sun 3 Jan. London time."); expect(t).toMatch(/Tue 29 Dec \(tomorrow\): nothing booked\n- planned: 12:30 · short 005/); expect(t).toContain("Nothing on: Thu 31 Dec, Fri 1 Jan, Sat 2 Jan, Sun 3 Jan"); expect(t).not.toContain("could fill an empty day");
     await say(me, "save_video", { video: "short 6", day: "none" }); expect(await say(me, "calendar", { from: "this week" })).toMatch(/could fill an empty day\):\n- short 006 [^\n]*\n\n/);
     await say(me, "prepare_post", { video: "short 1", time: "now", accounts: ["tiktok"] }); expect(await say(me, "calendar")).toMatch(/Drafts with no time yet:\n- s\w+ · short 001 .* · no time yet · Knowitball \(TikTok\) · needs a yes/);
   });
