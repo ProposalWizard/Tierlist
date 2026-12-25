@@ -2,17 +2,15 @@
  "id": "arc-the-coach-retires",
  "title": "Thirty years",
  "owner": "coach",
- "summary": "The first-team coach is sixty-four and this is his last pre-season. He wants one of the players at his last session with the kids. He shows you the drill he's run for thirty years. His last day. A season on, he's in the stand with his wife.",
+ "summary": "{coach.name}'s sixty-four and his wife's booked a cruise. Fourteen nights, on a boat. His last session's with the under-twelves on pitch four, and some of the lads usually come down for that sort of thing. They don't, actually. He wants to know if you want a bucket.",
  "size": "medium",
  "about": {
   "who": [
-   "coach",
-   "manager"
+   "coach"
   ],
   "tone": [
-   "warm",
-   "sad",
-   "funny"
+   "funny",
+   "sad"
   ]
  },
  "start": {
@@ -47,24 +45,29 @@
   {
    "id": "his-drill",
    "title": "His drill",
-   "text": "The coach retired after thirty years. You run his drill with the young lads now, and you say his words before every ball without meaning to."
+   "text": "Thursdays, with the young lads. One of them moved the bucket last week. You moved it back."
   },
   {
    "id": "the-last-session",
    "title": "The last session",
-   "text": "You were there at the coach's last session, with the kids, in the rain. He shook every kid's hand and then yours."
+   "text": "You counted ninety cones in. He still rings up about it. He says there's one missing."
   },
   {
    "id": "the-speech",
    "title": "The speech",
-   "text": "You gave the speech at the coach's leaving do. His wife has it on her fridge."
+   "text": "It's up on their fridge, on the back of a parking ticket. Nobody's ever paid the ticket."
+  },
+  {
+   "id": "not-there",
+   "title": "Most mornings",
+   "text": "He walks past the training ground most mornings, about ten. He doesn't look in. He goes quite slowly."
   }
  ],
  "promises": {
   "p-last-session": {
    "id": "p-last-session",
    "to": "coach",
-   "text": "Be at the coach's last session",
+   "text": "Be on pitch four for the coach's last session",
    "due": {
     "weeks": [
      8,
@@ -79,9 +82,9 @@
      "speech"
     ]
    },
-   "dueText": "His last session, with the kids",
+   "dueText": "Ten o'clock, pitch four",
    "kept": {
-    "text": "You told the coach you'd be at his last session, and you were.",
+    "text": "You were on pitch four at ten. He's told everybody it was a coincidence.",
     "npc": [
      {
       "slot": "coach",
@@ -98,7 +101,7 @@
     ]
    },
    "broken": {
-    "text": "You told the coach you'd be at his last session.",
+    "text": "Pitch four, ten o'clock. He'd told the kids you were coming.",
     "npc": [
      {
       "slot": "coach",
@@ -121,14 +124,14 @@
  "beats": [
   {
    "id": "cre-1-news",
-   "title": "Thirty years",
+   "title": "Fourteen nights",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-cre-1-news",
-    "title": "Thirty years",
+    "title": "Fourteen nights",
     "category": "club",
-    "place": "training:corridor",
+    "place": "club:kit-room",
     "size": "medium",
     "rarity": "common",
     "template": "talk-scene",
@@ -139,34 +142,76 @@
       "arrive:training"
      ]
     },
-    "setup": [],
+    "setup": [
+     "{coach.name}'s in the shed pumping up balls. He's done about forty."
+    ],
     "talk": {
      "start": "c1",
      "nodes": {
       "c1": {
        "who": "coach",
        "say": [
-        "{coach.name} is pumping up balls in the shed. \"Last pre-season, this. Sixty-four. Thirty years. My last session's with the under-twelves, and I'd like one of you lot there. Not a fuss. Just there.\""
+        "\"Well, she's booked a cruise,\" he says. \"Fourteen nights. On a boat.\""
+       ],
+       "replies": [
+        {
+         "id": "where",
+         "label": "\"Where's it go?\"",
+         "tone": "calm",
+         "goto": "c2"
+        },
+        {
+         "id": "season",
+         "label": "\"What, in the season?\"",
+         "tone": "honest",
+         "goto": "c3"
+        }
+       ]
+      },
+      "c2": {
+       "who": "coach",
+       "say": [
+        "\"Round.\" He does a circle with the pump. \"It goes round and it comes back.\""
+       ],
+       "replies": [
+        {
+         "id": "season",
+         "label": "\"You can't go in the season.\"",
+         "tone": "honest",
+         "goto": "c3"
+        },
+        {
+         "id": "love",
+         "label": "\"You'll love it.\"",
+         "tone": "calm",
+         "end": "joke"
+        }
+       ]
+      },
+      "c3": {
+       "who": "coach",
+       "say": [
+        "\"I'm finishing, aren't I? Sixty-four.\" He does the next ball till it squeaks. \"Anyway. Last one's the under-twelves, pitch four. Some of the lads usually come down for that.\" He thinks. \"They don't, actually.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"I'll be there.\"",
+         "label": "\"What time?\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-last-session"
         },
         {
          "id": "squad",
-         "label": "\"I'll bring the whole squad.\"",
+         "label": "\"I'll bring everybody.\"",
          "tone": "confident",
          "end": "squad",
          "promise": "p-last-session"
         },
         {
          "id": "joke",
-         "label": "\"Sixty-four? You don't look a day over sixty.\"",
-         "tone": "reckless",
+         "label": "\"You'll love the boat.\"",
+         "tone": "calm",
          "end": "joke"
         }
        ]
@@ -175,7 +220,7 @@
      "ends": {
       "yes": [
        {
-        "text": "\"Good.\" He pumps the next ball up a bit too hard.",
+        "text": "\"Ten o'clock. You don't have to.\" The ball he's doing goes off like a gun.",
         "npc": [
          {
           "slot": "coach",
@@ -192,7 +237,7 @@
       ],
       "squad": [
        {
-        "text": "\"I said no fuss.\" He's pleased. You can tell because he tells you to get out of his shed.",
+        "text": "\"God, no. Don't do that.\" He gets a biro out and writes TEN on the back of your hand. He goes over it twice.",
         "npc": [
          {
           "slot": "coach",
@@ -209,7 +254,7 @@
       ],
       "joke": [
        {
-        "text": "\"Cheeky sod.\" He throws a ball at you. He doesn't ask again.",
+        "text": "\"I get sick in the bath,\" he says.",
         "npc": [
          {
           "slot": "coach",
@@ -238,11 +283,11 @@
      }
     ]
    },
-   "hint": "The coach has news"
+   "hint": "The coach is pumping up balls"
   },
   {
    "id": "cre-2-drill",
-   "title": "His drill",
+   "title": "D'you want a bucket?",
    "stage": "screen",
    "gameScreen": "game",
    "after": {
@@ -254,10 +299,10 @@
    },
    "event": {
     "id": "arc-cre-2-drill",
-    "title": "His drill",
+    "title": "D'you want a bucket?",
     "category": "club",
-    "place": "training:corridor",
-    "size": "small",
+    "place": "training:pitch",
+    "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
     "screen": "telltale",
@@ -274,28 +319,74 @@
       "d1": {
        "who": "coach",
        "say": [
-        "After training. \"Thirty years I've run one drill. Every lad I've had. Ten balls, every kind of finish. I want someone to have it after me.\""
+        "\"Right, I'm having a clear-out,\" he says. \"D'you want a bucket?\""
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"What's it for?\"",
+         "tone": "kind",
+         "goto": "d2"
+        },
+        {
+         "id": "got",
+         "label": "\"I've got a bucket, cheers.\"",
+         "tone": "calm",
+         "end": "no"
+        },
+        {
+         "id": "no",
+         "label": "\"Not today, coach.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "d2": {
+       "who": "coach",
+       "say": [
+        "He puts it down by the post. He moves it an inch. \"It's not the bucket,\" he says. \"It's where you put it.\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"Show me.\"",
+         "label": "\"Go on, then.\"",
          "tone": "kind",
          "goto": "play"
         },
         {
-         "id": "no",
-         "label": "\"Another day, coach.\"",
-         "tone": "calm",
-         "end": "no"
+         "id": "same",
+         "label": "\"It's in the same place.\"",
+         "tone": "honest",
+         "goto": "d3"
+        }
+       ]
+      },
+      "d3": {
+       "who": "coach",
+       "say": [
+        "\"It is NOT.\" He gets down on the grass and shuts one eye. \"Thirty years I've done this one.\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Go on, then.\"",
+         "tone": "kind",
+         "goto": "play"
+        },
+        {
+         "id": "in",
+         "label": "\"I've got to go in, coach.\"",
+         "tone": "cold",
+         "end": "stopped"
         }
        ]
       },
       "play": {
        "activity": {
         "mode": "challenge",
-        "name": "Thirty years",
-        "intro": "His drill. Ten balls, every kind of finish, the way he's run it for thirty years.",
+        "name": "The bucket",
+        "intro": "Ten balls. A tyre, a bucket, and him in goal for two of them.",
         "dials": {
          "rounds": [
           {
@@ -306,34 +397,34 @@
           {
            "kind": "corners",
            "balls": 2,
-           "line": "\"Pick a corner before it gets to you.\""
+           "line": "\"Pick one before it gets to you.\""
           },
           {
            "kind": "crossbar",
            "balls": 1,
-           "line": "\"The bar. For nothing. For fun.\""
+           "line": "\"The bar. That's just for fun. Don't tell the gaffer.\""
           },
           {
            "kind": "props",
            "balls": 2,
-           "line": "\"The tyre. Then the bucket. I nicked that off a kit man in 1996.\""
+           "line": "\"Tyre, then bucket. I had that bucket off a fish shop.\""
           },
           {
            "kind": "keeper",
            "balls": 2,
-           "line": "\"Me in goal. One more time.\""
+           "line": "\"I'll go in for these. Mind my knees.\""
           },
           {
            "kind": "double",
-           "line": "\"Last one. Every lad's last one is the double.\""
+           "line": "\"Last one counts double. It always has. Don't ask me why.\""
           }
          ],
          "keeperSlot": "coach",
          "lines": {
           "hit": "\"That's it.\"",
-          "over": "\"Head over it. Thirty years I've said that.\"",
-          "keeper:saved": "\"Not past {name}. Not yet.\"",
-          "streak3": "\"Now you've got it.\""
+          "over": "\"Low, I said.\"",
+          "keeper:saved": "\"Oh, I've still got it.\"",
+          "streak3": "\"Now you're showing off.\""
          }
         },
         "score": "balls that count (0-10)",
@@ -376,11 +467,17 @@
       "d-good": {
        "who": "coach",
        "say": [
-        "\"{activity.score}.\" He hands you his clipboard. The drill's on the back, in biro, gone soft at the folds. \"Yours.\""
+        "\"{activity.score}.\" He gives you his clipboard. The whole drill's on it, in biro. It says BUCKET, with an arrow. Then it says NO, HERE, with another arrow."
        ],
        "replies": [
         {
          "id": "ok",
+         "label": "\"Have you not got a copy?\"",
+         "tone": "honest",
+         "end": "good"
+        },
+        {
+         "id": "take",
          "label": "Take it.",
          "tone": "kind",
          "end": "good"
@@ -390,27 +487,39 @@
       "d-poor": {
        "who": "coach",
        "say": [
-        "\"{activity.score}. You'll get it. Everyone does by the hundredth time.\""
+        "\"{activity.score}. No, that's all right. First lad I had got two.\""
        ],
        "replies": [
         {
-         "id": "ok",
-         "label": "\"Again tomorrow.\"",
-         "tone": "humble",
+         "id": "who",
+         "label": "\"Who was that?\"",
+         "tone": "calm",
          "end": "poor"
+        },
+        {
+         "id": "again",
+         "label": "\"Put them back.\"",
+         "tone": "brave",
+         "end": "poor2"
         }
        ]
       },
       "d-stop": {
        "who": "coach",
        "say": [
-        "You stop. He shrugs. \"It's not going anywhere. Neither am I. Well. I am.\""
+        "\"Oh, you're off?\" he says. \"It's only the bucket left.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Tomorrow.\"",
+         "label": "\"My back's gone.\"",
          "tone": "calm",
+         "end": "stopped"
+        },
+        {
+         "id": "go",
+         "label": "Go in.",
+         "tone": "cold",
          "end": "stopped"
         }
        ]
@@ -419,7 +528,10 @@
      "ends": {
       "good": [
        {
-        "text": "You keep the clipboard sheet in your locker. You catch yourself saying \"low, always low\" to a kid two days later.",
+        "text": "You get the bucket as well. It's in your boot. It rolls about on corners.",
+        "effects": {
+         "energy": -3
+        },
         "npc": [
          {
           "slot": "coach",
@@ -443,7 +555,10 @@
       ],
       "poor": [
        {
-        "text": "You do it every day for a fortnight. He stands behind the goal saying the same things.",
+        "text": "\"Me,\" he says. You're out there till they put the lights off. He moves the bucket for every single ball.",
+        "effects": {
+         "energy": -6
+        },
         "npc": [
          {
           "slot": "coach",
@@ -460,7 +575,7 @@
       ],
       "no": [
        {
-        "text": "\"Another day.\" He puts the bucket back in the shed.",
+        "text": "He has a look at it. \"Not like this one,\" he says. It goes back in the shed.",
         "arc": {
          "set": {
           "drill": 0
@@ -471,10 +586,39 @@
       ],
       "stopped": [
        {
-        "text": "\"Another day.\" He puts the bucket back in the shed.",
+        "text": "From the car you can see him doing the last few himself. He moves the bucket an inch. He moves it back.",
+        "effects": {
+         "energy": 3
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": -1
+         }
+        ],
         "arc": {
          "set": {
           "drill": 0
+         }
+        }
+       }
+      ],
+      "poor2": [
+       {
+        "text": "You're out there till they put the lights off. He moves the bucket for every single ball.",
+        "effects": {
+         "energy": -6
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 5,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "drill": 1
          }
         }
        }
@@ -494,11 +638,11 @@
      }
     ]
    },
-   "hint": "The coach wants to show you something"
+   "hint": "The coach is having a clear-out"
   },
   {
    "id": "cre-3-last",
-   "title": "The last session",
+   "title": "Pitch four",
    "stage": "3d",
    "after": {
     "beat": "cre-1-news",
@@ -510,9 +654,9 @@
    "n": 2,
    "event": {
     "id": "arc-cre-3-last",
-    "title": "The last session",
+    "title": "Pitch four",
     "category": "club",
-    "place": "training:corridor",
+    "place": "compound:pitch-4",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -520,26 +664,29 @@
     "speaker": "coach",
     "trigger": {
      "when": [
-      "arrive:training",
-      "home:evening"
+      "arrive:training"
      ]
     },
     "setup": [
-     "His last session. The under-twelves, pitch four, rain. {if arc.path=='squad'}Half the first team have turned up in tracksuits.{/if} He's in the same coat he's worn for thirty years."
+     "Ten o'clock, pitch four, rain. Twenty under-twelves and {coach.name}. His wife's in the car with the wipers going.",
+     "{if arc.path=='squad'}Half the first team have come. The kids only want to talk to the keeper.{/if}{if arc.path=='joke'}You can see it all from the car park.{/if}"
     ],
     "choices": [
      {
       "id": "back",
-      "label": "Stand at the back and clap at the end.",
+      "label": "Stand at the back.",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "He shakes every kid's hand. Then he comes over and shakes yours, and doesn't let go for a second.",
+        "text": "He shakes hands with every one of them. Then he gets to you. \"Are you stopping for the cones?\" he says. There are ninety cones.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "coach",
-          "bond": 4,
-          "respect": 2
+          "bond": 5,
+          "respect": 3
          }
         ],
         "arc": {
@@ -553,13 +700,14 @@
      },
      {
       "id": "drill",
-      "label": "Run his drill with the kids.",
+      "label": "\"Where's the bucket go?\"",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "You run his drill. You say his words. He stands behind the goal and doesn't say anything, and has to wipe his face, and says it's the rain.",
+        "text": "You run it. You put the bucket down, and he comes out from behind the goal, moves it an inch, and goes back. He's got his hood up. His wife's turned the wipers off.",
         "effects": {
-         "team": 2
+         "team": 2,
+         "energy": -8
         },
         "npc": [
          {
@@ -573,19 +721,20 @@
           "last": "drill"
          }
         },
-        "cutscene": "cs-drive-past"
+        "cutscene": "cs-park-walk"
        }
       ]
      },
      {
       "id": "speech",
-      "label": "Say a few words at the end.",
+      "label": "Get everybody round. Say something.",
       "tone": "brave",
       "outcomes": [
        {
-        "text": "You say he was the first coach who told you the truth. The kids clap because everyone's clapping. His wife, by the fence, doesn't clap. She's crying.",
+        "text": "You've got it written on the back of a parking ticket. You get as far as \"thirty years\" and a kid asks how much you earn. His wife wants to keep the ticket.",
         "effects": {
-         "team": 2
+         "team": 2,
+         "boss": -2
         },
         "npc": [
          {
@@ -599,17 +748,21 @@
           "last": "speech"
          }
         },
-        "cutscene": "cs-park-walk"
+        "cutscene": "cs-hand-over"
        }
       ]
      },
      {
       "id": "skip",
-      "label": "Go home. You've a game on Saturday.",
+      "label": "Go home. It's raining.",
       "tone": "cold",
       "outcomes": [
        {
-        "text": "His wife sends a photo of the kids round him at the end. There's a space at the back where you'd have stood.",
+        "if": "promise(p-last-session)",
+        "text": "About eleven there's a photo from his wife. He's carrying the cones in on his own. He's got them stacked up past his chin. No message.",
+        "effects": {
+         "energy": 8
+        },
         "npc": [
          {
           "slot": "coach",
@@ -625,10 +778,35 @@
           "strength": 3
          }
         ],
+        "arc": {
+         "set": {
+          "last": "skipped"
+         }
+        },
         "promiseBroken": [
          "p-last-session"
         ],
-        "snub": "coach",
+        "snub": "coach"
+       },
+       {
+        "text": "In the mirror he's picking the cones up on his own. He's got them stacked up past his chin.",
+        "effects": {
+         "energy": 8
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": -3,
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "wasnt-at-my-last-session",
+          "strength": 2
+         }
+        ],
         "arc": {
          "set": {
           "last": "skipped"
@@ -650,64 +828,53 @@
      }
     ]
    },
-   "hint": "The coach's last day"
+   "hint": "Ten o'clock"
   },
   {
    "id": "cre-4-stand",
-   "title": "In the stand",
-   "stage": "3d",
+   "title": "Top deck",
+   "stage": "phone",
    "after": {
     "beat": "cre-3-last",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     3,
+     6
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-cre-4-stand",
-    "title": "In the stand",
+    "title": "Top deck",
     "category": "club",
-    "place": "training:corridor",
+    "place": "home:sofa",
     "size": "medium",
     "rarity": "callback",
-    "template": "talk-scene",
+    "template": "text-thread",
     "screen": "card",
     "speaker": "coach",
     "trigger": {
      "when": [
-      "walkout",
-      "after-match"
+      "home:evening",
+      "arrive:training"
      ]
     },
     "setup": [
-     "A season on. {coach.short} is in the stand with his wife and a flask, in the same coat. He has a season ticket now, two rows behind the dugout, and he shouts the same things he used to shout on the training pitch.",
-     "{if mem(coach,'wasnt-at-my-last-session')}He sees you see him, and looks at the pitch.{/if}"
+     "A photo from {coach.name}. It's the top deck of a ship. He's got forty pensioners in two lines, in bibs. There's a bucket.",
+     "{if mem(coach,'wasnt-at-my-last-session')}\"she said to send you this\"{/if}{if !mem(coach,'wasnt-at-my-last-session')}\"its sixty metres, this deck\"{/if}"
     ],
     "choices": [
      {
-      "id": "wave",
-      "label": "Give him a wave.",
-      "tone": "kind",
+      "id": "move",
+      "label": "\"Move the bucket.\"",
+      "tone": "confident",
       "outcomes": [
        {
-        "if": "arc.drill>=1",
-        "text": "He shouts \"LOW\" at you. You score low. You point at him. His wife hits him with the programme.",
-        "effects": {
-         "fans": 2
-        },
-        "arc": {
-         "end": "his-drill"
-        },
-        "unlock": "drill-coachs-drill"
-       },
-       {
         "if": "arc.last=='speech'",
-        "text": "His wife waves back. She's brought a copy of your speech in her handbag, and she shows the people next to her.",
+        "text": "\"where\" Then there's another photo. He's moved it an inch.",
         "npc": [
          {
           "slot": "coach",
-          "bond": 8,
+          "bond": 6,
           "respect": 4
          }
         ],
@@ -724,36 +891,10 @@
         "book": "speech-on-her-fridge"
        },
        {
-        "text": "He waves back. He's wet. He looks happy.",
-        "npc": [
-         {
-          "slot": "coach",
-          "bond": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "coach",
-          "tag": "came-to-my-last-session",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "the-last-session"
-        }
-       }
-      ]
-     },
-     {
-      "id": "play",
-      "label": "Get on with the game.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.drill>=2",
-        "text": "In the warm-up you run his drill with the young lads. You hear him in the stand, saying the words with you.",
+        "if": "!arc.last=='skipped' && arc.drill>=1 || arc.last=='drill'",
+        "text": "\"where\" Then there's another photo. He's moved it an inch. On Thursday you do it with the young lads, and you have to go back out in the dark to move yours.",
         "effects": {
-         "fans": 2
+         "team": 1
         },
         "npc": [
          {
@@ -775,12 +916,55 @@
         "unlock": "drill-coachs-drill"
        },
        {
-        "if": "arc.last=='speech'",
-        "text": "His wife sends you a photo after: your speech, on her fridge, under a magnet shaped like a football.",
+        "if": "arc.last=='skipped'",
+        "text": "\"what do you know about buckets\" That's the last one you get.",
+        "effects": {
+         "team": -1
+        },
         "npc": [
          {
           "slot": "coach",
-          "bond": 8,
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "end": "not-there"
+        }
+       },
+       {
+        "text": "\"where\" Then there's another photo. He's moved it an inch. The pensioners haven't moved.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 5,
+          "respect": 1
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "came-to-my-last-session",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-last-session"
+        }
+       }
+      ]
+     },
+     {
+      "id": "back",
+      "label": "\"When are you back?\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.last=='speech'",
+        "text": "\"sunday\" Then, about an hour later, \"why are you short\"",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 6,
           "respect": 4
          }
         ],
@@ -797,16 +981,156 @@
         "book": "speech-on-her-fridge"
        },
        {
-        "text": "You hear him behind the dugout all game. It's like he never left.",
+        "if": "!arc.last=='skipped' && arc.drill>=1 || arc.last=='drill'",
+        "text": "\"sunday\" Then, \"why are you short\" You tell him the young lads are doing the bucket on Thursdays. \"who's moving it\"",
+        "effects": {
+         "team": 1
+        },
         "npc": [
          {
           "slot": "coach",
-          "bond": 4
+          "bond": 6,
+          "respect": 4
          }
         ],
-        "effects": {
-         "team": 2
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "gave-me-his-drill",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-drill"
         },
+        "unlock": "drill-coachs-drill"
+       },
+       {
+        "if": "arc.last=='skipped'",
+        "text": "\"sunday\" He doesn't ask why.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "end": "not-there"
+        }
+       },
+       {
+        "text": "\"sunday\" Then, about an hour later, \"why are you short\"",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 5,
+          "respect": 1
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "came-to-my-last-session",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-last-session"
+        }
+       }
+      ]
+     },
+     {
+      "id": "gaffer",
+      "label": "Show it to the gaffer.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.last=='speech'",
+        "text": "He looks at it for ages. \"They're too close together,\" he says. You send that. \"tell him its a boat\"",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "gave-the-speech-at-my-do",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-speech"
+        },
+        "book": "speech-on-her-fridge"
+       },
+       {
+        "if": "!arc.last=='skipped' && arc.drill>=1 || arc.last=='drill'",
+        "text": "He looks at it for ages. \"Is that the bucket thing?\" he says. \"Do that on Thursday with the kids.\" It's your afternoon off, Thursday.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "gave-me-his-drill",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-drill"
+        },
+        "unlock": "drill-coachs-drill"
+       },
+       {
+        "if": "arc.last=='skipped'",
+        "text": "He looks at it for ages. \"Did you go?\" he says. He gives you the phone back.",
+        "effects": {
+         "boss": -2
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": -1
+         },
+         {
+          "slot": "manager",
+          "respect": -2
+         }
+        ],
+        "arc": {
+         "end": "not-there"
+        }
+       },
+       {
+        "text": "He looks at it for ages. \"They're too close together,\" he says. You send that. \"tell him its a boat\"",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 5,
+          "respect": 1
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "came-to-my-last-session",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "the-last-session"
         }
@@ -826,7 +1150,7 @@
      }
     ]
    },
-   "hint": "A season on, a face in the stand"
+   "hint": "A photo from a boat"
   }
  ]
 }
