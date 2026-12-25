@@ -94,15 +94,17 @@ export interface Ride { by: P3; at: P3; look?: P3; hold?: number; fov?: number }
 /** The next kick of a longer level. The camera flies there with the ball; a miss starts again from here. */
 export interface NextLeg extends Leg {
   /** Toys only this kick has, or that stand differently now (same id = instead of the old one). */
-  toys?: Toy[];
+  toys?: Toy[]; mood?: Mood;
   /** How long the camera takes to get here, and places it passes on the way. */
   secs?: number; via?: P3[];
 }
 
 /** What it is like out there. A world reads what it understands. All 0..1. */
-export interface Mood { rain?: number; night?: number; wind?: number }
+export interface Mood { rain?: number; night?: number; wind?: number; /** street lamps, if they do not simply follow the night */ lamps?: number }
 
 export interface Level extends Leg {
+  /** Still being built: not in the game yet (see worlds.ts). */
+  held?: boolean;
   id: string;
   name: string;
   /** Which world it is played in (lib/toss/sets/). */

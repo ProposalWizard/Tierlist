@@ -3,6 +3,7 @@ import type * as T from "three";
 import type { ReactNode } from "react";
 import type { Level, SetId } from "../../../lib/toss/types";
 import type { Look, Pics, Uniforms } from "../scene/materials";
+import type { Voice } from "../sound";
 import type { Moment, Shot, Stage, Tier } from "../scene/stage";
 import type { Kit, Painters } from "../scene/toys";
 
@@ -53,4 +54,6 @@ export interface WorldArt {
   map: { level: Level; shot(t: number, calm: boolean): Shot; stops: [number, number][] };
   /** The sound of being there: a file in sound/, the seconds it loops between, how loud. */
   bed: { file: string; loop: [number, number]; gain: number };
+  /** Its own knocks, answers and loops (see sound.ts). */
+  voice?: Voice;
 }

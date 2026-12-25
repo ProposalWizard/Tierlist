@@ -3,9 +3,9 @@ import type { SetId } from "../../../lib/toss/types";
 import type { WorldArt } from "./art";
 import { GARDEN_ART } from "./garden";
 import { PLAYGROUND_ART } from "./playground";
+import { STREET_ART } from "./street";
 
 export const ART: { [K in SetId]?: WorldArt } = {
-  garden: GARDEN_ART,
-  playground: PLAYGROUND_ART,
+  garden: GARDEN_ART, street: STREET_ART, playground: PLAYGROUND_ART,
 };
 export type { WorldArt };

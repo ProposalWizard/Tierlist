@@ -17,6 +17,8 @@ const ON: Record<string, [string, number, number]> = {
 };
 
 export interface Bed { file: string; loop: [number, number]; gain: number }
+/** A world's own sounds, in sound/<folder>/. `sets`: name → how many versions. `on`: surface → set, loudness, height. `does`: "toy.what" or "what" → name, loudness, height. `loops`: files that run under the rest (their name → loudness). */
+export interface Voice { folder: string; sets?: Record<string, number>; ones?: string[]; on?: Record<string, [string, number, number]>; does?: Record<string, [string, number, number?]>; loops?: Record<string, { loop: [number, number]; gain: number }> }
 
 export class Sound {
   private c: AudioContext | null = null; private out: GainNode | null = null; private bufs = new Map<string, { b: AudioBuffer; from: number }>(); private raw = new Map<string, Promise<ArrayBuffer | null>>(); private last = new Map<string, number>(); private birds: { s: AudioBufferSourceNode; g: GainNode } | null = null; private wantBirds = false;
@@ -28,21 +30,36 @@ export class Sound {
     if (this.c) { if (this.c.state === "suspended") void this.c.resume(); return; }
     const A = globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext; if (!A) return;
     const c = (this.c = new A({ latencyHint: "interactive" })); this.out = c.createGain(); this.out.gain.value = this.muted ? 0 : 1; const squash = c.createDynamicsCompressor(); squash.threshold.value = -10; squash.ratio.value = 5; squash.attack.value = 0.002; squash.release.value = 0.12; this.out.connect(squash).connect(c.destination);
-    this.raw.forEach((p, n) => void p.then((a) => a && c.decodeAudioData(a.slice(0))).then((b) => { if (b) this.bufs.set(n, { b, from: start(b) }); }).catch(() => undefined));
+    this.raw.forEach((_, n) => this.ready(n));
     if (this.wantBirds) this.evening(true);
+  }
+  private ready(n: string) { const c = this.c; if (c) void this.raw.get(n)?.then((a) => a && c.decodeAudioData(a.slice(0))).then((b) => { if (b) this.bufs.set(n, { b, from: start(b) }); }).catch(() => undefined); }
+  private voice: Voice | null = null;
+  /** The sounds of the world you are in now; the last world's are let go. */
+  world(v: Voice | null) {
+    if (this.voice === v) return; const names = (x: Voice) => [...Object.entries(x.sets ?? {}).flatMap(([n, k]) => Array.from({ length: k }, (_, i) => n + (i + 1))), ...(x.ones ?? []), ...Object.keys(x.loops ?? {})]; this.loops.forEach((l) => l.g.gain.setTargetAtTime(0, this.c!.currentTime, 0.2)); this.loops.forEach((l) => l.s.stop(this.c!.currentTime + 1)); this.loops.clear();
+    if (this.voice) for (const n of names(this.voice)) { this.raw.delete(`w:${n}`); this.bufs.delete(`w:${n}`); } this.voice = v; if (v) for (const n of names(v)) { this.raw.set(`w:${n}`, fetch(asset(`${OWN}${v.folder}/${n}.mp3`)).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null)); this.ready(`w:${n}`); }
+  }
+  /** Something answered the ball: an alarm, a gate, a lamp. */
+  does(toy: string, what: string, pan: number) { const d = this.voice?.does, x = d?.[`${toy}.${what}`] ?? d?.[what]; if (x) this.play(x[0], x[1], x[2] ?? 1, pan); }
+  private loops = new Map<string, { s: AudioBufferSourceNode; g: GainNode; p: StereoPannerNode | null }>();
+  /** How loud one of the world's loops is just now (rain, a bus going by). Call as often as you like. */
+  under(n: string, k: number, pan = 0) {
+    const c = this.c, L = this.voice?.loops?.[n]; if (!c || !this.out || !L) return; let l = this.loops.get(n); if (!l) { const b = this.bufs.get(`w:${n}`)?.b; if (k < 0.01 || !b) return; const s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner ? c.createStereoPanner() : null; s.buffer = b; s.loop = true; s.loopStart = L.loop[0]; s.loopEnd = L.loop[1]; g.gain.value = 0; s.connect(g); if (p) g.connect(p).connect(this.out); else g.connect(this.out); s.start(0, L.loop[0]); this.loops.set(n, (l = { s, g, p })); }
+    l.g.gain.setTargetAtTime(k * L.gain, c.currentTime, 0.12); l.p?.pan.setTargetAtTime(Math.max(-0.8, Math.min(0.8, pan)), c.currentTime, 0.1);
   }
   mute(m: boolean) { this.muted = m; if (this.c && this.out) this.out.gain.setTargetAtTime(m ? 0 : 1, this.c.currentTime, 0.02); }
   hush(h: boolean) { if (!this.c) return; void (h ? this.c.suspend() : this.c.resume()); }
 
   play(name: string, gain = 1, rate = 1, pan = 0, delay = 0) {
-    const c = this.c; if (!c || !this.out || this.muted || gain < 0.01) return; let n = name; const k = SETS[name];
-    if (k) { let i = 1 + Math.floor(Math.random() * k); if (i === this.last.get(name)) i = (i % k) + 1; this.last.set(name, i); n = name + i; }
+    const c = this.c; if (!c || !this.out || this.muted || gain < 0.01) return; const own = this.voice?.sets?.[name] ?? (this.voice?.ones?.includes(name) ? 0 : -1); let n = own === 0 ? `w:${name}` : name; const k = own > 0 ? own : own === 0 ? 0 : SETS[name];
+    if (k) { let i = 1 + Math.floor(Math.random() * k); if (i === this.last.get(name)) i = (i % k) + 1; this.last.set(name, i); n = (own > 0 ? "w:" : "") + name + i; }
     const x = this.bufs.get(n); if (!x) return; const s = c.createBufferSource(); s.buffer = x.b; s.playbackRate.value = rate; const g = c.createGain(); g.gain.value = gain; s.connect(g);
     if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = Math.max(-0.8, Math.min(0.8, pan)); g.connect(p).connect(this.out); } else g.connect(this.out); s.start(c.currentTime + delay, x.from);
   }
   /** The ball met a surface. `slow`: in slow motion everything drops a little. */
   knock(surf: string, part: string, speed: number, pan: number, slow = 1) {
-    let [n, g, r] = ON[surf] ?? ON.wood; if (part === "rim" && surf === "wood") { n = "rim"; g = 0.9; r = 1; } if (part === "lid") { r = 0.86; g = 1; } if (part === "bowl") { n = "bowl"; g = 0.8; } if (part === "suds") { n = "bowl"; g = 0.9; r = 1.1; }
+    let [n, g, r] = this.voice?.on?.[surf] ?? ON[surf] ?? ON.wood; if (part === "rim" && surf === "wood") { n = "rim"; g = 0.9; r = 1; } if (part === "lid") { r = 0.86; g = 1; } if (part === "bowl") { n = "bowl"; g = 0.8; } if (part === "suds") { n = "bowl"; g = 0.9; r = 1.1; }
     this.play(n, g * Math.min(1, Math.max(0.05, (speed / 7.5) ** 0.85)), r * (0.96 + Math.random() * 0.08) * (1 - (1 - slow) * 0.16), pan);
   }
   star(i: number) { this.play(`star${i + 1}`, 0.6); }

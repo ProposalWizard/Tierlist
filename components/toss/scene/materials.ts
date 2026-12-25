@@ -5,10 +5,22 @@ import { FILM, LIGHT, OUT } from "./glsl";
 export type Uniforms = Record<string, T.IUniform>;
 export type Pics = Record<string, T.Texture>;
 
-const VERT = /* glsl */ `
+export const VERT = /* glsl */ `
 attribute vec4 color; attribute vec4 color_1;
 varying vec3 vP, vN; varying vec2 vUv; centroid varying vec3 vSoft, vTint; centroid varying vec2 vSunPaint;
+#ifdef LAMPS
+attribute vec4 color_2; centroid varying vec3 vLamp;
+#endif
+#ifdef DROPS
+varying vec3 vO, vOn;
+#endif
 void main() {
+  #ifdef DROPS
+    vO = position; vOn = normal;
+  #endif
+  #ifdef LAMPS
+    vLamp = color_2.rgb * color_2.rgb * 6.;
+  #endif
   vUv = uv * 16.; vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vN = normalize(mat3(modelMatrix) * normal);
   #ifdef STILL
     vSoft = color.rgb * color.rgb * 6.;
@@ -19,7 +31,7 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 
-const BUMP = /* glsl */ `
+export const BUMP = /* glsl */ `
 vec3 bump(vec3 n, vec3 p, vec2 uv, vec2 b) {
   vec3 q0 = dFdx(p), q1 = dFdy(p); vec2 s0 = dFdx(uv), s1 = dFdy(uv); vec3 a = cross(q1, n), c = cross(n, q0); vec3 t = a * s0.x + c * s1.x, k = a * s0.y + c * s1.y; float m = max(dot(t, t), dot(k, k)); if (m < 1e-14) return n; m = inversesqrt(m);
   return normalize(t * b.x * m + k * b.y * m + n);
@@ -27,7 +39,13 @@ vec3 bump(vec3 n, vec3 p, vec2 uv, vec2 b) {
 
 const SURF = /* glsl */ `
 varying vec3 vP, vN; varying vec2 vUv; centroid varying vec3 vSoft, vTint; centroid varying vec2 vSunPaint; // centroid: edge pixels must not read past the edge
-uniform sampler2D tD, tNR; uniform float uLuma, uBump, uRough, uShine;
+#ifdef LAMPS
+centroid varying vec3 vLamp;
+#endif
+#ifdef DROPS
+varying vec3 vO, vOn;
+#endif
+uniform sampler2D tD, tNR; uniform float uLuma, uBump, uRough, uShine, uRich;
 ${BUMP}
 void main() {
   vec3 n = normalize(vN), v = normalize(uEye - vP), alb = vTint; float rough = uRough, alpha = 1.;
@@ -37,7 +55,7 @@ void main() {
       // painted wood: the colour is the paint, the grain only shows through it
       alb = mix(pic * vTint, vTint * mix(1., luma(pic) / uLuma, .6), vSunPaint.y);
     #else
-      alb = pic * vTint;
+      alb = pic * vTint; alb = mix(vec3(luma(alb)), alb, uRich);
     #endif
   #endif
   #ifdef BUMPS
@@ -46,8 +64,17 @@ void main() {
       rough = mix(rough, rough * .72, vSunPaint.y);
     #endif
   #endif
+  #ifdef DROPS
+    // rain standing on paint: round beads of two sizes, each a small lens
+    vec3 on_ = abs(vOn); vec2 dq = on_.y > .6 ? vO.xz : on_.x > on_.z ? vO.zy : vO.xy, tilt = vec2(0.); float bead = 0.;
+    for (int i = 0; i < 2; i++) { vec2 q = dq * (i == 0 ? 62. : 135.) + float(i) * 3.7, c = floor(q); float h = fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453), j = fract(h * 57.31), r = .13 + .24 * fract(h * 13.7); vec2 o = q - c - .5 - (vec2(j, fract(h * 91.3)) - .5) * .26; float k = smoothstep(r, r * .72, length(o)) * step(.52, h) * (1. - smoothstep(.25, .8, fwidth(q.x) + fwidth(q.y))); tilt += o / r * k; bead = max(bead, k); }
+    n = bump(n, vP, dq, tilt * .6); rough = mix(rough, .06, bead); alb *= 1. - .22 * bead;
+  #endif
   #ifdef STILL
     vec3 soft = max(vSoft, vec3(.055, .05, .045)); float sun = clamp(vSunPaint.x, 0., 1.); // cracks are dark, never black
+    #ifdef LAMPS
+      soft = soft * skyT() + vLamp * lampOn(vP) + spill(vP, vN);
+    #endif
     #ifdef SHEET
       float edge = 1.;
       #ifdef HOUSE
@@ -62,7 +89,7 @@ void main() {
     sun *= toySun(vP, vN);
     float ff = vP.y < .12 ? feet(vP.xz) : 1.; soft *= ff; shine *= ff;
   #else
-    float h_ = here(vP); float o_ = max(vSoft.r, .14); vec3 soft = allRound(n) * o_ * h_; float shine = o_ * h_; float sun = sunAt(vP) * toySun(vP, vN);
+    float h_ = here(vP); float o_ = max(vSoft.r, .14); vec3 soft = allRound(n) * o_ * h_ + lampAt(vP, n) * o_; float shine = o_ * h_; float sun = sunAt(vP) * toySun(vP, vN);
   #endif
   sun *= dapple(vP);
   #ifndef BALL
@@ -82,13 +109,13 @@ void main() {
   ${OUT}
 }`;
 
-export interface Look { pic?: string; bumps?: string; luma?: number; bump?: number; rough?: number; shine?: number; def?: string[]; two?: boolean }
+export interface Look { pic?: string; bumps?: string; luma?: number; bump?: number; rough?: number; shine?: number; /** strength of its colour, 1 = as painted */ rich?: number; def?: string[]; two?: boolean }
 
 /** One surface. `still`: part of the garden (its light is baked), else a toy. */
 export function surface(u: Uniforms, pics: Pics, still: boolean, k: Look): T.ShaderMaterial {
   const defines: Record<string, string> = {}; if (still) defines.STILL = ""; if (k.pic) defines.PIC = ""; if (k.bumps) defines.BUMPS = ""; for (const d of k.def ?? []) defines[d] = "";
   const m = new T.ShaderMaterial({ defines, vertexShader: VERT, fragmentShader: `${LIGHT}${FILM}${SURF}`, side: k.two ? T.DoubleSide : T.FrontSide,
-    uniforms: { ...u, tD: { value: k.pic ? pics[k.pic] : null }, tNR: { value: k.bumps ? pics[k.bumps] : null }, uLuma: { value: k.luma ?? 0.2 }, uBump: { value: k.bump ?? 1 }, uRough: { value: k.rough ?? 0.6 }, uShine: { value: k.shine ?? 1 } } });
+    uniforms: { ...u, tD: { value: k.pic ? pics[k.pic] : null }, tNR: { value: k.bumps ? pics[k.bumps] : null }, uLuma: { value: k.luma ?? 0.2 }, uBump: { value: k.bump ?? 1 }, uRough: { value: k.rough ?? 0.6 }, uShine: { value: k.shine ?? 1 }, uRich: { value: k.rich ?? 1 } } });
   m.toneMapped = false; return m;
 }
 

@@ -50,7 +50,7 @@ const todo = LEVELS.map((_, i) => i).filter((i) => !only.length || only.includes
 if (!only.length) { await time(0.6); await shot("title"); await click("Play"); }
 for (const i of todo) {
   const l = LEVELS[i], got = [false, false, false]; if (only.length) { await page.goto(`${url}?gov=0${real ? "" : "&film"}&level=${i + 1}`); await page.waitForSelector('.mw-over[data-at="play"]', { timeout: 120000 }); }
-  let d = await at(); spin = "0,0"; if (d.at !== "play" || Number(d.level) !== i + 1) { lost.push(`${l.id}: did not open (${JSON.stringify(d)})`); break; }
+  await page.waitForSelector('.mw-over[data-at="play"]', { timeout: 120000 }).catch(() => undefined); let d = await at(); spin = "0,0"; if (d.at !== "play" || Number(d.level) !== i + 1) { lost.push(`${l.id}: did not open (${JSON.stringify(d)})`); break; }
   const pic = `${String(i + 1).padStart(2, "0")}_${l.name.toLowerCase().replace(/[^a-z]+/g, "-")}`; let fresh = true;
   for (let s = 0; s < (real ? 1 : 3); s++) {
     if (got[s]) continue; const w = wins[l.id]?.[s]; if (!w) { lost.push(`${l.id} star ${s + 1}: no kick known`); continue; }

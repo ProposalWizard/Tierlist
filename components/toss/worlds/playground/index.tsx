@@ -3,6 +3,7 @@ import * as T from "three";
 import L from "../../../../lib/toss/sets/playground.light.json";
 import G from "../../../../lib/toss/sets/playground.json";
 import type { WorldArt } from "../art";
+import { STEADY } from "../../scene/glsl";
 import { Grass } from "./grass";
 import { PLAYGROUND_GLSL, Sunlight } from "./light";
 import { MAP, mapShot } from "./shots";
@@ -17,7 +18,7 @@ const dot = (x: number, y: number, r = 2.6) => <circle cx={x} cy={y} r={r} fill=
 export const PLAYGROUND_ART: WorldArt = {
   id: "playground",
   files: { set: "playground/set.glb", shapes: ["toys.glb", "playground/toys.glb"], ground: "playground/ground.webp", pano: "playground/pano.webp", sky: "playground/sky.webp", pics: { ...Object.fromEntries(OWN.map((n) => [n, "playground"])), ball_d: "tex", ball_nr: "tex" } },
-  light: L as unknown as WorldArt["light"], glsl: PLAYGROUND_GLSL, haze: [0.86, 0.90, 1.0], sharp: /tarmac|pbrick|wood|paint|parquet/,
+  light: L as unknown as WorldArt["light"], glsl: STEADY + PLAYGROUND_GLSL, haze: [0.86, 0.90, 1.0], sharp: /tarmac|pbrick|wood|paint|parquet/,
   still(kind, zone, u, pics) {
     if (kind === "glass") return ["glass", () => pane(u)]; if (kind === "glow") return ["glow", () => lamp(u)];
     const k = STILLS[kind] ?? STILLS.plain, inside = zone === "i" || zone === "h"; return [`${kind}${inside && k.frosty ? " in" : ""}`, () => stuff(u, pics, true, inside ? { ...k, frosty: 0, def: kind === "wood" ? ["CALM"] : k.def } : k)];
@@ -48,5 +49,9 @@ export const PLAYGROUND_ART: WorldArt = {
     desks: <><path d="M2.500 12h8v8M13.500 12h8v8M4.500 12v8M15.500 12v8" /><path d="M3 7c3-3 5-3 7 1 2-4 4-4 6.500-1" />{dot(19, 7.500, 2)}</>,
   },
   map: { level: MAP, shot: mapShot, stops: [[0.2, 0.9], [0.5, 0.925], [0.8, 0.875], [0.79, 0.765], [0.5, 0.79], [0.21, 0.755], [0.22, 0.645], [0.5, 0.665], [0.78, 0.635], [0.75, 0.525], [0.5, 0.545], [0.26, 0.51]] },
-  bed: { file: "frost", loop: [0.04, 24.04], gain: 0.4 },
+  bed: { file: "playground/frost", loop: [0.04, 24.04], gain: 0.4 },
+  voice: {
+    folder: "playground", ones: ["schoolbell", "seesaw", "crack", "roundabout", "flutter", "lights"],
+    does: { "seesaw.sat": ["seesaw", 0.5, 0.92], "seesaw.crack": ["crack", 0.8], "seesaw.throw": ["seesaw", 0.85, 1.06], ride: ["roundabout", 0.75], ring: ["schoolbell", 0.75], open: ["seesaw", 0.4, 0.8], on: ["lights", 0.7], scatter: ["flutter", 0.8], free: ["crack", 0.3, 0.8] },
+  },
 };

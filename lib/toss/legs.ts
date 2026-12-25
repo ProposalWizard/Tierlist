@@ -18,7 +18,7 @@ export function leg(l: Level, k: number): Level {
     for (let i = 0; i < legsOf(l); i++) {
       const n = i ? l.then[i - 1] : l;
       if (i && l.then[i - 1].toys) { const own = l.then[i - 1].toys!, ids = new Set(own.map((t: Toy) => t.id)); toys = [...toys.filter((t) => !ids.has(t.id)), ...own]; }
-      all.push({ ...l, id: i ? `${l.id}.${i + 1}` : l.id, then: undefined, leaves: undefined, cam: n.cam, ball: n.ball, on: n.on, reach: n.reach, loft: n.loft, ride: n.ride, target: n.target, toys, stars: l.stars.map((s) => (legOfStar(l, s) === i ? s : { ...s, need: [] })) as Level["stars"] });
+      all.push({ ...l, id: i ? `${l.id}.${i + 1}` : l.id, then: undefined, leaves: undefined, cam: n.cam, ball: n.ball, on: n.on, reach: n.reach, loft: n.loft, ride: n.ride, target: n.target, toys, mood: n.mood ?? l.mood, stars: l.stars.map((s) => (legOfStar(l, s) === i ? s : { ...s, need: [] })) as Level["stars"] });
     }
     made.set(l, all);
   }

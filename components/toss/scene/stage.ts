@@ -6,7 +6,7 @@ import * as T from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { withMeshopt } from "../../../lib/star/three3d/meshopt";
 import { BALL_R, type Sim } from "../../../lib/toss/sim";
-import type { Level } from "../../../lib/toss/types";
+import type { Level, Toy } from "../../../lib/toss/types";
 import type { Extra, WorldArt } from "../worlds/art";
 import { asset } from "../asset";
 import { BLOCKS, useLight } from "./glsl";
@@ -38,10 +38,10 @@ export async function picture(url: string, o: { srgb?: boolean; one?: boolean; w
 }
 
 export class Stage {
-  readonly gl: T.WebGLRenderer; readonly scene = new T.Scene(); readonly cam = new T.PerspectiveCamera(60, 0.46, 0.06, 60); readonly u: Uniforms; readonly post = new Post();
+  readonly gl: T.WebGLRenderer; readonly scene = new T.Scene(); readonly cam = new T.PerspectiveCamera(60, 0.46, 0.06, 170); readonly u: Uniforms; readonly post = new Post();
   /** The world that is up now, and its own moving parts (the garden's grass). */
   art: WorldArt | null = null; extra: Extra | null = null; ball!: T.Group; views: View[] = []; private kit!: Kit; private still: { m: T.Mesh; box: T.Box3 }[] = []; private mats: T.ShaderMaterial[] = []; private pics: T.Texture[] = []; private toys = new T.Group(); private level: Level | null = null;
-  private sunCam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 30); private map: T.WebGLRenderTarget; private flat = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide }); private lastPose = ""; tier: Tier = 0; private w = 0; private h = 0; private dpr = 1; private made = new Map<string, View>();
+  private sunCam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 30); private map: T.WebGLRenderTarget; private flat = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide }); private lastPose = ""; tier: Tier = 0; private w = 0; private h = 0; private dpr = 1; private made = new Map<string, View>(); private fixed = new Map<string, Toy>();
   readonly sunDir = new T.Vector3(0, 1, 0);
 
   constructor(canvas: HTMLCanvasElement) {
@@ -81,7 +81,7 @@ export class Stage {
   private shapes: T.BufferGeometry[] = [];
   /** Take the world down and give its memory back. */
   leave() {
-    for (const v of this.views) this.toys.remove(v.group); this.made.forEach((v) => v.dispose()); this.views = []; this.made.clear(); this.extra?.dispose(); this.extra = null; this.level = null;
+    for (const v of this.views) this.toys.remove(v.group); this.made.forEach((v) => v.dispose()); this.views = []; this.made.clear(); this.fixed.clear(); this.extra?.dispose(); this.extra = null; this.level = null;
     this.scene.traverse((o) => (o as T.Mesh).geometry?.dispose()); for (const g of this.shapes) g.dispose(); this.scene.clear(); for (const m of this.mats) m.dispose(); for (const t of this.pics) { (t.image as ImageBitmap | null)?.close?.(); t.dispose(); } this.mats = []; this.pics = []; this.still = []; this.shapes = []; this.lastPose = ""; this.art = null;
   }
 
@@ -93,7 +93,8 @@ export class Stage {
   /** Put a level's toys out. A toy that was already out stays as it is. */
   setLevel(level: Level, sim: Sim) {
     const old = this.made, now = new Map<string, View>(); this.level = level;
-    this.views = level.toys.map((t) => { const was = old.get(t.id) as (View & { toy?: unknown }) | undefined; if (was && was.toy === t) { now.set(t.id, was); return was; } const v = viewOf(this.kit, t, sim.toy(t.id)!, this.art!.views) as View & { toy?: unknown }; v.toy = t; now.set(t.id, v); this.toys.add(v.group); return v; });
+    const own = this.art!.views ?? {}, fixed = sim.toys.filter((b) => !level.toys.some((t) => t.id === b.id) && own[b.kind as Toy["kind"]]).map((b) => { let t = this.fixed.get(b.id); if (!t) this.fixed.set(b.id, (t = { kind: b.kind, id: b.id } as Toy)); return t; }); // set pieces with a life of their own
+    this.views = [...level.toys, ...fixed].map((t) => { const was = old.get(t.id) as (View & { toy?: unknown }) | undefined; if (was && was.toy === t) { now.set(t.id, was); return was; } const v = viewOf(this.kit, t, sim.toy(t.id)!, this.art!.views) as View & { toy?: unknown }; v.toy = t; now.set(t.id, v); this.toys.add(v.group); return v; });
     old.forEach((v, id) => { if (now.get(id) !== v) { this.toys.remove(v.group); v.dispose(); } }); this.made = now;
     const B = this.u.uBlock.value as T.Vector4[], feet = this.views.flatMap((v) => (v.foot ? [v.foot] : [])); B.forEach((b, i) => b.set(...(feet[i] ?? [0, 0, 0, 0]))); this.fitSun(); this.lastPose = "none yet";
     this.extra?.level?.(level, this.views.flatMap((v) => (v.stand ? [v.stand] : []))); this.extra?.see?.(this.cam, true);
@@ -117,6 +118,8 @@ export class Stage {
 
   /** Point the camera. A very thin phone gets a slightly taller view so the sides still fit. */
   look(s: Shot): number { const { cam, u } = this, tall = Math.tan((s.fov * Math.PI) / 360) * Math.max(1, 0.45 / cam.aspect); cam.fov = (Math.atan(tall) * 360) / Math.PI; cam.position.copy(s.at); cam.up.set(0, 1, 0); cam.lookAt(s.look); if (s.roll) cam.rotateZ(s.roll); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); (u.uEye.value as T.Vector3).copy(s.at); return tall; }
+  /** Half the world is behind you: do not draw it. */
+  cull(cam: T.Camera) { SEEN.setFromProjectionMatrix(SM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); for (const s of this.still) s.m.visible = SEEN.intersectsBox(s.box); }
   /** Draw one moment. */
   draw(m: Moment, to: T.WebGLRenderTarget | null = null) {
     const { cam, u, gl } = this, s = m.shot, tall = this.look(s);
@@ -127,7 +130,7 @@ export class Stage {
     } else this.ball.matrixAutoUpdate = true;
     (u.uBall.value as T.Vector4).set(b.p.x, b.p.y, b.p.z, this.ball.visible ? BALL_R : 0);
     this.views.forEach((v, i) => m.poses[i] && v.show(m.poses[i], m.air)); this.moveFeet(m); this.extra?.see?.(cam); this.extra?.frame?.(m);
-    SEEN.setFromProjectionMatrix(SM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); for (const s of this.still) s.m.visible = SEEN.intersectsBox(s.box); // half the world is behind you: do not draw it
+    this.cull(cam);
     gl.info.reset();
     if (u.uShadowOn.value) { const key = m.poses.map((p) => p.length < 40 ? p.map((x) => x.toFixed(3)).join() : t.toFixed(3)).join("|"); if (key !== this.lastPose) { this.lastPose = key; const hid = this.ball.visible; this.ball.visible = false; this.scene.overrideMaterial = this.flat; gl.setRenderTarget(this.map); gl.clear(); gl.render(this.scene, this.sunCam); this.scene.overrideMaterial = null; this.ball.visible = hid; } }
     if (this.tier === 3) { gl.setRenderTarget(to); gl.clear(); gl.render(this.scene, cam); }

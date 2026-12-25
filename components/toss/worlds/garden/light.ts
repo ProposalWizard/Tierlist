@@ -1,9 +1,9 @@
 /** Where the evening sun gets to in the garden (read off the baked sheet), the leaves in front of it, and the soft light on the lawn. */
 import L from "../../../../lib/toss/sets/garden.light.json";
-import { f } from "../../scene/glsl";
+import { f, STEADY } from "../../scene/glsl";
 
 const S = L.sheet, R = L.rects;
-export const GARDEN_GLSL = /* glsl */ `
+export const GARDEN_GLSL = STEADY + /* glsl */ `
 // ---- how much of the sun gets to a place: follow the ray to the first big surface and read the sheet
 float sunAt(vec3 p) {
   vec3 d = -uSunDir; float tg = p.y / uSunDir.y, tf = d.x > 0. ? (${f(4.13)} - p.x) / d.x : 1e3, th = (${f(6.48)} - p.z) / d.z;

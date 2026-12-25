@@ -157,7 +157,7 @@ export class Sim {
     if (near) for (const c of near) if (touch(c, b.p, BALL_R)) this.meet(hit.d, hit.nx, hit.ny, hit.nz, hit.cx, hit.cy, hit.cz, c.toy, c.part, c.surf, c);
     for (const t of this.toys) { if (t.asleep) continue; for (const c of t.parts) if (touch(c, b.p, BALL_R)) this.meet(hit.d, hit.nx, hit.ny, hit.nz, hit.cx, hit.cy, hit.cz, c.toy, t.partOf ? t.partOf(c.part, b.p) : c.part, c.surf, c); }
     for (const t of this.toys) t.cross?.(this.prev, b.p, this);
-    if (this.phase === "in") this.stay();
+    if (this.phase === "in" && this.target!.keeps) this.stay();
   }
 
   /** In is in: what is inside takes the bounce out of the ball, so it never hops back out past the stars it has won. */

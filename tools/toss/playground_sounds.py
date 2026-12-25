@@ -1,10 +1,11 @@
-"""The School Playground's own sounds, from sums like the rest (it borrows the tools at the top of sounds.py).
+"""The School Playground's own sounds, from sums like the rest (it borrows the tools in sound_kit.py).
 
    python tools/toss/playground_sounds.py OUT       writes OUT/frost.mp3 (the morning, going round for ever) and the toys' sounds
 """
-import os
-HERE = os.path.dirname(os.path.abspath(__file__)); SRC = open(f"{HERE}/sounds.py").read()
-exec(SRC.split("# a football is a hollow thing")[0]) # ring, band, hiss, thump, mix, garden, save
+import os, sys, subprocess
+import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); SRC = open(f"{HERE}/sounds.py").read()
+from sound_kit import *
 
 # the hand bell over the doors: a clapper that hits it five times as it swings
 strike = lambda g: mix((ring(2.0, [(1046, 1, 1.5), (2110, .7, 1.0), (3180, .45, .6), (4390, .3, .35), (524, .35, 1.7), (5870, .12, .2)]), g, 0), (hiss(.01, 2500, 9000, .004), .4 * g, 0))
