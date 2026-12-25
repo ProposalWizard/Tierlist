@@ -14,7 +14,7 @@ const FEW = 3;
 export function Found({ s: { g, r }, onOpen, onPlan }: { s: Seen; onOpen: (f: Finding) => void; /** Not given to people who can only look. */ onPlan?: (i: Idea) => void }) {
   const [all, setAll] = useState(false), some = <X,>(xs: X[]) => (all ? xs : xs.slice(0, FEW)), more = Math.max(r.keep.length, r.rethink.length, r.ideas.length) > FEW;
   const line = (f: Finding) => <li key={`${f.dim}/${f.key}/${f.with?.key ?? ""}`}><button type="button" className={css.find} onClick={() => onOpen(f)}><span><b>{says(g, f)}</b><strong>{timesShort(f.times)}</strong></span><small><span>{beat(f)}</span><TrustMark of={f.trust} /></small></button></li>;
-  const where = (i: Idea) => i.from && `${timesShort(i.from.times)} in ${listOf([...new Set(r.ever.filter((x) => i.from!.rows.includes(x.id)).map((x) => ({ short: "Shorts", long: "long videos", static: "statics" })[x.kind]))])}`;
+  const where = (i: Idea) => { const ids = new Set(i.from!.rows); return `${timesShort(i.from!.times)} in ${listOf([...new Set(r.rows.filter((x) => ids.has(x.id)).map((x) => ({ short: "Shorts", long: "long videos", static: "statics" })[x.kind]))])}`; };
   return (
     <section className={css.panel} aria-label="What to keep doing, what to rethink and what was never tried">
       <div><h2>Keep doing</h2>{r.keep.length ? <ul>{some(r.keep).map(line)}</ul> : <p>Nothing stands out yet.</p>}</div>
