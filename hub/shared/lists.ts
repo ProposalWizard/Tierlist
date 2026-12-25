@@ -68,10 +68,10 @@ export const ROLE_NAMES: Record<Role, string> = { owner: "Runs it", member: "Wor
 
 /** Things that happen, for the activity log, the phone and later Slack. */
 export const EVENTS: Record<string, string> = {
-  video_made: "New video on the plan", stage: "Stage changed", working: "Someone is working on a video", version_added: "New version uploaded", version_approved: "Version approved",
+  video_made: "New video on the plan", stage: "Stage changed", changed: "Title, date or person changed", working: "Someone is working on a video", version_added: "New version uploaded", version_approved: "Version approved",
   version_unapproved: "Approval taken back", script_saved: "Script changed", note_added: "New note on a video", notes_done: "Notes ticked off",
   swipe_saved: "Saved to the swipe file", swipe_read: "Example written up", post_draft: "Post waiting for a yes", post_approved: "Post approved",
-  post_moved: "Post moved", post_cancelled: "Post cancelled", post_back: "Post needs a new yes", post_out: "Post is out", post_failed: "Post failed",
+  post_moved: "Post moved", post_cancelled: "Post cancelled", post_back: "Post needs a new yes", post_out: "Post is out", post_failed: "Post failed", post_unsure: "Not sure if a post went out",
   post_missed: "Post missed its time", hand_due: "Post by hand now", hand_done: "Posted by hand", nothing_today: "Nothing going out today",
   hit: "Post doing far better than normal", account_lost: "Account needs reconnecting", account_added: "Account added", partner_added: "New partner idea",
   read_written: "Results written up", ask: "Waiting for Claude", ask_done: "Claude finished a job", person_joined: "Someone joined",

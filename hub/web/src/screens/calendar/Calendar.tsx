@@ -82,7 +82,7 @@ export default function Calendar() {
       </>}</Answer>
       {win?.is === "day" && <DayWindow day={win.day} items={by.get(win.day) ?? []} acts={acts} onNew={() => setWin({ is: "new", day: win.day })} onPlan={(v) => { setWin(null); void planTo({ videoId: v.id, code: v.code, day: v.planDate, clock: v.planTime }, win.day, v.planTime); }} onClose={() => setWin(null)} />}
       {win?.is === "new" && <NewVideo start={{ planDate: win.day }} onClose={() => setWin(null)} onMade={(v) => toast(`${v.code} is planned for ${low(when.day(win.day))}`)} />}
-      {win?.is === "move" && <MoveWindow post={win.post} day={win.day} needs={win.post.state === "approved" ? needs : null} onClose={() => setWin(null)} />}
+      {win?.is === "move" && <MoveWindow post={everything.find((i) => i.key === win.post.id)?.post ?? win.post} day={win.day} needs={win.post.state === "approved" ? needs : null} onClose={() => setWin(null)} />}
       {win?.is === "plan" && <PlanWindow video={win.item.plan!} onSave={(d, c) => { setWin(null); if (d !== win.item.day || c !== win.item.clock) void planTo(win.item, d, c); }} onClose={() => setWin(null)} />}
       {win?.is === "out" && <OutWindow item={win.item} accounts={all.accounts} onNumbers={(id) => setWin({ is: "numbers", id })} onClose={() => setWin(null)} />}
       {win?.is === "numbers" && <PostNumbers id={win.id} onClose={() => setWin(null)} />}
@@ -94,7 +94,7 @@ export default function Calendar() {
 /** Posts that wait for a yes and have no day yet. Any of them can be dragged to one. */
 function Loose({ items, acts, most }: { items: Item[]; acts: Acts; most: number }) {
   const [all, setAll] = useState(false), shown = all || items.length <= most ? items : items.slice(0, Math.max(1, most - 1));
-  return <section className={css.loose}><h2>Waiting for a yes, no time yet</h2><div className={css.rows}>{shown.map((i) => <Card key={i.key} item={i} look="row" acts={acts} />)}</div>{shown.length < items.length && <Button text small onClick={() => setAll(true)}>+{items.length - shown.length} more</Button>}</section>;
+  return <section className={css.loose}><h2>Waiting for a yes, no time yet</h2><div className={css.rows}>{shown.map((i) => <Card key={i.key} item={i} look="row" acts={acts} />)}</div>{shown.length < items.length && <Button text small className={css.rest} onClick={() => setAll(true)}>+{items.length - shown.length} more</Button>}</section>;
 }
 function AccountsButton({ value, onValue }: { value: string[] | null; onValue: (v: string[] | null) => void }) {
   const [open, setOpen] = useState(false);
@@ -109,7 +109,7 @@ function Week({ days, by, today, acts, openDay, blank, over, carried, accounts }
   return (
     <div className={css.week}>{days.map((d) => { const list = by.get(d) ?? [], most = list.length > WEEK_MOST ? WEEK_MOST - 1 : WEEK_MOST, past = d < today, can = acts.edit && !past; return (
       <section key={d} data-day={d} className={css.col} data-today={d === today || undefined} data-past={past || undefined} data-over={(over === d && !past) || undefined} onClick={can ? (e) => { if (e.target === e.currentTarget) openDay(d); } : undefined}>
-        <header><h2>{niceDay(d, today)}{d === today && <span className="sr">, today</span>}</h2>{can && <Add day={d} openDay={openDay} />}</header>
+        <header><h2>{niceDay(d, today).split(" ").map((w, n) => <span key={n} data-part={n}>{n ? " " : ""}{w}</span>)}{d === today && <span className="sr">, today</span>}</h2>{can && <Add day={d} openDay={openDay} />}</header>
         {over === d && carried && !past && <Times day={d} item={carried} accounts={accounts} now={acts.now} />}
         {list.slice(0, most).map((i) => <Card key={i.key} item={i} look="card" acts={acts} />)}
         {list.length > most && <Button bare small onClick={() => openDay(d)}>+{list.length - most} more</Button>}

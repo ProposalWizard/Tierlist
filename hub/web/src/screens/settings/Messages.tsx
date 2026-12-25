@@ -12,14 +12,14 @@ import css from "./settings.module.css";
 type Hook = ResultOf<"hooks.list">[number];
 /** What can be sent, in groups. Anything new that isn't in a group yet lands in the last one, so nothing is ever left out. */
 const GROUPS: { name: string; kinds: string[] }[] = [
-  { name: "Posts", kinds: ["post_draft", "post_approved", "post_back", "post_moved", "post_cancelled", "post_out", "post_failed", "post_missed", "hand_due", "hand_done", "nothing_today"] },
+  { name: "Posts", kinds: ["post_draft", "post_approved", "post_back", "post_moved", "post_cancelled", "post_out", "post_failed", "post_unsure", "post_missed", "hand_due", "hand_done", "nothing_today"] },
   { name: "Videos", kinds: ["video_made", "stage", "script_saved", "version_added", "version_approved", "version_unapproved", "note_added", "notes_done"] },
   { name: "Results and ideas", kinds: ["hit", "read_written", "swipe_saved", "swipe_read", "partner_added"] },
   { name: "Accounts, people and Claude", kinds: ["account_added", "account_lost", "person_joined", "ask", "ask_done"] },
 ];
 const rest = Object.keys(EVENTS).filter((k) => !GROUPS.some((g) => g.kinds.includes(k))); if (rest.length) GROUPS.at(-1)!.kinds.push(...rest);
 /** Ticked at first: the ones that need a person, and the good news. */
-const FIRST = ["post_draft", "post_out", "post_failed", "post_missed", "hand_due", "account_lost", "hit"];
+const FIRST = ["post_draft", "post_out", "post_failed", "post_unsure", "post_missed", "hand_due", "account_lost", "hit"];
 
 export default function Messages() {
   const { name } = useSpace(), q = useQ("hooks.list", {}), [edit, setEdit] = useState<Hook | "new" | null>(null);

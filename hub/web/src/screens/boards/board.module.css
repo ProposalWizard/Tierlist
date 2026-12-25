@@ -19,6 +19,7 @@
 .dots { position: absolute; left: 0; top: 0; width: calc(100% + 160px); height: calc(100% + 160px); background-image: radial-gradient(circle, var(--dot) 1.1px, transparent 1.6px); pointer-events: none; }
 .world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
 .world svg { max-width: none; overflow: visible; }
+.sheet { position: absolute; pointer-events: none; background: linear-gradient(transparent, transparent); }
 
 .thing { position: absolute; left: 0; top: 0; contain: layout style; cursor: default; }
 .thing[data-picked] { outline: 2px solid var(--act); outline-offset: 1px; }
@@ -171,6 +172,8 @@
 :root:has(.place[data-full] .low) { --foot: calc(61px + env(safe-area-inset-bottom)); }
 
 /* ---- where it stands ---- */
+/* A whiteboard goes right up to the edge: the page behind it never scrolls, so no room is kept for a scroll bar. */
+:root:has(.place) { scrollbar-gutter: auto; }
 .place { position: fixed; z-index: 10; left: var(--side); right: 0; bottom: 0; }
 .place[data-full] { left: 0; top: 0 !important; z-index: 25; padding-top: env(safe-area-inset-top); }
 .head { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 12px; background: var(--bg); }

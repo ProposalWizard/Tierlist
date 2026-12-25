@@ -2,7 +2,7 @@
 import { ArrowUpRight, CalendarClock, CalendarX, ChartNoAxesColumn, Ellipsis, Hand, Send, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "wouter";
-import { PLATFORMS } from "../../../../shared/lists";
+import { PLATFORMS, type Platform } from "../../../../shared/lists";
 import { Button, cx, IconButton, Menu, PlatformMark, Thumb, type MenuItem } from "../../kit";
 import { short } from "../../lib/words";
 import { andList, canMove } from "../post/say";
@@ -15,9 +15,9 @@ export interface Acts {
 }
 export const movable = (i: Item, a: Pick<Acts, "edit" | "now">) => a.edit && (i.is === "plan" || (i.is === "post" && canMove(i.post!, a.now)));
 
-/** Each platform once, in the usual order. All the names show on hover. */
+/** Each platform once, in the usual order; a Facebook page and a profile look the same, so they count as one. All the names show on hover. */
 export function Marks({ of }: { of: Mark[] }) {
-  if (!of.length) return null; const seen = PLATFORMS.filter((p) => of.some((m) => m.platform === p));
+  if (!of.length) return null; const has = (p: Platform) => of.some((m) => m.platform === p), seen = PLATFORMS.filter((p) => has(p) && !(p === "facebook_profile" && has("facebook_page")));
   return <span className={css.marks} title={of.map((m) => m.name).join(", ")}>{seen.map((p) => <PlatformMark key={p} platform={p} size={16} />)}</span>;
 }
 /** Where it is, in a word or two. Once it is out, its views. */

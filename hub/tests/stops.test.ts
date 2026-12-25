@@ -3,7 +3,7 @@
  * goes wrong in every way a request can. It has to go out exactly once, or people have to hear that it didn't. The judge knows what is really there.
  */
 import { afterEach, describe, expect, test } from "vitest";
-import { dice, FINE, MIN, SEC, seen, Site, world, type Fate, type World } from "./posting/site";
+import { dice, FINE, MIN, SEC, seen, Site, SWEEP, world, type Fate, type World } from "./posting/site";
 import { harry, helper, mikey } from "./world";
 
 const HOUR = 60 * MIN, START = Date.parse("2026-12-28T10:00:00Z"), PLACES = ["instagram", "youtube", "tiktok"] as const;
@@ -28,10 +28,11 @@ function wrong(x: Scene, must: "done" | "failed" | "either"): string | null {
 /** How many things happen from the yes until it is out. */
 async function steps(place: Place) { const x = await scene(place); let n = 0; while (x.target().state !== "done" && (await x.w.time.next(x.at + HOUR))) n++; expect(x.target().state).toBe("done"); return n + 1; }
 
-describe("switched off at every single step", () => {
+describe(`switched off at every single step, ${SWEEP.name}`, () => {
   for (const place of PLACES) test(place, async () => {
-    const n = await steps(place), bad: string[] = []; expect(n).toBeGreaterThan(8); let runs = 0;
+    const n = await steps(place), bad: string[] = []; expect(n).toBeGreaterThan(8); let runs = 0, pair = 0;
     for (let k = 0; k <= n; k++) for (const off of [0, 30 * SEC, 50 * MIN, 5 * HOUR]) for (const again of [true, false]) {
+      if (!SWEEP.has(pair++)) continue;
       const x = await scene(place); for (let i = 0; i < k; i++) await x.w.time.next(x.at + HOUR);
       x.s.stop(); await x.w.time.on(off); x.s.start(again); await x.w.time.to(Math.max(x.at, x.w.time.now) + 100 * MIN); runs++;
       const why = wrong(x, off > 3 * HOUR ? "either" : "done"); if (why) bad.push(`off for ${off / MIN} min after step ${k}${again ? "" : ", clock lost"}: ${why}`);
@@ -46,15 +47,30 @@ const LUCK: Record<string, Fate> = {
   "gets the question ten minutes later": { done: 10 * MIN, answer: null }, "answers after ten minutes, and can't be given up": { done: 400, answer: 10 * MIN, deaf: true }, "did it and hangs for ever": { done: 500, answer: null, deaf: true }, "hangs for ever": { done: null, answer: null, deaf: true },
   "signed us out": { done: null, answer: 700, says: 401 }, "did it, and signed us out": { done: 300, answer: 700, says: 401 }, "says no": { done: null, answer: 700, says: "no" },
 };
-describe("one request goes wrong", () => {
+describe(`one request goes wrong, ${SWEEP.name}`, () => {
   for (const place of PLACES) test(place, async () => {
-    const asks: string[] = []; const q = await scene(place, { fate: (a) => { asks.push(a.do); return FINE; } }); await q.w.time.to(q.at + HOUR); const bad: string[] = []; let runs = 0;
+    const asks: string[] = []; const q = await scene(place, { fate: (a) => { asks.push(a.do); return FINE; } }); await q.w.time.to(q.at + HOUR); const bad: string[] = []; let runs = 0, pair = 0;
     for (let k = 0; k < asks.length; k++) for (const [how, fate] of Object.entries(LUCK)) {
-      if (how === "says no" && !["make", "send", "publish"].includes(asks[k]!)) continue;
+      if (!SWEEP.has(pair++) || (how === "says no" && !["make", "send", "publish"].includes(asks[k]!))) continue;
       let n = 0; const x = await scene(place, { fate: () => (n++ === k ? fate : FINE) }); await x.w.time.to(x.at + 10 * MIN); if (fate.says === 401) await x.s.join(harry, place, "It", x.a.id); await x.w.time.to(x.at + 3 * HOUR); runs++;
       const why = wrong(x, how === "says no" ? "failed" : fate.says === 401 ? "either" : "done"); if (why) bad.push(`request ${k} (${asks[k]}): ${place} ${how}: ${why}`);
     }
     process.stderr.write(`${place}: ${asks.join(", ")}; ${runs} runs\n`); expect(bad).toEqual([]);
+  });
+});
+
+/** Many computers stand behind one platform, and the one that answers may not have heard yet of what another one did. */
+describe(`for ten minutes it says "never heard of it", ${SWEEP.name}`, () => {
+  for (const place of PLACES) test(place, async () => {
+    const n = await steps(place), bad: string[] = []; let pair = 0;
+    for (let k = 0; k <= n; k++) for (const [what, change] of Object.entries({ "nobody does anything": null, "it is cancelled": "post.cancel", "its time is taken away": "post.move" } as const)) {
+      if (!SWEEP.has(pair++)) continue;
+      let deaf = false; const x = await scene(place, { fate: (a) => (deaf && (a.do === "look" || a.do === "find") ? { ...FINE, says: "none" } : FINE) }); for (let i = 0; i < k; i++) await x.w.time.next(x.at + HOUR); deaf = true; const then = x.w.time.now;
+      if (change) { const r = await x.s.ask(mikey, change as "post.cancel", { id: x.p.id, ...(change === "post.move" ? { at: null } : {}) }); if (r.ok) x.w.judge.takesBack(x.p.id); }
+      await x.w.time.on(10 * MIN); deaf = false; await x.w.time.to(x.at + 3 * HOUR); const wanted = !!x.w.judge.said(x.p.id), t = x.target();
+      const why = wanted ? wrong(x, "done") : x.w.judge.wrong[0] ?? (x.w.judge.live.some((l) => l.at > then) && !x.told().length ? `it is out, nobody wants it, and nobody was told (${t.state})` : null); if (why) bad.push(`from step ${k}, ${what}: ${why}`);
+    }
+    expect(bad).toEqual([]);
   });
 });
 
@@ -80,11 +96,9 @@ describe("somebody puts the video there with their phone, and writes it down in 
   });
 });
 
-/** Raise it by hand for a longer search. */
-const LUCKY = 120;
-test("bad luck on top of bad luck", async () => {
+test(`bad luck on top of bad luck, ${SWEEP.name}`, async () => {
   const bad: string[] = [], all = Object.values(LUCK); let out = 0, failed = 0;
-  for (let seed = 1; seed <= LUCKY; seed++) {
+  for (const seed of SWEEP.seeds(60)) {
     const d = dice(seed), place = d.one(PLACES), rough = d.one([0.3, 0.6, 0.9]), calm = START + d.n(100) * MIN, x = await scene(place, { in: d.one([5 * MIN, 45 * MIN]), fate: () => (now && now.time.now < calm && d.may(rough) ? d.one(all) : FINE) });
     while (x.w.time.now < calm + 4 * HOUR) {
       const till = x.w.time.now + d.n(12 * MIN); while (await x.w.time.next(till)); await x.w.time.to(till);
@@ -94,4 +108,4 @@ test("bad luck on top of bad luck", async () => {
     const why = wrong(x, "either"); if (why) bad.push(`${seed} ${place}: ${why}`); if (x.target().state === "done") out++; else failed++;
   }
   process.stderr.write(`luck: ${out} out, ${failed} failed\n`); expect(bad).toEqual([]);
-}, 60_000);
+});
