@@ -31,7 +31,8 @@ describe("the same video on the same account through two posts", () => {
   });
   it("a new post after a try that may have gone out anyway says to look there first, until somebody says how that one ended", () => {
     const { w, v, on, target } = ready(["instagram"]), first = w.as(harry, "post.send", { videoId: v.id, at: w.clock.now, accounts: on(["instagram"]) }), t = target(first.id, "instagram"), again = (more: object = {}) => w.as(harry, "post.send", { videoId: v.id, at: w.clock.now + HOUR, accounts: on(["instagram"]), ...more });
-    w.in((c) => targetFailed(c, t, "Instagram didn't answer. It may have gone out anyway, so look on My instagram before you try again.")); expect(() => again()).toThrow(/may have gone out anyway, so look there first.*post it again/); expect(again({ repeatOk: true }).state).toBe("approved");
+    w.in((c) => targetFailed(c, t, "Instagram didn't answer. It may have gone out anyway, so look on My instagram before you try again.")); expect(() => again()).toThrow(/may have gone out anyway, so look there first.*post it again/);
+    for (const says of ["Instagram has not said for two whole days whether it went out. Look on My instagram before you try again.", "This was on its way out when the copy was made. Look on the account first, then mark it as posted or try again."]) { w.db.run("UPDATE targets SET error=? WHERE id=?", says, t.id); expect(() => again()).toThrow(/look there first/); } expect(again({ repeatOk: true }).state).toBe("approved");
     const r = ready(["instagram"]), one = r.w.as(harry, "post.send", { videoId: r.v.id, at: r.w.clock.now, accounts: r.on(["instagram"]) }); r.w.in((c) => targetFailed(c, r.target(one.id, "instagram"), "It may have gone out anyway, so look on My instagram before you try again.")); r.w.as(harry, "post.handSkip", { targetId: one.targets[0]!.id }); expect(r.w.as(harry, "post.send", { videoId: r.v.id, at: r.w.clock.now + HOUR, accounts: r.on(["instagram"]) }).state).toBe("approved");
   });
   it("an account that was left out of the post doesn't ask for \"post it again\" any more", () => {
@@ -61,9 +62,24 @@ describe("a profile brought back from its copy of last night", () => {
     const r = ready(["instagram"]), { w, v, on, jobs, a } = r, old = w.as(harry, "post.prepare", { videoId: v.id, at: w.clock.now + HOUR, accounts: on(["instagram"]) }); w.clock.now += 2 * HOUR; w.in((c) => postMissed(c, old.id));
     const p = w.as(harry, "post.prepare", { videoId: v.id, at: w.clock.now + HOUR, accounts: on(["instagram"]) }), copy = pack(w.db); w.clock.now += 5 * HOUR; back(r, copy); expect(jobs("post.missed")).toEqual([p.id]); expect(jobs("account.sync")).toEqual([a.instagram.id]);
   });
+  it("what was being sent this very minute keeps being looked at, and is never sent again without a new yes", () => {
+    const r = ready(["tiktok"]), { w, v, on, get, target, jobs } = r, p = w.as(harry, "post.prepare", { videoId: v.id, at: w.clock.now + 60_000, accounts: on(["tiktok"]) }), copy = pack(w.db); w.as(harry, "post.approve", { id: p.id });
+    for (const old of [copy, pack(w.db)]) {
+      w.in((c) => { c.t.targets.patch(target(p.id, "tiktok").id, { state: "checking", step: { asked: 1 } }); settle(c, p.id); }); back(r, old);
+      expect(target(p.id, "tiktok")).toMatchObject({ state: "checking", step: { asked: 1 } }); expect(jobs("post.step")).toEqual([target(p.id, "tiktok").id]); expect(get(p.id)).toMatchObject({ state: "draft", approvedBy: null });
+    }
+  });
   it("what was going out when the copy was made is a message on the phones, not only a red line somewhere", () => {
     const r = ready(["instagram"]), { w, v, on, get, target } = r, p = w.as(harry, "post.send", { videoId: v.id, at: w.clock.now, accounts: on(["instagram"]) }); w.in((c) => { c.t.targets.patch(target(p.id, "instagram").id, { state: "sending" }); settle(c, p.id); });
     const copy = pack(w.db); w.clock.now += 9 * HOUR; w.events.length = 0; back(r, copy); expect(get(p.id)).toMatchObject({ state: "failed" }); expect(target(p.id, "instagram").error).toMatch(/Look on the account first/); expect(w.events.filter((e) => e === "post_failed")).toHaveLength(1);
+  });
+  it("into a hub that has lost everything: what may have gone out since is never sent again without somebody looking first", () => {
+    const r = ready(["instagram", "youtube"]), { w, v, a } = r, at = (hours: number, p: Platform) => w.as(harry, "post.send", { videoId: v.id, at: w.clock.now + hours * HOUR, accounts: r.on([p]), repeatOk: true }), out = at(5, "instagram"), later = at(11, "instagram"), timer = at(11, "youtube"), copy = pack(w.db);
+    // Nine hours on. The first one's time went by, the second starts forty minutes before its time, and YouTube has had the third for an hour, with a timer.
+    const n = ready([]).w; n.clock.now = w.clock.now + 9 * HOUR; n.events.length = 0; n.in((c) => { const was = beforeRestore(c.db); unpack(c.db, copy); return afterRestore(c, "2026-12-27", was); });
+    const now = (id: string) => n.as(harry, "post.get", { id }); for (const p of [out, timer]) { expect(now(p.id)).toMatchObject({ state: "failed" }); expect(now(p.id).targets[0]!.error).toMatch(/can't know whether this went out. Look on the account first/); }
+    expect(now(later.id)).toMatchObject({ state: "draft", approvedBy: null }); expect(n.events.filter((e) => e === "post_failed")).toHaveLength(2); expect(n.jobs().filter((j) => j.kind === "post.step")).toEqual([]);
+    expect(() => n.as(harry, "post.retry", { targetId: now(out.id).targets[0]!.id })).toThrow(); expect(() => n.as(harry, "post.send", { videoId: v.id, at: n.clock.now + HOUR, accounts: [{ accountId: a.instagram.id }] })).toThrow(/look there first/);
   });
   it("from before the last change to the tables: the hub still starts afterwards", () => {
     const { w } = ready(["instagram"]), copy = pack(w.db); MIGRATIONS.push("ALTER TABLE videos ADD COLUMN later TEXT"); try { migrate(w.db); unpack(w.db, copy); expect(() => migrate(w.db)).not.toThrow(); expect(w.as(harry, "videos.list", {})).toBeTruthy(); } finally { MIGRATIONS.pop(); }

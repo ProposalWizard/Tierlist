@@ -1,6 +1,7 @@
 /** Small pieces of the Results pages. */
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { PLATFORM, type Platform } from "../../../../shared/lists";
+import { PLATFORM, type Kind, type Platform } from "../../../../shared/lists";
+import { earlier, scoreSays } from "../../../../shared/reading";
 import { timesShort, type Acc, type ResultRow, type Score } from "../../../../shared/results";
 import { cx, PlatformMark, Thumb } from "../../kit";
 import css from "./results.module.css";
@@ -9,12 +10,14 @@ import css from "./results.module.css";
 export function useSame<A extends unknown[], R>(fn: (...a: A) => R): (...a: A) => R { const now = useRef(fn); useLayoutEffect(() => { now.current = fn; }); return useCallback((...a: A) => now.current(...a), []); }
 export function useNarrow(most = 860) { const q = `(max-width: ${most}px)`, tell = useCallback((f: () => void) => { const m = matchMedia(q); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, [q]); return useSyncExternalStore(tell, () => matchMedia(q).matches); }
 
-/** The colour of a result: green above normal, amber below, grey in between. The number always stands beside it, so colour is never the only sign. */
-export const heat = (t: number | null | undefined) => (t == null ? css.none : t >= 1.9 ? css.u3 : t >= 1.4 ? css.u2 : t > 1.1 ? css.u1 : t >= 0.9 ? css.u0 : t > 0.7 ? css.d1 : t > 0.5 ? css.d2 : css.d3);
-/** "1.7x" on its colour, or a dash with the reason. */
-export function Times({ of: s, big }: { of: Pick<Score, "times" | "why"> | null | undefined; big?: boolean }) {
-  const t = s?.times; return <span className={cx(css.times, big && css.big, heat(t))} title={s?.why}>{timesShort(t)}{t == null && <span className="sr">: {s?.why ?? "too early to say"}</span>}</span>;
+/** The colour of a result: green above normal, amber below, grey in between, by the number as it is shown. The number always stands beside it, so colour is never the only sign. */
+export const heat = (x: number | null | undefined) => { if (x == null) return css.none; const t = +x.toFixed(1); return t >= 1.9 ? css.u3 : t >= 1.4 ? css.u2 : t >= 1.2 ? css.u1 : t >= 0.9 ? css.u0 : t >= 0.8 ? css.d1 : t >= 0.6 ? css.d2 : css.d3; };
+/** "1.7x" on its colour, or a dash with the reason. Point at the one of a post to see what it is made of. */
+export function Times({ of: s, kind, big }: { of: Score | Pick<Score, "times" | "why"> | null | undefined; kind?: Kind; big?: boolean }) {
+  const t = s?.times, says = s && "against" in s ? scoreSays(s, kind) : s?.why || undefined; return <span className={cx(css.times, big && css.big, heat(t))} title={says}>{timesShort(t)}{t == null && <span className="sr">: {says ?? "too early to say"}</span>}</span>;
 }
+/** The older number an "x" is about, under it, when the newest one beside it says something else: "2,249 after 8 days". */
+export function Then({ of: s, views }: { of: Score | null | undefined; views: number | null }) { const t = earlier(s, views); return t && <small className={css.then}>{t.replace(/ (\S+)$/, "\u00a0$1")}</small>; }
 /** A dash that says why there is no number. */
 export const Dash = ({ why }: { why: string }) => <span className={css.dash} title={why}><span aria-hidden>–</span><span className="sr">Not known: {why}</span></span>;
 

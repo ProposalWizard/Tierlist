@@ -142,7 +142,7 @@ class Cut:
 
     def add(s, **k): k['secs'] = round(k['secs'] * FPS) / FPS; k['hud'] = {**s.hud, 'plate': s.plate, **k.get('hud', {})}; k['id'] = len(s.seg); k['stage'] = k.get('stage', s.stage); s.seg.append(k); s.now += k['secs']; return k
 
-    def window(s, name, k, a, b, says=(), cam='low', hold=1.7, speed=1, zoom=None, sfx=(), hud=None, focus=None, last_man=False, replay=False, tail=0, card='', cardT=None, lite=False, names=True, score=True, goal_zoom=True, label=None, mark=None, lock=False):
+    def window(s, name, k, a, b, says=(), cam='low', hold=1.7, speed=1, zoom=None, sfx=(), hud=None, focus=None, last_man=False, replay=False, tail=0, card='', cardT=None, lite=False, names=True, score=True, goal_zoom=True, label=None, mark=None, lock=False, side=None):
         """plays frames a to b of one match; stops for every goal that falls inside. says: [from, to, words, who, extra]"""
         f = s.film(name)[k]; q = s.put(name, k); G = [(e[0] + SUB, e[2], e[3]) for e in f['events'] if e[1] == 'goal' and a <= e[0] + SUB <= b]; t0 = s.now; first = len(s.seg); b = min(b, len(f['frames']) - 1)
         parts, p = [], a
@@ -152,6 +152,7 @@ class Cut:
             sc = f['frames'][x][27:29].astype(int).tolist(); secs = (y - x) / FPS / speed + (hold if g else 0) + (tail if n == len(parts) - 1 else 0); o = dict(cam=cam, names=names); z = None; extra = {}
             if focus is not None: o['focus'] = focus
             if label is not None: o['label'] = label
+            if side is not None: o['side'] = side
             if mark is not None: o['mark'] = mark; o['label'] = mark if label is None else label
             if lite is True and card: o['shift'] = .23
             if lite == 'open' and card: o['lift'] = .1
@@ -226,7 +227,7 @@ class Cut:
         if 'plate' in z: s.plate = z['plate']
         if 'names' in z: s.hud['names'] = z['names']
         n0 = len(s.seg)
-        o = {k: z[k] for k in ('cam', 'hold', 'speed', 'zoom', 'sfx', 'hud', 'focus', 'replay', 'tail', 'card', 'cardT', 'lite', 'last_man', 'names_on', 'score', 'goal_zoom', 'label', 'mark', 'lock') if k in z}
+        o = {k: z[k] for k in ('cam', 'hold', 'speed', 'zoom', 'sfx', 'hud', 'focus', 'replay', 'tail', 'card', 'cardT', 'lite', 'last_man', 'names_on', 'score', 'goal_zoom', 'label', 'mark', 'lock', 'side') if k in z}
         if 'names_on' in o: o['names'] = o.pop('names_on')
         if 'm' in z:                                          # a moment that was found, by its name: g1000/mob/0
             t, kd, i = z['m'].split('/'); x = s.M[t]['moments'][kd][int(i)]; a = x['a'] + int(z.get('trim', [0, 0])[0] * FPS); b = x['b'] + int(z.get('trim', [0, 0])[1] * FPS)
@@ -318,6 +319,7 @@ class Cut:
         for g in s.seg: print(f"{int(t // 60)}:{t % 60:04.1f}  {g['kind']:5}{g.get('match', g.get('wall', ''))[:14]:15}{g['secs']:5.1f}s  " + ' | '.join(c['text'] for c in g.get('says', [])) + ('  [card]' if g.get('card') else '') + ('  GOAL' if g.get('goal') is not None else '')); t += g['secs']
         print(f'length {int(s.now // 60)}:{s.now % 60:04.1f}, {len(s.seg)} shots', flush=True)
         subprocess.run(['node', str(H / 'cams.mjs'), str(s.w.c)], check=True)          # which way every low shot looks: the side that shows a face
+        subprocess.run(['node', str(H / 'caps.mjs'), str(s.w.c)], check=True)          # a free place for every caption that covers a face or the ball, and a closer camera when its robot is too small
 
 
 def step_cut(w, a):
@@ -328,6 +330,7 @@ def step_go(w, a):
     import time
     os.nice(max(0, 10 - os.nice(0))); test = ['--test'] if '--test' in a else []; T0 = time.time(); log = lambda x: print(time.strftime('%H:%M:%S', time.gmtime()), f'{(time.time() - T0) / 60:6.1f} min ', x, flush=True); run = lambda *c: subprocess.run([str(x) for x in c], check=True, cwd=H)
     log('training'); step_train(w, a); log('clips'); step_clips(w, []); log('final'); step_final(w, [])
+    if not (w.d / 'chapter.json').exists(): log('the last chapter'); run('python3', H / 'chapter.py', w.d, *a[:2])
     if not (w.d / 'story.json').exists(): log('first draft of the story'); step_draft(w, test)
     log('cut'); step_cut(w, [w.d / 'story.json']); run('node', H / 'check.mjs', w.d / 'cut'); log('render'); run('node', H / 'render.mjs', w.d / 'cut', '--clean'); log('sound'); run('python3', H / 'mix.py', w.d / 'cut'); run('python3', H / 'mix.py', w.d / 'cut', '--no-voice'); log(f'done: {w.d / "cut/final.mp4"}')
 

@@ -74,7 +74,7 @@ function Say({ pen, kind }: { pen: Pen; kind: VideoData["video"]["kind"] }) {
     count(); editor.on("transaction", soon); return () => { clearTimeout(wait); editor.off("transaction", soon); };
   }, [editor]);
   if (kind === "static" || !t.all) return <span />; const over = kind === "short" && t.all > 60;
-  return t.part ? <span title="How long the words you picked take to say">{long(t.part)} of {long(t.all)}</span> : <span className={cx(over && css.over60)} title={over ? "Shorts do best under a minute" : "How long it takes to say"}>About {long(t.all)}{over ? ", long for a short" : ""}</span>;
+  return t.part ? <span title="How long the words you picked take to say">{long(t.part)} of {long(t.all)}</span> : <span className={cx(over && css.over60)} title="How long it takes to say">About {long(t.all)}{over ? ", long for a short" : ""}</span>;
 }
 
 /* ------------------------------------------------ beside the text */

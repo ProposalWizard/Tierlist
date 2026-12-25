@@ -1,6 +1,6 @@
 /** One video: what it is and the one thing it needs next, then its four parts. */
 import { Archive, ArchiveRestore, ClipboardList, Copy, Ellipsis, Film, History as Clock, PenLine, Send, Sparkles } from "lucide-react";
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { Fragment, Suspense, useEffect, useMemo, useState } from "react";
 import { useLocation, useParams, useSearchParams } from "wouter";
 import type { VideoCard } from "../../../../shared/types";
 import { Answer, Back, Button, copy, Empty, IconButton, jobText, Menu, Notice, Tabs, Wait } from "../../kit";
@@ -15,12 +15,12 @@ import { canSayYes } from "../post/say";
 import { Facts } from "./Facts";
 import { nextStep } from "./next";
 import type { VideoData, VideoPart } from "./part";
+import { soon } from "./soon";
 import { Title } from "./Title";
 import css from "./video.module.css";
 
-const LOAD = { script: () => import("../script/ScriptTab"), board: () => import("../boards/VideoBoard"), review: () => import("../review/Review"), post: () => import("../post/PostTab") };
-const PARTS = { script: lazy(LOAD.script), board: lazy(LOAD.board), review: lazy(LOAD.review), post: lazy(LOAD.post) };
-const Upload = lazy(() => import("../library/Upload").then((m) => ({ default: m.Upload }))), History = lazy(() => import("./History").then((m) => ({ default: m.History })));
+const PARTS = { script: soon(() => import("../script/ScriptTab")), board: soon(() => import("../boards/VideoBoard")), review: soon(() => import("../review/Review")), post: soon(() => import("../post/PostTab")) };
+const Upload = soon(() => import("../library/Upload").then((m) => ({ default: m.Upload }))), History = soon(() => import("./History").then((m) => ({ default: m.History })));
 type Part = keyof typeof PARTS;
 const NAMES = [{ value: "script", label: "Script", icon: PenLine }, { value: "board", label: "Whiteboard", icon: ClipboardList }, { value: "review", label: "Review", icon: Film }, { value: "post", label: "Post", icon: Send }] as const;
 
@@ -30,7 +30,7 @@ export default function Video() {
   // Coming from the plan, the list knows this video already: its head stands there at once, the rest follows.
   const listed = useMemo(() => cache.getQueryData<VideoCard[]>([space.id, "videos.list", {}])?.find((v) => v.id === id), [space.id, id]), v = data?.video ?? listed, ready = !!data; useTitle(v?.title);
   // The other parts are fetched while nothing else is going on, so a tab opens at once.
-  useEffect(() => { if (!ready) return; const t = setTimeout(() => { for (const f of Object.values(LOAD)) void f().catch(() => {}); }, 400); return () => clearTimeout(t); }, [ready]);
+  useEffect(() => { if (!ready) return; const t = setTimeout(() => { for (const x of [...Object.values(PARTS), History]) void x.get().catch(() => {}); }, 400); return () => clearTimeout(t); }, [ready]);
   if (!data && q.error?.code === "gone") return <><Back href={backTo("/plan")} label="Plan" /><Empty title="This video is gone">It may have been taken off the hub.</Empty></>;
   return (
     <>
@@ -50,10 +50,10 @@ function Step({ v, posts, part, go }: { v: VideoCard; posts?: VideoData["posts"]
   const n = nextStep(v, { edit: may.edit, approve: may.approve, yes: canSayYes(people.list), at: when.at, now: Date.now() }, posts);
   // The other parts take what is dropped on them themselves.
   const over = useDrop(part === "post" && may.edit && !files ? setFiles : null);
-  const act = () => { if (!n) return; go(n.part); if (n.file) void pickFiles().then((f) => { if (f.length) setFiles(f); }); };
+  const act = () => { if (!n) return; go(n.part); if (n.file) { void Upload.get().catch(() => {}); void pickFiles().then((f) => { if (f.length) setFiles(f); }); } };
   return (
     <>
-      {n && n.part !== part && (n.todo ? <Button go onClick={act}>{n.say}</Button> : <p>{n.say}</p>)}
+      {n && n.part !== part && (n.todo ? <Button go onClick={act}>{n.say}</Button> : <p>{n.say.split(/(?<=\d\d:\d\d) /).map((x, i) => <Fragment key={x}>{i ? " " : ""}<span>{x}</span></Fragment>)}</p>)}
       {over && <Over n={(v.latest?.n ?? 0) + 1} />}
       {files && <Suspense><Upload files={files} video={{ id: v.id, code: v.code, title: v.title }} onClose={() => setFiles(null)} /></Suspense>}
     </>

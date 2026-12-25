@@ -7,18 +7,19 @@ import { dice } from "./dice";
 
 /** A hub with one page in it, and people's screens looking at it. */
 function hub(body: string | null) {
-  const h = { page: body === null ? null : ({ id: "d1", rev: 1, body, changedBy: "mikey", changedVia: "site", changedAt: 0 } as Saved), kept: [] as string[], down: false, no: null as string | null, slow: 0, asked: 0 };
+  const h = { page: body === null ? null : ({ id: "d1", rev: 1, body, changedBy: "mikey", changedVia: "site", changedAt: 0 } as Saved), kept: [] as string[], down: false, /** It saves, but its answer gets lost on the way back. */ deaf: false, no: null as string | null, slow: 0, asked: 0 };
   const fail = (code: string, m: string) => Object.assign(new Error(m), { code });
   const screen = (who: string, drawer: { d: Draft | null } = { d: null }) => {
     const s = { text: h.page?.body ?? "", said: [] as string[], saver: null as unknown as Saver, drawer, type: (t: string) => { s.text = t; s.saver.typed(); } };
     s.saver = new Saver({
       has: h.page && { ...h.page }, text: () => s.text, show: (t) => { s.text = t; }, tell: (x: SaveState) => { if (s.said.at(-1) !== x.is) s.said.push(x.is); }, now: () => Date.now(),
       draft: { get: () => drawer.d, set: (d) => { drawer.d = d; } }, look: async () => { if (h.down) throw fail("net", "off"); return h.page && { ...h.page }; },
+      aside: async (_id, mine) => { h.asked++; if (h.slow) await new Promise((r) => setTimeout(r, h.slow)); if (h.down) throw fail("net", "off"); if (h.page!.body !== mine) { h.kept.push(h.page!.body, mine); h.page = { ...h.page!, rev: h.page!.rev + 2, changedBy: who, changedAt: Date.now() }; } if (h.deaf) throw fail("net", "off"); return { ...h.page! }; },
       send: async (a) => {
         h.asked++; if (h.slow) await new Promise((r) => setTimeout(r, h.slow)); if (h.down) throw fail("net", "off"); if (h.no) throw fail("bad", h.no);
         if ((h.page?.rev ?? 0) !== a.rev && h.page?.body !== a.body) throw fail("clash", "Somebody changed this.");
         if (h.page && (a.keep || h.page.changedBy !== who) && h.page.body.trim() && h.page.body !== a.body) h.kept.push(h.page.body);
-        h.page = { id: "d1", rev: (h.page?.rev ?? 0) + (h.page?.body === a.body ? 0 : 1), body: a.body, changedBy: who, changedVia: "site", changedAt: Date.now() }; return { ...h.page };
+        h.page = { id: "d1", rev: (h.page?.rev ?? 0) + (h.page?.body === a.body ? 0 : 1), body: a.body, changedBy: who, changedVia: "site", changedAt: Date.now() }; if (h.deaf) throw fail("net", "off"); return { ...h.page };
       },
     });
     return s;
@@ -57,7 +58,28 @@ describe("words that never reached the hub", () => {
   it("are put back and saved", async () => { const { h, b, did } = await lost(); expect(did).toBe("back"); expect(b.text).toBe("First line, better.\n\nSecond line."); await pass(100); expect(h.page!.body).toBe(b.text); expect(b.drawer.d).toBeNull(); });
   it("go in beside somebody else's change to another part", async () => { const { h, b, did } = await lost((h) => { h.page = { ...h.page!, rev: 2, body: "First line.\n\nSecond line, by Mikey." }; }); expect(did).toBe("back"); await pass(100); expect(h.page!.body).toBe("First line, better.\n\nSecond line, by Mikey."); expect(b.saver.state.is).toBe("saved"); });
   it("are held up next to somebody else's change to the same part", async () => { const { h, b, did } = await lost((h) => { h.page = { ...h.page!, rev: 2, body: "Quite another first line.\n\nSecond line." }; }); expect(did).toBe("clash"); expect(b.text).toContain("better"); await pass(60_000); expect(h.page!.rev).toBe(2); await b.saver.keepMine(); expect(h.page!.body).toContain("better"); expect(h.kept).toEqual(["Quite another first line.\n\nSecond line."]); });
+  it("are put back without a question when only the first half arrived before the tab closed", async () => {
+    const x = hub("One"), a = x.screen("harry"); x.h.slow = 3000; a.type("One two"); await pass(1100); a.type("One two three"); void a.saver.save({ closing: true }); vi.clearAllTimers(); x.h.slow = 0; x.h.page = { ...x.h.page!, rev: 2, body: "One two", changedBy: "harry" };
+    const b = x.screen("harry", { d: { ...a.drawer.d! } }); expect(b.saver.open()).toBe("back"); expect(b.text).toBe("One two three"); await pass(100); expect(x.h.page!.body).toBe("One two three"); expect(b.drawer.d).toBeNull();
+  });
   it("are forgotten when they did arrive after all", async () => { const { b, did } = await lost((h) => { h.page = { ...h.page!, rev: 3, body: "First line, better and longer.\n\nSecond line." }; }); expect(did).toBeNull(); expect(b.text).toContain("longer"); expect(b.drawer.d).toBeNull(); });
+});
+
+describe("a bad connection", () => {
+  it("is not mistaken for another person when only the answer got lost", async () => {
+    const { h, screen } = hub("One"), s = screen("harry"); h.deaf = true; s.type("One two"); await pass(1100); expect(h.page!.body).toBe("One two"); expect(s.saver.state.is).toBe("offline"); s.type("One two three"); h.deaf = false; await pass(8000);
+    expect(h.page!.body).toBe("One two three"); expect(s.said).not.toContain("clash"); expect(s.saver.state.is).toBe("saved"); expect(s.drawer.d).toBeNull();
+  });
+  it("still takes back what was taken back", async () => { const { h, screen } = hub("One"), s = screen("harry"); h.deaf = true; s.type("One two"); await pass(1100); s.type("One"); h.deaf = false; await pass(8000); expect(h.page!.body).toBe("One"); expect(s.saver.state.is).toBe("saved"); });
+  it("goes on where you were when you leave a page and come back", async () => {
+    const x = hub("One. Two."), a = x.screen("harry"); x.h.down = true; a.type("One. Two. Three."); await pass(1500); void a.saver.leave(); await pass(3000);
+    const b = x.screen("harry", a.drawer); expect(b.saver.open(a.saver.hand())).toBe("back"); expect(b.text).toBe("One. Two. Three."); await pass(1500); b.type("One. Three. Four."); await pass(1500); x.h.down = false; b.saver.online(); await pass(100_000);
+    expect(x.h.page!.body).toBe("One. Three. Four."); expect(b.said).not.toContain("clash"); expect(b.saver.state.is).toBe("saved"); expect(b.drawer.d).toBeNull();
+  });
+  it("saves once when you come back while the last save is still on its way", async () => {
+    const x = hub("One"), a = x.screen("harry"); x.h.slow = 800; a.type("One two"); void a.saver.leave(); const b = x.screen("harry", a.drawer); b.saver.open(a.saver.hand()); expect(b.text).toBe("One two"); await pass(5000); expect(x.h.page).toMatchObject({ rev: 2, body: "One two" }); expect(b.saver.state.is).toBe("saved"); b.type("One two three"); await pass(5000); expect(x.h.page).toMatchObject({ rev: 3, body: "One two three" }); expect(b.said).not.toContain("clash");
+  });
+  it("has nothing to hand on when everything is saved", async () => { const { screen } = hub("One"), a = screen("harry"); a.type("Two"); await pass(1500); await a.saver.leave(); expect(a.saver.hand()).toBeNull(); });
 });
 
 describe("two people at once", () => {
@@ -72,7 +94,39 @@ describe("two people at once", () => {
     await a.saver.keepMine(); expect(h.page!.body).toBe("One by Harry, more"); expect(h.kept).toEqual(["One by Mikey"]); expect(a.saver.state.is).toBe("saved"); expect(a.drawer.d).toBeNull();
   });
   it("keeps yours in the history when you take theirs", async () => { const { h, screen } = hub("One"), a = screen("harry"), b = screen("mikey"); b.type("One by Mikey"); await pass(1100); a.type("One by Harry"); await pass(1500); await a.saver.useTheirs(); expect(a.text).toBe("One by Mikey"); expect(h.page!.body).toBe("One by Mikey"); expect(h.kept).toEqual(["One by Mikey", "One by Harry"]); expect(a.saver.state.is).toBe("saved"); });
+  it("keeps asking when the line drops just as you take theirs", async () => {
+    const { h, screen } = hub("One"), a = screen("harry"), b = screen("mikey"); b.type("One by Mikey"); await pass(1100); a.type("One by Harry"); await pass(1500); h.down = true; expect(await a.saver.useTheirs()).toBe(false); expect(a.saver.state).toMatchObject({ is: "clash", theirs: { body: "One by Mikey" } });
+    h.down = false; a.saver.online(); await pass(60_000); expect(h.page!.body).toBe("One by Mikey"); expect(a.text).toBe("One by Harry"); expect(await a.saver.useTheirs()).toBe(true); expect(a.text).toBe("One by Mikey"); expect(h.page!.body).toBe("One by Mikey"); expect(h.kept).toContain("One by Harry");
+  });
+  it("gives the newest text when you take theirs, also when they went on meanwhile", async () => { const { h, screen } = hub("One"), a = screen("harry"), b = screen("mikey"); b.type("One by Mikey"); await pass(1100); a.type("One by Harry"); await pass(1500); b.type("One by Mikey, more"); await pass(1500); await a.saver.useTheirs(); expect(a.text).toBe("One by Mikey, more"); expect(h.page!.body).toBe("One by Mikey, more"); expect(h.kept).toContain("One by Harry"); });
+  it("asks again next time when nobody has chosen, whatever was typed since", async () => {
+    const x = hub("One"), a = x.screen("harry"), b = x.screen("mikey"); x.h.down = true; a.type("One by Harry"); await pass(1500); void a.saver.save({ closing: true }); a.saver.hand(); x.h.down = false; b.type("One by Mikey"); await pass(1500);
+    for (let i = 0; i < 3; i++) { const c = x.screen("harry", a.drawer); expect(c.saver.open()).toBe("clash"); c.type(`${c.text}!`); await pass(2000); void c.saver.save({ closing: true }); c.saver.hand(); } expect(x.h.page!.body).toBe("One by Mikey"); expect(a.drawer.d).toMatchObject({ rev: 1, base: "One", body: "One by Harry!!!" });
+  });
   it("does not mistake its own save for somebody else's", async () => { const { h, screen } = hub("One"), a = screen("harry"); h.slow = 500; a.type("Two"); await pass(1200); a.saver.arrived({ ...h.page!, rev: 2, body: "Two" }); await pass(2000); expect(a.saver.state.is).toBe("saved"); expect(h.asked).toBe(1); expect(a.said).toEqual(["typing", "saving", "saved"]); });
+});
+
+describe("a bad day", () => {
+  it("loses no word: two people, a line that comes and goes, lost answers, closed tabs, pages left and opened again", async () => {
+    for (let seed = 1; seed <= Number(process.env.DAYS ?? 150); seed++) {
+      let n = seed * 7919; const roll = (k: number) => { n = (Math.imul(n, 1103515245) + 12345) & 0x7fffffff; return (n >>> 8) % k; }, x = hub("Alpha.\n\nBeta.\n\nGamma.\n\nDelta."), { h } = x, log: string[] = [], typed: string[] = [], set = new Set<string>(), words = (t: string): string[] => t.match(/w\d+/g) ?? [];
+      const seats = ["harry", "mikey"].map((who) => ({ who, drawer: { d: null as Draft | null }, s: null as unknown as ReturnType<typeof x.screen> })), sit = (p: (typeof seats)[number], from?: Draft | null) => { p.s = x.screen(p.who, p.drawer); p.s.saver.open(from); }; seats.forEach((p) => sit(p));
+      const choose = async (p: (typeof seats)[number], mine: boolean) => { const st = p.s.saver.state; if (st.is !== "clash") return; const a = p.s.text, b = st.theirs.body, [gone, stays] = mine ? [b, a] : [a, b]; for (const w of words(gone)) if (!words(stays).includes(w)) set.add(w); void (mine ? p.s.saver.keepMine() : p.s.saver.useTheirs()); await pass(9000); };
+      for (let i = 0; i < 40; i++) {
+        const p = seats[roll(2)]!, what = roll(12); log.push(`${p.who} ${what}`);
+        if (what < 5) { const l = p.s.text.split("\n\n"), k = roll(l.length), w = `w${typed.length}`; typed.push(w); l[k] += ` ${w}`; p.s.type(l.join("\n\n")); }
+        else if (what === 5) h.down = !h.down; else if (what === 6) h.deaf = !h.deaf; else if (what === 7) h.slow = [0, 300, 2500][roll(3)]!;
+        else if (what === 8) { if (!h.down) p.s.saver.arrived({ ...h.page! }); }
+        else if (what === 9) { void p.s.saver.leave(); await pass(roll(3) * 700); sit(p, p.s.saver.hand()); }
+        else if (what === 10) { void p.s.saver.save({ closing: true }); p.s.saver.hand(); await pass(roll(2) * 3000); sit(p); }
+        else await choose(p, !!roll(2));
+        await pass([50, 400, 1200, 4000][roll(4)]!);
+      }
+      h.down = h.deaf = false; h.slow = 0; for (let k = 0; k < 8; k++) for (const p of seats) { p.s.saver.online(); await pass(3000); p.s.saver.arrived({ ...h.page! }); await choose(p, true); await pass(3000); }
+      const lost = typed.filter((w) => !words(h.page!.body).includes(w) && !(set.has(w) && h.kept.some((t) => words(t).includes(w)))), now = seats.map((p) => p.s.saver.state.is), same = seats.every((p) => p.s.text === h.page!.body);
+      if (lost.length || now.some((s) => s !== "saved") || !same) expect({ seed, lost, now, same, body: h.page!.body, log: log.join(", ") }).toBe("whole"); vi.clearAllTimers();
+    }
+  });
 });
 
 describe("joining two people's changes", () => {

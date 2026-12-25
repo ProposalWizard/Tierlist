@@ -38,6 +38,11 @@ describe("saving a script", () => {
     const h = w.as(claude, "doc.history", { id: d.id }); expect(w.as(claude, "doc.restore", { id: d.id, revId: h[0]!.id }).body).toBe("one"); expect(kept(w, d.id)).toEqual(["two and a bit", "one"]);
     expect(() => w.as(harry, "doc.restore", { id: d.id, revId: "nope1" })).toThrow(/gone/);
   });
+  it("puts words that gave way in the history, and leaves the page as it is", () => {
+    const w = world(), { d } = script(w); w.as(mikey, "doc.save", { id: d.id, body: "one by Mikey", rev: 1 }); const now = w.as(harry, "doc.aside", { id: d.id, body: "one by Harry" });
+    expect(now).toMatchObject({ body: "one by Mikey", rev: 4 }); expect(kept(w, d.id)).toEqual(["one by Harry", "one by Mikey", "one"]); expect(w.as(harry, "doc.history", { id: d.id })[0]).toMatchObject({ by: "u_harry", rev: 3 });
+    expect(w.as(harry, "doc.aside", { id: d.id, body: "one by Mikey" }).rev).toBe(4); expect(w.as(harry, "doc.aside", { id: d.id, body: " " }).rev).toBe(4); expect(kept(w, d.id)).toHaveLength(3); expect(() => w.as(viewer, "doc.aside", { id: d.id, body: "x" })).toThrow(/look and leave notes/);
+  });
   it("shows a version with the one before it", () => {
     const w = world(), { d } = script(w); w.as(claude, "doc.save", { id: d.id, body: "two", rev: 1 }); w.as(harry, "doc.save", { id: d.id, body: "three", rev: 2 });
     const h = w.as(viewer, "doc.history", { id: d.id }); expect(w.as(viewer, "doc.version", { id: d.id })).toMatchObject({ body: "three", before: "two", by: "u_harry", label: null, rev: 3 });

@@ -95,7 +95,12 @@ check(!mechanicOpen(career(3, {}), "dribble") && mechanicOpen(career(4, {}), "dr
 check(!mechanicOpen(career(0, { pace: 59 }), "steer") && mechanicOpen(career(0, { pace: 60 }), "steer"), "steer your run at Pace 60");
 check(!mechanicOpen(career(0, { pace: 64 }), "sprint") && mechanicOpen(career(0, { pace: 65 }), "sprint"), "sprint at Pace 65");
 const maxed = career(50, { pace: 99, power: 99, technique: 99, vision: 99 });
-for (const id of ["powerShot", "knuckle", "skillMoves", "oneTwo"] as const) check(!mechanicOpen(maxed, id), `${id}: waiting for a future update, closed even at 99`);
+// The four that waited are out (M35, 25 Dec 2026), each at its own stats.
+check(!mechanicOpen(career(9, { power: 59 }), "powerShot") && mechanicOpen(career(9, { power: 60 }), "powerShot"), "power shot at Power 60");
+check(!mechanicOpen(career(9, { vision: 59 }), "oneTwo") && mechanicOpen(career(9, { vision: 60 }), "oneTwo"), "call for it at Vision 60");
+check(!mechanicOpen(career(9, { technique: 64 }), "skillMoves") && mechanicOpen(career(9, { technique: 65 }), "skillMoves"), "skill moves at Technique 65");
+check(!mechanicOpen(career(9, { power: 70, technique: 59 }), "knuckle") && !mechanicOpen(career(9, { power: 69, technique: 70 }), "knuckle") && mechanicOpen(career(9, { power: 70, technique: 60 }), "knuckle"), "knuckleball last, at Power 70 and Technique 60");
+check(MECHANICS.every((m) => mechanicOpen(maxed, m.id)), "at 99 everything is open");
 const old = career(0, {}, false);
 check(MECHANICS.every((m) => m.paused ? !mechanicsFor(old)[m.id] : mechanicsFor(old)[m.id]), "a save from before the story order keeps every move but a paused one");
 check(MECHANICS.every((m) => m.guide.title && m.guide.line), "every move has its guide written");

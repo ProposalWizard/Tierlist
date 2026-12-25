@@ -4,7 +4,7 @@
   "include": ["shared", "worker/core", "web/src", "tests"],
   "exclude": [
     "tests/clocks.test.ts",
-    "tests/lastsecond.test.ts",
+    "tests/lastsecond.test.ts", "tests/midway.test.ts", "tests/crowd.test.ts",
     "tests/meta.test.ts",
     "tests/posting",
     "tests/push.test.ts",

@@ -25,7 +25,7 @@ class Frames:
     def next(self):
         b = self.p.stdout.read(self.w * self.h * 3)
         if len(b) == self.w * self.h * 3: self.last = np.frombuffer(b, np.uint8).reshape(self.h, self.w, 3)
-        if self.last is None: raise SystemExit(f"no picture came out of {self.path}: {self.p.stderr.read().decode()[:200]}")
+        if self.last is None: raise SystemExit(hear.cannot(self.path, self.p.stderr.read().decode() or "no picture came out"))
         return self.last
     def close(self): self.p.stdout.close(); self.p.kill(); self.p.wait(); self.p.stderr.close()
 
@@ -33,14 +33,18 @@ class Frames:
 class Footage:
     """What a card may show behind itself: his game, the two games side by side, the sound wave of the computer voice."""
     def __init__(self, film, clip, t0, n): self.f, self.c, self.t0, self.n, self.src, self.cur = film, clip, t0, n, {}, {}; self.k = 0
-    def _get(self, key, spot, w, h):
+    def _get(self, key, spot, w, h, box=None):
         if key not in self.src:
-            file, s = spot; self.src[key] = Frames(self.f.path(file), s + max(0, self.t0), self.n + 2, w=w, h=h, box=self.f.view["game"]); self.cur[key] = (-1, None)
+            file, s = spot; self.src[key] = Frames(self.f.path(file), s + max(0, self.t0), self.n + 2, w=w, h=h, box=box or self.f.view["game"]); self.cur[key] = (-1, None)
         if self.cur[key][0] != self.k: self.cur[key] = (self.k, self.src[key].next())
         return self.cur[key][1]
+    def skip(self): [self.src[k].next() for k in self.src if self.cur[k][0] != self.k]
     def bg(self, t): return self._get("bg", self.c["behind"], 480, 270) if self.c.get("behind") else None
     def game(self, ai, t):
         who = self.f.R.get("ladder_first"); spot = None if is_gap(who) else self.f.look.get("first" if ai == who else "second"); return self._get(ai, spot, W, H) if spot else np.full((H, W, 3), PANEL, np.uint8)
+    def goal(self, ai, t):
+        """The moment of a goal, cut to a tall half picture that never has his camera in it."""
+        who = self.f.R.get("ladder_first"); s = None if is_gap(who) else (self.c.get("spots") or {}).get("first" if ai == who else "second"); return self._get("goal " + ai, s[:2], 958, H, [s[2], 0, 718, 810]) if s else np.full((H, 958, 3), PANEL, np.uint8)
     def wave(self, t):
         x = self.f.voice.get(self.c["file"]); n = 48
         if x is None: return [0.0] * n
@@ -73,12 +77,15 @@ class Film:
         return c["show"] in ("screen", "lapse") or c["show"] == "card" and c.get("cam") is not False and c.get("file") in self.files and self.files[c["file"]]["kind"] in ("screen", "face")
     def _captions(self):
         """Every word he says in the cut, on the cut's clock, in chunks of one or two lines."""
-        run, runs = [], []
+        run = []; last = None; P = {l["k"]: l["t"] for l in json.load(open(os.path.join(HERE, "..", "kit", "prompter.json")))}
         for c in self.C:
             ok = c.get("file") in self.files and not c.get("quiet") and c.get("captions") is not False and c.get("speed", 1) == 1 and c["show"] not in ("lapse", "missing")
             if ok:
-                for w, a, b in words(self.files[c["file"]], self.test):
-                    if a >= c["from"] - .12 and (a + b) / 2 <= c["from"] + c["secs"] and a < c["from"] + c["secs"] - .04: s = c["f0"] / FPS - c["from"]; run.append([w, max(a + s, c["f0"] / FPS), min(b + s, (c["f0"] + c["n"]) / FPS), c])
+                heard = hear.inside(self.files[c["file"]], self.test, c["from"], c["from"] + c["secs"]); text = P.get(c.get("line"), "") or (hear.nearest(heard, [P["C1"], P["C3"]]) if c.get("line") == "check-in" else "")
+                new = (c.get("line"), c.get("says")) != last; last = (c.get("line"), c.get("says"))
+                for i, (w, a, b) in enumerate(hear.fixed(hear.spelled(heard, text), c.get("fix"))):
+                    if new and not i: w = w[:1].upper() + w[1:]                              # a cut that drops "Right," still starts with a capital letter
+                    s = c["f0"] / FPS - c["from"]; run.append([w, max(a + s, c["f0"] / FPS), min(b + s, (c["f0"] + c["n"]) / FPS), c["file"] if c["show"] == "judge" else "Harry"])
         self.words = run; self.chunks = caption_chunks(run) if run else []
         for k in self.chunks:
             near = [c for c in self.C if c["f0"] / FPS - EARLY < k["t1"] and (c["f0"] + c["n"]) / FPS > k["t0"]]; k["cx"] = 684 if any(self.show_cam(c) for c in near) else 960
@@ -98,10 +105,10 @@ class Film:
     def clip_key(self, c, nxt):
         t0, t1 = c["f0"] / FPS - .5, (c["f0"] + c["n"]) / FPS + .1; caps = [[k["cx"], round(k["t0"] - t0, 2), round(k["t1"] - t0, 2), [[w[0], round(w[1] - t0, 2), round(w[2] - t0, 2)] for ln in k["lines"] for w in ln]] for k in self.chunks if k["t1"] > t0 and k["t0"] < t1]
         x = {k: v for k, v in c.items() if k not in ("f0", "why", "says", "part", "part_target")}; f = self.files.get(c.get("file")) or {}
-        return hashlib.md5(json.dumps([x, nxt, caps, self.R.d, self.look, self.view, f.get("path", "").split("?")[0], self.test, self.draft, CODE], sort_keys=True, default=str).encode()).hexdigest()[:16]
+        return hashlib.md5(json.dumps([x, nxt, caps, self.R.d, str(self.R.series()), self.look, self.view, f.get("path", "").split("?")[0], f.get("secs"), self.test, self.draft, CODE], sort_keys=True, default=str).encode()).hexdigest()[:16]
     def paint(self, c, only=None):
         """The finished pictures of one clip, one by one. only = just that one (counted from the clip's first picture)."""
-        i = self.C.index(c); nxt = self.C[i + 1]["early"] if i + 1 < len(self.C) else 0; n = c["n"] + c["early"] - nxt; k0 = only or 0; t0 = (k0 - c["early"]) / FPS; m = n - k0 if only is None else 1
+        last = None; i = self.C.index(c); nxt = self.C[i + 1]["early"] if i + 1 < len(self.C) else 0; n = c["n"] + c["early"] - nxt; k0 = only or 0; t0 = (k0 - c["early"]) / FPS; m = n - k0 if only is None else 1
         show, f = c["show"], self.files.get(c.get("file")); card = c.get("card"); src = cam = None; X = Footage(self, c, t0 + (card or {}).get("into", 0), m); speed = c.get("speed", 1.0); trio = None
         if show in ("screen", "lapse", "face", "judge"): src = Frames(f["path"], c["from"] + t0 * speed, m, speed)
         if show == "card" and self.show_cam(c): cam = Frames(f["path"], c["from"] + t0, m, w=CAM[2], h=CAM[3], box=self.view["cam"] if f["kind"] == "screen" else None)
@@ -109,6 +116,8 @@ class Film:
         try:
             for k in range(k0, k0 + m):
                 t = (k - c["early"]) / FPS; T = c["f0"] / FPS + t; X.k = k
+                if self.draft and only is None and (k - k0) % 2:                         # a draft draws every second picture and shows it twice: half the time, the same length
+                    [s.next() for s in [src, cam] + (trio or []) if s]; X.skip(); yield last; continue
                 if show == "missing": cv = self.slate(c)
                 elif show == "face": cv = Canvas(self.face(src.next(), c, t, i))
                 elif show == "judge": cv = Canvas(src.next().copy())
@@ -119,8 +128,8 @@ class Film:
                     if cam: webcam(cv, cam.next())
                 for o in c.get("over") or []: self.over(cv, o, t, c)
                 ch = self.now(T)
-                if ch: draw_caption(cv, ch, T, ch["cx"])
-                yield finish(cv, self.test)
+                if ch: draw_caption(cv, ch, T, ch["cx"], ahead=not card or card["name"] not in ("season", "reveal", "final"))
+                last = finish(cv, self.test); yield last
         finally: [s.close() for s in [src, cam, X] + (trio or []) if s]
     def face(self, im, c, t, i):
         """His face, full picture. Every second piece sits 12% closer, so a cut inside a line looks meant."""
@@ -154,10 +163,15 @@ class Film:
         if n in ("corner", "stamp", "whose") and is_gap(ai): cv.gap(1316, 24, 580, 120, "whose game") if n != "stamp" else None; return
         if n == "corner": cards.corner_board(cv, t, self.R, ai, o["n"], o.get("passed_at"))
         elif n == "stamp": cards.big_stamp(cv, t, self.R, ai, o["n"], o["at"])
+        elif n == "round": cards.round_tag(cv, t, ai, o["n"])
         elif n == "whose": cv.gap(60, 40, 560, 96, "whose game") if ai is None else cv.label(f"{NAME[ai]}'S GAME", 60, 40, 66, AI[ai], INK) if not any(q["name"] == "corner" for q in c["over"]) else None
         elif n == "rounds": draw_card("rounds", cv, t, self.R, None, dict(on=o["on"]))
         elif n == "judge": cards.judge_tag(cv, t, self.R, o["j"])
         elif n == "then": cv.label(o["text"], 60, 40, 66)
+        elif n == "panel":                                                                # the judges' names over their three faces
+            for j, at in enumerate(o["on"]):
+                s = slam(t, at); nm = cards._judge(self.R, j); x = j * 641 + 319
+                if s: cv.gap(x - 230, 40, 460, 112, f"judge {j + 1}") if is_gap(nm) else cv.label(nm, x, 40, 84, a="m", scale=s, fit=520)
         elif n == "names":
             for j, at in enumerate(o["on"]):
                 s = slam(t, at); nm = cards._judge(self.R, j)
@@ -172,15 +186,17 @@ class Film:
 
     # ---- everything
     def pictures(self, out, clips=None):
-        folder = os.path.join(MEDIA, "test" if self.test else "work", "clips"); os.makedirs(folder, exist_ok=True); lst, t0, made, todo = [], time.time(), 0, clips or self.C; fps = 15 if self.draft else FPS
+        folder = os.path.join(MEDIA, "test" if self.test else "work", "clips"); os.makedirs(folder, exist_ok=True); lst, t0, made, todo = [], time.time(), 0, clips or self.C
         for j, c in enumerate(todo):
             i = self.C.index(c); nxt = self.C[i + 1]["early"] if i + 1 < len(self.C) else 0; f = os.path.join(folder, self.clip_key(c, nxt) + ".mp4"); lst.append(f)
             if os.path.exists(f): continue
             if os.statvfs(MEDIA).f_bavail * os.statvfs(MEDIA).f_frsize < 700e6: raise SystemExit("Stopped: less than 700 MB of disk left.")
             size = (W // 2, H // 2) if self.draft else (W, H); tmp = f[:-4] + ".part.mp4"
             with Writer(tmp, *size, FPS, crf=24 if self.draft else 19) as wr:
-                for k, a in enumerate(self.paint(c)):
-                    wr.write(cv2.resize(a, size, interpolation=cv2.INTER_AREA) if self.draft else a); made += 1
+                was = small = None
+                for a in self.paint(c):
+                    if self.draft: small = small if a is was else cv2.resize(a, size, interpolation=cv2.INTER_AREA); was = a
+                    wr.write(small if self.draft else a); made += 1
             os.replace(tmp, f); print(f"  clip {j + 1} of {len(todo)}  {c['part']:9} {c['show']:7} {c.get('line') or '':9} {c['n'] / FPS:5.1f} s   ({time.time() - t0:.0f} s gone, {made / max(.1, time.time() - t0):.0f} pictures a second)", flush=True)
         L = out + ".txt"; open(L, "w").write("".join(f"file '{f}'\n" for f in lst)); subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", L, "-c", "copy", out], check=True); os.remove(L); return lst
     def gain(self, fid):
@@ -225,6 +241,7 @@ class Film:
             if c["show"] == "card" and not is_gap(o.get("ai", "")): i = card.get("into", 0); out += [(t0 + a - i, s) for a, s in card_sounds(card["name"], self.R, card.get("at"), **o) if a is not None and -.01 <= a - i < end]
             for q in c.get("over") or []:
                 if q["name"] == "stamp": out.append((t0 + q["at"], "stamp"))
+                if q["name"] == "round": out.append((t0, "tick"))
                 if q["name"] in ("rounds", "names"): out += [(t0 + a, "stamp") for a in q["on"] if 0 <= a < end]
         return sorted(out)
     def make(self, out, clips=None):

@@ -7,6 +7,6 @@ export function load(file, max = 20) {
   const S = story(R, after), men = [...U.squad, ...U.targets]; S.ovr = Object.fromEntries(men.map(p => [p.name, p.ovr])); S.men = Object.fromEntries(men.map(p => [p.name, p]));
   S.models = R.test ? { claude: "model name · High", chatgpt: "model name · High" } : J(path.join(HERE, "../plans/models.json")); S.series = J(path.join(HERE, "../../../_shared/series.json")); S.caps = captions(S, S.ovr);
   const clips = fs.existsSync(`${DIR}/goals/goals.json`) ? J(`${DIR}/goals/goals.json`) : {}; if (fs.existsSync(`${DIR}/goals/small.json`)) for (const [k, v] of Object.entries(J(`${DIR}/goals/small.json`).goals)) clips[k] ||= v;
-  const picked = pickGoals(R, max), goals = [...picked.filter(j => clips[j.id]?.file && fs.existsSync(clips[j.id].file)), ...smallGoals(R, picked).filter(j => clips[j.id]?.small)].map(j => ({ ...j, tag: whose(S, j), head: /header/.test(clips[j.id].finish || "") }));
-  return { DIR, R, S, clips, goals };
+  const plays = fs.existsSync(`${DIR}/goals/plays.json`) ? J(`${DIR}/goals/plays.json`).plays : {}, picked = pickGoals(R, max), goals = [...picked.filter(j => clips[j.id]?.file && fs.existsSync(clips[j.id].file)), ...smallGoals(R, picked).filter(j => clips[j.id]?.small)].map(j => ({ ...j, tag: whose(S, j), head: /header/.test(clips[j.id].finish || "") }));
+  return { DIR, R, S, clips, goals, plays };
 }

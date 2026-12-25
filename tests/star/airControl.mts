@@ -4,7 +4,7 @@
  *   npx tsx tests/star/airControl.mts
  */
 import { GAME_AIR_CONTROL, airControlMode, airStrike, airSweetS, beatStrike, ghostStrike, preaimStrike, setTestAirControl, swipeStrike, timingWord, tooSoon } from "../../lib/star/airControl";
-import { AIR_MIN_SEEN_S, airCamK, airCloseFrame, airCrossClock, airPathFor, airWideFrame } from "../../lib/star/airLive";
+import { AIR_MIN_SEEN_S, airCamK, airCloseFrame, airCrossClock, airPathFor, airWideFrame, crosserK, keepIn } from "../../lib/star/airLive";
 import { airContactRead } from "../../lib/star/airborneChance";
 import { CX, GOAL_W } from "../../lib/star/pitch";
 
@@ -36,6 +36,9 @@ check(tooSoon(-0.6, 60, "header") && !tooSoon(-0.3, 60, "header") && !tooSoon(0.
   check(wide.x2 > 62 && wide.x1 < CX - GOAL_W / 2, `as it is crossed: ${wW.toFixed(1)} m across, the crosser and the goal both in it`);
   const far = airCloseFrame({ x: 22, y: 17 }, base, hw);
   check(far.x1 < 21 && far.x2 > CX + GOAL_W / 2 && far.y2 > 22, "a wide, deep one still has the ball, you and the goal in it");
+  const cam = { x1: 20, x2: 42, y1: -5, y2: 40 };
+  check(keepIn(cam, { x: 62, y: 5 }, 1).x2 >= 65 && keepIn(cam, { x: 62, y: 5 }, 0).x2 === 42 && keepIn(cam, { x: 30, y: 5 }, 1).x1 === 20, "the build-up's camera slides across to the man who crosses it");
+  check(crosserK(-0.9) === 0 && crosserK(-0.2) === 1, "...before he crosses it");
   check(airCamK(0, 1.7) === 0 && airCamK(1.7 * 0.7, 1.7) === 1, "the camera is still before you hit it");
 }
 
