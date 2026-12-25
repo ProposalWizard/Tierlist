@@ -16,14 +16,15 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, "../.."), to = path.join(root, "public/star/story");
 const arg = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, "").split("=")));
-/** place-mood of the script → the 3D place and its light, the shot, and how light the grass and the dark are (1 = as it is). */
+/** place-mood of the script → the 3D place and its light, the shot, and the finish (1 = as it is): the dark lifted, the colour
+ *  richer (RUL-3D-014: vivid, never glare; the Rec in the rain stays as it is), the stadium's very bright grass calmed. */
 const LIST = {
   "rec-rain": { set: "rec:rain-day", shot: "pitch" },
-  "rec-golden": { set: "rec:golden-hour", shot: "pitch" },
-  "street-night": { set: "terrace:street-night", cam: "-5.2,1.5,-19.6>-4.6,1.15,-9.6:34", light: 1.22 },
-  "cage-night": { set: "cage:street-night", shot: "goal" },
-  "training-ground-overcast": { set: "city-training:overcast", shot: "corner" },
-  "training-ground-day": { set: "city-training:day", shot: "corner" },
+  "rec-golden": { set: "rec:golden-hour", shot: "pitch", rich: 1.15 },
+  "street-night": { set: "terrace:street-night", cam: "-5.2,1.5,-19.6>-4.6,1.15,-9.6:34", light: 1.3, rich: 1.3 },
+  "cage-night": { set: "cage:street-night", shot: "goal", light: 1.12, rich: 1.3 },
+  "training-ground-overcast": { set: "city-training:overcast", shot: "corner", rich: 1.4 },
+  "training-ground-day": { set: "city-training:day", shot: "corner", rich: 1.15 },
   "pitch-floodlit": { set: "pitch:floodlit-night", cam: "16,1.5,24>-3,3.6,-4:26", grass: 0.55 },
   "pitch-golden": { set: "pitch:golden-hour", cam: "16,1.5,24>-3,3.6,-4:26", grass: 0.7 },
   "pitch-day": { set: "pitch:day", cam: "16,1.5,24>-3,3.6,-4:26", grass: 0.7 },
@@ -31,14 +32,15 @@ const LIST = {
 const SAVE = `
 import sys
 from PIL import Image, ImageEnhance
-src, out, w, light, grass = sys.argv[1], sys.argv[2], int(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5])
+src, out, w, light, grass, rich = sys.argv[1], sys.argv[2], int(sys.argv[3]), *map(float, sys.argv[4:7])
 im = Image.open(src).convert("RGB")
 if light != 1: im = im.point([min(255, round(255 * (i / 255) ** (1 / light))) for i in range(256)] * 3)
 if grass != 1:
-    calm = ImageEnhance.Brightness(ImageEnhance.Color(im).enhance(0.55)).enhance(grass)
+    calm = ImageEnhance.Brightness(ImageEnhance.Color(im).enhance(0.72)).enhance(grass)
     r, g, b = im.split()
     from PIL import ImageChops
     im.paste(calm, mask=ImageChops.subtract(g, ImageChops.lighter(r, b)).point(lambda v: min(255, v * 4)))
+if rich != 1: im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(rich)).enhance(1.04)
 im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
 q = 78
 while True:
@@ -55,7 +57,7 @@ for (const [name, p] of Object.entries(LIST)) {
   for (const [end, size, dpr, w] of [["", "390x844", 2, 720], ["-w", "1440x900", 1, 1440]]) {
     const shoot = [path.join(here, "setbench/shoot.mjs"), `--set=${p.set}`, `--size=${size}`, `--dpr=${dpr}`, `--out=${path.join(tmp, name)}`, p.shot ? `--shot=${p.shot}` : `--cam=${p.cam}`];
     for (let go = 0; ; go++) try { execFileSync("flock", ["-w", "7200", path.resolve(root, "../gl.lock"), "timeout", "240", "nice", "-n", "10", process.execPath, ...shoot], { cwd: root, stdio: ["ignore", "ignore", "inherit"] }); break; } catch (e) { if (go) throw e; } // (a full machine: once more)
-    process.stdout.write(execFileSync("python3", ["-I", "-c", SAVE, path.join(tmp, `${name}-${size}-1.png`), path.join(to, `place-${name}${end}.webp`), String(w), String(p.light ?? 1), String(p.grass ?? 1)], { encoding: "utf8" }));
+    process.stdout.write(execFileSync("python3", ["-I", "-c", SAVE, path.join(tmp, `${name}-${size}-1.png`), path.join(to, `place-${name}${end}.webp`), String(w), String(p.light ?? 1), String(p.grass ?? 1), String(p.rich ?? 1)], { encoding: "utf8" }));
   }
 }
 fs.rmSync(tmp, { recursive: true, force: true });
