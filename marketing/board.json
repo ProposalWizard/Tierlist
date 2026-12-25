@@ -1916,5 +1916,24 @@
    "2026-12-25 Two devlogs broken down (Josh Day 64, GAFFER 2). First three shorts in the build.",
    "2026-12-25 Date in the new plan: 2026-12-26 (moves if a job on Harry's list moves)"
   ]
+ },
+ {
+  "id": "v82-skydive-in-claude",
+  "title": "v82 · Football, But I Secretly Control The Game With My Voice",
+  "stage": "idea",
+  "owner": "Claude",
+  "updated": "2026-12-25T06:31:15Z",
+  "postOn": null,
+  "line": "Harry builds his own Skydive in Claude, then uses it to change the football game by talking while a mate plays it.",
+  "script": "docs/marketing/videos/v82-skydive-in-claude/concept.md",
+  "cover": null,
+  "video": null,
+  "seconds": null,
+  "links": [],
+  "log": [
+   "2026-12-25 Harry: \"I want to build a full YouTube video on recreating skydive in Claude and use this chat to do that\".",
+   "2026-12-25 Research: 94 searches, 1,552 videos. Rebuilding Skydive is crowded (35 in 10 days, middle one 7k). Secretly changing a football game by talking: nobody yet.",
+   "2026-12-25 Waiting on Harry's yes to the angle. Instant changes have to be built before filming."
+  ]
  }
 ]

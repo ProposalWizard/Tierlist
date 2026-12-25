@@ -1,0 +1,11 @@
+{
+ "_why": "One running score across the Claude v ChatGPT videos, so each one gives a reason to watch the next (ref-breakdowns/SUMMARY-ai.md, change 3).",
+ "_how": "Fill `winner` with claude, chatgpt or draw only from the real result, after it is in. A draw gives nobody a point. Every film reads its numbers from here and never types them.",
+ "_card": "End of each film, straight after the verdict, about 2.5 s: THE SERIES, then CLAUDE (orange #D97757) and its points, CHATGPT (teal green #10A37F) and its points, then NEXT and the next line. From the second film on, also a small line in the rules part, about 1.5 s: SERIES SO FAR and the two numbers.",
+ "videos": [
+  { "v": "v79", "posts": "2026-12-27", "what": "THE MAN UNITED JOB", "winner": null, "next": "THEY EACH MAKE FOOTBALL MANAGER 27" },
+  { "v": "v77", "posts": "2026-12-29", "what": "FOOTBALL MANAGER 27", "winner": null, "next": "THEY PLAY EACH OTHER AT FOOTBALL" },
+  { "v": "v78", "posts": "2026-12-31", "what": "THE FOOTBALL MATCH", "winner": null, "next": "THEY EACH MAKE A FOOTBALL ADVERT" },
+  { "v": "v80", "posts": "2027-01-05", "what": "THE ADVERT", "winner": null, "next": null }
+ ]
+}

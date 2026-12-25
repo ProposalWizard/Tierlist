@@ -20,6 +20,8 @@ import { BOOT_SCRIPT } from "@/lib/siteLook/look";
 // The admin screen recorder sits above every page, so moving page never stops
 // a recording (Harry, 12 Nov 2026). Shows nothing until a recording starts.
 import RecorderProvider from "@/components/admin/recorder/RecorderProvider";
+// The same for a live share (Harry, 25 Dec 2026). Shows nothing until one starts; its working parts load then.
+import LiveShareProvider from "@/components/admin/live/LiveShareProvider";
 // The closed beta's "You're in!" notice (Harry, 28 Nov 2026). Shows nothing for almost everyone.
 import BetaWelcome from "@/components/BetaWelcome";
 
@@ -105,12 +107,14 @@ export default function RootLayout({
       <body className={`font-sans bg-gray-950 text-gray-100 min-h-screen flex flex-col overflow-x-hidden`}>
         <PostHogProvider>
           <RecorderProvider>
-            <GlobalNav />
-            <div className="flex-1">{children}</div>
-            <SiteFooter />
-            <CookieConsent />
-            <SiteLook />
-            <BetaWelcome />
+            <LiveShareProvider>
+              <GlobalNav />
+              <div className="flex-1">{children}</div>
+              <SiteFooter />
+              <CookieConsent />
+              <SiteLook />
+              <BetaWelcome />
+            </LiveShareProvider>
           </RecorderProvider>
         </PostHogProvider>
       </body>

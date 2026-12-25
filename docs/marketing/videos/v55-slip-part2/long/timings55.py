@@ -27,7 +27,25 @@ AFTER = {"H1": 0.15, "O1": 0.1, "C2": 0.4, "L28": 0.5, "L34": 0.8, "L35": 0.4,  
          "P2": 0.5, "P3": 0.4, "P4": 0.6, "C1": 0.2, "C3": 0.9, "C4": 0.9, "C5": 0.6, "C6": 1.2, "C7": 1.2, "L08": 0.6, "E1": 0.4,
          "E2": 1.6, "X1": 0.6, "X2": 0.9, "X3": 1.4, "X4": 0.8, "L27": 0.6, "X5": 2.0, "X6": 1.4, "X7": 0.9, "J1": 2.2, "L30": 0.6, "Z1": 0.6}
 
-def build(folder, out_dir=REC, after=None):
+def heard(f):
+    """Word times by whisper, kept beside the recording (KEY.heard.json) so fit55.py's extra turns take seconds; a new recording is heard again."""
+    c = os.path.splitext(f)[0] + ".heard.json"; st = os.stat(f); tag = [st.st_size, st.st_mtime]
+    if os.path.exists(c):
+        d = json.load(open(c))
+        if d["file"] == tag: return [tuple(w) for w in d["words"]]
+    w = [(a, float(b), float(e)) for a, b, e in T32.words_from_whisper(f)]; json.dump(dict(file=tag, words=w), open(c, "w")); return w
+
+def hold(x, words, idx, extra):
+    """A longer pause before word idx (or after the last word when idx is None): cut at the quietest 10 ms between the two words, so no word is
+    clipped. -> (audio, words, how loud the cut point is against the line, dB: over -20 means he ran the two words together)."""
+    h = int(0.01 * SR); lo, hi = (len(x) - 2 * h, len(x)) if idx is None else (int(max(0, words[idx - 1][2] - 0.10) * SR), int((words[idx][1] + 0.05) * SR))
+    lo = min(lo, max(0, hi - 2 * h)); e = [float(np.sqrt(np.mean(x[i:i + h] ** 2)) + 1e-9) for i in range(lo, max(lo + 1, hi - h), h // 2)]; c = lo + int(np.argmin(e)) * (h // 2) + h // 2
+    q = 20 * np.log10(min(e) / (np.sqrt(np.mean(x ** 2)) + 1e-9)); a, b = x[:c].copy(), x[c:].copy(); f = min(int(0.008 * SR), len(a), len(b))
+    if f: a[-f:] *= np.linspace(1, 0, f); b[:f] *= np.linspace(0, 1, f)
+    n = len(words) if idx is None else idx; return np.concatenate([a, np.zeros(int(extra * SR), np.float32), b]), words[:n] + [(w, s + extra, t + extra) for w, s, t in words[n:]], q
+
+def build(folder, out_dir=REC, after=None, beats=None):
+    """beats: {line key: [[word index or None, seconds], ...]}: pauses made longer so that no shot is under 1.2 s (fit55.py works them out)."""
     after = AFTER if after is None else after
     lines = json.load(open(os.path.join(folder, "lines.json"))); rows = []; t = LEAD; voice = []
     for n, (key, chapter, text) in enumerate(lines):
@@ -35,8 +53,11 @@ def build(folder, out_dir=REC, after=None):
                   if os.path.exists(os.path.join(folder, d, key + e))), None)
         if f is None: raise SystemExit(f"no audio for {key} in {folder}")
         x = T32.load_audio(f); dur = len(x) / SR; aj = os.path.splitext(f)[0] + ".json"
-        spoken = T32.words_from_alignment(json.load(open(aj))) if os.path.exists(aj) else T32.words_from_whisper(f)
+        spoken = T32.words_from_alignment(json.load(open(aj))) if os.path.exists(aj) else heard(f)
         words = T32.map_words(text, spoken, dur)
+        for idx, extra in sorted((beats or {}).get(key, []), key=lambda b: 1e9 if b[0] is None else b[0], reverse=True):
+            x, words, q = hold(x, words, idx, extra); dur = len(x) / SR
+            print(f"   {key}: +{extra:.2f} s before '{words[idx][0] if idx is not None else 'the end'}'" + ("  CHECK BY EAR: he runs these two words together" if q > -20 else ""))
         if n:
             prev = rows[-1]
             g = GAP_CHAPTER if chapter != prev["chapter"] else GAP_Q if prev["text"].rstrip().endswith("?") else GAP
@@ -134,4 +155,7 @@ if __name__ == "__main__":
     else:
         fo = sys.argv[1] if len(sys.argv) > 1 else REC + "/voice"
         is6 = any(k == "N10" for k, _, _ in json.load(open(fo + "/lines.json")))       # Harry's take of the v6 script: the v6 beats
-        build(fo, os.environ.get("V55_RUN", REC), AFTER6 if is6 else None)
+        ft = os.environ.get("V55_RUN", REC) + "/fit.json"; ft = json.load(open(ft)) if os.path.exists(ft) else {}
+        af = dict(AFTER6 if is6 else AFTER)
+        for k, x in ft.get("after", {}).items(): af[k] = af.get(k, 0.0) + x
+        build(fo, os.environ.get("V55_RUN", REC), af, ft.get("beats"))

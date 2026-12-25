@@ -4,7 +4,7 @@
 //   node animatic.mjs encode [seed=5001]     one small mp4 per segment, then the whole film
 // Output: .recordings/ucl-imperialism/video/ (git-ignored: never put images or mp4s in git).
 import fs from "fs"; import path from "path"; import { execFileSync, spawn } from "child_process"; import { createRequire } from "module";
-import { buildPlan } from "./plan.mjs";
+import { buildPlan, OPTS } from "./plan.mjs";
 import { OPENING, theOpening, starId } from "./opening.mjs";
 const require = createRequire("/home/user/Tierlist/package.json");
 const here = path.dirname(new URL(import.meta.url).pathname);
@@ -26,6 +26,7 @@ const realBy = Object.fromEntries(specs.map(s => [s.slotKey, s]));
 // ---- each segment -> a list of [still, seconds]; each still has its draw data
 const jobs = new Map();
 const still = (name0, d) => { if (mode.startsWith("final") && !["bug", "nbar", "marks"].includes(d.scr)) d = { ...d, noMarks: true, camOver: d.cam };   /* band and facecam box are laid over in the cut, so they never move with the zoom */ const name = name0.normalize("NFD").replace(/[^A-Za-z0-9-]+/g, "_"); if (!jobs.has(name)) jobs.set(name, d); return name; };
+const wheelStop = T => (OPTS.late && T < 1.9 ? 0.5 : 0.62);   // the share of the wheel's time it turns: a short wheel (after game 5) still leaves the name time to be read
 function shotsOf(s) {
   const g = s.game, e = g ? ev(g) : null, sn = g ? snaps[g - 1] : null, cam = !!g;
   const T = s.dur;
@@ -46,7 +47,7 @@ function shotsOf(s) {
     case "react": return [[still(`call-${s.id}`, { scr: "call", react: true, prompt: s.prompt, cut: s.cut }), T]];
     case "wild": return [[still(`wild-${g}`, { scr: "text", bg: "stad", head: "WILDCARD", body: `${short(e.att)} were knocked out. One match to win their ${CFG.home || "home city"} back from ${short(e.def)}.`, badges: [e.att, e.def] }), T]];
     case "wheel": {   // a smooth spin that eases out (ease-out cubic), 2.5 turns, then lands; one still per ~1/15 s of spin
-      const spin = T * 0.6, N = Math.max(8, Math.min(30, Math.round(spin * 15))), sh = [];
+      const spin = T * (T < 1.9 ? wheelStop(T) : 0.6), N = Math.max(8, Math.min(30, Math.round(spin * 15))), sh = [];
       for (let i = 0; i < N; i++) { const u = i / N, o = Math.round(900 * (1 - u) ** 3); if (o < 1) break; sh.push([still(`wheel-${g}-${o}`, { scr: "wheel", snap: sn, spin: o, wild: !!e.wildcard, cam }), spin / N]); }
       return [...sh, [still(`wheel-${g}`, { scr: "wheel", snap: sn, wild: !!e.wildcard, cam }), T - spin]];
     }
@@ -66,7 +67,7 @@ function shotsOf(s) {
     case "reclaim": return [[still(`reclaim-${g}`, { scr: "text", bg: "stad", head: "THEY'RE HOME", body: `${short(e.att)} take back ${e.wildcard.reclaimed.map(r => r.name).join(", ")}`, badges: [e.att], cam }), T]];
     case "after": return [[still(`board-${g}-plain`, { scr: "board", mode: "plain", snap: sn, cam }), T * 0.4], [still(`board-${g}-after`, { scr: "board", mode: "after", snap: sn, winner: e.winner, taken: e.landsTaken.length, cam }), T * 0.6]];
     case "rebel": return [[still(`rebel-${g}`, { scr: "text", bg: "stad", head: "REBELLION", body: s.label.replace("REBELLION: ", ""), cam }), T]];
-    case "windowIntro": return [[still(`winintro-${g}`, { scr: "text", bg: "stad", head: "TRANSFER WINDOW", body: `Halfway: ${e.alive} clubs left. The weakest club picks first, from every knocked-out squad.`, cam }), T]];
+    case "windowIntro": return [[still(`winintro-${g}`, { scr: "text", bg: "stad", head: "TRANSFER WINDOW", body: `Halfway: ${e.alive} ${OPTS.unit}s left. The weakest ${OPTS.unit} picks first, from every knocked-out squad.`, cam }), T]];
     case "window": return [[still(`window-${s.id}`, { scr: "window", picks: s.picks, cam }), T]];
     case "boot": return [[still(`boot-${s.id}`, { scr: "boot", boot: boots[g - 1], cam }), T]];
     case "winner": return [[still(`board-${g}-after`, { scr: "board", mode: "after", snap: sn, winner: e.winner, taken: e.landsTaken.length }), T * 0.5],
@@ -85,7 +86,9 @@ const openId = k => clubs.findIndex(c => c.key === k), openMan = ([k, n, label])
 function openPair() { const o = theOpening(), [a, b] = (o.pairs || o.duels)[0]; return { att: openId(a[0]), def: openId(b[0]), fromLand: openId(a[0]), targetLand: openId(b[0]) }; }
 function openData() { const o = theOpening(), m = x => (x || []).map(p => p.map(openMan));
   return { snap: { ...snaps[0], ...openPair(), bright: true }, duels: m(o.duels), pairs: m(o.pairs), sides: m(o.sides), duelLook: o.duelLook, title: o.title, sub: CFG.title || "CHAMPIONS LEAGUE IMPERIALISM", count: clubs.length }; }
-const afterSnap = (sn, w) => ({ ...sn, owner: sn.ownerAfter, alive: sn.aliveAfter, att: w, def: w, fromLand: w, targetLand: w });
+// a rebellion comes after the land take: the land-take board shows the island before it, the REBELLION caption the island after it
+const beforeRebel = (sn, e) => (e.rebellion ? { ...sn, ownerAfter: sn.ownerAfter.map((o, l) => (l === e.rebellion.club ? e.winner : o)), aliveAfter: sn.aliveAfter.filter(i => i !== e.rebellion.club) } : sn);
+const afterSnap = (sn, w) => ({ ...sn, owner: sn.ownerAfter, alive: sn.aliveAfter, left: sn.aliveAfter, att: w, def: w, fromLand: w, targetLand: w });
 function liveParts(s) {
   const g = s.game, e = g ? ev(g) : null, sn = g ? snaps[g - 1] : null, T = s.dur, L = (d, t = T) => [{ ...d, dur: t }, t];
   const champ = run.champion, last = snaps[run.events.length - 1], finalSnap = last ? afterSnap(last, champ) : snaps[0];
@@ -98,12 +101,13 @@ function liveParts(s) {
       // two pairs in one line: a hard cut between them, each on a board that lifts its own two lands
       return list.map((p, i) => L({ kind: "open", line: s.line, ...o, [key]: [p], duelLook: o.duelLook && [o.duelLook[i]], count: null, snap: { ...o.snap, att: p[0].id, def: p[1].id, fromLand: p[0].id, targetLand: p[1].id } }, T / list.length)); }
     case "rule": { const ri = segments.filter(x => x.kind === "rule").indexOf(s), gw = g || 1 + ri;   // a CIVIL WAR card shows its own game's board (it showed a later game's until 24 Dec)
-      return [L({ kind: "rule", snap: snaps[gw - 1], head: s.head, body: s.body })]; }
-    case "call": return [L({ kind: "call", prompt: s.prompt, cut: s.cut, snap: g && !["winner", "pre-war"].includes(s.tag) ? sn : null })];
+      return [L({ kind: "rule", snap: snaps[gw - 1], head: s.head, body: s.body, hud: g ? "game" : false })]; }
+    case "call": { const res = g && segments.find(x => x.game === g && x.kind === "result");   // the two badges only before a result: a later question (a rebellion, the window, 8 left) is not about the game just played
+      return [L({ kind: "call", prompt: s.prompt, cut: s.cut, snap: res && segments.indexOf(s) < segments.indexOf(res) && s.tag !== "pre-war" ? sn : null })]; }
     case "react": return [L({ kind: "call", react: true, prompt: s.prompt, cut: s.cut })];
     case "outro": return [L({ kind: "call", react: true, label: "OUTRO", prompt: "Your verdict: best moment, biggest shock, who you would have bet on, what we do next." })];
     case "wild": return [L({ kind: "wild", snap: sn, club: e.att, holder: e.def, body: `${short(e.att)} were knocked out. One match to win their ${CFG.home || "home city"} back from ${short(e.def)}.${s.explain ? " " + s.explain : ""}` })];
-    case "wheel": { const stop = Math.round(T * 0.62 * 30) / 30, w = { kind: "wheel", snap: sn, wild: !!e.wildcard };   // two parts on one clock: turning (nobody lit), then stopped (the attacker lights up). 0.62 = live.js WHEEL_STOP
+    case "wheel": { const stop = Math.round(T * wheelStop(T) * 30) / 30, w = { kind: "wheel", snap: sn, wild: !!e.wildcard, stop: wheelStop(T) };   // two parts on one clock: turning (nobody lit), then stopped (the attacker lights up). 0.62 = live.js WHEEL_STOP
       return [[{ ...w, dur: T, lit: false }, stop], [{ ...w, dur: T, lit: true, clock: stop }, T - stop]]; }
     case "arrow": return [L({ kind: "arrow", snap: sn, tip: s.tip })];
     case "card": return [L({ kind: "card", snap: sn })];
@@ -111,13 +115,13 @@ function liveParts(s) {
     case "result": return [L({ kind: "result", snap: sn, winner: e.winner, score: e.score, pens: e.pens, scorers: e.scorers, out: e.loser })];
     case "steal": return [L({ kind: "steal", snap: sn, fromLand: e.loser, toLand: e.winner, winner: e.winner, loser: e.loser, tip: s.tip, ...s.steal })];
     case "reclaim": return [L({ kind: "note", snap: afterSnap(sn, e.att), hud: "game", focus: e.att, pulse: e.att, head: "THEY'RE HOME", body: `${short(e.att)} take back ${e.wildcard.reclaimed.map(r => r.name).join(", ")}` })];
-    case "after": return [L({ kind: "after", snap: sn, winner: e.winner, taken: e.landsTaken.length })];
-    case "rebel": return [L({ kind: "note", snap: sn, hud: "game", focus: sn.targetLand, pulse: sn.att, head: "REBELLION", body: s.explain || s.label.replace("REBELLION: ", "") })];
-    case "windowIntro": return [L({ kind: "note", snap: afterSnap(sn, e.winner), hud: "game", head: "TRANSFER WINDOW", body: `Halfway: ${e.alive} clubs left. The weakest club picks first, from every knocked-out squad.` })];
+    case "after": return [L({ kind: "after", snap: beforeRebel(sn, e), winner: e.winner, taken: e.landsTaken.length })];
+    case "rebel": return [L({ kind: "note", snap: afterSnap(sn, e.rebellion.club), hud: "game", was: sn.aliveAfter.filter(i => i !== e.rebellion.club), focus: e.rebellion.club, pulse: e.rebellion.club, head: "REBELLION", body: s.explain || s.label.replace("REBELLION: ", "") })];
+    case "windowIntro": return [L({ kind: "note", snap: afterSnap(sn, e.winner), hud: "game", head: "TRANSFER WINDOW", body: `Halfway: ${e.alive} ${OPTS.unit}s left. The weakest ${OPTS.unit} picks first, from every knocked-out squad.` })];
     case "window": return [L({ kind: "window", picks: s.picks })];
     case "boot": return [L({ kind: "boot", boot: boots[g - 1] })];
-    case "winner": return [L({ kind: "after", snap: sn, winner: e.winner, taken: e.landsTaken.length }, T * 0.45), L({ kind: "winner", snap: afterSnap(sn, e.winner), champion: champ, head: short(champ).toUpperCase(), body: CFG.winnerBody || "LAST CLUB STANDING (practice war)" }, T * 0.55)];
-    case "recap": { const gs = [1, 4, 8, 12, 16, 20, 24, 27, 30, 33, 35, 37, 38, 39].filter(x => x <= run.events.length);
+    case "winner": return [L({ kind: "after", snap: sn, winner: e.winner, taken: e.landsTaken.length }, T * 0.45), L({ kind: "winner", snap: afterSnap(sn, e.winner), hud: CFG.score ? "game" : false, champion: champ, head: short(champ).toUpperCase(), body: CFG.winnerBody || "LAST CLUB STANDING (practice war)" }, T * 0.55)];
+    case "recap": { const n = run.events.length, gs = [...new Set([1, 4, 8, 12, 16, 20, 24, 27, 30, 33, 35, 37, 38, 39].map(x => (x === 1 ? 1 : Math.max(1, Math.round(x * n / 39)))))];   // spread over THIS war, ending on its last game (it stopped at game 39 until 25 Dec 2026)
       return gs.map((x, i) => L({ kind: "recap", snap: afterSnap(snaps[x - 1], ev(x).winner), dx: i % 2 ? 30 : -30 }, T / gs.length)); }
     case "end": return [L({ kind: "note", snap: finalSnap, head: "KNOWITBALL", body: "Subscribe · next war: ?", big: champ, bigTop: 120 })];
   }
@@ -131,14 +135,22 @@ const GOALS = fs.existsSync(path.join(OUT, "3d/goals.json")) ? JSON.parse(fs.rea
 const clipsBy = {}; for (const c of DONE) (clipsBy[c.key] ||= []).push(c);
 for (const k in clipsBy) clipsBy[k].sort((a, b) => a.part - b.part);
 if (mode.startsWith("final") || mode === "live") { still("marks-cam", { scr: "marks", cam: true }); still("marks-nocam", { scr: "marks", cam: false }); still("marks-camleft", { scr: "marks", cam: true, camLeft: true }); }
+// a shootout shows its own running score under the match score (24 Dec: the board said 0-0 all the way through). The clips are
+// the end of the shootout (batch3d.mjs): the last kick wins it, the one before is the loser's saved kick, the ones before that go in.
+// states[0] = before the first clip's kick, states[i + 1] = after clip i's kick.
+function pensStates(e, n) { const st = [e.pens.slice()];
+  for (let i = n - 1; i >= 0; i--) { const last = i === n - 1, win = last || (n - 1 - i) % 2 === 0, saved = !last && i === n - 2, was = st[0].slice();
+    if (!saved) was[(win ? e.winner : e.winner === e.att ? e.def : e.att) === e.att ? 0 : 1]--; st.unshift(was); }
+  return st.map(p => p.map(x => Math.max(0, x))); }
 const warGoals = {}, NICE3 = { tap_in: "TAP-IN", header: "HEADER", long_shot: "LONG SHOT", volley: "VOLLEY", penalty: "PENALTY", free_kick: "FREE KICK", bicycle: "BICYCLE KICK", chip: "CHIP", finesse: "FINESSE", placed: "PLACED FINISH", diving_header: "DIVING HEADER", rebound: "REBOUND", solo: "SOLO GOAL", half_volley: "HALF-VOLLEY" };
 if (mode === "final" || mode === "finalstills" || mode === "live") for (const f of film) if (f.s.kind === "slot3d") {
   const k = f.s.slot3d;
-  if (["goal", "ownGoal"].includes(k.type) && k.name) { warGoals[k.name] = (warGoals[k.name] || 0) + (k.type === "goal" ? 1 : 0);
+  if (["goal", "ownGoal"].includes(k.type) && k.name) { warGoals[k.name] = k.war ?? (warGoals[k.name] || 0) + (k.type === "goal" ? 1 : 0);   // k.war (plan.mjs) counts the goals that are not shown too
     f.nbar = still(`nbar-${f.s.id}`, { scr: "nbar", club: k.type === "goal" ? k.club : (k.side === "att" ? ev(f.s.game).def : ev(f.s.game).att), name: k.name, what: k.type === "goal" ? (NICE3[k.finish] || "GOAL") : "OWN GOAL", goals: k.type === "goal" ? warGoals[k.name] : 0 }); }
   // the board keeps the old score until the ball is over the line (goaltimes.mjs works out when, from the clip's own move)
   if (["goal", "ownGoal"].includes(k.type)) { const was = k.score.slice(); was[k.side === "att" ? 0 : 1]--;
     f.fbug0 = still(`fbug0-${f.s.id}`, { scr: "bug", tag: false, snap: snaps[f.s.game - 1], score: was, min: k.min }); }
+  if (k.type === "shootout") f.pens = pensStates(ev(f.s.game), (clipsBy[k.key] || []).length || 1).map((ps, i) => still(`fbug-${f.s.id}-p${i}`, { scr: "bug", tag: false, snap: snaps[f.s.game - 1], score: ev(f.s.game).score, min: null, pens: ps }));
   f.fbug = still(`fbug-${f.s.id}`, { scr: "bug", tag: false, snap: snaps[f.s.game - 1], score: k.type === "shootout" ? ev(f.s.game).score : k.score, min: k.type === "shootout" ? null : k.min });
 }
 
@@ -223,48 +235,61 @@ async function liveRenderer() {
   page.on("pageerror", e => console.error("PAGE ERROR", e.message));
   await page.goto("file://" + path.join(here, "page.html"));
   const cdp = await page.context().newCDPSession(page);
-  const shot = async () => Buffer.from((await cdp.send("Page.captureScreenshot", { format: "jpeg", quality: 90, optimizeForSpeed: true })).data, "base64");
-  // the sea floor, waves and foam pictures (A, W, F0, F1) are the same for every map screen: photograph them once
-  const SEA = {};
+  // on a machine that is overloaded chromium sometimes refuses one picture ("Unable to capture screenshot"): ask again, do not lose the render
+  const snapIt = async o => { for (let k = 0; ; k++) try { return await cdp.send("Page.captureScreenshot", o); } catch (e) { if (k >= 20) throw e; await new Promise(r => setTimeout(r, 500 + 500 * k)); } };
+  const shot = async () => Buffer.from((await snapIt({ format: "jpeg", quality: 94, optimizeForSpeed: true })).data, "base64");
+  // what does not move is photographed (live.js, the bake); a picture the page already has is not taken again
+  // a screen is laid out at 1920 x 1080, then the whole page is shown at the size of the film, 1280 x 720: 2.25 times fewer dots to draw (LIVE_W=1920: as before)
+  const K = +(process.env.LIVE_W || 1280) / 1920, size = async k => { await page.evaluate(k => { const b = document.body.style; b.transformOrigin = "0 0"; b.transform = k === 1 ? "" : `scale(${k})`; window.OUTK = k; }, k); await cdp.send("Emulation.setDeviceMetricsOverride", { width: Math.round(1920 * k), height: Math.round(1080 * k), deviceScaleFactor: 1, mobile: false }); };
+  const TIME = {}, tick = (k, t) => { (TIME[k] ||= [0, 0])[0] += Date.now() - t; TIME[k][1]++; };   // where the minutes go (LIVE_LOG=1)
   async function bake() {
-    const n = await page.evaluate(() => window.bakeCount()); if (!n) return;
-    const steps = await page.evaluate(() => window.bakeSteps()), urls = [];
-    for (let i = 0; i < n; i++) { const step = steps[i], keep = ["A", "W", "F0", "F1"].includes(step);
-      if (keep && SEA[step] && i > 0) { urls.push(SEA[step]); continue; }
-      await page.evaluate(i => window.bakePrep(i), i);
-      if (keep && SEA[step]) { urls.push(SEA[step]); continue; }
-      const jpg = step === "A";
+    const n = await page.evaluate(() => window.bakeCount()); if (!n) return page.evaluate(() => document.documentElement.classList.remove("unseen"));
+    await page.evaluate(() => window.bakePrep(0)); const need = await page.evaluate(() => window.bakeNames());
+    for (let i = 0; i < n; i++) { const { step, name, have } = need[i]; if (have) { tick("kept " + step[0], Date.now()); if (i && step[0] !== "B") continue; }
+      if (i) await page.evaluate(i => window.bakePrep(i), i);   // (the B steps colour the island land by land: each one must run, also when its picture is there)
+      if (have) continue;
+      const jpg = step === "A", tt = Date.now();
       await cdp.send("Emulation.setDefaultBackgroundColorOverride", jpg ? {} : { color: { r: 0, g: 0, b: 0, a: 0 } });
-      const { data } = await cdp.send("Page.captureScreenshot", { format: jpg ? "jpeg" : "png", quality: jpg ? 92 : undefined, optimizeForSpeed: true, clip: { x: 0, y: 0, width: 1920, height: 1080, scale: 1.4 } });
-      const u = `data:image/${jpg ? "jpeg" : "png"};base64,${data}`; if (keep) SEA[step] = u; urls.push(u); }
+      const { data } = await snapIt({ format: jpg ? "jpeg" : "png", quality: jpg ? 92 : undefined, optimizeForSpeed: true, clip: { x: 0, y: 0, width: 1920, height: 1080, scale: 1.4 * K } });   // 1.4 times the film's size: sharp under the pushes
+      await page.evaluate(([k, u]) => window.bakeStore(k, u), [name, `data:image/${jpg ? "jpeg" : "png"};base64,${data}`]); tick("picture " + step[0], tt); }
     await cdp.send("Emulation.setDefaultBackgroundColorOverride", {});
-    await page.evaluate(u => window.bakeApply(u), urls);
+    const tt = Date.now(); await page.evaluate(() => window.bakeApply()); tick("apply", tt);
   }
+  // a screen is built unseen, so the browser does not paint the whole 3D island once for nothing before it is photographed
+  const draw = async (s, d, o = {}) => { const tt = Date.now(); if (K !== 1) { await size(1); await page.evaluate(k => { window.OUTK = k; }, K); } await page.evaluate(([b, a, dd]) => { document.documentElement.classList.add("unseen"); return window.drawOne(b, a, dd); }, [base, assets, { scr: "live", cam: !!s.game && !["call", "react", "outro"].includes(s.kind), ...o, ...d }]); tick("draw", tt); await bake(); if (K !== 1) await size(K); };
   // brightness: the sea look is bright already; the stadium cards keep the gamma measured on their stills
   const LGAM = { card: 1.65, lineup: 1.6, call: 1.75, react: 1.75, outro: 1.75, result: 1.7, window: 1.6, boot: 1.75 };
   let frames = 0, ms = 0; const seen = new Set();
   return {
     async render(s, out, o) {
       const t0 = Date.now(), parts = liveParts(s), tmp = out.replace(/\.mp4$/, ".part.mp4");
+      if (process.env.LIVE_PROBE && process.env.PROBE_EVERY) {   // look at whole games without rendering them: one picture every PROBE_EVERY seconds of every 2D segment
+        const dir = process.env.LIVE_PROBE, step = +process.env.PROBE_EVERY; fs.mkdirSync(dir, { recursive: true }); if (s.kind === "slot3d") return;
+        let off = 0; for (const [d, dur] of parts) { await draw(s, d);
+          for (let q = Math.min(step, dur) * 0.6; q < dur; q += step) { await page.evaluate(t => window.liveAt(t), (d.clock || 0) + q); fs.writeFileSync(path.join(dir, `${s.id}-${s.kind}-${(off + q).toFixed(1).padStart(4, "0")}.jpg`), await shot()); } off += dur; }
+        return; }
       if (process.env.LIVE_PROBE) {   // a look before the long render: three pictures from the first segment of each kind
         const dir = process.env.LIVE_PROBE; const sk = s.kind === "open" ? "open" + s.line : s.kind; if (seen.has(sk) || s.kind === "slot3d") return; seen.add(sk); fs.mkdirSync(dir, { recursive: true });
-        let off = 0; for (const [d, dur] of parts.slice(0, 2)) { await page.evaluate(([b, a, dd]) => window.drawOne(b, a, dd), [base, assets, { scr: "live", cam: !!s.game && !["call", "react", "outro"].includes(s.kind), ...d }]); await bake();
+        let off = 0; for (const [d, dur] of parts.slice(0, 2)) { await draw(s, d);
           for (const u of [0, 0.15, 0.5, 0.8, 0.97]) { await page.evaluate(t => window.liveAt(t), (d.clock || 0) + u * dur); fs.writeFileSync(path.join(dir, `${s.kind}-${s.id}-${(off + u * dur).toFixed(1)}.jpg`), await shot()); } off += dur; }
         return; }
       let vf = `eq=gamma=${LGAM[s.kind] ?? 1}:saturation=${LGAM[s.kind] ? 0.9 : 1}:contrast=${LGAM[s.kind] ? 1.08 : 1}`;
-      if (s.kind === "call" || s.kind === "react") vf += `,drawtext=fontfile=${FONT}:text='%{eif\\:max(1\\,ceil(${s.dur}-t))\\:d}':fontsize=92:fontcolor=white:x=1786-text_w/2:y=933-text_h/2`;   // the live picture is 1920 wide here (the number sat beside the ring until 24 Dec)
+      if (s.kind === "call" || s.kind === "react") vf += `,drawtext=fontfile=${FONT}:text='%{eif\\:max(1\\,ceil(${s.dur}-t))\\:d}':fontsize=${Math.round(92 * K)}:fontcolor=white:x=${(1786 * K).toFixed(1)}-text_w/2:y=${(933 * K).toFixed(1)}-text_h/2`;   // the live picture is 1920 wide here (the number sat beside the ring until 24 Dec)
       if (o.fresh) vf += FLASH;
       const ff = spawn("nice", ["-n", "10", "ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", "30", "-c:v", "mjpeg", "-i", "-", "-vf", vf + ",scale=1280:720,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "25", "-r", "30", "-threads", "2", "-an", tmp], { stdio: ["pipe", "inherit", "inherit"] });
       const N = Math.max(1, Math.round(s.dur * 30)); let done = 0;
       for (let p = 0; p < parts.length; p++) { const [d, dur] = parts[p];
         const F = p === parts.length - 1 ? N - done : Math.round(dur * 30);
-        await page.evaluate(([b, a, dd]) => window.drawOne(b, a, dd), [base, assets, { scr: "live", cam: !!s.game && !["call", "react", "outro"].includes(s.kind), noMarks: false, ...d }]);
-        await bake();
-        for (let i = 0; i < F; i++) { await page.evaluate(t => window.liveAt(t), (d.clock || 0) + i / 30); const buf = await shot(); if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once("drain", r)); }
-        done += F; }
+        await draw(s, d, { noMarks: false }); const tt = Date.now();
+        // once everything has landed and only a slow drift is left, a picture stands for 2 frames (the map) or 3 (a card, a face screen): 15 or 10 a second
+        const calm = Math.max(0, await page.evaluate(() => window.calmAt()) - (d.clock || 0)), flatK = ["call", "react", "outro", "end"].includes(s.kind) ? 3 : 2; let taken = 0;
+        for (let i = 0; i < F;) { await page.evaluate(t => window.liveAt(t), (d.clock || 0) + i / 30); const buf = await shot(), rpt = Math.min(F - i, i / 30 >= calm ? flatK : 1); taken++;
+          for (let q = 0; q < rpt; q++) if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once("drain", r)); i += rpt; }
+        if (process.env.LIVE_LOG) console.log(s.id, s.kind, `calm from ${calm.toFixed(2)} of ${dur.toFixed(2)} s, ${taken} pictures for ${F} frames`);
+        done += F; tick("frames " + s.kind, tt); TIME["frames " + s.kind][1] += F - 1; }
       ff.stdin.end(); await new Promise(r => ff.on("close", r)); fs.renameSync(tmp, out);
       frames += N; ms += Date.now() - t0;
-      if (process.env.LIVE_LOG) console.log(s.id, s.kind, N, `${((Date.now() - t0) / N).toFixed(0)} ms/frame`);
+      if (process.env.LIVE_LOG) console.log(s.id, s.kind, N, `${((Date.now() - t0) / N).toFixed(0)} ms/frame`), console.log(Object.entries(TIME).map(([k, [ms, n]]) => `${k}: ${n} x ${(ms / n).toFixed(0)} ms`).join(" | "));
     },
     async close() { await browser.close(); if (frames) console.log(`live: ${frames} frames, ${(ms / frames).toFixed(0)} ms/frame`); },
   };
@@ -275,7 +300,7 @@ if (mode === "final" || mode === "live") {
   // The 17 Dec motion pass (motion-direction.md, top 5): every held picture moves (push), a new screen slams in (1.35 to
   // 0.97 to 1, one white frame at 40%), a change of world whips in (5 frames, blurred, sideways), hits shake (6 px, 6 f),
   // the arrow and the land take happen CLOSE on the two lands (the rest is greyed in the style code), then pull back.
-  const FO = path.join(OUT, OPENING === "old" ? "final" : "final-o5"), FS = path.join(FO, "segs"); fs.mkdirSync(FS, { recursive: true });
+  const FO = path.join(OUT, process.env.IMP_FINAL || (OPENING === "old" ? "final" : "final-o5")), FS = process.env.IMP_SEGS || path.join(FO, "segs"); fs.mkdirSync(FO, { recursive: true }); fs.mkdirSync(FS, { recursive: true });   // IMP_SEGS: the segments somewhere else (memory, /dev/shm, when the disk is too full to hold them and the film)
   const enc = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p", "-r", "30", "-threads", "2"];
   const WORLD = k => ({ open: "open", cold: "map", arrow: "map", after: "map", recap: "map", wheel: "wheel", card: "stad", lineup: "stad", steal: "stad", window: "stad", boot: "stad",
     call: "face", react: "face", slot3d: "3d", result: "prism" })[k] ?? "prism";
@@ -285,9 +310,12 @@ const GAM = { arrow: 1.2, after: 1.2, recap: 1.2, winner: 1.35, cold: 1.1, wheel
   rule: 1.75, title: 1.75, windowIntro: 1.75, rebel: 1.75, reclaim: 1.75, outro: 1.75, end: 1.75, window: 1.6, boot: 1.75, slot3d: 1.9 };
 const SHAKE = { steal: 0.05, result: 0.3 };
   const pos = st => { try { return JSON.parse(fs.readFileSync(path.join(ST, st + ".json"))); } catch { return null; } };
+  const t0Game = s => s.kind === "open" || s.kind === "cold" || s.kind === "title" || (s.kind === "rule" && !s.game) ? "open" : "end";
   const lines = [], cues = []; let n = 0, t = 0, prev = null, prevW = null, missing = 0; const t0 = Date.now();
-  for (const { s, shots, fbug, fbug0, nbar } of film) {
+  for (const { s, shots, fbug, fbug0, nbar, pens } of film) {
     if (process.env.UPTO && s.id > process.env.UPTO) break;   // a test cut of the opening only
+    if (process.env.IMP_IDS && !process.env.IMP_IDS.split(",").includes(s.id)) continue;   // or single screens (IMP_IDS=s141,s159), for a look at one fix
+    if (process.env.IMP_GAMES && !process.env.IMP_GAMES.split(",").includes(s.game ? String(s.game) : t0Game(s))) continue;   // a proof cut: some games only (IMP_GAMES=10,18,46,end; "open" = the opening, "end" = outro and end card), with IMP_FINAL=<its own folder>
     const out = path.join(FS, s.id + ".mp4"); lines.push(`file '${out}'`);
     const W = WORLD(s.kind), whip = prevW !== null && W !== prevW, slam = !whip && prev !== null && prev !== s.kind;   /* never on the first segment: it made frame 0 pure white (24 Dec) */ prev = s.kind; prevW = W;
     const cue = { seg: s.id, kind: s.kind, game: s.game, t, dur: s.dur, fresh: whip || slam, phase: s.phase, music: s.music, label: s.label };
@@ -297,7 +325,8 @@ const SHAKE = { steal: 0.05, result: 0.3 };
     // a recut of some kinds only (LIVE_KINDS=card,result) or some segments (LIVE_SEGS=s000,s012): a worker renders just those
     if (WORKER && process.env.LIVE_KINDS && !process.env.LIVE_KINDS.split(",").includes(s.kind)) continue;
     if (WORKER && process.env.LIVE_SEGS && !process.env.LIVE_SEGS.split(",").includes(s.id)) continue;   // 3D clips can be re-rendered in place: their segments are cut at assembly
-    if (LV && !skip) { const lock = out + ".lock"; if (fs.existsSync(lock)) { skip = true; if (WORKER) continue; } else fs.writeFileSync(lock, String(process.pid)); }
+    if (LV && !skip) { const lock = out + ".lock"; const held = () => { try { process.kill(+fs.readFileSync(lock, "utf8"), 0); return true; } catch { return false; } };   // a lock left by a worker that died is not a lock
+      if (fs.existsSync(lock) && held()) { skip = true; if (WORKER) continue; } else fs.writeFileSync(lock, String(process.pid)); }
     if (WORKER && (skip || s.kind === "slot3d" && !LV)) { if (skip) continue; }
     const clips = s.kind === "slot3d" ? clipsBy[s.slot3d.key] : null;
     const N = Math.max(1, Math.round(s.dur * 30));
@@ -310,6 +339,9 @@ const SHAKE = { steal: 0.05, result: 0.3 };
       const ins = ["-f", "concat", "-safe", "0", "-i", list, "-loop", "1", "-i", path.join(ST, (fbug0 || fbug) + ".png")];
       let fc = `[0:v]fps=30,scale=1280:720,setsar=1,eq=gamma=1.8:saturation=0.95:contrast=1.05,tpad=stop_mode=clone:stop_duration=3[a];[a][1:v]overlay=0:0:shortest=1${cue.slot.goal != null ? `:enable='lt(t\,${goal.toFixed(3)})'` : ""}[b]`;
       if (cue.slot.goal != null) { ins.push("-loop", "1", "-i", path.join(ST, fbug + ".png")); fc = fc.replace(/\[b\]$/, `[b0];[b0][2:v]overlay=0:0:shortest=1:enable='gte(t\,${goal.toFixed(3)})'[b]`); }
+      if (pens) { let at = 0; ins.splice(0, ins.length, "-f", "concat", "-safe", "0", "-i", list, "-loop", "1", "-i", path.join(ST, pens[0] + ".png")); let lab = "a", from = [0, ...cue.slot.parts.map(p => { const t = at + p.strike + 0.6; at += p.frames / 30; return t; })];   // 0.6 s: about when a penalty reaches the goal
+        fc = `[0:v]fps=30,scale=1280:720,setsar=1,eq=gamma=1.8:saturation=0.95:contrast=1.05,tpad=stop_mode=clone:stop_duration=3[a]`;
+        pens.forEach((st, i) => { if (i) ins.push("-loop", "1", "-i", path.join(ST, st + ".png")); const to = from[i + 1] ?? 999; fc += `;[${lab}][${i + 1}:v]overlay=0:0:shortest=1:enable='gte(t\,${from[i].toFixed(3)})*lt(t\,${to.toFixed(3)})'[${i === pens.length - 1 ? "b" : "q" + i}]`; lab = "q" + i; }); }
       if (nbar && fs.existsSync(path.join(ST, nbar + ".png"))) { ins.push("-loop", "1", "-i", path.join(ST, nbar + ".png")); fc += `;[b][${ins.filter(x => x === "-i").length - 1}:v]overlay=x='if(lt(t\,${T0.toFixed(2)})\,-1400\,-500*pow(max(0\,1-(t-${T0.toFixed(2)})/0.3)\,2))':y=0:shortest=1[c]`; } else fc += ";[b]null[c]";
       ins.push("-loop", "1", "-i", path.join(ST, "marks-cam.png"));   // the facecam box and the band stay on through the 3D too (Pazjor: a corner box through every game)
       fc += `;[c][${ins.filter(x => x === "-i").length - 1}:v]overlay=0:0:shortest=1${CFG.clean ? tagText() : ""}${whip || slam ? FLASH : ""}`;
