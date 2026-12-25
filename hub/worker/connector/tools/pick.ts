@@ -73,6 +73,10 @@ export function readPast(d: Desk, a: { day?: string; time?: string }): number | 
 const SITES: [string, Platform[]][] = [["facebook profile", ["facebook_profile"]], ["youtube shorts", ["youtube"]], ["instagram reels", ["instagram"]], ["facebook page", ["facebook_page"]], ["instagram", ["instagram"]], ["facebook", ["facebook_page", "facebook_profile"]], ["youtube", ["youtube"]], ["twitter", ["x"]], ["tiktok", ["tiktok"]], ["insta", ["instagram"]], ["reels", ["instagram"]], ["yt", ["youtube"]], ["ig", ["instagram"]], ["tt", ["tiktok"]], ["fb", ["facebook_page", "facebook_profile"]], ["x", ["x"]], ["practice", ["practice"]], ["pretend", ["practice"]]];
 const FILLER = /\b(all|every|the|our|my|of|on|to|accounts?|groups?|channels?|ones?|platforms?|just|only)\b/g;
 type Acc = Desk["accounts"][number];
+/** Every account on a platform that takes this format, when only the platform was named: "tiktok", "all instagram accounts". Null when something else was said. For words that is what people mean; a post goes to the main ones (below). */
+export function onPlatform(d: Desk, said: string, kind: Kind): Acc[] | null {
+  const w = tidy(said).toLowerCase().replace(FILLER, " ").replace(/\s+/g, " ").trim(), site = SITES.find(([k]) => w === k || w === `${k}s`), on = site && !d.accounts.some((a) => tidy(a.name).toLowerCase() === w) ? d.accounts.filter((a) => site[1].includes(a.platform) && takes(a, kind)) : []; return on.length ? on : null;
+}
 export interface Picked { accounts: Acc[]; /** What was left out or could also have been meant, in words. */ notes: string[] }
 /** Accounts by name, platform, group ("main"), a mix ("main tiktok", "Harry's Facebook") or "all". A platform or a group leaves out what can't take this format, and says so. */
 export function pickAccounts(d: Desk, said: string[], kind?: Kind): Picked {
