@@ -67,9 +67,11 @@ export interface FaceId {
   // ── lips (6) ──
   /** Half the mouth's width, a share of the head's own; the upper and lower lip's height. */
   mouthW: number; lipUp: number; lipLow: number;
-  /** How strongly the lips are coloured 0.5 … 1; the mouth higher (+) or lower. */
+  /** How strongly the lips are coloured 0.76 … 1 (1 = `lip` itself); the mouth higher (+) or lower. */
   lipTone: number; mouthDy: number;
   lip: string;
+  /** The mouth at rest: a little smile (+, up to 1) or a down-turned one (−); gone as a real expression comes on. Unset: 0. */
+  rest?: number;
   // ── marks (7) ──
   freckles: number; age: number; blush: number;
   /** A mole: 0 none, else where (x from the middle of the face, y from the mouth line). */
@@ -237,7 +239,34 @@ function mixHex(a: string, b: string, t: number): string {
   const p = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
   return `#${[0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * t).toString(16).padStart(2, "0")).join("")}`;
 }
+/**
+ * The brow for a hair colour: the hair's OWN colour, darkened (a ginger man's brows are dark ginger, a fair man's
+ * light brown). Until 25 Dec 2026 near-black was mixed in, and every light-haired man had grey-brown brows.
+ */
+export function browOf(hair: string): string {
+  const k = lum(hair) > 0.42 ? 0.6 : lum(hair) > 0.3 ? 0.62 : lum(hair) > 0.16 ? 0.72 : 1;
+  const ch = (i: number, t: number) => Math.round(Math.min(255, parseInt(hair.slice(1 + i * 2, 3 + i * 2), 16) * k * t)).toString(16).padStart(2, "0");
+  return k === 1 ? hair : `#${ch(0, 1.04)}${ch(1, 0.97)}${ch(2, 0.88)}`;
+}
 const lum = (h: string) => (0.2126 * parseInt(h.slice(1, 3), 16) + 0.7152 * parseInt(h.slice(3, 5), 16) + 0.0722 * parseInt(h.slice(5, 7), 16)) / 255;
+
+/**
+ * HIS LIPS: one colour that reads on his own skin (Harry, 24 Dec 2026: "lips the same colour as the skin").
+ * Rose on light skin, a brown rose on tan and brown, a deep plum brown on the darkest (the shader makes the
+ * lower lip lighter and pinker there, as it is on deep skin). Until 25 Dec 2026 the skin was mixed into the lips
+ * twice, here and again in the shader, and about a third of the rose was left.
+ * Pairs are [how light the skin is 0..1, the lip on it]; `own` −1..1 is his own difference.
+ */
+const LIP_ON: readonly (readonly [number, string])[] = [
+  [0.17, "#52292a"], [0.26, "#653330"], [0.36, "#804137"], [0.47, "#944d41"], [0.56, "#a05448"], [0.67, "#ae6056"], [0.8, "#be6b63"],
+];
+export function lipOn(skin: string, own = 0): string {
+  const x = lum(skin);
+  let c = LIP_ON[LIP_ON.length - 1][1];
+  if (x <= LIP_ON[0][0]) c = LIP_ON[0][1];
+  else for (let i = 1; i < LIP_ON.length; i++) if (x < LIP_ON[i][0]) { const [x0, c0] = LIP_ON[i - 1], [x1, c1] = LIP_ON[i]; c = mixHex(c0, c1, (x - x0) / (x1 - x0)); break; }
+  return mixHex(c, skin, 0.16 + 0.12 * own);
+}
 
 export interface FaceIdContext {
   /** His skin as painted (sRGB hex) and his hair colour (with its grey). */
@@ -326,10 +355,10 @@ export function faceIdFor(id: string, heritage: string, ctx: FaceIdContext): Fac
   const BS = BROW_STYLES[browStyle];
   const hairBase = ctx.hairBase ?? ctx.hair;
   const browBase = mixHex(hairBase, ctx.hair, 0.45);
-  const brow = mixHex(browBase, "#1c1410", lum(browBase) > 0.3 ? 0.45 : lum(browBase) > 0.16 ? 0.25 : 0);
+  const brow = browOf(browBase);
 
-  // lips: his skin towards a rose (light skin) or a deep brown-rose (dark skin)
-  const lip = mixHex(ctx.skin, light > 0.5 ? "#b4584f" : light > 0.32 ? "#8a4338" : "#6a3028", 0.5 + 0.14 * j("liphue"));
+  // lips: one colour that reads on his skin (lipOn), a little of his own either way
+  const lip = lipOn(ctx.skin, j("liphue"));
   const lipK = u("lipfull");
   const lipUp = H.lipUp[0] + (H.lipUp[1] - H.lipUp[0]) * lipK;
   const lipLow = H.lipLow[0] + (H.lipLow[1] - H.lipLow[0]) * clamp(lipK + 0.25 * j("liplow"), [0, 1]);
@@ -375,7 +404,7 @@ export function faceIdFor(id: string, heritage: string, ctx: FaceIdContext): Fac
     browLen: clamp(2.22 + 0.2 * j("browlen"), L.browLen), browGap: clamp(0.06 * j("browgap"), [-0.08, 0.08]), browTaper: clamp(BS.browTaper + 0.08 * j("taper"), [0.22, 0.7]), browPeak: BS.browPeak,
     browDensity: clamp(0.86 + 0.14 * j("browd") - Math.max(0, age - 50) * 0.006, [0.6, 1]),
     brow,
-    mouthW: clamp(1 + 0.1 * j("mouthw"), L.mouthW), lipUp: clamp(lipUp, L.lipUp), lipLow: clamp(lipLow, L.lipLow), lipTone: clamp(0.72 + 0.2 * j("liptone"), [0.5, 1]), mouthDy: 0.001 * j("mouthdy"),
+    mouthW: clamp(1 + 0.1 * j("mouthw"), L.mouthW), lipUp: clamp(lipUp, L.lipUp), lipLow: clamp(lipLow, L.lipLow), lipTone: clamp(0.9 + 0.14 * j("liptone"), [0.76, 1]), mouthDy: 0.001 * j("mouthdy"),
     lip,
     freckles, age: clamp((age - 38) / 22, [0, 1]), blush: light > 0.45 ? clamp(0.25 + 0.35 * j("blush"), [0, 0.7]) : clamp(0.1 + 0.15 * j("blush"), [0, 0.3]),
     mole: moleOn ? 1 : 0, moleX: [0.034, -0.03, 0.022, -0.04][moleSpot] + 0.004 * j("molex"), moleY: [0.03, 0.012, -0.022, 0.045][moleSpot] + 0.003 * j("moley"),

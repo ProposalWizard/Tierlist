@@ -10,7 +10,8 @@ import { setupFor } from "./teams";
 
 export function dressFrame(f: EngineFrame, matchId: string, m: StoryMoment): EngineFrame {
   const setup = setupFor(matchId), plan = planFor(matchId, m.id), names = namesOf(plan);
-  const other = setup.board === "duel" && m.as === "marv";
+  // the cage, his go; or his penalty, against your own keeper
+  const other = (setup.board === "duel" || matchId === "hispen") && m.as === "marv";
   const us = other ? setup.them : setup.us, them = other ? setup.us : setup.them;
   const figures: EngineFrameFigure[] = f.figures.map((g) => ({ ...g, shirt: g.team === "us" ? us.shirt : them.shirt, shorts: g.team === "us" ? us.shorts : them.shorts, sid: names[g.sid] ?? g.sid }));
   (plan.extras ?? []).forEach((e, i) => { const k = e.side === "us" ? us : them; figures.push({ sid: extraSid(e, i), x: e.x, y: e.y, shirt: k.shirt, shorts: k.shorts, team: e.side, kick: false, kickFoot: 1, drawn: true }); });
