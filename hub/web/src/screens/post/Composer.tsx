@@ -2,8 +2,8 @@
 import { ChevronDown, Pencil, Trash2, TriangleAlert } from "lucide-react";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "wouter";
-import { checkTarget, stops, type Problem } from "../../../../shared/checks";
-import { KIND_NAMES, PLATFORM, type Kind } from "../../../../shared/lists";
+import { A_KIND, checkTarget, stops, type Problem } from "../../../../shared/checks";
+import { PLATFORM, type Kind } from "../../../../shared/lists";
 import { fullOptions, takes, usualOf } from "../../../../shared/post";
 import type { PostOptions, PostView } from "../../../../shared/types";
 import { clean, fitWords, type Words } from "../../../../shared/words";
@@ -80,16 +80,18 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
   const show = (id: string, field: string) => { setOpen(id); setTimeout(() => { const el = document.querySelector<HTMLElement>(`[data-acc="${id}"] [data-field="${field}"]`); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); }, 30); };
   if (!version) fixes.push({ key: "video", text: "There is no finished video yet.", ways: [{ label: "Upload it", go: () => setWin("upload") }] });
   else if (!version.urls.length) fixes.push({ key: "file", text: `The file of version ${version.n} is missing.`, ways: [{ label: "Upload it again", go: () => setWin("upload") }] });
-  if (!picked.length) fixes.push({ key: "none", text: "Pick at least one account.", ways: [] });
   const off = picked.filter((r) => !ready(r.a)); if (off.length) fixes.push({ key: "off", text: <><b>{andList(off.map((r) => r.a.name))}</b> {off.length > 1 ? "aren't" : "isn't"} connected.</>, ways: [{ label: "Connect", href: "/accounts" }, out(off.map((r) => r.a.id))] });
   const dup = picked.filter((r) => r.was && !twice.includes(r.a.id) && !draft?.repeatOk); if (dup.length) fixes.push({ key: "dup", text: <><b>{andList(dup.map((r) => r.a.name))}</b> {dup.length > 1 ? "already have" : "already has"} this video{dup.some((r) => r.was!.soon) ? " or a time for it" : ""}.</>, ways: [out(dup.map((r) => r.a.id)), { label: "Post it again", go: () => setTwice((t) => [...t, ...dup.map((r) => r.a.id)]) }] });
   for (const r of picked) for (const p of stops(r.problems)) if (p.where !== "account" || ready(r.a)) fixes.push({ key: r.a.id + p.text, text: p.text, ways: [p.where === "account" || p.where === "video" ? out([r.a.id]) : { label: "Fix it", go: () => show(r.a.id, p.where) }] });
-  if (gone) fixes.push({ key: "time", text: "That time has gone by.", ways: slots[0] ? [{ label: `Use ${when.day(slots[0].day)} ${slots[0].clock}`, go: () => setTime({ day: slots[0]!.day, clock: slots[0]!.clock }) }] : [] }); else if (!now && at == null) fixes.push({ key: "when", text: "Pick a day and a time.", ways: [] });
+  // With no account there is no good time to offer yet either: one thing at a time.
+  const none = !!version && !picked.length;
+  if (none) { /* the button says it */ } else if (gone) fixes.push({ key: "time", text: "That time has gone by.", ways: slots[0] ? [{ label: `Use ${when.day(slots[0].day)} ${slots[0].clock}`, go: () => setTime({ day: slots[0]!.day, clock: slots[0]!.clock }) }] : [] }); else if (!now && at == null) fixes.push({ key: "when", text: "Pick a day and a time.", ways: [] });
 
   /* ---- the button */
   const make = usePostAct(space.id, "post.send"), prep = usePostAct(space.id, "post.prepare"), yes = usePostAct(space.id, "post.approve"), busy = make.busy || prep.busy || yes.busy, [wait, setWait] = useState(false);
   const says = now ? "now" : at != null ? `${when.day(time.day!)}, ${time.clock}` : "", names = picked.map((r) => r.a), hands = names.filter((a) => a.how === "hand");
   const go = async () => {
+    if (none) { document.querySelector<HTMLElement>("[data-acc] input")?.focus(); return; }
     if (fixes.length) { wrongAt.current?.scrollIntoView({ block: "center" }); wrongAt.current?.querySelector<HTMLElement>("button, a")?.focus({ preventScroll: true }); return; }
     setWait(true); const ok = await typing.flush(); await onSettled(); await timeSettled(); setWait(false); if (!ok) return;
     const t = now ? { now: true as const } : { day: time.day!, time: time.clock! }, rep = twice.some((id) => on.includes(id)) || undefined, whole = { videoId: v.id, versionId: version!.id, ...t, accounts: on.map((accountId) => ({ accountId })), repeatOk: rep };
@@ -130,12 +132,12 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
               </div>
             );
           })}
-          {cant.length > 0 && <p className="dim s">Can't take a {KIND_NAMES[v.kind].toLowerCase()} from the hub: {andList(cant.map((a) => a.name))}.</p>}
+          {cant.length > 0 && <p className="dim s">Can't take {A_KIND[v.kind]} from the hub: {andList(cant.map((a) => a.name))}.</p>}
         </section>
       </div>
       <aside className={css.side} aria-label="When and send">
         <div className={css.file}>
-          {v.kind === "static" ? <span className={css.pic}><Thumb src={v.poster} title={v.title} kind={v.kind} words={false} /></span> : <button type="button" className={css.pic} aria-label="Change the cover" onClick={() => setWin("cover")}><Thumb src={v.poster} title={v.title} kind={v.kind} words={false} /></button>}
+          {v.kind === "static" ? <span className={css.pic} data-kind={v.kind}><Thumb src={v.poster} title={v.title} kind={v.kind} words={false} /></span> : <button type="button" className={css.pic} data-kind={v.kind} aria-label="Change the cover" onClick={() => setWin("cover")}><Thumb src={v.poster} title={v.title} kind={v.kind} words={false} /></button>}
           <div>
             {version ? (others.length ? <Menu items={data.versions.map((x) => ({ label: `Version ${x.n}`, note: [x.approved ? "Approved" : "Not approved yet", x.note].filter(Boolean).join(". "), on: x.id === version.id, onPick: () => (draft ? void pickVersion.run({ id: draft.id, versionId: x.id }) : setVerId(x.id)) }))} button={(p) => <button type="button" className={css.ver} {...p}>Version {version.n}<ChevronDown aria-hidden /></button>} /> : <b>Version {version.n}</b>) : <b>No video yet</b>}
             <span className="dim s">{!version ? "Upload it to post it" : version.approved ? "Approved" : helper ? "Not approved yet" : "Not approved yet. Scheduling it approves it too."}</span>
@@ -147,10 +149,10 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
         {fixes.length > 0 && <ul className={css.fixes} ref={wrongAt}>{fixes.map((f) => <li key={f.key}><TriangleAlert aria-hidden /><div><p>{f.text}</p>{f.ways.length > 0 && <div className="row">{f.ways.map((w) => (w.href ? <ButtonLink key={w.label} small href={w.href}>{w.label}</ButtonLink> : <Button key={w.label} small onClick={w.go}>{w.label}</Button>))}</div>}</div></li>)}</ul>}
         <div className={css.do}>
           {draft && helper ? <p className="dim">Waiting for a yes from {waits}.</p>
-            : <Button go={!fixes.length} busy={busy || wait} onClick={() => void go()} className={css.send}>{fixes.length ? `${many(fixes.length, "thing")} to fix first` : <span className={css.two}><b>{helper ? "Send for a yes" : now ? `Post to ${toAccounts(names)} now` : `Schedule to ${toAccounts(names)}`}</b>{!now && says && <small>{says}</small>}</span>}</Button>}
+            : <Button go={!fixes.length && !none} busy={busy || wait} onClick={() => void go()} className={css.send}>{none ? "Pick an account first" : fixes.length ? `${many(fixes.length, "thing")} to fix first` : <span className={css.two}><b>{helper ? "Send for a yes" : now ? `Post to ${toAccounts(names)} now` : `Schedule to ${toAccounts(names)}`}</b>{!now && says && <small>{says}</small>}</span>}</Button>}
           {onClose && <Button bare small onClick={onClose}>Not now</Button>}
         </div>
-        {!fixes.length && (helper && !draft ? <p className="dim s">{waits} says yes, then it goes out.</p> : hands.length > 0 && <p className="dim s">{andList(hands.map((a) => a.name))} {hands.length > 1 ? "are" : "is"} by hand. The hub tells you {now ? "right away" : `at ${time.clock}`}.</p>)}
+        {!fixes.length && !none && (helper && !draft ? <p className="dim s">{waits} says yes, then it goes out.</p> : hands.length > 0 && <p className="dim s">{andList(hands.map((a) => a.name))} {hands.length > 1 ? "are" : "is"} by hand. The hub tells you {now ? "right away" : `at ${time.clock}`}.</p>)}
       </aside>
       {win === "cover" && <Cover video={v} src={v.kind !== "static" ? version?.urls[0]?.url ?? null : null} platforms={names.map((a) => a.platform)} onClose={() => setWin("")} />}
       {momentRow && <Cover video={v} src={version?.urls[0]?.url ?? null} platforms={[momentRow.a.platform]} at={momentRow.options?.coverAt} onMoment={(s) => setOption(momentRow, "coverAt", s)} onClose={() => setWin("")} />}
