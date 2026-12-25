@@ -2,5 +2,5 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "lib": ["ES2023", "DOM", "DOM.Iterable"], "jsx": "react-jsx", "types": ["node", "vite/client"] },
   "include": ["shared", "worker/core", "web/src", "tests"],
-  "exclude": ["tests/service.test.ts", "tests/push.test.ts", "tests/youtube.test.ts", "tests/meta.test.ts", "tests/soak.test.ts", "tests/clocks.test.ts", "tests/together.test.ts", "tests/posting"]
+  "exclude": ["tests/stage.ts", "tests/service.test.ts", "tests/push.test.ts", "tests/youtube.test.ts", "tests/meta.test.ts", "tests/soak.test.ts", "tests/clocks.test.ts", "tests/together.test.ts", "tests/posting"]
 }
