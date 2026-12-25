@@ -459,14 +459,19 @@ export function rowSummary(x: SpeedSummary): SpeedSummary {
 /** Read back: the session's events (every events row, in order, a resent row once) and its newest summary. */
 export function readSessionRows(rows: readonly { kind?: string | null; events?: unknown; summary?: unknown; sampled_at?: string; created_at?: string }[]): { events: SpeedEvent[]; summary: SpeedSummary | null } {
   const events: SpeedEvent[] = [];
-  const seen = new Set<string>();
+  const seen = new Set<string>(), had = new Set<string>();
   let summary: SpeedSummary | null = null;
   const sorted = rows.slice().sort((a, b) => String(a.sampled_at ?? a.created_at ?? "").localeCompare(String(b.sampled_at ?? b.created_at ?? "")));
   for (const r of sorted) {
     if (r.kind === "events" && Array.isArray(r.events)) {
       // a row sent twice (a retry) counts once; two errors alike in one batch both count
       const k = `${r.sampled_at ?? r.created_at ?? ""}|${JSON.stringify(r.events)}`;
-      if (!seen.has(k)) { seen.add(k); events.push(...(r.events as SpeedEvent[])); }
+      if (seen.has(k)) continue;
+      seen.add(k);
+      // an event an earlier row already brought (the page closed on the first send, the next page sent it again) counts once
+      const fresh = (r.events as SpeedEvent[]).filter((e) => !had.has(JSON.stringify(e)));
+      for (const e of fresh) had.add(JSON.stringify(e));
+      events.push(...fresh);
     }
     if (r.kind === "summary" && r.summary && typeof r.summary === "object") {
       const s = r.summary as SpeedSummary;

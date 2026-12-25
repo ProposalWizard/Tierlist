@@ -78,11 +78,15 @@ type Ring = ReturnType<typeof landmarks>["neckRing"];
 const trousers = (LM: LMs, k: [number, number], straight = false, seat = 1.06, cuff?: number, top = LM.waist + 0.01): GarmentSpec => ({ name: "trousers", offset: 0.004, lip: 0.004,
   fields: (pt, arm, _a, leg) => ({ neck: arm > 0.5 ? 1 : pt.y - top, sleeve: NONE, hem: NONE, leg: leg > 0.35 ? LM.ankle - pt.y : NONE }),
   relax: [4, 10], shape: { legs: { top: k[0], hem: k[1], straight, cuff }, torso: { knots: [[0, seat, seat], [1, seat, seat]], hold: true } } });
+/** The sock showing over a shoe: under a short trouser leg his bare ankle showed. */
+const SOCK = 0.05;
 const shoes = (LM: LMs): GarmentSpec => ({ name: "shoes", offset: 0.005, lip: 0.003,
-  fields: (pt, arm, _a, leg) => (leg > 0.5 && arm < 0.5 ? { neck: pt.y - LM.shoeTop, sleeve: NONE, hem: NONE, leg: -pt.y - 0.001 } : OFF),
+  fields: (pt, arm, _a, leg) => (leg > 0.5 && arm < 0.5 ? { neck: pt.y - LM.shoeTop - SOCK, sleeve: NONE, hem: NONE, leg: -pt.y - 0.001 } : OFF),
   relax: [2, 6], shape: { shoe: true } });
-const longTop = (name: string, LM: LMs, ring: Ring, o: { off: number; neck: [number, number, number, number, number?, number?, number?]; hem: number; wrist?: number; shape: GarmentSpec["shape"]; collar?: GarmentSpec["collar"] }): GarmentSpec => ({
-  name, offset: o.off, lip: 0.005, relax: [3, 10], collar: o.collar, shape: o.shape,
+const longTop = (name: string, LM: LMs, ring: Ring, o: { off: number; neck: [number, number, number, number, number?, number?, number?]; hem: number; wrist?: number; shape: GarmentSpec["shape"]; collar?: GarmentSpec["collar"]; sleeve?: false }): GarmentSpec => ({
+  name, offset: o.off, lip: 0.005, relax: [3, 10], collar: o.collar, shape: o.shape, taper: o.sleeve !== false,
+  // (the body under it has its kit's short sleeve modelled in: without this a long sleeve had a step at the elbow, "a t-shirt over it", 25 Dec 2026)
+  armSmooth: 40,
   fields: (pt, arm, armS) => ({ neck: ring(pt, o.neck[0], o.neck[1], o.neck[2], o.neck[3], o.neck[4] ?? 0, o.neck[5] ?? 0.07, o.neck[6] ?? 0.035), sleeve: arm > 0.5 ? (armS - (o.wrist ?? LM.wrist)) * LM.upperArm : NONE, hem: arm > 0.5 ? NONE : o.hem - pt.y, leg: NONE }),
 });
 const shortTop = (name: string, LM: LMs, ring: Ring, o: { off: number; hem: number; sleeve: number; shape: GarmentSpec["shape"]; collar?: GarmentSpec["collar"]; neck?: [number, number, number, number, number?, number?, number?] }): GarmentSpec => ({
@@ -110,7 +114,11 @@ const C = (T: { r: number; g: number; b: number } | undefined, fb: [number, numb
 type RGB = ReturnType<typeof C>;
 function col(three: typeof THREE.Color, c: RGB, k = 1) { return new three(c.r * k, c.g * k, c.b * k); }
 const same = (a: RGB, b: RGB) => Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b) < 0.05;
-const shoeSlot = (u: U, Color: typeof THREE.Color, fb: [number, number, number] = [0.02, 0.02, 0.02]): ClothSlot => ({ color: col(Color, C(u.uShoes?.value, fb)), trim: new Color(0.05, 0.045, 0.04), fabric: "cotton", bands: [0, 0, 0, 0.016] });
+/** The shoe, its sole (gum under a white trainer, white under a coloured one, dark under a black or leather shoe) and the sock over it. */
+const shoeSlot = (u: U, Color: typeof THREE.Color, fb: [number, number, number] = [0.02, 0.02, 0.02]): ClothSlot => {
+  const c = C(u.uShoes?.value, fb), l = 0.3 * c.r + 0.59 * c.g + 0.11 * c.b, white = l > 0.45, dark = l < 0.05;
+  return { color: col(Color, c), trim: white ? new Color(0.3, 0.17, 0.08) : dark ? new Color(0.012, 0.011, 0.01) : new Color(0.72, 0.7, 0.65), trim2: white ? new Color(0.42, 0.42, 0.43) : new Color(0.035, 0.036, 0.042), fabric: "cotton", bands: [-SOCK, 0, 0, white || !dark ? 0.02 : 0.012] };
+};
 
 export interface OutfitDef {
   garments(meta: PersonMeta, variant: string): GarmentSpec[];
@@ -225,7 +233,7 @@ export const OUTFITS: Record<ClothKind, OutfitDef> = {
     },
     slots(u, variant, Color, meta) {
       // a trainer: a thick light rubber sole (3.3 cm showing) whatever the upper (the football boot's is a thin dark edge)
-      return [...OUTFITS.kit.slots(u, variant === "gym-sleeves" ? "kit-sleeves" : "kit", Color, meta), { ...shoeSlot(u, Color, [0.85, 0.84, 0.8]), trim: new Color(0.8, 0.79, 0.76), bands: [0, 0, 0, 0.038] }];
+      return [...OUTFITS.kit.slots(u, variant === "gym-sleeves" ? "kit-sleeves" : "kit", Color, meta), { ...shoeSlot(u, Color, [0.85, 0.84, 0.8]), trim: new Color(0.8, 0.79, 0.76), trim2: new Color(0.7, 0.7, 0.7), bands: [-SOCK, 0, 0, 0.038] }];
     },
     // the bare calf: the long sock's modelled top smoothed away (from the ankle sock up to over the old sock top)
     body(geo, meta) { const { LM } = landmarks(meta); smoothSkin(geo, LM.shoeTop + 0.04, LM.sockTop + 0.07, 0.3, 30); },
@@ -272,9 +280,9 @@ export const OUTFITS: Record<ClothKind, OutfitDef> = {
     garments(meta, variant) {
       const { LM, neckRing } = landmarks(meta);
       return [
-        { ...longTop("shirt", LM, neckRing, { off: 0.006, neck: [0.064, 0.058, 0.072, -0.004, 0, 0.07, 0.02], hem: LM.tuck, wrist: LM.wrist + 0.11, collar: { kind: "shirt", tuck: true, h: 0.026, out: 0.004, fold: 0.012 }, shape: { torso: { knots: [[0, 0.95, 0.96], [0.5, 0.97, 0.98], [1, 0.99, 0.99]] } } }),
+        { ...longTop("shirt", LM, neckRing, { sleeve: false, off: 0.006, neck: [0.064, 0.058, 0.072, -0.004, 0, 0.07, 0.02], hem: LM.tuck, wrist: LM.wrist + 0.11, collar: { kind: "shirt", tuck: true, h: 0.026, out: 0.004, fold: 0.012 }, shape: { torso: { knots: [[0, 0.95, 0.96], [0.5, 0.97, 0.98], [1, 0.99, 0.99]] } } }),
           relax: [0, 8], armSmooth: 40, ...(variant === "suit-open" ? {} : { tie: { top: LM.collarY - 0.022, bottom: LM.waist + 0.02, w: 0.022 } }) },
-        { ...longTop("coat", LM, neckRing, { off: 0.009, wrist: LM.wrist - 0.04, neck: [0.085, 0.072, 0.1, -0.03, 0.27, 0.11], hem: LM.hips[1] - 0.13, collar: { kind: "lapel", h: 0.024, out: 0.004, fold: 0.055 }, shape: { torso: { knots: [[-0.25, 1.08, 1.06], [0.0, 1.06, 1.05], [0.32, 1.02, 1.03], [1, 1.05, 1.04]], pad: 0.02, hem: LM.hips[1] - 0.06, hold: true } } }), armSmooth: 40 },
+        { ...longTop("coat", LM, neckRing, { sleeve: false, off: 0.009, wrist: LM.wrist - 0.04, neck: [0.085, 0.072, 0.1, -0.03, 0.27, 0.11], hem: LM.hips[1] - 0.13, collar: { kind: "lapel", h: 0.024, out: 0.004, fold: 0.055 }, shape: { torso: { knots: [[-0.25, 1.08, 1.06], [0.0, 1.06, 1.05], [0.32, 1.02, 1.03], [1, 1.05, 1.04]], pad: 0.02, hem: LM.hips[1] - 0.06, hold: true } } }), armSmooth: 40 },
         trousers(LM, [1.05, 1.35], true, 1.03), shoes(LM),
       ];
     },
@@ -365,7 +373,7 @@ export const OUTFITS: Record<ClothKind, OutfitDef> = {
     garments(meta) {
       const { LM, neckRing } = landmarks(meta);
       return [
-        longTop("hoodie", LM, neckRing, { off: 0.006, neck: [0.08, 0.07, 0.09, -0.02], hem: LM.hem - 0.02, wrist: LM.wrist - 0.02, collar: { kind: "hood", h: 0.035, out: -0.004 }, shape: { torso: { knots: [[0, 1.0, 1.0], [0.12, 1.1, 1.08], [0.6, 1.1, 1.08], [1, 1.07, 1.05]], boxy: 0.6 } } }),
+        longTop("hoodie", LM, neckRing, { off: 0.006, neck: [0.08, 0.07, 0.09, -0.02], hem: LM.hem - 0.02, wrist: LM.wrist - 0.02, collar: { kind: "hood", h: 0.035, out: -0.004 }, shape: { torso: { knots: [[0, 1.07, 1.07], [0.12, 1.11, 1.1], [0.6, 1.1, 1.08], [1, 1.07, 1.05]], boxy: 0.6 } } }),
         trousers(LM, [1.06, 1.3], false, 1.04, 1.12), shoes(LM),
       ];
     },

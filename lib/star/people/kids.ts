@@ -129,7 +129,7 @@ export function ladLook(id: string, kind: Exclude<KidKind, "girl">, opts: KidLoo
   const club = kit?.shirt ?? "#2b4170", clubTrim = kit?.trim ?? "#eef0f2";
   const fc = faceFor(id, heritage);
   const skin = toonSkinHex(skinIdx);
-  const faceId = kidFace(faceIdFor(id, heritage, { skin, hair: hairColour, hairBase: hairColour, hairId, age, beard: "none", faceType: fc.face, faceK: fc.k, role: "fan" }), age);
+  const faceId = kidFace(faceIdFor(id, heritage, { skin, hair: hairColour, hairBase: hairColour, hairId, beard: "none", faceType: fc.face, faceK: fc.k, role: "fan" }), age);
   const jeans = unit(key, "kjeans") < 0.65 ? "#22314f" : pick(["#1b1d22", "#2e3136", "#4a3b2c"], unit(key, "ktrousers"));
   const trainers = unit(key, "ktrain") < 0.7 ? "#f2f2ef" : "#17181b";
   let cloth: ClothKind, clothColours: KidLookResult["clothColours"], scarf: KidLookResult["scarf"];

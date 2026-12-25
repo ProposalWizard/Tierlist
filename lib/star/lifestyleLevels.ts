@@ -17,6 +17,7 @@
  */
 import type { OwnedItem } from "./types";
 import { ownedFame } from "./fame";
+import { isOneOfEach } from "./shopDefaults";
 
 /** Five names per item, level 1 → level 5. */
 export const LEVEL_NAMES: Record<string, [string, string, string, string, string]> = {
@@ -100,6 +101,8 @@ export function aisleFor(display: string, itemId: string): "boots" | "cans" | St
 
 /** The name to show for one level of one item. Falls back to the stored name. */
 export function levelName(item: Pick<OwnedItem, "id" | "baseId" | "name" | "level">): string {
+  // one of each (Harry, 28 Nov 2026): the thing's own name; its level is only how it looks
+  if (isOneOfEach(item)) return item.name;
   const base = item.baseId ?? item.id;
   const names = LEVEL_NAMES[base];
   const lv = item.level ?? 0;

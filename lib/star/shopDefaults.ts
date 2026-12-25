@@ -427,6 +427,98 @@ export const LIFESTYLE_LEVELS: OwnedItem[] = (() => {
   return out;
 })();
 
+// ═══════════════════════════════════════════════════════════════════════
+//  ONE OF EACH: what the shop sells (Harry, 28 Nov 2026)
+// ═══════════════════════════════════════════════════════════════════════
+//
+// "Instead of 5 tiers of every item, 1 for a lot of them, just DIFFERENT items that cost more or less."
+//
+// 33 things, one price each, on ONE ladder: dearer always means more fame, whatever aisle it is in. It was 161
+// price tags (33 families, five levels each), where a level 5 Music Player cost £5,075 and a level 1 Supercar less
+// than a Studio Flat. The ladder follows what each league pays (V17): the Studio Flat is League One money, the City
+// Apartment and the Penthouse are Championship money, a house takes a Premier League wage, and the estate, the jet
+// and the island are things you save for over years. Boots and cans are not on it: they wear out and follow your wage.
+//
+// The five-level list above stays for careers that already own something from it: it keeps its name, its look and
+// its fame, and it can be swapped for the new one when that is worth more (`ownsAsGood`).
+//
+// `look` (1 to 5) is only how grand the thing looks: the 3D body, the garden, the drive and the stories read it from
+// `level`, the way they always have. It also matches the shop's picture (public/star/shop2d/one/): the black
+// smartwatch, the platinum watch, the navy suit.
+export const ONE_SUFFIX = "-one";
+
+interface OneSpec { base: string; name: string; category: OwnedItem["category"]; price: number; fame: number; look: number }
+
+const ONE_OF_EACH: OneSpec[] = [
+  // pocket money (non-league and League Two)
+  { base: "cap", name: "Club Cap", category: "item", price: 90, fame: 2, look: 2 },
+  { base: "shades", name: "Sunglasses", category: "item", price: 140, fame: 3, look: 2 },
+  { base: "phone", name: "Phone", category: "item", price: PHONE_PRICE, fame: 4, look: 1 },
+  { base: "headphones", name: "Headphones", category: "item", price: 220, fame: 5, look: 2 },
+  { base: "music", name: "Speakers", category: "item", price: 320, fame: 6, look: 3 },
+  { base: "console", name: "Games Console", category: "item", price: 450, fame: 7, look: 3 },
+  { base: "smartwatch", name: "Smartwatch", category: "item", price: 650, fame: 8, look: 1 },
+  { base: "tablet", name: "Tablet", category: "item", price: 900, fame: 9, look: 3 },
+  { base: "silver", name: "Silver Chain", category: "item", price: 1_500, fame: 10, look: 3 },
+  { base: "tv", name: "Big TV", category: "item", price: 2_000, fame: 11, look: 3 },
+  // a season's saving in League One
+  { base: "bike", name: "Motorbike", category: "vehicle", price: 2_700, fame: 12, look: 1 },
+  { base: "gaming-pc", name: "Gaming PC", category: "item", price: 3_500, fame: 13, look: 4 },
+  { base: "suit", name: "Designer Suit", category: "item", price: 5_000, fame: 14, look: 4 },
+  { base: "car-2", name: "Hatchback", category: "vehicle", price: 8_000, fame: 16, look: 1 },
+  { base: "flat-1", name: "Studio Flat", category: "property", price: 10_000, fame: 18, look: 2 },
+  // Championship money
+  { base: "car-1", name: "Family Car", category: "vehicle", price: 14_000, fame: 20, look: 2 },
+  { base: "art", name: "Painting", category: "item", price: 20_000, fame: 22, look: 3 },
+  { base: "flat-2", name: "City Apartment", category: "property", price: 35_000, fame: 26, look: 3 },
+  { base: "suv", name: "Luxury SUV", category: "vehicle", price: 45_000, fame: 30, look: 3 },
+  { base: "gold", name: "Gold Watch", category: "item", price: 60_000, fame: 34, look: 3 },
+  { base: "penthouse", name: "Penthouse", category: "property", price: 90_000, fame: 38, look: 4 },
+  { base: "classic", name: "Classic Car", category: "vehicle", price: 120_000, fame: 42, look: 3 },
+  // Premier League money
+  { base: "diamond", name: "Diamond Necklace", category: "item", price: 180_000, fame: 48, look: 5 },
+  { base: "car-3", name: "Sports Car", category: "vehicle", price: 250_000, fame: 55, look: 4 },
+  { base: "stable", name: "Horse Stable", category: "property", price: 350_000, fame: 62, look: 3 },
+  { base: "house-1", name: "Gated House", category: "property", price: 450_000, fame: 70, look: 4 },
+  { base: "rolex", name: "Iced Watch", category: "item", price: 600_000, fame: 80, look: 5 },
+  { base: "car-4", name: "Supercar", category: "vehicle", price: 900_000, fame: 92, look: 5 },
+  // things you save for over years
+  { base: "villa", name: "Beach Villa", category: "property", price: 1_300_000, fame: 110, look: 3 },
+  { base: "house-2", name: "Mansion", category: "property", price: 2_500_000, fame: 130, look: 4 },
+  { base: "estate", name: "Country Estate", category: "property", price: 5_000_000, fame: 160, look: 4 },
+  { base: "jet", name: "Private Jet", category: "vehicle", price: 7_000_000, fame: 200, look: 5 },
+  { base: "island", name: "Private Island", category: "property", price: 10_000_000, fame: 250, look: 5 },
+];
+
+export const SHOP_ITEMS_DEFAULT: OwnedItem[] = ONE_OF_EACH.map((o) => ({
+  id: `${o.base}${ONE_SUFFIX}`, name: o.name, category: o.category, level: o.look, baseId: o.base, price: o.price, lifestyleValue: o.fame,
+}));
+
+/** From the one-of-each list (its own name and price), not one of the old five levels. */
+export function isOneOfEach(x: { id: string }): boolean {
+  return x.id.endsWith(ONE_SUFFIX);
+}
+
+/** A thing at the top of the range: £100,000 or more. An old save's level 5 still counts. */
+export const TOP_THING_PRICE = 100_000;
+export function isTopThing(x: Pick<OwnedItem, "id" | "level" | "price">): boolean {
+  return isOneOfEach(x) ? x.price >= TOP_THING_PRICE : x.level === 5;
+}
+
+/**
+ * Do you already have this, or something as good in its place? One rule for the shop's page and the buying itself.
+ * Old levels keep their own rule (the same level or a lower one is not for sale). A new thing counts as owned when
+ * what you have is worth as much fame, so an old Track Racer is never swapped for a plainer car, and an old Rusty
+ * Kit Car can be. Worn out counts as not having it.
+ */
+export function ownsAsGood(mine: OwnedItem | undefined, item: OwnedItem): boolean {
+  if (!mine || mine.seasonsLeft === 0) return false;
+  if (mine.id === item.id) return true;
+  if (isOneOfEach(item) || isOneOfEach(mine)) return mine.lifestyleValue >= item.lifestyleValue;
+  const level = mine.level ?? LIFESTYLE_LEVELS.find((l) => l.id === mine.id)?.level ?? 0;
+  return level > 0 && (item.level ?? 0) <= level;
+}
+
 /** The item or boot a level entry is a level of. */
 export function baseIdOf(x: { id: string; baseId?: string }): string {
   return x.baseId ?? x.id;
