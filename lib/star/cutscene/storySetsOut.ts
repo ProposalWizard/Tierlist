@@ -162,7 +162,14 @@ function buildRec(S: Stage) {
   P.cyl(1.3, 2.3, 34, -112, 28, -64, mixHex(gold ? "#8a5a48" : "#6d6f6e", far, 0.45), 12); P.cyl(1.6, 1.6, 0.9, -112, 43.5, -64, far, 12);
   { const pc = gold ? "#8d6c64" : "#7d8887", py = [{ x: -78, z: 22, h: 30, yaw: 1.2 }, { x: -86, z: -26, h: 33, yaw: 1.35 }, { x: -104, z: -84, h: 36, yaw: 1.5 }]; for (const p of py) pylon(P, p.x, p.z, p.h, p.yaw, pc); wires(P, py[0], py[1], pc); wires(P, py[1], py[2], pc); }
 
-  { const c0 = mixHex(gold ? "#96705f" : "#7a8584", far, 0.35); for (const [x, z, w, h, yaw] of [[104, -34, 22, 27, 0.35], [118, -3, 20, 33, 0.2], [96, 24, 24, 24, -0.15]] as number[][]) P.in({ at: [x, 0, z], rot: [0, yaw, 0] }, () => { P.box(11, h, w, 0, h / 2, 0, c0); for (let y = 2.4; y < h - 1; y += 2.7) P.box(0.3, 1.1, w - 1.2, -5.5, y, 0, tone(c0, -0.14)); P.box(4, 2.6, 6, 0, h + 1.2, 0, tone(c0, -0.08)); }); }
+  // the tower blocks: the mist would take all of it (110 m off), so they carry their own: blue-grey with rows of windows, gone to mist at the foot
+  { const b = new Bag(T), top = gold ? "#9a7468" : "#6c7b82", mist = gold ? "#dba47f" : "#b9c5c4";
+    for (const [x, z, w, h, yaw] of [[104, -34, 22, 27, 0.35], [118, -3, 20, 33, 0.2], [96, 24, 24, 24, -0.15]] as number[][]) b.in({ at: [x, 0, z], rot: [0, yaw, 0] }, () => {
+      const n = Math.round(h / 2.7), s = h / n;
+      for (let j = 0; j < n; j++) { const k = Math.max(0, 1 - (j + 0.5) / (n * 0.85)) ** 0.9, c = mixHex(top, mist, k), y = j * s; b.box(11, s, w, 0, y + s / 2, 0, c); for (let i = -4; i <= 4; i++) { const Z = (i * (w - 2)) / 9; b.quad([-5.6, y + 0.8, Z - 0.7], [-5.6, y + 0.8, Z + 0.7], [-5.6, y + 2.1, Z + 0.7], [-5.6, y + 2.1, Z - 0.7], (i * 7 + j * 5 + Math.round(x)) % 13 === 0 ? mixHex("#e8c27c", c, 0.25 + k * 0.6) : mixHex(gold ? "#6f4f4c" : "#4a5d68", c, 0.25 + k * 0.7)); } }
+      b.box(4, 2.6, 6, 0, h + 1.2, 0, tone(top, -0.05));
+    });
+    const m = S.add(b.mesh(S.keep(new T.MeshBasicMaterial({ vertexColors: true, fog: false, side: T.DoubleSide })), { cast: false, receive: false, name: "towers" })); S.keep(m.geometry); }
 
   // ── the old car by the gate, and the new one ──
   const cAt = REC.carAt, cYaw = REC.carYaw, old = S.vehicle(oldHatch(T, kit), cAt, cYaw), b2 = S.vehicle(bigCar(T, kit, "black"), REC.car2At, REC.car2Yaw);

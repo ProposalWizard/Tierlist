@@ -25,9 +25,9 @@ export async function playMatch(page, pic, { goals = true, seconds = 600 } = {})
   }
   throw new Error("the match never ended");
 
-  async function kick(moment) {
+  async function kick(moment, n) {
     const b = await page.evaluate(() => { const g = window.__engineView3dBall; return g ? { x: g.x, y: g.y } : { x: innerWidth / 2, y: innerHeight * 0.66 }; });
-    const a = goals ? 0 : 0.9, len = 78, dx = -Math.sin(a) * len, dy = Math.cos(a) * len;
+    const a = goals ? [0, -0.25, 0.25, -0.12, 0.12, -0.4, 0.4][n % 7] : 0.9, len = 78, dx = -Math.sin(a) * len, dy = Math.cos(a) * len;
     await page.mouse.move(b.x, b.y); await page.mouse.down();
     for (let i = 1; i <= 8; i++) { await page.mouse.move(b.x + (dx * i) / 8, b.y + (dy * i) / 8); await sleep(30); }
     await sleep(500); await pic(`${moment}-pull`);

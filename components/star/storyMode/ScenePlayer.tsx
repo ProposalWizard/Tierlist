@@ -5,7 +5,7 @@
  * the place when a phone cannot run it.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import type { StoryBook, StoryState } from "@/lib/star/storyMode/types";
+import type { StoryBook, StoryState, StoryScene } from "@/lib/star/storyMode/types";
 import { STORY_PEOPLE } from "@/lib/star/storyMode/check";
 import { readClock } from "@/lib/star/life/decision";
 import TalkUI from "../talk/TalkUI";
@@ -16,7 +16,7 @@ import MatchSlot, { fetchMatch } from "./MatchSlot";
 import { ScoreCard } from "./match/Cards";
 import type { BackCard } from "./match/StoryMatch";
 import "./match/storyMatch.css";
-import { Picture } from "./pictures";
+import { Picture, fetchPicture, pic } from "./pictures";
 import { StoryTitle } from "./Pages";
 import { pitchFont } from "@/components/star/ui/pitchFont";
 import { storySound } from "./storySound";
@@ -26,6 +26,10 @@ export type { LiveStage };
 export const NO_STAGE: LiveStage = { open: async () => {}, begin() {}, dir() {}, line() {}, choice() {}, answered() {}, next() {}, leave() {}, back: async () => {}, pause() {}, headOf: () => null, dispose() {} };
 /** The score, on the way back: the old number is seen, it turns, the new one is read. */
 const BACK_MS = 1900;
+/** A place that takes longer than this to get ready shows its still (never a black screen); and how long a still or a card takes to melt into the place. */
+const LONG_MS = 700, MELT_MS = 320;
+/** The still for the wait: the place's own wide view (what the scene opens on), else the card's. */
+const waitOf = (s: StoryScene) => [`wide-${s.place}-${s.mood}`, `place-${s.place}-${s.mood}`].find((x) => pic(x)) ?? null;
 export const NO_SOUND: SoundLike = { scene() {}, play() {}, hush() {}, match() {} };
 
 export interface ScenePlayerProps {
@@ -56,7 +60,8 @@ export default function ScenePlayer({ book, from, onScene, onChapterEnd, onEndin
   const stage = useRef<LiveStage>(NO_STAGE);
   const place = useRef<HTMLDivElement>(null);
   /** The score card on the way back from a match: `read` says it has been up long enough. */
-  const [back, setBack] = useState<(BackCard & { read: () => void; done: boolean }) | null>(null);
+  const [back, setBack] = useState<(BackCard & { read: () => void; done: boolean; out?: boolean }) | null>(null);
+  const [veil, setVeil] = useState<{ scene: StoryScene; out: boolean; first?: boolean } | null>(null);
   const [live, setLive] = useState(false);
 
   useEffect(() => {
@@ -90,7 +95,27 @@ export default function ScenePlayer({ book, from, onScene, onChapterEnd, onEndin
   }, []);
   const seen = !!view && !view.black && !view.match;
   const talked = seen || !!back?.done && !!view?.line; // (or the next place is there, or somebody speaks out of the black)
-  useEffect(() => { if (talked) setBack(null); }, [talked]);
+  useEffect(() => {
+    if (!talked) return;
+    setBack((x) => x && { ...x, out: true });
+    const t = window.setTimeout(() => setBack((x) => (x?.out ? null : x)), MELT_MS);
+    return () => window.clearTimeout(t);
+  }, [talked]);
+  // the wait for a place: its still after a moment, melting into the place itself; no still of it, plain black
+  const coming = view?.coming ?? null, shown = useRef(false), waited = useRef("");
+  useEffect(() => {
+    if (coming) {
+      const name = waitOf(coming);
+      if (!name) return;
+      fetchPicture(name);
+      const first = !shown.current; shown.current = true; // (nothing has been on the screen yet: at once, with its title)
+      const t = window.setTimeout(() => { waited.current = coming.id; setVeil({ scene: coming, out: false, first }); }, first ? 0 : LONG_MS);
+      return () => window.clearTimeout(t);
+    }
+    setVeil((x) => x && { ...x, out: true });
+    const t = window.setTimeout(() => setVeil((x) => (x?.out ? null : x)), MELT_MS);
+    return () => window.clearTimeout(t);
+  }, [coming]);
 
   // Space goes past a silence (the talk screen has its own keys for a line); Escape stops for a moment
   const silence = !!view?.silence || (!!view && !view.line && !view.answers && !view.match);
@@ -107,15 +132,16 @@ export default function ScenePlayer({ book, from, onScene, onChapterEnd, onEndin
   const head = useCallback(() => (who && !heard ? stage.current.headOf(who) : null), [who, heard]);
   const colour = who ? STORY_PEOPLE[who]?.colour : undefined;
   const strip = useMemo(() => <div style={{ height: 40 }} />, []);
-  const scene = view?.scene ?? null;
+  const scene = view?.scene ?? null, titled = view?.black ? (veil && !veil.out && !back && coming ? veil.scene : null) : scene;
   return (
     <div className="sty-play" data-sty-page="play" data-scene={scene?.id ?? ""} data-speaker={who ?? ""} data-3d={live ? 1 : 0} style={{ "--sty-who": colour } as CSSProperties}>
       {scene && <Picture key={`${scene.place}/${scene.mood}`} name={`place-${scene.place}-${scene.mood}`} mood={scene.mood} />}
       <div ref={place} className="sty-stage" aria-hidden />
-      <div className="sty-black" data-on={!view || view.black ? 1 : 0} data-cut={back ? 1 : 0} />
+      <div className="sty-black" data-on={!view || view.black ? 1 : 0} data-cut={back || veil ? 1 : 0} />
+      {veil && !back && <div className="sty-veil" data-out={veil.out ? 1 : 0} data-first={veil.first ? 1 : 0}><Picture name={waitOf(veil.scene)!} mood={veil.scene.mood} now /></div>}
       {view && <>
       {!paused && silence && <button type="button" className="sty-tap" aria-label="Go on" tabIndex={-1} onClick={player.current?.tap} data-sty="tap" />}
-      {scene && scene.card && !view.black && <div key={`card/${scene.id}`} className="sty-card0" data-sty-card>{scene.card}</div>}
+      {titled?.card && <div key={`card/${titled.id}`} className="sty-card0" data-wait={waited.current === titled.id ? (view?.black ? "on" : "over") : undefined} data-sty-card>{titled.card}</div>}
       {view.title && <div className="sty-drop"><StoryTitle /></div>}
       <TalkUI line={view.line} head={head} answers={view.answers} clock={view.clock} hidden={paused || !!view.match || view.black && !view.line}
         onAdvance={() => player.current?.advance()} onAnswer={(id) => player.current?.pick(id)} strip={strip} />
@@ -123,7 +149,7 @@ export default function ScenePlayer({ book, from, onScene, onChapterEnd, onEndin
       {view.match && !noMatch && <MatchSlot key={view.match.match.id} match={view.match.match} flags={view.match.flags} onDone={matchOver} />}
       {!view.match && <button type="button" className="sty-pause" onClick={() => setPaused(true)} aria-label="Pause" data-sty="pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg></button>}
       </>}
-      {back && !talked && <div className={`sm sm-back ${pitchFont.variable}`}><ScoreCard kind="back" card={back.card} was={back.was} onSkip={back.read} /></div>}
+      {back && <div className={`sm sm-back ${pitchFont.variable}`} data-out={back.out ? 1 : 0}><ScoreCard kind="back" card={back.card} was={back.was} onSkip={back.read} /></div>}
       {paused && (
         <div className="sty-sheet" role="dialog" aria-modal aria-label="Paused" data-sty-page="paused">
           <div>
