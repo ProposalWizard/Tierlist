@@ -1,5 +1,6 @@
 import { mulberry32 } from "../season";
 import { CLUB_SHORT_NAMES } from "../clubs";
+import { cutText } from "../cleanText";
 import type { Facts, FactValue, VoiceProfile } from "./types";
 
 /**
@@ -254,8 +255,9 @@ export function groupedGoalLines<T>(
 
 export function initialsOf(name: string): string {
   const parts = name.replace(/^@/, "").split(/[\s_]+/).filter(Boolean);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  // Whole characters: half an emoji here stopped careers saving (cleanText.ts).
+  if (parts.length === 1) return cutText(parts[0], 2).toUpperCase();
+  return (cutText(parts[0], 1) + cutText(parts[parts.length - 1], 1)).toUpperCase();
 }
 
 export function ordinal(n: number): string {

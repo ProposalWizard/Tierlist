@@ -22,6 +22,7 @@ import { kitsOf } from "@/lib/star/kits";
 import { storyTalkOptions } from "@/lib/star/world3d/storyPlaces/cast";
 import type { WorldController } from "@/lib/star/world3d/testScene";
 import type { HomeController } from "@/lib/star/home3d/scene";
+import type { TalkStage } from "../talk/talkStage";
 
 const TalkWorld3D = dynamic(() => import("./TalkWorld3D"), { ssr: false });
 const Office3DCareer = dynamic(() => import("../Office3D").then((m) => m.Office3DCareer), { ssr: false });
@@ -32,7 +33,8 @@ const StoryPlace3D = dynamic(() => import("./StoryPlace3D"), { ssr: false });
 const ready = (k: string) => { (window as unknown as Record<string, boolean>)[k] = true; (window as unknown as { __place3dReady?: string }).__place3dReady = k; };
 
 /** The world kit's place, with him in it; you walk up to him once it is built. */
-function WorldTalk3D({ career, place, personId, onFail }: { career: CareerState; place: "compound" | "canteen" | "reception" | "gym"; personId: string | null; onFail?: () => void }) {
+function WorldTalk3D({ career, place, personId, onFail, stage }: { career: CareerState; place: "compound" | "canteen" | "reception" | "gym"; personId: string | null; onFail?: () => void; stage?: TalkStage }) {
+  useEffect(() => { stage?.setReady(false); return () => stage?.setReady(null); }, [stage]);
   const host = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready">("loading");
   const failRef = useRef(onFail); failRef.current = onFail;
@@ -54,7 +56,7 @@ function WorldTalk3D({ career, place, personId, onFail }: { career: CareerState;
     }, { place, kit, number: career.squadNumber ?? 9, club, mates: mate ? [mate, ...others] : others, chat: () => null, sky: "day" }))
       .then((c) => {
         if (gone) { c.dispose(); return; }
-        ctrl = c; setState("ready"); ready("__world3dTalkReady");
+        ctrl = c; setState("ready"); ready("__world3dTalkReady"); stage?.setReady(true);
         // you walk up to him (the kit's own walk-up and talk camera)
         const target = staffId ?? mate?.id;
         if (target) window.setTimeout(() => { if (!gone) ctrl?.tapId(target); }, 600);
@@ -110,7 +112,8 @@ async function frameGuest(c: HomeController, guestId: string) {
 }
 
 /** Your house, with him round as its guest (the living house's first team-mate is him). */
-function HomeTalk3D({ career, personId }: { career: CareerState; personId: string | null }) {
+function HomeTalk3D({ career, personId, stage }: { career: CareerState; personId: string | null; stage?: TalkStage }) {
+  useEffect(() => { stage?.setReady(false); return () => stage?.setReady(null); }, [stage]);
   const guestCareer = useMemo<CareerState>(() => {
     if (!personId) return career;
     const info = personInfo(career, personId);
@@ -133,6 +136,7 @@ function HomeTalk3D({ career, personId }: { career: CareerState; personId: strin
           const room = ids.includes("lounge") ? "lounge" : ids[0];
           void (async () => {
             if (room && c.room() !== room) await c.goToRoom(room);
+            stage?.setReady(true);
             if (!personId) return;
             for (let i = 0; i < 24; i++) {
               if (c.tapThing?.(`guest-mate:${personId}`)) {
@@ -152,7 +156,9 @@ function HomeTalk3D({ career, personId }: { career: CareerState; personId: strin
 }
 
 /** You in your car on the road (the drive, no call, no event, no sound). */
-function DriveTalk3D({ career }: { career: CareerState }) {
+function DriveTalk3D({ career, stage }: { career: CareerState; stage?: TalkStage }) {
+  // (the road has no word for "I am on": its first picture is up well inside this)
+  useEffect(() => { stage?.setReady(false); const id = window.setTimeout(() => stage?.setReady(true), 2500); return () => { window.clearTimeout(id); stage?.setReady(null); }; }, [stage]);
   const club = career.player.club;
   const kit = kitsOf(club, career.clubKits?.[club]).home;
   const mate = (career.squad ?? []).find((p) => p.position !== "GK");
@@ -170,49 +176,58 @@ export interface LivePlace3DProps {
   place: string;
   /** Who you talk to; null = you alone with your phone. */
   personId: string | null;
+  /** Alone, and it is not your phone: you, taking the place in. */
+  noPhone?: boolean;
   speaker: "them" | "you";
   onFail?: () => void;
   /** Test page: after the answer, the stand-in cut scene in the same scene (talk3d.ts withCutScene). */
   demoCut?: boolean;
+  /** The words over it (talk/talkStage.ts). */
+  stage?: TalkStage;
 }
 
 /** The 3D area for a beat; null when the area cannot be shown (the caller shows no picture). */
-export default function LivePlace3D({ career, area, place, personId, speaker, onFail, demoCut }: LivePlace3DProps) {
+export default function LivePlace3D({ career, area, place, personId, speaker, onFail, demoCut, stage, noPhone }: LivePlace3DProps) {
   const role = personId ? roleOf(personId) : "";
   // a role with no 3D body (none since job U): the place, with you in it
   const who = personId && !personId.startsWith("oneoff:") && !NO_3D_BODY.has(role) ? personId : null;
-  // a woman at your house or in the world kit's rooms (job U): their own 3D builds only men (other chats'
-  // files), so she talks to you in the director's set that is that place (talk3d.ts herSetFor), as herself;
-  // no such set (reception, the gym): the place, with you in it
-  const her = !!who && isWomanPerson(career, who) && (area.kind === "home" || area.kind === "world");
-  if (her) {
-    const t = talk3dFor(career, who!, place);
-    if (t) return <TalkWorld3D talk={t} speaker={speaker} onFail={onFail} />;
+  // somebody to talk to at your house or in the training ground's rooms: the talk's own picture of that place, where he
+  // has a face (talk3d.ts roomSetFor). The areas' own pictures stay for the places it has no set for, and for you alone.
+  if (who && (area.kind === "home" || area.kind === "world" || area.kind === "story")) {
+    const t = talk3dFor(career, who, place);
+    if (t) return <TalkWorld3D talk={t} speaker={speaker} stage={stage} onFail={onFail} />;
   }
-  const guest = her ? null : who;
-  if (area.kind === "office" || (area.kind === "director" && area.set.location === "office" && role === "manager")) {
-    if (role === "manager" && !demoCut) return <Office3DCareer career={career} speaker={speaker === "you" ? "you" : "boss"} onFail={onFail} style={{ position: "absolute", inset: 0 }} />;
+  // on your own with words to read: the same picture of the place as when somebody is there
+  if (!who && noPhone && stage && (area.kind === "home" || area.kind === "world" || area.kind === "story")) {
+    const t = talk3dFor(career, "", place, "here");
+    if (t) return <TalkWorld3D talk={t} speaker={speaker} stage={stage} onFail={onFail} />;
+  }
+  const guest = who && !((area.kind === "home" || area.kind === "world") && isWomanPerson(career, who)) ? who : null;
+  // (a talk with words over it is always the director's: its people have faces, and it knows where the heads are)
+  if (!stage && !demoCut && role === "manager" && (area.kind === "office" || (area.kind === "director" && area.set.location === "office"))) {
+    return <Office3DCareer career={career} speaker={speaker === "you" ? "you" : "boss"} onFail={onFail} style={{ position: "absolute", inset: 0 }} />;
   }
   if (area.kind === "director" || area.kind === "office") {
-    const base = who ? talk3dFor(career, who, place) : talk3dFor(career, "", place, "alone");
+    const base = who ? talk3dFor(career, who, place) : talk3dFor(career, "", place, noPhone ? "here" : "alone");
     const talk = base && demoCut && who ? withCutScene(base, demoHandshake(base)) ?? base : base;
     if (!talk) return null;
-    return <TalkWorld3D talk={talk} speaker={speaker} cutScene={!!demoCut && speaker === "you"} onFail={onFail} />;
+    return <TalkWorld3D talk={talk} speaker={speaker} stage={stage} cutScene={!!demoCut && speaker === "you"} onFail={onFail} />;
   }
-  if (area.kind === "home") return <HomeTalk3D career={career} personId={guest} />;
+  if (area.kind === "home") return <HomeTalk3D career={career} personId={guest} stage={stage} />;
   // job N's story places: the place built for the story, him at his spot, the talk's two-person camera on whoever speaks
-  if (area.kind === "story") return <StoryTalk3D career={career} place={area.place} personId={who} speaker={speaker} />;
-  if (area.kind === "world") return <WorldTalk3D career={career} place={area.place} personId={guest} onFail={onFail} />;
-  return <DriveTalk3D career={career} />;
+  if (area.kind === "story") return <StoryTalk3D career={career} place={area.place} personId={who} speaker={speaker} stage={stage} />;
+  if (area.kind === "world") return <WorldTalk3D career={career} place={area.place} personId={guest} onFail={onFail} stage={stage} />;
+  return <DriveTalk3D career={career} stage={stage} />;
 }
 
 /** A story place (job N, lib/star/world3d/storyPlaces) with him at his spot; the camera holds on whoever speaks. */
-function StoryTalk3D({ career, place, personId, speaker }: { career: CareerState; place: import("@/lib/star/world3d/storyPlaces/plan").StoryPlaceId; personId: string | null; speaker: "them" | "you" }) {
+function StoryTalk3D({ career, place, personId, speaker, stage }: { career: CareerState; place: import("@/lib/star/world3d/storyPlaces/plan").StoryPlaceId; personId: string | null; speaker: "them" | "you"; stage?: TalkStage }) {
+  useEffect(() => { stage?.setReady(false); return () => stage?.setReady(null); }, [stage]);
   const opts = useMemo(() => storyTalkOptions(career, place, personId), [career, place, personId]);
   const lead = opts.people[0]?.id ?? null;
   return (
     <div style={{ position: "absolute", inset: 0 }}>
-      <StoryPlace3D embedded bare opts={opts} hold={lead ? { with: lead, who: speaker === "you" ? "you" : "him" } : null} onClose={() => {}} />
+      <StoryPlace3D embedded bare opts={opts} hold={lead ? { with: lead, who: speaker === "you" ? "you" : "him" } : null} onReady={() => stage?.setReady(true)} onClose={() => {}} />
     </div>
   );
 }

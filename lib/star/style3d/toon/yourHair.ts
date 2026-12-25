@@ -13,6 +13,7 @@ import { subscribeToonYou, toonYou } from "./bodies";
 import { toonHairFits, type ToonHair } from "./hairStyles";
 import { addToonHair, loadToonHair, type ToonHairOn } from "./hair";
 import { withMeshopt } from "../../three3d/meshopt";
+import { refreshYourBeard } from "./yourFace";
 
 let loaderP: Promise<any> | null = null;
 function loader(): Promise<any> {
@@ -82,6 +83,7 @@ export function registerYou(T: any, p: Person3D): void {
       if (!top?.isScene) { LIVE.delete(e); continue; }
       if (!look || look.head !== e.p.toonHead) continue;
       (e.p.u as any).uHairCut?.value.set(look.cut.scalp, look.cut.beard, look.cut.stubble, look.cut.pattern);
+      refreshYourBeard(e.T, e.p);
       void wearYourHair(e.T, e.p, look.mesh).catch(() => null);
     }
   });

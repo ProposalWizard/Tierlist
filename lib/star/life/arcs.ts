@@ -35,6 +35,7 @@ import { ITEM_WORDS, UNLOCK_BY_ID, grantUnlocks, unlockParts, clubSlug } from ".
 import { stampKeys, turnKey } from "./keyItems";
 import { addEcho, bookWrite, tagOfCode } from "./scrapbook";
 import { noteMilestones } from "./milestones";
+import { pauseStories, wakeStories } from "./pause";
 import { withSnub } from "./snubs";
 // Job W (rules 2, 4, 7): what you told a story, the spine lane and record, anchor flavours.
 import { codeOfArc, toldWrite } from "./told";
@@ -356,7 +357,7 @@ function missedMissions(c0: CareerState, note: (n: ArcNotice) => void, rng: () =
  */
 export function arcMoment(c0: CareerState, moment: LifeMoment, opts: MomentOpts): MomentResult {
   const notices: ArcNotice[] = [];
-  let c = c0;
+  let c = wakeStories(c0); // back from Simple mode: every date moves on by the weeks it was off (pause.ts)
   const now = lifeWeek(c);
 
   // 1. An offer nobody took: its ifIgnored ending plays (you went in with the others).
@@ -943,6 +944,12 @@ export function applyGameScreen(c: CareerState, o: ArcOutcome, changes: LifeChan
     out = { ...out, contract: k };
   }
   return { ...out, life };
+}
+
+/** A moment with Simple mode on (simpleMode.ts): nothing plays, the stories wait, and only what a story had
+ *  already changed on the pitch (the position you play, the sheet's pick) still runs out after its matches. */
+export function simpleMoment(c: CareerState, moment: LifeMoment): CareerState {
+  return pauseStories(moment === "after-match" ? tickGameScreens(c) : c);
 }
 
 /** After a match: one match fewer on the board's position and the sheet's pick; at none, back. */

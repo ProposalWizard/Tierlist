@@ -1,0 +1,111 @@
+{
+ "code": "037",
+ "slug": "dogsave",
+ "title": "The Save Of The Season",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "WHO IS",
+  "IN GOAL?"
+ ],
+ "caption": "sign him up #football #dog #goalkeeper",
+ "lines": [
+  [
+   "l1",
+   "This dog made the save of the season."
+  ],
+  [
+   "l2",
+   "The goalkeeper kicked it straight at a striker."
+  ],
+  [
+   "l3",
+   "It bounced over his head. And the goal was empty."
+  ],
+  [
+   "l4",
+   "Nobody could get there."
+  ],
+  [
+   "l5",
+   "Except him."
+  ],
+  [
+   "l6",
+   "He ran right along the line, and knocked it away."
+  ],
+  [
+   "l7",
+   "The players couldn't believe it."
+  ],
+  [
+   "l8",
+   "And nobody knows which team he plays for."
+  ]
+ ],
+ "sounds": [
+  {
+   "f": "02-working-it-out",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "duck": 4,
+   "out": 0.6,
+   "in": 0.2
+  },
+  {
+   "f": "run_grass",
+   "at": "save",
+   "to": "save",
+   "toff": -0.9,
+   "lufs": -24,
+   "duck": 2
+  },
+  {
+   "f": "kick_ball",
+   "at": "save",
+   "off": 0.93,
+   "lufs": -18,
+   "duck": 0
+  },
+  {
+   "f": "kick_ball",
+   "at": "kick",
+   "off": 0.62,
+   "lufs": -16,
+   "duck": 0
+  },
+  {
+   "f": "kick_ball",
+   "at": "hit",
+   "off": 0.42,
+   "lufs": -18,
+   "duck": 0
+  },
+  {
+   "f": "run_grass",
+   "at": "run",
+   "to": "knock",
+   "toff": -0.4,
+   "lufs": -22,
+   "duck": 2,
+   "in": 0.08
+  },
+  {
+   "f": "kick_ball",
+   "at": "knock",
+   "off": 0.42,
+   "lufs": -16,
+   "duck": 0
+  }
+ ],
+ "spell": {},
+ "world": "block",
+ "size": [
+  648,
+  1152
+ ]
+}

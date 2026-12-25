@@ -1,4 +1,5 @@
 import { agentHello } from "./story";
+import { agentText, gafferText, mumText, physioText } from "./phoneLines";
 import { appInstalled } from "./unlocks";
 import type { CareerState } from "@/lib/star/types";
 import { nextFixtureFor } from "./competitions";
@@ -72,7 +73,7 @@ export function buildMessages(career: CareerState, hallChase?: string | null): M
   const hello = agentHello(career);
   if (hello) msgs.push({ from: "Agent", icon: "💼", text: hello, tone: ["#fbbf24", "#b45309"], key: "agent-hello" });
   if (career.managerNews) msgs.push({ from: "The club", icon: "🏟️", text: career.managerNews, tone: ["#60a5fa", "#1d4ed8"] });
-  if (next) msgs.push({ from: career.manager?.name ? `Gaffer (${career.manager.name})` : "Gaffer", icon: "🧢", text: `Scout report. ${short(next.opponent)}. Read it. I'll be asking.`, tone: ["#34d399", "#047857"], open: "scout" });
+  if (next) msgs.push({ from: career.manager?.name ? `Gaffer (${career.manager.name})` : "Gaffer", icon: "🧢", text: gafferText(career, next, short(next.opponent)), tone: ["#34d399", "#047857"], open: "scout" });
   for (const o of brandsOf(career).offers) {
     msgs.push({
       from: o.brand, icon: "🤝",
@@ -82,9 +83,9 @@ export function buildMessages(career: CareerState, hallChase?: string | null): M
   }
   const chase = recordChaseText(career, hallChase);
   if (chase) msgs.push({ from: teamMate(career), icon: "🔥", text: chase, tone: ["#fb923c", "#c2410c"] });
-  msgs.push({ from: "Agent", icon: "💼", text: `${career.contract.seasonsRemaining} season${career.contract.seasonsRemaining === 1 ? "" : "s"} left on your deal at ${MONEY_SIGN}${formatMoney(career.contract.wage)} a week.`, tone: ["#fbbf24", "#b45309"] });
-  if (career.energy < 60) msgs.push({ from: "Physio", icon: "🩺", text: `You're at ${Math.round(career.energy)}%. I've had better phones. Rest, or drink a can.`, tone: ["#f87171", "#b91c1c"] });
-  msgs.push({ from: "Mum", icon: "❤️", text: "Have you eaten? Something green. The crisp packet doesn't count x", tone: ["#f472b6", "#be185d"] });
+  msgs.push({ from: "Agent", icon: "💼", text: agentText(career), tone: ["#fbbf24", "#b45309"] });
+  if (career.energy < 60) msgs.push({ from: "Physio", icon: "🩺", text: physioText(career), tone: ["#f87171", "#b91c1c"] });
+  msgs.push({ from: "Mum", icon: "❤️", text: mumText(career), tone: ["#f472b6", "#be185d"] });
   return msgs;
 }
 export const msgKey = (m: Msg) => m.key ?? `${m.from}|${m.text}`;

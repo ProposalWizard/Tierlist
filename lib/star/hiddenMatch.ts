@@ -3,6 +3,7 @@ import { pickScenarioKindFrom, type ScenarioKind } from "@/lib/star/canvasEngine
 import { getTuning } from "@/lib/star/tuningStore";
 import { OFF_PITCH_PEN_CONVERT } from "@/lib/star/penaltyTaking";
 import type { Playstyle } from "@/lib/star/types";
+import { roleRequest } from "./roleMix";
 
 const HIGH_MODE_CHANCES = getTuning("energy.highModeChances");
 const LOW_MODE_CHANCES = getTuning("energy.lowModeChances");
@@ -432,7 +433,7 @@ export const PLAYSTYLE_KIND: Record<Playstyle, Partial<Record<ScenarioKind, numb
   },
   balanced: {},
   attacking: {
-    one_on_one: 1.7, cutback: 1.5, byline_cross: 0.3, tight_angle: 1.1,
+    one_on_one: 1.7, cutback: 0.8, byline_cross: 0.3, tight_angle: 1.1,
     buildup: 0.45, midfield_pass: 0.45, long_range: 0.7, through_ball: 0.75,
   },
 };
@@ -1728,6 +1729,16 @@ function gateMechanics(state: HiddenMatchState, inputs: HiddenMatchInputs, req: 
   // The even deck follows your play style, and leaves out what is not open yet.
   const style = inputs.context ? playstyleAt(inputs.context, state.minute) : undefined;
   if (style || (m && !m.air)) req = { ...req, deal: { style, exclude: m && !m.air ? AIR_KINDS : undefined } };
+  // Which kind it is follows real football for your position (roleMix.ts, card M5).
+  const mixed = roleRequest(state, inputs, req, style);
+  if (mixed) {
+    req = mixed;
+    // The live radar shows the ball where you get it. How far the move had got
+    // stays as it was (state.zone), so corners and second balls keep their rate.
+    const t = state.radarTrace?.get(state.minute);
+    if (req.lane) state.lane = req.lane;
+    if (t) { t.zone = req.zone; t.lane = state.lane ?? t.lane; }
+  }
   if (!m) return req;
   let out = req;
   if (!m.dribble && out.dribble) out = { ...out, dribble: false };

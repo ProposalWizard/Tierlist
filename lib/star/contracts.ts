@@ -1,6 +1,6 @@
 import type { CareerState, Contract } from "./types";
 import { getTuning } from "./tuningStore";
-import { MONEY_SIGN } from "./money";
+import { MONEY_SIGN, formatMoneyPrecise } from "./money";
 
 /**
  * CONTRACT CLAUSES
@@ -23,6 +23,8 @@ import { MONEY_SIGN } from "./money";
 export interface ClauseSummary {
   label: string;
   detail: string;
+  /** The same thing in a few characters, for a row beside its name. */
+  amount: string;
 }
 
 /**
@@ -113,13 +115,13 @@ export function rescaleClauses(
 export function clauseSummary(contract: Contract): ClauseSummary[] {
   const out: ClauseSummary[] = [];
   if (contract.appearanceFee) {
-    out.push({ label: "Appearance fee", detail: `${MONEY_SIGN}${contract.appearanceFee} every match you play` });
+    out.push({ label: "Appearance fee", detail: `${MONEY_SIGN}${contract.appearanceFee} every match you play`, amount: `${MONEY_SIGN}${formatMoneyPrecise(contract.appearanceFee)} a game` });
   }
   if (contract.loyaltyBonus) {
-    out.push({ label: "Loyalty bonus", detail: `${MONEY_SIGN}${contract.loyaltyBonus} at the end of every season you stay` });
+    out.push({ label: "Loyalty bonus", detail: `${MONEY_SIGN}${contract.loyaltyBonus} at the end of every season you stay`, amount: `${MONEY_SIGN}${formatMoneyPrecise(contract.loyaltyBonus)} a season` });
   }
   if (contract.releaseClause) {
-    out.push({ label: "Release clause", detail: `${MONEY_SIGN}${contract.releaseClause}. At that price the club can't say no` });
+    out.push({ label: "Release clause", detail: `${MONEY_SIGN}${contract.releaseClause}. At that price the club can't say no`, amount: `${MONEY_SIGN}${formatMoneyPrecise(contract.releaseClause)}` });
   }
   return out;
 }

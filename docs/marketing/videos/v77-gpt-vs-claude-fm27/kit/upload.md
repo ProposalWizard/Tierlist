@@ -1,8 +1,8 @@
 # v77 upload copy (draft, 25 Dec 2026, before filming). Fill the [brackets] from the real result.
 
 ## Titles
-1. **ChatGPT vs Claude Make Football Manager 27: Save Man United** <- the pick
-1b. ChatGPT vs Claude Make Football Manager 27 (Blind Tested)
+1. **ChatGPT vs Claude Make Football Manager 27 (Blind Tested)** <- the pick. Man United stays out of the title: the Man United job (v79) goes out two days before
+1b. I Gave ChatGPT and Claude 2 Hours to Make Football Manager 27
 2. I Made ChatGPT and Claude Build Football Manager 27. Then I Got Sacked. (only if challenge 8 passes)
 3. Can AI Make a Better Football Manager in 2 Hours?
 
@@ -23,7 +23,7 @@ Claude Code on Opus 5.6, Codex on GPT-6.3 Astra, both set to High. Time-lapses s
 chatgpt vs claude, football manager 27, fm27, ai football manager, ai makes football manager, ai builds a game, claude code, codex, opus 5.6, gpt 6.3 astra, vibe coding, ai game from scratch, football manager 2027, save man united, man united relegation, which ai is better, knowitball
 
 ## Thumbnails (real frames only)
-0. The real Christmas table's bottom row, "20TH" big on the left, both logos, Harry on the right. No club badge.
+**First pick now: f22, "2 HOURS EACH"** (both games, both logos, Harry in the middle, no United). The Man United job goes out two days earlier with a Man United picture, and two near-equal thumbnails fight each other. To make it: put one real match screen from each game in `.recordings/thumbs/v77-gpt-vs-claude-fm27/frames/` as `gpt.png` and `claude.png`, then `python3 docs/marketing/videos/_shared/thumb_rounds_1225.py fm`. Test it against f15 (A or B?) and f21.
 1. Two real match screens, A and B, "BLIND TEST" on the left, Harry on the right with a hand over his eyes.
 2. The sacked screen big, Harry head in hands, the two logos on top.
 3. Final score, once known.
@@ -32,4 +32,5 @@ chatgpt vs claude, football manager 27, fm27, ai football manager, ai makes foot
 Which one would you play, A or B?
 
 ## Shorts from it
-Did I keep United up? Both endings side by side · the £1 bid in both games · the striker in goal · getting sacked twice · each judge's guess.
+Same day: "£1 for the best player in the league" (`../short.md`: shots, title, caption).
+Later, once people have seen the ending: both of United's final tables side by side · the striker in goal · getting sacked twice · each judge's guess.

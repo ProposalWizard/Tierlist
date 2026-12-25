@@ -1,0 +1,91 @@
+{
+ "code": "032",
+ "slug": "twoseconds",
+ "title": "Sent Off After Two Seconds",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "2 SECONDS",
+  "RED CARD"
+ ],
+ "caption": "to be fair have you heard one of those up close #football #sundayleague #redcard",
+ "lines": [
+  [
+   "l1",
+   "He got sent off after two seconds. And he hadn't touched the ball."
+  ],
+  [
+   "l2",
+   "He was standing right next to the referee, waiting for kick-off."
+  ],
+  [
+   "l3",
+   "The referee blew his whistle, right in his ear."
+  ],
+  [
+   "l4",
+   "And it was so loud that he swore."
+  ],
+  [
+   "l5",
+   "Red card."
+  ],
+  [
+   "l6",
+   "The match was two seconds old."
+  ],
+  [
+   "l7",
+   "He got a fine, and a ban for thirty-five days."
+  ]
+ ],
+ "sounds": [
+  {
+   "f": "02-working-it-out",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "duck": 4,
+   "in": 0.2,
+   "out": 0.6
+  },
+  {
+   "f": "field_still",
+   "at": 0,
+   "to": "fine",
+   "loop": true,
+   "lufs": -36,
+   "duck": 4,
+   "out": 0.2
+  },
+  {
+   "f": "whistle-full",
+   "at": "blow",
+   "off": 0.55,
+   "to": "swore",
+   "toff": -0.35,
+   "lufs": -19,
+   "duck": 3,
+   "out": 0.12
+  },
+  {
+   "f": "steps_grass",
+   "at": "old",
+   "off": 0.1,
+   "to": "old",
+   "toff": 0,
+   "lufs": -28,
+   "duck": 3,
+   "out": 0.2
+  }
+ ],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

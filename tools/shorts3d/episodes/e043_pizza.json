@@ -1,0 +1,124 @@
+{
+ "code": "043",
+ "slug": "pizza",
+ "title": "The Pizza Mystery",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "WHO THREW",
+  "THE PIZZA?"
+ ],
+ "caption": "thirteen years he kept that quiet #football #arsenal #manutd",
+ "lines": [
+  [
+   "l1",
+   "This slice of pizza is about to hit the most feared manager in the world."
+  ],
+  [
+   "l2",
+   "His team had just stopped their rivals, after forty-nine matches without losing."
+  ],
+  [
+   "l3",
+   "In the tunnel, everybody was pushing and shouting."
+  ],
+  [
+   "l4",
+   "Then somebody threw his dinner."
+  ],
+  [
+   "l5",
+   "And it hit him."
+  ],
+  [
+   "l6",
+   "Everything went quiet. And nobody said who did it."
+  ],
+  [
+   "l7",
+   "For thirteen years."
+  ],
+  [
+   "l8",
+   "Then a player went on TV, and owned up. He was seventeen. And he was hungry."
+  ]
+ ],
+ "sounds": [
+  {
+   "f": "10-good-spell",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "duck": 4,
+   "from": 0.5,
+   "in": 0.3,
+   "out": 0.6
+  },
+  {
+   "f": "crowd_roar",
+   "at": "won",
+   "to": "won",
+   "lufs": -26,
+   "duck": 4,
+   "loop": true,
+   "out": 0.35,
+   "in": 0.1
+  },
+  {
+   "f": "crowd_hum",
+   "at": "slice",
+   "to": "boss",
+   "lufs": -31,
+   "duck": 4,
+   "loop": true,
+   "out": 0.3,
+   "in": 0.1
+  },
+  {
+   "f": "crowd_hum",
+   "at": "push",
+   "to": "hit",
+   "toend": 0,
+   "toff": 0.4,
+   "lufs": -24,
+   "duck": 4,
+   "loop": true,
+   "out": 0.08,
+   "in": 0.15
+  },
+  {
+   "f": "steps_grass",
+   "at": "push",
+   "to": "faces",
+   "lufs": -29,
+   "duck": 2,
+   "loop": true,
+   "out": 0.15
+  },
+  {
+   "f": "gasp_crowd",
+   "at": "hit",
+   "off": 0.42,
+   "lufs": -24,
+   "duck": 3
+  },
+  {
+   "f": "men_laugh",
+   "at": "eat",
+   "off": 1.2,
+   "to": "end",
+   "lufs": -28,
+   "duck": 5,
+   "out": 0.4
+  }
+ ],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

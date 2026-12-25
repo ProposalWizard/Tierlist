@@ -26,6 +26,7 @@ import { loadPeople3d, makePerson3d, dressPerson3d, poseFingers, fingersDeg, fin
 import { addClips, loadAnims3d } from "../three3d/footballAnims";
 import { solveArm, handWorldQuat, setBoneWorldQuat, rotateBoneWorld, type HandAxes } from "../signing3dRig";
 import { basisTurn } from "./hold";
+import { closeOn, gripPlace, gripProp, type PropGrip } from "../people/grip";
 import { newNumberCanvas, drawShirtNumber } from "../signing3dTextures";
 import { addToonFace, toonFaceFor, type ToonFaceRig } from "../style3d/toon/face";
 import { applyToonFaceId } from "../style3d/toon/faceIdApply";
@@ -39,13 +40,13 @@ export const HAND_SHAPES: Record<HandPose, Parameters<typeof fingersDeg>[0]> = {
   open: { thumb: [0, 0, 0], index: [4, 6, 4], middle: [6, 8, 5], ring: [8, 10, 6], little: [10, 12, 8], thumbSwing: -10 },
   flat: { thumb: [0, 5, 5], index: [3, 5, 3], middle: [3, 5, 3], ring: [4, 6, 4], little: [5, 7, 5], thumbSwing: 0 },
   spread: { thumb: [0, 0, 0], index: [0, 2, 2], middle: [0, 2, 2], ring: [0, 2, 2], little: [0, 2, 2], thumbSwing: -25 },
-  pen: { thumb: [10, 5, 5], index: [35, 45, 20], middle: [45, 58, 30], ring: [65, 80, 45], little: [72, 85, 50], thumbSwing: 20 },
+  pen: { thumb: [28, 8, 2], index: [35, 45, 20], middle: [45, 58, 30], ring: [65, 80, 45], little: [72, 85, 50], thumbSwing: 32 },
   shake: { thumb: [0, 12, 15], index: [25, 55, 35], middle: [28, 58, 38], ring: [30, 60, 40], little: [32, 62, 42], thumbSwing: 15 },
-  fist: { thumb: [20, 30, 30], index: [80, 95, 60], middle: [85, 95, 60], ring: [85, 95, 60], little: [85, 95, 60], thumbSwing: 35 },
-  grip: { thumb: [10, 20, 20], index: [50, 65, 40], middle: [55, 68, 42], ring: [58, 70, 44], little: [60, 72, 46], thumbSwing: 25 },
-  pinch: { thumb: [10, 15, 15], index: [30, 40, 25], middle: [50, 70, 45], ring: [70, 85, 50], little: [75, 88, 52], thumbSwing: 25 },
-  point: { thumb: [20, 30, 30], index: [0, 2, 2], middle: [85, 95, 60], ring: [85, 95, 60], little: [85, 95, 60], thumbSwing: 30 },
-  "thumbs-up": { thumb: [-5, 0, 0], index: [80, 95, 60], middle: [85, 95, 60], ring: [85, 95, 60], little: [85, 95, 60], thumbSwing: -10 },
+  fist: { thumb: [16, 64, 8], index: [82, 98, 62], middle: [86, 100, 62], ring: [88, 100, 60], little: [90, 98, 58], thumbSwing: 36 },
+  grip: { thumb: [37, -6, 17], index: [20, 32, 62], middle: [26, 63, 43], ring: [24, 60, 40], little: [18, 30, 54], thumbSwing: 23 },
+  pinch: { thumb: [18, 18, 4], index: [42, 46, 20], middle: [54, 62, 34], ring: [64, 74, 40], little: [68, 80, 44], thumbSwing: 30 },
+  point: { thumb: [16, 60, 12], index: [2, 3, 2], middle: [86, 100, 62], ring: [88, 100, 60], little: [90, 98, 58], thumbSwing: 30 },
+  "thumbs-up": { thumb: [-34, -6, -10], index: [84, 98, 62], middle: [88, 100, 62], ring: [90, 100, 60], little: [92, 98, 58], thumbSwing: -6 },
   clap: { thumb: [0, 4, 4], index: [2, 4, 3], middle: [2, 4, 3], ring: [3, 5, 3], little: [4, 6, 4], thumbSwing: -5 },
   wave: { thumb: [0, 0, 0], index: [0, 3, 3], middle: [0, 3, 3], ring: [2, 4, 3], little: [3, 5, 4], thumbSwing: -15 },
 };
@@ -68,6 +69,8 @@ function mixPose(a: FingerPose, b: FingerPose, k: number): FingerPose {
 
 /** The pen between thumb and index pads, resting on the web (the live signing's GRIP). */
 const GRIP = { padIn: 0.004, webOut: 0.035, tipOut: 0.032 };
+/** What the "grip" hand is closed on when nobody says: a microphone's handle, a rail (HAND_SHAPES.grip is this, solved). */
+const HANDLE = { r: 0.0125 };
 
 export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
   const T = init.T as Three;
@@ -100,7 +103,8 @@ export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
         const actor = new StubActor(T, spec.id, w.person);
         actor.face = w.face;
         actor.hair = w.hair;
-        actor.extra = w.wear;
+        const more = spec.look.extras?.(T, w.person);
+        actor.extra = more ? { dispose() { more.dispose(); w.wear?.dispose(); } } : w.wear;
         made.push(actor);
         return actor;
       }
@@ -130,10 +134,10 @@ export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
       for (const act of Object.values(p.actions)) { act.enabled = true; act.play(); act.setEffectiveWeight(0); }
       let hair: ToonHairOn | null = null;
       // real clothes (style3d/toon/clothes): cut from the body, by role; a body it cannot dress keeps the painted ones
-      const kind = clothKindFor(spec, out);
+      const kind = spec.look.cloth?.kind ?? clothKindFor(spec, out);
       if (preset && p.toonHead === L!.head) {
         dressPreset(T, p, spec, L!);
-        if (kind) dressCloth(T, p, kind, spec.id);
+        if (kind) dressCloth(T, p, kind, spec.id, spec.look.cloth ? { colours: spec.look.cloth.colours } : undefined);
         applyToonFaceId(T, p, L!.faceId, { detail: spec.look.detail ?? 1 });
         if (L!.hairMesh) hair = await wearToonHair(T, loader, p, L!.hairMesh, { outline: spec.outline ? 0.0045 : 0, castShadow: spec.castShadow }).catch(() => null);
       } else { dress(T, p, spec); if (kind) dressCloth(T, p, kind, spec.id); }
@@ -141,6 +145,7 @@ export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
       // the face that moves (a Style A head with measured spots; anything else stays as painted)
       actor.face = addToonFace(T, p);
       actor.hair = hair;
+      if (spec.look.extras) actor.extra = spec.look.extras(T, p);
       made.push(actor);
       return actor;
     },
@@ -223,6 +228,8 @@ const EXPR_HEAD: Partial<Record<Expression, number>> = { sad: 0.16, disappointed
 class StubActor implements CutsceneActor {
   readonly root: THREE.Object3D;
   private fingers: Record<"L" | "R", FingerPose>;
+  /** What each hand holds this frame (holding(), people/grip.ts), and how far the fingers have closed on it. */
+  private held: Partial<Record<"L" | "R", { thing: PropGrip; w: number }>> = {};
   private headRestLocal: THREE.Quaternion;
   private yaw = 0;
   private axes: Record<"L" | "R", HandAxes>;
@@ -276,6 +283,7 @@ class StubActor implements CutsceneActor {
 
   beginFrame() {
     this.fingers = { L: handShape("relax"), R: handShape("relax") };
+    this.held = {};
     this.exprTilt = 0;
     this.exprW = {}; this.blink = 0; this.talk = 0; this.gaze = [0, 0]; this.wander = [0, 0];
   }
@@ -408,10 +416,14 @@ class StubActor implements CutsceneActor {
     if (hasFingers(this.person)) poseFingers(this.T, this.person, hand, this.fingers[hand]);
   }
 
+  holding(hand: "L" | "R", thing: PropGrip, w: number) { this.held[hand] = { thing, w }; }
+
   private applyFingers() {
     if (!hasFingers(this.person)) return;
-    poseFingers(this.T, this.person, "L", this.fingers.L);
-    poseFingers(this.T, this.person, "R", this.fingers.R);
+    for (const s of ["L", "R"] as const) {
+      const h = this.held[s], on = h && closeOn(this.T, this.person, s, h.thing);
+      poseFingers(this.T, this.person, s, h && on ? mixPose(this.fingers[s], on.pose, h.w) : this.fingers[s]);
+    }
   }
 
   gripFrame(hand: "L" | "R", grip: HandPose) {
@@ -436,7 +448,12 @@ class StubActor implements CutsceneActor {
       const axis = web.sub(pad).normalize();
       return { pos: pad.clone().addScaledVector(axis, -0.026), axis, up: palm.clone().negate() };
     }
-    // a handle in the closed hand: across the palm, a little in from the knuckles
+    // a thing in the closed hand: in the crook of the fingers, where they close on it (people/grip.ts; a body without
+    // finger bones: across the palm, a little in from the knuckles)
+    const thing = this.held[hand] && gripProp(this.T, p, hand, this.held[hand]!.thing);
+    if (thing) return { pos: thing.pos, axis: thing.axis, up: thing.up };
+    const held = closeOn(this.T, p, hand, HANDLE);
+    if (held) { const at = gripPlace(this.T, p, hand, held.at); return { pos: at.pos, axis: at.axis, up: at.up }; }
     const pos = W.clone().addScaledVector(along, h.len * 0.55).addScaledVector(palm, 0.035);
     // a held thing stands up out of the fist the way the thumb points (a mic, a statue, a bottle)
     const axis = thumb.clone().sub(palm.clone().multiplyScalar(thumb.dot(palm))).normalize();

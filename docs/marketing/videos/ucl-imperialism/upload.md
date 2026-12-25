@@ -9,7 +9,7 @@ Searched on YouTube AND Google (autocomplete, 25 Dec): "champions league imperia
 
 ## Description
 ```
-All 36 clubs in this season's Champions League on one map, and only one of them survives.
+All 36 clubs in this season's Champions League on one map, even the two that FC 27 left out, and only one of them survives.
 
 The wheel picks who attacks. The arrow picks who they fight. One match settles it, and the winner takes the land and steals their best player. The bigger you get, the harder it is to hold on to it all.
 
@@ -35,3 +35,6 @@ champions league imperialism, ucl imperialism, football imperialism, fifa imperi
 ```
 Where did your club go out, and who should they have beaten?
 ```
+
+## The short that points to it
+"How far do they get?", 32 to 36 s: how the club is picked, the shots, the title and the caption are in `short.md`.

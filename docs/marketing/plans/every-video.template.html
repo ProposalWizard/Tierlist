@@ -39,6 +39,7 @@ section{padding-block:34px 6px}
 .jobs i{font-style:normal;font-weight:700;text-align:right;max-width:9.5em}
 .jobs small{grid-column:2/4;color:var(--ink2);font-size:15px}
 .jobs input:checked~*{opacity:.45;text-decoration:line-through}
+.jobs .go{display:inline-block;margin:0 0 13px 40px;font-weight:700;font-size:15px}
 .grid{display:grid;gap:30px 26px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));align-items:start;margin-top:16px}
 .pic{position:relative;border-radius:12px;overflow:hidden;background:var(--pitch);aspect-ratio:16/9}
 .pic img{display:block;width:100%;height:100%;object-fit:cover}
@@ -97,12 +98,13 @@ const pic=(v,words)=>v.hasImg?`<img src="img/${E(v.img)}.jpg" alt="Thumbnail for
 const V=D.videos,first=V[0];
 $('sub').textContent=D.intro;
 $('next').innerHTML=pic(first)+`<div><b>Next: ${E(first.title)}</b><span>${E(first.date)}. ${E(first.nextDo||first.youDo)}</span></div>`;
-$('jobs').innerHTML=D.jobs.map(j=>`<li><label><input type="checkbox" data-k="${E(j.id)}"${ticks[j.id]?' checked':''}><b>${E(j.do)}</b><i>${E(j.time)}</i><small>${E(j.for)}</small></label></li>`).join('');
+$('jobs').innerHTML=D.jobs.map(j=>`<li><label><input type="checkbox" data-k="${E(j.id)}"${ticks[j.id]?' checked':''}><b>${E(j.do)}</b><i>${E(j.time)}</i><small>${E(j.for)}</small></label>${j.link?`<a class="go" href="${E(j.link[1])}" target="_blank" rel="noopener">${E(j.link[0])}</a>`:''}</li>`).join('');
 $('jobs').addEventListener('change',e=>{ticks[e.target.dataset.k]=e.target.checked;try{localStorage.setItem('kib-every-video',JSON.stringify(ticks))}catch(x){}});
 const beats=b=>{let t=0;const m=Math.max(...b.map(x=>x[1]));return '<ol class="beats">'+b.map(([n,s])=>{const h=`<li><time>${mm(t)}</time><span>${E(n)}</span><u style="width:${Math.max(3,s/m*100)}%"></u></li>`;t+=s;return h}).join('')+'</ol>'};
 $('vids').innerHTML=V.map((v,i)=>`<article id="${E(v.id)}"><span class="date">${E(v.date)}</span><div class="pic">${pic(v)}</div>
 <h3>${E(v.title)}</h3><p class="st ${E(v.state)}">${E(v.stateText)}</p><p class="meta">${E(v.len)}. Needs ${E(v.you)} from you${v.youNote?', '+E(v.youNote):''}.</p>
 ${(v.links||[]).length?`<div class="btns">${v.links.map(([t,u])=>`<a href="${E(u)}" target="_blank" rel="noopener">${E(t)}</a>`).join('')}</div>`:''}
+${v.look?`<details class="all"><summary>${E(v.look.title)}</summary><p>${E(v.look.note)}</p><img src="img/${E(v.look.img)}.jpg" alt="${E(v.look.alt)}" loading="lazy"></details>`:''}
 ${(v.copy||[]).map((c,k)=>`<details><summary>${E(c.label)}</summary><button type="button" data-c="${i}.${k}">Copy the message</button><pre>${E(c.text)}</pre></details>`).join('')}
 <details><summary>How it plays</summary><h4>The first seconds</h4><p>${E(v.open)}</p><h4>The shape</h4>${beats(v.beats)}<h4>What you do</h4><p>${E(v.youDo)}</p><h4>What we build</h4><p>${E(v.build)}</p><h4>Why this one</h4><p>${E(v.why)}</p>${v.short?`<h4>The short that points to it</h4><p>${E(v.short)}</p>`:''}${v.took?`<h4>What we took from your downloads</h4><p>${E(v.took)}</p>`:''}</details>
 ${v.sheet?`<details class="all"><summary>Every thumbnail we tried</summary><p>${E(v.sheetNote||'')}</p><img src="img/${E(v.sheet)}.jpg" alt="All thumbnail options" loading="lazy"></details>`:''}</article>`).join('');

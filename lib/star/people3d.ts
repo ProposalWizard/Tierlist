@@ -43,6 +43,7 @@ import { motionLook } from "./motionLook";
 import { playerStyleLook, type PlayerStyleLook } from "./style3d/toon/look";
 import { matchPlayerStyle } from "./style3d/toon/matchLook";
 import { TOON_FACE_LANDMARKS } from "./style3d/toon/faceLandmarks";
+import { TOON_FACE_FILE_LANDMARKS } from "./style3d/toon/faceFileLandmarks";
 import { TOON_HEADS, TOON_ALL_HEADS, toonHeadIsSuit, toonFileFor, toonFileIsJudged, TOON_BUILD_SCALE, TOON_SUIT_HEADS, TOON_HEM_FIX, hashId, toonBodyFor, toonHeadFor, toonYou, toonWearsSuit, toonKey, type ToonBody, type ToonHead } from "./style3d/toon/bodies";
 import { patchToonBody, toonUniforms, toonShirtLayout } from "./style3d/toon/shader";
 import { toonProportions, warpToonBody, type ToonPropId } from "./style3d/toon/proportions";
@@ -102,11 +103,13 @@ export interface PersonMeta {
   face: { chinY: number; eyeY: number; browY: number; frontZ: number };
   kit: { hemY: number; sockY: number; bootY: number; collarY?: number; shortsLoY?: number; sleeveT?: number };
   joints: Record<string, V3>;
-  hands: Record<"L" | "R", { along: V3; palm: V3; thumb: V3; len: number }>;
+  /** `thick`: from the wrist joint's plane to the skin of the palm (metres; Style A's own hand, scripts/people3d/toon-hands.mjs). */
+  hands: Record<"L" | "R", { along: V3; palm: V3; thumb: V3; len: number; thick?: number }>;
   /** The one body only: each finger's bones and the axes it bends about
    *  (rest pose, world). `axis` curls it towards the palm; the thumb's
-   *  `swing` takes it across towards the fingers. */
-  fingers?: Record<"L" | "R", Record<FingerName, { bones: string[]; axis: V3; dir: V3; len: number; swing?: V3 }>>;
+   *  `swing` takes it across towards the fingers. `rad`: half the finger's thickness at
+   *  each joint, metres (people/grip.ts closes a hand on a thing with it). */
+  fingers?: Record<"L" | "R", Record<FingerName, { bones: string[]; axis: V3; dir: V3; len: number; swing?: V3; rad?: V3 }>>;
   /** The one body only: positions are stored as 16-bit steps (see makePerson3d). */
   quant?: { scale: number; offset: V3 };
   /** A Style A body (style3d/toon): its kit lines also carry the collar, shorts hem and sleeve end. */
@@ -515,13 +518,19 @@ function patchBody(mat: THREE.MeshStandardMaterial, u: Record<string, { value: u
  *  same few pixels in a close-up as in a medium shot (a fixed 3.5 mm was a
  *  thick black band round every finger in the hand close-ups, and poked out
  *  between them as shards). Further than `near`, exactly as without it. */
-function outlineMaterial(T: Three, width: number, near?: number, thin?: { chinY: number; handX: number; k: number }): THREE.MeshBasicMaterial {
+function outlineMaterial(T: Three, width: number, near?: number, thin?: { chinY: number; handX: number; k: number; nose?: [y: number, z: number] }): THREE.MeshBasicMaterial {
   const m = new T.MeshBasicMaterial({ color: 0x15171c, side: T.BackSide });
+  // (for what is worn on the head, hair above all: its ink is the head's own, toon/hair.ts)
+  m.userData.ink = { width: width * (thin?.k ?? 1), near };
   // Style A: the ink thinner on the face and the hands (rest-pose position: above the chin, out past the wrists)
+  // (and none on the two sides of the nose: from the front its hull stood out over the cheeks behind, a black bracket
+  // round each wing; its ridge keeps its line for the side view)
+  const N = thin?.nose, f3 = (x: number) => x.toFixed(3);
+  const noNose = N ? ` * (1.0 - step(abs(position.x), 0.038) * step(${f3(N[0] - 0.024)}, position.y) * step(position.y, ${f3(N[0] + 0.03)}) * step(${f3(N[1] - 0.06)}, position.z) * smoothstep(0.2, 0.5, abs(normalize(normal).x)))` : "";
   const W = thin
-    ? `(${width.toFixed(4)} * mix(1.0, ${thin.k.toFixed(3)}, max(step(${thin.chinY.toFixed(3)}, position.y), step(${thin.handX.toFixed(3)}, abs(position.x)))))`
+    ? `(${width.toFixed(4)} * mix(1.0, ${thin.k.toFixed(3)}, max(step(${thin.chinY.toFixed(3)}, position.y), step(${thin.handX.toFixed(3)}, abs(position.x))))${noNose})`
     : width.toFixed(4);
-  const key = thin ? `-thin${thin.chinY.toFixed(3)}-${thin.handX.toFixed(3)}-${thin.k.toFixed(2)}` : "";
+  const key = thin ? `-thin${thin.chinY.toFixed(3)}-${thin.handX.toFixed(3)}-${thin.k.toFixed(2)}${N ? `-n${f3(N[0])}-${f3(N[1])}` : ""}` : "";
   if (near) {
     m.onBeforeCompile = (sh) => {
       sh.vertexShader = sh.vertexShader.replace(
@@ -754,7 +763,8 @@ export function makePerson3d(
   body.castShadow = !!opts.castShadow;
   // Style A's ink line is a little bolder (the look test's 7 mm against the old 4.5).
   const tlk = toon ? { ...TOON_LOOK_DEFAULT, ...meta.look, ...(prop && prop.id !== "a" ? { head: prop.head } : {}), ...opts.toonLook } : null;
-  const thin = tlk && tlk.outlineThin < 1 ? { chinY: meta.face.chinY - 0.03, handX: Math.abs(meta.joints.LeftHand?.[0] ?? 0.4) - 0.01, k: tlk.outlineThin } : undefined;
+  const noseOf = TOON_FACE_FILE_LANDMARKS[String(meta.file ?? "")] ?? (toonHead ? TOON_FACE_LANDMARKS[toonHead] : undefined);
+  const thin = tlk && tlk.outlineThin < 1 ? { chinY: meta.face.chinY - 0.03, handX: Math.abs(meta.joints.LeftHand?.[0] ?? 0.4) - 0.01, k: tlk.outlineThin, nose: noseOf ? [noseOf.nose[1], noseOf.nose[2]] as [number, number] : undefined } : undefined;
   const outline = new T.SkinnedMesh(body.geometry, opts.outlinePx ? outlinePxMaterial(T, opts.outlinePx) : outlineMaterial(T, (opts.outline ?? 0.0045) * (toon ? 1.3 : 1), opts.outlineNear, thin));
   outline.name = "Outline";
   outline.frustumCulled = false;
@@ -851,6 +861,9 @@ export function makePerson3d(
   if (yourCut) void import("./style3d/toon/yourHair").then((m) => m.wearYourHair(T, person, yourCut)).catch((e) => console.error("your hair", e));
   // (and kept, so a change of look while the place is open shows on him at once: yourHair.ts registerYou)
   if (opts.you && toonHead && typeof window !== "undefined") void import("./style3d/toon/yourHair").then((m) => m.registerYou(T, person)).catch(() => {});
+  // your own drawn face (style3d/toon/yourFace.ts), blinking and looking about, in every place that builds you;
+  // a scene that drives faces itself (addToonFace) has put it on by then and keeps the driving
+  if (opts.you && toonHead && typeof window !== "undefined") void import("./style3d/toon/alive").then((m) => m.yourFaceAlive(T, person)).catch((e) => console.error("your face", e));
   return person;
 }
 

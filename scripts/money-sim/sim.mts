@@ -25,7 +25,8 @@ import {
 import { finaliseMatch } from "../../lib/star/matchStats";
 import { wageForFixture } from "../../lib/star/wages";
 import { appearanceMoney, offerClauses } from "../../lib/star/contracts";
-import { offerWageFor, weeklyWageFor, goalBonusFor, assistBonusFor, renewalWage, renewalMultiplier } from "../../lib/star/economy";
+import { offerWageFor, goalBonusFor, assistBonusFor } from "../../lib/star/economy";
+import { openingWage, wageAfterCards } from "../../lib/star/renewal";
 import { reputation } from "../../lib/star/transfers";
 import { membershipOf, estimateClubStrength } from "../../lib/star/promotion";
 import { clubReputation } from "../../lib/star/clubReputation";
@@ -141,24 +142,19 @@ function pickClub(c: CareerState, st: Stint): { club: string; clubs: string[] } 
 const ofLevel = (x: { level?: number }) => x.level ?? 1;
 
 export interface SimOptions {
-  /** Right guesses per renewal (ContractRenewal: +8% each). */
+  /** Right guesses per renewal (the talks: +4% each, lib/star/renewal.ts). */
   renewalWins?: number;
   seasons?: number;
-  /** Renew the way the game did before 11 Oct 2026: no wage cap. */
-  uncappedRenewals?: boolean;
-  /** PROPOSAL, not the game: a renewal also stops at the club's own star wage. */
-  clubCapRenewals?: boolean;
+  /** Renew the way the game did before 25 Dec 2026: +8% a right guess on the wage you had, whatever the club pays. */
+  oldRenewals?: boolean;
 }
 
 export function runCareer(shape: Shape, opts: SimOptions = {}): SeasonRow[] {
   const SEASONS = opts.seasons ?? 20;
   const wins = opts.renewalWins ?? 2;
-  const renew = (w: number) => {
-    const r = opts.uncappedRenewals ? Math.round(w * renewalMultiplier(wins, false)) : renewalWage(w, wins, false);
-    if (!opts.clubCapRenewals) return r;
-    const top = weeklyWageFor(c.player.club, divisionOf(c), 1, c);
-    return Math.min(r, Math.max(w, top));
-  };
+  const renew = (clubCame: boolean) => opts.oldRenewals
+    ? Math.min(Math.round(c.contract.wage * (1 + 0.08 * wins)), Math.max(c.contract.wage, 100_000))
+    : wageAfterCards(c, openingWage(c, clubCame), wins, false);
   const rng = mulberry32(shape.id.length * 7919 + 17);
 
   // The signing, exactly as the trial-offer screen does it (page.tsx).
@@ -231,7 +227,7 @@ export function runCareer(shape: Shape, opts: SimOptions = {}): SeasonRow[] {
       const early = checkForContractOffer(c);
       if (early) {
         c = markContractOfferUsed(c, early);
-        const wage = renew(c.contract.wage);
+        const wage = renew(true);
         c = { ...c, contract: { ...c.contract, wage, goalBonus: goalBonusFor(wage), assistBonus: assistBonusFor(wage), seasonsRemaining: 3 } };
       }
 
@@ -314,7 +310,7 @@ export function runCareer(shape: Shape, opts: SimOptions = {}): SeasonRow[] {
 
     // ── Contract runs out: renew at the club ──
     if (c.contract.seasonsRemaining <= 0) {
-      const wage = renew(c.contract.wage);
+      const wage = renew(false);
       c = { ...c, contract: { ...c.contract, wage, goalBonus: goalBonusFor(wage), assistBonus: assistBonusFor(wage), seasonsRemaining: 3 } };
     }
 
@@ -368,9 +364,8 @@ export function table(shape: Shape, rows: SeasonRow[]): string {
 
 const isMain = import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith("sim.mts");
 if (isMain) {
-  const before = process.argv.includes("--before");
-  const clubCap = process.argv.includes("--club-cap");
-  const all = SHAPES.map(s => ({ shape: s, rows: runCareer(s, { uncappedRenewals: before, clubCapRenewals: clubCap }) }));
+  const oldRenewals = process.argv.includes("--old-renewals");
+  const all = SHAPES.map(s => ({ shape: s, rows: runCareer(s, { oldRenewals }) }));
   if (process.argv.includes("--json")) {
     console.log(JSON.stringify(all.map(a => ({ id: a.shape.id, rows: a.rows })), null, 1));
   } else {

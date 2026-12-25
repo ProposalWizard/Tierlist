@@ -1,0 +1,104 @@
+/*
+ * THE TALK SCREEN (TalkUI.tsx; Harry, 25 Dec 2026): a speech bubble by his head on an upright phone, a film
+ * subtitle on a computer and a sideways phone, short answers. No blur behind anything (FACT-UI-030: it lags), no
+ * entrance animation on the answers beyond a quick fade, nothing under the notch or the home bar.
+ */
+.tk { position: absolute; inset: 0; z-index: 8; overflow: hidden; pointer-events: none; color: #fff; text-shadow: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  --tk-ink: #10151f; --tk-paper: #fffdf7; }
+.tk * { box-sizing: border-box; }
+.tk[data-phase="hidden"] { visibility: hidden; }
+.tk-go { position: absolute; inset: 0; pointer-events: auto; background: none; border: 0; cursor: pointer; }
+.tk-go:focus-visible { outline: none; }
+.tk-strip { position: absolute; left: 0; right: 0; top: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); }
+
+.tk-words { margin: 0; line-height: 1.28; text-wrap: balance; overflow-wrap: break-word; }
+.tk-words span { opacity: 1; animation: tk-word .12s linear both; animation-delay: calc(var(--i) * var(--tk-step, 0ms)); }
+.tk[data-still="1"] .tk-words span { animation: none; }
+@keyframes tk-word { from { opacity: 0; } to { opacity: 1; } }
+.tk-dots { display: inline-flex; gap: 4px; vertical-align: middle; }
+.tk-dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .28; }
+.tk-dots i.on { opacity: .85; }
+
+/* ── the bubble (an upright phone) ── */
+.tk-bubble { position: absolute; left: 0; top: 0; padding: 14px 15px 11px; color: var(--tk-ink); background: var(--tk-paper); border-radius: 17px; opacity: 0; will-change: transform; }
+.tk-bubble .tk-edge { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: -1; }
+.tk-bubble .tk-edge .e { fill: var(--tk-paper); stroke: var(--tk-ink); stroke-width: 2; stroke-linejoin: round; }
+.tk-bubble .tk-edge .s { fill: rgba(5, 9, 18, .3); transform: translate(2px, 4px); }
+.tk-bubble.you { background: #dcfce7; }
+.tk-bubble.you .tk-edge .e { fill: #dcfce7; }
+.tk-bubble.shout .tk-edge .e { stroke-width: 3.5; }
+.tk-bubble.quiet .tk-edge .e { stroke-dasharray: 5 4; stroke-width: 1.6; }
+.tk-bubble.quiet .tk-words { font-style: italic; }
+.tk-bubble .tk-name { position: absolute; left: 13px; top: -10px; padding: 2px 9px 2px; border-radius: 7px; font-size: 12px; line-height: 16px; font-weight: 800; white-space: nowrap; background: var(--who); color: var(--tk-ink); box-shadow: 0 0 0 2px var(--tk-ink); }
+.tk .tk-bubble .tk-dots i { background: var(--tk-ink); }
+.tk-bubble .tk-dots { position: absolute; right: 13px; top: -3px; padding: 2px 5px; border-radius: 6px; background: var(--tk-paper); box-shadow: 0 0 0 1.5px var(--tk-ink); }
+.tk-bubble.shout { animation: tk-shout .22s linear; }
+@keyframes tk-shout { 25% { margin-left: -4px; } 60% { margin-left: 3px; } }
+.tk[data-still="1"] .tk-bubble.shout { animation: none; }
+/* "there is more, tap" */
+.tk-more { position: absolute; right: 9px; bottom: 6px; width: 0; height: 0; border-left: 7px solid currentColor; border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; opacity: 0; animation: tk-more .01s linear .9s forwards; }
+@keyframes tk-more { to { opacity: .38; } }
+.tk[data-phase="answers"] .tk-bubble, .tk[data-phase="answers"] .tk-sub, .tk[data-phase="end"] .tk-bubble, .tk[data-phase="end"] .tk-sub { pointer-events: auto; }
+
+/* ── the subtitle (a computer, a sideways phone; and when nobody is in shot) ── */
+.tk-under { position: absolute; left: 0; right: 0; display: flex; justify-content: center; padding: 26px 20px max(14px, env(safe-area-inset-bottom, 0px)); min-height: calc(var(--tk-line) * 4.2); align-items: flex-end; }
+.tk-under[data-show="1"] { background: linear-gradient(180deg, rgba(4, 8, 16, 0), rgba(4, 8, 16, .46) 46%, rgba(4, 8, 16, .66)); }
+.tk[data-layout="upright"] .tk-under { min-height: 0; padding: 22px 18px 10px; }
+.tk[data-layout="upright"] .tk-under[data-show="1"] { background: linear-gradient(180deg, rgba(4, 8, 16, 0), rgba(4, 8, 16, .62) 40%, rgba(4, 8, 16, .62) 78%, rgba(4, 8, 16, 0)); }
+.tk-sub { position: relative; text-align: center; text-shadow: 0 0 3px rgba(0, 0, 0, .95), 0 1px 2px rgba(0, 0, 0, .9), 0 2px 12px rgba(0, 0, 0, .8); }
+.tk-sub .tk-name { display: block; margin-bottom: .12em; font-size: .72em; line-height: 1.25; font-weight: 800; color: var(--who); }
+.tk-sub .tk-dots { margin-top: 5px; }
+.tk-under.narration .tk-sub, .tk-under.quiet .tk-sub { font-style: italic; }
+.tk-under.narration .tk-sub { color: rgba(255, 255, 255, .92); }
+
+/* ── the answers ── */
+.tk-answers { position: absolute; display: flex; flex-wrap: wrap; align-content: flex-end; gap: 6px; pointer-events: auto; animation: tk-in .12s linear both; }
+.tk[data-still="1"] .tk-answers { animation: none; }
+@keyframes tk-in { from { opacity: 0; } to { opacity: 1; } }
+.tk[data-layout="upright"] .tk-answers { left: 0; right: 0; padding: 0 10px max(10px, env(safe-area-inset-bottom, 0px)); }
+.tk[data-layout="wide"] .tk-answers { right: max(16px, env(safe-area-inset-right, 0px)); }
+.tk-answer { position: relative; flex: 1 1 100%; min-height: 44px; display: flex; align-items: center; gap: 9px; padding: 5px 11px 5px 15px; border: 0; border-radius: 9px; text-align: left; color: #fff; font: inherit; font-weight: 650; line-height: 1.2; cursor: pointer; overflow: hidden;
+  background: rgba(9, 16, 29, .88); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
+.tk-answers[data-cols="2"] .tk-answer { flex: 1 1 calc(50% - 3px); padding: 4px 8px 4px 13px; }
+.tk-answer::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--tone); }
+.tk-answer .w { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }
+.tk-answer .w > span { flex: 1 1 60%; text-wrap: pretty; overflow-wrap: anywhere; }
+.tk-answer em { order: 2; font-style: normal; font-size: .76em; font-weight: 750; color: var(--tone); }
+.tk-answers[data-cols="2"] .tk-answer em { order: 0; flex: 1 1 100%; line-height: 1.15; }
+.tk-answers[data-tags="0"] .tk-answer em { display: none; }
+.tk-answer small { flex: 1 1 100%; order: 3; font-size: .78em; font-weight: 700; color: #fde68a; }
+.tk-answer kbd { display: none; flex: none; min-width: 1.55em; height: 1.55em; place-items: center; border-radius: 5px; font: inherit; font-size: .8em; font-weight: 800; background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .34); }
+.tk-answer.quiet { color: rgba(255, 255, 255, .86); --tone: #9aa7b8; background: rgba(9, 16, 29, .78); }
+.tk-answer:active { transform: translateY(1px); }
+.tk-answer:disabled { opacity: .55; cursor: default; }
+.tk-answer:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.tk-answer[data-state="picked"] { box-shadow: inset 0 0 0 2px var(--tone); }
+.tk-answer[data-state="other"] { opacity: .25; }
+@media (hover: hover) and (pointer: fine) {
+  .tk[data-layout="wide"] .tk-answer kbd { display: inline-grid; }
+  .tk-answer:hover:not(:disabled) { background: rgba(24, 38, 62, .94); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); }
+}
+.tk-clock { flex: 1 1 100%; height: 5px; border-radius: 2px; background: rgba(255, 255, 255, .2); overflow: hidden; }
+.tk-clock i { display: block; height: 100%; background: #fff; transform-origin: 50% 50%; }
+
+/* ── the end of a talk (`panel`): what changed, then one button that is always on the screen ── */
+.tk-panel { position: absolute; display: flex; flex-direction: column; gap: 9px; pointer-events: auto; animation: tk-in .12s linear both; }
+.tk[data-still="1"] .tk-panel { animation: none; }
+.tk[data-layout="upright"] .tk-panel { left: 0; right: 0; padding: 0 12px max(12px, env(safe-area-inset-bottom, 0px)); }
+.tk[data-layout="wide"] .tk-panel { right: max(16px, env(safe-area-inset-right, 0px)); }
+.tk-panel > .tk-scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; scrollbar-width: thin; }
+.tk-panel > .tk-foot { flex: none; }
+
+/* ── the strip over a talk: which story, how it is going. It shows for two seconds and goes; the top of the picture is the place's ── */
+@keyframes tk-goes { from { opacity: 1; } to { opacity: 0; visibility: hidden; } }
+.tk-story, .tk-note { animation: tk-goes .5s ease-in 2.2s forwards; }
+.tk[data-phase="hidden"] .tk-story, .tk[data-phase="hidden"] .tk-note { animation-play-state: paused; }
+.tk-story { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 9px 14px 14px; font-size: 12.5px; line-height: 1.3; font-weight: 700; color: rgba(255, 255, 255, .9); text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
+  background: linear-gradient(180deg, rgba(4, 8, 16, .66), rgba(4, 8, 16, .34) 62%, rgba(4, 8, 16, 0)); }
+.tk-story .t { min-width: 0; color: #f5d06f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk-story .b { flex: none; white-space: nowrap; }
+.tk-note { margin: -8px 14px 0; font-size: 12.5px; line-height: 1.3; font-weight: 700; color: #5eead4; text-shadow: 0 1px 3px rgba(0, 0, 0, .95), 0 0 10px rgba(0, 0, 0, .6); }
+.tk-note.bad { color: #ff9d94; }
+.tk-note.gold { color: #ffd166; }
+.tk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

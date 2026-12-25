@@ -15,6 +15,7 @@
  *     on the page as before, but only between scrolls and in idle time,
  *     one frame at a time.
  */
+import { leoUpdateOn } from "../leoUpdate";
 import type { Edit } from "./edit";
 import { posterMoment } from "./edit";
 import { drawEditFrame, prepareClipSprites, type ClipCredit } from "./render";
@@ -70,7 +71,8 @@ export function workerReady(moves: Edit["moves"] = "new"): Promise<boolean> {
 
 /** Start the worker early (it loads the figures before the first video is asked for). */
 export function warmVideoMaker(moves: Edit["moves"] = "new"): void {
-  void playerReady(moves);
+  // The second (live player) worker only when goals play live: not on a slow phone for nothing.
+  if (leoUpdateOn("goalVideoNow")) void playerReady(moves);
   void workerReady(moves).then(ok => {
     if (!ok) { void prepareClipSprites(moves); return; }
   });

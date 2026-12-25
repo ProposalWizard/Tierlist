@@ -207,20 +207,44 @@ export function seasonAwards(career: CareerState): Award[] {
 // ── The armband ─────────────────────────────────────────────────────────────
 
 /**
- * Whether the club would make you captain.
+ * WHAT THE ARMBAND ASKS FOR: the one place. The match flow gives it on these
+ * four, and the phone's Relations page draws how far you are.
  *
  * The dressing room first, because that is who follows you, then the manager,
- * then a real body of appearances at THIS club — an armband handed to a player
+ * then a real body of appearances at THIS club: an armband handed to a player
  * who signed in the summer is not an honour, it is a plot device.
+ *
+ * The team was 78 until 25 Dec 2026 (Everything Left, N6). Left alone, that bar
+ * settles round 60, so 1 robot career in 12 ever had the armband, and nothing
+ * told you why. At 70 a man who plays the Team game about every fourth match
+ * has it by season three or four; one who never plays it still does not.
+ *
+ * The stars were 3.2 until the climb to 99 was slowed the same day (O18).
+ * At 2.8 the armband still comes in the same season as it would have: season
+ * 3 for a good player, 5 for an average one, 7 for a weak one.
  */
-export function captaincyEarned(career: CareerState): boolean {
-  // Appearances at THIS club, tracked separately and reset on a move — career
+export const CAPTAIN_RULE = { team: 70, boss: 70, stars: 2.8, apps: 15 } as const;
+export type CaptainStep = "apps" | "team" | "boss" | "stars";
+
+/** How near the armband is (0 to 1: the test you are furthest from), and which test that is. `next` is null once you have earned it. */
+export function captainProgress(career: CareerState): { share: number; next: CaptainStep | null } {
+  // Appearances at THIS club, tracked separately and reset on a move: career
   // appearances would hand the armband to a signing on his first day.
-  const appearancesHere = career.clubAppearances ?? career.careerStats.appearances;
-  return career.relationships.team >= 78
-    && career.relationships.boss >= 70
-    && career.starRating >= 3.2
-    && appearancesHere >= 15;
+  const apps = career.clubAppearances ?? career.careerStats.appearances;
+  const part = (value: number, from: number, need: number) => Math.max(0, Math.min(1, (value - from) / (need - from)));
+  const parts: [CaptainStep, number][] = [
+    ["apps", part(apps, 0, CAPTAIN_RULE.apps)],
+    ["team", part(career.relationships.team, 40, CAPTAIN_RULE.team)],
+    ["boss", part(career.relationships.boss, 40, CAPTAIN_RULE.boss)],
+    ["stars", part(career.starRating, 2, CAPTAIN_RULE.stars)],
+  ];
+  const [next, share] = parts.reduce((low, p) => (p[1] < low[1] ? p : low));
+  return share >= 1 ? { share: 1, next: null } : { share, next };
+}
+
+/** Whether the club would make you captain. */
+export function captaincyEarned(career: CareerState): boolean {
+  return captainProgress(career).next === null;
 }
 
 /** What wearing it is worth. Small, and to the dressing room — it is not a stat. */

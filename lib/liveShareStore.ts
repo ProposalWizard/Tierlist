@@ -21,6 +21,8 @@ export const LOCAL_DIR = path.join(os.tmpdir(), "kib-live-share");
 export interface LiveStore {
   kind: "supabase" | "local";
   put(file: string, body: ArrayBuffer | string, type: string, fresh: boolean): Promise<string | null>;
+  /** A small text file as it is now (not a cached copy), or null when it isn't there. */
+  read(file: string): Promise<string | null>;
   remove(files: string[]): Promise<void>;
   list(folder: string): Promise<string[]>;
   /** The address the watcher and viewer read from: <base>/live/<code>/<file>. */
@@ -36,6 +38,10 @@ function supabaseStore(): LiveStore {
       const blob = typeof body === "string" ? new Blob([body], { type }) : body;
       const { error } = await bucket.upload(file, blob, { contentType: type, upsert: true, cacheControl: fresh ? "0" : "3600" });
       return error ? error.message : null;
+    },
+    async read(file) {
+      const { data, error } = await bucket.download(file);
+      return error || !data ? null : data.text();
     },
     async remove(files) { if (files.length) await bucket.remove(files); },
     async list(folder) {
@@ -64,6 +70,10 @@ function localStore(): LiveStore {
       await fs.writeFile(tmp, typeof body === "string" ? body : Buffer.from(body));
       await fs.rename(tmp, full);
       return null;
+    },
+    async read(file) {
+      const full = localFile(file);
+      return full ? fs.readFile(full, "utf8").catch(() => null) : null;
     },
     async remove(files) {
       for (const f of files) { const full = localFile(f); if (full) await fs.rm(full, { force: true }); }

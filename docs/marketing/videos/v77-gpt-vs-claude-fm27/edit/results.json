@@ -1,0 +1,75 @@
+{
+ "_read_me": "Every blank in the video lives here, and nowhere else. null = not filled in yet: the cut then shows a striped gap, never a guess. Type only what really happened. Totals are worked out by results.py, so never type one. Check it any time with: python3 results.py",
+ "test": false,
+
+ "models": {
+  "_help": "Read these off the two model pickers you filmed. Planned on 25 Dec: Claude Code, Opus 5.6, High, and Codex, GPT-6.3 Astra, High.",
+  "claude": { "app": null, "model": null, "setting": null },
+  "chatgpt": { "app": null, "model": null, "setting": null }
+ },
+
+ "prompt": {
+  "_help": "final_prompt_file = the saved text both AIs got (a .txt in .recordings/v77-gpt-vs-claude-fm27/). show = the two or three sentences of it that go on the card, copied word for word. chatgpt_changed = ChatGPT's own words about what it changed, word for word.",
+  "final_prompt_file": null,
+  "show": null,
+  "chatgpt_changed": null
+ },
+
+ "minutes": {
+  "_help": "Minutes each AI worked before it stopped, one number per round. Read them off the timer page (done at 41:12 = 41). A round that ran to the end = 60, 30, 30.",
+  "claude": [null, null, null],
+  "chatgpt": [null, null, null]
+ },
+
+ "_cost": "messages_sent: every message each AI got from you, counting the replies when one asked a question. lines_of_code: python3 results.py count claude.zip chatgpt.zip fills this in.",
+ "messages_sent": { "claude": null, "chatgpt": null },
+ "lines_of_code": { "claude": null, "chatgpt": null },
+
+ "last_message": {
+  "_help": "full = the AI's whole last message after round 3, pasted. read_out = the part we show and read aloud (up to about 45 words), copied word for word out of full.",
+  "claude": { "full": null, "read_out": null },
+  "chatgpt": { "full": null, "read_out": null }
+ },
+
+ "complaints": {
+  "_help": "Your three round 2 notes to each AI, up to about 50 letters each. fixed = true or false, once you have played round 2.",
+  "claude": [ { "text": null, "fixed": null }, { "text": null, "fixed": null }, { "text": null, "fixed": null } ],
+  "chatgpt": [ { "text": null, "fixed": null }, { "text": null, "fixed": null }, { "text": null, "fixed": null } ]
+ },
+
+ "challenges": {
+  "_help": "true = pass, false = fail. 1 take the job, 2 take the mick, 3 make a signing, 4 watch a goal, 5 be an idiot, 6 the mission, 7 do the maths, 8 get sacked.",
+  "claude": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null },
+  "chatgpt": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null }
+ },
+
+ "season": {
+  "_help": "games = United's 22 results in order, United's score first: \"W 2-1\", \"D 0-0\", \"L 1-3\". places_seen = after which game : place, only the ones you saw on screen, like { \"5\": 19 } (may stay empty). final_place and final_points = what the game's own last table says.",
+  "claude": {
+   "games": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+   "places_seen": {},
+   "final_place": null,
+   "final_points": null
+  },
+  "chatgpt": {
+   "games": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+   "places_seen": {},
+   "final_place": null,
+   "final_points": null
+  }
+ },
+
+ "game_a_was_made_by": null,
+ "ladder_first": null,
+ "_help_game_a": "game_a_was_made_by and ladder_first: \"claude\" or \"chatgpt\". ladder_first = whose game you did all 8 challenges on first (the coin flip).",
+
+ "judges": [
+  { "name": "Mikey", "marks": { "A": { "looks": null, "easy": null, "feels": null }, "B": { "looks": null, "easy": null, "feels": null } }, "thinks_claude_made": null, "would_play_again": null },
+  { "name": "Leo", "marks": { "A": { "looks": null, "easy": null, "feels": null }, "B": { "looks": null, "easy": null, "feels": null } }, "thinks_claude_made": null, "would_play_again": null },
+  { "name": null, "marks": { "A": { "looks": null, "easy": null, "feels": null }, "B": { "looks": null, "easy": null, "feels": null } }, "thinks_claude_made": null, "would_play_again": null }
+ ],
+ "_help_judges": "Marks out of 10. thinks_claude_made: \"A\" or \"B\", what they said on camera. would_play_again: only needed if the final score is a draw.",
+
+ "games_online": null,
+ "_help_games_online": "true only if Harry has said yes to putting both games online. Anything else: the end card and line X1 leave the link out."
+}

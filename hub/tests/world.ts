@@ -7,7 +7,7 @@ import { HUB, type Actor, type Ctx, type Outside } from "../worker/core/kit";
 export function memoryDb(): Db {
   const d = new DatabaseSync(":memory:"); let deep = 0;
   return {
-    all: <T,>(sql: string, ...a: Val[]) => d.prepare(sql).all(...a) as T[], run: (sql, ...a) => { if (a.length) d.prepare(sql).run(...a); else d.exec(sql); },
+    all: <T,>(sql: string, ...a: Val[]) => d.prepare(sql).all(...a) as T[], each: (sql, row, ...a) => { for (const r of d.prepare(sql).iterate(...a)) row(r as never); }, run: (sql, ...a) => { if (a.length) d.prepare(sql).run(...a); else d.exec(sql); },
     tx: (fn) => { const n = `s${deep++}`; d.exec(`SAVEPOINT ${n}`); try { const r = fn(); d.exec(`RELEASE ${n}`); return r; } catch (e) { d.exec(`ROLLBACK TO ${n}`); d.exec(`RELEASE ${n}`); throw e; } finally { deep--; } },
   };
 }

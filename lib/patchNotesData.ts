@@ -27,14 +27,324 @@ import type { PatchNote } from "./patchNotes";
 /** Newest first — the order the archive shows them in. */
 export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
     {
+      "version": "0.165",
+      "title": "Harry's patch notes: A football game you change by whispering",
+      "author": "Harry",
+      "publishedAt": "2026-12-25T10:26:01Z",
+      "updatedAt": "2026-12-25T10:26:01Z",
+      "updates": [],
+      "artifactUrl": null,
+      "summary": "Admins only, for the YouTube video. Your mate plays Free Roam. On your own phone you whisper \"make the goal tiny\" and it happens in the game. Players never get it. Also: changes you ask for in a live share now go live after quick checks, and the slowest test is split into four.",
+      "stats": [
+        {
+          "value": "2.0 s",
+          "label": "from your last word to the change on screen (test, pretend AI)"
+        },
+        {
+          "value": "15",
+          "label": "things about the game Claude can change"
+        }
+      ],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Check these",
+          "items": [
+            {
+              "title": "Open the game",
+              "detail": "On the mate's screen: Admin → Road to the Golden Ball → 3D places → Secret Free Roam → Start the game."
+            },
+            {
+              "title": "Connect your phone",
+              "detail": "Open Secret remote on your phone and type the code."
+            },
+            {
+              "title": "Whisper a change",
+              "detail": "Hold the big button, say \"make the goal tiny\", let go."
+            },
+            {
+              "title": "Say it without the button",
+              "detail": "\"Claude, give me a giant keeper\"."
+            },
+            {
+              "title": "Put it back",
+              "detail": "Press Back to normal."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "Added",
+          "items": [
+            {
+              "title": "The secret game",
+              "detail": "Goal, ball, keeper, player, gravity, wind, grass, game speed and backwards controls can all change while someone plays. The game screen has no menus and nothing that gives it away."
+            },
+            {
+              "title": "Your remote",
+              "detail": "Shows what changed and how long it took. Undo, 15 one-tap changes, and a photo mode with no words on the game."
+            },
+            {
+              "title": "If Claude is slow",
+              "detail": "After 2.5 seconds the game uses the plain words you said, so the joke still lands."
+            }
+          ]
+        },
+        {
+          "kind": "changed",
+          "title": "Changed",
+          "items": [
+            {
+              "title": "Quick checks for live share changes",
+              "detail": "A change you ask for out loud runs the tests that touch it. The first one took about 10 minutes in all, not about 65. Every test still runs straight after."
+            }
+          ]
+        },
+        {
+          "kind": "known",
+          "title": "Known issues",
+          "items": [
+            {
+              "title": "Not tried with a real voice or the real AI yet",
+              "detail": "The real AI only answers on the live site."
+            },
+            {
+              "title": "Your browser must be able to hear you",
+              "detail": "Use Chrome. You can also type."
+            }
+          ]
+        },
+        {
+          "kind": "next",
+          "title": "Next",
+          "items": [
+            {
+              "title": "A 10-minute try",
+              "detail": "If it takes more than 3 seconds or isn't funny, we stop before writing a script."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.154",
+      "title": "Harry's patch notes: Ask for a change out loud",
+      "author": "Harry",
+      "publishedAt": "2026-12-25T06:15:40Z",
+      "updatedAt": "2026-12-25T08:59:57Z",
+      "updateNote": "Fixed: it heard its own name over and over in Harry's first real share, and answered that instead of him.",
+      "updates": [
+        { "at": "2026-12-25T08:59:57Z", "where": "Admin → Live share", "note": "Fixed: it heard its own name over and over in Harry's first real share, and answered that instead of him." }
+      ],
+      "artifactUrl": null,
+      "summary": "Admins only. Live share now starts at the top of the Admin home and keeps running while you move around the site. Say \"Claude, make that button bigger\" and your Claude chat makes the change, tells you out loud and shows you a picture. Say \"push it live\" and it goes on the live site after every check. It also answers sooner and can see movement. The first real share (25 Dec) heard its own name over and over; that is fixed, and the next share will prove it.",
+      "stats": [
+        {
+          "value": "1.3 s",
+          "label": "from your last word to its first word (test, pretend AI)"
+        },
+        {
+          "value": "1",
+          "label": "wake-up of your Claude chat for each change"
+        }
+      ],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Check these",
+          "items": [
+            {
+              "title": "Start it from the Admin home",
+              "detail": "Admin → Live share, at the top → Start live share. Pick your screen."
+            },
+            {
+              "title": "Connect a Claude chat",
+              "detail": "Press \"Copy for Claude\" and paste the line into a new Claude chat."
+            },
+            {
+              "title": "Ask for a change",
+              "detail": "Say \"Claude, make that button bigger\"."
+            },
+            {
+              "title": "Walk around the site",
+              "detail": "The share keeps going. A small \"Live\" bar with Stop sits at the bottom of every page."
+            },
+            {
+              "title": "Put it on the live site",
+              "detail": "Say \"Claude, push it live\"."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "Added",
+          "items": [
+            {
+              "title": "You say it, a Claude chat makes it",
+              "detail": "The change goes to your Claude chat with a picture of your screen from that moment. You hear \"done\" and see a picture of it on whatever page you are on."
+            },
+            {
+              "title": "\"Push it live\"",
+              "detail": "Only that change goes on the live site, after every check and every test (about 40 minutes) and the site's own build (about 7). If a check fails, nothing goes live. Nothing goes live unless you say so."
+            },
+            {
+              "title": "It sees movement",
+              "detail": "Each question carries 16 small pictures of the last few seconds. Chrome and Edge only."
+            }
+          ]
+        },
+        {
+          "kind": "changed",
+          "title": "Changed",
+          "items": [
+            {
+              "title": "On the Admin home, and it keeps running",
+              "detail": "It was only on the Videos page and stopped when you left it."
+            },
+            {
+              "title": "It answers sooner",
+              "detail": "It starts on your words as you say them: 1.3 seconds in a test with a pretend AI. Before: about 2.4 (worked out, not measured)."
+            },
+            {
+              "title": "Follow-up questions need no name",
+              "detail": "Straight after an answer, just ask the next one."
+            }
+          ]
+        },
+        {
+          "kind": "known",
+          "title": "Known issues",
+          "items": [
+            {
+              "title": "The listening fix is not proved with a real voice yet",
+              "detail": "In the first real share it answered in 2.1 seconds, but wrote \"Claude\" over what was said. The cause we think it was is taken out, and a run of names is ignored now."
+            },
+            {
+              "title": "No real push has been started by voice yet",
+              "detail": "Tried on a copy that can't reach the real site."
+            },
+            {
+              "title": "Reloading the page ends a share",
+              "detail": "The browser stops the screen sharing. It asks you first."
+            }
+          ]
+        },
+        {
+          "kind": "next",
+          "title": "Next",
+          "items": [
+            {
+              "title": "Faster pushes for small changes",
+              "detail": "If Harry says yes to fewer checks: about 10 minutes instead of about 50."
+            },
+            {
+              "title": "Small look changes in seconds",
+              "detail": "Shown on your own screen first, before a Claude chat makes them for real."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.153",
+      "title": "Harry's patch notes: Live share answers you out loud",
+      "author": "Harry",
+      "publishedAt": "2026-12-25T04:56:34Z",
+      "updatedAt": null,
+      "artifactUrl": null,
+      "summary": "Admins only, Admin → Videos → Live share. Share your screen, say \"Claude, …\" and it answers out loud, looking at your screen. Your Claude chat stays quiet while you play and reads the whole session once at the end. Tested with a pretend microphone and a pretend AI; the real voice has not been tried yet.",
+      "stats": [
+        {
+          "value": "1",
+          "label": "wake-up of your Claude chat per share (was about one per sentence)"
+        },
+        {
+          "value": "£5",
+          "label": "the most the spoken answers can cost in a month"
+        }
+      ],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Check these",
+          "items": [
+            {
+              "title": "Ask it something out loud",
+              "detail": "Admin → Videos → Live share → Start. Pick the game. Say \"Claude, why did he not save that?\""
+            },
+            {
+              "title": "Cut it off",
+              "detail": "Say \"stop\" while it talks."
+            },
+            {
+              "title": "Get the breakdown",
+              "detail": "Paste the one line into a Claude chat first. Say \"plan\" or press Stop, and the chat breaks the session down."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "Added",
+          "items": [
+            {
+              "title": "Talk back",
+              "detail": "Say \"Claude, …\", \"Jarvis, …\" or \"respond\". It looks at your screen now and the last 30 seconds, and answers in a few short sentences. Say \"last 2 minutes\" for more. It only watches and talks: it cannot click or change anything."
+            },
+            {
+              "title": "A monthly limit",
+              "detail": "The spoken answers use the same AI key as the Team room bots, with their own limit of £5 a month. At the limit it stops until the 1st."
+            }
+          ]
+        },
+        {
+          "kind": "changed",
+          "title": "Changed",
+          "items": [
+            {
+              "title": "The Claude chat waits quietly",
+              "detail": "In the first live share the chat woke up 17 times in 5 minutes, and each time it read itself again. Now it wakes once, when you say \"plan\" or press Stop."
+            }
+          ]
+        },
+        {
+          "kind": "known",
+          "title": "Known issues",
+          "items": [
+            {
+              "title": "Not tried with a real voice yet",
+              "detail": "The first real share will show how fast and how good it is."
+            },
+            {
+              "title": "One picture a second",
+              "detail": "It can miss very fast things, like a keeper's first step."
+            },
+            {
+              "title": "Computer only",
+              "detail": "Use Chrome or Edge, with headphones."
+            }
+          ]
+        },
+        {
+          "kind": "next",
+          "title": "Next",
+          "items": [
+            {
+              "title": "Make the change you ask for",
+              "detail": "\"Claude, make that button bigger\" goes to your Claude chat, which makes the change and tells you when it is done."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.152",
       "title": "Leo's patch notes: Gaffers, a new football card game",
       "author": "Leo",
       "publishedAt": "2026-12-24T23:52:45Z",
-      "updatedAt": "2026-12-24T23:52:45Z",
+      "updatedAt": "2026-12-25T04:46:23Z",
       "artifactUrl": null,
-      "updateNote": "Round 1: the whole game, playable by the team at /gaffers.",
-      "summary": "A new game, open to the team only at /gaffers. Collect footballers as stickers, pick eight, and play three-minute matches on a rooftop pitch against the computer. Our own characters, art, music and sound. Playing a friend online is not built yet, and it has not been tried on a real phone.",
+      "updateNote": "Round 2: play a friend online with a five-letter room code or a link.",
+      "summary": "A new game, open to the team only at /gaffers. Collect footballers as stickers, pick eight, and play three-minute matches on a rooftop pitch, against the computer or a friend online. Our own characters, art, music and sound. It has not been tried on a real phone.",
       "stats": [
         {
           "value": "21",
@@ -59,6 +369,10 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "title": "Check these",
           "items": [
             {
+              "title": "Play a friend",
+              "detail": "/gaffers, Play a friend, Send the link. They open it, you both press Ready."
+            },
+            {
               "title": "Play a match",
               "detail": "/gaffers, signed in as admin, then Play."
             },
@@ -77,6 +391,32 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
             {
               "title": "Try it on your phone",
               "detail": "Not tried on a real phone yet."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "Round 2: play a friend",
+          "items": [
+            {
+              "title": "A room with a five-letter code",
+              "detail": "Send the link or read out the code. When you both press Ready, the match starts."
+            },
+            {
+              "title": "Fair for both",
+              "detail": "Every sticker plays at the same level, and friendlies do not change your division or packs."
+            },
+            {
+              "title": "Lost signal does not end it",
+              "detail": "Come back within 30 seconds, even after a refresh, and you are in the same match."
+            },
+            {
+              "title": "Rematch",
+              "detail": "The score between you is kept until you leave the room. Shouts go to your friend's screen."
+            },
+            {
+              "title": "Fixed: a slow start could blank the pitch",
+              "detail": "If loading took long, the camera could start far away and the keepers turn white."
             }
           ]
         },
@@ -107,8 +447,8 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "title": "Not done or not checked",
           "items": [
             {
-              "title": "Computer opponents only",
-              "detail": "Playing a real person online is not built."
+              "title": "A friend must be on the team or a tester",
+              "detail": "The page is still locked. There is no matching with strangers."
             },
             {
               "title": "Not tried on a real phone",
@@ -129,8 +469,8 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "title": "Next",
           "items": [
             {
-              "title": "Your feedback, then online matches",
-              "detail": "After that: saving to your account and more stickers."
+              "title": "Your feedback",
+              "detail": "Then saving to your account, and more stickers."
             }
           ]
         }
@@ -140,6 +480,11 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "at": "2026-12-24T23:52:45Z",
           "where": "0.152",
           "note": "Round 1: the whole game, playable by the team at /gaffers."
+        },
+        {
+          "at": "2026-12-25T04:46:23Z",
+          "where": "0.152",
+          "note": "Round 2: play a friend online with a five-letter room code or a link."
         }
       ]
     },

@@ -20,14 +20,14 @@ export const clockOf = (ms: number, tz: string) => { const p = parts(ms, tz); re
 /** The moment a day and clock time happen in a time zone. Handles summer time: an hour that does not exist moves on by one. */
 export function momentOf(day: string, clock: string, tz: string): number {
   const want = Date.parse(`${day}T${clock}:00Z`);
-  let ms = want;
+  let ms = want, last = want;
   for (let i = 0; i < 3; i++) {
     const p = parts(ms, tz);
     const shown = Date.parse(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}Z`);
     if (shown === want) return ms;
-    ms += want - shown;
+    last = ms; ms += want - shown;
   }
-  return ms;
+  return Math.max(ms, last);
 }
 export const addDays = (day: string, n: number) => new Date(Date.parse(day + "T12:00:00Z") + n * 86400000).toISOString().slice(0, 10);
 export const daysBetween = (a: string, b: string) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 86400000);
@@ -48,6 +48,8 @@ export function dayWord(day: string, today: string): string {
   return n === 0 ? "Today" : n === 1 ? "Tomorrow" : n === -1 ? "Yesterday" : niceDay(day, today);
 }
 export const niceWhen = (ms: number, tz: string, now = Date.now()) => `${dayWord(dayOf(ms, tz), dayOf(now, tz))}, ${clockOf(ms, tz)}`;
+/** The same in the middle of a sentence: "today, 18:00", "Mon 28 Dec, 18:00". */
+export const midWhen = (ms: number, tz: string, now = Date.now()) => niceWhen(ms, tz, now).replace(/^(To|Yes)/, (x) => x.toLowerCase());
 export function ago(ms: number, now = Date.now()): string {
   const s = Math.max(0, Math.round((now - ms) / 1000));
   if (s < 45) return "just now";

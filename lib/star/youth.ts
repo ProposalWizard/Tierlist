@@ -3,7 +3,7 @@ import type { TransferOffer } from "./transfers";
 import { reputation } from "./transfers";
 import { type CareerDivision, divisionRank, divisionBelow, matchweeksFor, divisionOf } from "./calendar";
 import { weeklyWageFor, offerWageFor, goalBonusFor, assistBonusFor } from "./economy";
-import { selectionStanding } from "./selection";
+import { lostYourPlace } from "./selection";
 import { simulateFixtureScore } from "./season";
 import { clubsForDivision } from "./scoutOffers";
 import { clubStanding } from "./clubReputation";
@@ -130,6 +130,8 @@ export interface Placement {
   assists: number;
   /** The last youth match, for the screen. */
   last?: YouthMatch;
+  /** Home has told you that you were dropped (card K15). */
+  told?: boolean;
 }
 
 /**
@@ -264,6 +266,17 @@ export const PROMOTION_PAR = 6.5;
 /** How far one rating point moves it. A 7.5 is +9, about eleven good weeks
  *  from nothing to promoted; a 5.5 is -9 and you go backwards. */
 export const PROGRESS_PER_RATING = 9;
+/**
+ * DROPPED, NOT NEW (card K15, 25 Dec 2026: "the way back should take weeks,
+ * not seasons"). A first-team player sent down for bad form is a man the club
+ * has already signed, so every week he plays there moves the meter by this
+ * much before the match itself counts, and a bad match never takes any away.
+ * Measured (tests/star/youth.mts): typically 6 to 13 weeks, 16 at the longest, where an untrained
+ * Arsenal player used to be stuck for 150 and more. A trialist's own climb is
+ * unchanged.
+ */
+export const DROPPED_WEEK = 12;
+export const DROPPED_WEEK_MIN = 6;
 /** The meter a promotion happens at. */
 export const PROMOTION_AT = 100;
 
@@ -318,7 +331,8 @@ export function playYouthMatch(career: CareerState, rng: () => number): YouthMat
     : rating >= 5 ? "You went missing a bit there. They had the window open upstairs."
     : "No. Not that. Go and have your shower.";
 
-  const progressDelta = Math.round((rating - PROMOTION_PAR) * PROGRESS_PER_RATING * 10) / 10;
+  const moved = (rating - PROMOTION_PAR) * PROGRESS_PER_RATING;
+  const progressDelta = Math.round((p?.reason === "form" ? Math.max(DROPPED_WEEK_MIN, DROPPED_WEEK + moved) : moved) * 10) / 10;
 
   return {
     week: career.week,
@@ -526,35 +540,76 @@ export function promoteFromYouth(career: CareerState): CareerState {
 }
 
 /**
- * ENTRY POINT 2 — FORM COLLAPSING.
+ * ENTRY POINT 2 — FORM COLLAPSING (loosened by card K15, 25 Dec 2026).
  *
- * Two conditions, and both are needed, because either one alone is wrong.
+ * It used to need a standing under 30, below the line (34) where the manager
+ * leaves you out altogether, and a man who is left out records no more bad
+ * games: 4.5 every match for 40 games never once did it. Now, in this order:
  *
- *  • A real run of bad games: the last three ratings you actually recorded,
- *    all under `COLLAPSE_RATING`. This is the "form" half, read literally
- *    off `career.form` — a player who has not played cannot collapse, and
- *    one bad afternoon is not a collapse.
- *  • The manager has genuinely run out of use for you:
- *    `selectionStanding` under `YOUTH_DROP_AT`, which is below
- *    `selection.ts`'s own BENCH_AT of 34. You are not merely dropped, you
- *    are not in the squad and nowhere near it.
+ *  1. Bad form costs you your place, as before (selection.ts).
+ *  2. You have lost your place AND your last two games were very poor: the
+ *     manager gives you ONE LAST WARNING, on Home.
+ *  3. Another very poor game, still out of favour: the youth team, and Home
+ *     says so. Any game that is not very poor wipes the warning.
  *
- * Deliberately NOT gated on age. The label changes for an older player
- * (`placementLabel`) but the football does not: a senior professional the
- * manager has frozen out is training with the kids, which is exactly this.
+ * "Very poor" is your real rating (`rawForm`), not the one pulled towards 6.5
+ * for a short cameo. Never in a career's first games: a boy still learning is
+ * not a collapse. Deliberately NOT gated on age: the label changes for an
+ * older player (`placementLabel`) but the football does not.
  */
 export const COLLAPSE_RATING = 5.5;
 export const COLLAPSE_GAMES = 3;
-export const YOUTH_DROP_AT = 30;
+/** The very poor games that bring the warning. */
+export const WARNING_GAMES = 2;
+/** No warning and no drop before this many first-team games. */
+export const NEW_PLAYER_GAMES = 10;
+
+/** How many very poor games in a row, up to now. */
+export function poorRun(career: Pick<CareerState, "form" | "rawForm">): number {
+  const games = career.rawForm?.length ? career.rawForm : career.form;
+  const i = games.findIndex(r => r >= COLLAPSE_RATING);
+  return i < 0 ? games.length : i;
+}
+
+/** The last warning, if it is still hanging over you (this season, this club). */
+export function lastWarning(career: CareerState): NonNullable<CareerState["youthWarning"]> | null {
+  const w = career.youthWarning;
+  return w && !career.placement && w.season === career.season && w.club === career.player.club ? w : null;
+}
 
 export function formHasCollapsed(career: CareerState): boolean {
   if (career.placement) return false;           // already somewhere
   if (!career.player.club) return false;        // nobody to be dropped by
   if (career.injury) return false;              // out injured is not out of favour
-  const recent = career.form.slice(0, COLLAPSE_GAMES);
-  if (recent.length < COLLAPSE_GAMES) return false;
-  if (!recent.every(r => r < COLLAPSE_RATING)) return false;
-  return selectionStanding(career) < YOUTH_DROP_AT;
+  if (!lastWarning(career)) return false;       // never without the warning
+  return poorRun(career) >= COLLAPSE_GAMES && lostYourPlace(career);
+}
+
+/** After a club match you played in: the warning, the drop, or neither. */
+export function afterClubMatch(career: CareerState): CareerState {
+  const run = poorRun(career);
+  if (run === 0) return career.youthWarning ? { ...career, youthWarning: undefined } : career;
+  if (career.placement || !career.player.club || career.injury) return career;
+  if (career.careerStats.appearances < NEW_PLAYER_GAMES) return career;
+  if (formHasCollapsed(career)) return dropToYouth(career);
+  if (run >= WARNING_GAMES && !lastWarning(career) && lostYourPlace(career)) {
+    const games = career.rawForm?.length ? career.rawForm : career.form;
+    return { ...career, youthWarning: { season: career.season, club: career.player.club, ratings: games.slice(0, WARNING_GAMES).reverse() } };
+  }
+  return career;
+}
+
+/** Home's word from the manager about it: the warning, or that you are down. */
+export function youthNotice(career: CareerState): "warning" | "dropped" | null {
+  const p = career.placement;
+  if (p) return p.kind === "youth" && p.reason === "form" && p.apps === 0 && !p.told ? "dropped" : null;
+  const w = lastWarning(career);
+  return w && !w.told ? "warning" : null;
+}
+
+export function noticeTold(career: CareerState): CareerState {
+  if (career.placement) return { ...career, placement: { ...career.placement, told: true } };
+  return career.youthWarning ? { ...career, youthWarning: { ...career.youthWarning, told: true } } : career;
 }
 
 /**
@@ -566,6 +621,7 @@ export function dropToYouth(career: CareerState): CareerState {
   if (career.placement) return career;
   return {
     ...career,
+    youthWarning: undefined,
     placement: startYouthSpell(career.player.club, divisionOf(career), "form"),
   };
 }

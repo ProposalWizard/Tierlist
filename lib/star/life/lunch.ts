@@ -26,6 +26,7 @@
  * Saved: `career.clock.lu`, one number of at most 4 digits (day × 100 + plate × 10 + table). Old saves have
  * none: no lunch yet today. Pure. Test: tests/star/lunch.mts.
  */
+import { cutText } from "../cleanText";
 import type { CareerState } from "../types";
 import { divisionOf } from "../calendar";
 import { clockOf, absOf, leaveAt, passTime, hhmm, type SavedClock } from "./clock";
@@ -250,7 +251,7 @@ export function longLunch(c0: CareerState, mate: LunchMate): { career: CareerSta
   p.m = remember(p.m, "long-lunch", now, 1);
   const tm = moveTeamFromPerson(life, mate.id, bond);
   const line = lineFor(LONG_LINES, `${c.season}:${c.week}:${s.d}:${mate.id}:long`, mate.short);
-  life.log = [...life.log, { w: now, e: "lunch", c: mate.id, t: line.slice(0, 140) }].slice(-12);
+  life.log = [...life.log, { w: now, e: "lunch", c: mate.id, t: cutText(line, 140) }].slice(-12);
   c = { ...c, life };
   let team = 0;
   if (tm.team) {

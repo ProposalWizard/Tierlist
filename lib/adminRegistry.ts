@@ -137,9 +137,11 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/star-dev", "Play the game", "Road to the Golden Ball, as players see it", "rbd", "career", "Shared", "live", "own", "open"),
   P("/star-retirement-dev", "Retirement screens", "Every end-of-career screen, with made-up or real saves", "rbd", "career", "Leo", "live", "own", "team"),
   P("/star-guest-dev", "Guest accounts", "Play without signing in: the ad landing pages and the save-your-career prompt", "rbd", "career", "Harry", "live", "own", "team"),
+  P("/star-saves-dev", "Save messages", "Every message about saving, side by side, with made-up careers", "rbd", "career", "Harry", "live", "none", "team"),
   P("/star-awards-night-dev", "Season awards night", "The awards read out in a small 3D hall, made-up results", "rbd", "career", "Leo", "live", "none", "team"),
   P("/star-relgames-dev", "Relationship games", "Play the boss, team-mate and fan mini-games", "rbd", "career", "Mikey", "live", "none", "team"),
   P("/star-talk3d-dev", "Story talks in 3D", "Story beats face to face in 3D, on the phone, and on the gaffer's tactics board (off in the game)", "rbd", "career", "Harry", "live", "none", "team"),
+  P("/star-story-mode-dev", "Story mode", "Half Each: play the whole story, any chapter or any one scene (its own mode, its own save)", "rbd", "career", "Harry", "live", "browser", "team"),
   P("/star-stories-dev", "Stories", "Play any story start to finish: every element, every answer, its map (off in the game)", "rbd", "career", "Harry", "live", "browser", "team"),
   P("/star-life-dev", "Living world", "People who remember, events with weight, time with team-mates (phase 1, off in the game)", "rbd", "career", "Harry", "live", "none", "team"),
   P("/star-goals-gallery-dev", "Career goals", "Stats → Goals with a made-up career; Hall of Fame best goals", "rbd", "career", "Leo", "live", "browser", "team"),
@@ -161,6 +163,7 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/star-fiveaside-dev", "Five-a-side", "Five-a-side chances, a full match with a radar, and 500 matches' numbers", "rbd", "match", "Harry", "live", "none", "team"),
   P("/star-live-chances-dev", "Live chances", "The last pass keeps coming: time your strike on the run; dials for the window and slow motion", "rbd", "match", "Leo", "live", "none", "team"),
   P("/star-mss-dev", "Mini Soccer Star look", "The real match in 3D with a swerve trail and a goal moment, tried one switch at a time", "rbd", "match", "Mikey", "live", "none", "team"),
+  P("/star-story-match-dev", "Story matches", "The seventeen short matches of the story mode, each kick on the real match in 3D", "rbd", "match", "Harry", "live", "none", "team"),
   P("/star-weather-dev", "Weather and pitch", "Wind, rain and each club's pitch change the ball: pick them, see the path, play it", "rbd", "match", "Leo", "live", "none", "team"),
   P("/star-pc-match-dev", "PC match + radar", "The real match with the whole pitch from above beside it, in 2D or 3D", "rbd", "match", "Harry", "live", "none", "team"),
   // "/star-dribble-dev" (First-person dribble): taken off the list (Harry, 19 Oct 2026: "remove as an admin page").
@@ -190,6 +193,8 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/star-drive3d-dev", "The drive", "Garden gate → your car → the lane → the compound: the barrier, your bay, a call on the dash; the way back's fork", "rbd", "places3d", "Harry", "live", "none", "team"),
   P("/star-transitions-dev", "Transition clips", "Tiny cut scenes between places: garden → your car, out at your bay, through your front door; your own player, car and house", "rbd", "places3d", "Harry", "live", "browser", "team"),
   P("/star-world3d-dev", "3D world kit", "People who use things: sofa, TV, fridge, a bench, a visitor at the gate, tap to talk; the gym; the training compound", "rbd", "places3d", "Harry", "live", "none", "team"),
+  P("/star-free-roam-dev", "Secret Free Roam", "For a video: your mate plays Free Roam, you change the game with your voice", "rbd", "places3d", "Harry", "live", "none", "admin"),
+  P("/star-free-roam-dev/remote", "Secret remote", "Your screen for Secret Free Roam: whisper a change to Claude", "rbd", "places3d", "Harry", "live", "none", "admin"),
   P("/star-training3d-dev", "3D training", "3D training pitch", "rbd", "places3d", "Harry", "live", "none", "team"),
   P("/star-scene-editor-dev", "3D scene editor", "Camera and light for every 3D scene (director, signing, office, shop, garden, house); Approve; Commit to game", "rbd", "places3d", "Harry", "live", "repo", "team"),
   P("/star-animations-dev", "2D animations", "2D New vs Old animations", "rbd", "players", "Leo", "live", "browser", "team"),
@@ -333,11 +338,11 @@ export const TEST_PAGES = new Set<string>([
   "/star-real-moments-dev", "/star-real-shots-dev", "/star-real-goals-dev", "/star-intl-dev", "/star-tournament-dev",
   "/star-3d-area-dev", "/star-3d-area-dev/signing", "/star-3d-area-dev/office", "/star-shop3d-dev", "/star-garden3d-dev", "/star-garden-levels-dev",
   "/star-home3d-dev", "/star-training3d-dev", "/star-anim3d-dev", "/star-people-dev", "/star-sprites-dev",
-  "/star-shop-dev", "/star-phone3d-dev",
+  "/star-shop-dev", "/star-phone3d-dev", "/star-free-roam-dev", "/star-free-roam-dev/remote",
   "/star-store-dev", "/star-wallet-dev", "/star-sim90-dev", "/star-radar-dev", "/star-relgames-dev", "/star-retirement-dev",
-  "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-shootout-dev", "/star-weather-dev", "/star-live-chances-dev", "/star-mss-dev",
+  "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-shootout-dev", "/star-weather-dev", "/star-live-chances-dev", "/star-mss-dev", "/star-story-match-dev",
   "/star-store-dev", "/star-wallet-dev", "/star-sim90-dev", "/star-radar-dev", "/star-relgames-dev", "/star-retirement-dev", "/star-awards-night-dev",
-  "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-life-dev", "/star-talk3d-dev", "/star-stories-dev",
+  "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-life-dev", "/star-talk3d-dev", "/star-stories-dev", "/star-story-mode-dev",
 ]);
 export const isTestPage = (url: string) => TEST_PAGES.has(url);
 

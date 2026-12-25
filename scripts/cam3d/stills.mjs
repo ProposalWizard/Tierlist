@@ -32,7 +32,7 @@ for (const c of list) {
   const err = await page.evaluate(() => window.__err);
   if (err) { console.log(c.name, "ERR", err); continue; }
   await page.waitForTimeout(+flag("settle", "9000"));
-  // a sequence of frames (glideFrames.mjs): each shown for a few rendered frames, the last one kept
+  // a sequence of frames (`seq`): each shown for a few rendered frames, the last one kept
   // --orbit=DEG: the camera swipe turned this far (engineView.ts window.__cam3dOrbit; the game's swipe sets the same)
   if (flag("orbit", "")) { await page.evaluate((d) => window.__cam3dOrbit?.(d), +flag("orbit", "0")); await page.waitForTimeout(+flag("step", "4000")); }
   // --tilt=DEG: the up/down camera swipe (engineView.ts window.__cam3dTilt)

@@ -11,9 +11,10 @@
  */
 import type { CareerState } from "./types";
 import { setPieceDuties } from "./setPieces";
+import { canTakeCorners } from "./cornerReach";
 import { selectionFor } from "./selection";
 
-export type SetPieceDuty = "penalties" | "freeKicks";
+export type SetPieceDuty = "penalties" | "freeKicks" | "corners";
 
 export interface SetPieceTalk {
   /** The one duty this chat covers. Never both: they are two chats (P86). */
@@ -45,6 +46,14 @@ export function setPieceTalkDue(career: CareerState): SetPieceTalk | null {
   }
   if (duties.freeKicks && !told.includes("freeKicks")) {
     return { duties: ["freeKicks"], lines: [`${first}. Here.`, "You're on free kicks.", "If anybody else picks the ball up, take it off him."] };
+  }
+  // Corners (Harry, card M22): a new career starts with a team-mate on them, so
+  // the day they become yours is news. Said once both bars are met: Technique
+  // and Vision (setPieces.ts storyCornersOpen) and a kick that reaches the box
+  // (cornerReach.ts). An older career always had them: nothing to announce.
+  if (career.unlocks?.story && duties.corners && !told.includes("corners")
+    && selectionFor(career).status !== "Squad" && canTakeCorners(career.skills)) {
+    return { duties: ["corners"], lines: [`${first}, a word.`, "Your crossing is good enough. Corners are yours now.", "Find a team-mate in the box."] };
   }
   return null;
 }
