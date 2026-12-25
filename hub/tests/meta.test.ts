@@ -59,6 +59,7 @@ describe("joining", () => {
 });
 
 const shaFile = (id: string) => shaOf(s.bucket.kept.get(s.w.in((c) => c.t.files.get(id)!.key))!.bytes);
+const platformOf = (t: T.Target) => s.w.in((c) => c.t.accounts.get(t.accountId)!.platform) as On;
 const words = (on: On, kind: Kind, p: ReturnType<Stage["post"]>) => sentText(on, kind, p.t().words).text;
 describe("a post that goes out on Instagram", () => {
   it("a Reel: ready before its time, where nobody can see it, with everything on it, and out exactly at its time", async () => {
@@ -93,7 +94,7 @@ type Made = ReturnType<Stage["post"]>;
 interface Scene { on: On; kind: Kind; name: string; how?: Any; /** Gets it going, up to the moment the trouble may start. */ set(a: T.Account): Promise<Made>; until: number; check(p: Made, how: string): void }
 /** Exactly one is out, not before its time, with the files and words that were approved. Nothing is left behind that anybody could stumble over. */
 const once = (at: number | null, late = 0) => (p: Made, how: string) => {
-  const [x, ...more] = went(), t = p.t(), on = t.platform as On, kind = p.get().kind; expect(more, how).toEqual([]); expect(x, `${how}: ${t.state} ${t.error}`).toBeTruthy(); const from = at ?? s.w.db.all<{ at: number }>("SELECT at FROM posts WHERE id=?", p.id)[0]!.at; expect(x!.at - from, how).toBeGreaterThanOrEqual(0); expect(x!.at - from, how).toBeLessThanOrEqual(late);
+  const [x, ...more] = went(), t = p.t(), on = platformOf(t), kind = p.get().kind; expect(more, how).toEqual([]); expect(x, `${how}: ${t.state} ${t.error}`).toBeTruthy(); const from = at ?? s.w.db.all<{ at: number }>("SELECT at FROM posts WHERE id=?", p.id)[0]!.at; expect(x!.at - from, how).toBeGreaterThanOrEqual(0); expect(x!.at - from, how).toBeLessThanOrEqual(late);
   expect(t, how).toMatchObject({ state: "done", externalId: x!.id, error: null, step: null, link: expect.stringMatching(/^https:\/\/www\.(instagram|facebook)\.com\//) }); expect(x!.sha, how).toEqual(p.ver.files.map(shaFile)); expect(x!.text, how).toBe(words(on, kind, p)); expect(s.told(), how).toEqual([]); if (kind !== "static") expect(x!.cover, how).toBe(p.cover?.sha ?? null);
   if (on === "facebook_page") expect(made().map((v) => v.id), how).toEqual([x!.id]);
 };
