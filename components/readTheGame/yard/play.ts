@@ -95,17 +95,17 @@ abstract class Spotted<Q extends LandQ | BendQ> extends Play<Q> {
 }
 // ── where does it land ──
 export class Land extends Spotted<LandQ> {
-  think = 12; private f; private fly; protected truth: V3; private when: number;
+  think = 12; private f; private fly; private seen; protected truth: V3; private when: number;
   constructor(y: Yard, q: LandQ, fast?: boolean) {
-    super(y, q, fast, () => { y.begin("stadium", q.ground, [{ kind: "goal", x: 0, z: 0 }], q.cam, true, [0, 16, 24]); for (let i = 0; i < 4; i++) y.man(i % 2 ? "red" : "white", q.seed + i).place([-9, 9.5, -7, 8][i], [9, 13, 24, 27][i], i % 2 ? 0.4 : 2.7).pose("idle", i * 0.7); }, false, 0.85);
-    this.f = landFlight(q); this.truth = { ...this.f.land!.p }; this.when = this.f.land!.t; this.stop = q.stop; this.lead = 0.6; this.fly = new Flyer(y, y.ball(), this.f, this, LIME, 0.05);
+    super(y, q, fast, () => { y.begin("stadium", q.ground, [{ kind: "goal", x: 0, z: 0 }], q.cam, true, [0, 18, 16]); for (let i = 0; i < 4; i++) y.man(i % 2 ? "red" : "white", q.seed + i).place([-5.5, 6, -4.6, 5.2][i], [6, 9, 17, 20][i], i % 2 ? 0.4 : 2.7).pose("idle", i * 0.7); }, false, 0.85);
+    this.f = landFlight(q); this.truth = { ...this.f.land!.p }; this.when = this.f.land!.t; this.stop = q.stop; this.lead = 0.6; this.seen = y.ball(); this.fly = new Flyer(y, this.seen, this.f, this, LIME, 0.05);
   }
   protected spot(x: number, y: number) { const p = this.y.hit(x, y, "y", 0); return p && Math.abs(p.x) < 14 && p.z > -4 && p.z < 40 ? p : null; }
   protected rate() { const d = this.when - this.s; return d < 0.5 && d > -0.05 ? 0.5 : 1; }
   protected over() { return Math.min(this.f.secs, this.when + 1.3); }
   protected news() { return this.when + 0.02; }
-  protected judge() { const d = this.mark ? dist(this.mark, this.truth) : 99, m = spinMoved(this.q, this.when * 0.97, this.f), why = Math.abs(m.side) > Math.abs(m.up) ? `spin bent it ${m1(Math.abs(m.side))} m ${m.side > 0 ? "right" : "left"}` : m.up > 0.6 ? "backspin held it up" : m.up < -0.6 ? "topspin pulled it down" : "the air slowed it down"; return { pts: this.mark ? near(d, 0.9, 4.2) : 0, why: !this.mark ? "Too slow" : d < 0.9 ? `Spot on: ${why}` : `${m1(d)} m off: ${why}` }; }
-  protected show() { const a = at(this.f, this.s); if (this.s > 0.01) this.once("k", "kick", 0.9); this.fly.to(this.s, this.phase === "done" ? 9 : 1.4); this.under.at(this.phase === "act" && this.s > this.when ? null : a, this.y); this.marks([0, 0.03, 0]); }
+  protected judge() { const d = this.mark ? dist(this.mark, this.truth) : 99, m = spinMoved(this.q, this.when * 0.97, this.f), why = Math.abs(m.side) > Math.abs(m.up) ? `spin bent it ${m1(Math.abs(m.side))} m ${m.side > 0 ? "right" : "left"}` : m.up > 0.6 ? "backspin held it up" : m.up < -0.6 ? "topspin pulled it down" : "the air slowed it down"; return { pts: this.mark ? near(d, 0.6, 3) : 0, why: !this.mark ? "Too slow" : d < 0.6 ? `Spot on: ${why}` : `${m1(d)} m off: ${why}` }; }
+  protected show() { const a = at(this.f, this.s); if (this.s > 0.01) this.once("k", "kick", 0.9); this.fly.to(this.s, this.phase === "done" ? 9 : 1.4); /* drawn nearly double, so you can see it on a phone; it still sits on the grass */ this.seen.mesh.scale.setScalar(1.8); this.seen.mesh.position.y += 0.088; this.under.at(this.phase === "act" && this.s > this.when ? null : a, this.y); this.marks([0, 0.03, 0]); }
 }
 // ── the free kick ──
 export class Bend extends Spotted<BendQ> {

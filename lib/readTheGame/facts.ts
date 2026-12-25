@@ -52,7 +52,7 @@ export class Goal extends Fact {
     if (t <= got) { const u = clamp((t - m[0]) / (got - m[0]), 0, 1), L = Math.hypot(m[3] - m[1], m[4] - m[2]); return { x: mix(m[1], m[3], u), y: mix(m[2], m[4], u), z: 0.1 + (L > 24 ? L * 0.11 : 0) * 4 * u * (1 - u) }; }
     const u = clamp((t - got) / Math.max(0.05, next.t - got), 0, 1); return { x: mix(m[3], next.x, u), y: mix(m[4], next.y, u), z: 0.1 };
   }
-  private eye(b: Spot, k: number): Window { const w = this.phase === "act" || this.phase === "done" ? 30 : 36, f = flat(b.x, Math.min(56, b.y) - 5), h = w / this.shape, mid = (this.free[0] + this.free[1]) / 2, to = this.phase === "act" || this.phase === "done" ? around([{ x: clamp(this.hit.x, 22, 46), y: Math.min(24, this.hit.y + 2) }, { x: 34, y: -2 }], this.shape, this.free, w, 44) : { x: clamp(f.x * 0.75, -20, 20), y: f.y - (0.5 - mid) * h, w }; if (!this.view || k >= 1) return to; return { x: mix(this.view.x, to.x, k), y: mix(this.view.y, to.y, k), w: mix(this.view.w, to.w, k) }; }
+  private eye(b: Spot, k: number): Window { const near = this.phase !== "in", w = near ? 21 : 27, f = flat(b.x, Math.min(56, b.y) - 5), h = w / this.shape, mid = (this.free[0] + this.free[1]) / 2, to = near ? around([{ x: clamp(this.hit.x, 22, 46), y: Math.min(24, this.hit.y + 2) }, { x: 34, y: -2 }], this.shape, this.free, w, 44) : { x: clamp(f.x * 0.75, -20, 20), y: f.y - (0.5 - mid) * h, w }; if (!this.view || k >= 1) return to; return { x: mix(this.view.x, to.x, k), y: mix(this.view.y, to.y, k), w: mix(this.view.w, to.w, k) }; }
   confirm() { if (this.phase === "ask") this.to("act"); }
   tick(dt: number) {
     this.age += dt; this.world += dt; const from = this.t, q = this.q, stop = this.T - 0.12, home = this.at.length;
@@ -79,13 +79,13 @@ export class Goal extends Fact {
 export class Chances extends Fact {
   think = 12; options = ["A", "B", "C"]; ask = "Which chance is best?"; hint = "Three real shots"; private B: Body[]; private best: number; private kick = 0;
   constructor(readonly q: ChanceQ, shape: number, free: [number, number], big: (v: Window) => number, fast?: boolean) {
-    super(shape, free, big, fast); const S = q.shots; this.best = S.reduce((b, s, i) => (s.xg > S[b].xg ? i : b), 0); this.B = S.map((s, i) => new Body("you", s.x + i * 7)); this.B.forEach((b, i) => b.place(this.man(i), { x: 0, y: 0 }, { x: 34, y: 0 })); this.view = around([...S, { x: 34, y: -2 }], shape, free, 24, 48); this.view = { ...this.view, y: this.view.y + 4 };
+    super(shape, free, big, fast); const S = q.shots; this.best = S.reduce((b, s, i) => (s.xg > S[b].xg ? i : b), 0); this.B = S.map((s, i) => new Body("you", s.x + i * 7)); this.B.forEach((b, i) => b.place(this.man(i), { x: 0, y: 0 }, { x: 34, y: 0 })); this.view = around([...S, { x: 34, y: -2 }], shape, free, 20, 48); this.view = { ...this.view, y: this.view.y + 4 };
     const s = S[this.best]; this.line2 = `${s.who} v ${s.vs}, ${s.comp}: ${{ Goal: "goal", Saved: "saved", "Off T": "missed", Blocked: "blocked", Post: "hit the post" }[s.out] ?? s.out}`;
   }
   private man(i: number): Spot { const s = this.q.shots[i], a = Math.atan2(s.x - 34, s.y); return { x: s.x + Math.sin(a) * 0.6, y: s.y + Math.cos(a) * 0.6 }; }
   confirm() { if (this.phase === "ask") this.to("act"); }
   tick(dt: number) {
-    this.age += dt; this.world += dt; this.t += dt; const to = around([...this.q.shots, { x: 34, y: -2 }], this.shape, this.free, 24, 48), k = 1 - Math.exp(-dt * 3); this.view = { x: to.x, y: mix(this.view.y, to.y, k), w: to.w };
+    this.age += dt; this.world += dt; this.t += dt; const to = around([...this.q.shots, { x: 34, y: -2 }], this.shape, this.free, 20, 48), k = 1 - Math.exp(-dt * 3); this.view = { x: to.x, y: mix(this.view.y, to.y, k), w: to.w };
     if (this.phase === "in" && this.age > 0.9) this.to("ask"); else if (this.phase === "ask") { this.clock = Math.max(0, this.clock - dt / this.think); if (this.clock <= 0) this.confirm(); }
     else if (this.phase === "act") { this.kick += dt * (this.fast ? 4 : 1); this.once("k", "kick", 0.9); if (this.kick > 1.1) { const S = this.q.shots, p = this.pick; this.tell({ pts: p === undefined ? 0 : p === this.best ? 100 : Math.round(Math.min(40, (S[p].xg / S[this.best].xg) * 60)), why: `${"ABC"[this.best]}: about ${Math.round(S[this.best].xg * 100)} in 100 go in from there` }); } if (this.kick > 2.2) this.to("done"); }
   }

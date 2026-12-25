@@ -170,7 +170,7 @@ export class Flag extends Calls<FlagQ> {
     const c = this.q.cam, z = on || back ? ease(this.age / 0.5) : 0, near: Cam = { at: [c.at[0], c.at[1] * 0.8, 30], look: [this.q.side[n] * 1.4, 0.9, 16.5], fov: c.fov * 0.62 }; this.y.look(mixCam(c, near, this.phase === "done" ? 1 : z));
   }
   protected why() { const c = this.q.past.map((o) => Math.abs(Math.round(o * 100))), i = c.indexOf(Math.min(...c)); return `${this.right} of 3. The closest was ${c[i]} cm ${this.q.past[i] > 0 ? "off" : "on"}`; }
-  tags(): Tag[] { const p = this.q.past[this.n]; return this.phase === "act" && this.age > 0.5 ? [{ text: `${Math.abs(Math.round(p * 100))} cm ${p > 0 ? "offside" : "onside"}`, p: { x: 0, y: 3.4, z: 17 }, tone: p > 0 ? "red" : "lime" }] : []; }
+  tags(): Tag[] { const p = this.q.past[this.n]; return this.phase === "act" && this.age > 0.5 ? [{ text: `${Math.abs(Math.round(p * 100))} cm ${p > 0 ? "offside" : "onside"}`, p: { x: 0, y: 0, z: 20.6 }, tone: p > 0 ? "red" : "lime" }] : []; }
 }
 export type { V3 };
 void WHITE;

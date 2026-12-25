@@ -89,7 +89,7 @@ export default function ReadTheGame() {
   const cue = useCallback((c: Cue, vol = 1) => { const s = snd.current!; if (c === "lamp") s.lamp(); else if (c === "rewind") s.rewind(); else if (c === "post" || c === "thud" || c === "bounce") s.knock(c, vol); else s.play(c, vol); if (c === "net" || c === "save" || c === "post") buzz(30); else if (c === "tick") buzz(8); }, []);
   /** Puts round i of the test on the screen. */
   const show = useCallback((t: Test, i: number) => {
-    const st = stage.current; if (!st) return; const { kind, q, id } = t.rounds[i], { w, h } = st.resize(), small = h <= 700, info = ROUNDS[kind], four = kind === "goal" || kind === "next" || kind === "skill" || kind === "name", low = (small ? 142 : 158) + (four ? (small ? 60 : 64) : 0); let d: Rnd;
+    const st = stage.current; if (!st) return; const { kind, q, id } = t.rounds[i], { w, h } = st.resize(), small = h <= 700, info = ROUNDS[kind], four = kind === "goal" || kind === "skill" || kind === "name", low = (small ? 142 : 158) + (four ? (small ? 60 : 64) : 0); let d: Rnd;
     const free: [number, number] = [66 / h, 1 - (low + 8) / h], big = (v: Window) => Stage.grow(v, w);
     if (info.real && kind !== "pen" && kind !== "bend") { if (kind === "goal" || kind === "chance") d = makeFact(q as FactQ, st.shape, free, big); else { const m = q as Moment; d = new Director(m, st.shape, free, big); if (m.grid) st.setHeat(id, m.grid.pts, m.grid.n); } }
     else { const y = yard.current!; y.free = [62, h - low - 4]; y.resize(); d = maker.current!(y, q as YardQ); }

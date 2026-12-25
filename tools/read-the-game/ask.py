@@ -50,7 +50,7 @@ def look(m):
 def shoot(m):
     """The real picture as he hits it. What happens next? The answer is what did."""
     o = m.m.get("outcome")
-    if m.m["what"] != "shot" or m.keeper is None or m.m.get("type") == "Penalty" or o not in ("Goal", "Saved", "Off T", "Blocked", "Post"): return []
+    if m.m["what"] != "shot" or m.keeper is None or m.m.get("type") == "Penalty" or o not in ("Goal", "Saved", "Off T", "Post"): return []
     b = m.ball[20, :2]; e = m.m["end"]; d = float(np.hypot(b[0] - GX, b[1])); wide = abs(e[0] - GX) - 3.66
     return [dict(kind="N", man=-1, t=4.0, go=4.0, end=o, dist=d, c=b, fair=float((o == "Goal") * .5 + (d < 16) * .5 + (.4 if wide < 1.5 else 0) + min(m.m.get("xg") or 0, .4)))]
 def good(q):
