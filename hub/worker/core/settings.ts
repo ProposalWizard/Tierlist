@@ -122,6 +122,13 @@ export const askRules = {
   }),
   "ask.take": action(z.object({ id: zId }).strict(), {}, (c, a) => { const q = c.t.asks.get(a.id); if (!q) throw oops("gone", "There is no job like that."); if (q.state === "done" || q.state === "dropped") throw oops("gone", "That job is already finished."); if (q.state === "taken" && q.takenBy !== (c.who.label ?? c.who.name) && c.now - q.takenAt! < 30 * 60_000) throw oops("clash", `${q.takenBy} is already on that.`); c.touch("asks"); return c.t.asks.patch(q.id, { state: "taken", takenBy: c.who.label ?? c.who.name, takenAt: c.now }); }),
   "ask.done": action(z.object({ id: zId, answer: z.string().trim().max(4000).default("") }).strict(), {}, (c, a) => { const q = c.t.asks.get(a.id); if (!q) throw oops("gone", "That job is gone."); const r = c.t.asks.patch(q.id, { state: "done", doneAt: c.now, answer: a.answer, takenBy: c.who.label ?? c.who.name }); c.event("ask_done", { videoId: q.videoId, text: a.answer || ASK_NAMES[q.kind] }); c.touch("asks"); return r; }),
+  /** A finished one, or one that was taken off the list, waits again for the same Claude. `text`: what is still missing. The answer it had stays, so whoever takes it sees what came back last time. */
+  "ask.open": action(z.object({ id: zId, text: z.string().trim().max(1000).optional() }).strict(), {}, (c, a) => {
+    const q = c.t.asks.get(a.id); if (!q) throw oops("gone", "That job is gone."); if (q.state === "waiting" || q.state === "taken") throw oops("bad", "That job is open already.");
+    const r = c.t.asks.patch(q.id, { state: "waiting", takenBy: null, takenAt: null, doneAt: null, ...(a.text ? { text: `${(q.text || ASK_NAMES[q.kind]).replace(/([^.!?:])$/, "$1.")}\n${a.text}` } : {}) });
+    // Taking one off the list told nobody, so putting it straight back doesn't either.
+    if (q.state === "done" || a.text) c.event("ask", { videoId: q.videoId, text: r.text || ASK_NAMES[q.kind] }); c.touch("asks"); return r;
+  }),
   "ask.drop": action(z.object({ id: zId }).strict(), {}, (c, a) => { if (!c.t.asks.get(a.id)) throw oops("gone", "That job is gone."); c.touch("asks"); return c.t.asks.patch(a.id, { state: "dropped", doneAt: c.now }); }),
   "asks.list": query(["asks", "videos", "swipes"], z.object({ open: z.boolean().optional(), videoId: zId.optional(), /** Left for this person's Claude, or this bot. */ for: z.string().trim().min(1).max(60).optional(), limit: z.number().int().min(1).max(200).optional() }).strict(), (c, a) => {
     const w = ["1=1"], v: string[] = []; if (a.open) w.push("state IN ('waiting','taken')"); if (a.videoId) { w.push("videoId=?"); v.push(a.videoId); } if (a.for) { const to = askedOf(c, a.for); w.push(to.forId ? "forId=?" : "forLabel=?"); v.push((to.forId ?? to.forLabel)!); }

@@ -213,3 +213,24 @@ describe("short answers that don't lead anybody astray", () => {
     expect(await say(d.key({ kind: "bot", label: "Cutter", job: "maker" }), "open", { what: p.id })).toMatch(/\nCancelled, goes nowhere\. It was for [^\n]* \(today\)\.\n/); const again = await say(me, "prepare_post", { video: "short 1", day: "today", time: "21:30", accounts: ["tiktok", "youtube"] }); expect(again).toContain("he just fell. why"); expect(postIn(again)).not.toBe(p.id);
   });
 });
+
+describe("a job on a video that is binned, and brought back", () => {
+  const job = (o: object) => { const t = say(me, "jobs", { do: "add", ...o }); return t.then((x) => /\b(j[a-hj-km-np-z2-9]{9})\b/.exec(x)![1]!); };
+  it("\"bin 7\" names the job that still waits on it, and how to end it", async () => {
+    const id = await job({ video: "short 7", kind: "script", for: "Harry" }), t = await say(me, "save_video", { video: "short 7", away: true }); expect(t).toContain(`\nA job still waits on it: ${id} "Write the script" for Harry. End it with jobs done, or leave it.\nNothing is lost.`);
+    const two = await job({ video: "short 8", text: "Find three clips" }); await job({ video: "short 8", kind: "cover", for: "me" }); await say(d.key({ kind: "bot", label: "Cutter", job: "maker" }), "jobs", { do: "take", id: two }); expect(await say(me, "save_video", { video: "short 8", away: true })).toMatch(new RegExp(`\\n2 jobs still wait on it: j\\w+ "Make the cover" for you, ${two} "Find three clips" \\(Cutter is on it\\)\\. End them with jobs done, or leave them\\.\\n`));
+    expect(await say(me, "save_video", { video: "short 9", away: true })).not.toMatch(/job/i);
+  });
+  it("\"actually, open that script job again, and make it shorter\"", async () => {
+    const id = await job({ video: "short 7", kind: "script", for: "Harry" }), cutter = d.key({ kind: "bot", label: "Cutter", job: "maker" }); await say(cutter, "jobs", { do: "take", id }); await say(cutter, "jobs", { do: "done", id, text: "It is in, 58 seconds" }); expect(await no(cutter, "jobs", { do: "take", id })).toBe("That job is already finished. reopen opens it again.");
+    // The video is enough when only one job on it is finished. Whoever takes it hears what came back last time.
+    expect(await say(me, "jobs", { do: "reopen", video: "short 7", text: "Shorter, 40 seconds at most" })).toBe(`Open again for Harry's Claude: ${id} "Write the script. Shorter, 40 seconds at most", short 007 "The match that never ended 7". Harry sees it first in today and in jobs. Nobody gets a message about it.`);
+    expect(await say(me, "jobs")).toMatch(new RegExp(`^Jobs waiting \\(1\\):\\n- ${id} · for Harry · [^\\n]* · opened again$`, "m")); expect(await say(cutter, "jobs", { do: "take", id })).toContain('\nIt was done before and opened again. The answer last time: "It is in, 58 seconds"\n'); expect(await no(me, "jobs", { do: "reopen", id })).toBe("That job is open already.");
+  });
+  it("without saying which, the finished ones are there to pick from", async () => {
+    expect(await say(me, "jobs", { do: "reopen" })).toBe("Nothing was changed: there is no finished job."); const a = await job({ text: "Count the kits" }), b = await job({ text: "Name the keepers" }); await say(me, "jobs", { do: "done", id: a, text: "Four" }); d.clock.now += HOUR; await say(me, "jobs", { do: "done", id: b }); d.clock.now += MIN; f.r.answers.forget();
+    expect(await say(me, "jobs", { do: "reopen" })).toMatch(new RegExp(`^Nothing was changed\\. Say which one, by its id\\. Finished last:\\n- ${b} [^\\n]* · done by [^\\n]* 1 min ago\\n- ${a} [^\\n]* · done by [^\\n]* 1 hour ago$`)); expect(await say(me, "jobs", { do: "reopen", id: a })).toMatch(/^Open again for whichever Claude looks next: /);
+    // On the site: off the list, and Undo. Nobody is told about either.
+    f.r.as(H(), "ask.drop", { id: a }); const told = () => f.r.as(H(), "events.list", {}).filter((e) => e.kind === "ask").length, n = told(); expect(f.r.as(H(), "ask.open", { id: a })).toMatchObject({ state: "waiting", text: "Count the kits", answer: "Four", doneAt: null, takenBy: null }); f.r.answers.forget(); expect(told()).toBe(n);
+  });
+});
