@@ -3,6 +3,7 @@
 .head h1 { max-width: 46ch; }
 .head p { color: var(--dim); max-width: 72ch; }
 .note { display: flex; gap: 4px 24px; justify-content: space-between; align-items: baseline; width: 100%; }
+div.note p { max-width: 96ch; }
 .tools { display: inline-flex; gap: 18px; align-items: baseline; white-space: nowrap; margin-block: -10px; }
 .head > button { margin-top: 6px; }
 .link { text-decoration: underline; text-underline-offset: 3px; font-weight: 500; color: var(--ink); min-height: 32px; }
