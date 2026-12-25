@@ -3528,7 +3528,7 @@ export const ADMIN_GUIDES = {
 
   "/gaffers": {
     title: "Gaffers",
-    what: "Knowitball's football card battler. You collect footballers as stickers, pick eight, and play three-minute matches on a rooftop pitch against a computer rival. Only the team can open it for now.",
+    what: "Knowitball's football card battler. You collect footballers as stickers, pick eight, and play three-minute matches on a rooftop pitch, against a computer rival or a friend online. Only the team can open it for now.",
     buttons: [
       {
         group: "Play",
@@ -3540,13 +3540,24 @@ export const ADMIN_GUIDES = {
         ],
       },
       {
+        group: "Play a friend",
+        items: [
+          ["Play a friend", "Opens your own room with a five-letter code."],
+          ["Send the link", "Shares the room's link (on a computer it copies it). Your friend opens it and lands in the room. They must be on the team or a tester: the page is still locked."],
+          ["Got their code? / Join", "Type a friend's code to go into their room instead."],
+          ["1 / 2 / 3", "Which of your three teams you bring."],
+          ["Ready", "The match starts when you both press it. Tap again to take it back."],
+          ["Rematch / Change team", "After the match: go again, or pick another team first. The score between you is kept until you leave the room."],
+        ],
+      },
+      {
         group: "In a match",
         items: [
           ["Drag a sticker onto the pitch", "Sends that player on, in your own half. You can also tap a sticker, then tap the pitch. Keys 1 to 4 work on a computer."],
           ["Green bar", "Tempo, what stickers cost. It fills by itself, twice as fast in the last minute."],
           ["Bars over the goals", "Each keeper's nerve. Every save uses some up; at zero, shots go in."],
-          ["Speech bubble", "Shout something at the other gaffer."],
-          ["Pause", "Play on, sound, music, or Give up (counts as a defeat)."],
+          ["Speech bubble", "Shout something at the other gaffer. A friend sees it on their screen."],
+          ["Pause", "Play on, sound, music, or Give up (counts as a defeat). Against a friend the match carries on while this is open."],
         ],
       },
       {
