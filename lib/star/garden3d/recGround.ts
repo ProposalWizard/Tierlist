@@ -80,7 +80,7 @@ const COLOUR = `
 
 const SHINE = `
   {
-    outgoingLight += reflectedLight.directDiffuse * uWarm * gKc - reflectedLight.indirectDiffuse * uDeep;
+    outgoingLight += reflectedLight.directDiffuse * uWarm * gKc - reflectedLight.indirectDiffuse * uDeep * vec3(1.12, 1.0, 0.8); // shade is deep and a little blue
     vec3 V = vGW - cameraPosition; float far = length(V); V /= far;
     float ct = clamp(-V.y, 0.0, 1.0);
     vec2 rp = uRain > 0.0 ? gRings(vGW.xz, uT) * uRain / (1.0 + far * 0.16) : vec2(0.0);
