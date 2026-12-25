@@ -66,7 +66,7 @@ export const Crest = ({ name, colour }: { name: string; colour: string }) => <sv
 /** A person: crest and name. `label` is the chat or bot that did it for them ("Mikey's Claude"). */
 export function Who({ id, label, none = "Nobody yet", bare }: { id: string | null | undefined; label?: string | null; none?: string; /** Only the crest, with the name on hover. */ bare?: boolean }) {
   const p = usePeople().get(id); if (!p) return <span className="dim">{id === "hub" ? "The hub" : id ? "Someone" : none}</span>;
-  const says = label || p.name; return <span className={css.who} title={bare ? says : undefined}><Crest name={p.name} colour={p.colour} />{bare ? <span className="sr">{says}</span> : says}</span>;
+  const says = label || p.name; return <span className={css.who} title={bare || label ? says : undefined}><Crest name={p.name} colour={p.colour} />{bare ? <span className="sr">{says}</span> : <span className="cut">{says}</span>}</span>;
 }
 
 export const STAGE_COLOUR: Record<Stage, string> = { idea: "light-dark(#8b948c, #8b948c)", script: "light-dark(#6a4bc4, #b9a3ff)", making: "light-dark(#c46a00, #ffb454)", review: "light-dark(#1f66d1, #7fb2ff)", scheduled: "light-dark(#0f8577, #5fd6c5)", posted: "light-dark(#1b7a45, #7bd39c)" };

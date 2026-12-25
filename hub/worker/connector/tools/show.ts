@@ -13,11 +13,21 @@ import { block, called, dots, kindWord, line, list, n, part, parts, piece, place
 /* ---------------------------------------------------------------- posts */
 export const live = (p: T.PostView) => p.targets.filter((t) => t.state !== "cancelled");
 export const stopsOf = (p: T.PostView) => [...p.problems, ...live(p).flatMap((t) => t.problems)].filter((x) => x.level === "stop");
+/** Something is in the way that a yes can't settle. A time that has gone by and "post it again" can be said together with the yes. */
+const stuck = (p: T.PostView) => stopsOf(p).some((x) => x.where !== "yes" && x.where !== "time" && !/post it again/.test(x.text));
 const stateOf = (p: T.PostView) => (p.missed ? "missed its time" : POST_STATE_NAMES[p.state].toLowerCase());
+/** Where a post goes, and which of those a person has to post by hand: whoever plans the evening must see that. */
+const goes = (p: T.PostView): string => { const ts = live(p), hand = ts.filter((t) => t.account.how === "hand" && t.state !== "done"), rest = ts.filter((t) => !hand.includes(t)); return [places(rest.map((t) => t.account)), hand.length > 0 && `${places(hand.map((t) => t.account))} by hand`].filter(Boolean).join(", "); };
 /** One post as one line: s… · short 047 "…" v3 · Thu 31 Dec 18:00 · TikTok, YouTube · needs a yes */
 export function postLine(d: Desk, p: T.PostView, o: { state?: boolean } = {}): string {
-  const bad = live(p).filter((t) => t.state === "failed"), stop = p.state === "draft" ? stopsOf(p) : [];
-  return dots(p.id, `${called(p.video, 60)} v${p.version.n}`, p.at ? d.when(p.at) : p.state === "draft" ? "no time yet" : null, places(live(p).map((t) => t.account)), o.state !== false && stateOf(p), ...bad.slice(0, 3).map((t) => `${place(t.account)}: ${line(t.error, 140)}`), stop.length > 0 && `to fix: ${line(stop[0]!.text, 140)}${stop.length > 1 ? ` (and ${stop.length - 1} more)` : ""}`);
+  const bad = live(p).filter((t) => t.state === "failed"), stop = p.state === "draft" ? inTheWay(d, p) : [];
+  return dots(p.id, `${called(p.video, 60)} v${p.version.n}`, p.at ? d.when(p.at) : p.state === "draft" ? "no time yet" : null, goes(p), o.state !== false && stateOf(p), ...bad.slice(0, 3).map((t) => `${place(t.account)}: ${line(t.error, 140)}`), stop.length > 0 && `to fix: ${line(stop[0]!, 140)}${stop.length > 1 ? ` (and ${stop.length - 1} more)` : ""}`);
+}
+const OFF = /isn't connected/;
+/** What stops a post, one sentence each. Accounts that aren't connected are said together: with eight of them that is one thing to do, not eight. */
+export function inTheWay(d: Desk, p: T.PostView, how = false): string[] {
+  const stop = stopsOf(p).filter((x) => x.where !== "yes"), off = live(p).filter((t) => t.problems.some((x) => x.level === "stop" && OFF.test(x.text))).map((t) => place(t.account));
+  return [off.length > 0 && `${list(off)} ${off.length === 1 ? "isn't" : "aren't"} connected${how ? `. A person connects ${off.length === 1 ? "it" : "them"} on ${d.url("accounts")}, or take ${off.length === 1 ? "it" : "them"} out with change_post` : ""}.`, ...stop.filter((x) => !OFF.test(x.text)).map((x) => x.text)].filter((x, i, l): x is string => !!x && l.indexOf(x) === i);
 }
 /** The settings of one account that are not the usual ones. */
 function settings(t: T.TargetView, k: Kind): string | null {
@@ -33,29 +43,40 @@ function exact(p: T.PostView): string[] {
     return [head, t.text.title && `  title: ${quote(t.text.title, 600)}`, t.text.text ? block(t.text.text, 5000) : "  no words", t.words.firstComment && `  first comment: ${quote(t.words.firstComment, 600)}`, tags.length > 0 && `  search tags: ${line(tags.join(", "), 500)}`, settings(t, p.kind) && `  ${settings(t, p.kind)}`].filter(Boolean).join("\n");
   });
 }
-/** A whole post: what, when, where, the exact words, what is in the way, and who says yes. */
-export function postFull(d: Desk, p: T.PostView): string {
-  const all = [...p.problems, ...live(p).flatMap((t) => t.problems)].filter((x, i, l) => l.findIndex((y) => y.text === x.text) === i && x.where !== "yes"), stop = all.filter((x) => x.level === "stop"), warn = all.filter((x) => x.level === "warn"), hand = live(p).some((t) => t.account.how === "hand" && t.state !== "done"), draft = p.state === "draft";
+/**
+ * A whole post: what, when, where, the exact words, what is in the way, and who says yes. `said`: what is in the way was the first thing the answer said.
+ * The link to the file itself is long and runs out, so it is only here for somebody who has to post it by hand; everybody else watches it on its page.
+ */
+export function postFull(d: Desk, p: T.PostView, o: { said?: boolean } = {}): string {
+  const warn = [...p.problems, ...live(p).flatMap((t) => t.problems)].filter((x, i, l) => l.findIndex((y) => y.text === x.text) === i && x.where !== "yes" && x.level === "warn"), stop = o.said ? [] : inTheWay(d, p, true), draft = p.state === "draft", hand = !draft && live(p).some((t) => t.account.how === "hand" && t.state !== "done"), newer = draft || p.state === "approved" ? newest(d, p) : null;
   return parts(
-    [`Post ${p.id}: ${called(p.video)}, version ${p.version.n}${p.version.approved ? "" : " (not approved yet: a yes to this post approves it too)"}`, `When: ${p.at ? `${d.when(p.at)}, London time` : draft ? "no time given, so it goes out the moment somebody says yes" : "now"}`, `State: ${stateOf(p)}${p.approvedBy && !draft ? `, yes from ${d.name(p.approvedBy)} ${p.approvedAt ? d.when(p.approvedAt) : ""} ${line(p.approvedHow, 200)}` : ""}${draft ? `, made by ${d.by(p)}` : ""}`, p.note && `Note: ${quote(p.note, 500)}`, p.files[0] && `Watch it: ${p.files[0].url}${p.files.length > 1 ? ` (and ${p.files.length - 1} more pictures)` : ""}`, hand && p.files[0] && `File for posting by hand: ${p.files[0].download}`].filter(Boolean).join("\n"),
+    [`Post ${p.id}: ${called(p.video)}, version ${p.version.n}${p.version.approved ? "" : " (not approved yet: a yes to this post approves it too)"}${!newer ? "" : draft && !p.pinned ? `. Version ${newer} is newer: this post takes it once somebody approves that one, or now with change_post version ${newer}` : `. Version ${newer} is newer: to send that one, change_post with version ${newer}`}`, `When: ${p.at ? `${d.when(p.at)}, London time` : draft ? "no time given, so it goes out the moment somebody says yes" : "now"}`, `State: ${stateOf(p)}${p.approvedBy && !draft ? `, yes from ${d.name(p.approvedBy)} ${p.approvedAt ? d.when(p.approvedAt) : ""} ${line(p.approvedHow, 200)}` : ""}${draft ? `, made by ${d.by(p)}` : ""}`, p.note && `Note: ${quote(p.note, 500)}`, p.state !== "done" && `Watch it: ${d.url(`video/${p.video.id}?tab=review`)}`, hand && p.files[0] && `File for posting by hand: ${p.files[0].download}`].filter(Boolean).join("\n"),
     part("Goes to, with these exact words:", exact(p)) ?? "It goes to no account yet.",
-    part("In the way (fix before a yes counts):", stop.map((x) => x.text)), part("Good to know:", warn.map((x) => x.text), 6),
-    d.may("post.approve") && p.state !== "done" && p.state !== "approved" && p.state !== "sending" && `Yes code: ${p.print} (stands for exactly this; approve asks for it)`,
+    part("In the way (fix before a yes counts):", stop), part("Good to know:", warn.map((x) => x.text), 6),
+    d.may("post.approve") && p.state !== "done" && p.state !== "approved" && p.state !== "sending" && !stuck(p) && `Yes code: ${p.print} (stands for exactly this; approve asks for it)`,
   );
 }
-/** The line at the end of every draft: who has to press yes, and where. */
-export const askYes = (d: Desk, p: { video: { id: string } }) => `Nothing goes out until a person says yes. ${d.yes} can do that here: ${d.url(`video/${p.video.id}?tab=post`)}`;
+/** The number of a newer version than the one this post sends, or null. */
+const newest = (d: Desk, p: T.PostView): number | null => { const k = d.ask("video.find", { q: p.video.id }).video?.latest?.n ?? 0; return k > p.version.n ? k : null; };
+/** The line at the end of every draft: who has to say yes, and where. A chat that may not pass one on hears that here, before anybody says yes to it in vain. */
+export const askYes = (d: Desk, p: T.PostView | { video: { id: string } }) => {
+  const at = d.url(`video/${p.video.id}?tab=post`); if ("targets" in p && stuck(p)) return `A yes can't go through before that is fixed. After that ${d.yes} can say it ${d.may("post.approve") ? "here in the chat, or " : ""}on the site: ${at}`; if (!d.may("post.approve")) return `Nothing goes out until a person says yes on the site. A yes in this chat doesn't count. ${d.yes} can say it here: ${at}`;
+  return `Nothing goes out until a person says yes. ${d.yes} can do that here: ${at}\nOr, when ${line(d.who.name, 40)} says yes here in the chat to exactly this, use approve with their own words.`;
+};
 /** One live post with its numbers. */
-export function outLine(d: Desk, p: T.Published, o: { title?: boolean } = {}): string {
+export function outLine(d: Desk, p: T.Published, o: { title?: boolean; /** Times normal, from `scoresOf`. */ times?: number | null } = {}): string {
   const a = d.accounts.find((x) => x.id === p.accountId), num = ([["likes", p.likes], ["comments", p.comments], ["shares", p.shares], ["saves", p.saves]] as const).filter(([, v]) => v != null).map(([k, v]) => `${short(v)} ${k}`);
-  return dots(p.id, a ? place(a) : "an old account", o.title && quote(p.title, 60), `out ${d.when(p.at)}`, p.views == null ? "no numbers yet" : [views(p.views), ...num].join(", "), p.numbersAt && `read ${d.ago(p.numbersAt)}`, p.link && line(p.link, 200));
+  return dots(p.id, a ? place(a) : "an old account", o.title && quote(p.title, 60), `out ${d.when(p.at)}`, p.views == null ? "no numbers yet" : [views(p.views), ...num].join(", "), o.times != null && `${o.times.toFixed(1)}x normal for its age`, p.numbersAt && `read ${d.ago(p.numbersAt)}`, p.link && line(p.link, 200));
 }
+
+/** How the live posts of one video did against each account's own normal. One question for all of them. */
+export function scoresOf(d: Desk, ps: readonly T.Published[]): Map<string, number | null> { if (!ps[0]) return new Map(); const r = d.ask("published.get", { id: ps[0].id }); return new Map([[ps[0].id, r.score?.times ?? null], ...r.sameVideo.map((x) => [x.id, x.score?.times ?? null] as const)]); }
 
 /* ---------------------------------------------------------------- the week */
 export type Week = { day: string; to: string; lines: string[]; behind: string[] };
-/** Every account that has a weekly target: what is out, what is booked, what is only planned. `behind`: fewer than the days that are over ask for. */
-export function week(d: Desk): Week {
-  const from = weekStart(d.today), to = addDays(from, 6), r = d.ask("calendar.range", { from, to }), have: { accountId: string; kind: Kind }[] = r.out.map((o) => o), soon: { accountId: string; kind: Kind }[] = [];
+/** Every account that has a weekly target, in the week of a day: what is out, what is booked, what is only planned. `behind`: fewer than the days that are over ask for. */
+export function week(d: Desk, day = d.today): Week {
+  const from = weekStart(day), to = addDays(from, 6), r = d.ask("calendar.range", { from, to }), have: { accountId: string; kind: Kind }[] = r.out.map((o) => o), soon: { accountId: string; kind: Kind }[] = [];
   for (const p of r.posts) for (const t of live(p)) (p.state === "draft" ? soon : t.state === "failed" ? [] : have).push({ accountId: t.accountId, kind: p.kind });
   for (const v of r.plans) for (const id of v.planAccounts ?? []) soon.push({ accountId: id, kind: v.kind });
   const goals = goalsOf(d.accounts, have, soon), say = (g: (typeof goals)[number]) => `${g.have} of ${g.want} ${kindWord(g.kind)}${g.want === 1 ? "" : "s"}${g.soon ? ` (${g.soon} more planned)` : ""}`, by = d.accounts.map((a) => ({ a, gs: goals.filter((g) => g.accountId === a.id) })).filter((x) => x.gs.length);
@@ -72,11 +93,12 @@ export function notesPart(d: Desk, v: T.VideoCard, o: { all?: boolean; versionId
   return part(`${o.all ? "All notes" : "Open notes"} (${show.length}):`, noteLines(d, show, v.kind === "static", v.latest?.n ?? null), 80) ?? (all.length ? `No open notes. ${n(done, "note")} ticked off.` : "No notes yet.");
 }
 const size = (r: { width: number | null; height: number | null }) => (r.width && r.height ? `${r.width}x${r.height}` : null);
-export function versionLines(d: Desk, v: T.VideoCard, rs: readonly T.VersionView[]): string[] {
+/** `links`: with the links to the files themselves. They are long, so only when somebody asked for the versions. */
+export function versionLines(d: Desk, v: T.VideoCard, rs: readonly T.VersionView[], links = false): string[] {
   return rs.map((r, i) => {
     const still = v.kind === "static", files = r.urls, main = i === 0 || r.id === v.approvedVersionId, room = files.reduce((a, f) => a + (f.bytes ?? 0), 0);
     return [dots(`version ${r.n}`, r.id, still ? n(r.files.length, "picture") : r.seconds != null && clip(r.seconds), size(r), room > 0 && bytes(room), `${d.by(r)}, ${d.when(r.at)}`, r.approved ? `approved by ${d.name(r.approvedBy)} ${line(r.approvedVia, 200)}` : i === 0 ? "needs a yes" : null, r.openNotes > 0 && n(r.openNotes, "open note"), r.note && quote(r.note, 300)),
-      r.sheetId && `  to see it: open ${r.sheetId} (${still ? "the pictures, small" : "frames all through it"})`, still && !r.sheetId && files.length > 0 && `  to see them: ${files.slice(0, 10).map((f) => `open ${f.id}`).join(", ")}`, main && files[0] && `  ${still ? "first picture" : "watch"}: ${files[0].url}`].filter(Boolean).join("\n");
+      r.sheetId && `  to see it: open ${r.sheetId} (${still ? "the pictures, small" : "frames all through it"})`, still && !r.sheetId && files.length > 0 && `  to see them: ${files.slice(0, 10).map((f) => `open ${f.id}`).join(", ")}`, links && main && files[0] && `  ${still ? "first picture" : "the file"}: ${files[0].url}`].filter(Boolean).join("\n");
   });
 }
 
@@ -89,7 +111,7 @@ export function exampleRead(r: T.SwipeRead): string {
 export function exampleFull(d: Desk, s: T.SwipeView): string {
   return parts(
     [`Example ${s.id}: ${quote(s.title, 400)}`, dots(siteName(s.platform), s.author && `by ${quote(s.author, 80)}`, kindWord(s.kind), s.seconds != null && clip(s.seconds), views(s.views), s.hook && `${line(s.hook, 40)} hook`, (s.tags?.length ?? 0) > 0 && `tags: ${line(s.tags!.join(", "), 200)}`), s.url && `Link: ${s.url}`, `Saved by ${d.by(s)}, ${d.when(s.at)}${s.looking ? ". The hub is looking up its title and picture now." : ""}`, s.note && `Note: ${quote(s.note, 1000)}`, s.usedIn.length > 0 && `Used for: ${s.usedIn.map((v) => `${v.code} ${quote(v.title, 60)}`).join(", ")}`,
-      s.sheetId ? `To see it: open ${s.sheetId} (frames all through it)` : s.thumbId ? `To see its picture: open ${s.thumbId}` : null, s.file && `The saved file: ${s.file.url}`, `In the hub: ${d.url(`swipe?open=${s.id}`)}`].filter(Boolean).join("\n"),
+      s.sheetId ? (s.file?.type.startsWith("image/") ? `To see its picture: open ${s.sheetId}` : `To see it: open ${s.sheetId} (frames all through it)`) : s.thumbId ? `To see its picture: open ${s.thumbId}` : null, s.file && `The saved file: ${s.file.url}`, `In the hub: ${d.url(`swipe?open=${s.id}`)}`].filter(Boolean).join("\n"),
     s.read ? `Written up by ${line(s.readBy, 60)}${s.readAt ? `, ${d.when(s.readAt)}` : ""}:\n${exampleRead(s.read)}` : "Nobody has written up why it works yet. Do that with save_example and read.",
   );
 }
@@ -105,7 +127,7 @@ export function docText(d: Desk, x: T.Doc, name: string, from = 0): string {
 }
 export function boardWords(d: Desk, b: ResultOf<"board.read">): string {
   if (!b.boardId) return "There is no whiteboard yet. Writing on it makes one."; const where = b.videoId ? d.url(`video/${b.videoId}?tab=board`) : d.url(`board/${b.boardId}`);
-  return parts(`Whiteboard ${b.boardId} ${quote(b.title, 80)}, changed ${b.changedAt ? d.when(b.changedAt) : "never"}: ${where}`, part("Pictures on it:", b.pictures.map((p) => `${p.n}. ${quote(p.name, 60)}: ${p.url}`), 12), `What is on it, in reading order:\n\n${b.text}`);
+  return parts(`Whiteboard ${b.boardId} ${quote(b.title, 80)}, changed ${b.changedAt ? d.when(b.changedAt) : "never"}: ${where}`, part("Pictures on it:", b.pictures.map((p) => `${p.n}. ${quote(p.name, 60)}: open ${p.id} to see it`), 12), `What is on it, in reading order:\n\n${b.text}`);
 }
 
 /* ---------------------------------------------------------------- words for a video */

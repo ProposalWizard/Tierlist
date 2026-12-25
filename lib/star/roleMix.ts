@@ -69,6 +69,10 @@ export function roleOf(position: string | undefined): Role | null {
 const DEFENSIVE_DEEP = 1.8;
 const DEEP: ReadonlySet<ScenarioKind> = new Set<ScenarioKind>(["midfield_pass", "buildup", "through_ball"]);
 
+/** Never the same kind twice running takes a little off the common kinds, which are
+ *  the deep ones; this puts it back, so a striker comes out at the 53 in 100 meant. */
+const DEEP_LIFT = 1.3;
+
 /** Your play style's tilt on a kind: the even deck's copies against Balanced. */
 export function styleTilt(style: string | undefined, kind: ScenarioKind): number {
   if (style === "defensive" && DEEP.has(kind)) return DEFENSIVE_DEEP;
@@ -80,7 +84,7 @@ export function styleTilt(style: string | undefined, kind: ScenarioKind): number
 export function roleWeights(role: Role, style?: string, exclude: readonly ScenarioKind[] = []): [ScenarioKind, number][] {
   return (Object.entries(ROLE_MIX[role]) as [ScenarioKind, number][])
     .filter(([k]) => !isSwitchedOff(k) && !exclude.includes(k))
-    .map(([k, w]): [ScenarioKind, number] => [k, w * styleTilt(style, k)])
+    .map(([k, w]): [ScenarioKind, number] => [k, w * styleTilt(style, k) * (DEEP.has(k) ? DEEP_LIFT : 1)])
     .filter(([, w]) => w > 0);
 }
 

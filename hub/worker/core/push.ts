@@ -21,25 +21,28 @@ export interface News { ids: string[]; /** The same thing again takes the place 
 const TITLES: Record<string, string> = { ...EVENTS, allowance: "Nearly out of today's free allowance" };
 
 const targetOf = (c: Ctx, e: T.EventRow) => (e.postId && e.accountId ? c.t.targets.first("postId=? AND accountId=?", e.postId, e.accountId) : null);
-/** Whether it still needs somebody. What was sorted out meanwhile buzzes nobody. */
+/** Until when each of them needs somebody. What was sorted out meanwhile buzzes nobody. One rule for every kind in PHONE (./areas.ts). */
+export const NEEDS: Record<string, (c: Ctx, e: T.EventRow) => boolean> = {
+  hand_due: (c, e) => targetOf(c, e)?.state === "hand",
+  // One with a link is about something that has to come off a platform by hand. Only a person knows when that is done.
+  post_failed: (c, e) => oddOne(e) || targetOf(c, e)?.state === "failed",
+  // For as long as the hub itself can't tell: it keeps that with its own job (`Unsure` in worker/engine/post.ts).
+  post_unsure: (c, e) => { const t = targetOf(c, e); return !!t && c.count("SELECT count(*) n FROM jobs WHERE id=? AND json_extract(data,'$.told')", `post.step:${t.id}`) > 0; },
+  post_missed: (c, e) => { const p = postOf(c, e); return p?.state === "draft" && p.at != null && p.at <= c.now; },
+  // Once its time has gone by, "missed its time" says so instead.
+  post_draft: (c, e) => stillDraft(c, e), post_back: (c, e) => stillDraft(c, e),
+  account_lost: (c, e) => { const a = c.t.accounts.get(e.accountId!); return !!a && !a.archivedAt && a.state === "lost"; },
+  nothing_today: (c, e) => { const from = c.moment(c.today, "00:00"); return c.day(e.at) === c.today && !c.count("SELECT count(*) n FROM posts WHERE state IN ('approved','sending','done','part') AND at>=? AND at<?", from, c.moment(addDays(c.today, 1), "00:00")); },
+  // The allowance starts again at midnight UTC.
+  allowance: (c, e) => Math.floor(e.at / DAY) === Math.floor(c.now / DAY),
+  hit: () => true,
+};
+const postOf = (c: Ctx, e: T.EventRow) => (e.postId ? c.t.posts.get(e.postId) : null), stillDraft = (c: Ctx, e: T.EventRow) => { const p = postOf(c, e); return p?.state === "draft" && (p.at == null || p.at > c.now); };
 function stands(c: Ctx, e: T.EventRow): boolean {
-  if (c.now - e.at > DAY) return false; const p = e.postId ? c.t.posts.get(e.postId) : null;
+  if (c.now - e.at > DAY) return false;
   // A video that was put in the archive needs nobody, unless something of it still has to come off a platform.
   if (e.videoId && !oddOne(e) && c.t.videos.get(e.videoId)?.archivedAt) return false;
-  switch (e.kind) {
-    case "hand_due": return targetOf(c, e)?.state === "hand";
-    // One with a link is about something that has to come off a platform by hand. Only a person knows when that is done.
-    case "post_failed": return oddOne(e) || targetOf(c, e)?.state === "failed";
-    case "post_missed": return p?.state === "draft" && p.at != null && p.at <= c.now;
-    // Once its time has gone by, "missed its time" says so instead.
-    case "post_draft": case "post_back": return p?.state === "draft" && (p.at == null || p.at > c.now);
-    case "account_lost": { const a = c.t.accounts.get(e.accountId!); return !!a && !a.archivedAt && a.state === "lost"; }
-    case "nothing_today": { const from = c.moment(c.today, "00:00"); return c.day(e.at) === c.today && !c.count("SELECT count(*) n FROM posts WHERE state IN ('approved','sending','done','part') AND at>=? AND at<?", from, c.moment(addDays(c.today, 1), "00:00")); }
-    // The allowance starts again at midnight UTC.
-    case "allowance": return Math.floor(e.at / DAY) === Math.floor(c.now / DAY);
-    case "hit": return true;
-  }
-  return false;
+  return NEEDS[e.kind]?.(c, e) ?? true;
 }
 /** Who can do something about it. Never the person who just did it on the site: they were looking at it. */
 function forWhom(c: Ctx, e: T.EventRow): string[] {

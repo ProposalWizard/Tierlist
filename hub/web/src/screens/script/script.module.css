@@ -33,7 +33,7 @@
 .slash { position: absolute; z-index: 6; width: 274px; max-height: 312px; overflow-y: auto; padding: 6px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--raise); box-shadow: 0 10px 36px var(--shade); }
 .slash button { min-height: 38px; }
 .linkbar { position: absolute; z-index: 5; display: flex; align-items: center; gap: 2px; max-width: min(100%, 420px); padding: 3px 4px 3px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--raise); box-shadow: 0 6px 22px var(--shade); font-size: 14px; }
-.linkbar a { display: flex; align-items: center; gap: 6px; min-height: 36px; padding-right: 6px; font-weight: 500; } .linkbar a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .linkbar svg { width: 16px; height: 16px; flex: none; }
+.linkbar a { display: flex; align-items: center; gap: 6px; min-height: 36px; padding-right: 6px; font-weight: 500; } .linkbar a span, .dead { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dead { padding: 0 6px 0 0; line-height: 36px; color: var(--dim); } .linkbar svg { width: 16px; height: 16px; flex: none; }
 
 /* ---- things in the text ---- */
 .slot { border-radius: var(--r2); }
@@ -53,7 +53,7 @@
 .playing .says { flex-basis: 100%; } .tall + .says { flex-basis: 240px; }
 .screen { position: relative; flex: 1 1 100%; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #000; } .screen > :is(video, iframe, img) { width: 100%; height: 100%; border: 0; object-fit: contain; border-radius: 0; max-height: none; } .screen > button { position: absolute; top: 8px; right: 8px; } .tall { flex: 0 1 315px; aspect-ratio: 9 / 16; }
 .playing > .more { display: none; }
-.small { align-items: center; padding: 8px 10px; } .small p { font-size: 14px; color: var(--dim); } .sign { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 8px; background: var(--soft); color: var(--dim); overflow: hidden; } .sign svg { width: 20px; height: 20px; }
+.small { align-items: center; padding: 8px 10px; } .small p { font-size: 14px; color: var(--dim); } .sign { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 8px; background: var(--soft); color: var(--dim); overflow: hidden; } .sign > svg { width: 20px; height: 20px; }
 .things .sign > :not(svg) { width: 40px; height: 40px; }
 .picture { position: relative; width: fit-content; max-width: 100%; } .picture img { display: block; } .picture .more { position: absolute; top: 8px; right: 8px; border-radius: var(--r); background: var(--raise); } .hold { display: block; width: 240px; max-width: 100%; height: 150px; border-radius: 8px; background: var(--soft2); }
 .sending { position: relative; width: fit-content; max-width: 100%; margin-top: .7em; border-radius: 8px; overflow: hidden; background: var(--soft2); } .sending img { opacity: .45; max-height: 50vh; } .sending span { display: block; padding: 10px 14px; font-size: 14px; font-weight: 500; } .sending img + span { position: absolute; left: 10px; bottom: 10px; padding: 4px 10px; border-radius: 7px; background: var(--raise); }

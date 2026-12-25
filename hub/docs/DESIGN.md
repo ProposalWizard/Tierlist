@@ -60,6 +60,8 @@ file store). Nothing here touches the game, its database or its site.
 
 ## Screens
 
+**A page brings its first answers along** (`worker/page.ts`, `worker/core/first.ts`). The head of the page leaves at once and names the files this page needs, so the browser fetches them while the profile looks up the first answers; those follow inside the same page (`<script id="start">`, read by `web/src/lib/start.ts` before anything is drawn). The live line then says how old the page is and hears what changed since. Measured on Cloudflare, 25 Dec 2026: the plan's first visit went from 46 requests and 3.3 seconds to 11 requests and 1.4 to 1.8. If a lookup fails, the page is whole and asks for itself.
+
 How to build one, the shared pieces and the look are in `BUILDING.md`.
 
 ## Media

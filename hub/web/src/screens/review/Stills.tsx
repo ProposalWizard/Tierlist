@@ -37,7 +37,7 @@ export function Stills({ screen, children }: { screen: Screen; children?: ReactN
   const on = (i: number) => (notes ?? []).filter((x) => x.versionId === v.id && !x.doneAt && x.page === i).length;
   return (
     <section className={css.player} aria-label={n > 1 ? "Pictures" : "Picture"} data-low>
-      <div className={css.face}>
+      <div className={css.face} data-dark>
         <div className={css.stage}>
           <div className={css.half}><div ref={fit} className={cx(css.fit, css.still, view.z > 1 && css.zoomed)} onPointerDown={tool ? undefined : down} onPointerMove={tool ? undefined : move} onPointerUp={tool ? undefined : up} onPointerCancel={tool ? undefined : up}>
             {bad ? <div className={css.broken}><p>This picture can't be shown here.</p></div> : <div className={css.picture} style={{ "--ratio": ratio, transform: `translate(${view.x + drag}px, ${view.y}px) scale(${view.z})` } as CSSProperties}>

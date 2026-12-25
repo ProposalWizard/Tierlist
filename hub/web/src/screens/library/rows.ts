@@ -11,6 +11,8 @@ export interface Row {
   /** The video it goes on. Null with `fresh` null: the person still has to say. */ to: string | null; fresh: Fresh | null;
   note: string; /** Something went wrong with this one. */ error: string | null;
 }
+/** A zip, a text: it stays behind, and holds nothing up. */
+export const useless = (r: Row) => !isFilm(r.look) && !isPicture(r.look);
 export const settled = (r: Row) => !!r.to || !!r.fresh?.title.trim();
 
 /** What a file is, without reading all of it. */
@@ -42,7 +44,7 @@ export function freshOf(r: Row, videos: readonly VideoCard[], as?: Kind): Fresh 
 }
 /** Everything worth knowing about a row before it goes up. `stop`: it can't go there at all. */
 export function tell(r: Row, v: VideoCard | null, already: (f: File) => number | null): { stop: string | null; lines: string[] } {
-  if (!isFilm(r.look) && !isPicture(r.look)) return { stop: "This isn't a video or a picture.", lines: [] };
+  if (useless(r)) return { stop: "This isn't a video or a picture, so it won't go up.", lines: [] };
   const kind = v?.kind ?? r.fresh?.kind ?? null, stop = kind ? wrongFile(r.look, kind) : null; if (stop) return { stop, lines: [] };
   const same = v && r.files.length === 1 ? already(r.files[0]!) : null;
   return { stop: null, lines: [...(same ? [`This very file is already here as version ${same}.`] : v?.latest ? aboutName(r.read, v.latest.n) : []), ...worries(r.look, kind)] };
