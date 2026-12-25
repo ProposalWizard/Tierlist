@@ -83,13 +83,14 @@ export function approveVersion(c: Ctx, r: T.Version, how: string, by = c.who.per
 
 /**
  * What whoever sent a file hears back: one plain sentence, and the one thing that is easy to miss. A post that is booked goes on sending the
- * version it was made with, so a new version alone changes nothing about tonight. One that waits for a yes takes a new version once that is approved.
+ * version it was made with, so a new version alone changes nothing about tonight. One that waits for a yes moves to a new version once that VERSION is approved;
+ * a yes to the post itself is always a yes to the version in it.
  */
 function landed(c: Ctx, f: T.FileRow, r: T.Version | null): { file: T.FileRow; version: T.Version | null; says: string; name: string } {
   const w = f.what, v = r && c.t.videos.get(r.videoId);
   if (r && v) {
     const old = c.t.posts.where("videoId=? AND versionId<>? AND state IN ('draft','approved') ORDER BY coalesce(at,0)", v.id, r.id).flatMap((p) => { const n = c.t.versions.get(p.versionId)?.n ?? r.n; return n < r.n ? [{ p, n }] : []; }), when = (p: T.Post) => (p.at == null ? "" : ` ${midWhen(p.at, c.tz, c.now)}`), one = old[0], free = (p: T.Post) => p.state === "draft" && !p.pinned;
-    const still = !one ? "" : old.length > 1 ? ` ${old.length} posts still send an older one: ${old.slice(0, 3).map((x) => `version ${x.n}${when(x.p)}`).join(", ")}${old.length > 3 ? " and more" : ""}.${old.some((x) => free(x.p)) ? " The ones that wait for a yes take this one once it is approved." : ""}` : one.p.state === "approved" ? ` Version ${one.n} is booked for${when(one.p)}, with ${one.p.approvedBy ? `${c.name(one.p.approvedBy)}'s` : "a"} yes; this one is not in it.` : ` The post${when(one.p) && ` for${when(one.p)}`} that waits for a yes still sends version ${one.n}${free(one.p) ? ", until somebody approves this one" : ""}.`;
+    const still = !one ? "" : old.length > 1 ? ` ${old.length} posts still send an older one: ${old.slice(0, 3).map((x) => `version ${x.n}${when(x.p)}`).join(", ")}${old.length > 3 ? " and more" : ""}.${old.some((x) => free(x.p)) ? " To send this one in the ones that wait for a yes, approve this version first." : ""}` : one.p.state === "approved" ? ` Version ${one.n} is booked for${when(one.p)}, with ${one.p.approvedBy ? `${c.name(one.p.approvedBy)}'s` : "a"} yes; this one is not in it.` : ` The post${when(one.p) && ` for${when(one.p)}`} still waits, and a yes to it sends version ${one.n}. To send this one, put it in that post first${free(one.p) ? ", or approve this version" : ""}.`;
     return { file: f, version: r, name: fileName(v, r.n, extOf(f.name, f.type)), says: `Uploaded as version ${r.n} of ${v.code} "${v.title}". It is waiting for review.${still}` };
   }
   const says = !w ? "It is in." : w.to === "version" ? `Picture ${(w.index ?? 0) + 1} of ${w.of ?? 1} is in.` : w.to === "cover" ? "It is the cover now." : w.to === "swipe" ? "It is the file of that example now." : w.to === "board" ? "It is in, and on the whiteboard in a moment." : w.to === "clip" ? `It is in, and on the whiteboard of ${c.t.videos.get(w.videoId)?.code ?? "its video"} in a moment.` : "It is in.";
