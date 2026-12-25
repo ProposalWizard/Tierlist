@@ -369,7 +369,7 @@
         "npc": [
          {
           "slot": "capt",
-          "bond": 10,
+          "bond": 11,
           "respect": 4,
           "grudge": -6
          }
@@ -533,7 +533,7 @@
         "npc": [
          {
           "slot": "capt",
-          "bond": 6,
+          "bond": 7,
           "respect": 4,
           "grudge": -4
          }
@@ -555,7 +555,7 @@
         "npc": [
          {
           "slot": "capt",
-          "bond": 8,
+          "bond": 9,
           "respect": 2,
           "grudge": -8
          }
