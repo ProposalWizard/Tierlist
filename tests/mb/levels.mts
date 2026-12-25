@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { LEVELS } from "../../lib/mb/levels";
 import { World, type Input } from "../../lib/mb/sim";
 const only = process.argv[2], FOES = process.argv[3] === "foes", LEG = process.argv[4] === undefined ? -1 : +process.argv[4]; /* "foes 2": only from the second lantern to the next (0 = from the start) */ // "foes": with every enemy in, and never touching one; the bell only
- const T: Input[] = [[1, 1, 1, 0], [1, 0, 1, 0], [-1, 1, 1, 0], [-1, 0, 1, 0], [0, 1, 0, 0], [0, 0, 0, 0], [1, 1, 0, 0], [0, 0, 0, 1]].map(([x, j, r, d]) => ({ x, jump: !!j, run: !!r, down: !!d })); const N = 12;
+ const T: Input[] = [[1, 1, 1, 0], [1, 0, 1, 0], [-1, 1, 1, 0], [-1, 0, 1, 0], [0, 1, 0, 0], [0, 0, 0, 0], [1, 1, 0, 0], [0, 0, 0, 1], ...(process.env.SWIM ? [[-1, 0, 0, 1], [1, 0, 0, 1]] : [])].map(([x, j, r, d]) => ({ x, jump: !!j, run: !!r, down: !!d })); const N = 12;
 let bad = 0;
 /** A climb is proved in two halves: the start to its last lantern, then on from there. "11a" and "11b" run one half each. */
 const half = only?.slice(-1), JOBS = LEVELS.flatMap((lv) => (lv.h > 40 ? [{ lv, part: "a" }, { lv, part: "b" }] : [{ lv, part: "" }]));
