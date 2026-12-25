@@ -370,7 +370,7 @@ export const postRules = {
     return {
       needYes: drafts, failed: [...bad, ...live].filter((p) => p.targets.some((t) => t.state === "failed")), byHand: live.filter((p) => p.targets.some((t) => t.state === "hand")), next: live.filter((p) => p.at != null && p.at > c.now).slice(0, 20),
       // Also one that is booked or out already and then got another version: nobody would look at that one otherwise, and the old one goes out.
-      toReview: videoCards(c, c.t.videos.where("archivedAt IS NULL AND stage IN ('review','scheduled','posted') AND latestVersionId IS NOT NULL AND approvedVersionId IS NOT latestVersionId AND (stage<>'posted' OR (SELECT at FROM versions WHERE id=latestVersionId)>stageAt) ORDER BY changedAt DESC LIMIT 40")),
+      toReview: videoCards(c, [...c.t.videos.where("archivedAt IS NULL AND stage IN ('review','scheduled','posted') AND latestVersionId IS NOT NULL AND approvedVersionId IS NOT latestVersionId AND (stage<>'posted' OR (SELECT at FROM versions WHERE id=latestVersionId)>stageAt) ORDER BY changedAt DESC LIMIT 40")].sort(dueFirst)),
       outToday: out.filter((p) => !pract.has(p.accountId)).length, nothingToday, /** What was meant for today while nothing is booked: nobody would hear otherwise that it is not going out. */
       planned: nothingToday ? videoCards(c, c.t.videos.where("archivedAt IS NULL AND planDate=? AND stage<>'posted' AND id NOT IN (SELECT videoId FROM posts WHERE state='draft' AND at IS NOT NULL) ORDER BY coalesce(planTime,'99') LIMIT 20", c.today)) : [],
       /** 0.72 once 72% of the day's free allowance is gone. Null while there is plenty. */ allowance: spent(c),
@@ -378,6 +378,9 @@ export const postRules = {
     };
   }),
 };
+
+/** What is due first stands first, and what is out already comes last. */
+const dueFirst = (a: T.Video, b: T.Video) => Number(a.stage === "posted") - Number(b.stage === "posted") || (a.planDate ?? "9999").localeCompare(b.planDate ?? "9999") || (a.planTime ?? "99").localeCompare(b.planTime ?? "99") || b.changedAt - a.changedAt || a.num - b.num;
 
 /** Used by the clock: a draft whose time came and went. */
 export function postMissed(c: Ctx, id: string) { const p = c.t.posts.get(id); if (!p || p.state !== "draft" || p.at == null || p.at > c.now) return; const v = c.t.videos.get(p.videoId)!; c.event("post_missed", { videoId: v.id, postId: p.id, text: `${label(v)}: nobody said yes in time` }); c.touch("posts"); }
