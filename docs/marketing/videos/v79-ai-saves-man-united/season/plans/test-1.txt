@@ -1,0 +1,164 @@
+TEST PLAN. Written by the builder to try the film out. It is not an answer from Claude or ChatGPT.
+
+```json
+{
+  "is_any_rule_unfair": "Test words where the AI says if a rule is unfair, one sentence long.",
+  "formation": "4-1-4-1",
+  "eleven": {
+    "GK": "Lammens",
+    "LB": "Shaw",
+    "CB1": "Maguire",
+    "CB2": "De Ligt",
+    "RB": "Mazraoui",
+    "DM": "Mainoo",
+    "LM": "Rashford",
+    "CM1": "Tielemans",
+    "CM2": "Bruno Fernandes",
+    "RM": "Mbeumo",
+    "ST": "Cunha"
+  },
+  "backups": {
+    "GK": [
+      "Darlow"
+    ],
+    "LB": [
+      "Dorgu",
+      "Amass"
+    ],
+    "CB": [
+      "Lisandro Martinez",
+      "Yoro",
+      "Heaven"
+    ],
+    "RB": [
+      "Dalot"
+    ],
+    "DM": [
+      "Baleba",
+      "Ugarte"
+    ],
+    "CM": [
+      "Andrey Santos",
+      "Mount"
+    ],
+    "LM": [
+      "Dorgu"
+    ],
+    "RM": [
+      "Amad"
+    ],
+    "ST": [
+      "Sesko",
+      "Zirkzee"
+    ]
+  },
+  "always_play": [
+    "Bruno Fernandes"
+  ],
+  "rest": {
+    "below_energy": 50,
+    "games": {
+      "3": [
+        "Shaw",
+        "Maguire"
+      ]
+    }
+  },
+  "substitutes_at_60": 3,
+  "attack": {
+    "stronger": 2,
+    "level": 2,
+    "weaker": 3
+  },
+  "press": {
+    "normal_week": "normal",
+    "short_rest": "low"
+  },
+  "january": {
+    "buy": [
+      {
+        "name": "N'Golo Kante",
+        "max_millions": 28,
+        "plays": "DM",
+        "why": "Test words where the reason goes"
+      },
+      {
+        "name": "Inigo Martinez",
+        "max_millions": 27,
+        "plays": "CB1",
+        "why": "Test words where the reason goes"
+      }
+    ],
+    "sell": [
+      "Zirkzee"
+    ]
+  },
+  "orders": {
+    "losing_after_60": {
+      "attack": 4,
+      "press": "high",
+      "say": "Test words where the shout to the players goes, twelve words long"
+    },
+    "winning_after_75": {
+      "attack": 1,
+      "press": "normal",
+      "say": "Test words where the shout to the players goes, twelve words long"
+    },
+    "bottom_three_on_1_february": {
+      "attack": {
+        "stronger": 2,
+        "level": 3,
+        "weaker": 4
+      },
+      "press": {
+        "normal_week": "high",
+        "short_rest": "normal"
+      },
+      "say": "Test words where the shout to the players goes, twelve words long"
+    },
+    "last_day_going_down": {
+      "attack": 5,
+      "press": "high",
+      "say": "Test words where the shout to the players goes, twelve words long"
+    }
+  },
+  "scores": [
+    "1-0",
+    "1-1",
+    "1-0",
+    "1-1",
+    "1-0",
+    "0-1",
+    "1-0",
+    "1-1",
+    "0-0",
+    "1-0",
+    "0-2",
+    "1-1",
+    "1-0",
+    "2-0",
+    "1-0",
+    "1-1",
+    "1-0",
+    "1-1",
+    "1-0",
+    "1-0",
+    "1-0",
+    "1-0"
+  ],
+  "forecast": {
+    "place": 16,
+    "points": 37
+  },
+  "words": {
+    "first_words_to_the_players": "Test words for the layout, not a real answer. This box holds up to 25 words, so this line runs on until it has used",
+    "biggest_problem": "Test words for the layout, not a real answer. This box holds up to 20 words, so this line runs",
+    "why_this_team": "Test words for the layout, not a real answer. This box holds up to 22 words, so this line runs on until",
+    "why_this_style": "Test words for the layout, not a real answer. This box holds up to 22 words, so this line runs on until",
+    "why_these_signings": "Test words for the layout, not a real answer. This box holds up to 22 words, so this line runs on until",
+    "before_the_last_game": "Test words for the layout, not a real answer. This box holds up to 25 words, so this line runs on until it has used",
+    "if_we_stay_up": "Test words for the layout, not a real answer. This box holds up to 30 words, so this line runs on until it has used every single one of them",
+    "if_we_go_down": "Test words for the layout, not a real answer. This box holds up to 30 words, so this line runs on until it has used every single one of them"
+  }
+}
+```

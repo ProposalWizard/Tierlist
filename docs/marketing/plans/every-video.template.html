@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Every video</title>
+<meta name="claude:search" content="Every Knowitball video being made, in the order they go out, with dates, thumbnails, how each one opens and how it plays. A tick list at the top shows the jobs left for the presenter and how long each takes. Also known as the video plan, content calendar or posting schedule.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800&family=Inter:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1210);--ink:light-dark(#101613,#eef4f0);--ink2:light-dark(#46534c,#a9bab1);--line:light-dark(#dfe5e1,#26332d);--soft:light-dark(#f1f4f2,#151e1a);--pitch:light-dark(#0c6b3c,#0a4d2c);--ok:light-dark(#0a7a42,#46d98a);--blue:light-dark(#1a56b8,#86b6ff);--amber:light-dark(#8a5400,#ffc35c);--grey:light-dark(#5a6660,#9aaba2);--pink:#e6286f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,system-ui,sans-serif;font-weight:800;margin:0;line-height:1.1;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:27px;margin:0 0 6px}
+h3{font-size:20px;line-height:1.2}
+p{margin:0}
+a{color:inherit}
+.in{max-width:1120px;margin:0 auto;padding-inline:16px}
+header{background:var(--pitch);color:#fff;position:relative;overflow:hidden}
+header svg{position:absolute;inset:0;width:100%;height:100%;opacity:.22}
+.top{position:relative;display:grid;gap:22px;padding-block:30px 34px}
+h1{font-size:clamp(38px,9vw,60px)}
+.top p{font-size:17px;margin-top:10px;max-width:36ch}
+.next{display:grid;background:#fff;color:#101613;border-radius:14px;overflow:hidden}
+.next img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.next div{padding:14px 16px 16px}
+.next b{display:block;font:800 20px/1.2 Poppins,system-ui,sans-serif}
+.next span{display:block;color:#46534c;margin-top:4px}
+section{padding-block:34px 6px}
+.lead{color:var(--ink2);max-width:62ch;margin-bottom:16px}
+.jobs{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.jobs li{border-bottom:1px solid var(--line)}
+.jobs label{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 12px;padding:13px 0;cursor:pointer;align-items:start}
+.jobs input{width:24px;height:24px;margin:1px 0 0;accent-color:var(--ok)}
+.jobs b{font-weight:700}
+.jobs i{font-style:normal;font-weight:700;text-align:right;max-width:9.5em}
+.jobs small{grid-column:2/4;color:var(--ink2);font-size:15px}
+.jobs input:checked~*{opacity:.45;text-decoration:line-through}
+.grid{display:grid;gap:30px 26px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));align-items:start;margin-top:16px}
+.pic{position:relative;border-radius:12px;overflow:hidden;background:var(--pitch);aspect-ratio:16/9}
+.pic img{display:block;width:100%;height:100%;object-fit:cover}
+.pic em{position:absolute;inset:0;display:grid;place-items:center;font:800 24px/1.15 Poppins,system-ui,sans-serif;color:#fff;padding:20px;text-align:center}
+.date{display:block;font-weight:700;margin-bottom:7px}
+article h3{margin:12px 0 4px}
+.st{font-weight:700;font-size:15px}
+.ready{color:var(--ok)}.paste{color:var(--blue)}.film{color:var(--amber)}.later{color:var(--grey)}
+.meta{color:var(--ink2);font-size:15px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btns a,button{font:600 15px/1.2 Inter,system-ui,sans-serif;display:inline-flex;align-items:center;min-height:44px;padding:8px 15px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+details{border-top:1px solid var(--line);margin-top:12px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;justify-content:space-between;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:22px;line-height:1;color:var(--ink2)}
+details[open]>summary::after{content:"–"}
+details h4{margin:14px 0 3px;font-size:15px;font-weight:700}
+details h4:first-of-type{margin-top:2px}
+details p{color:var(--ink2)}
+.beats{margin:4px 0 0;padding:0;list-style:none}
+.beats li{display:grid;grid-template-columns:46px minmax(0,1fr);gap:0 8px;padding:3px 0;font-size:15px;align-items:center}
+.beats time{font-variant-numeric:tabular-nums;color:var(--ink2);font-size:14px}
+.beats u{grid-column:2;display:block;height:6px;border-radius:3px;background:var(--ok);text-decoration:none}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:10px;padding:12px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:320px;overflow:auto;margin:8px 0}
+.two{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start;margin-top:14px}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{padding:10px 0;border-bottom:1px solid var(--line)}
+.rows b{display:block}
+.rows span{color:var(--ink2);font-size:15px}
+.all img{display:block;width:100%;height:auto;border-radius:10px;margin-top:8px}
+footer{color:var(--ink2);padding:30px 0 50px;font-size:15px}
+@media(min-width:820px){.top{grid-template-columns:1fr 1.05fr;align-items:center;padding-block:44px}.next{box-shadow:0 10px 30px #0004}.jobs{columns:1}.jobs i{max-width:none}}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="5" aria-hidden="true"><path d="M0 260H1200"/><circle cx="600" cy="260" r="120"/><path d="M360 0V96H840V0M480 0V38H720V0M360 520V424H840V520M480 520V482H720V520M520 96a96 96 0 0 0 160 0M520 424a96 96 0 0 1 160 0"/></svg>
+<div class="in top"><div><h1>Every video</h1><p id="sub"></p></div><div class="next" id="next"></div></div>
+</header>
+<main class="in">
+<section><h2>Your jobs, in order</h2><p class="lead">Everything else is on us. Tick them off as you go; the ticks stay on this phone.</p><ul class="jobs" id="jobs"></ul></section>
+<section><h2>The videos</h2><p class="lead">In the order they go out. Open one to see how it starts and how it plays.</p><div class="grid" id="vids"></div></section>
+<section><h2>Shorts and one fix</h2><div class="two" id="extra"></div></section>
+<section id="calls"><h2>What I decided for you</h2><p class="lead">You said keep going, so these are set. Say the word to change any of them.</p><ul class="rows" id="dec"></ul></section>
+<section id="miss"><h2>Not in Drive yet</h2><p class="lead" id="missLead"></p><details><summary id="missSum">The list</summary><ul class="rows" id="missing"></ul></details></section>
+<footer id="foot"></footer>
+</main>
+<script>{
+const D=/*DATA*/null;
+const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=i=>document.getElementById(i);
+const mm=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+let ticks={};try{ticks=JSON.parse(localStorage.getItem('kib-every-video')||'{}')}catch(e){}
+const pic=(v,words)=>v.hasImg?`<img src="img/${E(v.img)}.jpg" alt="Thumbnail for ${E(v.title)}" loading="lazy">`:`<em>${E(words||v.title)}</em>`;
+const V=D.videos,first=V[0];
+$('sub').textContent=D.intro;
+$('next').innerHTML=pic(first)+`<div><b>Next: ${E(first.title)}</b><span>${E(first.date)}. ${E(first.nextDo||first.youDo)}</span></div>`;
+$('jobs').innerHTML=D.jobs.map(j=>`<li><label><input type="checkbox" data-k="${E(j.id)}"${ticks[j.id]?' checked':''}><b>${E(j.do)}</b><i>${E(j.time)}</i><small>${E(j.for)}</small></label></li>`).join('');
+$('jobs').addEventListener('change',e=>{ticks[e.target.dataset.k]=e.target.checked;try{localStorage.setItem('kib-every-video',JSON.stringify(ticks))}catch(x){}});
+const beats=b=>{let t=0;const m=Math.max(...b.map(x=>x[1]));return '<ol class="beats">'+b.map(([n,s])=>{const h=`<li><time>${mm(t)}</time><span>${E(n)}</span><u style="width:${Math.max(3,s/m*100)}%"></u></li>`;t+=s;return h}).join('')+'</ol>'};
+$('vids').innerHTML=V.map((v,i)=>`<article id="${E(v.id)}"><span class="date">${E(v.date)}</span><div class="pic">${pic(v)}</div>
+<h3>${E(v.title)}</h3><p class="st ${E(v.state)}">${E(v.stateText)}</p><p class="meta">${E(v.len)}. Needs ${E(v.you)} from you${v.youNote?', '+E(v.youNote):''}.</p>
+${(v.links||[]).length?`<div class="btns">${v.links.map(([t,u])=>`<a href="${E(u)}" target="_blank" rel="noopener">${E(t)}</a>`).join('')}</div>`:''}
+${(v.copy||[]).map((c,k)=>`<details><summary>${E(c.label)}</summary><button type="button" data-c="${i}.${k}">Copy the message</button><pre>${E(c.text)}</pre></details>`).join('')}
+<details><summary>How it plays</summary><h4>The first seconds</h4><p>${E(v.open)}</p><h4>The shape</h4>${beats(v.beats)}<h4>What you do</h4><p>${E(v.youDo)}</p><h4>What we build</h4><p>${E(v.build)}</p><h4>Why this one</h4><p>${E(v.why)}</p>${v.short?`<h4>The short that points to it</h4><p>${E(v.short)}</p>`:''}${v.took?`<h4>What we took from your downloads</h4><p>${E(v.took)}</p>`:''}</details>
+${v.sheet?`<details class="all"><summary>Every thumbnail we tried</summary><p>${E(v.sheetNote||'')}</p><img src="img/${E(v.sheet)}.jpg" alt="All thumbnail options" loading="lazy"></details>`:''}</article>`).join('');
+const S=D.shorts,F=D.fix;
+$('extra').innerHTML=`<article><span class="date">From Sat 26 Dec</span><div class="pic">${pic(S)}</div><h3>${E(S.title)}</h3><p class="meta">${E(S.len)}. Needs ${E(S.you)} from you.</p><ul class="rows">${S.list.map(([a,b,c])=>`<li><b>${E(b)}</b><span>${E(a)}. ${E(c)}</span></li>`).join('')}</ul><p class="meta" style="margin-top:10px">${E(S.shape)}</p></article>
+<article><span class="date">Any time</span><div class="pic"><img src="img/${E(F.img)}.jpg" alt="New Mbappé thumbnail" loading="lazy"></div><h3>${E(F.title)}</h3><p class="meta">Needs ${E(F.you)} from you. ${E(F.youDo)}</p>${F.words?`<p class="meta" style="margin-top:10px">${E(F.words)}</p>`:''}</article>`;
+const rows=a=>a.map(([b,s])=>`<li><b>${E(b)}</b><span>${E(s)}</span></li>`).join('');
+$('dec').innerHTML=rows(D.decided);
+const lrows=a=>a.map(([b,s,u])=>`<li><b>${u?`<a href="${E(u)}" target="_blank" rel="noopener">${E(b)}</a>`:E(b)}</b>${s?`<span>${E(s)}</span>`:''}</li>`).join('');
+$('missLead').textContent=D.missingNote;$('missSum').textContent='All '+D.missing.length+', with links';$('missing').innerHTML=lrows(D.missing);
+$('foot').textContent=D.foot;
+document.addEventListener('click',async e=>{const b=e.target.closest('button[data-c]');if(!b)return;try{await navigator.clipboard.writeText(V[+b.dataset.c.split('.')[0]].copy[+b.dataset.c.split('.')[1]].text);b.textContent='Copied'}catch(x){b.textContent='Press and hold the text to copy'}setTimeout(()=>b.textContent='Copy the message',2500)});
+}</script>
+</body>
+</html>

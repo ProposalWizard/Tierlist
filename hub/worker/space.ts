@@ -1,0 +1,45 @@
+/** One profile: its whole database, its open screens and its clock. */
+import { DurableObject } from "cloudflare:workers";
+import { migrate, run, type Ran, type RuleName } from "./core/areas";
+import type { Db } from "./core/db";
+import type { Actor, Outside } from "./core/kit";
+import { dailyJobs, unpack } from "./engine/daily";
+import { Engine } from "./engine/engine";
+import { nextJobAt, tick } from "./engine/index";
+import type { Env } from "./env";
+import { durableDb } from "./lib/durable";
+import { attempt, attemptLater, type Reply } from "./lib/reply";
+import { linkTo } from "./media";
+
+export class Space extends DurableObject<Env> {
+  private db: Db; private out: Outside; private engine: Engine; private wakeAt: number | null = null; private working = false;
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env); this.db = durableDb(ctx.storage);
+    this.out = { now: () => Date.now(), site: env.SITE, link: (f, o) => linkTo(env, f.key, Date.now(), o) };
+    this.engine = new Engine(env, this.db, this.out, (r) => this.told(r), env.MEDIA);
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+    void ctx.blockConcurrencyWhile(async () => { migrate(this.db); this.wakeAt = await ctx.storage.getAlarm(); });
+  }
+  /** Tells every open screen which areas changed. They fetch what they need again. */
+  private told(r: Ran) { if (!r.changed.length) return; const m = JSON.stringify({ changed: r.changed }); for (const ws of this.ctx.getWebSockets()) { try { ws.send(m); } catch { /* it closed */ } } }
+  private async arm() { if (this.working) return; const at = nextJobAt(this.db); if (at == null) return; const want = Math.max(at, Date.now() + 50); if (this.wakeAt == null || Math.abs(this.wakeAt - want) > 20) { this.wakeAt = want; await this.ctx.storage.setAlarm(want); } }
+
+  async run(who: Actor, name: string, args: unknown): Promise<Reply<unknown>> {
+    const r = attempt(() => run(this.db, who, this.out, name as RuleName, args as never)); if (!r.ok) return r;
+    if (r.value.type === "action") { this.told(r.value); await this.arm(); } return { ok: true, value: r.value.result };
+  }
+  /** Several questions in one go, for a screen that is opening. */
+  async many(who: Actor, asks: { do: string; with: unknown }[]): Promise<Reply<unknown>[]> { return asks.map((a) => attempt(() => { const r = run(this.db, who, this.out, a.do as RuleName, a.with as never); if (r.type === "action") { this.told(r); void this.arm(); } return r.result; })); }
+  async wake() { dailyJobs(this.engine); this.wakeAt = await this.ctx.storage.getAlarm(); await this.arm(); }
+  async restore(day: string): Promise<Reply<unknown>> { return attemptLater(async () => { const id = this.engine.space.id, o = await this.env.MEDIA.get(`backups/${id}/${day}.json.gz`); if (!o) throw new Error("no copy for that day"); unpack(this.db, new Uint8Array(await o.arrayBuffer())); return { ok: true }; }); }
+
+  override async alarm() { this.wakeAt = null; if (this.working) return; this.working = true; try { dailyJobs(this.engine); await tick(this.engine); } finally { this.working = false; await this.arm(); } }
+  override async fetch(req: Request): Promise<Response> {
+    if (req.headers.get("upgrade") !== "websocket") return new Response("This address is for live updates.", { status: 426 });
+    const pair = new WebSocketPair(); this.ctx.acceptWebSocket(pair[1], [req.headers.get("x-hub-person") ?? "?"]); return new Response(null, { status: 101, webSocket: pair[0] });
+  }
+  override async webSocketMessage() { /* screens only listen */ }
+  override async webSocketClose(ws: WebSocket, code: number) { try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch { /* already closed */ } }
+  /** Someone left the profile: their open screens stop hearing about it. */
+  async drop(personId: string) { for (const ws of this.ctx.getWebSockets(personId)) { try { ws.close(4001, "signed out"); } catch { /* closed */ } } }
+}

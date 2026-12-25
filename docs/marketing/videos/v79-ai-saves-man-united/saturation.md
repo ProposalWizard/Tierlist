@@ -33,3 +33,7 @@ MEASURED: 22 YouTube searches on 25 Dec, up to 25 results each, 394+ different v
 Most "I let ChatGPT run my Football Manager save" videos are tiny: 236, 461, 642, 2.9k, 3.4k. The big ones have a known channel or a bigger question. A small channel with a plain Football Manager title will likely land with the tiny ones. So: United, the job and the fight in the title. "FM27" goes in the description.
 
 No big hit found in this exact shape without a voice. That is a risk, NOT CHECKED further. Harry talking over it for two minutes (17 lines) is the cheap fix.
+
+## Corrected 25 Dec, after watching the biggest rival in full (ref-breakdowns/A2.md)
+**Pazjor's "Which AI Is the Best Football Manager?" (449k) IS "save a big club from relegation".** Its first line is "Save Tottenham from relegation": five AIs, five games left, EA FC. So the mission is not new. This file had it by title only.
+What is still ours: a real crisis that is in the news this week, a save nobody manages to beat, 22 games not 5, two AIs, and 1,000 replays of the season as the verdict. In his, all five stayed up and the threat never paid off.

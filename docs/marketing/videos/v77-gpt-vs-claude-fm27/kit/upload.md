@@ -9,7 +9,7 @@
 ## Description
 ChatGPT and Claude got the same prompt and 2 hours to make Football Manager 27. The mission in both games: Man United are bottom of the Premier League at Christmas, and I have 22 games to keep them up. I build a football game with Claude nearly every day, so I didn't get a vote: 3 judges played both games blind.
 
-In this video: the exact prompt, 3 rounds, 8 challenges from "take the job" to "get sacked", then the blind test and the score out of 100.
+In this video: the exact prompt, 3 rounds, 8 challenges (the last one is a secret), then the blind test and the score out of 100.
 
 Play both games: [LINK, only if Harry says yes]
 

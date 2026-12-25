@@ -1,0 +1,176 @@
+{
+ "tab": "Series trailer",
+ "video": "I'm Making My Own Football Game (I Can't Code)",
+ "slug": "v66-series-ep0-trailer",
+ "media": ".recordings/thumbs/v66-series-ep0-trailer/lab",
+ "note": "Two kinds of art: real frames of our game, and our 3D man from the v64 test render (crowd and pitch), which is not a game screenshot.",
+ "titles": [
+  {
+   "text": "I'm Making My Own Football Game (I Can't Code)",
+   "note": ""
+  }
+ ],
+ "niche": {
+  "pools": [
+   "devlog",
+   "ai_games"
+  ],
+  "per_pool": [
+   30,
+   20
+  ],
+  "n": 4,
+  "search": "raw/search.json",
+  "query": "i'm making my own football game",
+  "at": 3,
+  "rows": 10,
+  "sheets": {
+   "devlog": "Football game devlogs and vibe coding, by views a day"
+  },
+  "findings": [
+   "Top 30, roughly: an AI mark about 17, a real face about 13, a game picture about 24, before / after or day counters 5, three words or fewer about 18.",
+   "Claude-built game shots run 1M to 1.3M; a football devlog, 11v11 Physics, 529K."
+  ],
+  "brief": [
+   "The game full frame.",
+   "Harry's face.",
+   "Words the title does not already say."
+  ],
+  "date": "25 Dec",
+  "source": "free YouTube search, views and age only, no subscriber counts"
+ },
+ "top3": [
+  {
+   "id": "d10",
+   "reason": "IT CODES. I PLAY.: new words, the face, the AI's colour and the player. Weak: the player is a test render."
+  },
+  {
+   "id": "d09",
+   "reason": "A real frame of our game. Weak: no face, and the frame is small so it is soft."
+  },
+  {
+   "id": "d03",
+   "reason": "The words you asked for, in the Alexdinho layout. Weak: repeats the title's brackets."
+  }
+ ],
+ "thumbs": [
+  {
+   "id": "d01",
+   "idea": "R1 Cunha: Pixel layout of thumb_C.jpg (6.2%), our 3D player in Cunha's place.",
+   "text": [
+    {
+     "t": "ZERO CODING / SKILLS"
+    }
+   ]
+  },
+  {
+   "id": "d02",
+   "idea": "R2 copies: Copy of the Claude-built-my-game shots: the game full frame, Harry right, three words.",
+   "text": [
+    {
+     "t": "I CAN'T CODE"
+    }
+   ]
+  },
+  {
+   "id": "d03",
+   "idea": "R2 copies: Copy of Alexdinho NEW AI for my own FIFA: AI mark left, face middle, the game right.",
+   "text": [
+    {
+     "t": "I CAN'T CODE"
+    }
+   ]
+  },
+  {
+   "id": "d04",
+   "idea": "R2 copies: Copy of DAY 1 / DAY 12 (Clydiie, 306K): the old flat view and the 3D player.",
+   "text": [
+    {
+     "t": "BEFORE / NOW"
+    }
+   ]
+  },
+  {
+   "id": "d05",
+   "idea": "R2 copies: Copy of HOLY SHOT title bar: a white bar on top, the game below.",
+   "text": [
+    {
+     "t": "MY OWN GAME"
+    }
+   ]
+  },
+  {
+   "id": "d06",
+   "idea": "R3 ideas: Our game from behind the player, no face, nothing else.",
+   "text": [
+    {
+     "t": "I CAN'T CODE"
+    }
+   ]
+  },
+  {
+   "id": "d07",
+   "idea": "R3 ideas: Harry huge, the game behind him.",
+   "text": [
+    {
+     "t": "I CAN'T CODE"
+    }
+   ]
+  },
+  {
+   "id": "d08",
+   "idea": "R3 ideas: Our free kick as the real game shows it, Harry in the corner.",
+   "text": [
+    {
+     "t": "I MADE THIS?"
+    }
+   ]
+  },
+  {
+   "id": "d09",
+   "idea": "R3 ideas: The behind-the-goal replay from our game.",
+   "text": [
+    {
+     "t": "BUILT BY TALKING"
+    }
+   ]
+  },
+  {
+   "id": "d10",
+   "idea": "R3 ideas: Claude's mark and Harry: who writes the code.",
+   "text": [
+    {
+     "t": "IT CODES. / I PLAY."
+    }
+   ]
+  },
+  {
+   "id": "d11",
+   "idea": "R3 ideas: Our player, an arrow and YOU: this is the thing you will play.",
+   "text": [
+    {
+     "t": "EPISODE 0"
+    }
+   ]
+  },
+  {
+   "id": "d12",
+   "idea": "Control: Control: no game picture, Harry and words on black.",
+   "text": [
+    {
+     "t": "ZERO CODE"
+    }
+   ]
+  },
+  {
+   "id": "d13",
+   "idea": "R3 ideas: Game on the left, Harry in his own panel on the right, the AI mark between.",
+   "text": [
+    {
+     "t": "I CAN'T CODE"
+    }
+   ]
+  }
+ ],
+ "made_by": "_shared/thumb_rounds_1225b.py"
+}
