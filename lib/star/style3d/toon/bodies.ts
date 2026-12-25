@@ -168,6 +168,8 @@ export interface YourHairLook {
   cut: { scalp: number; beard: number; stubble: number; pattern: number };
   /** Weeks since the cut and since a clean shave, how coily (hairGrow.ts, people/grooming.ts); the career's week (everybody else's hair). */
   hairWeeks?: number; beardWeeks?: number; coily?: number; week?: number;
+  /** Your age this season (people/age.ts). */
+  age?: number;
 }
 export interface ToonPick { body: ToonBody; head: ToonHead; skin: string; hair: string; /** your surname, on the back of your Style A shirt */ name?: string; /** your shop boots (wearables.ts bootLookOf(career.currentBoot)); absent = the plain pair */ boots?: BootLook; /** your barber's cut (the head above is then the one it is worn on) */ hairLook?: YourHairLook }
 export function toonPickFor(id: string, suit = false): ToonPick {

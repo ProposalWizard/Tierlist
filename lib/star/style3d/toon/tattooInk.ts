@@ -1,6 +1,6 @@
 /**
  * TATTOOS ON THE SKIN (lib/star/people/tattoo.ts says who has what). Each person's designs are drawn once in lines on
- * one small canvas (512 × 384, kept while the same set is worn) and the body's shader lays it round the arm, the back
+ * one canvas (1024 × 768, its places counted as 512 × 384, kept while the same set is worn) and the body's shader lays it round the arm, the back
  * of the hand, the side of the neck and the calf, only where there is bare skin (a sleeve or a sock covers it). No
  * download, no draw call, no triangle; only a man with ink pays for the one extra picture.
  *
@@ -19,54 +19,123 @@ const line = (g: C2, pts: readonly (readonly [number, number])[], close = false)
 const ring = (g: C2, x: number, y: number, r: number) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); };
 const star = (g: C2, x: number, y: number, r: number, n = 5, inner = 0.42) => { g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + (i * Math.PI) / n, q = i % 2 ? r * inner : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); };
 
-/** Each design in a square 100 across, its middle at 0, 0, its top up. Black ink; alpha is how much of it. */
+/** A soft patch of shade (a shader's needle: no edge to it). `rub`: skin showing through instead. */
+const soft = (g: C2, x: number, y: number, rx: number, ry: number, k: number, rub = false, turn = 0) => {
+  g.save(); g.translate(x, y); g.rotate(turn); g.scale(rx, ry); g.globalAlpha = 1; if (rub) g.globalCompositeOperation = "destination-out";
+  const r = g.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, `rgba(0,0,0,${k})`); r.addColorStop(0.55, `rgba(0,0,0,${k * 0.6})`); r.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = r; g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.fill(); g.restore();
+};
+/** What is behind is cleared, then the shape is shaded from solid (x0, y0) to nothing (x1, y1) and lined. */
+const body = (g: C2, path: () => void, x0: number, y0: number, x1: number, y1: number, k0: number, k1 = 0) => {
+  g.save(); g.globalCompositeOperation = "destination-out"; g.beginPath(); path(); g.fill(); g.restore();
+  g.save(); const r = g.createLinearGradient(x0, y0, x1, y1); r.addColorStop(0, `rgba(0,0,0,${k0})`); r.addColorStop(1, `rgba(0,0,0,${k1})`); g.fillStyle = r; g.beginPath(); path(); g.fill(); g.restore();
+  g.beginPath(); path(); g.stroke();
+};
+/** A leaf from (x, y), pointing along `a`: dark on one side of its vein. */
+const leaf = (g: C2, x: number, y: number, a: number, l: number, w = 0.36) => {
+  g.save(); g.translate(x, y); g.rotate(a);
+  body(g, () => { g.moveTo(0, 0); g.quadraticCurveTo(l * 0.45, -l * w, l, 0); g.quadraticCurveTo(l * 0.45, l * w, 0, 0); }, 0, l * w, 0, -l * w, 0.95, 0.15);
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(l * 0.92, 0); g.stroke(); g.restore();
+};
+
+/** Each design in a square 100 across, its middle at 0, 0, its top up. Black ink, solid in the shadows; alpha is how much of it. */
 const DRAW: Record<TattooDesign, (g: C2, text: string) => void> = {
   rose(g) {
-    // petals from the outside in, each laid over the one before, then the bud's curl
-    const petal = (x: number, y: number, rx: number, ry: number, a: number, shade: number) => {
-      const p = () => { g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, TAU); };
-      g.save(); g.globalCompositeOperation = "destination-out"; p(); g.fill(); g.restore();
-      g.save(); g.globalAlpha = shade; p(); g.fill(); g.restore(); p(); g.stroke();
+    g.beginPath(); g.moveTo(0, 14); g.quadraticCurveTo(9, 32, -2, 50); g.stroke();
+    leaf(g, 3, 26, -0.35, 42); leaf(g, 3, 28, Math.PI + 0.4, 42); leaf(g, -20, 6, Math.PI + 0.1, 28); leaf(g, 22, 4, -0.05, 26);
+    // petals from the outside in, each laid over the one before and dark where it goes under the next, then the bud
+    const petal = (cx: number, cy: number, a: number, r: number, k: number) => {
+      g.save(); g.translate(cx, cy); g.rotate(a);
+      body(g, () => { g.moveTo(-r * 0.55, 0); g.bezierCurveTo(-r * 1.15, -r * 0.7, -r * 0.6, -r * 1.35, 0, -r * 1.12); g.bezierCurveTo(r * 0.6, -r * 1.35, r * 1.15, -r * 0.7, r * 0.55, 0); g.closePath(); }, 0, 0, 0, -r * 1.1, k, 0.04);
+      g.restore();
     };
-    g.beginPath(); g.moveTo(0, 10); g.quadraticCurveTo(8, 30, -2, 49); g.stroke();
-    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(3, 30); g.quadraticCurveTo(s * 20, 12, s * 36, 24); g.quadraticCurveTo(s * 20, 38, 3, 30); g.globalAlpha = 0.5; g.fill(); g.globalAlpha = 1; g.stroke(); }
-    for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + ((k + 0.5) / 5) * TAU; petal(Math.cos(a) * 17, -16 + Math.sin(a) * 15, 17, 13, a + Math.PI / 2, 0.12); }
-    for (let k = 0; k < 3; k++) { const a = -Math.PI / 2 + (k / 3) * TAU; petal(Math.cos(a) * 8, -17 + Math.sin(a) * 7, 12, 9, a + Math.PI / 2, 0.28); }
-    petal(0, -18, 8, 7, 0, 0.5); g.beginPath(); for (let i = 0; i < 26; i++) { const a = i * 0.42, q = 0.6 + i * 0.24; g.lineTo(Math.cos(a) * q, -18 + Math.sin(a) * q); } g.stroke();
+    for (let k = 0; k < 6; k++) petal(0, -14, (k / 6) * TAU + 0.3, 27, 0.95);
+    for (let k = 0; k < 5; k++) petal(0, -14, (k / 5) * TAU + 0.7, 18, 0.95);
+    for (let k = 0; k < 3; k++) petal(0, -13, (k / 3) * TAU + 0.2, 11, 1);
+    g.beginPath(); g.arc(0, -14, 4, 0, TAU); g.fill();
   },
   swallow(g) {
-    g.beginPath(); g.moveTo(-6, 10); g.quadraticCurveTo(-46, -8, -42, -40); g.quadraticCurveTo(-20, -28, 2, -8); g.quadraticCurveTo(22, -36, 46, -34); g.quadraticCurveTo(40, -6, 14, 10); g.quadraticCurveTo(6, 22, 20, 44); g.quadraticCurveTo(2, 34, -2, 24); g.quadraticCurveTo(-8, 36, -26, 42); g.quadraticCurveTo(-8, 22, -6, 10); g.closePath(); g.globalAlpha = 0.72; g.fill(); g.globalAlpha = 1; g.stroke();
+    body(g, () => { g.moveTo(-6, 10); g.quadraticCurveTo(-46, -8, -44, -42); g.quadraticCurveTo(-20, -30, 2, -8); g.quadraticCurveTo(22, -38, 48, -36); g.quadraticCurveTo(42, -6, 14, 10); g.quadraticCurveTo(6, 22, 20, 46); g.quadraticCurveTo(2, 34, -2, 24); g.quadraticCurveTo(-8, 38, -28, 44); g.quadraticCurveTo(-14, 26, -6, 10); g.closePath(); }, 0, -40, 0, 30, 1, 0.55);
+    g.save(); g.globalCompositeOperation = "destination-out"; g.lineWidth *= 0.7; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(-38 + i * 7, -34 + i * 5); g.quadraticCurveTo(-26 + i * 5, -14 + i * 4, -8, 4); g.stroke(); g.beginPath(); g.moveTo(42 - i * 7, -30 + i * 5); g.quadraticCurveTo(30 - i * 5, -12 + i * 4, 12, 4); g.stroke(); } g.restore();
+    soft(g, 3, 10, 6, 10, 0.8, true); g.beginPath(); g.arc(6, -6, 1.6, 0, TAU); g.fill();
   },
-  bands(g) { for (const [x, w] of [[-34, 9], [-18, 3], [-9, 3], [22, 14]] as const) g.fillRect(-50, x, 100, w); for (let x = -50; x < 50; x += 10) line(g, [[x, 14], [x + 5, 6], [x + 10, 14]]); },
-  waves(g) { for (let j = -2; j <= 2; j++) { g.beginPath(); for (let x = -48; x <= 48; x += 2) g.lineTo(x, j * 15 + Math.sin(x * 0.2 + j * 0.9) * 6); g.stroke(); } for (let j = -2; j < 2; j++) for (let k = -2; k <= 2; k++) { g.beginPath(); g.arc(k * 20 + (j & 1) * 8, j * 15 + 6, 5, Math.PI, 0); g.stroke(); } },
-  compass(g) { ring(g, 0, 0, 44); ring(g, 0, 0, 38); ring(g, 0, 0, 12); for (let i = 0; i < 8; i++) { const a = (i * TAU) / 8, r = i % 2 ? 24 : 42, w = 0.24; const P = (q: number, b: number): [number, number] => [Math.sin(b) * q, -Math.cos(b) * q]; line(g, [P(r, a), P(10, a + w * 2), P(0, 0), P(10, a - w * 2)], true); g.beginPath(); g.moveTo(...P(r, a)); g.lineTo(...P(10, a + w * 2)); g.lineTo(0, 0); g.closePath(); g.fill(); } },
-  feather(g) { g.beginPath(); g.moveTo(-6, 48); g.quadraticCurveTo(-2, 0, 14, -46); g.stroke(); for (let i = 0; i < 16; i++) { const t = i / 15, x = -4 + 17 * t * t, y = 30 - 74 * t, w = 22 * Math.sin(Math.PI * (0.12 + 0.86 * t)); line(g, [[x, y], [x + w, y - 12]]); line(g, [[x, y], [x - w * 0.9, y - 8]]); } },
-  crown(g) { g.beginPath(); g.moveTo(-36, 26); g.lineTo(-42, -20); g.lineTo(-20, 4); g.lineTo(0, -34); g.lineTo(20, 4); g.lineTo(42, -20); g.lineTo(36, 26); g.closePath(); g.globalAlpha = 0.35; g.fill(); g.globalAlpha = 1; g.stroke(); line(g, [[-36, 34], [36, 34]]); },
-  stars(g) { for (const [x, y, r] of [[-22, 14, 22], [16, -16, 17], [30, 26, 10]] as const) { star(g, x, y, r); g.globalAlpha = 0.6; g.fill(); g.globalAlpha = 1; g.stroke(); } },
-  number(g, text) { g.font = "700 74px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.globalAlpha = 0.45; g.fillText(text, 0, 2); g.globalAlpha = 1; g.strokeText(text, 0, 2); },
-  mountains(g) { line(g, [[-48, 30], [-26, -14], [-14, 8], [6, -38], [26, 4], [34, -8], [48, 30]]); line(g, [[-32, -2], [-26, 4], [-20, -2]]); line(g, [[-5, -14], [2, -6], [8, -14], [16, -8]]); for (let i = 0; i < 9; i++) line(g, [[-44 + i * 11, 38], [-38 + i * 11, 30]]); ring(g, 32, -34, 9); },
+  bands(g) { g.fillRect(-50, -36, 100, 14); g.fillRect(-50, -17, 100, 4); g.fillRect(-50, 20, 100, 18); for (let x = -50; x < 50; x += 12.5) { g.beginPath(); g.moveTo(x, 14); g.lineTo(x + 6.25, -8); g.lineTo(x + 12.5, 14); g.closePath(); g.fill(); } },
+  waves(g) {
+    for (let j = -2; j <= 2; j++) {
+      const y = j * 19;
+      body(g, () => { g.moveTo(-50, y + 14); for (let x = -50; x <= 50; x += 2) g.lineTo(x, y + Math.sin(x * 0.19 + j * 1.3) * 7); g.lineTo(50, y + 14); g.closePath(); }, 0, y + 12, 0, y - 7, 0.95, 0.1);
+      for (let k = -1; k <= 1; k++) { const x = k * 33 + (j & 1) * 14; g.beginPath(); g.arc(x, y - 2, 7, Math.PI * 0.9, Math.PI * 2.3); g.stroke(); g.beginPath(); g.arc(x + 1, y - 1, 3, Math.PI, TAU + 0.4); g.stroke(); }
+    }
+  },
+  compass(g) {
+    soft(g, 0, 0, 50, 50, 0.55); ring(g, 0, 0, 46); ring(g, 0, 0, 40); for (let i = 0; i < 32; i++) { const a = (i * TAU) / 32; line(g, [[Math.cos(a) * 40, Math.sin(a) * 40], [Math.cos(a) * 46, Math.sin(a) * 46]]); }
+    const pts = (from: number, r: number, w: number) => { for (let i = 0; i < 4; i++) { const a = from + (i * TAU) / 4, P = (q: number, b: number): [number, number] => [Math.sin(b) * q, -Math.cos(b) * q]; for (const s of [-1, 1]) { const q = [P(r, a), P(w, a + (s * TAU) / 8), [0, 0] as [number, number]]; g.save(); if (s < 0) g.globalCompositeOperation = "destination-out"; g.beginPath(); q.forEach(([x, y]) => g.lineTo(x, y)); g.closePath(); g.fill(); g.restore(); line(g, q, true); } } };
+    pts(TAU / 8, 27, 9); pts(0, 45, 12);
+  },
+  feather(g) {
+    for (let i = 0; i < 26; i++) { const t = i / 25, x = -6 + 20 * t * t, y = 32 - 74 * t, w = 24 * Math.sin(Math.PI * (0.1 + 0.86 * t)); if (i % 9 === 5) continue; g.lineWidth = 4.2; g.globalAlpha = 0.95; line(g, [[x, y], [x + w, y - 13]]); g.globalAlpha = 0.5 + 0.45 * t; line(g, [[x, y], [x - w * 0.95, y - 8]]); }
+    g.globalAlpha = 1; g.save(); g.globalCompositeOperation = "destination-out"; g.lineWidth = 5; g.beginPath(); g.moveTo(-6, 34); g.quadraticCurveTo(-1, 0, 14, -44); g.stroke(); g.restore(); g.lineWidth = 2.4; g.beginPath(); g.moveTo(-8, 50); g.quadraticCurveTo(-2, 0, 14, -46); g.stroke();
+  },
+  crown(g) {
+    body(g, () => { g.moveTo(-36, 26); g.lineTo(-44, -18); g.lineTo(-21, 4); g.lineTo(0, -36); g.lineTo(21, 4); g.lineTo(44, -18); g.lineTo(36, 26); g.closePath(); }, 0, 28, 0, -30, 1, 0.12);
+    g.fillRect(-38, 32, 76, 8); for (const [x, y] of [[-44, -23], [0, -42], [44, -23]] as const) { g.beginPath(); g.arc(x, y, 5, 0, TAU); g.fill(); }
+    g.save(); g.globalCompositeOperation = "destination-out"; for (const x of [-20, 0, 20]) { g.beginPath(); g.moveTo(x, 6); g.lineTo(x + 6, 14); g.lineTo(x, 22); g.lineTo(x - 6, 14); g.closePath(); g.fill(); } g.restore();
+  },
+  stars(g) { for (const [x, y, r] of [[-22, 14, 26], [18, -18, 20], [32, 28, 13], [-26, -30, 9]] as const) { star(g, x, y, r); g.fill(); g.save(); g.globalCompositeOperation = "destination-out"; star(g, x, y, r * 0.55); g.fill(); g.restore(); star(g, x, y, r * 0.34); g.fill(); } },
+  number(g, text) {
+    g.font = "800 80px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 0, 2);
+    g.save(); g.globalCompositeOperation = "source-atop"; const r = g.createLinearGradient(0, -30, 0, 30); g.globalCompositeOperation = "destination-out"; r.addColorStop(0, "rgba(0,0,0,0.5)"); r.addColorStop(0.7, "rgba(0,0,0,0)"); g.fillStyle = r; g.fillText(text, 0, 2); g.restore(); g.strokeText(text, 0, 2);
+  },
+  mountains(g) {
+    soft(g, 0, 34, 52, 18, 0.7);
+    for (const [x, y, w, h] of [[-24, -14, 30, 44], [28, -8, 26, 38], [4, -40, 36, 70]] as const) {
+      body(g, () => { g.moveTo(x, y); g.lineTo(x + w, y + h); g.lineTo(x - w, y + h); g.closePath(); }, x, y + h, x, y, 0.35, 0);
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y + h); g.lineTo(x + w * 0.1, y + h); g.lineTo(x + w * 0.24, y + h * 0.62); g.lineTo(x - w * 0.04, y + h * 0.4); g.closePath(); g.fill();
+    }
+    for (let i = 0; i < 9; i++) { const x = -44 + i * 11, h = 13 + ((i * 7) % 5) * 2; g.beginPath(); g.moveTo(x, 40 - h); g.lineTo(x + 5, 41); g.lineTo(x - 5, 41); g.closePath(); g.fill(); }
+    g.beginPath(); g.arc(34, -36, 8, 0, TAU); g.fill();
+  },
   mumName(g, text) {
-    // (her name on a ribbon, a small heart over it; the date goes under it in the story's own words)
-    g.beginPath(); g.moveTo(0, -18); g.bezierCurveTo(-26, -36, -12, -52, 0, -38); g.bezierCurveTo(12, -52, 26, -36, 0, -18); g.closePath(); g.globalAlpha = 0.7; g.fill(); g.globalAlpha = 1; g.stroke();
-    const n = Math.max(3, text.length); g.font = `italic 700 ${Math.min(30, 84 / n)}px Georgia, serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 0, 6);
-    g.beginPath(); g.moveTo(-36, 22); g.quadraticCurveTo(0, 34, 36, 22); g.stroke(); g.beginPath(); g.moveTo(-36, -10); g.quadraticCurveTo(-42, 8, -36, 22); g.moveTo(36, -10); g.quadraticCurveTo(42, 8, 36, 22); g.stroke();
+    // her name in heavy script on a ribbon, a heart and a rose's leaves over it (drawn long: it runs down his arm, see `sheet`)
+    soft(g, 0, 4, 92, 40, 0.55);
+    body(g, () => { g.moveTo(-84, -6); g.quadraticCurveTo(0, -22, 84, -6); g.lineTo(84, 26); g.quadraticCurveTo(0, 10, -84, 26); g.closePath(); }, 0, 30, 0, 6, 0.18, 0);
+    for (const q of [-1, 1]) { g.beginPath(); g.moveTo(q * 84, 0); g.lineTo(q * 100, 8); g.lineTo(q * 90, 19); g.lineTo(q * 100, 34); g.lineTo(q * 76, 27); g.lineTo(q * 84, 24); g.closePath(); g.fill(); }
+    const n = Math.max(3, text.length), f = Math.min(38, 178 / n); g.font = `italic 800 ${f}px Georgia, serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 1.6; g.fillText(text, 0, 4); g.strokeText(text, 0, 4);
+    g.lineWidth = 3;
+    for (const q of [-1, 1]) { leaf(g, q * 14, -30, q > 0 ? -0.12 : Math.PI + 0.12, 34); leaf(g, q * 12, -24, q > 0 ? 0.24 : Math.PI - 0.24, 26); }
+    body(g, () => { g.moveTo(0, -14); g.bezierCurveTo(-30, -34, -14, -54, 0, -39); g.bezierCurveTo(14, -54, 30, -34, 0, -14); }, 0, -14, 0, -48, 1, 0.45);
+    leaf(g, 0, 40, 0, 22, 0.2); leaf(g, 0, 40, Math.PI, 22, 0.2);
   },
   mumFace(g) {
-    // her face in a frame of hair, a kind smile … and the shading round her jaw he should never have paid for
-    g.beginPath(); g.moveTo(-34, 26); g.bezierCurveTo(-52, -20, -34, -50, 0, -48); g.bezierCurveTo(34, -50, 52, -20, 34, 26); g.stroke();
-    g.beginPath(); g.moveTo(-24, -22); g.bezierCurveTo(-28, 16, -16, 38, 0, 40); g.bezierCurveTo(16, 38, 28, 16, 24, -22); g.bezierCurveTo(12, -32, -8, -34, -24, -22); g.stroke();
-    for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * 11, -8, 5.5, 3, 0, 0, TAU); g.stroke(); g.beginPath(); g.arc(s * 11, -8, 1.8, 0, TAU); g.fill(); g.beginPath(); g.moveTo(s * 5, -16); g.quadraticCurveTo(s * 12, -21, s * 18, -15); g.stroke(); g.beginPath(); g.moveTo(s * 30, -30); g.bezierCurveTo(s * 42, -10, s * 28, 6, s * 38, 26); g.stroke(); }
-    line(g, [[0, -6], [-3, 6], [2, 7]]);
-    g.beginPath(); g.moveTo(-10, 16); g.quadraticCurveTo(0, 23, 10, 16); g.stroke();
-    // the beard that is not one
-    g.globalAlpha = 0.62; for (let i = 0; i < 190; i++) { const a = Math.PI * (0.02 + 0.96 * ((i * 0.61803) % 1)), q = 0.5 + 0.42 * ((i * 0.3817) % 1), x = Math.cos(a) * 23 * q, y = 9 + Math.sin(a) * 30 * q; if (Math.hypot(x / 12, (y - 18) / 5) < 1) continue; line(g, [[x, y], [x * 0.94, y + 3.4]]); } g.globalAlpha = 1;
+    // her portrait: dark hair, kind eyes, a smile, MUM on a ribbon … and a jaw the man with the needle should never have shaded
+    soft(g, 0, 0, 58, 60, 0.4);
+    const hair = () => { g.moveTo(-32, 30); g.bezierCurveTo(-56, -14, -40, -56, 0, -54); g.bezierCurveTo(40, -56, 56, -14, 32, 30); g.closePath(); };
+    body(g, hair, 0, 30, 0, -54, 1, 0.9);
+    g.save(); g.globalCompositeOperation = "destination-out"; g.lineWidth = 1.5; for (const q of [-1, 1]) for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(q * (4 + i * 2), -50 + i); g.bezierCurveTo(q * (24 + i * 4), -46 + i * 3, q * (34 + i * 2.4), -16, q * (30 + i * 2), 22); g.stroke(); } g.restore();
+    body(g, () => { g.moveTo(-25, -20); g.bezierCurveTo(-30, 16, -17, 38, 0, 40); g.bezierCurveTo(17, 38, 30, 16, 25, -20); g.bezierCurveTo(14, -36, -10, -38, -25, -20); }, 24, 0, -20, 0, 0.3, 0);
+    for (const q of [-1, 1]) {
+      soft(g, q * 11, -12, 9, 6, 0.55);
+      g.save(); g.globalCompositeOperation = "destination-out"; g.beginPath(); g.ellipse(q * 11, -8, 6, 3.4, 0, 0, TAU); g.fill(); g.restore();
+      g.lineWidth = 2.2; g.beginPath(); g.ellipse(q * 11, -8, 6, 3.4, 0, Math.PI, TAU); g.stroke(); g.beginPath(); g.arc(q * 11, -8, 2.4, 0, TAU); g.fill();
+      g.lineWidth = 2.6; g.beginPath(); g.moveTo(q * 4, -16); g.quadraticCurveTo(q * 12, -21, q * 19, -15); g.stroke();
+    }
+    g.lineWidth = 2; line(g, [[-1, -6], [-4, 5], [1, 7], [4, 5]]);
+    // the beard that is not one: a full one, moustache and all
+    g.save(); g.beginPath(); g.moveTo(-26, 2); g.bezierCurveTo(-26, 20, -16, 39, 0, 41); g.bezierCurveTo(16, 39, 26, 20, 26, 2); g.bezierCurveTo(20, 14, 13, 9, 0, 9); g.bezierCurveTo(-13, 9, -20, 14, -26, 2); g.clip();
+    const b = g.createLinearGradient(0, 4, 0, 40); b.addColorStop(0, "rgba(0,0,0,0.6)"); b.addColorStop(1, "rgba(0,0,0,0.95)"); g.fillStyle = b; g.fillRect(-30, 0, 60, 44);
+    g.globalCompositeOperation = "destination-out"; g.lineWidth = 0.9; for (let i = 0; i < 40; i++) { const x = -24 + ((i * 0.618) % 1) * 48, y = 10 + ((i * 0.38) % 1) * 28; line(g, [[x, y], [x * 0.95, y + 4]]); } g.restore();
+    g.save(); g.globalCompositeOperation = "destination-out"; g.beginPath(); g.ellipse(0, 19, 11, 4.6, 0, 0, TAU); g.fill(); g.restore();
+    g.lineWidth = 2; g.beginPath(); g.moveTo(-11, 17); g.quadraticCurveTo(0, 25, 11, 17); g.stroke(); g.beginPath(); g.moveTo(-6, 22); g.quadraticCurveTo(0, 26, 6, 22); g.stroke();
+    // the ribbon
+    g.lineWidth = 2.6; body(g, () => { g.moveTo(-40, 46); g.quadraticCurveTo(0, 56, 40, 46); g.lineTo(40, 64); g.quadraticCurveTo(0, 74, -40, 64); g.closePath(); }, 0, 70, 0, 50, 0.2, 0);
+    g.font = "800 17px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("MUM", 0, 61);
   },
 };
 
 /** One design on the canvas: its middle, its size, its up turned (on a limb its top points at the shoulder or the knee). */
 function stamp(g: C2, d: TattooDesign, x: number, y: number, size: number, turn: number, text: string, sy = 1) {
   g.save(); g.translate(x, y); g.scale(1, sy); g.rotate(turn); g.scale(size / 100, size / 100);
-  g.lineWidth = Math.max(3.2, 260 / size); g.lineJoin = g.lineCap = "round"; DRAW[d](g, text); g.restore();
+  g.lineWidth = Math.max(2.4, 230 / size); g.lineJoin = g.lineCap = "round"; DRAW[d](g, text); g.restore();
 }
 
 const KEEP = new Map<string, THREE.CanvasTexture>();
@@ -75,23 +144,36 @@ function sheet(T: Three, list: readonly Tattoo[]): THREE.CanvasTexture | null {
   const key = JSON.stringify(list.map((t) => [t.place, t.design, t.text ?? ""]));
   const had = KEEP.get(key);
   if (had) return had;
-  const cv = document.createElement("canvas"); cv.width = 512; cv.height = 384;
+  const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 768;
   const g = cv.getContext("2d");
   if (!g) return null;
+  g.scale(2, 2);
   g.fillStyle = g.strokeStyle = "#000";
   const clip = (x: number, y: number, w: number, h: number, f: () => void) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); f(); g.restore(); };
   // (round the arm the canvas is 256 for about 28 cm, along it 512 for about 52 cm: near enough square. A design's top points at the shoulder)
   for (const t of list) {
     const tx = t.text ?? "";
-    if (t.place === "forearm") clip(0, 0, 512, 256, () => (t.design === "bands" ? (() => { for (const [x, w] of [[330, 10], [348, 4], [360, 22]] as const) g.fillRect(x, 0, w, 256); })() : stamp(g, t.design, 372, 128, 118, -Math.PI / 2, tx)));
-    else if (t.place === "sleeve") clip(0, 0, 512, 256, () => {
-      // the whole arm: the big one, others round it, and shading and leaves between so it reads as one piece
-      g.globalAlpha = 0.2; g.fillRect(40, 0, 440, 256); g.globalAlpha = 1;
-      const rest = (["waves", "feather", "stars", "mountains", "swallow", "rose"] as const).filter((d) => d !== t.design);
-      g.save(); g.globalAlpha = 1; for (const [d, x, y, s] of [[t.design, 372, 128, 124], [t.design, 150, 128, 120], [rest[0], 262, 70, 96], [rest[1], 262, 190, 96], [rest[2], 372, 16, 84], [rest[2], 372, 272, 84], [rest[3], 150, 16, 92], [rest[3], 150, 272, 92], [rest[4], 60, 80, 70], [rest[1], 452, 60, 60], [rest[4], 452, 200, 60]] as const) stamp(g, d, x, y, s, -Math.PI / 2, tx); g.restore();
-      g.fillRect(474, 0, 5, 256); g.fillRect(483, 0, 3, 256);
+    if (t.place === "forearm") clip(0, 0, 512, 256, () => {
+      if (t.design === "bands") { for (const [x, w] of [[300, 26], [334, 5], [346, 5], [392, 34], [434, 6]] as const) g.fillRect(x, 0, w, 256); for (let y = 0; y < 256; y += 16) { g.beginPath(); g.moveTo(386, y); g.lineTo(358, y + 8); g.lineTo(386, y + 16); g.closePath(); g.fill(); } return; }
+      // a name reads down the arm, elbow to wrist: across it, its ends went round the back
+      if (t.design === "mumName") { stamp(g, t.design, 372, 128, 116, 0, tx); return; }
+      // the piece fills the forearm: shade behind it and round the sides, leaves and dots to both ends
+      const face = t.design === "mumFace";
+      soft(g, 372, 128, 118, 112, 0.5);
+      g.lineWidth = 2.4; g.lineJoin = g.lineCap = "round";
+      if (!face) for (const q of [-1, 1]) { leaf(g, 300, 128 + q * 34, Math.PI - q * 0.7, 40); leaf(g, 432, 128 + q * 34, q * 0.55, 42); }
+      for (let i = 0; i < 26; i++) { const q = i % 2 ? 1 : -1, e = i < 13 ? 272 - ((i * 7) % 20) : 474 + ((i * 7) % 20); g.beginPath(); g.arc(e, 128 + q * ((i * 13) % 62), 1 + (i % 3) * 0.5, 0, TAU); g.fill(); }
+      stamp(g, t.design, face ? 366 : 370, 128, face ? 136 : 142, -Math.PI / 2, tx);
     });
-    else if (t.place === "neck") clip(0, 256, 128, 128, () => stamp(g, t.design, 64, 320, 104, 0, tx));
+    else if (t.place === "sleeve") clip(0, 0, 512, 256, () => {
+      // the whole arm: the big one, others round it, and solid shade between so it reads as one piece
+      g.globalAlpha = 0.32; g.fillRect(40, 0, 440, 256); g.globalAlpha = 1;
+      for (const [x, y] of [[90, 30], [90, 200], [210, 128], [270, 10], [270, 250], [320, 60], [320, 200], [440, 60], [440, 196], [470, 128]] as const) soft(g, x, y, 62, 54, 0.85);
+      const rest = (["waves", "feather", "stars", "mountains", "swallow", "rose"] as const).filter((d) => d !== t.design);
+      for (const [d, x, y, z] of [[rest[0], 262, 62, 108], [rest[1], 262, 196, 104], [rest[2], 372, 6, 84], [rest[2], 372, 262, 84], [rest[3], 150, 10, 96], [rest[3], 150, 266, 96], [rest[4], 64, 84, 78], [rest[0], 452, 60, 66], [rest[1], 456, 196, 66], [t.design, 150, 128, 132], [t.design, 372, 128, 140]] as const) stamp(g, d, x, y, z, -Math.PI / 2, tx);
+      g.fillRect(474, 0, 8, 256); g.fillRect(486, 0, 4, 256);
+    });
+    else if (t.place === "neck") clip(0, 256, 128, 128, () => stamp(g, t.design, 64, 320, 108, 0, tx));
     else if (t.place === "hand") clip(128, 256, 128, 128, () => stamp(g, t.design, 192, 320, 92, -Math.PI / 2, tx));
     else clip(256, 256, 256, 128, () => stamp(g, t.design, 352, 320, 108, -Math.PI / 2, tx, 0.62));
   }
@@ -156,7 +238,7 @@ export const INK_BODY = `
     ink_ = max(ink_, inkAt(vec2((uInkLeg.x - r.y) / (uInkLeg.x - uInkLeg.y), atan(r.z - uInkLeg.w, (abs(r.x) - uInkLeg.z)) / 6.2832 + 0.5), vec4(0.5, 0.6667, 0.5, 0.3333)) * step(0.5, uInkSide.w * iS) * step(r.y, uInkLeg.x) * step(uInkLeg.y, r.y) * step(abs(r.x), 0.25));
     // healed ink: blue-black, a little of the skin through it, and near solid on deep skin, where a faint line is lost
     float deep_ = 1.0 - smoothstep(0.06, 0.24, dot(col, vec3(0.2126, 0.7152, 0.0722)));
-    col = mix(col, mix(vec3(0.022, 0.03, 0.038), vec3(0.004, 0.005, 0.008), deep_) + col * mix(0.1, 0.02, deep_), ink_ * tnSkin * mix(0.9, 0.95, deep_));
+    col = mix(col, mix(vec3(0.008, 0.012, 0.018), vec3(0.003, 0.004, 0.006), deep_) + col * mix(0.035, 0.02, deep_), ink_ * tnSkin * 0.95);
   }
 #endif
 `;
