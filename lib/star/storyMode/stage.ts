@@ -22,7 +22,7 @@ import { castMember, easy } from "./cast";
 import { blocking, lengthOf, restOf, wayOut, wayRound, type Stand } from "./blocking";
 import { beside, far, setFor, sideOf, spotOf, step, towards, turn, wayTo, type Seat, type Spot, type StorySet } from "./marks";
 import { clearOf, inTheWay, type Flat, type Room } from "./room";
-import { StoryCamera, type Ask, type CamSpot } from "./shots";
+import { StoryCamera, fovOf, type Ask, type CamSpot } from "./shots";
 import { headAt } from "../life/talkHeads";
 import { closeShot, holdTracks, STORY_PROPS, type HoldHow } from "../cutscene/storyProps";
 import { thingIn, type ThingHere } from "./things";
@@ -548,7 +548,18 @@ export class StoryPlace implements Show {
   /** Leave the picture as it is for this line. */
   stay() { this.noted = true; }
   /** The place with people in it: how every scene opens, and what it comes back to. */
-  wide(o: { push?: number; secs?: number } = {}) { this.cut({ on: "spot", from: this.wideSpot() }, { push: o.push ?? 1.06, secs: o.secs ?? 12 }); }
+  wide(o: { push?: number; secs?: number } = {}) { this.cut({ on: "spot", from: this.withThem(this.wideSpot()) }, { push: o.push ?? 1.06, secs: o.secs ?? 12 }); }
+  /** Turned just enough that everybody is in it, and nobody is cut by the edge (a view somebody placed by hand stays). */
+  private withThem(c: CamSpot): CamSpot {
+    if (this.notes.wide) return c;
+    const dx = c.look[0] - c.pos[0], dz = c.look[2] - c.pos[2], yaw = Math.atan2(dx, dz), half = Math.atan(Math.tan((fovOf(c.lens, this.aspect) * Math.PI) / 360) * this.aspect) * 0.7;
+    const at = this.here().map((id) => this.rootOf(id).pos).map((p) => { const a = Math.atan2(p[0] - c.pos[0], p[2] - c.pos[2]) - yaw; return Math.atan2(Math.sin(a), Math.cos(a)); }).filter((a) => Math.abs(a) < 1);
+    if (!at.length) return c;
+    const lo = Math.min(...at), hi = Math.max(...at), by = hi - lo > 2 * half ? (hi + lo) / 2 : hi > half ? hi - half : lo < -half ? lo + half : 0;
+    if (Math.abs(by) < 0.01) return c;
+    const t = Math.max(-0.45, Math.min(0.45, by)), r = Math.hypot(dx, dz);
+    return { ...c, look: [c.pos[0] + Math.sin(yaw + t) * r, c.look[1], c.pos[2] + Math.cos(yaw + t) * r] };
+  }
   wideSpot(): CamSpot {
     const n = this.notes.wide, e = this.loc.establish;
     if (n) return this.tall ? n.tall : n.wide ?? n.tall;
