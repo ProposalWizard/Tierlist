@@ -14,7 +14,7 @@
  * A stretch of speech is known by when it started (`from`), so "did this start
  * while Claude was talking?" and "is this the same sentence?" are simple.
  */
-import { TALK, askIn, hushIn, isEcho, isFollowUp, isHush, nameLast, sameAsk, stripEcho, unfinished } from "./liveTalk";
+import { TALK, askIn, hushIn, isEcho, isFollowUp, isHush, nameLast, sameAsk, stripEcho, tidyNames, unfinished } from "./liveTalk";
 
 export type TurnAct =
   | { do: "chime" }
@@ -95,8 +95,16 @@ export class Turn {
 
   /** Live words (`final` false) or a finished line, from a stretch of speech that started at `from`. */
   hear(text: string, final: boolean, from: number, now: number): TurnAct[] {
-    const t = text.replace(/\s+/g, " ").trim();
-    if (!t) return [];
+    const t = tidyNames(text);
+    if (!t) {
+      // Nothing but its name over and over: the browser is stuck, nobody is asking.
+      if (!text.trim()) return [];
+      const had = this.asked?.from === from || this.waiting?.from === from;
+      if (this.waiting?.from === from) this.waiting = null;
+      if (this.asked?.from === from) this.asked = null;
+      this.namedAt = 0;
+      return had && !this.speaking ? [{ do: "drop" }] : [];
+    }
     // New words? The finished line only tidies the live words, so it isn't you still talking.
     const changed = this.lastFrom === from ? !final && t !== this.lastText : true;
     this.lastText = t; this.lastFrom = from;

@@ -137,6 +137,7 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/star-dev", "Play the game", "Road to the Golden Ball, as players see it", "rbd", "career", "Shared", "live", "own", "open"),
   P("/star-retirement-dev", "Retirement screens", "Every end-of-career screen, with made-up or real saves", "rbd", "career", "Leo", "live", "own", "team"),
   P("/star-guest-dev", "Guest accounts", "Play without signing in: the ad landing pages and the save-your-career prompt", "rbd", "career", "Harry", "live", "own", "team"),
+  P("/star-saves-dev", "Save messages", "Every message about saving, side by side, with made-up careers", "rbd", "career", "Harry", "live", "none", "team"),
   P("/star-awards-night-dev", "Season awards night", "The awards read out in a small 3D hall, made-up results", "rbd", "career", "Leo", "live", "none", "team"),
   P("/star-relgames-dev", "Relationship games", "Play the boss, team-mate and fan mini-games", "rbd", "career", "Mikey", "live", "none", "team"),
   P("/star-talk3d-dev", "Story talks in 3D", "Story beats face to face in 3D, on the phone, and on the gaffer's tactics board (off in the game)", "rbd", "career", "Harry", "live", "none", "team"),

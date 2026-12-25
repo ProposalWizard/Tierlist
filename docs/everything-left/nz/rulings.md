@@ -6,11 +6,11 @@ me in chat 1 in a row in chronological order": straight down the list, N1, N2, N
 
 | Nr | Item | His answer (25 Dec 2026) | State |
 |---|---|---|---|
-| 1 | W26 the 22 bug fixes | "Turn on" | being switched on (branch lane-switch) |
+| 1 | W26 the 22 bug fixes | "Turn on" | on, on the Harry branch (not live) |
 | 2 | W8 goal celebrations | "I like this idea, but I want it completely revamped and upgraded as much as possible with Opus 5.6 Max, using real celebrations of real players, upgrading the animations wherever possible, etc." | rebuild, stage 1: plan + two finished ones (branch lane-celeb) |
-| 3 | W9 big moments | "Show me first" | filming today's version |
-| 4 | W10 faster feed | "Turn on" | being switched on (branch lane-switch) |
-| 5 | W11 goal video straight away | asked 04:48 | waiting |
+| 3 | W9 big moments | "Show me first" | filmed; shown when we reach W9 |
+| 4 | W10 faster feed | "Turn on" | on, on the Harry branch (not live) |
+| 5 | W11 goal video straight away | asked 04:48, not answered | back in its place under W |
 | - | X40 the old goal-replay test page | "Delete the test page" | deleted |
 | - | Q9 "it says why you must leave" | "non problem - remove this" | off the list; the sentence is still in the game |
 | N1 | the full-time screen | asked 05:08 (pick: keep it) | waiting |
@@ -23,5 +23,7 @@ Built ahead, to show him when we reach them:
 - **O1** (with W14): the Goals tab, filmed with a goal playing (16 s).
 - **O5** two copies of the seasons page: the spare one on the retirement test page is gone, that page now shows the game's own Stats page. Needs no answer.
 - **O15** the phone's texts: 138 lines (lib/star/phoneLines.ts), about your real last match, your deal, who is next and how tired you are.
+- **O18** (with O19, O25, V4, V6), the slower climb. His words, 28 Nov 2026: "being a 99 should take years and years". Every skill now has 90 levels in three sets of 30 (was 30 levels), stars are worth less the better you are (76 after the first set, 88 after the second, 99 after the third), and goals and trophies lift your rating more slowly but never stop counting. Old saves keep every point they have. Measured on robot careers of 20 seasons: the keenest player there is (trains and rests with every free day, three stars every time) was a 100 in season 4 and is now a 99 in season 10; a good player who only trains when he is fresh ends at 97, an average one at 92. Season 1 hardly changes (73 to 70 for the keenest). Real players, 25 Dec: the keenest had done 32 to 35 levels after one season, most 6 to 19. The second set turns each picture to the other side, the third swaps side every level and stands wider. Fixed on the way: on long shots you and the ball were hidden under the label at the bottom; Vision showed the same picture again within three levels; a kick that went between the cones but too high only said "missed" (now "TOO HIGH"); the pitch vanished the moment you scored in a drill; in Pace two messages sat on top of each other. The captain's line moved with it (2.8 stars, was 3.2) so the armband still comes in the same season.
+- **O25** Rest: measured, and it matters. A player who rests with every free day has the energy for 33 training sessions a season, one who never rests 14. Nothing to change.
 
 Merged on 25 Dec, 06:24: his two "Turn on" answers (W26 the bug fixes, W10 the faster feed) are on for every player on the Harry branch (`LEO_LIVE`, lib/star/leoUpdate.ts). Not live until he says push. Found while checking: refreshing in the middle of a TRANSFER talk gives a new random first offer, so a player could reroll it.

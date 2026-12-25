@@ -1,0 +1,21 @@
+{
+ "code": "T00",
+ "slug": "cast",
+ "title": "Toons cast test",
+ "size": [
+  648,
+  1152
+ ],
+ "samples": 8,
+ "lines": [
+  [
+   "l0",
+   "x"
+  ]
+ ],
+ "cover": [
+  "A",
+  "B"
+ ],
+ "caption": ""
+}

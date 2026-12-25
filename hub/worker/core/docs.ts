@@ -6,31 +6,41 @@ import { findVideo, label, pushStage } from "./videos";
 import { videoCards } from "./views";
 
 const doc = (c: Ctx, id: string) => { const d = c.t.docs.get(id); if (!d) throw oops("gone", "That page is gone."); return d; };
-const KEEP_EVERY = 10 * 60_000;
+const KEEP_EVERY = 10 * 60_000, BIG_CUT = 200;
+/** Was the page last changed by somebody (or some chat) other than whoever is asking? */
+const notMine = (c: Ctx, d: T.Doc) => d.changedBy !== c.who.personId || d.changedVia !== c.who.via || (d.changedLabel ?? null) !== c.who.label;
+/** "Mikey", "Mikey's Claude", "The hub". */
+const whoWrote = (c: Ctx, d: T.Doc) => d.changedLabel ?? (d.changedVia === "claude" ? `${c.name(d.changedBy)}'s Claude` : c.name(d.changedBy));
 
-function write(c: Ctx, d: T.Doc, set: { title?: string; body?: string }) {
+/** Somebody's own typing is one version for ten minutes. Everything else keeps what it replaces: another person's words, a big cut, a version brought back, or when asked to. */
+function write(c: Ctx, d: T.Doc, set: { title?: string; body?: string }, keep = false) {
   const text = set.body !== undefined && set.body !== d.body;
-  if (text) {
-    const last = c.db.all<{ at: number }>("SELECT at FROM docRevs WHERE docId=? ORDER BY rev DESC LIMIT 1", d.id)[0]?.at ?? 0;
-    if (d.body.trim() && (d.changedBy !== c.who.personId || d.changedVia !== c.who.via || c.now - Math.max(last, d.at) > KEEP_EVERY)) c.t.docRevs.insert({ id: newId("h"), docId: d.id, rev: d.rev, body: d.body, by: d.changedBy, via: d.changedVia, at: d.changedAt });
+  if (text && d.body.trim()) {
+    const last = c.db.all<{ at: number; body: string }>("SELECT at,body FROM docRevs WHERE docId=? ORDER BY rev DESC LIMIT 1", d.id)[0];
+    if (last?.body !== d.body && (keep || notMine(c, d) || d.body.length - set.body!.length > BIG_CUT || c.now - Math.max(last?.at ?? 0, d.at) > KEEP_EVERY)) c.t.docRevs.insert({ id: newId("h"), docId: d.id, rev: d.rev, body: d.body, by: d.changedBy, via: d.changedVia, label: d.changedLabel ?? null, at: d.changedAt });
   }
   if (!text && (set.title === undefined || set.title === d.title)) return d;
+  c.db.run("UPDATE docs SET changedLabel=? WHERE id=?", c.who.label, d.id);
   const n = c.t.docs.patch(d.id, { ...(set.title !== undefined ? { title: set.title } : {}), ...(text ? { body: set.body, rev: d.rev + 1 } : {}), changedBy: c.who.personId, changedVia: c.who.via, changedAt: c.now });
   c.touch("docs"); return n;
 }
 
 export const docRules = {
-  /** Saves a script or a page. For a video's script, leave the id out: there is one script per video. */
-  "doc.save": action(z.object({ id: zId.optional(), videoId: zId.nullable().optional(), kind: z.enum(["script", "page"]).optional(), title: z.string().trim().max(200).optional(), body: z.string().max(300_000).optional(), rev: z.number().int().min(0).optional() }).strict(), {}, (c, a) => {
+  /**
+   * Saves a script or a page. For a video's script, leave the id out: there is one script per video.
+   * `rev` is the number the text had when it was read (0: there was none yet). If somebody changed it since, nothing is saved and the answer is "clash".
+   * `keep` puts the text this replaces in the page's history, even if it was typed a minute ago.
+   */
+  "doc.save": action(z.object({ id: zId.optional(), videoId: zId.nullable().optional(), kind: z.enum(["script", "page"]).optional(), title: z.string().trim().max(200).optional(), body: z.string().max(300_000).optional(), rev: z.number().int().min(0).optional(), keep: z.boolean().optional() }).strict(), {}, (c, a) => {
     const v = a.videoId ? findVideo(c, a.videoId) : null, kind = a.kind ?? (v ? "script" : "page");
     let d = a.id ? doc(c, a.id) : v && kind === "script" ? c.t.docs.first("videoId=? AND kind='script' AND archivedAt IS NULL ORDER BY at", v.id) : null;
     if (c.who.only && !c.who.only.includes("script") && (v || d?.videoId)) throw oops("no", `${c.who.label ?? "This key"} can write pages, not a video's script. Leave a note on the video instead.`);
     if (d) {
-      if (a.rev !== undefined && a.rev !== d.rev && a.body !== undefined && a.body !== d.body) throw oops("clash", `${c.name(d.changedBy)} changed this ${ago(d.changedAt, c.now)}. Open it again to see the new version, then put your change in.`);
-      if (a.rev === undefined && a.body !== undefined && c.who.via !== "site" && (d.changedBy !== c.who.personId || d.changedVia !== c.who.via) && d.changedAt > c.now - 5 * 60_000 && d.body.trim()) throw oops("clash", `${c.name(d.changedBy)} changed this ${ago(d.changedAt, c.now)}. Read it again, then save with its "rev" number.`);
-      d = write(c, d, a);
+      if (a.rev !== undefined && a.rev !== d.rev && a.body !== undefined && a.body !== d.body) throw oops("clash", `${whoWrote(c, d)} changed this ${ago(d.changedAt, c.now)}. ${c.who.via === "site" ? "Open it again to see the new version, then put your change in." : 'Read it again, then save with its "rev" number.'}`);
+      if (a.rev === undefined && a.body !== undefined && a.body !== d.body && c.who.via !== "site" && notMine(c, d) && d.changedAt > c.now - 5 * 60_000 && d.body.trim()) throw oops("clash", `${whoWrote(c, d)} changed this ${ago(d.changedAt, c.now)}. Read it again, then save with its "rev" number.`);
+      d = write(c, d, a, a.keep);
     } else {
-      d = c.t.docs.insert({ id: newId("d"), videoId: v?.id ?? null, kind, title: a.title || (kind === "script" ? "Script" : "Untitled page"), body: a.body ?? "", rev: 1, by: c.who.personId, via: c.who.via, at: c.now, changedBy: c.who.personId, changedVia: c.who.via, changedAt: c.now, archivedAt: null }); c.touch("docs");
+      d = c.t.docs.insert({ id: newId("d"), videoId: v?.id ?? null, kind, title: a.title || (kind === "script" ? "Script" : "Untitled page"), body: a.body ?? "", rev: 1, by: c.who.personId, via: c.who.via, at: c.now, changedBy: c.who.personId, changedVia: c.who.via, changedLabel: c.who.label, changedAt: c.now, archivedAt: null }); c.touch("docs");
     }
     const vid = d.videoId ? c.t.videos.get(d.videoId) : null;
     if (vid && d.kind === "script" && d.body.trim() && a.body !== undefined) {
@@ -40,14 +50,31 @@ export const docRules = {
     return d;
   }),
   "doc.archive": action(z.object({ id: zId, on: z.boolean().default(true) }).strict(), { site: true }, (c, a) => { doc(c, a.id); c.db.run("UPDATE docs SET archivedAt=? WHERE id=?", a.on ? c.now : null, a.id); c.touch("docs", "videos"); return { ok: true }; }),
-  "doc.restore": action(z.object({ id: zId, revId: zId }).strict(), {}, (c, a) => { const d = doc(c, a.id), r = c.t.docRevs.get(a.revId); if (!r || r.docId !== d.id) throw oops("gone", "That older version is gone."); return write(c, d, { body: r.body }); }),
+  /** Brings an older version back. The text it replaces goes in the history, so this can always be undone. */
+  "doc.restore": action(z.object({ id: zId, revId: zId }).strict(), {}, (c, a) => { const d = doc(c, a.id), r = c.t.docRevs.get(a.revId); if (!r || r.docId !== d.id) throw oops("gone", "That older version is gone."); return write(c, d, { body: r.body }, true); }),
+  /** Gives a page to a video, or takes it back to the notebook. A video's own script stays with its video. */
+  "doc.belong": action(z.object({ id: zId, videoId: zId.nullable() }).strict(), {}, (c, a) => {
+    const d = doc(c, a.id); if (d.kind === "script") throw oops("no", "This is a video's script, so it stays with its video.");
+    const v = a.videoId ? findVideo(c, a.videoId) : null; if ((v?.id ?? null) === d.videoId) return d;
+    c.db.run("UPDATE docs SET videoId=? WHERE id=?", v?.id ?? null, d.id); c.touch("docs", "videos"); return doc(c, d.id);
+  }),
 
   "doc.get": query(["docs"], z.object({ id: zId.optional(), videoId: zId.optional() }).strict(), (c, a) => {
     if (a.id) return doc(c, a.id);
     if (!a.videoId) throw oops("bad", "Say which page or which video.");
     return c.t.docs.first("videoId=? AND kind='script' AND archivedAt IS NULL ORDER BY at", findVideo(c, a.videoId).id);
   }),
-  "doc.history": query(["docs"], z.object({ id: zId }).strict(), (c, a) => { doc(c, a.id); return c.t.docRevs.where("docId=? ORDER BY rev DESC LIMIT 60", a.id); }),
+  /** Who changed a page and when, newest first, without the text itself. */
+  "doc.history": query(["docs"], z.object({ id: zId }).strict(), (c, a) => {
+    doc(c, a.id);
+    return c.db.all<Omit<T.DocRev, "body" | "docId"> & { letters: number }>("SELECT id,rev,by,via,label,at,length(body) letters FROM docRevs WHERE docId=? ORDER BY rev DESC LIMIT 200", a.id);
+  }),
+  /** One version of a page and the one before it, to show what that change did. Without `revId`: the page as it is now. */
+  "doc.version": query(["docs"], z.object({ id: zId, revId: zId.optional() }).strict(), (c, a) => {
+    const d = doc(c, a.id), r = a.revId ? c.t.docRevs.get(a.revId) : null; if (a.revId && r?.docId !== d.id) throw oops("gone", "That older version is gone.");
+    const before = c.t.docRevs.first("docId=? AND rev<? ORDER BY rev DESC", d.id, r?.rev ?? d.rev);
+    return { rev: r?.rev ?? d.rev, body: r?.body ?? d.body, before: before?.body ?? null, by: r?.by ?? d.changedBy, via: r?.via ?? d.changedVia, label: (r ? r.label : d.changedLabel) ?? null, at: r?.at ?? d.changedAt };
+  }),
   /** Pages that belong to no video: plans, notes, lists. */
   "docs.list": query(["docs"], z.object({ q: zMaybe(200).optional(), archived: z.boolean().optional() }).strict(), (c, a) => {
     const q = a.q ? needle(a.q) : null;
