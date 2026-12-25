@@ -148,7 +148,7 @@ export class StoryPlace implements Show {
     });
     this.cam = new StoryCamera(ids, { side, still: o.still, outside: !this.loc.indoor, bounds: this.loc.bounds ?? null });
     this.cam.on = () => this.here();
-    this.cam.goal = (id) => { const b = this.bodies.get(id), w = b?.walk; if (b && !w && this.t - (this.placed.get(id) ?? -9) < 0.06) return { pos: b.stand.pos, yaw: b.stand.yaw }; return w && !w.gone ? { pos: w.way[w.way.length - 1], yaw: w.yaw ?? wayTo(w.way[w.way.length - 2] ?? w.from, w.way[w.way.length - 1]) } : null; };
+    this.cam.goal = (id) => { const b = this.bodies.get(id), w = b?.walk; if (b && !w && this.t - (this.placed.get(id) ?? -9) < 0.3) return { pos: b.stand.pos, yaw: b.stand.yaw }; return w && !w.gone ? { pos: w.way[w.way.length - 1], yaw: w.yaw ?? wayTo(w.way[w.way.length - 2] ?? w.from, w.way[w.way.length - 1]) } : null; };
     this.cam.gaze = (id) => this.eyes.get(id) ?? null;
     tracks.push(...this.rig.tracks, this.cam.track);
     this.script = {
@@ -618,6 +618,14 @@ export class StoryPlace implements Show {
   private seen(id: string): boolean { const s = this.cam.sees(id); return !!s && s.face > 0.05; }
 
   private readonly framed = new Map<string, { size: string; n: number }>();
+  /** Nobody stood up talks over his shoulder to somebody behind him: he turns round first. */
+  private turnTo(id: string, other: string) {
+    const b = this.bodies.get(id)!;
+    if (b.seated || b.stand.seat || b.stand.off) return;
+    const to = towards(b.stand.pos, this.rootOf(other).pos, b.stand.yaw), by = turn(to - b.stand.yaw);
+    if (Math.abs(by) < 95) return;
+    this.face(id, to - Math.sign(by) * 25); this.placed.set(id, this.t);
+  }
   /** Which shot for this line? */
   private shoot(l: Spoken, ahead: Ahead) {
     if (this.held === "line") return;
@@ -629,6 +637,7 @@ export class StoryPlace implements Show {
       return;
     }
     const other = this.with(X), short = n <= 5, walking = this.bodies.get(X)!.walk;
+    if (other && !walking) this.turnTo(X, other);
     if (walking && walking.end - t > 1) { if (!(on?.on === "walk" && on.who === X)) this.cut(other ? { on: "two", who: [X, other] } : { on: "walk", who: X, from: "front" }); return; }
     // both in the picture and the words are quick: a film stays on the two of them
     if (on?.on === "two" && on.who.includes(X) && this.seen(X) && up < 6.5 && (short || up < 1.6)) return;

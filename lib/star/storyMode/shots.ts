@@ -217,7 +217,11 @@ export class StoryCamera {
   }
   private faceYaw(id: string): number | null {
     const at = this.gaze(id), me = this.heads.get(id), it = typeof at === "string" ? this.heads.get(at) : at, b = at ? this.bodyYaw(id) : null;
-    if (it && me && b !== null) return b + Math.max(-1.1, Math.min(1.1, wrap(yawOf(me, it) - b)));
+    if (it && me && b !== null) {
+      const by = wrap(yawOf(me, it) - b);
+      // (nearly behind him: his head may go round either way, so he is filmed from where his chest points)
+      return Math.abs(by) > 2.3 ? b : b + Math.max(-1.1, Math.min(1.1, by));
+    }
     if (this.ahead.has(id)) return null;
     const h = this.place ? headAt(this.place, id) : null;
     return h ? Math.atan2(h.face[0], h.face[2]) : null;
