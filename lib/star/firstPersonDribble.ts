@@ -234,6 +234,8 @@ export interface FpDefender {
   commitAt?: number;
   /** You went too early: the side he read, and goes. */
   readDir?: -1 | 1;
+  /** For the 3D picture only: he has just bitten on a step-over, this way (counts up). Nothing in the run reads it. */
+  bite?: { dir: -1 | 1; n: number };
 }
 
 export interface FpBurst {
@@ -1594,6 +1596,7 @@ function stepOverStick(s: FpRunState, sdt: number) {
     // He buys it, and the men beside him go with him.
     for (const o of s.defenders) if (o.round === d.round && (o.phase === "closing" || o.phase === "waiting")) {
       o.readDir = f.dir;
+      o.bite = { dir: f.dir, n: (o.bite?.n ?? 0) + 1 };
       o.mirrorSpeed *= STEP_OVER.mirrorK;
       o.tellT *= STEP_OVER.tellK;
     }

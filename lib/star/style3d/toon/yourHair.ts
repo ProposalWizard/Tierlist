@@ -14,6 +14,7 @@ import { toonHairFits, type ToonHair } from "./hairStyles";
 import { addToonHair, loadToonHair, type ToonHairOn } from "./hair";
 import { withMeshopt } from "../../three3d/meshopt";
 import { refreshYourBeard } from "./yourFace";
+import { hairGrownOf } from "./hairGrow";
 
 let loaderP: Promise<any> | null = null;
 function loader(): Promise<any> {
@@ -50,7 +51,7 @@ export async function wearYourHair(T: any, p: Person3D, style: ToonHair | undefi
 export async function wearHairOn(T: any, p: Person3D, style: ToonHair | null): Promise<ToonHairOn | null> {
   WANT.set(p, style ?? null);
   const had = ON.get(p);
-  if (had && had.hair === style) return had;
+  if (had && had.hair === style) { const g_ = hairGrownOf(p); if (g_) had.grow(g_.weeks, g_.coily); return had; }
   if (!style || !p.toonHead || !toonHairFits(p.toonHead)) { had?.dispose(); ON.delete(p); return null; }
   const g = await loadToonHair(await loader(), style, p.toonHead);
   // built again, put away, or another style asked for while it loaded

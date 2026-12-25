@@ -1490,6 +1490,17 @@ those). play3d takes `Play3DPerson.likeness`; any scene can put modelled hair on
 Hair is as matte as the body (`real/tod.ts PERSON_ROUGH`, `PERSON_ENV`). Audit: `docs/3d-audit-story-to-match.md`.
 Stills: `tools/people-port/`. Test: `tests/star/likeness.mts`.
 
+### People's faces, hair and beards (25 Dec 2026)
+
+Harry: "not enough separation between faces and clothes and hair and stubble and beards … the hair growth doesn't exist".
+- **One drawn face for everybody.** `lib/star/style3d/toon/faceIdApply.ts` puts it on (`faceIdShader.ts` draws it); your
+  own player's comes from `yourFace.ts`. `faceIdApply.ts apartFromSkin` keeps hair 24 and brows 36 steps of lightness from the skin.
+- **Hair** keeps the soft fade, sideburn and strands painted in the head's own file (`FI_HAIR`, the "HIS HAIRLINE" block).
+- **Growth**: `lib/star/barber.ts` counts the weeks since your cut and shave; `lib/star/people/grooming.ts` turns them into
+  a beard and gives everybody else his own cut dates (nothing saved); `lib/star/style3d/toon/hairGrow.ts` makes the hair longer on the mesh.
+- **Beards** stand off the face: `lib/star/style3d/toon/beardShell.ts`, each head's ear and chin in `lib/star/style3d/toon/beardFit.ts`.
+- **Eyes**: `scripts/people3d/toon-eyes.mjs` rounds the bed under each drawn eye. Run it on a new body after `toon-hands.mjs`.
+
 ### People's hands: one made hand on every body (25 Dec 2026)
 
 Harry: "hands not picking things up or signing". The hands came out of the picture-to-3D maker: thumbs had no

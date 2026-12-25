@@ -400,13 +400,13 @@ const bigArt = (paint: string, pl: string): Art => ({
   front(g, X, Y, M) { g.fillStyle = "#0d0e10"; g.beginPath(); g.moveTo(X(-0.46), Y(0.84)); g.lineTo(X(0.46), Y(0.84)); g.lineTo(X(0.38), Y(0.54)); g.lineTo(X(-0.38), Y(0.54)); g.fill(); g.strokeStyle = "#5a5e64"; g.lineWidth = 1.6; for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(X(-0.44 + i * 0.01), Y(0.84 - i * 0.05)); g.lineTo(X(0.44 - i * 0.01), Y(0.84 - i * 0.05)); g.stroke(); } plate(g, X(0), Y(0.46), 0.52 * M, "#ece9df", pl); },
 });
 /** A big new car. Black: Tull's. White: the car-wash customer's (he sits in it). Blue: yours, by the end. */
-export function bigCar(T: any, kit: StyleKit, colour: "black" | "white" | "blue", o: { driver?: boolean; /** wipers and a window that winds down */ works?: boolean } = {}): Vehicle {
-  const paint = { black: "#1d2026", white: "#e9ebec", blue: "#27466e" }[colour];
+export function bigCar(T: any, kit: StyleKit, colour: "black" | "white" | "blue" | "red", o: { driver?: boolean; /** wipers and a window that winds down */ works?: boolean } = {}): Vehicle {
+  const paint = { black: "#1d2026", white: "#e9ebec", blue: "#27466e", red: "#b0241c" }[colour];
   return makeCar(T, kit, BIG, {
     paint, shine: colour === "white" ? 0.2 : 0.42, trim: colour === "white" ? "#33363a" : "#101114", wipers: o.works, winds: o.works, seat: "#2a2b30", hub: "#c3c7cb", glass: ["#0d1114", "#8fa3ad"], plate: "", heads: { x: 0.66, y: 0.82, w: 0.3, h: 0.1 }, tails: { x: 0.72, y: 0.98, w: 0.26, h: 0.13 },
-    bumper: { y: 0.46, h: 0.13, out: 0.03 }, driver: o.driver ? (colour === "white" ? "customer" : "man") : null, seatY: 0.62, wheelY: 0.98, seatZ: 0.12,
+    bumper: { y: 0.46, h: 0.13, out: 0.03 }, driver: o.driver ? (colour === "white" || colour === "red" ? "customer" : "man") : null, seatY: 0.62, wheelY: 0.98, seatZ: 0.12,
     extra(b, s, sh, W) { for (const q of [1, -1]) { b.rod([q * 0.62, 1.6, 0.2], [q * 0.62, 1.58, -1.4], 0.016, "#8e9398", 6, W); void sh; void s; } },
-  }, bigArt(paint, { black: "KM23 RTX", white: "KM24 BGG", blue: "KM24 RKY" }[colour]));
+  }, bigArt(paint, { black: "KM23 RTX", white: "KM24 BGG", blue: "KM24 RKY", red: "KM22 HNS" }[colour]));
 }
 
 const SALOON: Spec = {

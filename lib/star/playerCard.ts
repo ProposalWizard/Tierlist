@@ -7,10 +7,10 @@
  *
  * The overall is the game's own one (rating.ts displayOverall off
  * career.starRating, 30-100), never a new formula. The six numbers are your
- * six trained skills, unchanged.
+ * six trained skills on that same scale (rating.ts shownSkill).
  */
 import type { CareerState, Skills } from "./types";
-import { displayOverall } from "./rating";
+import { displayOverall, shownSkill } from "./rating";
 import { aerialOf } from "./aerial";
 import { mechanicDef } from "./mechanics";
 
@@ -57,9 +57,9 @@ export const CARD_STATS: { key: CardStatKey; label: string; name: string }[] = [
 export const CARD_STATS_SHOWN = CARD_STATS.filter((s) => !(s.key === "aerial" && mechanicDef("aerial").paused));
 
 const whole = (v: unknown, fallback = 40): number =>
-  typeof v === "number" && Number.isFinite(v) ? Math.max(1, Math.min(99, Math.round(v))) : fallback;
+  typeof v === "number" && Number.isFinite(v) ? Math.max(1, Math.min(99, shownSkill(v))) : shownSkill(fallback);
 
-/** A skill as the card shows it: a whole number, 1 to 99 (a FIFA card never
+/** A skill as the card shows it, on the overall's scale: a whole number, 1 to 99 (a FIFA card never
  *  shows 100). An old save with no Aerial reads it the game's way (aerialOf). */
 export function cardStatValues(skills: Partial<Skills> | undefined): Record<CardStatKey, number> {
   const s = (skills ?? {}) as Partial<Skills>;

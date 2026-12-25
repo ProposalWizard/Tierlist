@@ -10,6 +10,7 @@
  * Jamie, Marv or Ellis, one kick after another; each keeps his own body.
  */
 import type { ToonPick } from "../../style3d/toon/bodies";
+import type { ToonHair } from "../../style3d/toon/hairStyles";
 
 export type CastId = "jamie" | "marv" | "ellis" | "garrity";
 
@@ -38,7 +39,7 @@ export interface StoryMan {
   head: ToonPick["head"]; body: ToonPick["body"]; skin: string; hair: string; boots: string; height: number;
   /** In his own clothes (the cage, the garages): the colour at his neck. No number, no kit. */
   plain?: string;
-  hairCut?: { scalp?: number; beard?: number; stubble?: number; pattern?: number }; browDark?: number;
+  hairCut?: { scalp?: number; beard?: number; stubble?: number; pattern?: number }; browDark?: number; hairMesh?: ToonHair;
   /** Puts his own drawn face on, once he is made. */
   face?(person: unknown): void;
 }

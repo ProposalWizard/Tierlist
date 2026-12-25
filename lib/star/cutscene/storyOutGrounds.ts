@@ -87,10 +87,10 @@ function shades(S: Stage, n: number, color = "#1a1611", opacity = 0.5) {
 // ═════════════════════════════════ THE TRAINING GROUND ═════════════════════════════════
 
 export function buildTraining(S: Stage) {
-  const { T, kit } = S, D = TRAINING, gold = S.mood === "golden-hour", day = S.mood === "day", dull = !gold && !day, r = rand(29), CABIN = 1, ALARM = 2, HOUSE = 3, pick = <X,>(o: X, d: X, g: X) => (gold ? g : day ? d : o);
+  const { T, kit } = S, D = TRAINING, gold = S.mood === "golden-hour", cold = S.mood === "clear-cold", day = S.mood === "day" || cold, dull = !gold && S.mood !== "day", r = rand(29), CABIN = 1, ALARM = 2, HOUSE = 3, pick = <X,>(o: X, d: X, g: X) => (gold ? g : day ? d : o);
   const panes: Panes = pick<Panes>({ low: "#3f4c57", high: "#a9b7bd", room: "#ffd79a", net: "#c9cdc8" }, { low: "#4a6276", high: "#bfd6e4", room: "#ffd79a", net: "#dfe3df" }, { low: "#5a4a50", high: "#ffc98c", room: "#ffd79a", net: "#e3cdb0" });
   const town = new Town(T, kit, panes), P = town.paint, marks = new Decals(T), signs = new Signs(T, 512), green = new Greens(T, kit, 0.45), mesh = new Bag(T), far = new Bag(T), leaf = pick("#e4eae0", "#ffffff", "#ffffff");
-  S.sky(pick(SKIES.overcast, SKIES.day, SKIES["golden-hour"]));
+  S.sky(pick(SKIES.overcast, cold ? SKIES["clear-cold"] : SKIES.day, SKIES["golden-hour"]));
 
   // ── the ground: grass, the mud people have made of it, the cinder path, the yard, the road ──
   const rect: [number, number, number, number] = [-30, -27, 54, 54], gA = D.goal, gB = D.other;

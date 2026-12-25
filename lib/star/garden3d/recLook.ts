@@ -1,21 +1,32 @@
 /**
  * THE GARDEN "LIKE THE REC": WHAT THE DAY LOOKS LIKE (Harry, 25 Dec 2026; RUL-3D-012, the brief is
  * docs/handoffs/2026-12-25-build/8-places-like-the-rec.md). Numbers only, by the month of the season:
- * a career opens in August, so what a new player gets first is a summer shower on a green garden.
- * scene.ts puts the light, the haze and the exposure on the lights it already has; nothing here draws.
+ * a career opens in August, so what a new player gets first is August. Three things say what it looks
+ * like: the season, the WEATHER (sun just after the rain, the everyday one since Harry's "very gloomy and non vivid";
+ * or the rain itself) and the time of day. Each is rich in its own way: never a grey picture. scene.ts puts the light, the haze and the exposure on the lights it already has; nothing here draws.
  */
 export type RecSeason = "summer" | "autumn" | "winter" | "spring";
+export type RecWeather = "sun" | "rain";
+export type RecTime = "day" | "sunset" | "night";
 
 export interface RecLook {
-  season: RecSeason;
+  season: RecSeason; weather: RecWeather; time: RecTime;
   /** How hard it rains (0 none .. 1), and the wind that slants it (x, z in m/s). */
   rain: number; wind: [number, number];
   /** How wet the paving shines, 0..1. */
   wet: number;
-  sky: { top: string; mid: string; low: string; dark: string; light: string; cover: number; solid: number; drift: number };
+  sky: { top: string; mid: string; low: string; dark: string; light: string; cover: number; solid: number; drift: number; /** the sun's own light in it, and stars */ glow?: string; glowK?: number; stars?: number; town?: string; townK?: number };
   fog: { color: string; near: number; far: number };
   sun: { color: string; intensity: number; dir: [number, number, number] };
   hemi: [string, string, number];
+  /** How dark a shadow is, 0..1. */
+  shadow: number;
+  /** How lit the windows are, the shed's bulb, and how much the lanterns glow. */
+  lit: { window: number; shed: number; lamp: number };
+  /** What the flagstones are multiplied by. */
+  stone: string;
+  /** How rich the plants' own colours are (1 = as painted), and how full the flower beds are, 0..1. */
+  rich: number; flowers: number;
   /** How much of the sky picture's own light, and the exposure of the whole picture. */
   env: number; exposure: number; lut: number;
   grass: { base: string; sat: number; light: number };
@@ -29,47 +40,72 @@ export interface RecLook {
   sway: number;
 }
 
-const SUMMER: RecLook = {
-  season: "summer", rain: 0.5, wind: [1.5, 0.9], wet: 0.86,
-  // painted darker and bluer than it is seen: the garden's own finishing pass lifts and warms it. Seen, this is the Rec's
-  // sky to within a few steps: gaps #a3b8be, cloud #d4dbd6, the haze #bfcdca
-  sky: { top: "#849aa6", mid: "#8da4b1", low: "#9eb5bb", dark: "#82949d", light: "#b9d0d6", cover: 1.0, solid: 0.96, drift: 0.01 },
-  fog: { color: "#9eb5bb", near: 10, far: 150 },
-  sun: { color: "#e6ebe4", intensity: 1.0, dir: [0.42, 0.78, 0.46] },
-  hemi: ["#cddae0", "#5b6450", 1.5],
-  env: 0.3, exposure: 0.92, lut: 0.15,
-  grass: { base: "#50632f", sat: 0.86, light: 0.9 }, mud: "#4d3c2c",
-  trees: ["#8fa96c", "#7c985e", "#9bb072", "#859f66"], shrubs: ["#a9c684", "#b9cf90"],
-  leaves: 170, leafColours: ["#7d8a34", "#a39a3c", "#b8923a", "#6f7d30", "#a06a2e", "#8c5a2a"], sway: 1,
+type Season = Pick<RecLook, "season" | "grass" | "mud" | "trees" | "shrubs" | "leaves" | "leafColours" | "sway" | "flowers">;
+const SUMMER: Season = {
+  season: "summer", flowers: 1,
+  grass: { base: "#4f7a26", sat: 1.12, light: 0.98 }, mud: "#5a4330",
+  trees: ["#a6cf62", "#8fbe58", "#b6d468", "#9ac45c"], shrubs: ["#a4d06a", "#bcdc7a"],
+  leaves: 60, leafColours: ["#8fa234", "#c0a83a", "#cf9a34", "#7d8f30"], sway: 1,
 };
-
-const SEASONS: Record<RecSeason, RecLook> = {
+const SEASONS: Record<RecSeason, Season> = {
   summer: SUMMER,
   autumn: {
-    ...SUMMER, season: "autumn", rain: 0.26, wet: 0.92,
-    sky: { top: "#737b7e", mid: "#868e91", low: "#a8aba5", dark: "#72787a", light: "#abb1ae", cover: 1.03, solid: 0.96, drift: 0.01 },
-    fog: { color: "#a8aba5", near: 9, far: 130 }, sun: { ...SUMMER.sun, color: "#f3e6cc", intensity: 1.2 }, hemi: ["#d5d8d0", "#5a5238", 1.2],
-    grass: { base: "#566031", sat: 0.8, light: 0.84 }, mud: "#4b3827",
-    trees: ["#c79a4a", "#b07a3a", "#a9a04e", "#c4873c"], shrubs: ["#8f8a4c", "#a8804a"],
-    leaves: 260, leafColours: ["#b0702a", "#c28a34", "#8f4e22", "#a8652a", "#7a5a2c", "#c99c46"], sway: 1.2,
+    ...SUMMER, season: "autumn", flowers: 0.6, grass: { base: "#5c7429", sat: 1.05, light: 0.92 }, mud: "#553d29",
+    trees: ["#e6a63a", "#d47a2e", "#c9b645", "#e08a2c"], shrubs: ["#b0a84c", "#d08a3c"],
+    leaves: 260, leafColours: ["#d07a24", "#e2a02c", "#b4541e", "#cc6a24", "#9a6a28", "#e8b23e"], sway: 1.2,
   },
   winter: {
-    ...SUMMER, season: "winter", rain: 0.3, wind: [2.1, -1.1], wet: 0.9,
-    sky: { top: "#69757b", mid: "#77868d", low: "#8c9ba1", dark: "#6a777d", light: "#92a3ab", cover: 1.08, solid: 0.96, drift: 0.01 },
-    fog: { color: "#8c9ba1", near: 9, far: 130 }, sun: { ...SUMMER.sun, color: "#dfe6ea", intensity: 1.05 }, hemi: ["#c8d3da", "#474a3f", 1.2],
-    grass: { base: "#4c5733", sat: 0.62, light: 0.8 }, mud: "#46372a",
-    trees: null, shrubs: ["#6f8058", "#7d8a62"],
-    leaves: 110, leafColours: ["#5a4028", "#6b4d2e", "#4c3a26", "#74562f"], sway: 0.8,
+    ...SUMMER, season: "winter", flowers: 0.12, grass: { base: "#5a7038", sat: 0.9, light: 0.9 }, mud: "#4d3b2c",
+    trees: null, shrubs: ["#7f9c58", "#93a866"], leaves: 90, leafColours: ["#7a5430", "#8c6234", "#5e4428", "#96703a"], sway: 0.8,
   },
   spring: {
-    ...SUMMER, season: "spring", rain: 0.24, wet: 0.78,
-    sky: { top: "#718eaa", mid: "#87a6bf", low: "#abc5c9", dark: "#8295a2", light: "#c5dce1", cover: 0.9, solid: 0.92, drift: 0.01 },
-    fog: { color: "#abc5c9", near: 12, far: 160 }, sun: { ...SUMMER.sun, color: "#f6f0da", intensity: 1.5 }, hemi: ["#d9e4e8", "#566344", 1.25],
-    grass: { base: "#557030", sat: 1, light: 0.94 }, trees: ["#a9c476", "#97b768", "#d9b6bd", "#b3cc82"], shrubs: ["#b2cf88", "#c2d798"],
-    leaves: 60, leafColours: ["#dcc3c6", "#7f9440", "#e2ccd0", "#95a34c"], sway: 1,
+    ...SUMMER, season: "spring", grass: { base: "#588a2a", sat: 1.15, light: 1 },
+    trees: ["#b6e070", "#a2d062", "#f0b6c6", "#bfe07a"], shrubs: ["#b8e07c", "#ccec90"],
+    leaves: 60, leafColours: ["#f0c2ce", "#9ab840", "#f4d2da", "#aec44c"], sway: 1,
   },
 };
+
+type Weather = Omit<RecLook, keyof Season>;
+/** Just after the rain, the sun out: low, warm, from one side; the shade is blue from the sky, so nothing in it is grey. */
+const SUN: Weather = {
+  weather: "sun", time: "day", rain: 0, wind: [1.1, 0.6], wet: 0.5, stone: "#fff1da", rich: 1.35,
+  sky: { top: "#2a68b4", mid: "#5596d2", low: "#a9cbe2", dark: "#93a9c4", light: "#f4f6f8", cover: 0.62, solid: 0.97, drift: 0.004, glow: "#ffe2b0", glowK: 0.25 },
+  fog: { color: "#a9c8de", near: 24, far: 240 },
+  sun: { color: "#ffd9a2", intensity: 3.3, dir: [0.78, 0.46, 0.42] }, hemi: ["#b4d2f4", "#6e7440", 0.85], shadow: 0.92,
+  lit: { window: 0.1, shed: 0.35, lamp: 0 }, env: 0.32, exposure: 0.95, lut: 0.15,
+};
+const LOOKS: Record<RecWeather, Record<RecTime, Weather>> = {
+  sun: {
+    day: SUN,
+    sunset: {
+      ...SUN, time: "sunset", stone: "#ffe6cc",
+      sky: { top: "#2d4a94", mid: "#c9788a", low: "#ffb066", dark: "#7d5f8e", light: "#ffc08a", cover: 0.66, solid: 0.95, drift: 0.004, glow: "#ff9a4a", glowK: 0.7 },
+      fog: { color: "#eeb088", near: 22, far: 210 },
+      sun: { color: "#ffa652", intensity: 3.4, dir: [0.86, 0.3, 0.42] }, hemi: ["#a9a4e0", "#6a5030", 0.85], shadow: 0.9,
+      lit: { window: 0.6, shed: 0.9, lamp: 0.7 }, env: 0.26, exposure: 0.95,
+    },
+    night: {
+      ...SUN, time: "night", wet: 0.75, stone: "#ffffff",
+      sky: { top: "#0a1a48", mid: "#1c3a7c", low: "#3c5c9c", dark: "#1b2c5c", light: "#5470ac", cover: 0.55, solid: 0.85, drift: 0.004, stars: 1.2, town: "#ff9a50", townK: 0.12 },
+      fog: { color: "#2c4680", near: 16, far: 190 },
+      sun: { color: "#a4c0ff", intensity: 1.1, dir: [0.6, 0.72, 0.36] }, hemi: ["#5f80d0", "#2a3a2c", 0.95], shadow: 0.8,
+      lit: { window: 1.15, shed: 1.5, lamp: 1.4 }, env: 0.14, exposure: 1.12,
+    },
+  },
+  rain: {} as Record<RecTime, Weather>,
+};
+/** The shower: cloud with blue in it and a bright break low down, every window lit, the colours deep because all of it is wet. */
+const RAIN: Weather = {
+  ...SUN, weather: "rain", rain: 0.5, wind: [1.5, 0.9], wet: 0.9, stone: "#f2efe8", rich: 1.45,
+  sky: { top: "#5d7f9e", mid: "#7fa2bd", low: "#c2cfc4", dark: "#64839f", light: "#b4cddb", cover: 0.92, solid: 0.95, drift: 0.01, glow: "#ffe0a0", glowK: 0.14 },
+  fog: { color: "#a4bfcb", near: 14, far: 180 },
+  sun: { color: "#ffeccb", intensity: 1.7, dir: [0.7, 0.62, 0.4] }, hemi: ["#bcd6ea", "#64703e", 1.25], shadow: 0.62,
+  lit: { window: 0.95, shed: 1.2, lamp: 1 }, env: 0.32, exposure: 0.96,
+};
+LOOKS.rain.day = RAIN;
+LOOKS.rain.sunset = { ...LOOKS.sun.sunset, weather: "rain", rain: 0.5, wind: [1.5, 0.9], wet: 0.92, sky: { ...LOOKS.sun.sunset.sky, cover: 0.86 }, lit: { window: 0.95, shed: 1.2, lamp: 1 } };
+LOOKS.rain.night = { ...LOOKS.sun.night, weather: "rain", rain: 0.5, wind: [1.5, 0.9], wet: 0.95, sky: { ...LOOKS.sun.night.sky, cover: 0.86, stars: 0 } };
 
 /** The time of year for a month (1..12). */
 export const recSeasonOf = (month: number): RecSeason => (month >= 6 && month <= 8 ? "summer" : month >= 9 && month <= 11 ? "autumn" : month >= 3 && month <= 5 ? "spring" : "winter");
-export const recLook = (month: number): RecLook => SEASONS[recSeasonOf(month)];
+export const recLook = (month: number, weather: RecWeather = "sun", time: RecTime = "day"): RecLook => ({ ...LOOKS[weather][time], ...SEASONS[recSeasonOf(month)] });

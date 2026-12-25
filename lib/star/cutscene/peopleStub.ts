@@ -138,7 +138,7 @@ export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
       if (preset && p.toonHead === L!.head) {
         dressPreset(T, p, spec, L!);
         if (kind) dressCloth(T, p, kind, spec.id, spec.look.cloth ? { colours: spec.look.cloth.colours } : undefined);
-        applyToonFaceId(T, p, L!.faceId, { detail: spec.look.detail ?? 1 });
+        if (L!.faceId) applyToonFaceId(T, p, L!.faceId, { detail: spec.look.detail ?? 1 });
         if (L!.hairMesh) hair = await wearToonHair(T, loader, p, L!.hairMesh, { outline: spec.outline ? 0.0045 : 0, castShadow: spec.castShadow }).catch(() => null);
       } else { dress(T, p, spec); if (kind) dressCloth(T, p, kind, spec.id); }
       const actor = new StubActor(T, spec.id, p);

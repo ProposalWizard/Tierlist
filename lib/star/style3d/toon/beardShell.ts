@@ -24,19 +24,12 @@ import { TOON_FACE_LANDMARKS, type ToonFaceLandmarks } from "./faceLandmarks";
 import { TOON_FACE_FILE_LANDMARKS } from "./faceFileLandmarks";
 import type { FaceId } from "./faceId";
 import { BEARD_AXIS } from "./faceIdShader";
+import { BEARD_FIT } from "./beardFit";
+import { keepHair } from "./hairGrow";
 
 type Three = typeof THREE;
 
-/**
- * Each head's own measures (rest pose, metres): `ear` the front of his ear at the lobe, where a beard stops, and
- * `chin` the real underside of the chin (faceLandmarks.ts chinY is the painted chin's line: 5 cm too high on the
- * three suit heads). Measured on the files, 25 Dec 2026.
- */
-export const BEARD_FIT: Partial<Record<ToonHead, { ear: number; chin: number }>> = {
-  h1: { ear: 0.05, chin: 1.5047 }, h2: { ear: 0.048, chin: 1.5233 }, h3: { ear: 0.044, chin: 1.5209 }, h4: { ear: 0.058, chin: 1.5143 },
-  h5: { ear: 0.05, chin: 1.5247 }, h6: { ear: 0.06, chin: 1.5321 }, h7: { ear: 0.044, chin: 1.5189 }, h8: { ear: 0.044, chin: 1.5209 },
-  h9: { ear: 0.044, chin: 1.5256 }, m1: { ear: 0.046, chin: 1.464 }, m2: { ear: 0.06, chin: 1.4987 }, m3: { ear: 0.06, chin: 1.498 },
-};
+export { BEARD_FIT };
 export { BEARD_AXIS };
 /** From the middle of the face (0) to the front of the ear (1), this many radians round that line. */
 export const BEARD_TURN = 1.2915;
@@ -538,6 +531,7 @@ export function bareFace(T: Three, p: Person3D): void {
 }
 /** His beard sewn on again, after something swapped the body's mesh for one without it (modelled clothes, a cap taken off). */
 export function keepBeard(T: Three, p: Person3D): void {
+  keepHair(T, p, TOON_FACE_FILE_LANDMARKS[p.meta.file ?? ""] ?? (p.toonHead ? TOON_FACE_LANDMARKS[p.toonHead] : undefined));
   const on = (p as Bearded).beardOn;
   if (!on || (p.body.geometry.userData as { beard?: Cutoff }).beard) return;
   wearBeard(T, p, { ...on.words, mouthDy: on.mouthDy }, { w: on.exactMouth, up: on.words.lipUp, low: on.words.lipLow });

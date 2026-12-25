@@ -53,6 +53,20 @@ export interface FaceShape {
   faceLen?: number;
   /** The cheeks beside the nose and mouth narrower (−, a share; never wider: see faceCheekZone). */
   cheekW?: number;
+  /** THE SKULL (25 Dec 2026, Harry: "the face should always slightly change"): wider, taller, deeper (+) or less, a share. The
+   *  three are balanced so the head keeps its size (skullScale). Put on the head's bone, so hair, beard, hat and glasses go with it. */
+  skullW?: number;
+  skullH?: number;
+  skullD?: number;
+  /** Bigger (+) or smaller ears, a share; standing out more (+) or lying closer, a share. */
+  ear?: number;
+  earOut?: number;
+}
+
+/** The head's own proportions as a scale of its bone: long and narrow, round, deep … the same size of head every time. */
+export function skullScale(S: FaceShape): [number, number, number] {
+  const w = 1 + (S.skullW ?? 0), h = 1 + (S.skullH ?? 0), d = 1 + (S.skullD ?? 0), v = Math.cbrt(w * h * d);
+  return [w / v, h / v, d / v];
 }
 
 export type ToonFaceId =
@@ -96,7 +110,7 @@ export const HERITAGE_FACES: Record<string, readonly ToonFaceId[]> = {
 };
 
 /** Where a head's face is, for the rule below (its measured spots and the file's own face). */
-export interface FaceFrame { eyeY: number; browY: number; chinY: number; mouthY: number; noseX: number; noseY: number; noseZ: number; eyeX: number; frontZ: number; collarY: number }
+export interface FaceFrame { eyeY: number; browY: number; chinY: number; mouthY: number; noseX: number; noseY: number; noseZ: number; eyeX: number; frontZ: number; collarY: number; earZ?: number }
 export function faceFrame(lm: ToonFaceLandmarks, face: { chinY: number; eyeY: number; browY: number; frontZ: number }, collarY: number): FaceFrame {
   return {
     eyeY: (lm.eyes[0][1] + lm.eyes[1][1]) / 2, browY: lm.browY, chinY: face.chinY, mouthY: lm.mouth[1],
@@ -141,11 +155,25 @@ export function faceCheekZone(p: readonly [number, number, number], F: FaceFrame
   return sm(F.frontZ - 0.165, F.frontZ - 0.125, z) * sm(F.eyeY - 0.008, F.eyeY - 0.05, y) * sm(F.chinY - 0.04, F.chinY - 0.012, y) * sm(F.collarY - 0.005, F.collarY + 0.025, y);
 }
 
+/** How much of the ear's change a point takes: the ear itself, nothing of the head behind it. */
+export function faceEarZone(p: readonly [number, number, number], F: FaceFrame): number {
+  if (F.earZ === undefined) return 0;
+  const e = Math.hypot((p[2] - (F.earZ - 0.022)) / 0.033, (p[1] - (F.eyeY - 0.014)) / 0.046);
+  return (1 - sm(0.85, 1.25, e)) * sm(0.086, 0.1, Math.abs(p[0]));
+}
+
 /** Where a rest-pose point (metres, his left +x, up +y, front +z) goes for this face, `k` times as strong. */
 export function faceShapePoint(p: readonly [number, number, number], F: FaceFrame, S: FaceShape, k = 1): [number, number, number] {
   const W = faceZone(p, F) * k * FACE_GAIN;
   const O = faceOutlineZone(p, F) * k;
   const C = Math.min(0, S.cheekW ?? 0) * k * faceCheekZone(p, F);
+  if ((S.ear || S.earOut) && F.earZ !== undefined) {
+    const e = faceEarZone(p, F);
+    if (e > 0) {
+      const g = 1 + (S.ear ?? 0) * e, ry = F.eyeY - 0.012, rz = F.earZ - 0.008, sg = p[0] < 0 ? -1 : 1;     // (grown from where it joins the head)
+      p = [sg * (0.088 + (Math.abs(p[0]) - 0.088) * (1 + ((S.ear ?? 0) * 0.6 + (S.earOut ?? 0)) * e)), ry + (p[1] - ry) * g, rz + (p[2] - rz) * g];
+    }
+  }
   if (W <= 0 && O <= 0 && C === 0) return [p[0], p[1], p[2]];
   const [x00, y, z] = p;
   const x0 = x00 * (1 + C);

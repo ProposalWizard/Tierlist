@@ -1,5 +1,5 @@
 import { makeInitialCareer } from "../../lib/star/careerFlow";
-import { computeStarRating, displayOverall } from "../../lib/star/rating";
+import { computeStarRating, displayOverall, shownSkill } from "../../lib/star/rating";
 import { aerialOf } from "../../lib/star/aerial";
 import { CARD_STATS, CARD_TIERS, cardData, cardGains, cardStatValues, cardTier } from "../../lib/star/playerCard";
 import type { CareerState, StarPlayer, Skills } from "../../lib/star/types";
@@ -35,8 +35,8 @@ check(CARD_STATS.map(s => s.label).join(",") === "PAC,POW,TEC,VIS,FK,AIR", "labe
 check(CARD_STATS.map(s => s.key).join(",") === "pace,power,technique,vision,freeKick,aerial", "labels map to the six skills");
 const sk: Skills = { pace: 71.6, power: 55, technique: 80, vision: 62, freeKick: 49, aerial: 58 };
 const v = cardStatValues(sk);
-check(v.pace === 72 && v.power === 55 && v.technique === 80 && v.vision === 62 && v.freeKick === 49 && v.aerial === 58,
-  `stat values are the skills, rounded (${JSON.stringify(v)})`);
+check(v.pace === shownSkill(71.6) && v.power === shownSkill(55) && v.freeKick === shownSkill(49) && v.aerial === shownSkill(58) && v.pace > v.power,
+  `stat values are the skills on the overall's scale (${JSON.stringify(v)})`);
 check(cardStatValues({ ...sk, pace: 100 }).pace === 99, "a card never shows 100");
 
 // 3. A new career: the card's overall is the game's own overall, and bronze.
@@ -45,6 +45,7 @@ const fd = cardData(fresh);
 check(fd.overall === displayOverall(fresh.starRating), `card overall = displayOverall (${fd.overall} vs ${displayOverall(fresh.starRating)})`);
 check(fd.tier === "bronze", `a new career is bronze (overall ${fd.overall})`);
 check(fd.position === "ST", "position shown");
+check(Object.values(fd.stats).every(n => Math.abs(n - fd.overall) <= 1), `a new card adds up: every stat sits on its overall (${fd.overall}, ${JSON.stringify(fd.stats)})`);
 
 // The spread the lines were set from: every skill at 50 → silver, 64 → gold, 84 → special.
 const at = (n: number): CareerState => {
@@ -60,7 +61,7 @@ check(cardData(at(80)).tier === "gold", `skills 80 → still gold (overall ${car
 const oldSkills = { pace: 60, power: 70, technique: 50, vision: 55, freeKick: 45 } as unknown as Skills;
 const old = { ...fresh, skills: oldSkills } as CareerState;
 const od = cardData(old);
-check(od.stats.aerial === aerialOf(oldSkills), `old save Aerial = aerialOf (${od.stats.aerial} vs ${aerialOf(oldSkills)})`);
+check(od.stats.aerial === shownSkill(aerialOf(oldSkills)), `old save Aerial = aerialOf (${od.stats.aerial} vs ${aerialOf(oldSkills)})`);
 check(Number.isFinite(od.overall) && od.overall > 0, "old save still has an overall");
 const broken = cardData({ ...fresh, skills: undefined as unknown as Skills, starRating: undefined as unknown as number });
 check(Object.values(broken.stats).every(n => Number.isFinite(n)) && Number.isFinite(broken.overall), "a save missing skills or rating still draws");

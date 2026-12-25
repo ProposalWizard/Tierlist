@@ -26,6 +26,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import type { CareerState } from "@/lib/star/types";
 import { careerOverview } from "@/lib/star/careerOverview";
+import { rivalGoalsNow, rivalSurname } from "@/lib/star/goldenRival";
 import { RECORDS } from "@/lib/star/records";
 import { hallChases, amount, surnameOf, type HallRecord } from "@/lib/star/hallRecords";
 import { CLUB_SHORT_NAMES } from "@/lib/star/clubs";
@@ -94,6 +95,7 @@ function StatsTabsNew({ career, onRenew, hallRecords, startView, achievementsTop
         <SegTabs tight itemAttr="data-stats-chip" value={shown} onChange={setView} tabs={views.map((v) => [v.id, v.label] as const)} />
       </div>
       <RiseIn key={shown} className="mt-2">
+        {shown === "stats" && <RivalPanel career={career} glow={glow} />}
         {shown === "stats" && <StatsTab career={career} glow={glow} />}
         {shown === "records" && <Records career={career} glow={glow} hallRecords={hallRecords} />}
         {shown === "achievements" && <AchievementList career={career} top={achievementsTop} />}
@@ -101,6 +103,35 @@ function StatsTabsNew({ career, onRenew, hallRecords, startView, achievementsTop
         {shown === "goals" && goalsOn && <CareerGoalsGallery career={career} />}
       </RiseIn>
     </div>
+  );
+}
+
+/**
+ * YOU AGAINST YOUR RIVAL for the Golden Ball (lib/star/goldenRival.ts): goals
+ * this season and Golden Balls. Only once there is one.
+ */
+function RivalPanel({ career, glow }: { career: CareerState; glow: string }) {
+  const r = career.goldenRival;
+  if (!r) return null;
+  const his = rivalGoalsNow(career), yours = career.seasonStats.goals;
+  const ahead = (a: number, b: number) => (a > b ? "text-amber-300" : "text-white");
+  const rows: [string, number, number][] = [["Goals this season", yours, his], ["Golden Balls", career.ballonDorWins ?? 0, r.balls]];
+  return (
+    <ClubCard glow={glow} className="mb-2 px-3 py-2.5" data-rival-panel>
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-[15px] font-black text-white">You</span>
+        <span className="text-[12px] font-black text-amber-300">Your rival</span>
+        <span className="min-w-0 truncate text-[15px] font-black text-white">{rivalSurname(r)}</span>
+      </div>
+      {rows.map(([label, a, b]) => (
+        <div key={label} className="mt-1 grid grid-cols-[48px_1fr_48px] items-center">
+          <span className={`sk-num text-[24px] leading-none tabular-nums ${ahead(a, b)}`}>{a}</span>
+          <span className="text-center text-[12.5px] font-bold text-white/85">{label}</span>
+          <span className={`sk-num text-right text-[24px] leading-none tabular-nums ${ahead(b, a)}`}>{b}</span>
+        </div>
+      ))}
+      <div className="mt-1.5 text-right text-[12px] font-bold text-white/70">Plays for {short(r.club)}</div>
+    </ClubCard>
   );
 }
 

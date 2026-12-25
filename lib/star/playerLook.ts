@@ -56,6 +56,8 @@ export interface PlayerLook {
   hairCut: HairCut;
   /** How much darker than his hair the brows are (people3d.ts PersonLook.browDark). */
   browDark: number;
+  /** What he wears on his chin (likeness.ts). */
+  beard?: "none" | "stubble" | "beard";
 }
 
 /** A squad position ("LW", "RB", "GK" …) as one of the eight roles. */
@@ -106,7 +108,7 @@ export function playerLookFor(p: PlayerLookInput): PlayerLook {
   const lk = p.likeness ?? seededLikeness(p.id, { skinTone: p.skin, flair });
   const l = likenessLook(lk, p.id, { meshes: false, shapes: false });
   const skin = p.skin ?? l.skin;
-  const { head, hair, hairCut, browDark } = l;
+  const { head, hair, hairCut, browDark, beard } = l;
   const boots = BOOTS[hashId(`${p.id}#boots`) % BOOTS.length];
-  return { head, body, height, skin, hair, boots, flair, hairCut, browDark };
+  return { head, body, height, skin, hair, boots, flair, hairCut, browDark, beard };
 }
