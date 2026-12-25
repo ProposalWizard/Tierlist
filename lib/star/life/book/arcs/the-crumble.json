@@ -2,7 +2,7 @@
  "id": "arc-the-crumble",
  "title": "The last bowl of crumble",
  "owner": "canteen",
- "summary": "The woman who runs the canteen keeps the last bowl of Friday's crumble for whoever scored on Saturday. Weeks later it's your turn at the hatch, one way or the other. A season on the new nutritionist takes it off the menu, and after that it's her last Friday.",
+ "summary": "There's one bowl of crumble left in the canteen. It's got a plate over it, and the plate says NOT YOU. It's for whoever scores.",
  "size": "small",
  "about": {
   "who": [
@@ -33,7 +33,7 @@
    ],
    "waitSeasons": 2,
    "else": {
-    "text": "{canteen.short} finished on a Friday you were away. You signed the card on the Monday.",
+    "text": "{canteen.short} finished on a Friday you were away. There's a card going round, and it's nearly full.",
     "npc": [
      {
       "slot": "canteen",
@@ -72,30 +72,30 @@
  "ends": [
   {
    "id": "crumble-saved",
-   "title": "Crumble on Fridays",
-   "text": "You stuck up for the crumble, and it's still on the menu on Fridays."
+   "title": "Fridays",
+   "text": "{if arc.ended=='van'}The van still comes on a Friday. Two o'clock, round the back. The new woman's in the queue.{/if}{if !arc.ended=='van'}It's still on, every Friday. The new woman puts sultanas in it. Nobody's told {canteen.short}.{/if}"
   },
   {
    "id": "crumble-gone",
-   "title": "No more crumble",
-   "text": "The crumble went. She still saves you a biscuit, but it isn't the same."
+   "title": "The hatch",
+   "text": "{if arc.ended=='crumble-gone'}It's seeds on Fridays. The plate's still on the side, upside down. There's nothing under it.{/if}{if !arc.ended=='crumble-gone'}You signed her card. You had to do it up the side, next to the boiler man.{/if}"
   },
   {
    "id": "her-recipe",
-   "title": "For scorers only",
-   "text": "When she retired, the woman from the canteen gave you her crumble recipe on a card in biro. At the bottom it says \"for scorers only\"."
+   "title": "One thing left off",
+   "text": "You've made it four times. It's close. There's one thing she's left off, and she won't tell you over the phone."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "cru-1-bowl",
-   "title": "The last bowl",
+   "title": "Not you",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-cru-1-bowl",
-    "title": "The last bowl",
+    "title": "Not you",
     "category": "staff",
     "place": "compound:canteen",
     "size": "small",
@@ -112,7 +112,7 @@
      ]
     },
     "setup": [
-     "{canteen.name} is wiping down the hatch. There's one bowl of apple crumble on the side with a tea towel over it."
+     "There's one bowl of crumble left on the side. Somebody's put a plate over it, and written NOT YOU on the plate."
     ],
     "talk": {
      "start": "c1",
@@ -120,71 +120,51 @@
       "c1": {
        "who": "canteen",
        "say": [
-        "\"That one's not for you. It's for whoever scores on Saturday. It's been under that towel five weeks, so you lot had better get on with it.\""
+        "\"You're having the fish, love.\" {canteen.short}'s seen you looking. \"That's for whoever scores.\""
        ],
        "replies": [
         {
-         "id": "me",
-         "label": "\"Keep it warm. It's mine.\"",
+         "id": "nobody",
+         "label": "\"What if nobody scores?\"",
          "tone": "confident",
-         "goto": "c2"
+         "goto": "c2",
+         "told": "nil-nils"
         },
         {
-         "id": "custard",
-         "label": "\"Does it come with custard?\"",
-         "tone": "calm",
-         "goto": "c-custard",
-         "mood": 1
+         "id": "mine",
+         "label": "\"Put my name on it.\"",
+         "tone": "brave",
+         "end": "deal"
         },
         {
-         "id": "diet",
-         "label": "\"I'm off sugar this season.\"",
+         "id": "pass",
+         "label": "\"What about whoever passes it to him?\"",
+         "tone": "humble",
+         "end": "halves"
+        },
+        {
+         "id": "sugar",
+         "label": "\"I'm off sugar.\"",
          "tone": "cold",
          "end": "no-sugar"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "end": "nodded"
         }
        ]
       },
       "c2": {
        "who": "canteen",
        "say": [
-        "\"Big talk. If you score, I'll put your name on the board above the hatch. If you don't, you're on the washing up.\""
+        "\"Oh, then my husband has it,\" she says. \"He prays for nil-nils.\""
        ],
        "replies": [
         {
-         "id": "deal",
-         "label": "\"Deal.\"",
-         "tone": "brave",
-         "end": "deal"
-        },
-        {
-         "id": "halves",
-         "label": "\"Can I have half if I set one up?\"",
-         "tone": "humble",
-         "end": "halves"
-        }
-       ]
-      },
-      "c-custard": {
-       "who": "canteen",
-       "say": [
-        "\"Custard is for scorers as well. Everybody thinks they're funny.\""
-       ],
-       "replies": [
-        {
-         "id": "deal",
-         "label": "\"Then I'll score.\"",
+         "id": "mine",
+         "label": "\"Tell him he's out of luck.\"",
          "tone": "confident",
          "end": "deal"
         },
         {
-         "id": "fair",
-         "label": "\"Fair enough.\"",
+         "id": "fish",
+         "label": "\"Go on, then. Fish.\"",
          "tone": "calm",
          "end": "nodded"
         }
@@ -194,7 +174,7 @@
      "ends": {
       "deal": [
        {
-        "text": "She writes \"{you.short}?\" on a bit of tape and sticks it to the tea towel.",
+        "text": "She rubs out NOT YOU. She writes {you.short}, and then she puts a question mark.",
         "npc": [
          {
           "slot": "canteen",
@@ -218,11 +198,11 @@
       ],
       "halves": [
        {
-        "text": "\"Assists get the skin off the custard. That's the rule now.\"",
+        "text": "\"He can lick the spoon,\" she says. You get one more chip than the lad behind you.",
         "npc": [
          {
           "slot": "canteen",
-          "bond": 8,
+          "bond": 5,
           "respect": 2
          }
         ],
@@ -235,14 +215,14 @@
         ],
         "arc": {
          "set": {
-          "path": "warm"
+          "path": "spoon"
          }
         }
        }
       ],
       "no-sugar": [
        {
-        "text": "\"Suit yourself.\" She moves the bowl further down the side, away from you.",
+        "text": "\"You're having peas as well, then,\" she says.",
         "npc": [
          {
           "slot": "canteen",
@@ -265,7 +245,7 @@
       ],
       "nodded": [
        {
-        "text": "She goes back to the hatch. The tea towel stays where it is.",
+        "text": "You have the fish. She stands there till you've started it.",
         "npc": [
          {
           "slot": "canteen",
@@ -290,11 +270,11 @@
      }
     ]
    },
-   "hint": "The canteen saves the crumble for a scorer"
+   "hint": "There's one bowl left on the side"
   },
   {
    "id": "cru-1b-hatch",
-   "title": "The hatch",
+   "title": "Sit",
    "stage": "3d",
    "after": {
     "beat": "cru-1-bowl",
@@ -305,31 +285,106 @@
    },
    "event": {
     "id": "arc-cru-1b-hatch",
-    "title": "The hatch",
+    "title": "Sit",
     "category": "staff",
-    "place": "training:corridor",
+    "place": "compound:canteen",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "canteen",
     "trigger": {
      "when": [
-      "after-match"
+      "arrive:training"
+     ],
+     "requires": [
+      "lastRating<6.5||lastRating>6.5"
      ]
     },
     "setup": [
-     "Saturday night, the players' lounge. {canteen.short} is still there with the bowl under the tea towel, and she's looking at you."
+     "The canteen. You get to the front of the queue."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "hatch",
-      "label": "Go to the hatch.",
-      "tone": "confident",
-      "outcomes": [
+      "slot": "canteen",
+      "pick": "canteen"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "lastGoals>=1",
+      "then": "s1",
+      "else": "n1"
+     },
+     "nodes": {
+      "s1": {
+       "who": "canteen",
+       "say": [
+        "\"Sit,\" says {canteen.short}. The plate's off. The custard's already on it."
+       ],
+       "replies": [
+        {
+         "id": "eat",
+         "label": "Eat it.",
+         "tone": "confident",
+         "end": "ate"
+        },
+        {
+         "id": "two",
+         "label": "\"Have you got two spoons?\"",
+         "tone": "kind",
+         "end": "gave"
+        },
+        {
+         "id": "husband",
+         "label": "\"Give it to your husband.\"",
+         "tone": "kind",
+         "end": "husband",
+         "requires": [
+          "told(nil-nils)"
+         ]
+        }
+       ]
+      },
+      "n1": {
+       "who": "canteen",
+       "say": [
+        "{if arc.path=='warm'}\"Well, your name's come off the plate,\" says {canteen.short}.{/if}",
+        "{if !arc.path=='warm'}\"Somebody's had it,\" says {canteen.short}. \"Not you.\"{/if}",
+        "There are about forty plates in the sink, and one pair of gloves."
+       ],
+       "replies": [
+        {
+         "id": "wash",
+         "label": "\"Give us the gloves, then.\"",
+         "tone": "humble",
+         "end": "washed"
+        },
+        {
+         "id": "week",
+         "label": "\"There's always next week.\"",
+         "tone": "confident",
+         "end": "fish"
+        },
+        {
+         "id": "go",
+         "label": "Take your fish and go.",
+         "silent": true,
+         "end": "fish"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "ate": [
        {
-        "if": "lastGoals>=1",
-        "text": "You scored. She takes the tea towel off like a magician. Your name goes on the board above the hatch in marker, spelt wrong.",
+        "text": "She stands over you till it's gone. Then she gets on a chair and puts a tick next to your name on the board. There are a lot of names on that board. There aren't many ticks.",
         "effects": {
          "team": 1
         },
@@ -352,9 +407,62 @@
           "mid": "ate"
          }
         }
-       },
+       }
+      ],
+      "gave": [
        {
-        "text": "You didn't score. \"Washing up,\" she says, and hands you the gloves. It takes an hour. She talks to you the whole time, about her late husband, and the crumble.",
+        "text": "She looks round the whole canteen before she sits down. She has the end with all the custard on it. \"My mum put pears in,\" she says. \"Don't tell anybody that.\"",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "canteen",
+          "tag": "had-two-spoons",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "gave"
+         }
+        }
+       }
+      ],
+      "husband": [
+       {
+        "text": "On Thursday the pie van goes past you on the drive. The man in it beeps, and he doesn't stop till he's out of the gate.",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 8,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "canteen",
+          "tag": "fed-my-husband",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "gave"
+         }
+        }
+       }
+      ],
+      "washed": [
+       {
+        "text": "An hour and ten. You wash, she dries, and she never stops talking. It was her mum's, the crumble. Her mum put pears in. You're not to tell anybody.",
+        "effects": {
+         "energy": -3
+        },
         "npc": [
          {
           "slot": "canteen",
@@ -375,34 +483,67 @@
          }
         }
        }
-      ]
-     },
-     {
-      "id": "give",
-      "label": "\"Give it to whoever scored.\"",
-      "tone": "kind",
-      "outcomes": [
+      ],
+      "fish": [
        {
-        "text": "She takes it to the young lad who scored. He eats it in about four seconds. She nods at you like you've passed something.",
-        "effects": {
-         "team": 2
-        },
+        "text": "You have the fish. You have the fish the day after as well.",
         "npc": [
          {
           "slot": "canteen",
-          "bond": 4,
-          "respect": 4
+          "bond": -1
          }
         ],
         "arc": {
          "set": {
-          "mid": "gave"
+          "mid": "fish"
          }
         }
        }
       ]
      }
+    }
+   },
+   "hint": "You get to the front of the queue"
+  },
+  {
+   "id": "cru-2-menu",
+   "title": "Ask me what's for pudding",
+   "stage": "3d",
+   "after": {
+    "beat": "cru-1-bowl",
+    "weeks": [
+     14,
+     28
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-cru-2-menu",
+    "title": "Ask me what's for pudding",
+    "category": "staff",
+    "place": "compound:canteen",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "canteen",
+    "variants": [
+     {
+      "if": "!sameClub",
+      "template": "text-thread",
+      "place": "home:sofa",
+      "setupSwap": "A number you don't know. \"its {canteen.short}\" \"from the canteen\" \"theyve taken my crumble off\""
+     }
     ],
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "There's a chart on the hatch. Everything's got a colour. The fish is green. There's a gap where the crumble was, and you can still see the glue."
+    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -413,60 +554,71 @@
       "slot": "manager",
       "pick": "manager"
      }
-    ]
-   },
-   "hint": "The crumble is waiting"
-  },
-  {
-   "id": "cru-2-menu",
-   "title": "Off the menu",
-   "stage": "3d",
-   "after": {
-    "beat": "cru-1-bowl",
-    "seasons": [
-     1,
-     2
-    ]
-   },
-   "n": 2,
-   "event": {
-    "id": "arc-cru-2-menu",
-    "title": "Off the menu",
-    "category": "staff",
-    "place": "compound:canteen",
-    "size": "small",
-    "rarity": "callback",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "canteen",
-    "variants": [
-     {
-      "if": "!sameClub",
-      "template": "text-thread",
-      "place": "home",
-      "setupSwap": "A text from a number you don't know. \"It's {canteen.short} from the canteen. They've banned the crumble. Thought you should know.\""
-     }
     ],
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "The new nutritionist has put a laminated card on the hatch. No crumble, no custard, and a picture of a bowl of seeds.",
-     "{canteen.short} is standing behind it with her arms folded."
-    ],
-    "choices": [
-     {
-      "id": "speak",
-      "label": "Go and see the gaffer about it.",
-      "tone": "brave",
-      "outcomes": [
+    "talk": {
+     "start": "c1",
+     "nodes": {
+      "c1": {
+       "who": "canteen",
+       "say": [
+        "{if sameClub}\"Go on,\" says {canteen.short}. She's got her arms folded. \"Ask me what's for pudding.\"{/if}{if !sameClub}\"ask me whats for pudding now\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "ask",
+         "label": "\"What's for pudding?\"",
+         "tone": "calm",
+         "goto": "c2"
+        },
+        {
+         "id": "who",
+         "label": "\"Who's done this?\"",
+         "tone": "fiery",
+         "end": "saved"
+        },
+        {
+         "id": "good",
+         "label": "\"Seeds are good for you.\"",
+         "tone": "cold",
+         "end": "seeds"
+        }
+       ]
+      },
+      "c2": {
+       "who": "canteen",
+       "say": [
+        "{if sameClub}\"Seeds,\" she says.{/if}{if !sameClub}\"seeds\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "who",
+         "label": "\"Who's done this?\"",
+         "tone": "fiery",
+         "end": "saved"
+        },
+        {
+         "id": "back",
+         "label": "\"Have you got any out the back?\"",
+         "tone": "reckless",
+         "end": "van"
+        },
+        {
+         "id": "good",
+         "label": "\"Go on, then. Seeds.\"",
+         "tone": "humble",
+         "end": "seeds"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "saved": [
        {
         "if": "sameClub",
-        "text": "{manager.short} listens with a straight face for about a minute. Crumble is back on Fridays, for scorers only, which was always the rule.",
+        "text": "\"I don't get involved in puddings,\" says the gaffer. On Friday the chart's gone. He's second in the queue.",
         "effects": {
-         "team": 2
+         "team": 2,
+         "boss": -1
         },
         "npc": [
          {
@@ -487,15 +639,9 @@
          }
         ],
         "arc": {
-         "end": "crumble-saved",
          "set": {
           "ended": "crumble-saved"
-         },
-         "next": "cru-3-lastfriday",
-         "afterWeeks": [
-          40,
-          60
-         ]
+         }
         },
         "book": {
          "tag": "friday-crumble",
@@ -503,7 +649,7 @@
         }
        },
        {
-        "text": "You ring your old gaffer, which is a strange call to make. Crumble's back by the end of the month.",
+        "text": "You ring your old gaffer. \"About a what?\" he says. It's back on by the Friday.",
         "npc": [
          {
           "slot": "canteen",
@@ -519,30 +665,76 @@
          }
         ],
         "arc": {
-         "end": "crumble-saved",
          "set": {
           "ended": "crumble-saved"
-         },
-         "next": "cru-3-lastfriday",
-         "afterWeeks": [
-          40,
-          60
-         ]
+         }
         },
         "book": {
          "tag": "friday-crumble",
          "strength": 2
         }
        }
-      ]
-     },
-     {
-      "id": "seeds",
-      "label": "Try the seeds.",
-      "tone": "humble",
-      "outcomes": [
+      ],
+      "van": [
        {
-        "text": "{if arc.path=='warm'}\"After all that,\" she says, and takes your bowl a bit harder than she needs to.{/if}{if !arc.path=='warm'}She shrugs and serves you seeds.{/if}",
+        "if": "sameClub",
+        "text": "She looks both ways. \"Car park. Two o'clock.\" It's the back of her husband's pie van. There are eleven foil trays, and a queue. The goalkeeper's at the front of it.",
+        "effects": {
+         "matchFitness": -3,
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "canteen",
+          "tag": "bought-it-off-the-van",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "ended": "van"
+         }
+        }
+       },
+       {
+        "text": "\"two oclock\" \"services off the bypass\" \"bring your own spoon\" It's the back of her husband's pie van. There's a queue.",
+        "effects": {
+         "matchFitness": -3
+        },
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "canteen",
+          "tag": "bought-it-off-the-van",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "ended": "van"
+         }
+        }
+       }
+      ],
+      "seeds": [
+       {
+        "text": "You have the seeds. \"Nice, are they?\" says {canteen.short}. She asks you again on the Wednesday.",
+        "effects": {
+         "matchFitness": 2
+        },
         "npc": [
          {
           "slot": "canteen",
@@ -558,20 +750,49 @@
          }
         ],
         "arc": {
-         "end": "crumble-gone",
          "set": {
           "ended": "crumble-gone"
-         },
-         "next": "cru-3-lastfriday",
-         "afterWeeks": [
-          40,
-          60
-         ]
+         }
         }
        }
       ]
      }
+    }
+   },
+   "hint": "There's a chart on the hatch"
+  },
+  {
+   "id": "cru-3-lastfriday",
+   "title": "It's lemon",
+   "stage": "3d",
+   "after": {
+    "beat": "cru-2-menu",
+    "weeks": [
+     36,
+     56
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-cru-3-lastfriday",
+    "title": "It's lemon",
+    "category": "staff",
+    "place": "compound:canteen",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "canteen",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "It's {canteen.name}'s last Friday. Thirty-one years. The club's got her a cake, from the garage.",
+     "{if arc.ended=='crumble-gone'}She's done a crumble as well. She's stood it on top of the chart.{/if}{if !arc.ended=='crumble-gone'}She's done her own crumble, same as every Friday.{/if}"
     ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -582,58 +803,70 @@
       "slot": "manager",
       "pick": "manager"
      }
-    ]
-   },
-   "hint": "Something's happened to the crumble"
-  },
-  {
-   "id": "cru-3-lastfriday",
-   "title": "Her last Friday",
-   "stage": "3d",
-   "after": {
-    "beat": "cru-2-menu",
-    "seasons": [
-     1,
-     1
-    ]
-   },
-   "n": 3,
-   "event": {
-    "id": "arc-cru-3-lastfriday",
-    "title": "Her last Friday",
-    "category": "staff",
-    "place": "training:corridor",
-    "size": "small",
-    "rarity": "callback",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "canteen",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "It's {canteen.name}'s last Friday. Thirty-one years at the hatch. There's a cake from the club, and a crumble she's made herself, in the big tin.",
-     "{if arc.ended=='crumble-gone'}The nutritionist has let it through, just for today.{/if}"
     ],
-    "choices": [
-     {
-      "id": "speech",
-      "label": "Say a few words at the hatch.",
-      "tone": "kind",
-      "outcomes": [
+    "talk": {
+     "start": "c1",
+     "nodes": {
+      "c1": {
+       "who": "canteen",
+       "say": [
+        "\"They got me a cake,\" she says. She's looking at it. \"It's lemon.\""
+       ],
+       "replies": [
+        {
+         "id": "next",
+         "label": "\"Who's doing the crumble, then?\"",
+         "tone": "kind",
+         "goto": "c2"
+        },
+        {
+         "id": "speech",
+         "label": "\"Speech!\"",
+         "tone": "confident",
+         "end": "speech"
+        },
+        {
+         "id": "eat",
+         "label": "Eat your dinner.",
+         "silent": true,
+         "end": "quiet"
+        }
+       ]
+      },
+      "c2": {
+       "who": "canteen",
+       "say": [
+        "\"Well,\" she says. She folds her apron up. Then she folds it up again, smaller."
+       ],
+       "replies": [
+        {
+         "id": "how",
+         "label": "\"Go on. What's in it?\"",
+         "tone": "honest",
+         "end": "recipe"
+        },
+        {
+         "id": "fine",
+         "label": "\"The new woman'll be all right.\"",
+         "tone": "calm",
+         "end": "new"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "recipe": [
        {
-        "if": "arc.mid=='washed' || arc.mid=='gave'",
-        "text": "You say she knew everyone's name, and who scored. She gives you a card from her apron pocket: the crumble recipe, in biro. At the bottom it says \"for scorers only\".",
+        "if": "!arc.ended=='crumble-gone' || arc.mid=='washed' || arc.mid=='gave'",
+        "text": "She's got an envelope in her apron. It's got your name on it, and it's been folded a lot. \"There's one thing I've left off,\" she says.",
         "effects": {
-         "team": 2
+         "team": 1
         },
         "npc": [
          {
           "slot": "canteen",
-          "bond": 6,
-          "respect": 2
+          "bond": 8,
+          "respect": 4
          }
         ],
         "remember": [
@@ -649,106 +882,52 @@
         "cutscene": "cs-canteen"
        },
        {
-        "if": "arc.ended=='crumble-saved'",
-        "text": "The whole squad bangs the tables. She cries into a tea towel and tells you all to get out of her kitchen.",
-        "effects": {
-         "team": 2
-        },
+        "text": "\"Seeds,\" she says.",
         "npc": [
          {
           "slot": "canteen",
-          "bond": 10,
-          "respect": 6
-         },
-         {
-          "slot": "manager",
-          "respect": -1
+          "bond": -2
          }
         ],
         "remember": [
          {
           "slot": "canteen",
-          "tag": "saved-the-crumble",
-          "strength": 3
+          "tag": "went-with-the-seeds",
+          "strength": 2
          }
         ],
         "arc": {
-         "end": "crumble-saved"
+         "end": "crumble-gone"
         },
         "cutscene": "cs-canteen",
-        "book": {
-         "tag": "friday-crumble",
-         "strength": 2
-        }
-       },
-       {
-        "text": "You say she was the best thing about the place. She says, \"Then where were you when they took my crumble?\" Everybody laughs. She half means it.",
-        "npc": [
-         {
-          "slot": "canteen",
-          "bond": -3,
-          "respect": -2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "canteen",
-          "tag": "went-with-the-seeds",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "crumble-gone"
-        },
-        "cutscene": "cs-canteen"
+        "snub": "canteen"
        }
-      ]
-     },
-     {
-      "id": "quiet",
-      "label": "Eat it in silence, like always.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "speech": [
        {
-        "if": "arc.ended=='crumble-saved'",
-        "text": "It's the best one she's ever made. The new woman at the hatch has been told it stays on Fridays.",
+        "if": "!arc.ended=='crumble-gone'",
+        "text": "\"Eat your dinner,\" she says. That's the speech. Then she has to go and stand in the freezer for a bit.",
         "effects": {
          "team": 2
         },
         "npc": [
          {
           "slot": "canteen",
-          "bond": 10,
-          "respect": 6
-         },
-         {
-          "slot": "manager",
-          "respect": -1
-         }
-        ],
-        "remember": [
-         {
-          "slot": "canteen",
-          "tag": "saved-the-crumble",
-          "strength": 3
+          "bond": 6,
+          "respect": 2
          }
         ],
         "arc": {
          "end": "crumble-saved"
         },
-        "cutscene": "cs-handshake",
-        "book": {
-         "tag": "friday-crumble",
-         "strength": 2
-        }
+        "cutscene": "cs-canteen"
        },
        {
-        "text": "It's the last crumble anyone makes at the club.",
+        "text": "\"Eat your dinner,\" she says. \"It's seeds next week.\"",
         "npc": [
          {
           "slot": "canteen",
-          "bond": -4,
-          "respect": -2
+          "bond": -2
          }
         ],
         "remember": [
@@ -761,24 +940,95 @@
         "arc": {
          "end": "crumble-gone"
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-canteen",
+        "snub": "canteen"
+       }
+      ],
+      "new": [
+       {
+        "if": "!arc.ended=='crumble-gone'",
+        "text": "\"She puts sultanas in,\" says {canteen.short}.",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 2
+         }
+        ],
+        "effects": {
+         "team": 1
+        },
+        "arc": {
+         "end": "crumble-saved"
+        },
+        "cutscene": "cs-canteen"
+       },
+       {
+        "text": "\"She's bringing her own chart,\" says {canteen.short}.",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "canteen",
+          "tag": "went-with-the-seeds",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "crumble-gone"
+        },
+        "cutscene": "cs-canteen",
+        "snub": "canteen"
+       }
+      ],
+      "quiet": [
+       {
+        "if": "!arc.ended=='crumble-gone'",
+        "text": "It's the best one she's done. You can't tell her, your mouth's full. She gives you the corner.",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 5,
+          "respect": 2
+         }
+        ],
+        "effects": {
+         "team": 1
+        },
+        "arc": {
+         "end": "crumble-saved"
+        },
+        "cutscene": "cs-canteen"
+       },
+       {
+        "text": "You go up for seconds. There's nobody at the hatch. There's a pair of gloves on it.",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": -3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "canteen",
+          "tag": "went-with-the-seeds",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "crumble-gone"
+        },
+        "cutscene": "cs-canteen",
+        "snub": "canteen"
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "canteen",
-      "pick": "canteen"
-     },
-     {
-      "slot": "manager",
-      "pick": "manager"
-     }
-    ]
+    }
    },
-   "hint": "Someone at the canteen is retiring"
+   "hint": "There's a cake on the hatch"
   }
  ]
 }
