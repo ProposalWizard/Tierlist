@@ -23,7 +23,11 @@ def secs(d):
     m=re.match(r'\s*(\d+)',d.get('len',''));return int(m.group(1)) if m else 0
 def chip(d):return f'<em class="tg">{e(etag(d))}</em>'
 
-def tile(d):return f'''<article class="vid" data-k="{d["video"]}" data-tag="{e(etag(d))}" data-s="{secs(d)}" data-t="{e(d["title"].lower())}"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span>{chip(d)}</div><div class="pl"><video controls playsinline preload="metadata" poster="{d["thumb"]}"><source src="{d["video"]}" type="video/mp4"></video></div><div class="th"><img src="{d["thumb"]}" alt="Thumbnail" data-zoom><span>Thumbnail<br><small>tap to zoom</small></span><button class="mv">Move to…</button>{dlv(d)}<button class="dl" data-src="{d["thumb"]}" data-name="{e(d["title"])} thumbnail.jpg">Download thumbnail</button></div></article>'''
+def dlt(d):
+    m=MAN.get('thumbnails/board/'+d['thumb'].split('/')[-1])
+    if m:return f'<a class="fq" href="{m["url"]}" target="_blank" rel="noopener">Download thumbnail</a>'
+    return f'<button class="dl" data-src="{d["thumb"]}" data-name="{e(d["title"])} thumbnail.jpg">Download thumbnail</button>'
+def tile(d):return f'''<article class="vid" data-k="{d["video"]}" data-tag="{e(etag(d))}" data-s="{secs(d)}" data-t="{e(d["title"].lower())}"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span>{chip(d)}</div><div class="pl"><video controls playsinline preload="metadata" poster="{d["thumb"]}"><source src="{d["video"]}" type="video/mp4"></video></div><div class="th"><img src="{d["thumb"]}" alt="Thumbnail" data-zoom><span>Thumbnail<br><small>tap to zoom</small></span><button class="mv">Move to…</button>{dlv(d)}{dlt(d)}</div></article>'''
 def ptile(d):
     on=' checked' if d.get('ticked') else ''
     return f'<article class="vid ph{" tk" if d.get("ticked") else ""}" data-k="{d["img"]}"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span></div><div class="pl"><img src="{d["img"]}" alt="Photo" data-zoom></div><div class="th"><label class="tick"><input type="checkbox"{on}><span>Uploaded or scheduled</span></label><button class="dl" data-src="{d["img"]}" data-name="{d["img"].split("/")[-1]}">Download</button></div></article>'
@@ -231,4 +235,15 @@ var lb=document.getElementById('lb');document.querySelectorAll('[data-zoom]').fo
 document.querySelectorAll('.dl').forEach(function(b){{b.onclick=async function(){{try{{var d=await claude.use('downloads');if(!d){{b.textContent='Not available here';return}}var r=await fetch(b.dataset.src);var blob=await r.blob();await d.save({{filename:b.dataset.name,data:blob}});b.textContent='Saved'}}catch(x){{b.textContent='Could not save'}}}}}});
 lb.onclick=function(){{lb.classList.remove('on')}};
 </script></body></html>'''
+# thumbnails come from sheets/ (thumb_sheets.py): poster and small picture are filled in when a card comes near the screen
+TS=json.load(open('thumbs.json'));LAZY='''<style>img[data-th]:not([src]){visibility:hidden}</style><script>{
+const TS=%s,got={};
+const sheet=n=>got[n]=got[n]||fetch('sheets/t'+n+'.jpg',{priority:'high'}).then(r=>r.blob()).then(createImageBitmap).then(async b=>{const c=document.createElement('canvas');c.width=405;c.height=720;const g=c.getContext('2d'),u=[];
+ for(let i=0;i<16;i++){if(Math.floor(i/4)*720>=b.height)break;g.drawImage(b,i%%4*405,Math.floor(i/4)*720,405,720,0,0,405,720);u.push(URL.createObjectURL(await new Promise(r=>c.toBlob(r,'image/jpeg',.9))))}b.close();return u});
+const fill=async(el)=>{const p=el.dataset.th,t=TS[p];try{const u=(await sheet(t[0]))[t[1]];el.tagName=='VIDEO'?el.poster=u:el.src=u}catch(x){delete got[t[0]]}};
+const io=new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){io.unobserve(x.target);x.target.querySelectorAll('[data-th]').forEach(fill)}}),{rootMargin:'700px'});
+document.querySelectorAll('article').forEach(a=>{if(a.querySelector('[data-th]'))io.observe(a)});
+}</script>'''%json.dumps(TS,separators=(',',':'))
+page=re.sub(r'(?<!-)\b(?:poster|src)="(img/[\w.-]+)"',lambda m:f'data-th="{m[1]}"' if m[1] in TS else m[0],page).replace('</body></html>',LAZY+'</body></html>')
+if 'claude:search' not in page:page=page.replace('</title>','</title><meta name="claude:search" content="A video planning board for football short videos. Cards show each finished video with a player, its thumbnail and download links; tabs sort them into ready, waiting, uploaded, photos, ideas and video types. Has search, category filter and sorting. Works like a Kanban content calendar.">',1)
 open('index.html','w').write(page);print(len(conf),len(idea),len(done),len(made),len(upl),len(page))
