@@ -31,9 +31,9 @@ describe("the daily allowance", () => {
   it("what piles up for years is looked up, never read from end to end: with a year of the activity log in here, opening one video read all 70,000 lines of it", () => {
     const w = world(), g = w.as(harry, "group.save", { name: "Main" }), a = w.as(harry, "account.add", { groupId: g.id, platform: "youtube", name: "KnowItBall" }), v = w.as(harry, "video.create", { title: "The slip", kind: "short" }); w.upload(harry, v.id); const p = w.as(harry, "post.log", { accountId: a.id, title: "By hand", videoId: v.id });
     const all = w.db.all, how: string[] = []; w.db.all = (sql, ...x) => { how.push(...all<{ detail: string }>(`EXPLAIN QUERY PLAN ${sql}`, ...x).map((l) => l.detail)); return all(sql, ...x); };
-    w.as(harry, "today", {}); w.as(harry, "video.get", { id: v.id }); w.as(harry, "videos.list", {}); w.as(harry, "library.list", {}); w.as(harry, "swipes.list", {}); w.as(harry, "comments.list", {}); w.as(harry, "asks.list", { open: true }); w.as(harry, "published.get", { id: p.id });
+    w.as(harry, "today", {}); w.as(harry, "video.get", { id: v.id }); w.as(harry, "videos.list", {}); w.as(harry, "library.list", {}); w.as(harry, "swipes.list", {}); w.as(harry, "comments.list", {}); w.as(harry, "asks.list", { open: true }); w.as(harry, "published.get", { id: p.id }); w.as(harry, "events.list", { kinds: ["post_failed"] }); w.as(harry, "link.find", { url: "https://www.tiktok.com/@somebody/video/700010" });
     // Every one of these was put there for a question that is asked all day long. An index nobody uses only costs written rows.
-    for (const name of ["events_kind", "notes_version", "posts_state", "asks_state", "published_account", "comments_at", "swipes_at", "versions_at", "videos_look"]) expect(how.some((x) => x.includes(name)), name).toBe(true);
+    for (const name of ["events_kind", "notes_open", "posts_state", "asks_state", "published_account", "published_link", "comments_at", "swipes_at", "versions_at"]) expect(how.some((x) => x.includes(name)), name).toBe(true);
     expect(how.filter((x) => /^SCAN (events|notes|n|asks|posts|targets|comments|m)$/.test(x))).toEqual([]);
   });
   it("where a video is already is asked of the video: asked of the account, every draft on Today read all it ever posted, once for each of its accounts", () => {

@@ -3,12 +3,13 @@
  * the whole site is switched off in the middle of things. After every step the promises are checked:
  * (a) a video is never twice on one account, unless a person was asked;  (b) nothing goes out without a yes from a person for exactly that;
  * (c) nothing hangs: every post ends where a person sees it, with a plain sentence;  (d) never early, never more than three hours late;
- * (e) every failure makes one message, not none and not twenty.
+ * (e) every failure makes one message, not none and not twenty;  (f) every ready-made card says what one made on the spot says (worker/core/cards.ts).
  */
 import { describe, expect, test } from "vitest";
 import { dice, FINE, HUB, MIN, SEC, seen, Site, SWEEP, world, type Dice, type Fate, type World } from "./posting/site";
 import type * as T from "../shared/types";
 import type { Actor } from "../worker/core/kit";
+import { allCards, facts, show } from "../worker/core/cards";
 import { claude, harry, helper, mikey, trusted } from "./world";
 import { Judge, type Ask, type Seen } from "./posting/judge";
 
@@ -141,6 +142,8 @@ class Life {
     for (const l of j.live) { const t = this.targets(s, `AND t.id='${l.thing.target}'`)[0]; if (!t || l.loose) continue; if (t.state === "cancelled" && !this.told.has(s.id) && !s.rows("SELECT 1 FROM jobs WHERE id='post.tidy:'||?", t.id).length && !s.rows("SELECT 1 FROM events WHERE postId=? AND accountId=? AND kind='post_failed' AND text LIKE '%should not have gone out%look there.'", t.postId, t.accountId).length) bad(`${t.id} is out, but people were told it was cancelled`); if (t.state === "failed" && !/may have gone out|look on/i.test(t.error ?? "")) bad(`${t.id} is out, but people were told "${t.error}"`); }
     // A timer on the platform without a yes: something must be on its way to take it off.
     for (const b of j.boxes.values()) if (b.timer != null && b.timer > now && !j.said(b.thing.post) && b.thing.token.startsWith(`login of ${s.id} `) && !s.rows("SELECT 1 FROM jobs WHERE kind IN ('post.hold','post.tidy','post.step') AND substr(key,1,?)=?", b.thing.target.length, b.thing.target).length) bad(`${b.id} of ${b.thing.target} goes public by itself, nobody wants it, and nothing is taking it off`);
+    const [kept, fresh] = s.engine.within((c) => [new Map(allCards(c).all.map((v) => [v.id, { ...v, said: show(c, v).working }])), facts(c, c.t.videos.where("1=1")).map((v) => ({ ...v, said: show(c, v).working }))] as const); if (kept.size !== fresh.length) bad(`there are ${kept.size} ready-made cards for ${fresh.length} videos`);
+    for (const f of fresh) { const k = kept.get(f.id) as Record<string, unknown> | undefined; for (const x of Object.keys(f)) if (JSON.stringify(k?.[x]) !== JSON.stringify(f[x as keyof typeof f])) bad(`the ready-made card of ${f.id} says ${x} is ${JSON.stringify(k?.[x])}, but it is ${JSON.stringify(f[x as keyof typeof f])}`); }
   }
   /** Two quiet days later nothing may be left hanging, and everything that went wrong says so in a sentence. */
   private end(s: Site) {

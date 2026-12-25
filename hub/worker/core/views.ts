@@ -15,54 +15,17 @@ export function each<R>(c: Ctx, ids: string[], sql: (list: string) => string): R
 }
 export const urlOf = (c: Ctx, f: T.FileRow | null | undefined, download = false): string | null => (f && f.state === "ready" ? c.out.link(f, { download }) : null);
 
-/**
- * What people and chats say they are doing right now ("making the images, posting tonight"), the newest line for each video. A line like that goes stale fast:
- * it ends when a post of the video is made, gets its yes or goes out, when a new version comes in, and after a day in any case.
- */
-export function doingNow(c: Ctx): Map<string, T.Doing> {
-  const m = new Map<string, T.Doing>();
-  for (const e of c.t.events.where("at>? AND kind IN ('working','version_added','post_draft','post_approved','post_out','hand_done') AND videoId IS NOT NULL ORDER BY id", c.now - 86_400_000)) {
-    const text = e.kind === "working" ? e.data?.text : null; if (typeof text === "string" && text) m.set(e.videoId!, { text, by: e.by, via: e.via, label: e.label, at: e.at }); else m.delete(e.videoId!);
-  }
-  return m;
+/** The picture of a version: its own still, or the file itself when that is a picture. */
+export function picOf(v: T.Version | null | undefined, pics: Map<string, T.FileRow>): T.FileRow | null {
+  if (!v) return null; const p = pics.get(v.posterId ?? ""); if (p) return p;
+  const f = pics.get(v.files[0] ?? ""); return f?.kind === "image" ? f : null;
 }
-export function videoCards(c: Ctx, vs: T.Video[]): T.VideoCard[] {
-  if (!vs.length) return [];
-  const ids = vs.map((v) => v.id);
-  const vers = new Map(each<T.Version & { files: unknown }>(c, vs.flatMap((v) => [v.latestVersionId, v.approvedVersionId]).filter((x): x is string => !!x).filter((x, i, a) => a.indexOf(x) === i), (l) => `SELECT * FROM versions WHERE id IN (${l})`).map((r) => [r.id, c.t.versions.read(r as never)]));
-  const count = (sql: (l: string) => string) => new Map(each<{ k: string; n: number }>(c, ids, sql).map((r) => [r.k, r.n]));
-  const nVer = count((l) => `SELECT videoId k, count(*) n FROM versions WHERE videoId IN (${l}) GROUP BY videoId`);
-  const open = count((l) => `SELECT videoId k, count(*) n FROM notes WHERE videoId IN (${l}) AND doneAt IS NULL AND parentId IS NULL GROUP BY videoId`);
-  const script = count((l) => `SELECT videoId k, count(*) n FROM docs WHERE videoId IN (${l}) AND kind='script' AND archivedAt IS NULL AND length(trim(body))>0 GROUP BY videoId`);
-  const ex = count((l) => `SELECT videoId k, count(*) n FROM videoSwipes WHERE videoId IN (${l}) GROUP BY videoId`);
-  // With no picture of its own, a video that is out shows the one its newest post has: the day in front puts the newest first.
-  const pub = new Map(each<{ k: string; n: number; v: number | null; last: number; pic: string | null }>(c, ids, (l) => `SELECT videoId k, count(*) n, sum(views) v, max(at) last, substr(max(printf('%015d', at) || thumb), 16) pic FROM published WHERE videoId IN (${l}) AND goneAt IS NULL GROUP BY videoId`).map((r) => [r.k, r]));
-  const posts = new Map<string, { id: string; state: T.Post["state"]; at: number | null }>();
-  for (const p of each<{ id: string; videoId: string; state: T.Post["state"]; at: number | null }>(c, ids, (l) => `SELECT id, videoId, state, at FROM posts WHERE videoId IN (${l}) AND state<>'cancelled' ORDER BY coalesce(at, 0)`)) {
-    const was = posts.get(p.videoId), live = (s: string) => s === "draft" || s === "approved" || s === "sending" || s === "failed" || s === "part";
-    if (!was || !live(was.state) || (live(p.state) && (p.at ?? 0) < (was.at ?? Infinity))) posts.set(p.videoId, p);
-  }
-  const doing = doingNow(c), pics = c.t.files.many([...vs.map((v) => v.coverId), ...[...vers.values()].flatMap((v) => [v.posterId, v.files[0]])]);
-  return vs.map((v) => {
-    const l = v.latestVersionId ? vers.get(v.latestVersionId) : null, a = v.approvedVersionId ? vers.get(v.approvedVersionId) : null, p = posts.get(v.id), out = pub.get(v.id);
-    return {
-      ...v, poster: urlOf(c, pics.get(v.coverId ?? "")) ?? posterOf(c, l ?? null, pics) ?? out?.pic ?? null,
-      latest: l ? { id: l.id, n: l.n, at: l.at, by: l.by, approved: !!l.approvedAt, seconds: l.seconds } : null, approved: a ? { id: a.id, n: a.n } : null,
-      versions: nVer.get(v.id) ?? 0, openNotes: open.get(v.id) ?? 0, hasScript: (script.get(v.id) ?? 0) > 0, examples: ex.get(v.id) ?? 0,
-      nextPostAt: p?.at ?? null, postState: p?.state ?? null, postId: p?.id ?? null, views: out?.v ?? null, out: out?.n ?? 0, outAt: out?.last ?? null, working: doing.get(v.id) ?? null,
-    };
-  });
-}
-export function posterOf(c: Ctx, v: T.Version | null | undefined, pics: Map<string, T.FileRow>): string | null {
-  if (!v) return null;
-  const p = pics.get(v.posterId ?? ""); if (p) return urlOf(c, p);
-  const f = pics.get(v.files[0] ?? ""); return f?.kind === "image" ? urlOf(c, f) : null;
-}
+export const posterOf = (c: Ctx, v: T.Version | null | undefined, pics: Map<string, T.FileRow>): string | null => urlOf(c, picOf(v, pics));
 
-export function versionViews(c: Ctx, versions: T.Version[]): T.VersionView[] {
-  const files = c.t.files.many(versions.flatMap((v) => [v.posterId, v.sheetId, ...v.files])), videos = c.t.videos.many(versions.map((v) => v.videoId));
+export function versionViews(c: Ctx, versions: T.Version[], videos: ReadonlyMap<string, Pick<T.Video, "code" | "title">> = c.t.videos.many(versions.map((v) => v.videoId))): T.VersionView[] {
+  const files = c.t.files.many(versions.flatMap((v) => [v.posterId, v.sheetId, ...v.files]));
   const as = (v: T.Version, f: T.FileRow) => { const x = videos.get(v.videoId); return x ? fileName(x, v.n, extOf(f.name, f.type), v.files.length > 1 ? v.files.indexOf(f.id) + 1 : undefined) : undefined; };
-  const open = new Map(each<{ k: string; n: number }>(c, versions.map((v) => v.id), (l) => `SELECT versionId k, count(*) n FROM notes WHERE versionId IN (${l}) AND doneAt IS NULL AND parentId IS NULL GROUP BY versionId`).map((r) => [r.k, r.n]));
+  const open = new Map<string, number>(); for (const r of each<{ k: string }>(c, [...new Set(versions.map((v) => v.videoId))], (l) => `SELECT versionId k FROM notes WHERE videoId IN (${l}) AND versionId IS NOT NULL AND doneAt IS NULL AND parentId IS NULL`)) open.set(r.k, (open.get(r.k) ?? 0) + 1);
   return versions.map((v) => ({
     ...v, approved: !!v.approvedAt, openNotes: open.get(v.id) ?? 0, poster: posterOf(c, v, files), sheet: urlOf(c, files.get(v.sheetId ?? "")),
     urls: v.files.map((id) => files.get(id)).filter((f): f is T.FileRow => !!f && f.state === "ready").map((f) => ({ id: f.id, url: c.out.link(f), type: f.type, name: f.name, bytes: f.bytes, download: c.out.link(f, { download: true, as: as(v, f) }) })),
@@ -85,7 +48,8 @@ const waits = (p: Pick<T.Post, "state">) => p.state === "draft" || p.state === "
 export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
   if (!posts.length) return [];
   const ids = posts.map((p) => p.id);
-  const targets = each<T.Target>(c, ids, (l) => `SELECT * FROM targets WHERE postId IN (${l}) ORDER BY rowid`).map((r) => c.t.targets.read(r as never));
+  // In the order they were picked. Put in order here, because the database would count every row once more for it.
+  const targets = each<{ row: number }>(c, ids, (l) => `SELECT rowid row,* FROM targets WHERE postId IN (${l})`).sort((x, y) => x.row - y.row).map(({ row: _, ...r }) => c.t.targets.read(r));
   const videos = c.t.videos.many(posts.map((p) => p.videoId)), used = new Set(posts.map((p) => p.versionId)), versions = c.t.versions.many([...used, ...posts.map((p) => (waits(p) ? videos.get(p.videoId)!.latestVersionId : null))]), accounts = c.t.accounts.many(targets.map((t) => t.accountId));
   const files = c.t.files.many([...[...versions.values()].filter((v) => used.has(v.id)).flatMap((v) => [v.posterId, ...v.files]), ...[...videos.values()].map((v) => v.coverId)]);
   return posts.map((p) => {

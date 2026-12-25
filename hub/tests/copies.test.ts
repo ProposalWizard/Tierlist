@@ -39,7 +39,7 @@ describe("bringing a profile back from its copy", () => {
 });
 
 /** Everything a copy holds, as text. */
-const all = (w: World) => Object.fromEntries(w.db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT IN ('secrets','jobs') ORDER BY name").map(({ name }) => [name, w.db.all(`SELECT * FROM ${name}`).map((r) => JSON.stringify(r)).sort()]));
+const all = (w: World) => Object.fromEntries(w.db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT IN ('secrets','jobs','cards','cardsDue') ORDER BY name").map(({ name }) => [name, w.db.all(`SELECT * FROM ${name}`).map((r) => JSON.stringify(r)).sort()]));
 /** Counts the lines that go through the database door, by what they do. */
 const counted = (w: World) => { const n = { read: 0, most: 0, wrote: 0 }, { all, each, run } = w.db; w.db.all = (q, ...a) => { const r = all(q, ...a); n.read += r.length; n.most = Math.max(n.most, r.length); return r as never; }; w.db.each = (q, f, ...a) => each(q, (r) => { n.read++; f(r as never); }, ...a); w.db.run = (q, ...a) => { if (/^(INSERT|UPDATE|DELETE)/.test(q)) n.wrote++; run(q, ...a); }; return n; };
 
