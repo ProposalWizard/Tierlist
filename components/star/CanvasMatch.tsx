@@ -172,6 +172,7 @@ import { isAirKind, airWaitZ, airZOf, HEADER_Z } from "@/lib/star/airDrawings";
 import { crossDrawT, syntheticCross, headerBeat, headerLiftPx, headerBallLiftK, CROSS_TAIL_S, HEADER_RISE_S, HEAD_AT, BALL_SETTLE_S, type CrossPath } from "@/lib/star/headerBeat";
 import { airTapOn, airTapAim, airTapStrike, AIR_TAP_OPEN_S, AIR_TAP_OPEN_NO_LEAD_S, type AirKind } from "@/lib/star/airTap";
 import { airControlMode, type AirControlMode, type AirStrikeOut } from "@/lib/star/airControl";
+import { AIR } from "@/lib/star/style3d/gameCam";
 import { airBallAt, airCamK, airCloseFrame, airCrossClock, airPathFor, airWideFrame, crosserK, keepIn, mixFrame, nearEdge, LATE_SHIFT_MAX_M } from "@/lib/star/airLive";
 import AirControlLab, { type AirLabFrame } from "@/components/star/AirControlLab";
 import DribbleStick from "./DribbleStick";
@@ -6229,6 +6230,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         orders: captainOrdersFrame(sc),
         runup: phaseRef.current === "runup" && runupRef.current ? { t: runupRef.current.t, runS: runupRef.current.runS } : null,
         goldTrail: goldNow && (goldNow.streak.length || goldNow.sparks.length) ? goldTrailPoints(goldNow) : null,
+        air: airFrameOf(sc),
         leadIn: leadRef.current ? {
           lock: leadRef.current.cam.lockAt(leadRef.current.t, baseViewportRef.current),
           ball: { ...leadRef.current.ball }, keeper: leadRef.current.endKeeper, at: leadRef.current.endAt,
@@ -6742,6 +6744,14 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     const v = mixFrame(lead ? viewportRef.current : airWideFrame(C.from, spot, C.base, hw), airCloseFrame(spot, C.base, hw), airCamK(lab.t, lab.D));
     viewportRef.current = v;
     if (!lead) baseViewportRef.current = v;
+  };
+  /** The cross to you, for a 3D camera (engineFrame.ts `air`): read only. */
+  const airFrameOf = (sc: Scenario) => {
+    const lab = phaseRef.current === "aim" && !ballRef.current ? airLabNow(sc) : null, lead = leadRef.current, L = airLabRef.current;
+    if (!lab || (!lead && L?.sc !== sc)) return null;
+    const at = (t: number) => (lead ? lead.lead.ballAt(lead.lead.durS - lab.D + t) : L!.path.at(t));
+    const spot = lead ? lead.ball : sc.ball, a = at(0), late = at(Math.max(0, lab.D - AIR.lateS));
+    return { t: lab.t, D: lab.D, spot: { x: spot.x, y: spot.y }, from: { x: a.x, y: a.y }, late: { x: late.x, y: late.y, z: late.z } };
   };
   /** Where a header's cross is drawn right now while you aim (headerBeat.ts): null for any other chance. */
   const crossBallNow = (sc: Scenario): { x: number; y: number; z: number } | null => {

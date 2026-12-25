@@ -90,12 +90,16 @@ export interface CamChance {
   dragPx?: number;
   /** What is round the pitch. Default: the stadium. */
   ground?: CamGround;
+  /** A header or volley: the last of the cross, z up (AIR.lateS before you hit it, and the hit itself). You must see the ball coming down. */
+  cross?: BcPoint[];
 }
 
 export const GAME_CAM = {
   /** Degrees down: never flatter, never steeper than this in open play. */
   elev: [22, 32] as [number, number],
   prefElev: 26,
+  /** A header or volley right in front of goal (nearer than 13 m, all of it by 8 m): up to this steep, so an upright phone has grass behind the goal line and not a wall of crowd. */
+  airElev: 38,
   /** The lens, degrees top to bottom. */
   fov: [36, 58] as [number, number],
   prefFov: 46,
@@ -122,6 +126,7 @@ export const GAME_CAM = {
 const SHOT_KINDS = ["one_on_one", "tight_angle", "long_range", "free_kick", "penalty", "header", "volley"];
 /** Kinds where the ball goes across into the box: the camera looks at the men in the box, not down the pitch. */
 const BOX_KINDS = ["corner", "byline_cross", "cutback"];
+const isAir = (kind: string): boolean => kind === "header" || kind === "volley";
 export const isShotKind = (kind: string): boolean => SHOT_KINDS.includes(kind);
 
 /**
@@ -186,6 +191,7 @@ export function passMen(ch: Pick<CamChance, "kind" | "ball" | "men">): { sid: st
     if (!box && behind > 2) w *= 0.25; // a man behind you: the edge arrow is enough
     if (d > 34) w *= 0.4;
     if (shoot) w *= 0.5;
+    if (isAir(ch.kind)) w *= 0.02; // a header or volley only goes at the goal (AirControlLab)
     out.push({ sid: m.sid, x: m.x, y: m.y, w });
   }
   return out.sort((a, b) => b.w - a.w || Math.hypot(a.x - ch.ball.x, a.y - ch.ball.y) - Math.hypot(b.x - ch.ball.x, b.y - ch.ball.y));
@@ -285,7 +291,7 @@ function cost(s: CamSpec, ch: CamChance, yaw0: number, mates: ReturnType<typeof 
   // the shape of the shot itself: an ordinary angle and lens, turned little, the ball near the middle
   const want = shoot ? P.shotShare : P.passShare;
   k += (Math.log(s.share / want) / 0.3) ** 2 * 0.9 + band(s.share, P.you[0], P.you[1], 0.01) * 0.5;
-  k += ((s.elevDeg - P.prefElev) / 5) ** 2 * 0.25 + ((s.fov - P.prefFov) / 9) ** 2 * 0.25;
+  k += ((s.elevDeg - P.prefElev - (elevMax(ch, P) - P.elev[1])) / 5) ** 2 * 0.25 + ((s.fov - P.prefFov) / 9) ** 2 * 0.25;
   k += ((s.yaw - yaw0) / (20 * RAD)) ** 2 * 0.45 + (s.nx / 0.35) ** 2 * 0.2 + ((s.fr - 0.68) / 0.03) ** 2 * 0.1;
   // you: all of you on the screen, the ball clear of you
   const y = manOnGlass(c, W, H, you);
@@ -316,9 +322,15 @@ function cost(s: CamSpec, ch: CamChance, yaw0: number, mates: ReturnType<typeof 
     // a wide screen has room for everybody without turning: a shot looks at the goal, not past it
     if (shoot) k += near * wideOf(W, H) * band(Math.abs(hi + lo) / 2, 0, 0.22, 0.12) * 0.8;
   }
+  // the ball coming down to you, clear of the edges
+  for (const p of ch.cross ?? []) {
+    const q = bcProject(c, W, H, p);
+    if (q.depth < 1) { k += 6; continue; }
+    k += band(Math.abs(q.nx), 0, 0.9, 0.12) * 1.2 + band(q.fr, 0.06, 0.95, 0.04) * 1.2;
+  }
   // no wall of crowd
   const ground = ch.ground ?? STADIUM_GROUND;
-  k += band(standShare(c, W, H, ground), 0, ground.backMax, 0.035) * 1.6;
+  k += band(standShare(c, W, H, ground), 0, ground.backMax, 0.035) * (isAir(ch.kind) ? 3.2 : 1.6);
   // the men you can pass to
   for (const m of mates) {
     const g = manOnGlass(c, W, H, m);
@@ -346,13 +358,18 @@ function cost(s: CamSpec, ch: CamChance, yaw0: number, mates: ReturnType<typeof 
   return k;
 }
 
+/** The steepest the camera may look down for this chance. */
+export function elevMax(ch: Pick<CamChance, "kind" | "ball">, P = GAME_CAM): number {
+  return P.elev[1] + (isAir(ch.kind) ? (P.airElev - P.elev[1]) * clamp((13 - Math.hypot(ch.ball.x - CX, ch.ball.y)) / 5, 0, 1) : 0);
+}
+
 /** The limits of a spec for a chance (the ball's spot leaves room for a full drag). */
 function limits(ch: CamChance, yaw0: number, P = GAME_CAM): { lo: number[]; hi: number[] } {
   const frMax = Math.min(P.ballFr[1], 1 - dragShare(ch.W, ch.H, ch.dragPx));
   const wide = wideOf(ch.W, ch.H);
   return {
     lo: [yaw0 - P.yawMax * RAD, P.elev[0], P.fov[0] - 8 * wide, 0.07, -P.ballNx, Math.min(P.ballFr[0], frMax)],
-    hi: [yaw0 + P.yawMax * RAD, P.elev[1], P.fov[1], 0.24, P.ballNx, frMax],
+    hi: [yaw0 + P.yawMax * RAD, elevMax(ch, P), P.fov[1], 0.24, P.ballNx, frMax],
   };
 }
 
@@ -509,6 +526,8 @@ export interface DirectorIn {
   goal: "us" | "them" | null;
   /** The first frame of a new chance after a break: the picture cuts to it. */
   cut: boolean;
+  /** A cross to you, from the moment it is struck (t = 0) until it reaches you at the spot (t = D); before it is struck t < 0. `from`: where it is struck. `late`: where it is AIR.lateS before it gets to you. */
+  air?: { t: number; D: number; spot: BcPoint; from: BcPoint; late: BcPoint } | null;
   /** Your dribble run, on or just over (phase "result"): the line to reach (its y), the run's own clock against real time, and your latest skill move's number (0: none yet). `men` "you" is the match's own spot for you. */
   run?: { line: number; rate: number; move: number } | null;
 }
@@ -560,6 +579,26 @@ export const RUN_CAM = {
   inS: 0.46, glideMax: 26, over: { elevDeg: 27, share: 0.115, fr: 0.66 },
   /** The run is over: up and back over this long (s), to see where you have got to. */
   endS: 1.1, end: { elevDeg: 24, share: 0.185, fr: 0.68 },
+};
+
+/**
+ * A CROSS TO YOU (headers and volleys). The picture opens on the man who crosses it, travels in ahead of the ball and
+ * stands still on the chance's own view (you, the goal, room for the ball to come down in) before you hit it. On the
+ * way in it stands further back while the ball is still far from you, so the ball is seen coming.
+ */
+export const AIR = {
+  /** The chance's own view has the ball in it from this long before it reaches you (s). */
+  lateS: 0.24,
+  /** From the crosser to you: done by this share of the cross. */
+  inBy: 0.7,
+  /** The furthest back it stands for the ball: you, share of the height. */
+  minShare: 0.075,
+  /** The crosser stands this far towards his own side of the picture as he strikes it, so it already looks in at the box. */
+  openNx: 0.45,
+  /** How closely the camera keeps to that way in (s). */
+  s: 0.13,
+  /** Out of the build-up's own view it starts this softly (s), for this long (s). */
+  softS: 0.4, softFor: 0.35,
 };
 
 /** `v` as it is inside [a, b]; outside, it bends over and never gets more than `r` past. */
@@ -621,10 +660,10 @@ export class GameDirector {
   reset(): void { this.cur = null; this.aim = null; this.aimKey = ""; this.struck = null; this.shot = false; this.idle = 0; this.settleT = 0; this.mode = ""; this.modeT = 0; this.now = null; this.run = null; this.ran = false; }
 
   /** The camera for this chance: worked out once, held until the ball or the screen is somewhere else. */
-  private solve(i: DirectorIn, ball: BcPoint, men: CamChance["men"], keeper: BcPoint | null): CamSpec {
+  private solve(i: DirectorIn, ball: BcPoint, men: CamChance["men"], keeper: BcPoint | null, cross?: BcPoint[]): CamSpec {
     const key = `${i.kind}|${ball.x.toFixed(1)},${ball.y.toFixed(1)}|${i.W}x${i.H}`;
     if (!this.aim || key !== this.aimKey) {
-      this.aim = solveGameCam({ kind: i.kind, ball: { x: ball.x, y: ball.y }, men, keeper, foot: i.foot, W: i.W, H: i.H, dragPx: i.dragPx, ground: i.ground });
+      this.aim = solveGameCam({ kind: i.kind, ball: { x: ball.x, y: ball.y }, men, keeper, foot: i.foot, W: i.W, H: i.H, dragPx: i.dragPx, ground: i.ground, cross });
       this.aimKey = key;
     }
     return this.aim;
@@ -639,7 +678,13 @@ export class GameDirector {
     const b = i.ball;
     const aiming = i.phase === "aim" || i.phase === "runup" || i.phase === "contact";
     let want: CamSpec | null = null, T = DIRECTOR.glideS, mode = "aim";
-    if (i.lead && b) {
+    if (i.air && b && i.phase === "aim") {
+      mode = "air";
+      want = this.airSpec(i, i.air, b);
+      T = AIR.s + (i.lead ? AIR.softS * (1 - smooth(this.modeT / AIR.softFor)) : 0);
+      if (i.cut && !i.lead) this.cur = null;
+      this.struck = null; this.shot = false; this.flightT = 0; this.settleT = 0; this.ran = false;
+    } else if (i.lead && b) {
       mode = "lead";
       const end = this.solve(i, i.lead.ball, i.lead.men, i.lead.keeper);
       want = mixSpec(this.leadSpec(i, b), end, smooth(i.lead.lock));
@@ -678,13 +723,13 @@ export class GameDirector {
     // the turn, the short way round
     while (w[2] - this.cur[2] > Math.PI) this.cur[2] += 2 * Math.PI;
     while (w[2] - this.cur[2] < -Math.PI) this.cur[2] -= 2 * Math.PI;
-    const holding = aiming && !i.lead && i.finger;
+    const holding = aiming && !i.lead && !i.air && i.finger;
     if (holding) T = DIRECTOR.fingerS;
     else T /= DIRECTOR.startPace + (1 - DIRECTOR.startPace) * smooth(this.modeT / DIRECTOR.startS);
     this.spring(w, T, dt);
     // the slow drift: only while you are to act and nothing is happening; a finger freezes it where it is
-    if (aiming && !i.lead && !i.finger) { this.idle = Math.min(1, this.idle + dt / DIRECTOR.driftInS); this.driftT += dt * this.idle; }
-    else if (!aiming || i.lead) this.idle = Math.max(0, this.idle - dt / 0.4);
+    if (aiming && !i.lead && !i.air && !i.finger) { this.idle = Math.min(1, this.idle + dt / DIRECTOR.driftInS); this.driftT += dt * this.idle; }
+    else if (!aiming || i.lead || i.air) this.idle = Math.max(0, this.idle - dt / 0.4);
     const s = fromV(this.cur), k = smooth(this.idle);
     if (k > 0) {
       s.yaw += DIRECTOR.driftDeg * RAD * k * Math.sin(this.driftT * 0.55);
@@ -774,6 +819,20 @@ export class GameDirector {
   private leadSpec(i: DirectorIn, b: DirectorBall): CamSpec {
     const g = Math.atan2(CX - b.x, Math.max(14, b.y));
     return { x: clamp(b.x, 8, 60), y: Math.max(4, b.y), yaw: g * 0.55, elevDeg: DIRECTOR.leadElev, fov: DIRECTOR.leadFov, share: DIRECTOR.leadShare, nx: 0, fr: 0.62 };
+  }
+  /** A cross to you (AIR): from the crosser to the chance's own view, further back for as long as the ball needs it. */
+  private airSpec(i: DirectorIn, a: NonNullable<DirectorIn["air"]>, b: DirectorBall): CamSpec {
+    const end = this.solve(i, a.spot, i.lead?.men ?? i.men, i.lead?.keeper ?? i.keeper, [a.late, { x: a.spot.x, y: a.spot.y, z: 1.6 }]);
+    const sees = (share: number) => { const q = bcProject(camFromSpec({ ...end, share }, i.W, i.H), i.W, i.H, { x: b.x, y: b.y, z: b.z }); return q.depth > 1 && Math.abs(q.nx) <= 0.9 && q.fr >= 0.04; };
+    let share = end.share;
+    if (a.t < a.D && !sees(share)) {
+      let lo = Math.min(AIR.minShare, end.share), hi = end.share;
+      for (let k = 0; k < 9; k++) { const m = (lo + hi) / 2; if (sees(m)) lo = m; else hi = m; }
+      share = lo;
+    }
+    const open = this.leadSpec(i, { ...b, x: a.from.x, y: a.from.y });
+    open.x = a.from.x; open.y = Math.max(2, a.from.y); open.nx = clamp((a.from.x - a.spot.x) / 12, -1, 1) * AIR.openNx;
+    return mixSpec(open, { ...end, share }, smooth(a.t / (AIR.inBy * a.D)));
   }
   /** A shot: after it, behind and above, stopping short of the goal line, the goal growing across the picture. */
   private shotSpec(i: DirectorIn, b: DirectorBall | null): CamSpec {
