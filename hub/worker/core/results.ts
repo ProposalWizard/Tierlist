@@ -2,6 +2,7 @@
 import { KINDS, PLATFORM } from "../../shared/lists";
 import { idFromLink } from "../../shared/link";
 import { sureVideo } from "../../shared/match";
+import { tidyEnd } from "../../shared/page";
 import { AGES, closeUp, DIMS, LENGTHS, scores, spanOf, type Acc, type Look, type ResultRow, type Step } from "../../shared/results";
 import { read, summary, type Given } from "../../shared/reading";
 import type * as T from "../../shared/types";
@@ -177,9 +178,9 @@ export const resultRules = {
       if (mark ? c.db.all("SELECT 1 FROM meta WHERE key=?", mark).length : c.t.videos.first("kind=? AND num=?", v.kind, v.num!)) continue; const id = newId("v"), when = v.at ?? c.now, num = v.num ?? nextNum(c, v.kind); if (mark) c.db.run("INSERT INTO meta (key,value) VALUES (?,?)", mark, JSON.stringify(id));
       for (const [k, val] of [["hook", v.hook], ["series", v.series]] as const) if (val) c.db.run("INSERT OR IGNORE INTO lists (kind,value,sort) VALUES (?,?,0)", k, val);
       c.t.videos.insert({ id, kind: v.kind, num, code: String(num).padStart(3, "0"), title: v.title, stage: v.stage, who: v.who ? c.person(v.who) : null, hook: v.hook ?? null, series: v.series ?? null, audience: null, note: v.note ?? null, planDate: v.planDate ?? null, planTime: v.planTime ?? null, planAccounts: null, words: null, approvedVersionId: null, latestVersionId: null, coverId: null, swipeId: null, by, via: "system", at: when, changedAt: when, stageAt: when, archivedAt: null });
-      if (v.script?.trim()) c.t.docs.insert({ id: newId("d"), videoId: id, kind: "script", title: "Script", body: v.script, rev: 1, by, via: "system", at: when, changedBy: by, changedVia: "system", changedAt: when, archivedAt: null }); added.videos++;
+      if (v.script?.trim()) c.t.docs.insert({ id: newId("d"), videoId: id, kind: "script", title: "Script", body: tidyEnd(v.script), rev: 1, by, via: "system", at: when, changedBy: by, changedVia: "system", changedAt: when, archivedAt: null }); added.videos++;
     }
-    for (const p of a.pages) { if (c.t.docs.first("videoId IS NULL AND title=?", p.title)) continue; c.t.docs.insert({ id: newId("d"), videoId: null, kind: "page", title: p.title, body: p.body, rev: 1, by, via: "system", at: c.now, changedBy: by, changedVia: "system", changedAt: c.now, archivedAt: null }); added.pages++; }
+    for (const p of a.pages) { if (c.t.docs.first("videoId IS NULL AND title=?", p.title)) continue; c.t.docs.insert({ id: newId("d"), videoId: null, kind: "page", title: p.title, body: tidyEnd(p.body), rev: 1, by, via: "system", at: c.now, changedBy: by, changedVia: "system", changedAt: c.now, archivedAt: null }); added.pages++; }
     for (const s of a.swipes) {
       if (knownSwipe(c, s.url)) continue; const id = newId("w"), u = new URL(s.url);
       c.t.swipes.insert({ id, url: s.url, platform: /tiktok/.test(u.hostname) ? "tiktok" : /youtu/.test(u.hostname) ? "youtube" : /instagram/.test(u.hostname) ? "instagram" : /facebook|fb\./.test(u.hostname) ? "facebook_page" : /(^|\.)x\.com|twitter/.test(u.hostname) ? "x" : "web", title: s.title, author: s.author ?? null, authorUrl: null, externalId: idFromLink(s.url), thumbId: null, thumbUrl: null, fileId: null, sheetId: null, note: s.note ?? null, tags: s.tags?.length ? tidyTags(s.tags) : null, kind: null, hook: s.hook ?? null, seconds: s.seconds ?? null, views: s.views ?? null, state: s.read ? "read" : "new", stateNote: null, read: s.read ?? null, readBy: s.read ? by : null, readAt: s.read ? c.now : null, by, via: "system", at: c.now, archivedAt: null });
