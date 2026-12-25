@@ -14,10 +14,14 @@
   ]
  },
  "start": {
-  "chance": 0.0021,
+  "chance": 0.0026,
   "careers": 0.45,
   "tier": "uncommon",
-  "stage": "any"
+  "stage": "any",
+  "when": [
+   "!phase:run-in",
+   "!phase:over"
+  ]
  },
  "shape": {
   "kind": "walk-up"

@@ -444,7 +444,9 @@
       "arrive:training"
      ]
     },
-    "setup": [],
+    "setup": [
+     "{if !sameClub && arc.path=='nice'}It's a new club, and a new peg. {kid.short}'s still found it.{/if}{if !sameClub && arc.path=='mean'}You're back at your old place, handing your tracksuit in.{/if}"
+    ],
     "choices": [],
     "callbacks": [],
     "cast": [
@@ -533,6 +535,36 @@
      },
      "ends": {
       "white": [
+       {
+        "if": "!sameClub",
+        "text": "You come out white, the pair of you. \"It's the twins,\" says the barber. {kid.short}'s only got to drive home. You've got the team photo at your new place in the morning.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 8,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "got-matching-hair",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "ended": "the-twins"
+         }
+        },
+        "book": {
+         "tag": "matching-hair",
+         "strength": 2
+        }
+       },
        {
         "text": "You come in white, the pair of you. \"It's the twins,\" says somebody. The gaffer goes back in his office and you hear the key. His grows out in a month. Yours is still there at your cousin's wedding.",
         "effects": {

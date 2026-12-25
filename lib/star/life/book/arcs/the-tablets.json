@@ -564,7 +564,7 @@
      ]
     },
     "setup": [
-     "Seven in the morning. There's two men in the physio room with a cool box and a clipboard, and {physio.short}'s reading out names.",
+     "Seven in the morning. There's two men in the physio room with a cool box and a clipboard, and {physio.short}'s reading out names.{if !sameClub} You don't even play here now. You're still on the list.{/if}",
      "{if arc.path=='clean'}You're third. {mate.short}'s fifth.{/if}{if arc.path=='took'}You're third. {mate.short}'s fifth, and he's just gone home with a bad back.{/if}"
     ],
     "choices": [],
@@ -937,7 +937,7 @@
      ]
     },
     "setup": [
-     "The gym. You're on the bike. {mate.short}'s on the mat next to a lad from the under-eighteens, who's got his leg on a ball.",
+     "The gym.{if !sameClub} It's your old one. The code for the door still works.{/if} You're on the bike. {mate.short}'s on the mat next to a lad from the under-eighteens, who's got his leg on a ball.",
      "{if arc.path=='took'}\"How's the leg?\" he's saying. \"Don't answer. I can see.\" The little brown bottle's out.{/if}",
      "{if arc.path=='clean'}\"So I'm doing the gutters,\" he's saying. \"Three in the morning. Next door's and all.\" The lad says he doesn't mind gutters.{/if}"
     ],

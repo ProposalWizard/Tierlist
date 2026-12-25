@@ -553,7 +553,10 @@
      }
     }
    },
-   "hint": "You've scored. There's a sweet to get rid of"
+   "hint": "You've scored. There's a sweet to get rid of",
+   "requires": [
+    "sameClub"
+   ]
   },
   {
    "id": "st-3-empty",
@@ -583,7 +586,7 @@
      ]
     },
     "setup": [
-     "You're having your dinner. {legend.short} puts the tin down next to your plate, and he takes the lid off so you can see. There's three left in it."
+     "You're having your dinner. {legend.short} puts the tin down next to your plate, and he takes the lid off so you can see. There's three left in it.{if !sameClub} It's a new club. He's still caught you up.{/if}"
     ],
     "choices": [],
     "callbacks": [],
@@ -624,7 +627,8 @@
          "tone": "honest",
          "end": "drawer",
          "requires": [
-          "arc.drawer==1"
+          "arc.drawer==1",
+          "sameClub"
          ]
         },
         {

@@ -571,6 +571,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You don't play here any more. You only came back for your charger.{/if}",
      "There's a garage door on pitch two, propped up in the goal. {striker.short}'s hitting penalties at it. It makes a terrible noise."
     ],
     "choices": [],
@@ -826,7 +827,7 @@
      ]
     },
     "setup": [
-     "You've got one end of the garage door. {striker.short}'s got the other. His nan wants it back. The electric one's stuck, and she can't get her car out."
+     "You've got one end of the garage door. {striker.short}'s got the other. His nan wants it back. The electric one's stuck, and she can't get her car out.{if !sameClub} You don't play for them now. You've told him that.{/if}"
     ],
     "choices": [],
     "callbacks": [],

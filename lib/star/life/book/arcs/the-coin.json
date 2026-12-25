@@ -200,7 +200,7 @@
      ]
     },
     "setup": [
-     "Another one, through the club. Same blue biro.",
+     "Another one, through the club.{if !sameClub} It's been to your old one first.{/if} Same blue biro.",
      "{if arc.path=='wrote'}\"Dear Number {you.number}. She has put yours on the fridge. She wants to know which game. I said he was only being polite.\"{/if}",
      "{if !arc.path=='wrote'}\"Dear Number {you.number}. I can't go within half a mile now. We sit in the car by the carpet shop and she does you marks out of ten on a pad. I am not asking for anything.\"{/if}"
     ],
@@ -505,7 +505,7 @@
     "title": "By the bins",
     "setup": [
      "The training ground gate. There's a girl in a school jumper with a pad, and a man in a big coat stood well back, by the bins. He starts talking before your window's down.",
-     "\"Look, it says half a mile from the ground. This isn't the ground. And she's at the dentist's.\""
+     "\"Look, it says half a mile from the ground. This isn't the ground. {if !sameClub}It's not even the same club. {/if}And she's at the dentist's.\""
     ],
     "choices": [
      {

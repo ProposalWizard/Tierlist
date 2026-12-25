@@ -322,7 +322,9 @@
       "arrive:training"
      ]
     },
-    "setup": [],
+    "setup": [
+     "{if !sameClub}It's a new club, and it's a different pitch two.{/if}"
+    ],
     "talk": {
      "start": "a1",
      "nodes": {
@@ -719,7 +721,7 @@
      ]
     },
     "setup": [
-     "A text from your mum. It's another clip off the radio."
+     "A text from your mum. It's another clip off the radio.{if !sameClub} He's supposed to be doing your old lot's game.{/if}"
     ],
     "choices": [
      {
@@ -933,7 +935,7 @@
      ]
     },
     "setup": [
-     "It was {legend.name}'s last one on the radio today, and it was your game. Your mum's sent the clip before you've got your boots off.",
+     "It was {legend.name}'s last one on the radio today, and it was your game.{if !sameClub} You don't even play for them now. They'd let him pick.{/if} Your mum's sent the clip before you've got your boots off.",
      "{if told(turn-right)}It starts with him. \"I told him to turn. 'Turn. Right,' he says. So he turned right.\"{/if}{if told(think-about-it)}It starts with him. \"He said he'd think about it. I think he's still thinking.\"{/if}",
      "{if told(mum-wants-word)}It starts with him. \"Is his mum in today? No? Right. Good.\"{/if}{if told(radio-pitch)}It starts with him. \"He told me once he was on the pitch and I was on the radio. Well.\"{/if}"
     ],

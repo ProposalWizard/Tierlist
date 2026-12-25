@@ -398,7 +398,7 @@
      ]
     },
     "setup": [
-     "Ten to seven, the training ground car park. There's a whiteboard coming along behind the cars, all by itself. BENCH. SQUAT. ROW. PLANK. It's got trainers on."
+     "Ten to seven, the training ground car park. {if !sameClub}It's your old one. You left your trainers. {/if}There's a whiteboard coming along behind the cars, all by itself. BENCH. SQUAT. ROW. PLANK. It's got trainers on."
     ],
     "choices": [],
     "callbacks": [],

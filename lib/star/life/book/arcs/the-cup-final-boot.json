@@ -357,7 +357,7 @@
      ]
     },
     "setup": [
-     "There's a girl of about eight in the boot room, with a school project. She's brought her grandad. He's got a club tie on, and he gets you by the sleeve at the door.",
+     "{if !sameClub}You've only gone back for your flip-flops. {/if}There's a girl of about eight in the boot room, with a school project. She's brought her grandad. He's got a club tie on, and he gets you by the sleeve at the door.",
      "\"I missed,\" he says, very quietly. \"She thinks I scored.\""
     ],
     "choices": [],

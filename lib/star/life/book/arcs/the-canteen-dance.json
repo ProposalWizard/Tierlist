@@ -510,7 +510,7 @@
      ]
     },
     "setup": [
-     "You scored. {legend.short}'s in the tunnel with his arms out."
+     "You scored. {legend.short}'s in the tunnel with his arms out.{if !sameClub} It's not his tunnel. He's got a visitor's sticker on.{/if}"
     ],
     "choices": [],
     "callbacks": [],
@@ -641,6 +641,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You're only back at your old place to pay for some toast.{/if}",
      "They've pushed the tables back. It's not for you. {legend.short}'s brought his class in, and they're stood by the chips in their coats. There's {if arc.class==2}twelve of them now.{/if}{if !arc.class==2}four of them.{/if}"
     ],
     "choices": [],

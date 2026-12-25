@@ -301,7 +301,7 @@
      ]
     },
     "setup": [
-     "The training ground car park. {mate.short}'s getting out of his car on the wrong side. There's a woman driving it.",
+     "The training ground car park. {mate.short}'s getting out of his car on the wrong side. There's a woman driving it.{if !sameClub} You've got a new club. She's still found it.{/if}",
      "{if arc.path=='lent'}He gives you an envelope, down by his side. \"That's all of it, and a bit on top,\" he says. \"I've been doing overtime.\"{/if}"
     ],
     "choices": [],

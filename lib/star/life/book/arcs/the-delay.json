@@ -15,12 +15,14 @@
   ]
  },
  "start": {
-  "chance": 0.0064,
+  "chance": 0.008,
   "careers": 0.22,
   "tier": "rare",
   "stage": "any",
   "when": [
-   "europe || divisionLevel<=2"
+   "europe || divisionLevel<=2",
+   "!phase:run-in",
+   "!phase:over"
   ]
  },
  "shape": {

@@ -717,7 +717,255 @@
      }
     }
    },
-   "hint": "The same hotel, the same room"
+   "hint": "The same hotel, the same room",
+   "requires": [
+    "sameClub"
+   ]
+  },
+  {
+   "id": "crf-2b-shower",
+   "title": "So it'd be true",
+   "stage": "phone",
+   "after": {
+    "beat": "crf-1-window",
+    "weeks": [
+     13,
+     18
+    ]
+   },
+   "event": {
+    "id": "arc-crf-2b-shower",
+    "title": "So it'd be true",
+    "category": "teammates",
+    "place": "home:bed",
+    "size": "small",
+    "rarity": "callback",
+    "template": "phone-call",
+    "screen": "card",
+    "speaker": "roomie",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "You've got a new club. It's twenty past eleven at night, and {roomie.short}'s ringing you. You can hear water."
+    ],
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "roomie",
+      "pick": "squad"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "roomie",
+       "say": [
+        "\"I'm in the shower,\" he says. He's whispering. \"At the hotel. It's STARTED. She's just rung. And HE'S outside the door, and the new lad's gone and told him I'm in the shower.\""
+       ],
+       "replies": [
+        {
+         "id": "right",
+         "label": "\"Well, he's right, then.\"",
+         "tone": "calm",
+         "goto": "n2"
+        },
+        {
+         "id": "phone",
+         "label": "\"You took your phone in?\"",
+         "tone": "honest",
+         "goto": "n2"
+        },
+        {
+         "id": "out",
+         "label": "\"Get out of the shower, mate.\"",
+         "tone": "confident",
+         "goto": "n2"
+        }
+       ]
+      },
+      "n2": {
+       "who": "roomie",
+       "say": [
+        "\"I only got in it so it'd be true,\" he says. There's somebody banging on a door.",
+        "{if arc.path=='covered'}\"He won't have it. He says that's what YOU said.\"{/if}{if arc.path=='knock'}\"He won't have it. He wants to know if the window's shut.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "on",
+         "label": "\"Put him on.\"",
+         "tone": "brave",
+         "end": "on"
+        },
+        {
+         "id": "open",
+         "label": "\"Just open the door.\"",
+         "tone": "honest",
+         "end": "open"
+        },
+        {
+         "id": "water",
+         "label": "\"Leave the water on.\"",
+         "tone": "reckless",
+         "end": "water"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "on": [
+       {
+        "if": "arc.path=='covered'",
+        "text": "It goes all muffled. \"Who's this?\" says your old gaffer. You tell him it's started. He doesn't say anything. Then he says, \"Why's this phone wet?\"",
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "roomie",
+          "tag": "covered-for-me-in-214",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "covered"
+        }
+       },
+       {
+        "text": "It goes all muffled. \"Who's this?\" says your old gaffer. You tell him it's started. He doesn't say anything. Then he says, \"Why's this phone wet?\"",
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "the-knock"
+        },
+        "book": {
+         "tag": "didnt-cover-in-214",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "roomie",
+          "line": "\"She got one leg out of her bedroom window on Sunday. She's two. I said, where do you think you're going? No hard feelings.\""
+         }
+        }
+       }
+      ],
+      "open": [
+       {
+        "if": "arc.path=='covered'",
+        "text": "You hear the door. \"It's started,\" says {roomie.short}. Then it's car keys. He's never hung up, so you get the whole drive. \"You could have put some TROUSERS on,\" says your old gaffer.",
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "roomie",
+          "tag": "covered-for-me-in-214",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "covered"
+        }
+       },
+       {
+        "text": "You hear the door. \"It's started,\" says {roomie.short}. Then it's car keys. He's never hung up, so you get the whole drive. \"You could have put some TROUSERS on,\" says your old gaffer.",
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "the-knock"
+        },
+        "book": {
+         "tag": "didnt-cover-in-214",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "roomie",
+          "line": "\"She got one leg out of her bedroom window on Sunday. She's two. I said, where do you think you're going? No hard feelings.\""
+         }
+        }
+       }
+      ],
+      "water": [
+       {
+        "if": "arc.path=='covered'",
+        "text": "You can hear him pulling at the window. \"They've screwed it SHUT,\" he says. Then there's a door. \"Feel that,\" he's telling somebody. \"Go on. Feel it. That's WET.\"",
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "roomie",
+          "tag": "covered-for-me-in-214",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "covered"
+        }
+       },
+       {
+        "text": "You can hear him pulling at the window. \"They've screwed it SHUT,\" he says. Then there's a door. \"Feel that,\" he's telling somebody. \"Go on. Feel it. That's WET.\"",
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "the-knock"
+        },
+        "book": {
+         "tag": "didnt-cover-in-214",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "roomie",
+          "line": "\"She got one leg out of her bedroom window on Sunday. She's two. I said, where do you think you're going? No hard feelings.\""
+         }
+        }
+       }
+      ]
+     }
+    }
+   },
+   "hint": "Your old room-mate's ringing you",
+   "requires": [
+    "!sameClub"
+   ]
   }
  ]
 }

@@ -1098,10 +1098,11 @@
      ]
     },
     "setup": [
-     "New shirts on the pegs.",
-     "{if ended(arc-the-kit-mans-job:the-van-is-gone)}The lad hanging them is about twenty-five. He's got headphones in and he's going round reading the labels.{/if}",
-     "{if ended(arc-the-kit-mans-job:the-van-is-gone)}There's a postcard of a caravan park on your peg. It's got one on it as well. WISH YOU WERE HERE.{/if}",
-     "{if !ended(arc-the-kit-mans-job:the-van-is-gone)}{kitman.short} is hanging them, and he's got the words wrong to whatever's on the radio. The labels have all gone except the kettle.{/if}"
+     "New shirts on the pegs.{if !sameClub} It's a new club.{/if}",
+     "{if ended(arc-the-kit-mans-job:the-van-is-gone) || !sameClub}The lad hanging them is about twenty-five, and he's got headphones in.{/if}{if ended(arc-the-kit-mans-job:the-van-is-gone) && sameClub} He's going round reading the labels.{/if}",
+     "{if ended(arc-the-kit-mans-job:the-van-is-gone) && sameClub}There's a postcard of a caravan park on your peg. It's got one on it as well. WISH YOU WERE HERE.{/if}",
+     "{if !sameClub}There's an envelope on your peg, and there's a label in it. TOP BUTTON DONE. You know the writing.{/if}",
+     "{if !ended(arc-the-kit-mans-job:the-van-is-gone) && sameClub}{kitman.short} is hanging them, and he's got the words wrong to whatever's on the radio. The labels have all gone except the kettle.{/if}"
     ],
     "choices": [
      {
@@ -1110,7 +1111,7 @@
       "tone": "kind",
       "outcomes": [
        {
-        "if": "ended(arc-the-kit-mans-job:the-van-is-gone)",
+        "if": "ended(arc-the-kit-mans-job:the-van-is-gone) || !sameClub",
         "text": "\"Who's this?\" He knows who it is, it comes up on the phone. \"Are they straight?\" he says.",
         "npc": [
          {
@@ -1136,7 +1137,7 @@
       "tone": "calm",
       "outcomes": [
        {
-        "if": "ended(arc-the-kit-mans-job:the-van-is-gone)",
+        "if": "ended(arc-the-kit-mans-job:the-van-is-gone) || !sameClub",
         "text": "The lad takes a headphone out. \"Is that how it goes?\" he says.",
         "effects": {
          "team": 1

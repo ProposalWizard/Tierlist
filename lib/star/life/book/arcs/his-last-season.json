@@ -928,7 +928,7 @@
      ]
     },
     "setup": [
-     "{vet.short} does the under-eighteens now. He's got a tracksuit with his initials on and a whistle. He's parked in your space.",
+     "{vet.short} does the under-eighteens now. He's got a tracksuit with his initials on and a whistle. {if !sameClub}They've got a game at your new place today. {/if}He's parked in your space.",
      "{if arc.told=='told'}It's the first thing he's said to you since the back page.{/if}",
      "\"You busy Tuesday? They don't listen to me. They think I'm somebody's dad.\""
     ],
