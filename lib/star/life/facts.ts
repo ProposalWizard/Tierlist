@@ -11,6 +11,7 @@ const LIFE_SEASON = 50;
 import { starLevel } from "../starPoints";
 import { divisionOf } from "../calendar";
 import { typicalWeeklyWage } from "../economy";
+import { isRolledInjury } from "../injurySwitch";
 import { isDerby } from "../rivalries";
 import { clubSlug, TOP26 } from "./unlocks";
 import { compSlugs } from "./milestones";
@@ -85,7 +86,7 @@ export function factsOf(c: CareerState, o: FactOverride = {}): LifeFacts {
     },
     flag: {
       lastLost: o.lastLost ?? (!!lm && us < them), lastWon: o.lastWon ?? (!!lm && us > them),
-      injured: !!c.injury, hasPartner: !!c.girlfriend, captain: !!c.captain,
+      injured: isRolledInjury(c.injury), hasPartner: !!c.girlfriend, captain: !!c.captain,
       // In Europe this season (the place last season's finish earned).
       europe: !!c.europeanQualification,
       // The story world (job B): the last or next match is a derby; in this summer's tournament squad;

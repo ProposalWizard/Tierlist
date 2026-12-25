@@ -9,7 +9,7 @@ Searched on YouTube AND Google (autocomplete, 25 Dec): "premier league imperiali
 
 ## Description
 ```
-Every Premier League club, twice: the best side it ever had, and the one it has now. 40 teams, one map, last one standing wins.
+Every Premier League club, twice: its best side since 1992, and the one it has now. 40 teams, one map, last one standing wins.
 
 The wheel picks who attacks. The arrow picks who they fight. One match settles it, and the winner takes the land and steals a player, so Thierry Henry could end up at Spurs. And when a club's past meets its present, it's a civil war.
 

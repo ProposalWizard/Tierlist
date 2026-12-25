@@ -1,0 +1,2853 @@
+[
+ {
+  "platform": "youtube",
+  "kind": "long",
+  "name": "YouTube long videos",
+  "checked": "2026-12-25",
+  "inShort": "Answer one question fans already ask: title and thumbnail win the click, the first 30 seconds keep it.",
+  "limits": {
+   "titleMax": 100,
+   "titleShown": 60,
+   "captionMax": 5000,
+   "captionShown": null,
+   "hashtagsMax": 60,
+   "hashtagsGood": [
+    3,
+    5
+   ],
+   "tagsMaxChars": 500,
+   "secondsMin": null,
+   "secondsMax": 43200,
+   "ratio": [
+    "16:9"
+   ],
+   "bytesMax": 274877906944,
+   "imagesMax": null,
+   "linksClickable": true,
+   "scheduleWorks": true
+  },
+  "cadence": {
+   "min": 1,
+   "max": 2,
+   "per": "week",
+   "why": "One good explainer beats several rushed ones; a small team cannot make more well (judgement)."
+  },
+  "times": {
+   "best": [
+    "16:00-19:00 weekdays",
+    "09:00-11:00 Sunday"
+   ],
+   "note": "UK time. Studies disagree on long videos. Start here, then trust your own numbers."
+  },
+  "sections": [
+   {
+    "title": "Hook and first 2 seconds",
+    "points": [
+     {
+      "text": "Open on the exact moment the title promises. No logo sting, greeting or channel introduction.",
+      "basis": "ours"
+     },
+     {
+      "text": "Watch the first 30 seconds in the retention report. It shows whether the opening matched the title and thumbnail.",
+      "basis": "official",
+      "src": 0
+     },
+     {
+      "text": "Say the question and why it matters within the first 10 seconds.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Title",
+    "points": [
+     {
+      "text": "Search the topic first and use the words fans type. Name the player, or the manager for match analysis.",
+      "basis": "ours"
+     },
+     {
+      "text": "Keep it under about 60 characters. Add a claim people can argue with, not a summary.",
+      "basis": "ours"
+     },
+     {
+      "text": "Write 10 titles, keep the best 3.",
+      "basis": "ours"
+     },
+     {
+      "text": "Stay within 100 characters and never use < or >.",
+      "basis": "official",
+      "src": 1
+     }
+    ]
+   },
+   {
+    "title": "Caption or description",
+    "points": [
+     {
+      "text": "Line one repeats the title's main words. Then say what is in the video and ask one question.",
+      "basis": "ours"
+     },
+     {
+      "text": "Add chapters from the real cut, starting at 0:00. Credit sources and say which scenes are illustrations.",
+      "basis": "ours"
+     },
+     {
+      "text": "The description holds up to 5,000 characters. Long-video links are clickable once advanced features are on.",
+      "basis": "official",
+      "src": 2
+     }
+    ]
+   },
+   {
+    "title": "Hashtags and tags",
+    "points": [
+     {
+      "text": "Put 3 to 5 hashtags at the end of the description.",
+      "basis": "ours"
+     },
+     {
+      "text": "Over 60 hashtags and YouTube ignores all of them. Up to three can show by the title.",
+      "basis": "official",
+      "src": 3
+     },
+     {
+      "text": "Spend little time on tags: title, thumbnail and description matter more. Use tags for common misspellings.",
+      "basis": "official",
+      "src": 4
+     }
+    ]
+   },
+   {
+    "title": "Cover or thumbnail",
+    "points": [
+     {
+      "text": "Big face or player, bright background, 1 to 4 words that do not repeat the title.",
+      "basis": "ours"
+     },
+     {
+      "text": "Check it at phone size. Keep it bright enough to stand out in a feed.",
+      "basis": "ours"
+     },
+     {
+      "text": "Test up to 3 titles and thumbnails on a computer. YouTube picks the winner by watch time.",
+      "basis": "official",
+      "src": 5
+     },
+     {
+      "text": "Use 16:9, at least 640 pixels wide. Your account must be verified.",
+      "basis": "official",
+      "src": 6
+     }
+    ]
+   },
+   {
+    "title": "How often and when",
+    "points": [
+     {
+      "text": "Publish one or two a week on the same days, so you can compare like with like.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Buffer's data puts Sunday morning and early-week evenings high for long videos. Test both.",
+      "basis": "study",
+      "src": 7
+     },
+     {
+      "text": "Schedule it in Studio: upload as private, then set the date and time.",
+      "basis": "official",
+      "src": 8
+     }
+    ]
+   },
+   {
+    "title": "Reading the numbers",
+    "points": [
+     {
+      "text": "Your usual means the middle result of your last 10 posts of this kind, checked at the same age.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Check at 24 hours and again at 7 days. Never judge against other accounts.",
+      "basis": "judgement"
+     },
+     {
+      "text": "After a few hundred impressions, a click rate under about 3% means the packaging is not working.",
+      "basis": "ours"
+     }
+    ]
+   },
+   {
+    "title": "What to do next",
+    "points": [
+     {
+      "text": "Low click rate: change the thumbnail first, then the title. Change one thing and note the date.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Good clicks but early drop-off: the opening broke the promise. Fix the next video's first 30 seconds.",
+      "basis": "judgement"
+     },
+     {
+      "text": "A dip in the retention graph shows where people left or skipped. Cut that habit next time.",
+      "basis": "official",
+      "src": 0
+     },
+     {
+      "text": "Good retention but few views: cut Shorts from it and point them here with Related video.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Never",
+    "points": [
+     {
+      "text": "Never buy views, swap subscriptions or reward likes. Asking viewers to subscribe is fine.",
+      "basis": "official",
+      "src": 9
+     },
+     {
+      "text": "Never mass-produce near-identical videos. It can stop the channel earning.",
+      "basis": "official",
+      "src": 10
+     },
+     {
+      "text": "Never promise something in the title that the video does not deliver.",
+      "basis": "ours"
+     },
+     {
+      "text": "Never use broadcast footage or music you have no right to use.",
+      "basis": "judgement"
+     }
+    ]
+   }
+  ],
+  "numbers": [
+   {
+    "key": "impression_ctr",
+    "name": "Click rate on thumbnail",
+    "good": "At or above your usual, and over 4% (judgement)",
+    "weak": "Under 3% after a few hundred impressions (our rule)",
+    "then": "Swap thumbnail, then title."
+   },
+   {
+    "key": "intro_30s",
+    "name": "Still watching at 30 seconds",
+    "good": "At or above your usual",
+    "weak": "Below your usual",
+    "then": "Start on the promised moment and cut the setup."
+   },
+   {
+    "key": "avg_view_duration",
+    "name": "Average watch time",
+    "good": "At or above your usual for this length",
+    "weak": "Below your usual",
+    "then": "Find the biggest dip and cut that kind of section next time."
+   },
+   {
+    "key": "views_vs_usual",
+    "name": "Views at 7 days",
+    "good": "1.5 times your usual or more (judgement)",
+    "weak": "Under half your usual (judgement)",
+    "then": "If strong, make a follow-up from the comments. If weak, check the topic had real search interest."
+   }
+  ],
+  "words": {
+   "recipe": "1. Type the idea into YouTube and note the words suggested. 2. Title: the question, with the player's name, plus a short claim. 3. Thumbnail words add something new. 4. Description: hook, contents, one question, chapters, credits.",
+   "example": {
+    "title": "Why Does Cunha Fall When He Shoots? (It's On Purpose)",
+    "caption": "Why does Cunha fall when he shoots? We slowed it down and it looks deliberate.\n\nWho else shoots like this?\n\n0:00 The fall\n(add the other chapters from the final cut)",
+    "hashtags": [
+     "#Cunha",
+     "#ManUnited",
+     "#Football"
+    ],
+    "firstComment": "Who else shoots like this? Name him and we'll look."
+   }
+  },
+  "sources": [
+   {
+    "label": "YouTube Help: key moments for audience retention",
+    "url": "https://support.google.com/youtube/answer/9314415"
+   },
+   {
+    "label": "YouTube Data API: video fields and limits",
+    "url": "https://developers.google.com/youtube/v3/docs/videos"
+   },
+   {
+    "label": "YouTube Help: which links are clickable",
+    "url": "https://support.google.com/youtube/answer/13748639"
+   },
+   {
+    "label": "YouTube Help: hashtags",
+    "url": "https://support.google.com/youtube/answer/6390658"
+   },
+   {
+    "label": "YouTube Help: tags",
+    "url": "https://support.google.com/youtube/answer/146402"
+   },
+   {
+    "label": "YouTube Help: A/B test titles and thumbnails",
+    "url": "https://support.google.com/youtube/answer/13861714"
+   },
+   {
+    "label": "YouTube Help: custom thumbnails",
+    "url": "https://support.google.com/youtube/answer/72431"
+   },
+   {
+    "label": "Buffer: best times to post, 52 million posts (2026)",
+    "url": "https://buffer.com/resources/best-time-to-post-social-media/"
+   },
+   {
+    "label": "YouTube Help: schedule publish time",
+    "url": "https://support.google.com/youtube/answer/1270709"
+   },
+   {
+    "label": "YouTube Help: spam and deceptive practices",
+    "url": "https://support.google.com/youtube/answer/2801973"
+   },
+   {
+    "label": "YouTube Help: channel monetisation policies",
+    "url": "https://support.google.com/youtube/answer/1311392"
+   }
+  ]
+ },
+ {
+  "platform": "youtube",
+  "kind": "short",
+  "name": "YouTube Shorts",
+  "checked": "2026-12-25",
+  "inShort": "Stop the swipe in the first second, use a short searchable title, and never rely on a link.",
+  "limits": {
+   "titleMax": 100,
+   "titleShown": 40,
+   "captionMax": 5000,
+   "captionShown": null,
+   "hashtagsMax": 60,
+   "hashtagsGood": [
+    2,
+    3
+   ],
+   "tagsMaxChars": 500,
+   "secondsMin": null,
+   "secondsMax": 180,
+   "ratio": [
+    "9:16",
+    "1:1"
+   ],
+   "bytesMax": 274877906944,
+   "imagesMax": null,
+   "linksClickable": false,
+   "scheduleWorks": true
+  },
+  "cadence": {
+   "min": 3,
+   "max": 7,
+   "per": "week",
+   "why": "Regular posting gives more chances; daily only if quality holds (judgement)."
+  },
+  "times": {
+   "best": [
+    "16:00-19:00",
+    "Friday 16:00"
+   ],
+   "note": "UK time. Start here, then trust your own numbers."
+  },
+  "sections": [
+   {
+    "title": "Hook and first 2 seconds",
+    "points": [
+     {
+      "text": "Show the goal, score or surprise in the first frame. Never say 'wait for it'.",
+      "basis": "ours"
+     },
+     {
+      "text": "Add 5 to 8 words of text on screen and say the same idea in the same second.",
+      "basis": "ours"
+     },
+     {
+      "text": "Cut until nothing is slow. Longer than 60 seconds must earn it.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Title",
+    "points": [
+     {
+      "text": "Put the player or club first. Aim for about 20 to 40 characters.",
+      "basis": "ours"
+     },
+     {
+      "text": "Short titles had more views across 18,436 Shorts, but little difference within one channel. Treat it as a default.",
+      "basis": "study",
+      "src": 0
+     },
+     {
+      "text": "The limit is 100 characters.",
+      "basis": "official",
+      "src": 1
+     }
+    ]
+   },
+   {
+    "title": "Caption or description",
+    "points": [
+     {
+      "text": "One or two lines: the hard fact, then one pointed question.",
+      "basis": "ours"
+     },
+     {
+      "text": "Links in Shorts descriptions and comments cannot be clicked. Do not write 'link below'.",
+      "basis": "official",
+      "src": 2
+     },
+     {
+      "text": "To send people to a long video, set it as the Related video.",
+      "basis": "official",
+      "src": 2
+     }
+    ]
+   },
+   {
+    "title": "Hashtags and tags",
+    "points": [
+     {
+      "text": "Use 2 or 3 in the description, not the title. #Shorts is not needed.",
+      "basis": "ours"
+     },
+     {
+      "text": "Over 60 hashtags and YouTube ignores all of them.",
+      "basis": "official",
+      "src": 3
+     },
+     {
+      "text": "Tags play a minimal part. Add misspellings of names and stop.",
+      "basis": "official",
+      "src": 4
+     }
+    ]
+   },
+   {
+    "title": "Cover or thumbnail",
+    "points": [
+     {
+      "text": "Pick a frame with a clear face or the ball and a few big words. It shows on your channel grid.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Custom Shorts thumbnails are 9:16 and need a verified account.",
+      "basis": "official",
+      "src": 5
+     },
+     {
+      "text": "Title and thumbnail testing does not work on Shorts.",
+      "basis": "official",
+      "src": 6
+     }
+    ]
+   },
+   {
+    "title": "How often and when",
+    "points": [
+     {
+      "text": "Upload vertical or square, up to 3 minutes, and it counts as a Short.",
+      "basis": "official",
+      "src": 7
+     },
+     {
+      "text": "Buffer's data puts Friday afternoon and weekday evenings highest for Shorts.",
+      "basis": "study",
+      "src": 8
+     },
+     {
+      "text": "After a match, post as soon as the video is right, ideally within an hour of full time.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Reading the numbers",
+    "points": [
+     {
+      "text": "Your usual means the middle result of your last 10 posts of this kind, checked at the same age.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Check at 24 hours and again at 7 days. Never judge against other accounts.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Read 'Viewed vs swiped away' first: it shows how many chose to watch instead of scrolling past.",
+      "basis": "official",
+      "src": 9
+     },
+     {
+      "text": "Then read average percentage viewed: how much of the video those watchers saw.",
+      "basis": "official",
+      "src": 10
+     }
+    ]
+   },
+   {
+    "title": "What to do next",
+    "points": [
+     {
+      "text": "Many swipe away: change the first frame and first line. Leave the topic alone.",
+      "basis": "judgement"
+     },
+     {
+      "text": "They stay but leave early: shorten it and move the payoff forward.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Strong on both but few views: wait 7 days, then try the same format on a new story.",
+      "basis": "judgement"
+     },
+     {
+      "text": "A clear winner: follow up using a question from its comments.",
+      "basis": "ours"
+     }
+    ]
+   },
+   {
+    "title": "Never",
+    "points": [
+     {
+      "text": "Never use a claimed track in a Short over one minute. YouTube blocks it worldwide.",
+      "basis": "official",
+      "src": 7
+     },
+     {
+      "text": "Never carry TikTok sounds across. Use YouTube's library or your own audio.",
+      "basis": "ours"
+     },
+     {
+      "text": "Never flood the channel with repeated or templated clips.",
+      "basis": "official",
+      "src": 11
+     },
+     {
+      "text": "Never reward likes or subscriptions.",
+      "basis": "official",
+      "src": 11
+     }
+    ]
+   }
+  ],
+  "numbers": [
+   {
+    "key": "viewed_vs_swiped",
+    "name": "Chose to watch",
+    "good": "At or above your usual, about 70% or more (judgement)",
+    "weak": "Under 60% (judgement)",
+    "then": "Rework the first frame and line."
+   },
+   {
+    "key": "avg_pct",
+    "name": "Watched on average",
+    "good": "75% or more (judgement)",
+    "weak": "Under 50% (judgement)",
+    "then": "Cut the slowest part or shorten the whole video."
+   },
+   {
+    "key": "views_vs_usual",
+    "name": "Views at 7 days",
+    "good": "1.5 times your usual or more (judgement)",
+    "weak": "Under half your usual (judgement)",
+    "then": "Repeat what is strong. Drop a format after three weak tries."
+   },
+   {
+    "key": "subs_per_1000",
+    "name": "Subscribers per 1,000 views",
+    "good": "Above your usual",
+    "weak": "Zero across several posts",
+    "then": "Make the channel's next video obvious: a series name or Related video."
+   }
+  ],
+  "words": {
+   "recipe": "1. Title: name first, under 40 characters, no hashtag. 2. Description: one fact and one question. 3. Add 2 or 3 hashtags. 4. Set the Related video to the long version.",
+   "example": {
+    "title": "Why Cunha falls when he shoots",
+    "caption": "It isn't clumsiness. Watch the standing foot.\nGenius or bad habit?",
+    "hashtags": [
+     "#Cunha",
+     "#ManUnited"
+    ],
+    "firstComment": "Full breakdown is linked as the related video. Genius or bad habit?"
+   }
+  },
+  "sources": [
+   {
+    "label": "OverseerOS: 18,436 Shorts title length study",
+    "url": "https://www.overseeros.com/blog/best-youtube-shorts-title-length"
+   },
+   {
+    "label": "YouTube Data API: video fields and limits",
+    "url": "https://developers.google.com/youtube/v3/docs/videos"
+   },
+   {
+    "label": "YouTube Help: which links are clickable",
+    "url": "https://support.google.com/youtube/answer/13748639"
+   },
+   {
+    "label": "YouTube Help: hashtags",
+    "url": "https://support.google.com/youtube/answer/6390658"
+   },
+   {
+    "label": "YouTube Help: tags",
+    "url": "https://support.google.com/youtube/answer/146402"
+   },
+   {
+    "label": "YouTube Help: custom thumbnails",
+    "url": "https://support.google.com/youtube/answer/72431"
+   },
+   {
+    "label": "YouTube Help: A/B test titles and thumbnails",
+    "url": "https://support.google.com/youtube/answer/13861714"
+   },
+   {
+    "label": "YouTube Help: three-minute Shorts",
+    "url": "https://support.google.com/youtube/answer/15424877"
+   },
+   {
+    "label": "Buffer: best times to post, 52 million posts (2026)",
+    "url": "https://buffer.com/resources/best-time-to-post-social-media/"
+   },
+   {
+    "label": "YouTube Help: Analytics basics (viewed vs swiped away)",
+    "url": "https://support.google.com/youtube/answer/9002587"
+   },
+   {
+    "label": "YouTube Help: reach and engagement numbers",
+    "url": "https://support.google.com/youtube/answer/12220281"
+   },
+   {
+    "label": "YouTube Help: spam and deceptive practices",
+    "url": "https://support.google.com/youtube/answer/2801973"
+   }
+  ]
+ },
+ {
+  "platform": "instagram",
+  "kind": "reel",
+  "name": "Instagram Reels",
+  "checked": "2026-12-25",
+  "inShort": "Make something people send to a mate; the caption carries the search words, and links do not work.",
+  "limits": {
+   "titleMax": null,
+   "titleShown": null,
+   "captionMax": 2200,
+   "captionShown": 55,
+   "hashtagsMax": 5,
+   "hashtagsGood": [
+    3,
+    5
+   ],
+   "tagsMaxChars": null,
+   "secondsMin": 3,
+   "secondsMax": 900,
+   "ratio": [
+    "9:16"
+   ],
+   "bytesMax": 314572800,
+   "imagesMax": null,
+   "linksClickable": false,
+   "scheduleWorks": true
+  },
+  "cadence": {
+   "min": 3,
+   "max": 5,
+   "per": "week",
+   "why": "Buffer found 3 to 5 posts a week the sensible sweet spot across formats."
+  },
+  "times": {
+   "best": [
+    "17:00-21:00 Monday to Thursday"
+   ],
+   "note": "UK time. Start here, then trust your own numbers."
+  },
+  "sections": [
+   {
+    "title": "Hook and first 2 seconds",
+    "points": [
+     {
+      "text": "Put the payoff or shock number in the first 1 to 3 seconds, with short text on screen.",
+      "basis": "ours"
+     },
+     {
+      "text": "Make it work with sound off: burn in the captions.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Keep it to 3 minutes or less if non-followers should see it.",
+      "basis": "judgement",
+      "src": 0
+     }
+    ]
+   },
+   {
+    "title": "Title",
+    "points": [
+     {
+      "text": "Reels have no title. The first line of the caption does that job.",
+      "basis": "ours"
+     },
+     {
+      "text": "Put the hook as big text on the opening frame.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Caption or description",
+    "points": [
+     {
+      "text": "Start with player and club names. Only about 55 characters show before 'more'.",
+      "basis": "ours"
+     },
+     {
+      "text": "Across 9.8 million Reels, caption length made little difference. Keep it short.",
+      "basis": "study",
+      "src": 1
+     },
+     {
+      "text": "Ask a real question with a side to take. Sound like a fan, not an advert.",
+      "basis": "ours"
+     },
+     {
+      "text": "Never write a web address expecting a tap. Say 'link in bio' only when the bio has it.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Hashtags and tags",
+    "points": [
+     {
+      "text": "Use 3 to 5 specific tags: player, club, competition. Instagram caps you at 5.",
+      "basis": "ours",
+      "src": 2
+     },
+     {
+      "text": "Hashtags add context more than reach. Spend the effort on the first line.",
+      "basis": "ours"
+     }
+    ]
+   },
+   {
+    "title": "Cover or thumbnail",
+    "points": [
+     {
+      "text": "Choose a cover that still reads when cropped in the profile grid: face and words in the centre.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Keep one cover style so the grid looks like one series.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "How often and when",
+    "points": [
+     {
+      "text": "Post 3 to 5 times a week across your feed formats.",
+      "basis": "study",
+      "src": 3
+     },
+     {
+      "text": "UK engagement peaks on weekday evenings.",
+      "basis": "study",
+      "src": 4
+     },
+     {
+      "text": "Professional accounts can schedule up to 75 days ahead.",
+      "basis": "official",
+      "src": 5
+     }
+    ]
+   },
+   {
+    "title": "Reading the numbers",
+    "points": [
+     {
+      "text": "Your usual means the middle result of your last 10 posts of this kind, checked at the same age.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Check at 24 hours and again at 7 days. Never judge against other accounts.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Watch sends per 100 people reached first. Sends are the sign a Reel will travel.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "What to do next",
+    "points": [
+     {
+      "text": "Low watch time: the opening or length is wrong. Recut before changing topic.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Watched but not sent: make it something to argue about, such as a ranking or verdict.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Sent a lot: make part two within a few days.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Never",
+    "points": [
+     {
+      "text": "Never repost others' clips with only a border, watermark or subtitles. Instagram stops recommending such accounts.",
+      "basis": "official",
+      "src": 6
+     },
+     {
+      "text": "Never ask people to like, tag or comment a word for reach.",
+      "basis": "official",
+      "src": 7
+     },
+     {
+      "text": "Never upload a video carrying a TikTok watermark or TikTok sound.",
+      "basis": "ours"
+     }
+    ]
+   }
+  ],
+  "numbers": [
+   {
+    "key": "sends_per_reach",
+    "name": "Sends per 100 reached",
+    "good": "At or above your usual",
+    "weak": "Below your usual",
+    "then": "Add an argument or a fact worth passing on."
+   },
+   {
+    "key": "avg_watch_pct",
+    "name": "Watched on average",
+    "good": "60% or more (judgement)",
+    "weak": "Under 40% (judgement)",
+    "then": "Shorten it and move the payoff forward."
+   },
+   {
+    "key": "non_follower_share",
+    "name": "Reach from non-followers",
+    "good": "Above your usual",
+    "weak": "Near zero",
+    "then": "Check Account Status for originality, then improve the opening."
+   },
+   {
+    "key": "reach_vs_usual",
+    "name": "Reach at 7 days",
+    "good": "1.5 times your usual (judgement)",
+    "weak": "Under half your usual (judgement)",
+    "then": "Repeat strong formats; rework weak ones once before dropping."
+   }
+  ],
+  "words": {
+   "recipe": "1. Reuse the video without any other app's watermark. 2. First line: names plus the hook, under 55 characters. 3. One question. 4. 3 to 5 tags. 5. No links.",
+   "example": {
+    "title": "",
+    "caption": "Cunha falling when he shoots is on purpose.\nWatch the standing foot, then tell us: genius or bad habit?",
+    "hashtags": [
+     "#Cunha",
+     "#ManUnited",
+     "#PremierLeague",
+     "#knowitball"
+    ],
+    "firstComment": ""
+   }
+  },
+  "sources": [
+   {
+    "label": "Social Media Today: Instagram Reels up to 3 minutes",
+    "url": "https://www.socialmediatoday.com/news/instagram-officially-expands-reels-length-3-minutes/737766/"
+   },
+   {
+    "label": "Socialinsider: 9.8 million Reels, length and captions",
+    "url": "https://socialinsider.io/blog/instagram-reels-length/"
+   },
+   {
+    "label": "Social Media Today: Instagram's 5-hashtag limit",
+    "url": "https://www.socialmediatoday.com/news/instagrams-implementing-new-limits-on-hashtag-use/808309/"
+   },
+   {
+    "label": "Buffer: Instagram posting frequency, 2 million+ posts",
+    "url": "https://buffer.com/library/how-often-to-post-on-instagram/"
+   },
+   {
+    "label": "Sprout Social: UK best times, 230 million engagements",
+    "url": "https://sproutsocial.com/insights/best-times-to-post-on-social-media-uk/"
+   },
+   {
+    "label": "Instagram Help: schedule posts and Reels",
+    "url": "https://help.instagram.com/iphone-app/439971288310029"
+   },
+   {
+    "label": "Instagram: rewarding original creators (April 2026)",
+    "url": "https://creators.instagram.com/blog/rewarding-original-creators-on-instagram"
+   },
+   {
+    "label": "Meta: engagement bait",
+    "url": "https://transparency.meta.com/en-gb/features/approach-to-ranking/content-distribution-guidelines/engagement-bait/"
+   }
+  ]
+ },
+ {
+  "platform": "instagram",
+  "kind": "static",
+  "name": "Instagram photos and carousels",
+  "checked": "2026-12-25",
+  "inShort": "Swipeable posts with one idea per slide: slide one must hook on its own.",
+  "limits": {
+   "titleMax": null,
+   "titleShown": null,
+   "captionMax": 2200,
+   "captionShown": 55,
+   "hashtagsMax": 5,
+   "hashtagsGood": [
+    0,
+    3
+   ],
+   "tagsMaxChars": null,
+   "secondsMin": null,
+   "secondsMax": null,
+   "ratio": [
+    "4:5",
+    "3:4",
+    "1:1"
+   ],
+   "bytesMax": 8388608,
+   "imagesMax": 20,
+   "linksClickable": false,
+   "scheduleWorks": true
+  },
+  "cadence": {
+   "min": 3,
+   "max": 7,
+   "per": "week",
+   "why": "Up to one a day is manageable with templates; quality and correct numbers come first (judgement)."
+  },
+  "times": {
+   "best": [
+    "17:00-21:00 Monday to Thursday"
+   ],
+   "note": "UK time. Result cards go at full time plus 15 to 30 minutes."
+  },
+  "sections": [
+   {
+    "title": "Hook and first 2 seconds",
+    "points": [
+     {
+      "text": "Slide one carries one face and one big number or claim, readable on a phone.",
+      "basis": "ours"
+     },
+     {
+      "text": "Add a swipe cue on slide one. Slide two gives the proof; the last asks the question.",
+      "basis": "ours"
+     },
+     {
+      "text": "There is no video opening here: the first slide is the hook.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Title",
+    "points": [
+     {
+      "text": "No separate title. Put 0 to 8 big words on the picture.",
+      "basis": "ours"
+     },
+     {
+      "text": "Make the number the biggest thing on it.",
+      "basis": "ours"
+     }
+    ]
+   },
+   {
+    "title": "Caption or description",
+    "points": [
+     {
+      "text": "Shock fact with one number, then a real question about what happens next.",
+      "basis": "ours"
+     },
+     {
+      "text": "Name players and clubs in words so the post can be found by search.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Feed captions hold up to 2,200 characters.",
+      "basis": "official",
+      "src": 0
+     }
+    ]
+   },
+   {
+    "title": "Hashtags and tags",
+    "points": [
+     {
+      "text": "None or up to 3 specific tags. Big photo pages often use none.",
+      "basis": "ours"
+     },
+     {
+      "text": "Instagram allows 5 at most.",
+      "basis": "ours",
+      "src": 1
+     }
+    ]
+   },
+   {
+    "title": "Cover or thumbnail",
+    "points": [
+     {
+      "text": "Design at 4:5 and keep key content in the middle square, so crops still work.",
+      "basis": "ours"
+     },
+     {
+      "text": "Use strong contrast, whole faces and a small logo in the same corner every time.",
+      "basis": "ours"
+     },
+     {
+      "text": "Publishing tools take JPEG up to 8 MB, between 4:5 and wide landscape.",
+      "basis": "official",
+      "src": 0
+     }
+    ]
+   },
+   {
+    "title": "How often and when",
+    "points": [
+     {
+      "text": "Carousels beat single images on engagement in Socialinsider's data.",
+      "basis": "study",
+      "src": 2
+     },
+     {
+      "text": "Instagram considers how likely people are to swipe through and send a post.",
+      "basis": "official",
+      "src": 3
+     },
+     {
+      "text": "Best football types: combined XI before a big game, team of the week, result card, one huge number.",
+      "basis": "ours"
+     }
+    ]
+   },
+   {
+    "title": "Reading the numbers",
+    "points": [
+     {
+      "text": "Your usual means the middle result of your last 10 posts of this kind, checked at the same age.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Check at 24 hours and again at 7 days. Never judge against other accounts.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Count saves and sends per 100 reached; likes alone say little.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "What to do next",
+    "points": [
+     {
+      "text": "Few swipes: make slide one ask something only slide two answers.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Likes but no comments: give a real choice, such as who misses out.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Track each template. Keep the best half and drop the weakest fifth each month.",
+      "basis": "ours"
+     }
+    ]
+   },
+   {
+    "title": "Never",
+    "points": [
+     {
+      "text": "Never repost another page's graphic. Instagram stops recommending accounts that mostly do.",
+      "basis": "official",
+      "src": 4
+     },
+     {
+      "text": "Never post an unchecked statistic. A person checks every number first.",
+      "basis": "ours"
+     },
+     {
+      "text": "Never ask for likes, tags or votes to boost reach.",
+      "basis": "official",
+      "src": 5
+     },
+     {
+      "text": "Never lift player photos from a search. Use licensed, own or drawn images.",
+      "basis": "ours"
+     }
+    ]
+   }
+  ],
+  "numbers": [
+   {
+    "key": "saves_sends",
+    "name": "Saves plus sends per 100 reached",
+    "good": "At or above your usual",
+    "weak": "Below your usual",
+    "then": "Make it more useful or more arguable."
+   },
+   {
+    "key": "comments_per_reach",
+    "name": "Comments per 100 reached",
+    "good": "At or above your usual",
+    "weak": "Below your usual",
+    "then": "Ask a sharper question aimed at one fanbase."
+   },
+   {
+    "key": "reach_vs_usual",
+    "name": "Reach at 48 hours",
+    "good": "1.5 times your usual (judgement)",
+    "weak": "Under half your usual (judgement)",
+    "then": "Change slide one and timing before dropping the template."
+   }
+  ],
+  "words": {
+   "recipe": "1. Turn the idea into slides: hook, proof, question. 2. Caption: one fact, one question. 3. Up to 3 tags.",
+   "example": {
+    "title": "",
+    "caption": "Cunha goes down after the shot again and it might be the point.\nSwipe to see the standing foot. Clumsy or clever?",
+    "hashtags": [
+     "#Cunha",
+     "#ManUnited"
+    ],
+    "firstComment": ""
+   }
+  },
+  "sources": [
+   {
+    "label": "Meta developers: Instagram publishing limits",
+    "url": "https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media"
+   },
+   {
+    "label": "Social Media Today: Instagram's 5-hashtag limit",
+    "url": "https://www.socialmediatoday.com/news/instagrams-implementing-new-limits-on-hashtag-use/808309/"
+   },
+   {
+    "label": "Socialinsider: Instagram carousels study",
+    "url": "https://www.socialinsider.io/blog/instagram-carousels/"
+   },
+   {
+    "label": "Meta: how Instagram Feed ranks posts",
+    "url": "https://transparency.meta.com/features/explaining-ranking/ig-feed"
+   },
+   {
+    "label": "Instagram: rewarding original creators (April 2026)",
+    "url": "https://creators.instagram.com/blog/rewarding-original-creators-on-instagram"
+   },
+   {
+    "label": "Meta: engagement bait",
+    "url": "https://transparency.meta.com/en-gb/features/approach-to-ranking/content-distribution-guidelines/engagement-bait/"
+   }
+  ]
+ },
+ {
+  "platform": "facebook_page",
+  "kind": "reel",
+  "name": "Facebook Page Reels",
+  "checked": "2026-12-25",
+  "inShort": "Original clips, a plain caption that says what happens and why, and very few hashtags.",
+  "limits": {
+   "titleMax": null,
+   "titleShown": null,
+   "captionMax": null,
+   "captionShown": null,
+   "hashtagsMax": null,
+   "hashtagsGood": [
+    0,
+    3
+   ],
+   "tagsMaxChars": null,
+   "secondsMin": 3,
+   "secondsMax": 90,
+   "ratio": [
+    "9:16"
+   ],
+   "bytesMax": null,
+   "imagesMax": null,
+   "linksClickable": true,
+   "scheduleWorks": true
+  },
+  "cadence": {
+   "min": 3,
+   "max": 7,
+   "per": "week",
+   "why": "A steady rhythm, no faster than you can keep it original (judgement)."
+  },
+  "times": {
+   "best": [
+    "15:00-21:00 Tuesday to Thursday",
+    "06:00-11:00 weekdays"
+   ],
+   "note": "UK time. UK data favours afternoons, global data mornings. Test both."
+  },
+  "sections": [
+   {
+    "title": "Hook and first 2 seconds",
+    "points": [
+     {
+      "text": "Open on the moment, with big readable text. Many watch muted, so caption the speech.",
+      "basis": "ours"
+     },
+     {
+      "text": "Assume an older, casual viewer: name the player on screen at once.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Title",
+    "points": [
+     {
+      "text": "The title field is optional. If shown, use the plain question with the player's name.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Caption or description",
+    "points": [
+     {
+      "text": "Say what happens and why it matters in one or two sentences, then a genuine question.",
+      "basis": "ours"
+     },
+     {
+      "text": "Do not write long captions or captions unrelated to the clip. Meta limits their reach.",
+      "basis": "official",
+      "src": 0
+     },
+     {
+      "text": "Keep links out of Reel captions. Put your website on the Page instead.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Hashtags and tags",
+    "points": [
+     {
+      "text": "Use 0 to 3, only ones that fit.",
+      "basis": "ours"
+     },
+     {
+      "text": "Meta treats a pile of hashtags as spam and limits reach.",
+      "basis": "official",
+      "src": 0
+     }
+    ]
+   },
+   {
+    "title": "Cover or thumbnail",
+    "points": [
+     {
+      "text": "Set a clear cover with a face and 2 to 4 words. It is what shows on the Page.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "How often and when",
+    "points": [
+     {
+      "text": "Publishing through tools takes 3 to 90 seconds at 9:16, at least 540 by 960.",
+      "basis": "official",
+      "src": 1
+     },
+     {
+      "text": "By hand, Facebook now accepts longer videos as Reels. See the long-video rules.",
+      "basis": "judgement"
+     },
+     {
+      "text": "UK engagement is highest Tuesday to Thursday, 15:00 to 21:00.",
+      "basis": "study",
+      "src": 2
+     },
+     {
+      "text": "Tools can schedule 10 minutes to 29 days ahead, up to 30 posts a day.",
+      "basis": "official",
+      "src": 1
+     }
+    ]
+   },
+   {
+    "title": "Reading the numbers",
+    "points": [
+     {
+      "text": "Your usual means the middle result of your last 10 posts of this kind, checked at the same age.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Check at 24 hours and again at 7 days. Never judge against other accounts.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Watch watch-time and shares before reactions.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "What to do next",
+    "points": [
+     {
+      "text": "Drop-off in the first 3 seconds: replace the opening shot.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Watched but not shared: add a club rivalry or a verdict worth passing on.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Do well with one subject: repeat that subject before changing format.",
+      "basis": "ours"
+     }
+    ]
+   },
+   {
+    "title": "Never",
+    "points": [
+     {
+      "text": "Never re-upload others' clips or stitch them with only reactions. Meta reduces their reach.",
+      "basis": "official",
+      "src": 3
+     },
+     {
+      "text": "Never ask for likes, shares, comments or tags.",
+      "basis": "official",
+      "src": 4
+     },
+     {
+      "text": "Never upload with another app's watermark.",
+      "basis": "ours"
+     }
+    ]
+   }
+  ],
+  "numbers": [
+   {
+    "key": "avg_watch",
+    "name": "Average watch time",
+    "good": "Above your usual",
+    "weak": "Below your usual",
+    "then": "Tighten the first 3 seconds."
+   },
+   {
+    "key": "shares_per_reach",
+    "name": "Shares per 100 reached",
+    "good": "Above your usual",
+    "weak": "Below your usual",
+    "then": "Give fans a side to share."
+   },
+   {
+    "key": "views_vs_usual",
+    "name": "Views at 7 days",
+    "good": "1.5 times your usual (judgement)",
+    "weak": "Under half your usual (judgement)",
+    "then": "Check originality warnings, then try a new hook."
+   }
+  ],
+  "words": {
+   "recipe": "1. Same video file, no other app's watermark, 90 seconds or less. 2. Plain sentence saying what and why. 3. A question. 4. Up to 3 tags. 5. No link.",
+   "example": {
+    "title": "Why does Cunha fall when he shoots?",
+    "caption": "Matheus Cunha keeps ending up on the floor after shooting, and we think he means to.\nHave you seen anyone else do it?",
+    "hashtags": [
+     "#Cunha",
+     "#ManUnited"
+    ],
+    "firstComment": ""
+   }
+  },
+  "sources": [
+   {
+    "label": "Meta: cracking down on spammy content (2025)",
+    "url": "https://about.fb.com/news/2025/04/cracking-down-spammy-content-facebook/"
+   },
+   {
+    "label": "Meta developers: publishing Page Reels",
+    "url": "https://developers.facebook.com/docs/video-api/guides/reels-publishing"
+   },
+   {
+    "label": "Sprout Social: UK best times, 230 million engagements",
+    "url": "https://sproutsocial.com/insights/best-times-to-post-on-social-media-uk/"
+   },
+   {
+    "label": "Meta: rewarding original creators (March 2026)",
+    "url": "https://about.fb.com/news/2026/03/rewarding-original-creators-on-facebook/"
+   },
+   {
+    "label": "Meta: engagement bait",
+    "url": "https://transparency.meta.com/en-gb/features/approach-to-ranking/content-distribution-guidelines/engagement-bait/"
+   }
+  ]
+ },
+ {
+  "platform": "facebook_page",
+  "kind": "long",
+  "name": "Facebook Page long videos",
+  "checked": "2026-12-25",
+  "inShort": "Upload the video itself, not a YouTube link, and front-load the story.",
+  "limits": {
+   "titleMax": null,
+   "titleShown": null,
+   "captionMax": null,
+   "captionShown": null,
+   "hashtagsMax": null,
+   "hashtagsGood": [
+    0,
+    3
+   ],
+   "tagsMaxChars": null,
+   "secondsMin": null,
+   "secondsMax": null,
+   "ratio": [
+    "16:9",
+    "4:5",
+    "9:16"
+   ],
+   "bytesMax": null,
+   "imagesMax": null,
+   "linksClickable": true,
+   "scheduleWorks": true
+  },
+  "cadence": {
+   "min": 1,
+   "max": 2,
+   "per": "week",
+   "why": "Only when you already have a YouTube long video worth re-cutting (judgement)."
+  },
+  "times": {
+   "best": [
+    "15:00-21:00 Tuesday to Thursday"
+   ],
+   "note": "UK time. Start here, then trust your own numbers."
+  },
+  "sections": [
+   {
+    "title": "Hook and first 2 seconds",
+    "points": [
+     {
+      "text": "Start with the most surprising moment, with words on screen. People meet it mid-scroll.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Consider a shorter cut than YouTube's, with the answer signposted early.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Title",
+    "points": [
+     {
+      "text": "Use a plain question with the player's name. Drop YouTube-only brackets if they read oddly.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Caption or description",
+    "points": [
+     {
+      "text": "Two or three sentences: what, why it matters, one question.",
+      "basis": "ours"
+     },
+     {
+      "text": "Do not paste the YouTube description with chapters and tags.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Hashtags and tags",
+    "points": [
+     {
+      "text": "Use 0 to 3.",
+      "basis": "ours"
+     },
+     {
+      "text": "Long captions stuffed with hashtags get less reach.",
+      "basis": "official",
+      "src": 0
+     }
+    ]
+   },
+   {
+    "title": "Cover or thumbnail",
+    "points": [
+     {
+      "text": "Upload a bright cover with a face and few words, checked at phone size.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "How often and when",
+    "points": [
+     {
+      "text": "Meta announced all Facebook videos become Reels, with no length limit. Your screen may say Reel.",
+      "basis": "judgement",
+      "src": 1
+     },
+     {
+      "text": "Post it a day or more after YouTube, so YouTube gets first go.",
+      "basis": "judgement"
+     },
+     {
+      "text": "UK engagement is highest Tuesday to Thursday, 15:00 to 21:00.",
+      "basis": "study",
+      "src": 2
+     }
+    ]
+   },
+   {
+    "title": "Reading the numbers",
+    "points": [
+     {
+      "text": "Your usual means the middle result of your last 10 posts of this kind, checked at the same age.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Check at 24 hours and again at 7 days. Never judge against other accounts.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Read average watch time, not views: a view can be very short.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "What to do next",
+    "points": [
+     {
+      "text": "Most leave early: post a shorter Reel-length cut next time.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Good watch time: make this a regular slot.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Little reach twice running: stop, and put the effort into Reels and pictures.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Never",
+    "points": [
+     {
+      "text": "Never post a bare YouTube link instead of the video.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Never upload other people's footage with light edits.",
+      "basis": "official",
+      "src": 3
+     },
+     {
+      "text": "Never ask for shares or tags.",
+      "basis": "official",
+      "src": 4
+     }
+    ]
+   }
+  ],
+  "numbers": [
+   {
+    "key": "avg_watch",
+    "name": "Average watch time",
+    "good": "Above your usual",
+    "weak": "Below your usual",
+    "then": "Cut a shorter version."
+   },
+   {
+    "key": "shares_per_reach",
+    "name": "Shares per 100 reached",
+    "good": "Above your usual",
+    "weak": "Zero",
+    "then": "Change the angle to something fans argue about."
+   },
+   {
+    "key": "views_vs_usual",
+    "name": "Views at 7 days",
+    "good": "At or above your usual",
+    "weak": "Under half your usual (judgement)",
+    "then": "Do not repeat this format yet; use Reels instead."
+   }
+  ],
+  "words": {
+   "recipe": "1. Upload the file itself. 2. Title: the question. 3. Two sentences and one question. 4. No chapters or tag list. 5. Link only if you can spare one.",
+   "example": {
+    "title": "Why does Cunha fall when he shoots?",
+    "caption": "We slowed Cunha's shots right down. The fall looks like part of the technique.\nDo you buy it?",
+    "hashtags": [
+     "#Cunha"
+    ],
+    "firstComment": ""
+   }
+  },
+  "sources": [
+   {
+    "label": "Meta: cracking down on spammy content (2025)",
+    "url": "https://about.fb.com/news/2025/04/cracking-down-spammy-content-facebook/"
+   },
+   {
+    "label": "TechCrunch: all Facebook videos become Reels (2025)",
+    "url": "https://techcrunch.com/2025/06/17/facebook-announces-that-all-videos-on-its-platform-will-soon-be-shared-as-reels"
+   },
+   {
+    "label": "Sprout Social: UK best times, 230 million engagements",
+    "url": "https://sproutsocial.com/insights/best-times-to-post-on-social-media-uk/"
+   },
+   {
+    "label": "Meta: rewarding original creators (March 2026)",
+    "url": "https://about.fb.com/news/2026/03/rewarding-original-creators-on-facebook/"
+   },
+   {
+    "label": "Meta: engagement bait",
+    "url": "https://transparency.meta.com/en-gb/features/approach-to-ranking/content-distribution-guidelines/engagement-bait/"
+   }
+  ]
+ },
+ {
+  "platform": "facebook_page",
+  "kind": "static",
+  "name": "Facebook Page photos",
+  "checked": "2026-12-25",
+  "inShort": "One strong picture that tells the whole story, then a real question.",
+  "limits": {
+   "titleMax": null,
+   "titleShown": null,
+   "captionMax": null,
+   "captionShown": null,
+   "hashtagsMax": null,
+   "hashtagsGood": [
+    0,
+    0
+   ],
+   "tagsMaxChars": null,
+   "secondsMin": null,
+   "secondsMax": null,
+   "ratio": [
+    "4:5",
+    "1:1"
+   ],
+   "bytesMax": null,
+   "imagesMax": null,
+   "linksClickable": true,
+   "scheduleWorks": true
+  },
+  "cadence": {
+   "min": 1,
+   "max": 4,
+   "per": "day",
+   "why": "Big football pages post many a day; start small and grow only if typical results hold."
+  },
+  "times": {
+   "best": [
+    "10:00-14:00",
+    "18:00-22:00",
+    "full time + 15-30 min"
+   ],
+   "note": "UK time, from our study of football photo pages."
+  },
+  "sections": [
+   {
+    "title": "Hook and first 2 seconds",
+    "points": [
+     {
+      "text": "One big number or face. It must make sense in one second, without swiping.",
+      "basis": "ours"
+     },
+     {
+      "text": "Prefer a single picture here; use slide one of your Instagram set.",
+      "basis": "ours"
+     }
+    ]
+   },
+   {
+    "title": "Title",
+    "points": [
+     {
+      "text": "No separate title. Put one short capitals label on the picture.",
+      "basis": "ours"
+     }
+    ]
+   },
+   {
+    "title": "Caption or description",
+    "points": [
+     {
+      "text": "Fact with one capitalised word and a number, then a question about what happens next.",
+      "basis": "ours"
+     },
+     {
+      "text": "A few emojis are fine for this format if they sound like you.",
+      "basis": "ours"
+     },
+     {
+      "text": "Keep links out; they pull the post down to a link post.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Hashtags and tags",
+    "points": [
+     {
+      "text": "Use none. The football photo pages we studied post pictures without them.",
+      "basis": "ours"
+     }
+    ]
+   },
+   {
+    "title": "Cover or thumbnail",
+    "points": [
+     {
+      "text": "The picture is the cover. Use 4:5, high contrast and whole faces.",
+      "basis": "ours"
+     },
+     {
+      "text": "Tables need up and down arrows and the story's row highlighted.",
+      "basis": "ours"
+     }
+    ]
+   },
+   {
+    "title": "How often and when",
+    "points": [
+     {
+      "text": "Combined XI before big games, team of the week Monday, result card at full time.",
+      "basis": "ours"
+     },
+     {
+      "text": "Publishers saw photo posts rise on Facebook in 2025.",
+      "basis": "study",
+      "src": 0
+     },
+     {
+      "text": "A second showing of your best card late in the day can still earn.",
+      "basis": "ours"
+     }
+    ]
+   },
+   {
+    "title": "Reading the numbers",
+    "points": [
+     {
+      "text": "Your usual means the middle result of your last 10 posts of this kind, checked at the same age.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Check at 24 hours and again at 7 days. Never judge against other accounts.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Count reactions, comments and shares together, per template.",
+      "basis": "ours"
+     }
+    ]
+   },
+   {
+    "title": "What to do next",
+    "points": [
+     {
+      "text": "A template under your usual for a month: drop it.",
+      "basis": "ours"
+     },
+     {
+      "text": "Comments low: ask about a specific player left out.",
+      "basis": "judgement"
+     },
+     {
+      "text": "A hit: make it a numbered weekly series.",
+      "basis": "ours"
+     }
+    ]
+   },
+   {
+    "title": "Never",
+    "points": [
+     {
+      "text": "Never repost another page's graphic, even watermarked.",
+      "basis": "official",
+      "src": 1
+     },
+     {
+      "text": "Never write 'comment YES' or 'like for this one'.",
+      "basis": "official",
+      "src": 2
+     },
+     {
+      "text": "Never post an unchecked number.",
+      "basis": "ours"
+     },
+     {
+      "text": "Never lift agency or search photos without the right to use them.",
+      "basis": "ours"
+     }
+    ]
+   }
+  ],
+  "numbers": [
+   {
+    "key": "engagement_vs_usual",
+    "name": "Reactions, comments and shares",
+    "good": "1.5 times your usual (judgement)",
+    "weak": "Under half your usual (judgement)",
+    "then": "Change subject first, then layout."
+   },
+   {
+    "key": "shares_per_reach",
+    "name": "Shares per 100 reached",
+    "good": "Above your usual",
+    "weak": "Below your usual",
+    "then": "Make it a fact or table people want to show a mate."
+   },
+   {
+    "key": "comments",
+    "name": "Comments",
+    "good": "Above your usual",
+    "weak": "Near zero",
+    "then": "Ask a sharper question."
+   }
+  ],
+  "words": {
+   "recipe": "1. One picture holding the whole story. 2. Caption: fact with a number, then a question. 3. No hashtags, no link.",
+   "example": {
+    "title": "",
+    "caption": "Cunha ends up on the FLOOR after shooting again. We think it's deliberate.\nClumsy or clever?",
+    "hashtags": [],
+    "firstComment": ""
+   }
+  },
+  "sources": [
+   {
+    "label": "NewsWhip: Facebook photo posts for publishers (2025)",
+    "url": "https://www.newswhip.com/2025/05/facebook-engagement-has-exploded-for-news-publishers-in-2025/"
+   },
+   {
+    "label": "Meta: rewarding original creators (March 2026)",
+    "url": "https://about.fb.com/news/2026/03/rewarding-original-creators-on-facebook/"
+   },
+   {
+    "label": "Meta: engagement bait",
+    "url": "https://transparency.meta.com/en-gb/features/approach-to-ranking/content-distribution-guidelines/engagement-bait/"
+   }
+  ]
+ },
+ {
+  "platform": "facebook_profile",
+  "kind": "any",
+  "name": "Facebook personal profile (professional mode)",
+  "checked": "2026-12-25",
+  "inShort": "Post by hand, sound like a person, post only your own things, and never let a tool near the login.",
+  "limits": {
+   "titleMax": null,
+   "titleShown": null,
+   "captionMax": null,
+   "captionShown": null,
+   "hashtagsMax": null,
+   "hashtagsGood": [
+    0,
+    2
+   ],
+   "tagsMaxChars": null,
+   "secondsMin": null,
+   "secondsMax": null,
+   "ratio": [
+    "9:16",
+    "4:5",
+    "1:1",
+    "16:9"
+   ],
+   "bytesMax": null,
+   "imagesMax": null,
+   "linksClickable": true,
+   "scheduleWorks": null
+  },
+  "cadence": {
+   "min": 3,
+   "max": 7,
+   "per": "week",
+   "why": "Enough to stay visible without looking like a feed of adverts (judgement)."
+  },
+  "times": {
+   "best": [
+    "06:00-11:00 weekdays",
+    "15:00-21:00 Tuesday to Thursday"
+   ],
+   "note": "UK time. Post when you can stay for replies."
+  },
+  "sections": [
+   {
+    "title": "Hook and first 2 seconds",
+    "points": [
+     {
+      "text": "Open with something only you could say: your opinion, what you made, what happened.",
+      "basis": "judgement"
+     },
+     {
+      "text": "For video, show the moment first with words on screen.",
+      "basis": "ours"
+     }
+    ]
+   },
+   {
+    "title": "Title",
+    "points": [
+     {
+      "text": "No title needed. Make the first line a plain, human sentence.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Caption or description",
+    "points": [
+     {
+      "text": "Write it fresh, in first person. Do not paste the Page caption.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Keep it short and on topic; long, stuffed or unrelated captions lose reach.",
+      "basis": "official",
+      "src": 0
+     },
+     {
+      "text": "Meta limits some unpaid professional accounts to two outside links a month. Save yours.",
+      "basis": "judgement",
+      "src": 1
+     }
+    ]
+   },
+   {
+    "title": "Hashtags and tags",
+    "points": [
+     {
+      "text": "None, or one or two that fit.",
+      "basis": "ours"
+     }
+    ]
+   },
+   {
+    "title": "Cover or thumbnail",
+    "points": [
+     {
+      "text": "Use a real frame or your own photo. For a video, pick the cover by hand.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "How often and when",
+    "points": [
+     {
+      "text": "Post by hand in the app, and be there for the first half hour to reply.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Morning and late-afternoon slots perform well on Facebook. Treat both as tests.",
+      "basis": "study",
+      "src": 2
+     },
+     {
+      "text": "Leave at least a few hours between posts.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Reading the numbers",
+    "points": [
+     {
+      "text": "Your usual means the middle result of your last 10 posts of this kind, checked at the same age.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Check at 24 hours and again at 7 days. Never judge against other accounts.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Read comments from real people and follower change, more than views.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "What to do next",
+    "points": [
+     {
+      "text": "Low reach: check Professional dashboard and Account Status for warnings before posting more.",
+      "basis": "judgement"
+     },
+     {
+      "text": "A post starts real talk: follow it up with your next one.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Any warning, restriction or odd login: stop, fix it, and change nothing else meanwhile.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Never",
+    "points": [
+     {
+      "text": "Never use automation or any tool that posts, clicks or messages for you.",
+      "basis": "official",
+      "src": 3
+     },
+     {
+      "text": "Never scrape, or let a tool collect data from the profile.",
+      "basis": "official",
+      "src": 3
+     },
+     {
+      "text": "Never give any tool, app or person your password or access token to log in.",
+      "basis": "official",
+      "src": 3
+     },
+     {
+      "text": "Never re-upload other people's content with small edits.",
+      "basis": "official",
+      "src": 4
+     },
+     {
+      "text": "Never ask for likes, shares or tags, or join like-swapping groups.",
+      "basis": "official",
+      "src": 5
+     },
+     {
+      "text": "Never test a risky idea here first. Try it on a Page.",
+      "basis": "judgement"
+     }
+    ]
+   }
+  ],
+  "numbers": [
+   {
+    "key": "comments_real",
+    "name": "Comments from real people",
+    "good": "Above your usual",
+    "weak": "Near zero",
+    "then": "Ask about something you actually want to know."
+   },
+   {
+    "key": "reach_vs_usual",
+    "name": "Reach at 48 hours",
+    "good": "At or above your usual",
+    "weak": "Under half for three posts running (judgement)",
+    "then": "Check Account Status, then slow down and post something personal and original."
+   },
+   {
+    "key": "follower_change",
+    "name": "Followers gained in a week",
+    "good": "Positive",
+    "weak": "Falling (judgement)",
+    "then": "Cut the promotional posts."
+   }
+  ],
+  "words": {
+   "recipe": "1. Do not copy the Page post. 2. One or two sentences as yourself. 3. A question you will answer. 4. Upload the file directly. 5. No link unless it is worth one of your allowance.",
+   "example": {
+    "title": "",
+    "caption": "I've watched Cunha fall over about fifty times this week and I'm convinced he does it on purpose. Talk me out of it.",
+    "hashtags": [],
+    "firstComment": ""
+   }
+  },
+  "sources": [
+   {
+    "label": "Meta: cracking down on spammy content (2025)",
+    "url": "https://about.fb.com/news/2025/04/cracking-down-spammy-content-facebook/"
+   },
+   {
+    "label": "Social Media Today: two-link limit for unpaid accounts (Sept 2026)",
+    "url": "https://www.socialmediatoday.com/news/facebook-pages-get-charged-for-link-posts/830743"
+   },
+   {
+    "label": "Buffer: best times to post, 52 million posts (2026)",
+    "url": "https://buffer.com/resources/best-time-to-post-social-media/"
+   },
+   {
+    "label": "Facebook Terms of Service",
+    "url": "https://www.facebook.com/legal/terms"
+   },
+   {
+    "label": "Meta: rewarding original creators (March 2026)",
+    "url": "https://about.fb.com/news/2026/03/rewarding-original-creators-on-facebook/"
+   },
+   {
+    "label": "Meta: engagement bait",
+    "url": "https://transparency.meta.com/en-gb/features/approach-to-ranking/content-distribution-guidelines/engagement-bait/"
+   }
+  ]
+ },
+ {
+  "platform": "tiktok",
+  "kind": "short",
+  "name": "TikTok videos",
+  "checked": "2026-12-25",
+  "inShort": "Hook in the first second, say and show the search words, and use only music cleared for businesses.",
+  "limits": {
+   "titleMax": null,
+   "titleShown": null,
+   "captionMax": 2200,
+   "captionShown": null,
+   "hashtagsMax": 5,
+   "hashtagsGood": [
+    3,
+    5
+   ],
+   "tagsMaxChars": null,
+   "secondsMin": null,
+   "secondsMax": 600,
+   "ratio": [
+    "9:16"
+   ],
+   "bytesMax": 4294967296,
+   "imagesMax": null,
+   "linksClickable": false,
+   "scheduleWorks": true
+  },
+  "cadence": {
+   "min": 2,
+   "max": 5,
+   "per": "week",
+   "why": "Buffer found the biggest gain going from 1 to 2 to 5 posts a week."
+  },
+  "times": {
+   "best": [
+    "15:00-23:00 Wednesday",
+    "16:00-00:00 Monday and Thursday"
+   ],
+   "note": "UK time. Start here, then trust your own numbers."
+  },
+  "sections": [
+   {
+    "title": "Hook and first 2 seconds",
+    "points": [
+     {
+      "text": "Show the key message in the first 3 seconds. TikTok's advert data backs this.",
+      "basis": "study",
+      "src": 0
+     },
+     {
+      "text": "Use a spoken line, 5 to 8 words of text and a moving picture at once.",
+      "basis": "ours"
+     },
+     {
+      "text": "Keep text clear of the bottom and right edges, where buttons sit.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Title",
+    "points": [
+     {
+      "text": "Videos have no separate title. The on-screen headline is your title.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Caption or description",
+    "points": [
+     {
+      "text": "Use the player and club words that you also say and show. They work as search terms.",
+      "basis": "ours"
+     },
+     {
+      "text": "End with a pointed question. Sound like a fan.",
+      "basis": "ours"
+     },
+     {
+      "text": "Do not rely on links in captions. Point people to your profile.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Publishing tools cap captions at 2,200 characters; typing in the app allows more.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Hashtags and tags",
+    "points": [
+     {
+      "text": "3 to 5 specific tags. TikTok stops at 5.",
+      "basis": "ours",
+      "src": 1
+     }
+    ]
+   },
+   {
+    "title": "Cover or thumbnail",
+    "points": [
+     {
+      "text": "Choose the cover in the app: a face plus 3 to 5 words, clear in the grid.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "How often and when",
+    "points": [
+     {
+      "text": "Post 2 to 5 times a week. More posts mean more chances of a breakout.",
+      "basis": "study",
+      "src": 2
+     },
+     {
+      "text": "UK engagement runs late: afternoons to midnight midweek.",
+      "basis": "study",
+      "src": 3
+     },
+     {
+      "text": "Schedule on desktop TikTok Studio, if your account offers it. Scheduled posts may not be editable.",
+      "basis": "judgement",
+      "src": 4
+     }
+    ]
+   },
+   {
+    "title": "Reading the numbers",
+    "points": [
+     {
+      "text": "Your usual means the middle result of your last 10 posts of this kind, checked at the same age.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Check at 24 hours and again at 7 days. Never judge against other accounts.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Views are very uneven on TikTok, so compare with your middle post, not your best.",
+      "basis": "study",
+      "src": 2
+     }
+    ]
+   },
+   {
+    "title": "What to do next",
+    "points": [
+     {
+      "text": "Most leave in the first seconds: new opening, same story, one retry.",
+      "basis": "judgement"
+     },
+     {
+      "text": "High finish rate but few views: keep the format; it has not found its audience yet.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Comments asking questions: answer the best one with a video reply.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Never",
+    "points": [
+     {
+      "text": "Never push people to inflate likes or follows. Such posts are kept off the For You feed.",
+      "basis": "official",
+      "src": 5
+     },
+     {
+      "text": "Never use general chart music for a brand. Use the Commercial Music Library.",
+      "basis": "official",
+      "src": 6
+     },
+     {
+      "text": "Never extract data with tools TikTok has not approved.",
+      "basis": "official",
+      "src": 7
+     },
+     {
+      "text": "Never post broadcast clips or other people's videos as your own.",
+      "basis": "ours"
+     }
+    ]
+   }
+  ],
+  "numbers": [
+   {
+    "key": "watched_3s",
+    "name": "Still watching after the first seconds",
+    "good": "Above your usual",
+    "weak": "Below your usual",
+    "then": "Replace the first frame and line."
+   },
+   {
+    "key": "avg_watch_pct",
+    "name": "Watched on average",
+    "good": "60% or more (judgement)",
+    "weak": "Under 40% (judgement)",
+    "then": "Shorten it."
+   },
+   {
+    "key": "finish_rate",
+    "name": "Watched to the end",
+    "good": "Above your usual",
+    "weak": "Below your usual",
+    "then": "Cut the outro and end on the payoff."
+   },
+   {
+    "key": "shares_per_view",
+    "name": "Shares per 1,000 views",
+    "good": "Above your usual",
+    "weak": "Below your usual",
+    "then": "Add a claim worth sending to a mate."
+   }
+  ],
+  "words": {
+   "recipe": "1. Same edit, but use TikTok's cleared music only. 2. On-screen headline with the name. 3. Caption: casual fact and a question, search words included. 4. 3 to 5 tags. 5. No link.",
+   "example": {
+    "title": "",
+    "caption": "why cunha falls every time he shoots. it's the standing foot\nclumsy or genius?",
+    "hashtags": [
+     "#cunha",
+     "#mufc",
+     "#premierleague",
+     "#footballtiktok",
+     "#knowitball"
+    ],
+    "firstComment": ""
+   }
+  },
+  "sources": [
+   {
+    "label": "TikTok: creative tips PDF (first 3 seconds, ads)",
+    "url": "https://ads.tiktok.com/business/library/Auction_Ads_Creative_Tips.pdf"
+   },
+   {
+    "label": "Planoly: TikTok 5-hashtag limit",
+    "url": "https://planoly.com/blog/tiktok-5-hashtag-limit"
+   },
+   {
+    "label": "Buffer: TikTok posting frequency study",
+    "url": "https://buffer.com/resources/how-often-should-you-post-on-tiktok/"
+   },
+   {
+    "label": "Sprout Social: UK best times, 230 million engagements",
+    "url": "https://sproutsocial.com/insights/best-times-to-post-on-social-media-uk/"
+   },
+   {
+    "label": "Buffer: how to schedule TikTok posts",
+    "url": "https://buffer.com/resources/how-to-schedule-tiktok-posts/"
+   },
+   {
+    "label": "TikTok Community Guidelines: integrity and authenticity",
+    "url": "https://www.tiktok.com/community-guidelines/en/integrity-authenticity/"
+   },
+   {
+    "label": "TikTok for Business: music for commercial use",
+    "url": "https://ads.tiktok.com/business/en-US/blog/audio-library-royalty-free-music"
+   },
+   {
+    "label": "TikTok Terms of Service (Europe)",
+    "url": "https://www.tiktok.com/legal/page/eea/terms-of-service/en"
+   }
+  ]
+ },
+ {
+  "platform": "tiktok",
+  "kind": "static",
+  "name": "TikTok photo carousels",
+  "checked": "2026-12-25",
+  "inShort": "Treat it as a swipe story: big words on slide one, one point per slide.",
+  "limits": {
+   "titleMax": 90,
+   "titleShown": null,
+   "captionMax": 4000,
+   "captionShown": null,
+   "hashtagsMax": 5,
+   "hashtagsGood": [
+    3,
+    5
+   ],
+   "tagsMaxChars": null,
+   "secondsMin": null,
+   "secondsMax": null,
+   "ratio": [
+    "9:16",
+    "3:4",
+    "4:5"
+   ],
+   "bytesMax": 20971520,
+   "imagesMax": 35,
+   "linksClickable": false,
+   "scheduleWorks": null
+  },
+  "cadence": {
+   "min": 1,
+   "max": 3,
+   "per": "week",
+   "why": "A cheap extra alongside videos until your numbers prove it (judgement)."
+  },
+  "times": {
+   "best": [
+    "16:00-23:00 Monday to Thursday"
+   ],
+   "note": "UK time. Start here, then trust your own numbers."
+  },
+  "sections": [
+   {
+    "title": "Hook and first 2 seconds",
+    "points": [
+     {
+      "text": "Slide one is the hook: a face and a claim that needs the next slide.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Use 4 to 8 slides. The limit is 35, but shorter gets finished.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Title",
+    "points": [
+     {
+      "text": "Photo posts have a title of up to 90 characters. Put the name and hook in it.",
+      "basis": "official",
+      "src": 0
+     }
+    ]
+   },
+   {
+    "title": "Caption or description",
+    "points": [
+     {
+      "text": "Add the player and club words, then a question.",
+      "basis": "ours"
+     },
+     {
+      "text": "The description holds up to 4,000 characters. You rarely need more than two lines.",
+      "basis": "official",
+      "src": 0
+     }
+    ]
+   },
+   {
+    "title": "Hashtags and tags",
+    "points": [
+     {
+      "text": "3 to 5 specific tags, 5 at most.",
+      "basis": "ours",
+      "src": 1
+     }
+    ]
+   },
+   {
+    "title": "Cover or thumbnail",
+    "points": [
+     {
+      "text": "Set slide one as the cover. Keep words in the middle, away from buttons.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "How often and when",
+    "points": [
+     {
+      "text": "Upload JPEG or WebP, up to 1080p and 20 MB each.",
+      "basis": "official",
+      "src": 2
+     },
+     {
+      "text": "Do not post the Instagram crop unchecked. Look at it on TikTok's taller screen.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Add only music cleared for business use.",
+      "basis": "ours",
+      "src": 3
+     }
+    ]
+   },
+   {
+    "title": "Reading the numbers",
+    "points": [
+     {
+      "text": "Your usual means the middle result of your last 10 posts of this kind, checked at the same age.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Check at 24 hours and again at 7 days. Never judge against other accounts.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Look at how far through people swipe, if shown, and saves.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "What to do next",
+    "points": [
+     {
+      "text": "People stop at slide two: it repeated slide one. Give new information.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Beats your videos: make it a weekly series.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Three weak ones running: drop carousels for a month.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Never",
+    "points": [
+     {
+      "text": "Never bait likes or follows to reveal the last slide.",
+      "basis": "official",
+      "src": 4
+     },
+     {
+      "text": "Never post another page's graphics.",
+      "basis": "ours"
+     },
+     {
+      "text": "Never post unchecked numbers.",
+      "basis": "ours"
+     }
+    ]
+   }
+  ],
+  "numbers": [
+   {
+    "key": "views_vs_usual",
+    "name": "Views at 7 days",
+    "good": "At or above your usual for photos",
+    "weak": "Under half your usual (judgement)",
+    "then": "Change slide one."
+   },
+   {
+    "key": "saves_shares",
+    "name": "Saves plus shares per 1,000 views",
+    "good": "Above your usual",
+    "weak": "Below your usual",
+    "then": "Make slides worth keeping: a ranking or line-up."
+   },
+   {
+    "key": "comments",
+    "name": "Comments",
+    "good": "Above your usual",
+    "weak": "Near zero",
+    "then": "End with a choice between two names."
+   }
+  ],
+  "words": {
+   "recipe": "1. Slide one: the claim. 2. Middle slides: proof. 3. Last: the question. 4. Title under 90 characters. 5. 3 to 5 tags.",
+   "example": {
+    "title": "Cunha falls on purpose. Look at the foot",
+    "caption": "swipe and tell us if we're wrong. clumsy or genius?",
+    "hashtags": [
+     "#cunha",
+     "#mufc",
+     "#premierleague"
+    ],
+    "firstComment": ""
+   }
+  },
+  "sources": [
+   {
+    "label": "TikTok developers: photo post fields",
+    "url": "https://developers.tiktok.com/doc/content-posting-api-reference-photo-post"
+   },
+   {
+    "label": "Planoly: TikTok 5-hashtag limit",
+    "url": "https://planoly.com/blog/tiktok-5-hashtag-limit"
+   },
+   {
+    "label": "TikTok developers: media requirements",
+    "url": "https://developers.tiktok.com/doc/content-posting-api-media-requirements"
+   },
+   {
+    "label": "TikTok for Business: music for commercial use",
+    "url": "https://ads.tiktok.com/business/en-US/blog/audio-library-royalty-free-music"
+   },
+   {
+    "label": "TikTok Community Guidelines: integrity and authenticity",
+    "url": "https://www.tiktok.com/community-guidelines/en/integrity-authenticity/"
+   }
+  ]
+ },
+ {
+  "platform": "x",
+  "kind": "any",
+  "name": "X",
+  "checked": "2026-12-25",
+  "inShort": "One sharp opinion with the clip or picture attached, posted while people are talking about it.",
+  "limits": {
+   "titleMax": null,
+   "titleShown": null,
+   "captionMax": 280,
+   "captionShown": 280,
+   "hashtagsMax": null,
+   "hashtagsGood": [
+    0,
+    2
+   ],
+   "tagsMaxChars": null,
+   "secondsMin": null,
+   "secondsMax": 140,
+   "ratio": [
+    "16:9",
+    "1:1",
+    "9:16",
+    "4:5"
+   ],
+   "bytesMax": 536870912,
+   "imagesMax": 4,
+   "linksClickable": true,
+   "scheduleWorks": true
+  },
+  "cadence": {
+   "min": 1,
+   "max": 4,
+   "per": "day",
+   "why": "X moves fast; post when you have something to say, not to fill a quota (judgement)."
+  },
+  "times": {
+   "best": [
+    "08:00-11:00 weekdays",
+    "during and just after big matches"
+   ],
+   "note": "UK time. Start here, then trust your own numbers."
+  },
+  "sections": [
+   {
+    "title": "Hook and first 2 seconds",
+    "points": [
+     {
+      "text": "The first line is the hook: the opinion or number, not an introduction.",
+      "basis": "judgement"
+     },
+     {
+      "text": "For video, show the moment in the first frame with text. It may play muted.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Title",
+    "points": [
+     {
+      "text": "No title. The first sentence is it.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Caption or description",
+    "points": [
+     {
+      "text": "A post holds 280 characters; a link counts as 23 and an emoji as 2.",
+      "basis": "official",
+      "src": 0
+     },
+     {
+      "text": "One thought, in your own voice. Longer posts need Premium.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Links are reportedly no longer penalised. Still make the post worth reading without one.",
+      "basis": "judgement",
+      "src": 1
+     }
+    ]
+   },
+   {
+    "title": "Hashtags and tags",
+    "points": [
+     {
+      "text": "X suggests no more than 2 hashtags. None is fine.",
+      "basis": "official",
+      "src": 2
+     }
+    ]
+   },
+   {
+    "title": "Cover or thumbnail",
+    "points": [
+     {
+      "text": "Attach the video or up to 4 pictures. Check how multiple pictures crop.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "How often and when",
+    "points": [
+     {
+      "text": "Without Premium, keep video to 2 minutes 20 seconds.",
+      "basis": "judgement",
+      "src": 3
+     },
+     {
+      "text": "After a match, post as soon as the video is right, ideally within an hour of full time.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Buffer's data favours weekday mornings. Match moments can beat any timetable.",
+      "basis": "study",
+      "src": 4
+     }
+    ]
+   },
+   {
+    "title": "Reading the numbers",
+    "points": [
+     {
+      "text": "Your usual means the middle result of your last 10 posts of this kind, checked at the same age.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Check at 24 hours and again at 7 days. Never judge against other accounts.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Read replies, reposts and quotes before likes.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "What to do next",
+    "points": [
+     {
+      "text": "No replies: state a position someone could disagree with.",
+      "basis": "judgement"
+     },
+     {
+      "text": "A post takes off: reply to it with the full video or the next fact.",
+      "basis": "judgement"
+     },
+     {
+      "text": "Video ignored: post one still with the same line next time.",
+      "basis": "judgement"
+     }
+    ]
+   },
+   {
+    "title": "Never",
+    "points": [
+     {
+      "text": "Never post the same or near-identical text repeatedly or across accounts.",
+      "basis": "official",
+      "src": 5
+     },
+     {
+      "text": "Never jump on unrelated trending hashtags.",
+      "basis": "official",
+      "src": 6
+     },
+     {
+      "text": "Never automate posts about trending topics.",
+      "basis": "official",
+      "src": 5
+     },
+     {
+      "text": "Never post match broadcast clips you do not own.",
+      "basis": "ours"
+     }
+    ]
+   }
+  ],
+  "numbers": [
+   {
+    "key": "engagement_rate",
+    "name": "Replies, reposts and likes per 100 views",
+    "good": "Above your usual",
+    "weak": "Below your usual",
+    "then": "Make the first line a clearer opinion."
+   },
+   {
+    "key": "reposts_quotes",
+    "name": "Reposts and quotes",
+    "good": "Above your usual",
+    "weak": "Zero",
+    "then": "Add a fact or table worth passing on."
+   },
+   {
+    "key": "impressions_vs_usual",
+    "name": "Impressions at 24 hours",
+    "good": "1.5 times your usual (judgement)",
+    "weak": "Under half your usual (judgement)",
+    "then": "Try a match moment instead of an evergreen post."
+   }
+  ],
+  "words": {
+   "recipe": "1. One opinion in under 200 characters. 2. Attach the clip natively, 2 minutes 20 or less. 3. No hashtags, or one. 4. Put the long video in a reply if it adds something.",
+   "example": {
+    "title": "",
+    "caption": "Cunha falling when he shoots isn't clumsiness. Watch the standing foot and tell me I'm wrong.",
+    "hashtags": [],
+    "firstComment": "Full breakdown: (link to the YouTube video)"
+   }
+  },
+  "sources": [
+   {
+    "label": "X developers: counting characters",
+    "url": "https://docs.x.com/fundamentals/counting-characters"
+   },
+   {
+    "label": "Siècle Digital: X says links are no longer penalised (July 2026)",
+    "url": "https://siecledigital.fr/2026/07/31/elon-musk-affirme-que-x-ne-penalise-plus-les-publications-contenant-un-lien-externe/"
+   },
+   {
+    "label": "X Help: how to use hashtags",
+    "url": "https://help.x.com/en/using-x/how-to-use-hashtags"
+   },
+   {
+    "label": "X Help: longer videos for Premium",
+    "url": "https://help.x.com/en/using-x/premium-longer-videos"
+   },
+   {
+    "label": "Buffer: best times to post, 52 million posts (2026)",
+    "url": "https://buffer.com/resources/best-time-to-post-social-media/"
+   },
+   {
+    "label": "X Help: automation rules",
+    "url": "https://help.x.com/en/rules-and-policies/x-automation"
+   },
+   {
+    "label": "X Help: platform manipulation rules",
+    "url": "https://help.x.com/en/rules-and-policies/platform-manipulation"
+   }
+  ]
+ }
+]

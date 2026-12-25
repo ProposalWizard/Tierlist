@@ -3856,6 +3856,33 @@ export const ADMIN_GUIDES = {
     dev: "app/admin/marketing/results/page.tsx · components/admin/marketing/ResultsPanel.tsx · lib/publish/{library,libdb}.ts · /api/admin/publish?lite=1, /api/admin/publish/tick?fresh=1, /api/admin/marketing/library/lessons",
   },
 
+  "/admin/marketing/youtube": {
+    title: "YouTube numbers",
+    what: "How the connected YouTube channel is doing: its last 28 days, its latest 25 videos with three numbers each, and for each video the moment people stop watching. Copy for Claude gives you the same numbers as text to paste into a chat.",
+    buttons: [
+      { group: "Which accounts", items: [
+        ["Football / Content / Knowitball", "Switches to the YouTube channel connected to that set of accounts. Football and Content are locked to their owner."],
+      ] },
+      { group: "The channel", items: [
+        ["Connect YouTube / Reconnect YouTube", "Only shows when something is wrong. Opens Google: pick the channel and tick every box. Google then sends you to the Accounts page; press YouTube to come back here."],
+        ["Copy for Claude", "Copies the channel and the list as plain text. Paste it into a chat with Claude."],
+        ["↻ Check now", "Asks YouTube for the numbers again."],
+        ["Thumbnail click rate is not here. Where to see it", "Google does not give that number to this page. Opens the way to it in YouTube Studio."],
+      ] },
+      { group: "The videos", items: [
+        ["A video", "Opens it: the line of who is still watching, the biggest drop, all its numbers and where its viewers came from. Press again to close."],
+        ["The line", "Slide a finger or the mouse along it to read any moment. The red dot is where the biggest drop starts. The first seconds are left out, because every video loses people there."],
+        ["The line as numbers", "The same line as a list of times."],
+        ["Copy this video for Claude", "Copies that video's numbers, its line and its biggest drop as plain text."],
+        ["Watch on YouTube", "Opens the video."],
+      ] },
+    ],
+    saving: ["Nothing is saved. The page reads YouTube when you open it, open a video or press Check now.", "Views, likes and comments of a video are live. The other numbers are counted by Google 2 to 3 days later."],
+    inGame: ["Nowhere. This is for our own YouTube channel."],
+    needs: ["The channel connected with every box ticked (Connect YouTube).", "The site's Google keys, and YouTube Analytics API switched on in the Google Cloud project they belong to."],
+    dev: "app/admin/marketing/youtube/page.tsx · components/admin/marketing/YouTubePanel.tsx · lib/publish/{analytics,analyticsLive}.ts · GET /api/admin/publish/analytics?space=kib[&video=ID] (admin, or the chat key) · node scripts/publish/post.mjs --analytics --space kib [--video ID] · tests/star/youtubeAnalytics.mts",
+  },
+
   "/admin/marketing/post": {
     title: "Post",
     what: "The guided way to post a video: pick it, check the words for each app, choose where it goes and when, send it, then watch every account go live. It uses the same queue and timer as Publish; the words come from the Library.",
