@@ -56,6 +56,9 @@ export function whereNow() {
     .map(([, slug, team, how]) => ({ kind: "short", key: `wn50:${slug}`, title: `${team} ${how === "now" ? "Where Are They Now" : "Where Did They End Up"}`, stage: "review", who: "Harry", series: "Where Are They Now", note: "The finished file and its cover are on Frame.io, in Short Form, Bank, Where Are They Now.", words: caps.get(slug) })).sort((a, b) => a.title.localeCompare(b.title, "en"));
 }
 /* ------------------------------------------------ long videos: the register, the board and the plan to 18 January */
+/** Its own script says: do not film or post from this. Then it waits, without a day, until it is written again. */
+const HOLD = /^> \*\*FRAMING REPLACED/m, WAITS = "On hold since 25 Dec: a devlog shows a past build as the game right now, and the shorts follow the episode whose build they show. Do not film or post from this script.";
+const waits = (v, says) => { if (!HOLD.test(says)) return v; const { planDate, planTime, ...rest } = v; return { ...rest, stage: "script", note: cut([WAITS, v.note].filter(Boolean).join("\n\n"), 1950) }; };
 const STAGE = { idea: "idea", script: "script", "script-ok": "script", making: "making", edit: "making", check: "review", posted: "posted" };
 export function longs() {
   const board = json("marketing/board.json", []), plan = PLAN;
@@ -64,7 +67,7 @@ export function longs() {
     const dir = folder.split(",")[0].trim(), card = board.find((c) => c.id === dir || c.id.startsWith(`${code}-`)), now = plan.videos.find((v) => v.id === dir || v.id.startsWith(`${code}-`)), name = plain(title).replace(/\s*\((was|out since|The Slip)[^)]*\)/g, "").trim();
     const say = now ? [now.stateText, now.youDo && `Your part (${now.you}): ${now.youDo}`, now.why && `Why: ${now.why}`, now.open && `How it opens: ${now.open}`, now.took, now.short && `The short: ${now.short}`, ...(now.links ?? []).map(([l, u]) => `${l}: ${u}`)] : [card?.line];
     return { kind: "long", num: Number(code), title: now ? now.title : /\(Why Is Bellingham/.test(title) ? "Why Is Bellingham Always On The Floor?" : name, stage: now ? "making" : card ? STAGE[card.stage] ?? "making" : "making", who: "Harry", series: /Haaland Paradox|Raphinha|Mbappe Chop/.test(title) ? "Explainer" : /Imperialism/.test(title) ? "Imperialism" : /Claude|ChatGPT|An AI/.test(title) ? "AI v AI" : /Born as/i.test(title) ? "Born As" : null, note: cut(say.filter(Boolean).map((s) => plain(s)).join("\n\n"), 1950), ...(now ? day(now.date, Number(/\d{4}/.exec(plan.made ?? "2026")?.[0] ?? 2026)) : card?.postOn ? { planDate: card.postOn } : {}), ...script(dir) };
-  }).map((v) => gone(v, isOut("long", String(v.num).padStart(3, "0"))));
+  }).map((v) => gone(waits(v, v.script ?? ""), isOut("long", String(v.num).padStart(3, "0"))));
 }
 /** The newest written script in a video's folder. */
 function script(dir) {
@@ -96,7 +99,7 @@ export function devlogs() {
     const r = list.get(Number(n)), lines = body.split("\n").filter((l) => /^> ?\S/.test(l)).map((l) => l.replace(/^> ?/, "").trim()), rest = body.split("\n").filter((l) => l.trim() && !/^>/.test(l)).join("\n").trim(); if (!r || !lines.length) return [];
     return [{ ...base, key: `devlog:s${n}`, title: plain(r[1]), stage: "script", note: cut([/hold/i.test(r[0]) && "On hold.", r[2] && `Before to now: ${plain(r[2])}`, r[4] && `The question at the end: ${plain(r[4])}`].filter(Boolean).join("\n\n"), 1900), script: [lines.join("\n\n"), "## Notes", lines.some((l) => l.includes("{DAY}")) && "{DAY} is the number of days since 25 July 2026, which is day 1.", rest].filter(Boolean).join("\n\n") }];
   });
-  return [...dated, ...waiting];
+  return [...dated.map((v) => waits(v, says)), ...waiting.map((v) => waits(v, next))];
 }
 /** The list of 240 ideas, as something you can read. */
 function ideas3d(t) { return t.split("\n").filter((l) => l.trim() && !/^# One idea a line/.test(l)).map((l) => { if (l.startsWith("# ")) return `\n## ${({ TRUE: "True stories", WHY: "Why and how", WHATIF: "What if", BLOCK: "Block world", COULD: "Could they", SILENT: "No words" })[l.slice(2).trim()] ?? l.slice(2).trim().toLowerCase().replace(/^./, (c) => c.toUpperCase())}\n`; const [first, end] = l.split("|").map((x) => x.trim()); return `- **${first}** ${end ?? ""}`; }).join("\n").trim(); }

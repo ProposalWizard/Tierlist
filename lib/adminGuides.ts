@@ -3688,6 +3688,48 @@ export const ADMIN_GUIDES = {
     dev: "app/star-dribble-stick-dev/page.tsx · lib/star/firstPersonDribble.ts (THE STICK) · components/star/CanvasMatch.tsx (dribbleControl, dribbleOnly) · tests/star/dribbleStick.mts",
   },
 
+  "/mb": {
+    title: "Moss & Bramble",
+    what: "A two-player run-and-jump game to play online with a friend. Our own characters, places and music. Only the team and testers can open it.",
+    buttons: [
+      { group: "Start", items: [
+        ["Play with a friend", "Opens your own room with a five-letter code. One of you is Moss, the other Bramble."],
+        ["Send the link", "Shares the room's link (on a computer it copies it). Your friend must be on the team or a tester."],
+        ["Got their code? / Join", "Type a friend's code to go into their room instead."],
+        ["Pick a place", "Shows the map once your friend is in. Either of you can choose; you both go."],
+        ["Two on this screen", "Computers only: two people on one keyboard, or with controllers."],
+        ["Play alone", "Just you, as Moss."],
+        ["Sound and music buttons", "Turn each on or off."],
+        ["Arrow (top left)", "Back one step; from the first screen, back to Knowitball."],
+      ] },
+      { group: "Playing on a phone", items: [
+        ["The two arrows", "Slide your thumb: near the middle walks, further out runs."],
+        ["Green up arrow", "Jump. Hold it to go higher. Against a wall it kicks you off it. With the kite, hold it to glide."],
+        ["Down arrow", "On the ground: duck, and slide if you were running. In the air: slam. Breaks crates and pots below you, and knocks your friend away if they are close."],
+        ["Pink hand", "Shows when your friend is next to you. Hold it to carry them, let go to throw them. Let go while holding down to put them down gently."],
+        ["Small puff button", "Wraps you in a dandelion puff. You float to your friend, who pops you by touching you. It costs no life."],
+        ["Pink leaf", "Throws a leaf. Only there while you have the leaf sling."],
+        ["Pause (top right)", "Stops the game. Online it can't stop your friend, who keeps playing."],
+      ] },
+      { group: "Playing on a computer", items: [
+        ["A D or arrows", "Move. Shift runs. Hold it next to your friend to carry them, let go to throw. With the sling it throws a leaf."],
+        ["W, Space or up", "Jump. Again in the air: a twirl that slows your fall. S or down ducks, and slams in the air."],
+        ["Q", "Puff up. On a shared keyboard, Bramble uses Backspace or right Ctrl."],
+        ["Esc or P", "Pause."],
+        ["Two on this screen", "Moss: A D W S and left Shift. Bramble: arrows and right Shift. Controllers work too."],
+      ] },
+      { group: "Lives and continues", items: [
+        ["The number after ×", "Lives left. You start with 5. Every 50 dewdrops gives you both one more."],
+        ["The purple flag", "Continues used. Run out of lives and it goes up by one, and you come back with 5 at the next lantern."],
+        ["The two cards on the map", "Each player's continues. Fewest is leading."],
+        ["New count", "Sets both players back to 5 lives and 0 continues. It asks once more first."],
+      ] },
+      { group: "After the bell", items: [["Next place", "Goes on to the next one."], ["Map", "Back to all eight places."]] },
+    ],
+    saving: ["The places you have opened, your seeds, best times, lives and continues are kept in this browser only. Another phone starts from the first place, but playing with a friend lets you into any place either of you has opened. Rooms are not stored anywhere."],
+    inGame: ["Only at /mb. Nothing links to it from the public site."],
+    dev: "app/mb, components/mb, lib/mb. Tests: tests/mb/levels.mts (every bell and seed can be reached), tests/mb/duo.mts (two phones on a bad line), tests/mb/together.mts (carry, throw, slam, lives, continues). The room line is lib/gaffers/net/wire.ts.",
+  },
   "/gaffers": {
     title: "Gaffers",
     what: "Knowitball's football card battler. You collect footballers as stickers, pick eight, and play three-minute matches on a rooftop pitch, against a computer rival or a friend online. Only the team can open it for now.",
