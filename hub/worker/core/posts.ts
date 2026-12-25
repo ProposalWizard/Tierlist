@@ -5,7 +5,7 @@
 import { spent } from "./usage";
 import { POST_STATE_NAMES, type Platform } from "../../shared/lists";
 import { stops } from "../../shared/checks";
-import { alike, fullOptions, TOO_LATE, usualOf } from "../../shared/post";
+import { alike, cantSet, fullOptions, TOO_LATE, usualOf } from "../../shared/post";
 import type * as T from "../../shared/types";
 import { clean, type Words } from "../../shared/words";
 import { niceWhen } from "../../shared/time";
@@ -129,7 +129,7 @@ const optionsFor = (p: T.Post, a: T.Account, o: T.PostOptions | null | undefined
 function addTarget(c: Ctx, p: T.Post, v: T.Video, pick: { accountId: string; words?: Words; options?: T.PostOptions }) {
   const a = c.t.accounts.get(pick.accountId); if (!a || a.archivedAt) throw oops("gone", "One of those accounts is gone.");
   const was = c.t.targets.first("postId=? AND accountId=?", p.id, a.id); if (was && was.state !== "cancelled") return;
-  const own = ownWords(c, v.id).get(a.id), first = wordsFor(v, a, own), words = pick.words ? clean({ ...pick.words, title: pick.words.title || first.title }) : first, options = optionsFor(p, a, pick.options ?? own?.options), /* A screen sends the words it showed. When those are the usual ones, they go on following the video. */ edited = !!pick.words && !alike(words, first);
+  const cant = cantSet(a, p.kind, pick.options); if (cant) throw oops("bad", cant); const own = ownWords(c, v.id).get(a.id), first = wordsFor(v, a, own), words = pick.words ? clean({ ...pick.words, title: pick.words.title || first.title }) : first, options = optionsFor(p, a, pick.options ?? own?.options), /* A screen sends the words it showed. When those are the usual ones, they go on following the video. */ edited = !!pick.words && !alike(words, first);
   // Back again before it was cleared away: what is there is used, or looked at first.
   if (was) { c.dropJob("post.tidy", was.id); hold(c, was); c.t.targets.patch(was.id, { state: "waiting", tries: 0, changedAt: c.now, ...(pick.words ? { words, edited } : {}), ...(pick.options ? { options } : {}) }); c.db.run("UPDATE targets SET error=NULL WHERE id=?", was.id); return; }
   c.t.targets.insert({ id: newId("t"), postId: p.id, accountId: a.id, words, options, edited, state: "waiting", step: null, tries: 0, error: null, externalId: null, link: null, doneAt: null, changedAt: c.now });
@@ -245,7 +245,7 @@ export const postRules = {
     const p = post(c, t.postId); if (p.state === "cancelled" || t.state === "cancelled") throw oops("no", "This post was cancelled. Make a new one."); if (p.state === "sending" && !maySayYes(c)) throw oops("no", "This post is already under way. Ask someone who can approve to change it.");
     if (a.seen && a.seen !== markOf(printNow(c, p))) throw oops("clash", "This changed while you were looking at it. Read it again, then try again.");
     const v = c.t.videos.get(p.videoId)!, acc = c.t.accounts.get(t.accountId)!, set = () => {
-      if (a.reset) saveOwn(c, v.id, acc.id, null, ownWords(c, v.id).get(acc.id)?.options ?? null);
+      const cant = cantSet(acc, p.kind, a.options); if (cant) throw oops("bad", cant); if (a.reset) saveOwn(c, v.id, acc.id, null, ownWords(c, v.id).get(acc.id)?.options ?? null);
       c.t.targets.patch(t.id, { ...(a.reset ? { words: firstWords(v, acc), edited: false } : a.words ? { words: clean({ ...t.words, ...a.words }), edited: true } : {}), ...(a.options !== undefined ? { options: optionsFor(p, acc, a.options && { ...t.options, ...a.options }) } : {}), changedAt: c.now }); lookAgain(c, t);
     };
     if (p.state === "draft" || p.state === "approved") { set(); changed(c, p.id, `the words for ${acc.name} changed`); }
