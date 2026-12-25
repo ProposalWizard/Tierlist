@@ -36,7 +36,7 @@ varying vec3 vP, vN; varying vec2 vUv; centroid varying vec3 vSoft, vTint; centr
 #ifdef LAMPS
 centroid varying vec3 vLamp;
 #endif
-uniform sampler2D tD, tNR; uniform float uLuma, uBump, uRough, uShine;
+uniform sampler2D tD, tNR; uniform float uLuma, uBump, uRough, uShine, uRich;
 ${BUMP}
 void main() {
   vec3 n = normalize(vN), v = normalize(uEye - vP), alb = vTint; float rough = uRough, alpha = 1.;
@@ -46,7 +46,7 @@ void main() {
       // painted wood: the colour is the paint, the grain only shows through it
       alb = mix(pic * vTint, vTint * mix(1., luma(pic) / uLuma, .6), vSunPaint.y);
     #else
-      alb = pic * vTint;
+      alb = pic * vTint; alb = mix(vec3(luma(alb)), alb, uRich);
     #endif
   #endif
   #ifdef BUMPS
@@ -94,13 +94,13 @@ void main() {
   ${OUT}
 }`;
 
-export interface Look { pic?: string; bumps?: string; luma?: number; bump?: number; rough?: number; shine?: number; def?: string[]; two?: boolean }
+export interface Look { pic?: string; bumps?: string; luma?: number; bump?: number; rough?: number; shine?: number; /** strength of its colour, 1 = as painted */ rich?: number; def?: string[]; two?: boolean }
 
 /** One surface. `still`: part of the garden (its light is baked), else a toy. */
 export function surface(u: Uniforms, pics: Pics, still: boolean, k: Look): T.ShaderMaterial {
   const defines: Record<string, string> = {}; if (still) defines.STILL = ""; if (k.pic) defines.PIC = ""; if (k.bumps) defines.BUMPS = ""; for (const d of k.def ?? []) defines[d] = "";
   const m = new T.ShaderMaterial({ defines, vertexShader: VERT, fragmentShader: `${LIGHT}${FILM}${SURF}`, side: k.two ? T.DoubleSide : T.FrontSide,
-    uniforms: { ...u, tD: { value: k.pic ? pics[k.pic] : null }, tNR: { value: k.bumps ? pics[k.bumps] : null }, uLuma: { value: k.luma ?? 0.2 }, uBump: { value: k.bump ?? 1 }, uRough: { value: k.rough ?? 0.6 }, uShine: { value: k.shine ?? 1 } } });
+    uniforms: { ...u, tD: { value: k.pic ? pics[k.pic] : null }, tNR: { value: k.bumps ? pics[k.bumps] : null }, uLuma: { value: k.luma ?? 0.2 }, uBump: { value: k.bump ?? 1 }, uRough: { value: k.rough ?? 0.6 }, uShine: { value: k.shine ?? 1 }, uRich: { value: k.rich ?? 1 } } });
   m.toneMapped = false; return m;
 }
 

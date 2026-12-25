@@ -47,7 +47,7 @@ export const STREET_LEVELS: Level[] = [
     cam: { at: [0.5, 2.35, 18.2], look: [-0.2, 2.35, 9], fov: 60 }, ball: [0.25, 0, 16.4], reach: [2.6, 8.5], loft: [70, 62], spin: false,
     toys: [AWNING, { kind: "bus", id: "bus", from: [17, 0, 11.4], to: [-17, 0, 11.4], secs: 9.5, start: 2 }], target: "bus", par: 4,
     then: [{
-      cam: { at: [-2.35, 4.02, 8.1], look: [2.9, 3.35, -4], fov: 60 }, ball: [-1.55, 2.35, 5.9], on: "bus", reach: [4, 14], loft: [50, 40], target: "bedroom", secs: 3.4, via: [[-1.5, 6.6, 15.5], [-2.2, 5.4, 11]], mood: { night: 0.6 },
+      cam: { at: [-2.3, 4.5, 8.9], look: [1.7, 3.05, -4], fov: 68 }, ball: [-1.55, 2.35, 5.9], on: "bus", reach: [4, 14], loft: [50, 40], target: "bedroom", secs: 3.4, via: [[-1.5, 6.6, 15.5], [-2.2, 5.4, 11]], mood: { night: 0.6 },
       toys: [{ kind: "bus", id: "bus", from: [-1.65, 0, 8.6], to: [-1.65, 0, -2.4], secs: 9, once: true }],
     }],
     stars: [{ icon: "bus", say: "Catch the bus", need: [], at: 0 }, { icon: "bedroom", say: "Through the bedroom window", need: [] }, { icon: "moving", say: "Do it before the bus stops", need: [{ does: "bus", what: "moving" }] }],

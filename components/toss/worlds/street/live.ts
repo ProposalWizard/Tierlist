@@ -36,7 +36,7 @@ export function dusk(u: Uniforms, pic: T.Texture): T.Mesh {
     fragmentShader: `${LIGHT}${FILM} varying vec3 vD; uniform sampler2D tSky; void main() { vec3 d = normalize(vD); float el = degrees(asin(clamp(d.y, -1., 1.))); vec2 uv = vec2(atan(d.x, -d.z) * .1591549 + .5, (clamp(el, -5.9, 61.8) + 6.) / 68.); vec3 y = textureLod(tSky, uv, .4).rgb; vec3 col = y / max(1. - y, .03);
   float side = max(dot(normalize(d.xz), normalize(uSunDir.xz)), 0.), low = exp(-max(el, 0.) / 9.) * side * side; vec3 night = uSkyT * vec3(1.05, 1.15, 1.5); col *= mix(night, vec3(1.), pow(1. - uNight, 1.6)) * 1.; col += low * vec3(1.1, .30, .10) * uNight * (1. - uNight * .72) * .55;
   vec2 sp = vec2(atan(d.x, -d.z) * 60., d.y * 90.), c = floor(sp); float h = fract(sin(dot(c, vec2(12.99, 78.23))) * 43758.5); vec2 o = sp - c - .5 - (vec2(fract(h * 91.7), fract(h * 47.3)) - .5) * .7; col += vec3(.8, .85, 1.) * step(.955, h) * smoothstep(.09, .0, length(o)) * smoothstep(.55, 1., uNight) * smoothstep(8., 26., el) * (.35 + .65 * fract(h * 311.));
-  float g = max(dot(d, uSunDir), 0.); col += uSunK * (.40 * pow(g, 40.) + .07 * pow(g, 8.)); float soft01 = 0., alpha = 1.; ${OUT} }` });
+  float g = max(dot(d, uSunDir), 0.); col = mix(vec3(luma(col)), col, .92) * mix(vec3(1.), vec3(.80, .37, .42), low); col += uSunK * (1.6 * smoothstep(.9990, .9996, g) + .16 * pow(g, 60.) + .02 * pow(g, 8.)); col = mix(col, uHaze * (.35 + 1.3 * side * side), smoothstep(2.5, -1.5, el)); float soft01 = 0., alpha = 1.; ${OUT} }` });
   m.toneMapped = false; const o = new T.Mesh(new T.SphereGeometry(20, 48, 24), m); o.frustumCulled = false; o.renderOrder = -10; return o;
 }
 
@@ -76,7 +76,7 @@ export class Live implements Extra {
   frame(m: Moment) {
     const { at, to, u, base: B } = this, k = 1 - Math.exp(-Math.min(0.1, m.dt) / 0.9); for (const n of ["rain", "night", "lamps"] as const) at[n] += (to[n] - at[n]) * k; const n = at.night, day = (1 - step(0, 0.62, n)), t = Math.pow(n, 0.8);
     (u.uSkyT.value as T.Vector3).set(1 + (0.085 - 1) * t, 1 + (0.115 - 1) * t, 1 + (0.20 - 1) * t); const s = u.uSkyT.value as T.Vector3; u.uNight.value = n; u.uRain.value = at.rain; u.uLampK.value = at.lamps; (u.uSunK.value as T.Vector3).copy(B.sun).multiplyScalar(day); (u.uSh.value as T.Vector3[]).forEach((x, i) => x.copy(B.sh[i]).multiply(s)); u.uMid.value = B.mid * (0.2126 * s.x + 0.7152 * s.y + 0.0722 * s.z); (u.uHaze.value as T.Vector3).copy(B.haze).multiply(s).multiplyScalar(0.35 + 0.65 * day);
-    (this.stage.post.last.sunCol.value as T.Vector3).copy(u.uSunK.value as T.Vector3); u.uBed.value = Math.max(this.bed, u.uWoke.value as number); this.rain.visible = at.rain > 0.02; this.fly = m.air > 0 ? m.air : 0; (this.birds.material as T.ShaderMaterial).uniforms.uFly.value = this.fly; this.train.position.x = -150 + ((m.t * 15 + 120) % 420); this.mirror.draw();
+    (this.stage.post.last.sunCol.value as T.Vector3).copy(u.uSunK.value as T.Vector3).multiplyScalar(0.42); u.uBed.value = Math.max(this.bed, u.uWoke.value as number); this.rain.visible = at.rain > 0.02; this.fly = m.air > 0 ? m.air : 0; (this.birds.material as T.ShaderMaterial).uniforms.uFly.value = this.fly; this.train.position.x = -150 + ((m.t * 15 + 120) % 420); this.mirror.draw();
   }
   tier(t: Tier) { this.mirror.tier(t); (this.rain.geometry as T.InstancedBufferGeometry).instanceCount = [DROPS, DROPS, 380, 200][t]; }
   dispose() { this.mirror.dispose(); this.group.traverse((o) => (o as T.Mesh).geometry?.dispose()); }

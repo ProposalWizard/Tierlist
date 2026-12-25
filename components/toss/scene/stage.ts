@@ -38,7 +38,7 @@ export async function picture(url: string, o: { srgb?: boolean; one?: boolean; w
 }
 
 export class Stage {
-  readonly gl: T.WebGLRenderer; readonly scene = new T.Scene(); readonly cam = new T.PerspectiveCamera(60, 0.46, 0.06, 60); readonly u: Uniforms; readonly post = new Post();
+  readonly gl: T.WebGLRenderer; readonly scene = new T.Scene(); readonly cam = new T.PerspectiveCamera(60, 0.46, 0.06, 170); readonly u: Uniforms; readonly post = new Post();
   /** The world that is up now, and its own moving parts (the garden's grass). */
   art: WorldArt | null = null; extra: Extra | null = null; ball!: T.Group; views: View[] = []; private kit!: Kit; private still: { m: T.Mesh; box: T.Box3 }[] = []; private mats: T.ShaderMaterial[] = []; private pics: T.Texture[] = []; private toys = new T.Group(); private level: Level | null = null;
   private sunCam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 30); private map: T.WebGLRenderTarget; private flat = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide }); private lastPose = ""; tier: Tier = 0; private w = 0; private h = 0; private dpr = 1; private made = new Map<string, View>(); private fixed = new Map<string, Toy>();

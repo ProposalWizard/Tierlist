@@ -24,7 +24,7 @@ void main() {
     low += .10 * smoothstep(2.35, 3.05, abs(vP.x)) * step(vP.z, 7.4); // water lies along the kerbs
   #endif
   float pool = smoothstep(.50, .60, low + (1. - nr.z) * .06) * uWet, damp = uWet;
-  vec3 b = bump(n, vP, vUv, (nr.xy * 2. - 1.) * mix(.9, .28, damp) * (1. - pool)); vec2 rg = uRain > .01 && far < 14. ? rings(vP.xz) * uRain * (.35 + .65 * pool) : vec2(0.);
+  vec3 b = bump(n, vP, vUv, (nr.xy * 2. - 1.) * mix(.9, .28, damp) * (1. - pool)); vec2 rg = uRain > .01 && far < 9. ? rings(vP.xz) * uRain * (.35 + .65 * pool) * smoothstep(9., 4., far) : vec2(0.);
   b = normalize(b + vec3(rg.x, 0., rg.y) * .35 + pool * .004 * vec3(sin(vP.x * 9. + uTime * 1.1), 0., cos(vP.z * 8. - uTime)));
   float rough = mix(clamp(nr.z * .9, .2, 1.), .20, damp * .75); rough = mix(rough, .045, pool);
   vec3 alb = pic * vTint * mix(1., .52, damp) * mix(1., .8, pool); alb = mix(alb, alb * .85, 0.);

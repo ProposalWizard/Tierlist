@@ -11,20 +11,20 @@ import { STREET_VIEWS } from "./views";
 
 const SHARED = ["brick_d", "brick_nr", "wood_d", "wood_nr", "slab_d", "slab_nr", "leaves_d", "ball_d", "ball_nr", "props_d", "props_nr"], OWN = ["tar_d", "tar_nr", "pave_d", "pave_nr", "slate_d", "slate_nr", "street_d", "street_nr", "lamps"];
 const DAMP: Record<string, Look> = {
-  brick: { pic: "brick_d", bumps: "brick_nr", bump: 1.15, rough: 0.8 }, render: { rough: 0.6 }, slab: { pic: "slab_d", bumps: "slab_nr", bump: 0.9, rough: 0.42, shine: 1.2 }, slate: { pic: "slate_d", bumps: "slate_nr", bump: 1, rough: 0.36, shine: 1.3 }, wood: { pic: "wood_d", bumps: "wood_nr", def: ["PAINT"], luma: 0.16, bump: 0.8, rough: 0.5 },
+  brick: { pic: "brick_d", bumps: "brick_nr", bump: 1.15, rough: 0.8, rich: 0.62 }, render: { rough: 0.6 }, slab: { pic: "slab_d", bumps: "slab_nr", bump: 0.9, rough: 0.42, shine: 1.2 }, slate: { pic: "slate_d", bumps: "slate_nr", bump: 1, rough: 0.36, shine: 1.3 }, wood: { pic: "wood_d", bumps: "wood_nr", def: ["PAINT"], luma: 0.16, bump: 0.8, rough: 0.5 },
   street: { pic: "street_d", bumps: "street_nr", rough: 0.75 }, leaf: { pic: "leaves_d", def: ["THIN"], two: true }, plain: { rough: 0.34 }, far: { rough: 0.8, shine: 0.3 },
 };
 export const STREET_ART: WorldArt = {
   id: "street",
   files: { set: "street/set.glb", shapes: ["toys.glb", "street/toys.glb"], sheet: "street/sun.webp", ground: "street/ground.webp", pano: "street/pano.webp", sky: "street/sky.webp", pics: { ...Object.fromEntries(SHARED.map((n) => [n, "tex"])), ...Object.fromEntries(OWN.map((n) => [n, "street"])) } },
-  light: L as unknown as WorldArt["light"], glsl: STREET_GLSL, haze: [1.0, 0.52, 0.30], sharp: /slab|brick|tar|pave/,
+  light: L as unknown as WorldArt["light"], glsl: STREET_GLSL, haze: [0.42, 0.215, 0.16], sharp: /slab|brick|tar|pave/,
   uniforms: () => ({ uSkyT: { value: new T.Vector3(1, 1, 1) }, uLampK: { value: 0 }, uCas: { value: 0 }, uFront: { value: 0 }, uNight: { value: 0 }, uRain: { value: 0 }, uBed: { value: 0 }, uWoke: { value: 0 }, uLamps: { value: null }, ...roadUniforms() }),
   still(kind, _zone, u, pics) {
     if (kind === "glass") return ["glass", () => glass(u)]; if (kind === "tar" || kind === "pave") return [kind, () => wet(u, pics, kind)]; if (kind === "room") return ["room", () => room(u)];
     if (kind === "glow" || kind === "lantern") return [kind, () => bulb(u, kind === "glow" ? 7 : 5, "LAMP")]; if (kind === "lampshade") return [kind, () => bulb(u, 3.4, "BED")];
     const k = DAMP[kind] ?? DAMP.plain; return [kind, () => surface(u, pics, true, { ...k, def: [...(k.def ?? []), "LAMPS"] })];
   },
-  looks: { paint: { rough: 0.17, shine: 1.35 }, plain: { rough: 0.36 }, canvas: { rough: 0.85, shine: 0.5, two: true, def: ["THIN"] }, street: DAMP.street, wood: DAMP.wood },
+  looks: { paint: { rough: 0.17, shine: 1.35, rich: 0.86 }, plain: { rough: 0.36 }, canvas: { rough: 0.85, shine: 0.5, two: true, def: ["THIN"] }, street: DAMP.street, wood: DAMP.wood },
   toy: (kind, u) => (kind === "pane" ? glass(u) : kind === "glow" ? bulb(u, 1.6) : null),
   dome: dusk, views: STREET_VIEWS, extra: ({ kit, stage }) => new Live(kit, stage),
   icons: {
