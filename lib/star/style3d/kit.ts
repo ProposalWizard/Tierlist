@@ -97,6 +97,8 @@ export interface StyleKit {
   /** Keep the sun's shadows and the rain round this point; the sky round the camera. */
   update(dt: number, camera: any, focus: { x: number; y: number; z: number }): void;
   render(scene: any, camera: any): void;
+  /** Before the first render: its shaders and pictures, in small pieces (StylePost.compile). */
+  compile(scene: any, camera: any): Promise<void>;
   stylePeople(people: Person3D[]): void;
   /** The goal's energy burst / speed lines, 0..1 (styles with `burst`). */
   setBurst(v: number): void;
@@ -238,6 +240,10 @@ export function createStyleKit(T: any, renderer: any, scene: any, tier: Quality3
       const r = currentGovernor()?.rung;
       const on = full && (!r || r.post !== "off");
       post.render(sc, camera, def.post, on, burst, def.burst ?? "#ffffff", impact, !!r && r.post === "lite");
+    },
+    compile(sc, camera) {
+      const r = currentGovernor()?.rung;
+      return post.compile(sc, camera, def.post, full && (!r || r.post !== "off"));
     },
     setBurst(v) { burst = v; },
     setImpact(v) { impact = v; },

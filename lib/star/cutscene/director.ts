@@ -1308,6 +1308,9 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     if ((nFrame++ % 30) === 0) governed.refreshPeople();
     draw(held ?? t);
   };
+  // Its shaders and pictures now, a few milliseconds at a time (25 Dec 2026): they were all built inside the first
+  // picture, one long freeze at every change of place. (A cut-out draws its own way; a scene left meanwhile is let go by its caller.)
+  if (!o.cutout) await kit.compile(scene, camera).catch(() => {});
   // the governor (three3d/governor.ts): slow for 2.5 s → one rung down; the people keep their shadows in a cut scene
   const castLights: any[] = [];
   scene.traverse((x: any) => { if (x.isDirectionalLight && x.castShadow) castLights.push(x); });
