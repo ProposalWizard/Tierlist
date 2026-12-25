@@ -6,6 +6,6 @@ export function readStart() {
   const el = document.getElementById("start"); if (!el) return; el.remove();
   try {
     const s = JSON.parse(el.textContent ?? "") as { out?: true; me?: unknown; space?: string; said?: [string, unknown, unknown][] };
-    if (s.out) start.out = true; if (s.me) cache.setQueryData(["me"], s.me); for (const [name, args, value] of s.said ?? []) cache.setQueryData([s.space, name, args], value);
+    if (s.out) start.out = true; if (s.me) cache.setQueryData(["me"], s.me); /* They are as old as the page, not as old as this line. */ for (const [name, args, value] of s.said ?? []) cache.setQueryData([s.space, name, args], value, { updatedAt: performance.timeOrigin });
   } catch { /* the screens ask for themselves */ }
 }

@@ -98,4 +98,16 @@ CREATE INDEX jobs_busy ON jobs (busyUntil) WHERE busyUntil IS NOT NULL;
 /* service: what has been let out to phones, so nobody hears about one thing twice (worker/core/push.ts) */
 CREATE TABLE buzzes (eventId INTEGER PRIMARY KEY, at INTEGER NOT NULL);
 `,
+  /* 2: ways to look things up. Without them a question asked all day long reads a list that grows for years from end to end (tests/usage.test.ts
+     holds that each one is used). After a year of work, opening one video read the whole activity log: 79,000 rows, now 350. */ `
+CREATE INDEX events_kind ON events (kind, at);
+CREATE INDEX notes_version ON notes (versionId);
+CREATE INDEX versions_at ON versions (at);
+CREATE INDEX posts_state ON posts (state);
+CREATE INDEX published_account ON published (accountId, at);
+CREATE INDEX comments_at ON comments (at);
+CREATE INDEX swipes_at ON swipes (at);
+/* A version nobody has looked at yet. The question in today (posts.ts) says it in the same words, or this one isn't used. */
+CREATE INDEX videos_look ON videos (changedAt) WHERE latestVersionId IS NOT NULL AND approvedVersionId IS NOT latestVersionId;
+`,
 ];

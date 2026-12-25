@@ -146,6 +146,12 @@ describe("today and results", () => {
     const t = w.as(harry, "today", {}); expect(t.needYes.map((x) => x.id)).toEqual([p.id]); expect(t.toReview.length).toBe(1); w.as(harry, "post.approve", { id: p.id }); expect(w.as(harry, "today", {})).toMatchObject({ needYes: [], nothingToday: false });
     w.as(harry, "post.log", { accountId: fb.id, title: "Something else", link: "https://www.facebook.com/reel/77" }); expect(w.as(harry, "today", {}).outToday).toBe(1);
   });
+  it("names what was meant for today as long as nothing is booked", () => {
+    const { w, v, fb } = ready(); w.as(harry, "video.update", { id: v.id, planDate: "2026-12-28" }); expect(w.as(harry, "today", {})).toMatchObject({ nothingToday: true, planned: [{ id: v.id }] });
+    // One that waits for a yes is on the list already, and a booked one goes out.
+    w.upload(claude, v.id); const p = w.as(claude, "post.prepare", { videoId: v.id, day: "2026-12-28", time: "18:00", accounts: [{ accountId: fb.id }] }); expect(w.as(harry, "today", {})).toMatchObject({ nothingToday: true, planned: [], needYes: [{ id: p.id }] });
+    w.as(harry, "post.approve", { id: p.id }); expect(w.as(harry, "today", {})).toMatchObject({ nothingToday: false, planned: [] });
+  });
   it("finds posts the hub did not make, joins them to the right video, and compares at the same age", () => {
     const { w, yt, v } = ready(); const day = 24 * HOUR, t0 = START - 60 * day; w.clock.now = t0;
     for (let i = 0; i < 12; i++) { w.clock.now = t0 + i * 2 * day; w.hub("sync.save", { accountId: yt.id, posts: [{ externalId: `p${i}`, kind: "short", title: i === 3 ? "Where Are They Now? Real Madrid 2018 #shorts" : `Clip number ${i} about team${i}`, at: w.clock.now, numbers: { views: 0 } }] }); }

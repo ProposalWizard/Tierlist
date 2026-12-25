@@ -17,6 +17,7 @@ import { sentText } from "../../../shared/words";
 import { Lost, Plain, type Step, type Syncing } from "../platform";
 import { facebookLink, timeOf, videoLink } from "./facebook";
 import { isId, Meta, NotAllowed, Trouble, type Json, type Login } from "./graph";
+import { ownUploads, turnedUp, underWay } from "./once";
 
 const HOUR = 3_600_000, DAY = 24 * HOUR, LA = "America/Los_Angeles";
 /** One account never keeps the clock busy: 40 times the next page a day at most. A batch takes 50 questions. */
@@ -51,6 +52,7 @@ abstract class Reading {
   /** The lists its posts are in. */ protected abstract readonly lists: Record<string, Ask>;
   protected abstract about(p: Json): { followers: number | null; handle: string | null; url: string | null; pictureUrl: string | null };
   protected abstract posts(lists: Record<string, Json[]>): Seen[];
+  /** Which of these did the hub put there with this step? */ protected abstract which(step: Step, t: T.Target, l: Seen[]): Seen | undefined;
   protected abstract talk(id: string): Ask; protected abstract comment(c: Json): Talk["list"][number] | null;
   /** The days since `from`, or as far back as it goes. */ protected abstract days(from: number | null): Promise<void>;
 
@@ -79,7 +81,10 @@ abstract class Reading {
   private async newest(): Promise<void | { place: Step }> {
     const { e, a } = this, names = Object.keys(this.lists), [first, ...rest] = await this.ask([this.profile, ...Object.values(this.lists)]);
     if (first instanceof Trouble && first.code === 100 && first.sub === 33) throw new Lost(a.platform === "instagram" ? `Instagram doesn't show ${a.name} to the hub any more. See in the Instagram app that it is still a professional account and still tied to its Page (Edit profile, Page), then connect it again.` : `Facebook doesn't show ${a.name} to the hub any more. See on Facebook that the Page is still there, then connect it again.`);
-    const me = this.about(this.sure(first)), got = this.read(names, rest), l = this.posts(got.lists); this.adopt(l);
+    const me = this.about(this.sure(first)), got = this.read(names, rest), every = this.posts(got.lists); this.adopt(every);
+    turnedUp(e, a, (s, t) => { const m = this.which(s, t, every); return m ? { asked: s.asked ?? e.now, first: s.first ?? m.save.at, ...(s.id || s.post || s.media ? {} : { [a.platform === "instagram" ? "media" : "post"]: m.save.externalId }) } : null; });
+    // Out, but the hub is still busy with it: it says so itself in a moment.
+    const busy = new Set(underWay(e, a).map((t) => this.which(t.step!, t, every))), l = every.filter((x) => !busy.has(x));
     const old = new Map(this.s.posts.map((p) => [p.externalId, p])), tight = this.meta.used >= 75, all = !tight && e.now - (this.memo.all ?? 0) >= (this.s.asked ? HOUR : 20 * HOUR);
     // What is young is still moving, and so is something old that people are talking about again.
     const age = (x: Seen) => e.now - x.save.at, said = (x: Seen) => (x.save.numbers?.comments ?? 0) > 0 && (!this.memo.all || x.save.numbers!.comments !== (old.get(x.save.externalId)?.comments ?? null)), moving = tight ? [] : l.filter((x) => age(x) < 3 * DAY || said(x)); let talks: Talk[] = [];
@@ -109,11 +114,15 @@ abstract class Reading {
     if (!l.length) return []; const out: Talk[] = [], answers = await this.ask(l.map((x) => this.talk(x.save.externalId)));
     l.forEach((x, i) => { const r = answers[i]!; if (r instanceof Error) return this.refused(r, "the comments"); const list = listOf(r).map((c) => this.comment(c)).filter((c): c is Talk["list"][number] => !!c); if (list.length) out.push({ externalId: x.save.externalId, list }); }); return out;
   }
-  /** Instagram doesn't always say what a post of ours is called. Then this is the moment it is found: the same words, the same kind, the same minute. */
+  /** The same words, the same kind, and about then. */
+  protected alike(l: Seen[], kind: T.Published["kind"], t: T.Target | null, words: string | null, from: number, to: number, not: Set<string>) { const same = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim(), all = t ? sentText(this.a.platform, kind, t.words).text : words; return l.find(({ save: x }) => !not.has(x.externalId) && x.kind === kind && x.at > from && x.at < to && same(x.caption) === same(all)); }
+  /** The hub asked for this one and never heard its number. Not one that belongs to another post of the hub. */
+  protected unnamed(t: T.Target, s: { first?: number; asked?: number }, l: Seen[]) { const p = this.e.t.posts.get(t.postId); return p && s.asked ? this.alike(l, p.kind, t, null, (s.first ?? s.asked) - 60_000, s.asked + HOUR, new Set(this.s.posts.filter((x) => x.targetId && x.targetId !== t.id).map((x) => x.externalId ?? ""))) : undefined; }
+  /** Instagram doesn't always say what a post of ours is called. Then this is the moment it is found. */
   private adopt(l: Seen[]) {
-    const same = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim(), known = new Set(this.known);
+    const known = new Set(this.known);
     for (const p of this.s.posts.filter((x) => !x.externalId && x.source === "hub")) {
-      const t = p.targetId ? this.e.t.targets.get(p.targetId) : null, words = t ? sentText(this.a.platform, p.kind, t.words).text : p.caption, m = l.find(({ save: x }) => !known.has(x.externalId) && x.kind === p.kind && Math.abs(x.at - p.at) < 5 * 60_000 && same(x.caption) === same(words)); if (!m) continue; known.add(m.save.externalId);
+      const t = p.targetId ? this.e.t.targets.get(p.targetId) : null, m = this.alike(l, p.kind, t, p.caption, p.at - 5 * 60_000, p.at + 5 * 60_000, known); if (!m) continue; known.add(m.save.externalId);
       this.e.within((c) => { const to = { externalId: m.save.externalId, link: p.link ?? m.save.link }; c.t.published.patch(p.id, to); if (t) c.t.targets.patch(t.id, to); });
     }
   }
@@ -153,6 +162,8 @@ class Insta extends Reading {
       }];
     });
   }
+  /** Its container doesn't say what the post is called. */
+  protected which(s: Step, t: T.Target, l: Seen[]) { return s.media ? l.find((x) => x.save.externalId === s.media) : this.unnamed(t, s, l); }
   protected talk(id: string): Ask { return { path: `${id}/comments`, q: { fields: "id,text,timestamp,username,from,like_count,replies{id,from,username}", limit: 50 } }; }
   protected comment(c: Json) {
     const by = (x: Json) => ({ id: text((x.from as Json | undefined)?.id), name: text((x.from as Json | undefined)?.username) || text(x.username) }), own = (x: Json) => { const w = by(x); return w.id === this.a.externalId || (!!w.name && `@${w.name}` === this.a.handle); }, at = timeOf(text(c.timestamp)), replies = listOf((c.replies as Json | undefined) ?? {});
@@ -170,9 +181,11 @@ class Insta extends Reading {
 }
 
 /* ------------------------------------------------------------ a Page */
-const COUNTS = "comments.limit(0).summary(true)", CLIP = `id,title,description,created_time,length,permalink_url,picture,likes.limit(0).summary(true),${COUNTS}`;
+const COUNTS = "comments.limit(0).summary(true)", CLIP = `id,title,description,created_time,length,permalink_url,picture,status,likes.limit(0).summary(true),${COUNTS}`;
 const REEL = "fb_reels_total_plays,blue_reels_play_count,post_video_avg_time_watched,post_video_view_time,post_video_followers,post_video_likes_by_reaction_type,post_video_social_actions", LONG = "total_video_views,total_video_avg_time_watched,total_video_view_total_time,total_video_reactions_by_type_total,total_video_stories_by_action_type";
 const isReel = (p: { link: string | null }) => /\/reel\//.test(p.link ?? "");
+/** Whether a video is out, when Facebook says so. About old ones it may have nothing to say. */
+const saysOut = (v: Json): boolean | null => { const s = v.status as { video_status?: string; publishing_phase?: { status?: string; publish_status?: string } } | undefined, o = s?.publishing_phase, is = o?.publish_status ?? o?.status; return is ? /^(published|completed?)$/.test(is) : ["uploading", "upload_complete", "upload_failed", "error", "expired"].includes(s?.video_status ?? "") ? false : null; };
 class Page extends Reading {
   protected readonly profile = { path: this.meta.me, q: { fields: "name,username,link,followers_count,fan_count,picture{url}" } };
   /** A video is in two lists, as a post and as a video. It counts as the video: that is the number the hub gets when it puts one out. */
@@ -196,8 +209,11 @@ class Page extends Reading {
       };
     };
     for (const p of l.published_posts ?? []) { const file = ((p.attachments as Json | undefined)?.data as { media_type?: string; target?: { id?: string } }[] | undefined)?.[0], to = file?.media_type === "video" ? text(file.target?.id) : "", id = isId(to) ? to : text(p.id), x = one(p, clips.get(id) ?? null, id); if (x) out.push(x); }
-    for (const [id, v] of clips) { const x = one(null, v, id); if (x) out.push(x); } return out.sort((x, y) => y.save.at - x.save.at);
+    // It is written nowhere that the lists of videos only have what is out. An upload that is waiting for its time is not a post.
+    const ours = ownUploads(this.e, this.a); for (const [id, v] of clips) { const x = known.has(id) || (saysOut(v) ?? !ours.has(id)) ? one(null, v, id) : null; if (x) out.push(x); } return out.sort((x, y) => y.save.at - x.save.at);
   }
+  /** Only a post that was made and shown in one go has no number, when the answer to that got lost. */
+  protected which(s: Step, t: T.Target, l: Seen[]) { const id = s.id ?? s.post; return id ? l.find((x) => x.save.externalId === id || x.save.otherIds.includes(id as string)) : this.unnamed(t, s, l); }
   protected talk(id: string): Ask { return { path: `${id}/comments`, q: { fields: "id,message,from,created_time,like_count,comment_count,comments.limit(5){from}", filter: "toplevel", order: "reverse_chronological", limit: 50 } }; }
   protected comment(c: Json) {
     const id = (x: Json) => text((x.from as Json | undefined)?.id), own = (x: Json) => id(x) === this.a.externalId, at = timeOf(text(c.created_time)); if (!/^\d+(_\d+)?$/.test(text(c.id)) || at == null || own(c)) return null;

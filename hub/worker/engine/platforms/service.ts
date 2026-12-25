@@ -69,7 +69,7 @@ const QUIET = "The posting service didn't answer.", BUSY = "The posting service 
 /** Words from outside, short enough to show and without the service's name. They are shown as text, never as a page. */
 export const theirs = (s: unknown) => (typeof s === "string" ? s : "").replace(/[\u0000-\u001f\u007f<>]+/g, " ").replace(/https?:\/\/\S+/g, "").replace(/\bzernio('s)?\b/gi, (_m, own?: string) => `the posting service${own ?? ""}`).replace(/\s+/g, " ").trim().slice(0, 240);
 const signedOut = (at: string, name: string) => `${at} signed the hub out of ${name}. Connect it again on Accounts.`, parked = (name: string) => `The posting service has parked ${name}. Harry can switch it on again on its website.`;
-const ifThere = (at: string) => `If it is on ${at}, press "I posted it myself" and paste its link.`, unseen = "Until then the hub can't see whether this is out.", NOT_OUT = "The posting service didn't answer, so this has not gone out.";
+const ifThere = (at: string) => `If it is on ${at}, press "I posted it myself" and paste its link.`, unseen = "Until then the hub can't see whether this is out.", NOT_SENT = ", so this has not gone out", NOT_OUT = `The posting service didn't answer${NOT_SENT}.`;
 /**
  * For everything that was asked for and that nobody clearly refused: it may be about this very post, so looking comes before any other advice. While
  * a step may be live the engine adds "look on …" itself. The hub also searches for those words: with them a new post of the same video warns people.
@@ -96,7 +96,7 @@ export function refusal(r: No, a: { platform: Platform; name: string }): Bad {
   return { fail: said ? `The posting service refused it: ${said}. ${change}` : `The posting service refused it. ${change}` };
 }
 /** The same, before anything was sent. No answer, or "come back later", is worth another try by itself. */
-const refused = (g: Going, r: No): Bad & { retry?: boolean; again?: number } => (unclear(r) || r.status === 429 ? { fail: r.status === 429 ? "The posting service was too busy, so this has not gone out." : NOT_OUT, retry: true, ...(r.wait ? { again: g.e.now + r.wait } : {}) } : refusal(r, g.account));
+const refused = (g: Going, r: No): Bad & { retry?: boolean; again?: number } => (unclear(r) || r.status === 429 ? { fail: r.status === 429 ? `The posting service was too busy${NOT_SENT}.` : NOT_OUT, retry: true, ...(r.wait ? { again: g.e.now + r.wait } : {}) } : refusal(r, g.account));
 
 /* ------------------------------------------------ one post */
 interface Way {
@@ -104,8 +104,8 @@ interface Way {
   /** Our own name for this go, and exactly what was sent under it, so that sending it again is the very same request. */ ref?: string; body?: J;
   /** How its words start, as sent. A photo post has two: the short title and the words under it. */ say?: string[];
   /** When it was first sent. From here on it may be live, until the service says otherwise. */ asked?: number;
-  /** When it was last sent, how often, and the last time that nobody answered. */ last?: number; sent?: number; open?: number;
-  /** A later try of the same go got a clear no, but an earlier one may still have come in. This is what the person reads then. `clear`: there was no earlier one. */ no?: Bad & { clear?: boolean };
+  /** When it was last sent, how often, and the last time that nobody answered. Whoever presses Try again starts a new round (`from`) of the same request. */ last?: number; sent?: number; open?: number; from?: number;
+  /** A later try of the same go got a clear no, but an earlier one may still have come in. This is what the person reads then. `clear`: there was no earlier one that nobody answered. */ no?: Bad & { clear?: boolean };
   /** The service knows this name, but doesn't show the post: never send it again. */ stuck?: boolean;
   /** Looked for, long enough after the last try: it never came in. */ gone?: boolean; /** …but nobody ever said no to it. So whatever goes wrong next, the sentence says where to look. */ doubt?: boolean;
   /** The service's own number for the post. */ id?: string;
@@ -179,7 +179,7 @@ async function start(g: Going, l: Line, s: Way): Promise<Next> {
   const old = s.gone && s.ref ? await thePost(l, s) : null; if (old && !old.ok) return refused(g, old);
   if (old?.v && !DEAD.test(legOf(old.v, g).status ?? old.v.status)) { g.save({ ...without(s, "body", "open", "gone", "doubt"), id: old.v.id }, "checking"); return { wait: g.e.now, state: "checking" }; }
   // Still the same post as the last time it was tried: the very same request under the same name. Anything else gets a new one, and so does one that failed over there: its name is used up.
-  if (old && !old.v && now - s.asked! < NAME_LIVES && same(s.body, bodyOf(g, s.ref!))) return send(g, l, s);
+  if (old && !old.v && now - s.asked! < NAME_LIVES && same(s.body, bodyOf(g, s.ref!))) return send(g, l, { ...s, sent: 0, from: now });
   const n = (s.n ?? 0) + 1, ref = `hub-${g.e.space.id}-${g.target.id}-${n}-${newId("g")}`; return send(g, l, { n, ref, body: bodyOf(g, ref), say: [...new Set([start60(g.text.text), start60(g.text.title)])].filter(Boolean) });
 }
 async function send(g: Going, l: Line, was: Way): Promise<Next> {
@@ -189,7 +189,7 @@ async function send(g: Going, l: Line, was: Way): Promise<Next> {
   if (r.code === "idempotency_conflict") return { wait: now + (r.wait ?? 10 * SEC) };
   if (r.code === "duplicate_content") return twin(g, l, s, was.open, r); if (r.code === "idempotency_key_reused") { g.save(without({ ...s, stuck: true })); return { wait: now + pause(1) }; }
   // TikTok or X itself said no, through the service. How far it had come by then nobody says, so we look before we believe it.
-  if (r.code === "platform_api_error" && !r.retry) return clearNo(g, s, t, { ...refusal(r, g.account), clear: was.open == null });
+  if (r.code === "platform_api_error" && !(r.retry && unclear(r))) return clearNo(g, s, t, { ...refusal(r, g.account), clear: was.open == null && !was.doubt });
   // Nobody said anything: it may have come in all the same. The next step looks first.
   if (unclear(r)) return { wait: now + Math.max(r.wait ?? 0, pause(s.sent!)), ...(now - s.asked! > 2 * MIN ? { note: "The posting service isn't answering. The hub keeps trying." } : {}) };
   return clearNo(g, s, was.open, refused(g, r));
@@ -202,7 +202,7 @@ function clearNo(g: Going, s: Way, before: number | undefined, no: Bad & { retry
 /** An earlier try of this go was never answered and never found. Whatever stops it now, somebody looks before it is tried again. The account's own note stays about the account. */
 function doubtful<B extends Bad>(g: Going, b: B): B {
   if (/look on /i.test(b.fail)) return b; if (b.lost) g.e.do("account.lost", { id: g.account.id, why: b.fail });
-  return { ...b, lost: undefined, fail: `${b.fail} An earlier try got no answer, so look on ${nameOf(g)} before you try again.` };
+  return { ...b, lost: undefined, fail: `${b.fail.replace(NOT_SENT, "")} An earlier try got no answer, so look on ${nameOf(g)} before you try again.` };
 }
 /** The service has seen these words and this video on this account in the last day. Is that ours? */
 async function twin(g: Going, l: Line, s: Way, before: number | undefined, no: No): Promise<Next> {
@@ -231,7 +231,7 @@ function silent(g: Going, s: Way, r: No): Next {
 async function find(g: Going, l: Line, s: Way): Promise<Next> {
   const r = await thePost(l, s), now = g.e.now; if (!r.ok) return silent(g, s, r); if (r.v) { g.save({ ...without(s, "body", "open", "no", "stuck", "doubt"), id: r.v.id }, "checking"); return { wait: now, state: "checking" }; }
   // Not there yet. Until that is certain only the very same request may go again, and only while the yes for it stands: its name makes sure of one post a day.
-  const sent = s.sent ?? 1, last = s.last ?? s.asked!, age = now - s.asked!, enough = g.late || age > NAME_LIVES || (age > 40 * MIN && sent >= 6);
+  const sent = s.sent ?? 1, last = s.last ?? s.asked!, age = now - s.asked!, enough = g.late || age > NAME_LIVES || (now - (s.from ?? s.asked!) > 40 * MIN && sent >= 6);
   if (!enough && !s.no && !s.stuck && same(s.body, bodyOf(g, s.ref!)) && wanted(g)) return now - last >= pause(sent) ? send(g, l, s) : { wait: last + pause(sent) };
   const sure = (s.open ?? last) + SETTLED; if (now < sure) return { wait: Math.min(sure, now + 2 * MIN), ...(age > 2 * MIN && wanted(g) ? { note: "The hub makes sure that nothing went out." } : {}) };
   if (s.stuck) return ask1st(g, s, `The posting service knows this post, but doesn't show what became of it. ${ifThere(nameOf(g))}`);

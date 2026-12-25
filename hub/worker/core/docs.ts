@@ -5,6 +5,7 @@ import { ago } from "../../shared/time";
 import { action, has, needle, newId, oops, query, z, zId, zMaybe, type Ctx } from "./kit";
 import { findVideo, label, mine, pushStage, putAway } from "./videos";
 import { videoCards } from "./views";
+import { boardsWith } from "./boards";
 
 const doc = (c: Ctx, id: string) => { const d = c.t.docs.get(id); if (!d) throw oops("gone", "That page is gone."); return d; };
 const KEEP_EVERY = 10 * 60_000, BIG_CUT = 200;
@@ -92,12 +93,13 @@ export const docRules = {
 
 /** One box that finds anything. */
 export const findRules = {
-  find: query(["videos", "swipes", "docs", "partners"], z.object({ q: z.string().trim().min(1).max(200) }).strict(), (c, a) => {
+  find: query(["videos", "swipes", "docs", "partners", "boards"], z.object({ q: z.string().trim().min(1).max(200) }).strict(), (c, a) => {
     const q = needle(a.q);
     return {
       videos: videoCards(c, c.t.videos.where(`archivedAt IS NULL AND ${has("title", "code", "note", "series")} ORDER BY changedAt DESC LIMIT 12`, q, q, q, q)),
       swipes: c.db.all<Pick<T.Swipe, "id" | "title" | "platform" | "author">>(`SELECT id,title,platform,author FROM swipes WHERE archivedAt IS NULL AND ${has("title", "author", "note", "tags", "read")} ORDER BY at DESC LIMIT 10`, q, q, q, q, q),
       pages: c.db.all<Pick<T.Doc, "id" | "title" | "videoId" | "kind">>(`SELECT id,title,videoId,kind FROM docs WHERE archivedAt IS NULL AND ${has("title", "body")} ORDER BY changedAt DESC LIMIT 10`, q, q),
+      boards: boardsWith(c, q),
       partners: c.db.all<Pick<T.Partner, "id" | "name" | "platform">>(`SELECT id,name,platform FROM partners WHERE archivedAt IS NULL AND ${has("name", "idea")} ORDER BY name LIMIT 8`, q, q),
     };
   }),

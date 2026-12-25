@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { HANDLERS, nextJobAt, tick } from "./index";
 import { CALLS, Engine } from "./engine";
-import { world } from "../../tests/world";
+import { harry, world } from "../../tests/world";
 
 afterEach(() => { vi.unstubAllGlobals(); delete HANDLERS["test.calls"]; });
 const engine = (w: ReturnType<typeof world>) => new Engine({ HUB_SECRET: "x".repeat(32) } as never, w.db, w.out, () => undefined, {} as never);
@@ -27,4 +27,9 @@ test("a job that is asked for again while it runs is done again, also when that 
     HANDLERS["test.calls"] = async () => { if (!ran++) w.in((c) => { if (how !== "again") c.dropJob("test.calls", "one"); c.job("test.calls", "one"); }); };
     w.in((c) => c.job("test.calls", "one")); await tick(e); w.clock.now += 10; await tick(e); expect(ran).toBe(2); expect(nextJobAt(w.db)).toBe(null);
   }
+});
+test("a reading of numbers wakes no open page, unless somebody pressed the button and is waiting", async () => {
+  const w = world(), g = w.as(harry, "group.save", { name: "Main" }), a = w.as(harry, "account.add", { groupId: g.id, platform: "practice", name: "Practice" }), told: string[] = [], e = new Engine({} as never, w.db, w.out, (r) => void told.push(...r.changed), {} as never);
+  const read = async (asked: boolean) => { told.length = 0; await HANDLERS["account.sync"]!(e, { id: "one", kind: "account.sync", key: a.id, runAt: w.clock.now, tries: 0, data: asked ? { asked } : null }); return [...new Set(told)].sort(); };
+  expect(await read(false)).toEqual(["numbers"]); expect(await read(true)).toEqual(["accounts", "numbers", "results"]);
 });

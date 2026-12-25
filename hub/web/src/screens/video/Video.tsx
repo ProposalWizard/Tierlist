@@ -22,6 +22,8 @@ import css from "./video.module.css";
 const PARTS = { script: soon(() => import("../script/ScriptTab")), board: soon(() => import("../boards/VideoBoard")), review: soon(() => import("../review/Review")), post: soon(() => import("../post/PostTab")) };
 const Upload = soon(() => import("../library/Upload").then((m) => ({ default: m.Upload }))), History = soon(() => import("./History").then((m) => ({ default: m.History })));
 type Part = keyof typeof PARTS;
+/** Fetches one part ahead, or all of them. */
+export const begin = (part?: string): Promise<unknown> => Promise.all(Object.entries(PARTS).filter(([k]) => !part || k === part).map(([, x]) => x.get()));
 const NAMES = [{ value: "script", label: "Script", icon: PenLine }, { value: "board", label: "Whiteboard", icon: ClipboardList }, { value: "review", label: "Review", icon: Film }, { value: "post", label: "Post", icon: Send }] as const;
 
 export default function Video() {
@@ -50,10 +52,13 @@ function Step({ v, posts, part, go, files, setFiles }: { v: VideoCard; posts?: V
   const n = nextStep(v, { edit: may.edit, approve: may.approve, yes: canSayYes(people.list), at: when.at, now: Date.now() }, posts);
   // The other parts take what is dropped on them themselves.
   const over = useDrop(part === "post" && may.edit && !files ? setFiles : null);
+  // A post's own card says all of it, with the same buttons.
+  const here = !n || n.part === part || (!!n.news && part === "post"), line = n && part !== "post" ? n.news ?? (n.todo || here ? null : n.say) : null;
   const act = () => { if (!n) return; go(n.part); if (n.file) { void Upload.get().catch(() => {}); void pickFiles().then((f) => { if (f.length) setFiles(f); }); } };
   return (
     <>
-      {n && n.part !== part && (n.todo ? <Button go onClick={act}>{n.say}</Button> : <p>{n.say.split(/(?<=\d\d:\d\d) /).map((x, i) => <Fragment key={x}>{i ? " " : ""}<span>{x}</span></Fragment>)}</p>)}
+      {line && <p data-beside={n?.news && !here ? "" : undefined}>{line.split(/(?<=\d\d:\d\d) /).map((x, i) => <Fragment key={x}>{i ? " " : ""}<span>{x}</span></Fragment>)}</p>}
+      {n?.todo && !here && <Button go onClick={act}>{n.say}</Button>}
       {over && <Over n={(v.latest?.n ?? 0) + 1} />}
       {files && <Suspense><Upload files={files} video={{ id: v.id, code: v.code, title: v.title }} onClose={() => setFiles(null)} /></Suspense>}
     </>

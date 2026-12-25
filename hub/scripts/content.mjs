@@ -49,6 +49,23 @@ export function threeD() {
       script: [said.join("\n\n"), ...(facts.length ? ["## Where the facts come from", facts.map((x) => `- ${x}`).join("\n")] : [])].join("\n\n") }];
   });
 }
+/* ------------------------------------------------ the devlog shorts ("one daft bug at a time"): three with a day, the others written and waiting. No code of their own either */
+export function devlogs() {
+  const d = `${DOCS}/videos/v81-devlog-shorts`, conf = json(`${d}/config.json`, {}).shorts ?? {}, says = read(`${d}/script.md`), up = read(`${d}/kit/upload.md`), next = read(`${d}/next-ten.md`);
+  const base = { kind: "short", who: "Harry", series: "How We Made The Game" }, table = (r) => `| ${r.join(" | ")} |`;
+  const dated = Object.entries(conf).flatMap(([id, x]) => {
+    const n = Number(id.slice(1)), t = rows(says.split(`<!-- table ${id} -->`)[1]?.split(`<!-- /table ${id} -->`)[0] ?? "").slice(1), words = (new RegExp(`^## Short ${n}:[^\\n]*\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, "m").exec(up)?.[1] ?? "").trim(); if (!x.title || !t.length) return [];
+    const upload = words.split(/^\*\*(.+?)\*\*\s*$/m).slice(1).reduce((o, part, i, all) => (i % 2 ? o : [...o, `### ${part}`, (all[i + 1] ?? "").replace(/^```\w*$/gm, "").trim()]), []).join("\n\n");
+    return [{ ...base, key: `devlog:${id}`, title: x.title, stage: "making", planDate: x.post, note: "One bug, shown before and after. The voice in the first cut is only a guide: post the one with Harry's own voice.",
+      script: [[table(["Time", "Voice", "On screen"]), table(["---", "---", "---"]), ...t.map((r) => table(r.slice(0, 3)))].join("\n"), upload && `## Upload words\n\n${upload}`].filter(Boolean).join("\n\n") }];
+  });
+  const list = new Map(rows(next.split(/^## /m)[0]).filter((r) => /^\d+/.test(r[0])).map((r) => [Number.parseInt(r[0], 10), r]));
+  const waiting = [...next.matchAll(/^## (\d+)\. [^\n]*\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)].flatMap(([, n, body]) => {
+    const r = list.get(Number(n)), lines = body.split("\n").filter((l) => /^> ?\S/.test(l)).map((l) => l.replace(/^> ?/, "").trim()), rest = body.split("\n").filter((l) => l.trim() && !/^>/.test(l)).join("\n").trim(); if (!r || !lines.length) return [];
+    return [{ ...base, key: `devlog:s${n}`, title: plain(r[1]), stage: "script", note: cut([/hold/i.test(r[0]) && "On hold.", r[2] && `Before to now: ${plain(r[2])}`, r[4] && `The question at the end: ${plain(r[4])}`].filter(Boolean).join("\n\n"), 1900), script: [lines.join("\n\n"), "## Notes", lines.some((l) => l.includes("{DAY}")) && "{DAY} is the number of days since 25 July 2026, which is day 1.", rest].filter(Boolean).join("\n\n") }];
+  });
+  return [...dated, ...waiting];
+}
 /** The list of 240 ideas, as something you can read. */
 function ideas3d(t) { return t.split("\n").filter((l) => l.trim() && !/^# One idea a line/.test(l)).map((l) => { if (l.startsWith("# ")) return `\n## ${({ TRUE: "True stories", WHY: "Why and how", WHATIF: "What if", BLOCK: "Block world", COULD: "Could they", SILENT: "No words" })[l.slice(2).trim()] ?? l.slice(2).trim().toLowerCase().replace(/^./, (c) => c.toUpperCase())}\n`; const [first, end] = l.split("|").map((x) => x.trim()); return `- **${first}** ${end ?? ""}`; }).join("\n").trim(); }
 
@@ -91,7 +108,7 @@ export const ACCOUNTS = [
   { group: "Main", platform: "youtube", name: "Knowitball YouTube" }, { group: "Main", platform: "instagram", name: "Knowitball Instagram" }, { group: "Main", platform: "tiktok", name: "Knowitball TikTok" }, { group: "Main", platform: "x", name: "Knowitball X" },
   { group: "Main", platform: "facebook_profile", name: "Knowit Ball", byHand: true }, { group: "Automated Page", platform: "facebook_page", name: "Knowitball Page" },
 ];
-export const gather = () => ({ accounts: ACCOUNTS, videos: [...shorts(), ...longs(), ...threeD()], swipes: examples(), pages: pages() });
+export const gather = () => ({ accounts: ACCOUNTS, videos: [...shorts(), ...longs(), ...devlogs(), ...threeD()], swipes: examples(), pages: pages() });
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const all = gather(), i = process.argv.indexOf("--out"); if (i > 0) writeFileSync(process.argv[i + 1], JSON.stringify(all));

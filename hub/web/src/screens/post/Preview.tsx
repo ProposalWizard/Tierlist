@@ -20,7 +20,7 @@ export function Preview(p: Props) {
   );
 }
 
-const Face = ({ a, size }: { a: Acc; size: number }) => <span className={css.face} style={{ width: size, height: size, fontSize: size * 0.45 }}>{a.picture ? <img src={a.picture} alt="" /> : a.name[0]}</span>;
+function Face({ a, size }: { a: Acc; size: number }) { const [gone, setGone] = useState<string | null>(null); return <span className={css.face} style={{ width: size, height: size, fontSize: size * 0.45 }}>{a.picture && a.picture !== gone ? <img src={a.picture} alt="" referrerPolicy="no-referrer" onError={() => setGone(a.picture ?? null)} /> : a.name[0]}</span>; }
 const Rail = ({ of }: { of: [LucideIcon, string][] }) => <span className={css.rail}>{of.map(([I, says], i) => <span key={i}><I />{says && <small>{says}</small>}</span>)}</span>;
 const handleOf = (a: Acc) => a.handle?.replace(/^@?/, "@") ?? a.name;
 

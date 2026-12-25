@@ -43,7 +43,7 @@ export const chatRules = {
   }),
 
   /** The video somebody means: by id, number, "long 14", title, or a few words of the title, all together first. `close`: what it could be instead. */
-  "video.find": query(["videos", "files", "notes", "posts", "results"], z.object({ q: z.string().trim().min(1).max(300) }).strict(), (c, a) => {
+  "video.find": query(["videos", "files", "notes", "posts", "results", "numbers"], z.object({ q: z.string().trim().min(1).max(300) }).strict(), (c, a) => {
     let why: string; try { return { video: card(c, findVideo(c, a.q).id), close: [] as T.VideoCard[], why: null }; } catch (e) { if (!(e instanceof Oops)) throw e; if (e.code !== "gone") throw e; why = e.message; }
     const words = [...new Set(needle(a.q).split(/[^\p{L}\p{N}]+/u).filter((w) => (w.length > 1 || /\d/.test(w)) && !["the", "video", "short", "long", "static", "one", "about", "and", "of"].includes(w)))].slice(0, 6);
     const like = (xs: string[]) => (xs.length ? c.t.videos.where(`archivedAt IS NULL AND ${xs.map(() => has("title")).join(" AND ")} ORDER BY changedAt DESC LIMIT 6`, ...xs) : []), whole = like([needle(a.q)]), hits = whole.length ? whole : like(words);
@@ -51,14 +51,14 @@ export const chatRules = {
   }),
 
   /** The videos somebody says they are working on right now, the newest line first. */
-  "videos.doing": query(["videos", "files", "notes", "posts", "results"], z.object({}).strict(), (c) => { const at = doingNow(c), vs = [...c.t.videos.many([...at.keys()]).values()].filter((v) => !v.archivedAt); return videoCards(c, vs).sort((x, y) => (y.working?.at ?? 0) - (x.working?.at ?? 0)); }),
+  "videos.doing": query(["videos", "files", "notes", "posts", "results", "numbers"], z.object({}).strict(), (c) => { const at = doingNow(c), vs = [...c.t.videos.many([...at.keys()]).values()].filter((v) => !v.archivedAt); return videoCards(c, vs).sort((x, y) => (y.working?.at ?? 0) - (x.working?.at ?? 0)); }),
 
   /** Open notes on the videos one person makes, the newest first: how many, and the last one. */
   "notes.for": query(["notes", "videos"], z.object({ who: zId }).strict(), (c, a) => c.db.all<{ id: string; kind: Kind; code: string; title: string; n: number; text: string; by: string; via: T.Via; label: string | null; last: number }>(
     "SELECT v.id, v.kind, v.code, v.title, count(*) n, max(n.at) last, n.text, n.by, n.via, n.label FROM notes n JOIN videos v ON v.id=n.videoId WHERE n.doneAt IS NULL AND n.parentId IS NULL AND v.who=? AND v.archivedAt IS NULL AND v.stage<>'posted' GROUP BY v.id ORDER BY last DESC LIMIT 20", a.who)),
 
   /** Posts that are out and tied to no video, by words of their title or caption. That is how somebody names them: they have no number. */
-  "out.find": query(["results"], z.object({ q: z.string().trim().min(1).max(300) }).strict(), (c, a) => c.t.published.where(`videoId IS NULL AND goneAt IS NULL AND ${has("title", "caption")} ORDER BY at DESC LIMIT 12`, needle(a.q), needle(a.q))),
+  "out.find": query(["results", "numbers"], z.object({ q: z.string().trim().min(1).max(300) }).strict(), (c, a) => c.t.published.where(`videoId IS NULL AND goneAt IS NULL AND ${has("title", "caption")} ORDER BY at DESC LIMIT 12`, needle(a.q), needle(a.q))),
 
   /** What a web link is to us: a saved example, a post of ours, or one of our accounts. */
   "link.find": query(["swipes", "results", "accounts"], z.object({ url: zUrl }).strict(), (c, a) => {
