@@ -673,6 +673,11 @@
      "text": "That's what I said."
     },
     {
+     "t": "dir",
+     "verb": "title",
+     "args": []
+    },
+    {
      "t": "play",
      "match": "sunday"
     },
@@ -5299,7 +5304,7 @@
   "cass": {
    "id": "cass",
    "chapter": 3,
-   "place": "street",
+   "place": "busstop",
    "mood": "overcast",
    "card": "Outside the Kingsmoor Post.",
    "cast": [

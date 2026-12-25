@@ -309,7 +309,7 @@ MARV: Every day?
 YOU: You just leave it on the floor.
 MARV (shocked): Get out.
 
-SCENE cass | street | overcast | Outside the Kingsmoor Post.
+SCENE cass | busstop | overcast | Outside the Kingsmoor Post.
 cast: cass@door, you@pavement
 CASS: Have you got a minute? That's not a question.
 [hold cass phone]

@@ -24,7 +24,7 @@ export function staticProblems(book: StoryBook): string[] {
     cond(s.when, s.id);
     if (s.card.length > LIMIT.card) bad.push(`${s.id}: the card is ${s.card.length} letters (most ${LIMIT.card})`);
     const here = new Set(s.cast.map((c) => c.id));
-    for (const c of here) if (!STORY_PEOPLE[c]) bad.push(`${s.id}: who is ${c}?`);
+    for (const c of Array.from(here)) if (!STORY_PEOPLE[c]) bad.push(`${s.id}: who is ${c}?`);
     s.steps.forEach((x, i) => {
       const w = `${s.id}#${i}`;
       if (x.t === "line") {
@@ -49,7 +49,7 @@ export function staticProblems(book: StoryBook): string[] {
     });
   }
   for (const m of Object.keys(book.matches)) if (!playedMatches.has(m)) bad.push(`match ${m} is never played`);
-  for (const [k, w] of used) if (!set.has(k)) bad.push(`${w}: nothing ever sets "${k}"`);
+  for (const [k, w] of Array.from(used.entries())) if (!set.has(k)) bad.push(`${w}: nothing ever sets "${k}"`);
   for (const [id, r] of Object.entries(book.recaps)) {
     const opts = Object.values(book.scenes).flatMap((s) => s.steps).find((x) => x.t === "choice" && x.id === id);
     if (!opts || opts.t !== "choice") { bad.push(`recap ${id}: no such choice`); continue; }
