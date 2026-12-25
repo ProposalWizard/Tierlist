@@ -36,7 +36,7 @@ export function PostNumbers({ id, onClose }: { /** The id of the published post.
 
 function Body({ d, onSwitch, bar, children }: { d: One; onSwitch: (id: string) => void; bar?: ReactNode; children?: ReactNode }) {
   const { post: p, account: a, score, usual } = d, when = useWhen(), pictures = usePictures([p.videoId]), age = (Date.now() - p.at) / DAY, title = d.video?.title ?? p.title;
-  const mine = useMemo(() => { const r = rising(d.snaps).map((s) => ({ day: Math.max(0, (s.at - p.at) / DAY), views: s.views! })), last = r.at(-1); if (p.views != null && p.numbersAt != null) { const day = (p.numbersAt - p.at) / DAY; if (!last || (day > last.day + 0.02 && p.views >= last.views)) r.push({ day, views: p.views }); } return r; }, [d]);
+  const mine = useMemo(() => { const r = rising(d.snaps).map((s) => ({ day: Math.max(0, (s.at - p.at) / DAY), views: s.views! })), last = r.at(-1); if (p.views != null && p.numbersAt != null) { const day = (p.numbersAt - p.at) / DAY; /* Read again within half an hour: the newest takes the place of the one before, so the picture says the same as the number over it. */ if (!last || p.views >= last.views) { if (last && day <= last.day + 0.02) r.pop(); r.push({ day, views: p.views }); } } return r; }, [d]);
   const early = mine.some((m) => m.day <= 28.5), long = mine.some((m) => m.day > 28.5), [whole, setWhole] = useState(!early), to = whole && long ? Math.ceil(Math.max(...mine.map((m) => m.day))) : ([3, 7, 14, 28].find((x) => age <= x) ?? 28);
   const kind = <>{KIND_NAMES[p.kind]}{p.seconds ? `, ${clip(p.seconds)}` : ""}</>;
   return (
