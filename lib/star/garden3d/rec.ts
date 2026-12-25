@@ -107,7 +107,7 @@ export function makeRec(T: any, o: { month: number; tier: Quality3d; kit: { shir
       things.paint.panel(2.4, 2.8, 0, 1.4, -9.93, "#ffffff", { cell: cell("shopIn"), lit: LIT.window }); // the shop, through its open doors
       for (const [s, c] of [[-1, "lit1"], [1, "lit0"]] as const) things.paint.panel(1.4, 1.6, s * 3.3, 5.15, -8.935, "#ffffff", { cell: cell(c), lit: LIT.window }); // and the flat over it, somebody at the window
       const atlas = tex(T, townPicture({ ...o.kit, number: o.number }), { aniso: low ? 2 : 6 }), grown = tex(T, growPicture(), { aniso: low ? 1 : 4 }), bricks = tex(T, brickTile(), { repeat: true, aniso: low ? 2 : 6 }), slates = tex(T, slateTile(), { repeat: true, aniso: low ? 2 : 6 }); own.push(atlas, grown, bricks, slates);
-      if (kitP) people = recPeople(T, { ...kitP, kit: o.kit }, things.paint);
+      if (kitP) people = recPeople(T, { ...kitP, kit: o.kit, low }, things.paint);
       const put = (m: any) => { own.push(m.geometry); group.add(m); return m; };
       const paint = paintMat(kit, lit, { map: atlas, side: T.DoubleSide });
       put(town.brick.mesh(paintMat(kit, lit, { map: bricks }), { cast: false, name: "rec-brick" })); put(town.slate.mesh(paintMat(kit, lit, { map: slates, side: T.DoubleSide }), { cast: false, name: "rec-slate" })); put(town.paint.mesh(paint, { cast: false, name: "rec-town" }));
@@ -117,12 +117,13 @@ export function makeRec(T: any, o: { month: number; tier: Quality3d; kit: { shir
       const grass = { key: "rec-grass", head: "uniform float uWind;", body: "  { float k = clamp(transformed.y, 0.0, 1.4), a = uWind * 2.1 + transformed.x * 1.7 + transformed.z * 1.1; transformed.xz += vec2(0.1, 0.06) * k * (sin(a) + 0.5 * sin(a * 2.6 + 1.0)); }", uniforms: { uWind: wind } };
       const green = put(things.green.mesh(paintMat(kit, lit, { map: grown, side: T.DoubleSide, alphaTest: 0.36, card: true, move: grass }), { cast: false, name: "rec-green" }));
       // the light falls on what grows from above, whichever way a card faces: none of it goes black
+      if (low) { const x = green.geometry.index, a: number[] = []; for (let i = 0; i < x.count; i += 6) if ((i / 6) % 2 === 0) for (let j = i; j < i + 6; j++) a.push(x.getX(j)); green.geometry.setIndex(a); } // Low: every other card
       const N = green.geometry.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, 1, 0);
       for (const [x, z, s] of shade) marks.floor("blob", x, z, s, s, "#10130d", 0.5, 0, 0.012); // where each tree and bush meets the grass
       group.add(marks.mesh());
       if (!L.trees) { const bare = new Greens(T, kit, 0.04); TREES.forEach(([x, z, h], i) => bare.tree(x, z, h * 1.15, i * 1.7, "#ffffff", i % 2 ? "A" : "B")); for (const m of bare.meshes(lit, { cast: false })) group.add(m); own.push(bare); }
       rain = rainField(T, low, { k: L.rain, wind: L.wind, color: "#e4ecec" }); group.add(rain.group);
-      rain.group.traverse((x: any) => { const n = x.geometry?.index?.count ?? 0; if (!low && n === 9000) x.geometry.setDrawRange(0, 5280); }); // 880 drops, not 1,500: a shower
+      rain.group.traverse((x: any) => { const n = x.geometry?.index?.count ?? 0; if (!low && n === 9000) x.geometry.setDrawRange(0, 4440); if (low && n === 3000) x.geometry.setDrawRange(0, 1200); }); // 740 drops, not 1,500 (Low 200): a shower
       glows = new Glows(T, 12); for (const [x, z] of [[-1.65, 6], [1.65, 6], [-1.65, 13], [1.65, 13], [-1.65, -7.2], [1.65, -7.2]]) glows.add([x, 1.83, z], 0.62, "#ffc878", 0.3); glows.add([0, 1.7, -8.6], 3.2, "#ffc98a", 0.16); glows.flush(); group.add(glows.mesh);
       for (const p of people?.roots ?? []) group.add(p);
       if (kitP?.you) { you = kitP.you; const held = new PaintBag(T).add(new T.SphereGeometry(0.11, 12, 8), "#ffffff", { rot: [0.5, 0.8, 0.3] }, { uv: ballUv }).mesh(paint, { cast: !low, name: "rec-held" }); own.push(held.geometry); carry = recCarry(T, kitP.you, held); inHand = held; carry(); }

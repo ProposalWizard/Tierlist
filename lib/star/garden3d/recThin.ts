@@ -15,10 +15,14 @@ export function thinSkin(T: any, mesh: any, cube: number): any | null {
     const k = `${P.getX(i).toFixed(5)},${P.getY(i).toFixed(5)},${P.getZ(i).toFixed(5)}`; let q = at.get(k);
     if (q === undefined) { q = twins.length; at.set(k, q); twins.push([]); } twins[q].push(i); point[i] = q;
   }
+  // the open edges (a hem, a cuff) keep far more of their points: joined, a shirt's hem went ragged over his belt
+  const uses = new Map<number, number>(), N = twins.length, hem = new Uint8Array(N), edge = (a: number, b: number) => { const k = a < b ? a * N + b : b * N + a; uses.set(k, (uses.get(k) ?? 0) + 1); };
+  for (let f = 0; f < ix.count; f += 3) { const a = point[ix.getX(f)], b = point[ix.getX(f + 1)], c = point[ix.getX(f + 2)]; edge(a, b); edge(b, c); edge(c, a); }
+  uses.forEach((n, k) => { if (n === 1) { hem[Math.floor(k / N)] = 1; hem[k % N] = 1; } });
   const cells = new Map<string, number[]>();
   twins.forEach((t, q) => {
     const i = t[0]; let bone = 0, best = -1; for (let j = 0; j < 4; j++) { const w = W.getComponent(i, j); if (w > best) { best = w; bone = B.getComponent(i, j); } }
-    const k = `${bone}|${Math.floor(P.getX(i) / step)}|${Math.floor(P.getY(i) / step)}|${Math.floor(P.getZ(i) / step)}`; const c = cells.get(k); if (c) c.push(q); else cells.set(k, [q]);
+    const q0 = hem[q] ? step * 0.55 : step, k = `${hem[q]}|${bone}|${Math.floor(P.getX(i) / q0)}|${Math.floor(P.getY(i) / q0)}|${Math.floor(P.getZ(i) / q0)}`; const c = cells.get(k); if (c) c.push(q); else cells.set(k, [q]);
   });
   const to = new Int32Array(twins.length);
   for (const c of Array.from(cells.values())) {
