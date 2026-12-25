@@ -1,7 +1,7 @@
 import type { Directory } from "./directory";
 import type { Space } from "./space";
 export interface Env {
-  ASSETS: Fetcher; MEDIA: R2Bucket; DIRECTORY: DurableObjectNamespace<Directory>; SPACE: DurableObjectNamespace<Space>;
+  ASSETS: Fetcher; /** Which files each page of the site needs (scripts/carry.mjs). */ PAGES?: Record<string, string[]>; MEDIA: R2Bucket; DIRECTORY: DurableObjectNamespace<Directory>; SPACE: DurableObjectNamespace<Space>;
   /** The site's own address, no slash at the end. */
   SITE: string;
   /** The master secret. Everything sealed or signed comes from it. */

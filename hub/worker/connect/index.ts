@@ -101,7 +101,7 @@ async function pick(req: Request, env: Env, session: string | null): Promise<Res
   // Read with a limit: this comes in before the hub knows who is asking.
   let b: { space?: string; id?: string; picks?: { platform?: string; externalId?: string; accountId?: string | null; groupId?: string | null }[] } = {}; try { b = (JSON.parse((await readBody(req, 50_000)) || "{}") as typeof b | null) ?? {}; } catch { /* the same as nothing */ }
   const k = await keptFor(env, session, String(b.space ?? ""), String(b.id ?? "")); if (!k) return refuse("gone", GONE);
-  if (k.e.actor.role === "viewer") return refuse("no", "You can look here, but not connect accounts."); const picks = Array.isArray(b.picks) ? b.picks.slice(0, 40) : []; if (!picks.length) return refuse("bad", "Tick at least one account.");
+  if (k.e.actor.role === "viewer") return refuse("no", "You can look here, but not connect accounts."); const picks = Array.isArray(b.picks) ? b.picks.filter((p) => p && typeof p === "object").slice(0, 40) : []; if (!picks.length) return refuse("bad", "Tick at least one account.");
   return answer(await attemptLater(async () => {
     const joined: string[] = [];
     for (const p of picks) { const f = k.kept.found.find((x) => x.platform === p.platform && x.externalId === p.externalId && !x.stop); if (f) joined.push(await join(env, k.e, DOORS[k.kept.app]!, f, { id: p.accountId ?? undefined, groupId: p.groupId ?? k.kept.group ?? undefined })); }

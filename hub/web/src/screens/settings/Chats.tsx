@@ -4,15 +4,15 @@ import { KEY_JOB_IDS, KEY_JOBS, keyJob, type KeyJobId } from "../../../../shared
 import { Answer, Button, Check, Dialog, Field, Input, Seg, sure } from "../../kit";
 import { changeBook, useBook } from "../../lib/hub";
 import { useMe, useSpace, useWhen } from "../../lib/me";
+import { FromAnywhere } from "../swipe/FromAnywhere";
 import { CopyLine, Part, PickOne } from "./bits";
 import css from "./settings.module.css";
 
-const site = () => location.origin, address = () => `${site()}/mcp`, line = (key?: string) => `claude mcp add --transport http --scope user knowitball ${address()}${key ? ` --header "Authorization: Bearer ${key}"` : ""}`;
+const address = () => `${location.origin}/mcp`, line = (key?: string) => `claude mcp add --transport http --scope user knowitball ${address()}${key ? ` --header "Authorization: Bearer ${key}"` : ""}`;
 const Out = ({ to, children }: { to: string; children: string }) => <a href={to} target="_blank" rel="noreferrer">{children}</a>;
 
 export default function Chats() {
-  const space = useSpace(), [make, setMake] = useState(false), [made, setMade] = useState<Made | null>(null), [busy, setBusy] = useState(false), may = space.may.edit;
-  const button = async () => { setBusy(true); const r = await changeBook("keys.create", { space: space.id, label: "Browser button", kind: "browser" }); setBusy(false); if (r) setMade({ label: "Browser button", job: "button", secret: r.key }); };
+  const space = useSpace(), [make, setMake] = useState(false), [made, setMade] = useState<Made | null>(null), [save, setSave] = useState(false), may = space.may.edit;
   return (
     <>
       <Part title="Claude and other chats" sub={`Every chat and bot uses this one address to work in ${space.name}.`}>
@@ -30,9 +30,10 @@ export default function Chats() {
       </Part>
       <Joined />
       {may && <Part small title="Keys" sub="For Grok and other bots, which can't sign in by themselves. Each gets its own key and its own job." action={<Button onClick={() => setMake(true)}>Make a key</Button>}><Keys /></Part>}
-      {may && <Part small title="The browser button" sub={<>Saves the page you are on to the swipe file. It needs a key of its own.</>} action={<Button busy={busy} onClick={() => void button()}>Make its key</Button>} />}
+      {may && <Part small title="Save from any page" sub="A Save button for your browser and your phone. What you save goes to the swipe file." action={<Button onClick={() => setSave(true)}>Set it up</Button>} />}
       {make && <MakeKey onClose={() => setMake(false)} onMade={(m) => { setMake(false); setMade(m); }} />}
       {made && <Once {...made} onClose={() => setMade(null)} />}
+      {save && <FromAnywhere onClose={() => setSave(false)} />}
     </>
   );
 }
@@ -77,23 +78,18 @@ function Once({ label, job, secret, onClose }: Made & { onClose: () => void }) {
   const [where, setWhere] = useState<Where>(job === "helper" ? "claude" : "grok"), copied = useRef(false), head = `Bearer ${secret}`;
   const done = async () => { if (copied.current || (await sure({ title: "Close without copying it?", text: "The key isn't shown again. You would have to make a new one.", yes: "Close" }))) onClose(); };
   return (
-    <Dialog title={job === "button" ? "The browser button's key" : `The key for ${label}`} onClose={() => void done()} foot={<Button onClick={() => void done()}>Done</Button>}>
+    <Dialog title={`The key for ${label}`} onClose={() => void done()} foot={<Button onClick={() => void done()}>Done</Button>}>
       <div onCopy={() => { copied.current = true; }} onClickCapture={(e) => { if ((e.target as HTMLElement).closest("button")?.textContent === "Copy") copied.current = true; }} className={css.once}>
         <p>It is shown this one time. Copy it now, and give it to nobody else.</p>
-        {job === "button" ? <>
-          <p>Open the button's own settings in your browser and paste these two in.</p>
-          <CopyLine label="The hub's address" text={site()} says="Address copied" /><CopyLine go label="The key" text={secret} says="Key copied" />
-        </> : <>
-          <div><p className={css.lab}>Where does it go?</p><Seg label="Where does it go?" value={where} onValue={setWhere} options={[{ value: "claude", label: "Claude Code" }, { value: "grok", label: "Grok" }, { value: "other", label: "Other" }]} /></div>
-          {where === "claude" && <CopyLine go label="Run this once. It has the key in it" text={line(secret)} says="Line copied" />}
-          {where === "grok" && <ol className={css.steps}>
-            <li>In Grok, open <b>Connect apps</b>, then <b>Add a custom connector</b>.</li>
-            <li>Type: <b>Remote HTTPS</b>. As <b>Server URL</b>, paste<CopyLine text={address()} says="Address copied" /></li>
-            <li>Under <b>HTTP headers</b>, the name is <b>Authorization</b> and the value is<CopyLine go text={head} says="Key copied" /></li>
-            <li>Leave <b>Client ID</b> empty and press <b>Add plugin</b>.</li>
-          </ol>}
-          {where === "other" && <><CopyLine label="The address" text={address()} says="Address copied" /><CopyLine go label={<>The key, as a header called <b>Authorization</b></>} text={head} says="Key copied" /></>}
-        </>}
+        <div><p className={css.lab}>Where does it go?</p><Seg label="Where does it go?" value={where} onValue={setWhere} options={[{ value: "claude", label: "Claude Code" }, { value: "grok", label: "Grok" }, { value: "other", label: "Other" }]} /></div>
+        {where === "claude" && <CopyLine go label="Run this once. It has the key in it" text={line(secret)} says="Line copied" />}
+        {where === "grok" && <ol className={css.steps}>
+          <li>In Grok, open <b>Connect apps</b>, then <b>Add a custom connector</b>.</li>
+          <li>Give it a name and pick the type <b>Remote HTTPS</b>. As <b>Server URL</b>, paste<CopyLine text={address()} says="Address copied" /></li>
+          <li>Under <b>HTTP headers</b>, the name is <b>Authorization</b> and the value is<CopyLine go text={head} says="Key copied" /></li>
+          <li>Leave <b>Client ID</b> empty and press <b>Add plugin</b>.</li>
+        </ol>}
+        {where === "other" && <><CopyLine label="The address" text={address()} says="Address copied" /><CopyLine go label={<>The key, as a header called <b>Authorization</b></>} text={head} says="Key copied" /></>}
       </div>
     </Dialog>
   );

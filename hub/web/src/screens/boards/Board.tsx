@@ -70,10 +70,11 @@ function ours(url: string): ReturnType<Host["link"]> | null {
 }
 function Examples({ onClose }: { onClose: () => void }) {
   const desk = useDesk(), { store } = desk; useSyncExternalStore(store.onAny, store.stampAny); const on = new Map([...store.shown.values()].filter((t) => typeof t.data.swipeId === "string").map((t) => [t.data.swipeId as string, t.id]));
-  return <PickExamples picked={[...on.keys()]} onClose={onClose} onPick={(id, yes) => { const was = on.get(id); if (yes && !was) desk.addThing("video", SIZE.tall, cardTall(SIZE.tall, 9 / 16), { swipeId: id }); else if (!yes && was) store.act(() => store.drop([was])); }} />;
+  const added = useRef<string[]>([]), close = () => { onClose(); const all = added.current.filter((i) => store.shown.has(i)); if (all.length > 1) desk.arrived(all); };
+  return <PickExamples picked={[...on.keys()]} onClose={close} onPick={(id, yes) => { const was = on.get(id); if (yes && !was) added.current.push(desk.addThing("video", SIZE.tall, cardTall(SIZE.tall, 9 / 16), { swipeId: id })); else if (!yes && was) store.act(() => store.drop([was])); }} />;
 }
 /** The menu of the right mouse button, at the mouse. */
-function RightClick({ onAsk }: { onAsk: (w: Ask) => void }) { const desk = useDesk(), at = useSyncExternalStore(desk.on, () => desk.menu); return at ? <Popped key={`${at.x} ${at.y}`} at={at} onAsk={onAsk} /> : null; }
+function RightClick({ onAsk }: { onAsk: (w: Ask) => void }) { const desk = useDesk(), at = useSyncExternalStore(desk.on, () => desk.menu); return at ? <Popped key={at.n} at={at} onAsk={onAsk} /> : null; }
 function Popped({ at, onAsk }: { at: { x: number; y: number }; onAsk: (w: Ask) => void }) {
   const desk = useDesk(), el = useRef<HTMLElement | null>(null), items = useDeeds(desk, onAsk); useEffect(() => { el.current?.click(); }, []);
   return <Menu items={items} button={({ ref, ...p }) => <button type="button" data-board-tools tabIndex={-1} aria-label="What you can do here" ref={(e) => { el.current = e; ref(e); }} style={{ position: "fixed", left: at.x, top: at.y, width: 0, height: 0 }} {...p} />} />;

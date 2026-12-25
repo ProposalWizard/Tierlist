@@ -33,12 +33,16 @@ function fits(kind: Kind, d: Data): Data { const odd = Object.keys(d).find((k) =
 const whole = (kind: Kind, d: Data) => { const l = LACKS[kind]?.(d); if (l) throw oops("bad", `${CALLED[kind]} needs ${l}.`); return d; };
 const zItem = z.object({ id: zId.optional(), kind: z.enum(["note", "text", "image", "link", "video", "box", "arrow", "pen"]).optional(), x: n.optional(), y: n.optional(), w: side.optional(), h: side.optional(), z: n.optional(), data: z.record(z.string().max(40), z.unknown()).optional(), /** The words this change started from. If someone else changed them since, both changes are kept. */ was: z.string().max(60_000).optional() }).strict();
 
+/** How the names look that this site gives to things itself. */
+const OWN = /^[a-z0-9]{6,40}$/i;
 function put(c: Ctx, boardId: string, items: z.output<typeof zItem>[]): T.BoardItem[] {
   const out: T.BoardItem[] = []; let top: number | null = null, made = 0; const known = knownOn(c, boardId), next = () => (top = (top ?? c.count("SELECT coalesce(max(z),0) n FROM boardItems WHERE boardId=?", boardId)) + 1);
-  for (const { id, data: sent, was: began, ...rest } of items) {
-    if (sent && JSON.stringify(sent).length > 60_000) throw oops("bad", "One thing on the whiteboard is too big.");
+  // Short names that a chat makes up ("a", "b") become real ones, and the arrows sent along follow them.
+  const real = new Map<unknown, string>(); for (const { id } of items) if (id && !OWN.test(id) && !c.t.boardItems.get(id)) real.set(id, newId("i"));
+  for (const { id: called, data: sent, was: began, ...rest } of items) {
+    const id = real.get(called) ?? called; if (sent && JSON.stringify(sent).length > 60_000) throw oops("bad", "One thing on the whiteboard is too big.");
     // What a link turned out to be is only ever written by the hub itself (linkFound). Else a chat could give a link a false name, or lead it somewhere else.
-    const { found: _, ...own } = sent ?? {}, old = id ? c.t.boardItems.get(id) : null, now = { by: c.who.personId, changedAt: c.now, goneAt: null }, kind = old?.kind ?? rest.kind;
+    const { found: _, ...own } = sent ?? {}; for (const k of ["fromId", "toId"]) if (real.has(own[k])) own[k] = real.get(own[k]); const old = id ? c.t.boardItems.get(id) : null, now = { by: c.who.personId, changedAt: c.now, goneAt: null }, kind = old?.kind ?? rest.kind;
     if (old && old.boardId !== boardId) throw oops("bad", "That thing is on another whiteboard."); if (old && rest.kind && rest.kind !== old.kind) throw oops("bad", "One kind of thing can't become another kind.");
     if (!kind) throw oops("bad", "Say what kind of thing it is."); const data = sent && fits(kind, own); if (kind !== "arrow" && kind !== "pen") { if (rest.w !== undefined) rest.w = Math.max(40, rest.w); if (rest.h !== undefined) rest.h = Math.max(20, rest.h); }
     if (old) {
@@ -48,8 +52,10 @@ function put(c: Ctx, boardId: string, items: z.output<typeof zItem>[]): T.BoardI
       const t = c.t.boardItems.patch(old.id, { ...rest, ...(d ? { data: d } : {}), ...now }); out.push(old.goneAt || data?.url !== undefined ? look(c, t, known) : t); continue;
     }
     made++; const said = String(data?.text ?? ""), wide = rest.w ?? (kind === "note" ? noteWidth(said) : 220);
-    out.push(look(c, c.t.boardItems.insert({ id: id && /^[a-z0-9]{6,40}$/i.test(id) ? id : newId("i"), boardId, kind, x: rest.x ?? 0, y: rest.y ?? 0, w: wide, h: rest.h ?? (kind === "note" ? noteHeight(said, wide) : 140), z: rest.z ?? next(), data: whole(kind, Object.fromEntries(Object.entries(data ?? {}).filter(([, v]) => v !== null))), ...now }), known));
+    out.push(look(c, c.t.boardItems.insert({ id: id ?? newId("i"), boardId, kind, x: rest.x ?? 0, y: rest.y ?? 0, w: wide, h: rest.h ?? (kind === "note" ? noteHeight(said, wide) : 140), z: rest.z ?? next(), data: whole(kind, Object.fromEntries(Object.entries(data ?? {}).filter(([, v]) => v !== null))), ...now }), known));
   }
+  // An arrow with no points of its own has nothing to hold on to when what it joins is not here.
+  for (const { data: d, kind } of out) if (kind === "arrow") for (const [k, own] of [["fromId", d.from], ["toId", d.to]] as const) { const t = own || !d[k] ? null : c.t.boardItems.get(String(d[k])); if (!own && (!t || t.goneAt || t.boardId !== boardId)) throw oops("bad", `An arrow can only join things on this whiteboard. "${String(d[k]).slice(0, 40)}" is not here.`); }
   if (made && c.count("SELECT count(*) n FROM boardItems WHERE boardId=? AND goneAt IS NULL", boardId) > MOST) throw oops("bad", "This whiteboard is full. Start another one.");
   mark(c, boardId, made > 0); return out;
 }
