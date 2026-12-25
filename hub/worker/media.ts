@@ -7,10 +7,11 @@ import { answer, got, json, refuse } from "./lib/reply";
 import type * as T from "../shared/types";
 
 const DAY = 86_400_000;
-/** A link to a file. It lasts between two and three days, and is the same all day so a browser can keep the file. */
-export function linkTo(env: Pick<Env, "SITE" | "HUB_SECRET">, key: string, now: number, o: { download?: boolean; days?: number } = {}): string {
-  const e = Math.floor(now / DAY) * 86_400 + ((o.days ?? 2) + 1) * 86_400, d = o.download ? "1" : "", s = sign(env.HUB_SECRET, "media", `${key}\n${e}\n${d}`).slice(0, 32);
-  return `${env.SITE}/m/${key.split("/").map(encodeURIComponent).join("/")}?e=${e}${d ? "&d=1" : ""}&s=${s}`;
+const seal = (secret: string, key: string, e: number | string, d: string, as: string) => sign(secret, "media", `${key}\n${e}\n${d}${as ? `\n${as}` : ""}`).slice(0, 32);
+/** A link to a file. It lasts between two and three days, and is the same all day so a browser can keep the file. `as`: the name a download gets. */
+export function linkTo(env: Pick<Env, "SITE" | "HUB_SECRET">, key: string, now: number, o: { download?: boolean; as?: string; days?: number } = {}): string {
+  const e = Math.floor(now / DAY) * 86_400 + ((o.days ?? 2) + 1) * 86_400, d = o.download ? "1" : "", as = d ? (o.as ?? "") : "", s = seal(env.HUB_SECRET, key, e, d, as);
+  return `${env.SITE}/m/${key.split("/").map(encodeURIComponent).join("/")}?e=${e}${d ? "&d=1" : ""}${as ? `&as=${encodeURIComponent(as)}` : ""}&s=${s}`;
 }
 const INLINE = /^(video\/(mp4|quicktime|webm|x-matroska|x-m4v)|image\/(jpeg|png|webp|gif|avif)|audio\/[a-z0-9.+-]+|application\/pdf|text\/plain)$/;
 const range = (h: string | null, size: number): { offset: number; length: number } | null | "bad" => {
@@ -19,11 +20,11 @@ const range = (h: string | null, size: number): { offset: number; length: number
 };
 export async function serveMedia(req: Request, env: Env, url: URL): Promise<Response> {
   if (req.method !== "GET" && req.method !== "HEAD") return refuse("bad", "That address only gives files.");
-  const key = url.pathname.slice(3).split("/").map((x) => { try { return decodeURIComponent(x); } catch { return ""; } }).join("/"), e = url.searchParams.get("e") ?? "", d = url.searchParams.get("d") === "1" ? "1" : "";
-  if (!same(url.searchParams.get("s") ?? "", sign(env.HUB_SECRET, "media", `${key}\n${e}\n${d}`).slice(0, 32)) || !key) return refuse("no", "That link isn't right.");
+  const key = url.pathname.slice(3).split("/").map((x) => { try { return decodeURIComponent(x); } catch { return ""; } }).join("/"), e = url.searchParams.get("e") ?? "", d = url.searchParams.get("d") === "1" ? "1" : "", as = d ? (url.searchParams.get("as") ?? "") : "";
+  if (!same(url.searchParams.get("s") ?? "", seal(env.HUB_SECRET, key, e, d, as)) || !key) return refuse("no", "That link isn't right.");
   if (!(Number(e) * 1000 > Date.now())) return refuse("gone", "That link has run out. Open the hub to get a new one.");
   const head = await env.MEDIA.head(key); if (!head) return refuse("gone", "That file is gone.");
-  const type = head.httpMetadata?.contentType ?? "application/octet-stream", show = !d && INLINE.test(type), name = head.customMetadata?.name || key.split("/").pop()!, h = new Headers({ "content-type": show || d ? type : "application/octet-stream", "accept-ranges": "bytes", etag: head.httpEtag, "last-modified": head.uploaded.toUTCString(), "cache-control": "private, max-age=172800, immutable", "x-content-type-options": "nosniff", "content-security-policy": "sandbox; default-src 'none'; media-src 'self'; img-src 'self'; style-src 'unsafe-inline'", "x-robots-tag": "noindex", "cross-origin-resource-policy": "cross-origin" });
+  const type = head.httpMetadata?.contentType ?? "application/octet-stream", show = !d && INLINE.test(type), name = as || head.customMetadata?.name || key.split("/").pop()!, h = new Headers({ "content-type": show || d ? type : "application/octet-stream", "accept-ranges": "bytes", etag: head.httpEtag, "last-modified": head.uploaded.toUTCString(), "cache-control": "private, max-age=172800, immutable", "x-content-type-options": "nosniff", "content-security-policy": "sandbox; default-src 'none'; media-src 'self'; img-src 'self'; style-src 'unsafe-inline'", "x-robots-tag": "noindex", "cross-origin-resource-policy": "cross-origin" });
   if (!show) h.set("content-disposition", `attachment; filename="${name.replace(/[^\x20-\x7e]|["\\]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(name)}`);
   if (req.headers.get("if-none-match") === head.httpEtag) return new Response(null, { status: 304, headers: h });
   const r = range(req.headers.get("range"), head.size); if (r === "bad") return new Response(null, { status: 416, headers: { "content-range": `bytes */${head.size}` } });

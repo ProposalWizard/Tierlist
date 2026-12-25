@@ -33,8 +33,8 @@ export interface Outside {
   now(): number;
   /** The site's address, without a slash at the end. */
   site: string;
-  /** A signed link to a file that runs out. */
-  link(f: { key: string }, o?: { download?: boolean }): string;
+  /** A signed link to a file that runs out. `as`: the name the file gets when it is downloaded. */
+  link(f: { key: string }, o?: { download?: boolean; as?: string }): string;
 }
 
 export interface Tables {
