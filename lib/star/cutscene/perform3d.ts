@@ -354,6 +354,7 @@ function talkPose(a: CutsceneActor, pose: PoseHold, w: number, c: PoseCtx): bool
     case "bear-hard": a.lean(0.1 * w); round(-0.06 * w); shoulders(0.07 * w); return true;
     case "bear-shy": a.lean(-0.09 * w); round(-0.1 * w); shoulders(0.17 * w); return true;
     case "tip-left": case "tip-right": { const r = pose === "tip-left" ? -w : w; tip(r * 0.6); turn("Head", 0, 0, 1, r * 0.4); return true; }
+    case "uneven-left": case "uneven-right": { const r = pose === "uneven-left" ? w : -w; turn("Spine1", 0, 0, 1, r * 0.3); turn("neck", 0, 0, 1, -r * 0.3); turn("LeftShoulder", 0, 0, 1, r * 0.7); turn("RightShoulder", 0, 0, 1, r * 0.7); return true; }
     case "head-shake": nod(0.05 * w); shake(0.24 * Math.sin(t * Math.PI * 2 * 1.35) * Math.max(0, 1 - t / 2.1) * w); return true;
     // while he speaks: the head is never still, and comes down on the word that matters
     case "talk-head": nod((0.05 * wander(t * 1.6, sd + 3) + 0.06 * beat(1.05)) * w); shake(0.09 * wander(t * 0.9, sd + 9) * w); tip(0.06 * wander(t * 0.7, sd + 15) * w); return true;
