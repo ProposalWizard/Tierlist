@@ -84,7 +84,7 @@ function shotsOf(s) {
 const openId = k => clubs.findIndex(c => c.key === k), openMan = ([k, n, label]) => ({ id: openId(k), name: n, label, dir: starId(k, n) });
 function openPair() { const o = theOpening(), [a, b] = (o.pairs || o.duels)[0]; return { att: openId(a[0]), def: openId(b[0]), fromLand: openId(a[0]), targetLand: openId(b[0]) }; }
 function openData() { const o = theOpening(), m = x => (x || []).map(p => p.map(openMan));
-  return { snap: { ...snaps[0], ...openPair(), bright: true }, duels: m(o.duels), pairs: m(o.pairs), sides: m(o.sides), title: o.title, sub: CFG.title || "CHAMPIONS LEAGUE IMPERIALISM", count: clubs.length }; }
+  return { snap: { ...snaps[0], ...openPair(), bright: true }, duels: m(o.duels), pairs: m(o.pairs), sides: m(o.sides), duelLook: o.duelLook, title: o.title, sub: CFG.title || "CHAMPIONS LEAGUE IMPERIALISM", count: clubs.length }; }
 const afterSnap = (sn, w) => ({ ...sn, owner: sn.ownerAfter, alive: sn.aliveAfter, att: w, def: w, fromLand: w, targetLand: w });
 function liveParts(s) {
   const g = s.game, e = g ? ev(g) : null, sn = g ? snaps[g - 1] : null, T = s.dur, L = (d, t = T) => [{ ...d, dur: t }, t];
@@ -96,14 +96,15 @@ function liveParts(s) {
     case "open": { const o = openData(), key = s.line === 0 ? "duels" : s.line === 1 ? "pairs" : null, list = key ? o[key] : [];
       if (list.length < 2) return [L({ kind: "open", line: s.line, ...o })];
       // two pairs in one line: a hard cut between them, each on a board that lifts its own two lands
-      return list.map(p => L({ kind: "open", line: s.line, ...o, [key]: [p], count: null, snap: { ...o.snap, att: p[0].id, def: p[1].id, fromLand: p[0].id, targetLand: p[1].id } }, T / list.length)); }
+      return list.map((p, i) => L({ kind: "open", line: s.line, ...o, [key]: [p], duelLook: o.duelLook && [o.duelLook[i]], count: null, snap: { ...o.snap, att: p[0].id, def: p[1].id, fromLand: p[0].id, targetLand: p[1].id } }, T / list.length)); }
     case "rule": { const ri = segments.filter(x => x.kind === "rule").indexOf(s), gw = g || 1 + ri;   // a CIVIL WAR card shows its own game's board (it showed a later game's until 24 Dec)
       return [L({ kind: "rule", snap: snaps[gw - 1], head: s.head, body: s.body })]; }
     case "call": return [L({ kind: "call", prompt: s.prompt, cut: s.cut, snap: g && !["winner", "pre-war"].includes(s.tag) ? sn : null })];
     case "react": return [L({ kind: "call", react: true, prompt: s.prompt, cut: s.cut })];
     case "outro": return [L({ kind: "call", react: true, label: "OUTRO", prompt: "Your verdict: best moment, biggest shock, who you would have bet on, what we do next." })];
     case "wild": return [L({ kind: "wild", snap: sn, club: e.att, holder: e.def, body: `${short(e.att)} were knocked out. One match to win their ${CFG.home || "home city"} back from ${short(e.def)}.${s.explain ? " " + s.explain : ""}` })];
-    case "wheel": return [L({ kind: "wheel", snap: sn, wild: !!e.wildcard })];
+    case "wheel": { const stop = Math.round(T * 0.62 * 30) / 30, w = { kind: "wheel", snap: sn, wild: !!e.wildcard };   // two parts on one clock: turning (nobody lit), then stopped (the attacker lights up). 0.62 = live.js WHEEL_STOP
+      return [[{ ...w, dur: T, lit: false }, stop], [{ ...w, dur: T, lit: true, clock: stop }, T - stop]]; }
     case "arrow": return [L({ kind: "arrow", snap: sn, tip: s.tip })];
     case "card": return [L({ kind: "card", snap: sn })];
     case "lineup": return [L({ kind: "lineup", snap: sn, side: s.side, camLeft: true })];
@@ -126,6 +127,7 @@ const film = segments.map(s => ({ s, shots: shotsOf(s), real: s.kind === "slot3d
 for (const f of film) if (f.real) f.bug = still(`bug-${f.s.id}`, { scr: "bug", snap: snaps[f.s.game - 1], score: f.s.slot3d.score, min: f.s.slot3d.min });
 // the full practice cut: every slot is a real clip from batch3d.mjs (3d/clips3d), the bug says only the score
 const CL = path.join(OUT, "3d/clips3d"), DONE = fs.existsSync(path.join(CL, "done.jsonl")) ? fs.readFileSync(path.join(CL, "done.jsonl"), "utf8").trim().split("\n").filter(Boolean).map(l => JSON.parse(l)) : [];
+const GOALS = fs.existsSync(path.join(OUT, "3d/goals.json")) ? JSON.parse(fs.readFileSync(path.join(OUT, "3d/goals.json"), "utf8")) : {};
 const clipsBy = {}; for (const c of DONE) (clipsBy[c.key] ||= []).push(c);
 for (const k in clipsBy) clipsBy[k].sort((a, b) => a.part - b.part);
 if (mode.startsWith("final") || mode === "live") { still("marks-cam", { scr: "marks", cam: true }); still("marks-nocam", { scr: "marks", cam: false }); still("marks-camleft", { scr: "marks", cam: true, camLeft: true }); }
@@ -134,6 +136,9 @@ if (mode === "final" || mode === "finalstills" || mode === "live") for (const f 
   const k = f.s.slot3d;
   if (["goal", "ownGoal"].includes(k.type) && k.name) { warGoals[k.name] = (warGoals[k.name] || 0) + (k.type === "goal" ? 1 : 0);
     f.nbar = still(`nbar-${f.s.id}`, { scr: "nbar", club: k.type === "goal" ? k.club : (k.side === "att" ? ev(f.s.game).def : ev(f.s.game).att), name: k.name, what: k.type === "goal" ? (NICE3[k.finish] || "GOAL") : "OWN GOAL", goals: k.type === "goal" ? warGoals[k.name] : 0 }); }
+  // the board keeps the old score until the ball is over the line (goaltimes.mjs works out when, from the clip's own move)
+  if (["goal", "ownGoal"].includes(k.type)) { const was = k.score.slice(); was[k.side === "att" ? 0 : 1]--;
+    f.fbug0 = still(`fbug0-${f.s.id}`, { scr: "bug", tag: false, snap: snaps[f.s.game - 1], score: was, min: k.min }); }
   f.fbug = still(`fbug-${f.s.id}`, { scr: "bug", tag: false, snap: snaps[f.s.game - 1], score: k.type === "shootout" ? ev(f.s.game).score : k.score, min: k.type === "shootout" ? null : k.min });
 }
 
@@ -150,7 +155,7 @@ if (mode === "stills" || mode === "finalstills") {
   const big = mode === "finalstills" ? await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 4 / 3 }) : page;   // board pictures at 2560 wide: the final cut zooms into two lands
   if (big !== page) { big.on("pageerror", e => console.error("PAGE ERROR", e.message)); await big.goto("file://" + path.join(here, "page.html")); }
   const isBig = n => big !== page && /^(board|hook)-/.test(n);
-  const isPng = n => /^(bug|fbug|nbar|marks)-/.test(n);
+  const isPng = n => /^(bug|fbug0?|nbar|marks)-/.test(n);
   const todo = [...jobs].filter(([n]) => !fs.existsSync(path.join(ST, n + (isPng(n) ? ".png" : ".jpg"))));
   const only = process.argv[4] ? new RegExp(process.argv[4]) : null;
   console.log(`${jobs.size} stills, ${todo.length} to draw`); const t0 = Date.now(); let n = 0;
@@ -206,6 +211,8 @@ if (mode === "encode") {
 // ---- the full practice video: 1280x720 30 fps, every 3D slot a real clip, quick transitions, then the sound (mix.py)
 
 // ---- the live renderer: one page, frames piped into ffmpeg (no frame folders), the island baked once per state
+// the blink between screens: a third white, gone in 4 frames, never a white frame (24 Dec: it used to start at full white)
+const FLASH = [0.35, 0.22, 0.12, 0.05].map((a, i) => `,drawbox=x=0:y=0:w=iw:h=ih:color=white@${a}:t=fill:enable='eq(n\,${i})'`).join("");
 async function liveRenderer() {
   const { chromium } = require("playwright");
   const base = JSON.parse(fs.readFileSync(CFG.scene || path.join(REC, "ucl-imperialism/style-v5/work/scene.json"))); delete base.moment;
@@ -242,18 +249,18 @@ async function liveRenderer() {
       if (process.env.LIVE_PROBE) {   // a look before the long render: three pictures from the first segment of each kind
         const dir = process.env.LIVE_PROBE; const sk = s.kind === "open" ? "open" + s.line : s.kind; if (seen.has(sk) || s.kind === "slot3d") return; seen.add(sk); fs.mkdirSync(dir, { recursive: true });
         let off = 0; for (const [d, dur] of parts.slice(0, 2)) { await page.evaluate(([b, a, dd]) => window.drawOne(b, a, dd), [base, assets, { scr: "live", cam: !!s.game && !["call", "react", "outro"].includes(s.kind), ...d }]); await bake();
-          for (const u of [0, 0.15, 0.5, 0.8, 0.97]) { await page.evaluate(t => window.liveAt(t), u * dur); fs.writeFileSync(path.join(dir, `${s.kind}-${s.id}-${(off + u * dur).toFixed(1)}.jpg`), await shot()); } off += dur; }
+          for (const u of [0, 0.15, 0.5, 0.8, 0.97]) { await page.evaluate(t => window.liveAt(t), (d.clock || 0) + u * dur); fs.writeFileSync(path.join(dir, `${s.kind}-${s.id}-${(off + u * dur).toFixed(1)}.jpg`), await shot()); } off += dur; }
         return; }
       let vf = `eq=gamma=${LGAM[s.kind] ?? 1}:saturation=${LGAM[s.kind] ? 0.9 : 1}:contrast=${LGAM[s.kind] ? 1.08 : 1}`;
       if (s.kind === "call" || s.kind === "react") vf += `,drawtext=fontfile=${FONT}:text='%{eif\\:max(1\\,ceil(${s.dur}-t))\\:d}':fontsize=92:fontcolor=white:x=1786-text_w/2:y=933-text_h/2`;   // the live picture is 1920 wide here (the number sat beside the ring until 24 Dec)
-      if (o.fresh) vf += ",fade=t=in:st=0:d=0.12:color=white";
+      if (o.fresh) vf += FLASH;
       const ff = spawn("nice", ["-n", "10", "ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", "30", "-c:v", "mjpeg", "-i", "-", "-vf", vf + ",scale=1280:720,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "25", "-r", "30", "-threads", "2", "-an", tmp], { stdio: ["pipe", "inherit", "inherit"] });
       const N = Math.max(1, Math.round(s.dur * 30)); let done = 0;
       for (let p = 0; p < parts.length; p++) { const [d, dur] = parts[p];
         const F = p === parts.length - 1 ? N - done : Math.round(dur * 30);
         await page.evaluate(([b, a, dd]) => window.drawOne(b, a, dd), [base, assets, { scr: "live", cam: !!s.game && !["call", "react", "outro"].includes(s.kind), noMarks: false, ...d }]);
         await bake();
-        for (let i = 0; i < F; i++) { await page.evaluate(t => window.liveAt(t), i / 30); const buf = await shot(); if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once("drain", r)); }
+        for (let i = 0; i < F; i++) { await page.evaluate(t => window.liveAt(t), (d.clock || 0) + i / 30); const buf = await shot(); if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once("drain", r)); }
         done += F; }
       ff.stdin.end(); await new Promise(r => ff.on("close", r)); fs.renameSync(tmp, out);
       frames += N; ms += Date.now() - t0;
@@ -279,7 +286,7 @@ const GAM = { arrow: 1.2, after: 1.2, recap: 1.2, winner: 1.35, cold: 1.1, wheel
 const SHAKE = { steal: 0.05, result: 0.3 };
   const pos = st => { try { return JSON.parse(fs.readFileSync(path.join(ST, st + ".json"))); } catch { return null; } };
   const lines = [], cues = []; let n = 0, t = 0, prev = null, prevW = null, missing = 0; const t0 = Date.now();
-  for (const { s, shots, fbug, nbar } of film) {
+  for (const { s, shots, fbug, fbug0, nbar } of film) {
     if (process.env.UPTO && s.id > process.env.UPTO) break;   // a test cut of the opening only
     const out = path.join(FS, s.id + ".mp4"); lines.push(`file '${out}'`);
     const W = WORLD(s.kind), whip = prevW !== null && W !== prevW, slam = !whip && prev !== null && prev !== s.kind;   /* never on the first segment: it made frame 0 pure white (24 Dec) */ prev = s.kind; prevW = W;
@@ -297,12 +304,15 @@ const SHAKE = { steal: 0.05, result: 0.3 };
     if (clips && clips.length === clips[0].parts) {
       cue.slot = { type: s.slot3d.type, what: s.slot3d.what, parts: clips.map(c => ({ id: c.id, frames: c.frames, strike: (c.windows[0].strike - c.windows[0].from) / 30 })) };
       fs.writeFileSync(list, clips.map(c => `file '${path.join(CL, c.id + ".mp4")}'`).join("\n") + "\n");
-      const T0 = Math.min(s.dur - 1, cue.slot.parts[0].strike + 0.45);   // the name bar slides in just after the strike
-      const ins = ["-f", "concat", "-safe", "0", "-i", list, "-loop", "1", "-i", path.join(ST, fbug + ".png")];
-      let fc = `[0:v]fps=30,scale=1280:720,setsar=1,eq=gamma=1.8:saturation=0.95:contrast=1.05,tpad=stop_mode=clone:stop_duration=3[a];[a][1:v]overlay=0:0:shortest=1[b]`;
-      if (nbar && fs.existsSync(path.join(ST, nbar + ".png"))) { ins.push("-loop", "1", "-i", path.join(ST, nbar + ".png")); fc += `;[b][2:v]overlay=x='if(lt(t\,${T0.toFixed(2)})\,-1400\,-500*pow(max(0\,1-(t-${T0.toFixed(2)})/0.3)\,2))':y=0:shortest=1[c]`; } else fc += ";[b]null[c]";
+      const goal = fbug0 ? GOALS[clips[0].id]?.t ?? cue.slot.parts[0].strike + 0.7 : null, ends = clips[0].frames / 30;
+      if (goal != null && goal < ends) cue.slot.goal = goal;   // seconds into the segment (mix.py: net and crowd); a clip that ends with the ball still in the air has none
+      const T0 = cue.slot.goal != null ? Math.min(s.dur - 0.4, goal + 0.1) : goal != null ? s.dur - 0.7 : Math.min(s.dur - 1, cue.slot.parts[0].strike + 0.45);   // the name bar slides in once it is a goal, never before
+      const ins = ["-f", "concat", "-safe", "0", "-i", list, "-loop", "1", "-i", path.join(ST, (fbug0 || fbug) + ".png")];
+      let fc = `[0:v]fps=30,scale=1280:720,setsar=1,eq=gamma=1.8:saturation=0.95:contrast=1.05,tpad=stop_mode=clone:stop_duration=3[a];[a][1:v]overlay=0:0:shortest=1${cue.slot.goal != null ? `:enable='lt(t\,${goal.toFixed(3)})'` : ""}[b]`;
+      if (cue.slot.goal != null) { ins.push("-loop", "1", "-i", path.join(ST, fbug + ".png")); fc = fc.replace(/\[b\]$/, `[b0];[b0][2:v]overlay=0:0:shortest=1:enable='gte(t\,${goal.toFixed(3)})'[b]`); }
+      if (nbar && fs.existsSync(path.join(ST, nbar + ".png"))) { ins.push("-loop", "1", "-i", path.join(ST, nbar + ".png")); fc += `;[b][${ins.filter(x => x === "-i").length - 1}:v]overlay=x='if(lt(t\,${T0.toFixed(2)})\,-1400\,-500*pow(max(0\,1-(t-${T0.toFixed(2)})/0.3)\,2))':y=0:shortest=1[c]`; } else fc += ";[b]null[c]";
       ins.push("-loop", "1", "-i", path.join(ST, "marks-cam.png"));   // the facecam box and the band stay on through the 3D too (Pazjor: a corner box through every game)
-      fc += `;[c][${ins.filter(x => x === "-i").length - 1}:v]overlay=0:0:shortest=1${CFG.clean ? tagText() : ""}${whip || slam ? ",fade=t=in:st=0:d=0.12:color=white" : ""}`;
+      fc += `;[c][${ins.filter(x => x === "-i").length - 1}:v]overlay=0:0:shortest=1${CFG.clean ? tagText() : ""}${whip || slam ? FLASH : ""}`;
       if (!skip) execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...ins, "-filter_complex", fc, "-t", String(s.dur), "-an", ...enc, out]);
     } else if (LV && s.kind !== "slot3d") {
       if (s.kind === "wheel") cue.spin = shots.filter(([st]) => /-\d+$/.test(st)).map(([st, d]) => [+st.split("-").at(-1), d]);   // the live cut had no wheel ticks (24 Dec)

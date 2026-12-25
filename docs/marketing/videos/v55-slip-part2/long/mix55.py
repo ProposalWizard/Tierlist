@@ -9,7 +9,7 @@ import numpy as np, soundfile as sf
 from scipy.ndimage import uniform_filter1d, maximum_filter1d
 
 REC = "/home/user/Tierlist/.recordings/v55-slip2"; SR = 48000
-RUN = os.environ.get("V55_RUN", REC)        # v4: timings, voice, picture and mix in .recordings/v55-slip2/v4; the final mp4 still lands in REC
+RUN = os.environ.get("V55_RUN", REC + "/v6")        # one folder per version (v4, v5, v6): timings, voice, mix. Older cut: V55_RUN=.recordings/v55-slip2/v5
 TARGET = -14.0
 MUSIC = "/home/user/Tierlist/.recordings/v54-live/music/cunha_bed_long.mp3"
 UNDER_TALK, UNDER_GAP = 14.5, 10.0         # music sits this many dB under the voice: while talking / in the pauses
