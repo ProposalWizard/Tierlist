@@ -2,7 +2,7 @@
  "id": "arc-the-kit-mans-job",
  "title": "The kit man's job",
  "owner": "kitman",
- "summary": "Pre-season: the chairman tells the staff that if the club goes down, the kit room goes to one part-timer. {kitman.short} is the oldest. A whole season with his job riding on the table, from the new shirts on the pegs to the last morning.",
+ "summary": "{kitman.short} has bought a label machine and he's labelling the whole kit room, so that people know. If the club goes down, the kit room goes to one man, part-time. A season of it, from the new shirts on the pegs to the last morning.",
  "size": "medium",
  "about": {
   "who": [
@@ -45,29 +45,34 @@
   {
    "id": "he-stays",
    "title": "He stays",
-   "text": "{kitman.short} kept the kit room. Same chair, same kettle, same radio on too loud."
+   "text": "Same kettle, same radio. Nobody's said a word about part-time since, and nobody's asked him how old he is."
   },
   {
    "id": "on-your-money",
    "title": "On your money",
-   "text": "The club went down. {kitman.short} stayed on, and only he and the chairman know whose bonus pays for it."
+   "text": "You went down. He's still in there, full-time, and there's a tea on the side for you every morning. Neither of you has ever brought it up."
   },
   {
    "id": "the-van-is-gone",
    "title": "The van is gone",
-   "text": "The club went down and the kit room went to one part-timer. {kitman.short}'s van isn't in the car park any more."
+   "text": "You went down. One man, part-time. He never has to ask where anything is."
   },
   {
    "id": "a-rise",
    "title": "A rise",
-   "text": "A good season, and the chairman found the money. {kitman.short} has a rise and a new washing machine he talks to."
+   "text": "He got a rise and a machine with eleven programmes. He uses the one."
+  },
+  {
+   "id": "he-doesnt-know",
+   "title": "A bottle for the chairman",
+   "text": "You went down and your bonus pays for the kit room. {kitman.short} thinks it was the chairman. He's bought him a bottle of whisky, with a label on it."
   }
  ],
  "promises": {
   "p-kmj-word": {
    "id": "p-kmj-word",
    "to": "kitman",
-   "text": "Have a word with the chairman about {kitman.short}'s job",
+   "text": "Talk to the chairman about {kitman.short}'s job",
    "due": {
     "weeks": [
      3,
@@ -82,9 +87,9 @@
     ]
    },
    "dueText": "Before Christmas",
-   "remind": "\"Don't forget the chairman. No pressure. Bit of pressure. D\"",
+   "remind": "\"chairman's car's here\" \"just saying\"",
    "kept": {
-    "text": "You said you'd have a word, and you did.",
+    "text": "\"The chairman asked after my foot. My foot. What have you said to him?\"",
     "npc": [
      {
       "slot": "kitman",
@@ -101,7 +106,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd have a word with the chairman. He found out you never did.",
+    "text": "He went up and asked the chairman himself. The chairman didn't know what he was on about.",
     "npc": [
      {
       "slot": "kitman",
@@ -123,13 +128,13 @@
  "beats": [
   {
    "id": "kmj-1-pegs",
-   "title": "The new shirts",
+   "title": "The label machine",
    "stage": "3d",
-   "hint": "The kit man is quiet",
+   "hint": "The radio's off in the kit room",
    "n": 1,
    "event": {
     "id": "arc-kmj-1-pegs",
-    "title": "The new shirts",
+    "title": "The label machine",
     "category": "story",
     "place": "club:kit-room",
     "size": "medium",
@@ -143,28 +148,48 @@
      ]
     },
     "setup": [
-     "Pre-season. The new shirts are on the pegs. {kitman.name} is hanging the last few, slower than usual, and he hasn't put the radio on."
+     "The radio's off in the kit room. {kitman.short} has bought himself a label machine. There's one on the kettle. It says KETTLE."
     ],
     "talk": {
-     "start": "k1",
+     "start": "k0",
      "nodes": {
+      "k0": {
+       "who": "kitman",
+       "say": [
+        "\"Socks, left. Socks, right.\" He presses it down with his thumb. \"So people know.\"",
+        "{if mem(kitman,'a-hundred-on-the-door')}Your hundred's still on the back of the door. He's labelled that as well.{/if}"
+       ],
+       "replies": [
+        {
+         "id": "you",
+         "label": "\"You know where the socks are.\"",
+         "tone": "calm",
+         "goto": "k1"
+        },
+        {
+         "id": "who",
+         "label": "\"What people?\"",
+         "tone": "honest",
+         "goto": "k1"
+        }
+       ]
+      },
       "k1": {
        "who": "kitman",
        "say": [
-        "\"Chairman had the staff in yesterday. If we go down, the kit room goes to one man, part-time. I'm the oldest, son. You do the sums.\"",
-        "{if mem(kitman,'a-hundred-on-the-door')}Your hundred is still written on the back of his door.{/if}"
+        "\"Chairman had us all in. If we go down, it's one man in here. Part-time.\" He prints another one. \"He never said who. He asked me how old I was, though.\""
        ],
        "replies": [
         {
          "id": "vow",
-         "label": "\"Then we don't go down.\"",
+         "label": "\"We're not going down.\"",
          "tone": "brave",
          "end": "vow",
          "told": "we-dont-go-down"
         },
         {
          "id": "word",
-         "label": "\"I'll have a word with the chairman.\"",
+         "label": "\"I'll talk to him.\"",
          "tone": "kind",
          "end": "word",
          "promise": "p-kmj-word",
@@ -172,7 +197,7 @@
         },
         {
          "id": "cold",
-         "label": "\"It's football. It happens to everyone.\"",
+         "label": "\"It's the same everywhere, mate.\"",
          "tone": "cold",
          "end": "cold",
          "told": "it-happens"
@@ -183,7 +208,7 @@
      "ends": {
       "vow": [
        {
-        "text": "He laughs, once, and hands you your shirt off the peg. \"Go on, then.\"",
+        "text": "\"No. Course not.\" He prints one more and sticks it on your peg. It's your number. You're stood next to a shirt with your number on it.",
         "npc": [
          {
           "slot": "kitman",
@@ -201,7 +226,7 @@
       ],
       "word": [
        {
-        "text": "He shakes your hand like you've signed something. \"Don't make it worse, mind.\"",
+        "text": "\"Don't go making it worse.\" He holds the door for you. He's never held the door for anybody.",
         "npc": [
          {
           "slot": "kitman",
@@ -212,13 +237,12 @@
          "set": {
           "said": "word"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "cold": [
        {
-        "text": "\"It does,\" he says, and goes back to the pegs. He puts the radio on, quiet.",
+        "text": "\"Is it? Oh, right.\" The machine's run out of tape. He shakes it.",
         "npc": [
          {
           "slot": "kitman",
@@ -230,8 +254,7 @@
          "set": {
           "said": "cold"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -254,7 +277,7 @@
    "id": "kmj-2-office",
    "title": "The chairman's office",
    "stage": "3d",
-   "hint": "The chairman wants a word",
+   "hint": "The chairman waves you in",
    "n": 2,
    "after": {
     "beat": "kmj-1-pegs",
@@ -283,8 +306,8 @@
      ]
     },
     "setup": [
-     "You're {season.position}. {if position<=6}The chairman has his feet on the desk.{/if}{if inDropZone}{season.gapSafety} points from safety. The chairman's tie is off.{/if}",
-     "{if !inDropZone && position>6}The chairman is doing a crossword.{/if}"
+     "You're {season.position}. {if position<=6}The chairman's got his feet on the desk.{/if}{if !inDropZone && position>6}The chairman's doing the crossword.{/if}",
+     "{if inDropZone}{season.gapSafety} off safety. The chairman's eating indigestion tablets like mints.{/if}"
     ],
     "talk": {
      "start": "c1",
@@ -292,24 +315,24 @@
       "c1": {
        "who": "chairman",
        "say": [
-        "\"Sit down. Is this about the kit room? Everyone's been in about the kit room.\""
+        "\"Sit, sit. Is it the kit room? Everyone's been in about the kit room. Between us, there's a label on my door. It says DOOR.\""
        ],
        "replies": [
         {
-         "id": "keep",
-         "label": "\"Keep him on whatever happens. He's the club.\"",
-         "tone": "brave",
-         "end": "asked"
-        },
-        {
          "id": "bonus",
-         "label": "\"Take it out of my bonus if we go down.\"",
+         "label": "\"If we go down, take it off my bonus.\"",
          "tone": "kind",
          "end": "bonus"
         },
         {
+         "id": "keep",
+         "label": "\"He's been here longer than you.\"",
+         "tone": "brave",
+         "end": "asked"
+        },
+        {
          "id": "leave",
-         "label": "\"Forget it. Wrong time.\"",
+         "label": "\"It'll keep. Sorry.\"",
          "tone": "cold",
          "end": "leave"
         }
@@ -319,10 +342,14 @@
      "ends": {
       "asked": [
        {
-        "text": "\"I'll see,\" he says, which from him is nearly a yes. He writes {kitman.short}'s name on a pad.",
+        "text": "\"Has he? Right. Well. Leave it with me, young man.\" He writes {kitman.short} on a pad. He writes something next to it. It might be a question mark.",
+        "effects": {
+         "boss": -1
+        },
         "npc": [
          {
           "slot": "chairman",
+          "bond": -1,
           "respect": 4
          },
          {
@@ -334,13 +361,12 @@
          "set": {
           "deal": "asked"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "bonus": [
        {
-        "text": "He looks at you for a long time. \"Fine. If we go down, it's your money. Not a word to him.\"",
+        "text": "He puts the lid back on his pen. He makes you say it twice. \"Your money, then. And not a word to him. Between us.\"",
         "effects": {
          "boss": 2
         },
@@ -363,24 +389,26 @@
           "deal": "bonus"
          }
         },
-        "cutscene": "cs-hand-over"
+        "cutscene": "cs-handshake"
        }
       ],
       "leave": [
        {
-        "text": "He goes back to his crossword. \"Seven across. 'Sacrifice'. Nine letters.\"",
+        "text": "\"Good lad.\" He's got his glasses back on before you've shut the door.",
+        "effects": {
+         "boss": 1
+        },
         "npc": [
          {
           "slot": "chairman",
-          "bond": -2
+          "bond": 2
          }
         ],
         "arc": {
          "set": {
           "deal": "none"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -401,9 +429,9 @@
   },
   {
    "id": "kmj-3-tree",
-   "title": "The kit room Christmas",
+   "title": "TREE",
    "stage": "3d",
-   "hint": "Tinsel in the kit room",
+   "hint": "There's a tree in the kit room",
    "n": 3,
    "after": {
     "beat": "kmj-1-pegs",
@@ -418,7 +446,7 @@
    ],
    "event": {
     "id": "arc-kmj-3-tree",
-    "title": "The kit room Christmas",
+    "title": "TREE",
     "category": "story",
     "place": "club:kit-room",
     "size": "medium",
@@ -432,18 +460,21 @@
      ]
     },
     "setup": [
-     "Christmas week. {kitman.short} has put a tree in the kit room, between the dryers.",
-     "{if inDropZone}There's a cardboard box under it. He says it's for the decorations. It's full of his mugs.{/if}{if !inDropZone}He's in a paper hat. \"{season.position}! I'll take it.\"{/if}"
+     "There's a Christmas tree between the dryers. He's labelled it. TREE.",
+     "{if inDropZone}There's a box under it with tape round it. MUGS.{/if}{if !inDropZone}He's in a paper hat. \"{season.position}!\" he says. \"I'd have bitten your hand off.\"{/if}"
     ],
     "choices": [
      {
       "id": "help",
-      "label": "Help him finish the tree.",
+      "label": "Do the top for him.",
       "tone": "kind",
       "outcomes": [
        {
         "if": "inDropZone",
-        "text": "You hang a sock on a boot hook. He tells you about the year the boiler went and they dried the kit on the floodlights.",
+        "text": "He holds the chair. He tells you about the year the boiler went and they dried the kit on the floodlights. He tells you twice. You're late out and the gaffer's looking at his watch.",
+        "effects": {
+         "boss": -1
+        },
         "npc": [
          {
           "slot": "kitman",
@@ -464,7 +495,10 @@
         }
        },
        {
-        "text": "You hang a sock on a boot hook. He hums a carol, wrong words, all the way through.",
+        "text": "He holds the chair and hums a carol. It's two different carols. You're late out and the gaffer's looking at his watch.",
+        "effects": {
+         "boss": -1
+        },
         "npc": [
          {
           "slot": "kitman",
@@ -488,12 +522,14 @@
      },
      {
       "id": "box",
-      "label": "Take the mugs out of the box and put them back on the shelf.",
+      "label": "Cut the tape and put the mugs back.",
       "tone": "brave",
+      "requires": [
+       "inDropZone"
+      ],
       "outcomes": [
        {
-        "if": "inDropZone",
-        "text": "He watches you do it and doesn't say anything. Then he puts the kettle on.",
+        "text": "He watches you do it, one at a time, handles out. \"Handles in,\" he says. He puts the kettle on.",
         "effects": {
          "team": 2
         },
@@ -516,30 +552,16 @@
           "xmas": "mugs"
          }
         }
-       },
-       {
-        "text": "There aren't any in the box this year. Just tinsel. He puts the kettle on anyway.",
-        "npc": [
-         {
-          "slot": "kitman",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "xmas": "mugs"
-         }
-        }
        }
       ]
      },
      {
       "id": "walk",
-      "label": "Wave and go and get changed.",
+      "label": "Go and get changed. It's freezing.",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "\"Merry Christmas,\" he says to your back.",
+        "text": "\"Merry Christmas,\" he says, to the door.",
         "npc": [
          {
           "slot": "kitman",
@@ -570,9 +592,9 @@
   },
   {
    "id": "kmj-4-runin",
-   "title": "Eight to go",
+   "title": "Saturday",
    "stage": "3d",
-   "hint": "The run-in",
+   "hint": "What are you doing Saturday?",
    "n": 4,
    "after": {
     "beat": "kmj-1-pegs",
@@ -588,9 +610,9 @@
    ],
    "event": {
     "id": "arc-kmj-4-runin",
-    "title": "Eight to go",
+    "title": "Saturday",
     "category": "story",
-    "place": "training:pitch",
+    "place": "club:kit-room",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -602,10 +624,10 @@
      ]
     },
     "setup": [
-     "{season.gamesLeft} games left. You're {season.position}.",
-     "{if inDropZone}{kitman.short} is folding towels on the touchline with a face like a wet weekend. {season.gapSafety} points.{/if}",
-     "{if clearOfDrop>=1 && clearOfDrop<=4}{kitman.short} has stopped looking at the table. He says it's bad luck. You're {season.clearOfDrop} clear.{/if}",
-     "{if clearOfDrop>=5}{kitman.short} is planning his summer out loud. The caravan. The seaside. Every year.{/if}"
+     "{season.gamesLeft} to go. You're {season.position}.",
+     "{if inDropZone}{season.gapSafety} off safety. {kitman.short} is ironing a sock.{/if}",
+     "{if clearOfDrop>=1 && clearOfDrop<=4}{season.clearOfDrop} clear. {kitman.short} has turned the league table round to face the wall.{/if}",
+     "{if clearOfDrop>=5}{kitman.short} has got a caravan brochure open on the dryer. There's a label on it. MINE.{/if}"
     ],
     "talk": {
      "start": "r1",
@@ -613,15 +635,15 @@
       "r1": {
        "who": "kitman",
        "say": [
-        "{if told(we-dont-go-down)}\"You said we don't go down. I've held you to it every week.\"{/if}",
-        "{if told(a-word)}\"You said you'd have a word upstairs. Whatever you said, ta.\"{/if}",
-        "{if told(it-happens)}\"You said it happens to everyone. Maybe. Not this week.\"{/if}",
-        "\"Saturday,\" he says. \"What are you doing Saturday?\""
+        "{if told(we-dont-go-down)}\"Not going down, you said.\"{/if}",
+        "{if kept(p-kmj-word)}\"He's still asking about my foot.\"{/if}{if told(a-word) && !kept(p-kmj-word)}\"You said you'd talk to him. I'm not asking.\"{/if}",
+        "{if told(it-happens)}\"Same everywhere, you said. I asked my mate at the rugby. It is.\"{/if}",
+        "\"Anyway. What are you doing Saturday?\""
        ],
        "replies": [
         {
          "id": "goal",
-         "label": "\"Scoring. Write it on the door.\"",
+         "label": "\"Scoring.\"",
          "tone": "confident",
          "end": "goal"
         },
@@ -633,7 +655,7 @@
         },
         {
          "id": "calm",
-         "label": "\"Same as always. One game at a time.\"",
+         "label": "\"Same as every Saturday.\"",
          "tone": "calm",
          "end": "calm"
         }
@@ -643,7 +665,7 @@
      "ends": {
       "goal": [
        {
-        "text": "He gets the marker out and writes SAT on the back of the door, next to your name. Then a question mark.",
+        "text": "He prints it. SATURDAY: GOAL. He sticks it on your peg, has a look at it, and puts a question mark on with a biro.",
         "effects": {
          "team": 2
         },
@@ -657,7 +679,7 @@
       ],
       "work": [
        {
-        "text": "\"Good lad.\" He gives you the towel he was folding. It's still warm.",
+        "text": "\"Not on the white ones,\" he says.",
         "effects": {
          "energy": -5,
          "team": 2
@@ -673,11 +695,11 @@
       ],
       "calm": [
        {
-        "text": "\"One game at a time,\" he says back to you, like it's a prayer.",
+        "text": "\"That's what I'm worried about.\" He goes round and checks the back door's locked. It's ten in the morning.",
         "npc": [
          {
           "slot": "kitman",
-          "bond": 2
+          "bond": 1
          }
         ]
        }
@@ -732,17 +754,17 @@
      ]
     },
     "setup": [
-     "The last day. You're {season.position}. {kitman.short} is at the tunnel door with the spare shirts over his arm, like every week.",
-     "{if inDropZone}{season.gapSafety} points from safety. It's not in your hands.{/if}{if !inDropZone}{if clearOfDrop<=3}{season.clearOfDrop} clear. Lose and it could still go.{/if}{/if}"
+     "The last day. You're {season.position}. {kitman.short} is at the tunnel door with the spare shirts over his arm. He's got his good shoes on.",
+     "{if inDropZone}{season.gapSafety} off safety, and ninety minutes.{/if}{if clearOfDrop>=1 && clearOfDrop<=3}{season.clearOfDrop} clear. It could still go.{/if}"
     ],
     "choices": [
      {
       "id": "nod",
-      "label": "Give him a nod on the way out.",
+      "label": "Nod at him.",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "He nods back. He always nods back.",
+        "text": "He nods. Then he shouts after you. Your shirt's not tucked in.",
         "npc": [
          {
           "slot": "kitman",
@@ -754,11 +776,11 @@
      },
      {
       "id": "hug",
-      "label": "Stop and give him a hug in front of everyone.",
+      "label": "Get him in a hug, in front of everyone.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "The lads behind you start clapping. He tells you all to get out there, and he means it.",
+        "text": "\"Get off,\" he says. \"You're creasing them.\" The lads behind you have started clapping. He's gone the colour of the away kit.",
         "effects": {
          "team": 2
         },
@@ -767,8 +789,7 @@
           "slot": "kitman",
           "bond": 5
          }
-        ],
-        "cutscene": "cs-handshake"
+        ]
        }
       ]
      }
@@ -820,12 +841,12 @@
     "choices": [
      {
       "id": "find",
-      "label": "Go and find him in the kit room.",
+      "label": "Stick your head in the kit room.",
       "tone": "kind",
       "outcomes": [
        {
         "if": "inDropZone && arc.deal=='bonus'",
-        "text": "The club's down. He's in the kit room in his coat, and he's still got his key. \"Chairman said something about a bonus.\" He looks at you. You look at the floor.",
+        "text": "You're down. He's in the kit room in his coat. \"Chairman says I'm staying on. Full-time. Says somebody's found the money.\" He looks at your boots, then at you. \"D'you want a tea?\"",
         "effects": {
          "moneyWeeks": -4,
          "team": 4
@@ -852,12 +873,12 @@
           8
          ]
         },
-        "book": "kept-the-kit-man",
-        "cutscene": "cs-hand-over"
+        "cutscene": "cs-kit-room",
+        "book": "kept-the-kit-man"
        },
        {
         "if": "inDropZone",
-        "text": "The club's down. The kit room's empty and the radio's gone. There's a note on your peg in his writing: \"Look after the shirts. D.\"",
+        "text": "You're down. The kit room's empty and the radio's gone. Everything's still got its label on. There's a new one on your peg. HANG THEM UP STRAIGHT.",
         "effects": {
          "team": -3,
          "fans": -2
@@ -882,12 +903,11 @@
           5,
           8
          ]
-        },
-        "cutscene": "cs-quiet-moment"
+        }
        },
        {
         "if": "position<=4",
-        "text": "Top end of the table. He's showing everyone a new washing machine like it's a baby. \"Chairman found the money. Don't ask me how.\"",
+        "text": "There's a new washing machine with a bow on. He's stood back from it with the book open. \"Eleven programmes. Chairman found the money.\" He's already printed one for it. NOT THIS ONE.",
         "effects": {
          "team": 3,
          "fans": 2
@@ -917,7 +937,7 @@
         "cutscene": "cs-kit-room"
        },
        {
-        "text": "You stayed up. He's in the kit room with the radio on too loud, sorting next season's socks. \"Same again, then.\"",
+        "text": "You stayed up. He's got the radio on too loud and he's picking the labels off the shelves with his thumbnail. \"Well,\" he says. \"I know where the socks are.\"",
         "effects": {
          "team": 3
         },
@@ -943,19 +963,19 @@
           8
          ]
         },
-        "book": "the-kit-man-stayed",
-        "cutscene": "cs-kit-room"
+        "cutscene": "cs-kit-room",
+        "book": "the-kit-man-stayed"
        }
       ]
      },
      {
       "id": "drive",
-      "label": "Clear your locker and go. It's been a long season.",
+      "label": "Clear your locker and get off.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "inDropZone && !arc.deal=='bonus'",
-        "text": "You drive out past the kit room window. The light's off. On the way home the chairman's text comes in: the kit room is one part-timer from July.",
+        "text": "You go out past the kit room window. The light's off. The chairman texts the whole club in one go: one man, part-time, from July.",
         "effects": {
          "team": -3
         },
@@ -984,7 +1004,7 @@
        },
        {
         "if": "inDropZone",
-        "text": "You drive out. The chairman texts: \"Your bonus is going where you said. He doesn't know.\"",
+        "text": "The chairman texts you at the lights. \"Your bonus has gone where you said\" \"Haven't told him. He's just been up here shaking my hand\"",
         "effects": {
          "moneyWeeks": -4
         },
@@ -1003,17 +1023,17 @@
          }
         ],
         "arc": {
-         "end": "on-your-money",
+         "end": "he-doesnt-know",
          "next": "kmj-7-july",
          "afterWeeks": [
           5,
           8
          ]
         },
-        "cutscene": "cs-drive-call"
+        "book": "kept-the-kit-man"
        },
        {
-        "text": "You drive out. His van's in its spot, a sticker in the back window: SEE YOU IN JULY.",
+        "text": "His van's still in its spot. He's up on the roof rack, tying a deckchair down. He waves with the hand that's holding the deckchair.",
         "effects": {
          "team": 1
         },
@@ -1053,7 +1073,7 @@
    "id": "kmj-7-july",
    "title": "July",
    "stage": "3d",
-   "hint": "Pre-season again",
+   "hint": "New shirts on the pegs",
    "n": 7,
    "after": {
     "beat": "kmj-6-morning",
@@ -1078,22 +1098,33 @@
      ]
     },
     "setup": [
-     "A new season, new shirts on the pegs.",
-     "{if ended(arc-the-kit-mans-job:the-van-is-gone)}The man hanging them is twenty-five and wears headphones. On your peg there's a postcard from the seaside: \"Caravan's lovely. Win something. D\"{/if}",
-     "{if !ended(arc-the-kit-mans-job:the-van-is-gone)}{kitman.short} is hanging them, radio on, singing the wrong words.{/if}"
+     "New shirts on the pegs.",
+     "{if ended(arc-the-kit-mans-job:the-van-is-gone)}The lad hanging them is about twenty-five. He's got headphones in and he's going round reading the labels.{/if}",
+     "{if ended(arc-the-kit-mans-job:the-van-is-gone)}There's a postcard of a caravan park on your peg. It's got one on it as well. WISH YOU WERE HERE.{/if}",
+     "{if !ended(arc-the-kit-mans-job:the-van-is-gone)}{kitman.short} is hanging them, and he's got the words wrong to whatever's on the radio. The labels have all gone except the kettle.{/if}"
     ],
     "choices": [
      {
       "id": "ring",
-      "label": "Give him a ring.",
+      "label": "Ring him.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "{if ended(arc-the-kit-mans-job:the-van-is-gone)}He answers on the first ring, like he was holding the phone.{/if}{if !ended(arc-the-kit-mans-job:the-van-is-gone)}He answers from ten yards away and waves.{/if}",
+        "if": "ended(arc-the-kit-mans-job:the-van-is-gone)",
+        "text": "\"Who's this?\" He knows who it is, it comes up on the phone. \"Are they straight?\" he says.",
         "npc": [
          {
           "slot": "kitman",
           "bond": 4
+         }
+        ]
+       },
+       {
+        "text": "It goes off in his pocket, ten yards away. He looks at it, looks at you, and lets it ring.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 2
          }
         ]
        }
@@ -1101,11 +1132,24 @@
      },
      {
       "id": "peg",
-      "label": "Hang your own shirt up straight.",
+      "label": "Hang your own up. Top button done.",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "You do it neatly. Somebody taught you that.",
+        "if": "ended(arc-the-kit-mans-job:the-van-is-gone)",
+        "text": "The lad takes a headphone out. \"Is that how it goes?\" he says.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 1
+         }
+        ]
+       },
+       {
+        "text": "He comes along behind you and does it again.",
         "effects": {
          "team": 1
         },
