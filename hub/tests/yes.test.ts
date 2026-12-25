@@ -36,3 +36,15 @@ describe("a yes is for what the person was looking at", () => {
     const q = failed(); expect(w.as(harry, "post.move", { id: q.id, at: w.clock.now + 7200_000 }).state).toBe("approved"); // Nothing was changed there, so his moving it keeps the yes.
   });
 });
+
+describe("a yes is never given on the side", () => {
+  it("a chat that may pass on a yes passes on the words too, for a video as for a post", () => {
+    const v = w.as(harry, "video.get", { id: vid }).versions[0]!.id; expect(() => w.as(trusted, "version.approve", { id: v })).toThrow("own words"); expect(() => w.as(trusted, "version.approve", { id: v, said: "  " })).toThrow("own words"); expect(w.as(trusted, "version.approve", { id: v, said: "looks great, go" }).approvedVia).toBe('passed on by Mikey\'s Claude: "looks great, go"');
+  });
+  it("posting one account by hand is not a yes for the others in a draft", () => {
+    const hand = w.as(harry, "account.add", { groupId: group, platform: "facebook_profile", name: "Mikey on Facebook" }).id, p = prepare({ accounts: [{ accountId: hand }, { accountId: page }] }), t = p.targets.find((x) => x.accountId === hand)!.id;
+    expect(() => w.as(harry, "post.handDone", { targetId: t })).toThrow("Other accounts are still waiting"); const now = w.as(harry, "post.get", { id: p.id }); expect(now.state).toBe("draft"); expect(now.approvedBy).toBeNull(); expect(w.jobs().some((j) => j.kind === "post.step")).toBe(false);
+    // On its own it is: there is nothing else his yes could be for.
+    const q = prepare({ accounts: [{ accountId: hand }] }); expect(w.as(harry, "post.handDone", { targetId: q.targets[0]!.id }).state).toBe("done");
+  });
+});
