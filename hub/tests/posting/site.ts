@@ -35,7 +35,9 @@ export class Time {
   at(ms: number, run: () => void) { const at = Math.max(ms, this.now); let i = this.q.length; while (i && this.q[i - 1]!.at > at) i--; this.q.splice(i, 0, { at, n: this.n++, run }); }
   /** Everything that can happen without time moving. */
   still = () => new Promise<void>((done) => { turn(done); });
-  async to(ms: number) { while (this.q.length && this.q[0]!.at <= ms) { const x = this.q.shift()!; this.now = Math.max(this.now, x.at); x.run(); await this.still(); } this.now = Math.max(this.now, ms); }
+  /** Only the next thing that happens, if it is due by then. */
+  async next(ms: number) { const x = this.q[0]; if (!x || x.at > ms) return false; this.q.shift(); this.now = Math.max(this.now, x.at); x.run(); await this.still(); return true; }
+  async to(ms: number) { while (await this.next(ms)); this.now = Math.max(this.now, ms); }
   on = (ms: number) => this.to(this.now + ms);
 }
 
@@ -96,7 +98,7 @@ export class Site {
   /** Everything in memory is gone, half-done requests too. What was written down stays. */
   stop() { this.life++; this.down = true; this.w.trouble.push({ site: this.id, account: null, from: this.w.time.now, to: Infinity }); }
   start(again = true) {
-    for (const x of this.w.trouble) if (x.site === this.id && x.to === Infinity) x.to = this.w.time.now + MIN; const rang = this.ringing; this.ringing = 0; this.life++; this.down = false; this.space = new Space({ storage: this.storage, setWebSocketAutoResponse() {}, blockConcurrencyWhile: (fn: () => Promise<void>) => fn(), getWebSockets: () => [] } as never, { SITE: "https://hub.test", HUB_SECRET: SECRET, MEDIA: this.bucket } as never);
+    for (const x of this.w.trouble) if (x.site === this.id && x.to === Infinity) x.to = this.w.time.now + MIN; const rang = this.ringing; this.ringing = 0; this.life++; this.down = false; this.space = new Space({ storage: this.storage, setWebSocketAutoResponse() {}, blockConcurrencyWhile: (fn: () => Promise<void>) => fn(), getWebSockets: () => [] } as never, { SITE: "https://hub.test", HUB_SECRET: SECRET, MEDIA: this.bucket, DIRECTORY: { idFromName: () => "d", get: () => ({ phonesOf: async () => [], appSealed: async () => null }) } } as never);
     // A clock that was stopped in the middle goes off again. When even that is lost, the quarter-hour call finds the work.
     if (rang && again) this.setAlarm(this.w.time.now + 2 * SEC); else if (this.alarm != null && this.alarm <= this.w.time.now) this.setAlarm(this.w.time.now);
     if (!this.cron) { this.cron = 1; const tick = () => { if (!this.down) void this.space.wake(); this.w.time.at(this.w.time.now + 15 * MIN, tick); }; this.w.time.at(this.w.time.now + 15 * MIN, tick); }

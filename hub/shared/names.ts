@@ -106,6 +106,19 @@ export function aboutName(n: Named, have: number): string[] {
 /** Files in the order a person would put them: "2.png" before "10.png". */
 export const inOrder = <F extends { name: string }>(files: readonly F[]): F[] => [...files].sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true, sensitivity: "base" }));
 
+type Going = { id: number; /** The video it goes on. */ to: string | null; read: { version: number | null } };
+/** The order things go up in: files for one video change places so the lowest version in their names goes first. Everything else stays where it is. */
+export function inTurn<R extends Going>(rows: readonly R[]): R[] {
+  const same = new Map<string, R[]>(); for (const r of rows) if (r.to) same.set(r.to, [...(same.get(r.to) ?? []), r]);
+  for (const l of same.values()) l.sort((a, b) => (a.read.version ?? 99) - (b.read.version ?? 99)); return rows.map((r) => (r.to ? same.get(r.to)!.shift()! : r));
+}
+/** The version each one becomes. `have`: the newest version of that video, with the ones on their way. A number in the name counts when it is still free. */
+export function versionsOf(rows: readonly Going[], have: (videoId: string) => number): Map<number, number> {
+  const out = new Map<number, number>(), at = new Map<string, number>();
+  for (const r of inTurn(rows)) { const n = Math.max((r.to ? (at.get(r.to) ?? have(r.to)) : 0) + 1, r.read.version ?? 0); out.set(r.id, n); if (r.to) at.set(r.to, n); }
+  return out;
+}
+
 /* ------------------------------------------------ what will matter later */
 export interface FileLook { name: string; type: string; bytes: number; seconds?: number | null; width?: number | null; height?: number | null; codec?: string | null; sound?: boolean | null }
 const ext = (n: string) => /\.([a-z0-9]{2,5})$/i.exec(n)?.[1]?.toLowerCase() ?? "";

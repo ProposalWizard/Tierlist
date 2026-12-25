@@ -21,8 +21,8 @@ const thing = (g: Going): Thing => ({ token: String(g.login.token), account: g.a
 /** What it was made of, to see later whether that is still what is wanted. The post counts too: a second go is a post of its own. */
 const madeOf = (t: Thing) => JSON.stringify([t.post, t.files, t.cover, t.title, t.text, t.options]);
 const out = (box: string, x: Answer): Next => ({ done: { externalId: box, link: x.link!, at: x.at } });
-/** Reading numbers costs calls too, and can be just as slow or stuck as posting. */
-const numbers: Adapter["numbers"] = async ({ e }) => { for (let i = 0; i < 6; i++) await ask(e, { do: "read" }); };
+/** Reading numbers costs calls too, and can be just as slow or stuck as posting. Not every hour, or a test does little else. */
+const reads: Pick<Adapter, "numbers" | "every"> = { numbers: async ({ e }) => { for (let i = 0; i < 6; i++) await ask(e, { do: "read" }); }, every: 5 * 60 * MIN };
 
 interface Made { box?: string; of?: string; asked?: number; goes?: number }
 const as = (g: Going) => g.step as Made & { [k: string]: unknown };
@@ -32,7 +32,7 @@ async function clear(e: Engine, step: Step, keepLive: boolean | undefined) {
 }
 
 export const boxes: Adapter = {
-  maybeLive: (s) => !!s.asked, tidy: (e, _a, _l, step, keepLive) => clear(e, step, keepLive), numbers,
+  maybeLive: (s) => !!s.asked, tidy: (e, _a, _l, step, keepLive) => clear(e, step, keepLive), ...reads,
   async advance(g) {
     const s = as(g), t = thing(g), of = madeOf(t);
     if (!s.box) { if (g.late) return { fail: "It was too late, so it was not sent. Pick a new time." }; g.save({}, "preparing"); const r = await ask(g.e, { do: "make", key: t.target, thing: t }); if (r.no) return { fail: r.no }; g.save({ box: r.box!, of }, "preparing"); return { wait: g.e.now + 10_000 }; }
@@ -48,7 +48,7 @@ export const boxes: Adapter = {
   },
 };
 export const timers: Adapter = {
-  maybeLive: (s) => !!s.asked, goesAt: (s) => (s.goes as number | undefined) ?? null, tidy: (e, _a, _l, step, keepLive) => clear(e, step, keepLive), numbers,
+  maybeLive: (s) => !!s.asked, goesAt: (s) => (s.goes as number | undefined) ?? null, tidy: (e, _a, _l, step, keepLive) => clear(e, step, keepLive), ...reads,
   async hold(e, _a, _l, step, since) {
     const { goes: _, ...rest } = step as Made, box = rest.box!, r = await ask(e, { do: "look", box }); if (r.state === "none") return { step: {} };
     if (r.state === "live") { if (r.at! < since) return { step: { ...rest }, live: { externalId: box, link: r.link!, at: r.at } }; await ask(e, { do: "hide", box }); return { step: { ...rest }, hidden: true }; }
@@ -73,7 +73,7 @@ export const timers: Adapter = {
   },
 };
 export const keys: Adapter = {
-  maybeLive: (s) => !!s.asked, numbers,
+  maybeLive: (s) => !!s.asked, ...reads,
   async advance(g) {
     const s = as(g) as { key?: string; of?: string; asked?: number }, t = thing(g), of = madeOf(t), now = g.e.now;
     if (s.asked) {

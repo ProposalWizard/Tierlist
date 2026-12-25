@@ -1,4 +1,5 @@
 /** Videos: the plan. One row per video from idea to posted. */
+import { sayChange, type Changed, type Facts } from "../../shared/changes";
 import { FIRST_CHOICES, KINDS, KIND_NAMES, STAGES, STAGE_NAMES, stageIndex, type ChoiceList, type Kind, type Stage } from "../../shared/lists";
 import type * as T from "../../shared/types";
 import { action, has, needle, newId, oops, query, z, zClock, zDay, zId, zMaybe, zText, zWords, type Ctx } from "./kit";
@@ -34,10 +35,23 @@ export function useChoice(c: Ctx, kind: ChoiceList, value: string | null | undef
 export function setStage(c: Ctx, v: T.Video, stage: Stage, quiet = false) {
   if (v.stage === stage) return;
   c.t.videos.patch(v.id, { stage, stageAt: c.now, changedAt: c.now }); c.touch("videos");
-  if (!quiet) c.event("stage", { videoId: v.id, text: `${v.code} ${v.title}: ${STAGE_NAMES[v.stage]} to ${STAGE_NAMES[stage]}`, data: { from: v.stage, to: stage } });
+  c.event("stage", { quiet, videoId: v.id, text: `${v.code} ${v.title}: ${STAGE_NAMES[v.stage]} to ${STAGE_NAMES[stage]}`, data: { from: v.stage, to: stage } });
 }
 /** Moves a video forward, never back. */
 export const pushStage = (c: Ctx, v: T.Video, stage: Stage) => { if (stageIndex(stage) > stageIndex(v.stage)) setStage(c, v, stage); };
+
+const factsOf = (v: T.Video): Required<Facts> => ({ title: v.title, who: v.who, planDate: v.planDate, planTime: v.planTime, kind: v.kind, code: v.code, hook: v.hook, series: v.series, audience: v.audience, away: !!v.archivedAt });
+/**
+ * Writes down who gave a video another title, day, person or format. Changes close together by the same hand are one line: what it
+ * was before the first and what it is after the last. Something that was put right again leaves no line at all.
+ */
+function noteChange(c: Ctx, was: T.Video, quiet = false) {
+  const now = factsOf(c.t.videos.get(was.id)!), w = c.who, last = c.t.events.first("videoId=? ORDER BY id DESC", was.id), same = last?.kind === "changed" && last.by === w.personId && last.via === w.via && last.label === w.label && last.at > c.now - 10 * 60_000 ? last : null;
+  const from = { ...factsOf(was), ...(same?.data as unknown as Changed | undefined)?.was }, keys = new Set((Object.keys(now) as (keyof Facts)[]).filter((k) => from[k] !== now[k])); if (keys.has("planDate") || keys.has("planTime")) keys.add("planDate").add("planTime");
+  const only = (f: Facts) => Object.fromEntries([...keys].map((k) => [k, f[k]])), data = { was: only(from), now: only(now) }, says = () => { const s = sayChange(data, (id) => c.name(id)); return `${label({ code: now.code, title: now.title })}: ${s.says}${s.more ? `. ${s.more.replaceAll("\n", ". ")}` : ""}`; };
+  if (!same) { if (keys.size) c.event("changed", { quiet, videoId: was.id, text: says(), data }); return; }
+  if (keys.size) c.db.run("UPDATE events SET at=?, text=?, data=? WHERE id=?", c.now, says(), JSON.stringify(data), same.id); else c.db.run("DELETE FROM events WHERE id=?", same.id); c.touch("events");
+}
 
 /**
  * Once a post with a time is waiting for a yes, booked or going out, the day belongs to that post. Changing only the plan
@@ -89,12 +103,12 @@ export const videoRules = {
     return card(c, v.id);
   }),
 
-  "video.update": action(z.object({ id: zId, ...fields }).strict(), {}, (c, a) => {
-    const v = findVideo(c, a.id), p: Partial<T.Video> = { changedAt: c.now }; keepDay(c, v, a);
+  "video.update": action(z.object({ id: zId, ...fields, /** Only with `kind`: the number it gets in that format. Takes back a change that gave it another one. */ num: z.number().int().min(1).max(99999).optional() }).strict(), {}, (c, a) => {
+    const v = findVideo(c, a.id), p: Partial<T.Video> = { changedAt: c.now }; keepDay(c, v, a); if (a.num !== undefined && !a.kind) throw oops("bad", "A video keeps its number. It can only change together with the format.");
     if (a.title !== undefined) p.title = a.title;
     if (a.kind !== undefined && a.kind !== v.kind) {
       if (c.count("SELECT count(*) n FROM published WHERE videoId=?", v.id)) throw oops("no", "This has already been posted, so its format can't change.");
-      p.kind = a.kind; const clash = c.t.videos.first("kind=? AND num=?", a.kind, v.num); if (clash) { p.num = nextNum(c, a.kind); p.code = pad(p.num); }
+      p.kind = a.kind; const want = a.num ?? v.num, clash = c.t.videos.first("kind=? AND num=?", a.kind, want), num = clash ? nextNum(c, a.kind) : want; if (num !== v.num) { p.num = num; p.code = pad(num); }
     }
     if (a.who !== undefined) p.who = a.who ? c.person(a.who) : null;
     if (a.hook !== undefined) p.hook = useChoice(c, "hook", a.hook);
@@ -105,7 +119,7 @@ export const videoRules = {
     if (a.planTime !== undefined) p.planTime = a.planTime;
     if (a.planAccounts !== undefined) p.planAccounts = a.planAccounts;
     if (a.words !== undefined) p.words = a.words;
-    c.t.videos.patch(v.id, p); c.touch("videos", "posts");
+    c.t.videos.patch(v.id, p); c.touch("videos", "posts"); noteChange(c, v);
     if (a.title !== undefined || a.words !== undefined) refit(c, c.t.videos.get(v.id)!);
     if (a.stage && a.stage !== v.stage) setStage(c, { ...v, ...p }, a.stage);
     return card(c, v.id);
@@ -119,7 +133,7 @@ export const videoRules = {
       const v = c.t.videos.get(id); if (!v) continue;
       const post = planDate !== undefined || planTime !== undefined ? ownsDay(c, id) : null, stays = !!post && movesDay(c, post, a.set); if (stays) kept.push(named(v));
       if (stays && !stage && !Object.keys(p).length) continue;
-      c.t.videos.patch(id, { ...p, ...(stays ? {} : { planDate, planTime }), changedAt: c.now }); changed++;
+      c.t.videos.patch(id, { ...p, ...(stays ? {} : { planDate, planTime }), changedAt: c.now }); changed++; noteChange(c, v, a.ids.length > 3);
       if (stage) setStage(c, v, stage, a.ids.length > 3);
     }
     c.touch("videos", "posts"); return { changed, kept };
@@ -128,7 +142,7 @@ export const videoRules = {
   "video.archive": action(z.object({ id: zId }).strict(), { site: true }, (c, a) => {
     const v = findVideo(c, a.id);
     if (c.count("SELECT count(*) n FROM posts WHERE videoId=? AND state IN ('approved','sending')", v.id)) throw oops("no", "This has a post on its way. Cancel the post first.");
-    c.t.videos.patch(v.id, { archivedAt: c.now }); c.touch("videos"); return { ok: true };
+    c.t.videos.patch(v.id, { archivedAt: c.now }); noteChange(c, v); c.touch("videos"); return { ok: true };
   }),
   /** Puts many away, or brings them back. One with a post on its way stays where it is, and is named in `kept`. */
   "video.archiveMany": action(z.object({ ids: z.array(zId).min(1).max(200), on: z.boolean().default(true) }).strict(), { site: true }, (c, a) => {
@@ -136,11 +150,11 @@ export const videoRules = {
     for (const id of new Set(a.ids)) {
       const v = c.t.videos.get(id); if (!v || !!v.archivedAt === a.on) continue;
       if (a.on && c.count("SELECT count(*) n FROM posts WHERE videoId=? AND state IN ('approved','sending')", id)) { kept.push(named(v)); continue; }
-      c.t.videos.patch(id, { archivedAt: a.on ? c.now : null }); changed.push(id);
+      c.t.videos.patch(id, { archivedAt: a.on ? c.now : null }); noteChange(c, v, a.ids.length > 3); changed.push(id);
     }
     c.touch("videos"); return { changed, kept };
   }),
-  "video.restore": action(z.object({ id: zId }).strict(), {}, (c, a) => { const v = findVideo(c, a.id); c.t.videos.patch(v.id, { archivedAt: null }); c.touch("videos"); return card(c, v.id); }),
+  "video.restore": action(z.object({ id: zId }).strict(), {}, (c, a) => { const v = findVideo(c, a.id); c.t.videos.patch(v.id, { archivedAt: null }); noteChange(c, v); c.touch("videos"); return card(c, v.id); }),
 
   "video.example": action(z.object({ id: zId, swipeId: zId, on: z.boolean() }).strict(), {}, (c, a) => {
     const v = findVideo(c, a.id); if (!c.t.swipes.get(a.swipeId)) throw oops("gone", "That example is gone.");

@@ -33,7 +33,7 @@ function whereToAllow(): ReactNode {
   if (/Firefox\//.test(u)) return <>Press the icon to the left of the address and clear the block beside <b>Send notifications</b>.</>;
   if (/Safari\//.test(u) && !/Chrom(e|ium)\//.test(u)) return <>In the menu bar at the top, open <b>Safari</b>, then <b>Settings</b>, <b>Websites</b> and <b>Notifications</b>, and choose <b>Allow</b> beside this site.</>;
   if (/Edg\//.test(u)) return <>Press the icon to the left of the address, then <b>Permissions for this site</b>, and set <b>Notifications</b> to <b>Allow</b>.</>;
-  return <>Press the icon to the left of the address, then <b>Site settings</b>, and set <b>Notifications</b> to <b>Allow</b>.</>;
+  return <>Press the icon to the left of the address and switch <b>Notifications</b> on.</>;
 }
 /** The person, or the browser by itself, said no to messages from this site. That is not the same as a browser that can't. */
 const said = () => typeof Notification !== "undefined" && Notification.permission === "denied";
@@ -45,7 +45,7 @@ function Phone() {
   // Switched on in the browser's own settings? Then this page knows at once, without a reload.
   useEffect(() => { let p: PermissionStatus | null = null, gone = false; look(); addEventListener("focus", look); void navigator.permissions?.query({ name: "notifications" }).then((x) => { if (gone) return; p = x; p.addEventListener("change", look); }, () => null); return () => { gone = true; removeEventListener("focus", look); p?.removeEventListener("change", look); }; }, [look]);
   // The browser only lets us ask straight after a tap, so nothing may come before these two calls.
-  const flip = async (go: () => Promise<PushState>, says: string) => { setBusy(true); try { const r = await go(), s = r !== "on" && said() ? "blocked" : r; setState(s); if (s === "on" || s === "off") toast(says); void q.refetch(); } catch { toast.bad("That didn't work. Try again in a moment."); } setBusy(false); };
+  const flip = async (go: () => Promise<PushState>, says: string) => { setBusy(true); try { const r = await go(), s = r !== "on" && said() ? "blocked" : r; setState(s); if (s === (go === turnOnPush ? "on" : "off")) toast(says); void q.refetch(); } catch { toast.bad("That didn't work. Try again in a moment."); } setBusy(false); };
   return (
     <Part small title={`Messages on this ${here}`}>
       {state === "on" && <div className={css.line}><p>On. The hub tells this {here} when something needs a person.</p><Button busy={busy} onClick={() => void flip(turnOffPush, "Messages are off here")}>Turn them off</Button></div>}

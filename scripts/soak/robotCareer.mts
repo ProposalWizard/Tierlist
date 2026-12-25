@@ -21,7 +21,7 @@ import { simulateOwnMatch } from "../../lib/star/simMatch";
 import { selectionFor } from "../../lib/star/selection";
 import { setPieceDuties } from "../../lib/star/setPieces";
 import { CAPTAIN_RULE } from "../../lib/star/recognition";
-import { projectedEnergy, trainingLeft, spendTrainingSession } from "../../lib/star/week";
+import { canAct, projectedEnergy, rest, trainingLeft, spendTrainingSession } from "../../lib/star/week";
 import { applyLevelResult, starsOf } from "../../lib/star/trainingLevels";
 import { computeStarRating, displayOverall } from "../../lib/star/rating";
 import { periodDue, decide, applyDecision, syncIntl } from "../../lib/star/intl/career";
@@ -84,6 +84,8 @@ export interface Profile {
   sessions: 1 | 2;
   /** biggest = goes to the best club that asks; up = only a higher division; stay = never. */
   moves: "biggest" | "up" | "stay";
+  /** Spends the week's three things on Rest, so there is energy for more training (Everything Left O25). */
+  rests?: boolean;
 }
 // Every new career is placed in National League North or South on ★35 a week
 // (scoutedPlacement.ts), so all three start there; they differ in training and moves.
@@ -93,6 +95,8 @@ export const PROFILES: Profile[] = [
   { name: "lower", division: "national_league_north", clubIndex: 11, drillStars: 1, sessions: 1, moves: "stay" },
   // As good as "star", but never leaves his first club: what does staying pay? (Everything Left N4)
   { name: "loyal", division: "national_league_north", clubIndex: 2, drillStars: 3, sessions: 2, moves: "stay" },
+  // As good as "star", and rests with everything the week gives him: the quickest climb there is without cans.
+  { name: "keen", division: "national_league_north", clubIndex: 2, drillStars: 3, sessions: 2, moves: "biggest", rests: true },
 ];
 
 export interface SeasonRow {
@@ -111,6 +115,7 @@ const TRAINED: (keyof Skills)[] = ["pace", "power", "technique", "vision", "free
 
 function train(c: CareerState, p: Profile, used: { n: number }): CareerState {
   let done = 2 - trainingLeft(c);
+  while (p.rests && canAct(c) && c.energy < 100) c = rest(c);
   while (trainingLeft(c) > 0 && done < p.sessions && c.energy - ENERGY >= 55) {
     const pick = [...TRAINED].sort((a, b) => c.skills[a] - c.skills[b])[0];
     const stars = starsOf(c, pick);

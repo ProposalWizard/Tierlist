@@ -3,6 +3,7 @@
  * any Claude can look at a video without playing it. Works on a file from this device or one of our own links.
  */
 import { readFilm, type Film } from "../../../shared/film";
+import { sheetOf, stillsOf, type Sheet } from "../../../shared/sheet";
 import { clip } from "../../../shared/time";
 
 export interface Facts { seconds: number | null; width: number | null; height: number | null }
@@ -51,11 +52,18 @@ export async function shotsOf(src: Blob | string): Promise<Shots> {
     let best = 0, top = -1; for (const s of [Math.min(0.6, len / 3), Math.min(1.6, len / 2), Math.min(3, len * 0.6), 0]) { await seek(v, s); const i = interest(v); if (i > top) { top = i; best = s; } if (i > 32) break; }
     await seek(v, best); const k = Math.min(1, 1280 / Math.max(W, H)), p = canvas(W * k, H * k); p.getContext("2d")!.drawImage(v, 0, 0, p.width, p.height); const poster = await jpeg(p, 0.84);
     // The sheet: 12 to 30 frames, evenly spread, each with its time.
-    const tall = H > W, n = len <= 12 ? 12 : len <= 60 ? 20 : len <= 300 ? 24 : 30, cols = tall ? (n > 20 ? 6 : n > 12 ? 5 : 4) : n > 24 ? 5 : 4, rows = Math.ceil(n / cols), cw = tall ? 250 : 380, ch = Math.round((cw * H) / W), gap = 6, sheet = canvas(cols * (cw + gap) + gap, rows * (ch + gap) + gap), g = sheet.getContext("2d")!;
-    g.fillStyle = "#111"; g.fillRect(0, 0, sheet.width, sheet.height); g.font = "600 22px sans-serif"; g.textBaseline = "top";
-    for (let i = 0; i < n; i++) { const s = (len * (i + 0.5)) / n, x = gap + (i % cols) * (cw + gap), y = gap + Math.floor(i / cols) * (ch + gap); await seek(v, s); g.drawImage(v, x, y, cw, ch); const t = clip(s, len < 20), w = g.measureText(t).width; g.fillStyle = "#000c"; g.fillRect(x, y, w + 14, 32); g.fillStyle = "#fff"; g.fillText(t, x + 7, y + 6); }
-    const out = { poster, sheet: await jpeg(sheet, 0.74), facts: { seconds: Math.round(len * 100) / 100, width: W, height: H } }; shut(v); return out;
+    const plan = sheetOf(len, W, H), [sheet, g] = paper(plan);
+    for (const [i, s] of plan.times.entries()) { const { x, y } = plan.at[i]!; await seek(v, s); g.drawImage(v, x, y, plan.w, plan.h); label(g, x, y, clip(s, len < 20)); }
+    const out = { poster, sheet: await jpeg(sheet, 0.76), facts: { seconds: Math.round(len * 100) / 100, width: W, height: H } }; shut(v); return out;
   } finally { u.free(); }
+}
+const paper = (p: Sheet): [HTMLCanvasElement, CanvasRenderingContext2D] => { const c = canvas(p.width, p.height), g = c.getContext("2d")!; g.fillStyle = "#111"; g.fillRect(0, 0, c.width, c.height); g.font = "600 16px sans-serif"; g.textBaseline = "top"; return [c, g]; };
+const label = (g: CanvasRenderingContext2D, x: number, y: number, t: string) => { const w = g.measureText(t).width; g.fillStyle = "#000c"; g.fillRect(x, y, w + 10, 23); g.fillStyle = "#fff"; g.fillText(t, x + 5, y + 4); };
+/** The pictures of a static, small and numbered on one sheet: the ones people upload are often far too heavy for a chat to look at. */
+export async function stillsSheet(all: (Blob | string)[]): Promise<Blob> {
+  const pics = await Promise.all(all.map(async (s) => createImageBitmap(typeof s === "string" ? await (await fetch(s)).blob() : s))), plan = stillsOf(pics.length, pics[0]!.width, pics[0]!.height), [sheet, g] = paper(plan);
+  for (const [i, p] of pics.entries()) { const { x, y } = plan.at[i]!, k = Math.min(plan.w / p.width, plan.h / p.height), w = p.width * k, h = p.height * k; g.drawImage(p, x + (plan.w - w) / 2, y + (plan.h - h) / 2, w, h); if (pics.length > 1) label(g, x, y, String(i + 1)); p.close(); }
+  return jpeg(sheet, 0.82);
 }
 /** One frame as a picture, for a cover chosen from the video. */
 export async function frameAt(src: Blob | string, seconds: number): Promise<Blob> { const u = urlFor(src); try { const v = await open(u.url); await seek(v, seconds); const c = canvas(v.videoWidth, v.videoHeight); c.getContext("2d")!.drawImage(v, 0, 0); const b = await jpeg(c, 0.9); shut(v); return b; } finally { u.free(); } }

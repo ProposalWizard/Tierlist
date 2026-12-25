@@ -63,7 +63,7 @@ export function Watching({ left, seconds, drop, says }: { left: Left[]; seconds:
         {ys.map((v) => <g key={v}><line x1={L} x2={w - R} y1={Y(v)} y2={Y(v)} className={v ? css.rule : css.base} /><text x={L - 8} y={Y(v) + 4} textAnchor="end">{Math.round(v * 100)}%</text></g>)}
         {[0, 0.5, 1].map((a) => <text key={a} x={X(a)} y={H - 7} textAnchor={a === 0 ? "start" : a === 1 ? "end" : "middle"}>{a === 0 ? (seconds ? "0:00" : "Start") : a === 1 && !seconds ? "End" : says(a)}</text>)}
         <path d={`${line(pts)}L${pts.at(-1)![0].toFixed(1)} ${Y(0)}L${pts[0]![0].toFixed(1)} ${Y(0)}Z`} className={css.wash} /><path d={line(pts)} className={css.mine} />
-        {from && <><circle cx={X(from.at)} cy={Y(from.left)} r={4.5} className={css.dot} /><text x={X(from.at) + (X(from.at) > w * 0.6 ? -10 : 10)} y={under ? Y(from.left) + 20 : Y(from.left) - 10} textAnchor={X(from.at) > w * 0.6 ? "end" : "start"} className={css.strong}>Most leave at {says(from.at)}</text></>}
+        {from && <><circle cx={X(from.at)} cy={Y(from.left)} r={4.5} className={css.dot} /><text x={X(from.at) + (X(from.at) > w * 0.6 ? -10 : 10)} y={under ? Y(from.left) + 20 : Y(from.left) - 10} textAnchor={X(from.at) > w * 0.6 ? "end" : "start"} className={css.strong}>Biggest drop, {says(from.at)}</text></>}
         {hit && <><line x1={X(hit.at)} x2={X(hit.at)} y1={T} y2={H - B} className={css.cross} /><circle cx={X(hit.at)} cy={Y(hit.left)} r={5} className={css.dot} /></>}
       </svg>}
       <div aria-live="polite">{hit && <Tip x={X(hit.at)} y={T} w={w}><span className="dim">At {says(hit.at)}</span><b>{Math.round(hit.left * 100)}% still watching</b></Tip>}</div>

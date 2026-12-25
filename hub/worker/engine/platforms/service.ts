@@ -62,7 +62,7 @@ async function line(e: Engine): Promise<Line | null> { const k = await e.app<{ k
 
 /* ------------------------------------------------ sentences */
 export const NO_KEY = "The hub doesn't have its posting service key. Add it on Settings, App keys.";
-const BAD_KEY = "The posting service doesn't take the hub's key any more. Put in a new one on Settings, App keys.";
+const BAD_KEY = "The posting service doesn't take the hub's key. Put in a new one on Settings, App keys.";
 const PAY = "The posting service needs a payment method. Harry can add one on its website.";
 const BALANCE = "The money for X at the posting service is used up. Harry can add some on its website.";
 const QUIET = "The posting service didn't answer.", BUSY = "The posting service was too busy.";
@@ -402,6 +402,8 @@ export const service: Adapter = {
     return s.over ? again(g, l, s) : s.id ? look(g, l, s) : s.asked && !s.gone ? find(g, l, s) : start(g, l, s);
   },
   maybeLive: (step) => mayBeLive(step as Way), tidy,
+  /** The real sign-in is kept over there, and every account there counts on its bill. The service waits an hour before it really forgets it. */
+  async bye(e, a, login) { const l = await line(e), id = typeof login.accountId === "string" ? login.accountId : ""; if (!l) throw new Plain(NO_KEY); if (!id) return; const r = await ask(l, "DELETE", `/accounts/${encodeURIComponent(id)}`); if (!r.ok && r.status !== 404) throw speak(r, a); },
   /** 8 calls at the most. All of them are free. */
   numbers: read,
 };

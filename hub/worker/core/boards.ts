@@ -1,5 +1,5 @@
 /** Whiteboards: notes, pictures, links, boxes and arrows you can move about. One row per thing, so two people can work at once. */
-import { boardText, layOut, mergeWords, NOTE_COLOURS, noteHeight, noteWidth, numbered, type Found, type Names } from "../../shared/board";
+import { around, boardText, layOut, mergeWords, NOTE_COLOURS, noteHeight, noteWidth, numbered, type Found, type Names } from "../../shared/board";
 import { SITE_NAMES } from "../../shared/link";
 import type * as T from "../../shared/types";
 import { action, newId, oops, query, readArgs, z, zId, zText, type Ctx } from "./kit";
@@ -61,6 +61,11 @@ function look(c: Ctx, t: T.BoardItem): T.BoardItem {
 }
 /** What a link turned out to be. It belongs to the thing itself: nobody's name goes on it, and undo does not see it as a change. */
 export function linkFound(c: Ctx, id: string, url: string, found: Found): boolean { const t = c.t.boardItems.get(id); if (!t || t.goneAt || t.data.url !== url) return false; c.t.boardItems.patch(id, { data: { ...t.data, found }, changedAt: c.now }); c.touch("things"); return true; }
+/** A picture that a chat sent to a whiteboard goes under everything that is there, so it covers nothing. Once: asked again, it is there already. */
+export function hang(c: Ctx, boardId: string, f: T.FileRow) {
+  if (f.kind !== "image" || !c.t.boards.get(boardId)) return; const there = live(c, boardId); if (there.some((i) => i.data.fileId === f.id)) return; const all = around(there.filter((i) => i.kind !== "arrow")), w = f.width || 320, h = f.height || 240, k = Math.min(1, 320 / w, 420 / h);
+  const [i] = put(c, boardId, [{ kind: "image", x: all?.x ?? 0, y: all ? all.y + all.h + 40 : 0, w: Math.max(80, Math.round(w * k)), h: Math.max(40, Math.round(h * k)), data: { fileId: f.id, name: f.name, ratio: Math.round((w / h) * 1000) / 1000 } }]); c.t.boardItems.patch(i!.id, { by: f.by });
+}
 /** The files a thing shows: its own, and the picture of a link. */
 const filesOf = (items: readonly T.BoardItem[]) => items.flatMap((i) => [i.data.fileId, (i.data.found as Found | undefined)?.picId]).filter((x): x is string => typeof x === "string");
 /** Someone is busy on this whiteboard. Its own row (and with it every list of whiteboards) is only written once a minute: Cloudflare counts every written row, and people save here all the time. */

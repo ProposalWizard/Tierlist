@@ -2,10 +2,10 @@
 import { useCallback, useRef } from "react";
 import type { Scenario } from "@/lib/star/canvasEngine";
 import { mulberry32 } from "@/lib/star/season";
-import { REPS, ladderLevel, techniqueSetup } from "@/lib/star/trialStages";
-import { difficultyFor, type TrialProgress } from "@/lib/star/trial";
+import { REPS, techniqueSetup } from "@/lib/star/trialStages";
+import type { TrialProgress } from "@/lib/star/trial";
 import { gateCrossing, gateQuality } from "@/lib/star/trainingDrills";
-import { buildStrike, DRILL_SCENE, type StrikeSetup } from "@/components/star/TrainingMinigame";
+import { buildStrikeFrom, DRILL_SCENE, type StrikeSetup } from "@/components/star/TrainingMinigame";
 import type { ChanceResolved } from "@/components/star/CanvasMatch";
 import { StrikeStage } from "./TrialPenalties";
 
@@ -15,11 +15,10 @@ import { StrikeStage } from "./TrialPenalties";
  * Harry: "remove the 5-side and find the player, and we just do the technique
  * drill there." So this IS training's technique drill, not a new one:
  *
- *   - the picture is training's own `buildStrike("technique", …)` — you, a
+ *   - the picture is training's own `buildStrikeFrom("technique", …)` — you, a
  *     ball and two cones, no keeper, no goal (training's `DRILL_SCENE`)
- *   - the gate recedes, narrows and slides off your line by training's own
- *     `techniqueDrill` ladder, on the rung the trial's difficulty points at
- *     (`techniqueSetup`)
+ *   - it is the first drill now, so the gate is always close, wide and dead
+ *     ahead (`FIRST_GATE`, card G4)
  *   - a ball is judged where it really crossed the cones' line, by training's
  *     own `gateCrossing` / `gateQuality`
  *
@@ -37,10 +36,9 @@ export interface TrialTechniqueProps {
   skills?: { power: number; technique: number };
 }
 
-/** The ladder rung this trial's gate stands on (0-100). */
-function levelFor(trial: TrialProgress): number {
-  return ladderLevel(difficultyFor(trial, "technique"));
-}
+/** Training's own gate picture, from the trial's own numbers for this rep. */
+const gateFor = (trial: TrialProgress, rep: number, rng: () => number): StrikeSetup =>
+  buildStrikeFrom("technique", { ...techniqueSetup(trial, rep), pass: 0.25 }, rng);
 
 /** Seeded per rep, like every other stage — see trial.ts. */
 const repRng = (seed: number, rep: number) => mulberry32((seed ^ ((rep + 1) * 0x9e3779b1)) >>> 0);
@@ -54,7 +52,7 @@ export default function TrialTechnique({
   const crossedRef = useRef<{ x: number; z: number } | null>(null);
 
   const build = useCallback((rep: number, rng: () => number): Scenario => {
-    const setup = buildStrike("technique", levelFor(trial), rep, rng);
+    const setup = gateFor(trial, rep, rng);
     setup.scenario.viewport = { ...setup.viewport };
     // Stood a stride behind it and off to the side, as on the free kicks. Training's own picture
     // puts you 0.8 m behind the ball, which on the screen draws the ball
@@ -71,7 +69,7 @@ export default function TrialTechnique({
   // The cones for a rep — the same seeded build the engine is handed, so they
   // stand exactly where the gate is judged.
   const markersFor = useCallback((rep: number) => {
-    const g = buildStrike("technique", levelFor(trial), rep, repRng(seed, rep)).gate;
+    const g = gateFor(trial, rep, repRng(seed, rep)).gate;
     return g ? [{ x: g.left.x, y: g.left.y }, { x: g.right.x, y: g.right.y }] : [];
   }, [trial, seed]);
 
@@ -111,13 +109,12 @@ export default function TrialTechnique({
       onBallStep={onBallStep}
       judge={judge}
       title="Through the gate"
-      hint="Strike the side of the ball to bend it through the cones."
+      hint="Drag back from the ball to aim, then let go."
       teach={{
         headline: "Put it through the cones.",
         short: "Through the cones.",
         lines: [
-          "Drag back to aim and set power, then pick your spot on the ball.",
-          "The gate moves off your line — strike the side of the ball to bend it in.",
+          "Drag back from the ball and let go, then tap the ball to strike it.",
         ],
       }}
       subtitle={rep => {

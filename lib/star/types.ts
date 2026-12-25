@@ -972,10 +972,17 @@ export interface CareerState {
    * than reading every skill as already overdue on the very next match.
    */
   lastTrainedWeek?: Partial<Record<keyof Skills, number>>;
-  /** Stars per training level (30 per skill, 0-3 each) — see
+  /** Stars per training level (90 per skill, 0-3 each; 30 on a save from
+   *  before 25 Dec 2026, read as the first 30) — see
    *  lib/star/trainingLevels.ts. Missing on an old save: worked out from the
    *  skill's number the first time it's needed. */
   trainingStars?: Partial<Record<keyof Skills, number[]>>;
+  /** Skill points a career from before 25 Dec 2026 keeps on top of its stars
+   *  (trainingLevels.ts skillsBefore). Written once; empty on a new career. */
+  skillKeep?: Partial<Record<keyof Skills, number>>;
+  /** The rating points such a career already had from its honours (rating.ts
+   *  honoursBefore): it keeps them. Written once; 0 on a new career. */
+  honourKeep?: number;
   /** Whether you've won your shirt at this club (lib/star/selection.ts,
    *  shirtWon). `apps` counts your appearances here. Absent on an old save:
    *  a player who has already been playing keeps his place. */
