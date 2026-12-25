@@ -14,6 +14,7 @@ import { backupCount } from "@/lib/star/saveBackups";
 import SaveBackupsView from "./SaveBackupsView";
 import TestCareerCard from "./TestCareerCard";
 import SaveWontOpen from "./SaveWontOpen";
+import SaveTimesLines from "./SaveTimesLines";
 
 /**
  * SAVES — switch between careers, or start a fresh one, without losing any
@@ -152,6 +153,8 @@ export default function SaveSlotsPanel({ saves, activeSlot, onSwitch, onStartNew
           Playing from the Home Screen and from Safari keeps separate saves on this phone — sign in to see them all.
         </SetNote>
       )}
+
+      {accountScope && currentCareer && <SaveTimesLines accountScope={accountScope} slot={activeSlot} career={currentCareer} />}
 
       <div className="mt-2 space-y-1.5">
         {cards.map((card) => {

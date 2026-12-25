@@ -29,6 +29,8 @@ const PHASE_KEY = "star-career-phase-v1";
 const SAVED_AT_KEY = "star-career-saved-at-v1";
 /** Per save: where this device stands with the cloud — see lib/star/saveClash.ts. */
 const SYNC_KEY = "star-career-sync-v1";
+/** Per save: when the online copy was last saved, as far as this device knows. */
+const ONLINE_AT_KEY = "star-career-online-at-v1";
 /** Per browser: a random id, so an upload can say which device sent it. */
 const DEVICE_KEY = "star-device-id-v1";
 
@@ -666,6 +668,7 @@ export function clearCareer(scope: string) {
     localStorage.removeItem(scoped(SAVED_AT_KEY, scope));
     localStorage.removeItem(scoped(PHASE_KEY, scope));
     localStorage.removeItem(scoped(SYNC_KEY, scope));
+    localStorage.removeItem(scoped(ONLINE_AT_KEY, scope));
     // Pre-fix saves under the flat keys, and a stray v1 record — neither is
     // scoped to begin with, so there's nothing to pick a scope for; clearing
     // them here just means a reset also cleans up anything left over from
@@ -884,6 +887,7 @@ export function writeMovedSave(accountScope: string, slot: number, career: Caree
   const scope = slotScope(accountScope, slot);
   try {
     localStorage.removeItem(scoped(SYNC_KEY, scope));
+    localStorage.removeItem(scoped(ONLINE_AT_KEY, scope));
     localStorage.removeItem(scoped(PHASE_KEY, scope));
   } catch { /* ignore */ }
   heldScopes.delete(scope);
@@ -1036,7 +1040,7 @@ export async function saveCareerToCloud(
     const data = await res.json().catch(() => null) as { ok?: boolean; corrected?: unknown; career?: unknown } | null;
     // Only a real "ok" moves the base: signed out, the route answers `null`.
     if (sent && opts.scope && data?.ok === true) saveSyncRecord(opts.scope, recordAfterConfirm(loadSyncRecord(opts.scope), sent));
-    if (data?.ok === true) { noteSlotAccepted(opts.scope); cloudWorked(job); }
+    if (data?.ok === true) { noteOnlineAt(opts.scope, Date.now()); noteSlotAccepted(opts.scope); cloudWorked(job); }
     // The server's save guard (lib/star/saveGuard.ts, enforce mode) put back
     // fields that no honest play could have reached. Its copy is the save
     // now: this device keeps it and the game reloads it.
@@ -1349,6 +1353,47 @@ export function hasUnsyncedProgress(scope: string, state: CareerState): boolean 
   return !base || base.progress !== progressFingerprint(state);
 }
 
+// ── "On this phone: saved just now" / "Online: saved 2 min ago" (card D2) ───
+
+function noteOnlineAt(scope: string | undefined, at: number): void {
+  if (!scope || !Number.isFinite(at)) return;
+  try { localStorage.setItem(scoped(ONLINE_AT_KEY, scope), String(at)); } catch { /* only the line in Saves is lost */ }
+}
+
+export interface SaveTimes {
+  /** When this device last wrote the save; null when it can't right now. */
+  device: number | null;
+  /** Null: this save never goes online (signed out, the phone app, the test career). */
+  online: {
+    /** "safe": the online copy has everything. "sending": newer progress goes
+     *  up within a minute. "behind": it should have gone up by now and has not. */
+    state: "safe" | "sending" | "behind";
+    at: number | null;
+  } | null;
+}
+
+/** An upload goes within a minute of a change (app/star-dev/page.tsx); longer than this means it is stuck. */
+export const BEHIND_AFTER_MS = 90_000;
+const waitingSince = new Map<string, number>();
+
+/** What the two lines in Saves say about the save being played. Read only. */
+export function saveTimes(accountScope: string, slot: number, career: CareerState, now = Date.now()): SaveTimes {
+  const scope = slotScope(accountScope, slot);
+  const failing = saveFailure?.reason === "quota" || saveFailure?.reason === "other";
+  const device = failing ? null : loadCareerSavedAt(scope);
+  if (!isSignedInScope(scope) || slot === TEST_SLOT) return { device, online: null };
+  let at: number | null = null;
+  try { const raw = Number(localStorage.getItem(scoped(ONLINE_AT_KEY, scope))); at = Number.isFinite(raw) && raw > 0 ? raw : null; } catch { /* unknown */ }
+  if (!hasUnsyncedProgress(scope, career)) {
+    waitingSince.delete(scope);
+    return { device, online: { state: "safe", at } };
+  }
+  const since = waitingSince.get(scope) ?? now;
+  waitingSince.set(scope, since);
+  const stuck = uploadsFailing || heldScopes.has(scope) || (refusedUntil.get(scope) ?? 0) > now || now - since > BEHIND_AFTER_MS;
+  return { device, online: { state: stuck ? "behind" : "sending", at } };
+}
+
 /** Just under the ~64 KB cap browsers put on keepalive/sendBeacon bodies. */
 export const KEEPALIVE_BODY_LIMIT = 60_000;
 
@@ -1479,6 +1524,7 @@ export async function reconcileCareerLoad(accountScope: string, slot: number): P
   const local = loadCareer(scope);
   const localAt = local ? loadCareerSavedAt(scope) : -1;
   const cloud = await loadCareerFromCloud(slot);
+  if (cloud) noteOnlineAt(scope, cloud.savedAt);
   const decision = decideLoad({
     local: local ? { at: localAt, progress: progressFingerprint(local) } : null,
     cloud: cloud ? { at: cloud.savedAt, progress: progressFingerprint(cloud.career), stamp: cloud.stamp } : null,
