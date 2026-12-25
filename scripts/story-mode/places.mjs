@@ -16,20 +16,23 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, "../.."), to = path.join(root, "public/star/story");
 const arg = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, "").split("=")));
-/** place-mood of the script → the 3D place and its light, the shot, and the finish (1 = as it is): the dark lifted, the colour
+/** place-mood of the script → the 3D place and its light (as marks.ts moodFor has it: change them together), the shot, and the finish (1 = as it is): the dark lifted, the colour
  *  richer (RUL-3D-014: vivid, never glare; the Rec in the rain stays as it is), the stadium's very bright grass calmed. */
 const LIST = {
-  "rec-rain": { set: "rec:rain-day", shot: "pitch", tall: "-24.4,1.95,-14.9>8,-2.3,-15.3:19.5", rich: 1.18 },
-  "rec-golden": { set: "rec:golden-hour", shot: "pitch", tall: "-24.4,1.95,-14.9>8,-2.3,-15.3:19.5", rich: 1.15 },
+  "rec-rain": { set: "rec:rain-day", shot: "pitch", tall: "-19.3,1.75,-19.2>6,-1.6,-13.3:20", rich: 1.18 },
+  "rec-golden": { set: "rec:low-sun", shot: "pitch", tall: "-19.3,1.75,-19.2>6,-1.6,-13.3:20", rich: 1.15 },
   "street-night": { set: "terrace:street-night", cam: "-5.2,1.5,-19.6>-4.6,1.15,-9.6:34", light: 1.3, rich: 1.3 },
   "cage-night": { set: "cage:street-night", shot: "goal", light: 1.12, rich: 1.3 },
-  "training-ground-overcast": { set: "city-training:overcast", shot: "corner", rich: 1.4 },
-  "training-ground-day": { set: "city-training:day", shot: "corner", rich: 1.15 },
+  "training-ground-overcast": { set: "city-training:clear-cold", shot: "corner", rich: 1.12 },
+  "training-ground-day": { set: "city-training:golden-hour", shot: "corner", rich: 1.15 },
   "pitch-floodlit": { set: "pitch:floodlit-night", cam: "16,1.5,24>-3,3.6,-4:26", grass: 0.55 },
-  "pitch-golden": { set: "pitch:golden-hour", cam: "16,1.5,24>-3,3.6,-4:26", grass: 0.7 },
-  "wide-rec-rain": { set: "rec:rain-day" }, "wide-rec-golden": { set: "rec:golden-hour", rich: 1.1 }, "wide-street-night": { set: "terrace:street-night", light: 1.12, rich: 1.15 }, "wide-cage-night": { set: "cage:street-night", light: 1.1, rich: 1.15 },
-  "pitch-day": { set: "pitch:day", cam: "16,1.5,24>-3,3.6,-4:26", grass: 0.7 },
+  "pitch-golden": { set: "pitch:low-sun", cam: "16,1.5,24>-3,3.6,-4:26", grass: 0.7 },
+  "pitch-day": { set: "pitch:golden-hour", cam: "16,1.5,24>-3,3.6,-4:26", grass: 0.7 },
 };
+/** And the wide view of every place and light in the story, for the wait before a scene: worked out from the book, the way the stage does it. */
+const ask = `import book from "./lib/star/storyMode/book.json"; import { setFor } from "./lib/star/storyMode/marks"; const o: any = {}; for (const x of Object.values((book as any).scenes) as any[]) { const f = setFor(x.place, x.mood); o["wide-" + x.place + "-" + x.mood] = f.location + ":" + f.mood; } console.log(JSON.stringify(o));`;
+const DARK = { light: 1.12, rich: 1.12 };
+if (!arg.only || arg.only.includes("wide")) for (const [k, set] of Object.entries(JSON.parse(execFileSync("npx", ["tsx", "-e", ask], { cwd: root }).toString()))) LIST[k] = { set, ...(/night/.test(k) ? DARK : k === "wide-rec-rain" ? {} : { rich: 1.06 }) };
 const SAVE = `
 import sys
 from PIL import Image, ImageEnhance
@@ -55,7 +58,7 @@ const tmp = arg.raw ? path.resolve(arg.raw) : fs.mkdtempSync(path.join(os.tmpdir
 fs.mkdirSync(tmp, { recursive: true });
 fs.mkdirSync(to, { recursive: true });
 for (const [name, p] of Object.entries(LIST)) {
-  if (arg.only && !arg.only.split(",").includes(name)) continue;
+  if (arg.only && !arg.only.split(",").some((x) => (x.endsWith("*") ? name.startsWith(x.slice(0, -1)) : x === name))) continue;
   for (const [end, size, dpr, w] of [["", "390x844", 2, 720], ["-w", "1440x900", 1, 1280]]) {
     const shoot = [path.join(here, "setbench/shoot.mjs"), `--set=${p.set}`, `--size=${size}`, `--dpr=${dpr}`, `--out=${path.join(tmp, name)}`, !end && p.tall ? `--cam=${p.tall}` : p.shot ? `--shot=${p.shot}` : p.cam ? `--cam=${p.cam}` : "--bare=1"];
     if (!fs.existsSync(path.join(tmp, `${name}-${size}-1.png`))) for (let go = 0; ; go++) try { execFileSync("flock", ["-w", "7200", path.resolve(root, "../gl.lock"), "timeout", "240", "nice", "-n", "10", process.execPath, ...shoot], { cwd: root, stdio: ["ignore", "ignore", "inherit"] }); break; } catch (e) { if (go) throw e; } // (a full machine: once more)
@@ -63,3 +66,5 @@ for (const [name, p] of Object.entries(LIST)) {
   }
 }
 if (!arg.raw) fs.rmSync(tmp, { recursive: true, force: true });
+// what there is, for the screens (components/star/storyMode/pictures.tsx)
+fs.writeFileSync(path.join(root, "lib/star/storyMode/stills.json"), `${JSON.stringify(fs.readdirSync(to).filter((f) => /^(place|wide)-/.test(f) && !f.endsWith("-w.webp") && fs.existsSync(path.join(to, f.replace(".webp", "-w.webp")))).map((f) => f.replace(".webp", "")).sort(), null, 1)}\n`);
