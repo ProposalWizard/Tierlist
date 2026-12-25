@@ -5,6 +5,10 @@
 > `CLAUDE.md` keeps only the current architecture/state; this file is the archive.
 > New session summaries should be appended here, not to `CLAUDE.md`.
 
+## 25 Dec 2026 — Two daily games and the new games plan (Harry's session)
+
+Built Unsaveable (/unsaveable: rare answers on a tic-tac-toe goal) and Read the Game (/read-the-game: five real match moments, a football IQ). Both team only, both run in the browser with no server. Six research reports in docs/new-games-2026-12. The team's chat bubble hides while a round is on, because it sat on the Z key. Not checked by a person yet: sound on a phone, and whether the IQ scale fits real people. See FACT-KIB-024 to FACT-KIB-026.
+
 ## 17 Dec 2026 — Vercel paused the site: processor time (Mikey's branch)
 
 Vercel's free plan paused the project: Fluid Active CPU 4h 3s of 4h over 30 days (FACT-DAT-013 measured 1.5 h for 21 Oct to 19 Nov), Functions Storage 9.97 of 10 GB, Deployment Storage 5.14 of 10 GB, "Unpauses in 29d 16h". Per-route use could NOT be measured (needs Observability Plus on Pro; Hobby keeps 1 hour of logs; a paused project has none). Fixes prepared, reasoned not measured, none pushed live yet: `lib/slowPoll.ts` (admin and team pages poll every 3 minutes, visible tab only, and again when you return to the tab; Publish's 10-second look now only for a post that is posting or due within 4 minutes); `cronPauseAfter` in `lib/patchNoteMedia.ts` (a stuck picture move waits an hour); `supabase/migrations/frequent_jobs_cron_v2_lighter.sql` (media-sync hourly, Team room bots every 30 minutes; NOT RUN). Brain: FACT-DAT-018. Tests: `tests/star/slowPoll.mts`, new checks in `patchNoteMedia.mts`; `tsc` clean. Failing before and after (not mine): `teamBoard` (/admin/new-look lock), `adminMarketing` (four pages, a Brain tag), `teamRoomBots` (Patch bot run twice). Open: 15 of 19 recent Vercel deployments are Harry-branch previews although vercel.json lists only main; old deployments must be deleted in the dashboard.
