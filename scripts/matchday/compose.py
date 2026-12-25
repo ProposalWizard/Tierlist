@@ -5,7 +5,7 @@ MATCHDAY HIGHLIGHTS EDIT — the filmed goal recreations → one 9:16 short.
   python3 scripts/matchday/compose.py <goals.json> <times.json> <clips dir> <out.mp4>
 
 Clips dir holds g<i>-main.mp4 and g<i>-replay.mp4 (1080x1920, 30 fps, no sound),
-made by scripts/film/frames3d.mjs from /star-goal-recreate-dev.
+made by scripts/film/frames3d.mjs from /star-goal-recreate-dev (deleted 24 Dec 2026; compose2.py is the live one).
 
 Picture: a title card ("HOME v AWAY — recreated in our game"), then each goal:
 the Pro Clubs take with a TV score bug (abbreviations, the score turning over as

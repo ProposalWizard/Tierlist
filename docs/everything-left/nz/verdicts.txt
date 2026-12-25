@@ -74,7 +74,7 @@ Q5|D|Works.
 Q6|C|Pick one missing piece: a transfer request. It is what players ask for first.
 Q7|D|Works. Y1 fixes the numbers.
 Q8|P|Fine as it is.
-Q9|R|Add one plain sentence that says why you must leave.
+Q9|-|Harry, 25 Dec 2026: not a problem. Off the list.
 Q10|M|Built with P14, one card.
 Q11|R|The worst fault in this half: a career can reach a dead end.
 R1|D|Fair and simple. Leave it.
@@ -328,7 +328,7 @@ Z22|P|Not for launch.
 Z23|P|Good quick mode for later. The data is ready.
 Z24|P|Old tierlist side. Not now.
 X39|R|Shows a saved copy after 4 seconds. Fixed.
-X40|C|Pick: delete the old page. Version 2 replaced it and passes.
+X40|R|Deleted on your yes. The release check passes now.
 X41|C|Pick: play it for 20 minutes on your phone, then release it in one go.
 X42|S|One iPhone and one cheap Android, ten minutes each.
 X43|F|Next on my list. Nothing players see.

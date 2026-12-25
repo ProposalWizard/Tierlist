@@ -35,6 +35,10 @@ K={
 "juve15":{0:"Stephan Lichtsteiner",1:"Claudio Marchisio",2:"Patrice Evra",3:"Andrea Barzagli",4:"Andrea Pirlo",5:"Álvaro Morata",6:"Arturo Vidal",7:"Paul Pogba",8:"Carlos Tevez",9:"Leonardo Bonucci",10:"Gianluigi Buffon"},
 "juve17":{0:"Paulo Dybala",2:"Dani Alves",9:"Gianluigi Buffon"},"milan07":{0:"Paolo Maldini",1:"Dida",9:"Clarence Seedorf",10:"Alessandro Nesta"},
 "porto04":{0:"Deco",1:"Vítor Baía",2:"Dmitri Alenichev",3:"Jorge Costa",4:"Maniche",5:"Nuno Valente",6:"Carlos Alberto",7:"Ricardo Carvalho",8:"Paulo Ferreira",9:"Costinha",10:"Benni McCarthy"},
+"brazil02":{0: "Lúcio", 1: "Ronaldo Nazário", 2: "Edmílson", 3: "Kléberson", 4: "Roque Júnior", 5: "Roberto Carlos", 6: "Gilberto Silva", 7: "Rivaldo", 8: "Marcos", 9: "Edílson", 10: "Cafu"},
+"france06":{0: "William Gallas", 1: "Claude Makélélé", 2: "Zinédine Zidane", 3: "Florent Malouda", 4: "Thierry Henry", 5: "Fabien Barthez", 6: "Lilian Thuram", 7: "Willy Sagnol", 8: "Patrick Vieira", 9: "Franck Ribéry", 10: "Eric Abidal"},
+"iceland16":{0: "Jóhann Gudmundsson", 1: "Ragnar Sigurdsson", 2: "Kolbeinn Sigthórsson", 3: "Ari Skúlason", 4: "Jón Dadi Bödvarsson", 5: "Birkir Bjarnason", 6: "Birkir Saevarsson", 7: "Hannes Halldórsson", 8: "Kári Árnason", 9: "Gylfi Sigurdsson", 10: "Aron Gunnarsson"},
+"madrid02":{0: "Claude Makélélé", 1: "César Sánchez", 2: "Fernando Hierro", 3: "Míchel Salgado", 4: "Iván Helguera", 5: "Roberto Carlos", 6: "Santiago Solari", 7: "Luis Figo", 8: "Raúl", 9: "Zinédine Zidane", 10: "Fernando Morientes"},
 }
 FIX={"Manuel Vitor Baia":"Vítor Baía","Paulo Jorge Costa":"Jorge Costa","de Jesus Carlos Alberto":"Carlos Alberto","Sylvinho Mendes Campos":"Sylvinho","Fabio":"Fábio da Silva","Rafael":"Rafael"}
 XI={"united99":"Peter Schmeichel,Gary Neville,Denis Irwin,Ronny Johnsen,Jaap Stam,David Beckham,Nicky Butt,Andy Cole,Ryan Giggs,Jesper Blomqvist,Dwight Yorke".split(","),

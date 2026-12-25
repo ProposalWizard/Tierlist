@@ -1,5 +1,28 @@
 # club -> (short name, home kit in plain words). Traditional home colours: no sponsor, badge or number is ever asked for.
 KIT={
+"Peñarol":("Penarol","yellow and black vertical striped shirt, black shorts, black socks"),
+"Independiente":("Independiente","plain bright yellow shirt with black trim, black shorts, black socks"),
+"Bolton Wanderers":("Bolton","plain white shirt with navy blue trim, navy blue shorts, navy blue socks"),
+"Valencia":("Valencia","plain white shirt with black trim, black shorts, white socks"),
+"New York Cosmos":("NY Cosmos","dark green shirt with white sleeves, white shorts, dark green socks"),
+"IF Sylvia":("Sylvia","black and white vertical striped shirt, black shorts, black socks"),
+"Ceará":("Ceara","black and white vertical striped shirt, white shorts, black socks"),
+"Ituano":("Ituano","red and black vertical striped shirt, black shorts, black socks"),
+"Fort Lauderdale Strikers":("Fort Lauderdale","navy blue shirt with red and white trim, white shorts, red socks"),
+"Delhi Dynamos":("Delhi Dynamos","plain royal blue shirt with orange trim, royal blue shorts, royal blue socks"),
+"Mogi Mirim":("Mogi Mirim","plain red shirt with white trim, red shorts, red socks"),
+"Taboão da Serra":("Taboao da Serra","plain white shirt with wide red sleeves and red collar, red shorts, white socks"),
+"Palmeiras":("Palmeiras","plain dark green shirt with white trim, white shorts, dark green socks"),
+"Perth Glory":("Perth Glory","plain purple shirt with white trim, purple shorts, purple socks"),
+"Differdange 03":("Differdange","plain bright red shirt with black trim, bright red shorts, bright red socks"),
+"Nantes":("Nantes","plain bright yellow shirt with green trim, bright yellow shorts, bright yellow socks"),
+"Fylkir":("Fylkir","plain orange shirt with black trim, black shorts, orange socks"),
+"Al-Dhafra":("Al Dhafra","plain sky blue shirt with white trim, sky blue shorts, sky blue socks"),
+"IFK Göteborg":("Gothenburg","blue and white vertical striped shirt, blue shorts, white socks"),
+"Selfoss":("Selfoss","plain claret shirt with white trim, white shorts, claret socks"),
+"Brescia":("Brescia","royal blue shirt with one big white V on the chest, white shorts, royal blue socks"),
+"Afturelding":("Afturelding","plain red shirt with black trim, black shorts, red socks"),
+"Víkingur":("Vikingur","black and red vertical striped shirt, black shorts, black socks"),
 "Al Bidda":("Al Bidda","plain bright yellow shirt with black trim, black shorts, yellow socks"),
 "AGF":("AGF","plain white shirt with navy trim, royal blue shorts, white socks"),
 "Palm City":("Palm City","plain black shirt with white trim, black shorts, black socks"),
@@ -228,6 +251,6 @@ KIT={
 "Qatar SC":("Qatar SC","yellow and black vertical striped shirt, black shorts, yellow socks"),
 }
 # goalkeepers get one plain colour per club, never the outfield kit
-GK={"Burnley":"plain bright green","Manchester United":"plain bright green","Parma":"plain dark green","Internacional":"plain dark blue","VfB Stuttgart":"plain yellow","Middlesbrough":"plain bright green","Fulham":"plain bright pink","Wrexham":"plain bright green","West Ham United":"plain bright yellow","Club Brugge":"plain bright orange","Celtic":"plain bright yellow","Atlético de Madrid":"plain bright yellow","Tre Penne":"plain black","Bayern München":"plain teal","Flamengo":"plain black","Arsenal":"plain yellow","Real Madrid":"plain orange","Chelsea":"plain orange","Manchester City":"plain bright pink","Trabzonspor":"plain bright green","Ajax Amsterdam":"plain light blue","Everton":"plain bright green","Pumas UNAM":"plain bright green","Liverpool":"plain light grey","FC Porto":"plain bright orange"}
+GK={"Palmeiras":"plain dark blue","Nantes":"plain bright purple","Víkingur":"plain bright yellow","Villarreal":"plain bright orange","Burnley":"plain bright green","Manchester United":"plain bright green","Parma":"plain dark green","Internacional":"plain dark blue","VfB Stuttgart":"plain yellow","Middlesbrough":"plain bright green","Fulham":"plain bright pink","Wrexham":"plain bright green","West Ham United":"plain bright yellow","Club Brugge":"plain bright orange","Celtic":"plain bright yellow","Atlético de Madrid":"plain bright yellow","Tre Penne":"plain black","Bayern München":"plain teal","Flamengo":"plain black","Arsenal":"plain yellow","Real Madrid":"plain orange","Chelsea":"plain orange","Manchester City":"plain bright pink","Trabzonspor":"plain bright green","Ajax Amsterdam":"plain light blue","Everton":"plain bright green","Pumas UNAM":"plain bright green","Liverpool":"plain light grey","FC Porto":"plain bright orange"}
 # corrections where the match record's last club is wrong or is not a senior club side
 FIXCLUB={"Chennaiyin":"Chennaiyin FC","Oscar":"São Paulo","Lúcio":"Brasiliense","Maicon":"Tre Penne","Anderson":"Adana Demirspor","Edu":"Corinthians","Alberto Moreno":"Mallorca","Yaya Touré":"Qingdao Huanghai","Robert Pires":"FC GOA","Freddie Ljungberg":"Mumbai City","Gennaro Gattuso":"Sion","Alessandro Nesta":"Chennaiyin FC","Javi Martínez":"Qatar SC","Salomon Kalou":"Arta Solar 7","Paulo Jorge Costa":"Standard Liège","Ricardo Carvalho":"Shanghai Port","Nuno Valente":"Everton","Deco":"Fluminense","Maniche":"Sporting CP","Benni McCarthy":"Orlando Pirates","de Jesus Carlos Alberto":"Boavista SC","Jens Lehmann":"Arsenal","Lauren":"Córdoba","Sol Campbell":"Newcastle United","Luis García":"Central Coast Mariners","Sylvinho Mendes Campos":"Manchester City","Andrea Barzagli":"Juventus","Massimo Oddo":"Lecce","Kaká":"Orlando City SC","Nemanja Vidić":"Internazionale","Owen Hargreaves":"Manchester City","Fabio":"Grêmio","Park Ji-Sung":"PSV Eindhoven","Marc Albrighton":"Leicester City","Danny Simpson":"Bristol City","Yohan Benalouane":"Novara","Samir Handanovic":"Internazionale","Jason Denayer":"Al Fateh","Milan Baros":"Banik Ostrava","Costinha":"Atalanta","Julio César De León":"Flamengo","Thomas Müller":"Vancouver Whitecaps","Richarlison":"Tottenham Hotspur","Mats Hummels":"AS Roma","Bastian Schweinsteiger":"Chicago Fire FC","Samuel Eto'o":"Qatar SC","Sokratis Papastathopoulos":"Real Betis"}
