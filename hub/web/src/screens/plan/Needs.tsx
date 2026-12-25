@@ -1,31 +1,36 @@
 /** What needs you, at the top of the plan: one line and one button each. Nothing shows when nothing needs you. */
-import { CalendarX, CircleAlert, CircleCheck, Copy, Hand, PlugZap, ScanEye, Sparkles, Trash2, type LucideIcon } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { CalendarX, CircleAlert, CircleCheck, Copy, Gauge, Hand, PlugZap, ScanEye, Sparkles, Trash2, type LucideIcon } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import type { Ask, PostView } from "../../../../shared/types";
-import { Answer, Button, ButtonLink, copy, Dialog, IconButton, jobText, Notice, PlatformMark, Who } from "../../kit";
+import { Answer, Button, ButtonLink, copy, Dialog, IconButton, jobText, Notice, PlatformMark, toast, Who } from "../../kit";
 import { useAct, useQ, type ResultOf } from "../../lib/hub";
 import { useSpace, useWhen } from "../../lib/me";
 import { many } from "../../lib/words";
 import css from "./plan.module.css";
 
-interface Line { key: string; icon: LucideIcon; tone?: "bad" | "warn" | "good"; what: ReactNode; more?: ReactNode; act: ReactNode }
+interface Line { key: string; icon: LucideIcon; tone?: "bad" | "warn" | "good"; what: ReactNode; /** Goes on after `what`. On a phone it is a line of its own. */ more?: string; act: ReactNode }
 const Name = ({ v }: { v: { code: string; title: string } }) => <b>{v.code} {v.title}</b>;
 const DAY = 86_400_000;
+const capital = (s: string) => (/^v\d/.test(s) ? s : s.charAt(0).toUpperCase() + s.slice(1));
+/** "tomorrow, 18:00", for in the middle of a sentence. */
+const inside = (at: string) => at.replace(/^(To|Yes)/, (x) => x.toLowerCase());
 
 /** `room`: how many lines show before "Show all". */
 export function Needs({ room, small }: { room: number; /** On a phone. */ small: boolean }) {
   const { may } = useSpace(), when = useWhen(), q = useQ("today", {}), [all, setAll] = useState(false), [yes, setYes] = useState<string | null>(null), [jobs, setJobs] = useState(false);
-  const lines = useMemo(() => (q.data ? linesOf(q.data, may, when, small, { yes: setYes, jobs: () => setJobs(true) }) : []), [q.data, may, when, small]), shown = all || lines.length === room + 1 ? lines : lines.slice(0, room), asked = q.data?.needYes.find((p) => p.id === yes);
+  const lines = useMemo(() => (q.data ? linesOf(q.data, may, when, small, { yes: setYes, jobs: () => setJobs(true) }) : []), [q.data, may, when, small]), shown = all || lines.length === room + 1 ? lines : lines.slice(0, room), asked = q.data?.needYes.find((p) => p.id === yes), mine = useRef<string | null>(null);
+  // Somebody else said yes, or cancelled it, while the window was open.
+  useEffect(() => { if (!yes || !q.data || asked) return; setYes(null); if (mine.current !== yes) toast("That post is not waiting for a yes any more."); }, [yes, asked, q.data]);
   return (
     <>
       {lines.length > 0 && (
         <section className={css.needs} aria-label="Needs you">
-          <ul>{shown.map((l) => <li key={l.key}><l.icon aria-hidden className={l.tone && css[l.tone]} /><p>{l.what}{l.more && <span> {l.more}</span>}</p>{l.act}</li>)}</ul>
+          <ul>{shown.map((l) => <li key={l.key}><l.icon aria-hidden className={l.tone && css[l.tone]} /><p>{l.what}{l.more && <span> {small ? capital(l.more) : l.more}</span>}</p>{l.act}</li>)}</ul>
           {lines.length > room + 1 && <Button text small onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${lines.length}`}</Button>}
         </section>
       )}
-      {asked && <Approve p={asked} onClose={() => setYes(null)} />}
+      {asked && <Approve p={asked} onYes={() => { mine.current = asked.id; }} onClose={() => setYes(null)} />}
       {jobs && <Jobs onClose={() => setJobs(false)} />}
     </>
   );
@@ -33,7 +38,7 @@ export function Needs({ room, small }: { room: number; /** On a phone. */ small:
 
 /** The first thing that stops this from going out, in one short sentence. */
 const stopOf = (p: PostView) => [...p.problems, ...p.targets.flatMap((t) => t.problems)].find((x) => x.level === "stop")?.text.split(/(?<=[.!?])\s/)[0];
-function linesOf(d: ResultOf<"today">, may: { edit: boolean; approve: boolean }, when: ReturnType<typeof useWhen>, small: boolean, open: { yes: (id: string) => void; jobs: () => void }): Line[] {
+function linesOf(d: ResultOf<"today">, may: { edit: boolean; approve: boolean; own: boolean }, when: ReturnType<typeof useWhen>, small: boolean, open: { yes: (id: string) => void; jobs: () => void }): Line[] {
   const postTab = (id: string) => `/video/${id}?tab=post`, soon = Date.now() + DAY;
   const review: Line[] = d.toReview.map((v) => ({ key: `r${v.id}`, icon: ScanEye, what: <Name v={v} />, more: `v${v.latest?.n ?? ""} is ready to review.`, act: <ButtonLink small href={`/video/${v.id}?tab=review`}>Review</ButtonLink> })); if (!may.edit) return review;
   const yes = d.needYes.map((p): Line & { soon: boolean } => {
@@ -41,23 +46,24 @@ function linesOf(d: ResultOf<"today">, may: { edit: boolean; approve: boolean },
     return { key: `y${p.id}`, icon: stop ? CircleAlert : CircleCheck, tone: p.missed ? "bad" : "warn", what: <Name v={p.video} />, more, soon: p.at != null && p.at < soon, act: may.approve && !stop ? <Button small onClick={() => open.yes(p.id)}>Approve</Button> : <ButtonLink small href={postTab(p.video.id)}>{stop ? "Fix it" : "Open"}</ButtonLink> };
   });
   return [
-    ...d.byHand.flatMap((p) => p.targets.filter((t) => t.state === "hand").map((t): Line => ({ key: `h${t.id}`, icon: Hand, tone: "bad", what: <Name v={p.video} />, more: `goes up by hand on ${t.account.name}${p.at ? `. Due ${when.at(p.at)}` : ""}.`, act: <ButtonLink small href={`/calendar?hand=${t.id}`}>Post it</ButtonLink> }))),
+    ...d.byHand.flatMap((p) => p.targets.filter((t) => t.state === "hand").map((t): Line => ({ key: `h${t.id}`, icon: Hand, tone: "bad", what: <Name v={p.video} />, more: `${small ? "by hand" : "goes up by hand"} on ${t.account.name}${p.at ? `, due ${inside(when.at(p.at))}` : ""}.`, act: <ButtonLink small href={`/calendar?hand=${t.id}`}>Post it</ButtonLink> }))),
     ...d.failed.map((p): Line => { const bad = p.targets.filter((t) => t.state === "failed"); return { key: `f${p.id}`, icon: CircleAlert, tone: "bad", what: <Name v={p.video} />, more: `did not post on ${bad.map((t) => t.account.name).join(" and ")}. ${bad[0]?.error ?? ""}`, act: <ButtonLink small href={postTab(p.video.id)}>Fix it</ButtonLink> }; }),
     ...yes.filter((l) => l.soon),
     ...(d.nothingToday ? [{ key: "none", icon: CalendarX, tone: "warn" as const, what: <b>Nothing is going out today.</b>, act: <ButtonLink small href="/calendar">Calendar</ButtonLink> }] : []),
     ...d.lost.map((a): Line => ({ key: `a${a.id}`, icon: PlugZap, tone: "bad", what: <b>{a.name}</b>, more: "has to be connected again.", act: <ButtonLink small href="/accounts">Connect</ButtonLink> })),
     ...yes.filter((l) => !l.soon), ...review,
     ...(d.waitingForClaude ? [{ key: "jobs", icon: Sparkles, what: <b>{many(d.waitingForClaude, "job")} for Claude</b>, more: "on the list.", act: <Button small onClick={open.jobs}>See {d.waitingForClaude === 1 ? "it" : "them"}</Button> }] : []),
+    ...(d.allowance != null && may.own ? [{ key: "allowance", icon: Gauge, tone: "warn" as const, what: <b>{Math.round(d.allowance * 100)}% of today's free allowance is used.</b>, more: "If it runs out, posts stop until midnight.", act: <ButtonLink small href="/settings?tab=space">Settings</ButtonLink> }] : []),
   ];
 }
 
 /* ------------------------------------------------ saying yes, with everything the yes covers in view */
-function Approve({ p, onClose }: { p: PostView; onClose: () => void }) {
-  const when = useWhen(), [why, setWhy] = useState<string | null>(null), act = useAct("post.approve", { says: (r) => `Approved. It goes out ${r.at ? when.at(r.at).replace(/^(To|Yes)/, (x) => x.toLowerCase()) : "now"}.`, failed: setWhy, done: onClose });
+function Approve({ p, onYes, onClose }: { p: PostView; onYes: () => void; onClose: () => void }) {
+  const when = useWhen(), [why, setWhy] = useState<string | null>(null), act = useAct("post.approve", { says: (r) => `Approved. It goes out ${r.at ? inside(when.at(r.at)) : "now"}.`, failed: setWhy, done: onClose });
   const live = p.targets.filter((t) => t.state !== "cancelled"), same = new Map<string, typeof live>(); for (const t of live) { const k = JSON.stringify(t.text); same.set(k, [...(same.get(k) ?? []), t]); }
   const warns = [...new Set([...p.problems, ...live.flatMap((t) => t.problems)].filter((x) => x.level === "warn").map((x) => x.text))];
   return (
-    <Dialog wide title={`${p.video.code} ${p.video.title}`} onClose={onClose} foot={<><ButtonLink href={`/video/${p.video.id}?tab=post`}>Change something</ButtonLink><Button go busy={act.busy} onClick={() => { setWhy(null); void act.run({ id: p.id }); }}>Yes, post it</Button></>}>
+    <Dialog wide title={`${p.video.code} ${p.video.title}`} onClose={onClose} foot={<><ButtonLink href={`/video/${p.video.id}?tab=post`}>Change something</ButtonLink><Button go busy={act.busy} onClick={() => { setWhy(null); onYes(); void act.run({ id: p.id, seen: p.print }); }}>Yes, post it</Button></>}>
       {why && <Notice tone="bad">{why}</Notice>}
       <div className={css.yes}>
         <div className={css.reel}>{p.files.map((f) => (f.type.startsWith("video/") ? <video key={f.url} src={f.url} poster={p.video.poster ?? undefined} controls playsInline preload="metadata" /> : <img key={f.url} src={f.url} alt={`Picture of ${p.video.title}`} />))}</div>
