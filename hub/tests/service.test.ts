@@ -174,7 +174,7 @@ describe("a clear no", () => {
     how(null); press(harry, "post.retry", { targetId: t.id }); await run(); expect(target().state).toBe("done"); expect(live().length).toBe(1);
   });
   it.each([["billing", /needs a payment method/], ["balance", /money for X .* is used up/], ["tier", /2 accounts for free/], ["rights", /isn't allowed to do this/], ["parked", /has parked Clips on tiktok/], ["restricted", /TikTok has put a limit on Clips on tiktok/]] as const)("%s", async (why, says) => { const { t, tries } = await no(why); expect(t.state).toBe("failed"); expect(t.error).toMatch(says); expect(tries).toBe(1); expect(t.error).not.toMatch(/zernio/i); });
-  it("a bad key", async () => { const { t } = await no("key"); expect(t.error).toBe("The posting service doesn't take the hub's key any more. Put in a new one on Settings, App keys."); });
+  it("a bad key", async () => { const { t } = await no("key"); expect(t.error).toBe("The posting service doesn't take the hub's key. Put in a new one on Settings, App keys."); });
   it("too busy: waits as long as it asks, then goes out", async () => { const { target } = send(); how({ refuse: "busy", times: 2 }); await run(); expect(target().state).toBe("done"); expect(live().length).toBe(1); expect(b.w.clock.now - AT).toBeGreaterThan(40 * SEC); });
   it("signed out over there: the account says so everywhere, and connecting it again is enough", async () => {
     const { target } = send(); how({ lost: ["teamclips"] }); await run({ to: AT + HOUR }); expect(target()).toMatchObject({ state: "failed", error: "TikTok signed the hub out of Clips on tiktok. Connect it again on Accounts." }); expect(b.w.in((c) => c.t.accounts.get(b.a.tiktok.id))).toMatchObject({ state: "lost" }); expect(made()).toEqual([]);
@@ -287,6 +287,10 @@ describe("the numbers", () => {
   it("cancelled in the hub after nobody knew, and up all the same: it shows in the results instead of being a secret", async () => {
     const { target } = send(); how({ end: "unsure", isLive: true }); await run(); b.w.as(harry, "post.cancel", { id: target().postId }); await run(); expect(target().state).toBe("cancelled"); const p = b.there.posts[0]!, l = live()[0]!; p.status = "published"; Object.assign(p.platforms[0]!, { status: "published", platformPostId: l.id, platformPostUrl: l.url, publishedAt: new Date(AT).toISOString(), error: null }); await sync("tiktok"); expect(rows("tiktok").find((x) => x.externalId === l.id)).toMatchObject({ source: "found", targetId: null }); expect(target().state).toBe("cancelled");
   });
+  it("mended over there: a post that was waiting for it goes on at once", async () => {
+    const { target } = send(); how({ lost: ["teamclips"] }); await run({ to: AT - 6 * MIN }); expect(target().error).toMatch(/^TikTok signed the hub out/); how(null); const next = () => one<{ runAt: number }>(b.w.db, "SELECT runAt FROM jobs WHERE id=?", `post.step:${target().id}`)!.runAt; b.w.clock.now = AT - 6 * MIN; expect(next()).toBeGreaterThan(b.w.clock.now);
+    b.w.hub("account.back", { id: b.a.tiktok.id }); expect(next()).toBe(b.w.clock.now); expect(acc("tiktok").state).toBe("ok"); await run({ to: AT - 5 * MIN }); expect(target()).toMatchObject({ state: "ready", error: null }); await run(); expect(target().state).toBe("done");
+  });
   it("signed out over there: the account says so, and once it is mended there the next reading puts it right by itself", async () => {
     how({ lost: ["teamclips"] }); await sync("tiktok"); expect(acc("tiktok")).toMatchObject({ state: "lost", stateNote: "TikTok signed the hub out of Clips on tiktok. Connect it again on Accounts." }); how(null); await sync("tiktok"); expect(acc("tiktok")).toMatchObject({ state: "ok", stateNote: null });
   });
@@ -308,6 +312,17 @@ describe("a message from the service only makes the hub look sooner", () => {
   it("one that isn't due yet is not started by it", () => { const { target } = send(); expect(heard({ message: "m1", targetId: target().id })).toEqual({ looks: 0 }); expect(b.w.jobs().filter((j) => j.kind === "post.step").every((j) => j.runAt > b.w.clock.now)).toBe(true); });
   it("about an account: its numbers are read soon, but only for that one", () => { b.w.db.run("DELETE FROM jobs"); expect(heard({ message: "m1", platform: "tiktok", externalId: "tt-9999" })).toEqual({ looks: 0 }); expect(heard({ message: "m2", platform: "tiktok", externalId: "tt-1001" })).toEqual({ looks: 1 }); expect(b.w.jobs().map((j) => [j.kind, j.key])).toEqual([["account.sync", b.a.tiktok.id]]); });
   it("nobody but the hub itself may say it", () => { expect(() => b.w.as(harry, "service.heard", { message: "m1" })).toThrow(); expect(() => b.w.as(harry, "account.back", { id: b.a.tiktok.id })).toThrow(); });
+});
+
+/* ------------------------------------------------ putting an account away */
+describe("an account that is put away", () => {
+  const gone = () => !b.there.accounts.some((x) => x.id === "acc_tt"), away = () => b.w.as(harry, "account.archive", { id: b.a.tiktok.id }), jobs = () => b.w.jobs().filter((j) => j.kind === "account.bye"), bye = (o: { to?: number } = {}) => run({ ...o, kinds: ["account.bye"] });
+  const asks = () => b.ctx.log.filter((x) => x.method === "DELETE" && x.path === "/accounts/acc_tt").length;
+  it("the service forgets the sign-in as well, and the sealed login is nowhere in the hub any more", async () => { away(); expect(gone()).toBe(false); await bye(); expect(gone()).toBe(true); expect(jobs()).toEqual([]); expect(b.w.db.all("SELECT 1 FROM secrets WHERE name=?", `account:${b.a.tiktok.id}`)).toEqual([]); expect(b.there.accounts.map((x) => x.id)).toEqual(["acc_x"]); });
+  it("no answer: a few more tries over some hours, then it stops, and forgets the login too", async () => { away(); how({ refuse: "down", all: true }); await bye(); expect(asks()).toBe(6); expect(jobs()).toEqual([]); expect(gone()).toBe(false); });
+  it("the answer got lost: gone is gone", async () => { away(); let n = 0; b.net.after = (m) => { if (m === "DELETE" && !n++) throw new TypeError("fetch failed"); }; await bye(); expect(gone()).toBe(true); expect(asks()).toBe(2); });
+  it("joined again before it happened: nothing is taken away", async () => { away(); how({ refuse: "down", all: true }); await bye({ to: b.w.clock.now + MIN }); how(null); b.w.hub("account.joined", { platform: "tiktok", how: "service", externalId: "tt-1001", name: "Team Clips", personId: harry.personId, sealed: seal(SECRET, "sp1/tiktok/tt-1001", { accountId: "acc_tt", profileId: "prof_kib" }) }); expect(jobs()).toEqual([]); await bye(); expect(gone()).toBe(false); expect(asks()).toBe(2); });
+  it("an account with a post on its way can't be put away, so nothing there is cut off", () => { send(); expect(away).toThrow(/has a post on its way/); expect(jobs()).toEqual([]); });
 });
 
 /* ------------------------------------------------ the worst day */
