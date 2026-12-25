@@ -118,7 +118,9 @@ export type PropKind =
   // story props (job I): a parked car, the open-top bus, a statue on its plinth and the sheet over it, a framed shirt, a mug
   | "car" | "bus" | "statue" | "sheet" | "frame" | "mug" | "watch"
   // the transition clips: your real car (label = its drive3d id), its driver's door on its hinge, your house's front door (label = the tier)
-  | "car-door" | "house-door";
+  | "car-door" | "house-door"
+  // the story mode's papers, boots, food and bits (storyProps.ts)
+  | import("./storyProps").StoryPropKind;
 
 export interface PropSpec {
   id: string;
@@ -139,6 +141,8 @@ export interface PropSpec {
    *  shape. The main menu's held trophy (Harry, 28 Nov 2026). Unset: the prop's older built-in shape. */
   design?: "cup" | "jug" | "ball" | "globe" | "boot" | "plaque" | "star";
   metal?: "gold" | "silver";
+  /** How the thing is ("folded", "back", "half", "video" …): the story's props (storyProps.ts). Unset: as it always was. */
+  state?: string;
   when?: Cond;
 }
 
