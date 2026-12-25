@@ -28,7 +28,9 @@ let left: { space: string; search: string; y: number; pages: string[] } | null =
 function Page() {
   const space = useSpace(), { may } = space, when = useWhen(), people = usePeople(), narrow = useNarrow(), search = useSearch(), fl = useFilters(START, ["state"]), { f } = fl, want = useDeferredValue(f);
   const [back] = useState(() => (left && left.space === space.id && left.search === location.search ? left : null)), at = useRef(location.search), pages = useRef<string[]>([]);
-  const all = useQ("library.list", {}), whole = !!all.data && all.data.length < PAGE, key = JSON.stringify(asked(want));
+  // The server is asked once the typing stops, not at every letter: each time it reads about 3,000 rows. Everything else is asked at once.
+  const [q, setQ] = useState(want.q); useEffect(() => { const t = setTimeout(() => setQ(want.q), 250); return () => clearTimeout(t); }, [want.q]);
+  const all = useQ("library.list", {}), whole = !!all.data && all.data.length < PAGE, key = JSON.stringify(asked({ ...want, q }));
 
   /* ---- up to 300 files are here already and are filtered at once; more than that, the server looks and older ones come as you scroll ---- */
   const args = useMemo(() => JSON.parse(key) as ReturnType<typeof asked>, [key]), first = useQ("library.list", args, { on: !!all.data && !whole, keep: true }), [starts, setStarts] = useState<{ key: string; from: string[] }>({ key, from: back?.pages ?? [] }), from = starts.key === key && !whole ? starts.from : []; pages.current = from;

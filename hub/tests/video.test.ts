@@ -125,6 +125,12 @@ describe("the history", () => {
     expect(w.as(harry, "video.forget", { id: v.id })).toEqual({ gone: 2 }); expect(all()).not.toMatch(/secret|say a word|Real Madrid 2018/); expect(kinds()).toEqual(["working", "stage", "video_made"]);
     expect(w.as(harry, "events.list", { videoId: v.id }).map((e) => e.text)).toEqual(["001 One on one: Making the images", "001 One on one: Idea to Making", "001 One on one"]); expect(w.as(harry, "video.forget", { id: v.id })).toEqual({ gone: 0 });
   });
+  it("changes only the name in the lines that stay, also when an old one is one letter or the start of the new one", () => {
+    for (const old of ["1", "The slip"]) {
+      const w = world(), v = w.as(harry, "video.create", { kind: "short", title: old }), title = "The slip that cost the title"; w.clock.now += 11 * 60_000; w.as(harry, "video.update", { id: v.id, title }); w.as(harry, "video.update", { id: v.id, stage: "making" }); w.as(claude, "video.working", { id: v.id, text: "Making version 1 of The slip" });
+      w.as(harry, "video.forget", { id: v.id }); expect(w.as(harry, "events.list", { videoId: v.id }).map((e) => e.text)).toEqual([`001 ${title}: Making version 1 of The slip`, `001 ${title}: Idea to Making`, `001 ${title}`]);
+    }
+  });
   it("writes a line for each of many, and sends no message for each of them", () => {
     const { w, v } = told(), ids = [v.id, ...[1, 2, 3].map((i) => w.as(harry, "video.create", { title: `Another ${i}` }).id)]; w.as(harry, "hook.save", { name: "Everything", url: "https://example.com/x", kinds: ["changed", "stage"] });
     const jobs = () => w.in((c) => c.count("SELECT count(*) n FROM jobs WHERE kind='hook.send'")), of = (id: string) => w.as(harry, "events.list", { videoId: id }).map((e) => e.kind);
