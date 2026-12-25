@@ -21,7 +21,8 @@
 import { freezeStatic } from "../freezeStatic";
 import { blobCanvas } from "../shop3d/textures";
 import type { Quality3d } from "../three3d/quality";
-import { carPaintOf, repaint } from "../three3d/repaint";
+import { fitLenWith, parkedCar } from "../three3d/parkedCar";
+export { CAR_PAINT, carPaint } from "../three3d/parkedCar"; // (the street and the training ground paint their cars the same)
 import { roomPreset, type HomeTier, type RoomId, type RoomPreset, type WindowView } from "./homes";
 import { lobbyOf, LOBBY_H, isLiving, roomPlan, carsIn, garageCars, NO_STUFF, ROOM_LABEL, TERRACE_PROPS, JET_LOD, HORSE_MODEL, GOLDEN_SET, type DoorPlan, type HomeSpot, type HomeStuff, type RoomPlan, type Wall } from "./rooms";
 import type { CabinetSlot } from "./trophies";
@@ -538,24 +539,6 @@ function cleanGeo(geo: any) {
 /** A trophy's shape, made in code (no real trophy's shape): ./trophyGeo.ts, shared with the main menu. */
 export { trophyGeo };
 
-/** Fit a loaded model to a length, standing on the floor at (0, 0). */
-function fitLenWith(THREE: any) {
-  return (root: any, len: number, alongZ: boolean) => {
-    root.updateMatrixWorld(true);
-    let b = new THREE.Box3().setFromObject(root);
-    const sz = b.getSize(new THREE.Vector3());
-    if (sz.z > sz.x) root.rotation.y = Math.PI / 2; // long side along x first
-    root.updateMatrixWorld(true);
-    b = new THREE.Box3().setFromObject(root);
-    root.scale.multiplyScalar(len / Math.max(b.max.x - b.min.x, 1e-3));
-    if (alongZ) root.rotation.y += Math.PI / 2;
-    root.updateMatrixWorld(true);
-    b = new THREE.Box3().setFromObject(root);
-    const c = b.getCenter(new THREE.Vector3());
-    root.position.x -= c.x; root.position.z -= c.z; root.position.y -= b.min.y;
-  };
-}
-
 /** The drive outside an east window: the ground, the backdrop across it, the kerb. Cars come later. */
 function driveSet(k: Kit, R: RoomPreset, W2: number) {
   const { THREE } = k;
@@ -569,40 +552,11 @@ function driveSet(k: Kit, R: RoomPreset, W2: number) {
   return [driveG, driveBack];
 }
 
-/**
- * Glossy car paint (Harry, 9 Oct 2026: the cars read as crumpled chrome). The
- * generated models come fully metallic, so every dent in their low-poly body
- * mirrors the room like foil. Paint is mostly a coloured base under a clear
- * coat: little metal, a smooth-ish surface, its own colour kept.
- */
-export const CAR_PAINT = { metalness: 0.18, roughness: 0.3, envMapIntensity: 0.9 };
-export function carPaint(m: any, envTex: any): any {
-  const p = m.clone();
-  p.metalness = Math.min(p.metalness ?? 0, CAR_PAINT.metalness);
-  p.roughness = Math.max(CAR_PAINT.roughness, Math.min(p.roughness ?? 1, 0.45));
-  if (p.metalnessMap) p.metalnessMap = null;
-  if (p.roughnessMap) p.roughnessMap = null;
-  p.envMap = envTex;
-  p.envMapIntensity = CAR_PAINT.envMapIntensity;
-  return p;
-}
-
 /** Your cars on the drive (best first), loaded after the room shows. */
-/** Creased copies made for cars (freed with their room by disposeGroup). */
-const creasedOf = new WeakSet<any>();
-function loadCars(env: RoomEnv, cars: RoomInput["cars"], n: number, place: (i: number, n: number, len: number) => [number, number, number], props: any, fitLen: ReturnType<typeof fitLenWith>, alive: () => boolean, seen: (o: any) => any) {
-  const { THREE } = env;
+function loadCars(env: RoomEnv, cars: RoomInput["cars"], n: number, place: (i: number, n: number, len: number) => [number, number, number], props: any, alive: () => boolean, seen: (o: any) => any) {
   return cars.slice(0, n).map((car, i) => env.glb(car.model).then((g: any) => {
     if (!alive()) return;
-    const holder = new THREE.Group();
-    const root = g.scene.clone(true);
-    root.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) o.material = carPaint(o.material, env.envTex); } });
-    // smooth shading with hard edges only at real creases (the generated meshes' own normals read dented)
-    if (env.creased) root.traverse((o: any) => { if (o.isMesh && !o.isSkinnedMesh && o.geometry?.attributes?.position) { const was = o.geometry; o.geometry = env.creased!(was, 0.75); if (o.geometry !== was) creasedOf.add(o.geometry); } });
-    const from = car.paint ? carPaintOf(car.id) : null;
-    if (from) repaint(THREE, root, from, car.paint!);
-    fitLen(root, car.length, false); // nose towards the house
-    holder.add(root);
+    const holder = parkedCar(env.THREE, g.scene, car, { envTex: env.envTex, creased: env.creased }); // (its shapes are freed with the room: disposeGroup)
     const [x, z, ry] = place(i, Math.min(n, cars.length), car.length);
     holder.position.set(x, 0, z);
     holder.rotation.y = ry;
@@ -842,7 +796,7 @@ function buildMain(env: RoomEnv, inp: RoomInput): BuiltRoom {
       const jobs: Promise<void>[] = [];
       const n = Math.min(R.cars, inp.cars.length);
       const span = 2.7;
-      jobs.push(...loadCars(env, inp.cars, n, (i, nn, len) => [W2 + 2.2 + len / 2, DRIVE.z + (i - (nn - 1) / 2) * span, Math.PI], props, fitLen, () => alive, seen));
+      jobs.push(...loadCars(env, inp.cars, n, (i, nn, len) => [W2 + 2.2 + len / 2, DRIVE.z + (i - (nn - 1) / 2) * span, Math.PI], props, () => alive, seen));
       jobs.push(...ward.loadBoots(props, fitLen, () => alive));
       await Promise.all(jobs);
     },
@@ -1422,7 +1376,7 @@ function buildGarage(c: Ctx) {
   // the opening shot: from the doorway end, up by the ceiling: you below, the row of cars across the middle
   c.intro = { cam: [-W2 + 0.3, H - 0.2, D2 - 0.3], look: [xs[2], 0.4, zc + 0.6] };
   // the cars face out of their bays (towards you), side by side
-  c.propJobs.push(() => loadCars(env, garageCars(inp.cars), nCars, (i) => [xs[i], zc, -Math.PI / 2], c.props, c.fitLen, c.alive, k.seen));
+  c.propJobs.push(() => loadCars(env, garageCars(inp.cars), nCars, (i) => [xs[i], zc, -Math.PI / 2], c.props, c.alive, k.seen));
   // the tool wall (south): a workbench, a pegboard of tools, a red tool chest
   const bl = Math.min(3.0, W2 - 0.4), bx = -0.2, bz = D2 - 0.34;
   P.box(bl, 0.06, 0.64, c.wood, bx, 0.92, bz);
@@ -1881,7 +1835,7 @@ function buildPenthouseTerrace(c: Ctx) {
   // the car behind the glass: the light copy (4k triangles; the shop's full model is ~23k and still shows the
   // generated texture's crack this near, so it is not worth the frame cost), smooth-shaded at load
   const best = inp.cars.slice(0, 1);
-  if (best.length) c.propJobs.push(() => loadCars(env, best, 1, () => [gc, gz, 0], c.props, c.fitLen, c.alive, k.seen));
+  if (best.length) c.propJobs.push(() => loadCars(env, best, 1, () => [gc, gz, 0], c.props, c.alive, k.seen));
   else plinth(k, c.plinthM, gc, gz, 0.6, 0.6);
   // the outdoor sofa facing the view, a low table, a rug
   const sx = -0.6, sz = 0.35;
@@ -2044,7 +1998,7 @@ function buildNew(env: RoomEnv, inp: RoomInput, id: RoomId): BuiltRoom {
     stands.drive = () => ({ at: [W2 - 0.95, DRIVE.z], face: [W2 + 3, DRIVE.z] });
     shots.drive = { cam: [W2 - 2.1, 1.65, DRIVE.z + 0.9], look: [W2 + 4, 0.7, DRIVE.z - 0.3] };
     const n = Math.min(carsIn(id, inp.tier), inp.cars.length);
-    propJobs.push(() => loadCars(env, inp.cars, n, (i, nn, len) => [W2 + 2.2 + len / 2, DRIVE.z + (i - (nn - 1) / 2) * 2.7, Math.PI], props, fitLen, () => alive, k.seen));
+    propJobs.push(() => loadCars(env, inp.cars, n, (i, nn, len) => [W2 + 2.2 + len / 2, DRIVE.z + (i - (nn - 1) / 2) * 2.7, Math.PI], props, () => alive, k.seen));
     return { wall: "e" as Wall, c: DRIVE.z, w: DRIVE.w, y0: DRIVE.y0, y1: DRIVE.y1, view: "drive" as const };
   };
 

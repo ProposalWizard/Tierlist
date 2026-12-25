@@ -29,7 +29,7 @@ import { skinToneHex, resolveHairStyle, hairColourHex } from "@/lib/star/playerI
 import { garden3dLook } from "@/lib/star/garden3d/look";
 import { quality3dTier, parseQuality3d } from "@/lib/star/three3d/quality";
 import { people3dLook, fallBackToOldPeople } from "@/lib/star/look3d";
-import { carsOf, wornAt } from "@/lib/star/home3d/outfits";
+import { carsOf, carsOnDrive, wornAt } from "@/lib/star/home3d/outfits";
 import { useApprovedEdit } from "@/lib/star/sceneEdits/useApproved";
 import type { WalkSceneEdit } from "@/lib/star/sceneEdits/walkEdit";
 import GardenScreen from "./GardenScreen";
@@ -209,7 +209,7 @@ export default function Garden3D({ career, onBack, backLabel = "Home", onShop, o
         const start = (): Promise<GardenController> => newMod
           ? newMod.startGarden(el, cbs, data, { quality: tier, fixedStep, edit: approvedRef.current, isDead: () => dead, levels: levelsOpt, rec })
           // (the Old garden has no casino or pitch: it starts at the gate)
-          : oldMod!.startGarden(el, cbs, { ...data, cars: data.cars.map((c) => c.url), arrive: data.arrive === "shop" ? "shop" : "gate" }, { quality: tier === "low" ? "low" : "high", fixedStep });
+          : oldMod!.startGarden(el, cbs, { ...data, cars: data.cars.map((c) => `/star/shop3d/items/${c.id.startsWith("car-") ? c.id : `car-${c.id}`}.glb`), arrive: data.arrive === "shop" ? "shop" : "gate" }, { quality: tier === "low" ? "low" : "high", fixedStep });
         let c: GardenController;
         try {
           c = await start();
@@ -514,7 +514,7 @@ export function gardenSceneData(career: CareerState, arrive: GardenData["arrive"
     stable: info.stable,
     horse: career.horse ? { name: career.horse.name } : null,
     trophies: info.shelf,
-    cars: carsOf(career).map((c) => ({ id: c.id, paint: c.paint, url: `/star/shop3d/items/${c.id.startsWith("car-") ? c.id : `car-${c.id}`}.glb` })),
+    cars: carsOnDrive(career, 3).map((c) => ({ id: c.id, paint: c.paint, url: c.model, length: c.length })),
     sky: sky ?? homeSkyFor(career, nextFixtureFor(career)),
     mates: numbers,
     arrive,

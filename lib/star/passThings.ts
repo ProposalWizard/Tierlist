@@ -32,7 +32,7 @@ interface PassThing {
 
 /** Star Pass card id → the thing it hands over. */
 export const PASS_THINGS: Record<string, PassThing> = {
-  "pass-used-hatchback": { base: "car-2", name: "Used Hatchback", paint: "#8fb4c4", pic: "hatchback" },
+  "pass-used-hatchback": { base: "car-2", name: "Used Hatchback", paint: "#6c8c9c", pic: "hatchback" },
   "pass-steel-watch": { base: "steel-watch", name: "Steel Watch", own: { category: "item", price: 4_000, fame: 14, look: 2 }, pic: "steel-watch" },
   "pass-red-sports-car": { base: "car-3", name: "Red Sports Car", paint: "#c4161c", pic: "sports-car" },
   "pass-gold-aviators": { base: "aviators", name: "Gold Aviators", own: { category: "item", price: 12_000, fame: 20, look: 4 }, pic: "gold-aviators" },
