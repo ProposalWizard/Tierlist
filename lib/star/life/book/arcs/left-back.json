@@ -1,8 +1,8 @@
 {
  "id": "arc-left-back",
- "title": "Left back for the cup",
+ "title": "Which foot d'you kick with?",
  "owner": "manager",
- "summary": "Injuries leave the gaffer with no left back, and he asks you to play there. Weeks later the left back is fit and the gaffer has a choice, or the kid who got skinned is struggling. Next season he needs a favour again, and after that everybody knows what you are.",
+ "summary": "Both of the gaffer's left backs have got chickenpox. It's one match. You stand on the left and you don't let anybody past. He's asked four of the others already, and one of them drew the spots on. Your mum's got something to say about it, and she's found the number for the radio.",
  "size": "small",
  "about": {
   "who": [
@@ -31,43 +31,43 @@
  "vars": {
   "path": "none",
   "mid": "none",
-  "ended": "none"
+  "gloves": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-utility-man",
-   "title": "The man who'll play anywhere",
-   "text": "You played left back when he asked, and he's never forgotten it."
+   "title": "Big hands",
+   "text": "There's a pair of goalie gloves in your locker now. Nobody's said anything about them."
   },
   {
    "id": "strikers-only",
-   "title": "Strikers only",
-   "text": "You wouldn't play out of position, and he stopped asking."
+   "title": "You've only got to ask",
+   "text": "He goes down the line, asking, and he misses you out. He's ever so polite about it."
   },
   {
    "id": "left-back-for-life",
-   "title": "Left back for life",
-   "text": "You filled in at left back once and stayed there. Seasons on, nobody remembers you were a striker, apart from your mum."
+   "title": "Left back",
+   "text": "There's a sticker of you as a left back. Your mum's written in about it."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "oop-1-ask",
-   "title": "No left backs",
+   "title": "Which foot d'you kick with?",
    "stage": "screen",
    "gameScreen": "tactics",
    "n": 1,
    "event": {
     "id": "arc-oop-1-ask",
-    "title": "No left backs",
+    "title": "Which foot d'you kick with?",
     "category": "manager",
     "place": "compound:office",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
-    "screen": "dial",
+    "screen": "telltale",
     "speaker": "manager",
     "trigger": {
      "when": [
@@ -78,7 +78,7 @@
      ]
     },
     "setup": [
-     "{manager.name} has the team sheet on the desk with a gap in it. Both left backs are injured and the cup game is on Tuesday."
+     "{manager.name}'s got the team up on the board. There's a gap in it. It's at the back, on the left."
     ],
     "talk": {
      "start": "a1",
@@ -86,30 +86,107 @@
       "a1": {
        "who": "manager",
        "say": [
-        "\"I need a left back. You're quick, you can tackle when you're bothered, and you're left-footed enough. Will you play there?\""
+        "\"Which foot d'you kick with?\" he says."
        ],
        "replies": [
         {
-         "id": "humble",
-         "label": "\"Wherever you need me, gaffer.\"",
-         "tone": "humble",
-         "end": "yes-humble"
-        },
-        {
-         "id": "calm",
-         "label": "\"If it's one game, yes.\"",
+         "id": "why",
+         "label": "\"Why?\"",
          "tone": "calm",
-         "end": "yes-once"
+         "goto": "a2"
         },
         {
-         "id": "confident",
-         "label": "\"I'll play there and I'll still score.\"",
+         "id": "both",
+         "label": "\"Both.\"",
          "tone": "confident",
-         "end": "yes-score"
+         "goto": "a2",
+         "set": [
+          "both"
+         ]
+        }
+       ]
+      },
+      "a2": {
+       "who": "manager",
+       "say": [
+        "{if said:both}\"Both. Good.\"{/if}{if !said:both}\"No reason.\"{/if} He's got his back to you. \"What are you like at throw-ins?\""
+       ],
+       "replies": [
+        {
+         "id": "lb",
+         "label": "\"Is this about left back?\"",
+         "tone": "honest",
+         "goto": "a3"
         },
         {
-         "id": "fiery",
-         "label": "\"I'm a striker. Get a kid up from the under-23s.\"",
+         "id": "never",
+         "label": "\"I've never done one.\"",
+         "tone": "calm",
+         "goto": "a3"
+        }
+       ]
+      },
+      "a3": {
+       "who": "manager",
+       "say": [
+        "\"Chickenpox,\" he says. \"Both of my left backs. One of them had the other one's lad round for his tea.\" He turns round. \"Look, it's one match. You stand on the left and you don't let anybody past.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Go on, then. One match.\"",
+         "tone": "humble",
+         "end": "yes"
+        },
+        {
+         "id": "what",
+         "label": "\"What's in it for me?\"",
+         "tone": "confident",
+         "goto": "a4"
+        },
+        {
+         "id": "no",
+         "label": "\"Ask somebody else, gaffer.\"",
+         "tone": "cold",
+         "goto": "a5"
+        }
+       ]
+      },
+      "a4": {
+       "who": "manager",
+       "say": [
+        "\"What's IN it?\" He has a think about it. \"Well, you'd not have to run back. You'd be there already.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Go on, then.\"",
+         "tone": "humble",
+         "end": "yes"
+        },
+        {
+         "id": "no",
+         "label": "\"Nah. Ask somebody else.\"",
+         "tone": "cold",
+         "goto": "a5"
+        }
+       ]
+      },
+      "a5": {
+       "who": "manager",
+       "say": [
+        "\"I've asked four of them,\" he says. \"One of them said he'd got it as well. He'd drawn them on.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"All right. One match.\"",
+         "tone": "kind",
+         "end": "yes"
+        },
+        {
+         "id": "no",
+         "label": "\"I'm not a left back, gaffer.\"",
          "tone": "fiery",
          "end": "no"
         }
@@ -117,77 +194,16 @@
       }
      },
      "ends": {
-      "yes-humble": [
+      "yes": [
        {
-        "text": "You get booked after nine minutes and you keep a clean sheet. He shakes your hand in the dressing room.",
+        "text": "You do an hour of throw-ins. The kit man's being their winger. He gets past you twice.",
         "effects": {
          "boss": 3
         },
         "npc": [
          {
           "slot": "manager",
-          "respect": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "manager",
-          "tag": "played-left-back-for-him",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "yes"
-         }
-        },
-        "playAs": {
-         "pos": "LB",
-         "matches": 1
-        }
-       }
-      ],
-      "yes-once": [
-       {
-        "text": "You play there and you're fine. He doesn't say thank you, but he writes something in his notebook.",
-        "effects": {
-         "boss": 2
-        },
-        "npc": [
-         {
-          "slot": "manager",
-          "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "manager",
-          "tag": "played-left-back-for-him",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "yes"
-         }
-        },
-        "playAs": {
-         "pos": "LB",
-         "matches": 1
-        }
-       }
-      ],
-      "yes-score": [
-       {
-        "text": "You don't score. You do hit the bar from left back, which the lads won't let you forget.",
-        "effects": {
-         "boss": 2,
-         "team": 1
-        },
-        "npc": [
-         {
-          "slot": "manager",
-          "respect": 3
+          "respect": 5
          }
         ],
         "remember": [
@@ -210,7 +226,7 @@
       ],
       "no": [
        {
-        "text": "The kid from the under-23s plays and gets turned inside out. Nobody says it was your fault, out loud.",
+        "text": "\"No,\" he says. \"No, you're not.\" He has to go and fetch one of them himself, spots and all. He drives the whole way back with the windows down.",
         "effects": {
          "boss": -3
         },
@@ -218,7 +234,7 @@
          {
           "slot": "manager",
           "respect": -4,
-          "grudge": 6
+          "grudge": 4
          }
         ],
         "remember": [
@@ -246,11 +262,11 @@
      }
     ]
    },
-   "hint": "The gaffer is short at the back"
+   "hint": "The gaffer's got a gap"
   },
   {
    "id": "oop-1b-choice",
-   "title": "The choice",
+   "title": "Down to one spot",
    "stage": "screen",
    "gameScreen": "tactics",
    "after": {
@@ -262,20 +278,22 @@
    },
    "event": {
     "id": "arc-oop-1b-choice",
-    "title": "The choice",
+    "title": "Down to one spot",
     "category": "manager",
-    "place": "training:corridor",
+    "place": "compound:office",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "dial",
+    "screen": "telltale",
     "speaker": "manager",
     "trigger": {
      "when": [
       "arrive:training"
      ]
     },
-    "setup": [],
+    "setup": [
+     "{if !sameClub}You've gone back for your boots.{/if}"
+    ],
     "talk": {
      "start": {
       "if": "arc.path=='yes'",
@@ -285,49 +303,101 @@
      "nodes": {
       "y1": {
        "who": "manager",
-       "screen": "dial",
        "say": [
-        "\"The left back's fit. But you kept a clean sheet, and you liked it, I could tell. I've got a choice and I'm asking you first, which I never do.\""
+        "\"He's back,\" says the gaffer. \"My left back. He's down to one spot.\" He's looking at the board. \"Only, I didn't mind you there.\""
        ],
        "replies": [
         {
-         "id": "me",
-         "label": "\"Play me there. I liked it.\"",
+         "id": "comp",
+         "label": "\"Is that a compliment?\"",
          "tone": "confident",
-         "end": "keep"
+         "goto": "y2"
         },
         {
-         "id": "him",
-         "label": "\"Play him. It's his shirt.\"",
-         "tone": "humble",
+         "id": "back",
+         "label": "\"Put him back in, gaffer.\"",
+         "tone": "kind",
+         "end": "back"
+        }
+       ]
+      },
+      "y2": {
+       "who": "manager",
+       "say": [
+        "\"No.\" He rubs something out. Then he writes it in again. \"I'm only saying. I didn't mind it.\""
+       ],
+       "replies": [
+        {
+         "id": "back",
+         "label": "\"Nah. Put him back in.\"",
+         "tone": "kind",
          "end": "back"
         },
         {
-         "id": "up",
-         "label": "\"Up front, gaffer. Where I belong.\"",
-         "tone": "calm",
-         "end": "up"
+         "id": "keep",
+         "label": "\"Leave me there, then.\"",
+         "tone": "brave",
+         "end": "keep"
         }
        ]
       },
       "n1": {
        "who": "manager",
-       "screen": "dial",
        "say": [
-        "\"The kid hasn't slept since the cup game. He was nineteen and he got skinned on telly. He thinks it's his fault. It isn't.\""
+        "The door's shut, and there's a chair up against it. \"Who's that?\" he says, from inside. \"Have you had it?\""
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"Had what?\"",
+         "tone": "honest",
+         "goto": "n2"
+        },
+        {
+         "id": "yes",
+         "label": "\"What, chickenpox? When I was six.\"",
+         "tone": "calm",
+         "goto": "n3"
+        }
+       ]
+      },
+      "n2": {
+       "who": "manager",
+       "say": [
+        "\"CHICKENPOX. It's off him! I had the windows down and everything.\" Something falls over in there. \"Have you had it or not?\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Yeah. When I was six.\"",
+         "tone": "honest",
+         "goto": "n3"
+        },
+        {
+         "id": "no",
+         "label": "\"No, gaffer. Never.\"",
+         "tone": "lie",
+         "end": "cold"
+        }
+       ]
+      },
+      "n3": {
+       "who": "manager",
+       "say": [
+        "\"Come in, then. Quick.\" He's in his vest. He's got a bottle of pink stuff and a ruler. \"I can't reach the middle,\" he says."
        ],
        "replies": [
         {
          "id": "talk",
-         "label": "\"I'll talk to him.\"",
-         "tone": "humble",
+         "label": "Do the middle.",
+         "tone": "kind",
          "end": "talk"
         },
         {
-         "id": "cold",
-         "label": "\"Not my fault either, gaffer.\"",
-         "tone": "fiery",
-         "end": "cold"
+         "id": "physio",
+         "label": "\"That's a job for the physio.\"",
+         "tone": "cold",
+         "end": "physio"
         }
        ]
       }
@@ -335,9 +405,33 @@
      "ends": {
       "keep": [
        {
-        "text": "\"Left back it is.\" You play there for a month. The real left back sulks and then gets sold.",
+        "if": "!sameClub",
+        "text": "\"You don't play for me,\" he says. He has another look at the board. \"More's the pity.\"",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 2,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "wanted-to-stay-at-left-back",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "gave-back"
+         }
+        }
+       },
+       {
+        "text": "He leaves you in. The left back sits opposite you at lunch. He doesn't have anything. He just sits there.",
         "effects": {
-         "boss": 2
+         "boss": 2,
+         "team": -2
         },
         "npc": [
          {
@@ -367,18 +461,10 @@
       ],
       "back": [
        {
-        "text": "\"Good lad.\" The left back hears about it, and buys you a coffee for a fortnight.",
+        "text": "There's a coffee at your place at lunch. It's off the left back. He's still got the one spot, so you leave the coffee.",
         "effects": {
-         "boss": 2,
-         "team": 1
+         "team": 2
         },
-        "remember": [
-         {
-          "slot": "manager",
-          "tag": "gave-the-shirt-back",
-          "strength": 2
-         }
-        ],
         "arc": {
          "set": {
           "mid": "gave-back"
@@ -387,28 +473,19 @@
         "cutscene": "cs-kit-room"
        }
       ],
-      "up": [
-       {
-        "text": "\"Fine.\" You score on Saturday from where you belong, which helps.",
-        "arc": {
-         "set": {
-          "mid": "up"
-         }
-        },
-        "cutscene": "cs-drive-past"
-       }
-      ],
       "talk": [
        {
-        "text": "You find the kid on the bike in the gym and tell him you said no first. He looks at you for a long time. \"So it was you,\" he says, and then, \"Thanks for telling me.\"",
+        "text": "It takes half an hour. He tells you about every left back he's ever had. You've got pink all up your sleeve.",
         "effects": {
-         "boss": 2
+         "boss": 2,
+         "energy": -4
         },
         "npc": [
          {
           "slot": "manager",
-          "bond": 2,
-          "respect": 4
+          "bond": 3,
+          "respect": 3,
+          "grudge": -4
          }
         ],
         "arc": {
@@ -420,10 +497,31 @@
       ],
       "cold": [
        {
-        "text": "\"No,\" he says. \"I didn't say it was.\" He sees the kid himself.",
+        "text": "\"Well, go HOME, then!\" So you do. You have two days on the sofa. The physio gets the ruler.",
         "effects": {
-         "boss": -2
+         "energy": 10,
+         "matchFitness": -4,
+         "boss": -1
         },
+        "arc": {
+         "set": {
+          "mid": "cold"
+         }
+        }
+       }
+      ],
+      "physio": [
+       {
+        "text": "\"She's BEEN,\" he says. \"She laughed.\" He shuts the door. You can hear the ruler.",
+        "effects": {
+         "boss": -1
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": -2
+         }
+        ],
         "arc": {
          "set": {
           "mid": "cold"
@@ -442,26 +540,26 @@
      }
     ]
    },
-   "hint": "The gaffer has a team to pick"
+   "hint": "The gaffer's door's shut"
   },
   {
    "id": "oop-2-again",
-   "title": "Short again",
+   "title": "How tall are you?",
    "stage": "screen",
    "gameScreen": "tactics",
    "after": {
-    "beat": "oop-1-ask",
-    "seasons": [
-     1,
-     1
+    "beat": "oop-1b-choice",
+    "weeks": [
+     4,
+     9
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-oop-2-again",
-    "title": "Short again",
+    "title": "How tall are you?",
     "category": "manager",
-    "place": "compound:office",
+    "place": "training:pitch-1",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -470,9 +568,7 @@
     "variants": [
      {
       "if": "!sameClub",
-      "template": "phone-call",
-      "place": "home",
-      "setupSwap": "Your old gaffer rings. He's heard your new club has you on the bench."
+      "setupSwap": "There's a friendly on the far pitch, behind closed doors, and there's no goalie. The gaffer's coming down the line with a pair of gloves. He's been on the phone to your old gaffer."
      }
     ],
     "trigger": {
@@ -481,24 +577,29 @@
      ]
     },
     "setup": [
-     "A season on. {manager.short} is short again, this time in midfield."
+     "There's a friendly on the far pitch, behind closed doors. The goalie's wife's having a baby. The gaffer's coming down the line with a pair of gloves.",
+     "{if arc.path=='yes'}He goes straight past nine of them, and he stops at you. \"How tall are you?\" he says.{/if}",
+     "{if arc.path=='no' && sameClub}He asks the lad on your left how tall he is. He asks the lad on your right.{/if}",
+     "{if arc.path=='no' && !sameClub}He asks the lad on your left how tall he is. He gets to you. \"He said not to bother with you,\" he says.{/if}"
     ],
     "choices": [
      {
       "id": "again",
-      "label": "\"Where do you want me?\"",
+      "label": "\"Give us the gloves.\"",
       "tone": "humble",
       "outcomes": [
        {
-        "if": "sameClub",
-        "text": "{if arc.path=='yes'}\"Same as last time. Wherever it hurts.\" He starts you in midfield and you're the best player on the pitch.{/if}{if arc.path=='no'}He blinks. \"That's a change.\" He starts you in midfield.{/if}",
+        "if": "arc.path=='yes'",
+        "text": "You let in five. Two of them go through your legs. He stands behind the net for all of it, shouting \"BIG HANDS.\"",
         "effects": {
-         "boss": 3
+         "boss": 3,
+         "energy": -6
         },
         "npc": [
          {
           "slot": "manager",
-          "respect": 6
+          "bond": 1,
+          "respect": 4
          }
         ],
         "remember": [
@@ -509,46 +610,48 @@
          }
         ],
         "arc": {
-         "end": "the-utility-man",
          "set": {
-          "ended": "the-utility-man"
-         },
-         "next": "oop-3-radio",
-         "afterWeeks": [
-          40,
-          60
-         ]
+          "gloves": "yes"
+         }
         }
        },
        {
-        "text": "\"I'd have you back tomorrow,\" he says. \"Remember that if it doesn't work out.\"",
+        "text": "You let in five. After the third one he walks round and gives you his own hat. \"It's bright,\" he says. It isn't.",
+        "effects": {
+         "boss": 3,
+         "energy": -6
+        },
         "npc": [
          {
           "slot": "manager",
-          "respect": 4
+          "bond": 2,
+          "respect": 5,
+          "grudge": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "will-play-anywhere",
+          "strength": 3
          }
         ],
         "arc": {
-         "end": "the-utility-man",
          "set": {
-          "ended": "the-utility-man"
-         },
-         "next": "oop-3-radio",
-         "afterWeeks": [
-          40,
-          60
-         ]
+          "gloves": "yes"
+         }
         }
        }
       ]
      },
      {
       "id": "striker",
-      "label": "\"I'm a striker, gaffer.\"",
-      "tone": "fiery",
+      "label": "Look at your boots.",
+      "tone": "cold",
       "outcomes": [
        {
-        "text": "\"I know. You said.\" He picks someone else and doesn't ask you again.",
+        "if": "arc.path=='yes'",
+        "text": "He goes in himself, in his tracksuit. He lets in nine. He tells the canteen it was five.",
         "effects": {
          "boss": -2
         },
@@ -559,15 +662,26 @@
          }
         ],
         "arc": {
-         "end": "strikers-only",
          "set": {
-          "ended": "strikers-only"
-         },
-         "next": "oop-3-radio",
-         "afterWeeks": [
-          40,
-          60
-         ]
+          "gloves": "no"
+         }
+        }
+       },
+       {
+        "text": "The physio goes in. She's quite good.",
+        "effects": {
+         "boss": -1
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": -1
+         }
+        ],
+        "arc": {
+         "set": {
+          "gloves": "no"
+         }
         }
        }
       ]
@@ -581,23 +695,23 @@
      }
     ]
    },
-   "hint": "He might need another favour"
+   "hint": "There's no goalie"
   },
   {
    "id": "oop-3-radio",
-   "title": "On the radio",
+   "title": "Line two",
    "stage": "phone",
    "after": {
     "beat": "oop-2-again",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     3,
+     8
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-oop-3-radio",
-    "title": "On the radio",
+    "title": "Line two",
     "category": "manager",
     "place": "home:sofa",
     "size": "small",
@@ -607,30 +721,30 @@
     "speaker": "manager",
     "trigger": {
      "when": [
-      "home:evening",
-      "after-match"
+      "home:evening"
      ]
     },
     "setup": [
-     "Local radio, the gaffer's weekly phone-in. Somebody rings in and asks {manager.short} who his most important player is. Your mum rings you to say turn it on."
+     "The gaffer's on local radio, taking calls. \"We've got a lady on line two,\" says the man. \"She won't give her name.\"",
+     "\"It's about left back,\" she says. It's your mum."
     ],
     "choices": [
      {
       "id": "listen",
-      "label": "Turn it on.",
+      "label": "Turn it up.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.mid=='kept-lb'",
-        "text": "\"Our left back,\" he says, and then has to explain to the caller that he means you. The caller doesn't believe him.",
+        "text": "\"He's never tackled anybody in his life,\" she says. \"He says sorry to them.\" It goes quiet. \"Yeah, I've heard him,\" says the gaffer.",
         "effects": {
          "boss": 2
         },
         "npc": [
          {
           "slot": "manager",
-          "bond": 2,
-          "respect": 4
+          "bond": 3,
+          "respect": 3
          }
         ],
         "remember": [
@@ -646,23 +760,47 @@
        },
        {
         "if": "arc.path=='yes'",
-        "text": "\"The one who'll play anywhere I ask.\" He doesn't say your name. Your mum rings anyway, and says it for him.",
+        "text": "\"He came home with a CHEST,\" she says. \"It was one match, love,\" says the gaffer. {if arc.gloves=='yes'}\"And then you had him in goal!\"{/if}{if !arc.gloves=='yes'}\"It was a chest,\" says your mum.{/if}",
         "effects": {
-         "boss": 2
+         "fans": 1
         },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 2,
+          "respect": 1
+         }
+        ],
         "arc": {
          "end": "the-utility-man"
         }
        },
        {
-        "text": "He names three other players. Mum says something rude about him to the radio.",
+        "if": "arc.gloves=='yes'",
+        "text": "\"You've had my lad in goal,\" she says. \"He wants to look after them hands.\" \"He's all right, your lad,\" says the gaffer.",
         "effects": {
-         "boss": -2
+         "boss": 1
         },
         "npc": [
          {
           "slot": "manager",
-          "respect": -3
+          "bond": 3,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "the-utility-man"
+        }
+       },
+       {
+        "text": "\"My lad would've gone there,\" she says. \"He'd go anywhere, him. You've only got to ask.\" It goes ever so quiet. \"I'll bear it in mind, love,\" says the gaffer.",
+        "effects": {
+         "boss": -1
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": -2
          }
         ],
         "arc": {
@@ -673,26 +811,39 @@
      },
      {
       "id": "off",
-      "label": "Leave it.",
-      "tone": "calm",
+      "label": "Ring her up. Now.",
+      "tone": "confident",
       "outcomes": [
        {
-        "if": "arc.path=='yes'",
-        "text": "Mum tells you anyway: \"Anywhere he asks, he said. Anywhere.\"",
+        "if": "arc.mid=='kept-lb'",
+        "text": "It's engaged. It's engaged because she's on the radio. \"Somebody's ringing me,\" she tells the gaffer. \"It'll be him. He'll be wanting his tea.\"",
         "effects": {
-         "boss": 3
+         "fans": 1,
+         "team": 1
         },
         "npc": [
          {
           "slot": "manager",
-          "respect": 6
+          "bond": 2,
+          "respect": 1
          }
         ],
-        "remember": [
+        "arc": {
+         "end": "left-back-for-life"
+        }
+       },
+       {
+        "if": "arc.path=='yes' || arc.gloves=='yes'",
+        "text": "It's engaged. It's engaged because she's on the radio. \"Somebody's ringing me,\" she tells the gaffer. \"It'll be him. He'll be wanting his tea.\"",
+        "effects": {
+         "fans": 1,
+         "team": 1
+        },
+        "npc": [
          {
           "slot": "manager",
-          "tag": "will-play-anywhere",
-          "strength": 3
+          "bond": 2,
+          "respect": 1
          }
         ],
         "arc": {
@@ -700,14 +851,15 @@
         }
        },
        {
-        "text": "Mum doesn't ring back. You assume that means something.",
+        "text": "It's engaged. She's on the radio. \"That'll be him now,\" she says. \"D'you want to ask him yourself?\" \"No, you're all right, love,\" says the gaffer.",
         "effects": {
+         "team": 1,
          "boss": -1
         },
         "npc": [
          {
           "slot": "manager",
-          "respect": -3
+          "respect": -2
          }
         ],
         "arc": {
@@ -725,7 +877,7 @@
      }
     ]
    },
-   "hint": "The gaffer is asked about you"
+   "hint": "The gaffer's on the radio"
   }
  ]
 }

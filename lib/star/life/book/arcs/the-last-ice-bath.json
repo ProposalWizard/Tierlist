@@ -1,8 +1,8 @@
 {
  "id": "arc-the-last-ice-bath",
- "title": "The last ice bath",
+ "title": "He's got this van",
  "owner": "lad",
- "summary": "Your last seasons. The old steel ice baths are going, a cryo chamber is coming, and your time is still top of the whiteboard. The youngest lad in the squad wants your record before the baths go in a skip. A season on, minus a hundred and ten.",
+ "summary": "They're getting rid of the old ice baths on Friday. There's a machine coming, and it plays music. The youngest lad wants a go at the record first. He's been practising at home, and his mum's got no ice left. He talks when he's cold. It's about his cousin's wedding.",
  "size": "medium",
  "about": {
   "who": [
@@ -46,24 +46,29 @@
  "ends": [
   {
    "id": "his-record",
-   "title": "He got out first",
-   "text": "The youngest lad beat your ice bath record on the old baths' last day. The board says you got out first."
+   "title": "Cramp",
+   "text": "Nobody can beat it now. It's full of geraniums."
   },
   {
    "id": "still-yours",
-   "title": "Still yours",
-   "text": "Your ice bath record is still top of the board. The baths are in a skip, so it always will be."
+   "title": "Big head",
+   "text": "It's still yours. It's got geraniums in it, and nobody can get in."
+  },
+  {
+   "id": "on-his-own",
+   "title": "Nine minutes",
+   "text": "He did nine minutes, on his own, telling nobody about a van."
   }
  ],
  "promises": {
   "p-last": {
    "id": "p-last",
    "to": "lad",
-   "text": "Get in the ice with the young lad on the old baths' last day",
+   "text": "Get in the ice with {lad.short} on Friday",
    "due": {
     "weeks": [
-     1,
-     6
+     0,
+     2
     ]
    },
    "keptBy": {
@@ -73,9 +78,9 @@
      "first"
     ]
    },
-   "dueText": "The last day of the old baths",
+   "dueText": "Friday",
    "kept": {
-    "text": "You said both of you, on the last day, and you got in.",
+    "text": "You got in. You heard all about the van.",
     "npc": [
      {
       "slot": "lad",
@@ -85,7 +90,7 @@
     ]
    },
    "broken": {
-    "text": "You told the young lad you'd get in the ice with him.",
+    "text": "\"BOTH,\" it says, on the whiteboard. She's left it up.",
     "npc": [
      {
       "slot": "lad",
@@ -105,11 +110,11 @@
  "beats": [
   {
    "id": "ib-1-whiteboard",
-   "title": "The whiteboard",
+   "title": "After Friday",
    "n": 1,
    "event": {
     "id": "arc-ib-1-whiteboard",
-    "title": "The whiteboard",
+    "title": "After Friday",
     "category": "club",
     "place": "compound:physio-room",
     "size": "medium",
@@ -123,9 +128,8 @@
      ]
     },
     "setup": [
-     "The physio room. The two old ice baths, the steel ones with the dents, have DO NOT USE AFTER 31ST written on masking tape. There's a cryo chamber coming that goes to minus a hundred and ten and plays music.",
-     "{if book('ice-bath-record')}Your time is still on the whiteboard above them, top of the list, gone a bit pink where somebody tried to rub it off.{/if}",
-     "{lad.name} is staring at the whiteboard like it's a cup final."
+     "The physio room. There's masking tape on the two old steel baths. DO NOT USE AFTER FRIDAY.",
+     "{if book('ice-bath-record')}Your time's still up on the whiteboard, at the top.{/if}{if !book('ice-bath-record')}There's a list up on the whiteboard. You can't read the name on the top one.{/if}"
     ],
     "talk": {
      "start": "n1",
@@ -133,25 +137,45 @@
       "n1": {
        "who": "physio",
        "say": [
-        "{physio.name}: \"He wants your record before they go. He's been practising in his bath at home. His mum rang me about the hot water.\""
+        "\"They're going,\" says {physio.name}. \"We're getting a machine. It plays music.\" She's looking past you. \"He's been stood there since eight.\""
+       ],
+       "replies": [
+        {
+         "id": "who",
+         "label": "\"Who has?\"",
+         "tone": "calm",
+         "goto": "n2"
+        },
+        {
+         "id": "music",
+         "label": "\"What sort of music?\"",
+         "tone": "honest",
+         "goto": "n2"
+        }
+       ]
+      },
+      "n2": {
+       "who": "lad",
+       "say": [
+        "It's {lad.name}, with a towel. \"Can I have a go at the record? Before they go? Only, I've been practising. In our bath, yeah. My mum says we've got no ice left. We had to chuck some peas.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Last day, I'll get in with him. Both of us.\"",
+         "label": "\"I'll get in with you.\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-last"
         },
         {
          "id": "his",
-         "label": "\"Let him have a go. I'm done with the ice.\"",
+         "label": "\"Go on. You have a go.\"",
          "tone": "calm",
          "end": "his"
         },
         {
-         "id": "no",
-         "label": "\"That record's going nowhere.\"",
+         "id": "mine",
+         "label": "\"Nah. You'll not get near it.\"",
          "tone": "confident",
          "end": "mine"
         }
@@ -161,7 +185,7 @@
      "ends": {
       "yes": [
        {
-        "text": "{physio.short} writes LAST DAY: BOTH on the whiteboard under your name. {lad.short} looks like he might be sick, happily.",
+        "text": "{physio.short} puts it up on the whiteboard. FRIDAY. BOTH. The lad's gone a funny colour already.",
         "npc": [
          {
           "slot": "lad",
@@ -181,7 +205,7 @@
       ],
       "his": [
        {
-        "text": "\"Coward,\" says {physio.short}, fondly, and writes the lad's name on the board in a different colour.",
+        "text": "\"Coward,\" says {physio.short}. She's not looking at the lad.",
         "npc": [
          {
           "slot": "lad",
@@ -201,18 +225,11 @@
       ],
       "mine": [
        {
-        "text": "{lad.short} grins. \"Good. Wouldn't want it if you gave it me.\" {physio.short}'s eyes roll so hard the chair moves.",
+        "text": "\"Good,\" says the lad. \"No, yeah, good. I wouldn't want it if you gave it me. I would. But I wouldn't.\"",
         "npc": [
          {
           "slot": "lad",
           "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "lad",
-          "tag": "wouldnt-give-me-the-record",
-          "strength": 2
          }
         ],
         "arc": {
@@ -238,29 +255,28 @@
      }
     ]
    },
-   "hint": "The old ice baths are going",
+   "hint": "There's tape on the ice baths",
    "cutscene": "cs-physio-room"
   },
   {
    "id": "ib-2-last-day",
-   "title": "The last day",
+   "title": "Friday",
    "after": {
     "beat": "ib-1-whiteboard",
     "weeks": [
-     1,
-     5
+     0,
+     1
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-ib-2-last-day",
-    "title": "The last day",
+    "title": "Friday",
     "category": "club",
     "place": "compound:physio-room",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
     "speaker": "lad",
     "trigger": {
      "when": [
@@ -268,57 +284,132 @@
      ]
     },
     "setup": [
-     "The last day of the old ice baths. Somebody's put bunting up. The squad is in the doorway with their phones out. {physio.short} has a stopwatch on a string and a face like a referee.",
-     "{if arc.plan=='both'}Two baths, two of you. {lad.short} is already blue at the lips and you haven't got in yet.{/if}"
+     "Friday. Somebody's put bunting up. It says HAPPY 60TH. They're all in the doorway with their phones out. {lad.name}'s in his pants, and he's looking at the ice."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "stay",
-      "label": "Get in and stay in. Every second.",
-      "tone": "brave",
-      "outcomes": [
+      "slot": "physio",
+      "pick": "physio"
+     },
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "setupSwap": "Friday. You've come back for it. Somebody's put bunting up. It says HAPPY 60TH. They're all in the doorway with their phones out. {lad.name}'s in his pants, and he's looking at the ice."
+     }
+    ],
+    "talk": {
+     "start": "m0",
+     "nodes": {
+      "m0": {
+       "who": "physio",
+       "say": [
+        "\"Two baths,\" says {physio.short}. She's got the stopwatch on. She's looking at you."
+       ],
+       "replies": [
+        {
+         "id": "in",
+         "label": "Get in the other one.",
+         "tone": "kind",
+         "goto": "m1"
+        },
+        {
+         "id": "skip",
+         "label": "\"I've got a bit of a knock.\"",
+         "tone": "cold",
+         "end": "skip"
+        }
+       ]
+      },
+      "m1": {
+       "who": "lad",
+       "say": [
+        "\"One minute,\" says {physio.short}. \"Oh, it's all right, this,\" says the lad. \"Is it meant to go in your teeth? It's gone in my teeth.\""
+       ],
+       "replies": [
+        {
+         "id": "talk",
+         "label": "\"Tell us about something.\"",
+         "tone": "kind",
+         "goto": "m2"
+        },
+        {
+         "id": "shut",
+         "label": "\"Stop talking.\"",
+         "tone": "cold",
+         "goto": "m2",
+         "set": [
+          "shut"
+         ]
+        }
+       ]
+      },
+      "m2": {
+       "who": "lad",
+       "say": [
+        "{if said:shut}\"I can't. It's how I do it.\" {/if}\"Right, so my cousin's getting married, yeah, and the lad's nice, he does carpets, but he's got this van.\" {physio.short} says that's six minutes. \"And they've put the CAKE in the van.\""
+       ],
+       "replies": [
+        {
+         "id": "van",
+         "label": "\"What's wrong with the van?\"",
+         "tone": "honest",
+         "goto": "m3"
+        },
+        {
+         "id": "cake",
+         "label": "\"Is it a big cake?\"",
+         "tone": "calm",
+         "goto": "m3"
+        }
+       ]
+      },
+      "m3": {
+       "who": "lad",
+       "say": [
+        "\"So that's what I'm SAYING.\" {physio.short}'s holding the stopwatch up. \"One more minute,\" she says, \"and he's got it.\" He's stopped talking. He's looking over at you."
+       ],
+       "replies": [
+        {
+         "id": "stay",
+         "label": "Stay in.",
+         "tone": "brave",
+         "end": "stay"
+        },
+        {
+         "id": "first",
+         "label": "Get out.",
+         "tone": "kind",
+         "end": "first"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "stay": [
        {
-        "if": "arc.plan=='both'",
-        "text": "Ten minutes. Eleven. At twelve, {lad.short} looks across at you, and you both know he's going to beat it, and he does, by four seconds, and the doorway goes mad.",
+        "text": "He gets out. He's got it, for about four seconds. Then you go past him, and you stay in there another whole minute. Nobody claps. Somebody's holding the lad's towel out, and he can't get hold of it.",
         "effects": {
-         "team": 6,
-         "energy": -8
+         "energy": -10,
+         "team": -1,
+         "matchFitness": 2
         },
         "npc": [
          {
           "slot": "lad",
-          "bond": 10,
+          "bond": -2,
           "respect": 6
          },
          {
           "slot": "physio",
-          "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "lad",
-          "tag": "sat-in-the-ice-with-me",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "set": {
-          "rec": "his"
-         }
-        },
-        "cutscene": "cs-physio-room"
-       },
-       {
-        "text": "You get in and stay in. Twelve minutes, then thirteen. Your record goes up by a minute. {lad.short} claps with blue hands.",
-        "effects": {
-         "team": 3,
-         "energy": -8
-        },
-        "npc": [
-         {
-          "slot": "lad",
-          "respect": 6
+          "respect": 2
          }
         ],
         "remember": [
@@ -335,30 +426,30 @@
         },
         "cutscene": "cs-physio-room"
        }
-      ]
-     },
-     {
-      "id": "first",
-      "label": "Get out first, on purpose, at eleven minutes.",
-      "tone": "kind",
-      "outcomes": [
+      ],
+      "first": [
        {
-        "text": "You climb out at eleven minutes and make a big show of being frozen. He stays in. He beats it. He knows what you did. He doesn't say so, which is how you know he knows.",
+        "text": "\"Cramp,\" you say. He does it by four seconds. He can't hold the pen, so {physio.short} puts his name up for him. \"Cramp,\" she says to you, when they've all gone.",
         "effects": {
-         "team": 5,
-         "energy": -6
+         "energy": -8,
+         "team": 4
         },
         "npc": [
          {
           "slot": "lad",
-          "bond": 10,
-          "respect": 4
+          "bond": 8,
+          "respect": 2
+         },
+         {
+          "slot": "physio",
+          "bond": 4,
+          "respect": 2
          }
         ],
         "remember": [
          {
           "slot": "lad",
-          "tag": "let-me-have-the-record",
+          "tag": "sat-in-the-ice-with-me",
           "strength": 3
          }
         ],
@@ -369,18 +460,14 @@
         },
         "cutscene": "cs-dressing-room"
        }
-      ]
-     },
-     {
-      "id": "skip",
-      "label": "Skip it. You've got a knock.",
-      "tone": "cold",
-      "outcomes": [
+      ],
+      "skip": [
        {
         "if": "arc.plan=='both'",
-        "text": "You watch from the doorway with the others. He doesn't beat it. {physio.short} wipes the board clean that night with the record still on it.",
+        "text": "He gets in on his own. He does nine minutes. He's telling somebody about a van, but they've all got their phones out. {physio.short} wipes the board.",
         "effects": {
-         "team": -3
+         "energy": 4,
+         "team": -2
         },
         "npc": [
          {
@@ -389,19 +476,13 @@
          },
          {
           "slot": "physio",
-          "bond": -4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "lad",
-          "tag": "said-hed-get-in-with-me",
-          "strength": 3
+          "bond": -3,
+          "respect": -2
          }
         ],
         "arc": {
          "set": {
-          "rec": "mine"
+          "rec": "none"
          }
         },
         "promiseBroken": [
@@ -410,9 +491,9 @@
         "cutscene": "cs-quiet-moment"
        },
        {
-        "text": "You watch from the doorway. He gets out at nine minutes and is sick in a bucket. The squad cheers anyway.",
+        "text": "He gets in on his own. He does nine minutes. He's telling somebody about a van, but they've all got their phones out.",
         "effects": {
-         "team": 1
+         "energy": 4
         },
         "npc": [
          {
@@ -422,43 +503,31 @@
         ],
         "arc": {
          "set": {
-          "rec": "mine"
+          "rec": "none"
          }
         },
         "cutscene": "cs-quiet-moment"
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "physio",
-      "pick": "physio"
-     },
-     {
-      "slot": "lad",
-      "pick": "squad",
-      "order": "youngest"
-     }
-    ]
+    }
    },
-   "hint": "The last day of the old ice baths"
+   "hint": "It's Friday"
   },
   {
    "id": "ib-3-cryo",
-   "title": "Minus a hundred and ten",
+   "title": "The machine",
    "after": {
     "beat": "ib-2-last-day",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     4,
+     9
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-ib-3-cryo",
-    "title": "Minus a hundred and ten",
+    "title": "The machine",
     "category": "club",
     "place": "compound:physio-room",
     "size": "medium",
@@ -472,30 +541,30 @@
      ]
     },
     "setup": [
-     "A season on. The cryo chamber is a white box that hisses. It plays whatever music you ask for, three minutes at a time. There's a screen on the side with a leaderboard.",
-     "{physio.short} has done something to the leaderboard. At the top, above the new times, it says: THE OLD BATHS."
+     "The machine's come. It's a white box, and it hisses, and it does the counting for you.",
+     "{physio.name}'s stood next to it. \"One minute,\" she's saying. The old baths are outside reception. They've put geraniums in them."
     ],
     "choices": [
      {
       "id": "look",
-      "label": "Read the top line.",
+      "label": "Go and look at the baths.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.rec=='his'",
-        "text": "THE OLD BATHS: {lad.short}, and under it, smaller, your name and \"he got out first\". {lad.short} told {physio.short} to put that. Nobody else knows what it means.",
+        "text": "Somebody's scratched it on the side, under the geraniums. It's {lad.short}, and the time. Then it's you. CRAMP, it says.",
         "effects": {
-         "team": 4,
-         "reputation": 3
+         "team": 3,
+         "reputation": 1
         },
         "npc": [
          {
           "slot": "lad",
-          "bond": 6
+          "bond": 4
          },
          {
           "slot": "physio",
-          "bond": 6
+          "bond": 4
          }
         ],
         "remember": [
@@ -516,22 +585,20 @@
            2
           ],
           "who": "lad",
-          "line": "\"Someone asked me about the ice bath record today. Told them the truth. {lad.signoff}\""
+          "line": "\"They're having a baby. They've still got the van. {lad.signoff}\""
          }
         }
        },
        {
-        "text": "THE OLD BATHS: your name, and the time, which nobody will ever beat now because the baths are in a skip. {lad.short} says that's cheating.",
+        "if": "arc.rec=='mine'",
+        "text": "Somebody's scratched it on the side, under the geraniums. It's you, and the time. He's put BIG HEAD after it.",
         "effects": {
-         "team": 2
+         "team": 1
         },
         "npc": [
          {
-          "slot": "physio",
-          "bond": 4
-         },
-         {
           "slot": "lad",
+          "bond": 2,
           "respect": 2
          }
         ],
@@ -542,24 +609,44 @@
          "tag": "last-ice-bath",
          "strength": 2
         }
+       },
+       {
+        "text": "Somebody's scratched it on the side, under the geraniums. Nine minutes. ON MY OWN, it says.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "on-his-own"
+        }
        }
       ]
      },
      {
       "id": "music",
-      "label": "Get in the chamber and ask for your old warm-up song.",
+      "label": "Get in the machine.",
       "tone": "confident",
       "outcomes": [
        {
-        "if": "arc.rec=='his'",
-        "text": "Three minutes at minus a hundred and ten, with your song on. It's nothing like the ice. {lad.short} is waiting outside with your towel, the way you used to wait for the old pros.",
+        "if": "arc.rec=='his' && !lad.age>=1",
+        "text": "It's three minutes, and it plays you somebody else's song. There's a text when you come out, off {lad.short}. \"so theyd both got in the van\"",
         "effects": {
-         "team": 3
+         "team": 1,
+         "energy": 4
         },
         "npc": [
          {
           "slot": "lad",
           "bond": 6
+         },
+         {
+          "slot": "physio",
+          "bond": 1
          }
         ],
         "remember": [
@@ -578,26 +665,75 @@
         }
        },
        {
-        "text": "Three minutes with your song on. It's not the same. Nothing with a playlist is. Your time on the old board stays where it is.",
+        "if": "arc.rec=='his'",
+        "text": "It's three minutes, and it plays you somebody else's song. When you come out {lad.short}'s stood there with your towel. \"So they'd both got in the van,\" he says.",
         "effects": {
-         "team": 1,
-         "energy": -4
+         "team": 2,
+         "energy": 4
         },
         "npc": [
          {
+          "slot": "lad",
+          "bond": 6
+         },
+         {
           "slot": "physio",
-          "bond": 2
+          "bond": 1
          }
         ],
         "remember": [
          {
-          "slot": "physio",
-          "tag": "missed-the-old-baths-with-me",
+          "slot": "lad",
+          "tag": "held-my-towel",
           "strength": 2
          }
         ],
         "arc": {
+         "end": "his-record"
+        },
+        "book": {
+         "tag": "last-ice-bath",
+         "strength": 2
+        }
+       },
+       {
+        "if": "arc.rec=='mine'",
+        "text": "It's three minutes, and it plays you somebody else's song. When you come out {lad.short}'s stood there. He's not got a towel. \"It was the brakes,\" he says.",
+        "effects": {
+         "energy": 4
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
+        "arc": {
          "end": "still-yours"
+        },
+        "book": {
+         "tag": "last-ice-bath",
+         "strength": 2
+        }
+       },
+       {
+        "text": "It's three minutes, and it plays you somebody else's song. When you come out there's nobody there. You never did find out about the van.",
+        "effects": {
+         "energy": 4
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "respect": -1
+         },
+         {
+          "slot": "lad",
+          "bond": -1
+         }
+        ],
+        "arc": {
+         "end": "on-his-own"
         }
        }
       ]
@@ -614,12 +750,15 @@
       "pick": "squad",
       "order": "youngest"
      }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "setupSwap": "You're only back for your boots. The machine's come. It's a white box, and it hisses, and it does the counting for you."
+     }
     ]
    },
-   "hint": "A season on, the new cryo chamber",
-   "look": {
-    "chip": "A season on"
-   }
+   "hint": "The machine's come"
   }
  ]
 }

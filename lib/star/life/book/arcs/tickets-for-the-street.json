@@ -529,7 +529,7 @@
        },
        {
         "if": "arc.path=='street'",
-        "text": "Your mum's shouting something. You can't hear her for the drum. She shouts it again. \"HAVE YOU EATEN?\" You can hear the gaffer from there as well.",
+        "text": "Your mum's shouting something. You can't hear her for the drum. She shouts it again. \"I THINK I'VE LEFT THE IRON ON!\" You can hear the gaffer from there as well.",
         "effects": {
          "fans": 3,
          "boss": -2
@@ -549,7 +549,7 @@
         }
        },
        {
-        "text": "\"Have you eaten?\" says your mum. He plays you something. Nobody knows what it is. You can hear the gaffer from there.",
+        "text": "\"I think I've left the iron on,\" says your mum. He plays you something. Nobody knows what it is. You can hear the gaffer from there.",
         "effects": {
          "fans": 2,
          "boss": -2
