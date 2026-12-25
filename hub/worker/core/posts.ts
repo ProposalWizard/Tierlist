@@ -15,7 +15,7 @@ import { action, HUB, newId, oops, query, z, zClock, zDay, zId, zMaybe, zMoment,
 import { findVideo, label, pushStage, setStage, zKind } from "./videos";
 import { markOf, printOf } from "./print";
 import { allCards } from "./cards";
-import { elsewhere, postViews, SHOWN, there } from "./views";
+import { askedAbout, elsewhere, goingThere, maybeThere, MOST, postViews, SHOWN, there } from "./views";
 import { typedNumbers } from "./readings";
 import { firstWords, onlyDifferent, ownWords, saveOwn, wordsFor, zOptions } from "./words";
 
@@ -91,7 +91,7 @@ export const hold = (c: Ctx, t: T.Target) => { if (t.step) c.job("post.hold", t.
 export function clearAway(c: Ctx, t: T.Target, keepLive = false) { c.dropJob("post.hold", t.id); if (t.step) c.job("post.tidy", t.id, c.now, keepLive ? { keepLive } : null); }
 /** This video is on that account now, without a post of ours that is still on its way there. That post stops (worker/engine/post.ts) and says so, while there is still time to do something about it. */
 export function wentWithout(c: Ctx, videoId: string | null | undefined, accountId: string) {
-  if (videoId) for (const t of c.t.targets.where("accountId=? AND state IN ('waiting','preparing','ready') AND postId IN (SELECT id FROM posts WHERE videoId=? AND repeatOk=0 AND state IN ('approved','sending'))", accountId, videoId)) c.job("post.step", t.id);
+  if (videoId) for (const t of c.t.targets.where("accountId=? AND state IN ('waiting','preparing','ready') AND postId IN (SELECT id FROM posts WHERE videoId=? AND state IN ('approved','sending'))", accountId, videoId)) c.job("post.step", t.id);
 }
 /** The jobs that take something back from one account. Their key starts with the account's place in the post. */
 const BACK = "kind IN ('post.hold','post.tidy') AND substr(key,1,instr(key||'/','/')-1) IN (SELECT id FROM targets WHERE accountId=?)";
@@ -112,7 +112,8 @@ export function wakeTargets(c: Ctx, accountId: string) {
   for (const t of c.t.targets.where("accountId=? AND state IN ('waiting','preparing','ready','sending','checking') AND (step IS NOT NULL OR error IS NOT NULL) AND postId IN (SELECT id FROM posts WHERE state IN ('approved','sending'))", accountId)) c.job("post.step", t.id);
 }
 export function sendBack(c: Ctx, p: T.Post, what: string, who?: T.EventBy) {
-  c.db.run("UPDATE posts SET state='draft', approvedBy=NULL, approvedAt=NULL, approvedHow=NULL, approvedPrint=NULL WHERE id=?", p.id);
+  c.touch("posts", "videos");
+  c.db.run("UPDATE posts SET state='draft', approvedBy=NULL, approvedAt=NULL, approvedHow=NULL, approvedPrint=NULL, again=NULL WHERE id=?", p.id);
   // One that may be live already keeps being looked at, or nobody would ever hear how it ended.
   for (const t of targetsOf(c, p.id)) if (t.state !== "done" && t.state !== "cancelled" && !busyNow(t)) { c.dropJob("post.step", t.id); hold(c, t); if (t.state !== "failed") c.db.run("UPDATE targets SET error=NULL WHERE id=?", t.id); }
   if (p.at != null) c.job("post.missed", p.id, p.at + 60_000); followVersion(c, p.videoId);
@@ -174,6 +175,8 @@ export function usualAccounts(c: Ctx, v: T.Video): T.Account[] {
 /* ------------------------------------------------------------ used by the clock that sends */
 export function settle(c: Ctx, postId: string) {
   const p = post(c, postId), ts = targetsOf(c, postId).filter((t) => t.state !== "cancelled"), has = (...s: T.Target["state"][]) => ts.some((t) => s.includes(t.state));
+  // One account of it has just changed, also when the post itself stays what it is.
+  c.touch("posts", "videos");
   // The yes was taken back a second after it went out everywhere: then it is simply out.
   if (p.state === "draft") { if (ts.length && ts.every((t) => t.state === "done")) { c.t.posts.patch(p.id, { state: "done", changedAt: c.now, doneAt: c.now }); c.dropJob("post.missed", p.id); pushStage(c, c.t.videos.get(p.videoId)!, "posted"); } return; }
   if (p.state === "cancelled") { if (has("done")) c.t.posts.patch(p.id, { state: "done", changedAt: c.now, doneAt: c.now }); return; }
@@ -181,7 +184,6 @@ export function settle(c: Ctx, postId: string) {
   const v = c.t.videos.get(p.videoId)!;
   if (state !== p.state) c.t.posts.patch(p.id, { state, changedAt: c.now, ...(state === "done" ? { doneAt: c.now } : {}) });
   if (has("done")) pushStage(c, v, "posted"); if (state === "cancelled") unplan(c, v.id);
-  c.touch("posts", "videos");
 }
 export function targetDone(c: Ctx, t: T.Target, o: { externalId: string | null; link: string | null; at: number; source: "hub" | "hand"; note?: string }): T.Published {
   const p = post(c, t.postId), v = c.t.videos.get(p.videoId)!, ver = c.t.versions.get(p.versionId), a = c.t.accounts.get(t.accountId)!;
@@ -238,13 +240,13 @@ function prepare(c: Ctx, a: z.output<typeof zPrepare>): T.Post {
   if (a.cover !== undefined && a.cover !== v.coverId) throw oops("clash", "The cover changed while you were looking at it. Look at it again, then press the button.");
   // Nobody said when: the plan's own time, unless that has gone by.
   const asked = notPast(c, whenOf(c, a)), plan = v.planDate && v.planTime ? c.moment(v.planDate, v.planTime) : null, at = asked !== undefined ? asked : plan != null && plan > c.now ? plan : null;
-  const p = c.t.posts.insert({ id: newId("s"), videoId: v.id, versionId: ver.id, kind: v.kind, state: "draft", at, note: a.note ?? null, repeatOk: a.repeatOk ?? false, pinned: ver.id !== usual, approvedBy: null, approvedAt: null, approvedHow: null, approvedPrint: null, by: c.who.personId, via: c.who.via, label: c.who.label, madeAt: c.now, changedAt: c.now, doneAt: null });
+  const p = c.t.posts.insert({ id: newId("s"), videoId: v.id, versionId: ver.id, kind: v.kind, state: "draft", at, note: a.note ?? null, repeatOk: a.repeatOk ?? false, again: null, pinned: ver.id !== usual, approvedBy: null, approvedAt: null, approvedHow: null, approvedPrint: null, by: c.who.personId, via: c.who.via, label: c.who.label, madeAt: c.now, changedAt: c.now, doneAt: null });
   for (const x of a.accounts ?? usualAccounts(c, v).map((q) => ({ accountId: q.id }))) addTarget(c, p, v, x);
   if (at != null) c.job("post.missed", p.id, at + 60_000); c.touch("posts", "videos"); return p;
 }
 const freshStart = (c: Ctx, t: T.Target) => { c.t.targets.patch(t.id, { state: t.step ? "preparing" : "waiting", tries: 0, changedAt: c.now }); c.db.run("UPDATE targets SET error=NULL WHERE id=?", t.id); };
 /** Since these failed, the video may have gone there through another post. Then trying again would put it there twice. */
-function notTwice(c: Ctx, p: T.Post, ts: T.Target[]) { const e = p.repeatOk ? null : elsewhere(c, p); if (e) for (const t of ts) { const why = there(c, p, t, c.t.accounts.get(t.accountId)!.name, e); if (why) throw oops("no", `${why} Leave it out here, or make a new post if you want it there twice.`); } }
+function notTwice(c: Ctx, p: T.Post, ts: T.Target[]) { const e = elsewhere(c, p); for (const t of ts) { const why = there(c, p, t, c.t.accounts.get(t.accountId)!.name, e); if (why) throw oops("no", `${why} Leave it out here, or make a new post if you want it there twice.`); } }
 /** Failed accounts go again at another time. If others in the post are out already, these move to a post of their own, so what happened stays true. */
 function goAgain(c: Ctx, p: T.Post, ts: T.Target[], at: number): T.Post {
   const out = targetsOf(c, p.id).some((x) => x.state !== "cancelled" && x.state !== "failed" && !ts.some((t) => t.id === x.id)); let q = p;
@@ -252,8 +254,23 @@ function goAgain(c: Ctx, p: T.Post, ts: T.Target[], at: number): T.Post {
   else {
     q = c.t.posts.insert({ ...p, id: newId("s"), state: "draft", at, approvedBy: null, approvedAt: null, approvedHow: null, approvedPrint: null, by: c.who.personId, via: c.who.via, label: c.who.label, madeAt: c.now, changedAt: c.now, doneAt: null });
     keepYes(c, p.id, () => { for (const t of ts) c.db.run("UPDATE targets SET postId=? WHERE id=?", q.id, t.id); }); settle(c, p.id);
+    // Where somebody was asked about the old post, they were asked about this part of it.
+    for (const o of c.t.posts.where("videoId=? AND again LIKE ?", p.videoId, `%"${p.id}"%`)) c.t.posts.patch(o.id, { again: Object.fromEntries(Object.entries(o.again!).map(([a, w]) => [a, w.posts.includes(p.id) ? { ...w, posts: [q.id, ...w.posts].slice(0, MOST) } : w])) });
   }
   for (const t of ts) freshStart(c, t); return post(c, q.id);
+}
+/**
+ * Somebody says "post it again". That is about the accounts where the screen just told them: what is there by now, and the other posts that are on their way
+ * there. Those were there first, so they don't stop over this one either. It is not about what turns up later, or about an account that is added later.
+ */
+function saidAgain(c: Ctx, p: T.Post): T.Post {
+  const e = elsewhere(c, p), again: NonNullable<T.Post["again"]> = {};
+  for (const { accountId: a } of targetsOf(c, p.id).filter((t) => t.state !== "cancelled" && t.state !== "done")) {
+    const others = e.others.filter((x) => x.accountId === a), next = others.filter(goingThere), posts = [...new Set([...next, ...others.filter(maybeThere)].map((x) => x.postId))].slice(0, MOST);
+    if (posts.length || e.out.some((x) => x.accountId === a)) again[a] = { at: c.now, posts };
+    for (const { postId } of next) { const o = post(c, postId), had = askedAbout(c, o); c.t.posts.patch(o.id, { again: { ...had, [a]: { at: had[a]?.at ?? 0, posts: [p.id, ...(had[a]?.posts ?? [])].slice(0, MOST) } } }); }
+  }
+  return c.t.posts.patch(p.id, { repeatOk: true, again });
 }
 /** Checks everything, then records the yes. */
 function approve(c: Ctx, p: T.Post, a: { seen?: string; repeatOk?: boolean; said?: string; from?: string; version?: number; at?: number | null; day?: string; time?: string; now?: true }): T.Post {
@@ -268,9 +285,8 @@ function approve(c: Ctx, p: T.Post, a: { seen?: string; repeatOk?: boolean; said
   const at = notPast(c, whenOf(c, a)), bad = p.state === "failed" || p.state === "part";
   if (bad) { const ts = targetsOf(c, p.id).filter((t) => t.state === "failed"); if (at == null && c.now > (p.at ?? c.now) + TOO_LATE) throw oops("bad", "The time has gone by. Pick a new one."); if (!a.repeatOk) notTwice(c, p, ts); if (ts.length) p = goAgain(c, p, ts, at ?? p.at ?? c.now); }
   else if (at != null) p = c.t.posts.patch(p.id, { at });
-  if (a.repeatOk && !p.repeatOk) p = c.t.posts.patch(p.id, { repeatOk: true });
-  // "Post it again" is said about both posts, so the other one never stops over it later.
-  if (p.repeatOk) for (const o of c.t.posts.where("videoId=? AND id<>? AND state IN ('approved','sending') AND repeatOk=0", p.videoId, p.id)) keepYes(c, o.id, () => c.t.posts.patch(o.id, { repeatOk: true }));
+  // Whoever made the draft may have said it. Then the screen told the one who says yes that it is a second time.
+  if (a.repeatOk || (p.repeatOk && p.state === "draft")) p = saidAgain(c, p);
   const wrong = stops(allProblems(c, p.id)); if (wrong.length) throw oops("bad", wrong[0]!.text + (wrong.length > 1 ? ` (and ${wrong.length - 1} more to fix)` : ""));
   return sayYes(c, p, howNow(c, a.said), by);
 }
@@ -294,6 +310,8 @@ export const postRules = {
     const p = post(c, a.id); notSent(c, p); const v = c.t.videos.get(p.videoId)!, ts = targetsOf(c, p.id), on = (id: string) => ts.some((t) => t.accountId === id && t.state !== "cancelled");
     if (p.state !== "draft" && p.state !== "approved" && a.accountIds.some((id) => !on(id))) throw oops("no", "This has already had its turn. Make a new post for the other accounts.");
     for (const t of ts) if (t.state !== "done" && !a.accountIds.includes(t.accountId)) { c.dropJob("post.step", t.id); if (t.step) { c.t.targets.patch(t.id, { state: "cancelled", changedAt: c.now }); clearAway(c, t); } else c.t.targets.remove(t.id); }
+    // "Post it again" was not about an account that only comes now. In a post from before that was written down, it is written down first.
+    if (p.repeatOk && !p.again && p.state !== "draft") c.t.posts.patch(p.id, { again: askedAbout(c, p) });
     for (const id of a.accountIds) if (!on(id)) addTarget(c, p, v, { accountId: id, words: a.words?.[id] });
     changed(c, p.id, "the accounts changed"); return view(c, p.id);
   }),
