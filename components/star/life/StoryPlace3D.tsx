@@ -27,11 +27,13 @@ export interface StoryPlace3DProps {
   bare?: boolean;
   /** Inside a story screen (LivePlace3D): fills its box instead of the whole screen, no chrome, no caption. */
   embedded?: boolean;
+  /** It is on the screen. */
+  onReady?: () => void;
   /** Hold the talk camera on him or on you (the story's own words are shown by the story screen). */
   hold?: { with: string; who: "him" | "you" } | null;
 }
 
-export default function StoryPlace3D({ opts, talk, moment, onUse, onTalkEnd, onClose, bare, embedded, hold }: StoryPlace3DProps) {
+export default function StoryPlace3D({ opts, talk, moment, onUse, onTalkEnd, onClose, bare, embedded, hold, onReady }: StoryPlace3DProps) {
   const host = useRef<HTMLDivElement>(null);
   const ctrl = useRef<StoryPlaceController | null>(null);
   const [card, setCard] = useState<InteractCard | null>(null);
@@ -42,6 +44,7 @@ export default function StoryPlace3D({ opts, talk, moment, onUse, onTalkEnd, onC
   holdRef.current = hold;
   // the story's speaker changed: the camera cuts to him or to you
   useEffect(() => { if (ready && hold) ctrl.current?.talk(hold.with, [{ who: hold.who, text: "" }]); }, [ready, hold?.with, hold?.who]); // eslint-disable-line react-hooks/exhaustive-deps
+  const readyCb = useRef(onReady); readyCb.current = onReady;
   const talkRef = useRef(talk);
   talkRef.current = talk;
   const endRef = useRef(onTalkEnd);
@@ -65,7 +68,7 @@ export default function StoryPlace3D({ opts, talk, moment, onUse, onTalkEnd, onC
       ctrl.current = c;
       const w = window as unknown as { __storyPlace?: unknown; __storyPlaceSeek?: unknown };
       w.__storyPlace = c; w.__storyPlaceSeek = c.seek;
-      setReady(true);
+      setReady(true); readyCb.current?.();
       const t = talkRef.current;
       if (t && !moment) c.talk(t.with, t.lines);
       else if (holdRef.current) c.talk(holdRef.current.with, [{ who: holdRef.current.who, text: "" }]);

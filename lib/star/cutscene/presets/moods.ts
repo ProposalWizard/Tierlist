@@ -116,6 +116,46 @@ export const MOODS: Record<MoodId, MoodPreset> = {
     light: { exposure: 1.0, tint: [1.04, 0.98, 1.0] },
     lamps: { intensity: 2.2, color: "#ffe2b8" },
   },
+  // ── the story mode's places outside (25 Dec 2026). The places draw their own rain. ──
+  "rain-day": {
+    id: "rain-day", name: "Rain, by day",
+    patch: {
+      sky: { top: "#6f7f88", mid: "#93a09f", horizon: "#bcc6c0", ground: "#4c5248", sun: "#ffffff", sunSize: 0, sunGlow: 0.1, clouds: 1, cloud: "#7d8a90", stars: 0 },
+      sunDir: [0.42, 0.78, 0.46],
+      sun: { color: "#e3ece8", intensity: 1.15 },
+      hemi: { sky: "#cfdad8", ground: "#4b5344", intensity: 1.35 },
+      fog: { color: "#b3beb9", near: 18, far: 130 },
+      post: { tint: [0.97, 1.01, 1.0], sat: 0.88, edgeColor: "#2c3a36" },
+    },
+    light: { exposure: 0.95, tint: [0.97, 1.01, 1] },
+    lamps: { intensity: 0.8, color: "#fff0d8" },
+  },
+  day: {
+    id: "day", name: "A dry day",
+    patch: {
+      sky: { top: "#5f93c8", mid: "#a9c8e0", horizon: "#e6eef0", ground: "#6a675c", sun: "#fffbe8", sunSize: 0.01, sunGlow: 0.5, clouds: 0.6, cloud: "#ffffff", stars: 0 },
+      sunDir: [0.45, 0.72, 0.52],
+      sun: { color: "#fff3da", intensity: 2.3 },
+      hemi: { sky: "#dbe9f6", ground: "#6d6758", intensity: 1.15 },
+      fog: { color: "#d5e2ea", near: 60, far: 220 },
+      post: { tint: [1.02, 1.0, 0.97], sat: 1.04, edgeColor: "#3a332c" },
+    },
+    light: { exposure: 1.0, tint: [1.02, 1.0, 0.98] },
+    lamps: { intensity: 0.6, color: "#fff0d8" },
+  },
+  "street-night": {
+    id: "street-night", name: "A street at night",
+    patch: {
+      sky: { top: "#060b1a", mid: "#101d3a", horizon: "#2a3a5e", ground: "#0a0d14", sun: "#000000", sunSize: 0, sunGlow: 0, clouds: 0.45, cloud: "#26345a", stars: 0.5 },
+      sunDir: [-0.3, 0.85, 0.25],
+      sun: { color: "#a9bfe8", intensity: 0.75 },
+      hemi: { sky: "#7c94c8", ground: "#1a1c24", intensity: 0.75 },
+      fog: { color: "#141f38", near: 26, far: 130 },
+      post: { tint: [1.0, 0.99, 1.04], lift: [0.004, 0.004, 0.014], exposure: 1.3, edgeColor: "#05070d" },
+    },
+    light: { exposure: 1.0, tint: [1, 0.99, 1.04] },
+    lamps: { intensity: 1.1, color: "#ffc98a" },
+  },
 };
 
 /** The style with the mood laid over it. */
