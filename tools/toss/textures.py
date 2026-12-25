@@ -30,12 +30,12 @@ def grade(a, mean=None, sat=1.0, contrast=1.0, mix=None):
 SURFACES = {
     #            pack                      size  wanted mean colour        sat  contrast
     "brick": ("tex_red_brick", 1024, (0.175, 0.080, 0.050), 0.86, 1.15),
-    "wood": ("tex_weathered_brown_planks", 1024, (0.235, 0.152, 0.096), 0.95, 1.15),
-    "slab": ("tex_precast_stone_paving", 1024, (0.300, 0.245, 0.180), 1.1, 1.3),
+    "wood": ("tex_weathered_brown_planks", 1024, (0.225, 0.166, 0.118), 0.85, 1.25),
+    "slab": ("tex_precast_stone_paving", 1024, (0.300, 0.250, 0.190), 0.35, 1.2),
     "soil": ("tex_farm_soil", 512, (0.060, 0.040, 0.026), 1.0, 1.1),
     "lawn": ("tex_leafy_grass", 1024, (0.075, 0.092, 0.026), 1.15, 1.05),
     "felt": ("tex_bitumen", 512, (0.060, 0.064, 0.060), 0.6, 1.0),
-    "bark": ("tex_bark_platanus", 512, (0.135, 0.098, 0.068), 1.0, 1.2),
+    "bark": ("tex_bark_platanus", 512, (0.150, 0.115, 0.082), 0.9, 1.7),
 }
 info = {}
 for name, (pack, size, mean, sat, con) in SURFACES.items():

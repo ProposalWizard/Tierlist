@@ -100,7 +100,7 @@ export const LOOKS: Record<string, Look> = {
   brick: { pic: "brick_d", bumps: "brick_nr", def: ["SHEET", "HOUSE"], bump: 1.15 },
   wood: { pic: "wood_d", bumps: "wood_nr", def: ["PAINT"], luma: 0.16, bump: 1.1 },
   felt: { pic: "felt_d", bumps: "felt_nr" },
-  bark: { pic: "bark_d", bumps: "bark_nr", bump: 1.3 },
+  bark: { pic: "bark_d", bumps: "bark_nr", bump: 2 },
   leaf: { pic: "leaves_d", def: ["THIN"], two: true },
   props: { pic: "props_d", bumps: "props_nr" },
   plain: { rough: 0.42 },
@@ -125,7 +125,7 @@ void main() { vec3 n = normalize(vN), v = normalize(uEye - vP); if (dot(n, v) < 
 
 /** A lamp you can look at. */
 export function glow(u: Uniforms): T.ShaderMaterial {
-  const m = new T.ShaderMaterial({ uniforms: { ...u }, vertexShader: VERT, fragmentShader: `${LIGHT}${FILM} varying vec3 vP; void main() { vec3 col = vec3(9., 5.4, 2.4); float soft01 = blurOf(vP), alpha = 1.; ${OUT} }` }); m.toneMapped = false; return m;
+  const m = new T.ShaderMaterial({ uniforms: { ...u }, vertexShader: VERT, fragmentShader: `${LIGHT}${FILM} varying vec3 vP, vTint; void main() { vec3 col = vTint * 9.; float soft01 = blurOf(vP), alpha = 1.; ${OUT} }` }); m.toneMapped = false; return m;
 }
 
 /** The evening beyond the fence: a real photo on the inside of a big ball. */

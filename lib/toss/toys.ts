@@ -39,6 +39,7 @@ class Pot extends ToyBody {
     if (!this.wet) { this.wet = true; sim.tell({ e: "hit", t: sim.air, toy: this.id, part: "water", surf: "water", speed: -v.y, at: v3(p.x, this.f.p.y + this.s.water, p.z), n: v3(0, 1, 0), bounce: false }); }
     v.y += G * 4.2 * sub * dt; const k = Math.max(0, 1 - 7.5 * sub * dt); v.x *= k; v.y *= k; v.z *= k; w.x *= k; w.y *= k; w.z *= k;
   }
+  mouth() { return { p: v3(this.f.p.x, this.f.p.y + this.s.h, this.f.p.z), r: this.s.top, n: Y }; }
   holds(b: Ball) { const q = toLocal(this.f, b.p); return q.y < this.s.h && q.y > 0 && q.x * q.x + q.z * q.z < this.s.top * this.s.top && stays(b, this.f, this.s.h - q.y); }
 }
 
@@ -87,6 +88,7 @@ class Bin extends ToyBody {
   }
   private lidEnd() { return add3(this.o, rot(this.lid.m, v3(0, 0, BIN.lid * 0.7))); }
   partOf(part: string, b: V3) { if (part !== "side") return part; const q = toLocal(this.f, b); return Math.abs(q.x) < BIN.w && Math.abs(q.z) < BIN.d ? "inside" : "outside"; }
+  mouth() { return { p: v3(this.f.p.x, BIN.h, this.f.p.z), r: BIN.w, n: Y }; }
   holds(b: Ball) { const q = toLocal(this.f, b.p); return q.y < BIN.h - 0.03 && Math.abs(q.x) < BIN.w && Math.abs(q.z) < BIN.d && (stays(b, this.f, BIN.h - q.y) || (this.closed && this.angle < 0.1)); }
 }
 
@@ -151,6 +153,7 @@ class Goal extends ToyBody {
     const met = this.net.step(dt * 2, G * 0.35, null, s.ball);
     if (met > 0.8 && s.air - this.hitAt > 0.5) { this.hitAt = s.air; s.tell({ e: "hit", t: s.air, toy: this.id, part: "net", surf: "net", speed: met, at: { ...s.ball.p }, n: rot(this.f.m, Z), bounce: false }); }
   }
+  mouth() { return { p: add3(this.f.p, v3(0, this.h / 2, 0)), r: Math.min(this.w, this.h) / 2, n: rot(this.f.m, Z) }; }
   holds(b: Ball) { const q = toLocal(this.f, b.p); return q.z < -BALL_R * 0.9 && q.z > -GOAL.deep - 0.4 && Math.abs(q.x) < this.w / 2 && q.y < this.h; }
 }
 
@@ -280,6 +283,7 @@ class Mower extends ToyBody {
   private t = 0;
   step(dt: number) { this.t += dt; this.pose(this.t); }
   partOf(part: string, b: V3) { return part === "body" ? part : this.pot.partOf(part, b); }
+  mouth() { return this.pot.mouth(); }
   holds(b: Ball) { return this.pot.holds(b); }
 }
 

@@ -16,7 +16,7 @@ export type Pose = number[];
 /** Things on this layer throw a live shadow. */
 export const SHADOW_LAYER = 1;
 
-export interface Kit { get(name: string): T.BufferGeometry[]; mat(kind: string): T.Material; kinds(name: string): string[]; u: Uniforms; pics: Record<string, T.Texture> }
+export interface Kit { get(name: string): T.BufferGeometry[]; mat(kind: string): T.Material; kinds(name: string): string[]; /** A shader of a toy's own, made once and kept (a phone must never build one mid-game). */ own(name: string, make: () => T.ShaderMaterial): T.ShaderMaterial; u: Uniforms; pics: Record<string, T.Texture> }
 
 /** Give a made shape the two extra colours every surface shader reads: how open it is, and its own colour. */
 export function dress(g: T.BufferGeometry, tint: [number, number, number], open = 1): T.BufferGeometry {
@@ -31,6 +31,13 @@ const frameOut = (f: Frame, out: Pose) => { out.push(f.p.x, f.p.y, f.p.z, ...f.m
 const M = new T.Matrix4();
 function frameIn(o: T.Object3D, p: Pose, i: number) { M.set(p[i + 3], p[i + 4], p[i + 5], p[i], p[i + 6], p[i + 7], p[i + 8], p[i + 1], p[i + 9], p[i + 10], p[i + 11], p[i + 2], 0, 0, 0, 1); o.matrix.copy(M); o.matrixWorldNeedsUpdate = true; }
 
+const QA = new T.Quaternion(), QB = new T.Quaternion(), ONE = new T.Vector3(1, 1, 1), PA = new T.Vector3(), PB = new T.Vector3(), SA = new T.Vector3();
+/** A frame (place and turn) part of the way to another. */
+function turned(a: Pose, b: Pose, k: number, out: Pose = []): Pose {
+  const m = (p: Pose, at: T.Vector3, q: T.Quaternion) => M.set(p[3], p[4], p[5], p[0], p[6], p[7], p[8], p[1], p[9], p[10], p[11], p[2], 0, 0, 0, 1).decompose(at, q, SA);
+  m(a, PA, QA); m(b, PB, QB); QA.slerp(QB, k); PA.lerp(PB, k); M.compose(PA, QA, ONE); const e = M.elements; out[0] = PA.x; out[1] = PA.y; out[2] = PA.z; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) out[3 + r * 3 + c] = e[c * 4 + r]; return out;
+}
+
 export abstract class View {
   readonly group = new T.Group();
   constructor(readonly id: string) {}
@@ -38,18 +45,20 @@ export abstract class View {
   read(_b: ToyBody): Pose { return []; }
   /** Put it there. */
   show(_p: Pose, _t: number): void {}
+  /** Part of the way from one pose to another. Turning things turn, they do not squash. */
+  between(a: Pose, b: Pose, k: number, out: Pose = []): Pose { for (let i = 0; i < b.length; i++) out[i] = a[i] + (b[i] - a[i]) * k; return out; }
   /** A splash or a knock at time t (seconds of the kick). */
   splash(_t: number, _x: number, _z: number, _k: number): void {}
-  dispose() { this.group.traverse((o) => { const m = o as T.Mesh; if (m.userData.own) { m.geometry.dispose(); (m.material as T.Material).dispose?.(); } }); }
+  dispose() { this.group.traverse((o) => { const m = o as T.Mesh; if (m.userData.own) m.geometry.dispose(); }); }
 }
 
 /** Dark water with the evening in it; rings when something drops in. */
 function water(kit: Kit, r: number): T.Mesh {
-  const m = new T.ShaderMaterial({ uniforms: { ...kit.u, uDrop: { value: new T.Vector4(0, 0, -9, 0) }, uNow: { value: 0 } }, vertexShader: `varying vec3 vP; varying vec2 vQ; void main() { vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vQ = position.xz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+  const m = kit.own("water", () => new T.ShaderMaterial({ uniforms: { ...kit.u, uDrop: { value: new T.Vector4(0, 0, -9, 0) }, uNow: { value: 0 } }, vertexShader: `varying vec3 vP; varying vec2 vQ; void main() { vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vQ = position.xz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: `${LIGHT}${FILM} varying vec3 vP; varying vec2 vQ; uniform vec4 uDrop; uniform float uNow;
 void main() { vec3 v = normalize(uEye - vP); float a = uNow - uDrop.z, d = length(vQ - uDrop.xy), w = uDrop.w * exp(-a * 1.7) * step(0., a) * smoothstep(a * 1.6 + .05, a * 1.6 - .1, d); vec2 g = normalize(vQ - uDrop.xy + 1e-5) * cos(d * 70. - a * 34.) * w * .5; g += .012 * vec2(sin(vQ.x * 40. + uTime * 1.3), cos(vQ.y * 37. - uTime)); vec3 n = normalize(vec3(-g.x, 1., -g.y));
-  float F = .03 + .97 * pow(1. - max(dot(n, v), 0.), 5.); float sun = sunAt(vP) * dapple(vP) * toySun(vP, n); vec3 h = normalize(uSunDir + v); vec3 col = vec3(.020, .022, .012) * allRound(n) * .5 + mirror(reflect(-v, n), .03) * F * .7 + uSunK * sun * pow(max(dot(n, h), 0.), 260.) * 14.; col = air(col, vP); float soft01 = blurOf(vP), alpha = 1.; ${OUT} }` });
-  m.toneMapped = false; const o = new T.Mesh(new T.CircleGeometry(r, 40).rotateX(-Math.PI / 2), m); o.userData.own = true; return o;
+  float F = .03 + .97 * pow(1. - max(dot(n, v), 0.), 5.); float sun = sunAt(vP) * dapple(vP) * toySun(vP, n); vec3 h = normalize(uSunDir + v); vec3 col = vec3(.020, .022, .012) * allRound(n) * .5 + mirror(reflect(-v, n), .03) * F * .7 + uSunK * sun * pow(max(dot(n, h), 0.), 260.) * 14.; col = air(col, vP); float soft01 = blurOf(vP), alpha = 1.; ${OUT} }` }));
+  m.uniforms.uDrop.value.set(0, 0, -9, 0); const o = new T.Mesh(new T.CircleGeometry(r, 40).rotateX(-Math.PI / 2), m); o.userData.own = true; return o;
 }
 
 class PotView extends View {
@@ -63,6 +72,7 @@ const hash = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.char
 class BinView extends View {
   private lid: T.Group;
   constructor(kit: Kit, t: Extract<Toy, { kind: "bin" }>) { super(t.id); const b = part(kit, "bin.body"); b.position.set(...t.at); b.rotation.y = (t.yaw * Math.PI) / 180; this.lid = part(kit, "bin.lid"); this.lid.matrixAutoUpdate = false; this.group.add(b, this.lid); }
+  between(a: Pose, b: Pose, k: number, out?: Pose) { return turned(a, b, k, out); }
   read(b: ToyBody) { const o: Pose = []; frameOut((b as Bin).lid, o); return o; }
   show(p: Pose) { frameIn(this.lid, p, 0); }
 }
@@ -70,6 +80,7 @@ class BinView extends View {
 class GnomeView extends View {
   private g = new T.Group();
   constructor(kit: Kit, t: Extract<Toy, { kind: "gnome" }>) { super(t.id); const b = part(kit, "gnome"); b.position.y = -GNOME.com; this.g.add(b); this.g.matrixAutoUpdate = false; this.group.add(this.g); }
+  between(a: Pose, b: Pose, k: number, out?: Pose) { return turned(a, b, k, out); }
   read(b: ToyBody) { const o: Pose = []; frameOut((b as Gnome).f, o); return o; }
   show(p: Pose) { frameIn(this.g, p, 0); }
 }
@@ -81,6 +92,7 @@ class TyreView extends View {
     super(t.id); this.tyre = part(kit, "tyre"); this.tyre.matrixAutoUpdate = false; this.rope = part(kit, "rope"); this.top = new T.Vector3(...t.at); this.knots = part(kit, "knot"); this.knots.position.set(t.at[0], t.at[1] - 0.035, t.at[2]); this.knots.rotation.set(0, 0, Math.PI / 2 - 0.2); this.knots.scale.setScalar(1);
     this.group.add(this.tyre, this.rope, this.knots);
   }
+  between(a: Pose, b: Pose, k: number, out?: Pose) { return turned(a, b, k, out); }
   read(b: ToyBody) { const o: Pose = []; frameOut((b as Tyre).f, o); return o; }
   show(p: Pose) {
     frameIn(this.tyre, p, 0); A.set(p[0], p[1], p[2]); B.copy(this.top).sub(A).normalize(); A.addScaledVector(B, TYRE.hole + 0.02); const L = B.copy(this.top).sub(A).length(); this.rope.position.copy(A); this.rope.scale.set(1, L, 1); this.rope.quaternion.setFromUnitVectors(UP, B.normalize());
@@ -92,11 +104,11 @@ class TrampView extends View {
   constructor(kit: Kit, t: Extract<Toy, { kind: "trampoline" }>) {
     super(t.id); this.group.position.set(...t.at); this.group.add(part(kit, "trampoline")); this.u = { value: new T.Vector4(0, 0, 0, t.r) };
     const g = new T.CircleGeometry(t.r, 64, 0, 6.2832), rings = 14, P: number[] = [], I: number[] = []; for (let i = 0; i <= rings; i++) for (let j = 0; j < 64; j++) { const r = (i / rings) * t.r, a = (j / 64) * 6.28318; P.push(Math.cos(a) * r, 0, Math.sin(a) * r); if (i < rings) { const q = i * 64 + j, w = i * 64 + ((j + 1) % 64); I.push(q, w, q + 64, w, w + 64, q + 64); } } g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g.deleteAttribute("normal"); g.deleteAttribute("uv");
-    const m = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...kit.u, uDip: this.u }, vertexShader: `uniform vec4 uDip; varying vec3 vP, vN; varying vec2 vQ;
+    const m = kit.own("mat", () => new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...kit.u, uDip: { value: null } }, vertexShader: `uniform vec4 uDip; varying vec3 vP, vN; varying vec2 vQ;
 float drop(vec2 q) { vec2 d = q - uDip.yz; float l = length(d); if (l < 1e-4 || uDip.x <= 0.) return uDip.x * step(l, 1e-4) + .0; d /= l; float b = dot(uDip.yz, d), far = -b + sqrt(max(b * b - dot(uDip.yz, uDip.yz) + uDip.w * uDip.w, 0.)); float k = clamp(1. - max(l - .07, 0.) / max(far - .07, .02), 0., 1.); return uDip.x * k * (1.3 - .3 * k); }
 void main() { vec3 p = position; float e = .02, a = drop(p.xz); p.y = -a - .012 * (1. - dot(p.xz, p.xz) / (uDip.w * uDip.w)); vN = normalize(vec3(drop(p.xz + vec2(e, 0.)) - a, e, drop(p.xz + vec2(0., e)) - a) * vec3(1., 1., 1.)); vec4 w = modelMatrix * vec4(p, 1.); vP = w.xyz; vQ = p.xz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-      fragmentShader: `${LIGHT}${FILM} varying vec3 vP, vN; varying vec2 vQ; void main() { vec3 n = normalize(vN), v = normalize(uEye - vP); if (dot(n, v) < 0.) n = -n; vec2 s = abs(fract(vQ * 90.) - .5); float weave = smoothstep(.1, .4, s.x) * .5 + smoothstep(.1, .4, s.y) * .5, r = length(vQ); vec3 alb = vec3(.020, .021, .024) * (.7 + .6 * weave) + .10 * smoothstep(.004, .0, abs(r - .32)) * vec3(.9, .85, .75); float sun = sunAt(vP) * dapple(vP) * toySun(vP, n) * ballSun(vP); vec3 col = lit(alb, .62, n, v, allRound(n) * ballSky(vP, n) * mix(.55, 1., 1. - smoothstep(.9, 1.2, r)), sun, .9); col = air(col, vP); float soft01 = blurOf(vP), alpha = 1.; ${OUT} }` });
-    m.toneMapped = false; const mat = new T.Mesh(g, m); mat.position.y = TRAMP.h; mat.userData.own = true; mat.frustumCulled = false; shadowy(mat); this.group.add(mat);
+      fragmentShader: `${LIGHT}${FILM} varying vec3 vP, vN; varying vec2 vQ; void main() { vec3 n = normalize(vN), v = normalize(uEye - vP); if (dot(n, v) < 0.) n = -n; vec2 s = abs(fract(vQ * 90.) - .5); float weave = smoothstep(.1, .4, s.x) * .5 + smoothstep(.1, .4, s.y) * .5, r = length(vQ); vec3 alb = vec3(.020, .021, .024) * (.7 + .6 * weave) + .10 * smoothstep(.004, .0, abs(r - .32)) * vec3(.9, .85, .75); float sun = sunAt(vP) * dapple(vP) * toySun(vP, n) * ballSun(vP); vec3 col = lit(alb, .62, n, v, allRound(n) * ballSky(vP, n) * mix(.55, 1., 1. - smoothstep(.9, 1.2, r)), sun, .9); col = air(col, vP); float soft01 = blurOf(vP), alpha = 1.; ${OUT} }` }));
+    m.uniforms.uDip.value = this.u.value; const mat = new T.Mesh(g, m); mat.position.y = TRAMP.h; mat.userData.own = true; mat.frustumCulled = false; shadowy(mat); this.group.add(mat);
   }
   read(b: ToyBody) { const t = b as Trampoline; return [t.dip, t.dx, t.dz]; }
   private was = 0; private hum = 0;
@@ -144,11 +156,10 @@ class Skin {
 }
 const CLOTH_V = `varying vec3 vP, vN; varying vec2 vUv; void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vN = normal; gl_Position = projectionMatrix * viewMatrix * w; }`;
 function clothMat(kit: Kit): T.ShaderMaterial {
-  const m = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...kit.u, tD: { value: kit.pics.wash_d } }, vertexShader: CLOTH_V, fragmentShader: `${LIGHT}${FILM} varying vec3 vP, vN; varying vec2 vUv; uniform sampler2D tD;
+  return kit.own("cloth", () => new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...kit.u, tD: { value: kit.pics.wash_d } }, vertexShader: CLOTH_V, fragmentShader: `${LIGHT}${FILM} varying vec3 vP, vN; varying vec2 vUv; uniform sampler2D tD;
 void main() { vec3 n = normalize(vN), v = normalize(uEye - vP); if (dot(n, v) < 0.) n = -n; vec3 alb = texture2D(tD, vUv).rgb * .86; float h_ = here(vP), sun = sunAt(vP) * dapple(vP) * ballSun(vP), ts = toySun(vP + n * .01, n); vec3 soft = (allRound(n) * .72 + allRound(-n) * .28 * alb) * h_ * ballSky(vP, n);
   float front = max(dot(n, uSunDir), 0.), back = max(-dot(n, uSunDir), 0.); // sun behind wet cotton: it glows
-  vec3 col = alb * (soft + uSunK * sun * front * ts) + alb * alb * uSunK * sun * back * .85; float f = pow(1. - max(dot(n, v), 0.), 3.); col += alb * soft * f * .25; col = air(col, vP); float soft01 = blurOf(vP), alpha = 1.; ${OUT} }` });
-  m.toneMapped = false; return m;
+  vec3 col = alb * (soft + uSunK * sun * front * ts) + alb * alb * uSunK * sun * back * .85; float f = pow(1. - max(dot(n, v), 0.), 3.); col += alb * soft * f * .25; col = air(col, vP); float soft01 = blurOf(vP), alpha = 1.; ${OUT} }` }));
 }
 class WashView extends View {
   private skins: { s: Skin; n: number }[] = [];
@@ -174,12 +185,12 @@ class GoalView extends View {
     for (const [a, b] of [[V(-x, 0, 0), V(-x, h, 0)], [V(x, 0, 0), V(x, h, 0)], [V(-x, h, 0), V(x, h, 0)], [V(-x, r * 0.6, -d), V(x, r * 0.6, -d)], [V(-x, r * 0.6, 0), V(-x, r * 0.6, -d)], [V(x, r * 0.6, 0), V(x, r * 0.6, -d)]] as const) g.add(pipe(a, b, r, kit, white, 16));
     for (const c of [V(-x, h, 0), V(x, h, 0), V(-x, r * 0.6, -d), V(x, r * 0.6, -d)]) { const s = new T.Mesh(dress(new T.SphereGeometry(r * 1.28, 16, 12), [0.62, 0.14, 0.03]), kit.mat("plain")); s.position.copy(c); g.add(shadowy(s)); }
     const n = body.net; this.skin = new Skin(n.nx, n.ny, n.x, n.live, [{ nu: (n.nx - 1) * 2, nv: (n.ny - 1) * 2, at: (i, j) => [i, j] }], [0, 0, t.w / 0.075, Math.hypot(h, d) / 0.075]);
-    const m = new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, uniforms: { ...kit.u }, vertexShader: CLOTH_V, fragmentShader: `${LIGHT}${FILM} varying vec3 vP, vN; varying vec2 vUv;
+    const m = kit.own("net", () => new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, uniforms: { ...kit.u }, vertexShader: CLOTH_V, fragmentShader: `${LIGHT}${FILM} varying vec3 vP, vN; varying vec2 vUv;
 void main() { vec2 q = vec2(vUv.x + vUv.y, vUv.x - vUv.y) * .72, w = fwidth(q), s = abs(fract(q) - .5); vec2 k = .5 - s; float th = .045; vec2 c = clamp((th + w * .5 - k) / max(w, vec2(1e-4)), 0., 1.) * min(vec2(1.), th * 2. / max(w, vec2(1e-4))); float alpha = clamp(max(c.x, c.y), 0., 1.) * .95; if (alpha < .01) discard; vec3 n = normalize(vN), v = normalize(uEye - vP); if (dot(n, v) < 0.) n = -n; float sun = sunAt(vP) * dapple(vP); vec3 col = vec3(.80, .78, .72) * (allRound(n) * here(vP) + uSunK * sun * .55); col = air(col, vP);
 #ifdef DIRECT
   col = film(col);
 #endif
-  gl_FragColor = vec4(col, alpha); }` }); m.toneMapped = false;
+  gl_FragColor = vec4(col, alpha); }` }));
     const o = new T.Mesh(this.skin.geo, m); o.frustumCulled = false; o.userData.own = true; o.renderOrder = 5; this.group.add(o);
     // the two side nets hang flat
     for (const s of [-1, 1]) { const sg = new T.BufferGeometry(); sg.setAttribute("position", new T.Float32BufferAttribute([s * x, h, 0, s * x, 0, 0, s * x, 0, -d], 3)); sg.setAttribute("normal", new T.Float32BufferAttribute([s, 0, 0, s, 0, 0, s, 0, 0], 3)); sg.setAttribute("uv", new T.Float32BufferAttribute([0, h / 0.075, 0, 0, d / 0.075, 0], 2)); const sm = new T.Mesh(sg, m); sm.renderOrder = 4; sm.userData.own = true; g.add(sm); }

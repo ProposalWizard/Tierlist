@@ -79,6 +79,7 @@ export class KitchenWindow extends ToyBody {
     const bowl = frame(this.at);
     this.parts.push(collider(bowl, { k: "turned", pts: [b.r * 0.82, 0, b.r, b.h], th: 0.006 }, "bowl", "bowl", "plastic"), collider(bowl, { k: "turned", pts: [0, 0.05, b.r * 0.84, 0.05], th: 0.006 }, "bowl", "suds", "water"));
   }
+  mouth() { return { p: v3((OPEN.x[0] + OPEN.x[1]) / 2, (OPEN.y[0] + OPEN.y[1]) / 2, HZ + 0.05), r: Math.min(OPEN.x[1] - OPEN.x[0], OPEN.y[1] - OPEN.y[0]) / 2, n: v3(0, 0, -1) }; }
   holds(b: Ball) { return b.p.z > HZ + g.house.wall + BALL_R * 0.4; }
   cross(_a: V3, p: V3, s: Sim) {
     if (this.landed || p.z < HZ) return; const b = K.bowl, v = s.ball.v;

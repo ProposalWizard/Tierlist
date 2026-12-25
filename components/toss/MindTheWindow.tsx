@@ -1,0 +1,73 @@
+"use client";
+/**
+ * MIND THE WINDOW. Everything you see over the garden: a title, three dares, and very little else.
+ * The game itself runs in game.ts; this only shows what it says and passes the thumb on.
+ * Nothing here (or below it) may import from next/*: the game also runs as a plain web page.
+ */
+import { type PointerEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { LEVELS } from "../../lib/toss/worlds";
+import { asset } from "./asset";
+import { Toss } from "./game";
+import { Again, Back, Dare, Eye, Loud, SpinBall, Star } from "./icons";
+import { Journey } from "./Journey";
+import "./toss.css";
+
+let fonts = false;
+function useFonts() { useEffect(() => { if (fonts || typeof FontFace === "undefined") return; fonts = true; for (const [n, f, w] of [["MW Big", "anton", "400"], ["MW", "barlow-600", "600"]] as const) new FontFace(n, `url(${asset(`/mind-the-window/font/${f}.woff2`)})`, { weight: w, display: "swap" }).load().then((x) => document.fonts.add(x)).catch(() => undefined); }, []); }
+
+export default function MindTheWindow() {
+  const root = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), [game, setGame] = useState<Toss | null>(null); useFonts();
+  useEffect(() => {
+    const g = new Toss(root.current!, canvas.current!, ((q) => ({ flick: q.has("flick"), film: q.has("film") }))(new URLSearchParams(location.search))); setGame(g); void g.start();
+    const fit = () => g.fit(), see = () => g.sound.hush(document.hidden), ro = new ResizeObserver(fit); ro.observe(root.current!); document.addEventListener("visibilitychange", see);
+    return () => { ro.disconnect(); document.removeEventListener("visibilitychange", see); g.dispose(); };
+  }, []);
+  return <div ref={root} className="mw" data-star-game>{<canvas ref={canvas} aria-hidden />}{game && <Over game={game} />}</div>;
+}
+
+/** Buttons act the moment the finger lands. */
+const tap = (f: () => void) => ({ onPointerDown: (e: PointerEvent) => { e.stopPropagation(); }, onClick: f });
+
+function Over({ game }: { game: Toss }) {
+  const s = useSyncExternalStore(game.subscribe, game.get, game.get), level = LEVELS[s.i], pad = useRef<HTMLDivElement>(null);
+  const thumb = useCallback((el: SVGSVGElement | null) => { game.thumb = el ? { root: el, line: el.querySelector("line")!, from: el.querySelector(".from")!, to: el.querySelector(".to")!, trail: el.querySelector("polyline")! } : null; }, [game]);
+  const at = (e: PointerEvent): [number, number, number] => { const r = pad.current!.getBoundingClientRect(); return [e.pointerId, e.clientX - r.left, e.clientY - r.top]; };
+  const click = (f: () => void) => tap(() => { game.sound.wake(); game.sound.play("tap", 0.5); f(); });
+  const total = Object.values(s.save.stars).reduce((n, t) => n + t.filter(Boolean).length, 0);
+  return (
+    <div className="mw-over" data-at={s.at} data-level={s.i + 1} data-flying={s.flying || undefined} data-got={s.at === "won" ? s.got.map(Number).join("") : undefined}>
+      <div ref={pad} className="mw-pad" onPointerDown={(e) => { if (e.button) return; e.currentTarget.setPointerCapture(e.pointerId); game.down(...at(e)); }} onPointerMove={(e) => game.move(...at(e))} onPointerUp={(e) => game.up(...at(e))} onPointerCancel={(e) => game.up(...at(e), true)} onContextMenu={(e) => e.preventDefault()} />
+      <svg ref={thumb} className="mw-thumb" aria-hidden><line /><circle className="from" r="9" /><circle className="to" r="25" /><polyline points="" /></svg>
+
+      {s.at === "load" && <div className="mw-load"><h1>Mind<br />the<br />Window</h1><svg viewBox="0 0 44 44" width="44" height="44" aria-label="Loading"><circle cx="22" cy="22" r="18" /><circle cx="22" cy="22" r="18" pathLength="1" style={{ strokeDashoffset: 1 - s.load }} /></svg></div>}
+      {s.at === "broken" && <div className="mw-load"><h1>Mind<br />the<br />Window</h1><p>This phone couldn&apos;t open the garden.</p><button className="mw-go" onClick={() => location.reload()}>Try again</button></div>}
+
+      {s.at === "title" && <div className="mw-title"><h1>Mind<br />the<br />Window</h1><footer><button className="mw-go" {...click(() => game.open(game.next))}>Play</button><button className="mw-text" {...click(() => game.map())}>Levels</button></footer></div>}
+
+      {(s.at === "play") && <>
+        <div className="mw-shade" />
+        <header className="mw-head"><button className="mw-name" aria-label="All levels" {...click(() => game.map())}><Back /><b>{level.name}</b></button><span><button aria-label={s.muted ? "Sound on" : "Sound off"} {...tap(() => { game.sound.wake(); game.mute(); })}><Loud on={!s.muted} /></button><button aria-label="Again" {...click(() => game.again())}><Again /></button></span></header>
+        <ul className="mw-dares" data-words={s.words || undefined}>{level.stars.map((d, i) => { const c = s.counts[i], hot = !!c && (c.done || (s.flying && c.have >= c.want && c.want > 0 && !c.dead && d.need.length > 0 && ("off" in d.need[0] || "bounces" in d.need[0] || "through" in d.need[0] || "topple" in d.need[0]))); return <li key={i} className={`${hot ? "hot" : ""}${s.flying && c?.dead ? " dead" : ""}${s.best[i] ? " won" : ""}`}><i><Dare icon={d.icon} /></i>{c && c.want > 1 && s.flying ? <em>{c.have}/{c.want}</em> : null}<span>{d.say}</span></li>; })}</ul>
+        {s.teach && <div className="mw-teach" aria-hidden><i /><p>Pull back<br />Let go</p></div>}
+        {level.spin && <Spin game={game} sx={s.sx} sy={s.sy} />}
+      </>}
+
+      {s.at === "won" && <div className="mw-won">
+        <ol>{level.stars.map((d, i) => <li key={i} className={`${s.shown > i ? "in" : ""}${s.got[i] ? " got" : s.best[i] ? " had" : ""}`}><Star size={76} on={s.got[i] || s.best[i]} /><span>{d.say}</span></li>)}</ol>
+        <footer><button className="mw-go" {...click(() => game.onward())}>{LEVELS[s.i + 1] ? "Next" : "Levels"}</button><div><button className="mw-text" {...click(() => game.again())}><Again size={20} />Again</button><button className="mw-text" {...click(() => game.watch())}><Eye />Watch it back</button></div></footer>
+      </div>}
+      {s.at === "watch" && <div className="mw-watch" aria-hidden />}
+      {s.at === "map" && <Journey save={s.save} here={s.i} total={total} open={(i) => { game.sound.play("tap", 0.5); game.open(i); }} home={() => { game.sound.play("tap", 0.5); game.title(); }} />}
+    </div>
+  );
+}
+
+/** Where the boot meets the ball. Drag the dot: the path bends as you do it. */
+function Spin({ game, sx, sy }: { game: Toss; sx: number; sy: number }) {
+  const el = useRef<HTMLDivElement>(null), on = useRef(false), last = useRef(0);
+  const put = (e: PointerEvent) => { const r = el.current!.getBoundingClientRect(); let x = ((e.clientX - r.left) / r.width - 0.5) / 0.36, y = -((e.clientY - r.top) / r.height - 0.5) / 0.36; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } if (l < 0.14) x = y = 0; game.spin(x, y); };
+  return <div ref={el} className="mw-spin" role="slider" aria-label="Where you strike the ball" aria-valuenow={Math.round(sx * 100)} tabIndex={0}
+    onPointerDown={(e) => { e.stopPropagation(); e.currentTarget.setPointerCapture(e.pointerId); game.sound.wake(); on.current = true; const n = performance.now(); if (n - last.current < 320) { on.current = false; game.spin(0, 0); } else put(e); last.current = n; }} onPointerMove={(e) => on.current && put(e)} onPointerUp={() => { on.current = false; }} onPointerCancel={() => { on.current = false; }}>
+    <SpinBall /><u style={{ transform: `translate(-50%, -50%) translate(${sx * 36}cqw, ${-sy * 36}cqw)` }} />
+  </div>;
+}

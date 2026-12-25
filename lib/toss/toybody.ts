@@ -15,6 +15,8 @@ export abstract class ToyBody {
   /** Did the ball just pass through or by? */
   cross?(from: V3, to: V3, s: Sim): void;
   partOf?(part: string, ball: V3): string;
+  /** The way in, if this can be a target: its middle, how wide it is, and which way it faces. */
+  mouth(): { p: V3; r: number; n: V3 } | null { return null; }
   /** Is the ball in and staying in? */
   holds(_b: Ball): boolean { return false; }
 }

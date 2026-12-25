@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 PACKS, WORK = sys.argv[1], sys.argv[2]; ARG = sys.argv[3] if len(sys.argv) > 3 else "1"
 Z = json.load(open(f"{ROOT}/lib/toss/sizes.json")); INFO = json.load(open(f"{WORK}/tex/info.json")); PLANKS = INFO["planks"]
-quiet = lambda: contextlib.redirect_stdout(io.StringIO()); bpy.ops.wm.read_factory_settings(use_empty=True); SC = bpy.context.scene; SC.render.engine = "CYCLES"
+quiet = lambda: contextlib.redirect_stdout(io.StringIO()); bpy.ops.wm.read_factory_settings(use_empty=True); SC = bpy.context.scene; SC.render.engine = "CYCLES"; SC.render.threads_mode = "FIXED"; SC.render.threads = int(os.environ.get("THREADS", "2"))
 TOYS = {}
 def bag(name): return TOYS.setdefault(name, Bag(name))   # name = toy.part@material
 def model(folder, cell, want=None, ratio=1.0, pick=None):
@@ -31,7 +31,7 @@ def model(folder, cell, want=None, ratio=1.0, pick=None):
 def centred(m, y0=True): P, N, U, F = m; lo, hi = P.min(0), P.max(0); return P - [(lo[0] + hi[0]) / 2, lo[1] if y0 else (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2], N, U, F
 def fit(m, x, y, z=None): P, N, U, F = m; s = P.max(0) - P.min(0); k = np.array([x / s[0], y / s[1], (z or x) / s[2]]); return P * k, unit(N / k), U, F
 def put(b, m, M=I4, tint=WHITE): b.add(*m, tint, M)
-BLACK, STEEL, RUBBER = (.02, .02, .022, 0), (.45, .46, .47, 0), (.028, .028, .03, 0)
+OAK = (1.42, 1.58, 1.6, 0); BLACK, STEEL, RUBBER = (.02, .02, .022, 0), (.45, .46, .47, 0), (.028, .028, .03, 0)
 
 # ------------------------------------------------------------ the ball: 32 panels, real seams
 def ball():
@@ -175,7 +175,7 @@ def pictures():
     a = np.asarray(im, float) / 255; yy, xx = np.mgrid[0:S_, 0:S_]; weave = .955 + .045 * np.sin(xx * math.pi / 2) * np.sin(yy * math.pi / 2); Image.fromarray((np.clip(a * weave[..., None], 0, 1) * 255).astype(np.uint8)).save(f"{WORK}/tex/wash_d.png")
 
 pictures(); ball(); wheelie(); mower(); trampoline(); rope_and_posts()
-put(bag("barrel@props"), fit(centred(model("wooden_bucket_02", "barrel", "wooden_bucket_02", .62)), 2 * (Z["barrel"]["top"] + .022), Z["barrel"]["h"] + .006)); put(bag("bucket@props"), fit(centred(model("wooden_bucket_01", "bucket", ratio=.6, pick=[0])), 2 * (Z["bucket"]["top"] + .018), Z["bucket"]["h"] + .006))
+put(bag("barrel@props"), fit(centred(model("wooden_bucket_02", "barrel", "wooden_bucket_02", .62)), 2 * (Z["barrel"]["top"] + .022), Z["barrel"]["h"] + .006), tint=OAK); put(bag("bucket@props"), fit(centred(model("wooden_bucket_01", "bucket", ratio=.6, pick=[0])), 2 * (Z["bucket"]["top"] + .018), Z["bucket"]["h"] + .006), tint=OAK)
 put(bag("gnome@props"), fit(centred(model("garden_gnome", "gnome", ratio=.2)), .265, Z["gnome"]["h"], .22)); ty = centred(model("old_tyre", "tyre"), False)
 P, N, U, F_ = ty; print("tyre as given", (P.max(0) - P.min(0)).round(3), "hole", np.sort(np.hypot(P[:, 0], P[:, 1]))[:3].round(3), np.sort(np.hypot(P[:, 0], P[:, 2]))[:3].round(3)); up = int(np.argmin(P.max(0) - P.min(0))); M = {0: RZ(90), 1: I4, 2: RX(90)}[up]; k = Z["tyre"]["out"] * 2 / (P.max(0) - P.min(0)).max(); put(bag("tyre@props"), ty, S(k) @ M)
 print({k: (v.tris(), v.n) for k, v in TOYS.items()}, "total", sum(v.tris() for v in TOYS.values()), flush=True)
