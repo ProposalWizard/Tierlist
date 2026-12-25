@@ -66,6 +66,7 @@ import { CX, POST_L, POST_R } from "./pitch";
 import { decidePenaltyRead, penaltyReadFor, sideWithHabit, type PenaltyReadSettings } from "./penaltyKeeper";
 import { testAreaSetting } from "./compareSwitches";
 import { oldKeeperPro, oldKeeperFeel, oldKeeperFinish } from "./gameplayVersion";
+import { longShotRead } from "./longShot";
 import { getTuning } from "./tuningStore";
 
 const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
@@ -785,7 +786,8 @@ function onShot(sc: Scenario, st: State, ball: Ball) {
   // ── THE OPEN-PLAY DIAL (long shots, and the through balls finished from
   // distance) ── below 1 a shot from distance is harder to read: his reads
   // start later, are worse, and stay worse (it dips and moves in the air).
-  const raw = st.opts.openPlay ?? KEEPER_BRAIN.openPlay;
+  // Your own long shot he reads better: more time to see it (longShot.ts, card M17).
+  const raw = longShotRead(st.opts.openPlay ?? KEEPER_BRAIN.openPlay, ball);
   // KEEPER PRO reads distance better at every setting of the dial (the
   // Play Area's Hard / Middle / Easier still go in that order).
   const dial = st.pro ? 1 - (1 - raw) * KEEPER_PRO_BRAIN.farReadShare : raw;
