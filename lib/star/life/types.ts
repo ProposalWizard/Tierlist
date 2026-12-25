@@ -292,6 +292,8 @@ export interface LifeState {
   sp?: string;
   /** Pinned people (spine.ts): never forgotten by the people cap, and not counted in it. */
   pin?: string[];
+  /** Simple mode is on (pause.ts): the life week the stories were left. Gone once they are picked up again. */
+  off?: number;
 }
 
 export const PERSON_MEMORY_CAP = 6;

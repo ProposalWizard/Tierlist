@@ -17,7 +17,7 @@ import type { FactOverride } from "@/lib/star/life/facts";
 import type { LiveEvent } from "@/lib/star/life/director";
 import type { ChoiceResult } from "@/lib/star/life/resolve";
 import { arcById, beatOf } from "@/lib/star/life/arcBook";
-import { arcMoment, bubblesFor, endOfDay, forceBeat, openBeat, playEnding, storyStrip, arcsOf, type ActivityResult, type ArcExtras, type BeatLive } from "@/lib/star/life/arcs";
+import { arcMoment, bubblesFor, endOfDay, forceBeat, openBeat, playEnding, simpleMoment, storyStrip, arcsOf, type ActivityResult, type ArcExtras, type BeatLive } from "@/lib/star/life/arcs";
 import { activityDone, autoBeat, cardLive, diceActivity, inviteAnswer, nodeLive, playCard, reply, ringAnswer, talkNode } from "@/lib/star/life/talk";
 import { roundMenuFor, playRoundLine, type RoundOffer } from "@/lib/star/life/roundMenu";
 import { screenFor, splitLines } from "@/lib/star/life/decision";
@@ -43,6 +43,9 @@ import type { StorySceneCtx } from "@/lib/star/cutscene/storyScenes";
 import type { TalkFrame } from "@/lib/star/cutscene/handover";
 import StoryCutscene from "./StoryCutscene";
 import RingScreen from "./RingScreen";
+import SimpleModeCard from "./SimpleModeCard";
+import { livingWorldHere } from "@/lib/star/life/flag";
+import { simpleModeOn, simpleModeTold } from "@/lib/star/life/simpleMode";
 import { midSceneFrom } from "@/lib/star/life/shapes";
 
 const K = "/star/life/kitman/";
@@ -98,6 +101,8 @@ export type StoryView =
   /** Story shapes (job L): a phone story's first call or text, before you pick up. */
   | { k: "ring"; b: BeatLive }
   | { k: "notices"; list: ArcNotice[] }
+  /** The first time anything happens: what these are and how to switch them off (SimpleModeCard). `go` plays it, `no` leaves it. */
+  | { k: "simple"; go: () => void; no: () => void }
   | { k: "phone"; tab: "promises" | "stories" }
   /** A short cut scene a choice (or a beat's opening) leads to, then `then` (job I, 28 Nov 2026). */
   | { k: "cutscene"; id: string; ctx: StorySceneCtx; then: StoryView | null; /** The live 3D talk's frame to hand over from (job H's TalkWorld3D). */ from?: TalkFrame | null;
@@ -115,6 +120,9 @@ export interface StoryOpts {
   mapOn?: boolean;
   /** Test page: offer "Roll it instead" on the drill. */
   allowDice?: boolean;
+  /** Follow the player's Simple mode setting, and explain it before the first thing that happens.
+   *  Default: in a career that has the living world; never on a test page. */
+  asCareer?: boolean;
 }
 
 /** The caller's lines for a game: its own, or the ones it borrows (Thursdays use the first night's). */
@@ -126,7 +134,7 @@ function callerLines(arcId: string, a: LifeActivity): string[] | undefined {
   return undefined;
 }
 
-export function useStory({ career, setCareer, rng, facts, toast, mapOn }: StoryOpts) {
+export function useStory({ career, setCareer, rng, facts, toast, mapOn, asCareer }: StoryOpts) {
   const [view, setView] = useState<StoryView | null>(null);
   const [queue, setQueue] = useState<StoryView[]>([]);
 
@@ -165,6 +173,9 @@ export function useStory({ career, setCareer, rng, facts, toast, mapOn }: StoryO
 
   /** A moment: notices first, then the beat that wants a screen, else the offer (his round menu). */
   const moment = useCallback((c0: CareerState, m: LifeMoment, f: FactOverride = facts, pre: ArcNotice[] = [], force?: string): boolean => {
+    const real = asCareer ?? livingWorldHere();
+    // Simple mode: nothing plays and his stories wait (lib/star/life/pause.ts)
+    if (real && simpleModeOn()) { setCareer(simpleMoment(c0, m)); return false; }
     const r = arcMoment(c0, m, { rng, facts: f, force, mapOn });
     let c = r.career;
     const list: StoryView[] = [];
@@ -175,15 +186,17 @@ export function useStory({ career, setCareer, rng, facts, toast, mapOn }: StoryO
       const o = openBeat(c, s.arc, s.beat);
       if (o) { c = o.career; list.push(viewForBeat(c, o.live)); }
     } else if (r.offers[0]) list.push({ k: "menu", id: r.offers[0].person });
-    setCareer(c);
-    show(list);
+    const go = () => { setCareer(c); show(list); };
+    // The very first one: say what these are first. Nothing has started until he says go, so "Just the football" loses nothing.
+    if (list.length && real && !simpleModeTold()) { setView({ k: "simple", go, no: () => { setCareer(simpleMoment(c0, m)); show([]); } }); setQueue([]); return true; }
+    go();
     return list.length > 0;
-  }, [facts, rng, setCareer, show, viewForBeat]);
+  }, [facts, rng, setCareer, show, viewForBeat, mapOn, asCareer]);
 
   const act = {
     arrive: () => { if (career && !moment(career, "arrive:training")) toast("Training: nothing for you today."); },
     /** Arrive at training on a career that is not on screen yet (the Start button). */
-    arriveWith: (c: CareerState) => { if (!moment(c, "arrive:training")) toast("Training: nothing for you today."); },
+    arriveWith: (c: CareerState, force?: string) => { if (!moment(c, "arrive:training", facts, [], force)) toast("Training: nothing for you today."); },
     nextMorning: () => {
       if (!career) return;
       const e = endOfDay(career, rng);
@@ -478,6 +491,7 @@ export function StoryScreen({ story, career, facts, setCareer, allowDice, stages
       <StoryCutscene key={`${v.id}-${JSON.stringify(v.ctx.lines ?? [])}`} id={v.id} ctx={v.ctx} from={v.from} startAt={v.startAt} career={careerLook(career)} onDone={story.cutsceneDone} />
     </div>
   );
+  if (v.k === "simple") return <SimpleModeCard career={career} onKeep={v.go} onFootball={v.no} />;
   if (v.k === "phone") return <PhoneLog career={career} tab={v.tab} onTab={(t) => story.setView({ k: "phone", tab: t })} onClose={story.act.close} />;
   if (v.k === "notices") return <NoticeScreen career={career} notices={v.list} onContinue={story.next} />;
   if (v.k === "invite") return <InviteScreen career={career} b={v.b} onAnswer={story.inviteChoose} />;

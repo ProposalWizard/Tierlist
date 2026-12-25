@@ -690,6 +690,11 @@ export const ADMIN_GUIDES = {
         ["📱 Phone", "Promises (what, who, when; kept and broken) and Stories (the quest log: the beats as dots, Den's clock, the next step and when)."],
         ["Nothing is saved", "The story lives in this sample career only; the real game does not read it (LIFE_IN_CAREER is false)."],
       ] },
+      { group: "Simple mode", items: [
+        ["▶ The first thing that ever happens", "Shows the one-time message a player gets before his first event: what these are, and that Simple mode in Settings turns them off. Let things happen plays the event; Just the football turns Simple mode on and nothing starts."],
+        ["Arrive at training", "The same moment again with the message already answered: with Simple mode on, nothing happens."],
+        ["Simple mode", "The switch itself (this device's real setting). The line under it counts the weeks your stories have waited; turn it off and every promise, offer and visit is as far away as when you left."],
+      ] },
       { group: "The phone: a Telltale moment", items: [
         ["The grey, slow world", "The other person (or the world) has forced the moment: the picture slows and goes grey, the man you answer keeps his colour. The bench picture stands in for the 3D world."],
         ["The white bar", "The clock. It shrinks to the middle, amber under 40%, red under 20%. When it runs out you said nothing, and that is an answer with its own result."],
