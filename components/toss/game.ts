@@ -37,7 +37,7 @@ const NONE: Three = [false, false, false], RATE = 60, PER = Math.round(1 / STEP 
 /** A won kick of this level, kept for watching back. */
 interface Reel { level: Level; flight: Flight }
 /** The flight from one kick to the next: where everything was, and how far along it is. */
-interface Trip { t: number; secs: number; shot: Shot; way: T.CatmullRomCurve3; ball: V; q: T.Quaternion }
+interface Trip { t: number; secs: number; shot: Shot; way: T.CatmullRomCurve3; ball: V; q: T.Quaternion; /** the ball rides on this toy, from here to there on it */ on?: { i: number; a: V; b: V } }
 
 /** One kick, written down. Frame 0 is the ball still on its spot. */
 class Flight {
@@ -190,7 +190,7 @@ export class Toss {
     } else {
       if (!f.over) f.run(this.play < 0.05 ? 5 : 7); if (this.hold > 0) this.hold -= dt; const slow = f.slow.find(([a, b]) => this.play >= a && this.play < b), want = at === "watch" ? this.cuts[this.cut]?.rate ?? 1 : slow && !this.calm ? slow[2] : 1; this.rate += (want - this.rate) * (1 - Math.exp(-dt / (want < this.rate ? 0.05 : 0.09))); if (at === "watch") this.rate = want;
       bt = dt * this.rate; if (this.hold <= 0) this.play = Math.min(this.play + bt, f.over ? 60 : f.known); this.pose(f); this.tell(f);
-      if (at === "watch") shot = this.watching(f); else { const m = this.sim.toy(this.level.target)!.mouth(), near = f.over && (f.inAt >= 0 || f.near) ? Math.min(1, Math.max(0, (this.play - ((f.inAt >= 0 ? f.inAt : f.closest) - 0.55)) / 0.4)) : 0; const o = this.carry(), less = (p: V) => ({ x: p.x - o.x, y: p.y - o.y, z: p.z - o.z }); shot = this.carried(this.lean.update(dt, { ball: at === "won" ? undefined : less(f.at(this.play)), near, spot: m ? less(m.p) : undefined }), o); }
+      if (at === "watch") shot = this.watching(f); else { const m = this.sim.toy(this.level.target)!.mouth(), near = f.over && (f.inAt >= 0 || f.near) ? Math.min(1, Math.max(0, (this.play - ((f.inAt >= 0 ? f.inAt : f.closest) - 0.55)) / 0.4)) : 0; const o = this.carry(), less = (p: V) => ({ x: p.x - o.x, y: p.y - o.y, z: p.z - o.z }); shot = this.carried(this.lean.update(dt, { ball: at === "won" ? undefined : less(f.at(this.play)), near, spot: m ? less(m.p) : undefined, off: this.sim.ride ? o : undefined }), o); }
       if (at === "play" && f.over) { if (f.inAt >= 0) { if (this.play > f.inAt + (this.last ? 0.62 : 0.34)) { if (this.last) this.win(f); else shot = this.onto(f, shot); } } else if (this.play > f.giveUp) this.reset(); }
       if (at === "won") this.pop(dt);
     }
@@ -204,8 +204,8 @@ export class Toss {
   private onto(f: Flight, shot: Shot): Shot {
     const c = f.marks[f.marks.length - 1].c; this.kept = c.map((x, i) => (legOfStar(this.whole, this.whole.stars[i]) <= this.k ? x.done : false)) as Three; this.reel.push({ level: this.level, flight: f });
     const n = this.whole.then![this.k], was = new Map(this.stage.views.map((v, i) => [v.id, this.mix[i].slice()])), ball = f.at(this.play), q = BQ.clone(); this.k++; const l = (this.level = leg(this.whole, this.k)); this.flight = null; this.aim = null; this.grab = null; this.lastKick = null; this.guide.last(null); this.ghost = 0; this.misses = 0; this.fresh();
-    this.stage.setLevel(l, this.sim); this.poses = this.read(); this.prev = this.poses; this.mix = this.poses.map((p) => p.slice()); const secs = this.calm ? 0.5 : n.secs ?? 1.5; this.mend = { from: this.stage.views.map((v) => was.get(v.id)), k: 0, secs }; this.drop = 1; this.since = -secs; const b = baseShot(l); this.lean.set(b); this.lean.update(0, {});
-    this.trip = { t: 0, secs, shot: { ...shot, at: shot.at.clone(), look: shot.look.clone() }, way: new T.CatmullRomCurve3([shot.at.clone(), ...(n.via ?? []).map((p) => new T.Vector3(...p)), b.at.clone()], false, "centripetal"), ball, q }; const m = this.sim.toy(l.target)?.mouth(); if (m) this.guide.target(m); this.set({ flying: false, counts: this.count(), leg: this.k, sx: 0, sy: 0 }); this.sound.play("whoosh", 0.5, 0.8); return shot;
+    this.stage.setLevel(l, this.sim); this.poses = this.read(); this.prev = this.poses; this.mix = this.poses.map((p) => p.slice()); const secs = this.calm ? 0.5 : n.secs ?? 1.5; this.mend = { from: this.stage.views.map((v) => was.get(v.id)), k: 0, secs }; this.drop = 1; this.since = -secs; const j = l.on ? this.stage.views.findIndex((v) => v.id === l.on) : -1, seat = j < 0 ? undefined : { i: j, a: this.stage.views[j].local(was.get(l.on!) ?? this.poses[j], ball), b: this.stage.views[j].local(this.poses[j], this.spot()) }; const b = baseShot(l); this.lean.set(b); this.lean.update(0, {});
+    this.trip = { t: 0, secs, shot: { ...shot, at: shot.at.clone(), look: shot.look.clone() }, way: new T.CatmullRomCurve3([shot.at.clone(), ...(n.via ?? []).map((p) => new T.Vector3(...p)), b.at.clone()], false, "centripetal"), ball, q, on: seat };  const m = this.sim.toy(l.target)?.mouth(); if (m) this.guide.target(m); this.set({ flying: false, counts: this.count(), leg: this.k, sx: 0, sy: 0 }); this.sound.play("whoosh", 0.5, 0.8); return shot;
   }
   /** On the way to the next kick. */
   private travel(to: Shot, dt: number): Shot {
@@ -216,7 +216,7 @@ export class Toss {
   private pose(f: Flight) { const x = Math.min(f.stills.length - 1, Math.max(0, this.play * RATE)), i = Math.floor(x), a = f.stills[i], b = f.stills[Math.min(f.stills.length - 1, i + 1)], k = x - i; this.mix = this.stage.views.map((v, j) => { const o = this.mix[j] && this.mix[j].length === b.poses[j].length ? this.mix[j] : [], A = a.poses[j], B = b.poses[j]; for (let n = 0; n < B.length; n++) o[n] = A[n] + (B[n] - A[n]) * k; return o; }); BQ.copy(a.q).slerp(b.q, k); }
   private paint(s: Shot, dt: number) {
     const f = this.flight, p = f ? f.at(this.play) : this.spot(); let squash: { d: V; k: number } | undefined;
-    if (!f && this.trip) { const g = this.trip, e = smooth(Math.min(1, (g.t / g.secs) * 1.25)), a = g.ball; p.x = a.x + (p.x - a.x) * e; p.z = a.z + (p.z - a.z) * e; p.y = a.y + (p.y - a.y) * e + Math.sin(e * Math.PI) * Math.min(0.35, 0.06 * Math.hypot(p.x - a.x, p.z - a.z)); BQ.copy(g.q).slerp(SPOT_Q, e); }
+    if (!f && this.trip) { const g = this.trip, e = smooth(Math.min(1, (g.t / g.secs) * 1.25)), a = g.ball; if (g.on) { const { a: A, b: B, i } = g.on, w = this.stage.views[i].place(this.mix[i], { x: A.x + (B.x - A.x) * e, y: A.y + (B.y - A.y) * e, z: A.z + (B.z - A.z) * e }); p.x = w.x; p.y = w.y; p.z = w.z; } else { p.x = a.x + (p.x - a.x) * e; p.z = a.z + (p.z - a.z) * e; p.y = a.y + (p.y - a.y) * e + Math.sin(e * Math.PI) * Math.min(0.35, 0.06 * Math.hypot(p.x - a.x, p.z - a.z)); } BQ.copy(g.q).slerp(SPOT_Q, e); }
     else if (!f) { BQ.copy(SPOT_Q); if (this.drop < 1) { const t = this.drop, h = t < 0.62 ? 0.34 * (1 - (t / 0.62) ** 2) : 0.05 * Math.sin(((t - 0.62) / 0.38) * Math.PI); p.y += h; if (t > 0.6 && t < 0.78) squash = { d: { x: 0, y: 1, z: 0 }, k: 0.9 }; } else if (this.aim) squash = { d: { x: 0, y: 1, z: 0 }, k: 1 - this.aim.power * 0.035 }; }
     else squash = this.squashAt(f);
     this.stage.post.last.fade.value = 0.15 + 0.85 * this.fade; if (!this.blind) this.stage.draw({ shot: s, ball: { p, q: BQ, squash }, poses: this.mix, t: this.wall, air: this.play, dt });

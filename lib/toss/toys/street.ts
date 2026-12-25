@@ -93,7 +93,7 @@ export class Bus extends ToyBody {
   step(dt: number, s: Sim) { this.t += dt; this.place(); if (!this.told && s.phase === "fly") { this.told = true; if (s.ride === this && Math.hypot(this.f.v.x, this.f.v.z) > 0.5) s.tell({ e: "does", t: 0, toy: this.id, what: "moving", at: { ...this.f.p } }); } }
   partOf(part: string, b: V3) { if (part !== "side") return part; const q = toLocal(this.f, b); return Math.abs(q.x) < Z.bus.w / 2 - 0.03 && Math.abs(q.z) < Z.bus.l / 2 - 0.03 ? "inside" : q.y > Z.bus.top - 0.05 ? "rim" : "outside"; }
   mouth() { const { w, l, top } = Z.bus; return { p: v3(this.f.p.x, top, this.f.p.z), r: w / 2, n: Y, box: [w / 2 - 0.05, l / 2 - 0.05] as [number, number], u: rot(this.f.m, X) }; }
-  holds(b: Ball) { const q = toLocal(this.f, b.p); return q.y < Z.bus.top - 0.05 && q.y > Z.bus.floor && Math.abs(q.x) < Z.bus.w / 2 && Math.abs(q.z) < Z.bus.l / 2 && slow(b, this.f, Z.bus.top - q.y); }
+  holds(b: Ball) { const q = toLocal(this.f, b.p); return q.y < Z.bus.top - 0.05 && q.y > Z.bus.floor && Math.abs(q.x) < Z.bus.w / 2 && Math.abs(q.z) < Z.bus.l / 2 && (q.y < Z.bus.floor + 0.35 || slow(b, this.f, Z.bus.top - q.y)); }
 }
 
 /** Shut, waiting, swinging, open. */

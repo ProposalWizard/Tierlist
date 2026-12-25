@@ -24,7 +24,7 @@ export const STREET_ART: WorldArt = {
     if (kind === "glow" || kind === "lantern") return [kind, () => bulb(u, kind === "glow" ? 7 : 5, "LAMP")]; if (kind === "lampshade") return [kind, () => bulb(u, 3.4, "BED")];
     const k = DAMP[kind] ?? DAMP.plain; return [kind, () => surface(u, pics, true, { ...k, def: [...(k.def ?? []), "LAMPS"] })];
   },
-  looks: { paint: { rough: 0.17, shine: 1.35, rich: 0.86 }, plain: { rough: 0.36 }, canvas: { rough: 0.85, shine: 0.5, two: true, def: ["THIN"] }, street: DAMP.street, wood: DAMP.wood },
+  looks: { paint: { rough: 0.17, shine: 1.7, rich: 0.86, def: ["DROPS"] }, plain: { rough: 0.36 }, canvas: { rough: 0.85, shine: 0.5, two: true, def: ["THIN"] }, street: DAMP.street, wood: DAMP.wood },
   toy: (kind, u) => (kind === "pane" ? glass(u) : kind === "glow" ? bulb(u, 1.6) : null),
   dome: dusk, views: STREET_VIEWS, extra: ({ kit, stage }) => new Live(kit, stage),
   icons: {

@@ -71,7 +71,7 @@ export class Live implements Extra {
   }
   level(l: Level) {
     const m: Mood = l.mood ?? {}, night = m.night ?? 0; this.to = { rain: m.rain ?? 0, night, lamps: m.lamps ?? step(0.16, 0.42, night) }; const id = l.id.split(".")[0]; if (id !== this.was || l.id === id) this.at = { ...this.to }; this.was = id;
-    this.bed = l.target === "bedroom" ? 0 : l.cam.at[0] > 5 ? 1 : night > 0.35 && night < 0.95 ? 0.6 : 0;
+    this.bed = l.target === "bedroom" ? 0.7 : l.cam.at[0] > 5 ? 1 : night > 0.35 && night < 0.95 ? 0.6 : 0;
   }
   frame(m: Moment) {
     const { at, to, u, base: B } = this, k = 1 - Math.exp(-Math.min(0.1, m.dt) / 0.9); for (const n of ["rain", "night", "lamps"] as const) at[n] += (to[n] - at[n]) * k; const n = at.night, day = (1 - step(0, 0.62, n)), t = Math.pow(n, 0.8);

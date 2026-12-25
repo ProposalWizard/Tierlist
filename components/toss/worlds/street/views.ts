@@ -6,18 +6,28 @@ import S from "../../../../lib/toss/sets/street.json";
 import type { ToyOf } from "../../../../lib/toss/types";
 import { dress, frameIn, frameOut, type Kit, type Painters, part, type Pose, type Round, shadowy, View } from "../../scene/toys";
 
+type V3 = { x: number; y: number; z: number };
 const rad = Math.PI / 180;
 const set = <V extends View>(v: V, size: Round[], foot: Round | null = null): V => { v.size = size; v.foot = foot; return v; };
 const all = (k: Kit, ...names: string[]) => { const g = new T.Group(); for (const n of names) if (k.has(n)) g.add(part(k, n)); return g; };
 class Still_ extends View { constructor(k: Kit, t: { id: string; at: readonly number[]; yaw: number }, name: string) { super(t.id); const g = part(k, name); g.position.set(t.at[0], t.at[1], t.at[2]); g.rotation.y = t.yaw * rad; this.group.add(g); } }
 
 class BusView extends View {
-  private g: T.Group; private wheels: T.Object3D[] = [];
-  constructor(k: Kit, t: ToyOf<"bus">) { super(t.id); this.g = all(k, "bus.body", "bus.trim", "bus.glass", "bus.seat", "bus.lamp"); this.g.rotation.y = Math.atan2(-(t.to[0] - t.from[0]), -(t.to[2] - t.from[2])); this.group.add(this.g); void this.wheels; }
-  read(b: ToyBody) { const { p } = (b as Bus).f; return [p.x, p.y, p.z]; }
-  show(p: Pose) { this.g.position.set(p[0], p[1], p[2]); }
-  /** Going round again: do not slide back through everything. */
-  between(a: Pose, b: Pose, k: number, out: Pose = []) { if (Math.hypot(a[0] - b[0], a[2] - b[2]) > 25) { out[0] = b[0]; out[1] = b[1]; out[2] = b[2]; return out; } return super.between(a, b, k, out); }
+  private g: T.Group; private yaw: number;
+  constructor(k: Kit, t: ToyOf<"bus">) { super(t.id); this.g = all(k, "bus.body", "bus.trim", "bus.glass", "bus.seat", "bus.lamp"); this.yaw = Math.atan2(-(t.to[0] - t.from[0]), -(t.to[2] - t.from[2])); this.group.add(this.g); }
+  read(b: ToyBody) { const { p } = (b as Bus).f; return [p.x, p.y, p.z, this.yaw]; }
+  show(p: Pose) { this.g.position.set(p[0], p[1], p[2]); this.g.rotation.y = p[3]; }
+  between(a: Pose, b: Pose, k: number, out: Pose = []) {
+    const turn = Math.atan2(Math.sin(b[3] - a[3]), Math.cos(b[3] - a[3]));
+    if (Math.abs(turn) > 0.1) { // from one road into the next: round the corner, nose first
+      const e = 1 - k, cx = b[0], cz = a[2]; out[0] = e * e * a[0] + 2 * e * k * cx + k * k * b[0]; out[1] = b[1]; out[2] = e * e * a[2] + 2 * e * k * cz + k * k * b[2];
+      const s = Math.min(1, Math.max(0, (k - 0.12) / 0.76)); out[3] = a[3] + turn * s * s * (3 - 2 * s); return out;
+    }
+    if (Math.hypot(a[0] - b[0], a[2] - b[2]) > 25) { out.length = 0; out.push(...b); return out; } // going round again: do not slide back through everything
+    return super.between(a, b, k, out);
+  }
+  place(p: Pose, l: V3): V3 { const c = Math.cos(p[3]), s = Math.sin(p[3]); return { x: p[0] + l.x * c + l.z * s, y: p[1] + l.y, z: p[2] - l.x * s + l.z * c }; }
+  local(p: Pose, w: V3): V3 { const c = Math.cos(p[3]), s = Math.sin(p[3]), x = w.x - p[0], z = w.z - p[2]; return { x: x * c - z * s, y: w.y - p[1], z: x * s + z * c }; }
 }
 class CarView extends View {
   private g: T.Group; private lights: T.Mesh[] = [];

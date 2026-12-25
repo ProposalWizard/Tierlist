@@ -6,13 +6,13 @@ import * as T from "three";
 import { SETS } from "../../lib/toss/sets";
 import { BALL_R } from "../../lib/toss/sim";
 import { type Collider, touch } from "../../lib/toss/shapes";
-import type { Level, Ride } from "../../lib/toss/types";
+import type { SetId, Level, Ride } from "../../lib/toss/types";
 import type { Shot } from "./scene/stage";
 
 type V = { x: number; y: number; z: number };
 const vec = (p: V) => new T.Vector3(p.x, p.y, p.z), P3 = (a: readonly number[]) => new T.Vector3(a[0], a[1], a[2]);
 type Base = Shot & { ride?: Ride[] };
-export const baseShot = (l: Level): Base => ({ at: P3(l.cam.at), look: P3(l.cam.look), fov: l.cam.fov, sharp: sharpFor(P3(l.cam.at), P3(l.ball), 9), ride: l.ride && [{ by: l.ball, at: l.cam.at, look: l.cam.look, hold: 0.8, fov: l.cam.fov }, ...l.ride] });
+export const baseShot = (l: Level): Base => ({ at: P3(l.cam.at), look: P3(l.cam.look), fov: l.cam.fov, sharp: sharpFor(P3(l.cam.at), P3(l.ball), ...(DEEP[l.set] ?? [9, 15])), ride: l.ride && [{ by: l.ball, at: l.cam.at, look: l.cam.look, hold: 0.8, fov: l.cam.fov }, ...l.ride] });
 /** Moving along with a ball on a long run: it only ever goes forward, one place at a time, so a ball that rolls back or takes a short cut never throws the camera about. */
 class Rider {
   k = 0; constructor(private r: Ride[]) {}
@@ -25,7 +25,9 @@ class Rider {
   end() { this.k = this.r.length - 1; }
 }
 /** The ball and the target are sharp; what is far beyond goes soft. */
-function sharpFor(eye: T.Vector3, near: V, far: number): [number, number, number] { const d = eye.distanceTo(vec(near)); return [Math.max(0.35, d * 0.62), Math.max(far, d + 3), Math.max(far, d + 3) + 15]; }
+function sharpFor(eye: T.Vector3, near: V, far: number, deep = 15): [number, number, number] { const d = eye.distanceTo(vec(near)); return [Math.max(0.35, d * 0.62), Math.max(far, d + 3), Math.max(far, d + 3) + deep]; }
+/** Worlds with something worth seeing a long way off: sharp to here, soft this much further on. */
+const DEEP: { [K in SetId]?: [number, number] } = { street: [24, 130] };
 
 // ---------------------------------------------------------------- finding a place to stand
 const walls = new Map<string, Collider[]>(), near = (l: Level, p: V, r: number) => { let w = walls.get(l.set); if (!w) walls.set(l.set, (w = SETS[l.set]!.parts())); return w.some((c) => touch(c, p, r)); };
@@ -73,6 +75,7 @@ export function cutsFor(l: Level, path: (t: number) => V, inAt: number, mouth: V
 }
 
 // ---------------------------------------------------------------- the live camera
+const ZERO: V = { x: 0, y: 0, z: 0 };
 /** Follows with weight: no snapping, no overshoot. */
 export class Lean {
   at = new T.Vector3(); look = new T.Vector3(); fov = 60; private base!: Base; private rider: Rider | null = null; private last: V = { x: 0, y: 0, z: 0 }; private shakeK = 0; private punchK = 0; private t = 0; calm = false;
@@ -80,10 +83,11 @@ export class Lean {
   shake(k: number) { this.shakeK = Math.min(1, this.shakeK + k); }
   punch(k: number) { this.punchK = Math.min(1.5, this.punchK + k); }
   /** `pull` 0..1 while aiming · `ball` while it flies · `near` 0..1 how much this is a moment · `spot` what the moment is about. */
-  update(dt: number, o: { pull?: number; ball?: V; near?: number; spot?: V; home?: boolean }): Shot {
+  update(dt: number, o: { pull?: number; ball?: V; near?: number; spot?: V; home?: boolean; /** how far the ball's seat has been carried: a ride's own places stay put in the world */ off?: V }): Shot {
     const b = this.base, dir = b.look.clone().sub(b.at).normalize(), at = b.at.clone(), look = b.look.clone(); let fov = b.fov, k = 1 - Math.exp(-dt / (o.home ? 0.085 : 0.26));
     if (this.rider) { // a long run
-      const r = this.rider; if (o.home) { if (r.k > 0) this.set(b); } else { if (o.ball) { this.last = o.ball; r.pass(o.ball); } else if (o.near && o.spot) { this.last = o.spot; if (!r.k) r.end(); } const s = r.shot(this.last); if (r.k > 0) { at.copy(s.at); look.copy(s.look); fov = s.fov; k = 1 - Math.exp(-dt / 0.16); if (o.near && o.spot) { look.lerp(vec(o.spot), 0.35 * o.near); fov -= 5 * o.near; } o = {}; } }
+      const D = o.off ?? ZERO, world = (p: V): V => ({ x: p.x + D.x, y: p.y + D.y, z: p.z + D.z }); if (!o.home && o.off && this.rider.k === 0) { const [a, ...more] = b.ride!, mv = (p: Ride["by"]): Ride["by"] => [p[0] + D.x, p[1] + D.y, p[2] + D.z]; this.rider = new Rider([{ ...a, by: mv(a.by), at: mv(a.at), look: a.look && mv(a.look) }, ...more]); }
+      const r = this.rider; if (o.home) { if (r.k > 0) this.set(b); } else { if (o.ball) { this.last = world(o.ball); r.pass(this.last); } else if (o.near && o.spot) { this.last = world(o.spot); if (!r.k) r.end(); } const s = r.shot(this.last); if (r.k > 0) { at.copy(s.at).sub(vec(D)); look.copy(s.look).sub(vec(D)); fov = s.fov; k = 1 - Math.exp(-dt / 0.16); if (o.near && o.spot) { look.lerp(vec(o.spot), 0.35 * o.near); fov -= 5 * o.near; } o = {}; } }
     }
     if (o.pull) { at.addScaledVector(dir, -0.10 * o.pull); fov += 1.4 * o.pull; k = 1 - Math.exp(-dt / 0.07); }
     if (o.ball) { const p = vec(o.ball), low = Math.min(1, Math.max(0, (p.y - BALL_R) / 2)); look.lerp(p, 0.16 + 0.1 * low); at.addScaledVector(dir, 0.16); }

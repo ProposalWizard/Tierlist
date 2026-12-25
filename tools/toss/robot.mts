@@ -21,6 +21,7 @@ import { LEVELS } from "../../lib/toss/worlds";
 import { allLegs, legOfStar, legsOf } from "../../lib/toss/legs";
 import { moves, play } from "../../lib/toss/play";
 import { pull } from "../../lib/toss/aim";
+import { STEP } from "../../lib/toss/sim";
 import type { Kick, Level } from "../../lib/toss/types";
 
 const TALL = 844; // a phone, in pixels
@@ -38,11 +39,13 @@ export function study(l: Level, n: number, shakes = 60): Report {
     const k = pull(l, px / TALL, py / TALL, sx, sy); if (!k) return null; const r = play(l, k, w, undefined, true);
     r.stars.forEach((s, i) => { if (s) { count[i]++; won[i].push({ k, w, px: [px, py] }); } }); return r.stars;
   };
+  // nobody can kick while the camera is still flying in: half a second to pull after that
+  const [id, part] = l.id.split("."), early = part ? Math.ceil(((LEVELS.find((x) => x.id === id)?.then?.[Number(part) - 2].secs ?? 1.5) * 0.85 + 0.45) / STEP) : Math.ceil(0.5 / STEP);
   // the sensible pulls: any strength, aimed within a hand's width of the target
   let kicks = 0; const spin = l.spin;
   while (kicks < n) {
     const len = (0.12 + 0.88 * R()) * 0.235 * TALL, ang = (R() - 0.5) * 1.7, use = spin && R() < 0.6;
-    one(Math.sin(ang) * len, Math.cos(ang) * len, use ? R() * 2 - 1 : 0, use && R() < 0.5 ? R() * 2 - 1 : 0, live ? Math.floor(R() * 900) : 0); kicks++;
+    one(Math.sin(ang) * len, Math.cos(ang) * len, use ? R() * 2 - 1 : 0, use && R() < 0.5 ? R() * 2 - 1 : 0, live ? early + Math.floor(R() * 900) : 0); kicks++;
   }
   const lucky = [...count]; // what follows searches near the wins, so it must not be counted as luck
   // round every win, look closer: the middle of the biggest patch is the pull a person learns
@@ -50,13 +53,13 @@ export function study(l: Level, n: number, shakes = 60): Report {
   function hunt(list: (typeof won)[0], i: number): Win | null {
     if (!list.length) { // nothing yet: search harder near the wins of the easier star
       const near = won[0].length ? won[0] : null; let tries = 0;
-      while (!won[i].length && tries++ < n * 2) { const b = near ? near[Math.floor(R() * near.length)] : null; const px = b ? b.px[0] + gauss() * 14 : (R() - 0.5) * 240, py = b ? b.px[1] + gauss() * 14 : 30 + R() * 170; one(px, py, spin ? R() * 2 - 1 : 0, spin ? R() * 2 - 1 : 0, live ? Math.floor(R() * 900) : 0); }
+      while (!won[i].length && tries++ < n * 2) { const b = near ? near[Math.floor(R() * near.length)] : null; const px = b ? b.px[0] + gauss() * 14 : (R() - 0.5) * 240, py = b ? b.px[1] + gauss() * 14 : 30 + R() * 170; one(px, py, spin ? R() * 2 - 1 : 0, spin ? R() * 2 - 1 : 0, live ? early + Math.floor(R() * 900) : 0); }
       if (!won[i].length) return null; list = won[i];
     }
     const near = (a: (typeof list)[0], b: (typeof list)[0]) => Math.hypot(a.px[0] - b.px[0], a.px[1] - b.px[1]) + 25 * Math.hypot(a.k.sx - b.k.sx, a.k.sy - b.k.sy) + Math.abs(a.w - b.w) * 0.6;
     const pick = list.slice(0, 400).map((a) => ({ a, c: list.slice(0, 400).filter((b) => near(a, b) < 16).length })).sort((x, y) => y.c - x.c).slice(0, 6);
     let best: Win | null = null;
-    const test = (px: number, py: number, sx: number, sy: number, w: number, m: number) => { let ok = 0; for (let q = 0; q < m; q++) { const k = pull(l, (px + gauss() * 3) / TALL, (py + gauss() * 3) / TALL, sx, sy); if (k && play(l, k, live ? Math.max(0, w + Math.round(gauss() * 8)) : w, undefined, true).stars[i]) ok++; } return ok / m; };
+    const test = (px: number, py: number, sx: number, sy: number, w: number, m: number) => { let ok = 0; for (let q = 0; q < m; q++) { const k = pull(l, (px + gauss() * 3) / TALL, (py + gauss() * 3) / TALL, sx, sy); if (k && play(l, k, live ? Math.max(early, w + Math.round(gauss() * 8)) : w, undefined, true).stars[i]) ok++; } return ok / m; };
     for (const { a } of pick) {
       let [px, py] = a.px, s = test(px, py, a.k.sx, a.k.sy, a.w, 16);
       for (let q = 0; q < 10; q++) { const x = px + gauss() * 5, y = py + gauss() * 5, v = test(x, y, a.k.sx, a.k.sy, a.w, 16); if (v > s) { s = v; px = x; py = y; } }

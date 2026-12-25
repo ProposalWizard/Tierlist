@@ -48,6 +48,14 @@ def bus(B):
             for k in (.4, 1.04): tube(d, [(sx * k, floor, z), (sx * k, floor + .38, z)], .016, 7, tint=STEEL)
     for sx in (-1, 1): tube(d, curve([(sx * (w - .06), top, z0 + .5), (sx * (w - .06), top + .16, z0 + .65), (sx * (w - .06), top + .16, 0), (sx * (w - .06), top + .16, z1 - .5), (sx * (w - .06), top, z1 - .35)], 30), .018, 8, tint=CREAM); [tube(d, [(sx * (w - .06), top, z), (sx * (w - .06), top + .16, z)], .012, 6, tint=CREAM) for z in np.linspace(z0 + 1.4, z1 - 1.4, 5)]
     sheet(g, (-w + .1, top + .01, z0 + .09), (2 * w - .2, 0, 0), (0, .34, .07), 4, 1, tint=(.1, .11, .12, .2)); tube(d, [(-w + .1, top + .36, z0 + .16), (w - .1, top + .36, z0 + .16)], .014, 7, tint=CREAM)
+    # inside the front and sides of the top deck: panels with seams, a rail to lean on, screws, a kick strip
+    zi, xi, H0 = z0 + .062, w - .062, top - floor
+    for i in range(1, 5): box(p, (.026, H0 - .20, .012), T(-w + .2 + i * (2 * w - .4) / 5, floor + H0 / 2 - .02, zi), .005, (0, 3, 0), tint=shade(RED, .8))
+    for y, h, c in ((floor + .07, .12, DARK), (top - .10, .045, CREAM), (floor + .56, .022, shade(RED, .85))): box(d, (2 * w - .42, h, .018), T(0, y, zi), .006, (6, 1, 0), tint=c); [box(d, (.018, h, L - .8), T(sx * xi, y, 0), .006, (0, 1, 10), tint=c) for sx in (-1, 1)]
+    for i in range(1, 9): z = z0 + .3 + i * (L - .6) / 9; [box(p, (.012, H0 - .20, .026), T(sx * xi, floor + H0 / 2 - .02, z), .005, (0, 3, 0), tint=shade(RED, .8)) for sx in (-1, 1)]
+    for i in range(5):
+        for y in (floor + .20, top - .17):
+            for k in (-.17, .17): lathe(d, [(.011, 0), (.009, .005), (0, .007)], 8, T(-w + .2 + (i + .5) * (2 * w - .4) / 5 + k, y, zi) @ RX(90), tint=STEEL)
     # front (-z) and back
     box(p, (1.3, .26, .05), T(0, 2.62, z0 - .01), .02, (4, 0, 0), tint=DARK); box(l, (1.14, .15, .02), T(0, 2.62, z0 - .04), .004, (3, 0, 0), tint=shade(HEAD, .28)) # blind: lit, no words
     box(d, (1.2, .34, .05), T(0, .62, z0 - .01), .02, (6, 0, 0), tint=DARK); [box(d, (1.12, .012, .02), T(0, .5 + i * .04, z0 - .04), .003, (3, 0, 0), tint=STEEL) for i in range(7)]

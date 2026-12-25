@@ -8,7 +8,7 @@ const AWNING: ToyOf<"awning"> = { kind: "awning", id: "awning" };
 export const STREET_LEVELS: Level[] = [
   {
     id: "s01", name: "Over the Wall", set: "street", mood: { rain: 1, night: 0 },
-    cam: { at: [0.55, 2.95, 18.2], look: [0.05, 0.9, 8.4], fov: 60 }, ball: [0.3, 0, 16.2], reach: [3, 10], loft: [60, 50], spin: false,
+    cam: { at: [0.5, 2.55, 18.35], look: [0.05, 0.7, 8.4], fov: 64 }, ball: [0.3, 0, 15.3], reach: [3, 10], loft: [60, 50], spin: false,
     toys: [AWNING, { kind: "skip", id: "skip", at: [0, 0, 9.3], yaw: 8 }], target: "skip", par: 1,
     stars: [{ ...IN, say: "In the skip" }, { icon: "straight", say: "No bounce", need: [{ straight: true }] }, { icon: "clean", say: "Don't touch the sides", need: [{ not: ["rim", "outside", "tarmac"] }] }],
   },
@@ -44,11 +44,13 @@ export const STREET_LEVELS: Level[] = [
   },
   {
     id: "s07", name: "Top Deck", set: "street", mood: { night: 0.45 },
-    cam: { at: [0.5, 2.35, 18.2], look: [-0.2, 2.35, 9], fov: 60 }, ball: [0.25, 0, 16.4], reach: [2.6, 8.5], loft: [70, 62], spin: false,
-    toys: [AWNING, { kind: "bus", id: "bus", from: [17, 0, 11.4], to: [-17, 0, 11.4], secs: 9.5, start: 2 }], target: "bus", par: 4,
+    cam: { at: [0.5, 2.3, 18.35], look: [-0.05, 1.1, 9], fov: 66 }, ball: [0.3, 0, 15.2], reach: [2.4, 8], loft: [72, 64], spin: false,
+    toys: [AWNING, { kind: "bus", id: "bus", from: [17, 0, 11.4], to: [-17, 0, 11.4], secs: 9.5, start: 2 }], ride: [{ by: [0, 4.4, 13], at: [0.2, 4.9, 17.6], fov: 62 }, { by: [-0.2, 2.8, 11.4], at: [-0.4, 5.4, 16.6], fov: 58 }],
+    target: "bus", par: 4,
     then: [{
-      cam: { at: [-2.3, 4.5, 8.9], look: [1.7, 3.05, -4], fov: 68 }, ball: [-1.55, 2.35, 5.9], on: "bus", reach: [4, 14], loft: [50, 40], target: "bedroom", secs: 3.4, via: [[-1.5, 6.6, 15.5], [-2.2, 5.4, 11]], mood: { night: 0.6 },
-      toys: [{ kind: "bus", id: "bus", from: [-1.65, 0, 8.6], to: [-1.65, 0, -2.4], secs: 9, once: true }],
+      cam: { at: [-2.45, 4.45, 8.7], look: [4.1, 3.3, -4.2], fov: 72 }, ball: [-1.55, 2.35, 5.9], on: "bus", reach: [4, 14], loft: [50, 40], target: "bedroom", secs: 3.4, via: [[0.2, 6.6, 17.2], [-2.0, 6.5, 13.8]],
+      ride: [{ by: [2.6, 5.2, -4.2], at: [-0.1, 4.7, -1.2], fov: 58 }, { by: [4.9, 4.2, -6.7], at: [2.2, 4.35, -5.2], look: [5.4, 4.0, -6.8], hold: 0.7, fov: 52 }], mood: { night: 0.6 },
+      toys: [{ kind: "bus", id: "bus", from: [-1.65, 0, 8.6], to: [-1.65, 0, 0.8], secs: 7, once: true }],
     }],
     stars: [{ icon: "bus", say: "Catch the bus", need: [], at: 0 }, { icon: "bedroom", say: "Through the bedroom window", need: [] }, { icon: "moving", say: "Do it before the bus stops", need: [{ does: "bus", what: "moving" }] }],
   },

@@ -9,7 +9,7 @@ export const STREET_GLSL = /* glsl */ `
 uniform vec3 uSkyT; uniform float uLampK, uCas, uFront, uNight, uRain, uBed; uniform sampler2D uLamps;
 vec3 skyT() { return uSkyT; }
 // ---- lamps follow the night, or come on one after another from the one you hit
-float lampOn(vec3 p) { return max(uLampK, uCas * (1. - smoothstep(uFront - 3.5, uFront, abs(p.z - ${f(LAMP0)})))); }
+float lampOn(vec3 p) { if (p.x > ${f(S.road.front + 0.1)} && p.z > ${f(S.bedroom.z[0] - 2)} && p.z < ${f(S.bedroom.z[1] + 2)} && p.y > ${f(S.bedroom.y[0] - 0.9)} && p.y < 5.8) return uBed * 1.5; return max(uLampK, uCas * (1. - smoothstep(uFront - 3.5, uFront, abs(p.z - ${f(LAMP0)})))); }
 vec3 lampAt(vec3 p, vec3 n) {
   vec3 s = vec3(0.); vec3 at[${N}] = vec3[${N}](${S.lamps.map(([x, z]) => `vec3(${f(x)}, ${f(H)}, ${f(z)})`).join(", ")});
   for (int i = 0; i < ${N}; i++) { vec3 d = at[i] - p; float r = max(dot(d, d), .25); d *= inversesqrt(r); s += vec3(1., .60, .28) * (6.4 / r) * (.22 + .78 * max(dot(n, d), 0.)) * lampOn(at[i]); }
