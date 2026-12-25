@@ -2204,6 +2204,20 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const coachLines = coachFirstChance ? COACH_LINES[0]
     : isStoryCareer && (career?.careerStats?.appearances ?? 0) === 0 && !coachFirstHeader && !firstUse && !runLive
       && !(scenarioRef.current && isAirKind(scenarioRef.current.kind)) ? COACH_LINES[coachChanceNow - 1] : undefined;
+  // M34: your first chance as captain gets one clear box, then never again (kept on this device, like the lines above).
+  const captainBox = !!career?.captain && !coached.captain && phase === "aim" && !leadInOn && !firstUse && !coachLines && !coachFirstHeader
+    && !!scenarioRef.current && acceptsCaptainOrders(scenarioRef.current.kind) && !autoKickOf(scenarioRef.current);
+  const captainBoxShown = useRef(false);
+  useEffect(() => {
+    if (captainBox) { captainBoxShown.current = true; return; }
+    if (!captainBoxShown.current || phase === "aim") return;
+    captainBoxShown.current = false;
+    setCoached((c) => {
+      const next = { ...c, captain: true };
+      try { localStorage.setItem("star-first-coached", JSON.stringify(next)); } catch { /* fine */ }
+      return next;
+    });
+  }, [captainBox, phase]);
   const firstUseShown = useRef<string | null>(null);
   useEffect(() => {
     const was = firstUseShown.current;
@@ -11676,6 +11690,32 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             Drag back = aim · Quick flick = take a touch
           </div>
         )}
+        {/* The armband: what you have ordered, on the pitch so it is never off the
+            screen (M34). Nothing until an order is given. Orders live on the
+            scenario (a ref); orderTick re-reads it. See bumpOrders. */}
+        {isCaptain && phase === "aim" && !captainBox && acceptsCaptainOrders(scenarioRef.current.kind) && (() => {
+          void orderTick;
+          const sc = scenarioRef.current;
+          const runs = orderableRunners(sc).filter(r => r.commandedTo).length + (sc.follower.commandedTo ? 1 : 0);
+          const relay = !!sc.relayTo || !!sc.relayToFollower;
+          if (!runs && !relay) return null;
+          const relayName = sc.relayTo?.who?.shortName ?? (sc.relayToFollower ? sc.follower.who?.shortName : undefined) ?? "your man";
+          return (
+            <div data-captain-orders className="pointer-events-none absolute inset-x-0 bottom-[46px] z-30 flex justify-center px-3">
+              <span className="rounded-full bg-black/75 px-3 py-1.5 text-[13px] font-black leading-none text-amber-300" style={{ boxShadow: "inset 0 0 0 1.5px rgba(251,191,36,.7)" }}>
+                {[relay && `Lay-off to ${relayName}`, !!runs && `${runs} run${runs > 1 ? "s" : ""} called`].filter(Boolean).join(" · ")}
+              </span>
+            </div>
+          );
+        })()}
+        {captainBox && (
+          <div data-captain-coach className="pointer-events-none absolute inset-x-3 bottom-[52px] z-40 rounded-xl px-3 py-2.5 text-center text-[16px] font-black leading-snug text-white"
+            style={{ background: "rgba(5,8,15,.88)", boxShadow: "inset 0 0 0 2px #fde047, 0 8px 20px -8px rgba(0,0,0,.9)" }}>
+            <div className="uppercase text-amber-300">You are captain</div>
+            <div>Drag a team-mate: he runs there.</div>
+            <div>Tap him: your pass is laid off to him.</div>
+          </div>
+        )}
         {firstUse && (
           <div data-first-use-coach={firstUse.key} className={`pointer-events-none absolute z-40 left-3 right-14 ${firstUse.key === "volley" ? "bottom-[64px]" : "top-[12%]"} rounded-xl px-3 py-2 text-center text-[13px] font-black leading-snug text-white`}
             style={{ background: "rgba(5,8,15,.82)", boxShadow: "inset 0 0 0 2px #fde047, 0 8px 20px -8px rgba(0,0,0,.9)" }}>
@@ -11845,34 +11885,6 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           {hintBox(false)}
         </>
       )}
-
-      {/* ── The armband ──
-          Only for the captain, only while the ball is still at your feet, and
-          only in a situation orders mean anything in. It reports what has
-          actually been given rather than repeating the instructions forever —
-          a line you have already acted on is clutter. */}
-      {isCaptain && phase === "aim" && acceptsCaptainOrders(scenarioRef.current.kind) && (
-        <div className="mt-1.5 bg-amber-500/10 border border-amber-500/40 rounded-lg px-3 py-1.5 text-[10px] text-amber-200/90 text-center">
-          <span className="font-black text-amber-300">© CAPTAIN</span>
-          {(() => {
-            // Orders live on the scenario (a ref), so this line is re-read when
-            // orderTick moves and at no other time. See bumpOrders.
-            void orderTick;
-            const sc = scenarioRef.current;
-            const runs = orderableRunners(sc).filter(r => r.commandedTo).length + (sc.follower.commandedTo ? 1 : 0);
-            const relay = !!sc.relayTo || !!sc.relayToFollower;
-            if (!runs && !relay) return <> · tap a team-mate to have it laid off to him, drag to send him on a run</>;
-            const relayName = sc.relayTo?.who?.shortName ?? (sc.relayToFollower ? sc.follower.who?.shortName : undefined) ?? "your man";
-            return (
-              <>
-                {relay && <> · lay-off to <span className="font-black">{relayName}</span></>}
-                {!!runs && <> · {runs} run{runs > 1 ? "s" : ""} called</>}
-              </>
-            );
-          })()}
-        </div>
-      )}
-
 
       {/* Session complete — reuse the real post-match screen for the summary */}
       {phase === "postmatch" && finalStats && (
