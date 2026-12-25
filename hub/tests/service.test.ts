@@ -174,7 +174,7 @@ describe("a clear no", () => {
     how(null); press(harry, "post.retry", { targetId: t.id }); await run(); expect(target().state).toBe("done"); expect(live().length).toBe(1);
   });
   it.each([["billing", /needs a payment method/], ["balance", /money for X .* is used up/], ["tier", /2 accounts for free/], ["rights", /isn't allowed to do this/], ["parked", /has parked Clips on tiktok/], ["restricted", /TikTok has put a limit on Clips on tiktok/]] as const)("%s", async (why, says) => { const { t, tries } = await no(why); expect(t.state).toBe("failed"); expect(t.error).toMatch(says); expect(tries).toBe(1); expect(t.error).not.toMatch(/zernio/i); });
-  it("a bad key", async () => { const { t } = await no("key"); expect(t.error).toBe("The posting service doesn't take the hub's key any more. Put in a new one on Settings, App keys."); });
+  it("a bad key", async () => { const { t } = await no("key"); expect(t.error).toBe("The posting service doesn't take the hub's key. Put in a new one on Settings, App keys."); });
   it("too busy: waits as long as it asks, then goes out", async () => { const { target } = send(); how({ refuse: "busy", times: 2 }); await run(); expect(target().state).toBe("done"); expect(live().length).toBe(1); expect(b.w.clock.now - AT).toBeGreaterThan(40 * SEC); });
   it("signed out over there: the account says so everywhere, and connecting it again is enough", async () => {
     const { target } = send(); how({ lost: ["teamclips"] }); await run({ to: AT + HOUR }); expect(target()).toMatchObject({ state: "failed", error: "TikTok signed the hub out of Clips on tiktok. Connect it again on Accounts." }); expect(b.w.in((c) => c.t.accounts.get(b.a.tiktok.id))).toMatchObject({ state: "lost" }); expect(made()).toEqual([]);

@@ -62,7 +62,7 @@ async function line(e: Engine): Promise<Line | null> { const k = await e.app<{ k
 
 /* ------------------------------------------------ sentences */
 export const NO_KEY = "The hub doesn't have its posting service key. Add it on Settings, App keys.";
-const BAD_KEY = "The posting service doesn't take the hub's key any more. Put in a new one on Settings, App keys.";
+const BAD_KEY = "The posting service doesn't take the hub's key. Put in a new one on Settings, App keys.";
 const PAY = "The posting service needs a payment method. Harry can add one on its website.";
 const BALANCE = "The money for X at the posting service is used up. Harry can add some on its website.";
 const QUIET = "The posting service didn't answer.", BUSY = "The posting service was too busy.";
