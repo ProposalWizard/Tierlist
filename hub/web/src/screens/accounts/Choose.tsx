@@ -60,8 +60,8 @@ function List({ id, listed, space, spaceName, onClose, onJoined }: { id: string;
     <Dialog wide title={one ? `Which one is ${card?.name ?? "it"}?` : `Which ones belong in ${spaceName}?`} onClose={onClose} foot={<>{why && <span role="alert" className={css.why}>{why}</span>}<Button onClick={onClose}>Cancel</Button><Button go busy={busy} onClick={() => void send()}>{picks.length > 1 ? `Connect ${picks.length} accounts` : "Connect it"}</Button></>}>
       <ul className={css.found}>{found.map((f) => { const k = key(f), mine = cards(f); return (
         <li key={k}>
-          <Check className={taken(f) ? css.none : undefined} checked={on.has(k)} disabled={!!taken(f)} onChecked={(v) => tick(f, v)} label={f.name} /><Face platform={f.platform} picture={f.pictureUrl} />
-          <div onClick={() => { if (!taken(f)) tick(f, !on.has(k)); }}><b>{f.name}</b>{about(f)}{taken(f) ? <small>Connected already, as {taken(f)}</small> : f.already ? <small>Already here. Tick it to connect it again.</small> : f.elsewhere.length ? <small>In {others(f)} already</small> : null}</div>
+          <Check className={taken(f) ? css.none : undefined} one={one} checked={on.has(k)} disabled={!!taken(f)} onChecked={(v) => tick(f, v)} label={f.name} /><Face platform={f.platform} picture={f.pictureUrl} />
+          <div onClick={() => { if (!taken(f)) tick(f, one || !on.has(k)); }}><b>{f.name}</b>{about(f)}{taken(f) ? <small>Connected already, as {taken(f)}</small> : f.already ? <small>Already here. Tick it to connect it again.</small> : f.elsewhere.length ? <small>In {others(f)} already</small> : null}</div>
           {on.has(k) && !one && !f.already && mine.length > 0 && <Pick aria-label={`Where ${f.name} goes`} value={places(f)} onValue={(v) => setTo({ ...to, [k]: v ?? NEW })} options={[...mine.map((a) => ({ value: a.id, label: `It is ${a.name}` })).sort((a, b) => a.label.localeCompare(b.label)), { value: NEW, label: "Add it as a new account" }]} />}
         </li>); })}</ul>
       {fresh && <label className={css.into}><span>New ones go in</span><GroupPick value={inGroup} onValue={setGroup} /></label>}

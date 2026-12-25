@@ -22,15 +22,19 @@ interface Lie { /** What it says instead. */ says: "not yet" | "gone" | "bad"; m
 const LIES: Lie[] = (["not yet", "gone", "bad"] as const).flatMap((says) => [1, 4, 12, 40].flatMap((minutes) => [false, true].flatMap((lost) => ([undefined, "no", "gone"] as const).map((again) => ({ says, minutes, lost, again })))));
 const isAsk = (url: string, i: RequestInit = {}) => { const p = new URL(url).pathname, f = i.body instanceof URLSearchParams ? i.body : null; return i.method === "PUT" ? /\/youtube\/v3\/videos$/.test(p) && /"privacyStatus":"public"/.test(String(i.body)) : i.method === "POST" && (/\/media_publish$/.test(p) || f?.get("upload_phase") === "finish" || f?.get("is_published") === "true" || (/\/feed$/.test(p) && !!f && f.get("published") !== "false")); };
 
-/** The post goes out, the platform lies, and three hours later the dust has settled. */
-async function lied(way: Way, x: Lie) {
+/** The post is on its way, and once it is out the platform lies. */
+async function lying(way: Way, x: Lie) {
   s = await stage(); const yt = way.on === "youtube", a = await s.join(yt ? google : meta, {}, {}, (l) => l.find((f) => f.platform === way.on && f.externalId === IDS[way.on])!), from = way.now ? s.w.clock.now : AT;
   const lie = yt ? { denies: x.minutes * MIN, ...(x.says === "not yet" ? {} : { wrong: x.says === "bad" ? "failed" : "gone" }) } : { laggy: x.minutes * MIN, hides: x.minutes * MIN, ...(x.says === "not yet" ? {} : { wrong: x.says }) }, how = { ...way.how, ...lie, ...(x.again ? { again: x.again } : {}) };
   s.how[yt ? "google" : "meta"] = way.now ? how : { ...way.how }; const p = s.post({ accounts: [a], kind: way.kind, ...(way.now ? { when: { now: true } } : {}), ...(way.kind === "long" ? { title: "Arsenal's corners, explained" } : {}) }); if (!way.now) { await s.to(AT - 1); s.how[yt ? "google" : "meta"] = how; }
   const real = s.e.fetch, asks: number[] = []; s.e.fetch = async (u, i, n) => { const r = await real(u, i, n); if (isAsk(u, i) && (!way.by || way.by.test(new URL(u).pathname))) { asks.push(s.w.clock.now - from); if (x.lost && asks.length === 1) throw new TypeError("fetch failed"); } return r; };
-  // The numbers are read in the middle of it.
-  await s.to(from + 2 * MIN); s.w.as(harry, "account.sync", { id: a.id }); await s.to(from + 5 * MIN, true); const found = s.w.in((c) => c.t.published.where("source='found' AND at>=?", from - HOUR)).length; await s.to(from + 3 * HOUR);
-  return { a, p, from, asks, found, went: () => ((yt ? s.google : s.meta).went as Any[]).filter((g) => g.to !== "private"), taken: () => ((yt ? s.google.deleted.map((d: Any) => d.id) : s.meta.deleted) as string[]) };
+  return { a, p, from, asks };
+}
+const went = (way: Way) => ((way.on === "youtube" ? s.google : s.meta).went as Any[]).filter((g) => g.to !== "private"), taken = (way: Way) => (way.on === "youtube" ? s.google.deleted.map((d: Any) => d.id) : s.meta.deleted) as string[];
+/** The numbers are read in the middle of it, and three hours later the dust has settled. */
+async function lied(way: Way, x: Lie) {
+  const { a, p, from, asks } = await lying(way, x); await s.to(from + 2 * MIN); s.w.as(harry, "account.sync", { id: a.id }); await s.to(from + 5 * MIN, true); const found = s.w.in((c) => c.t.published.where("source='found' AND at>=?", from - HOUR)).length; await s.to(from + 3 * HOUR);
+  return { a, p, from, asks, found, went: () => went(way), taken: () => taken(way) };
 }
 /** SWEEP=full tries all 72 lies on each. Otherwise every fifth, and each way starts with another one. */
 const FULL = process.env.SWEEP === "full";
@@ -46,6 +50,30 @@ describe(`it is out, and the platform says something else, ${FULL ? "every way t
       expect(t, what).toMatchObject({ state: "failed", error: expect.stringMatching(/ It may have gone out anyway, so look on \w+ before you try again\.$/) }); expect(s.told().length, what).toBe(1); expect(t.error!.match(/ook on /g)!.length, what).toBe(1);
       // Somebody looks and tries again, or the hub sees it itself when it reads the numbers.
       if (i % 2) { s.w.as(harry, "post.retry", { targetId: t.id }); await s.to(s.w.clock.now + HOUR); } else { s.w.as(harry, "account.sync", { id: r.a.id }); await s.to(s.w.clock.now + 5 * MIN, true); } done(); expect(s.told().length, what).toBe(1);
+    }
+  }, 300_000));
+});
+
+/** People who don't look, but press something the moment they are told, while the platform still says the same. And a Page that works on a video for forty minutes, puts it out, and only then denies it. */
+const PRESS = ["again", "another version", "cancel"] as const;
+describe(`it is out, the platform says something else, and somebody presses a button right away, ${FULL ? "every way there is" : "a good mix"}`, () => {
+  const ALL: Record<string, Way> = { ...WAYS, "a long video on a Page that works on it for forty minutes": { on: "facebook_page", kind: "long", how: { processing: 40 * MIN } }, "a Reel on a Page that works on it for forty minutes": { on: "facebook_page", kind: "short", how: { processing: 40 * MIN } } };
+  const HERE = PRESS.flatMap((press) => LIES.filter((x) => x.minutes === 4 || x.minutes === 12).map((x) => ({ ...x, press })));
+  Object.entries(ALL).forEach(([name, way], n) => it(name, async () => {
+    for (const [i, x] of HERE.entries()) {
+      if (!FULL && i % 7 !== n % 7) continue; const what = () => `${i}: "${x.says}" for ${x.minutes} minutes, ${x.lost ? "the answer lost" : "answered"}${x.again ? `, and "${x.again}" when asked again` : ""}, then "${x.press}": ${p.t().state} ${p.t().error ?? ""} ${JSON.stringify(s.told().map((e) => e.text))}`;
+      const { a, p, from } = await lying(way, x); let pressed = 0;
+      // Every half minute while something can happen, and in big steps afterwards.
+      for (let t = from; t < from + 4 * HOUR; t += t < from + 25 * MIN + ((way.how?.processing as number) ?? 0) ? 30 * SEC : 20 * MIN) {
+        await s.to(t); if (p.t().state !== "failed" || pressed > 5) continue; pressed++; expect(p.t().error, what()).toMatch(/ so look on \w+ before you try again\.$/);
+        if (x.press === "cancel") { s.w.as(harry, "post.cancel", { id: p.id }); await s.to(t + 2 * HOUR); break; }
+        if (x.press === "another version" && pressed === 1) { const v = way.kind === "static" ? s.pictures(p.v.id, 1) : s.version(p.v.id, { size: way.kind === "long" ? 180_000 : 80_000, seconds: p.ver.seconds ?? undefined, ...(way.kind === "long" ? { width: 1920, height: 1080 } : {}) }); s.w.as(harry, "post.version", { id: p.id, versionId: v.id }); }
+        if (p.t().state === "failed") s.w.as(harry, "post.retry", { targetId: p.t().id, seen: p.get().print });
+      }
+      const out = went(way), id = (out[0]?.id ?? out[0]?.videoId) as string; expect(out.length, what()).toBe(1); expect(taken(way), what()).not.toContain(id);
+      // What is cancelled is made private again on YouTube. Instagram and Facebook don't let the hub do that, so there it stays out. People hear about both, and nothing else is ever said than that somebody should look.
+      const back = x.press === "cancel" && way.on === "youtube" && p.t().state === "cancelled"; if (back) expect(s.google.videos[id].status.privacyStatus, what()).toBe("private"); else { expect(p.t(), what()).toMatchObject({ state: "done", step: null }); if (p.t().externalId) expect(p.t().externalId, what()).toBe(id); expect(s.w.in((c) => c.t.published.where("accountId=? AND at>=?", a.id, from - HOUR)).length, what()).toBe(1); }
+      const texts = s.told().map((e) => e.text); if (x.press === "cancel" && texts.length) expect(texts.at(-1), what()).toMatch(back ? /The hub made it private again\.$/ : /it had already gone out/); for (const y of texts) expect(y, what()).toMatch(x.press === "cancel" ? / so look on |it had already gone out|made it private again/ : / so look on /);
     }
   }, 300_000));
 });

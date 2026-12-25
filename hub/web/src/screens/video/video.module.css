@@ -43,6 +43,8 @@
   /* All four parts can be read at once on the smallest phone: the words alone, a little closer together. */
   .tabs { gap: 20px; } .tabs svg { display: none; }
   .bar > p { font-size: 14px; max-width: 190px; }
+  /* The filled button needs air above the title. */
+  .bar:has(> button ~ button) { margin-bottom: 8px; }
   /* Beside a button there is no room for it: it goes under both, on a line of its own. */
   .bar:has(> [data-beside]) { flex-wrap: wrap; row-gap: 0; } .bar > [data-beside] { order: 1; flex: 0 0 100%; max-width: none; margin: 6px 0 8px; }
 }

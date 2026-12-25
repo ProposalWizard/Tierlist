@@ -81,6 +81,7 @@ if (setup) {
         await send("accounts", all.accounts, 40); await send("videos", all.videos, 25); await send("published", all.published, 60); await send("swipes", all.swipes, 25); await send("pages", all.pages, 2);
         // The hub looks at every example and reads the channel by itself, a few at a time. Wait for it a while and say how far it is.
         step("What is there now"); const ask = (name, with_ = {}) => set({ do: "run", space, name, with: with_ }), v = await ask("videos.list"), by_ = {}; for (const x of v) by_[x.stage] = (by_[x.stage] ?? 0) + 1; console.log(`${v.length} videos: ${Object.entries(by_).map(([k, n]) => `${n} ${k}`).join(", ")}.`);
+        const out = (await ask("results.data")).rows; console.log(`${out.length} posts that are out, ${out.filter((x) => x.videoId).length} of them know which video they are (${all.published.filter((x) => x.video).length} should).`);
         for (let i = 0, was = ""; i < 30; i++) { const w = await ask("swipes.list"), a = (await ask("accounts.list")).accounts, yes = w.filter((x) => x.thumb).length, wait = w.filter((x) => x.looking).length, line = `${yes} of ${w.length} examples have their picture${wait ? `, ${wait} to go` : ""}. ${a.filter((x) => x.syncedAt || x.syncNote).map((x) => `${x.name}: ${x.syncNote ?? "numbers read"}`).join(". ")}`; if (line !== was) console.log(was = line); if (!wait && a.some((x) => x.syncedAt)) break; await sleep(10_000); }
       }
       if (has("frameio")) {
