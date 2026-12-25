@@ -13,7 +13,7 @@
  *   1. Next match, as it was: both crests, VS, the date and your form;
  *   2. the mini league table: you and the clubs either side;
  *   3. you, standing on a football pitch with the goal behind you, its goal
- *      line at your boots (v0.24) — drag to turn him, tap for a celebration
+ *      line at your boots (v0.24) — tap him for a celebration (J2)
  *      — and reputation, fame, goals and assists beside you;
  *   4. the energy cans under you: Basic / Premium / Elite, each with Use and
  *      a price (v0.24, Harry's picture "A on a small phone").
