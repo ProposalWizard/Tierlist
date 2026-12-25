@@ -396,6 +396,9 @@ const unsigned = (o: Partial<StarPlayer> = {}) => player({ club: "", ...o });
     // Harry, 1 Oct 2026 (P26): new careers start manager/team-mates/fans 50,
     // happiness 45; and a new career carries the unlock chain (unlocks.ts).
     for (const k of ["relationships", "happiness", "unlocks"]) delete rest[k];
+    // The slower climb to 99 (25 Dec 2026): what an older save keeps, and a
+    // new career keeps nothing (honourKeep 0, skillKeep {}).
+    for (const k of ["honourKeep", "skillKeep"]) delete rest[k];
     // Mikey's playtest (24 Oct 2026): a new career starts with no KIB cans
     // (was 2 basic); the physio's can and the club shop bring the first ones.
     delete rest.kibCans;

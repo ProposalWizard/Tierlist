@@ -16,6 +16,8 @@ export function siteOf(link: string): Platform | "web" {
   return "web";
 }
 export const SITE_NAMES: Record<string, string> = { youtube: "YouTube", instagram: "Instagram", tiktok: "TikTok", facebook_page: "Facebook", facebook_profile: "Facebook", x: "X", web: "Web", practice: "Practice", other: "Other" };
+/** What a card says when its page shows nothing to strangers. It no longer matters once we have a picture of our own. */
+export const shutNote = (site: string) => (site === "instagram" || site === "facebook_page" ? `${SITE_NAMES[site]} doesn't let other sites read its posts. Add a screenshot, or save it with the browser button.` : "That page doesn't let us read it. The link still works.");
 /** What to call something from there until its own title is known: "TikTok video". */
 export const nameFor = (link: string) => { const s = siteOf(link); if (s === "web") try { return new URL(link).hostname.replace(/^www\./, ""); } catch { return "Example"; } return `${SITE_NAMES[s]} ${s === "youtube" || s === "tiktok" || s === "facebook_page" ? "video" : "post"}`; };
 
@@ -83,6 +85,15 @@ const INSIDE = /(^|\.)(localhost|local|localdomain|internal|intranet|private|lan
 export function openWeb(link: string): boolean {
   let u: URL; try { u = new URL(link); } catch { return false; } const h = u.hostname.toLowerCase().replace(/\.$/, "");
   return u.protocol === "https:" && !u.username && !u.password && (u.port === "" || u.port === "443") && /^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z][a-z0-9-]*$/.test(h) && !INSIDE.test(h);
+}
+
+/**
+ * Does this link lead to the hub itself? Its own server must never be sent to ask itself, whatever a link or a redirect says.
+ * On workers.dev everything in the same account is ours too, like the copy we test on.
+ */
+export function ourOwn(link: string, site: string): boolean {
+  const host = (l: string) => new URL(l).hostname.toLowerCase().replace(/\.$/, "");
+  try { const h = host(link), s = host(site), home = /(?:^|\.)([^.]+\.workers\.dev)$/.exec(s)?.[1]; return h === s || (!!home && (h === home || h.endsWith(`.${home}`))); } catch { return false; }
 }
 
 /** A player that can sit inside our page, when the site allows it. `dark` only changes how a post on X looks. */

@@ -25,7 +25,7 @@ import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { Person3D } from "../people3d";
 import type { ToonFaceRig } from "../style3d/toon/face";
 import type { ToonHead } from "../style3d/toon/bodies";
-import { HEADSHOT_PX, HEADSHOT_SHOT, HEADSHOT_LIGHT, CARD_SHOT, headshotKey, type HeadshotLook, type HeadshotFrame } from "./look";
+import { HEADSHOT_PX, HEADSHOT_SHOT, HEADSHOT_LIGHT, CARD_SHOT, TALK_PX, headshotKey, type HeadshotLook, type HeadshotFrame } from "./look";
 import { getHeadshot, putHeadshot, headshotFromMemory } from "./store";
 import { safeCompileAsync } from "../three3d/safeCompile";
 
@@ -268,6 +268,7 @@ async function shoot(r: Rig, look: HeadshotLook, frame: HeadshotFrame = "head", 
     skin: look.skin, hair: look.hair,
     kit: { shirt: look.shirt, trim: look.trim, shorts: look.shorts },
     number: null, badge: null, name: null,
+    ...(look.grey !== undefined ? { grey: look.grey } : {}),
     ...(look.cut ? { hairCut: ((c) => ({ scalp: c[0], beard: c[1], stubble: c[2], pattern: c[3] }))(look.cut.split(",").map(Number)), browDark: look.browDark ?? 0 } : {}),
   });
   p.root.updateMatrixWorld(true);
@@ -275,9 +276,9 @@ async function shoot(r: Rig, look: HeadshotLook, frame: HeadshotFrame = "head", 
   const head = new T.Vector3();
   (p.bones.Head ?? p.bones.neck ?? p.root).getWorldPosition(head);
   const S = HEADSHOT_SHOT;
-  const px = frame === "card" ? CARD_SHOT.px : HEADSHOT_PX;
+  const px = frame === "talk" ? TALK_PX : frame === "card" ? CARD_SHOT.px : HEADSHOT_PX;
   renderer.setSize(px, px, false);
-  if (frame === "card") {
+  if (frame !== "head") {
     // head to waist: the same lens, stood back until crown and waistband both fit (measured off his bones)
     const hips = new T.Vector3();
     (p.bones.Hips ?? p.root).getWorldPosition(hips);

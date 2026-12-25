@@ -1937,13 +1937,32 @@
   ]
  },
  {
+  "id": "v84-gaffers-arms",
+  "title": "v84 · Our weekly football cartoon (no name yet)",
+  "stage": "script",
+  "owner": "Claude",
+  "updated": "2026-12-25T08:13:56Z",
+  "postOn": null,
+  "line": "442oons style: short sketches about the match week, any place, with people and jokes carried over from the last episode. Harry said no to the pub as the whole show. First one after the Boxing Day round.",
+  "script": "docs/marketing/videos/v84-gaffers-arms/plan.md",
+  "cover": null,
+  "video": null,
+  "seconds": null,
+  "links": [],
+  "log": [
+   "2026-12-25 Harry: \"I want that to air after Boxing Day for the first time. We can kind of plan out modules and plan out how they're going to talk, how they're going to look, get voices ready.\"",
+   "2026-12-25 Harry on the pub idea: \"I donmt think thats a good long running idea\".",
+   "2026-12-25 Episode 1 drafted, waiting for Harry's OK."
+  ]
+ },
+ {
   "id": "v83-3d-shorts",
   "title": "v83 · 3D Shorts (240 ideas)",
   "stage": "making",
   "owner": "Claude",
-  "updated": "2026-12-25T07:07:44Z",
+  "updated": "2026-12-25T08:13:56Z",
   "postOn": null,
-  "line": "A studio for animated football shorts in the Zack D style: true stories, why and how, what ifs, block world. Four pilots first, then the list Harry keeps or cuts.",
+  "line": "Animated football shorts in the Zack D style: true stories, why and how, what ifs, block world. 39 finished on Christmas Day (18 in the first 50 minutes, on 17 cloud computers). 13 more scripts have voices but no pictures yet. On Frame.io in Bank / 3D Shorts.",
   "script": "tools/shorts3d/list/ideas.txt",
   "cover": null,
   "video": null,
@@ -1956,7 +1975,9 @@
   ],
   "log": [
    "2026-12-25 Harry: \"I just want like 100 to 200 to 300 videos ... a ton of 3D videos, please\".",
-   "2026-12-25 List of 240 ideas is up to keep or cut. Pilots being drawn: the fog goalkeeper, the ball boy, football on the Moon, born a twelve."
+   "2026-12-25 List of 240 ideas is up to keep or cut. Pilots being drawn: the fog goalkeeper, the ball boy, football on the Moon, born a twelve.",
+   "2026-12-25 Farm: 17 cloud computers at once (platform limit). 18 finished in 50 minutes.",
+   "2026-12-25 Harry: \"let's hold off on the 240 at least in the same style, focus on the 442oons remake\". 39 made, the rest on hold."
   ]
  }
 ]

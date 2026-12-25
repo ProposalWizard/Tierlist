@@ -26,6 +26,20 @@ describe("a day that belongs to a post", () => {
     w.as(harry, "post.move", { id: post.id, day: "2026-12-30", time: "19:30" }); expect(w.as(harry, "video.get", { id: v.id }).video).toMatchObject({ planDate: "2026-12-30", planTime: "19:30", postState: "approved" });
     w.as(harry, "post.cancel", { id: post.id }); expect(w.as(harry, "video.update", { id: v.id, planDate: "2027-01-04", planTime: null })).toMatchObject({ planDate: "2027-01-04", planTime: null });
   });
+  it("refuses a yes to a post that changed after it was shown, whatever changed", () => {
+    const { w, v, post, yt } = booked({ yes: false }), print = () => w.as(harry, "post.get", { id: post.id }).print, first = print(); expect(w.as(harry, "today", {}).needYes[0]!.print).toBe(first);
+    const says = "This changed while you were looking at it.", yes = (seen: string) => w.as(harry, "post.approve", { id: post.id, seen });
+    w.as(claude, "post.words", { targetId: post.targets[0]!.id, words: { title: "Another title" } }); expect(() => yes(first)).toThrow(says); const two = print(); expect(two).not.toBe(first);
+    w.as(claude, "post.move", { id: post.id, day: "2026-12-30", time: "18:00" }); expect(() => yes(two)).toThrow(says); const three = print();
+    const pr = w.as(harry, "account.add", { platform: "practice", name: "Practice" }); w.as(claude, "post.accounts", { id: post.id, accountIds: [yt.id, pr.id] }); expect(() => yes(three)).toThrow(says); const four = print();
+    const next = w.upload(mikey, v.id); w.as(claude, "post.version", { id: post.id, versionId: next.id }); expect(() => yes(four)).toThrow(says); expect(w.as(harry, "post.get", { id: post.id }).state).toBe("draft");
+    // A note that nobody posts changes nothing. What is on the screen now is what gets the yes.
+    const five = print(); w.as(claude, "post.note", { id: post.id, note: "For the weekend" }); expect(yes(five).state).toBe("approved");
+  });
+  it("is not sent at once when somebody takes the time off a booked post: it waits for a new yes", () => {
+    const { w, post } = booked(); expect(w.jobs().some((j) => j.kind === "post.step")).toBe(true);
+    const r = w.as(harry, "post.move", { id: post.id, at: null }); expect([r.state, r.at, r.approvedBy]).toEqual(["draft", null, null]); expect(w.jobs().filter((j) => j.kind === "post.step" || j.kind === "post.missed")).toEqual([]);
+  });
   it("counts from the moment the post is waiting for a yes, but not without a time", () => {
     const { w, v } = booked({ yes: false }); expect(() => w.as(claude, "video.update", { id: v.id, planDate: "2027-01-01" })).toThrow(/a post waiting for a yes for tomorrow, 18:00/);
     const { w: x, make } = plan(), b = make("B"); x.upload(harry, b.id); x.as(harry, "post.prepare", { videoId: b.id }); expect(x.as(harry, "video.update", { id: b.id, planDate: "2027-01-01" }).planDate).toBe("2027-01-01");
@@ -65,10 +79,16 @@ describe("finding and the notebook", () => {
     const page = w.as(harry, "doc.save", { kind: "page", title: "January plan", body: "# January\n\n- [ ] **Quizzes** on [Mondays](https://example.com)\n![Team](hub:file/f1234)" }); w.clock.now += HOUR;
     const board = w.as(harry, "board.create", { title: "Thumbnails" }), mine = w.as(harry, "board.open", { videoId: v.id }); w.clock.now += HOUR;
     w.as(mikey, "board.put", { boardId: board.id, items: [{ kind: "note", x: 0, y: 0, data: { text: "Bigger faces" } }, { kind: "note", x: 300, y: 0, data: { text: "Less text" } }] });
-    const list = w.as(viewer, "notebook.list", {}); expect(list.map((r) => [r.type, r.title, r.start, r.things, r.by])).toEqual([["board", "Thumbnails", "Bigger faces · Less text", 2, "u_mikey"], ["page", "January plan", "January · Quizzes on Mondays · Team", 0, "u_harry"]]);
-    expect(w.as(viewer, "notebook.list", { inside: true }).map((r) => [r.type, r.video?.id ?? null]).sort()).toEqual([["board", null], ["board", v.id], ["page", null], ["script", v.id]].sort());
-    expect(w.as(viewer, "notebook.list", { q: "bigger FACES" }).map((r) => r.id)).toEqual([board.id]); expect(w.as(viewer, "notebook.list", { q: "mondays" }).map((r) => r.id)).toEqual([page.id]); expect(w.as(viewer, "notebook.list", { q: "a video", inside: true }).length).toBe(2); expect(w.as(viewer, "notebook.list", { q: "a video" })).toEqual([]);
-    w.as(harry, "doc.archive", { id: page.id, on: true }); w.as(harry, "board.archive", { id: mine.id, on: true }); expect(w.as(harry, "notebook.list", {}).map((r) => r.id)).toEqual([board.id]); expect(w.as(harry, "notebook.list", { archived: true }).map((r) => r.id)).toEqual([page.id]);
+    const all = (a = {}) => w.as(viewer, "notebook.list", a), list = all(); expect(list.rows.map((r) => [r.type, r.title, r.start, r.things, r.by])).toEqual([["board", "Thumbnails", "Bigger faces · Less text", 2, "u_mikey"], ["page", "January plan", "January · Quizzes on Mondays · Team", 0, "u_harry"]]); expect([list.inside, list.gone]).toEqual([2, 0]);
+    expect(all({ inside: true }).rows.map((r) => [r.type, r.video?.id ?? null]).sort()).toEqual([["board", null], ["board", v.id], ["page", null], ["script", v.id]].sort());
+    expect(all({ q: "bigger FACES" }).rows.map((r) => r.id)).toEqual([board.id]); expect(all({ q: "mondays" }).rows.map((r) => r.id)).toEqual([page.id]); expect(all({ q: "a video", inside: true }).rows.length).toBe(2); expect(all({ q: "a video" }).rows).toEqual([]);
+    w.as(harry, "doc.archive", { id: page.id, on: true }); w.as(harry, "board.archive", { id: mine.id, on: true }); expect(all().rows.map((r) => r.id)).toEqual([board.id]); expect(all({ archived: true }).rows.map((r) => r.id)).toEqual([page.id]); expect([all().inside, all().gone]).toEqual([1, 1]);
+  });
+  it("reads a whiteboard in the order a person would, leaves out what was taken off, and says whose Claude wrote a page", () => {
+    const { w } = plan(), b = w.as(harry, "board.create", { title: "Ideas" }), at = (x: number, y: number, text: string) => ({ kind: "note" as const, x, y, data: { text } });
+    const items = w.as(harry, "board.put", { boardId: b.id, items: [at(400, 10, "second"), at(0, 300, "third"), at(0, 0, "first"), at(0, 600, "gone")] }); w.clock.now += 1000; w.as(mikey, "board.take", { boardId: b.id, ids: [items[3]!.id] }); w.as(harry, "board.create", { title: "Empty one" });
+    w.as(claude, "doc.save", { kind: "page", title: "By a Claude", body: "Hello" }); const rows = w.as(viewer, "notebook.list", {}).rows, one = (t: string) => rows.find((r) => r.title === t)!;
+    expect(one("Ideas")).toMatchObject({ start: "first · second · third", things: 3, by: "u_mikey", label: null }); expect(one("Empty one")).toMatchObject({ start: "", things: 0, by: "u_harry" }); expect(one("By a Claude")).toMatchObject({ via: "claude", label: claude.label, by: claude.personId });
   });
   it("knows when a video went out", () => {
     const { w, yt, make } = plan(), v = make("A"), at = w.clock.now - 3 * DAY; expect(v.outAt).toBeNull(); w.upload(harry, v.id);
@@ -134,5 +154,8 @@ describe("filters and signs", () => {
   });
   it("spots a title that is nearly the same as another", () => {
     const l = [card("Guess the player from 3 clubs"), card("Guess the manager"), card("Ronaldo or Messi, 10 questions")]; expect(alike("Guess the Player from 3 Clubs!", l).map((v) => v.title)).toEqual([l[0]!.title]); expect(alike("Ronaldo or Messi", l).length).toBe(1); expect(alike("Best free kicks of 2026", l)).toEqual([]); expect(alike("Gue", l)).toEqual([]);
+    // A typo or an extra letter is still the same title. The next one in a series is not.
+    const m = [card("5 clubs that no longer exist"), card("Top five goals no. 7"), card("Table after the weekend")]; const of = (t: string) => alike(t, m).map((v) => v.title);
+    expect(of("5 clubs that no longer exists")).toEqual([m[0]!.title]); expect(of("5 clubs taht no longer exist")).toEqual([m[0]!.title]); expect(of("Top five goals no. 8")).toEqual([]); expect(of("Top five goals no. 7")).toEqual([m[1]!.title]); expect(of("Table before the weekend")).toEqual([]);
   });
 });

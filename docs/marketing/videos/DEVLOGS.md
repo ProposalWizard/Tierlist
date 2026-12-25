@@ -25,6 +25,9 @@ So a devlog is made from three real things, never from memory:
 ## Rules
 - Never say a fix is live unless it is switched on for players (RUL-KIB-004).
 - An old version that runs is shown as itself. A bug we had to put back by hand carries ILLUSTRATION.
+- **An old date only ever goes on the real old version.** Harry, 25 Dec 2026, on the first three shorts: *"those devlog shorts look nothing like the game - is that definetely what it looked like right? I wasn't on the first few days"*. They were today's graphics with the old bug put back, tagged with a September or October date. Today's sprites came in on 3 October, the 3D awards room on 22 October, the other players in Goalie Mode on 22 September. Check the LOOK of the date, not only the fault. If a shot has to be made in today's game, its tag says "TODAY'S GAME, old bug switched on" and carries no old date.
+- **Harry was not there for the first versions**, so Harry never says "I" about building them. Say "we", or let Mikey tell it (Mikey's account merged every change from 22 July to the end of August).
+- Show enough of the screen that a player knows it is our game before pushing in.
 - No club badges or player photos in the shorts (RUL-KIB-003).
 - Open on the game, not on the story, and show then and now inside 30 seconds (from the GAFFER devlogs Harry sent).
 

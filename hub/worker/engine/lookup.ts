@@ -4,7 +4,7 @@
  * Every page is a stranger's. Only https on the open web, checked again after every redirect; a few redirects, half a megabyte,
  * a few seconds; and what comes out is text, never HTML.
  */
-import { cleanLink, idFromLink, isShortLink, openWeb, SITE_NAMES, siteOf } from "../../shared/link";
+import { cleanLink, idFromLink, isShortLink, openWeb, ourOwn, shutNote, SITE_NAMES, siteOf } from "../../shared/link";
 import type { Kind } from "../../shared/lists";
 
 /** Fetches one address without following redirects. */
@@ -21,8 +21,12 @@ export class Refused extends Error { constructor(message: string) { super(messag
 const HOPS = 4, PAGE = 500_000, JSON_MAX = 100_000, PICTURE = 4_000_000;
 /** Calls to other sites for one link, and after how many calls in one go no new link is started. Cloudflare allows 50 for everything the clock runs at once. */
 export const CALLS = 8, FULL = 10;
-const later = (what: string, status: number) => new Error(`${what} answered ${status}`);
+/** It may work later. The words are ours and hold nothing private, so they may go in a log. */
+export class Later extends Error { constructor(message: string) { super(message); this.name = "Later"; } }
+const later = (what: string, status: number) => new Later(`${what} answered ${status}`);
 
+/** The same door, but it never leads back to the hub itself, whatever a link or a redirect says. */
+export const notHome = (site: string, door: Door): Door => ({ get: async (real, o) => { if (ourOwn(real, site)) throw new Refused("That link leads back to this hub, so it was not opened."); return door.get(real, o); } });
 /** The same door, for so many calls and no more. */
 const limited = (door: Door, most: number): Door => { let n = 0; return { get: (real, o) => { if (n++ >= most) throw new Refused("That link takes too many steps, so it was left alone."); return door.get(real, o); } }; };
 
@@ -130,8 +134,7 @@ export async function lookUp(link: string, door: Door, o: { /** Look for its len
     const p = /<p\b[^>]{0,300}>([\s\S]{0,8000}?)<\/p>/i.exec(text(v, "html"))?.[1] ?? "", words = plain(p.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]{0,2000}>/g, "").replace(/(https?:\/\/t\.co|pic\.(twitter|x)\.com)\/\S+/g, "")), whose = web(text(v, "author_url")), who = whose ? /\/([A-Za-z0-9_]{1,20})$/.exec(whose)?.[1] : null;
     return { ...got, title: asTitle(words) || undefined, author: who ? `@${who}` : plain(text(v, "author_name"), 100), authorUrl: whose, pictures: [] };
   }
-  const name = SITE_NAMES[site]!, kind = /\/reel\//.test(at) ? { kind: "short" as const } : {}, closed = site === "instagram" || site === "facebook_page";
-  const shut = closed ? `${name} doesn't let other sites read its posts. Add a screenshot, or save it with the browser button.` : "That page doesn't let us read it. The link still works.";
+  const kind = /\/reel\//.test(at) ? { kind: "short" as const } : {}, closed = site === "instagram" || site === "facebook_page", shut = shutNote(site);
   // Instagram and Facebook send strangers round in circles, or to their sign-in: that is a no.
   let res: Response | null, end: string; try { ({ res, at: end } = await open(at, door, "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5", stop)); } catch (x) { if (closed && x instanceof Refused) return { ...got, ...kind, pictures: [], note: shut }; throw x; } const type = res!.headers.get("content-type") ?? "";
   if (res!.status === 429 || res!.status >= 500) { await res!.body?.cancel().catch(() => {}); if (site === "web") throw later("The page", res!.status); return { ...got, ...kind, pictures: [], note: shut }; }

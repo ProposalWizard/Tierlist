@@ -171,7 +171,8 @@ export interface MenuShopProps {
   /** The ? button. Without it, ? shows a one-line tip. */
   onHelp?: () => void;
   /** The settings button. Hidden without it. */
-  onSettings?: () => void;
+  /** The gear, with the shelf and item on show, so Settings' Back opens the Shop there again. */
+  onSettings?: (at?: { cat: string; id: string; level: number }) => void;
   /** The game's bottom bar (MainBar.tsx), as every other screen gets it. */
   mainBar?: React.ReactNode;
   /** Start on this category (test pages, a shop link). */
@@ -362,7 +363,7 @@ function MenuShopNew({ career, onBack, onBuyKib, onBuyBoot, onBuyItem, onBuyFrom
 
   const hud = (
     <>
-      <GameBar career={career} onHome={onBack} onHelp={onHelp ?? (() => setTip((t) => !t))} onSettings={onSettings ?? (() => {})} />
+      <GameBar career={career} onHome={onBack} onHelp={onHelp ?? (() => setTip((t) => !t))} onSettings={() => onSettings?.({ cat, id: key, level: lv })} />
       <TopHud career={career} screen="shop" pick={hudPick} />
     </>
   );
@@ -403,7 +404,7 @@ function MenuShopNew({ career, onBack, onBuyKib, onBuyBoot, onBuyItem, onBuyFrom
         </div>
 
         {/* ── The big product card (swipe it for the next item) ── */}
-        <ClubCard glow={glow} className="lgs-hero mt-2" data-hero={key} role="group" tabIndex={0} aria-label={v.name}
+        <ClubCard glow={glow} className="lgs-hero mt-2" data-hero={key} data-own-swipe role="group" tabIndex={0} aria-label={v.name}
           onPointerDown={onHeroDown} onPointerUp={onHeroUp} onPointerCancel={() => { swipe.current = null; }}
           onKeyDown={(e) => { if (e.key === "ArrowRight") goItem(i + 1); if (e.key === "ArrowLeft") goItem(i - 1); }}>
           <div className={`lgs-hero-pic ${v.lockAt !== null ? "lgs-locked" : ""}`}>{v.pic(lv)}</div>

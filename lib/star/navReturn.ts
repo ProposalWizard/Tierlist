@@ -22,6 +22,10 @@ export interface NavSpot {
   homePage?: 0 | 1 | 2;
   /** Training or Relations, on the "skills" phase. */
   trainingTab?: "training" | "life";
+  /** The app open inside the Phone (PhoneHome.tsx), so Back opens the Phone on it. */
+  phoneApp?: string;
+  /** The Shop's shelf and the item on show (MenuShop.tsx), so Back opens it there. */
+  shop?: { cat: string; id: string; level: number };
 }
 
 export interface NavEntry {
@@ -36,7 +40,8 @@ const FAMILIES: StarPhase[][] = [
   ["shop-kib", "shop-boots", "shop-lifestyle"],
   ["casino-menu", "casino-3d"],
   ["sponsors", "sponsor-negotiation"],
-  ["ownership", "reputation", "rule-book", "investments"],
+  // Reputation is not in here: it opens from Relationships and Home too, so it keeps its own way back (K9).
+  ["ownership", "rule-book", "investments"],
   ["settings", "face-editor", "fake-face-editor"],
 ];
 
@@ -80,4 +85,23 @@ export function backLabelFor(spot: NavSpot | null): string {
   if (spot.phase === "dashboard") return spot.homePage === 0 ? "Stats" : spot.homePage === 2 ? "Shop" : "Home";
   if (spot.phase === "settings") return "Settings";
   return "Back";
+}
+
+/** The phase a Shop shelf lives on: cans, boots, or everything else. */
+export function shopPhaseFor(cat: string): StarPhase {
+  return cat === "cans" ? "shop-kib" : cat === "boots" ? "shop-boots" : "shop-lifestyle";
+}
+
+/** Screens only a career without a club can be on. */
+const CLUBLESS_PHASES: StarPhase[] = ["free-agent", "trial-stages", "manager-talk", "wage-talk", "scout-offers"];
+
+/**
+ * Can this career still be on the screen Settings was opened from? Settings can change the career (a team tool,
+ * another save), so a signed player never goes back to a trial screen and only a youth player goes back to the
+ * youth team.
+ */
+export function settingsSpotOk(spot: NavSpot, now: { club: boolean; youth: boolean }): boolean {
+  if (CLUBLESS_PHASES.includes(spot.phase)) return !now.club;
+  if (spot.phase === "youth") return now.club && now.youth;
+  return now.club;
 }

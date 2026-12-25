@@ -174,8 +174,7 @@ export default function TrialFreeKicks({
         // clipping.
         short: "Round the wall, or over it.",
         lines: [
-          "Drag back from the ball to aim. Pull further for more power.",
-          "Then let go.",
+          "Aim the same way: drag back, then let go.",
         ],
       }}
       // Harry, 2 Oct 2026: pause as the run-up starts and say what it is,

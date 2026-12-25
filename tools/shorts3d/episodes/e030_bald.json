@@ -41,7 +41,80 @@
    "Then somebody scored. And nobody at home saw it."
   ]
  ],
- "sounds": [],
+ "sounds": [
+  {
+   "f": "02-working-it-out",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "duck": 4,
+   "in": 0.3,
+   "out": 0.6
+  },
+  {
+   "f": "crowd_night",
+   "at": 0,
+   "to": "robot",
+   "loop": true,
+   "lufs": -33,
+   "duck": 4,
+   "in": 0.1,
+   "out": 0.3
+  },
+  {
+   "f": "crowd_night",
+   "at": "bald",
+   "to": "goal",
+   "loop": true,
+   "lufs": -33,
+   "duck": 4,
+   "in": 0.2,
+   "out": 0.2
+  },
+  {
+   "f": "run_grass",
+   "at": "left",
+   "to": "left",
+   "lufs": -27,
+   "duck": 2,
+   "out": 0.15
+  },
+  {
+   "f": "run_grass",
+   "at": "right",
+   "to": "right",
+   "lufs": -27,
+   "duck": 2,
+   "out": 0.15
+  },
+  {
+   "f": "net_ripple",
+   "at": "goal",
+   "off": 0.26,
+   "lufs": -20,
+   "duck": 1
+  },
+  {
+   "f": "crowd_roar",
+   "at": "goal",
+   "off": 0.25,
+   "to": "goal",
+   "lufs": -22,
+   "duck": 5,
+   "in": 0.08,
+   "out": 0.2
+  },
+  {
+   "f": "crowd_roar",
+   "at": "tv",
+   "to": "tv",
+   "lufs": -34,
+   "duck": 4,
+   "in": 0.05,
+   "out": 0.5
+  }
+ ],
  "spell": {},
  "world": "cast",
  "size": [
