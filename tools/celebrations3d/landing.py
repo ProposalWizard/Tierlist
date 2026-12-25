@@ -281,10 +281,10 @@ def together(body, you, a, b, c):
     # the scorer pulls his arms in as he springs, both fists going at the man beside him
     w = ramp(t, FREE[0] - .16, FREE[0] + .04)
     for sd, sg in (("L", 1), ("R", -1)):
-        away = ramp(t, FREE[1] + .02, HUG + .02) if sd == "R" else 0 * t      # the right one swings behind, out of the next man's way
-        out = keys([(FREE[0], 34), (FREE[1], 40), (4.3, 30), (n / FPS, 30)], t) * (1 - away) - 42 * away
+        away = ramp(t, FREE[1] + .02, HUG + .02) if sd == "R" else 0 * t      # the right one hangs low behind his hip, out of the next man's way
+        out = keys([(FREE[0], 34), (FREE[1], 40), (4.3, 30), (n / FPS, 30)], t) * (1 - away) - 72 * away
         rise = spring(keys([(FREE[0] - .1, -46), (FREE[0] + .10, -26), (FREE[1] - .06, -22), (FREE[1] + .04, -58), (4.1, -50), (n / FPS, -46)], t), 6, .6) - 8 * away
-        bend = spring(keys([(FREE[0] - .1, 34), (FREE[0] + .10, 118), (FREE[1] - .06, 122), (FREE[1] + .04, 84), (4.1, 92), (n / FPS, 88)], t), 6, .6) * (1 - away) + 38 * away
+        bend = spring(keys([(FREE[0] - .1, 34), (FREE[0] + .10, 118), (FREE[1] - .06, 122), (FREE[1] + .04, 84), (4.1, 92), (n / FPS, 88)], t), 6, .6) * (1 - away) + 30 * away
         inn = unit(-l3 * sg + up * .3)
         you.arm(sd, out, rise, swivel=keys([(FREE[0], -6), (FREE[0] + .15, -30), (FREE[1] + .05, -10), (n / FPS, -10)], t), bend=np.clip(bend, 8, 130), palm=np.broadcast_to(inn, (n, 3)), wrist=10, w=w)
     # then the left fist goes at the lens, once a bounce
@@ -296,8 +296,9 @@ def together(body, you, a, b, c):
     b.arm("L", keys([(3.4, 30), (HUG - .1, 14), (HUG + .1, 6), (n / FPS, 6)], t), keys([(3.4, -10), (HUG - .22, 40), (HUG, 34), (n / FPS, 20)], t), swivel=-20, bend=keys([(3.4, 60), (HUG - .2, 26), (HUG, 40), (n / FPS, 50)], t), palm=pf, wrist=0, w=bw)
     p, m = you.mark([0.0, 1.41, -0.12], ["spine3", "shR", "shL", "armL"])
     b.hold("L", p, m, l3 * .95 - up * .25, -f3 * .2 + up, w=ramp(t, HUG - .02, HUG + .16), gap=.044)
+    # his own hand waits low until the man is up on his feet, then goes round him on the first bounce (never across him)
     p, m = b.mark([0.11, 1.22, -0.13], ["spine1", "spine2", "spine3"])
-    you.hold("R", p, m, -l3 + up * .12, -f3 - up * .4, w=ramp(t, HUG + .02, HUG + .30), gap=.05)
+    you.hold("R", p, m, -l3 + up * .12, -l3 * .2 - f3 - up * .1, w=ramp(t, HUG + .52, HUG + .76), gap=.052, press=.06 * (1 - ramp(t, HUG + .66, HUG + .88)))
     b.arm("R", 34, spring(-6 + 54 * cheer, 4.6, .5), swivel=-74, bend=np.clip(spring(112 - 64 * cheer, 4.8, .55), 10, 130), palm=pf, wrist=12, w=ramp(t, HUG - .3, HUG + .1))
 
     # the second man: "him, him": one hand at the scorer, jabbed with every bounce, the other fist up

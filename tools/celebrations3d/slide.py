@@ -270,18 +270,20 @@ def together(body, you, a, b, c):
     b.face(fans, ramp(t, 5.0, 5.35) * .75)
 
     # the first man's left arm goes low round the scorer's back, the scorer's right arm over his shoulders
-    # (the places and the elbows are clash.way_round's: the pair that touches without passing through)
+    # (the places and the elbows are clash.way_round's: the pair that touches without passing through; every hand
+    # comes to its place from outside, never across the other man)
+    near = lambda a0, a1, far=.16: far * (1 - ramp(t, a0, a1))
     p, m = you.mark([0.06, 1.10, -0.13], ["spine1", "spine2", "spine3"])
-    a.hold("L", p, m, l3 + up * .12, -f3 * .2 - up, w=ramp(t, STOP1 - .30, STOP1 + .02), gap=.036)
+    a.hold("L", p, m, l3 + up * .12, -f3 * .2 - up, w=ramp(t, STOP1 - .34, STOP1 - .06), gap=.036, press=near(STOP1 - .20, STOP1 + .08))
     p, m = a.mark([0.0, 1.41, -0.12], ["spine3", "shR", "shL", "armR"])
-    you.hold("R", p, m, -l3 * .95 - up * .25, -f3 * .2 + up, w=ramp(t, STOP1 - .04, STOP1 + .30), gap=.044)
+    you.hold("R", p, m, -l3 * .95 - up * .25, -f3 * .2 + up, w=ramp(t, STOP1 - .04, STOP1 + .24), gap=.044, press=near(STOP1 + .08, STOP1 + .32, .10))
     # the outer fists go at the fans, three times together
     w = ramp(t, STOP1 - .05, STOP1 + .4)
-    you.arm("L", 52, spring(-34 + 78 * cheer, 4.6, .5), swivel=-72, bend=np.clip(spring(118 - 70 * cheer, 4.8, .55), 10, 130), palm=pf, wrist=12, w=w)
+    you.arm("L", 64, spring(-34 + 78 * cheer, 4.6, .5), swivel=-72, bend=np.clip(spring(118 - 70 * cheer, 4.8, .55), 10, 130), palm=pf, wrist=12, w=w)
     a.arm("R", 34, spring(-6 + 54 * cheer, 4.6, .5), swivel=-74, bend=np.clip(spring(112 - 64 * cheer, 4.8, .55), 10, 130), palm=pf, wrist=12, w=ramp(t, STOP1, STOP1 + .4))
-    # the second man: a hand on the scorer's shoulder that shakes him, the other fist high
-    p, m = you.mark([0.125, 1.425, -0.05], ["shL", "spine3"])
-    b.hold("R", p, m, f3 * .8 - up * .3, l3 * .5 + up * .5 - f3 * .3, w=ramp(t, LAND2 - .32, LAND2))
+    # the second man: a hand across the scorer's shoulders that shakes him, the other fist high
+    p, m = you.mark([0.09, 1.42, -0.09], ["shL", "shR", "spine3", "spine2"])
+    b.hold("R", p, m, -l3 * .6 - up * .6, -f3 * .6 - up * .5, w=ramp(t, LAND2 - .34, LAND2 - .06), gap=.048, press=near(LAND2 - .16, LAND2 + .06))
     bw = ramp(t, LAND2 - .9, LAND2 - .3)
     b.arm("L", 14, spring(34 + 22 * cheer - 30 * (1 - ramp(t, 4.5, 4.9)), 4, .55), swivel=-82, bend=np.clip(spring(74 - 44 * cheer, 4.5, .55), 8, 120), palm=pf, wrist=0, w=bw)
     # the third: both arms up at the stand, shaking them
