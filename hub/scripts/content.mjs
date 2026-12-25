@@ -24,8 +24,8 @@ const tubeLink = (p) => (p.kind === "short" ? `https://www.youtube.com/shorts/${
 /** A video that is out: its stage, and the day it went out. Its old plan is history. */
 const gone = (v, p) => { if (!p) return v; const { planDate, planTime, ...rest } = v; return { ...rest, stage: "posted", at: Date.parse(p.at) }; };
 /** The ones that went out without ever having a code. The hub gives them one, so the library holds every video of this way of working. */
-export const unnamed = () => OUT.posts.filter((p) => p.name).reverse().map((p) => gone({ kind: p.kind, key: `yt:${p.id}`, title: p.name, series: p.series ?? null }, p));
-export const published = () => OUT.posts.map((p) => ({ account: MAIN, link: tubeLink(p), title: p.title, kind: p.kind, at: Date.parse(p.at), views: p.views, ...(p.code ? { video: `${p.kind} ${p.code}` } : p.name ? { video: `key yt:${p.id}` } : {}) }));
+export const unnamed = () => OUT.posts.filter((p) => p.name).reverse().map((p) => gone({ kind: p.kind, ...(p.num ? { num: p.num } : { key: `yt:${p.id}` }), title: p.name, series: p.series ?? null }, p));
+export const published = () => OUT.posts.map((p) => ({ account: MAIN, link: tubeLink(p), title: p.title, kind: p.kind, at: Date.parse(p.at), views: p.views, ...(p.code ? { video: `${p.kind} ${p.code}` } : p.num ? { video: `${p.kind} ${p.num}` } : p.name ? { video: `key yt:${p.id}` } : {}) }));
 
 /* ------------------------------------------------ shorts: every one that has been made, by its code */
 const SERIES = [[/^ltw:|last-to-stay/, "Last To Win"], [/where-?now|^wn:/, "Where Are They Now"], [/^viral3d:/, "Viral 3D"], [/^every-(finish|season)/, "Every Finish"], [/^followers:/, "Followers"], [/^versus:/, "Ring Match"], [/keeper-town|match-never-ends/, "Roblox AI Animations"], [/secretly-best/, "Secretly The Best"], [/squad-value/, "Squad Value"], [/^maze/, "The Maze"], [/race|trophies/, "Races"], [/^3d:|shorts3d/, "3D Shorts"], [/^haaland-paradox/, "Explainer"]];
