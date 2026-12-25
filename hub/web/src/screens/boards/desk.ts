@@ -46,7 +46,8 @@ export class Desk {
   readonly store: Store; readonly view = new View(); readonly space: string; host: Host; edit = false;
   picked: ReadonlySet<string> = new Set(); tool: Tool = "pick"; writing: string | null = null; /** Tapping adds to what is picked. */ several = false;
   frame: Rect | null = null; guides: Guide[] = []; draft: Draft | null = null; busy: "move" | "size" | "pan" | null = null; /** The arrow tool has its start. */ armed: { id: string | null; pt: Pt } | null = null;
-  menu: Pt | null = null; /** How much of the bottom a phone's keyboard bar takes. */ cover = 0; private rightDown = false; dropping = false; /** The last thing used was a finger. */ touch = false; space_ = false; /** The video or picture that is open over the whiteboard. */ showing: string | null = null;
+  /** Where the right mouse button asked for a menu, and which time that was: twice at the same place is two times. */
+  menu: (Pt & { n: number }) | null = null; /** How much of the bottom a phone's keyboard bar takes. */ cover = 0; private rightDown = false; dropping = false; /** The last thing used was a finger. */ touch = false; space_ = false; /** The video or picture that is open over the whiteboard. */ showing: string | null = null;
   pen: { colour: NoteColour | null; size: number } = { colour: null, size: 4 };
   stage: HTMLElement | null = null; private doing: Doing | null = null; private fingers = new Map<number, Pt>(); private lifted: (() => void) | null = null; private at: Pt | null = null; private tap = { t: 0, id: null as string | null, p: { x: 0, y: 0 } }; private hold: ReturnType<typeof setTimeout> | 0 = 0; private edge = 0; private keys = { shift: false, mod: false }; private fresh = false; private before: { x: number; y: number; k: number; hand: number } | null = null; private bottom: { id: string; y: number } | null = null; private seen = { left: 0, top: 0 };
   constructor(store: Store, space: string, host: Host) { this.store = store; this.space = space; this.host = host; }
@@ -171,7 +172,7 @@ export class Desk {
     if ((e.target as Element).closest("[data-live]")) return; e.preventDefault(); if (!this.edit || this.touch || this.tool !== "pick") return; this.done();
     const id = (e.target as Element).closest<HTMLElement>("[data-thing]")?.dataset.thing; if (id && !this.picked.has(id)) this.pick([id]); if (!id) this.pick([]); this.at = this.pt(e);
     // Some computers ask for the menu while the button is still down; letting go would close it again.
-    const show = () => { this.menu = { x: e.clientX, y: e.clientY }; this.tell(); }; if (this.rightDown) addEventListener("pointerup", () => setTimeout(show, 0), { once: true }); else show();
+    const show = () => { this.menu = { x: e.clientX, y: e.clientY, n: (this.menu?.n ?? 0) + 1 }; this.tell(); }; if (this.rightDown) addEventListener("pointerup", () => setTimeout(show, 0), { once: true }); else show();
   };
   /** Near the edge the whiteboard slides along, so a thing can be taken further than you can see. */
   private nearEdge(p: Pt) { const m = 34, v = this.view, go = p.x < m || p.y < m || p.x > v.w - m || p.y > v.h - m; if (!go) { this.stopEdge(); return; } if (this.edge) return; const step = () => { const q = this.at; if (!q || !this.doing) { this.edge = 0; return; } const f = (d: number) => Math.max(-14, Math.min(14, d * 0.35)), dx = q.x < m ? f(m - q.x) : q.x > v.w - m ? f(v.w - m - q.x) : 0, dy = q.y < m ? f(m - q.y) : q.y > v.h - m ? f(v.h - m - q.y) : 0; v.by(dx, dy); this.carry(q); this.edge = requestAnimationFrame(step); }; this.edge = requestAnimationFrame(step); }
@@ -261,6 +262,8 @@ export class Desk {
   }
   /** Where the mouse is over the whiteboard, else null. */
   get here(): Pt | null { return this.at && !this.touch && this.at.x >= 0 && this.at.y >= 0 && this.at.x <= this.view.w && this.at.y <= this.view.h ? this.view.toBoard(this.at) : null; }
+  /** Where the right mouse button was pressed: by now the mouse is on the menu. */
+  get asked(): Pt | null { return this.menu && this.view.toBoard(this.pt({ clientX: this.menu.x, clientY: this.menu.y })); }
   private newNote(at: Pt, like?: Thing | null, text = "", h: number = SIZE.note.h): string { const colour = (like?.kind === "note" ? (like.data.colour as NoteColour | undefined) : undefined) ?? this.host.colour.get(); return this.store.add({ kind: "note", x: half(at.x), y: half(at.y), w: noteWidth(text, like?.kind === "note" ? like.w : SIZE.note.w), h, data: { text, colour } }); }
   addNote(at?: Pt, middleOf = false) { if (!this.edit) return; this.done(); this.setTool("pick"); const { w, h } = SIZE.note, p = at ? (middleOf ? { x: at.x - w / 2, y: at.y - 30 } : at) : this.place(w, h); this.store.begin(); this.write(this.newNote(p), true); if (!this.touch) this.view.reveal(this.store.rect(this.writing!)!); }
   addWords(at?: Pt) { if (!this.edit) return; this.done(); this.setTool("pick"); const p = at ?? this.place(260, 40); this.store.begin(); this.write(this.store.add({ kind: "text", x: half(p.x), y: half(p.y), w: 160, h: 36, data: { text: "", size: "m" } }), true); }
@@ -339,9 +342,9 @@ export class Desk {
   /** Copy from a button. */
   async copy() { const c = this.copied(); if (!c) return; memory = c; const words = this.asWords(c); try { await navigator.clipboard.write([new ClipboardItem({ "text/plain": new Blob([words], { type: "text/plain" }), "text/html": new Blob([`<div data-hub-board="${pack(c)}">${plain(words).replace(/\n/g, "<br>")}</div>`], { type: "text/html" }) })]); } catch { /* the copy on this page still works */ } this.host.says("Copied"); }
   /** Paste from a button. Some phones ask first, and some don't let a page look: then what was copied here is used. */
-  async paste() {
-    try { const files: File[] = []; let html = "", text = ""; for (const i of await navigator.clipboard.read()) { const pic = i.types.find((t) => t.startsWith("image/")); if (pic) files.push(new File([await i.getType(pic)], `picture.${pic.split("/")[1]}`, { type: pic })); else { if (i.types.includes("text/html")) html = await (await i.getType("text/html")).text(); if (i.types.includes("text/plain")) text = await (await i.getType("text/plain")).text(); } } if (this.pasteAny(files, html, text, null)) return; } catch { /* not allowed */ }
-    if (memory) this.pasteCopied(memory, null); else this.host.says("There is nothing to paste.");
+  async paste(at: Pt | null = null) {
+    try { const files: File[] = []; let html = "", text = ""; for (const i of await navigator.clipboard.read()) { const pic = i.types.find((t) => t.startsWith("image/")); if (pic) files.push(new File([await i.getType(pic)], `picture.${pic.split("/")[1]}`, { type: pic })); else { if (i.types.includes("text/html")) html = await (await i.getType("text/html")).text(); if (i.types.includes("text/plain")) text = await (await i.getType("text/plain")).text(); } } if (this.pasteAny(files, html, text, at)) return; } catch { /* not allowed */ }
+    if (memory) this.pasteCopied(memory, at); else this.host.says("There is nothing to paste.");
   }
   private pasteEvent = (e: ClipboardEvent) => { if (!this.edit || this.elsewhere(e.target) || !e.clipboardData) return; const d = e.clipboardData; if (this.pasteAny([...d.files], d.getData("text/html"), d.getData("text/plain"), this.here)) e.preventDefault(); };
   private pasteAny(files: File[], html: string, text: string, at: Pt | null, exact = false): boolean {
@@ -355,7 +358,7 @@ export class Desk {
   private pasteCopied(c: Copied, at: Pt | null) {
     // Files, examples and videos belong to one profile and never move to another one.
     const own = c.space === this.space, things = c.things.filter((t) => own || (t.kind !== "image" && !(t.kind === "video" && !t.data.url))).map((t) => { if (this.store.shown.has(t.id)) return t; const { found: _, ...data } = t.data; return { ...t, data }; }); if (things.length < c.things.length) this.host.says(things.length ? "Pictures and videos stay in their own profile. The rest is here." : "Pictures and videos stay in their own profile."); if (!things.length) return;
-    const r = around(things)!, to = at ? { x: at.x - r.w / 2, y: at.y - r.h / 2 } : near(r, this.view.sight(-0.1)) && own ? { x: r.x + 28, y: r.y + 28 } : (() => { const m = this.view.toBoard({ x: this.view.w / 2, y: this.view.h / 2 }); return { x: m.x - r.w / 2, y: m.y - r.h / 2 }; })(); this.store.act(() => this.pasteThings({ ...c, things }, { x: to.x - r.x, y: to.y - r.y }));
+    const r = around(things)!, to = at ? { x: at.x - r.w / 2, y: at.y - r.h / 2 } : near(r, this.view.sight(-0.1)) && own ? { x: r.x + 28, y: r.y + 28 } : (() => { const m = this.view.toBoard({ x: this.view.w / 2, y: this.view.h / 2 }); return { x: m.x - r.w / 2, y: m.y - r.h / 2 }; })(); this.store.act(() => this.pasteThings({ ...c, things }, { x: to.x - r.x, y: to.y - r.y })); this.arrived([...this.picked]);
   }
   private pasteThings(c: Copied, by: Pt) {
     const ids = new Map(c.things.map((t) => [t.id, makeId()])), made: string[] = [], z = this.store.top();

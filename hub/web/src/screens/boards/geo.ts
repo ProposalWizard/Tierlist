@@ -70,7 +70,8 @@ export function snap(m: Rect, others: readonly Rect[], reach: number): { dx: num
   const at: Rect = { ...m, x: m.x + move.x, y: m.y + move.y }, guides: Guide[] = [];
   for (const a of ["x", "y"] as const) {
     if (!found[a]) continue; const s = SIZE[a], b = OTHER[a], t = SIZE[b], lines = new Map<number, [number, number]>();
-    for (const v of [at[a], at[a] + at[s] / 2, at[a] + at[s]]) for (const o of others) if ([o[a], o[a] + o[s] / 2, o[a] + o[s]].some((w) => Math.abs(w - v) < 0.6)) { const k = Math.round(v * 2) / 2, l = lines.get(k) ?? [at[b], at[b] + at[t]]; lines.set(k, [Math.min(l[0], o[b]), Math.max(l[1], o[b] + o[t])]); }
+    // One line for each neighbour says enough: two notes of the same size would show three.
+    for (const o of others) { const v = [at[a], at[a] + at[s], at[a] + at[s] / 2].find((v) => [o[a], o[a] + o[s] / 2, o[a] + o[s]].some((w) => Math.abs(w - v) < 0.6)); if (v === undefined) continue; const k = Math.round(v * 2) / 2, l = lines.get(k) ?? [at[b], at[b] + at[t]]; lines.set(k, [Math.min(l[0], o[b]), Math.max(l[1], o[b] + o[t])]); }
     for (const [v, [from, to]] of lines) guides.push({ flat: a === "y", at: v, from, to });
     for (const g of gaps(at, others, a)) guides.push(g);
   }
