@@ -80,6 +80,9 @@ type Usage = { call_count?: number; total_time?: number; total_cputime?: number;
 const used = (h: string | null): Usage[] => { try { const v = JSON.parse(h ?? "") as Usage | Record<string, Usage[]>; return "call_count" in v ? [v as Usage] : Object.values(v as Record<string, Usage[]>).flat().filter((x) => x && typeof x === "object"); } catch { return []; } };
 const share = (h: string | null) => Math.max(0, ...used(h).flatMap((x) => [x.call_count, x.total_time, x.total_cputime]).map((n) => Number(n) || 0)), minutes = (h: string | null) => Math.max(0, ...used(h).map((x) => Number(x.estimated_time_to_regain_access) || 0));
 
+/** How long to leave it after the nth time that Meta couldn't work with a file. It adds up to a good ten minutes, and it still leaves people time to do something. */
+export const rest = (n: number, late: boolean) => Math.min([10_000, MIN, 3 * MIN, 8 * MIN, 10 * MIN][Math.min(Math.max(n, 1), 5) - 1]!, late ? 2 * MIN : Infinity);
+
 /* ------------------------------------------------------------ what it means */
 export interface No { status: number; code: number; sub: number; /** Meta says it goes away by itself. */ passing?: boolean; data?: unknown; on: "Instagram" | "Facebook"; name: string; now: number; tz: string; again?: number }
 /** Meta's second number says more than the first. These are things a person has to change. */

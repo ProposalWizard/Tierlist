@@ -59,6 +59,7 @@ describe("joining", () => {
 });
 
 const shaFile = (id: string) => shaOf(s.bucket.kept.get(s.w.in((c) => c.t.files.get(id)!.key))!.bytes);
+const platformOf = (t: T.Target) => s.w.in((c) => c.t.accounts.get(t.accountId)!.platform) as On;
 const words = (on: On, kind: Kind, p: ReturnType<Stage["post"]>) => sentText(on, kind, p.t().words).text;
 describe("a post that goes out on Instagram", () => {
   it("a Reel: ready before its time, where nobody can see it, with everything on it, and out exactly at its time", async () => {
@@ -93,12 +94,12 @@ type Made = ReturnType<Stage["post"]>;
 interface Scene { on: On; kind: Kind; name: string; how?: Any; /** Gets it going, up to the moment the trouble may start. */ set(a: T.Account): Promise<Made>; until: number; check(p: Made, how: string): void }
 /** Exactly one is out, not before its time, with the files and words that were approved. Nothing is left behind that anybody could stumble over. */
 const once = (at: number | null, late = 0) => (p: Made, how: string) => {
-  const [x, ...more] = went(), t = p.t(), on = t.platform as On, kind = p.get().kind; expect(more, how).toEqual([]); expect(x, `${how}: ${t.state} ${t.error}`).toBeTruthy(); const from = at ?? s.w.db.all<{ at: number }>("SELECT at FROM posts WHERE id=?", p.id)[0]!.at; expect(x!.at - from, how).toBeGreaterThanOrEqual(0); expect(x!.at - from, how).toBeLessThanOrEqual(late);
+  const [x, ...more] = went(), t = p.t(), on = platformOf(t), kind = p.get().kind; expect(more, how).toEqual([]); expect(x, `${how}: ${t.state} ${t.error}`).toBeTruthy(); const from = at ?? s.w.db.all<{ at: number }>("SELECT at FROM posts WHERE id=?", p.id)[0]!.at; expect(x!.at - from, how).toBeGreaterThanOrEqual(0); expect(x!.at - from, how).toBeLessThanOrEqual(late);
   expect(t, how).toMatchObject({ state: "done", externalId: x!.id, error: null, step: null, link: expect.stringMatching(/^https:\/\/www\.(instagram|facebook)\.com\//) }); expect(x!.sha, how).toEqual(p.ver.files.map(shaFile)); expect(x!.text, how).toBe(words(on, kind, p)); expect(s.told(), how).toEqual([]); if (kind !== "static") expect(x!.cover, how).toBe(p.cover?.sha ?? null);
   if (on === "facebook_page") expect(made().map((v) => v.id), how).toEqual([x!.id]);
 };
 const nothing = (p: Made, how: string) => { expect(went(), how).toEqual([]); expect(made(), how).toEqual([]); expect(p.t(), how).toMatchObject({ step: null }); expect(s.told(), how).toEqual([]); };
-const LATE = 4 * MIN, soon = { when: { now: true } } as const, small = { piece: 100_000 }, longFile = { size: 450_000, seconds: 540, width: 1920, height: 1080 };
+const SEC_ = 1000, LATE = 4 * MIN, soon = { when: { now: true } } as const, small = { piece: 100_000 }, longFile = { size: 450_000, seconds: 540, width: 1920, height: 1080 };
 const move = (p: Made, time: string, day = "2026-12-28") => s.w.as(harry, "post.move", { id: p.id, day, time }), again = (p: Made) => { if (p.get().state === "draft") s.w.as(harry, "post.approve", { id: p.id }); };
 const each = (on: On, kind: Kind, o: Any = {}): Scene[] => {
   const post = (a: T.Account, x: Any = {}) => s.post({ accounts: [a], kind, ...o, ...x }), how = kind === "long" ? small : {}, base = { on, kind, how }, before = async (a: T.Account, x: Any = {}) => { const p = post(a, x); await s.to(AT - 8 * MIN); return p; };
@@ -123,4 +124,78 @@ describe("the hub dies, the line drops or Meta hiccups at any request, and it st
     const go = async () => { const a = await begin(x.on); s.how.meta = { ...x.how }; return x.set(a); }; let p = await go(), from = s.sent; await s.to(x.until); const n = s.sent - from; x.check(p, "without trouble");
     for (const how of HOWS) for (let k = 1; k <= n; k++) { if (!FULL && (k + nth) % HOWS.length !== HOWS.indexOf(how)) continue; p = await go(); s.trouble({ at: k, how }); await s.to(x.until); const what = `${how} request ${k} of ${n}`; expect(s.struck, what).toBe(true); x.check(p, what); expect(s.leaks(), what).toEqual([]); expect(s.meta.oops, what).toEqual([]); }
   }, 300_000));
+});
+
+describe("when it isn't that easy", () => {
+  const account = () => s.w.in((c) => c.t.accounts.first("platform IN ('instagram','facebook_page')"))!, both: [On, Kind][] = [["instagram", "short"], ["instagram", "static"], ["facebook_page", "short"], ["facebook_page", "static"]];
+  const retry = (p: Made, x: Any = {}) => s.w.as(harry, "post.retry", { targetId: p.t().id, ...x }), clear = () => { s.how.meta = {}; };
+  it("the sign-in is dead: people hear it once, and after connecting again it still goes out on time", async () => {
+    for (const [on, kind] of both) {
+      const a = await begin(on), p = s.post({ accounts: [a], kind }); s.how.meta = { revoked: "password" }; await s.to(AT - 20 * MIN); const why = `Somebody changed their Facebook password, and that signed the hub out of ${a.name}. Connect it again.`; expect(account()).toMatchObject({ state: "lost", stateNote: why }); expect(p.t()).toMatchObject({ error: why, doneAt: null }); expect(["waiting", "preparing"]).toContain(p.t().state); expect(s.told("account_lost").length).toBe(1);
+      clear(); await s.join(meta, {}, {}, on === "instagram" ? pickInsta : pickPage); await s.to(AT + 5 * MIN); once(AT, LATE)(p, "connected again"); expect(account().state).toBe("ok");
+    }
+  });
+  it("why a login ended, in words", async () => { for (const [how, says] of Object.entries({ app: /took the hub out of their Facebook settings/, expired: /signed the hub out of KnowItBall/, role: /can't manage that Page any more/, checkpoint: /sign in at facebook\.com and do what it asks/ })) { const a = await begin("facebook_page"); s.post({ accounts: [a] }); s.how.meta = { revoked: how }; await s.to(AT - 20 * MIN); expect(account().stateNote, how).toMatch(says); } });
+  it("the sign-in dies when everything is ready: nothing goes out, people know, and trying again after connecting it works", async () => {
+    for (const [on, kind] of both) { const a = await begin(on), p = s.post({ accounts: [a], kind }); await s.to(AT - 5 * MIN); s.how.meta = { revoked: "app" }; await s.to(AT + 20 * MIN); expect(went()).toEqual([]); expect(p.t()).toMatchObject({ state: "failed", error: expect.stringMatching(/Connect it again/) }); clear(); await s.join(meta, {}, {}, on === "instagram" ? pickInsta : pickPage); s.w.db.run("DELETE FROM events"); retry(p); await s.to(AT + HOUR); once(AT + 20 * MIN, LATE)(p, `${on} ${kind}: tried again`); }
+  });
+  it("the hub was away: an hour late it still goes out, four hours late it asks", async () => {
+    for (const [on, kind] of both) {
+      const a = await begin(on), p = s.post({ accounts: [a], kind }); s.w.clock.now = AT + HOUR; await s.to(AT + HOUR + 10 * MIN); once(AT + HOUR, 3 * MIN)(p, "an hour late"); const b = await begin(on), q = s.post({ accounts: [b], kind }); await s.to(AT - 5 * MIN); s.w.clock.now = AT + 4 * HOUR; await s.to(AT + 6 * HOUR); expect(went()).toEqual([]); expect(q.t()).toMatchObject({ state: "failed", error: "It was more than 3 hours late, so it was not sent. Pick a new time." });
+      retry(q, { day: "2026-12-29", time: "09:00" }); await s.to(AT + DAY); expect(went().length).toBe(1); expect(went()[0]!.at).toBe(Date.parse("2026-12-29T09:00:00Z")); expect(q.t().state).toBe("done"); if (on === "facebook_page") expect(made().length).toBe(1);
+    }
+  });
+  it("Meta is slow in every way: slow to work on it, slow to say that it is out, slow to put it in lists", async () => { for (const [on, kind] of [...both, ["facebook_page", "long"]] as [On, Kind][]) { const a = await begin(on); s.how.meta = { processing: 3 * MIN, pictures: MIN, laggy: 4 * MIN, hides: 3 * MIN, ...small }; const p = s.post({ accounts: [a], kind, ...(kind === "long" ? { file: longFile } : {}) }); await s.to(AT + 20 * MIN); once(AT, 4 * MIN)(p, `${on} ${kind}`); } });
+  it("the answer to the last request is lost, and Meta doesn't say for five minutes that it is out: the hub asks once more for the same one, and it is still out once", async () => {
+    for (const [on, kind] of both) for (const how of ["cut after", "dies after"] as const) { const a = await begin(on), p = s.post({ accounts: [a], kind }); s.how.meta = { laggy: 5 * MIN, hides: 5 * MIN }; await s.to(AT - 1); s.trouble({ at: on === "instagram" ? 2 : 1, how }); await s.to(AT + 30 * MIN); expect(s.struck).toBe(true); once(AT, 0)(p, `${on} ${kind} ${how}`); }
+  });
+  it("two posts with the same words at the same moment: each finds its own", async () => {
+    for (const [on, kind] of both) { const a = await begin(on), l = [s.post({ accounts: [a], kind }), s.post({ accounts: [a], kind })]; await s.to(AT - 1); s.trouble({ at: 3, how: "cut after" }); await s.to(AT + 30 * MIN); expect(went().length, `${on} ${kind}`).toBe(2); const ids = l.map((p) => p.t().externalId); expect(new Set(ids).size, `${on} ${kind}`).toBe(2); for (const p of l) { expect(p.t().state).toBe("done"); if (kind === "static" && on === "instagram") continue; expect(went().find((x) => x.id === p.t().externalId)!.sha, `${on} ${kind}`).toEqual(p.ver.files.map(shaFile)); } }
+  });
+
+  it("the day's posts used up: it waits, and after an hour it says so", async () => {
+    const a = await begin("instagram"), p = s.post({ accounts: [a] }); s.how.meta = { quota: true }; await s.to(AT + 20 * MIN); expect(went()).toEqual([]); expect(p.t()).toMatchObject({ state: "preparing", error: "knowitball has put out as many posts as Instagram lets other apps do in 24 hours. Pick a later time, or post it by hand in the app. The hub will try again." }); clear(); await s.to(AT + 40 * MIN); once(AT + 20 * MIN, 15 * MIN)(p, "there was room again");
+    const b = await begin("instagram"), q = s.post({ accounts: [b] }); s.how.meta = { quota: true }; await s.to(AT + 3 * HOUR); expect(went()).toEqual([]); expect(q.t()).toMatchObject({ state: "failed", error: expect.stringMatching(/as many posts as Instagram lets other apps do in 24 hours/) }); expect(s.told().length).toBe(1);
+  });
+  it("asked to slow down: it waits as long as Meta says", async () => {
+    for (const [on, kind] of both) { const a = await begin(on), p = s.post({ accounts: [a], kind }); s.how.meta = { busy: 20 }; await s.to(AT - 25 * MIN); const n = s.sent; expect(n, on).toBeLessThan(4); expect(p.t().error, on).toMatch(/asks the hub to slow down\. It can go on from 17:\d\d\. The hub will try again\.$/); clear(); await s.to(AT + 5 * MIN); once(AT, LATE)(p, `${on} ${kind}`); }
+  });
+  it("restricted, or taken for spam: a sentence and nothing more", async () => {
+    for (const [on, how, says] of [["instagram", "restricted", /Instagram has restricted knowitball\. Open the Instagram app/], ["instagram", "spam", /stopped knowitball from posting for now, because it took this for spam/], ["facebook_page", "spam", /Facebook has stopped KnowItBall from posting for now/]] as const) { const a = await begin(on), p = s.post({ accounts: [a] }); s.how.meta = { [how]: true }; await s.to(AT - 20 * MIN); expect(p.t(), how).toMatchObject({ state: "failed", error: expect.stringMatching(says) }); expect(s.told().length).toBe(1); expect(s.sent).toBeLessThan(4); expect(account().state).toBe("ok"); }
+  });
+  it("Meta can't get the file from the hub: it tries a few times, then says so. When it can again, it goes out", async () => {
+    for (const [on, kind] of both) for (const fetch of ["slow", "no"]) { const a = await begin(on), p = s.post({ accounts: [a], kind }); s.how.meta = { fetch }; await s.to(AT - 36 * MIN); expect(p.t().state, `${on} ${kind} ${fetch}`).toBe("preparing"); clear(); await s.to(AT + 5 * MIN); once(AT, LATE)(p, `${on} ${kind} ${fetch}`); }
+    for (const [on, kind] of both) { const a = await begin(on), p = s.post({ accounts: [a], kind }); s.how.meta = { fetch: "no" }; await s.to(AT + 3 * HOUR); expect(went()).toEqual([]); expect(p.t(), on).toMatchObject({ state: "failed", error: expect.stringMatching(/couldn't get the file from the hub|can't take in this video|can't get this video/) }); expect(s.told().length).toBe(1); }
+  });
+  it("a video it can't use: people hear it before its time on Instagram, and a new version goes out", async () => {
+    const a = await begin("instagram"), p = s.post({ accounts: [a] }); s.how.meta = { broken: 2207026 }; await s.to(AT - 30 * MIN); expect(p.t()).toMatchObject({ state: "failed", step: {}, error: "Instagram can't use this video file. Export it again as an MP4 (H.264, with AAC sound) and upload it as a new version." }); clear(); const ver = s.version(p.v.id, { size: 90_000 }); s.w.as(harry, "post.version", { id: p.id, versionId: ver.id }); p.ver = ver; if (p.t().state === "failed") retry(p, { seen: p.get().print }); await s.to(AT + 5 * MIN); expect(went()).toMatchObject([{ at: AT, sha: [shaFile(ver.files[0]!)] }]); expect(p.t().state).toBe("done");
+  });
+  it("on a Page Facebook only finds out after its time: nothing went out, what was there is gone, and a new version goes out", async () => {
+    const a = await begin("facebook_page"), p = s.post({ accounts: [a] }); s.how.meta = { broken: 1 }; await s.to(AT + 20 * MIN); expect(went()).toEqual([]); expect(p.t()).toMatchObject({ state: "failed", error: expect.stringMatching(/^Facebook (can't use this video file|takes Reels)/) }); expect(made()).toEqual([]); clear(); const ver = s.version(p.v.id, { size: 90_000 }); s.w.as(harry, "post.version", { id: p.id, versionId: ver.id }); p.ver = ver; if (p.t().state === "failed") retry(p, { seen: p.get().print }); await s.to(AT + 40 * MIN); expect(went()).toMatchObject([{ sha: [shaFile(ver.files[0]!)] }]); expect(p.t().state).toBe("done");
+  });
+  it("Instagram says 'can't find' for something that isn't out: it tries again, and in the end it says so", async () => {
+    const a = await begin("instagram"), p = s.post({ accounts: [a] }); await s.to(AT - 1); s.how.meta = { gone: 2 }; await s.to(AT + 20 * MIN); once(AT, 6 * MIN)(p, "twice"); const b = await begin("instagram"), q = s.post({ accounts: [b] }); await s.to(AT - 1); s.how.meta = { gone: 99 }; await s.to(AT + 3 * HOUR); expect(went()).toEqual([]); expect(q.t().state).toBe("failed"); expect(q.t().error).toMatch(/Instagram doesn't put this out, and doesn't say why/); expect(99 - s.how.meta.gone).toBeLessThan(12);
+  });
+  it("Instagram drops the words: it is out, and people know what to add", async () => { const a = await begin("instagram"), p = s.post({ accounts: [a] }); s.how.meta = { lostCaption: true }; await s.to(AT + 5 * MIN); expect(went().length).toBe(1); expect(p.t()).toMatchObject({ state: "done", externalId: went()[0]!.id }); expect(s.told("post_out")[0]!.text).toMatch(/It went out without its words, because Instagram dropped them\. Add them in the Instagram app\./); });
+  it("a cover it doesn't take: the post goes out without, and says so", async () => {
+    const a = await begin("instagram"), p = s.post({ accounts: [a], cover: false }); const png = s.picture(p.v.id, "cover.png", "image/png"); again(p); await s.to(AT + 5 * MIN); expect(went()).toMatchObject([{ at: AT, cover: null }]); expect(s.told("post_out")[0]!.text).toMatch(/It has no cover of its own, because Instagram only takes a JPG under 8 MB/); void png;
+    for (const kind of ["short", "long"] as Kind[]) { const b = await begin("facebook_page"); s.how.meta = { noCovers: true }; const q = s.post({ accounts: [b], kind }); await s.to(AT + 5 * MIN); expect(went()).toMatchObject([{ cover: null }]); expect(q.t().state).toBe("done"); expect(s.told("post_out")[0]!.text, kind).toMatch(/Facebook didn't take the cover, so it shows a picture from the video/); }
+    const c = await begin("facebook_page"); s.how.meta = { noCovers: "early" }; const r2 = s.post({ accounts: [c] }); await s.to(AT + 5 * MIN); once(AT, LATE)(r2, "only when it is out"); expect(s.told("post_out")[0]!.text).not.toMatch(/cover/);
+  });
+  it("Facebook doesn't show a hidden post later: then it is posted at its time, once. When that answer is lost, the hub only looks, and people hear it", async () => {
+    for (const how of [null, "cut after", "dies after", "cut before", "dies before", "500"] as const) for (let k = 1; k <= (how ? 9 : 1); k++) { const a = await begin("facebook_page"), p = s.post({ accounts: [a], kind: "static", pictures: 3 }); s.how.meta = { noShow: true }; await s.to(AT - 1); if (how) s.trouble({ at: k, how }); await s.to(AT + 5 * MIN); const what = `${how} ${k}`; if (went().length) { once(AT, 5 * MIN)(p, what); continue; } expect(["cut before", "dies before", "500"], what).toContain(how); expect(p.t().state, what).toBe("checking"); await s.to(AT + 2 * HOUR); expect(s.told("post_unsure").length, what).toBe(1); await s.to(AT + 3 * DAY); expect(went(), what).toEqual([]); expect(p.t().state, what).toBe("failed"); }
+  });
+  it("Facebook doesn't let posts be deleted: what is left stays hidden", async () => { const a = await begin("facebook_page"), p = s.post({ accounts: [a], kind: "static", pictures: 2 }); s.how.meta = { noDelete: true }; await s.to(AT - MIN); s.w.as(helper, "post.cancel", { id: p.id }); await s.to(AT + DAY); expect(went()).toEqual([]); expect(made()).toMatchObject([{ publicAt: null }]); expect(p.t()).toMatchObject({ state: "cancelled", step: null }); expect(s.told()).toEqual([]); expect(account().state).toBe("ok"); });
+  it("somebody deletes what the hub made there: it is made again", async () => { for (const kind of ["short", "static"] as Kind[]) { const a = await begin("facebook_page"), p = s.post({ accounts: [a], kind }); await s.to(AT - 5 * MIN); for (const x of made()) { delete s.meta.videos[x.id]; delete s.meta.posts[x.id]; } await s.to(AT + 10 * MIN); if (kind === "static") { expect(p.t()).toMatchObject({ state: "failed", error: "This post isn't on Facebook any more. Somebody may have deleted it there. Try again to make it once more." }); expect(went()).toEqual([]); retry(p); await s.to(AT + 30 * MIN); } expect(went().length, kind).toBe(1); expect(p.t().state, kind).toBe("done"); } });
+  it("a big Reel that Facebook works on for an hour: it goes out then, and people read why", async () => { const a = await begin("facebook_page"); s.how.meta = { processing: 100 * MIN }; const p = s.post({ accounts: [a] }); await s.to(AT + 10 * MIN); expect(p.t()).toMatchObject({ state: "checking", error: "Facebook is still working on this video. It goes out as soon as that is done." }); await s.to(AT + 90 * MIN); expect(went().length).toBe(1); expect(p.t()).toMatchObject({ state: "done", error: null }); });
+
+  describe("cancelled at the very moment it goes out", () => {
+    it("then it can't be cancelled any more, and it ends as done, with its link", async () => {
+      for (const [on, kind] of both) { const a = await begin(on), p = s.post({ accounts: [a], kind }); await s.to(AT - 1); s.how.meta = { laggy: 30 * SEC_ }; s.trouble({ at: on === "instagram" ? 2 : 1, how: "cut after" }); await s.to(AT + SEC_); expect(s.struck, `${on} ${kind}`).toBe(true); expect(() => s.w.as(helper, "post.cancel", { id: p.id })).toThrow("This is going out right now, so it can't be stopped."); await s.to(AT + DAY); once(AT, 0)(p, `${on} ${kind}`); }
+    });
+    it("nobody can say whether it was out: people hear that, and where to look", async () => {
+      for (const [on, kind] of both) { const a = await begin(on), p = s.post({ accounts: [a], kind }), what = `${on} ${kind}`; await s.to(AT - 1); s.trouble({ at: on === "instagram" ? 2 : 1, how: "cut before" }); await s.to(AT + SEC_); expect(s.struck, what).toBe(true); s.how.next = [{ match: "facebook.com", do: { status: 503 }, times: 1e9 }]; expect(() => s.w.as(helper, "post.cancel", { id: p.id })).toThrow("This is going out right now, so it can't be stopped.");
+        await s.to(AT + 2 * HOUR); expect(s.told("post_unsure").length, what).toBe(1); await s.to(AT + 26 * HOUR); expect(p.t(), what).toMatchObject({ state: "failed", error: expect.stringMatching(/It may have gone out anyway, so look on/) }); s.w.as(helper, "post.cancel", { id: p.id }); await s.to(AT + 2 * DAY); expect(went(), what).toEqual([]); expect(p.t().state, what).toBe("cancelled"); const l = s.told(); expect(l.at(-1)!.text, what).toMatch(/could not find out whether it went out before it was taken back/); expect(JSON.parse(l.at(-1)!.data!).link, what).toBe(a.url); }
+    });
+  });
 });
