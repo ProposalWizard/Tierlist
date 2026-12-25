@@ -176,8 +176,8 @@
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
 .lab { display: block; font-size: 14px; line-height: 21px; color: var(--dim); font-weight: 500; margin-bottom: 5px; }
 .wfield { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 44px; margin: 0; padding: 9px 12px; border: 1px solid var(--edge); border-radius: var(--r); background: var(--raise); text-align: left; }
-/* A value nobody can change here, as plain words. Between boxes it stands level with the words in them. */
-.fixed { display: flex; align-items: center; min-height: 28px; min-width: 0; overflow-wrap: anywhere; } .fixed.level { min-height: 44px; }
+/* A value nobody can change here, as plain words. Between boxes it takes the room of a box, so all the words stand on one line. */
+.fixed { display: flex; align-items: center; min-height: 28px; min-width: 0; overflow-wrap: anywhere; } .fixed.level { min-height: 44px; padding: 0 13px; }
 .wfield > svg { width: 17px; height: 17px; flex: none; color: var(--dim); }
 .unset { color: var(--dim); }
 .full { display: flex; }

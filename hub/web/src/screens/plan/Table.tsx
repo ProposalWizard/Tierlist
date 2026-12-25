@@ -122,8 +122,8 @@ const TableRow = memo(function TableRow({ r, on, edit, room, edits, onTick, deta
       {edit && <td><Check checked={on} onChecked={(x) => onTick(v.id, x)} label={`Tick ${v.code} ${v.title}`} className={css.tick} /></td>}
       <td><Link href={href} tabIndex={-1} aria-hidden="true"><Thumb src={v.poster} title={v.title} kind={v.kind} words={false} className={css.pic} /></Link></td>
       <td className={css.name}><CodeLine v={v} /><Link href={href} className={css.title}>{v.title}</Link></td>
-      <td>{edit ? <span className={css.dotted}><Dot stage={v.stage} /><StagePick quiet aria-label={`Stage of ${v.code}`} value={v.stage} onValue={(stage) => stage && edits.set(v, { stage })} /></span> : <StageMark stage={v.stage} />}</td>
-      <td>{edit ? <span className={css.dotted}>{v.who && <Who id={v.who} bare />}<PersonPick quiet aria-label={`Responsible for ${v.code}`} value={v.who} onValue={(who) => edits.set(v, { who })} /></span> : <Who id={v.who} />}</td>
+      <td>{edit ? <span className={css.dotted}><Dot stage={v.stage} /><StagePick quiet aria-label={`Stage of ${v.code}`} value={v.stage} onValue={(stage) => stage && edits.set(v, { stage })} /></span> : <span className={css.dotted}><StageMark stage={v.stage} /></span>}</td>
+      <td>{edit ? <span className={css.dotted}>{v.who && <Who id={v.who} bare />}<PersonPick quiet aria-label={`Responsible for ${v.code}`} value={v.who} onValue={(who) => edits.set(v, { who })} /></span> : <span className={css.dotted}><Who id={v.who} /></span>}</td>
       {room > 0 && <td><span className={css.dotted}><KindMark kind={v.kind} /></span></td>}
       {room > 1 && <td className={cx(edit && css.hook)}>{edit ? <ChoicePick list="hook" quiet aria-label={`Hook of ${v.code}`} value={v.hook} onValue={(hook) => edits.set(v, { hook })} /> : v.hook ?? <span className="dim">No hook</span>}</td>}
       <td><WhenOf r={r} edits={edits} onOpen={onHold} /></td>
