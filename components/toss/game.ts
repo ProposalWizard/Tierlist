@@ -128,7 +128,7 @@ export class Toss {
   private blind = false; private peek = 0; private since = -1; private misses = 0;
 
   /** Lay a level out from its first kick: toys, camera, a fresh ball. */
-  private lay(whole: Level) { this.hummed.forEach((n) => this.sound.under(n, 0)); this.hummed.clear(); const l = leg(whole, 0); this.whole = whole; this.k = 0; this.kept = NONE; this.reel = []; this.trip = null; this.seen = null; this.level = l; this.flight = null; this.grab = null; this.aim = null; this.mend = null; this.fresh(); this.stage.cam.position.set(...l.cam.at); this.lean.set(l === TITLE ? titleShot(0, this.calm) : l.id === "map" ? this.stage.art!.map.shot(0, this.calm) : baseShot(l)); const s = this.lean.update(0, {}); this.stage.look(s); this.stage.setLevel(l, this.sim); this.poses = this.read(); this.prev = this.poses; this.drop = 1; this.bits.clear(); this.guide.hide(); this.thumbOff(); this.misses = 0; this.since = -0.35; const m = this.sim.toy(l.target)?.mouth(); if (m) this.guide.target(m); }
+  private lay(whole: Level) { this.hummed.forEach((n) => this.sound.under(n, 0)); this.hummed.clear(); const l = leg(whole, 0); this.whole = whole; this.k = 0; this.kept = NONE; this.reel = []; this.trip = null; this.out = null; this.seen = null; this.level = l; this.flight = null; this.grab = null; this.aim = null; this.mend = null; this.fresh(); this.stage.cam.position.set(...l.cam.at); this.lean.set(l === TITLE ? titleShot(0, this.calm) : l.id === "map" ? this.stage.art!.map.shot(0, this.calm) : baseShot(l)); const s = this.lean.update(0, {}); this.stage.look(s); this.stage.setLevel(l, this.sim); this.poses = this.read(); this.prev = this.poses; this.drop = 1; this.bits.clear(); this.guide.hide(); this.thumbOff(); this.misses = 0; this.since = -0.35; const m = this.sim.toy(l.target)?.mouth(); if (m) this.guide.target(m); }
   private fresh() { this.sim = new Sim(this.level); this.judge = new Judge(this.level); this.clock = 0; this.steps = 0; this.play = 0; this.rate = 1; this.evi = 0; this.seat = this.seatWas = this.sim.ridden().d; this.off = { d: this.seat, v: { x: 0, y: 0, z: 0 } }; }
   private read = () => this.stage.views.map((v) => v.read(this.sim.toy(v.id)!));
   /** The three dares as they stand: ones won on an earlier kick stay won, ones for a later kick wait. */
@@ -139,7 +139,7 @@ export class Toss {
   /** A new ball on the same spot, everything back where it was, at once. */
   private reset() {
     const f = this.flight; if (f) { this.mend = { from: this.mix.map((p) => p.slice()), k: 0, secs: 0.24 }; const pts: V[] = []; for (let t = 0.03; t < Math.min(f.end, f.giveUp, 3); t += 0.034) pts.push(f.at(t)); this.guide.last(pts, 1); this.ghost = 1; }
-    this.flight = null; this.reel.length = this.k; this.fresh(); this.poses = this.read(); this.prev = this.poses; this.drop = 0; if (this.snap.at === "play") { if (f && f.inAt < 0 && ++this.misses % 3 === 0) this.since = -0.3; this.set({ flying: false, counts: this.count() }); }
+    this.flight = null; this.out = null; this.reel.length = this.k; this.fresh(); this.poses = this.read(); this.prev = this.poses; this.drop = 0; if (this.snap.at === "play") { if (f && f.inAt < 0 && ++this.misses % 3 === 0) this.since = -0.3; this.set({ flying: false, counts: this.count() }); }
   }
 
   // ------------------------------------------------------------ the thumb
@@ -178,8 +178,18 @@ export class Toss {
 
   // ------------------------------------------------------------ time
   private tick = (now: number) => {
-    this.raf = requestAnimationFrame(this.tick); if (this.snap.at === "map" && this.away) { this.was = now; return; } if (!this.gov.shouldDraw(now)) return; const dt = Math.min(0.05, Math.max(0, (now - this.was) / 1000)); this.was = now; this.gov.frame(now); this.wall += dt; this.fade = Math.min(1, this.fade + dt / 0.22); this.step(dt);
+    this.raf = requestAnimationFrame(this.tick); if (this.snap.at === "load" || (this.snap.at === "map" && this.away)) { /* between worlds: the new toys are out, but the ball is still in the old one */ this.was = now; return; } if (!this.gov.shouldDraw(now)) return; const dt = Math.min(0.05, Math.max(0, (now - this.was) / 1000)); this.was = now; this.gov.frame(now); this.wall += dt; this.fade = Math.min(1, this.fade + dt / 0.22); this.step(dt);
   };
+  /** A world's last kick does not stop at its target: it flies on towards the next world, and you go with it. */
+  private out: { t: number; secs: number; from: number; way: T.CatmullRomCurve3; shot: Shot; now: Shot; ball: T.Vector3 } | null = null;
+  private leave(f: Flight, shot: Shot) {
+    const L = this.whole.leaves!, p = f.at(this.play); this.out = { t: 0, secs: this.calm ? 1.2 : L.secs, from: this.play, way: new T.CatmullRomCurve3([new T.Vector3(p.x, p.y, p.z), ...L.path.map((q) => new T.Vector3(...q))], false, "centripetal"), shot: { ...shot, at: shot.at.clone(), look: shot.look.clone() }, now: shot, ball: new T.Vector3(p.x, p.y, p.z) }; this.sound.play("whoosh", 0.7, 0.62); this.sound.play("cheer", 0.3, 1.02, 0, 0.5);
+  }
+  /** Behind the ball and a little above, falling back as it goes: it ends as a speck over the next world. */
+  private leaving(dt: number): Shot {
+    const o = this.out!; o.t += dt; const u = Math.min(1, o.t / o.secs), go = u * (0.45 + 0.55 * u); o.way.getPointAt(Math.min(1, go), o.ball); const c = Math.min(0.8, go), e = smooth(Math.min(1, o.t / (o.secs * 0.55))), drift = Math.max(0, o.t - o.secs) * 0.08, tail = o.way.getPointAt(Math.max(0, c - 0.13)), at = tail.clone(); at.y += 1.5 + 1.2 * u + drift; at.x += 0.5;
+    const look = o.ball.clone().lerp(o.way.getPointAt(1), 0.25 + 0.4 * u); look.y -= 1.0 + 3.5 * u * u; return (o.now = { at: o.shot.at.clone().lerp(at, e), look: o.shot.look.clone().lerp(look, smooth(Math.min(1, o.t / (o.secs * 0.4)))), fov: o.shot.fov + (62 - o.shot.fov) * e, sharp: [1, 60, 90] });
+  }
   private step(dt: number) {
     const at = this.snap.at, f = this.flight; let shot: Shot, bt = dt;
     if (!f) { // the toys keep to their clock while you aim
@@ -191,7 +201,8 @@ export class Toss {
       if (!f.over) f.run(this.play < 0.05 ? 5 : 7); if (this.hold > 0) this.hold -= dt; const slow = f.slow.find(([a, b]) => this.play >= a && this.play < b), want = at === "watch" ? this.cuts[this.cut]?.rate ?? 1 : slow && !this.calm ? slow[2] : 1; this.rate += (want - this.rate) * (1 - Math.exp(-dt / (want < this.rate ? 0.05 : 0.09))); if (at === "watch") this.rate = want;
       bt = dt * this.rate; if (this.hold <= 0) this.play = Math.min(this.play + bt, f.over ? 60 : f.known); this.pose(f); this.tell(f);
       if (at === "watch") shot = this.watching(f); else { const m = this.sim.toy(this.level.target)!.mouth(), near = f.over && (f.inAt >= 0 || f.near) ? Math.min(1, Math.max(0, (this.play - ((f.inAt >= 0 ? f.inAt : f.closest) - 0.55)) / 0.4)) : 0; const o = this.carry(), less = (p: V) => ({ x: p.x - o.x, y: p.y - o.y, z: p.z - o.z }); shot = this.carried(this.lean.update(dt, { ball: at === "won" ? undefined : less(f.at(this.play)), near, spot: m ? less(m.p) : undefined, off: this.sim.ride ? o : undefined }), o); }
-      if (at === "play" && f.over) { if (f.inAt >= 0) { if (this.play > f.inAt + (this.last ? 0.62 : 0.34)) { if (this.last) this.win(f); else shot = this.onto(f, shot); } } else if (this.play > f.giveUp) this.reset(); }
+      if (this.out && at !== "watch") { shot = this.leaving(dt); if (at === "play" && this.out.t > this.out.secs * 0.86) this.win(f); } else if (at === "play" && f.over && f.inAt >= 0 && this.last && this.whole.leaves) { if (this.play > f.inAt + 0.16) this.leave(f, shot); }
+      else if (at === "play" && f.over) { if (f.inAt >= 0) { if (this.play > f.inAt + (this.last ? 0.62 : 0.34)) { if (this.last) this.win(f); else shot = this.onto(f, shot); } } else if (this.play > f.giveUp) this.reset(); }
       if (at === "won") this.pop(dt);
     }
     if (this.ghost > 0 && f) this.ghost = Math.max(0, this.ghost - dt * 3.2); this.guide.ghostShow = at === "play" || at === "won" ? this.ghost * (this.flight ? 1 : 0.9) : 0; this.bits.update(bt); this.seen = shot; this.paint(shot, dt);
@@ -221,7 +232,7 @@ export class Toss {
     const f = this.flight, p = f ? f.at(this.play) : this.spot(); let squash: { d: V; k: number } | undefined;
     if (!f && this.trip) { const g = this.trip, e = smooth(Math.min(1, (g.t / g.secs) * 1.25)), a = g.ball; if (g.on) { const { a: A, b: B, i } = g.on, w = this.stage.views[i].place(this.mix[i], { x: A.x + (B.x - A.x) * e, y: A.y + (B.y - A.y) * e, z: A.z + (B.z - A.z) * e }); p.x = w.x; p.y = w.y; p.z = w.z; } else { p.x = a.x + (p.x - a.x) * e; p.z = a.z + (p.z - a.z) * e; p.y = a.y + (p.y - a.y) * e + Math.sin(e * Math.PI) * Math.min(0.35, 0.06 * Math.hypot(p.x - a.x, p.z - a.z)); } BQ.copy(g.q).slerp(SPOT_Q, e); }
     else if (!f) { BQ.copy(SPOT_Q); if (this.drop < 1) { const t = this.drop, h = t < 0.62 ? 0.34 * (1 - (t / 0.62) ** 2) : 0.05 * Math.sin(((t - 0.62) / 0.38) * Math.PI); p.y += h; if (t > 0.6 && t < 0.78) squash = { d: { x: 0, y: 1, z: 0 }, k: 0.9 }; } else if (this.aim) squash = { d: { x: 0, y: 1, z: 0 }, k: 1 - this.aim.power * 0.035 }; }
-    else squash = this.squashAt(f);
+    else squash = this.squashAt(f); if (this.out && this.snap.at !== "watch") { p.x = this.out.ball.x; p.y = this.out.ball.y; p.z = this.out.ball.z; squash = undefined; }
     this.stage.post.last.fade.value = 0.15 + 0.85 * this.fade; if (!this.blind) this.stage.draw({ shot: s, ball: { p, q: BQ, squash }, poses: this.mix, t: this.wall, air: this.play, dt });
   }
   /** The ball gives when it is struck and when it lands, then rings back to round. */
