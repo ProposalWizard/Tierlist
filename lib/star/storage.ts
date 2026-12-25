@@ -1047,7 +1047,7 @@ export async function saveCareerToCloud(
       const fixed = backfill(fromSavedForm(raw as CareerState));
       if (opts.scope) saveCareer(fixed, opts.scope);
       if (typeof window !== "undefined") {
-        window.dispatchEvent(new CustomEvent(SAVE_CORRECTED_EVENT, { detail: { slot, career: fixed } }));
+        window.dispatchEvent(new CustomEvent(SAVE_CORRECTED_EVENT, { detail: { slot, career: fixed, corrected: data.corrected.filter((x): x is string => typeof x === "string") } }));
       }
     }
   } catch {
@@ -1327,11 +1327,11 @@ export function restoreCareerBackup(
 export const SAVE_CORRECTED_EVENT = "star-save-corrected";
 
 /** Listen for a corrected save. Returns the unsubscribe. */
-export function onSaveCorrected(fn: (slot: number, career: CareerState) => void): () => void {
+export function onSaveCorrected(fn: (slot: number, career: CareerState, corrected: string[]) => void): () => void {
   if (typeof window === "undefined") return () => {};
   const handler = (e: Event) => {
-    const d = (e as CustomEvent<{ slot: number; career: CareerState }>).detail;
-    if (d && d.career) fn(d.slot, d.career);
+    const d = (e as CustomEvent<{ slot: number; career: CareerState; corrected?: string[] }>).detail;
+    if (d && d.career) fn(d.slot, d.career, d.corrected ?? []);
   };
   window.addEventListener(SAVE_CORRECTED_EVENT, handler);
   return () => window.removeEventListener(SAVE_CORRECTED_EVENT, handler);

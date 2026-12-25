@@ -4,6 +4,7 @@
  */
 import type { SaveFailure } from "./storage";
 import type { DeviceKind, OtherDeviceWarning } from "./saveClash";
+import { MONEY_SIGN, formatWallet } from "./money";
 
 export interface BarWords {
   /** "amber": nothing is lost, keep playing. "red": it needs you. */
@@ -56,5 +57,38 @@ export function twoVersionsWords(inMatch: boolean): BarWords & { later: string }
     tone: "red", icon: "🔀", title: "You have two versions of this career",
     line: inMatch ? "Both are safe. Choosing now ends this match." : "Both are safe. Pick the one to carry on with.",
     later: inMatch ? "After this match" : "Later",
+  };
+}
+
+/** What each part of a save the server can put back is called (saveGuard.ts). */
+const PART: Record<string, string> = {
+  contract: "wage", skills: "skills", trainingStars: "training stars", trophies: "trophies", awards: "awards",
+  ballonDorWins: "Golden Ball wins", achievements: "achievements", careerStats: "career numbers", fame: "fame",
+  reputation: "reputation", competitionBets: "bets", starRating: "star rating", kibCans: "KIB cans",
+  currentBoot: "boots", ownedItems: "things you own", investments: "investments",
+};
+
+function list(xs: string[]): string {
+  return xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
+}
+
+/**
+ * The server put an edited save back to what play could have earned (card
+ * D3). Until then the number just changed with no word said. `corrected` is
+ * the parts it put back; `money` is what the save holds now.
+ */
+export function correctedWords(corrected: string[], money: number): BarWords {
+  const other = corrected.filter((f) => f !== "money").map((f) => PART[f] ?? "").filter((x, i, a) => x && a.indexOf(x) === i);
+  const base = { tone: "amber" as const, icon: "↩️" };
+  if (corrected.includes("money")) {
+    return {
+      ...base, title: `We put your money back to ${MONEY_SIGN}${formatWallet(money)}`,
+      line: `That save had more money than the game can pay out. ${other.length ? `We also put back your ${list(other)}.` : "Nothing else changed."}`,
+    };
+  }
+  const what = list(other) || "career";
+  return {
+    ...base, title: `We put your ${other.length > 2 ? "save" : what} back`,
+    line: `That save had more than the game can give. ${other.length > 2 ? `Put back: ${what}.` : "Nothing else changed."}`,
   };
 }
