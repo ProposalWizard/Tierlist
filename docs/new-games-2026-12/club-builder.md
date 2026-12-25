@@ -1,5 +1,7 @@
 # Wet Tuesday (working name)
 
+> **Replaced on 25 December 2026 by `full-club-builder.md`** (Harry: "this is NOT clash of clans, im talking about a full scale game"). Kept for its research, money sums and online rules.
+
 A football build-and-raid game. Full design, 25 December 2026. Research and design only: nothing in the project was changed.
 
 ## One page for the owner
