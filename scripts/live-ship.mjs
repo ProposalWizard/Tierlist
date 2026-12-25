@@ -20,6 +20,8 @@
  *
  *   --quick           only the tests that use a changed file (scripts/tests-for.mjs),
  *                     and Vercel's own build instead of one here as well
+ *   --after           nothing is pushed: every test, once, on all that went live
+ *                     with --quick since the last time. For when the share is over
  *   --dry             everything except the push
  *   --share <ref>     the live share to talk to · --job <n> · --site <url>
  *   --status <file>   where it writes how it is going
@@ -34,7 +36,7 @@ import { testsFor } from "./tests-for.mjs";
 const args = process.argv.slice(2), opt = (n) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : undefined; };
 const taking = ["share", "job", "site", "status", "wait"];
 const commits = args.filter((a, i) => !a.startsWith("--") && !taking.some((n) => args[i - 1] === `--${n}`));
-const quick = args.includes("--quick"), dry = args.includes("--dry"), share = opt("share"), job = Number(opt("job")) || 0;
+const quick = args.includes("--quick"), dry = args.includes("--dry"), after = args.includes("--after"), share = opt("share"), job = Number(opt("job")) || 0;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const read = (f) => { try { return JSON.parse(readFileSync(f, "utf8")); } catch { return null; } };
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
@@ -45,7 +47,7 @@ if (opt("wait")) {
   console.log(!s ? "No push was started." : s.state === "live" ? `LIVE: ${s.job ? `change ${s.job}` : "it"} is on the live site.` : `NOT LIVE: ${s.why ?? "the push stopped by itself."}`);
   process.exit(0);
 }
-if (!commits.length) { console.error("Name the commits, e.g. node scripts/live-ship.mjs a1b2c3d"); process.exit(2); }
+if (!commits.length && !after) { console.error("Name the commits, e.g. node scripts/live-ship.mjs a1b2c3d"); process.exit(2); }
 
 /** Files made by a script: a clash in them is settled by making them again. */
 const MADE = [[/^brain\/_index.*\.md$/, ["python3", "scripts/brain/build_index.py"]], [/^lib\/teamRoom\/brainBundle\.json$/, ["node", "scripts/brain/bundle-for-site.mjs"]], [/^lib\/patchNoteHeadlines\.json$/, ["node", "scripts/patch-notes/build-headlines.mjs"]]];
@@ -72,7 +74,7 @@ for (const s of ["SIGTERM", "SIGINT", "SIGHUP"]) process.on(s, () => { stopAll()
 class Stop extends Error {}
 const lastLines = (s, n) => s.trim().split("\n").slice(-n).join(" ");
 const must = async (what, cmd, a, cwd) => { const r = await run(cmd, a, cwd); if (!r.ok) throw new Stop(`${what} ${lastLines(r.out, 4)}`); return r.out.trim(); };
-const note = (state, why) => { if (opt("status")) writeFileSync(opt("status"), JSON.stringify({ state, why, job, pid: process.pid, at: Date.now() })); };
+const note = (state, why) => { if (opt("status")) writeFileSync(opt("status"), JSON.stringify({ state, why, job, quick, pid: process.pid, at: Date.now() })); };
 note("running");
 
 const ROOT = await must("Not in the project.", "git", ["rev-parse", "--show-toplevel"]);
@@ -84,6 +86,8 @@ async function say(state, text) {
 
 /* ── One at a time ── */
 const TMP = path.join(os.tmpdir(), "kib-ship"), LOCK = path.join(TMP, "pid"), copy = path.join(TMP, "new"), live = path.join(TMP, "live");
+/** The live version before the first quick push that hasn't had every test yet (scripts/live-watch.mts looks for it too). */
+const UNCHECKED = path.join(TMP, "unchecked");
 async function takeTurn() {
   mkdirSync(TMP, { recursive: true });
   for (let told = false; ; told = true) {
@@ -164,7 +168,7 @@ async function test(main, changed) {
     mine = mine.filter((f) => !chance.includes(f));
     if (chance.length) log(`failed once, fine when run again, and they use nothing that changed: ${chance.join(", ")}`);
   }
-  if (mine.length) throw new Stop(`These tests fail because of it: ${mine.join(", ")}.`);
+  if (mine.length) throw new Stop(after ? `These tests fail on the live version now, and didn't before the quick pushes: ${mine.join(", ")}.` : `These tests fail because of it: ${mine.join(", ")}.`);
   if (same.length) log(`these fail on the live version too, so not because of this: ${same.join(", ")}`);
 }
 async function build() {
@@ -176,6 +180,26 @@ async function check(main, changed) {
   // The whole build and four tests at once are too much for one machine, so then they take turns.
   if (!quick) { await build(); await test(main, changed); return; }
   try { await Promise.all([build(), test(main, changed)]); } catch (e) { stopAll(); throw e; }
+}
+
+/** Every test, on all that quick pushes put live. What it finds is on the live site already, so say it plainly. */
+async function everyTest() {
+  await takeTurn();
+  const base = existsSync(UNCHECKED) ? readFileSync(UNCHECKED, "utf8").trim() : "";
+  if (!base) return log("nothing went live with only the quick checks");
+  await must("Couldn't reach GitHub.", "git", ["fetch", "-q", "origin", "main"]);
+  const now = await must("", "git", ["rev-parse", "origin/main"]);
+  await treeAt(copy, now);
+  const changed = (await must("", "git", ["diff", "--name-only", base, now], copy)).split("\n").filter(Boolean);
+  log(`${now.slice(0, 9)} against ${base.slice(0, 9)}, the live version before: ${changed.join(", ")}`);
+  await test(base, changed);
+  rmSync(UNCHECKED);
+  log("ALL FINE: every test ran on what went live");
+}
+if (after) {
+  let code = 0;
+  try { await everyTest(); } catch (e) { code = 1; log(`BROKEN ON THE LIVE SITE: ${e instanceof Stop ? e.message : e?.stack ?? e} Tell them now, then fix it or undo it.`); } finally { await endTurn(); }
+  process.exit(code);
 }
 
 /* ── Is it there yet? ── */
@@ -213,7 +237,10 @@ try {
     log("all checks passed");
     if (dry) { sha = "dry"; break; }
     const push = await run("git", ["push", "origin", "HEAD:refs/heads/main"], copy);
-    if (push.ok) sha = await must("", "git", ["rev-parse", "HEAD"], copy);
+    if (push.ok) {
+      sha = await must("", "git", ["rev-parse", "HEAD"], copy);
+      if (quick && !existsSync(UNCHECKED)) writeFileSync(UNCHECKED, main);
+    }
     else if (round >= 3 || !/reject|fetch first|non-fast-forward/i.test(push.out)) throw new Stop(`The push was refused: ${lastLines(push.out, 2)}`);
     else log("someone else pushed first: again, on top of theirs");
   }
