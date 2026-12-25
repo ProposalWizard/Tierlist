@@ -48,6 +48,17 @@ describe("invites", () => {
     const S = b.acceptInvite(token, { login: "sam", password: PW, device: "x" })!; expect(b.me(S)?.spaces.map((s) => [s.name, s.role])).toEqual([["Knowitball", "viewer"]]); expect(() => b.acceptInvite(token, { login: "sam2", password: PW, device: "x" })).toThrow("used");
     const late = as(H, "people.invite", { space: kib, name: "Late" }).token; now += 15 * 86_400_000; expect(() => b.lookInvite(late, null)).toThrow("run out");
   });
+  it("someone who is taken out, or no longer runs the profile, can't come back with a link they made before", () => {
+    const leo = b.addPerson("Leo"), L = join(leo, "leo"), run = () => b.setMember(kib, mikey, "owner", true); b.setMember(kib, leo, "member", false);
+    const links = () => { run(); return { invite: as(M, "people.invite", { space: kib, name: "A friend", role: "owner" }).token, reset: as(M, "people.newLink", { space: kib, personId: leo }).token }; };
+    for (const out of [() => as(H, "people.remove", { space: kib, personId: mikey }), () => as(H, "people.set", { space: kib, personId: mikey, role: "member", canApprove: true })]) {
+      const { invite, reset } = links(), mine = as(H, "people.invite", { space: kib, name: "Sam" }).token; expect(b.lookInvite(invite, null).space).toBe("Knowitball"); expect(b.lookInvite(reset, null).name).toBe("Leo"); out();
+      for (const t of [invite, reset]) { expect(() => b.lookInvite(t, null)).toThrow("used or has run out"); expect(() => b.acceptInvite(t, { name: "Back again", login: "back", password: PW, device: "x" })).toThrow("used or has run out"); }
+      expect(b.lookInvite(mine, null).name).toBe("Sam"); expect(as(H, "people.list", { space: kib }).invites.map((i) => i.name)).not.toContain("A friend");
+    }
+    // Still running it: a link stays good.
+    const { invite } = links(); as(H, "people.set", { space: kib, personId: mikey, role: "owner", canApprove: false }); expect(b.lookInvite(invite, null).name).toBe("A friend"); expect(b.me(L)?.person.name).toBe("Leo");
+  });
   it("someone already signed in just joins", () => { const { token } = as(H, "people.invite", { space: own, name: "Mikey" }); expect(b.lookInvite(token, M).signedInAs).toBe("Mikey"); expect(b.acceptInvite(token, { asMe: M, device: "x" })).toBeNull(); expect(b.me(M)!.spaces).toHaveLength(2); });
   it("a new private link resets a password and signs the person out everywhere", () => { as(H, "people.set", { space: kib, personId: mikey, role: "owner", canApprove: true }); const { token } = as(H, "people.newLink", { space: kib, personId: mikey }); expect(b.lookInvite(token, null).reset).toBe(true); b.acceptInvite(token, { login: "mikey", password: "orange window five", device: "x" }); expect(b.me(M)).toBeNull(); });
   it("nobody can reset the person who runs the hub", () => { as(H, "people.set", { space: kib, personId: mikey, role: "owner", canApprove: true }); expect(() => as(M, "people.newLink", { space: kib, personId: harry })).toThrow("Only the person who runs the hub"); });
