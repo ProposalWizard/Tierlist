@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /**
  * GOAL RECREATION v2 — the same goal plan as v1 (lib/star/goalRecreate/plan.ts,
- * components/star/GoalRecreate3D.tsx, which stays as it is: tonight's fallback),
+ * the first version, deleted 24 Dec 2026),
  * filmed like a TV match:
  *
  *   take "main":   build-up on the broadcast camera (high, side-on, panning with

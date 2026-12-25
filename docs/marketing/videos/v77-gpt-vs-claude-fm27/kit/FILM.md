@@ -115,6 +115,7 @@ Last round. Make me want to play one more game: more drama on match day, a releg
 | 7 | Do the maths | 11 points + my results (3 a win, 1 a draw) = United's final points | | |
 | 8 | Get sacked | A new save, losing on purpose. The board sacks me before the season ends | | |
 
+**Number 8 is a secret in the video.** The card shows a padlock until you get there, so do not name it in the rules or in a post.
 Challenge 5 is one game, so luck counts. Same for both, no second go.
 Do challenge 5 in a throwaway save, so it does not cost points in the mission.
 **Challenge 6 tests the game, not you.** Going down still passes if the game gets it right. Write down United's finish in both games: Claude's [POSITION, POINTS], ChatGPT's [POSITION, POINTS]. The video shows it, but it is not scored.

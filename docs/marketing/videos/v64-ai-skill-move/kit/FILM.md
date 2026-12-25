@@ -9,8 +9,9 @@ Nothing is faked (RUL-KIB-002): one prompt, once, on camera. The real numbers go
 
 | Time | Shot | What you do | Lines |
 |---|---|---|---|
+| 12:55 | K0 phone on the grass | Stand on the grass, phone in your hands, type for 5 seconds. Do it twice: once looking down, once looking up at the end. We add the words beside you | none |
 | 13:00 | K1 the ask | Prompt, five names, pick one. **Then paste the whole answer into our chat** so the 3D build starts | A1-A6 |
-| 13:20 | K3 can I do it? | Ten tries, side-on. **Send your best try too** (one clip, by phone) | B1, B2 |
+| 13:20 | K3 can I do it? | Ten tries, side-on. **Then three more, close on your feet.** Keep a bad one: it goes in the first 10 seconds. **Send your best try too** (one clip, by phone) | B1, B2 |
 | 13:50 | K2 intro | To the lens, before Mikey arrives | I1, I2 |
 | 14:10 | K4 round 1 | Mikey defends ten goes. He knows nothing | M0-M3 |
 | 14:40 | break | Keep the secret. Check the footage | |
@@ -86,6 +87,8 @@ Can't do the move cleanly? Do your best version. If it never works, say so: "zer
 Only five goes a round, so say "it beat him four out of five". Do not say it works on every defender.
 
 ## 7. Done when
+- [ ] K0: two takes of you on the grass with your phone.
+- [ ] Three close-ups of your feet, and at least one go that went wrong.
 - [ ] The prompt sent once, whole answer on screen, model name visible, five names read out.
 - [ ] Round 1 filmed BEFORE Mikey knew.
 - [ ] Both rounds, ten goes each, results written down, camera not moved.

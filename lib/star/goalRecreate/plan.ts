@@ -6,7 +6,7 @@
  * Pure DATA from the goal and a seed: every man's path and acts and the ball
  * are functions of t, so the same goal is the same film every time (the
  * cut-scene rule: a script played from t alone). The picture is
- * components/star/GoalRecreate3D.tsx (play3d's people and clips, look H).
+ * components/star/GoalRecreate3Dv2.tsx (play3d's people and clips, look H).
  *
  * Pitch frame = play3d's: metres, x across (goal centre CX = 34; the
  * attacker's right is +x), y out from the goal line (y = 0), z up.

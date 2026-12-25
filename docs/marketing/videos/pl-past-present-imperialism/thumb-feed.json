@@ -1,0 +1,250 @@
+{
+ "tab": "PL Past & Present",
+ "video": "Premier League Past & Present Imperialism",
+ "slug": "pl-past-present-imperialism",
+ "media": ".recordings/thumbs/pl-past-present-imperialism/lab",
+ "note": "First round. Harry's own face (real facecam stills, cut out, not altered) and our own island. Every club holds its own land, so nothing shows a result.",
+ "titles": [
+  {
+   "text": "Premier League PAST & PRESENT Imperialism",
+   "note": "Pazjor's title shape"
+  },
+  {
+   "text": "Premier League Legends vs Today: Imperialism",
+   "note": ""
+  }
+ ],
+ "niche": {
+  "pools": [
+   "exact",
+   "format"
+  ],
+  "per_pool": [
+   30,
+   15
+  ],
+  "n": 4,
+  "search": "raw/search.json",
+  "query": "premier league imperialism",
+  "at": 3,
+  "rows": 10,
+  "sheets": {
+   "exact": "Imperialism videos by views a day",
+   "exact_views": "Imperialism videos by total views"
+  },
+  "findings": [
+   "468 videos, median views of the 45 newest-strongest imperialism videos 874K.",
+   "A map: 30 of the top 30.",
+   "The creator's face: 23 of 30, almost always one side of the frame, mouth open or big smile.",
+   "Arrows: 18 of 30. Four or five big lands with big badges: 13 of 30.",
+   "Big words: 3 of 30 (all a team count). A league or game logo header: 3 more.",
+   "Ground: bright sky blue in Pazjor's family (the most-viewed)."
+  ],
+  "brief": [
+   "Harry's face big on one side.",
+   "Four big lands read on a phone; 40 small ones do not.",
+   "PAST against NOW needs a colour change (old brown against full colour), not only words.",
+   "Three words at most.",
+   "No club bigger than another."
+  ],
+  "date": "25 Dec",
+  "source": "free YouTube search, views and age only, no subscriber counts"
+ },
+ "top3": [
+  {
+   "id": "p10",
+   "reason": "Past against Present reads first: brown half, colour half, same badge twice. Weak: fewer rivals look like this; the surprised face is mild."
+  },
+  {
+   "id": "p03",
+   "reason": "The niche's proven layout (Pazjor, 1.18M on the PL one) with our words. Weak: the past is only in the words."
+  },
+  {
+   "id": "p05",
+   "reason": "Real legend against today's stars on our island. Weak: Henry is small and tinted; Haaland and Bruno are not yet checked against FC 27 squads."
+  }
+ ],
+ "thumbs": [
+  {
+   "id": "p01",
+   "idea": "R1 Cunha: Pixel layout of thumb_C.jpg (6.2%), Harry on the right.",
+   "text": [
+    {
+     "t": "PAST v PRESENT / IMPERIALISM"
+    }
+   ]
+  },
+  {
+   "id": "p02",
+   "idea": "R1 Cunha: Cunha words, our island in the player's place.",
+   "text": [
+    {
+     "t": "PAST v PRESENT / IMPERIALISM"
+    }
+   ]
+  },
+  {
+   "id": "p03",
+   "idea": "R2 copies: Copy Pazjor PREMIER LEAGUE IMPERIALISM (qFT608EqQpQ): sky, 4-land island, arrows, host right.",
+   "text": [
+    {
+     "t": "PAST v PRESENT"
+    }
+   ]
+  },
+  {
+   "id": "p04",
+   "idea": "R2 copies: Copy Pazjor 'Last Player Standing' (9.5M): huge face left, crown, island right.",
+   "text": [
+    {
+     "t": "PAST v NOW"
+    }
+   ]
+  },
+  {
+   "id": "p05",
+   "idea": "R2 copies: Copy Pazjor Past & Present Football (4.5M): full players standing on the island.",
+   "text": [
+    {
+     "t": "THEN v NOW"
+    }
+   ]
+  },
+  {
+   "id": "p06",
+   "idea": "R2 copies: Copy ROBERT PG historical map (4.6M): badges on the map, one legend and one star flanking.",
+   "text": [
+    {
+     "t": "PAST / NOW"
+    }
+   ]
+  },
+  {
+   "id": "p07",
+   "idea": "R2 copies: Copy Bordeaux '138 TEAMS' (855k): whole map, giant count, host right.",
+   "text": [
+    {
+     "t": "40 TEAMS"
+    }
+   ]
+  },
+  {
+   "id": "p08",
+   "idea": "R2 copies: Copy MoreCrunch 'Last Player Standing' (2.8M): heads in the lands, arrows to the middle.",
+   "text": [
+    {
+     "t": "THEN v NOW"
+    }
+   ]
+  },
+  {
+   "id": "p09",
+   "idea": "R3 past v present: The whole island cut in two: left half old brown, right half colour; a legend and a star.",
+   "text": [
+    {
+     "t": "PAST | NOW"
+    }
+   ]
+  },
+  {
+   "id": "p10",
+   "idea": "R3 past v present: Same split, Harry in the middle as the judge.",
+   "text": [
+    {
+     "t": "PAST | NOW"
+    }
+   ]
+  },
+  {
+   "id": "p11",
+   "idea": "R3 past v present: Two giant men and two words, the island only a base.",
+   "text": [
+    {
+     "t": "THEN / NOW"
+    }
+   ]
+  },
+  {
+   "id": "p12",
+   "idea": "R3 past v present: One club against itself: the same badge old and new, Harry deciding.",
+   "text": [
+    {
+     "t": "PAST v NOW"
+    }
+   ]
+  },
+  {
+   "id": "p13",
+   "idea": "R3 past v present: The video's own CIVIL WAR card: one club's two lands clash.",
+   "text": [
+    {
+     "t": "CIVIL WAR"
+    }
+   ]
+  },
+  {
+   "id": "p14",
+   "idea": "R3 words: p03 layout, words THEN v NOW, face with the surprised mouth.",
+   "text": [
+    {
+     "t": "THEN v NOW"
+    }
+   ]
+  },
+  {
+   "id": "p15",
+   "idea": "R3 words: p03 layout, words LEGENDS v TODAY.",
+   "text": [
+    {
+     "t": "LEGENDS v TODAY"
+    }
+   ]
+  },
+  {
+   "id": "p16",
+   "idea": "R3 readability: p03 with half the lands aged brown: past and present inside the four-land map.",
+   "text": [
+    {
+     "t": "PAST v PRESENT"
+    }
+   ]
+  },
+  {
+   "id": "p17",
+   "idea": "R3 face: p03 with the big grin and a crown.",
+   "text": [
+    {
+     "t": "PAST v PRESENT"
+    }
+   ]
+  },
+  {
+   "id": "p18",
+   "idea": "R3 face: Face twice: old-brown Harry left, colour Harry right (no AI, one still tinted).",
+   "text": [
+    {
+     "t": "THEN | NOW"
+    }
+   ]
+  },
+  {
+   "id": "p19",
+   "idea": "control: CONTROL: no face at all, island only.",
+   "text": [
+    {
+     "t": "PAST v PRESENT"
+    }
+   ]
+  },
+  {
+   "id": "p20",
+   "idea": "control: CONTROL: no map, only Harry and the two words.",
+   "text": [
+    {
+     "t": "PAST v PRESENT"
+    }
+   ]
+  }
+ ],
+ "made_by": "_shared/thumb_rounds_1225.py"
+}
