@@ -1,4 +1,14 @@
 {
+ "arsenal04": {
+  "10": "Kolo Touré",
+  "11": "Robert Pires",
+  "2": "Dennis Bergkamp",
+  "3": "Ashley Cole",
+  "4": "Edu",
+  "5": "Freddie Ljungberg",
+  "7": "Lauren",
+  "8": "Thierry Henry"
+ },
  "arsenal18": {
   "0": "Mohamed Elneny",
   "1": "Héctor Bellerín",
@@ -92,7 +102,12 @@
  },
  "leicester16": {
   "0": "Danny Simpson",
-  "1": "Jamie Vardy"
+  "1": "Jamie Vardy",
+  "3": "Christian Fuchs",
+  "5": "Wilfred Ndidi",
+  "6": "Danny Drinkwater",
+  "7": "Yohan Benalouane",
+  "8": "Shinji Okazaki"
  },
  "leicester21": {
   "0": "Dennis Praet",
@@ -118,6 +133,17 @@
   "2": "Xeka",
   "4": "Sven Botman",
   "7": "José Fonte"
+ },
+ "liverpool05": {
+  "0": "Steve Finnan",
+  "1": "Djimi Traoré",
+  "10": "John Arne Riise",
+  "2": "Xabi Alonso",
+  "3": "Milan Baros",
+  "4": "Sami Hyypiä",
+  "5": "Luis García",
+  "7": "Jamie Carragher",
+  "9": "Harry Kewell"
  },
  "liverpool14": {
   "0": "Raheem Sterling",
@@ -198,6 +224,15 @@
   "7": "Fábio da Silva",
   "8": "Dimitar Berbatov",
   "9": "Anderson"
+ },
+ "united99": {
+  "1": "Jesper Blomqvist",
+  "10": "Denis Irwin",
+  "2": "Dwight Yorke",
+  "3": "Nicky Butt",
+  "5": "David Beckham",
+  "7": "Gary Neville",
+  "9": "Ryan Giggs"
  },
  "villarreal22": {
   "2": "Alfonso Pedraza",

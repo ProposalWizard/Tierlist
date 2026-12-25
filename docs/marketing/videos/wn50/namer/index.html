@@ -34,9 +34,14 @@ function draw(){const t=T[at],nd=T.filter(done).length;$('team').textContent=t.t
   const g=$('big');g.hidden=sel<0;if(sel>=0){const f=t.f[sel],z=60/f[2],w=122*z,h=w/t.r;g.style.backgroundImage=`url(img/${t.k}.jpg)`;g.style.backgroundSize=`${w}px ${h}px`;g.style.backgroundPosition=`${61-(f[0]+f[2]/2)/100*w}px ${71-(f[1]+f[3]/2)/100*h}px`}
   const used=Object.values(A[t.k]||{}),o=t.l.filter(n=>!used.includes(n));
   $('ask').textContent=nd===T.length?'All done. Tell Claude in the chat.':sel<0?'Team done':'Who is in the red ring?';
-  $('names').replaceChildren(...o.map(n=>{const b=document.createElement('button');b.textContent=n;b.disabled=sel<0;b.onclick=()=>{(A[t.k]??={})[sel]=n;const r=left(t),z=t.l.filter(x=>!Object.values(A[t.k]).includes(x));if(r.length===1&&z.length===1)A[t.k][r[0]]=z[0];save(t.k);sel=left(t)[0]??-1;draw();if(sel<0)setTimeout(nextOpen,700)};return b}))}
+  const mine=A[t.k]||{},mk=(n,dim)=>{const b=document.createElement('button');b.textContent=dim?'Move '+n+' here':n;if(dim)b.className='dim';b.disabled=sel<0;b.onclick=()=>{const m=A[t.k]??={};for(const i in m)if(m[i]===n)delete m[i];m[sel]=n;const r=left(t),z=t.l.filter(x=>!Object.values(m).includes(x));if(!dim&&r.length===1&&z.length===1)m[r[0]]=z[0];save(t.k);sel=left(t)[0]??-1;draw();if(sel<0)setTimeout(nextOpen,700)};return b};
+  $('names').replaceChildren(...o.map(n=>mk(n)),...(sel<0?[]:t.l.filter(n=>used.includes(n)).map(n=>mk(n,1))))}
 $('prev').onclick=()=>go(at-1);$('next').onclick=()=>go(at+1);$('clear').onclick=()=>{A[T[at].k]={};save(T[at].k);go(at)};
 $('copy').onclick=async()=>{const s=T.map(t=>t.k+': '+Object.entries(A[t.k]||{}).map(([i,n])=>i+'='+n).join(', ')).join('\n');try{await navigator.clipboard.writeText(s);$('msg').textContent='Copied. Paste it in the chat.'}catch(e){const x=document.createElement('textarea');x.value=s;$('msg').replaceChildren(x);x.select()}};
 const first=T.findIndex(t=>!done(t));go(first<0?0:first);
-(async()=>{db=await window.claude?.use?.('db')??null;if(!db)return;try{const s=await db.collection('teams').get();const have={};s.docs.forEach(d=>{have[d.id]=d.data().names||{}});for(const k in have)if(!Object.keys(A[k]||{}).length)A[k]=have[k];for(const k in A)if(Object.keys(A[k]).length&&JSON.stringify(A[k])!==JSON.stringify(have[k]))save(k);const j=done(T[at])?T.findIndex(t=>!done(t)):at;go(j<0?0:j)}catch(e){}})();
+// what is saved online always wins, and changes made elsewhere show up straight away
+const take=(k,names)=>{if(busy[k]||dirty[k])return false;const n=JSON.stringify(names||{});if(n===JSON.stringify(A[k]||{}))return false;A[k]=JSON.parse(n);return true};
+(async()=>{db=await window.claude?.use?.('db')??null;if(!db)return;try{const c=db.collection('teams'),s=await c.get(),have=new Set();s.docs.forEach(d=>{have.add(d.id);take(d.id,d.data().names)});for(const k in A)if(!have.has(k)&&Object.keys(A[k]).length)save(k);
+  const j=done(T[at])?T.findIndex(t=>!done(t)):at;go(j<0?0:j);
+  c.onSnapshot(q=>{let hit=false;q.docs.forEach(d=>{if(take(d.id,d.data().names)&&d.id===T[at].k)hit=true});if(hit){if(sel<0||got(T[at],sel)!=null)sel=left(T[at])[0]??-1;draw()}})}catch(e){}})();
 }</script></body></html>
