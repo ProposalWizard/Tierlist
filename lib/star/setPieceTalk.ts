@@ -42,10 +42,10 @@ export function setPieceTalkDue(career: CareerState): SetPieceTalk | null {
   const duties = setPieceDuties(career, selectionFor(career).status);
   const first = career.player.firstName;
   if (duties.penalties && !told.includes("penalties")) {
-    return { duties: ["penalties"], lines: [`${first}, a word.`, "I'm making you our penalty taker.", "Keep calm. Pick your spot."] };
+    return { duties: ["penalties"], lines: [`${first}. Here.`, "You're on penalties.", "Don't change your mind halfway there."] };
   }
   if (duties.freeKicks && !told.includes("freeKicks")) {
-    return { duties: ["freeKicks"], lines: [`${first}, a word.`, "Free kicks are yours now.", "Technique and vision — make them count."] };
+    return { duties: ["freeKicks"], lines: [`${first}. Here.`, "You're on free kicks.", "If anybody else picks the ball up, take it off him."] };
   }
   // Corners (Harry, card M22): a new career starts with a team-mate on them, so
   // the day they become yours is news. Said once both bars are met: Technique

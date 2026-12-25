@@ -126,6 +126,11 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/admin/football", "Tic Tac Toe data", "Wikidata data behind Tic Tac Toe", "site", "site", "Harry", "live", "shared", "admin"),
   P("/squad-builder", "Dream XI builder", "Pick a formation and drag players into a dream XI", "old", "old", "Harry", "old", "none", "team"),
   P("/gaffers", "Gaffers", "The football card battler: collect stickers, pick eight, three-minute matches", "site", "site", "Leo", "live", "browser", "team"),
+  // Harry, 25 Dec 2026: on the site for the team only (home page, Team only row) until he opens them.
+  P("/unsaveable", "Unsaveable", "The daily rare-answer game: name a player who fits both labels, the rarer the better goal", "site", "site", "Harry", "live", "browser", "team"),
+  P("/read-the-game", "Read the Game", "The daily football IQ test: five real match moments, one question each", "site", "site", "Harry", "live", "browser", "team"),
+  P("/mind-the-window", "Mind the Window", "Kick a ball into things: a back garden and a rainy street, 18 levels, three stars each", "site", "site", "Harry", "live", "browser", "team"),
+  P("/mb", "Moss & Bramble", "Two-player run-and-jump game, online with a friend: eight places, three hidden seeds in each", "site", "site", "Leo", "live", "browser", "team"),
   P("/admin/new-look", "New look", "Try the new site look on your own device (Light or Dark); nobody else sees it", "site", "site", "Leo", "live", "browser", "admin"),
   P("/admin/site-content", "Site content", "Tierlists, votes, blind rankings, daily games, objectives, cards, feedback", "tierlists", "tierlists", "Harry", "live", "shared", "admin"),
   P("/admin/football/players", "SoFIFA players", "Edit SoFIFA players", "draft", "draft", "Harry", "live", "shared", "admin"),
@@ -163,6 +168,7 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/star-fiveaside-dev", "Five-a-side", "Five-a-side chances, a full match with a radar, and 500 matches' numbers", "rbd", "match", "Harry", "live", "none", "team"),
   P("/star-live-chances-dev", "Live chances", "The last pass keeps coming: time your strike on the run; dials for the window and slow motion", "rbd", "match", "Leo", "live", "none", "team"),
   P("/star-mss-dev", "Mini Soccer Star look", "The real match in 3D with a swerve trail and a goal moment, tried one switch at a time", "rbd", "match", "Mikey", "live", "none", "team"),
+  P("/star-story-match-dev", "Story matches", "The seventeen short matches of the story mode, each kick on the real match in 3D", "rbd", "match", "Harry", "live", "none", "team"),
   P("/star-weather-dev", "Weather and pitch", "Wind, rain and each club's pitch change the ball: pick them, see the path, play it", "rbd", "match", "Leo", "live", "none", "team"),
   P("/star-pc-match-dev", "PC match + radar", "The real match with the whole pitch from above beside it, in 2D or 3D", "rbd", "match", "Harry", "live", "none", "team"),
   // "/star-dribble-dev" (First-person dribble): taken off the list (Harry, 19 Oct 2026: "remove as an admin page").
@@ -198,6 +204,7 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/star-scene-editor-dev", "3D scene editor", "Camera and light for every 3D scene (director, signing, office, shop, garden, house); Approve; Commit to game", "rbd", "places3d", "Harry", "live", "repo", "team"),
   P("/star-animations-dev", "2D animations", "2D New vs Old animations", "rbd", "players", "Leo", "live", "browser", "team"),
   P("/star-anim3d-dev", "3D animations", "Every 3D match move", "rbd", "players", "Harry", "live", "none", "team"),
+  P("/star-celebrations-dev", "Goal celebrations", "Your goal celebration close up, in 3D: the corner of a real ground, your own player, the fans, your team-mates; two to judge", "rbd", "players", "Harry", "live", "none", "team"),
   P("/admin/motion-refs", "Motion references", "Clips of real-looking people doing our cut-scene moments, to compare with our own movement", "rbd", "players", "Harry", "live", "none", "admin"),
   P("/star-people-dev", "Cut-scene people", "Cut-scene faces, hands", "rbd", "players", "Harry", "live", "none", "team"),
   P("/star-people-women-dev", "Women in 3D", "Three women's bodies on the men's skeleton and clips: a line-up of eight, faces, walk, sit, talk", "rbd", "players", "Harry", "live", "none", "team"),
@@ -332,16 +339,17 @@ export function relatedFor(path: string): { label: string; pages: AdminPage[] } 
  * other page is a TOOL. First sort by Claude, for Harry to correct.
  */
 export const TEST_PAGES = new Set<string>([
-  "/gaffers",
+  "/gaffers", "/mb", "/unsaveable", "/read-the-game", "/mind-the-window",
   "/star-aerials-dev", "/star-goal-clips-dev", "/star-goals-gallery-dev", "/star-update-dev", "/star-dribble-stick-dev", "/star-vfx-lab-dev", "/star-sound-lab-dev",
   "/star-real-moments-dev", "/star-real-shots-dev", "/star-real-goals-dev", "/star-intl-dev", "/star-tournament-dev",
   "/star-3d-area-dev", "/star-3d-area-dev/signing", "/star-3d-area-dev/office", "/star-shop3d-dev", "/star-garden3d-dev", "/star-garden-levels-dev",
   "/star-home3d-dev", "/star-training3d-dev", "/star-anim3d-dev", "/star-people-dev", "/star-sprites-dev",
   "/star-shop-dev", "/star-phone3d-dev", "/star-free-roam-dev", "/star-free-roam-dev/remote",
   "/star-store-dev", "/star-wallet-dev", "/star-sim90-dev", "/star-radar-dev", "/star-relgames-dev", "/star-retirement-dev",
-  "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-shootout-dev", "/star-weather-dev", "/star-live-chances-dev", "/star-mss-dev",
+  "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-shootout-dev", "/star-weather-dev", "/star-live-chances-dev", "/star-mss-dev", "/star-story-match-dev",
   "/star-store-dev", "/star-wallet-dev", "/star-sim90-dev", "/star-radar-dev", "/star-relgames-dev", "/star-retirement-dev", "/star-awards-night-dev",
   "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-life-dev", "/star-talk3d-dev", "/star-stories-dev", "/star-story-mode-dev",
+  "/star-celebrations-dev",
 ]);
 export const isTestPage = (url: string) => TEST_PAGES.has(url);
 

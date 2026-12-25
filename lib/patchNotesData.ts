@@ -27,6 +27,250 @@ import type { PatchNote } from "./patchNotes";
 /** Newest first — the order the archive shows them in. */
 export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
     {
+      "version": "0.158",
+      "title": "Harry's patch notes: One website for every video",
+      "author": "Harry",
+      "publishedAt": "2026-12-25T14:23:00.000Z",
+      "updatedAt": "2026-12-25T14:23:00.000Z",
+      "updates": [],
+      "artifactUrl": "https://claude.ai/artifact/MTvJiYEhnXQNTvNy3z2ZCC",
+      "summary": "The content hub is online: hub.knowitball.workers.dev. Swipe file, scripts, review, calendar, posting and results in one place, for Harry, Mikey and Leo. Every Claude can work in it too. No account is connected yet, so nothing has gone out for real.",
+      "stats": [
+        {
+          "value": "234",
+          "label": "videos are in it already"
+        },
+        {
+          "value": "24 s",
+          "label": "a real Claude took to make a short in it: script, upload and post ready (a test)"
+        }
+      ],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Check these",
+          "items": [
+            {
+              "title": "Get in",
+              "detail": "hub.knowitball.workers.dev. The first time, use your own private link. Harry hands them out."
+            },
+            {
+              "title": "See every video",
+              "detail": "Plan. 46 posted, 112 waiting for review, 52 being made, 24 scripts."
+            },
+            {
+              "title": "See what works",
+              "detail": "Results. It reads the YouTube views by itself."
+            },
+            {
+              "title": "Plan a week",
+              "detail": "Calendar."
+            },
+            {
+              "title": "Save a video you like",
+              "detail": "Swipe file → From your phone."
+            },
+            {
+              "title": "Let your Claude in",
+              "detail": "Settings → Claude and other chats."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "Added",
+          "items": [
+            {
+              "title": "One video, start to finish, in one place",
+              "detail": "Example video, script, whiteboard, versions with notes at the exact second, a yes, the day it goes out, and what it did."
+            },
+            {
+              "title": "Nothing goes out without a yes",
+              "detail": "From Harry, Mikey or Leo, to exactly that video, those words and that time. After a change it needs a new one."
+            },
+            {
+              "title": "Each platform gets its own words and rules",
+              "detail": "Shorts, long YouTube videos, Reels, TikTok, Facebook and X are treated as different things. Photos and carousels too."
+            },
+            {
+              "title": "Claude works in it",
+              "detail": "It reads the plan and the numbers, writes scripts, uploads videos and gets posts ready. It can pass on your yes only if you allow that."
+            }
+          ]
+        },
+        {
+          "kind": "changed",
+          "title": "Changed",
+          "items": [
+            {
+              "title": "The hub hands out the video numbers",
+              "detail": "Two chats could give two videos the same number. The next short is 218, the next long is 027."
+            }
+          ]
+        },
+        {
+          "kind": "known",
+          "title": "Known issues",
+          "items": [
+            {
+              "title": "No account is connected yet",
+              "detail": "YouTube first. It needs a key from Harry's Google account: Settings → App keys, six steps."
+            },
+            {
+              "title": "The main Facebook profile is posted by hand",
+              "detail": "No app may post there. The hub tells you when, and gives you the video and the words."
+            },
+            {
+              "title": "The finished video files are still on Frame.io",
+              "detail": "The copy tool is ready. It needs Harry's sign-in."
+            },
+            {
+              "title": "Not tried on a real iPhone, or in the Claude app",
+              "detail": "A real Claude Code did sign in and work."
+            }
+          ]
+        },
+        {
+          "kind": "next",
+          "title": "Next",
+          "items": [
+            {
+              "title": "YouTube, then Instagram, TikTok and X",
+              "detail": "After that the Grok bot gets its own key."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.166",
+      "title": "Leo's patch notes: Moss & Bramble, an online two-player platformer",
+      "author": "Leo",
+      "publishedAt": "2026-12-25T13:26:05Z",
+      "updatedAt": "2026-12-25T14:22:39Z",
+      "artifactUrl": null,
+      "updateNote": "Round 2: lives, a continues count, and carrying and throwing each other.",
+      "updates": [
+        {
+          "at": "2026-12-25T13:26:05Z",
+          "where": "Whole note",
+          "note": "First version: eight places, online with a friend."
+        },
+        {
+          "at": "2026-12-25T14:22:39Z",
+          "where": "Round 2, top of the page",
+          "note": "Round 2: lives, a continues count, and carrying and throwing each other."
+        }
+      ],
+      "summary": "A new run-and-jump game for two, open to the team and testers only at /mb. Play it online with a friend, on phones or computers. It is our own game: our own characters, places, art and music. It has not been tried on a real phone.",
+      "stats": [
+        {
+          "value": "2",
+          "label": "players, online"
+        },
+        {
+          "value": "8",
+          "label": "places"
+        },
+        {
+          "value": "24",
+          "label": "hidden seeds"
+        },
+        {
+          "value": "Team only",
+          "label": "who can open it"
+        }
+      ],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Check these",
+          "items": [
+            {
+              "title": "Count your continues",
+              "detail": "Five lives each. Run out and your continues go up by one. The map shows who has fewest."
+            },
+            {
+              "title": "Carry and throw your friend",
+              "detail": "Stand next to them and hold the pink hand, or Shift. Let go to throw."
+            },
+            {
+              "title": "Slam next to your friend",
+              "detail": "It knocks them away."
+            },
+            {
+              "title": "Puff up",
+              "detail": "The small button above jump, or Q. Your friend pops you."
+            },
+            {
+              "title": "Play with a friend",
+              "detail": "/mb, Play with a friend, Send the link. They open it, then Pick a place. They must be on the team or a tester."
+            },
+            {
+              "title": "Try the thumb controls",
+              "detail": "Slide between the arrows, green arrow jumps, down arrow slams in the air."
+            },
+            {
+              "title": "Find a hidden seed",
+              "detail": "Three in every place."
+            },
+            {
+              "title": "Beat the beetle king",
+              "detail": "Place 4. Jump on him while he sits dazed."
+            },
+            {
+              "title": "Two on one computer",
+              "detail": "Two on this screen: one keyboard, or controllers."
+            },
+            {
+              "title": "Listen",
+              "detail": "Sound and music on. Nobody has listened to it yet."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "What is new",
+          "items": [
+            {
+              "title": "Online for two",
+              "detail": "A room with a five-letter code or a link. One is Moss, the other is Bramble."
+            },
+            {
+              "title": "You help each other",
+              "detail": "Bounce off your friend's head to reach higher. If you fall, you float back in beside them."
+            },
+            {
+              "title": "Losing signal does not end it",
+              "detail": "Refresh and you land back in the same place, with everything you both collected."
+            },
+            {
+              "title": "Eight places",
+              "detail": "Meadow, caves, treetops, dusk, ice and night, with a boss in the fourth and the eighth."
+            }
+          ]
+        },
+        {
+          "kind": "known",
+          "title": "Known issues",
+          "items": [
+            {
+              "title": "Not tried on a real phone",
+              "detail": "Only in phone-sized test browsers."
+            },
+            {
+              "title": "Your friend must be on the team or a tester",
+              "detail": "The page is locked."
+            },
+            {
+              "title": "Progress stays on one device",
+              "detail": "Another phone starts from the first place."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.165",
       "title": "Harry's patch notes: A football game you change by whispering",
       "author": "Harry",
@@ -131,9 +375,10 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
       "title": "Harry's patch notes: Ask for a change out loud",
       "author": "Harry",
       "publishedAt": "2026-12-25T06:15:40Z",
-      "updatedAt": "2026-12-25T08:59:57Z",
-      "updateNote": "Fixed: it heard its own name over and over in Harry's first real share, and answered that instead of him.",
+      "updatedAt": "2026-12-25T15:18:46Z",
+      "updateNote": "On an iPhone: its voice should now be heard, it answers plain questions without its name, and it shows what it can see. Tested on a pretend iPhone; Harry's own is next.",
       "updates": [
+        { "at": "2026-12-25T15:18:46Z", "where": "Admin → Live share, on a phone", "note": "On an iPhone: its voice should now be heard, it answers plain questions without its name, and it shows what it can see. Tested on a pretend iPhone; Harry's own is next." },
         { "at": "2026-12-25T08:59:57Z", "where": "Admin → Live share", "note": "Fixed: it heard its own name over and over in Harry's first real share, and answered that instead of him." }
       ],
       "artifactUrl": null,

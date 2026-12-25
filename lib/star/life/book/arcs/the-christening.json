@@ -1,8 +1,8 @@
 {
  "id": "arc-the-christening",
- "title": "Godfather",
+ "title": "Who does she look like?",
  "owner": "mate",
- "summary": "A team-mate asks you to be godfather to his baby girl. The christening is Sunday morning, the day after an away game four hours away. A season on, she's walking.",
+ "summary": "One of the lads has got a new baby, and he's showing everybody the photo. It goes all the way round the physio room and nobody says a word. Then it gets to you.",
  "size": "small",
  "about": {
   "who": [
@@ -41,25 +41,25 @@
  "ends": [
   {
    "id": "her-godfather",
-   "title": "Her godfather",
-   "text": "You're godfather to a team-mate's daughter. She calls you by your shirt number."
+   "title": "Her third word",
+   "text": "You're her godfather. She's never smiled at you once. Her mum says that's how you can tell."
   },
   {
    "id": "the-card",
-   "title": "The card",
-   "text": "A team-mate asked you to be his daughter's godfather. You sent a card."
+   "title": "Too much",
+   "text": "They got her something with the money in your card. It's a whistle."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "xtn-1",
-   "title": "Will you?",
+   "title": "The photo",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-xtn-1",
-    "title": "Will you?",
+    "title": "The photo",
     "category": "squad",
     "place": "compound:physio-room",
     "size": "small",
@@ -73,7 +73,8 @@
      ]
     },
     "setup": [
-     "{mate.short} waits until the physio room is empty. He's holding his phone with a picture of his daughter on it, three months old, asleep in a club babygrow."
+     "{mate.short}'s phone is going round the physio room. It's his little girl. She's ten weeks. Nobody's said anything yet. The physio's got her head in a cupboard.",
+     "It gets to you. She's got a bonnet on, and she's got her arms folded. It's the gaffer. It's EXACTLY the gaffer."
     ],
     "talk": {
      "start": "g1",
@@ -81,30 +82,24 @@
       "g1": {
        "who": "mate",
        "say": [
-        "\"Will you be her godfather? It's Sunday after next. We're away on the Saturday, I know. Four hours. I'm driving straight back.\""
+        "\"Go on, then. Who does she look like? Everybody goes a bit quiet.\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"I'd be proud to.\"",
-         "tone": "kind",
-         "end": "yes"
-        },
-        {
-         "id": "me",
-         "label": "\"Me? Why me?\"",
-         "tone": "honest",
+         "id": "you",
+         "label": "\"She looks like you.\"",
+         "tone": "lie",
          "goto": "g2"
         },
         {
-         "id": "no",
-         "label": "\"I'm not really a church person.\"",
+         "id": "me",
+         "label": "\"Has anybody said the gaffer?\"",
          "tone": "honest",
-         "end": "no"
+         "goto": "g3"
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Give him his phone back.",
          "silent": true,
          "goto": "g2"
         }
@@ -113,19 +108,39 @@
       "g2": {
        "who": "mate",
        "say": [
-        "\"Because she should have somebody who turns up.\""
+        "He has another look at it himself. \"My wife says her uncle. Look, it's the christening, a week on Sunday. Will you be godfather? You're the only one who's not had to go out.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"I'll turn up.\"",
+         "label": "\"Go on, then.\"",
          "tone": "kind",
          "end": "yes"
         },
         {
          "id": "no",
-         "label": "\"I don't think I'm the one.\"",
-         "tone": "calm",
+         "label": "\"I'm not really a church person.\"",
+         "tone": "honest",
+         "end": "no"
+        }
+       ]
+      },
+      "g3": {
+       "who": "mate",
+       "say": [
+        "He gets up, and he shuts the door. \"WHO'S said the gaffer? No. My wife can't hear that. She can't STAND him. Right. You're godfather. A week on Sunday. And you've not said it.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"I've not said anything.\"",
+         "tone": "kind",
+         "end": "yes"
+        },
+        {
+         "id": "no",
+         "label": "\"I'm not really a church person.\"",
+         "tone": "honest",
          "end": "no"
         }
        ]
@@ -134,10 +149,10 @@
      "ends": {
       "yes": [
        {
-        "text": "You get back from the away game at two in the morning and you're in the church at ten in a borrowed tie. She screams through the whole thing and stops when you hold her.",
+        "text": "He sits down next to you and he shows you the rest. There's four hundred. She's not smiling in any of them.",
         "effects": {
          "team": 2,
-         "energy": -6
+         "energy": -2
         },
         "npc": [
          {
@@ -162,7 +177,7 @@
       ],
       "no": [
        {
-        "text": "\"No worries.\" He asks the left back. You send a card with money in it that's too much.",
+        "text": "\"No, no. Course,\" he says. He asks the left back. The left back has to go out. You get her a card, and you put too much in it.",
         "effects": {
          "moneyWeeks": -1
         },
@@ -192,12 +207,12 @@
      }
     ]
    },
-   "hint": "A team-mate asks you something",
+   "hint": "There's a photo going round",
    "cutscene": "cs-physio-room"
   },
   {
    "id": "xtn-1d-deep",
-   "title": "The present",
+   "title": "The second row",
    "stage": "3d",
    "after": {
     "beat": "xtn-1",
@@ -208,9 +223,9 @@
    },
    "event": {
     "id": "arc-xtn-1d-deep",
-    "title": "The present",
+    "title": "The second row",
     "category": "squad",
-    "place": "club:dressing-room",
+    "place": "town:church",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -218,11 +233,11 @@
     "speaker": "mate",
     "trigger": {
      "when": [
-      "arrive:training"
+      "home:evening"
      ]
     },
     "setup": [
-     "The christening is in a fortnight. You've no idea what you give a baby."
+     "It's the christening, and the gaffer's come. He's in the second row with his arms folded. She's in the front row with her arms folded."
     ],
     "talk": {
      "start": "a",
@@ -230,24 +245,24 @@
       "a": {
        "who": "mate",
        "say": [
-        "{mate.short}, when you ask: \"Something she can keep. Not a ball. She's eight weeks old.\""
+        "He's not moving his lips. \"Don't look at him. Don't look at HER. They want one of everybody for the photo, and he's coming over. DO something.\""
        ],
        "replies": [
         {
          "id": "book",
-         "label": "A book, with your note in the front.",
+         "label": "Go and stand between them.",
          "tone": "kind",
          "end": "book"
         },
         {
          "id": "shirt",
-         "label": "A tiny club shirt with her name on it.",
+         "label": "Give her to the gaffer to hold.",
          "tone": "confident",
          "end": "shirt"
         },
         {
          "id": "cash",
-         "label": "An envelope.",
+         "label": "\"I'm only here for the sandwiches.\"",
          "tone": "calm",
          "end": "cash"
         }
@@ -257,18 +272,11 @@
      "ends": {
       "book": [
        {
-        "text": "He reads your note and goes out to the car park for a bit.",
+        "text": "You're in every photo. There's sixty of them, and you're the one with your arms out. {mate.short}'s mother-in-law thinks you're the dad.",
         "npc": [
          {
           "slot": "mate",
           "bond": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mate",
-          "tag": "wrote-in-her-book",
-          "strength": 2
          }
         ],
         "arc": {
@@ -276,16 +284,19 @@
           "deep": "book"
          }
         },
-        "cutscene": "cs-handshake"
+        "effects": {
+         "energy": -1
+        }
        }
       ],
       "shirt": [
        {
-        "text": "She sicks up on it in the first photo. It's the best photo.",
+        "text": "He holds her out in front of him. She looks at him, and he looks at her. It's the same look. \"And this must be Grandad,\" says the vicar.",
         "npc": [
          {
           "slot": "mate",
-          "bond": 4
+          "bond": -2,
+          "grudge": 2
          }
         ],
         "arc": {
@@ -293,18 +304,19 @@
           "deep": "shirt"
          }
         },
-        "cutscene": "cs-kit-room"
+        "effects": {
+         "team": 2
+        }
        }
       ],
       "cash": [
        {
-        "text": "He says thanks.",
+        "text": "The photographer puts them next to each other, for the light. It's a lovely photo. {mate.short}'s wife is a long time looking at it.",
         "arc": {
          "set": {
           "deep": "cash"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ]
      }
@@ -319,11 +331,11 @@
      }
     ]
    },
-   "hint": "You need a christening present"
+   "hint": "It's the christening on Sunday"
   },
   {
    "id": "xtn-2",
-   "title": "Walking",
+   "title": "Arms folded",
    "stage": "3d",
    "after": {
     "beat": "xtn-1",
@@ -335,7 +347,7 @@
    "n": 2,
    "event": {
     "id": "arc-xtn-2",
-    "title": "Walking",
+    "title": "Arms folded",
     "category": "squad",
     "place": "compound:pitch-2",
     "size": "small",
@@ -349,9 +361,10 @@
      ]
     },
     "setup": [
-     "A season on. Family day at the training ground. {mate.short}'s daughter is walking, mostly, and she's coming straight across pitch two towards you.",
-     "{if arc.path=='no'}The left back is following her with his arms out.{/if}",
-     "{if arc.deep=='book'}The book you gave his daughter has your note in the front.{/if}"
+     "It's family day. She's walking now. She's going up and down the side of pitch two with her arms folded.",
+     "{if arc.path=='no'}The left back's her godfather. He's got a biscuit in each hand. She's not looking at them.{/if}",
+     "{if arc.deep=='book'}They've got the christening photo up at theirs. You've got your arms out. You can see one of her feet.{/if}",
+     "{if arc.deep=='shirt'}The vicar's sent her a card. It says to come and see him, and to bring her grandad.{/if}{if arc.deep=='cash'}The christening photo's not up at theirs. Nobody knows where it's gone.{/if}"
     ],
     "choices": [
      {
@@ -361,7 +374,7 @@
       "outcomes": [
        {
         "if": "arc.path=='yes'",
-        "text": "She points at your shirt and says the number. It's her third word. {mate.short} says the first two were Mum and no.",
+        "text": "She points at the floor. \"Sit,\" she says. It's her third word. The other two are \"no\" and \"MOVE\".",
         "npc": [
          {
           "slot": "mate",
@@ -373,7 +386,7 @@
         }
        },
        {
-        "text": "She lets you hold her for a second and then wants the left back.",
+        "text": "She lets you, for a second. Then she points at the floor, and you put her down.",
         "npc": [
          {
           "slot": "mate",
@@ -393,7 +406,7 @@
       "outcomes": [
        {
         "if": "arc.path=='yes'",
-        "text": "She waves back with her whole arm and falls over. She's fine.",
+        "text": "She doesn't wave. She looks at her wrist. She's not got a watch on.",
         "npc": [
          {
           "slot": "mate",
@@ -405,7 +418,7 @@
         }
        },
        {
-        "text": "She waves and walks past you to the left back.",
+        "text": "She doesn't wave. She says something to the left back, and she's looking at you. He starts warming up.",
         "npc": [
          {
           "slot": "mate",
@@ -426,9 +439,16 @@
       "pick": "squad",
       "order": "bond-desc"
      }
+    ],
+    "variants": [
+     {
+      "if": "!mate.overall>=1",
+      "place": "town:function-room",
+      "setupSwap": "{mate.short}'s hired a hall for her birthday. She's walking now. She's going up and down the side of the bouncy castle with her arms folded."
+     }
     ]
    },
-   "hint": "A season on, his daughter"
+   "hint": "She's walking now"
   }
  ]
 }

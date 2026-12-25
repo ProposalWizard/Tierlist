@@ -16,5 +16,23 @@
   "verts": 565,
   "crossing": 0,
   "leastMm": 0.8
+ },
+ "curlyTop": {
+  "tris": 4928,
+  "verts": 2597,
+  "crossing": 0,
+  "leastMm": 0.81
+ },
+ "twists": {
+  "tris": 2024,
+  "verts": 1215,
+  "crossing": 0,
+  "leastMm": 1.0
+ },
+ "thinning": {
+  "tris": 720,
+  "verts": 427,
+  "crossing": 0,
+  "leastMm": 1.0
  }
 }

@@ -41,6 +41,10 @@ def motion(cmu_dir, trial):
         # Quaternius Universal Animation Library 1 (CC0), read out of its FBX by read_ual.py (ual.py)
         import ual
         _cache[trial] = ual.motion(trial)
+    if trial not in _cache and not os.path.exists(f"{cmu_dir}/{trial}.amc") and os.path.exists(f"{cmu_dir}/{trial}.bvh"):
+        # the same CMU capture as a BVH file (bvh.py), for a machine the CMU site refuses
+        import bvh
+        _cache[trial] = bvh.motion(f"{cmu_dir}/{trial}.bvh")
     if trial not in _cache:
         subj = trial.split("_")[0]
         sk = Skeleton(f"{cmu_dir}/{subj}.asf")

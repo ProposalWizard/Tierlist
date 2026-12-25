@@ -1,8 +1,8 @@
 {
  "id": "arc-the-other-you",
- "title": "The other you",
+ "title": "Do you do buffets?",
  "owner": "pal",
- "summary": "A photo of you signing a baby's babygro at a christening you never went to. The man in it is Lee, he washes cars by the ring road, and he has your face. A season on you're in goal at his Sunday side's penalty night, and then your mum sees his picture in the paper and goes very quiet.",
+ "summary": "A photo of you signing a babygro at a christening you never went to. The man in it is Lee. He does the hand car wash on the ring road and he's got your face, and he thinks your signature's wrong. Then he's in the Sunday paper next to you, and your mum rings and asks what his birthday is.",
  "size": "big",
  "about": {
   "who": [
@@ -55,17 +55,22 @@
   {
    "id": "sunday-dinner",
    "title": "Sunday dinner",
-   "text": "Lee comes for Sunday dinner now. Your mum does his plate first and nobody says why."
+   "text": "He comes most Sundays. She does his plate first, and he's had your chair ever since."
   },
   {
    "id": "the-other-you",
    "title": "The other you",
-   "text": "Lee does openings and christenings as you, forty quid a time. He sends you a card every Christmas signed with your name."
+   "text": "He does supermarkets as well now. You get a Christmas card off him, signed as you. It's got the loop in."
+  },
+  {
+   "id": "not-related",
+   "title": "Not related",
+   "text": "Your mum still sends him a birthday card. She's never asked him when it is. She sends it on yours."
   },
   {
    "id": "never-met-again",
-   "title": "Never met again",
-   "text": "You never saw Lee again. Now and then somebody tells you they met you at a wedding, and you say thanks."
+   "title": "With the takeaway menus",
+   "text": "She's kept the page. It's in the drawer with the takeaway menus, folded so it's just him."
   }
  ],
  "promises": {},
@@ -91,8 +96,7 @@
      ]
     },
     "setup": [
-     "{pal.short} sends a photo at eleven at night. It's you, in a grey suit, holding a baby in a church in a town you've never been to, signing the babygro with a felt tip.",
-     "\"Didn't know you did christenings. Cousin's mate's lad. They're made up.\""
+     "Eleven at night. A photo from {pal.name}. It's you, in a grey suit, in a church, signing a babygro. The baby's still in it."
     ],
     "talk": {
      "start": "a",
@@ -100,47 +104,99 @@
       "a": {
        "who": "pal",
        "say": [
-        "\"It's you, isn't it? Tell me it's you.\"",
-        "You zoom in. Same nose. Same ears. He's even got the bit of hair that won't lie down."
+        "\"didnt know you did christenings\"",
+        "\"how much\""
        ],
        "replies": [
         {
-         "id": "find",
-         "label": "\"It isn't. Find out who he is.\"",
+         "id": "not",
+         "label": "\"That's not me.\"",
          "tone": "calm",
          "goto": "b"
         },
         {
-         "id": "laugh",
-         "label": "\"Fair play to him. Leave it.\"",
-         "tone": "humble",
-         "end": "leave"
+         "id": "forty",
+         "label": "\"Forty quid.\"",
+         "tone": "reckless",
+         "goto": "f"
         },
         {
-         "id": "club",
-         "label": "\"I'm sending it to the club's lawyers.\"",
-         "tone": "cold",
-         "end": "lawyers"
+         "id": "where",
+         "label": "\"Where IS that?\"",
+         "tone": "honest",
+         "goto": "c"
         }
        ]
       },
       "b": {
        "who": "pal",
        "say": [
-        "Ten minutes later. \"His name's Lee. Works at the hand car wash on the ring road. My cousin says he's been doing it for a free pint.\""
+        "\"it is\"",
+        "\"thats your ears\""
+       ],
+       "replies": [
+        {
+         "id": "who",
+         "label": "\"Who is it, then?\"",
+         "tone": "calm",
+         "goto": "c"
+        },
+        {
+         "id": "leave",
+         "label": "\"It's just some lad.\"",
+         "tone": "humble",
+         "end": "leave"
+        }
+       ]
+      },
+      "f": {
+       "who": "pal",
+       "say": [
+        "\"our kids getting done in march\"",
+        "\"do you do buffets\""
+       ],
+       "replies": [
+        {
+         "id": "who",
+         "label": "\"It's not me, you muppet. Who is it?\"",
+         "tone": "honest",
+         "goto": "c"
+        },
+        {
+         "id": "leave",
+         "label": "\"Ask him. He looks nice.\"",
+         "tone": "calm",
+         "end": "leave"
+        }
+       ]
+      },
+      "c": {
+       "who": "pal",
+       "say": [
+        "Ten minutes go by.",
+        "\"lee\"",
+        "\"does the hand car wash on the ring road\"",
+        "\"hes never said hes you\"",
+        "\"hes just never said he isnt\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"Text me the address.\"",
+         "label": "\"Which ring road?\"",
          "tone": "brave",
          "end": "go"
         },
         {
-         "id": "leave2",
-         "label": "\"A free pint. Leave him to it.\"",
+         "id": "leave",
+         "label": "\"Leave him be.\"",
          "tone": "kind",
          "end": "leave"
+        },
+        {
+         "id": "club",
+         "label": "\"I'm sending this to the club.\"",
+         "tone": "cold",
+         "end": "lawyers"
         }
        ]
       }
@@ -148,7 +204,7 @@
      "ends": {
       "go": [
        {
-        "text": "{pal.short} sends the address and a row of crying-laughing faces. You tell him you'll go Saturday after the game.",
+        "text": "Your car's clean. On the way there you go round the same roundabout three times, looking for a puddle.",
         "npc": [
          {
           "slot": "pal",
@@ -164,7 +220,10 @@
       ],
       "leave": [
        {
-        "text": "You put the phone face down. Then you pick it up and look again.",
+        "text": "You put the phone face down. Then you pick it up and have another look at the ears.",
+        "effects": {
+         "fame": 1
+        },
         "arc": {
          "set": {
           "path": "leave"
@@ -174,10 +233,16 @@
       ],
       "lawyers": [
        {
-        "text": "The club's solicitor writes to a car wash. Nobody writes back.",
+        "text": "The club's solicitor writes to a car wash. The car wash writes back. It's ten per cent off.",
         "effects": {
          "reputation": 1
         },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": -2
+         }
+        ],
         "arc": {
          "set": {
           "path": "lawyers"
@@ -204,12 +269,12 @@
      }
     ]
    },
-   "hint": "Your mate has a photo of you at a christening you never went to",
+   "hint": "Your mate's got a photo of you",
    "cutscene": "cs-sofa-text"
   },
   {
    "id": "oth-1b-carwash",
-   "title": "The car wash",
+   "title": "It's got a loop",
    "stage": "3d",
    "after": {
     "beat": "oth-1-photo",
@@ -220,10 +285,10 @@
    },
    "event": {
     "id": "arc-oth-1b-carwash",
-    "title": "The car wash",
+    "title": "It's got a loop",
     "category": "life",
     "place": "town:carwash",
-    "size": "small",
+    "size": "medium",
     "rarity": "common",
     "template": "talk-scene",
     "screen": "telltale",
@@ -235,8 +300,8 @@
      ]
     },
     "setup": [
-     "The hand car wash behind the tyre place. A lad in a wet tracksuit is doing the wheels on a van, and when he stands up it's like a mirror that's had a hard week.",
-     "{if arc.path=='lawyers'}He's got the solicitor's letter in his back pocket. It's gone soft in the rain.{/if}"
+     "The hand car wash behind the tyre place. A lad stands up from behind your wheel with a sponge. It's your face. He's got better hair.",
+     "{if arc.path=='lawyers'}The solicitor's letter's up in the office window, next to the prices.{/if}{if arc.path=='leave'}Your mate's in the passenger seat. This was the nearest one, he says. It isn't.{/if}"
     ],
     "talk": {
      "start": "a",
@@ -244,26 +309,73 @@
       "a": {
        "who": "pal",
        "say": [
-        "\"Lee,\" he says, and wipes his hand on his leg before he holds it out. \"I know. I KNOW. I never said I was you. I just never said I wasn't.\""
+        "\"I know,\" says Lee. \"I KNOW.\" He wipes his hand down his leg. \"I never said I was you, though.\"",
+        "Your mate's got both of you signing the back of a receipt. \"Yours is wrong,\" says Lee. \"It's got a loop.\""
        ],
        "replies": [
         {
-         "id": "sign",
-         "label": "\"Do you want one signed by the real one?\"",
+         "id": "loop",
+         "label": "\"It's my name.\"",
+         "tone": "honest",
+         "goto": "l"
+        },
+        {
+         "id": "stop",
+         "label": "\"Stop doing christenings.\"",
+         "tone": "cold",
+         "goto": "s"
+        },
+        {
+         "id": "use",
+         "label": "\"What are you doing Tuesday?\"",
+         "tone": "reckless",
+         "end": "use"
+        }
+       ]
+      },
+      "l": {
+       "who": "pal",
+       "say": [
+        "\"No, yeah. It's just people like the loop.\" He does it again for you, slowly."
+       ],
+       "replies": [
+        {
+         "id": "show",
+         "label": "\"Go on. Show me the loop.\"",
          "tone": "kind",
          "end": "mate"
         },
         {
          "id": "stop",
-         "label": "\"You need to stop. Today.\"",
+         "label": "\"You can't be me, mate.\"",
+         "tone": "honest",
+         "goto": "s"
+        },
+        {
+         "id": "use",
+         "label": "\"What are you doing Tuesday?\"",
+         "tone": "reckless",
+         "end": "use"
+        }
+       ]
+      },
+      "s": {
+       "who": "pal",
+       "say": [
+        "\"There's one at three,\" says Lee. \"Twins. They've put your name on the cake.\""
+       ],
+       "replies": [
+        {
+         "id": "give",
+         "label": "\"Then ring them. Tell them.\"",
          "tone": "cold",
          "end": "stop"
         },
         {
-         "id": "use",
-         "label": "\"Fancy doing a sponsor shoot for me on Tuesday?\"",
-         "tone": "reckless",
-         "end": "use"
+         "id": "last",
+         "label": "\"Do that one. Then stop.\"",
+         "tone": "calm",
+         "end": "stop-after"
         }
        ]
       }
@@ -271,7 +383,11 @@
      "ends": {
       "mate": [
        {
-        "text": "You sign his tracksuit top and he does your car for nothing. He does it badly. You both laugh at the same moment, the same laugh.",
+        "text": "It takes you ten minutes to get the loop. You've done it his way ever since. He still charges you for the car. \"It's not my place,\" he says.",
+        "effects": {
+         "moneyWeeks": -0.01,
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "pal",
@@ -289,27 +405,56 @@
          "set": {
           "mid": "mate"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "stop": [
        {
-        "text": "He goes red and says sorry about four times. On the way out you see him in your wing mirror, watching you go.",
+        "text": "He rings them from the office with his back to you. You can hear a woman shouting. He's still got the sponge.",
+        "effects": {
+         "reputation": 2,
+         "fans": -2
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": -2,
+          "respect": 1
+         }
+        ],
         "arc": {
          "set": {
           "mid": "stop"
          }
+        }
+       }
+      ],
+      "stop-after": [
+       {
+        "text": "\"Last one,\" he says. At twenty to three he goes past you in a grey suit, on a bike.",
+        "effects": {
+         "reputation": -1
         },
-        "cutscene": "cs-hand-over"
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "stop"
+         }
+        }
        }
       ],
       "use": [
        {
-        "text": "He does two hours under the lights in a boot advert, and the photographer never knows. The sponsor says it's your best shoot yet.",
+        "text": "He does your boot advert. Two hours, under the lights. The photographer says it's the first time you've looked like you wanted to be there.",
         "effects": {
-         "reputation": -1,
-         "moneyWeeks": 1
+         "reputation": -2,
+         "moneyWeeks": 1,
+         "energy": 4
         },
         "remember": [
          {
@@ -322,8 +467,7 @@
          "set": {
           "mid": "use"
          }
-        },
-        "cutscene": "cs-kit-room"
+        }
        }
       ]
      }
@@ -345,24 +489,24 @@
      }
     ]
    },
-   "hint": "Lee works at the car wash on the ring road"
+   "hint": "The car wash on the ring road"
   },
   {
    "id": "oth-2-penalties",
-   "title": "His Sunday side",
+   "title": "The pair of you",
    "stage": "screen",
    "gameScreen": "game",
    "after": {
     "beat": "oth-1-photo",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     6,
+     10
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-oth-2-penalties",
-    "title": "His Sunday side",
+    "title": "The pair of you",
     "category": "life",
     "place": "park:pitch",
     "size": "medium",
@@ -377,8 +521,8 @@
      ]
     },
     "setup": [
-     "A season on. Lee's Sunday side, the Crown and Anchor, are raising money for a minibus. A pound a penalty, and the whole pub wants to see the two of you on one pitch.",
-     "{if arc.mid=='stop'}He's stopped doing christenings. He says the pub won't let him forget it.{/if}{if arc.mid=='use'}He's got his own agent now. It's his brother-in-law.{/if}"
+     "The Crown and Anchor's Sunday side need a minibus. It's a pound a penalty in the park on Friday night. They've already got Lee.",
+     "{if arc.mid=='stop'}He's got it on the poster as LEE (NOT HIM).{/if}{if arc.mid=='use'}He's come in the boots from the advert.{/if}{if arc.mid=='mate'}He's signed the poster. It's got the loop in.{/if}"
     ],
     "talk": {
      "start": "a",
@@ -386,18 +530,18 @@
       "a": {
        "who": "pal",
        "say": [
-        "{pal.short} has driven you down. \"Ten balls, him behind you calling the corners like he's your dad. Half the pub thinks you're both him.\""
+        "\"They want the pair,\" says your mate. \"Ten each. It's for a minibus.\""
        ],
        "replies": [
         {
          "id": "play",
-         "label": "Take the ten.",
+         "label": "\"Friday? Go on, then.\"",
          "tone": "confident",
          "goto": "g"
         },
         {
          "id": "no",
-         "label": "\"Not tonight. Put me down for fifty quid.\"",
+         "label": "\"Put me down for fifty quid.\"",
          "tone": "humble",
          "end": "paid"
         }
@@ -406,7 +550,7 @@
       "g": {
        "who": "pal",
        "say": [
-        "The park, two floodlights on a generator, forty people with pints in plastic glasses."
+        "Two lights on a generator. Forty people with pints. Somebody buys Lee a drink and gives it to you."
        ],
        "activity": {
         "mode": "challenge",
@@ -420,7 +564,7 @@
           {
            "kind": "call-it",
            "balls": 2,
-           "line": "Lee shouts the corner. Same voice as yours."
+           "line": "Lee's shouting the corner. It's your voice."
           },
           {
            "kind": "lights-out",
@@ -436,8 +580,8 @@
           }
          ],
          "lines": {
-          "hit": "\"That's him. Or that's the other one.\"",
-          "wide": "\"Lee could've done better than that.\""
+          "hit": "\"That's him. No, that's the other one.\"",
+          "wide": "\"Get Lee on.\""
          }
         },
         "caller": {
@@ -449,6 +593,9 @@
          "kind": "skill-check",
          "stat": "technique",
          "target": 60
+        },
+        "cost": {
+         "energy": -6
         }
        },
        "result": [
@@ -469,12 +616,12 @@
       "r-stop": {
        "who": "pal",
        "say": [
-        "You stop there and hand the ball back."
+        "\"You've done {activity.score},\" says your mate. \"They've paid for ten.\""
        ],
        "replies": [
         {
          "id": "on",
-         "label": "Walk off.",
+         "label": "\"Lee can do the rest.\"",
          "tone": "calm",
          "end": "stop"
         }
@@ -483,13 +630,19 @@
       "r-good": {
        "who": "pal",
        "say": [
-        "{activity.score} out of ten. Not bad at all."
+        "\"{activity.score},\" says your mate. \"Lee got nine last year.\" Lee's looking at the grass."
        ],
        "replies": [
         {
-         "id": "on",
-         "label": "Pick the balls up.",
-         "tone": "calm",
+         "id": "lee",
+         "label": "\"What were they, open goals?\"",
+         "tone": "confident",
+         "end": "good"
+        },
+        {
+         "id": "nice",
+         "label": "\"Nine's good.\"",
+         "tone": "kind",
          "end": "good"
         }
        ]
@@ -497,12 +650,18 @@
       "r-poor": {
        "who": "pal",
        "say": [
-        "{activity.score} out of ten."
+        "\"{activity.score},\" says your mate. He says it quite quietly. \"Lee got nine last year.\""
        ],
        "replies": [
         {
          "id": "on",
-         "label": "Pick the balls up.",
+         "label": "\"It's dark.\"",
+         "tone": "honest",
+         "end": "poor"
+        },
+        {
+         "id": "lee",
+         "label": "\"Then it's his round.\"",
          "tone": "calm",
          "end": "poor"
         }
@@ -512,9 +671,9 @@
      "ends": {
       "good": [
        {
-        "text": "The pub raises four hundred and twelve pounds. Lee buys the minibus a sticker with both your faces on it.",
+        "text": "Four hundred and twelve pounds. The man with the bucket thanks Lee for coming.",
         "effects": {
-         "fans": 2
+         "fans": 3
         },
         "npc": [
          {
@@ -531,10 +690,17 @@
       ],
       "poor": [
        {
-        "text": "You miss more than you score and the pub chants Lee's name. He takes a bow you've seen yourself do on the telly.",
+        "text": "They sing Lee's name. He does your celebration. He's obviously practised it, because he does it better than you.",
         "effects": {
-         "fans": 1
+         "fans": 1,
+         "fame": -1
         },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 2
+         }
+        ],
         "arc": {
          "set": {
           "path": "poor"
@@ -544,7 +710,10 @@
       ],
       "stop": [
        {
-        "text": "You hand {pal.short} the ball and say you've a game Saturday. Lee takes the rest in your place, and the pub can't tell.",
+        "text": "He scores the rest. You get in the car, and somebody knocks on the window and asks you for Lee's autograph.",
+        "effects": {
+         "fans": -1
+        },
         "arc": {
          "set": {
           "path": "poor"
@@ -554,7 +723,16 @@
       ],
       "paid": [
        {
-        "text": "You send fifty quid. The Crown and Anchor's minibus has a sticker on the back: SPONSORED BY BOTH OF THEM.",
+        "text": "You send the fifty. Your mate shows you the board from the pub. It says LEE, £50.",
+        "effects": {
+         "moneyWeeks": -0.02
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": -1
+         }
+        ],
         "arc": {
          "set": {
           "path": "paid"
@@ -581,38 +759,37 @@
      }
     ]
    },
-   "hint": "A season on: Lee's Sunday side want you for their penalty night"
+   "hint": "His Sunday side want you for a night"
   },
   {
    "id": "oth-3-paper",
-   "title": "The paper",
+   "title": "What's his birthday?",
    "stage": "phone",
    "after": {
     "beat": "oth-2-penalties",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     3,
+     7
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-oth-3-paper",
-    "title": "The paper",
+    "title": "What's his birthday?",
     "category": "life",
-    "place": "home:mums",
+    "place": "home",
     "size": "big",
     "rarity": "common",
     "template": "phone-call",
     "screen": "telltale",
-    "speaker": "pal",
+    "speaker": "mum",
     "trigger": {
      "when": [
       "home:evening"
      ]
     },
     "setup": [
-     "Sunday's {tabloid.outlet}: \"STAR'S SECRET TWIN?\" Two photos side by side, you at the ground and Lee with a sponge. {tabloid.name} wants a quote by six.",
-     "Your mum rings, and she doesn't say hello. \"What's his birthday?\""
+     "Sunday's {tabloid.outlet}. STAR'S SECRET TWIN? There's a photo of you, and there's a photo of Lee with a sponge. Your mum rings."
     ],
     "talk": {
      "start": "a",
@@ -620,44 +797,96 @@
       "a": {
        "who": "mum",
        "say": [
-        "\"Same as yours, isn't it.\" She isn't asking. \"The General. There was a girl in the next bed, sixteen, on her own. Nine pound two, her boy was. Same as you. I always wondered.\""
+        "\"What's his birthday?\""
        ],
        "replies": [
         {
-         "id": "test",
-         "label": "\"There's a test. We could know.\"",
+         "id": "hello",
+         "label": "\"Hello, Mum.\"",
+         "tone": "calm",
+         "goto": "a2"
+        },
+        {
+         "id": "why",
+         "label": "\"Why?\"",
          "tone": "honest",
          "goto": "b"
         },
         {
-         "id": "dinner",
-         "label": "\"Shall I ask him round on Sunday?\"",
-         "tone": "kind",
-         "end": "dinner"
+         "id": "just",
+         "label": "\"It's just a lad who looks like me.\"",
+         "tone": "calm",
+         "goto": "b"
+        }
+       ]
+      },
+      "a2": {
+       "who": "mum",
+       "say": [
+        "\"What is it, though?\""
+       ],
+       "replies": [
+        {
+         "id": "dunno",
+         "label": "\"Dunno. I've never asked him.\"",
+         "tone": "honest",
+         "goto": "b"
         },
         {
-         "id": "leave",
-         "label": "\"Mum. It's a coincidence. Leave it.\"",
-         "tone": "calm",
-         "end": "leave"
+         "id": "why",
+         "label": "\"Why?\"",
+         "tone": "honest",
+         "goto": "b"
         }
        ]
       },
       "b": {
        "who": "mum",
        "say": [
-        "A long breath down the phone. \"And what would we do with it, love?\""
+        "\"There was a girl in the next bed,\" she says. \"When I had you. Nobody came for her.\" She's got a tap running. \"He's thin, isn't he? In the picture.\""
+       ],
+       "replies": [
+        {
+         "id": "ask",
+         "label": "\"D'you want him round for his tea?\"",
+         "tone": "kind",
+         "end": "dinner"
+        },
+        {
+         "id": "test",
+         "label": "\"We could find out, Mum.\"",
+         "tone": "honest",
+         "goto": "c"
+        },
+        {
+         "id": "leave",
+         "label": "\"Mum. He washes cars.\"",
+         "tone": "cold",
+         "end": "leave"
+        }
+       ]
+      },
+      "c": {
+       "who": "mum",
+       "say": [
+        "\"Find out what?\" The tap goes off. \"What would I do with it?\""
        ],
        "replies": [
         {
          "id": "know",
-         "label": "\"Know.\"",
-         "tone": "brave",
+         "label": "\"The paper'll pay for it.\"",
+         "tone": "reckless",
          "end": "test"
         },
         {
-         "id": "nothing",
-         "label": "\"Nothing. You're right.\"",
+         "id": "ask",
+         "label": "\"Give him a dinner?\"",
+         "tone": "kind",
+         "end": "dinner"
+        },
+        {
+         "id": "leave",
+         "label": "\"Nothing. Forget it.\"",
          "tone": "humble",
          "end": "leave"
         }
@@ -665,36 +894,25 @@
       }
      },
      "ends": {
-      "test": [
+      "dinner": [
        {
-        "text": "You both spit in a tube that the tabloid paid for. You're not related. Lee rings to say he's gutted, and he sounds it.",
+        "text": "He comes on the Sunday in a borrowed shirt, with a cake from the garage. She gives him your chair. You get the one with the wobbly leg.",
         "effects": {
-         "fame": 2
+         "fame": -1
         },
         "npc": [
          {
-          "slot": "tabloid",
-          "bond": 3
+          "slot": "mum",
+          "bond": 8,
+          "respect": 2
          },
          {
-          "slot": "mum",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "mum": "test"
-         }
-        }
-       }
-      ],
-      "dinner": [
-       {
-        "text": "Lee comes round in a borrowed shirt with a cake from the garage. Your mum keeps putting her hand on his arm.",
-        "npc": [
+          "slot": "tabloid",
+          "grudge": 3
+         },
          {
-          "slot": "mum",
-          "bond": 6
+          "slot": "pal",
+          "bond": 1
          }
         ],
         "remember": [
@@ -707,207 +925,55 @@
         "arc": {
          "set": {
           "mum": "dinner"
-         }
-        }
+         },
+         "end": "sunday-dinner"
+        },
+        "book": "lee-at-sunday-dinner",
+        "cutscene": "cs-doorstep"
        }
       ],
-      "leave": [
+      "test": [
        {
-        "text": "You give the paper nothing. Your mum doesn't bring it up again, and you can hear her not bringing it up.",
+        "text": "You both spit in a tube. You're not related. Lee rings you himself. \"No, yeah, no, course,\" he says. He says it a few times.",
+        "effects": {
+         "fame": 3,
+         "moneyWeeks": 1
+        },
         "npc": [
          {
+          "slot": "mum",
+          "bond": -2,
+          "respect": 1
+         },
+         {
           "slot": "tabloid",
-          "grudge": 3
+          "bond": 3
          }
         ],
         "arc": {
          "set": {
-          "mum": "leave"
-         }
-        }
-       }
-      ]
-     }
-    },
-    "choices": [],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "pal",
-      "pick": "pal"
-     },
-     {
-      "slot": "mum",
-      "pick": "mum"
-     },
-     {
-      "slot": "tabloid",
-      "pick": "tabloid"
-     }
-    ]
-   },
-   "hint": "Your mum has seen Lee in the paper"
-  },
-  {
-   "id": "oth-4-later",
-   "title": "Lee",
-   "stage": "3d",
-   "after": {
-    "beat": "oth-3-paper",
-    "seasons": [
-     1,
-     2
-    ]
-   },
-   "n": 4,
-   "event": {
-    "id": "arc-oth-4-later",
-    "title": "Lee",
-    "category": "life",
-    "place": "ground:stand",
-    "size": "medium",
-    "rarity": "common",
-    "template": "talk-scene",
-    "screen": "telltale",
-    "speaker": "pal",
-    "trigger": {
-     "when": [
-      "after-match",
-      "home:evening"
-     ]
-    },
-    "setup": [
-     "Years on. A man in the front row of the family stand has your face, a bit heavier now, and a lad on his shoulders in your shirt.",
-     "{if arc.mum=='dinner'}Your mum's beside them with a flask.{/if}"
-    ],
-    "talk": {
-     "start": "a",
-     "nodes": {
-      "a": {
-       "who": "pal",
-       "say": [
-        "{pal.short} spots him first. \"Is that Lee? Go on. Go over.\""
-       ],
-       "replies": [
-        {
-         "id": "over",
-         "label": "Go over to the front row.",
-         "tone": "kind",
-         "end": "over"
+          "mum": "test"
+         },
+         "end": "not-related"
         },
-        {
-         "id": "wave",
-         "label": "Wave from the pitch.",
-         "tone": "calm",
-         "end": "wave"
-        },
-        {
-         "id": "tunnel",
-         "label": "Go down the tunnel.",
-         "tone": "cold",
-         "silent": true,
-         "end": "tunnel"
-        }
-       ]
-      }
-     },
-     "ends": {
-      "over": [
-       {
-        "if": "arc.mum=='dinner' || arc.mid=='mate'",
-        "text": "You sign the lad's shirt and Lee says, \"Tell him who's the better looking one.\" The lad says you.",
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 3
-         }
-        ],
-        "arc": {
-         "end": "sunday-dinner"
-        },
-        "book": "lee-at-sunday-dinner"
-       },
-       {
-        "text": "He takes a selfie of the three of you. By teatime it's on the car wash's page with a price list.",
-        "effects": {
-         "fame": 2
-        },
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "pal",
-          "tag": "met-the-other-you",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "the-other-you"
-        },
-        "book": "met-the-other-you"
+        "cutscene": "cs-sofa-text"
        }
       ],
-      "wave": [
+      "leave": [
        {
-        "if": "arc.mid=='use' || arc.path=='poor'",
-        "text": "He waves back with both arms. Somebody near him says it's you, waving at yourself.",
+        "if": "arc.mid=='stop'",
+        "text": "\"No,\" she says. \"No. Course.\" The tap goes back on.",
         "effects": {
-         "fans": 2
+         "reputation": 1
         },
         "npc": [
          {
-          "slot": "pal",
-          "bond": 3
-         }
-        ],
-        "remember": [
-         {
-          "slot": "pal",
-          "tag": "met-the-other-you",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "the-other-you"
-        },
-        "book": "met-the-other-you"
-       },
-       {
-        "text": "He waves back, then picks his lad up so he can see you.",
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 3
+          "slot": "mum",
+          "bond": -3
          },
          {
-          "slot": "mum",
-          "bond": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mum",
-          "tag": "had-lee-for-sunday-dinner",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "sunday-dinner"
-        },
-        "book": "lee-at-sunday-dinner"
-       }
-      ],
-      "tunnel": [
-       {
-        "text": "When you look back from the tunnel he's gone, or he's somebody else.",
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": -1
+          "slot": "tabloid",
+          "grudge": 3
          }
         ],
         "remember": [
@@ -918,8 +984,43 @@
          }
         ],
         "arc": {
+         "set": {
+          "mum": "leave"
+         },
          "end": "never-met-again"
-        }
+        },
+        "cutscene": "cs-quiet-moment"
+       },
+       {
+        "text": "\"No,\" she says. \"No. Course.\" The tap goes back on. \"He's got lovely hair,\" she says.",
+        "effects": {
+         "fame": 1
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -3
+         },
+         {
+          "slot": "tabloid",
+          "grudge": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "met-the-other-you",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "mum": "leave"
+         },
+         "end": "the-other-you"
+        },
+        "book": "met-the-other-you",
+        "cutscene": "cs-quiet-moment"
        }
       ]
      }
@@ -941,7 +1042,7 @@
      }
     ]
    },
-   "hint": "Years on, Lee"
+   "hint": "He's in the Sunday paper"
   }
  ]
 }

@@ -79,6 +79,9 @@ const POLICY = {
   // Motion capture (CMU) on both skeletons (tools/mocap3d/build.py), Settings → Look → Motion: Mocap.
   "star/anims3d/mocap.glb": ANIM,
   "star/anims3d/mocap-ual.glb": ANIM,
+  // The goal celebrations, one file each: the scorer and his team-mates (tools/celebrations3d/build.py).
+  "star/anims3d/celeb-long-slide.glb": ANIM,
+  "star/anims3d/celeb-big-landing.glb": ANIM,
   // Skill moves with the ball, hand-made (tools/skillmoves/build.py).
   "star/anims3d/skills.glb": ANIM,
   // The ovation's hugs, dap-ups, pats and claps (tools/ovation3d/author_greetings.py).

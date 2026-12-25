@@ -89,6 +89,9 @@ export interface CrowdLookIn {
   /** Photographed only from behind: the shirt the coat's colour (a white shirt's edges, at a card's few
    *  pixels, speckle through the coat's back). */
   rear?: boolean;
+  /** Fans the camera comes close to: the club's shirt as a plain top (never a collar and tie), some in its second
+   *  colour, some in their own coat, a scarf on a few. */
+  plain?: boolean;
 }
 
 /** 0..1 from an id and a word (the same id, the same answer). */
@@ -108,7 +111,11 @@ function manLook(i: CrowdLookIn) {
   }
   const dress = { ...L.dress };
   const r = u01(i.id, "crowd-dress");
-  if (i.dress === "fan" && i.group) {
+  if (i.dress === "fan" && i.group && i.plain) {
+    const own = dress.suit?.coat ?? "#22314f", top = r < 0.74 ? i.group.shirt : r < 0.83 ? i.group.trim : own;
+    dress.suit = { ...(dress.suit ?? {}), coat: top, shirt: top, tie: top, trousers: dress.suit?.trousers ?? "#22314f", shoes: dress.suit?.shoes ?? "#f2f2ef" };
+    if (u01(i.id, "crowd-scarf") < 0.36) dress.accessories = [...(dress.accessories ?? []), { slot: "neck", color: top === i.group.shirt ? i.group.trim : i.group.shirt }];
+  } else if (i.dress === "fan" && i.group) {
     // most fans in the shirt (the replica top over jeans), some in their own coat
     if (r < 0.82) dress.suit = { ...(dress.suit ?? {}), coat: i.group.shirt, shirt: i.group.trim, tie: i.group.shirt, trousers: dress.suit?.trousers ?? "#22314f", shoes: dress.suit?.shoes ?? "#f2f2ef" };
   } else if (i.dress === "smart") {
@@ -199,6 +206,33 @@ export function clapMoments(T: Three, p: Person3D, clip: string): [number, numbe
     if (d < near) { near = d; nearT = t; }
   }
   return [farT, nearT];
+}
+
+/**
+ * Both arms up, over whatever he is doing (a crowd erupting: CrowdOptions.beats). `k`: 0 elbows bent, fists by the
+ * ears, 1 reaching; `w`: how much of it. Laid over the pose the clip has just set, so call it after the mixer.
+ */
+export function raiseArms(T: Three, p: Person3D, k: number, w: number) {
+  if (w <= 0) return;
+  const root = p.root.getWorldQuaternion(new T.Quaternion()), a = new T.Vector3(), b = new T.Vector3(), to = new T.Vector3();
+  const pq = new T.Quaternion(), q = new T.Quaternion(), turn = new T.Quaternion();
+  // turn a bone so the next joint lies along `to` (his own frame), a share w of the way
+  const aim = (bone: any, next: any, x: number, y: number, z: number) => {
+    if (!bone || !next) return;
+    bone.updateWorldMatrix(true, true);
+    bone.getWorldPosition(a); next.getWorldPosition(b);
+    b.sub(a).normalize(); to.set(x, y, z).normalize().applyQuaternion(root);
+    turn.setFromUnitVectors(b, to);
+    bone.getWorldQuaternion(q).premultiply(turn);
+    bone.parent.getWorldQuaternion(pq);
+    bone.quaternion.slerp(q.premultiply(pq.invert()), w);
+  };
+  for (const [side, s] of [["Left", 1], ["Right", -1]] as const) {
+    const B = p.bones as Record<string, any>;
+    aim(B[`${side}Arm`], B[`${side}ForeArm`], s * (0.86 - 0.42 * k), 0.42 + 0.5 * k, 0.24);
+    aim(B[`${side}ForeArm`], B[`${side}Hand`], s * (0.1 + 0.16 * k), 1, 0.2 - 0.1 * k);
+  }
+  p.root.updateMatrixWorld(true);
 }
 
 export type { CrowdMood, CrowdPose };

@@ -2,7 +2,7 @@
  "id": "arc-the-white-rose",
  "title": "The white rose",
  "owner": "host",
- "summary": "A European night in Madrid. The night before, a club legend in a black tie brings a white rose to the hotel: it goes on the old bench in the away dressing room, before kick-off. Not after. Seasons on, a letter comes with a Madrid postmark.",
+ "summary": "A European night in Madrid. The night before, an old midfielder in a black tie is in the hotel lobby with a white rose that's still got the price on. It goes on the old bench in the away dressing room, before the match. Not after. Seasons on there's an envelope with a Madrid postmark.",
  "size": "big",
  "about": {
   "who": [
@@ -47,29 +47,29 @@
   {
    "id": "on-the-bench",
    "title": "On the bench",
-   "text": "You laid the white rose on the old bench before kick-off. It's framed by your stairs, and a man in a black tie checks the bench for you."
+   "text": "It went on the bench before the match. He keeps a list. You're down between two goalkeepers."
   },
   {
    "id": "the-lads-rose",
    "title": "The lad's rose",
-   "text": "You gave the white rose to the youngest lad to lay down. Years on, he carried one himself."
+   "text": "The lad put it down. He still doesn't know what it was for. He gets a birthday card from Madrid every year, and you don't."
   },
   {
    "id": "pressed",
-   "title": "Pressed",
-   "text": "You kept the white rose. It's pressed flat in a dictionary at your mum's, under R."
+   "title": "Under R",
+   "text": "It never went on the bench. It's at your mum's, in the big dictionary. She won't let anyone look anything up."
   },
   {
    "id": "no-rose",
    "title": "No flower",
-   "text": "You turned the white rose down. He wrote anyway: next time, take the flower."
+   "text": "You told him you weren't a flowers person. You've got his address on the fridge now."
   }
  ],
  "promises": {
   "p-bench": {
    "id": "p-bench",
    "to": "host",
-   "text": "Put {host.short}'s rose on the old bench before kick-off",
+   "text": "Put {host.short}'s rose on the old bench before the match",
    "due": {
     "weeks": [
      0,
@@ -83,9 +83,9 @@
      "lad"
     ]
    },
-   "dueText": "Before kick-off",
+   "dueText": "Before the match",
    "kept": {
-    "text": "You said before kick-off, and it was before kick-off.",
+    "text": "He looks at his watch. \"Before,\" he says. He writes something on the back of a bus ticket.",
     "npc": [
      {
       "slot": "host",
@@ -95,7 +95,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd put the rose on the bench.",
+    "text": "\"I waited in the door. Then they made me go.\"",
     "npc": [
      {
       "slot": "host",
@@ -133,8 +133,8 @@
      ]
     },
     "setup": [
-     "The team hotel, the night before. A man in a black tie is waiting in the lobby with one white rose in cellophane. The night porter calls him señor and stands up straight when he talks.",
-     "{if book('dads-notebooks')}Your dad's first notebook has a page for this ground. You were nine. He drew the stadium off the telly, badly.{/if}"
+     "The team hotel, the night before. There's a man in the lobby in a black tie, holding a white rose in cellophane. It's still got the price on.",
+     "{if book('dads-notebooks')}Your dad's first notebook has a page for this ground. You were nine. He drew it off the telly, and it's got five sides.{/if}"
     ],
     "talk": {
      "start": "n1",
@@ -142,7 +142,7 @@
       "n1": {
        "who": "host",
        "say": [
-        "\"{host.name}. Eleven years in the middle of their midfield. Every visiting captain gets a white rose from us, the night before. It goes on the old bench in your dressing room, before kick-off.\""
+        "\"{host.name}. Twelve years in the midfield, here. The captain who visits, he gets a rose from us. It goes on the old bench in your dressing room.\""
        ],
        "replies": [
         {
@@ -158,8 +158,17 @@
          "goto": "n3"
         },
         {
+         "id": "cap",
+         "label": "\"I'm not the captain, mate.\"",
+         "tone": "honest",
+         "goto": "n-cap",
+         "requires": [
+          "!captain"
+         ]
+        },
+        {
          "id": "no",
-         "label": "\"Not one for flowers, mate. Thanks, though.\"",
+         "label": "\"Sorry. I'm not really a flowers person.\"",
          "tone": "cold",
          "end": "refused"
         }
@@ -168,25 +177,25 @@
       "n2": {
        "who": "host",
        "say": [
-        "\"The last time your club came here, I played. We lost. Your captain put his rose on that bench and I watched him do it. Thirty years, and I still think about that bench.\""
+        "\"Forty years ago a captain put one there. I watched him from the door. Very nice, very quiet.\" He's picking at the price with his thumbnail. \"Then he kicked me for ninety minutes.\""
        ],
        "replies": [
         {
          "id": "bench",
-         "label": "\"I'll put it on the bench before kick-off.\"",
+         "label": "\"I'll put it there. Before the match.\"",
          "tone": "humble",
          "end": "bench",
          "promise": "p-bench"
         },
         {
          "id": "keep",
-         "label": "\"I'll keep it safe till after.\"",
+         "label": "\"I'll keep it safe for after.\"",
          "tone": "calm",
          "end": "keep"
         },
         {
          "id": "no2",
-         "label": "\"We don't really do that sort of thing.\"",
+         "label": "\"We don't do that sort of thing. Sorry.\"",
          "tone": "cold",
          "end": "refused"
         },
@@ -201,21 +210,41 @@
       "n3": {
        "who": "host",
        "say": [
-        "He holds onto the stem a second longer than he needs to. \"Before kick-off. Not after. After is too late.\""
+        "He hasn't let go of the other end. \"Before the match. Not after. After, everybody forgets, and then the cleaners come.\""
        ],
        "replies": [
         {
          "id": "bench3",
-         "label": "\"Before kick-off. I'll do it.\"",
+         "label": "\"Before. Right. I'll do it.\"",
          "tone": "brave",
          "end": "bench",
          "promise": "p-bench"
         },
         {
          "id": "keep3",
-         "label": "\"I'll see how I feel.\"",
+         "label": "\"Yeah. I'll see how I feel.\"",
          "tone": "calm",
          "end": "keep"
+        }
+       ]
+      },
+      "n-cap": {
+       "who": "host",
+       "say": [
+        "\"No. But he is in bed, and you are in the lobby.\" He holds it out again."
+       ],
+       "replies": [
+        {
+         "id": "why-cap",
+         "label": "\"Why's it go on the bench?\"",
+         "tone": "humble",
+         "goto": "n2"
+        },
+        {
+         "id": "take-cap",
+         "label": "Take the rose.",
+         "tone": "calm",
+         "goto": "n3"
         }
        ]
       }
@@ -223,7 +252,7 @@
      "ends": {
       "bench": [
        {
-        "text": "He nods once, like a referee giving a goal. \"Good. I will be in the doorway. I am not allowed in the doorway.\"",
+        "text": "\"Good. I will be in the door. I am not allowed in the door.\" He does his coat up on the wrong button and goes out for the bus.",
         "npc": [
          {
           "slot": "host",
@@ -248,7 +277,7 @@
       ],
       "keep": [
        {
-        "text": "\"Safe is good.\" He straightens the cellophane. \"Water it. It is a long way home.\"",
+        "text": "\"Then water it. It is a long way to your house.\" He watches you put it in your bag. He moves the bag so it's not next to the radiator.",
         "npc": [
          {
           "slot": "host",
@@ -266,7 +295,7 @@
       ],
       "refused": [
        {
-        "text": "\"Of course.\" He puts the rose back inside his coat. He doesn't look offended. He looks like a man who has seen it before.",
+        "text": "\"Of course.\" He shakes hands with the night porter. Out of the window you can see him at the bus stop, with a flower sticking out of his coat.",
         "npc": [
          {
           "slot": "host",
@@ -334,19 +363,20 @@
      ]
     },
     "setup": [
-     "The away dressing room. Along the back wall is an old wooden bench, older than the stadium round it, with a brass plate nobody can read any more.",
-     "{host.short} is in the doorway in his black tie. He isn't supposed to be. Nobody asks him to move."
+     "The away dressing room. There's an old wooden bench along the back wall that doesn't go with anything.",
+     "{host.short}'s in the doorway in his black tie. A steward's asking him something, and he's pretending he can't hear."
     ],
     "choices": [
      {
       "id": "lay",
-      "label": "Lay the rose on the bench.",
+      "label": "Put a rose on the bench.",
       "tone": "brave",
       "outcomes": [
        {
         "if": "arc.rose=='refused'",
-        "text": "He has another rose in his coat. Of course he has. He hands it over without a word, and you lay it down.",
+        "text": "You go over and hold your hand out. He's got it on him. It's gone a bit flat on one side. You put it down in the middle of the team talk, and the gaffer stops talking.",
         "effects": {
+         "boss": -2,
          "team": 3
         },
         "npc": [
@@ -371,8 +401,9 @@
         "cutscene": "cs-quiet-moment"
        },
        {
-        "text": "You lay it on the bench. {host.short} takes his hat off. The lads go quiet for a second without knowing why.",
+        "text": "You put it down in the middle of the team talk. The gaffer stops talking. \"Whose birthday is it?\" says somebody. {host.short}'s got his hat off.",
         "effects": {
+         "boss": -2,
          "team": 4,
          "fans": 2
         },
@@ -401,12 +432,15 @@
      },
      {
       "id": "bag",
-      "label": "It's in your wash bag. Leave it there.",
+      "label": "It's in your bag. Do your boots up.",
       "tone": "calm",
+      "requires": [
+       "!arc.rose=='refused'"
+      ],
       "outcomes": [
        {
         "if": "arc.rose=='promised'",
-        "text": "He looks at the bench, then at you. \"After is too late,\" he says, and goes.",
+        "text": "You've done one boot when you see him look at his watch. You do the other one. When you look up again there's only the steward.",
         "npc": [
          {
           "slot": "host",
@@ -429,29 +463,10 @@
         },
         "promiseBroken": [
          "p-bench"
-        ],
-        "cutscene": "cs-dressing-room"
+        ]
        },
        {
-        "if": "arc.rose=='refused'",
-        "text": "You'd turned his rose down. The bench stays bare. He looks at it for a long time before he goes.",
-        "npc": [
-         {
-          "slot": "host",
-          "bond": -2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "host",
-          "tag": "left-the-bench-bare",
-          "strength": 2
-         }
-        ],
-        "cutscene": "cs-dressing-room"
-       },
-       {
-        "text": "He sees the bench is bare and says nothing. Your rose stays in the bag with your shin pads.",
+        "text": "He looks at the bench. He looks at your bag. \"Is it in water?\" he says.",
         "npc": [
          {
           "slot": "host",
@@ -462,32 +477,46 @@
          "set": {
           "rose": "kept"
          }
-        },
-        "cutscene": "cs-dressing-room"
+        }
+       }
+      ]
+     },
+     {
+      "id": "bare",
+      "label": "You've got no rose. Do your boots up.",
+      "tone": "cold",
+      "requires": [
+       "arc.rose=='refused'"
+      ],
+      "outcomes": [
+       {
+        "text": "He's got it out of his coat. The steward won't let him past, so he stands there and holds it. You go out the other door.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "left-the-bench-bare",
+          "strength": 2
+         }
+        ]
        }
       ]
      },
      {
       "id": "lad",
-      "label": "Give it to the youngest lad to put down.",
+      "label": "Give it to the youngest lad.",
       "tone": "kind",
+      "requires": [
+       "!arc.rose=='refused'"
+      ],
       "outcomes": [
        {
-        "if": "arc.rose=='refused'",
-        "text": "You've no rose to give him. You turned it down. The lad asks what the bench is for, and you tell him, and he looks at you like you've let somebody down.",
-        "effects": {
-         "team": -1
-        },
-        "npc": [
-         {
-          "slot": "host",
-          "respect": -2
-         }
-        ],
-        "cutscene": "cs-hand-over"
-       },
-       {
-        "text": "The lad is nineteen and terrified. He puts it down like it might go off. {host.short} shakes his hand, not yours.",
+        "text": "\"Do I have to say anything?\" He puts it down with both hands and goes and sits at the wrong peg. {host.short} shakes his hand. He doesn't shake yours.",
         "effects": {
          "team": 3
         },
@@ -509,8 +538,7 @@
          "set": {
           "rose": "gave"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ]
      }
@@ -528,7 +556,7 @@
      }
     ]
    },
-   "hint": "The rose and the old bench, before kick-off"
+   "hint": "The rose and the old bench"
   },
   {
    "id": "wr-3-tunnel",
@@ -556,16 +584,16 @@
      ]
     },
     "setup": [
-     "After the game, in the tunnel. {host.short} is by the wall of old photographs, black tie still done up to the top button."
+     "After the match. {host.short}'s in the tunnel by the old photos, with his finger on one of them. He's in it. It's mostly his knee."
     ],
     "choices": [
      {
       "id": "swap",
-      "label": "\"Swap shirts? You've only got a tie.\"",
-      "tone": "reckless",
+      "label": "\"D'you want to swap? Shirt for tie?\"",
+      "tone": "confident",
       "outcomes": [
        {
-        "text": "He laughs for the first time. He undoes the tie and loops it round your neck. \"I have a drawer of them. Wear it to your last match.\"",
+        "text": "He takes it off over his head. It's on elastic. \"I have a drawer of them,\" he says. He puts your shirt on over his jacket and goes home on the bus in it.",
         "effects": {
          "fans": 2
         },
@@ -596,7 +624,7 @@
       "tone": "calm",
       "outcomes": [
        {
-        "text": "His hand is dry and very strong. \"Good. Now you have been here.\"",
+        "text": "He doesn't give it you back straight away. \"Good,\" he says. \"Now you know where it is.\"",
         "npc": [
          {
           "slot": "host",
@@ -620,11 +648,11 @@
      }
     ]
    },
-   "hint": "He's waiting in the tunnel after the game"
+   "hint": "He's still there after the match"
   },
   {
    "id": "wr-4-letter",
-   "title": "A letter from Madrid",
+   "title": "Madrid postmark",
    "after": {
     "beat": "wr-2-bench",
     "seasons": [
@@ -635,7 +663,7 @@
    "n": 3,
    "event": {
     "id": "arc-wr-4-letter",
-    "title": "A letter from Madrid",
+    "title": "Madrid postmark",
     "category": "club",
     "place": "home",
     "size": "medium",
@@ -649,21 +677,23 @@
      ]
     },
     "setup": [
-     "A thick envelope with a Madrid postmark and your name written in fountain pen.",
-     "{if arc.rose=='bench'}Inside, a white rose pressed flat between two bits of card, and a photo of the old bench with yours on it.{/if}",
-     "{if arc.rose=='gave'}Inside, a pressed rose and a photo of your young lad, captain of the under-21s now, with a white rose in his hand.{/if}",
-     "{if arc.rose=='kept'}Inside, a note: 'Did you water it?'{/if}",
-     "{if arc.rose=='refused'}Inside, no rose. A team sheet from the night, with one line on the back.{/if}"
+     "A fat envelope with a Madrid postmark. Fountain pen.",
+     "{if arc.rose=='bench'}It's your rose, brown, flat as a beer mat. There's a note. \"The cleaners had it. I went and got it.\"{/if}{if arc.rose=='refused'}It's a rose, squashed, with the price still on. There's a note. \"I had one left.\"{/if}",
+     "{if arc.rose=='gave'}It's a photo of your young lad on the old bench, in shorts. There's a note. \"He came on his holidays. He asked for me by my name.\"{/if}",
+     "{if arc.rose=='kept'}It's one line on a big sheet of paper. \"Did you water it?\"{/if}"
     ],
     "choices": [
      {
       "id": "frame",
-      "label": "Frame what's inside.",
+      "label": "Get on a plane.",
       "tone": "kind",
+      "cost": {
+       "moneyWeeks": 2
+      },
       "outcomes": [
        {
         "if": "arc.rose=='bench'",
-        "text": "It goes on the wall by the stairs. Underneath, in his writing: the date, and \"before kick-off\".",
+        "text": "He takes you on the bus. They won't let either of you in. He walks you round the outside and shows you the bit of wall it's behind.",
         "effects": {
          "reputation": 6,
          "fans": 4
@@ -685,6 +715,7 @@
         "arc": {
          "end": "on-the-bench"
         },
+        "unlock": "cs-legend-handshake",
         "book": {
          "tag": "white-rose",
          "echo": {
@@ -693,14 +724,13 @@
            4
           ],
           "who": "host",
-          "line": "\"The bench still has your rose on it. I checked on Sunday. {host.signoff}\""
+          "line": "\"They have painted the bench. Grey. I have written to them. {host.signoff}\""
          }
-        },
-        "unlock": "cs-legend-handshake"
+        }
        },
        {
         "if": "arc.rose=='gave'",
-        "text": "You frame both: the rose, and the lad holding his. He rings you when he sees it on your feed.",
+        "text": "You take the lad with you. {host.short} gets the dinner. He calls the lad \"captain\" all night. He calls you \"your friend\".",
         "effects": {
          "team": 6,
          "reputation": 4
@@ -726,7 +756,7 @@
        },
        {
         "if": "arc.rose=='refused'",
-        "text": "The line says: \"Next time, take the flower.\" You frame the team sheet. People ask about it and you tell them the truth.",
+        "text": "You get him one from the petrol station by the airport. You leave the price on. \"Finally,\" he says. He puts it in his coat.",
         "effects": {
          "reputation": 3
         },
@@ -753,7 +783,7 @@
         }
        },
        {
-        "text": "You've still got the rose, flat inside a book at your mum's. You send him a photo of it. {if arc.tie==1}You're wearing the tie in the photo.{/if}",
+        "text": "You take it back to him in a freezer bag. {if arc.tie==1}You've got the tie on. {/if}He holds it up to the light. \"After,\" he says. \"I said not after.\" He gives you it back. He gets the dinner, though.",
         "effects": {
          "reputation": 3
         },
@@ -786,19 +816,19 @@
      },
      {
       "id": "write",
-      "label": "Write back, by hand.",
+      "label": "Write back. By hand.",
       "tone": "honest",
       "outcomes": [
        {
         "if": "arc.rose=='bench'",
-        "text": "You write two pages. You've never written two pages of anything. His reply comes in a week: a photo of the bench, and of your letter on it.",
+        "text": "Two pages. You've never written two pages of anything. He sends them back with the spellings done in pencil.",
         "effects": {
-         "reputation": 6
+         "reputation": 4
         },
         "npc": [
          {
           "slot": "host",
-          "bond": 12,
+          "bond": 10,
           "respect": 6
          }
         ],
@@ -817,7 +847,7 @@
        },
        {
         "if": "arc.rose=='gave'",
-        "text": "You write about the lad. He writes back about the lad. You are both old men about it, already.",
+        "text": "You write to him about the lad. He writes back about his knee.",
         "effects": {
          "team": 4
         },
@@ -842,7 +872,7 @@
        },
        {
         "if": "arc.rose=='refused'",
-        "text": "You write and say sorry about the flower. His answer is one line: \"Next time.\" You keep it in a drawer.",
+        "text": "You say sorry about the flower. You get one line back. \"It was one euro fifty. Do not worry.\"",
         "npc": [
          {
           "slot": "host",
@@ -866,7 +896,7 @@
         }
        },
        {
-        "text": "You tell him the rose made it home. It did. Your mum put it in a dictionary under R.",
+        "text": "You tell him it's in the big dictionary at your mum's, under R. \"Good,\" he puts. \"In Spanish it is also R.\"",
         "effects": {
          "reputation": 2
         },
@@ -911,7 +941,7 @@
      }
     ]
    },
-   "hint": "Seasons later, a letter with a Madrid postmark",
+   "hint": "An envelope with a Madrid postmark",
    "look": {
     "chip": "Seasons later"
    }

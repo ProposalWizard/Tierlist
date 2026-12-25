@@ -180,15 +180,15 @@ export function beatText(c: CareerState, b: Beat, day?: string): BeatText {
       const stats = [b.power ? `Power +${b.power}` : "", b.technique ? `Technique +${b.technique}` : ""].filter(Boolean);
       return {
         person: "mate", who: mate, icon: "👟", title: "Have my old boots",
-        line: `First game ${day ? `on ${day}` : "coming up"}? You can't play in those trainers. Have my old boots. They've got ${STORY_BOOT_GAMES} games left in them.`,
+        line: `First game ${day ? `on ${day}` : "coming up"}? Have my old boots. They've got ${STORY_BOOT_GAMES} games left in them. Don't smell them.`,
         button: "Thanks!",
         boot: { name: b.name, pic: `/star/shop2d/items/boot-${b.baseId ?? b.id}-L${b.level ?? 1}.webp`, stats, games: STORY_BOOT_GAMES },
       };
     }
-    case "boss": return { person: "gaffer", who: gaffer, icon: "🧢", title: "Come and see me", line: "Good first game, son. Come to my office, I want a word.", button: "Go to his office" };
-    case "training": return { person: "gaffer", who: gaffer, icon: "🧢", title: "Time to train", line: "Good first game, son. Now show me what you've got. Two drills today: Power and Technique.", button: "Go to training" };
-    case "candeal": return { who: "The club shop", icon: "🥫", title: "Half price for you", line: "Training's tiring. Your first KIB can is half price today. A KIB can tops your energy up.", button: `Buy it for ${MONEY_SIGN}${formatMoney(firstCanDealPrice(c))}` };
-    case "ready": return { person: "gaffer", who: gaffer, icon: "🧢", title: "You're ready", line: "Great work. You're ready for the next game.", button: "Play" };
+    case "boss": return { person: "gaffer", who: gaffer, icon: "🧢", title: "Come and see me", line: "You got through that, then. Come to my office. No, it's nothing bad. Just come to my office.", button: "Go to his office" };
+    case "training": return { person: "gaffer", who: gaffer, icon: "🧢", title: "Time to train", line: "Right. Training. Two drills, Power and Technique. I just want to have a look at something.", button: "Go to training" };
+    case "candeal": return { who: "The club shop", icon: "🥫", title: "Half price for you", line: "You look done in, love. First KIB can's half price today. It tops your energy up.", button: `Buy it for ${MONEY_SIGN}${formatMoney(firstCanDealPrice(c))}` };
+    case "ready": return { person: "gaffer", who: gaffer, icon: "🧢", title: "You're ready", line: "That'll do. You're ready for the next one. Go on.", button: "Play" };
     // "Claim your reward" once the Star Pass has a reward at level 2 (the
     // level ladder is the next build); until then it shows the Pass.
     case "starpass": return { who: "Star Pass", icon: "⭐", title: "You levelled up", line: "", button: "Take a look" };
@@ -196,14 +196,14 @@ export function beatText(c: CareerState, b: Beat, day?: string): BeatText {
     // Already full (Mikey's phone test, 11 Nov 2026: "why do I have to use the can, I'm at full
     // energy"): the can is a gift to keep, not one to drink now.
     case "can": return (c.energy ?? 100) >= 100
-      ? { person: "physio", who: "The physio", icon: "🩺", title: "One on the house", line: "Matches take it out of you. Here's a KIB can, on me. Keep it for when you're tired: it tops your energy up.", button: "Thanks!" }
-      : { person: "physio", who: "The physio", icon: "🩺", title: "One on the house", line: "You look tired. Matches take it out of you. Here's a KIB can, on me. Drink it and you'll feel better.", button: "Use the can" };
-    case "phone": return { person: "mate", who: mate, icon: "📱", title: "Have my old phone", line: `${c.player.firstName}, I've just bought a new phone. Here, have my old one.`, button: "Thanks!" };
-    case "shop": return { person: "chairman", who: "The chairman", icon: "💷", title: "Wages are in", line: "Wages are in. The lads are off to the shop. Go on, tag along with them.", button: "Tag along" };
-    case "stats": return { person: "gaffer", who: gaffer, icon: "⚽", title: "Your first goal", line: "Your first goal! I've put it on your card. You can see your stats, records and achievements now.", button: "Got it" };
+      ? { person: "physio", who: "The physio", icon: "🩺", title: "One on the house", line: "Games take it out of you. Here, have a KIB can, it's free. Keep it for when you're tired. It tops your energy up.", button: "Thanks!" }
+      : { person: "physio", who: "The physio", icon: "🩺", title: "One on the house", line: "Games take it out of you. Here, free KIB can. Drink it, it tops your energy up.", button: "Use the can" };
+    case "phone": return { person: "mate", who: mate, icon: "📱", title: "Have my old phone", line: `${c.player.firstName}, I've got a new phone. D'you want my old one? It's only a bit cracked.`, button: "Thanks!" };
+    case "shop": return { person: "chairman", who: "The chairman", icon: "💷", title: "Wages are in", line: "That's the wages in. The lads are all off to the shop. Go with them. Don't buy a boat.", button: "Tag along" };
+    case "stats": return { person: "gaffer", who: gaffer, icon: "⚽", title: "Your first goal", line: "That's one. It's on your card. Your stats, records and achievements are open now.", button: "Got it" };
     case "sponsor": {
       const brand = c.brands?.offers[0]?.brand ?? "A brand";
-      return { person: "agent", who: "Your agent", icon: "💼", title: "A brand wants you", line: `${brand} want to sponsor you. I've sent you the offer. It's in your messages.`, button: "Open the phone" };
+      return { person: "agent", who: "Your agent", icon: "💼", title: "A brand wants you", line: `${brand} want to sponsor you. I said, who doesn't? The offer's in your messages, champ.`, button: "Open the phone" };
     }
   }
 }
@@ -237,5 +237,5 @@ export function storyLockHint(c: Pick<CareerState, "unlocks">, f: Feature): stri
 /** Your agent's hello: the phone's first message on the story order. */
 export function agentHello(c: Pick<CareerState, "unlocks" | "player">): string | null {
   if (!isStory(c) || !c.unlocks!.open.includes("phone")) return null;
-  return `${c.player.firstName}, I'm your agent. I look after your contract and your sponsors. Keep playing well and the offers will come.`;
+  return `${c.player.firstName}! It's me. I'm your agent. Contracts, sponsors, all that, you don't touch it. You just play. Is this a bad time?`;
 }

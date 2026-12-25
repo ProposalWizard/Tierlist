@@ -25,7 +25,8 @@
  */
 import type * as THREE from "three";
 import { SMALL_INK } from "../smallMen";
-import { FI_HEAD, FI_CANVAS, FI_DRAW } from "./faceIdShader";
+import { INK_HEAD, INK_BODY } from "./tattooInk";
+import { FI_HEAD, FI_CANVAS, FI_DRAW, FI_HAIR } from "./faceIdShader";
 
 type Three = typeof import("three");
 
@@ -59,7 +60,7 @@ uniform float uSuit;
 uniform vec3 uSuitCoat, uSuitTrousers, uSuitShirt, uSuitTie, uShoes;
 uniform vec3 uBoot2, uBoot3, uBoot4; // the boot's sole, accent (heel + flash), studs (lib/star/wearables.ts BootLook)
 uniform vec4 uBootK;      // heel on, flash on, the ankle joint's rest z, on (0: one colour, as every boot before 28 Nov 2026)
-uniform vec4 uKit2;       // collar y, shorts low y, sleeve t, -
+uniform vec4 uKit2;       // collar y, shorts low y, sleeve t, no stripe down the shorts (0/1)
 uniform vec4 uHairCut;    // people presets (lib/star/people/presets.ts): scalp hair → skin, beard → skin, stubble, scalp pattern (1 waves, 2 cornrows); 0 = as modelled
 uniform sampler2D uBadge;
 uniform float uBadgeOn;   // 0 none, 1 shield, 2 picture
@@ -87,7 +88,7 @@ uniform vec3 uRimDirV;    // TOON_RIM: where it comes from, in the camera's own 
 uniform vec4 uTfOn;       // the moving face (TOON_FACE): on (0/1), blink (0 open .. 1 shut), mouth open (0..1), mouth wide (0..1)
 uniform vec4 uTfEyeR, uTfEyeL; // each eye opening: centre x, y, half width, half height (rest metres)
 uniform vec4 uTfGaze;     // gaze x, y (-1..1), upper lid open (1 = as painted, under 1 heavier), lower lid up (0..1)
-uniform vec4 uTfMouth;    // the mouth: centre x, the line between the lips (y), half width, -
+uniform vec4 uTfMouth;    // the mouth: centre x, the line between the lips (y), half width, thrown wide open (a roar, 0..1)
 uniform vec4 uTfIrisA;    // each iris's centre: his right x, y, his left x, y (rest metres)
 uniform vec2 uTfIrisB;    // each iris's radius (0 = not measured)
 uniform vec3 uTfWhite, uTfLidC, uTfLash; // the eye white, the lid (the picture's own skin, linear), the lash line
@@ -158,7 +159,8 @@ vec3 toonStep(float d) {
  *     own screen derivatives); what it uncovers is the eye's white;
  *   - the eyelids: the upper lid comes down (a blink, a heavy look) with a
  *     lash line on its edge; the lower lid comes up in a smile or a squint;
- *   - the mouth opens: a dark opening with the upper teeth, as wide as the lips.
+ *   - the mouth opens: a dark opening with the upper teeth, as wide as the lips. A roar (uTfMouth.w) opens it
+ *     twice as deep, with the tongue in it and the lower lip drawn again under it.
  * Off (uTfOn.x 0) on every other person: the head exactly as painted.
  */
 const TOON_FACE = `
@@ -211,20 +213,35 @@ const TOON_FACE = `
       col = mix(col, uTfLash, lash * 0.9);
     }
     // the mouth: a dark opening between the lips, the upper teeth in it
-    float op = uTfOn.z;
-    if (op > 0.01 && vRestN.z > 0.25) {
+    float op = uTfOn.z, ga = uTfMouth.w;
+    if (op > 0.01 && vRestN.z > 0.25 - 0.4 * ga) {
       float mw = uTfMouth.z * (0.78 + 0.22 * uTfOn.w);
+      mw = mix(mw, clamp(mw, 0.025, 0.03), ga);
       float u = (r.x - uTfMouth.x) / mw;
       if (abs(u) < 1.0) {
         float ku = sqrt(1.0 - u * u);
-        float v = r.y - uTfMouth.y;
+        float v = r.y - uTfMouth.y - ga * (0.004 * u * u - 0.0012);
         float top = (0.0004 + op * 0.0022) * pow(ku, 0.6);
-        float bot = -op * 0.0068 * pow(ku, 0.75);
+        // thrown open it goes as deep as this chin has room for
+        float deep = clamp((uTfMouth.y - uFaceF.x) * 0.42 - 0.0068, 0.006, 0.0125);
+        float bot = -(op * 0.0068 + ga * deep) * pow(ku, mix(0.75, 0.66, ga));
         float m = smoothstep(bot - tfAA, bot + tfAA, v) * (1.0 - smoothstep(top - tfAA, top + tfAA, v));
         vec3 mc = mix(vec3(0.07, 0.016, 0.02), vec3(0.2, 0.05, 0.055), smoothstep(bot, top, v) * 0.5);
+        // a mouth thrown open is dark inside, on every skin (on dark skin a light one read as a tongue put out),
+        // with the tongue low in it
+        mc *= 1.0 - 0.78 * ga;
+        float tg = ga * (1.0 - smoothstep(0.7, 1.0, length(vec2(u / 0.58, (v - bot) / max(-bot * 0.46, 1e-4)))));
+        mc = mix(mc, vec3(0.2, 0.036, 0.04), tg);
         // the upper teeth: a band just under the top lip, once the mouth is open enough to show them
-        float teeth = step(0.22, op) * (1.0 - smoothstep(0.0013 - tfAA, 0.0013 + tfAA, top - v)) * (1.0 - smoothstep(0.62, 0.86, abs(u)));
+        float th = 0.0013 + ga * 0.0012;
+        float teeth = step(0.22, op) * (1.0 - smoothstep(th - tfAA, th + tfAA, top - v)) * (1.0 - smoothstep(0.62, 0.86, abs(u)));
         mc = mix(mc, vec3(0.8, 0.77, 0.72), teeth);
+        if (ga > 0.01) {
+          // the lower lip, under the opening (his own painted one is in it now)
+          float lt = 0.0056 * pow(ku, 0.7);
+          float lip = (1.0 - smoothstep(bot - tfAA, bot + tfAA, v)) * smoothstep(bot - lt - 0.0009 - tfAA, bot - lt + 0.0004, v);
+          col = mix(col, uSkinTone * vec3(0.8, 0.5, 0.5), lip * min(1.0, ga * 1.6) * 0.85);
+        }
         col = mix(col, mc, m);
       }
     }
@@ -239,6 +256,10 @@ const TOON_BODY = `
   vec3 r = vRest;
   vec3 c = diffuseColor.rgb;
   vec3 mk = texture2D(uMask, vMapUv).rgb;
+#ifdef TOON_BEARD
+  // the beard sewn on (beardShell.ts): plain skin of his tone under its hair, whatever the file's picture has there
+  if (vBeard.x > 50.0) { mk = vec3(0.0, 1.0, 0.0); c = uSkinAvg; }
+#endif
   float kit = mk.r, skin = mk.g, hairM = mk.b;
   // below the chin every point is kit, skin or hair: a soft mask edge (the collar, the cuffs) is
   // shared out between them, so the model's own baked colour never shows as a thin line
@@ -323,6 +344,9 @@ ${FI_CANVAS}
   // (the same where the mask says hair a texel past the painted hair: a texel as light as the skin is skin paint)
   tnHairLift = mix(tnHairLift, 0.9, head * smoothstep(0.5, 0.75, dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4)));
   float tnHairRaw = hairM;
+#ifdef TOON_FACEID
+  if (uFiHair.x < 0.0)      // (a man's own soft hairline is kept: faceIdShader.ts)
+#endif
   hairM = mix(hairM, smoothstep(0.3, 0.7, hairM), head);
   // (what the crisp edge gives up is skin, in the picked tone: left as the file's own light paint it was a pale
   // line round the hair, the brows and the beard of anyone whose hair is not near black)
@@ -335,12 +359,16 @@ ${FI_CANVAS}
     col = mix(col, col * (1.0 - uShade.w), brow);
   }
   tnFace = skin * head * smoothstep(0.1, 0.5, vRestN.z);
+#ifdef TOON_FACEID
+${FI_HAIR}
+#else
   if (uShade.z > 0.5) {
     // stylised hair: one flat colour (the sculpted strands smoothed away) and a painted sheen band
     float sheen = smoothstep(0.25, 0.4, vRestN.y) * (1.0 - smoothstep(0.62, 0.78, vRestN.y));
     vec3 flat_ = uHairK * mix(0.85, 1.0, smoothstep(0.0, 0.6, vRestN.y));
     col = mix(col, min(flat_ * (1.0 + 0.9 * sheen) + sheen * 0.04, vec3(1.0)), hairM);
   }
+#endif
   {
     // Fade & beard's mask calls the skin round each eye hair: on a greying man a pale ring round the eyes.
     // Under the brows, round the eyes, the face is skin (the brows sit above this band).
@@ -373,7 +401,7 @@ ${FI_CANVAS}
       col = mix(col, mix(braid, uSkinTone * 0.6, part), scalp);
     }
   }
-  if (uHairCut.x + TN_BEARD_OFF + TN_STUBBLE > 0.0) {
+  if (TN_SCALP + TN_BEARD_OFF + TN_STUBBLE > 0.0) {
     // a person preset's haircut on a head whose hair is modelled in: the scalp shaved or bald, the beard
     // shaved off, or stubble painted on (the hair under the eyes, front half = the beard; the rest = scalp)
     float lowFront = step(r.y, uFaceF.y - 0.03) * step(uNeck.z - 0.01, r.z);
@@ -381,7 +409,7 @@ ${FI_CANVAS}
     // barber blends them, instead of stopping in a hard-edged block by the ear
     float tnBOff = min(TN_BEARD_OFF, 1.0);
     if (TN_BEARD_OFF > 1.5) lowFront = max(lowFront, smoothstep(uFaceF.y + 0.02, uFaceF.y - 0.035, r.y) * smoothstep(uNeck.z - 0.04, uNeck.z + 0.005, r.z));
-    float cut = smoothstep(0.02, 0.45, hairM) * mix(uHairCut.x, tnBOff, lowFront);
+    float cut = smoothstep(0.02, 0.45, hairM) * mix(TN_SCALP, tnBOff, lowFront);
     // never the brows: a bald or shaved head lost them with its scalp (they are hair in the mask), and a
     // light-skinned bald man's face read bleached, with no features
     cut *= 1.0 - step(uFaceF.y - 0.03, r.y) * step(r.y, uFaceF.y + 0.05) * step(uFaceF.w - 0.075, r.z) * step(abs(r.x), 0.09);
@@ -483,7 +511,7 @@ ${TOON_FACE}
     trim = max(trim, socksW * step(uLines.y - 0.03, r.y));
     // the shorts' side stripe: down the outside of each leg
     float outS = (r.x > 0.0 ? vRestN.x : -vRestN.x);
-    trim = max(trim, shortsW * smoothstep(0.78, 0.86, outS) * step(abs(r.x), 0.3));
+    trim = max(trim, shortsW * smoothstep(0.78, 0.86, outS) * step(abs(r.x), 0.3) * (1.0 - uKit2.w));
     part = mix(part, uTrim, trim);
     // the cloth: a fine weave (fading out where it would shimmer) and stitched seams
     vec2 wv = vec2(r.x + r.z, r.y) * 420.0;
@@ -540,6 +568,7 @@ ${TOON_FACE}
   if (uSuit > 0.5) partShade = clamp(mix(1.0, partShade, 0.4), 0.8, 1.1);
   col = mix(col, part * partShade, kit);
   tnSkin *= 1.0 - kit;
+${INK_BODY}
   tnTone = max(tnSkin, tfEyesK);
 
   if (uFaceOn > 0.5) {
@@ -745,7 +774,7 @@ export function toonUniforms(T: Three, mask: THREE.Texture, kit: { collarY?: num
     uFiEye: { value: new T.Vector4(0.0178, 0.0085, 0.0052, 0.06) }, uFiEye2: { value: new T.Vector4(0, 0, 0.0074, 1) }, uFiEye3: { value: new T.Vector4(0, 0.3, 1, 0) }, uFiEye4: { value: new T.Vector4(0.6, 0, 0, 0) },
     uFiBrowA: { value: new T.Vector4(0.0215, 0.0058, 0.0035, 0.003) }, uFiBrowB: { value: new T.Vector4(2.3, 0.02, 0.45, 0.8) },
     uFiMouth: { value: new T.Vector4(0.028, 0.0045, 0.006, 0.8) }, uFiMarks: { value: new T.Vector4(0, 0, 0, 0) }, uFiMole: { value: new T.Vector4(0, 0, 0, 1) },
-    uFiBeard: { value: new T.Vector4(0, 0, 0, 0) }, uFiBeard2: { value: new T.Vector4(0.5, 0, 0, 0) },
+    uFiHair: { value: new T.Vector4(-1, 0, 0, 0) }, uFiBeard: { value: new T.Vector4(0, 0, 0, 0) }, uFiBeard2: { value: new T.Vector4(0.5, 0, 0, 0) }, uFiBeard3: { value: new T.Vector4(0.02, 1.51, 0, 0) },
     uFiIris: { value: new T.Color("#4a2c17") }, uFiLip: { value: new T.Color("#9a5a4a") }, uFiBrowC: { value: new T.Color("#17120f") },
     uFiExA: { value: new T.Vector4(1, 0, 0, 0) }, uFiExB: { value: new T.Vector4(0, 0, 0, 0) }, uFiExC: { value: new T.Vector4(0.04, 0, 0, 0) }, uFiExD: { value: new T.Vector4(0, 0, 0, 0) },
   };
@@ -781,10 +810,10 @@ export function patchToonBody(T: Three, mat: THREE.MeshStandardMaterial, u: Reco
     sh.vertexShader = sh.vertexShader
       // TOON_AREST: a body rebuilt to other proportions (toon/proportions.ts) carries the file's own rest
       // as aRest; the kit lines, the number and the face are painted from it, so they stay on the body
-      .replace("#include <common>", "#include <common>\nvarying vec3 vRest;\nvarying vec3 vRestN;\n#ifdef TOON_AREST\nattribute vec3 aRest;\n#endif")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\n#ifdef TOON_AREST\nvRest = aRest;\n#else\nvRest = position;\n#endif\nvRestN = normal;");
+      .replace("#include <common>", "#include <common>\nvarying vec3 vRest;\nvarying vec3 vRestN;\n#ifdef TOON_AREST\nattribute vec3 aRest;\n#endif\n#ifdef TOON_BEARD\nattribute vec2 aBeard;\nvarying vec2 vBeard;\n#endif")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\n#ifdef TOON_AREST\nvRest = aRest;\n#else\nvRest = position;\n#endif\nvRestN = normal;\n#ifdef TOON_BEARD\nvBeard = aBeard;\n#endif");
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", `#include <common>${head}${TOON_HEAD}${FI_HEAD}`)
+      .replace("#include <common>", `#include <common>${head}${TOON_HEAD}${FI_HEAD}${INK_HEAD}`)
       // a far, small man (smallMen.ts SMALL_INK): the skin/hair map's mip bias fades out below fromPx drawing
       // pixels tall (the far mip is already coarse; the extra bias turned faces and hair into flat blocks)
       .replace("#include <map_fragment>", `float tnSmallFar = 1.0 - smoothstep(${SMALL_INK.toPx.toFixed(1)}, ${SMALL_INK.fromPx.toFixed(1)}, 1.8 / max(max(length(dFdx(vViewPosition)), length(dFdy(vViewPosition))), 1e-5));
@@ -912,5 +941,5 @@ if ((tnTone > 0.5 && uSkinFx.z > 0.0) || uHomeK.x > 0.5) gl_FragColor.rgb = HgSk
 gl_FragColor.a = diffuseColor.a;
 #endif`);
   };
-  mat.customProgramCacheKey = () => "people3d-toon-v21";
+  mat.customProgramCacheKey = () => "people3d-toon-v23";
 }

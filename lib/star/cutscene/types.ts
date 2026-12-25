@@ -38,18 +38,31 @@ export type LocationId =
   // the story sets (job I, 28 Nov 2026): a car on the road, the lounge at home, the canteen, the pub
   // corner, and the street outside the ground (the parade and the statue)
   | "car" | "lounge" | "canteen" | "pub" | "street"
+  // the compound's front desk (world3d/roomsPlan.ts RECEPTION), for a talk
+  | "reception"
+  // the career stories' rooms (careerRooms.ts, world3d/storyPlaces), for a talk
+  | "kit-room" | "physio-room" | "cafe" | "hotel-room" | "legends-lounge" | "old-club-room"
   // the transition clips (lib/star/transitions, 28 Nov 2026): your drive by the garden gate, your bay at the
   // training compound, your house's front door and hallway (set.options: car, tier)
   | "driveway" | "car-bay" | "front-door"
   // the story mode's places outside (25 Dec 2026: storySetsOut.ts, presets/storyLocationsOut.ts)
-  | "rec";
+  | "rec" | "cage" | "carwash" | "busstop" | "terrace" | "city-training" | "carpark"
+  // story mode's inside places (storySetsIn.ts)
+  | "kitchen" | "city-dressing-room" | "gaffer-office" | "feathers" | "front-room" | "city-press-room" | "city-tunnel" | "city-canteen"
+  // the corner of the ground a goal is celebrated in (cornerSet.ts, Dec 2026): its size follows the club's
+  // own capacity (set.options: capacity, end, away)
+  | "corner";
 
 /** Time of day and feeling: sky, sun, grade (presets/moods.ts). */
 export type MoodId =
   | "golden-hour" | "floodlit-night" | "overcast" | "interior-warm"
   | "interior-cool" | "dawn" | "rain-night" | "spotlight"
   // the story mode's places outside: rain by day, a plain dry day, a street at night by its lamps
-  | "rain-day" | "day" | "street-night";
+  | "rain-day" | "day" | "street-night"
+  // a bright cold morning, dry air, low sun; strong sun just after rain, the ground still wet
+  | "clear-cold" | "wet-sun"
+  // golden hour for the story's outside places
+  | "low-sun";
 
 /** Who someone is in the scene. Casting fills each from career data. */
 export type Role =
@@ -68,6 +81,8 @@ export interface ActorLook {
   /** What he wears over or instead of the kit. */
   outfit?: "kit" | "tracksuit" | "suit" | "casual" | "keeper" | "training-bib";
   number?: number | null;
+  /** The back of the shirt is in the picture: his surname over a full-size number (cloth shirts; default the plain number). */
+  back?: boolean;
   accessories?: { slot: string; color: string; color2?: string; stripes?: string[] }[];
   /** A fitted face picture (faceFit.ts): passed straight to the people layer. */
   face?: unknown;
@@ -100,6 +115,13 @@ export interface ActorLook {
   age?: number;
   /** Her stable id (the story person's), so she looks the same in a talk, a call and a cut scene. */
   personId?: string;
+  /**
+   * Somebody already cast, dressed for this scene (story mode, 25 Dec 2026: lib/star/storyMode/cast.ts): `people` is kept
+   * exactly as given, and these are his real clothes and their colours. Unset: clothes by his role, as ever.
+   */
+  cloth?: { kind: import("../style3d/toon/clothes").ClothKind; colours?: import("../style3d/toon/clothes").ClothColours };
+  /** What he wears on top (a cap, glasses, a scarf, a long coat): called once, when he is dressed. */
+  extras?: (T: unknown, person: import("../people3d").Person3D) => { dispose(): void } | null;
 }
 
 export interface CastMember {
@@ -123,7 +145,9 @@ export type PropKind =
   // story props (job I): a parked car, the open-top bus, a statue on its plinth and the sheet over it, a framed shirt, a mug
   | "car" | "bus" | "statue" | "sheet" | "frame" | "mug" | "watch"
   // the transition clips: your real car (label = its drive3d id), its driver's door on its hinge, your house's front door (label = the tier)
-  | "car-door" | "house-door";
+  | "car-door" | "house-door"
+  // the story mode's papers, boots, food and bits (storyProps.ts)
+  | import("./storyProps").StoryPropKind;
 
 export interface PropSpec {
   id: string;
@@ -144,6 +168,8 @@ export interface PropSpec {
    *  shape. The main menu's held trophy (Harry, 28 Nov 2026). Unset: the prop's older built-in shape. */
   design?: "cup" | "jug" | "ball" | "globe" | "boot" | "plaque" | "star";
   metal?: "gold" | "silver";
+  /** How the thing is ("folded", "back", "half", "video" …): the story's props (storyProps.ts). Unset: as it always was. */
+  state?: string;
   when?: Cond;
 }
 
@@ -171,7 +197,10 @@ export type HandPose =
 export type Expression =
   | "neutral" | "smile" | "grin" | "elated" | "proud" | "determined" | "focused"
   | "tense" | "sad" | "crying" | "angry" | "shocked" | "disappointed" | "smirk"
-  | "talking" | "shout" | "eyes-closed";
+  | "talking" | "shout" | "eyes-closed"
+  // the loudest there is, the mouth thrown wide open (a goal; the celebrations): whoop is joy, brows up; bellow a
+  // roar, brows down and eyes narrow
+  | "whoop" | "bellow";
 
 /** Procedural whole-body holds the performance layer can lay over a clip. */
 export type PoseHold =
@@ -183,7 +212,9 @@ export type PoseHold =
   | "ref-talk-hands" | "ref-trophy-lift" | "ref-roar" | "ref-wave-clap" | "ref-shirt-up"
   // small things people do while they talk (perform3d.ts talkPose, 25 Dec 2026; lib/star/life/talkRig.ts asks for them)
   | "shrug" | "open-hands" | "palm-out" | "neck-rub" | "chin-rub" | "jab" | "laugh" | "sigh" | "one-finger" | "hand-on-heart"
-  | "head-shake" | "talk-head" | "weight-left" | "weight-right" | "step-back" | "step-in";
+  | "head-shake" | "talk-head" | "weight-left" | "weight-right" | "step-back" | "step-in"
+  // how a man stands with a feeling, under whatever else he does (lib/star/life/talkFace.ts BEARING)
+  | "bear-open" | "bear-low" | "bear-hard" | "bear-shy" | "tip-left" | "tip-right" | "uneven-left" | "uneven-right" | "fold-arms";
 
 /** The camera's framing presets (presets/camera.ts turns these into a lens and a place). */
 export type ShotPreset =
@@ -219,6 +250,28 @@ export interface ShotSpec {
   focus?: Target;
   /** Fixed camera (overrides the preset): absolute place and look point. */
   fixed?: { pos: Vec3; look: Vec3; lens?: number };
+  /** An operator's own path for a performance (overrides the preset and `fixed`): see CameraRail. */
+  rail?: CameraRail;
+}
+
+/**
+ * ONE OPERATOR WITH THE PERFORMANCE (goal celebrations, Dec 2026). A run, a slide and a stop need a camera that
+ * runs, pans and settles with him, which no preset does: places and look points at moments of the shot (seconds
+ * from its start), eased through. With `with`, `pos` and / or `look` are measured from that actor's own place
+ * (the average of the last `lag` seconds of it, as an eye follows). `kicks`: [time, metres] jolts, a landing felt
+ * through the ground.
+ */
+export interface CameraRail {
+  /** tall: the lens times this on a phone held upright, where the picture is as wide as a TV picture is high.
+   *  up: how much higher (m) it looks there, so that he stands low in the picture with the fans over him, not over an acre of grass. */
+  keys: { t: number; pos: Vec3; look: Vec3; lens?: number; tall?: number; up?: number; roll?: number }[];
+  with?: { actor: string; pos?: boolean; look?: boolean; lag?: number };
+  kicks?: [number, number][];
+  /** A man holding it: how far the picture drifts (m at the lens; 0.01 a steady hand, 0.03 one running). From t alone. */
+  hand?: number;
+  /** A long TV lens, in focus on the shot's subject: what stands more than `from` m behind him starts to go soft, and
+   *  is fully soft `to` m behind him. size: how soft, the blur's radius as a share of the picture's height. */
+  soft?: { from: number; to: number; size: number };
 }
 
 /** Optional on every track: only in careers where this is true. */
@@ -247,6 +300,12 @@ export interface ClipTrack extends TrackBase {
   blendIn?: number; blendOut?: number;
   /** Freeze the clip at this time (a held pose from a clip). */
   hold?: number;
+  /**
+   * A whole performance (tools/celebrations3d): the clip already holds his weight, his feet on the ground, his
+   * arms clear of his body and where his head goes, so none of the director's own corrections (foot planting,
+   * carriage, arm sway, wandering head) are laid over it. Hands, faces and looks still are.
+   */
+  raw?: boolean;
 }
 
 /** A whole-body hold laid over the clip (IK and bone turns). */
@@ -272,6 +331,12 @@ export interface MoveTrack extends TrackBase {
   /** Ease in and out (0 = constant speed). */
   ease?: number;
 }
+
+/**
+ * A performance's own travel (tools/celebrations3d): the ground under his hips and the way he faces, sampled every
+ * 1/fps s, [x, z, yaw in degrees]. Made together with its clip, so a planted foot stays planted; no gait, no easing.
+ */
+export interface TravelTrack extends TrackBase { type: "travel"; actor: string; dur: number; fps: number; p: number[][] }
 
 /** Turn to face something (in place). */
 export interface TurnTrack extends TrackBase { type: "turn"; actor: string; dur: number; to: number | Target }
@@ -340,7 +405,11 @@ export interface PropTrack extends TrackBase {
   foot?: "L" | "R";
 }
 
-export interface FaceTrack extends TrackBase { type: "face"; actor: string; expression: Expression; dur?: number; amount?: number; blendIn?: number }
+export interface FaceTrack extends TrackBase {
+  type: "face"; actor: string; expression: Expression; dur?: number; amount?: number; blendIn?: number;
+  /** A live talk's own face, number by number (lib/star/life/talkFace.ts): takes the place of the named ones while it is there. */
+  numbers?: import("../style3d/toon/faceId").FaceEmotion & import("./presets/talkSkin").FaceExtras;
+}
 export interface LookTrack extends TrackBase { type: "look"; actor: string; target: Target; dur: number; amount?: number; blendIn?: number; blendOut?: number }
 export interface SpeakTrack extends TrackBase { type: "speak"; actor: string; dur: number; line?: string; /** A recorded line (voiceLines.ts): the mouth and head move with its loudness. */ cue?: string }
 
@@ -366,9 +435,11 @@ export interface LightTrack extends TrackBase {
 
 export type FxKind =
   | "camera-flashes" | "confetti" | "rain" | "crowd-roar" | "fireworks" | "ticker-tape"
-  | "smoke" | "sparks" | "streamers" | "dust" | "speed-lines" | "flare";
+  | "smoke" | "sparks" | "streamers" | "dust" | "speed-lines" | "flare"
+  // grass and earth kicked up where a knee or a boot meets the pitch (follows `around` for `dur`)
+  | "turf";
 
-export interface FxTrack extends TrackBase { type: "fx"; fx: FxKind; dur: number; amount?: number; around?: Target; color?: string; colors?: string[] }
+export interface FxTrack extends TrackBase { type: "fx"; fx: FxKind; dur: number; amount?: number; around?: Target; color?: string; colors?: string[]; /** turf: metres between the two marks (his knees, his boots). */ width?: number }
 export interface LetterboxTrack extends TrackBase { type: "letterbox"; amount: number; dur?: number }
 export interface CaptionTrack extends TrackBase { type: "caption"; text: string; dur: number; style?: "subtitle" | "title" | "lower-third" | "stamp"; speaker?: string }
 export interface SoundTrack extends TrackBase { type: "sound"; cue: string; volume?: number }
@@ -376,7 +447,7 @@ export interface SoundTrack extends TrackBase { type: "sound"; cue: string; volu
 export type Track =
   | ClipTrack | PoseTrack | MoveTrack | TurnTrack | PlaceTrack | ReachTrack | TraceTrack
   | HandTrack | PropTrack | FaceTrack | LookTrack | SpeakTrack | CameraTrack | TransitionTrack
-  | LightTrack | FxTrack | LetterboxTrack | CaptionTrack | SoundTrack;
+  | LightTrack | FxTrack | LetterboxTrack | CaptionTrack | SoundTrack | TravelTrack;
 
 /** A named span of the timeline (story beats; the dev page shows them under the scrubber). */
 export interface BeatMark { name: string; at: number; dur: number; act?: Act }
@@ -405,6 +476,10 @@ export interface CutsceneScript {
   seed?: number;
   /** Where the script came from: a fixture, or the generator (with its event). */
   source?: { kind: "fixture" | "generated"; event?: StoryEvent; seed?: number };
+  /** Extra clip files this scene's people need (names under public/star/anims3d/, no ".glb"). */
+  clipFiles?: string[];
+  /** "own": this script was cut by hand to the performance's beats; filmPass leaves its shots alone. */
+  cuts?: "own";
 }
 
 // ═════════════════════════════════════════════════════════════════════════
@@ -557,6 +632,8 @@ export interface CutsceneActor {
   setMouth(open: number): void;
   /** Small eye movements on top of where he looks (−1..1 across and up), `w` of the way. Optional: a body with no eyes ignores it. */
   setGaze?(x: number, y: number, w?: number): void;
+  /** This frame is a whole performance (ClipTrack.raw): an expression moves only the face, never the head. Reset by beginFrame. */
+  headFromClip?: boolean;
   /** After everything: world matrices up to date. */
   endFrame(): void;
   /** Style kit hooks (outline, materials). */
@@ -576,4 +653,6 @@ export interface CutscenePeopleInit {
   loader: unknown;
   /** "new" = the one body with fingers (Settings → Look → 3D people). */
   body: "new" | "old";
+  /** Extra clip files for this scene (CutsceneScript.clipFiles). */
+  clipFiles?: string[];
 }

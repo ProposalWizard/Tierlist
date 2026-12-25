@@ -12,8 +12,9 @@ import type * as THREE from "three";
 import type { Person3D } from "../../people3d";
 import { TOON_FACE_LANDMARKS } from "./faceLandmarks";
 import { TOON_SHAPE_HEADS } from "./bodies";
+import { BEARD_FIT } from "./beardFit";
 import { TOON_FACE_FILE_LANDMARKS } from "./faceFileLandmarks";
-import { TOON_FACE_TYPES, faceFrame, faceShapePoint, faceZone, faceOutlineZone, faceCheekZone, type FaceShape, type ToonFaceId } from "./faceShape";
+import { TOON_FACE_TYPES, faceFrame, faceShapePoint, faceZone, faceOutlineZone, faceCheekZone, faceEarZone, skullScale, type FaceShape, type ToonFaceId } from "./faceShape";
 
 type Three = typeof THREE;
 
@@ -37,6 +38,14 @@ export function applyToonFaceShapeRaw(T: Three, p: Person3D, shape: FaceShape, k
   if (!lm || (rest0 && !onRebuilt)) return false;
   const kit = p.meta.kit as { collarY?: number };
   const F = faceFrame(lm, p.meta.face as never, kit.collarY ?? p.meta.face.chinY - 0.03);
+  F.earZ = BEARD_FIT[p.toonHead]?.ear;
+  // the skull's proportions, on the bone (once: a body dressed again keeps them)
+  const head = p.bones.Head as (THREE.Bone & { userData: { skull?: [number, number, number] } }) | undefined;
+  if (head) {
+    const was = head.userData.skull ?? [1, 1, 1], q = skullScale(shape);
+    head.scale.set((head.scale.x / was[0]) * q[0], (head.scale.y / was[1]) * q[1], (head.scale.z / was[2]) * q[2]);
+    head.userData.skull = q;
+  }
   const geo = geo0.clone();
   const pos0 = geo0.getAttribute("position"), nor0 = geo0.getAttribute("normal");
   const n = pos0.count;
@@ -49,7 +58,7 @@ export function applyToonFaceShapeRaw(T: Three, p: Person3D, shape: FaceShape, k
     const at: [number, number, number] = [pos0.getX(i), pos0.getY(i), pos0.getZ(i)];
     const q: [number, number, number] = rest0 ? [rest0.getX(i), rest0.getY(i), rest0.getZ(i)] : at;
     let nx = nor0.getX(i), ny = nor0.getY(i), nz = nor0.getZ(i);
-    if (q[1] < F.chinY - 0.06 || (faceZone(q, F) <= 0 && faceOutlineZone(q, F) <= 0 && faceCheekZone(q, F) <= 0)) { P.set(at, i * 3); N.set([nx, ny, nz], i * 3); continue; }
+    if (q[1] < F.chinY - 0.06 || (faceZone(q, F) <= 0 && faceOutlineZone(q, F) <= 0 && faceCheekZone(q, F) <= 0 && faceEarZone(q, F) <= 0)) { P.set(at, i * 3); N.set([nx, ny, nz], i * 3); continue; }
     const o = f(q);
     P.set([at[0] + o[0] - q[0], at[1] + o[1] - q[1], at[2] + o[2] - q[2]], i * 3);
     // the normal through the rule's own slopes: two tangents, moved, crossed

@@ -1,8 +1,8 @@
 {
  "id": "arc-the-phone-in",
- "title": "Caller from the east stand",
+ "title": "It's Dave, from the east stand",
  "owner": "dad",
- "summary": "You're a guest on the local radio phone-in, and the third caller is your dad, using a fake name. A season on, he rings again.",
+ "summary": "You're on the local phone-in, and there's a Dave on line three. It's your dad. He's doing a voice. He says he's got a lad.",
  "size": "small",
  "about": {
   "who": [
@@ -41,13 +41,13 @@
  "ends": [
   {
    "id": "dave-from-the-east-stand",
-   "title": "Dave from the east stand",
-   "text": "Your dad rings the radio phone-in as Dave from the east stand. Everyone knows."
+   "title": "If he'd got in all right",
+   "text": "He rings most Mondays. He's not usually got a question."
   },
   {
    "id": "hung-up",
-   "title": "Hung up",
-   "text": "Your dad rang the radio phone-in once, and you hung up on him live."
+   "title": "He'll be quick",
+   "text": "He doesn't ring in any more. He still listens, your mum says. He goes and sits in the car with it on."
   }
  ],
  "promises": {},
@@ -73,7 +73,7 @@
      ]
     },
     "setup": [
-     "The local radio phone-in, Monday night. {reporter.name} is presenting. \"Line three. Dave from the east stand.\" It's your dad. He doesn't sit in the east stand and he isn't called Dave."
+     "You're on the local phone-in, with the big headphones on. {reporter.name}'s pressing the buttons. \"Line three. We've got Dave, from the east stand.\""
     ],
     "talk": {
      "start": "d1",
@@ -81,24 +81,24 @@
       "d1": {
        "who": "dad",
        "say": [
-        "\"Hello. Long-time listener. I just think the young lad, your guest, should be shooting more with his left. And he should ring his mother.\""
+        "It's your dad. He's doing a voice. \"Hello? Am I on? Right. Long-time listener. It's about your guest. He wants to shoot more. And he wants to get that boiler looked at.\""
        ],
        "replies": [
         {
          "id": "play",
-         "label": "\"Thanks, Dave. I'll ring her.\"",
+         "label": "\"Thanks, Dave. Have you got kids?\"",
          "tone": "kind",
-         "end": "play"
+         "goto": "d2"
         },
         {
          "id": "out",
-         "label": "\"Dad, what are you doing?\"",
+         "label": "\"Dad?\"",
          "tone": "honest",
          "end": "out"
         },
         {
          "id": "cut",
-         "label": "Make a cut-off sign at the producer.",
+         "label": "Point at line four.",
          "tone": "cold",
          "end": "cut"
         },
@@ -106,15 +106,71 @@
          "id": "quiet",
          "label": "Say nothing.",
          "silent": true,
+         "goto": "d2"
+        }
+       ]
+      },
+      "d2": {
+       "who": "dad",
+       "say": [
+        "He's forgotten to do the voice. \"One. A lad. He's all right. He's very busy, you know. He works Saturdays.\""
+       ],
+       "replies": [
+        {
+         "id": "ask",
+         "label": "\"Does he ring you, Dave?\"",
+         "tone": "honest",
+         "end": "ring"
+        },
+        {
+         "id": "nice",
+         "label": "\"He sounds all right, Dave.\"",
+         "tone": "kind",
          "end": "play"
+        },
+        {
+         "id": "cut",
+         "label": "Point at line four.",
+         "tone": "cold",
+         "end": "cut"
         }
        ]
       }
      },
      "ends": {
+      "ring": [
+       {
+        "text": "\"He texts,\" says Dave. There's a bit of a gap. \"I'll get off, anyway. My tea's out.\" {reporter.short} looks at you over her glasses, and she puts a record on.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 8
+         },
+         {
+          "slot": "reporter",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "played-along-with-dave",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "dave"
+         }
+        }
+       }
+      ],
       "play": [
        {
-        "text": "{reporter.short} looks at you and gets it in a second. She asks Dave three more questions. The station puts the clip up with the title \"Dave\".",
+        "text": "\"He is,\" says Dave. \"He is all right.\" There's a bit of a gap. \"I'll get off, anyway. My tea's out.\" {reporter.short} looks at you over her glasses, and she puts a record on.",
         "effects": {
          "fans": 2
         },
@@ -144,7 +200,7 @@
       ],
       "out": [
        {
-        "text": "\"Who's Dad?\" he says, and hangs up. Your mum rings the station two minutes later to apologise.",
+        "text": "\"Who's Dad?\" says your dad. Then there's just a noise. Your mum rings in, two minutes later, and says sorry to everybody.",
         "effects": {
          "fans": 1
         },
@@ -167,7 +223,7 @@
       ],
       "cut": [
        {
-        "text": "The producer cuts him off. Dave goes quiet for a week, and you find out from your mum how much he'd practised.",
+        "text": "{reporter.short} goes to line four. It's a man about the car park. Your mum tells you on the Wednesday. He'd had it all written out. He'd been practising in the car.",
         "npc": [
          {
           "slot": "dad",
@@ -203,12 +259,12 @@
      }
     ]
    },
-   "hint": "You are on the local radio phone-in"
+   "hint": "You're on the local radio tonight"
   },
   {
    "id": "phn-1d-deep",
-   "title": "Dave again",
-   "stage": "3d",
+   "title": "Slippers",
+   "stage": "phone",
    "after": {
     "beat": "phn-1",
     "weeks": [
@@ -218,12 +274,12 @@
    },
    "event": {
     "id": "arc-phn-1d-deep",
-    "title": "Dave again",
+    "title": "Slippers",
     "category": "family",
-    "place": "town:car",
+    "place": "home:kitchen",
     "size": "small",
     "rarity": "common",
-    "template": "talk-scene",
+    "template": "phone-call",
     "screen": "telltale",
     "speaker": "dad",
     "trigger": {
@@ -232,7 +288,7 @@
      ]
     },
     "setup": [
-     "Monday night, in the car. On the local radio: \"Line two, Dave from the east stand.\" Your dad's voice, putting on a voice."
+     "You're doing your tea, and you've got the radio on. {reporter.short}'s got a caller. \"And we've still got Dave.\""
     ],
     "talk": {
      "start": "a",
@@ -240,24 +296,24 @@
       "a": {
        "who": "dad",
        "say": [
-        "He's defending you about Saturday, at length."
+        "\"So he's nine, my lad, and it's chucking it down. His tea's on the table. He won't come in. He says he's not finished. So I went out and stood in goal. I'd only got my slippers on.\""
        ],
        "replies": [
         {
          "id": "ring",
-         "label": "Ring in yourself as Steve from the west stand.",
+         "label": "Ring in. You're Norman, from the west stand.",
          "tone": "reckless",
          "end": "ring"
         },
         {
          "id": "text",
-         "label": "Text him: \"Hi Dave.\"",
+         "label": "\"your teas going cold dave\"",
          "tone": "kind",
          "end": "text"
         },
         {
          "id": "leave",
-         "label": "Turn it off.",
+         "label": "Turn it up.",
          "tone": "calm",
          "end": "leave"
         }
@@ -267,7 +323,7 @@
      "ends": {
       "ring": [
        {
-        "text": "You agree with Dave. The presenter knows. The whole town knows by Tuesday.",
+        "text": "\"Norman,\" says {reporter.short}. \"What's your question for Dave?\" You ask him who won. \"I let him win,\" says Dave. It goes quiet. \"I didn't let him win, Norman,\" he says.",
         "npc": [
          {
           "slot": "dad",
@@ -294,7 +350,7 @@
       ],
       "text": [
        {
-        "text": "He goes silent mid-sentence on the radio.",
+        "text": "He stops, in the middle of a word. You can hear him looking for his glasses. \"I've got to go,\" says Dave. \"It's my lad.\"",
         "npc": [
          {
           "slot": "dad",
@@ -310,11 +366,14 @@
       ],
       "leave": [
        {
-        "text": "You let it go, and get on with your day.",
+        "text": "He does the whole of the under-tens. He does who drove, and where they parked. You burn your tea.",
         "arc": {
          "set": {
           "deep": "leave"
          }
+        },
+        "effects": {
+         "energy": -1
         }
        }
       ]
@@ -333,11 +392,11 @@
      }
     ]
    },
-   "hint": "Your dad has rung the phone-in again"
+   "hint": "Dave's on again"
   },
   {
    "id": "phn-2",
-   "title": "Line three again",
+   "title": "Have you got a question, Dave?",
    "stage": "phone",
    "after": {
     "beat": "phn-1",
@@ -349,7 +408,7 @@
    "n": 2,
    "event": {
     "id": "arc-phn-2",
-    "title": "Line three again",
+    "title": "Have you got a question, Dave?",
     "category": "family",
     "place": "town:radio-studio",
     "size": "small",
@@ -363,10 +422,9 @@
      ]
     },
     "setup": [
-     "A season on. The same phone-in, the same studio.",
-     "{if arc.path=='dave'}\"Line three,\" {reporter.short} says, trying not to laugh. \"It's Dave.\"{/if}",
-     "{if arc.path=='cut'}\"Line three. Dave from the east stand. He says he'll be quick.\"{/if}",
-     "{if arc.deep=='ring'}Dave and Steve are on the phone-in most Mondays now.{/if}"
+     "You're back on the phone-in, with the big headphones on. {reporter.short}'s pressing the buttons.",
+     "{if arc.deep=='ring'}Norman's rung in most Mondays since. People have started asking for him.{/if}",
+     "{if arc.path=='dave'}She's trying not to laugh. \"Line three. Guess who.\"{/if}{if arc.path=='cut'}She's gone very polite. \"Line three. It's Dave. He says he'll be quick.\"{/if}"
     ],
     "choices": [
      {
@@ -375,7 +433,7 @@
       "tone": "kind",
       "outcomes": [
        {
-        "text": "\"Left foot,\" Dave says. \"Better. Your mother says hello.\" The switchboard lights up with people asking for Dave.",
+        "text": "\"Evening,\" says Dave. Nobody says anything. \"Have you got a question, Dave?\" says {reporter.short}. \"No,\" he says. \"I was only seeing if he'd got in all right.\"",
         "effects": {
          "fans": 2
         },
@@ -398,7 +456,7 @@
       "tone": "cold",
       "outcomes": [
        {
-        "text": "{reporter.short} goes to line four. Dave doesn't ring again.",
+        "text": "It's a man about the car park. He goes on for ages. \"Dave's still there,\" says {reporter.short}, after. \"He's not hung up.\"",
         "npc": [
          {
           "slot": "dad",
@@ -423,9 +481,15 @@
       "slot": "reporter",
       "pick": "reporter"
      }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "setupSwap": "You've got a new club now, and they've still got you on, down the phone. You can hear {reporter.short} pressing the buttons."
+     }
     ]
    },
-   "hint": "A season on, the phone-in"
+   "hint": "You're back on the radio"
   }
  ]
 }

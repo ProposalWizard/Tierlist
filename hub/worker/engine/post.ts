@@ -16,7 +16,7 @@ import { sentText } from "../../shared/words";
 import { hashed } from "../lib/secret";
 import type * as T from "../../shared/types";
 import type { After, Engine, Handler, Job } from "./engine";
-import { LATE_WORDS, Lost, Plain, Stopped, type Adapter, type Going, type Next, type Step } from "./platform";
+import { LATE_WORDS, Lost, Plain, Stopped, forLog, type Adapter, type Going, type Next, type Step } from "./platform";
 import { adapterFor } from "./platforms";
 
 const SEC = 1000, MIN = 60 * SEC, HOUR = 60 * MIN, DAY = 24 * HOUR;
@@ -134,7 +134,7 @@ const stopHere = (e: Engine, id: string, why: string): After => { e.within((c) =
 function finished(e: Engine, id: string, d: { externalId: string | null; link: string | null; at?: number; note?: string }): After { e.within((c) => { const t = c.t.targets.get(id); if (!t || t.state === "done") return; targetDone(c, t, { externalId: d.externalId, link: d.link, at: d.at ?? c.now, source: "hub", note: d.note }); c.job("account.sync", t.accountId, c.now + 20 * MIN); }); }
 export function fromError(x: unknown, a: Pick<T.Account, "platform">): Next {
   if (x instanceof Lost) return { fail: x.message, lost: true }; if (x instanceof Plain) return { fail: x.message, retry: x.retry, again: x.again };
-  console.warn("posting", a.platform, x instanceof Error ? `${x.name}: ${x.message}` : String(x)); return { fail: `${PLATFORM[a.platform].name} didn't answer.${AGAIN}`, retry: true };
+  console.warn("posting", a.platform, forLog(x)); return { fail: `${PLATFORM[a.platform].name} didn't answer.${AGAIN}`, retry: true };
 }
 /** The clock gave up on this one: something of our own is broken. A person hears about it, so a post is never just stuck. */
 export function gaveUp(e: Engine, id: string) { const t = e.t.targets.get(id), a = t && e.t.accounts.get(t.accountId); if (t && a) stopHere(e, id, busy(t) ? `Something went wrong in the hub. It may have gone out anyway, so look on ${a.name} before you try again.` : "Something went wrong in the hub, so it was not sent. Try again."); }
@@ -158,13 +158,13 @@ const tell = (c: Ctx, l: Loose, text: string, link = l.where) => { const v = l.p
  */
 async function insist(e: Engine, j: Job, l: Loose, work: (login: Step, told: boolean) => Promise<After>): Promise<After> {
   const n = Number(j.data?.n ?? 0), /** When they last heard of it. */ told = Number(j.data?.told ?? 0), /** People know, or there is most likely nothing there: they only hear how it ends. */ quiet = !!j.data?.quiet, there = PLATFORM[l.a.platform].name, login = loginOf(e, l.a); let why = `${l.a.name} isn't connected`, lost = !login;
-  /** Goes into the job once people were told, so that the site shows it for as long as it is true (`today` in ../core/posts.ts). */ const knows = (at: number) => (at ? { told: at, goes: l.goes, link: l.where } : {});
-  const words = () => (e.now < l.goes! ? `this should not go out any more, but ${there} still has it set for ${clockOf(l.goes!, e.space.tz)} and the hub can't change that (${why}). The hub keeps trying. To be safe, take the time off on ${there} yourself.` : `this should not have gone out at ${clockOf(l.goes!, e.space.tz)}, but the hub could not take the time off on ${there} (${why}). It may be public now, so look there.`), say = () => e.within((c) => tell(c, l, words()));
+  /** Goes into the job once people were told, so that the site shows it for as long as it is true (`today` in ../core/posts.ts). */ const knows = (at: number) => (at ? { told: at, goes: l.goes, link: l.where, ...(l.fine ? { fine: true } : {}) } : {});
+  const words = () => (l.fine ? `it was changed after its time, ${clockOf(l.goes!, e.space.tz)}, and the hub can't tell whether it was out by then (${why}). It may be public now, so look there.` : e.now < l.goes! ? `this should not go out any more, but ${there} still has it set for ${clockOf(l.goes!, e.space.tz)} and the hub can't change that (${why}). The hub keeps trying. To be safe, take the time off on ${there} yourself.` : `this should not have gone out at ${clockOf(l.goes!, e.space.tz)}, but the hub could not take the time off on ${there} (${why}). It may be public now, so look there.`), say = () => e.within((c) => tell(c, l, words()));
   if (login) try {
     // It looks again soon, because the platform doesn't show it. With its time that close, people hear it now.
     const more = await work(login, !!told); if (!more || told || quiet || l.fine || l.goes == null || l.goes - e.now >= SOON) return more; why = `${there} doesn't show it`; say(); return { ...more, data: { ...more.data, ...knows(e.now) } };
   } catch (x) {
-    if (x instanceof Lost) { lost = true; e.do("account.lost", { id: l.a.id, why: x.message }); why = "the sign-in has run out"; } else { why = `${there} doesn't answer`; if (!(x instanceof Plain)) console.warn("taking back", l.a.platform, x instanceof Error ? `${x.name}: ${x.message}` : String(x)); }
+    if (x instanceof Lost) { lost = true; e.do("account.lost", { id: l.a.id, why: x.message }); why = "the sign-in has run out"; } else { why = `${there} doesn't answer`; if (!(x instanceof Plain)) console.warn("taking back", l.a.platform, forLog(x)); }
   }
   const now = e.now, from = Number(j.data?.from ?? now), go = (again: number, said = told): After => ({ again, data: { ...j.data, from, n: n + 1, ...knows(said) } });
   // Nobody can count on it any more. So it is written down as well, and the hub asks before this video goes there again (maybeThere in ../core/views.ts).

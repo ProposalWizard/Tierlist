@@ -7,6 +7,7 @@ import { daily, fileRemove } from "./daily";
 import { fileFacts } from "./facts";
 import { hookSend } from "./hooks";
 import { swipeLook } from "./look";
+import { forLog } from "./platform";
 import { gaveUp, postHold, postMissedJob, postStep, postTidy } from "./post";
 import { pushOut, pushSend } from "./push";
 import { accountSync } from "./sync";
@@ -41,7 +42,7 @@ export const nextJobAt = (db: Db): number | null => one<{ at: number | null }>(d
 export const afterStop = (db: Db, now: number) => db.run("UPDATE jobs SET busyUntil=?, tries=tries+1 WHERE busyUntil IS NOT NULL", now + 40_000);
 /** Jobs that never stop by themselves: there is always a next time. After too many failed tries it is six hours away. */
 const FOREVER = new Set(["daily", "account.sync"]), later = (e: Engine, j: Job) => e.db.run("UPDATE jobs SET runAt=?, tries=0, busyUntil=NULL WHERE id=? AND runAt=? AND busyUntil IS NOT NULL", e.now + 6 * 3_600_000, j.id, j.runAt);
-function giveUp(e: Engine, j: Job) { e.db.run("DELETE FROM jobs WHERE id=? AND runAt=?", j.id, j.runAt); if (j.kind === "post.step") try { gaveUp(e, j.key); } catch (x) { console.error("giving up", j.key, x instanceof Error ? x.message : String(x)); } }
+function giveUp(e: Engine, j: Job) { e.db.run("DELETE FROM jobs WHERE id=? AND runAt=?", j.id, j.runAt); if (j.kind === "post.step") try { gaveUp(e, j.key); } catch (x) { console.error("giving up", j.key, forLog(x)); } }
 async function runJob(e: Engine, j: Job) {
   const h = HANDLERS[j.kind], mine = "id=? AND runAt=? AND busyUntil IS NOT NULL"; if (!h) { e.db.run("DELETE FROM jobs WHERE id=?", j.id); return; }
   // It stopped the whole object several times running: not again now.
@@ -51,7 +52,7 @@ async function runJob(e: Engine, j: Job) {
     // If someone asked for the same job again while it ran, their new time wins.
     if (a) e.db.run(`UPDATE jobs SET runAt=?, tries=0${a.data !== undefined ? ", data=?" : ""} WHERE ${mine}`, Math.round(a.again), ...(a.data !== undefined ? [a.data ? JSON.stringify(a.data) : null] : []), j.id, j.runAt); else e.db.run(`DELETE FROM jobs WHERE ${mine}`, j.id, j.runAt);
   } catch (x) {
-    console.warn("job", j.kind, j.key, "try", j.tries + 1, x instanceof Error ? `${x.name}: ${x.message}` : String(x));
+    console.warn("job", j.kind, j.key, "try", j.tries + 1, forLog(x));
     if (j.tries + 1 >= TRIES) (FOREVER.has(j.kind) ? later : giveUp)(e, j);
     else e.db.run(`UPDATE jobs SET runAt=?, tries=tries+1 WHERE ${mine}`, e.now + BACK[Math.min(j.tries, BACK.length - 1)]!, j.id, j.runAt);
   } finally { e.db.run("UPDATE jobs SET busyUntil=NULL WHERE id=?", j.id); }

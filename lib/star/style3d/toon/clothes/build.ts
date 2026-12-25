@@ -35,7 +35,7 @@ export interface GarmentSpec {
   lip: number;                    // thickness shown at an open edge
   /** a collar piece built on the neck edge loop: crew (a ribbed band), shirt / polo (a stand that folds down, points at
    *  the front), lapel (a coat: a stand at the back, lapels lying open down the V) */
-  collar?: { kind?: CollarKind; h: number; out: number; fold?: number; color?: string };
+  collar?: { kind?: CollarKind; h: number; out: number; fold?: number; color?: string; /** a shirt under a coat: its fold lies flat at the back, inside the coat's own neck */ tuck?: boolean };
   /** legs as a smooth tube: fills the hollow under any bump the body has (the old shorts modelled into its thighs) */
   tube?: boolean;
   /** a tie down the front of this garment (drawn in the material's second trim colour) */
@@ -109,8 +109,10 @@ export interface Built { cloth: THREE.BufferGeometry; ink: THREE.BufferGeometry;
 
 /**
  * Cut, shell and bind. `garments` are drawn outermost last; the body keeps only what no garment covers.
+ * `seamsCut`: no skin is kept under a panel seam (`cut`) either, where two pieces meet and cover it between them
+ * (a 3 cm strip of it came through a shirt with other-coloured sleeves when an arm went right up).
  */
-export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garments: GarmentSpec[]): Built {
+export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garments: GarmentSpec[], seamsCut = false): Built {
   const g = body.geometry;
   const P = g.getAttribute("position"), N = g.getAttribute("normal"), UV = g.getAttribute("uv");
   const SI = g.getAttribute("skinIndex"), SW = g.getAttribute("skinWeight");
@@ -192,7 +194,7 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
   const bodyVal = new Float32Array(nV).fill(-1);
   for (let i = 0; i < nV; i++) {
     let covered = Infinity;
-    for (const gm of garments) covered = Math.min(covered, maxF(fieldOf(gm, i)));
+    for (const gm of garments) { const f = fieldOf(gm, i); covered = Math.min(covered, maxF(seamsCut ? { ...f, cut: undefined } : f)); }
     // keep where covered > -MARGIN  →  field = -(covered + MARGIN) <= 0
     bodyVal[i] = -(covered + MARGIN);
   }
@@ -227,6 +229,9 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
   for (const gm of garments) {
     const val = new Float32Array(nV), fN = new Float32Array(nV), fS = new Float32Array(nV), fH = new Float32Array(nV), fL = new Float32Array(nV);
     for (let i = 0; i < nV; i++) { const f = fieldOf(gm, i); val[i] = maxF(f); fN[i] = f.neck; fS[i] = f.sleeve; fH[i] = f.hem; fL[i] = f.leg; }
+    // a shirt under a coat stops 4 cm inside it (it came through the coat's shoulders as white specks when an arm moved)
+    const over = gm.name === "shirt" ? garments.slice(garments.indexOf(gm) + 1).find((q) => q.name === "coat") : undefined;
+    if (over) for (let i = 0; i < nV; i++) val[i] = Math.max(val[i], -(maxF(fieldOf(over, i)) + 0.04));
     const o = clip(val,
       (out, i) => out.band.push(fN[i], fS[i], fH[i], fL[i]),
       (out, a, b, t) => out.band.push(fN[a] + (fN[b] - fN[a]) * t, fS[a] + (fS[b] - fS[a]) * t, fH[a] + (fH[b] - fH[a]) * t, fL[a] + (fL[b] - fL[a]) * t));
@@ -273,7 +278,8 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
   // the ink line skips the collar pieces, the tie and the hem lips: thin strips drew black flecks along every edge
   const ink = cloth.clone();
   { const B = cloth.getAttribute("aBand"), Lp = cloth.getAttribute("aLip"), I = cloth.index!.array, keep: number[] = [];
-    const thin = (v: number) => B.getX(v) > 0.45 || B.getW(v) > 0.25 || Lp.getX(v) > 0.75;
+    const GI = cloth.getAttribute("aGarment"), under = garments.some((q) => q.name === "coat") ? garments.findIndex((q) => q.name === "shirt") : -1;     // (nor the shirt under a coat: black slits down its front)
+    const thin = (v: number) => (GI && GI.getX(v) === under) || B.getX(v) > 0.45 || B.getW(v) > 0.25 || Lp.getX(v) > 0.75;
     for (let t = 0; t < I.length; t += 3) if (!thin(I[t]) && !thin(I[t + 1]) && !thin(I[t + 2])) keep.push(I[t], I[t + 1], I[t + 2]);
     ink.setIndex(keep); }
   stats.clothTris = cloth.index!.count / 3;
@@ -506,7 +512,7 @@ class Out {
     for (let i = 0; i < this.n; i++) { const a = acc.get(this.wid[i])!; const l = Math.hypot(a[0], a[1], a[2]) || 1; this.nor[i * 3] = a[0] / l; this.nor[i * 3 + 1] = a[1] / l; this.nor[i * 3 + 2] = a[2] / l; }
   }
   /** Push off the skin; a thickness lip down to the skin at every open edge; a collar piece on the neck edge loop. */
-  shell(off: number, lip: number, collar?: { kind?: CollarKind; h: number; out: number; fold?: number; neck: V3 }, innerLegs?: { k: number; belowY: number }) {
+  shell(off: number, lip: number, collar?: { kind?: CollarKind; h: number; out: number; fold?: number; tuck?: boolean; neck: V3 }, innerLegs?: { k: number; belowY: number }) {
     const n0 = this.n;
     this.n0 = n0;
     // (a leg's inner side, facing the other leg, closer to the skin: GarmentSpec.innerLegs)
@@ -527,6 +533,12 @@ class Out {
     }
     const ring: [number, number][] = [];
     count.forEach((c, k) => { if (c === 1) ring.push(dir.get(k)!); });
+    // an open edge (a lapel's V, a cuff, a hem) runs in one even line, not along the zigzag of the body's triangles
+    { const ad = new Map<string, Set<string>>(), at = new Map<string, number[]>();
+      for (const [a, b] of ring) { const ka = this.wid[a], kb = this.wid[b]; for (const [u, v, i] of [[ka, kb, a], [kb, ka, b]] as const) { if (!ad.has(u)) { ad.set(u, new Set()); at.set(u, [this.pos[i * 3], this.pos[i * 3 + 1], this.pos[i * 3 + 2]]); } ad.get(u)!.add(v); } }
+      const was = new Map(Array.from(at, ([k, v]) => [k, v.slice()]));
+      for (let it = 0; it < 10; it++) { const nx = new Map<string, number[]>(); at.forEach((p0, k) => { const nb = Array.from(ad.get(k)!); if (nb.length !== 2) { nx.set(k, p0); return; } const A = at.get(nb[0])!, B = at.get(nb[1])!; nx.set(k, p0.map((v, q) => v * 0.5 + (A[q] + B[q]) * 0.25)); }); nx.forEach((v, k) => at.set(k, v)); }
+      for (let i = 0; i < n0; i++) { const q = at.get(this.wid[i]); if (!q) continue; const w = was.get(this.wid[i])!; if (Math.hypot(q[0] - w[0], q[1] - w[1], q[2] - w[2]) < 0.02) for (let k = 0; k < 3; k++) this.pos[i * 3 + k] += q[k] - w[k]; } }
     const inner = new Map<number, number>();
     for (const [a, b] of ring) {
       for (const v of [a, b]) if (!inner.has(v)) {
@@ -537,12 +549,12 @@ class Out {
       }
       this.ind.push(a, inner.get(a)!, b, b, inner.get(a)!, inner.get(b)!);
     }
-    if (collar) this.addCollar(ring.filter(([a, b]) => Math.abs(this.band[a * 4]) < 0.004 && Math.abs(this.band[b * 4]) < 0.004), collar);
+    if (collar) this.addCollar(ring.filter(([a, b]) => Math.abs(this.band[a * 4]) < 0.004 && Math.abs(this.band[b * 4]) < 0.004), collar, inner);
   }
   n0 = 0;
   /** The collar as its own piece: the neck edge walked into one ordered loop, resampled evenly and smoothed (so its
    *  width and height are even whatever the triangles did), then a profile swept along it. Skinned like the nearest edge point. */
-  addCollar(edges: [number, number][], c: { kind?: CollarKind; h: number; out: number; fold?: number; neck: V3 }) {
+  addCollar(edges: [number, number][], c: { kind?: CollarKind; h: number; out: number; fold?: number; tuck?: boolean; neck: V3 }, inner?: Map<number, number>) {
     if (edges.length < 4) return;
     const adj = new Map<string, Set<string>>(), rep = new Map<string, number>();
     for (const [a, b] of edges) {
@@ -564,7 +576,9 @@ class Out {
     if (closed) { P.push(P[0]); chain.push(chain[0]); }
     const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1], P[i][2] - P[i - 1][2]));
     const N = Math.max(12, Math.round(L[L.length - 1] / 0.006));
-    let S: { p: number[]; src: number }[] = [];
+    let S: { p: number[]; src: number; k?: number }[] = [];
+    let ringSkin: [number, number][][] | null = null;
+    const skinAs = (i: number, k: number) => { ringSkin?.[k]?.forEach(([b, w], q) => { this.si[i * 4 + q] = b; this.sw[i * 4 + q] = w; }); };
     for (let k = 0; k <= N; k++) {
       const t = (L[L.length - 1] * k) / N; let i = 1; while (i < L.length - 1 && L[i] < t) i++;
       const u = (t - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1]);
@@ -579,9 +593,9 @@ class Out {
     // ROUND THE NECK BY ANGLE (round 3): on a lumpy head file the neck edge is several pieces (the walk above stops at
     // the first fork), so the collar came out in strips with the neck showing between them. A collar that goes all
     // the way round is laid by angle instead: every edge point binned by its angle round the neck, each bin's mean,
-    // empty bins filled from their neighbours, smoothed round the ring. Shirt and polo collars only: the kit's crew
-    // collar (approved as it is), the hood and the lapel (open at the V) keep the walk.
-    if (kind === "shirt" || kind === "polo") {
+    // empty bins filled from their neighbours, smoothed round the ring. Shirt, polo and (25 Dec 2026: its edge was
+    // torn on every head) the kit's crew collar; the hood and the lapel (open at the V) keep the walk.
+    if (kind === "shirt" || kind === "polo" || kind === "crew") {
       const NB = 96, bins: { p: number[]; n: number; src: number; d: number }[] = Array.from({ length: NB }, () => ({ p: [0, 0, 0], n: 0, src: -1, d: 1e9 }));
       const all = new Set<number>(); for (const [a, b] of edges) { all.add(a); all.add(b); }
       for (const i of Array.from(all)) {
@@ -599,11 +613,47 @@ class Out {
           const A2 = P2[(a + NB) % NB]!, B2 = P2[b % NB]!, t = (k - a) / (b - a);
           P2[k] = A2.map((v, q) => v + (B2[q] - v) * t); src[k] = src[(a + NB) % NB] >= 0 ? src[(a + NB) % NB] : src[b % NB];
         }
-        for (let it = 0; it < 6; it++) P2 = P2.map((p0, k) => p0!.map((v, q) => v * 0.5 + (P2[(k + NB - 1) % NB]![q] + P2[(k + 1) % NB]![q]) * 0.25));
+        // THE LINE IS DRAWN, NOT FOLLOWED (25 Dec 2026, Harry: the collars are "disgraceful"): smoothing the edge's own
+        // points kept its bumps. Its distance from the neck and its height are each written as one smooth curve round the
+        // neck (the first few waves of it), taken at the outer side of the points so it never cuts into what it goes round.
+        const rad = P2.map((p0) => Math.hypot(p0![0] - C[0], p0![2] - C[2])), hi = rad.map((_, k) => { let m = 0; for (let q = -3; q <= 3; q++) m = Math.max(m, rad[(k + q + NB) % NB]); return m; });
+        const wave = (v: number[], H: number) => { const co: number[][] = []; for (let h = 0; h <= H; h++) { let a = 0, b = 0; v.forEach((x, k) => { const t = ((k + 0.5) / NB) * 2 * Math.PI; a += x * Math.cos(h * t); b += x * Math.sin(h * t); }); co.push([(a * (h ? 2 : 1)) / NB, (b * 2) / NB]); } return v.map((_, k) => { const t = ((k + 0.5) / NB) * 2 * Math.PI; return co.reduce((m, [a, b], h) => m + a * Math.cos(h * t) + (h ? b * Math.sin(h * t) : 0), 0); }); };
+        const R2 = wave(hi, 4), Y2 = wave(P2.map((p0) => p0![1]), 4);
+        P2 = P2.map((_, k) => { const t = ((k + 0.5) / NB) * 2 * Math.PI - Math.PI; return [C[0] + Math.sin(t) * R2[k], Y2[k], C[2] + Math.cos(t) * R2[k]]; });
+        // and it moves as one piece: each point's bones shared with its neighbours' (taken one by one from a lumpy edge
+        // they differed from point to point, and a clean ring tore again as soon as an arm or the head moved)
+        const own = src.map((i) => { const m = new Map<number, number>(); for (let q = 0; q < 4; q++) { const w = this.sw[i * 4 + q]; if (w) m.set(this.si[i * 4 + q], (m.get(this.si[i * 4 + q]) ?? 0) + w); } return m; });
+        ringSkin = own.map((_, k) => {
+          const m = new Map<number, number>(); let W = 0;
+          for (let q = -14; q <= 14; q++) { const g = 1 - Math.abs(q) / 15; W += g; own[(k + q + NB) % NB].forEach((w, b) => m.set(b, (m.get(b) ?? 0) + w * g)); }
+          const top = Array.from(m).sort((a, b) => b[1] - a[1]).slice(0, 4), t = top.reduce((a, [, w]) => a + w, 0) || W;
+          return Array.from({ length: 4 }, (_, q) => [top[q]?.[0] ?? 0, (top[q]?.[1] ?? 0) / t] as [number, number]);
+        });
         // start at the back (angle ±π) and go round, closed
-        S = P2.map((p0, k) => ({ p: p0!, src: src[k] }));
-        S.push({ p: S[0].p.slice(), src: S[0].src });
+        S = P2.map((p0, k) => ({ p: p0!, src: src[k], k }));
+        S.push({ p: S[0].p.slice(), src: S[0].src, k: 0 });
         closed = true;
+        // the garment's own cut edge follows the collar's even line too (it zigzagged across the body's triangles and
+        // showed above and below the collar as torn cloth), and so does the lip under it
+        const on = new Map<string, number[]>(), at = new Map<string, number>();
+        for (const i of Array.from(all)) {
+          const w = this.wid[i]; if (on.has(w)) continue;
+          const x = this.pos[i * 3], y = this.pos[i * 3 + 1], z = this.pos[i * 3 + 2];
+          const f = ((Math.atan2(x - C[0], z - C[2]) + Math.PI) / (2 * Math.PI)) * NB - 0.5, k0 = (Math.floor(f) + NB) % NB, t = f - Math.floor(f);
+          const to = [0, 1, 2].map((q) => P2[k0]![q] + (P2[(k0 + 1) % NB]![q] - P2[k0]![q]) * t), d = [to[0] - x, to[1] - y, to[2] - z];
+          const far = Math.hypot(d[0], d[1], d[2]);
+          // (cloth pulled up from a deep neckline goes BEHIND the collar: level with it, it came through as red slits)
+          if (far > 0.018) { const c = Math.min(1, (far - 0.018) / 0.02) * 0.009, rx = to[0] - C[0], rz = to[2] - C[2], rl = Math.hypot(rx, rz) || 1; d[0] -= (rx / rl) * c; d[2] -= (rz / rl) * c; d[1] -= c * 0.5; }
+          if (far < 0.12) { on.set(w, d); at.set(w, (Math.round(f) + NB) % NB); }
+        }
+        const move = (i: number, d: number[]) => { for (let q = 0; q < 3; q++) this.pos[i * 3 + q] += d[q]; };
+        for (let i = 0; i < this.n0; i++) { const d = on.get(this.wid[i]); if (!d) continue; const k = at.get(this.wid[i])!; move(i, d); skinAs(i, k); const lip = inner?.get(i); if (lip !== undefined) { move(lip, d); skinAs(lip, k); } }
+        // nothing of the garment stands above its own collar (a deep-necked file's folds came through it as slits)
+        for (let i = 0; i < this.wid.length; i++) {
+          if (on.has(this.wid[i])) continue;
+          const x = this.pos[i * 3] - C[0], z = this.pos[i * 3 + 2] - C[2], rr = Math.hypot(x, z), k = Math.min(NB - 1, Math.floor(((Math.atan2(x, z) + Math.PI) / (2 * Math.PI)) * NB));
+          if (rr < R2[k] + 0.03 && this.pos[i * 3 + 1] > Y2[k] - 0.003) { const f = Math.max(0, Math.min(1, (R2[k] + 0.03 - rr) / 0.015)); this.pos[i * 3 + 1] += (Y2[k] - 0.003 - this.pos[i * 3 + 1]) * f; }
+        }
       }
     }
     const rows: number[][] = [];
@@ -626,23 +676,35 @@ class Out {
         pts.push([x + side * wl + n[0] * 0.007, y + 0.012 + n[1] * 0.007, z + n[2] * 0.007 - wl * 0.25]);
       } else {
         const lean = kind === "crew" ? c.out : c.out * 0.5;
-        const top = [x + ix * lean, y + c.h, z + iz * lean];
-        pts.push(top);
+        // it has a thickness: up the outside, over a rounded top, a little way down inside
+        const th = kind === "crew" ? 0.0045 : kind === "lapel" ? 0.003 : 0.0035, sx = Math.sign(x - C[0]) || 1;
+        const at_ = (t: number, o: number): number[] => {
+          // (a shirt's collar opens in a small V at the throat)
+          const v = kind === "shirt" || kind === "polo" ? 0.014 * t * Math.pow(Math.max(0, 1 - Math.abs(x - C[0]) / 0.04), 1.5) * (front > 0.6 ? 1 : 0) : 0;
+          return [x + ix * (lean * t - o) + sx * v, y + c.h * t, z + iz * (lean * t - o)];
+        };
+        if (kind === "lapel") pts.push(at_(1, 0));
+        else {
+          pts[0] = [x - ix * th * 0.4, y - 0.004, z - iz * th * 0.4];
+          pts.push(at_(0.5, th), at_(0.88, th), at_(1, th * 0.5), at_(0.9, -0.001), at_(0.15, -0.0015));
+        }
         if ((kind === "shirt" || kind === "polo" || kind === "lapel") && c.fold !== 0) {
           const w = (c.fold ?? 0.012) * (kind === "lapel" ? 0.6 : 1) + (kind === "shirt" ? 0.018 * front * front : 0.006 * front);
+          const tk = c.tuck ? front : 1;
           const drop = kind === "shirt" ? 0.02 * front * front : 0.005 * front;
           // the fold rests on the garment just outside the edge (lifted off it along the edge's own normal): hung a
           // collar's height down it went into the shirt's sloping front and the shoulders and came out as a ruff
           const lift = 0.006;
-          pts.push([x - ix * w * 0.6 + n[0] * lift, y - 0.004 - drop * 0.3 + Math.max(0, n[1]) * lift, z - iz * w * 0.6 + n[2] * lift + 0.003 * front]);
+          if (kind !== "lapel") { pts.length = 0; pts.push(at_(0.15, -0.0015), at_(0.9, -0.001), at_(1, th * 0.5), at_(0.92, th * 1.3)); }
+          pts.push([x - ix * w * 0.6 * tk + n[0] * lift * tk, y - 0.004 + (1 - tk) * 0.006 - drop * 0.3 + Math.max(0, n[1]) * lift * tk, z - iz * w * 0.6 * tk + n[2] * lift * tk + 0.003 * front]);
         }
       }
       const row: number[] = [];
-      for (const q of pts) { const d = this.dup(s.src); this.pos[d * 3] = q[0]; this.pos[d * 3 + 1] = q[1]; this.pos[d * 3 + 2] = q[2]; this.band[d * 4] = 0.5; this.lip[d] = 0; row.push(d); }
+      for (const q of pts) { const d = this.dup(s.src); this.pos[d * 3] = q[0]; this.pos[d * 3 + 1] = q[1]; this.pos[d * 3 + 2] = q[2]; this.band[d * 4] = 0.5; this.lip[d] = 0; if (s.k !== undefined) skinAs(d, s.k); row.push(d); }
       row.push(front);
       rows.push(row);
     }
-    const gap = kind === "shirt" ? 0.012 : kind === "polo" ? 0.006 : 0;
+    const gap = kind === "shirt" || kind === "polo" ? 0.0075 : 0;
     const i0 = this.ind.length;
     for (let k = 0; k + 1 < rows.length; k++) {
       const A = rows[k], B = rows[k + 1];
@@ -661,15 +723,17 @@ class Out {
       const n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx], l = Math.hypot(n[0], n[1], n[2]) || 1;
       for (const v of [a, b, c2]) { const q = acc.get(v) ?? [0, 0, 0]; q[0] += n[0] / l; q[1] += n[1] / l; q[2] += n[2] / l; acc.set(v, q); }
     }
+    // (a closed collar has an outside and an inside: all its faces wind one way, so one sign, from its outside, does for all)
+    let face = 0; if (rows.length) { for (const rw of rows) { const v = rw[kind === "crew" || c.fold === 0 ? 1 : Math.max(0, rw.length - 2)], q = acc.get(v); if (q) face += q[0] * (this.pos[v * 3] - C[0]) + q[2] * (this.pos[v * 3 + 2] - C[2]); } } face = face < 0 ? -1 : 1;
     acc.forEach((q, v) => {
       const ox = this.pos[v * 3] - C[0], oz = this.pos[v * 3 + 2] - C[2];
-      const sg = q[0] * ox + q[2] * oz < 0 ? -1 : 1, l = Math.hypot(q[0], q[1], q[2]) || 1;
+      const sg = closed && kind !== "hood" && kind !== "lapel" ? face : q[0] * ox + q[2] * oz < 0 ? -1 : 1, l = Math.hypot(q[0], q[1], q[2]) || 1;
       this.nor[v * 3] = (sg * q[0]) / l; this.nor[v * 3 + 1] = (sg * q[1]) / l; this.nor[v * 3 + 2] = (sg * q[2]) / l;
     });
   }
   /** A tie down the centre front, laid on this garment's outer surface (skinned like the surface under it). */
   addTie(t: { top: number; bottom: number; w: number }) {
-    const rows: number[][] = [];
+    const rows: number[][] = [], zs: number[] = [];
     const steps = Math.max(6, Math.round((t.top - t.bottom) / 0.012));
     for (let k = 0; k <= steps; k++) {
       const y = t.top - ((t.top - t.bottom) * k) / steps;
@@ -678,10 +742,14 @@ class Out {
       if (best < 0) continue;
       const f = k / steps;
       const w = k === 0 ? t.w * 0.9 : k === 1 ? t.w * 0.55 : f > 0.96 ? 0.001 : t.w * (0.6 + 0.6 * f);
-      const z = bz + 0.006, row: number[] = [];
+      const z = bz + 0.006, row: number[] = []; zs.push(z);
       for (const sx of [-1, 1]) { const d = this.dup(best); this.pos[d * 3] = sx * w; this.pos[d * 3 + 1] = y; this.pos[d * 3 + 2] = z; this.nor[d * 3] = 0; this.nor[d * 3 + 1] = 0; this.nor[d * 3 + 2] = 1; this.band[d * 4] = -1; this.band[d * 4 + 3] = 0.5; this.lip[d] = 0; row.push(d); }
       rows.push(row);
     }
+    // (it hangs in one line: laid on the nearest point of a lumpy shirt it zigzagged seen from the side)
+    let Z = zs; for (let it = 0; it < 12; it++) Z = Z.map((v, k) => (k && k + 1 < Z.length ? v * 0.5 + (Z[k - 1] + Z[k + 1]) * 0.25 : v));
+    const up = Math.max(0, ...zs.map((v, k) => v - Z[k])) * 0.6;
+    rows.forEach((rw, k) => rw.forEach((d) => { this.pos[d * 3 + 2] = Z[k] + up; }));
     for (let k = 0; k + 1 < rows.length; k++) this.ind.push(rows[k][0], rows[k + 1][0], rows[k][1], rows[k][1], rows[k + 1][0], rows[k + 1][1]);
   }
   geometry(T: Three, plain: boolean) {

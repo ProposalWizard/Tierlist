@@ -1,8 +1,8 @@
 {
  "id": "arc-the-young-lad",
- "title": "He wants your number",
+ "title": "He comes down sideways",
  "owner": "kid",
- "summary": "You're the old pro now. A seventeen-year-old in your position asks if he can watch how you do things. A season on, he's taking your place.",
+ "summary": "There's a young lad who wants to know how you do things. He's copying all of it. He's copying the way you come down the stairs, and that's only because your knee doesn't bend till ten.",
  "size": "small",
  "about": {
   "who": [
@@ -29,11 +29,11 @@
    "beat": "ylb-2",
    "needs": [
     "kid.known>=2",
-    "kid.bond>=42"
+    "kid.bond>=36"
    ],
    "waitSeasons": 2,
    "else": {
-    "text": "{kid.short} took your place in the end, and he never came to you about it.",
+    "text": "{kid.short}'s got a peg at the other end now. He never did ask you anything else.",
     "npc": [
      {
       "slot": "kid",
@@ -71,13 +71,13 @@
  "ends": [
   {
    "id": "passed-it-on",
-   "title": "Passed it on",
-   "text": "You were the old pro, and you showed the kid who took your place how you did it."
+   "title": "It's a technique",
+   "text": "There's a whole team of them comes down the stairs like that now. The under-nines won the cup. They went up for it sideways."
   },
   {
    "id": "kept-it",
-   "title": "Kept it",
-   "text": "You kept what you knew to yourself. He took your place anyway."
+   "title": "Sideways",
+   "text": "He still comes down the stairs like you. If people ask him, he says it's his hip."
   }
  ],
  "promises": {},
@@ -107,7 +107,7 @@
      ]
     },
     "setup": [
-     "{kid.name} is seventeen and plays your position. He's been at the club two months. He waits until the dressing room has emptied."
+     "Everybody's gone but you and {kid.name}. He's {kid.age}. He's had the same sock in his hand for ten minutes."
     ],
     "talk": {
      "start": "y1",
@@ -115,32 +115,32 @@
       "y1": {
        "who": "kid",
        "say": [
-        "\"Can I watch how you do stuff? Like what you eat, what you do after. I'm not after your shirt. Well, I am. But not yet.\""
+        "\"Can I watch you? Not, like, watch you. Just, what you eat and that. And what you do after. I'm not after your shirt.\" He's gone red. \"Well, I am. Not YET.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Get in early tomorrow. Seven.\"",
+         "label": "\"I get in at seven.\"",
          "tone": "kind",
          "end": "yes",
          "told": "seven-tomorrow"
         },
         {
          "id": "honest",
-         "label": "\"You're after my shirt.\"",
+         "label": "\"So you're after my shirt.\"",
          "tone": "honest",
          "goto": "y2"
         },
         {
          "id": "no",
-         "label": "\"Watch the gaffer, not me.\"",
+         "label": "\"Watch the gaffer. He likes it.\"",
          "tone": "cold",
          "end": "no",
          "told": "watch-gaffer"
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Put your shoes on.",
          "silent": true,
          "goto": "y2"
         }
@@ -149,19 +149,47 @@
       "y2": {
        "who": "kid",
        "say": [
-        "\"Everyone's after your shirt. I'm just the one asking.\""
+        "\"Everybody's after your shirt. I'm just… I'm the one who said.\" He's still got the sock. \"Why d'you do the left one first?\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Seven tomorrow. Don't be late.\"",
+         "label": "\"Seven. Bring some toast.\"",
+         "tone": "kind",
+         "end": "yes",
+         "told": "seven-tomorrow"
+        },
+        {
+         "id": "reach",
+         "label": "\"I can't reach the right one.\"",
+         "tone": "honest",
+         "goto": "y3"
+        },
+        {
+         "id": "no",
+         "label": "\"You've got to earn it.\"",
+         "tone": "cold",
+         "end": "no",
+         "told": "earn-it"
+        }
+       ]
+      },
+      "y3": {
+       "who": "kid",
+       "say": [
+        "He's getting his phone out. He's putting it in his phone. \"Oh, right. Right. Is that a technique?\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"I get in at seven.\"",
          "tone": "kind",
          "end": "yes",
          "told": "seven-tomorrow"
         },
         {
          "id": "no",
-         "label": "\"Then earn it.\"",
+         "label": "\"You've got to earn it, lad.\"",
          "tone": "cold",
          "end": "no",
          "told": "earn-it"
@@ -172,7 +200,7 @@
      "ends": {
       "yes": [
        {
-        "text": "He's there at quarter to seven. He copies your breakfast for a month and hates it.",
+        "text": "He's there at quarter to. He has your breakfast. He has it for a month, and he can't stand it. He's started coming down the stairs sideways.",
         "npc": [
          {
           "slot": "kid",
@@ -191,12 +219,15 @@
          "set": {
           "path": "yes"
          }
+        },
+        "effects": {
+         "energy": -3
         }
        }
       ],
       "no": [
        {
-        "text": "He nods and goes. He's in early the next day anyway, on his own.",
+        "text": "He says thanks. He comes back for the other sock. The next morning there's somebody stood behind the ice machine, with his phone out.",
         "npc": [
          {
           "slot": "kid",
@@ -226,11 +257,11 @@
      }
     ]
    },
-   "hint": "A young lad wants to learn"
+   "hint": "There's a young lad who won't go home"
   },
   {
    "id": "ylb-1d-deep",
-   "title": "His mum",
+   "title": "Is he hurt?",
    "stage": "3d",
    "after": {
     "beat": "ylb-1",
@@ -241,9 +272,9 @@
    },
    "event": {
     "id": "arc-ylb-1d-deep",
-    "title": "His mum",
+    "title": "Is he hurt?",
     "category": "squad",
-    "place": "club:academy",
+    "place": "compound:car-park",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -255,7 +286,7 @@
      ]
     },
     "setup": [
-     "After a youth game, a woman in a club coat stops you. {kid.short}'s mum. \"He talks about you all the time. How you tie your boots. What you eat. He's started ironing his shorts.\""
+     "{kid.short}'s mum's getting out of her car. She's got his packed lunch. She's looking at the way he's walking."
     ],
     "talk": {
      "start": "a",
@@ -263,24 +294,24 @@
       "a": {
        "who": "kid",
        "say": [
-        "\"Is he any good? You can tell me.\""
+        "\"Don't tell her. She thinks I'm injured. I've been coming down our stairs sideways and she thinks it's my hip.\" He's waving at her. \"Don't tell her it's you. PLEASE.\""
        ],
        "replies": [
         {
          "id": "good",
-         "label": "\"He's good. He'll take my place.\"",
+         "label": "Tell her he's going to have your place.",
          "tone": "honest",
          "end": "good"
         },
         {
          "id": "time",
-         "label": "\"Give him time.\"",
+         "label": "Tell her it'll wear off.",
          "tone": "calm",
          "end": "time"
         },
         {
          "id": "shorts",
-         "label": "\"Tell him to stop ironing his shorts.\"",
+         "label": "Tell her it's you.",
          "tone": "confident",
          "end": "shorts"
         }
@@ -290,7 +321,7 @@
      "ends": {
       "good": [
        {
-        "text": "She cries a bit, in a happy way. He finds out what you said and works twice as hard.",
+        "text": "\"Is he?\" she says. \"HIM?\" She has to have a sit down in the car. She gives you his sandwiches. \"He's never even said he was any good,\" she says.",
         "npc": [
          {
           "slot": "kid",
@@ -309,24 +340,22 @@
          "set": {
           "deep": "good"
          }
-        },
-        "cutscene": "cs-physio-room"
+        }
        }
       ],
       "time": [
        {
-        "text": "She nods. She was hoping for more.",
+        "text": "\"Right,\" she says. She's not having it. She's got him booked in with a man about his hip.",
         "arc": {
          "set": {
           "deep": "time"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "shorts": [
        {
-        "text": "She laughs. He doesn't stop.",
+        "text": "\"So it's YOUR hip,\" she says. She's got you booked in with a man for the Thursday. He's very good. It's your knee.",
         "npc": [
          {
           "slot": "kid",
@@ -337,8 +366,7 @@
          "set": {
           "deep": "shorts"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -356,13 +384,12 @@
      }
     ]
    },
-   "hint": "The young lad's mum wants a word"
+   "hint": "The young lad's mum is in the car park"
   },
   {
    "id": "ylb-2",
-   "title": "The team sheet",
-   "stage": "screen",
-   "gameScreen": "team-sheet",
+   "title": "Fourteen of them",
+   "stage": "3d",
    "after": {
     "beat": "ylb-1",
     "seasons": [
@@ -373,9 +400,9 @@
    "n": 2,
    "event": {
     "id": "arc-ylb-2",
-    "title": "The team sheet",
+    "title": "Fourteen of them",
     "category": "squad",
-    "place": "compound:dressing-room",
+    "place": "compound:gate",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -387,19 +414,18 @@
      ]
     },
     "setup": [
-     "A season on. The team sheet is up. {kid.short} is in your position. You're on the bench.",
-     "{if arc.path=='yes'}He comes and finds you before anyone else.{/if}",
-     "{if arc.deep=='good'}His mum told him what you said. He's never forgotten it.{/if}"
+     "The under-nines are in today. {kid.short}'s doing a session with them. They're coming down the steps. There's fourteen of them, and they're all coming down sideways.",
+     "{if arc.path=='yes'}{kid.short}'s at the front. He's coming down sideways.{/if}{if !arc.path=='yes'}{kid.short}'s at the front. He's coming down sideways. He's got the wrong leg.{/if}"
     ],
     "choices": [
      {
       "id": "shake",
-      "label": "Shake his hand.",
+      "label": "{if arc.path=='yes'}\"Who taught you that?\"{/if}{if !arc.path=='yes'}\"It's the other leg.\"{/if}",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.path=='yes'",
-        "text": "He says thank you, out loud, in front of everyone. You come on for the last ten and set him up for his second.",
+        "text": "\"Him,\" they all say. They're all pointing at {kid.short}. He's looking at his boots. \"It's a technique,\" says the smallest one.",
         "effects": {
          "team": 2
         },
@@ -415,11 +441,11 @@
         }
        },
        {
-        "text": "He shakes it like he's not sure what it means. You come on for the last ten.",
+        "text": "He stops. They all stop. \"You're JOKING,\" he says. He's done it like that for a year. They all go back up, and they come down on the other one.",
         "npc": [
          {
           "slot": "kid",
-          "respect": 2
+          "bond": 3
          }
         ],
         "arc": {
@@ -430,12 +456,12 @@
      },
      {
       "id": "bench",
-      "label": "Sit on the bench and say nothing.",
+      "label": "Get out of the way.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.path=='yes'",
-        "text": "He looks over at you before kick-off. You give him a thumbs up and he scores.",
+        "text": "They go past you one at a time, sideways. They all say thank you. {kid.short} goes past last. He's got toast.",
         "npc": [
          {
           "slot": "kid",
@@ -447,7 +473,7 @@
         }
        },
        {
-        "text": "He doesn't look over. He scores in the second half and runs to the other corner.",
+        "text": "They go past you one at a time, sideways, on the wrong leg. {kid.short}'s got his phone out. He's still putting it all in his phone.",
         "npc": [
          {
           "slot": "kid",
@@ -471,9 +497,15 @@
       ],
       "order": "best"
      }
+    ],
+    "variants": [
+     {
+      "if": "!kid.overall>=1",
+      "setupSwap": "You've called in on your way, to watch {kid.short} do a session with the little ones. The under-nines are coming down the steps. There's fourteen of them, and they're all coming down sideways."
+     }
     ]
    },
-   "hint": "A season on, the young lad"
+   "hint": "There's something funny going on, on the stairs"
   }
  ]
 }

@@ -94,6 +94,7 @@ of memory. The three rules are in `BUILDING.md` ("Keep it cheap"). What goes wro
 
 ## Sending: worker/engine/platforms
 
+- The full list of rules, and the long tests that prove them, are in `POSTING.md`.
 - Send only what the yes covers: `g.text`, `g.files`, `g.at`, `g.options` and the video's cover. The video's title and its poster can
   change after the yes, so they never go out.
 - Look at the yes again after every wait: words can change while an upload is running.
@@ -121,3 +122,7 @@ of memory. The three rules are in `BUILDING.md` ("Keep it cheap"). What goes wro
 - `live-check.mjs` signs in as the made-up people, so it never runs on the real hub.
 - The development site doesn't send the headers of `_headers`, writes nothing into the page, and doesn't pass on the end of a live line.
   `node scripts/check-site.mjs` builds the finished site and looks at exactly that.
+- **A script that changes pages needs their `rev`.** `doc.save` without it is refused when somebody changed the page in the last minutes, and moving
+  things in counts as a change. Read with `doc.get`, send its `rev` along. It works in the morning and fails right after a move-in.
+- **`--test --keep` means: leave what is there.** It once filled a test copy that held our real content with made-up people, and that ended every
+  sign-in there. Now it never fills anything.

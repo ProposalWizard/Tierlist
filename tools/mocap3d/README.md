@@ -78,6 +78,10 @@ elbow can swap sides in one key (they used to flip a thigh 180°);
 `tests/star/animSmooth.mts` fails any keyed clip turning a bone over 60° in one
 60 fps frame.
 
+**Goal celebrations** are not in `mocap.glb`: `tools/celebrations3d` makes them (every man of the scene together,
+runs and leaps from CMU, the rest by hand), one small file each, `public/star/anims3d/celeb-<id>.glb`.
+`fetch.py --bvh` gets the captures they use.
+
 **Still the old hand-made clip**: `header_diving`, `ready_shuffle`, the drill
 loops `juggle`, `pass`, `cone_dribble`, `stretch`.
 

@@ -1,8 +1,8 @@
 {
  "id": "arc-the-group-chat",
- "title": "The screenshot",
+ "title": "What's the prawn?",
  "owner": "mate",
- "summary": "Someone screenshots the players' group chat, and a joke about the gaffer ends up in his inbox. It's your message in the picture. A season on, you find out who sent it.",
+ "summary": "Somebody's sent the gaffer a picture of the players' group chat. Your message is at the top, and it's about his tan. He wants to know what the prawn's for.",
  "size": "small",
  "about": {
   "who": [
@@ -42,25 +42,25 @@
  "ends": [
   {
    "id": "never-knew",
-   "title": "Never knew",
-   "text": "You named a team-mate to the gaffer, and you never found out if it was him."
+   "title": "You'd only tell him",
+   "text": "You never did find out who sent it. There's another group chat now, and you're not in it."
   },
   {
    "id": "it-was-him",
-   "title": "It was him",
-   "text": "You kept quiet about the screenshot. A season on, the lad who sent it owned up."
+   "title": "Next to the gaffer",
+   "text": "It was meant for his sister. She was next to the gaffer in his phone. He's got her down as Aardvark now."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "gch-1",
-   "title": "The screenshot",
+   "title": "Eleven faces",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-gch-1",
-    "title": "The screenshot",
+    "title": "Eleven faces",
     "category": "squad",
     "place": "compound:office",
     "size": "small",
@@ -74,7 +74,7 @@
      ]
     },
     "setup": [
-     "The gaffer has a printout on his desk. It's a screenshot of the players' group chat, and the message at the top is yours: a joke about his tan."
+     "The gaffer's got his glasses on, and a bit of paper. It's the players' group chat. Somebody's sent it him. It's got your name at the top."
     ],
     "talk": {
      "start": "g1",
@@ -82,26 +82,26 @@
       "g1": {
        "who": "manager",
        "say": [
-        "\"I don't care about the tan. I care that somebody in that room wanted me to see this. Who sent it?\""
+        "\"'Has anybody seen the gaffer today,'\" he's reading. \"'He's gone the colour of a.' And then there's a little picture.\" He turns it round, so you can see. \"What IS that?\""
        ],
        "replies": [
         {
-         "id": "guess",
-         "label": "\"I could guess.\"",
-         "tone": "confident",
-         "goto": "g3"
-        },
-        {
-         "id": "dunno",
-         "label": "\"I honestly don't know.\"",
+         "id": "prawn",
+         "label": "\"It's a prawn, gaffer.\"",
          "tone": "honest",
          "goto": "g2"
         },
         {
+         "id": "heart",
+         "label": "\"It's a heart.\"",
+         "tone": "lie",
+         "goto": "g2"
+        },
+        {
          "id": "sorry",
-         "label": "\"It was a joke. I'm sorry.\"",
+         "label": "\"Sorry, gaffer.\"",
          "tone": "humble",
-         "end": "sorry"
+         "goto": "g2"
         },
         {
          "id": "quiet",
@@ -114,34 +114,28 @@
       "g2": {
        "who": "manager",
        "say": [
-        "\"Then find out. And be careful what you type.\""
+        "{if said:prawn}\"A prawn,\" he says. He takes his glasses off.{/if}{if said:heart}He has another look. \"It's got LEGS.\"{/if}",
+        "{if said:sorry}\"Don't be sorry. What is it?\" He has another look. \"It's a prawn, that.\"{/if}{if said:quiet}He has another look. \"It's a prawn, that,\" he says.{/if}",
+        "\"I've got a south-facing garden, all right? It's not out of a BOTTLE.\" He's counting something. \"There's eleven faces on here, laughing. That's a full side. So come on. Who's sent me it?\""
        ],
        "replies": [
         {
-         "id": "ok",
-         "label": "\"I will.\"",
-         "tone": "calm",
+         "id": "dunno",
+         "label": "\"Dunno, gaffer. Honestly.\"",
+         "tone": "honest",
          "end": "sorry"
-        }
-       ]
-      },
-      "g3": {
-       "who": "manager",
-       "say": [
-        "\"Go on.\""
-       ],
-       "replies": [
+        },
         {
          "id": "name",
-         "label": "Say {mate.short}'s name.",
+         "label": "\"It'll be {mate.short}.\"",
          "tone": "reckless",
          "end": "named"
         },
         {
          "id": "no",
-         "label": "\"No. I'm not doing that.\"",
+         "label": "\"I'm not saying.\"",
          "tone": "brave",
-         "end": "sorry"
+         "end": "bibs"
         }
        ]
       }
@@ -149,7 +143,7 @@
      "ends": {
       "sorry": [
        {
-        "text": "He folds the printout and puts it in his drawer. The group chat goes very quiet for a week.",
+        "text": "He folds it in four, and it goes in his wallet. \"Factor FIFTY,\" he says. There's somebody new in the group chat by teatime. It's got a prawn for its picture.",
         "effects": {
          "boss": -1
         },
@@ -166,9 +160,29 @@
         }
        }
       ],
+      "bibs": [
+       {
+        "text": "\"Right,\" he says. \"You're on bibs.\" It's all week. {mate.short} comes and gives you a hand with them on the Friday. He's never done that before.",
+        "effects": {
+         "boss": -1,
+         "energy": -5
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 5
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "kept"
+         }
+        }
+       }
+      ],
       "named": [
        {
-        "text": "He writes the name down. {mate.short} is on the bench on Saturday and nobody says why.",
+        "text": "He writes it down. {mate.short}'s on bibs for a month. He never says a word to you about it. Yours is always the wet one.",
         "effects": {
          "boss": 1,
          "team": -2
@@ -209,11 +223,11 @@
      }
     ]
    },
-   "hint": "The gaffer has seen the group chat"
+   "hint": "The gaffer's got a question about the group chat"
   },
   {
    "id": "gch-2",
-   "title": "Who sent it",
+   "title": "You up?",
    "stage": "phone",
    "after": {
     "beat": "gch-1",
@@ -225,7 +239,7 @@
    "n": 2,
    "event": {
     "id": "arc-gch-2",
-    "title": "Who sent it",
+    "title": "You up?",
     "category": "squad",
     "place": "home:bed",
     "size": "small",
@@ -239,19 +253,20 @@
      ]
     },
     "setup": [
-     "A season on. {mate.short} is leaving. He texts you at midnight.",
-     "{if arc.path=='named'}\"It wasn't me, you know. I'd have told you if it was.\"{/if}",
-     "{if arc.path=='kept'}\"It was me. The screenshot. Sorry. I wanted him to know you lot laugh at him.\"{/if}"
+     "It's ten to one in the morning. It's {mate.short}. \"you up\"",
+     "{if arc.path=='kept'}\"that picture of the group chat\" \"it was me\" \"I was sending it my sister. gemma\"{/if}",
+     "{if arc.path=='kept'}\"shes next to gaffer in my phone\" \"ive not slept since\"{/if}",
+     "{if arc.path=='named'}\"that picture of the group chat\" \"it wasnt me you know\" \"I did them bibs for a MONTH\"{/if}"
     ],
     "choices": [
      {
       "id": "reply",
-      "label": "Reply.",
+      "label": "{if arc.path=='kept'}\"did she laugh\"{/if}{if arc.path=='named'}\"who was it then\"{/if}",
       "tone": "honest",
       "outcomes": [
        {
         "if": "arc.path=='named'",
-        "text": "\"Sorry, mate.\" He reads it and doesn't answer. You never find out who sent it.",
+        "text": "He's typing for ages. \"not saying,\" it says. \"youd only tell him\"",
         "npc": [
          {
           "slot": "mate",
@@ -260,11 +275,10 @@
         ],
         "arc": {
          "end": "never-knew"
-        },
-        "cutscene": "cs-sofa-text"
+        }
        },
        {
-        "text": "\"I know,\" you type, which isn't true. He sends a thumbs up and leaves the group.",
+        "text": "\"no,\" it says. \"she said whats the prawn\"",
         "npc": [
          {
           "slot": "mate",
@@ -273,19 +287,18 @@
         ],
         "arc": {
          "end": "it-was-him"
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ]
      },
      {
       "id": "leave",
-      "label": "Leave him on read.",
+      "label": "Go back to sleep.",
       "tone": "cold",
       "outcomes": [
        {
         "if": "arc.path=='named'",
-        "text": "You leave it. He leaves the group chat the next morning.",
+        "text": "Something comes in the post on the Thursday. You can smell it before you've got it open. It's a prawn.",
         "effects": {
          "team": -1
         },
@@ -297,11 +310,10 @@
         ],
         "arc": {
          "end": "never-knew"
-        },
-        "cutscene": "cs-drive-past"
+        }
        },
        {
-        "text": "You leave it. You mute the group chat for good.",
+        "text": "There's another one at two o'clock. \"also ive had your charger since last year,\" it says.",
         "npc": [
          {
           "slot": "mate",
@@ -310,8 +322,7 @@
         ],
         "arc": {
          "end": "it-was-him"
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -329,7 +340,7 @@
      }
     ]
    },
-   "hint": "A season on, the screenshot"
+   "hint": "Somebody can't sleep"
   }
  ]
 }

@@ -438,7 +438,7 @@ export default function EnginePlay({
  */
 export function EngineFeature({
   openOn, onChanceServed, onChanceResolved, skills, setPieceSkill, keeperStrength = 62,
-  penaltyRead, seed = 1, markers, onBallStep, scene, penaltyRunup, freeKickRunup, holdAt, career, fixture,
+  penaltyRead, seed = 1, markers, onBallStep, scene, penaltyRunup, freeKickRunup, holdAt, career, fixture, pressure, canExtraTouch, fitParent = false,
 }: {
   /** The picture for the next chance. Called again after every result. */
   openOn: () => Scenario;
@@ -467,14 +467,21 @@ export function EngineFeature({
    *  them keeps the neutral kit it had. */
   career?: CareerState | null;
   fixture?: Fixture | null;
+  /** The real match's own two settings, for a feature whose chance needs them (the story's matches):
+   *  a man who comes at you while you aim (0..1), and a touch to take before the shot. Absent: none, as before. */
+  pressure?: number;
+  canExtraTouch?: boolean;
+  /** Stay inside the box the page gives it (a page that keeps everything on one phone screen, relgames/Shell.tsx),
+   *  instead of stepping out to the real match's width. The drag still kicks exactly as hard as a career's. */
+  fitParent?: boolean;
 }) {
   const w = useRealMatchWidth();
   const { boxRef, served } = useRevealPitch(onChanceServed);
   const shown = useShownWidth(boxRef);
-  const bleed = useBleed(boxRef, w, false);
+  const bleed = useBleed(boxRef, w, fitParent);
   const [vpW, setVpW] = useState(0);
   useEffect(() => { setVpW(window.innerWidth); }, [w]);
-  const dragReferenceHeightPx = dragReferenceFor(shown, w, vpW);
+  const dragReferenceHeightPx = dragReferenceFor(shown, w, vpW, fitParent);
   return (
     <div ref={boxRef} style={bleed
       ? { width: bleed.width, maxWidth: "none", margin: `0 ${-bleed.side}px` }
@@ -499,6 +506,8 @@ export function EngineFeature({
         freeKickRunup={freeKickRunup}
         holdAt={holdAt}
         dragReferenceHeightPx={dragReferenceHeightPx}
+        pressure={pressure}
+        canExtraTouch={canExtraTouch}
       />
     </div>
   );

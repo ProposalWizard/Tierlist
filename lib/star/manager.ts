@@ -71,17 +71,17 @@ export interface Manager {
 
 const STYLE_BLURB: Record<ManagerStyle, string> = {
   trusting: "Picks a side and sticks with it. Slow to drop you, slow to bring you back.",
-  demanding: "Expects a lot, every week. Form is the only currency with him.",
-  rotational: "Rotates freely. Nobody is guaranteed, and nobody is frozen out.",
+  demanding: "Wants a lot, every week. Play badly and you're out.",
+  rotational: "Changes the side every week. You'll miss a few and you'll play a few.",
 };
 
 export type ReputationTier = "Elite" | "Proven" | "Rising" | "Journeyman";
 
 const REPUTATION_TIERS: { tier: ReputationTier; min: number; blurb: string }[] = [
-  { tier: "Elite", min: 80, blurb: "A genuine box-office name — the kind of appointment that makes the back pages." },
-  { tier: "Proven", min: 55, blurb: "Has done this before, somewhere that mattered." },
-  { tier: "Rising", min: 30, blurb: "Making a name for himself. This could be the job that does it." },
-  { tier: "Journeyman", min: 0, blurb: "Not a name anyone outside the game would know. Everyone starts somewhere." },
+  { tier: "Elite", min: 80, blurb: "A big name. He'll be on every back page tomorrow." },
+  { tier: "Proven", min: 55, blurb: "Done it before, at a proper club." },
+  { tier: "Rising", min: 30, blurb: "On his way up. Nobody's found him out yet." },
+  { tier: "Journeyman", min: 0, blurb: "Had a few clubs. You'd have to look him up." },
 ];
 
 export function reputationTier(reputation: number): ReputationTier {
@@ -248,8 +248,8 @@ export function sackCheck(career: CareerState, seasonScore: number, promoted = f
     return {
       sacked: true,
       reason: seasonScore <= -0.8
-        ? `${m.name} is sacked. The board had seen enough long before the end.`
-        : `${m.name} is sacked after a season below what the board wanted.`,
+        ? `${m.name} is sacked. The board made their minds up weeks ago.`
+        : `${m.name} is sacked. The board wanted a better season than that.`,
     };
   }
   return { sacked: false, reason: "" };

@@ -390,8 +390,8 @@ function maybeOffer(career: CareerState, s0: BrandsState, rng: () => number): Br
         const b = buildOffer(career, s, cat.category, cat.brands[(i + 1) % cat.brands.length], "bid", rng, 0.9 + rng() * 0.25);
         s = { ...s, seq: s.seq + 1 };
         a.rival = b.id; b.rival = a.id;
-        a.note = b.note = `Two ${cat.category.toLowerCase()} brands want you. Sign one and the other walks.`;
-        return { ...s, offers: [...s.offers, a, b], news: push(s, `Bidding war: ${a.brand} and ${b.brand} both want you.`) };
+        a.note = b.note = `Two ${cat.category.toLowerCase()} brands want you. Sign one and you lose the other.`;
+        return { ...s, offers: [...s.offers, a, b], news: push(s, `${a.brand} and ${b.brand} both want you. They've found out about each other.`) };
       }
       const o = buildOffer(career, s, cat.category, pick(cat.brands, rng), "new", rng);
       o.note = "A new offer.";
@@ -411,7 +411,7 @@ function maybeOffer(career: CareerState, s0: BrandsState, rng: () => number): Br
       o.signingOn = o.weekly * SIGNING_ON_WEEKS;
       o.replaces = d.id;
       o.note = `${o.brand} will buy you out of your ${d.brand} deal. It costs you nothing.`;
-      return { ...s, seq: s.seq + 1, offers: [...s.offers, o], news: push(s, `${o.brand} want to take you from ${d.brand}.`) };
+      return { ...s, seq: s.seq + 1, offers: [...s.offers, o], news: push(s, `${o.brand} want to pinch you off ${d.brand}.`) };
     }
   }
   return s;
@@ -442,7 +442,7 @@ function milestoneOffers(before: CareerState, after: CareerState, s0: BrandsStat
     const o: BrandOffer = {
       id: `m-${m.id}`, kind: "milestone", brand: brand[0], color: brand[1], category: cat.category,
       weekly: 0, seasons: 0, targets: [], signingOn: lump, expires: expiry(after),
-      note: `A one-off advert to mark ${m.label}. It doesn't use a deal slot.`,
+      note: `A one-off advert for ${m.label}. It doesn't use a deal slot.`,
     };
     s = { ...s, offers: [...s.offers, o], news: push(s, `${o.brand} want a one-off advert for ${m.label}.`) };
   }
@@ -472,7 +472,7 @@ function progressTargets(d: BrandDeal, before: CareerState, after: CareerState, 
       case "rating": case "promotion": break; // judged at the end of the season
     }
     const done = t.kind !== "rating" && t.kind !== "promotion" && progress >= t.target;
-    if (done) { bonus += t.bonus; hit.push(`${d.brand}: ${targetLabel(t)} — bonus ${MONEY_SIGN}${t.bonus.toLocaleString("en-GB")}`); }
+    if (done) { bonus += t.bonus; hit.push(`${d.brand}: ${targetLabel(t)}. Bonus ${MONEY_SIGN}${t.bonus.toLocaleString("en-GB")}`); }
     return { ...t, progress, run, done };
   });
   const mood = (stats.rating >= 7.5 ? 1 : stats.rating <= 5.5 ? -1 : 0) + (wonTrophy ? HAPPY.trophy : 0) + hit.length * HAPPY.hit;
@@ -516,9 +516,9 @@ export function brandsAfterSeason(before: CareerState, after: CareerState, promo
       let t = t0;
       if (!t.done && t.kind === "rating") t = { ...t, progress: avg10, done: avg10 >= t.target };
       if (!t.done && t.kind === "promotion" && promoted) t = { ...t, progress: 1, done: true };
-      if (t.done && !t0.done) { bonus += t.bonus; happiness += HAPPY.hit; say(`${d.brand}: ${targetLabel(t)} — bonus ${MONEY_SIGN}${t.bonus.toLocaleString("en-GB")}`); }
+      if (t.done && !t0.done) { bonus += t.bonus; happiness += HAPPY.hit; say(`${d.brand}: ${targetLabel(t)}. Bonus ${MONEY_SIGN}${t.bonus.toLocaleString("en-GB")}`); }
       const over = t.period === "season" || d.seasonsLeft <= 1;
-      if (!t.done && over) { happiness += HAPPY.miss; say(`${d.brand}: you missed "${targetLabel(t)}". No money lost; they are a little less happy.`); }
+      if (!t.done && over) { happiness += HAPPY.miss; say(`${d.brand}: you missed "${targetLabel(t)}". You don't lose any money. They've gone a bit quiet.`); }
       targets.push(t);
     }
     happiness = clamp(happiness, 0, 100);
@@ -531,7 +531,7 @@ export function brandsAfterSeason(before: CareerState, after: CareerState, promo
     }
     // The deal is up. What happens next is the brand's mood.
     const cat = categoryOf(d.category);
-    if (happiness < HAPPY.wheel || !cat) { say(`${d.brand} have not renewed. The deal is over.`); continue; }
+    if (happiness < HAPPY.wheel || !cat) { say(`${d.brand} haven't renewed. That's the deal over.`); continue; }
     const roll = rng();
     const mult = happiness >= HAPPY.renew ? 1.15 + rng() * 0.15 : roll < 0.4 ? 1.1 : roll < 0.75 ? 1 : 0.85;
     const weekly = roundMoney(d.weekly * mult);
@@ -540,11 +540,11 @@ export function brandsAfterSeason(before: CareerState, after: CareerState, promo
       id: `o${seq}`, kind: "renewal", brand: d.brand, color: d.color, category: d.category, weekly,
       seasons: 1 + Math.floor(rng() * 3), targets: makeTargets(after, d.category, weekly, rng), clause: d.clause,
       signingOn: weekly * SIGNING_ON_WEEKS, expires: { season: after.season, week: after.week + OFFER_WEEKS + 1 },
-      note: happiness >= HAPPY.renew ? `${d.brand} are happy and want to renew, with a raise.`
-        : mult > 1 ? `${d.brand} were on the fence. They came back with a small raise.`
-          : mult === 1 ? `${d.brand} were on the fence. Same money to stay.` : `${d.brand} were on the fence. They will renew, for less.`,
+      note: happiness >= HAPPY.renew ? `${d.brand} love you. They want to renew, for more.`
+        : mult > 1 ? `${d.brand} had a think. They've come back with a bit more.`
+          : mult === 1 ? `${d.brand} had a think. Same money.` : `${d.brand} had a think. They'll renew, for less.`,
     });
-    say(`Your ${d.brand} deal has ended. A renewal offer is on your phone.`);
+    say(`Your ${d.brand} deal's run out. There's a new offer on your phone.`);
   }
   return { brands: { ...s, deals: kept, offers, news, seq }, bonus };
 }
@@ -558,7 +558,7 @@ const withBrands = (career: CareerState, brands: BrandsState, money = career.mon
 export function signOffer(career: CareerState, offerId: string): BrandResult {
   const s = brandsOf(career);
   const o = s.offers.find(x => x.id === offerId);
-  if (!o) return { ok: false, reason: "That offer has gone." };
+  if (!o) return { ok: false, reason: "That offer's gone." };
   const rest = s.offers.filter(x => x.id !== o.id && x.id !== o.rival);
 
   if (o.kind === "milestone") {
@@ -611,7 +611,7 @@ export function settleNegotiation(career: CareerState, offerId: string, weekly: 
   if (weekly === null) {
     const s = brandsOf(career);
     const o = s.offers.find(x => x.id === offerId);
-    return withBrands(career, { ...s, offers: s.offers.filter(x => x.id !== offerId), news: o ? push(s, `${o.brand} walked away from the table.`) : s.news });
+    return withBrands(career, { ...s, offers: s.offers.filter(x => x.id !== offerId), news: o ? push(s, `${o.brand} have walked out.`) : s.news });
   }
   return patchOffer(career, offerId, o => {
     const w = roundMoney(weekly);
@@ -647,7 +647,7 @@ export function counterPoach(career: CareerState, offerId: string, roll: number)
   if (!o || !d || o.kind !== "poach") return { career, matched: false };
   const matched = roll < clamp(d.happiness / 100 + 0.1, 0.2, 0.9);
   const deals = s.deals.map(x => (x.id === d.id && matched ? { ...x, weekly: Math.max(x.weekly, o.weekly), guaranteed: Math.max(x.weekly, o.weekly) * WEEKS_PER_SEASON * x.seasonsTotal } : x));
-  const news = push(s, matched ? `${d.brand} matched ${o.brand}'s offer: ${MONEY_SIGN}${o.weekly.toLocaleString("en-GB")} a week.` : `${d.brand} would not match ${o.brand}'s offer. It is still on the table.`);
+  const news = push(s, matched ? `${d.brand} matched ${o.brand}'s offer: ${MONEY_SIGN}${o.weekly.toLocaleString("en-GB")} a week.` : `${d.brand} won't match ${o.brand}. It's still there if you want it.`);
   return { matched, career: withBrands(career, { ...s, deals, news, offers: matched ? s.offers.filter(x => x.id !== o.id) : s.offers }) };
 }
 
@@ -655,7 +655,7 @@ export function counterPoach(career: CareerState, offerId: string, roll: number)
 export function walkAway(career: CareerState, dealId: string): BrandResult {
   const s = brandsOf(career);
   const d = s.deals.find(x => x.id === dealId);
-  if (!d) return { ok: false, reason: "That deal has gone." };
+  if (!d) return { ok: false, reason: "That deal's gone." };
   if (career.money < d.guaranteed) return { ok: false, reason: `Walking away costs ${MONEY_SIGN}${d.guaranteed.toLocaleString("en-GB")}. You can't afford it.` };
   const brands = { ...s, deals: s.deals.filter(x => x.id !== dealId), news: push(s, `You bought yourself out of the ${d.brand} deal for ${MONEY_SIGN}${d.guaranteed.toLocaleString("en-GB")}.`) };
   return { ok: true, career: withBrands(career, brands, career.money - d.guaranteed), message: `You paid ${MONEY_SIGN}${d.guaranteed.toLocaleString("en-GB")} to leave ${d.brand}.` };
@@ -668,10 +668,10 @@ export function brandScandal(career: CareerState, what: string): CareerState {
   let news = s.news;
   const deals: BrandDeal[] = [];
   for (const d of s.deals) {
-    if (d.clause === "behaviour") { news = [`${d.brand} ended your deal over ${what}.`, ...news].slice(0, 12); continue; }
+    if (d.clause === "behaviour") { news = [`${d.brand} have dropped you over ${what}.`, ...news].slice(0, 12); continue; }
     deals.push({ ...d, happiness: clamp(d.happiness + HAPPY.scandal, 0, 100) });
   }
-  if (deals.length) news = [`Your sponsors are unhappy about ${what}.`, ...news].slice(0, 12);
+  if (deals.length) news = [`Your sponsors aren't happy about ${what}.`, ...news].slice(0, 12);
   return withBrands(career, { ...s, deals, news });
 }
 

@@ -20,8 +20,9 @@ import { FRAME_TOP_FOR_GOAL } from "@/lib/star/goalFrame";
 import { EngineFeature } from "../EnginePlay";
 import { buildStrike, DRILL_SCENE } from "../TrainingMinigame";
 import type { ChanceResolved } from "../CanvasMatch";
-import { GameShell, ResultPanel, type GameResult } from "./Shell";
+import { PitchShell, PitchFlash, useOnPitch, type GameResult } from "./Shell";
 import FacePic from "../FacePic";
+import { skinToneHex } from "@/lib/star/playerIdentity";
 
 const SHOTS = 5;
 
@@ -42,6 +43,7 @@ export default function WoodworkChallenge({ career, onFinish, onCancel }: { care
   }, [career.season, career.week, career.squad]);
   const best = Math.max(1, ...mates.map((m) => m.hits));
 
+  const onPitch = useOnPitch(career);
   const [shot, setShot] = useState(0);
   const [hits, setHits] = useState(0);
   const [flash, setFlash] = useState<string | null>(null);
@@ -79,37 +81,43 @@ export default function WoodworkChallenge({ career, onFinish, onCancel }: { care
   }, [hits, shot, best, current]);
 
   return (
-    <GameShell title="Woodwork challenge" who="Team" current={current} tone="#34d399" onBack={shot === 0 && !result ? onCancel : undefined}>
-      <div className="mb-2 text-[14px] font-bold">Hit the post or the bar. Five shots each. Beat the lads.</div>
-      <div className="mb-2 grid grid-cols-3 gap-1 text-center">
-        <Score name="You" score={`${hits}`} sub={`shot ${Math.min(shot + 1, SHOTS)}/${SHOTS}`} />
-        {mates.map((m) => <Score key={m.id} name={m.name} face={<FacePic id={m.id} src={m.image} club={career.player.club} className="mx-auto h-[28px] w-[28px] rounded-full" />} score={`${m.hits}`} sub="5 shots" />)}
-      </div>
-      <div className="relative">
-        {!result && <EngineFeature
-          key={shot}
-          openOn={openOn}
-          onChanceResolved={onChanceResolved}
-          onBallStep={onBallStep}
-          skills={{ power: career.skills.power, technique: career.skills.technique }}
-          keeperStrength={0}
-          seed={career.season * 131 + career.week * 17 + shot}
-          scene={{ ...DRILL_SCENE.power, keeper: false, ownFrame: true }}
-        />}
-        {flash && <div className="pointer-events-none absolute inset-x-0 top-1/3 z-30 text-center text-[24px] font-black uppercase text-white" style={{ textShadow: "0 2px 6px #000" }}>{flash}</div>}
-      </div>
-      {result && <ResultPanel result={result} who="Team" current={current} onContinue={() => onFinish(result)} />}
-    </GameShell>
+    <PitchShell title="Woodwork challenge" sub={`Shot ${Math.min(shot + 1, SHOTS)} of ${SHOTS} · Team ${Math.round(current)}`} who="Team" current={current}
+      onBack={shot === 0 && !result ? onCancel : undefined} result={result} onContinue={() => result && onFinish(result)}
+      row={
+        <>
+          <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${mates.length + 1}, minmax(0, 1fr))` }}>
+            <Score name="You" score={hits} you face={<FacePic id="you" src={career.player.portrait} club={career.player.club} skin={skinToneHex(career.player.skinTone)} className={FACE} />} />
+            {mates.map((m) => <Score key={m.id} name={m.name} score={m.hits} face={<FacePic id={m.id} src={m.image} club={career.player.club} className={FACE} />} />)}
+          </div>
+          <div className="mt-1.5 text-center text-[13px] font-bold text-white" style={{ textShadow: "0 1px 3px rgba(0,0,0,.6)" }}>Hit the post or the bar. Beat the lads.</div>
+        </>
+      }>
+      <EngineFeature
+        key={shot}
+        openOn={openOn}
+        onChanceResolved={onChanceResolved}
+        onBallStep={onBallStep}
+        skills={{ power: career.skills.power, technique: career.skills.technique }}
+        keeperStrength={0}
+        seed={career.season * 131 + career.week * 17 + shot}
+        scene={{ ...DRILL_SCENE.power, keeper: false, ownFrame: true }}
+        {...onPitch}
+        fitParent
+      />
+      {flash && <PitchFlash text={flash} />}
+    </PitchShell>
   );
 }
 
-function Score({ name, score, sub, face }: { name: string; score: string; sub: string; face?: React.ReactNode }) {
+const FACE = "h-[30px] w-[30px] shrink-0 rounded-full bg-slate-700 ring-1 ring-white/30";
+
+/** One man and how often he has hit the frame. */
+function Score({ name, score, face, you }: { name: string; score: number; face: React.ReactNode; you?: boolean }) {
   return (
-    <div className="bg-white/10 px-1 py-1.5" style={{ borderRadius: 4 }}>
-      {face ??  <div className="mx-auto grid h-[28px] w-[28px] place-items-center text-[18px]">⭐</div>}
-      <div className="truncate text-[11px] font-black uppercase">{name}</div>
-      <div className="text-[20px] font-black leading-none">{score}</div>
-      <div className="text-[10px] font-bold">{sub}</div>
+    <div className={`flex items-center gap-1.5 px-1.5 py-1 ${you ? "bg-black/50 ring-1 ring-amber-300/70" : "bg-black/35"}`} style={{ borderRadius: 4 }} data-score={you ? "you" : "mate"}>
+      {face}
+      <div className="min-w-0 flex-1 truncate text-[11px] font-black uppercase text-white">{name}</div>
+      <div className="text-[20px] font-black leading-none text-white">{score}</div>
     </div>
   );
 }

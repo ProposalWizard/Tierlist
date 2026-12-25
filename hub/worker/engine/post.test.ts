@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { afterStop, nextJobAt, tick } from "./index";
 import { Engine } from "./engine";
-import { Lost, Plain, Stopped, type Adapter, type Going, type Next, type Step } from "./platform";
+import { Lost, Plain, Stopped, forLog, type Adapter, type Going, type Next, type Step } from "./platform";
 import { PHONE } from "../core/areas";
 import { targetsOf } from "../core/posts";
 import { afterRestore, beforeRestore, pack, unpack } from "../core/copies";
@@ -121,6 +121,13 @@ describe("the yes goes away after the platform was given the time", () => {
     // It goes on without a word, for a day. That doesn't keep anybody from taking the account away.
     s.w.as(harry, "account.archive", { id: s.accounts[0]!.id, on: true }); await s.to(AT + 26 * HOUR); expect(s.told().length).toBe(2); expect(s.jobs("post.hold")).toEqual([]);
   });
+  it("changed after its time while the platform is silent: people hear that nobody can tell, not that it should not be out, and it counts as posted once that shows", async () => {
+    const later = { day: "2026-12-28", time: "20:00" }, changes: [stays: boolean, change: (s: ReturnType<typeof stage>) => unknown][] = [[false, (s) => s.w.as(helper, "post.words", { targetId: s.t().id, words: { caption: "Other words" } })], [false, (s) => s.w.as(claude, "post.move", { id: s.p.id, ...later })], [true, (s) => s.w.as(harry, "post.move", { id: s.p.id, ...later })]];
+    for (const [stays, change] of changes) for (const after of [SEC, 5 * MIN]) for (const out of [true, false]) {
+      const s = stage(); await s.to(AT - MIN); s.place.down = true; if (!out) s.place.boxes[0]!.timer = null; await s.to(AT + after); change(s); await s.to(AT + after + 20 * MIN); expect(s.told().map((x) => x.text)).toEqual([expect.stringContaining("it was changed after its time, 18:00, and the hub can't tell whether it was out by then (YouTube doesn't answer). It may be public now, so look there.")]); expect(s.w.as(helper, "today", {}).takeOff).toEqual([]);
+      s.place.down = false; await s.to(AT + after + 30 * MIN); expect(s.told().slice(1).map((x) => x.text)).toEqual(out ? [] : [expect.stringContaining("YouTube answered. The time is off, and nothing went out.")]); expect(s.t().state === "done").toBe(out); await s.to(AT + 5 * HOUR); expect(s.place.went.map((x) => x.at)).toEqual(out ? [AT] : stays ? [AT + 2 * HOUR] : []); expect(s.place.boxes.length).toBe(1);
+    }
+  });
   it("the platform is down right through its time: people hear it twice, then the hub goes on without a word, and in the end they hear how it ended", async () => {
     const move = (s: ReturnType<typeof stage>) => { s.w.as(harry, "post.move", { id: s.p.id, day: "2026-12-29", time: "18:00" }); };
     const acts: Record<string, (s: ReturnType<typeof stage>) => void> = { cancelled: (s) => { s.w.as(harry, "post.cancel", { id: s.p.id }); }, "other words": (s) => { s.w.as(helper, "post.words", { targetId: s.t().id, words: { caption: "Other" } }); }, "another time": move, "other words, and a new yes for another time": (s) => { s.w.as(helper, "post.words", { targetId: s.t().id, words: { caption: "Other" } }); move(s); s.w.as(harry, "post.approve", { id: s.p.id }); } };
@@ -221,6 +228,10 @@ describe("when it doesn't work", () => {
     });
     it("the platform's own timer ran out while it doesn't answer", async () => { const s = stage(); await s.to(AT - MIN); s.place.down = true; await s.to(AT + 59 * MIN); expect(unsure(s)).toEqual([]); await s.to(AT + 3 * HOUR); expect(unsure(s).map((x) => x.text)).toEqual([SAID]); s.place.down = false; await s.to(AT + 4 * HOUR); expect(s.t()).toMatchObject({ state: "done", doneAt: AT }); });
     it("the platform has looked, and is sure it isn't out: nobody is told anything else", async () => { const s = stage(), a = now.adapter as Adapter, was = a.advance; await s.to(AT - MIN); a.advance = async (g) => ({ wait: g.now + 10 * MIN, state: "ready", note: "Somebody gave it another time there." }); await s.to(AT + 30 * HOUR); expect(unsure(s)).toEqual([]); expect(s.t()).toMatchObject({ state: "ready", error: "Somebody gave it another time there." }); a.advance = was; await s.to(AT + 31 * HOUR); expect(s.t().state).toBe("done"); });
+  });
+  it("puts no address and no piece of a broken answer in the log", async () => {
+    let broken: unknown; try { JSON.parse("EAAB-a-login"); } catch (x) { broken = x; } expect(String(broken)).toContain("EAAB"); expect(forLog(broken)).toBe("SyntaxError"); expect(forLog("EAAB-a-login")).toBe("trouble");
+    const s = stage(); s.place.ask = () => Promise.reject(new TypeError("Can't load https://upload.test/x?upload_id=SECRET: no answer")); await s.to(AT - 2 * HOUR); const lines = vi.mocked(console.warn).mock.calls.map((x) => x.join(" ")); expect(lines).toContain("posting youtube TypeError: Can't load (address) no answer"); expect(lines.join()).not.toContain("SECRET");
   });
   it("signed out before its time: waits, and goes on as soon as it is joined again", async () => {
     const s = stage(); s.place.dead = true; await s.to(AT - 2 * HOUR); expect(s.t()).toMatchObject({ error: "Signed out." }); expect(s.w.events.filter((x) => x === "account_lost").length).toBeLessThanOrEqual(1); s.place.dead = false;

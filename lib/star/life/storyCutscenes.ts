@@ -20,7 +20,8 @@ import type { StorySceneCtx } from "../cutscene/storyScenes";
 import { arcById, beatOf } from "./arcBook";
 import { personInfo } from "./people";
 import { herCast } from "./women";
-import { STORY_SCENE_IDS } from "../cutscene/storySceneIds";
+import { STORY_SCENE_IDS, storySceneInfo } from "../cutscene/storySceneIds";
+import { PLACES } from "./places";
 
 /** A story role → who the people presets cast for it in a cut scene. */
 const ROLE_OF: Partial<Record<string, Role>> = {
@@ -55,6 +56,9 @@ export function beatCutscene(b: BeatLive): string | null {
   return known(beat?.cutscene);
 }
 
+/** The sets a hand-over can stand in (storyBeats.ts MEET). */
+const HAND_OVER_SETS = new Set(["training-ground", "garden", "dressing-room", "tunnel", "pitch", "street"]);
+
 /** The first thing someone says in quotes in a line ("…"), for a call or a text's caption. */
 const firstQuote = (t: string | undefined): string | null => {
   const m = /"([^"]{4,110})"/.exec(t ?? "");
@@ -69,6 +73,11 @@ export function sceneCtxFor(career: CareerState, b: BeatLive, id: string, text?:
   const who = personInfo(career, b.cast[speaker ?? ""] ?? "")?.short ?? "";
   const her = herCast(career, b.cast[speaker ?? ""]);
   const ctx: StorySceneCtx = { otherRole: ROLE_OF[slot?.pick ?? ""] ?? ROLE_OF[speaker ?? ""] ?? "teammate", seed: (b.opened % 97) + 1, ...(her ? { otherLook: her } : {}) };
+  // a hand-over plays in the story's own place when that place is one of the sets it can stand in
+  if (storySceneInfo(id)?.handOver) {
+    const area = PLACES.find((p) => p.depicts.test(b.event.place))?.area;
+    if (area?.kind === "director" && HAND_OVER_SETS.has(area.set.location)) ctx.at = area.set.location;
+  }
   const said = firstQuote(text) ?? firstQuote(b.event.talk?.nodes[b.node]?.say?.join(" ")) ?? firstQuote(b.event.setup.join(" "));
   if ((id === "cs-drive-call" || id === "cs-sofa-text") && said) ctx.lines = [{ who: id === "cs-sofa-text" ? `Text from ${who || "your phone"}` : who || "On the phone", text: said }];
   return ctx;

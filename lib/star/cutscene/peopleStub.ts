@@ -12,7 +12,7 @@
  * face moves (style3d/toon/face.ts): blinks, eyes that look where he looks and
  * wander a little, the expression of the beat, lips that move as he speaks.
  */
-import { dressCloth, type ClothKind } from "../style3d/toon/clothes";
+import { dressCloth, layBackPrint, type ClothKind } from "../style3d/toon/clothes";
 import { groundSpeedOf } from "../three3d/stride";
 import type * as THREE from "three";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -23,11 +23,13 @@ import { shoulderBodyOf, clearArmsLive, type ShoulderBody } from "../three3d/sho
 /** Each body's measures for the arm clearance, once per body file and build (B5c). */
 const clearCache = new Map<string, ShoulderBody | null>();
 import { loadPeople3d, makePerson3d, dressPerson3d, poseFingers, fingersDeg, fingerTip, hasFingers, toonHeadsFor, type FingerPose, type Person3D, type PersonModel } from "../people3d";
-import { addClips, loadAnims3d } from "../three3d/footballAnims";
+import { addClips, loadAnims3d, loadClipFile } from "../three3d/footballAnims";
+import { addPerformance } from "../three3d/performanceFit";
 import { solveArm, handWorldQuat, setBoneWorldQuat, rotateBoneWorld, type HandAxes } from "../signing3dRig";
 import { basisTurn } from "./hold";
 import { closeOn, gripPlace, gripProp, type PropGrip } from "../people/grip";
-import { newNumberCanvas, drawShirtNumber } from "../signing3dTextures";
+import { newNumberCanvas, drawShirtBack, drawShirtNumber } from "../signing3dTextures";
+import { toonYou } from "../style3d/toon/bodies";
 import { addToonFace, toonFaceFor, type ToonFaceRig } from "../style3d/toon/face";
 import { applyToonFaceId } from "../style3d/toon/faceIdApply";
 import { wearToonHair, type ToonHairOn } from "../style3d/toon/hair";
@@ -81,10 +83,15 @@ export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
     loadAnims3d(loader as never, "football").catch(() => null),
     loadAnims3d(loader as never, "casino").catch(() => null),
   ]));
+  // this scene's own clip files (a whole-body performance made for it), fitted to every body's own joints
+  let ownP: Promise<GLTF[]> | null = null;
+  const own = () => (ownP ??= Promise.all((init.clipFiles ?? []).map((f) => loadClipFile(loader as never, f))));
+  // a scene made for a performance holds on him close up, his arms right up: finer clothes and ink (default off)
+  const show = !!init.clipFiles?.length;
   const made: StubActor[] = [];
   return {
     async create(spec) {
-      const [a, fb, cs] = await anims();
+      const [[a, fb, cs], extra] = await Promise.all([anims(), own()]);
       const body = (spec.look.body ?? "player") as PersonModel;
       const out = spec.look.outfit ?? (body === "manager" ? "suit" : "kit");
       // a people preset (casting.ts castAll: everyone but you): his own head, build, clothes, drawn face and modelled hair
@@ -97,13 +104,15 @@ export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
         const w = await W3.makeOwnBody3d(T, init.SkeletonUtils, loader, a, L as import("../people/women3d").OwnLook, { outline: spec.outline, castShadow: spec.castShadow, outlineNear: 2.5, detail: spec.look.detail ?? 1 });
         if (fb) addClips(T, w.person, fb);
         if (cs) addClips(T, w.person, cs);
+        for (const g of extra) addPerformance(T, w.person, g);
         for (const act of Object.values(w.person.actions)) { act.enabled = true; act.play(); act.setEffectiveWeight(0); }
         // her own key, so the arm clearance measured on her body is never a man's of the same head (StubActor)
         w.person.toonKey = `${String(w.person.meta.file)}|woman`;
         const actor = new StubActor(T, spec.id, w.person);
         actor.face = w.face;
         actor.hair = w.hair;
-        actor.extra = w.wear;
+        const more = spec.look.extras?.(T, w.person);
+        actor.extra = more ? { dispose() { more.dispose(); w.wear?.dispose(); } } : w.wear;
         made.push(actor);
         return actor;
       }
@@ -115,6 +124,7 @@ export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
         const p = await buildWearer(T, init.SkeletonUtils, loader, { ...w, outline: spec.outline, castShadow: spec.castShadow });
         if (fb) addClips(T, p, fb);
         if (cs) addClips(T, p, cs);
+        for (const g of extra) addPerformance(T, p, g);
         for (const act of Object.values(p.actions)) { act.enabled = true; act.play(); act.setEffectiveWeight(0); }
         const actor = new StubActor(T, spec.id, p);
         actor.face = addToonFace(T, p);
@@ -130,20 +140,25 @@ export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
       });
       if (fb) addClips(T, p, fb);
       if (cs) addClips(T, p, cs);
+      for (const g of extra) addPerformance(T, p, g);
       for (const act of Object.values(p.actions)) { act.enabled = true; act.play(); act.setEffectiveWeight(0); }
       let hair: ToonHairOn | null = null;
       // real clothes (style3d/toon/clothes): cut from the body, by role; a body it cannot dress keeps the painted ones
-      const kind = clothKindFor(spec, out);
+      const kind = spec.look.cloth?.kind ?? clothKindFor(spec, out);
       if (preset && p.toonHead === L!.head) {
         dressPreset(T, p, spec, L!);
-        if (kind) dressCloth(T, p, kind, spec.id);
-        applyToonFaceId(T, p, L!.faceId, { detail: spec.look.detail ?? 1 });
+        if (kind) dressCloth(T, p, kind, spec.id, { ...(spec.look.cloth ? { colours: spec.look.cloth.colours } : {}), back: shirtBack(T, p, spec), armsUp: show });
+        if (L!.faceId) applyToonFaceId(T, p, L!.faceId, { detail: spec.look.detail ?? 1 });
         if (L!.hairMesh) hair = await wearToonHair(T, loader, p, L!.hairMesh, { outline: spec.outline ? 0.0045 : 0, castShadow: spec.castShadow }).catch(() => null);
-      } else { dress(T, p, spec); if (kind) dressCloth(T, p, kind, spec.id); }
+      } else { dress(T, p, spec); if (kind) dressCloth(T, p, kind, spec.id, { back: shirtBack(T, p, spec), armsUp: show }); }
       const actor = new StubActor(T, spec.id, p);
       // the face that moves (a Style A head with measured spots; anything else stays as painted)
       actor.face = addToonFace(T, p);
       actor.hair = hair;
+      if (spec.look.extras) actor.extra = spec.look.extras(T, p);
+      // his name and number lie flat as he runs into his own performance (a clip named "<scene>:<him>"), not in the rest pose
+      const his = spec.look.back ? actor.clips().find((n) => n.endsWith(`:${spec.id}`)) : undefined;
+      if (his) layBackPrint(T, p, 9, (k) => actor.poseClips([[his, k * 0.15, 1]]));
       made.push(actor);
       return actor;
     },
@@ -171,6 +186,20 @@ function clothKindFor(spec: ActorSpec, out: string): ClothKind | null {
   if (out === "tracksuit") return "tracksuit";
   if (out === "kit" || out === "keeper") return "kit";
   return null;
+}
+
+/** The back of a shirt the camera follows (ActorLook.back): his surname over a full-size number, in the trim, or in
+ *  white or navy on a shirt the trim would not be read on. Null: the plain number, as every other scene has it. */
+function shirtBack(T: Three, p: Person3D, spec: ActorSpec): THREE.Texture | null {
+  const L = spec.look, u = p.u as Record<string, { value: any }>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  if (!L.back || L.number == null || typeof document === "undefined") return null;
+  const shirt = u.uShirt?.value as THREE.Color | undefined, trim = u.uTrim?.value as THREE.Color | undefined;
+  const lum = (k?: THREE.Color) => (k ? 0.2126 * k.r + 0.7152 * k.g + 0.0722 * k.b : 0), ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  const ls = lum(shirt), ink = trim && ratio(lum(trim), ls) >= 2.6 ? `#${trim.getHexString()}` : ls > 0.32 ? "#101828" : "#ffffff";
+  const c = document.createElement("canvas"); c.width = c.height = 512;
+  drawShirtBack(c, spec.role === "you" || spec.id === "you" ? toonYou().name : null, L.number, ink);
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
+  return t;
 }
 
 /** A people preset's clothes (presets.ts `dress`), plus the scene's kit and shirt number. */
@@ -236,6 +265,8 @@ class StubActor implements CutsceneActor {
   face: ToonFaceRig | null = null;
   /** A modelled hairstyle worn on top (a people preset's): kept at rest, the director poses from t alone. */
   hair: ToonHairOn | null = null;
+  /** A whole performance plays this frame (types.ts CutsceneActor): expressions leave the head alone. */
+  headFromClip = false;
   /** A woman's own parts (women3d.ts: her overlays), disposed with her. */
   extra: { dispose(): void } | null = null;
   private exprW: Record<string, number> = {};
@@ -284,6 +315,7 @@ class StubActor implements CutsceneActor {
     this.held = {};
     this.exprTilt = 0;
     this.exprW = {}; this.blink = 0; this.talk = 0; this.gaze = [0, 0]; this.wander = [0, 0];
+    this.headFromClip = false;
   }
 
   poseClips(entries: [string, number, number][]) {
@@ -552,7 +584,7 @@ class StubActor implements CutsceneActor {
       });
     }
     this.applyFingers();
-    if (this.exprTilt) {
+    if (this.exprTilt && !this.headFromClip) {
       const axis = new this.T.Vector3(0, 1, 0).cross(this.dirOf(0, 0, 1)).normalize();
       rotateBoneWorld(this.T, this.person.bones.Head, new this.T.Quaternion().setFromAxisAngle(axis, this.exprTilt));
     }

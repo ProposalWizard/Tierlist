@@ -6,10 +6,12 @@
  *
  * Pure: no React, no three.js. Test: tests/star/barber.mts.
  *
- *  - Your hair and your beard GROW by the season's own week counter (no timer runs while you are away):
- *    the beard a step about every 2 weeks (0 clean, 1 stubble, 2 heavy stubble, 3 beard), the hair a
- *    step about every 6 weeks (the style grows into the next-longer style of the same hair type:
- *    `GROWS_INTO`). After 3 steps it stops.
+ *  - Your hair and your beard GROW by the season's own week counter (no timer runs while you are away), a
+ *    little every week, from the cut you have (25 Dec 2026; before that a style changed into another
+ *    style every six weeks, and the cut you started with never grew at all): the hair gets longer and
+ *    loses its edge (style3d/toon/hairGrow.ts), the beard goes from a shadow to stubble to a short beard
+ *    to a full one (people/grooming.ts beardAt). A shaved head, a skin fade and waves grow back into
+ *    plain short hair (`settlesTo`).
  *  - The barber (on the shopping street): any style that suits YOUR hair type (RUL-3D-010: locs, afro,
  *    twists, braids, high-top, waves and cornrows only on coily hair; slick back, tied back, man bun and
  *    mullet only on straight or wavy). Priced off your weekly wage, like the energy cans: a cut about 2%
@@ -38,11 +40,13 @@ import { applyThing } from "./life/houseActs";
 
 // ── The dials (one line each) ─────────────────────────────────────────────
 
-/** Weeks for the beard to grow a step, and the hair. */
-export const BEARD_WEEKS = 2;
+/** The words for your hair: a step every this many weeks, three steps at most (the look itself changes every week). */
 export const HAIR_WEEKS = 6;
-/** The most steps either grows from its last cut or shave. */
 export const MAX_GROWTH = 3;
+/** A beard's words: stubble, heavy stubble, a short beard, a full one, from this many weeks after a clean shave. */
+export const BEARD_FROM = [0, 1.5, 3, 5, 12] as const;
+/** How many weeks' growth a beard step is (what the barber leaves you with, and what an old save means). */
+export const BEARD_AGE = [0, 2, 3, 6, 13] as const;
 /** A cut's price, as a share of a week's wage; a big change. */
 export const CUT_WAGE_SHARE = 0.02;
 export const BIG_WAGE_SHARE = 0.05;
@@ -109,24 +113,12 @@ export const STYLES: Record<HairStyleId, StyleInfo> = {
 export const STYLE_IDS = Object.keys(STYLES) as HairStyleId[];
 
 /**
- * What a style grows into after HAIR_WEEKS, by hair type (the next-longer modelled style of the same
- * texture; the plan's B4: "swapping to the next-longer style of the same hair type"). Absent: it stays.
+ * The cuts that are only a way of being short: how many weeks until each is plain short hair again. (Every other style
+ * stays itself and gets longer.)
  */
-export function growsInto(s: HairStyleId, t: HairTexture): HairStyleId | null {
-  const coily = t === "coily", straightish = t === "straight" || t === "wavy";
-  switch (s) {
-    case "bald": return "fade";
-    case "fade": return "buzz";
-    case "buzz": return coily ? "afro" : t === "curly" ? "curlyTop" : "crew";
-    case "waves": return "afro";
-    case "crew": return straightish ? "slickBack" : "curlyTop";
-    case "slickBack": return "ponytail";
-    case "highTop": return "afro";
-    case "twists": return "locsShort";
-    case "locsShort": return "locsLong";
-    default: return null;
-  }
-}
+const SETTLES: Partial<Record<HairStyleId, number>> = { bald: 6, fade: 4, waves: 5 };
+/** The style a cut is after this many weeks: itself, or plain short hair once a shave, a fade or waves have grown out. */
+export const settlesTo = (s: HairStyleId, weeks: number): HairStyleId => (SETTLES[s] !== undefined && weeks >= SETTLES[s]! ? "buzz" : s);
 
 /** Does this style suit this hair type (RUL-3D-010)? */
 export const styleSuits = (s: HairStyleId, t: HairTexture) => STYLES[s].textures.includes(t);
@@ -140,7 +132,7 @@ export const TEXTURE_LABEL: Record<HairTexture, string> = { straight: "Straight"
 const TEX_CODE: Record<HairTexture, string> = { straight: "s", wavy: "w", curly: "c", coily: "k" };
 const CODE_TEX: Record<string, HairTexture> = { s: "straight", w: "wavy", c: "curly", k: "coily" };
 
-export const BEARD_LABEL = ["Clean shaven", "Stubble", "Heavy stubble", "Beard"] as const;
+export const BEARD_LABEL = ["Clean shaven", "Stubble", "Heavy stubble", "Short beard", "Full beard"] as const;
 export const HAIR_STEP_LABEL = ["Fresh", "Growing", "Grown out", "Overgrown"] as const;
 
 // ── The head your style is worn on ────────────────────────────────────────
@@ -171,7 +163,7 @@ export function defaultTexture(p: { skinTone?: string; head3d?: string }, head: 
 export interface HairState {
   style: HairStyleId;
   texture: HairTexture;
-  /** The beard step right after the last shave or trim (0..3). */
+  /** The beard step right after the last shave or trim (0..4). */
   beard0: number;
   /** Week of the last cut and of the last shave (absWeek); null = no growth yet (an old save, not started). */
   cutWeek: number | null;
@@ -199,7 +191,7 @@ export function hairState(c: Pick<CareerState, "hair" | "player">, head: ToonHea
   const num = (x: string | undefined) => (x !== undefined && x !== "" && Number.isFinite(Number(x)) ? Math.round(Number(x)) : null);
   const out: HairState = {
     style: style as HairStyleId, texture: CODE_TEX[t],
-    beard0: Math.max(0, Math.min(3, num(b) ?? 0)),
+    beard0: Math.max(0, Math.min(4, num(b) ?? 0)),
     cutWeek: num(cw), shaveWeek: num(sw),
   };
   // a style the save names that does not suit its hair type (hand-edited): your own
@@ -238,20 +230,16 @@ export interface HairNow {
   /** The style you had cut (or grew from). */
   cut: HairStyleId;
   texture: HairTexture;
-  /** Hair steps grown since the cut (0..3), and the beard step now (0..3). */
+  /** Hair steps grown since the cut (0..3), and the beard step now (0..4). */
   hairStep: number;
   beard: number;
+  /** Weeks of growth the 3D shows: the hair since its cut, the beard since a clean shave. */
+  hairWeeks: number;
+  beardWeeks: number;
   /** Weeks since the last cut (0 when not growing). */
   weeks: number;
   /** Ten weeks or more since a cut. */
   untidy: boolean;
-}
-
-/** How a style looks after `steps` steps of growth. */
-export function grown(style: HairStyleId, t: HairTexture, steps: number): HairStyleId {
-  let s = style;
-  for (let i = 0; i < steps; i++) { const n = growsInto(s, t); if (!n) break; s = n; }
-  return s;
 }
 
 /** Your hair and beard this week. */
@@ -261,8 +249,9 @@ export function hairNow(c: Pick<CareerState, "hair" | "player" | "season" | "wee
   const weeks = h.cutWeek === null ? 0 : Math.max(0, w - h.cutWeek);
   const bw = h.shaveWeek === null ? 0 : Math.max(0, w - h.shaveWeek);
   const hairStep = Math.min(MAX_GROWTH, Math.floor(weeks / HAIR_WEEKS));
-  const beard = Math.min(3, h.beard0 + Math.min(MAX_GROWTH, Math.floor(bw / BEARD_WEEKS)));
-  return { style: grown(h.style, h.texture, hairStep), cut: h.style, texture: h.texture, hairStep, beard, weeks, untidy: weeks >= UNTIDY_WEEKS };
+  const beardWeeks = BEARD_AGE[h.beard0] + bw;
+  let beard = 0; while (beard < 4 && beardWeeks >= BEARD_FROM[beard + 1]) beard++;
+  return { style: settlesTo(h.style, weeks), cut: h.style, texture: h.texture, hairStep, beard, hairWeeks: weeks, beardWeeks, weeks, untidy: weeks >= UNTIDY_WEEKS };
 }
 
 /**
@@ -273,8 +262,12 @@ export interface HairLook3d {
   head: ToonHead;
   mesh?: ToonHair;
   cut: { scalp: number; beard: number; stubble: number; pattern: number };
+  /** Weeks since the cut and since a clean shave; how coily your hair is; the career's week (everybody else's hair grows by it). */
+  hairWeeks?: number; beardWeeks?: number; coily?: number; week?: number;
 }
-export function hairLook3d(style: HairStyleId, beard: number, yourHead: ToonHead): HairLook3d {
+const COILY: Record<HairTexture, number> = { straight: 0, wavy: 0.1, curly: 0.55, coily: 1 };
+/** `grown`: weeks since the cut, the beard's own weeks, your hair type, the career's week. Without it: fresh from the chair. */
+export function hairLook3d(style: HairStyleId, beard: number, yourHead: ToonHead, grown: { hairWeeks?: number; beardWeeks?: number; texture?: HairTexture; week?: number } = {}): HairLook3d {
   const info = STYLES[style];
   const head = style === "own" ? yourHead : closeCutHeadFor(yourHead);
   const modelled = BEARD_HEADS.includes(head);
@@ -285,18 +278,25 @@ export function hairLook3d(style: HairStyleId, beard: number, yourHead: ToonHead
   let beardOff = 2, stubble = 0;
   if (modelled) { if (b >= 3) beardOff = 0; else stubble = [0, 0.55, 0.95][b]; }
   else { beardOff = 0; stubble = [0, 0.5, 0.85, 1][b]; }
-  return { head, mesh: info.mesh, cut: { scalp: info.scalp ?? 0, beard: beardOff, stubble, pattern: info.pattern ?? 0 } };
+  // a shave and a fade fill in week by week; waves go as the hair gets longer
+  const hw = grown.hairWeeks ?? 0, gone = SETTLES[style], back = gone ? Math.max(0, 1 - hw / gone) : 1;
+  return {
+    head, mesh: info.mesh, cut: { scalp: (info.scalp ?? 0) * back, beard: beardOff, stubble, pattern: back > 0.25 ? info.pattern ?? 0 : 0 },
+    hairWeeks: hw, beardWeeks: grown.beardWeeks ?? BEARD_AGE[Math.max(0, Math.min(4, Math.round(beard)))],
+    ...(grown.texture ? { coily: COILY[grown.texture] } : {}), ...(grown.week !== undefined ? { week: grown.week } : {}),
+  };
 }
 
 /** The 3D look for a career this week. */
 export function yourHairLook3d(c: Pick<CareerState, "hair" | "player" | "season" | "week">, yourHead: ToonHead): HairLook3d {
   const n = hairNow(c, yourHead);
-  return hairLook3d(n.style, n.beard, yourHead);
+  // (the cut itself, not what it has settled to: a fade fills in from the fade)
+  return hairLook3d(n.cut, n.beard, yourHead, { hairWeeks: n.hairWeeks, beardWeeks: n.beardWeeks, texture: n.texture, week: absWeek(c) });
 }
 
 /** A key that changes only when the look changes (the page re-sets your 3D player on it). */
 export function hairLookKey(l: HairLook3d): string {
-  return `${l.head}|${l.mesh ?? ""}|${l.cut.scalp}|${l.cut.beard}|${l.cut.stubble}|${l.cut.pattern}`;
+  return `${l.head}|${l.mesh ?? ""}|${l.cut.scalp}|${l.cut.beard}|${l.cut.stubble}|${l.cut.pattern}|${l.hairWeeks ?? 0}|${l.beardWeeks ?? 0}|${l.coily ?? 0}`;
 }
 
 // ── The barber ────────────────────────────────────────────────────────────
@@ -327,7 +327,7 @@ export interface CutResult {
 }
 
 /**
- * Sit in the barber's chair: the style (and the beard he leaves you with: 0..3, or "keep" for as it is),
+ * Sit in the barber's chair: the style (and the beard he leaves you with: 0 … what you have grown, or "keep" for as it is),
  * paid from your money, the clock moved on, and the cut's small effects within their caps.
  */
 export function barberCut(c: CareerState, style: HairStyleId, beard: number | "keep", yourHead: ToonHead, texture?: HairTexture): CutResult {
@@ -338,7 +338,7 @@ export function barberCut(c: CareerState, style: HairStyleId, beard: number | "k
   if ((c.money ?? 0) < price) return { ok: false, career: c, text: `Not enough money: ${priceText(price)}.`, price, mood: 0, fans: 0 };
   const w = absWeek(c);
   const now = hairNow(c, yourHead);
-  const newBeard = beard === "keep" ? now.beard : Math.max(0, Math.min(3, Math.round(beard)));
+  const newBeard = beard === "keep" ? now.beard : Math.max(0, Math.min(now.beard, Math.round(beard)));
   // mood +1 once per gap between matches (and within the house's day cap: life/houseActs.ts)
   const gap = gapKey(c);
   const moodWanted = h.moodGap === gap ? 0 : 1;
@@ -398,13 +398,13 @@ export const BARBER_NAME = "Rico";
 export const BARBER_SHOP = "BARBER";
 /** One line from the chair while he works, picked by the week (the plan's barber stories come later). */
 export function barberLine(c: Pick<CareerState, "season" | "week">, untidy: boolean): string {
-  if (untidy) return "Been a while, eh? Let's sort this out.";
+  if (untidy) return "Who did this? Did you do this?";
   const lines = [
-    "Big game coming up? You'll look the part.",
-    "Half the lads in your team sit in this chair.",
-    "Keep still. Nearly there.",
-    "Clean lines. That's what we do.",
-    "You'll be on the telly looking like that.",
+    "Big game coming up? Don't tell me. My hand'll go.",
+    "Half your team come in here. I know everything.",
+    "Keep still. Keep still. That was you, that.",
+    "What are we doing? Don't say a trim.",
+    "That's going on telly, that. Tell them who did it.",
   ];
   return lines[absWeek(c) % lines.length];
 }

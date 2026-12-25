@@ -60,17 +60,17 @@ export function objectCard(o: SmartObject, opts: { using?: boolean; taken?: bool
 
 /** What a team-mate says when you walk up, by what he is doing and the time of day. */
 const OPENERS: Record<"sat" | "drink" | "stand" | "arrive", string[]> = {
-  sat: ["Pull up a seat.", "Best spot in the garden, this.", "Legs are dead after that session."],
-  drink: ["Want one? The fridge is stacked.", "Needed this. Proper hot out.", "Don't tell the nutritionist."],
-  stand: ["Just stretching the hamstrings out.", "Physio says keep moving.", "You up for some keepy-ups after?"],
-  arrive: ["Alright! Thought I'd drop by.", "Nice place. Bigger than mine.", "Got the kettle on?"],
+  sat: ["Sit down. You're making me tired.", "This is mine now. It's got my shape in it.", "I've sat down and now I can't get up."],
+  drink: ["I've had one of yours. I've had two.", "What's in this? No, don't tell me.", "If anyone asks, it's water."],
+  stand: ["I'm not just standing here. I'm stretching.", "Physio says don't sit down. Didn't say why.", "Keepy-ups after? I've been practising. A bit."],
+  arrive: ["All right! I was passing. I wasn't passing.", "How much was this? You don't have to say. How much?", "Is the kettle on? I've brought nothing."],
 };
 const FOLLOW: Record<DayPhase, string[]> = {
-  night: ["Should be in bed really."],
-  morning: ["Training's at half two, don't be late.", "Gaffer wants us in early tomorrow."],
-  midday: ["Starving. What's for lunch?", "Did you see the team sheet yet?"],
-  afternoon: ["Big one this weekend.", "Fancy the races on Saturday?"],
-  evening: ["Early night for me.", "Watching the late game?"],
+  night: ["What time is it? No, what time is it really?"],
+  morning: ["Training's half two. Don't be late. I'm always late.", "Have you had breakfast? I've had two."],
+  midday: ["I'm starving. What've you got in? Show me.", "Is the team sheet up? I don't want to know. Is it?"],
+  afternoon: ["Are you nervous? I'm not nervous. Are you?", "What are you doing later? I'm doing nothing later."],
+  evening: ["Early night for me. I say that every night.", "Is there a game on? There's always a game on."],
 };
 
 /** A few lines for the talk card (seeded: the same man, moment and visit say the same). */

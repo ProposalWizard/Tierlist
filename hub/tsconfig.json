@@ -5,7 +5,7 @@
   "exclude": [
     "tests/again.test.ts", "tests/clocks.test.ts",
     "tests/lastsecond.test.ts", "tests/midway.test.ts", "tests/crowd.test.ts",
-    "tests/meta.test.ts", "tests/lies.test.ts",
+    "tests/meta.test.ts", "tests/lies.test.ts", "tests/taken-back.test.ts",
     "tests/posting",
     "tests/push.test.ts",
     "tests/service.test.ts",

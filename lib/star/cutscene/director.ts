@@ -17,17 +17,20 @@
 import type { MoodId, ShotSpec, CameraTrack, CareerContext, CutsceneActor, CutsceneScript, FxTrack, LightTrack, PoseTrack, PropTrack, ReachTrack, Target, TraceTrack, Vec3, HandTrack, LookTrack, FaceTrack, SpeakTrack } from "./types";
 import { TIER_PROFILES, quality3dTier, type Quality3d } from "../three3d/quality";
 import { governScene } from "../three3d/governThree";
-import { acquireRenderer } from "../three3d/perf";
+import { acquireRenderer, flushReleased } from "../three3d/perf";
 import { withMeshopt } from "../three3d/meshopt";
 import { people3dLook } from "../look3d";
 import { createStyleKit, type StyleKit } from "../style3d/kit";
 import { resolveStyle, type StyleDef, type StyleId } from "../style3d/styles";
 import { applyMood, MOODS } from "./presets/moods";
+import { lightOver } from "./presets/cornerLight";
 import { compileScript, rootAt, clipsAt, trackWeight, cameraAt, overlayAt, soundsBetween, ownMotion, type Compiled, type Overlay } from "./timeline";
-import { shotPose, mixPose, keepInside, PHONE_FRAMING_ON, type Anchor, type ShotPose } from "./presets/camera";
+import { shotPose, mixPose, keepInside, railPose, PHONE_FRAMING_ON, type Anchor, type ShotPose } from "./presets/camera";
 import { resolvePoint } from "./presets/locations";
 import { createCutscenePeople } from "./peopleAdapter";
 import { castAll, DEFAULT_CLUB } from "./casting";
+import { TalkLight, type LitFace } from "./presets/talkLight";
+import { moveSkin } from "./presets/talkSkin";
 import { buildSet, type BuiltSet } from "./locations3d";
 import { buildProp, type PropObj, type PropText } from "./props3d";
 import { createFx, type FxActive } from "./fx3d";
@@ -37,7 +40,7 @@ import { makeSignature, signatureAt } from "./signature";
 import { VOICE_LINES } from "./voiceLines";
 import { clamp, lerpAngle, noise1, smooth } from "./math";
 import { filmPass } from "./cinema";
-import { blinkAt, wanderGaze } from "../style3d/toon/face";
+import { blinkAt, toonFaceOf, wanderGaze } from "../style3d/toon/face";
 import { cutsceneCameraLook, type CutsceneCameraLook } from "./look";
 import { gripTo, heldPropOf, twoHandPlace, type HeldProp } from "./hold";
 import { PROP_GRIPS } from "../people/grip";
@@ -56,8 +59,9 @@ export interface DirectorOptions {
   def?: StyleDef;
   /** Settings → Look → "Cut-scene camera": New runs the film pass (cinema.ts) over the script; Old plays it as written. Default: the phone's setting. */
   camera?: CutsceneCameraLook;
-  /** The light: "soft" = the cut scenes' lifted shadows and held highlights (CUT_LIGHT), "hard" = the mood as written.
-   *  Default: soft with the New camera, hard with the Old one (25 Dec 2026: a talk in the pub was a dark orange murk). */
+  /** The light. Not given: the cut scenes' own (lifted shadows and held highlights with the New camera, CUT_LIGHT; the mood
+   *  as written with the Old one). "hard": the mood as written. "soft": A CONVERSATION's (presets/talkLight.ts): near-white
+   *  rooms, a light meter on the faces, one soft key on whoever the shot is about. */
   light?: "soft" | "hard";
   /**
    * Its own WebGL renderer, not the one every place shares (three3d/perf.ts acquireRenderer): the transition
@@ -104,8 +108,19 @@ export interface Director {
   partAt(id: string, part: import("./types").BodyPart): Vec3 | null;
   /** Does anything solid of the set stand between two points, or is the first one inside it? (The live talk's camera asks before it stands there.) */
   blocked(from: Vec3, to: Vec3): boolean;
+  /** How many metres of air there are from a point in a direction, before the first thing of the set (60: nothing there). */
+  openTo(from: Vec3, dir: Vec3): number;
   /** An overhead read of the set for the editor's mini-map: people at the last frame, the key light's direction. */
   layout(): { people: { id: string; x: number; z: number }[]; sunDir: Vec3; bounds?: { min: Vec3; max: Vec3 } };
+  /**
+   * SET ASIDE, NOT THROWN AWAY (25 Dec 2026: a story place was built from nothing again after every match). rest()
+   * leaves the screen and lets the graphics memory go, but keeps the place, its people and their shaders; wake() puts
+   * it back and is ready to draw (frameSeek) when it resolves. False: it cannot come back (the graphics were lost
+   * meanwhile, or it has its own canvas): dispose it and build it again.
+   */
+  /** (on the Low setting it closes the place fully: every megabyte goes back.) */
+  rest(): void;
+  wake(): Promise<boolean>;
   dispose(): void;
 }
 
@@ -172,28 +187,38 @@ function ownRenderer(T: any, container: HTMLElement, prof: { antialias: boolean;
 }
 
 export async function createDirector(container: HTMLElement, written: CutsceneScript, o: DirectorOptions = {}): Promise<Director> {
+  // (when each part of the building was done, for scripts/perf3d/opening.mjs; costs nothing)
+  const lap = (part: string) => { try { performance.mark(`place:${part}`); } catch { /* old browser */ } };
+  lap("asked");
   const newCam = (o.camera ?? cutsceneCameraLook()) === "new";
-  const script: CutsceneScript = newCam ? filmPass(written) : written;
+  // a script cut to its own performance (cuts "own": the goal celebrations) keeps its shots as written
+  const script: CutsceneScript = newCam && written.cuts !== "own" ? filmPass(written) : written;
   const softLight = o.light ? o.light === "soft" : newCam;
   const tier = o.tier ?? quality3dTier();
   const prof = TIER_PROFILES[tier];
-  const T: any = await import("three");
-  const { GLTFLoader }: any = await import("three/examples/jsm/loaders/GLTFLoader.js");
-  const SkU: any = await import("three/examples/jsm/utils/SkeletonUtils.js");
+  const [T, { GLTFLoader }, SkU]: any[] = await Promise.all([import("three"), import("three/examples/jsm/loaders/GLTFLoader.js"), import("three/examples/jsm/utils/SkeletonUtils.js")]);
   const loader = await withMeshopt(new GLTFLoader());
+  lap("code");
   const career = o.career;
   const C: Compiled = compileScript(script, career, script.source?.event);
   const club = career?.club ?? DEFAULT_CLUB;
 
-  const { renderer, release } = o.ownRenderer || o.cutout ? ownRenderer(T, container, prof, !!o.cutout) : acquireRenderer(T, container, prof);
+  const shares = !(o.ownRenderer || o.cutout);
+  let hold: { renderer: any; release: (root?: any, keep?: Set<unknown>) => void } = shares ? acquireRenderer(T, container, prof) : ownRenderer(T, container, prof, !!o.cutout);
+  const renderer = hold.renderer;
   const scene = new T.Scene();
   const root = new T.Group();
   scene.add(root);
   const camera = new T.PerspectiveCamera(40, 1, 0.03, 600);
   let styleId: StyleId = o.style ?? script.set.look ?? "golden";
   let given: StyleDef | null = o.def ?? null;
+  // a conversation's own light (talks and the story mode ask for it by name)
+  const talk = o.light === "soft" ? new TalkLight(T, script.set.mood) : null;
   const resolveDef = () => {
     const d = structuredClone(applyMood(given ?? resolveStyle(styleId, "cut"), edit?.mood ?? script.set.mood));
+    // a set with its own light for this mood (the corner: night, golden hour, day)
+    const own = C.loc.light?.(edit?.mood ?? script.set.mood, script.set.options);
+    if (own) lightOver(d, own);
     // Cut-scene camera New: a much softer bloom (it drew a red-orange halo round every body edge)
     if (softLight) { d.post.bloom *= 0.35; d.post.bloomThresh = Math.max(d.post.bloomThresh, 0.95); }
     // indoors the sky's fill is mostly walled off: the set's own lamps and the window do the lighting
@@ -210,15 +235,31 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
       d.post.lift = [d.post.lift[0] + CUT_LIGHT.lift, d.post.lift[1] + CUT_LIGHT.lift, d.post.lift[2] + CUT_LIGHT.lift];
       d.post.vignette *= 0.7;
     }
-    return d;
+    return talk ? TalkLight.look(d) : d;
   };
   let edit: DirectorEdit | null = null;
   let def: StyleDef = resolveDef();
   const kit: StyleKit = createStyleKit(T, renderer, scene, tier, def);
+  if (C.loc.shadowHalf) kit.shadowBox?.(C.loc.shadowHalf);
   let mood = MOODS[script.set.mood];
 
+  // ── the cast, asked for first: their files come down while the set is built (25 Dec 2026) ──
+  const people = createCutscenePeople({ T, SkeletonUtils: SkU.default ?? SkU, loader, body: people3dLook(), clipFiles: script.clipFiles });
+  const cast = new Map<string, Cast>();
+  // everyone but you is cast from the people presets (casting.ts castAll): same id, same look
+  const looks = castAll(C.cast, career);
+  // you as the place draws you (the transition clips): the places' own wearer, given by the screen
+  if (o.youWear && looks.has("you")) looks.get("you")!.wear = o.youWear;
+  const casting = Promise.all(C.cast.map(async (m) => {
+    const look = looks.get(m.id)!;
+    const actor = await people.create({ id: m.id, role: m.role, look, outline: prof.outlines ? 0.006 : 0, castShadow: prof.shadows });
+    root.add(actor.root);
+    cast.set(m.id, { id: m.id, role: m.role, body: look.body, actor, clipSet: new Set(actor.clips()) });
+  }));
+  casting.catch(() => {}); // (told below, where it is waited for)
+
   // ── the set ──
-  let set: BuiltSet = buildSet(T, kit, tier, script.set.location, { shirt: club.shirt, trim: club.trim, club: club.name, lamps: mood.lamps, seed: script.seed ?? 1, night: script.set.mood.includes("night"), options: script.set.options });
+  let set: BuiltSet = buildSet(T, kit, tier, script.set.location, { shirt: club.shirt, trim: club.trim, club: club.name, lamps: talk ? TalkLight.setLamps(mood.lamps) : mood.lamps, seed: script.seed ?? 1, night: script.set.mood.includes("night"), options: script.set.options, renderer, mood: script.set.mood });
   root.add(set.group);
   /**
    * THE CAMERA-CLEAR RULE'S VIEW OF THE SET (20 Nov 2026: the signing's handshake insert sat inside the
@@ -248,19 +289,10 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   measureSolids();
   const sightRay = new T.Raycaster();
 
+  lap("set");
   // ── the cast ──
-  const people = createCutscenePeople({ T, SkeletonUtils: SkU.default ?? SkU, loader, body: people3dLook() });
-  const cast = new Map<string, Cast>();
-  // everyone but you is cast from the people presets (casting.ts castAll): same id, same look
-  const looks = castAll(C.cast, career);
-  // you as the place draws you (the transition clips): the places' own wearer, given by the screen
-  if (o.youWear && looks.has("you")) looks.get("you")!.wear = o.youWear;
-  await Promise.all(C.cast.map(async (m) => {
-    const look = looks.get(m.id)!;
-    const actor = await people.create({ id: m.id, role: m.role, look, outline: prof.outlines ? 0.006 : 0, castShadow: prof.shadows });
-    root.add(actor.root);
-    cast.set(m.id, { id: m.id, role: m.role, body: look.body, actor, clipSet: new Set(actor.clips()) });
-  }));
+  await casting;
+  lap("people");
   const persons = () => Array.from(cast.values()).map((c) => c.actor.person).filter(Boolean) as any[];
   /**
    * CONTACT SHADOWS (20 Nov 2026: the knee slide read as floating, its sun shadow a metre off to the side at
@@ -311,13 +343,39 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   };
   buildProps();
   await Promise.all([...Array.from(props.values()).map((p) => p.ready?.catch((e) => console.error("cut-scene prop failed", e))), set.ready?.catch(() => {})]);
+  lap("props");
 
   const fx = createFx(T, root, tier, script.seed ?? 1);
   const spot = new T.SpotLight("#fff1dc", 0, 18, 0.3, 0.6, 1.2); root.add(spot, spot.target);
   // close-up lighting (a cinematographer's three points): the sun is the key; a cool fill from the
   // other side of the lens so the shadow side of a face keeps its shape; a warm rim from behind
   const faceFill = new T.DirectionalLight("#a9c2ff", 0), faceRim = new T.DirectionalLight("#ffd09a", 0);
-  root.add(faceFill, faceFill.target, faceRim, faceRim.target);
+  if (talk) root.add(talk.key); else root.add(faceFill, faceFill.target, faceRim, faceRim.target);
+  /** Does the sun reach him there? (Only what casts a shadow stops it, as in the picture.) */
+  const sunSeen = new Map<string, boolean>();
+  const sunlit = (f: LitFace) => {
+    if (!prof.shadows) return true;
+    const k = `${f.id} ${Math.round(f.at[0] * 4)} ${Math.round(f.at[2] * 4)}`;
+    if (!sunSeen.has(k)) {
+      sightRay.set(v(f.at), v(def.sunDir).normalize()); sightRay.near = 0.3; sightRay.far = 40;
+      sunSeen.set(k, !sightRay.intersectObjects(setSolids.filter((x) => x.mesh.castShadow).map((x) => x.mesh), false).length);
+    }
+    return sunSeen.get(k)!;
+  };
+  /** The talk's light for this shot: whose it is, and who stands by. */
+  /** The way his face points now (the head turns further than the body). */
+  const headYaw = (a: CutsceneActor) => {
+    const b = a.bone("Head");
+    if (!b) return a.root.rotation.y;
+    const h = b.getWorldPosition(new T.Vector3()), e = a.point("eyes").sub(h), k = Math.hypot(e.x, e.z);
+    return k > 0.02 ? Math.atan2(e.x, e.z) : a.root.rotation.y;
+  };
+  const lightTalk = (shot: ShotSpec | null, look: Vec3) => {
+    talk!.people(persons());
+    const faces: LitFace[] = [];
+    for (const c of Array.from(cast.values())) { if (c.id.startsWith("by:")) continue; const h = c.actor.point("head"); if (Math.hypot(h.x - look[0], h.z - look[2]) < 4) faces.push({ id: c.id, at: [h.x, h.y - 0.1, h.z], yaw: headYaw(c.actor) }); }
+    return talk!.frame({ faces, on: shot && "actor" in shot.subject ? shot.subject.actor : null, camera: camera.position.toArray() as Vec3, sunDir: def.sunDir, sunlit });
+  };
 
   // overlay: letterbox bars and fades, drawn after the style pass
   const ovScene = new T.Scene();
@@ -391,6 +449,9 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   for (const s of script.props ?? []) propRest.set(s.id, { pos: s.at !== undefined ? resolvePoint(C.loc, s.at) : [0, -50, 0], yaw: ((s.yaw ?? 0) * Math.PI) / 180, visible: s.at !== undefined });
 
   const traceProgress = new Map<string, number>();
+  /** Whole performances (ClipTrack.raw): nothing of the director's own is laid over a body playing one. */
+  const rawClips = new Set(C.tracks.flatMap((x) => (x.type === "clip" && x.raw ? [`${x.actor}|${x.clip}`] : [])));
+  const performing = new Set<string>();
 
   const poseActors = (t: number) => {
     traceProgress.clear();
@@ -402,6 +463,11 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
       a.poseClips(cs.entries);
       const r = rootAt(C, c.id, t);
       a.setRoot(r.pos, r.yaw);
+      performing.delete(c.id);
+      if (rawClips.size && cs.entries.reduce((s, e) => s + (rawClips.has(`${c.id}|${e[0]}`) ? e[2] : 0), 0) > 0.5) {
+        performing.add(c.id); a.headFromClip = true;
+        continue;
+      }
       const inPlace = cs.entries.reduce((s, e) => s + (IN_PLACE.has(e[0]) ? e[2] : 0), 0);
       if (inPlace > 0 && (a as any).hipsInPlace) (a as any).hipsInPlace(Math.min(1, inPlace));
       const sitW = cs.entries.reduce((s, e) => s + (SITS.has(e[0]) ? e[2] : 0), 0);
@@ -499,7 +565,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     }
     // 3b. no arm inside his own body (B5c, Harry: "any body part can't overlap inside another"),
     // except a hand holding a prop: it stays on its handle (B5b's grips)
-    if (FLUID_ON.on) for (const c of Array.from(cast.values())) c.actor.clearArms?.(1, holdingHands(c.id, t));
+    if (FLUID_ON.on) for (const c of Array.from(cast.values())) if (!performing.has(c.id)) c.actor.clearArms?.(1, holdingHands(c.id, t));
     // props in hands, so a look at one sees where it is now (placed again at 5., after the fingers)
     placeProps(t, "held");
     // 4. look, face, talk; blinks
@@ -514,7 +580,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
       // LIFE (Harry, 20 Nov 2026: "no life in their faces, everyone static"): with no look of his own set, a listener
       // turns to whoever is speaking (his own delay and amount); otherwise the head follows his wandering eyes a
       // little, at his own restless pace. From t and his id alone.
-      if (!(tracksOf(c.id, "look") as LookTrack[]).some((lt) => trackWeight(lt, t, 0.35, 0.35) > 0.05)) {
+      if (!performing.has(c.id) && !(tracksOf(c.id, "look") as LookTrack[]).some((lt) => trackWeight(lt, t, 0.35, 0.35) > 0.05)) {
         if (speakerHead && speakerId !== c.id) a.lookAt(speakerHead, 0.3 + 0.3 * (own.restless - 0.6) / 0.9);
         else {
           const [hx, hy] = wanderGaze(t * 0.6 * own.restless + own.phase * 40, actorSeed(c.id) * 13 + 5);
@@ -561,6 +627,9 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
       const [gx, gy] = wanderGaze(t, seed);
       a.setGaze?.(gx, gy, sp || looking ? 0.3 : 0.75);
       a.endFrame();
+      // a live talk's own face: every brow, lid and lip by number, over the named ones
+      const own2 = (tracksOf(c.id, "face") as FaceTrack[]).find((ft) => ft.numbers && t >= ft.at);
+      if (own2 && a.person) { toonFaceOf(a.person as never)?.set({ face: own2.numbers }); if (talk) moveSkin(a.person, own2.numbers!); }
     }
     // 5. props in hands
     placeProps(t, "held");
@@ -889,7 +958,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   });
   /** A shot whose camera is inside someone, or has someone right in front of the lens, swings round until it is clear. */
   const clearShot = (spec: CameraTrack["shot"], a: Anchor, b: Anchor | null, t: number, span?: { at: number; dur: number }): CameraTrack["shot"] => {
-    if (spec.fixed) return spec;
+    if (spec.fixed || spec.rail) return spec;
     // a still camera on a tall phone (B5): checked at the phone's own (wider) framing through its whole
     // shot (heads near the lens), and the second subject counts too unless the shot is of both of
     // them (in "Watches him go" the mentor, the second subject, stood in front of the wider phone camera
@@ -1031,7 +1100,20 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   measureDribbles();
   measureAnchors();
 
+  /** Where a man is as an operator's eye follows him: the average of his last `lag` seconds. */
+  const eased = (id: string, t: number, lag: number): Vec3 => {
+    const o3: Vec3 = [0, 0, 0], N = lag > 0 ? 7 : 1;
+    for (let i = 0; i < N; i++) { const p = rootAt(C, id, Math.max(0, t - (lag * i) / Math.max(1, N - 1))).pos; o3[0] += p[0] / N; o3[1] += p[1] / N; o3[2] += p[2] / N; }
+    return o3;
+  };
   const camPose = (cam: CameraTrack, k: number, t: number): ShotPose => {
+    const rail = cam.shot.rail;
+    if (rail) {
+      const w = rail.with, at = w ? eased(w.actor, t, w.lag ?? 0.12) : ([0, 0, 0] as Vec3);
+      const q = railPose(rail, t - cam.at, { pos: w?.pos ? at : [0, 0, 0], look: w?.look ? at : [0, 0, 0] }, { aspect: camera.aspect });
+      const p = shotPose({ ...cam.shot, rail: undefined, move: "static", fixed: { pos: q.pos, look: q.look } }, anchors.get(cam)!.a, null, { aspect: camera.aspect, k, t, seed: script.seed ?? 1 });
+      return { ...p, fov: q.fov, roll: q.roll };
+    }
     const live = cam.shot.move === "follow" || cam.shot.move === "track";
     const st = anchors.get(cam)!;
     if (live) {
@@ -1098,6 +1180,14 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     for (const f of C.tracks) {
       if (f.type !== "fx") continue;
       const x = f as FxTrack;
+      // turf lies where it fell: kicked up for `dur`, then it stays to the end of the scene
+      if (x.fx === "turf") {
+        const tg = x.around;
+        if (t < x.at || !tg || !("actor" in tg) || !cast.has(tg.actor)) continue;
+        const at = (s: number) => { const q = actorLocal(tg.actor, x.at + s, tg.local ?? [0, 0, 0]); return { p: [q.x, q.y, q.z] as [number, number, number], yaw: rootAt(C, tg.actor, x.at + s).yaw }; };
+        act.push({ fx: "turf", t, local: t - x.at, w: 1, around: at(0).p, amount: x.amount ?? 1, dur: x.dur, at, width: x.width });
+        continue;
+      }
       const w = trackWeight({ at: x.at, dur: x.dur, blendIn: 0.3, blendOut: 0.6 }, t);
       if (w <= 0) continue;
       const ar = x.around ? targetPoint(x.around, t) : new T.Vector3(...(C.loc.marks.centre?.pos ?? [0, 0, 0]));
@@ -1122,6 +1212,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     const { flash } = fx.update(act, camera, def.sunDir);
     // close shots: the face lights on, the cel bands softened (a face in hard bands reads as orange paint)
     let closeK = 0;
+    const talkGain = talk ? lightTalk(cs?.cur.shot ?? null, lastPose.look) : 1;
     if (cs) {
       const pr = cs.cur.shot.preset;
       closeK = ["close", "extreme-close", "medium-close"].includes(pr) ? 1 : ["medium", "ots", "profile"].includes(pr) ? 0.6 : 0;
@@ -1138,7 +1229,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
         faceRim.target.position.copy(head);
       }
     }
-    faceFill.intensity = (softLight ? 1.1 : 0.9) * closeK; faceRim.intensity = (softLight ? 0.3 : 1.8) * closeK;
+    if (!talk) { faceFill.intensity = (softLight ? 1.1 : 0.9) * closeK; faceRim.intensity = (softLight ? 0.3 : 1.8) * closeK; }
     def.post.posterMix = basePoster * (1 - 0.65 * closeK);
     // lights
     let expo = 1, sunK = 1;
@@ -1156,7 +1247,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
       const p = cast.get(edit.spot.actor)!.actor.point("head");
       spot.intensity = edit.spot.intensity * 40; spot.color.set("#fff1dc"); spot.position.set(p.x + 1.5, p.y + 5, p.z + 3); spot.target.position.copy(p);
     }
-    def.post.exposure = baseExposure * expo * (1 + flash) * (edit?.exposure ?? 1);
+    def.post.exposure = baseExposure * talkGain * expo * (1 + flash) * (edit?.exposure ?? 1);
     void sunK;
     // the editor's key light: the sun(s) scaled from their styled strength (untouched with no edit)
     if (edit?.keyLight !== undefined || keyEdited) {
@@ -1201,14 +1292,16 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     kit.apply(def);
     keyBase.clear(); keyCol.clear(); baseSun = null;
     root.remove(set.group); set.dispose();
-    set = buildSet(T, kit, tier, script.set.location, { shirt: club.shirt, trim: club.trim, club: club.name, lamps: mood.lamps, seed: script.seed ?? 1, night: (edit?.mood ?? script.set.mood).includes("night"), options: script.set.options });
+    set = buildSet(T, kit, tier, script.set.location, { shirt: club.shirt, trim: club.trim, club: club.name, lamps: talk ? TalkLight.setLamps(mood.lamps) : mood.lamps, seed: script.seed ?? 1, night: (edit?.mood ?? script.set.mood).includes("night"), options: script.set.options, renderer, mood: edit?.mood ?? script.set.mood });
     measureSolids();
     root.add(set.group);
     buildProps();
     kit.stylePeople(persons());
     kit.setBurst(0); kit.setImpact(0);
+    sunSeen.clear(); talk?.bind(scene);
   };
   kit.stylePeople(persons());
+  talk?.bind(scene); talk?.people(persons());
 
   const resize = () => {
     const w = container.clientWidth || 1, h = container.clientHeight || 1;
@@ -1221,7 +1314,8 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     }
   };
   resize();
-  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
+  let resting = false, over = false; // (set aside: rest() below. Somebody else has the picture then: its size is theirs.)
+  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => { if (!resting) resize(); }) : null;
   ro?.observe(container);
 
   const duration = script.duration;
@@ -1232,8 +1326,14 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     // shadows round the camera's subject, the sky round the camera
     const cs = cameraAt(C, tt);
     if (cs) { const an = anchors.get(cs.cur); if (an) { focus.x = an.a.pos[0]; focus.z = an.a.pos[2]; } }
+    // an operator with a performance: the (small) shadow box goes with him
+    if (cs?.cur.shot.rail && "actor" in cs.cur.shot.subject) { const p = rootAt(C, cs.cur.shot.subject.actor, tt).pos; focus.x = p[0]; focus.z = p[2]; }
+    // … and so does his lens: in focus on him, the far picture soft (CameraRail.soft)
+    const soft = cs?.cur.shot.rail?.soft, man = soft && "actor" in cs!.cur.shot.subject ? cast.get(cs!.cur.shot.subject.actor) : null;
+    if (soft && man) { camera.updateMatrixWorld(); const d = -man.actor.point("chest").applyMatrix4(camera.matrixWorldInverse).z; kit.setSoft?.({ near: d + soft.from, far: d + soft.to, size: soft.size }); }
+    else kit.setSoft?.(null);
     kit.update(1 / 30, camera, focus);
-    set.update(tt, 1 / 30);
+    set.update(tt, 1 / 30, camera);
     if (o.cutout) { drawCutout(o.cutout.keep); return; }
     kit.render(scene, camera);
     if (barTop.visible || fadeQ.visible) {
@@ -1270,27 +1370,41 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     if ((nFrame++ % 30) === 0) governed.refreshPeople();
     draw(held ?? t);
   };
+  // Its shaders and pictures now, a few milliseconds at a time (25 Dec 2026): they were all built inside the first
+  // picture, one long freeze at every change of place. (A cut-out draws its own way; a scene left meanwhile is let go by its caller.)
+  lap("rest");
+  if (!o.cutout) await kit.compile(scene, camera).catch(() => {});
+  lap("shaders");
   // the governor (three3d/governor.ts): slow for 2.5 s → one rung down; the people keep their shadows in a cut scene
   const castLights: any[] = [];
   scene.traverse((x: any) => { if (x.isDirectionalLight && x.castShadow) castLights.push(x); });
-  const governed = governScene(T, { name: "cut scene", start: tier, renderer, scene, camera, lights: castLights, basePR: renderer.getPixelRatio(), litePeopleCast: true });
+  const govern = () => governScene(T, { name: "cut scene", start: tier, renderer, scene, camera, lights: castLights, basePR: renderer.getPixelRatio(), litePeopleCast: true });
+  let governed = govern();
+  const RENDER_AS = { on: renderer.shadowMap.enabled, type: renderer.shadowMap.type };
   let nFrame = 0;
   renderer.setAnimationLoop(frame);
+  // a scene that frameSeek stopped (one made ready before it is needed draws nothing while it waits) runs again
+  let stepped = false;
+  const go = () => { last = performance.now(); if (stepped) { stepped = false; renderer.setAnimationLoop(frame); } };
 
   const api: Director = {
     duration, script,
     time: () => held ?? t,
     playing: () => held === null && t < duration,
     seek(s) { held = clamp(s, 0, duration); },
-    play() { if (held !== null) { t = held; held = null; } if (t >= duration) t = 0; ended = false; last = performance.now(); },
+    play() { if (held !== null) { t = held; held = null; } if (t >= duration) t = 0; ended = false; go(); },
     pause() { held = t; },
-    replay() { t = 0; held = null; ended = false; last = performance.now(); },
+    replay() { t = 0; held = null; ended = false; go(); },
     skip() { t = duration; held = null; if (!ended) { ended = true; o.onEnd?.(); } },
     setStyle(id) { styleId = id; given = null; restyle(); },
     setStyleDef(d) { given = d; restyle(); },
     cameras: () => C.cameras,
     cameraPose: () => ({ pos: [...lastPose.pos] as Vec3, look: [...lastPose.look] as Vec3, fov: lastPose.fov }),
     partAt: (id, part) => { const a = cast.get(id)?.actor; if (!a) return null; const p = a.point(part as never); return [p.x, p.y, p.z]; },
+    openTo: (from, dir) => {
+      sightRay.set(v(from), v(dir).normalize()); sightRay.near = 0.05; sightRay.far = 60;
+      return sightRay.intersectObjects(setSolids.map((x) => x.mesh), true)[0]?.distance ?? 60;
+    },
     blocked: (from, to) => {
       const cam = v(from);
       if (setSolids.some((x) => x.small && x.box.clone().expandByScalar(0.05).containsPoint(cam))) return true;
@@ -1310,20 +1424,49 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
       if (moodChanged) restyle();
     },
     frameSeek(s, now) {
-      renderer.setAnimationLoop(null); held = clamp(s, 0, duration);
+      if (resting || over) return;
+      renderer.setAnimationLoop(null); stepped = true; held = clamp(s, 0, duration);
       if (now !== undefined) { governed.frame(now); if ((nFrame++ % 30) === 0) governed.refreshPeople(); }
       draw(held);
     },
-    dispose() {
-      ro?.disconnect();
-      renderer.setAnimationLoop(null);
+    rest() {
+      if (resting || over || !shares) return;
+      if (tier === "low") { api.dispose(); return; } // (a phone with little memory: closed for good, and wake() says build it again)
+      resting = true;
       governed.dispose();
+      kit.setActive(false);
+      // (the shaders stay: small, and slow to build)
+      const keep = new Set<unknown>();
+      scene.traverse((x: any) => { for (const m of Array.isArray(x.material) ? x.material : x.material ? [x.material] : []) keep.add(m); });
+      hold.release(scene, keep);
+    },
+    async wake() {
+      if (!resting) return !over;
+      if (over || !shares) return false;
+      flushReleased(); // (gone already, or now: never a few seconds into the scene)
+      const again = acquireRenderer(T, container, prof);
+      if (again.renderer !== renderer) { again.release(); return false; }
+      hold = again;
+      renderer.shadowMap.enabled = RENDER_AS.on; renderer.shadowMap.type = RENDER_AS.type;
+      kit.setActive(true);
+      resize();
+      await kit.compile(scene, camera).catch(() => {});
+      if (over) return false;
+      governed = govern();
+      resting = false; last = performance.now();
+      return true;
+    },
+    dispose() {
+      if (over) return;
+      over = true;
+      ro?.disconnect();
+      if (!resting) { renderer.setAnimationLoop(null); governed.dispose(); }
       fx.dispose(); people.dispose();
       blobGeo.dispose(); blobMat.dispose(); blobTex.dispose();
       for (const p of Array.from(props.values())) p.dispose();
-      set.dispose(); kit.dispose();
+      set.dispose(); kit.dispose(); talk?.dispose();
       if (propKey) void import("./carProp").then((m) => m.dropCarParts(propKey));
-      release(root);
+      hold.release(root);
       const w = window as any;
       if (w.__frameStep?.owner === api) delete w.__frameStep;
     },
@@ -1347,7 +1490,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
       } else if (dbgGrid) dbgGrid.visible = false;
       camera.position.set(pos[0], pos[1], pos[2]); camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(look[0], look[1], look[2]);
       focus.x = look[0]; focus.z = look[2];
-      kit.update(1 / 30, camera, focus); set.update(held, 1 / 30); kit.render(scene, camera);
+      kit.update(1 / 30, camera, focus); set.update(held, 1 / 30, camera); kit.render(scene, camera);
       for (const r of hidden) r.visible = true;
     },
     part: (id: string, part: string) => { const a = cast.get(id)?.actor; if (!a) return null; const p = a.point(part as never); return [p.x, p.y, p.z]; },

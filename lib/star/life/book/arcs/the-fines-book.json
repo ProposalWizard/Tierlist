@@ -1,8 +1,8 @@
 {
  "id": "arc-the-fines-book",
- "title": "The fines book",
+ "title": "It's for the jar",
  "owner": "capt",
- "summary": "The senior pros run a fines book: late, wrong socks, phone at dinner. This week you're in it for something you didn't do. A season on, you're asked to run it.",
+ "summary": "There's a red book, and there's a jar. Wrong socks is a tenner. Phone at dinner's twenty. {capt.short} reads it out on a Friday, in the voice off the football results. This week you're in it, for somebody else's phone. It costs more if you argue. Nobody's ever asked him what the money's for.",
  "size": "small",
  "about": {
   "who": [
@@ -40,32 +40,32 @@
   }
  ],
  "vars": {
-  "path": "none",
+  "path": "paid",
   "deep": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-book",
-   "title": "The book",
-   "text": "You were fined for something you didn't do. A season later you ran the fines book."
+   "title": "Twelve jars",
+   "text": "There's twelve now. You've had a man round to look at the floor. You still don't know what it's for."
   },
   {
    "id": "not-the-book",
-   "title": "Not the book",
-   "text": "You turned down the fines book, and got fined for your haircut."
+   "title": "Asking",
+   "text": "It's in the book, that you asked. It says what you asked. It doesn't say what the answer was."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "fnb-1",
-   "title": "Fined",
+   "title": "Phone at dinner",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-fnb-1",
-    "title": "Fined",
+    "title": "Phone at dinner",
     "category": "squad",
     "place": "compound:dressing-room",
     "size": "small",
@@ -82,7 +82,8 @@
      ]
     },
     "setup": [
-     "The fines book is a red notebook that lives on the physio bed. {capt.short} reads it out every Friday. This week: \"{you.short}, phone at dinner, twenty quid.\" It wasn't you. It was the lad next to you."
+     "Friday. {capt.short}'s got the red book out. He does it in the voice off the football results. \"Wrong socks, ten pounds.\"",
+     "\"{you.short}.\" His voice goes down at the end. \"Phone at dinner. TWENTY.\" It wasn't your phone. It was the lad on the next peg. He's looking at the ceiling."
     ],
     "talk": {
      "start": "f1",
@@ -90,24 +91,27 @@
       "f1": {
        "who": "capt",
        "say": [
-        "\"Twenty quid in the jar. Anything to say?\""
+        "\"Anything to say?\""
        ],
        "replies": [
         {
          "id": "pay",
-         "label": "Pay it.",
+         "label": "Put twenty in the jar.",
          "tone": "humble",
          "end": "paid"
         },
         {
          "id": "grass",
-         "label": "\"It was him, not me.\"",
+         "label": "\"It was him.\"",
          "tone": "honest",
-         "goto": "f2"
+         "goto": "f2",
+         "var": {
+          "path": "grassed"
+         }
         },
         {
          "id": "appeal",
-         "label": "\"I'd like to appeal.\"",
+         "label": "\"Can I appeal?\"",
          "tone": "confident",
          "goto": "f3"
         },
@@ -122,27 +126,59 @@
       "f2": {
        "who": "capt",
        "say": [
-        "The lad next to you goes red. \"Grassing's forty,\" {capt.short} says. \"It's in the rules. Page one.\""
+        "\"Grassing.\" He licks his finger, and he turns back a page. \"Page one. FORTY.\" The lad on the next peg's gone the same colour as the book."
        ],
        "replies": [
         {
          "id": "pay",
-         "label": "Pay the forty.",
+         "label": "Put forty in the jar.",
          "tone": "humble",
-         "end": "grassed"
+         "end": "paid"
+        },
+        {
+         "id": "for",
+         "label": "\"What's it all FOR, anyway?\"",
+         "tone": "fiery",
+         "goto": "f4"
         }
        ]
       },
       "f3": {
        "who": "capt",
        "say": [
-        "\"Appeals are heard by the court.\" The court is three senior pros on the bench. They vote in about a second."
+        "\"Course you can.\" He turns to the back. \"It's a tenner to appeal.\" You put a tenner in. \"You've lost,\" he says."
        ],
        "replies": [
         {
          "id": "pay",
-         "label": "Pay double.",
+         "label": "Put the twenty in as well.",
          "tone": "humble",
+         "end": "paid"
+        },
+        {
+         "id": "for",
+         "label": "\"What's it all FOR, anyway?\"",
+         "tone": "fiery",
+         "goto": "f4"
+        }
+       ]
+      },
+      "f4": {
+       "who": "capt",
+       "say": [
+        "He looks at the jar. It's a big jar. \"It's for the jar,\" he says. He writes something down. \"Asking. That's a fiver.\""
+       ],
+       "replies": [
+        {
+         "id": "pay",
+         "label": "Put the lot in.",
+         "tone": "humble",
+         "end": "paid"
+        },
+        {
+         "id": "change",
+         "label": "\"Have you got change for a fifty?\"",
+         "tone": "confident",
          "end": "paid"
         }
        ]
@@ -151,27 +187,8 @@
      "ends": {
       "paid": [
        {
-        "text": "You put the twenty in the jar. The lad next to you buys your coffee for a week without being asked.",
-        "effects": {
-         "team": 1
-        },
-        "npc": [
-         {
-          "slot": "capt",
-          "respect": 4,
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "paid"
-         }
-        }
-       }
-      ],
-      "grassed": [
-       {
-        "text": "You pay forty. The lad pays his twenty. For a month nobody passes you the ketchup.",
+        "if": "arc.path=='grassed'",
+        "text": "You have your chips dry for a month. Nobody'll pass you the ketchup.",
         "effects": {
          "team": -1
         },
@@ -181,12 +198,20 @@
           "respect": -2
          }
         ],
-        "arc": {
-         "set": {
-          "path": "grassed"
-         }
-        },
         "noteSquad": "grassed-in-the-fines-book"
+       },
+       {
+        "text": "The lad on the next peg gets you a coffee every morning that week. He gets it wrong. You've not got the heart.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": 2,
+          "respect": 4
+         }
+        ]
        }
       ]
      }
@@ -204,12 +229,12 @@
      }
     ]
    },
-   "hint": "You're in the fines book",
+   "hint": "The red book's out",
    "cutscene": "cs-dressing-room"
   },
   {
    "id": "fnb-1d-deep",
-   "title": "The real culprit",
+   "title": "Whose is that?",
    "stage": "3d",
    "after": {
     "beat": "fnb-1",
@@ -220,7 +245,7 @@
    },
    "event": {
     "id": "arc-fnb-1d-deep",
-    "title": "The real culprit",
+    "title": "Whose is that?",
     "category": "squad",
     "place": "club:gym",
     "size": "small",
@@ -234,7 +259,9 @@
      ]
     },
     "setup": [
-     "You find out who did it: the wrong socks were the new lad's, nineteen, terrified of {capt.short}."
+     "{if sameClub}The gym.{/if}{if !sameClub}Your old gym. You've come back for your trainers.{/if}",
+     "{if arc.path=='paid'}The lad off the next peg's got you a plant. \"I've not slept,\" he says.{/if}{if arc.path=='grassed'}The lad off the next peg's on the next bike. He's not spoken to you since. He's pedalling like he's late.{/if}",
+     "Then there's a phone going. It's his. You're not allowed phones in the gym."
     ],
     "talk": {
      "start": "a",
@@ -242,24 +269,24 @@
       "a": {
        "who": "capt",
        "say": [
-        "The lad catches your eye in the gym and looks away very fast."
+        "A head comes round the door. It's him with the red book. \"Whose is THAT?\""
        ],
        "replies": [
         {
          "id": "cover",
-         "label": "Say nothing. Pay it.",
+         "label": "\"Mine. Sorry.\"",
          "tone": "kind",
          "end": "cover"
         },
         {
          "id": "tell",
-         "label": "Tell the captain the truth.",
-         "tone": "honest",
+         "label": "Look at the lad.",
+         "tone": "cold",
          "end": "tell"
         },
         {
          "id": "make",
-         "label": "Make the lad tell him himself.",
+         "label": "\"Well, ANSWER it.\"",
          "tone": "brave",
          "end": "make"
         }
@@ -269,11 +296,15 @@
      "ends": {
       "cover": [
        {
-        "text": "The lad brings you a coffee every morning for a month.",
+        "text": "\"That's twice. It doubles.\" The lad's got his mouth open. It was his mum. She rings him every day, to see what he's had for his dinner.",
+        "effects": {
+         "team": 2,
+         "boss": -1
+        },
         "npc": [
          {
           "slot": "capt",
-          "bond": 2
+          "respect": -2
          }
         ],
         "remember": [
@@ -285,6 +316,7 @@
         ],
         "arc": {
          "set": {
+          "path": "paid",
           "deep": "cover"
          }
         },
@@ -293,11 +325,14 @@
       ],
       "tell": [
        {
-        "text": "{capt.short} fines the lad double and refunds you in front of everyone.",
+        "text": "\"It's my mum,\" says the lad. The pen comes out. \"What's she ringing you at DINNER for?\" \"That's what I said,\" says the lad. It's forty.",
+        "effects": {
+         "team": -1
+        },
         "npc": [
          {
           "slot": "capt",
-          "respect": 4
+          "respect": 3
          }
         ],
         "arc": {
@@ -310,11 +345,15 @@
       ],
       "make": [
        {
-        "text": "He does, shaking. {capt.short} halves his fine for owning up.",
+        "text": "\"It's my mum,\" says the lad. The red book goes down on the bike. A hand comes out for the phone. He's on there twenty minutes. He comes back with a list of everything the lad can't eat.",
+        "effects": {
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "capt",
-          "respect": 5
+          "bond": 3,
+          "respect": 4
          }
         ],
         "arc": {
@@ -340,23 +379,26 @@
      }
     ]
    },
-   "hint": "You know who did the thing you were fined for"
+   "hint": "There's a phone going, in the gym",
+   "requires": [
+    "capt.goals>=0 || !sameClub"
+   ]
   },
   {
    "id": "fnb-2",
-   "title": "The red notebook",
+   "title": "Her or the jars",
    "stage": "3d",
    "after": {
     "beat": "fnb-1",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     11,
+     26
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-fnb-2",
-    "title": "The red notebook",
+    "title": "Her or the jars",
     "category": "squad",
     "place": "compound:dressing-room",
     "size": "small",
@@ -370,27 +412,34 @@
      ]
     },
     "setup": [
-     "A season on. {capt.short} is leaving in the summer. On Friday he hands you the red notebook in front of everyone.",
-     "{if arc.path=='grassed'}Somebody coughs the word \"forty\".{/if}",
-     "{if arc.deep=='cover'}The new lad still brings you coffee sometimes.{/if}",
-     "{if arc.deep=='make'}The new lad owned up because of you.{/if}"
+     "Friday. {capt.short} gives you the red book. \"My wife wants the garage back,\" he says. \"She says it's her or the jars.\"",
+     "There's nine jars. They're all full.",
+     "{if arc.path=='grassed' && sameClub && capt.goals>=0}Somebody behind you says \"page one\", in the voice.{/if}"
     ],
     "choices": [
      {
       "id": "take",
-      "label": "Take it and read out the first fine.",
+      "label": "\"Go on, then. Give it here.\"",
       "tone": "confident",
       "outcomes": [
        {
-        "text": "\"{capt.short}. Handing over late. Fifty.\" The room goes up. He pays it in coins.",
+        "text": "You do the voice. \"Nine jars, in a garage. FIFTY POUNDS.\" He's never been in it before. He has to borrow it. That's nine jars in your hall now. You've got to go sideways to get to the toilet.",
         "effects": {
-         "team": 2
+         "team": 2,
+         "energy": -4
         },
         "npc": [
          {
           "slot": "capt",
-          "respect": 4,
-          "bond": 6
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "capt",
+          "tag": "took-the-jars-off-me",
+          "strength": 2
          }
         ],
         "arc": {
@@ -401,15 +450,34 @@
      },
      {
       "id": "pass",
-      "label": "\"Give it to someone else.\"",
-      "tone": "humble",
+      "label": "\"Nine? What am I meant to do with NINE?\"",
+      "tone": "honest",
       "outcomes": [
        {
-        "text": "He gives it to the loudest lad in the room, who fines you on his first day for a haircut.",
+        "if": "!sameClub || !capt.goals>=0",
+        "text": "\"Asking,\" he says. \"That's a fiver.\" He waits for it. Then he drives off. You can hear the jars all the way down to the main road.",
+        "effects": {
+         "energy": 1
+        },
         "npc": [
          {
           "slot": "capt",
-          "respect": -1
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "not-the-book"
+        }
+       },
+       {
+        "text": "\"Asking,\" he says. \"That's a fiver.\" He gives the book to the lad on the next peg. He's not got the voice for it. He does you for your hair, and he says sorry.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": -1
          }
         ],
         "arc": {
@@ -429,9 +497,16 @@
       ],
       "order": "best"
      }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub || !capt.goals>=0",
+      "place": "home:driveway",
+      "setupSwap": "It's him with the red book, on your drive, with a trailer. He gives you it. \"My wife wants the garage back,\" he says. \"She says it's her or the jars.\""
+     }
     ]
    },
-   "hint": "A season on, the fines book"
+   "hint": "The red book's out again"
   }
  ]
 }

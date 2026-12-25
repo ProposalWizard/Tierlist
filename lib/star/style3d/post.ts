@@ -8,10 +8,14 @@
  * vignette and grain. Pixel style draws the scene small and the pass scales it
  * up with nearest-neighbour.
  *
+ * A LONG TV LENS (setSoft, goal celebrations, 25 Dec 2026): everything well behind the man in focus goes soft, so he
+ * stands out from the fans. Two small passes at half size, then one more read here. Off unless a shot asks for it.
+ *
  * Low quality: no pass at all (straight to the screen, ACES on), except the
  * pixel style, whose whole point is the small render (and that is cheaper).
  */
 import type { PostLook } from "./styles";
+import { safeCompileAsync } from "../three3d/safeCompile";
 import { setToonSkinMark, toonSkinFixOn, TOON_SKIN_MARK, TOON_SKIN } from "./toon/shader";
 
 const VERT = /* glsl */ `
@@ -28,9 +32,13 @@ uniform float cNear, cFar, exposure, time, dpr;
 uniform float edge, edgeW, posterize, posterMix, halftone, grain, bloom, bloomThresh, sat, contrast, vignette, palette, dither;
 uniform vec3 edgeColor, tint, lift, burstColor;
 uniform float burst, impact, lite, skinFix;
+uniform sampler2D tSoft;
+uniform float softOn, softNear, softFar;
+uniform vec4 behind;
 varying vec2 vUv;
 
 float linD(float d) { float z = d * 2.0 - 1.0; return (2.0 * cNear * cFar) / (cFar + cNear - z * (cFar - cNear)); }
+float softAt(vec2 uv) { return smoothstep(0.0, 0.3, smoothstep(softNear, softFar, linD(texture2D(tDepth, uv).r))); }
 vec3 aces(vec3 x) { x *= exposure; return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 vec3 toSRGB(vec3 c) { return mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
 float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
@@ -60,6 +68,35 @@ void main() {
   vec4 c4 = texture2D(tColor, vUv);
   vec3 c = c4.rgb;
   float skinK = skinFix > 0.5 ? 1.0 - smoothstep(0.03, 0.09, abs(c4.a - ${TOON_SKIN_MARK.toFixed(2)})) : 0.0;
+
+  // the long lens: what is well behind him comes from the soft copy (made without him, so he leaves no halo)
+  float softK = 0.0;
+  if (softOn > 0.5) {
+    softK = softAt(vUv);
+    // his edge stays smooth: it goes over to the soft picture as the four neighbours do
+    softK = min(softK, 0.25 * (softAt(vUv + vec2(px.x, 0.0)) + softAt(vUv - vec2(px.x, 0.0)) + softAt(vUv + vec2(0.0, px.y)) + softAt(vUv - vec2(0.0, px.y))));
+    c = mix(c, texture2D(tSoft, vUv).rgb, softK);
+    skinK *= 1.0 - softK;
+  }
+  // a talk: what is behind the people is a little darker and softer than they are
+  float bk = behind.y > 0.0 ? smoothstep(behind.x, behind.y, linD(texture2D(tDepth, vUv).r)) : 0.0;
+  if (bk > 0.02) {
+    vec3 s = c; float n = 1.0;
+    for (int i = 0; i < 12; i++) {
+      if (lite > 0.5 && i >= 6) break;
+      float a = float(i) * 2.39996, r = sqrt((float(i) + 0.7) / 12.0) * behind.w * bk;
+      vec2 at = vUv + vec2(cos(a) * res.y / res.x, sin(a)) * r;
+      // nobody in front bleeds into it
+      float far = step(behind.x, linD(texture2D(tDepth, at).r));
+      s += min(texture2D(tColor, at).rgb, vec3(2.0)) * far; n += far;
+    }
+    c = s / n;
+    // the bright things come down more than the dark ones, so the place stays readable
+    float l = max(max(c.r, c.g), c.b);
+    c *= mix(1.0, behind.z / (1.0 + 0.8 * l), bk);
+    // and cooler: a warm wall is the colour of skin, and he sank into it
+    c = mix(c, luma(c) * vec3(0.92, 1.0, 1.1), 0.5 * bk * (1.0 - behind.z) * 2.0);
+  }
 
   // glow: two rings of bright samples
   if (bloom > 0.0) {
@@ -116,7 +153,7 @@ void main() {
     float e = (abs(dl - dr) + abs(du - dd)) / max(dc, 0.001);
     // near things get lines; the far crowd stays soft
     float far = smoothstep(150.0, 60.0, dc);
-    c = mix(c, edgeColor, smoothstep(0.06, 0.2, e) * edge * far);
+    c = mix(c, edgeColor, smoothstep(0.06, 0.2, e) * edge * far * (1.0 - softK));
   }
 
   // palette + ordered dither (pixel)
@@ -146,8 +183,58 @@ void main() {
 }
 `;
 
+/** Half size: the picture behind him, each corner's share by how far behind it is (how soft it goes rides in the alpha). */
+const SOFT_DOWN = /* glsl */ `
+precision highp float;
+uniform sampler2D tColor, tDepth;
+uniform vec2 res;
+uniform float cNear, cFar, softNear, softFar;
+varying vec2 vUv;
+float linD(float d) { float z = d * 2.0 - 1.0; return (2.0 * cNear * cFar) / (cFar + cNear - z * (cFar - cNear)); }
+void main() {
+  vec2 px = 0.5 / res;
+  vec3 sum = vec3(0.0); float w = 0.0, kk = 0.0;
+  for (int i = 0; i < 4; i++) {
+    vec2 uv = vUv + px * vec2(i < 2 ? -1.0 : 1.0, (i == 0 || i == 2) ? -1.0 : 1.0);
+    float k = smoothstep(softNear, softFar, linD(texture2D(tDepth, uv).r));
+    sum += min(texture2D(tColor, uv).rgb, vec3(8.0)) * k; w += k; kk += k * k;
+  }
+  gl_FragColor = vec4(sum / max(w, 1e-4), kk / max(w, 1e-4));
+}`;
+
+/** A round blur of that copy: wider the further behind him it is; nothing nearer than it runs into it. */
+const SOFT_BLUR = /* glsl */ `
+precision highp float;
+uniform sampler2D tSrc;
+uniform vec2 res;
+uniform float size, taps;
+varying vec2 vUv;
+void main() {
+  vec4 c0 = texture2D(tSrc, vUv);
+  // under him there is no picture behind: take it from all round, so his edge has something to meet
+  float R = size * (c0.a > 0.02 ? c0.a : 1.0);
+  vec3 sum = c0.rgb * c0.a; float w = c0.a;
+  for (int i = 0; i < 28; i++) {
+    if (float(i) >= taps) break;
+    float a = float(i) * 2.39996, r = sqrt((float(i) + 0.5) / taps) * R;
+    vec4 s = texture2D(tSrc, vUv + vec2(cos(a) * res.y / res.x, sin(a)) * r);
+    sum += s.rgb * s.a; w += s.a;
+  }
+  gl_FragColor = vec4(sum / max(w, 1e-4), 1.0);
+}`;
+
+/** Metres from the camera where the picture starts to go soft and where it is fully soft, and how soft: the blur's radius as a share of the picture's height. */
+export interface SoftBack { near: number; far: number; size: number; /** Reads per point of the blur (24; fewer on a middling phone). */ taps?: number }
+
 export interface StylePost {
+  /** A long lens for the frames from now on (null: everything sharp, as always). */
+  setSoft(s: SoftBack | null): void;
   render(scene: any, camera: any, look: PostLook, full: boolean, burst?: number, burstColor?: string, impact?: number, lite?: boolean): void;
+  /**
+   * Build every shader (and send every picture) for where render() will draw with these same settings, a few
+   * milliseconds at a time, before the first frame needs them all at once. Draws nothing.
+   */
+  compile(scene: any, camera: any, look: PostLook, full: boolean): Promise<void>;
   /** Free the GPU pictures (they come back by themselves on the next render). */
   release(): void;
   dispose(): void;
@@ -169,13 +256,26 @@ export function makeStylePost(T: any, renderer: any): StylePost {
   const rts: Record<"lin" | "near", any> = { lin: mkRT(false), near: mkRT(true) };
   const u: Record<string, { value: any }> = {
     tColor: { value: null }, tDepth: { value: null }, res: { value: new T.Vector2(1, 1) },
-    cNear: { value: 0.1 }, cFar: { value: 300 }, exposure: { value: 1 }, time: { value: 0 }, dpr: { value: 1 },
+    behind: { value: new T.Vector4(0, 0, 1, 0) }, cNear: { value: 0.1 }, cFar: { value: 300 }, exposure: { value: 1 }, time: { value: 0 }, dpr: { value: 1 },
     edge: { value: 0 }, edgeW: { value: 1 }, posterize: { value: 4 }, posterMix: { value: 0 }, halftone: { value: 0 },
     grain: { value: 0 }, bloom: { value: 0 }, bloomThresh: { value: 1 }, sat: { value: 1 }, contrast: { value: 1 },
     vignette: { value: 0 }, palette: { value: 0 }, dither: { value: 0 },
     skinFix: { value: 0 }, edgeColor: { value: new T.Color() }, burstColor: { value: new T.Color() }, burst: { value: 0 }, impact: { value: 0 }, lite: { value: 0 }, tint: { value: new T.Vector3(1, 1, 1) }, lift: { value: new T.Vector3() },
+    tSoft: { value: null }, softOn: { value: 0 }, softNear: { value: 10 }, softFar: { value: 20 },
   };
   const mat = new T.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: FRAG, depthTest: false, depthWrite: false });
+  // the long lens's two half-size pictures, made the first time a shot asks for one
+  let soft: SoftBack | null = null, half: { a: any; b: any; down: any; blur: any } | null = null;
+  const makeHalf = () => {
+    const rt = () => new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false });
+    const pass = (fragmentShader: string, uniforms: any) => new T.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader, depthTest: false, depthWrite: false });
+    return {
+      a: rt(), b: rt(),
+      down: pass(SOFT_DOWN, { tColor: u.tColor, tDepth: u.tDepth, res: u.res, cNear: u.cNear, cFar: u.cFar, softNear: u.softNear, softFar: u.softFar }),
+      blur: pass(SOFT_BLUR, { tSrc: { value: null }, res: u.res, size: { value: 0 }, taps: { value: 24 } }),
+    };
+  };
+  const dropHalf = () => { half?.a.dispose(); half?.b.dispose(); half?.down.dispose(); half?.blur.dispose(); half = null; u.tSoft.value = null; };
   const quad = new T.Mesh(new T.PlaneGeometry(2, 2), mat);
   quad.frustumCulled = false;
   const qs = new T.Scene();
@@ -214,6 +314,8 @@ export function makeStylePost(T: any, renderer: any): StylePost {
       u.time.value = (performance.now() - t0) / 1000;
       u.dpr.value = look.pixel ? 1 : dpr;
       u.exposure.value = look.exposure;
+      const bh = full ? look.behind : undefined;
+      if (bh) u.behind.value.set(bh.from, bh.to, bh.dim, bh.soft); else u.behind.value.set(0, 0, 1, 0);
       // Low: the pass only scales the pixel picture up (no lines, glow or dots)
       const on = full ? 1 : 0;
       u.edge.value = look.edge * on; u.edgeW.value = look.edgeWidth;
@@ -225,13 +327,50 @@ export function makeStylePost(T: any, renderer: any): StylePost {
       u.edgeColor.value.set(look.edgeColor).convertLinearToSRGB();
       u.burst.value = burst * on; u.impact.value = impact; u.burstColor.value.set(burstColor).convertLinearToSRGB();
       u.tint.value.set(...look.tint); u.lift.value.set(...look.lift);
+      // (a slow phone's lighter pass keeps the lens, with fewer reads: the crowd must not jump into focus mid-shot)
+      u.softOn.value = soft && full && !look.pixel ? 1 : 0;
+      if (soft && u.softOn.value) {
+        half ??= makeHalf();
+        const hw = Math.max(8, w >> 1), hh = Math.max(8, h >> 1);
+        if (half.a.width !== hw || half.a.height !== hh) { half.a.setSize(hw, hh); half.b.setSize(hw, hh); }
+        u.softNear.value = soft.near; u.softFar.value = soft.far;
+        half.blur.uniforms.tSrc.value = half.a.texture; half.blur.uniforms.size.value = soft.size; half.blur.uniforms.taps.value = lite ? 8 : soft.taps ?? 24;
+        const auto = renderer.autoClear;
+        renderer.autoClear = false;
+        for (const [m, to] of [[half.down, half.a], [half.blur, half.b]]) { quad.material = m; renderer.setRenderTarget(to); renderer.render(qs, qc); }
+        renderer.autoClear = auto;
+        quad.material = mat; renderer.setRenderTarget(null);
+        u.tSoft.value = half.b.texture;
+      }
       renderer.render(qs, qc);
     },
+    setSoft(s) { soft = s; },
+    async compile(scene, camera, look, full) {
+      const pics = new Set<any>();
+      scene.traverse((o: any) => {
+        for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : [])
+          for (const x of [...Object.values(m), ...Object.values(m.uniforms ?? {}).map((k: any) => k?.value)] as any[]) if (x?.isTexture && !x.isRenderTargetTexture && x.image) pics.add(x);
+      });
+      let t = performance.now();
+      const breathe = async () => { if (performance.now() - t > 10) { await new Promise((r) => setTimeout(r, 0)); t = performance.now(); } };
+      for (const x of Array.from(pics)) { try { renderer.initTexture(x); } catch { /* sent on its first draw */ } await breathe(); }
+      const direct = !full && !look.pixel;
+      const was = renderer.getRenderTarget(), tm = renderer.toneMapping;
+      renderer.toneMapping = direct ? T.ACESFilmicToneMapping : T.NoToneMapping;
+      renderer.setRenderTarget(direct ? null : look.pixel ? rts.near : rts.lin);
+      // (it picks each shader's variant now, from the target set; only the waiting is later)
+      let job: Promise<unknown> = Promise.resolve();
+      try { job = safeCompileAsync(renderer, scene, camera, 5000); } catch { /* built on first use */ }
+      renderer.setRenderTarget(was); renderer.toneMapping = tm;
+      await job.catch(() => {});
+    },
     release() {
+      dropHalf();
       rts.lin.dispose(); rts.near.dispose();
       rts.lin.depthTexture?.dispose(); rts.near.depthTexture?.dispose();
     },
     dispose() {
+      dropHalf();
       rts.lin.dispose(); rts.near.dispose();
       rts.lin.depthTexture?.dispose(); rts.near.depthTexture?.dispose();
       mat.dispose(); quad.geometry.dispose();

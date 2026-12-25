@@ -91,9 +91,12 @@ export interface Garden3DProps {
   levels?: GardenLevelsOpt | null;
   /** A ride ended: the horse's energy and the laps, to put on the career (gardenLevels.ts applyRide). */
   onRide?: (r: RideReport) => void;
+  /** Test page only (/star-garden3d-dev?rec=1, lib/star/garden3d/rec.ts): level 1's garden made like the Rec's picture,
+   *  in the weather of this month. Absent = the garden as it is. */
+  rec?: { month: number; weather?: "sun" | "rain" } | null;
 }
 
-export default function Garden3D({ career, onBack, backLabel = "Home", onShop, onCasino, casinoNote, onTraining, onHouse, onStreet, onPhone, arrive = "gate", sky, where = "career", embedded = false, onTime, onMatch, levels, onRide }: Garden3DProps) {
+export default function Garden3D({ career, onBack, backLabel = "Home", onShop, onCasino, casinoNote, onTraining, onHouse, onStreet, onPhone, arrive = "gate", sky, where = "career", embedded = false, onTime, onMatch, levels, onRide, rec }: Garden3DProps) {
   // the career clock, top middle (components/star/ClockPill.tsx)
   const live = useLiveClock(career, onTime);
   const holder = useRef<HTMLDivElement>(null);
@@ -207,7 +210,7 @@ export default function Garden3D({ career, onBack, backLabel = "Home", onShop, o
         const fixedStep = q.get("film") === "1" ? 1 / 30 : undefined;
         // the Old garden knows only "high" | "low" (sceneOld.ts is frozen)
         const start = (): Promise<GardenController> => newMod
-          ? newMod.startGarden(el, cbs, data, { quality: tier, fixedStep, edit: approvedRef.current, isDead: () => dead, levels: levelsOpt })
+          ? newMod.startGarden(el, cbs, data, { quality: tier, fixedStep, edit: approvedRef.current, isDead: () => dead, levels: levelsOpt, rec })
           // (the Old garden has no casino or pitch: it starts at the gate)
           : oldMod!.startGarden(el, cbs, { ...data, arrive: data.arrive === "shop" ? "shop" : "gate" }, { quality: tier === "low" ? "low" : "high", fixedStep });
         let c: GardenController;
