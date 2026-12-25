@@ -2,10 +2,11 @@
 import { Archive, ArchiveRestore, ClipboardList, Copy, Ellipsis, Film, History as Clock, PenLine, Send, Sparkles } from "lucide-react";
 import { Fragment, Suspense, useEffect, useMemo, useState } from "react";
 import { useLocation, useParams, useSearchParams } from "wouter";
+import { whoDid } from "../../../../shared/lists";
 import type { VideoCard } from "../../../../shared/types";
 import { Answer, Back, Button, copy, Empty, IconButton, jobText, Menu, Notice, Tabs, Wait } from "../../kit";
 import { backTo } from "../../lib/back";
-import { cache, useQ } from "../../lib/hub";
+import { cache, useAct, useQ } from "../../lib/hub";
 import { usePeople, useSpace, useWhen } from "../../lib/me";
 import { useTitle } from "../../lib/title";
 import { pickFiles, useDrop } from "../library/files";
@@ -39,11 +40,18 @@ export default function Video() {
       <div className={css.bar}><div><Back href={backTo("/plan")} label="Plan" /></div>{v && <Step key={`step${id}`} v={v} posts={data?.posts} part={part} go={go} files={files} setFiles={setFiles} />}{v && <More key={`more${id}`} v={v} data={data} part={part} edits={edits} />}</div>
       {v && <Title key={id} code={v.code} value={v.title} label="Title of this video" readOnly={!space.may.edit} save={(title) => edits.set(v, { title })} />}
       {v && <Facts key={`facts${id}`} v={v} edits={edits} />}
+      {v?.working && !v.archivedAt && <Working v={v} is={v.working} />}
       {v?.archivedAt && <div className={css.away}><Notice action={space.may.edit && <Button small onClick={() => void edits.away([v], false)}>Bring it back</Button>}>This video is put away.</Notice></div>}
       {v && <Tabs className={css.tabs} value={part} onValue={go} label="Parts of this video" options={NAMES.map((n) => ({ ...n, count: n.value === "review" ? v.openNotes : null }))} />}
       <div className={css.part}><Answer of={q} lines={6}>{(d) => <Suspense fallback={<Wait />}><P key={id} data={d} go={go} upload={setFiles} /></Suspense>}</Answer></div>
     </>
   );
+}
+
+/** What somebody or their Claude is doing on it right now, in their own words, so two people don't do the same. It goes by itself after a day, or when a new version or a post comes in. */
+function Working({ v, is }: { v: VideoCard; is: NonNullable<VideoCard["working"]> }) {
+  const { may } = useSpace(), when = useWhen(), people = usePeople(), end = useAct("video.working");
+  return <div className={css.now}><p><b>{whoDid(is, people.name)}</b> is on it: {is.text} <small>{when.ago(is.at)}</small></p>{may.edit && <Button text small busy={end.busy} onClick={() => void end.run({ id: v.id, text: null })}>Not any more</Button>}</div>;
 }
 
 /** The one thing to do next, or in plain words where it stands. In the part it belongs to it isn't said twice. */
