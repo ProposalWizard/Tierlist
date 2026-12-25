@@ -163,3 +163,22 @@ describe("a post that did not go out", () => {
     f.r.as(H(), "post.log", { accountId: f.acc.tt.id, videoId: f.videos[0]!, again: true }); f.r.answers.forget(); const t = await say(me, "open", { what: id }); expect(t).toMatch(/\nThe hub will not try it again by itself\.\n/); expect(t).toMatch(/\nThe video is out already on Knowitball \(TikTok\), since Mon 28 Dec 10:01 \(today\)\.\n/);
   });
 });
+
+describe("the days ahead", () => {
+  const head = async (from: string, more: object = {}) => first(await say(me, "calendar", { from, ...more }));
+  it("are asked for the way people say them", async () => {
+    for (const [from, days] of [["next 7 days", "Mon 28 Dec (today) to Sun 3 Jan"], ["the next two weeks", "Mon 28 Dec (today) to Sun 10 Jan"], ["last 7 days", "Tue 22 Dec to Mon 28 Dec (today)"], ["over the last 3 days", "Sat 26 Dec to Mon 28 Dec (today)"], ["next week", "Mon 4 Jan to Sun 10 Jan"], ["Last week", "Mon 21 Dec to Sun 27 Dec (yesterday)"], ["this weekend", "Sat 2 Jan to Sun 3 Jan"], ["this month", "Tue 1 Dec to Thu 31 Dec"], ["next month", "Fri 1 Jan to Sun 31 Jan"], ["last month", "Sun 1 Nov to Mon 30 Nov"], ["monday", "Mon 28 Dec (today) to Sun 3 Jan"]] as const) expect(await head(from), from).toBe(`Knowitball, ${days}. London time.`);
+    expect(await head("next week", { days: 2 })).toContain("Mon 4 Jan to Tue 5 Jan"); expect(await no(me, "calendar", { from: "next 90 days" })).toBe("62 days at most in one go."); expect(await no(me, "calendar", { from: "next 0 days" })).toContain("is not a day the hub can read");
+    // The first and the last day of a month, wherever today stands in it.
+    d.clock.now = Date.parse("2027-01-31T10:00:00Z"); f.r.answers.forget(); expect(await head("next month")).toContain("Mon 1 Feb (tomorrow) to Sun 28 Feb"); expect(await head("last month")).toContain("Tue 1 Dec to Thu 31 Dec"); expect(await head("this weekend")).toContain("Sat 30 Jan (yesterday) to Sun 31 Jan (today)");
+  });
+  it("the results take the same words, for what has been", async () => {
+    expect(first(await say(me, "results", { from: "last 7 days" }))).toBe(first(await say(me, "results", { days: 7 }))); expect(first(await say(me, "results", { from: "this week" }))).toBe("Knowitball results, today."); expect(first(await say(me, "results", { from: "last weekend" }))).toBe("Knowitball results, 26 to 27 Dec."); expect(await no(me, "results", { from: "next week" })).toBe('"next week" hasn\'t happened yet.');
+  });
+  it("every planned video says what it still misses, so nobody opens them one by one", async () => {
+    f.r.as(H(), "doc.save", { videoId: f.videos[6]!, kind: "script", body: "He guarded an empty goal." }); f.r.as(H(), "words.save", { videoId: f.videos[7]!, accounts: [{ accountId: f.acc.tt.id, words: { caption: "Only on TikTok" } }] }); f.r.as(H(), "version.approve", { id: f.r.as(H(), "video.get", { id: f.videos[1]! }).versions[0]!.id }); await say(me, "prepare_post", { video: "short 3", time: "now", accounts: ["tiktok"] });
+    const t = await say(grok, "calendar", { from: "next 7 days" }), of = (n: string) => new RegExp(`\\n- planned: [^\\n]* · ${n} "[^\\n]*" · \\w+ · \\w+ · ([^·\\n]+) · v\\w+(?:\\n|$)`).exec(t)?.[1];
+    expect([of("short 001"), of("short 002"), of("short 003"), of("short 007"), of("short 008"), of("long 001"), of("static 001")]).toEqual(["has v1 (needs a yes) and words, no post yet", "has v1 (approved) and words, no post yet", "has v1 (needs a yes) and words, its post has no time yet", "has a script, no video or words yet", "has words, no script or video yet", "no script, video or words yet", "no picture or words yet"]);
+    expect(t).toContain("\nNothing on: Thu 31 Dec to Sun 3 Jan\n");
+  });
+});

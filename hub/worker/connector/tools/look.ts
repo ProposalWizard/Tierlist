@@ -9,11 +9,11 @@ import { SITE_NAMES } from "../../../shared/link";
 import { bookId } from "../../../shared/post";
 import { ageSays, cap, earlier, NUMBER_NAMES, scoreSays } from "../../../shared/reading";
 import { biggestDrop, ENOUGH, pct, readLeft, timesWord } from "../../../shared/results";
-import { addDays, bytes, clip, dayOf, short, weekStart } from "../../../shared/time";
+import { addDays, bytes, clip, dayOf, daysBetween, short, weekStart } from "../../../shared/time";
 import type * as T from "../../../shared/types";
 import { countrySays, fromSays, shares, whoSays } from "../../../shared/viewers";
-import { block, called, dots, either, fit, kindWord, line, list, MOST, n, oops, otherDay, part, parts, PIECE, piece, place, places, planOf, quote, quoteLines, tool, VIDEO, videoLine, views, type Desk, type Said } from "./kit";
-import { pickAccounts, readDay, readLink, readSpan, theVideo } from "./pick";
+import { block, called, dots, either, fit, kindWord, lacks, line, list, MOST, n, oops, otherDay, part, parts, PIECE, piece, place, places, planOf, quote, quoteLines, tool, VIDEO, videoLine, views, type Desk, type Said } from "./kit";
+import { pickAccounts, readDay, readDays, readLink, readSpan, theVideo } from "./pick";
 import { askYes, boardWords, docText, exampleFull, exampleLine, exampleRead, jobFull, jobLine, isOff, jobsInOrder, kindsSaid, live, notesPart, outLine, postFull, postLine, saysLine, scoresOf, versionLines, week, wordsLines } from "./show";
 
 const zKind = z.enum(KINDS).optional();
@@ -66,24 +66,26 @@ export const today = tool({
 /* ---------------------------------------------------------------- calendar */
 export const calendar = tool({
   name: "calendar", title: "Calendar", uses: [],
-  about: "What goes out and when, day by day: booked posts, posts that need a yes, planned videos, what went out, empty days, each account against its weekly target. For \"what's on this week?\", \"where are the gaps?\".",
-  args: z.strictObject({ from: z.string().optional().describe("today (default), this week, last week, 2026-12-28"), days: z.number().int().min(1).max(62).optional().describe("Default 7") }),
+  about: "What goes out and when, day by day: booked posts, posts that need a yes, planned videos and what they still miss, what went out, empty days, each account against its weekly target. For \"what's on this week?\", \"where are the gaps?\".",
+  args: z.strictObject({ from: z.string().optional().describe("today (default), next week, last 7 days, 2026-12-28"), days: z.number().int().min(1).max(62).optional() }),
   run: (d, a) => {
-    const from = a.from ? firstDay(d, a.from) : d.today, many = a.days ?? 7, to = addDays(from, many - 1), r = d.ask("calendar.range", { from, to }), empty: string[] = [], out: string[] = [], moved = d.ask("videos.list", { from, to, limit: 500 }).filter((v) => otherDay(d, v));
+    const span = a.from ? readDays(d, a.from) : null, from = span?.from ?? (a.from ? firstDay(d, a.from) : d.today), many = a.days ?? (span ? daysBetween(span.from, span.to) + 1 : 7); if (many > 62) throw oops("bad", "62 days at most in one go."); const to = addDays(from, many - 1), r = d.ask("calendar.range", { from, to }), empty: string[] = [], out: string[] = [], moved = d.ask("videos.list", { from, to, limit: 500 }).filter((v) => otherDay(d, v));
     for (let i = 0; i < many; i++) {
       const day = addDays(from, i), on = (ms: number | null) => ms != null && dayOf(ms, d.space.tz) === day, gone = wentOut(d, r, day), posts = r.posts.filter((p) => on(p.at) && p.state !== "done"), plans = r.plans.filter((v) => v.planDate === day);
-      const lines = [...gone.map((x) => `out: ${x.replace(/ \((today|yesterday)\)/, "")}`), ...posts.map((p) => postLine(d, p)), ...plans.map((v) => `planned: ${dots(v.planTime, called(v, 60), STAGE_NAMES[v.stage].toLowerCase(), v.who && d.name(v.who), v.id)}`), ...moved.filter((v) => v.planDate === day).map((v) => `planned here, but ${otherDay(d, v)}: ${dots(called(v, 60), v.id)}`)];
-      if (lines.length) out.push(part(`${d.day(day)}${gone.length || posts.length ? "" : day < d.today ? ": nothing went out" : ": nothing booked"}`, lines, many > 14 ? 8 : 15)!); else empty.push(d.day(day));
+      const lines = [...gone.map((x) => `out: ${x.replace(/ \((today|yesterday)\)/, "")}`), ...posts.map((p) => postLine(d, p)), ...plans.map((v) => `planned: ${dots(v.planTime, called(v, 60), STAGE_NAMES[v.stage].toLowerCase(), v.who && d.name(v.who), lacks(v), v.id)}`), ...moved.filter((v) => v.planDate === day).map((v) => `planned here, but ${otherDay(d, v)}: ${dots(called(v, 60), v.id)}`)];
+      if (lines.length) out.push(part(`${d.day(day)}${gone.length || posts.length ? "" : day < d.today ? ": nothing went out" : ": nothing booked"}`, lines, many > 14 ? 8 : 15)!); else empty.push(day);
     }
     // The week that was asked about, not always this one. And with empty days ahead, what is nearly finished and could fill them, without what is planned in these days already.
     const w = week(d, from > d.today || to < d.today ? from : d.today), this_ = w.day === weekStart(d.today), ahead = to >= d.today && empty.length > 0, ready = ahead ? d.ask("videos.list", { stage: "review", limit: 60 }).filter((v) => v.postState == null && !v.out && v.latest && !r.plans.some((p) => p.id === v.id)).sort((x, y) => Number(!!y.approved) - Number(!!x.approved) || x.openNotes - y.openNotes) : [];
-    const text = parts(`${line(d.space.name, 40)}, ${d.day(from)} to ${d.day(to)}. London time.`, ...out, empty.length ? `Nothing on: ${empty.join(", ")}` : null, part("Made, with no post yet (could fill an empty day):", ready.map((v) => dots(called(v, 60), v.approved ? `v${v.approved.n} approved` : `v${v.latest!.n} needs a yes`, v.planDate && `planned ${d.day(v.planDate)}`, v.openNotes > 0 && n(v.openNotes, "open note"), v.who && d.name(v.who), v.id)), 6), part("Drafts with no time yet:", r.loose.map((p) => postLine(d, p)), 10), part(`${this_ ? "This week" : "That week"} (${d.day(w.day)} to ${d.day(w.to)}), out or booked against the target:`, w.lines, 16), `The calendar: ${d.url("calendar")}`);
+    const text = parts(`${line(d.space.name, 40)}, ${d.day(from)} to ${d.day(to)}. London time.`, ...out, empty.length ? `Nothing on: ${runs(d, empty)}` : null, part("Made, with no post yet (could fill an empty day):", ready.map((v) => dots(called(v, 60), v.approved ? `v${v.approved.n} approved` : `v${v.latest!.n} needs a yes`, v.planDate && `planned ${d.day(v.planDate)}`, v.openNotes > 0 && n(v.openNotes, "open note"), v.who && d.name(v.who), v.id)), 6), part("Drafts with no time yet:", r.loose.map((p) => postLine(d, p)), 10), (many <= 14 || (from <= d.today && to >= d.today)) && part(`${this_ ? "This week" : "That week"} (${d.day(w.day)} to ${d.day(w.to)}), out or booked against the target:`, w.lines, 16), `The calendar: ${d.url("calendar")}`);
     return text.length <= MOST ? text : `${text.slice(0, MOST).replace(/\n[^\n]*$/, "")}\n\nThe rest is left out. Ask for fewer days.`;
   },
 });
 
-/** "this week" and "last week" start on a Monday. A weekday that is today means today here. */
-function firstDay(d: Desk, s: string): string { const w = /^(this|last|next) week$/i.exec(s.trim())?.[1]?.toLowerCase(); return w ? addDays(weekStart(d.today), w === "last" ? -7 : w === "next" ? 7 : 0) : /^(mon|tue|wed|thu|fri|sat|sun)/i.exec(s.trim())?.[1]?.toLowerCase() === new Date(`${d.today}T12:00:00Z`).toUTCString().slice(0, 3).toLowerCase() ? d.today : readDay(d, s); }
+/** Days, with three or more in a row said as one stretch: "Wed 30 Dec, Fri 1 Jan to Sun 3 Jan". */
+const runs = (d: Desk, days: string[]): string => days.reduce<string[][]>((all, x) => { const l = all.at(-1); if (l && daysBetween(l.at(-1)!, x) === 1) l.push(x); else all.push([x]); return all; }, []).flatMap((l) => (l.length < 3 ? l.map((x) => d.day(x)) : [`${d.day(l[0]!)} to ${d.day(l.at(-1)!)}`])).join(", ");
+/** A weekday that is today means today here. */
+function firstDay(d: Desk, s: string): string { return /^(mon|tue|wed|thu|fri|sat|sun)/i.exec(s.trim())?.[1]?.toLowerCase() === new Date(`${d.today}T12:00:00Z`).toUTCString().slice(0, 3).toLowerCase() ? d.today : readDay(d, s); }
 
 /* ---------------------------------------------------------------- find */
 const WHAT = ["videos", "examples", "pages", "whiteboards", "files", "partners", "accounts", "everything", "put away"] as const;

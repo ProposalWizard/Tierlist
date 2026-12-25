@@ -34,6 +34,7 @@ export function facts(c: Ctx, vs: T.Video[]): Kept[] {
   const open = count((l) => `SELECT videoId k, count(*) n FROM notes WHERE videoId IN (${l}) AND doneAt IS NULL AND parentId IS NULL GROUP BY videoId`);
   const script = count((l) => `SELECT videoId k, count(*) n FROM docs WHERE videoId IN (${l}) AND kind='script' AND archivedAt IS NULL AND length(trim(body))>0 GROUP BY videoId`);
   const ex = count((l) => `SELECT videoId k, count(*) n FROM videoSwipes WHERE videoId IN (${l}) GROUP BY videoId`);
+  const own = count((l) => `SELECT videoId k, count(*) n FROM videoWords WHERE videoId IN (${l}) AND words IS NOT NULL GROUP BY videoId`);
   // With no picture of its own, a video that is out shows the one its newest post has: the day in front puts the newest first.
   const pub = new Map(each<{ k: string; n: number; v: number | null; last: number; pic: string | null }>(c, ids, (l) => `SELECT videoId k, count(*) n, sum(views) v, max(at) last, substr(max(printf('%015d', at) || thumb), 16) pic FROM published WHERE videoId IN (${l}) AND goneAt IS NULL GROUP BY videoId`).map((r) => [r.k, r]));
   const posts = new Map<string, { id: string; state: T.Post["state"]; at: number | null }>();
@@ -52,7 +53,7 @@ export function facts(c: Ctx, vs: T.Video[]): Kept[] {
     return {
       ...v, pic: ready(pics.get(v.coverId ?? "")) ?? ready(picOf(l, pics)), thumb: out?.pic ?? null, said: said.get(v.id) ?? null,
       latest: l ? { id: l.id, n: l.n, at: l.at, by: l.by, approved: !!l.approvedAt, seconds: l.seconds } : null, approved: a ? { id: a.id, n: a.n } : null,
-      versions: nVer.get(v.id) ?? 0, openNotes: open.get(v.id) ?? 0, hasScript: (script.get(v.id) ?? 0) > 0, examples: ex.get(v.id) ?? 0,
+      versions: nVer.get(v.id) ?? 0, openNotes: open.get(v.id) ?? 0, hasScript: (script.get(v.id) ?? 0) > 0, ownWords: own.has(v.id), examples: ex.get(v.id) ?? 0,
       nextPostAt: p?.at ?? null, postState: p?.state ?? null, postId: p?.id ?? null, views: out?.v ?? null, out: out?.n ?? 0, outAt: out?.last ?? null,
     };
   });
@@ -63,6 +64,7 @@ const SHOWN: [table: string, video: string, shows?: string[]][] = [
   ["videos", "SELECT ROW.id"], ["versions", "SELECT ROW.videoId"], ["videoSwipes", "SELECT ROW.videoId"],
   ["notes", "SELECT ROW.videoId", ["ROW.videoId", "ROW.doneAt IS NULL", "ROW.parentId IS NULL"]],
   ["docs", "SELECT ROW.videoId", ["ROW.videoId", "ROW.kind", "ROW.archivedAt IS NULL", "length(trim(ROW.body))>0"]],
+  ["videoWords", "SELECT ROW.videoId", ["ROW.videoId", "ROW.words IS NULL"]],
   ["posts", "SELECT ROW.videoId", ["ROW.videoId", "ROW.state", "ROW.at"]],
   ["published", "SELECT ROW.videoId", ["ROW.videoId", "ROW.views", "ROW.at", "ROW.thumb", "ROW.goneAt IS NULL"]],
   ["events", `SELECT ROW.videoId WHERE ROW.kind IN ${DOING}`, ["ROW.videoId", "ROW.kind", "ROW.data", "ROW.by", "ROW.via", "ROW.label", "ROW.at"]],
