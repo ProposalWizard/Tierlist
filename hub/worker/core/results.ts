@@ -176,7 +176,7 @@ export const resultRules = {
       // A video that never had a code gets the next free one, once: its key remembers that it came in, whatever it is called later.
       const mark = v.num == null && v.key ? `loaded:${v.key}` : null; if (v.num == null && !mark) throw oops("bad", `"${v.title}" has no code and no key.`);
       if (mark ? c.db.all("SELECT 1 FROM meta WHERE key=?", mark).length : c.t.videos.first("kind=? AND num=?", v.kind, v.num!)) continue; const id = newId("v"), when = v.at ?? c.now, num = v.num ?? nextNum(c, v.kind); if (mark) c.db.run("INSERT INTO meta (key,value) VALUES (?,?)", mark, JSON.stringify(id));
-      for (const [k, val] of [["hook", v.hook], ["series", v.series]] as const) if (val) c.db.run("INSERT OR IGNORE INTO lists (kind,value,sort) VALUES (?,?,0)", k, val);
+      for (const [k, val] of [["hook", v.hook], ["series", v.series]] as const) if (val) c.db.run("INSERT OR IGNORE INTO lists (kind,value,sort,auto) VALUES (?,?,0,1)", k, val);
       c.t.videos.insert({ id, kind: v.kind, num, code: String(num).padStart(3, "0"), title: v.title, stage: v.stage, who: v.who ? c.person(v.who) : null, hook: v.hook ?? null, series: v.series ?? null, audience: null, note: v.note ?? null, planDate: v.planDate ?? null, planTime: v.planTime ?? null, planAccounts: null, words: null, approvedVersionId: null, latestVersionId: null, coverId: null, swipeId: null, by, via: "system", at: when, changedAt: when, stageAt: when, archivedAt: null });
       if (v.script?.trim()) c.t.docs.insert({ id: newId("d"), videoId: id, kind: "script", title: "Script", body: tidyEnd(v.script), rev: 1, by, via: "system", at: when, changedBy: by, changedVia: "system", changedAt: when, archivedAt: null }); added.videos++;
     }
