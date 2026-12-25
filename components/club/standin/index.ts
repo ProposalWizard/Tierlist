@@ -32,7 +32,7 @@ export const createStandIn: CreateClubView = (canvas) => {
     gl.render(scene, cam); if (dt > 0) fps += (1 / dt - fps) * 0.05;
   };
   const resize = () => { const r = canvas.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); gl.setPixelRatio(Math.min(2, devicePixelRatio)); gl.setSize(W, H, false); aim(); };
-  resize();
+  const raiders = new THREE.Group(); scene.add(raiders); resize();
   return {
     ready: Promise.resolve(), step: (dt) => { if (!paused) step(dt); }, resize, pause: (v) => { paused = v; }, setDusk: (v) => { sun.intensity = 2.2 - v * 1.9; }, setQuality() {}, top: (id) => { const t = things.get(id)?.t; return t ? tall(t.kind, t.level) : 0; },
     stats: () => ({ draws: gl.info.render.calls, triangles: gl.info.render.triangles, fps: Math.round(fps), quality: "low" }),
@@ -58,6 +58,11 @@ export const createStandIn: CreateClubView = (canvas) => {
       set(p, ms = 0) { vx = vy = 0; if (ms) glide = { from: { ...pose }, to: { ...pose, ...p }, t: 0, ms }; else { glide = null; Object.assign(pose, p); clamp(); aim(); } },
       zoomBy(k, px, py) { glide = null; const a = ground(px, py), far = side() * Q * 0.74; pose.zoom += Math.log(k) / Math.log(far / 9); clamp(); aim(); const b = ground(px, py); pose.x += a.fx - b.fx; pose.y += a.fy - b.fy; clamp(); aim(); },
     },
+    raid(r) {
+      while (raiders.children.length) raiders.remove(raiders.children[0]); for (const k of Array.from(things.values())) k.m.scale.y = r && r.hurt[k.t.id] !== undefined ? Math.max(0.08, tall(k.t.kind, k.t.level) * r.hurt[k.t.id]) : k.m.scale.y; if (!r) return;
+      for (const m of r.men) { const b = mesh(m.act === "off" ? 0x888888 : m.kind === "sunday" ? 0xd3222a : m.kind === "winger" ? 0xffe14d : 0x7a1015), w = m.kind === "centrehalf" ? 0.5 : 0.3; b.scale.set(w, w * 3, w); b.position.set(m.x * Q, w * 1.5, m.y * Q); raiders.add(b); } for (const k of r.balls) { const b = mesh(0xffffff); b.scale.set(0.2, 0.2, 0.2); b.position.set(k.x * Q, k.up, k.y * Q); raiders.add(b); }
+    },
+    hit: (id) => { const k = things.get(id); if (k) k.bump = 0.4; },
     collect: (id) => { const k = things.get(id); if (k) k.bump = 0.7; }, celebrate: (id) => { const k = things.get(id); if (k) k.bump = 1; },
     dispose() { gl.dispose(); },
   };

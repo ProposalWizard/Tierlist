@@ -4,7 +4,7 @@ import type { Club } from "./rules";
 export interface Goal { id: string; name: string; want: number; tickets: number; have: (c: Club) => number }
 const best = (type: BuildingId) => (c: Club) => c.buildings.reduce((n, b) => (b.type === type ? Math.max(n, b.level) : n), 0);
 const many = (type: BuildingId) => (c: Club) => c.buildings.filter((b) => b.type === type && b.level > 0).length;
-const squad = (c: Club) => PLAYER_IDS.reduce((n, p) => n + c.players[p], 0);
+const squad = (c: Club) => PLAYER_IDS.reduce((n, p) => n + c.players[p], 0) + c.resting.reduce((n, r) => n + r.n, 0);
 const g = (id: string, name: string, want: number, tickets: number, have: Goal["have"]): Goal => ({ id, name, want, tickets, have });
 export const GOALS: Goal[] = [
   g("clear5", "Clear 5 things off your land", 5, 2, (c) => c.tally.cleared),

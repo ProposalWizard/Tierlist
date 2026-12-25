@@ -5,12 +5,13 @@
  * the game also runs as a plain folder (tools/club/page.mjs).
  */
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { BUILDINGS, BUILDING_IDS, CLEAR, PLAYERS, PLAYER_IDS, STADIUM_NAMES, STADIUM_WANTS, type BuildingId, type Coin, type Price } from "../../lib/club/data";
+import { BUILDINGS, BUILDING_IDS, CLEAR, KICKS, PLAYERS, PLAYER_IDS, STADIUM_NAMES, STADIUM_WANTS, type BuildingId, type Coin, type Price } from "../../lib/club/data";
 import { GOALS, ready } from "../../lib/club/goals";
-import { boostOf, buildersOf, byId, countOf, holds, hourly, limitOf, priceOf, squadRoom, squadSize, standing, stadiumLevel, ticketsFor, waiting, whyNotClear, whyNotPlace, whyNotTrain, whyNotUpgrade, type Building, type Club, type Happening, type No } from "../../lib/club/rules";
+import { boostOf, buildersOf, openFoes, pot, byId, countOf, holds, hourly, limitOf, priceOf, squadRoom, squadSize, standing, stadiumLevel, ticketsFor, waiting, whyNotClear, whyNotPlace, whyNotTrain, whyNotUpgrade, type Building, type Club, type Happening, type No } from "../../lib/club/rules";
 import type { CreateClubView } from "../../lib/club/view-api";
+import { FOES } from "../../lib/club/foes";
 import { bubble, Game, SAY, type Shot } from "./game";
-import { Arrows, Boot, Bricks, Coins, Clock, Cross, Finger, Hat, Loud, Lock, Spade, Tick, Trophy, Up } from "./icons";
+import { Arrows, Boot, Bricks, Coins, Clock, Cross, Finger, Hat, Loud, Lock, Spade, Star, Tick, Trophy, Up } from "./icons";
 import { asset } from "./asset";
 import "./club.css";
 
@@ -48,8 +49,11 @@ function Picture({ g, type, level }: { g: Game; type: BuildingId; level: number 
 function Over({ g }: { g: Game }) {
   const s = useSyncExternalStore(g.subscribe, g.get, g.get), { club: c } = s, builders = buildersOf(c); if (!s.up) return <div className="cb-load" role="status"><div><small>Knowitball</small><b>Stadium Royale</b>{s.broke ? <button className="cb-go" onClick={() => location.reload()}>Try again</button> : <span>Mowing the pitch</span>}</div></div>;
   const b = s.sel === null ? undefined : byId(c, s.sel), o = s.sel === null ? undefined : c.obstacles.find((k) => k.id === s.sel), won = ready(c).length, busy = s.placing || s.sheet || s.away;
+  const hand = s.lesson && <div className="cb-hand" ref={(el) => { g.hand = el; }}><div><Finger /><b>{s.trip ? "Tap to send them on" : s.lesson.id === "stadium" && c.cash < BUILDINGS.stadium.cost[1] ? `Save up ${BUILDINGS.stadium.cost[1]}` : s.lesson.say}</b></div></div>, toast = s.toast && <p className="cb-toast" role="status" key={s.toast.n}>{s.toast.text}</p>;
+  if (s.trip) return <><AwayDay g={g} s={s} />{hand}{toast}</>;
   return <>
     <Signs g={g} s={s} />
+    {s.sheet === "attack" && <Attack g={g} s={s} />}
     <header className="cb-top">
       {(["cash", "talent"] as Coin[]).map((k) => { const I = Coins[k], most = holds(c, k); return <div key={k} className="cb-bar" data-count={k} data-kind={k} data-full={c[k] >= most || undefined} aria-label={`${k} ${num(c[k])} of ${num(most)}`}><i style={{ transform: `scaleX(${Math.min(1, c[k] / most)})` }} /><I s={24} /><b><Count n={c[k]} /></b><small>of {short(most)}</small></div>; })}
       <div className="cb-chip" aria-label={`${c.tickets} gold tickets`}><Coins.tickets s={21} /><b>{c.tickets}</b></div>
@@ -57,14 +61,14 @@ function Over({ g }: { g: Game }) {
     </header>
     {s.party && <Party g={g} level={s.party.level} key={s.party.n} />}
     {s.placing ? <Placing g={g} s={s} /> : b ? <Panel g={g} s={s} b={b} /> : o ? <Rubbish g={g} s={s} id={o.id} /> : !busy && <nav className="cb-dock">
-      <button className="cb-side" onClick={() => g.no("Away days are being built next")} aria-label="Attack, not open yet"><Boot /><span>Attack</span><em><Lock s={14} /></em></button>
+      <button className="cb-side" data-aim="attack" onClick={() => g.sheet("attack")}><Boot /><span>Attack</span></button>
       <button className="cb-side" onClick={() => g.sheet("goals")}><Trophy /><span>Goals</span>{won > 0 && <u>{won}</u>}</button>
       <button className="cb-go" data-aim="build" onClick={() => g.sheet("build")}><Bricks s={26} />Build</button>
     </nav>}
     {s.sheet === "build" && <Build g={g} s={s} />}{s.sheet === "goals" && <Goals g={g} s={s} />}
     {s.away && <WhileAway g={g} s={s} />}
-    {s.lesson && <div className="cb-hand" ref={(el) => { g.hand = el; }}><div><Finger /><b>{s.lesson.id === "stadium" && c.cash < BUILDINGS.stadium.cost[1] ? `Save up ${BUILDINGS.stadium.cost[1]}` : s.lesson.say}</b></div></div>}
-    {s.toast && <p className="cb-toast" role="status" key={s.toast.n}>{s.toast.text}</p>}
+    {hand}
+    {toast}
   </>;
 }
 
@@ -152,6 +156,35 @@ function WhileAway({ g, s }: { g: Game; s: Shot }) {
     {men > 0 && <p>{men} {men === 1 ? "player" : "players"} ready</p>}{cleared > 0 && <p>{cleared} cleared</p>}
     <div className="cb-haul">{a.cash > 0 && <span><Coins.cash s={34} />{num(a.cash)}</span>}{a.talent > 0 && <span><Coins.talent s={34} />{num(a.talent)}</span>}</div>
     <button className="cb-go" onClick={() => g.collectAll()}>{a.cash + a.talent > 0 ? "Collect it all" : "Carry on"}</button></div>;
+}
+/* ---------- away days ---------- */
+const RULES = ["Half the ground", "The stadium", "Everything"];
+const Stars = ({ n, s = 22 }: { n: number; s?: number }) => <span className="cb-stars" aria-label={`${n} of 3 stars`}>{[1, 2, 3].map((k) => <Star key={k} s={s} on={n >= k} />)}</span>;
+const Kit = ({ of }: { of: [string, string] }) => <svg className="cb-kit" width="46" height="46" viewBox="0 0 46 46" aria-hidden><path d="M15 5 3 12l5 10 5-3v22h20V19l5 3 5-10-12-7c-2 4-14 4-16 0Z" fill={of[0]} stroke={of[1]} strokeWidth="2.500" strokeLinejoin="round" /></svg>;
+/** Who to visit. A whole page, not a sheet: the counters stay on top. */
+function Attack({ g, s }: { g: Game; s: Shot }) {
+  const { club: c, t } = s, open = openFoes(c), next = FOES.findIndex((_, i) => i < open && (c.stars[i] ?? 0) < 3), tired = c.resting.reduce((n, r) => n + r.n, 0), back = Math.max(0, ...c.resting.map((r) => r.end - t));
+  return <section className="cb-page" role="dialog" aria-label="Attack"><header><h2>Attack</h2><button onClick={() => g.sheet(null)} aria-label="Close"><Cross s={22} /></button></header>
+    <ul className="cb-rules">{RULES.map((r) => <li key={r}><Star s={20} />{r}</li>)}</ul>
+    <ul className="cb-foes">{FOES.map((f, i) => { const n = c.stars[i] ?? 0, shut = i >= open; return <li key={f.name} data-shut={shut || undefined}><Kit of={f.kit} /><div><b>{f.name}</b>{shut ? <small>Win a star at {FOES[i - 1].name}</small> : <small><Coins.cash s={17} />{num(pot(c, i, f.ground.cash))} <Coins.talent s={17} />{num(pot(c, i, f.ground.talent))}</small>}</div><Stars n={n} />{shut ? <i><Lock s={20} /></i> : <button data-aim={i === next ? "visit" : undefined} data-main={i === next || undefined} onClick={() => g.visit(i)}>Go</button>}</li>; })}</ul>
+    <footer>{PLAYER_IDS.filter((p) => c.players[p] > 0).map((p) => <span key={p}><b>{c.players[p]}</b> {PLAYERS[p].name}{c.players[p] > 1 && "s"}</span>)}{tired > 0 && <span className="cb-tired"><b>{tired}</b> resting, {span(back)}</span>}{squadSize(c) === 0 && <span>No players yet. Sign some at the training pitch</span>}</footer></section>;
+}
+/** Over somebody else's ground: the three things worth a star, the clock, and your men. */
+function AwayDay({ g, s }: { g: Game; s: Shot }) {
+  const d = s.trip!, f = FOES[d.foe], w = d.score, won = [w.half, w.stadium, w.all], [sure, setSure] = useState(false), left = Math.ceil(d.left); if (d.phase === "end") return <FullTime g={g} s={s} />;
+  return <>
+    <header className="cb-day"><div><button onClick={() => (d.phase === "look" || sure ? g.whistle() : setSure(true))}>{d.phase === "look" ? "Leave" : sure ? "Sure?" : "End"}</button><b>{f.name}</b><span><Coins.cash s={18} />{num(pot(s.club, d.foe, w.cash))}</span><span><Coins.talent s={18} />{num(pot(s.club, d.foe, w.talent))}</span><time data-low={left <= 30 || undefined}>{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</time></div>
+      <ul>{RULES.map((r, i) => <li key={r} data-won={won[i] || undefined}><Star s={19} on={won[i]} />{r}{i !== 1 && !won[i] && <i style={{ transform: `scaleX(${Math.min(1, i ? w.part : w.part * 2)})` }} />}</li>)}</ul></header>
+    <nav className="cb-bench">{PLAYER_IDS.map((p) => <button key={p} data-on={d.pick === p && d.bench[p] > 0 || undefined} data-off={!d.bench[p] || undefined} onClick={() => g.choose(p)}><b>{PLAYERS[p].name}</b><small>{KICKS[p].how}</small><u>{d.bench[p]}</u></button>)}<button className="cb-fast" aria-pressed={d.fast} data-on={d.fast || undefined} onClick={() => g.hurry()} aria-label="Twice as fast"><b>2x</b></button></nav>
+  </>;
+}
+function FullTime({ g, s }: { g: Game; s: Shot }) {
+  const d = s.trip!, k = d.got!, w = k.score, won = [w.half, w.stadium, w.all], opens = (s.club.stars[d.foe] ?? 0) > 0 && k.best === w.stars && k.tickets === w.stars && w.stars > 0 ? FOES[d.foe + 1] : undefined;
+  return <div className="cb-away cb-full" role="dialog" aria-label="Full time"><p>{FOES[d.foe].name}</p><h2>{w.stars === 3 ? "Shut the lot" : w.stars ? "Good day out" : "Not today"}</h2>
+    <ul>{RULES.map((r, i) => <li key={r} data-won={won[i] || undefined} style={{ animationDelay: `${i * 0.22}s` }}><Star s={62} on={won[i]} /><b>{r}</b></li>)}</ul>
+    <div className="cb-haul">{k.cash > 0 && <span><Coins.cash s={30} />{num(k.cash)}</span>}{k.talent > 0 && <span><Coins.talent s={30} />{num(k.talent)}</span>}{k.tickets > 0 && <span><Coins.tickets s={30} />{k.tickets}</span>}</div>
+    {(k.cash < pot(s.club, d.foe, w.cash) && w.cash > 0 && s.club.cash >= holds(s.club, "cash")) && <p>Your ticket office is full</p>}{opens && <p>Next: {opens.name}</p>}
+    <button className="cb-go" onClick={() => g.back()}>Home</button></div>;
 }
 /** The stadium has gone up: the one big moment. */
 function Party({ g, level }: { g: Game; level: number }) {
