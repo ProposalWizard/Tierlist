@@ -14,8 +14,10 @@ export type GroundId =
   | "rec"
   /** The five-a-side cage: hard court, a high fence, a goal painted on it. */
   | "cage"
-  /** City's training ground: a pitch, a fence, trees. */
+  /** City's training ground: a pitch, a fence, trees; a hedge behind one goal. */
   | "training"
+  /** The garages behind the house: a goal chalked on the doors, one street lamp. */
+  | "garages"
   /** City's own ground: small stands close to the pitch, four floodlights. */
   | "small"
   /** The biggest ground in the country: the game's own stadium. */
@@ -28,7 +30,7 @@ export type End = "road" | "hedge";
 
 /** What the place is, set before the 3D is built. Only for the places that are not the game's own stadium. */
 export interface PlaceSpec {
-  id: "rec" | "cage" | "training";
+  id: Exclude<GroundId, "small" | "national">;
   rain: boolean;
   /** No sun: a flat grey day. */
   grey: boolean;
@@ -82,10 +84,10 @@ function lightOf(g: PlaceSpec, base: TodLook): TodLook {
   if (g.gold) return { ...base, fog: { color: "#d2a07e", near: 60, far: 330 }, sunDisc: 0 };
   return {
     ...base,
-    sunDir: [-0.46, 0.78, 0.42], sunColor: "#e3ece8", sunIntensity: 1.05, sunDisc: 0,
-    env: 0.72, hemi: { sky: "#cfdad8", ground: "#4b5344", intensity: 1.45 },
-    fog: { color: "#b3beb9", near: 26, far: 190 },
-    exposure: 1, contrast: 1.06, sat: 0.94, tint: [0.975, 1.005, 1], lift: [0.002, 0.004, 0.006], bloom: 0.12, vignette: 0.24,
+    sunDir: [-0.46, 0.78, 0.42], sunColor: "#eaf0ea", sunIntensity: 1.9, sunDisc: 0,
+    env: 0.72, hemi: { sky: "#cfdad8", ground: "#77806a", intensity: 4.2 },
+    fog: { color: "#b3beb9", near: 18, far: 150 },
+    exposure: 1, contrast: 0.94, sat: 1, tint: [0.975, 1.005, 1], lift: [0.012, 0.015, 0.018], bloom: 0.12, vignette: 0.16,
   };
 }
 
@@ -96,6 +98,7 @@ export const CAGE = { x0: CX - 16, x1: CX + 16, y0: -0.9, y1: 38, fenceH: 4.5 };
 export function cameraGround(id: GroundId): CamGround | undefined {
   if (id === "rec") return { ...OPEN_GROUND, y0: -13, backMax: 0.24 };
   if (id === "training") return { ...OPEN_GROUND, y0: -14, backMax: 0.24 };
+  if (id === "garages") return { x0: CX - 14, x1: CX + 14, y0: -0.4, y1: 24, edge: "fence", fenceH: 2.6, backMax: 0.4 };
   if (id === "cage") return { x0: CAGE.x0, x1: CAGE.x1, y0: CAGE.y0, y1: CAGE.y1, edge: "fence", fenceH: CAGE.fenceH, backMax: 0.3 };
   return undefined;
 }

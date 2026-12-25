@@ -49,6 +49,7 @@ export function buildPicture(served: Scenario, plan: MomentPlan): Scenario {
   const receiver: Receiver | null = plan.finish === undefined ? s.receiver : plan.finish > 0 ? { skill: plan.finish, roleLabel: "the striker" } : null;
   return {
     ...s,
+    ...(plan.you ? { player: { ...s.player, x: plan.you[0], y: plan.you[1] } } : {}),
     defenders, teammates: s.kind === "penalty" ? s.teammates : [],
     runner: mates[0] ?? null, secondaryRunners: mates.slice(1),
     passTarget: mates[0] && s.passTarget ? { ...mates[0].pos } : null,
@@ -83,6 +84,7 @@ export function pictureFor(matchId: string, momentId: string): Scenario | null {
 export function namesOf(plan: MomentPlan): Record<string, string> {
   const out: Record<string, string> = {};
   (plan.mates ?? []).forEach((m, i) => { if (m.who) out[`run${i}`] = CAST[m.who].sid; });
+  plan.def.forEach((d, i) => { const w = plan.foe?.[d]; if (w) out[`def${i}`] = CAST[w].sid; });
   return out;
 }
 export const extraSid = (e: Extra, i: number): string => (e.who ? CAST[e.who].sid : `watch${i}`);

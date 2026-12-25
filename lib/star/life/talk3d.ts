@@ -96,6 +96,8 @@ const SPOTS: Record<LocationId, Spot> = {
   rec: { at: [-3.1, 2], side: 141, gap: 1.28 },
   carwash: { at: [-1.7, 3.35], side: 192, gap: 1.25 },
   busstop: { at: [-1.75, 2.5], side: 205, gap: 1.25 },
+  // the clear floor between the table and the units (inside; also not looked at through this camera)
+  kitchen: { at: [-0.2, -0.7], side: 180, gap: 1.1 },
 };
 /** How far each of you turns from the other towards the camera (degrees): two people square on to each other show it
  *  only the sides of their heads. */

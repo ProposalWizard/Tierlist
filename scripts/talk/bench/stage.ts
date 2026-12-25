@@ -51,7 +51,7 @@ W.__stage = {
   /** One face, as it is worn in a talk. */
   face(name: FaceName, on: ShotWish["size"], who?: string) {
     const him = who ?? ids.find((i) => i !== "you")!;
-    live!.rig.cue({ n: ++n, kind: "react", who: him, text: "", seconds: 1, feel: { face: name, amount: 0.8, act: "none" } }, t);
+    live!.rig.cue({ n: ++n, kind: "react", who: him, text: "", seconds: 1, feel: { face: name, amount: 0.8, act: "none", how: "say" } }, t);
     live!.want({ size: on, who: him }); go(1.3);
   },
   async open(o: { set: LocationId; mood?: MoodId; who?: string; skin?: string; light?: "soft" | "hard"; still?: boolean; as?: string }) {

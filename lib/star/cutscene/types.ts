@@ -42,7 +42,7 @@ export type LocationId =
   // training compound, your house's front door and hallway (set.options: car, tier)
   | "driveway" | "car-bay" | "front-door"
   // the story mode's places outside (25 Dec 2026: storySetsOut.ts, presets/storyLocationsOut.ts)
-  | "rec" | "carwash" | "busstop"
+  | "rec" | "cage" | "carwash" | "busstop" | "terrace"
   // story mode's inside places (storySetsIn.ts)
   | "kitchen";
 

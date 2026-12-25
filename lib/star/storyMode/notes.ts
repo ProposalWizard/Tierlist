@@ -61,6 +61,8 @@ export interface SceneNotes {
   open?(s: Show): void;
   /** It is up. */
   begin?(s: Show): void;
+  /** The picture comes back after a match in the middle of the scene (else: the place with people in it). */
+  back?(s: Show): void;
   on?: Record<string, (s: Show) => void>;
   do?: Record<string, (s: Show) => void>;
 }
@@ -94,17 +96,25 @@ function fly(s: Show, from: Vec3, to: Vec3, secs: number, high: number, then?: (
 const NOTES: Record<string, SceneNotes> = {
   /** The Rec, Sunday, 10:50. The first picture of the game: a lad with a bag walks into it. Nobody says it is you. */
   "rec-late": {
-    things: ["ball", "clipboard"],
+    things: ["ball", "clipboard", "bag"],
     start: { you: { at: [-0.8, 0, 3.5], yaw: 236 }, dad: { yaw: 192 }, marv: { at: [-8.2, 0, -8.6], yaw: 228 }, len: { off: true } },
     open(s) {
       s.wide({ push: 1.05, secs: 14 });
-      s.hold("dad", "clipboard", "L");
+      s.hold("dad", "clipboard", "L"); s.hold("you", "bag", "R");
       s.look("dad", [-11, 1, -13]);
       s.look("you", [-10, 1.2, -8]);
     },
     begin(s) {
       s.go("you", "path", { yaw: 232, speed: 1.1 });
       s.go("marv", [-12.2, 0, -12.4], { speed: 2.9, yaw: 236 });
+    },
+    // straight back to where the ball went, not to the whole field: the kick and this are one film
+    back(s) {
+      s.hold("dad", "clipboard", "L"); s.hold("you", "bag", "R");
+      s.put("marv", [-13.2, 0, -13.6], 262);
+      s.act("marv", "hands-on-hips", 8);
+      fly(s, [-23.4, 0.9, -16.2], [-27.4, 0.11, -14.6], 0.9, 0.5, () => fly(s, [-27.4, 0.11, -14.6], [-29.3, 0.11, -11.8], 1.8, 0));
+      s.cut(spot([-11.6, 1.5, -12.2], [-27, 0.55, -15.4], 31));
     },
     do: {
       // you think it is you: his back, his number, the ball, the goal, the terraces
@@ -127,12 +137,7 @@ const NOTES: Record<string, SceneNotes> = {
       },
     },
     on: {
-      "It's in the road": (s) => {
-        s.put("marv", [-13.2, 0, -13.6], 262);
-        s.act("marv", "hands-on-hips", 6);
-        fly(s, [-23.4, 0.9, -16.2], [-27.4, 0.11, -14.6], 0.9, 0.5, () => fly(s, [-27.4, 0.11, -14.6], [-29.3, 0.11, -11.8], 1.8, 0));
-        s.cut(spot([-11.6, 1.5, -12.2], [-27, 0.55, -15.4], 31));
-      },
+      "It's in the road": (s) => s.stay(),
       "Dad looks at the team sheet": (s) => { s.look("dad", [-5.2, 0.9, -0.9]); s.after(1.3, () => { s.look("dad", "marv"); s.act("dad", "point", 2); }); s.after(2.2, () => s.look("you", "marv")); s.cut({ on: "one", who: "dad", size: "over", other: "you" }); },
     },
   },
