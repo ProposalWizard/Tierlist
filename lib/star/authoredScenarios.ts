@@ -44,6 +44,7 @@ export const NEW_DRAWINGS: Record<string, boolean> = {
   M18: true, // cutbacks
   M19: true, // crosses from the byline
   M20: true, // through balls
+  M22: true, // corners
 };
 
 interface RawFile {
