@@ -48,7 +48,7 @@ def lattice(m, x0, x1, y, z, h=.55, n=None, col=WHITE, ax="x"):
     for i in range(n): m.stick(q(i / n, 0), q((i + .5) / n, h), .032, col=col, n=4); m.stick(q((i + .5) / n, h), q((i + 1) / n, 0), .032, col=col, n=4)
 def lights(m, x, z, h=9., face=0, n=3):
     m.box(x, 0, z, 1.0, .4, 1.0, "stone", "#aca28f", .05, 9)
-    for a, b in ((-.3, -.3), (.3, -.3), (.3, .3), (-.3, .3)): m.stick((x + a, .3, z + b), (x + a * .5, h, z + b * .5), .055, col="#5b6c76", n=5)
+    for a, b in ((-.3, -.3), (.3, -.3), (.3, .3), (-.3, .3)): m.stick((x + a, .3, z + b), (x + a * .5, h, z + b * .5), .07, col="#5b6c76", n=5)
     k = int(h / .95)
     for i in range(k):
         y0, y1 = .3 + (h - .3) * i / k, .3 + (h - .3) * (i + 1) / k; q0, q1 = .3 - .15 * i / k, .3 - .15 * (i + 1) / k; c = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
