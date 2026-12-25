@@ -50,7 +50,7 @@ export const write = tool({
   name: "write", title: "Write", uses: ["doc.save", "board.write", "board.create", "doc.belong", "read.save"],
   about: "Writes a video's script, a page, whiteboard notes, or a reading of the results, in Markdown. For a small change use swap or add. To replace a whole text, send text with the rev you read.",
   args: z.strictObject({
-    to: z.enum(["script", "page", "whiteboard", "results"]), video: z.string().optional().describe(VIDEO), id: z.string().optional().describe("Or a page (d...) or whiteboard (b...)"), title: z.string().optional(),
+    to: z.enum(["script", "page", "whiteboard", "results"]), video: z.string().optional(), id: z.string().optional().describe("Or a page (d...) or whiteboard (b...)"), title: z.string().optional(),
     text: z.string().optional(), rev: z.number().int().optional(), add: z.string().optional().describe("Goes at the end"), swap: z.array(z.strictObject({ old: z.string(), new: z.string() })).optional().describe("old: one exact passage"),
     lines: z.array(z.strictObject({ text: z.string(), colour: z.enum(NOTE_COLOURS).optional(), under: z.string().optional().describe("Number or words of the note above it") })).optional().describe("Whiteboard: one note each"),
   }),
@@ -123,7 +123,7 @@ export const notes = tool({
   name: "notes", title: "Notes on a video", uses: ["note.add", "note.done"],
   about: "Reads the notes people left on a video, answers them, adds some, or ticks them off. With only a video it lists the open ones. Tick off only what is really fixed in the newest version.",
   args: z.strictObject({
-    video: z.string().describe(VIDEO), version: z.string().optional(), add: z.array(z.strictObject({ text: z.string(), at: z.string().optional().describe("0:07 or 0:03-0:05"), picture: z.number().int().min(1).optional().describe("Of a static") })).optional(), answer: z.array(z.strictObject({ note: z.string(), text: z.string() })).optional(),
+    video: z.string(), version: z.string().optional(), add: z.array(z.strictObject({ text: z.string(), at: z.string().optional().describe("0:07 or 0:03-0:05"), picture: z.number().int().min(1).optional().describe("Of a static") })).optional(), answer: z.array(z.strictObject({ note: z.string(), text: z.string() })).optional(),
     done: z.array(z.string()).optional().describe("Note ids"), reopen: z.array(z.string()).optional(), all: z.boolean().optional().describe("Show ticked ones too"),
   }),
   run: (d, a) => {

@@ -21,7 +21,16 @@ const goes = (p: T.PostView): string => { const ts = live(p), hand = ts.filter((
 /** One post as one line: s… · short 047 "…" v3 · Thu 31 Dec 18:00 · TikTok, YouTube · needs a yes */
 export function postLine(d: Desk, p: T.PostView, o: { state?: boolean } = {}): string {
   const bad = live(p).filter((t) => t.state === "failed"), stop = p.state === "draft" ? inTheWay(d, p) : [];
-  return dots(p.id, `${called(p.video, 60)} v${p.version.n}`, p.at ? d.when(p.at) : p.state === "draft" ? "no time yet" : null, goes(p), o.state !== false && stateOf(p), ...bad.slice(0, 3).map((t) => `${place(t.account)}: ${line(t.error, 140)}`), stop.length > 0 && `to fix: ${line(stop[0]!, 140)}${stop.length > 1 ? ` (and ${stop.length - 1} more)` : ""}`);
+  return dots(p.id, `${called(p.video, 60)} v${p.version.n}`, p.at ? d.when(p.at) : p.state === "draft" ? "no time yet" : null, goes(p), o.state !== false && stateOf(p), p.newer && `version ${p.newer.n} is newer and not in it`, ...bad.slice(0, 3).map((t) => `${place(t.account)}: ${line(t.error, 140)}`), stop.length > 0 && `to fix: ${line(stop[0]!, 140)}${stop.length > 1 ? ` (and ${stop.length - 1} more)` : ""}`);
+}
+/** A newer version than this post sends: whose it is, what it changed, and what to do when that one was meant. */
+export function newerLine(d: Desk, p: T.PostView): string | null {
+  const x = p.newer; if (!x) return null; const on = !d.may("post.version") ? `${d.yes} can put it in on the site: ${d.url(`video/${p.video.id}?tab=post`)}` : x.takes ? `This post takes it by itself once somebody approves it, or now: change_post with version ${x.n}.` : `To send that one: change_post with version ${x.n}${p.state === "approved" ? ", and then it needs a new yes" : ""}.`;
+  return `Version ${x.n} is newer and not in this post: by ${d.by(x)}, ${d.ago(x.at)}${x.note ? `, ${quote(x.note, 200)}` : ""}${x.approved ? ", approved already" : ""}. ${on}`;
+}
+/** What is still open on one version, so nobody says yes past a note that asks for a change. */
+export function openOn(d: Desk, v: { id: string; kind: Kind }, versionId: string, most = 3): string[] {
+  const all = d.ask("notes.list", { videoId: v.id, versionId }).filter((x) => !x.doneAt); return [...all.slice(0, most).map((x) => `${[x.id, momentWords(x, v.kind === "static")].filter(Boolean).join(", ")}: ${quote(x.text, 160)} (${d.by(x)})`), ...(all.length > most ? [`and ${all.length - most} more`] : [])];
 }
 const OFF = /isn't connected/;
 /** What stops a post, one sentence each. Accounts that aren't connected are said together: with eight of them that is one thing to do, not eight. */
@@ -47,17 +56,15 @@ function exact(p: T.PostView): string[] {
  * A whole post: what, when, where, the exact words, what is in the way, and who says yes. `said`: what is in the way was the first thing the answer said.
  * The link to the file itself is long and runs out, so it is only here for somebody who has to post it by hand; everybody else watches it on its page.
  */
-export function postFull(d: Desk, p: T.PostView, o: { said?: boolean } = {}): string {
-  const warn = [...p.problems, ...live(p).flatMap((t) => t.problems)].filter((x, i, l) => l.findIndex((y) => y.text === x.text) === i && x.where !== "yes" && x.level === "warn"), stop = o.said ? [] : inTheWay(d, p, true), draft = p.state === "draft", hand = !draft && live(p).some((t) => t.account.how === "hand" && t.state !== "done"), newer = draft || p.state === "approved" ? newest(d, p) : null;
+export function postFull(d: Desk, p: T.PostView, o: { said?: boolean; /** The two versions were just named, so that isn't said again. */ named?: boolean } = {}): string {
+  const warn = [...p.problems, ...live(p).flatMap((t) => t.problems)].filter((x, i, l) => l.findIndex((y) => y.text === x.text) === i && x.where !== "yes" && x.level === "warn"), stop = o.said ? [] : inTheWay(d, p, true), draft = p.state === "draft", hand = !draft && live(p).some((t) => t.account.how === "hand" && t.state !== "done"), newer = o.named ? null : newerLine(d, p), notes = draft && !o.named ? openOn(d, p.video, p.version.id) : [];
   return parts(
-    [`Post ${p.id}: ${called(p.video)}, version ${p.version.n}${p.version.approved ? "" : " (not approved yet: a yes to this post approves it too)"}${!newer ? "" : draft && !p.pinned ? `. Version ${newer} is newer: this post takes it once somebody approves that one, or now with change_post version ${newer}` : `. Version ${newer} is newer: to send that one, change_post with version ${newer}`}`, `When: ${p.at ? `${d.when(p.at)}, London time` : draft ? "no time given, so it goes out the moment somebody says yes" : "now"}`, `State: ${stateOf(p)}${p.approvedBy && !draft ? `, yes from ${d.name(p.approvedBy)} ${p.approvedAt ? d.when(p.approvedAt) : ""} ${line(p.approvedHow, 200)}` : ""}${draft ? `, made by ${d.by(p)}` : ""}`, p.note && `Note: ${quote(p.note, 500)}`, p.state !== "done" && `Watch it: ${d.url(`video/${p.video.id}?tab=review`)}`, hand && p.files[0] && `File for posting by hand: ${p.files[0].download}`].filter(Boolean).join("\n"),
+    [`Post ${p.id}: ${called(p.video)}, version ${p.version.n}${p.version.approved ? "" : " (not approved yet: a yes to this post approves it too)"}`, newer, `When: ${p.at ? `${d.when(p.at)}, London time` : draft ? "no time given, so it goes out the moment somebody says yes" : "now"}`, `State: ${stateOf(p)}${p.approvedBy && !draft ? `, yes from ${d.name(p.approvedBy)} ${p.approvedAt ? d.when(p.approvedAt) : ""} ${line(p.approvedHow, 200)}` : ""}${draft ? `, made by ${d.by(p)}` : ""}`, p.note && `Note: ${quote(p.note, 500)}`, p.state !== "done" && `Watch it: ${d.url(`video/${p.video.id}?tab=review`)}`, hand && p.files[0] && `File for posting by hand: ${p.files[0].download}`].filter(Boolean).join("\n"),
     part("Goes to, with these exact words:", exact(p)) ?? "It goes to no account yet.",
-    part("In the way (fix before a yes counts):", stop), part("Good to know:", warn.map((x) => x.text), 6),
+    part("In the way (fix before a yes counts):", stop), part(`Open notes on version ${p.version.n}:`, notes), part("Good to know:", warn.map((x) => x.text), 6),
     d.may("post.approve") && p.state !== "done" && p.state !== "approved" && p.state !== "sending" && !stuck(p) && `Yes code: ${p.print} (stands for exactly this; approve asks for it)`,
   );
 }
-/** The number of a newer version than the one this post sends, or null. */
-const newest = (d: Desk, p: T.PostView): number | null => { const k = d.ask("video.find", { q: p.video.id }).video?.latest?.n ?? 0; return k > p.version.n ? k : null; };
 /** The line at the end of every draft: who has to say yes, and where. A chat that may not pass one on hears that here, before anybody says yes to it in vain. */
 export const askYes = (d: Desk, p: T.PostView | { video: { id: string } }) => {
   const at = d.url(`video/${p.video.id}?tab=post`), { here, there } = d; if ("targets" in p && stuck(p)) return `A yes can't go through before that is fixed. After that ${!here ? `${d.yes} can say it on the site` : there ? `${here} can say it here in the chat, or ${there} on the site` : `${here} can say it here in the chat or on the site`}: ${at}`; if (!here) return `Nothing goes out until a person says yes on the site. A yes in this chat doesn't count. ${d.yes} can say it here: ${at}`;

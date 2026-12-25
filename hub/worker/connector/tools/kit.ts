@@ -7,7 +7,7 @@ import { RULES, type ActionName, type ArgsOf, type ResultOf, type RuleName } fro
 import { guard, oops, type Actor, type Def, type z } from "../../core/kit";
 import { KIND_NAMES, PLATFORM, STAGE_NAMES, type Kind, type Platform } from "../../../shared/lists";
 import type { JOB_WORDS } from "../../../shared/jobs";
-import { ago, clockOf, dayOf, daysBetween, niceDay, short } from "../../../shared/time";
+import { ago, clockOf, dayOf, daysBetween, midWhen, niceDay, short } from "../../../shared/time";
 import type * as T from "../../../shared/types";
 
 /** Where to send a file that a chat asked to upload. */
@@ -51,6 +51,8 @@ export class Desk {
   url(path = ""): string { return `${this.site}/${this.space.handle}${path ? `/${path}` : ""}`; }
   /** "Thu 31 Dec 18:00", and which day that is when it is close. */
   when(ms: number): string { const day = dayOf(ms, this.space.tz); return `${niceDay(day, this.today)} ${clockOf(ms, this.space.tz)}${this.near(day)}`; }
+  /** The same in the middle of a sentence: "today, 18:00". */
+  mid(ms: number): string { return midWhen(ms, this.space.tz, this.now); }
   day(day: string): string { return niceDay(day, this.today) + this.near(day); }
   private near(day: string) { const n = daysBetween(this.today, day); return n === 0 ? " (today)" : n === 1 ? " (tomorrow)" : n === -1 ? " (yesterday)" : ""; }
   ago(ms: number): string { return ago(ms, this.now); }
@@ -108,7 +110,7 @@ export const kindWord = (k: Kind | null | undefined): string | null => (k ? KIND
 
 /* ---------------------------------------------------------------- declaring a tool */
 /** How a video is named in an input. */
-export const VIDEO = "\"047\", \"long 14\", id, title or link";
+export const VIDEO = "047, long 14, its id, title or link";
 /** An input whose parts are said in its description, not spelled out: every letter of a tool is paid for in every chat. What is sent is checked all the same. */
 export const BRIEF = { brief: true } as const;
 export interface Tool {
