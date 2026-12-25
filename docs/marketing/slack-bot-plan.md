@@ -11,7 +11,7 @@ This repo is public: no client names, creator contact details or keys in this fi
 | Slack | Talking, alerts, saying yes or no | Storing anything |
 | Notion | Writing: plans, briefs, how-tos, creator list | The posting calendar (that is the site's) |
 | Claude | Making: videos, statics, game code | Watching all day |
-| Grok Bot | Watching, finding, chasing, drafting | Final videos, posting, spending |
+| Grok Bot | Watching, chasing, reporting, finding, and posting through the site after a yes | Final videos, posting without a yes, spending |
 
 Team chat is Slack, fans are Discord (Grok Bot works in Slack and Teams).
 
@@ -26,20 +26,20 @@ Team chat is Slack, fans are Discord (Grok Bot works in Slack and Teams).
 - Most actions run without asking unless an "Ask first" rule is set. Privacy Mode must be on to keep data out of training.
 
 ## The bots, in order
-1. **Scout (social), first.** 08:30 daily, max 3 ideas, each with link, views, age, why it fits, which of our formats. Also: gaps in today's schedule, what our posts did yesterday, Friday list of small creators.
+1. **Grok, the social media assistant, first.** Plugged into the Studio: runs the day, posts after a yes, reports numbers, finds ideas and collaborations. Full design: `grok-assistant.md` (Harry, 25 Dec 2026: ideas alone were "too simple").
 2. **Game, second.** Daily 5 lines: new player feedback and bugs, what changed yesterday, what rival football games shipped. Never edits code.
 3. **Roblox, when there is a Roblox game in development.** Rising football games on Roblox, their updates, player counts, thumbnails, complaints. Building stays with Claude on a Mac with Roblox Studio.
-4. **Outreach** starts as a Scout job. Own bot only once lists turn into replies.
+4. **Outreach** starts as one of its jobs. Own bot only once lists turn into replies.
 
 ## From idea to video
-Scout posts an idea in #scout → someone reacts ✅ → Grok writes the brief to the site → Claude makes it with the matching workstream skill → draft on the site and Frame.io → a person approves → the site posts it.
+Grok posts an idea in #social → someone reacts ✅ → Grok writes the brief to the site → Claude makes it with the matching workstream skill → draft on the site and Frame.io → a person approves → the site posts it.
 
 ## Slack channels
 | Channel | For | Who posts |
 |---|---|---|
 | #general | Anything | People |
 | #now | "Mikey: Real Madrid 2018, making images, posting today" | Automatic, from Claude chats through the site |
-| #scout | Ideas to accept or reject | Scout |
+| #social | Ideas to accept or reject | Grok |
 | #content | Talking about videos | People |
 | #swipe | Links shared from a phone, copied to the swipe file | People |
 | #game | Game talk, the daily 5 lines | People + Game bot |
@@ -72,17 +72,9 @@ Already live to reuse: the posting queue, Library, Results and account groups (F
 - Browser: one Chrome profile each. Connections belong to the Claude account, not the Chrome profile, so check which Slack or Notion a chat sees before writing.
 
 ## Steps
-| # | Step | Who |
-|---|---|---|
-| 1 | Knowitball Google account, Slack (free), Notion | Harry |
-| 2 | One Grok Premium seat ($30) on that Google account; Privacy Mode on, auto top-up off | Harry |
-| 3 | Write Scout's instructions; run it 2 weeks | Claude writes, Harry pastes |
-| 4 | Pass mark: 5 ideas made from about 30, and half or less of the weekly pool used | Harry |
-| 5 | Pass: Team plan (3 seats, $90 a month), Scout into Slack. Fail: cancel | Harry |
-| 6 | #now line and results feed, once the site has them | Claude |
-| 7 | Game bot, then creator list, then Roblox bot | Claude + Harry |
+The build order in `grok-assistant.md` replaces the 2-week Scout test. Accounts still come first: a Knowitball Google account, Slack (free), one Grok Premium seat ($30) until it goes into Slack, then a Team plan ($30 a seat).
 
 ## Not known yet
-- How far a $30 seat's weekly pool goes. Step 3 measures it.
+- How far a $30 seat's weekly pool goes. The read-only week in Slack measures it.
 - Whether each Team Bot uses one of free Slack's 10 app slots (probably).
 - Whether Grok Bot reads results from the main Facebook: it is a personal profile, so no app can; numbers go in by hand.
