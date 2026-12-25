@@ -7,11 +7,13 @@
  */
 import { clearAway, postMissed, sendBack, settle, targetByHand, targetDone, targetFailed, yesStands } from "../core/posts";
 import { newId, type Ctx } from "../core/kit";
+import { outThere } from "../core/views";
 import { label } from "../core/videos";
 import { PLATFORM, type TargetState } from "../../shared/lists";
 import { TOO_LATE } from "../../shared/post";
 import { clockOf } from "../../shared/time";
 import { sentText } from "../../shared/words";
+import { hashed } from "../lib/secret";
 import type * as T from "../../shared/types";
 import type { After, Engine, Handler, Job } from "./engine";
 import { LATE_WORDS, Lost, Plain, Stopped, type Adapter, type Going, type Next, type Step } from "./platform";
@@ -25,6 +27,8 @@ const KEEP_TRYING = HOUR, KEEP_LOOKING = DAY;
 const AGAIN = " The hub will try again.", OVER: ReadonlySet<TargetState> = new Set<TargetState>(["done", "cancelled", "failed", "hand"]);
 const busy = (t: T.Target) => t.state === "sending" || t.state === "checking", same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 const nth = (l: number[], n: number) => l[Math.min(n, l.length - 1)]!, bare = (why: string) => (why.endsWith(AGAIN) ? why.slice(0, -AGAIN.length) : why);
+/** Since the yes somebody put it there without this post: with their phone, or straight on the platform. Nobody said "post it again", so it stays at one. */
+const already = (c: Ctx, p: T.Post, t: T.Target, a: T.Account) => { const was = p.repeatOk ? null : outThere(c, p, t, a.name); return was && `${was} It was not sent again.`; };
 /** The file that made a step keeps looking after it, also when the account has been switched to "by hand" since. */
 const adapterOf = (a: T.Account): Adapter | null => adapterFor(a.how === "hand" ? { platform: a.platform, how: PLATFORM[a.platform].how } : a);
 const loginOf = (e: Engine, a: T.Account) => (a.how === "practice" || a.platform === "practice" ? {} : a.archivedAt ? null : e.login(a));
@@ -42,6 +46,7 @@ async function step(e: Engine, id: string): Promise<After> {
   if (!out) {
     if (p.state === "draft" || p.state === "cancelled" || p.at == null) return;
     if (!e.within((c) => yesStands(c, p))) { e.within((c) => sendBack(c, p, "something changed after the yes")); return; }
+    const why = t.step ? null : e.within((c) => already(c, p, t, a)); if (why) return stopHere(e, t.id, why);
     // Posted by a person from now on: what the hub had put there already is cleared away, so it can't go out next to theirs.
     if (a.how === "hand") { if (t.step) e.within((c) => { leave(c, t.step!); c.db.run("UPDATE targets SET step=NULL WHERE id=?", t.id); }); if (e.now < at) return { again: at }; e.within((c) => targetByHand(c, t)); return; }
     if (e.now > at + TOO_LATE) return stopHere(e, t.id, LATE_WORDS);
@@ -70,7 +75,7 @@ async function step(e: Engine, id: string): Promise<After> {
         // Looking for something that may be live goes on without a yes. Everything else stops here, and starts again with what is true now.
         if (!mine && !(live(seen) && live(next))) { if (known) c.t.targets.patch(x.id, { step: known, ...(busy(x) && !live(known) ? { state: "preparing" as const } : {}), changedAt: c.now }); settle(c, q.id); return new Stopped(); }
         if (asks && c.now < q.at!) return new Error(`${a.platform} asked to go live before its time`); if (sets && goes(next) !== q.at) return new Error(`${a.platform} set a timer for another time than was approved`);
-        if ((asks || sets) && c.now > q.at! + TOO_LATE) return new Plain(LATE_WORDS);
+        if ((asks || sets) && c.now > q.at! + TOO_LATE) return new Plain(LATE_WORDS); const why = asks || sets ? already(c, q, x, a) : null; if (why) return new Plain(why);
         const to = state ?? (asks ? "sending" : x.state === "waiting" || (busy(x) && live(seen) && !live(next)) ? "preparing" : x.state); c.t.targets.patch(x.id, { step: next, state: to, changedAt: c.now }); seen = next; if (to !== x.state) { settle(c, q.id); c.touch("posts"); } return null;
       });
       if (no) throw no; g.step = next;
@@ -87,16 +92,18 @@ async function step(e: Engine, id: string): Promise<After> {
   // Stopped at the gate: start again with what is true now. When nothing at all has changed, not every second.
   if (!n || !same(x.step, seen)) return { again: now + (same(x.step, t.step) && x.state === t.state && q.approvedPrint === p.approvedPrint ? 30 * SEC : SEC) };
   const still = live(x.step), mine = goes(x.step), held = still || busy(x) || mine != null, moved = !same(x.step, t.step), tries = moved ? 0 : x.tries;
+  // Looked first, because it may be this very upload that somebody made public there.
+  const why = still || busy(x) ? null : e.within((c) => already(c, q, x, a)); if (why) return stopHere(e, x.id, why);
   const wait = (again: number, note: string | null, more: { state?: TargetState; tries?: number } = {}): After => {
     const state = more.state ?? x.state; if (state !== x.state || note !== x.error || (more.tries ?? 0) !== x.tries) e.within((c) => { c.t.targets.patch(x.id, { state, tries: more.tries ?? 0, changedAt: c.now }); c.db.run("UPDATE targets SET error=? WHERE id=?", note, x.id); if (state !== x.state) settle(c, x.postId); c.touch("posts"); });
     return { again: Math.max(now + SEC, again) };
   };
   // Words or a time that were changed while we were busy: this step was about the old ones, so look again right away.
   const changed = q.approvedPrint !== p.approvedPrint || q.at !== p.at;
+  // The platform has a time for something that nobody's yes covers (any more), and this step did not put that right: what keeps at it, and warns people, takes the time off.
+  if (mine != null && (!g.yes || ("wait" in n ? n.hold : mine !== q.at || ad.old?.(g)))) loosen(e, x);
   if ("wait" in n) { const again = wait(n.wait, n.note ?? null, { state: n.state }); return changed ? { again: now + SEC } : again; }
   if (changed && !held) return { again: now + SEC };
-  // The platform still has a timer for another time than the yes says. This step could not change it, so something that keeps at it, and warns people, takes it off.
-  if (mine != null && mine !== q.at) e.within((c) => c.job("post.hold", x.id, now, { since: now }));
   const there = `${PLATFORM[a.platform].name} has it already, so it may still go out by itself.`, look = still || busy(x) ? ` It may have gone out anyway, so look on ${a.name} before you try again.` : "";
   if (n.lost) {
     e.do("account.lost", { id: a.id, why: n.fail }); if (held && now < at + KEEP_LOOKING) return wait(now + 10 * MIN, `${n.fail} ${there}`, { tries }); if (!held && now < at) return wait(Math.min(now + 10 * MIN, at), n.fail, { tries });
@@ -109,9 +116,12 @@ async function step(e: Engine, id: string): Promise<After> {
   }
   return stopHere(e, x.id, n.fail + (still ? look : ""));
 }
+/** Unless something is at it already: that one knows what it has told people. `wrong` says which step it is about, for when there is a yes for this very time. */
+const loosen = (e: Engine, t: T.Target) => e.within((c) => { if (!c.count("SELECT count(*) n FROM jobs WHERE kind='post.hold' AND key=?", t.id)) c.job("post.hold", t.id, c.now, { since: c.now, wrong: printOf(t.step) }); });
+const printOf = (s: Step | null) => hashed(JSON.stringify(s)).slice(0, 16);
 const stopHere = (e: Engine, id: string, why: string): After => { e.within((c) => { const t = c.t.targets.get(id); if (t && !OVER.has(t.state)) targetFailed(c, t, why); }); };
 /** It is live. The numbers are read for the first time soon after. */
-function finished(e: Engine, id: string, d: { externalId: string | null; link: string | null; at?: number }): After { e.within((c) => { const t = c.t.targets.get(id); if (!t || t.state === "done") return; targetDone(c, t, { externalId: d.externalId, link: d.link, at: d.at ?? c.now, source: "hub" }); c.job("account.sync", t.accountId, c.now + 20 * MIN); }); }
+function finished(e: Engine, id: string, d: { externalId: string | null; link: string | null; at?: number; note?: string }): After { e.within((c) => { const t = c.t.targets.get(id); if (!t || t.state === "done") return; targetDone(c, t, { externalId: d.externalId, link: d.link, at: d.at ?? c.now, source: "hub", note: d.note }); c.job("account.sync", t.accountId, c.now + 20 * MIN); }); }
 export function fromError(x: unknown, a: Pick<T.Account, "platform">): Next {
   if (x instanceof Lost) return { fail: x.message, lost: true }; if (x instanceof Plain) return { fail: x.message, retry: x.retry, again: x.again };
   console.warn("posting", a.platform, x instanceof Error ? `${x.name}: ${x.message}` : String(x)); return { fail: `${PLATFORM[a.platform].name} didn't answer.${AGAIN}`, retry: true };
@@ -144,14 +154,15 @@ async function insist(e: Engine, j: Job, l: Loose, work: (login: Step, told: boo
 }
 export const postHold: Handler = (e, j) => alone(e, j.key, async () => {
   const t = e.t.targets.get(j.key), p = t && e.t.posts.get(t.postId), a = t && e.t.accounts.get(t.accountId), ad = a && adapterOf(a); if (!t?.step || !p || !a || !ad?.hold || t.state === "done" || t.state === "cancelled") return;
-  const goes = ad.goesAt?.(t.step) ?? null, s = t.step; if (goes == null) return;
-  // There is a yes for exactly this time: then the timer is right, and the next step puts the right words on it.
-  if (t.state !== "failed" && goes === p.at && (p.state === "approved" || p.state === "sending") && e.within((c) => yesStands(c, p))) return;
+  let s = t.step; const goes = ad.goesAt?.(s) ?? null; if (goes == null) return;
+  const save = (next: Step) => e.within((c) => { const x = c.t.targets.get(t.id); if (x && same(x.step, s)) { c.t.targets.patch(x.id, { step: next }); s = next; } });
+  // There is a yes for exactly this time: then the timer is right, and the next step puts the right words on it. Unless that step just said it can't.
+  if (t.state !== "failed" && j.data?.wrong !== printOf(s) && goes === p.at && (p.state === "approved" || p.state === "sending") && e.within((c) => yesStands(c, p))) return;
   const l: Loose = { a, p, step: s, goes, where: ad.where?.(s) ?? null }, there = PLATFORM[a.platform].name, since = j.data?.keepLive ? Number.MAX_SAFE_INTEGER : Number(j.data?.since ?? e.now);
   return insist(e, j, l, async (login, told) => {
-    const u = await ad.hold!(e, a, login, s, since); if (u.live) { finished(e, t.id, u.live); return; }
+    const u = await ad.hold!(e, a, login, s, since, save); if (u.live) { finished(e, t.id, u.live); return; }
     e.within((c) => {
-      const x = c.t.targets.get(t.id); if (x && same(x.step, s)) c.t.targets.patch(x.id, { step: u.step, ...(x.state === "ready" ? { state: "preparing" as const } : {}), changedAt: c.now }); c.touch("posts");
+      const x = c.t.targets.get(t.id); if (x && same(x.step, s)) { const back = x.state === "ready" || (busy(x) && !ad.maybeLive?.(u.step)); c.t.targets.patch(x.id, { step: u.step, ...(back ? { state: "preparing" as const } : {}), changedAt: c.now }); if (back) settle(c, x.postId); } c.touch("posts");
       if (u.hidden) tell(c, l, `it went public on ${there} by itself at its old time, when it should not any more. The hub made it private again.`); else if (told) tell(c, l, `${there} answered. The time is off, and nothing went out.`);
     });
   });

@@ -38,7 +38,12 @@ export function read(g: Given, sc: Map<string, Score>, look: Look, span: Span): 
 }
 const inLook = (a: Acc, l: Look) => (!l.accounts || l.accounts.includes(a.id)) && (!l.platform || a.platform === l.platform || (l.platform === "facebook" && a.platform.startsWith("facebook")));
 
+/** Made once: asking for it each time is slow, and a page writes hundreds of numbers. */
+const THOUSANDS = new Intl.NumberFormat("en-GB");
+
 /* ------------------------------------------------ names */
+/** "24 of 27 posts", or "28 posts, goal 23" once it is past it: 28 of 23 reads like a mistake. */
+export const goalSays = (n: number, want: number | null) => (!want ? posts(n) : n > want ? `${posts(n)}, goal ${want}` : `${n} of ${posts(want)}`);
 export const accountName = (g: Pick<Given, "accounts">, id: string) => g.accounts.find((a) => a.id === id)?.name ?? "An old account";
 /** "TikTok" when there is only one account there, or the account's own name. */
 export function place(g: Pick<Given, "accounts">, id: string): string { const a = g.accounts.find((x) => x.id === id); if (!a) return "an old account"; return !a.archivedAt && g.accounts.filter((x) => x.platform === a.platform && !x.archivedAt).length === 1 ? PLATFORM[a.platform].name : a.name; }
@@ -46,12 +51,14 @@ const personName = (g: Pick<Given, "people">, id: string) => g.people.find((p) =
 /** A value the way a person says it: "u_harry" is Harry, "short" is Short. */
 export function valueName(g: Pick<Given, "accounts" | "people">, d: Dim, key: string): string { return d === "account" ? accountName(g, key) : d === "who" ? personName(g, key) : d === "kind" ? (KIND_NAMES[key as Kind] ?? key) : d === "platform" ? (PLATFORM[key as Platform]?.name ?? key) : key; }
 const MANY: Record<Kind, string> = { short: "Shorts", long: "long videos", static: "statics" }, first = (s: string) => s.charAt(0).toLowerCase() + s.slice(1), cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** "30 to 60 s" in a sentence: 30 to 60 seconds. */
+const lengthSays = (k: string) => k.replace(/ s$/, " seconds").replace(/ min$/, " minutes");
 /** A group of posts as the start of a sentence, and whether it takes "do" or "does". */
 function thing(g: Pick<Given, "accounts" | "people">, d: Dim, key: string): [string, boolean] {
   const range = /^(.+) \((.+)\)$/.exec(key);
   switch (d) {
     case "hook": return [`${key.replace(/\s*hooks?$/i, "") || key} hooks`, true]; case "series": return [key, /[^usi]s$/i.test(key)]; case "audience": return [`Videos for ${key}`, true]; case "kind": return [cap(MANY[key as Kind] ?? key), true];
-    case "length": return [`Videos ${/^\d/.test(key) ? `of ${key}` : first(key)}`, true]; case "day": return [`${key} posts`, true]; case "time": return [range ? `${range[1]} posts (${range[2]})` : `${key} posts`, true];
+    case "length": return [`Videos ${/^\d/.test(key) ? `of ${lengthSays(key)}` : first(lengthSays(key))}`, true]; case "day": return [`${key} posts`, true]; case "time": return [range ? `${range[1]} posts (${range[2]})` : `${key} posts`, true];
     case "who": return [`${personName(g, key)}'s videos`, true]; case "account": return [accountName(g, key), false]; case "platform": return [PLATFORM[key as Platform]?.name ?? key, false];
   }
 }
@@ -63,7 +70,7 @@ export function ideaSays(i: Idea): string {
   const t = i.hook ? `${i.hook.replace(/\s*hooks?$/i, "")} hooks` : i.series ? i.series : `Videos for ${i.audience}`; return i.kind ? `${t} in ${MANY[i.kind]}` : t;
 }
 const does = (many: boolean, t: number | null) => (t != null && t > 1.1) || (t != null && t >= 0.45 && t < 0.55) ? `${many ? "do" : "does"} ${timesWord(t)}` : `${many ? "are" : "is"} ${timesWord(t)}`;
-export const posts = (n: number) => `${n.toLocaleString("en-GB")} post${n === 1 ? "" : "s"}`;
+export const posts = (n: number) => `${THOUSANDS.format(n)} post${n === 1 ? "" : "s"}`;
 /** "15 posts of 4 videos": the same video on four accounts is one proof, not four. */
 export const proof = (p: Pick<Pile, "n" | "scored" | "videos">) => (p.videos && p.videos < p.scored ? `${posts(p.n)} of ${p.videos} video${p.videos === 1 ? "" : "s"}` : posts(p.n));
 /** "7 of 9 beat normal" */
@@ -88,7 +95,7 @@ export function during(s: Span, today: string): string { const w = spanSays(s, t
 export function lookSays(g: Pick<Given, "accounts" | "groups" | "people">, l: Look): string[] {
   const out: string[] = [], ids = l.accounts;
   if (ids) { const live = g.accounts.filter((a) => !a.archivedAt && a.platform !== "practice"), group = g.groups.find((x) => { const of = live.filter((a) => a.groupId === x.id); return of.length > 0 && of.length === ids.length && of.every((a) => ids.includes(a.id)); }); out.push(group ? `the ${group.name} accounts` : ids.length ? listOf(ids.map((i) => accountName(g, i)), 4) : "no accounts"); }
-  if (l.platform) out.push(PLATFORM[l.platform as Platform]?.name ?? cap(l.platform)); if (l.kind) out.push(MANY[l.kind as Kind] ?? l.kind); if (l.hook) out.push(`${l.hook} hooks`); if (l.series) out.push(`the series ${l.series}`); if (l.audience) out.push(`for ${l.audience}`); if (l.who) out.push(`by ${personName(g, l.who)}`); if (l.length) out.push(first(l.length)); if (l.q?.trim()) out.push(`"${l.q.trim()}" in the title`);
+  if (l.platform) out.push(PLATFORM[l.platform as Platform]?.name ?? cap(l.platform)); if (l.kind) out.push(MANY[l.kind as Kind] ?? l.kind); if (l.hook) out.push(`${l.hook} hooks`); if (l.series) out.push(`the series ${l.series}`); if (l.audience) out.push(`for ${l.audience}`); if (l.who) out.push(`by ${personName(g, l.who)}`); if (l.length) out.push(first(lengthSays(l.length))); if (l.q?.trim()) out.push(`"${l.q.trim()}" in the title`);
   return out;
 }
 /** "a, b and c", or "a, b and 3 more" */
@@ -105,7 +112,7 @@ export interface Headline {
 function asked(g: Given, l: Look): [string, boolean] | null {
   const dims = (["hook", "series", "audience", "length", "who"] as const).filter((d) => l[d]), q = l.q?.trim(); if (!dims.length && !q) return null;
   const lead = dims[0], [text, many] = lead ? thing(g, lead, l[lead]!) : [`Posts with "${q}" in the title`, true];
-  const rest = dims.slice(1).map((d) => (d === "series" ? ` in ${l[d]}` : d === "audience" ? ` for ${l[d]}` : d === "who" ? ` by ${personName(g, l[d]!)}` : ` ${/^\d/.test(l[d]!) ? `of ${l[d]}` : first(l[d]!)}`));
+  const rest = dims.slice(1).map((d) => (d === "series" ? ` in ${l[d]}` : d === "audience" ? ` for ${l[d]}` : d === "who" ? ` by ${personName(g, l[d]!)}` : ` ${/^\d/.test(l[d]!) ? `of ${lengthSays(l[d]!)}` : first(lengthSays(l[d]!))}`));
   const on = l.accounts?.length === 1 ? ` on ${place(g, l.accounts[0]!)}` : l.platform ? ` on ${PLATFORM[l.platform as Platform]?.name ?? cap(l.platform)}` : "";
   return [`${text}${rest.join("")}${lead && q ? ` with "${q}" in the title` : ""}${l.kind ? ` in ${MANY[l.kind as Kind] ?? l.kind}` : ""}${on}`, many || rest.length > 0];
 }
@@ -114,12 +121,13 @@ function headline(g: Given, sc: Map<string, Score>, look: Look, span: Span, ever
   if (!rows.length) return { ...base, state: "none", text: !g.rows.length ? "No posts yet" : !ever.length ? "No posts match these filters" : `Nothing like this went out ${dur}`, note: last ? `The last one was ${niceDay(dayOf(last, g.tz), today)}.` : g.rows.length ? "Take one off, or clear them all." : "Numbers appear here after the first post." };
   const why = () => { const m = new Map<string, number>(); for (const r of rows) { const w = sc.get(r.id)?.why; if (w && sc.get(r.id)!.times == null) m.set(w, (m.get(w) ?? 0) + 1); } return [...m].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "No numbers yet"; };
   const early = (n: number, of = ""): Headline => ({ ...base, state: "early", text: `Too early to say${of}: ${posts(n)}, it takes ${ENOUGH}`, note: n < rows.length ? `${posts(rows.length)} ${dur}, ${rows.length - n} of them can't be compared yet. ${why()}.` : `${cap(when)}. Pick more days, or look again after the next few posts.` });
-  if (!all.scored) return { ...base, state: "early", text: `Too early to say: ${posts(rows.length)}, none can be compared yet`, note: `${why()}.` };
+  if (all.views == null) { const hand = [...new Set(rows.map((r) => r.accountId))].filter((id) => g.accounts.find((a) => a.id === id)?.how === "hand"); return { ...base, state: "early", text: "No numbers yet", note: `${posts(rows.length)} ${dur}${hand.length ? `. The numbers on ${listOf(hand.map((id) => accountName(g, id)), 2)} are typed in by hand` : ", not read yet"}.` }; }
+  if (!all.scored) return { ...base, state: "early", text: `Too early to say: ${posts(rows.length)} so far`, note: why().startsWith("Needs ") ? `It takes ${ENOUGH + 1} posts of the same format on the same account to compare them.` : `${why()}.` };
   const ask = asked(g, look); if (ask) return all.scored < ENOUGH ? early(all.scored) : { ...base, state: "found", text: `${ask[0]} ${does(ask[1], all.times)}`, note: `${proof(all)} ${dur}, ${beat(all)}.${all.times! > 1.1 || all.times! < 0.9 ? (all.videos < FEW ? ` Only ${all.videos} different video${all.videos === 1 ? "" : "s"}, so it could be luck.` : coin(rows, sc) > 35 ? " That could still be luck." : "") : ""}` };
   // What works is better news than what doesn't, so a weak spot has to be a good deal stronger to take the top line.
   const worth = (f: Finding) => (f.trust === "clear" ? 100 : 0) + strength(f) * (f.verdict === "keep" ? 1.5 : 1), best = [...found.keep, ...found.rethink].filter(sure).sort((a, b) => worth(b) - worth(a))[0];
   if (best) { const [, many] = thing(g, best.dim, best.key); return { state: "found", rows: best.rows, finding: best, text: `${says(g, best)} ${does(many, best.times)}`, note: `${proof(best)} ${dur}, ${beat(best)}.${best.trust === "likely" ? " Likely, not certain yet." : ""}` }; }
-  const said = rows.filter((r) => r.hook || r.series || r.audience).length; if (said < rows.length / 2) return { ...base, state: "sort", text: "Say what each post is, and this page can say what works", note: `${rows.length - said} of ${posts(rows.length)} have no hook, series or audience yet.` };
+  const said = rows.filter((r) => r.hook || r.series || r.audience).length; if (said < rows.length / 2) return { ...base, state: "sort", text: "Say what each post is, and this page can say what works", note: said ? `${rows.length - said} of ${posts(rows.length)} have no hook, series or audience yet.` : `${rows.length === 1 ? "The one post here" : `None of the ${posts(rows.length)}`} has ${rows.length === 1 ? "no" : "a"} hook, series or audience yet.` };
   if (all.scored < ENOUGH) return early(all.scored);
   const m = found.most; if (!m || m.scored < ENOUGH) return { ...base, state: "early", text: m ? `Too early to say: ${says(g, m)} ${thing(g, m.dim, m.key)[1] ? "have" : "has"} ${posts(m.scored)}, it takes ${ENOUGH}` : `Too early to say: ${posts(all.scored)} so far`, note: `${cap(when)}, ${posts(rows.length)}. No hook, series or audience has more.` };
   const lead = [...found.keep, ...found.rethink].filter((f) => f.scored >= ENOUGH).sort((a, b) => a.luck - b.luck)[0];
@@ -144,7 +152,7 @@ export function whyNone(field: Num, r: Pick<ResultRow, "platform" | "at" | "kind
 /* ------------------------------------------------ the short text for a Claude */
 /** Titles and names come from outside, so they are kept to one line and can't pretend to be part of the report. */
 const clean = (s: string, max: number) => { const t = s.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ").replace(/"/g, "'").replace(/\s+/g, " ").trim(); return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t; };
-const full = (n: number) => Math.round(n).toLocaleString("en-GB"), signed = (n: number) => `${n >= 0 ? "+" : "-"}${full(Math.abs(n))}`, better = (t: number) => (Math.abs(t - 1) < 0.03 ? "about the same as" : t > 1 ? `${Math.round((t - 1) * 100)}% better than` : `${Math.round((1 - t) * 100)}% worse than`);
+const full = (n: number) => THOUSANDS.format(Math.round(n)), signed = (n: number) => `${n >= 0 ? "+" : "-"}${full(Math.abs(n))}`, better = (t: number) => (Math.abs(t - 1) < 0.03 ? "about the same as" : t > 1 ? `${Math.round((t - 1) * 100)}% better than` : `${Math.round((1 - t) * 100)}% worse than`);
 export const MOST = 5900;
 /** Everything on the page in a few thousand letters: exact numbers, no sums left to do. Lists get shorter before it goes over. */
 export function summary(g: Given, sc: Map<string, Score>, r: Reading, sides: [Dim, Dim] = ["hook", "kind"]): string {
@@ -158,11 +166,12 @@ function write(g: Given, sc: Map<string, Score>, r: Reading, [a, b]: [Dim, Dim],
   if (!r.rows.length) return out.join("\n");
   out.push(`Totals: ${posts(t.posts)}${t.before ? ` (${full(t.before.posts)} in ${before})` : ""}. ${t.views == null ? "No views known yet" : `${full(t.views)} views so far${t.before?.views != null ? ` (${full(t.before.views)} at the same point in ${before})` : ""}`}. Typical post ${t.times == null ? "can't be compared yet" : timesShort(t.times)}${t.before?.growth != null ? `, ${better(t.before.growth)} in ${before}` : ""}. Followers ${r.followers ? `${signed(r.followers.n)}${r.followers.before != null ? ` (${signed(r.followers.before)} before)` : ""}${r.followers.of < r.followers.all ? `, on ${r.followers.of} of ${r.followers.all} accounts` : ""}` : "not known"}.`);
   const line = (f: Finding) => `- ${clean(says(g, f), 90)}: ${timesShort(f.times)}, ${proof(f)}, ${beat(f)} (${first(TRUST_NAMES[f.trust])})`, few = at(6, 5, 4, 3, 2, 1);
-  const list = (title: string, xs: string[], none: string) => { out.push(xs.length ? `${title}:` : `${title}: ${none}`); out.push(...xs.slice(0, few)); if (xs.length > few) out.push(`- and ${xs.length - few} more`); };
-  list("Keep doing", r.keep.map(line), "nothing sure yet"); list("Rethink", r.rethink.map(line), "nothing stands out as weak"); list("Never tried", r.ideas.map((i) => `- ${clean(ideaSays(i), 90)}${i.from ? ` (${timesShort(i.from.times)} in ${listOf([...new Set(r.ever.filter((x) => i.from!.rows.includes(x.id)).map((x) => MANY[x.kind]))])})` : ""}`), "every choice on the lists has been used");
+  // The sure ones come first. Of the ones that could be luck two are enough: a chat pays for every line.
+  const list = (title: string, xs: Finding[], none: string) => { const solid = xs.filter((f) => f.trust !== "luck").slice(0, few), show = [...solid, ...xs.filter((f) => f.trust === "luck").slice(0, Math.min(2, few - solid.length))], left = xs.filter((f) => !show.includes(f)); out.push(xs.length ? `${title}:` : `${title}: ${none}`, ...show.map(line)); if (left.length) out.push(`- and ${left.length} more${left.every((f) => f.trust === "luck") ? " that could be luck" : ""}`); };
+  list("Keep doing", r.keep, "nothing sure yet"); list("Rethink", r.rethink, "nothing stands out as weak"); const news = r.ideas.slice(0, few - 1 || 1).map((i) => `- ${clean(ideaSays(i), 90)}${i.from ? ` (${timesShort(i.from.times)} in ${listOf([...new Set(r.ever.filter((x) => i.from!.rows.includes(x.id)).map((x) => MANY[x.kind]))])})` : ""}`); out.push(news.length ? "Never tried:" : "Never tried: every choice on the lists has been used", ...news); if (r.ideas.length > news.length) out.push(`- and ${r.ideas.length - news.length} more`);
   const gr = grid(r.rows, sc, a, b, g.tz, choicesFor(g, a, r), choicesFor(g, b, r), r.ever), rows = gr.rows.filter((x) => gr.across[x]!.n || r.ever.length).slice(0, at(12, 10, 8, 6, 4, 3)), cols = gr.cols.slice(0, at(7, 6, 5, 4, 3));
   if (rows.length && cols.length) { out.push(`${DIM_NAMES[a]} by ${DIM_NAMES[b].toLowerCase()} (times normal, posts):`); for (const x of rows) out.push(`- ${clean(valueName(g, a, x), 40)}: ${cols.map((y) => { const p = gr.cell[`${x}|${y}`]!, l = gr.last[`${x}|${y}`]; return `${clean(valueName(g, b, y), 30)} ${p.n ? `${p.times == null ? "too early" : timesShort(p.times)} (${p.n})` : l ? `none since ${niceDay(dayOf(l, g.tz), today).slice(4)}` : "never"}`; }).join(", ")}`); if (gr.unset) out.push(`- ${unsetSays(gr.unset, a, b)}`); }
-  if (r.lines.length > 0) { out.push("Accounts:"); for (const l of r.lines.slice(0, at(12, 10, 8, 6, 5, 4))) { const c = r.accounts.find((x) => x.id === l.id)!; out.push(`- ${name(c.name)} (${PLATFORM[c.platform].name}): ${posts(l.posts)}${l.want ? ` of ${l.want} wanted` : ""}${l.typical ? `; usual post ${full(l.typical.views)} views ${l.typical.age ? `after ${l.typical.age === 1 ? "a day" : `${l.typical.age} days`}` : "so far"}` : "; no views known"}${l.growth != null ? `, ${better(l.growth)} before` : ""}${l.followers ? `; ${full(l.followers.now)} followers (${signed(l.followers.n)})` : ""}; ${c.how === "hand" ? "numbers typed in" : c.syncedAt ? `read ${ago(c.syncedAt, g.now)}` : "never read"}`); } if (r.lines.length > at(12, 10, 8, 6, 5, 4)) out.push(`- and ${r.lines.length - at(12, 10, 8, 6, 5, 4)} more`); }
+  if (r.lines.length > 0) { out.push("Accounts:"); for (const l of r.lines.slice(0, at(12, 10, 8, 6, 5, 4))) { const c = r.accounts.find((x) => x.id === l.id)!; out.push(`- ${name(c.name)} (${PLATFORM[c.platform].name}): ${posts(l.posts)}${l.want ? `, goal ${l.want}` : ""}${l.typical ? `; usual post ${full(l.typical.views)} views ${l.typical.age ? `after ${l.typical.age === 1 ? "a day" : `${l.typical.age} days`}` : "so far"}` : "; no views known"}${l.growth != null ? `, ${better(l.growth)} before` : ""}${l.followers ? `; ${full(l.followers.now)} followers (${signed(l.followers.n)})` : ""}; ${c.how === "hand" ? "numbers typed in" : c.syncedAt ? `read ${ago(c.syncedAt, g.now)}` : "never read"}`); } if (r.lines.length > at(12, 10, 8, 6, 5, 4)) out.push(`- and ${r.lines.length - at(12, 10, 8, 6, 5, 4)} more`); }
   const sorted = r.rows.flatMap((x) => { const s = sc.get(x.id); return s?.times == null ? [] : [{ x, s }]; }).sort((p, q) => q.s.times! - p.s.times!), n = at(5, 5, 4, 3, 2, 1), best = sorted.slice(0, n), worst = sorted.slice(best.length).slice(-Math.min(n, 4)).reverse();
   const post = ({ x, s }: (typeof sorted)[number]) => `- ${timesShort(s.times)}, ${x.views == null ? "views unknown" : `${full(x.views)} views`}: ${x.code ? `${x.kind} ${x.code} ` : ""}"${clean(x.title, at(70, 60, 45, 35, 30))}"${x.hook ? `, ${clean(x.hook, 30)} hook` : ""}, ${name(place(g, x.accountId))}, ${niceDay(dayOf(x.at, g.tz), today)}${x.link && cut < 4 ? `, ${clean(x.link, 120)}` : ""}`;
   if (best.length) out.push("Best posts:", ...best.map(post)); if (worst.length) out.push("Weakest posts:", ...worst.map(post));

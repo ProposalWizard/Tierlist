@@ -1,9 +1,10 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { sureVideo } from "../shared/match";
 import { readCount, readTable } from "../shared/typed";
-import { during, fromTo, ideaSays, lookSays, posts, question, read, says, spanSays, summary, unsetSays, whyNone, type Given } from "../shared/reading";
+import { during, fromTo, goalSays, ideaSays, lookSays, posts, question, read, says, spanSays, summary, unsetSays, whyNone, type Given } from "../shared/reading";
 import { AGES, biggestDrop, byAccount, coin, findings, gained, gaps, grid, growth, median, only, pile, readLeft, readParts, rising, scores, spanOf, sure, timesWord, totals, typicalViews, untried, usualCurve, verdictOf, viewsAt, viewsAtAge, wanted, within, type Acc, type ResultRow } from "../shared/results";
 import type { DayStat } from "../shared/types";
+import { idsOf, shortNames } from "../web/src/screens/results/names";
 import { claude, harry, helper, START, viewer, world, type World } from "./world";
 
 const DAY = 86_400_000, HOUR = 3_600_000, TZ = "Europe/London", NOW = START; // Mon 28 Dec 2026, 10:00
@@ -20,7 +21,7 @@ describe("one post against the normal", () => {
     // 1000 against 100 200 300 400 500: the middle is 300. 300 against 100 200 400 500 1000: the middle is 400.
     expect(sc.get(rs[5]!.id)).toMatchObject({ normal: 300, against: 5, age: 7, views: 1000 }); expect(sc.get(rs[5]!.id)!.times).toBeCloseTo(3.333, 3); expect(sc.get(rs[2]!.id)!.times).toBe(0.75);
   });
-  it("says nothing for a new account with three posts, and why", () => { const rs = many([100, 5000, 20]), sc = scores(rs, NOW); expect([...sc.values()].map((s) => s.times)).toEqual([null, null, null]); expect(sc.get(rs[1]!.id)!.why).toBe("Needs 5 other posts of the same format on this account"); expect(looked(given(rs)).head.text).toBe("Too early to say: 3 posts, none can be compared yet"); });
+  it("says nothing for a new account with three posts, and why", () => { const rs = many([100, 5000, 20]), sc = scores(rs, NOW); expect([...sc.values()].map((s) => s.times)).toEqual([null, null, null]); expect(sc.get(rs[1]!.id)!.why).toBe("Needs 5 other posts of the same format on this account"); expect(looked(given(rs)).head.text).toBe("Too early to say: 3 posts so far"); expect(looked(given(rs)).head.note).toBe("It takes 6 posts of the same format on the same account to compare them."); });
   it("never sets a brand new post against old ones", () => {
     const old = [1, 2, 3, 4, 5, 6].map((i) => row({ at: NOW - (40 + i) * DAY, v1: 1000, v3: 2000, v7: 5000, v28: 10_000 })), young = row({ at: NOW - 6 * HOUR, views: 900 }), sc = scores([...old, young], NOW);
     expect(sc.get(young.id)).toMatchObject({ times: null, why: "Less than a day old" }); const next = { ...young, at: NOW - 30 * HOUR, v1: 2000, views: 2300 };
@@ -91,9 +92,19 @@ describe("the words at the top", () => {
     expect(looked(given([])).head.text).toBe("No posts yet"); const some = many([100, 100, 100, 100, 100, 100], { hook: "Number" });
     expect(looked(given(some), { hook: "Versus" }).head.text).toBe("No posts match these filters"); expect(looked(given(some), {}, 7).head).toMatchObject({ state: "none", text: "Nothing like this went out in the last 7 days", note: "The last one was Fri 18 Dec." });
     expect(looked(given([...some, ...many([500, 500, 500, 500], { hook: "Question" })]), { hook: "Question" }).head.text).toBe("Too early to say: 4 posts, it takes 5"); expect(looked(given(many([100, 200, 300, 400, 500, 600]))).head.state).toBe("sort");
+    expect(looked(given([row({ v7: null }), row({ v7: null })])).head).toMatchObject({ state: "early", text: "No numbers yet", note: "2 posts in the last 28 days, not read yet." }); expect(looked(given([row({ v7: null })], { accounts: [acc({ how: "hand", name: "Our page" })] })).head.note).toBe("1 post in the last 28 days. The numbers on Our page are typed in by hand.");
+  });
+  it("never says 28 of 23 posts", () => { expect([[24, 27], [23, 23], [28, 23], [1, 1], [0, 7], [3, null]].map(([n, w]) => goalSays(n!, w!))).toEqual(["24 of 27 posts", "23 of 23 posts", "28 posts, goal 23", "1 of 1 post", "0 of 7 posts", "3 posts"]); });
+  it("shortens account names beside their mark, unless two would read the same", () => {
+    const names = (...xs: [string, string][]) => [...shortNames(xs.map(([name, platform], i) => ({ id: String(i), name, platform: platform as Acc["platform"] })), "Knowitball").values()];
+    expect(names(["KnowItBall", "youtube"], ["Knowitball TikTok", "tiktok"], ["Knowitball Instagram", "instagram"], ["Knowitball X", "x"], ["Knowit Ball", "facebook_profile"], ["Knowitball Page", "facebook_page"], ["Knowitball Roblox", "youtube"], ["Roblox TikTok", "tiktok"])).toEqual(["KnowItBall", "Knowitball", "Knowitball", "Knowitball", "Knowit Ball", "Page", "Roblox", "Roblox"]);
+    expect(names(["Knowitball Roblox", "tiktok"], ["Roblox TikTok", "tiktok"])).toEqual(["Knowitball Roblox", "Roblox TikTok"]); expect(names(["TikTok", "tiktok"], ["Knowitball", "tiktok"], ["Xavi clips", "x"])).toEqual(["TikTok", "Knowitball", "Xavi clips"]);
+  });
+  it("keeps a group by its name, so an account that joins later counts", () => {
+    const accounts = [{ id: "a", groupId: "g1" }, { id: "b", groupId: "g2" }, { id: "c", groupId: "g1" }, { id: "d", groupId: "g1", archivedAt: 5 }]; expect(idsOf({ accounts }, { accounts: "group.g1" })).toEqual(["a", "c"]); expect(idsOf({ accounts }, { accounts: "b,gone" })).toEqual(["b"]); expect(idsOf({ accounts }, { accounts: "gone" })).toBeNull(); expect(idsOf({ accounts }, { accounts: "" })).toBeNull(); expect(idsOf({ accounts }, { accounts: "d" })).toEqual(["d"]);
   });
   it("speaks plainly", () => { expect([null, 1, 2.06, 0.5, 0.7, 14.2].map(timesWord)).toEqual(["too early to say", "about normal", "2.1 times normal", "half of normal", "30% below normal", "14 times normal"]); expect(fromTo("2026-12-01", "2026-12-28", "2026-12-28")).toBe("1 to 28 Dec"); expect(fromTo("2026-11-30", "2026-12-06", "2026-12-28")).toBe("30 Nov to 6 Dec"); expect(spanSays(spanOf(1, NOW, TZ), "2026-12-28")).toBe("today"); expect(posts(1)).toBe("1 post"); });
-  it("says the filters the way a person would", () => { const g = given([], { accounts: [acc(), acc({ id: "a2", name: "Roblox studio", groupId: "g2", platform: "youtube" })], groups: [{ id: "g1", name: "Knowitball" }, { id: "g2", name: "Roblox" }] }); expect(lookSays(g, { accounts: ["a1"], kind: "short", hook: "Question", who: "u1", length: "30 to 60 s" })).toEqual(["the Knowitball accounts", "Shorts", "Question hooks", "by Harry", "30 to 60 s"]); expect(lookSays(g, {})).toEqual([]); });
+  it("says the filters the way a person would", () => { const g = given([], { accounts: [acc(), acc({ id: "a2", name: "Roblox studio", groupId: "g2", platform: "youtube" })], groups: [{ id: "g1", name: "Knowitball" }, { id: "g2", name: "Roblox" }] }); expect(lookSays(g, { accounts: ["a1"], kind: "short", hook: "Question", who: "u1", length: "30 to 60 s" })).toEqual(["the Knowitball accounts", "Shorts", "Question hooks", "by Harry", "30 to 60 seconds"]); expect(lookSays(g, {})).toEqual([]); });
   it("gives a reason for every dash", () => { expect(whyNone("saves", row({ platform: "facebook_page" }), "own", NOW)).toBe("Facebook Page doesn't say"); expect(whyNone("views", row({ platform: "facebook_profile" }), "hand", NOW)).toBe("Typed in by hand, and nobody has yet"); expect(whyNone("avgPct", row({ platform: "youtube", at: NOW - DAY }), "own", NOW)).toBe("YouTube says this after 2 or 3 days"); expect(whyNone("avgPct", row({ kind: "static" }), "own", NOW)).toBe("A picture has no watch time"); expect(whyNone("views", row({ platform: "youtube", numbersAt: null }), "own", NOW)).toBe("Not read yet"); });
 });
 
@@ -111,6 +122,8 @@ describe("dates, totals and the time before", () => {
     const rs = [row({ at: NOW - 6 * DAY }), row({ at: NOW - 4 * DAY }), row({ at: NOW - 4 * DAY }), row({ accountId: "a2", at: NOW - 2 * DAY })], g = gaps([acc(), acc({ id: "a2" }), acc({ id: "a3" })], rs, spanOf(7, NOW, TZ), TZ, null)!;
     expect(g.by).toBe("day"); expect(g.cols.length).toBe(7); expect(g.lines.map((l) => l.id)).toEqual(["a1", "a2"]); expect(g.lines[0]!.cells.map((c) => c.n)).toEqual([1, 0, 2, 0, 0, 0, 0]); expect(g.lines[1]!.cells.map((c) => c.n)).toEqual([null, null, null, null, 1, 0, 0]); expect(g.lines[1]).toMatchObject({ empty: 1, of: 2 }); expect(g.empty).toEqual(["2026-12-23", "2026-12-25", "2026-12-27"]); expect(g.of).toBe(6);
     const w = gaps([acc({ target: { short: 7 } })], [...rs, row({ at: NOW - 80 * DAY })], spanOf(90, NOW, TZ), TZ, null)!; expect(w.by).toBe("week"); expect(w.cols.at(-1)).toEqual({ from: "2026-12-28", to: "2026-12-28" }); expect(w.lines[0]!.cells.at(-2)).toEqual({ n: 3, want: 7 });
+    // Whole weeks are drawn, but days before the first post are not counted as empty: 9 Oct was a Friday.
+    expect(w.cols[0]!.from).toBe("2026-10-05"); expect(w).toMatchObject({ of: 80 }); expect(w.empty[0]).toBe("2026-10-10"); expect(w.lines[0]).toMatchObject({ of: 80, empty: w.empty.length });
   });
   it("only asks an account for posts from the day it began", () => { expect(wanted(acc({ target: { short: 14, long: 1 } }), "short", 28)).toBe(56); expect(wanted(acc(), null, 28)).toBeNull(); const l = byAccount([acc({ target: { short: 7 }, at: NOW - 7 * DAY })], many([1, 1], { at: NOW - 5 * DAY }), spanOf(28, NOW, TZ), new Map(), [], null, NOW)[0]!; expect(l).toMatchObject({ posts: 2, want: 7 }); });
 });
@@ -133,7 +146,7 @@ describe("results.read, for any Claude", () => {
     const { text } = w.as(claude, "results.read", {}); expect(text.length).toBeLessThan(3500);
     expect(text).toContain("Knowitball results, the last 28 days (1 to 28 Dec 2026)."); expect(text).toContain("Finding: Question hooks on TikTok do 2.1 times normal. 6 posts in the last 28 days, all 6 beat normal."); expect(text).toContain("Totals: 24 posts (0 in the 28 days before). 24,600 views so far."); expect(text).toContain("Followers +600.");
     expect(text).toMatch(/Keep doing:\n- Question hooks on TikTok: 2\.1x, 6 posts, all 6 beat normal/); expect(text).toMatch(/Never tried:\n/); expect(text).toContain("- Versus hooks"); expect(text).toMatch(/- Question: Short 1\.\dx \(12\)/);
-    expect(text).toContain("- Knowitball TikTok (TikTok): 12 posts of "); expect(text).toMatch(/Best posts:\n- 2\.1x, 2,100 views: short 00\d "Hook Question number \d about club\d", Question hook, TikTok, .+, https:\/\/www\.tiktok\.com\//); expect(text).toMatch(/Gaps: nothing went out on \d+ of \d+ days/);
+    expect(text).toContain("- Knowitball TikTok (TikTok): 12 posts, goal "); expect(text).toMatch(/Best posts:\n- 2\.1x, 2,100 views: short 00\d "Hook Question number \d about club\d", Question hook, TikTok, .+, https:\/\/www\.tiktok\.com\//); expect(text).toMatch(/Gaps: nothing went out on \d+ of \d+ days/);
   });
   it("takes the page's filters in plain words", () => {
     expect(w.as(claude, "results.read", { accounts: ["YouTube"], hook: "question", days: 90 }).text).toMatch(/Only KnowItBall, Question hooks\.[\s\S]*Finding: Question hooks on YouTube are about normal/); expect(w.as(claude, "results.read", { accounts: ["Knowitball"], who: "harry" }).text).toContain("Only the Knowitball accounts, by Harry."); expect(w.as(claude, "results.read", { from: "2026-12-01", to: "2026-12-07" }).text).toContain("results, 1 to 7 Dec.");
