@@ -107,7 +107,7 @@ export function signOf(v: VideoCard): Sign | null {
   if (p === "draft") return { text: POST_STATE_NAMES.draft, tone: "warn" };
   if (p === "sending") return { text: POST_STATE_NAMES.sending, tone: "good" };
   if (v.latest && !v.latest.approved) return { text: `v${v.latest.n} to review`, tone: "warn" };
-  return v.approved ? { text: `v${v.approved.n} approved`, tone: "good" } : v.working ? { text: "being worked on" } : null;
+  return v.approved ? { text: `v${v.approved.n} approved`, tone: "good" } : null;
 }
 /** The number in "no. 7", "part 2", "#3" or at the end. The next one in a series is not the same video. */
 const nth = (t: string) => /(?:\b(?:no|part|ep|episode|vol)\.?\s*|#)(\d+)|\s(\d+)$/.exec(t)?.slice(1).find(Boolean) ?? null;
