@@ -8,7 +8,7 @@ body{margin:0;background:#000}</style><canvas id=c width=1080 height=1920></canv
 // data: {per, tail, brand, trophy, rows:[{s, name, badge, color, pos, champ}]}    Christmas layer (lights, snow, drift, hats) sits on the house purple look
 const X=document.getElementById('c').getContext('2d'),W=1080,H=1920,X0=64,X1=950,TOP=470,PITCH=124,BH=104,VIS=7,A1=.30,A2=.52;let D,IM={},C0;
 const load=s=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>j(s);i.src=s});
-window.setup=async d=>{D=d;for(const w of[800,900])await document.fonts.load(w+' 40px Mont');for(const r of d.rows)for(const b of[r.badge,r.champ])IM[b]=IM[b]||await load(b);IM.brand=await load(d.brand);IM.t=await load(d.trophy);C0=[cap(433,51),cap(433,52)];D.rows.forEach((r,i)=>r.cap=cap(X1-X0,i))};
+window.setup=async d=>{D=d;for(const w of[800,900])await document.fonts.load(w+' 40px Mont');for(const r of d.rows)for(const b of[r.badge,r.champ])if(b)IM[b]=IM[b]||await load(b);IM.brand=await load(d.brand);IM.t=await load(d.trophy);C0=[cap(433,51),cap(433,52)];D.rows.forEach((r,i)=>r.cap=cap(X1-X0,i))};
 const last=()=>(D.rows.length-1)*D.per+A2;window.DUR=()=>last()+.25+D.tail;
 const hash=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)},cl=x=>Math.max(0,Math.min(1,x)),eo=x=>1-(1-cl(x))**3,back=x=>{x=cl(x);const c=2.2;return 1+(c+1)*(x-1)**3+c*(x-1)**2};
 function rr(x,y,w,h,r){X.beginPath();X.roundRect(x,y,w,h,r)}
@@ -38,9 +38,9 @@ function row(i,y,t){const r=D.rows[i],a=t-i*D.per,win=r.pos==1;if(a<0&&i)return;
  txt(r.s,X0+69,cy+5,38,'center',{w:900,col:'#ffe14d'});
  const k=i?back(a/.26):1;X.save();X.shadowColor='rgba(0,0,0,.4)';X.shadowBlur=10;X.fillStyle='#fff';X.beginPath();X.arc(X0+200,cy+4,47*k,0,7);X.fill();X.restore();badge(r.badge,X0+200,cy+4,70*k);txt(r.name,X0+262,cy+6,40,'left',{w:900,sh:8,maxW:272});
  X.drawImage(r.cap,X0,y-17);if(k>.1)hat(X0+216,y+13,.62*k);
- if(a>=A1){const p=back((a-A1)/.22);X.save();X.translate(FX,cy+5);X.scale(p,p);win?plate(-70,-37,140,74,'#2fc25e','#0f8a3c'):plate(-70,-37,140,74,'#f0453f','#b3141c');txt(ord(r.pos),0,4,46,'center',{w:900,sh:6});X.restore();
+ if(a>=A1){const p=back((a-A1)/.22);X.save();X.translate(FX,cy+5);X.scale(p,p);win?plate(-70,-37,140,74,'#2fc25e','#0f8a3c'):!r.pos?plate(-70,-37,140,74,'#8f7bff','#5a3fd6'):plate(-70,-37,140,74,'#f0453f','#b3141c');txt(r.pos?ord(r.pos):'?',0,4,r.pos?46:58,'center',{w:900,sh:6});X.restore();
   if(win&&a-A1<.5){const q=(a-A1)/.5;X.fillStyle='#ffe14d';X.globalAlpha=1-q;for(let j=0;j<12;j++){const o=j*.5236,d=60+75*eo(q);star(FX+Math.cos(o)*d*1.15,cy+Math.sin(o)*d*.8,j%2?9:6)}X.globalAlpha=1}}
- if(a>=A2){const p=back((a-A2)/.22);X.save();X.translate(CX,cy+5);X.scale(p,p);plate(-70,-40,140,80,'#ffe88a','#e0a21c');badge(r.champ,-24,1,66);const b=IM.t,h=66;X.drawImage(b,18,-h/2,h*b.width/b.height,h);X.restore()}
+ if(a>=A2){const p=back((a-A2)/.22);X.save();X.translate(CX,cy+5);X.scale(p,p);plate(-70,-40,140,80,'#ffe88a','#e0a21c');r.champ?badge(r.champ,-24,1,66):txt('?',-26,5,62,'center',{w:900,sh:6});const b=IM.t,h=66;X.drawImage(b,18,-h/2,h*b.width/b.height,h);X.restore()}
  X.restore()}
 function star(x,y,r){X.beginPath();for(let i=0;i<10;i++){const o=-1.571+i*.6283,q=i%2?r*.45:r;X.lineTo(x+q*Math.cos(o),y+q*Math.sin(o))}X.fill()}
 window.draw=t=>{bg(t);snow(t,false);ground();lights(t);
@@ -48,7 +48,7 @@ window.draw=t=>{bg(t);snow(t,false);ground();lights(t);
  const hy=400;txt('SEASON',X0+69,hy,25,'center',{sh:8});txt('1ST ON 25 DEC',X0+160,hy,25,'left',{sh:8});txt('FINISHED',FX,hy,25,'center',{sh:8});txt('CHAMPIONS',CX,hy,25,'center',{sh:8});
  const n=D.rows.length,i=Math.min(n-1,Math.floor(t/D.per)),a=t-i*D.per,tgt=j=>Math.max(0,j-VIS+1),s=tgt(i-1)+(tgt(i)-tgt(i-1))*(i?eo(a/.24):1);
  X.save();X.beginPath();X.rect(0,TOP-42,W,PITCH*VIS+44);X.clip();for(let j=i+1;j<VIS;j++){const y=TOP+j*PITCH;rr(X0,y,X1-X0,BH,26);X.fillStyle='rgba(12,6,50,.30)';X.fill();X.strokeStyle='rgba(255,255,255,.16)';X.lineWidth=3;X.stroke();txt(D.rows[j].s,X0+69,y+BH/2+5,38,'center',{w:900,col:'rgba(255,225,77,.55)'})}for(let j=Math.max(0,i-VIS);j<=i;j++){const y=TOP+(j-s)*PITCH;X.save();const f=j<s?1-cl((s-j)*1.6):1;X.globalAlpha=1;if(f>0){X.globalAlpha=f;row(j,y,t)}X.restore()}X.restore();
- let w=0,l=0,pw=-9,pl=-9;D.rows.forEach((r,j)=>{const h=j*D.per+A1;if(t>=h){if(r.pos==1){w++;pw=h}else{l++;pl=h}}});const cy=1424;
+ let w=0,l=0,pw=-9,pl=-9;D.rows.forEach((r,j)=>{const h=j*D.per+A1;if(t>=h){if(r.pos==1){w++;pw=h}else if(r.pos){l++;pl=h}}});const cy=1424;
  for(const[x,lab,v,p,c1,c2]of[[X0,'WON THE LEAGUE',w,pw,'#2fc25e','#0f8a3c'],[X0+453,'DIDN’T WIN IT',l,pl,'#f0453f','#b3141c']]){const k=Math.max(0,1-(t-p)/.25),bw=433;X.save();X.translate(x+bw/2,cy);X.scale(1+.05*k,1+.05*k);X.shadowColor='rgba(0,0,0,.45)';X.shadowBlur=16;plate(-bw/2,-54,bw,108,c1,c2);X.shadowBlur=0;txt(lab,-bw/2+24,5,30,'left',{w:900,sh:6,maxW:258});txt(v,bw/2-28,5,76*(1+.1*k),'right',{w:900,sh:8});X.restore()}
  X.drawImage(C0[0],X0,cy-71);X.drawImage(C0[1],X0+453,cy-71);
  const b=IM.brand,h=78,bw=b.width*h/b.height;X.save();X.shadowColor='rgba(0,0,0,.6)';X.shadowBlur=14;X.drawImage(b,W/2-bw/2,1812-h/2,bw,h);X.restore();snow(t,true)};

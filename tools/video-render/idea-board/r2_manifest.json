@@ -3491,12 +3491,6 @@
   "sha256": "97eb732f091c1894",
   "ok": true
  },
- "board/b-xmastop.mp4": {
-  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-xmastop-ea5244.mp4",
-  "bytes": 16804910,
-  "sha256": "4b22b824fb8d4f81",
-  "ok": true
- },
  "thumbnails/board/b-xmastop.jpg": {
   "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-xmastop-39ecfd.jpg",
   "bytes": 307494,
@@ -3513,6 +3507,12 @@
   "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5lg1415-ba9fcb.jpg",
   "bytes": 328972,
   "sha256": "10a6644e09c84979",
+  "ok": true
+ },
+ "board/b-xmastop.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-xmastop-f371f2.mp4",
+  "bytes": 17096931,
+  "sha256": "483633db80e7fc72",
   "ok": true
  }
 }

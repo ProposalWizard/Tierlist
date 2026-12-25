@@ -186,9 +186,9 @@
  ],
  "made": [
   {
-   "title": "Top at Christmas: where did they finish? Premier League 1992/93 to 2025/26",
+   "title": "Top at Christmas: where did they finish? Premier League 1992/93 to 2026/27",
    "tag": "Christmas specials",
-   "len": "31 s",
+   "len": "32 s",
    "video": "clips/b-xmastop.mp4",
    "thumb": "img/b-xmastop.jpg",
    "poster": "img/b-xmastop.jpg"
@@ -1859,12 +1859,12 @@
  "types": [
   {
    "name": "Christmas specials",
-   "line": "Festive versions of our usual look: snow, lights, Santa hats and our own bells",
+   "line": "Festive versions of our usual look: snow, lights, Santa hats, no music",
    "subs": [
     {
      "name": "Top at Christmas",
      "built": [
-      "Premier League, 1992/93 to 2025/26"
+      "Premier League, 1992/93 to 2026/27 (this season still open)"
      ],
      "todo": [
       "La Liga, Serie A, Bundesliga, Ligue 1",
@@ -1878,7 +1878,7 @@
        "name": "Handoff prompt: Top at Christmas",
        "status": "Written 25 Dec 2026",
        "shots": [],
-       "text": "# Top at Christmas\nWho was 1st on Christmas Day, where they finished, and who won the league. One row a season, the list scrolls up, two counters at the bottom.\nFiles: tools/video-render/tally/xmas_top.html (picture), batch/xmas_top.py (list, colours, sound). Badges: batch/badges.\n1. python3 batch/xmas_top.py data data.json   2. python3 batch/xmas_top.py sound s.wav   3. HTML=xmas_top.html node tally/render2.mjs data.json raw.mp4   4. join with ffmpeg (loudnorm -16).\nRules: one season = two beats of the tune (0.88 s). Ends 1.2 s after the last champion. Every row checked against real results up to 24 December. Tune: Jingle Bells (1857, out of copyright) on our own synth bells. If the number of seasons changes, the tune must still end on the last row."
+       "text": "# Top at Christmas\nWho was 1st on Christmas Day, where they finished, and who won the league. One row a season, the list scrolls up, two counters at the bottom.\nFiles: tools/video-render/tally/xmas_top.html (picture), batch/xmas_top.py (list, colours, sound). Badges: batch/badges.\n1. python3 batch/xmas_top.py data data.json   2. python3 batch/xmas_top.py sound s.wav   3. HTML=xmas_top.html node tally/render2.mjs data.json raw.mp4   4. join with ffmpeg (loudnorm -16).\nRules: one season = two beats of the tune (0.88 s). Ends 1.2 s after the last champion. Every row checked against real results up to 24 December. No music (Mikey, 25 Dec 2026): only the short sound on each row. MUSIC=True in xmas_top.py brings the tune back. A season still being played is position 0: it shows question marks and does not count in the two counters."
       }
      ]
     }
