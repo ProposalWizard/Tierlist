@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 import { carry } from "./carry.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), ".."), has = (n) => process.argv.includes(`--${n}`), after = (n, k = 1) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? null : process.argv[i + k] ?? null; };
-const conf = JSON.parse(readFileSync(join(ROOT, "wrangler.jsonc"), "utf8").replace(/^\s*\/\/.*$/gm, "")), TEST = has("test") || has("remove-test"), KEEP = TEST && has("keep"), REAL = !TEST || (has("content") && !KEEP), NAME = conf.name + (TEST ? "-test" : ""), SITE = TEST ? conf.vars.SITE.replace(`//${conf.name}.`, `//${NAME}.`) : conf.vars.SITE, BUCKET = conf.r2_buckets[0].bucket_name + (TEST ? "-test" : ""), DRY = has("dry");
+const conf = JSON.parse(readFileSync(join(ROOT, "wrangler.jsonc"), "utf8").replace(/^\s*\/\/.*$/gm, "")), TEST = has("test") || has("remove-test"), KEEP = TEST && has("keep"), REAL = !TEST || has("content"), NAME = conf.name + (TEST ? "-test" : ""), SITE = TEST ? conf.vars.SITE.replace(`//${conf.name}.`, `//${NAME}.`) : conf.vars.SITE, BUCKET = conf.r2_buckets[0].bucket_name + (TEST ? "-test" : ""), DRY = has("dry");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), step = (s) => console.log(`\n· ${s}`), stop = (s) => { console.error(`\nStopped: ${s}`); process.exit(1); };
 if (!/^[0-9a-f]{32}$/.test(process.env.CLOUDFLARE_ACCOUNT_ID ?? "")) stop("CLOUDFLARE_ACCOUNT_ID is not set. It is never written in this repository.");
 const env = { ...process.env, CLOUDFLARE_API_TOKEN: process.env.CLOUDFLARE_API_TOKEN || "sent-by-the-proxy", WRANGLER_SEND_METRICS: "false", WRANGLER_HIDE_BANNER: "true", CI: "1" }; for (const k of Object.keys(env)) if (k.startsWith("HUB_DEV")) delete env[k];
@@ -75,7 +75,7 @@ if (setup) {
     if (!REAL) { step("Made-up people and videos"); process.env.HUB_DEV_SETUP_KEY = setup; process.env.HUB_DEV_PASSWORD ||= randomBytes(12).toString("base64url"); const { fill } = await import("./sample.mjs"); await fill(SITE); }
     else if (has("restore")) { step("Putting a copy back"); console.log(await set({ do: "restore", space: after("restore"), day: after("restore", 2) })); }
     else {
-      step("People and profiles"); const s = await set({ do: "setup", with: { admin: "Harry", people: ["Mikey", "Leo"], spaces, links: (after("links") ?? (TEST ? "Harry" : "")).split(",").map((x) => x.trim()).filter(Boolean) } }); console.log(`${Object.keys(s.spaces).join(", ")} are there.`);
+      step("People and profiles"); const s = await set({ do: "setup", with: { admin: "Harry", people: ["Mikey", "Leo"], spaces, links: (after("links") ?? (TEST && !KEEP ? "Harry" : "")).split(",").map((x) => x.trim()).filter(Boolean) } }); console.log(`${Object.keys(s.spaces).join(", ")} are there.`);
       if (has("content")) {
         step("Moving in"); const { gather } = await import("./content.mjs"), all = gather(), space = s.spaces.Knowitball, by = "Harry", send = async (what, rows, size) => { let n = 0; for (let i = 0; i < rows.length; i += size) { await set({ do: "load", space, with: { by, [what]: rows.slice(i, i + size) } }); n += Math.min(size, rows.length - i); } console.log(`${n} ${what} looked at. What was there already is untouched.`); };
         await send("accounts", all.accounts, 40); await send("videos", all.videos, 25); await send("published", all.published, 60); await send("swipes", all.swipes, 25); await send("pages", all.pages, 2);

@@ -118,7 +118,7 @@ export const videoRules = {
   "video.create": action(z.object({ ...fields, title: zText(200), num: z.number().int().min(1).max(99999).optional(), swipeId: zId.optional(), script: z.string().max(100_000).optional() }).strict(), {}, (c, a) => {
     const kind = a.kind ?? "short", num = a.num ?? nextNum(c, kind);
     const taken = a.num ? c.t.videos.first("kind=? AND num=?", kind, num) : null;
-    if (taken) throw oops("clash", `${pad(num)} is already "${taken.title}".`);
+    if (taken) throw oops("clash", `${pad(num)} is already "${taken.title}". The next free number is ${pad(nextNum(c, kind))}.`);
     const swipe = a.swipeId ? c.t.swipes.get(a.swipeId) : null;
     const v = c.t.videos.insert({
       id: newId("v"), kind, num, code: pad(num), title: a.title, stage: a.stage ?? (a.script?.trim() ? "script" : "idea"), who: a.who ? c.person(a.who) : a.who === null || c.who.via === "bot" ? null : (c.t.people.get(c.who.personId)?.id ?? null),

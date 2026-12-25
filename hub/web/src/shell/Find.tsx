@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { Answer, Dialog, PlatformMark, SearchBox, StageMark, Thumb } from "../kit";
 import { useQ } from "../lib/hub";
+import { videoHref } from "../lib/video";
 import css from "./shell.module.css";
 
 export function Find({ onClose }: { onClose: () => void }) {
@@ -21,7 +22,7 @@ export function Find({ onClose }: { onClose: () => void }) {
           <Answer of={found}>{(r) => {
             const none = !r.videos.length && !r.swipes.length && !r.pages.length && !r.boards.length && !r.partners.length;
             return none ? <p className="dim">Nothing has “{word}” in it.</p> : <>
-              {part("Videos", r.videos.map((v) => ({ id: v.id, href: `/video/${v.id}`, mark: <Thumb src={v.poster} title={v.title} kind={v.kind} words={false} style={{ width: 62, height: 40 }} />, name: `${v.code} ${v.title}`, under: <StageMark stage={v.stage} /> })))}
+              {part("Videos", r.videos.map((v) => ({ id: v.id, href: videoHref(v), mark: <Thumb src={v.poster} title={v.title} kind={v.kind} words={false} style={{ width: 62, height: 40 }} />, name: `${v.code} ${v.title}`, under: <StageMark stage={v.stage} /> })))}
               {part("Swipe file", r.swipes.map((s) => ({ id: s.id, href: `/swipe?open=${s.id}`, mark: <PlatformMark platform={s.platform} size={22} />, name: s.title, under: s.author })))}
               {part("Scripts and pages", r.pages.map((d) => ({ id: d.id, href: d.videoId ? `/video/${d.videoId}?tab=script` : `/page/${d.id}`, mark: <FileText size={22} aria-hidden />, name: d.title, under: d.kind === "script" ? "Script" : "Page" })))}
               {part("Whiteboards", r.boards.map((b) => ({ id: b.id, href: (b.videoId ? `/video/${b.videoId}?tab=board` : `/board/${b.id}`) + (b.thing ? `${b.videoId ? "&" : "?"}thing=${b.thing}` : ""), mark: <Shapes size={22} aria-hidden />, name: b.code ? `${b.code} ${b.title}` : b.title, under: b.words })))}

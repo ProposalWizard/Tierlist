@@ -46,7 +46,7 @@ describe("a newer version", () => {
   it("doesn't stop a person on the site, where the post itself says it", () => { const v = video("The slip"); w.upload(harry, v.id); const p = post(v.id); w.upload(harry, v.id); const seen = w.as(harry, "post.get", { id: p.id }); expect(seen.newer).toMatchObject({ n: 2 }); expect(w.as(harry, "post.approve", { id: p.id, seen: seen.print }).state).toBe("approved"); });
   it("is in what a file says when it lands", () => {
     const v = video("The slip"), say = () => { const f = w.as(harry, "file.start", { name: "cut.mp4", type: "video/mp4", bytes: 5, what: { to: "version", videoId: v.id } }); return (w.hub("file.ready", { id: f.id, bytes: 5, seconds: 40, width: 1080, height: 1920 }) as { says: string }).says; };
-    expect(say()).toBe('Uploaded as version 1 of 001 "The slip". It is waiting for review.'); const p = post(v.id); expect(say()).toMatch(/The post for today, 11:00 that waits for a yes still sends version 1, until somebody approves this one\.$/);
+    expect(say()).toBe('Uploaded as version 1 of 001 "The slip". It is waiting for review.'); const p = post(v.id); expect(say()).toMatch(/ The post for today, 11:00 still waits, and a yes to it sends version 1\. To send this one, put it in that post first, or approve this version\.$/);
     w.as(harry, "post.approve", { id: p.id }); expect(say()).toMatch(/Version 1 is booked for today, 11:00, with Harry's yes; this one is not in it\.$/); post(v.id, { at: START + 7200_000, repeatOk: true }); expect(say()).toMatch(/2 posts still send an older one: version 1 today, 11:00, version 1 today, 12:00\./);
   });
 });

@@ -14,6 +14,7 @@
 //   hides: <ms>             a new video doesn't show up in lists for this long
 //   denies: <ms>            it is public, and for this long YouTube says that it is private; with wrong: "gone" that there is no such
 //                           video, with "failed" that it is broken. again: "no" or "gone": what a second request to make it public gets
+//   blank: true             there is no such video, whatever is asked about one that somebody uploaded with the hub
 import { createHash, randomBytes } from "node:crypto";
 
 const HOUR = 3_600_000, DAY = 24 * HOUR, KB256 = 262_144, SCOPE = "https://www.googleapis.com/auth/";
@@ -142,6 +143,7 @@ function details(b, want, now, old) {
 const upload = (v, now) => (v.doneAt > now ? "uploaded" : v.broken ? "failed" : v.rejected ? "rejected" : "processed"), pic = (ctx, v, name = "mqdefault") => `${ctx.base}/i.ytimg.com/vi/${v.id}/${name}.jpg`;
 const seen = (v, now) => { if (!v.publicAt || v.publicAt > now) return { views: 0, likes: 0, comments: 0 }; const h = num(v.id), top = 1500 + (h % 60_000), age = (now - v.publicAt) / DAY, views = Math.round(top * (1 - Math.exp(-age / 3)) + age * (h % 40)); return { views, likes: Math.round(views * 0.045), comments: Math.round(views * 0.003) }; };
 const length = (v) => { const s = Math.round(v.seconds), m = Math.floor(s / 60), h = Math.floor(m / 60); return `PT${h ? `${h}H` : ""}${m % 60 ? `${m % 60}M` : ""}${s % 60 ? `${s % 60}S` : ""}`; };
+const blank = (c, v) => !!c.how.blank && !/^old/.test(v.id);
 /** It is public, and YouTube doesn't say so yet. */
 const denied = (ctx, v, now) => v.publicAt != null && now - v.publicAt < (ctx.how.google?.denies ?? 0);
 function shape(ctx, g, v, list, mine, now, q) {
@@ -191,7 +193,7 @@ const YOUTUBE = {
   },
   async "GET /youtube/v3/videos"({ req, url, q, c, ctx }) {
     const { g, now } = c; only(url, ["part", "id", "maxHeight", "maxWidth", "hl"], ["id"]); const ch = caller(c, req, READ), want = parts(url, VIDEO_PARTS), ids = q.get("id").split(","); pay(c, 1); if (ids.length > 50) stop(400, "invalidFilters", "The request specifies too many ids.", "youtube.parameter");
-    return list("videoListResponse", ids.map((i) => g.videos[i]).filter((v) => v && now >= v.uploadedAt + (c.how.hides ?? 0) && !(c.how.wrong === "gone" && denied(ctx, v, now)) && (v.channelId === ch.id || v.status.privacyStatus !== "private")).map((v) => { if (v.channelId !== ch.id && want.includes("processingDetails")) stop(403, "forbidden", "The request is not properly authorized to access video file or processing information."); return shape(ctx, g, v, want, v.channelId === ch.id, now, q); }));
+    return list("videoListResponse", ids.map((i) => g.videos[i]).filter((v) => v && !blank(c, v) && now >= v.uploadedAt + (c.how.hides ?? 0) && !(c.how.wrong === "gone" && denied(ctx, v, now)) && (v.channelId === ch.id || v.status.privacyStatus !== "private")).map((v) => { if (v.channelId !== ch.id && want.includes("processingDetails")) stop(403, "forbidden", "The request is not properly authorized to access video file or processing information."); return shape(ctx, g, v, want, v.channelId === ch.id, now, q); }));
   },
   async "PUT /youtube/v3/videos"({ req, url, c, ctx, mine }) {
     const { g, now } = c; only(url, ["part"]); const ch = caller(c, req, WRITE), want = parts(url, VIDEO_PARTS), b = await body(req); pay(c, 50); if (!b.id) stop(400, "missingRequiredParameter", "Missing video id", "youtube.parameter"); const v = mine(b.id, ch); if (c.how.again && v.publicAt && b.status?.privacyStatus === "public") { v.again = (v.again ?? 0) + 1; if (c.how.again === "gone") stop(404, "videoNotFound", "The video that you are trying to update cannot be found.", "youtube.video"); stop(403, "forbidden", "The video is public already."); } details(b, want, now, v); v.edits++;
@@ -234,7 +236,7 @@ const YOUTUBE = {
   async "GET /youtube/v3/videoCategories"({ req, url, c }) { only(url, ["part", "regionCode", "id", "hl"]); caller(c, req, READ); pay(c, 1); return list("videoCategoryListResponse", CATEGORIES.map((k) => ({ kind: "youtube#videoCategory", id: k, snippet: { title: { 17: "Sports", 24: "Entertainment", 20: "Gaming", 22: "People & Blogs" }[k] ?? `Category ${k}`, assignable: true } }))); },
 };
 async function youtube(req, url, ctx) {
-  const c = live(ctx); off(c, "youtube", "YouTube Data API v3"); const line = `${req.method} ${url.pathname}`, mine = (vid, ch) => { const v = c.g.videos[vid]; if (!v) stop(404, "videoNotFound", "The video cannot be found. Check the value of the id.", "youtube.video"); if (v.channelId !== ch.id) stop(403, "forbidden", "Forbidden"); return v; };
+  const c = live(ctx); off(c, "youtube", "YouTube Data API v3"); const line = `${req.method} ${url.pathname}`, mine = (vid, ch) => { const v = c.g.videos[vid]; if (!v || blank(c, v)) stop(404, "videoNotFound", "The video cannot be found. Check the value of the id.", "youtube.video"); if (v.channelId !== ch.id) stop(403, "forbidden", "Forbidden"); return v; };
   return Object.hasOwn(YOUTUBE, line) ? YOUTUBE[line]({ req, url, q: url.searchParams, c, ctx, mine }) : no(404, "notFound", `Not found: ${line}`, "global");
 }
 
@@ -283,4 +285,10 @@ async function reporting(req, url, ctx) {
 /** Little pictures, so a list of videos doesn't look broken. */
 const picture = async (_req, url) => { const h = num(url.pathname.split("/")[1] === "vi" ? url.pathname.split("/")[2] : url.pathname.split("/")[1]) % 360; return new Response(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="hsl(${h} 45% 32%)"/><circle cx="160" cy="90" r="34" fill="hsl(${h} 60% 72%)"/></svg>`, { headers: { "content-type": "image/svg+xml", "cache-control": "max-age=600" } }); };
 const safe = (fn) => async (req, url, ctx) => { try { return await fn(req, url, ctx); } catch (e) { if (e instanceof Refuse) return e.answer; throw e; } };
+/** What anybody can see without signing in: the newest 15 shorts (UUSH…) or long videos (UULF…) of one of these channels, as YouTube's list for feed readers says it. Null for any other channel. */
+export function publicList(ctx, list) {
+  const cid = `UC${list.slice(4)}`, { g, now } = live(ctx); if (!g.channels[cid]) return null; const short = list.startsWith("UUSH"), upright = (v) => v.height >= v.width && v.seconds <= 180;
+  const l = Object.values(g.videos).filter((v) => v.channelId === cid && v.status.privacyStatus === "public" && !denied(ctx, v, now) && upright(v) === short).sort((a, b) => b.publicAt - a.publicAt).slice(0, 15);
+  return l.map((v) => ({ id: v.id, title: v.snippet.title, words: v.snippet.description, at: v.publicAt, views: Math.round((num(v.id) % 40_000) * Math.min(1, (now - v.publicAt) / (6 * DAY))) }));
+}
 export const hosts = { "accounts.google.com": safe(accounts), "oauth2.googleapis.com": safe(token), "www.googleapis.com": safe(youtube), "youtubeanalytics.googleapis.com": safe(analytics), "youtubereporting.googleapis.com": safe(reporting), "i.ytimg.com": picture, "yt3.ggpht.com": picture };

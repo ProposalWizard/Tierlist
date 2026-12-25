@@ -7,6 +7,7 @@
 //   https://example.com/story | nopicture | huge | slow | inside | localhost | round | script | shut | gone | broken | latin | ball.png
 // POST /_/set {"links":{"fail":"tiktok"}} makes one of them answer 503.
 import { deflateSync } from "node:zlib";
+import { publicList } from "./google.mjs";
 
 /* ---- small made-up pictures: a pitch, a ball and stripes, different for every number ---- */
 const CRC = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
@@ -24,6 +25,7 @@ export function picture(seed, w, h) {
   const head = Buffer.alloc(13); head.writeUInt32BE(w, 0); head.writeUInt32BE(h, 4); head[8] = 8; head[9] = 2;
   const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), part("IHDR", head), part("IDAT", deflateSync(raw, { level: 4 })), part("IEND", Buffer.alloc(0))]); made.set(k, png); if (made.size > 200) made.delete(made.keys().next().value); return png;
 }
+const xml = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/'/g, "&#39;").replace(/"/g, "&quot;");
 const png = (b) => new Response(b, { headers: { "content-type": "image/png" } }), html = (s, status = 200, more = {}) => new Response(s, { status, headers: { "content-type": "text/html; charset=utf-8", ...more } }), no = (status, words = "No") => new Response(words, { status, headers: { "content-type": "text/plain" } }), to = (l) => new Response(null, { status: 302, headers: { location: l } });
 const TITLES = ["He was the best in the world for one season", "Every Ballon d'Or winner's worst miss", "This keeper saved 4 penalties in one night", "Why nobody wears number 6 any more", "I gave an AI one job: build a football game", "The transfer that broke the league", "Guess the club from three clues", "What happened to the 2010 wonderkids?"], MAKERS = [["Tifo Football", "TifoFootball"], ["Pitch Side", "pitchside"], ["Simple Sports", "simplesports"], ["Kieran Brown", "kieranbrown"], ["Zealand", "zealand"]];
 const title = (id) => TITLES[hash(id) % TITLES.length], maker = (id) => MAKERS[hash(`${id}m`) % MAKERS.length], failing = (ctx, what) => ctx.how.links?.fail === what;
@@ -35,8 +37,11 @@ export const hosts = {
     // The public lists of a channel nobody has connected: its newest shorts (UUSH) and long videos (UULF).
     if (url.pathname === "/feeds/videos.xml") {
       const l = url.searchParams.get("playlist_id") ?? "", short = l.startsWith("UUSH"); if (!/^UU(SH|LF)[\w-]{22}$/.test(l)) return no(404, "Not Found");
-      const one = (i) => { const id = `p${hash(`${l}${i}`).toString(36).padStart(10, "0").slice(-10)}`, days = i * (short ? 0.8 : 4) + 0.3, views = Math.round((hash(id) % 9000) * Math.min(1, days / 6) * (hash(`${id}h`) % 11 ? 1 : 14)) + 40; return `<entry><yt:videoId>${id}</yt:videoId><title>${title(id)}</title><published>${new Date(Date.now() - days * 864e5).toISOString().slice(0, 19)}+00:00</published><media:group><media:description>${title(id)}\n\n#football</media:description><media:community><media:starRating count="${Math.round(views / 40)}" average="5.00" min="1" max="5"/><media:statistics views="${views}"/></media:community></media:group></entry>`; };
-      return new Response(`<?xml version="1.0" encoding="UTF-8"?><feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom"><title>${short ? "Short videos" : "Videos"}</title>${Array.from({ length: short ? 15 : 5 }, (_, i) => one(i)).join("")}</feed>`, { headers: { "content-type": "text/xml; charset=UTF-8" } });
+      const entry = (v) => `<entry><yt:videoId>${v.id}</yt:videoId><title>${xml(v.title)}</title><published>${new Date(v.at).toISOString().slice(0, 19)}+00:00</published><media:group><media:description>${xml(v.words)}</media:description><media:community><media:starRating count="${Math.round(v.views / 40)}" average="5.00" min="1" max="5"/><media:statistics views="${v.views}"/></media:community></media:group></entry>`;
+      const invent = (i) => { const id = `p${hash(`${l}${i}`).toString(36).padStart(10, "0").slice(-10)}`, days = i * (short ? 0.8 : 4) + 0.3; return { id, title: title(id), words: `${title(id)}\n\n#football`, at: Date.now() - days * 864e5, views: Math.round((hash(id) % 9000) * Math.min(1, days / 6) * (hash(`${id}h`) % 11 ? 1 : 14)) + 40 }; };
+      // The channels that can be signed in to (./google.mjs) show what is really on them. Any other one shows made-up videos.
+      const newest = publicList(ctx, l) ?? Array.from({ length: short ? 15 : 5 }, (_, i) => invent(i));
+      return new Response(`<?xml version="1.0" encoding="UTF-8"?><feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom"><title>${short ? "Short videos" : "Videos"}</title>${newest.map(entry).join("")}</feed>`, { headers: { "content-type": "text/xml; charset=UTF-8" } });
     }
     if (url.pathname === "/oembed") { const l = url.searchParams.get("url"), id = idOf(l); if (!id) return no(400, "Bad Request"); if (/^gone/.test(id)) return no(404, "Not Found"); if (/^private/.test(id)) return no(401, "Unauthorized"); if (/^busy/.test(id)) return no(429, "Too many"); const [name, handle] = maker(id); return Response.json({ title: title(id), author_name: name, author_url: `https://www.youtube.com/@${handle}`, type: "video", thumbnail_url: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, thumbnail_width: 480, thumbnail_height: 360, html: "<iframe></iframe>" }); }
     const id = idOf(url.href); if (id) return html(`<!doctype html><html><head><title>${title(id)} - YouTube</title><meta property="og:title" content="${title(id)}"></head><body><script>var ytInitialPlayerResponse = {"videoDetails":{"videoId":"${id}","lengthSeconds":"${/shorts/.test(url.pathname) ? 20 + (hash(id) % 35) : 200 + (hash(id) % 900)}"}};</script></body></html>`);

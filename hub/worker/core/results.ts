@@ -5,7 +5,7 @@ import { idFromLink, tubeStill } from "../../shared/link";
 import { sureVideo } from "../../shared/match";
 import { tidyEnd } from "../../shared/page";
 import { AGES, closeUp, DIMS, LENGTHS, scores, spanOf, type Acc, type Look, type ResultRow, type Step } from "../../shared/results";
-import { read, summary, type Given } from "../../shared/reading";
+import { read, sidesOf, summary, type Given } from "../../shared/reading";
 import type * as T from "../../shared/types";
 import { action, newId, oops, query, z, zDay, zId, zText, zWords, type Ctx } from "./kit";
 import { NO_AGES, NO_NUMBERS, sameAsLogged, wentWithout } from "./posts";
@@ -47,6 +47,7 @@ function givenOf(c: Ctx): Given {
     days: c.db.all<{ id: string }>("SELECT id FROM accounts").flatMap((a) => c.db.all<T.DayStat>("SELECT accountId, day, followers FROM days WHERE accountId=? AND day>=? AND followers IS NOT NULL", a.id, c.day(c.now - 400 * DAY))).sort((x, y) => (x.day < y.day ? -1 : x.day > y.day ? 1 : 0)),
     accounts: c.t.accounts.where("platform<>'practice' ORDER BY sort").map((a): Acc => ({ id: a.id, name: a.name, platform: a.platform, how: a.how, at: a.at, target: a.target, syncedAt: a.syncedAt, syncNote: a.syncNote, state: a.state, groupId: a.groupId, archivedAt: a.archivedAt, url: a.url })),
     groups: c.t.groups.where("1=1 ORDER BY sort").map((g) => ({ id: g.id, name: g.name })), people: c.t.people.where("1=1 ORDER BY name COLLATE NOCASE").map((p) => ({ id: p.id, name: p.name })), choices: choicesOf(c),
+    practice: c.db.all<{ at: number }>("SELECT p.at FROM published p JOIN accounts a ON a.id=p.accountId WHERE a.platform='practice' AND p.goneAt IS NULL ORDER BY p.at DESC LIMIT 500").map((x) => x.at),
   };
 }
 const zAny = z.string().trim().max(80).optional();
@@ -141,7 +142,9 @@ export const resultRules = {
    */
   "results.read": query(["results", "numbers", "accounts", "videos", "settings"], zLook, (c, a) => {
     if (a.from && a.to && a.to < a.from) throw oops("bad", "The last day is before the first day."); if (a.from && a.from > c.today) throw oops("bad", "That day hasn't happened yet.");
-    const g = givenOf(c), sc = scores(g.rows, c.now), r = read(g, sc, lookOf(c, g, a), spanOf(a.from || a.to ? { from: a.from, to: a.to } : (a.days ?? 28), c.now, c.tz)); return { text: summary(g, sc, r, [a.rows ?? "hook", a.cols ?? (a.rows === "kind" ? "hook" : "kind")], a.say) };
+    const g = givenOf(c), sc = scores(g.rows, c.now), r = read(g, sc, lookOf(c, g, a), spanOf(a.from || a.to ? { from: a.from, to: a.to } : (a.days ?? 28), c.now, c.tz)), [x, y] = sidesOf(g.rows, a.rows, a.cols);
+    // Asked for one thing only: by itself it says more than against the time of day.
+    return { text: summary(g, sc, r, [x, a.rows && !a.cols && y === "time" ? "hook" : y], a.say) };
   }),
   "published.get": query(["results", "numbers", "comments"], z.object({ id: zId }).strict(), (c, a) => {
     const p = c.t.published.get(a.id); if (!p) throw oops("gone", "That post is gone."); const account = c.t.accounts.get(p.accountId)!, same = p.videoId ? c.t.published.where("videoId=? AND id<>? AND goneAt IS NULL ORDER BY at", p.videoId, p.id) : [];
