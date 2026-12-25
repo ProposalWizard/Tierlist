@@ -253,6 +253,8 @@ function approve(c: Ctx, p: T.Post, a: { seen?: string; repeatOk?: boolean; said
   // On the site the post itself says that there is a newer version. A chat can miss it, so there the older one only gets its yes when somebody asks for it by its number.
   const by = yesOf(c, a.from), n = c.t.versions.get(p.versionId)?.n; if (a.version !== undefined && a.version !== n) throw oops("clash", `This post sends version ${n}, not version ${a.version}. Nothing was approved.`);
   const newer = c.who.via === "site" || a.version !== undefined ? null : view(c, p.id).newer; if (newer) throw oops("clash", `Nothing was approved: version ${newer.n} is newer, and this post still sends version ${n}.`);
+  // Another chat may have changed the post since the person looked at it. Its tool asks for this, and so does the rule, for whoever comes in with a key.
+  if (c.who.via !== "site" && !a.seen) throw oops("clash", "Nothing was approved. A yes only counts for what the person saw: pass that post's yes code on as seen (post.get calls it print).");
   const at = notPast(c, whenOf(c, a)), bad = p.state === "failed" || p.state === "part";
   if (bad) { const ts = targetsOf(c, p.id).filter((t) => t.state === "failed"); if (at == null && c.now > (p.at ?? c.now) + TOO_LATE) throw oops("bad", "The time has gone by. Pick a new one."); if (!a.repeatOk) notTwice(c, p, ts); if (ts.length) p = goAgain(c, p, ts, at ?? p.at ?? c.now); }
   else if (at != null) p = c.t.posts.patch(p.id, { at });
