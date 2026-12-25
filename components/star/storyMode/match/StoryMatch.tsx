@@ -31,19 +31,20 @@ import { activeFoot, setActiveFoot } from "@/lib/star/kickFoot";
 import { setToonYou, toonYou } from "@/lib/star/style3d/toon/bodies";
 import { POST_L, POST_R } from "@/lib/star/pitch";
 import type { FlagValue, StoryMatch as Match, StoryMoment } from "@/lib/star/storyMode/types";
-import { dressFrame } from "@/lib/star/storyMode/match/dress";
+import { dressFrame, wallHeight } from "@/lib/star/storyMode/match/dress";
 import { footOf as footOfPlan, goodSpots, helpTurn, numberAt, powerFor, sideOf, whoIs, type Foot, type Side as FootSide } from "@/lib/star/storyMode/match/foot";
 import { behindYou, cameraGround, setPlaceLive, setStoryGround } from "@/lib/star/storyMode/match/ground";
 import { planFor } from "@/lib/star/storyMode/match/moments";
 import { CAST, setStoryYou, viewAsksWho, type CastId } from "@/lib/star/storyMode/match/people";
 import { loadPictures, pictureFor } from "@/lib/star/storyMode/match/pictures";
 import { boardAfterKick, boardAt, counted, type Kick, type Score } from "@/lib/star/storyMode/match/score";
-import { endOf, nameless, numberOf, setupFor } from "@/lib/star/storyMode/match/teams";
+import { endOf, nameless, numberOf, placeFor, setupFor } from "@/lib/star/storyMode/match/teams";
 import { Boots, CutCard, EndCard, KickOffCard, ScoreBoard } from "./Cards";
 import { pitchFont } from "@/components/star/ui/pitchFont";
 import { attachFinger, letItGo, type Finger } from "./finger";
 import { FrameTap, type Picture, type Tap } from "./frameTap";
-import { hush, isSmall, react, unhush, warm, weather } from "./sounds";
+import { storySound } from "../storySound";
+import { hush, isSmall, react, unhush, warm } from "./sounds";
 import "./storyMatch.css";
 
 export interface StoryMatchProps {
@@ -178,7 +179,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
 
   // ── the match asks for a picture: at the start, and a second or two after every result ──
   const openOn = useCallback((): Scenario => {
-    if (small) hush(60); // its whistle
+    if (small) hush(20); // its whistle
     if (settled.current) {
       settled.current = false;
       crossed.current = null; lastBall.current = null; strikeT.current = -1;
@@ -204,9 +205,9 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
   }, []);
   const onBallStep = useCallback((b: { x: number; y: number; z: number }) => {
     const p = lastBall.current;
-    if (p && p.y > 0 && b.y <= 0 && !crossed.current) { const k = p.y / (p.y - b.y); crossed.current = { x: p.x + (b.x - p.x) * k, z: p.z + (b.z - p.z) * k }; }
+    if (p && p.y > 0 && b.y <= 0 && !crossed.current) { const k = p.y / (p.y - b.y); crossed.current = { x: p.x + (b.x - p.x) * k, z: p.z + (b.z - p.z) * k }; if (crossed.current.z < wallHeight(setup.ground)) storySound().hit(); }
     lastBall.current = { x: b.x, y: b.y, z: b.z };
-  }, []);
+  }, [setup.ground]);
 
   /** How far out the man you have to beat stood as you set off. */
   const manInWay = useRef<number | null>(null);
@@ -292,7 +293,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     const had = matchView3dStored(), prev = matchView3d(), me = toonYou(), kicker = activeFoot();
     document.documentElement.setAttribute("data-story-match", "");
     setMatchView3d("on");
-    setStoryGround(setup.ground === "small" || setup.ground === "national" ? null : { id: setup.ground, rain: !!setup.rain, grey: !!setup.grey, gold: setup.tod === "golden", night: setup.tod === "night", oldCar: !!setup.oldCar });
+    setStoryGround(placeFor(match.id));
     setPlaceLive({ shot: "wide" });
     setMssFlags({ impactFx: true, flightSlow: true, aimHud: true, keeperFx: true, celebCam: !small || setup.ground === "rec", goal: !small, weather: "clear", kickScreen: window.innerHeight > window.innerWidth * 1.2 });
     warm(["crowd-cheer-small", "match-pass", "keeper-save", "kick-hard", "kick-soft", "goal-net", "crowd-groan"]);
@@ -348,16 +349,6 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
   });
   // the wide look at the ground is the card's; play has the match's own camera
   useEffect(() => { setPlaceLive({ shot: view.stage === "card" ? "wide" : "match" }); }, [view.stage]);
-
-  // rain on your hood, wind over an open field: from the first tap
-  useEffect(() => {
-    if (!small || setup.ground === "cage") return;
-    let off: (() => void) | null = null;
-    const go = () => { if (!off) off = weather(setup.rain ? "rain" : "wind", setup.rain ? 0.05 : 0.07); };
-    window.addEventListener("pointerdown", go, { once: true });
-    go();
-    return () => { window.removeEventListener("pointerdown", go); off?.(); };
-  }, [small, setup.ground, setup.rain]);
 
   // which foot: yours to choose, on the ones where the script says so
   const pick = useCallback((s: FootSide) => {

@@ -20,6 +20,7 @@ export function plainKit(T: any): StyleKit {
 }
 
 export async function buildGround(g: PlaceSpec, live: PlaceLive, o: GroundBuild): Promise<StoryArena> {
-  const { buildRec } = await import("./rec3d");
-  return buildRec(g, live, o);
+  if (g.id === "cage" || g.id === "garages") return (await import("./scene3d")).buildScene(g, live, o);
+  if (g.id === "training") return (await import("./training3d")).buildTraining(g, live, o);
+  return (await import("./rec3d")).buildRec(g, live, o);
 }

@@ -2,7 +2,7 @@
  * WHO IS PLAYING, AND WHERE: one row per match of the story (book.json `matches`). Names, shirts, the ground, the
  * light, the crowd. Invented clubs only. Pure data: nothing here plays football.
  */
-import type { CrowdSize, End, GroundId } from "./ground";
+import type { CrowdSize, End, GroundId, PlaceSpec } from "./ground";
 
 export interface Side {
   name: string;
@@ -103,6 +103,13 @@ export const MATCHES: Record<string, MatchSetup> = {
 
 /** A match the table does not know (a new one in the script before its row is written): City at home at night. */
 export const setupFor = (matchId: string): MatchSetup => MATCHES[matchId] ?? MATCHES.debut;
+
+/** The place as the 3D builds it. null: the game's own stadium. */
+export function placeFor(matchId: string): PlaceSpec | null {
+  const s = setupFor(matchId);
+  if (s.ground === "small" || s.ground === "national") return null;
+  return { id: s.ground, rain: !!s.rain, grey: !!s.grey, gold: s.tod === "golden", night: s.tod === "night", oldCar: !!s.oldCar, hedge: matchId === "hedge", roof: matchId === "roof", frost: matchId === "cage2" };
+}
 
 /** Nobody has said whose foot it is yet, so nothing on the screen may either. */
 export const nameless = (matchId: string): boolean => matchId === "firsthalf";
