@@ -172,7 +172,7 @@
    ],
    "took": "Tikoco's FIFA 27 shows both finished games by second 5, puts a padlock on the last challenge, and lets one chase fail for minutes. We do all three. His version ends on a four-second opinion. Ours ends on blind scores. In the Turkish FM27 one, Claude's new signing could not be put in the team, so our third challenge is now: sign a man and start him in the next game. And from \"I Recreated FIFA 27\": the same ten seconds of a match after every round, so people see each game grow.",
    "sheet": "all-fm",
-   "sheetNote": "21 tries. The one above works today. The new best one, \"2 HOURS EACH\", needs a real picture from each finished game. It leaves Man United out, because Sunday's video already has that picture.",
+   "sheetNote": "22 tries, best three first. The one above works today. The best one, \"2 HOURS EACH\", needs a real picture from each finished game. Both leave Man United out, because Sunday's video already has that picture.",
    "short": "\"£1 for the best player in the league\": you try the same cheeky bid in both games. It cuts just before the second answer.",
    "prompts": [
     [
@@ -191,7 +191,7 @@
    "img": "v78",
    "date": "Thu 31 Dec",
    "title": "I Made ChatGPT Play Football Against Claude",
-   "len": "About 10 minutes, no voice",
+   "len": "About 7 minutes, no voice",
    "state": "paste",
    "stateText": "Pitch built. Rules get locked next.",
    "you": "7 min",
@@ -200,23 +200,23 @@
    "beats": [
     [
      "Game 1",
-     40
+     30
     ],
     [
      "To game 1,000",
-     120
+     85
     ],
     [
      "To game 10,000",
-     180
+     125
     ],
     [
      "To game 50,000",
-     120
+     90
     ],
     [
      "Best of five",
-     120
+     90
     ]
    ],
    "build": "The pitch, the training, every match, the robots, the sound and the full cut. Each AI's own words are the captions.",
@@ -261,7 +261,7 @@
    ],
    "build": "The island, 40 sides, the 3D goals and the steals. New this week: a PAST v PRESENT score all the way through, and a true fact about every side for you to talk about. Past now means a club's best side since 1992. The old past teams had strikers at full back, so I fixed them and the winner gets drawn again. Nobody has seen it.",
    "why": "Pazjor's Premier League one has 1.25 million views, and his Past & Present world one 4.5 million. Nobody keeps a past against present score.",
-   "took": "From Pazjor's Premier League one: he always has something true to say about a club, and the middle never sits still. So ours now has a fact on every match card, a score between past and present, and shorter early games.",
+   "took": "From Pazjor's Premier League one and the Russian Champions League one: a match is on screen for most of the video, and they say something true about a club while the ball is moving. So ours is uneven on purpose now: a few long games, the rest about eight seconds each. Each club's fact sits under a goal, and the final is the longest game.",
    "sheet": "all-pl",
    "sheetNote": "20 tries. The pick is p10. Next best are p03 and p05.",
    "short": "\"One civil war\": one club's past against its present, every goal, cut before the whistle."
@@ -271,36 +271,36 @@
    "img": "v80",
    "date": "Tue 5 Jan",
    "title": "ChatGPT vs Claude: Who Makes the Better Football Advert?",
-   "len": "About 6 minutes, no voice",
+   "len": "Under 3 minutes, no voice",
    "state": "paste",
    "stateText": "Rules locked. Claude is making its advert now. Ready for your paste.",
    "you": "15 min",
    "youDo": "Download our folder from Drive, open it in the Codex app, paste two messages, zip the folder and send it back.",
-   "open": "Both adverts play in full, as Film A and Film B. \"One of these was made by ChatGPT. Which one?\"",
+   "open": "Six seconds of both adverts, then each one in full, as Film A and Film B. \"Which one did ChatGPT make?\"",
    "beats": [
     [
-     "Film A, Film B",
-     70
+     "Both adverts, the kit, the message",
+     22
     ],
     [
-     "The same message",
-     40
+     "Film A, then Film B",
+     62
     ],
     [
-     "How each one built it",
-     90
+     "Which one did ChatGPT make?",
+     5
     ],
     [
      "Each fixes its worst three moments",
-     60
+     26
     ],
     [
      "Five checks",
-     60
+     29
     ],
     [
-     "The reveal",
-     40
+     "Your vote, then the reveal",
+     23
     ]
    ],
    "build": "3D footballers, 88 moves, a stadium, music and sounds, the same for both AIs. A made-up boot called HALFTURN, so no brand trouble.",
@@ -477,7 +477,7 @@
    ],
    "build": "Everything but your face. A fact for each of the 36 clubs, like the Premier League one.",
    "why": "It goes out the day before matchday 7. The Russian version has 224,000 views.",
-   "took": "The same changes as the Premier League one, plus the map of 36 badges from the Russian version.",
+   "took": "From the Russian Champions League one (224,000 views): football in the first twenty seconds, a few long games and the rest over in a flash, and a row of badges for a player who keeps being stolen. He had to swap out two clubs FC 27 doesn't have. We kept all 36, and we'll say so.",
    "sheet": "all-ucl",
    "sheetNote": "20 tries. The pick is u05. Next best are u03 and u16.",
    "short": "\"How far do they get?\": the smallest club that goes on a run, cut before they meet a giant."
