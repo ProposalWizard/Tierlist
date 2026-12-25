@@ -101,11 +101,11 @@ function racer(T: any, coat: string, o: { pony?: boolean } = {}): (add: LimbAdd)
 /** Somebody in the stand: a coat and a head. Seen from thirty metres, never walked up to. */
 function sitter(P: PaintBag, x: number, y: number, z: number, coat: string, hair: string, r: () => number) {
   // shoulders wider than the waist, a neck and a face, knees in dark trousers: a person, not a peg
-  const g = (top: number, foot: number, h: number, yy: number, zz = 0, deep = 0.62) => { const c = new P.T.CylinderGeometry(top, foot, h, 6, 1, true); c.scale(1, 1, deep); c.translate(x, y + yy, z + zz); return c; }, turn = (r() - 0.5) * 0.08;
+  const g = (top: number, foot: number, h: number, yy: number, zz = 0, deep = 0.62) => { const c = new P.T.CylinderGeometry(top, foot, h, 5, 1, true); c.scale(1, 1, deep); c.translate(x, y + yy, z + zz); return c; }, turn = (r() - 0.5) * 0.08;
   P.add(g(0.245, 0.17, 0.46, 0.27), coat, {}, { shade: [0.62, 1] }); P.add(g(0.075, 0.245, 0.11, 0.553), coat, {}, { shade: [1, 1.08] });
-  P.box(0.34, 0.15, 0.36, x, y + 0.1, z + 0.24, r() < 0.5 ? "#2c3040" : "#54483c");
-  P.add(new P.T.SphereGeometry(0.13, 6, 4), ["#d9a27e", "#c48a66", "#8a5a3c", "#e2b090"][Math.floor(r() * 4)], { at: [x + turn, y + 0.74, z + 0.02] }); P.add(new P.T.SphereGeometry(0.143, 6, 3, 0, Math.PI * 2, 0, 1.35), hair, { at: [x + turn, y + 0.765, z - 0.025] });
-  if (r() < 0.3) for (const s of r() < 0.5 ? [-1, 1] : [1]) { P.rod([x + s * 0.2, y + 0.46, z], [x + s * 0.3, y + 0.98, z + 0.06], 0.05, coat, 4); } // arms up
+  const lap = r() < 0.5 ? "#2c3040" : "#54483c"; P.quad([x - 0.17, y, z + 0.4], [x + 0.17, y, z + 0.4], [x + 0.17, y + 0.17, z + 0.38], [x - 0.17, y + 0.17, z + 0.38], lap);
+  P.add(new P.T.SphereGeometry(0.13, 5, 3), ["#d9a27e", "#c48a66", "#8a5a3c", "#e2b090"][Math.floor(r() * 4)], { at: [x + turn, y + 0.74, z + 0.02] }); P.add(new P.T.SphereGeometry(0.146, 5, 2, 0, Math.PI * 2, 0, 1.35), hair, { at: [x + turn, y + 0.765, z - 0.025] });
+  if (r() < 0.3) for (const s of r() < 0.5 ? [-1, 1] : [1]) { P.rod([x + s * 0.2, y + 0.46, z], [x + s * 0.3, y + 0.98, z + 0.06], 0.055, coat, 3); } // arms up
 }
 
 /** One balloon: gores of cloth in the club's colours, a gold band, its skirt, basket and ropes. `lit`: glows from inside. */

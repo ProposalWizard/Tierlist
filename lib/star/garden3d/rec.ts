@@ -180,7 +180,7 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
       rain.group.traverse((x: any) => { const n = x.geometry?.index?.count ?? 0; if (!low && n === 9000) x.geometry.setDrawRange(0, 1800); if (low && n === 3000) x.geometry.setDrawRange(0, 1200); }); } // 300 drops, not 1,500 (Low 200): a shower
       if (L.lit.lamp) { glows = new Glows(T, 12); for (const [x, z] of [[-1.65, 6], [1.65, 6], [-1.65, 13], [1.65, 13], [-1.65, -7.2], [1.65, -7.2]]) glows.add([x, 1.83, z], 0.62, "#ffc878", 0.3 * L.lit.lamp); glows.add([0, 1.7, -8.6], 3.2, "#ffc98a", 0.16 * L.lit.lamp); glows.flush(); group.add(glows.mesh); }
       for (const p of people?.roots ?? []) group.add(p);
-      if (kitP?.you) { you = kitP.you; eye = kitP.eye; const held = new PaintBag(T).add(footballGeo(T, 18, 12), "#ffffff", { rot: [0.5, 0.8, 0.3] }, { cell: true }).mesh(paint, { cast: !low, name: "rec-held" }); own.push(held.geometry); carry = recCarry(T, kitP.you, held); inHand = held; carry(); if (!low && ground) { mirror = ground.mirror(you); } }
+      if (kitP?.you) { you = kitP.you; eye = kitP.eye; const held = new PaintBag(T).add(footballGeo(T, 18, 12), "#ffffff", { rot: [0.5, 0.8, 0.3] }, { cell: true }).mesh(paint, { cast: !low, name: "rec-held" }); own.push(held.geometry); carry = recCarry(T, kitP.you, held); inHand = held; carry(); if (!low && ground) { mirror = ground.mirror(you, hoodie); } }
       dog = new Limbs(T, kit, mongrel(T), 1, ["#6b4a2c"], { lean: 0, bob: 0.03 }); group.add(dog.mesh);
       if (!low) { lads = new Limbs(T, kit, footballer(T), 3, [o.kit.shirt, "#e6e2d6", "#3c5a7a"], { lean: 0.09 }); group.add(lads.mesh); }
       stone(_scene);

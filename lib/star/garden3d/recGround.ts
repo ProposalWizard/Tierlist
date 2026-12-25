@@ -9,7 +9,7 @@
 import { cv, noiseCanvas, tex, type P3 } from "../cutscene/storyOutKit";
 import type { RecLook } from "./recLook";
 import type { Person3D } from "../people3d";
-import { thinSkin } from "./recThin";
+import { layers, thinSkin } from "./recThin";
 import { FIELD } from "./levelLayout";
 import { FLAG_METRES, flagTile, grassTile, gravelTile, groundMap, MAP_RECT, ZONE_RECT, zoneMap, mudTile, puddleSky, shopMirror, type Bytes } from "./recPaint";
 
@@ -133,11 +133,13 @@ const MIRROR_FRAG = `
     vec3 nw = inverseTransformDirection(normal, viewMatrix); nw.y = -nw.y; float edge = smoothstep(0.04, 0.42, abs(dot(nw, normalize(d)))); // his outline melts into the water
     float k = edge * max(pud * (0.8 + 0.16 * fr), ruRn * kc * smoothstep(0.3, 0.66, h) * 0.22 * smoothstep(-0.7, 0.0, vMirror.y));
     if (k < 0.01) discard;
-    outgoingLight = mix(diffuseColor.rgb, outgoingLight, 0.12); outgoingLight = mix(vec3(dot(outgoingLight, vec3(0.3, 0.6, 0.1))), outgoingLight, 0.8) * 0.4; diffuseColor.a = k; if (k < 0.02) discard;
+    outgoingLight = mix(diffuseColor.rgb, outgoingLight, 0.12); outgoingLight = mix(vec3(dot(outgoingLight, vec3(0.3, 0.6, 0.1))), outgoingLight, 0.8) * 0.4; if (k < 0.02) discard;
+    // solid inside, his colour already half water: what is behind him never shows through him, whichever was drawn first
+    float solid = pud * smoothstep(0.15, 0.6, edge); outgoingLight = mix(outgoingLight, ruPool, solid * 0.2 * (1.0 - fr)); diffuseColor.a = mix(k, 1.0, solid);
   }
   gl_FragColor = vec4(outgoingLight, diffuseColor.a);`;
 
-export interface RecGround { mesh: any; update(t: number): void; /** Lamp i: where it is, half its width, its colour and strength. */ lamp(i: number, at: P3, half: number, color: string, k: number): void; /** Him, upside down in the water: his own body and clothes with their feet on his, seen only where water lies. */ mirror(you: Person3D): any[]; dispose(): void }
+export interface RecGround { mesh: any; update(t: number): void; /** Lamp i: where it is, half its width, its colour and strength. */ lamp(i: number, at: P3, half: number, color: string, k: number): void; /** Him, upside down in the water: his own body and clothes with their feet on his, seen only where water lies. */ mirror(you: Person3D, hoodie: boolean): any[]; dispose(): void }
 
 export function recGround(T: any, L: RecLook, low: boolean, lamps: number, level = 1): RecGround {
   const own: any[] = [], pic = (c: HTMLCanvasElement, o: any = {}) => { const x = tex(T, c, { repeat: true, aniso: low ? 2 : 8, ...o }); own.push(x); return x; };
@@ -181,7 +183,7 @@ export function recGround(T: any, L: RecLook, low: boolean, lamps: number, level
     mesh,
     update(t) { u.uT.value = t; },
     lamp(i, at, half, color, k) { u.uLp.value[i]?.set(at[0], at[1], at[2], half); const c = new T.Color(color); u.uLc.value[i]?.set(c.r * k, c.g * k, c.b * k); },
-    mirror(you) {
+    mirror(you, hoodie) {
       const out: any[] = []; mesh.renderOrder = -5; you.root.updateMatrixWorld(true);
       const from: any[] = []; you.root.traverse((x: any) => { if (x.isSkinnedMesh && x.visible && x !== you.outline && x.name !== "ClothInk") from.push(x); });
       for (const x of from) {
@@ -189,7 +191,7 @@ export function recGround(T: any, L: RecLook, low: boolean, lamps: number, level
         // drawn straight after the ground and before everything that stands on it; never under anything, and nothing is hidden by it
         Object.assign(mat, { side: T.BackSide, depthTest: true, depthWrite: true, transparent: false, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor });
         mat.onBeforeCompile = (sh: any, r: any) => {
-          was.onBeforeCompile.call(was, sh, r); sh.uniforms.ruRn = u.uRain; for (const n of ["tM", "tN", "tC", "uRect", "uSc", "uT", "uRain", "uWet"]) sh.uniforms[`r${n}`] = u[n];
+          was.onBeforeCompile.call(was, sh, r); sh.uniforms.ruRn = u.uRain; sh.uniforms.ruPool = { value: new T.Color(L.sky.pool ?? L.sky.low) }; for (const n of ["tM", "tN", "tC", "uRect", "uSc", "uT", "uRain", "uWet"]) sh.uniforms[`r${n}`] = u[n];
           sh.vertexShader = `varying vec3 vMirror;\nuniform float ruT, ruRain;\n${sh.vertexShader}`.replace("#include <project_vertex>", `#include <project_vertex>
   { vec4 rw = modelMatrix * vec4(transformed, 1.0); float up = rw.y; rw.y = -up;
     rw.x += (sin(up * 13.0 + ruT * 2.3) * 0.5 + sin(up * 29.0 - ruT * 3.7) * 0.3) * (0.006 + 0.022 * ruRain) * (0.4 + up);
@@ -197,10 +199,10 @@ export function recGround(T: any, L: RecLook, low: boolean, lamps: number, level
     // its depth lies a few millimetres over the ground it is seen through, his nearer parts a hair nearer: so the front of him hides the back of him
     vec4 gp = projectionMatrix * viewMatrix * vec4(cameraPosition + (rw.xyz - cameraPosition) * (cameraPosition.y / max(cameraPosition.y + max(up, 0.0), 0.01)), 1.0);
     gl_Position.z = (gp.z / gp.w + 0.004 * (gl_Position.z / gl_Position.w - 1.0)) * gl_Position.w; }`);
-          sh.fragmentShader = `varying vec3 vMirror;\nuniform sampler2D rtM, rtN, rtC;\nuniform vec4 ruRect, ruSc;\nuniform float ruRn;\n${sh.fragmentShader}`.replace("#include <opaque_fragment>", MIRROR_FRAG);
+          sh.fragmentShader = `varying vec3 vMirror;\nuniform sampler2D rtM, rtN, rtC;\nuniform vec4 ruRect, ruSc;\nuniform float ruRn;\nuniform vec3 ruPool;\n${sh.fragmentShader}`.replace("#include <opaque_fragment>", MIRROR_FRAG);
         };
         mat.customProgramCacheKey = () => `${key}-rec-mirror`;
-        const m = new T.SkinnedMesh(thinSkin(T, x, 0.05) ?? x.geometry, mat); m.name = "rec-mirror"; m.renderOrder = -4 + out.length * 0.1; m.frustumCulled = false; m.castShadow = m.receiveShadow = false;
+        const q = layers(x.geometry, hoodie), m = new T.SkinnedMesh(thinSkin(T, x, 0.05, q?.keep, q?.hidden) ?? x.geometry, mat); m.name = "rec-mirror"; m.renderOrder = -4 + out.length * 0.1; m.frustumCulled = false; m.castShadow = m.receiveShadow = false;
         m.position.copy(x.position); m.quaternion.copy(x.quaternion); m.scale.copy(x.scale); x.parent.add(m); m.bind(x.skeleton, x.bindMatrix); out.push(m);
       }
       return out;
