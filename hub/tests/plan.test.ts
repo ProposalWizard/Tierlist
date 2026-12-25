@@ -144,5 +144,8 @@ describe("filters and signs", () => {
   });
   it("spots a title that is nearly the same as another", () => {
     const l = [card("Guess the player from 3 clubs"), card("Guess the manager"), card("Ronaldo or Messi, 10 questions")]; expect(alike("Guess the Player from 3 Clubs!", l).map((v) => v.title)).toEqual([l[0]!.title]); expect(alike("Ronaldo or Messi", l).length).toBe(1); expect(alike("Best free kicks of 2026", l)).toEqual([]); expect(alike("Gue", l)).toEqual([]);
+    // A typo or an extra letter is still the same title. The next one in a series is not.
+    const m = [card("5 clubs that no longer exist"), card("Top five goals no. 7"), card("Table after the weekend")]; const of = (t: string) => alike(t, m).map((v) => v.title);
+    expect(of("5 clubs that no longer exists")).toEqual([m[0]!.title]); expect(of("5 clubs taht no longer exist")).toEqual([m[0]!.title]); expect(of("Top five goals no. 8")).toEqual([]); expect(of("Top five goals no. 7")).toEqual([m[1]!.title]); expect(of("Table before the weekend")).toEqual([]);
   });
 });

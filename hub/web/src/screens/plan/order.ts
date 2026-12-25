@@ -109,8 +109,18 @@ export function signOf(v: VideoCard): Sign | null {
   if (v.latest && !v.latest.approved) return { text: `v${v.latest.n} to review`, tone: "warn" };
   return v.approved ? { text: `v${v.approved.n} approved`, tone: "good" } : null;
 }
+/** The number in "no. 7", "part 2", "#3" or at the end. The next one in a series is not the same video. */
+const nth = (t: string) => /(?:\b(?:no|part|ep|episode|vol)\.?\s*|#)(\d+)|\s(\d+)$/.exec(t)?.slice(1).find(Boolean) ?? null;
+/** How many letter pairs two titles share, 0 to 1: catches a typo or an extra "s", which comparing whole words does not. */
+function spelt(a: string, b: string): number {
+  if (a.length < 8 || b.length < 8) return 0; const left = new Map<string, number>(); let both = 0;
+  for (let i = 1; i < a.length; i++) { const p = a.slice(i - 1, i + 1); left.set(p, (left.get(p) ?? 0) + 1); }
+  for (let i = 1; i < b.length; i++) { const p = b.slice(i - 1, i + 1), n = left.get(p) ?? 0; if (n) { both++; left.set(p, n - 1); } }
+  return (2 * both) / (a.length + b.length - 2);
+}
 /** Videos with nearly the same title, closest first. */
 export function alike(title: string, videos: readonly VideoCard[], most = 2): VideoCard[] {
-  if (plain(title).trim().length < 4) return [];
-  return videos.map((v) => ({ v, n: plain(v.title).trim() === plain(title).trim() ? 2 : likeness(title, v.title) })).filter((x) => x.n >= 0.75).sort((a, b) => b.n - a.n || b.v.at - a.v.at).slice(0, most).map((x) => x.v);
+  const a = plain(title).trim(), n = nth(a); if (a.length < 4) return [];
+  const near = (b: string) => { if (a === b) return 2; const m = nth(b); if (n && m && n !== m) return 0; const s = spelt(a, b); return Math.max(likeness(a, b), s >= 0.86 ? s : 0); };
+  return videos.map((v) => ({ v, n: near(plain(v.title).trim()) })).filter((x) => x.n >= 0.75).sort((x, y) => y.n - x.n || y.v.at - x.v.at).slice(0, most).map((x) => x.v);
 }
