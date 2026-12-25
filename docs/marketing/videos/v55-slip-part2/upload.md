@@ -1,7 +1,7 @@
 # v55 YouTube upload: "Why Is Bellingham Always On The Floor?" (The Slip, Part 2)
 
 Written 17 Dec 2026 with the `youtube-upload-copy` skill; description, chapters and sources redone 24 Dec 2026 for v6.
-Video: `.recordings/v55-slip2/knowitball-v55-slip2-long-v6.mp4` (guide voice, 3:37). When Harry records, the
+Video: `.recordings/v55-slip2/knowitball-v55-slip2-long-v6.1.mp4` (guide voice, 3:37; v6's picture with sound effects; v6 itself has voice and music only). When Harry records, the
 chapter times below change: `long/drop_in.py` prints the new ones (or `python3 long/chapters55.py`).
 
 ## Title research (from `saturation.md`, 293 niche videos, 14 Dec)
@@ -25,9 +25,9 @@ chapter times below change: `long/drop_in.py` prints the new ones (or `python3 l
 Thumbnails: `.recordings/thumbs/v55-slip-part2/recommended/` (also in Frame.io `008 The Slip Part 2/Thumbnails`). The thumbnail words never repeat the whole title.
 | | Title | Thumbnail | Why this pair |
 |---|---|---|---|
-| A | Why Is Bellingham Always On The Floor? | `3_q2.png` (FLOOR behind his head) | The script's title, a question fans already ask; one word in the thumbnail, the title carries the why |
-| B | Why Is Bellingham Always On The Floor? (It's Not Diving) | `1_k2.png` (our Cunha layout: ALWAYS ON THE FLOOR / EXPLAINED) | Part 1's shape (question + claim in brackets); takes on the Alavés dive story head-on |
-| C | Why The Best Players Fall Over On Purpose | `2_q1.png` (ALWAYS / DOWN, face huge) | Wider, no name needed for the words; the face carries the name |
+| A | Why Is Bellingham Always On The Floor? | `1_q2.png` (FLOOR behind his head) | The script's title, a question fans already ask; one word in the thumbnail, the title carries the why |
+| B | Why Is Bellingham Always On The Floor? (It's Not Diving) | `2_k2.png` (our Cunha layout: ALWAYS ON THE FLOOR / EXPLAINED) | Part 1's shape (question + claim in brackets); takes on the Alavés dive story head-on |
+| C | Why The Best Players Fall Over On Purpose | `3_q1.png` (ALWAYS / DOWN, face huge) | Wider, no name needed for the words; the face carries the name |
 
 ## Description
 ```

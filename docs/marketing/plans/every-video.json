@@ -62,7 +62,7 @@
    "title": "I Gave Claude and ChatGPT the Man United Job",
    "len": "About 9 minutes, no voice",
    "state": "paste",
-   "stateText": "Rules locked. Ready for your paste.",
+   "stateText": "Rules locked. Claude's plan is in and sealed. Yours is next.",
    "you": "12 min",
    "youDo": "New ChatGPT chat, GPT-6.3 Astra on High. Paste the message below, then send me its whole reply. Screenshot it with the model name showing. After the season, paste one more.",
    "open": "The real table at Christmas. The camera drops to the bottom row. \"Man United are bottom. Their mission? Keep them up.\" Then the number to beat: do nothing, and they stay up 59 times in 100.",
@@ -100,7 +100,7 @@
      20
     ]
    ],
-   "build": "A full season from Christmas, United's real run of games, 3D goals, one live table chart with three lines: Claude, ChatGPT and Nobody.",
+   "build": "A full season from Christmas, United's real run of games, 3D goals, one live table chart with three lines: Claude, ChatGPT and Nobody. Claude's plan stays unplayed until ChatGPT's arrives.",
    "why": "United play Forest that day at 4.30pm, so \"bottom at Christmas\" is still the story.",
    "took": "Pazjor already did \"save Tottenham from relegation\" with five AIs and got 449,000 views, so the idea is not brand new. In his, all five stayed up and nobody was ever in danger. Ours has a real crisis, a team with no manager to beat, 22 games instead of 5, and 10,000 seasons to prove who was better. From him we take the short mission line, each AI guessing the score before every match, and hiding the last number at the end.",
    "short": "\"The first signing\": each AI gets £60 million and picks one man, in its own words. Ends one game from the end with \"Who's your first signing?\"",
@@ -158,7 +158,7 @@
      60
     ]
    ],
-   "build": "The edit, the scoreboard, the locked eighth challenge and the captions. A private test build is running now to check the prompt works.",
+   "build": "The edit, the scoreboard, the locked eighth challenge and the captions. We tried the prompt in private first: one hour made a full game you can finish, with a match from above and a board that sacks you.",
    "why": "The only straight copy we found is Turkish and has 4,700 views. The FC 27 version got 1.7 million.",
    "links": [
     [
@@ -170,7 +170,7 @@
      "https://htmlpreview.github.io/?https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/videos/v77-gpt-vs-claude-fm27/kit/teleprompter.html"
     ]
    ],
-   "took": "Tikoco's FIFA 27 shows both finished games by second 5, puts a padlock on the last challenge, and lets one chase fail for minutes. We do all three. His version ends on a four-second opinion. Ours ends on blind scores.",
+   "took": "Tikoco's FIFA 27 shows both finished games by second 5, puts a padlock on the last challenge, and lets one chase fail for minutes. We do all three. His version ends on a four-second opinion. Ours ends on blind scores. In the Turkish FM27 one, Claude's new signing could not be put in the team, so our third challenge is now: sign a man and start him in the next game.",
    "sheet": "all-fm",
    "sheetNote": "21 tries. The one above works today. The best one, f21, needs a real picture from each finished game.",
    "short": "\"£1 for the best player in the league\": you try the same cheeky bid in both games. It cuts just before the second answer.",
@@ -233,7 +233,7 @@
    "title": "Premier League Past & Present Imperialism",
    "len": "About 27 minutes",
    "state": "film",
-   "stateText": "Being remade with the new opening. Then you film.",
+   "stateText": "All 40 teams checked again. Being remade, then you film.",
    "you": "50 min",
    "youDo": "One take, blind: watch it once on the DJI and talk when a YOUR CALL card comes up. No green screen. Don't open the file from 18 December.",
    "open": "Every club against its own old self. Rules by 0:15, title at 0:21, the first spin at 0:24, your first call at 0:33, first goal at about 0:42.",
@@ -259,7 +259,7 @@
      240
     ]
    ],
-   "build": "The island, 40 sides, the 3D goals and the steals. New this week: a PAST v PRESENT score all the way through, and a true fact about every side for you to talk about.",
+   "build": "The island, 40 sides, the 3D goals and the steals. New this week: a PAST v PRESENT score all the way through, and a true fact about every side for you to talk about. Past now means a club's best side since 1992. The old past teams had strikers at full back, so I fixed them and the winner gets drawn again. Nobody has seen it.",
    "why": "Pazjor's Premier League one has 1.25 million views, and his Past & Present world one 4.5 million. Nobody keeps a past against present score.",
    "took": "From Pazjor's Premier League one: he always has something true to say about a club, and the middle never sits still. So ours now has a fact on every match card, a score between past and present, and shorter early games.",
    "sheet": "all-pl",
@@ -275,7 +275,7 @@
    "state": "paste",
    "stateText": "Rules locked. Claude is making its advert now. Ready for your paste.",
    "you": "15 min",
-   "youDo": "Open our folder in the Codex app, paste two messages, zip the folder and send it back.",
+   "youDo": "Download our folder from Drive, open it in the Codex app, paste two messages, zip the folder and send it back.",
    "open": "Both adverts play in full, as Film A and Film B. \"One of these was made by ChatGPT. Which one?\"",
    "beats": [
     [
@@ -318,7 +318,17 @@
     ]
    ],
    "sheet": "all-v80",
-   "sheetNote": "My pick is the one above. The two overhead kicks are ours for now, and get swapped for a real frame from each advert."
+   "sheetNote": "My pick is the one above. The two overhead kicks are ours for now, and get swapped for a real frame from each advert.",
+   "links": [
+    [
+     "The folder, on Drive",
+     "https://drive.google.com/file/d/1cHyDhrQV6kYthgw89gAG08ToB9FO0hYS/view"
+    ],
+    [
+     "The five steps",
+     "https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/videos/v80-ai-football-ad/kit/PROMPT.md"
+    ]
+   ]
   },
   {
    "id": "v64-ai-skill-move",
