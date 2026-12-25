@@ -7,6 +7,11 @@
 .needs p { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.35; overflow-wrap: anywhere; }
 .needs p b { font-weight: 600; }
 .needs p span { color: var(--dim); }
+/* On a phone the reason has its own line, and a long title is cut. */
+@media (max-width: 860px) {
+  .needs p { display: grid; } .needs p b:not(:last-child) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .needs p span { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+}
 .needs li > svg.bad { color: var(--bad); } .needs li > svg.warn { color: var(--warn); }
 .yes { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; align-items: start; }
 .reel { display: flex; gap: 8px; overflow-x: auto; border-radius: var(--r2); background: var(--soft); }
@@ -47,6 +52,10 @@
 .good { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); }
 .dotted { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; padding-right: 14px; }
 .dotted svg { width: 17px; height: 20px; }
+/* The arrows of the three lists show on the row you point at, and on the one you are in. Their place is kept, so nothing moves. */
+@media (hover: hover) { .line:not(:hover) select:not(:focus-visible) + svg { opacity: 0; } }
+/* The words of a list box start under its heading. */
+.hook > span { margin-left: -7px; }
 .dot { width: 9px; height: 9px; border-radius: 3px; background: var(--c); flex: none; }
 .when { display: flex; align-items: center; min-height: 44px; width: 100%; border: 1px solid transparent; border-radius: var(--r); padding: 2px 6px; margin-left: -7px; }
 @media (hover: hover) { .can:hover { border-color: var(--edge); } }
@@ -95,11 +104,18 @@
 .face:focus-visible { outline: none; } .face:focus-visible::after { outline: 3px solid var(--act); outline-offset: 1px; }
 .face > b { font-weight: 600; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .tile { aspect-ratio: 16 / 10; width: 100%; }
-.bfacts { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; min-height: 22px; font-size: 14px; color: var(--dim); }
-.bfacts .dline { flex-wrap: wrap; column-gap: 6px; row-gap: 0; }
+/* One line: the day, and the person at the end of it. With no room for the time, the time goes. */
+.bfacts { display: flex; justify-content: space-between; align-items: center; gap: 8px; height: 22px; font-size: 14px; color: var(--dim); }
+.bfacts .dline { display: flex; flex-wrap: wrap; gap: 4px 6px; height: 20px; line-height: 20px; overflow: hidden; white-space: nowrap; }
 .bfacts > :last-child { flex: none; }
 .bcard .code { gap: 0 8px; }
+.col > button, .also { margin-left: -11px; }
 .corner { position: absolute; top: 12px; right: 12px; z-index: 1; background: var(--raise); border-radius: 8px; }
+/* A finger can't point at a card, so there the button always shows, under the picture and not on it. */
+@media (hover: none), (max-width: 860px) {
+  .bcard { grid-template-columns: minmax(0, 1fr) 36px; column-gap: 6px; } .face { grid-column: 1 / -1; }
+  .corner { position: relative; inset: auto; grid-area: 2 / 2 / span 2 / auto; align-self: center; justify-self: end; margin: -6px -6px -6px 0; background: none; }
+}
 @media (hover: hover) { .bcard { cursor: grab; } .bcard:hover { border-color: var(--edge); } .bcard:not(:hover, :focus-within) .corner:not([aria-expanded="true"]) { opacity: 0; } }
 .bcard.held { border-color: var(--act); box-shadow: 0 0 0 1px var(--act); }
 .bcard[data-lifted] { background: none; border-style: dashed; border-color: var(--edge); box-shadow: none; }
@@ -125,6 +141,8 @@
 .sheet svg { width: 20px; height: 20px; }
 .note .title { -webkit-line-clamp: 2; }
 .note p { font-size: 14px; color: var(--dim); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.also { display: flex; flex-wrap: wrap; gap: 4px 22px; padding: 12px 0; }
+.gone { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
 .last { display: grid; font-size: 14px; color: var(--dim); }
 .note > button { position: relative; z-index: 1; }
 @media (max-width: 860px) {

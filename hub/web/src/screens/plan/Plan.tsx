@@ -8,7 +8,7 @@ import { Answer, Button, ChoicePick, DayInput, Empty, FilterBar, KindPick, Pick,
 import { keepList } from "../../lib/back";
 import { useQ } from "../../lib/hub";
 import { keep } from "../../lib/look";
-import { usePeople, useSpace, useWhen } from "../../lib/me";
+import { useBasics, usePeople, useSpace, useWhen } from "../../lib/me";
 import { useTitle } from "../../lib/title";
 import { Details, nameOf, useEdits, useNarrow } from "./bits";
 import { Board } from "./Board";
@@ -50,7 +50,7 @@ function Page() {
   const all = useMemo(() => (q.data ?? []).map((v) => rowOf(v, when.tz, when.today)), [q.data, when]);
   // The board has a column for every stage, so the stage filter is not used there.
   const wanted = useMemo(() => { const w = want.view === "board" ? { ...want, stage: "" } : want; return all.filter((r) => fits(r, w, scripts)); }, [all, want, scripts]), looking = !!want.q || !!want.from || !!want.to || (want.stage === "posted" && want.view !== "board") || !!want.away;
-  const { shown, folded } = useMemo(() => fold(wanted, looking || want.older === "1"), [wanted, looking, want.older]);
+  const { shown, folded, unfolded } = useMemo(() => { const open = looking || want.older === "1"; return { ...fold(wanted, open), unfolded: open && !looking ? fold(wanted, false).folded : 0 }; }, [wanted, looking, want.older]);
   const fresh = useMemo(() => { const rows = sorted(shown, want.sort, people.name); return { rows, groups: parts(rows, want.group, when.today, people.name) }; }, [shown, want.sort, want.group, when, people]);
   // While a day window is open the rows stay where they are, with the new day in them.
   const [held, setHeld] = useState(false), still = useRef(fresh); if (!held) still.current = fresh;
@@ -76,8 +76,9 @@ function Page() {
   // N opens "New video", unless someone is typing or a window is open.
   useEffect(() => { if (!may.edit) return; const k = (e: KeyboardEvent) => { if (e.key !== "n" || e.ctrlKey || e.metaKey || e.altKey || (e.target as Element).closest("input,textarea,select,[contenteditable],[popover]") || document.querySelector("dialog[open]")) return; e.preventDefault(); setMaking({}); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [may.edit]);
 
+  const saves = useBasics().views.some((v) => v.screen === "plan") || (may.edit && Object.keys(fl.data).length > 0);
   const seg = <Seg label="Way of looking" value={view} onValue={look} options={narrow ? VIEWS.map(({ value, label }) => ({ value, label })) : VIEWS} />, person = [...people.list.map((p) => ({ value: p.id, label: p.name })), { value: NOBODY, label: "Nobody yet" }];
-  const list = { rows, groups, edits, details, folded, onUnfold: () => fl.set({ older: "1" }), first: back?.n ?? 0, onDrawn: (n: number) => { drawn.current = n; }, start, shows, moved };
+  const list = { rows, groups, edits, details, folded, unfolded, onFold: (open: boolean) => fl.set({ older: open ? "1" : "" }), first: back?.n ?? 0, onDrawn: (n: number) => { drawn.current = n; }, start, shows, moved };
   return (
     <>
       <Top title="Plan">{!narrow && seg}{may.edit && <Button go icon={Plus} onClick={() => setMaking({})} title="New video (N)">New video</Button>}</Top>
@@ -85,7 +86,7 @@ function Page() {
       {!!q.data?.length && !f.away && <Needs room={narrow ? 2 : 3} small={narrow} />}
       <FilterBar of={fl} search="Search videos" views={narrow ? undefined : "plan"} end={narrow && seg} items={[
         // On a phone the saved views are in the Filters window, so the switch keeps its place beside the search.
-        narrow && { label: "Saved views", key: "saved", more: true, show: <SavedViews of={fl} screen="plan" /> },
+        narrow && saves && { label: "Saved views", key: "saved", more: true, show: <SavedViews of={fl} screen="plan" /> },
         view !== "board" && { label: "Stage", key: "stage", show: <StagePick aria-label="Stage" empty="Any stage" value={(f.stage || null) as never} onValue={(v) => fl.set({ stage: v ?? "" })} /> },
         { label: "Format", key: "kind", show: <KindPick aria-label="Format" empty="Any format" value={(f.kind || null) as never} onValue={(v) => fl.set({ kind: v ?? "" })} /> },
         { label: "Person", key: "who", show: <Pick aria-label="Person" empty="Anyone" options={person} value={f.who} onValue={(v) => fl.set({ who: v ?? "" })} /> },
@@ -101,7 +102,7 @@ function Page() {
       <Answer of={q} lines={8}>{(l) => (
         !l.length && !f.away ? <Empty title="Nothing planned yet" action={may.edit && <Button go icon={Plus} onClick={() => setMaking({})}>New video</Button>}>{may.edit ? "Start with an idea. A title is enough." : "Videos show here as soon as someone adds one."}</Empty>
         : !rows.length ? <Empty title={f.q ? `Nothing matches "${f.q.trim()}"` : f.away && fl.n === 1 ? "Nothing has been put away" : "No video fits these filters"} action={<div className="row"><Button onClick={fl.clear}>{f.away && fl.n === 1 ? "Back to the plan" : "Clear the filters"}</Button>{may.edit && f.q && !f.away && <Button icon={Plus} onClick={() => setMaking({ ...start, title: f.q.trim() })}>Add it as a new video</Button>}</div>}>{f.q ? "Titles, numbers, series, notes and scripts were searched." : f.away && fl.n === 1 ? "What you put away can be brought back from here." : "Take one off, or clear them all."}</Empty>
-        : view === "board" ? <Board rows={wanted} edits={edits} details={details} unfolded={looking || f.older === "1"} onUnfold={() => fl.set({ older: "1" })} moved={moved} side={side.current} onSide={(x) => { side.current = x; }} />
+        : view === "board" ? <Board rows={wanted} edits={edits} details={details} open={looking || f.older === "1"} unfolded={unfolded} onFold={list.onFold} moved={moved} side={side.current} onSide={(x) => { side.current = x; }} />
         : narrow ? <PlanCards {...list} group={f.group} />
         : <PlanTable {...list} sort={f.sort} onSort={(sort) => fl.set({ sort })} group={f.group} onGroup={(group) => fl.set({ group })} ticked={ticked} onTicked={setTicked} onHold={setHeld} />
       )}</Answer>
