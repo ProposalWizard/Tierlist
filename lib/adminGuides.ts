@@ -664,6 +664,7 @@ export const ADMIN_GUIDES = {
         ["Plays itself", "Watches like a film: it answers after a second and every chance goes in."],
         ["The chapters page", "The chapter cards with a made-up save, halfway through."],
         ["The endings page", "The five endings with two of them found."],
+        ["The score cards", "The card before every match, one after the other. Tap the card for the next one."],
         ["The sounds", "Every sound and piece of music in the story, to listen to."],
       ] },
       { group: "The sounds", items: [
