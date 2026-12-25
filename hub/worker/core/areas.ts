@@ -13,7 +13,8 @@ import { resultRules } from "./results";
 import { MIGRATIONS } from "./schema";
 import { askRules, partnerRules, settingRules } from "./settings";
 import { swipeRules } from "./swipes";
-import { usageRules } from "./usage";
+import { SAVE, usageRules } from "./usage";
+import { usedOf } from "./meter";
 import { firstLists, videoRules } from "./videos";
 import { wordRules } from "./words";
 import type { EventRow } from "../../shared/types";
@@ -44,6 +45,8 @@ export class Answers {
   /** Something changed: every answer given so far may be wrong now. */
   forget() { this.kept.clear(); }
   run(who: Actor, name: string, args: unknown): Ran {
+    // A chat or bot stuck in a loop must never use up the day: past the free allowance everything stops, posts too.
+    if ((who.via === "claude" || who.via === "bot") && !this.out.paid && this.out.meter && usedOf(this.out.meter()) >= SAVE) throw oops("slow", "Most of today's free allowance at Cloudflare is used up. The rest is kept for people and for posts that are due, so chats and bots can go on after midnight UTC.");
     const d = Object.hasOwn(RULES, name) ? (RULES[name as RuleName] as unknown as Def) : null;
     if (d?.type !== "query") { const r = run(this.db, who, this.out, name as RuleName, args as never); this.forget(); return r; }
     const now = this.out.now(), all = `${name}\n${JSON.stringify(args ?? {})}`, mine = `${all}\n${JSON.stringify(who)}`, hit = this.kept.get(all) ?? this.kept.get(mine);
