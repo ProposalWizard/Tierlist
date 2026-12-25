@@ -22,6 +22,7 @@
 @media (hover: hover) { .row:has(.name > button):hover, .row:has(.name > a):hover { background: linear-gradient(var(--soft), var(--soft)) padding-box; box-shadow: -10px 0 var(--soft), 10px 0 var(--soft); } }
 .fresh { background: var(--wash); box-shadow: -10px 0 var(--wash), 10px 0 var(--wash); }
 .week small, .reach small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.whole { white-space: nowrap; }
 .done { color: var(--good); font-weight: 600; }
 .state { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: center; justify-content: flex-end; text-align: right; }
 .state > a { position: relative; }
@@ -44,6 +45,7 @@
   .row:has(.has) .reach { display: none; }
   .week { grid-column: 2 / -1; font-size: 14px; padding-top: 3px; }
   .week small { display: inline; }
+  .week:empty { display: none; }
   .row > p { grid-column: 2 / -1; }
 }
 .link { font-weight: 600; }

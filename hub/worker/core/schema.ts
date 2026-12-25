@@ -41,8 +41,8 @@ CREATE TABLE videoSwipes (videoId TEXT NOT NULL, swipeId TEXT NOT NULL, at INTEG
 CREATE INDEX videoSwipes_swipe ON videoSwipes (swipeId);
 
 /* page: which picture of a static the note is on, counted from 0 */
-CREATE TABLE notes (id TEXT PRIMARY KEY, videoId TEXT NOT NULL, versionId TEXT NOT NULL, atS REAL, toS REAL, x REAL, y REAL, drawing TEXT, text TEXT NOT NULL, by TEXT NOT NULL, via TEXT NOT NULL, label TEXT,
-  at INTEGER NOT NULL, doneBy TEXT, doneAt INTEGER, parentId TEXT, page INTEGER);
+CREATE TABLE notes (id TEXT PRIMARY KEY, videoId TEXT NOT NULL, versionId TEXT NOT NULL, page INTEGER, atS REAL, toS REAL, x REAL, y REAL, drawing TEXT, text TEXT NOT NULL, by TEXT NOT NULL, via TEXT NOT NULL, label TEXT,
+  at INTEGER NOT NULL, doneBy TEXT, doneAt INTEGER, parentId TEXT);
 CREATE INDEX notes_video ON notes (videoId);
 
 CREATE TABLE groups (id TEXT PRIMARY KEY, name TEXT NOT NULL, sort INTEGER NOT NULL, at INTEGER NOT NULL);
@@ -65,7 +65,7 @@ CREATE TABLE videoWords (videoId TEXT NOT NULL, accountId TEXT NOT NULL, words T
 
 CREATE TABLE published (id TEXT PRIMARY KEY, accountId TEXT NOT NULL, videoId TEXT, versionId TEXT, targetId TEXT, source TEXT NOT NULL, externalId TEXT, link TEXT, kind TEXT NOT NULL, title TEXT NOT NULL,
   caption TEXT, thumb TEXT, seconds REAL, at INTEGER NOT NULL, views INTEGER, likes INTEGER, comments INTEGER, shares INTEGER, saves INTEGER, reach INTEGER, follows INTEGER, avgPct REAL, avgSeconds REAL,
-  minutes REAL, impressions INTEGER, clickRate REAL, skipRate REAL, v1 INTEGER, v3 INTEGER, v7 INTEGER, v28 INTEGER, numbersAt INTEGER, hitAt INTEGER, goneAt INTEGER, by TEXT);
+  minutes REAL, impressions INTEGER, clickRate REAL, skipRate REAL, v1 INTEGER, v3 INTEGER, v7 INTEGER, v28 INTEGER, numbersAt INTEGER, hitAt INTEGER, goneAt INTEGER, by TEXT, alone INTEGER);
 CREATE UNIQUE INDEX published_ext ON published (accountId, externalId);
 CREATE INDEX published_at ON published (at);
 CREATE INDEX published_video ON published (videoId);

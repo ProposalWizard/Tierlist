@@ -30,7 +30,7 @@ describe("one press: ready and approved", () => {
   it("schedules to every account with the words shown, at the time shown", () => {
     const { w, a, send, stands } = ready(), p = send();
     expect(p).toMatchObject({ state: "approved", at: AT_SIX, approvedBy: "u_harry", approvedHow: "on the site" }); expect(p.targets.map((t) => t.state)).toEqual(["waiting", "waiting", "waiting"]); expect(stands(p.id)).toBe(true);
-    expect(p.targets.find((t) => t.accountId === a.tiktok.id)!.text.text).toBe("Where are they now: Real Madrid 2018 Who is still there?\n#football #ucl");
+    expect(p.targets.find((t) => t.accountId === a.tiktok.id)!.text.text).toBe("Where are they now: Real Madrid 2018\nWho is still there?\n#football #ucl");
     const jobs = w.jobs().filter((j) => j.kind === "post.step"); expect(jobs.map((j) => (AT_SIX - j.runAt) / HOUR).sort()).toEqual([0, 0, 3]); expect(w.jobs().some((j) => j.kind === "post.missed")).toBe(false); expect(w.events).not.toContain("post_draft");
     expect(w.as(harry, "video.get", { id: p.videoId }).video).toMatchObject({ stage: "scheduled", planDate: "2026-12-28", planTime: "18:00" });
   });
