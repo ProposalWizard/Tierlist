@@ -255,7 +255,7 @@ def sheet(clip, b, path, n=10, size=(220, 290)):
     fr = [min(len(t) - 1, int(round(x * 60))) for x in want]
     cells, lab = [], []
     tt = [q["t"] for q in getattr(clip.m, "TOUCHES", [])]
-    for v in ("behind", "side"):
+    for v in ("behind" if tt else "front", "side"):     # a defender is seen from where you come
         for f in fr:
             cam = D.view(v, (hip[f, 0] * clip.bd.unit, hip[f, 2] * clip.bd.unit), *size)
             cells.append(D.picture(clip.bd, loc, hip, f, cam, *size, ball=ball[f], turn=sp[f], kit="red", grid=False))
