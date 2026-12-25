@@ -1,4 +1,5 @@
 /** Groups of accounts and the accounts in them. Logins are never here: they are sealed in their own table and no query reads it. */
+import { goalsWith, timesWith, wordsWith } from "../../shared/account";
 import { KINDS, PLATFORM, PLATFORMS } from "../../shared/lists";
 import type * as T from "../../shared/types";
 import { action, newId, oops, query, z, zClock, zId, zMaybe, zText, zUrl, type Ctx } from "./kit";
@@ -41,12 +42,13 @@ export const accountRules = {
     const row = c.t.accounts.insert({ id: newId("a"), groupId: g.id, platform: a.platform, name: a.name, handle: a.handle ?? null, url: a.url ?? null, pictureId: null, pictureUrl: null, how, externalId: null, state: how === "hand" || how === "practice" ? "ok" : "off", stateNote: null, can: null, target: a.target ?? null, times: null, words: null, sort: nextSort(c, "accounts"), by: c.who.personId, at: c.now, connectedBy: null, connectedAt: null, syncedAt: null, syncNote: null, archivedAt: null });
     c.event("account_added", { accountId: row.id, text: `${row.name} (${PLATFORM[row.platform].name})` }); c.touch("accounts"); if (how === "practice") c.job("account.sync", row.id); return row;
   }),
-  "account.update": action(z.object({ id: zId, name: zText(80).optional(), handle: zMaybe(80).optional(), url: zUrl.nullable().optional(), groupId: zId.optional(), byHand: z.boolean().optional(), target: zTarget.nullable().optional(), times: z.array(zClock).max(12).nullable().optional(), words: zAccWords.nullable().optional() }).strict(), { site: true }, (c, a) => {
-    const was = acc(c, a.id), { id, byHand, ...rest } = a; if (a.groupId) group(c, a.groupId);
+  "account.update": action(z.object({ id: zId, name: zText(80).optional(), handle: zMaybe(80).optional(), url: zUrl.nullable().optional(), groupId: zId.optional(), byHand: z.boolean().optional(), target: zTarget.nullable().optional(), times: z.array(zClock).max(12).nullable().optional(), addTime: zClock.optional(), dropTime: zClock.optional(), words: zAccWords.nullable().optional() }).strict(), { site: true }, (c, a) => {
+    const was = acc(c, a.id), { id, byHand, addTime, dropTime, ...rest } = a; if (a.groupId) group(c, a.groupId);
     const set: Record<string, unknown> = { ...rest };
     if (byHand !== undefined) { const how = byHand ? "hand" : PLATFORM[was.platform].how; set.how = how; // Back to posting by itself: only "connected" when its login is still here and still good.
       set.state = how === "hand" || how === "practice" ? "ok" : !hasLogin(c, id) ? "off" : was.stateNote ? "lost" : "ok"; if (set.state === "ok" && how !== "hand") c.job("account.sync", id); }
-    if (a.times) set.times = [...new Set(a.times)].sort();
+    if (a.target !== undefined) set.target = goalsWith(was.target, a.target); if (a.words !== undefined) set.words = wordsWith(was.words, a.words);
+    if (a.times) set.times = timesWith(a.times); if (addTime || dropTime) { const ts = timesWith(was.times, addTime, dropTime); if ((ts?.length ?? 0) > 12) throw oops("bad", "That is 12 times already. Take one out first."); set.times = ts; }
     for (const [k, v] of Object.entries(set)) if (v !== undefined) c.db.run(`UPDATE accounts SET ${k}=? WHERE id=?`, v === null ? null : typeof v === "object" ? JSON.stringify(v) : (v as string), id);
     if (byHand !== undefined && byHand !== (was.how === "hand")) wakeTargets(c, id);
     c.touch("accounts", "posts"); return acc(c, id);
