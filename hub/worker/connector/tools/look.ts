@@ -9,12 +9,12 @@ import { SITE_NAMES } from "../../../shared/link";
 import { bookId } from "../../../shared/post";
 import { ageSays, cap, earlier, NUMBER_NAMES, scoreSays } from "../../../shared/reading";
 import { biggestDrop, ENOUGH, pct, readLeft, timesWord } from "../../../shared/results";
-import { addDays, bytes, clip, dayOf, short, weekStart } from "../../../shared/time";
+import { addDays, bytes, clip, dayOf, daysBetween, short, weekStart } from "../../../shared/time";
 import type * as T from "../../../shared/types";
 import { countrySays, fromSays, shares, whoSays } from "../../../shared/viewers";
-import { block, called, dots, either, fit, kindWord, line, list, MOST, n, oops, otherDay, part, parts, PIECE, piece, place, places, planOf, quote, quoteLines, tool, VIDEO, videoLine, views, type Desk, type Said } from "./kit";
-import { pickAccounts, readDay, readLink, readSpan, theVideo } from "./pick";
-import { askYes, boardWords, docText, exampleFull, exampleLine, exampleRead, jobFull, jobLine, isOff, jobsInOrder, kindsSaid, live, notesPart, outLine, postFull, postLine, saysLine, scoresOf, versionLines, week, wordsLines } from "./show";
+import { block, called, dots, either, fit, kindWord, lacks, line, list, MOST, n, oops, otherDay, part, parts, PIECE, piece, place, places, planOf, quote, quoteLines, tool, VIDEO, videoLine, views, type Desk, type Said } from "./kit";
+import { pickAccounts, readDay, readDays, readLink, readSpan, theVideo } from "./pick";
+import { askYes, boardWords, docText, exampleFull, exampleLine, exampleRead, jobFull, jobLine, isOff, jobsInOrder, kindsSaid, live, notesPart, outLine, postFull, postGone, postLine, saysLine, scoresOf, toSay, versionLines, week, wordsLines } from "./show";
 
 const zKind = z.enum(KINDS).optional();
 
@@ -66,24 +66,26 @@ export const today = tool({
 /* ---------------------------------------------------------------- calendar */
 export const calendar = tool({
   name: "calendar", title: "Calendar", uses: [],
-  about: "What goes out and when, day by day: booked posts, posts that need a yes, planned videos, what went out, empty days, each account against its weekly target. For \"what's on this week?\", \"where are the gaps?\".",
-  args: z.strictObject({ from: z.string().optional().describe("today (default), this week, last week, 2026-12-28"), days: z.number().int().min(1).max(62).optional().describe("Default 7") }),
+  about: "What goes out and when, day by day: booked posts, posts that need a yes, planned videos and what they still miss, what went out, empty days, each account against its weekly target. For \"what's on this week?\", \"where are the gaps?\".",
+  args: z.strictObject({ from: z.string().optional().describe("today (default), next week, last 7 days, 2026-12-28"), days: z.number().int().min(1).max(62).optional() }),
   run: (d, a) => {
-    const from = a.from ? firstDay(d, a.from) : d.today, many = a.days ?? 7, to = addDays(from, many - 1), r = d.ask("calendar.range", { from, to }), empty: string[] = [], out: string[] = [], moved = d.ask("videos.list", { from, to, limit: 500 }).filter((v) => otherDay(d, v));
+    const span = a.from ? readDays(d, a.from) : null, from = span?.from ?? (a.from ? firstDay(d, a.from) : d.today), many = a.days ?? (span ? daysBetween(span.from, span.to) + 1 : 7); if (many > 62) throw oops("bad", "62 days at most in one go."); const to = addDays(from, many - 1), r = d.ask("calendar.range", { from, to }), empty: string[] = [], out: string[] = [], moved = d.ask("videos.list", { from, to, limit: 500 }).filter((v) => otherDay(d, v));
     for (let i = 0; i < many; i++) {
       const day = addDays(from, i), on = (ms: number | null) => ms != null && dayOf(ms, d.space.tz) === day, gone = wentOut(d, r, day), posts = r.posts.filter((p) => on(p.at) && p.state !== "done"), plans = r.plans.filter((v) => v.planDate === day);
-      const lines = [...gone.map((x) => `out: ${x.replace(/ \((today|yesterday)\)/, "")}`), ...posts.map((p) => postLine(d, p)), ...plans.map((v) => `planned: ${dots(v.planTime, called(v, 60), STAGE_NAMES[v.stage].toLowerCase(), v.who && d.name(v.who), v.id)}`), ...moved.filter((v) => v.planDate === day).map((v) => `planned here, but ${otherDay(d, v)}: ${dots(called(v, 60), v.id)}`)];
-      if (lines.length) out.push(part(`${d.day(day)}${gone.length || posts.length ? "" : day < d.today ? ": nothing went out" : ": nothing booked"}`, lines, many > 14 ? 8 : 15)!); else empty.push(d.day(day));
+      const lines = [...gone.map((x) => `out: ${x.replace(/ \((today|yesterday)\)/, "")}`), ...posts.map((p) => postLine(d, p)), ...plans.map((v) => `planned: ${dots(v.planTime, called(v, 60), STAGE_NAMES[v.stage].toLowerCase(), v.who && d.name(v.who), lacks(v), v.id)}`), ...moved.filter((v) => v.planDate === day).map((v) => `planned here, but ${otherDay(d, v)}: ${dots(called(v, 60), v.id)}`)];
+      if (lines.length) out.push(part(`${d.day(day)}${gone.length || posts.length ? "" : day < d.today ? ": nothing went out" : ": nothing booked"}`, lines, many > 14 ? 8 : 15)!); else empty.push(day);
     }
     // The week that was asked about, not always this one. And with empty days ahead, what is nearly finished and could fill them, without what is planned in these days already.
     const w = week(d, from > d.today || to < d.today ? from : d.today), this_ = w.day === weekStart(d.today), ahead = to >= d.today && empty.length > 0, ready = ahead ? d.ask("videos.list", { stage: "review", limit: 60 }).filter((v) => v.postState == null && !v.out && v.latest && !r.plans.some((p) => p.id === v.id)).sort((x, y) => Number(!!y.approved) - Number(!!x.approved) || x.openNotes - y.openNotes) : [];
-    const text = parts(`${line(d.space.name, 40)}, ${d.day(from)} to ${d.day(to)}. London time.`, ...out, empty.length ? `Nothing on: ${empty.join(", ")}` : null, part("Made, with no post yet (could fill an empty day):", ready.map((v) => dots(called(v, 60), v.approved ? `v${v.approved.n} approved` : `v${v.latest!.n} needs a yes`, v.planDate && `planned ${d.day(v.planDate)}`, v.openNotes > 0 && n(v.openNotes, "open note"), v.who && d.name(v.who), v.id)), 6), part("Drafts with no time yet:", r.loose.map((p) => postLine(d, p)), 10), part(`${this_ ? "This week" : "That week"} (${d.day(w.day)} to ${d.day(w.to)}), out or booked against the target:`, w.lines, 16), `The calendar: ${d.url("calendar")}`);
+    const text = parts(`${line(d.space.name, 40)}, ${d.day(from)} to ${d.day(to)}. London time.`, ...out, empty.length ? `Nothing on: ${runs(d, empty)}` : null, part("Made, with no post yet (could fill an empty day):", ready.map((v) => dots(called(v, 60), v.approved ? `v${v.approved.n} approved` : `v${v.latest!.n} needs a yes`, v.planDate && `planned ${d.day(v.planDate)}`, v.openNotes > 0 && n(v.openNotes, "open note"), v.who && d.name(v.who), v.id)), 6), part("Drafts with no time yet:", r.loose.map((p) => postLine(d, p)), 10), (many <= 14 || (from <= d.today && to >= d.today)) && part(`${this_ ? "This week" : "That week"} (${d.day(w.day)} to ${d.day(w.to)}), out or booked against the target:`, w.lines, 16), `The calendar: ${d.url("calendar")}`);
     return text.length <= MOST ? text : `${text.slice(0, MOST).replace(/\n[^\n]*$/, "")}\n\nThe rest is left out. Ask for fewer days.`;
   },
 });
 
-/** "this week" and "last week" start on a Monday. A weekday that is today means today here. */
-function firstDay(d: Desk, s: string): string { const w = /^(this|last|next) week$/i.exec(s.trim())?.[1]?.toLowerCase(); return w ? addDays(weekStart(d.today), w === "last" ? -7 : w === "next" ? 7 : 0) : /^(mon|tue|wed|thu|fri|sat|sun)/i.exec(s.trim())?.[1]?.toLowerCase() === new Date(`${d.today}T12:00:00Z`).toUTCString().slice(0, 3).toLowerCase() ? d.today : readDay(d, s); }
+/** Days, with three or more in a row said as one stretch: "Wed 30 Dec, Fri 1 Jan to Sun 3 Jan". */
+const runs = (d: Desk, days: string[]): string => days.reduce<string[][]>((all, x) => { const l = all.at(-1); if (l && daysBetween(l.at(-1)!, x) === 1) l.push(x); else all.push([x]); return all; }, []).flatMap((l) => (l.length < 3 ? l.map((x) => d.day(x)) : [`${d.day(l[0]!)} to ${d.day(l.at(-1)!)}`])).join(", ");
+/** A weekday that is today means today here. */
+function firstDay(d: Desk, s: string): string { return /^(mon|tue|wed|thu|fri|sat|sun)/i.exec(s.trim())?.[1]?.toLowerCase() === new Date(`${d.today}T12:00:00Z`).toUTCString().slice(0, 3).toLowerCase() ? d.today : readDay(d, s); }
 
 /* ---------------------------------------------------------------- find */
 const WHAT = ["videos", "examples", "pages", "whiteboards", "files", "partners", "accounts", "everything", "put away"] as const;
@@ -116,7 +118,7 @@ export const find = tool({
 export const whoIs = (d: Desk, s: string): string => (/^(me|i|myself)$/i.test(s.trim()) ? d.who.personId : s.trim());
 export const partnerLine = (d: Desk, p: T.Partner): string => dots(p.id, quote(p.name, 60), p.platform && (SITE_NAMES[p.platform] ?? line(p.platform, 20)), p.followers != null && `${short(p.followers)} followers`, p.state, p.who && `with ${d.name(p.who)}`, p.idea && quote(p.idea, 100), p.link && line(p.link, 120));
 type Acc = Desk["accounts"][number];
-const accountLine = (d: Desk, x: Acc): string => dots(x.id, place(x), line(d.groups.find((g) => g.id === x.groupId)?.name, 40), HOW_NAMES[x.how].toLowerCase(), x.state !== "ok" && x.how !== "hand" && `${x.state === "lost" ? "needs connecting again" : "not connected yet"}${isPublic(x) ? ", views from YouTube's public list" : ""}`, x.followers != null && `${short(x.followers)} followers`, kindsSaid(x.target) && `wants ${kindsSaid(x.target)} a week, ${kindsSaid(x.thisWeek) ?? "nothing"} out this week`, x.lastPostAt && `last post ${d.ago(x.lastPostAt)}`);
+const accountLine = (d: Desk, x: Acc): string => dots(x.id, place(x), line(d.groups.find((g) => g.id === x.groupId)?.name, 40), `${HOW_NAMES[x.how].toLowerCase()}${x.state === "ok" || x.how === "hand" ? "" : ` once it is connected${x.state === "lost" ? " again" : ""}${isPublic(x) ? ", views from YouTube's public list" : ""}`}`, x.followers != null && `${short(x.followers)} followers`, kindsSaid(x.target) && `wants ${kindsSaid(x.target)} a week, ${kindsSaid(x.thisWeek) ?? "nothing"} out this week`, x.lastPostAt && `last post ${d.ago(x.lastPostAt)}`);
 
 /* ---------------------------------------------------------------- open */
 const PARTS = ["words", "script", "whiteboard", "notes", "versions", "posts", "examples", "comments", "history"] as const; type Part = (typeof PARTS)[number];
@@ -136,13 +138,14 @@ function openAny(d: Desk, what: string, ps: Part[], from: number): Said {
 }
 function openLink(d: Desk, url: string, ps: Part[]): Said {
   const l = d.ask("link.find", { url }); if (l.post) return openId(d, l.post.id, ps, 0); if (l.swipeId) return openId(d, l.swipeId, ps, 0); if (l.account) return openId(d, l.account.id, ps, 0);
-  throw oops("gone", `That link is not in the hub yet: not a saved example, not one of our posts, not one of our accounts.${d.may("swipe.save") ? " To keep it, use save_example." : ""}${d.may("post.log") ? " If it is a post of ours, use mark_posted." : ""}`);
+  // Asking whether we have it already is a fair question, so "no" is an answer and not a mistake.
+  return `That link is not in the hub yet: not a saved example, not one of our posts, not one of our accounts.${d.may("swipe.save") ? " To keep it, use save_example." : ""}${d.may("post.log") ? " If it is a post of ours, use mark_posted." : ""}`;
 }
 function openId(d: Desk, id: string, ps: Part[], from: number): Said {
   switch (id[0]) {
-    case "s": case "t": { const p = d.ask("post.get", { id }); return parts(postFull(d, p), p.state === "draft" ? askYes(d, p) : `In the hub: ${d.url(`video/${p.video.id}?tab=post`)}`); }
+    case "s": case "t": { const p = d.ask("post.get", { id }); return p.state === "cancelled" ? postGone(d, p) : parts(postFull(d, p), p.state === "draft" ? askYes(d, p) : `In the hub: ${d.url(`video/${p.video.id}?tab=post`)}`); }
     case "p": return openOut(d, id);
-    case "d": { const x = d.ask("doc.get", { id }); if (!x) break; const v = x.videoId ? d.ask("video.find", { q: x.videoId }).video : null; return parts(ps.includes("history") && history(d, x.id), docText(d, x, x.kind === "script" ? `Script of ${v ? called(v) : "a video"}` : `Page ${quote(x.title, 120)}${v ? `, for ${called(v)}` : ""}, ${d.url(`page/${x.id}`)}`, from)); }
+    case "d": { const x = d.ask("doc.get", { id }); if (!x) break; const v = x.videoId ? d.ask("video.find", { q: x.videoId }).video : null; return parts(ps.includes("history") && history(d, x.id), docText(d, x, x.kind === "script" ? `Script of ${v ? called(v) : "a video"}` : `Page ${quote(x.title, 120)}${v ? `, for ${called(v)}` : ""}, ${d.url(`page/${x.id}`)}`, from, v)); }
     case "h": { const f = d.ask("id.find", { id }); if (!f?.in) break; const r = d.ask("doc.version", { id: f.in, revId: id }); return parts(`An older version of page ${f.in}: rev ${r.rev}, ${d.by(r)}, ${d.when(r.at)}.${d.may("doc.save") && !notYours(d.who, d.ask("doc.get", { id: f.in })!) ? " To bring it back, save this text again with write." : ""}`, r.body.slice(from, from + 16_000)); }
     case "b": return boardWords(d, d.ask("board.read", { boardId: id }));
     case "w": return exampleFull(d, d.ask("swipe.get", { id }));
@@ -190,7 +193,7 @@ function openVideo(d: Desk, v: T.VideoCard, ps: Part[], from: number): string {
     const w = v.words ?? {}, doc = script ? d.ask("doc.get", { videoId: v.id }) : null, mine = own(), had = [w.title && "title", w.caption && `caption of ${n(w.caption.length, "letter")}`, w.hashtags?.length && n(w.hashtags.length, "hashtag"), w.firstComment && "first comment", w.link && "link", w.tags?.length && "search tags"].filter(Boolean) as string[];
     return parts(head, [
       `Words for posting (part words): ${had.length ? list(had) : "none yet"}${mine.length ? `. Their own for ${list(mine.map((m) => place(m.x)))}` : ""}`,
-      `Script (part script): ${doc?.body.trim() ? `${doc.id}, ${n(doc.body.length, "letter")}, rev ${doc.rev}, last changed by ${d.by({ by: doc.changedBy, via: doc.changedVia, label: doc.changedLabel })} ${d.ago(doc.changedAt)}` : "none yet"}`,
+      `Script (part script): ${doc?.body.trim() ? `${doc.id}, ${[n(doc.body.length, "letter"), toSay(doc, v)].filter(Boolean).join(", ")}, rev ${doc.rev}, last changed by ${d.by({ by: doc.changedBy, via: doc.changedVia, label: doc.changedLabel })} ${d.ago(doc.changedAt)}` : "none yet"}`,
       `Whiteboard (part whiteboard): ${g.boards[0] ? `${g.boards[0].id}, changed ${d.ago(g.boards[0].changedAt)}` : "none yet"}`, pages.length > 0 && `Pages: ${pages.map((p) => `${p.id} ${quote(p.title, 60)}`).join(", ")}`,
       `Open notes (part notes): ${v.openNotes}`,
     ].filter(Boolean).join("\n"), part("Versions (part versions):", versionLines(d, v, g.versions.slice(0, 1)).concat(g.versions.length > 1 ? [`and ${n(g.versions.length - 1, "older one")}${v.approved && v.approved.id !== g.versions[0]!.id ? `. Version ${v.approved.n} is the approved one` : ""}`] : [])) ?? "No version uploaded yet.",
@@ -198,7 +201,7 @@ function openVideo(d: Desk, v: T.VideoCard, ps: Part[], from: number): string {
   }
   const want = PARTS.filter((p): p is Exclude<Part, "script"> => ps.includes(p) && p !== "script"), made: [string, string][] = want.map((p) => [p, one(p)]);
   // The script goes last: its text is given as it is, so nothing of ours should come after it.
-  if (ps.includes("script")) { const x = d.ask("doc.get", { videoId: v.id }); made.push(["script", x ? docText(d, x, "The script", from) : `There is no script${v.stage === "posted" ? " in the hub." : ` yet.${d.may("doc.save") && d.can("script") ? " Write one with write." : ""}`}`]); }
+  if (ps.includes("script")) { const x = d.ask("doc.get", { videoId: v.id }); made.push(["script", x ? docText(d, x, "The script", from, v) : `There is no script${v.stage === "posted" ? " in the hub." : ` yet.${d.may("doc.save") && d.can("script") ? " Write one with write." : ""}`}`]); }
   const kept: string[] = [], left: string[] = []; let room = MOST - head.length; for (const [name, s] of made) { if (s.length + 2 > room && kept.length) { left.push(name); continue; } kept.push(s.length > room ? `${s.slice(0, room).replace(/\n[^\n]*$/, "")}\n(cut here, it is too long for one answer)` : s); room -= s.length + 2; }
   return parts(left.length > 0 && `Left out because it would be too long: ${list(left)}. Ask for ${left.length === 1 ? "it" : "them"} alone.`, head, ...kept);
 

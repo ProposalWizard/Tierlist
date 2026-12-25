@@ -18,7 +18,7 @@ function full() {
     const c = w.as(harry, "file.start", { name: "cover.png", type: "image/png", bytes: 900, what: { to: "cover", videoId: v.id } }); w.hub("file.ready", { id: c.id, bytes: 900, width: 9, height: 16 });
     w.as(harry, "version.approve", { id: r.id }); const n = w.as(helper, "note.add", { videoId: v.id, versionId: r.id, text: "Too loud", atS: 3 }); w.as(harry, "note.add", { videoId: v.id, parentId: n.id, text: "On it" }); w.as(harry, "note.add", { videoId: v.id, text: "Nice" });
     w.as(harry, "doc.save", { videoId: v.id, kind: "script", body: "He slipped." }); w.as(harry, "doc.save", { videoId: v.id, kind: "page", title: "Facts", body: "Leg 41 cm" }); const s = w.as(harry, "swipe.save", { url: `https://www.tiktok.com/@someone/video/741234567890123456${i}`, title: "Ball view" }); w.as(harry, "video.example", { id: v.id, swipeId: s.id, on: true });
-    const p = w.as(harry, "post.prepare", { videoId: v.id, day: `2026-12-${29 + i}`, time: "18:00", accounts: [{ accountId: yt.id }] }); w.as(harry, "post.log", { accountId: ig.id, title: "By hand", videoId: v.id, link: `https://www.instagram.com/reel/ABCDEFGHIJ${i}/` }); w.db.run("UPDATE published SET views=?, thumb='x' WHERE videoId=?", 1000 + i, v.id); w.as(claude, "video.working", { id: v.id, text: "making the images", stay: true }); return { v, first, r, p, s };
+    w.as(harry, "words.save", { videoId: v.id, accounts: [{ accountId: ig.id, words: { caption: `Only here ${i}` } }] }); const p = w.as(harry, "post.prepare", { videoId: v.id, day: `2026-12-${29 + i}`, time: "18:00", accounts: [{ accountId: yt.id }] }); w.as(harry, "post.log", { accountId: ig.id, title: "By hand", videoId: v.id, link: `https://www.instagram.com/reel/ABCDEFGHIJ${i}/` }); w.db.run("UPDATE published SET views=?, thumb='x' WHERE videoId=?", 1000 + i, v.id); w.as(claude, "video.working", { id: v.id, text: "making the images", stay: true }); return { v, first, r, p, s };
   });
   w.as(harry, "video.create", { title: "An idea", kind: "static" }); w.as(harry, "doc.save", { title: "Rules", kind: "page", body: "Say one thing." }); return { w, made, yt, ig };
 }
@@ -48,7 +48,7 @@ describe("the ready-made cards", () => {
       }
     }
     // It did change what the cards say, in every table they are made from.
-    expect(changes).toBeGreaterThan(2000); for (const x of ["videos.title", "videos.coverId", "versions.seconds", "notes.doneAt", "docs.body", "videoSwipes.videoId", "posts.state", "posts.at", "published.views", "published.thumb", "published.goneAt", "files.state", "files.key", "events.data", "events.kind"]) expect([...moved]).toContain(x);
+    expect(changes).toBeGreaterThan(2000); for (const x of ["videos.title", "videos.coverId", "versions.seconds", "notes.doneAt", "docs.body", "videoSwipes.videoId", "videoWords.words", "videoWords.videoId", "posts.state", "posts.at", "published.views", "published.thumb", "published.goneAt", "files.state", "files.key", "events.data", "events.kind"]) expect([...moved]).toContain(x);
   }, 120_000);
 
   it("what somebody is doing on a video ends by itself, whatever is kept", () => {

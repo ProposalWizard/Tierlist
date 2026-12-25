@@ -23,7 +23,7 @@ export interface KeyJob {
   /** Can "may pass on my yes" be offered with it? */ yes: boolean;
   /** Made by the hub itself, not offered in the list. */ hidden?: true;
 }
-const IDEAS = ["video.create", "swipe.save", "note.add", "video.jot", "ask.create", "ask.take", "ask.done"] as const;
+const IDEAS = ["video.create", "swipe.save", "note.add", "video.jot", "ask.create", "ask.take", "ask.done", "ask.open"] as const;
 /** Putting things away, and bringing them back. The rules look at whose they are. */
 const AWAY = ["video.archive", "swipe.archive"] as const;
 export const KEY_JOBS = {

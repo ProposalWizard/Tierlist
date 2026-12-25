@@ -383,7 +383,7 @@ export const postRules = {
   "published.match": action(z.object({ id: zId, videoId: zId.nullable(), kind: zKind.optional(), /** The same video on other accounts. */ also: z.array(zId).max(60).optional(), /** It has no video here, and nobody needs to ask again. */ alone: z.boolean().optional() }).strict(), {}, (c, a) => {
     if (!c.t.published.get(a.id)) throw oops("gone", "That post is gone."); const v = a.videoId ? findVideo(c, a.videoId) : null, before = new Set<string>(); for (const id of [a.id, ...(a.also ?? [])]) { const x = c.t.published.get(id)?.videoId; if (x && x !== v?.id) before.add(x); }
     for (const id of [a.id, ...(a.also ?? [])]) { c.db.run("UPDATE published SET videoId=?, alone=? WHERE id=?", v?.id ?? null, !v && a.alone ? 1 : null, id); if (a.kind) c.t.published.patch(id, { kind: a.kind }); wentWithout(c, v?.id, c.t.published.get(id)?.accountId ?? ""); if (v) { const r = c.t.published.get(id); if (r) sameAsLogged(c, r); } }
-    if (v) pushStage(c, v, "posted"); for (const id of before) unpost(c, id); c.touch("results", "videos"); return c.t.published.get(a.id)!;
+    if (v) pushStage(c, v, "posted"); for (const id of before) unpost(c, id); c.touch("results", "posts", "videos"); return c.t.published.get(a.id)!;
   }),
   /**
    * Takes out a record somebody typed in by mistake. What a platform showed us itself, and what belongs to a post made here, stays: that really went out. The history keeps what

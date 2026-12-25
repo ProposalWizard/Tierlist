@@ -163,3 +163,74 @@ describe("a post that did not go out", () => {
     f.r.as(H(), "post.log", { accountId: f.acc.tt.id, videoId: f.videos[0]!, again: true }); f.r.answers.forget(); const t = await say(me, "open", { what: id }); expect(t).toMatch(/\nThe hub will not try it again by itself\.\n/); expect(t).toMatch(/\nThe video is out already on Knowitball \(TikTok\), since Mon 28 Dec 10:01 \(today\)\.\n/);
   });
 });
+
+describe("the days ahead", () => {
+  const head = async (from: string, more: object = {}) => first(await say(me, "calendar", { from, ...more }));
+  it("are asked for the way people say them", async () => {
+    for (const [from, days] of [["next 7 days", "Mon 28 Dec (today) to Sun 3 Jan"], ["the next two weeks", "Mon 28 Dec (today) to Sun 10 Jan"], ["last 7 days", "Tue 22 Dec to Mon 28 Dec (today)"], ["over the last 3 days", "Sat 26 Dec to Mon 28 Dec (today)"], ["next week", "Mon 4 Jan to Sun 10 Jan"], ["Last week", "Mon 21 Dec to Sun 27 Dec (yesterday)"], ["this weekend", "Sat 2 Jan to Sun 3 Jan"], ["this month", "Tue 1 Dec to Thu 31 Dec"], ["next month", "Fri 1 Jan to Sun 31 Jan"], ["last month", "Sun 1 Nov to Mon 30 Nov"], ["monday", "Mon 28 Dec (today) to Sun 3 Jan"]] as const) expect(await head(from), from).toBe(`Knowitball, ${days}. London time.`);
+    expect(await head("next week", { days: 2 })).toContain("Mon 4 Jan to Tue 5 Jan"); expect(await no(me, "calendar", { from: "next 90 days" })).toBe("62 days at most in one go."); expect(await no(me, "calendar", { from: "next 0 days" })).toContain("is not a day the hub can read");
+    // The first and the last day of a month, wherever today stands in it.
+    d.clock.now = Date.parse("2027-01-31T10:00:00Z"); f.r.answers.forget(); expect(await head("next month")).toContain("Mon 1 Feb (tomorrow) to Sun 28 Feb"); expect(await head("last month")).toContain("Tue 1 Dec to Thu 31 Dec"); expect(await head("this weekend")).toContain("Sat 30 Jan (yesterday) to Sun 31 Jan (today)");
+  });
+  it("the results take the same words, for what has been", async () => {
+    expect(first(await say(me, "results", { from: "last 7 days" }))).toBe(first(await say(me, "results", { days: 7 }))); expect(first(await say(me, "results", { from: "this week" }))).toBe("Knowitball results, today."); expect(first(await say(me, "results", { from: "last weekend" }))).toBe("Knowitball results, 26 to 27 Dec."); expect(await no(me, "results", { from: "next week" })).toBe('"next week" hasn\'t happened yet.');
+  });
+  it("every planned video says what it still misses, so nobody opens them one by one", async () => {
+    f.r.as(H(), "doc.save", { videoId: f.videos[6]!, kind: "script", body: "He guarded an empty goal." }); f.r.as(H(), "words.save", { videoId: f.videos[7]!, accounts: [{ accountId: f.acc.tt.id, words: { caption: "Only on TikTok" } }] }); f.r.as(H(), "version.approve", { id: f.r.as(H(), "video.get", { id: f.videos[1]! }).versions[0]!.id }); await say(me, "prepare_post", { video: "short 3", time: "now", accounts: ["tiktok"] });
+    const t = await say(grok, "calendar", { from: "next 7 days" }), of = (n: string) => new RegExp(`\\n- planned: [^\\n]* · ${n} "[^\\n]*" · \\w+ · \\w+ · ([^·\\n]+) · v\\w+(?:\\n|$)`).exec(t)?.[1];
+    expect([of("short 001"), of("short 002"), of("short 003"), of("short 007"), of("short 008"), of("long 001"), of("static 001")]).toEqual(["has v1 (needs a yes) and words, no post yet", "has v1 (approved) and words, no post yet", "has v1 (needs a yes) and words, its post has no time yet", "has a script, no video or words yet", "has words, no script or video yet", "no script, video or words yet", "no picture or words yet"]);
+    expect(t).toContain("\nNothing on: Thu 31 Dec to Sun 3 Jan\n");
+  });
+});
+
+describe("how long a script takes to say", () => {
+  const words = (n: number) => Array.from({ length: n }, () => "goal").join(" ");
+  it("stands in the answer that saved it, with the video, and with the script itself", async () => {
+    const t = await say(me, "write", { to: "script", video: "short 7", text: words(80) }); expect(t).toMatch(/^Made the script of short 007 "[^"]+": 399 letters, about 29 seconds to say, rev 1\. https/); expect(await say(me, "write", { to: "script", video: "short 7", add: words(200) })).toMatch(/^Saved the script of .*: 1,400 letters, about 1 min 40 s to say, rev 2\./);
+    expect(await say(me, "open", { what: "short 7" })).toMatch(/\nScript \(part script\): d\w+, 1,400 letters, about 1 min 40 s to say, rev 2, last changed by Mikey's Claude just now\n/); expect(await say(me, "open", { what: "short 7", parts: ["script"] })).toMatch(/\nThe script: d\w+ · rev 2 · 1,400 letters · about 1 min 40 s to say · last changed by/);
+    // A page is read, not said. And nobody says what stands on a picture.
+    expect(await say(me, "write", { to: "page", title: "Facts", text: words(80) })).toMatch(/: 399 letters, rev 1\./); expect(await say(me, "write", { to: "script", video: "static 1", text: words(80) })).toMatch(/: 399 letters, rev 1\./); expect(await say(me, "write", { to: "script", video: "short 8", text: words(1375) })).toContain(", about 8 minutes to say, ");
+  });
+  it("and an upload says how long the video is next to it", () => {
+    const sent = (video: string, o: object = {}) => { const x = f.r.as(M(), "file.start", { name: "cut.mp4", type: "video/mp4", what: { to: "version", videoId: video } }); return f.r.hub("file.ready", { id: x.id, bytes: 1000, ...o } as never) as unknown as { says: string; long: string | null }; };
+    f.r.as(H(), "doc.save", { videoId: f.videos[6]!, kind: "script", body: words(80) }); expect(sent(f.videos[6]!, { seconds: 28 })).toMatchObject({ says: expect.stringMatching(/^Uploaded as version 1 of 007 .* It is waiting for review\.$/), long: "It is 0:28 long, and its script takes about 29 seconds to say." });
+    expect(sent(f.videos[6]!).long).toBe("Its script takes about 29 seconds to say."); expect(sent(f.videos[7]!, { seconds: 61 }).long).toBe("It is 1:01 long."); expect(sent(f.videos[7]!).long).toBeNull();
+  });
+});
+
+describe("short answers that don't lead anybody astray", () => {
+  it("\"have we got this one already?\" is a fair question, and no is an answer", async () => {
+    const what = "https://www.tiktok.com/@somebody/video/7300000000000000001", look = d.key({ kind: "bot", label: "Reader", job: "look" }); expect(await say(me, "open", { what })).toBe("That link is not in the hub yet: not a saved example, not one of our posts, not one of our accounts. To keep it, use save_example. If it is a post of ours, use mark_posted.");
+    expect(await say(look, "open", { what })).toBe("That link is not in the hub yet: not a saved example, not one of our posts, not one of our accounts."); f.r.as(H(), "swipe.save", { url: what, title: "The slow walk" }); expect(await say(me, "open", { what })).toContain("The slow walk");
+  });
+  it("an account says one thing about how it posts", async () => {
+    const line = async () => (await say(grok, "find", { what: "accounts", search: "New one" })).split("\n").find((l) => l.includes("New one"))!, x = f.r.as(H(), "account.add", { groupId: f.second, platform: "instagram", name: "New one" }); expect(await line()).toMatch(/ · posts itself once it is connected( ·|$)/); expect(await say(grok, "open", { what: x.id })).toMatch(/^Account a\w+ · New one \(Instagram\) · [^\n]*posts itself once it is connected( ·|\n)/);
+    f.r.db.run("UPDATE accounts SET state='lost' WHERE id=?", x.id); f.r.answers.forget(); expect(await line()).toMatch(/ · posts itself once it is connected again( ·|$)/); f.r.db.run("UPDATE accounts SET state='ok' WHERE id=?", x.id); f.r.answers.forget(); expect(await line()).toMatch(/ · posts itself( ·|$)/); expect(await say(grok, "find", { what: "accounts" })).toMatch(/Harry \(Facebook profile\) · [^\n]*by hand( ·|\n|$)/);
+  });
+  it("a cancelled post goes nowhere: no yes code, nothing in its way, and its words are kept", async () => {
+    const p = await ready(me, { accounts: ["tiktok", "youtube"], words: [{ accounts: ["tiktok"], caption: "he just fell. why" }], note: "Before the derby" }); await say(me, "change_post", { post: p.id, cancel: true }); const t = await say(me, "open", { what: p.id });
+    expect(t).toBe(`Post ${p.id}: short 001 "Why Raphinha left Leeds for less money 1", version 1\nCancelled, goes nowhere. It was for Knowitball (TikTok), Knowitball (YouTube) on Mon 28 Dec 21:30 (today). To post it after all, make a new one with prepare_post: it starts with the same words.\nNote: "Before the derby"\nIn the hub: ${SITE}/knowitball/video/${f.videos[0]}?tab=post`);
+    expect(await say(d.key({ kind: "bot", label: "Cutter", job: "maker" }), "open", { what: p.id })).toMatch(/\nCancelled, goes nowhere\. It was for [^\n]* \(today\)\.\n/); const again = await say(me, "prepare_post", { video: "short 1", day: "today", time: "21:30", accounts: ["tiktok", "youtube"] }); expect(again).toContain("he just fell. why"); expect(postIn(again)).not.toBe(p.id);
+  });
+});
+
+describe("a job on a video that is binned, and brought back", () => {
+  const job = (o: object) => { const t = say(me, "jobs", { do: "add", ...o }); return t.then((x) => /\b(j[a-hj-km-np-z2-9]{9})\b/.exec(x)![1]!); };
+  it("\"bin 7\" names the job that still waits on it, and how to end it", async () => {
+    const id = await job({ video: "short 7", kind: "script", for: "Harry" }), t = await say(me, "save_video", { video: "short 7", away: true }); expect(t).toContain(`\nA job still waits on it: ${id} "Write the script" for Harry. End it with jobs done, or leave it.\nNothing is lost.`);
+    const two = await job({ video: "short 8", text: "Find three clips" }); await job({ video: "short 8", kind: "cover", for: "me" }); await say(d.key({ kind: "bot", label: "Cutter", job: "maker" }), "jobs", { do: "take", id: two }); expect(await say(me, "save_video", { video: "short 8", away: true })).toMatch(new RegExp(`\\n2 jobs still wait on it: j\\w+ "Make the cover" for you, ${two} "Find three clips" \\(Cutter is on it\\)\\. End them with jobs done, or leave them\\.\\n`));
+    expect(await say(me, "save_video", { video: "short 9", away: true })).not.toMatch(/job/i);
+  });
+  it("\"actually, open that script job again, and make it shorter\"", async () => {
+    const id = await job({ video: "short 7", kind: "script", for: "Harry" }), cutter = d.key({ kind: "bot", label: "Cutter", job: "maker" }); await say(cutter, "jobs", { do: "take", id }); await say(cutter, "jobs", { do: "done", id, text: "It is in, 58 seconds" }); expect(await no(cutter, "jobs", { do: "take", id })).toBe("That job is already finished. reopen opens it again.");
+    // The video is enough when only one job on it is finished. Whoever takes it hears what came back last time.
+    expect(await say(me, "jobs", { do: "reopen", video: "short 7", text: "Shorter, 40 seconds at most" })).toBe(`Open again for Harry's Claude: ${id} "Write the script. Shorter, 40 seconds at most", short 007 "The match that never ended 7". Harry sees it first in today and in jobs. Nobody gets a message about it.`);
+    expect(await say(me, "jobs")).toMatch(new RegExp(`^Jobs waiting \\(1\\):\\n- ${id} · for Harry · [^\\n]* · opened again$`, "m")); expect(await say(cutter, "jobs", { do: "take", id })).toContain('\nIt was done before and opened again. The answer last time: "It is in, 58 seconds"\n'); expect(await no(me, "jobs", { do: "reopen", id })).toBe("That job is open already.");
+  });
+  it("without saying which, the finished ones are there to pick from", async () => {
+    expect(await say(me, "jobs", { do: "reopen" })).toBe("Nothing was changed: there is no finished job."); const a = await job({ text: "Count the kits" }), b = await job({ text: "Name the keepers" }); await say(me, "jobs", { do: "done", id: a, text: "Four" }); d.clock.now += HOUR; await say(me, "jobs", { do: "done", id: b }); d.clock.now += MIN; f.r.answers.forget();
+    expect(await say(me, "jobs", { do: "reopen" })).toMatch(new RegExp(`^Nothing was changed\\. Say which one, by its id\\. Finished last:\\n- ${b} [^\\n]* · done by [^\\n]* 1 min ago\\n- ${a} [^\\n]* · done by [^\\n]* 1 hour ago$`)); expect(await say(me, "jobs", { do: "reopen", id: a })).toMatch(/^Open again for whichever Claude looks next: /);
+    // On the site: off the list, and Undo. Nobody is told about either.
+    f.r.as(H(), "ask.drop", { id: a }); const told = () => f.r.as(H(), "events.list", {}).filter((e) => e.kind === "ask").length, n = told(); expect(f.r.as(H(), "ask.open", { id: a })).toMatchObject({ state: "waiting", text: "Count the kits", answer: "Four", doneAt: null, takenBy: null }); f.r.answers.forget(); expect(told()).toBe(n);
+  });
+});

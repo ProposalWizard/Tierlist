@@ -72,9 +72,9 @@ export async function takeUpload(req: Request, env: Env, url: URL): Promise<Resp
   const [, , t = "", what = ""] = url.pathname.split("/"), up = await readLink(env, t, Date.now()); if (!up) return refuse("no", "This upload link isn't right or has run out. Start the upload again.");
   const len = Number(req.headers.get("content-length") ?? 0), facts = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(FACTS).map(([k, most]) => [k, k === "seconds" ? Number(o[k]) : Math.round(Number(o[k])), most] as const).filter(([, v, most]) => v > 0 && v <= most).map(([k, v]) => [k, v]));
   const ready = async (bytes: number, o: Record<string, unknown>) => {
-    const r = got(await spaceOf(env, up.sp).run(HUB, "file.ready", { id: up.f, bytes, ...facts(o) })) as { file: T.FileRow; version: T.Version | null; says: string; name: string }, k = r.version;
+    const r = got(await spaceOf(env, up.sp).run(HUB, "file.ready", { id: up.f, bytes, ...facts(o) })) as { file: T.FileRow; version: T.Version | null; says: string; long: string | null; name: string }, k = r.version;
     // The sentence comes first: a chat that sent the file with curl reads this as it is.
-    return json({ value: { says: r.says, name: r.name, fileId: r.file.id, version: k && { id: k.id, n: k.n, videoId: k.videoId, note: k.note } } });
+    return json({ value: { says: r.says, ...(r.long ? { long: r.long } : {}), name: r.name, fileId: r.file.id, version: k && { id: k.id, n: k.n, videoId: k.videoId, note: k.note } } });
   };
   const TAKEN = "A file has already come in on this link, so nothing was changed. Ask for a new link for another file.";
   /** For the command line: what this link wants, how big a part is when it takes parts, and how big the file is that came in on it already. */
