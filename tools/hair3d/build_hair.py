@@ -810,6 +810,7 @@ def s_mullet(H, M, rnd):
 
 def s_thinning(H, M, rnd):
     S = H.S
+    RG = (0, 0.08, 0.3, 0.55, 0.8, 0.93, 1.0)
     a0, a1 = RAD(80), RAD(280)
 
     def az_n(az):   # 50..310 → the same angle in -180..180
@@ -821,9 +822,14 @@ def s_thinning(H, M, rnd):
     def hi(az):
         a = abs(az_n(az))
         top = lerp(RAD(26), RAD(44), smooth(RAD(80), RAD(165), a))
-        return max(lo(az) + RAD(5), lerp(lo(az) + RAD(5), top, smooth(RAD(62), RAD(125), a)))
-    cap(M, lo, lambda az, el, f, loc: (0.0046 + 0.001 * noise.noise(loc * 80)) * S, naz=60, rings=(0, 0.08, 0.3, 0.55, 0.8, 0.93, 1.0), hi=hi, az0=a0, az1=a1,
+        return max(lo(az) + RAD(5), lerp(lo(az) + RAD(5), top, smooth(RAD(62), RAD(125), a)) + RAD(3) * noise.noise(Vector((math.sin(az) * 4, math.cos(az) * 4, 2.2))))
+    cap(M, lo, lambda az, el, f, loc: (0.0046 + 0.001 * noise.noise(loc * 80)) * S, naz=60, rings=RG, hi=hi, az0=a0, az1=a1,
         blend=0.6, shade=lambda az, el, f, p: 0.86 + 0.12 * comb(p, 26), wall=0.75)
+    # how far in from ANY edge (0 at the edge … 1): hair.ts thins the whole edge out into the skin, the front most of all
+    n = 60
+    for i in range(n + 1):
+        for j, f in enumerate(RG):
+            M.AL[i * len(RG) + j] = min(1.0, f / 0.5, (1 - f) / 0.6, min(i, n - i) / 13)
 
 
 def s_receding(H, M, rnd):

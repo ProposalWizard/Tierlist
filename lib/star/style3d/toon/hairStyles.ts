@@ -24,6 +24,8 @@ export interface ToonHairInfo {
   sheen: number;
   /** Tight curls drawn in the surface (hair.ts thCurl): the size of one curl in metres. */
   curl?: number;
+  /** Hair only round the sides and back: every edge of it thins out into the skin, and its front greys first (hair.ts). */
+  ring?: boolean;
   /** The game's hair-style word (playerIdentity.ts HAIR_STYLES). */
   word: "short" | "long" | "buzz";
   /** Triangles (on the Buzz & beard head; tools/hair3d/build_hair.py prints them). */
@@ -45,8 +47,8 @@ export const TOON_HAIR_INFO: Record<ToonHair, ToonHairInfo> = {
   ponytail: { label: "Tied back", textures: ["straight", "wavy"], scalp: 0, sheen: 1, word: "long", tris: 1015 },
   manBun: { label: "Man bun", textures: ["straight", "wavy"], scalp: 0, sheen: 1, word: "long", tris: 1124 },
   mullet: { label: "Mullet", textures: ["straight", "wavy"], scalp: 0, sheen: 0.8, word: "long", tris: 1014 },
-  thinning: { label: "Thinning", textures: ALL, scalp: 1, sheen: 0.6, word: "short", tris: 408 },
-  receding: { label: "Receding", textures: ALL, scalp: 1, sheen: 0.7, word: "short", tris: 660 },
+  thinning: { label: "Thinning", textures: ALL, scalp: 1, sheen: 0.25, ring: true, word: "short", tris: 720 },
+  receding: { label: "Receding", textures: ALL, scalp: 1, sheen: 0.3, ring: true, word: "short", tris: 660 },
 };
 export const TOON_HAIRS = Object.keys(TOON_HAIR_INFO) as ToonHair[];
 /** The afro-textured styles (worn only by people whose hair is coily: tests/star/peoplePresets.mts). */
