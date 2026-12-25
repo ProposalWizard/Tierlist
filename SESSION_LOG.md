@@ -5,6 +5,10 @@
 > `CLAUDE.md` keeps only the current architecture/state; this file is the archive.
 > New session summaries should be appended here, not to `CLAUDE.md`.
 
+## 25 Dec 2026 — Live share heard "Claude Claude Claude…"
+
+Harry's first real try of v2 (share 2P6CJJ, 43 s): the browser wrote its name hundreds of times over his real words, and it answered that. Most likely cause (reasoned, not reproduced: needs his browser): `lib/liveEar.ts` told the browser to expect "Claude" at strength 8 of 10; MDN warns a high value makes it hear other words as that one. Taken out. Guard: four or more names in a row are dropped, the rest of the line kept (`tidyNames`, `tests/star/liveTurn.mts`). The "hearing" box shows the last 220 letters only.
+
 ## 25 Dec 2026 — Live share acts: spoken changes, made and pushed (Harry branch)
 
 Live share (FACT-TEAM-009) went live twice this day. 0.153: it answers out loud. 0.154: it starts on the Admin home, keeps running between pages (a pill), answers sooner, and a change asked for out loud goes to one Claude chat that makes it, shows a picture and, on "push it live", ships it. New: `components/admin/live/*`, `lib/live{Turn,Ear,Eye,Voice,Pass}.ts`, `/api/admin/live-share/say`, `scripts/live-{watch,where,shot,ship}`, `scripts/tests-for.mjs`. Measured in a test browser with a pretend microphone and a pretend AI that needs 0.45 s: first spoken word 1.26 s after the last word said. The push script was tried on a throwaway copy with a local stand-in for GitHub: a type error, a broken test, a clash, a failed Vercel build, someone else pushing at the same time, two pushes at once. That found one real fault (a push cut off halfway blocked the next ones), fixed. `realGoals.mts` part 1 is now its own quick test, `noStatsbomb.mts`. Not tried: a real voice, the real AI, a real push started by voice.
