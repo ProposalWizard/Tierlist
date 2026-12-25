@@ -9,8 +9,8 @@ import { DT, GOAL_X, HALF, K, LONG, PACE, RANGE, TICKS, aim, busAt, inMud, isLou
 export interface Plan { name: string; five: Role[]; carry: number; pass: number; lob: number; thru: number; shoot: number }
 export const PLANS: Record<"run" | "pass" | "lump" | "race" | "rip" | "mixed", Plan> = {
   run: { name: "Run it", five: ["pass", "run", "run", "run", "race"], carry: 1.35, pass: 0.9, lob: 0.7, thru: 0.85, shoot: 1 },
-  pass: { name: "Pass it", five: ["pass", "pass", "pass", "run", "pass"], carry: 0.85, pass: 1.4, lob: 0.7, thru: 1, shoot: 1 },
-  lump: { name: "Lump it", five: ["pass", "boot", "pass", "air", "air"], carry: 0.85, pass: 0.9, lob: 1.7, thru: 0.7, shoot: 1 },
+  pass: { name: "Pass it", five: ["pass", "pass", "pass", "run", "pass"], carry: 1, pass: 1.3, lob: 0.7, thru: 1.25, shoot: 1 },
+  lump: { name: "Lump it", five: ["pass", "boot", "pass", "air", "air"], carry: 1, pass: 0.9, lob: 1.45, thru: 0.8, shoot: 1.35 },
   race: { name: "Race it", five: ["pass", "run", "pass", "race", "race"], carry: 0.9, pass: 0.9, lob: 0.9, thru: 1.6, shoot: 1 },
   rip: { name: "Rip it", five: ["pass", "boot", "boot", "boot", "run"], carry: 0.95, pass: 1, lob: 0.7, thru: 0.8, shoot: 1.5 },
   mixed: { name: "One of each", five: ["pass", "run", "boot", "air", "race"], carry: 1, pass: 1, lob: 1.05, thru: 1.05, shoot: 1.1 },
@@ -39,7 +39,11 @@ export function think(b: Bot, m: Match): Input[] {
   if (m.phase !== "play") return []; const out: Input[] = [], t = m.tick, B = m.ball;
   if (m.tricks[1] && B.own >= 0 && !m.armed && m.att[B.own].y < 13 && m.def.some((d) => d.mode === "set") && r(b) < 0.5) out.push([t, 2, 1]);
   if (m.tricks[2] && B.own >= 0 && m.quiet <= 0 && m.att[B.own].y < 14 && isLoud(m, m.att[B.own])) out.push([t, 2, 2]);
-  if (B.own < 0) return out;
+  if (B.own < 0) {
+    // First time: tell him where to put it while it is still in the air.
+    if (B.to >= 0 && !m.want && B.kind !== "shot" && B.kind !== "loose" && B.ty < (m.att[B.to].role === "air" ? 7 : m.att[B.to].role === "pass" ? 8 : 5) && B.T - B.t < 0.35 && !(B.offs & (1 << B.to))) { const gx = m.gk.x > 0 ? -1.7 : 1.7, [x, y] = quant(gx - B.tx, -B.ty, 100); out.push([t, 1, x, y, 12, 0, 0]); }
+    return out;
+  }
   const a = m.att[B.own], w = b.plan, near = clamp((len(a.x, a.y) - 6) / 6, 0, 1), we = (x: number) => 1 + (x - 1) * near, nz = () => 1 + (r(b) - 0.5) * (0.7 - b.skill * 0.45);
   // See the lunge coming and step off the line.
   if (b.dodge <= 0) for (const d of m.def) if ((d.mode === "set" || d.mode === "lunge") && len(d.x - a.x, d.y - a.y) < 2.2) { b.dodge = 0.34; if (r(b) < b.skill * 0.8) { const dx = a.x - d.x, dy = a.y - d.y, s = dx * a.vy - dy * a.vx > 0 ? -1 : 1, side = Math.abs(a.x + -dy * s) > 7 ? -s : s; const [x, y] = quant(-dy * side - dx * 0.1, dx * side - 0.6, 9); b.hx = x; b.hy = y; out.push([t, 0, x, y]); b.wait = Math.max(b.wait, 0.24); } break; }
@@ -63,7 +67,7 @@ export function think(b: Bot, m: Match): Input[] {
     say(p * worth(q) * (inMud(m, q) ? 0.6 : 1) * (d < 4 ? 0.7 : 1) * we(w.carry) * nz() * 0.97, () => { const [x, y] = quant(hx, hy, 9); b.hx = x; b.hy = y; out.push([t, 0, x, y]); });
   }
   if (m.held > 0.12 || a.role === "pass") for (const q of m.att) {
-    if (q.id === a.id) continue; const D = len(q.x - a.x, q.y - a.y); if (D < 2.4) continue; const flag = q.off ? 0.08 : 1, v = a.role === "pass" ? 14 : 10, to = { x: q.x + q.vx * 0.5, y: q.y + q.vy * 0.5 }, tight = Math.min(...m.def.map((e) => len(e.x - to.x, e.y - to.y))), free = tight < 1.2 ? 0.75 : 1;
+    if (q.id === a.id) continue; const D = len(q.x - a.x, q.y - a.y); if (D < 2.4) continue; const flag = (q.off ? 0.08 : 1) * (q.y < a.y - 1 ? 0.95 : 0.62), v = a.role === "pass" ? 14 : 10, to = { x: q.x + q.vx * 0.5, y: q.y + q.vy * 0.5 }, tight = Math.min(...m.def.map((e) => len(e.x - to.x, e.y - to.y))), free = tight < 1.2 ? 0.75 : 1;
     const go = (tx: number, ty: number, metres: number, h: 0 | 1) => () => { const A = aim(m, a.id, tx - a.x, ty - a.y, metres, !!h); if (A.kind === "shot" || (A.kind !== "space" && A.to !== q.id)) { b.wait = 0.05; return; } kick(tx, ty, metres, 0, h); };
     say(through(m, a, to, v) * free * flag * worth(to) * we(w.pass) * nz() * (noisy ? 0.85 : 1), go(to.x, to.y, D, 0));
     const lead = q.role === "race" ? 5.2 : 3.2, sp = { x: clamp(q.x * 0.8, -6.8, 6.8), y: Math.max(2.2, q.y - lead) }, tr = len(sp.x - q.x, sp.y - q.y) / PACE[q.role]; let win = 1;

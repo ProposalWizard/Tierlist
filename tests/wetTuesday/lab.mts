@@ -17,6 +17,6 @@ for (let i = 0; i < M; i++) {
   for (let k = 0; k < 2; k++) { const side = [-1, 8][c(2)], q = c(3); put.push(q === 0 ? { k: "home", ...(r() < 0.5 ? { c: 3, r: -1 } : { c: side, r: 2 + c(6) }) } : { k: q === 1 ? "dugout" : "boys", c: side, r: 2 + c(6) }); }
   const g: Ground = { gk: r() < 0.5 ? "stays" : "comes", put }, row = five.map((p) => box(g, p, R)), top = Math.max(...row); worst = Math.min(worst, top); right += top / M; wrong += Math.min(...row) / M; mean += row.reduce((a, b) => a + b, 0) / 5 / M; wins[five[row.indexOf(top)]] = (wins[five[row.indexOf(top)]] ?? 0) + 1;
 }
-console.log(`random grounds ${M}: toughest lets in ${worst.toFixed(2)} to its best answer | right five ${right.toFixed(2)} average ${mean.toFixed(2)} wrong ${wrong.toFixed(2)} | best way in`, wins);
+if (M) console.log(`random grounds ${M}: toughest lets in ${worst.toFixed(2)} to its best answer | right five ${right.toFixed(2)} average ${mean.toFixed(2)} wrong ${wrong.toFixed(2)} | best way in`, wins);
 console.log(`${total} raids in ${((Date.now() - t0) / 1000).toFixed(1)}s | attacks ${(att / total).toFixed(1)} shots ${(shots / total).toFixed(1)} | nil ${Math.round((nil / total) * 100)}% three ${Math.round((three / total) * 100)}%`);
 const per = (o: Record<string, number>) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${(v / total).toFixed(2)}`).join("  "); console.log("lost:", per(why)); console.log("events:", per(ev));

@@ -51,17 +51,17 @@ export function build(g: Ground): Built {
 }
 
 // ── the numbers a designer turns ─────────────────────────────────────────────
-export const PACE: Record<Role, number> = { run: 4.3, pass: 4.05, air: 3.75, race: 5.35, boot: 3.95 };
+export const PACE: Record<Role, number> = { run: 4.2, pass: 4.1, air: 3.8, race: 5.1, boot: 4 };
 /** how much of a tackle reaches him */
 const EVADE: Record<Role, number> = { run: 0.74, pass: 0.95, air: 1.05, race: 0.92, boot: 1.02 };
-const HEAD: Record<Role, number> = { run: 0.7, pass: 0.8, air: 6.2, race: 0.8, boot: 1.2 };
+const HEAD: Record<Role, number> = { run: 0.7, pass: 0.8, air: 7.6, race: 0.8, boot: 1.2 };
 export const RANGE: Record<Role, number> = { run: 12, pass: 12, air: 11, race: 12, boot: 17.5 };
 const SHOT_V: Record<Role, number> = { run: 19, pass: 19, air: 18, race: 19.5, boot: 24 };
 const SHOT_ERR: Record<Role, number> = { run: 0.05, pass: 0.052, air: 0.06, race: 0.055, boot: 0.032 };
 const D_PACE: Record<Man, number> = { back: 3.95, stopper: 3.5, terrier: 4.9, shadow: 4.2 };
 const D_HEAD: Record<Man, number> = { back: 1.6, stopper: 11, terrier: 0.5, shadow: 1.5 };
 const D_REACH: Record<Man, number> = { back: 0.62, stopper: 0.58, terrier: 0.55, shadow: 0.85 };
-const D_CUT: Record<Man, number> = { back: 0.6, stopper: 0.5, terrier: 0.45, shadow: 0.72 };
+const D_CUT: Record<Man, number> = { back: 0.52, stopper: 0.44, terrier: 0.42, shadow: 0.66 };
 const D_BLOCK: Record<Man, number> = { back: 0.42, stopper: 0.78, terrier: 0.4, shadow: 0.45 };
 const D_BEAT: Record<Man, number> = { back: 0.95, stopper: 1.35, terrier: 0.75, shadow: 0.85 };
 /** how well he reads where you are going when he goes in */
@@ -176,9 +176,11 @@ export function aim(m: Match, who: number, dx: number, dy: number, metres: numbe
     const s = side + d * 0.006 + Math.max(0, d - metres - 9) * 0.02; if (s < score) { score = s; best = a.id; bd = d; }
   }
   if (uy < -0.15) {
-    const s = p.y / -uy, gx = p.x + ux * s;
+    const s = p.y / -uy; let gx = p.x + ux * s;
     if (s < RANGE[p.role] + 0.5 && Math.abs(gx) < GOAL_X + 1.15) {
       const short = best >= 0 && score < 0.14 && metres < bd + 1.5 && bd > 2.5 && s > bd + 3;
+      // A flick near him goes a bit wider of the keeper than you drew it: a thumb is not a boot.
+      if (!short && Math.abs(gx) < GOAL_X) { const k = m.gk.x * Math.max(0, 1 - m.gk.y / Math.max(2, p.y)) , o = gx - k; if (Math.abs(o) < 1.5) gx = clamp(k + (o < 0 || (o === 0 && k > 0) ? -1 : 1) * (0.75 + Math.abs(o) * 0.5), -(GOAL_X - 0.3), GOAL_X - 0.3); }
       if (!short) return { kind: "shot", to: -1, x: Math.abs(gx) < GOAL_X + 0.75 ? clamp(gx * 0.95, -(GOAL_X - 0.3), GOAL_X - 0.3) : gx, y: 0, up: isUp };
     }
   }
@@ -190,6 +192,8 @@ export function aim(m: Match, who: number, dx: number, dy: number, metres: numbe
     const T = isUp ? 0.55 + bd / 17 : bd / 11; return { kind: "pass", to: best, x: clamp(a.x + a.vx * T * 0.85, -HALF + 0.5, HALF - 0.5), y: clamp(a.y + a.vy * T * 0.85, 1, LONG - 0.6), up: isUp };
   }
   const q = spot(clamp(metres, 5, 16)); let near = -1, nd = 1e9; for (const a of m.att) if (a.id !== who) { const d = dist(a, q) / PACE[a.role]; if (d < nd) { nd = d; near = a.id; } }
+  // Nobody there: it bends towards whoever can reach it first.
+  if (near >= 0) { const a = m.att[near], ax = a.x, ay = Math.max(1.6, a.y - 2.5); q.x += (ax - q.x) * 0.45; q.y += (ay - q.y) * 0.45; }
   return { kind: "space", to: near, ...q, up: isUp };
 }
 
@@ -202,7 +206,7 @@ function strike(m: Match, who: number, dx: number, dy: number, metres: number, b
     m.shots++;
     const wide = p.role !== "boot" ? Math.max(0, d0 - 8) * 0.012 : 0;
     let e = (SHOT_ERR[p.role] + wide + (first ? 0.012 : 0) + (high && p.role !== "air" ? 0.05 : 0)) * gr * (noisy ? K.loudAim : 1);
-    let v = SHOT_V[p.role] * (high ? 0.68 : 1), T = d0 / v, zT = 0.3 + rnd(m) * 1.1; const bus = busAt(m, b, { x: tx, y: 0 }, 0.05);
+    let v = SHOT_V[p.role] * (high ? (p.role === "air" ? 0.92 : 0.7) : 1), T = d0 / v, zT = 0.3 + rnd(m) * 1.1; const bus = busAt(m, b, { x: tx, y: 0 }, 0.05);
     if (A.up || bus >= 0) {
       T = A.up ? 0.78 + d0 / 17 : T; zT = 0.9;
       if (bus >= 0) { b.blind = true; e *= p.role === "boot" ? 1.35 : 2.4; for (T = Math.max(T, 0.62); T < 1.5; T += 0.03) { const vz = (zT - b.z) / T + (G * T) / 2, in_ = Math.max(0.02, bus - 0.03) * T, out = Math.min(0.98, bus + (2.6 / d0)) * T, h = (t: number) => b.z + vz * t - (G * t * t) / 2; if (h(in_) > BUS_H + 0.15 && h(out) > BUS_H + 0.1) break; } }
@@ -216,7 +220,7 @@ function strike(m: Match, who: number, dx: number, dy: number, metres: number, b
     const e = (p.role === "pass" ? 0.022 : 0.045) * gr * (noisy ? K.loudPass : 1) * (first && p.role !== "pass" ? 1.4 : 1); tx += px * bell(m) * e * d0; ty += py * bell(m) * e * d0;
     const d = Math.max(0.6, len(tx - b.x, ty - b.y)); let T: number;
     if (isUp || high) { T = isUp ? 0.62 + d / 17 : 0.45 + d / 16; b.vz = (0.3 - b.z) / T + (G * T) / 2; b.kind = "lob"; const k = 1 + 0.5 * e * bell(m); b.vx = ((tx - b.x) / T) * k; b.vy = ((ty - b.y) / T) * k; }
-    else { const end = p.role === "pass" ? 8.6 : 5.6, v = Math.min(p.role === "pass" ? 18 : 15, Math.sqrt(end * end + 2 * FRICTION * d)); T = (v - Math.sqrt(Math.max(0.1, v * v - 2 * FRICTION * d))) / FRICTION; b.vx = ((tx - b.x) / d) * v; b.vy = ((ty - b.y) / d) * v; b.vz = 0; b.z = BALL_R; b.kind = "pass"; }
+    else { const end = p.role === "pass" ? 8.6 : 6.4, v = Math.min(p.role === "pass" ? 18 : 15, Math.sqrt(end * end + 2 * FRICTION * d)); T = (v - Math.sqrt(Math.max(0.1, v * v - 2 * FRICTION * d))) / FRICTION; b.vx = ((tx - b.x) / d) * v; b.vy = ((ty - b.y) / d) * v; b.vz = 0; b.z = BALL_R; b.kind = "pass"; }
     const bow = (bend / 10) * d * 0.16, acc = (8 * bow) / (T * T); b.ax = px * acc; b.ay = py * acc; b.vx -= (b.ax * T) / 2; b.vy -= (b.ay * T) / 2;
     b.T = T; b.to = A.to; b.tx = tx; b.ty = ty; m.ev.push({ e: "kick", by: who, kind: high ? "headpass" : isUp ? "lob" : "pass" });
   }
@@ -265,7 +269,7 @@ function trick(m: Match, n: number) {
 
 /** Everybody moves. */
 function people(m: Match) {
-  const b = m.ball, c = b.own, live = m.phase === "play", ap = up(m.lv[0], 0.012), dp = up(m.lv[1], 0.012);
+  const b = m.ball, c = b.own, live = m.phase === "play", ap = up(m.lv[0], 0.012), dp = up(m.lv[1], 0.012), dither = m.lv[1] < 1 ? 1 + (1 - m.lv[1]) * 0.12 : 1;
   if (live && (m.think -= DT) <= 0) { m.think = 0.4; spread(m); }
   // Who goes for a ball nobody has.
   let chase = -1; const land: Spot = b.kind === "lob" && b.t < b.T ? { x: b.tx, y: b.ty } : meet(b);
@@ -294,7 +298,7 @@ function people(m: Match) {
     else { const mk = marked(m, d); if (mk) { const l = len(mk.x, mk.y) || 1; tx = mk.x - (mk.x / l) * 1.1; ty = mk.y - (mk.y / l) * 1.1; run = v * 0.9; } else { tx = d.hx + clamp((bp.y > d.hy ? bp.x * (d.hy / Math.max(4, bp.y)) : bp.x) - d.hx, -1.9, 1.9); run = v * 0.8; } }
     if (d.id === first && (b.kind === "loose" || home < D_ZONE[d.k]) && !d.blown) { tx = land.x; ty = land.y; }
     go(m, d, tx, ty, run, d.k === "stopper" ? 8.5 : 14); move(m, d, HALF - 0.2);
-    if (c >= 0 && live && d.cd <= 0 && !d.blown && m.held > K.grace && dist(d, m.att[c]) < 1.75) { d.mode = "set"; d.t = K.set * (dug ? 0.75 : 1); }
+    if (c >= 0 && live && d.cd <= 0 && !d.blown && m.held > K.grace && dist(d, m.att[c]) < 1.75) { d.mode = "set"; d.t = K.set * (dug ? 0.75 : 1) * dither; }
   }
   keeper(m); apart(m);
 }
@@ -408,7 +412,7 @@ function contest(m: Match) {
   if (b.kind === "pass" && !b.sure && b.z < 1) for (const d of m.def) { const bit = 1 << d.id; if (b.tried & bit || d.blown || d.mode === "beat" || d.mode === "down" || b.t < 0.06) continue; if (dist(d, b) < D_REACH[d.k] + 0.1) { b.tried |= bit; if (rnd(m) < D_CUT[d.k] * (byDug(m, d) ? 1.1 : 1)) { m.ev.push({ e: "cut", d: d.id }); hoof(m, b.x, b.y); lose(m, "cut", K.hoof); return; } } }
   // Yours first if he is nearer; it was meant for him.
   let a: Att | null = null, ad = 0.85; for (const q of m.att) { if (q.id === b.from && b.t < 0.45) continue; const d = dist(q, b); if (d < (q.id === b.to ? 1 : 0.8) && d < ad + 0.15) { ad = d; a = q; } }
-  let d: Def | null = null, dd = 0.72; if (!b.sure && (b.kind === "loose" || speed < 5.5) && b.t > 0.12) for (const q of m.def) { if (q.mode === "beat" || q.mode === "down" || q.blown) continue; const l = dist(q, b); if (l < dd) { dd = l; d = q; } }
+  let d: Def | null = null, dd = 0.72; if (!b.sure && (b.kind === "loose" || b.t > b.T + 0.12) && b.t > 0.12) for (const q of m.def) { if (q.mode === "beat" || q.mode === "down" || q.blown) continue; const l = dist(q, b); if (l < dd) { dd = l; d = q; } }
   if (b.z > 1.4) return;
   if (a && (!d || ad <= dd + 0.1)) { take(m, a.id); return; }
   if (d) { m.ev.push({ e: "cut", d: d.id }); hoof(m, b.x, b.y); lose(m, "clear", K.hoof); }

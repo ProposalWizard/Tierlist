@@ -1,4 +1,4 @@
-"""One light footballer for the raid: our own Blender man cut to about 3,500 triangles, plus the moves he needs.
+"""One light footballer for the raid: our own Blender man cut to about 4,400 triangles, plus the moves he needs.
 python men.py <mocap-plain.glb>   ->  public/wet-tuesday/men.bin + men.json
 mocap-plain.glb is public/star/anims3d/mocap-ual.glb unpacked (README). Every bone rests unturned, so a move is just turns."""
 import sys, os, json, math
@@ -19,7 +19,7 @@ for b in arm.data.bones:
     while p and p.name not in BONES: p = p.parent
     par[b.name] = BONES.index(p.name) if p else 0
 # part: triangles kept, kind (0 skin 1 shirt 2 shorts 3 socks 4 boots 5 hair 6 arm 7 hand 8 ponytail 9 eyes and brows)
-PARTS = {"SuperHero_Male": (1500, 0), "Shirt": (760, 1), "Shorts": (300, 2), "Socks": (260, 3), "Boots": (360, 4), "Hair_SimpleParted": (380, 5), "Eyes": (60, 9), "Eyebrows": (60, 9)}
+PARTS = {"SuperHero_Male": (3000, 0), "Shirt": (1100, 1), "Shorts": (460, 2), "Socks": (260, 3), "Boots": (360, 4), "Hair_SimpleParted": (380, 5), "Eyes": (60, 9), "Eyebrows": (60, 9)}
 V, N, K, J, W, I = [], [], [], [], [], []
 ex = abs(arm.data.bones["upperarm_l"].head_local.x); wx = abs(arm.data.bones["hand_l"].head_local.x)
 def add(me, M, names, kind):
@@ -35,7 +35,7 @@ def add(me, M, names, kind):
 for name, (tris, kind) in PARTS.items():
     o = D.objects[name]
     for m in list(o.modifiers):
-        if m.type not in ("MASK",): o.modifiers.remove(m)
+        if m.type != "MASK" or kind == 0: o.modifiers.remove(m)
     dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); q = bpy.data.objects.new(name + "_low", me); bpy.context.scene.collection.objects.link(q)
     for g in o.vertex_groups: q.vertex_groups.new(name=g.name) if g.name not in q.vertex_groups else None
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0004); bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
@@ -48,6 +48,51 @@ for v in bm.verts:
     t = (1 - v.co.z) / 2; r = .034 * (1.15 - .75 * t); v.co = Vector((v.co.x * r, .105 + .035 * math.sin(t * 2.4) + v.co.y * r, 1.655 - .235 * t))
 bm.to_mesh(me); bm.free(); me.update(); add(me, arm.matrix_world, {}, 8)
 V, N, W = np.array(V), np.array(N), np.array(W); K, J, I = np.array(K), np.array(J), np.array(I); print("verts", len(V), "tris", len(I), "tall", V[:, 1].max())
+# nothing pokes through the kit: whatever is under cloth is tucked in, and any skin near an edge is painted as the cloth over it
+def tuck(under, over, far, deep, only=lambda v: True):
+    t = BVHTree.FromPolygons([tuple(v) for v in V], [tuple(q) for q in I if K[q[0]] == over]); n = 0
+    for i in np.where(np.isin(K, under))[0]:
+        if not only(V[i]): continue
+        c, m, _, d = t.find_nearest(Vector(V[i]), far)
+        if c is None: continue
+        s = float((Vector(V[i]) - c) @ m); r = t.ray_cast(Vector(V[i]) - Vector(N[i]) * .02, Vector(N[i]), far + .02)[0]
+        if r is None and s < 0 and abs(s) > .02: continue
+        want = -deep
+        if s > want: V[i] += np.array(m) * (want - s); n += 1
+    print("tucked", under, "under", over, n)
+hem = V[K == 1][:, 1].min(); leg = V[K == 2][:, 1].min(); print("shirt hem", hem, "shorts leg", leg)
+# the shirt hangs straight from the waist and stops level, like cloth: no fold between the legs
+sh = np.where(K == 1)[0]; ring = [i for i in sh if .99 < V[i, 1] < 1.07 and abs(V[i, 0]) < .3]; cz = (V[ring, 2].max() + V[ring, 2].min()) / 2; ax = np.abs(V[ring, 0]).max() + .008; az = (V[ring, 2].max() - V[ring, 2].min()) / 2 + .01; HEM = .895
+for i in sh:
+    if V[i, 1] < 1.04 and abs(V[i, 0]) < .3:
+        k = min(1, (1.04 - V[i, 1]) / .05); x, z = V[i, 0], V[i, 2] - cz; r = math.hypot(x / ax, z / az) or 1; grow = 1 + .05 * k; t = np.array([x / r * grow, 0, z / r * grow + cz]); V[i, 0] += (t[0] - V[i, 0]) * k; V[i, 2] += (t[2] - V[i, 2]) * k; V[i, 1] = max(V[i, 1], HEM)
+        n = np.array([V[i, 0] / ax ** 2, 0, (V[i, 2] - cz) / az ** 2]); n /= np.linalg.norm(n); N[i] = N[i] * (1 - k) + n * k; N[i] /= np.linalg.norm(N[i]); J[i] = [0, 1, 0, 0]; W[i] = [.25 + .6 * k, .75 - .6 * k, 0, 0]
+hem = HEM
+# chest, shoulders and sleeves: the body's own skin, let out by the thickness of the cloth. It bends exactly as he does: no pads, no holes
+old = BVHTree.FromPolygons([tuple(v) for v in V], [tuple(q) for q in I if K[q[0]] == 1]); SEAM = 1.12; CUFF = .365; C = V[I].mean(1); kk = K[I[:, 0]]; skin = np.isin(kk, (0, 6)); up = skin & (C[:, 1] > SEAM - .05) & (C[:, 1] < 1.56) & (np.abs(V[I][:, :, 0]).min(1) < CUFF - .004)
+use = np.unique(I[up]); new = np.full(len(V), -1); new[use] = np.arange(len(use)) + len(V); nv, nn = V[use].copy(), N[use].copy()
+for a in range(len(use)):
+    v, n = V[use[a]], N[use[a]]; x = abs(v[0]); r = old.ray_cast(Vector(v) - Vector(n) * .01, Vector(n), .07)[3]; d = r - .01 if r is not None else .012; arm_k = min(1, max(0, (x - .13) / .06)); d = min(.045, max(.012, d)) * (1 - arm_k) + (.011 + .02 * min(1, max(0, (x - .24) / .1))) * arm_k
+    if v[1] > 1.42 and x < .13: d = min(d, .012)
+    nv[a] = v + n * d; nv[a][0] = math.copysign(min(abs(nv[a][0]), CUFF), nv[a][0])
+# neighbours share the let-out, so the cloth is smooth
+nb = [set() for _ in use]
+for q in new[I[up]] - len(V):
+    for i in range(3): nb[q[i]].add(q[i - 1]); nb[q[i - 1]].add(q[i])
+for _ in range(3):
+    dd = nv - V[use]; nv = V[use] + np.array([dd[i] * .4 + dd[list(nb[i])].mean(0) * .6 for i in range(len(use))])
+ay, az_ = arm.data.bones["upperarm_l"].head_local.z, -arm.data.bones["upperarm_l"].head_local.y; UA = [BONES.index("upperarm_l"), BONES.index("upperarm_r")]; J2, W2 = J[use].copy(), W[use].copy()
+for a in range(len(use)):
+    x = abs(nv[a][0]); nv[a][0] = math.copysign(min(x, CUFF), nv[a][0]) if abs(V[use[a]][0]) < CUFF else math.copysign(CUFF, nv[a][0])
+    k = max(0, 1 - abs(x - .22) / .09); k = k * k * (3 - 2 * k) * (.42 if nv[a][1] > ay else .14); nv[a][1] += (ay - nv[a][1]) * k; nv[a][2] += (az_ - nv[a][2]) * k
+    if x > .16:  # a small shoulder goes with the arm sooner, so nothing stands up like a pad
+        g_ = min(1, (x - .16) / .07) * .75; w = {}
+        for j_, w_ in zip(J2[a], W2[a]): w[j_] = w.get(j_, 0) + w_ * (1 - g_)
+        u_ = UA[0 if nv[a][0] > 0 else 1]; w[u_] = w.get(u_, 0) + g_; top = sorted(w.items(), key=lambda q: -q[1])[:4]; t = sum(q[1] for q in top); top += [(0, 0)] * (4 - len(top)); J2[a] = [q[0] for q in top]; W2[a] = [q[1] / t for q in top]
+gone = (kk == 1) & (C[:, 1] > SEAM) | up & (C[:, 1] > SEAM + .02) & ((C[:, 1] < 1.5) | (np.abs(C[:, 0]) > .12)) & (np.abs(C[:, 0]) < CUFF - .06) | skin & (((C[:, 1] > .64) & (C[:, 1] < SEAM + .03) & (np.abs(C[:, 0]) < .3)) | (C[:, 1] < .4)); I = np.concatenate([I[~gone], new[I[up]]]); V = np.concatenate([V, nv]); N = np.concatenate([N, nn]); K = np.concatenate([K, np.ones(len(use), int)]); J = np.concatenate([J, J2]); W = np.concatenate([W, W2])
+keep = np.unique(I); m = np.full(len(V), -1); m[keep] = np.arange(len(keep)); I = m[I]; V, N, K, J, W = V[keep], N[keep], K[keep], J[keep], W[keep]; print("kit", len(V), len(I))
+tuck([2], 1, .07, .016, lambda v: v[1] > hem + .02); tuck([0, 6], 1, .06, .014, lambda v: v[1] < 1.47 and abs(v[0]) < .36); tuck([0], 2, .06, .012, lambda v: v[1] > leg + .02); tuck([3], 4, .05, .01, lambda v: v[1] < .115); tuck([0], 3, .04, .008, lambda v: v[1] < .46)
+print("sock top", V[K == 3][:, 1].max(), "collar", V[K == 1][:, 1].max())  # men.ts paints skin next to an edge as the cloth over it
 # soft shade in the folds, by looking out from every point
 tree = BVHTree.FromPolygons([tuple(v) for v in V], [tuple(t) for t in I]); rng = np.random.default_rng(3); dirs = rng.normal(size=(56, 3)); dirs /= np.linalg.norm(dirs, axis=1)[:, None]; ao = np.zeros(len(V))
 for i, (v, n) in enumerate(zip(V, N)):
@@ -56,7 +101,7 @@ for i, (v, n) in enumerate(zip(V, N)):
         c = float(d @ n)
         if c <= .05: d, c = -d, -c
         s += c; h += 0 if K[i] != 8 and tree.ray_cast(Vector(v + n * .006), Vector(d), .35)[0] is not None else c
-    ao[i] = h / s
+    ao[i] = max(h / s, .74 if K[i] in (1, 2, 3) else .62 if V[i, 1] < 1.5 else 0)
 rest = np.array([[*(lambda h: (h.x, h.z, -h.y))(arm.matrix_world @ arm.data.bones[b].head_local)] for b in BONES])
 prn = [-1] + [BONES.index(next(p.name for p in arm.data.bones[b].parent_recursive if p.name in BONES)) for b in BONES[1:]]
 # ── the moves: name, clip, from, to (None = round the touch), loop
@@ -90,7 +135,10 @@ for name, (clip, a, b, loop) in MOVES.items():
     else: b = d if b is None else b; c = None
     n = max(2, round((b - a) * FPS)); fr = []
     for i in range(n + (0 if loop else 1)):
-        G, p = turns(clip, a + (b - a) * i / n); fr.append((pack(G), np.array([0, p[1], 0])))
+        G, p = turns(clip, a + (b - a) * i / n)
+        if name == "jog":  # hands by the ribs, not up by the ears
+            for q in ("lowerarm_l", "hand_l", "lowerarm_r", "hand_r"): G[BONES.index(q)] = rx(.7) @ G[BONES.index(q)]
+        fr.append((pack(G), np.array([0, p[1], 0])))
     put(name, fr, loop, c); print(name, clip, round(b - a, 2), clips[name], flush=True)
 # blowing: hands on knees, shoulders going up and down
 B = {n: i for i, n in enumerate(BONES)}; fr = []

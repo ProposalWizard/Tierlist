@@ -14,8 +14,6 @@ export async function loadMen(): Promise<Men> {
   const { n, ni, at } = head, S = 2.2 / 32767, raw = new Int16Array(bin, at.pos, n * 3), pos = new Float32Array(n * 3); for (let i = 0; i < pos.length; i++) pos[i] = raw[i] * S;
   const nr = new Int8Array(bin, at.nor, n * 3), nor = new Float32Array(n * 3); for (let i = 0; i < nor.length; i++) nor[i] = nr[i] / 127;
   const geo = new T.BufferGeometry(); geo.setAttribute("position", new T.BufferAttribute(pos, 3)); geo.setAttribute("normal", new T.BufferAttribute(nor, 3)); const kd = new Uint8Array(bin, at.kind, n * 2), kf = new Float32Array(n * 2); for (let i = 0; i < n; i++) { kf[i * 2] = kd[i * 2]; kf[i * 2 + 1] = kd[i * 2 + 1] / 255; }
-  // The shirt's shoulder caps stand up like pads once the arms come down: ease them towards the arm.
-  for (let i = 0; i < n; i++) if (kf[i * 2] === 1) { const x = Math.abs(pos[i * 3]), y = pos[i * 3 + 1], z = pos[i * 3 + 2]; if (x > 0.1 && y > 1.3) { const k = Math.min(1, (x - 0.1) / 0.09), top = y > 1.438 ? 0.5 : 0.24, far = x > 0.3 ? 0.55 : 1; pos[i * 3 + 1] = y + (1.438 - y) * top * k * far; pos[i * 3 + 2] = z + (-0.068 - z) * 0.26 * k * far; pos[i * 3] *= 1 - 0.07 * k * far; } }
   geo.setAttribute("aKind", new T.BufferAttribute(kf, 2)); geo.setAttribute("skinIndex", new T.BufferAttribute(new Uint8Array(bin, at.jo, n * 4), 4)); geo.setAttribute("skinWeight", new T.BufferAttribute(new Uint8Array(bin, at.we, n * 4), 4, true)); geo.setIndex(new T.BufferAttribute(new Uint16Array(bin, at.idx, ni), 1)); geo.computeBoundingSphere();
   const B = head.bones.length, frames = Object.values(head.clips).reduce((s, c) => s + c[1], 0), q = new Int16Array(bin, at.q, frames * B * 4), p = new Int16Array(bin, at.p, frames), clips = new Map<string, T.AnimationClip>();
   for (const [name, [from, count, loop]] of Object.entries(head.clips)) {
@@ -37,13 +35,18 @@ export class Fig {
     const mat = new T.MeshStandardMaterial({ roughness: 0.62, metalness: 0 });
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u);
-      s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 aKind; uniform vec2 uLook; varying vec2 vK; varying vec3 vR;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvK = aKind; vR = position; if (aKind.x > 7.5 && aKind.x < 8.5 && uLook.x < 0.5) transformed = vec3(0.0, 1.62, 0.0); if (aKind.x > 4.5 && aKind.x < 5.5 && uLook.y > 0.5) transformed = mix(transformed, vec3(0.0, 1.66, 0.0), 0.12);");
-      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uCol[10]; uniform float uFlash; uniform vec3 uRim; varying vec2 vK; varying vec3 vR;")
-        .replace("vec4 diffuseColor = vec4( diffuse, opacity );", `int k = int(vK.x + 0.5); vec3 paint = uCol[0]; for (int i = 1; i < 10; i++) if (i == k) paint = uCol[i];
-          if (k == 1 && abs(vR.x) > 0.32) paint = uCol[2]; if (k == 3 && vR.y > 0.415) paint = uCol[1];
+      s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 aKind; uniform vec2 uLook; flat varying float vKi; varying vec2 vK; varying vec3 vR;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvK = aKind; vKi = aKind.x; vR = position; if (aKind.x > 7.5 && aKind.x < 8.5 && uLook.x < 0.5) transformed = vec3(0.0, 1.62, 0.0); if (aKind.x > 4.5 && aKind.x < 5.5 && uLook.y > 0.5) transformed = mix(transformed, vec3(0.0, 1.66, 0.0), 0.12);");
+      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uCol[10]; uniform float uFlash; uniform vec3 uRim; flat varying float vKi; varying vec2 vK; varying vec3 vR;")
+        .replace("vec4 diffuseColor = vec4( diffuse, opacity );", `int k = int(vKi + 0.5); float nk = length(vec2(vR.x, vR.z + 0.035)); bool trim = false;
+          // Straight edges on the cloth, whatever the triangles do: a round collar, level shorts, level sock tops.
+          if ((k == 0 || k == 1) && vR.y > 1.3 && abs(vR.x) < 0.24) { bool skin = nk < 0.088 || (vR.y > 1.53 && abs(vR.x) < 0.1); k = skin ? 0 : 1; trim = !skin && nk < 0.106; }
+          if (k == 0 && vR.y > 0.93 && vR.y <= 1.3) k = 1; if (k == 0 && vR.y > 0.585 && vR.y <= 0.93) k = 2; if (k == 0 && vR.y < 0.45 && vR.y > 0.1) k = 3;
+          vec3 paint = uCol[0]; for (int i = 1; i < 10; i++) if (i == k) paint = uCol[i];
+          if (trim || (k == 1 && abs(vR.x) > 0.32)) paint = uCol[2]; if (k == 3 && vR.y > 0.415) paint = uCol[1];
+          if (k == 0 || k == 6 || k == 7) paint *= vec3(1.06, 0.9, 0.8);
           float ao = k == 1 ? max(vK.y, 0.66) : vK.y; paint *= mix(0.34, 1.0, smoothstep(0.12, 0.85, ao)); vec4 diffuseColor = vec4(paint, opacity);`)
-        .replace("#include <opaque_fragment>", `float fr = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 2.4); vec3 upv = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz); outgoingLight += uRim * fr * (0.35 + 0.65 * clamp(dot(normal, upv) + 0.25, 0.0, 1.0)) * (0.4 + 0.6 * ao); outgoingLight = mix(outgoingLight, vec3(1.3), uFlash);\n#include <opaque_fragment>`);
-    }; mat.customProgramCacheKey = () => "wt-man-1";
+        .replace("#include <opaque_fragment>", `float fr = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 2.4); vec3 upv = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz); outgoingLight += uRim * fr * (0.35 + 0.65 * clamp(dot(normal, upv) + 0.25, 0.0, 1.0)) * (0.4 + 0.6 * ao) * (k == 0 || k == 6 || k == 7 ? vec3(0.62, 0.5, 0.42) : vec3(1.0)); outgoingLight = mix(outgoingLight, vec3(1.3), uFlash);\n#include <opaque_fragment>`);
+    }; mat.customProgramCacheKey = () => "wt-man-2";
     this.mesh = new T.SkinnedMesh(men.geo, mat); this.mesh.add(list[0]); this.mesh.updateMatrixWorld(true); this.mesh.bind(new T.Skeleton(list)); this.mesh.frustumCulled = false; this.mesh.castShadow = true; this.root.add(this.mesh); this.mix = new T.AnimationMixer(this.mesh); this.dress(look);
   }
   dress(l: Look) {

@@ -91,14 +91,14 @@ export class View {
     for (const e of ev) {
       if (e.e === "kick") { const f = this.att[e.by]; f.face = Math.atan2(b.vx, b.vy); f.once(e.kind === "head" || e.kind === "headpass" ? "head" : e.kind === "shot" || e.kind === "lob" || e.kind === "chip" ? "shoot" : "pass", 1.15, at(e.kind === "head" || e.kind === "headpass" ? "head" : e.kind === "shot" || e.kind === "lob" || e.kind === "chip" ? "shoot" : "pass"), 0.05); this.puff(b.x, 0.12, wz(b.y), e.kind === "shot" ? 18 : 9, wet, 2.4, e.kind === "shot" ? 3.4 : 2); if (e.kind === "shot" || e.kind === "head") { this.trailH = []; this.hit(0.16); } }
       else if (e.e === "lunge") { const d = this.def[e.d], s = m.def[e.d]; d.face = Math.atan2(s.lx, s.ly); d.once("slide", 1.25, 0.12, 0.05); this.puff(s.x, 0.1, wz(s.y), 12, wet, 2.2, 1.6); }
-      else if (e.e === "tackle") { this.att[e.by].once("gutted", 1, 0, 0.2); this.puff(b.x, 0.15, wz(b.y), 22, wet, 3, 3); this.hit(0.4); this.joyTo = 0.8; }
+      else if (e.e === "tackle") { this.att[e.by].once("blow", 1, 0, 0.25); this.puff(b.x, 0.15, wz(b.y), 22, wet, 3, 3); this.hit(0.4); this.joyTo = 0.8; }
       else if (e.e === "beat" && e.d >= 0) this.puff(m.def[e.d].x, 0.1, wz(m.def[e.d].y), 8, [0.45, 0.62, 0.3], 1.6, 1.8);
       else if (e.e === "save") { if (e.hold) this.gk!.once("gather", 1, 0.1); this.puff(e.x, e.z * HI, wz(e.y), 16, wet, 2.5, 2); this.hit(0.3); this.joyTo = 0.9; }
       else if (e.e === "claim") { this.gk!.once("claim", 1.1, 0.15); this.joyTo = 0.6; } else if (e.e === "block") { this.def[e.d].once("poke", 1.1, at("poke")); this.puff(b.x, b.z * HI, wz(b.y), 12, wet, 2, 2); this.hit(0.2); this.joyTo = 0.5; }
       else if (e.e === "cut") { this.def[e.d].once("shoot", 1.2, at("shoot")); this.puff(b.x, 0.15, wz(b.y), 10, wet, 2, 2); this.joyTo = 0.5; } else if (e.e === "head") { this.def[e.d].once("head", 1.1, at("head")); this.joyTo = 0.5; }
       else if (e.e === "post") { this.hit(0.6); this.puff(e.x, e.z * HI, wz(0), 26, wet, 3, 2); } else if (e.e === "stuck") this.puff(b.x, 0.1, wz(b.y), 20, [0.33, 0.22, 0.12], 2, 2.6); else if (e.e === "bus") { this.hit(0.25); this.puff(b.x, b.z * HI, wz(b.y), 14, wet, 2, 2); }
-      else if (e.e === "flag") this.att[e.by].once("gutted", 1, 0, 0.2);
-      else if (e.e === "goal") { this.place?.ripple(e.x, e.z); this.hit(0.75); this.joyTo = 0; this.star = this.att[e.by] ? e.by : 4; const s = this.att[this.star]; s.end(0.05); s.loop("joy"); s.once(["kneeslide", "roar", "leap"][(m.goals + e.by) % 3], 1, 0, 0.2); this.att.forEach((f, i) => { if (f !== s) { f.end(0.05); f.loop(i % 2 ? "joy" : "clap", 0.95 + i * 0.03); } }); this.def.forEach((f) => f.once("gutted", 0.9, 0, 0.25)); const mc = new T.Color(awayKit(this.info!.kit, this.info!.mine ?? ["#e6ff4d", "#0a1020"])[0]); for (let i = 0; i < 5; i++) this.puff(-6 + i * 3, 0.6, wz(0) - 1.6, 16, i % 2 ? [0.9, 1, 0.3] : [mc.r, mc.g, mc.b], 3, 10, 1.5); }
+      else if (e.e === "flag") this.att[e.by].once("blow", 1, 0, 0.25);
+      else if (e.e === "goal") { this.place?.ripple(e.x, e.z); this.hit(0.75); this.joyTo = 0; this.star = this.att[e.by] ? e.by : 4; const s = this.att[this.star]; s.end(0.05); s.loop("joy"); if ((m.goals + e.by) % 3) s.once(["kneeslide", "leap"][m.goals % 2], 1, 0, 0.2); this.att.forEach((f, i) => { if (f !== s) { f.end(0.05); f.loop(i % 2 ? "joy" : "clap", 0.95 + i * 0.03); } }); this.def.forEach((f) => f.once("gutted", 0.9, 0, 0.25)); const mc = new T.Color(awayKit(this.info!.kit, this.info!.mine ?? ["#e6ff4d", "#0a1020"])[0]); for (let i = 0; i < 5; i++) this.puff(-6 + i * 3, 0.6, wz(0) - 1.6, 16, i % 2 ? [0.9, 1, 0.3] : [mc.r, mc.g, mc.b], 3, 10, 1.5); }
       else if (e.e === "take") this.att[e.by].end(0.1);
     }
   }
@@ -116,7 +116,8 @@ export class View {
     const sd = dt * rate, list = [...m.att, ...m.def, m.gk], figs = [...this.att, ...this.def, this.gk!], b = m.ball, live = m.phase === "play"; let nb = 0, nm = 0, nt = 0; const O = this.o, bx = this.pb.x + (b.x - this.pb.x) * a, by = this.pb.y + (b.y - this.pb.y) * a, bz = this.pb.z + (b.z - this.pb.z) * a, side = b.own >= 0 ? 0.36 : 0, jump = Math.abs(b.x - this.pb.x) + Math.abs(b.y - this.pb.y) > 3, X = (jump ? b.x : bx) + (this.lean += (side - this.lean) * Math.min(1, dt * 14)), Y = jump ? b.y : by;
     list.forEach((p, i) => {
       const f = figs[i], q = this.prev[i] ?? p, far = Math.abs(p.x - q.x) + Math.abs(p.y - q.y) > 1.5, x = far ? p.x : q.x + (p.x - q.x) * a, y = far ? p.y : q.y + (p.y - q.y) * a, v = Math.sqrt(p.vx * p.vx + p.vy * p.vy), toBall = Math.atan2(X - x, Y - y), isG = i === list.length - 1, d = i >= 5 && !isG ? m.def[i - 5] : null; f.root.position.set(x, 0, wz(y));
-      if (far) f.face = i < 5 ? Math.PI : 0;
+      f.root.visible = !(this.shot === "joy" && !isG && i !== this.star && Math.abs(x - m.att[this.star].x) < 6 && y > m.att[this.star].y - 1.4);
+      if (far) { f.face = i < 5 ? Math.PI : 0; f.end(0.01); f.loop("idle", 1, 0.01); }
       if (isG) {
         const k = m.gk; f.turn(k.mode === "dive" ? 0 : clampA(toBall, 0.9), sd, 10);
         if (k.mode === "dive" && !f.busy && k.t < 0.2 && b.kind === "shot") { const side = k.want - k.x, high = b.z + b.vz * 0.15 > 1.1; if (Math.abs(side) > 0.35) f.once((side > 0 ? "divel" : "diver") + (high ? "h" : ""), 1.35, 0.1, 0.06); else f.once("gather", 1.3, 0); }
@@ -152,7 +153,7 @@ export class View {
     const f = this.foc, asp = this.cam.aspect, wide = Math.max(1, 0.62 / asp), P = this.cp, L = this.cl; let k = 4;
     if (this.shot === "raid") { const y = clampV(f.y, 5.4, 21.5), t = (21.5 - y) / 16; P.set(f.x * 0.42, (17.6 - t * 1.6) * wide, wz(y) + (15.6 - t * 1.2) * wide); L.set(f.x * 0.52, 0, wz(y) - 4.5); }
     else if (this.shot === "goal") { P.set(f.x * 0.5 + 2.4, 6.6, wz(0) + 14.5); L.set(f.x * 0.4, 1.6, wz(0) + 0.5); k = 1.5; }
-    else if (this.shot === "joy" && this.att[this.star]) { const q = this.att[this.star].root.position; P.set(q.x + 1.3, 2.1, q.z + 6.4); L.set(q.x + 0.25, 2.1, q.z - 1); k = 5; }
+    else if (this.shot === "joy" && this.att[this.star]) { const q = this.att[this.star].root.position; P.set(q.x + 1.6, 2.5, q.z + 9.6); L.set(q.x * 0.8 + 0.1, 1.75, q.z - 1); k = 5; }
     else if (this.shot === "scout" || this.shot === "build") { P.set(0, 31 * wide, 13.4 * wide); L.set(0, 0, this.shot === "scout" ? 1.2 : 1.9); k = 5; }
     else { const s = Math.sin(this.u.uT.value * 0.09); P.set(-3 + s * 1.4, 2.1, 9.6); L.set(3.1 + s * 0.7, 4.7, -14); k = 1.2; }
     if (this.snap) { this.pos.copy(P); this.look.copy(L); this.snap = false; } const e = 1 - Math.exp(-dt * k); this.pos.lerp(P, e); this.look.lerp(L, e); this.shake = Math.max(0, this.shake - dt * 2.2); const s2 = this.shake * this.shake, t = this.u.uT.value * 34; this.cam.position.copy(this.pos); this.cam.position.x += Math.sin(t * 1.7) * s2 * 0.55; this.cam.position.y += Math.sin(t * 2.3) * s2 * 0.4; this.cam.lookAt(this.look); this.cam.rotateZ(Math.sin(t * 1.1) * s2 * 0.018); void m;
