@@ -81,7 +81,7 @@ const stopped = (name: string, r: Result, says: RegExp) => ok(name, r.code === 1
 try {
   project();
   const harmless = { "lib/a.ts": "export const a = 2;\n" };
-  const [plain, split, broken, swapped, lucky, unlucky, wrong, vercel, race, clash, quick, missed, dry] = await Promise.all([
+  const [plain, split, broken, swapped, lucky, unlucky, wrong, vercel, race, clash, quick, missed, dry, long, longMine] = await Promise.all([
     ship({ files: harmless, after: 1 }),
     ship({ files: { "tests/star/split.mts": 'console.log("FAIL  an old line (5 found)"); process.exit(1);' } }),
     ship({ files: { "lib/new.ts": "export const n = 1;\n", "tests/star/new.mts": 'import { n } from "../../lib/new.ts"; if (n !== 2) { console.log("FAIL  two"); process.exit(1); }' } }),
@@ -95,11 +95,15 @@ try {
     ship({ files: harmless, how: ["--quick"], after: 2 }),
     ship({ files: { "lib/a.ts": "export const a = 3;\n" }, how: ["--quick"], after: 2 }),
     ship({ files: harmless, how: ["--dry"] }),
+    ship({ files: harmless, how: ["--long", "0"] }),
+    ship({ files: { "lib/old.ts": 'export const old = ["another problem (3 found)"];\n' }, how: ["--long", "0"] }),
   ]);
   went("a good change goes live, also when an old test was failing already", plain, /fail on the live version too[^\n]*: old\.mts/);
   went("a new test that carries an old failure doesn't stop it", split, /fail on the live version too[^\n]*: old\.mts, split\.mts/);
   stopped("a new thing whose own test fails is stopped", broken, /fail because of it: new\.mts\./);
   stopped("one old failure swapped for a new one is stopped", swapped, /fail because of it: old\.mts\./);
+  went("a long test that fails and uses nothing that changed isn't run a second time, only named", long, /aren't run again on the live version: old\.mts/);
+  stopped("a long one that uses a changed file is", longMine, /fail because of it: old\.mts\./);
   went("bad luck in a test that uses nothing that changed doesn't stop it", lucky, /fine when run again[^\n]*: luck\.mts/);
   stopped("bad luck in a test that uses the changed file does", unlucky, /fail because of it: usesA\.mts\./);
   stopped("a type error is stopped, and named", wrong, /lib\/wrong\.ts\(1,1\): error TS2322/);
