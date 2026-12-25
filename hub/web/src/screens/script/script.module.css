@@ -84,7 +84,7 @@
 @media (hover: hover) { .go:hover { background: var(--soft); } }
 
 /* ---- a page of its own ---- */
-.top { display: flex; align-items: flex-start; gap: 10px; } .top > h1 { flex: 1; }
+.top { display: flex; align-items: flex-start; gap: 10px; } .top > h1 { flex: 1; } .top > h1:not([data-words])::after { content: none; }
 .about { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-height: 44px; margin-bottom: 12px; color: var(--dim); } .about button { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 4px 8px; margin-left: -4px; border-radius: 7px; max-width: 100%; } .about button svg { width: 16px; height: 16px; flex: none; } .about b { color: var(--ink); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (hover: hover) { .about button:hover { background: var(--soft); } }
 .lastly { display: inline-flex; gap: 8px; margin-left: auto; font-size: 14px; } .gone { margin-bottom: 14px; }
