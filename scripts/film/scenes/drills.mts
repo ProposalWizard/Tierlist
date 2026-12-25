@@ -44,7 +44,7 @@ function saveFor(skill: string, level: number): Record<string, string> {
 }
 
 /** The stars card at the end of the drill: its words. */
-const card = (p: Page) => p.evaluate(() => { const t = document.body.innerText.replace(/\s+/g, " "); const m = t.match(/first time!|second go|third time|got there|try again|not this time|no stars|level \d+ unlocked/i); return m ? m[0] : null; });
+const card = (p: Page) => p.evaluate(() => { const t = document.body.innerText.replace(/\s+/g, " "); const m = t.match(/first time!|(?:second|third) (?:go|try|time)|got there|try again|not this time|no stars|levels? \d+(?: to \d+)? (?:unlocked|open)/i); return m ? m[0] : null; });
 
 for (const job of want) {
   const [skill, lv] = job.split(":"), level = Number(lv), dir = path.join(OUT, `${skill}-${level}`);
@@ -71,18 +71,21 @@ for (const job of want) {
     // The how-it-works card (level 1 of an old save): closed before the film starts.
     await wait(500); await tap(p, "^got it$"); await wait(350);
     await vStart(p, { scale: 2 }); if (!TRY.length || process.env.FILM) await vCapture(p, dir); let tries = 0, result: string | null = null;
-    const t0 = Date.now();
-    while (tries < 3 && !result && vFrames(p) < FPS * 60) {
+    const t0 = Date.now(); let was = "", down = false;
+    while ((tries < 3 || was === "result") && !result && vFrames(p) < FPS * 60) {
       if (skill === "pace") {
         // Tap to start, then wait for the ring to go green and flick away from him.
         const s = await p.evaluate(() => (window as unknown as { __fpKnock?: () => { phase: string; stage: string | null; away: number; grades: string[] } | null }).__fpKnock?.() ?? null);
         if (s?.phase === "ready") { await vStep(p, 10); await p.mouse.click(195, 520); await vStep(p, 2); continue; }
+        // The thumb goes down as his ring closes and flicks the moment it is green (two frames, as quick as a person).
+        if (s?.phase === "run" && s.stage === "wait" && !down) { await p.mouse.move(195, 610); await p.mouse.down(); down = true; }
         if (s?.phase === "run" && s.stage === "go") {
-          const x0 = s.away > 0 ? 130 : 260; await p.mouse.move(x0, 600); await p.mouse.down();
-          for (let i = 1; i <= 4; i++) { await p.mouse.move(x0 + s.away * 34 * i, 600); await vStep(p, 1); }
-          await p.mouse.up();
+          if (!down) { await p.mouse.move(195, 610); await p.mouse.down(); }
+          await p.mouse.move(195 + s.away * 60, 606); await vStep(p, 1); await p.mouse.move(195 + s.away * 130, 602); await p.mouse.up(); down = false;
         }
-        if (s?.phase === "result") tries++;
+        if (s?.phase !== "run" && down) { await p.mouse.up(); down = false; }
+        if (s?.phase === "result" && was !== "result") tries++;   // once a try, however long its word stays up
+        was = s?.phase ?? "";
         await vStep(p, 1); result = await card(p); continue;
       }
       if (skill === "vision") {
