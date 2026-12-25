@@ -15,7 +15,7 @@ import { hashId } from "../style3d/toon/bodies";
 import { FACE_LIMITS, type FaceId } from "../style3d/toon/faceId";
 
 /** The body's scale at an age: across, up, front to back; the middle's own extra (0 none), front to back twice as much. */
-export interface AgeBody { w: number; h: number; d: number; belly: number; /** the neck's extra length (a share of it) */ neck: number; /** arms, thighs and trunk taken in, metres */ slim: number; /** the shoulder joints moved in (a share) */ shoulder: number }
+export interface AgeBody { w: number; h: number; d: number; belly: number; /** the neck's extra length (a share of it) */ neck: number; /** arms, thighs and trunk taken in, metres */ slim: number; /** the shoulder joints moved in (a share) */ shoulder: number; /** 0 … 1 the head carried forward */ stoop: number }
 export interface AgeLook {
   years: number;
   /** How old he looks (his own rate). */
@@ -48,15 +48,18 @@ export function ageLook(id: string, years: number, who: AgeWho = {}): AgeLook {
   const early = !who.you && unit(id, "early") < 0.1 ? 3.5 : 0;
   const beard = who.woman ? 0 : ramp(16.5, 24, looks + early);
   const tall = who.you ? 0 : mid(id, "tall") * 0.014;
-  const heavy = unit(id, "heavy") < 0.6 ? ramp(28, 54, looks) * (0.55 + 0.45 * unit(id, "heavyk")) : 0;
+  const heavy = unit(id, "heavy") < (who.woman ? 0.7 : 0.6) ? ramp(28, 54, looks) * (0.55 + 0.45 * unit(id, "heavyk")) : 0;
   const w = who.woman ? 0.85 : 1;
+    // (some women thicken at the waist from about 40, some hardly do)
+    const stout = unit(id, "stout") < 0.68 ? 0.7 + 0.3 * unit(id, "stout2") : 0.15;
   return {
     years, looks, young, lean, old, heavy, beard,
     body: {
-      w: 1 - 0.05 * w * young - 0.012 * (1 - ramp(24, 32, looks)) + 0.06 * heavy + (who.woman ? 0.05 * ramp(26, 62, looks) : 0), d: 1 - 0.045 * w * young + 0.07 * heavy,
+      w: 1 - 0.05 * w * young - 0.012 * (1 - ramp(24, 32, looks)) + 0.06 * heavy + (who.woman ? 0.07 * stout * ramp(38, 64, looks) : 0), d: 1 - 0.045 * w * young + 0.07 * heavy,
       h: 1 + tall - 0.034 * w * young - 0.018 * ramp(62, 80, looks),
-      belly: 0.13 * heavy + (who.woman ? 0.05 * ramp(30, 66, looks) : 0),
-      neck: (who.woman ? 0.02 : 0.12) + 0.13 * w * young - 0.05 * heavy, slim: (who.woman ? 0.004 : 0.0105) * young, shoulder: 0.11 * w * young,
+      belly: 0.13 * heavy + (who.woman ? 0.3 * stout * ramp(40, 64, looks) : 0),
+      neck: (who.woman ? 0.02 : 0.12) + 0.13 * w * young - 0.05 * heavy, slim: (who.woman ? 0.004 : 0.0105) * young, shoulder: 0.11 * w * young + 0.045 * ramp(50, 72, looks),
+      stoop: ramp(46, 74, looks) * (0.3 + 0.7 * unit(id, "stoop")),
     },
   };
 }
@@ -67,8 +70,8 @@ const BARE: Beard = { beardStyle: "none", beardCheek: 0, beardChin: 0, beardMous
 export function beardForAge<B extends Beard>(b: B, can: number): B {
   if (b.beardStyle === "none" || can >= 0.92) return b;
   if (can < 0.06) return { ...b, ...BARE };
-  if (can < 0.3) return { ...b, beardStyle: "stubble", beardCheek: 0, beardChin: Math.min(b.beardChin, 0.35 * ramp(0.12, 0.3, can)), beardMous: Math.min(b.beardMous, 0.75), beardDensity: Math.min(b.beardDensity, 0.3 + 0.6 * can), beardLen: 0, beardStrap: 0 };
-  if (can < 0.65) return { ...b, beardStyle: b.beardStyle === "stubble" ? "stubble" : "heavyStubble", beardCheek: Math.min(b.beardCheek, 0.15 + can * 0.7), beardDensity: Math.min(b.beardDensity, 0.4 + 0.45 * can), beardLen: Math.min(b.beardLen, 0.12), beardLine: Math.min(b.beardLine, 0.3) };
+  if (can < 0.3) return { ...b, beardStyle: "stubble", beardCheek: 0, beardChin: Math.min(b.beardChin, 0.35 * ramp(0.12, 0.3, can)), beardMous: Math.min(b.beardMous, 0.6), beardDensity: Math.min(b.beardDensity, 0.3), beardLen: 0, beardStrap: 0 };
+  if (can < 0.65) return { ...b, beardStyle: b.beardStyle === "stubble" ? "stubble" : "heavyStubble", beardCheek: Math.min(b.beardCheek, 0.3 + can * 0.7), beardChin: Math.min(b.beardChin, 0.35 + can * 0.8), beardMous: Math.min(b.beardMous, 0.3 + can * 0.8), beardDensity: Math.min(b.beardDensity, 0.3 + 0.5 * can), beardLen: Math.min(b.beardLen, 0.12), beardLine: Math.min(b.beardLine, 0.3) };
   return { ...b, beardCheek: Math.min(b.beardCheek, 0.4 + 0.65 * can), beardLen: Math.min(b.beardLen, 0.3 + (can - 0.65) * 1.6), beardLine: Math.min(b.beardLine, 0.45) };
 }
 /** The biggest beard step (barber.ts: 0 clean … 4 full) he can grow at this age. */
@@ -97,7 +100,7 @@ export function ageFace(f: FaceId, id: string, years: number, who: AgeWho = {}):
     // (the beard first: it hands the whole face back, and last it undid everything below it for every grown man)
     ...(who.woman ? f : beardForAge(f, a.beard)), ageLook: a,
     // (a boy's eyes may go a little past a man's biggest)
-    eyeUp: clamp(f.eyeUp * (1 + 0.3 * y - 0.05 * n - 0.16 * o), [L.eyeUp[0], L.eyeUp[1] + 0.0012 * y]), eyeW: clamp(f.eyeW * (1 + 0.09 * y - 0.03 * o), [L.eyeW[0], L.eyeW[1] + 0.0008 * y]), irisR: clamp(f.irisR * (1 + 0.1 * y), [L.irisR[0], L.irisR[1] + 0.0006 * y]),
+    eyeUp: clamp(f.eyeUp * (1 + 0.3 * y - 0.1 * n - 0.16 * o), [L.eyeUp[0], L.eyeUp[1] + 0.0012 * y]), eyeW: clamp(f.eyeW * (1 + 0.09 * y - 0.03 * o), [L.eyeW[0], L.eyeW[1] + 0.0008 * y]), irisR: clamp(f.irisR * (1 + 0.1 * y), [L.irisR[0], L.irisR[1] + 0.0006 * y]),
     browT: clamp(f.browT * (1 - 0.42 * g * y), [L.browT[0] * (1 - 0.25 * y), L.browT[1] * (1 - 0.3 * y)]), browDensity: clamp(f.browDensity - 0.22 * y - 0.18 * o, [0.55, 1]),
     hood: Math.min(1, f.hood + 0.4 * o), socket: Math.min(1, f.socket * (1 - 0.6 * y) + 0.12 * n + 0.2 * o),
     underEye: Math.min(1, f.underEye * (1 - y) + 0.35 * a.lean + 0.6 * o),

@@ -313,13 +313,14 @@ function collar(r: Rack, e: { color: string; trim?: string; shirt?: string; zipp
     return;
   }
   const a0 = 0.62, shirt = e.shirt ?? "#7d8794";
-  yoke(-0.6, 0.6, 0.0075, () => low - 0.014, shirt, 0);
+  // (his shirt all the way down the V, narrowing with it: where a short piece ended over the cloth there was a ragged line)
+  r.add(paramSurface(T, 18, 14, (u, v) => { const h = (u - 0.5) * 2 * (0.62 - 0.58 * v), a = smoothLook(h, base(h)), b = smoothLook(h, low - 0.13); return point(h, a + (b - a) * v, 0.0075 - 0.002 * v); }, { out: away }), shirt, body, { ink: 0 });
   yoke(a0 + 0.12, TAU - a0 - 0.12, 0.011, () => low, e.color, 0.4);
   // his shirt's collar: two points at the front
   r.add(paramSurface(T, 40, 5, (u, v) => { const h = 0.025 + (TAU - 0.05) * u, tip = Math.exp(-Math.pow(Math.min(h, TAU - h) / 0.5, 2)), fall = 0.02 + 0.022 * tip; return v < 0.3 ? stand(h, 0.022 * (v / 0.3), 0.001) : stand(h, 0.022 - fall * ((v - 0.3) / 0.7) * 1.05, 0.002 + 0.012 * ((v - 0.3) / 0.7)); }, { out: away }), shade(T, shirt, 1.12), neckSkin, { ink: 0.35 });
   if (e.tie) {
-    const y0 = base(0) + 0.004, y1 = low - 0.03, front = (x: number, y: number) => { const h = Math.asin(Math.max(-0.9, Math.min(0.9, x / 0.09))); return point(h, smoothLook(h, y), 0.007); };
-    r.add(paramSurface(T, 2, 8, (u, v) => front((u - 0.5) * (0.026 + 0.01 * v), y0 + (y1 - y0) * v), { out: away }), e.tie, body, { ink: 0.3 });
+    const y0 = base(0) + 0.004, y1 = low - 0.155, front = (x: number, y: number) => { const h = Math.asin(Math.max(-0.9, Math.min(0.9, x / 0.09))); return point(h, smoothLook(h, y), 0.0165); };
+    r.add(paramSurface(T, 2, 8, (u, v) => front((u - 0.5) * (v > 0.8 ? 0.0404 * (1 - (v - 0.8) / 0.2) : 0.026 + 0.018 * v), y0 + (y1 - y0) * v), { out: away }), e.tie, body, { ink: 0.3 });
     r.add(paramSurface(T, 4, 4, (u, v) => { const p = front((u - 0.5) * (0.036 - 0.012 * v), y0 + 0.004 - 0.03 * v); p.z += 0.007 * Math.sin(u * Math.PI) * Math.sin(v * Math.PI); return p; }, { out: away }), shade(T, e.tie, 0.8), body, { ink: 0.3 });
   }
   // the coat's: up at the back of the neck, over, and down onto the yoke; its ends run out along the front
