@@ -33,7 +33,7 @@ CREATE TABLE swipes (id TEXT PRIMARY KEY, url TEXT, platform TEXT NOT NULL, titl
 CREATE INDEX swipes_url ON swipes (url);
 CREATE TABLE videoSwipes (videoId TEXT NOT NULL, swipeId TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (videoId, swipeId)) WITHOUT ROWID;
 
-CREATE TABLE notes (id TEXT PRIMARY KEY, videoId TEXT NOT NULL, versionId TEXT NOT NULL, atS REAL, toS REAL, x REAL, y REAL, drawing TEXT, text TEXT NOT NULL, by TEXT NOT NULL, via TEXT NOT NULL, label TEXT,
+CREATE TABLE notes (id TEXT PRIMARY KEY, videoId TEXT NOT NULL, versionId TEXT NOT NULL, page INTEGER, atS REAL, toS REAL, x REAL, y REAL, drawing TEXT, text TEXT NOT NULL, by TEXT NOT NULL, via TEXT NOT NULL, label TEXT,
   at INTEGER NOT NULL, doneBy TEXT, doneAt INTEGER, parentId TEXT);
 CREATE INDEX notes_video ON notes (videoId);
 
@@ -82,8 +82,6 @@ CREATE TABLE jobs (id TEXT PRIMARY KEY, kind TEXT NOT NULL, key TEXT NOT NULL, r
 CREATE INDEX jobs_run ON jobs (runAt);
 CREATE INDEX jobs_busy ON jobs (busyUntil) WHERE busyUntil IS NOT NULL;
 
--- review: which picture of a static a note is on, counted from 0
-ALTER TABLE notes ADD COLUMN page INTEGER;
 /* video lane: whose chat or bot wrote a page, for its history */
 ALTER TABLE docs ADD COLUMN changedLabel TEXT;
 ALTER TABLE docRevs ADD COLUMN label TEXT;
