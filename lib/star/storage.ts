@@ -369,9 +369,8 @@ export function loadCareerSavedAt(scope: string): number {
  * listSaveSlots, which needs to peek at slots 2 and 3 without ever
  * mistakenly claiming a stray pre-slots or signed-out save into one of
  * them. Slot 1 IS the scope claimLegacySave/claimAnonSave have always
- * targeted (see slotScope), so loadCareer below still runs both for slot 1
- * exactly as it always has; a slot that did not exist before this feature
- * has nothing legacy to claim in the first place.
+ * targeted (see slotScope), so loadCareer below runs both for slot 1 and
+ * for no other (claimOldSaves).
  */
 function loadCareerRaw(scope: string): CareerState | null {
   try {
@@ -386,9 +385,26 @@ function loadCareerRaw(scope: string): CareerState | null {
 }
 
 export function loadCareer(scope: string): CareerState | null {
+  claimOldSaves(scope);
+  return loadCareerRaw(scope);
+}
+
+/**
+ * Only Save 1 may ever pick up a save from before accounts, or one played
+ * signed out. Saves 2 and 3 and the admins' test career used to do it too:
+ * signed out, opening an empty Save 2 MOVED Save 1's career into it, and
+ * opening the test career turned Save 1 into the test career (cards D6 and
+ * D11, 24 Dec 2026).
+ */
+function claimOldSaves(scope: string): void {
+  if (!isFirstSlot(scope)) return;
   claimLegacySave(scope);
   claimAnonSave(scope);
-  return loadCareerRaw(scope);
+}
+
+/** Save 1's scope IS the account's own scope (slotScope); every other slot carries "#slotN". */
+function isFirstSlot(scope: string): boolean {
+  return !scope.includes("#slot");
 }
 
 /**
@@ -550,7 +566,9 @@ export function clearCareer(scope: string) {
     // Pre-fix saves under the flat keys, and a stray v1 record — neither is
     // scoped to begin with, so there's nothing to pick a scope for; clearing
     // them here just means a reset also cleans up anything left over from
-    // before this fix shipped.
+    // before this fix shipped. Only for Save 1, the one slot such a save can
+    // belong to: deleting Save 2 must never take it.
+    if (!isFirstSlot(scope)) return;
     localStorage.removeItem(KEY);
     localStorage.removeItem(OLD_KEY);
     localStorage.removeItem(PHASE_KEY);
@@ -671,7 +689,7 @@ export function readStoredSlots(accountScope: string): StoredSlot[] {
   const out: StoredSlot[] = [];
   for (let slot = 1; slot <= MAX_SAVE_SLOTS; slot++) {
     const scope = slotScope(accountScope, slot);
-    if (slot === 1) { claimLegacySave(scope); claimAnonSave(scope); }
+    claimOldSaves(scope);
     // Only a slot that really loads is copied — a broken one would only be
     // refused on the other side.
     if (!loadCareerRaw(scope)) continue;
