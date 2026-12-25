@@ -14,8 +14,9 @@ def port(p,y):
     for f in H[p]:
         _,k,a=os.path.basename(f)[:-4].split('_');k,a=int(k),int(a);c.append((abs(a-y)+(0 if k in(3,17) else 2.5)+(.3 if a<y else 0),f))
     return min(c)[1] if c else None
-UP={('Lionel Messi',2026):'../lg/'}
+FIX={'Valeriy Porkuyan':('pork','og/pork.jpg',[320,-2,640]),'Emilio Butragueño':('butra','up/776_1_1986.jpg',[162,7,285])} # framed by hand
 def src(p,y):
+    if p in FIX:a,b,h=FIX[p];return a,dict(src=f'{W}/{b}',head=h)
     if p in PK and not (H.get(p) and p not in FORCE):
         t=PK[p];f=f'{W}/og/{SL(p)}_{t}.jpg'
         for q in 'abcd':
@@ -28,7 +29,7 @@ def src(p,y):
     f=port(p,y)
     if not f:raise SystemExit(f'no photo {p} {y}')
     return os.path.basename(f)[:-4],dict(src=f'{W}/{f}')
-FORCE=set()
+FORCE={'Dragan Džajić','Hakan Yakin'} # poor UEFA picture
 def build(k,out):
     R=S[k];y=int(k[2:]);days=sorted({e[0] for r in R for e in r['ev']});nd=len(days);per=min(1.5,max(.75,8.5/nd));m=len(R);pl=[]
     for r in R:
