@@ -1424,7 +1424,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
       if (moodChanged) restyle();
     },
     frameSeek(s, now) {
-      if (resting) return;
+      if (resting || over) return;
       renderer.setAnimationLoop(null); stepped = true; held = clamp(s, 0, duration);
       if (now !== undefined) { governed.frame(now); if ((nFrame++ % 30) === 0) governed.refreshPeople(); }
       draw(held);
