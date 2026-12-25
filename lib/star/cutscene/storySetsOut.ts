@@ -237,7 +237,7 @@ function tellyCanvas(): HTMLCanvasElement {
  * window (the other car's). Calls: horn (its lamps), hose { at, dir } (hold it: every frame if you like).
  */
 function buildWash(S: Stage) {
-  const { T, kit } = S, gold = S.mood === "golden-hour", day = S.mood === "day", grey = !gold && !day, r = rand(73), word = (k: string, d: string) => String(S.o.options?.[k] ?? d);
+  const { T, kit } = S, gold = S.mood === "golden-hour", wetSun = S.mood === "wet-sun", day = S.mood === "day" || wetSun, grey = !gold && S.mood !== "day", r = rand(73), word = (k: string, d: string) => String(S.o.options?.[k] ?? d);
   const panes: Panes = gold ? { low: "#3c3a44", high: "#f0b27a", room: "#ffd79a", net: "#c79a78" } : day ? { low: "#30414c", high: "#b9d4e6", room: "#ffdca8", net: "#dfe6e4" } : { low: "#2c363c", high: "#aab7bc", room: "#ffbf6e", net: "#b9c0bb" };
   const town = new Town(T, kit, panes), P = town.paint, roof = new Bag(T), marks = new Decals(T), signs = new Signs(T), glass = new Bag(T), green = new Greens(T, kit, gold || day ? 0 : 0.1);
   const { hut: H, vanAt, carAt } = WASH, TUBE = 1, ROOM = 2, SET = 3;
@@ -340,8 +340,8 @@ function buildWash(S: Stage) {
     const wind = { value: 0 }, m = S.keep(paintMat(kit, S.lit, { side: T.DoubleSide, card: true, move: { key: "flags", head: "uniform float uWind;", body: "  { float d = 1.0 - smoothstep(0.0, 1.0, fract(position.y * 4.0)); transformed.z += sin(uWind * 5.0 + position.x * 3.1) * 0.035 * d; }", uniforms: { uWind: wind } } })), me = S.add(f.mesh(m, { cast: false, pass: true, name: "bunting" })); S.keep(me.geometry); S.onTime((t) => { wind.value = t; }); }
 
   // ── the van, and the other car ──
-  const van = S.vehicle(dadsVan(T, kit, { dirty: S.opt("dirt", grey ? 1 : 0) }), vanAt, 0), kind = word("other", gold ? "old" : day ? "blue" : "white");
-  const other: Vehicle | null = kind === "none" ? null : kind === "old" ? oldHatch(T, kit) : kind === "blue" ? bigCar(T, kit, "blue", { works: true }) : kind === "white" ? bigCar(T, kit, "white", { driver: true }) : oldHatch(T, kit, { driver: false });
+  const van = S.vehicle(dadsVan(T, kit, { dirty: S.opt("dirt", grey ? 1 : 0) }), vanAt, 0), kind = word("other", gold ? "old" : wetSun ? "red" : day ? "blue" : "white");
+  const other: Vehicle | null = kind === "none" ? null : kind === "old" ? oldHatch(T, kit) : kind === "blue" ? bigCar(T, kit, "blue", { works: true }) : kind === "white" || kind === "red" ? bigCar(T, kit, kind, { driver: true }) : oldHatch(T, kit, { driver: false });
   const vShade = new Decals(T); vShade.under(vanAt[0], vanAt[2], 2.9, 6.2, "#0b0c0d", 0.85); const vs = vShade.mesh(); S.add(vs); S.keep(vShade);
   S.switch("van", grey ? 1 : 0, (v) => { van.group.visible = v > 0.5; vs.visible = v > 0.5; }); S.switch("dirt", grey ? 1 : 0, (v) => van.set("dirt", v)); van.set("wet", grey ? 0.25 : 0);
   const halo = S.glows(4); traffic(S, other, { in: WASH.wayIn, out: WASH.wayOut, start: kind === "old" && gold ? 0 : 1, lamps: kind === "old" ? 1 : 0, wipers: kind === "old" ? 1 : 0 });
