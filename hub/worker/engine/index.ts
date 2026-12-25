@@ -13,7 +13,8 @@ const HOLD = 12 * 60_000, AT_ONCE = 5, TRIES = 6, BACK = [20_000, 90_000, 5 * 60
 /** Posts go first: a slow reading of numbers must never make one late. */
 const ORDER = "CASE kind WHEN 'post.step' THEN 0 WHEN 'push.send' THEN 1 WHEN 'post.missed' THEN 1 WHEN 'hook.send' THEN 2 WHEN 'account.sync' THEN 4 ELSE 3 END, runAt";
 
-export const nextJobAt = (db: Db): number | null => one<{ at: number | null }>(db, "SELECT min(max(runAt, coalesce(busyUntil,0))) at FROM jobs")?.at ?? null;
+/** Asked after every change, so it looks at two or three rows and never at the whole list. */
+export const nextJobAt = (db: Db): number | null => one<{ at: number | null }>(db, "SELECT min(at) at FROM (SELECT min(runAt) at FROM jobs WHERE busyUntil IS NULL UNION ALL SELECT min(max(runAt,busyUntil)) FROM jobs WHERE busyUntil IS NOT NULL)")?.at ?? null;
 async function runJob(e: Engine, j: Job) {
   const h = HANDLERS[j.kind], mine = "id=? AND runAt=?"; if (!h) { e.db.run("DELETE FROM jobs WHERE id=?", j.id); return; }
   try {
