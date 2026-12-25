@@ -3,7 +3,7 @@ import type { Move, Sprite, Kit } from "@/components/readTheGame/stage";
 import type { Spot } from "./view";
 
 /** When each picture of a one-off move is shown, in seconds round the touch. */
-const WHEN: Partial<Record<Move, number[]>> = { kick: [-0.3, -0.18, -0.07, 0, 0.12, 0.3], head: [-0.22, -0.09, 0, 0.16], slide: [-0.3, -0.12, 0, 0.22, 0.5], gdivel: [-0.42, -0.28, -0.16, -0.06, 0.04, 0.2, 0.5], gdiveh: [-0.42, -0.28, -0.16, -0.06, 0.04, 0.2, 0.5], gclaim: [-0.3, -0.1, 0, 0.25] };
+const WHEN: Partial<Record<Move, number[]>> = { kick: [-0.3, -0.18, -0.07, 0, 0.12, 0.3], head: [-0.22, -0.09, 0, 0.16], slide: [-0.3, -0.12, 0, 0.22, 0.5], gdivel: [-9, -0.28, -0.16, -0.06, 0.04, 0.2, 0.5], gdiveh: [-9, -0.28, -0.16, -0.06, 0.04, 0.2, 0.5], gclaim: [-0.3, -0.1, 0, 0.25] };
 /** How long he stays in it afterwards; a man on the grass does not jump straight up. */
 const STAY: Partial<Record<Move, number>> = { kick: 0.45, head: 0.32, slide: 9, gdivel: 9, gdiveh: 9, gclaim: 9 };
 const STRIDE = { walk: 2.1, jog: 3.3, run: 5.4 };
@@ -30,7 +30,7 @@ export class Body {
     const base = { x: this.x, y: this.y, kit: this.kit, skin: this.skin, hair: this.hair };
     if (deed) {
       const w = WHEN[deed.move], u = t - deed.at;
-      if (w && u >= w[0] - 0.04 && u < w[w.length - 1] + (STAY[deed.move] ?? 0)) {
+      if (w && u >= (w[0] < -5 ? w[1] : w[0]) - 0.04 && u < w[w.length - 1] + (STAY[deed.move] ?? 0)) {
         let f = 0; while (f < w.length - 1 && u >= w[f + 1] - 0.03) f++;
         const a = deed.face ? Math.atan2(deed.face.x - this.x, deed.face.y - this.y) : this.face, n = norm(a);
         return { ...base, move: deed.move, frame: f, turn: deed.mirror === undefined ? n.turn : 0, mirror: deed.mirror ?? n.mirror };

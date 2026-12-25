@@ -112,7 +112,9 @@ void main(){
     float hw=how.y,hd=how.y*6.5,bw=how.y*3.1;float shaft=ln(v,w,hw)*clamp(u/w+.5,0.,1.)*clamp((end-hd*.8-u)/w+.5,0.,1.);
     float tip=(end-u)/hd;float head=clamp((tip*bw-abs(v))/w+.5,0.,1.)*clamp((u-end+hd)/w+.5,0.,1.)*step(u,end+.2);
     a=max(shaft*(.55+.45*smoothstep(0.,len*.4,u)),head);a+=.22*exp(-pow(v/(hw*3.6),2.))*step(0.,u)*step(u,end);}
-  else if(k==4){vec2 u=(g-at.xy)/at.z*.5+.5;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)discard;float h=texture2D(heat,u).r;a=smoothstep(.55,.92,h)*(.62+.38*smoothstep(.84,.90,h)*smoothstep(1.02,.93,h));a*=.8+.2*sin(time*2.4);}
+  else if(k==4){vec2 u=(g-at.xy)/at.z*.5+.5,q=vec2(.42/at.z,0.);float h=texture2D(heat,u).r*.28;h+=(texture2D(heat,u+q.xy).r+texture2D(heat,u-q.xy).r+texture2D(heat,u+q.yx).r+texture2D(heat,u-q.yx).r)*.12;h+=(texture2D(heat,u+q.xx*.8).r+texture2D(heat,u-q.xx*.8).r+texture2D(heat,u+q.xx*vec2(.8,-.8)).r+texture2D(heat,u-q.xx*vec2(.8,-.8)).r)*.06;
+    vec2 p=g-at.xy;float r=length(p),w=length(p/max(r,.001)*px),in1=clamp((at.w-r)/w+.5,0.,1.),band=(g.x+g.y)*1.15,bw=1.15*(px.x+px.y),st=smoothstep(-bw,bw,abs(fract(band)-.5)-.25);
+    a=smoothstep(.47,.80,h)*mix(.40,.78,mix(st,.5,clamp(bw*2.-.4,0.,1.)));a=max(a,.95*smoothstep(.055,.02,abs(h-.52)));a*=in1*(.9+.1*sin(time*2.6));}
   else {vec2 d=at.zw-at.xy;float len=length(d);d/=max(len,.001);vec2 p=g-at.xy;float u=dot(p,d),v=dot(p,vec2(-d.y,d.x)),w=length(px)*.7;a=ln(v,w,how.y)*step(0.,u)*step(u,len*how.z)*smoothstep(.02,.1,abs(fract(u*.8-time*.5)-.5)-.1);}
   gl_FragColor=vec4(ink.rgb,1.)*clamp(a,0.,1.)*ink.a;
 }`;
@@ -223,7 +225,7 @@ export class Stage {
   private mark(m: Mark, v: number[], time: number) {
     const gl = this.gl, k = { ring: 0, dash: 1, disc: 2, arrow: 3, heat: 4, beam: 5 }[m.kind], r = m.r ?? 1;
     let box: number[], at: number[];
-    if (k === 3 || k === 5) { const a = flat(m.x, m.y), b = flat(m.x2!, m.y2!); box = [Math.min(a.x, b.x) - 1.6, Math.min(a.y, b.y) - 1.6, Math.max(a.x, b.x) + 1.6, Math.max(a.y, b.y) + 1.6]; at = [m.x, m.y, m.x2!, m.y2!]; } else { box = this.round(m.x, m.y, r + 1.2); at = [m.x, m.y, r, 0]; }
+    if (k === 3 || k === 5) { const a = flat(m.x, m.y), b = flat(m.x2!, m.y2!); box = [Math.min(a.x, b.x) - 1.6, Math.min(a.y, b.y) - 1.6, Math.max(a.x, b.x) + 1.6, Math.max(a.y, b.y) + 1.6]; at = [m.x, m.y, m.x2!, m.y2!]; } else { box = this.round(m.x, m.y, r + 1.2); at = [m.x, m.y, r, m.x2 ?? 0]; }
     if (k === 4 && !this.tex.heat) return;
     const u = this.use("mark", box, v); gl.uniform4fv(u.at, at); gl.uniform4f(u.how, k, m.w ?? 0.09, m.grow ?? 1, 0); gl.uniform4f(u.ink, m.color[0], m.color[1], m.color[2], m.alpha ?? 1); gl.uniform1f(u.mpp, this.mpp); gl.uniform1f(u.time, time);
     if (k === 4) this.bind(0, this.tex.heat, u.heat); this.go();

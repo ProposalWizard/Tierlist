@@ -27,8 +27,9 @@ interface Test { daily: boolean; n: number; moments: Moment[]; pts: number[]; da
 /** True on the stand-alone page: links back to the site would lead nowhere yet. */
 const alone = () => !!(globalThis as { __KIB_ASSETS?: string }).__KIB_ASSETS;
 const SITE = "knowitball.co.uk/read-the-game";
+/** the part of the front page the goal and the men may use: under the title, over the buttons */
+const HOME: [number, number] = [0.33, 0.7];
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-const nth = (n: string) => { const k = parseInt(n) || 0, t = k % 100; return `${n}${t > 10 && t < 14 ? "th" : ["th", "st", "nd", "rd"][k % 10] ?? "th"} minute`; };
 
 export default function ReadTheGame() {
   const [save, setSaveNow] = useState<Save | null>(null);
@@ -51,7 +52,7 @@ export default function ReadTheGame() {
     let st = stage.current;
     if (!st) { try { st = stage.current = new Stage(canvas.current!); } catch { setState("old"); return; } }
     st.resize();
-    Promise.all([st.ready, loadTest(3, false)]).then(([, m]) => { if (!dir.current) { dir.current = Director.reel(m[1], st!.shape, [0.12, 0.62], (v) => Stage.grow(v, st!.resize().w)); } setState("ready"); }).catch(() => { stage.current?.stop(); stage.current = null; setState("failed"); });
+    Promise.all([st.ready, loadTest(3, false)]).then(([, m]) => { if (!dir.current) { dir.current = Director.reel(m[1], st!.shape, HOME, (v) => Stage.grow(v, st!.resize().w)); } setState("ready"); }).catch(() => { stage.current?.stop(); stage.current = null; setState("failed"); });
   }, []);
   useEffect(() => {
     const s = readSave(); setSaveNow(s); snd.current!.on = s.sound; setToday(dayNumber()); setDare(openDare(new URLSearchParams(location.search).get("vs"))); begin();
@@ -61,8 +62,10 @@ export default function ReadTheGame() {
       const { w, h } = st.resize(); d.tick(dt); const p = d.picture(); if (still) { p.joy = 0; p.time = 0; } st.draw(p);
       // the small words on the pitch, the clock
       const els = tags.current?.children, L = d.labels(), v = d.window, k = w / v.w;
-      if (els) { const taken: number[][] = []; for (let i = 0; i < els.length; i++) { const e = els[i] as HTMLElement, l = L[i]; if (!l) { if (e.style.opacity !== "0") e.style.opacity = "0"; continue; } if (e.textContent !== l.text) e.textContent = l.text; const c = l.tone ?? ""; if (e.className !== c) e.className = c; const f = flat(l.x, l.y, l.z ?? 0), half = e.offsetWidth / 2, x = Math.min(w - half - 4, Math.max(half + 4, (f.x - v.x) * k + w / 2)); let y = h / 2 - (f.y - v.y) * k - 24; for (const q of taken) if (Math.abs(q[0] - x) < q[2] + half + 2 && Math.abs(q[1] - y) < 25) y = q[1] - 26; taken.push([x, y, half]); e.style.transform = `translate(${(x - half).toFixed(1)}px, ${y.toFixed(1)}px)`; e.style.opacity = "1"; } }
-      if (bar.current) bar.current.style.transform = `scaleX(${d.phase === "ask" ? d.clock.toFixed(4) : d.phase === "in" || d.phase === "look" ? 1 : 0})`;
+      if (els) { const taken: number[][] = []; for (let i = 0; i < els.length; i++) { const e = els[i] as HTMLElement, l = L[i]; if (!l) { if (e.style.opacity !== "0") e.style.opacity = "0"; continue; } if (e.textContent !== l.text) e.textContent = l.text; const c = l.tone ?? ""; if (e.className !== c) e.className = c; const f = flat(l.x, l.y, l.z ?? 0), g = flat(l.x, l.y), half = e.offsetWidth / 2, X = (f.x - v.x) * k + w / 2, top = h / 2 - (f.y - v.y) * k, low = h / 2 - (g.y - v.y) * k, mid = (top + low) / 2 - 11;
+        // above him if there is room, else beside him, else under him; never on top of another word
+        const spot = [[X, top - 24], [X + half + 15, mid], [X - half - 15, mid], [X, low + 12], [X, top - 50]].find(([x, y]) => x > half && x < w - half && y > 60 && !taken.some((q) => Math.abs(q[0] - x) < q[2] + half + 3 && Math.abs(q[1] - y) < 25)); if (!spot) { e.style.opacity = "0"; continue; } const x = Math.min(w - half - 4, Math.max(half + 4, spot[0])), y = spot[1]; taken.push([x, y, half]); e.style.transform = `translate(${(x - half).toFixed(1)}px, ${y.toFixed(1)}px)`; e.style.opacity = "1"; } }
+      if (bar.current) bar.current.style.transform = `scaleX(${d.phase === "ask" || d.phase === "look" ? d.clock.toFixed(4) : d.phase === "in" ? 1 : 0})`;
       const s2 = d.phase === "ask" ? d.seconds : 9; if (bug.current) bug.current.classList.toggle("hot", s2 <= 3); if (s2 < ticked && s2 <= 3 && s2 > 0) snd.current!.play("tick", 0.5, 1.1); ticked = s2;
     };
     id = requestAnimationFrame(loop);
@@ -76,7 +79,7 @@ export default function ReadTheGame() {
     const st = stage.current; if (!st) return; const { w, h } = st.resize(), m = t.moments[i], low = dock.current?.offsetHeight || 158, d = new Director(m, st.shape, [66 / h, 1 - (low + 8) / h], (v: Window) => Stage.grow(v, w));
     if (m.grid) st.setHeat(`${t.daily}${t.n}.${i}`, m.grid.pts, m.grid.n); d.onCue = cue; d.onChange = beat; dir.current = d; setRound(i); snd.current!.murmur(0.085); beat();
   }, [beat, cue]);
-  const reel = useCallback(() => { const st = stage.current; if (!st) return; void loadTest(3, false).then((m) => { dir.current = Director.reel(m[1], st.shape, [0.12, 0.62], (v) => Stage.grow(v, st.resize().w)); beat(); }).catch(() => {}); }, [beat]);
+  const reel = useCallback(() => { const st = stage.current; if (!st) return; void loadTest(3, false).then((m) => { dir.current = Director.reel(m[1], st.shape, HOME, (v) => Stage.grow(v, st.resize().w)); beat(); }).catch(() => {}); }, [beat]);
 
   const open = (daily: boolean, n: number, vs: Dare | null) => {
     if (busy || !save) return; snd.current!.wake(); setBusy(true);
@@ -107,15 +110,15 @@ export default function ReadTheGame() {
     const v = d.told ? d.verdict : undefined, look = d.phase === "look", dark = kind === "S" && d.phase === "ask", all = sum(test!.pts) + (v?.pts ?? 0);
     front = <>
       <div className={`rg-haze${dark ? " dark" : ""}`} />
-      <div className="rg-tags" ref={tags}>{[0, 1, 2].map((i) => <span key={i} style={{ opacity: 0 }} />)}</div>
+      <div className="rg-tags" ref={tags}>{[0, 1, 2, 3].map((i) => <span key={i} style={{ opacity: 0 }} />)}</div>
       <header className="us-bar rg-bar">
         <button className="us-ic" onClick={home} aria-label="Leave"><Cross /></button>
         <div className={`rg-bug${d.phase === "act" || d.phase === "done" ? " hush" : ""}`} ref={bug}><span className="a"><b>{round + 1}/5</b></span><span className="b"><b>{q.title}</b></span><span className="c"><b>{all}</b></span><i><em ref={bar} /></i></div>
         <button className="us-ic" onClick={sound} aria-label={save?.sound === false ? "Sound is off" : "Sound is on"}><SoundIcon on={save?.sound !== false} /></button>
       </header>
       <section className="us-dock rg-dock" ref={dock} aria-live="polite">
-        {v ? <div className={`rg-v c${tone(v.pts)}`}><Up to={v.pts} /><div><h2>{v.why}</h2><p>{d.m.match}, {nth(d.m.minute)}</p></div></div>
-          : <div className="rg-q"><h2>{look ? "Remember the reds" : q.ask}</h2><p>{d.phase === "act" ? "Watch what happens" : look ? "The lights are about to go out" : dark ? <><b>{d.left}</b> left to find</> : q.hint}</p></div>}
+        {v ? <div className={`rg-v c${tone(v.pts)}`}><Up to={v.pts} /><div><h2>{v.why}</h2><p>{d.m.match}, {d.m.minute}&prime;</p></div></div>
+          : <div className="rg-q"><h2>{look ? "Remember the reds" : q.ask}</h2><p>{d.phase === "act" ? "Watch what happens" : look ? "The lights are about to go out" : dark ? (d.left ? <><b>{d.left}</b> left to find</> : "Drag one to move it") : q.hint}</p></div>}
         {v ? <button className="us-btn" onClick={next}><span>{round < 4 ? "Next" : "See your football IQ"}</span></button>
           : <button className="us-btn" disabled={!d.ready} onClick={() => { snd.current!.key(); d.confirm(); }}><span>{q.go}</span></button>}
       </section>
@@ -129,7 +132,7 @@ export default function ReadTheGame() {
     front = <div className="rg-home">
       <div className="rg-veil" />
       <header className="us-bar">{alone() ? (dare ? <span /> : <button className="us-demo" onClick={() => setDare({ daily: true, n: today, pts: [80, 45, 71, 58, 90], from: "Dave" })}>Try a dare</button>) : <a className="us-ic" href="/games" aria-label="All games"><Arrow /></a>}<button className="us-ic" onClick={sound} aria-label={save?.sound === false ? "Sound is off" : "Sound is on"}><SoundIcon on={save?.sound !== false} /></button></header>
-      <div className="us-head"><h1 className="us-title" aria-label="Read the Game"><i>READ</i> THE GAME</h1><p className="us-tag">What&apos;s your football IQ?</p></div>
+      <div className="us-head"><h1 className="us-title" aria-label="Read the Game"><i>READ</i><span>THE GAME</span></h1><p className="us-tag">What&apos;s your football IQ?</p></div>
       <div className="us-low">
         {dare ? <Third small="Beat" big={iq(sum(dare.pts))} name={`${dare.from} dares you`} line="Same five moments" /> : done ? <Third small="Test" big={today} name={`Football IQ ${iq(sum(done))}`} line={rank(iq(sum(done))).name} /> : <Third small="Test" big={today} name="Five real moments" line="From real matches. Two minutes" />}
         {state === "old" ? <p className="us-err">This browser can&apos;t draw the pitch. Try another one.</p> : state === "failed" ? <><p className="us-err">The match did not load. Check your signal.</p><button className="us-btn" onClick={begin}><span>Try again</span></button></> : <button className="us-btn" disabled={!go} onClick={go}><span>{say}</span></button>}
@@ -161,7 +164,7 @@ function NextIn() {
   return <span>Next test in {t}</span>;
 }
 const Rows = ({ pts, them }: { pts: (number | null)[]; them?: number[] }) => <div className={`rg-rows${them ? " vs" : ""}`}>{ORDER.map((k, i) => <div key={k} className={`c${tone(pts[i] ?? 0)}`}><span>{SKILL[k].name}</span><i><em style={{ width: `${pts[i] ?? 0}%` }} /></i><b>{pts[i] ?? "–"}</b>{them && <b className="them">{them[i]}</b>}</div>)}</div>;
-const Score = ({ q, small }: { q: number; small: string }) => { const r = rank(q); return <div className="rg-iq"><small>{small}</small><Up to={q} ms={900} /><strong>{r.name}</strong><i><em style={{ width: `${Math.round(r.part * 100)}%` }} /></i><small style={{ fontSize: 18 }}>{r.next ? `Next: ${r.next}` : "As good as it gets"}</small></div>; };
+const Score = ({ q, small }: { q: number; small: string }) => { const r = rank(q); return <div className="rg-iq"><small>{small}</small><Up to={q} ms={900} /><strong>{r.name}</strong><i><em style={{ width: `${Math.round((r.next ? r.part : 1) * 100)}%` }} /></i><small style={{ fontSize: 18 }}>{r.next ? `Next: ${r.next}` : "As good as it gets"}</small></div>; };
 
 function Result({ t, save, today, setSave, home, again, snd }: { t: Test; save: Save; today: number; setSave: (f: (s: Save) => Save) => void; home: () => void; again: () => void; snd: NightSound }) {
   const total = sum(t.pts), q = iq(total), run = streak(save, today), [told, setTold] = useState(""), [naming, setNaming] = useState(false), [me, setMe] = useState(save.me), them = t.dare ? iq(sum(t.dare.pts)) : 0;

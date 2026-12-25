@@ -61,11 +61,11 @@ export function mark(m: Moment, a: Answer): Verdict {
     const real = m.find!.map((i) => manAt(m, i, m.go)), pairs = pairUp(a.spots, real), pts = Math.round(pairs.reduce((s, q) => s + near(q.d, 1, 3.2), 0) / real.length), hit = pairs.filter((q) => q.d <= 2.5).length;
     return { pts, why: hit === real.length ? "You saw every one of them" : `${hit} of ${real.length} right`, pairs };
   }
-  const g = onGrid(m, p), does = g.does === 1 ? "stop" : g.does === 2 ? "block" : undefined;
-  if (m.kind === "D") return { pts: g.pts, does, left: g.left, why: does === "stop" ? "You cut out the real pass" : does === "block" ? "You blocked the real shot" : g.pts >= 75 ? "Danger covered" : "You left him free" };
+  const g = onGrid(m, p), does = g.does === 1 ? "stop" : g.does === 2 ? "block" : undefined, beat = g.pts >= 75 && m.pro !== undefined && m.pro <= g.pts - 10;
+  if (m.kind === "D") return { pts: g.pts, does, left: g.left, why: does === "stop" ? "You cut out the real pass" : does === "block" ? "You blocked the real shot" : beat ? "Better than the pro" : g.pts >= 75 ? "Danger covered" : g.pts >= 45 ? "Close, but not close enough" : "You left him free" };
   // the keeper: which side of the goal did he leave, or was he too deep, or too far out
   const best = bestSpot(m), b = ballAt(m, 4), to = { x: 34 - b.x, y: -b.y }, L = Math.hypot(to.x, to.y), side = ((p.x - b.x) * to.y - (p.y - b.y) * to.x) / L, want = ((best.x - b.x) * to.y - (best.y - b.y) * to.x) / L, off = side - want, out = p.y - best.y;
-  const post = (off < 0) === (b.x > 34) ? "near" : "far", why = g.pts >= 88 ? "Perfect angle" : Math.abs(off) > 0.8 ? `The ${post === "near" ? "far" : "near"} post is open` : out > 1.6 ? "Too far off your line" : out < -1.2 ? "Too deep in your goal" : "Nearly the perfect angle";
+  const post = (off < 0) === (b.x > 34) ? "near" : "far", why = g.pts >= 75 ? (beat ? "Better than the pro" : !does && m.outcome === "Goal" ? "Right place. Just too good" : g.pts >= 88 ? "Perfect angle" : "Good angle") : Math.abs(off) > 0.8 ? `The ${post === "near" ? "far" : "near"} post is open` : out > 1.6 ? "Too far off your line" : out < -1.2 ? "Too deep in your goal" : "Nearly the perfect angle";
   return { pts: g.pts, does, why };
 }
 
