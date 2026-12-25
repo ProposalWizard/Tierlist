@@ -2,6 +2,7 @@
  * The hub in a box, for tests: the real profile object with its real clock and rules, on a database in memory, with storage and time
  * that only move when the test says so. It can be stopped in the middle of anything and started again, like Cloudflare does.
  */
+import { AsyncLocalStorage } from "node:async_hooks";
 import { DatabaseSync, type StatementSync } from "node:sqlite";
 import { vi } from "vitest";
 import { HUB, type Actor } from "../../worker/core/kit";
@@ -28,6 +29,8 @@ const WEEK = 7, word = process.env.SWEEP ?? "", full = word === "full", slice = 
 export const SWEEP = { full, name: full ? "everything" : `slice ${slice + 1} of ${WEEK}`, /** Is number n for today? */ has: (n: number) => full || n % WEEK === slice, /** So many made-up runs a day, never the same ones in one week. */ seeds: (each: number) => Array.from({ length: full ? each * WEEK : each }, (_, i) => 1 + (full ? 0 : slice * each) + i) };
 
 const SEC = 1000, MIN = 60_000, turn = setImmediate, SECRET = "only-for-the-tests-0123456789-0123456789";
+/** Which start of which site is running right now. What it was still waiting for never happens once it is off: a hub that is gone can't look for work any more, and must not save the day in a test. */
+const mine = new AsyncLocalStorage<() => boolean>();
 export type Dice = ReturnType<typeof dice>;
 /** The same number always gives the same run. */
 export function dice(seed: number) {
@@ -69,7 +72,7 @@ export function world(start: number, o: { seed?: number; fate?: World["fate"]; s
   seeded.next = d.r; swap(Date, "now", () => time.now); swap(console, "warn", (...a: unknown[]) => { log.push(`${new Date(time.now).toISOString().slice(5, 19)}   ! ${a.join(" ")}`); });
   swap(console, "error", (...a: unknown[]) => { judge.wrong.push(`the hub broke: ${a.join(" ")}`); });
   swap(AbortSignal, "timeout", (ms: number) => { const c = new AbortController(); time.at(time.now + ms, () => c.abort(new DOMException("timed out", "TimeoutError"))); return c.signal; });
-  const timers = new Map<number, object>(); let t = 0; swap(globalThis, "setTimeout", (run: () => void, ms = 0) => { const id = ++t; timers.set(id, time.at(time.now + ms, () => { timers.delete(id); run(); })); return id; }); swap(globalThis, "clearTimeout", (id: number) => { time.not(timers.get(id)); timers.delete(id); });
+  const timers = new Map<number, object>(); let t = 0; swap(globalThis, "setTimeout", (run: () => void, ms = 0) => { const id = ++t, on = mine.getStore(); timers.set(id, time.at(time.now + ms, () => { timers.delete(id); if (!on || on()) run(); })); return id; }); swap(globalThis, "clearTimeout", (id: number) => { time.not(timers.get(id)); timers.delete(id); });
   swap(globalThis, "fetch", (url: string, init: RequestInit) => {
     const site = w.sites.get(new URL(url).pathname.slice(1))!, life = site.life, a = JSON.parse(String(init.body)) as Ask, here = () => site.life === life && !site.down; judge.leaves(a); const f = w.fate(a, site), whose = "box" in a ? judge.boxes.get(a.box)?.thing.account : "thing" in a ? a.thing.account : undefined;
     if (f.says || f.deaf || f.done == null || f.answer == null || f.answer > 10 * SEC) w.trouble.push({ site: site.id, account: whose ?? null, from: time.now, to: time.now + Math.max(MIN, f.answer ?? 0) });
@@ -110,8 +113,8 @@ export class Site {
   };
   /** The clock goes off. Only one can run at a time, and Cloudflare stops it after 15 minutes. */
   ring() {
-    if (this.down) return; if (this.other) void this.other.alarm().catch(() => undefined); if (this.ringing) return; this.alarm = null; const mine = (this.ringing = ++this.rings), life = this.life, still = () => this.life === life && this.ringing === mine;
-    void this.space.alarm().catch(() => { if (still()) this.setAlarm(this.w.time.now + 2 * SEC); }).finally(() => { if (!still()) return; this.ringing = 0; if (this.alarm != null && this.alarm <= this.w.time.now) this.ring(); });
+    if (this.down) return; const life = this.life, on = () => this.life === life && !this.down; if (this.other) void mine.run(on, () => this.other!.alarm()).catch(() => undefined); if (this.ringing) return; this.alarm = null; const n = (this.ringing = ++this.rings), still = () => this.life === life && this.ringing === n;
+    void mine.run(on, () => this.space.alarm()).catch(() => { if (still()) this.setAlarm(this.w.time.now + 2 * SEC); }).finally(() => { if (!still()) return; this.ringing = 0; if (this.alarm != null && this.alarm <= this.w.time.now) this.ring(); });
     this.w.time.at(this.w.time.now + 15 * MIN, () => { if (still()) { this.stop(); this.start(); } });
   }
   private made1() { return new Space({ storage: this.storage, setWebSocketAutoResponse() {}, blockConcurrencyWhile: (fn: () => Promise<void>) => fn(), getWebSockets: () => [] } as never, { SITE: "https://hub.test", HUB_SECRET: SECRET, MEDIA: this.bucket, DIRECTORY: this.book } as never); }
