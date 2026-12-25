@@ -1,6 +1,7 @@
 "use client";
 import { happinessOf } from "@/lib/star/relationships";
 import { useState } from "react";
+import { shownSkill } from "@/lib/star/rating";
 import type { CareerState } from "@/lib/star/types";
 import { actionsLeft } from "@/lib/star/week";
 import { formatMoney, formatWallet } from "@/lib/star/money";
@@ -149,10 +150,10 @@ export default function FreeAgentShell({
             <p className="text-[12px] font-bold leading-relaxed text-white/70">
               Weights and a wall. It will get you fit and it will get you sharp,
               but only so far — nobody is coaching you, and there is a ceiling
-              at {GARDEN_GYM_CAP} on what you can reach on your own.
+              at {shownSkill(GARDEN_GYM_CAP)} on what you can reach on your own.
             </p>
-            <Bar label="Power" value={career.skills.power} cap={GARDEN_GYM_CAP} />
-            <Bar label="Technique" value={career.skills.technique} cap={GARDEN_GYM_CAP} />
+            <Bar label="Power" value={shownSkill(career.skills.power)} cap={shownSkill(GARDEN_GYM_CAP)} />
+            <Bar label="Technique" value={shownSkill(career.skills.technique)} cap={shownSkill(GARDEN_GYM_CAP)} />
             <Do label="Train" disabled={left <= 0} onClick={() => act("gym")} />
           </Panel>
         )}

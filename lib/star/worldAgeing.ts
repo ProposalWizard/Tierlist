@@ -238,10 +238,6 @@ function keyOfSquad(p: SquadPlayer, club: string): string {
 
 // A few surnames nobody famous owns, beside the generator's own lists, so
 // that seven thousand regens over twenty seasons are not all "Jack Smith".
-// The famous ones in LAST_NAMES/FIRST_NAMES are left out: "Andres Modric"
-// sitting in a real squad was reported once already (leagueSquads.ts).
-const FAMOUS = new Set(["Mbappe", "Modric", "Muller", "Salah", "Firmino", "Mane", "Cancelo", "Zaha", "Sterling",
-  "Kovacic", "Perisic", "Werner", "Suarez", "Toney", "Watkins", "Kylian", "Vinicius", "Rodrygo", "Riyad"]);
 const EXTRA_SURNAMES = [
   "Hughes", "Dawson", "Price", "Fletcher", "Holt", "Bennett", "Carver", "Lowe", "Pearce", "Doyle",
   "Kerr", "Nolan", "Okafor", "Mensah", "Adeyemi", "Owusu", "Bakari", "Sall", "Ndiaye", "Kamara",
@@ -249,8 +245,8 @@ const EXTRA_SURNAMES = [
   "Petit", "Lambert", "Girard", "Roux", "Brandt", "Vogel", "Keller", "Novak", "Horvat", "Larsen",
   "Lindqvist", "Jansen", "De Vries", "Bakker", "Rossi", "Bianchi", "Esposito", "Moretti", "Conti", "Ferri",
 ];
-const REGEN_FIRST = FIRST_NAMES.filter(n => !FAMOUS.has(n));
-const REGEN_LAST = [...LAST_NAMES.filter(n => !FAMOUS.has(n)), ...EXTRA_SURNAMES];
+const REGEN_FIRST = FIRST_NAMES;
+const REGEN_LAST = [...LAST_NAMES, ...EXTRA_SURNAMES];
 
 function regenName(rng: () => number): string {
   return `${REGEN_FIRST[Math.floor(rng() * REGEN_FIRST.length)]} ${REGEN_LAST[Math.floor(rng() * REGEN_LAST.length)]}`;

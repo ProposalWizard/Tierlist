@@ -27,7 +27,7 @@ import {
  * feature.
  */
 export default function YouthTeam({
-  career, seasonOver, onPlayWeek, onTrain, onRest, onPromote, onLeague, onSettings,
+  career, seasonOver, onPlayWeek, onTrain, onPromote, onLeague, onSettings,
 }: {
   career: CareerState;
   /** Every one of the club's fixtures is played — there is no week left to
@@ -38,7 +38,8 @@ export default function YouthTeam({
    *  fixture without you and rolls the week over. */
   onPlayWeek: () => void;
   onTrain: (skill: keyof Skills) => void;
-  onRest: () => void;
+  /** Not used: rest is automatic (Harry, 24 Dec 2026). The frozen old UI still passes it. */
+  onRest?: () => void;
   /** Only offered once the meter is full. */
   onPromote: () => void;
   onLeague: () => void;
@@ -195,7 +196,6 @@ export default function YouthTeam({
           <Small label="Train technique" disabled={left <= 0} onClick={() => onTrain("technique")} />
           <Small label="Train vision" disabled={left <= 0} onClick={() => onTrain("vision")} />
           <Small label="Free kicks" disabled={left <= 0} onClick={() => onTrain("freeKick")} />
-          <Small label="Rest" disabled={left <= 0} onClick={onRest} />
         </div>
         <button
           onClick={onPlayWeek}

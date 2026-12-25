@@ -3,6 +3,7 @@ import type { CareerState, Skills } from "@/lib/star/types";
 import {
   TRAINING_LEVELS, highestUnlocked, starsOf, totalStars, skillFromStars,
 } from "@/lib/star/trainingLevels";
+import { shownSkill } from "@/lib/star/rating";
 import { KitStyles, Shine, Glow, SquareBar, useClubTheme, rgba } from "./ui";
 import BackButton from "./ui/BackButton";
 
@@ -35,8 +36,8 @@ export default function TrainingLevelSelect({ career, skill, onPlay, onBack }: {
   const levels = starsOf(career, skill);
   const open = highestUnlocked(levels);
   const stars = totalStars(levels);
-  const value = career.skills[skill];
-  const ceiling = skillFromStars(stars);
+  const value = shownSkill(career.skills[skill]);
+  const ceiling = shownSkill(skillFromStars(stars));
   const { glow } = useClubTheme(career);
   const look = LOOK[skill];
   const a = look.accent;

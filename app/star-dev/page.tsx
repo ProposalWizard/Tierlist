@@ -87,7 +87,6 @@ import { refreshXpConfig } from "@/lib/star/xpStore";
 import { DEFAULT_FORMATION, formationOf, type Role } from "@/lib/star/formations";
 import { aisleFor, type StyleGroup } from "@/lib/star/lifestyleLevels";
 import { spendAction, rest, canAct, projectedEnergy, startNewWeek, trainingLeft, spendTrainingSession } from "@/lib/star/week";
-import { sleepNight } from "@/lib/star/home3d/sleep";
 import { passTime, sleepClock } from "@/lib/star/life/clock";
 import { withInvite } from "@/lib/star/life/dayPlan";
 import { applyThing } from "@/lib/star/life/houseActs";
@@ -4190,7 +4189,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         seasonOver={seasonOver}
         onPlayWeek={handleYouthWeek}
         onTrain={handleTrain}
-        onRest={handleRest}
         onPromote={handleYouthPromotion}
         onLeague={() => { setActiveNav(null); setPhase("league"); }}
         onSettings={() => setPhase("settings")}
@@ -5415,7 +5413,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           // a thing used in the house: its time on the clock, its energy/mood within the day's caps (life/houseActs.ts)
           onUse: (thing, e) => setCareer((c) => (c ? applyThing(c, thing, e).career : c)),
           // the night: the week's Rest (once a gap) and the clock to 07:00 next morning
-          onSleep: () => setCareer((c) => (c ? sleepClock(c, sleepNight(c).career) : c)),
+          onSleep: () => setCareer((c) => (c ? sleepClock(c) : c)),
           // the home gym (gym/homeGym.ts): the gym of this house's level, back to the house after
           onGym: (tier) => { setGymHome(tier); setPhase("gym-3d"); },
           // the bathroom mirror's Shave / Trim beard / Tidy hair (lib/star/barber.ts applyMirror): free, 10 minutes
@@ -5823,7 +5821,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           neither showed. The manager's word waits for the tour (!tour below). */}
       {tour && <PointerTour forced={!!career?.unlocks?.story} key={tour.key} steps={tour.steps} skippable={tour.skippable} onDone={tour.onDone} />}
       {swipeActive && newsQueue.length > 0 && !chainPop && newStar === null && (
-        <BreakingNews key={newsQueue[0].headline} news={newsQueue[0]} onClose={() => setNewsQueue(q => q.slice(1))} />
+        <BreakingNews key={newsQueue[0].headline} news={newsQueue[0]} career={career} onClose={() => setNewsQueue(q => q.slice(1))} />
       )}
       {setPieceChat && !tour && !beat && !starPassOpen && (
         <ManagerChat

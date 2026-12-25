@@ -245,8 +245,8 @@ export const TUNABLES: TunableDef[] = [
   },
   {
     key: "energy.restDayEnergy", category: "Energy", label: "Energy per rest day",
-    description: "Energy back for every day between matches (Sat to Sat = 6 days, Sat to Wed = 3).",
-    default: 8, min: 0, max: 50, step: 0.5,
+    description: "Energy back for every day between matches (Sat to Sat = 6 days, Sat to Wed = 3). The one way rest works: nothing to press, no bed to go to (Harry, 24 Dec 2026). Was 8 plus a once-a-gap 10 in bed.",
+    default: 10, min: 0, max: 50, step: 0.5,
   },
   {
     key: "energy.propertyDayEnergy", category: "Energy", label: "Owning a property — per rest day",

@@ -12,18 +12,39 @@ import type { CareerState, Fixture } from "./types";
 import { divisionOf, leagueNameFor, type CareerDivision, relegationPlaces, isRegionalDivision, divisionBelow } from "./calendar";
 import { sortLeague } from "./season";
 import { shortClub } from "./media/grammar";
-import { faceOrFake } from "./fakeFaces";
-import { skinToneHex } from "./playerIdentity";
 
 /**
- * `club` and `face` are the picture on the full-screen page: the club's crest
- * and the player's face (his own photo, else his stable fake face). Both are
- * optional — a news item with neither still shows.
+ * The picture is you: the page draws your own player (BreakingNews.tsx). It used
+ * to carry a face, and showed another man's (Harry's playtest, 24 Dec 2026).
  */
-export interface BreakingNews { headline: string; line: string; club?: string; face?: string; /** Your skin, for the drawn head. */ skin?: string }
+export interface BreakingNews {
+  /** What happened: picks the big word behind you and the mood of the page. */
+  kind: "signing" | "firstGoal" | "trophy" | "relegated";
+  headline: string;
+  line: string;
+  club?: string;
+  /** The cup you won, held up beside you (trophy only). */
+  trophy?: string;
+}
 
-const faceOf = (career: CareerState) =>
-  faceOrFake(career.player.portrait, `${career.player.firstName} ${career.player.lastName}`);
+/** The word printed big behind your player. */
+export const NEWS_WORD: Record<BreakingNews["kind"], string> = {
+  signing: "Signed", firstGoal: "First goal", trophy: "Winners", relegated: "Down",
+};
+
+/**
+ * The strip along the bottom: this week's real results in your division, your
+ * own first. Not the headline again (the old strip only repeated it).
+ */
+export function newsTicker(career: Pick<CareerState, "results" | "player">): string[] {
+  const all = career.results ?? [];
+  const week = all.reduce((w, r) => Math.max(w, r.week), 0);
+  const mine = (r: { home: string; away: string }) => r.home === career.player.club || r.away === career.player.club;
+  return all.filter(r => r.week === week)
+    .sort((a, b) => Number(mine(b)) - Number(mine(a)))
+    .slice(0, 10)
+    .map(r => `${shortClub(r.home)} ${r.hs}-${r.as} ${shortClub(r.away)}`);
+}
 
 const upper = (s: string) => s.toUpperCase();
 
@@ -41,27 +62,30 @@ export function signingNews(career: CareerState, club: string, next?: { division
   const who = p.age <= 20 ? "Youngster" : "Player";
   const league = leagueNameFor(next?.division ?? divisionOf(career));
   return {
+    kind: "signing",
     headline: upper(`${who} signs for ${shortClub(club)}`),
     line: `${p.firstName} ${p.lastName}, ${p.age}, has joined ${shortClub(club)} and wants to take charge of the ${league}.`,
-    club, face: faceOf(career), skin: skinToneHex(career.player.skinTone),
+    club,
   };
 }
 
 /** The first goal of a career. */
 export function firstGoalNews(career: CareerState): BreakingNews {
   return {
+    kind: "firstGoal",
     headline: upper(`${career.player.lastName} opens his account`),
     line: `A first senior goal for ${shortClub(career.player.club)}.`,
-    club: career.player.club, face: faceOf(career), skin: skinToneHex(career.player.skinTone),
+    club: career.player.club,
   };
 }
 
 /** A cup won. `competition` is the fixture's label ("FA Cup"). */
 export function trophyNews(career: CareerState, competition: string): BreakingNews {
   return {
+    kind: "trophy",
     headline: upper(`${shortClub(career.player.club)} win the ${competition}`),
     line: `${career.player.firstName} ${career.player.lastName} lifts the trophy.`,
-    club: career.player.club, face: faceOf(career), skin: skinToneHex(career.player.skinTone),
+    club: career.player.club, trophy: competition,
   };
 }
 
@@ -91,10 +115,11 @@ export function relegationNews(after: CareerState, fixture: Fixture): BreakingNe
   const where = division === "national_league" ? "the National League North or South"
     : below ? `the ${leagueNameFor(below)}` : "the division below";
   return {
+    kind: "relegated",
     headline: upper(`${shortClub(club)} relegated`),
     line: isRegionalDivision(division)
       ? `${shortClub(club)} drop out of the league system. ${after.player.lastName} needs a new club.`
       : `Down to ${where}. ${after.player.lastName}'s wage and bonuses are cut by a quarter if he stays.`,
-    club, face: faceOf(after), skin: skinToneHex(after.player.skinTone),
+    club,
   };
 }

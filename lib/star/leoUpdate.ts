@@ -66,6 +66,9 @@ function write(s: Saved) {
 /** Is the update on (no argument), or this part of it? Off by default, and always off on the server and in tests. */
 export function leoUpdateOn(f?: LeoFeature): boolean {
   const s = read();
+  // The bug fixes are on for everyone since 25 Dec 2026 (Harry, after the full
+  // playtest); switching that part off in Updates still turns them off here.
+  if (f === "bugFixes") return typeof window !== "undefined" && !s.off.includes(f);
   if (!s.on) return false;
   return f ? !s.off.includes(f) : true;
 }

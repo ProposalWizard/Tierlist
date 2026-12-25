@@ -41,8 +41,7 @@ export const SCOUTED_ODDS: Record<"scored" | "missed", Record<ScoutedDivision, n
 };
 
 /** Your first contract: ★35 a week, no haggling (Mikey, 24-25 Oct 2026). A
- *  Basic KIB can is two weeks' wage, so the club shop's half-price first can
- *  costs exactly what game 1 pays you. */
+ *  Basic KIB can is one week's wage here, and the first one is half price. */
 export const FIRST_CONTRACT_WAGE = 35;
 
 const CLUBS_OF: Record<ScoutedDivision, readonly string[]> = {

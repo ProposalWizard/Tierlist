@@ -1130,8 +1130,22 @@ export function weeksOfWallet(price: number, weeklyWage: number): number {
  *
  * Mikey, 5 Oct 2026: a Basic can is 95% of a week's wage (it was half).
  * Mikey, 6 Oct 2026: a Basic can is 2 weeks' wage.
+ * Harry, 25 Dec 2026: 1 week's wage at the start (£35, was £70: two training
+ * sessions a week cost more than you earned), climbing back to 2 weeks as
+ * you get rich (basicCanWeeks).
  */
 export const KIB_CAN_WAGE_WEEKS = { basic: 2, premium: 1, elite: 2 } as const;
+
+/** Wages at which a Basic can is 1 week's pay, and 2 weeks' pay. */
+export const BASIC_CAN_CHEAP_WAGE = 100;
+export const BASIC_CAN_FULL_WAGE = 5_000;
+
+/** Weeks of wage a Basic can costs: 1 up to £100 a week, 2 from £5,000, an
+ *  even climb between (by times richer, not by pounds). */
+export function basicCanWeeks(weeklyWage: number): number {
+  const t = Math.log(Math.max(1, weeklyWage) / BASIC_CAN_CHEAP_WAGE) / Math.log(BASIC_CAN_FULL_WAGE / BASIC_CAN_CHEAP_WAGE);
+  return 1 + (KIB_CAN_WAGE_WEEKS.basic - 1) * Math.max(0, Math.min(1, t));
+}
 
 /**
  * BOOTS, PRICED OFF THE PLAYER'S OWN WAGE — the same way as the cans.

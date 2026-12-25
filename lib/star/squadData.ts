@@ -6,12 +6,15 @@ import { mulberry32 } from "./season";
 import { fakeFaceFor } from "./fakeFaces";
 import type { SquadPlayer } from "./types";
 
+// No famous players' names here (Harry, 25 Dec 2026: "no real stars"; a playtest
+// had Mbappe on both sides in the sixth level). Swap a name in place, never
+// reorder: the seed picks by position, so everyone else keeps his name.
 export const FIRST_NAMES = [
   "Jack", "Harry", "Ryan", "Tom", "James", "Charlie", "Oliver", "Luke", "George",
   "Mason", "Marcus", "Jordan", "Theo", "Emre", "Kai", "Luca", "Bruno", "Fabio",
   "Carlos", "Diego", "Pablo", "Sergio", "Alexis", "Pierre", "Antoine", "Oumar",
-  "Ibrahim", "Moussa", "Mamadou", "Mohamed", "Riyad", "Roberto", "Andres",
-  "Kylian", "Vinicius", "Rodrygo", "Ivan", "Victor", "Christian", "Wilfried",
+  "Ibrahim", "Moussa", "Mamadou", "Mohamed", "Rayan", "Roberto", "Andres",
+  "Killian", "Vitor", "Rodrigo", "Ivan", "Victor", "Christian", "Wilfried",
   "Ruben", "Diogo", "Bernardo", "Raphael", "Gabriel", "Eddie", "Callum", "Ben",
 ];
 
@@ -19,9 +22,9 @@ export const LAST_NAMES = [
   "Smith", "Jones", "Williams", "Brown", "Taylor", "Anderson", "Wright", "Walker",
   "Clarke", "Mitchell", "Barrett", "Nkrumah", "Traore", "Diallo", "Ba", "Coulibaly",
   "Silva", "Santos", "Costa", "Ferreira", "Rodrigues", "Garcia", "Martinez", "Lopez",
-  "Hernandez", "Moreno", "Suarez", "Gomez", "Mbappe", "Diop", "Konate", "Toure",
-  "Savic", "Kovacic", "Perisic", "Modric", "Muller", "Werner", "Sterling", "Salah",
-  "Firmino", "Mane", "Dias", "Cancelo", "Zaha", "Watkins", "Wilson", "Toney",
+  "Hernandez", "Moreno", "Soler", "Gomez", "Mendy", "Diop", "Konate", "Toure",
+  "Savic", "Kovac", "Petrov", "Marlow", "Hartmann", "Weber", "Stanton", "Saleh",
+  "Farias", "Mbaye", "Dias", "Carvalho", "Osei", "Watson", "Wilson", "Tully",
 ];
 
 // Squad layout: first 12 are the regular starting rotation, rest are depth/bench.
