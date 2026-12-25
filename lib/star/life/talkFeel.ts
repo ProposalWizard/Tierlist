@@ -11,15 +11,16 @@ import type { LifeTone } from "./types";
 /** An answer's tone, or saying nothing. */
 export type ReplyTone = LifeTone | "silent";
 
-/** The 17 faces the 3D people can make (cutscene/types.ts Expression). */
-export const FACES = ["neutral", "smile", "grin", "elated", "proud", "determined", "focused", "tense", "sad", "crying", "angry", "shocked", "disappointed", "smirk", "talking", "shout", "eyes-closed"] as const;
+/** The faces a talk plays: the 17 the 3D people know by name (cutscene/types.ts Expression) and three of a talk's own
+ *  (what each looks like: talkFace.ts). */
+export const FACES = ["neutral", "smile", "grin", "elated", "proud", "determined", "focused", "tense", "sad", "crying", "angry", "shocked", "disappointed", "smirk", "talking", "shout", "eyes-closed", "laughing", "worried", "doubt"] as const;
 export type FaceName = (typeof FACES)[number];
 
 /** Something the body does with a line. */
 export const ACTS = ["none", "nod", "shake", "shrug", "arms-folded", "hands-on-hips", "head-down", "hands-on-head", "lean-in", "lean-back", "look-away", "point", "open-hands", "palm-out", "rub-neck", "chin", "laugh", "sigh", "clap", "wave", "count", "hand-on-heart"] as const;
 export type ActName = (typeof ACTS)[number];
 
-/** What a story may write on a node or a reply: one of the 17 faces, or a face with its strength and a body act. */
+/** What a story may write on a node or a reply: one of the faces, or a face with its strength and a body act. */
 export type FeelNote = FaceName | { face?: FaceName; amount?: number; act?: ActName };
 
 export interface TalkFeel { face: FaceName; /** 0..1 */ amount: number; act: ActName; how: "say" | "shout" | "quiet" }
@@ -38,7 +39,7 @@ const DOES: Rule[] = [
   [/\b(?:head in (?:his|her|their|your) hands|hands? (?:on|to|over) (?:his|her|their|your) (?:head|face|eyes))\b/i, { act: "hands-on-head", face: "disappointed", amount: 0.7 }],
   [/\brubs? (?:his|her|their|your|the back of (?:his|her|their|your)) (?:neck|eyes|face|head|knee)\b|\bscratches\b/i, { act: "rub-neck", face: "tense", amount: 0.35 }],
   [/\b(?:rubs?|strokes?) (?:his|her|their|your) (?:chin|jaw|beard)\b|\bthinks (?:about|for)\b/i, { act: "chin", face: "focused", amount: 0.45 }],
-  [/\b(?:laughs?|laughing|cracks up|giggles)\b/i, { act: "laugh", face: "grin", amount: 0.8 }],
+  [/\b(?:laughs?|laughing|cracks up|giggles)\b/i, { act: "laugh", face: "laughing", amount: 0.8 }],
   [/\bgrins?\b|\bgrinning\b|\bbeams?\b/i, { act: "none", face: "grin", amount: 0.7 }],
   [/\bsmirks?\b|\bwinks?\b/i, { act: "none", face: "smirk", amount: 0.7 }],
   [/\bsmiles?\b|\bsmiling\b/i, { act: "none", face: "smile", amount: 0.65 }],
@@ -66,8 +67,8 @@ const WORDS: Rule[] = [
   [/\b(?:sorry|my fault|i was wrong|i let (?:you|them|him|her)|forgive|ashamed|i shouldn['’]t have)\b/i, { face: "sad", amount: 0.5, act: "rub-neck" }],
   [/\b(?:proud of|well done|brilliant|magnificent|beautiful|best (?:day|night|goal|thing)|amazing|what a (?:goal|night|player))\b/i, { face: "proud", amount: 0.65, act: "nod" }],
   [/\b(?:thank(?:s| you)|cheers|lovely|glad|happy for|good lad|good man|good girl)\b/i, { face: "smile", amount: 0.55, act: "nod" }],
-  [/\b(?:ha|haha|funny|joking|kidding|laugh)\b/i, { face: "grin", amount: 0.65, act: "laugh" }],
-  [/\b(?:scared|afraid|frightened|worried|nervous|can['’]t sleep|shaking)\b/i, { face: "tense", amount: 0.6, act: "rub-neck" }],
+  [/\b(?:ha|haha|funny|joking|kidding|laugh)\b/i, { face: "laughing", amount: 0.55, act: "laugh" }],
+  [/\b(?:scared|afraid|frightened|worried|nervous|can['’]t sleep|shaking)\b/i, { face: "worried", amount: 0.65, act: "rub-neck" }],
   [/\b(?:never again|last (?:chance|time|warning)|or else|don['’]t you (?:ever|dare)|i mean it|i['’]m serious|understand\?)\b/i, { face: "determined", amount: 0.65, act: "point" }],
   [/\b(?:stop|wait|hold on|hang on|slow down|careful|easy)\b/i, { face: "tense", amount: 0.45, act: "palm-out" }],
   [/^(?:listen|look|right|now then|here['’]s the thing|trust me|believe me)\b/i, { face: "determined", amount: 0.45, act: "lean-in" }],
@@ -77,7 +78,8 @@ const WORDS: Rule[] = [
   [/\b(?:please|need you|help me|need (?:a|your)|do me a)\b/i, { face: "sad", amount: 0.4, act: "open-hands" }],
   [/^(?:yes|yeah|aye|right|good|fine|deal|done|okay|ok|sure|exactly|true)\b/i, { face: "smile", amount: 0.35, act: "nod" }],
   [/^(?:no|nah|never|not a)\b/i, { face: "tense", amount: 0.4, act: "shake" }],
-  [/^(?:what|eh|you what|really|seriously)\?/i, { face: "shocked", amount: 0.5, act: "lean-back" }],
+  [/^(?:what|eh|you what)\?/i, { face: "shocked", amount: 0.5, act: "lean-back" }],
+  [/^(?:really|seriously|is that right|is it now|do you now|are you sure|you sure)\b.*\?|\b(?:who told you|says who|don['’]t believe|pull the other)\b/i, { face: "doubt", amount: 0.6, act: "chin" }],
   [/^(?:one|two|three|four|five|first|once|twice)\b/i, { face: "focused", amount: 0.35, act: "count" }],
   [/^(?:…|\.\.\.|(?:well|um|er)\b)/i, { face: "tense", amount: 0.3, act: "rub-neck" }],
 ];
@@ -89,7 +91,7 @@ const SHAPES: Rule[] = [
   [/^(?:hm+|mm+|wha|oh|ah|huh)\b/i, { face: "neutral", amount: 0.4, act: "chin" }],
   [/\b(?:don['’]t tell|between us|nobody (?:knows|else)|secret|keep (?:it|this) quiet|didn['’]t want (?:him|her|them|you|this lot))\b/i, { face: "tense", amount: 0.5, act: "lean-in" }],
   [/\b(?:swear|promised?|honest(?:ly)?|trust|word|believe)\b/i, { face: "determined", amount: 0.5, act: "hand-on-heart" }],
-  [/\b(?:hospital|ward|ill|hurts?|sore|pain|injur\w*|limp\w*|scan|surgery|operation|worry(?:ing)?|police|lawyer|court|debts?|owes?)\b/i, { face: "tense", amount: 0.5, act: "rub-neck" }],
+  [/\b(?:hospital|ward|ill|hurts?|sore|pain|injur\w*|limp\w*|scan|surgery|operation|worry(?:ing)?|police|lawyer|court|debts?|owes?)\b/i, { face: "worried", amount: 0.55, act: "rub-neck" }],
   [/\b(?:hated?|worst|bad|wrong|problem|trouble|tired|alone|empty|odd|strange|matters?|missed|left (?:you|me|us)|without|going without|nobody|nothing)\b/i, { face: "disappointed", amount: 0.45, act: "shake" }],
   [/\b(?:daft|silly|mad|ridiculous|suit yourself|mind you|mind\.|not a good|bet|pint|kettle|biscuits?|grandad|nickname|barber|hair|hat|fines?|rules?)\b/i, { face: "smirk", amount: 0.5, act: "shrug" }],
   [/\b(?:married|wedding|baby|birthday|best man|favourite|honoured|loved?|liked?|nice|good|great|happy|win(?:ner|s)?|won|goals?|scored?|dream|finally|alright|welcome|home)\b/i, { face: "smile", amount: 0.5, act: "open-hands" }],
@@ -104,15 +106,15 @@ const SHAPES: Rule[] = [
 const TONES: Record<ReplyTone, { you: Guess; them: Guess }> = {
   humble: { you: { face: "smile", amount: 0.35, act: "nod" }, them: { face: "smile", amount: 0.4, act: "nod" } },
   calm: { you: { face: "neutral", amount: 0.3, act: "open-hands" }, them: { face: "focused", amount: 0.35, act: "nod" } },
-  confident: { you: { face: "smirk", amount: 0.55, act: "open-hands" }, them: { face: "smirk", amount: 0.45, act: "nod" } },
-  fiery: { you: { face: "angry", amount: 0.65, act: "point" }, them: { face: "shocked", amount: 0.5, act: "lean-back" } },
-  honest: { you: { face: "focused", amount: 0.45, act: "open-hands" }, them: { face: "focused", amount: 0.45, act: "nod" } },
-  lie: { you: { face: "smirk", amount: 0.3, act: "rub-neck" }, them: { face: "tense", amount: 0.45, act: "chin" } },
-  kind: { you: { face: "smile", amount: 0.6, act: "nod" }, them: { face: "smile", amount: 0.6, act: "nod" } },
-  cold: { you: { face: "tense", amount: 0.45, act: "arms-folded" }, them: { face: "disappointed", amount: 0.55, act: "look-away" } },
-  brave: { you: { face: "determined", amount: 0.6, act: "lean-in" }, them: { face: "proud", amount: 0.45, act: "nod" } },
-  reckless: { you: { face: "grin", amount: 0.55, act: "shrug" }, them: { face: "shocked", amount: 0.5, act: "shake" } },
-  silent: { you: { face: "neutral", amount: 0.3, act: "look-away" }, them: { face: "tense", amount: 0.4, act: "lean-in" } },
+  confident: { you: { face: "smirk", amount: 0.6, act: "open-hands" }, them: { face: "smirk", amount: 0.6, act: "nod" } },
+  fiery: { you: { face: "angry", amount: 0.7, act: "point" }, them: { face: "shocked", amount: 0.7, act: "lean-back" } },
+  honest: { you: { face: "focused", amount: 0.5, act: "open-hands" }, them: { face: "focused", amount: 0.6, act: "nod" } },
+  lie: { you: { face: "smirk", amount: 0.35, act: "rub-neck" }, them: { face: "doubt", amount: 0.7, act: "chin" } },
+  kind: { you: { face: "smile", amount: 0.65, act: "nod" }, them: { face: "smile", amount: 0.75, act: "nod" } },
+  cold: { you: { face: "tense", amount: 0.55, act: "arms-folded" }, them: { face: "disappointed", amount: 0.7, act: "look-away" } },
+  brave: { you: { face: "determined", amount: 0.65, act: "lean-in" }, them: { face: "proud", amount: 0.65, act: "nod" } },
+  reckless: { you: { face: "grin", amount: 0.6, act: "shrug" }, them: { face: "shocked", amount: 0.7, act: "shake" } },
+  silent: { you: { face: "neutral", amount: 0.3, act: "look-away" }, them: { face: "doubt", amount: 0.45, act: "lean-in" } },
 };
 
 /** A quiet body for a plain line, taken in turn so the same one never plays twice running. */
@@ -195,14 +197,24 @@ export interface ReactInput {
   seed?: number;
 }
 
+/** What your answer tells him, when the words are plain enough: a joke, good news, bad news. */
+const NEWS: [RegExp, Guess[]][] = [
+  [/\b(?:ha|haha|joking|kidding|joke|funny|laugh|pull(?:ing)? (?:your|his|my) leg)\b/i, [{ face: "laughing", amount: 0.8, act: "laugh" }]],
+  [/\b(?:died|dying|dead|cancer|funeral|passed away|out for (?:the season|months|a year|good)|snapped|ruptured|torn|broke[n]? (?:my|his|her|the) (?:leg|ankle|foot)|never play again|sacked|relegated|we lost|i(?:['’]m| am) (?:leaving|finished|done))\b/i, [{ face: "sad", amount: 0.85, act: "head-down" }, { face: "disappointed", amount: 0.85, act: "hands-on-head" }]],
+  [/\b(?:i(?:['’]ll| will) sign|i signed|i(?:['’]ve| have) signed|signing it|i(?:['’]m| am) staying|we won|we did it|we(?:['’]re| are) (?:up|through|champions)|all clear|passed (?:it|fit)|i(?:['’]m| am) fit|she said yes|having a baby|i(?:['’]ll| will) be there|got the (?:job|part|call))\b/i, [{ face: "elated", amount: 0.85, act: "clap" }, { face: "elated", amount: 0.8, act: "laugh" }]],
+];
+
 /** How the man across from you takes your answer. */
 export function reactionTo(i: ReactInput): TalkFeel {
   const said = noted(i.feel);
   const base = (i.tone ? TONES[i.tone]?.them : null) ?? { face: "focused" as const, amount: 0.35, act: "nod" as const };
   const m = i.mood ?? 0, s = Math.abs(i.seed ?? 0);
   let g: Guess = base;
-  if (m > 0) g = i.tone === "brave" || i.tone === "confident" ? { face: "proud", amount: 0.6, act: "nod" } : { face: m >= 2 ? "grin" : "smile", amount: m >= 2 ? 0.75 : 0.6, act: s % 3 === 2 ? "laugh" : "nod" };
-  else if (m < 0) g = i.tone === "fiery" || i.tone === "reckless" ? { face: "angry", amount: 0.6, act: s % 2 ? "hands-on-hips" : "shake" } : i.tone === "lie" ? { face: "tense", amount: 0.6, act: "arms-folded" } : { face: "disappointed", amount: 0.65, act: (["shake", "look-away", "arms-folded", "sigh"] as const)[s % 4] };
+  if (m > 0) g = i.tone === "brave" || i.tone === "confident" ? { face: "proud", amount: 0.75, act: "nod" } : m >= 2 ? [{ face: "grin", amount: 0.8, act: "nod" }, { face: "elated", amount: 0.75, act: "open-hands" }, { face: "laughing", amount: 0.75, act: "laugh" }][s % 3] as Guess : { face: "smile", amount: 0.75, act: s % 3 === 2 ? "open-hands" : "nod" };
+  else if (m < 0) g = i.tone === "fiery" || i.tone === "reckless" ? { face: "angry", amount: 0.8, act: s % 2 ? "hands-on-hips" : "point" } : i.tone === "lie" ? { face: "doubt", amount: 0.85, act: "arms-folded" } : { face: s % 4 === 1 ? "sad" : "disappointed", amount: 0.8, act: (["shake", "look-away", "arms-folded", "sigh"] as const)[s % 4] };
+  // plain news is taken as what it is, unless the story says he takes it the other way (or you are lying)
+  const news = i.tone === "lie" ? null : NEWS.find(([re]) => re.test(i.text));
+  if (news) { const n = news[1][s % news[1].length], good = ["elated", "laughing"].includes(n.face!); if (m === 0 || good === m > 0) g = n; }
   const all = [said, g].filter((x): x is Guess => !!x);
   const face = all.find((x) => x.face)?.face ?? "focused";
   return { face, amount: clamp(all.find((x) => x.face === face)?.amount ?? 0.4), act: all.find((x) => x.act !== undefined)?.act ?? "none", how: "say" };

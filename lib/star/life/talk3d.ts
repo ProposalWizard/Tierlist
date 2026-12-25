@@ -157,12 +157,16 @@ export function talk3dFor(c: CareerState, personId: string, place: string, mode:
     if (!set) return null;
     return soloScript(c, set, mode, personId, castRoleFor(lifeRole), personInfo(c, personId)?.short ?? "", mode === "solo" ? herCast(c, personId) : null, mode === "solo" ? herHeight(c, personId) : 1);
   }
+  const set = setFor(place) ?? (herCast(c, personId) ? herSetFor(place) : null);
+  return set && talk3dIn(c, personId, set);
+}
+
+/** You and a person, in one of the director's places. */
+export function talk3dIn(c: CareerState, personId: string, { location, mood }: { location: LocationId; mood: MoodId }): Talk3D {
+  const lifeRole = roleOf(personId);
   const info = personInfo(c, personId);
   const role = castRoleFor(lifeRole);
   const her = herCast(c, personId);
-  const set = setFor(place) ?? (her ? herSetFor(place) : null);
-  if (!set) return null;
-  const { location, mood } = set;
   const spot = SPOTS[location], at = stand(spot);
   const O = personId;
   // He walks up to you (Harry: "he should just be on the training ground and walk up to you"); in his own office he is
@@ -187,7 +191,7 @@ export function talk3dFor(c: CareerState, personId: string, place: string, mode:
   };
   const people: RigPerson[] = [
     { id: "you", at: at.you, yaw: at.youYaw, room: spot.room ?? 0.6 },
-    { id: O, at: at.him, yaw: at.himYaw, room: spot.room ?? 0.6, ...(boss ? { rest: "idle-boss", talk: ["talk-boss", "idle-talk"] } : {}) },
+    { id: O, at: at.him, yaw: at.himYaw, room: spot.room ?? 0.6, ...(boss ? { rest: "idle-boss", talk: ["talk-boss", "idle-talk"], jacket: true } : {}) },
   ];
   return { script, career: careerContext(c), people, live: { side: spot.side, seed: 7 }, opening: from ? Math.max(1.1, intro - 0.6) : 1.1, intro, who: { id: O, role, name: info?.short ?? "" } };
 }
