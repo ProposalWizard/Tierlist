@@ -35,6 +35,7 @@ import { useBadgeOverrides } from "@/lib/star/badgeOverrides";
 import TrophyImage from "./TrophyImage";
 import { signing3dBlocker } from "./SigningScene3D";
 import { useYouLook } from "./Farewell";
+import { nightSuitOf } from "@/lib/star/wearables";
 import { Burst, KitStyles } from "./ui";
 import LoadingCurtain from "./loading/LoadingCurtain";
 import FacePic from "./FacePic";
@@ -265,7 +266,7 @@ function Stage3D({ career, plan, kit, clock, handleRef, onReady, onFail }: {
           if (!club) continue;
           crests[f.rank] = (logos && lookupClubLogo(logos, club)) || drawnBadgeUrl(club, badgeOverrides[club]);
         }
-        const h = await createNightScene(el, { plan, you, kits, crests, seed: (career.player.startYear ?? 0) * 31 + career.season, clock });
+        const h = await createNightScene(el, { plan, you: { ...you, suit: nightSuitOf(career) ?? undefined }, kits, crests, seed: (career.player.startYear ?? 0) * 31 + career.season, clock });
         if (disposed) { h.dispose(); return; }
         handle = h;
         handleRef.current = h;

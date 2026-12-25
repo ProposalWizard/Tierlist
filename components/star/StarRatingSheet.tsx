@@ -26,8 +26,7 @@ import { createPortal } from "react-dom";
 import type { CareerState } from "@/lib/star/types";
 import { starStatus, STAR_GATES, ledgerOf, starTitle, MAX_LEVEL } from "@/lib/star/starPoints";
 import { STAR_PASS_THEMES, rewardLevelsOf, rewardTier, themeFor } from "@/lib/star/starPassRewards";
-import { findCard, SLOT_LABEL, type CatalogueItem } from "@/lib/star/rewardCatalogue";
-import { ACCESSORIES } from "@/lib/star/store/catalogue";
+import { findCard, type CatalogueItem } from "@/lib/star/rewardCatalogue";
 import { usePassLayout } from "@/lib/star/starPassStore";
 import { claimableLevels, claimLevel, equipCard, isClaimed } from "@/lib/star/starPassClaim";
 import { DEFAULT_FAKE_FACE } from "@/lib/star/fakeFaces";
@@ -35,9 +34,8 @@ import { PHOTO_FACES } from "@/lib/star/faceStyle";
 import { skinToneHex } from "@/lib/star/playerIdentity";
 import { kitsOf } from "@/lib/star/kits";
 import DrawnHeadChip from "./DrawnHeadChip";
-import Podium3D from "./Podium3D";
-import RewardArt from "./RewardArt";
 import RewardReveal from "./RewardReveal";
+import RewardPreview from "./RewardPreview";
 import { SignatureContext } from "./store/AccessoryFigure";
 import { signatureOf } from "@/lib/star/signatureBoots";
 import LockerSheet from "./LockerSheet";
@@ -289,16 +287,16 @@ export default function StarRatingSheet({ career, onClose, onCareer, bar }: {
       )}
       {preview != null && cardAt(preview) && (
         <SignatureContext.Provider value={signatureOf(career)}>
-          <RewardPreview card={cardAt(preview)!} level={preview} reached={preview <= st.stars}
+          <RewardPreview card={cardAt(preview)!} level={preview} career={career} reached={preview <= st.stars}
             claimed={isClaimed(career, preview)} claimable={claimable.has(preview) && !!onCareer}
-            onClaim={() => { setPreview(null); setReveal(preview); }} onClose={() => setPreview(null)} />
+            onClaim={() => { setPreview(null); setReveal(preview); }} onCareer={onCareer} onClose={() => setPreview(null)} />
         </SignatureContext.Provider>
       )}
-      {locker && <LockerSheet career={career} catalogue={catalogue} onCareer={onCareer} onClose={() => setLocker(false)} />}
+      {locker && <LockerSheet career={career} catalogue={catalogue} levels={layout.levels} onCareer={onCareer} onClose={() => setLocker(false)} />}
       {reveal != null && cardAt(reveal) && (
         // Signature Boots show your own name and number on the reveal too.
         <SignatureContext.Provider value={signatureOf(career)}>
-          <RewardReveal card={cardAt(reveal)!} level={reveal}
+          <RewardReveal card={cardAt(reveal)!} level={reveal} career={career}
             onLater={() => { onCareer?.(claimLevel(career, reveal, cardAt(reveal), st.stars)); setReveal(null); }}
             onUse={() => { onCareer?.(equipCard(claimLevel(career, reveal, cardAt(reveal), st.stars), cardAt(reveal)!)); setReveal(null); }} />
         </SignatureContext.Provider>
@@ -372,71 +370,5 @@ function RewardStop({ level, y, card, reached, next, claimable, claimed, onClaim
         </div>
       </div>
     </>
-  );
-}
-
-/** What owning a card does, in a line (the tap-to-preview). */
-function whatItDoes(card: CatalogueItem): string {
-  const g = card.grant;
-  if (g.kind === "penaltyRunup") return "A penalty run-up. Pick it in the Locker and you use it on every penalty you take.";
-  if (g.kind === "freeKickRunup") return "A free-kick run-up. Pick it in the Locker and you use it on every free kick you take.";
-  if (g.kind === "collectible") return `Yours to keep in the Locker, as your ${SLOT_LABEL[g.slot].toLowerCase()}.`;
-  const slot = ACCESSORIES.find((a) => a.id === g.id)?.slot;
-  if (slot === "celebration") return "A goal celebration. Pick it in the Locker and you do it when you score.";
-  if (slot === "boots") return "Boots. Pick them in the Locker and your player wears them in every match.";
-  return "Kit. Pick it in the Locker and your player wears it in every match.";
-}
-
-/**
- * TAP A REWARD TO SEE IT (Mikey, 28 Oct 2026: "tap it and see a zoomed-in
- * version that you can spin, and it tells you what it does"). The reward's 3D
- * model on its podium, big, that you drag round; then what it does and how to
- * get it. One 3D canvas at a time, and only while this is open.
- */
-function RewardPreview({ card, level, reached, claimed, claimable, onClaim, onClose }: {
-  card: CatalogueItem; level: number; reached: boolean; claimed: boolean; claimable: boolean;
-  onClaim: () => void; onClose: () => void;
-}) {
-  const vw = typeof window === "undefined" ? 390 : window.innerWidth;
-  const w = Math.min(360, vw - 32);
-  const h = Math.round(w * 1.08);
-  const a = card.art;
-  const live = a.live ?? a.spin;
-  const k = a.live ? Math.min(w / a.live.w, h / a.live.h) : 1;
-  const cfg = live ? (a.live ? { ...a.live, w: Math.round(a.live.w * k), h: Math.round(a.live.h * k) } : { ...live, w, h }) : null;
-  const theme = themeFor(level);
-  return (
-    <div data-reward-preview={level} className="fixed inset-0 z-[80] flex flex-col items-center overflow-y-auto bg-[#05080f]/95 px-4 pb-8 pt-4 text-white" onClick={onClose}>
-      <div className="w-full max-w-md" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-start gap-3">
-          <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-black uppercase tracking-[0.2em]" style={{ color: theme.accent }}>Level {level}{rewardTier(level) === "great" ? " · Big reward" : ""}</div>
-            <div className="mt-1 font-display text-[24px] font-black uppercase leading-none tracking-[0.06em]">{card.name}</div>
-          </div>
-          <button onClick={onClose} aria-label="Close" data-preview-close className="kib-press grid h-[40px] w-[40px] shrink-0 place-items-center text-[18px] font-black" style={{ borderRadius: 4, background: "rgba(255,255,255,.1)" }}>✕</button>
-        </div>
-        <div className="relative mt-3 grid place-items-center">
-          <div aria-hidden className="pointer-events-none absolute inset-x-[8%] bottom-[6%] top-[30%]" style={{ background: `radial-gradient(closest-side, ${theme.accent}55, transparent)`, filter: "blur(16px)" }} />
-          {cfg ? <Podium3D cfg={cfg} /> : <RewardArt card={card} w={w} h={h} live={false} />}
-        </div>
-        {cfg && <div className="mt-1 text-center text-[11px] font-black uppercase tracking-[0.18em] text-white/70">Drag to spin it</div>}
-        <div className="mt-4 space-y-2 text-[14px] font-bold leading-snug">
-          <p>{whatItDoes(card)}</p>
-          {card.note && <p className="text-white/85">{card.note}</p>}
-          {card.comingSoon && <p className="text-amber-300">Coming soon: it can&apos;t be claimed yet.</p>}
-        </div>
-        <div className="mt-5">
-          {claimed ? (
-            <div className="text-center text-[14px] font-black uppercase tracking-[0.16em] text-green-400">✓ Claimed</div>
-          ) : claimable ? (
-            <button onClick={onClaim} data-preview-claim className="kib-press h-[46px] w-full text-[15px] font-black uppercase tracking-[0.18em] text-gray-950" style={{
-              borderRadius: 3, background: "linear-gradient(180deg, #fde047, #f59e0b)", boxShadow: "0 0 18px rgba(251,191,36,.6)",
-            }}>Claim</button>
-          ) : (
-            <div className="text-center text-[13px] font-black uppercase tracking-[0.14em] text-white/85">{reached ? "Unlocked" : `🔒 Reach Star level ${level} to unlock`}</div>
-          )}
-        </div>
-      </div>
-    </div>
   );
 }

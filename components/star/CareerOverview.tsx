@@ -27,7 +27,7 @@ import { leagueNameFor } from "@/lib/star/calendar";
 import { CLUB_SHORT_NAMES } from "@/lib/star/clubs";
 import { kitsOf } from "@/lib/star/kits";
 import { formatMoney, MONEY_SIGN } from "@/lib/star/money";
-import { isOneOfEach } from "@/lib/star/shopData";
+import { isOneOfEach, isPassGift } from "@/lib/star/shopData";
 import ClubBadge from "./ClubBadge";
 import CareerFrontPage from "./CareerFrontPage";
 import TrophyImage from "./TrophyImage";
@@ -770,7 +770,7 @@ function LifePage({ o }: { o: CareerOverviewData }) {
               <ThingPicture item={{ id: it.id, baseId: it.base, level: it.level }} className="h-[58px] w-full" />
               <span className="mt-0.5 w-full truncate text-center text-[10px] font-black text-white">{it.name}</span>
               {/* a thing from the old five-level shop: which level it is (the shop sells one of each now) */}
-              {!isOneOfEach(it) && <span className="text-[9.5px] font-black tracking-widest text-amber-300">{"★".repeat(it.level)}<span className="text-white/20">{"★".repeat(Math.max(0, 5 - it.level))}</span></span>}
+              {!isOneOfEach(it) && !isPassGift(it) && <span className="text-[9.5px] font-black tracking-widest text-amber-300">{"★".repeat(it.level)}<span className="text-white/20">{"★".repeat(Math.max(0, 5 - it.level))}</span></span>}
             </div>
           ))}
         </div>

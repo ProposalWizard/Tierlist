@@ -7,7 +7,8 @@
  *
  * Only what the game really does with it goes here (18 Oct 2026: never a label that promises something the game does
  * not do). Where each one shows: worn things in lib/star/wearables.ts, rooms in lib/star/home3d/rooms.ts, cars in the
- * garden and on the drive, rest in lib/star/energy.ts (homeRest), sponsors in lib/star/sponsorDeals.ts.
+ * garden and on the drive, rest in lib/star/energy.ts (homeRest), sponsors in lib/star/sponsorDeals.ts. A thing won
+ * on the Star Pass says the same line as the one the shop sells.
  */
 import type { OwnedItem } from "./types";
 import { homeRest, homeRestOf } from "./energy";
@@ -52,7 +53,15 @@ const WHAT_IT_DOES: Record<string, string> = {
   estate: "You live here: everything, and a cinema.",
   island: "You live here: everything, and nobody else.",
   stable: "It stands in your garden.",
-  jet: "It waits on the lawn of an estate or an island.",
+  jet: "It waits on your lawn, once you have a house.",
+  // Won on the Star Pass, never sold (lib/star/passThings.ts)
+  "steel-watch": "You wear it off the pitch.",
+  aviators: "You wear them off the pitch.",
+  "iced-chain": "You wear it off the pitch.",
+  "night-suit": "You wear it on Golden Ball night. It is in your wardrobe at home.",
+  "trophy-wall": "Your trophies at home stand behind glass and gold.",
+  "hof-plaque": "It hangs above your trophies at home.",
+  "golden-set": "It stands with your trophies at home.",
 };
 
 /** The home you live in: the best one you own (rooms and rest both go by it). */

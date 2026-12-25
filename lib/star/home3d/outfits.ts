@@ -15,11 +15,12 @@
  */
 import type { CareerState } from "../types";
 import type { Outfit, HumanSpec } from "../human3d/human";
-import { baseIdOf } from "../shopDefaults";
+import { baseIdOf, isPassGift } from "../shopDefaults";
 import { BOOT_COLOURS } from "../shop3d/catalogue";
-import { bootLookOf, PLAIN_BOOTS, wornExtras, designerSuitLevel, designerSuitColours, BODY_SLOTS, type BootLook, type AccessoryLook, type ExtrasChoice } from "../wearables";
+import { bootLookOf, PLAIN_BOOTS, wornExtras, designerSuitLevel, designerSuitColours, BODY_SLOTS, DEFAULT_OUTFIT, NIGHT_SUIT, nightSuitOf, type BootLook, type AccessoryLook, type ExtrasChoice } from "../wearables";
+import { paintOf } from "../passThings";
 
-export type CasualId = "hoodie" | "tee" | "shirt" | "tracksuit" | "coat" | "designer";
+export type CasualId = "hoodie" | "tee" | "shirt" | "tracksuit" | "coat" | "designer" | "night";
 export type KitId = "home" | "away";
 export type OutfitChoice = NonNullable<CareerState["outfit"]>;
 
@@ -82,13 +83,21 @@ export function designerSet(level: number): CasualSet {
     swatch: () => [c.coat, c.trousers],
   };
 }
-/** The Clothes rail: the five sets, and the Designer Suit when you own one. */
+/** The Golden Ball Night Suit (the Star Pass, level 86; lib/star/passThings.ts): a black dinner suit. Also what you
+ *  wear on the night itself (components/star/BallonDorNight.tsx). */
+export const NIGHT_SET: CasualSet = {
+  id: "night", label: "Golden Ball Night Suit", line: "Black dinner suit, white shirt, black tie", outfit: "coat",
+  colours: () => ({ main: NIGHT_SUIT.coat, second: NIGHT_SUIT.shirt, accent: NIGHT_SUIT.tie, trousers: NIGHT_SUIT.trousers, shoes: NIGHT_SUIT.shoes, scarf: NIGHT_SUIT.tie }),
+  swatch: () => [NIGHT_SUIT.coat, NIGHT_SUIT.trousers],
+};
+
+/** The Clothes rail: the five sets, and each suit you own. */
 export function casualSetsFor(career: Pick<CareerState, "ownedItems">): CasualSet[] {
   const lv = designerSuitLevel(career);
-  return lv > 0 ? [...CASUAL_SETS, designerSet(lv)] : CASUAL_SETS;
+  return [...CASUAL_SETS, ...(lv > 0 ? [designerSet(lv)] : []), ...(nightSuitOf(career) ? [NIGHT_SET] : [])];
 }
 
-export const DEFAULT_OUTFIT: OutfitChoice = { wear: "casual", casual: "hoodie", kit: "home", boots: "own" };
+export { DEFAULT_OUTFIT };
 
 export function casualSet(id: string | undefined): CasualSet {
   return CASUAL_SETS.find((s) => s.id === id) ?? CASUAL_SETS[0];
@@ -102,7 +111,7 @@ export function outfitOf(career: Pick<CareerState, "outfit">): OutfitChoice {
   for (const k of BODY_SLOTS) { const v = o.extras?.[k]; if (typeof v === "string" && v.length > 0 && v.length <= 40) extras[k] = v; }
   return {
     wear: o.wear === "casual" ? "casual" : "kit",
-    casual: o.casual === "designer" ? "designer" : casualSet(o.casual).id,
+    casual: o.casual === "designer" || o.casual === "night" ? o.casual : casualSet(o.casual).id,
     kit: o.kit === "away" ? "away" : "home",
     boots: o.boots === "plain" ? "plain" : "own",
     ...(Object.keys(extras).length ? { extras } : {}),
@@ -144,8 +153,8 @@ export function wornAt(career: Pick<CareerState, "outfit" | "currentBoot"> & Par
   if (place === "training") return kit;
   const extras = wornExtras({ ownedItems: career.ownedItems ?? [] }, o.extras, unsold);
   if (o.wear !== "casual") return { ...kit, extras };
-  const lv = designerSuitLevel({ ownedItems: career.ownedItems ?? [] });
-  const set = o.casual === "designer" ? (lv > 0 ? designerSet(lv) : casualSet("hoodie")) : casualSet(o.casual);
+  // (a suit you no longer own falls back to the hoodie)
+  const set = casualSetsFor({ ownedItems: career.ownedItems ?? [] }).find((s) => s.id === o.casual) ?? casualSet("hoodie");
   return { kind: "casual", set, extras };
 }
 
@@ -179,15 +188,21 @@ export const CAR_LOD: Record<string, string> = {
 /** Each car's real length, metres (as the shop stands them: shop3d/scene.ts CAR_H_LENGTH). */
 export const CAR_LENGTH: Record<string, number> = { "car-1": 4.3, "car-2": 4.1, suv: 4.95, "car-3": 4.35, classic: 4.5, "car-4": 4.6 };
 
-/** The cars you own that the drive can show (most valuable first), at most `max`. */
-export function carsOnDrive(career: Pick<CareerState, "ownedItems">, max: number): { id: string; model: string; length: number; level: number }[] {
-  const best = new Map<string, number>();
-  for (const it of career.ownedItems ?? []) {
-    const id = baseIdOf(it);
-    if (!CAR_LOD[id]) continue;
-    best.set(id, Math.max(best.get(id) ?? 0, it.level ?? 1));
+/** The shop's car families, the grandest first. */
+export const CAR_ORDER = ["car-4", "car-3", "classic", "suv", "car-1", "car-2"];
+/** Your cars, the grandest first: one of each family you bought, and each one you won (its own colour: `paint`). */
+export function carsOf(career: Pick<CareerState, "ownedItems">): { id: string; level: number; paint?: string }[] {
+  const out: { id: string; level: number; paint?: string }[] = [];
+  for (const id of CAR_ORDER) {
+    const mine = (career.ownedItems ?? []).filter((it) => baseIdOf(it) === id);
+    const bought = mine.filter((it) => !isPassGift(it)), won = mine.filter(isPassGift);
+    if (bought.length) out.push({ id, level: Math.max(...bought.map((it) => it.level ?? 1)) });
+    for (const it of won) out.push({ id, level: it.level ?? 1, paint: paintOf(it) });
   }
-  const ORDER = ["car-4", "car-3", "classic", "suv", "car-1", "car-2"];
-  return ORDER.filter((id) => best.has(id)).slice(0, Math.max(0, max))
-    .map((id) => ({ id, model: CAR_LOD[id], length: CAR_LENGTH[id] ?? 4.3, level: best.get(id)! }));
+  return out;
+}
+
+/** The cars you own that the drive can show (most valuable first), at most `max`. */
+export function carsOnDrive(career: Pick<CareerState, "ownedItems">, max: number): { id: string; model: string; length: number; level: number; paint?: string }[] {
+  return carsOf(career).slice(0, Math.max(0, max)).map((c) => ({ ...c, model: CAR_LOD[c.id], length: CAR_LENGTH[c.id] ?? 4.3 }));
 }

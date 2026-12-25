@@ -10,9 +10,9 @@
  * than even necessary … to be store items."
  *
  * A card is: a name, a category, how it looks (a picture, an animation or
- * live 3D), what owning it gives you (a run-up you can pick, an accessory, or
- * a collectible kept in your Locker), and how far along it is (idea →
- * designed → in the game).
+ * live 3D), what owning it gives you (a run-up you can pick, an accessory, a
+ * real thing such as a car or a watch, or a match ball kept in your Locker),
+ * and how far along it is (idea → designed → in the game).
  *
  * Which card sits at which Star Pass level is NOT here: that is the shared
  * Star Pass layout (lib/star/starPassStore.ts), set on /admin/star-pass.
@@ -51,7 +51,9 @@ export type RewardGrant =
   | { kind: "penaltyRunup"; id: string }
   | { kind: "freeKickRunup"; id: string }
   | { kind: "accessory"; id: string }
-  /** Kept in the Locker; `slot` is what it is used as (one per slot). */
+  /** A real thing of yours: a car, a home, a watch, a piece for the trophy room (lib/star/passThings.ts, by card id). */
+  | { kind: "thing" }
+  /** Kept in the Locker; `slot` is what it is used as (one per slot). The match balls, and new ideas. */
   | { kind: "collectible"; slot: CollectibleSlot };
 
 /** Collectible slots: one used at a time in each. */
@@ -101,12 +103,12 @@ const PASS_DESIGNS: CatalogueItem[] = [
     note: "Plays as The Skip run-up on penalties.",
   },
   {
-    id: "pass-red-sports-car", name: "Red Sports Car", category: "vehicle", status: "designed",
-    grant: { kind: "collectible", slot: "vehicle" },
+    id: "pass-red-sports-car", name: "Red Sports Car", category: "vehicle", status: "in-game",
+    grant: { kind: "thing" },
     art: { scene: `${ART}/reward-sports-car.webp`, sceneFit: 0.896, sceneAspect: 415 / 580 },
   },
   {
-    id: "pass-star-ball", name: "Star Ball", category: "ball", status: "designed",
+    id: "pass-star-ball", name: "Star Ball", category: "ball", status: "in-game",
     grant: { kind: "collectible", slot: "ball" },
     art: { live: {
       podium: `${ART}/3d/podium-premier-medium.glb`, item: `${ART}/3d/reward-ball.glb`,
@@ -119,8 +121,8 @@ const PASS_DESIGNS: CatalogueItem[] = [
     note: "Plays as Stutter Step on penalties.",
   },
   {
-    id: "pass-gold-aviators", name: "Gold Aviators", category: "wearable", status: "designed",
-    grant: { kind: "collectible", slot: "eyes" },
+    id: "pass-gold-aviators", name: "Gold Aviators", category: "wearable", status: "in-game",
+    grant: { kind: "thing" },
     art: { live: {
       podium: `${ART}/3d/podium-europa-medium.glb`, item: `${ART}/3d/reward-glasses.glb`,
       itemAt: [0, 0, 0.79], itemScale: 2.3,
@@ -139,24 +141,25 @@ const PASS_DESIGNS: CatalogueItem[] = [
  * Locker.
  */
 const tile = (icon: string, color: string): RewardArt => ({ icon, color });
-const own = (slot: CollectibleSlot): RewardGrant => ({ kind: "collectible", slot });
+const ball: RewardGrant = { kind: "collectible", slot: "ball" };
+const thing: RewardGrant = { kind: "thing" };
 const PASS_NEW: CatalogueItem[] = [
-  { id: "pass-scuffed-ball", name: "Scuffed Lucky Ball", category: "ball", status: "designed", grant: own("ball"), art: { scene: `${ART}/reward-scuffed-ball.webp`, sceneFit: 0.897, sceneAspect: 352 / 479 }, note: "The worn ball from your first club." },
-  { id: "pass-used-hatchback", name: "Used Hatchback", category: "vehicle", status: "designed", grant: own("vehicle"), art: { scene: `${ART}/reward-hatchback.webp`, sceneFit: 0.91, sceneAspect: 439 / 571 }, note: "Your first car. A National League wage buys second-hand." },
-  { id: "pass-steel-watch", name: "Steel Watch", category: "watch", status: "designed", grant: own("watch"), art: { scene: `${ART}/reward-steel-watch.webp`, sceneFit: 0.943, sceneAspect: 449 / 456 }, note: "A Championship wage buys a decent watch." },
-  { id: "pass-penthouse", name: "Penthouse Flat", category: "home", status: "designed", grant: own("home"), art: { scene: `${ART}/reward-penthouse.webp`, sceneFit: 0.946, sceneAspect: 562 / 550 }, note: "A city penthouse. Premier League money after a few seasons." },
-  { id: "pass-iced-chain", name: "Iced Chain", category: "watch", status: "designed", grant: own("chain"), art: { scene: `${ART}/reward-iced-chain.webp`, sceneFit: 0.943, sceneAspect: 472 / 456 }, note: "Jewellery for an established top-flight player." },
-  { id: "pass-european-ball", name: "European Night Ball", category: "ball", status: "designed", grant: own("ball"), art: { scene: `${ART}/reward-european-ball.webp`, sceneFit: 0.897, sceneAspect: 352 / 479 }, note: "The ball for nights in Europe." },
-  { id: "pass-gold-watch", name: "Gold Watch", category: "watch", status: "designed", grant: own("watch"), art: { scene: `${ART}/reward-gold-watch.webp`, sceneFit: 0.943, sceneAspect: 449 / 456 }, note: "A luxury watch for a trophy winner." },
-  { id: "pass-supercar", name: "Supercar", category: "vehicle", status: "designed", grant: own("vehicle"), art: { scene: `${ART}/reward-supercar.webp`, sceneFit: 0.913, sceneAspect: 439 / 570 }, note: "A supercar. You are winning trophies now." },
-  { id: "pass-trophy-wall", name: "Glass Trophy Wall", category: "cabinet", status: "designed", grant: own("trophy"), art: { scene: `${ART}/reward-trophy-wall.webp`, sceneFit: 0.942, sceneAspect: 453 / 456 }, note: "A wall to show every trophy you have won." },
-  { id: "pass-mansion", name: "Mansion", category: "home", status: "designed", grant: own("home"), art: { scene: `${ART}/reward-mansion.webp`, sceneFit: 0.899, sceneAspect: 429 / 578 }, note: "A mansion with grounds. Golden Ball money." },
-  { id: "pass-night-suit", name: "Golden Ball Night Suit", category: "outfit", status: "designed", grant: own("outfit"), art: { scene: `${ART}/reward-night-suit.webp`, sceneFit: 0.95, sceneAspect: 504 / 453 }, note: "What you wear to the Golden Ball night." },
-  { id: "pass-golden-ball", name: "Golden Match Ball", category: "ball", status: "designed", grant: own("ball"), art: { scene: `${ART}/reward-golden-ball.webp`, sceneFit: 0.897, sceneAspect: 352 / 479 }, note: "A solid-gold match ball." },
-  { id: "pass-private-jet", name: "Private Jet", category: "vehicle", status: "designed", grant: own("vehicle"), art: { scene: `${ART}/reward-private-jet.webp`, sceneFit: 0.937, sceneAspect: 519 / 555 }, note: "Your own jet. Legend level." },
-  { id: "pass-hof-plaque", name: "Hall of Fame Plaque", category: "cabinet", status: "designed", grant: own("trophy"), art: { scene: `${ART}/reward-hof-plaque.webp`, sceneFit: 0.931, sceneAspect: 416 / 462 }, note: "Your name in your club's hall of fame." },
-  { id: "pass-diamond-watch", name: "Diamond Watch", category: "watch", status: "designed", grant: own("watch"), art: { scene: `${ART}/reward-diamond-watch.webp`, sceneFit: 0.943, sceneAspect: 449 / 456 }, note: "The best watch there is." },
-  { id: "pass-golden-set", name: "The Golden Set", category: "cabinet", status: "designed", grant: own("trophy"), art: { scene: `${ART}/reward-golden-set.webp`, sceneFit: 0.95, sceneAspect: 570 / 548 }, note: "Gold boots, gold ball, gold car and your statue outside the ground. You finished the game." },
+  { id: "pass-scuffed-ball", name: "Scuffed Lucky Ball", category: "ball", status: "in-game", grant: ball, art: { scene: `${ART}/reward-scuffed-ball.webp`, sceneFit: 0.897, sceneAspect: 352 / 479 }, note: "The worn ball from your first club." },
+  { id: "pass-used-hatchback", name: "Used Hatchback", category: "vehicle", status: "in-game", grant: thing, art: { scene: `${ART}/reward-hatchback.webp`, sceneFit: 0.91, sceneAspect: 439 / 571 }, note: "A bit old, and all yours." },
+  { id: "pass-steel-watch", name: "Steel Watch", category: "watch", status: "in-game", grant: thing, art: { scene: `${ART}/reward-steel-watch.webp`, sceneFit: 0.943, sceneAspect: 449 / 456 }, note: "Steel, with a blue face." },
+  { id: "pass-penthouse", name: "Penthouse Flat", category: "home", status: "in-game", grant: thing, art: { scene: `${ART}/reward-penthouse.webp`, sceneFit: 0.946, sceneAspect: 562 / 550 }, note: "A flat at the top of the city." },
+  { id: "pass-iced-chain", name: "Iced Chain", category: "watch", status: "in-game", grant: thing, art: { scene: `${ART}/reward-iced-chain.webp`, sceneFit: 0.943, sceneAspect: 472 / 456 }, note: "Heavy, and covered in stones." },
+  { id: "pass-european-ball", name: "European Night Ball", category: "ball", status: "in-game", grant: ball, art: { scene: `${ART}/reward-european-ball.webp`, sceneFit: 0.897, sceneAspect: 352 / 479 }, note: "The ball for nights in Europe." },
+  { id: "pass-gold-watch", name: "Gold Watch", category: "watch", status: "in-game", grant: thing, art: { scene: `${ART}/reward-gold-watch.webp`, sceneFit: 0.943, sceneAspect: 449 / 456 }, note: "Solid gold, with a black face." },
+  { id: "pass-supercar", name: "Supercar", category: "vehicle", status: "in-game", grant: thing, art: { scene: `${ART}/reward-supercar.webp`, sceneFit: 0.913, sceneAspect: 439 / 570 }, note: "The fastest car on the drive." },
+  { id: "pass-trophy-wall", name: "Glass Trophy Wall", category: "cabinet", status: "in-game", grant: thing, art: { scene: `${ART}/reward-trophy-wall.webp`, sceneFit: 0.942, sceneAspect: 453 / 456 }, note: "Glass and gold for every trophy you win." },
+  { id: "pass-mansion", name: "Mansion", category: "home", status: "in-game", grant: thing, art: { scene: `${ART}/reward-mansion.webp`, sceneFit: 0.899, sceneAspect: 429 / 578 }, note: "A mansion with its own grounds." },
+  { id: "pass-night-suit", name: "Golden Ball Night Suit", category: "outfit", status: "in-game", grant: thing, art: { scene: `${ART}/reward-night-suit.webp`, sceneFit: 0.95, sceneAspect: 504 / 453 }, note: "A black dinner suit for the biggest night of the year." },
+  { id: "pass-golden-ball", name: "Golden Match Ball", category: "ball", status: "in-game", grant: ball, art: { scene: `${ART}/reward-golden-ball.webp`, sceneFit: 0.897, sceneAspect: 352 / 479 }, note: "A solid-gold match ball." },
+  { id: "pass-private-jet", name: "Private Jet", category: "vehicle", status: "in-game", grant: thing, art: { scene: `${ART}/reward-private-jet.webp`, sceneFit: 0.937, sceneAspect: 519 / 555 }, note: "Your own jet." },
+  { id: "pass-hof-plaque", name: "Hall of Fame Plaque", category: "cabinet", status: "in-game", grant: thing, art: { scene: `${ART}/reward-hof-plaque.webp`, sceneFit: 0.931, sceneAspect: 416 / 462 }, note: "They put your name up for good." },
+  { id: "pass-diamond-watch", name: "Diamond Watch", category: "watch", status: "in-game", grant: thing, art: { scene: `${ART}/reward-diamond-watch.webp`, sceneFit: 0.943, sceneAspect: 449 / 456 }, note: "Diamonds all the way round." },
+  { id: "pass-golden-set", name: "The Golden Set", category: "cabinet", status: "in-game", grant: thing, art: { scene: `${ART}/reward-golden-set.webp`, sceneFit: 0.95, sceneAspect: 570 / 548 }, note: "Gold boots, a gold ball, a gold car and a gold statue. You finished the game." },
 ];
 
 const RUNUP_ICON: Record<string, string> = {

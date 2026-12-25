@@ -12,7 +12,8 @@
  * - A reward with animation clips plays "Idle" on a loop and drops in one of
  *   the others every few seconds, the way a game character fidgets.
  * - Turns once on its own the first time it scrolls into view, so it reads as
- *   something you can spin.
+ *   something you can spin, and comes to rest facing you, as in its picture on
+ *   the road. (It used to stop short: the watches ended up side-on.)
  *
  * The files come from tools/star-pass-art/export_live3d.py and share
  * Blender's coordinates, so the podium and the reward line up as exported.
@@ -27,6 +28,7 @@ import { TIER_PROFILES, quality3dTier } from "@/lib/star/three3d/quality";
 import { withMeshopt } from "@/lib/star/three3d/meshopt";
 import { loadModel3d } from "@/lib/star/three3d/ktx2";
 
+const REST = -0.2; // how it stands before and after its one turn (radians; 0 = as in its picture)
 const LENS_FOV = 28.7; // a 70 mm lens on a 36 mm sensor, as the Blender pictures use
 
 export default function Podium3D({ cfg, dim = false }: { cfg: Live3D; dim?: boolean }) {
@@ -96,7 +98,7 @@ export default function Podium3D({ cfg, dim = false }: { cfg: Live3D; dim?: bool
       camera.lookAt(camAt);
 
       const turntable = new THREE.Group();
-      turntable.rotation.y = -0.6;
+      turntable.rotation.y = REST;
       scene.add(turntable);
       const loader = await withMeshopt(new GLTFLoader()); // meshopt-packed (scripts/perf3d/shrink-models.mjs)
       // the item's packed-picture twin when it has one (the glasses: lib/star/three3d/ktx2.ts)
@@ -221,9 +223,8 @@ export default function Podium3D({ cfg, dim = false }: { cfg: Live3D; dim?: bool
         if (!visible) return;
         let changed = !drawnOnce;
         if (hint > 0) {
-          const step = Math.min(hint, dt * 1.6);
-          turntable.rotation.y += step * Math.PI * 2 * (0.4 + hint);
-          hint -= step;
+          hint = Math.max(0, hint - dt * 0.75);
+          turntable.rotation.y = REST + Math.PI * 2 * (1 - hint ** 2.2); // one whole turn, slowing as it comes round
           changed = true;
         }
         if (headBone && zoomed && zoomMix < 0.01) {

@@ -18,6 +18,7 @@ import { aerialFromOld } from "./aerial";
 import { honoursBefore } from "./rating";
 import { skillsBefore } from "./trainingLevels";
 import { migrateLife } from "./life/migrate";
+import { handOver } from "./passThings";
 import {
   type SaveStamp, type SyncRecord, type SyncedVersion, type DeviceKind, type OtherDeviceWarning,
   type LoadWhy, emptySyncRecord, sanitizeSyncRecord, readStamp, progressFingerprint, nextStamp,
@@ -666,7 +667,9 @@ function backfill(c: CareerState): CareerState {
   if (out.life !== undefined) out.life = migrateLife(out.life);
   // A save from before Star Points gets its ledger and star rating here, and
   // one from the 1.0-10.0 days is moved onto 1-100 (starPoints.ts bestOf).
-  return out.stars === undefined || isOldStarScale(out) ? withStars(out) : out;
+  const done = out.stars === undefined || isOldStarScale(out) ? withStars(out) : out;
+  // A Star Pass card claimed when it was only a picture gets its real thing (passThings.ts, 25 Dec 2026).
+  return handOver(done);
 }
 
 export function clearCareer(scope: string) {
