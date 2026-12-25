@@ -55,7 +55,7 @@ function Over({ g }: { g: Game }) {
     <Signs g={g} s={s} />
     {s.sheet === "attack" && <Attack g={g} s={s} />}
     <header className="cb-top">
-      {(["cash", "talent"] as Coin[]).map((k) => { const I = Coins[k], most = holds(c, k); return <div key={k} className="cb-bar" data-count={k} data-kind={k} data-full={c[k] >= most || undefined} aria-label={`${k} ${num(c[k])} of ${num(most)}`}><i style={{ transform: `scaleX(${Math.min(1, c[k] / most)})` }} /><I s={24} /><b>{c[k] >= 1e6 ? big(c[k]) : <Count n={c[k]} />}</b>{c[k] < 1e5 && <small>of {short(most)}</small>}</div>; })}
+      {(["cash", "talent"] as Coin[]).map((k) => { const I = Coins[k], most = holds(c, k); return <div key={k} className="cb-bar" data-count={k} data-kind={k} data-full={c[k] >= most || undefined} aria-label={`${k} ${num(c[k])} of ${num(most)}`}><i style={{ transform: `scaleX(${Math.min(1, c[k] / most)})` }} /><I s={24} /><b>{c[k] >= 1e6 ? big(c[k]) : <Count n={c[k]} />}</b>{c[k] < 1e4 && <small>of {short(most)}</small>}</div>; })}
       <div className="cb-chip" aria-label={`${c.tickets} gold tickets`}><Coins.tickets s={21} /><b>{c.tickets}</b></div>
       <div className="cb-chip" data-busy={!builders.free || undefined} aria-label={`${builders.free} of ${builders.total} builders free`}><Hat s={21} /><b>{builders.free}/{builders.total}</b></div>
     </header>
