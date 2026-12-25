@@ -408,7 +408,7 @@ export class StoryPlace implements Show {
     const off = Math.abs(turn(yaw - b.stand.yaw));
     b.at.to = this.floor(b.stand); b.at.yaw = b.stand.yaw; b.move.at = FAR; b.move.gait = "none";
     b.turn.at = this.t; b.turn.to = yaw; b.turn.dur = secs ?? Math.max(0.35, off / 170);
-    b.stand.yaw = yaw;
+    b.stand.yaw = yaw; this.placed.set(id, this.t); // (a cut made now is right for when he has turned)
   }
   /** Somebody speaks who is still on his way: the walk is shorter than it was (the cut to him hides it). */
   private hurry(who: string) {

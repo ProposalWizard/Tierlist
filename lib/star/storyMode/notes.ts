@@ -271,6 +271,7 @@ const NOTES: Record<string, SceneNotes> = {
       "That left foot": (s) => { s.feel("you", "worried", 0.7, 5); s.look("you", up(s.rootOf("you").pos, 0.3)); },
       "He's still going under": (s) => { s.look("you", "mum"); s.feel("you", "worried", 0.6, 3); },
       "Who was that?": (s) => { s.thing("handset", null); s.look("you", "mum"); s.look("mum", "you"); },
+      "\"Have they\"? Is that it?": (s) => { s.face("mum", yawTo(s, "mum", "dad") + 30); s.look("mum", "dad"); s.cut({ on: "one", who: "mum", size: "over", other: null }); },
       "He's looking for his keys": (s) => { s.look("dad", up(s.rootOf("dad").pos, 0.8)); s.cut({ on: "one", who: "dad", size: "over", other: null }); s.after(1.8, () => s.look("dad", null)); },
       "He goes out to start": (s) => { s.look("you", "mum"); s.look("mum", "you"); s.cut({ on: "two", who: ["you", "mum"] }); },
     },
