@@ -27,6 +27,122 @@ import type { PatchNote } from "./patchNotes";
 /** Newest first — the order the archive shows them in. */
 export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
     {
+      "version": "0.158",
+      "title": "Harry's patch notes: One website for every video",
+      "author": "Harry",
+      "publishedAt": "2026-12-25T14:23:00.000Z",
+      "updatedAt": "2026-12-25T14:23:00.000Z",
+      "updates": [],
+      "artifactUrl": "https://claude.ai/artifact/MTvJiYEhnXQNTvNy3z2ZCC",
+      "summary": "The content hub is online: hub.knowitball.workers.dev. Swipe file, scripts, review, calendar, posting and results in one place, for Harry, Mikey and Leo. Every Claude can work in it too. No account is connected yet, so nothing has gone out for real.",
+      "stats": [
+        {
+          "value": "234",
+          "label": "videos are in it already"
+        },
+        {
+          "value": "24 s",
+          "label": "a real Claude took to make a short in it: script, upload and post ready (a test)"
+        }
+      ],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Check these",
+          "items": [
+            {
+              "title": "Get in",
+              "detail": "hub.knowitball.workers.dev. The first time, use your own private link. Harry hands them out."
+            },
+            {
+              "title": "See every video",
+              "detail": "Plan. 46 posted, 112 waiting for review, 52 being made, 24 scripts."
+            },
+            {
+              "title": "See what works",
+              "detail": "Results. It reads the YouTube views by itself."
+            },
+            {
+              "title": "Plan a week",
+              "detail": "Calendar."
+            },
+            {
+              "title": "Save a video you like",
+              "detail": "Swipe file → From your phone."
+            },
+            {
+              "title": "Let your Claude in",
+              "detail": "Settings → Claude and other chats."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "Added",
+          "items": [
+            {
+              "title": "One video, start to finish, in one place",
+              "detail": "Example video, script, whiteboard, versions with notes at the exact second, a yes, the day it goes out, and what it did."
+            },
+            {
+              "title": "Nothing goes out without a yes",
+              "detail": "From Harry, Mikey or Leo, to exactly that video, those words and that time. After a change it needs a new one."
+            },
+            {
+              "title": "Each platform gets its own words and rules",
+              "detail": "Shorts, long YouTube videos, Reels, TikTok, Facebook and X are treated as different things. Photos and carousels too."
+            },
+            {
+              "title": "Claude works in it",
+              "detail": "It reads the plan and the numbers, writes scripts, uploads videos and gets posts ready. It can pass on your yes only if you allow that."
+            }
+          ]
+        },
+        {
+          "kind": "changed",
+          "title": "Changed",
+          "items": [
+            {
+              "title": "The hub hands out the video numbers",
+              "detail": "Two chats could give two videos the same number. The next short is 218, the next long is 027."
+            }
+          ]
+        },
+        {
+          "kind": "known",
+          "title": "Known issues",
+          "items": [
+            {
+              "title": "No account is connected yet",
+              "detail": "YouTube first. It needs a key from Harry's Google account: Settings → App keys, six steps."
+            },
+            {
+              "title": "The main Facebook profile is posted by hand",
+              "detail": "No app may post there. The hub tells you when, and gives you the video and the words."
+            },
+            {
+              "title": "The finished video files are still on Frame.io",
+              "detail": "The copy tool is ready. It needs Harry's sign-in."
+            },
+            {
+              "title": "Not tried on a real iPhone, or in the Claude app",
+              "detail": "A real Claude Code did sign in and work."
+            }
+          ]
+        },
+        {
+          "kind": "next",
+          "title": "Next",
+          "items": [
+            {
+              "title": "YouTube, then Instagram, TikTok and X",
+              "detail": "After that the Grok bot gets its own key."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.165",
       "title": "Harry's patch notes: A football game you change by whispering",
       "author": "Harry",
