@@ -20,3 +20,8 @@ Learned: a single long prompt drops the first word of a short song; a compositio
 - Instagram: "Went to see Doomsday. Came home and checked the table. Same film. #mufc #premierleague #avengersdoomsday"
 - YouTube title: "The Real Doomsday: Man United Are 20th At Christmas #shorts"
 - YouTube description: "11 points from 16 games. Manchester United are bottom of the Premier League and the Championship is coming up to meet them. Do they survive? #manutd #premierleague #avengersdoomsday"
+
+## v2 (25 Dec): the singing
+Harry on v1: "the song is too high quality, it needs to be more sounding like my voice, bad quality on person but in the exact melody of the song".
+Now sung badly in Harry's AI voice, phone-mic sound, cheap piano behind it: `song_bad.py <1|2>` (guide song, stems, voice change), then `song_bad_mix.py`.
+The melody is still our own, not the film song's. Picture unchanged (RUL-KIB-015).
