@@ -214,7 +214,7 @@
       "a": {
        "who": "manager",
        "say": [
-        "\"It's your pen pal. No, I've not read it.\" There are two rings on this one."
+        "\"It's your pen pal. Honestly, I've not read it.\" There are two rings on this one."
        ],
        "replies": [
         {
@@ -240,7 +240,7 @@
       "b": {
        "who": "manager",
        "say": [
-        "\"{if sameClub}Same fella. {/if}Look, I've not read it.\" There are two rings on this one. \"The club doesn't answer them. So.\""
+        "\"{if sameClub}Same fella. {/if}Honestly, I've not read it.\" There are two rings on this one. \"The club doesn't answer them. So.\""
        ],
        "replies": [
         {
