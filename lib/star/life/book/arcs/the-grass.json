@@ -1,8 +1,8 @@
 {
  "id": "arc-the-grass",
- "title": "Real grass",
+ "title": "You hoover it",
  "owner": "groundsman",
- "summary": "The chairman wants to rip up the pitch and put a plastic one down, and the groundsman's job goes with it. The groundsman asks you to say something at the fans' forum. A season on, you'll be playing on whatever won.",
+ "summary": "The groundsman's had a brochure. The chairman wants pitch two doing in plastic, and then the rest. You don't cut it. You hoover it. There's a fans' forum on Thursday. He's not asking you to make a speech. He's just asking if you could say grass.",
  "size": "medium",
  "about": {
   "who": [
@@ -44,20 +44,20 @@
  "ends": [
   {
    "id": "real-grass",
-   "title": "Real grass",
-   "text": "You stood up for the groundsman at the fans' forum. The grass is still real and so is his job."
+   "title": "Grass",
+   "text": "You stood up in front of two hundred people and said grass. That's still what it is."
   },
   {
    "id": "plastic",
-   "title": "Plastic",
-   "text": "The pitch went plastic and the groundsman went with it. You can smell the rubber in your kit."
+   "title": "Page four",
+   "text": "Pitch two's plastic. The groundsman went when the grass did. His nephew's got the hoover. It's got a seat on it."
   }
  ],
  "promises": {
   "p-forum": {
    "id": "p-forum",
    "to": "groundsman",
-   "text": "Speak up for the grass at the fans' forum",
+   "text": "Say grass at the fans' forum",
    "due": {
     "weeks": [
      0,
@@ -72,7 +72,7 @@
    },
    "dueText": "Thursday",
    "kept": {
-    "text": "You said you'd say grass, and you said it.",
+    "text": "He's told the crows about it.",
     "npc": [
      {
       "slot": "groundsman",
@@ -82,7 +82,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd speak up for the grass.",
+    "text": "He'd done you a card to read off. It just said GRASS.",
     "npc": [
      {
       "slot": "groundsman",
@@ -103,12 +103,12 @@
  "beats": [
   {
    "id": "grd-1-shed",
-   "title": "The mower shed",
+   "title": "Page four",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-grd-1-shed",
-    "title": "The mower shed",
+    "title": "Page four",
     "category": "staff",
     "place": "compound:mower-shed",
     "size": "medium",
@@ -122,7 +122,7 @@
      ]
     },
     "setup": [
-     "{groundsman.name} is sitting in the mower shed with a flask, staring at a letter. He's done the pitch at this club for twenty-six years."
+     "{groundsman.name}'s in the mower shed, sat on the mower, with a brochure. He's done the pitches here for twenty-six years. His back's gone again. You can tell by how he's not moving."
     ],
     "talk": {
      "start": "g1",
@@ -130,71 +130,60 @@
       "g1": {
        "who": "groundsman",
        "say": [
-        "\"{chairman.short} wants a plastic pitch. Cheaper, he says. No groundsman needed, he says. There's a fans' forum on Thursday. If one of you lot stood up and said you wanted grass…\""
+        "\"Have you seen this? Look. You hoover it.\" He holds up page four. There's a man in a clean shirt, hoovering a football pitch. \"{chairman.short} wants pitch two doing. Then he wants the lot.\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"I'll be there Thursday.\"",
-         "tone": "brave",
+         "id": "hoover",
+         "label": "\"With what?\"",
+         "tone": "confident",
          "goto": "g2",
-         "promise": "p-forum"
+         "set": [
+          "what"
+         ]
         },
         {
-         "id": "ask",
+         "id": "plastic",
          "label": "\"Is plastic that bad?\"",
          "tone": "honest",
-         "goto": "g-plastic"
-        },
-        {
-         "id": "no",
-         "label": "\"I can't go against the chairman.\"",
-         "tone": "calm",
-         "end": "no",
-         "told": "cant-go-against"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "goto": "g-plastic"
-        }
-       ]
-      },
-      "g-plastic": {
-       "who": "groundsman",
-       "say": [
-        "\"Ask your knees in ten years. Ask the lad at the club down the road who did his cruciate on one.\""
-       ],
-       "replies": [
-        {
-         "id": "yes",
-         "label": "\"Right. Thursday.\"",
-         "tone": "brave",
          "goto": "g2",
-         "promise": "p-forum"
+         "set": [
+          "bad"
+         ]
         },
         {
-         "id": "no",
-         "label": "\"I'll think about it.\"",
-         "tone": "calm",
+         "id": "chairman",
+         "label": "\"Take it up with the chairman.\"",
+         "tone": "cold",
          "end": "no",
-         "told": "think-about-it"
+         "told": "cant-go-against",
+         "set": [
+          "chair"
+         ]
         }
        ]
       },
       "g2": {
        "who": "groundsman",
        "say": [
-        "He screws the lid back on the flask. \"You don't have to make a speech. Just say grass.\""
+        "{if said:what}\"A hoover. It's got a seat on it.\"{/if}{if said:bad}\"Well, smell it.\" He's got a bit in an envelope. It smells like a new car.{/if}",
+        "\"There's a do on Thursday, right, for the fans. If one of you lot stood up. You'd not have to make a speech. You could just say grass.\""
        ],
        "replies": [
         {
-         "id": "ok",
+         "id": "yes",
          "label": "\"I'll say grass.\"",
-         "tone": "calm",
+         "tone": "brave",
          "end": "will",
+         "promise": "p-forum",
          "told": "say-grass"
+        },
+        {
+         "id": "think",
+         "label": "\"Let me have a think.\"",
+         "tone": "calm",
+         "end": "no",
+         "told": "think-about-it"
         }
        ]
       }
@@ -202,7 +191,7 @@
      "ends": {
       "will": [
        {
-        "text": "He gives you a tomato from his greenhouse behind the shed, which he does not do.",
+        "text": "\"Just the once would do,\" he says. He tries to get down off the mower to shake your hand. It takes a while. In the end you shake it up there.",
         "npc": [
          {
           "slot": "groundsman",
@@ -221,11 +210,29 @@
       ],
       "no": [
        {
-        "text": "He folds the letter up very small.",
+        "if": "said:chair",
+        "text": "\"Oh, I have done,\" he says. \"He gave me the brochure.\"",
         "npc": [
          {
           "slot": "groundsman",
           "bond": -6,
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "wouldnt-speak-for-the-grass",
+          "strength": 2
+         }
+        ]
+       },
+       {
+        "text": "\"Yeah, you have a think,\" he says. He's gone back to page four.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": -4,
           "respect": -2
          }
         ],
@@ -253,150 +260,11 @@
      }
     ]
    },
-   "hint": "The groundsman is worried"
-  },
-  {
-   "id": "grd-1d-deep",
-   "title": "The mower shed",
-   "stage": "3d",
-   "after": {
-    "beat": "grd-2-forum",
-    "weeks": [
-     2,
-     6
-    ]
-   },
-   "event": {
-    "id": "arc-grd-1d-deep",
-    "title": "The mower shed",
-    "category": "staff",
-    "place": "club:shed",
-    "size": "small",
-    "rarity": "common",
-    "template": "talk-scene",
-    "screen": "telltale",
-    "speaker": "groundsman",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "{groundsman.short} takes you behind the mower shed. A square of turf in a seed tray, the size of a tea towel, under a lamp. \"Same seed as 1991. Same as the cup run. If they rip it up I'm keeping this.\""
-    ],
-    "talk": {
-     "start": "a",
-     "nodes": {
-      "a": {
-       "who": "groundsman",
-       "say": [
-        "He waters it with a teapot."
-       ],
-       "replies": [
-        {
-         "id": "help",
-         "label": "\"I'll take a tray home too. Just in case.\"",
-         "tone": "kind",
-         "end": "help"
-        },
-        {
-         "id": "photo",
-         "label": "Take a photo for the fans' group.",
-         "tone": "confident",
-         "end": "photo"
-        },
-        {
-         "id": "laugh",
-         "label": "\"It's grass, mate.\"",
-         "tone": "cold",
-         "end": "laugh"
-        }
-       ]
-      }
-     },
-     "ends": {
-      "help": [
-       {
-        "text": "He gives you a tray and a sheet of instructions in capitals. You forget to water it once and he can tell.",
-        "npc": [
-         {
-          "slot": "groundsman",
-          "bond": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "groundsman",
-          "tag": "took-a-tray-of-the-pitch",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "deep": "help"
-         }
-        },
-        "cutscene": "cs-handshake"
-       }
-      ],
-      "photo": [
-       {
-        "text": "Four thousand people like a photo of a seed tray. The chairman is not pleased.",
-        "npc": [
-         {
-          "slot": "groundsman",
-          "bond": 4
-         },
-         {
-          "slot": "chairman",
-          "grudge": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "deep": "photo"
-         }
-        },
-        "cutscene": "cs-drive-past"
-       }
-      ],
-      "laugh": [
-       {
-        "text": "He turns the lamp off.",
-        "npc": [
-         {
-          "slot": "groundsman",
-          "grudge": 3
-         }
-        ],
-        "arc": {
-         "set": {
-          "deep": "laugh"
-         }
-        },
-        "cutscene": "cs-park-walk"
-       }
-      ]
-     }
-    },
-    "choices": [],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "groundsman",
-      "pick": "groundsman"
-     },
-     {
-      "slot": "chairman",
-      "pick": "chairman"
-     }
-    ]
-   },
-   "hint": "The groundsman wants to show you something"
+   "hint": "The groundsman's sat in his shed"
   },
   {
    "id": "grd-2-forum",
-   "title": "The fans' forum",
+   "title": "Any questions?",
    "stage": "3d",
    "after": {
     "beat": "grd-1-shed",
@@ -407,7 +275,7 @@
    },
    "event": {
     "id": "arc-grd-2-forum",
-    "title": "The fans' forum",
+    "title": "Any questions?",
     "category": "club",
     "place": "stadium:lounge",
     "size": "medium",
@@ -422,7 +290,8 @@
      ]
     },
     "setup": [
-     "Thursday. Two hundred fans in the lounge, a microphone on a stand, and {chairman.short} on the stage with a slideshow about the new pitch."
+     "Thursday. There's two hundred fans in the lounge, and {chairman.short}'s on the stage with a screen. It's the man with the hoover. \"Now, between us, it never needs watering,\" he's saying.",
+     "{groundsman.short}'s at the back, stood up, because of his back."
     ],
     "choices": [
      {
@@ -431,7 +300,7 @@
       "tone": "brave",
       "outcomes": [
        {
-        "text": "You say more than grass. The room claps. {chairman.short} goes very pink, and says he'll \"take it away and look at it.\"",
+        "text": "\"Grass,\" you say. It's gone quiet. {chairman.short} says, \"Pardon?\" So you say it again. Then somebody at the side says it, and then it's two hundred people, and they're banging on the tables.",
         "effects": {
          "fans": 6,
          "boss": -2
@@ -471,12 +340,19 @@
      },
      {
       "id": "sit",
-      "label": "Sit at the back and say nothing.",
-      "tone": "calm",
+      "label": "Look at your shoes.",
+      "tone": "cold",
       "outcomes": [
        {
-        "text": "Nobody stands up. The slideshow ends with a picture of a plastic pitch and a smiling family.",
+        "text": "\"Right, any questions?\" says {chairman.short}. A man wants to know about the pies. You can feel somebody looking at the back of your neck.",
+        "effects": {
+         "boss": 1
+        },
         "npc": [
+         {
+          "slot": "chairman",
+          "bond": 2
+         },
          {
           "slot": "groundsman",
           "bond": -8,
@@ -509,28 +385,169 @@
      }
     ]
    },
-   "hint": "Thursday's fans' forum",
-   "look": {
-    "chip": "Thursday"
-   }
+   "hint": "It's Thursday. The fans' forum"
+  },
+  {
+   "id": "grd-1d-deep",
+   "title": "Not the lamp",
+   "stage": "3d",
+   "after": {
+    "beat": "grd-2-forum",
+    "weeks": [
+     2,
+     6
+    ]
+   },
+   "event": {
+    "id": "arc-grd-1d-deep",
+    "title": "Not the lamp",
+    "category": "staff",
+    "place": "club:shed",
+    "size": "small",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "groundsman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{groundsman.short}'s got something round the back of the shed, under a lamp. It's a baking tray. It's got grass in it. He's cutting it with the scissors off a first aid kit."
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "groundsman",
+       "say": [
+        "\"That's off the penalty spot. If they rip the lot up, I've still got that. My nephew's meant to be doing the lamp.\""
+       ],
+       "replies": [
+        {
+         "id": "help",
+         "label": "\"D'you want me to have one at mine?\"",
+         "tone": "kind",
+         "end": "help"
+        },
+        {
+         "id": "photo",
+         "label": "Take a photo of it for the fans.",
+         "tone": "confident",
+         "end": "photo"
+        },
+        {
+         "id": "laugh",
+         "label": "\"It's a baking tray, mate.\"",
+         "tone": "cold",
+         "end": "laugh"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "help": [
+       {
+        "text": "You get a tray, and a sheet of instructions, both sides. You go away for one night. He rings you. \"You've not turned it,\" he says. He's not even seen it.",
+        "effects": {
+         "energy": -2
+        },
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "took-a-tray-of-the-pitch",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "help"
+         }
+        }
+       }
+      ],
+      "photo": [
+       {
+        "text": "Four thousand people like a baking tray. {chairman.short} sends you a photo back. It's the hoover.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 4
+         },
+         {
+          "slot": "chairman",
+          "bond": -3,
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "photo"
+         }
+        }
+       }
+      ],
+      "laugh": [
+       {
+        "text": "\"It's the wife's,\" he says. He turns it round a bit, towards the lamp.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": -4,
+          "grudge": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "laugh"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "groundsman",
+      "pick": "groundsman"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     }
+    ]
+   },
+   "hint": "The groundsman wants to show you something"
   },
   {
    "id": "grd-3-pitch",
-   "title": "Pre-season",
+   "title": "Pitch two",
    "stage": "3d",
    "after": {
     "beat": "grd-1-shed",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     12,
+     22
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-grd-3-pitch",
-    "title": "Pre-season",
+    "title": "Pitch two",
     "category": "staff",
-    "place": "stadium:pitch",
+    "place": "compound:pitch-2",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -541,30 +558,29 @@
       "if": "!sameClub",
       "template": "text-thread",
       "place": "home",
-      "setupSwap": "A photo from your old club's groundsman: the pitch, the first day of pre-season."
+      "setupSwap": "There's a photo on your phone, from {groundsman.name} at your old club. It's pitch two."
      }
     ],
     "trigger": {
      "when": [
-      "arrive:training",
-      "walkout"
+      "arrive:training"
      ]
     },
     "setup": [
-     "{if arc.spoke==1}First day of pre-season. The pitch is green and striped, and {groundsman.short} is on the mower with his headphones in.{/if}",
-     "{if arc.spoke==0}First day of pre-season. The pitch is plastic, bright green, and it smells like a new car. The mower shed is a store room.{/if}",
-     "{if arc.deep=='help'}Your tray of the old pitch is on your kitchen windowsill.{/if}",
-     "{if arc.deep=='photo'}The seed-tray photo went round the whole town.{/if}"
+     "You're on pitch two this morning.",
+     "{if arc.spoke==1}It's grass. It's got stripes on it you could walk down. {groundsman.short}'s on the mower with a cushion.{/if}",
+     "{if arc.spoke==0}It's plastic. It's a very bright green. It smells like a new car. {groundsman.short}'s nephew's going up and down it on a hoover, with a seat.{/if}",
+     "{if arc.deep=='help'}Your baking tray's come on. You've had to put it in the bath.{/if}{if arc.deep=='photo'}Somebody's got the baking tray on a T-shirt.{/if}"
     ],
     "choices": [
      {
       "id": "wave",
-      "label": "{if arc.spoke==1}Wave at the mower.{/if}{if arc.spoke==0}Ring {groundsman.short}.{/if}",
+      "label": "{if arc.spoke==1}Give him a wave.{/if}{if arc.spoke==0}Ring {groundsman.short}.{/if}",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.spoke==1",
-        "text": "He takes one hand off and salutes. There's a tomato in your boot when you go home.",
+        "text": "He waves back, with everything but his back. He goes a bit wrong on the stripe. He has to get down and look at it, and he's there till dinner.",
         "npc": [
          {
           "slot": "groundsman",
@@ -581,11 +597,11 @@
         }
        },
        {
-        "text": "He's doing the bowling green at the cricket club now. \"It's a nice green,\" he says. \"Very flat.\"",
+        "text": "\"I can't talk, sorry,\" he says. \"I'm on a roundabout.\" He does the verges for the council now. You can hear cars. \"It's very good soil, is this,\" he says. \"For a roundabout.\"",
         "npc": [
          {
           "slot": "groundsman",
-          "bond": 2
+          "bond": 3
          }
         ],
         "arc": {
@@ -596,16 +612,16 @@
      },
      {
       "id": "train",
-      "label": "Get on with training.",
+      "label": "Get on with it.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.spoke==1",
-        "text": "At the end you take your boots off and walk back to the dressing room on it in your socks.",
+        "text": "You go back in over it in your socks, with your boots in your hand. When you've gone past, he gets down and looks at where you've been.",
         "npc": [
          {
           "slot": "groundsman",
-          "bond": 6,
+          "bond": 5,
           "respect": 2
          }
         ],
@@ -625,10 +641,16 @@
         }
        },
        {
-        "text": "Your knees ache by Wednesday.",
+        "text": "You've got little black bits in your socks, and your ears, and your bed. {groundsman.short} would've got you a towel.",
         "effects": {
          "matchFitness": -2
         },
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": -1
+         }
+        ],
         "arc": {
          "end": "plastic"
         }
@@ -644,7 +666,7 @@
      }
     ]
    },
-   "hint": "A season on, the pitch"
+   "hint": "They've done pitch two"
   }
  ]
 }

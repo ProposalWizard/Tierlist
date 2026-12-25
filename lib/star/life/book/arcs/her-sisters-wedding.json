@@ -1,8 +1,8 @@
 {
  "id": "arc-her-sisters-wedding",
- "title": "Her sister's wedding",
+ "title": "Plus One",
  "owner": "partner",
- "summary": "Your partner's sister is getting married on a Saturday in the middle of the season. You can promise to be there, or not. When the day comes, the gaffer has you starting. A season later, she brings it up.",
+ "summary": "Your partner's sister's getting married, on a Saturday, and you're at home that day. She's not saying anything. It just says plus one on the invite. She'd like to put a name. If not, she can always put her coat on the chair.",
  "size": "medium",
  "about": {
   "who": [
@@ -45,13 +45,13 @@
  "ends": [
   {
    "id": "she-remembers-you-came",
-   "title": "You came",
-   "text": "You missed a match for her sister's wedding, and her family have treated you like a son since."
+   "title": "Plus One",
+   "text": "Her family call you Plus One. It's on your Christmas card. {if arc.went=='evening'}Her nan wants to know when you're doing another show.{/if}"
   },
   {
    "id": "the-empty-seat",
-   "title": "The empty seat",
-   "text": "There was a seat with your name on it at the top table. Her family haven't forgotten."
+   "title": "Her coat",
+   "text": "There's a photo of her sister's top table with a coat on one of the chairs. Her family have it up on the stairs."
   }
  ],
  "promises": {
@@ -71,9 +71,9 @@
      "wedding"
     ]
    },
-   "dueText": "A Saturday in March",
+   "dueText": "The Saturday, one o'clock",
    "kept": {
-    "text": "You said you'd be at the wedding, and you were.",
+    "text": "You were there. You had a flower on and everything.",
     "npc": [
      {
       "slot": "partner",
@@ -83,7 +83,7 @@
     ]
    },
    "broken": {
-    "text": "You promised you'd be there.",
+    "text": "She doesn't bring it up. She's stopped telling you when things are.",
     "npc": [
      {
       "slot": "partner",
@@ -99,12 +99,12 @@
      }
     ]
    },
-   "remind": "\"Suit's back from the cleaners. Just saying.\""
+   "remind": "Your suit's back from the cleaner's. She's hung it on your side of the door."
   },
   "p-evening-do": {
    "id": "p-evening-do",
    "to": "partner",
-   "text": "Get to the evening do at {partner.short}'s sister's wedding",
+   "text": "Get to the evening bit of {partner.short}'s sister's wedding",
    "due": {
     "beat": "wed-2-saturday"
    },
@@ -115,9 +115,9 @@
      "wedding"
     ]
    },
-   "dueText": "The Saturday in March, after the game",
+   "dueText": "The Saturday, after the game",
    "kept": {
-    "text": "You said the evening do, and you got there.",
+    "text": "You got there for the cheese.",
     "npc": [
      {
       "slot": "partner",
@@ -133,7 +133,7 @@
     ]
    },
    "broken": {
-    "text": "\"Not even the evening.\" She takes her shoes off in the taxi and doesn't say anything else.",
+    "text": "She's in at one in the morning with her shoes in her hand. \"There was cheese,\" she says.",
     "npc": [
      {
       "slot": "partner",
@@ -155,12 +155,12 @@
  "beats": [
   {
    "id": "wed-1-date",
-   "title": "The date",
+   "title": "I'm not saying anything",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-wed-1-date",
-    "title": "The date",
+    "title": "I'm not saying anything",
     "category": "family",
     "place": "home",
     "size": "medium",
@@ -177,7 +177,7 @@
      ]
     },
     "setup": [
-     "{partner.short} is on the sofa with her phone, looking pleased and worried at the same time."
+     "{partner.short}'s on the sofa with the invitation on her knee. She's got the fixture list up on her phone."
     ],
     "talk": {
      "start": "p1",
@@ -185,12 +185,12 @@
       "p1": {
        "who": "partner",
        "say": [
-        "\"My sister's set the date. It's a Saturday in March. I've already checked, and you're at home that day.\""
+        "\"My sister's got a date. It's a Saturday. You're at home, three o'clock. I'm not saying anything. I'm just telling you.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"I'll be there. I'll talk to the gaffer.\"",
+         "label": "\"I'll sort it out. I'll come.\"",
          "tone": "kind",
          "goto": "p2",
          "promise": "p-wedding"
@@ -199,7 +199,10 @@
          "id": "try",
          "label": "\"I'll try. You know what he's like.\"",
          "tone": "honest",
-         "goto": "p-try"
+         "goto": "pt",
+         "set": [
+          "try"
+         ]
         },
         {
          "id": "no",
@@ -211,40 +214,43 @@
          "id": "quiet",
          "label": "Say nothing.",
          "silent": true,
-         "goto": "p-try"
+         "goto": "pt",
+         "set": [
+          "quiet"
+         ]
         }
        ]
       },
       "p2": {
        "who": "partner",
        "say": [
-        "\"You promise? Because she's already done the seating plan and you're on the top table.\""
+        "\"Don't say it if you're not.\" She's got a pen. \"Only it says plus one on here, and I'd quite like to put a name.\""
        ],
        "replies": [
         {
          "id": "promise",
-         "label": "\"I promise.\"",
-         "tone": "honest",
+         "label": "\"Put my name.\"",
+         "tone": "kind",
          "end": "promised"
         }
        ]
       },
-      "p-try": {
+      "pt": {
        "who": "partner",
        "say": [
-        "\"Try means no. Everyone in my family knows that's what try means.\""
+        "{if said:try}\"Yeah, no. Try. Course.\"{/if}{if said:quiet}\"Right.\"{/if} She puts the lid back on the pen. \"It's all right. It only says plus one. I'll put my coat on it.\""
        ],
        "replies": [
         {
          "id": "promise",
-         "label": "\"Then I'll be there.\"",
+         "label": "\"Put my name on it.\"",
          "tone": "brave",
          "end": "promised",
          "promise": "p-wedding"
         },
         {
          "id": "evening",
-         "label": "\"I'll come to the evening do, straight after the game.\"",
+         "label": "\"I'll come after. For the evening bit.\"",
          "tone": "calm",
          "end": "evening"
         }
@@ -254,7 +260,7 @@
      "ends": {
       "promised": [
        {
-        "text": "She texts her sister straight away. The reply is a row of hearts and \"FINALLY\".",
+        "text": "She writes it in, and she sends her sister a photo of it. Her sister sends one word back. \"FINALLY\"",
         "npc": [
          {
           "slot": "partner",
@@ -278,7 +284,7 @@
       ],
       "evening": [
        {
-        "text": "\"The evening do.\" She says it the way you'd say \"a bag of crisps\".",
+        "text": "\"The evening bit,\" she says. \"There's a cheese table. You'll be in time for the cheese.\"",
         "npc": [
          {
           "slot": "partner",
@@ -302,7 +308,7 @@
       ],
       "no": [
        {
-        "text": "She doesn't argue. She goes to bed at nine and leaves the landing light off.",
+        "text": "\"Fine,\" she says. It gets dark, and neither of you gets up to put the light on.",
         "npc": [
          {
           "slot": "partner",
@@ -336,11 +342,11 @@
      }
     ]
    },
-   "hint": "Your partner has news"
+   "hint": "Your partner's got the fixtures up on her phone"
   },
   {
    "id": "wed-1d-deep",
-   "title": "The table plan",
+   "title": "It had gone to the printer's",
    "stage": "3d",
    "after": {
     "beat": "wed-1-date",
@@ -351,7 +357,7 @@
    },
    "event": {
     "id": "arc-wed-1d-deep",
-    "title": "The table plan",
+    "title": "It had gone to the printer's",
     "category": "family",
     "place": "home:kitchen",
     "size": "small",
@@ -365,7 +371,7 @@
      ]
     },
     "setup": [
-     "{partner.short} has the wedding table plan spread over the kitchen table with coloured pens. Her sister has put you on the top table, next to the groom's dad, who supports the other lot."
+     "The table plan's all over the kitchen table. There's a little card for everybody, with gold writing on. Yours says PLUS ONE."
     ],
     "talk": {
      "start": "a",
@@ -373,24 +379,24 @@
       "a": {
        "who": "partner",
        "say": [
-        "\"She did it on purpose. She thinks it's funny. Is it funny?\""
+        "\"Don't laugh. They'd gone to the printer's.\""
        ],
        "replies": [
         {
          "id": "fine",
-         "label": "\"It's funny. I'll bring him a scarf.\"",
+         "label": "\"I'll answer to that.\"",
          "tone": "confident",
          "end": "fine"
         },
         {
          "id": "move",
-         "label": "\"Can I sit at the back?\"",
+         "label": "\"Can I sit next to you?\"",
          "tone": "humble",
          "end": "move"
         },
         {
          "id": "game",
-         "label": "\"I might not make the meal. The fixtures.\"",
+         "label": "\"I might not make the food.\"",
          "tone": "honest",
          "end": "game"
         }
@@ -400,7 +406,7 @@
      "ends": {
       "fine": [
        {
-        "text": "She laughs, the proper one. Her sister sends a crying-laughing face to the family group.",
+        "text": "She laughs. She keeps it up all night. \"Plus One, d'you want a tea?\"",
         "npc": [
          {
           "slot": "partner",
@@ -423,11 +429,11 @@
       ],
       "move": [
        {
-        "text": "\"No,\" she says, and draws a heart next to your name.",
+        "text": "She has a look at it. You're down the end, by the groom's dad. When you've gone up to bed, she swaps you with an auntie.",
         "npc": [
          {
           "slot": "partner",
-          "bond": 2
+          "bond": 4
          }
         ],
         "arc": {
@@ -439,10 +445,11 @@
       ],
       "game": [
        {
-        "text": "She puts the pen down very carefully.",
+        "text": "She picks your card up, and puts it back in the box. She does all the aunties first after that.",
         "npc": [
          {
           "slot": "partner",
+          "bond": -3,
           "grudge": 3
          }
         ],
@@ -468,11 +475,14 @@
      }
     ]
    },
-   "hint": "Your partner has the wedding table plan"
+   "hint": "The table plan's all over the kitchen",
+   "requires": [
+    "!arc.went=='no'"
+   ]
   },
   {
    "id": "wed-2-saturday",
-   "title": "The Saturday in March",
+   "title": "How far's the church?",
    "stage": "screen",
    "gameScreen": "team-sheet",
    "after": {
@@ -484,7 +494,7 @@
    },
    "event": {
     "id": "arc-wed-2-saturday",
-    "title": "The Saturday in March",
+    "title": "How far's the church?",
     "category": "family",
     "place": "compound:office",
     "size": "medium",
@@ -498,16 +508,17 @@
      ]
     },
     "setup": [
-     "Friday. The team sheet goes up and you're starting. The wedding is at two. Kick-off is at three."
+     "The wedding's on Saturday, at one o'clock. The team sheet's up on the wall for Saturday, three o'clock, and you're on it. The gaffer's straightening it."
     ],
     "choices": [
      {
       "id": "wedding",
-      "label": "Tell the gaffer you're going to the wedding.",
+      "label": "\"Gaffer, I'm at a wedding Saturday.\"",
       "tone": "brave",
       "outcomes": [
        {
-        "text": "{manager.short} stares at you for a long time. \"Family. Fine. Don't make a habit of it.\" At the wedding her nan makes you dance twice.",
+        "if": "arc.went=='no'",
+        "text": "\"How far's the church?\" he says. \"Twenty minutes, on a Saturday?\" You're there at one, and she has to move her coat. You're back in the dressing room for quarter past two with a flower on. You're on the bench.",
         "effects": {
          "boss": -4
         },
@@ -534,17 +545,53 @@
           "went": "yes"
          }
         },
-        "cutscene": "cs-physio-room"
+        "pick": {
+         "as": "bench",
+         "matches": 1
+        }
+       },
+       {
+        "text": "\"How far's the church?\" he says. \"Twenty minutes, on a Saturday?\" You see them do the rings. You're back in the dressing room for quarter past two with a flower on. You're on the bench.",
+        "effects": {
+         "boss": -4
+        },
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": 12,
+          "respect": 6
+         },
+         {
+          "slot": "manager",
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "partner",
+          "tag": "came-to-the-wedding",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "went": "yes"
+         }
+        },
+        "pick": {
+         "as": "bench",
+         "matches": 1
+        }
        }
       ]
      },
      {
       "id": "game",
-      "label": "Play.",
-      "tone": "calm",
+      "label": "Say nothing. It's only a wedding.",
+      "tone": "cold",
       "outcomes": [
        {
-        "text": "You score. On the way to the reception you check your phone: forty messages and none of them from her.",
+        "text": "Your phone's off till six. She's sent you one photo. It's the groom's dad. He's eating two dinners.",
         "effects": {
          "boss": 2
         },
@@ -571,25 +618,25 @@
         "promiseBroken": [
          "p-wedding",
          "p-evening-do"
-        ],
-        "cutscene": "cs-handshake"
+        ]
        }
       ]
      },
      {
       "id": "both",
-      "label": "Play, then drive to the evening do in your kit.",
+      "label": "Play, then go straight there in your kit.",
       "tone": "reckless",
       "outcomes": [
        {
-        "text": "You get there at eight with your hair still wet. Her sister hugs you. {partner.short} doesn't, for an hour, then does.",
+        "text": "You're there by eight. You've still got your shin pads on. Somebody's nan thinks you're the entertainment, and she won't sit down till you've done something.",
         "effects": {
-         "boss": 1
+         "boss": 1,
+         "energy": -6
         },
         "npc": [
          {
           "slot": "partner",
-          "bond": 2
+          "bond": 4
          }
         ],
         "arc": {
@@ -599,8 +646,7 @@
         },
         "promiseBroken": [
          "p-wedding"
-        ],
-        "cutscene": "cs-car-park"
+        ]
        }
       ]
      }
@@ -617,26 +663,23 @@
      }
     ]
    },
-   "hint": "The wedding is the same day as a match",
-   "look": {
-    "chip": "Friday"
-   }
+   "hint": "The wedding's on Saturday"
   },
   {
    "id": "wed-3-photos",
-   "title": "The photos",
+   "title": "Who's that?",
    "stage": "3d",
    "after": {
-    "beat": "wed-1-date",
-    "seasons": [
-     1,
-     1
+    "beat": "wed-2-saturday",
+    "weeks": [
+     4,
+     9
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-wed-3-photos",
-    "title": "The photos",
+    "title": "Who's that?",
     "category": "family",
     "place": "home",
     "size": "medium",
@@ -653,19 +696,17 @@
      ]
     },
     "setup": [
-     "A year on. Her sister has had the wedding album printed, and {partner.short} has it open on the coffee table.",
-     "{if arc.deep=='fine'}Her sister still tells everyone about the scarf.{/if}",
-     "{if arc.deep=='game'}She still has the table plan, and the pen mark where she stopped.{/if}"
+     "The wedding photos have come, in a big white book. Her sister's put the names in, under every one. {partner.short}'s got it on her knee. She's left a bit of room on the sofa."
     ],
     "choices": [
      {
       "id": "look",
-      "label": "Sit down and look through it with her.",
+      "label": "\"Budge up.\"",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.went=='yes'",
-        "text": "You're on four pages. Her nan has written \"OUR FOOTBALLER\" next to one of them.",
+        "text": "You're in two. You've got your flower on, and you're looking at your watch. Underneath, it says PLUS ONE. Somebody's been at it with a biro and put your name. You know that writing.",
         "npc": [
          {
           "slot": "partner",
@@ -685,7 +726,20 @@
         }
        },
        {
-        "text": "{if arc.went=='evening'}You're in one photo, at the back, in a tracksuit.{/if}{if !arc.went=='evening'}There's a photo of the top table. There's an empty chair.{/if}",
+        "if": "arc.went=='evening'",
+        "text": "You're in one. You're in your kit, on the dance floor, and a nan's got hold of you by both hands. Underneath, it says PLUS ONE. \"That's the only one with any life in it,\" says {partner.short}.",
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "she-remembers-you-came"
+        }
+       },
+       {
+        "text": "She goes straight past one of them. You go back to it. It's the top table. There's a chair with her coat on. Underneath, it says PLUS ONE.",
         "npc": [
          {
           "slot": "partner",
@@ -701,14 +755,15 @@
      {
       "id": "tv",
       "label": "Put the telly on.",
-      "tone": "calm",
+      "tone": "cold",
       "outcomes": [
        {
-        "if": "arc.went=='yes'",
-        "text": "She closes the album. \"You were in it, you know. Page six.\"",
+        "if": "arc.went=='yes' || arc.went=='evening'",
+        "text": "She carries on without you. \"That's a nice one,\" she says. \"Oh, that's nice, that.\" She doesn't turn it round.",
         "npc": [
          {
-          "slot": "partner"
+          "slot": "partner",
+          "bond": -4
          }
         ],
         "arc": {
@@ -716,11 +771,12 @@
         }
        },
        {
-        "text": "She closes the album and puts it on the shelf, where you can see the empty chair on the cover.",
+        "text": "She turns it up. Not the telly. She's got a way of turning a page.",
         "npc": [
          {
           "slot": "partner",
-          "bond": -4
+          "bond": -4,
+          "grudge": 4
          }
         ],
         "arc": {
@@ -738,7 +794,7 @@
      }
     ]
    },
-   "hint": "A season on, the wedding photos"
+   "hint": "The wedding photos have come"
   }
  ]
 }

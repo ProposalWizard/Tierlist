@@ -1,8 +1,8 @@
 {
  "id": "arc-the-last-number",
- "title": "The last number",
+ "title": "You've not finished",
  "owner": "kid",
- "summary": "It's your last season and the chairman wants to retire your shirt number at the final home game. Then the youngest lad in the academy tells you he's had that number on his bedroom wall since he was six. A season on, somebody is wearing it, or nobody is.",
+ "summary": "The chairman's had your shirt put behind glass, with your number in gold and two dates on it. The second one's this year. You're playing on Saturday. The youngest lad in the squad would like to know if you're using your number next year. He's only asking.",
  "size": "big",
  "about": {
   "who": [
@@ -11,8 +11,8 @@
    "your mum"
   ],
   "tone": [
-   "moving",
-   "farewell"
+   "funny",
+   "warm"
   ]
  },
  "start": {
@@ -51,30 +51,30 @@
  "ends": [
   {
    "id": "framed",
-   "title": "Framed",
-   "text": "Your number is retired. The shirt is framed in the main stand bar, and kids touch the glass on their way to the toilets."
+   "title": "By the toilets",
+   "text": "Your shirt's on the wall at the ground, by the toilets, with two dates on it. You've still got a game on Saturday."
   },
   {
    "id": "passed-on",
-   "title": "Passed on",
-   "text": "The youngest lad wears your number now. He rings you after every goal, and he scores more than you did."
+   "title": "How's your knees?",
+   "text": "{kid.short} gets your number when you've finished with it. He's got it on an old training top till then. He texts you every Friday. He'd like to know how your knees are."
   },
   {
    "id": "the-fans-vote",
-   "title": "The fans' vote",
-   "text": "The fans voted to keep your number in use, for the next lad who earns it. Nobody has, yet."
+   "title": "You plank",
+   "text": "Four thousand people wrote in about your number. You've still got it on. The chairman's got a very big empty bit of wall."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "lnm-1-offer",
-   "title": "The chairman's idea",
+   "title": "Two dates",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-lnm-1-offer",
-    "title": "The chairman's idea",
+    "title": "Two dates",
     "category": "life",
     "place": "club:boardroom",
     "size": "medium",
@@ -88,7 +88,8 @@
      ]
     },
     "setup": [
-     "The chairman has had a mock-up made: your shirt in a frame, the number in gold, RETIRED underneath. \"Last home game. Lap of honour, the frame, the lot. Nobody wears it again.\""
+     "The boardroom. There's something big under a sheet. \"Between us, shut your eyes,\" says {chairman.short}. You can hear him having trouble with the sheet.",
+     "It's your shirt, behind glass, with the number in gold. There's two dates underneath, with a little line in the middle. The second one's this year."
     ],
     "talk": {
      "start": "a",
@@ -100,20 +101,56 @@
        ],
        "replies": [
         {
+         "id": "saturday",
+         "label": "\"I'm playing on Saturday.\"",
+         "tone": "honest",
+         "goto": "a2",
+         "set": [
+          "sat"
+         ]
+        },
+        {
+         "id": "died",
+         "label": "\"Has somebody died?\"",
+         "tone": "confident",
+         "goto": "a2",
+         "set": [
+          "died"
+         ]
+        },
+        {
+         "id": "gold",
+         "label": "\"It's very gold.\"",
+         "tone": "kind",
+         "goto": "a2",
+         "set": [
+          "gold"
+         ]
+        }
+       ]
+      },
+      "a2": {
+       "who": "chairman",
+       "say": [
+        "{if said:sat}\"No, no. Course you are.\"{/if}{if said:died}\"No, no. God, no. You look marvellous.\"{/if}{if said:gold}\"Isn't it?\"{/if}",
+        "He's got his sleeve over the date. \"It's only for when. The feller could only do it this month. We'd put the number away with it. Nobody'd ever wear it again.\""
+       ],
+       "replies": [
+        {
          "id": "yes",
-         "label": "\"I'd be proud.\"",
+         "label": "\"Go on, then.\"",
          "tone": "humble",
          "end": "yes"
         },
         {
          "id": "think",
-         "label": "\"Let me think about it.\"",
+         "label": "\"Can I have a think?\"",
          "tone": "calm",
          "end": "think"
         },
         {
          "id": "vote",
-         "label": "\"Let the fans decide.\"",
+         "label": "\"Ask the fans.\"",
          "tone": "confident",
          "end": "vote"
         }
@@ -123,7 +160,10 @@
      "ends": {
       "yes": [
        {
-        "text": "He shakes your hand and has the frame ordered by lunch.",
+        "text": "It's in reception by dinner time. People keep stopping you on the stairs to say they're sorry.",
+        "effects": {
+         "team": 1
+        },
         "npc": [
          {
           "slot": "chairman",
@@ -139,7 +179,13 @@
       ],
       "think": [
        {
-        "text": "\"Don't think too long,\" he says. \"The framers are busy in May.\"",
+        "text": "\"Course,\" he says. \"No rush.\" He has another look at the date on it.",
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 1
+         }
+        ],
         "arc": {
          "set": {
           "path": "think"
@@ -149,10 +195,16 @@
       ],
       "vote": [
        {
-        "text": "The club puts it on the website. Seven thousand votes in a day, and a lot of arguments.",
+        "text": "It goes on the website. There's seven thousand votes in a day. About half of them want to know if you're all right.",
         "effects": {
-         "fans": 2
+         "fans": 3
         },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": -2
+         }
+        ],
         "arc": {
          "set": {
           "path": "vote"
@@ -180,11 +232,11 @@
      }
     ]
    },
-   "hint": "The chairman wants to retire your number"
+   "hint": "The chairman's got something under a sheet"
   },
   {
    "id": "lnm-1b-wall",
-   "title": "His bedroom wall",
+   "title": "He's only asking",
    "stage": "3d",
    "after": {
     "beat": "lnm-1-offer",
@@ -195,21 +247,21 @@
    },
    "event": {
     "id": "arc-lnm-1b-wall",
-    "title": "His bedroom wall",
+    "title": "He's only asking",
     "category": "life",
     "place": "club:boot-room",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
     "screen": "telltale",
-    "speaker": "chairman",
+    "speaker": "kid",
     "trigger": {
      "when": [
       "arrive:training"
      ]
     },
     "setup": [
-     "{kid.name} catches you in the boot room, {kid.age} and still with spots. He's heard about the frame. He has a photo on his phone: a bedroom wall, a poster of you, a six-year-old in your shirt under it."
+     "{kid.name}'s in the boot room. He's {kid.age}. He's been stood there a while. He's cleaned the same boot twice."
     ],
     "talk": {
      "start": "a",
@@ -217,25 +269,25 @@
       "a": {
        "who": "kid",
        "say": [
-        "\"I'm not asking. I just... I always wanted that number. That's all. Sorry.\""
+        "\"They're doing the numbers for next year. Are you using yours?\" He's gone red. \"No, not like that. I meant, if you're not. Sorry. I had your poster.\""
        ],
        "replies": [
         {
          "id": "promise",
-         "label": "\"Earn it. If you do, it's yours.\"",
+         "label": "\"Earn it, and it's yours.\"",
          "tone": "brave",
          "end": "earn"
         },
         {
          "id": "frame",
-         "label": "\"It's going in a frame, mate. Pick another.\"",
+         "label": "\"It's going on a wall, mate.\"",
          "tone": "honest",
          "end": "frame"
         },
         {
          "id": "laugh",
-         "label": "\"Nice haircut, by the way.\"",
-         "tone": "kind",
+         "label": "\"I'm stood right here.\"",
+         "tone": "cold",
          "end": "laugh"
         }
        ]
@@ -244,7 +296,7 @@
      "ends": {
       "earn": [
        {
-        "text": "He goes red and says he will. He trains like a madman for a month.",
+        "text": "He's first in on the Monday. He's first in on the Tuesday. On the Wednesday he's asleep on the physio's bed at dinner time with his boots on.",
         "npc": [
          {
           "slot": "kid",
@@ -268,10 +320,11 @@
       ],
       "frame": [
        {
-        "text": "He nods too quickly and says of course. He picks a number in the forties.",
+        "text": "\"Oh,\" he says. \"Right. Is it a good wall?\" He goes and asks for one in the forties.",
         "npc": [
          {
           "slot": "kid",
+          "bond": -3,
           "grudge": 4
          }
         ],
@@ -284,11 +337,11 @@
       ],
       "laugh": [
        {
-        "text": "\"Me mum did it.\" He laughs, and you don't answer the question, and he notices.",
+        "text": "\"No, yeah,\" he says. \"Course you are.\" He holds the door open for you. He holds the next one open as well.",
         "npc": [
          {
           "slot": "kid",
-          "bond": 3
+          "bond": 1
          }
         ],
         "arc": {
@@ -318,13 +371,12 @@
      }
     ]
    },
-   "hint": "The youngest lad has something to tell you about your number"
+   "hint": "The youngest lad wants to ask you something"
   },
   {
    "id": "lnm-2-last",
-   "title": "The last home game",
-   "stage": "screen",
-   "gameScreen": "match",
+   "title": "He's playing Saturday",
+   "stage": "3d",
    "after": {
     "beat": "lnm-1-offer",
     "weeks": [
@@ -335,9 +387,9 @@
    "n": 2,
    "event": {
     "id": "arc-lnm-2-last",
-    "title": "The last home game",
+    "title": "He's playing Saturday",
     "category": "life",
-    "place": "ground:pitch",
+    "place": "stadium:lounge",
     "size": "big",
     "rarity": "common",
     "template": "talk-scene",
@@ -345,12 +397,13 @@
     "speaker": "chairman",
     "trigger": {
      "when": [
-      "after-match"
+      "home:evening"
      ]
     },
     "setup": [
-     "Your last home game. Full time. The ground stays. Your mum is in the directors' box in a hat she's had since the christening. The chairman has the frame under a sheet on the halfway line.",
-     "{if arc.mid=='earn'}{kid.short} is one of the ball boys tonight. He hasn't taken his eyes off you.{/if}"
+     "A Thursday night, in the lounge at the ground. There's a hundred people, and a sheet on the wall.",
+     "Your mum's got her hat on, the one from the christening. She's got hold of a man's arm. \"He's not finished, you know,\" she's telling him. \"He's playing Saturday.\"",
+     "{if arc.mid=='earn' || arc.mid=='laugh'}{kid.short}'s by the food with his mouth full.{/if}"
     ],
     "talk": {
      "start": "a",
@@ -358,37 +411,36 @@
       "a": {
        "who": "chairman",
        "say": [
-        "The microphone. \"Before we unveil it...\" He looks at you. You've got about ten seconds."
+        "\"Now, before we whip this off,\" says {chairman.short}, into the microphone. He looks at you. He's forgotten your first name. You can see him looking for it."
        ],
        "replies": [
         {
          "id": "unveil",
-         "label": "Let him pull the sheet.",
+         "label": "Let him find it.",
          "tone": "humble",
          "end": "unveil"
         },
         {
          "id": "give",
-         "label": "Take the mic and give the number to the lad.",
+         "label": "Take the microphone. It's for the lad.",
          "tone": "brave",
+         "end": "give",
          "requires": [
           "arc.mid=='earn' || arc.mid=='laugh'"
-         ],
-         "end": "give"
+         ]
         },
         {
          "id": "fans",
-         "label": "\"The fans voted. Read it out.\"",
+         "label": "\"Read the vote out.\"",
          "tone": "confident",
+         "end": "fans",
          "requires": [
           "arc.path=='vote'"
-         ],
-         "end": "fans"
+         ]
         },
         {
          "id": "quiet",
-         "label": "Say nothing. Wave to your mum.",
-         "tone": "calm",
+         "label": "Wave at your mum.",
          "silent": true,
          "end": "unveil"
         }
@@ -398,29 +450,33 @@
      "ends": {
       "unveil": [
        {
-        "text": "The sheet comes off. Eight thousand people stand up for a shirt in a frame. Your mum is crying into the hat.",
+        "text": "He doesn't. He whips the sheet off. A hundred people clap a shirt. \"What a career it was,\" he says. You're stood next to him. Your mum's got her hand up.",
         "effects": {
-         "fans": 6
+         "fans": 6,
+         "reputation": 3
         },
         "npc": [
          {
+          "slot": "chairman",
+          "bond": 4
+         },
+         {
           "slot": "mum",
-          "bond": 6
+          "bond": 3
          }
         ],
         "arc": {
          "set": {
           "path": "framed"
          }
-        },
-        "cutscene": "cs-kit-room"
+        }
        }
       ],
       "give": [
        {
-        "text": "You say his name into the mic and the lad nearly drops the ball he's holding. The chairman looks at the frame, then puts his arm round the boy.",
+        "text": "You say {kid.short} can have the number, when you've finished with it. He can't say anything. He's got a whole egg in there. He nods for about a minute. The chairman's got his arms round the glass, like somebody's going to take it off him.",
         "effects": {
-         "fans": 8
+         "fans": 6
         },
         "npc": [
          {
@@ -429,6 +485,7 @@
          },
          {
           "slot": "chairman",
+          "bond": -5,
           "grudge": 3
          },
          {
@@ -440,22 +497,30 @@
          "set": {
           "path": "given"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "fans": [
        {
-        "text": "The chairman reads it out: keep it in use, for whoever earns it. The ground claps for the next one, whoever he is.",
+        "text": "He has to find his glasses. \"Four thousand and twelve of you,\" he reads, \"have put, he's still playing, you plank.\" He's read it out before he's seen it. Your mum's the first one up.",
         "effects": {
-         "fans": 5
+         "fans": 8
         },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": -4
+         },
+         {
+          "slot": "mum",
+          "bond": 4
+         }
+        ],
         "arc": {
          "set": {
-          "path": "vote"
+          "path": "fans"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      }
@@ -478,45 +543,43 @@
      }
     ]
    },
-   "hint": "Your last home game"
+   "hint": "There's a do on in the lounge at the ground"
   },
   {
    "id": "lnm-3-after",
-   "title": "A season on",
+   "title": "Only asking",
    "stage": "phone",
    "after": {
     "beat": "lnm-2-last",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     6,
+     14
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-lnm-3-after",
-    "title": "A season on",
+    "title": "Only asking",
     "category": "life",
     "place": "home",
     "size": "small",
     "rarity": "common",
     "template": "text-thread",
     "screen": "telltale",
-    "speaker": "chairman",
+    "speaker": "kid",
     "trigger": {
      "when": [
       "home:evening"
      ]
     },
-    "setup": [
-     "A season on. A text from {kid.short}: a photo of the dressing room peg with a shirt on it."
-    ],
+    "setup": [],
     "talk": {
      "start": "a",
      "nodes": {
       "a": {
        "who": "kid",
        "say": [
-        "{if arc.path=='given'}\"First goal in it. Thought you should see first.\"{/if}{if !arc.path=='given'}\"Got my first start. Number 44. Still counts.\"{/if}"
+        "{if arc.path=='given'}\"hows your knees\" \"only asking\"{/if}{if arc.path=='framed'}\"theyve moved you\" \"youre by the toilets now\"{/if}{if arc.path=='fans'}\"they did the numbers today\" \"youve still got yours\" \"i checked\"{/if}"
        ],
        "replies": [
         {
@@ -527,8 +590,8 @@
         },
         {
          "id": "text",
-         "label": "\"Proud of you. Keep going.\"",
-         "tone": "calm",
+         "label": "\"never been better mate\"",
+         "tone": "confident",
          "end": "text"
         }
        ]
@@ -538,22 +601,32 @@
       "ring": [
        {
         "if": "arc.path=='given'",
-        "text": "He talks for twenty minutes about one goal. He's doing your celebration, badly.",
+        "text": "He answers before it's rung. \"Is it your knees?\" he says. He's in one of your old training tops. He's had it on since the do, with your number on the back.",
         "npc": [
          {
           "slot": "kid",
-          "bond": 6
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "rang-me-about-the-number",
+          "strength": 2
          }
         ],
         "arc": {
          "end": "passed-on"
         },
-        "cutscene": "cs-number-retired",
         "book": "my-number-on-the-lad"
        },
        {
         "if": "arc.path=='framed'",
-        "text": "He talks for twenty minutes about one start. Your shirt is still in its frame in the bar.",
+        "text": "He holds the phone up so you can hear. There's a queue. \"Was he good?\" says a little lad. \"He's still going,\" says {kid.short}. \"Is he?\" says the little lad. \"How?\"",
+        "effects": {
+         "fans": 2
+        },
         "npc": [
          {
           "slot": "kid",
@@ -566,11 +639,12 @@
         "unlock": "cs-number-retired"
        },
        {
-        "text": "He tells you he's going to earn the number the fans kept open. Then he hangs up to go to the gym.",
+        "text": "\"I'm not after it,\" he says. \"I was only looking.\" There's a bit of a gap. \"What size are your boots?\"",
         "npc": [
          {
           "slot": "kid",
-          "bond": 4
+          "bond": 4,
+          "respect": 2
          }
         ],
         "arc": {
@@ -580,29 +654,29 @@
       ],
       "text": [
        {
-        "if": "arc.path=='vote'",
-        "text": "He sends a thumbs up, then: \"I'll get it.\"",
+        "if": "arc.path=='given'",
+        "text": "\"ok\" he sends. Then: \"what about your back\" He's wearing one of your old training tops, with the number on. His mum's had to hide it to wash it.",
         "npc": [
          {
           "slot": "kid",
-          "bond": 4,
-          "respect": 2
+          "bond": 3
          }
         ],
-        "effects": {
-         "fans": 2
-        },
         "arc": {
-         "end": "the-fans-vote"
-        }
+         "end": "passed-on"
+        },
+        "book": "my-number-on-the-lad"
        },
        {
         "if": "arc.path=='framed'",
-        "text": "He sends back a photo of your old shirt in its frame, with him pulling a face next to it.",
+        "text": "He sends you a photo. It's him, next to your shirt, with his thumb up. There's a man behind him coming out of the toilets, doing his belt up.",
+        "effects": {
+         "team": 1
+        },
         "npc": [
          {
           "slot": "kid",
-          "bond": 4
+          "bond": 3
          }
         ],
         "remember": [
@@ -618,25 +692,16 @@
         "unlock": "cs-number-retired"
        },
        {
-        "text": "He sends back a photo of himself in your number, doing your celebration, badly.",
+        "text": "\"good\" he sends. \"good\" Then: \"how old are you again\"",
         "npc": [
          {
           "slot": "kid",
-          "bond": 6,
-          "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "kid",
-          "tag": "gave-me-the-number",
-          "strength": 3
+          "bond": 3
          }
         ],
         "arc": {
-         "end": "passed-on"
-        },
-        "book": "my-number-on-the-lad"
+         "end": "the-fans-vote"
+        }
        }
       ]
      }
@@ -659,7 +724,7 @@
      }
     ]
    },
-   "hint": "A season on, your number"
+   "hint": "The youngest lad's texting you"
   }
  ]
 }

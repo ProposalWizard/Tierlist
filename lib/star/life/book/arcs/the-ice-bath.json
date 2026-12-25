@@ -1,8 +1,8 @@
 {
  "id": "arc-the-ice-bath",
- "title": "Ten minutes in the ice",
+ "title": "The ice cream van",
  "owner": "physio",
- "summary": "The physio bets you can't last ten minutes in the ice bath, longer than the toughest lad in the squad. Weeks later he's injured and grumpy and needs somebody. Next season the stopwatch comes out again, and after that he has one last go.",
+ "summary": "The hardest man in the squad's in the ice bath up to his chest, and he's humming. It's the tune off the ice cream van. The physio's got a stopwatch, and nobody's ever done eleven minutes. A few weeks later you come in early, and he can't get his sock on.",
  "size": "small",
  "about": {
   "who": [
@@ -46,30 +46,30 @@
  "ends": [
   {
    "id": "ice-king",
-   "title": "The ice king",
-   "text": "You lasted longest in the ice bath, and your time is on the whiteboard in the physio room."
+   "title": "Twelve minutes eleven",
+   "text": "Your time's at the top of the whiteboard in the physio's room. You've still got one toe that's not come back."
   },
   {
    "id": "frozen-out",
-   "title": "Frozen out",
-   "text": "You got out first. Twice. The lads have a name for you now."
+   "title": "That tune",
+   "text": "You're not at the top of the board. Somebody does the ice cream van whenever you walk in. Everybody does it now. Nobody can stop."
   },
   {
    "id": "last-in-the-ice",
-   "title": "Together",
-   "text": "You did his rehab with him when he was hurt. On his last day you sat in the ice bath together and got out at the same time. Nobody wrote it down."
+   "title": "Which one of you do I put?",
+   "text": "There's one time at the top of the physio's whiteboard, and there's two names. One of them got in. The other one did the tune."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "ice-1-bath",
-   "title": "The ice bath",
+   "title": "Nine minutes",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-ice-1-bath",
-    "title": "The ice bath",
+    "title": "Nine minutes",
     "category": "staff",
     "place": "compound:physio-room",
     "size": "small",
@@ -83,7 +83,7 @@
      ]
     },
     "setup": [
-     "Recovery day. {physio.name} is holding a stopwatch over the ice bath. {hard.name} is already in it up to his chest and humming."
+     "Recovery day. {hard.name}'s in the ice bath up to his chest. He's humming. It's the tune off the ice cream van."
     ],
     "talk": {
      "start": "i1",
@@ -91,7 +91,7 @@
       "i1": {
        "who": "physio",
        "say": [
-        "\"He's done nine minutes. Nobody's beaten ten in this club. Get in.\""
+        "\"Nine minutes, he's done. Nobody's ever done eleven. Are you getting in, or are you just stood there?\""
        ],
        "replies": [
         {
@@ -103,14 +103,17 @@
         },
         {
          "id": "bet",
-         "label": "\"What do I get if I do eleven?\"",
+         "label": "\"What do I get for eleven?\"",
          "tone": "confident",
          "goto": "i2",
-         "told": "eleven"
+         "told": "eleven",
+         "set": [
+          "bet"
+         ]
         },
         {
          "id": "no",
-         "label": "\"I'll watch, thanks.\"",
+         "label": "\"I'm just stood here.\"",
          "tone": "calm",
          "end": "watched",
          "told": "watch"
@@ -125,16 +128,42 @@
        ]
       },
       "i2": {
+       "who": "physio",
+       "say": [
+        "{if said:bet}\"Cold,\" she says.{/if} You get in at the other end. Your feet go first. She's counting out loud. \"Four minutes. Five. Five and a half.\" It's gone very quiet. {hard.short}'s stopped humming."
+       ],
+       "replies": [
+        {
+         "id": "hum",
+         "label": "Pick the tune up where he left off.",
+         "tone": "confident",
+         "end": "stayed"
+        },
+        {
+         "id": "ask",
+         "label": "\"You all right, mate?\"",
+         "tone": "kind",
+         "goto": "i3"
+        },
+        {
+         "id": "out",
+         "label": "Get out.",
+         "tone": "humble",
+         "end": "got-out"
+        }
+       ]
+      },
+      "i3": {
        "who": "hard",
        "say": [
-        "Five minutes in, {hard.short} is still humming. Your feet stopped being yours two minutes ago."
+        "\"Me? Course I am. Why?\" He starts up again, from the beginning, a lot louder. He's got all his breath back."
        ],
        "replies": [
         {
          "id": "stay",
          "label": "Stay in.",
          "tone": "brave",
-         "end": "stayed"
+         "end": "outlasted"
         },
         {
          "id": "out",
@@ -148,9 +177,10 @@
      "ends": {
       "stayed": [
        {
-        "text": "Eleven minutes. {hard.short} gets out at ten and a half and shakes your hand with fingers that don't work. {physio.short} writes your time on the whiteboard.",
+        "text": "He goes to say something, and it comes out as a sort of a honk, and that's his breath gone. He's up the side. \"That's cheating,\" he says. He can't open his hands. Eleven minutes two. It goes up on the whiteboard.",
         "effects": {
-         "team": 2
+         "team": 2,
+         "energy": -6
         },
         "npc": [
          {
@@ -175,14 +205,41 @@
          "set": {
           "path": "won"
          }
+        },
+        "book": "ice-bath-record"
+       }
+      ],
+      "outlasted": [
+       {
+        "text": "You do ten. He gets out at twelve, and he goes and eats a banana in front of you, to show you he can hold one.",
+        "effects": {
+         "team": 1,
+         "energy": -6
+        },
+        "npc": [
+         {
+          "slot": "hard",
+          "bond": 4,
+          "respect": 3
+         },
+         {
+          "slot": "physio",
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "lost"
+         }
         }
        }
       ],
       "got-out": [
        {
-        "text": "You last six minutes and come out pink. {hard.short} does twelve to make a point.",
+        "text": "\"Six minutes,\" says the physio, so everybody can hear. {hard.short} does another six on top. He does a bit of harmony.",
         "effects": {
-         "team": 1
+         "team": 1,
+         "energy": -3
         },
         "npc": [
          {
@@ -199,7 +256,10 @@
       ],
       "watched": [
        {
-        "text": "{hard.short} does ten minutes on his own and gets a round of applause. He looks at you while he gets it.",
+        "text": "He does twelve on his own. Everybody's got that tune in their head by dinner. The gaffer's doing it on the stairs.",
+        "effects": {
+         "team": 1
+        },
         "npc": [
          {
           "slot": "hard",
@@ -232,12 +292,12 @@
      }
     ]
    },
-   "hint": "The physio has a stopwatch",
+   "hint": "The physio's got a stopwatch",
    "cutscene": "cs-physio-room"
   },
   {
    "id": "ice-1b-rehab",
-   "title": "Eleven weeks",
+   "title": "It's shrunk",
    "stage": "3d",
    "after": {
     "beat": "ice-1-bath",
@@ -248,9 +308,9 @@
    },
    "event": {
     "id": "arc-ice-1b-rehab",
-    "title": "Eleven weeks",
+    "title": "It's shrunk",
     "category": "staff",
-    "place": "training:corridor",
+    "place": "compound:physio-room",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -261,33 +321,55 @@
       "arrive:training"
      ]
     },
-    "setup": [],
+    "setup": [
+     "You're in at seven, because you can't sleep. The physio room light's on. {hard.name}'s on the floor with one sock on. He's got the other one in his hand, and he can't get down to his foot."
+    ],
     "talk": {
      "start": "h1",
      "nodes": {
       "h1": {
        "who": "hard",
        "say": [
-        "{hard.name} is on the physio bed with his thigh strapped. \"Eleven weeks. I'm thirty-odd. Eleven weeks at my age is a year.\" {physio.short} is writing a rehab plan and not looking at either of you."
+        "\"It's shrunk,\" he says. \"This sock.\""
        ],
        "replies": [
         {
-         "id": "rehab",
-         "label": "\"I'll do the rehab sessions with you.\"",
+         "id": "sock",
+         "label": "Put his sock on for him.",
          "tone": "kind",
-         "end": "rehab"
+         "goto": "h2"
         },
         {
-         "id": "text",
-         "label": "\"I'll text you the team news.\"",
+         "id": "tea",
+         "label": "\"D'you want a tea?\"",
          "tone": "calm",
          "end": "text"
         },
         {
-         "id": "fine",
-         "label": "\"You'll be fine.\"",
+         "id": "lads",
+         "label": "\"How old are you now?\"",
          "tone": "cold",
          "end": "fine"
+        }
+       ]
+      },
+      "h2": {
+       "who": "hard",
+       "say": [
+        "He's looking at the ceiling. \"It's only first thing. It goes off by nine. I'm in here every morning. I like an early start.\""
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"Does anybody know?\"",
+         "tone": "honest",
+         "end": "rehab"
+        },
+        {
+         "id": "other",
+         "label": "\"Give us your other foot.\"",
+         "tone": "kind",
+         "end": "rehab"
         }
        ]
       }
@@ -295,7 +377,7 @@
      "ends": {
       "rehab": [
        {
-        "text": "Six mornings at seven, in the pool and on the bike. He swears at every length. On the last one he says, \"Thanks, son,\" to the water.",
+        "text": "\"Know what?\" he says. You're in at seven every day that week, and the week after. You do his foot, and he does your crossword for you, wrong, in pen.",
         "effects": {
          "energy": -6,
          "team": 2
@@ -321,45 +403,46 @@
         ],
         "arc": {
          "set": {
-          "mid": "rehab"
+          "mid": "sock"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "text": [
        {
-        "text": "You text him the team every Friday. He texts back his own, every Friday, and it's always better.",
+        "text": "\"Go on, then.\" You take your time with the kettle. When you get back he's got his shoes on, and he's sat on a chair like nothing's happened. The sock's in the bin.",
+        "effects": {
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "hard",
-          "bond": 4
+          "bond": 4,
+          "respect": 3
          }
         ],
         "arc": {
          "set": {
-          "mid": "text"
+          "mid": "tea"
          }
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ],
       "fine": [
        {
-        "text": "\"Course I will.\" He does it on his own, at six, before anyone's in.",
+        "text": "\"Thirty-odd,\" he says. He gets the sock on in the end. He's sweating. He's in at half past six after that.",
         "npc": [
          {
           "slot": "hard",
-          "bond": -2,
-          "grudge": 2
+          "bond": -4,
+          "grudge": 3
          }
         ],
         "arc": {
          "set": {
           "mid": "fine"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -381,24 +464,23 @@
      }
     ]
    },
-   "hint": "The hard man has bad news"
+   "hint": "Somebody's in before you"
   },
   {
    "id": "ice-2-again",
-   "title": "The whiteboard",
-   "stage": "screen",
-   "gameScreen": "tactics",
+   "title": "Twelve minutes ten",
+   "stage": "3d",
    "after": {
     "beat": "ice-1-bath",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     8,
+     18
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-ice-2-again",
-    "title": "The whiteboard",
+    "title": "Twelve minutes ten",
     "category": "staff",
     "place": "compound:physio-room",
     "size": "small",
@@ -412,84 +494,83 @@
      ]
     },
     "setup": [
-     "A season on. {physio.short} has the stopwatch out again, and the whiteboard has a new name at the top.",
-     "{if told(got-in)}\"Last year you just got in.\"{/if}{if told(eleven)}\"Still nothing for eleven, before you ask.\"{/if}{if told(watch)}\"Just watching again?\"{/if}{if told(quiet)}\"Not a word out of you last year.\"{/if}"
+     "There's a new name at the top of the physio's whiteboard. It's one of the kids. Twelve minutes ten. {physio.short}'s put a star on it.",
+     "{hard.short}'s stood there with his hands in his pockets. \"Somebody wants to do something about that,\" he says. He's not looking at anybody."
     ],
     "choices": [
      {
       "id": "in",
-      "label": "Get in and go for it.",
+      "label": "\"Go on, then. Get your stopwatch.\"",
       "tone": "brave",
       "outcomes": [
        {
-        "if": "arc.path=='won'",
-        "text": "Twelve minutes. The new name comes off and yours goes back up. You can't feel your legs until lunch.",
+        "if": "arc.mid=='sock'",
+        "text": "{hard.short}'s not allowed in. He gets a chair, and he sits by your head, and he does you the ice cream van, all the way through, about ninety times. Thirteen minutes. \"Which one of you do I put?\" says {physio.short}. She puts both.",
         "effects": {
-         "team": 2
-        },
-        "npc": [
-         {
-          "slot": "physio",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "ice-king",
-         "set": {
-          "ended": "ice-king"
-         },
-         "next": "ice-3-lastone",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        },
-        "book": "ice-bath-record"
-       },
-       {
-        "if": "!arc.path=='won'",
-        "chance": 0.5,
-        "text": "Seven minutes and out. Somebody shouts \"Frozen out!\" and it sticks.",
-        "effects": {
-         "team": 1
-        },
-        "arc": {
-         "end": "frozen-out",
-         "set": {
-          "ended": "frozen-out"
-         },
-         "next": "ice-3-lastone",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       },
-       {
-        "if": "!arc.path=='won'",
-        "chance": 0.5,
-        "text": "Eleven minutes. The physio rubs out the top name and writes yours. {hard.short} claps slowly.",
-        "effects": {
-         "team": 2
+         "team": 3,
+         "energy": -8
         },
         "npc": [
          {
           "slot": "hard",
-          "bond": 2,
-          "respect": 4
+          "bond": 8,
+          "respect": 6
+         },
+         {
+          "slot": "physio",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "hard",
+          "tag": "did-the-tune-for-me",
+          "strength": 3
          }
         ],
         "arc": {
-         "end": "ice-king",
-         "set": {
-          "ended": "ice-king"
+         "end": "last-in-the-ice"
+        },
+        "book": "ice-bath-record"
+       },
+       {
+        "chance": 0.5,
+        "text": "\"Twelve,\" says {physio.short}. \"Twelve five.\" You're up the side. It's twelve minutes eight. {hard.short}'s gone before you've found your towel.",
+        "effects": {
+         "team": -1,
+         "energy": -8
+        },
+        "npc": [
+         {
+          "slot": "hard",
+          "bond": 1,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "frozen-out"
+        }
+       },
+       {
+        "text": "Twelve minutes eleven. \"That'll do,\" says {physio.short}. You can't get your hands to do anything. {hard.short} has to lift you out by the armpits. He's humming.",
+        "effects": {
+         "team": 3,
+         "energy": -8
+        },
+        "npc": [
+         {
+          "slot": "hard",
+          "bond": 5,
+          "respect": 4
          },
-         "next": "ice-3-lastone",
-         "afterWeeks": [
-          40,
-          60
-         ]
+         {
+          "slot": "physio",
+          "bond": 4,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "end": "ice-king"
         },
         "book": "ice-bath-record"
        }
@@ -497,219 +578,33 @@
      },
      {
       "id": "pass",
-      "label": "\"I'm retired from that.\"",
+      "label": "\"It's only a board.\"",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.path=='won'",
-        "text": "\"Retired champion,\" {physio.short} says, and leaves your old time in a box at the side.",
-        "npc": [
-         {
-          "slot": "physio",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "ice-king",
-         "set": {
-          "ended": "ice-king"
-         },
-         "next": "ice-3-lastone",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        },
-        "book": "ice-bath-record"
-       },
-       {
-        "text": "\"Again?\" The lads do the noise. You know the noise.",
-        "effects": {
-         "team": 1
-        },
-        "arc": {
-         "end": "frozen-out",
-         "set": {
-          "ended": "frozen-out"
-         },
-         "next": "ice-3-lastone",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "physio",
-      "pick": "physio"
-     },
-     {
-      "slot": "hard",
-      "pick": "squad",
-      "where": [
-       "veteran"
-      ],
-      "order": "best"
-     }
-    ]
-   },
-   "hint": "Next season, the stopwatch comes out again"
-  },
-  {
-   "id": "ice-3-lastone",
-   "title": "One last go",
-   "stage": "3d",
-   "after": {
-    "beat": "ice-2-again",
-    "seasons": [
-     1,
-     1
-    ]
-   },
-   "n": 3,
-   "event": {
-    "id": "arc-ice-3-lastone",
-    "title": "One last go",
-    "category": "staff",
-    "place": "training:corridor",
-    "size": "small",
-    "rarity": "callback",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "physio",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "{hard.short}'s last day before he retires. {physio.short} has filled the ice bath and found the old stopwatch. \"One more. You two. For the board.\""
-    ],
-    "choices": [
-     {
-      "id": "watch",
-      "label": "Hold the stopwatch for him.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='won'",
-        "text": "He does thirteen minutes on his own. He gets out, looks at the board where your name is, and leaves it there. \"Yours,\" he says.",
-        "effects": {
-         "team": 2
-        },
-        "npc": [
-         {
-          "slot": "physio",
-          "bond": 4,
-          "respect": 2
-         },
-         {
-          "slot": "hard",
-          "respect": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "hard",
-          "tag": "beat-me-in-the-ice",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "ice-king"
-        },
-        "book": "ice-bath-record"
-       },
-       {
-        "text": "Thirteen minutes. He writes his own name at the top in marker and caps the pen like a full stop.",
+        "text": "\"It is,\" he says. Your eleven minutes is still on there, right down at the bottom. He's leaning on it. When he goes, it's on his sleeve.",
         "effects": {
          "team": 1
         },
         "npc": [
          {
           "slot": "hard",
-          "respect": -2
+          "bond": -3,
+          "respect": -4
          }
         ],
         "arc": {
          "end": "frozen-out"
         }
-       }
-      ]
-     },
-     {
-      "id": "in",
-      "label": "Get in with him.",
-      "tone": "brave",
-      "outcomes": [
-       {
-        "if": "arc.mid=='rehab'",
-        "text": "You sit up to your chests, humming. At ten minutes he says \"together\" and you both get out at once. Nobody writes the time down.",
-        "effects": {
-         "team": 3
-        },
-        "npc": [
-         {
-          "slot": "hard",
-          "bond": 6,
-          "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "hard",
-          "tag": "got-out-with-me-on-my-last-day",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "last-in-the-ice"
-        }
        },
        {
-        "if": "arc.path=='won'",
-        "text": "You beat him again, by a minute. He doesn't mind. He's retiring.",
-        "effects": {
-         "team": 2
-        },
-        "npc": [
-         {
-          "slot": "physio",
-          "bond": 4,
-          "respect": 2
-         },
-         {
-          "slot": "hard",
-          "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "hard",
-          "tag": "beat-me-in-the-ice",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "ice-king"
-        },
-        "book": "ice-bath-record"
-       },
-       {
-        "text": "You last eight. He does fourteen to make his point, on his last day, at his age.",
-        "effects": {
-         "team": 1
-        },
+        "text": "\"It is,\" he says. The next morning the door's shut, and you can hear the ice cream van all the way down the corridor. It stops at about seven minutes.",
         "npc": [
          {
           "slot": "hard",
-          "respect": -2,
-          "bond": 2
+          "bond": -3,
+          "respect": -3
          }
         ],
         "arc": {
@@ -735,7 +630,7 @@
      }
     ]
    },
-   "hint": "The hard man's last day"
+   "hint": "There's a new name on the physio's board"
   }
  ]
 }
