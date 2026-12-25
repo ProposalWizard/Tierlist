@@ -18,7 +18,8 @@ export type { ActionName, ArgsOf, QueryName, ResultOf } from "../../../worker/co
 export type { BookArgs, BookName, BookResult } from "../../../worker/core/book";
 export { HubError, saying } from "./api";
 
-const again = (n: number, e: unknown) => n < 3 && e instanceof HubError && (e.code === "net" || e.code === "slow");
+/** Without a connection there is no use in asking three more times: the page says so at once, and asks again by itself when the connection is back. */
+const again = (n: number, e: unknown) => n < 3 && e instanceof HubError && (e.code === "slow" || (e.code === "net" && navigator.onLine !== false));
 /** The profile whose live line is open. While it is, an answer from that profile stays true until the hub says otherwise, so coming back to a tab or a screen asks nothing again. */
 let live: string | null = null;
 export const setLive = (space: string | null) => { live = space; };
