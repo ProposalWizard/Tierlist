@@ -2,6 +2,7 @@
 import { directory, spaceOf, type Env } from "./env";
 import { HUB } from "./core/kit";
 import { fileName, extOf } from "./core/views";
+import { readBody } from "./connector/signin";
 import { readTicket, same, sign, ticket } from "./lib/secret";
 import { answer, got, json, refuse } from "./lib/reply";
 import { pictureType } from "../shared/picture";
@@ -80,7 +81,7 @@ export async function takeUpload(req: Request, env: Env, url: URL): Promise<Resp
   const multi = env.MEDIA.resumeMultipartUpload(up.k, up.u);
   if (req.method === "PUT" && /^\d{1,5}$/.test(what)) { if (!req.body || !len) return refuse("bad", "That part was empty."); try { const p = await multi.uploadPart(Number(what), req.body); return json({ value: { part: p.partNumber, etag: p.etag } }); } catch (e) { console.warn("part", what, String(e)); return refuse("clash", "That part did not arrive. Send it again."); } }
   if (req.method === "POST" && what === "done") {
-    const b = (await req.json().catch(() => null)) as { parts?: { part: number; etag: string }[] } & Record<string, unknown> | null; if (!b?.parts?.length) return refuse("bad", "Say which parts were sent.");
+    const text = await readBody(req, 2_000_000), b = (await new Response(text || "null").json().catch(() => null)) as { parts?: { part: number; etag: string }[] } & Record<string, unknown> | null; if (!Array.isArray(b?.parts) || !b.parts.length) return refuse("bad", "Say which parts were sent.");
     try { const o = await multi.complete([...b.parts].sort((x, y) => x.part - y.part).map((p) => ({ partNumber: p.part, etag: p.etag }))); /* The sender knows the real size; a chat may only have guessed it when it asked for the link. */ const want = Number(b.bytes) > 0 ? Number(b.bytes) : up.b; if (want && o.size !== want) { await env.MEDIA.delete(up.k); return refuse("clash", "Part of the file never arrived. Upload it again."); } return await ready(o.size, b); }
     catch (e) { const o = await env.MEDIA.head(up.k); if (o) return ready(o.size, b); console.warn("complete", String(e)); return refuse("clash", "The parts did not fit together. Upload it again."); }
   }
