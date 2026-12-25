@@ -5,6 +5,8 @@
  * and caps (lib/star/storyMode/storyWear.ts); how they look in a scene is film.mjs and the test page's ?page=cast.
  *
  *   npx tsx scripts/story-mode/bench/figure.mts --who=dad,len --clip=idle:0.4,walk:0.3 [--views=25,90,180] [--head|--chest] [--place=kitchen] [--ch=1] [--id=scene] [--out=<dir>]
+ *   --pose=fold-arms[:0.7]   a hold on top of the clip, as the director puts it there, and how deep his hands go into him (cm)
+ *   --ground                 he sits on the ground (the clip's chair is under it)
  */
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -15,9 +17,10 @@ import { MiniCanvas, MiniPath } from "../setbench/peek/minicanvas";
 (globalThis as any).Path2D = MiniPath;
 
 const args = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)(?:=(.*))?$/.exec(a); return m ? [m[1], m[2] ?? "1"] : [a, "1"]; })) as Record<string, string>;
-const { Img, THREE, nodeLoader, pose } = await import("../../walk3d/lib.mts");
+const { Img, THREE, nodeLoader, pose, person: matchMan, loadAll } = await import("../../walk3d/lib.mts");
 const { createStubPeople } = await import("../../../lib/star/cutscene/peopleStub");
 const { CLIP_ALIASES } = await import("../../../lib/star/cutscene/presets/clips");
+const { applyPose, seatedLegs, kneeRest } = await import("../../../lib/star/cutscene/perform3d");
 const { castMember, CAST_IDS } = await import("../../../lib/star/storyMode/cast");
 
 const who = args.who === "all" || !args.who ? CAST_IDS : args.who.split(","), clips = (args.clip ?? "idle:0.4").split(",").map((c) => c.split(":")), views = (args.views ?? "25,90,180").split(",").map(Number);
@@ -44,6 +47,33 @@ function layers(actor: any): Layer[] {
     else { const c = /hair/i.test(o.name) && u.uHairK?.value ? (u.uHairK.value.isColor ? u.uHairK.value : new THREE.Color(u.uHairK.value.x, u.uHairK.value.y, u.uHairK.value.z)) : o.material?.color, k = c ? srgb(c) : ([120, 90, 70] as [number, number, number]); if (/hair/i.test(o.name) && args.list) console.log(o.name, k); list.push({ mesh: o, colour: () => k }); }
   });
   return list;
+}
+
+/** How far his hands are inside his trunk, thighs or head: the deepest point (cm), by part, on his own skin and clothes. */
+function inside(actor: any, L: Layer[]): string {
+  const part = (n: string) => (/Hand/.test(n) ? (n.startsWith("Left") ? "hand L" : "hand R") : /ForeArm/.test(n) ? (n.startsWith("Left") ? "fore L" : "fore R") : /Arm$/.test(n) ? "" : /UpLeg/.test(n) ? "thigh" : /Spine|Hips/.test(n) ? "trunk" : /Head|neck/i.test(n) ? "head" : "");
+  const pts: { p: any; n: any; k: string }[] = [], v = new THREE.Vector3(), q = new THREE.Vector3();
+  for (const { mesh } of L) {
+    if (!mesh.isSkinnedMesh || !/Body|Cloth/.test(mesh.name)) continue;
+    const g = mesh.geometry, P = g.getAttribute("position"), N = g.getAttribute("normal"), si = g.getAttribute("skinIndex"), sw = g.getAttribute("skinWeight"), step = 1;
+    for (let i = 0; i < P.count; i += step) {
+      let b = 0; for (let e = 1; e < 4; e++) if (sw.getComponent(i, e) > sw.getComponent(i, b)) b = e;
+      const bone = mesh.skeleton.bones[si.getComponent(i, b)], k = part(bone.name); if (!k) continue;
+      mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld);
+      const m = new THREE.Matrix4().multiplyMatrices(bone.matrixWorld, mesh.skeleton.boneInverses[si.getComponent(i, b)]).multiply(mesh.bindMatrix);
+      q.set(N.getX(i), N.getY(i), N.getZ(i)).transformDirection(m);
+      pts.push({ p: v.clone(), n: q.clone(), k });
+    }
+  }
+  const worst: Record<string, number> = {}, G = new Map<string, typeof pts>(), key = (x: number, y: number, z: number) => `${x}|${y}|${z}`, f = (x: number) => Math.floor(x / 0.05);
+  for (const t of pts) { const c = key(f(t.p.x), f(t.p.y), f(t.p.z)); (G.get(c) ?? G.set(c, []).get(c)!).push(t); }
+  for (const a of pts) {
+    if (!a.k.startsWith("hand")) continue;
+    const near: Record<string, [number, number]> = {}, X = f(a.p.x), Y = f(a.p.y), Z = f(a.p.z);
+    for (let x = -1; x < 2; x++) for (let y = -1; y < 2; y++) for (let z = -1; z < 2; z++) for (const t of G.get(key(X + x, Y + y, Z + z)) ?? []) { if (t.k === a.k || t.k.at(-1) === a.k.at(-1)) continue; const d = t.p.distanceTo(a.p); if (d < (near[t.k]?.[0] ?? 0.09)) near[t.k] = [d, q.copy(a.p).sub(t.p).dot(t.n)]; }
+    for (const k in near) if (near[k][1] < 0) { const n = `${a.k} in ${k}`; worst[n] = Math.max(worst[n] ?? 0, -near[k][1] * 100); }
+  }
+  return Object.entries(worst).filter(([, d]) => d > 0.5).map(([k, d]) => `${k} ${d.toFixed(1)}`).join(", ") || "clear";
 }
 
 /** One view: turned by `yaw` degrees, flat shading in two tones, an ink line where the depth jumps. */
@@ -78,20 +108,73 @@ function draw(L: Layer[], yaw: number, cy: number, tall: number): InstanceType<t
   return small;
 }
 
+if (args.search) {
+  const men = await Promise.all(who.map(async (id) => { const m = castMember(id, { id: "", chapter: 1, place: "kitchen" } as never), actor: any = await people.create({ id, role: m.role, look: m.look, outline: true, castShadow: false } as any), L = layers(actor); return { id, actor, p: actor.person ?? actor.p, L }; }));
+  let sd = 7; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647), base = (args.from ?? "0,0.035,0.05,0.45,-0.03,0.1,-0.12,0.3,-1,0.75").split(",").map(Number), span = [0.08, 0.06, 0.05, 0.25, 0.06, 0.06, 0.3, 0.3, 0.5, 0.5];
+  let best = 1e9, at = base;
+  for (let n = 0; n < Number(args.search); n++) {
+    const P = n ? at.map((v, i) => v + (rnd() - 0.5) * 2 * span[i] * (n < Number(args.search) / 2 ? 1 : 0.35)) : base; (globalThis as any).__fold = P;
+    const box = [[-0.09, 0.03], [-0.03, 0.08], [0.03, 0.115], [0.1, 0.6], [-0.08, 0.03], [0.05, 0.125], [-0.4, 0.2], [0, 0.6], [-1.6, -0.4], [0.4, 1.4]]; let sum = P.reduce((k, v, i) => k + 20000 * Math.max(0, box[i][0] - v, v - box[i][1]) ** 2, 0); const said: string[] = [];
+    for (const { id, actor, p, L } of men) for (const [clip, t] of clips) {
+      const him = { p, meshes: L.map((l) => l.mesh).filter((o: any) => o.isSkinnedMesh), parts: [], k: 1 } as any;
+      pose(him, clip, Number(t)); actor.beginFrame?.(); applyPose(actor, "fold-arms", 1, { T: THREE, t: 1.3, local: 1.3, yaw: 0, root: [0, 0, 0], seed: 0.4 });
+      p.root.updateMatrixWorld(true); for (const o of him.meshes) o.skeleton.update();
+      const w = inside(actor, L), d = [...w.matchAll(/ (\d+\.\d)/g)].map((x) => Number(x[1])); sum += d.reduce((a, b) => a + b * b, 0); said.push(`${id} ${w}`);
+      if (sum >= best) break;
+    }
+    if (sum < best) { best = sum; at = P; console.log(n, sum.toFixed(1), P.map((v) => v.toFixed(3)).join(","), "|", said.join(" | ")); }
+  }
+  process.exit(0);
+}
+
+/** How wide his arms are, as a share of his height: the skin across the arm (90th of 100 points' distance, both ways), stood at rest. */
+function arms(L: Layer[]): string {
+  const say: string[] = []; let k = 1;
+  for (const { mesh } of L) {
+    if (mesh.name !== "Body" && mesh.name !== "Cloth") continue;
+    const si = mesh.geometry.getAttribute("skinIndex"), sw = mesh.geometry.getAttribute("skinWeight"), B = mesh.skeleton.bones, v = new THREE.Vector3();
+    mesh.updateWorldMatrix(true, true); mesh.skeleton.update();
+    const at = (n: string) => new THREE.Vector3().setFromMatrixPosition(B.find((b: any) => b.name === n)!.matrixWorld);
+    let top = -9, low = 9; const n = si.count, P: [string, THREE.Vector3][] = [];
+    for (let i = 0; i < n; i++) { mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld); top = Math.max(top, v.y); low = Math.min(low, v.y); let b = 0; for (let q = 1; q < 4; q++) if (sw.getComponent(i, q) > sw.getComponent(i, b)) b = q; P.push([B[si.getComponent(i, b)].name, v.clone()]); }
+    if (mesh.name === "Body") { k = 1.8 / (top - low); say.push(`tall ${(top - low).toFixed(2)} m; at 1.80 m:`); }
+    for (const side of ["Left", "Right"]) for (const [name, a, b, mid] of [["upper arm", "Arm", "ForeArm", 0.4], ["forearm", "ForeArm", "Hand", 0.3]] as [string, string, string, number][]) {
+      const A = at(side + a), ax = at(side + b).sub(A), len = ax.length(); ax.normalize();
+      const u = new THREE.Vector3(0.3, 0.2, 1).cross(ax).normalize(), w = ax.clone().cross(u), pts = P.filter(([q, p]) => q === side + a && Math.abs(p.clone().sub(A).dot(ax) / len - mid) < 0.12).map(([, p]) => p.clone().sub(A));
+      if (pts.length < 6) continue;
+      let min = 9, max = 0; for (let g = 0; g < 12; g++) { const d = u.clone().multiplyScalar(Math.cos(g * Math.PI / 12)).addScaledVector(w, Math.sin(g * Math.PI / 12)), t = pts.map((q) => q.dot(d)), W = Math.max(...t) - Math.min(...t); min = Math.min(min, W); max = Math.max(max, W); }
+      say.push(`${mesh.name} ${side} ${name} ${(100 * k * min).toFixed(1)} x ${(100 * k * max).toFixed(1)} cm`);
+    }
+  }
+  return say.join(" · ");
+}
+
 const scene = { id: args.id ?? "", chapter: Number(args.ch ?? 1), place: args.place ?? "kitchen" };
 for (const id of who) {
-  const over = { ...(args.wear ? JSON.parse(args.wear) : null), ...(args.on ? { on: JSON.parse(args.on) } : null) }, m = castMember(id, scene, over as never), t0 = performance.now();
+  const over = { ...(args.wear ? JSON.parse(args.wear) : null), ...(args.on ? { on: JSON.parse(args.on) } : null) }, m = castMember(/:/.test(id) ? "you" : id, scene, over as never), t0 = performance.now();
   if (args.bare) delete (m.look as any).extras;
-  const actor: any = await people.create({ id, role: m.role, look: m.look, outline: true, castShadow: false } as any), p = actor.person ?? actor.p, L = layers(actor), extra = L.find((l) => l.mesh.name === "StoryWear");
+  // --who=h1:c2 : a match player as the match makes him (head : build), in his kit
+  const actor: any = /^\w\d:\w\d$/.test(id) ? { person: (await matchMan(await loadAll(), id.split(":")[0] as never, id.split(":")[1] as never)).p } : await people.create({ id, role: m.role, look: m.look, outline: true, castShadow: false } as any), p = actor.person ?? actor.p, L = layers(actor), extra = L.find((l) => l.mesh.name === "StoryWear");
   console.log(`${id}: made in ${Math.round(performance.now() - t0)} ms · ${L.map((l) => l.mesh.name || "?").join(" ")}${extra ? ` · extras ${Math.round(extra.mesh.geometry.getAttribute("position").count / 3)} triangles` : ""}`);
+  if (args.arms) console.log(`  ${id} ${arms(L)}`);
+  if (args.tris) console.log(`  ${id} triangles: ${L.map((l) => `${l.mesh.name} ${(l.mesh.geometry.index?.count ?? l.mesh.geometry.getAttribute("position").count) / 3}`).join(", ")}`);
   const sheet = new Img(W * views.length * clips.length, H);
   clips.forEach(([clip, t], ci) => {
     const him = { p, meshes: L.map((l) => l.mesh).filter((o: any) => o.isSkinnedMesh), parts: [], k: 1 } as any;
     const did = [clip, ...((CLIP_ALIASES as any)[clip] ?? []).map((c: any) => c.clip)].some((c) => { try { pose(him, c, Number(t ?? 0.3)); return true; } catch { return false; } });
     if (!did) { console.log(`  no clip ${clip}`); return; }
+    if (args.pose || args.ground) {
+      const [name, amt] = (args.pose ?? "stand").split(":"), root: [number, number, number] = [0, args.ground ? -0.36 : 0, 0], c = { T: THREE, t: 1.3, local: 1.3, yaw: 0, root, seed: 0.4 };
+      if (args.ground) { p.root.position.y = -0.36; p.root.updateMatrixWorld(true); }
+      if (args.pose) applyPose(actor, name as never, Number(amt ?? 1), c);
+      if (/seat|sit/.test(clip)) { seatedLegs(THREE, actor, 0, 0, 1); if (args.ground) kneeRest(actor, c, 1); }
+      if (args.clear) actor.clearArms?.(1, []);
+      p.root.updateMatrixWorld(true); for (const o of him.meshes) o.skeleton.update();
+      console.log(`  ${id} ${clip}:${t} ${args.pose ?? ""} ${inside(actor, L)}`);
+    }
     const head = p.bones.Head.getWorldPosition(new THREE.Vector3());
     views.forEach((yaw, vi) => { const pic = args.head ? draw(L, yaw, head.y + 0.08, 0.5) : args.chest ? draw(L, yaw, head.y - 0.22, 0.8) : draw(L, yaw, 0.98, 2.2); pic.text(`${id} ${clip}`, 6, H - 14, [60, 60, 66], 1); sheet.blit(pic, W * (ci * views.length + vi), 0); });
   });
-  sheet.save(path.join(out, `${id}${args.head ? "-head" : args.chest ? "-chest" : ""}.png`));
+  sheet.save(path.join(out, `${id.replace(":", "-")}${args.head ? "-head" : args.chest ? "-chest" : ""}.png`));
 }
 people.dispose();

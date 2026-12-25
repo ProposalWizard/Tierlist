@@ -331,10 +331,30 @@ function talkPose(a: CutsceneActor, pose: PoseHold, w: number, c: PoseCtx): bool
       one("R", 0.2, up("shoulder.R") - 0.02 + 0.025 * beat(1.3), 0.33, [-0.05, 1, 0.18], [-0.35, 0, 1], [0.6, -1, -0.1]); a.hand("R", "point", w);
       return true;
     case "fold-arms": {
-      // the right forearm over the left one, high on the chest, a hand round each upper arm
-      const y = up("chest");
-      one("L", -0.06, y - 0.05, 0.19, [-0.9, 0.2, -0.38], [0.15, 0.1, -1], [0.75, -1, -0.05]); a.hand("L", "grip", w * 0.55);
-      one("R", -0.07, y + 0.04, 0.235, [-0.86, 0.26, -0.5], [0.2, 0, -1], [0.75, -1, -0.05]); a.hand("R", "grip", w * 0.7);
+      // sat down he keeps his hands on his thighs, as the seated clips have them (on the ground: kneeRest). Over a chest bent
+      // forward folded arms are still inside it on the broader men.
+      // (and in a coat: it is too thick for his hands to find room)
+      if (a.coat) return true;
+      const hip = a.bone("LeftUpLeg"), kn = a.bone("LeftLeg");
+      if (c.root[1] < ON_THE_GROUND || (hip && kn && new T.Vector3().setFromMatrixPosition(kn.matrixWorld).y > new T.Vector3().setFromMatrixPosition(hip.matrixWorld).y - 0.24)) return true;
+      // the right forearm over the left one, high on the chest, a hand round each upper arm: laid on HIS chest, as he
+      // sits or stands now (set for one man standing straight, the fingers went into everybody who bent or was broader)
+      const y = up("chest"), F = actorDir(T, c, 0, 0, 1), at = (x: number, h: number, dflt: number) => a.trunkFront?.(actorPoint(T, c, x, h, 0), F) ?? dflt;
+      const lay = (h: "L" | "R", x: number, hy: number, off: number, dflt: number, rise: number) => {
+        const s = h === "L" ? 1 : -1, z0 = at(s * x, hy, dflt), z1 = at(s * (x - 0.09), hy + 0.09 * rise, z0 - 0.03);
+        // (how his chest slopes there: bent forward it faces down, and so does the palm)
+        const slope = Math.max(-0.5, Math.min(0.9, (at(s * x, hy + 0.05, dflt) - at(s * x, hy - 0.05, dflt)) / 0.1));
+        one(h, x, hy - off * Math.max(0, slope) * 0.5, z0 + off, [-0.09, 0.09 * rise, Math.max(-0.05, Math.min(0.01, z1 - z0)) + 0.09 * rise * slope], [0.2, 0.05 + slope, -1], [0.75, -1, -0.05]);
+      };
+      lay("R", -0.10, y + 0.092, 0.123, 0.15, 0.42); a.hand("R", "flat", w * 0.8);
+      // the left hand rests ON the right forearm, just past the elbow: over it, never through it
+      const el = a.bone("RightForeArm"), wr = a.bone("RightHand");
+      if (el && wr) {
+        a.root.updateMatrixWorld(true);
+        const e = toActor(c, new T.Vector3().setFromMatrixPosition(el.matrixWorld)), h = toActor(c, new T.Vector3().setFromMatrixPosition(wr.matrixWorld)), m = (i: number, k: number) => e[i] + (h[i] - e[i]) * k;
+        one("L", m(0, 0.11), m(1, 0.11) - 0.10, m(2, 0.11) + 0.13, [-1, 0.12, -0.13], [0.1, 0.15, -1], [0.42, -1.39, 0.1]);
+      }
+      a.hand("L", "relax", w * 0.8);
       return true;
     }
     case "hand-on-heart":
@@ -520,4 +540,73 @@ export function applyPose(a: CutsceneActor, pose: PoseHold, w: number, c: PoseCt
       break;
   }
   void solveArm;
+}
+
+// ── sitting ──
+
+const TOE = 0.018; // a toe's underside under its joint (director.ts GROUND.toe)
+const clampTo = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+/**
+ * SEATED LEGS (Harry, 20 Nov 2026: "in the press conference, his legs are scrunched up when he sits down").
+ * Whatever the chair's height, each foot goes flat on the floor and the leg is laid out as a seated man's:
+ * a chair at least his shin's height, the shin straight down and the thigh sloping down to the knee; a lower
+ * one, the thigh level and the foot forward. The clip's hip stays where it sat; only the legs move.
+ */
+export function seatedLegs(T: any, a: CutsceneActor, yaw: number, floorY: number, w: number) {
+  if (w <= 0) return;
+  a.root.updateMatrixWorld(true);
+  const P = (n: string) => { const b = a.bone(n); return b ? new T.Vector3().setFromMatrixPosition(b.matrixWorld) : null; };
+  const fwd = new T.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+  for (const [S, sg] of [["Left", 1], ["Right", -1]] as const) {
+    const hip = P(`${S}UpLeg`), knee = P(`${S}Leg`), ank = P(`${S}Foot`), toe = P(`${S}ToeBase`);
+    if (!hip || !knee || !ank || !toe) continue;
+    const thigh = hip.distanceTo(knee), shin = knee.distanceTo(ank);
+    // the ankle's height over the floor when the foot is flat (its toe joint just off the floor)
+    const ankleH = Math.max(0.06, ank.y - toe.y) + TOE;
+    const D = hip.y - (floorY + ankleH);
+    let ahead: number;
+    if (D >= shin) ahead = Math.sqrt(Math.max(0, thigh * thigh - (D - shin) * (D - shin)));
+    else ahead = thigh + Math.sqrt(Math.max(0, shin * shin - D * D)) * 0.6;
+    const side = new T.Vector3(fwd.z, 0, -fwd.x).multiplyScalar(sg);
+    // across: as the clip had it, a little outside the hip (knees apart as a seated man's are)
+    const across = Math.max(0.02, ank.clone().sub(hip).dot(side)) * 0.5 + 0.03;
+    const want = hip.clone().add(fwd.clone().multiplyScalar(ahead)).add(side.clone().multiplyScalar(across));
+    want.y = floorY + ankleH;
+    a.reachFoot(S === "Left" ? "L" : "R", want, w, fwd.clone().add(new T.Vector3(0, 0.6, 0)).normalize());
+    // the foot flat: turned about his left-right line until the toe joint is down on the floor
+    a.root.updateMatrixWorld(true);
+    const fb = a.bone(`${S}Foot`), A2 = P(`${S}Foot`), T2 = P(`${S}ToeBase`);
+    if (fb && A2 && T2) {
+      const len = A2.distanceTo(T2);
+      const drop = Math.asin(clampTo((T2.y - (floorY + TOE)) / Math.max(len, 0.05), -1, 1));
+      const axis = new T.Vector3(fwd.z, 0, -fwd.x);
+      const wq = new T.Quaternion(); fb.getWorldQuaternion(wq);
+      const pq = new T.Quaternion(); fb.parent!.getWorldQuaternion(pq);
+      // + about (fwd.z, 0, -fwd.x) tips the toe down
+      const r = new T.Quaternion().setFromAxisAngle(axis, drop * w);
+      fb.quaternion.copy(pq.invert().multiply(r.multiply(wq)));
+      fb.updateMatrixWorld(true);
+    }
+  }
+}
+
+/** A mark this far under the floor is a man sat on the ground (the seated clip's chair is under it). */
+export const ON_THE_GROUND = -0.2;
+/** Holds that leave his hands where they are. */
+export const HANDS_FREE: ReadonlySet<PoseHold> = new Set<PoseHold>(["stand", "fold-arms", "nod", "head-shake", "head-down", "lean-in", "lean-back", "laugh", "sigh", "talk-head", "bear-open", "bear-low", "bear-hard", "bear-shy", "tip-left", "tip-right", "uneven-left", "uneven-right", "weight-left", "weight-right"]);
+/**
+ * SAT ON THE GROUND, his knees up: each forearm lies over its own knee, the hands hang in front of his shins. After the
+ * legs are laid out (seatedLegs). His folded arms do this too: folded over a bent chest the fingers came out through his
+ * shirt (25 Dec 2026).
+ */
+export function kneeRest(a: CutsceneActor, c: PoseCtx, w: number) {
+  if (w <= 0) return;
+  a.root.updateMatrixWorld(true);
+  for (const h of ["L", "R"] as const) {
+    const b = a.bone(h === "L" ? "LeftLeg" : "RightLeg"), s = h === "L" ? 1 : -1;
+    if (!b) continue;
+    const k = toActor(c, new c.T.Vector3().setFromMatrixPosition(b.matrixWorld)), d = liveDrift(c.t, (c.seed ?? 0) + (h === "L" ? 0.3 : 0.47), FLUID_ON.on ? 0.5 : 0);
+    a.reach(h, actorPoint(c.T, c, k[0] * 0.55 + d[0], k[1] + 0.11, k[2] + 0.08 + d[2]), actorDir(c.T, c, -0.35 * s, -0.55, 0.75), actorDir(c.T, c, 0, -0.8, -0.6), w, actorDir(c.T, c, 0.9 * s, -0.35, -0.3));
+    a.hand(h, "relax", w);
+  }
 }
