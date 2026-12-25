@@ -1,0 +1,55 @@
+{
+ "code": "017",
+ "slug": "lastminute",
+ "title": "The Goalkeeper Who Went Up",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "TEN SECONDS",
+  "LEFT"
+ ],
+ "caption": "imagine being on loan and doing that #football #goalkeeper #carlisle",
+ "lines": [
+  [
+   "l1",
+   "There were ten seconds left, and the goalkeeper ran up the pitch."
+  ],
+  [
+   "l2",
+   "If they didn't score, the club was out of the league."
+  ],
+  [
+   "l3",
+   "He wasn't even their player. They'd borrowed him, for three matches."
+  ],
+  [
+   "l4",
+   "The corner came in. The other keeper saved it."
+  ],
+  [
+   "l5",
+   "And the ball fell to him."
+  ],
+  [
+   "l6",
+   "He hit it as hard as he could."
+  ],
+  [
+   "l7",
+   "And the whole crowd ran onto the pitch."
+  ],
+  [
+   "l8",
+   "They stayed up. And he never played for them again."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

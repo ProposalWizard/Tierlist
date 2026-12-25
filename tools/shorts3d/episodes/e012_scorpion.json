@@ -1,0 +1,55 @@
+{
+ "code": "012",
+ "slug": "scorpion",
+ "title": "The Save With No Hands",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "NO HANDS",
+  "NEEDED"
+ ],
+ "caption": "my heart would have stopped on the halfway line #football #goalkeeper #wembley",
+ "lines": [
+  [
+   "l1",
+   "The ball was going straight in. So he jumped over it."
+  ],
+  [
+   "l2",
+   "And he saved it with his heels."
+  ],
+  [
+   "l3",
+   "He'd seen a kid do it, while they were filming an advert."
+  ],
+  [
+   "l4",
+   "And he couldn't stop thinking about it."
+  ],
+  [
+   "l5",
+   "Then one night at Wembley, the perfect cross came in."
+  ],
+  [
+   "l6",
+   "He dived forwards, let it go over his head, and kicked it away behind him."
+  ],
+  [
+   "l7",
+   "The other team just stood there."
+  ],
+  [
+   "l8",
+   "If he'd missed it, it was in."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

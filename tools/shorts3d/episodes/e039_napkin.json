@@ -1,0 +1,55 @@
+{
+ "code": "039",
+ "slug": "napkin",
+ "title": "The Napkin",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "THE BEST",
+  "NAPKIN EVER"
+ ],
+ "caption": "keep your receipts people #football #messi #barcelona",
+ "lines": [
+  [
+   "l1",
+   "The most important contract in football was written on a napkin."
+  ],
+  [
+   "l2",
+   "He was thirteen. And he was still waiting for the club to say yes."
+  ],
+  [
+   "l3",
+   "His dad had had enough."
+  ],
+  [
+   "l4",
+   "So a man from the club sat down with them, and asked for some paper."
+  ],
+  [
+   "l5",
+   "There wasn't any. So he took a napkin."
+  ],
+  [
+   "l6",
+   "He wrote, I'm signing this boy. Whatever anybody says."
+  ],
+  [
+   "l7",
+   "Twenty-three years later, somebody sold it."
+  ],
+  [
+   "l8",
+   "For seven hundred and sixty thousand pounds."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}
