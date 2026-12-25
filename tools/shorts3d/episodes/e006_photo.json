@@ -1,0 +1,55 @@
+{
+ "code": "006",
+ "slug": "photo",
+ "title": "The Man Who Wasn't In The Team",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "ONE OF THEM",
+  "IS A FAKE"
+ ],
+ "caption": "how did nobody stop him #football #manutd #footballstories",
+ "lines": [
+  [
+   "l1",
+   "There are twelve players in this team photo. And one of them isn't a footballer."
+  ],
+  [
+   "l2",
+   "He told the guards he was with a TV crew."
+  ],
+  [
+   "l3",
+   "Then he waited by the pitch, with the full kit on under his coat."
+  ],
+  [
+   "l4",
+   "When the teams walked out, he took the coat off, and walked out with them."
+  ],
+  [
+   "l5",
+   "One of the players spotted him. But the cameras were already up."
+  ],
+  [
+   "l6",
+   "So he folded his arms, and stood still."
+  ],
+  [
+   "l7",
+   "Then he went back to the stands, and watched the match."
+  ],
+  [
+   "l8",
+   "They lost. But the next morning, he was the one in all the papers."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

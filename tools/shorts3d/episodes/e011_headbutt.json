@@ -1,0 +1,55 @@
+{
+ "code": "011",
+ "slug": "headbutt",
+ "title": "The Last Thing He Ever Did",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "HIS LAST",
+  "TOUCH"
+ ],
+ "caption": "what do you think he said to him #football #worldcup #zidane",
+ "lines": [
+  [
+   "l1",
+   "The last thing he ever did in football was a headbutt."
+  ],
+  [
+   "l2",
+   "It was the World Cup final, and there were ten minutes left of his career."
+  ],
+  [
+   "l3",
+   "He'd already scored."
+  ],
+  [
+   "l4",
+   "Then a defender pulled his shirt, and said something."
+  ],
+  [
+   "l5",
+   "He walked away. And then he stopped."
+  ],
+  [
+   "l6",
+   "And he turned round."
+  ],
+  [
+   "l7",
+   "The referee didn't see it. But somebody else did."
+  ],
+  [
+   "l8",
+   "So he walked off, straight past the World Cup. And he never played again."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

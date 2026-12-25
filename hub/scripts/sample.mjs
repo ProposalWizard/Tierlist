@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-const KEY = "local-development-setup-key-0000", PASSWORD = "three-random-words";
+const KEY = process.env.HUB_DEV_SETUP_KEY || "local-development-setup-key-0000", PASSWORD = process.env.HUB_DEV_PASSWORD || "three-random-words";
 
 export async function call(site, path, body, head = {}) {
   const r = await fetch(site + path, { method: "POST", headers: { "content-type": "application/json", origin: site, ...head }, body: JSON.stringify(body) }), j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(`${path} ${body.do ?? ""}: ${j.message ?? r.status}`);

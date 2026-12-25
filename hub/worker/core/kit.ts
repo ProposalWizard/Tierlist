@@ -15,7 +15,7 @@ export interface Actor {
   personId: string; name: string; via: T.Via; role: Role; canApprove: boolean;
   /** "Mikey's Claude", "Grok in Slack". Empty for a person on the site. */
   label: string | null;
-  /** A key can be cut down to a few actions. null means everything a chat may do. */
+  /** A key can be cut down to a job (shared/jobs.ts): names of actions, and "look" for every question. null means everything a chat may do. */
   only: string[] | null;
 }
 export const HUB: Actor = { personId: "hub", name: "The hub", via: "system", role: "owner", canApprove: false, label: null, only: null };
@@ -57,10 +57,13 @@ export function newId(prefix: string): string { let s = prefix; for (const b of 
 export type NewEvent = Omit<T.EventRow, "id">;
 
 export class Ctx {
-  readonly db: Db; readonly who: Actor; readonly out: Outside; readonly t: Tables; readonly now: number;
+  readonly db: Db; readonly out: Outside; readonly t: Tables; readonly now: number;
   readonly changed = new Set<Area>(); readonly events: T.EventRow[] = [];
-  private _space: T.SpaceInfo | null = null;
-  constructor(db: Db, who: Actor, out: Outside) { this.db = db; this.who = who; this.out = out; this.t = tables(db); this.now = out.now(); }
+  /** True once a rule has looked at who is asking. Its answer is then only for them, and is never kept for anyone else. */
+  personal = false;
+  private readonly _who: Actor; private _space: T.SpaceInfo | null = null;
+  constructor(db: Db, who: Actor, out: Outside) { this.db = db; this._who = who; this.out = out; this.t = tables(db); this.now = out.now(); }
+  get who(): Actor { this.personal = true; return this._who; }
 
   /* the profile */
   meta<V>(key: string): V | null { const r = one<{ value: string }>(this.db, "SELECT value FROM meta WHERE key=?", key); return r ? (JSON.parse(r.value) as V) : null; }
@@ -113,12 +116,14 @@ export function action<S extends z.ZodType, R>(args: S, opts: Opts, run: (c: Ctx
 /** `areas`: when one of these changes, screens showing this query fetch it again. */
 export function query<S extends z.ZodType, R>(areas: Area[], args: S, run: (c: Ctx, a: z.output<S>) => R, opts: Opts = {}): Def<S, R> & { type: "query" } { return { type: "query", args, opts, run, areas }; }
 
+/** May a key cut down to `only` use this? The connector uses it too, to leave out tools a bot can't use. */
+export const allowed = (only: string[] | null, name: string, type: "action" | "query") => !only || only.includes(name) || (type === "query" && only.includes("look"));
 export function guard(name: string, d: Pick<Def, "type" | "opts">, who: Actor) {
   if (who.via === "system") return;
   const may = d.opts.may ?? (d.type === "query" ? "look" : "edit");
   if (d.opts.hub) throw oops("no", "Only the hub itself does that.");
   if (d.opts.site && who.via !== "site") throw oops("no", "Only a person can do that, on the website.");
-  if (who.only && !who.only.includes(name)) throw oops("no", `${who.label ?? "This key"} isn't allowed to do that.`);
+  if (!allowed(who.only, name, d.type)) throw oops("no", `${who.label ?? "This key"} isn't allowed to do that. Its job is set where the key was made, under Settings.`);
   if (who.role === "viewer" && may !== "look" && may !== "note") throw oops("no", "You can look and leave notes here. Ask someone who runs this profile to let you change things.");
   if (may === "own" && who.role !== "owner") throw oops("no", "Only someone who runs this profile can do that.");
   if (may === "approve" && !who.canApprove) throw oops("no", who.via === "site" ? "You can't approve posts here. Ask someone who can." : "A person has to say yes to that on the site.");
