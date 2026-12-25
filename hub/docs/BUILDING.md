@@ -47,6 +47,8 @@ Inside a profile (links are written without the profile: `<Link href="/plan">`):
 `/page/:id`, `/board/:id`, `/swipe?open=<id>`, `/swipe?view=partners`, `/calendar`, `/library`, `/results`, `/accounts`,
 `/settings?tab=you`. Outside: `/save?title=&text=&url=`, `/in/<token>`. A link out of the profile starts with `~/`.
 
+**A new page, or a new question a page starts with:** add its first questions to `worker/core/first.ts` (the same names and arguments the screen asks with, else it asks again) and its file to the table `PAGE` in `scripts/carry.mjs`. Without that it still works, only slower. `node scripts/speed.mjs <site> <password file>` shows every page's time.
+
 ## Reading and changing
 
 ```tsx
