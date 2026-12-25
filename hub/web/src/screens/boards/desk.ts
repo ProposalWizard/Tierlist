@@ -328,6 +328,12 @@ export class Desk {
     const all = [...this.store.shown.keys()].map((i) => this.store.rect(i)!), r = around(all), v = this.view, w = v.w / FAR, h = v.h / FAR, mid = (f: (b: Rect) => number) => all.map(f).sort((a, b) => a - b)[all.length >> 1]!;
     v.fit(r && w && (r.w > w || r.h > h) ? around(all.filter((b) => near(b, { x: mid((q) => q.x + q.w / 2) - w / 2, y: mid((q) => q.y + q.h / 2) - h / 2, w, h }))) : r, { now });
   }
+  /** The first time you open it: everything. When it is so long that you could not read a word, like one very long note, then its beginning. */
+  opening() {
+    this.everything(true); const v = this.view, r = around([...this.store.shown.keys()].map((i) => this.store.rect(i)!)); if (!r || v.k > 0.25) return;
+    const wide = (v.w * 0.92) / r.w, high = (v.h * 0.9) / r.h, k = Math.min(1, Math.max(wide, high)); if (k < v.k * 2.5) return;
+    if (wide >= high) v.set(v.w / 2 - (r.x + r.w / 2) * k, 20 - r.y * k, k); else v.set(20 - r.x * k, v.h / 2 - (r.y + r.h / 2) * k, k);
+  }
   undo(back = true) {
     this.done(); const r = back ? this.store.undo() : this.store.redo(); if (!r) return; if (r.kept) this.host.says(`${r.kept === this.store.me ? "That was changed" : `${this.host.name(r.kept)} changed that`} since, so it stays as it is.`);
     this.pick(r.ids.filter((i) => this.store.shown.has(i))); const a = around(r.ids.map((i) => this.store.rect(i)).filter((x): x is Rect => !!x)); if (a && !near(a, this.view.sight())) this.view.fit(a, { most: this.view.k });
