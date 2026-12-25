@@ -18,6 +18,7 @@ import { PLATFORMS, type Platform } from "../../shared/lists";
 import type * as T from "../../shared/types";
 import type { Entry } from "../core/book";
 import type { ResultOf } from "../core/areas";
+import { readBody } from "../connector/signin";
 import type { Door, Found, Joining } from "./door";
 import { google } from "./google";
 import { meta } from "./meta";
@@ -97,7 +98,9 @@ async function found(env: Env, url: URL, session: string | null): Promise<Respon
   return json({ value: { account: k.kept.account, group: k.kept.group, found: k.kept.found.map(({ login: _never, endsAt: _e, ...f }) => ({ ...f, already: have.find((a) => a.platform === f.platform && a.externalId === f.externalId)?.id ?? null })) } });
 }
 async function pick(req: Request, env: Env, session: string | null): Promise<Response> {
-  const b = (await req.json().catch(() => ({}))) as { space?: string; id?: string; picks?: { platform?: string; externalId?: string; accountId?: string | null; groupId?: string | null }[] }, k = await keptFor(env, session, String(b.space ?? ""), String(b.id ?? "")); if (!k) return refuse("gone", GONE);
+  // Read with a limit: this comes in before the hub knows who is asking.
+  let b: { space?: string; id?: string; picks?: { platform?: string; externalId?: string; accountId?: string | null; groupId?: string | null }[] } = {}; try { b = (JSON.parse((await readBody(req, 50_000)) || "{}") as typeof b | null) ?? {}; } catch { /* the same as nothing */ }
+  const k = await keptFor(env, session, String(b.space ?? ""), String(b.id ?? "")); if (!k) return refuse("gone", GONE);
   if (k.e.actor.role === "viewer") return refuse("no", "You can look here, but not connect accounts."); const picks = Array.isArray(b.picks) ? b.picks.slice(0, 40) : []; if (!picks.length) return refuse("bad", "Tick at least one account.");
   return answer(await attemptLater(async () => {
     const joined: string[] = [];

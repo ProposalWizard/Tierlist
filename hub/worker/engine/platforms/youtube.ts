@@ -1,2 +1,289 @@
-import type { Adapter } from "../platform";
-export const youtube: Adapter = { async advance() { return { fail: "Posting here isn't built yet." }; } };
+/**
+ * YouTube: Shorts and long videos.
+ *
+ * A video goes up as private, hours before its time and in pieces. Then YouTube gets the time and puts it out by itself, so it is on time even
+ * when the hub is not there. Only when there is no time left for that, or when not everybody may see it, does the hub change it itself, at the
+ * moment. Every step looks at the video first, does one thing, and comes back.
+ *
+ * Why nothing goes out twice: a video is only ever made by the last piece of one upload, and it is private then. The address of that upload is
+ * written down before the first piece, and when it is asked again it gives the same video back. What goes out is always that one video, by its id.
+ * A second upload (another version, say) starts only after the time is off the first, and the engine then clears the first away.
+ *
+ * What one post costs of the 10,000 units a day that the whole hub shares: 1 for a look, 50 for the time, 50 for a cover, 50 for changed words.
+ * So 130 to 250 in all. Uploads are counted apart: 100 a day.
+ */
+import { niceDay, clockOf, dayOf } from "../../../shared/time";
+import type * as T from "../../../shared/types";
+import { hashed, seal, unseal } from "../../lib/secret";
+import type { Engine } from "../engine";
+import { Lost, Plain, Stopped, type Adapter, type Going, type Next } from "../platform";
+import { API, Google, isGoogles, jsonOf, Trouble, UPLOAD, type Login } from "./google";
+import { numbers } from "./youtube-numbers";
+
+const SEC = 1000, MIN = 60 * SEC, HOUR = 60 * MIN, DAY = 24 * HOUR;
+/** Pieces are multiples of 256 KB. Two in one step: a 1 GB video takes about eleven steps, and there is room for other posts in between. (Tests make them small.) */
+export const PIECE = { size: 48 * 1024 ** 2, atOnce: 2 };
+/** With less time than this left, the hub keeps the time itself. YouTube puts a video out at once when it gets a time that has passed. */
+const CLOSE = 3 * MIN;
+/** A new video can take this long to show up. */
+const SLOW = 10 * MIN;
+/** YouTube is given this long to put it out at its time, before the hub does it itself. */
+const GRACE = 5 * MIN;
+
+/** What the hub writes down about one video. */
+interface S {
+  /** Which file, and whether subscribers hear of it. Neither can change on a video that is up. */ file?: string;
+  /** The upload that is running. Its address works like a key, so it is sealed. */ up?: { to: string; bytes: number; sent: number }; /** Uploads YouTube broke off. */ n?: number;
+  id?: string; /** Since when it is there. */ made?: number; /** Since when YouTube says it isn't. */ gone?: number;
+  /** Prints of what the hub sent last. When a person changes the video in YouTube Studio, that stays. */ words?: string; ai?: boolean;
+  /** The cover it has. The one YouTube didn't take, and why. */ cover?: string; no?: string; why?: string; tries?: number; list?: string;
+  /** The time YouTube was asked to put it out, the time it had before that, and when YouTube said yes to it. */ goes?: number; was?: number; set?: number; /** The hub is taking the time off, or was when it stopped. Without this it would think a person did. */ off?: boolean;
+  /** YouTube doesn't take a time for this one, so the hub keeps it. */ own?: boolean;
+  /** When the hub asked for it to be public. */ asked?: number;
+  /** How often YouTube was asked for the same thing without doing it. It costs 50 units a time, so that has an end. */ asks?: number;
+}
+const NO_TIME = { goes: undefined, was: undefined, set: undefined, off: undefined, asked: undefined } as const;
+
+export interface Video {
+  id: string; snippet: { publishedAt: string; title: string; description?: string; tags?: string[]; categoryId?: string; defaultLanguage?: string; defaultAudioLanguage?: string; liveBroadcastContent?: string; thumbnails?: Record<string, { url?: string } | undefined> };
+  status: { uploadStatus?: string; failureReason?: string; rejectionReason?: string; privacyStatus: "public" | "private" | "unlisted"; publishAt?: string; license?: string; embeddable?: boolean; publicStatsViewable?: boolean };
+  contentDetails?: { duration?: string }; processingDetails?: { processingStatus?: string }; player?: { embedWidth?: string; embedHeight?: string }; statistics?: { viewCount?: string; likeCount?: string; commentCount?: string };
+}
+/** "PT1H2M3S" in seconds. YouTube says "P0D" while it doesn't know yet. */
+export const secondsOf = (d: string | undefined): number | null => { const m = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:([\d.]+)S)?)?$/.exec(d ?? ""), n = m ? Number(m[1] ?? 0) * 86_400 + Number(m[2] ?? 0) * 3600 + Number(m[3] ?? 0) * 60 + Number(m[4] ?? 0) : 0; return n > 0 ? n : null; };
+/** YouTube has no "this is a Short": it is one when it is square or tall and three minutes at most. Null when nobody knows the size yet. */
+export function isShort(v: Video, own?: Pick<T.Version, "width" | "height" | "seconds"> | null): boolean | null {
+  const w = own?.width || Number(v.player?.embedWidth ?? 0), h = own?.height || Number(v.player?.embedHeight ?? 0), s = own?.seconds ?? secondsOf(v.contentDetails?.duration); return !w || !h || s == null ? null : h >= w && s <= 180.5;
+}
+export const linkTo = (id: string, short: boolean) => (short ? `https://www.youtube.com/shorts/${encodeURIComponent(id)}` : `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`);
+const linkOf = (v: Video, own: T.Version | null, kind: string) => linkTo(v.id, isShort(v, own) ?? kind === "short");
+
+const near = (a: number | null | undefined, b: number | null | undefined) => a != null && b != null && Math.abs(a - b) < MIN, timeOf = (s: string | undefined) => { const t = Date.parse(s ?? ""); return Number.isNaN(t) ? null : t; };
+const processed = (v: Video) => v.status.uploadStatus === "processed" || v.processingDetails?.processingStatus === "succeeded";
+/** Out, as far as the hub is concerned. "Only people with the link" counts when that is what was asked. */
+const isOut = (v: Video, unlisted: boolean) => v.status.privacyStatus === "public" || (unlisted && v.status.privacyStatus === "unlisted");
+const studio = (id: string) => `https://studio.youtube.com/video/${encodeURIComponent(id)}/edit`;
+const MISSING = "The video file is missing. Upload it again as a new version.";
+
+/** What was approved, the way YouTube wants it. */
+function wanted(g: Going) {
+  const snippet = { title: g.text.title, description: g.text.text, tags: g.target.words.tags ?? [], categoryId: g.options.category || "17" };
+  return { file: `${g.version.files[0] ?? ""}${g.options.notify === false ? "/quiet" : ""}`, snippet, words: hashed(JSON.stringify(snippet)).slice(0, 16), ai: g.options.ai === true, see: g.options.visibility ?? ("public" as const), cover: g.video.coverId, list: g.options.playlist?.trim() || null };
+}
+type Wanted = ReturnType<typeof wanted>;
+/** YouTube has something else than was approved. Words can still be put right when it is out, this can't. */
+const other = (s: S, w: Wanted) => s.file !== w.file || !!(s.cover && !w.cover) || w.see !== "public";
+/** When YouTube may put it out by itself: at the time it has, or the one it had before, until it says that one is gone. */
+const goesAt = (s: S) => (s.goes == null ? null : Math.min(s.goes, s.was ?? s.goes));
+
+/* ------------------------------------------------------------ asking YouTube */
+/** 1 unit. Null: YouTube doesn't have it. */
+async function look(yt: Google, id: string): Promise<Video | null> { const r = await yt.call<{ items?: Video[] }>("GET", `${API}/videos`, { q: { part: "snippet,status,contentDetails,processingDetails,player", id, maxHeight: 1000 } }), v = r.items?.find((x) => x.id === id); return v?.status && v.snippet && v.status.uploadStatus !== "deleted" ? v : null; }
+/** 50 units. YouTube turns off or clears whatever is left out, so all of it goes along every time, and what a person set in Studio stays. */
+async function setStatus(yt: Google, v: Video, o: { see: "public" | "private" | "unlisted"; at?: number; ai?: boolean }): Promise<Partial<Video["status"]>> {
+  const status = { privacyStatus: o.see, ...(o.at != null ? { publishAt: new Date(o.at).toISOString() } : {}), license: v.status.license ?? "youtube", embeddable: v.status.embeddable ?? true, publicStatsViewable: v.status.publicStatsViewable ?? true, selfDeclaredMadeForKids: false, ...(o.ai != null ? { containsSyntheticMedia: o.ai } : {}) };
+  return (await yt.call<{ status?: Video["status"] }>("PUT", `${API}/videos`, { q: { part: "status" }, json: { id: v.id, status } })).status ?? {};
+}
+/** 50 units. Only the words: this never touches who can see it, so it is safe at any moment. */
+const setWords = (yt: Google, v: Video, w: Wanted) => yt.call("PUT", `${API}/videos`, { q: { part: "snippet" }, json: { id: v.id, snippet: { ...w.snippet, ...(v.snippet.defaultLanguage ? { defaultLanguage: v.snippet.defaultLanguage } : {}), ...(v.snippet.defaultAudioLanguage ? { defaultAudioLanguage: v.snippet.defaultAudioLanguage } : {}) } } });
+/** Private, and without a time. */
+async function quiet(yt: Google, v: Video) { const r = await setStatus(yt, v, { see: "private" }); if (r.privacyStatus !== "private" || r.publishAt) throw new Plain("YouTube didn't take the time off.", true); }
+/** A piece of a file, straight from our storage to YouTube. It is never in memory as a whole: there are only 128 MB for everything. */
+async function piece(e: Engine, key: string, offset: number, length: number): Promise<BodyInit> {
+  const o = await e.bucket.get(key, { range: { offset, length } }); if (!o) throw new Plain(MISSING); if (typeof FixedLengthStream === "undefined") return o.arrayBuffer();
+  const pipe = new FixedLengthStream(length); void o.body.pipeTo(pipe.writable).catch(() => undefined); return pipe.readable;
+}
+
+/* ------------------------------------------------------------ getting it there */
+const sealedFor = (a: T.Account) => `youtube-upload/${a.id}`;
+async function upload(g: Going, yt: Google, s: S, w: Wanted): Promise<Next> {
+  const { e } = g, f = g.files[0]; if (!f || g.files.length !== g.version.files.length) throw new Plain(MISSING);
+  // Another version was picked while this one was going up. Its last piece may have arrived, so it gets looked after.
+  if (s.up && s.file !== w.file) { g.leave(g.step); return { wait: g.now }; }
+  if (!s.up) {
+    if ((s.n ?? 0) > 3) { g.save({}); throw new Plain("YouTube broke off the upload four times. Look at the video file, or try again later."); }
+    const file = await e.bucket.head(f.key); if (!file) throw new Plain(MISSING);
+    if ((g.version.seconds ?? 0) > 15 * 60) { const c = await yt.call<{ items?: { status?: { longUploadsStatus?: string } }[] }>("GET", `${API}/channels`, { q: { part: "status", mine: "true" } }), long = c.items?.[0]?.status?.longUploadsStatus; if (long === "eligible" || long === "disallowed") throw new Plain(`${g.account.name} can't take videos over 15 minutes yet. Verify the channel at youtube.com/verify, then try again.`); }
+    // Private and without a time. Whatever goes wrong from here on, nobody can see it.
+    const r = await yt.raw("POST", `${UPLOAD}/videos`, { q: { uploadType: "resumable", part: "snippet,status,paidProductPlacementDetails", notifySubscribers: String(g.options.notify !== false) }, headers: { "x-upload-content-length": String(file.size), "x-upload-content-type": f.type.startsWith("video/") ? f.type : "video/*" }, json: { snippet: w.snippet, status: { privacyStatus: "private", license: "youtube", embeddable: true, publicStatsViewable: true, selfDeclaredMadeForKids: false, containsSyntheticMedia: w.ai }, paidProductPlacementDetails: { hasPaidProductPlacement: false } } });
+    if (!r.ok) throw await yt.trouble(r); const to = r.headers.get("location"); if (!to || !isGoogles(e.env, to)) throw new Plain("YouTube didn't say where the video should go.", true);
+    g.save({ ...(s.n ? { n: s.n } : {}), file: w.file, words: w.words, ai: w.ai, up: { to: seal(e.env.HUB_SECRET, sealedFor(g.account), to), bytes: file.size, sent: 0 } } satisfies S); return { wait: g.now };
+  }
+  // Big files go one at a time, or two of them would hold up everything else.
+  if (e.busy.has("bytes")) return { wait: g.now + 10 * SEC };
+  e.busy.add("bytes"); try { return await pieces(g, yt, s, f); } finally { e.busy.delete("bytes"); }
+}
+async function pieces(g: Going, yt: Google, s: S, f: T.FileRow): Promise<Next> {
+  const { e } = g, up = s.up!, to = unseal<string>(e.env.HUB_SECRET, sealedFor(g.account), up.to);
+  // YouTube always knows better than we do how much it has, and whether it is finished.
+  let r = await yt.raw("PUT", to, { headers: { "content-range": `bytes */${up.bytes}` } }), had = -1;
+  for (let i = 0; ; i++) {
+    if (r.ok) { const v = (await jsonOf(r)) as { id?: string }; if (!v.id) throw new Plain("YouTube took the video, but its answer made no sense.", true); const { up: _up, n: _n, ...rest } = s; g.save({ ...rest, id: v.id, made: e.now } satisfies S); return { wait: e.now + 3 * SEC }; }
+    // The address has run out. Nothing was made of it, so it simply starts again.
+    if (r.status === 404 || r.status === 410) { g.save({ n: (s.n ?? 0) + 1 } satisfies S); return { wait: e.now + 5 * SEC }; }
+    if (r.status !== 308) { const x = await yt.trouble(r); if (x instanceof Trouble && !x.retry) g.save({ n: (s.n ?? 0) + 1 } satisfies S); throw x; }
+    const last = /(\d+)\s*$/.exec(r.headers.get("range") ?? ""), next = last ? Number(last[1]) + 1 : 0; if (next <= had) throw new Plain("YouTube didn't take a piece of the video.", true); had = next;
+    if (i === PIECE.atOnce) { g.save({ ...s, up: { ...up, sent: had } } satisfies S); return { wait: e.now }; }
+    const size = Math.min(PIECE.size, up.bytes - had); if (size <= 0) throw new Plain("YouTube has the whole video, but doesn't say so yet.", true);
+    r = await yt.raw("PUT", to, { headers: { "content-range": `bytes ${had}-${had + size - 1}/${up.bytes}`, "content-type": f.type }, body: () => piece(e, f.key, had, size), seconds: 170 });
+  }
+}
+
+/* ------------------------------------------------------------ the next step */
+async function advance(g: Going): Promise<Next> {
+  const yt = new Google(g.e, g.account, g.login as unknown as Login), w = wanted(g), { now, at } = g; let s = g.step as S; if (!s.id) return upload(g, yt, s, w);
+  // YouTube has a time that nobody's yes covers any more. Whether it went out before that or after is for the job that takes the time off to say.
+  const goes = s.asked ? null : goesAt(s); if (goes != null && !g.yes) return { wait: now + 20 * SEC, hold: true };
+  const v = await look(yt, s.id), age = now - (s.made ?? 0);
+  if (!v) {
+    // A new video takes a moment to show up, and a list can be wrong for once. So it is only gone when YouTube keeps saying so.
+    if (age < SLOW) return { wait: now + 20 * SEC }; if (!s.gone) g.save({ ...s, gone: now }); if (now - (s.gone ?? now) < 2 * MIN) return { wait: now + 30 * SEC };
+    g.leave(g.step); throw new Plain("This video isn't on YouTube any more. Somebody may have deleted it there. Try again to put it up once more.");
+  }
+  if (s.gone) { g.save({ ...s, gone: undefined }); s = g.step as S; }
+  if (isOut(v, w.see === "unlisted")) {
+    // Out at the time from before it was moved, or with the file from before.
+    if (goes != null && (goes !== at ? now < at : other(s, w))) return { wait: now + 20 * SEC, hold: true };
+    return finish(g, yt, s, v, w);
+  }
+  /* From here on it is private. */
+  const why = v.status.failureReason, no = v.status.rejectionReason;
+  if (v.status.uploadStatus === "failed") {
+    g.leave({ id: s.id }); if (why === "uploadAborted" && (s.n ?? 0) < 3) { g.save({ n: (s.n ?? 0) + 1 } satisfies S); return { wait: now }; }
+    throw new Plain(why === "emptyFile" || why === "tooSmall" ? "YouTube says the video file is empty or broken. Upload it again as a new version." : "YouTube can't read this video file. Export it again as an MP4 (H.264) and upload it as a new version.");
+  }
+  if (v.status.uploadStatus === "rejected") {
+    if (s.file !== w.file) { g.leave({ id: s.id }); return { wait: now }; }
+    // It stays there without a time, so people can read why in YouTube Studio. The hub forgets it: trying again puts it up afresh.
+    if (s.goes != null) try { await quiet(yt, v); } catch (x) { if (!(x instanceof Trouble) || x.retry) throw x; }
+    g.save({}); throw refused(no, g.account.name);
+  }
+  if (s.asked) {
+    // Asked, and it isn't public. YouTube gets a moment; after that it is asked again, for the same video.
+    if (now - s.asked < 30 * SEC) return { wait: now + 10 * SEC, state: "checking" }; const asks = (s.asks ?? 0) + 1; g.save({ ...s, asked: undefined, asks: asks < 4 ? asks : undefined }); if (asks < 4) return { wait: now };
+    throw new Plain("YouTube keeps this video private, although the hub asked it to put it out. Look in YouTube Studio for the reason, or put it out there.");
+  }
+  if (!g.yes) return { wait: now + 20 * SEC };
+
+  const shown = timeOf(v.status.publishAt), clear = async () => { if (s.goes == null) { if (shown != null) await quiet(yt, v); return; } if (!s.off) g.save({ ...s, off: true }); await quiet(yt, v); g.save({ ...(g.step as S), ...NO_TIME }, "preparing"); s = g.step as S; };
+  if (s.off) { await clear(); return { wait: now }; }
+  if (s.goes != null && near(shown, s.goes) && !s.set) { g.save({ ...s, was: undefined, set: now }); s = g.step as S; }
+  if (s.goes === at && s.set && !near(shown, at) && now - s.set > 5 * MIN) {
+    // YouTube had our time, and now it says something else: a person did that in YouTube Studio, and theirs stands.
+    if ((timeOf(v.snippet.publishedAt) ?? 0) >= at - MIN) return finish(g, yt, s, v, w);
+    if (shown != null && now < shown + 3 * SLOW) return { wait: shown > now ? Math.min(shown + 3 * SEC, now + HOUR) : now + MIN, state: "ready", note: `Somebody gave it another time in YouTube Studio: ${niceDay(dayOf(shown, g.e.space.tz))} at ${clockOf(shown, g.e.space.tz)}. The hub leaves that as it is.` };
+    if (shown != null || now < at || now > at + GRACE) { await clear(); throw new Plain(shown != null ? "Somebody gave it another time in YouTube Studio, and YouTube didn't put it out then. Look there." : "Somebody took the time off in YouTube Studio, so it stays private. Give it a new time here, or put it out there."); }
+  }
+  if (g.late) { await clear(); return { wait: now, state: "preparing" }; }
+  if (s.goes === at && now >= at && now < at + (shown != null || s.set ? GRACE : MIN)) return { wait: now + (now < at + MIN ? 5 : 20) * SEC, state: "checking", note: now > at + 2 * MIN ? "YouTube is slow to put it out. The hub keeps looking." : undefined };
+
+  // Another file, or a cover that has to go: YouTube can't change those, so it goes up again. First the time comes off this one.
+  if (s.file !== w.file || (s.cover && !w.cover)) { await clear(); g.leave({ id: s.id }); return { wait: now }; }
+  if (s.words !== w.words) { await setWords(yt, v, w); g.save({ ...s, words: w.words }); return { wait: now }; }
+
+  const mine = s.goes === at && !!s.set, timer = w.see === "public" && !s.own && at - now <= DAY && (mine || at - now >= CLOSE);
+  if (!timer && s.goes != null) { await clear(); return { wait: now }; }
+  if ((timer && !mine) || s.ai !== w.ai) {
+    if ((s.asks ?? 0) > 4) { await clear(); g.save({ ...s, own: true, asks: undefined }); return { wait: now }; }
+    // The old time counts until YouTube says it has the new one.
+    if (timer && s.goes !== at) g.save({ ...s, goes: at, was: s.goes == null ? undefined : Math.min(s.goes, s.was ?? s.goes), set: undefined }, "ready");
+    let r: Partial<Video["status"]>; try { r = await setStatus(yt, v, { see: "private", ai: w.ai, ...(timer ? { at } : {}) }); }
+    // It was public once: then YouTube never takes a time again.
+    catch (x) { if (!timer || !(x instanceof Trouble) || x.reason !== "invalidPublishAt") throw x; s = g.step as S; await clear(); g.save({ ...s, own: true }); return { wait: now }; }
+    s = g.step as S; const sure = !timer || near(timeOf(r.publishAt), at); g.save({ ...s, ai: w.ai, ...(!timer ? {} : sure ? { was: undefined, set: g.e.now, asks: undefined } : { asks: (s.asks ?? 0) + 1 }) }); return { wait: sure ? now : now + 15 * SEC };
+  }
+
+  const ready = processed(v), short = isShort(v, g.version) ?? g.post.kind === "short", cover = w.cover && s.cover !== w.cover && s.no !== w.cover ? w.cover : null, note = noteOf(s, w);
+  // A Short takes a cover only when YouTube has finished with the video.
+  if (cover && (ready || !short)) { await setCover(g, yt, s, cover); return { wait: g.e.now }; }
+  if (w.list && s.list !== w.list) { await addToList(g, yt, s, w.list); return { wait: g.e.now }; }
+  const soon = now + (age < 3 * MIN ? 10 : age < 15 * MIN ? 30 : 120) * SEC, slow = age > 20 * MIN ? "YouTube is still working on this video." : undefined;
+  if (now < at) {
+    if (!ready) return { wait: Math.min(timer ? at + 3 * SEC : at, soon), state: "ready", note: slow ?? note };
+    // One last look ten minutes before, so there is still time when something is wrong.
+    return { wait: timer ? (at - now > 12 * MIN ? at - SLOW : at + 3 * SEC) : at - now > DAY ? at - 3 * HOUR : at, state: "ready", note };
+  }
+  /* Its time, and the hub is the one who puts it out. */
+  if (w.see === "private") return finish(g, yt, s, v, w);
+  if (!ready && now < Math.max(at, s.made ?? at) + 30 * MIN) return { wait: soon, note: age > 3 * MIN ? "YouTube is still working on this video. It goes out as soon as that is done." : note };
+  g.save({ ...s, ...NO_TIME, asked: g.e.now }, "sending"); let r: Partial<Video["status"]>;
+  try { r = await setStatus(yt, v, { see: w.see, ai: w.ai }); }
+  // A clear no: then nothing has changed, and nobody has to wonder.
+  catch (x) { if (x instanceof Trouble && x.status < 500 && x.status !== 408) g.save({ ...(g.step as S), asked: undefined }); throw x; }
+  return r.privacyStatus === w.see ? finish(g, yt, g.step as S, { ...v, status: { ...v.status, ...r } }, w) : { wait: g.e.now + 10 * SEC, state: "checking" };
+}
+
+/** Something small that didn't work, as long as it is still about what is wanted. */
+const noteOf = (s: S, w: Wanted) => (s.why && ((s.no && s.no === w.cover) || (s.list && s.list === w.list)) ? s.why : undefined);
+/** It is where it should be. */
+async function finish(g: Going, yt: Google, s: S, v: Video, w: Wanted): Promise<Next> {
+  let note = noteOf(s, w); const since = s.asked ?? s.goes ?? g.now;
+  if (g.yes && w.cover && s.cover !== w.cover && s.no !== w.cover) {
+    if (processed(v)) { await setCover(g, yt, s, w.cover); return { wait: g.e.now, state: "checking" }; }
+    if (g.now < since + SLOW) return { wait: g.now + 20 * SEC, state: "checking", note: "It is out. Its cover follows as soon as YouTube is done with the video." }; note ??= "It has no cover yet, because YouTube is still working on it. Set the cover in YouTube Studio.";
+  }
+  // Words that were approved at the very moment YouTube put it out.
+  if (g.yes && (s.words !== w.words || s.ai !== w.ai)) try { if (s.words !== w.words) await setWords(yt, v, w); if (s.ai !== w.ai) await setStatus(yt, v, { see: v.status.privacyStatus, ai: w.ai }); g.save({ ...s, words: w.words, ai: w.ai }); }
+  catch (x) { if (x instanceof Stopped) throw x; note = "It went out with the words from before the last change. Put the new ones in with YouTube Studio."; }
+  const said = timeOf(v.snippet.publishedAt) ?? 0, at = v.status.privacyStatus !== "unlisted" && said > (s.made ?? 0) + 30 * SEC ? said : since;
+  return { done: { externalId: v.id, link: linkOf(v, g.version, g.post.kind), at: Math.min(at, g.e.now), note } };
+}
+function refused(reason: string | undefined, name: string): Error {
+  if (reason === "uploaderAccountSuspended" || reason === "uploaderAccountClosed") return new Lost(`YouTube has closed or suspended ${name}. Look in YouTube Studio for its message, and connect it again when that is sorted.`);
+  return new Plain(reason === "duplicate" ? "YouTube refused this video, because the same one is on the channel already. Look in YouTube Studio for the other one." : reason === "length" ? `This video is too long for ${name}. Verify the channel at youtube.com/verify, then try again.` : reason === "copyright" || reason === "claim" ? "YouTube blocked this video for copyright. Look in YouTube Studio for what it found, and upload a version without it." : "YouTube refused this video: it says it breaks its rules. Look in YouTube Studio for the reason.");
+}
+
+/** 50 units. A cover YouTube doesn't take never stops the post: it goes out without, and people are told. */
+async function setCover(g: Going, yt: Google, s: S, id: string) {
+  const f = g.e.t.files.get(id), file = f?.state === "ready" ? await g.e.bucket.head(f.key) : null, skip = (why: string) => g.save({ ...s, no: id, why, tries: undefined });
+  if (!f || !file) return skip("It has no cover: the picture is missing. Set one in YouTube Studio."); if (!/^image\/(jpeg|png)$/.test(f.type)) return skip("It has no cover: YouTube only takes JPG and PNG. Set one in YouTube Studio."); if (file.size > 50 * 1024 ** 2) return skip("It has no cover: the picture is over 50 MB. Set a smaller one in YouTube Studio.");
+  try { await yt.call("POST", `${UPLOAD}/thumbnails/set`, { q: { videoId: s.id }, headers: { "content-type": f.type }, body: () => piece(g.e, f.key, 0, file.size) }); }
+  catch (x) {
+    if (x instanceof Lost || x instanceof Stopped) throw x; const t = x instanceof Trouble ? x : null, tries = (s.tries ?? 0) + 1;
+    if (!t || (t.retry && t.reason !== "quotaExceeded" && tries < 4)) { if (tries >= 4) return skip("YouTube didn't take the cover. Set it in YouTube Studio."); g.save({ ...s, tries }); throw t ?? x; }
+    return skip(t.status === 403 && t.reason !== "quotaExceeded" ? "YouTube didn't take the cover: this channel may not set its own yet. Verify it at youtube.com/verify, or set the cover in YouTube Studio." : t.reason === "invalidImage" || t.reason === "mediaBodyRequired" ? "YouTube couldn't read the cover. Set one in YouTube Studio." : "YouTube didn't take the cover. Set it in YouTube Studio.");
+  }
+  const { no: _no, why: _why, tries: _tries, ...rest } = s; g.save({ ...rest, cover: id } satisfies S);
+}
+/** 1 unit to look, 50 to add it. Looked first, so it is never in the list twice. */
+async function addToList(g: Going, yt: Google, s: S, list: string) {
+  let why: string | undefined; const url = `${API}/playlistItems`;
+  try { if (!/^[\w-]{10,60}$/.test(list)) why = "It isn't in the playlist: that isn't a playlist of this channel. Add it in YouTube Studio."; else if (!(await yt.call<{ items?: unknown[] }>("GET", url, { q: { part: "id", playlistId: list, videoId: s.id, maxResults: 1 } })).items?.length) await yt.call("POST", url, { q: { part: "snippet" }, json: { snippet: { playlistId: list, resourceId: { kind: "youtube#video", videoId: s.id } } } }); }
+  catch (x) { if (!(x instanceof Trouble) || (x.retry && x.reason !== "quotaExceeded" && (s.tries ?? 0) < 3)) { if (x instanceof Trouble) g.save({ ...s, tries: (s.tries ?? 0) + 1 }); throw x; } why = "YouTube didn't put it in the playlist. Add it in YouTube Studio."; }
+  g.save({ ...s, list, tries: undefined, ...(why && !s.why ? { why } : {}) });
+}
+
+/* ------------------------------------------------------------ taking back */
+/** YouTube doesn't show it. Then it is made private without a look: only "there is no such video" is a sure answer that nothing can go out. True: it was there after all. */
+async function blind(e: Engine, yt: Google, s: S): Promise<boolean> {
+  try { await quiet(yt, { id: s.id!, status: {} } as Video); return true; }
+  catch (x) { if (!(x instanceof Trouble) || x.status !== 404) throw x; if (s.made && e.now - s.made < SLOW) throw new Plain("YouTube doesn't show the video yet.", true); return false; }
+}
+const live = (v: Video, at: number | null) => ({ externalId: v.id, link: linkOf(v, null, "short"), at: at ?? undefined });
+export const youtube: Adapter = {
+  advance, numbers,
+  maybeLive: (s) => !!(s as S).asked,
+  goesAt: (s) => goesAt(s as S),
+  old: (g) => { const s = g.step as S, w = wanted(g); return s.goes != null && (other(s, w) || s.words !== w.words || s.ai !== w.ai); },
+  where: (s) => ((s as S).id ? studio((s as S).id!) : null),
+  async hold(e, a, login, step, since, save) {
+    const yt = new Google(e, a, login as unknown as Login), s = step as S, { goes: _g, was: _w, set: _s, off, asked, ...rest } = s; if (!s.id) return { step: rest }; const v = await look(yt, s.id);
+    if (!off) save({ ...s, off: true }); if (!v) return { step: (await blind(e, yt, s)) ? rest : {} };
+    if (isOut(v, !!asked)) { const at = timeOf(v.snippet.publishedAt); if (at != null && at < since) return { step: rest, live: live(v, at) }; await quiet(yt, v); return { step: { ...rest, own: true }, hidden: true }; }
+    // Also when the look says there is no time on it: that can be a minute old.
+    await quiet(yt, v); return { step: rest };
+  },
+  async tidy(e, a, login, step, keepLive) {
+    const yt = new Google(e, a, login as unknown as Login), s = step as S; let id = s.id;
+    if (!id) {
+      // The last piece may have arrived without an answer. Then there is a video, and YouTube says which.
+      if (!s.up) return; let to: string; try { to = unseal<string>(e.env.HUB_SECRET, sealedFor(a), s.up.to); } catch { return; }
+      const r = await yt.raw("PUT", to, { headers: { "content-range": `bytes */${s.up.bytes}` } }); if (r.status >= 500) throw await yt.trouble(r); if (r.ok) id = ((await jsonOf(r)) as { id?: string }).id; if (!id) return;
+    }
+    const v = await look(yt, id); if (!v) { if (await blind(e, yt, { ...s, id })) throw new Plain("YouTube doesn't show the video yet.", true); return; }
+    if (isOut(v, !!s.asked)) { if (keepLive) return { live: live(v, timeOf(v.snippet.publishedAt)) }; await quiet(yt, v); return { hidden: true }; }
+    // They took it over themselves, and gave it a time in YouTube Studio.
+    if (keepLive && v.status.publishAt && !near(timeOf(v.status.publishAt), s.goes)) return;
+    const r = await yt.raw("DELETE", `${API}/videos`, { q: { id } }); if (!r.ok && r.status !== 404) throw await yt.trouble(r);
+  },
+};

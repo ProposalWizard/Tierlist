@@ -31,6 +31,13 @@ describe("groups and accounts", () => {
     w.as(H, "account.archive", { id: a.id }); w.as(H, "account.archive", { id: a.id, on: false }); w.as(H, "account.update", { id: a.id, byHand: true }); expect(w.as(H, "account.update", { id: a.id, byHand: false }).state).not.toBe("ok");
   });
   it("keeps times tidy and in order", () => { const a = add(); expect(w.as(H, "account.update", { id: a.id, times: ["18:00", "12:30", "18:00"] }).times).toEqual(["12:30", "18:00"]); expect(() => w.as(H, "account.update", { id: a.id, times: ["25:00"] })).toThrow("18:00"); });
+  it("two people change one account at once: only what is named changes", () => {
+    const a = add(), up = (who: typeof H, set: object) => w.as(who, "account.update", { id: a.id, ...set } as never);
+    up(H, { target: { short: 5 } }); up(helper, { target: { long: 1 } }); expect(up(H, { target: { short: 4 } }).target).toEqual({ short: 4, long: 1 }); expect(up(H, { target: { short: 0 } }).target).toEqual({ long: 1 }); expect(up(H, { target: { long: 0 } }).target).toBeNull();
+    up(H, { words: { footer: "Follow for more" } }); expect(up(helper, { words: { hashtags: ["football"] } }).words).toEqual({ footer: "Follow for more", hashtags: ["football"] }); expect(up(H, { words: { footer: "" } }).words).toEqual({ hashtags: ["football"] }); expect(up(H, { words: { hashtags: [] } }).words).toBeNull();
+    up(H, { addTime: "18:00" }); up(helper, { addTime: "12:30" }); expect(up(H, { addTime: "18:00" }).times).toEqual(["12:30", "18:00"]); expect(up(H, { dropTime: "18:00" }).times).toEqual(["12:30"]); expect(up(helper, { dropTime: "12:30" }).times).toBeNull();
+    for (let i = 0; i < 12; i++) up(H, { addTime: `${String(i + 8).padStart(2, "0")}:00` }); expect(() => up(H, { addTime: "21:00" })).toThrow("12 times already"); expect(up(H, { times: null }).times).toBeNull();
+  });
   it("a login is never in any answer", () => { const a = add(); joined(a.id); expect(JSON.stringify([list(), w.as(H, "today", {}), w.as(H, "basics", {}), w.as(H, "events.list", {})])).not.toContain("sealed-login"); });
   it("a viewer and a chat change nothing here, a member can't put an account away", () => {
     const a = add(); for (const who of [viewer, claude]) { expect(() => w.as(who, "account.add", { platform: "x", name: "X" })).toThrow(); expect(() => w.as(who, "group.save", { name: "X" })).toThrow(); expect(() => w.as(who, "account.update", { id: a.id, name: "X" })).toThrow(); }

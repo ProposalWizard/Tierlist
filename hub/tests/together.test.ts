@@ -2,6 +2,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Platform } from "../shared/lists";
 import type { Account } from "../shared/types";
+import { migrate } from "../worker/core/areas";
+import { MIGRATIONS } from "../worker/core/schema";
 import { afterRestore, beforeRestore, pack, unpack } from "../worker/core/copies";
 import { postMissed, settle, targetDone, targetFailed, targetsOf } from "../worker/core/posts";
 import { harry, world } from "./world";
@@ -27,10 +29,25 @@ describe("the same video on the same account through two posts", () => {
   it("a new yes for the failed one asks too, and sends it when they say \"post it again\"", () => {
     const { w, one, out, get, target } = twice(); out(); const yes = (more: object = {}) => w.as(harry, "post.approve", { id: one.id, at: w.clock.now + HOUR, ...more }); expect(() => yes()).toThrow(/already went to My instagram/); expect(get(one.id).state).toBe("failed"); yes({ repeatOk: true }); expect(get(target(one.id, "instagram").postId)).toMatchObject({ state: "approved", repeatOk: true });
   });
+  it("a new post after a try that may have gone out anyway says to look there first, until somebody says how that one ended", () => {
+    const { w, v, on, target } = ready(["instagram"]), first = w.as(harry, "post.send", { videoId: v.id, at: w.clock.now, accounts: on(["instagram"]) }), t = target(first.id, "instagram"), again = (more: object = {}) => w.as(harry, "post.send", { videoId: v.id, at: w.clock.now + HOUR, accounts: on(["instagram"]), ...more });
+    w.in((c) => targetFailed(c, t, "Instagram didn't answer. It may have gone out anyway, so look on My instagram before you try again.")); expect(() => again()).toThrow(/may have gone out anyway, so look there first.*post it again/); expect(again({ repeatOk: true }).state).toBe("approved");
+    const r = ready(["instagram"]), one = r.w.as(harry, "post.send", { videoId: r.v.id, at: r.w.clock.now, accounts: r.on(["instagram"]) }); r.w.in((c) => targetFailed(c, r.target(one.id, "instagram"), "It may have gone out anyway, so look on My instagram before you try again.")); r.w.as(harry, "post.handSkip", { targetId: one.targets[0]!.id }); expect(r.w.as(harry, "post.send", { videoId: r.v.id, at: r.w.clock.now + HOUR, accounts: r.on(["instagram"]) }).state).toBe("approved");
+  });
   it("an account that was left out of the post doesn't ask for \"post it again\" any more", () => {
     const { w, v, on, out, target, get } = ready(["instagram", "facebook_profile"]), first = w.as(harry, "post.send", { videoId: v.id, at: w.clock.now, accounts: on(["instagram"]) }); out(first.id, "instagram");
     const p = w.as(harry, "post.prepare", { videoId: v.id, at: w.clock.now + HOUR, accounts: on(["instagram", "facebook_profile"]) }); expect(() => w.as(harry, "post.approve", { id: p.id })).toThrow(/post it again/);
     w.as(harry, "post.handSkip", { targetId: target(p.id, "instagram").id }); expect(get(p.id).problems.filter((x) => x.level === "stop")).toEqual([]); expect(w.as(harry, "post.approve", { id: p.id })).toMatchObject({ state: "approved", repeatOk: false });
+  });
+});
+
+describe("a yes that would come to nothing", () => {
+  it("is refused when every account was taken out: before, the post was cancelled without a word", () => {
+    const { w, v, on, target } = ready(["instagram"]), p = w.as(harry, "post.prepare", { videoId: v.id, at: w.clock.now + HOUR, accounts: on(["instagram"]) }); w.as(harry, "post.handSkip", { targetId: target(p.id, "instagram").id }); expect(() => w.as(harry, "post.approve", { id: p.id })).toThrow(/Pick at least one account/); expect(w.as(harry, "post.get", { id: p.id }).state).toBe("draft");
+  });
+  it("is refused for an account that was put away, also one that is posted to by hand", () => { const { w, v, a, on } = ready(["facebook_profile"]), p = w.as(harry, "post.prepare", { videoId: v.id, at: w.clock.now + HOUR, accounts: on(["facebook_profile"]) }); w.as(harry, "account.archive", { id: a.facebook_profile.id }); expect(() => w.as(harry, "post.approve", { id: p.id })).toThrow(/My facebook_profile was put away/); });
+  it("a cancelled post whose version was removed doesn't take the video's whole page with it", () => {
+    const { w, v, on } = ready(["instagram"]), p = w.as(harry, "post.prepare", { videoId: v.id, accounts: on(["instagram"]) }); w.upload(harry, v.id); w.as(harry, "post.cancel", { id: p.id }); w.as(harry, "version.remove", { id: p.versionId }); expect(w.as(harry, "video.get", { id: v.id }).video.id).toBe(v.id); expect(w.as(harry, "post.get", { id: p.id })).toMatchObject({ state: "cancelled", files: [] });
   });
 });
 
@@ -47,6 +64,9 @@ describe("a profile brought back from its copy of last night", () => {
   it("what was going out when the copy was made is a message on the phones, not only a red line somewhere", () => {
     const r = ready(["instagram"]), { w, v, on, get, target } = r, p = w.as(harry, "post.send", { videoId: v.id, at: w.clock.now, accounts: on(["instagram"]) }); w.in((c) => { c.t.targets.patch(target(p.id, "instagram").id, { state: "sending" }); settle(c, p.id); });
     const copy = pack(w.db); w.clock.now += 9 * HOUR; w.events.length = 0; back(r, copy); expect(get(p.id)).toMatchObject({ state: "failed" }); expect(target(p.id, "instagram").error).toMatch(/Look on the account first/); expect(w.events.filter((e) => e === "post_failed")).toHaveLength(1);
+  });
+  it("from before the last change to the tables: the hub still starts afterwards", () => {
+    const { w } = ready(["instagram"]), copy = pack(w.db); MIGRATIONS.push("ALTER TABLE videos ADD COLUMN later TEXT"); try { migrate(w.db); unpack(w.db, copy); expect(() => migrate(w.db)).not.toThrow(); expect(w.as(harry, "videos.list", {})).toBeTruthy(); } finally { MIGRATIONS.pop(); }
   });
   it("comes back even when what is there now can't be read any more", () => { const r = ready(["instagram"]), { w } = r, copy = pack(w.db), warn = vi.spyOn(console, "warn").mockImplementation(() => undefined); w.db.run("INSERT INTO targets (id,postId,accountId,words,state,step,changedAt) VALUES ('t1','s1','a1','{','ready','{',1)"); expect(() => back(r, copy)).not.toThrow(); expect(warn).toHaveBeenCalled(); warn.mockRestore(); expect(w.db.all("SELECT id FROM targets")).toEqual([]); });
 });

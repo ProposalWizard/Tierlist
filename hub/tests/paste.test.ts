@@ -1,7 +1,7 @@
 /** Pasting from Google Docs, Word, Notion and web pages: what stays, what is left behind, and that nothing can come along that runs. */
 import { describe, expect, it } from "vitest";
 import { read, write } from "../shared/markdown";
-import { blocksFrom, plainText, type Spot } from "../web/src/screens/script/paste";
+import { blocksFrom, plainText, withEnds, type Spot } from "../web/src/screens/script/paste";
 
 /** A tiny reader of web code, enough for these tests: the browser does this for real. */
 const VOID = /^(br|hr|img|input|meta|link|col|base)$/;
@@ -54,6 +54,12 @@ describe("pasting from anywhere else", () => {
   it("spaces from the way the page was written don't come along", () => { expect(paste(`<div>\n   <p>\n     Two   words\n   </p>\n\n   <p>&nbsp;</p>\n <p> <b> bold </b>next</p></div>`)).toBe("Two words\n\n**bold** next"); });
   it("a box made of a table with one column is only the words in it", () => { expect(paste("<table><tr><td><h3>Tip</h3><p>Keep it short</p></td></tr></table>")).toBe("### Tip\n\nKeep it short"); });
   it("web page tick lists", () => { expect(paste(`<ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" checked=""> Done</li><li><input type="checkbox"> Not yet</li></ul>`)).toBe("- [x] Done\n- [ ] Not yet"); });
+  it("a few words from a line keep the space at their ends; whole lines don't", () => {
+    const ends = (html: string, words: string) => withEnds(blocksFrom(page(html)), words).map((b) => b.content?.map((c) => `${c.marks?.length ? "*" : ""}${c.text}`));
+    expect(ends("<span>in <b>the</b> middle </span>", "in the middle ")).toEqual([["in ", "*the", " middle "]]);
+    expect(ends("<b>bold</b>", " bold\u00a0")).toEqual([[" ", "*bold", " "]]);
+    expect(ends("<p>One line</p>", "One line\n")).toEqual([["One line"]]); expect(ends("<p>One</p><p>Two</p>", " One\nTwo ")).toEqual([["One"], ["Two"]]); expect(withEnds([], " ")).toEqual([]);
+  });
   it("words with nothing around them, and nothing at all", () => { expect(paste("just words")).toBe("just words"); expect(paste("<p> </p><img src=x>")).toBe(""); });
   it("a very deep page doesn't stop it", () => { expect(paste(`${"<div>".repeat(800)}deep${"</div>".repeat(800)}`)).toBe("deep"); });
 });

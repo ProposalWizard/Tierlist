@@ -121,6 +121,13 @@ def note(t="that version, run again"):
     g = F("SemiBold", 27); w, h = int(g.getlength(t)) + 32, 46; im = Image.new("RGBA", (w, h)); d = ImageDraw.Draw(im); d.rounded_rectangle([0, 0, w - 1, h - 1], 12, fill=INK + (225,)); d.text((16, 3), t, font=g, fill=WHITE + (255,)); return Sprite(shadowed(im, 7, 4, 90, 16))
 
 
+def cover(fr, y, a=1.0):
+    """plain dark ground above y, for the caption: while the camera moves, the phone's own words slide under it and never under a caption"""
+    y = int(y)
+    if a <= .01 or y <= 0: return fr
+    k = np.clip((y + 26 - np.arange(y + 26)) / 26, 0, 1)[:, None, None] * a; fr[:y + 26] = (fr[:y + 26] * (1 - k) + np.array((9, 12, 20)) * k).astype(np.uint8); return fr
+
+
 def phone(fr, cam, h=844):
     """the edge of the phone, when the whole screen is in the picture"""
     if cam[2] > 2.74: return fr
