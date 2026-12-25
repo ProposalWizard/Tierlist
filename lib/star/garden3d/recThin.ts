@@ -57,6 +57,14 @@ export function dropInside(T: any, g: any): any | null {
   const inside = (i: number) => Math.round(G.getX(i)) === 1 && R.getY(i) > 0.92, out: number[] = [];
   for (let f = 0; f < ix.count; f += 3) { const a = ix.getX(f), b = ix.getX(f + 1), c = ix.getX(f + 2); if (!(inside(a) && inside(b) && inside(c))) out.push(a, b, c); }
   if (g.groups?.length > 1) return null;
+  // his hood is swept round the neck in rows of seven points and its last row was never joined to its first: a slit down it
+  // that showed as a bright line on his back. The seam is sewn up here (the shared fix belongs in toon/clothes/build.ts addCollar)
+  const B = g.attributes.aBand, pad: number[] = []; if (B) for (let i = 0; i < B.count; i++) if (Math.round(G.getX(i)) === 0 && Math.abs(B.getX(i) - 0.5) < 1e-4) pad.push(i);
+  if (pad.length > 28 && pad.length % 7 === 0) {
+    const a = pad.slice(-7), b = pad.slice(0, 7), P = g.attributes.position, d = (i: number, j: number) => Math.hypot(P.getX(i) - P.getX(j), P.getY(i) - P.getY(j), P.getZ(i) - P.getZ(j)), far = Math.max(...a.map((v, i) => d(v, b[i])));
+    if (far > 1e-4 && far < 0.06) for (let r = 0; r < 6; r++) out.push(a[r], b[r], a[r + 1], a[r + 1], b[r], b[r + 1], a[r], a[r + 1], b[r], a[r + 1], b[r + 1], b[r]);
+    if (typeof window !== "undefined") (window as any).__hoodSeam = [pad.length, far];
+  }
   const o = new T.BufferGeometry(); for (const k of Object.keys(g.attributes)) o.setAttribute(k, g.attributes[k]); o.setIndex(out); o.boundingBox = g.boundingBox; o.boundingSphere = g.boundingSphere; return o;
 }
 

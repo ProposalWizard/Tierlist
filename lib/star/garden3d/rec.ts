@@ -123,7 +123,7 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
       if (level > 1) from.filter((q) => q.x < -20.5).filter((q, i) => i % 2 === 0 && !(level === 3 && q.z < -20 && q.x < -56 && q.x > -92) && !(level === 4 && q.z < -20 && q.x < -48 && q.x > -90) && !(level === 5 && q.z < -20 && q.x > -62)).forEach((q, i) => { shade.push([q.x, q.z, q.s * 0.34]); out.push({ ...q, tint: t[i % t.length] }); });
       return out;
     },
-    bushes(from) { return from.filter((_b, i) => i % 3 !== 1).map((b, i) => { shade.push([b.x, b.z, b.s * 1.5]); return { ...b, tint: L.shrubs[i % L.shrubs.length] }; }); },
+    bushes(from) { return from.filter((b, i) => i % 3 !== 1 && !(b.x > 12 && Math.abs(b.z - 6.6) < 1.5)).map((b, i) => { shade.push([b.x, b.z, b.s * 1.5]); return { ...b, tint: L.shrubs[i % L.shrubs.length] }; }); },
     sway(mat) {
       const was = mat.onBeforeCompile, key = mat.customProgramCacheKey?.() ?? "";
       mat.onBeforeCompile = (sh: any, r: any) => {
@@ -152,7 +152,7 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
       const west = level > 1 ? { paint: new PaintBag(T), soft: new PaintBag(T), green: new Bag(T), marks: new Decals(T), town } : null;
       if (west) place = recPlace(T, kit, level, L, o.kit, low, west);
       const atlas = tex(T, townPicture({ ...o.kit, number: o.number }), { aniso: low ? 2 : 6 }), grown = tex(T, growPicture(L.rich), { aniso: low ? 1 : 4 }), bricks = tex(T, brickTile(), { repeat: true, aniso: low ? 2 : 6 }), slates = tex(T, slateTile(), { repeat: true, aniso: low ? 2 : 6 }); own.push(atlas, grown, bricks, slates);
-      if (kitP) people = recPeople(T, { ...kitP, kit: o.kit, low, rain: L.rain > 0 }, things.paint);
+      if (kitP) people = recPeople(T, { ...kitP, kit: o.kit, low, level, rain: L.rain > 0 }, things.paint);
       const put = (m: any) => { own.push(m.geometry); group.add(m); return m; };
       const paint = paintMat(kit, lit, { map: atlas, side: T.DoubleSide });
       put(town.brick.mesh(paintMat(kit, lit, { map: bricks }), { cast: false, name: "rec-brick" })); put(town.slate.mesh(paintMat(kit, lit, { map: slates, side: T.DoubleSide }), { cast: false, name: "rec-slate" })); put(town.paint.mesh(paint, { cast: false, name: "rec-town" }));

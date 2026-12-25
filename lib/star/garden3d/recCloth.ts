@@ -44,6 +44,7 @@ if (int(vGar + 0.5) == 2) {
   float side = step(0.026, foot) * smoothstep(0.03, 0.034, y) * (1.0 - smoothstep(0.062, 0.066, y)); c = mix(c, uStripe, side * step(abs(z - 0.035 + (y - 0.05) * 0.8), 0.011)); c = mix(c, uStripe, side * step(abs(z - 0.065 + (y - 0.05) * 0.8), 0.011));
   c *= 1.0 - 0.3 * smoothstep(0.0035, 0.0, abs(z - 0.115)) * step(0.03, y); // the toe cap's seam
   c = mix(c, vec3(0.5, 0.5, 0.52), 1.0 - smoothstep(0.021, 0.024, y)); c *= 1.0 - 0.45 * smoothstep(0.003, 0.0, abs(y - 0.026));
+  c = mix(c, vec3(0.05), 1.0 - smoothstep(0.012, 0.014, y)); // the tread
   diffuseColor.rgb = c * 0.9;
 }`;
 /** `foot`: the middle of a foot on the body at rest (metres: out from the middle, and forward), `stripe`: the colour down the side of his trainers. */

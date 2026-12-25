@@ -13,15 +13,14 @@
  */
 import { Bag, bodyRings, Decals, Glows, Limbs, loftGeo, Loop, mixHex, passer, rand, tone, type Joint, type LimbAdd, type P3 } from "../cutscene/storyOutKit";
 import { BARN, FIELD, TRACK, trackPoint, ZONE_A } from "./levelLayout";
-import { cell, grow } from "./recPaint";
-import { barrow, pot, shrub } from "./recThings";
+import { barrow, shrub } from "./recThings";
 import { LIT, PaintBag } from "./recTown";
 import type { RecLook } from "./recLook";
 
 /** Where you stand at each level when you come out from Home, and which way you look. (Out of a door: that door, as before.) */
 export const PLACE_START: Record<number, { x: number; z: number; yaw: number }> = {
   2: { x: -30.9, z: 1.9, yaw: Math.PI + 0.1 },
-  3: { x: -48.6, z: -1.8, yaw: Math.atan2(-16, -9) },
+  3: { x: -48.6, z: -1.8, yaw: Math.atan2(-16, -11.5) },
   4: { x: -49.0, z: -1.8, yaw: Math.atan2(-15, -21) },
   5: { x: -50.6, z: -1.2, yaw: Math.PI + 0.1 },
 };
@@ -115,7 +114,7 @@ export function recPlace(T: any, kit: any, level: number, L: RecLook, c: { shirt
   P.rod([cx, BARN.ridge + 2.1, (BARN.z0 + BARN.z1) / 2], [cx, BARN.ridge + 2.9, (BARN.z0 + BARN.z1) / 2], 0.02, "#2b2724", 4); P.box(0.6, 0.05, 0.03, cx, BARN.ridge + 2.5, (BARN.z0 + BARN.z1) / 2, gold); P.prism([[-0.35, 0], [0.32, 0.02], [0.4, 0.3], [0.2, 0.18], [-0.1, 0.2], [-0.3, 0.34]], 0.03, gold, { at: [cx, BARN.ridge + 2.85, (BARN.z0 + BARN.z1) / 2] });
   const climb = L.season === "winter" ? "#6f7048" : "#ffffff";
   for (const x of [BARN.x0 + 0.35, cx - 1.4, cx + 1.4, BARN.x1 - 0.3]) for (let i = 0; i < 9; i++) { const y = 0.3 + i * 0.34, w = 0.75 + r() * 0.5; if (i > 6 && Math.abs(x - cx) < 2) continue; shrub(b.green, i % 3 === 1 && L.flowers > 0.3 ? "red" : "ivy", x + (r() - 0.5) * 0.35, y, fz + 0.1 + r() * 0.07, w, 0.62, (r() - 0.5) * 0.25, climb, false); }
-  for (const x of [cx - 4.1, cx - 1.75, cx + 1.75, cx + 4.05]) { P.add(new P.T.CylinderGeometry(0.33, 0.27, 0.46, 10, 1, true), "#6b4326", { at: [x, 0.23, fz + 0.52] }, { shade: [0.6, 1] }); for (const y of [0.1, 0.36]) P.add(new P.T.CylinderGeometry(0.335, 0.325, 0.045, 10, 1, true), "#2d2b29", { at: [x, y, fz + 0.52] }); blob(x, fz + 0.52, 1.0, 0.9, 0.75); for (const [n, w] of [["red", 0.75], ["purple", 0.62], ["gold", 0.6]] as const) shrub(b.green, L.flowers > 0.3 ? n : "fern", x + (r() - 0.5) * 0.2, 0.42, fz + 0.52 + (r() - 0.5) * 0.16, w, 0.55, r() * 3, "#ffffff"); }
+  for (const x of [cx - 4.1, cx + 1.75, cx + 4.05]) { P.add(new P.T.CylinderGeometry(0.33, 0.27, 0.46, 10, 1, true), "#6b4326", { at: [x, 0.23, fz + 0.52] }, { shade: [0.6, 1] }); for (const y of [0.1, 0.36]) P.add(new P.T.CylinderGeometry(0.335, 0.325, 0.045, 10, 1, true), "#2d2b29", { at: [x, y, fz + 0.52] }); blob(x, fz + 0.52, 1.0, 0.9, 0.75); for (const [n, w] of [["red", 0.75], ["purple", 0.62], ["gold", 0.6]] as const) shrub(b.green, L.flowers > 0.3 ? n : "fern", x + (r() - 0.5) * 0.2, 0.42, fz + 0.52 + (r() - 0.5) * 0.16, w, 0.55, r() * 3, "#ffffff"); }
   // forks, a broom, buckets, a barrow of straw, a coil of rope, a saddle on its rail
   for (const [x, h, col] of [[cx - 1.05, 1.5, "#a5794a"], [cx + 0.98, 1.55, "#8d6a42"], [cx + 1.12, 1.4, "#a5794a"]] as [number, number, string][]) { P.rod([x, 0.04, fz + 0.34], [x + 0.08, h, fz + 0.08], 0.018, col, 5); P.box(0.26, 0.2, 0.05, x, 0.1, fz + 0.35, "#5b5f60"); }
   for (const [x, z, col] of [[-33.1, -5.7, c.shirt], [-32.7, -5.95, "#2f5f8a"], [-28.1, -5.6, c.shirt]] as [number, number, string][]) { P.add(new P.T.CylinderGeometry(0.17, 0.12, 0.28, 10, 1, true), col, { at: [x, 0.15, z] }, { shade: [0.65, 1.05] }); P.add(new P.T.CircleGeometry(0.15, 10), "#7fa6b8", { at: [x, 0.23, z], rot: [-Math.PI / 2, 0, 0] }); blob(x, z, 0.55, 0.5, 0.7); }
@@ -171,7 +170,7 @@ export function recPlace(T: any, kit: any, level: number, L: RecLook, c: { shirt
     // the winning post: a big red and white hoop with the finish line's own colours; the tote board
     P.box(5.2, 2.6, 0.3, -52.2, 4.4, -23.4, "#20302a"); P.box(5.6, 0.22, 0.5, -52.2, 5.8, -23.4, gold); for (const s of [-1, 1]) P.box(0.2, 3.2, 0.2, -52.2 + s * 2, 1.6, -23.4, white); for (let i = 0; i < 5; i++) { P.panel(0.42, 0.36, -54.2, 5.3 - i * 0.45, -23.22, [c.shirt, gold, "#2f5fa8", "#3f9a4a", white][i]); P.panel(2.0, 0.16, -52.7, 5.3 - i * 0.45, -23.22, "#ffe9a8", { lit: LIT.window }); P.panel(0.5, 0.24, -50.6, 5.3 - i * 0.45, -23.22, "#ffb347", { lit: LIT.window }); }
     // hats off by the rail
-    const rail = put(new Limbs(T, kit, passer(T, { hat: "#5a4632" }), low ? 4 : 7, ["#6a4a30", "#2f4a6a", "#c8a24a", "#7a2f2a", "#e2d8c0"], { lean: 0 })), rp = Array.from({ length: 7 }, (_, i) => { const p = trackPoint(0.36 + i * 0.022, TRACK.outer + 1.1); return p; }); void rp;
+    const rail = put(new Limbs(T, kit, passer(T, { hat: "#5a4632" }), low ? 4 : 7, ["#6a4a30", "#2f4a6a", "#c8a24a", "#7a2f2a", "#e2d8c0"], { lean: 0 }));
     const spot = (i: number): [number, number] => [-57.5 - i * 1.7 - (i % 2) * 0.4, -19.3 + (i % 3) * 0.3];
     runs.push((t, _d, seen) => { if ((rail.mesh.visible = seen(-63, 1, -19, 8))) for (let i = 0; i < rail.count; i++) { const [x, z] = spot(i); rail.set(i, { x, z, yaw: Math.sin(t * 0.5 + i) * 0.3, gone: 0, go: 0 }, 1); } });
     // five of them, coming round (gone for good once you are out on the field and look away, so nobody rides through you)
@@ -198,7 +197,6 @@ export function recPlace(T: any, kit: any, level: number, L: RecLook, c: { shirt
     const q = put(new Limbs(T, kit, passer(T, { hair: "#3a2418" }), low ? 3 : 6, [gold, "#2f7fc4", "#e2574a", "#e9e4d6", "#3f9a5a", "#b05a9a"], { lean: 0 })), qp = [[-51.1, -15.2, 3.3], [-50.4, -14.6, 3.6], [-54.4, -15.4, 2.7], [-49.9, -15.6, 4.2], [-55.2, -14.7, 2.4], [-54.7, -14.5, 2.5]];
     runs.push((t, _d, seen) => { const burn = Math.max(0, Math.sin(t * 0.9)) ** 3; kit.lit.value[LIT.balloon] = L.balloon * (0.78 + 0.3 * burn + 0.02 * Math.sin(t * 31) * burn); kit.lit.value[LIT.flame] = 0.4 + 2.2 * burn; fl.k = 0.16 + 0.7 * burn; gl.flush(); if ((q.mesh.visible = seen(-52.6, 1, -15, 4))) for (let i = 0; i < q.count; i++) q.set(i, { x: qp[i][0], z: qp[i][1], yaw: qp[i][2] + Math.sin(t * 0.5 + i) * 0.15, gone: 0, go: 0 }, 1, i === 1 || i === 5 ? 0.64 : 1); });
   }
-  void grow; void cell; void pot; void Bag;
   return {
     movers,
     update(t, dt, seen, you) { for (const f of runs) f(t, dt, seen, you); },

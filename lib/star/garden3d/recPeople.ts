@@ -12,7 +12,7 @@ import type { PaintBag } from "./recTown";
 import { SPOTS } from "./recThings";
 import { layers, thinSkin } from "./recThin";
 
-export interface RecPeopleKit { /** Low quality: only the man on the bench. */ low?: boolean; /** Raining: the man on the bench has his umbrella up, else he is reading the paper. */ rain?: boolean; SK: any; charG: any; animG: any; outline: number; kit: { shirt: string; trim: string }; /** You, as scene.ts built you. */ you?: Person3D | null }
+export interface RecPeopleKit { /** The garden's level: from 2 there is a groom at the stable. */ level?: number; /** Low quality: only the man on the bench. */ low?: boolean; /** Raining: the man on the bench has his umbrella up, else he is reading the paper. */ rain?: boolean; SK: any; charG: any; animG: any; outline: number; kit: { shirt: string; trim: string }; /** You, as scene.ts built you. */ you?: Person3D | null }
 export interface RecPeople { roots: any[]; /** Somebody the garden put here itself (the team-mates on the bench): lighter from a distance too. */ lighten(root: any, hoodie: boolean, outline?: any): void; update(t: number, dt: number, seen: (x: number, y: number, z: number, r: number) => boolean): void }
 
 /**
@@ -70,7 +70,7 @@ export function recPeople(T: any, c: RecPeopleKit, P: PaintBag): RecPeople {
   // the lighter man from a distance, all of him when you walk up (recThin.ts)
   const looks: { root: any; mesh: any; full: any; far: any }[] = [];
   const lighten = (root: any, hoodie: boolean, outline?: any) => {
-    root.updateMatrixWorld(true); root.traverse((x: any) => { if (!x.isSkinnedMesh || x === outline) return; const q = c.low ? null : layers(x.geometry, hoodie), far = thinSkin(T, x, (/cloth/i.test(x.name) ? 0.1 : 0.06) * (c.low ? 2 : 1), q?.keep, q?.hidden); if (far) { looks.push({ root, mesh: x, full: x.geometry, far }); x.geometry = far; } });
+    root.updateMatrixWorld(true); root.traverse((x: any) => { if (!x.isSkinnedMesh || x === outline) return; const q = c.low ? null : layers(x.geometry, hoodie), far = thinSkin(T, x, (/cloth/i.test(x.name) ? 0.12 : 0.07) * (c.low ? 2 : 1), q?.keep, q?.hidden); if (far) { looks.push({ root, mesh: x, full: x.geometry, far }); x.geometry = far; } });
   };
   const make = (who: string, skin: string, hair: string, kind: any, colours: any) => {
     const m: Person3D = makePerson3d(T, c.SK, c.charG, c.animG, { outline: c.outline, castShadow: false, who });
@@ -120,12 +120,19 @@ export function recPeople(T: any, c: RecPeopleKit, P: PaintBag): RecPeople {
     arm(wash, "Right", local(-spread, y + fid, f, W), 0.75, W, w); arm(wash, "Left", local(spread - 0.03, y - fid - 0.03, f - 0.02, W), 0.75, W, w);
   };
   poseSat(0); poseWash(0.6, 0);
+  // ── level 2 up: the groom at the first stall, a hand on the horse's neck ──
+  const G = { x: -33.35, z: -6.62, yaw: -2.3 }, groom = (c.level ?? 1) >= 2 ? make("garden-groom", "#e0b48c", "#7a4a26", "hoodie", { top: "#2f7a56", trousers: "#c9a878", shoes: "#3a2a20" }) : null;
+  const gIdle = groom?.actions.idle, stroke = new T.Vector3();
+  if (groom) { cull(groom); groom.root.position.set(G.x, 0, G.z); groom.root.rotation.y = G.yaw; gIdle!.setEffectiveWeight(1); gIdle!.time = 1.4; }
+  const poseGroom = (t: number, dt: number) => { groom!.mixer.update(dt); groom!.root.updateMatrixWorld(true); const q = 0.5 + 0.5 * Math.sin(t * 1.1); arm(groom!, "Right", stroke.set(-33.98, 1.5 - 0.16 * q, -7.02 - 0.05 * q), 0.7, G, 1); };
+  if (groom) poseGroom(0, 0);
   let on = [true, true];
   return {
-    roots: [sat.root, wash.root], lighten,
+    roots: groom ? [sat.root, wash.root, groom.root] : [sat.root, wash.root], lighten,
     update(t, dt, seen) {
       on = [seen(sat.root.position.x, 0.9, sat.root.position.z, 1.2), seen(W.x, 1.1, W.z, 1.3)];
       sat.root.visible = on[0]; if (c.low) on[1] = false; wash.root.visible = on[1];
+      if (groom && (groom.root.visible = seen(G.x, 1, G.z, 1.3))) poseGroom(t, dt);
       const e = c.you?.root.matrixWorld.elements;
       for (const l of looks) { const near = !!e && Math.hypot(e[12] - l.root.position.x, e[14] - l.root.position.z) < 4; l.mesh.geometry = near ? l.full : l.far; }
       if (on[0]) poseSat(t); if (on[1]) poseWash(t + 0.6, dt);

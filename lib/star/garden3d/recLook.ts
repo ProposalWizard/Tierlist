@@ -116,12 +116,12 @@ LOOKS.rain.night = { ...LOOKS.sun.night, weather: "rain", rain: 0.5, wind: [1.5,
 const PLACES: Record<number, Weather> = {
   // first light: gold from low in the east, long blue shadows, the lamps still on
   2: { ...SUN, wet: 0.5, stone: [1.5, 1.42, 1.34], warm: [0.3, 0.15, 0.02], deep: 0.66,
-    sky: { top: "#4f7cc4", mid: "#e8b08c", low: "#ffdb9a", dark: "#b28aa0", light: "#fff0d4", cover: 0.68, solid: 0.9, drift: 0.003, glow: "#ffd080", glowK: 0.6 },
+    sky: { top: "#3a6cc8", mid: "#e79a86", low: "#ffc872", dark: "#a8789c", light: "#ffd9ae", cover: 0.62, solid: 0.9, drift: 0.003, glow: "#ffd080", glowK: 0.6 },
     fog: { color: "#f0cda0", near: 26, far: 230 }, sun: { color: "#ffc070", intensity: 3.9, dir: [0.74, 0.34, 0.62] }, hemi: ["#a8b4f0", "#6a5838", 0.75],
     lit: { window: 0.85, shed: 0.9, lamp: 0.75 }, env: 0.24, exposure: 0.95 },
   // a breezy noon: the deepest blue of the four, white clouds going over, short shadows
   3: { ...SUN, wet: 0.06, wind: [2.6, 1.0], stone: [1.5, 1.46, 1.38], warm: [0.14, 0.09, 0.02], deep: 0.7,
-    sky: { top: "#1668cc", mid: "#3f95e6", low: "#a9d6f4", dark: "#9fbcd8", light: "#ffffff", cover: 0.7, solid: 1, drift: 0.012, glow: "#fff2cc", glowK: 0.15 },
+    sky: { top: "#1668cc", mid: "#3f95e6", low: "#a9d6f4", dark: "#a9cbea", light: "#ffffff", cover: 0.58, solid: 1, drift: 0.012, glow: "#fff2cc", glowK: 0.15 },
     fog: { color: "#a8d2ee", near: 45, far: 340 }, sun: { color: "#fff0cc", intensity: 3.9, dir: [0.5, 0.78, 0.4] }, hemi: ["#a4d0ff", "#6f8a3c", 0.7],
     lit: { window: 0.05, shed: 0.2, lamp: 0 }, env: 0.24, exposure: 0.95 },
   // the last gold of the day, from the far end of the track

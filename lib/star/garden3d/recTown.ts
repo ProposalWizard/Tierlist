@@ -81,6 +81,9 @@ function yourHouse(b: TownBags) {
   b.paint.box(0.12, 0.12, z1 - z0 + 0.4, x - 0.36, H - 0.1, (z0 + z1) / 2, "#33383a"); b.paint.rod([x - 0.14, 0, z0 + 0.5], [x - 0.14, H, z0 + 0.5], 0.05, "#33383a", 6);
   b.brick.box(1.1, 1.9, 0.7, x + D / 2, H + 3.1, z1 - 0.9, tone(br, -0.1), { metre: BRICK }); for (const q of [-0.26, 0.26]) b.paint.cyl(0.12, 0.15, 0.46, x + D / 2 + q, H + 4.25, z1 - 0.9, "#b1654a", 7);
   const win = (c: CellName, z: number, y: number, w: number, h: number) => { const lit = c.startsWith("lit") || c === "bathLit"; b.paint.add(new b.paint.T.PlaneGeometry(w, h), lit ? "#ffffff" : "#d8dcda", { at: [x - 0.04, y, z], rot: [0, -Math.PI / 2, 0] }, { lit: lit ? LIT.window : 0, uv: (px, py) => { const [u0, v0, u1, v1] = cell(c); return [u0 + (u1 - u0) * (px / w + 0.5), v0 + (v1 - v0) * (py / h + 0.5)]; } }); b.paint.box(0.16, 0.12, w + 0.24, x - 0.08, y - h / 2 - 0.06, z, "#c5bdae"); };
+  // the kitchen at the back, round the door you go in by (scene.ts HOUSE): the same brick, not a plain brown slab
+  const f = 17.942, zd = 6.6, q = (a: number, c: number, y0: number, y1: number) => b.brick.quad([f, y0, a], [f, y0, c], [f, y1, c], [f, y1, a], tone(br, 0.06), M);
+  q(zd - 2.6, zd - 0.65, 0, 3.4); q(zd + 0.65, zd + 2.6, 0, 3.4); q(zd - 0.65, zd + 0.65, 2.3, 3.4); q(zd - 1.3, zd + 1.3, 3.4, 4.25);
   win("lit1", 3.0, 4.35, 1.25, 1.35); win("bathLit", 6.6, 4.6, 0.75, 0.85); win("dark1", 10.6, 4.35, 1.25, 1.35); win("lit0", 11.0, 1.6, 1.5, 1.3);
 }
 

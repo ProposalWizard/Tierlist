@@ -1260,7 +1260,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
     hb.box(0.06, HOUSE_DOOR.h, 0.9, doorM, X - 0.35, HOUSE_DOOR.h / 2, Z - HOUSE_DOOR.half - 0.42);
     const hall = new THREE.Mesh(new THREE.PlaneGeometry(HOUSE_DOOR.half * 2, HOUSE_DOOR.h), new THREE.MeshBasicMaterial({ color: night ? "#ffcf8a" : "#e9c79a" }));
     hall.rotation.y = -Math.PI / 2;
-    hall.position.set(X + 0.01, HOUSE_DOOR.h / 2, Z);
+    hall.position.set(X - 0.012, HOUSE_DOOR.h / 2, Z); // (in front of the wall: a centimetre inside it, the open door was a blank brown one)
     houseG.add(hall);
     // two windows either side, lit after dark
     const winM = new THREE.MeshStandardMaterial({ color: "#2a3646", emissive: "#ffcf8a", emissiveIntensity: night ? 1.2 : rec ? rec.glow.shop : 0.05, roughness: 0.1, metalness: 0.4 });
