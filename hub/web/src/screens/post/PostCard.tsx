@@ -1,6 +1,6 @@
 /** A post that has had its yes: each account with where it is, and what can still be done about it. */
 import { ArrowUpRight, CalendarClock, Ellipsis, Hand, ImageIcon, ListPlus, Pencil, RotateCw, SkipForward, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "wouter";
 import { TOO_LATE } from "../../../../shared/post";
 import type { PostView, Published, TargetView } from "../../../../shared/types";
@@ -25,6 +25,7 @@ export function PostCard({ post: p, data }: { post: PostView; data: VideoData })
   // Posting by hand is in the address, so it is still open after the phone went to another app and loaded this page again.
   const [search, setSearch] = useSearchParams(), hand = ts.find((t) => t.id === search.get("hand"))?.id, byHand = (id: string | null) => setSearch({ tab: "post", ...(id ? { hand: id } : {}) }, { replace: true });
   const cancel = useAct("post.cancel", { says: "Cancelled. The words are kept with the video." }), [clash, setClash] = useState<string | null>(null), retry = usePostAct(space.id, "post.retry", { says: "Trying again", failed: (why, e) => { if (e.code === "clash") setClash(why); else toast.bad(why); } }), skip = usePostAct(space.id, "post.handSkip"), version = usePostAct(space.id, "post.version", { says: (r) => (r.state === "draft" ? "It needs a new yes now." : `It uses version ${r.version.n} now.`) });
+  const lost = !!win && "target" in win && !ts.some((t) => t.id === win.target); useEffect(() => { if (lost) { setWin(null); toast("Somebody took that account out of this post."); } }, [lost]);
   const failed = ts.filter((t) => t.state === "failed"), out = ts.some((t) => t.state === "done"), sending = ts.some((t) => t.state === "sending" || t.state === "checking"), late = p.at != null && now > p.at + TOO_LATE, due = p.at != null && p.at <= now, needs = may.approve ? null : `needs a new yes from ${canSayYes(people.list)}`, live = p.state === "approved" || p.state === "sending" || p.state === "failed" || p.state === "part";
   const yes = p.approvedBy ? `${people.name(p.approvedBy)} said yes ${when.ago(p.approvedAt!)}${p.approvedHow && !p.approvedHow.startsWith("on the site") ? `, ${p.approvedHow}` : ""}` : "", numbers = new Map(data.published.filter((x) => x.targetId).map((x) => [x.targetId!, x]));
   /* What it says now is what the press says yes to. */ const again = (t: TargetView, all?: boolean) => { setClash(null); void retry.run({ targetId: t.id, seen: p.print, ...(all ? { all: true } : {}) }); }, stop = async () => { if (await sure({ title: out ? "Stop the rest?" : "Cancel this post?", text: out ? "What is out stays out. The other accounts are left out." : "Nothing goes out. The words are kept with the video.", yes: out ? "Stop the rest" : "Cancel the post", danger: true })) void cancel.run({ id: p.id }); };
@@ -76,10 +77,10 @@ export function PostCard({ post: p, data }: { post: PostView; data: VideoData })
       })}</ul>
       {over && !ts.length && <p className="dim">Nothing went out.</p>}
       {win?.is === "move" && <MoveWindow post={p} needs={needs} onClose={() => setWin(null)} />}
-      {win?.is === "later" && <MoveWindow post={p} retry={win.target} needs={needs} onClose={() => setWin(null)} />}
+      {!lost && win?.is === "later" && <MoveWindow post={p} retry={win.target} needs={needs} onClose={() => setWin(null)} />}
       {win?.is === "accounts" && <AccountsWindow post={p} data={data} needs={needs} onClose={() => setWin(null)} />}
-      {win?.is === "words" && <WordsWindow post={p} targetId={win.target} data={data} needs={p.state === "approved" ? needs : null} again={may.approve && !late && ts.some((t) => t.id === win.target && t.state === "failed")} onClose={() => setWin(null)} />}
-      {win?.is === "mine" && <PostedWindow post={p} targetId={win.target} onClose={() => setWin(null)} />}
+      {!lost && win?.is === "words" && <WordsWindow post={p} targetId={win.target} data={data} needs={p.state === "approved" ? needs : null} again={may.approve && !late && ts.some((t) => t.id === win.target && t.state === "failed")} onClose={() => setWin(null)} />}
+      {!lost && win?.is === "mine" && <PostedWindow post={p} targetId={win.target} onClose={() => setWin(null)} />}
       {hand && <ByHand key={hand} post={p} targetId={hand} onClose={() => byHand(null)} />}
       {win?.is === "cover" && <Cover video={data.video} src={data.versions.find((x) => x.id === p.versionId)?.urls[0]?.url ?? null} platforms={ts.map((t) => t.account.platform)} warn={needs && `Changing the cover ${needs}.`} onClose={() => setWin(null)} />}
       {win?.is === "numbers" && <PostNumbers id={win.id} onClose={() => setWin(null)} />}
