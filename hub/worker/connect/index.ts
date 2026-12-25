@@ -11,7 +11,7 @@
 import type { Actor } from "../core/kit";
 import { HUB } from "../core/kit";
 import { directory, spaceOf, type Env } from "../env";
-import { Plain } from "../engine/platform";
+import { Plain, forLog } from "../engine/platform";
 import { answer, attemptLater, got, json, refuse, type Reply } from "../lib/reply";
 import { hashed, readTicket, same, seal, ticket, token, unseal } from "../lib/secret";
 import { cardFor, isCard } from "../../shared/account";
@@ -45,7 +45,7 @@ async function elsewhere(env: Env, session: string | null, space: string): Promi
   const others = ((session && (await directory(env).everywhere(session))) || []).filter((o) => o.space.id !== space), has = await Promise.all(others.slice(0, 20).map(async (o) => ({ name: o.space.name, accounts: await accountsOf(env, o.space.id, o.actor) })));
   return (f) => has.filter((o) => o.accounts.some((a) => a.platform === f.platform && a.externalId === f.externalId)).map((o) => o.name);
 }
-const sentence = (e: unknown) => { if (e instanceof Plain || (e instanceof Error && e.name === "Oops")) return e.message; console.warn("connect", e instanceof Error ? `${e.name}: ${e.message}` : String(e)); return "The sign-in page didn't answer properly. Try again in a moment."; };
+const sentence = (e: unknown) => { if (e instanceof Plain || (e instanceof Error && e.name === "Oops")) return e.message; console.warn("connect", forLog(e)); return "The sign-in page didn't answer properly. Try again in a moment."; };
 
 export async function connect(req: Request, env: Env, url: URL, o: { session: string | null; ours: boolean }): Promise<Response> {
   const [, area, name = "", step] = url.pathname.split("/"), door = Object.hasOwn(DOORS, name) ? DOORS[name]! : null;
