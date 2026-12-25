@@ -61,7 +61,7 @@
 /* ---- older versions ---- */
 .sides { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 26px; } .sides > :first-child { position: sticky; top: 0; align-self: start; max-height: 62dvh; overflow-y: auto; }
 .versions { width: min(94vw, 1040px); }
-.counts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; font-size: 14px; } .counts :is(ins, del) { padding: 3px 9px; border-radius: 7px; text-decoration: none; background: var(--goodwash); } .counts del { background: var(--badwash); }
+.counts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-height: 44px; margin-bottom: 8px; font-size: 14px; } .counts > label { margin-right: 10px; font-size: 16px; } .counts :is(ins, del) { padding: 3px 9px; border-radius: 7px; text-decoration: none; background: var(--goodwash); } .counts del { background: var(--badwash); }
 
 /* ---- the script of a video ---- */
 .script { display: grid; grid-template-columns: minmax(0, 1fr) clamp(250px, 25%, 330px); gap: 28px; align-items: start; }
