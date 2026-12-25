@@ -243,7 +243,7 @@ const carpark: LocationPreset = {
     // Dad, at the wheel (0.86 up: his window is open); you at his window; Ellis by the clean car
     van: m(-0.586, 0.4, -0.176, 130), "car-park": m(0.86, 0, 0.21, 255), car: m(1.49, 0, -1.44, 339),
   },
-  establish: { pos: [2.9, 1.62, 4.0], look: [-0.6, 1.0, -6], lens: 30 },
+  establish: { pos: [2.9, 1.62, 4.0], look: [-1.55, 1.0, -5.8], lens: 30 },
   bounds: { min: [-9, 0, -20], max: [10, 5, 9.5] },
   solids: [boxed("the van", PARK.van, 2.0, 2.2, 4.9, PARK.vanYaw), boxed("the clean car", PARK.car, 1.85, 1.45, 4.7, PARK.carYaw), { name: "the bins", min: [-1.95, 0, -5.4], max: [1.1, 1.4, -3.7] }, { name: "the stand", min: [-36, 0, -52], max: [13, 9, -42] }],
 };

@@ -470,8 +470,8 @@ export function dadsVan(T: any, kit: StyleKit, o: { dirty?: number; driver?: boo
     top: "rgba(120,104,82,0.62)",
     side(g, X, Y, M) {
       muck(g, 0, 0, 512, 192, 1.1, 15, [X(1.6), X(-1.42)], 0.85);
-      // a hand's swipe by the handle: the paint shows through
-      g.globalCompositeOperation = "destination-out"; g.strokeStyle = "rgba(0,0,0,0.85)"; g.lineWidth = 4; g.lineCap = "round"; g.beginPath(); g.moveTo(X(0.44), Y(1.0)); g.quadraticCurveTo(X(0.3), Y(0.92), X(0.12), Y(0.98)); g.stroke(); g.globalCompositeOperation = "source-over";
+      // four fingers' swipe by the handle: the paint shows through
+      g.globalCompositeOperation = "destination-out"; g.lineCap = "round"; for (let i = 0; i < 4; i++) { g.strokeStyle = `rgba(0,0,0,${0.62 - i * 0.09})`; g.lineWidth = 1.7 - i * 0.15; g.beginPath(); g.moveTo(X(0.43 - i * 0.012), Y(1.04 - i * 0.03)); g.quadraticCurveTo(X(0.36 - i * 0.01), Y(0.95 - i * 0.032), X(0.2 + i * 0.012), Y(0.9 - i * 0.03)); g.stroke(); } g.globalCompositeOperation = "source-over";
     },
     back(g, X, Y, M) {
       muck(g, 0, 192, 256, 256, 1.1, 19, [], 0.9);
