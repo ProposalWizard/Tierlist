@@ -104,3 +104,12 @@ describe("\"I put it on TikTok myself\", said to the Claude that makes the video
     f.r.hub("sync.save", { accountId: f.acc.tt.id, posts: [{ externalId: "7300000000000000050", link, kind: "short", title: "raphi", at: d.clock.now - 3 * 60 * MIN }] } as never); const t = await say(mine(), "mark_posted", { video: "short 1", link, views: 900 }); expect(t).toMatch(/It is now tied to short 001 .*Its numbers are saved\./); expect(f.r.as(H(), "video.get", { id: f.videos[0]! }).published).toHaveLength(1);
   });
 });
+
+describe("accounts that aren't connected yet", () => {
+  it("says where the views of a YouTube channel come from meanwhile", async () => {
+    const line = async () => (await say(me, "find", { what: "accounts", search: "Second channel" })).split("\n").find((l) => l.includes("Second channel"))!, set = (sql: string) => { f.r.db.run(`UPDATE accounts SET ${sql} WHERE name='Second channel'`); f.r.answers.forget(); };
+    f.r.as(H(), "account.add", { platform: "youtube", name: "Second channel" }); expect(await line()).toContain(" · not connected yet"); expect(await line()).not.toContain("public list");
+    set("externalId='UCabcdefghijklmnopqrstuv'"); expect(await line()).toContain(" · not connected yet, views from YouTube's public list"); set("state='lost'"); expect(await line()).toContain(" · needs connecting again, views from YouTube's public list"); set("state='ok'"); expect(await line()).not.toMatch(/connect|public list/);
+    f.r.as(H(), "account.add", { platform: "tiktok", name: "Second tiktok" }); expect(await say(me, "find", { what: "accounts", search: "Second tiktok" })).not.toContain("public list");
+  });
+});

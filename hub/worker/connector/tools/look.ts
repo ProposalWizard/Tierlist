@@ -1,13 +1,15 @@
 /** The five tools that only look: today, the calendar, finding things, opening one thing, and what works. */
 import BOOKS from "../../../shared/rulebooks.json";
+import { isPublic } from "../../../shared/account";
 import { notYours } from "../../core/docs";
 import { Oops, z } from "../../core/kit";
+import type { NotebookRow } from "../../core/videos";
 import { EVENTS, HOW_NAMES, KINDS, KIND_NAMES, PLATFORM, STAGES, STAGE_NAMES, stageIndex, type Kind, type Platform } from "../../../shared/lists";
 import { SITE_NAMES } from "../../../shared/link";
 import { bookId } from "../../../shared/post";
 import { addDays, bytes, clip, dayOf, short, weekStart } from "../../../shared/time";
 import type * as T from "../../../shared/types";
-import { block, called, dots, fit, kindWord, line, list, MOST, n, oops, part, parts, PIECE, piece, place, places, quote, tool, VIDEO, videoLine, views, type Desk, type Said } from "./kit";
+import { block, called, dots, either, fit, kindWord, line, list, MOST, n, oops, part, parts, PIECE, piece, place, places, quote, tool, VIDEO, videoLine, views, type Desk, type Said } from "./kit";
 import { pickAccounts, readDay, readLink, readSpan, theVideo } from "./pick";
 import { askYes, boardWords, docText, exampleFull, exampleLine, exampleRead, jobFull, jobLine, jobsInOrder, kindsSaid, live, notesPart, outLine, postFull, postLine, scoresOf, versionLines, week, wordsLines } from "./show";
 
@@ -76,7 +78,9 @@ export const calendar = tool({
 function firstDay(d: Desk, s: string): string { const w = /^(this|last|next) week$/i.exec(s.trim())?.[1]?.toLowerCase(); return w ? addDays(weekStart(d.today), w === "last" ? -7 : w === "next" ? 7 : 0) : /^(mon|tue|wed|thu|fri|sat|sun)/i.exec(s.trim())?.[1]?.toLowerCase() === new Date(`${d.today}T12:00:00Z`).toUTCString().slice(0, 3).toLowerCase() ? d.today : readDay(d, s); }
 
 /* ---------------------------------------------------------------- find */
-const WHAT = ["videos", "examples", "pages", "whiteboards", "files", "partners", "accounts", "everything"] as const;
+const WHAT = ["videos", "examples", "pages", "whiteboards", "files", "partners", "accounts", "everything", "put away"] as const;
+/** One line of the notebook. */
+export const rowLine = (d: Desk, r: NotebookRow): string => dots(r.id, r.type === "script" ? "script" : quote(r.title, 60), r.video && `for ${r.video.code} ${quote(r.video.title, 50)}`, r.type === "board" ? n(r.things, "thing") : null, r.start && quote(r.start, 80), `${d.by(r)}, ${d.ago(r.at)}`);
 export const find = tool({
   name: "find", title: "Find", uses: [],
   about: "Lists or searches our videos, the swipe file (saved examples) and everything else in the hub, one line each. For \"what's in review?\", \"what is Mikey making?\", \"find the Ronaldo video\".",
@@ -89,7 +93,11 @@ export const find = tool({
     const show = (title: string, lines: string[], tail = ""): string => { const f = fit(lines, a.from ?? 0, 11_300 - tail.length); if (!lines.length) return q || a.stage || a.kind || a.who ? `${title}: nothing found.${q ? " Try fewer or other words." : ""}` : `There are no ${what} in ${line(d.space.name, 40)} yet.`; return `${title} (${lines.length})${tail}\n${f.shown.map((l) => `- ${l}`).join("\n")}${f.next != null ? `\n${lines.length - f.next} more: ask again with from ${f.next}, or narrow it down.` : ""}`; };
     if (what === "videos") { const vs = d.ask("videos.list", { ...(a.kind ? { kind: a.kind } : {}), ...(a.stage ? { stage: a.stage } : {}), ...(a.who ? { who: whoIs(d, a.who) } : {}), ...(q ? { q } : {}) }); return show(["Videos", a.stage && `at ${STAGE_NAMES[a.stage]}`, a.kind && `(${KIND_NAMES[a.kind]})`, a.who && `by ${line(a.who, 40)}`].filter(Boolean).join(" "), vs.map((v) => videoLine(d, v)), `, last changed first. Link: ${d.url("video/ID")}`); }
     if (what === "examples") return show("Examples", d.ask("swipes.list", { ...(q ? { q } : {}), ...(a.kind ? { kind: a.kind } : {}) }).map(exampleLine));
-    if (what === "pages" || what === "whiteboards") { const rows = d.ask("notebook.list", { inside: true, ...(q ? { q } : {}) }).rows.filter((r) => (r.type === "board") === (what === "whiteboards")); return show(what === "pages" ? "Pages and scripts" : "Whiteboards", rows.map((r) => dots(r.id, r.type === "script" ? "script" : quote(r.title, 60), r.video && `for ${r.video.code} ${quote(r.video.title, 50)}`, r.type === "board" ? n(r.things, "thing") : null, r.start && quote(r.start, 80), `${d.by(r)}, ${d.ago(r.at)}`))); }
+    if (what === "pages" || what === "whiteboards") { const rows = d.ask("notebook.list", { inside: true, ...(q ? { q } : {}) }).rows.filter((r) => (r.type === "board") === (what === "whiteboards")); return show(what === "pages" ? "Pages and scripts" : "Whiteboards", rows.map((r) => rowLine(d, r))); }
+    if (what === "put away") {
+      const vs = d.ask("videos.list", { archived: true, ...(a.kind ? { kind: a.kind } : {}), ...(q ? { q } : {}) }), rows = a.kind ? [] : d.ask("notebook.list", { archived: true, inside: true, ...(q ? { q } : {}) }).rows, ex = d.ask("swipes.list", { archived: true, ...(a.kind ? { kind: a.kind } : {}), ...(q ? { q } : {}) }), how = [vs.length > 0 && d.may("video.archive") && "save_video", rows.length > 0 && (d.may("doc.archive") || d.may("board.archive")) && "write", ex.length > 0 && d.may("swipe.archive") && "save_example"].filter((x): x is string => !!x);
+      return vs.length + rows.length + ex.length || q || a.kind ? show("Put away", [...vs.map((v) => videoLine(d, v)), ...rows.map((r) => rowLine(d, r)), ...ex.map(exampleLine)], how.length ? `. To bring one back: ${either(how)} with away false` : "") : `Nothing is put away in ${line(d.space.name, 40)}.`;
+    }
     if (what === "files") return show("Versions, newest first", d.ask("library.list", { ...(q ? { q } : {}), ...(a.kind ? { kind: a.kind } : {}), ...(a.who ? { by: whoIs(d, a.who) } : {}), limit: 200 }).map((r) => dots(`${called(r.video, 50)} version ${r.n}`, r.id, r.seconds != null && clip(r.seconds), `${d.by(r)}, ${d.when(r.at)}`, r.approved ? "approved" : r.video.isLatest ? "needs a yes" : null)));
     if (what === "partners") { const l = q?.toLowerCase(); return show("Partners", d.ask("partners.list", {}).filter((p) => !l || [p.name, p.idea, p.platform, p.state].some((s) => s?.toLowerCase().includes(l))).map((p) => partnerLine(d, p))); }
     if (what === "accounts") return show("Accounts", d.accounts.filter((x) => !q || [x.name, x.handle, PLATFORM[x.platform].name, d.groups.find((g) => g.id === x.groupId)?.name].some((s) => s?.toLowerCase().includes(q.toLowerCase()))).map((x) => accountLine(d, x)));
@@ -100,7 +108,7 @@ export const find = tool({
 export const whoIs = (d: Desk, s: string): string => (/^(me|i|myself)$/i.test(s.trim()) ? d.who.personId : s.trim());
 export const partnerLine = (d: Desk, p: T.Partner): string => dots(p.id, quote(p.name, 60), p.platform && (SITE_NAMES[p.platform] ?? line(p.platform, 20)), p.followers != null && `${short(p.followers)} followers`, p.state, p.who && `with ${d.name(p.who)}`, p.idea && quote(p.idea, 100), p.link && line(p.link, 120));
 type Acc = Desk["accounts"][number];
-const accountLine = (d: Desk, x: Acc): string => dots(x.id, place(x), line(d.groups.find((g) => g.id === x.groupId)?.name, 40), HOW_NAMES[x.how].toLowerCase(), x.state !== "ok" && x.how !== "hand" && (x.state === "lost" ? "needs connecting again" : "not connected yet"), x.followers != null && `${short(x.followers)} followers`, kindsSaid(x.target) && `wants ${kindsSaid(x.target)} a week, ${kindsSaid(x.thisWeek) ?? "nothing"} out this week`, x.lastPostAt && `last post ${d.ago(x.lastPostAt)}`);
+const accountLine = (d: Desk, x: Acc): string => dots(x.id, place(x), line(d.groups.find((g) => g.id === x.groupId)?.name, 40), HOW_NAMES[x.how].toLowerCase(), x.state !== "ok" && x.how !== "hand" && `${x.state === "lost" ? "needs connecting again" : "not connected yet"}${isPublic(x) ? ", views from YouTube's public list" : ""}`, x.followers != null && `${short(x.followers)} followers`, kindsSaid(x.target) && `wants ${kindsSaid(x.target)} a week, ${kindsSaid(x.thisWeek) ?? "nothing"} out this week`, x.lastPostAt && `last post ${d.ago(x.lastPostAt)}`);
 
 /* ---------------------------------------------------------------- open */
 const PARTS = ["words", "script", "whiteboard", "notes", "versions", "posts", "examples", "comments", "history"] as const; type Part = (typeof PARTS)[number];

@@ -138,6 +138,6 @@ export const boardRules = {
     if (!a.boardId && !a.videoId) throw oops("bad", "Say which whiteboard, or which video.");
     const v = a.videoId ? findVideo(c, a.videoId) : null, b = a.boardId ? board(c, a.boardId) : ofVideo(c, v!.id), items = b ? live(c, b.id) : [], files = c.t.files.many(items.map((i) => (i.kind === "image" && typeof i.data.fileId === "string" ? i.data.fileId : null)));
     const pictures = numbered(items).flatMap(({ n: no, item: i }) => { const f = i.kind === "image" ? files.get(String(i.data.fileId)) : null, url = urlOf(c, f); return f && url ? [{ n: no, id: f.id, name: f.name, url }] : []; });
-    return { boardId: b?.id ?? null, videoId: b?.videoId ?? v?.id ?? null, title: b?.title ?? v?.title ?? "", changedAt: b ? items.reduce((t, i) => Math.max(t, i.changedAt), b.changedAt) : null, text: boardText(items, namesOf(c, items)), pictures };
+    return { boardId: b?.id ?? null, videoId: b?.videoId ?? v?.id ?? null, title: b?.title ?? v?.title ?? "", /** It was put away. */ away: !!b?.archivedAt, changedAt: b ? items.reduce((t, i) => Math.max(t, i.changedAt), b.changedAt) : null, text: boardText(items, namesOf(c, items)), pictures };
   }),
 };
