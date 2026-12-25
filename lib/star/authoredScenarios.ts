@@ -42,6 +42,7 @@ import { lateRecord, lateValue } from "./lateData";
  */
 export const NEW_DRAWINGS: Record<string, boolean> = {
   M18: true, // cutbacks
+  M19: true, // crosses from the byline
 };
 
 interface RawFile {
