@@ -299,7 +299,7 @@
      ]
     },
     "setup": [
-     "Your dad's got the bit of paper flat on the kitchen table. It's one page. He's highlighted all of it. {if book('both-contracts-highlighted')}He did your contracts as well. They're in a folder up in the loft.{/if}",
+     "Your dad's got the bit of paper flat on the kitchen table. It's one page. He's highlighted all of it. {if book('both-contracts-highlighted')}He did your contracts as well. He's got a folder.{/if}",
      "\"You want to ask about the bibs,\" he says. \"It says here you've got to wash the bibs.\""
     ],
     "choices": [

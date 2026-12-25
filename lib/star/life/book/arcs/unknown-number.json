@@ -205,7 +205,7 @@
       ],
       "replied-no": [
        {
-        "text": "\"ok no worries,\" he puts. Then, about a minute after, \"if you change your mind its only me\".",
+        "text": "\"ok no worries,\" he puts. You delete the lot. Then, about a minute after, \"if you change your mind its only me\".",
         "remember": [
          {
           "slot": "you",
@@ -222,7 +222,7 @@
       ],
       "wrong": [
        {
-        "text": "\"oh sorry mate,\" he puts. Then, about a minute after, \"is it though\".",
+        "text": "\"oh sorry mate,\" he puts. You delete it. Then, about a minute after, \"is it though\".",
         "remember": [
          {
           "slot": "you",
