@@ -230,7 +230,7 @@ const HANDS = {
   /** Reaching for the pen: opened a little, thumb out. */
   open: fingersDeg({ thumb: [0, 0, 0], index: [4, 6, 4], middle: [6, 8, 5], ring: [8, 10, 6], little: [10, 12, 8], thumbSwing: -10 }),
   /** Holding the pen (tripod): index and thumb pinch, the others tuck under. */
-  pen: fingersDeg({ thumb: [10, 5, 5], index: [35, 45, 20], middle: [45, 58, 30], ring: [65, 80, 45], little: [72, 85, 50], thumbSwing: 20 }),
+  pen: fingersDeg({ thumb: [28, 8, 2], index: [35, 45, 20], middle: [45, 58, 30], ring: [65, 80, 45], little: [72, 85, 50], thumbSwing: 32 }),
   /** The handshake: fingers wrapped round the other man's hand, thumb over his. */
   shake: fingersDeg({ thumb: [0, 12, 15], index: [25, 55, 35], middle: [28, 58, 38], ring: [30, 60, 40], little: [32, 62, 42], thumbSwing: 15 }),
   /** Holding the paper flat. */

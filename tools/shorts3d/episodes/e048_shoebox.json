@@ -1,0 +1,51 @@
+{
+ "code": "048",
+ "slug": "shoebox",
+ "title": "The World Cup Under The Bed",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "IT WAS IN",
+  "A SHOEBOX"
+ ],
+ "caption": "meanwhile I lose my keys every morning #football #worldcup #history",
+ "lines": [
+  [
+   "l1",
+   "The World Cup spent the war in a shoebox. Under a bed."
+  ],
+  [
+   "l2",
+   "It was locked in a bank, in Rome. And soldiers were looking for gold."
+  ],
+  [
+   "l3",
+   "So one man went and took it out. And he told nobody."
+  ],
+  [
+   "l4",
+   "He put it in an old shoebox, and he pushed it under his bed."
+  ],
+  [
+   "l5",
+   "Then the soldiers came to his house. And they looked everywhere."
+  ],
+  [
+   "l6",
+   "Nobody looks in a shoebox."
+  ],
+  [
+   "l7",
+   "After the war, he gave it back."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

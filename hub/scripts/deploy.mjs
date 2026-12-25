@@ -1,0 +1,88 @@
+#!/usr/bin/env node
+// Puts the hub online, on our own Cloudflare account.
+//   node scripts/deploy.mjs                     check, build, send, look at the result
+//   node scripts/deploy.mjs --first             also: make the people and profiles (safe to run again)
+//   node scripts/deploy.mjs --links Harry,Mikey a new private link for each, printed once. Whoever opens it first gets in
+//   node scripts/deploy.mjs --content           also: move in the videos, examples and pages from this repository (never overwrites)
+//   node scripts/deploy.mjs --restore <profile id | address-book> <day>    put a nightly copy back into an EMPTY one
+//   node scripts/deploy.mjs --test              a separate test copy (hub-test, its own storage) with made-up people and videos, checked from outside
+//   node scripts/deploy.mjs --remove-test       takes the test copy and its storage away again
+//   --quick skips the checks, --dry does everything except sending
+// Needs CLOUDFLARE_ACCOUNT_ID in the environment. Nothing secret is ever printed or kept on this machine.
+import { spawnSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { carry } from "./carry.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), ".."), has = (n) => process.argv.includes(`--${n}`), after = (n, k = 1) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? null : process.argv[i + k] ?? null; };
+const conf = JSON.parse(readFileSync(join(ROOT, "wrangler.jsonc"), "utf8").replace(/^\s*\/\/.*$/gm, "")), TEST = has("test") || has("remove-test"), NAME = conf.name + (TEST ? "-test" : ""), SITE = TEST ? conf.vars.SITE.replace(`//${conf.name}.`, `//${NAME}.`) : conf.vars.SITE, BUCKET = conf.r2_buckets[0].bucket_name + (TEST ? "-test" : ""), DRY = has("dry");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), step = (s) => console.log(`\n· ${s}`), stop = (s) => { console.error(`\nStopped: ${s}`); process.exit(1); };
+if (!/^[0-9a-f]{32}$/.test(process.env.CLOUDFLARE_ACCOUNT_ID ?? "")) stop("CLOUDFLARE_ACCOUNT_ID is not set. It is never written in this repository.");
+const env = { ...process.env, CLOUDFLARE_API_TOKEN: process.env.CLOUDFLARE_API_TOKEN || "sent-by-the-proxy", WRANGLER_SEND_METRICS: "false", WRANGLER_HIDE_BANNER: "true", CI: "1" }; for (const k of Object.keys(env)) if (k.startsWith("HUB_DEV")) delete env[k];
+const bin = (n) => join(ROOT, "node_modules/.bin", n), sh = (cmd, args, quiet = false) => { const r = spawnSync(cmd, args, { cwd: ROOT, env, encoding: "utf8", stdio: quiet ? "pipe" : "inherit", maxBuffer: 1 << 26 }); return { ok: r.status === 0, out: `${r.stdout ?? ""}${r.stderr ?? ""}` }; };
+/** Cloudflare asks busy accounts to slow down (971), so everything that only looks or can be repeated is tried again. */
+async function cf(args, tries = 5) { for (let i = 1; ; i++) { const r = sh(bin("wrangler"), args, true); if (r.ok || i >= tries || !/\b971\b|throttl|429|timed? ?out|ECONNRESET|fetch failed|50[0234]/i.test(r.out)) return r; await sleep(i * 8000); } }
+
+/** The test copy only: its name ends in -test, and nothing else is ever deleted by this script. */
+if (has("remove-test")) {
+  if (!/-test$/.test(NAME) || !/-test$/.test(BUCKET)) stop("that is not the test copy."); const api = (path, o = {}) => fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}${path}`, { ...o, headers: { authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}` } }).then((r) => r.json());
+  step("Taking the test copy away"); const w = await cf(["delete", "--name", NAME, "--force"]); console.log(w.ok ? `${NAME} is gone.` : w.out.slice(-500));
+  for (let n = 0; ; ) { const l = await api(`/r2/buckets/${BUCKET}/objects?per_page=500`); if (!l.success) { if (/971|throttl/i.test(JSON.stringify(l.errors))) { await sleep(20_000); continue; } console.log(JSON.stringify(l.errors)); break; } if (!l.result.length) { console.log(`${n} files deleted.`); break; } for (const o of l.result) { await api(`/r2/buckets/${BUCKET}/objects/${o.key.split("/").map(encodeURIComponent).join("/")}`, { method: "DELETE" }); n++; await sleep(150); } }
+  const b = await cf(["r2", "bucket", "delete", BUCKET]); console.log(b.ok ? `${BUCKET} is gone.` : b.out.slice(-500)); process.exit(w.ok && b.ok ? 0 : 1);
+}
+if (!has("quick")) {
+  step("Checking"); for (const p of ["tsconfig.json", "tsconfig.worker.json"]) if (!sh(bin("tsc"), ["-p", p, "--noEmit"]).ok) stop("the type check found something."); if (!sh(bin("vitest"), ["run", "--reporter=dot"]).ok) stop("a test failed.");
+}
+step("Building"); { const r = sh(bin("vite"), ["build"], true); if (!r.ok) { console.log(r.out.slice(-3000)); stop("the build failed."); } console.log(`${carry(ROOT)} files of the site are carried inside the server.`); }
+if (TEST) { const f = join(ROOT, "dist/hub/wrangler.json"), c = JSON.parse(readFileSync(f, "utf8")); c.name = c.topLevelName = NAME; c.vars.SITE = SITE; c.r2_buckets[0].bucket_name = BUCKET; c.limits = { cpu_ms: 30_000 }; writeFileSync(f, JSON.stringify(c)); }
+if (DRY) { console.log("Built. Nothing was sent (--dry)."); process.exit(0); }
+
+step("Storage"); { const r = await cf(["r2", "bucket", "list"]); if (!r.ok) { console.log(r.out.slice(-800)); stop("couldn't read the list of storage buckets."); } if (new RegExp(`^name:\\s+${BUCKET}\\s*$`, "m").test(r.out)) console.log(`${BUCKET} is there.`); else { const m = await cf(["r2", "bucket", "create", BUCKET, "--location", "weur"], 1); if (!m.ok) { console.log(m.out.slice(-800)); stop("couldn't make the storage bucket."); } console.log(`${BUCKET} made, in Western Europe.`); } }
+
+// The master secret is made once and never again: it opens every saved login. If we can't tell whether it exists, we stop.
+step("Secrets"); const list = await cf(["secret", "list", "--name", NAME, "--format", "json"]), fresh = !list.ok && /10007|does not exist|not found/i.test(list.out); if (!list.ok && !fresh) { console.log(list.out.slice(-800)); stop("couldn't tell whether the hub already has its master secret, so nothing was changed."); }
+const there = fresh ? [] : JSON.parse(list.out.slice(list.out.indexOf("["), list.out.lastIndexOf("]") + 1)).map((s) => s.name), setup = TEST || has("first") || has("content") || has("links") || has("restore") ? randomBytes(32).toString("base64url") : null;
+const secrets = { ...(there.includes("HUB_SECRET") ? {} : { HUB_SECRET: randomBytes(32).toString("base64url") }), ...(setup ? { HUB_SETUP_KEY: setup } : {}) }; console.log(there.includes("HUB_SECRET") ? "The master secret stays as it is." : "First time: a new master secret was made."); 
+const dir = mkdtempSync(join(tmpdir(), "hub-")), file = join(dir, "s.json"); const tidy = () => rmSync(dir, { recursive: true, force: true }); process.on("exit", tidy);
+
+step("Sending"); { const with_ = Object.keys(secrets).length ? ["--secrets-file", file] : []; if (with_.length) writeFileSync(file, JSON.stringify(secrets), { mode: 0o600 }); let r = await cf(["deploy", ...with_], 3);
+  // Only paid Workers plans may name a limit, so the test copy tells us which plan the account is on.
+  if (TEST) { if (!r.ok && /limits/i.test(r.out)) { console.log("This account is on Cloudflare's free Workers plan."); const f = join(ROOT, "dist/hub/wrangler.json"), c = JSON.parse(readFileSync(f, "utf8")); delete c.limits; writeFileSync(f, JSON.stringify(c)); r = await cf(["deploy", ...with_], 3); } else if (r.ok) console.log("This account is on Cloudflare's paid Workers plan."); }
+  tidy(); console.log(r.out.split("\n").filter((l) => /Uploaded|Deployed|https:|Version|schedule|ERROR|error/i.test(l)).join("\n")); if (!r.ok) { console.log(r.out.slice(-1800)); stop("Cloudflare didn't take it. The site that was there still runs."); } }
+
+const get = (p, o = {}) => fetch(SITE + p, { redirect: "manual", signal: AbortSignal.timeout(30_000), ...o });
+step("Waiting for it to answer"); { let ok = false; for (let i = 0; i < 60 && !ok; i++) { try { ok = (await get("/api/ping")).ok; } catch { /* a new address takes a few minutes */ } if (!ok) await sleep(5000); } if (!ok) stop(`${SITE} doesn't answer yet. Run this again in a few minutes.`); console.log(SITE); }
+
+/** One call to the set-up door. A new version takes a moment to be everywhere, so a closed door is tried again. */
+async function set(body, tries = 12) { for (let i = 1; ; i++) { const r = await get("/api/setup", { method: "POST", headers: { "content-type": "application/json", origin: SITE, "x-hub-setup": setup }, body: JSON.stringify(body), signal: AbortSignal.timeout(120_000) }), j = await r.json().catch(() => ({})); if (r.ok) return j.value; if (r.status === 404 && /nothing at that address/i.test(j.message ?? "") && i < tries) { await sleep(5000); continue; } throw new Error(j.message ?? `it answered ${r.status}`); } }
+async function close() {
+  step("Closing the set-up door"); const r = await cf(["secret", "delete", "HUB_SETUP_KEY", "--name", NAME]); if (!r.ok) { console.log(r.out.slice(-800)); stop("the set-up key is still there. Run: wrangler secret delete HUB_SETUP_KEY --name hub"); }
+  for (let i = 0; i < 24; i++) { const x = await get("/api/setup", { method: "POST", headers: { "content-type": "application/json", origin: SITE, "x-hub-setup": setup }, body: JSON.stringify({ do: "nothing" }) }).catch(() => null); if (x?.status === 404) return console.log("Closed: the key no longer opens anything."); await sleep(5000); } stop("the set-up door still opens. Look at it now.");
+}
+if (setup) {
+  let wrong = null;
+  try {
+    const spaces = [{ name: "Knowitball", colour: "#14432a", people: [{ name: "Harry", role: "owner", canApprove: true }, { name: "Mikey", role: "owner", canApprove: true }, { name: "Leo", role: "member", canApprove: true }] }, { name: "Harry", colour: "#2a2f8f", people: [{ name: "Harry", role: "owner", canApprove: true }] }];
+    if (TEST) { step("Made-up people and videos"); process.env.HUB_DEV_SETUP_KEY = setup; process.env.HUB_DEV_PASSWORD ||= randomBytes(12).toString("base64url"); const { fill } = await import("./sample.mjs"); await fill(SITE); }
+    else if (has("restore")) { step("Putting a copy back"); console.log(await set({ do: "restore", space: after("restore"), day: after("restore", 2) })); }
+    else {
+      step("People and profiles"); const s = await set({ do: "setup", with: { admin: "Harry", people: ["Mikey", "Leo"], spaces, links: (after("links") ?? "").split(",").map((x) => x.trim()).filter(Boolean) } }); console.log(`${Object.keys(s.spaces).join(", ")} are there.`);
+      if (has("content")) {
+        step("Moving in"); const { gather } = await import("./content.mjs"), all = gather(), space = s.spaces.Knowitball, by = "Harry", send = async (what, rows, size) => { let n = 0; for (let i = 0; i < rows.length; i += size) { await set({ do: "load", space, with: { by, [what]: rows.slice(i, i + size) } }); n += Math.min(size, rows.length - i); } console.log(`${n} ${what} looked at. What was there already is untouched.`); };
+        await send("accounts", all.accounts, 40); await send("videos", all.videos, 25); await send("swipes", all.swipes, 25); await send("pages", all.pages, 2);
+      }
+      for (const [n, l] of Object.entries(s.links)) console.log(`\nPrivate link for ${n} (works once):\n${l}`);
+    }
+  } catch (e) { wrong = e; }
+  await close(); if (wrong) stop(`set-up didn't finish: ${wrong.message}`);
+}
+
+step("Looking at it from outside"); let bad = 0; const ok = (n, y, m = "") => { if (!y) bad++; console.log(`${y ? "ok  " : "FAIL"} ${n}${y || !m ? "" : `  ${m}`}`); };
+const home = await get("/"), html = await home.text(); ok("the site opens", home.ok && /<div id="root"/.test(html)); ok("it can't be shown inside another site", /frame-ancestors 'none'/.test(home.headers.get("content-security-policy") ?? "")); ok("search engines are told to stay out", /noindex/.test(home.headers.get("x-robots-tag") ?? "") || /noindex/.test(html));
+const me = await get("/api/me"); ok("a stranger sees nothing", me.status === 401 || (await me.clone().json()).value == null, String(me.status)); const st = await get("/api/s/knowitball/run", { method: "POST", headers: { "content-type": "application/json", origin: SITE }, body: '{"do":"videos.list","with":{}}' }); ok("and can't read a profile", st.status === 401, String(st.status));
+const mcp = await get("/mcp", { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' }); ok("the connector asks who you are", mcp.status === 401, String(mcp.status)); const m = await get("/m/x/y/z.mp4"); ok("a made-up file link opens nothing", m.status >= 400, String(m.status));
+if (TEST) { const r = spawnSync("node", [join(ROOT, "scripts/live-check.mjs"), "--site", SITE], { stdio: "inherit", env: process.env }); if (r.status) bad++; const f = after("password-to"); if (f && !f.startsWith("--")) writeFileSync(f, process.env.HUB_DEV_PASSWORD, { mode: 0o600 }); }
+if (bad) stop(`${bad} thing${bad > 1 ? "s" : ""} to look at above.`); console.log(`\nOnline: ${SITE}`);

@@ -1,0 +1,51 @@
+{
+ "code": "038",
+ "slug": "grey",
+ "title": "The Invisible Shirts",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "WHERE IS",
+  "EVERYONE?"
+ ],
+ "caption": "fergie blamed the shirts and he was right #football #manutd #premierleague",
+ "lines": [
+  [
+   "l1",
+   "At half-time, this team got changed. Because they couldn't see each other."
+  ],
+  [
+   "l2",
+   "They were the best team in the country. And they were losing three nil."
+  ],
+  [
+   "l3",
+   "Their shirts were grey. And so was the crowd behind them."
+  ],
+  [
+   "l4",
+   "So when they looked up, their teammates disappeared."
+  ],
+  [
+   "l5",
+   "The manager told them all to take them off."
+  ],
+  [
+   "l6",
+   "They came out in blue and white. And they won the second half."
+  ],
+  [
+   "l7",
+   "They never wore the grey ones again."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

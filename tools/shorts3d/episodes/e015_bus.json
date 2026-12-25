@@ -1,0 +1,55 @@
+{
+ "code": "015",
+ "slug": "bus",
+ "title": "He Dropped The Cup",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "UNDER THE",
+  "BUS"
+ ],
+ "caption": "fifteen kilos of silver and he had one job #football #realmadrid #trophy",
+ "lines": [
+  [
+   "l1",
+   "He'd just won the cup. And then he dropped it under the bus."
+  ],
+  [
+   "l2",
+   "They hadn't won it for eighteen years."
+  ],
+  [
+   "l3",
+   "So the whole city came out to see it."
+  ],
+  [
+   "l4",
+   "He held it up, on top of the bus, in front of everybody."
+  ],
+  [
+   "l5",
+   "And it slipped."
+  ],
+  [
+   "l6",
+   "The front wheel went straight over it."
+  ],
+  [
+   "l7",
+   "Fifteen kilos of silver, completely flat."
+  ],
+  [
+   "l8",
+   "Luckily, the man who made it had a spare."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

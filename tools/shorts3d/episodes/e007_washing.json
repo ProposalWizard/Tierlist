@@ -1,0 +1,55 @@
+{
+ "code": "007",
+ "slug": "washing",
+ "title": "The Manager In The Washing",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "HE HID IN",
+  "THE WASHING"
+ ],
+ "caption": "he would do it again tomorrow as well #football #mourinho #footballstories",
+ "lines": [
+  [
+   "l1",
+   "This manager was banned from the stadium. So he hid in the washing."
+  ],
+  [
+   "l2",
+   "He got into the dressing room hours early, and gave his team talk."
+  ],
+  [
+   "l3",
+   "But then, the officials came looking for him."
+  ],
+  [
+   "l4",
+   "So the kit man put him in the laundry basket, and wheeled him out."
+  ],
+  [
+   "l5",
+   "He left the lid open a little, so he could breathe."
+  ],
+  [
+   "l6",
+   "Then somebody stopped them. And the kit man panicked, and shut it."
+  ],
+  [
+   "l7",
+   "By the time they let him out, he could hardly breathe."
+  ],
+  [
+   "l8",
+   "His team won four two."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

@@ -3,7 +3,7 @@ line, ready for timings55.py. Fluffed a line? Say the whole line again: the LAST
 The line list is read from ../script.md (vo55.lines()), so new keys (v6: O3b, N1 to N10) work with no change here.
 
   python3 split_take.py <take.wav|m4a|mp3|mov|mp4> [out folder] [--short] [--pickup]
-      --short   the nine lines of the short (../short-v2.md, B1 to B9)
+      --short   the short's lines (../short-v2.md): B1 to B9, and B0, version B's opening, read last. B0 may be missing: then there is only a version A
       --pickup  a small file with only the lines he read again: those are replaced, every other line stays as it was
       -> <out>/lines/H1.wav, O1.wav ... N10.wav, L42.wav + <out>/lines.json   (default out: .recordings/v55-slip2/harry)
   then: V55_RUN=<run dir> python3 timings55.py <out>  ->  build55.py --picture (or --final)  ->  mix55.py --mux  (drop_in.py does all of it)
@@ -83,7 +83,12 @@ def main():
     sys.path.insert(0, HERE); from vo55 import lines as script_lines
     lines = [list(x) for x in script_lines()]                  # [key, chapter, caption text], straight from ../script.md
     pick = "--pickup" in sys.argv; least = 0.75 if pick else 0.6
-    if "--short" in sys.argv: sys.path.insert(0, HERE + "/../short"); import vo_short; lines = [list(x[:3]) for x in vo_short.lines()]
+    if "--short" in sys.argv: sys.path.insert(0, HERE + "/../short"); import vo_short; lines = [list(x[:3]) for x in vo_short.lines() + [vo_short.hook_b()]]
+    may = {"B0"}                                               # a line that may be missing, and that he may read anywhere in the take
+    if not pick and os.path.isdir(out + "/lines"):             # a new full take never borrows a line from the one before: the old lines are put aside, not deleted
+        n = 1
+        while os.path.exists(f"{out}/lines-take{n}"): n += 1
+        os.rename(out + "/lines", f"{out}/lines-take{n}")
     wav = out + ("/pickup.wav" if pick else "/take.wav"); os.makedirs(out + "/lines", exist_ok=True); PIECE[0] = out + "/piece.wav"
     # cleaned on the way in (knowitball-explainer rule 19): 75 Hz low cut, gentle de-noise, a 420 Hz dip, a soft compressor
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", take, "-vn", "-ac", "1", "-ar", str(SR), "-af",
@@ -93,15 +98,16 @@ def main():
     start = 0; span = {}
     for key, chapter, text in lines:
         cw = [norm(w) for w in text.split() if norm(w)]; n = len(cw); best = (0.0, None)
-        for i in range(0 if pick else start, len(sw) if pick else min(len(sw), start + 4 * n + 60)):     # windows after the previous line (retakes sit close by)
+        free = pick or key in may
+        for i in range(0 if free else start, len(sw) if free else min(len(sw), start + 4 * n + 60)):     # windows after the previous line (retakes sit close by)
             for m in (n - 2, n - 1, n, n + 1, n + 2):
                 if m < 1 or i + m > len(sw): continue
                 r = difflib.SequenceMatcher(a=cw, b=sw[i:i + m], autojunk=False).ratio()
-                if r <= least: continue
+                if r <= (0.75 if free else least): continue
                 later = best[1] is not None and i >= best[1][0] + best[1][1]        # a separate, later reading (a retake)
                 if r > best[0] or (later and r >= best[0] - 0.05): best = (r, (i, m))
         if best[1] is None: continue
-        i, m = best[1]; span[key] = [max(0.0, spoken[i][1] - PAD_IN), spoken[i + m - 1][2] + PAD_OUT, best[0]]; start = i + m
+        i, m = best[1]; span[key] = [max(0.0, spoken[i][1] - PAD_IN), spoken[i + m - 1][2] + PAD_OUT, best[0]]; start = start if key in may else i + m
     keys = [k for k, _, _ in lines]; words = {k: [norm(w) for w in t.split() if norm(w)] for k, _, t in lines}
     lv = level(x); inl = np.concatenate([lv[int(a * 100):int(b * 100)] for a, b, _ in span.values()] or [lv]); talk = float(np.median(inl)); sil = min(max(-50.0, float(np.percentile(lv, 5)) + 8), talk - 18)
     print(f"his voice {talk:.0f} dB, silence under {sil:.0f} dB")
@@ -116,7 +122,9 @@ def main():
     found = sorted([k for k in keys if k in span], key=lambda k: span[k][0])
     for k1, k2 in zip(found, found[1:]):
         if span[k1][1] > span[k2][0] - 0.02: span[k1][1] = span[k2][0] - 0.02
-    missing = [k for k in keys if k not in span and not (pick and os.path.exists(f"{out}/lines/{k}.wav"))]
+    missing = [k for k in keys if k not in span and k not in may and not (pick and os.path.exists(f"{out}/lines/{k}.wav"))]
+    for k in sorted(may - set(span)):
+        if k in keys and not (pick and os.path.exists(f"{out}/lines/{k}.wav")): print(f"{k} is not in this take: no version B, version A goes on")
     if pick: print(f"pick-up: {len(span)} line(s) replaced ({', '.join(found) or 'none'}), {len(keys) - len(span) - len(missing)} kept from before")
     if pick and not span: raise SystemExit("no line of the script was found in this file")
     pace = float(np.median([speech(span[k][0], span[k][1]) / len(words[k]) for k in found])) if found else 0.3

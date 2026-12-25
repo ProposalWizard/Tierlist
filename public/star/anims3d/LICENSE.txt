@@ -22,3 +22,8 @@ Library" 1 (CC0 1.0, https://quaternius.com): walk_relaxed, walk_formal,
 jog_easy, idle_relaxed, idle_relaxed_m, idle_talk, seated_idle, seated_talk,
 sit_down_ual, stand_up_ual. The CC0 1.0 text and which UAL clip each one is:
 LICENSE-ual.txt (next to this file).
+
+skills.glb (25 Dec 2026): the skill moves with the ball. Hand-made for
+Knowitball as numbers (tools/skillmoves, read its README): where each foot
+lands, how the ball goes, how the body leans, solved onto our own match man.
+No motion capture, no video and no third-party animation is in it. Ours.
