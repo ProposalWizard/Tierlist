@@ -35,7 +35,9 @@ export class Time {
   at(ms: number, run: () => void) { const at = Math.max(ms, this.now); let i = this.q.length; while (i && this.q[i - 1]!.at > at) i--; this.q.splice(i, 0, { at, n: this.n++, run }); }
   /** Everything that can happen without time moving. */
   still = () => new Promise<void>((done) => { turn(done); });
-  async to(ms: number) { while (this.q.length && this.q[0]!.at <= ms) { const x = this.q.shift()!; this.now = Math.max(this.now, x.at); x.run(); await this.still(); } this.now = Math.max(this.now, ms); }
+  /** Only the next thing that happens, if it is due by then. */
+  async next(ms: number) { const x = this.q[0]; if (!x || x.at > ms) return false; this.q.shift(); this.now = Math.max(this.now, x.at); x.run(); await this.still(); return true; }
+  async to(ms: number) { while (await this.next(ms)); this.now = Math.max(this.now, ms); }
   on = (ms: number) => this.to(this.now + ms);
 }
 

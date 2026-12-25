@@ -7,6 +7,7 @@ import { KEY_JOB_IDS, keyJob, onlyFor, type KeyJobId } from "../../shared/jobs";
 import { COLOURS, PERSON_COLOURS, type Role } from "../../shared/lists";
 import { one, type Db } from "./db";
 import { newId, oops, z, zId, zText, type Actor } from "./kit";
+import { turn, type Meter, type Tally } from "./meter";
 
 export const BOOK_MIGRATIONS: string[] = [
   /* 1 */ `
@@ -94,7 +95,7 @@ export class Book {
     if (this.blocked(k1) || this.blocked(k3) || ((this.blocked(k2) || this.blocked(k4)) && !this.knows(login, from))) throw oops("slow", "Too many wrong tries. Wait 15 minutes, then try again.");
     const p = one<{ id: string; hash: string | null }>(this.db, "SELECT id,hash FROM people WHERE login=? AND goneAt IS NULL", login);
     // The same work is done for a name that does not exist, so nobody can tell from the time it takes.
-    const right = passwordRight(a.password.slice(0, 500), p?.hash ?? DUMMY); if (!p?.hash || !right) { this.miss(k1, 8, 15 * MIN); this.miss(k2, 40, 15 * MIN); this.miss(k3, 40, 15 * MIN); if (this.miss(k4, 300, 15 * MIN) === 1) this.sweep(); throw oops("login", "That name and password don't match."); }
+    const right = passwordRight(a.password.slice(0, 500), p?.hash ?? DUMMY); if (!p?.hash || !right) { this.miss(k1, 8, 15 * MIN); this.miss(k2, 40, 15 * MIN); this.miss(k3, 40, 15 * MIN); if (this.miss(k4, 100, 15 * MIN) === 1) this.sweep(); throw oops("login", "That name and password don't match."); }
     this.hit(k1, k2); this.sweep(); this.know(login, from); return this.startSession(p.id, a.device);
   }
   /** The password asked for once more before a change. Wrong ones are counted, like at the door. */
@@ -110,6 +111,12 @@ export class Book {
   private person(id: string) { return one<{ id: string; name: string; colour: string; login: string | null; admin: number; hash: string | null }>(this.db, "SELECT * FROM people WHERE id=? AND goneAt IS NULL", id); }
   spacesOf(personId: string): MySpace[] { return this.db.all<Omit<MySpace, "canApprove"> & { canApprove: number }>("SELECT s.id,s.handle,s.name,s.colour,s.tz,m.role,m.canApprove FROM members m JOIN spaces s ON s.id=m.spaceId WHERE m.personId=? AND s.archivedAt IS NULL ORDER BY s.sort", personId).map((s) => ({ ...s, canApprove: !!s.canApprove })); }
   me(t: string): Me | null { const s = this.session(t), p = s && this.person(s.personId); return p ? { person: { id: p.id, name: p.name, colour: p.colour, admin: !!p.admin, login: p.login }, spaces: this.spacesOf(p.id), session: s!.id } : null; }
+
+  /** Adds what was counted since last time, and gives back what the whole hub used today and on the days before. Cloudflare counts a whole account together, so the count is kept here, once. */
+  tally(t: Tally): Meter {
+    const m: Meter = { day: "", read: 0, wrote: 0, days: [], ...(JSON.parse(one<{ value: string }>(this.db, "SELECT value FROM meta WHERE key='meter'")?.value ?? "{}") as Partial<Meter>) }; turn(m, this.now()); m.read += t.read; m.wrote += t.wrote;
+    this.db.run("INSERT INTO meta (key,value) VALUES ('meter',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", JSON.stringify(m)); return m;
+  }
 
   /** Who is this, in this profile? The one gate between a sign-in and a profile's data. */
   enter(t: string, space: string): Entry | null {
@@ -155,7 +162,8 @@ export class Book {
   private count(key: string, per: number, add = 1): number { const now = this.now(); if (this.counts.size > 2000) this.counts.clear(); const was = this.counts.get(key), k = was && now - was.at < per ? was : { n: 0, at: now }; k.n += add; if (add) this.counts.set(key, k); return k.n; }
   /** The token door. null: refused. "slow": too many wrong tries from there. */
   swap(a: Swap, from: string): ChatTokens | "slow" | null {
-    const k = `swap:${placeOf(from)}`; if (this.count(k, 15 * MIN, 0) >= MOST_WRONG) return "slow"; const r = "code" in a ? this.swapCode(a) : this.swapRefresh(a); if (!r) this.count(k, 15 * MIN); return r;
+    // Claude's own servers share their addresses, so one stranger there must never stop everybody's refresh. Only codes are counted.
+    if (!("code" in a)) return this.swapRefresh(a); const k = `swap:${placeOf(from)}`; if (this.count(k, 15 * MIN, 0) >= MOST_WRONG) return "slow"; const r = this.swapCode(a); if (!r) this.count(k, 15 * MIN); return r;
   }
   /** A code for tokens. A code is spent by its first try, right or wrong. One that comes back a second time may be stolen, so the chat it made ends too. */
   private swapCode(a: Extract<Swap, { code: string }>): ChatTokens | null {
@@ -228,6 +236,8 @@ export class Book {
     const id = newId("sp"), count = Number(one<{ n: number }>(this.db, "SELECT count(*) n FROM spaces")!.n), now = this.now(); this.db.run("INSERT INTO spaces (id,handle,name,colour,tz,sort,by,at) VALUES (?,?,?,?,?,?,?,?)", id, handle, o.name, o.colour ?? COLOURS[count % COLOURS.length]!, "Europe/London", count + 1, o.by, now); this.setMember(id, o.by, "owner", true); return id;
   }
   setMember(spaceId: string, personId: string, role: Role, canApprove: boolean) { this.db.run("INSERT INTO members (spaceId,personId,role,canApprove,at) VALUES (?,?,?,?,?) ON CONFLICT(spaceId,personId) DO UPDATE SET role=excluded.role, canApprove=excluded.canApprove", spaceId, personId, role, canApprove && role !== "viewer" ? 1 : 0, this.now()); }
+  /** Links someone made end when they no longer run the profile: an old one would be their way back in. */
+  endLinksOf(personId: string, spaceId: string) { this.db.run("DELETE FROM invites WHERE by=? AND usedAt IS NULL AND (spaceId=? OR personId IN (SELECT personId FROM members WHERE spaceId=?))", personId, spaceId, spaceId); }
   inviteFor(personId: string, by: string, days = 30): string { this.db.run("UPDATE invites SET usedAt=? WHERE personId=? AND usedAt IS NULL", this.now(), personId); return this.freshInvite({ personId, name: null, spaceId: null, role: "member", canApprove: false, by, days }).token; }
   /** What a profile's own database needs to know about its people. */
   sheet(spaceId: string) {
@@ -282,8 +292,8 @@ export const BOOK = {
   /** Someone lost their password: a new private link for them. */
   "people.newLink": ask(z.object({ space: zId, personId: zId }).strict(), (b, me, a) => { runs(me, a.space); if (!one(b.db, "SELECT 1 FROM members WHERE spaceId=? AND personId=?", a.space, a.personId)) throw oops("gone", "That person isn't here."); const why = noLink(b, me, a.personId); if (why) throw oops("no", why); return { token: b.inviteFor(a.personId, me.person.id, 7) }; }),
   "people.add": ask(z.object({ space: zId, personId: zId, role: zRole.default("member"), canApprove: z.boolean().default(false) }).strict(), (b, me, a) => { runs(me, a.space); if (!b.db.all("SELECT 1 FROM members WHERE personId=? AND spaceId IN (SELECT spaceId FROM members WHERE personId=?)", a.personId, me.person.id).length) throw oops("gone", "That person isn't in the hub."); if (one(b.db, "SELECT 1 FROM members WHERE spaceId=? AND personId=?", a.space, a.personId)) throw oops("clash", "That person is already here."); b.setMember(a.space, a.personId, a.role, a.canApprove); return { ok: true }; }, (_r, a) => [a.space]),
-  "people.set": ask(z.object({ space: zId, personId: zId, role: zRole, canApprove: z.boolean() }).strict(), (b, me, a) => { runs(me, a.space); const os = owners(b, a.space); if (os.length === 1 && os[0] === a.personId && a.role !== "owner") throw oops("no", "Someone has to run the profile. Make another person run it first."); if (!one(b.db, "SELECT 1 FROM members WHERE spaceId=? AND personId=?", a.space, a.personId)) throw oops("gone", "That person isn't here."); b.setMember(a.space, a.personId, a.role, a.canApprove); return { ok: true }; }, (_r, a) => [a.space]),
-  "people.remove": ask(z.object({ space: zId, personId: zId }).strict(), (b, me, a) => { if (a.personId !== me.person.id) runs(me, a.space); const os = owners(b, a.space); if (os.length === 1 && os[0] === a.personId) throw oops("no", "Someone has to run the profile. Make another person run it first."); b.db.run("DELETE FROM members WHERE spaceId=? AND personId=?", a.space, a.personId); b.db.run("UPDATE keys SET revokedAt=? WHERE spaceId=? AND personId=? AND revokedAt IS NULL", b.now(), a.space, a.personId); return { ok: true }; }, (_r, a) => [a.space]),
+  "people.set": ask(z.object({ space: zId, personId: zId, role: zRole, canApprove: z.boolean() }).strict(), (b, me, a) => { runs(me, a.space); const os = owners(b, a.space); if (os.length === 1 && os[0] === a.personId && a.role !== "owner") throw oops("no", "Someone has to run the profile. Make another person run it first."); if (!one(b.db, "SELECT 1 FROM members WHERE spaceId=? AND personId=?", a.space, a.personId)) throw oops("gone", "That person isn't here."); if (a.role !== "owner") b.endLinksOf(a.personId, a.space); b.setMember(a.space, a.personId, a.role, a.canApprove); return { ok: true }; }, (_r, a) => [a.space]),
+  "people.remove": ask(z.object({ space: zId, personId: zId }).strict(), (b, me, a) => { if (a.personId !== me.person.id) runs(me, a.space); const os = owners(b, a.space); if (os.length === 1 && os[0] === a.personId) throw oops("no", "Someone has to run the profile. Make another person run it first."); b.endLinksOf(a.personId, a.space); b.db.run("DELETE FROM members WHERE spaceId=? AND personId=?", a.space, a.personId); b.db.run("UPDATE keys SET revokedAt=? WHERE spaceId=? AND personId=? AND revokedAt IS NULL", b.now(), a.space, a.personId); return { ok: true }; }, (_r, a) => [a.space]),
 
   "keys.list": ask(z.object({ space: zId }).strict(), (b, me, a) => { const s = inSpace(me, a.space); return b.db.all<{ id: string; label: string; kind: KeyKind; personId: string; person: string; mayApprove: number; job: KeyJobId; tail: string; at: number; usedAt: number | null }>(`SELECT k.id,k.label,k.kind,k.personId,p.name person,k.mayApprove,k.job,k.tail,k.at,k.usedAt FROM keys k JOIN people p ON p.id=k.personId WHERE k.spaceId=? AND k.revokedAt IS NULL ${s.role === "owner" ? "" : "AND k.personId=?"} ORDER BY k.at DESC`, a.space, ...(s.role === "owner" ? [] : [me.person.id])).map((k) => ({ ...k, mayApprove: !!k.mayApprove })); }),
   /** The key is shown once and never again. It only works in this one profile, and only for its job (shared/jobs.ts). */

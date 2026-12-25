@@ -40,6 +40,8 @@
 .shot img { width: 100%; max-height: 62dvh; object-fit: contain; }
 .by { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 14px; color: var(--dim); }
 .by a { font-weight: 500; }
+.from { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+.mark { display: contents; }
 .saw h3 { font-size: 17px; margin-bottom: 6px; }
 .saw h3 + p { white-space: pre-line; }
 .big { font: 600 18px/1.4 var(--body); white-space: pre-line; }
