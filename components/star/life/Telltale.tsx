@@ -78,19 +78,15 @@ interface Props {
 
 export interface StoryStrip { title: string; beat: string; round?: number | string; when?: string; noClock?: string; note?: string }
 
-/** The strip over a story's screens (Telltale, the dial, the card). */
+/** The strip over a story's screens (a ringing phone, a letter): its name and when. Never a count ("Beat 1 of 5"): no player knows what a beat is. */
 export function StoryBar({ story }: { story: StoryStrip }) {
   return (
     <>
-      <div className="dd-story" data-story>
-        <span className="t">◆ {story.title}</span>
-        <span className="b">{story.beat}{story.round !== undefined && story.round !== "" ? ` · ${typeof story.round === "number" ? `Round ${story.round}` : story.round}` : ""}</span>
-      </div>
+      <div className="dd-story" data-story><span className="t">◆ {story.title}</span></div>
       {story.when && <div className="dd-when" data-when>{story.when}</div>}
     </>
   );
 }
-
 
 function speakerOf(career: CareerState, id: string, cast: Record<string, string> = {}): Speaker {
   const i = id && !id.startsWith("oneoff:") ? personInfo(career, id) : null;
