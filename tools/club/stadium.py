@@ -240,15 +240,13 @@ def l9():
     for i in range(2, 72, 6): m.flagpole(A[i][0], A[i][2], 2.2, [KIT1, KIT2][i // 6 % 2], A[i][1], 1.3)
     return m
 def l10():
-    """The giant: gold ribs, two great arches, a roof that slides open."""
+    """The giant: gold ribs, a crown of ten points, a roof that slides open."""
     m = Model(10); slab(m, "#f0e7d4"); pitch(m, "#54b52b", "#429e22", 0, stripes=16); n = 80; skin = lambda i, j: "#2f7fa6" if (i + j) % 5 else GOLD; top, A, B = bowl(m, 4.0, 18.6, 17, n=n, tiers=(.3, .6), sit=.22, skin=skin, frame=GOLD, roof="#fbf8ef", reach=.8, lift=4.0, edge=GOLD); doors(m, (-7, -3.5, 0, 3.5, 7), "z", 3.0); doors(m, (-7, -3.5, 0, 3.5, 7), "x", 3.0); screen(m, -8.2, 18.0, -7.0, 45, 7, 3.6)
     for i in range(0, n, 4): m.stick(A[i], B[i], .15, col=GOLD, n=5, gloss=.8); m.stick((A[i][0] * 1.01, 0, A[i][2] * 1.01), (A[i][0] * 1.01, A[i][1], A[i][2] * 1.01), .17, col=GOLD, n=5, gloss=.8)
-    for z, h, y0 in ((-5.4, 14, 14.5), (-9.4, 12, 18)):  # the arches the roof hangs from
-        P = [(math.cos(a) * 11.3, y0 * (.55 + .45 * min(1, math.sin(a) * 2)) + math.sin(a) * h * .72, z) for a in np.linspace(0, math.pi, 21)]
-        for u, v in zip(P, P[1:]): m.stick(u, v, .3, col=GOLD, n=7, gloss=.9); m.stick((u[0], u[1] - .9, u[2] + .5), (v[0], v[1] - .9, v[2] + .5), .14, col=WHITE, n=5)
-        for i in range(3, 18, 2): m.stick(P[i], (P[i][0], 19.8 if z < -6 else 20.6, z - .4), .05, col=WHITE, n=4)
+    # the crown: ten gold points standing on the rim, tall behind, low in front
+    H = lambda i: (1 - abs(i % 8 - 4) / 4) * (2.0 + 5.0 * far(i / n * 2 * math.pi)); base = [(x * 1.01, y - .2, z * 1.01) for x, y, z in A]; tip = [(x * (1.01 + .012 * H(i)), y + .5 + H(i), z * (1.01 + .012 * H(i))) for i, (x, y, z) in enumerate(A)]; band(m, base, tip, "out", "paint", GOLD, .12, .9); band(m, tip, base, "inn", "paint", "#ffc845", .45, .8); [m.stick(tip[i], tip[i + 1], .16, col=WHITE, n=4) for i in range(n)]
+    for i in range(4, n, 8): x, y, z = tip[i]; m.ball(x, y + .45, z, .5 + .45 * far(i / n * 2 * math.pi), col=[KIT1, KIT2][i // 8 % 2], n=9, gloss=.9); m.ball(base[i][0] * 1.02, base[i][1] + 1.3, base[i][2] * 1.02, .55, col=KIT1, n=8, gloss=1, glow=.4)
     for i in range(3): m.box(0, 21.3 + i * .35, -8.2 + i * 1.1, 12.5 - i * .8, .22, 2.6, "paint", [WHITE, KIT1, WHITE][i], .04, 3, rx=7, gloss=.4, vary=0)  # the sliding roof, parked open
     for x, z, h in ((11.1, 11.1, 7.5), (11.1, -11.1, 21), (-11.1, 11.1, 17)): tower(m, x, z, h, GOLD, r=1.05)
-    for i in range(1, n, 8): m.flagpole(A[i][0], A[i][2], 2.6, [KIT1, KIT2][i // 8 % 2], A[i][1], 1.6)
     return m
 LEVELS = {1: l1, 2: l2, 3: l3, 4: l4, 5: l5, 6: l6, 7: l7, 8: l8, 9: l9, 10: l10}
