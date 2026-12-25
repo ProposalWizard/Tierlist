@@ -5,13 +5,13 @@ import { Link, useSearchParams } from "wouter";
 import { KIND_NAMES, KINDS } from "../../../../shared/lists";
 import { SITE_NAMES } from "../../../../shared/link";
 import type { SwipeView } from "../../../../shared/types";
-import { Answer, Button, Empty, FilterBar, ForClaude, Pick, PlatformMark, Tabs, Top, useFilters } from "../../kit";
+import { Answer, Button, Empty, FilterBar, ForClaude, Pick, Tabs, Top, useFilters } from "../../kit";
 import { keepList } from "../../lib/back";
 import { useQ } from "../../lib/hub";
 import { useSpace } from "../../lib/me";
 import { useTitle } from "../../lib/title";
 import { AddExample, type Begin } from "./Add";
-import { canTake, Picture } from "./bits";
+import { canTake, From, Picture } from "./bits";
 import { choicesIn, fits, linkOf } from "./find";
 import { FromAnywhere } from "./FromAnywhere";
 import { OneExample } from "./One";
@@ -66,7 +66,7 @@ function Card({ s, sp }: { s: SwipeView; sp: Opener }) {
       <Picture of={s} />
       <div className={css.words}>
         <h3>{s.title}</h3>
-        <div className={css.meta}><PlatformMark platform={s.platform} size={16} /><span className="cut">{s.looking && s.titleGuess ? "Getting its title…" : s.author ?? SITE_NAMES[s.platform]}</span>{s.state === "read" && <span className={css.read}><Check aria-hidden />Read</span>}</div>
+        <div className={css.meta}><From of={s} maker={s.looking && s.titleGuess ? "Getting its title…" : s.author} />{s.state === "read" && <span className={css.read}><Check aria-hidden />Read</span>}</div>
         {s.note && <p className={css.said}>{s.note}</p>}
       </div>
     </Link>

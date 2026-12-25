@@ -1,11 +1,13 @@
 /** Small pieces of the Results pages. */
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { PLATFORM, type Platform } from "../../../../shared/lists";
 import { timesShort, type Acc, type ResultRow, type Score } from "../../../../shared/results";
 import { cx, PlatformMark, Thumb } from "../../kit";
 import css from "./results.module.css";
 
 const PHONE = "(max-width: 860px)";
+/** The same function for as long as the page is open, doing what the newest one does: a part that is given it isn't drawn again for nothing. */
+export function useSame<A extends unknown[], R>(fn: (...a: A) => R): (...a: A) => R { const now = useRef(fn); useLayoutEffect(() => { now.current = fn; }); return useCallback((...a: A) => now.current(...a), []); }
 export const useNarrow = () => useSyncExternalStore((f) => { const m = matchMedia(PHONE); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, () => matchMedia(PHONE).matches);
 
 /** The colour of a result: green above normal, amber below, grey in between. The number always stands beside it, so colour is never the only sign. */
@@ -32,6 +34,9 @@ export function Hint({ says, children, className }: { says: ReactNode; children:
     </>
   );
 }
+
+/** What the marks of a chart mean. A mark and its words never part. */
+export const Key = ({ of, figure }: { of: (readonly [string | undefined, string] | false)[]; figure?: boolean }) => { const T = figure ? "figcaption" : "p"; return <T className={css.key}>{of.map((x) => x && <span key={x[1]}><i className={x[0]} />{x[1]}</span>)}</T>; };
 
 /** The platform's mark and the account's name, cut short with the whole name on hover. */
 export const AccountName = ({ a }: { a: Pick<Acc, "name" | "platform"> | null | undefined }) => <span className={css.acc} title={a ? `${a.name}, ${PLATFORM[a.platform as Platform]?.name}` : undefined}>{a && <PlatformMark platform={a.platform} size={17} />}<span>{a?.name ?? "An old account"}</span></span>;

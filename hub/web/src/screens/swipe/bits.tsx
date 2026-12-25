@@ -1,7 +1,8 @@
 /** Small pieces the swipe file, its windows and the save window share. */
-import { X } from "lucide-react";
+import { FileVideo, X } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { mostlyTall } from "./find";
+import { nameFor, SITE_NAMES } from "../../../../shared/link";
 import type { Kind } from "../../../../shared/lists";
 import { clip } from "../../../../shared/time";
 import type { SwipeView } from "../../../../shared/types";
@@ -13,15 +14,22 @@ import { typeOf, uploadFile } from "../../lib/upload";
 import css from "./swipe.module.css";
 
 /** An example's picture. With none (or a broken one) it is the site's own mark on a plain tile. */
-const TILE: Record<string, string> = { youtube: "#8c2a2a", instagram: "#7b3373", facebook: "#24499a", tiktok: "#2b3038", x: "#2b3038" };
-export function Picture({ of: s, className, seconds = true }: { of: Pick<SwipeView, "thumb" | "thumbUrl" | "platform" | "seconds">; className?: string; /** false: without its length in the corner. */ seconds?: boolean }) {
+const TILE: Record<string, string> = { youtube: "#8c2a2a", instagram: "#7b3373", facebook_page: "#24499a", facebook_profile: "#24499a", tiktok: "#2b3038", x: "#2b3038" };
+export function Picture({ of: s, className, seconds = true }: { of: Pick<SwipeView, "thumb" | "thumbUrl" | "platform" | "seconds"> & Partial<Pick<SwipeView, "url">>; className?: string; /** false: without its length in the corner. */ seconds?: boolean }) {
   const [bad, setBad] = useState<string | null>(null), src = s.thumb ?? (s.thumbUrl?.startsWith("https://") ? s.thumbUrl : null), c = TILE[s.platform] ?? "#1d6b43";
   return (
     <span className={cx(css.pic, className)} style={src && bad !== src ? undefined : { background: `linear-gradient(150deg, ${c}, color-mix(in oklab, ${c} 66%, #000))` }}>
-      {src && bad !== src ? <img src={src} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setBad(src)} /> : <span aria-hidden><PlatformMark platform={s.platform} mono size={46} /></span>}
+      {src && bad !== src ? <img src={src} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setBad(src)} /> : <span aria-hidden>{s.url === null ? <FileVideo size={46} strokeWidth={1.6} /> : <PlatformMark platform={s.platform} mono size={46} />}</span>}
       {seconds && s.seconds != null && <u>{clip(s.seconds)}</u>}
     </span>
   );
+}
+
+/** Where it is from: its site, a website's own name, or a file we put in ourselves. `maker` is shown instead when there isn't room for both. */
+export function From({ of: s, maker, size = 16 }: { of: Pick<SwipeView, "url" | "platform">; maker?: string | null; size?: number }) {
+  const file = !s.url, where = file ? "From a file" : s.platform === "web" ? nameFor(s.url!) : SITE_NAMES[s.platform] ?? "Web";
+  // The mark is only read out when the words beside it say something else.
+  return <><span className={css.mark} aria-hidden={!maker || undefined}>{file ? <FileVideo size={size} role="img" aria-label={where} /> : <PlatformMark platform={s.platform} size={size} />}</span><span className="cut">{maker ?? where}</span></>;
 }
 
 /** Words that sort things: type one and press Enter or a comma. A tag we already have keeps its own spelling. */
