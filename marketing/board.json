@@ -1937,13 +1937,30 @@
   ]
  },
  {
+  "id": "v84-gaffers-arms",
+  "title": "v84 · The Gaffers' Arms (cartoon show, name not final)",
+  "stage": "script",
+  "owner": "Claude",
+  "updated": "2026-12-25T08:13:56Z",
+  "postOn": null,
+  "line": "Our own weekly football cartoon: every manager drinks in one pub, and whoever lost worst does the glasses. Harry wants episode 1 out after the Boxing Day round. Look, voices and set being tested.",
+  "script": "docs/marketing/videos/v84-gaffers-arms/plan.md",
+  "cover": null,
+  "video": null,
+  "seconds": null,
+  "links": [],
+  "log": [
+   "2026-12-25 Harry: \"I want that to air after Boxing Day for the first time. We can kind of plan out modules and plan out how they're going to talk, how they're going to look, get voices ready.\""
+  ]
+ },
+ {
   "id": "v83-3d-shorts",
   "title": "v83 · 3D Shorts (240 ideas)",
   "stage": "making",
   "owner": "Claude",
-  "updated": "2026-12-25T07:07:44Z",
+  "updated": "2026-12-25T08:13:56Z",
   "postOn": null,
-  "line": "A studio for animated football shorts in the Zack D style: true stories, why and how, what ifs, block world. Four pilots first, then the list Harry keeps or cuts.",
+  "line": "Animated football shorts in the Zack D style: true stories, why and how, what ifs, block world. 21 finished on Christmas Day (18 in the first 50 minutes, on 17 cloud computers), more landing. On Frame.io in Bank / 3D Shorts.",
   "script": "tools/shorts3d/list/ideas.txt",
   "cover": null,
   "video": null,
@@ -1956,7 +1973,8 @@
   ],
   "log": [
    "2026-12-25 Harry: \"I just want like 100 to 200 to 300 videos ... a ton of 3D videos, please\".",
-   "2026-12-25 List of 240 ideas is up to keep or cut. Pilots being drawn: the fog goalkeeper, the ball boy, football on the Moon, born a twelve."
+   "2026-12-25 List of 240 ideas is up to keep or cut. Pilots being drawn: the fog goalkeeper, the ball boy, football on the Moon, born a twelve.",
+   "2026-12-25 Farm: 17 cloud computers at once (platform limit). 18 finished in 50 minutes."
   ]
  }
 ]
