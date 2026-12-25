@@ -212,7 +212,7 @@
       "tone": "calm",
       "outcomes": [
        {
-        "text": "By six o'clock there's a thing on the fans' forum called DID HE LOOK. It's eleven pages.",
+        "text": "By six o'clock there's a thing on the fans' forum called DID HE LOOK. It's up to fifteen pages.",
         "npc": [
          {
           "slot": "fan",
@@ -366,7 +366,7 @@
       ],
       "money": [
        {
-        "text": "He looks at the two twenties. \"It's only emulsion,\" he says. {kidfan.short} is still holding the brush out.",
+        "text": "He looks at how much it is. \"It's only EMULSION,\" he says. {kidfan.short} is still holding the brush out.",
         "effects": {
          "moneyWeeks": -1,
          "fans": 1

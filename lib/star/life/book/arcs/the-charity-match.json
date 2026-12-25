@@ -309,13 +309,13 @@
      ]
     },
     "setup": [
-     "{reporter.short} texts. \"right thats everything counted. were two thousand short\"",
+     "{reporter.short} texts. \"right thats everything counted. were still a bit short\"",
      "{if arc.played==1}\"he wants to know do you get a window or do you have to ask\"{/if}{if arc.played==0}\"thats nine off the weather man and ten off the page. he rained on his own match\"{/if}"
     ],
     "choices": [
      {
       "id": "top",
-      "label": "Put the two thousand in.",
+      "label": "Put the rest in.",
       "tone": "kind",
       "outcomes": [
        {

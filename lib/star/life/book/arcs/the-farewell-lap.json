@@ -148,7 +148,7 @@
       "n1": {
        "who": "chairman",
        "say": [
-        "\"Right. Between us. End of the season. A lap of the pitch. You, your mum, your dad. It's NOT a goodbye.\" He's looking at the wall. \"Nobody's saying goodbye.\""
+        "\"Right. Between us. End of the season. A lap of the pitch. You, your mum, your dad. It's NOT a goodbye.\" Something goes ding. \"Nobody's saying goodbye.\""
        ],
        "replies": [
         {
@@ -209,7 +209,7 @@
      "ends": {
       "yes": [
        {
-        "text": "He gives you a big handshake with the wrong hand, because of the box. The clock goes off. It does eleven. It's ten past two.",
+        "text": "He gives you a big handshake with the wrong hand, because of the box. The clock goes off. It does seven. It's ten past two.",
         "npc": [
          {
           "slot": "chairman",
@@ -229,7 +229,7 @@
       ],
       "think": [
        {
-        "text": "\"Course. Course,\" he says. He's trying to get it back in the tissue paper. The clock goes off. It does eleven. It's ten past two.",
+        "text": "\"Course. Course,\" he says. He's trying to get it back in the tissue paper. The clock goes off. It does seven. It's ten past two.",
         "npc": [
          {
           "slot": "chairman",
@@ -586,7 +586,7 @@
        },
        {
         "if": "arc.walked==1",
-        "text": "He holds it up to the light. \"There isn't one,\" he says. \"They've had to go round the side.\" It goes off. It does eleven.",
+        "text": "He holds it up to the light. \"There isn't one,\" he says. \"They've had to go round the side.\" It goes off. It does seven.",
         "effects": {
          "fans": 4
         },

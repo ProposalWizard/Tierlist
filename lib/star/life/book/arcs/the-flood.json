@@ -156,7 +156,7 @@
       "c": {
        "who": "groundsman",
        "say": [
-        "He has a think. There's a bit of roof going past the far post. \"Yeah. That's the shed.\""
+        "There's a bit of roof going past the far post. He watches it go. \"Yeah. That's the shed.\""
        ],
        "replies": [
         {
@@ -649,7 +649,7 @@
       ],
       "poor": [
        {
-        "text": "The hall cheers every one you miss. It comes to four thousand pounds and a button. Grass is eleven. The chairman says well done, everybody, and gets his brochure out.",
+        "text": "The hall cheers every one you miss. It comes to four thousand pounds and a tooth. Grass is nine. The chairman says well done, everybody, and gets his brochure out.",
         "effects": {
          "fans": 5
         },
@@ -662,7 +662,7 @@
       ],
       "stop": [
        {
-        "text": "They send a little lad up to finish it off. He gets three. It comes to four thousand pounds and a button. Grass is eleven. The chairman gets his brochure out.",
+        "text": "They send a little lad up to finish it off. He gets three. It comes to four thousand pounds and a tooth. Grass is nine. The chairman gets his brochure out.",
         "effects": {
          "fans": 2
         },
@@ -916,7 +916,7 @@
       ],
       "go": [
        {
-        "text": "You do the hoovering, and he walks behind you with the lead. It takes forty minutes. You can't tell where you've been.",
+        "text": "You do the hoovering, and he walks behind you with the lead. It takes all morning. You can't tell where you've been.",
         "npc": [
          {
           "slot": "groundsman",

@@ -47,7 +47,7 @@
   {
    "id": "his-first-signing",
    "title": "One more",
-   "text": "He's dropped nineteen now, on a Sunday. He rings you after. He says sorry to you instead."
+   "text": "He's dropped sixteen now, on a Sunday. He rings you after. He says sorry to you instead."
   },
   {
    "id": "he-went-without-you",
@@ -124,7 +124,7 @@
      ]
     },
     "setup": [
-     "{coach.name}'s stopped you in the car park. He's got his hands behind his back."
+     "{coach.name}'s stopped you in the car park. He's stood up very straight."
     ],
     "talk": {
      "start": "c1",
@@ -191,7 +191,7 @@
       "c-stay": {
        "who": "coach",
        "say": [
-        "\"I would! I dropped our lad on Sunday. He's seven.\" He's looking at the floor. \"He's asked for a transfer.\" He laughs. \"Nine years, I've been a coach. Nobody's ever asked me before.\""
+        "\"I would! I dropped our lad on Sunday. He's seven.\" He rubs his nose. \"He's asked for a transfer.\" He laughs. \"Nine years, I've been a coach. Nobody's ever asked me before.\""
        ],
        "replies": [
         {
@@ -253,7 +253,7 @@
       ],
       "no-honest": [
        {
-        "text": "\"That's nice,\" he says. \"That's really nice, that.\" He has a think about it. \"It's no good to me, though, is it?\"",
+        "text": "\"That's nice,\" he says. \"That's really nice, that.\" He goes to shake your hand, and he stops. \"It's no good to me, though, is it?\"",
         "npc": [
          {
           "slot": "coach",
@@ -283,7 +283,7 @@
   },
   {
    "id": "cch-1d-deep",
-   "title": "Gone eleven",
+   "title": "He's forty-six",
    "stage": "phone",
    "after": {
     "beat": "cch-2-chair",
@@ -294,7 +294,7 @@
    },
    "event": {
     "id": "arc-cch-1d-deep",
-    "title": "Gone eleven",
+    "title": "He's forty-six",
     "category": "staff",
     "place": "home",
     "size": "small",
@@ -308,7 +308,7 @@
      ]
     },
     "setup": [
-     "{coach.name} rings. It's gone eleven, and he's whispering."
+     "{coach.name} rings. It's ten past twelve at night, and he's whispering."
     ],
     "talk": {
      "start": "a",
@@ -316,8 +316,8 @@
       "a": {
        "who": "coach",
        "say": [
-        "{if arc.word==1}\"I've got to drop the goalie. He's forty-one. He's the wife's brother. He's sat in my KITCHEN.\"{/if}",
-        "{if arc.word==0}\"They've got the goalie doing it now. Being manager. He's picked HIMSELF. He's forty-one. I'd have dropped him.\"{/if}"
+        "{if arc.word==1}\"I've got to drop the goalie. He's forty-six. He's the wife's brother. He's sat in my KITCHEN.\"{/if}",
+        "{if arc.word==0}\"They've got the goalie doing it now. Being manager. He's picked HIMSELF. He's forty-six. I'd have dropped him.\"{/if}"
        ],
        "replies": [
         {
@@ -344,7 +344,7 @@
      "ends": {
       "help": [
        {
-        "text": "He does it eleven different ways. He says sorry in ten of them. It's gone one when he rings off.",
+        "text": "He does it six different ways. He says sorry in five of them. It's gone one when he rings off.",
         "npc": [
          {
           "slot": "coach",
@@ -590,7 +590,7 @@
     },
     "setup": [
      "{if arc.word==1}{coach.name} rings. His Sunday lot have got their do on Friday, and you're giving the medals out. You've had your suit cleaned. \"I'm leaving you out,\" he says. He doesn't say anything after it.{/if}",
-     "{if arc.word==0}{coach.name} rings. \"I'm leaving you out, {you.short},\" he says. \"I've got a lad who can run.\" Then it goes quiet. \"Hang on. Who's this?\" He's got the wrong one. He's got another {you.short}.{/if}"
+     "{if arc.word==0}{coach.name} rings. \"I'm leaving you out, {you.short},\" he says. \"I've got a lad who can run. He's… hang on. Who's this?\" He's got the wrong one. He's got another {you.short}.{/if}"
     ],
     "choices": [
      {

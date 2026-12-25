@@ -158,7 +158,7 @@
      "ends": {
       "free": [
        {
-        "text": "He goes off down the corridor with his trouser leg still up. You can hear the kit man from here. \"I've IRONED them,\" he's shouting. \"I've ironed SIXTY of them.\" So that's that.",
+        "text": "He goes off down the corridor with his trouser leg still up. Then it's the kit man. \"I've IRONED them,\" he's shouting. \"I've ironed SIXTY of them.\" So that's that.",
         "npc": [
          {
           "slot": "mate",
@@ -307,9 +307,6 @@
          "set": {
           "deep": "back"
          }
-        },
-        "effects": {
-         "energy": -1
         }
        }
       ],

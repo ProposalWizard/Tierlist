@@ -157,7 +157,7 @@
      "ends": {
       "reported": [
        {
-        "text": "The gaffer rings straight back. \"Who's 'only me'?\" he says. You can hear his telly. Then you can't hear it. \"Right. Don't touch your phone. Have you had your tea?\" By the morning the league's got the number.",
+        "text": "The gaffer rings straight back. \"Who's 'only me'?\" he says. His telly's on. Then it's off. \"Right. Don't touch your phone. Have you had your tea?\" By the morning the league's got the number.",
         "effects": {
          "boss": 3
         },
@@ -281,7 +281,7 @@
      ]
     },
     "setup": [
-     "It's gone eleven at night, and you don't know the number.",
+     "You'd nearly got to sleep. It's another number you don't know.",
      "{if arc.path=='reported'}\"Good evening. This is Mrs Pell, from the league. I am sorry it is so late.\"{/if}{if !arc.path=='reported'}\"hiya its only me. new phone\"{/if}"
     ],
     "talk": {
@@ -473,7 +473,7 @@
      }
     ]
    },
-   "hint": "It's gone eleven, and it's your phone"
+   "hint": "You'd nearly got to sleep, and your phone's gone"
   },
   {
    "id": "txt-2-story",
@@ -538,7 +538,7 @@
         }
        },
        {
-        "text": "\"And what did you do with it?\" he says. \"I deleted it.\" It goes quiet. \"You… deleted… it,\" he says. He's writing it down.",
+        "text": "\"And what did you do with it?\" he says. \"I deleted it.\" \"You… deleted… it,\" he says. He's writing it down.",
         "effects": {
          "reputation": -3
         },
@@ -682,7 +682,7 @@
        },
        {
         "if": "arc.path=='reported'",
-        "text": "There's nineteen of you, in a queue, and you've all got the same one. \"Hiya,\" you say, into the microphone. \"It's only me.\" The whole queue's joining in by then.",
+        "text": "There's a queue of you, right out of the door, and you've all got the same one. \"Hiya,\" you say, into the microphone. \"It's only me.\" The whole queue's joining in by then.",
         "effects": {
          "reputation": 2
         },

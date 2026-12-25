@@ -153,7 +153,7 @@
       "a3": {
        "who": "mate",
        "say": [
-        "\"You what? I don't know. Pineapple.\" He has a think. \"No, I've said it now. I've already told her pineapple.\""
+        "\"You what? I don't know. Pineapple.\" He shuts his eyes. \"No, I've said it now. I've already told her pineapple.\""
        ],
        "replies": [
         {
@@ -202,7 +202,7 @@
       ],
       "dodged": [
        {
-        "text": "Your phone goes eleven times. Then there's a text, and it's just a picture of a pizza, and a question mark.",
+        "text": "Your phone goes seven times. Then there's a text, and it's just a picture of a pizza, and a question mark.",
         "npc": [
          {
           "slot": "mate",

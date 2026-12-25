@@ -2,7 +2,7 @@
  "id": "arc-dont-post-me",
  "title": "There's a crisp on me",
  "owner": "sister",
- "summary": "You've put up a photo of your sister, asleep on your nan's settee with her mouth open. She's got a crisp on her face. It's got eleven thousand likes, and she wants it down. A man at her work's got it on his mug.",
+ "summary": "You've put up a photo of your sister, asleep on your nan's settee with her mouth open. She's got a crisp on her face. It's got thirteen thousand likes, and she wants it down. A man at her work's got it on his mug.",
  "size": "small",
  "about": {
   "who": [
@@ -76,7 +76,7 @@
      ]
     },
     "setup": [
-     "You put a photo up on Sunday. It's your sister, asleep on your nan's settee with her mouth open. She's got a crisp on her face. It's got eleven thousand likes. Your phone's going."
+     "You put a photo up on Sunday. It's your sister, asleep on your nan's settee with her mouth open. She's got a crisp on her face. It's got thirteen thousand likes. Your phone's going."
     ],
     "talk": {
      "start": "s1",
@@ -285,7 +285,7 @@
       "k2": {
        "who": "sister",
        "say": [
-        "\"There's a page. It's got my stop on it. It's got the TIME on it.\" You can hear her counting the people at the stop. \"Look, I'm not being funny. There's nine hundred people on it.\""
+        "\"There's a page. It's got my stop on it. It's got the TIME on it.\" She's counting the people at the stop, out loud. \"Look, I'm not being funny. There's nine hundred people on it.\""
        ],
        "replies": [
         {
@@ -394,7 +394,7 @@
       ],
       "went": [
        {
-        "text": "You get the 7.40 with her every day for a week, in a hat. Nobody throws anything. Eleven people want a photo with you. \"You're worse than the crisps,\" she says.",
+        "text": "You get the 7.40 with her every day for a week, in a hat. Nobody throws anything. Six people want a photo with you. \"You're worse than the crisps,\" she says.",
         "npc": [
          {
           "slot": "sister",
@@ -552,7 +552,7 @@
       "k2": {
        "who": "sister",
        "say": [
-        "It's been up an hour. It's got eleven likes. One of them's your nan. \"ok\"",
+        "It's been up an hour. It's got eight likes. One of them's your nan. \"ok\"",
         "\"put the crisp one up\""
        ],
        "replies": [

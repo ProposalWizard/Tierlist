@@ -631,7 +631,7 @@
        "who": "host",
        "say": [
         "\"Dear {you.name},\"",
-        "\"I have a telephone now. {if arc.card==3}They tell me it came second class.{/if}{if arc.card==0}I posted the card. It was eleven euros.{/if}\"",
+        "\"I have a telephone now. {if arc.card==3}They tell me it came second class.{/if}{if arc.card==0}I posted the card. It was nine euros.{/if}\"",
         "{if arc.line=='refused'}There's a photo. It's the book. There's a gap in it, and in the gap, very neat, there's your name, nearly, and then DID NOT SIGN.{/if}",
         "{if !arc.line=='refused'}There's a photo. It's your page in the book. Somebody from Dundee's signed underneath you. They've put WHO?{/if}"
        ],

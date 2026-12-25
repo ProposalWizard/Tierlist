@@ -93,7 +93,7 @@
       "t1": {
        "who": "manager",
        "say": [
-        "\"Right. You sleeping? Good.\" He's looking at the carpet. \"He's in the gym, the lad. Look, somebody wants to go and have a word.\""
+        "\"Right. You sleeping? Good.\" He's got his hand over his mouth. \"He's in the gym, the lad. Look, somebody wants to go and have a word.\""
        ],
        "replies": [
         {
@@ -534,7 +534,7 @@
      ]
     },
     "setup": [
-     "It's his first game back. The reserves, on a Tuesday night. There's normally about forty people. Tonight there's a queue."
+     "It's his first game back. The reserves, on a Tuesday night. There's normally one man and his dog. Tonight there's a queue."
     ],
     "choices": [],
     "callbacks": [],
@@ -747,7 +747,7 @@
       "b": {
        "who": "manager",
        "say": [
-        "He's looking at the ceiling. {kid.short}'s gone a bit quiet. He looks put out. \"Look, I'm not laughing. Nine, though.\""
+        "He's looking at the ceiling. {kid.short}'s not said a word. He looks a bit put out. \"Look, I'm not laughing. Nine, though.\""
        ],
        "replies": [
         {

@@ -522,7 +522,7 @@
      "{if arc.spin=='harsh'}\"They want you, champ. For when you pack in. They want your nan as well.\"{/if}",
      "{if arc.spin=='hands'}\"They want you, champ. For when you pack in. They want the hands.\"{/if}",
      "{if arc.spin=='none' && arc.path=='yes'}\"That telly thing, champ. You never turned UP. And they've only gone and asked again.\"{/if}",
-     "{if arc.spin=='none' && !arc.path=='yes'}\"That telly thing, champ. They've had eleven people on that sofa. They've asked again.\"{/if}"
+     "{if arc.spin=='none' && !arc.path=='yes'}\"That telly thing, champ. They've had six people on that sofa. They've asked again.\"{/if}"
     ],
     "choices": [
      {
@@ -631,7 +631,7 @@
       "outcomes": [
        {
         "if": "arc.path=='yes'",
-        "text": "\"No, you're right,\" he says. \"You're right.\" He comes down the ladder. You can hear every step.",
+        "text": "\"No, you're right,\" he says. \"You're right.\" He comes down the ladder, one step at a time.",
         "effects": {
          "reputation": 3
         },
@@ -657,7 +657,7 @@
         }
        },
        {
-        "text": "\"No, you're right,\" he says. \"You're right.\" He comes down the ladder. You can hear every step.",
+        "text": "\"No, you're right,\" he says. \"You're right.\" He comes down the ladder, one step at a time.",
         "effects": {
          "reputation": 3
         },

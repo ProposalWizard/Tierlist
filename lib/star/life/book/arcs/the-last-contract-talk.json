@@ -141,7 +141,7 @@
       "n1": {
        "who": "manager",
        "say": [
-        "\"How's your knees? Good.\" He's looking at the car park. \"The under-18s. Two afternoons. They don't listen to {coach.short}. They might listen to you.\""
+        "\"How's your knees? Good.\" He's not looked at them. \"The under-18s. Two afternoons. They don't listen to {coach.short}. They might listen to you.\""
        ],
        "replies": [
         {
@@ -309,7 +309,7 @@
       "tone": "humble",
       "outcomes": [
        {
-        "text": "He reads it out, all of it, twice. It takes forty minutes. \"Assistant,\" he says. He puts the lid on the highlighter. Then he takes it off, and he does that one again.",
+        "text": "He reads it out, all of it, twice. Your tea's gone cold. \"Assistant,\" he says. He puts the lid on the highlighter. Then he takes it off, and he does that one again.",
         "npc": [
          {
           "slot": "dad",
@@ -413,7 +413,7 @@
       "tone": "brave",
       "outcomes": [
        {
-        "text": "Nobody says anything. You can hear the showers. \"Do you get the butter?\" somebody says. That's all anybody wants to know, all week, about the butter.",
+        "text": "Nobody says anything. One of the showers is dripping. \"Do you get the butter?\" somebody says. That's all anybody wants to know, all week, about the butter.",
         "effects": {
          "team": 3
         },

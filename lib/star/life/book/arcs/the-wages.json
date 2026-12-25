@@ -219,7 +219,7 @@
       ],
       "chair": [
        {
-        "text": "He comes down in his coat. \"Between us,\" he says, to twenty lads, \"it's a cash flow thing.\" He says cash flow eleven times. {capt.short} counts them out loud.",
+        "text": "He comes down in his coat. \"Between us,\" he says, to twenty lads, \"it's a cash flow thing.\" He says cash flow seven times. {capt.short} counts them out loud.",
         "effects": {
          "team": 1
         },
@@ -534,7 +534,7 @@
       "b1": {
        "who": "kidfan",
        "say": [
-        "\"No buttons,\" she says. \"A man put a button in.\" She's looking right at you. \"My dad says all the good ones'll go now.\" Her dad looks at the sky. \"Are you going?\""
+        "\"No chips,\" she says. \"A man put a chip in.\" She's looking right at you. \"My dad says all the good ones'll go now.\" Her dad looks at the sky. \"Are you going?\""
        ],
        "replies": [
         {
@@ -566,7 +566,7 @@
       "b2": {
        "who": "kidfan",
        "say": [
-        "She has a think. \"You're all right,\" she says. \"You're not {capt.short}.\""
+        "She looks you up and down. \"You're all right,\" she says. \"You're not {capt.short}.\""
        ],
        "replies": [
         {
@@ -741,7 +741,7 @@
       ],
       "calm": [
        {
-        "text": "You can hear the ice machine. Then one chair goes back, then all of them, three hundred people on their feet. The man at the back looks round, and he stands up too.",
+        "text": "The ice machine drops its ice. Then one chair goes back, then all of them, three hundred people on their feet. The man at the back looks round, and he stands up too.",
         "effects": {
          "fans": 6,
          "reputation": 3
@@ -776,7 +776,7 @@
       ],
       "confident": [
        {
-        "text": "\"He's keen!\" somebody shouts, and the whole room goes. The man at the back turns red and gives you a little wave.",
+        "text": "\"He's keen!\" somebody shouts, and the whole room goes. The man at the back drops his pen. He's down there for ages.",
         "effects": {
          "fans": 4,
          "fame": 2

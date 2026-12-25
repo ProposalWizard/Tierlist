@@ -81,7 +81,7 @@
        "who": "pal",
        "say": [
         "He goes and stands in front of the board. \"Oh, that's only in case. For after. Well, you've got to do SOMETHING. My uncle stopped work, and he got a parrot.\"",
-        "He's holding something behind his back. \"It's only a shirt, honestly. It's got your name on, that's all.\"",
+        "He's got something up his jumper. \"It's only a shirt, honestly. It's got your name on, that's all.\"",
         "{if told(arc-the-van:having-the-van)}\"You did say you'd have the van.\"{/if}"
        ],
        "replies": [

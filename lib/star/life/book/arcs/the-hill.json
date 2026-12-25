@@ -133,7 +133,7 @@
      "ends": {
       "again": [
        {
-        "text": "So it's seven o'clock every morning, with Brenda and her trolley. She does it in eleven minutes, and she talks the whole way. On the Friday you're at the top before her. She'd stopped to talk to somebody else.",
+        "text": "So it's seven o'clock every morning, with Brenda and her trolley. She does it in nine minutes, and she talks the whole way. On the Friday you're at the top before her. She'd stopped to talk to somebody else.",
         "effects": {
          "matchFitness": 6,
          "energy": -8
@@ -235,7 +235,7 @@
      ]
     },
     "setup": [
-     "The board's on the wall in the coaches' room now. BRENDA, 10.50. She's got faster. You're still under her."
+     "The board's on the wall in the coaches' room now. BRENDA, 8.50. She's got faster. You're still under her."
     ],
     "talk": {
      "start": "a",
@@ -270,7 +270,7 @@
      "ends": {
       "run": [
        {
-        "text": "You go up on the Sunday. She doesn't do Sundays, the shop's shut. You do it in ten forty, and there's nobody up there to tell.",
+        "text": "You go up on the Sunday. She doesn't do Sundays, the shop's shut. You do it in eight forty, and there's nobody up there to tell.",
         "npc": [
          {
           "slot": "coach",
@@ -313,7 +313,7 @@
       ],
       "laugh": [
        {
-        "text": "He has a think about that. He goes off to find the goalie coach, and they're an hour in there with the door shut. She can keep the wheels, it turns out. You're allowed a trolley.",
+        "text": "He opens his mouth, and he shuts it. He goes off to find the goalie coach, and they're an hour in there with the door shut. She can keep the wheels, it turns out. You're allowed a trolley.",
         "arc": {
          "set": {
           "deep": "laugh"

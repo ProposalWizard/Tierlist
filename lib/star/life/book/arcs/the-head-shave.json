@@ -47,7 +47,7 @@
   {
    "id": "the-bench",
    "title": "Too short",
-   "text": "There's a photo of you, bald, on the bench under her window. There's a new lady in there now. She thinks you work there."
+   "text": "There's a new lady in her room now. She opened the window to tell you you'd missed a bit. She thinks you work there."
   }
  ],
  "promises": {},
@@ -442,7 +442,7 @@
      "ends": {
       "good": [
        {
-        "text": "It's about his hair. She's never liked it. There's forty-one quid in the bucket, and some foreign.",
+        "text": "It's about his hair. She's never liked it. There's thirty-eight quid in the bucket, and some foreign.",
         "effects": {
          "fans": 2
         },
@@ -881,7 +881,7 @@
       ],
       "no": [
        {
-        "text": "He rings you on the Sunday. You can hear them going. \"How d'you do the back?\" he says.",
+        "text": "He rings you on the Sunday. He's got them switched on. \"How d'you do the back?\" he says.",
         "npc": [
          {
           "slot": "mate",

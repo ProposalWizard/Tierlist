@@ -142,7 +142,7 @@
      ]
     },
     "setup": [
-     "Your brother rings at ten at night. He never rings. You can hear the telly on behind him."
+     "Your brother rings at ten at night. He never rings. The telly's on behind him."
     ],
     "talk": {
      "start": "b1",

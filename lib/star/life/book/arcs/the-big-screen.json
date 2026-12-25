@@ -265,7 +265,7 @@
        "say": [
         "{if arc.mid=='love'}\"Oh, it's only Glenda. With the pie. She thinks it was for HER. She's told everybody at work. She's had it put on a cake.\"{/if}",
         "{if arc.mid=='mum'}\"Oh, it's only Glenda. With the pie. She'd not rung her mum for two years. They're going to TENERIFE.\"{/if}",
-        "She's stopped laughing. \"Somebody's going to have to tell her. Come on.\""
+        "She's stopped laughing. \"Look, somebody's going to have to tell her. Come on.\""
        ],
        "replies": [
         {
@@ -384,7 +384,7 @@
       ],
       "kisses": [
        {
-        "text": "You put eleven on the next one. You get one back, and it's not from {partner.short}'s phone.",
+        "text": "You put about twenty on the next one. You get one back, and it's not from {partner.short}'s phone.",
         "npc": [
          {
           "slot": "partner",

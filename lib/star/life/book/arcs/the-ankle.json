@@ -283,7 +283,7 @@
        },
        {
         "if": "arc.path=='rest'",
-        "text": "\"Four,\" you say. It goes quiet. \"Right,\" she says. \"Four.\" You can hear her writing it down.",
+        "text": "\"Four,\" you say. You can hear the pen stop. \"Right,\" she says. \"Four.\" It starts again.",
         "npc": [
          {
           "slot": "physio",

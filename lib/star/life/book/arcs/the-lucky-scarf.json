@@ -606,7 +606,7 @@
       "outcomes": [
        {
         "if": "arc.path=='took'",
-        "text": "\"No,\" she says. \"He said you'd say that.\" She folds the carrier bag up, small, and puts it back in her handbag.",
+        "text": "\"No,\" she says. \"He said you'd say that.\" She puts the carrier bag back in her handbag.",
         "npc": [
          {
           "slot": "fan",

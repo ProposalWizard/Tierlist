@@ -243,7 +243,7 @@
          }
         },
         "snub": "partner",
-        "snubTwice": "\"That's twice I've asked you to come with me. I won't ask again.\""
+        "snubTwice": "\"That's twice now,\" she says, to the toaster."
        }
       ]
      }
@@ -291,7 +291,7 @@
      "{if arc.path=='weekends'}You've still got the sticker. It's in your wallet. It's got a bit of fluff on it.{/if} {if mem(partner,'sundays-stopped')}It's a while since you did a Sunday. She rings you. She rings on Wednesdays now.{/if}",
      "{if arc.path=='stay'}There's still one on the kettle. The woman who got the job's on their website. She's got a fringe. {partner.short}'s making the tea.{/if}",
      "{if told(ill-come)}She's got a calendar out there. \"You did say when you've finished. I'm only counting.\"{/if}{if told(cant-leave)}She's got the fridge open. \"Come on, then. Milk or no milk?\"{/if}",
-     "{if told(do-sundays) && !mem(partner,'sundays-stopped')}She's looking at the calendar. \"That's eleven Sundays, you know. I'm only counting.\"{/if}"
+     "{if told(do-sundays) && !mem(partner,'sundays-stopped')}She's looking at the calendar. \"That's nine Sundays, you know. I'm only counting.\"{/if}"
     ],
     "choices": [
      {

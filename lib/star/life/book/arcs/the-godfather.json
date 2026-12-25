@@ -45,7 +45,7 @@
   {
    "id": "the-card",
    "title": "The flowers",
-   "text": "He's very good with her, the man who does the flowers. She knows eleven of them. She knows a freesia."
+   "text": "He's very good with her, the man who does the flowers. She knows a dozen of them. She knows a freesia."
   }
  ],
  "promises": {
@@ -188,7 +188,7 @@
       "c": {
        "who": "pal",
        "say": [
-        "\"You just say 'I do'. No, that's the other one. You say 'I will'.\" He's thinking. \"It's on a card. It's half ten. Can you do half ten?\""
+        "\"You just say 'I do'. Oh, no, that's the other one. You say 'I will'.\" He's thinking. \"It's on a card. It's half ten. Can you do half ten?\""
        ],
        "replies": [
         {
@@ -235,7 +235,7 @@
       ],
       "try": [
        {
-        "text": "\"Try,\" he says. He picks the car seat up. \"He said that as well,\" he says, to her. Then he goes a bit red.",
+        "text": "\"Try,\" he says. He picks the car seat up. \"He said that as well,\" he says, to her. He gets to his car quite fast after that.",
         "npc": [
          {
           "slot": "pal",
@@ -321,7 +321,7 @@
       "tone": "calm",
       "outcomes": [
        {
-        "text": "You wake up at ten past ten, and there's eleven missed calls. His brother's gone to the wrong church. In the end they do it with the man who's in to do the flowers.",
+        "text": "You wake up at ten past ten, and there's eight missed calls. His brother's gone to the wrong church. In the end they do it with the man who's in to do the flowers.",
         "npc": [
          {
           "slot": "pal",

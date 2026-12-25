@@ -379,7 +379,7 @@
       "outcomes": [
        {
         "if": "promise(p-ask-dad)",
-        "text": "Roland says he'll look into it. He looks into it for eleven weeks, and you get half. Your dad hears about it off {agent.short}'s mum.",
+        "text": "Roland says he'll look into it. He looks into it for three months, and you get half. Your dad hears about it off {agent.short}'s mum.",
         "effects": {
          "moneyWeeks": 2
         },
@@ -410,7 +410,7 @@
         ]
        },
        {
-        "text": "Roland says he'll look into it. He looks into it for eleven weeks. You get half.",
+        "text": "Roland says he'll look into it. He looks into it for three months. You get half.",
         "effects": {
          "moneyWeeks": 2
         },
@@ -562,9 +562,6 @@
        {
         "if": "arc.path=='out'",
         "text": "\"Four pounds,\" he says. \"It was going to be flats, this. Some footballers got done.\" Your dad gets him to take a photo. It's you, next to the bed. You look enormous.",
-        "effects": {
-         "moneyWeeks": -1
-        },
         "npc": [
          {
           "slot": "agent",

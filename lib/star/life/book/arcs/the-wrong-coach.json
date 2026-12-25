@@ -159,7 +159,7 @@
       ],
       "taxi": [
        {
-        "text": "It's four hundred pounds. The coach goes past you on the motorway, and there's forty of them waving. She's at the back window. She's writing something down.",
+        "text": "You watch the meter for four hours. The coach goes past you on the motorway, and there's forty of them waving. She's at the back window. She's writing something down.",
         "effects": {
          "moneyWeeks": -0.5
         },
@@ -282,7 +282,7 @@
         },
         "book": "tape-on-seat-fourteen",
         "snub": "kidfan",
-        "snubTwice": "Her dad takes the tape off seat fourteen. \"Twice is plenty.\""
+        "snubTwice": "She's putting a question mark on the tape."
        },
        {
         "text": "She crosses you off. You get on the team bus. There's somebody walking up and down it, pointing at everybody. It's the gaffer. He does it twice.",
@@ -299,7 +299,7 @@
          "end": "a-taxi"
         },
         "snub": "kidfan",
-        "snubTwice": "Her dad takes the tape off seat fourteen. \"Twice is plenty.\""
+        "snubTwice": "She's at the window over there. She's crossing you off again, to make sure."
        }
       ]
      }

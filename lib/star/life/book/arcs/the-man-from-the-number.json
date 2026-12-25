@@ -304,7 +304,7 @@
       "outcomes": [
        {
         "if": "arc.path=='talk'",
-        "text": "You can hear it through the wall, thirty phones, all at once. Then they go again. It's about an hour. Then yours goes, on its own. \"was that ok,\" it says.",
+        "text": "It comes through the wall, thirty phones, all at once. Then they go again. It's about an hour. Then yours goes, on its own. \"was that ok,\" it says.",
         "effects": {
          "reputation": 2
         },
@@ -319,7 +319,7 @@
         }
        },
        {
-        "text": "You can hear it through the wall, thirty phones, all at once. Then they go again. You put the music up.",
+        "text": "It comes through the wall, thirty phones, all at once. Then they go again. You put the music up.",
         "npc": [
          {
           "slot": "manager",

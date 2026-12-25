@@ -489,7 +489,7 @@
       "m1": {
        "who": "mum",
        "say": [
-        "\"Right. Scarves. For the row. Twenty, I need, and I've done eleven.\" She doesn't look up. \"Mind that one, it's got no end on it yet.\""
+        "\"Right. Scarves. For the row. Twenty, I need, and I've done seven.\" She doesn't look up. \"Mind that one, it's got no end on it yet.\""
        ],
        "replies": [
         {
@@ -542,7 +542,7 @@
      "ends": {
       "help": [
        {
-        "text": "You do tassels till half eleven. She tells you who sits where and what's wrong with their knees. You're not allowed the telly on.",
+        "text": "You do tassels till gone ten. She tells you who sits where and what's wrong with their knees. You're not allowed the telly on.",
         "npc": [
          {
           "slot": "mum",
@@ -1146,10 +1146,6 @@
       "paid": [
        {
         "text": "\"Come on, you will not,\" she says. You leave the money under the fruit bowl. When you get home it's in your coat.",
-        "effects": {
-         "fans": 3,
-         "moneyWeeks": -1
-        },
         "npc": [
          {
           "slot": "mum",
@@ -1163,6 +1159,9 @@
           5,
           8
          ]
+        },
+        "effects": {
+         "fans": 3
         }
        }
       ],
@@ -1320,7 +1319,7 @@
      "ends": {
       "heart": [
        {
-        "text": "She sends you eleven back, and a drum.",
+        "text": "She sends you a whole row of them back, and a drum.",
         "npc": [
          {
           "slot": "mum",
@@ -1331,7 +1330,7 @@
       ],
       "ring": [
        {
-        "text": "You can hear the drum. She's telling somebody whose drum it is. You can't get a word in.",
+        "text": "There goes the drum. She's telling somebody whose drum it is. You can't get a word in.",
         "npc": [
          {
           "slot": "mum",
