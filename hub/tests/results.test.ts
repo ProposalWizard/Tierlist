@@ -1,9 +1,10 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { sureVideo } from "../shared/match";
 import { readCount, readTable } from "../shared/typed";
-import { during, fromTo, ideaSays, lookSays, posts, question, read, says, spanSays, summary, unsetSays, whyNone, type Given } from "../shared/reading";
+import { during, fromTo, goalSays, ideaSays, lookSays, posts, question, read, says, spanSays, summary, unsetSays, whyNone, type Given } from "../shared/reading";
 import { AGES, biggestDrop, byAccount, coin, findings, gained, gaps, grid, growth, median, only, pile, readLeft, readParts, rising, scores, spanOf, sure, timesWord, totals, typicalViews, untried, usualCurve, verdictOf, viewsAt, viewsAtAge, wanted, within, type Acc, type ResultRow } from "../shared/results";
 import type { DayStat } from "../shared/types";
+import { idsOf, shortNames } from "../web/src/screens/results/names";
 import { claude, harry, helper, START, viewer, world, type World } from "./world";
 
 const DAY = 86_400_000, HOUR = 3_600_000, TZ = "Europe/London", NOW = START; // Mon 28 Dec 2026, 10:00
@@ -20,7 +21,7 @@ describe("one post against the normal", () => {
     // 1000 against 100 200 300 400 500: the middle is 300. 300 against 100 200 400 500 1000: the middle is 400.
     expect(sc.get(rs[5]!.id)).toMatchObject({ normal: 300, against: 5, age: 7, views: 1000 }); expect(sc.get(rs[5]!.id)!.times).toBeCloseTo(3.333, 3); expect(sc.get(rs[2]!.id)!.times).toBe(0.75);
   });
-  it("says nothing for a new account with three posts, and why", () => { const rs = many([100, 5000, 20]), sc = scores(rs, NOW); expect([...sc.values()].map((s) => s.times)).toEqual([null, null, null]); expect(sc.get(rs[1]!.id)!.why).toBe("Needs 5 other posts of the same format on this account"); expect(looked(given(rs)).head.text).toBe("Too early to say: 3 posts, none can be compared yet"); });
+  it("says nothing for a new account with three posts, and why", () => { const rs = many([100, 5000, 20]), sc = scores(rs, NOW); expect([...sc.values()].map((s) => s.times)).toEqual([null, null, null]); expect(sc.get(rs[1]!.id)!.why).toBe("Needs 5 other posts of the same format on this account"); expect(looked(given(rs)).head.text).toBe("Too early to say: 3 posts so far"); expect(looked(given(rs)).head.note).toBe("It takes 6 posts of the same format on the same account to compare them."); });
   it("never sets a brand new post against old ones", () => {
     const old = [1, 2, 3, 4, 5, 6].map((i) => row({ at: NOW - (40 + i) * DAY, v1: 1000, v3: 2000, v7: 5000, v28: 10_000 })), young = row({ at: NOW - 6 * HOUR, views: 900 }), sc = scores([...old, young], NOW);
     expect(sc.get(young.id)).toMatchObject({ times: null, why: "Less than a day old" }); const next = { ...young, at: NOW - 30 * HOUR, v1: 2000, views: 2300 };
@@ -91,6 +92,16 @@ describe("the words at the top", () => {
     expect(looked(given([])).head.text).toBe("No posts yet"); const some = many([100, 100, 100, 100, 100, 100], { hook: "Number" });
     expect(looked(given(some), { hook: "Versus" }).head.text).toBe("No posts match these filters"); expect(looked(given(some), {}, 7).head).toMatchObject({ state: "none", text: "Nothing like this went out in the last 7 days", note: "The last one was Fri 18 Dec." });
     expect(looked(given([...some, ...many([500, 500, 500, 500], { hook: "Question" })]), { hook: "Question" }).head.text).toBe("Too early to say: 4 posts, it takes 5"); expect(looked(given(many([100, 200, 300, 400, 500, 600]))).head.state).toBe("sort");
+    expect(looked(given([row({ v7: null }), row({ v7: null })])).head).toMatchObject({ state: "early", text: "No numbers yet", note: "2 posts in the last 28 days, not read yet." }); expect(looked(given([row({ v7: null })], { accounts: [acc({ how: "hand", name: "Our page" })] })).head.note).toBe("1 post in the last 28 days. The numbers on Our page are typed in by hand.");
+  });
+  it("never says 28 of 23 posts", () => { expect([[24, 27], [23, 23], [28, 23], [1, 1], [0, 7], [3, null]].map(([n, w]) => goalSays(n!, w!))).toEqual(["24 of 27 posts", "23 of 23 posts", "28 posts, goal 23", "1 of 1 post", "0 of 7 posts", "3 posts"]); });
+  it("shortens account names beside their mark, unless two would read the same", () => {
+    const names = (...xs: [string, string][]) => [...shortNames(xs.map(([name, platform], i) => ({ id: String(i), name, platform: platform as Acc["platform"] })), "Knowitball").values()];
+    expect(names(["KnowItBall", "youtube"], ["Knowitball TikTok", "tiktok"], ["Knowitball Instagram", "instagram"], ["Knowitball X", "x"], ["Knowit Ball", "facebook_profile"], ["Knowitball Page", "facebook_page"], ["Knowitball Roblox", "youtube"], ["Roblox TikTok", "tiktok"])).toEqual(["KnowItBall", "Knowitball", "Knowitball", "Knowitball", "Knowit Ball", "Page", "Roblox", "Roblox"]);
+    expect(names(["Knowitball Roblox", "tiktok"], ["Roblox TikTok", "tiktok"])).toEqual(["Knowitball Roblox", "Roblox TikTok"]); expect(names(["TikTok", "tiktok"], ["Knowitball", "tiktok"], ["Xavi clips", "x"])).toEqual(["TikTok", "Knowitball", "Xavi clips"]);
+  });
+  it("keeps a group by its name, so an account that joins later counts", () => {
+    const accounts = [{ id: "a", groupId: "g1" }, { id: "b", groupId: "g2" }, { id: "c", groupId: "g1" }, { id: "d", groupId: "g1", archivedAt: 5 }]; expect(idsOf({ accounts }, { accounts: "group.g1" })).toEqual(["a", "c"]); expect(idsOf({ accounts }, { accounts: "b,gone" })).toEqual(["b"]); expect(idsOf({ accounts }, { accounts: "gone" })).toBeNull(); expect(idsOf({ accounts }, { accounts: "" })).toBeNull(); expect(idsOf({ accounts }, { accounts: "d" })).toEqual(["d"]);
   });
   it("speaks plainly", () => { expect([null, 1, 2.06, 0.5, 0.7, 14.2].map(timesWord)).toEqual(["too early to say", "about normal", "2.1 times normal", "half of normal", "30% below normal", "14 times normal"]); expect(fromTo("2026-12-01", "2026-12-28", "2026-12-28")).toBe("1 to 28 Dec"); expect(fromTo("2026-11-30", "2026-12-06", "2026-12-28")).toBe("30 Nov to 6 Dec"); expect(spanSays(spanOf(1, NOW, TZ), "2026-12-28")).toBe("today"); expect(posts(1)).toBe("1 post"); });
   it("says the filters the way a person would", () => { const g = given([], { accounts: [acc(), acc({ id: "a2", name: "Roblox studio", groupId: "g2", platform: "youtube" })], groups: [{ id: "g1", name: "Knowitball" }, { id: "g2", name: "Roblox" }] }); expect(lookSays(g, { accounts: ["a1"], kind: "short", hook: "Question", who: "u1", length: "30 to 60 s" })).toEqual(["the Knowitball accounts", "Shorts", "Question hooks", "by Harry", "30 to 60 seconds"]); expect(lookSays(g, {})).toEqual([]); });
