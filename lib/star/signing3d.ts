@@ -17,7 +17,7 @@ export interface SigningLine { who: "boss" | "you"; shot: "talk" | "reply"; text
 
 const WORD_NUM = ["no", "one", "two", "three", "four", "five", "six"];
 
-/** The approved script, with the real seasons and shirt number dropped in. */
+/** The script (25 Dec 2026, docs/life/HOW_PEOPLE_TALK.md), with the real seasons and shirt number dropped in. */
 export function signingLines(t: { seasons?: number | null; number?: number | null; kind?: "trial" | "transfer" } = {}): SigningLine[] {
   const seasons = t.seasons ?? 2;
   const len = seasons >= 1 && seasons < WORD_NUM.length ? WORD_NUM[seasons] : String(seasons);
@@ -26,12 +26,12 @@ export function signingLines(t: { seasons?: number | null; number?: number | nul
   return [
     // A transfer has no trial behind it: he has been watching you play.
     t.kind === "transfer"
-      ? { who: "boss", shot: "talk", text: "Sit down, son. I've wanted you here for a while." }
-      : { who: "boss", shot: "talk", text: "Sit down, son. I watched every kick of that trial." },
-    { who: "you", shot: "reply", text: "Thanks, boss. I want to play." },
-    { who: "boss", shot: "talk", text: `You'll get your chance. ${lenWords}${shirt}.` },
-    { who: "you", shot: "reply", text: "Where do I sign?" },
-    { who: "boss", shot: "talk", text: "Read it first. Then it's yours." },
+      ? { who: "boss", shot: "talk", text: "Sit down. I've been to see you four times. I paid, as well." }
+      : { who: "boss", shot: "talk", text: "Sit down. I missed my dinner for that trial." },
+    { who: "you", shot: "reply", text: "Was I any good?" },
+    { who: "boss", shot: "talk", text: `${lenWords}${shirt}. Don't ask me again.` },
+    { who: "you", shot: "reply", text: "Right. Yeah. Where do I sign?" },
+    { who: "boss", shot: "talk", text: "Read it first. Nobody ever reads it." },
   ];
 }
 

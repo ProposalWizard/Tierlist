@@ -163,9 +163,8 @@ export function wakeAbs(c: CareerState): number {
 }
 
 /**
- * A night's sleep on the clock: 07:00 the next day. `after` is the career once the night's energy is
- * done (home3d/sleep.ts `sleepNight`); the clock is read from `before` (Rest also spends a week's
- * thing, which costs half a day: the night must not count that twice).
+ * A night's sleep on the clock: 07:00 the next day. `after` is the career once anything the night
+ * did is done; the clock is read from `before`.
  */
 export function sleepClock(before: CareerState, after: CareerState = before): CareerState {
   const s = clockOf(before);

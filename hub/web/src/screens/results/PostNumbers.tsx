@@ -7,8 +7,8 @@ import { ageSays, cap, earlier, listOf, NUMBER_NAMES, ONE, scoreSays, whyNone } 
 import { biggestDrop, ENOUGH, pct, rate, readLeft, rising, timesShort, timesWord } from "../../../../shared/results";
 import { clip } from "../../../../shared/time";
 import type { Numbers } from "../../../../shared/types";
-import { Answer, Button, ButtonLink, cx, Dialog, Notice, Seg } from "../../kit";
-import { HubError, useQ, type ResultOf } from "../../lib/hub";
+import { Answer, Button, ButtonLink, cx, Dialog, Notice, Seg, sure } from "../../kit";
+import { HubError, useAct, useQ, type ResultOf } from "../../lib/hub";
 import { useSpace, useWhen } from "../../lib/me";
 import { full, many, short } from "../../lib/words";
 import { AccountName, Dash, Key, Pic, Then, Times, useNarrow } from "./bits";
@@ -25,11 +25,13 @@ type One = ResultOf<"published.get">;
 const web = (s: string | null | undefined) => (s && /^https?:\/\//i.test(s) ? s : null);
 
 export function PostNumbers({ id, onClose }: { /** The id of the published post. */ id: string; onClose: () => void }) {
-  const [at, setAt] = useState(id), q = useQ("published.get", { id: at }, { keep: true }), { may } = useSpace(), [job, setJob] = useState<"" | "type" | "match">(""); useEffect(() => setAt(id), [id]);
+  const [at, setAt] = useState(id), q = useQ("published.get", { id: at }, { keep: true }), { may } = useSpace(), [job, setJob] = useState<"" | "type" | "match">(""), out = useAct("published.remove", { says: "Taken out", done: onClose }); useEffect(() => setAt(id), [id]);
   const d = q.data, link = web(d?.post.link), hand = d?.account.how === "hand" && !d.post.goneAt && may.edit;
+  /** Only what somebody typed in can be a mistake. What the platform showed us, or what went out from here, really happened. */
+  const typed = (x: One) => may.edit && x.post.source === "hand" && !x.post.targetId, takeOut = async (x: One) => { if (await sure({ title: "Take this record out?", text: `It leaves the numbers and the calendar. ${x.account.platform === "other" ? "The post itself stays where it is." : `Nothing changes on ${onSite(x.account.platform)}.`}`, yes: "Take it out", danger: true })) void out.run({ id: x.post.id }); };
   return (
     <Dialog title="How it did" wide onClose={onClose} foot={d && !q.error && (link || d.video) ? <>{d.video && <Link href={`/video/${d.video.id}`} className={css.flink} onClick={onClose}>Open the video</Link>}{link && <ButtonLink href={link}>See it on {onSite(d.account.platform)}</ButtonLink>}</> : undefined}>
-      {q.error instanceof HubError && q.error.code === "gone" ? <Notice tone="warn">{q.error.message}</Notice> : <Answer of={q.error ? { ...q, data: undefined } : q} lines={7}>{(x) => <Body key={x.post.id} d={x} onSwitch={setAt} bar={(hand || (may.edit && !x.post.videoId && !x.post.alone)) && <div className="row">{hand && job !== "type" && <Button small go={x.post.views == null} onClick={() => setJob("type")}>{x.post.views == null ? "Type in its numbers" : "Type in new numbers"}</Button>}{may.edit && !x.post.videoId && !x.post.alone && <Button small onClick={() => setJob("match")}>Which video is this?</Button>}</div>}>{job === "type" && <TypeOne post={x.post} onDone={() => setJob("")} />}</Body>}</Answer>}
+      {q.error instanceof HubError && q.error.code === "gone" ? <Notice tone="warn">{q.error.message}</Notice> : <Answer of={q.error ? { ...q, data: undefined } : q} lines={7}>{(x) => <Body key={x.post.id} d={x} onSwitch={setAt} bar={(hand || typed(x) || (may.edit && !x.post.videoId && !x.post.alone)) && <div className="row">{hand && job !== "type" && <Button small go={x.post.views == null} onClick={() => setJob("type")}>{x.post.views == null ? "Type in its numbers" : "Type in new numbers"}</Button>}{may.edit && !x.post.videoId && !x.post.alone && <Button small onClick={() => setJob("match")}>Which video is this?</Button>}{typed(x) && <button type="button" className={css.link} disabled={out.busy} onClick={() => void takeOut(x)}>Written down by mistake?</button>}</div>}>{job === "type" && <TypeOne post={x.post} onDone={() => setJob("")} />}</Body>}</Answer>}
       {job === "match" && d && <MatchOne post={d.post} onClose={() => setJob("")} />}
     </Dialog>
   );

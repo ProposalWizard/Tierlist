@@ -115,8 +115,8 @@ def on_heads(touches, clip_bd, loc, hip, ball, t):
     """The same keys on every head the match can draw, at the match's own build. No two bodies have quite the same legs, so
     the ball is moved a little to meet that man's boot at each touch: → {head: [[across, along] for each touch]}, the
     furthest any boot is from the ball once that is done, the furthest it had to move, the deepest any boot is in the
-    ball at any moment (cm) and when, and for each touch the way from the boot to the ball (the match draws its ball
-    bigger than life, so it moves it that way until the skins meet; [0, 0] under a sole)."""
+    ball at any moment (cm) and when, and for each touch the way from the boot to the ball (a screen that draws its
+    ball another size than the clips were made with moves it that way until the skins meet; [0, 0] under a sole)."""
     nudge, far, most, deep, where, away = {}, 0.0, 0.0, 0.0, "", []
     rel = ball - stand(clip_bd, hip)
     tt = [q["t"] for q in touches]
@@ -230,7 +230,7 @@ def write(done, path):
         if p >= 0:
             nodes[at[bd.names[p]]].setdefault("children", []).append(at[n])
     W.j["nodes"] = nodes
-    W.j["scenes"] = [{"nodes": [0], "extras": {"hipsY": float(bd.T[bd.b["hips"]][1]), "clips": {c.m.NAME: info(c, b) for c, b in done}}}]
+    W.j["scenes"] = [{"nodes": [0], "extras": {"hipsY": float(bd.T[bd.b["hips"]][1]), "ballR": BR, "clips": {c.m.NAME: info(c, b) for c, b in done}}}]
     W.j["scene"] = 0
     anims = []
     for c, b in done:
@@ -255,7 +255,7 @@ def sheet(clip, b, path, n=10, size=(220, 290)):
     fr = [min(len(t) - 1, int(round(x * 60))) for x in want]
     cells, lab = [], []
     tt = [q["t"] for q in getattr(clip.m, "TOUCHES", [])]
-    for v in ("behind", "side"):
+    for v in ("behind" if tt else "front", "side"):     # a defender is seen from where you come
         for f in fr:
             cam = D.view(v, (hip[f, 0] * clip.bd.unit, hip[f, 2] * clip.bd.unit), *size)
             cells.append(D.picture(clip.bd, loc, hip, f, cam, *size, ball=ball[f], turn=sp[f], kit="red", grid=False))

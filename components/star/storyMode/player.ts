@@ -55,13 +55,15 @@ export interface StoryView {
   clock: number | null;
   /** The picture is black (a cut between places, or the script's own [black]). */
   black: boolean;
+  /** The place being got ready behind the black (its still is shown when that takes a while). */
+  coming: StoryScene | null;
   /** HALF EACH, once, before the first match. */
   title: boolean;
   /** A silence is playing: a tap goes on. */
   silence: boolean;
   match: { match: StoryMatch; flags: Record<string, FlagValue> } | null;
 }
-const EMPTY: StoryView = { scene: null, line: null, speaker: null, heard: null, answers: null, clock: null, black: true, title: false, silence: false, match: null };
+const EMPTY: StoryView = { scene: null, line: null, speaker: null, heard: null, answers: null, clock: null, black: true, coming: null, title: false, silence: false, match: null };
 
 /** Seconds and beats. */
 export const TIMES = {
@@ -249,6 +251,7 @@ export class StoryPlayer {
         const was = this.view.scene;
         this.set({ line: null, speaker: null, heard: null, answers: null, clock: null, silence: false, title: false, black: true });
         if (was) { await this.wait(TIMES.cut); if (gone()) return false; }
+        this.set({ coming: b.scene });
         const set: Dir[] = [], live: Dir[] = [];
         let moved = false;
         for (;;) {
@@ -264,7 +267,7 @@ export class StoryPlayer {
         });
         if (gone()) return false;
         this.waiting = "silence";
-        this.set({ scene: b.scene, black: false });
+        this.set({ scene: b.scene, black: false, coming: null });
         sound.scene(b.scene);
         for (const d of live) if (d.verb === "sound") sound.play(d.args[0]);
         stage.begin(live.filter((d) => d.verb !== "sound"));
@@ -345,7 +348,7 @@ export class StoryPlayer {
         const x = this.pull();
         this.held = x;
         if (x.kind !== "scene" && x.kind !== "chapter-end" && x.kind !== "ending") {
-          this.waiting = "place";
+          this.waiting = "place"; if (!read) this.set({ coming: this.view.scene });
           await this.until<true>((ok) => { const id = this.o.fast ? null : setTimeout(() => ok(true), TIMES.safety * 1000); stage.back().catch(() => {}).then(() => { if (id) clearTimeout(id); ok(true); }); });
           if (gone()) return false;
           // (what the script does first is there already when the black goes)
@@ -353,7 +356,7 @@ export class StoryPlayer {
           while (y.kind === "dir" && !WAITS.has(y.verb)) { if (y.verb === "sound") sound.play(y.args[0] ?? ""); else stage.dir({ verb: y.verb, args: y.args }); y = this.pull(); }
           this.held = y;
           if (read) { await this.until<true>((ok) => { void read.then(() => ok(true)); }); if (gone()) return false; }
-          this.waiting = "silence"; this.set({ black: false }); await this.wait(0.7, 0.3);
+          this.waiting = "silence"; this.set({ black: false, coming: null }); await this.wait(0.7, 0.3);
         } else if (read) { this.waiting = "place"; await this.until<true>((ok) => { void read.then(() => ok(true)); }); }
         return !gone();
       }

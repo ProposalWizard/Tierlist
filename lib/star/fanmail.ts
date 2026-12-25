@@ -31,32 +31,32 @@ const HANDLES = [
 ];
 
 const ADORING = [
-  "best thing to happen to this club in years",
-  "getting the name on the back of the shirt this week",
+  "best thing to happen to us in years. and we've had a new toilet block",
+  "got his name on the back of my shirt. they've spelled it wrong. wearing it anyway",
   "whatever they're paying him it isn't enough",
-  "would walk to an away game in the rain for him",
-  "my lad has him on his wall",
+  "he can have my parking space. it's all i've got",
+  "my lad's got him on his wall. so have i. i'm 46",
 ];
 
 const WARM = [
-  "quietly having a good season you know",
-  "does the ugly stuff nobody claps",
-  "grew into that one",
-  "solid. no complaints from me",
+  "he's having a good season you know. nobody tell him",
+  "does all the boring stuff. i clapped him for it once. just me",
+  "took me a while with him. that's on me. i don't like change",
+  "no complaints. i've been looking for one",
 ];
 
 const COOL = [
-  "not seen enough of him lately",
-  "needs to do more in the big games",
-  "jury's still out for me",
-  "wants it more than that, surely",
+  "not seen much of him lately. is he alright",
+  "needs to do more in the big games. and the small ones",
+  "jury's out. they've sent for sandwiches",
+  "i could run about more than that. and i've got a hip",
 ];
 
 const HOSTILE = [
-  "wages we're paying for that",
-  "hiding out there again",
-  "time to move him on",
-  "wouldn't get in the side I grew up watching",
+  "what are we paying him for. can somebody tell me what for",
+  "playing hide and seek out there. he's winning",
+  "i'll drive him to the station myself",
+  "wouldn't get in our sunday side. our keeper's 54",
 ];
 
 /**
@@ -75,23 +75,23 @@ export function fanFeed(career: CareerState, count = 5): FanPost[] {
   const topics: FanPost[] = [];
   const lastAward = (career.awards ?? [])[(career.awards ?? []).length - 1];
   if (lastAward) {
-    topics.push({ handle: HANDLES[0], text: `${lastAward.kind}. deserved every bit of it 👏`, mood: 1 });
+    topics.push({ handle: HANDLES[0], text: `${lastAward.kind}. i've told everyone at work. nobody asked 👏`, mood: 1 });
   }
   if (career.captain) {
-    topics.push({ handle: HANDLES[1], text: "proper captain. leads by doing it, not shouting about it", mood: 1 });
+    topics.push({ handle: HANDLES[1], text: "proper captain. he shouted at our whole row once. we deserved it", mood: 1 });
   }
   if (leadingScorer(career) && career.seasonStats.goals >= 5) {
-    topics.push({ handle: HANDLES[2], text: `top of the scoring charts and it's not close`, mood: 1 });
+    topics.push({ handle: HANDLES[2], text: `top scorer. in the whole league. him. ours`, mood: 1 });
   }
   const form = career.form.length ? career.form.reduce((s, r) => s + r, 0) / career.form.length : 6.5;
   if (career.form.length >= 3 && form < 6.2) {
-    topics.push({ handle: HANDLES[3], text: "something's not right with him at the minute", mood: -1 });
+    topics.push({ handle: HANDLES[3], text: "what's up with him. somebody ring his mum", mood: -1 });
   }
   if ((career.transfers ?? []).length > 0 && career.clubAppearances !== undefined && career.clubAppearances < 6) {
-    topics.push({ handle: HANDLES[4], text: "still making my mind up on the new signing", mood: 0 });
+    topics.push({ handle: HANDLES[4], text: "still can't tell if he's any good. give me a week", mood: 0 });
   }
   if (career.managerNews) {
-    topics.push({ handle: HANDLES[5], text: "new gaffer. here we go again", mood: 0 });
+    topics.push({ handle: HANDLES[5], text: "new gaffer. i'd only just learned to spell the last one", mood: 0 });
   }
 
   // Whatever the feed is actually about goes first, then the general mood.

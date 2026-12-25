@@ -2,7 +2,7 @@
  "id": "arc-the-chairmans-son",
  "title": "The chairman's son",
  "owner": "chairman",
- "summary": "The chairman's son is nineteen and in the reserves, and he isn't good enough. The chairman asks you, privately, whether he is. You promise him the truth. A season on, the lad has made his own choice.",
+ "summary": "The chairman would like to know what you make of the number eight in the reserves. No particular reason. He'd like it straight.",
  "size": "medium",
  "about": {
   "who": [
@@ -47,19 +47,24 @@
   {
    "id": "the-truth",
    "title": "The truth",
-   "text": "You told the chairman his son wasn't good enough. The lad is a physio now and thanks you every time he sees you."
+   "text": "He passed. He says ta every time he sees you. He'll do your ankle for nothing, and he always does it too tight."
   },
   {
    "id": "the-favour",
-   "title": "The favour",
-   "text": "You told the chairman his son was nearly there. He wasn't, and he found out the hard way."
+   "title": "Nearly there",
+   "text": "Number eight plays in the eighth tier. His dad drives him there, and stands on his own."
+  },
+  {
+   "id": "nobody-said",
+   "title": "Nobody said",
+   "text": "{chairman.short} asked the coach, and the coach asked you. In the end it was a corridor, and it took four minutes."
   }
  ],
  "promises": {
   "p-the-truth": {
    "id": "p-the-truth",
    "to": "chairman",
-   "text": "Tell the chairman straight about his son after the reserve game",
+   "text": "Watch number eight on Tuesday and tell the chairman straight",
    "due": {
     "weeks": [
      1,
@@ -73,9 +78,9 @@
      "soft"
     ]
    },
-   "dueText": "After you have watched the lad on Tuesday",
+   "dueText": "Tuesday, the reserves",
    "kept": {
-    "text": "You said you'd tell him what you saw, and you did.",
+    "text": "You said you'd tell him about the lad. You told him something.",
     "npc": [
      {
       "slot": "chairman",
@@ -84,7 +89,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd tell him about his son.",
+    "text": "He'd waited an hour in that car park.",
     "npc": [
      {
       "slot": "chairman",
@@ -104,12 +109,12 @@
  "beats": [
   {
    "id": "cso-1",
-   "title": "A private word",
+   "title": "Number eight",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-cso-1",
-    "title": "A private word",
+    "title": "Number eight",
     "category": "club",
     "place": "compound:boardroom",
     "size": "medium",
@@ -126,7 +131,7 @@
      ]
     },
     "setup": [
-     "{chairman.short} asks you into the boardroom and shuts the door. His son is nineteen, a centre midfielder in the reserves. Everyone at the club knows he isn't good enough. The chairman doesn't, or won't."
+     "The boardroom. {chairman.short}'s shut the door. The reserves' team sheet's on the table, face down."
     ],
     "talk": {
      "start": "c1",
@@ -134,26 +139,25 @@
       "c1": {
        "who": "chairman",
        "say": [
-        "\"The coaches tell me what I want to hear. I pay them. You I don't pay, not directly. Watch him on Tuesday and tell me the truth. Is he going to make it?\""
+        "\"Between us,\" he says. \"There's a lad in the reserves. Number eight. What do you make of him?\""
        ],
        "replies": [
         {
-         "id": "promise",
-         "label": "\"I'll watch him and tell you straight.\"",
-         "tone": "honest",
-         "end": "promised",
-         "promise": "p-the-truth"
-        },
-        {
-         "id": "coach",
-         "label": "\"Ask {coach.short}. He sees him every day.\"",
-         "tone": "calm",
+         "id": "son",
+         "label": "\"Your lad?\"",
+         "tone": "confident",
          "goto": "c2"
         },
         {
-         "id": "no",
-         "label": "\"That's not my place.\"",
+         "id": "coach",
+         "label": "\"What does {coach.short} say?\"",
          "tone": "calm",
+         "goto": "c3"
+        },
+        {
+         "id": "no",
+         "label": "\"I don't watch the reserves.\"",
+         "tone": "cold",
          "end": "no"
         },
         {
@@ -167,20 +171,47 @@
       "c2": {
        "who": "chairman",
        "say": [
-        "\"{coach.short} has a mortgage. Will you?\""
+        "\"Is he? Yes. Well, he is, as it happens.\" He turns the sheet over. He turns it back. \"They're here on Tuesday. I'd just like somebody to tell me.\""
        ],
        "replies": [
         {
          "id": "promise",
-         "label": "\"Okay. Tuesday. I'll tell you straight.\"",
+         "label": "\"I'll have a look. I'll tell you straight.\"",
+         "tone": "honest",
+         "end": "promised",
+         "promise": "p-the-truth"
+        },
+        {
+         "id": "coach",
+         "label": "\"What does {coach.short} say?\"",
+         "tone": "calm",
+         "goto": "c3"
+        },
+        {
+         "id": "no",
+         "label": "\"Not me, {chairman.short}.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "c3": {
+       "who": "chairman",
+       "say": [
+        "\"{coach.short} says he's coming on. He said that last year.\" He straightens the sheet. \"He's got a mortgage, {coach.short}.\""
+       ],
+       "replies": [
+        {
+         "id": "promise",
+         "label": "\"Tuesday, then. I'll watch him.\"",
          "tone": "honest",
          "end": "promised",
          "promise": "p-the-truth"
         },
         {
          "id": "no",
-         "label": "\"I'm sorry. I can't.\"",
-         "tone": "calm",
+         "label": "\"So have I.\"",
+         "tone": "confident",
          "end": "no"
         }
        ]
@@ -189,7 +220,7 @@
      "ends": {
       "promised": [
        {
-        "text": "He shakes your hand and holds on. \"Straight. Whatever it is.\"",
+        "text": "He shakes your hand and keeps hold of it. \"Straight,\" he says. \"Whatever it is.\" Then he calls you by the goalkeeper's name.",
         "npc": [
          {
           "slot": "chairman",
@@ -205,7 +236,7 @@
       ],
       "no": [
        {
-        "text": "\"Fair.\" He opens the door for you. He watches the reserves on his own on Tuesday, from his car.",
+        "text": "\"Quite right. Forget I asked.\" On Tuesday his car's in the far corner of the car park with its lights off. You can see it from the road.",
         "npc": [
          {
           "slot": "chairman",
@@ -234,7 +265,7 @@
      }
     ]
    },
-   "hint": "The chairman wants a private word"
+   "hint": "The chairman's shut the door"
   },
   {
    "id": "cso-2",
@@ -268,7 +299,7 @@
      ]
     },
     "setup": [
-     "Tuesday night, the reserves, sixty people in the stand. His son works hard, loses the ball eleven times and gets subbed at sixty. In the car park the chairman's car is still running with the window down."
+     "Tuesday night, the reserves, sixty people. Number eight gives the ball away eleven times. When you come out, {chairman.short}'s car's by the gate with the window down."
     ],
     "talk": {
      "start": "t1",
@@ -281,17 +312,23 @@
        "replies": [
         {
          "id": "truth",
-         "label": "\"He won't make it here. I'm sorry.\"",
+         "label": "\"He won't make it.\"",
          "tone": "honest",
          "end": "truth",
          "told": "wont-make-it"
         },
         {
          "id": "soft",
-         "label": "\"He's nearly there. Another year.\"",
+         "label": "\"He's nearly there.\"",
          "tone": "lie",
          "end": "soft",
          "told": "nearly-there"
+        },
+        {
+         "id": "run",
+         "label": "\"He never stops running.\"",
+         "tone": "kind",
+         "goto": "t2"
         },
         {
          "id": "drive",
@@ -301,17 +338,39 @@
          "told": "walked-past"
         }
        ]
+      },
+      "t2": {
+       "who": "chairman",
+       "say": [
+        "\"People say that about dogs.\" The window goes down another inch."
+       ],
+       "replies": [
+        {
+         "id": "truth",
+         "label": "\"He won't make it.\"",
+         "tone": "honest",
+         "end": "truth",
+         "told": "wont-make-it"
+        },
+        {
+         "id": "soft",
+         "label": "\"Another year. He's nearly there.\"",
+         "tone": "lie",
+         "end": "soft",
+         "told": "nearly-there"
+        }
+       ]
       }
      },
      "ends": {
       "truth": [
        {
-        "text": "He looks at the steering wheel for a long time. Then he says thank you, and winds the window up, and sits there with the engine running.",
+        "text": "He looks at the steering wheel. \"Right,\" he says. \"Thank you.\" The window goes up. When you pull out he's still there, with the engine running.",
         "npc": [
          {
           "slot": "chairman",
-          "respect": 8,
           "bond": 2,
+          "respect": 8,
           "grudge": 4
          }
         ],
@@ -327,12 +386,12 @@
           "truth": 1
          }
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-car-park"
        }
       ],
       "soft": [
        {
-        "text": "\"Another year.\" He smiles for the first time in weeks. He drives off with the radio on.",
+        "text": "\"Nearly,\" he says. He puts the radio on. You can hear it all the way down to the lights.",
         "npc": [
          {
           "slot": "chairman",
@@ -341,7 +400,8 @@
         ],
         "arc": {
          "set": {
-          "truth": 0
+          "truth": 0,
+          "path": "soft"
          }
         },
         "cutscene": "cs-car-park"
@@ -349,7 +409,7 @@
       ],
       "drive": [
        {
-        "text": "You walk past. The car's still running when you pull out.",
+        "text": "You walk past. You hear the window go up.",
         "npc": [
          {
           "slot": "chairman",
@@ -358,13 +418,21 @@
         ],
         "arc": {
          "set": {
-          "truth": 0
+          "truth": 0,
+          "path": "drive"
          }
         },
+        "cutscene": "cs-drive-past",
         "promiseBroken": [
          "p-the-truth"
         ],
-        "cutscene": "cs-park-walk"
+        "remember": [
+         {
+          "slot": "chairman",
+          "tag": "never-told-me-about-my-son",
+          "strength": 2
+         }
+        ]
        }
       ]
      }
@@ -382,11 +450,11 @@
      }
     ]
    },
-   "hint": "The reserve game, and the chairman waiting"
+   "hint": "The reserves, and a car with its window down"
   },
   {
    "id": "cso-3",
-   "title": "A season on",
+   "title": "A lad on the wall",
    "stage": "3d",
    "after": {
     "beat": "cso-1",
@@ -398,11 +466,11 @@
    "n": 3,
    "event": {
     "id": "arc-cso-3",
-    "title": "A season on",
+    "title": "A lad on the wall",
     "category": "club",
-    "place": "compound:physio-room",
+    "place": "compound:car-park",
     "size": "medium",
-    "rarity": "callback",
+    "rarity": "follow-up",
     "template": "talk-scene",
     "screen": "card",
     "speaker": "chairman",
@@ -412,32 +480,33 @@
      ]
     },
     "setup": [
-     "A season on.",
-     "{if arc.truth==1}The chairman's son is in the physio room in a club polo shirt. He's doing a sports science degree and a placement here two days a week.{/if}",
-     "{if arc.truth==0}The chairman's son was released in the summer by the coaches, in a meeting nobody warned him about. He's at a club in the eighth tier.{/if}"
+     "There's a lad sat on the wall by your car. It's number eight.",
+     "{if arc.truth==1}He packed it in last summer. He's training to be a physio. He's got an exam on Friday and a roll of tape, and he needs an ankle.{/if}",
+     "{if !arc.truth==1}He's got his boots in a carrier bag. {coach.short} told him this morning. It took four minutes.{/if}"
     ],
     "choices": [
      {
       "id": "talk",
-      "label": "Say hello to the lad.",
-      "tone": "kind",
+      "label": "\"All right?\"",
       "outcomes": [
        {
         "if": "arc.truth==1",
-        "text": "He knows. His dad told him who said it. \"Best thing anyone did for me,\" he says, and puts an ice pack on your knee.",
+        "text": "\"My dad said it was you.\" He's got your foot on his knee. \"Nobody else would tell me.\" He goes round once more. You can't feel your toes.",
         "npc": [
          {
           "slot": "chairman",
-          "respect": 4,
-          "bond": 6
+          "bond": 6,
+          "respect": 4
          }
         ],
         "arc": {
          "end": "the-truth"
-        }
+        },
+        "cutscene": "cs-car-park"
        },
        {
-        "text": "You ring him. He's polite. He says his dad told him he was nearly there.",
+        "if": "told(nearly-there)",
+        "text": "\"My dad said you said I was nearly there.\" He looks in the bag. \"How near?\"",
         "npc": [
          {
           "slot": "chairman",
@@ -446,18 +515,46 @@
         ],
         "arc": {
          "end": "the-favour"
-        }
+        },
+        "cutscene": "cs-car-park"
+       },
+       {
+        "if": "told(walked-past)",
+        "text": "\"My dad asked you about me. He said you didn't say anything.\" He looks in the bag. \"He thought that was good.\"",
+        "npc": [
+         {
+          "slot": "chairman",
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "end": "nobody-said"
+        },
+        "cutscene": "cs-car-park"
+       },
+       {
+        "text": "\"My dad asked you about me,\" he says. \"He said you couldn't say.\"",
+        "npc": [
+         {
+          "slot": "chairman",
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "end": "nobody-said"
+        },
+        "cutscene": "cs-car-park"
        }
-      ]
+      ],
+      "tone": "kind"
      },
      {
       "id": "nod",
-      "label": "Nod at the chairman in the corridor.",
-      "tone": "calm",
+      "label": "Say nothing.",
       "outcomes": [
        {
         "if": "arc.truth==1",
-        "text": "He nods back. He hasn't asked you anything since, and he doesn't need to.",
+        "text": "He does it. He has a look at it, and takes it all off again. \"You could've said it to me,\" he says.",
         "npc": [
          {
           "slot": "chairman",
@@ -466,10 +563,25 @@
         ],
         "arc": {
          "end": "the-truth"
-        }
+        },
+        "cutscene": "cs-car-park"
        },
        {
-        "text": "He looks away first.",
+        "if": "told(nearly-there)",
+        "text": "He gets as far as the gate. He comes back. \"You said nearly,\" he says.",
+        "npc": [
+         {
+          "slot": "chairman",
+          "grudge": 4
+         }
+        ],
+        "arc": {
+         "end": "the-favour"
+        },
+        "cutscene": "cs-car-park"
+       },
+       {
+        "text": "He gets down off the wall and holds your car door for you. Then he goes for his bus.",
         "npc": [
          {
           "slot": "chairman",
@@ -477,8 +589,73 @@
          }
         ],
         "arc": {
+         "end": "nobody-said"
+        },
+        "cutscene": "cs-car-park"
+       }
+      ],
+      "silent": true
+     },
+     {
+      "id": "tight",
+      "label": "\"That's a bit tight.\"",
+      "tone": "honest",
+      "requires": [
+       "arc.truth==1"
+      ],
+      "outcomes": [
+       {
+        "text": "\"Is it?\" He gives it one more turn. \"My dad says ta.\"",
+        "npc": [
+         {
+          "slot": "chairman",
+          "respect": 4
+         }
+        ],
+        "effects": {
+         "energy": -2
+        },
+        "arc": {
+         "end": "the-truth"
+        },
+        "cutscene": "cs-car-park"
+       }
+      ]
+     },
+     {
+      "id": "next",
+      "label": "\"What'll you do now?\"",
+      "tone": "calm",
+      "requires": [
+       "!arc.truth==1"
+      ],
+      "outcomes": [
+       {
+        "if": "told(nearly-there)",
+        "text": "\"My dad says another year,\" he says. \"He says you said.\"",
+        "npc": [
+         {
+          "slot": "chairman",
+          "grudge": 4
+         }
+        ],
+        "arc": {
          "end": "the-favour"
-        }
+        },
+        "cutscene": "cs-car-park"
+       },
+       {
+        "text": "\"Get the bus,\" he says.",
+        "npc": [
+         {
+          "slot": "chairman",
+          "grudge": 1
+         }
+        ],
+        "arc": {
+         "end": "nobody-said"
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      }
@@ -495,7 +672,7 @@
      }
     ]
    },
-   "hint": "A season on, the chairman's son"
+   "hint": "Somebody's sat on the wall by your car"
   }
  ]
 }

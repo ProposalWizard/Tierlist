@@ -10,12 +10,12 @@ class Line {
 }
 const ears = new Map<string, () => void>(), doc = { visibilityState: "visible", addEventListener: (k: string, f: () => void) => void ears.set(k, f), removeEventListener: (k: string) => void ears.delete(k) };
 const START = Date.UTC(2026, 11, 28, 12);
-type Hub = typeof import("../web/src/lib/hub"); let hub: Hub, refresh: ReturnType<typeof vi.spyOn>, stop = () => {}, day = "2026-12-28"; const asks: { areas: string[]; before: number }[] = [];
+type Hub = typeof import("../web/src/lib/hub"); let hub: Hub, refresh: ReturnType<typeof vi.spyOn>, stop = () => {}, day = "2026-12-28"; const asks: { areas: string[]; before: number; look: boolean }[] = [];
 const line = () => Line.all.at(-1)!, look = (on: boolean) => { doc.visibilityState = on ? "visible" : "hidden"; ears.get("visibilitychange")?.(); }, pass = (ms: number) => vi.advanceTimersByTime(ms);
 beforeEach(async () => {
   vi.useFakeTimers({ now: START }); doc.visibilityState = "visible"; day = "2026-12-28"; Line.all = []; asks.length = 0;
   vi.stubGlobal("document", doc); vi.stubGlobal("window", { setTimeout: (f: () => void, ms: number) => setTimeout(f, ms), setInterval: (f: () => void, ms: number) => setInterval(f, ms), addEventListener() {}, removeEventListener() {} }); vi.stubGlobal("location", { protocol: "https:", host: "hub.test" }); vi.stubGlobal("WebSocket", Line);
-  vi.resetModules(); vi.doMock("../web/src/lib/hub", () => ({ own: { at: 0 }, hear() {}, refreshBook() {}, setLive() {}, refresh: (_: string, areas: string[], before: number) => void asks.push({ areas: [...areas].sort(), before }) }));
+  vi.resetModules(); vi.doMock("../web/src/lib/hub", () => ({ own: { at: 0 }, hear() {}, refreshBook() {}, setLive() {}, refresh: (_: string, areas: string[], before: number, look: boolean) => void asks.push({ areas: [...areas].sort(), before, look }) }));
   const { startLive } = await import("../web/src/lib/live"); hub = await import("../web/src/lib/hub"); stop = startLive("sp1", () => {}, () => day); line().onopen!(); pass(100); asks.length = 0;
 });
 afterEach(() => { stop(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.doUnmock("../web/src/lib/hub"); });
@@ -25,7 +25,7 @@ describe("a page asks no more often than it has to", () => {
   test("nobody looks at it: it gathers what changed, and asks once when somebody looks again", () => {
     look(false); for (let i = 0; i < 40; i++) { line().says(i % 2 ? "videos" : "notes"); pass(60_000); } expect(said()).toEqual([]);
     look(true); expect(said()).toEqual([["notes", "videos"]]); pass(60_000); expect(said()).toEqual([]);
-    look(false); pass(600_000); look(true); pass(60_000); expect(said()).toEqual([]);
+    look(false); pass(600_000); look(true); pass(60_000); expect(said()).toEqual([[]]);
   });
   test("a page that is looked at stays live: the first news at once, a row of news together", () => {
     line().says("posts", "videos"); pass(100); expect(said()).toEqual([["posts", "videos"]]);
@@ -35,6 +35,10 @@ describe("a page asks no more often than it has to", () => {
   test("what this person did themselves they see at once, and things on a whiteboard never wait", () => {
     for (let i = 0; i < 4; i++) { hub.own.at = Date.now(); line().says("notes"); pass(100); expect(said()).toEqual([["notes"]]); }
     pass(6000); line().says("videos"); pass(100); said(); for (let i = 0; i < 4; i++) { line().says("things"); pass(100); expect(said()).toEqual([["things"]]); }
+  });
+  test("it says when somebody is really looking: they came back, or changed something themselves", () => {
+    const looks = () => asks.splice(0).map((a) => a.look); line().says("videos"); pass(100); expect(looks()).toEqual([false]); look(false); look(true); expect(looks()).toEqual([true]);
+    pass(10_000); hub.own.at = Date.now(); line().says("videos"); pass(100); expect(looks()).toEqual([true]); pass(10_000); line().says("videos"); pass(100); expect(looks()).toEqual([false]);
   });
   test("new numbers: once, then every hour, and right away when somebody comes back", () => {
     let n = 0; for (let i = 0; i < 24 * 9; i++) { line().says("numbers"); pass(400_000); n += said().length; } expect(n).toBeGreaterThan(20); expect(n).toBeLessThanOrEqual(25);
@@ -57,5 +61,16 @@ describe("the answers a page already has", () => {
     put("sp1", "today"); put("sp2", "today"); put("book", "people.list"); expect(o.refetchOnWindowFocus(get("sp1", "today"))).toBe(true); setLive("sp1");
     expect([get("sp1", "today"), get("sp2", "today"), get("book", "people.list")].map((q) => [o.refetchOnWindowFocus(q), o.staleTime(q)])).toEqual([[false, 300_000], [true, 20_000], [true, 20_000]]);
     put("sp1", "videos.list", 60_000); put("sp1", "swipes.list"); again("sp1", ["posts"], Date.now() - 8000); expect(["today", "videos.list", "swipes.list"].map((n) => get("sp1", n).state.isInvalidated)).toEqual([true, true, false]); expect(get("sp2", "today").state.isInvalidated).toBe(false);
+  });
+  test("a page asks at once for what it is about, and for what it shows in passing when somebody looks, or after an hour", async () => {
+    vi.doUnmock("../web/src/lib/hub"); vi.resetModules(); const { cache, refresh: again } = await import("../web/src/lib/hub"), { QueryObserver } = await import("@tanstack/react-query"), asked: string[] = [];
+    const open = (name: string) => new QueryObserver(cache, { queryKey: ["sp1", name, {}], queryFn: () => { asked.push(name); return Promise.resolve(1); } }).subscribe(() => {}), now = async () => { await vi.advanceTimersByTimeAsync(10); return asked.splice(0).sort(); };
+    const ends = ["notebook.list", "results.data", "video.get"].map(open); await now(); again("sp1", ["videos", "docs"]); expect(await now()).toEqual(["video.get"]); again("sp1", ["pages"]); expect(await now()).toEqual(["notebook.list"]); again("sp1", ["posts"]); expect(await now()).toEqual(["video.get"]);
+    again("sp1", [], 0, true); expect(await now()).toEqual(["results.data"]); again("sp1", [], 0, true); expect(await now()).toEqual([]);
+    // A page that is opened anew asks as well.
+    again("sp1", ["videos"]); expect(await now()).toEqual(["video.get"]); ends[1]!(); ends[1] = open("results.data"); expect(await now()).toEqual(["results.data"]);
+    // The first words of a page have changed, but nobody comes to look: an hour later any other news takes it along.
+    again("sp1", ["docs"]); await now(); await vi.advanceTimersByTimeAsync(50 * 60_000); again("sp1", ["posts"]); expect(await now()).toEqual(["video.get"]); await vi.advanceTimersByTimeAsync(11 * 60_000); again("sp1", ["posts"]); expect(await now()).toEqual(["notebook.list", "video.get"]);
+    for (const f of ends) f();
   });
 });

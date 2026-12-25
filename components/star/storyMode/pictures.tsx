@@ -7,11 +7,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { StoryMood, StoryPlace } from "@/lib/star/storyMode/types";
 
-/** The stills there are (a name that is not here shows the plain light only). */
-const HAVE = new Set<string>(["rec-rain", "rec-golden", "street-night", "cage-night", "training-ground-overcast", "training-ground-day", "pitch-floodlit", "pitch-golden", "pitch-day"].map((x) => `place-${x}`));
+/** The stills there are: place- is the score card's, wide- is what the place's scenes open on, for the wait before one (a name that is not here shows the plain light only). */
+const HAVE = new Set<string>(["rec-rain", "rec-golden", "street-night", "cage-night", "training-ground-overcast", "training-ground-day", "pitch-floodlit", "pitch-golden", "pitch-day"].map((x) => `place-${x}`).concat(["rec-rain", "rec-golden", "street-night", "cage-night"].map((x) => `wide-${x}`)));
 /** A place has two: upright, and for a wide screen (-w). */
 const wide = () => typeof window !== "undefined" && window.innerWidth >= window.innerHeight;
-export const pic = (name: string): string | null => (HAVE.has(name) ? `/star/story/${name}${name.startsWith("place-") && wide() ? "-w" : ""}.webp` : null);
+export const pic = (name: string): string | null => (HAVE.has(name) ? `/star/story/${name}${/^(place|wide)-/.test(name) && wide() ? "-w" : ""}.webp` : null);
 /** Fetched and ready to draw, before it is needed. */
 export function fetchPicture(name: string) { const src = pic(name); if (!src || typeof Image === "undefined") return; const im = new Image(); im.src = src; void im.decode?.().catch(() => {}); kept.set(name, im); }
 const kept = new Map<string, HTMLImageElement>();
@@ -48,7 +48,7 @@ export function Picture({ name, mood = "overcast", position, now }: { name: stri
   return (
     <div className="sty-fill" style={{ background: lightOf(mood) }} aria-hidden>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {src && <img ref={ref} src={src} alt="" decoding="async" draggable={false} className="sty-pic" data-ready={ready || now ? "" : undefined} data-now={now ? "" : undefined} style={position ? { objectPosition: position } : undefined} />}
+      {src && <img ref={ref} src={src} alt="" decoding="async" draggable={false} className="sty-pic" onError={(e) => { e.currentTarget.hidden = true; }} data-ready={ready || now ? "" : undefined} data-now={now ? "" : undefined} style={position ? { objectPosition: position } : undefined} />}
     </div>
   );
 }

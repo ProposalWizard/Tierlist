@@ -40,9 +40,9 @@ function moodFor(place: StoryPlace, m: StoryMood): MoodId {
   const ground = place === "pitch" || place === "training-ground";
   switch (m) {
     case "rain": return "rain-day";
-    case "overcast": return "overcast";
+    case "overcast": return place === "training-ground" ? "clear-cold" : place === "carwash" ? "wet-sun" : "overcast";
     case "dawn": return "dawn";
-    case "golden": return "golden-hour";
+    case "golden": return "low-sun";
     case "night": return ground ? "floodlit-night" : "street-night";
     case "floodlit": return "floodlit-night";
     case "indoor-warm": return "interior-warm";

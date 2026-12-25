@@ -1,8 +1,8 @@
 {
  "id": "arc-the-ball-in-the-loft",
- "title": "The ball in the loft",
+ "title": "Eleven thousand and six",
  "owner": "legend",
- "summary": "The club legend kept goal through the lean years and still counts the crowd from his seat every match. In his loft is the ball from the worst derby defeat of his life. He kept it to remember. He'd like to see it go in the bin, but only after you win a derby.",
+ "summary": "The old keeper counts the crowd. He does it every game, from the lounge window, with a biro. Nobody's asked him to. He's got a ball in his loft that he'd like in the bin, only not till you've won a derby.",
  "size": "medium",
  "about": {
   "who": [
@@ -41,25 +41,25 @@
  "ends": [
   {
    "id": "in-the-bin",
-   "title": "In the bin",
-   "text": "The ball from the old keeper's worst derby went in the wheelie bin on a Tuesday night. He wheeled it to the kerb himself."
+   "title": "Recycling week",
+   "text": "It was recycling week. The bin men left it on his wall with a sticker on it, and he had to do it all again the Tuesday after. He says the second time was easier."
   },
   {
    "id": "on-the-mantel",
-   "title": "On the mantel",
-   "text": "The ball from the old keeper's worst derby came down from the loft and went on his mantelpiece. He says it's not so bad to look at now."
+   "title": "Next door's ball",
+   "text": "Next door's kids have got it now. It comes over the fence all night, and he goes out in his slippers and chucks it back. He says he's not counting. It was seven, last night."
   },
   {
    "id": "still-in-the-loft",
-   "title": "Still in the loft",
-   "text": "The ball from the worst derby is still in the old keeper's loft. Next year, he says."
+   "title": "Behind the fish tank",
+   "text": "It's up there, behind the fish tank. He's still at the window with his biro. He got to nine thousand, last time, and somebody asked him where the toilets were."
   }
  ],
  "promises": {
   "p-loft": {
    "id": "p-loft",
    "to": "legend",
-   "text": "Help him get the ball down from his loft on Sunday",
+   "text": "Get the ball down from his loft on Sunday",
    "due": {
     "weeks": [
      0,
@@ -72,9 +72,9 @@
      "up"
     ]
    },
-   "dueText": "Sunday morning, his house",
+   "dueText": "Sunday, his house",
    "kept": {
-    "text": "You said you'd help him get the ball down from the loft, and you did.",
+    "text": "You said Sunday, and you went up his ladder for him.",
     "npc": [
      {
       "slot": "legend",
@@ -91,7 +91,7 @@
     ]
    },
    "broken": {
-    "text": "You told {legend.short} you'd help him with the loft on Sunday.",
+    "text": "You said Sunday. He went up there on his own.",
     "npc": [
      {
       "slot": "legend",
@@ -111,14 +111,14 @@
  "beats": [
   {
    "id": "lf-1-count",
-   "title": "The count",
+   "title": "Eleven thousand",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-lf-1-count",
-    "title": "The count",
+    "title": "Eleven thousand",
     "category": "legend",
-    "place": "stadium:directors-box",
+    "place": "stadium:lounge",
     "size": "medium",
     "rarity": "common",
     "template": "talk-scene",
@@ -130,7 +130,7 @@
      ]
     },
     "setup": [
-     "After the game, the lounge. {legend.name}, keeper through the lean years, has a notebook open. \"Forty-one thousand three hundred and twelve. Give or take a steward.\" He's counted the crowd every match since he stopped."
+     "The ground's emptying. {legend.name}'s up at the lounge window with a biro, pointing at people one at a time. He used to be in goal here."
     ],
     "talk": {
      "start": "n1",
@@ -138,47 +138,47 @@
       "n1": {
        "who": "legend",
        "say": [
-        "\"Biggest I let in was six. A derby. Their place. I kept the ball. Took it off the ref.\"{if book('derby-winner')} \"You've won one somewhere. So you know.\"{/if}",
-        "\"It's in my loft. Thirty-odd years. I'd like it in the bin. But only after we beat them, with you on the pitch.\""
+        "\"Eleven thousand, four hundred and six,\" he says. \"Seven. What? Oh, for God's sake.\" He's lost his place. He does this every game. Nobody's asked him to.",
+        "\"Look, I've got a ball in my loft,\" he says. \"I want it in the bin. Only not till you've beaten that lot.\"{if book('derby-winner')} \"You've won one of them yourself, haven't you? So you know how it goes.\"{/if}"
        ],
        "replies": [
         {
+         "id": "why",
+         "label": "\"What ball?\"",
+         "tone": "calm",
+         "goto": "n2"
+        },
+        {
          "id": "help",
-         "label": "\"Let's get it down Sunday, ready.\"",
+         "label": "\"I'll come and get it down.\"",
          "tone": "kind",
          "end": "help",
          "promise": "p-loft"
         },
         {
          "id": "deal",
-         "label": "\"Deal. Win the derby, bin the ball.\"",
+         "label": "\"We'll beat them, then.\"",
          "tone": "confident",
          "end": "deal"
-        },
-        {
-         "id": "why",
-         "label": "\"Why keep it at all?\"",
-         "tone": "calm",
-         "goto": "n2"
         }
        ]
       },
       "n2": {
        "who": "legend",
        "say": [
-        "\"So I'd never get comfy.\" He closes the notebook. \"Thirty years is comfy enough.\""
+        "\"I let six in. Derby. Their place.\" He's looking out of the window. \"You count them, going in. One. Two. You can't help it,\" he says. \"I've not been able to stop.\""
        ],
        "replies": [
         {
          "id": "help",
-         "label": "\"I'll help you get it down on Sunday.\"",
+         "label": "\"I'll come and get it down.\"",
          "tone": "kind",
          "end": "help",
          "promise": "p-loft"
         },
         {
          "id": "deal",
-         "label": "\"We'll beat them. Then it goes.\"",
+         "label": "\"We'll beat them, then.\"",
          "tone": "confident",
          "end": "deal"
         }
@@ -188,7 +188,7 @@
      "ends": {
       "help": [
        {
-        "text": "\"Bring a torch. The light's gone up there.\" He writes your name in the notebook, under the crowd.",
+        "text": "\"Sunday, then. Bring a torch,\" he says. \"The bulb's gone.\" He turns back round to the window. \"One,\" he says. \"Two.\"",
         "npc": [
          {
           "slot": "legend",
@@ -199,15 +199,14 @@
       ],
       "deal": [
        {
-        "text": "He shakes on it. Keeper's hands, still. \"I'll keep the bin empty.\"",
+        "text": "\"Right you are,\" he says. He writes it on his hand, next to the eleven thousand.",
         "npc": [
          {
           "slot": "legend",
           "bond": 4,
           "respect": 3
          }
-        ],
-        "cutscene": "cs-legend-handshake"
+        ]
        }
       ]
      }
@@ -221,11 +220,11 @@
      }
     ]
    },
-   "hint": "The old keeper is counting the crowd"
+   "hint": "The old keeper's busy at the window"
   },
   {
    "id": "lf-2-loft",
-   "title": "The loft",
+   "title": "The bulb's gone",
    "stage": "3d",
    "after": {
     "beat": "lf-1-count",
@@ -236,7 +235,7 @@
    },
    "event": {
     "id": "arc-lf-2-loft",
-    "title": "The loft",
+    "title": "The bulb's gone",
     "category": "legend",
     "place": "home:loft",
     "size": "small",
@@ -250,16 +249,16 @@
      ]
     },
     "setup": [
-     "Sunday. A semi in the suburbs, the loft hatch open, a ladder that wobbles. Up there, behind the Christmas decorations: an old leather ball, deflated, with the score written on it in biro."
+     "It's Sunday. {legend.short}'s rung to say he's got the ladder out. He can't go up it himself, he says. It's his knee."
     ],
     "choices": [
      {
       "id": "up",
-      "label": "Go up the ladder and pass it down.",
+      "label": "Take a torch round.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "You pass it down. He holds it like it might go off. It goes in a carrier bag by the back door. \"Ready,\" he says.",
+        "text": "It's behind a fish tank and a fold-up bed. It's gone flat, and there's a 6 on it in biro. He holds a bin bag open, and he looks at the wall till you've dropped it in. \"Is it in?\" he says.",
         "npc": [
          {
           "slot": "legend",
@@ -271,24 +270,38 @@
           "down": 1
          }
         },
-        "cutscene": "cs-hand-over"
+        "effects": {
+         "energy": -4
+        }
        }
       ]
      },
      {
       "id": "skip",
-      "label": "Ring him: you've pulled something.",
+      "label": "\"I can't. I've done my back.\"",
       "tone": "lie",
       "outcomes": [
        {
-        "text": "He goes up the ladder on his own, at seventy, and comes down without it. \"Too dark,\" he texts.",
+        "text": "He goes up on his own. He rings you from up there. \"It's dark,\" he says. \"Which way's the hatch?\" You tell him left. You've never been in his loft.",
         "effects": {
          "team": -1
         },
         "promiseBroken": [
          "p-loft"
         ],
-        "cutscene": "cs-drive-call"
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "left-me-up-the-ladder",
+          "strength": 3
+         }
+        ]
        }
       ]
      }
@@ -301,11 +314,14 @@
      }
     ]
    },
-   "hint": "Sunday morning, his loft"
+   "hint": "Sunday, at his house",
+   "requires": [
+    "promise(p-loft)"
+   ]
   },
   {
    "id": "lf-3-derby",
-   "title": "The derby",
+   "title": "How many were in?",
    "stage": "3d",
    "n": 2,
    "after": {
@@ -317,9 +333,9 @@
    },
    "event": {
     "id": "arc-lf-3-derby",
-    "title": "The derby",
+    "title": "How many were in?",
     "category": "legend",
-    "place": "stadium:pitch",
+    "place": "stadium:tunnel",
     "size": "big",
     "rarity": "common",
     "template": "talk-scene",
@@ -330,21 +346,22 @@
       "after-match"
      ],
      "requires": [
-      "derby",
-      "lastWon"
+      "lastDerby",
+      "lastWon",
+      "sameClub"
      ]
     },
     "setup": [
-     "Derby day, and you've won it. In the stand, in his usual seat, {legend.short} has stopped counting the crowd."
+     "You've beaten them. {legend.short}'s at the end of the tunnel with his biro in his top pocket. There's nothing on his hand."
     ],
     "choices": [
      {
       "id": "look",
-      "label": "At the whistle, look for him in the stand.",
+      "label": "\"How many were in?\"",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "He isn't counting any more. He's stood up with both arms in the air and the notebook on the floor.",
+        "text": "\"No idea,\" he says. He looks at his hand, and he turns it over and looks at the other side. \"I never started.\"",
         "effects": {
          "fans": 6
         },
@@ -357,7 +374,12 @@
         "arc": {
          "set": {
           "derby": "won"
-         }
+         },
+         "next": "lf-4-bin",
+         "afterWeeks": [
+          0,
+          1
+         ]
         },
         "book": {
          "tag": "won-the-derby-for-the-keeper",
@@ -368,11 +390,11 @@
      },
      {
       "id": "tunnel",
-      "label": "Get straight down the tunnel.",
-      "tone": "calm",
+      "label": "\"Is it bin day, then?\"",
+      "tone": "confident",
       "outcomes": [
        {
-        "text": "Your phone has one text when you get to it: \"BIN NIGHT TUESDAY.\"",
+        "text": "\"Tuesday,\" he says. He's got his car keys out already.",
         "effects": {
          "fans": 4
         },
@@ -385,7 +407,12 @@
         "arc": {
          "set": {
           "derby": "won"
-         }
+         },
+         "next": "lf-4-bin",
+         "afterWeeks": [
+          0,
+          1
+         ]
         },
         "book": "won-the-derby-for-the-keeper"
        }
@@ -400,23 +427,23 @@
      }
     ]
    },
-   "hint": "Win a derby with him in the stand"
+   "hint": "{legend.short}'s waiting for you with his biro"
   },
   {
    "id": "lf-4-bin",
-   "title": "Bin night",
+   "title": "Tuesday",
    "stage": "phone",
    "n": 3,
    "after": {
     "beat": "lf-1-count",
     "seasons": [
      1,
-     2
+     1
     ]
    },
    "event": {
     "id": "arc-lf-4-bin",
-    "title": "Bin night",
+    "title": "Tuesday",
     "category": "legend",
     "place": "home:driveway",
     "size": "medium",
@@ -430,18 +457,19 @@
      ]
     },
     "setup": [
-     "A season on. {legend.short} rings. \"It's Tuesday. Bin night.\"",
-     "{if arc.derby=='won'}\"You won the derby. I've had a year to think about it.\"{/if}{if !arc.derby=='won'}\"We still haven't won one. But I've been thinking.\"{/if}"
+     "Tuesday night. {legend.short}'s wheeled his bin down to the end of the drive, and now he's straightening it. He's straightened it four times.",
+     "{if !arc.derby=='won'}\"I've still not seen you beat them,\" he says. \"I know,\" you say.{/if}",
+     "{if arc.down==1}The ball's in a bin bag, on the wall.{/if}{if !arc.down==1}The ball's still up in the loft.{/if}"
     ],
     "choices": [
      {
       "id": "bin",
-      "label": "Go round. Put it in the bin together.",
+      "label": "{if arc.down==1}\"Go on, then. In it goes.\"{/if}{if !arc.down==1}Go up and get it.{/if}",
       "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.derby=='won'",
-        "text": "He wheels the bin to the kerb himself, opens the lid, and drops it in. Thirty-odd years. He stands there a minute in his slippers, then says, \"Tea?\"",
+        "if": "arc.derby=='won' && arc.down==1",
+        "text": "He drops it in, and he shuts the lid. Then he opens it again, to see, and he shuts it. \"D'you want a tea?\" he says.",
         "effects": {
          "fans": 4,
          "reputation": 3
@@ -472,15 +500,53 @@
            2
           ],
           "who": "legend",
+          "line": "\"Got to four thousand today and went for a pie. {legend.signoff}\""
+         }
+        },
+        "unlock": "legends-lounge"
+       },
+       {
+        "if": "arc.derby=='won'",
+        "text": "It's behind a fish tank and a fold-up bed. You pass it down, and he drops it in, and shuts the lid. Then he opens it again, to see, and he shuts it. \"D'you want a tea?\" he says.",
+        "effects": {
+         "fans": 4,
+         "reputation": 3,
+         "energy": -4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 12,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "binned-my-ball",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "in-the-bin"
+        },
+        "book": {
+         "tag": "ball-in-the-bin",
+         "strength": 3,
+         "echo": {
+          "seasons": [
+           1,
+           2
+          ],
+          "who": "legend",
           "line": "\"Counted the crowd today. Didn't think about that ball once. {legend.signoff}\""
          }
         },
-        "unlock": "legends-lounge",
-        "cutscene": "cs-doorstep"
+        "unlock": "legends-lounge"
        },
        {
         "if": "arc.down==1",
-        "text": "He gets the bag to the bin and stops. Then he drops it in anyway. \"Thirty years is long enough. You can win me one next year.\" He stands there in his slippers, then says, \"Tea?\"",
+        "text": "\"Not till you've beaten them, I said,\" he says, and he drops it in. Then he sits on the lid.",
         "effects": {
          "fans": 2,
          "reputation": 2
@@ -503,11 +569,10 @@
          "end": "in-the-bin"
         },
         "book": "ball-in-the-bin",
-        "unlock": "legends-lounge",
-        "cutscene": "cs-doorstep"
+        "unlock": "legends-lounge"
        },
        {
-        "text": "He gets the bag to the bin and stops. \"Not yet. We haven't won one.\" The ball goes back in the loft.",
+        "text": "It's behind a fish tank and a fold-up bed. You pass it down. He holds it over the bin for a bit. \"Not till you've beaten them,\" he says, and he passes it back up.",
         "npc": [
          {
           "slot": "legend",
@@ -524,18 +589,20 @@
         "arc": {
          "end": "still-in-the-loft"
         },
-        "cutscene": "cs-doorstep"
+        "effects": {
+         "energy": -4
+        }
        }
       ]
      },
      {
       "id": "mantel",
-      "label": "\"Don't bin it. Put it on the mantel.\"",
-      "tone": "calm",
+      "label": "\"Pump it up. See if it goes.\"",
+      "tone": "confident",
       "outcomes": [
        {
         "if": "arc.down==1 || arc.derby=='won'",
-        "text": "He thinks about it. It goes on the mantelpiece between a clock and his wedding photo. \"Doesn't look so bad down here,\" he says. It doesn't.",
+        "text": "{if !arc.down==1}You go up and get it. {/if}It takes forty goes with a bike pump. Next door's kids are sat on the wall. \"Is that your ball, mister?\" says one of them. He looks at the bin, and he rolls it over to them.",
         "effects": {
          "fans": 2
         },
@@ -557,7 +624,7 @@
         }
        },
        {
-        "text": "\"It's still up there. I never got it down.\" He doesn't sound like he's going to.",
+        "text": "\"It's in the loft,\" he says. \"And I've lent the pump out.\" He wheels the bin back up the drive. There's nothing in it.",
         "npc": [
          {
           "slot": "legend",
@@ -583,7 +650,7 @@
       "tone": "calm",
       "outcomes": [
        {
-        "text": "\"Another year, then.\" He hangs up. You picture him at the bottom of the loft ladder, looking up.",
+        "text": "\"Yeah,\" he says. \"It's not eating anything.\" He wheels the bin back up the drive.",
         "npc": [
          {
           "slot": "legend",
@@ -599,8 +666,7 @@
         ],
         "arc": {
          "end": "still-in-the-loft"
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ]
      }
@@ -613,7 +679,7 @@
      }
     ]
    },
-   "hint": "A season on, a ball in a carrier bag"
+   "hint": "{legend.short}'s got his bin out"
   }
  ]
 }

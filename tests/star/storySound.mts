@@ -181,7 +181,7 @@ async function listen(o: { from?: StoryState; only?: string[]; pace: number | nu
   const desk = Object.fromEntries(["mix", "cue", "music", "cut", "duck", "hush", "level", "freeze", "want", "keep"].map((k) => [k, op(k)])) as unknown as Desk;
   const sound = new StorySound(desk, book, time, o.rand);
   sound.oops = (e) => { wrong.push(String(e)); };
-  const stage: StageLike = { open: async () => {}, begin() {}, dir() {}, line() {}, choice() {}, answered() {}, next(s) { sound.soon(s.id); }, pause() {}, skip(s) { time.pass(s); } };
+  const stage: StageLike = { open: async () => {}, leave() {}, begin() {}, dir() {}, line() {}, choice() {}, answered() {}, next(s) { sound.soon(s.id); }, leave() {}, back: async () => {}, pause() {}, skip(s) { time.pass(s); } };
   const p = new StoryPlayer({ book, stage, sound, fast: { lines: false },
     onView: (v) => { if (v.scene && v.scene.id !== cur) cur = v.scene.id; sound.view(v); if (v.line && v.line.id !== lastLine) { lastLine = v.line.id; captions.push({ t: time.t, who: v.line.name, text: v.line.text }); } },
     onChapterEnd: (_, n) => { sound.leave(); time.pass(4); next = n === null ? null : nextChapter(book, p.st); },

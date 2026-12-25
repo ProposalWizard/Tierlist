@@ -166,7 +166,7 @@ const stats = (rating: number): MatchStats => ({
   const leggy = selectionFor({ ...inForm(), energy: MIN_ENERGY_TO_START - 1 });
   check(leggy.status === "Substitute",
     `too fatigued to start, even in career-best form (${leggy.status}, energy ${MIN_ENERGY_TO_START - 1})`);
-  check(leggy.reason.toLowerCase().includes("fatigu"), `and told why ("${leggy.reason}")`);
+  check(leggy.reason.toLowerCase().includes("tired"), `and told why ("${leggy.reason}")`);
 
   const shattered = selectionFor({ ...inForm(), energy: MIN_ENERGY_TO_SUB - 1 });
   check(shattered.status === "Squad",

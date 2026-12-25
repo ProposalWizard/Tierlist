@@ -13,7 +13,7 @@
  *     --beats=12           stop after so many pictures          --end=van-home   stop when this scene comes
  *     --want=line,answers,silence,match   which kinds of beat (default all)
  *     --q=medium|low       the 3D quality                       --list=pictures.json   what was seen, as data
- *     --kick=held,open,last  play the matches for real, with a picture of these stages (kick.mjs; 1: all); else they are passed over
+ *     --kick=card,open,back,turned  play the matches for real, with a picture of these stages (kick.mjs; 1: all); else they are passed over
  *
  * Pictures: <out>/<size>/<scene>-<nn>-<kind>.png and a sheet per scene: <out>/<scene>-<size>.png.
  * It ends with 1 and says which when a speaker's head is out of the picture, words lie over a face, or an answer is off

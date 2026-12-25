@@ -7,7 +7,7 @@
 import type { StyleKit } from "../style3d/kit";
 import type { Quality3d } from "../three3d/quality";
 import type { BuiltSet, SetOpts } from "./locations3d";
-import { MOODS } from "./presets/moods";
+import type { MoodId } from "./types";
 import { type Vehicle } from "./storyVehicles";
 import { Town } from "./storyOutTown";
 import { Bag, Beams, Decals, Glows, Greens, Limbs, Mirror, cv, litBank, mixHex, paintMat, passer, rainField, skyDome, tex, tone, type SkySpec, type Ground, type P3 } from "./storyOutKit";
@@ -64,7 +64,7 @@ export class Stage {
   constructor(readonly T: any, readonly kit: StyleKit, tier: Quality3d, readonly id: StoryOutId, readonly o: SetOpts) {
     this.G = new T.Group(); this.G.name = `set:${id}`; this.low = tier === "low"; this.mirror = this.low ? null : this.keep(new Mirror(T));
     // the director hands a set its mood's lamps: that is how a place knows its mood
-    this.mood = Object.values(MOODS).find((m) => m.lamps === o.lamps)?.id ?? "overcast";
+    const m = (o.lamps as { mood?: MoodId }).mood ?? "overcast"; this.mood = m === "low-sun" ? "golden-hour" : m;
   }
   keep<X>(x: X): X { this.own.push(x); return x; }
   add(...m: any[]) { for (const x of m) if (x) this.G.add(x); return m[0]; }
@@ -115,6 +115,8 @@ export const SKIES: Record<string, SkySpec> = {
   overcast: { top: "#8496a3", mid: "#a3b0b7", low: "#c3cccc", dark: "#8395a1", light: "#c6d0d1", cover: 1.02, solid: 0.95, sun: [0.3, 0.7, -0.6], drift: 0.008 },
   "golden-hour": { top: "#53739f", mid: "#c79a8c", low: "#ffd08c", dark: "#8d6a72", light: "#ffc188", cover: 0.62, solid: 0.9, sun: [0.42, 0.16, -0.89], glow: "#ffb765", glowK: 0.55 },
   day: { top: "#4b83bd", mid: "#97c0de", low: "#dfecf0", dark: "#b4c6d3", light: "#ffffff", cover: 0.55, solid: 0.95, sun: [0.45, 0.72, 0.52] },
+  "clear-cold": { top: "#4d8cc8", mid: "#8fc3e6", low: "#e6f0ec", dark: "#a9c6dc", light: "#ffffff", cover: 0.36, solid: 0.85, sun: [0.62, 0.46, 0.5] },
+  "wet-sun": { top: "#4e8bc6", mid: "#86bbe4", low: "#f3ecd9", dark: "#8fa9c2", light: "#fffaf0", cover: 0.56, solid: 0.95, sun: [-0.5, 0.56, 0.66] },
   dawn: { top: "#5f79ab", mid: "#d8a79f", low: "#ffd9b4", dark: "#8c7d92", light: "#f9c3a8", cover: 0.66, solid: 0.85, sun: [0.42, 0.16, -0.89], glow: "#ffc48a", glowK: 0.4 },
   /** Night with rain in it: no stars, low cloud with the town's lamps on its underside. */
   "rain-night": { top: "#0b1020", mid: "#161c30", low: "#2c2a3a", dark: "#101526", light: "#2b2c42", cover: 1.12, solid: 0.92, sun: [-0.3, 0.85, 0.25], town: "#8a5328", townK: 0.62, drift: 0.01 },

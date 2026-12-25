@@ -1,8 +1,8 @@
 {
  "id": "arc-the-night-out",
- "title": "Thursday night",
+ "title": "What's under the mug?",
  "owner": "manager",
- "summary": "A photo of you out two days before a game reaches the gaffer's desk. Weeks later the paper has another one, and it isn't you. Next season there's a leaving do, and after that the gaffer sends you to talk to the next lad who gets caught.",
+ "summary": "The gaffer's got a photo of you on his desk. It's you, out, on a Thursday. The clock behind you says ten to one. He's not happy. He's also got his mug stood on the corner of it, and he won't move it.",
  "size": "small",
  "about": {
   "who": [
@@ -34,47 +34,52 @@
   {
    "slot": "tabloid",
    "pick": "tabloid"
+  },
+  {
+   "slot": "kid",
+   "pick": "squad",
+   "order": "youngest"
   }
  ],
  "vars": {
   "path": "none",
   "mid": "none",
-  "ended": "none"
+  "do": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "trusted",
-   "title": "Trusted",
-   "text": "You owned up to the night out, and he gave you the benefit of the doubt next time."
+   "title": "Tuesdays",
+   "text": "Nobody's ever mentioned it. You get the odd Tuesday off. He's never said what for."
   },
   {
    "id": "on-a-short-lead",
-   "title": "On a short lead",
-   "text": "You lied about the photo, and he hasn't let you out of his sight since."
+   "title": "Ten o'clock",
+   "text": "He rings you at home at ten every Thursday, on the house phone. You've had to get a house phone."
   },
   {
    "id": "the-talk",
-   "title": "The talk",
-   "text": "You owned up to a night out once. Now when a young lad gets caught on a Thursday, the gaffer sends him to you first."
+   "title": "The mug",
+   "text": "There's a lad on that chair most years. He sends them round to you first. He's got a bigger mug."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "nit-1-photo",
-   "title": "The photo",
+   "title": "Ten to one",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-nit-1-photo",
-    "title": "The photo",
+    "title": "Ten to one",
     "category": "manager",
     "place": "compound:office",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
-    "screen": "dial",
+    "screen": "telltale",
     "speaker": "manager",
     "trigger": {
      "when": [
@@ -85,7 +90,8 @@
      ]
     },
     "setup": [
-     "{manager.name} has his phone face up on the desk. It's a photo from the {tabloid.outlet}'s website: you, in a bar, on Thursday, at what the clock behind you says is ten to one."
+     "The gaffer's office. He's in his good tie, the one with the lobsters on. There's a photo on the desk. It's you, in a bar, on Thursday. The clock behind you says ten to one.",
+     "He's got his mug stood on the corner of it."
     ],
     "talk": {
      "start": "n1",
@@ -93,36 +99,56 @@
       "n1": {
        "who": "manager",
        "say": [
-        "\"Two days before a game. Tell me that's an old photo.\""
+        "\"What time d'you go to bed?\" he says."
        ],
        "replies": [
         {
          "id": "humble",
-         "label": "\"It's not. I'm sorry, gaffer. It was a mate's birthday.\"",
+         "label": "\"It was a mate's birthday. Sorry, gaffer.\"",
          "tone": "humble",
          "end": "owned",
          "told": "birthday"
         },
         {
          "id": "calm",
-         "label": "\"I was on water all night. You can ask anyone.\"",
+         "label": "\"I was on water.\"",
          "tone": "calm",
-         "end": "explained",
+         "goto": "n2",
          "told": "on-water"
         },
         {
          "id": "confident",
-         "label": "\"It's an old photo.\"",
+         "label": "\"That's an old photo.\"",
          "tone": "lie",
          "end": "lied",
          "told": "old-photo"
         },
         {
          "id": "fiery",
-         "label": "\"What I do on a Thursday is my business.\"",
-         "tone": "fiery",
+         "label": "\"What's under the mug?\"",
+         "tone": "brave",
          "end": "defiant",
          "told": "my-business"
+        }
+       ]
+      },
+      "n2": {
+       "who": "manager",
+       "say": [
+        "\"What's the umbrella for?\" he says. There's an umbrella in it. It's about two inches long."
+       ],
+       "replies": [
+        {
+         "id": "rain",
+         "label": "\"It was raining.\"",
+         "tone": "confident",
+         "end": "explained"
+        },
+        {
+         "id": "one",
+         "label": "\"All right. I had one.\"",
+         "tone": "honest",
+         "end": "owned"
         }
        ]
       }
@@ -130,7 +156,7 @@
      "ends": {
       "owned": [
        {
-        "text": "He fines you a week and doesn't drop you. You score on Saturday and he says nothing about it.",
+        "text": "\"That's a week,\" he says. He writes it on his hand. The form's under the mug.",
         "effects": {
          "boss": -1,
          "moneyWeeks": -1
@@ -152,13 +178,12 @@
          "set": {
           "path": "honest"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "explained": [
        {
-        "text": "\"Water.\" He looks at the photo again. \"Fine. Not again before a game.\"",
+        "text": "\"Indoors,\" he says. He writes it down. He has to do it round the mug.",
         "effects": {
          "boss": -1
         },
@@ -172,13 +197,12 @@
          "set": {
           "path": "honest"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ],
       "lied": [
        {
-        "text": "He turns the phone round. There's a date on the clock behind you. \"Try again.\"",
+        "text": "He turns it round so you can see. It's got the date on the clock. He keeps hold of the mug the whole time.",
         "effects": {
          "boss": -3
         },
@@ -200,33 +224,33 @@
          "set": {
           "path": "lied"
          }
-        },
-        "cutscene": "cs-park-walk"
+        }
        }
       ],
       "defiant": [
        {
-        "text": "\"Not when it's two days before my game.\" You're on the bench on Saturday.",
+        "text": "\"Nothing,\" he says. He puts his elbow on it as well. You're out running at seven in the morning, on your own.",
         "effects": {
-         "boss": -3
+         "boss": -2,
+         "energy": -3
         },
         "npc": [
          {
           "slot": "manager",
-          "respect": -4,
-          "grudge": 4
+          "respect": 2,
+          "grudge": 3
          }
         ],
         "remember": [
          {
           "slot": "manager",
-          "tag": "said-thursdays-were-my-business",
+          "tag": "asked-about-the-mug",
           "strength": 2
          }
         ],
         "arc": {
          "set": {
-          "path": "lied"
+          "path": "mug"
          }
         }
        }
@@ -246,11 +270,11 @@
      }
     ]
    },
-   "hint": "There's a photo going round"
+   "hint": "There's a photo on the gaffer's desk"
   },
   {
    "id": "nit-1b-lookalike",
-   "title": "Another photo",
+   "title": "The feller behind you",
    "stage": "phone",
    "after": {
     "beat": "nit-1-photo",
@@ -261,7 +285,7 @@
    },
    "event": {
     "id": "arc-nit-1b-lookalike",
-    "title": "Another photo",
+    "title": "The feller behind you",
     "category": "manager",
     "place": "home:sofa",
     "size": "small",
@@ -274,33 +298,61 @@
       "home:evening"
      ]
     },
-    "setup": [],
+    "setup": [
+     "It's {tabloid.name}, from the {tabloid.outlet}. He's got the photo as well. He's got all of it."
+    ],
     "talk": {
      "start": "t1",
      "nodes": {
       "t1": {
        "who": "tabloid",
        "say": [
-        "{tabloid.name} from the {tabloid.outlet}. \"We've got you again. Tuesday, a casino, half one.\" You were in bed by ten on Tuesday. The photo is a man with your haircut and nothing else."
+        "\"It's not you I'm after,\" he says. \"It's the feller behind you, up on the chair. In the lobsters. D'you know him?\""
        ],
        "replies": [
         {
-         "id": "gaffer",
-         "label": "\"That's not me. I'm ringing the gaffer now.\"",
+         "id": "doing",
+         "label": "\"What's he doing?\"",
          "tone": "calm",
+         "goto": "t2"
+        },
+        {
+         "id": "never",
+         "label": "\"Never seen him.\"",
+         "tone": "lie",
          "end": "gaffer"
         },
         {
-         "id": "sue",
-         "label": "\"Print it and I'll sue.\"",
-         "tone": "fiery",
+         "id": "him",
+         "label": "\"Yeah. That's the gaffer.\"",
+         "tone": "reckless",
          "end": "sue"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
+         "id": "hang",
+         "label": "Hang up.",
          "silent": true,
          "end": "silent"
+        }
+       ]
+      },
+      "t2": {
+       "who": "tabloid",
+       "say": [
+        "\"He's got a microphone,\" he says. \"I've got a film and all. D'you want to hear it?\" It's a slow one. It's not good."
+       ],
+       "replies": [
+        {
+         "id": "never",
+         "label": "\"Never seen him.\"",
+         "tone": "lie",
+         "end": "gaffer"
+        },
+        {
+         "id": "him",
+         "label": "\"Yeah. That's the gaffer.\"",
+         "tone": "reckless",
+         "end": "sue"
         }
        ]
       }
@@ -308,22 +360,25 @@
      "ends": {
       "gaffer": [
        {
-        "if": "arc.path=='honest'",
-        "text": "{manager.short} believes you before you've finished. \"Not you. I know.\" He rings the paper himself. They don't run it.",
+        "text": "MYSTERY MAN MURDERS BALLAD, it says, on page eleven. On the Monday the gaffer gives you Tuesday off. He doesn't say what for.",
         "effects": {
          "boss": 2
         },
         "npc": [
          {
           "slot": "manager",
-          "bond": 2,
-          "respect": 4
+          "bond": 4,
+          "respect": 6
+         },
+         {
+          "slot": "tabloid",
+          "bond": -2
          }
         ],
         "remember": [
          {
           "slot": "manager",
-          "tag": "rang-me-about-the-lookalike",
+          "tag": "never-seen-him",
           "strength": 2
          }
         ],
@@ -331,66 +386,62 @@
          "set": {
           "mid": "rang"
          }
-        }
-       },
+        },
+        "cutscene": "cs-sofa-text"
+       }
+      ],
+      "sue": [
        {
-        "text": "\"Like the last one wasn't you?\" He rings the casino. It wasn't you. He says sorry, which he's never said.",
+        "text": "GAFFER'S LATE SHOW. It's the whole front page. Somebody's got the film on in the gym, on a loop. You're all doing laps till it's dark.",
+        "effects": {
+         "fans": 3,
+         "boss": -3,
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -6,
+          "grudge": 8
+         },
+         {
+          "slot": "tabloid",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "told-the-papers-about-the-tie",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "sue"
+         }
+        },
+        "cutscene": "cs-sofa-text"
+       }
+      ],
+      "silent": [
+       {
+        "text": "They print it with a ring round him. DO YOU KNOW THIS MAN? On the Monday the gaffer's got a plain tie on.",
         "effects": {
          "boss": 1
         },
         "npc": [
          {
           "slot": "manager",
-          "bond": 2,
-          "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "manager",
-          "tag": "rang-me-about-the-lookalike",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "mid": "rang"
-         }
-        }
-       }
-      ],
-      "sue": [
-       {
-        "text": "They run it with a question mark. The lookalike gives an interview. He's a plasterer from out of town and he loves it.",
-        "effects": {
-         "fans": -1,
-         "boss": -1
-        },
-        "arc": {
-         "set": {
-          "mid": "sue"
-         }
-        }
-       }
-      ],
-      "silent": [
-       {
-        "text": "They run it. The gaffer reads it before you can tell him it wasn't you.",
-        "effects": {
-         "boss": -2
-        },
-        "npc": [
-         {
-          "slot": "manager",
-          "respect": -2,
-          "grudge": 2
+          "respect": 1
          }
         ],
         "arc": {
          "set": {
           "mid": "silent"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      }
@@ -408,23 +459,23 @@
      }
     ]
    },
-   "hint": "The paper has another photo"
+   "hint": "The paper's rung you up"
   },
   {
    "id": "nit-2-again",
-   "title": "Another Thursday",
+   "title": "There's a do on",
    "stage": "3d",
    "after": {
     "beat": "nit-1-photo",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     8,
+     16
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-nit-2-again",
-    "title": "Another Thursday",
+    "title": "There's a do on",
     "category": "manager",
     "place": "compound:office",
     "size": "small",
@@ -437,7 +488,7 @@
       "if": "!sameClub",
       "template": "phone-call",
       "place": "home",
-      "setupSwap": "Your old gaffer rings. Your new gaffer has asked him what you're like on a Thursday."
+      "setupSwap": "It's your old gaffer, on the phone. \"There's a do on, Thursday,\" he says. \"I'm told.\""
      }
     ],
     "trigger": {
@@ -446,18 +497,62 @@
      ]
     },
     "setup": [
-     "A season on. It's the team-mate's leaving do on Thursday night and the whole squad is going. {manager.short} catches you in the corridor.",
-     "{if told(birthday)}\"Whose birthday is it this time?\"{/if}{if told(on-water)}\"On water again, is it?\"{/if}{if told(old-photo)}\"Don't tell me it's an old photo.\"{/if}{if told(my-business)}\"Your business, is it?\"{/if}"
+     "The gaffer's got you in. He's looking out of the window. \"There's a do on, Thursday,\" he says. \"I'm told.\"",
+     "{if told(birthday)}\"Whose birthday is it?\"{/if}{if told(on-water)}\"Is it meant to rain?\"{/if}{if told(old-photo)}\"I don't want to see any old photos of it.\"{/if}",
+     "{if told(my-business)}There's no mug on his desk. It's on the windowsill, behind his arm.{/if}"
     ],
     "choices": [
      {
       "id": "ask",
-      "label": "\"Can I go for an hour?\"",
+      "label": "\"Are you going?\"",
+      "outcomes": [
+       {
+        "if": "arc.mid=='sue'",
+        "text": "\"What d'YOU think?\" he says. He's got the front page in his bin. You can see his tie in it.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -2,
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "do": "ask"
+         }
+        }
+       },
+       {
+        "text": "\"I might show my face,\" he says. \"An hour.\" You leave at ten. He's looking for a chair.",
+        "effects": {
+         "boss": 1
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "do": "ask"
+         }
+        }
+       }
+      ],
+      "tone": "brave"
+     },
+     {
+      "id": "hour",
+      "label": "\"I was going for an hour.\"",
       "tone": "honest",
       "outcomes": [
        {
-        "if": "arc.path=='honest'",
-        "text": "\"Go. Be home by ten. I'll know if you're not.\"",
+        "text": "\"An hour,\" he says. At ten to eleven there's somebody stood behind you at the bar, in a plain tie. \"You've had fifty minutes,\" he says.",
+        "effects": {
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "manager",
@@ -465,47 +560,23 @@
          }
         ],
         "arc": {
-         "end": "trusted",
          "set": {
-          "ended": "trusted"
-         },
-         "next": "nit-3-nextlad",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       },
-       {
-        "text": "\"No.\" He doesn't explain.",
-        "npc": [
-         {
-          "slot": "manager",
-          "respect": 1
+          "do": "hour"
          }
-        ],
-        "arc": {
-         "end": "on-a-short-lead",
-         "set": {
-          "ended": "on-a-short-lead"
-         },
-         "next": "nit-3-nextlad",
-         "afterWeeks": [
-          40,
-          60
-         ]
         }
        }
       ]
      },
      {
-      "id": "skip",
-      "label": "Say you're not going.",
+      "id": "bed",
+      "label": "\"I'll be asleep, gaffer.\"",
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.path=='honest'",
-        "text": "He nods. You go to bed at ten. Somebody else ends up in the paper.",
+        "text": "He rings you at half ten, to check. You can hardly hear him. There's music on. \"GOOD LAD,\" he shouts.",
+        "effects": {
+         "boss": 1
+        },
         "npc": [
          {
           "slot": "manager",
@@ -513,34 +584,9 @@
          }
         ],
         "arc": {
-         "end": "trusted",
          "set": {
-          "ended": "trusted"
-         },
-         "next": "nit-3-nextlad",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       },
-       {
-        "text": "\"Good.\" He's not sure he believes you, and he texts you at half ten to check.",
-        "npc": [
-         {
-          "slot": "manager"
+          "do": "bed"
          }
-        ],
-        "arc": {
-         "end": "on-a-short-lead",
-         "set": {
-          "ended": "on-a-short-lead"
-         },
-         "next": "nit-3-nextlad",
-         "afterWeeks": [
-          40,
-          60
-         ]
         }
        }
       ]
@@ -554,29 +600,29 @@
      }
     ]
    },
-   "hint": "Next season, another night out"
+   "hint": "The gaffer wants to know about Thursday"
   },
   {
    "id": "nit-3-nextlad",
-   "title": "The next lad",
-   "stage": "phone",
+   "title": "It's already got the mug on it",
+   "stage": "3d",
    "after": {
     "beat": "nit-2-again",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     14,
+     30
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-nit-3-nextlad",
-    "title": "The next lad",
+    "title": "It's already got the mug on it",
     "category": "manager",
     "place": "training:corridor",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "manager",
     "trigger": {
      "when": [
@@ -584,41 +630,194 @@
      ]
     },
     "setup": [
-     "Another season. A young lad's been photographed in a club at one in the morning, two days before a game. He's waiting outside {manager.short}'s office. {manager.short} catches you in the corridor first. \"You talk to him. You've been there.\""
+     "{kid.name}'s on the chair outside the gaffer's office. It was a Thursday. The door's open, and you can see the photo on the desk from here. It's already got the mug on it."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "own",
-      "label": "Tell him to own up, first thing.",
-      "tone": "honest",
-      "outcomes": [
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "tabloid",
+      "pick": "tabloid"
+     },
+     {
+      "slot": "kid",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "template": "phone-call",
+      "place": "home",
+      "setupSwap": "It's {kid.short}, from your old club, and he's whispering. He's on the chair outside the gaffer's office. It was a Thursday."
+     }
+    ],
+    "talk": {
+     "start": "k1",
+     "nodes": {
+      "k1": {
+       "who": "kid",
+       "say": [
+        "{if told(birthday)}\"I'm gonna say it was my mate's birthday,\" he says.{/if}{if told(on-water)}\"I'm gonna say I was on water,\" he says.{/if}",
+        "{if told(old-photo)}\"I'm gonna say it's an old one,\" he says.{/if}{if told(my-business)}\"I'm gonna say it's not me,\" he says.{/if}"
+       ],
+       "replies": [
+        {
+         "id": "sorry",
+         "label": "\"Just say sorry.\"",
+         "tone": "honest",
+         "end": "own"
+        },
+        {
+         "id": "dont",
+         "label": "\"Whatever you do, don't look at the mug.\"",
+         "tone": "kind",
+         "goto": "k2"
+        },
+        {
+         "id": "ask",
+         "label": "\"Ask him what's under the mug.\"",
+         "tone": "reckless",
+         "end": "mug"
+        }
+       ]
+      },
+      "k2": {
+       "who": "kid",
+       "say": [
+        "\"What mug?\" he says. Then he has a look. \"What's under it?\""
+       ],
+       "replies": [
+        {
+         "id": "nothing",
+         "label": "\"Nothing.\"",
+         "tone": "calm",
+         "end": "nothing"
+        },
+        {
+         "id": "lobster",
+         "label": "\"Lobsters.\"",
+         "tone": "honest",
+         "end": "nothing",
+         "set": [
+          "lob"
+         ]
+        }
+       ]
+      }
+     },
+     "ends": {
+      "own": [
        {
-        "if": "arc.path=='honest' && !arc.mid=='rang'",
-        "text": "He owns up. The gaffer fines him and lets him play. He sends the next one to you, though, in March.",
+        "if": "arc.mid=='sue' && sameClub",
+        "text": "\"That's a week,\" you can hear. \"And HIM. And him outside.\"",
+        "effects": {
+         "moneyWeeks": -1
+        },
         "npc": [
+         {
+          "slot": "kid",
+          "bond": 3
+         },
+         {
+          "slot": "manager",
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "end": "on-a-short-lead"
+        }
+       },
+       {
+        "if": "arc.mid=='sue'",
+        "text": "\"That's a week,\" you can hear. Then, \"Who's that on your phone?\"",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 3
+         },
+         {
+          "slot": "manager",
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "end": "on-a-short-lead"
+        }
+       },
+       {
+        "text": "\"That's a week,\" you can hear. Then, \"Give us your hand a sec.\" It won't wash off.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 4,
+          "respect": 2
+         },
          {
           "slot": "manager",
           "respect": 3
          }
         ],
-        "remember": [
-         {
-          "slot": "manager",
-          "tag": "sent-me-to-talk-to-the-lad",
-          "strength": 2
-         }
-        ],
         "arc": {
          "end": "trusted"
         }
-       },
+       }
+      ],
+      "nothing": [
        {
-        "if": "arc.path=='honest'",
-        "text": "He goes in and says it before the gaffer can. He's fined a week and plays on Saturday. {manager.short} gives you a nod in the canteen.",
+        "if": "arc.mid=='sue' && sameClub",
+        "text": "\"I've not seen any lobsters,\" you can hear him say, straight off. Then the door shuts. You're both out running at seven.",
         "effects": {
-         "boss": 2
+         "energy": -3
         },
         "npc": [
+         {
+          "slot": "kid",
+          "bond": 3
+         },
+         {
+          "slot": "manager",
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "end": "on-a-short-lead"
+        }
+       },
+       {
+        "if": "arc.mid=='sue'",
+        "text": "\"I've not seen any lobsters,\" you can hear him say, straight off. Then the phone goes dead.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 3
+         },
+         {
+          "slot": "manager",
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "end": "on-a-short-lead"
+        }
+       },
+       {
+        "if": "said:lob",
+        "text": "\"Lobsters?\" you can hear him say, on his way in. It goes very quiet. Then you can hear the gaffer. \"D'you want Tuesday off?\" he says.",
+        "effects": {
+         "boss": 1
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 6,
+          "respect": 4
+         },
          {
           "slot": "manager",
           "bond": 4,
@@ -637,43 +836,66 @@
         }
        },
        {
-        "text": "\"Like you did?\" the lad says. You haven't got an answer. He owns up anyway.",
+        "text": "\"There's nothing under that,\" you can hear him say, before he's even sat down. It goes very quiet. \"No,\" says the gaffer. \"There isn't.\"",
+        "effects": {
+         "boss": 1
+        },
         "npc": [
          {
+          "slot": "kid",
+          "bond": 6,
+          "respect": 4
+         },
+         {
           "slot": "manager",
-          "respect": 1
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "sent-me-to-talk-to-the-lad",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-talk"
+        }
+       }
+      ],
+      "mug": [
+       {
+        "if": "sameClub",
+        "text": "You can hear him ask. You can hear the elbow go down. He's out running at seven in the morning. So are you.",
+        "effects": {
+         "boss": -2,
+         "energy": -3
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -3
+         },
+         {
+          "slot": "manager",
+          "grudge": 3
          }
         ],
         "arc": {
          "end": "on-a-short-lead"
-        }
-       }
-      ]
-     },
-     {
-      "id": "scared",
-      "label": "Tell him to keep his head down and say nothing.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='honest'",
-        "text": "He keeps his head down. The gaffer fines him and never trusts him again, and you know whose advice that was.",
-        "effects": {
-         "boss": -1
-        },
-        "arc": {
-         "end": "trusted"
         }
        },
        {
-        "text": "He says nothing. The gaffer looks at you over his head the whole time.",
-        "effects": {
-         "boss": -1
-        },
+        "text": "You can hear him ask. You can hear the elbow go down. Then the phone goes dead.",
         "npc": [
          {
+          "slot": "kid",
+          "bond": -3
+         },
+         {
           "slot": "manager",
-          "respect": 1
+          "grudge": 3
          }
         ],
         "arc": {
@@ -682,20 +904,9 @@
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "manager",
-      "pick": "manager"
-     },
-     {
-      "slot": "tabloid",
-      "pick": "tabloid"
-     }
-    ]
+    }
    },
-   "hint": "The gaffer has a job for you"
+   "hint": "There's a lad on the chair outside the gaffer's office"
   }
  ]
 }

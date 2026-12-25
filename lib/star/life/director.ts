@@ -198,6 +198,16 @@ export function cantPay(c: CareerState, cost: LifeChoice["cost"]): string | null
   return null;
 }
 
+/** Take the whole price that was shown (costText): days, money and energy. */
+export function payCost(c: CareerState, cost: LifeChoice["cost"]): CareerState {
+  if (!cost) return c;
+  let out = c;
+  if (cost.weekAction) out = { ...out, weekActions: Math.max(0, actionsLeft(out) - cost.weekAction) };
+  if (cost.moneyWeeks) out = { ...out, money: Math.max(0, out.money - Math.round(cost.moneyWeeks * weekOfMoney(out))) };
+  if (cost.energy) out = { ...out, energy: Math.max(0, Math.min(100, out.energy + cost.energy)) };
+  return out;
+}
+
 /** Turn a picked event and its cast into what the screen shows. */
 export function liveEvent(c: CareerState, e: LifeEvent, cast: Record<string, string>, moment: LifeMoment, followUp: boolean, facts?: FactOverride): LiveEvent {
   const life = lifeOf(c);

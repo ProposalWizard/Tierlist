@@ -246,7 +246,7 @@ const SQUAD_WAIT_MS = 4000;
 export default function EnginePlay({
   settings, seed = 1, openOn, bare = false, width,
   onChanceServed, onChanceResolved, onComplete, fitParent = false, onGoalClip, leadIn, scene,
-  dribbleControl, dribbleOnly, vfxOverride, realGoal, onBallStep, penaltyRead, conditions: conditionsOverride,
+  dribbleControl, dribbleOnly, vfxOverride, realGoal, onBallStep, penaltyRead, conditions: conditionsOverride, inGame = false,
 }: {
   /** The Play Area's dials. Absent: whatever this device has saved there —
    *  one set, shared by every test screen. */
@@ -308,9 +308,11 @@ export default function EnginePlay({
    *  (wind with a direction, rain skid, pitch quality) instead of the real
    *  game's roll. Absent: exactly as before. */
   conditions?: Conditions;
+  /** A player's own screen (today's goal on Home), not a test page: no shot spread cone. */
+  inGame?: boolean;
 }) {
   // The test area: the shot spread cone is drawn here only (lib/star/testArea.ts).
-  useEffect(() => enterTestArea(), []);
+  useEffect(() => (inGame ? undefined : enterTestArea()), [inGame]);
 
   // Cleaned even when handed in, so no caller can push a dial outside the
   // Play Area's own guardrails (a keeper of 0, a NaN power…).

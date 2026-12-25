@@ -9,7 +9,7 @@
  * The 3D Scene Editor and the 3D Area list them (sceneList.ts); the bench page plays one with
  * ?scene=director&fixture=<id>.
  */
-import type { ActorLook, CutsceneScript, Emotion, Role, StoryEvent } from "./types";
+import type { ActorLook, CutsceneScript, Emotion, LocationId, Role, StoryEvent } from "./types";
 import { generateScript } from "./generate";
 import { STORY_SCENES_INFO, storySceneInfo } from "./storySceneIds";
 
@@ -22,6 +22,8 @@ export interface StorySceneCtx {
   lines?: { who: string; text: string }[];
   /** A caption for the place and time. */
   where?: string;
+  /** The set the story's own place is (a hand-over in the tunnel plays in the tunnel). */
+  at?: LocationId;
   emotion?: Emotion;
   night?: boolean;
   seed?: number;
@@ -43,6 +45,9 @@ const DEFAULTS: Record<string, { emotion: Emotion; stakes: number; lines?: { who
   "cs-bench": { emotion: "hunger", stakes: 0.45 },
   "cs-park-walk": { emotion: "calm", stakes: 0.3 },
   "cs-hand-over": { emotion: "gratitude", stakes: 0.5 },
+  "cs-hand-over-medal": { emotion: "gratitude", stakes: 0.5 },
+  "cs-hand-over-shirt": { emotion: "gratitude", stakes: 0.5 },
+  "cs-hand-over-scarf": { emotion: "gratitude", stakes: 0.4 },
   "cs-handshake": { emotion: "gratitude", stakes: 0.4 },
   "cs-quiet-moment": { emotion: "sadness", stakes: 0.5 },
   "cs-anthem": { emotion: "pride", stakes: 0.9 },
@@ -60,9 +65,13 @@ export function storySceneEvent(id: string, ctx: StorySceneCtx = {}): StoryEvent
   if (!info) throw new Error(`no story cut scene "${id}"`);
   const d = DEFAULTS[id];
   const lines = id === "cs-drive-past" ? [] : ctx.lines?.length ? ctx.lines : d.lines;
+  const h = info.handOver;
+  const other = h?.otherRole ? { otherRole: h.otherRole } : { otherRole: ctx.otherRole, ...(ctx.otherLook ? { otherLook: ctx.otherLook } : {}) };
   return {
+    ...(h && (ctx.at ?? h.at) ? { where: ctx.at ?? h.at } : {}),
     kind: info.kind, stakes: d.stakes, emotion: ctx.emotion ?? d.emotion, intensity: 0.6, night: ctx.night,
-    detail: { lines, otherRole: ctx.otherRole, where: ctx.where ?? d.where, ...(ctx.otherLook ? { otherLook: ctx.otherLook } : {}) },
+    // `record` tells the hand-over beat what changes hands ("shirt:you" = you give it)
+    detail: { lines, where: ctx.where ?? d.where, ...other, ...(h ? { record: h.youGive ? `${h.item}:you` : h.item } : {}) },
   };
 }
 

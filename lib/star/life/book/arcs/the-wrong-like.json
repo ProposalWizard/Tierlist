@@ -1,8 +1,8 @@
 {
  "id": "arc-the-wrong-like",
- "title": "One like",
+ "title": "My mum's on there",
  "owner": "manager",
- "summary": "At one in the morning, half asleep, you like a post that says the gaffer should be sacked. By breakfast it's a story. What you tell him decides how he takes it. A season on, a new gaffer's post.",
+ "summary": "At one o'clock in the morning, half asleep, you liked a post. It says SACK HIM NOW, and it's got the gaffer on it with his eyes shut. He's had it printed out. He can cope with that. It's his mum. She's seen it.",
  "size": "small",
  "about": {
   "who": [
@@ -40,25 +40,25 @@
  "ends": [
   {
    "id": "the-thumb",
-   "title": "The thumb",
-   "text": "You liked a post saying the gaffer should be sacked, by accident. He's called you \"Thumbs\" ever since, in front of everyone."
+   "title": "He is a good boy",
+   "text": "The gaffer's mum does a post every Sunday now. You press it. So does he. There's a few of the lads do as well."
   },
   {
    "id": "the-like",
-   "title": "The like",
-   "text": "You liked the wrong post and said it was on purpose. He never really forgave the like."
+   "title": "It's broken",
+   "text": "The gaffer's mum's not on there now. He's told her it's broken. {if told(meant-it)}He's still got that photo in his top pocket, with your name on it.{/if}{if !told(meant-it)}The other post's still up. It's on nine hundred.{/if}"
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "lik-1-like",
-   "title": "One like",
+   "title": "One o'clock in the morning",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-lik-1-like",
-    "title": "One like",
+    "title": "One o'clock in the morning",
     "category": "media",
     "place": "training:corridor",
     "size": "small",
@@ -69,10 +69,13 @@
     "trigger": {
      "when": [
       "arrive:training"
+     ],
+     "requires": [
+      "gamesLeft>=8"
      ]
     },
     "setup": [
-     "At one in the morning you liked a post that says \"SACK HIM NOW\" under a photo of the gaffer. By breakfast the {tabloid.outlet} has it: \"STAR BACKS SACKING.\""
+     "The gaffer's had something printed out. It's a photo of him with his eyes shut, and it says SACK HIM NOW. There's four hundred and six likes on it. He's gone round one of them in pen. It's in the {tabloid.outlet} as well."
     ],
     "talk": {
      "start": "g1",
@@ -81,28 +84,28 @@
        "who": "manager",
        "screen": "dial",
        "say": [
-        "{manager.name} has the paper on his desk, face up. \"Go on, then.\""
+        "{manager.name} looks at you, over the top of it. \"Right,\" he says. \"What were you doing up at one o'clock in the morning?\""
        ],
        "replies": [
         {
          "id": "humble",
-         "label": "\"My thumb, gaffer. I was asleep. I'm sorry.\"",
+         "label": "\"It was my thumb, gaffer. I was asleep.\"",
          "tone": "humble",
-         "end": "humble",
+         "goto": "g2",
          "told": "my-thumb"
         },
         {
          "id": "calm",
-         "label": "\"It was an accident. I'll take it down and say so.\"",
+         "label": "\"I was after the dog underneath.\"",
          "tone": "calm",
-         "end": "calm",
+         "goto": "g3",
          "told": "accident"
         },
         {
          "id": "confident",
-         "label": "\"It's one like. I've liked a photo of a dog this week as well.\"",
+         "label": "\"It's only one like, gaffer.\"",
          "tone": "confident",
-         "end": "confident",
+         "goto": "g4",
          "told": "one-like"
         },
         {
@@ -113,61 +116,120 @@
          "told": "meant-it"
         }
        ]
+      },
+      "g2": {
+       "who": "manager",
+       "say": [
+        "\"My mum's on there,\" he says. \"She's eighty-six. She's been on since five, telling them all to wash their mouths out.\" He's got his phone out. It's ringing. \"Well, go on. She wants a word.\""
+       ],
+       "replies": [
+        {
+         "id": "take",
+         "label": "Take the phone.",
+         "tone": "kind",
+         "end": "mum"
+        },
+        {
+         "id": "train",
+         "label": "\"Can you say I'm training?\"",
+         "tone": "lie",
+         "end": "train"
+        }
+       ]
+      },
+      "g3": {
+       "who": "manager",
+       "say": [
+        "\"What dog?\" he says. You show him the dog. He watches it twice. He's nearly smiling, and then he isn't. \"Yeah, well,\" he says. \"My mum's on there. She's eighty-six. She's seen your name. She wants a word.\""
+       ],
+       "replies": [
+        {
+         "id": "take",
+         "label": "Take the phone.",
+         "tone": "kind",
+         "end": "mum"
+        },
+        {
+         "id": "train",
+         "label": "\"Can you say I'm training?\"",
+         "tone": "lie",
+         "end": "train"
+        }
+       ]
+      },
+      "g4": {
+       "who": "manager",
+       "say": [
+        "\"Well, my mum's on there,\" he says. \"She's eighty-six. She's rung me up about that one like.\" He's got his phone out. It's ringing. \"She wants a word with you.\""
+       ],
+       "replies": [
+        {
+         "id": "take",
+         "label": "Take the phone.",
+         "tone": "kind",
+         "end": "mum"
+        },
+        {
+         "id": "train",
+         "label": "\"Can you say I'm training?\"",
+         "tone": "lie",
+         "end": "train"
+        }
+       ]
       }
      },
      "ends": {
-      "humble": [
+      "mum": [
        {
-        "text": "He looks at you for a long time and then laughs, properly. \"Your thumb.\" He shows you his phone: he's liked worse.",
+        "text": "\"Is that the one with the thumb?\" says a voice. She wants to know what he's ever done to you, and if you're eating. You're on for twenty-five minutes. He's got his back to you, and he's rubbing out a board with nothing on it.",
         "effects": {
-         "boss": 2
+         "boss": 3,
+         "energy": -2
         },
         "npc": [
          {
           "slot": "manager",
-          "bond": 4
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "talked-to-my-mum",
+          "strength": 2
          }
         ],
         "arc": {
          "set": {
           "path": "thumb"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
-      "calm": [
+      "train": [
        {
-        "text": "\"Do that.\" You post \"wrong button, sorry gaffer\" and it gets more likes than the first one.",
+        "text": "\"He's training, Mum,\" he says. He's looking right at you. \"No, Mum. He IS.\" He puts the phone away. \"Right,\" he says. \"Well, you'd better go and train, then.\" It's dark when you come in.",
         "effects": {
-         "boss": 1,
-         "fans": 1
-        },
-        "arc": {
-         "set": {
-          "path": "thumb"
-         }
-        },
-        "cutscene": "cs-hand-over"
-       }
-      ],
-      "confident": [
-       {
-        "text": "\"Was the dog sacked?\" You're on the bench Saturday. It's not the like. It's the dog.",
-        "effects": {
+         "energy": -8,
          "boss": -2
         },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -1
+         }
+        ],
         "arc": {
          "set": {
           "path": "like"
          }
-        },
-        "cutscene": "cs-bench"
+        }
        }
       ],
       "fiery": [
        {
-        "text": "\"Then you'd better be good on Saturday.\" You're not playing Saturday.",
+        "text": "\"Did you?\" he says. He folds it up, and he puts it in his top pocket. \"She had you down as the nice one,\" he says. He doesn't say who.",
         "effects": {
          "boss": -3
         },
@@ -207,29 +269,29 @@
      }
     ]
    },
-   "hint": "Something on your phone"
+   "hint": "The gaffer's had something printed out"
   },
   {
    "id": "lik-2-again",
-   "title": "Another post",
+   "title": "Hello love",
    "stage": "phone",
    "after": {
     "beat": "lik-1-like",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     2,
+     7
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-lik-2-again",
-    "title": "Another post",
+    "title": "Hello love",
     "category": "media",
-    "place": "training:corridor",
+    "place": "home:sofa",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "manager",
     "trigger": {
      "when": [
@@ -237,96 +299,10 @@
      ]
     },
     "setup": [
-     "A season on. Someone posts a photo of the gaffer looking at his watch. Your thumb hovers.",
-     "{if told(my-thumb)}\"My thumb,\" you told the gaffer.{/if}{if told(accident)}\"An accident,\" you told the gaffer.{/if}{if told(one-like)}\"It's one like,\" you told the gaffer.{/if}{if told(meant-it)}\"Maybe I meant it,\" you told the gaffer.{/if}"
+     "One o'clock in the morning, and there's a message. {if arc.path=='thumb'}\"HELLO LOVE ITS ME.\"{/if}{if !arc.path=='thumb'}\"ARE YOU THE ONE WITH THE THUMB.\"{/if} It's the gaffer's mum. \"I HAVE DONE A POST. CAN YOU PRESS IT.\"",
+     "It's a photo of the gaffer in the bath, aged about two. \"HE IS A GOOD BOY,\" it says. \"HE HAS A BAD BACK.\" It's been up since teatime. It's got no likes on it."
     ],
-    "choices": [
-     {
-      "id": "like",
-      "label": "Like it. It's a funny photo.",
-      "tone": "reckless",
-      "outcomes": [
-       {
-        "if": "arc.path=='thumb'",
-        "text": "The next morning there's a sticker on your peg: a thumb, with a plaster on it. The gaffer's handwriting. \"Steady.\"",
-        "effects": {
-         "boss": 2
-        },
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "manager",
-          "tag": "called-me-thumbs",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "the-thumb"
-        }
-       },
-       {
-        "text": "He calls you in again. It's a shorter conversation this time.",
-        "effects": {
-         "boss": -2
-        },
-        "arc": {
-         "end": "the-like"
-        }
-       }
-      ]
-     },
-     {
-      "id": "away",
-      "label": "Put the phone face down.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='thumb'",
-        "text": "The next morning he says, \"Morning, Thumbs,\" in front of everyone. It's stuck.",
-        "effects": {
-         "boss": 1,
-         "team": 1
-        },
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "manager",
-          "tag": "called-me-thumbs",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "the-thumb"
-        }
-       },
-       {
-        "text": "Face down. You're learning.",
-        "effects": {
-         "boss": -2
-        },
-        "npc": [
-         {
-          "slot": "manager",
-          "grudge": 2
-         }
-        ],
-        "arc": {
-         "end": "the-like"
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -337,9 +313,131 @@
       "slot": "tabloid",
       "pick": "tabloid"
      }
-    ]
+    ],
+    "talk": {
+     "start": "h1",
+     "nodes": {
+      "h1": {
+       "who": "manager",
+       "say": [
+        "Your phone goes again. This time it's the gaffer. \"dont you dare\" he puts."
+       ],
+       "replies": [
+        {
+         "id": "like",
+         "label": "Put your thumb on it.",
+         "tone": "kind",
+         "end": "like"
+        },
+        {
+         "id": "none",
+         "label": "\"it's got no likes gaffer\"",
+         "tone": "honest",
+         "goto": "h2"
+        },
+        {
+         "id": "off",
+         "label": "Put the phone under a cushion.",
+         "tone": "calm",
+         "end": "off"
+        }
+       ]
+      },
+      "h2": {
+       "who": "manager",
+       "say": [
+        "He's typing. He stops. He's typing again. \"what none\" he puts. He's typing for ages. \"well whats she put\" he puts."
+       ],
+       "replies": [
+        {
+         "id": "good",
+         "label": "\"er that you're a good boy\"",
+         "tone": "kind",
+         "end": "two"
+        },
+        {
+         "id": "back",
+         "label": "\"mostly about your back\"",
+         "tone": "confident",
+         "end": "two"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "like": [
+       {
+        "text": "By the morning it's got four hundred and six. It's in the {tabloid.outlet}. At the press conference they all want to know how his back is. They all want to know if he likes a bath. He's looking for you, along the back wall.",
+        "effects": {
+         "boss": -3,
+         "team": 3,
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "pressed-my-mums-post",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-thumb"
+        }
+       }
+      ],
+      "two": [
+       {
+        "text": "It goes quiet for about ten minutes. Then you have a look at it. It's got one like. It's him. You put yours on, and then there's two.",
+        "effects": {
+         "boss": 2,
+         "energy": -2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 9,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "pressed-my-mums-post",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-thumb"
+        }
+       }
+      ],
+      "off": [
+       {
+        "text": "It goes till about three. It's buzzing, under there. In the morning he's stood by the tea machine. \"She's taken it down,\" he says. \"She thinks it's broken.\" He gets his tea. \"I've told her it's broken.\"",
+        "effects": {
+         "boss": -1
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "end": "the-like"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, another post"
+   "hint": "There's a message on your phone, all in capitals"
   }
  ]
 }

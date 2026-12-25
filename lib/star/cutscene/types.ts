@@ -55,7 +55,11 @@ export type MoodId =
   | "golden-hour" | "floodlit-night" | "overcast" | "interior-warm"
   | "interior-cool" | "dawn" | "rain-night" | "spotlight"
   // the story mode's places outside: rain by day, a plain dry day, a street at night by its lamps
-  | "rain-day" | "day" | "street-night";
+  | "rain-day" | "day" | "street-night"
+  // a bright cold morning, dry air, low sun; strong sun just after rain, the ground still wet
+  | "clear-cold" | "wet-sun"
+  // golden hour for the story's outside places
+  | "low-sun";
 
 /** Who someone is in the scene. Casting fills each from career data. */
 export type Role =
