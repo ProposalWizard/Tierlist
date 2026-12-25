@@ -22,7 +22,7 @@ for p in L: q = b0.copy(); s.collection.objects.link(q); q.location = p
 bpy.data.objects.remove(b0)
 k = Man("p6", dict(shirt=(.012, .022, .11), trim=(1, .62, .05), shorts=(.93, .93, .95), socks=(.012, .022, .11), boots=(.93, .93, .95), num=10, num_at="front", num_col=(1, .62, .05))); k.clip("celebrate_jump", .55)
 hp = k.at("Hips"); k.shift(np.array([-.12 - hp[0], -.80 - hp[1], 1.22 - hp[2]]))
-for sd, sg in (("Left", 1), ("Right", -1)): a = k.at(sd + "Arm"); k.reach(sd, a + np.array([sg * .30, -.16, .42]), a + np.array([sg * .55, .15, -.1])); k.palm(sd, (0, -1, .1), (sg * .3, -.1, 1)); k.fingers(sd, 6, spread=17)
+for sd, sg in (("Left", 1), ("Right", -1)): a = k.at(sd + "Arm"); k.reach(sd, a + np.array([sg * .30, -.16, .42]), a + np.array([sg * .55, .15, -.1])); k.palm(sd, (-sg * .75, -.8, .1), (sg * .12, -.15, 1)); k.fingers(sd, 6, spread=17)
 k.look((-.1, -4, 1.3), .9, .6); k.face(open=1, smile=.9, wide=.8, brow=.6, eyes=.5); k.build()
 BALLS = [(.62, -1.75, .86, .19), (-.98, -1.35, .92, .16), (.95, -.7, 2.35, .14), (-1.12, -.5, 2.2, .14), (.98, -.9, .45, .13), (-.62, -.95, .55, .13), (1.35, .2, 1.35, .14), (-1.62, .2, 1.5, .14), (.42, -.3, 2.62, .14), (-.62, -.1, 2.72, .13)]
 for i, (x, y, z, q) in enumerate(BALLS):

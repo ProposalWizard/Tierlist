@@ -35,7 +35,7 @@ def paint(N, L, x, y):
     dx = N.new("ShaderNodeMath"); dx.operation = "SUBTRACT"; dx.inputs[1].default_value = T[0]; L.new(x, dx.inputs[0]); dy = N.new("ShaderNodeMath"); dy.operation = "SUBTRACT"; dy.inputs[1].default_value = T[1]; L.new(y, dy.inputs[0]); a = both(N, L, dx.outputs[0], dx.outputs[0]); b_ = both(N, L, dy.outputs[0], dy.outputs[0]); q = N.new("ShaderNodeMath"); q.operation = "SQRT"; L.new(both(N, L, a, b_, "ADD"), q.inputs[0]); return both(N, L, band(N, L, q.outputs[0], 2.35, 2.45), band(N, L, dx.outputs[0], -.05, .05), "MAXIMUM")
 grass(-5.5, 6.5, -1.2, 9.5, step=.25, blades=300, high=.035, stripe=1.0, paint=paint, green=((.020, .16, .012), (.05, .27, .018)), under=(.012, .05, .006)); ground(mat("far", (.03, .15, .015), .8, .2), 60, -.002)
 # the fans
-kit_ = lambda i: [dict(shirt=(.90, .90, .88), stripes=GREEN, trim=GREEN), dict(shirt=GREEN, trim=(.9, .9, .88)), dict(shirt=(.90, .90, .88), sleeves=GREEN, trim=GREEN)][i % 3]
+GLD = (1, .56, .05); kit_ = lambda i: [dict(shirt=GREEN, sleeves=GLD, trim=(.9, .9, .88), num_col=(.9, .9, .88)), dict(shirt=GREEN, trim=GLD), dict(shirt=(.90, .90, .88), sleeves=GREEN, trim=GLD)][i % 3]       # the club's green, white and gold; not laid out like any real club's shirt
 def fan(head, x, y, yaw, i, up=(1, 1), k=1., front=False, **o):
     m = Man(head, dict(kit_(i), shorts=(.02, .05, .03)), **o); m.clip("applause", .3 + .17 * i)
     for sd, sg, u in (("Left", 1, up[0]), ("Right", -1, up[1])):

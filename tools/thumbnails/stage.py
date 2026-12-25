@@ -24,6 +24,15 @@ def goal(W_=3.6, H_=2.67, deep=.8, R=.06, tape=None, power=1.2, pitch=.12, cells
     if tape:
         t = glow("tape", tape, power)
         for k in range(1, cells): x = -W_ / 2 + W_ * k / cells; ribbon("tv", [(x, sag(x, z) - .02, z) for z in np.linspace(0, H_, 24)], .05, t, (1, 0, 0)); z = H_ * k / cells; ribbon("th", [(x, sag(x, z) - .02, z) for x in np.linspace(-W_ / 2, W_ / 2, 24)], .05, t, (0, 0, 1))
+_ball = ball
+def ball(loc, r=.11, rot=(.3, .5, .2), white=(.86, .87, .88), dark=(.012, .013, .017), sub=6):
+    """The match ball, with clean panel edges: the black is drawn by the shader, not face by face."""
+    o = _ball(loc, r, rot, white, dark, sub); me = o.data; f = (1 + 5 ** .5) / 2
+    ico = np.array([q for a in (-1, 1) for b in (-1, 1) for q in ((0, a, b * f), (a, b * f, 0), (b * f, 0, a))], float); d = np.linalg.norm(ico[:, None] - ico[None], axis=2)
+    hx = [ico[i] + ico[j] + ico[k] for i in range(12) for j in range(i + 1, 12) for k in range(j + 1, 12) if max(abs(d[i, j] - 2), abs(d[j, k] - 2), abs(d[i, k] - 2)) < 1e-6]; u = lambda q: q / np.linalg.norm(q, axis=1)[:, None]
+    co = np.zeros(len(me.vertices) * 3); me.vertices.foreach_get("co", co); co = u(co.reshape(-1, 3)); a = me.attributes.new("pen", "FLOAT", "POINT"); a.data.foreach_set("value", ((co @ u(ico).T).max(1) / 2.32744 - (co @ u(np.array(hx)).T).max(1) / 2.26728).astype(np.float32))
+    m = me.materials[0]; N, L = m.node_tree.nodes, m.node_tree.links; at = N.new("ShaderNodeAttribute"); at.attribute_name = "pen"; mr = N.new("ShaderNodeMapRange"); mr.inputs[1].default_value = -.0012; mr.inputs[2].default_value = .0012; L.new(at.outputs["Fac"], mr.inputs[0]); x = N.new("ShaderNodeMix"); x.data_type = "RGBA"; L.new(mr.outputs[0], x.inputs[0]); x.inputs[6].default_value = (*white, 1); x.inputs[7].default_value = (*dark, 1); L.new(x.outputs[2], N["Principled BSDF"].inputs["Base Color"]); me.polygons.foreach_set("material_index", [0] * len(me.polygons)); me.update()
+    return o
 def bits(n, box, size, m, seed=1, shape="drop", away=None, near=.25):
     """Loose bits in the air: water, grass, glass or sparks."""
     r = np.random.default_rng(seed); lo, hi = np.array(box[0], float), np.array(box[1], float)

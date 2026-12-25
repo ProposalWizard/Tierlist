@@ -58,12 +58,14 @@ ha = b.world("RightHand"); roll = mat("plan", (.90, .92, .95), .7, .3); tube("pl
 pole = mat("pole", (.55, .58, .60), .25, .5, metal=.8); tube("scaf", [[(-4, .42, .98), (5, .42, .98)], [(-4, .42, .55), (5, .42, .55)], [(-1.35, .42, -3), (-1.35, .42, 1.05)], [(1.35, .42, -3), (1.35, .42, 1.05)]], .028, pole, res=6)
 sun = bpy.data.lights.new("sun", "SUN"); sun.energy = 4.6; sun.angle = .012; sun.color = (1, .84, .62); so = bpy.data.objects.new("sun", sun); s.collection.objects.link(so); so.rotation_euler = Vector((.75, .62, -.62)).to_track_quat("-Z", "Y").to_euler()
 area((1.9, 1.5, 2.6), (hx, 0, 1.6), .7, 70, (1, .8, .5)); area((-.9, -2.3, 2.3), (hx, 0, 1.6), .9, 34, (1, .95, .9))
-sky = np.zeros((256, 4, 3), np.float32); t = np.linspace(1, 0, 256); sky[:] = np.stack([np.interp(t, [0, .25, .5, 1], c) for c in ((1.0, .62, .22, .07), (.80, .70, .42, .20), (.58, .85, .90, .72))], 1)[:, None]; picture("sky", sky, 700, 150, (0, 210, 62), power=1.0)
+sky = np.zeros((256, 4, 3), np.float32); t = np.linspace(1, 0, 256); sky[:] = np.stack([np.interp(t, [.07, .15, .27, .5], c) for c in ((.40, .20, .06, .02), (.62, .48, .30, .17), (.80, .88, .86, .72))], 1)[:, None]; picture("sky", sky, 700, 150, (0, 210, 62), power=1.0)
 cl = mat("cloud", (1, 1, 1), 1, 0, emit=(1, .93, .86), power=.55)
 for cx, cz, k in ((-62, 44, 1.0), (30, 56, 1.3), (76, 34, 1.1), (-20, 78, 1.4)):
     for _ in range(11): bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=24, ring_count=14, location=(cx + r.normal(0, 8 * k), 190, cz + abs(r.normal(0, 2.2 * k)))); o = bpy.context.object; q_ = r.uniform(3, 6.5) * k; o.scale = (q_ * 1.3, q_, q_ * .72); o.data.materials.append(cl); o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
 if WIDE:
     c = cam((0, -2.05, 1.86), (0, 10, .30), 25, roll=2, focus=6, f=14)
-    text("KNOWITBALL", fixed(c, .965, .655, 1.4), .165, (0, 0, 0), depth=.26, face=(1, .62, .02), side=(.22, .06, 0), glow_=.25, align="RIGHT", parent=c); text("STADIUM ROYALE", fixed(c, .965, .905, 1.4), .30, (0, 0, 0), depth=.26, face=(1, 1, .98), side=(.008, .05, .36), glow_=.15, align="RIGHT", parent=c)
+    for w, h, d, m in ((1.49, .485, 1.80, mat("rim", (1, .52, .01), .35, .5, coat=.4)), (1.43, .43, 1.78, mat("sign", (.006, .022, .13), .45, .4))):          # the site board the name is on
+        o = box(-w / 2, w / 2, -h / 2, h / 2, -.02, .02, m, .012); o.parent = c; o.location = fixed(c, .708, .815, d)
+    text("KNOWITBALL", fixed(c, .447, .765, 1.4), .165, (0, 0, 0), depth=.26, face=(1, .52, .0), side=(.40, .12, .0), glow_=.30, align="LEFT", parent=c); text("STADIUM ROYALE", fixed(c, .968, .925, 1.4), .295, (0, 0, 0), depth=.26, face=(1, 1, .98), side=(.008, .05, .36), glow_=.15, align="RIGHT", parent=c)
 else: cam((0, -1.75, 1.88), (0, 10, .10), 27, roll=3, focus=6, f=14)
 done()
