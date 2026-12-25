@@ -100,7 +100,7 @@
 .nend { display: flex; align-items: center; gap: 2px; }
 .notes .seg button { min-height: 34px; padding: 4px 11px; font-size: 14px; }
 .dots.dots { width: 36px; padding: 0; flex: none; }
-.list { overflow-y: auto; overscroll-behavior: contain; margin: 0 -10px; padding: 0 10px 12px; scrollbar-width: thin; }
+.list { grid-row: 2; overflow-y: auto; overscroll-behavior: contain; margin: 0 -10px; padding: 0 10px 12px; scrollbar-width: thin; }
 .none { color: var(--dim); padding: 14px 0; max-width: 40ch; }
 .item { display: flex; gap: 10px; padding: 11px 10px 7px; margin: 0 -10px; border-radius: 10px; }
 .item + .item { background: linear-gradient(var(--line), var(--line)) 10px 0 / calc(100% - 20px) 1px no-repeat; }
