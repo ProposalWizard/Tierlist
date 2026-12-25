@@ -112,3 +112,54 @@ describe("a record that was a mistake", () => {
     const x = typed(9); expect(await say(me, "mark_posted", { post: x.id, video: "short 10" })).toContain("It is now tied to short 010"); expect([9, 11].map((i) => f.r.as(H(), "video.get", { id: f.videos[i]! }).video.stage)).toEqual(["making", "posted"]);
   });
 });
+
+describe("a post that is stopped after its yes", () => {
+  const booked = async (o: { by?: string; said?: string; from?: string } = {}) => { const p = await ready(me); await say(o.by ?? me, "approve", { what: p.id, said: o.said ?? "yes send it", seen: p.seen, ...(o.from ? { from: o.from } : {}) }); d.clock.now += 5 * MIN; f.r.answers.forget(); return p.id; };
+  it("says whose yes it had, when and in which words, so they can be told", async () => {
+    const t = await say(plain, "change_post", { post: await booked(), cancel: true }); expect(t).toMatch(/^Cancelled: s\w+ · short 001 .*\n\nNothing of it goes out\. The video, its words and its versions are all still there\.\n\nIt had Mikey's yes \(today, 10:00, passed on by Mikey's Claude: "yes send it"\)\.$/);
+    // Grok works for everybody, so Harry hears that somebody else stopped what he had said yes to.
+    const id = await booked({ by: grok, said: "yes, send that one", from: "Harry" }); expect(await say(grok, "change_post", { post: id, cancel: true })).toMatch(/\n\nIt had Harry's yes \(today, 10:05, passed on by Grok: "yes, send that one"\)\. Tell them\.$/);
+    const { id: site } = await ready(me); f.r.as(H(), "post.approve", { id: site }); f.r.answers.forget(); expect(await say(me, "change_post", { post: site, cancel: true })).toMatch(/\n\nIt had Harry's yes \(today, 10:10, on the site\)\. Tell them\.$/);
+  });
+  it("says so for the rest, when a part is out", async () => {
+    const { id } = await ready(me, { accounts: ["tiktok", f.acc.me.name] }); f.r.as(H(), "post.approve", { id }); f.r.as(H(), "post.handDone", { targetId: post(id).targets.find((t) => t.accountId === f.acc.me.id)!.id }); f.r.answers.forget();
+    expect(await say(me, "change_post", { post: id, cancel: true })).toMatch(/\n\nIt is already out on .*\(Facebook profile\), and stays there\. A person can take it down in the app itself\.\n\nThe rest had Harry's yes \(today, 10:00, on the site\)\. Tell them\.$/);
+  });
+  it("says nothing of a yes when nobody had given one, and names it after any other change", async () => {
+    const p = await ready(me); expect(await say(me, "change_post", { post: p.id, cancel: true })).not.toMatch(/yes \(|Tell them/); const id = await booked(); expect(first(await say(grok, "change_post", { post: id, time: "22:00" }))).toBe("Changed: it goes out Mon 28 Dec 22:00 (today). It had Mikey's yes, but that was for how it was before, so it needs a new one.");
+  });
+});
+
+describe("a post that did not go out", () => {
+  const TT = "TikTok didn't answer.", set = (id: string, state: string, error: string | null, tries = 0) => { f.r.db.run("UPDATE targets SET state=?, error=?, tries=?, changedAt=? WHERE id=?", state, error, tries, d.clock.now, id); f.r.answers.forget(); }, on = (id: string, p: string) => post(id).targets.find((t) => t.account.platform === p)!;
+  /** One on its way whose time was a minute ago. */
+  const sent = async (accounts: string[] = ["Knowitball tiktok"]) => { const p = await ready(me, { time: "now", day: undefined, accounts }); await say(me, "approve", { what: p.id, said: "yes", seen: p.seen }); d.clock.now += MIN; f.r.answers.forget(); return p.id; };
+  const failed = async () => { const id = await sent(); set(on(id, "tiktok").id, "failed", TT); f.r.db.run("UPDATE posts SET state='failed', changedAt=? WHERE id=?", d.clock.now, id); f.r.db.run("DELETE FROM jobs WHERE key=?", on(id, "tiktok").id); f.r.answers.forget(); return id; };
+  it("says that the hub does not try it again by itself, and what does", async () => {
+    const id = await failed(), t = await say(me, "open", { what: id }); expect(t).toMatch(/\nState: did not post, yes from Mikey .*\nThe hub will not try it again by itself\. change_post with retry sends it again, on the yes this post has \(until 13:00\)\.\n/); expect(t).toContain("- Knowitball (TikTok): did not post · TikTok didn't answer.\n");
+    for (const [name, args] of [["today", {}], ["calendar", {}], ["open", { what: "short 1" }]] as const) expect(await say(grok, name, args), name).toMatch(/did not post · Knowitball \(TikTok\): TikTok didn't answer\. · the hub won't try again by itself/);
+    // A key that can't press "try again" says who can, and where.
+    expect(await say(maker, "open", { what: id })).toMatch(/The hub will not try it again by itself\. .+ can send it again here: https:\/\/hub\.test\/knowitball\/video\/v\w+\?tab=post\n/);
+  });
+  it("hours later it takes a new time and a new yes, given in one go", async () => {
+    const id = await failed(); d.clock.now += 4 * HOUR; f.r.answers.forget(); const t = await say(me, "open", { what: id }); expect(t).toContain("\nThe hub will not try it again by itself. The post is more than 3 hours late, so it needs a new time and a new yes. When Mikey says so: approve, with the new day and time.\n"); expect(await say(me, "today")).toMatch(/TikTok didn't answer\. · more than 3 hours late, so it needs a new time and a new yes\n/);
+    expect(await say(plain, "open", { what: id })).toMatch(/needs a new time and a new yes\. Harry or Mikey can do that here: https/); expect(await say(me, "approve", { what: id, said: "yes, at 8 tonight", seen: post(id).print, time: "20:00" })).toMatch(/^Yes recorded, with Mikey's words .* It goes out Mon 28 Dec 20:00/); expect(post(id)).toMatchObject({ state: "approved" });
+  });
+  it("says when the hub tries again, while it still does, so nobody posts it by hand meanwhile", async () => {
+    const id = await sent(), t = on(id, "tiktok"), next = d.clock.now + 5 * MIN; set(t.id, "preparing", `${TT} The hub will try again.`, 3); f.r.db.run("UPDATE jobs SET runAt=? WHERE id=?", next, `post.step:${t.id}`); f.r.answers.forget(); expect(post(id).targets[0]!.again).toBe(next);
+    const x = await say(me, "open", { what: id }); expect(x).toMatch(/\nState: going out now, yes from Mikey .*\nThe hub is still trying Knowitball \(TikTok\), so nobody posts it there by hand meanwhile\.\n/); expect(x).toContain("- Knowitball (TikTok): getting ready · TikTok didn't answer. The hub tries again by itself at 10:06.\n"); expect(x).not.toMatch(/will try again\.|will not try/);
+    const day = await say(grok, "today"); expect(day).toMatch(/\nGOING OUT NOW\n- s\w+ · short 001 .* · Knowitball \(TikTok\): TikTok didn't answer\. The hub tries again by itself at 10:06\.\n/); expect(day).not.toContain("DID NOT GO OUT"); d.clock.now = next; f.r.answers.forget(); expect(await say(me, "open", { what: id })).toContain("tries again by itself in a moment.");
+    // It was sent, and nobody knows yet whether it is out: then looking is all it does.
+    set(t.id, "checking", "TikTok hasn't said whether this is out. The hub will try again.", 1); expect(await say(me, "open", { what: id })).toContain("TikTok hasn't said whether this is out. The hub looks again by itself in a moment.");
+  });
+  it("tells one account from the other, also when both have the same words", async () => {
+    const id = await sent(["Knowitball tiktok", "Knowitball youtube"]), tt = on(id, "tiktok"), yt = on(id, "youtube"); set(tt.id, "failed", TT); set(yt.id, "preparing", "YouTube is busy. The hub will try again.", 2); f.r.db.run("UPDATE jobs SET runAt=? WHERE id=?", d.clock.now + 2 * HOUR, `post.step:${yt.id}`); f.r.answers.forget(); const t = await say(me, "open", { what: id });
+    expect(t).toContain("\nThe hub will not try Knowitball (TikTok) again by itself. change_post with retry sends it again, on the yes this post has (until 13:00). The hub is still trying Knowitball (YouTube), so nobody posts it there by hand meanwhile.\n"); expect(t).toMatch(/- Knowitball \(TikTok\): did not post · TikTok didn't answer\.\n/); expect(t).toMatch(/- Knowitball \(YouTube\): getting ready · YouTube is busy\. The hub tries again by itself at 12:01\.\n/);
+    // In today it stands once, with what is lost: that is the one somebody has to do something about.
+    const day = await say(me, "today"); expect(day).not.toContain("GOING OUT NOW"); expect(day).toMatch(/\nDID NOT GO OUT [^\n]*\n- s\w+ · [^\n]*Knowitball \(TikTok\): TikTok didn't answer\. · the hub won't try again by itself · Knowitball \(YouTube\): YouTube is busy\. The hub tries again by itself at 12:01\.\n\n/);
+  });
+  it("has no second try to offer when the video was put away, or is there already", async () => {
+    const id = await failed(); f.r.as(H(), "video.archive", { id: f.videos[0]! }); f.r.answers.forget(); expect(await say(me, "open", { what: id })).toContain("The hub will not try it again by itself. Its video was put away, so that has to come back first.\n"); f.r.as(H(), "video.archive", { id: f.videos[0]!, on: false }); f.r.answers.forget();
+    f.r.as(H(), "post.log", { accountId: f.acc.tt.id, videoId: f.videos[0]!, again: true }); f.r.answers.forget(); const t = await say(me, "open", { what: id }); expect(t).toMatch(/\nThe hub will not try it again by itself\.\n/); expect(t).toMatch(/\nThe video is out already on Knowitball \(TikTok\), since Mon 28 Dec 10:01 \(today\)\.\n/);
+  });
+});

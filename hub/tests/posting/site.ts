@@ -119,7 +119,9 @@ export class Site {
     void mine.run(on, () => this.space.alarm()).catch(() => { if (still()) this.setAlarm(this.w.time.now + 2 * SEC); }).finally(() => { if (!still()) return; this.ringing = 0; if (this.alarm != null && this.alarm <= this.w.time.now) this.ring(); });
     this.w.time.at(this.w.time.now + 15 * MIN, () => { if (still()) { this.stop(); this.start(); } });
   }
-  private made1() { return new Space({ storage: this.storage, setWebSocketAutoResponse() {}, blockConcurrencyWhile: (fn: () => Promise<void>) => fn(), getWebSockets: () => [] } as never, { SITE: "https://hub.test", HUB_SECRET: SECRET, MEDIA: this.bucket, DIRECTORY: this.book } as never); }
+  private made1() { return new Space({ storage: this.storage, setWebSocketAutoResponse() {}, blockConcurrencyWhile: (fn: () => Promise<void>) => fn(), getWebSockets: () => [this.screen] } as never, { SITE: "https://hub.test", HUB_SECRET: SECRET, MEDIA: this.bucket, DIRECTORY: this.book } as never); }
+  /** One open screen, and which areas it was told about. */
+  readonly heard = new Set<string>(); private screen = { send: (m: string) => { for (const a of (JSON.parse(m) as { changed: string[] }).changed) this.heard.add(a); }, close() {} };
   /** A second copy of the profile wakes up on the same storage while the first is still busy. Both clocks run from here on, until the site stops. Cloudflare promises that this can't do any harm, but nothing should depend on it. */
   twin() { this.other = this.made1(); }
   /** Everything in memory is gone, half-done requests too. What was written down stays. */

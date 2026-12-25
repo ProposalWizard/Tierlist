@@ -62,13 +62,13 @@ function readyOr(d: Desk, p: T.PostView, done = "Saved"): string { const stop = 
 /* ---------------------------------------------------------------- change */
 export const changePost = tool({
   name: "change_post", title: "Change a post", uses: ["post.move", "post.accounts", "post.words", "post.version", "post.note", "post.cancel", "post.retry"],
-  about: "Moves, changes or cancels a post that has not gone out: time, accounts, words, version. Or tries the accounts that failed again. After a change a post needs a new yes.",
+  about: "Moves, changes or cancels a post that has not gone out: time, accounts, words, version. Every such change needs a new yes. Or sends the accounts that failed again (retry), on the yes it has.",
   args: z.strictObject({
     post: z.string().describe("s..., or the video if it has one open post"), day: zDay, time: zTime, only: zAccounts.describe("Move just these to that time (\"make tiktok 8pm\")"), accounts: zAccounts.describe("The whole new list. Or use add and drop"), add: zAccounts, drop: zAccounts, words: zWords.meta({ ...BRIEF, description: "Each: accounts (left out: all), title, caption, hashtags (list), first_comment, link, tags (list), settings" }), version: z.string().optional(), note: z.string().optional(), retry: z.boolean().optional().describe("Send the failed ones again"), cancel: z.boolean().optional(),
   }),
   run: (d, a) => {
-    let p = thePost(d, a.post, a.cancel === true); const v = d.ask("video.find", { q: p.video.id }).video!, was = p.state, did: string[] = [], notes: string[] = [];
-    if (a.cancel) { d.ask("post.cancel", { id: p.id }); const out = live(p).filter((t) => t.state === "done"); return parts(`Cancelled: ${postLine(d, p, { state: false })}.`, out.length ? `It is already out on ${places(out.map((t) => t.account))}, and stays there. A person can take it down in the app itself.` : "Nothing of it goes out. The video, its words and its versions are all still there."); }
+    let p = thePost(d, a.post, a.cancel === true); const v = d.ask("video.find", { q: p.video.id }).video!, was = p.state, had = p, did: string[] = [], notes: string[] = [];
+    if (a.cancel) { d.ask("post.cancel", { id: p.id }); const out = live(p).filter((t) => t.state === "done"); return parts(`Cancelled: ${postLine(d, p, { state: false })}.`, out.length ? `It is already out on ${places(out.map((t) => t.account))}, and stays there. A person can take it down in the app itself.` : "Nothing of it goes out. The video, its words and its versions are all still there.", theirYes(d, had, out.length > 0)); }
     let left: T.PostView | null = null; if (a.only?.length) { const x = split(d, a, p, v); p = x.p; left = x.left; const one = live(p).length === 1; if (left) did.push(`${places(live(p).map((t) => t.account))} ${one ? "goes" : "go"} out ${p.at ? d.when(p.at) : "as soon as somebody says yes"} now, as a post of ${one ? "its" : "their"} own`); }
     if (a.version) { const r = theVersion(v, d.ask("video.get", { id: v.id }).versions, a.version)!; p = d.ask("post.version", { id: p.id, versionId: r.id }); did.push(`it uses version ${r.n}`); }
     if (a.accounts?.length || a.add?.length || a.drop?.length) {
@@ -90,9 +90,14 @@ export const changePost = tool({
     }
     else if (when) { p = d.ask("post.move", { id: p.id, ...when.when }); did.push(p.at ? `it goes out ${d.when(p.at)}` : "it goes out as soon as somebody says yes"); }
     if (!did.length) throw oops("bad", "Say what to change."); p = d.ask("post.get", { id: p.id }); if (left) left = d.ask("post.get", { id: left.id }); const again = was === "approved" && (p.state === "draft" || left?.state === "draft"), what = `Changed: ${list(did)}`;
-    return parts(`${p.state === "draft" ? readyOr(d, p, what) : `${what}.`}${again ? ` It had its yes, but that was for how it was before, so ${left && left.state === "draft" ? "both need" : "it needs"} a new one.` : ""}`, postFull(d, p, { said: p.state === "draft" }), left && `The rest stays as it was: ${postLine(d, left)}`, notes.join(" "), p.state === "draft" ? askYes(d, p) : `In the hub: ${d.url(`video/${v.id}?tab=post`)}`);
+    return parts(`${p.state === "draft" ? readyOr(d, p, what) : `${what}.`}${again ? ` It had ${had.approvedBy ? `${d.name(had.approvedBy)}'s` : "its"} yes, but that was for how it was before, so ${left && left.state === "draft" ? "both need" : "it needs"} a new one.` : ""}`, postFull(d, p, { said: p.state === "draft" }), left && `The rest stays as it was: ${postLine(d, left)}`, notes.join(" "), p.state === "draft" ? askYes(d, p) : `In the hub: ${d.url(`video/${v.id}?tab=post`)}`);
   },
 });
+/** Whoever said yes thinks it goes out, so they have to hear that it doesn't. In somebody's own chat, about their own yes, they know. */
+function theirYes(d: Desk, p: T.PostView, some: boolean): string | null {
+  if (!p.approvedBy) return null; const how = p.approvedHow && !p.approvedHow.startsWith("on the site") ? `, ${line(p.approvedHow, 220)}` : ", on the site";
+  return `${some ? "The rest" : "It"} had ${d.name(p.approvedBy)}'s yes (${p.approvedAt ? d.mid(p.approvedAt) : "some time ago"}${how}).${d.own && p.approvedBy === d.who.personId ? "" : " Tell them."}`;
+}
 /** Why it did not go out last time, in the platform's own words. */
 function lastTime(bad: T.TargetView[]): string {
   const same = new Map<string, T.TargetView[]>(); for (const t of bad) { const k = line(t.error, 200); same.set(k, [...(same.get(k) ?? []), t]); }

@@ -45,11 +45,14 @@ const REMOVED = { n: 0, files: [] as string[], posterId: null, sheetId: null, se
 export const SHOWN = "NOT EXISTS (SELECT 1 FROM videos WHERE videos.id=posts.videoId AND videos.archivedAt IS NOT NULL)";
 /** Not out, and it could still send another version. */
 const waits = (p: Pick<T.Post, "state">) => p.state === "draft" || p.state === "approved" || p.state === "failed";
+const ENDED: ReadonlySet<T.Target["state"]> = new Set<T.Target["state"]>(["done", "failed", "hand", "cancelled"]);
 export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
   if (!posts.length) return [];
   const ids = posts.map((p) => p.id);
   // In the order they were picked. Put in order here, because the database would count every row once more for it.
   const targets = each<{ row: number }>(c, ids, (l) => `SELECT rowid row,* FROM targets WHERE postId IN (${l})`).sort((x, y) => x.row - y.row).map(({ row: _, ...r }) => c.t.targets.read(r));
+  // Where something went wrong and the hub is still at it, its next go is in the list of jobs.
+  const held = targets.filter((t) => t.error && !ENDED.has(t.state)).map((t) => `post.step:${t.id}`), next = new Map(each<{ key: string; runAt: number }>(c, held, (l) => `SELECT key,runAt FROM jobs WHERE id IN (${l})`).map((j) => [j.key, j.runAt]));
   const videos = c.t.videos.many(posts.map((p) => p.videoId)), used = new Set(posts.map((p) => p.versionId)), versions = c.t.versions.many([...used, ...posts.map((p) => (waits(p) ? videos.get(p.videoId)!.latestVersionId : null))]), accounts = c.t.accounts.many(targets.map((t) => t.accountId));
   const files = c.t.files.many([...[...versions.values()].filter((v) => used.has(v.id)).flatMap((v) => [v.posterId, ...v.files]), ...[...videos.values()].map((v) => v.coverId)]);
   return posts.map((p) => {
@@ -58,7 +61,7 @@ export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
     const live = p.state === "draft" || p.state === "approved" || p.state === "failed" || p.state === "part";
     const tv: T.TargetView[] = targets.filter((t) => t.postId === p.id).map((t) => {
       const a = accounts.get(t.accountId)!;
-      return { ...t, step: null, account: { id: a.id, name: a.name, platform: a.platform, how: a.how, handle: a.handle, state: a.state, url: a.url }, text: sentText(a.platform, p.kind, t.words),
+      return { ...t, step: null, again: next.get(t.id) ?? null, account: { id: a.id, name: a.name, platform: a.platform, how: a.how, handle: a.handle, state: a.state, url: a.url }, text: sentText(a.platform, p.kind, t.words),
         problems: !live || t.state === "done" || t.state === "cancelled" ? [] : a.archivedAt ? [{ level: "stop" as const, where: "account" as const, text: `${a.name} was put away. Bring it back on Accounts, or take it out.`, accountId: a.id }] : checkTarget({ platform: a.platform, name: a.name, kind: p.kind, how: a.how, connected: a.state === "ok" || a.how === "hand" || a.how === "practice", words: t.words, files: facts }).map((x) => ({ ...x, accountId: a.id })) };
     });
     const missed = p.state === "draft" && p.at != null && p.at < c.now, last = waits(p) && !tv.some((t) => t.state === "done") ? versions.get(v.latestVersionId ?? "") : undefined, newer: T.NewerVersion | null = last && last.n > ver.n ? { id: last.id, n: last.n, approved: !!last.approvedAt, takes: p.state === "draft" && !p.pinned, by: last.by, via: last.via, label: last.label, at: last.at, note: last.note } : null;

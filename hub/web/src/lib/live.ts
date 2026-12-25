@@ -24,7 +24,7 @@ export function startLive(space: string, removed: (why: string) => void, today: 
   function ask(all = false) {
     clearTimeout(turn); turn = 0; if (document.visibilityState !== "visible") return;
     const now = Date.now(), go = [...news].filter((a) => all || due(a) <= now + 50), old = before; for (const a of go) { news.delete(a); asked.set(kind(a), now); } before = 0;
-    if (go.length || old) refresh(space, go, old); /* What someone may do lives in the address book, so an open page changes its buttons at once. */ if (go.includes("people")) refreshBook(); plan();
+    if (go.length || old || all) refresh(space, go, old, all || now - own.at < OWN); /* What someone may do lives in the address book, so an open page changes its buttons at once. */ if (go.includes("people")) refreshBook(); plan();
   }
 
   const later = () => { if (stopped) return; clearTimeout(timer); timer = window.setTimeout(open, Math.min(30_000, 800 * 2 ** tries++) * (0.7 + Math.random() * 0.6)); };

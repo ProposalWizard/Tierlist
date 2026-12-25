@@ -7,7 +7,7 @@ import { RULES, type ActionName, type ArgsOf, type ResultOf, type RuleName } fro
 import { guard, oops, type Actor, type Def, type z } from "../../core/kit";
 import { KIND_NAMES, PLATFORM, STAGE_NAMES, type Kind, type Platform } from "../../../shared/lists";
 import type { JOB_WORDS } from "../../../shared/jobs";
-import { ago, clockOf, dayOf, daysBetween, midWhen, niceDay, short } from "../../../shared/time";
+import { ago, clockOf, dayOf, daysBetween, midWhen, niceDay, short, soonWhen } from "../../../shared/time";
 import type * as T from "../../../shared/types";
 
 /** Where to send a file that a chat asked to upload. */
@@ -58,6 +58,7 @@ export class Desk {
   when(ms: number): string { const day = dayOf(ms, this.space.tz); return `${niceDay(day, this.today)} ${clockOf(ms, this.space.tz)}${this.near(day)}`; }
   /** The same in the middle of a sentence: "today, 18:00". */
   mid(ms: number): string { return midWhen(ms, this.space.tz, this.now); }
+  soon(ms: number): string { return soonWhen(ms, this.space.tz, this.now); }
   day(day: string): string { return niceDay(day, this.today) + this.near(day); }
   private near(day: string) { const n = daysBetween(this.today, day); return n === 0 ? " (today)" : n === 1 ? " (tomorrow)" : n === -1 ? " (yesterday)" : ""; }
   ago(ms: number): string { return ago(ms, this.now); }

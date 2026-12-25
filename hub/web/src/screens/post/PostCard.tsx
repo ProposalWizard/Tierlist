@@ -2,7 +2,8 @@
 import { ArrowUpRight, CalendarClock, Ellipsis, Hand, ImageIcon, ListPlus, Pencil, RotateCw, SkipForward, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "wouter";
-import { TOO_LATE } from "../../../../shared/post";
+import { TOO_LATE, wrongWords } from "../../../../shared/post";
+import { soonWhen } from "../../../../shared/time";
 import type { PostView, Published, TargetView } from "../../../../shared/types";
 import { Button, ButtonLink, cx, IconButton, Menu, PlatformMark, sure, toast } from "../../kit";
 import { useAct } from "../../lib/hub";
@@ -71,7 +72,7 @@ export function PostCard({ post: p, data }: { post: PostView; data: VideoData })
             </div>
             {t.state === "failed" && old && <p className={css.changed}>{old}</p>}
             {!done && <Shown platform={t.account.platform} kind={p.kind} words={t.words} whole={t.state === "failed" && !!old} />}
-            {t.error && !done && <p className={t.state === "failed" ? css.stopline : css.warnline}>{t.error}{t.state !== "failed" && t.tries > 0 && !/again\.$/.test(t.error) && " The hub tries again by itself."}</p>}
+            {t.error && !done && <p className={t.state === "failed" ? css.stopline : css.warnline}>{wrongWords(t, (ms) => soonWhen(ms, when.tz, now))}</p>}
             {(look || retryOne) && <div className={cx("row", css.start)}>
               {look && <Button small icon={Hand} onClick={() => setWin({ is: "mine", target: t.id })}>I posted it myself</Button>}
               {retryOne && <Button go={!look} small icon={RotateCw} busy={retry.busy} onClick={() => again(t)}>{late ? "Post it now" : "Try again"}</Button>}
