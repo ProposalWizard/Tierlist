@@ -89,6 +89,7 @@ import { runStretch } from "@/lib/star/stretchRun";
 import { hookCheck, subComesOnNow, SUB_OFF_ENERGY, SUB_TIRED_FROM, HOOK_LEGS_FLOOR, type HookReason } from "@/lib/star/selection";
 import { replacementFor, subWords, tiredWarning, type SubBoardInfo } from "@/lib/star/subBoard";
 import SubBoard from "./SubBoard";
+import { firstHalfStats, managerHalfTimeLine } from "@/lib/star/halfTime";
 import type { ChanceEntry, ChanceOutcome } from "@/lib/star/chanceLog";
 import { GOAL_LINES, ASSIST_LINES } from "@/lib/star/commentaryExtra";
 
@@ -11232,6 +11233,17 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     </div>
   );
 
+  /** M8: the half-time card. Built only while half time waits. */
+  const halfTimeInfo = () => {
+    const passes = stats.passes, passPct = passes > 0 ? Math.round((stats.passesCompleted / passes) * 100) : 0;
+    const you = { goals: stats.goals, assists: stats.assists, passes, passPct,
+      rating: regressForMinutes(ratingSoFar(stats, displayScore.user, displayScore.opp), Math.max(1, HALF_TIME_MINUTE - enteredAtRef.current)) };
+    return {
+      stats: firstHalfStats(radarTraceRef.current.values(), { user: displayScore.user, opponent: displayScore.opp }), you,
+      manager: managerHalfTimeLine({ you, us: displayScore.user, them: displayScore.opp, energy: liveEnergy, cans: farewell ? 0 : (career?.kibCans?.basic ?? 0) - kibUsed,
+        seed: (career?.week ?? 0) * 7 + (career?.season ?? 0) }),
+    };
+  };
   const passPct = stats.passes > 0 ? Math.round((stats.passesCompleted / stats.passes) * 100) : 0;
 
   // A crisp black outline around white club-name text, so it stays legible
@@ -11734,6 +11746,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             onOpenScores={liveWeekRef.current && liveWeekRef.current.fixtures.length ? () => setScoresOpen(true) : undefined}
             homeTeam={homeTeam}
             userIsHome={fixture ? !!fixture.home : true}
+            halfTime={pause?.halfTime ? halfTimeInfo() : undefined}
             radar={radarLook === "new" && matchMode ? (
               <LiveRadar
                 trace={radarTraceRef.current}
