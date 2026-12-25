@@ -89,7 +89,8 @@ export class Ctx {
 
   /* work for later, done outside the action */
   job(kind: string, key: string, runAt = this.now, data: Record<string, unknown> | null = null) {
-    this.db.run("INSERT INTO jobs (id,kind,key,runAt,tries,data) VALUES (?,?,?,?,0,?) ON CONFLICT(id) DO UPDATE SET runAt=excluded.runAt, tries=0, data=excluded.data", `${kind}:${key}`, kind, key, Math.round(runAt), data ? JSON.stringify(data) : null);
+    // One that is running tells by its time that it was asked for again, so that is never the same time twice.
+    this.db.run("INSERT INTO jobs (id,kind,key,runAt,tries,data) VALUES (?,?,?,?,0,?) ON CONFLICT(id) DO UPDATE SET runAt=excluded.runAt+(jobs.busyUntil IS NOT NULL AND jobs.runAt=excluded.runAt), tries=0, data=excluded.data", `${kind}:${key}`, kind, key, Math.round(runAt), data ? JSON.stringify(data) : null);
   }
   dropJob(kind: string, key: string) { this.db.run("DELETE FROM jobs WHERE id=?", `${kind}:${key}`); }
 
