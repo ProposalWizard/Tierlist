@@ -2,9 +2,19 @@
  * Pictures taken from a video, made in this browser: a poster, and a "contact sheet" of many frames with their times, so
  * any Claude can look at a video without playing it. Works on a file from this device or one of our own links.
  */
+import { readFilm, type Film } from "../../../shared/film";
 import { clip } from "../../../shared/time";
 
 export interface Facts { seconds: number | null; width: number | null; height: number | null }
+/** What an MP4 or MOV says about itself (exact pictures, kind, sound), from two or three small pieces of it. Null for other kinds. */
+export async function filmOf(src: Blob | string): Promise<Film | null> {
+  try {
+    if (typeof src !== "string") return await readFilm(async (a, b) => new Uint8Array(await src.slice(a, b).arrayBuffer()), src.size);
+    let size = 0; // "no-store": the player is reading the same address, and a browser lets only one of them write its cache.
+    const get = async (a: number, b: number) => { const r = await fetch(src, { headers: { range: `bytes=${a}-${b - 1}` }, cache: "no-store", signal: AbortSignal.timeout(30_000) }); if (r.status !== 206) { void r.body?.cancel(); throw new Error("no pieces"); } size ||= Number(/\/(\d+)$/.exec(r.headers.get("content-range") ?? "")?.[1] ?? 0); return new Uint8Array(await r.arrayBuffer()); };
+    const first = await get(0, 96 * 1024); return await readFilm(async (a, b) => (b <= first.length ? first.subarray(a, b) : get(a, b)), size);
+  } catch { return null; }
+}
 const until = (el: EventTarget, good: string, ms: number) => new Promise<void>((ok, no) => { const t = setTimeout(() => end(() => no(new Error("too slow"))), ms), yes = () => end(ok), bad = () => end(() => no(new Error("can't read it"))); function end(f: () => void) { clearTimeout(t); el.removeEventListener(good, yes); el.removeEventListener("error", bad); f(); } el.addEventListener(good, yes); el.addEventListener("error", bad); });
 const urlFor = (src: Blob | string) => (typeof src === "string" ? { url: src, free: () => {} } : (() => { const url = URL.createObjectURL(src); return { url, free: () => URL.revokeObjectURL(url) }; })());
 
@@ -15,7 +25,9 @@ const shut = (v: HTMLVideoElement) => { v.removeAttribute("src"); v.load(); };
 
 /** Length and size of a video or picture. Nulls when this browser can't read it (the upload still works). */
 export async function factsOf(src: Blob, type: string): Promise<Facts> {
-  const none: Facts = { seconds: null, width: null, height: null }, u = urlFor(src);
+  const none: Facts = { seconds: null, width: null, height: null };
+  if (type.startsWith("video/")) { const f = await filmOf(src); if (f?.seconds && f.width && f.height) return { seconds: Math.round(f.seconds * 100) / 100, width: f.width, height: f.height }; }
+  const u = urlFor(src);
   try {
     if (type.startsWith("video/")) { const v = await open(u.url), f = { seconds: Number.isFinite(v.duration) ? Math.round(v.duration * 100) / 100 : null, width: v.videoWidth || null, height: v.videoHeight || null }; shut(v); return f; }
     if (type.startsWith("image/")) { const i = new Image(); i.src = u.url; await i.decode(); return { seconds: null, width: i.naturalWidth || null, height: i.naturalHeight || null }; }

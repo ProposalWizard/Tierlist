@@ -7,6 +7,7 @@ Open `config.json`. Change `post` to the day the short goes up (Day 1 = 25 Jul 2
 
 ```
 python3 build/make.py s1      (or s2, s3, all)
+python3 build/covers.py       (the three covers, they carry the day too)
 ```
 
 The voice, the captions, the chip on screen, the teleprompter, the upload words and the tables below all follow. **Set today:** short 1 on 26 Dec (Day 155), short 2 on 27 Dec (Day 156), short 3 on 28 Dec (Day 157).
@@ -14,9 +15,18 @@ The voice, the captions, the chip on screen, the teleprompter, the upload words 
 ## Drop your own voice in
 The voice in the files is a **guide only** (free, offline, bm_george). It is not a clone of anybody.
 
-1. Read `kit/teleprompter.html`. One short in one go, a second of quiet between lines.
-2. Save each line as its own file: `.recordings/v81-devlog-shorts/harry/s1/L1.wav`, `L2.wav` and so on (wav, m4a, mp3 or mp4).
-3. Run `make.py s1` again. Your lines are used, any missing line stays as the guide, and the pictures move to fit your pace.
+1. Read `kit/teleprompter.html` (or Saturday's page, `../read-aloud/sat-26-dec.html`). One short in one go, a second of quiet between lines. Fluffed one? Say it again, the last good read is used.
+2. Run this on the recording. It cuts it into the nine lines, puts them in and makes the short again, with the pictures timed to your pace:
+
+```
+python3 build/take.py s1 "/path/to/the-recording.m4a" --make      (or s2, s3; or all, for one recording of all three)
+```
+
+The new file is saved as v2. The guide version, v1, is never written over. How long it takes: `kit/when-recordings-arrive.md`.
+By hand instead: one file per line in `.recordings/v81-devlog-shorts/harry/s1/L1.wav`, `L2.wav` and so on, then `python3 build/make.py s1`.
+
+## Covers
+`.recordings/v81-devlog-shorts/covers/`, one per short: "Blocked by my team-mate", "Centre-back won this?", "Where's the grass?". Made for the cover, not a frame of the video: the game's own 3D men, posed by `build/cover_scene.mjs`. One layout for the series, title and picture inside y 285 to 1635. The game's golden boot has three stripes on its side that look like a sports brand's mark, so they are painted out here. Change a pose or a title at the top of `build/covers.py`, then `python3 build/covers.py --men`.
 
 ## What is real and what is not
 - **REAL** = today's game, running, filmed picture by picture.
@@ -46,36 +56,36 @@ Day 155. 36.7 s with the guide voice.
 
 ### Short 2: a centre-back won the Golden Boot
 <!-- table s2 -->
-Day 156. Not rendered yet.
+Day 156. 40.6 s with the guide voice.
 
 | Time | Voice | On screen | Real? | Source |
 |---|---|---|---|---|
-|  | A centre-back won the Golden Boot in my football game. | The awards night. Khusanov walks up for the Golden Boot. | ILLUSTRATION: real screen, the winner typed back in | Note 0.37, `lib/patchNotesData.ts:10239` ("A centre-back won the Golden Boot as a striker") |
-|  | Day one fifty-six of building it, and he got twenty-four goals. | He lifts the trophy. The game's own words: GOLDEN BOOT, 24 GOALS. | ILLUSTRATION: real screen, the winner typed back in | 24 goals: `lib/star/leagueSquads.ts:162-166` (Mikey's playtest, 8 Oct 2026) |
-|  | That's Khusanov, from Man City. He's a defender, and he's beaten every striker in the league. | Frozen. Ring round him, arrow from the label CENTRE-BACK. | ILLUSTRATION: real screen, the winner typed back in | `:10240` ("Man City's Khusanov"). Centre-back in the game's own squad data |
-|  | Which means you could score twenty-three as a striker and lose it to a man who's meant to be marking you. | Drawn top scorers list: YOU on 23 with the trophy, then he slides in above on 24 and takes it. | ILLUSTRATION: drawn, a what-if | 24 as above. 23 is only one goal fewer, not a real save |
-|  | City didn't have a second real striker, so the squad builder called him one, and he scored like one. | Drawn striker places: Haaland, then nobody, then Khusanov, and his label turns from CB to ST. | ILLUSTRATION: drawn | `:10240`: "called him their second striker because no second real striker filled the slot"; "scored like one": `leagueSquads.ts:166` |
-|  | Now a player keeps his own position, even when he's filling in. | The label turns back to CB, in green. | ILLUSTRATION: drawn | `:10240`: "A player now keeps his own position" |
-|  | Run the season again and it's Igor Thiago on twenty-two, who actually plays up front. | The same awards night, same moment, same ring and arrow. Igor Thiago, 22 goals, STRIKER. | REAL: today's game | MEASURED: one season played by today's game (seed 7, `build/film/sim.mts.txt`): Igor Thiago 22, Doku 17, Szoboszlai 15 |
-|  | We checked nineteen seasons, and every winner's been a proper attacker. | 19 ticks, one per season. | ILLUSTRATION: drawn | `:10240`: "19 real-data seasons: every Golden Boot winner a real attacker" |
-|  | So what should I fix next? | End card: the question, Discord, knowitball.co.uk. | Drawn | RUL-KIB-009 |
+| 0.0 | A centre-back won the Golden Boot in my football game. | The awards night. Khusanov walks up for the Golden Boot. | ILLUSTRATION: real screen, the winner typed back in | Note 0.37, `lib/patchNotesData.ts:10239` ("A centre-back won the Golden Boot as a striker") |
+| 3.3 | Day one fifty-six of building it, and he got twenty-four goals. | He lifts the trophy. The game's own words: GOLDEN BOOT, 24 GOALS. | ILLUSTRATION: real screen, the winner typed back in | 24 goals: `lib/star/leagueSquads.ts:162-166` (Mikey's playtest, 8 Oct 2026) |
+| 7.0 | That's Khusanov, from Man City. He's a defender, and he's beaten every striker in the league. | Frozen. Ring round him, arrow from the label CENTRE-BACK. Then the game's own list of the three nominees, ring round his name. | ILLUSTRATION: real screen, the winner typed back in | `:10240` ("Man City's Khusanov"). Centre-back in the game's own squad data |
+| 12.4 | Which means you could score twenty-three as a striker and lose it to a man who's meant to be marking you. | Drawn top scorers list: YOU on 23 with the trophy, then he slides in above on 24 and takes it. | ILLUSTRATION: drawn, a what-if | 24 as above. 23 is only one goal fewer, not a real save |
+| 17.9 | City didn't have a second real striker, so the squad builder called him one, and he scored like one. | Drawn striker places: Haaland, then nobody, then Khusanov, and his label turns from CB to ST. | ILLUSTRATION: drawn | `:10240`: "called him their second striker because no second real striker filled the slot"; "scored like one": `leagueSquads.ts:166` |
+| 23.4 | Now a player keeps his own position, even when he's filling in. | The label turns back to CB, in green. | ILLUSTRATION: drawn | `:10240`: "A player now keeps his own position" |
+| 27.1 | Run the season again and it's Igor Thiago on twenty-two, who actually plays up front. | Today's game, same night. Igor Thiago walks up, lifts the trophy, then frozen at the same moment: same ring, same arrow, STRIKER. | REAL: today's game | MEASURED: one season played by today's game (seed 7, `build/film/sim.mts.txt`): Igor Thiago 22, Doku 17, Szoboszlai 15 |
+| 32.7 | We checked nineteen seasons, and every winner's been a proper attacker. | 19 ticks, one per season. | ILLUSTRATION: drawn | `:10240`: "19 real-data seasons: every Golden Boot winner a real attacker" |
+| 36.7 | So what should I fix next? | End card: the question, Discord, knowitball.co.uk. | Drawn | RUL-KIB-009 |
 <!-- /table s2 -->
 
 ### Short 3: we forgot to draw the grass
 <!-- table s3 -->
-Day 157. Not rendered yet.
+Day 157. 37.4 s with the guide voice.
 
 | Time | Voice | On screen | Real? | Source |
 |---|---|---|---|---|
-|  | We built a goalkeeper mode and forgot to draw the grass. | A full-stretch dive and save, over nothing: no pitch under him. | ILLUSTRATION: real mode, old bug put back | Note 0.2, `lib/patchNotesData.ts:23008` ("grass — was silently never drawn at all") |
-|  | Day one fifty-seven of building my football game, and we got told it looks like an ice rink. | Shots coming in. The bug report pops up, word for word. | ILLUSTRATION: real mode, old bug put back | `SESSION_LOG.md:418` ("i dont even see any green lol wheres the pitch it looks like im on an ice rink") |
-|  | Look what he's standing on. There's meant to be a whole pitch under him. | Frozen. Ring round the keeper, arrow to the bare floor. | ILLUSTRATION: real mode, old bug put back | `:23061`: "the whole fill, stripes, goal line, all of it, silently skipped drawing" |
-|  | And when you dive for a ball, you can't even see your own goal line. | Mid-dive, stopped. Yellow dashes where the goal line should be. | ILLUSTRATION: real mode, old bug put back | `:23061`, the goal line was part of what was skipped |
-|  | To be fair, we had drawn it. It started five centimetres from the camera, and the camera ignores anything closer than thirty-five. | Drawn from the side: camera, pitch starting at 5 cm, everything under 35 cm ignored. | ILLUSTRATION: drawn | `:23059` (0.05 m in front of the camera); `SESSION_LOG.md:419` (the camera ignores anything nearer than 0.35 m) |
-|  | So it skipped the whole pitch and never told us. | The whole pitch vanishes: SKIPPED. | ILLUSTRATION: drawn | `:23061`: "Nothing else on screen depended on it, so nothing else looked wrong" |
-|  | Now the grass starts at the bottom of your screen. | The same frozen moment. Grass comes up from the bottom, same ring, same arrow, the tag turns to NOW. | REAL: today's game | `SESSION_LOG.md:419`: the near edge now lands "on the canvas's own bottom row" |
-|  | Same shot, same dive, and he's finally got something to land on. | The same shot and the same dive, on grass. Save. | REAL: today's game | MEASURED: strike and save fall on the same frame numbers in both clips |
-|  | Go on then, what should I fix next? | End card: the question, Discord, knowitball.co.uk. | Drawn | RUL-KIB-009 |
+| 0.0 | We built a goalkeeper mode and forgot to draw the grass. | A full-stretch dive and save, over nothing: no pitch under him. | ILLUSTRATION: real mode, old bug put back | Note 0.2, `lib/patchNotesData.ts:23008` ("grass — was silently never drawn at all") |
+| 3.3 | Day one fifty-seven of building my football game, and we got told it looks like an ice rink. | Shots coming in. The bug report pops up, word for word. | ILLUSTRATION: real mode, old bug put back | `SESSION_LOG.md:418` ("i dont even see any green lol wheres the pitch it looks like im on an ice rink") |
+| 8.5 | Look what he's standing on. There's meant to be a whole pitch under him. | Frozen. Ring round the keeper, arrow to the bare floor. | ILLUSTRATION: real mode, old bug put back | `:23061`: "the whole fill, stripes, goal line, all of it, silently skipped drawing" |
+| 12.2 | And when you dive for a ball, you can't even see your own goal line. | Mid-dive, stopped. Yellow dashes where the goal line should be. | ILLUSTRATION: real mode, old bug put back | `:23061`, the goal line was part of what was skipped |
+| 15.8 | To be fair, we had drawn it. It started five centimetres from the camera, and the camera ignores anything closer than thirty-five. | Drawn from the side: camera, pitch starting at 5 cm, everything under 35 cm ignored. | ILLUSTRATION: drawn | `:23059` (0.05 m in front of the camera); `SESSION_LOG.md:419` (the camera ignores anything nearer than 0.35 m) |
+| 23.2 | So it skipped the whole pitch and never told us. | The whole pitch vanishes: SKIPPED. | ILLUSTRATION: drawn | `:23061`: "Nothing else on screen depended on it, so nothing else looked wrong" |
+| 25.9 | Now the grass starts at the bottom of your screen. | The same frozen moment. Grass comes up from the bottom, same ring, same arrow, the tag turns to NOW. | REAL: today's game | `SESSION_LOG.md:419`: the near edge now lands "on the canvas's own bottom row" |
+| 28.7 | Same shot, same dive, and he's finally got something to land on. | The same shot and the same dive, on grass. Save. | REAL: today's game | MEASURED: strike and save fall on the same frame numbers in both clips |
+| 33.0 | Go on then, what should I fix next? | End card: the question, Discord, knowitball.co.uk. | Drawn | RUL-KIB-009 |
 <!-- /table s3 -->
 
 ## Every sound, and what it belongs to
@@ -94,6 +104,16 @@ No whooshes, dings or music. Each sound is the game's own file (`public/sfx/`) o
 | 1 | 27.10 | `crowd-cheer-stadium` | the crowd, on the goal |
 | 1 | 0.0 to 15.0 | `match-crowd`, very low | the real match picture is up |
 | 1 | 19.8 to 28.3 | `match-crowd`, very low | the real match picture is up |
+| 2 | 0.00 | `match-crowd` | the room cheers his name, as in the game |
+| 2 | 27.08 | `match-crowd` | the same cheer, the same night again |
+| 3 | 0.50 | `kick-hard` | the shot is struck |
+| 3 | 1.95 | `keeper-save` | the full-stretch save |
+| 3 | 12.40 | `kick-hard` | the shot is struck |
+| 3 | 29.55 | `kick-hard` | the same shot is struck |
+| 3 | 30.70 | `keeper-save` | the save |
+| 3 | 30.83 | `crowd-cheer-small` | the crowd, on the save |
+| 3 | 0.0 to 15.8 | `match-crowd`, very low | the real match picture is up |
+| 3 | 25.9 to 33.0 | `match-crowd`, very low | the real match picture is up |
 <!-- /sounds -->
 
 ## Post caption and pinned comment

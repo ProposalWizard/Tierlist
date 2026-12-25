@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Checks a running hub from the outside, the way a browser, a chat and a stranger would. node scripts/live-check.mjs [--site http://127.0.0.1:5181]
+// It needs the made-up people and videos (scripts/sample.mjs), so it runs on a local hub or on the test copy (deploy.mjs --test), never on the real one.
 import { randomBytes, createHash } from "node:crypto";
 import { signIn } from "./sample.mjs";
 const at = process.argv.indexOf("--site"), site = at > 0 ? process.argv[at + 1] : "http://127.0.0.1:5181"; let bad = 0, n = 0; const t0 = Date.now();
@@ -10,7 +11,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // signing in
 const wrong = await post("/api/login", { login: "harry", password: "nope-nope-nope" }); ok("a wrong password is refused", wrong.status === 401 || wrong.status === 400, wrong);
 const harry = await signIn(site, "harry"), mikey = await signIn(site, "mikey"), leo = await signIn(site, "leo"), H = { cookie: harry }, M = { cookie: mikey }, L = { cookie: leo };
-const set = (await fetch(site + "/api/login", { method: "POST", headers: { "content-type": "application/json", origin: site }, body: JSON.stringify({ login: "harry", password: "three-random-words" }) })).headers.get("set-cookie"); ok("the sign-in cookie is hidden from pages", /HttpOnly/.test(set) && /SameSite=Lax/.test(set), set);
+const set = (await fetch(site + "/api/login", { method: "POST", headers: { "content-type": "application/json", origin: site }, body: JSON.stringify({ login: "harry", password: process.env.HUB_DEV_PASSWORD || "three-random-words" }) })).headers.get("set-cookie"); ok("the sign-in cookie is hidden from pages", /HttpOnly/.test(set) && /SameSite=Lax/.test(set), set);
 const me = await (await fetch(site + "/api/me", { headers: H })).json(); ok("I see my own profiles", me.value?.spaces.length === 2, me); const kib = me.value.spaces.find((s) => s.name === "Knowitball"), own = me.value.spaces.find((s) => s.name === "Harry");
 const mm = await (await fetch(site + "/api/me", { headers: M })).json(); ok("Mikey sees only Knowitball", mm.value?.spaces.length === 1 && mm.value.spaces[0].name === "Knowitball", mm.value);
 const run = (space, name, args = {}, head = H) => post(`/api/s/${space}/run`, { do: name, with: args }, head), R = async (name, args, head) => { const r = await run(kib.id, name, args, head); if (r.status !== 200) throw new Error(`${name}: ${r.message}`); return r.value; };

@@ -1,25 +1,36 @@
 // Chapter 6. The bottom. Then a football match in a park, which is the best one in the story.
+// If you sign Clive's paper there's no Sunday: you get the garages, on your own, and the light over the road stays off.
 
-CHAPTER 6 | Half each | March
-NEXT: Five Mondays. Vic wants a word.
+CHAPTER 6 | Half each | The same night
+NEXT: Five Mondays. Nobody's rung.
+
+MATCH cage3 | cage | night | The cage | 0-0 | #9
+* empty | 1 | you | left | 0.3 | Left foot. Nobody's shouting a number.
+
+MATCH garages3 | street | night | The garages | 0-0 | #9
+* m7 | 1 | marv | left | 0.1 | MARV. Chalk goal. One go. Try not to wake Cass.
+
+MATCH garages2 | street | night | The garages | 0-0 | #39
+* g4 | 1 | you | left | 0.05 | Left.
+* g5 | 2 | you | left | 0.05 | Left.
+* g6 | 3 | you | left | 0.05 | Left.
 
 MATCH rec2 | rec | golden | The Feathers v The Red Lion | 0-0 | #9
-* ball | 18 | you | pass | 0.25 | You are in trainers. Marv has your boots on. He is off down the left. Put it in behind for him.
-* marvleft | 36 | marv | left | 0.1 | You play as MARV, on his left, for the first time. It should feel like the best kick in the game: steady aim, huge power, nothing wobbles.
-* yourleft | 66 | you | left | 0.3 | Second half. The boots are yours. He rolls it across for your left foot.
-* two | 88 | you | either | 0.3 | You and Marv against one man. Shoot, or give it him. Both are right.
+* ball | 18 | you | pass | 0.25 | You've got trainers on. He's off down the left. Put it in behind.
+* marvleft | 36 | marv | left | 0.1 | MARV. Your boots. His left.
+* yourleft | 66 | you | left | 0.3 | Second half. Your boots. He rolls it across. Left foot.
+* two | 88 | you | either | 0.3 | One man. Two of you. Shoot, or give it him.
 
-SCENE wall-list | street | night | -
+SCENE wall-list | street | night | That night.
 cast: marv@wall, you@pavement
 when: !told
 [pose marv sit]
 MARV: They've got your good side. I didn't know you had one.
-YOU: Marv, I was gonna tell you.
+MARV: Cass read it me first. I said can't you leave him out of it? She goes, Marv, it's about him.
+YOU: Marv, honestly, I was gonna tell you. I had it all worked out, what I was gonna say.
 MARV: When?
 [wait 1.4]
-MARV: No, go on. I'm interested. 'Cause I gave you loads of goes.
-YOU: Loads of what?
-MARV: Goes.
+MARV: Nah, go on. I'm interested. 'Cause I gave you loads of goes.
 [cam hands marv]
 > He's counting on his fingers.
 IF picked.carwash=first
@@ -27,90 +38,148 @@ MARV: Car wash. You nearly did it. I did that bloke's wheels twice so you wouldn
 ELSIF picked.carwash=quiet
 MARV: Car wash. I said what did he say? You said it was a bad line.
 ELSE
-MARV: Car wash. I said what did he say? You said, "{said.carwash}"
+MARV: Car wash. I said what did he say? You said, "{said.carwash}."
 ENDIF
 IF picked.chips=quiet
 MARV: Bus stop. I said did he say anything about Sunday? You looked at a bus.
 ELSIF picked.chips=left
-MARV: Bus stop. "He said I was good on my left." I laughed so long I got hiccups. I was waiting for you to stop me.
+MARV: Bus stop. "He said I was good on my left." I dropped a chip laughing at that. You let me.
 ELSE
-MARV: Bus stop. I said did he say anything about Sunday? "{said.chips}"
+MARV: Bus stop. I said did he say anything about Sunday? "{said.chips}."
 ENDIF
 IF picked.cage=quiet
 MARV: Cage. I said why your left. I actually said it, Rook. Why your left. Nothing.
 ELSE
-MARV: Cage. I said why your left. I actually said it, Rook. "{said.cage}"
+MARV: Cage. I said why your left. I actually said it, Rook. "{said.cage}."
+ENDIF
+IF picked.say=quiet
+MARV: Then I said you'd say, wouldn't you? If something was up. You looked at your feet.
+ELSE
+MARV: Then I said you'd say, wouldn't you? If something was up. "{said.say}."
 ENDIF
 IF picked.chippy=quiet
 MARV: Then your big night. I said say it. I said the words "say it". You had a chip.
 ELSE
-MARV: Then your big night. I said say it. I said the words "say it". And you went, "{said.chippy}"
+MARV: Then your big night. I said say it. I said the words "say it". And you went, "{said.chippy}."
 ENDIF
-IF picked.phone2=is
-MARV: "It's another Cass." It had her face on it.
+IF liedCass
+MARV: You told our Cass I was all right about it. She goes, are you? I said about what?
 ENDIF
+[wait 1.4]
 IF denied
-MARV: And then today. "There's no other nine."
-[wait 1]
+MARV: And then today. "Never heard of him." "That could be anybody."
+[wait 1.4]
 MARV: Baz believed you. Baz has met me.
 ELSIF named
 MARV: And then today you said it. In front of everybody.
-YOU: Yeah.
-[wait 1]
+[wait 1.4]
 MARV: Four months, Rook. I only live over the road.
+ELSIF walked
+MARV: And then today you got up, and you took the chair with you.
+ELSE
+MARV: And then today. "Can we talk about Stanmere?"
 ENDIF
 [cam two you marv]
-YOU: You knew.
-MARV: Course I knew. He offered me a lift.
-YOU: Who did?
-MARV: Your Len. That Sunday. I'm stood there in my sliders and he winds his window down. D'you want a lift, son? I said nah. He goes, some player, you.
+CHOICE walllist
+- You knew. -> knew
+- How long have you known? -> long
+- ... -> quiet
+= knew
+MARV: Course I knew.
+= long
+MARV: Since that Sunday.
+= quiet
+MARV: Say something, then.
+JOIN
+MARV: He offered me a lift, your Len. I'm stood there in my sliders and he winds his window down. D'you want a lift, son? I said nah.
+MARV: He goes, some player, you. I've got your number off your gaffer. I'll ring you tomorrow.
 [wait 1.6]
 MARV: I ironed a shirt, Rook.
-YOU: What?
-MARV: For the phone call. I had the iron out. For a phone call.
+[wait 1.4]
+MARV: For a phone call.
 [slow]
 [wait 1.6]
 MARV: And then you turned up in your dad's van.
 GOTO wall-end
 
-SCENE wall-denied | street | night | -
+SCENE wall-denied | street | night | That night.
 cast: marv@wall, you@pavement
 when: told and !named
 [pose marv sit]
 IF denied
-YOU: They told me to say it.
+MARV: Who am I, then?
+YOU: Look, they told me to say it. I walked in, Clive goes two minutes, and then I just heard myself.
 MARV: You did it really well. Baz believed you. Baz has met me.
-YOU: Clive was stood right there.
+[wait 1.4]
 MARV: "He's always on the team sheet. He never turns up."
 [wait 1.6]
-MARV: I was in that cage every night for two months.
-[wait 1]
+MARV: I've been in that cage every night since November.
+[wait 1.4]
 MARV: I was never late once.
 ELSIF walked
+MARV: Did you give it back?
+YOU: What?
+MARV: The chair.
 YOU: I didn't say it wasn't you.
 MARV: You didn't say it was.
-YOU: I just got up.
+YOU: Dunno. I just got up.
 MARV: I saw. It's on a loop. They've put music on it.
 ELSE
+MARV: Go on, then. How was Stanmere?
 YOU: I didn't say it wasn't you.
 MARV: You didn't say it was.
-YOU: There were thirty of them.
-MARV: There was one of me. I was stood in a car wash.
+YOU: Come on, there were thirty of 'em.
+MARV: There was one of me.
+ENDIF
+[wait 1.4]
+IF promised
+MARV: Cass says you were gonna ask them about me.
+YOU: I was.
+MARV: She said that was in November.
+YOU: I was waiting for a good time.
+[wait 1.4]
+MARV: Was there one?
+ELSIF picked.cass=doesnt
+MARV: Cass says you told her I didn't want one.
+YOU: You said you didn't.
+MARV: I know what I said.
 ENDIF
 GOTO wall-end
 
-SCENE wall-named | street | night | -
+SCENE wall-named | street | night | That night.
 cast: marv@wall, you@pavement
 when: told and named
 [pose marv sit]
+MARV: On the telly, Rook.
 YOU: Yeah.
-MARV: I've had nine phone calls. One of them was breakfast telly. They want me to do keepy-uppies with a vicar.
+MARV: I've had nine phone calls. Eight agents and breakfast telly. They want me to do keepy-uppies with a vicar.
 YOU: Are you gonna do it?
 MARV: I've got work.
-[wait 1]
+[wait 1.4]
 MARV: You could've asked me.
-YOU: You'd have said no.
+CHOICE couldve
+- You'd have said no. -> no
+- I know. -> know
+- ... -> quiet
+= no
 MARV: I would've said no.
+= know
+MARV: I'd have said no.
+= quiet
+MARV: I'd have said no. But still.
+JOIN
+IF promised
+MARV: Cass says you were gonna ask them about me.
+YOU: I was.
+MARV: She said that was in November.
+YOU: I was waiting for a good time.
+[wait 1.4]
+MARV: Was that it?
+ELSIF picked.cass=doesnt
+MARV: Cass says you told her I didn't want one.
+YOU: You said you didn't.
+MARV: I know what I said.
+ENDIF
 [hold marv chips]
 > He's got chips. He holds them out. There's half left.
 CHOICE wallnamed
@@ -129,18 +198,41 @@ MARV: She said it was for the third one.
 MARV: I might do the vicar.
 JOIN
 [wait 1.4]
-MARV: I said no to all of them. Then I sat there.
-[wait 1.6]
+MARV: I said no to all of 'em. Then I sat there.
+[wait 1.4]
+[give you marv ball]
+> He gets something out from behind the wall. It's your ball. The one off the garage roof.
+YOU: How'd you get up there?
+MARV: Bins.
+[move marv garage2]
+[move you garage]
+[pose marv stand]
+[cam wide]
+> You go round the back. He puts it down.
+PLAY garages3
+IF garages3.m7
+> It goes in the chalk goal. The whole row of garages rattles. A light goes on over the road.
+ELSE
+> It hits next door's garage. The whole row rattles. A light goes on over the road.
+ENDIF
+MARV (quiet): That's Cass.
+[wait 1.8]
+[cam close marv]
 MARV: I want a go, Rook.
-YOU: A go of what?
+YOU: That was a go.
+MARV: No. A go.
 MARV: All of it. The grass. I want somebody to wash my kit.
+[wait 1.6]
+YOU: So do I.
+[wait 1.4]
+MARV: I know you do.
 SET saidGo, trust+1
 
 SCENE wall-end | street | night | -
 cast: marv@wall, you@pavement
 when: !named or !told
-MARV: It was half each. That's all it ever was.
-[wait 1.2]
+MARV: It was half each.
+[wait 1.4]
 MARV: You had both.
 CHOICE wall 12
 - I'm sorry. -> sorry
@@ -149,16 +241,16 @@ CHOICE wall 12
 - ... -> quiet
 = sorry
 MARV: Yeah.
-[wait 1]
+[wait 1.4]
 MARV: What for, though? There's loads.
 = should
 [wait 1.4]
 MARV: I should've said.
-> He laughs. It isn't a good one.
+> He laughs, once.
 = had
 [wait 1.8]
 MARV: Yeah.
-[wait 1.2]
+[wait 1.4]
 MARV: They would.
 = quiet
 > A cat walks along the wall, sees the pair of you, and goes back.
@@ -168,7 +260,21 @@ JOIN
 MARV: Your mum'll want that.
 [exit marv]
 
-SCENE stool2 | kitchen | indoor-warm | -
+SCENE cage-empty | cage | night | The next night. Nine o'clock.
+cast: you@spot
+when: !named or !told
+[cam wide]
+> One light works. You've brought chips.
+PLAY cage3
+IF cage3.empty
+> Straight through the middle of the seven. You look round.
+ELSE
+> It goes over the fence. You go and get it yourself.
+ENDIF
+> You've had your half of the chips. The rest are on the wall, going cold.
+> You wait till ten. The light goes off on its own.
+
+SCENE stool2 | kitchen | indoor-warm | Sunday.
 cast: mum@stool-back, you@stool
 [pose you sit]
 > The van's on the drive. The windows are steamed up.
@@ -178,11 +284,10 @@ MUM: Your dad lives in the van.
 YOU: Since when?
 MUM: Since I asked him how you spell Rook.
 [sound scissors]
-> She's cutting your hair. She isn't being gentle.
+> She's cutting your hair. You can hear it.
 MUM: I've given him a pillow. I'm not an animal.
-[wait 1]
-MUM: That lad sat on this stool. The week after. I said how are you, love? He said, how did Jamie's trial go?
 [wait 1.4]
+MUM: That lad sat on this stool the night before your trial. I said how are you, love? He said, are Jamie's boots dry?
 CHOICE mum2
 - Did you know? -> know
 - What do I do? -> do
@@ -194,44 +299,86 @@ MUM: I don't know, love. I do hair.
 = back
 MUM: No.
 JOIN
-MUM: You had them both halves, once.
-YOU: Had what?
-MUM: The boots. He had chicken pox. You had them the whole match. You came home crying.
+MUM: You had those boots both halves, once. He had chicken pox. You came home crying.
 YOU: Why?
-MUM: Blisters.
+MUM: You said there was nobody going is it now.
 
 SCENE grill | pub | indoor-warm | The Feathers. Eleven in the morning.
 cast: nicky@table, clive@table2, you@chair
 [pose nicky sit]
 [pose clive sit]
-> Nicky's having a mixed grill.
-NICKY: Rocky! Sit down. Have a chip. Not that one.
+> Nicky's having a mixed grill. Behind him there's a clean square on the wall, about the size of a photo.
+NICKY: Cookie! Sit down. Have a chip. Not that one.
+YOU: Are you even my agent?
+NICKY: I'm somebody's agent.
 CLIVE: Between us, Jason, this can all go away.
 YOU: Vic said don't come in.
 CLIVE: Vic picks the team. I own the team.
+IF named
+CLIVE: You were confused, in the press room. You'd had a bang on the head.
+YOU: I hadn't had a bang on the head.
+CLIVE: It's on the form.
+ELSIF source=cass
+YOU: Cass has got it on film.
+CLIVE: I buy the back page off that paper. Every week. They've had a think about the film.
+ELSE
+YOU: There were fourteen people there.
+CLIVE: I've got fourteen season tickets.
+ENDIF
+IF blame=sheet
+CLIVE: There was a team sheet, as well. I've put it somewhere safe.
+NICKY: Where?
+CLIVE: I've forgotten.
+ENDIF
 NICKY: Three years.
 > He's holding up four fingers. One of them's got a sausage on it.
-NICKY: Fourteen hundred a week.
-[wait 1]
+CHOICE years
+- That's four. -> four
+- Three years where? -> where
+- ... -> quiet
+= four
+NICKY: One's a sausage.
+= where
+NICKY: Here! City! Where've you been?
+= quiet
+NICKY: He's speechless. Look at him.
+JOIN
+NICKY: Fifteen hundred a week.
 CLIVE: There's one more bit. It's only small.
 [cam prop paper]
 > It's a second sheet of paper. It's got Marv's name on it.
-CLIVE: Your friend signs that. It says it was you. First half, three goals, all you. He gets five thousand pounds and nobody ever says the word October again.
+CLIVE: Your friend signs that. It says it was you. First half, three goals. He gets five thousand pounds, and nobody ever says the word October again.
+YOU: What's that down as?
+CLIVE: Travel.
 NICKY: Five grand! For not scoring! I've got clients who'd bite your hand off.
-CHOICE pen2 14
+CHOICE pen2
 - Give me the pen. -> pen {signed}
-- No. -> no {trust+1}
+- No. -> no
 - I'll have to show him it. -> show {show}
 = pen
 > It's a good pen. It works first time.
 NICKY: That's my boy. Are you having that tomato?
 = no
-CLIVE: It's not really a question, Jason.
-YOU: It's Jamie.
+IF lenGone
+CLIVE: Then it's May, and you can have your Sundays back.
+ELSE
+CLIVE: Somebody got it wrong, though. If it wasn't you, it was Len. Forty-one years.
+ENDIF
+[wait 1.6]
+CLIVE: So it's not really a question, Jamie.
+> He's got your name right.
+CHOICE pen4
+- (tense) Still no. -> still {lenGone, trust+1}
+- Give me the pen. -> signs {signed}
+= still
 [exit you]
 NICKY: He'll be back. He's left his coat.
 [cam prop coat]
 > You've left your coat. It's raining. You don't go back for it.
+= signs
+> It's a good pen. It works first time.
+NICKY: That's my boy. Are you having that tomato?
+JOIN
 = show
 CLIVE: Show him the number first.
 NICKY: Show him it upside down. It looks bigger.
@@ -242,15 +389,19 @@ cast: marv@bonnet, you@bay
 when: signed or show
 [cam hands marv]
 > Marv reads it on the bonnet of somebody's car. His hands are wet. It's making the ink run.
-MARV: Five grand.
-YOU: Yeah.
-MARV: That's a thousand cars.
-[wait 1]
+MARV: Five grand. That's a thousand cars.
+[wait 1.4]
+IF named
+MARV: You've already told them it was me.
+YOU: I'd had a bang on the head.
+[wait 1.4]
+MARV: Which side?
+ENDIF
 MARV: "I did not play in the first half."
 [look marv you]
 MARV: Where was I, then?
 YOU: At work.
-MARV: On a Sunday.
+MARV: I start at half.
 [wait 1.4]
 IF signed
 MARV: Have you signed yours?
@@ -267,6 +418,7 @@ CHOICE bonnet 12
 - Sign it. -> sign {bought, signed, marvClub=none}
 - Don't. -> dont {trust+2}
 - It's five grand, Marv. -> grand
+- ... -> quiet
 = sign
 > He waits a bit, in case there's more.
 [give you marv pen]
@@ -280,8 +432,10 @@ MARV: I know what it is. I can read.
 MARV: It'd do Cass's rent till Christmas.
 > He looks at it. The ink's gone everywhere.
 MARV: Nah.
-[wait 1]
-MARV: I'd rather have the goals.
+> He dries the wing mirror with it.
+= quiet
+[wait 1.6]
+MARV: No. Me neither.
 > He dries the wing mirror with it.
 JOIN
 ENDIF
@@ -295,18 +449,29 @@ CHOICE goals
 = yeah
 MARV: Yeah.
 = one
-[wait 1]
+[wait 1.4]
 MARV: That was the worst one.
 = quiet
 > Somebody drives in. He goes and gets a bucket.
 JOIN
 ENDIF
 
-SCENE page | lounge | overcast | Sunday.
+SCENE garages | street | night | -
+cast: you@garage
+when: bought
+[cam wide]
+> Ten to midnight. The garages. You, a ball, a wall.
+PLAY garages2
+> It comes back to the same place every time.
+> The light over the road stays off.
+
+SCENE page | lounge | overcast | A Sunday in March.
 cast: you@sofa
 when: bought
 > You don't go. You look at it on your phone.
 [cam prop phone]
+> There's a text on top of it. It's Cass. It says: how much
+[wait 1.6]
 > The Feathers 5, The Red Lion 1.
 [wait 1.4]
 > It doesn't say who scored. Keith's been told.
@@ -314,7 +479,7 @@ when: bought
 > The van's not on the drive. He's gone to put the nets up. There aren't any nets.
 [black]
 
-SCENE eight | rec | golden | The Rec. Sunday.
+SCENE eight | rec | golden | The Rec. A Sunday in March.
 cast: marv@touchline, you@path, dad@tree
 when: !bought
 [cam wide]
@@ -325,11 +490,10 @@ when: !bought
 MARV: We've got a full team.
 YOU: You've got eight.
 MARV: Nine with the dog.
-[wait 1.2]
-> He looks down the sheet for a long time. There's nothing on it.
-MARV: Up front.
-YOU: Where are you?
-MARV: Up front.
+MARV: Are you allowed to play in this?
+YOU: No. I'm under contract.
+MARV: You're not here, then.
+> He writes one name on the sheet. 9. M. DEVLIN.
 [cam prop trainers]
 > He's got trainers on. One of them's got a carrier bag in it.
 CHOICE boots2
@@ -342,16 +506,16 @@ MARV: First half.
 YOU: You always have first half.
 MARV: I'm always at work after.
 = where
-MARV: In the bin. They took the bin with them.
+MARV: In the bin. They took the bin with 'em.
 YOU: Here, then.
 [wait 1.4]
 MARV: Half each?
 YOU: Go on.
 = new
 MARV: What with?
-[wait 1]
+[wait 1.4]
 YOU: Here, then.
-[wait 1.2]
+[wait 1.4]
 MARV: Half each?
 YOU: Go on.
 JOIN
@@ -363,39 +527,50 @@ cast: marv@goal, you@goal2, len@car, tull@car2
 when: !bought
 [pose marv sit]
 [pose you sit]
-> You're sat in the goal. There's no net to lean on. You've got one boot each.
+> You're sat in the goal. You've got one boot each. Nobody's written the score down.
 [cam wide]
-> There are two cars by the gate. One's new. One's old and it's got its wipers going. It isn't raining.
+> There were nine cars by the gate at kick-off. There's two left. Marv doesn't track back.
+> One's new. One's old and it's got its wipers going.
 IF !saidGo
-MARV: I told them no, you know. When I was fourteen.
+MARV: I told City no, you know. When I was fourteen.
 YOU: I know.
-[wait 1.2]
+[wait 1.4]
 MARV: I didn't.
 YOU: I know.
 IF letter
-[wait 1]
+[wait 1.4]
 YOU: You are taller.
 MARV: You what?
 [wait 1.4]
 MARV: You've been in my bag.
-YOU: Yeah.
+[wait 1.4]
 MARV: I am, though, aren't I?
 ENDIF
 [wait 1.6]
 MARV: I want a go, Rook.
-YOU: A go of what?
+CHOICE ago
+- A go of what? -> what
+- Have mine. -> mine
+= what
+= mine
+MARV: I don't want yours.
+JOIN
 MARV: All of it. The grass. I want somebody to wash my kit.
+[wait 1.6]
+YOU: So do I.
+[wait 1.4]
+MARV: I know you do.
 ELSE
 IF letter
 YOU: You are taller.
 MARV: You what?
 [wait 1.4]
 MARV: You've been in my bag.
-YOU: Yeah.
+[wait 1.4]
 MARV: I am, though, aren't I?
 ENDIF
 ENDIF
-IF trust<=-3 or !told and lies>=4 and !owned and !named
+IF trust<=-3 or !told and lies>=5 and !owned and !named
 SET forced
 ENDIF
 
@@ -411,26 +586,46 @@ MARV: I was waiting for the phone.
 LEN: I had the wrong number.
 [give len marv cup]
 > He pours one out of the flask and gives it to him.
+IF picked.flask=marv
+LEN: I came to your car wash. In November. You did my wheels.
+MARV: You gave me a tenner.
+LEN: I was going to say something.
+MARV: You said keep the change.
+ELSIF picked.flask=dont
+LEN: I did ask. In November. I was told you didn't want one.
+[look marv you]
+[wait 1.8]
+MARV: Were you.
+ELSIF picked.flask=no
+LEN: I did ask. In November. He said there's loads of people at that bus stop.
+[look marv you]
+[wait 1.8]
+MARV: There's never anybody at that bus stop.
+ELSE
+LEN: I did ask. In November. I said d'you know that lad.
+MARV: What did he say?
+[look marv you]
+[wait 1.8]
+LEN: He drank his tea.
+ENDIF
 IF lenGone
 LEN: I don't work there any more. But I've still got a key to the gate. Thursday, nine o'clock.
 ELSE
 LEN: Thursday. Nine o'clock. If you fancy it.
 ENDIF
-LEN: There's one place. I won't lie to you.
-[wait 1]
-LEN: I've done enough of that.
-TULL: Ray Tull. Stanmere. We'd start you Saturday.
+LEN: There's one place. I'll be honest with you.
+TULL: Ray Tull. I'm the gaffer at Stanmere. We'd start you Saturday.
 > He's got a very warm coat.
 [exit len]
 [exit tull]
 [cam two you marv]
-[wait 1.2]
+[wait 1.4]
 MARV: What would you do?
-CHOICE club 15
+CHOICE club
 - Come to ours. -> ours {marvClub=city}
 - Stanmere. You'd start. -> stan {marvClub=stanmere}
-- It's you or me. | There's one place at ours. It's you or me. -> straight {marvClub=city, trust+2, straight}
-- Don't ask me. -> dont {marvClub=stanmere}
+- Ours. But it's you or me. | There's one place at ours. It's you or me. -> straight {marvClub=city, trust+2, straight}
+- ... -> dont {marvClub=stanmere}
 = ours
 MARV: There's one place.
 YOU: I know.
@@ -440,20 +635,19 @@ YOU: Me.
 MARV: Thursday, then.
 = stan
 MARV: Yeah?
-YOU: You'd play every week.
+YOU: Well, you'd play every week.
 MARV: That's true.
 [wait 1.6]
 MARV: That's true, that.
 [give marv you boots]
 > He gives you your boot back.
-MARV: It's wet.
 = straight
 [wait 1.6]
-MARV: Good.
-YOU: Good?
-MARV: I like knowing.
+MARV: Well, it's me, then.
+YOU: Yeah. Probably.
 = dont
-MARV: I'm asking you, though.
+[wait 1.6]
+MARV: I'm asking you, Rook.
 YOU: I can't.
 [wait 1.4]
 MARV: No.
@@ -464,7 +658,7 @@ JOIN
 SCENE asked | rec | golden | -
 cast: marv@goal, you@goal2, tull@near2
 when: !bought and forced
-[wait 1.2]
+[wait 1.4]
 MARV: I've said yes to them.
 YOU: Who?
 MARV: Them that asked.
@@ -473,7 +667,6 @@ MARV: Them that asked.
 SET marvClub=stanmere
 [give marv you boots]
 > He gives you your boot back.
-MARV: It's wet.
 [exit marv]
 [cam wide]
 > In the old car, the wipers stop.
@@ -486,14 +679,18 @@ RECAP wall | On the front wall
 - quiet | You said nothing. A cat saw it all.
 RECAP pen2 | In The Feathers
 - pen | You signed for three years.
-- no | You said no, and left your coat.
+- no | You said no. He asked you again, and he got your name right.
 - show | You said you'd have to show Marv.
+RECAP pen4 | "Not really a question"
+- still | You said no twice. Len lost his job, and you left your coat.
+- signs | You signed for three years. Len kept his job.
 RECAP bonnet | At the car wash
 - sign | You told him to sign it.
 - dont | You told him not to. He dried a mirror with it.
-- grand | You said it was five grand. He said he'd rather have the goals.
+- grand | You said it was five grand. He dried a mirror with it.
+- quiet | You said nothing. He dried a mirror with it.
 RECAP club | In the goalmouth
 - ours | You told him to come to yours.
 - stan | You told him to go to Stanmere.
 - straight | You told him there was one place, and it was him or you.
-- dont | You told him not to ask you.
+- dont | You didn't answer him. He went to Stanmere.
