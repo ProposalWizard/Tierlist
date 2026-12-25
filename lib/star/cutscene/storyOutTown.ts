@@ -160,14 +160,14 @@ export function bench(b: Bag, put: Put, o: { wood?: string; iron?: string; w?: n
  * A bus shelter, its open front facing +z in its frame, w along x: posts, a curved roof with a light in it, a bench
  * (seat 0.46 up, its front edge at z 0.02), glass at the back and one end. `glass`: a bag for the see-through panes.
  */
-export function busShelter(b: Bag, glass: Bag | null, put: Put, o: { w?: number; d?: number; lit?: number; frame?: string; seat?: string } = {}) {
-  const w = o.w ?? 3.4, d = o.d ?? 1.45, fr = o.frame ?? "#2f4a44", H = 2.32;
+export function busShelter(b: Bag, glass: Bag | null, put: Put, o: { w?: number; d?: number; lit?: number; frame?: string; seat?: string; /** which end has a pane in it (-1: its -x end) */ end?: 1 | -1; /** no posts at the front: nothing between you and whoever sits in it */ open?: boolean } = {}) {
+  const end = o.end ?? -1, w = o.w ?? 3.4, d = o.d ?? 1.45, fr = o.frame ?? "#2f4a44", H = 2.32;
   b.in(put, () => {
     for (const x of [-w / 2, -w / 6, w / 6, w / 2]) b.box(0.07, H, 0.07, x, H / 2, -d / 2, fr);
-    for (const x of [-w / 2, w / 2]) b.box(0.07, H, 0.07, x, H / 2, d / 2 - 0.1, fr);
+    for (const x of o.open ? [end * w / 2] : [-w / 2, w / 2]) b.box(0.07, H, 0.07, x, H / 2, d / 2 - 0.1, fr);
     b.box(w, 0.07, 0.06, 0, 0.32, -d / 2, fr); b.box(w, 0.06, 0.06, 0, 1.12, -d / 2, fr); b.box(w + 0.1, 0.12, 0.08, 0, H, d / 2 - 0.1, fr); b.box(w + 0.1, 0.1, 0.08, 0, H, -d / 2, fr);
     for (const x of [-w / 2, w / 2]) { b.box(0.06, 0.09, d, x, H, -0.05, fr); }
-    b.box(0.06, 0.07, d - 0.1, -w / 2, 0.32, -0.05, fr);
+    b.box(0.06, 0.07, d - 0.1, end * w / 2, 0.32, -0.05, fr);
     // the roof: three planks of a curve
     const R: [number, number][] = [[-d / 2 - 0.12, H + 0.04], [-d / 4, H + 0.17], [d / 4 - 0.05, H + 0.19], [d / 2 + 0.18, H + 0.08]];
     for (let i = 0; i < 3; i++) { const [z0, y0] = R[i], [z1, y1] = R[i + 1]; b.quad([-w / 2 - 0.12, y1, z1], [w / 2 + 0.12, y1, z1], [w / 2 + 0.12, y0, z0], [-w / 2 - 0.12, y0, z0], tone(fr, 0.1)); b.quad([-w / 2 - 0.12, y0 - 0.03, z0], [w / 2 + 0.12, y0 - 0.03, z0], [w / 2 + 0.12, y1 - 0.03, z1], [-w / 2 - 0.12, y1 - 0.03, z1], "#c9cfca", { lit: o.lit ?? 0 }); }
@@ -176,7 +176,7 @@ export function busShelter(b: Bag, glass: Bag | null, put: Put, o: { w?: number;
     // the bench: a perch of three red slats on two legs
     for (let i = 0; i < 3; i++) b.cbox(w * 0.66, 0.05, 0.12, 0.018, 0, 0.44, -0.4 + i * 0.13, o.seat ?? "#a83a30"); for (const x of [-w * 0.24, w * 0.24]) { b.box(0.06, 0.42, 0.06, x, 0.21, -0.32, fr); b.box(0.05, 0.05, 0.36, x, 0.4, -0.28, fr); }
   });
-  if (glass) glass.in(put, () => { for (const [x0, x1] of [[-w / 2, -w / 6], [-w / 6, w / 6], [w / 6, w / 2]]) for (const [y0, y1] of [[0.36, 1.09], [1.15, H - 0.05]]) glass.quad([x0 + 0.04, y0, -d / 2 + 0.01], [x1 - 0.04, y0, -d / 2 + 0.01], [x1 - 0.04, y1, -d / 2 + 0.01], [x0 + 0.04, y1, -d / 2 + 0.01], "#a9bfc0", { shade: [0.7, 1.1] }); glass.quad([-w / 2, 0.36, d / 2 - 0.14], [-w / 2, 0.36, -d / 2 + 0.04], [-w / 2, H - 0.05, -d / 2 + 0.04], [-w / 2, H - 0.05, d / 2 - 0.14], "#a9bfc0", { shade: [0.7, 1.1] }); });
+  if (glass) glass.in(put, () => { for (const [x0, x1] of [[-w / 2, -w / 6], [-w / 6, w / 6], [w / 6, w / 2]]) for (const [y0, y1] of [[0.36, 1.09], [1.15, H - 0.05]]) glass.quad([x0 + 0.04, y0, -d / 2 + 0.01], [x1 - 0.04, y0, -d / 2 + 0.01], [x1 - 0.04, y1, -d / 2 + 0.01], [x0 + 0.04, y1, -d / 2 + 0.01], "#a9bfc0", { shade: [0.7, 1.1] }); glass.quad([end * w / 2, 0.36, d / 2 - 0.14], [end * w / 2, 0.36, -d / 2 + 0.04], [end * w / 2, H - 0.05, -d / 2 + 0.04], [end * w / 2, H - 0.05, d / 2 - 0.14], "#a9bfc0", { shade: [0.7, 1.1] }); });
 }
 
 /** A pylon far off, h tall, facing along `yaw`; and the wires from one to the next. */
@@ -192,4 +192,38 @@ export function wires(b: Bag, a: { x: number; z: number; h: number; yaw: number 
     const p = (q: typeof a): P3 => [q.x + Math.cos(q.yaw) * s * q.h * l, q.h * (k - 0.045), q.z - Math.sin(q.yaw) * s * q.h * l], A = p(a), C = p(c), n = 7; let last = A;
     for (let i = 1; i <= n; i++) { const t = i / n, q: P3 = [A[0] + (C[0] - A[0]) * t, A[1] + (C[1] - A[1]) * t - Math.sin(t * Math.PI) * a.h * 0.13, A[2] + (C[2] - A[2]) * t]; b.rod(last, q, 0.045, color, 3); last = q; }
   }
+}
+
+/** What a shop shows: cells on a sign sheet for its window and its name. */
+export interface ShopLook { brick: string; paint: string; tile?: string; name: [number, number, number, number]; window: [number, number, number, number]; /** light groups: the window's, the name's, the flat's over it */ lit?: number; nameLit?: number; flat?: { group: number; which: (0 | 1)[] }; door?: string; shut?: boolean; doorLeft?: boolean; curtain?: string }
+/**
+ * A shop with a flat over it, w wide from x, its front on z 0: a tiled riser, a big window (a picture, set back), a
+ * glazed door, its name over the lot; two windows and a slate roof above. `signs` takes the pictures.
+ */
+export function shop(t: Town, signs: Bag, x: number, w: number, o: ShopLook) {
+  const P = t.paint, H = 6.1, R = 2.5, deep = 8, dw = 0.92, m = 0.26, dx = o.doorLeft ? x + m : x + w - m - dw, wx = o.doorLeft ? x + m + dw + 0.1 : x + m, ww = w - m * 2 - dw - 0.1, wy = 0.58, wh = 1.92, top = 2.6, in0 = -0.22;
+  // upstairs
+  const u: [number, number, number, number][] = [[w * 0.18, 0.62, 1.05, 1.36], [w * 0.82 - 1.05, 0.62, 1.05, 1.36]];
+  t.wall(w, H - 3.35, x, 3.35, 0, o.brick, u, 0.12); u.forEach(([a, b, c, d], i) => { const on = !!o.flat?.which.includes(i as 0 | 1); t.window(x + a, 3.35 + b, -0.12, c, d, { lit: on ? o.flat!.group : 0, on, curtain: o.curtain ?? "#c9b9a4", seed: Math.round(x * 3) + i }); });
+  // the front: pilasters, riser, the name and the ledge over it
+  for (const q of [x + m / 2, x + w - m / 2]) P.box(m, 3.35, 0.16, q, 1.675, -0.02, tone(o.paint, -0.12), { shade: [0.8, 1] });
+  P.box(w, 0.72, 0.16, x + w / 2, top + 0.36, 0.02, o.paint, { shade: [0.82, 1] }); P.box(w + 0.1, 0.1, 0.42, x + w / 2, top + 0.77, 0.12, tone(o.paint, 0.12)); signs.panel(w - m * 2, 0.56, x + w / 2, top + 0.36, 0.105, "#ffffff", { cell: o.name, lit: o.nameLit ?? 0 } as any);
+  P.box(ww, wy, 0.14, wx + ww / 2, wy / 2, -0.06, o.tile ?? tone(o.paint, -0.2), { shade: [0.7, 1] }); P.box(ww + 0.06, 0.06, 0.22, wx + ww / 2, wy, -0.05, tone(o.paint, 0.18));
+  signs.panel(ww, wh, wx + ww / 2, wy + wh / 2 + 0.02, o.shut ? -0.04 : in0, "#ffffff", { cell: o.window, lit: o.lit ?? 0 } as any);
+  if (!o.shut) { for (const q of [0, 1 / 3, 2 / 3, 1]) P.box(0.055, wh, 0.07, wx + ww * q, wy + wh / 2, -0.05, tone(o.paint, 0.06)); P.box(ww, 0.055, 0.07, wx + ww / 2, wy + wh - 0.46, -0.05, tone(o.paint, 0.06)); }
+  P.box(ww + 0.1, 0.1, 0.24, wx + ww / 2, wy + wh + 0.06, -0.08, tone(o.paint, -0.25));
+  // the door
+  { const c = o.door ?? tone(o.paint, -0.05), mx = dx + dw / 2; P.box(dw, 2.12, 0.06, mx, 1.08, -0.16, c); if (!o.shut) P.panel(dw - 0.24, 1.3, mx, 1.28, -0.125, (_x, y) => mixHex(t.panes.room, "#ffffff", 0.1 + y * 0.1), { lit: o.lit ?? 0 }); P.box(0.03, 0.4, 0.05, dx + 0.1, 1.1, -0.1, "#c9c4b6"); P.box(dw, 0.4, 0.04, mx, 2.36, -0.16, o.shut ? tone(c, -0.3) : t.panes.room, { lit: o.shut ? 0 : o.lit ?? 0 }); P.box(dw + 0.1, 0.08, 0.3, mx, 0.03, -0.05, "#8d877c"); }
+  // the roof, a gutter, a chimney
+  P.box(w, 0.12, 0.13, x + w / 2, H - 0.02, 0.07, "#2b2d30"); P.box(0.075, H - 3.4, 0.075, x + 0.12, 3.4 + (H - 3.4) / 2, 0.045, "#2f3134");
+  t.slate.quad([x, H - 0.05, 0.2], [x + w, H - 0.05, 0.2], [x + w, H + R, -deep / 2], [x, H + R, -deep / 2], "#ffffff", { metre: SLATE, shade: [0.88, 1.02] });
+  P.box(w, 0.12, 0.2, x + w / 2, H + R + 0.02, -deep / 2, "#8d5442"); t.brick.box(0.62, 1.6, 1.15, x, H + R + 0.45, -deep / 2 + 0.4, tone(o.brick, -0.12), { metre: BRICK }); for (const q of [-0.3, 0.1, 0.42]) P.cyl(0.1, 0.13, 0.42, x, H + R + 1.45, -deep / 2 + 0.4 + q, q > 0.2 ? "#c8b48e" : "#b1654a", 8);
+}
+/** Flats a long way off: a slab and its grid of windows, some lit (group `lit`). */
+export function flats(b: Bag, x: number, z: number, w: number, h: number, wall: string, o: { lit?: number; share?: number; seed?: number; pane?: string; room?: string; yaw?: number; deep?: number } = {}) {
+  const r = rand(o.seed ?? 5), d = o.deep ?? 9, nx = Math.round(w / 2.7), ny = Math.round((h - 2) / 2.8);
+  b.in({ at: [x, 0, z], rot: [0, o.yaw ?? 0, 0] }, () => {
+    b.box(w, h, d, 0, h / 2, -d / 2, wall, { shade: [0.86, 1] }); b.box(w * 0.3, 1.8, d * 0.5, w * 0.1, h + 0.9, -d / 2, tone(wall, -0.1));
+    for (let j = 0; j < ny; j++) { b.box(w, 0.16, 0.12, 0, 2 + j * 2.8 - 0.3, 0.05, tone(wall, -0.16)); for (let i = 0; i < nx; i++) { const on = r() < (o.share ?? 0), X = -w / 2 + (i + 0.5) * (w / nx), Y = 2.9 + j * 2.8; b.quad([X - 0.85, Y - 0.65, 0.03], [X + 0.85, Y - 0.65, 0.03], [X + 0.85, Y + 0.65, 0.03], [X - 0.85, Y + 0.65, 0.03], on ? mixHex(o.room ?? "#ffcf87", ["#ffe2b0", "#ffb36a", "#cfe0ff"][Math.floor(r() * 3)], 0.5) : (o.pane ?? "#39434d"), { lit: on ? o.lit ?? 0 : 0 }); } }
+  });
 }

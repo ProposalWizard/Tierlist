@@ -47,7 +47,82 @@ const rec: LocationPreset = {
   ],
 };
 
-export const STORY_LOCATIONS_OUT = { rec };
+/**
+ * BAZ'S HAND CAR WASH: an old petrol station. The road is towards +z (the wide shot stands on its pavement), the hut
+ * with the telly at the back, two bays with an island between them. Cars come in round the hut and stand nose to the road.
+ */
+export const WASH = {
+  vanAt: [-2.35, 0, -0.35] as Vec3, carAt: [2.35, 0, -0.35] as Vec3,
+  /** The hut: from x0 to x1, its front on z; its window from x to x; its door at x, how wide. */
+  hut: { x0: -1.5, x1: 3.3, z: -4.7, deep: 2.7, h: 2.7, win: [0.05, 1.95] as [number, number], door: [2.3, 0.85] as [number, number] },
+  telly: [0.62, 1.78, -5.75] as Vec3, bag: [1.8, 1.86, -4.84] as Vec3,
+  /** The way a car takes from the lane behind to the right-hand bay (x, z). */
+  wayIn: [[6.4, -19], [6.1, -11], [5.0, -6.4], [2.9, -3.4], [2.35, -0.35]] as [number, number][],
+  wayOut: [[2.35, -0.35], [2.35, 4], [3.6, 9.5], [9, 13.4], [30, 13.6]] as [number, number][],
+  /** Where the hose lies, the way its water goes, how fast, and what height it lands at. */
+  hose: {
+    bucket: { nozzle: [-0.1, 0.57, 2.82], dir: [-0.2, -0.05, 0.04], speed: 0.8, floor: 0.43, pipe: [[0.17, 0.52, 2.5], [0.24, 0.3, 2.62], [0.16, 0.19, 2.74], [0.08, 0.32, 2.79], [0.03, 0.56, 2.81]] },
+    bay: { nozzle: [-0.7, 0.06, 3.36], dir: [-0.4, 0.28, -0.22], speed: 2.1, floor: 0.06, pipe: [[0.17, 0.52, 2.5], [0.36, 0.14, 2.72], [0.74, 0.02, 3.2], [0.5, 0.02, 3.9], [-0.1, 0.02, 4.1], [-0.46, 0.03, 3.68]] },
+    hut: { nozzle: [1.44, 0.06, -4.1], dir: [-0.42, 0.28, -0.12], speed: 2.1, floor: 0.06, pipe: [[0.17, 0.52, 2.5], [0.4, 0.14, 2.75], [0.74, 0.02, 2.4], [0.72, 0.02, 0.6], [0.7, 0.02, -1.3], [0.86, 0.02, -2.9], [1.7, 0.02, -3.2], [2.0, 0.02, -3.8], [1.75, 0.03, -4.04]] },
+  } as Record<string, { nozzle: Vec3; dir: Vec3; speed: number; floor: number; pipe: Vec3[] }>,
+};
+const carwash: LocationPreset = {
+  id: "carwash", name: "Baz's Hand Car Wash", mood: "overcast", indoor: false,
+  marks: {
+    bay: m(-1.05, 0, 3.05, 300), van: m(-2.6, 0, 3.4, 82), hut: m(0.95, 0, -4.1, 195), bonnet: m(1.18, 0, 0.95, 78),
+    // by the other car's door; sat in it; and at its window
+    car: m(1.12, 0, 0.55, 322), "car.seat": m(1.99, 0.16, -0.23, 0), "car.window": m(1.0, 0, 0.05, 82),
+    till: m(1.5, 0, -4.15, 0),
+  },
+  establish: { pos: [0.6, 1.62, 9.6], look: [-1.2, 1.95, 0], lens: 30 },
+  bounds: { min: [-8.0, 0, -8.6], max: [8.2, 3.9, 10.5] },
+  solids: [
+    boxed("the van", WASH.vanAt, 1.96, 2.2, 4.9, 0), boxed("the other car", WASH.carAt, 1.88, 1.62, 4.55, 0),
+    { name: "the hut", min: [-1.5, 0, -7.4], max: [3.3, 2.8, -4.66] }, { name: "the island", min: [-0.56, 0, -3.25], max: [0.56, 0.5, 3.25] },
+    post("front post", 0, 2.35, 0.22, 4.1), post("back post", 0, -2.35, 0.22, 4.1),
+  ],
+};
+
+/**
+ * THE BUS STOP: where your road (along z, you look down it towards −z) meets Mill Lane (along x). The shelter is on the
+ * left-hand pavement against the wall of the Kingsmoor Post, whose door is at z 3.2; the chip shop, the barber's and a
+ * shut shop face you from over Mill Lane.
+ */
+export const STOP = {
+  /** Your road's two kerbs, Mill Lane's two kerbs, the shop fronts over it, the Post's front wall. */
+  kerb: -1.0, far: 5.2, z0: -5.6, z1: -11.8, shops: -14, wall: -3.6,
+  shelter: [-2.72, 0, 0] as Vec3,
+  /** The zebra crossing over Mill Lane, from x to x. */
+  cross: [-3.5, -0.7] as [number, number],
+  /** The ways a bus takes (x, z): along Mill Lane at the end of your road; or down your road and round to the left. */
+  ways: {
+    cross: { pts: [[36, -7.25], [18, -7.25], [0, -7.25], [-18, -7.25], [-36, -7.25]], stop: [1.6, -7.25], seconds: 9 },
+    street: { pts: [[2.1, 46], [2.1, 30], [2.1, 15], [2.1, 3], [1.9, -1.6], [0.6, -5.4], [-3.4, -7.25], [-12, -7.25], [-26, -7.25], [-40, -7.25]], stop: [2.1, -0.4], seconds: 12 },
+  } as Record<string, { pts: [number, number][]; stop: [number, number]; seconds: number }>,
+  /** Len pulls in on the wrong side of the road, so that his window is at the kerb; and off again. */
+  wayIn: [[24, -7.25], [11, -7.25], [5.2, -6.7], [2.4, -4.4], [0.6, -1.6], [0, 1.25]] as [number, number][],
+  wayOut: [[0, 1.25], [0.35, 3.6], [1.9, 6.6], [2.7, 11], [2.7, 40]] as [number, number][],
+};
+const busstop: LocationPreset = {
+  id: "busstop", name: "The bus stop", mood: "street-night", indoor: false,
+  marks: {
+    // sat on the bench in the shelter: the seat is 0.46 up, its edge in front of them; stood on the pavement by it
+    bench: m(-2.97, 0, 0.42, 90), bench2: m(-2.97, 0, -0.42, 90), pavement: m(-1.5, 0, 1.75, 228),
+    // the Kingsmoor Post's door
+    door: m(-2.95, 0, 3.2, 135),
+    // at Len's window; and sat at his wheel
+    car: m(-1.25, 0, 1.5, 90), "car.seat": m(-0.36, 0.07, 1.13, 0),
+  },
+  establish: { pos: [0.5, 1.62, 7.4], look: [-1.24, 0.72, -0.3], lens: 34 },
+  bounds: { min: [-3.55, 0, -13.6], max: [7.2, 6.5, 14] },
+  solids: [
+    { name: "the shelter's back", min: [-3.5, 0, -1.75], max: [-3.38, 2.4, 1.75] }, { name: "the shelter's far end", min: [-3.45, 0, -1.75], max: [-2.1, 2.4, -1.62] }, { name: "the shelter's roof", min: [-3.6, 2.3, -1.9], max: [-1.75, 2.6, 1.9] },
+    { name: "the Post", min: [-12, 0, -3.4], max: [-3.6, 6.6, 9.4] }, post("the stop's post", -1.4, -1.95, 0.05, 3.4), { name: "the bin", min: [-3.45, 0, 1.98], max: [-2.93, 0.9, 2.52] },
+    { name: "the shops", min: [-28, 0, -22], max: [23, 8.6, -14] }, { name: "the houses over the road", min: [7.4, 0, -3.4], max: [15, 7.7, 14.6] },
+  ],
+};
+
+export const STORY_LOCATIONS_OUT = { rec, carwash, busstop };
 
 export interface OutShot { pos: Vec3; look: Vec3; lens: number }
 /** More ways to look at each place than its one wide shot, placed by eye for an upright phone. */
@@ -60,10 +135,32 @@ export const STORY_OUT_SHOTS: Record<string, Record<string, OutShot>> = {
     /** The two of them sat in the goal, the cars behind. */
     goal: { pos: [-10.6, 1.25, -17.6], look: [-15.6, 1.0, -14.9], lens: 30 },
   },
+  carwash: {
+    /** Fivers: the yellow board on its post. */
+    price: { pos: [0.7, 1.75, 7.4], look: [0, 2.75, 2.5], lens: 36 },
+    /** The telly through the hut's window. */
+    telly: { pos: [0.75, 1.6, -1.5], look: [0.95, 1.55, -5.2], lens: 34 },
+    /** Marv at the hut's window, watching it, from along the wall. */
+    hut: { pos: [3.15, 1.5, -2.7], look: [0.75, 1.1, -4.4], lens: 32 },
+    /** Marv reading on somebody's bonnet, from over the other wing. */
+    bonnet: { pos: [3.75, 1.55, 3.5], look: [1.35, 1.1, 0.8], lens: 34 },
+    /** Marv in the bay on the left, room for a car to pull in on the right, the hut between them. */
+    pullin: { pos: [0.95, 1.6, 9.4], look: [0.8, 1.5, -1], lens: 28 },
+  },
+  busstop: {
+    /** Outside the Kingsmoor Post: its door and its hanging sign on the left, the road (and a bus's back) on the right. */
+    post: { pos: [-1.5, 1.6, 10.2], look: [-0.9, 1.3, 0], lens: 30 },
+    /** The two of them on the bench, the chip shop past them. */
+    bench: { pos: [0.55, 1.35, 2.7], look: [-3.1, 1.05, -1.0], lens: 34 },
+    /** From the chip shop's side: the lit shelter, two people in it. */
+    over: { pos: [1.4, 1.6, -9.6], look: [-2.6, 1.1, 0.2], lens: 40 },
+  },
 };
 /** The named things a script's `[cam prop …]` can point at. */
 export const STORY_OUT_THINGS: Record<string, Record<string, Vec3>> = {
   rec: { car: [-19.4, 1.0, -3.0], car2: [-19.7, 1.0, -7.0], tree: [-17.5, 1.5, -10.6], bags: [-7.7, 0.3, 0.75] },
+  carwash: { van: [-2.35, 1.1, 1.9], car: [2.35, 1.0, 1.0], hut: [1.0, 1.55, -4.7], telly: [0.62, 1.78, -5.75], price: [0, 3.0, 2.56], bag: [1.8, 1.76, -4.84], hose: [-0.28, 0.45, 2.86] },
+  busstop: { chippy: [-2.9, 1.7, -14], timetable: [-3.4, 1.62, -0.98], shelter: [-2.7, 1.6, 0], post: [-3.6, 2.2, 3.2], bus: [1.6, 1.6, -7.25], car: [0, 1.0, 1.25], window: [-0.8, 1.05, 1.2] },
 };
 
 /** A story place and mood (the words the script uses) → the place, the light and what is on show. */
