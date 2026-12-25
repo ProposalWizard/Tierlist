@@ -11,7 +11,7 @@
  * reading the same men on the same seeds.
  */
 import {
-  newRun, stepRun, applySteer, applyBurst, applyStick, giveLegs, TD_KEY_PUSH, stickSpeed, pickWaveSizes,
+  newRun, stepRun, applySteer, applyBurst, applyStick, applyStepOver, giveLegs, TD_KEY_PUSH, stickSpeed, pickWaveSizes,
   STICK_LAT, STICK_SPRINT, LUNGE_REACH,
   type FpRunState, type FpDefender,
 } from "../../lib/star/firstPersonDribble";
@@ -211,6 +211,40 @@ for (const [label, prod, delay] of rows) {
   const was = beat(false), now = beat(true);
   console.log(`  men beaten per 100 met: the old swipe ${was.toFixed(0)}, the stick on your own legs (Pace 60) ${now.toFixed(0)}`);
   check(Math.abs(was - now) <= 6, "you beat a man about as often as with the swipe (within 6 in 100)");
+}
+
+// ── The step-over (skill moves, M35): sells, then the other side is open ──
+{
+  const so = (tech: number) => {
+    let bites = 0, tries = 0, b = 0, l = 0, through = 0;
+    for (let seed = 1; seed <= 400; seed++) {
+      const s = makeRun(seed, true);
+      giveLegs(s, newLegs({ pace: 60, energy: 80 }));
+      let gapFor = -1, target = s.x;
+      const tried = new Set<FpDefender>(), seen = new Map<FpDefender, number>(), fired = new Set<FpDefender>(), sold = new Set<FpDefender>();
+      for (let t = 0; t < 40 && s.phase === "running"; t += DT) {
+        if (s.activeRound >= 0 && s.activeRound !== gapFor) { gapFor = s.activeRound; target = widestGapTarget(s.defenders.filter((d) => d.round === s.activeRound).map((d) => d.x), s.minX, s.maxX); }
+        const th = nearestThreat(s);
+        if (tech && th && th.phase === "closing" && !tried.has(th) && s.y - th.y < 10.5 && s.y - th.y > 5.5 && applyStepOver(s, tech)) { tried.add(th); tries++; }
+        if (th?.readDir && !sold.has(th)) { sold.add(th); target = th.x - th.readDir * 3; }
+        applyStick(s, Math.max(-1, Math.min(1, (target - s.x) / 1.2)) * 0.5, TD_KEY_PUSH);
+        if (th && th.phase === "telegraph" && !fired.has(th)) {
+          if (!seen.has(th)) seen.set(th, t);
+          if (t - seen.get(th)! >= 0.2 && applyBurst(s, s.x >= th.x + th.commitSide * LUNGE_REACH ? 1 : -1)) fired.add(th);
+        }
+        stepRun(s, DT);
+      }
+      bites += (s.events ?? []).filter((e) => e.text.includes("bites")).length;
+      b += s.defenders.filter((d) => d.phase === "beaten").length; if (s.phase === "lost") l++; else if (s.phase === "clear") through++;
+    }
+    return { bite: tries ? bites / tries : 0, beat: (100 * b) / (b + l), through: through / 4 };
+  };
+  const none = so(0), a = so(65), z = so(95);
+  console.log(`  men beaten per 100: no step-over ${none.beat.toFixed(1)}, Technique 65 ${a.beat.toFixed(1)}, 95 ${z.beat.toFixed(1)}; all the way through ${none.through.toFixed(0)} / ${a.through.toFixed(0)} / ${z.through.toFixed(0)}%`);
+  check(z.bite > a.bite + 0.1 && a.bite > 0.3, `he buys it more often off a better dribbler (${(a.bite * 100).toFixed(0)}% at 65, ${(z.bite * 100).toFixed(0)}% at 95)`);
+  check(a.beat > none.beat + 0.8 && a.beat < none.beat + 6, "worth a little, never a cheat");
+  const s = makeRun(3, true);
+  check(!applyStepOver(s, 90), "no step-over on a run without the stick");
 }
 
 if (failed) { console.log(`${failed} failed`); process.exit(1); }

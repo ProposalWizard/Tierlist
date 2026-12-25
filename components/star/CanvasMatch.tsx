@@ -36,7 +36,7 @@ import WeatherLayer from "@/components/star/WeatherLayer";
 import {
   newDribble, stepDribble, flick, dribbleProgress, dribbleViewport, type DribbleState,
 } from "@/lib/star/dribble";
-import { passBand, pickWaveSizes, duelWaveSizes, newRun as newFpRun, stepRun as stepFpRun, applySteer as fpSteer, applyBurst as fpBurst, applyFeint as fpFeint, applyPass as fpPass, applyStick as fpStick, giveLegs as fpLegs, TD_KEY_PUSH, stickBallLead, wavesBeaten as fpWavesBeaten, carryLead, BURST_T as FP_BURST_T, type FpRunState, type RunPhase as FpRunPhase, type DuelEvent } from "@/lib/star/firstPersonDribble";
+import { passBand, pickWaveSizes, duelWaveSizes, newRun as newFpRun, stepRun as stepFpRun, applySteer as fpSteer, applyBurst as fpBurst, applyFeint as fpFeint, applyPass as fpPass, applyStick as fpStick, giveLegs as fpLegs, applyStepOver as fpStepOver, TD_KEY_PUSH, stickBallLead, wavesBeaten as fpWavesBeaten, carryLead, BURST_T as FP_BURST_T, type FpRunState, type RunPhase as FpRunPhase, type DuelEvent } from "@/lib/star/firstPersonDribble";
 import { classifyRelease } from "@/lib/star/dribbleGesture";
 import { PASS_RING } from "@/lib/star/firstPersonRender";
 import FirstPersonDribble, { type FpDribbleResult } from "./FirstPersonDribble";
@@ -47,7 +47,7 @@ import { inTestArea } from "@/lib/star/testArea";
 import { setBallPhysics, realBallOn } from "@/lib/star/ballPhysics";
 import { getTuning } from "@/lib/star/tuningStore";
 import type { FpIdentity } from "@/lib/star/firstPersonDribble";
-import { SKILL_MOVES, flickKind, moveForFlick, type ThumbPoint } from "@/lib/star/skillMoves";
+import { SKILL_MOVES, flickKind, moveForFlick, skillMove, type ThumbPoint } from "@/lib/star/skillMoves";
 import {
   PITCH_W, HALF_LEN, CX, GOAL_W,
   SIX_L, SIX_R, SIX_DEPTH, BOX_L, BOX_R, BOX_DEPTH,
@@ -197,7 +197,7 @@ import type { CareerState, MatchStats, Fixture, GoalEvent, OppGoalEvent, SquadPl
 import ContactBall, { type BallMotion } from "./ContactBall";
 import PowerShotContact from "./PowerShotContact";
 import {
-  shotsPro, knucklePowerOn, launchShot, shotSeedFor, stepKnuckle, stepWindUp, aimedAtGoal, spreadDeg,
+  shotsPro, launchShot, shotSeedFor, stepKnuckle, stepWindUp, aimedAtGoal, spreadDeg,
   powerShotStrike, POWER_SHOT_WINDUP_S, POWER_SHOT_CONTACT, type ShotExtras, type ContactRead,
   gradeContact,
 } from "@/lib/star/shotModel";
@@ -1107,6 +1107,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const lastDealRef = useRef<import("@/lib/star/kindMix").DealRules | undefined>(undefined);
   /** A new career's moves open one at a time (lib/star/mechanics.ts); every other save has them all. */
   const mechOpen = (id: Mechanic) => mechanicOpen(careerRef.current, id);
+  /** The power shot button's chances: yours in a match (never a drill, the trial or a replay), from Power 60, with a moving ball at your feet. */
+  const powerShotShown = () => !!career && !openOn && !replayOf && mechOpen("powerShot")
+    && !["penalty", "free_kick", "corner", "byline_cross", "header", "volley"].includes(scenarioRef.current.kind);
   const preferredFootRef = useRef(preferredFoot);
   preferredFootRef.current = preferredFoot;
 
@@ -1495,6 +1498,11 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const tdStickRef = useRef<{ id: number; cx: number; cy: number; fx: number; fy: number; vx: number; vy: number; hist: { vx: number; t: number }[] } | null>(null);
   const tdTapRef = useRef<{ id: number; x: number; y: number; t: number } | null>(null);
   const tdStickLook = useCallback(() => tdStickRef.current, []);
+  /** A dead-centre hit knuckles: your matches only, like the power shot. */
+  const knuckleShown = () => !!career && !openOn && !replayOf && mechOpen("knuckle");
+  /** The key handler's way to the step-over and the flick's picture. */
+  const tdStepOverRef = useRef<((run: FpRunState) => void) | null>(null);
+  const showSkillRef = useRef<((dir: 1 | -1) => void) | null>(null);
   /** W A S D is driving the run with the ball. */
   const tdKeysRef = useRef(false);
   /** Development only: when a push from rest first moves you (input to moved, ms). */
@@ -1698,9 +1706,11 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       if (e.code === "Space" && !e.repeat && phaseRef.current === "tdDribble" && run?.stick && run.phase === "running" && !typing(e.target)) {
         e.preventDefault();
         const k = keysRef.current, man = run.defenders.find((d) => d.round === run.activeRound && d.phase !== "beaten");
-        fpBurst(run, k.left !== k.right ? (k.right ? 1 : -1) : !man || run.x >= man.x ? 1 : -1);
+        const dir = k.left !== k.right ? (k.right ? 1 : -1) : !man || run.x >= man.x ? 1 : -1;
+        if (fpBurst(run, dir)) showSkillRef.current?.(dir);
         return;
       }
+      if (e.code === "KeyE" && !e.repeat && phaseRef.current === "tdDribble" && run?.stick && run.phase === "running" && !typing(e.target)) { e.preventDefault(); tdStepOverRef.current?.(run); return; }
       set(e, true);
     };
     const onUp = (e: KeyboardEvent) => set(e, false);
@@ -3433,6 +3443,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     if (sc.follower) man(sc.follower);
     const bl = ballRef.current, bp = loc(bl ? bl.pos : sc.ball), bz = (bl?.z ?? 0) * unitCss;
     things.push({ box: { x1: bp.x - 8, x2: bp.x + 8, y1: bp.y - bz - 8, y2: bp.y + 8 }, weight: 10 });
+    // The power shot button's corner.
+    if (phaseRef.current === "aim" && powerShotShown()) things.push({ box: { x1: r.width - 180, x2: r.width, y1: r.height - 60, y2: r.height }, weight: 10 });
     const topPad = (addedRef.current ?? 0) > 0 && matchMinuteRef.current > MATCH_DURATION ? 28 : 0;
     const c = pickBarCorner(r.width, r.height, things, barCornerRef.current, topPad);
     if (c !== barCornerRef.current) { barCornerRef.current = c; setBarCorner(c); }
@@ -9074,6 +9086,16 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     tdPathRef.current = [];
   };
 
+  /** A step-over on the run (Technique 65): the same clip in 3D as the flick's, the figure's own swing in 2D. */
+  const tdStepOver = (run: FpRunState) => {
+    if (!mechOpen("skillMoves")) return;
+    if (!fpStepOver(run, careerRef.current?.skills.technique ?? skills.technique)) return;
+    const m = skillMove("stepover");
+    if (m && frameObsRef.current) tdSkillRef.current = { id: m.id, name: m.name, dir: run.feint?.dir ?? 1, n: ++tdFlicksRef.current, at: performance.now() };
+  };
+  tdStepOverRef.current = tdStepOver;
+  showSkillRef.current = (dir) => { tdPathRef.current = []; showSkill(dir, wrapRef.current?.clientWidth ?? 366); };
+
   /** One frame of the top-down picture's own bits: the camera and the drawn ball. */
   const stepTopDownPicture = (run: FpRunState, dt: number) => {
     const want = topDownViewport(run);
@@ -10433,7 +10455,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       st.hist.push({ vx: dx, t: now });
       while (st.hist.length > 1 && now - st.hist[0].t > 140) st.hist.shift();
       const o = st.hist[0];
-      if (Math.abs(dx) >= 0.85 && Math.abs(dx - o.vx) >= 1.1 && run.phase === "running" && fpBurst(run, dx > 0 ? 1 : -1)) st.hist = [{ vx: dx, t: now }];
+      tdPathRef.current = [...tdPathRef.current.filter((q) => now - q.t < 500), { x: e.clientX, y: e.clientY, t: now }];
+      if (Math.abs(dx) >= 0.85 && Math.abs(dx - o.vx) >= 1.1 && run.phase === "running" && fpBurst(run, dx > 0 ? 1 : -1)) { showSkill(dx > 0 ? 1 : -1, rect.width); st.hist = [{ vx: dx, t: now }]; }
       return;
     }
     const tap = tdTapRef.current;
@@ -10448,7 +10471,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         if (mi >= 0) fpPass(run, mi, visionRef.current);
         return;
       }
-      if (Math.abs(dx) >= 0.08 * rect.width && Math.abs(dx) > Math.abs(dy) && dt < 350) fpBurst(run, dx > 0 ? 1 : -1);
+      if (Math.abs(dx) >= 0.08 * rect.width && Math.abs(dx) > Math.abs(dy) && dt < 350) { if (fpBurst(run, dx > 0 ? 1 : -1)) { tdPathRef.current = []; showSkill(dx > 0 ? 1 : -1, rect.width); } }
+      else if (dy >= 0.08 * rect.width && dt < 500) tdStepOver(run);
     }
   };
   /**
@@ -10889,7 +10913,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     setAim({ dir, power });
     // An armed power shot winds up first (shotModel.ts): the pitch keeps
     // moving for POWER_SHOT_WINDUP_S, then the green-circle screen opens.
-    if (powerArmedRef.current && knucklePowerOn() && mechOpen("powerShot") && aimedAtGoal(scenarioRef.current, dir)) {
+    if (powerArmedRef.current && powerShotShown() && aimedAtGoal(scenarioRef.current, dir)) {
       setPowerStrike(true);
       setPowerArmed(false);
       windUpRef.current = POWER_SHOT_WINDUP_S;
@@ -11017,7 +11041,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     // "Knuckleball & power shot") ── only ever your own kick. Both Old: the
     // plain `launch` below, exactly as before.
     const shotPro = !auto && shotsPro();
-    const shotKnuckle = !auto && knucklePowerOn() && mechOpen("knuckle");
+    const shotKnuckle = !auto && knuckleShown();
     // Oct 13: the contact field and the power curve's rise ride the same record.
     const shotField = !auto && contactFieldOn();
     const shotLift = feelPow ? feelLift(strikeWith.power) : 1;
@@ -11551,7 +11575,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             )}
           </div>
         )}
-        {phase === "flight" && callForItShown({ captain: isCaptain, stickLive: runLive, layOffLive: false }) && (
+        {phase === "flight" && callForItShown({ captain: isCaptain, oneTwo: !!career && !openOn && mechOpen("oneTwo"), stickLive: runLive, layOffLive: false }) && (
           <button
             type="button"
             data-call-for-it
@@ -11586,19 +11610,18 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             {leadCap ?? "Build-up"} · tap to skip
           </div>
         )}
-        {/* ⚡ Power shot (Settings → Gameplay "Knuckleball & power shot",
-            lib/star/shotModel.ts). Arms the next shot at goal; bottom-left,
-            clear of the ball's own pull room. Its own pointer-events-auto so
+        {/* ⚡ Power shot (lib/star/shotModel.ts, from Power 60). Arms the next
+            shot at goal; bottom right, clear of the stamina bar (barSpot.ts
+            keeps out of that corner while it is up). Its own pointer-events-auto so
             a tap never starts an aim-drag underneath. */}
-        {knucklePowerOn() && mechOpen("powerShot") && phase === "aim" && !leadInOn && !windingUp && !replayOf
-          && !["penalty", "free_kick", "corner", "byline_cross"].includes(scenarioRef.current.kind) && (
+        {powerShotShown() && phase === "aim" && !leadInOn && !windingUp && (
           <button
             onClick={() => setPowerArmed((v) => !v)}
             data-power-shot={powerArmed ? "on" : "off"}
-            className={`absolute left-2 bottom-2 z-30 pointer-events-auto rounded-lg px-2.5 py-1.5 min-h-[36px] text-[11px] font-black uppercase tracking-wider border-2 shadow-lg ${
-              powerArmed ? "bg-amber-400 text-gray-950 border-amber-200" : "bg-gray-950/70 text-amber-300 border-amber-400/60"}`}
+            className={`absolute right-2 bottom-2 z-30 pointer-events-auto rounded-xl px-4 py-2 min-h-[48px] text-[14px] font-black uppercase tracking-wide border-2 shadow-lg active:scale-95 ${
+              powerArmed ? "bg-amber-400 text-gray-950 border-amber-200" : "bg-gray-950/80 text-amber-300 border-amber-400/70"}`}
           >
-            ⚡ Power shot{powerArmed ? " — on" : ""}
+            ⚡ Power shot{powerArmed ? ": on" : ""}
           </button>
         )}
         {windingUp && (
@@ -11626,8 +11649,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
                 <span className="bg-emerald-500 px-6 py-3 text-base font-black uppercase tracking-widest text-emerald-950" style={{ boxShadow: "inset 0 0 0 1.5px rgba(255,255,255,.92)" }}>{tdRef.current?.stick ? "Push to start" : "Tap to start"}</span>
                 <span className="bg-black/70 px-3 py-1.5 text-[12px] font-bold leading-snug text-white">
                   {tdRef.current?.stick
-                    ? (pcKeys ? "W A S D: run with the ball. Space: knock it past him. Click a team-mate: pass."
-                      : "Left thumb: run. Small push jogs, full push sprints. Flick it sideways to knock it past him. Tap a team-mate: pass.")
+                    ? (pcKeys ? `W A S D: run with the ball. Space: knock it past him.${mechOpen("skillMoves") ? " E: step-over." : ""} Click a team-mate: pass.`
+                      : `Left thumb: run. Small push jogs, full push sprints. Flick it sideways to knock it past him.${mechOpen("skillMoves") ? " Right side, swipe down: step-over." : ""} Tap a team-mate: pass.`)
                     : tdRef.current?.duels
                     ? (mechOpen("skillMoves")
                       ? "He backs off and shows you one way. Sell him a step-over or a dropped shoulder, then go the other way — or flick past him the moment he plants."
@@ -11732,7 +11755,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             night={sceneRef.current?.night === true}
             power={aim.power}
             grades={shotsPro() && aimedAtGoal(scenarioRef.current, aim.dir)}
-            knuckles={knucklePowerOn() && mechOpen("knuckle")}
+            knuckles={knuckleShown()}
             field={contactFieldOn() && fieldApplies(scenarioRef.current.kind)}
             onContact={(c) => {
               // A header or volley (airTap.ts): no arrow, so the side of the ball you hit aims it.
