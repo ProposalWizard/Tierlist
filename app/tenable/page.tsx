@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: "Ten-A-Ball",
   description: "Football trivia challenge. Guess all 10 answers before you lose your 3 lives!",
   alternates: { canonical: "/tenable" },
+  openGraph: { siteName: "Knowitball", images: [{ url: "/home/thumbs/tenable-wide.webp", width: 1280, height: 720, alt: "Ten-A-Ball" }] },
 };
 
 // createServiceClient()'s reads are no-store — genuinely fresh on every
