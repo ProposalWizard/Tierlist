@@ -59,7 +59,7 @@ function SignIn() {
 
 function Password({ onClose }: { onClose: () => void }) {
   const [old, setOld] = useState(""), [next, setNext] = useState(""), [show, setShow] = useState(false), [why, setWhy] = useState<{ old?: string; next?: string }>({}), [busy, setBusy] = useState(false), kind = show ? "text" : "password";
-  const save = async () => { if (!old) { setWhy({ old: "Type the one you use now." }); return; } if (next.length < 10) { setWhy({ next: "It needs at least 10 letters. Three random words work well." }); return; } setBusy(true); const r = await changeBook("me.password", { old, next }, { says: "Password changed. Other devices are signed out.", failed: (m) => setWhy(/old password|wrong tries/i.test(m) ? { old: m } : { next: m }) }); setBusy(false); if (r) onClose(); };
+  const save = async () => { if (!old) { setWhy({ old: "Type the one you use now." }); return; } if (next.length < 10) { setWhy({ next: "It needs at least 10 letters. Three random words work well." }); return; } setBusy(true); const r = await changeBook("me.password", { old, next }, { says: "Password changed. Your other devices and chats are signed out.", failed: (m) => setWhy(/old password|wrong tries/i.test(m) ? { old: m } : { next: m }) }); setBusy(false); if (r) onClose(); };
   return (
     <Dialog title="Change your password" onClose={onClose} onSubmit={() => void save()} foot={<><Button onClick={onClose}>Cancel</Button><Button go submit busy={busy}>Change it</Button></>}>
       <Field label="The password you use now" error={why.old}><Input autoFocus type={kind} autoComplete="current-password" value={old} onValue={(v) => { setOld(v); setWhy({}); }} bad={!!why.old} /></Field>
