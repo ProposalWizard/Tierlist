@@ -1,22 +1,16 @@
 [
  {
-  "img": "img/001.jpg",
-  "t": "True story",
-  "s": "Finishing now"
+  "id": "V001",
+  "img": "img/001-v2.jpg",
+  "clip": "clips/001-v2.mp4",
+  "t": "The Goalkeeper Who Got Left Behind",
+  "s": ""
  },
  {
-  "img": "img/002.jpg",
-  "t": "Why and how",
-  "s": "Being drawn"
- },
- {
-  "img": "img/003.jpg",
-  "t": "What if",
-  "s": "Next in line"
- },
- {
-  "img": "img/004.jpg",
-  "t": "Block world",
-  "s": "Next in line"
+  "id": "V002",
+  "img": "img/002-v1.jpg",
+  "clip": "clips/002-v1.mp4",
+  "t": "Why Did This Ball Boy Duck?",
+  "s": ""
  }
 ]
