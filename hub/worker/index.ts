@@ -61,7 +61,7 @@ async function setup(req: Request, env: Env): Promise<Response> {
   const k = env.HUB_SETUP_KEY; if (!k || k.length < 24 || req.method !== "POST" || !same(req.headers.get("x-hub-setup") ?? "", k)) return refuse("gone", "There is nothing at that address.");
   const b = await body(req, 20_000_000); try {
     if (b.do === "setup") return json({ value: await directory(env).setup(b.with as never) }); if (b.do === "load") return json({ value: got(await spaceOf(env, String(b.space)).run(HUB, "load", b.with)) });
-    if (b.do === "run") return json({ value: got(await spaceOf(env, String(b.space)).run(HUB, String(b.name), b.with)) }); if (b.do === "restore") return json({ value: got(await spaceOf(env, String(b.space)).restore(String(b.day))) });
+    if (b.do === "run") return json({ value: got(await spaceOf(env, String(b.space)).run(HUB, String(b.name), b.with)) }); if (b.do === "restore") return json({ value: got(b.space === "address-book" ? await directory(env).restore(String(b.day)) as Reply<unknown> : await spaceOf(env, String(b.space)).restore(String(b.day))) });
   } catch (e) { return answer(sorry(e)); } return refuse("bad", "Unknown set-up step.");
 }
 
@@ -76,5 +76,5 @@ export default {
     } catch (e) { return answer(sorry(e)); }
   },
   /** A safety net. Every profile has its own clock; this only wakes one that was missed. */
-  async scheduled(_c, env, ctx) { ctx.waitUntil((async () => { for (const id of await directory(env).allSpaces()) await spaceOf(env, id).wake().catch((e) => console.error("wake", id, String(e))); })()); },
+  async scheduled(_c, env, ctx) { ctx.waitUntil((async () => { await directory(env).nightly().catch((e) => console.error("address book copy", String(e))); for (const id of await directory(env).allSpaces()) await spaceOf(env, id).wake().catch((e) => console.error("wake", id, String(e))); })()); },
 } satisfies ExportedHandler<Env>;

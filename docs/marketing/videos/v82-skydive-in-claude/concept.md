@@ -8,7 +8,7 @@ The research is in `saturation.md`. **Waiting on Harry's yes. No script yet.**
 | Do people search it? | Yes for "build jarvis in claude" and "claude code voice" (YouTube and Google both suggest them). Not for our trick, and it does not need it: it is a Browse video. MEASURED |
 | Are people watching? | Skydive: 114 videos in 11 days, 29 over 100k. Secret control: 5.1M, then 1.3M in 5 days. MEASURED |
 | Has it been made? | Rebuilding Skydive: 35 times. Secretly changing a football game by talking: never, in 1,552 videos. MEASURED |
-| Did something just happen? | Skydive came out on 14 Dec. OpenAI's own page says Pro is not sold in the UK, the EEA or Switzerland "at launch". READ, 25 Dec |
+| Did something just happen? | Skydive came out on 14 Dec. OpenAI's own page: on a Pro plan it is not in the UK, the EEA or Switzerland "at launch". READ, 25 Dec |
 
 ## The idea in one line
 A mate plays our football game. Harry sits out of sight and changes it by talking to Claude. The mate thinks he is just bad at it.
@@ -28,7 +28,7 @@ A mate plays our football game. Harry sits out of sight and changes it by talkin
 |---|---|
 | 0:00 | He lines up a free kick. Harry, whispering: "Claude, make the goal tiny." It shrinks. He misses. His face |
 | 0:20 | "He thinks he's bad at this. He isn't. I'm changing the game every time he shoots." |
-| 0:40 | Why: Skydive came out and Harry can't get Pro in the UK. "So I built my own, in Claude" |
+| 0:40 | Why: Skydive came out, and on a Pro plan it isn't in the UK yet. "So I built my own, in Claude" |
 | 1:10 | The build, quick and honest, with what went wrong (the list below) |
 | 3:00 | Round 1, small lies: the goal 10% smaller, the ball a bit heavier. Counter: goals, and times he blames himself |
 | 5:00 | Round 2, big lies: a huge keeper, moon gravity, a beach ball. How long until he says something? |
