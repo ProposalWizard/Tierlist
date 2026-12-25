@@ -18,9 +18,9 @@ CREATE TABLE versions (id TEXT PRIMARY KEY, videoId TEXT NOT NULL, n INTEGER NOT
 CREATE UNIQUE INDEX versions_n ON versions (videoId, n);
 
 CREATE TABLE docs (id TEXT PRIMARY KEY, videoId TEXT, kind TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, rev INTEGER NOT NULL, by TEXT NOT NULL, via TEXT NOT NULL, at INTEGER NOT NULL,
-  changedBy TEXT NOT NULL, changedVia TEXT NOT NULL, changedAt INTEGER NOT NULL, archivedAt INTEGER);
+  changedBy TEXT NOT NULL, changedVia TEXT NOT NULL, changedAt INTEGER NOT NULL, archivedAt INTEGER, changedLabel TEXT);
 CREATE INDEX docs_video ON docs (videoId);
-CREATE TABLE docRevs (id TEXT PRIMARY KEY, docId TEXT NOT NULL, rev INTEGER NOT NULL, body TEXT NOT NULL, by TEXT NOT NULL, via TEXT NOT NULL, at INTEGER NOT NULL);
+CREATE TABLE docRevs (id TEXT PRIMARY KEY, docId TEXT NOT NULL, rev INTEGER NOT NULL, body TEXT NOT NULL, by TEXT NOT NULL, via TEXT NOT NULL, at INTEGER NOT NULL, label TEXT);
 CREATE INDEX docRevs_doc ON docRevs (docId, rev);
 CREATE TABLE boards (id TEXT PRIMARY KEY, videoId TEXT, title TEXT NOT NULL, by TEXT NOT NULL, at INTEGER NOT NULL, changedAt INTEGER NOT NULL, archivedAt INTEGER);
 CREATE INDEX boards_video ON boards (videoId);
@@ -28,12 +28,20 @@ CREATE TABLE boardItems (id TEXT PRIMARY KEY, boardId TEXT NOT NULL, kind TEXT N
   by TEXT NOT NULL, changedAt INTEGER NOT NULL, goneAt INTEGER);
 CREATE INDEX boardItems_board ON boardItems (boardId);
 
+/* joinedTo: where a joined example went. lookAt: when its link is next looked up, lookedAt: when that last happened. titleGuess: the line in the
+   activity log that still holds the hub's own guess at its title. swipeLinks: every link that leads to one example, short ones too. */
 CREATE TABLE swipes (id TEXT PRIMARY KEY, url TEXT, platform TEXT NOT NULL, title TEXT NOT NULL, author TEXT, authorUrl TEXT, externalId TEXT, thumbId TEXT, thumbUrl TEXT, fileId TEXT, sheetId TEXT, note TEXT, tags TEXT,
-  kind TEXT, hook TEXT, seconds REAL, views INTEGER, state TEXT NOT NULL, stateNote TEXT, read TEXT, readBy TEXT, readAt INTEGER, by TEXT NOT NULL, via TEXT NOT NULL, at INTEGER NOT NULL, archivedAt INTEGER);
+  kind TEXT, hook TEXT, seconds REAL, views INTEGER, state TEXT NOT NULL, stateNote TEXT, read TEXT, readBy TEXT, readAt INTEGER, by TEXT NOT NULL, via TEXT NOT NULL, at INTEGER NOT NULL, archivedAt INTEGER, joinedTo TEXT,
+  lookAt INTEGER, lookTries INTEGER, lookedAt INTEGER, titleGuess INTEGER);
 CREATE INDEX swipes_url ON swipes (url);
+CREATE INDEX swipes_post ON swipes (platform, externalId);
+CREATE INDEX swipes_look ON swipes (lookAt) WHERE lookAt IS NOT NULL;
+CREATE TABLE swipeLinks (link TEXT PRIMARY KEY, swipeId TEXT NOT NULL) WITHOUT ROWID;
 CREATE TABLE videoSwipes (videoId TEXT NOT NULL, swipeId TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (videoId, swipeId)) WITHOUT ROWID;
+CREATE INDEX videoSwipes_swipe ON videoSwipes (swipeId);
 
-CREATE TABLE notes (id TEXT PRIMARY KEY, videoId TEXT NOT NULL, versionId TEXT NOT NULL, atS REAL, toS REAL, x REAL, y REAL, drawing TEXT, text TEXT NOT NULL, by TEXT NOT NULL, via TEXT NOT NULL, label TEXT,
+/* page: which picture of a static the note is on, counted from 0 */
+CREATE TABLE notes (id TEXT PRIMARY KEY, videoId TEXT NOT NULL, versionId TEXT NOT NULL, page INTEGER, atS REAL, toS REAL, x REAL, y REAL, drawing TEXT, text TEXT NOT NULL, by TEXT NOT NULL, via TEXT NOT NULL, label TEXT,
   at INTEGER NOT NULL, doneBy TEXT, doneAt INTEGER, parentId TEXT);
 CREATE INDEX notes_video ON notes (videoId);
 
@@ -57,7 +65,7 @@ CREATE TABLE videoWords (videoId TEXT NOT NULL, accountId TEXT NOT NULL, words T
 
 CREATE TABLE published (id TEXT PRIMARY KEY, accountId TEXT NOT NULL, videoId TEXT, versionId TEXT, targetId TEXT, source TEXT NOT NULL, externalId TEXT, link TEXT, kind TEXT NOT NULL, title TEXT NOT NULL,
   caption TEXT, thumb TEXT, seconds REAL, at INTEGER NOT NULL, views INTEGER, likes INTEGER, comments INTEGER, shares INTEGER, saves INTEGER, reach INTEGER, follows INTEGER, avgPct REAL, avgSeconds REAL,
-  minutes REAL, impressions INTEGER, clickRate REAL, skipRate REAL, v1 INTEGER, v3 INTEGER, v7 INTEGER, v28 INTEGER, numbersAt INTEGER, hitAt INTEGER, goneAt INTEGER, by TEXT);
+  minutes REAL, impressions INTEGER, clickRate REAL, skipRate REAL, v1 INTEGER, v3 INTEGER, v7 INTEGER, v28 INTEGER, numbersAt INTEGER, hitAt INTEGER, goneAt INTEGER, by TEXT, alone INTEGER);
 CREATE UNIQUE INDEX published_ext ON published (accountId, externalId);
 CREATE INDEX published_at ON published (at);
 CREATE INDEX published_video ON published (videoId);
@@ -81,22 +89,5 @@ CREATE TABLE hooks (id TEXT PRIMARY KEY, name TEXT NOT NULL, url TEXT NOT NULL, 
 CREATE TABLE jobs (id TEXT PRIMARY KEY, kind TEXT NOT NULL, key TEXT NOT NULL, runAt INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 0, data TEXT, busyUntil INTEGER);
 CREATE INDEX jobs_run ON jobs (runAt);
 CREATE INDEX jobs_busy ON jobs (busyUntil) WHERE busyUntil IS NOT NULL;
-
--- review: which picture of a static a note is on, counted from 0
-ALTER TABLE notes ADD COLUMN page INTEGER;
-/* video lane: whose chat or bot wrote a page, for its history */
-ALTER TABLE docs ADD COLUMN changedLabel TEXT;
-ALTER TABLE docRevs ADD COLUMN label TEXT;
-/* swipe file: every link that leads to one example (short ones too), where a joined example went, when its link is next looked up (lookAt),
-   when that last happened, and the line in the activity log that still holds the hub's own guess at its title */
-CREATE TABLE swipeLinks (link TEXT PRIMARY KEY, swipeId TEXT NOT NULL) WITHOUT ROWID;
-CREATE INDEX swipes_post ON swipes (platform, externalId);
-CREATE INDEX videoSwipes_swipe ON videoSwipes (swipeId);
-ALTER TABLE swipes ADD COLUMN joinedTo TEXT;
-ALTER TABLE swipes ADD COLUMN lookAt INTEGER;
-ALTER TABLE swipes ADD COLUMN lookTries INTEGER;
-ALTER TABLE swipes ADD COLUMN lookedAt INTEGER;
-ALTER TABLE swipes ADD COLUMN titleGuess INTEGER;
-CREATE INDEX swipes_look ON swipes (lookAt) WHERE lookAt IS NOT NULL;
 `,
 ];

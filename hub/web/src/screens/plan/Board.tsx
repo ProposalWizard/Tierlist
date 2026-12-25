@@ -4,23 +4,23 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { Link } from "wouter";
 import { STAGES, STAGE_NAMES, type Stage } from "../../../../shared/lists";
 import type { VideoCard } from "../../../../shared/types";
-import { Button, cx, IconButton, Menu, Thumb, Who } from "../../kit";
+import { cx, IconButton, Menu, Thumb, Who } from "../../kit";
 import { useSpace } from "../../lib/me";
 import { many } from "../../lib/words";
 import { CodeLine, DayWords, Dot, type Edits } from "./bits";
 import { useDrag } from "./drag";
 import { fold, usual, type Row } from "./order";
 import css from "./plan.module.css";
-import { menuFor } from "./Table";
+import { menuFor, Older } from "./Table";
 
 const STEP = 30;
-export function Board({ rows, edits, details, unfolded, onUnfold, moved, side, onSide }: {
-  rows: readonly Row[]; edits: Edits; details: (v: VideoCard) => void; /** Older posted ones show too. */ unfolded: boolean; onUnfold: () => void; moved: string | null;
+export function Board({ rows, edits, details, open, unfolded, onFold, moved, side, onSide }: {
+  rows: readonly Row[]; edits: Edits; details: (v: VideoCard) => void; /** Older posted ones show too. */ open: boolean; unfolded: number; onFold: (open: boolean) => void; moved: string | null;
   /** How far it was scrolled sideways, for Back. */ side: number; onSide: (x: number) => void;
 }) {
   const { may } = useSpace(), box = useRef<HTMLDivElement>(null), heads = useRef<HTMLDivElement>(null), at = useRef(rows); at.current = rows;
   const cols = useMemo(() => { const m = new Map<Stage, Row[]>(STAGES.map((s) => [s, []])); for (const r of rows) m.get(r.v.stage)!.push(r); for (const l of m.values()) l.sort((a, b) => usual(a, b, "stageAt")); return m; }, [rows]);
-  const posted = useMemo(() => fold(cols.get("posted")!, unfolded), [cols, unfolded]);
+  const posted = useMemo(() => fold(cols.get("posted")!, open), [cols, open]);
 
   const card = useCallback((id: string) => at.current.find((r) => r.v.id === id)?.v, []), focus = useRef<string | null>(null);
   const move = useCallback((v: VideoCard, stage: Stage, keep = false) => { if (v.stage === stage) return; if (keep) focus.current = v.id; edits.set(v, { stage }); }, [edits]);
@@ -45,7 +45,7 @@ export function Board({ rows, edits, details, unfolded, onUnfold, moved, side, o
       <div className={css.bheads} ref={heads} aria-hidden="true">{STAGES.map((s) => <div key={s}><Dot stage={s} /><b>{STAGE_NAMES[s]}</b><i>{cols.get(s)!.length}</i></div>)}</div>
       <div className={css.bcols} ref={box} onScroll={slide} onKeyDown={keys}>
         {STAGES.map((s) => (
-          <Column key={s} stage={s} rows={s === "posted" ? posted.shown : cols.get(s)!} over={held?.to === s} total={cols.get(s)!.length} end={s === "posted" && posted.folded > 0 && <Button text small onClick={onUnfold}>Show {posted.folded} older</Button>}
+          <Column key={s} stage={s} rows={s === "posted" ? posted.shown : cols.get(s)!} over={held?.to === s} total={cols.get(s)!.length} end={s === "posted" && <Older folded={posted.folded} unfolded={unfolded} onFold={onFold} />}
             draw={(r) => <BoardCard key={r.v.id} r={r} edit={may.edit} edits={edits} details={details} move={move} moved={moved === r.v.id} held={held?.id === r.v.id} />} />
         ))}
       </div>

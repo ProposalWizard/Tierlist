@@ -36,11 +36,14 @@ export async function serveMedia(req: Request, env: Env, url: URL): Promise<Resp
 interface Up { k: string; f: string; sp: string; u?: string; b: number | null; y: string; n: string }
 export const PART = 32 * 1024 ** 2, ONE_GO = 90 * 1024 ** 2;
 export interface UploadPlan { fileId: string; url: string; partSize: number; parts: number; ends: number }
-/** Opens an upload for a file row that has been made. Big files go up in parts, so a bad connection only repeats one part. */
-export async function openUpload(env: Env, space: string, f: T.FileRow, one = false): Promise<UploadPlan> {
-  const now = Date.now(), ends = now + 2 * DAY, big = !one && (f.bytes == null || f.bytes > 60 * 1024 ** 2), parts = big ? Math.max(1, Math.ceil((f.bytes ?? PART) / PART)) : 1; let u: string | undefined;
+/**
+ * Opens an upload for a file row that has been made. Big files go up in parts, so a bad connection only repeats one part.
+ * `small`: small parts, and already from 12 MB up. The website asks for it, because a phone loses its connection often.
+ */
+export async function openUpload(env: Env, space: string, f: T.FileRow, one = false, small = false): Promise<UploadPlan> {
+  const now = Date.now(), ends = now + 2 * DAY, big = !one && (f.bytes == null || f.bytes > (small ? 12 : 60) * 1024 ** 2), size = !small || f.bytes == null || f.bytes > 4 * 1024 ** 3 ? PART : f.bytes > 1024 ** 3 ? PART / 2 : PART / 4, parts = big ? Math.max(1, Math.ceil((f.bytes ?? size) / size)) : 1; let u: string | undefined;
   if (big) u = (await env.MEDIA.createMultipartUpload(f.key, { httpMetadata: { contentType: f.type }, customMetadata: { name: f.name.slice(0, 200) } })).uploadId;
-  const t = ticket(env.HUB_SECRET, "upload", { k: f.key, f: f.id, sp: space, u, b: f.bytes, y: f.type, n: f.name.slice(0, 200) } satisfies Up, ends); return { fileId: f.id, url: `${env.SITE}/u/${t}`, partSize: big ? PART : (f.bytes ?? ONE_GO), parts, ends };
+  const t = ticket(env.HUB_SECRET, "upload", { k: f.key, f: f.id, sp: space, u, b: f.bytes, y: f.type, n: f.name.slice(0, 200) } satisfies Up, ends); return { fileId: f.id, url: `${env.SITE}/u/${t}`, partSize: big ? size : (f.bytes ?? ONE_GO), parts, ends };
 }
 /** What the sender may tell us about the file, and the most that makes sense. Nonsense is left out: a wrong hint must not lose an upload. */
 const FACTS = { seconds: 1e6, width: 20_000, height: 20_000 };

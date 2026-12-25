@@ -104,6 +104,14 @@ const UNSURE = set("that|so|then|and|but|this|it|there");
 
 const lastWord = (s: string) => (s.toLowerCase().match(/([a-z']+)[^a-z']*$/) ?? [])[1] ?? "";
 
+const NAMES = new RegExp(`(?:\\b(?:(?:hey|hi|ok|okay)[\\s,]+)?(?:${SURE})\\b[\\s,.:!?]*){2,}`, "gi");
+/**
+ * Two or three names in a row are one call. Four or more is the browser stuck
+ * on the word (share 2P6CJJ, 25 Dec 2026), not you: taken out, the rest kept.
+ */
+export const tidyNames = (text: string) =>
+  text.replace(NAMES, (run) => ((run.match(ANY) ?? []).length > 3 ? " " : "Claude ")).replace(/\s+/g, " ").trim();
+
 /**
  * The question in a line, or null when the line is just talk. "" = only the
  * name was said (wait for the next words). The name can open the line, close
