@@ -29,7 +29,7 @@
    "beat": "cru-3-lastfriday",
    "needs": [
     "canteen.known>=2",
-    "canteen.bond>=56"
+    "canteen.bond>=50"
    ],
    "waitSeasons": 2,
    "else": {

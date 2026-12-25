@@ -32,7 +32,7 @@
    "beat": "dwk-5-later",
    "needs": [
     "mate.known>=2",
-    "mate.bond>=45"
+    "mate.bond>=40"
    ],
    "waitSeasons": 2,
    "else": {
