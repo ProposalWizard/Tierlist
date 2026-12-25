@@ -13,6 +13,7 @@
 import type { CastMember, ClipTrack, CutsceneScript, MoveTrack, PlaceTrack, PoseHold, PoseTrack, PropKind, PropSpec, PropTrack, ReachTrack, HandPose, Track, TurnTrack, Vec3 } from "../cutscene/types";
 import { LOCATIONS, type LocationPreset } from "../cutscene/presets/locations";
 import { STORY_OUT_SHOTS } from "../cutscene/presets/storyLocationsOut";
+import { STORY_SCENE_SET, storyThing } from "../cutscene/storyIn/scenes";
 import { TalkRig, type TalkCue } from "../life/talkRig";
 import type { TalkPlace } from "../life/talkCamera";
 import { feelingOf, reactionTo, type FaceName, type TalkFeel } from "../life/talkFeel";
@@ -44,7 +45,7 @@ const THINGS: Record<string, Omit<PropSpec, "id"> & { up?: boolean; both?: boole
   notebook: { kind: "clipboard", scale: 0.62, color: "#5a3a26", up: true }, teamsheet: { kind: "clipboard", scale: 0.9, up: true }, cup: { kind: "mug", up: true }, flask: { kind: "mug", up: true },
 };
 /** What a word of the script is, here (6c's own things come in through this). */
-export const thingFor = (word: string): (Omit<PropSpec, "id"> & { up?: boolean; both?: boolean }) | null => THINGS[word] ?? null;
+export const thingFor = (word: string, scene = ""): (Omit<PropSpec, "id"> & { up?: boolean; both?: boolean }) | null => storyThing(scene, word) ?? THINGS[word] ?? null;
 
 /** The script's movements: a clip of the body, how long, and what comes after it. */
 const CLIPS: Record<string, { clip?: string; dur: number; pose?: PoseHold; speed?: number; from?: number }> = {
@@ -125,7 +126,7 @@ export class StoryPlace implements Show {
     const named = new Set<string>(this.notes.things ?? []);
     for (const x of scene.steps) if (x.t === "dir") { if (x.verb === "cam" && x.args[0] === "prop") named.add(x.args[1]); if (x.verb === "hold") named.add(x.args[1]); if (x.verb === "give") named.add(x.args[2]); }
     Array.from(named).forEach((word, i) => {
-      const { up, both: _both, ...spec } = thingFor(word) ?? { kind: null as unknown as PropKind };
+      const { up, both: _both, ...spec } = thingFor(word, scene.id) ?? { kind: null as unknown as PropKind };
       if (!spec.kind) return;
       const k = FAR + 900000 + i * 10, id = word, one: Thing = {
         id, spec: { id, ...spec }, how: { up }, by: null,
@@ -140,7 +141,7 @@ export class StoryPlace implements Show {
     tracks.push(...this.rig.tracks, this.cam.track);
     this.script = {
       id: `story-${scene.id}`, title: scene.card || scene.id, duration: 7200,
-      set: { location: L, mood: this.notes.mood ?? this.set.mood, options: this.notes.options },
+      set: { location: L, mood: this.notes.mood ?? this.set.mood, options: { ...STORY_SCENE_SET[scene.id], ...this.notes.options } },
       cast, props: Array.from(this.props.values()).map((p) => p.spec), tracks, seed: 11 + scene.chapter,
     };
   }

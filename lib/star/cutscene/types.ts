@@ -44,7 +44,7 @@ export type LocationId =
   // the story mode's places outside (25 Dec 2026: storySetsOut.ts, presets/storyLocationsOut.ts)
   | "rec" | "carwash" | "busstop"
   // story mode's inside places (storySetsIn.ts)
-  | "kitchen";
+  | "kitchen" | "city-dressing-room" | "gaffer-office" | "feathers" | "front-room" | "city-press-room" | "city-tunnel" | "city-canteen";
 
 /** Time of day and feeling: sky, sun, grade (presets/moods.ts). */
 export type MoodId =

@@ -1,10 +1,66 @@
-/** STORY MODE'S INSIDE PLACES, every one in each mood it is used in, with its people on their marks. */
-const at = (id, mark, more = {}) => ({ id, as: id === "jamie" ? "you" : id, mark, clip: "idle", ...more });
-const sit = (id, mark, more = {}) => at(id, mark, { clip: "sit", ...more });
+/** STORY MODE'S INSIDE PLACES, every one in each mood it is used in, with its people on their marks (the script's own scenes: `scene` = id, chapter, place). */
+const at = (id, mark, more = {}) => ({ id, as: id, mark, clip: "idle", ...more });
+const sit = (id, mark, more = {}) => at(id, mark, { clip: "sit-listen", ...more });
 export default [
   // ── the kitchen ──
-  { name: "kitchen-stool", set: "kitchen", mood: "interior-warm", options: { tap: 0 },
-    cast: [at("mum", "stool-back"), sit("marv", "stool"), sit("jamie", "table"), sit("dad", "chair")],
+  { name: "kitchen-stool", set: "kitchen", mood: "interior-warm", options: { tap: 0 }, scene: ["stool", 3, "kitchen"],
+    cast: [at("mum", "stool-back", { feel: ["smirk", 0.6], eyes: "dad" }), sit("marv", "stool", { feel: ["grin", 0.9], eyes: "you" }), sit("you", "table", { feel: ["tense", 0.7], eyes: "marv" }), sit("dad", "chair", { feel: ["angry", 0.6] })],
     words: [{ id: "paper", word: "newspaper", where: "open" }, { id: "bag", word: "bag", at: "put.bag" }], holds: [{ actor: "dad", prop: "paper", seated: true }],
     shots: [{ name: "wide", pos: [-1.55, 1.4, 2.62], look: [0.5, 0.94, -0.75], lens: 23 }, { name: "two", face: "marv", preset: "medium", pos: [-1.25, 1.4, 2.3], look: [-0.72, 1.14, 0.3], lens: 32 }, { name: "table", face: "dad", preset: "medium", pos: [-0.75, 1.4, 1.75], look: [0.95, 0.98, 0.1], lens: 30 }] },
+  // ── the dressing room ──
+  { name: "dressing-nine", set: "city-dressing-room", mood: "interior-cool", options: { day: "match" }, scene: ["nine", 8, "dressing-room"],
+    cast: [at("vic", "board", { feel: ["focused", 0.6], eyes: "you" }), sit("marv", "bench-end", { feel: ["sad", 0.6], eyes: "vic" }), sit("you", "bench", { feel: ["tense", 0.7], eyes: "vic" }), sit("ellis", "bench2", { feel: ["tense", 0.8], eyes: "vic" }), at("garrity", "table", { feel: ["focused", 0.5], eyes: "you" })],
+    shots: [{ name: "wide", pos: [-0.08, 1.42, 2.62], look: [0.0, 0.98, -1.6], lens: 23 }, { name: "two", face: "you", preset: "medium", pos: [0.62, 1.3, 1.05], look: [-0.85, 0.95, -1.0], lens: 30 }, { name: "vic", face: "vic", preset: "medium", pos: [-0.55, 1.42, -0.5], look: [-0.1, 1.42, -2.95], lens: 34 }] },
+  { name: "dressing-peg", set: "city-dressing-room", mood: "interior-cool", scene: ["peg", 2, "dressing-room"],
+    cast: [at("you", "peg", { feel: ["tense", 0.5], eyes: "ellis" }), sit("ellis", "bench", { feel: ["neutral", 0.5], eyes: "you" }), sit("garrity", "bench2", { feel: ["grin", 0.8], eyes: "you" })],
+    shots: [{ name: "wide", pos: [-0.08, 1.42, 2.62], look: [0.0, 0.98, -1.6], lens: 23 }] },
+  // ── Vic's office ──
+  { name: "office-paper", set: "gaffer-office", mood: "interior-warm", scene: ["paper", 2, "office"],
+    cast: [sit("vic", "desk", { feel: ["focused", 0.5], eyes: "you" }), sit("you", "chair", { feel: ["tense", 0.6], eyes: "vic" })],
+    shots: [{ name: "wide", pos: [0.72, 1.44, 2.05], look: [-0.06, 0.92, -1.0], lens: 23 }, { name: "vic", face: "vic", preset: "medium", pos: [0.42, 1.28, 0.55], look: [-0.08, 1.12, -1.2], lens: 30 }, { name: "you", face: "you", preset: "medium", pos: [-0.5, 1.3, -1.35], look: [0.1, 1.02, 0.2], lens: 30 }] },
+  { name: "office-meeting", set: "gaffer-office", mood: "interior-cool", scene: ["meeting", 5, "office"],
+    cast: [sit("vic", "desk", { feel: ["focused", 0.7], eyes: "you" }), at("clive", "window", { feel: ["neutral", 0.5] }), at("len", "corner", { feel: ["sad", 0.6], eyes: "you" }), sit("you", "chair", { feel: ["tense", 0.7], eyes: "vic" })],
+    shots: [{ name: "wide", pos: [0.72, 1.44, 2.05], look: [-0.06, 0.92, -1.0], lens: 23 }] },
+  // ── The Feathers ──
+  { name: "pub-grill", set: "feathers", mood: "interior-warm", scene: ["grill", 6, "pub"],
+    cast: [sit("nicky", "table", { feel: ["grin", 0.7], eyes: "you" }), sit("clive", "table2", { feel: ["neutral", 0.6], eyes: "nicky" }), sit("you", "chair", { feel: ["tense", 0.6], eyes: "nicky" })],
+    shots: [{ name: "wide", pos: [-0.12, 1.42, 2.0], look: [-0.3, 1.04, -1.6], lens: 23 }, { name: "nicky", face: "nicky", preset: "medium", pos: [-0.8, 1.32, -0.35], look: [-1.62, 1.12, -2.75], lens: 30 }] },
+  { name: "pub-telly", set: "feathers", mood: "interior-warm", options: { time: "evening", crowd: "match" }, scene: ["bigtelly", 7, "pub"],
+    cast: [sit("dad", "bar", { feel: ["happy", 0.5], eyes: [0.32, 1.86, -2.96] }), at("you", "bar2", { feel: ["neutral", 0.5], eyes: [0.32, 1.86, -2.96] }), at("keith", "behind", { feel: ["neutral", 0.5], eyes: "dad" })],
+    shots: [{ name: "wide", pos: [-0.12, 1.42, 2.0], look: [0.5, 1.12, -1.6], lens: 23 }, { name: "two", face: "you", preset: "medium", pos: [-0.35, 1.45, -1.5], look: [1.1, 1.25, -0.5], lens: 30 }] },
+  // ── the front room, the press room, the tunnel, the canteen ──
+  { name: "lounge-telly", set: "front-room", mood: "interior-warm", options: { time: "night" }, scene: ["telly", 4, "lounge"],
+    cast: [sit("mum", "sofa", { feel: ["sad", 0.5], eyes: "you" }), sit("dad", "armchair", { feel: ["sleep", 1] }), at("you", "door", { feel: ["neutral", 0.5], eyes: "mum" })],
+    shots: [{ name: "wide", pos: [0.5, 1.42, 2.1], look: [-0.35, 0.96, -1.1], lens: 23 }, { name: "mum", face: "mum", preset: "medium", pos: [0.15, 1.25, 0.35], look: [-1.4, 0.98, -0.4], lens: 30 }] },
+  { name: "lounge-page", set: "front-room", mood: "interior-cool", options: { time: "day" }, scene: ["page", 6, "lounge"],
+    cast: [sit("you", "sofa", { feel: ["sad", 0.7] })],
+    shots: [{ name: "wide", pos: [0.5, 1.42, 2.1], look: [-0.35, 0.96, -1.1], lens: 23 }] },
+  { name: "press", set: "city-press-room", mood: "interior-cool", scene: ["press", 5, "press-room"],
+    cast: [sit("you", "table", { feel: ["tense", 0.8], eyes: "rep1" }), sit("clive", "side", { feel: ["grin", 0.7], eyes: "you" }), at("rep1", "front", { eyes: "you" }), at("rep2", "front2", { eyes: "you" })],
+    shots: [{ name: "wide", pos: [0.16, 1.46, 3.3], look: [0.34, 1.12, -0.6], lens: 25 }, { name: "thirty", pos: [1.0, 1.5, -1.3], look: [-0.2, 1.05, 2.4], lens: 25 }] },
+  { name: "tunnel-city", set: "city-tunnel", mood: "floodlit-night", scene: ["tunnel1", 4, "tunnel"],
+    cast: [at("you", "line", { feel: ["tense", 0.6], eyes: "ellis" }), at("ellis", "line2", { feel: ["neutral", 0.5], eyes: "you", yaw: 20 }), at("garrity", "front", { eyes: "ellis" }), at("vic", "wall", { feel: ["focused", 0.6], eyes: "you" })],
+    shots: [{ name: "wide", pos: [0.22, 1.5, 2.75], look: [-0.04, 1.32, -2.4], lens: 23 }] },
+  { name: "tunnel-steps", set: "city-tunnel", mood: "overcast", options: { ground: "final", lines: 0 }, scene: ["steps", 8, "tunnel"],
+    cast: [sit("marv", "steps", { feel: ["happy", 0.5], eyes: "you" }), at("you", "wall", { feel: ["neutral", 0.5], eyes: "marv" })],
+    shots: [{ name: "wide", pos: [0.22, 1.5, 2.75], look: [-0.04, 1.32, -2.4], lens: 23 }, { name: "marv", face: "marv", preset: "medium", pos: [-0.35, 1.05, -0.7], look: [0.2, 0.95, -2.5], lens: 30 }] },
+  { name: "canteen", set: "city-canteen", mood: "interior-warm", scene: ["machine", 7, "canteen"],
+    cast: [at("ellis", "machine", { feel: ["sad", 0.5] }), at("you", "door", { feel: ["neutral", 0.5], eyes: "ellis" })],
+    shots: [{ name: "wide", pos: [0.34, 1.44, 2.25], look: [-0.36, 1.08, -1.7], lens: 23 }] },
+  // ── the same places on their other days ──
+  { name: "kitchen-van", set: "kitchen", mood: "interior-warm", options: { time: "evening", van: 1 }, scene: ["stool2", 6, "kitchen"],
+    cast: [at("mum", "stool-back", { feel: ["neutral", 0.5], eyes: "you" }), sit("you", "stool", { feel: ["tense", 0.6] })],
+    shots: [{ name: "wide", pos: [-1.55, 1.4, 2.62], look: [0.5, 0.94, -0.75], lens: 23 }, { name: "window", pos: [0.0, 1.45, -0.4], look: [0.1, 1.5, -2.6], lens: 23 }] },
+  { name: "kitchen-dawn", set: "kitchen", mood: "interior-warm", options: { time: "dawn", hair: 0, tap: 1 }, scene: ["shop", 5, "kitchen"],
+    cast: [sit("you", "table", { feel: ["tense", 0.6] }), at("mum", "door", { feel: ["angry", 0.5], eyes: "you" }), at("dad", "kettle", { feel: ["neutral", 0.5], eyes: "you" })],
+    shots: [{ name: "wide", pos: [-1.55, 1.4, 2.62], look: [0.5, 0.94, -0.75], lens: 23 }] },
+  { name: "dressing-empty", set: "city-dressing-room", mood: "interior-cool", options: { day: "training", lads: 0, sheet: 1, note: 1 }, scene: ["sheet", 3, "dressing-room"],
+    cast: [at("you", "door", { feel: ["tense", 0.7] })],
+    shots: [{ name: "wide", pos: [-0.08, 1.42, 2.62], look: [0.0, 0.98, -1.6], lens: 23 }] },
+  { name: "tunnel-stanmere", set: "city-tunnel", mood: "floodlit-night", options: { ground: "stanmere" }, scene: ["tunnel2", 5, "tunnel"],
+    cast: [at("you", "line", { feel: ["tense", 0.6], eyes: "marv" }), at("marv", "line2", { feel: ["grin", 0.5], eyes: "you", yaw: 20 })],
+    shots: [{ name: "wide", pos: [0.22, 1.5, 2.75], look: [-0.04, 1.32, -2.4], lens: 23 }] },
+  { name: "tunnel-final", set: "city-tunnel", mood: "overcast", options: { ground: "final" }, scene: ["tunnel3", 8, "tunnel"],
+    cast: [at("you", "line", { feel: ["tense", 0.6] }), at("ellis", "line2", { yaw: 20 }), at("garrity", "front")],
+    shots: [{ name: "wide", pos: [0.22, 1.5, 2.75], look: [-0.04, 1.32, -2.4], lens: 23 }] },
 ];

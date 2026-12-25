@@ -38,7 +38,7 @@ export type StoryPropKind =
   // food and drink
   | "chips" | "flask" | "cup" | "mixed-grill" | "orange"
   // the rest
-  | "freezer-bag" | "stapler" | "lozenges" | "scissors" | "sponge" | "bucket" | "hose" | "pillow" | "remote" | "pass";
+  | "freezer-bag" | "stapler" | "lozenges" | "scissors" | "sponge" | "bucket" | "hose" | "pillow" | "remote" | "pass" | "beer-mat";
 
 /** The story's clubs (invented): their colours everywhere in it. */
 export const STORY_COLOURS = {
@@ -393,6 +393,7 @@ function folder(b: Build): PropObj {
  * state: "down" (face down) | "new" (three years) | "marv" (the second sheet: his statement). Unset: the first one, till May.
  */
 function contract2(b: Build): PropObj {
+  if (b.state === "ellis") return ellisPage(b);
   const CW = 640, CH = 886, PW = 0.21, PH = 0.29, SIG = { x: 330, y: 692, w: 260, h: 70 };
   const st = b.state, marv = st === "marv";
   const c = canvas(CW, CH), t = b.tex(c), blank = paperCanvas(CW, CH, "#f6f3ea", { seed: 17 });
@@ -656,8 +657,8 @@ function box(b: Build): PropObj {
 
 /** Marv's boot bag, by the back door: unzipped, its lid thrown back, the boots mostly tape, an envelope under them. state: "shut" | "bare" (open, the boots gone: the envelope). */
 function bootBag(b: Build): PropObj {
-  const T = b.T, P = b.parts(), open = b.state !== "shut", col = "#7a2f35", pipe = "#d8cdb4", zip = "#caa75a", R = rng(3);
-  const L = 0.38, W = 0.22, H = 0.15, E = 2 / 5;
+  const T = b.T, P = b.parts(), city = b.state === "city19", open = b.state !== "shut" && !city, col = city ? "#22242a" : "#7a2f35", pipe = city ? STORY_COLOURS.city.shirt : "#d8cdb4", zip = city ? "#9a9ea4" : "#caa75a", R = rng(3);
+  const L = 0.38, W = 0.22, H = 0.15, E = 2 / 5; let city19: { geo: any; tex: any } | null = null;
   /** Round the bag at a height: a box with soft corners. */
   const at = (a: number, y: number, k = 1, out = 0): P3 => { const c = Math.cos(a), s = Math.sin(a); return [Math.sign(s) * Math.pow(Math.abs(s), E) * ((L / 2) * k + out), y, Math.sign(c) * Math.pow(Math.abs(c), E) * ((W / 2) * k + out)]; };
   const ring = (y: number, k: number, wob = 0): P3[] => Array.from({ length: 40 }, (_, i) => { const p = at((i / 40) * Math.PI * 2, y, k); return [p[0], p[1] + wob * Math.sin(i * 0.9), p[2]]; });
@@ -667,6 +668,7 @@ function bootBag(b: Build): PropObj {
   const line = (y: number, k: number, out: number): P3[] => Array.from({ length: 41 }, (_, i) => at((i / 40) * Math.PI * 2, y, k, out));
   P.tube(line(0.02, 1, 0.001), 0.0036, pipe, 64, 5, true);
   P.box(0.13, 0.062, 0.002, 0.03, H * 0.5, W / 2 + 0.004, pipe); P.box(0.092, 0.006, 0.0006, 0.03, H * 0.58, W / 2 + 0.0055, tone(col, -0.2)); P.box(0.06, 0.006, 0.0006, 0.014, H * 0.42, W / 2 + 0.0055, tone(col, -0.2));
+  if (city) { const c = canvas(256, 128), g = c.getContext("2d")!; g.fillStyle = STORY_COLOURS.city.shirt; g.fillRect(0, 0, 256, 128); g.fillStyle = STORY_COLOURS.city.trim; g.textAlign = "center"; g.font = `900 108px ${SANS}`; g.fillText("19", 186, 102); g.font = `900 27px ${SANS}`; g.fillText("K.C.F.C.", 66, 74, 104); const p = new T.PlaneGeometry(0.21, 0.105); city19 = { geo: p, tex: b.tex(c) }; }
   if (open) {
     P.add(loft(T, [ring(H * 0.99, 0.93, 0.003).reverse(), ring(0.05, 0.9).reverse()], [false, false]), tone(col, -0.62));
     const fl = new T.PlaneGeometry(L * 0.88, W * 0.86); fl.rotateX(-Math.PI / 2); P.add(fl, "#241216", { at: [0, 0.052, 0] });
@@ -690,6 +692,7 @@ function bootBag(b: Build): PropObj {
   void R;
   const { stand } = b.hanging([0, H + 0.1, 0]);
   b.solid(P, { rough: 0.8 }, stand);
+  if (city19) b.pic(city19.geo, city19.tex, { rough: 0.7 }, stand).position.set(0, H * 0.5, W / 2 + 0.0072);
   return b.done({ grip: [0, H + 0.1, 0], centre: [0, 0.1, 0] }, { hold: { r: 0.014 } });
 }
 
@@ -862,14 +865,55 @@ function mug(b: Build): PropObj {
   const P = b.parts(), col = b.spec.color ?? "#e8e2d2", band = b.spec.color2 ?? "#3b6ea8";
   P.lathe([[0.001, 0.002], [0.034, 0], [0.038, 0.004], [0.041, 0.02], [0.041, 0.052], [0.0413, 0.0525], [0.0413, 0.078], [0.041, 0.0785], [0.041, 0.092], [0.039, 0.095], [0.037, 0.09], [0.036, 0.01], [0.001, 0.008]], 0, 0, 0, (x, y, z) => (Math.hypot(x, z) > 0.04115 ? band : col), 26);
   P.ring(0.024, 0.0062, 0.041, 0.048, 0, col, [0, 0, -Math.PI / 2], Math.PI, 14);
-  const d = new b.T.CircleGeometry(0.0365, 20); d.rotateX(-Math.PI / 2); P.add(d, "#b0763f", { at: [0, 0.078, 0] });
-  b.solid(P, { rough: 0.35 });
-  steam(b, [0, 0.085, 0], 0.08);
+  // state "foot": the club shop's, your left foot on both sides of it, six pounds; "sponge": the same one at the car wash
+  const foot = b.state === "foot" || b.state === "sponge", wet = b.state === "sponge";
+  if (foot) for (const s of [1, -1]) {
+    /** A soft oval on the mug's side: across and up from the print's middle (metres), half width and height. */
+    const oval = (x: number, y: number, w: number, h: number, c: string, lift: number) => P.add(surface(b.T, 10, 10, (u, v) => { const a = u * Math.PI * 2, r = v, px = x + Math.cos(a) * w * r, py = y + Math.sin(a) * h * r, q = px / 0.0415, R0 = 0.0413 + lift; return [Math.sin(q) * R0 * s, 0.05 + py, Math.cos(q) * R0 * s]; }), c);
+    // a left foot from underneath: the big toe to the right, the heel narrow, the arch cut in
+    const c = "#17181b"; oval(0.0015, 0.0115, 0.0135, 0.0115, c, 0.0006); oval(-0.004, -0.001, 0.0085, 0.013, c, 0.0007); oval(-0.002, -0.017, 0.0092, 0.0098, c, 0.0008); oval(0.0125, 0.0285, 0.0052, 0.0062, c, 0.0009); [[0.0035, 0.0292, 0.0036], [-0.0035, 0.0275, 0.0032], [-0.0092, 0.0245, 0.0029], [-0.0137, 0.0205, 0.0026]].forEach(([x, y, r]) => oval(x, y, r, r * 1.2, c, 0.0009));
+  }
+  if (wet) { P.rbox(0.05, 0.075, 0.034, 0.008, 0.002, 0.088, 0, "#f0cf45", [0.12, 0.3, 0.16], undefined, 2); for (let i = 0; i < 9; i++) P.ball(0.0035, 0.004 + 0.017 * Math.sin(i * 2.1), 0.075 + (i % 5) * 0.012, 0.0185 + 0.003 * Math.sin(i), "#c9a52e", 5); }
+  else { const d = new b.T.CircleGeometry(0.0365, 20); d.rotateX(-Math.PI / 2); P.add(d, "#b0763f", { at: [0, 0.078, 0] }); }
+  b.solid(P, { rough: 0.35, side: b.T.DoubleSide });
+  if (!wet) steam(b, [0, 0.085, 0], 0.08);
   return b.done({ grip: [0, 0.048, -0.02], centre: [0, 0.05, 0] }, { hold: { r: 0.041, side: 0 }, mid: [0, 0.048, 0] });
+}
+
+/** One of Nicky's four fingers has got a sausage on it: his fork, the prongs up. */
+function sausageFork(b: Build): PropObj {
+  const T = b.T, P = b.parts(), steel = "#c6cbd0";
+  P.tube([[0, 0, 0], [0, 0.07, 0.002], [0, 0.125, -0.003], [0, 0.14, 0.001]], 0.0032, steel, 16, 6); P.rbox(0.011, 0.075, 0.003, 0.0012, 0, 0.03, 0, steel); P.rbox(0.023, 0.016, 0.003, 0.0012, 0, 0.146, 0.002, steel); for (const x of [-0.0095, -0.0032, 0.0032, 0.0095]) P.box(0.0024, 0.045, 0.002, x, 0.173, 0.003, steel);
+  P.add(new T.CapsuleGeometry(0.0145, 0.076, 6, 12), (x: number, y: number, z: number) => (Math.sin(y * 190 + z * 60) > 0.72 ? "#4a2413" : "#8f4d27"), { at: [0.004, 0.186, 0.004], rot: [0, 0, 1.38] });
+  P.add(new T.SphereGeometry(0.004, 6, 5), "#c99a5a", { at: [-0.018, 0.171, 0.008] });
+  b.solid(P, { rough: 0.35 });
+  return b.done({ grip: [0, 0.03, 0], centre: [0, 0.1, 0], tip: [0, 0.2, 0] }, { hold: { r: 0.005 }, mid: [0, 0.03, 0] });
+}
+
+/** A beer mat off the bar. state: "four" (Dad has folded it in four), "two". */
+function beerMat(b: Build): PropObj {
+  const c = canvas(256, 256), g = c.getContext("2d")!, W = 0.094, n = b.state === "four" ? 4 : b.state === "two" ? 2 : 1;
+  g.fillStyle = "#e9e1cc"; g.fillRect(0, 0, 256, 256); g.strokeStyle = STORY_COLOURS.feathers.shirt; g.lineWidth = 9; g.strokeRect(14, 14, 228, 228); g.fillStyle = STORY_COLOURS.feathers.shirt; g.textAlign = "center"; g.font = `700 32px ${SERIF}`; g.fillText("The", 128, 84); g.font = `700 47px ${SERIF}`; g.fillText("Feathers", 128, 134, 208); g.font = `600 18px ${SANS}`; g.fillText("KEITH'S HOUSE", 128, 178); g.strokeStyle = "rgba(96,60,24,0.4)"; g.lineWidth = 5; g.beginPath(); g.arc(150, 142, 82, 0.4, 5.2); g.stroke();
+  const tex = b.tex(c), body = b.thin(false, 0.002 * n), P = b.parts(), w = n > 1 ? W / 2 : W, h = n > 2 ? W / 2 : W;
+  for (let i = 0; i < n; i++) P.rbox(w - 0.0006 * i, h - 0.0008 * i, 0.0017, 0.0006, 0.0004 * i, -0.0003 * i, (i - (n - 1) / 2) * 0.0021, i % 2 ? "#cdbf9f" : "#dacdae", i ? [0, 0.012 * i, 0] : undefined);
+  b.solid(P, { rough: 0.9 }, body); const q = new b.T.PlaneGeometry(w * 0.985, h * 0.985), uv = q.attributes.uv; if (n > 1) for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 2, n > 2 ? uv.getY(i) / 2 + 0.5 : uv.getY(i)); b.pic(q, tex, { rough: 0.9 }, body).position.z = ((n - 1) / 2) * 0.0021 + 0.0011;
+  return b.done({ grip: [0, -h * 0.3, 0], centre: [0, 0, 0], L: [-w / 2, 0, 0], R: [w / 2, 0, 0] }, { hold: { r: 0.002 * n, wide: h, long: w }, mid: [0, -h * 0.2, 0] });
+}
+
+/** Ellis's page: he writes every match down like this. label: his lines, a | between them. */
+function ellisPage(b: Build): PropObj {
+  const W = 0.148, H = 0.205, c = paperCanvas(512, 708, "#f6f3e8", { lines: 54, seed: 44, creases: { y: [0.5], x: [0.5] } }), g = c.getContext("2d")!, pen: Pen = { size: 54, colour: "#26408f", thick: 0.085, wobble: 0.1, slant: -3, seed: 21 };
+  g.fillStyle = "rgba(196,70,70,0.5)"; g.fillRect(62, 0, 3, 708); const L = (b.spec.label ?? "Stanmere.|Left: six.").split("|"); let y = 140; const wrapped: string[] = []; for (const l of L) { let cur = ""; for (const w of l.split(" ")) { if ((cur + " " + w).length > 17 && cur) { wrapped.push(cur); cur = w; } else cur = cur ? `${cur} ${w}` : w; } wrapped.push(cur); }
+  const size = Math.min(56, handFit(wrapped, 400, 56)); wrapped.forEach((l, i) => { hand(g, l, 84, y, { ...pen, size, seed: 21 + i }); y += 81; });
+  // six strokes, the fifth through the other four: he counts your left foot
+  g.strokeStyle = "#26408f"; g.lineWidth = 5; g.lineCap = "round"; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(96 + i * 20, 616); g.lineTo(93 + i * 20, 668); g.stroke(); } g.beginPath(); g.moveTo(80, 660); g.lineTo(178, 622); g.stroke(); g.beginPath(); g.moveTo(206, 616); g.lineTo(203, 668); g.stroke();
+  paper(b, b.thin(false), W, H, { y: [0.5], x: [0.5], rise: 0.008 }, c, "#ece8da");
+  return b.done(paperHandles(W, H), paperHold(W, H));
 }
 
 /** Nicky's mixed grill, a fork with it. state: "half" (half eaten). */
 function mixedGrill(b: Build): PropObj {
+  if (b.state === "fork") return sausageFork(b);
   const T = b.T, P = b.parts(), R = rng(14), half = b.state === "half";
   P.lathe([[0.001, 0.004], [0.075, 0.003], [0.095, 0.007], [0.145, 0.021], [0.147, 0.023], [0.143, 0.024], [0.092, 0.011], [0.001, 0.009]], 0, 0, 0, (x, y, z) => { const r = Math.hypot(x, z); return r > 0.128 && r < 0.134 ? "#8a9bb8" : "#f5f3ec"; }, 34);
   const sausage = (x: number, z: number, ry: number, y = 0.026) => { P.add(new T.CapsuleGeometry(0.0135, 0.075, 5, 10), (a, c, d) => (Math.sin(c * 170 + d * 60) > 0.75 ? "#4a2413" : "#8a4a24"), { at: [x, y, z], rot: [Math.PI / 2, ry, 0] }); };
@@ -931,9 +975,11 @@ function phoneScreen(b: Build): HTMLCanvasElement {
     bg("#28384d", "#141a24"); g.fillStyle = "#e08a4a"; g.beginPath(); g.arc(W / 2, 176, 46, 0, 7); g.fill(); g.textAlign = "center"; g.fillStyle = "#fff"; g.font = `700 50px ${FONT}`; g.fillText((label[0] ?? "").toUpperCase(), W / 2, 194); g.font = `700 46px ${FONT}`; g.fillText(label, W / 2, 288);
     g.fillStyle = "#df3f3a"; g.beginPath(); g.arc(70, 446, 30, 0, 7); g.fill(); g.fillStyle = "#37b25a"; g.beginPath(); g.arc(186, 446, 30, 0, 7); g.fill();
   } else if (st === "result") {
-    const [a, x, z, y] = (label || "The Feathers|5|The Red Lion|1").split("|");
+    const [a, x, z, y, from, says] = (label || "The Feathers|5|The Red Lion|1").split("|");
     bg("#f4f2ec", "#eae6dc"); g.fillStyle = STORY_COLOURS.feathers.shirt; g.fillRect(0, 0, W, 104); g.fillStyle = "#fff"; g.font = `800 24px ${SERIF}`; g.fillText("THE FEATHERS", 18, 74);
     g.fillStyle = "#6a6d76"; g.font = `600 18px ${FONT}`; g.fillText("Sunday", 18, 144); g.fillStyle = "#15171c"; g.font = `800 27px ${FONT}`; g.fillText(a, 18, 196); g.fillText(z, 18, 246); g.textAlign = "right"; g.font = `900 38px ${FONT}`; g.fillText(x, W - 18, 199); g.fillText(y, W - 18, 249); g.textAlign = "left"; g.fillStyle = "#cfcabd"; g.fillRect(18, 270, W - 36, 2);
+    // (a text come in on top of it)
+    if (from) { g.fillStyle = "rgba(20,22,28,0.28)"; round(10, 40, W - 20, 82, 18); g.fillStyle = "#ffffff"; round(8, 36, W - 16, 82, 18); g.fillStyle = "#e08a4a"; g.beginPath(); g.arc(40, 77, 19, 0, 7); g.fill(); g.fillStyle = "#fff"; g.textAlign = "center"; g.font = `700 22px ${FONT}`; g.fillText(from[0], 40, 85); g.textAlign = "left"; g.fillStyle = "#15171c"; g.font = `700 21px ${FONT}`; g.fillText(from, 70, 66); g.font = `600 29px ${FONT}`; g.fillText(says ?? "", 70, 100, 170); }
   } else if (st === "video") {
     bg("#0f1116", "#0f1116");
     for (const [i, t] of [[0, "First half"], [1, "Second half"]] as const) {
@@ -1194,7 +1240,7 @@ const BUILDERS: Record<StoryPropKind, (b: Build) => PropObj> = {
   teamsheet, newspaper, notebook, folder, contract2, letter, drawing, note,
   boot: bootLegs, box, "boot-bag": bootBag, trainers, shirt9, "training-top": trainingTop, coat,
   chips, flask, cup, "mixed-grill": mixedGrill, orange,
-  "freezer-bag": freezerBag, stapler, lozenges, scissors, sponge, bucket, hose, pillow, remote, pass,
+  "freezer-bag": freezerBag, stapler, lozenges, scissors, sponge, bucket, hose, pillow, remote, pass, "beer-mat": beerMat,
 };
 /** Names the career's scenes use too: the story's version only with a `state`. */
 const WITH_STATE: Partial<Record<string, (b: Build) => PropObj>> = { sheet: doorSheet, boots, phone, clipboard, mug, scarf, pen: biro, ball: muddyBall };
@@ -1267,6 +1313,15 @@ export const STORY_PROPS: Record<string, StoryThing> = {
   flask: { kind: "flask", hold: "cup", size: [0.16, 0.34], look: [14, 24], mid: [0, 0.146, 0] },
   cup: { kind: "cup", hold: "cup", size: [0.13, 0.15], look: [28, 24], mid: [0.008, 0.055, 0] },
   mug: { kind: "mug", state: "tea", hold: "cup", size: [0.15, 0.17], look: [28, 24], mid: [0.01, 0.07, 0] },
+  "mug@foot": { kind: "mug", state: "foot", hold: "cup", size: [0.15, 0.17], look: [16, 14], mid: [0.01, 0.055, 0] },
+  "mug@sponge": { kind: "mug", state: "sponge", hold: "cup", size: [0.17, 0.22], look: [18, 14], mid: [0.01, 0.07, 0] },
+  "bag@city": { kind: "boot-bag", state: "city19", hold: "side", size: [0.46, 0.36], look: [24, 14], mid: [0, 0.1, 0] },
+  "paper@ellis": { kind: "contract2", state: "ellis", hold: "read", size: [0.148, 0.205], look: [72, 0] },
+  sausage: { kind: "mixed-grill", state: "fork", hold: "cup", size: [0.12, 0.24], look: [10, 10], mid: [0, 0.11, 0] },
+  beermat: { kind: "beer-mat", hold: "phone", size: [0.12, 0.12], look: [60, 12] },
+  "beermat@four": { kind: "beer-mat", state: "four", hold: "phone", size: [0.08, 0.08], look: [60, 12] },
+  "phone@marv": { kind: "phone", state: "chat", label: "Marv|did u see it", hold: "phone", size: [0.078, 0.156], look: [74, 0] },
+  "phone@howmuch": { kind: "phone", state: "result", label: "The Feathers|5|The Red Lion|1|Cass|how much", hold: "phone", size: [0.078, 0.156], look: [74, 0] },
   grill: { kind: "mixed-grill", hold: "carry", size: [0.38, 0.32], look: [48, 0], mid: [0, 0.03, 0], span: 0.135 },
   orange: { kind: "orange", hold: "cup", size: [0.12, 0.12], look: [42, 12], mid: [0, 0.03, 0] },
   phone: { kind: "phone", state: "dark", hold: "phone", size: [0.078, 0.156], look: [74, 0] },
