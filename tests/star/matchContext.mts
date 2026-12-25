@@ -103,7 +103,10 @@ const ctx = (c: MatchContext = {}) => ({ context: c });
   const old = [-25, 25].map((g) => measure(base({ oppStrength: 75 - g })).perMatch);
   console.log("gap −25/−10/0/+10/+25 chances:", per.map((x) => x.toFixed(2)).join(" "), " (no context −25/+25:", old.map((x) => x.toFixed(2)).join(" "), ")");
   for (let i = 1; i < per.length; i++) check(per[i] > per[i - 1], "chances must rise with the gap in your favour");
-  check(Math.abs(per[2] - 6.63) < 0.25, `level game unchanged (~6.63), got ${per[2].toFixed(2)}`);
+  // 7.09 since Dec 2026 (card M5, the real striker's mix): more of your chances are
+  // passes, a pass that finds its man keeps the move alive, and the move comes back
+  // to you a little more often. Without the mix (roleMix.ts) it is 6.63 again.
+  check(Math.abs(per[2] - 7.09) < 0.25, `level game about 7.09, got ${per[2].toFixed(2)}`);
   check(per[0] < old[0] - 0.4, `−25: fewer chances than before (${old[0].toFixed(2)}), got ${per[0].toFixed(2)}`);
   check(per[4] > old[1] + 0.4, `+25: more chances than before (${old[1].toFixed(2)}), got ${per[4].toFixed(2)}`);
 }
