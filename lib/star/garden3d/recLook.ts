@@ -72,7 +72,7 @@ const SEASONS: Record<RecSeason, Season> = {
 type Weather = Omit<RecLook, keyof Season>;
 /** Just after the rain, the sun out: low, warm, from one side; the shade is blue from the sky, so nothing in it is grey. */
 const SUN: Weather = {
-  weather: "sun", time: "day", rain: 0, wind: [1.1, 0.6], wet: 0.28, stone: [1.8, 1.56, 1.26], warm: [0.5, 0.22, -0.06], deep: 0.74, rich: 1.35,
+  weather: "sun", time: "day", rain: 0, wind: [1.1, 0.6], wet: 0.28, stone: [1.66, 1.6, 1.5], warm: [0.24, 0.13, 0.02], deep: 0.74, rich: 1.35,
   sky: { top: "#2a68b4", mid: "#5596d2", low: "#a9cbe2", dark: "#93a9c4", light: "#ffffff", cover: 0.76, solid: 0.97, drift: 0.004, glow: "#ffe2b0", glowK: 0.25 },
   fog: { color: "#a9c8de", near: 24, far: 240 },
   sun: { color: "#ffd9a2", intensity: 3.9, dir: [0.86, 0.43, 0.22] }, hemi: ["#9cc4f8", "#6a7040", 0.62], shadow: 1,
@@ -82,7 +82,7 @@ const LOOKS: Record<RecWeather, Record<RecTime, Weather>> = {
   sun: {
     day: SUN,
     sunset: {
-      ...SUN, time: "sunset", stone: [1.7, 1.45, 1.2],
+      ...SUN, time: "sunset", stone: [1.62, 1.5, 1.38],
       sky: { top: "#2d4a94", mid: "#c9788a", low: "#ffb066", dark: "#7d5f8e", light: "#ffc08a", cover: 0.66, solid: 0.95, drift: 0.004, glow: "#ff9a4a", glowK: 0.7 },
       fog: { color: "#eeb088", near: 22, far: 210 },
       sun: { color: "#ffa652", intensity: 3.4, dir: [0.86, 0.3, 0.42] }, hemi: ["#a9a4e0", "#6a5030", 0.85], shadow: 1,

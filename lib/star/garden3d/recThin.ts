@@ -5,7 +5,7 @@
  * one of them, so the triangles between them go. Same body, same size, same clothes, bones and pictures (the points are
  * shared, only the list of triangles is new), and seams in the picture stay where they were.
  */
-export function thinSkin(T: any, mesh: any, cube: number): any | null {
+export function thinSkin(T: any, mesh: any, cube: number, keep?: (i: number) => boolean): any | null {
   const g = mesh.geometry, P = g?.attributes.position, B = g?.attributes.skinIndex, W = g?.attributes.skinWeight, U = g?.attributes.uv, ix = g?.index;
   if (!P || !B || !W || !ix) return null;
   // how big he is in his own units (a packed model is not in metres)
@@ -21,7 +21,7 @@ export function thinSkin(T: any, mesh: any, cube: number): any | null {
   uses.forEach((n, k) => { if (n === 1) { hem[Math.floor(k / N)] = 1; hem[k % N] = 1; } });
   const cells = new Map<string, number[]>();
   twins.forEach((t, q) => {
-    const i = t[0]; let bone = 0, best = -1; for (let j = 0; j < 4; j++) { const w = W.getComponent(i, j); if (w > best) { best = w; bone = B.getComponent(i, j); } }
+    const i = t[0]; if (keep?.(i)) { cells.set(`k${q}`, [q]); return; } let bone = 0, best = -1; for (let j = 0; j < 4; j++) { const w = W.getComponent(i, j); if (w > best) { best = w; bone = B.getComponent(i, j); } }
     const q0 = hem[q] ? step * 0.55 : step, k = `${hem[q]}|${bone}|${Math.floor(P.getX(i) / q0)}|${Math.floor(P.getY(i) / q0)}|${Math.floor(P.getZ(i) / q0)}`; const c = cells.get(k); if (c) c.push(q); else cells.set(k, [q]);
   });
   const to = new Int32Array(twins.length);

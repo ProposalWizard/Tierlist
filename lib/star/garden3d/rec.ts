@@ -11,6 +11,9 @@ import { brickTile, footballer, Glows, Greens, Limbs, litBank, Loop, mongrel, pa
 import { Bag, Decals, mixHex } from "../cutscene/storyOutKit";
 import type { Quality3d } from "../three3d/quality";
 import type { BushAt, TreeAt } from "./plantZones";
+import { foldCloth } from "./recCloth";
+import { joinPlain } from "./recJoin";
+import { thinSkin } from "./recThin";
 import { recGround, type RecGround } from "./recGround";
 import { recLook, type RecLook, type RecTime, type RecWeather } from "./recLook";
 import { cell, growPicture, townPicture } from "./recPaint";
@@ -36,6 +39,8 @@ export interface RecGarden {
   /** Take out the old sky, hills, lawn and paths; put in this one's. `keep`: what stays of what is there already. */
   ground(scene: any, keep: (o: any) => boolean): void;
   build(scene: any, people: Omit<RecPeopleKit, "kit"> | null): void;
+  /** A finished group of still things: its plain painted pieces become one draw (./recJoin.ts). */
+  join(group: any): void;
   solids: typeof SOLIDS;
   update(t: number, dt: number, seen: (x: number, y: number, z: number, r: number) => boolean): void;
   dispose(): void;
@@ -141,7 +146,10 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
       // the people's clothes take the light in three steps so close together that one colour read as flat: in here the shade side is a real shade
       const steps = new T.DataTexture(new Uint8Array([72, 158, 250]), 3, 1, T.RedFormat); steps.minFilter = steps.magFilter = T.LinearFilter; steps.needsUpdate = true; own.push(steps);
       for (const p of [...(people?.roots ?? []), ...(you ? [you.root] : [])]) p.traverse((x: any) => { if (x.name === "Cloth" && x.material?.gradientMap) x.material.gradientMap = steps; });
+      if (you) you.root.traverse((x: any) => { if (x.name === "Cloth" && x.material?.gradientMap) { const m = foldCloth(T, x.material); own.push(m, m.gradientMap); x.material = m; const R = x.geometry.attributes.aRest, lighter = R ? thinSkin(T, x, 0.02, (i) => { const y = R.getY(i); return (y > 0.78 && y < 1.03) || y < 0.2; }) : null; if (lighter) x.geometry = lighter; } }); // (his clothes were 15,800 triangles: points under 2 cm apart are one, but not where one garment lies over another, the waist and the ankles)
     },
+
+    join(g) { own.push(...joinPlain(T, g)); },
 
     update(t, dt, seen) {
       carry?.(); wind.value = t; ground?.update(t); sky?.update(t); rain?.update(t); people?.update(t, dt, seen);

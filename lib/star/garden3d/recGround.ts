@@ -81,6 +81,8 @@ const COLOUR = `
 const SHINE = `
   {
     outgoingLight += reflectedLight.directDiffuse * uWarm * gKc - reflectedLight.indirectDiffuse * uDeep * vec3(1.12, 1.0, 0.8); // shade is deep and a little blue
+    // under a lantern the ground itself is lit: the grass stays green and the stone stays stone
+    for (int i = 0; i < LAMP_N; i++) { vec2 lp = vGW.xz - uLp[i].xz; if (uLp[i].w < 0.1) outgoingLight += diffuseColor.rgb * uLc[i] * 2.6 * exp(-dot(lp, lp) / 2.4); }
     vec3 V = vGW - cameraPosition; float far = length(V); V /= far;
     float ct = clamp(-V.y, 0.0, 1.0);
     vec2 rp = uRain > 0.0 ? gRings(vGW.xz, uT) * uRain / (1.0 + far * 0.16) : vec2(0.0);

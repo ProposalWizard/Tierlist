@@ -1,0 +1,47 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/**
+ * THE GARDEN "LIKE THE REC": HIS HOODIE HANGS LIKE CLOTH (Harry, 25 Dec 2026: the red back was one flat colour). Bends the
+ * cloth's own surface where a hoodie creases, so the garden's sun makes the lit and the shaded side of every fold and
+ * they turn with him. Places are metres on the body at rest (toon/clothes `vRest`): y 1.36 the hood's lower edge,
+ * 0.95 the waist, the elbow a little over 20 cm down the sleeve. Nothing extra is drawn.
+ */
+const FOLDS = `
+float gHollow = 0.0, gHood = 0.0, gSlit = 0.0;
+float recFold(vec3 r, float pad) {
+  float ax = abs(r.x), sleeve = smoothstep(0.17, 0.215, ax), back = step(r.z, 0.0);
+  float w1 = sin(r.x * 19.0 + 1.3) , w2 = sin(r.x * 31.0 - r.y * 9.0 + 0.6);
+  // the waist: cloth slumped over the hem, three or four uneven rolls
+  float waist = smoothstep(0.84, 0.9, r.y) * (1.0 - smoothstep(0.98, 1.12, r.y));
+  float a = sin(r.y * 88.0 + w1 * 1.5 + r.x * 7.0);
+  // the back: long soft pulls from the shoulder blades in towards the waist
+  float mid = smoothstep(0.95, 1.06, r.y) * (1.0 - smoothstep(1.22, 1.33, r.y));
+  float b = sin((sqrt(r.x * r.x + 0.0016) + (1.36 - r.y) * 0.62) * 46.0 + sin(r.x * 12.0) * 0.8 + w2 * 0.5);
+  // the sleeve: bunched at the elbow and again over the cuff
+  float s = (ax - 0.16) * 0.57 + (1.4 - r.y) * 0.82;
+  float el = exp(-pow((s - 0.225) / 0.075, 2.0)) + 0.8 * smoothstep(0.34, 0.42, s);
+  float c = sin(s * 120.0 + r.z * 26.0 + w2 * 0.6);
+  // the hood is a piece of its own (pad), already a darker red: no creases on it, and its shade falls on the back under it
+  float t = 1.0 - sleeve;
+  gHollow = t * (waist * (0.5 - 0.5 * a) + 0.45 * mid * (0.5 - 0.5 * b)) + sleeve * min(1.0, el) * (0.5 - 0.5 * c);
+  gHood = (1.0 - pad) * back * smoothstep(1.25, 1.35, r.y) * (1.0 - smoothstep(0.13, 0.19, ax));
+  gSlit = (1.0 - pad) * back * smoothstep(1.32, 1.36, r.y) * (1.0 - smoothstep(0.03, 0.05, ax)); // between the hood's two halves
+  if (pad > 0.5) { gHollow = 0.0; return 0.0; }
+  return t * (waist * a * 0.0075 + mid * b * 0.006) + sleeve * el * c * 0.0055;
+}`;
+const BEND = `#include <normal_fragment_maps>
+if (int(vGar + 0.5) == 0) {
+  float h = recFold(vRest, step(0.25, vBand.x)); vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), r1 = cross(py, normal), r2 = cross(normal, px);
+  float det = dot(px, r1); vec3 grad = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);
+  normal = normalize(abs(det) * normal - grad); diffuseColor.rgb *= (1.0 - 0.34 * min(1.0, gHollow)) * (1.0 - 0.45 * gHood) * (1.0 - 0.45 * gSlit);
+}`;
+export function foldCloth(T: any, mat: any): any {
+  const m = mat.clone(), was = mat.onBeforeCompile, key = mat.customProgramCacheKey?.() ?? "";
+  m.onBeforeCompile = (sh: any, r: any) => {
+    was.call(m, sh, r);
+    sh.fragmentShader = sh.fragmentShader.replace("void main() {", `${FOLDS}\nvoid main() {`).replace("#include <normal_fragment_maps>", BEND);
+  };
+  m.customProgramCacheKey = () => `${key}-rec-folds`;
+  // from shade to sun in small steps (the cloth's own three were almost one colour): a round back reads as round
+  const g = new T.DataTexture(new Uint8Array([54, 78, 128, 196, 240, 255]), 6, 1, T.RedFormat); g.minFilter = g.magFilter = T.LinearFilter; g.needsUpdate = true; m.gradientMap = g;
+  return m;
+}
