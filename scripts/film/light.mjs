@@ -7,6 +7,7 @@
  * `next dev` needs about 6 GB and a minute per compile; with two of them up this machine stops. This bundles the same
  * page with esbuild (the one tsx brings) in a few seconds and serves it with public/ and the game's own API routes.
  * It is the same game code: only next/link, next/image, next/dynamic and next/font are stand-ins (light/next-stub.tsx).
+ * Test pages too: name them after the port (star-goals-gallery-dev star-life-dev), or "all" for every client page.
  * Reload the page after `curl localhost:<port>/_rebuild`. For looks and flow; a release is still checked with `npm run build`.
  */
 import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import os from "node:os";
@@ -29,11 +30,15 @@ const stubs = { name: "next-stubs", setup(b) {
   b.onLoad({ filter: /.*/, namespace: "nothing" }, () => ({ contents: "const n = new Proxy(function(){}, { get: (_, k) => k === 'then' ? undefined : n, apply: () => n }); module.exports = n;", loader: "js" }));
   b.onResolve({ filter: /^\// }, (a) => (a.kind === "url-token" ? { path: a.path, external: true } : undefined)); // url(/star/x.webp) in the CSS
 } };
+const asked = process.argv.slice(3), isClient = (d) => { try { return /^\s*["']use client["']/.test(fs.readFileSync(path.join(ROOT, "app", d, "page.tsx"), "utf8")); } catch { return false; } };
+const tests = asked.includes("all") ? fs.readdirSync(path.join(ROOT, "app")).filter((d) => /-dev$/.test(d) && d !== "star-dev" && isClient(d)) : asked;
 fs.writeFileSync(path.join(WORK, "entry.tsx"), `
 import React from "react"; import { createRoot } from "react-dom/client";
 import "${ROOT}/app/site-look.css"; import "${ROOT}/components/star/ui/kit.css";
-import Page from "${ROOT}/app/star-dev/page"; import Layout from "${ROOT}/app/star-dev/layout";
-createRoot(document.getElementById("root")!).render(<Layout><Page /></Layout>);`);
+const PAGES: Record<string, () => Promise<{ default: React.ComponentType<any> }>> = {${tests.map((d) => `"${d}": () => import("${ROOT}/app/${d}/page")`).join(", ")}};
+const root = createRoot(document.getElementById("root")!), test = PAGES[location.pathname.split("/")[1]];
+if (test) void test().then((m) => root.render(<m.default />));
+else void Promise.all([import("${ROOT}/app/star-dev/layout"), import("${ROOT}/app/star-dev/page")]).then(([L, P]) => root.render(<L.default><P.default /></L.default>));`);
 async function build() {
   const t = Date.now(); fs.rmSync(OUT, { recursive: true, force: true });
   await esbuild.build({

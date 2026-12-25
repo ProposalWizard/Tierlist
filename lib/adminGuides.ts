@@ -251,7 +251,7 @@ export const ADMIN_GUIDES = {
   },
   "/star-retirement-dev": {
     title: "Retirement screens",
-    what: "The end of a career without playing one: the final-season warning, the final whistle, the career overview, the Hall of Fame and the new All seasons page, on made-up careers or a save from this browser. Pick a career on the left (top on a phone); every screen is a picture card, and its ▶ Play button opens it. A greyed card has nothing to show for that career.",
+    what: "The end of a career without playing one: the final-season warning, the final whistle, the career overview, the Hall of Fame and the game's own Stats page, on made-up careers or a save from this browser. Pick a career on the left (top on a phone); every screen is a picture card, and its ▶ Play button opens it. A greyed card has nothing to show for that career.",
     buttons: [
       { group: "Pick a career", items: [
         ["Legend / One club / Journeyman / Lower leagues / Quiet one", "A made-up 20-season career of that shape: every season's numbers, who won what, trophies, transfers, money and things bought."],
@@ -265,7 +265,7 @@ export const ADMIN_GUIDES = {
         ["Hall of Fame / New career / Menu", "The bar under the overview, as in the game. Here: Hall of Fame opens the made-up Hall; the other two come back here."],
         ["4. The Hall of Fame", "One made-up career of each shape. Tap one for its overview. Remove here only goes back: nothing is stored."],
         ["The share card (the picture)", "The picture Share picture makes, at the size it is shared. Make the picture opens the real share sheet."],
-        ["In the game: All seasons page", "The Stats page's All seasons view (New look) on a career 12 seasons in."],
+        ["In the game: the Stats page", "The game's own Stats page on a career 12 seasons in: season by season, the cabinet, the chart, per club."],
       ] },
       { group: "The farewell match", items: [
         ["Invite (Play or Skip)", "The farewell after the final whistle: your XI, the Rivals XI and why they are there. Play it opens the team sheets; Skip goes to the overview."],
@@ -296,10 +296,10 @@ export const ADMIN_GUIDES = {
       "Every screen here is in the game. The warning shows after season 19, the final whistle after season 20 (a career is 20 seasons).",
       "Hang them up on the final whistle opens the farewell invite (once per career), then the overview.",
       "The Golden Ball night is shown at the end of every season (New: the ceremony, then the result page; Old: the countdown cards).",
-      "The overview replaced the old end screen. The Hall of Fame is on the title screen. All seasons is Stats → All seasons (Settings → Look → All seasons page: New | Old).",
+      "The overview replaced the old end screen. The Hall of Fame is on the title screen. Every season is on the Stats page.",
       "Share link and Compare: on the end screen and in the Hall of Fame. A shared career opens at /legend/CODE, no sign-in.",
     ],
-    dev: "app/star-retirement-dev/page.tsx; screens components/star/CareerEnd.tsx, CareerOverview.tsx, HallOfFame.tsx, AllSeasonsNew.tsx, Farewell.tsx, LegendShare.tsx, ShareCard.tsx; the farewell lib/star/farewell.ts, guardOfHonour.ts, farewell3d.ts, the ovation ovation.ts, ovation3d.ts, ovationLook.ts; sharing lib/star/legendShare.ts, app/api/star/legend, app/legend/[code]; numbers lib/star/careerOverview.ts; the made-up careers lib/star/retirementPreview.ts; the Hall lib/star/hallOfFame.ts; the Golden Ball night components/star/BallonDorNight.tsx, lib/star/ballonDorNight.ts, ballonDor3d.ts, ballonDorNightLook.ts; the season awards components/star/SeasonAwardsScreen.tsx (lib/star/seasonAwards.ts computeSeasonAwardStats); the faces on the award cards components/star/Headshot3D.tsx, lib/star/headshot3d/.",
+    dev: "app/star-retirement-dev/page.tsx; screens components/star/CareerEnd.tsx, CareerOverview.tsx, HallOfFame.tsx, StatsTabs.tsx, Farewell.tsx, LegendShare.tsx, ShareCard.tsx; the farewell lib/star/farewell.ts, guardOfHonour.ts, farewell3d.ts, the ovation ovation.ts, ovation3d.ts, ovationLook.ts; sharing lib/star/legendShare.ts, app/api/star/legend, app/legend/[code]; numbers lib/star/careerOverview.ts; the made-up careers lib/star/retirementPreview.ts; the Hall lib/star/hallOfFame.ts; the Golden Ball night components/star/BallonDorNight.tsx, lib/star/ballonDorNight.ts, ballonDor3d.ts, ballonDorNightLook.ts; the season awards components/star/SeasonAwardsScreen.tsx (lib/star/seasonAwards.ts computeSeasonAwardStats); the faces on the award cards components/star/Headshot3D.tsx, lib/star/headshot3d/.",
   },
   "/star-guest-dev": {
     title: "Guest accounts",
