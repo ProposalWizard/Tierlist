@@ -1,7 +1,7 @@
 /** Review and library: notes on a moment, versions, reading a video file's own frames, reading file names. */
 import { describe, expect, it } from "vitest";
 import { frameOf, middleOf, readFilm } from "../shared/film";
-import { aboutName, fit, inOrder, noteFrom, readName, whichVideo, worries, wrongFile, type Candidate } from "../shared/names";
+import { aboutName, fit, inOrder, inTurn, noteFrom, readName, versionsOf, whichVideo, worries, wrongFile, type Candidate } from "../shared/names";
 import { fixList, markWords, readDrawing, thin } from "../shared/notes";
 import { claude, harry, helper, mikey, START, viewer, world } from "./world";
 
@@ -155,6 +155,11 @@ describe("which video a file is", () => {
     });
     it("lets a picture match a video of any format when nobody says it is a static (a cover)", () => { expect(whichVideo("023 - Championship Promoted.png", real)).toMatchObject({ id: "s23", sure: true }); expect(whichVideo("023 - Championship Promoted.png", real, "static")).toMatchObject({ id: null, sure: false }); });
     it("keeps every word of a title in a well-formed name", () => { expect(readName("053 - A Brand New One - v1.mp4").title).toBe("A Brand New One"); expect(readName("Champions League Final.mp4").title).toBe("Champions League Final"); expect(readName("047_RealMadrid_v2_FB.mp4")).toMatchObject({ title: "Real Madrid", only: "Facebook", version: 2 }); });
+    it("puts several files for one video in the order of their names, whatever lies between them", () => {
+      const row = (id: number, to: string | null, version: number | null) => ({ id, to, read: { version } }), rows = [row(1, "a", 8), row(2, "b", null), row(3, "a", 7), row(4, null, 3), row(5, "a", null)];
+      expect(inTurn(rows).map((r) => r.id)).toEqual([3, 2, 1, 4, 5]); expect([...versionsOf(rows, (id) => (id === "a" ? 6 : 2))]).toEqual([[3, 7], [2, 3], [1, 8], [4, 3], [5, 9]]);
+      expect(versionsOf([row(1, "a", 2)], () => 5).get(1)).toBe(6); expect(versionsOf([row(1, null, null)], () => 0).get(1)).toBe(1);
+    });
     it("says when a file looks old, or is for one platform only", () => {
       expect(aboutName(readName("a title - v2.mp4"), 3)).toEqual(["Its name says version 2, but version 3 is already here."]); expect(aboutName(readName("a title - v4.mp4"), 3)).toEqual([]); expect(aboutName(readName("a title.mp4"), 3)).toEqual([]);
       expect(aboutName(readName("a title - v1 - FB.mp4"), 3)).toEqual(["It is for Facebook only, its name says. Once approved, new posts everywhere would use it."]);

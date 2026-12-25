@@ -12,6 +12,7 @@ import { useQ, type HubError } from "../../lib/hub";
 import { lookNow } from "../../lib/look";
 import { useSpace, useWhen } from "../../lib/me";
 import { many } from "../../lib/words";
+import { Picture as SwipePicture } from "../swipe/bits";
 import { move, takeOut } from "./moves";
 import { Placed } from "./schema";
 import css from "./script.module.css";
@@ -32,28 +33,30 @@ const Small = ({ icon, title, line, end, href, out }: { icon: ReactNode; title: 
 );
 
 /* ------------------------------------------------ an example from the swipe file: it plays, and shows what Claude saw */
-/** "TikTok, @name, 0:34" */
+/** "TikTok, @name". A file from somebody's own device has neither. */
 export const madeBy = (s: SwipeView) => <><PlatformMark platform={s.platform} size={16} named={!s.author} />{s.author && <span>{s.author}</span>}</>;
 function Example({ of: r, end }: CardOf) {
-  const q = useQ("swipe.get", { id: r.id }), s = q.data, [play, setPlay] = useState(false), [open, setOpen] = useState(false); if (q.error && !s) return <Missing of={r} end={end} e={q.error} />;
+  const q = useQ("swipe.get", { id: r.id }), s = q.data, [play, setPlay] = useState<"alone" | "beside" | null>(null), [open, setOpen] = useState(false); if (q.error && !s) return <Missing of={r} end={end} e={q.error} />;
   const embed = s?.url && !s.file ? embedOf(s.url, { dark: isDark() }) : null, title = s?.title ?? r.name, tall = s?.file ? s.kind !== "long" : embed ? embed.tall : s?.kind !== "long", still = !!s?.file && s.file.type.startsWith("image/");
+  // A tall one leaves room beside it on a computer: what Claude saw stands there, to watch and read at once.
+  const start = () => setPlay(tall && matchMedia("(min-width: 861px)").matches ? "beside" : "alone"), all = open || play === "beside";
   return (
     <div className={cx(css.card, play && css.playing)}>
       {play ? (
         <div className={cx(css.screen, tall && css.tall)}>
-          {still ? <img src={s!.file!.url} alt={title} /> : s!.file ? <video src={s!.file.url} poster={s!.thumb ?? undefined} controls autoPlay playsInline /> : <iframe src={embed!.src} title={title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />}
-          <IconButton small bare={false} icon={X} label="Close the video" onClick={() => setPlay(false)} />
+          {still ? <img src={s!.file!.url} alt={title} /> : s!.file ? <video src={s!.file.url} poster={s!.thumb ?? undefined} controls autoPlay playsInline /> : <iframe src={embed!.src} title={title} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />}
+          <IconButton small bare={false} icon={X} label="Close the video" onClick={() => setPlay(null)} />
         </div>
       ) : (
-        <button type="button" className={cx(css.thumb, !tall && css.wide)} disabled={!s?.file && !embed} onClick={() => setPlay(true)} aria-label={`${still ? "Look at" : "Play"} ${title}`}>
-          <Thumb src={s?.thumb ?? s?.thumbUrl} title={title} kind={s?.kind} seconds={s?.seconds} words={false} />{(s?.file || embed) && !still && <span className={css.play}><Play aria-hidden /></span>}
+        <button type="button" className={cx(css.thumb, !tall && css.wide)} disabled={!s?.file && !embed} onClick={start} aria-label={`${still ? "Look at" : "Play"} ${title}`}>
+          {s ? <SwipePicture of={s} /> : <span className={css.hold} />}{(s?.file || embed) && !still && <span className={css.play}><Play aria-hidden /></span>}
         </button>
       )}
       <div className={css.says}>
-        <b>{title}</b>{s && <p className={css.meta}>{madeBy(s)}{s.url && !s.file && !embed && <a href={s.url} target="_blank" rel="noreferrer nofollow">Open it<ExternalLink aria-hidden /></a>}</p>}
-        {s && !open && s.read && <p className={css.first}>{s.read.hook}</p>}
-        {s && (s.read ? <button type="button" className={css.saw} aria-expanded={open} onClick={() => setOpen(!open)}>What Claude saw<ChevronDown aria-hidden /></button> : s.state === "new" && <p className="dim">Claude hasn't looked at it yet.</p>)}
-        {open && s?.read && <Saw of={s.read} />}
+        <b>{title}</b>{s && (s.url || s.author) && <p className={css.meta}>{madeBy(s)}{s.url && !s.file && !embed && <a href={s.url} target="_blank" rel="noreferrer nofollow">Open it<ExternalLink aria-hidden /></a>}</p>}
+        {s && !all && s.read && <p className={css.first}>{s.read.hook}</p>}
+        {s && (s.read ? play !== "beside" && <button type="button" className={css.saw} aria-expanded={open} onClick={() => setOpen(!open)}>What Claude saw<ChevronDown aria-hidden /></button> : s.state === "new" && <p className="dim">Claude hasn't looked at it yet.</p>)}
+        {all && s?.read && <Saw of={s.read} />}
       </div>
       {end}
     </div>

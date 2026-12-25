@@ -878,6 +878,8 @@ export interface CareerUnlocks {
   story?: boolean;
   /** The story's training day: the drills done so far (each one once). */
   trainingDay?: string[];
+  /** The week ("season:week") Home last announced something new: one a week (lib/star/homeQueue.ts, J6). */
+  newAt?: string;
 }
 
 export interface CareerState {
@@ -943,6 +945,9 @@ export interface CareerState {
    * imported for the same reason `trial` above is.
    */
   placement?: import("./youth").Placement;
+  /** The manager's last warning before the youth team (card K15, youth.ts):
+   *  when, at which club, the very poor ratings, and whether Home has said it. */
+  youthWarning?: { season: number; club: string; ratings: number[]; told?: boolean };
   /**
    * The wage actually agreed face to face with a manager, and who it was
    * agreed with.
@@ -1897,6 +1902,8 @@ export type StarPhase =
   | "intl-tournament-table"
   /** Your nation's match watched on TV, not picked (lib/star/intl, Plan B). */
   | "intl-watched"
+  /** Your club's match watched from the stands: the score, then the after-match screens (card K19). */
+  | "watched"
   | "farewell-sheets"
   | "farewell-walkout"
   | "farewell-match"
