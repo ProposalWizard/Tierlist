@@ -18,7 +18,7 @@ import { recGround, type RecGround } from "./recGround";
 import { recLook, type RecLook, type RecTime, type RecWeather } from "./recLook";
 import { cell, growPicture, townPicture } from "./recPaint";
 import { recCarry, recPeople, type RecPeople, type RecPeopleKit } from "./recPeople";
-import { ballUv, HOLD, recThings, SOLIDS } from "./recThings";
+import { footballGeo, HOLD, recThings, SOLIDS } from "./recThings";
 import { LIT, PaintBag, recTown } from "./recTown";
 
 type CasualWorn = Extract<import("../home3d/outfits").Worn, { kind: "casual" }>;
@@ -53,6 +53,20 @@ const TREES: [number, number, number, TreeAt["shape"]][] = [[-25.2, -22.4, 5.4, 
   [-23.6, -14.4, 5.4, "round"], [-22.6, -1.6, 4.8, "round"], [-24.8, 10.8, 5.8, "wide"], [-23.2, 18.8, 5.0, "round"], [23.4, -11.8, 5.4, "round"], [22.6, 17.4, 5.2, "round"], [28.6, 21.8, 5.0, "tall"], [-9.8, 23.8, 5.4, "round"], [8.6, 24.4, 5.2, "round"], [15.8, 22.6, 4.8, "tall"],
   [16.8, -15.8, 4.0, "round"], [17, -2, 3.6, "wide"], [-17.2, -5.5, 3.7, "round"], [17.2, -9.5, 3.7, "round"], [-3.6, 16.2, 2.7, "tall"], [3.6, 16.2, 2.7, "tall"]];
 
+/** A clear night over the houses: stars of every size, thick in one part of the sky and hardly any in another, and a moon
+ *  behind thin cloud. The kit's own stars sit on an even grid; here they are off (recLook.ts), and these are used. */
+function nightSky(m: any) {
+  m.fragmentShader = m.fragmentShader.replace("// the ceiling:", `{
+    vec2 q = d.xz / (h + 0.4) * 34.0, i = floor(q), r = fract(sin(vec2(dot(i, vec2(127.1, 311.7)), dot(i, vec2(269.5, 183.3)))) * 43758.5453), f = fract(q) - 0.5 - (r - 0.5) * 0.7;
+    float n = fract(sin(dot(i, vec2(419.2, 371.9))) * 24634.6345), thick = texture2D(tC, d.xz * 0.35 + 0.2).r, big = fract(n * 91.7);
+    c += mix(vec3(1.0, 0.86, 0.7), vec3(0.75, 0.86, 1.0), r.x) * step(0.995 - 0.05 * smoothstep(0.42, 0.72, thick), n) * (0.18 + 0.95 * big * big * big) * smoothstep(0.05 + 0.06 * big, 0.0, length(f)) * smoothstep(0.1, 0.32, h);
+    float mo = acos(clamp(dot(d, normalize(vec3(-0.115, 0.215, -0.97))), -1.0, 1.0));
+    c += vec3(0.5, 0.56, 0.72) * (0.5 * exp(-mo * 26.0) + 0.16 * exp(-mo * 6.0));
+    vec2 mp = d.xy * 40.0; c = mix(c, vec3(1.0, 0.95, 0.82) * (0.8 + 0.3 * texture2D(tC, mp * 0.09).r), smoothstep(0.0172, 0.0158, mo));
+  }
+  // the ceiling:`);
+}
+
 export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?: RecTime; tier: Quality3d; kit: { shirt: string; trim: string }; number: number }): RecGarden {
   const L = recLook(o.month, o.weather, o.time), low = o.tier === "low", own: any[] = [], group = new T.Group(); group.name = "rec";
   const lit = litBank(); lit.value[LIT.window] = L.lit.window; lit.value[LIT.shed] = L.lit.shed; lit.value[LIT.red] = 1.2;
@@ -83,7 +97,7 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
     g.putImageData(d, 0, 0); const t = map.clone(); t.image = c; t.source = new T.Source(c); t.needsUpdate = true; return t;
   };
   return {
-    wear: (w) => ((hoodie = w.set.id === "hoodie"), w.set.id !== "hoodie" ? w : { ...w, set: { ...w.set, colours: (k: any) => ({ ...w.set.colours(k), main: mixHex(o.kit.shirt, "#1c1626", 0.42), trousers: "#27324c" }) } }),
+    wear: (w) => ((hoodie = w.set.id === "hoodie"), w.set.id !== "hoodie" ? w : { ...w, set: { ...w.set, colours: (k: any) => ({ ...w.set.colours(k), main: mixHex(o.kit.shirt, "#2a2028", 0.52), trousers: "#27324c" }) } }),
     look: L, group, solids: SOLIDS, fence: "#94744e", post: "#6b5238",
     glow: { shop: 0.06 + 0.66 * L.lit.window, lamp: 0.15 + 1.4 * L.lit.lamp, up: 0.62 * L.lit.window },
     sky: { top: L.sky.top, mid: L.sky.mid, low: L.sky.low, fog: L.fog.color, sun: L.sun.color, sunI: L.sun.intensity, hemi: L.hemi, exp: L.exposure, dir: L.sun.dir, env: L.env, hill: L.sky.low },
@@ -109,7 +123,7 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
 
     ground(scene, keep) {
       for (const c of [...scene.children]) if (!c.isLight && c.type !== "Object3D" && !keep(c)) scene.remove(c);
-      sky = skyDome(T, { top: L.sky.top, mid: L.sky.mid, low: L.sky.low, dark: L.sky.dark, light: L.sky.light, cover: L.sky.cover, solid: L.sky.solid, drift: L.sky.drift, sun: L.sun.dir, glow: L.sky.glow, glowK: L.sky.glowK, stars: L.sky.stars, town: L.sky.town, townK: L.sky.townK }); sky.mesh.geometry.scale(0.5, 0.5, 0.5); group.add(sky.mesh); // (this camera sees 160 m, the kit's sky stands at 232)
+      sky = skyDome(T, { top: L.sky.top, mid: L.sky.mid, low: L.sky.low, dark: L.sky.dark, light: L.sky.light, cover: L.sky.cover, solid: L.sky.solid, drift: L.sky.drift, sun: L.sun.dir, glow: L.sky.glow, glowK: L.sky.glowK, stars: L.sky.stars, town: L.sky.town, townK: L.sky.townK }); sky.mesh.geometry.scale(0.5, 0.5, 0.5); if (L.time === "night" && L.weather === "sun") nightSky(sky.mesh.material); group.add(sky.mesh); // (this camera sees 160 m, the kit's sky stands at 232)
       ground = recGround(T, L, low, low ? 3 : 7);
       const W = L.lit.window; ground.lamp(0, [0, 1.3, -9], 1.0, "#ffd9a4", 0.45 * W); ground.lamp(1, [-3.6, 1.6, -8.9], 1.7, "#ffcf94", 0.22 * W); ground.lamp(2, [3.6, 1.6, -8.9], 1.7, "#ffcf94", 0.22 * W);
       if (!low && L.lit.lamp) [[-1.65, 6], [1.65, 6], [-1.65, 13], [1.65, 13]].forEach(([x, z], i) => ground!.lamp(3 + i, [x, 1.83, z], 0.07, "#ffd08a", 0.55 * L.lit.lamp));
@@ -141,7 +155,7 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
       rain.group.traverse((x: any) => { const n = x.geometry?.index?.count ?? 0; if (!low && n === 9000) x.geometry.setDrawRange(0, 3000); if (low && n === 3000) x.geometry.setDrawRange(0, 1200); }); } // 500 drops, not 1,500 (Low 200): a shower
       if (L.lit.lamp) { glows = new Glows(T, 12); for (const [x, z] of [[-1.65, 6], [1.65, 6], [-1.65, 13], [1.65, 13], [-1.65, -7.2], [1.65, -7.2]]) glows.add([x, 1.83, z], 0.62, "#ffc878", 0.3 * L.lit.lamp); glows.add([0, 1.7, -8.6], 3.2, "#ffc98a", 0.16 * L.lit.lamp); glows.flush(); group.add(glows.mesh); }
       for (const p of people?.roots ?? []) group.add(p);
-      if (kitP?.you) { you = kitP.you; const held = new PaintBag(T).add(new T.SphereGeometry(0.11, 12, 8), "#ffffff", { rot: [0.5, 0.8, 0.3] }, { uv: ballUv }).mesh(paint, { cast: !low, name: "rec-held" }); own.push(held.geometry); carry = recCarry(T, kitP.you, held); inHand = held; carry(); if (!low && ground) { mirror = ground.mirror(you); } }
+      if (kitP?.you) { you = kitP.you; const held = new PaintBag(T).add(footballGeo(T, 18, 12), "#ffffff", { rot: [0.5, 0.8, 0.3] }, { cell: true }).mesh(paint, { cast: !low, name: "rec-held" }); own.push(held.geometry); carry = recCarry(T, kitP.you, held); inHand = held; carry(); if (!low && ground) { mirror = ground.mirror(you); } }
       dog = new Limbs(T, kit, mongrel(T), 1, ["#6b4a2c"], { lean: 0, bob: 0.03 }); group.add(dog.mesh);
       if (!low) { lads = new Limbs(T, kit, footballer(T), 3, [o.kit.shirt, "#e6e2d6", "#3c5a7a"], { lean: 0.09 }); group.add(lads.mesh); }
       stone(_scene);

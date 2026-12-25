@@ -90,8 +90,8 @@ const LOOKS: Record<RecWeather, Record<RecTime, Weather>> = {
     },
     night: {
       ...SUN, time: "night", wet: 0.75, stone: [1.2, 1.2, 1.2], warm: [0, 0, 0], deep: 0.3,
-      sky: { top: "#0a1a48", mid: "#1c3a7c", low: "#3c5c9c", dark: "#1b2c5c", light: "#5470ac", cover: 0.55, solid: 0.85, drift: 0.004, stars: 1.2, town: "#ff9a50", townK: 0.12 },
-      fog: { color: "#2c4680", near: 16, far: 190 },
+      sky: { top: "#040a1e", mid: "#0e1f4a", low: "#3a4a78", dark: "#121c3c", light: "#51648f", cover: 0.5, solid: 0.7, drift: 0.004, town: "#ff8f45", townK: 0.34 },
+      fog: { color: "#26355f", near: 16, far: 190 },
       sun: { color: "#a4c0ff", intensity: 1.1, dir: [0.6, 0.72, 0.36] }, hemi: ["#5f80d0", "#2a3a2c", 0.95], shadow: 0.8,
       lit: { window: 1.15, shed: 1.5, lamp: 1.4 }, env: 0.14, exposure: 1.12,
     },

@@ -32,7 +32,8 @@ const BEND = `#include <normal_fragment_maps>
 if (int(vGar + 0.5) == 0) {
   float h = recFold(vRest, step(0.25, vBand.x)); vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), r1 = cross(py, normal), r2 = cross(normal, px);
   float det = dot(px, r1); vec3 grad = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);
-  normal = normalize(abs(det) * normal - grad); diffuseColor.rgb *= (1.0 - 0.34 * min(1.0, gHollow)) * (1.0 - 0.45 * gHood) * (1.0 - 0.45 * gSlit);
+  normal = normalize(abs(det) * normal - grad); diffuseColor.rgb *= 0.93 + 0.1 * sin(vRest.x * 11.0 + sin(vRest.y * 9.0) * 1.7) * sin(vRest.y * 13.0 + vRest.z * 8.0) + 0.05 * sin(vRest.y * 310.0) * sin((vRest.x + vRest.z) * 300.0) * (1.0 - smoothstep(0.5, 1.6, fwidth(vRest.y) * 310.0)); // washed a few times: not one even red, and a knit close up
+  diffuseColor.rgb *= (1.0 - 0.34 * min(1.0, gHollow)) * (1.0 - 0.45 * gHood) * (1.0 - 0.45 * gSlit);
 }`;
 export function foldCloth(T: any, mat: any): any {
   const m = mat.clone(), was = mat.onBeforeCompile, key = mat.customProgramCacheKey?.() ?? "";

@@ -39,8 +39,8 @@ export function recThings(b: ThingBags, L: RecLook, kit: { shirt: string; trim: 
   boot(P, -2.0, 0, 9.02, 1.9, 0, "#d8d8d4", kit.shirt, true); boot(P, -2.12, 0, 9.24, 1.55, 0, "#d8d8d4", kit.shirt, true); blob(-2.06, 9.13, 0.42, 0.5, 0.5);
   boot(P, 0.94, 0.045, 11.9, 0.75, 1.45, "#d8d8d4", kit.shirt); blob(0.94, 11.9, 0.4, 0.3, 0.55);
   // ── the ball, where it rolled to: the edge of the big puddle ──
-  const q = SPOTS.ball; P.add(new P.T.SphereGeometry(0.11, 16, 11), "#ffffff", { at: [q.x, 0.108, q.z], rot: [0.5, 0.7, 0.3] }, { uv: ballUv }); blob(q.x, q.z, 0.4, 0.36, 0.8);
-  for (const [x, z, a] of [[-5.55, 10.1, 1.1], [-4.7, 11.5, 2.2]] as [number, number, number][]) { P.add(new P.T.SphereGeometry(0.11, 9, 7), "#ffffff", { at: [x, 0.1, z], rot: [a, a * 2, 0] }, { uv: ballUv }); blob(x, z, 0.36, 0.34, 0.7); }
+  const q = SPOTS.ball; P.add(footballGeo(P.T, 16, 11), "#ffffff", { at: [q.x, 0.108, q.z], rot: [0.5, 0.7, 0.3] }, { cell: true }); blob(q.x, q.z, 0.4, 0.36, 0.8);
+  for (const [x, z, a] of [[-5.55, 10.1, 1.1], [-4.7, 11.5, 2.2]] as [number, number, number][]) { P.add(footballGeo(P.T, 12, 8), "#ffffff", { at: [x, 0.1, z], rot: [a, a * 2, 0] }, { cell: true }); blob(x, z, 0.36, 0.34, 0.7); }
   // cones, where he had them
   for (const [x, z] of [[-3.75, 9.75], [-3.3, 10.5], [-3.65, 11.35], [-2.75, 11.9]] as [number, number][]) { P.add(new P.T.CylinderGeometry(0.03, 0.115, 0.2, 8, 1, true), "#e0632a", { at: [x, 0.1, z] }, { shade: [0.7, 1.05] }); P.box(0.25, 0.018, 0.25, x, 0.009, z, "#c9541f"); blob(x, z, 0.36, 0.36, 0.5); }
   // ── the vegetable bed: sleepers, wet earth, canes with beans up them ──
@@ -59,7 +59,12 @@ export function recThings(b: ThingBags, L: RecLook, kit: { shirt: string; trim: 
   greens(b, L, low);
 }
 
-export const ballUv = (x: number, y: number, z: number): [number, number] => { const [u0, v0, u1, v1] = cell("ball"), l = Math.hypot(x, y, z) || 1; return [u0 + (u1 - u0) * ((Math.atan2(z, x) / (Math.PI * 2) + 1) % 1), v0 + (v1 - v0) * (1 - Math.acos(Math.max(-1, Math.min(1, y / l))) / Math.PI)]; };
+/** A football: a round body whose own join at the back carries the picture's two edges, so no triangle is stretched over all of it. */
+export function footballGeo(T: any, w: number, h: number): any {
+  const g = new T.SphereGeometry(0.11, w, h), U = g.attributes.uv, [u0, v0, u1, v1] = cell("ball");
+  for (let i = 0; i < U.count; i++) U.setXY(i, u0 + (u1 - u0) * (0.004 + 0.992 * U.getX(i)), v0 + (v1 - v0) * (0.01 + 0.98 * U.getY(i)));
+  return g;
+}
 
 /** A wall of boards from one floor point to another, `h` high, seen from its right-hand side as you walk along it. */
 function boardWall(P: PaintBag, x0: number, z0: number, x1: number, z1: number, y0: number, h: number, paint: string) {

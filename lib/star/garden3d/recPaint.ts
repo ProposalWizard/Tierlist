@@ -46,7 +46,7 @@ export function flagTile(S = 1024, seed = 11): Bytes {
   const SHADES = ["#97907f", "#83817a", "#a39985", "#787a75", "#8d8475", "#8f8b84", "#a89d88", "#71746f", "#9a8f7c", "#857f74"];
   for (const [i, j, w, d] of slabs) {
     const base = SHADES[Math.floor(r() * SHADES.length)], jn = (2.6 + r() * 2.6) * k, x0 = i * u + jn, y0 = j * u + jn, W = w * u - jn * 2, D = d * u - jn * 2;
-    const j4 = Array.from({ length: 8 }, () => (r() - 0.35) * 6 * k), rr = (3 + r() * 9) * k, top = 178 + r() * 70, tilt = r() * 6.28, cracked = r() < 0.12, sd = Math.floor(r() * 1e6), lich = r() < 0.35 ? 1 + Math.floor(r() * 4) : 0;
+    const j4 = Array.from({ length: 8 }, () => (r() - 0.35) * 6 * k), rr = (3 + r() * 9) * k, top = 178 + r() * 70, tilt = r() * 6.28, cracked = r() < 0.045, sd = Math.floor(r() * 1e6), lich = r() < 0.35 ? 1 + Math.floor(r() * 4) : 0;
     const path = (q: CanvasRenderingContext2D, x: number, y: number, inset: number) => {
       const p: [number, number][] = [[x + j4[0] + inset, y + j4[1] + inset], [x + W - j4[2] - inset, y + j4[3] + inset], [x + W - j4[4] - inset, y + D - j4[5] - inset], [x + j4[6] + inset, y + D - j4[7] - inset]];
       q.beginPath();
@@ -64,7 +64,7 @@ export function flagTile(S = 1024, seed = 11): Bytes {
       for (let n = 0; n < 130 * w * d; n++) { g.fillStyle = q() > 0.5 ? `rgba(24,23,22,${0.08 + q() * 0.2})` : `rgba(238,230,212,${0.05 + q() * 0.14})`; const e = (0.8 + q() * 1.6) * k; g.fillRect(x + q() * W, y + q() * D, e, e); }
       // lichen: pale, ragged rounds
       for (let n = 0; n < lich; n++) { const bx = x + q() * W, by = y + q() * D, br = (5 + q() * 13) * k; for (let m = 0; m < 26; m++) { const a = q() * 7, e = Math.sqrt(q()) * br; g.fillStyle = q() > 0.35 ? "rgba(196,198,170,0.3)" : "rgba(150,158,116,0.3)"; g.beginPath(); g.arc(bx + Math.cos(a) * e, by + Math.sin(a) * e, (1.4 + q() * 2.6) * k, 0, 7); g.fill(); } }
-      if (cracked) { g.strokeStyle = "rgba(22,20,17,0.85)"; g.lineWidth = 1.7 * k; g.beginPath(); let px = x + W * (0.25 + q() * 0.5), py = y - 2; g.moveTo(px, py); while (py < y + D + 2) { px += (q() - 0.5) * 22 * k; py += (8 + q() * 16) * k; g.lineTo(px, py); } g.stroke(); }
+      if (cracked) { g.strokeStyle = "rgba(44,40,32,0.5)"; g.lineWidth = 0.9 * k; g.beginPath(); let px = x + W * (0.25 + q() * 0.5), py = y - 2; g.moveTo(px, py); while (py < y + D + 2) { px += (q() - 0.5) * 22 * k; py += (8 + q() * 16) * k; g.lineTo(px, py); } g.stroke(); }
       // muck comes in from the edges, and the edges are worn: lit along the top and left, dark along the bottom and right
       g.lineJoin = "round"; g.strokeStyle = "rgba(48,46,30,0.2)"; g.lineWidth = 15 * k; path(g, x, y, 0); g.stroke(); g.strokeStyle = "rgba(42,42,26,0.26)"; g.lineWidth = 7 * k; path(g, x, y, 0); g.stroke();
       g.strokeStyle = "rgba(255,250,232,0.3)"; g.lineWidth = 1.6 * k; g.beginPath(); g.moveTo(x + 3 * k, y + D - 5 * k); g.lineTo(x + 3 * k, y + 3 * k); g.lineTo(x + W - 5 * k, y + 3 * k); g.stroke();
@@ -255,14 +255,14 @@ export function townPicture(kit: { shirt: string; trim: string; number: number }
   inCell("socks", (w, h) => { for (const x of [4, 38]) { g.beginPath(); g.moveTo(x + 2, 4); g.lineTo(x + 24, 4); g.lineTo(x + 24, 96); g.quadraticCurveTo(x + 30, 130, x + 26, 144); g.lineTo(x + 6, 144); g.quadraticCurveTo(x - 1, 120, x + 3, 98); g.closePath(); g.fillStyle = kit.shirt; g.fill(); g.save(); g.clip(); g.fillStyle = kit.trim; g.fillRect(x - 4, 10, 40, 9); g.restore(); } fold(w, h, 4); });
   inCell("towel", (w, h) => { g.fillStyle = "#c9d3d4"; g.fillRect(3, 3, w - 6, h - 6); g.fillStyle = "#5c7f8e"; for (const y of [h - 60, h - 42, h - 24]) g.fillRect(3, y, w - 6, 10); fold(w, h, 9); });
   inCell("sheet", (w, h) => { g.fillStyle = "#dfe2de"; g.fillRect(3, 3, w - 6, h - 6); fold(w, h, 16); });
-  // ── a ball, unrolled: twelve black patches, seams, and the mud it came in with ──
+  // ── a ball, unrolled: twelve black patches, seams, and a fleck of mud ──
   inCell("ball", (w, h) => {
     const P = (1 + Math.sqrt(5)) / 2, vs: number[][] = []; for (const a of [-1, 1]) for (const b of [-P, P]) vs.push([0, a, b], [a, b, 0], [b, 0, a]); const L = Math.hypot(1, P), id = g.createImageData(w, h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const la = Math.PI * (0.5 - y / h), lo = (x / w) * 2 * Math.PI, n = [Math.cos(la) * Math.cos(lo), Math.sin(la), Math.cos(la) * Math.sin(lo)]; let a = -1, b = -1;
       for (const v of vs) { const d = (n[0] * v[0] + n[1] * v[1] + n[2] * v[2]) / L; if (d > a) { b = a; a = d; } else if (d > b) b = d; }
-      const ang = Math.acos(Math.min(1, a)), black = ang < 0.35, seam = Math.abs(a - b) < 0.012 && !black || Math.abs(ang - 0.36) < 0.02, m = Math.max(0, Math.min(1, 0.5 - n[1] * 0.55 + 0.42 * Math.sin(lo * 3 + la * 5) * Math.sin(la * 7 + lo * 2) + (r() - 0.5) * 0.25)), mud = m > 0.62 ? 0.85 : m > 0.5 ? 0.35 : 0.06;
-      const col = black ? [38, 38, 40] : seam ? [120, 118, 112] : [226, 223, 212], i = (y * w + x) * 4, md = [88, 64, 42];
+      const ang = Math.acos(Math.min(1, a)), black = ang < 0.35, seam = Math.abs(a - b) < 0.012 && !black || Math.abs(ang - 0.36) < 0.02, m = Math.max(0, Math.min(1, 0.5 - n[1] * 0.55 + 0.42 * Math.sin(lo * 3 + la * 5) * Math.sin(la * 7 + lo * 2) + (r() - 0.5) * 0.25)), mud = m > 0.86 ? 0.35 : 0.03;
+      const col = black ? [38, 38, 40] : seam ? [120, 118, 112] : [238, 236, 228], i = (y * w + x) * 4, md = [88, 64, 42];
       for (let k = 0; k < 3; k++) id.data[i + k] = col[k] * (1 - mud) + md[k] * mud; id.data[i + 3] = 255;
     }
     const [t, q] = cv(w, h); q.putImageData(id, 0, 0); g.drawImage(t, 0, 0);

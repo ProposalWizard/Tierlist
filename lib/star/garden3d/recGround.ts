@@ -19,7 +19,7 @@ const HEAD = `
 uniform sampler2D tA, tB, tC, tD, tM, tE, tN;
 uniform vec4 uRect, uSc, uShop;
 uniform vec3 uStone, uWarm;
-uniform float uDeep, uPool;
+uniform float uDeep, uPool, uNight;
 uniform float uT, uRain, uWet;
 varying vec3 vGW;
 float gKc = 0.0, gPud = 0.0, gHard = 0.0;
@@ -110,6 +110,7 @@ const SHINE = `
       float ah = step(0.0, dot(rd, ld));
       float az = max(0.0, abs(rd.x * ld.y - rd.y * ld.x) - uLp[i].w / lh), ev = el - L.y / lh;
       float sa = mix(0.03, 0.012, still), se = mix(0.2, 0.06, still);
+      if (i < 3) { sa = mix(sa, 0.05, uNight * still); se = mix(se, 0.5, uNight * still); } // at night the shop's light lies right down the water
       lamp += uLc[i] * ah * exp(-az * az / (sa * sa)) * exp(-ev * ev / (se * se));
     }
     outgoingLight += lamp * grit * max(still, uWet * gHard) * (0.2 + 0.8 * fr);
@@ -152,7 +153,7 @@ export function recGround(T: any, L: RecLook, low: boolean, lamps: number): RecG
     tM: { value: bytes(groundMap(low ? 512 : 1024), {}) }, tE: { value: pic(mc, { mips: false, aniso: 1, repeat: false }) }, tN: { value: pic(noiseCanvas(), { srgb: false }) },
     uRect: { value: new T.Vector4(MAP_RECT[0], MAP_RECT[1], 1 / MAP_RECT[2], 1 / MAP_RECT[3]) }, uSc: { value: new T.Vector4(0.46, 0.34, 1 / FLAG_METRES, 0.7) },
     uShop: { value: new T.Vector4(MIRROR.x, MIRROR.z, MIRROR.half, MIRROR.high) },
-    uStone: { value: new T.Vector3(...L.stone) }, uWarm: { value: new T.Vector3(...L.warm) }, uDeep: { value: L.deep }, uPool: { value: L.time === "night" ? 2.6 : 0.6 }, uT: { value: 0 }, uRain: { value: Math.min(1, L.rain * 2.6) }, uWet: { value: L.wet },
+    uStone: { value: new T.Vector3(...L.stone) }, uWarm: { value: new T.Vector3(...L.warm) }, uDeep: { value: L.deep }, uNight: { value: L.time === "night" ? 1 : 0 }, uPool: { value: L.time === "night" ? 2.6 : 0.6 }, uT: { value: 0 }, uRain: { value: Math.min(1, L.rain * 2.6) }, uWet: { value: L.wet },
     uLp: { value: Array.from({ length: lamps }, () => new T.Vector4(0, 1, 0, 0.1)) }, uLc: { value: Array.from({ length: lamps }, () => new T.Vector3()) },
   };
   const m = new T.MeshStandardMaterial({ color: "#ffffff", roughness: 0.95, metalness: 0 });
