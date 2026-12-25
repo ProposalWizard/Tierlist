@@ -1890,6 +1890,8 @@ export type StarPhase =
   | "intl-tournament-table"
   /** Your nation's match watched on TV, not picked (lib/star/intl, Plan B). */
   | "intl-watched"
+  /** Your club's match watched from the stands: the score, then the after-match screens (card K19). */
+  | "watched"
   | "farewell-sheets"
   | "farewell-walkout"
   | "farewell-match"

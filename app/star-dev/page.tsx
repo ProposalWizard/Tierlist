@@ -252,6 +252,7 @@ import { rollCasinoScandal, takeCasinoVisitBets, casinoBanned, casinoBanWeeksLef
 import { internationalCareer, nationKits, nationStrength } from "@/lib/star/international";
 import { periodDue, decide, applyDecision, syncIntl } from "@/lib/star/intl/career";
 import { WatchedScreen } from "@/components/star/IntlKit";
+import WatchedResult, { type WatchedMatch } from "@/components/star/WatchedResult";
 import CallUpScreen from "@/components/star/CallUpScreen";
 import { tournamentDue, openTournament, applyTournament } from "@/lib/star/tournament";
 import TournamentScreen from "@/components/star/TournamentScreen";
@@ -1115,6 +1116,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const [playedFixture, setPlayedFixture] = useState<Fixture | null>(null);
   /** The nation's match you just watched on TV (Plan B). */
   const [watchedFixture, setWatchedFixture] = useState<Fixture | null>(null);
+  // The club match you just watched from the stands (card K19).
+  const [watched, setWatched] = useState<WatchedMatch | null>(null);
   // The freshly-drawn round waiting to be shown on the Draw screen. Set by
   // continueAfterMatch when the match just played drew a new round in a
   // domestic cup, or a new tie in the Champions/Europa League; cleared once
@@ -1167,7 +1170,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     else if (phase === "intl-tournament" && !tournDue) setPhase("dashboard");
     else if (phase === "intl-tournament-table" && career && career.tournament?.season !== career.season) setPhase("dashboard");
     else if (phase === "intl-watched" && !watchedFixture) setPhase("dashboard");
-  }, [phase, tournDue, career, watchedFixture]);
+    else if (phase === "watched" && !watched) setPhase("dashboard");
+  }, [phase, tournDue, career, watchedFixture, watched]);
   // Every fixture played and the season not yet rolled over. The dashboard has
   // nothing to offer in this state on its own, which is what made a refresh here
   // a dead end.
@@ -1601,6 +1605,21 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     if (nextFixture.watch) {
       setWatchedFixture(next.fixtures.find((f) => f.intlId === nextFixture.intlId && f.played) ?? null);
       setPhase("intl-watched");
+      return;
+    }
+    // The score, then the same screens as after a match you played: the cup
+    // results, the draw, a contract offer (continueAfterMatch; card K19).
+    const played = next.fixtures.find((f) => f.week === nextFixture.week && (f.kind ?? "league") === (nextFixture.kind ?? "league") && f.opponent === nextFixture.opponent && f.played);
+    if (played) {
+      setLastMatchStats(null);
+      setPlayedFixture(played);
+      setWatched({
+        fixture: played,
+        myTeam: played.kind === "international" ? nationOf(career) : career.player.club,
+        competition: played.kind && played.kind !== "league" ? fixtureLabel(played) : leagueNameFor(divisionOf(career)),
+        away: selectionFor(career).away,
+      });
+      setPhase("watched");
       return;
     }
     setActiveNav("home");
@@ -4591,6 +4610,10 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         />
       );
     }
+  }
+
+  if (phase === "watched" && watched) {
+    return <WatchedResult career={career} match={watched} onContinue={() => continueAfterMatch(career, false)} />;
   }
 
   if (phase === "intl-watched" && watchedFixture) {
