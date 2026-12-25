@@ -71,7 +71,7 @@ async function api(url, q, r) {
   } catch (e) { r.writeHead(500, { "content-type": "application/json" }); r.end(JSON.stringify({ error: String(e?.message ?? e).slice(0, 200) })); }
 }
 const types = { ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".glb": "model/gltf-binary", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".mp3": "audio/mpeg", ".woff2": "font/woff2", ".wasm": "application/wasm", ".hdr": "application/octet-stream" };
-const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Road to the Golden Ball (light copy)</title><link rel="stylesheet" href="/_l/tw.css"><link rel="stylesheet" href="/_l/main.css"><style>@font-face{font-family:Anton;src:url(/_l/anton.woff2) format("woff2")}:root,body{--font-pitch:Anton}</style></head><body><div id="root"></div><script type="module" src="/_l/main.js"></script></body></html>`;
+const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Road to the Golden Ball (light copy)</title><link rel="stylesheet" href="/_l/tw.css"><link rel="stylesheet" href="/_l/main.css"><style>@font-face{font-family:Anton;src:url(/_l/anton.woff2) format("woff2")}:root,body{--font-pitch:Anton}.light-anton{font-family:Anton,sans-serif}</style></head><body><div id="root"></div><script type="module" src="/_l/main.js"></script></body></html>`;
 await build();
 http.createServer(async (q, r) => {
   const url = new URL(q.url, `http://localhost:${PORT}`), u = decodeURIComponent(url.pathname);

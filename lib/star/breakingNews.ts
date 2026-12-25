@@ -12,6 +12,7 @@ import type { CareerState, Fixture } from "./types";
 import { divisionOf, leagueNameFor, type CareerDivision, relegationPlaces, isRegionalDivision, divisionBelow } from "./calendar";
 import { sortLeague } from "./season";
 import { shortClub } from "./media/grammar";
+import { MONEY_SIGN } from "./money";
 
 /**
  * The picture is you: the page draws your own player (BreakingNews.tsx). It used
@@ -19,7 +20,7 @@ import { shortClub } from "./media/grammar";
  */
 export interface BreakingNews {
   /** What happened: picks the big word behind you and the mood of the page. */
-  kind: "signing" | "firstGoal" | "trophy" | "relegated" | "rival";
+  kind: "signing" | "firstGoal" | "trophy" | "relegated" | "rival" | "caught";
   headline: string;
   line: string;
   club?: string;
@@ -29,7 +30,7 @@ export interface BreakingNews {
 
 /** The word printed big behind your player. */
 export const NEWS_WORD: Record<BreakingNews["kind"], string> = {
-  signing: "Signed", firstGoal: "First goal", trophy: "Winners", relegated: "Down", rival: "Rival",
+  signing: "Signed", firstGoal: "First goal", trophy: "Winners", relegated: "Down", rival: "Rival", caught: "Caught",
 };
 
 /**
@@ -79,6 +80,20 @@ export function rivalNews(career: CareerState): BreakingNews | null {
     headline: upper(`${last} signs for ${shortClub(r.club)}`),
     line: `The new star in Europe says he will win the Golden Ball before ${career.player.lastName} does.`,
     club: r.club,
+  };
+}
+
+/**
+ * Caught breaking the rules (lib/star/corruption.ts). Until 25 Dec 2026 nothing said so: the money went, and the next
+ * line-up simply did not have you in it.
+ */
+export function caughtNews(career: CareerState, act: "boots" | "bribe", c: { fine: number; suspensionWeeks: number }): BreakingNews {
+  const weeks = ["no", "one", "two", "three", "four"][c.suspensionWeeks] ?? String(c.suspensionWeeks);
+  return {
+    kind: "caught",
+    headline: upper(`${career.player.lastName} caught`),
+    line: `${act === "boots" ? "In boots the FA has banned." : "Paying for an FA vote."} A ${MONEY_SIGN}${c.fine.toLocaleString("en-GB")} fine, and out for ${weeks} week${c.suspensionWeeks === 1 ? "" : "s"}.`,
+    club: career.player.club,
   };
 }
 

@@ -37,7 +37,7 @@
  * handleBuyFromBlackMarket), called with the same items, the same prices
  * (bootPrice: the boot sponsor's 25%; kibCanPrice: a slice of your wage) and
  * the same checks first (enough money, nothing as good already yours
- * (ownsAsGood), banned boots only on the black market, a pair bought this visit
+ * (ownsAsGood), banned boots at a dearer price and at the risk of being caught, a pair bought this visit
  * is sold out).
  *
  * Test page: /star-shop-dev. Not in the career yet (Harry approves it there first).
@@ -72,7 +72,8 @@ import MenuShopOld from "../legacy-ui-2026-12/MenuShop";
 import BootPicture from "../BootPicture";
 import ThingPicture from "../ThingPicture";
 
-interface ActionResult { ok: boolean; reason?: string }
+/** `caught`: it went through, and you were found out (the line says what it cost you). */
+interface ActionResult { ok: boolean; reason?: string; caught?: string }
 
 export type MenuCat = "cans" | "boots" | StyleGroup;
 export const MENU_CATS: { id: MenuCat; label: string }[] = [
@@ -153,7 +154,7 @@ interface ItemView {
   owned: boolean;
   /** Not open yet: the star level it opens at. */
   lockAt: number | null;
-  /** Banned by the FA: only on the black market. */
+  /** Banned by the FA: dearer, and you can get caught. */
   banned: boolean;
   /** A pair bought this visit (boots only). */
   sold: (level: number) => boolean;
@@ -161,8 +162,8 @@ interface ItemView {
   buyable: (level: number) => boolean;
   priceOf: (level: number) => number;
   fameGain: (level: number) => number;
-  /** Buy that level: the game's own handler. Returns an error line or null. */
-  buy: (level: number, lawyers: boolean) => string | null;
+  /** Buy that level: the game's own handler. Returns an error line, null when it went through, or how you were caught. */
+  buy: (level: number, lawyers: boolean) => string | null | { caught: string };
   thumbPrice: number;
 }
 
@@ -258,16 +259,18 @@ function MenuShopNew({ career, onBack, onBuyKib, onBuyBoot, onBuyItem, onBuyFrom
         buyable: (lv) => !(live && lv === mineLv && soldOut.has(at(lv).id)), priceOf, fameGain: () => 0, thumbPrice: priceOf(nextLv),
         buy: (lv, law) => {
           const b = at(lv);
+          let caught: string | undefined;
           if (soldOut.has(b.id)) return "Sold out — back next visit";
           if (isBanned) {
             const r = onBuyFromBlackMarket(b, law);
             if (!r.ok) return r.reason ?? "Failed";
+            caught = r.caught;
           } else {
             if (career.money < b.price) return "Not enough money";
             onBuyBoot(b);
           }
           setSoldOut((s) => new Set(s).add(b.id));
-          return null;
+          return caught ? { caught } : null;
         },
       };
     }
@@ -354,8 +357,9 @@ function MenuShopNew({ career, onBack, onBuyKib, onBuyBoot, onBuyItem, onBuyFrom
   const sold = v.sold(lv);
   const doBuy = () => {
     const err = v.buy(lv, lawyers);
-    if (err) { setNote({ text: err, done: false }); return; }
-    setNote({ text: cat === "cans" ? "+1 can — it's in your bag" : cat === "boots" ? "Bought — you're wearing them" : "Bought — it's yours", done: true });
+    if (typeof err === "string") { setNote({ text: err, done: false }); return; }
+    if (err) setNote({ text: `Caught! ${err.caught.replace(/^.*?\. /, "")}`, done: false });
+    else setNote({ text: cat === "cans" ? "+1 can — it's in your bag" : cat === "boots" ? "Bought — you're wearing them" : "Bought — it's yours", done: true });
     setPick((p) => { const n = { ...p }; delete n[key]; return n; });
   };
 
@@ -410,11 +414,12 @@ function MenuShopNew({ career, onBack, onBuyKib, onBuyBoot, onBuyItem, onBuyFrom
         </div>
 
         {/* ── The big product card (swipe it for the next item) ── */}
-        <ClubCard glow={glow} className={`lgs-hero mt-2 ${cat === "cans" ? "" : v.one ? "lgs-hero-one" : v.extra ? "lgs-hero-boots lgs-hero-extra" : "lgs-hero-boots"}`} data-hero={key} data-own-swipe role="group" tabIndex={0} aria-label={v.name}
+        <ClubCard glow={glow} className={`lgs-hero mt-2 ${cat === "cans" ? "" : v.one ? "lgs-hero-one" : v.banned ? "lgs-hero-boots lgs-hero-banned" : v.extra ? "lgs-hero-boots lgs-hero-extra" : "lgs-hero-boots"}`} data-hero={key} data-own-swipe role="group" tabIndex={0} aria-label={v.name}
           onPointerDown={onHeroDown} onPointerUp={onHeroUp} onPointerCancel={() => { swipe.current = null; }}
           onKeyDown={(e) => { if (e.key === "ArrowRight") goItem(i + 1); if (e.key === "ArrowLeft") goItem(i - 1); }}>
           <div className={`lgs-hero-pic ${v.lockAt !== null ? "lgs-locked" : ""}`}>{v.pic(lv)}</div>
           {v.lockAt !== null && <span className="lgs-lock">🔒</span>}
+          {v.banned && <span className="lgs-banned">Banned</span>}
           <div className="lgs-cap">
             <div className="lgs-name">{v.name}</div>
             {v.levelText && <div className="lgs-lv">{v.levelText}</div>}
@@ -486,8 +491,8 @@ function ItemPanel({ v, cat, lv, price, canAfford, sold, career, glow, lawyers, 
     if (maxed) return cat === "boots" ? "You own this pair" : "You own this one";
     if (sold) return "Sold out — back next visit";
     if (cat === "cans") return `Buy 1 · ${moneyFull(price)}`;
-    const word = v.banned ? "Black market" : v.ownedLv > 0 && lv > v.ownedLv ? "Upgrade" : "Buy";
-    return v.rungs.length > 1 ? `${word} level ${lv} · ${moneyFull(price)}` : `${word} · ${moneyFull(price)}`;
+    const word = v.ownedLv > 0 && lv > v.ownedLv ? "Upgrade" : "Buy";
+    return v.rungs.length > 1 ? `${v.banned ? "Buy" : word} level ${lv}${v.banned ? " anyway" : ""} · ${moneyFull(price)}` : `${word} · ${moneyFull(price)}`;
   })();
   const waiting = !!can?.effect && !!career.kibAbility?.[can.effect];
   const have = can ? career.kibCans[can.id] ?? 0 : 0;
@@ -510,13 +515,13 @@ function ItemPanel({ v, cat, lv, price, canAfford, sold, career, glow, lawyers, 
               </button>
             );
           })}
-          {v.extra && <p className="lgs-does">{v.extra}</p>}
-        </ClubCard>
-      )}
-      {v.banned && (
-        <ClubCard glow="#ef4444" className="mt-2 p-2.5">
-          <div className="text-[12.5px] font-bold text-red-100">Banned by the FA. Only on the black market, at its price, and you can get caught.</div>
-          <label className="mt-2 flex items-center gap-2 text-[12.5px] font-bold text-white"><input type="checkbox" className="lgs-check" checked={lawyers} onChange={(e) => onLawyers(e.target.checked)} />Use lawyers (+{money(LAWYER_FEE)}) — less chance of getting caught</label>
+          {/* A banned pair says so here, above Buy (it used to sit under the button, where nobody could read it). */}
+          {v.banned ? (
+            <div className="lgs-ban" data-ban>
+              <p>Get caught and you pay a fine and miss matches.</p>
+              <label><input type="checkbox" className="lgs-check" checked={lawyers} onChange={(e) => onLawyers(e.target.checked)} />Pay a lawyer {money(LAWYER_FEE)}: less chance of that</label>
+            </div>
+          ) : v.extra && <p className="lgs-does">{v.extra}</p>}
         </ClubCard>
       )}
       <div className="lgs-buybar">

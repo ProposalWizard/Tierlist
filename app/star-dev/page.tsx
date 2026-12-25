@@ -139,7 +139,7 @@ import { ACHIEVEMENTS } from "@/lib/star/achievements";
 import EnergyBackToast from "@/components/star/EnergyBackToast";
 import PointerTour from "@/components/star/PointerTour";
 import ManagerChat from "@/components/star/ManagerChat";
-import { signingNews, newsForMatch, rivalNews, type BreakingNews as News } from "@/lib/star/breakingNews";
+import { signingNews, newsForMatch, rivalNews, caughtNews, type BreakingNews as News } from "@/lib/star/breakingNews";
 import { setPieceTalkDue, markSetPieceTold } from "@/lib/star/setPieceTalk";
 import { welcomeTour, LEAGUE_TOUR, leagueTour, FIRST_GAME_TOUR, shopTour, HELP_TOURS, TRAINING_TOUR, LEVEL_TOUR, ONE_MORE_DRILL_TOUR, bossTour, BOSS_MEETING_TOUR, relationsTour, PHONE_TOUR, REACTIONS_TOUR, stepTour, trainingDayTour, STORY_SHOP_TOUR, type HelpScreen, type TourStep } from "@/lib/star/tours";
 import { computeStarRating, growthMultiplier } from "@/lib/star/rating";
@@ -228,7 +228,7 @@ import {
 } from "@/lib/star/clubPowers";
 import { investInfluence, type GoverningBody } from "@/lib/star/governingBodies";
 import { proposeRuleChangeVote, resolveRuleChangeVote, canOverruleRuleVote, type RuleChangeProposal, type RuleBook } from "@/lib/star/ruleBook";
-import { bribeVote, rollCaught, applyGettingCaught, blackMarketPrice, LAWYER_FEE } from "@/lib/star/corruption";
+import { bribeVote, rollCaught, applyGettingCaught, consequenceFor, blackMarketPrice, LAWYER_FEE } from "@/lib/star/corruption";
 import { forceClubIntoPremierLeague } from "@/lib/star/forcedMovement";
 import {
   proposeBodyPresidencyVote, resolveBodyPresidencyVote, canOverrulePresidencyVote,
@@ -3668,13 +3668,14 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       const caughtRng = mulberry32(career.season * 61001 + career.week * 907 + bribe.amount);
       if (rollCaught("bribery", bribe.useLawyers, caughtRng)) {
         workingCareer = applyGettingCaught(workingCareer, "bribery", bribe.amount, "Caught bribing a governing-body vote");
+        pushNews(caughtNews(career, "bribe", consequenceFor("bribery", bribe.amount)));
       }
     }
     setCareer(workingCareer);
     setPendingVote({ kind: "ruleChange", proposal });
     setPhase("vote-ceremony");
     return { ok: true };
-  }, [career]);
+  }, [career, pushNews]);
 
   // ── Phase 7 of STAR_POWER_POLITICS.md — club facilities ─────────────────
   const handleRenameStadium = useCallback((club: string, name: string) => {
@@ -3737,10 +3738,14 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     const rng = mulberry32(career.season * 33301 + career.week * 419 + boot.id.length);
     if (rollCaught("blackMarket", useLawyers, rng)) {
       next = applyGettingCaught(next, "blackMarket", price, `Caught buying banned boots (${boot.name})`);
+      const news = caughtNews(career, "boots", consequenceFor("blackMarket", price));
+      pushNews(news);
+      setCareer(next);
+      return { ok: true, caught: news.line };
     }
     setCareer(next);
     return { ok: true };
-  }, [career]);
+  }, [career, pushNews]);
 
   const handleOpenRelationshipGame = useCallback((kind: RelationshipKind) => {
     setRelationshipGameKind(kind);
