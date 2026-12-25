@@ -87,7 +87,8 @@ export function playSeason(dice, plan, opts = {}) {
     if (g + 1 === T.market.firstGame) {
       const deals = [];
       for (const n of plan.sell || []) { const x = P[n]; if (!x) continue; x.here = false; const got = salePrice(x.p); money += got; sold.push(n); deals.push({ sell: n, got }); }
-      for (const b of plan.buy || []) { const t = PLAYERS[b.name], ask = dice.ask[b.name], yes = b.max >= ask && money >= ask;
+      for (const b of plan.buy || []) { if (bought.length >= T.market.maxBuys) break; if (bought.includes(b.name)) continue;   // up to 3 signings, however long the list is; a man who has signed is passed over
+        const t = PLAYERS[b.name], ask = dice.ask[b.name], yes = b.max >= ask && money >= ask;
         deals.push({ buy: b.name, max: b.max, ask, yes, money: +money.toFixed(1), slot: b.slot || null, why: b.why || "" });
         if (!yes) continue; money -= ask; bought.push(b.name); P[b.name] = { p: t, energy: 100, here: true, out: 0 };
         if (b.slot) { const k = kindOf(b.slot), was = eleven[b.slot]; eleven[b.slot] = b.name; (backups[k] ||= []).unshift(was); } else for (const k of Object.keys(T.slots)) if (fits(t, k)) (backups[k] ||= []).push(b.name); }

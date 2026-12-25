@@ -610,63 +610,6 @@
     ]
    },
    "hint": "A season on, the old man wants his tea towel"
-  },
-  {
-   "id": "the-tea-towel-cs-seen",
-   "title": "The towpath",
-   "stage": "3d",
-   "hint": "The towpath",
-   "after": {
-    "beat": "tt-1-steps",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-drive-past",
-   "event": {
-    "id": "arc-the-tea-towel-cs-seen",
-    "title": "The towpath",
-    "category": "story",
-    "place": "driving",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "legend",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "On the way in you drive over the bridge. Down on the towpath {legend.short} is walking by the river in his flat cap, the same way as every morning."
-    ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
-       {
-        "text": "He lifts the cap. You flash your lights.",
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "legend",
-      "pick": "legend"
-     }
-    ]
-   }
   }
  ]
 }

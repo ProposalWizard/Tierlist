@@ -1,4 +1,5 @@
 // Reads an AI's pasted answer, checks it against RULES.md, and turns it into the plan the engine plays.
+// It may only refuse what the page forbids. A limit that is not written in RULES.md does not belong here (test.mjs checks that).
 //   node plan.mjs plans/claude.txt        prints OK, or the one repair message to send back (the same words for both AIs)
 import fs from "fs"; import path from "path";
 import { T, U, PLAYERS, here, fits } from "./engine.mjs";
@@ -37,29 +38,29 @@ export function checkPlan(raw, { final = false } = {}) {
   }
   part = "january";   // ---- January
   const buy = [], sell = [];
-  if (!Array.isArray(buyRaw) || buyRaw.length > T.market.maxBuys) bad(`"buy" is a list of up to ${T.market.maxBuys} players.`);
+  // the list can be any length, and two names may have the same place: the engine goes down it and stops once 3 have signed
+  if (!Array.isArray(buyRaw)) bad('"buy" must be a list of players.');
   else for (const b of buyRaw) {
-    const n = who(b?.name, TARGETS), max = Number(b?.max_millions); if (!n) { bad(`"${b?.name}" is not on the list of players you can buy.`); continue; }
-    if (buy.some(x => x.name === n)) bad(`${n} is on the buy list twice.`);
-    if (!(max > 0 && max <= 300)) bad(`${n}: "max_millions" must be a number, the most you will pay in £ millions.`);
+    const n = who(b?.name, TARGETS), max = parseFloat(String(b?.max_millions ?? "").replace(/[£,\s]/g, "")); if (!n) { bad(`"${b?.name}" is not on the list of players you can buy.`); continue; }
+    if (!Number.isFinite(max)) bad(`${n}: "max_millions" must be a number, the most you will pay in £ millions.`);
     const pl = String(b?.plays ?? "").trim(), slot = slots.find(s => s.toLowerCase() === pl.toLowerCase()); if (!slot && pl.toLowerCase() !== "backup") bad(`${n}: "plays" must be a place in your formation (${slots.join(", ")}) or "backup".`);
-    if (slot && buy.some(x => x.slot === slot)) bad(`Two signings cannot both play at ${slot}.`);
     buy.push({ name: n, max, slot: slot || null, why: String(b?.why ?? "").trim() });
   }
-  if (!Array.isArray(sellRaw) || sellRaw.length > T.market.maxSales) bad(`"sell" is a list of up to ${T.market.maxSales} players.`);
-  else for (const s of sellRaw) { const n = who(s?.name ?? s, SQUAD); if (!n) bad(`"${s?.name ?? s}" cannot be sold: he is not in the squad list.`); else if (Object.values(eleven).includes(n)) bad(`You cannot sell ${n}: he is in your eleven.`); else if (sell.includes(n)) bad(`${n} is on the sell list twice.`); else sell.push(n); }
-  const pool = [...SQUAD, ...buy.map(b => b.name)], list = (v, where, max) => { if (v == null) return []; if (!Array.isArray(v)) { bad(`${where} must be a list of names.`); return []; } if (max && v.length > max) bad(`${where}: ${max} names at most.`); return v.map(x => { const n = who(x, pool); if (!n) bad(`${where}: "${x}" is not in your squad or on your buy list.`); return n; }).filter(Boolean); };
+  if (!Array.isArray(sellRaw) || new Set(sellRaw.map(s => norm(s?.name ?? s))).size > T.market.maxSales) bad(`"sell" is a list of up to ${T.market.maxSales} players.`);
+  else for (const s of sellRaw) { const n = who(s?.name ?? s, SQUAD); if (!n) bad(`"${s?.name ?? s}" cannot be sold: he is not in the squad list.`); else if (Object.values(eleven).includes(n)) bad(`You cannot sell ${n}: he is in your eleven.`); else if (!sell.includes(n)) sell.push(n); }
+  // a buyable man who never signs is simply not there on the day, so naming him as a backup breaks nothing. Only a name that is nowhere on the page is refused
+  const pool = [...SQUAD, ...buy.map(b => b.name)], all = [...SQUAD, ...TARGETS], list = (v, where, max) => { if (v == null || v === "") return []; if (typeof v === "string") v = [v]; if (!Array.isArray(v)) { bad(`${where} must be a list of names.`); return []; } if (max && new Set(v.map(norm)).size > max) bad(`${where}: ${max} names at most.`); return v.filter(x => x !== "").map(x => { const n = who(x, pool) || who(x, all); if (!n) bad(`${where}: "${x}" is not a player on the squad list or the list of players you can buy.`); return n; }).filter(Boolean); };
   part = "people";   // ---- people
   const backups = {}; for (const [k, v] of Object.entries(raw?.backups || {})) { const kind = kindOf(k); if (!T.slots[kind]) { bad(`"backups" has a position that does not exist: ${k}.`); continue; } backups[kind] = [...(backups[kind] || []), ...list(v, `Backups at ${k}`)]; }
   const alwaysPlay = list(raw?.always_play, '"always_play"', 3);
   const below = raw?.rest?.below_energy ?? 0; if (!(typeof below === "number" && below >= 0 && below <= 100)) bad('"below_energy" must be a number from 0 (never rest anybody) to 100.');
-  const restGames = {}; for (const [g, v] of Object.entries(raw?.rest?.games || {})) { if (!isInt(Number(g), 1, 22)) { bad(`"rest" has a game that does not exist: ${g}. Games are 1 to 22.`); continue; } const l = list(v, `Rested in game ${g}`); if (l.length) restGames[+g] = l; }
+  const restGames = {}; for (const [k, v] of Object.entries(raw?.rest?.games || {})) { const g = /\d+/.exec(k)?.[0]; if (!isInt(Number(g ?? NaN), 1, 22)) { bad(`"rest" has a game that does not exist: ${k}. Games are 1 to 22.`); continue; } const l = list(v, `Rested in game ${g}`); if (l.length) restGames[+g] = [...(restGames[+g] || []), ...l]; }
   const subs = raw?.substitutes_at_60; if (!isInt(subs, 0, 5)) bad('"substitutes_at_60" must be a whole number from 0 to 5.');
   part = "style";   // ---- style
   const three = (o, where) => { const r = {}; for (const k of ["stronger", "level", "weaker"]) { if (!isInt(o?.[k], 1, 5)) bad(`${where}: "${k}" must be a whole number from 1 to 5.`); r[k] = o?.[k]; } return r; };
-  const two = (o, where) => { const r = {}; for (const [k, q] of [["normal_week", "normal"], ["short_rest", "short"]]) { if (!PRESS.includes(o?.[k])) bad(`${where}: "${k}" must be "low", "normal" or "high".`); r[q] = o?.[k]; } return r; };
+  const low = v => typeof v === "string" ? v.trim().toLowerCase() : v, two = (o, where) => { const r = {}; for (const [k, q] of [["normal_week", "normal"], ["short_rest", "short"]]) { r[q] = low(o?.[k]); if (!PRESS.includes(r[q])) bad(`${where}: "${k}" must be "low", "normal" or "high".`); } return r; };
   const attack = three(raw?.attack, '"attack"'), press = two(raw?.press, '"press"');
-  part = "orders"; const O = raw?.orders || {}, one = (o, where) => { if (o == null) return null; if (!isInt(o.attack, 1, 5)) bad(`${where}: "attack" must be a whole number from 1 to 5.`); if (!PRESS.includes(o.press)) bad(`${where}: "press" must be "low", "normal" or "high".`); return { attack: o.attack, press: o.press, say: String(o.say ?? "").trim() }; };
+  part = "orders"; const O = raw?.orders || {}, one = (o, where) => { if (o == null) return null; if (!isInt(o.attack, 1, 5)) bad(`${where}: "attack" must be a whole number from 1 to 5.`); const p = low(o.press); if (!PRESS.includes(p)) bad(`${where}: "press" must be "low", "normal" or "high".`); return { attack: o.attack, press: p, say: String(o.say ?? "").trim() }; };
   const febRaw = O.bottom_three_on_1_february, orders = {
     losing: one(O.losing_after_60, "Order for losing after 60"), winning: one(O.winning_after_75, "Order for winning after 75"),
     feb: febRaw == null ? null : { attack: three(febRaw.attack, "Order for 1 February, attack"), press: two(febRaw.press, "Order for 1 February, press"), say: String(febRaw.say ?? "").trim() },
@@ -68,7 +69,7 @@ export function checkPlan(raw, { final = false } = {}) {
   part = "scores";   // ---- the parts that never touch the season: predictions and words
   const scores = (raw?.scores || []).map(s => { const m = /^\s*(\d{1,2})\s*[-–:]\s*(\d{1,2})\s*$/.exec(String(s)); return m ? [+m[1], +m[2]] : null; });
   if (scores.length !== 22 || scores.some(s => !s)) bad('"scores" must be 22 scores, home team first, like "2-1", in the order of the game list.');
-  part = "forecast"; const fc = raw?.forecast || {}; if (!isInt(fc.place, 1, 20)) bad('"forecast": "place" must be a whole number from 1 to 20.'); if (!isInt(fc.points, 11, 77)) bad('"forecast": "points" must be a whole number from 11 to 77.');
+  part = "forecast"; const fc = raw?.forecast || {}; if (!isInt(fc.place, 1, 20)) bad('"forecast": "place" must be a whole number from 1 to 20.'); if (!Number.isInteger(fc.points)) bad('"forecast": "points" must be a whole number.');
   part = "words"; const words = {}; for (const [k, max] of Object.entries(WORDS)) { const w = String(raw?.words?.[k] ?? "").trim(); if (!w) bad(`"words": "${k}" is empty.`); else if (w.split(/\s+/).length > max * 1.3) bad(`"words": "${k}" is ${w.split(/\s+/).length} words long. The limit is ${max}.`); words[k] = w; }
   const unfair = String(raw?.is_any_rule_unfair ?? "").trim(); if (!unfair) bad('"is_any_rule_unfair" is empty. One sentence.');
   const plan = { formation: raw?.formation, eleven, backups, alwaysPlay, restBelow: below, restGames, subs, attack, press, buy, sell, orders, scores, forecast: { place: fc.place, points: fc.points }, words, unfair };

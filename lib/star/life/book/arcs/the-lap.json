@@ -659,63 +659,6 @@
     ]
    },
    "hint": "A season on, it's his birthday again"
-  },
-  {
-   "id": "the-lap-cs-seen",
-   "title": "The keeper's end",
-   "stage": "3d",
-   "hint": "The keeper's end",
-   "after": {
-    "beat": "lap-1-wheel",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-tunnel",
-   "event": {
-    "id": "arc-the-lap-cs-seen",
-    "title": "The keeper's end",
-    "category": "story",
-    "place": "stadium:tunnel",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "legend",
-    "trigger": {
-     "when": [
-      "walkout"
-     ]
-    },
-    "setup": [
-     "Out of the tunnel. Behind the goal he kept for thirteen seasons, {legend.short} is in the front row with his hands in his pockets."
-    ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
-       {
-        "text": "He takes one hand out and lifts it. Just the once.",
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "legend",
-      "pick": "legend"
-     }
-    ]
-   }
   }
  ]
 }
