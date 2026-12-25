@@ -1,8 +1,8 @@
 {
  "id": "arc-the-own-goal",
- "title": "Own goal",
+ "title": "First pick",
  "owner": "kidfan",
- "summary": "You score an own goal in the last minute. In the front row a girl in your shirt is crying, and it's on the big screen. A season on, she's back, and you're at the same end.",
+ "summary": "You've come out for milk. There's a game on in the cage and they're one short. The girl with first pick knows who she wants, and it isn't the lad in the wellies. It's next goal wins. She's in goal.",
  "size": "small",
  "about": {
   "who": [
@@ -20,7 +20,7 @@
   "stage": "any"
  },
  "shape": {
-  "kind": "after-match"
+  "kind": "walk-up"
  },
  "cast": [
   {
@@ -30,34 +30,34 @@
  ],
  "vars": {
   "path": "none",
-  "deep": "none"
+  "deep": "none",
+  "post": 0
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-letter",
-   "title": "The letter",
-   "text": "You scored an own goal and a girl in your shirt cried on the big screen. You wrote to her. She has the letter in her schoolbag."
+   "title": "Up front",
+   "text": "You get a game now when you're out for something. You're up front, and there's a cone. If you come back past the cone she stops it and shouts."
   },
   {
    "id": "the-end",
-   "title": "That end",
-   "text": "You scored an own goal in the last minute. You never went back to that end of the ground without thinking about it."
+   "title": "The other post",
+   "text": "She's never picked you since. {if arc.post==1}They do let you be a post.{/if}{if !arc.post==1}The dog's had four games.{/if}"
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "own-1-og",
-   "title": "Last minute",
-   "stage": "screen",
-   "gameScreen": "match",
+   "title": "Next goal wins",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-own-1-og",
-    "title": "Last minute",
+    "title": "Next goal wins",
     "category": "fans",
-    "place": "training:corridor",
+    "place": "town:cage-pitch",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -65,14 +65,13 @@
     "speaker": "kidfan",
     "trigger": {
      "when": [
-      "after-match"
-     ],
-     "requires": [
-      "lastLost"
+      "home:evening"
      ]
     },
     "setup": [
-     "Ninety-fourth minute. A cross, a deflection, your knee, your own net. In the front row a girl in your shirt bursts into tears, and the camera finds her, and it goes on the big screen."
+     "You've come out for milk. There's a game on in the cage and they're one short. {kidfan.short}'s got first pick, and she's picked you. The milk's one of the posts.",
+     "{if mem(kidfan,'gave-her-the-birthday-shirt')}She's got your shirt on, over her coat.{/if}",
+     "It's next goal wins. It comes across, and it goes in off your knee. It's the wrong end."
     ],
     "talk": {
      "start": "k1",
@@ -80,26 +79,78 @@
       "k1": {
        "who": "kidfan",
        "say": [
-        "At the final whistle you can see her, still in the front row. Her dad has an arm round her. She's holding her scarf over her face."
+        "{kidfan.short}'s in goal. She goes and gets it off the fence. \"That's ours,\" she says."
        ],
        "replies": [
         {
          "id": "go",
-         "label": "Walk over to her before you go in.",
-         "tone": "kind",
-         "end": "went"
+         "label": "\"It took a bobble.\"",
+         "tone": "lie",
+         "goto": "k2"
         },
         {
          "id": "write",
-         "label": "Get her name from the club and write to her.",
-         "tone": "kind",
-         "end": "letter"
+         "label": "\"Who was marking him?\"",
+         "tone": "fiery",
+         "goto": "k3"
         },
         {
          "id": "in",
-         "label": "Go straight in.",
+         "label": "\"I've got to get this milk back.\"",
          "tone": "calm",
          "end": "in"
+        }
+       ]
+      },
+      "k2": {
+       "who": "kidfan",
+       "say": [
+        "\"Nah, it didn't,\" she says. She waits for a bit. \"I had first pick. I could've had Stanley.\" Stanley's the one in the wellies."
+       ],
+       "replies": [
+        {
+         "id": "best",
+         "label": "\"Best of three?\"",
+         "tone": "confident",
+         "end": "went"
+        },
+        {
+         "id": "what",
+         "label": "\"What should I have done?\"",
+         "tone": "humble",
+         "end": "letter"
+        },
+        {
+         "id": "fun",
+         "label": "\"It's only a bit of fun.\"",
+         "tone": "calm",
+         "end": "fun"
+        }
+       ]
+      },
+      "k3": {
+       "who": "kidfan",
+       "say": [
+        "\"You were,\" she says. He's about seven. \"I had first pick,\" she says. \"I could've had Stanley.\" Stanley's the one in the wellies."
+       ],
+       "replies": [
+        {
+         "id": "best",
+         "label": "\"Best of three?\"",
+         "tone": "confident",
+         "end": "went"
+        },
+        {
+         "id": "what",
+         "label": "\"What should I have done?\"",
+         "tone": "humble",
+         "end": "letter"
+        },
+        {
+         "id": "fun",
+         "label": "\"It's only a bit of fun.\"",
+         "tone": "calm",
+         "end": "fun"
         }
        ]
       }
@@ -107,22 +158,21 @@
      "ends": {
       "went": [
        {
-        "text": "You give her your shirt over the barrier and say sorry. She stops crying to tell you it was a deflection. It was. She's right.",
+        "text": "You lose the next two as well. It's that dark that somebody's mum has come out with a torch. The milk's gone over, and there's a cat at it.",
         "effects": {
-         "fans": 3
+         "energy": -6
         },
         "npc": [
          {
           "slot": "kidfan",
-          "bond": 8,
-          "respect": 2
+          "bond": 7
          }
         ],
         "remember": [
          {
           "slot": "kidfan",
-          "tag": "said-sorry-for-the-own-goal",
-          "strength": 3
+          "tag": "played-in-the-cage",
+          "strength": 2
          }
         ],
         "arc": {
@@ -134,18 +184,19 @@
       ],
       "letter": [
        {
-        "text": "\"Sorry for making you cry. It was my knee's fault. Next time I'll score at the right end.\" Her dad writes back to say she sleeps with it under her pillow.",
+        "text": "\"Right, look,\" she says. She uses Stanley, two coats and the milk. You're the milk.",
         "npc": [
          {
           "slot": "kidfan",
-          "bond": 6
+          "bond": 6,
+          "respect": 2
          }
         ],
         "remember": [
          {
           "slot": "kidfan",
-          "tag": "said-sorry-for-the-own-goal",
-          "strength": 3
+          "tag": "played-in-the-cage",
+          "strength": 2
          }
         ],
         "arc": {
@@ -157,7 +208,29 @@
       ],
       "in": [
        {
-        "text": "You go in. The clip of her crying is on every highlights show. You watch it once and turn it off.",
+        "text": "\"Oi, that's the post,\" she says. You take it anyway. They've only got the one post now, and they all stand and look at it.",
+        "arc": {
+         "set": {
+          "path": "in"
+         }
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -3
+         }
+        ]
+       }
+      ],
+      "fun": [
+       {
+        "text": "\"What? Who told you that?\" she says.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -2
+         }
+        ],
         "arc": {
          "set": {
           "path": "in"
@@ -176,22 +249,22 @@
      }
     ]
    },
-   "hint": "The last minute goes wrong"
+   "hint": "There's a game on in the cage"
   },
   {
    "id": "own-1d-deep",
-   "title": "The mum's message",
+   "title": "Dave's Drains",
    "stage": "phone",
    "after": {
     "beat": "own-1-og",
     "weeks": [
      2,
-     6
+     5
     ]
    },
    "event": {
     "id": "arc-own-1d-deep",
-    "title": "The mum's message",
+    "title": "Dave's Drains",
     "category": "fans",
     "place": "home",
     "size": "small",
@@ -205,7 +278,7 @@
      ]
     },
     "setup": [
-     "A message from the crying girl's mum. She's started sleeping in the shirt. She says the own goal was the worst and best thing: worst for the goal, best because you came over."
+     "There's a message on your phone from somebody called Dave's Drains."
     ],
     "talk": {
      "start": "a",
@@ -213,18 +286,21 @@
       "a": {
        "who": "kidfan",
        "say": [
-        "\"Could you sign it? She won't take it off for long enough to post it.\""
+        "\"its {kidfan.short}\"",
+        "\"this is my dads he does drains\"",
+        "\"i have drawn it for you\"",
+        "It's a felt-tip drawing. There's a goal, and another goal, and a man running at the wrong one. He's got your number on."
        ],
        "replies": [
         {
          "id": "visit",
-         "label": "Drop a signed ball round on your way home.",
-         "tone": "kind",
+         "label": "Practise it in the garden.",
+         "tone": "humble",
          "end": "visit"
         },
         {
          "id": "post",
-         "label": "Post a signed photo.",
+         "label": "\"Which one's me?\"",
          "tone": "calm",
          "end": "post"
         },
@@ -240,7 +316,7 @@
      "ends": {
       "visit": [
        {
-        "text": "The girl opens the door in the shirt and shuts it again in shock. Her mum opens it again.",
+        "text": "You use two flowerpots and the bin. It takes you an hour. You send her a picture of the bin. \"thats not where the bin goes\" she puts.",
         "npc": [
          {
           "slot": "kidfan",
@@ -250,21 +326,23 @@
         "remember": [
          {
           "slot": "kidfan",
-          "tag": "brought-me-a-ball",
+          "tag": "did-the-drawing",
           "strength": 2
          }
         ],
         "arc": {
          "set": {
-          "deep": "visit"
+          "deep": "did"
          }
         },
-        "cutscene": "cs-handshake"
+        "effects": {
+         "energy": -6
+        }
        }
       ],
       "post": [
        {
-        "text": "It goes up on her bedroom wall next to the shirt.",
+        "text": "\"the one going the wrong way\" she puts.",
         "npc": [
          {
           "slot": "kidfan",
@@ -275,20 +353,18 @@
          "set": {
           "deep": "post"
          }
-        },
-        "cutscene": "cs-kit-room"
+        }
        }
       ],
       "nope": [
        {
-        "text": "You let it go, and get on with your day.",
+        "text": "An hour later there's another one. It's the same drawing with more arrows on.",
         "arc": {
          "set": {
           "deep": "nope"
          }
         },
-        "snub": "kidfan",
-        "cutscene": "cs-drive-past"
+        "snub": "kidfan"
        }
       ]
      }
@@ -302,25 +378,25 @@
      }
     ]
    },
-   "hint": "The crying girl's mum has messaged"
+   "hint": "There's a message from a plumber"
   },
   {
    "id": "own-2-again",
-   "title": "That end",
+   "title": "They're picking teams",
    "stage": "3d",
    "after": {
-    "beat": "own-1-og",
-    "seasons": [
-     1,
-     1
+    "beat": "own-1d-deep",
+    "weeks": [
+     4,
+     12
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-own-2-again",
-    "title": "That end",
+    "title": "They're picking teams",
     "category": "fans",
-    "place": "training:corridor",
+    "place": "town:cage-pitch",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -328,43 +404,50 @@
     "speaker": "kidfan",
     "trigger": {
      "when": [
-      "after-match",
-      "walkout"
+      "home:evening"
      ]
     },
     "setup": [
-     "A season on, you're attacking that end again. Same front row. {kidfan.short} is there with a sign: \"RIGHT END THIS TIME.\"",
-     "{if arc.deep=='visit'}She still has the ball you dropped round.{/if}"
+     "You've come out for bread this time. They're picking teams in the cage, and {kidfan.short}'s got first pick. \"Stanley,\" she says. He's still got his wellies on.",
+     "{if arc.deep=='did'}She's looking at your feet.{/if}{if !arc.deep=='did'}Next she picks the man with the dog.{/if}"
     ],
     "choices": [
      {
       "id": "point",
-      "label": "Point at the sign.",
-      "tone": "kind",
+      "label": "\"I've been practising.\"",
+      "tone": "confident",
       "outcomes": [
        {
-        "if": "arc.path=='kind'",
-        "text": "She points back. You don't score, but at the end she shouts \"BETTER\" and that'll do.",
+        "if": "arc.deep=='did'",
+        "text": "\"Yeah, I know. I saw the bin,\" she says. You're second pick. \"You're going up front,\" she says. \"And you're stopping there.\"",
         "effects": {
+         "energy": -4,
          "fans": 2
         },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 7,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "picked-him-second",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "the-letter"
         }
        },
        {
-        "text": "She looks surprised you've seen it. You feel worse than you expected.",
+        "text": "\"Nah, you haven't,\" she says. She picks the dog.",
         "npc": [
          {
           "slot": "kidfan",
-          "bond": -1
-         }
-        ],
-        "remember": [
-         {
-          "slot": "you",
-          "tag": "the-own-goal",
-          "strength": 2
+          "bond": -2
          }
         ],
         "arc": {
@@ -375,26 +458,28 @@
      },
      {
       "id": "head",
-      "label": "Keep your head down.",
-      "tone": "calm",
+      "label": "Stand there and wait.",
+      "tone": "humble",
       "outcomes": [
        {
-        "if": "arc.path=='kind'",
-        "text": "She holds the sign up the whole game. When you go off she's waving your old shirt.",
+        "if": "arc.deep=='did' || arc.path=='kind'",
+        "text": "\"You,\" she says, when there's a few gone. \"Up front. And you're stopping there.\" Somebody's put a cone down for you to stop at.",
         "effects": {
+         "energy": -4,
          "fans": 2
         },
         "npc": [
          {
           "slot": "kidfan",
-          "bond": 6
+          "bond": 5,
+          "respect": 1
          }
         ],
         "remember": [
          {
           "slot": "kidfan",
-          "tag": "wrote-me-a-letter",
-          "strength": 3
+          "tag": "picked-him-second",
+          "strength": 2
          }
         ],
         "arc": {
@@ -402,18 +487,11 @@
         }
        },
        {
-        "text": "You don't look at that front row. You can't, still.",
+        "text": "She has a good look at who's left. There's you and the dog. She has the dog.",
         "npc": [
          {
           "slot": "kidfan",
-          "bond": -2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "you",
-          "tag": "the-own-goal",
-          "strength": 2
+          "bond": -1
          }
         ],
         "arc": {
@@ -421,6 +499,38 @@
         }
        }
       ]
+     },
+     {
+      "id": "bread",
+      "label": "\"D'you want this bread for a post?\"",
+      "outcomes": [
+       {
+        "text": "\"We need two,\" she says. So they've got the bread, and they've got you. You're the other post.",
+        "effects": {
+         "energy": -3
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "was-the-other-post",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "post": 1
+         },
+         "end": "the-end"
+        }
+       }
+      ],
+      "tone": "kind"
      }
     ],
     "callbacks": [],
@@ -431,7 +541,7 @@
      }
     ]
    },
-   "hint": "A season on, the same end"
+   "hint": "There's a game on in the cage again"
   }
  ]
 }

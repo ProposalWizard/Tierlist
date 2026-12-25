@@ -1,8 +1,8 @@
 {
  "id": "arc-the-lost-medal",
- "title": "The medal",
+ "title": "Is it this?",
  "owner": "groundsman",
- "summary": "You lose your first medal somewhere at the training ground and you can't tell anyone, because it's daft. The groundsman notices you looking. A season on, something turns up in the mower.",
+ "summary": "You've dropped something on pitch two, and you're going up and down after it, trying to look like a man having a walk. The groundsman's turned his mower off to watch. He finds all sorts on that grass. He's got a jar.",
  "size": "small",
  "about": {
   "who": [
@@ -34,33 +34,39 @@
  ],
  "vars": {
   "path": "none",
-  "deep": "none"
+  "deep": "none",
+  "said": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "in-the-mower",
-   "title": "In the mower",
-   "text": "You lost your first medal and the groundsman found it in the mower bag a season later. He'd polished it."
+   "title": "Runners",
+   "text": "You've got half your medal back. It says RUNNERS. He's still out on pitch two after the UP, and nobody can get him in."
   },
   {
    "id": "still-out-there",
-   "title": "Still out there",
-   "text": "Your first medal is somewhere at the training ground. You still look down sometimes, walking across pitch two."
+   "title": "In the jar",
+   "text": "{if arc.path=='told'}Half your medal's in a jar in the groundsman's shed, next to the gaffer's tooth. He's still out there after the other half.{/if}{if !arc.path=='told'}Your medal's in a jar in the groundsman's shed, next to the gaffer's tooth. He gives it a rattle when you go past.{/if}"
+  },
+  {
+   "id": "it-was-this",
+   "title": "It was that",
+   "text": "It's back in your sock. {if arc.said=='keys'}{groundsman.short} still asks after your car keys.{/if}{if !arc.said=='keys'}{groundsman.short} still asks if you're having a nice walk.{/if}"
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "mdl-1-lost",
-   "title": "Gone",
+   "title": "On his grass",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-mdl-1-lost",
-    "title": "Gone",
+    "title": "On his grass",
     "category": "club",
-    "place": "training:corridor",
+    "place": "club:pitch-two",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -72,7 +78,7 @@
      ]
     },
     "setup": [
-     "Your first medal. You had it in your tracksuit pocket to show your mum, and now it's gone. Somewhere between the car park and pitch two. {groundsman.name} sees you walking very slowly, looking at the grass."
+     "You've lost your lucky medal. It's plastic, it says RUNNERS-UP, and it's been in your sock for every game since you were eight. You're going up and down pitch two, trying to look like you're not."
     ],
     "talk": {
      "start": "g1",
@@ -80,26 +86,92 @@
       "g1": {
        "who": "groundsman",
        "say": [
-        "\"Lost a contact lens, have you? You don't wear contact lenses.\""
+        "The mower stops. \"Oi. You're on my grass,\" says {groundsman.short}. \"What've you lost?\""
        ],
        "replies": [
         {
          "id": "truth",
-         "label": "\"My medal. My first one.\"",
+         "label": "\"My medal. It's only plastic.\"",
          "tone": "honest",
-         "end": "truth"
+         "goto": "g2"
         },
         {
          "id": "lie",
-         "label": "\"Car keys.\"",
+         "label": "\"My car keys.\"",
          "tone": "lie",
          "end": "lie"
+        },
+        {
+         "id": "walk",
+         "label": "\"Nothing. I'm having a walk.\"",
+         "tone": "calm",
+         "end": "walk"
         },
         {
          "id": "quiet",
          "label": "Say nothing.",
          "silent": true,
-         "end": "lie"
+         "end": "walk"
+        }
+       ]
+      },
+      "g2": {
+       "who": "groundsman",
+       "say": [
+        "He goes in his shed, and he comes out with a big jar. \"Right. Is it this?\" he says. It's a button. \"Is it this?\" It's half a whistle. \"Is it this?\" It's a tooth."
+       ],
+       "replies": [
+        {
+         "id": "whose",
+         "label": "\"Whose tooth's that?\"",
+         "tone": "calm",
+         "goto": "g3"
+        },
+        {
+         "id": "no",
+         "label": "\"No. It says runners-up on it.\"",
+         "tone": "honest",
+         "goto": "g4"
+        }
+       ]
+      },
+      "g3": {
+       "who": "groundsman",
+       "say": [
+        "\"That's the gaffer's,\" he says. He puts it back in, and he does the lid up. \"What's it say on it, then, this medal?\""
+       ],
+       "replies": [
+        {
+         "id": "up",
+         "label": "\"Runners-up.\"",
+         "tone": "honest",
+         "goto": "g4"
+        },
+        {
+         "id": "win",
+         "label": "\"Winners.\"",
+         "tone": "lie",
+         "end": "winners"
+        }
+       ]
+      },
+      "g4": {
+       "who": "groundsman",
+       "say": [
+        "\"Runners-up,\" he says. He has a think. \"How many teams was it?\""
+       ],
+       "replies": [
+        {
+         "id": "two",
+         "label": "\"Two.\"",
+         "tone": "honest",
+         "end": "truth"
+        },
+        {
+         "id": "loads",
+         "label": "\"Loads.\"",
+         "tone": "lie",
+         "end": "loads"
         }
        ]
       }
@@ -107,7 +179,7 @@
      "ends": {
       "truth": [
        {
-        "text": "He doesn't laugh, which you'd expected. He walks the whole of pitch two with you in a line, like the police on the telly.",
+        "text": "\"So you came last,\" he says. He ropes the whole of pitch two off, and the pair of you go up and down it on your knees till you can't see it. \"Drainage,\" he tells the gaffer.",
         "npc": [
          {
           "slot": "groundsman",
@@ -124,23 +196,100 @@
         ],
         "arc": {
          "set": {
-          "path": "told"
+          "path": "told",
+          "said": "two"
          }
+        },
+        "effects": {
+         "energy": -8
         }
        }
       ],
       "lie": [
        {
-        "text": "\"Car keys.\" He watches you walk past your car, which you've just unlocked.",
+        "text": "\"They're in your hand,\" he says. They are. He starts the mower up.",
         "npc": [
          {
           "slot": "groundsman",
-          "bond": 2
+          "bond": -1
          }
         ],
         "arc": {
          "set": {
-          "path": "lied"
+          "path": "lied",
+          "said": "keys"
+         }
+        }
+       }
+      ],
+      "loads": [
+       {
+        "text": "\"Must have been a long day,\" he says. He ropes the whole of pitch two off, and the pair of you go up and down it on your knees till you can't see it. \"Drainage,\" he tells the gaffer.",
+        "effects": {
+         "energy": -8
+        },
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "looked-for-my-medal",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "told"
+         }
+        }
+       }
+      ],
+      "winners": [
+       {
+        "text": "\"Oh, well, then,\" he says. He ropes the whole of pitch two off, and the pair of you go up and down it on your knees till you can't see it. \"Drainage,\" he tells the gaffer.",
+        "effects": {
+         "energy": -8
+        },
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 6,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "looked-for-my-medal",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "told",
+          "said": "winners"
+         }
+        }
+       }
+      ],
+      "walk": [
+       {
+        "text": "\"You've been up and down it six times,\" he says. He starts the mower up.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": -1
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "lied",
+          "said": "walk"
          }
         }
        }
@@ -156,11 +305,11 @@
      }
     ]
    },
-   "hint": "You've lost something"
+   "hint": "You've dropped something at the training ground"
   },
   {
    "id": "mdl-1d-deep",
-   "title": "The mower bag",
+   "title": "Pitch two",
    "stage": "3d",
    "after": {
     "beat": "mdl-1-lost",
@@ -171,7 +320,7 @@
    },
    "event": {
     "id": "arc-mdl-1d-deep",
-    "title": "The mower bag",
+    "title": "Pitch two",
     "category": "club",
     "place": "club:pitch-two",
     "size": "small",
@@ -185,95 +334,177 @@
      ]
     },
     "setup": [
-     "{groundsman.short} has done the length of pitch two on his knees with a torch. He tells you this while looking at something else."
+     "{if arc.path=='told'}Pitch two's still roped off. {groundsman.short}'s in the middle of it on a cushion, with a sieve. His nephew's asleep in the wheelbarrow.{/if}",
+     "{if !arc.path=='told'}{groundsman.short}'s sat outside his shed with a big jar on his knee.{/if}"
     ],
     "talk": {
-     "start": "a",
+     "start": {
+      "if": "arc.path=='told'",
+      "then": "a",
+      "else": "k"
+     },
      "nodes": {
       "a": {
        "who": "groundsman",
        "say": [
-        "\"Not found it. Yet. What was it, gold?\""
+        "{if !arc.said=='winners'}\"Who'd you lose to?\" he says.{/if}{if arc.said=='winners'}\"Who'd you beat?\" he says.{/if} He keeps on sieving."
        ],
        "replies": [
         {
-         "id": "thank",
-         "label": "\"Silver. Thank you for looking.\"",
+         "id": "goal",
+         "label": "\"I was in goal.\"",
+         "tone": "honest",
+         "end": "goal"
+        },
+        {
+         "id": "sieve",
+         "label": "\"Have you got another sieve?\"",
          "tone": "kind",
-         "end": "thank"
+         "end": "sieve"
         },
         {
-         "id": "joke",
-         "label": "\"Chocolate. I ate it.\"",
-         "tone": "confident",
-         "end": "joke"
+         "id": "leave",
+         "label": "\"Leave it now. Honestly.\"",
+         "tone": "calm",
+         "end": "leave"
+        }
+       ]
+      },
+      "k": {
+       "who": "groundsman",
+       "say": [
+        "{if arc.said=='keys'}\"Find your keys?\" he says.{/if}{if !arc.said=='keys'}\"Nice walk, was it?\" he says.{/if} He gives the jar a shake. There's a button in it, and half a whistle, and a tooth."
+       ],
+       "replies": [
+        {
+         "id": "own",
+         "label": "\"It was a medal I'd lost.\"",
+         "tone": "honest",
+         "end": "own"
         },
         {
-         "id": "stop",
-         "label": "\"Don't bother. It's gone.\"",
-         "tone": "cold",
-         "end": "stop"
+         "id": "yes",
+         "label": "\"Yeah, ta.\"",
+         "tone": "lie",
+         "end": "yes"
+        },
+        {
+         "id": "tooth",
+         "label": "\"Whose tooth's that?\"",
+         "tone": "calm",
+         "end": "tooth"
         }
        ]
       }
      },
      "ends": {
-      "thank": [
+      "goal": [
        {
-        "text": "He nods. He goes back out with the torch that night, you see it from the car park.",
+        "text": "He stops sieving. \"How many?\" he says. You tell him. He starts sieving again.",
         "npc": [
          {
           "slot": "groundsman",
           "bond": 6
          }
         ],
+        "arc": {
+         "set": {
+          "deep": "goal"
+         }
+        }
+       }
+      ],
+      "sieve": [
+       {
+        "text": "He gives you the colander out of his shed. \"I want that back,\" he says. \"That's for my dinner.\" You do the whole of the far corner.",
+        "effects": {
+         "energy": -6
+        },
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 8,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "sieve"
+         }
+        }
+       }
+      ],
+      "leave": [
+       {
+        "text": "\"I've done that half,\" he says. He points at it with the sieve. His nephew's woken up. He has a look round, and he goes back to sleep.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "leave"
+         }
+        }
+       }
+      ],
+      "own": [
+       {
+        "text": "\"Is it this?\" he says. It is. \"It was under the roller,\" he says. \"I've had it since the same day.\"",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
         "remember": [
          {
           "slot": "groundsman",
-          "tag": "looked-for-my-medal",
+          "tag": "owned-up-about-the-medal",
           "strength": 2
          }
         ],
         "arc": {
          "set": {
-          "deep": "thank"
-         }
-        },
-        "cutscene": "cs-handshake"
+          "deep": "own"
+         },
+         "end": "it-was-this"
+        }
        }
       ],
-      "joke": [
+      "yes": [
        {
-        "text": "He laughs. He goes out with the torch anyway.",
+        "text": "\"Good,\" he says. He rattles it all the way back to his shed.",
         "npc": [
          {
           "slot": "groundsman",
-          "bond": 3
+          "bond": -2
          }
         ],
         "arc": {
          "set": {
-          "deep": "joke"
+          "deep": "yes"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ],
-      "stop": [
+      "tooth": [
        {
-        "text": "\"Your call,\" he says.",
+        "text": "\"The gaffer's,\" he says. \"He's never asked for it, either.\"",
         "npc": [
          {
           "slot": "groundsman",
-          "grudge": 2
+          "bond": 2
          }
         ],
         "arc": {
          "set": {
-          "deep": "stop"
+          "deep": "tooth"
          }
-        },
-        "cutscene": "cs-park-walk"
+        }
        }
       ]
      }
@@ -287,29 +518,29 @@
      }
     ]
    },
-   "hint": "The groundsman has been looking"
+   "hint": "The groundsman's outside"
   },
   {
    "id": "mdl-2-mower",
-   "title": "The mower bag",
+   "title": "His hand's shut",
    "stage": "3d",
    "after": {
-    "beat": "mdl-1-lost",
-    "seasons": [
-     1,
-     1
+    "beat": "mdl-1d-deep",
+    "weeks": [
+     4,
+     12
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-mdl-2-mower",
-    "title": "The mower bag",
+    "title": "His hand's shut",
     "category": "club",
-    "place": "training:corridor",
+    "place": "compound:car-park",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "groundsman",
     "trigger": {
      "when": [
@@ -317,133 +548,251 @@
      ]
     },
     "setup": [
-     "A season on. {groundsman.short} is waiting by your car with his hand closed. \"Emptying the old mower bag. Thought I'd have a look first. Thought I might.\"",
-     "{if arc.deep=='thank'}He hasn't stopped looking for your medal. You can tell.{/if}"
+     "{if arc.path=='told'}{groundsman.short}'s by your car with his hand shut.{/if}",
+     "{if !arc.path=='told'}{groundsman.short}'s having his dinner on the wall by the car park. He's brought his jar out with him.{/if}"
     ],
-    "choices": [
-     {
-      "id": "hand",
-      "label": "Hold your hand out.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='told'",
-        "text": "Your first medal, ribbon gone, polished till it shines. \"Took me an evening,\" he says. \"Don't lose it again.\"",
-        "npc": [
-         {
-          "slot": "groundsman",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "in-the-mower"
-        },
-        "book": {
-         "tag": "first-medal-polished",
-         "strength": 2
-        }
-       },
-       {
-        "chance": 0.5,
-        "text": "Your medal. \"Car keys, was it?\" he says. He's polished it anyway.",
-        "npc": [
-         {
-          "slot": "groundsman",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "groundsman",
-          "tag": "found-my-medal-in-the-mower",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "in-the-mower"
-        },
-        "book": {
-         "tag": "first-medal-polished",
-         "strength": 2
-        }
-       },
-       {
-        "text": "It's a ring pull and a two pence piece. \"Worth a look,\" he says.",
-        "npc": [
-         {
-          "slot": "groundsman",
-          "bond": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "groundsman",
-          "tag": "looked-for-my-medal",
-          "strength": 1
-         }
-        ],
-        "arc": {
-         "end": "still-out-there"
-        }
-       }
-      ]
-     },
-     {
-      "id": "joke",
-      "label": "\"Is it my car keys?\"",
-      "tone": "reckless",
-      "outcomes": [
-       {
-        "if": "arc.path=='told'",
-        "text": "\"Very funny.\" He drops the medal in your hand, polished, and walks off.",
-        "npc": [
-         {
-          "slot": "groundsman",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "groundsman",
-          "tag": "found-my-medal-in-the-mower",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "in-the-mower"
-        },
-        "book": {
-         "tag": "first-medal-polished",
-         "strength": 2
-        }
-       },
-       {
-        "text": "\"Might be.\" He puts his hand back in his pocket and goes. You never find out what it was.",
-        "npc": [
-         {
-          "slot": "groundsman",
-          "bond": 1
-         }
-        ],
-        "arc": {
-         "end": "still-out-there"
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "groundsman",
       "pick": "groundsman"
      }
-    ]
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='told'",
+      "then": "t",
+      "else": "l"
+     },
+     "nodes": {
+      "t": {
+       "who": "groundsman",
+       "say": [
+        "\"Look, it's been through the mower,\" he says. \"I've given it a polish.\" He opens his hand. It's half of it. {if !arc.said=='winners'}It says RUNNERS.{/if}{if arc.said=='winners'}It says RUNNERS. \"You said winners,\" he says.{/if}"
+       ],
+       "replies": [
+        {
+         "id": "do",
+         "label": "\"That'll do me.\"",
+         "tone": "kind",
+         "end": "do"
+        },
+        {
+         "id": "lucky",
+         "label": "\"Which half's the lucky half?\"",
+         "tone": "calm",
+         "end": "lucky"
+        },
+        {
+         "id": "jar",
+         "label": "\"Put it in the jar. With the tooth.\"",
+         "tone": "confident",
+         "end": "jar"
+        }
+       ]
+      },
+      "l": {
+       "who": "groundsman",
+       "say": [
+        "\"All right?\" he says. There's a bit of plastic in the jar, with a ribbon on."
+       ],
+       "replies": [
+        {
+         "id": "mine",
+         "label": "\"That's my medal, that.\"",
+         "tone": "honest",
+         "end": "mine"
+        },
+        {
+         "id": "nice",
+         "label": "\"That's a nice medal.\"",
+         "tone": "lie",
+         "end": "nice"
+        },
+        {
+         "id": "right",
+         "label": "\"All right.\"",
+         "tone": "calm",
+         "end": "right"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "do": [
+       {
+        "text": "\"Nah, it won't,\" he says. \"The UP's still out there.\" He's got his cushion with him.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "found-my-medal-in-the-mower",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "in-the-mower"
+        },
+        "book": {
+         "tag": "first-medal-polished",
+         "strength": 2
+        }
+       }
+      ],
+      "lucky": [
+       {
+        "if": "arc.said=='two'",
+        "text": "He turns it over in his hand. \"You came last,\" he says.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 5,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "found-my-medal-in-the-mower",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "in-the-mower"
+        },
+        "book": {
+         "tag": "first-medal-polished",
+         "strength": 2
+        }
+       },
+       {
+        "if": "!arc.said=='winners'",
+        "text": "He turns it over in his hand. \"Well, you lost,\" he says.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 5,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "found-my-medal-in-the-mower",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "in-the-mower"
+        },
+        "book": {
+         "tag": "first-medal-polished",
+         "strength": 2
+        }
+       },
+       {
+        "text": "\"You tell me,\" he says. \"I thought you'd won it.\"",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "found-my-medal-in-the-mower",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "in-the-mower"
+        },
+        "book": {
+         "tag": "first-medal-polished",
+         "strength": 2
+        }
+       }
+      ],
+      "jar": [
+       {
+        "text": "He holds the jar up to watch it go in. \"That's the only thing in there with writing on,\" he says.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 7
+         }
+        ],
+        "arc": {
+         "end": "still-out-there"
+        },
+        "book": {
+         "tag": "first-medal-polished",
+         "strength": 2
+        }
+       }
+      ],
+      "mine": [
+       {
+        "text": "\"Is it?\" he says. {if arc.said=='keys'}\"You said keys.\"{/if}{if !arc.said=='keys'}\"You said you were having a walk.\"{/if} He makes you say what's written on it. \"How many teams was it?\" he says.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "owned-up-about-the-medal",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "it-was-this"
+        }
+       }
+      ],
+      "nice": [
+       {
+        "text": "\"Isn't it?\" he says. \"Some lad'll be looking for that.\" He puts the lid on, and he has the other half of his sandwich.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "still-out-there"
+        }
+       }
+      ],
+      "right": [
+       {
+        "text": "He rattles it till you've got your car door shut.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "end": "still-out-there"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, the groundsman's found something"
+   "hint": "The groundsman's waiting for you"
   }
  ]
 }
