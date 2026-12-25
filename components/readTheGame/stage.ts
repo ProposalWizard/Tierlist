@@ -199,7 +199,7 @@ export class Stage {
   }
   get shape() { return this.w / this.h; }
   /** how much bigger than life the men are, so they read on a phone */
-  static grow(view: Window, wide: number) { return Math.min(2.15, Math.max(1.2, 29 / (1.4 * (Math.min(470, wide) / view.w)))); }
+  static grow(view: Window, wide: number) { return Math.min(2.4, Math.max(1.35, 38 / (1.4 * (Math.min(470, wide) / view.w)))); }
 
   private use(n: string, box: number[], v: number[]) { const gl = this.gl, p = this.progs[n]; gl.useProgram(p.p); gl.uniform4fv(p.u.box, box); gl.uniform4fv(p.u.view, v); return p.u; }
   private bind(slot: number, t: WebGLTexture, u: WebGLUniformLocation | null) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + slot); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u, slot); }
