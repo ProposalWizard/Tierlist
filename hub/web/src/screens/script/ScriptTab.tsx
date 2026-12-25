@@ -31,12 +31,12 @@ const JOBS = {
   picture: ["Write what goes on this picture, line by line. Look at the examples first and check every name and number, then save it as its script.", "Make the words on this picture better: fewer of them, and every name and number checked. Keep everything placed in the text. Save it as its script."],
 } as const;
 
-export default function ScriptTab({ data, go }: VideoPart) {
+export default function ScriptTab({ data, upload }: VideoPart) {
   const { video } = data, { may } = useSpace(), q = useQ("doc.get", { videoId: video.id });
   return (
     <div className={css.script}>
       <Answer of={q} wait={<Wait lines={8} />}>{(doc) => (may.edit
-        ? <Writer key={video.id} has={doc} of={{ videoId: video.id }} label={`Script of ${video.code}`} shape={video.kind === "static" ? PICTURE : SHAPE} onVideoFile={() => go("review")} side={(pen, status) => <Side pen={pen} doc={doc} data={data}>{status}</Side>} />
+        ? <Writer key={video.id} has={doc} of={{ videoId: video.id }} label={`Script of ${video.code}`} shape={video.kind === "static" ? PICTURE : SHAPE} onVideoFile={upload} side={(pen, status) => <Side pen={pen} doc={doc} data={data}>{status}</Side>} />
         : <Reading doc={doc} />)}</Answer>
       <div className={css.beside}><Examples data={data} /><Pages data={data} /></div>
     </div>
