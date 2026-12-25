@@ -194,14 +194,20 @@ export function buildTraining(S: Stage) {
   for (const x of [-74, -92]) for (let z = 36; z > -70; z -= 26) { const c = mixHex(pick("#6d6a69", "#8a6a5c", "#7d5548"), hz0, x < -80 ? 0.62 : 0.4), y = x < -80 ? 4 : 1; P.quad([x, y, z], [x, y, z - 23], [x, y + 5, z - 23], [x, y + 5, z], c); P.quad([x + 0.3, y + 5, z], [x + 0.3, y + 5, z - 23], [x - 4, y + 7.6, z - 23], [x - 4, y + 7.6, z], tone(c, -0.16)); for (let i = 0; i < 4; i++) P.box(1, 1.8, 0.8, x - 4, y + 8, z - 3 - i * 5.6, tone(c, -0.1)); }
 
   // ── who is training ──
-  const N = 6, squad = new Limbs(T, kit, footballer(T, { shorts: "#1d1f24", sock: "#1d1f24" }), N, [AMBER, AMBER, AMBER, AMBER, AMBER, "#4f8a5c"]), sh = shades(S, N + 1); S.add(squad.mesh); S.keep(squad);
+  const N = 6, squad = new Limbs(T, kit, footballer(T, { shorts: "#1d1f24", sock: "#1d1f24" }), N, [AMBER, AMBER, AMBER, AMBER, AMBER, "#4f8a5c"]), sh = shades(S, N + 1); S.add(squad.mesh); S.keep(squad); squad.mesh.name = "men";
   const lap = new Loop([[-8.6, -7.2], [-1, -7.8], [8.6, -8.6], [11, -13.6], [3, -18], [-7.6, -17.2], [-11.4, -12.4]]), ball = S.add(new T.Mesh(S.keep(new T.SphereGeometry(0.11, 12, 9)), S.keep(kit.mat("#f1efe6", { rough: 0.6 })))); ball.userData.cameraPass = true; S.switch("players", dull || day ? N : 0);
+  // (nobody runs near the lens: the two who pass are left out together, and so are the three who run)
+  const here = [true, true, true, true, true, true];
+  S.room((move) => {
+    const free = (l: [number, number][]) => !!move(l, [0, 0], true), two = free([[-7.5, -4.9], [0.8, -5.9]]), three = free(Array.from({ length: 48 }, (_, k): [number, number] => { const w = lap.at((k / 48) * lap.len); return [w.x, w.z]; }));
+    here[0] = here[1] = two; here[2] = here[3] = here[4] = three; here[5] = free([[gA.x + 0.55, gA.z - 1.5], [gA.x + 0.55, gA.z + 1.5]]);
+  });
   S.onTime((t) => {
-    const n = Math.round(S.value("players")), put2 = (i: number, x: number, z: number, yaw: number, gone: number, go: number) => { const on = i < n; squad.set(i, { x, z, yaw, gone, go, y: on ? 0 : -30 }, 1.6 + go); sh.set(i, x, z, 0.85, on); };
+    const n = Math.round(S.value("players")), put2 = (i: number, x: number, z: number, yaw: number, gone: number, go: number) => { const on = i < n && here[i]; squad.set(i, { x, z, yaw, gone, go, y: on ? 0 : -30 }, 1.6 + go); sh.set(i, x, z, 0.85, on); };
     // two of them give it to each other, three run round the far half, one is in goal
     const A: [number, number] = [-7.5, -4.9], B: [number, number] = [0.8, -5.9], b = 1.9, k = Math.floor(t / b), f = t / b - k, [p, q] = k % 2 ? [B, A] : [A, B], e = Math.min(1, 1 - Math.pow(1 - f / 0.8, 2) + (f > 0.8 ? 1 : 0)), at = f > 0.8 ? 1 : e, y0 = Math.atan2(B[0] - A[0], B[1] - A[1]), step = (o: number) => Math.sin(t * 2.3 + o) * 0.14;
     put2(0, A[0] + step(0), A[1] + step(2) * 0.5, y0, t * 0.9, 0.32); put2(1, B[0] + step(1), B[1] + step(3) * 0.5, y0 + Math.PI, t * 0.9 + 1, 0.32); for (let i = 0; i < 3; i++) { const g = t * 2.7 - i * 1.7 + 30, w = lap.at(g); put2(2 + i, w.x, w.z, w.yaw, g, 0.72); } put2(5, gA.x + 0.55, gA.z + Math.sin(t * 0.8) * 1.5, Math.PI / 2, t * 0.8, 0.3);
-    ball.visible = n > 1; ball.position.set(p[0] + (q[0] - p[0]) * at, 0.11 + Math.sin(Math.PI * at) * (k % 3 === 0 ? 1.1 : 0.12), p[1] + (q[1] - p[1]) * at + 0.25); sh.set(N, ball.position.x, ball.position.z, 0.34, n > 1);
+    ball.visible = n > 1 && here[0]; ball.position.set(p[0] + (q[0] - p[0]) * at, 0.11 + Math.sin(Math.PI * at) * (k % 3 === 0 ? 1.1 : 0.12), p[1] + (q[1] - p[1]) * at + 0.25); sh.set(N, ball.position.x, ball.position.z, 0.34, n > 1 && here[0]);
   });
   // a man with a line-marker who has been told not to be here, and somebody with a bag on the pavement
   passers(S, { hat: "#3c4a52" }, [{ from: [-24.4, -9.5], to: [-24.4, 0], v: 0.8, wait: 9, off: 4, coat: "#5a6470" }, { from: [-26, 10.4], to: [18, 10.4], v: 1.25, wait: 8, off: 30, coat: "#5d4a5a" }]);

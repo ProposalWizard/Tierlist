@@ -62,13 +62,13 @@ const screen = src.slice(src.indexOf("export function StoryScreen"));
 const cardPhone = screen.indexOf('v.k === "card" && !v.post');
 const cardFlat = screen.indexOf("<StoryCardScreen");
 if (cardPhone < 0 || cardFlat < 0 || cardPhone > cardFlat || !screen.slice(cardPhone, cardFlat).includes("phoneBeat(v.b)") || !screen.slice(cardPhone, cardFlat).includes("<StoryPhone")) fail("a phone card beat can reach the flat card before the story phone");
-const talkPhone = screen.indexOf("const ps = phoneBeat(v.b);", cardFlat);
-const talkFlat = screen.indexOf("<Telltale", talkPhone + 1);
+// (25 Dec 2026: talks and told moments share one branch; its plan carries the phone scene, `phone: ps`, from phoneBeat)
+const firstTalk = screen.indexOf("const strip = storyStrip(t.b);");
+const talkPhone = screen.indexOf("if (ps) {", firstTalk);
 const talkPhoneUse = screen.indexOf("<StoryPhone", talkPhone);
-const firstTalk = screen.indexOf("const strip = storyStrip(v.b);");
-if (talkPhone < 0 || talkPhone < firstTalk || talkPhoneUse < 0 || talkPhoneUse > screen.indexOf("const inPerson")) fail("a phone talk beat can reach a plain talk screen before the story phone");
-if (screen.slice(firstTalk, talkPhone).includes("return ")) fail("something returns a screen before the phone check in the talk branch");
-void talkFlat;
+const otherScreens = [screen.indexOf("if (screenWorld || live3d || video)", firstTalk), screen.indexOf("<TalkView", firstTalk)].filter((i) => i > 0);
+if (!/const phone = phoneBeat\(v\.b\);/.test(src) || firstTalk < 0 || talkPhone < 0 || talkPhoneUse < 0 || !otherScreens.length || otherScreens.some((i) => talkPhoneUse > i)) fail("a phone talk beat can reach a plain talk screen before the story phone");
+if (screen.slice(firstTalk, talkPhone).includes("return <")) fail("something returns a screen before the phone check in the talk branch");
 // the phone never waits on the page's switches: no `stages`/`world3d` test in front of it
 if (/if \(ps && (stages|world3d)/.test(screen)) fail("the story phone depends on the page's switches");
 

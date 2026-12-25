@@ -44,8 +44,8 @@ export const TALK_LIGHT = {
   lift: 0.12,
   /** Behind them: it starts this far past the one the shot is on (m), is full this much further, how dark, how soft
    *  (share of the picture's height): close shot, both of you. */
-  behind: { from: 0.6, over: 5, dim: [0.66, 0.8], soft: [0.0065, 0.0025] },
-  rim: { on: 0.8, color: "#e6eeff" },
+  behind: { from: 0.35, over: 1.5, dim: [0.6, 0.8], soft: [0.006, 0.0025] },
+  rim: { on: 0.6, color: "#e6eeff" },
   post: { edge: 0.5, edgeColor: "#120b07", outline: "#1d120c", posterMix: 0.08, bloom: 0.1, bloomThresh: 1.35, sat: 1.03, contrast: 0.95, lift: 0.022, vignette: 0.16, grain: 0.03, steps: 12 },
 };
 
@@ -103,6 +103,7 @@ export class TalkLight {
     lightSkin(this.T, persons, [0.4, 0.5, 0.8], 1);
   }
   private persons: any[] = [];
+  private side = { key: "", near: 1 };
   /** The place is built: these are the lights the meter reads. */
   bind(scene: any) {
     this.skies = []; this.hard = []; this.set.clear();
@@ -153,9 +154,11 @@ export class TalkLight {
     const how = me ? L.key : L.both;
     let from: number;
     if (me) {
-      // round his nose, away from the camera; the camera's side only where the window is plainly there
-      const near = Math.sign(Math.sin(toCam - me.yaw)) || 1, sun = sunSide(me.yaw);
-      from = me.yaw + (Math.sign(sun) === near && Math.abs(sun) > 0.6 && Math.abs(o.sunDir[1]) < 0.8 ? near : -near) * how.turn * RAD;
+      // round his nose, on the far side of it from the camera: the cheek we see most of is the dark one, and his face has
+      // a shape. Which side that is changes only when he has plainly turned (a light must not jump on a turn of the head).
+      const off = Math.sin(toCam - me.yaw), key = `${me.id}`;
+      if (this.side.key !== key || Math.abs(off) > 0.16) this.side = { key, near: Math.sign(off) || 1 };
+      from = me.yaw - this.side.near * how.turn * RAD;
     } else from = toCam + (Math.sign(sunSide(toCam)) || 1) * how.turn * RAD;
     const up = how.up * RAD;
     this.key.position.set(Math.sin(from) * Math.cos(up), Math.sin(up), Math.cos(from) * Math.cos(up));

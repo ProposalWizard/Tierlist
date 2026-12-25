@@ -25,7 +25,8 @@ import "@/components/star/ui/flat.css";
 import "@/components/star/ui/glassLook.css";
 import { StoryScreen, useStory } from "@/components/star/life/StoryPlayer";
 import { mulberry32 } from "@/lib/star/season";
-import { arcById, beatOf } from "@/lib/star/life/arcBook";
+import { arcById, ARCS, beatOf } from "@/lib/star/life/arcBook";
+import { setFor } from "@/lib/star/life/talk3d";
 import type { CareerState } from "@/lib/star/types";
 import type { FactOverride } from "@/lib/star/life/facts";
 import { sampleCareer } from "./sample";
@@ -82,7 +83,20 @@ export default function Talk3dDevPage() {
     const n = q.get("play"), arc = q.get("arc"), beat = q.get("beat");
     if (n !== null) setTimeout(() => play(Number(n), c), 0);
     else if (arc && beat) setTimeout(() => story.act.openAt(arc, beat, c), 0);
-    (window as unknown as { __talkTest?: unknown }).__talkTest = { open: (a: string, b: string) => openRef.current(a, b, c) };
+    (window as unknown as { __talkTest?: unknown }).__talkTest = {
+      open: (a: string, b: string) => openRef.current(a, b, c),
+      /** One face to face beat for every set the director has (the one with the longest words), for the checker. */
+      places: () => {
+        const best = new Map<string, { set: string; arc: string; beat: string; place: string; n: number }>();
+        for (const arc of ARCS) for (const b of arc.beats) {
+          const set = b.stage === "3d" ? setFor(b.event.place) : null;
+          if (!set) continue;
+          const n = JSON.stringify(b.event).length, had = best.get(set.location);
+          if (!had || n > had.n) best.set(set.location, { set: set.location, arc: arc.id, beat: b.id, place: b.event.place, n });
+        }
+        return Array.from(best.values());
+      },
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

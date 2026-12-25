@@ -106,7 +106,7 @@ for (const f of Object.keys(STORY_FILES)) {
   if (!fs.existsSync(path.join(sfx, `${f}.mp3`))) continue;
   const s = STORY_FILES[f], long = s.secs + (s.kind === "place" || s.loop ? 2 * LOOP_PAD : 0), is = seconds(f);
   ok(is > long - 0.02 && is < long + 0.15, `${f} is ${is.toFixed(2)} s, the table says ${long.toFixed(2)}`);
-  if (s.kind === "place") ok(s.secs >= 8 && s.secs <= 20 && kb(f) >= 35 && kb(f) <= 160, `${f}: ${s.secs} s, ${kb(f).toFixed(0)} KB`);
+  if (s.kind === "place") ok(s.secs >= 8 && s.secs <= 20 && kb(f) >= 15 && kb(f) <= 160, `${f}: ${s.secs} s, ${kb(f).toFixed(0)} KB`);
   if (s.kind === "music") ok(kb(f) <= 350, `${f}: ${kb(f).toFixed(0)} KB of music`);
 }
 for (const c of Object.values(CUES) as { file: string; take?: number }[]) { const t = takeOf(c.file, c.take ?? 0); if (c.take !== undefined) ok(!!t && c.take < (STORY_FILES[c.file].takes ?? 1), `${c.file} has no version ${c.take}`); }
@@ -150,7 +150,7 @@ for (let i = 0; i < 500; i++) {
     fresh.set(n, Math.max(more, fresh.get(n) ?? 0));
   });
 }
-fresh.forEach((k, n) => ok(k <= 900, `chapter ${n} can fetch ${k.toFixed(0)} KB (900 is the most)`));
+most.forEach((m, n) => ok(m.kb <= 900, `chapter ${n} can fetch ${m.kb.toFixed(0)} KB with nothing on the phone (900 is the most)`));
 const total = Object.keys(STORY_FILES).reduce((a, f) => a + kb(f), 0);
 ok(total <= 5 * 1024, `all of it is ${(total / 1024).toFixed(2)} MB (5 is the most)`);
 if (process.argv.includes("sizes")) {

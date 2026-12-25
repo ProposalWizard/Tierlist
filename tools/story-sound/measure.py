@@ -70,7 +70,7 @@ def seam(x, length):
         A = np.abs(np.fft.rfft(ring[at - n:at] * np.hanning(n))); B = np.abs(np.fft.rfft(ring[at:at + n] * np.hanning(n)))
         return np.sum(np.abs(A - B)) / (np.sum(A + B) + 1e-9)
     others = [flux(int(p)) for p in np.linspace(n * 2, L - n * 2, 60)]
-    return float(step), float(flux(L) / (np.median(others) + 1e-9)), len(y)
+    return float(step), float(flux(L) / max(np.median(others), .02)), len(y)      # (.02: silence there, as between two ticks)
 
 
 def phone(x):
@@ -82,3 +82,26 @@ def swing(x):
     """Loudest 400 ms over the middle one: how much a loop jumps out."""
     k = kit.n_of(0.4); v = np.array([20 * np.log10(kit.rms(x[i:i + k])) for i in range(0, len(x) - k, k // 2)])
     return float(v.max() - np.median(v))
+
+
+def files():
+    """soundFiles.ts: name, kind, seconds, goes round."""
+    import re
+    s = open(os.path.join(kit.ROOT, "lib", "star", "storyMode", "soundFiles.ts"), encoding="utf-8").read()
+    return [(n, k, float(t), k == "place" or rest.rstrip().endswith("true")) for n, k, t, rest in re.findall(r'^  "(story-[a-z-]+)": (place|thing|music)\(([\d.]+)(.*?)\),$', s, re.M)]
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]; where = None
+    if "--pictures" in a: i = a.index("--pictures"); where = a[i + 1]; del a[i:i + 2]
+    mono = lambda x: x.mean(1) if x.ndim > 1 else x
+    if a:
+        sheet([(os.path.basename(p), mono(kit.read(p))) for p in a], os.path.join(where or ".", "files.png")); sys.exit()
+    kept = {}
+    print(f"{'':24} {'secs':>5} {'KB':>5} {'LUFS':>6} {'phone':>6} {'peak':>6}   the join: step, colour (1 = like anywhere else)")
+    for name, kind, secs, loop in files():
+        p = os.path.join(kit.OUT, name + ".mp3"); x = mono(kit.read(p)); kept.setdefault(kind, []).append((name, x))
+        end = "" if not loop else "   {:.2f} {:.2f}".format(*seam(x, secs)[:2])
+        print(f"{name:24} {secs:5.1f} {os.path.getsize(p) / 1024:5.0f} {kit.loudness(x):6.1f} {phone(x):6.1f} {20 * np.log10(np.abs(x).max() + 1e-9):6.1f}{end}", flush=True)
+    if where:
+        for kind, items in kept.items(): sheet(items, os.path.join(where, kind + ".png"))

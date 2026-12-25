@@ -20,10 +20,11 @@ const KEYS = Object.keys(CALM) as (keyof FaceNumbers)[];
 
 /** The small ones are small; the big ones go twice as far as a real face (Harry's lead, 25 Dec 2026). */
 export const FACE_NUMBERS: Record<FaceName, FaceNumbers> = {
-  neutral: CALM,
+  // at rest, not sulking: the corners just up, the brows easy
+  neutral: { ...CALM, smile: 0.42, browUp: 0.2, wide: 0.16 },
   talking: { ...CALM, smile: 0.14, browUp: 0.25 },
   // glad: the mouth's corners up, the lower lids up with the cheeks
-  smile: { ...CALM, smile: 1.35, wide: 0.9, cheek: 1, browUp: 0.35, lid: 0.9, lidLow: 0.7 },
+  smile: { ...CALM, smile: 1.45, open: 0.16, teeth: 0.5, wide: 1, cheek: 1.1, browUp: 0.4, lid: 0.95, lidLow: 0.65 },
   grin: { ...CALM, smile: 1.6, open: 0.42, wide: 1, teeth: 0.6, cheek: 1.3, browUp: 0.6, lid: 0.9, lidLow: 0.85 },
   laughing: { ...CALM, smile: 1.6, open: 1, wide: 1, teeth: 0.4, cheek: 1.4, browUp: 1, lid: 0.3, lidLow: 1 },
   // good news: a laugh with the eyes and brows of a surprise
@@ -41,17 +42,17 @@ export const FACE_NUMBERS: Record<FaceName, FaceNumbers> = {
   disappointed: { ...CALM, smile: -1.2, press: 0.6, browSad: 1.1, browUp: 0.1, lid: 0.62, lidLow: 0.2 },
   // it has gone in: the brows up in the middle, the mouth come open and turned down, his eyes still on you
   hurt: { ...CALM, smile: -1.35, open: 0.24, wide: -0.35, browSad: 2.2, browUp: 0.35, lid: 0.98, lidLow: 0.4, wet: 1 },
-  angry: { ...CALM, smile: -0.9, open: 0.26, wide: 0.9, teeth: 1, browAngry: 2, lid: 0.86, lidLow: 0.65, blush: 0.25 },
+  angry: { ...CALM, smile: -0.9, open: 0.26, wide: 0.9, teeth: 1, browAngry: 2, lid: 0.98, lidLow: 0.5, blush: 0.25 },
   shout: { ...CALM, smile: -0.3, open: 1, wide: 0.75, teeth: 0.5, browAngry: 1.9, lid: 1.05, lidLow: 0.4, blush: 0.3 },
   shocked: { ...CALM, smile: -0.1, open: 1, wide: -0.4, browUp: 2.1, lid: 1.5 },
   // one side of the mouth, one brow
   smirk: { ...CALM, smile: 0.5, smirk: 1.25, cheek: 0.45, browUp: 0.35, browAsym: 1, lid: 0.78, lidLow: 0.4 },
   // he does not believe it: one brow up and one down, eyes to a slit, the mouth pulled to one side
   doubt: { ...CALM, smile: -0.45, smirk: -0.85, press: 0.6, browAngry: 0.6, browUp: 0.6, browAsym: 1.25, lid: 0.62, lidLow: 0.6 },
-  // caught out: a small smile he presses flat, brows up in the middle, his eyes on the floor, red to the ears
-  embarrassed: { ...CALM, smile: 0.7, smirk: 0.5, press: 1, cheek: 0.5, browSad: 1.3, browUp: 0.7, lid: 0.72, lidLow: 0.5, blush: 1 },
-  // a lie: a smile that stops at the mouth. The eyes are wide and somewhere else
-  fibbing: { ...CALM, smile: 1.05, wide: 1, open: 0.16, teeth: 0.9, browUp: 1.3, browAsym: 0.35, lid: 1.2 },
+  // caught out: the lips pressed flat over a smile that will not come, brows up in the middle, eyes on the floor, red to the ears
+  embarrassed: { ...CALM, smile: -0.25, press: 1.3, browSad: 1.7, browUp: 0.8, lid: 0.6, lidLow: 0.5, blush: 1 },
+  // a lie: a smile on one side only, nothing in his eyes, one brow up; the eyes slide off you, come back, and go again
+  fibbing: { ...CALM, smile: 0.35, smirk: 1.5, wide: 0.5, press: 0.35, browUp: 1.1, browAsym: 0.8, lid: 1.28 },
   "eyes-closed": { ...CALM, smile: 0, lid: 0 },
 };
 
@@ -77,15 +78,17 @@ export interface Bearing {
   sway?: number;
   /** … unless they go somewhere: across (towards the camera's side) and up, −1 … 1. */
   eyes?: [number, number];
+  /** They slide there and come back, again and again, instead of staying. */
+  darts?: boolean;
 }
 export const BEARING: Partial<Record<FaceName, Bearing>> = {
   // calm is not square: a little weight on one side, his head a few degrees off
   neutral: { tip: 0.07, sway: -0.09, turn: 0.05 },
   talking: { tip: 0.05, sway: -0.06, up: -0.02 },
   // chin up, chest open, the head over to one side
-  smile: { open: 0.65, up: 0.08, tip: 0.16, sway: 0.08 },
-  grin: { open: 0.7, up: 0.09, tip: 0.13, sway: 0.1 },
-  laughing: { open: 0.9, up: 0.26, tip: 0.16, sway: 0.12 },
+  smile: { open: 0.65, up: 0.08, tip: 0.1, sway: 0.08 },
+  grin: { open: 0.7, up: 0.09, tip: 0.09, sway: 0.1 },
+  laughing: { open: 0.9, up: 0.26, tip: 0.1, sway: 0.12 },
   elated: { open: 1.4, up: 0.16, sway: 0.06 },
   proud: { open: 1.1, up: 0.13, tip: 0.05 },
   determined: { hard: 0.6, up: -0.14, sway: 0.06 },
@@ -95,11 +98,11 @@ export const BEARING: Partial<Record<FaceName, Bearing>> = {
   // it all hangs: chin on his chest, one shoulder gone
   sad: { low: 1.2, up: -0.44, tip: 0.15, sway: -0.16, eyes: [0.15, -0.8] },
   // drawn back from you, the head over, eyes still on you from under the brows
-  hurt: { shy: 0.7, low: 0.55, up: -0.13, tip: 0.24, turn: 0.13, sway: -0.15 },
+  hurt: { shy: 0.7, low: 0.55, up: -0.13, tip: 0.17, turn: 0.13, sway: -0.15 },
   // turned off you, chin down, eyes on the floor away from you, a shoulder up to hide behind
-  embarrassed: { low: 0.5, shy: 0.9, up: -0.3, turn: 0.3, tip: 0.22, sway: 0.2, eyes: [0.7, -0.9] },
+  embarrassed: { low: 0.5, shy: 0.9, up: -0.3, turn: 0.3, tip: 0.12, sway: 0.2, eyes: [0.7, -0.9] },
   // upright and still, chin a touch high, and his eyes gone over your shoulder
-  fibbing: { shy: 0.35, open: 0.3, up: 0.1, turn: -0.12, tip: -0.12, sway: 0.1, eyes: [0.95, 0.15] },
+  fibbing: { shy: 0.35, open: 0.3, up: 0.1, turn: -0.12, tip: -0.12, sway: 0.1, eyes: [1, 0.1], darts: true },
   crying: { low: 1.1, up: -0.46, tip: 0.12, sway: -0.14, eyes: [0, -0.8] },
   disappointed: { low: 0.7, up: -0.22, turn: 0.26, tip: 0.09, sway: -0.13, eyes: [0.45, -0.6] },
   // squared up, chin down like a bull, looking out from under his brows
