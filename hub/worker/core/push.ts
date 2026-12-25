@@ -24,6 +24,8 @@ const targetOf = (c: Ctx, e: T.EventRow) => (e.postId && e.accountId ? c.t.targe
 /** Whether it still needs somebody. What was sorted out meanwhile buzzes nobody. */
 function stands(c: Ctx, e: T.EventRow): boolean {
   if (c.now - e.at > DAY) return false; const p = e.postId ? c.t.posts.get(e.postId) : null;
+  // A video that was put in the archive needs nobody, unless something of it still has to come off a platform.
+  if (e.videoId && !oddOne(e) && c.t.videos.get(e.videoId)?.archivedAt) return false;
   switch (e.kind) {
     case "hand_due": return targetOf(c, e)?.state === "hand";
     // One with a link is about something that has to come off a platform by hand. Only a person knows when that is done.
@@ -59,7 +61,7 @@ const keyOf = (e: T.EventRow) => `${oddOne(e) ? "look" : e.kind}.${e.postId ?? e
 function shown(c: Ctx, es: T.EventRow[]): News {
   const e = es[0]!, home = `/${c.space.handle}`, v = e.videoId ? c.t.videos.get(e.videoId) : null, on = nice(es.flatMap((x) => { const a = x.accountId ? c.t.accounts.get(x.accountId) : null; return a ? [a.platform === "other" ? a.name : PLATFORM[a.platform].name.replace(/ (Page|profile)$/, "")] : []; }));
   const line = e.kind === "nothing_today" ? (e.text ?? "") : e.kind === "allowance" ? "If it runs out, posts stop until midnight." : e.kind === "account_lost" ? `${c.t.accounts.get(e.accountId!)!.name} on ${on}` : `${v?.title ?? "A video"}${on ? ` on ${on}` : ""}`;
-  const to = e.kind === "hand_due" ? `/calendar?hand=${targetOf(c, e)!.id}` : e.kind === "account_lost" ? "/accounts" : e.kind === "hit" ? "/results" : e.kind === "allowance" ? "/settings?tab=profile" : e.videoId ? `/video/${e.videoId}?tab=post` : "/plan";
+  const to = e.kind === "hand_due" ? `/calendar?hand=${targetOf(c, e)!.id}` : e.kind === "account_lost" ? "/accounts" : e.kind === "hit" ? "/results" : e.kind === "allowance" ? "/settings?tab=space" : e.videoId ? `/video/${e.videoId}?tab=post` : "/plan";
   return { ids: es.map((x) => `${c.space.id}.${x.id}`), tag: `${c.space.id}.${keyOf(e)}`, title: oddOne(e) ? "Look at a post" : (TITLES[e.kind] ?? "The hub needs you"), line, to: home + to, at: es.at(-1)!.at, now: NOW.has(e.kind) };
 }
 /** Whether any of these still needs somebody. Asked again before a phone that didn't answer is tried once more. */
