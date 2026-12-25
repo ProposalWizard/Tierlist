@@ -30,15 +30,16 @@ export const hasParty = (matchId: string, momentId: string): boolean => `${match
 /** Where their corner flag stands at the Rec: he comes across from the goal by the road and ends in front of the camera, with the road behind him. */
 const REC_AT: [number, number] = [0.5, -8.8];
 /**
- * Kingsmoor's amber as it has to be painted for the stadium's strong light, which turns the real one lemon yellow.
+ * Kingsmoor's amber as it has to be painted for the stadium's lights, which turn the real one a little yellow.
  * Everything a look says about colour is a string: the same look, with that one changed.
  */
-const AMBER = "#f0a11f", AMBER_LIT = "#e27a0c";
+const AMBER = "#f0a11f", AMBER_LIT = "#f09a16";
 const lit = <V,>(v: V): V => (typeof v === "string" ? ((v.toLowerCase() === AMBER ? AMBER_LIT : v) as V)
   : Array.isArray(v) ? (v.map(lit) as V) : v && typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype ? (Object.fromEntries(Object.entries(v).map(([k, x]) => [k, lit(x)])) as V) : v);
 
-/** The last man in after a big landing: between the two on the left, not behind the pointing arm on the right (RUL-3D-005: nothing across anybody). */
-const LAST_IN: [number, number] = [-1.05, -0.36];
+/** After a big landing: the one who points stands a step wider and the last man in a step nearer the scorer, so the arm is across nobody (RUL-3D-005); the lens opens to hold all four. */
+const LANDING: Record<string, [number, number]> = { mate1: [0.19, 0.08], mate3: [-0.27, 0] };
+const LANDING_WIDER = 3.5;
 
 const moved = (p: Vec3, [x, z]: [number, number]): Vec3 => [p[0] + x, p[1], p[2] + z];
 function move(t: Track, by: [number, number]): Track {
@@ -57,7 +58,7 @@ export function fetchParty(matchId: string, moments: string[]): void {
   ids.forEach((id) => void fetch(`/star/anims3d/celeb-${id}.glb`).catch(() => {}));
 }
 
-export interface Party { script: CutsceneScript; career: CareerContext; soft: boolean; light: "rain" | "gold" | null }
+export interface Party { script: CutsceneScript; career: CareerContext; soft: boolean; light: "rain" | "gold" | "lamps" }
 
 /** First to him when no friend of the story is: a fair-haired man, no beard (the one cast for the part was ginger, and read as Marv). */
 const fairMate = (id: string, k: { shirt: string; trim: string; shorts: string }) => {
@@ -82,10 +83,16 @@ export function partyFor(matchId: string, momentId: string, as: "you" | "marv" |
     return { ...c, mark: moved(at, by), ...(who ? { role: "teammate", look: shirt(who) } : c.id === "mate1" ? { look: { ...c.look, cloth: { kind: "kit" }, people: fairMate(c.id, rec ? CLUB.feathers : lit(CLUB.city)) } } : {}) };
   });
   return {
-    soft: rec, light: rec ? (setup.tod === "golden" ? "gold" : "rain") : null,
+    soft: rec, light: rec ? (setup.tod === "golden" ? "gold" : "rain") : "lamps",
     career: { player: { name: "Jamie", surname: "Rook", number: yours, hairStyle: "short" }, club: { name: setup.us.name, short: setup.us.name, shirt: rec ? CLUB.feathers.shirt : AMBER_LIT, trim: rec ? CLUB.feathers.shorts : setup.us.shorts } },
     script: {
-      ...s, id: `story-party-${matchId}-${momentId}`, cast, tracks: s.tracks.map((t) => (rec && t.type === "fx" && t.fx === "turf" ? { ...t, color: "#dda59a" } : t)).map((t) => move(t, row[0] === "big-landing" && t.type === "travel" && t.actor === "mate3" ? [by[0] + LAST_IN[0], by[1] + LAST_IN[1]] : by)),
+      ...s, id: `story-party-${matchId}-${momentId}`, cast, tracks: s.tracks.map((t) => (rec && t.type === "fx" && t.fx === "turf" ? { ...t, color: "#dda59a" } : t)).map((t) => {
+        if (row[0] !== "big-landing") return move(t, by);
+        const o = t.type === "travel" ? LANDING[t.actor] : undefined;
+        if (o) return move(t, [by[0] + o[0], by[1] + o[1]]);
+        const u = move(t, by), rail = u.type === "camera" ? u.shot.rail : undefined;
+        return u.type === "camera" && rail ? { ...u, shot: { ...u.shot, rail: { ...rail, keys: rail.keys.map((k, i) => (i > 6 && k.lens ? { ...k, lens: k.lens - LANDING_WIDER } : k)) } } } : u;
+      }),
       ...(rec ? { set: { location: "rec", mood, options: { rainFrom: 4 } } } : {}),
     },
   };
