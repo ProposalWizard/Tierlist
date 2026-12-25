@@ -1,6 +1,6 @@
 /** Files on their way in: the commands from the connector's answer are really run with curl, against the real file door. */
 import { execFile, execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -12,12 +12,12 @@ import { film, jpeg, png } from "./files";
 import { server, type Server } from "./server";
 
 let s: Server, me: string, dir: string, H: ReturnType<Server["site"]>, n = 0; const run = promisify(execFile), PATH = process.env.PATH ?? "/usr/bin:/bin";
-/** A computer with curl and nothing else, like one without Node. */
+/** A computer with curl, dd and wc, which every computer has, but without Node. */
 let bare = "";
-beforeAll(async () => { s = await server(); H = s.site(s.ids.harry, "Harry"); me = s.key({ mayApprove: true }); dir = mkdtempSync(join(tmpdir(), "hub-")); bare = join(dir, "bin"); mkdirSync(bare); symlinkSync(execFileSync("/bin/sh", ["-c", "command -v curl"], { env: { PATH } }).toString().trim(), join(bare, "curl")); }); afterAll(async () => { await s.close(); rmSync(dir, { recursive: true, force: true }); });
+beforeAll(async () => { s = await server(); H = s.site(s.ids.harry, "Harry"); me = s.key({ mayApprove: true }); dir = mkdtempSync(join(tmpdir(), "hub-")); bare = join(dir, "bin"); mkdirSync(bare); for (const x of ["curl", "dd", "wc"]) symlinkSync(execFileSync("/bin/sh", ["-c", `command -v ${x}`], { env: { PATH } }).toString().trim(), join(bare, x)); }); afterAll(async () => { await s.close(); rmSync(dir, { recursive: true, force: true }); });
 const room = () => s.room(), make = (kind: "short" | "static" = "short") => room().as(H, "video.create", { title: `Upload ${++n}`, kind }), get = (v: { id: string }) => room().as(H, "video.get", { id: v.id });
 const say = async (tool: string, args: Record<string, unknown>) => { const r = await s.use(me, tool, args); expect(r.error, r.text).toBe(false); return r.text; }, no = async (tool: string, args: Record<string, unknown>) => { const r = await s.use(me, tool, args); expect(r.error, r.text).toBe(true); return r.text; };
-const save = (name: string, bytes: Uint8Array) => { const p = join(dir, name); writeFileSync(p, bytes); return p; }, commands = (t: string) => [...t.matchAll(/^```\n([\s\S]*?)\n```$/gm)].map((m) => m[1]!), sh = async (c: string, path = bare) => (await run("/bin/bash", ["-c", c.replaceAll("/tmp/hub.mjs", join(dir, "hub.mjs"))], { env: { PATH: path } })).stdout;
+const save = (name: string, bytes: Uint8Array) => { const p = join(dir, name); writeFileSync(p, bytes); return p; }, commands = (t: string) => [...t.matchAll(/^```\n([\s\S]*?)\n```$/gm)].map((m) => m[1]!), sh = async (c: string, path = bare) => (await run("/bin/bash", ["-c", c.replaceAll("/tmp/hub.mjs", join(dir, "hub.mjs")).replaceAll("/tmp/hub.part", join(dir, "hub.part"))], { env: { PATH: path } })).stdout;
 const link = (t: string) => /='(http[^']+\/u\/[^']+)'/.exec(t)![1]!, send = async (method: string, url: string, body?: Uint8Array | string) => { const r = await fetch(url, { method, ...(body !== undefined ? { body: body as BodyInit } : {}) }); return { status: r.status, ...((await r.json()) as { value?: Record<string, unknown> & { says?: string }; message?: string }) }; };
 
 describe("what a chat gets for a file", () => {
@@ -43,10 +43,34 @@ describe("what a chat gets for a file", () => {
   it("fills in how long an example is", async () => { const id = /\b(w[a-hj-km-np-z2-9]{9})\b/.exec(await say("save_example", { title: "Good opening", note: "Fast start" }))![1]!; await sh(commands(await say("upload", { for: "example", to: id, files: [save("ex.mp4", film({ seconds: 31, width: 576, height: 1024 }))] }))[0]!); await s.work(); expect(room().as(H, "swipe.get", { id })).toMatchObject({ seconds: 31, file: { name: "ex.mp4" } }); });
   it("says what doesn't fit before anything is sent, and what to do without a file", async () => {
     const v = make(), st = make("static"); expect(await no("upload", { to: v.id, files: ["a.png"] })).toMatch(/"a\.png" can't go there: .* is a short, so it needs a video file/); expect(await no("upload", { to: st.id, files: ["a.mp4"] })).toMatch(/is a static, so it needs a picture/); expect(await no("upload", { to: v.id, files: ["a.mp4", "b.mp4"] })).toMatch(/One file at a time/);
-    expect(await no("upload", { for: "cover", to: v.id, files: ["a.mp4"] })).toMatch(/a cover needs a picture/); expect(await say("upload", { to: v.id })).toMatch(/say which file.*drop it here: http.*tab=review/s); const [big] = commands(await say("upload", { to: v.id, files: ["a.mp4"], bytes: 3e8 })); expect(big).toContain("hub.mjs put"); expect(big).not.toContain("curl -sS -T");
+    expect(await no("upload", { for: "cover", to: v.id, files: ["a.mp4"] })).toMatch(/a cover needs a picture/); expect(await say("upload", { to: v.id })).toMatch(/say which file.*drop it here: http.*tab=review/s); const [big] = commands(await say("upload", { to: v.id, files: ["a.mp4"], bytes: 3e8 })); expect(big).toContain("hub.mjs put"); expect(big).not.toContain("curl -sS -T"); expect(big).toContain("$L/done");
+  });
+  it("gives a link a chat can copy without a slip, and one that can't be bent to another file or profile", async () => {
+    const v = make(), u = link(await say("upload", { to: v.id, files: ["a.mp4"] })), t = u.split("/u/")[1]!; expect(t.length).toBeLessThan(60); const [sp, f, e, m] = t.split(".") as [string, string, string, string], other = link(await say("upload", { to: make().id, files: ["b.mp4"] })).split("/u/")[1]!.split(".")[1]!;
+    for (const bad of [[sp, other, e, m], [s.ids.own, f, e, m], [sp, f, "zzzzzz", m], [sp, f, e, m.slice(0, -1) + (m.endsWith("A") ? "B" : "A")], [sp, f, e], [sp, f, e, ""]]) expect(await send("PUT", `${s.url}/u/${bad.join(".")}`, new Uint8Array(9))).toMatchObject({ status: 403 }); expect(get(v).versions).toHaveLength(0);
+  });
+  it("says it first when a post still sends the version before", async () => {
+    const v = make(), up = async () => JSON.parse(await sh(commands(await say("upload", { to: v.id, files: [save("c.mp4", film({ seconds: 5, width: 720, height: 1280 }))] }))[0]!)) as { value: { says: string } }; expect((await up()).value.says).toMatch(/^Uploaded as version 1 of \d+ "Upload \d+"\. It is waiting for review\.$/);
+    const g = room().as(H, "group.save", { name: `Group ${v.id}` }), a = room().as(H, "account.add", { groupId: g.id, platform: "practice", name: `Practice ${v.id}` }), p = room().as(H, "post.send", { videoId: v.id, day: "2026-12-29", time: "21:00", accounts: [{ accountId: a.id }] }), out = await up();
+    expect(Object.keys(out)).toEqual(["value"]); expect(Object.keys(out.value)[0]).toBe("says"); expect(out.value.says).toMatch(/^Uploaded as version 2 of .* It is waiting for review\. The post booked for Tue 29 Dec 21:00 still sends version 1\.$/); room().as(H, "post.cancel", { id: p.id }); expect((await up()).value.says).toMatch(/version 3 of .* waiting for review\.$/);
   });
   it("is never a way into another profile, or for somebody who only looks", async () => {
     const mine = s.room(s.ids.own).as(s.site(s.ids.harry, "Harry"), "video.create", { title: "Private", kind: "short" }); expect(await no("upload", { to: mine.id, files: ["a.mp4"] })).toMatch(/no video/i); const v = make(), look = s.key({ job: "look" }), r = await s.use(look, "upload", { to: v.id, files: ["a.mp4"] }); expect(r.error).toBe(true); expect(r.text).toMatch(/isn't allowed to do that/); expect(r.text).not.toMatch(/\/u\//);
+  });
+});
+
+describe("a file, without the hub's own command line file", () => {
+  const big = (name: string, mb: number) => { const p = join(dir, name); writeFileSync(p, Buffer.concat([film({ seconds: 20, width: 1080, height: 1920 }), Buffer.alloc(mb * 1024 ** 2, 7)])); return p; }, stored = () => [...s.media.all.values()].at(-1)!.body;
+  it("takes 9 MB with one plain curl, whether its size was said or not", async () => {
+    for (const bytes of [undefined, 9 * 1024 ** 2]) { const v = make(), p = big("nine.mp4", 9), t = await say("upload", { to: v.id, files: [p], ...(bytes ? { bytes } : {}) }); s.asked.length = 0; const out = await sh(commands(t)[0]!); expect(out).toMatch(/^\{"value":\{"says":"Uploaded as version 1 of /); expect(s.asked.filter((x) => x.includes("/u/"))).toEqual(["PUT /u/LINK"]); expect(stored().equals(readFileSync(p))).toBe(true); expect(get(v).versions).toHaveLength(1); }
+  });
+  it("cuts a big one up with nothing but curl and dd, and it comes out whole", async () => {
+    const v = make(), p = big("forty.mp4", 40), t = await say("upload", { to: v.id, files: [p], bytes: 3e8 }); expect(t).toMatch(/Without Node, the second half sends the file in parts/); s.asked.length = 0; const out = await sh(commands(t)[0]!); expect(out).toMatch(/"says":"Uploaded as version 1 of /); expect(s.asked.filter((x) => x.includes("/u/"))).toEqual(["PUT /u/LINK/1", "PUT /u/LINK/2", "POST /u/LINK/done"]); expect(stored().equals(readFileSync(p))).toBe(true); expect(statSync(join(dir, "hub.part")).size).toBe(0);
+  });
+  it("tells whoever goes wrong the whole way, in the refusal itself", async () => {
+    const v = make(), u = link(await say("upload", { to: v.id, files: ["a.mp4"] })), way = /in parts of exactly 33554432 bytes, the last one smaller: PUT the first to this link with \/1 at the end, the next with \/2, and so on\. Then POST to this link with \/done at the end: \{"parts":\[FIRST,SECOND\],"bytes":SIZE\}/;
+    for (const [m, x, b] of [["POST", "", "{}"], ["POST", "/done", "{}"], ["POST", "/done", "no"], ["PUT", "/what", "a"], ["PUT", "", ""]] as const) expect((await send(m, `${u}${x}`, b)).message, `${m} ${x}`).toMatch(way);
+    const one = await send("PUT", `${u}/1`, new Uint8Array(1000)); expect((await send("POST", `${u}/done`, JSON.stringify({ parts: [one, { code: "clash", message: "That part did not arrive." }] }))).message).toMatch(/place 2 is not one of a part that arrived/); expect(await send("POST", `${u}/done`, JSON.stringify({ parts: [one] }))).toMatchObject({ status: 200, value: { says: expect.stringMatching(/version 1/) } });
   });
 });
 
@@ -54,7 +78,7 @@ describe("the file door", () => {
   const fresh = async (bytes?: number) => { const v = make(); return { v, u: link(await say("upload", { to: v.id, files: ["cut.mp4"], ...(bytes ? { bytes } : {}) })) }; }, cut = film({ seconds: 5, width: 720, height: 1280 });
   const inParts = async (u: string, size: number, more: object = {}, all = cut) => { const parts: { part: number; etag: string }[] = []; for (let i = 0; i * size < all.length; i++) parts.push((await send("PUT", `${u}/${i + 1}`, all.slice(i * size, (i + 1) * size))).value as never); return send("POST", `${u}/done`, JSON.stringify({ parts, ...more })); };
   it("tells a sender what a link wants", async () => { const { u } = await fresh(400_000_000); expect(await send("GET", u)).toMatchObject({ status: 200, value: { name: "cut.mp4", type: "video/mp4", partSize: 32 * 1024 ** 2 } }); });
-  it("takes a file in parts, with the facts the sender knows", async () => { const { v, u } = await fresh(); expect(await inParts(u, 90_000, { seconds: 5, width: 720, height: 1280, bytes: cut.length })).toMatchObject({ status: 200, value: { version: { n: 1, seconds: 5, width: 720 } } }); expect([...s.media.all.values()].at(-1)!.body.equals(Buffer.from(cut))).toBe(true); expect(get(v).versions).toHaveLength(1); });
+  it("takes a file in parts, with the facts the sender knows", async () => { const { v, u } = await fresh(); expect(await inParts(u, 90_000, { seconds: 5, width: 720, height: 1280, bytes: cut.length })).toMatchObject({ status: 200, value: { version: { n: 1 } } }); expect(get(v).versions[0]).toMatchObject({ seconds: 5, width: 720, height: 1280 }); expect([...s.media.all.values()].at(-1)!.body.equals(Buffer.from(cut))).toBe(true); expect(get(v).versions).toHaveLength(1); });
   it("doesn't lose a file because a chat guessed its size wrong, and still notices half a file", async () => {
     const a = await fresh(1234); expect(await inParts(a.u, 90_000, { bytes: cut.length })).toMatchObject({ status: 200, value: { version: { n: 1 } } }); const b = await fresh(); expect(await inParts(b.u, 90_000, { bytes: cut.length + 1 })).toMatchObject({ status: 409 }); expect(get(b.v).versions).toHaveLength(0);
   });

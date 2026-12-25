@@ -12,7 +12,7 @@ CREATE UNIQUE INDEX videos_code ON videos (kind, num);
 CREATE INDEX videos_plan ON videos (planDate);
 
 CREATE TABLE files (id TEXT PRIMARY KEY, key TEXT NOT NULL, name TEXT NOT NULL, type TEXT NOT NULL, bytes INTEGER, kind TEXT NOT NULL, width INTEGER, height INTEGER, seconds REAL,
-  state TEXT NOT NULL, what TEXT, by TEXT NOT NULL, via TEXT NOT NULL, label TEXT, at INTEGER NOT NULL, readyAt INTEGER);
+  state TEXT NOT NULL, what TEXT, up TEXT, by TEXT NOT NULL, via TEXT NOT NULL, label TEXT, at INTEGER NOT NULL, readyAt INTEGER);
 CREATE TABLE versions (id TEXT PRIMARY KEY, videoId TEXT NOT NULL, n INTEGER NOT NULL, files TEXT NOT NULL, posterId TEXT, sheetId TEXT, note TEXT, seconds REAL, width INTEGER, height INTEGER,
   by TEXT NOT NULL, via TEXT NOT NULL, label TEXT, at INTEGER NOT NULL, approvedBy TEXT, approvedAt INTEGER, approvedVia TEXT);
 CREATE UNIQUE INDEX versions_n ON versions (videoId, n);
@@ -83,6 +83,7 @@ CREATE TABLE reads (id TEXT PRIMARY KEY, kind TEXT NOT NULL, title TEXT NOT NULL
 CREATE TABLE asks (id TEXT PRIMARY KEY, kind TEXT NOT NULL, videoId TEXT, swipeId TEXT, text TEXT NOT NULL, state TEXT NOT NULL, by TEXT NOT NULL, at INTEGER NOT NULL, takenBy TEXT, takenAt INTEGER, doneAt INTEGER, answer TEXT);
 CREATE TABLE events (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, kind TEXT NOT NULL, by TEXT NOT NULL, via TEXT NOT NULL, label TEXT, text TEXT, videoId TEXT, postId TEXT, accountId TEXT, data TEXT);
 CREATE INDEX events_video ON events (videoId);
+CREATE INDEX events_at ON events (at);
 CREATE TABLE savedViews (id TEXT PRIMARY KEY, name TEXT NOT NULL, screen TEXT NOT NULL, data TEXT NOT NULL, by TEXT NOT NULL, at INTEGER NOT NULL);
 CREATE TABLE rules (id TEXT PRIMARY KEY, data TEXT NOT NULL, by TEXT NOT NULL, at INTEGER NOT NULL);
 CREATE TABLE hooks (id TEXT PRIMARY KEY, name TEXT NOT NULL, url TEXT NOT NULL, kinds TEXT NOT NULL, format TEXT NOT NULL, sealed TEXT, isOn INTEGER NOT NULL DEFAULT 1, by TEXT NOT NULL, at INTEGER NOT NULL, lastAt INTEGER, lastState TEXT);

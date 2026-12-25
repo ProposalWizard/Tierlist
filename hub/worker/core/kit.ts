@@ -46,7 +46,7 @@ export interface Tables {
   partners: Table<T.Partner>; reads: Table<T.Read>; asks: Table<T.Ask>; events: Table<T.EventRow>; savedViews: Table<T.SavedView>;
 }
 export const tables = (db: Db): Tables => ({
-  people: new Table(db, "people", [], ["canApprove"]), videos: new Table(db, "videos", ["planAccounts", "words"]), versions: new Table(db, "versions", ["files"]), files: new Table(db, "files", ["what"]),
+  people: new Table(db, "people", [], ["canApprove"]), videos: new Table(db, "videos", ["planAccounts", "words"]), versions: new Table(db, "versions", ["files"]), files: new Table(db, "files", ["what", "up"]),
   docs: new Table(db, "docs"), docRevs: new Table(db, "docRevs"), boards: new Table(db, "boards"), boardItems: new Table(db, "boardItems", ["data"]), swipes: new Table(db, "swipes", ["tags", "read"]), notes: new Table(db, "notes", ["drawing"]),
   groups: new Table(db, "groups"), accounts: new Table(db, "accounts", ["can", "target", "times", "words"]), posts: new Table(db, "posts", [], ["repeatOk"]), targets: new Table(db, "targets", ["words", "options", "step"], ["edited"]),
   published: new Table(db, "published"), comments: new Table(db, "comments", [], ["replied"]), partners: new Table(db, "partners"), reads: new Table(db, "reads", ["data"]), asks: new Table(db, "asks"),

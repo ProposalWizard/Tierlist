@@ -20,7 +20,7 @@ export interface Uploading {
   why: string | null; again: () => void; /** Stops it and takes it off the list. */ stop: () => void;
   /** Cut off when the page was closed. "Again" then asks for the same file. */ cut: string | null;
 }
-export interface Uploaded { fileId: string; version: Version | null; says: string; name: string }
+export interface Uploaded { says: string; name: string; fileId: string; version: Pick<Version, "id" | "n" | "videoId" | "note"> | null }
 type Piece = Blob & { name?: string; lastModified?: number };
 
 /* ------------------------------------------------ what the tray sees */
