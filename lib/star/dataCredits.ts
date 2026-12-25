@@ -93,13 +93,13 @@ export const DATA_CREDITS: readonly DataCredit[] = [
   },
   {
     id: "wikidata-players", source: "Wikidata", licence: "CC0 1.0", use: "facts",
-    line: "Onion Bag's players, clubs, caps, birth years and heights: Wikidata, CC0 1.0. How well known a player is: Wikimedia page views, CC0 1.0.",
-    licenceFile: "tools/onion-bag/README.md",
+    line: "Unsaveable's players, clubs, caps, birth years and heights: Wikidata, CC0 1.0. How well known a player is: Wikimedia page views, CC0 1.0.",
+    licenceFile: "tools/unsaveable/README.md",
   },
   {
     id: "wikipedia-players", source: "Wikipedia", licence: "CC BY-SA 4.0", use: "facts",
-    line: "Onion Bag's lists of who played for each club and country, and who won what, are read from English Wikipedia's player lists (Wikipedia contributors, CC BY-SA 4.0). Changes made.",
-    licenceFile: "tools/onion-bag/README.md",
+    line: "Unsaveable's lists of who played for each club and country, and who won what, are read from English Wikipedia's player lists (Wikipedia contributors, CC BY-SA 4.0). Changes made.",
+    licenceFile: "tools/unsaveable/README.md",
   },
   {
     id: "ballondor", source: "ballondor.com", licence: "facts only", use: "facts",
@@ -167,14 +167,14 @@ export const DATA_CREDITS: readonly DataCredit[] = [
     licenceFile: "public/star/banners/LICENSE-LuckiestGuy.txt",
   },
   {
-    id: "font-bowlby-one", source: "Vernon Adams", licence: "SIL OFL 1.1", use: "fonts",
-    line: "Bowlby One by Vernon Adams, SIL Open Font License 1.1.",
-    licenceFile: "public/onion-bag/fonts/LICENSE.txt",
+    id: "font-archivo", source: "The Archivo Project Authors", licence: "SIL OFL 1.1", use: "fonts",
+    line: "Archivo, © The Archivo Project Authors, SIL Open Font License 1.1.",
+    licenceFile: "public/unsaveable/fonts/LICENSE.txt",
   },
   {
-    id: "font-barlow", source: "The Barlow Project Authors", licence: "SIL OFL 1.1", use: "fonts",
-    line: "Barlow Condensed, © 2017 The Barlow Project Authors, SIL Open Font License 1.1.",
-    licenceFile: "public/onion-bag/fonts/LICENSE.txt",
+    id: "font-sofia-sans", source: "The Sofia Sans Project Authors", licence: "SIL OFL 1.1", use: "fonts",
+    line: "Sofia Sans Extra Condensed, © The Sofia Sans Project Authors, SIL Open Font License 1.1.",
+    licenceFile: "public/unsaveable/fonts/LICENSE.txt",
   },
   {
     id: "font-cinzel", source: "Natanael Gama", licence: "SIL OFL 1.1", use: "fonts",

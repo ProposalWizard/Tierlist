@@ -3529,16 +3529,17 @@ export const ADMIN_GUIDES = {
     inGame: ["Nowhere yet. It is not linked from the site; players who type the address are turned away."],
     dev: "app/gaffers, components/gaffers, lib/gaffers (rules in sim.ts, stickers in cards.ts). Art and sound are made by tools/gaffers.",
   },
-  "/onion-bag": {
-    title: "Onion Bag",
+  "/unsaveable": {
+    title: "Unsaveable",
     what: "Knowitball's daily rare-answer game. The goal is a three-by-three grid: name a footballer who fits both labels of a square and you score there. The keeper knows the obvious names and saves them, and the rarer the name, the better the goal. Only the team can open it for now.",
     buttons: [
       {
         group: "Front page",
         items: [
-          ["Play bag 1", "Starts today's bag. Everybody gets the same nine squares and the same keeper, and it changes at midnight in the UK. It says Carry on if you left half way, and See the answers once you have played."],
-          ["Extra bag", "Another bag, any time. It does not count for your streak."],
-          ["players in your bag", "Every player you have scored with, as stickers, with the best goal each one got you."],
+          ["Kick off", "Starts today's match. Everybody gets the same nine squares and the same keeper, and it changes at midnight in the UK. It says Carry on if you left half way. Once you have played today it says Play an extra match."],
+          ["The strip above it", "Today's match number, who is in goal and how many obvious names he saves. The more gloves lit, the better he is: easiest on a Monday, hardest on a Sunday."],
+          ["Extra match", "Another grid, any time. It does not count for your streak. Once you have played today, this spot says Today's answers."],
+          ["Your players", "Every player you have scored with, in the colour of the best goal he got you."],
           ["How to play", "The four rules, drawn."],
           ["Speaker (top right)", "Sound on or off."],
           ["Arrow (top left)", "Back to the games page."],
@@ -3547,25 +3548,26 @@ export const ADMIN_GUIDES = {
       {
         group: "In a match",
         items: [
-          ["Any square", "Aims there. The two labels it needs light up."],
-          ["Type a player", "Use the keys on screen or a real keyboard. Up to three names come up; tap one to shoot, or press Enter for the lit one."],
-          ["Bar under the clock", "The 90 minutes last three real minutes. If you are half way through a name at 90, you get a few seconds to finish it."],
-          ["x2 (top corners)", "Goals there count double. Three in a row is worth 50 more."],
-          ["Cross (top left)", "Leaves. Today's bag is kept, with the time you had left."],
+          ["Any square", "Aims there. The two labels it needs turn white."],
+          ["Type a player", "Use the keys on screen or a real keyboard. Up to three names come up; tap one to shoot, or press Enter for the one with the yellow edge."],
+          ["Yellow bar under the clock", "The 90 minutes last three real minutes. If you are half way through a name at 90, you get a few seconds to finish it."],
+          ["×2 (top corners)", "Goals there count double. Three in a row is worth 50 more."],
+          ["Cross (top left)", "Leaves. Today's match is kept, with the time you had left."],
         ],
       },
       {
         group: "After the whistle",
         items: [
           ["Any square", "Opens the names you could have had, sorted from Worldies to Tap-ins, and who the keeper knew."],
-          ["Dare a mate", "Makes a link with your nine answers in it. He plays the same bag, then the two are laid side by side: the rarer name takes each square."],
+          ["Dare a mate", "Makes a link with your nine answers in it. Your mate plays the same grid, then the two are laid side by side: the rarer name takes each square."],
           ["Share", "Your score and a grid of coloured squares, with no names in it."],
+          ["Extra match", "Straight into another grid."],
         ],
       },
     ],
-    saving: ["Your scores, streak and stickers are saved in this browser only, after every goal. Another phone starts from scratch.", "A dare is carried by the link itself. Nothing is sent to our server."],
+    saving: ["Your scores, streak and players are saved in this browser only, after every goal. Another phone starts from scratch.", "A dare is carried by the link itself. Nothing is sent to our server."],
     inGame: ["Nowhere yet. It is not linked from the site; players who type the address are turned away."],
-    dev: "app/onion-bag, components/onionBag, lib/onionBag (rules in rules.ts and game.ts). Players and grids: public/onion-bag, made by tools/onion-bag (README there). Test: npx tsx tests/onionBag.mts. A version that runs on its own: node tools/play-page/build.mjs onion-bag <folder>.",
+    dev: "app/unsaveable, components/unsaveable, lib/unsaveable (rules in rules.ts and game.ts). Players and grids: public/unsaveable, made by tools/unsaveable (README there). The goal, net, keeper and home picture are our own Blender renders: tools/unsaveable/look. Test: npx tsx tests/unsaveable.mts. A version that runs on its own: node tools/play-page/build.mjs unsaveable <folder>.",
   },
   "/draft-dev": {
     title: "Draft (dev)",

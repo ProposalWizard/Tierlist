@@ -3,7 +3,7 @@
  * server: index.html, one script, one stylesheet and the game's own files.
  * Used for private "play it on your phone" pages and for quick pictures.
  *
- *   node tools/play-page/build.mjs onion-bag <out folder>
+ *   node tools/play-page/build.mjs unsaveable <out folder>
  *
  * A game can be built this way when its component imports nothing from next/
  * and finds its files through lib/gameAsset.ts.
@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 /** component file (default export), page title, the folders and files of public/ it needs */
 export const GAMES = {
-  "onion-bag": { file: "components/onionBag/OnionBag.tsx", title: "Onion Bag", files: ["onion-bag", ...["kick-hard", "goal-net", "keeper-save", "crowd-cheer-small", "crowd-cheer-stadium", "crowd-groan", "whistle-start", "whistle-full", "star-tick", "level-up"].map((f) => `sfx/${f}.mp3`)] },
+  "unsaveable": { file: "components/unsaveable/Unsaveable.tsx", title: "Unsaveable", files: ["unsaveable", ...["kick-hard", "goal-net", "keeper-save", "crowd-cheer-small", "crowd-cheer-stadium", "crowd-groan", "whistle-start", "whistle-full", "star-tick", "level-up"].map((f) => `sfx/${f}.mp3`)] },
   "read-the-game": { file: "components/readTheGame/ReadTheGame.tsx", title: "Read the Game", files: ["read-the-game", ...["kick-hard", "goal-net", "keeper-save", "crowd-cheer-small", "crowd-cheer-stadium", "crowd-groan", "whistle-start", "whistle-full", "star-tick", "level-up"].map((f) => `sfx/${f}.mp3`)] },
 };
 

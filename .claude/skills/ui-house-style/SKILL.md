@@ -41,6 +41,15 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 25 Dec 2026 — THE look for the new site games: Unsaveable's night match (Harry)
+- **"Unsaveable looks realllllyyyy cool."** Said of the redesign the same day the first look was thrown out. This is the
+  bar for every new Knowitball game: a real place rendered in 3D (a floodlit goal, a real net, a real keeper), a TV
+  score strip with slanted ends, one lime colour for the main button and your score, very few words, big plain type
+  (Sofia Sans Extra Condensed for names and labels, Archivo Expanded for numbers and buttons).
+- (measured) Pictures: 0.4 MB for the whole game, 11 files. All 512 label sizes (256 labels, top and side) fit at five
+  phone sizes: words are sized by the real width of their letters (`lib/unsaveable/fit.ts`), never by letter count.
+- Built from: `components/unsaveable/`, render sources `tools/unsaveable/look/`. The daily football IQ game uses the same look.
+
 ### 25 Dec 2026 — Onion Bag's first look: thrown out (Harry)
 - **"Hate the look completely redesign it."** Said of the first Onion Bag pictures: a cartoon greengrocer's stall,
   vegetable keepers with faces, an onion for a ball, paper price labels, a striped awning, a wooden counter, thick
