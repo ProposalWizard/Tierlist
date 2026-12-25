@@ -193,7 +193,7 @@ def build_beds():
     # a climber that has got hold of the fence behind the tree, and one by the shed
     def climb(M, W, HH, n, seed, tone):
         R = np.random.default_rng(seed); vines = [curve([(R.uniform(.1, W - .1) if k == 0 else 0, 0, 0)] + [(R.uniform(0, W), HH * (j + 1) / 4 * R.uniform(.8, 1.15), 0) for j in range(4)], 16) for k in range(9)]
-        for v in vines: v[0] = [W * R.uniform(.3, .7), 0, 0]; tube(st, (v @ M[:3, :3].T) + M[:3, 3] + 0, np.linspace(.011, .004, 17), 4, tex=(.3, .3))
+        for v in vines: v[0] = [W * R.uniform(.3, .7), 0, 0]; tube(st, (v @ M[:3, :3].T) + M[:3, 3] + 0, np.linspace(.011, .004, 17), 4, tex=(.3, .6))
         for i in range(n):
             v = vines[int(R.integers(9))]; t = R.uniform(.12, 1) ** .7 * 15.9; j = int(t); p = v[j] + (v[j + 1] - v[j]) * (t - j) + [R.normal(0, .09), R.normal(0, .08), R.uniform(.015, .075)]
             if p[1] < .1: continue
@@ -295,6 +295,7 @@ t0 = time.time()
 build_ground(); build_fences(); build_shed(); build_tree(); build_beds(); build_patio(); build_house(); build_kitchen(); build_props()
 print("built", {k: (v.tris(), v.n) for k, v in BAGS.items()}, "total", sum(v.tris() for v in BAGS.values()), f"{time.time() - t0:.0f}s", flush=True)
 
+if MODE == "write": from bake import write; write(globals()); sys.exit()
 # ------------------------------------------------------------ light
 def material(kind):
     m = bpy.data.materials.new(kind); m.use_nodes = True; nt = m.node_tree; bs = nt.nodes["Principled BSDF"]; bs.inputs["Roughness"].default_value = 1; bs.inputs["Specular IOR Level"].default_value = 0; L = nt.links

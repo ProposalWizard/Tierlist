@@ -31,3 +31,12 @@ def sky_image(packs, sun):
     p = load_hdr(packs); W, H = 2048, 1024; az = 90 + ((np.arange(W) + .5) / W - .5) * 360; el = 90 - (np.arange(H) + .5) / H * 180
     A, E = np.meshgrid(az, el); s = sample(p, A, E, sun["az"]); L = s.max(-1, keepdims=True); s = s * np.minimum(1, 6.0 / np.maximum(L, 1e-6))
     im = bpy.data.images.new("evening", W, H, float_buffer=True); im.colorspace_settings.name = "Linear Rec.709"; im.pixels.foreach_set(np.dstack([s, np.ones((H, W))])[::-1].astype(np.float32).ravel()); im.update(); return im
+
+def game_sky(packs, sun, out, W=4096, top=62.0, bottom=-6.0):
+    """For the game: all the way round, from just under the horizon to `top` degrees, bright things squeezed (y = x / (1 + x))."""
+    p = load_hdr(packs); H = round(W * (top - bottom) / 360); az = ((np.arange(W) + .5) / W - .5) * 360; el = top - (np.arange(H) + .5) / H * (top - bottom); A, E = np.meshgrid(az, el); s = sample(p, A, E, sun["az"]) * SKY_GAIN
+    L = s.max(-1, keepdims=True); s = s * np.minimum(1, 14.0 / np.maximum(L, 1e-6)); y = s / (1 + s); y = np.where(y <= .0031308, y * 12.92, 1.055 * np.maximum(y, 1e-9) ** (1 / 2.4) - .055); Image.fromarray((np.clip(y, 0, 1) * 255).round().astype(np.uint8)).save(out); print("sky", W, H)
+
+if __name__ == "__main__":
+    import json, sys
+    HERE = os.path.dirname(os.path.abspath(__file__)); g = json.load(open(f"{HERE}/../../lib/toss/sets/garden.json")); game_sky(sys.argv[1], g["sun"], f"{sys.argv[2]}/out/sky.png")

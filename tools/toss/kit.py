@@ -35,6 +35,7 @@ class Bag:
             A = M[:3, :3]; P = P @ A.T + M[:3, 3]; N = unit(N @ np.linalg.inv(A)); 
             if np.linalg.det(A) < 0: F = F[:, ::-1]
         t = np.asarray(tint, float); t = np.tile(t, (len(P), 1)) if t.ndim == 1 else t
+        if len(U): U = U - np.floor(U.min(0) + 1e-6) # pictures repeat, so every piece starts in the first one (keeps the numbers small)
         self.parts.append([P, N, U, F + self.n, t]); self.n += len(P)
     def arrays(self):
         if not self.parts: return None
@@ -203,6 +204,7 @@ def from_objects(objs, tint=WHITE, uvmap=None):
     return np.concatenate(Ps), np.concatenate(Ns), np.concatenate(Us), np.concatenate(Fs)
 
 # ---------------------------------------------------------------- out again: a small .glb writer
+UVS = 16.0 # texture places are stored in sixteenths of this many repeats; the shader multiplies back
 class Glb:
     def __init__(self): self.j = {"asset": {"version": "2.0", "generator": "mind-the-window kit"}, "scene": 0, "scenes": [{"nodes": []}], "nodes": [], "meshes": [], "materials": [], "accessors": [], "bufferViews": [], "buffers": []}; self.b = bytearray(); self.mats = {}
     def acc(self, a, kind, target=None, norm=False):
@@ -219,7 +221,8 @@ class Glb:
         if name not in self.mats: self.mats[name] = len(self.j["materials"]); self.j["materials"].append({"name": name})
         return self.mats[name]
     def mesh(self, name, mat, P, N, U, F, tint=None, light=None, at=None, extras=None):
-        A = {"POSITION": self.acc(P.astype(np.float32), "VEC3", 34962), "NORMAL": self.acc(N.astype(np.float32), "VEC3", 34962), "TEXCOORD_0": self.acc(U.astype(np.float32), "VEC2", 34962)}
+        A = {"POSITION": self.acc(P.astype(np.float32), "VEC3", 34962), "NORMAL": self.acc(N.astype(np.float32), "VEC3", 34962), "TEXCOORD_0": self.acc(np.round(np.clip(U / UVS, 0, 1) * 65535).astype(np.uint16), "VEC2", 34962, True)}
+        if U.max() > UVS or U.min() < -1e-4: print("  texture places out of range in", name, U.min(), U.max())
         q = lambda c: np.round(np.clip(c, 0, 1) * 255).astype(np.uint8)
         if light is not None: A["COLOR_0"] = self.acc(q(light), "VEC4", 34962, True)
         if tint is not None: A["COLOR_1"] = self.acc(q(tint), "VEC4", 34962, True)

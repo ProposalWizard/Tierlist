@@ -73,14 +73,7 @@ def bake_all(g):
     zh = HZ - .02; o, im = plane("sun_house", [(x0, 0, zh), (x0, 3.2, zh), (x1, 3.2, zh), (x1, 0, zh)], hw, hh, [(0, 1), (1, 1), (1, 0), (0, 0)]); sheet[:hh, gw + fw:] = np.clip(flat(o, im, 40, {"DIRECT"}, "sun on the house")[..., 1] / (full * abs(SUNWARD[2])), 0, 1) # across = height, down = x0..x1
     sheet = soft(sheet[..., None], .8)[..., 0]; Image.fromarray((sheet * 255).round().astype(np.uint8)).save(f"{WORK}/out/sun.png")
 
-    glb = Glb()
-    for n, b in BAGS.items():
-        a = b.arrays()
-        if a is None: continue
-        P, N, U, Fc, C = a; kind, zone = n.split("@"); light = None; C = C.copy(); C[:, :3] = C[:, :3] / 1.6
-        if n in sky: light = np.hstack([enc(smooth_points(P, N, sky[n] + bounce[n])), sun[n][:, None]])
-        glb.mesh(n, kind, P, N, U, Fc, None if kind in ("glow",) else C, light)
-    glb.save(f"{WORK}/out/garden_raw.glb")
+    np.savez_compressed(f"{WORK}/out/points.npz", **{f"{n}|{k}": v for n in sky for k, v in (("sky", sky[n]), ("bounce", bounce[n]), ("sun", sun[n]))}); write(g)
     # what shiny things see: the garden from the middle of the lawn
     lights(1, DAPPLE, 1)
     for n in names:
@@ -96,7 +89,18 @@ def bake_all(g):
     im = bpy.data.images.load(f"{WORK}/out/pano.exr"); a = np.empty(256 * 128 * 4, np.float32); im.pixels.foreach_get(a); pano = a.reshape(128, 256, 4)[::-1, :, :3].copy(); print("panorama", f"{time.time() - t:.0f}s", pano.mean((0, 1)), pano.max(), flush=True)
     sh = harmonics(pano); Image.fromarray((np.sqrt(np.clip(pano / 16, 0, 1)) * 255).round().astype(np.uint8)).save(f"{WORK}/out/pano.png")
     json.dump({"lmax": LMAX, "sunE": SUN_E, "sunCol": list(sl.color), "sunward": SUNWARD.tolist(), "sheet": {"w": SW, "h": SH_, "gw": gw, "fw": fw, "hw": hw, "hh": hh}, "rects": rects, "tints": 1.6, "sh": sh.round(4).tolist(), "panoMax": 16}, open(f"{WORK}/out/light.json", "w"), indent=1)
-    np.savez_compressed(f"{WORK}/out/points.npz", **{f"{n}|{k}": v for n in sky for k, v in (("sky", sky[n]), ("bounce", bounce[n]), ("sun", sun[n]))}); print("baked", flush=True)
+    print("baked", flush=True)
+
+def write(g):
+    """The shapes with their light, as one file. Run alone (garden.py ... write) after a change that moved no points."""
+    d = np.load(f"{g['WORK']}/out/points.npz"); glb = Glb()
+    for n, b in g["BAGS"].items():
+        a = b.arrays()
+        if a is None: continue
+        P, N, U, Fc, C = a; light = None; C = C.copy(); C[:, :3] = C[:, :3] / 1.6
+        if f"{n}|sky" in d: assert len(d[f"{n}|sun"]) == len(P), f"{n} has changed: bake again"; light = np.hstack([enc(smooth_points(P, N, d[f"{n}|sky"] + d[f"{n}|bounce"])), d[f"{n}|sun"][:, None]])
+        glb.mesh(n, n.split("@")[0], P, N, U, Fc, C, light)
+    glb.save(f"{g['WORK']}/out/garden_raw.glb"); print("written", flush=True)
 
 def harmonics(pano):
     """The soft light from every side, as nine numbers a colour: what a white thing facing n sends back = sum(c * Y(n))."""
