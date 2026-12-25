@@ -11,7 +11,7 @@
  * Editor edits ticked for "the test page" play here.
  * ?skin=porcelain|…|dark and ?head=h1..h6: your look (the skin sheet, scripts/bench3d/skin.mjs).
  * ?rec=1: level 1's garden made like the Rec's picture (Harry, 25 Dec 2026, lib/star/garden3d/rec.ts), on a brand-new
- * career; &month=1..12 its weather (8 = August, when a career starts). Only here: the career's garden is unchanged.
+ * career; &month=1..12 its season (8 = August, when a career starts), &weather=rain for the shower instead of the sun after it. Only here: the career's garden is unchanged.
  */
 import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -66,6 +66,8 @@ function Garden3DTest() {
   const recAsked = params.get("rec") === "1";
   const month = Math.min(12, Math.max(1, Math.round(Number(params.get("month") ?? 8)) || 8));
   const [recOn, setRecOn] = useState(recAsked);
+  // its weather: the sun just out after the rain (the everyday one), or the rain itself (&weather=rain)
+  const [rainy, setRainy] = useState(params.get("weather") === "rain");
   const [lowCam, setLowCam] = useState(false);
   const [full, setFull] = useState(!recAsked);
   const [key, setKey] = useState(0);
@@ -127,9 +129,9 @@ function Garden3DTest() {
     if (on) { g?.place(...REC_SPOT); g?.debugCamera?.(...REC_CAMERA, lensToFov(30, window.innerWidth / window.innerHeight)); } else g?.debugCamera?.(null);
     setLowCam(on);
   };
-  const recBtns: [string, () => void][] = recAsked ? [[recOn ? "Like the Rec" : "Today's garden", () => { setRecOn((v) => !v); setLowCam(false); }], [lowCam ? "Low camera" : "Walking camera", () => setLow(!lowCam)]] : [];
+  const recBtns: [string, () => void][] = recAsked ? [[recOn ? "Like the Rec" : "Today's garden", () => { setRecOn((v) => !v); setLowCam(false); }], [rainy ? "Raining" : "Sun after rain", () => { setRainy((v) => !v); setLowCam(false); }], [lowCam ? "Low camera" : "Walking camera", () => setLow(!lowCam)]] : [];
   const garden = (
-    <Garden3D key={`${key}-${sky}-${full}-${arrive}-${recOn}`} career={career} sky={sky} arrive={arrive} where="test" embedded={!bare} rec={recOn ? { month } : null}
+    <Garden3D key={`${key}-${sky}-${full}-${arrive}-${recOn}-${rainy}`} career={career} sky={sky} arrive={arrive} where="test" embedded={!bare} rec={recOn ? { month, weather: rainy ? "rain" : "sun" } : null}
       onBack={() => router.push("/admin/star/g/places3d")} onShop={() => router.push("/star-shop3d-dev?door=1")} onCasino={() => setPlace("casino")} onTraining={() => setPlace("training")} onHouse={() => router.push("/star-home3d-dev")} onStreet={() => router.push("/star-street-dev")} />
   );
   if (bare) {

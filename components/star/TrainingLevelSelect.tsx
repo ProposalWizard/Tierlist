@@ -1,4 +1,5 @@
 "use client";
+import { shownSkill } from "@/lib/star/rating";
 import { useState } from "react";
 import type { CareerState, Skills } from "@/lib/star/types";
 import {
@@ -38,8 +39,9 @@ export default function TrainingLevelSelect({ career, skill, onPlay, onBack }: {
   const levels = starsOf(career, skill);
   const open = highestUnlocked(levels);
   const stars = totalStars(levels);
-  const value = career.skills[skill];
-  const ceiling = skillCeiling(career, skill, stars);
+  // On the card's own scale, so the card and these numbers agree (rating.ts shownSkill).
+  const value = shownSkill(career.skills[skill]);
+  const ceiling = shownSkill(skillCeiling(career, skill, stars));
   const { glow } = useClubTheme(career);
   const look = LOOK[skill];
   const a = look.accent;

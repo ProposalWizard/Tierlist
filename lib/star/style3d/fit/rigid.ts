@@ -597,10 +597,10 @@ export interface GlassesColours { frame: string; lens: string; arm: string; shin
 /**
  * Sunglasses on this head (bind space). Placed by: the side of the head at the temples (the scale: the front's
  * outer edge 4 mm outside them), the eye line (height), the face's front behind each lens (depth, 10 mm clear: a cheek half carried by the neck rises 3 to 5 mm toward the lens when the head turns).
- * The arms swing out on their hinges just enough to clear the side of the head (one angle), then run straight
- * back to over the ear and bend down behind it.
+ * The arms swing on their hinges just enough to clear the temple, rest on the top of the ear and bend down behind it.
+ * `earFront`: the front of this head's ear (beardFit.ts), when it is known.
  */
-export function buildGlasses(T: Three, h: HeadFit, eyeY: number, col: GlassesColours): { geo: THREE.BufferGeometry; rigid: RigidInfo } | null {
+export function buildGlasses(T: Three, h: HeadFit, eyeY: number, col: GlassesColours, earFront?: number): { geo: THREE.BufferGeometry; rigid: RigidInfo } | null {
   const G = GLASSES;
   const cx = h.c[0] / 1000, cz = h.c[2] / 1000;
   const ey = h.eye[1] / 1000;
@@ -633,24 +633,24 @@ export function buildGlasses(T: Three, h: HeadFit, eyeY: number, col: GlassesCol
   front.forEach((g) => g.dispose());
   fg.applyMatrix4(new T.Matrix4().makeScale(s, s, s).premultiply(new T.Matrix4().makeTranslation(o.x, o.y, o.z)));
   parts.push({ g: fg, rigid: true });
-  // ── the arms: straight bars on the hinges, swung out to clear the head, bent down behind the ear ──
+  // ── the arms (25 Dec 2026, Harry: "glasses not on ears"): off the hinge along the temple, over the notch where the top of
+  //    the ear meets the head, and down behind it. They used to swing out round the whole ear and stop in the air ──
   const armY = ly + 0.006 * s;
-  const ear = Math.min(h.earL[2], h.earR[2]) / 1000;
-  const zEnd = ear - 0.006;
+  const tip = Math.min(h.earL[2], h.earR[2]) / 1000, k = Math.min(1, (h.earL[0] - h.earR[0]) / 246);     // (a smaller head has smaller ears)
+  const ef = earFront ?? tip + 0.049 * k, yTop = eyeY + 0.03 * k;
   for (const sd of [-1, 1]) {
-    const hx = G.half * s + G.armT / 2, hz = zl - 0.0035;
-    // the one swing angle: the arm's inner face 4 mm off the side of the head all along it (room for the head to turn on its neck)
+    const hx = G.half * s + G.armT / 2, hz = zl - 0.0035, z1 = ef + 0.005;
+    // the swing on the hinge: the arm's inner face 7 mm off the temple (it swells that much as the head turns) all the way to the ear
     let ang = 0;
-    for (let k = 1; k <= 12; k++) {
-      const z = hz + ((zEnd - hz) * k) / 12;
-      const need = headSide(h, eyeY, armY, z) + 0.004 + G.armT / 2 - hx;
-      if (need > 0) ang = Math.max(ang, Math.atan2(need, hz - z));
+    for (let q = 1; q <= 12; q++) {
+      const z = hz + ((z1 - hz) * q) / 12;
+      ang = Math.max(ang, Math.atan2(headSide(h, eyeY, armY + ((yTop - armY) * q) / 12, z) + 0.007 + G.armT / 2 - hx, hz - z));
     }
-    const len = (hz - zEnd) / Math.cos(ang);
-    const dirA = new T.Vector3(sd * Math.sin(ang), 0, -Math.cos(ang));
-    const p0 = new T.Vector3(cx + sd * hx, armY, hz), p1 = p0.clone().addScaledVector(dirA, len);
-    const p2 = p1.clone().addScaledVector(dirA, 0.016).add(new T.Vector3(0, -0.02, 0));
-    parts.push({ g: paint(T, flatBar(T, [p0, p0.clone().lerp(p1, 0.5), p1, p1.clone().lerp(p2, 0.5), p2], G.armH, G.armT), col.arm, col.shine, 0.2), rigid: false });
+    const x1 = hx + Math.tan(ang) * (hz - z1), P = (x: number, y: number, z: number) => new T.Vector3(cx + sd * x, y, z);
+    // (what goes on down behind the ear cannot be seen, and there it was inside the ear: the arm ends resting on its top)
+    const xOut = (z: number) => Math.max(x1, headSide(h, eyeY, yTop + 0.005, z) + 0.004 + G.armT / 2);
+    const path = [P(hx, armY, hz), P((hx + x1) / 2, (armY + yTop) / 2 - 0.001, (hz + z1) / 2), P(x1, yTop, z1), P(xOut(ef - 0.004 * k), yTop + 0.007, ef - 0.001 * k), P(xOut(ef - 0.006 * k), yTop + 0.01, ef - 0.006 * k)];
+    parts.push({ g: paint(T, flatBar(T, path, G.armH, G.armT), col.arm, col.shine, 0.2), rigid: false });
   }
   const merged = mergeParts(parts);
   if (!merged) return null;

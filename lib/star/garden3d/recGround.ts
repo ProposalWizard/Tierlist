@@ -8,6 +8,8 @@
  */
 import { cv, noiseCanvas, tex, type P3 } from "../cutscene/storyOutKit";
 import type { RecLook } from "./recLook";
+import type { Person3D } from "../people3d";
+import { thinSkin } from "./recThin";
 import { FLAG_METRES, flagTile, grassTile, gravelTile, groundMap, MAP_RECT, mudTile, puddleSky, shopMirror, type Bytes } from "./recPaint";
 
 /** The shop's front as the puddles see it: its middle, how far north it stands, half as wide as the picture, how high the picture goes. */
@@ -16,7 +18,7 @@ const MIRROR = { x: 0, z: -9, half: 7, high: 9.2 };
 const HEAD = `
 uniform sampler2D tA, tB, tC, tD, tM, tE, tN;
 uniform vec4 uRect, uSc, uShop;
-uniform vec2 uMan;
+uniform vec3 uStone;
 uniform float uT, uRain, uWet;
 varying vec3 vGW;
 float gPud = 0.0, gHard = 0.0;
@@ -53,7 +55,7 @@ const COLOUR = `
     cb *= 1.0 + mid * 0.5;
     vec4 c4 = texture2D(tC, w * uSc.z);
     float h = c4.a;
-    vec3 cc = c4.rgb * (1.0 + big * 0.3), cd = texture2D(tD, w * uSc.w).rgb * (1.0 + mid * 0.4);
+    vec3 cc = c4.rgb * uStone * (1.0 + big * 0.3), cd = texture2D(tD, w * uSc.w).rgb * (1.0 + mid * 0.4);
     float kb = smoothstep(0.42, 0.6, mk.r + fine * 0.5 + mid * 0.75);
     float kd = smoothstep(0.42, 0.6, mk.a + mid * 0.5 + fine * 0.35);
     // at a path's edge the grass comes in along the joints first, and the proud stones go last
@@ -93,15 +95,6 @@ const SHINE = `
     float hit = step(R.z, -1e-3) * step(0.0, s) * smoothstep(0.0, 0.01, q.x) * smoothstep(1.0, 0.99, q.x) * step(q.y, 0.99) * shop.a;
     // (greyer than it stands: red brick in a puddle read as a rust stain)
     sky = mix(sky, mix(vec3(dot(shop.rgb, vec3(0.2126, 0.7152, 0.0722))), shop.rgb, 0.6), hit * 0.6);
-#ifndef REC_LOW
-    // and him, upside down in the water he stands by: legs, coat, head
-    {
-      vec2 rd = R.xz / hz, to = uMan - vGW.xz; float along = dot(to, rd), off = abs(to.x * rd.y - to.y * rd.x), y = el * along;
-      float legs = smoothstep(0.1, 0.035, abs(off - 0.1)), coat = smoothstep(0.3, 0.17, off + 0.34 * max(0.0, y - 1.28)), head = smoothstep(0.125, 0.085, length(vec2(off, (y - 1.62) * 0.8)));
-      float him = step(0.0, along) * step(0.0, y) * max(max(legs * smoothstep(0.95, 0.8, y), coat * smoothstep(0.78, 0.84, y) * smoothstep(1.54, 1.42, y)), head);
-      sky = mix(sky, y < 0.8 ? vec3(0.012, 0.014, 0.02) : y < 1.48 ? vec3(0.07, 0.08, 0.1) : vec3(0.05, 0.032, 0.024), him * (0.12 + 0.55 * still));
-    }
-#endif
     float shine = max(still * (0.46 + 0.54 * fr), uWet * gHard * fr * 0.5);
     sky *= mix(1.0, 0.92, still) * (1.0 + clamp((rp.x + rp.y) * 0.8, -0.42, 0.6) * still);
     outgoingLight = mix(outgoingLight, sky, clamp(shine, 0.0, 1.0));
@@ -119,7 +112,23 @@ const SHINE = `
   }
   #include <opaque_fragment>`;
 
-export interface RecGround { mesh: any; update(t: number): void; /** Lamp i: where it is, half its width, its colour and strength. */ lamp(i: number, at: P3, half: number, color: string, k: number): void; /** Where he stands, for the water. */ man(x: number, z: number): void; dispose(): void }
+/** Where the look from the eye to his upside-down self goes through the ground: is there water there? (the same sum as COLOUR's) */
+const MIRROR_FRAG = `
+  {
+    vec3 d = vMirror - cameraPosition; vec2 w = cameraPosition.xz + d.xz * (cameraPosition.y / max(cameraPosition.y - vMirror.y, 1e-3));
+    vec4 mk = texture2D(rtM, (w - ruRect.xy) * ruRect.zw);
+    float fine = texture2D(rtN, w * 0.61).r - 0.5, mid = texture2D(rtN, w * 0.23 + 0.31).g - 0.5, h = texture2D(rtC, w * ruSc.z).a;
+    float kc = smoothstep(0.42, 0.56, mk.b + (mid * 0.5 + fine * 0.3) * 0.7 + (h - 0.66) * 0.6 * (1.0 - smoothstep(0.55, 0.97, mk.b)));
+    float pud = smoothstep(0.5, 0.57, mk.g + mid * 0.34 + fine * 0.1 - kc * (h - 0.66) * 0.75) * step(0.02, mk.g);
+    float ct = clamp(-normalize(d).y, 0.0, 1.0), fr = 0.07 + 0.93 * pow(1.0 - ct, 3.6);
+    // still water holds him well; wet stone only a breath of him, gone by the knee
+    float k = max(pud * (0.66 + 0.3 * fr), ruWet * kc * smoothstep(0.3, 0.66, h) * 0.22 * smoothstep(-0.7, 0.0, vMirror.y));
+    if (k < 0.01) discard;
+    outgoingLight = mix(diffuseColor.rgb, outgoingLight, 0.35) * 0.62; diffuseColor.a = k;
+  }
+  gl_FragColor = vec4(outgoingLight, diffuseColor.a);`;
+
+export interface RecGround { mesh: any; update(t: number): void; /** Lamp i: where it is, half its width, its colour and strength. */ lamp(i: number, at: P3, half: number, color: string, k: number): void; /** Him, upside down in the water: his own body and clothes with their feet on his, seen only where water lies. */ mirror(you: Person3D): any[]; dispose(): void }
 
 export function recGround(T: any, L: RecLook, low: boolean, lamps: number): RecGround {
   const own: any[] = [], pic = (c: HTMLCanvasElement, o: any = {}) => { const x = tex(T, c, { repeat: true, aniso: low ? 2 : 8, ...o }); own.push(x); return x; };
@@ -138,7 +147,7 @@ export function recGround(T: any, L: RecLook, low: boolean, lamps: number): RecG
     tM: { value: bytes(groundMap(low ? 512 : 1024), {}) }, tE: { value: pic(mc, { mips: false, aniso: 1, repeat: false }) }, tN: { value: pic(noiseCanvas(), { srgb: false }) },
     uRect: { value: new T.Vector4(MAP_RECT[0], MAP_RECT[1], 1 / MAP_RECT[2], 1 / MAP_RECT[3]) }, uSc: { value: new T.Vector4(0.46, 0.34, 1 / FLAG_METRES, 0.7) },
     uShop: { value: new T.Vector4(MIRROR.x, MIRROR.z, MIRROR.half, MIRROR.high) },
-    uMan: { value: new T.Vector2(0, 999) }, uT: { value: 0 }, uRain: { value: Math.min(1, L.rain * 2.6) }, uWet: { value: L.wet },
+    uStone: { value: new T.Vector3(...L.stone) }, uT: { value: 0 }, uRain: { value: Math.min(1, L.rain * 2.6) }, uWet: { value: L.wet },
     uLp: { value: Array.from({ length: lamps }, () => new T.Vector4(0, 1, 0, 0.1)) }, uLc: { value: Array.from({ length: lamps }, () => new T.Vector3()) },
   };
   const m = new T.MeshStandardMaterial({ color: "#ffffff", roughness: 0.95, metalness: 0 });
@@ -154,7 +163,27 @@ export function recGround(T: any, L: RecLook, low: boolean, lamps: number): RecG
     mesh,
     update(t) { u.uT.value = t; },
     lamp(i, at, half, color, k) { u.uLp.value[i]?.set(at[0], at[1], at[2], half); const c = new T.Color(color); u.uLc.value[i]?.set(c.r * k, c.g * k, c.b * k); },
-    man(x, z) { u.uMan.value.set(x, z); },
+    mirror(you) {
+      const out: any[] = []; mesh.renderOrder = -5; you.root.updateMatrixWorld(true);
+      const from: any[] = []; you.root.traverse((x: any) => { if (x.isSkinnedMesh && x.visible && x !== you.outline && x.name !== "ClothInk") from.push(x); });
+      for (const x of from) {
+        const was = x.material, mat = was.clone(), key = was.customProgramCacheKey?.() ?? ""; mat.defines = was.defines ? { ...was.defines } : undefined;
+        // drawn straight after the ground and before everything that stands on it; never under anything, and nothing is hidden by it
+        Object.assign(mat, { side: T.BackSide, depthTest: false, depthWrite: false, transparent: false, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor });
+        mat.onBeforeCompile = (sh: any, r: any) => {
+          was.onBeforeCompile.call(was, sh, r); for (const n of ["tM", "tN", "tC", "uRect", "uSc", "uT", "uRain", "uWet"]) sh.uniforms[`r${n}`] = u[n];
+          sh.vertexShader = `varying vec3 vMirror;\nuniform float ruT, ruRain;\n${sh.vertexShader}`.replace("#include <project_vertex>", `#include <project_vertex>
+  { vec4 rw = modelMatrix * vec4(transformed, 1.0); float up = rw.y; rw.y = -up;
+    rw.x += (sin(up * 13.0 + ruT * 2.3) * 0.5 + sin(up * 29.0 - ruT * 3.7) * 0.3) * (0.006 + 0.022 * ruRain) * (0.4 + up);
+    vMirror = rw.xyz; gl_Position = projectionMatrix * viewMatrix * rw; }`);
+          sh.fragmentShader = `varying vec3 vMirror;\nuniform sampler2D rtM, rtN, rtC;\nuniform vec4 ruRect, ruSc;\nuniform float ruWet;\n${sh.fragmentShader}`.replace("#include <opaque_fragment>", MIRROR_FRAG);
+        };
+        mat.customProgramCacheKey = () => `${key}-rec-mirror`;
+        const m = new T.SkinnedMesh(thinSkin(T, x, 0.055) ?? x.geometry, mat); m.name = "rec-mirror"; m.renderOrder = -4 + out.length * 0.1; m.frustumCulled = false; m.castShadow = m.receiveShadow = false;
+        m.position.copy(x.position); m.quaternion.copy(x.quaternion); m.scale.copy(x.scale); x.parent.add(m); m.bind(x.skeleton, x.bindMatrix); out.push(m);
+      }
+      return out;
+    },
     dispose() { for (const x of own) x.dispose(); },
   };
 }

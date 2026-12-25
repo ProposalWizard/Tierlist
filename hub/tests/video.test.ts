@@ -112,6 +112,14 @@ describe("the history", () => {
     tick(); set({ stage: "script", series: "Where are they now" }); expect(w.as(harry, "video.get", { id: v.id }).events.slice(0, 2).map((e) => e.kind)).toEqual(["stage", "changed"]);
     tick(); w.as(helper, "video.archive", { id: v.id }); expect(w.as(harry, "video.get", { id: v.id }).events[0]).toMatchObject({ kind: "changed", by: "u_help", data: { was: { away: false }, now: { away: true } } }); w.as(helper, "video.restore", { id: v.id }); expect(w.as(harry, "video.get", { id: v.id }).events[0]!.kind).toBe("stage");
   });
+  it("lets an owner take old names and dates out of its history for good, and leaves what happened", () => {
+    const { w, v } = told(), later = () => { w.clock.now += 11 * 60_000; }, all = () => JSON.stringify(w.db.all("SELECT * FROM events")), kinds = () => w.as(harry, "events.list", { videoId: v.id }).map((e) => e.kind);
+    w.as(harry, "video.update", { id: v.id, title: "The secret trick", hook: "Don't say a word" }); later(); w.as(harry, "video.update", { id: v.id, stage: "making" }); w.as(claude, "video.working", { id: v.id, text: "Making the images" }); later(); w.as(harry, "video.update", { id: v.id, title: "One on one", hook: null });
+    expect(all()).toContain("The secret trick"); expect(all()).toContain("Don't say a word"); const was = kinds(); expect(was).toEqual(["changed", "working", "stage", "changed", "video_made"]);
+    for (const who of [helper, claude, viewer]) expect(() => w.as(who, "video.forget", { id: v.id }), who.name).toThrow(); expect(kinds()).toEqual(was);
+    expect(w.as(harry, "video.forget", { id: v.id })).toEqual({ gone: 2 }); expect(all()).not.toMatch(/secret|say a word|Real Madrid 2018/); expect(kinds()).toEqual(["working", "stage", "video_made"]);
+    expect(w.as(harry, "events.list", { videoId: v.id }).map((e) => e.text)).toEqual(["001 One on one: Making the images", "001 One on one: Idea to Making", "001 One on one"]); expect(w.as(harry, "video.forget", { id: v.id })).toEqual({ gone: 0 });
+  });
   it("writes a line for each of many, and sends no message for each of them", () => {
     const { w, v } = told(), ids = [v.id, ...[1, 2, 3].map((i) => w.as(harry, "video.create", { title: `Another ${i}` }).id)]; w.as(harry, "hook.save", { name: "Everything", url: "https://example.com/x", kinds: ["changed", "stage"] });
     const jobs = () => w.in((c) => c.count("SELECT count(*) n FROM jobs WHERE kind='hook.send'")), of = (id: string) => w.as(harry, "events.list", { videoId: id }).map((e) => e.kind);
@@ -122,7 +130,7 @@ describe("the history", () => {
   it("follows a post, with dates that stay true", () => {
     const { w, v, yt, acc, news, read } = told(), tt = acc("tiktok", "Knowit: Daily"), tick = () => { w.clock.now += 60_000; }; w.upload(mikey, v.id); news();
     tick(); const p = w.as(claude, "post.prepare", { videoId: v.id, day: "2026-12-29", time: "18:00", accounts: [{ accountId: yt.id }, { accountId: tt.id }] }); expect(news()).toEqual(["Mikey's Claude: Got a post ready for Tue 29 Dec, 18:00"]);
-    tick(); w.as(trusted, "post.approve", { id: p.id, said: "yes, post it" }); expect(news()).toEqual(['Mikey: Said yes to the post for Tue 29 Dec, 18:00 (Passed on by Mikey\'s Claude: "yes, post it")', "Mikey: Approved version 1"]);
+    tick(); w.as(trusted, "post.approve", { id: p.id, said: "yes, post it", seen: p.print }); expect(news()).toEqual(['Mikey: Said yes to the post for Tue 29 Dec, 18:00 (Passed on by Mikey\'s Claude: "yes, post it")', "Mikey: Approved version 1"]);
     tick(); w.as(harry, "post.move", { id: p.id, day: "2027-01-04", time: "19:00" }); tick(); w.as(helper, "post.move", { id: p.id, day: "2026-12-28", time: "19:30" });
     expect(news()).toEqual(["Sam: The post needs a new yes (The time changed.)", "Sam: Moved the post to Mon 28 Dec, 19:30", "Harry: Moved the post to Mon 4 Jan, 19:00"]);
     w.clock.now = Date.parse("2026-12-28T20:00:00Z"); w.in((c) => postMissed(c, p.id)); expect(news()).toEqual(["The hub: Nobody said yes in time"]);

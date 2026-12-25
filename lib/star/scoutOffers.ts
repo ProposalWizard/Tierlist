@@ -282,17 +282,17 @@ function pick<T>(arr: readonly T[], rng: () => number): T {
 }
 
 const PITCHES = [
-  "We watched you all afternoon. We'd like you here.",
-  "You're rough, but there's something there. Come and work.",
-  "We've had our eye out for someone like you.",
-  "You'll have to earn it, but the door's open.",
-  "Sign, and we'll get you playing.",
+  "I only came for an hour. I've been here all day. D'you want to come and play for us?",
+  "You're rough. You're very rough. Come in Monday.",
+  "I've been round nine of these. You're the first one I've written down.",
+  "You'd have to earn it. Nobody gets given it. There's a peg, though.",
+  "Sign that and we'll get you a game. Have you got a pen? I've got a pen.",
 ];
 
 const BIG_PITCHES = [
-  "We don't do this often. We're doing it for you.",
-  "You were the best thing on that pitch today.",
-  "You'll start in the youth side. You won't stay there.",
+  "We don't do this. I've had to ring somebody. We're doing it.",
+  "I've got you down three times here. Same name. I wrote it down three times.",
+  "You'd be in with the youth side to start. To start.",
 ];
 
 /**
@@ -420,7 +420,7 @@ export function trialOffers(trialScore: number, rng: () => number, ctx: ScoutCon
 
 /** Push a manager too far and he does not walk: this is what is left on the table. */
 export const SOURED_OFFER_SHARE = 0.8;
-export const SOURED_PITCH = "You pushed us too far. This is our final offer — take it or leave it.";
+export const SOURED_PITCH = "No. You've had your go. That's our final offer, take it or leave it.";
 
 /** For the screen: which league an offer is from, in words. */
 export function offerLeagueName(offer: ScoutOffer): string {

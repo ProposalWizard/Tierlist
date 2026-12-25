@@ -61,8 +61,9 @@ export interface EngineFrameFigure {
    * (+1 to a higher x, -1 to a lower) and which flick of the run it was. The 3D view plays it once per `n`.
    * A man who goes in for the ball on that run: how he is sold (skillMoves.ts SOLD) and the side he goes; `free` once you
    * are past him, when the run has no more use for him and he can go where his own feet take him.
+   * `feint`: a step-over and no more: the foot goes round the ball and he runs on (`dir` is still the way it opens).
    */
-  skill?: { id: string; dir: 1 | -1; n: number; free?: boolean } | null;
+  skill?: { id: string; dir: 1 | -1; n: number; free?: boolean; feint?: boolean } | null;
 }
 
 /** The marks the 2D picture lays on the grass during a dribble run, for a 3D view to lay on its own. */

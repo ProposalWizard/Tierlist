@@ -91,7 +91,7 @@ export const swipeRules = {
     c.t.swipes.patch(s.id, { ...(title ? { title } : {}), ...(a.author && !s.author ? { author: a.author } : {}), ...(a.authorUrl && !s.authorUrl ? { authorUrl: a.authorUrl } : {}), ...(a.thumbUrl !== undefined ? { thumbUrl: a.thumbUrl } : {}), ...(a.kind && !s.kind ? { kind: a.kind } : {}), ...(a.seconds && !s.seconds ? { seconds: a.seconds } : {}), ...(a.views && s.views == null ? { views: a.views } : {}), lookAt: null, lookTries: 0, lookedAt: c.now, stateNote: a.note ?? null, ...(s.state !== "read" ? { state: a.failed ? "failed" : "new" } : {}) });
     return { ok: true, id: s.id, picture: !s.thumbId };
   }),
-  "swipes.list": query(["swipes", "files"], z.object({ q: zMaybe(200).optional(), platform: z.string().max(30).optional(), tag: z.string().max(40).optional(), kind: z.enum(KINDS).optional(), unread: z.boolean().optional(), archived: z.boolean().optional(), limit: z.number().int().min(1).max(1000).optional() }).strict(), (c, a) => {
+  "swipes.list": query(["swipes", "files", "videos"], z.object({ q: zMaybe(200).optional(), platform: z.string().max(30).optional(), tag: z.string().max(40).optional(), kind: z.enum(KINDS).optional(), unread: z.boolean().optional(), archived: z.boolean().optional(), limit: z.number().int().min(1).max(1000).optional() }).strict(), (c, a) => {
     // A pasted link asks "do we have this one?"
     const l = a.q ? linkIn(a.q) : null; if (l) { const s = knownSwipe(c, cleanLink(l)); return s && !!s.archivedAt === !!a.archived ? swipeViews(c, [s]) : []; }
     const w = [a.archived ? "archivedAt IS NOT NULL AND joinedTo IS NULL" : "archivedAt IS NULL"], v: (string | number)[] = [];
@@ -99,7 +99,7 @@ export const swipeRules = {
     if (a.q) { const q = needle(a.q); w.push(has("title", "author", "note", "tags", "hook", "read")); v.push(q, q, q, q, q, q); }
     return swipeViews(c, c.t.swipes.where(`${w.join(" AND ")} ORDER BY at DESC, rowid LIMIT ${a.limit ?? 500}`, ...v));
   }),
-  "swipe.get": query(["swipes", "files"], z.object({ id: zId }).strict(), (c, a) => one(c, a.id)),
+  "swipe.get": query(["swipes", "files", "videos"], z.object({ id: zId }).strict(), (c, a) => one(c, a.id)),
   /** For places that hold examples by id. A joined one answers under the id that was asked for. */
-  "swipe.many": query(["swipes", "files"], z.object({ ids: z.array(zId).max(60) }).strict(), (c, a) => { const ids = a.ids.filter((id) => c.t.swipes.get(id)); return swipeViews(c, ids.map((id) => swipe(c, id))).map((s, i) => ({ ...s, id: ids[i]! })); }),
+  "swipe.many": query(["swipes", "files", "videos"], z.object({ ids: z.array(zId).max(60) }).strict(), (c, a) => { const ids = a.ids.filter((id) => c.t.swipes.get(id)); return swipeViews(c, ids.map((id) => swipe(c, id))).map((s, i) => ({ ...s, id: ids[i]! })); }),
 };

@@ -41,12 +41,13 @@ import { installShadowCache } from "../three3d/shadowCache";
 import { cullSkinned } from "../three3d/cullPeople";
 import { withMeshopt } from "../three3d/meshopt";
 import { makeRealBall } from "../three3d/realBall";
-import { loadPeople3d, makePerson3d, dressPerson3d, relaxHands, setToonBuild, setPeople3dOutlineRes, type Person3D, type PersonLook } from "../people3d";
+import { loadPeople3d, makePerson3d, dressPerson3d, relaxHands, turnBoneInBody, setToonBuild, setPeople3dOutlineRes, type Person3D, type PersonLook } from "../people3d";
 import { people3dLook } from "../look3d";
 import { matchPlayerStyle, matchPlayersStyleLook } from "./toon/matchLook";
 import { HOME_MATCH_BUILD, MATCH_LIGHT } from "./toon/shader";
 import { playerLookFor } from "../playerLook";
-import { storyHeads, storyKit, storyMan, storyOn } from "../storyMode/match/people"; // story mode only: null in the real game
+import { activeFoot } from "../kickFoot";
+import { storyDraw, storyHeads, storyKit, storyMan, storyOn } from "../storyMode/match/people"; // story mode only: null in the real game
 import { TOON_PLAYER_HEADS, toonBodyFor, toonHeadFor, toonHairFor, toonSkinFor, toonYou, type ToonHead } from "./toon/bodies";
 import { addClips, clipInfo, ClipPlayer, loadAnims3d } from "../three3d/footballAnims";
 import { createSkillPlay } from "./skillPlay";
@@ -248,6 +249,8 @@ export async function createEngineView(container: HTMLElement, o: { def: StyleDe
     loadPeople3d(loader, "player", body, storyOn() ? [...TOON_PLAYER_HEADS, ...storyHeads()] : TOON_PLAYER_HEADS, mStyle), loadPeople3d(loader, "anims", body), // a match has no suits: the six player heads only
     loadAnims3d(loader, "football").catch(() => null),
   ]);
+  // the men's own faces and hairlines (toon/matchFace.ts); on Low they keep the head file's
+  const manFaces = tier === "low" ? null : await import("./toon/matchFace").catch(() => null);
 
   // ── renderer: at the phone's own pixel density (2 on High), so nothing is "pixelly" ──
   const { renderer, release, isOwner } = acquireRenderer(THREE, container, prof);
@@ -645,10 +648,13 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   // "Players in a 3D match: Style A" (toon/matchLook.ts): every man lit like the Home player, with an ink edge (toon/shader.ts HOME_LIGHT)
   const homeMen = toonOn && matchPlayersStyleLook() === "styleA";
   // ...and built like him: a bigger head and broader at this small size (a man is ~6% of the screen; HOME_MATCH_BUILD)
-  const homeLook = homeMen ? HOME_MATCH_BUILD.look : undefined;
   if (o.def.real) void import("./real/ball").then(({ setHBallLightRing }) => setHBallLightRing(!homeMen)).catch(() => {});
   // The stadium's own light on every match man (toon/shader.ts MATCH_LIGHT; Harry, 25 Dec 2026: "why are the players
   // so BRIGHT"): one set of numbers shared by all the men, changed with the time of day and turned with the camera.
+  const sDraw = storyDraw(); // story mode only: null in the real game
+  // (built like the talking scenes' man: his own head and shoulders. The bones, and so his feet and reach, are the same)
+  const homeLook = homeMen && !sDraw ? HOME_MATCH_BUILD.look : undefined;
+  const menOutlinePx = homeMen ? sDraw?.outlinePx ?? SMALL_MEN.outlinePx : 0;
   const matchU = {
     uHomeSky: { value: new THREE.Vector3() }, uHomeGnd: { value: new THREE.Vector3() }, uHomeSunC: { value: new THREE.Vector3() },
     uHomeSun: { value: new THREE.Vector3(-0.5, 0.75, 0.45).normalize() }, uHomeK: { value: new THREE.Vector4(1, 0.4, 0.35, 0) },
@@ -658,7 +664,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const lightMatchMen = (tod: TimeOfDay) => {
     if (tod !== litTod) {
       litTod = tod;
-      const l = MATCH_LIGHT[tod];
+      const l = sDraw?.light ?? MATCH_LIGHT[tod];
       matchU.uHomeSky.value.set(l.sky[0], l.sky[1], l.sky[2]); matchU.uHomeGnd.value.set(l.ground[0], l.ground[1], l.ground[2]);
       matchU.uHomeSunC.value.set(l.sun[0], l.sun[1], l.sun[2]); matchU.uHomeK.value.set(1, l.sunInShade, l.side, 0);
     }
@@ -673,7 +679,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (hu) hu.x = homeMen ? 1 : 0;
     if (hu && homeMen) Object.assign(pu, matchU);
     // a small man reads cleanly (smallMen.ts): flat cel, a softer skin/hair picture, no kit weave at 35 px
-    if (pu.uSmall?.value) pu.uSmall.value.set(homeMen && SMALL_MEN.flatCel ? 1 : 0, homeMen ? SMALL_MEN.mapBias : 0, 0, 0);
+    if (pu.uSmall?.value) pu.uSmall.value.set(homeMen && SMALL_MEN.flatCel && !sDraw ? 1 : 0, homeMen ? sDraw?.mapBias ?? SMALL_MEN.mapBias : 0, 0, 0);
+    if (sDraw && pu.uKit2?.value) pu.uKit2.value.w = 1;
+    if (sDraw) (p.outline.material as any).color?.set(sDraw.ink);
     if (pu.uCloth?.value && homeMen && !SMALL_MEN.kitNoise) { pu.uCloth.value.x = 0; pu.uCloth.value.y = 0; }
   };
   const spareBins = new Map<string, Person3D[]>();
@@ -681,7 +689,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const spares = { push: (p: Person3D) => bin(p.toonHead).push(p), pop: () => Array.from(spareBins.values()).find((l) => l.length)?.pop() };
   let built = 0;
   const buildShell = (th?: ToonHead) => {
-    const p = makePerson3d(THREE, SK, model, animG, { outline: prof.outlines ? 0.005 : 0, outlinePx: homeMen && SMALL_MEN.outlinePx > 0 ? SMALL_MEN.outlinePx : undefined, castShadow: prof.shadows, toonHead: toonOn ? (th ?? TOON_PLAYER_HEADS[built % TOON_PLAYER_HEADS.length]) : undefined, toonBody: toonOn ? "c1" : undefined, toonLook: homeLook });
+    const p = makePerson3d(THREE, SK, model, animG, { outline: prof.outlines ? 0.005 : 0, outlinePx: menOutlinePx > 0 ? menOutlinePx : undefined, castShadow: prof.shadows, toonHead: toonOn ? (th ?? TOON_PLAYER_HEADS[built % TOON_PLAYER_HEADS.length]) : undefined, toonBody: toonOn ? "c1" : undefined, toonLook: homeLook });
     if (fb) addClips(THREE, p, fb as any);
     homeLight(p);
     cullSkinned(THREE, p.root); // off-screen men are not drawn (three3d/cullPeople.ts)
@@ -764,10 +772,10 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const tb = toonOn ? (sid === "you" && !st ? toonYou().body : ml ? ml.body : toonBodyFor(sid)) : undefined;
     const th = toonOn ? (sid === "you" && !st ? toonYou().head : ml ? ml.head : toonHeadFor(sid)) : undefined;
     const spare = bin(th).pop();
-    const p = spare ?? makePerson3d(THREE, SK, model, animG, { outline: prof.outlines ? 0.005 : 0, outlinePx: homeMen && SMALL_MEN.outlinePx > 0 ? SMALL_MEN.outlinePx : undefined, castShadow: prof.shadows, toonBody: tb, toonHead: th, toonLook: homeLook });
+    const p = spare ?? makePerson3d(THREE, SK, model, animG, { outline: prof.outlines ? 0.005 : 0, outlinePx: menOutlinePx > 0 ? menOutlinePx : undefined, castShadow: prof.shadows, toonBody: tb, toonHead: th, toonLook: homeLook });
     if (!spare) { built++; cullSkinned(THREE, p.root); matchSizedMap(p); homeLight(p); }
     if (tb) setToonBuild(p, tb);
-    if (tb && homeMen) p.root.children[0]?.scale.multiply(new THREE.Vector3(...HOME_MATCH_BUILD.across)).multiply(new THREE.Vector3(1, ml?.height ?? 1, 1));
+    if (tb && homeMen) p.root.children[0]?.scale.multiply(sDraw ? new THREE.Vector3(1, 1, 1) : new THREE.Vector3(...HOME_MATCH_BUILD.across)).multiply(new THREE.Vector3(1, ml?.height ?? 1, 1));
     // the keeper a little taller than his team (Harry, 13 Oct 2026). His own build, under the root, so his
     // root stays SIZE3D.keeper (size3d.ts): one fixed size, the same in every chance and every frame.
     if (sid === "keeper" && (tb || !spare)) p.root.children[0]?.scale.multiply(new THREE.Vector3(1.03, KEEPER_TALL, 1.03));
@@ -778,12 +786,16 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       ...(st?.plain ? { suit: { coat: shirt, trousers: shorts, shirt: st.plain, tie: st.plain, shoes: st.boots } } : {}), // his own clothes (the cage, the garages)
       // his haircut and beard (bald, waves, cornrows, stubble, beard off: playerLook.ts → people/likeness.ts)
       ...(ml ? { hairCut: ml.hairCut, browDark: ml.browDark } : {}),
+      // (you: the barber's cut and style, as everywhere else)
       ...(st?.hairMesh ? { hairMesh: st.hairMesh } : {}),
-      accessories: [...(sid === "keeper" ? [{ slot: "hands" as const, color: "#f5f5f5", color2: "#16a34a" }] : []), ...(ml ? [{ slot: "boots" as const, color: ml.boots }] : []), ...(sid === "you" && !st && toonOn && toonYou().boots ? [bootWorn(toonYou().boots!)] : [])],
+      ...(sid === "you" && !st && toonOn && toonYou().hairLook?.head === th ? { hairCut: toonYou().hairLook!.cut, hairMesh: toonYou().hairLook!.mesh ?? null } : {}),
+      accessories: [...(sid === "keeper" ? [{ slot: "hands" as const, color: "#f5f5f5", color2: "#16a34a" }] : []), ...(ml ? [{ slot: "boots" as const, color: sDraw && !st ? "#1d1c1b" : ml.boots }] : []), ...(sid === "you" && !st && toonOn && toonYou().boots ? [bootWorn(toonYou().boots!)] : [])],
     };
     dressPerson3d(THREE, p, look);
     plainHead(p, look.skin, look.hair ?? "#1b120c");
-    st?.face?.(p);
+    // (a man of the story brings his own face; you and the squads have yours: toon/matchFace.ts)
+    if (st) st.face?.(p);
+    else if (homeMen) { try { manFaces?.faceOnMatchMan(THREE, p, sid, ml as import("../playerLook").PlayerLook | null, tier === "high" ? 1 : 0.5); } catch (e) { console.warn("[match face]", e); } }
     relaxHands(THREE, p);
     if (fb && !spare) addClips(THREE, p, fb as any);
     p.root.visible = true;
@@ -797,6 +809,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     root.add(p.root);
     kit?.stylePeople([p]);
     h?.dressPeople([p]);
+    // (his modelled hair comes in a moment later: it takes the same light)
+    if (look.hairMesh) void import("./toon/yourHair").then((m) => m.wearHairOn(THREE, p, look.hairMesh ?? null)).then(() => { kit?.stylePeople([p]); h?.dressPeople([p]); }).catch(() => {});
     const hipsRest = p.rest.get(p.bones.Hips)?.[0].y ?? p.bones.Hips.position.y;
     const k = fbHipsY > 0 ? hipsRest / fbHipsY : 1;
     return { p, play, look, sid, kitKey: `${shirt}|${shorts}`, x: 0, y: 0, vx: 0, vy: 0, yaw: 0, state: mo ? first : "idle", onceLeft: 0, lastAct: -1, kicking: false, seen: 0, init: false, k, idleOff, rate, turnReady: 0, footAt };
@@ -944,6 +958,23 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (r0) { b.p.bones.Hips.position.x = r0.x; b.p.bones.Hips.position.z = r0.z; }
   };
 
+  /** Story mode: you over the ball. The idle clip stands with its feet together; here they are apart, knees soft, a little forward. */
+  const readyStance = (b: Body) => {
+    const left = activeFoot() === "left";
+    for (const [side, s] of [["Left", 1], ["Right", -1]] as const) {
+      const back = (side === "Left") === left, out = back ? 5 : 9; // his weight is on the back one, the one he kicks with
+      turnBoneInBody(THREE, b.p, `${side}UpLeg`, [0, 0, 1], s * out);
+      turnBoneInBody(THREE, b.p, `${side}UpLeg`, [1, 0, 0], back ? 2 : -16);
+      turnBoneInBody(THREE, b.p, `${side}Leg`, [1, 0, 0], back ? 8 : 20);
+      turnBoneInBody(THREE, b.p, `${side}Foot`, [1, 0, 0], back ? -10 : -4);
+      turnBoneInBody(THREE, b.p, `${side}Foot`, [0, 0, 1], -s * out);
+      turnBoneInBody(THREE, b.p, `${side}Arm`, [0, 0, 1], s * 12);
+      turnBoneInBody(THREE, b.p, `${side}Arm`, [1, 0, 0], 26);
+      turnBoneInBody(THREE, b.p, `${side}ForeArm`, [1, 0, 0], -62);
+    }
+    turnBoneInBody(THREE, b.p, "Spine", [1, 0, 0], 6);
+    turnBoneInBody(THREE, b.p, "Head", [1, 0, 0], 10); // his eyes on the ball
+  };
   /** An outfield man's moves, Motion: Mocap. Runs the mixer itself. */
   const moveMocap = (b: Body, fig: EngineFrameFigure, f: EngineFrame, dt: number, sp: number, want: number | null) => {
     if (skills.step(b, fig, dt)) return; // a skill move on a dribble run (skillPlay.ts)
@@ -1053,6 +1084,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (LOCO.has(b.state) && typeof cs === "number" && cs > 0) b.p.actions[b.state].timeScale = Math.max(0.5, Math.min(1.6, u / cs));
     b.play.update(dt);
     b.p.mixer.update(dt);
+    if (sDraw && b.state === "idle" && fig.sid === "you") readyStance(b);
     settleTurn(b, sp);
   };
 
@@ -1257,7 +1289,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const b = bodyFor("keeper", storyOn() ? k.shirt : neonKit(k.shirt), storyOn() ? k.shorts : neonKit(k.shorts), faces ? k.face : undefined);
     // never capped below full white by the Home light (its 0.95 cap keeps shorts from blooming; he can glow)
     const hu = (b.p.u as any).uHome?.value;
-    if (hu) hu.z = 1.6;
+    if (hu && !sDraw) hu.z = 1.6;
     b.seen = frameNo;
     b.tx = k.x; b.ty = k.y;
     const jump = Math.hypot(k.x - b.x, k.y - b.y);
@@ -1550,7 +1582,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     // scenario, -1 = closest. It only moves the camera; it keeps between chances.
     const far = gameCam && zoom > 0 ? wideFromSide(fr2, { ax: def.ax, az: def.az, elevDeg: MATCH2D.prefElev, fov: 32 }, MATCH2D, { W, H }) : def;
     const cz = zoom > 0 ? lerpCamera(def, far, zoom) : zoomCamera(def, far, zoom);
-    const elevDeg = cz.elevDeg + camHeightTest(); // the camera-height test slider (0 in the game)
+    const elevDeg = cz.elevDeg + camHeightTest() - (gameCam ? sDraw?.tilt ?? 0 : 0); // the camera-height test slider (0 in the game)
     const c0 = { ...cz, elevDeg, elev: (elevDeg * Math.PI) / 180 };
     const cKept = m2.aimBall && zoom !== 0 && !f.leadIn ? keepDragRoom(c0, m2.aimBall, W, H, S) : c0;
     let turnDt = 0;

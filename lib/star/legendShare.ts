@@ -7,7 +7,7 @@
  * digits, no look-alikes (no I, O, 0 or 1) — and a link,
  * knowitball.co.uk/legend/K7Q2XM. Anyone with it sees that career, read only,
  * no sign-in, and can compare it with one of their own. Nothing lists every
- * share: there is no board (see supabase/migrations/star_legend_shares.sql).
+ * share. The leaderboard (lib/star/legendBoard.ts) holds only careers whose owner tapped Join.
  *
  * The codes themselves are pure; the three calls go to /api/star/legend.
  */

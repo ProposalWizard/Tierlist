@@ -31,7 +31,7 @@ import { Screen, ScreenHeader, SectionLabel } from "./ui/Screen";
  * In the game's own look since 25 Dec 2026 (card K15).
  */
 export default function YouthTeam({
-  career, seasonOver, onPlayWeek, onTrain, onRest, onPromote, onLeague, onSettings, onHome,
+  career, seasonOver, onPlayWeek, onTrain, onPromote, onLeague, onSettings, onHome,
 }: {
   career: CareerState;
   /** Every one of the club's fixtures is played — there is no week left to
@@ -42,7 +42,8 @@ export default function YouthTeam({
    *  fixture without you and rolls the week over. */
   onPlayWeek: () => void;
   onTrain: (skill: keyof Skills) => void;
-  onRest: () => void;
+  /** Not shown: rest is automatic (Harry, 24 Dec 2026, RUL-UI-016). Kept so the page needs no change. */
+  onRest?: () => void;
   /** Only offered once the meter is full. */
   onPromote: () => void;
   onLeague: () => void;
@@ -90,8 +91,8 @@ export default function YouthTeam({
           <div className="text-[15px] font-black text-amber-300">{dropped ? "You have been dropped" : "Your way in"}</div>
           <p className="mt-1 text-[13px] font-bold leading-snug text-white">
             {dropped
-              ? "Play here every week and the manager will take you back. It takes weeks, not seasons."
-              : `Nobody offered you a professional contract. ${p.club} took you into their youth team instead.`}
+              ? "Play here every week and the manager'll have you back. It takes weeks, not seasons."
+              : `Nobody offered you terms. ${p.club} took you in their youth team instead.`}
           </p>
         </div>
       )}
@@ -105,7 +106,7 @@ export default function YouthTeam({
         <div className="mt-2"><SquareBar value={(p.progress / PROMOTION_AT) * 100} colors={["#10b981", "#a3e635"]} className="h-4" animate /></div>
         {ready ? (
           <>
-            <p className="mt-2.5 text-[13px] font-bold leading-snug text-white">The manager has seen enough. He wants you with the first team.</p>
+            <p className="mt-2.5 text-[13px] font-bold leading-snug text-white">The manager came down to watch. He didn&apos;t say much. You&apos;re with the first team.</p>
             <PressButton variant="primary" size="lg" pulse onClick={onPromote} className="mt-2.5 w-full">Join the first team</PressButton>
           </>
         ) : (
@@ -144,13 +145,12 @@ export default function YouthTeam({
           {drill("Technique", "🎯", () => onTrain("technique"))}
           {drill("Vision", "👁️", () => onTrain("vision"))}
           {drill("Free kicks", "🧱", () => onTrain("freeKick"))}
-          {drill("Rest", "😴", onRest)}
         </div>
         <PressButton variant="gold" size="lg" pulse={!ready} onClick={onPlayWeek} className="mt-3 w-full" data-youth-play>
           {seasonOver ? "The season is over →" : "Play the youth match →"}
         </PressButton>
         <p className="mt-2 text-center text-[12px] font-bold leading-snug text-white/85">
-          {seasonOver ? "Nothing left to play this season." : "The first team play the same week, without you."}
+          {seasonOver ? "Nothing left to play this season." : "The first team play the same week, without you. You play yours."}
         </p>
       </div>
 

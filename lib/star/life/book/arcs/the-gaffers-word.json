@@ -1,8 +1,8 @@
 {
  "id": "arc-the-gaffers-word",
- "title": "His word",
+ "title": "How's your mum?",
  "owner": "manager",
- "summary": "The gaffer asks you to play through a knock, and gives you his word you'll start the cup game. You're on the bench. Then he tells the paper you weren't fit. A season on he needs you to back him.",
+ "summary": "The gaffer's got his hand on your shoulder. He's never done that before. He wants to know how your mum is. Only he's short on Saturday, and there's your ankle. Play this one, he says, and you start the week after as well. That's his word.",
  "size": "medium",
  "about": {
   "who": [
@@ -34,7 +34,7 @@
    ],
    "waitSeasons": 2,
    "else": {
-    "text": "{manager.short} got through the bad run without asking you. He's never mentioned the cup game since.",
+    "text": "{manager.short} doesn't ask you for anything now. He still asks how your mum is.",
     "npc": [
      {
       "slot": "manager",
@@ -73,31 +73,36 @@
  "ends": [
   {
    "id": "his-word",
-   "title": "His word",
-   "text": "The gaffer gave you his word and broke it, and told the papers you weren't fit. You know what his word is worth now."
+   "title": "How's your mum?",
+   "text": "The gaffer gave you his word, and then he put you with the subs. He still asks how your mum is. You still tell him she's fine."
+  },
+  {
+   "id": "somebody-elses-word",
+   "title": "A different shoulder",
+   "text": "Your old gaffer gave you his word, and then he put you with the subs. He's at another club now. He'll be short on Saturday."
   },
   {
    "id": "you-backed-him",
-   "title": "You backed him",
-   "text": "The gaffer lied to you about the cup game. A season on, when the knives were out, you backed him anyway. He knows what that cost."
+   "title": "All behind him",
+   "text": "You told everybody the lads were all behind him. He's never mentioned it. He did ask you how your mum was, and this time he waited for the answer."
   },
   {
    "id": "the-truth-in-print",
-   "title": "In print",
-   "text": "You told the local paper what the gaffer had promised. It was the truth. He never picked you for a cup game again."
+   "title": "Which one?",
+   "text": "You told the paper he'd given you his word. He doesn't give it to anybody now. He says, \"We'll see.\""
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "gwd-1-word",
-   "title": "His word",
+   "title": "That's my word",
    "stage": "screen",
    "gameScreen": "team-sheet",
    "n": 1,
    "event": {
     "id": "arc-gwd-1-word",
-    "title": "His word",
+    "title": "That's my word",
     "category": "club",
     "place": "training:corridor",
     "size": "medium",
@@ -110,7 +115,9 @@
       "arrive:training"
      ],
      "requires": [
-      "clubApps>=5"
+      "clubApps>=5",
+      "!injured",
+      "gamesLeft>=4"
      ]
     },
     "setup": [],
@@ -121,30 +128,31 @@
        "who": "manager",
        "screen": "dial",
        "say": [
-        "{manager.name} has his hand on your shoulder. \"Your ankle's sore, I know. Play through it Saturday for me. Do that, and you start the cup game next month. You have my word.\""
+        "{manager.name}'s got his hand on your shoulder. He's never done that before. \"How's your mum?\" he says. \"Good. Only I'm short on Saturday. That ankle's all right, isn't it?\"",
+        "\"You play this one, and you start the week after as well. That's my word.\""
        ],
        "replies": [
         {
          "id": "humble",
-         "label": "\"I'll play through it, gaffer.\"",
+         "label": "\"It's fine, gaffer.\"",
          "tone": "humble",
          "end": "played"
         },
         {
          "id": "calm",
-         "label": "\"I'll see how it is Friday.\"",
+         "label": "\"Definitely the week after?\"",
          "tone": "calm",
          "end": "maybe"
         },
         {
          "id": "confident",
-         "label": "\"Write it on the whiteboard, then.\"",
+         "label": "\"Write it on the board, then.\"",
          "tone": "confident",
          "end": "board"
         },
         {
          "id": "fiery",
-         "label": "\"Last time you said that, you dropped me.\"",
+         "label": "\"You said that last time.\"",
          "tone": "fiery",
          "end": "doubt"
         }
@@ -154,7 +162,7 @@
      "ends": {
       "played": [
        {
-        "text": "You play through it. You can't feel the ankle by half time and then you can, all week.",
+        "text": "\"Good lad,\" he says. He's already looking round for somebody else. The physio straps it for you. She does it twice. Then she writes something down, and she lets you see her writing it.",
         "effects": {
          "boss": 2,
          "matchFitness": -6
@@ -170,38 +178,52 @@
          "set": {
           "path": "played"
          }
+        },
+        "pick": {
+         "as": "start",
+         "matches": 1
         }
        }
       ],
       "maybe": [
        {
-        "text": "Friday it's fine. You play. He nods at you after like you've signed something.",
+        "text": "\"My word,\" he says. He says it again on the stairs. That's not to you. He's got his hand on somebody else.",
         "effects": {
-         "boss": 1
+         "boss": 1,
+         "matchFitness": -4
         },
         "arc": {
          "set": {
           "path": "played"
          }
+        },
+        "pick": {
+         "as": "start",
+         "matches": 1
         }
        }
       ],
       "board": [
        {
-        "text": "He laughs and writes \"CUP: {you.short}\" on the board in his office. You take a photo of it when he isn't looking.",
+        "text": "He writes it up in the corner, really small. It's just your initials. You take a photo of it when he goes for his tea.",
         "effects": {
-         "boss": -1
+         "boss": -1,
+         "matchFitness": -4
         },
         "arc": {
          "set": {
           "path": "board"
          }
+        },
+        "pick": {
+         "as": "start",
+         "matches": 1
         }
        }
       ],
       "doubt": [
        {
-        "text": "\"That was different.\" He doesn't say how. You play through it anyway.",
+        "text": "\"That was different,\" he says. \"That was last time.\" You can't think what to say to that. By the time you have, he's gone.",
         "effects": {
          "boss": -2,
          "matchFitness": -4
@@ -217,6 +239,10 @@
          "set": {
           "path": "played"
          }
+        },
+        "pick": {
+         "as": "start",
+         "matches": 1
         }
        }
       ]
@@ -235,24 +261,24 @@
      }
     ]
    },
-   "hint": "The gaffer needs a favour"
+   "hint": "The gaffer's got his hand on your shoulder"
   },
   {
    "id": "gwd-2-cup",
-   "title": "The cup team",
+   "title": "The week after",
    "stage": "screen",
    "gameScreen": "team-sheet",
    "after": {
     "beat": "gwd-1-word",
     "weeks": [
-     3,
-     6
+     1,
+     1
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-gwd-2-cup",
-    "title": "The cup team",
+    "title": "The week after",
     "category": "club",
     "place": "training:corridor",
     "size": "medium",
@@ -262,23 +288,22 @@
     "speaker": "manager",
     "trigger": {
      "when": [
-      "walkout",
       "arrive:training"
      ]
     },
     "setup": [
-     "The cup game. The team sheet goes up on the dressing room door. You read it twice. You're on the bench.",
-     "{if arc.path=='board'}You've still got the photo of the whiteboard on your phone.{/if}"
+     "It's the week after. The team sheet's up. You read it down. Then you read it up, and that's quicker. You're with the subs.",
+     "{if arc.path=='board'}You've still got the photo on your phone.{/if}"
     ],
     "choices": [
      {
       "id": "door",
-      "label": "Knock on his door.",
+      "label": "Go and knock on his door.",
       "tone": "brave",
       "outcomes": [
        {
         "if": "arc.path=='board'",
-        "text": "You show him the photo. He goes red. \"Tactics.\" That's all he says. You're on the bench.",
+        "text": "You hold your phone up. He gets his glasses out, and he has a proper look. \"That's not my writing,\" he says. He gives it you back. \"How's your mum?\"",
         "effects": {
          "boss": -2
         },
@@ -294,46 +319,71 @@
          "set": {
           "bench": "photo"
          }
+        },
+        "pick": {
+         "as": "bench",
+         "matches": 1
         }
        },
        {
-        "text": "\"Tactics,\" he says, and doesn't look up from his laptop. \"Next time.\"",
+        "text": "\"How's the ankle?\" he says. You tell him it's fine. \"Good,\" he says. \"Good. We don't want to rush it.\"",
         "effects": {
          "boss": -1
         },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 1
+         }
+        ],
         "arc": {
          "set": {
           "bench": "door"
          }
+        },
+        "pick": {
+         "as": "bench",
+         "matches": 1
         }
        }
       ]
      },
      {
       "id": "warm",
-      "label": "Warm up and say nothing.",
-      "tone": "calm",
+      "label": "\"Which bib, gaffer?\"",
+      "tone": "humble",
       "outcomes": [
        {
-        "text": "You come on for the last ten. You're the best player on the pitch for ten minutes. He doesn't look at you once.",
+        "text": "He can't find you one. He goes right through the bag, and he gets quite upset about it. \"I'm sorry,\" he says. \"No, I am. I'm really sorry about the bib.\"",
         "effects": {
-         "team": 2
+         "boss": 2
         },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
         "arc": {
          "set": {
           "bench": "quiet"
          }
+        },
+        "pick": {
+         "as": "bench",
+         "matches": 1
         }
        }
       ]
      },
      {
       "id": "lads",
-      "label": "Tell the lads what he promised.",
+      "label": "Tell the lads he gave you his word.",
       "tone": "reckless",
       "outcomes": [
        {
-        "text": "By the warm-up the whole bench knows. The captain has a word with the gaffer at half time. You're not sure it helps you.",
+        "text": "\"He gave me his word,\" says one of them. \"Tuesday.\" Somebody else has gone a bit quiet. It was by the stairs, he says. Hand on his shoulder. There's four of you by dinner time.",
         "effects": {
          "team": 2,
          "boss": -3
@@ -343,13 +393,17 @@
           "slot": "manager",
           "bond": -2,
           "respect": -4,
-          "grudge": 4
+          "grudge": 3
          }
         ],
         "arc": {
          "set": {
           "bench": "lads"
          }
+        },
+        "pick": {
+         "as": "bench",
+         "matches": 1
         }
        }
       ]
@@ -367,22 +421,22 @@
      }
     ]
    },
-   "hint": "The cup game's team sheet"
+   "hint": "The team sheet's up"
   },
   {
    "id": "gwd-3-paper",
-   "title": "Not fit",
+   "title": "Only a quick one",
    "stage": "phone",
    "after": {
     "beat": "gwd-2-cup",
     "weeks": [
-     0,
-     2
+     1,
+     1
     ]
    },
    "event": {
     "id": "arc-gwd-3-paper",
-    "title": "Not fit",
+    "title": "Only a quick one",
     "category": "club",
     "place": "home:sofa",
     "size": "medium",
@@ -396,16 +450,17 @@
      ]
     },
     "setup": [
-     "{reporter.name} rings. \"The gaffer says you weren't fit for the cup game. The ankle. Is that right?\" The ankle was fine. He knows it was fine."
+     "It's {reporter.name}, from the paper. \"Sorry, it's only a quick one. The gaffer says you weren't fit to start on Saturday. The ankle. Is that right?\"",
+     "\"Only I watched you warm up,\" she says. \"You looked all right to me.\""
     ],
     "choices": [
      {
       "id": "truth",
-      "label": "\"I was fit. He gave me his word I'd start.\"",
+      "label": "\"I was fit. He gave me his word.\"",
       "tone": "honest",
       "outcomes": [
        {
-        "text": "It's the back page: \"STAR: GAFFER BROKE HIS WORD.\" The dressing room goes very quiet when he walks in.",
+        "text": "It's the back page. It's him, with his mouth open. It's on his desk when you go past. He's got it turned round, so it's the right way up for you.",
         "effects": {
          "fans": 2,
          "boss": -6
@@ -434,41 +489,40 @@
          "set": {
           "paper": "truth"
          }
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ]
      },
      {
       "id": "none",
       "label": "\"No comment.\"",
-      "silent": true,
+      "tone": "calm",
       "outcomes": [
        {
-        "text": "\"So that's a no, then.\" She prints his line. You let it stand.",
+        "text": "\"So he's wrong,\" she says. You tell her no comment. \"Oh, so he's right.\" You tell her no comment. You can hear her writing that down. It sounds like a lot more than two words.",
         "arc": {
          "set": {
           "paper": "none"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      },
      {
       "id": "back",
-      "label": "\"The ankle was sore. He made the right call.\"",
+      "label": "\"It's been a bit sore.\"",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "She prints it. The gaffer reads it, and you see him read it. He puts you on the bench for the next cup game instead of in the stand.",
+        "text": "She prints it. So now you've got to limp. You do it all day Monday, because he's watching. \"Other one,\" says the gaffer, going past.",
         "effects": {
-         "boss": 3
+         "boss": 3,
+         "energy": -2
         },
         "npc": [
          {
           "slot": "manager",
-          "bond": 2,
+          "bond": 3,
           "respect": 2,
           "grudge": -2
          }
@@ -484,8 +538,7 @@
          "set": {
           "paper": "backed"
          }
-        },
-        "cutscene": "cs-physio-room"
+        }
        }
       ]
      }
@@ -502,23 +555,23 @@
      }
     ]
    },
-   "hint": "The local paper wants to check something"
+   "hint": "The local paper's ringing"
   },
   {
    "id": "gwd-4-pressure",
-   "title": "The knives",
-   "stage": "phone",
+   "title": "A hand on your shoulder",
+   "stage": "3d",
    "after": {
-    "beat": "gwd-2-cup",
-    "seasons": [
-     1,
-     1
+    "beat": "gwd-3-paper",
+    "weeks": [
+     8,
+     20
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-gwd-4-pressure",
-    "title": "The knives",
+    "title": "A hand on your shoulder",
     "category": "club",
     "place": "training:corridor",
     "size": "medium",
@@ -532,25 +585,69 @@
      ]
     },
     "setup": [
-     "A season on. Five defeats in a row and the chairman's in the stand every day. {manager.short} asks you, of all people, to say something good about him to the papers."
+     "You lost on Saturday. There's a list in the paper of who'll get his job. One of them's the groundsman. There's a lot of people at the gate with microphones.",
+     "There's a hand on your shoulder. \"How's your mum?\" says {manager.short}. He's not looking at you. He's looking at the gate."
     ],
     "choices": [
      {
-      "id": "no",
-      "label": "\"You gave me your word once, gaffer.\"",
-      "tone": "cold",
+      "id": "back",
+      "label": "Go out there and back him.",
+      "tone": "kind",
       "outcomes": [
        {
         "if": "arc.paper=='truth'",
-        "text": "He looks at you. \"I know what you said. Everyone does.\" He asks someone else.",
+        "text": "You tell them the lads are all behind him. \"Didn't he break his word to you?\" says {reporter.short}. You tell her the lads are all behind him. It's on at six. They've put the old back page up, next to your head.",
         "effects": {
-         "boss": -6
+         "boss": 4,
+         "reputation": -2
         },
         "npc": [
          {
           "slot": "manager",
-          "bond": -6,
-          "grudge": 8
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "you-backed-him"
+        }
+       },
+       {
+        "text": "You tell them the lads are all behind him. You tell them about nine times. When you get back in, he's stood behind the door. \"Right,\" he says. \"Traffic'll be bad. You want to get off.\"",
+        "effects": {
+         "boss": 4,
+         "energy": -2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 6,
+          "respect": 6,
+          "grudge": -4
+         }
+        ],
+        "arc": {
+         "end": "you-backed-him"
+        }
+       }
+      ]
+     },
+     {
+      "id": "no",
+      "label": "\"She's fine, gaffer.\"",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "if": "arc.paper=='truth'",
+        "text": "\"Good,\" he says. He takes his hand off. He goes out there on his own. It's on at six. They ask him about his word. \"Which one?\" he says.",
+        "effects": {
+         "boss": -4
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -4,
+          "grudge": 6
          }
         ],
         "remember": [
@@ -572,56 +669,21 @@
            4
           ],
           "who": "manager",
-          "line": "\"Never promised a player a game since that cup tie. You taught me that, whether you meant to or not.\""
+          "line": "\"I don't give anybody my word now. I say, we'll see. I got that off you.\""
          }
         }
        },
        {
-        "text": "He nods. \"I did.\" He asks someone else. You both know what his word was worth.",
+        "text": "\"Good,\" he says. \"Good.\" He goes off down the corridor, and he finds one of the young lads, and you can see the hand go out. \"How's your mum?\" says the gaffer.",
         "npc": [
          {
           "slot": "manager",
           "bond": -2,
-          "respect": 2,
-          "grudge": 2
+          "respect": 2
          }
         ],
         "arc": {
          "end": "his-word"
-        }
-       }
-      ]
-     },
-     {
-      "id": "back",
-      "label": "Back him in the paper.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.paper=='truth'",
-        "text": "You say he's a good coach, which is true. {reporter.short} prints it next to your old quote about his word. He thanks you anyway, quietly.",
-        "effects": {
-         "boss": 4
-        },
-        "arc": {
-         "end": "you-backed-him"
-        }
-       },
-       {
-        "text": "\"The lads are with him.\" It's in the paper on Friday. He keeps his job for now. He shakes your hand like he means it this time.",
-        "effects": {
-         "boss": 4
-        },
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": 6,
-          "respect": 6,
-          "grudge": -4
-         }
-        ],
-        "arc": {
-         "end": "you-backed-him"
         }
        }
       ]
@@ -639,7 +701,118 @@
      }
     ]
    },
-   "hint": "A season on, the gaffer's in trouble"
+   "hint": "The gaffer wants to know how your mum is",
+   "requires": [
+    "lastLost"
+   ]
+  },
+  {
+   "id": "gwd-4b-telly",
+   "title": "She says she's fine",
+   "stage": "3d",
+   "after": {
+    "beat": "gwd-3-paper",
+    "weeks": [
+     8,
+     20
+    ]
+   },
+   "event": {
+    "id": "gwd-4b-telly",
+    "title": "She says she's fine",
+    "category": "club",
+    "place": "home:sofa",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "manager",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ],
+     "requires": []
+    },
+    "setup": [
+     "Your old gaffer's on the telly. He lost again on Saturday, and there's a list of who'll get his job. One of them's the groundsman.",
+     "{reporter.short}'s got the microphone. He's got his hand on her shoulder. \"How's your mum?\" he's saying. She says she's fine."
+    ],
+    "choices": [
+     {
+      "id": "text",
+      "label": "\"all behind you gaffer\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.paper=='truth'",
+        "text": "\"can i tell the paper that\" he puts. Then there's nothing for about an hour. \"hows your mum\" it says.",
+        "effects": {
+         "reputation": 1
+        },
+        "arc": {
+         "end": "his-word"
+        }
+       },
+       {
+        "text": "\"good lad\" he puts. \"hows your mum\" You tell him she's fine. \"good\" he puts. \"good\" Then: \"who is this\"",
+        "effects": {
+         "reputation": 1
+        },
+        "arc": {
+         "end": "his-word"
+        }
+       }
+      ]
+     },
+     {
+      "id": "mum",
+      "label": "Ring your mum.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "\"He's been on to me, that man,\" she says. \"Your old gaffer. He wanted to know how I was.\" She sounds ever so pleased. \"He didn't mention you.\"",
+        "effects": {
+         "energy": 2
+        },
+        "arc": {
+         "end": "his-word"
+        }
+       }
+      ]
+     },
+     {
+      "id": "over",
+      "label": "Turn it over.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "He's on the other side as well. He's got his hand on a different shoulder.",
+        "effects": {
+         "energy": 1
+        },
+        "arc": {
+         "end": "somebody-elses-word"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "reporter",
+      "pick": "reporter"
+     }
+    ]
+   },
+   "hint": "Your old gaffer's on the telly",
+   "requires": [
+    "!sameClub"
+   ]
   }
  ]
 }

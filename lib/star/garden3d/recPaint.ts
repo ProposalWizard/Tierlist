@@ -145,11 +145,11 @@ export function groundMap(S = 1024): Bytes {
 
 /** What the puddles hold: the grey sky, and roofs and trees all round. */
 export function puddleSky(L: RecLook): HTMLCanvasElement {
-  const lift = (h: string, k: number) => mixHex(h, "#ffffff", k), dark = mixHex(L.sky.dark, "#2c3430", 0.62);
+  const lift = (h: string, k: number) => mixHex(h, "#ffffff", k), dark = mixHex(L.sky.dark, "#24331f", 0.7), hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(","), white = hex(L.sky.light), under = hex(L.sky.dark);
   return panorama([[0, L.sky.low], [0.3, lift(L.sky.low, 0.08)], [0.62, L.sky.mid], [1, L.sky.top]], (g, X, Y) => {
     const r = rand(4);
     // soft cloud
-    for (let i = 0; i < 46; i++) { const x = r() * 512, y = r() * 92, q = 14 + r() * 44, l = g.createRadialGradient(x, y, 0, x, y, q); const col = r() > 0.5 ? "240,244,240" : "96,108,114"; l.addColorStop(0, `rgba(${col},0.13)`); l.addColorStop(1, `rgba(${col},0)`); g.fillStyle = l; g.save(); g.translate(x, y); g.scale(2, 0.7); g.translate(-x, -y); g.fillRect(x - q, y - q, q * 2, q * 2); g.restore(); }
+    for (let i = 0; i < 46; i++) { const x = r() * 512, y = r() * 92, q = 14 + r() * 44, l = g.createRadialGradient(x, y, 0, x, y, q); const col = r() > 0.42 ? white : under; l.addColorStop(0, `rgba(${col},${L.sky.cover > 0.8 ? 0.16 : 0.3})`); l.addColorStop(1, `rgba(${col},0)`); g.fillStyle = l; g.save(); g.translate(x, y); g.scale(2, 0.7); g.translate(-x, -y); g.fillRect(x - q, y - q, q * 2, q * 2); g.restore(); }
     g.fillStyle = dark;
     for (let d = -180; d < 180; d += 3) { const t = 0.1 + 0.07 * Math.sin(d * 0.19) + 0.05 * Math.sin(d * 0.53 + 1) + r() * 0.03; g.fillRect(X(d) - 1, Y(t), 6, 128 - Y(t)); }
   });
@@ -287,13 +287,14 @@ export function townPicture(kit: { shirt: string; trim: string; number: number }
 
 // ═════════════════════════════════ what grows low: one picture ═════════════════════════════════
 
-export type GrowName = "tuft0" | "tuft1" | "tuft2" | "leaf0" | "leaf1" | "leaf2" | "leaf3" | "ivy" | "shrub" | "daisy" | "lavender" | "fern";
+export type GrowName = "tuft0" | "tuft1" | "tuft2" | "leaf0" | "leaf1" | "leaf2" | "leaf3" | "ivy" | "shrub" | "daisy" | "lavender" | "fern" | "red" | "gold" | "purple";
 const GX: Record<GrowName, [number, number, number, number]> = {
-  tuft0: [0, 0, 96, 128], tuft1: [100, 0, 96, 128], tuft2: [200, 0, 96, 128], leaf0: [300, 0, 50, 50], leaf1: [352, 0, 50, 50], leaf2: [404, 0, 50, 50], leaf3: [456, 0, 50, 50], ivy: [0, 134, 180, 180], shrub: [186, 134, 320, 210], daisy: [300, 54, 100, 78], lavender: [404, 54, 104, 78], fern: [0, 350, 180, 150],
+  tuft0: [0, 0, 96, 128], tuft1: [100, 0, 96, 128], tuft2: [200, 0, 96, 128], leaf0: [300, 0, 50, 50], leaf1: [352, 0, 50, 50], leaf2: [404, 0, 50, 50], leaf3: [456, 0, 50, 50], ivy: [0, 134, 180, 180], shrub: [186, 134, 320, 210], daisy: [300, 54, 100, 78], lavender: [404, 54, 104, 78], fern: [0, 350, 180, 150], red: [186, 350, 106, 150], gold: [296, 350, 106, 150], purple: [406, 350, 104, 150],
 };
 export const grow = (n: GrowName): [number, number, number, number] => { const [x, y, w, h] = GX[n]; return [(x + 1) / 512, 1 - (y + h - 1) / 512, (x + w - 1) / 512, 1 - (y + 1) / 512]; };
 
-export function growPicture(): HTMLCanvasElement {
+/** `k`: how rich the greens and the flowers are, 1 = as drawn. */
+export function growPicture(k = 1): HTMLCanvasElement {
   const [c, g] = cv(512, 512), r = rand(29);
   const box = (n: GrowName, fn: (w: number, h: number) => void) => { const [x, y, w, h] = GX[n]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); fn(w, h); g.restore(); };
   g.lineCap = "round";
@@ -316,5 +317,17 @@ export function growPicture(): HTMLCanvasElement {
   box("daisy", (w, h) => { for (let i = 0; i < 30; i++) { const x = w * (0.1 + r() * 0.8), y = h * (0.12 + r() * 0.5); g.strokeStyle = `hsl(88,34%,${20 + r() * 14}%)`; g.lineWidth = 1.5; g.beginPath(); g.moveTo(w / 2 + (x - w / 2) * 0.5, h); g.quadraticCurveTo(x, h * 0.7, x, y); g.stroke(); if (i % 2) continue; g.fillStyle = "#e8e6da"; for (let k = 0; k < 9; k++) { g.beginPath(); g.ellipse(x + Math.cos(k * 0.7) * 4, y + Math.sin(k * 0.7) * 3, 3, 1.6, k * 0.7, 0, 7); g.fill(); } g.fillStyle = "#d9a83a"; g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); } });
   box("lavender", (w, h) => { for (let i = 0; i < 38; i++) { const x = w * (0.06 + r() * 0.88), y = h * (0.05 + r() * 0.34); g.strokeStyle = `hsl(${92 + r() * 16},22%,${26 + r() * 16}%)`; g.lineWidth = 1.4; g.beginPath(); g.moveTo(w / 2 + (x - w / 2) * 0.35, h); g.quadraticCurveTo(x * 0.6 + w * 0.2, h * 0.6, x, y); g.stroke(); for (let k = 0; k < 8; k++) { g.fillStyle = `hsl(${262 + r() * 22},${22 + r() * 14}%,${38 + r() * 20}%)`; g.beginPath(); g.ellipse(x + (r() - 0.5) * 4, y + k * 2.6, 2.6, 1.9, 0, 0, 7); g.fill(); } } });
   box("fern", (w, h) => { for (let f = 0; f < 11; f++) { const a = -Math.PI / 2 + (f - 5) * 0.25 + (r() - 0.5) * 0.14, len = h * (0.72 + r() * 0.25); let x = w / 2, y = h, t = a; for (let i = 0; i < 26; i++) { const st = len / 26; t += (f - 5) * 0.012; const nx = x + Math.cos(t) * st, ny = y + Math.sin(t) * st; g.strokeStyle = `hsl(${88 + r() * 14},${30 + r() * 12}%,${17 + i * 0.7 + r() * 6}%)`; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(nx, ny); g.stroke(); const q = (1 - i / 27) * 15; for (const s of [-1, 1]) { g.lineWidth = 2.6; g.beginPath(); g.moveTo(nx, ny); g.lineTo(nx + Math.cos(t + s * 1.1) * q, ny + Math.sin(t + s * 1.1) * q); g.stroke(); } x = nx; y = ny; } } });
+  // bedding: a cushion of leaves, open flowers standing over it
+  for (const [n, hue, sat, lum] of [["red", 356, 78, 46], ["gold", 44, 80, 45], ["purple", 284, 44, 45]] as [GrowName, number, number, number][]) box(n, (w, h) => {
+    for (let i = 0; i < 26; i++) { const x = w * (0.1 + r() * 0.8); g.strokeStyle = `hsl(96,34%,${18 + r() * 12}%)`; g.lineWidth = 2; g.beginPath(); g.moveTo(w / 2 + (x - w / 2) * 0.5, h); g.quadraticCurveTo(x, h * 0.7, x, h * (0.25 + r() * 0.4)); g.stroke(); }
+    for (let i = 0; i < 300; i++) { const a = r() * 6.3, q = Math.sqrt(r()), x = w / 2 + Math.cos(a) * q * w * 0.46, y = h * 0.68 + Math.sin(a) * q * h * 0.32; if (y > h - 2) continue; leaf(x, y, 5 + r() * 6, 92 + r() * 26, 34 + r() * 18, 13 + (1 - y / h) * 16 + r() * 9); }
+    for (let i = 0; i < 34; i++) {
+      const a = r() * 6.3, q = Math.sqrt(r()), x = w / 2 + Math.cos(a) * q * w * 0.42, y = h * 0.38 + Math.sin(a) * q * h * 0.3, R = 6 + r() * 4.5, l = lum + (i / 34) * 8 - 6 + r() * 6, turn = r() * 6;
+      g.fillStyle = `hsl(${hue + r() * 10 - 5},${sat}%,${l * 0.62}%)`; g.beginPath(); g.ellipse(x, y + 2, R * 1.05, R * 0.95, 0, 0, 7); g.fill();
+      for (let p = 0; p < 6; p++) { const t = turn + p * 1.047; g.fillStyle = `hsl(${hue + r() * 10 - 5},${sat}%,${l + Math.sin(t) * -6}%)`; g.beginPath(); g.ellipse(x + Math.cos(t) * R * 0.5, y + Math.sin(t) * R * 0.45, R * 0.52, R * 0.36, t, 0, 7); g.fill(); }
+      g.fillStyle = n === "gold" ? "#8a4a16" : "#f0c648"; g.beginPath(); g.arc(x, y, R * 0.2, 0, 7); g.fill();
+    }
+  });
+  if (k !== 1) { const d = g.getImageData(0, 0, 512, 512), q = d.data; for (let i = 0; i < q.length; i += 4) if (q[i + 3]) { const l = q[i] * 0.299 + q[i + 1] * 0.587 + q[i + 2] * 0.114; for (let j = 0; j < 3; j++) q[i + j] = Math.max(0, Math.min(255, (l + (q[i + j] - l) * k) * 1.08)); } g.putImageData(d, 0, 0); }
   return c;
 }

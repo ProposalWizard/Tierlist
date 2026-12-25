@@ -61,7 +61,7 @@ const band = (d: number) => { const x = Math.min(1, Math.max(0, (Math.max(0, d) 
 /** What of a sky light a person shows (toon/shader.ts cools it a little). */
 const SKY = 0.92;
 /** What the picture pass reads (style3d/post.ts): one place is drawn at a time, set anew every frame. */
-const BEHIND = { from: 0, to: 0, dim: 1, soft: 0 };
+const BEHIND = { from: 0, to: 0, dim: 1, soft: 0, own: null as [number, number] | null };
 const luma = (c: { r: number; g: number; b: number }) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
 const RAD = Math.PI / 180;
 
@@ -86,11 +86,12 @@ export class TalkLight {
     const W = TALK_LIGHT.white, P = TALK_LIGHT.post;
     d.sun = { ...d.sun, color: whiter(d.sun.color, W.sun) };
     d.hemi = { ...d.hemi, sky: whiter(d.hemi.sky, W.sky), ground: whiter(d.hemi.ground, W.ground) };
+    BEHIND.own = d.post.talk?.dim ?? null;
     d.toonSteps = P.steps; d.outlineColor = P.outline;
     d.post = {
       ...d.post, tint: d.post.tint.map((x) => x + (1 - x) * W.tint) as RGB, lift: [P.lift, P.lift, P.lift], exposure: TALK_LIGHT.exposure,
       edge: d.post.edge ? P.edge : 0, edgeColor: P.edgeColor, posterMix: d.post.posterMix ? P.posterMix : 0, bloom: P.bloom, bloomThresh: P.bloomThresh,
-      sat: P.sat, contrast: P.contrast, vignette: P.vignette, grain: P.grain, behind: BEHIND,
+      sat: d.post.talk?.sat ?? P.sat, contrast: d.post.talk?.contrast ?? P.contrast, vignette: P.vignette, grain: P.grain, behind: BEHIND,
     };
     return d;
   }
@@ -147,7 +148,7 @@ export class TalkLight {
     const room = Math.max(0.05, all.reduce((s, f) => s + this.meter(f, o.sunlit(f)), 0) / all.length);
     const me = all.find((f) => f.id === o.on);
     const off = (f: LitFace) => Math.hypot(f.at[0] - o.camera[0], f.at[1] - o.camera[1], f.at[2] - o.camera[2]), B = L.behind, one = me ? 0 : 1;
-    BEHIND.from = (me ? off(me) : Math.max(...all.map(off))) + B.from; BEHIND.to = BEHIND.from + B.over; BEHIND.dim = B.dim[one]; BEHIND.soft = B.soft[one];
+    BEHIND.from = (me ? off(me) : Math.max(...all.map(off))) + B.from; BEHIND.to = BEHIND.from + B.over; BEHIND.dim = (BEHIND.own ?? B.dim)[one]; BEHIND.soft = B.soft[one];
     const mid = all.reduce((s, f) => [s[0] + f.at[0] / all.length, s[1] + f.at[1] / all.length, s[2] + f.at[2] / all.length] as Vec3, [0, 0, 0] as Vec3);
     const at = me?.at ?? mid, toCam = Math.atan2(o.camera[0] - at[0], o.camera[2] - at[2]);
     const sunSide = (yaw: number) => Math.sin(Math.atan2(o.sunDir[0], o.sunDir[2]) - yaw);

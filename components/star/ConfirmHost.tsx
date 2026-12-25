@@ -32,7 +32,7 @@ export default function ConfirmHost() {
           </button>
           <button
             onClick={() => ask.resolve(true)}
-            className="kib-press rounded-xl bg-red-600 py-3 text-[13px] font-black uppercase tracking-widest text-white"
+            className={`kib-press rounded-xl py-3 text-[13px] font-black uppercase tracking-widest text-white ${ask.good ? "bg-emerald-600" : "bg-red-600"}`}
           >
             {ask.yes}
           </button>

@@ -388,7 +388,7 @@ class Clip:
             d = self.ball[i] - p
             n = np.linalg.norm(d, axis=1)
             k = int(n.argmin())
-            gap = n[k] - (BR - 0.002)
+            gap = n[k] - (BR - (getattr(self.m, "PRESS", 0.010) if q["part"] == "sole" else 0.002))      # a sole presses: a taller man's still reaches
             key = (q["foot"], round(q["t"], 3))
             if not any(v["k"] == "V" and abs(v["t"] - q["t"]) < 1e-6 for v in self.m.FEET[q["foot"]]):
                 continue
@@ -400,7 +400,7 @@ class Clip:
 
     def hold(self):
         """HOLD (t0, t1, foot, mode): the ball goes with that boot. "sole": it rolls under it at half the boot's speed;
-        "boot": it stays against the boot where it was at t0."""
+        "boot": it stays against the boot, and is at its own key's place when the boot lets it go at t1."""
         for t0, t1, s, mode in getattr(self.m, "HOLD", []):
             a, b = self.at(t0), self.at(t1)
             f = self.foot[s]
@@ -408,6 +408,8 @@ class Clip:
             k = 0.5 if mode == "sole" else 1.0
             mv = (f["c"][a:b + 1] - f["c"][a]) * k
             mv[:, 1] = 0
+            if mode == "boot":
+                mv = mv + (self.ball[b] - start - mv[-1]) * ease(np.linspace(0, 1, b - a + 1))[:, None]
             self.ball[a:b + 1] = start + mv
 
     # ── his weight ───────────────────────────────────────────────────────

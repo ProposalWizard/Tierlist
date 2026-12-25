@@ -1,8 +1,8 @@
 {
  "id": "arc-the-golf-day",
- "title": "The golf day",
+ "title": "Do you like fruit?",
  "owner": "sponsor",
- "summary": "The chairman's sponsors' golf day. You've never played. Your partner for the day is the boss of the boot company, and he's worse than you. A season on, the golf day again.",
+ "summary": "{sponsor.short}'s brought you a sun visor. It's the boot company's golf day, and first prize is a fruit bowl. She wants to know if you like fruit. It's not a trick question, she says.",
  "size": "small",
  "about": {
   "who": [
@@ -27,10 +27,6 @@
  },
  "cast": [
   {
-   "slot": "chairman",
-   "pick": "chairman"
-  },
-  {
    "slot": "sponsor",
    "pick": "sponsor"
   }
@@ -42,25 +38,50 @@
  "ends": [
   {
    "id": "the-worst-pair",
-   "title": "The worst pair",
-   "text": "At the sponsors' golf day you and the boot company boss came last by forty shots. You've been his favourite player ever since."
+   "title": "Kind regards",
+   "text": "It's on the bottom of everybody's emails now, next to a little flag. You get one when your boots are late. Kind regards. Beat {you.name} by forty shots."
   },
   {
    "id": "a-good-day-out",
-   "title": "A good day out",
-   "text": "You let the boot company's boss win at the golf day. He knew. It was a good day out anyway."
+   "title": "The bowl",
+   "text": "He's got his bowl, and you've got to play him every month. You've lost the lot. It's getting harder. He's getting worse."
+  },
+  {
+   "id": "beat-the-boss",
+   "title": "GERALD",
+   "text": "There's a fruit bowl by your front door with GERALD on it. You keep your keys in it. Your boots have come a size small ever since."
+  },
+  {
+   "id": "up-to-fifty",
+   "title": "Fifty",
+   "text": "You've played him twice, and now he wants it regular. He's trying to get it up to fifty. His mum keeps the score."
+  },
+  {
+   "id": "on-his-own",
+   "title": "One grape",
+   "text": "You've got a fruit bowl with GERALD on it. He goes round on his own now, {sponsor.short} says. He's still not won."
+  },
+  {
+   "id": "the-film",
+   "title": "Paused",
+   "text": "He's got his bowl. He's still got the film, as well. He puts it on at dinnertime, {sponsor.short} says, and stops it at your face."
+  },
+  {
+   "id": "fair-and-square",
+   "title": "Fair and square",
+   "text": "He's got his bowl on his shelf. You've got a hole in your front grass with a flag in it."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "glf-1-tee",
-   "title": "The first tee",
+   "title": "Not a trick question",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-glf-1-tee",
-    "title": "The first tee",
+    "title": "Not a trick question",
     "category": "club",
     "place": "training:corridor",
     "size": "small",
@@ -75,7 +96,7 @@
      ]
     },
     "setup": [
-     "{chairman.name}'s sponsors' golf day. You've never held a club. You're paired with the boss of your boot company. {sponsor.name} warned you he's \"competitive\". His first shot goes into the car park."
+     "{sponsor.short}'s in reception in a sun visor. She's got another one, and it's for you. It's the boot company's golf day."
     ],
     "talk": {
      "start": "t1",
@@ -83,26 +104,75 @@
       "t1": {
        "who": "sponsor",
        "say": [
-        "{sponsor.short} whispers: \"He's never won it. Nine years he's been coming. Just so you know.\""
+        "\"So first prize is a fruit bowl,\" she says. \"It's lovely. It's a really lovely bowl.\" She's not looking at you. \"D'you like fruit at all?\""
        ],
        "replies": [
         {
-         "id": "play",
-         "label": "Play it straight. You're both terrible.",
-         "tone": "honest",
-         "end": "straight",
-         "told": "straight"
+         "id": "sort",
+         "label": "\"What sort of fruit?\"",
+         "tone": "calm",
+         "goto": "t2"
         },
         {
-         "id": "lose",
-         "label": "Lose on purpose.",
+         "id": "why",
+         "label": "\"Why?\"",
+         "tone": "honest",
+         "goto": "t2"
+        },
+        {
+         "id": "never",
+         "label": "\"I've never played golf.\"",
+         "tone": "humble",
+         "end": "straight",
+         "told": "straight"
+        }
+       ]
+      },
+      "t2": {
+       "who": "sponsor",
+       "say": [
+        "{if said:sort}\"Any. None. It's more the bowl, really.\"{/if}{if said:why}\"No reason. No, honestly, no reason.\"{/if}",
+        "\"Only, it's Gerald's golf day. He's the boss. He's been doing it twenty years, and he's never won it.\" She puts her visor straight. \"And he's had the bowl done. It's got his name on.\""
+       ],
+       "replies": [
+        {
+         "id": "hate",
+         "label": "\"I can't stand fruit.\"",
          "tone": "kind",
          "end": "lose",
          "told": "let-him-win"
         },
         {
-         "id": "win",
-         "label": "Try to win.",
+         "id": "love",
+         "label": "\"I love fruit, me.\"",
+         "tone": "confident",
+         "end": "win",
+         "told": "went-for-it"
+        },
+        {
+         "id": "name",
+         "label": "\"He's had his name put on it?\"",
+         "tone": "honest",
+         "goto": "t3"
+        }
+       ]
+      },
+      "t3": {
+       "who": "sponsor",
+       "say": [
+        "\"It was cheaper to get it done before,\" she says. She holds the visor out. \"He's having a lovely day. He's told me about ten times.\""
+       ],
+       "replies": [
+        {
+         "id": "hate",
+         "label": "\"Right. I can't stand fruit.\"",
+         "tone": "kind",
+         "end": "lose",
+         "told": "let-him-win"
+        },
+        {
+         "id": "love",
+         "label": "\"I love fruit, me.\"",
          "tone": "confident",
          "end": "win",
          "told": "went-for-it"
@@ -113,9 +183,10 @@
      "ends": {
       "straight": [
        {
-        "text": "You're both dreadful. You lose two balls in the same pond. He laughs so much he has to sit in the buggy. You come last by forty shots.",
+        "text": "You lose four balls and a shoe. He beats you by forty shots. He's never beaten anybody. He rings his wife from the buggy. \"A professional,\" he's saying. \"Yeah. Forty. FORTY.\"",
         "effects": {
-         "moneyWeeks": 0.5
+         "reputation": -1,
+         "fans": 1
         },
         "npc": [
          {
@@ -135,129 +206,21 @@
          "set": {
           "path": "straight"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "lose": [
        {
-        "text": "You miss a putt from a foot. He sees you do it. He doesn't say anything, and he wins his first prize in nine years, a fruit bowl.",
-        "npc": [
-         {
-          "slot": "sponsor",
-          "bond": 2,
-          "respect": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "lost"
-         }
-        },
-        "cutscene": "cs-drive-past"
-       }
-      ],
-      "win": [
-       {
-        "text": "You win by one shot on the last hole. The boss shakes your hand very firmly and doesn't speak in the buggy back.",
-        "npc": [
-         {
-          "slot": "sponsor",
-          "bond": -2,
-          "respect": 2,
-          "grudge": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "won"
-         }
-        },
-        "cutscene": "cs-park-walk"
-       }
-      ]
-     }
-    },
-    "choices": [],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "chairman",
-      "pick": "chairman"
-     },
-     {
-      "slot": "sponsor",
-      "pick": "sponsor"
-     }
-    ]
-   },
-   "hint": "The chairman's golf day"
-  },
-  {
-   "id": "glf-2-again",
-   "title": "Again",
-   "stage": "3d",
-   "after": {
-    "beat": "glf-1-tee",
-    "seasons": [
-     1,
-     1
-    ]
-   },
-   "n": 2,
-   "event": {
-    "id": "arc-glf-2-again",
-    "title": "Again",
-    "category": "club",
-    "place": "training:corridor",
-    "size": "small",
-    "rarity": "callback",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "sponsor",
-    "trigger": {
-     "when": [
-      "home:evening",
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "A season on, the golf day again. The boss has asked for you as his partner. {sponsor.short} says that's never happened.",
-     "{if told(straight)}\"You played it straight. He liked that.\"{/if}{if told(let-him-win)}\"I saw you miss that putt on purpose.\"{/if}{if told(went-for-it)}\"You tried to beat him. He liked that.\"{/if}"
-    ],
-    "choices": [
-     {
-      "id": "go",
-      "label": "Go.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='straight'",
-        "text": "Same pond, same two balls. You come last again, by fifty. He tells the whole dinner it's the best day of his year.",
+        "text": "He shouts at his ball all the way round. \"Get up. Get UP. What are you doing?\" You put your last three in the pond, and he wins it by one. He rings his wife from the buggy, and he can't get the words out.",
         "effects": {
+         "reputation": -2,
          "moneyWeeks": 0.5
         },
         "npc": [
          {
           "slot": "sponsor",
-          "bond": 4,
+          "bond": 6,
           "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "the-worst-pair"
-        },
-        "book": {
-         "tag": "last-by-forty-shots",
-         "strength": 1
-        }
-       },
-       {
-        "text": "It's a nice day. He wins the fruit bowl again. He knows, and he doesn't mind.",
-        "npc": [
-         {
-          "slot": "sponsor",
-          "bond": 2
          }
         ],
         "remember": [
@@ -268,34 +231,328 @@
          }
         ],
         "arc": {
-         "end": "a-good-day-out"
+         "set": {
+          "path": "lost"
+         }
         }
        }
-      ]
-     },
-     {
-      "id": "no",
-      "label": "\"I've got a knock, sorry.\"",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "win": [
        {
-        "if": "arc.path=='straight'",
-        "text": "He sends you a photo from the pond: \"Missed you.\" Two balls, floating.",
+        "text": "He shouts at his ball all the way round. \"Get up. Get UP. What are you doing?\" You win it by twelve. He shakes your hand, and he gives you a fruit bowl with GERALD on it. {sponsor.short}'s clapping. She's got her eyes shut.",
         "effects": {
-         "moneyWeeks": 0.5
+         "reputation": 2,
+         "fans": 1
         },
         "npc": [
          {
           "slot": "sponsor",
-          "bond": 4,
+          "bond": -4,
+          "respect": 3,
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "won"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "sponsor",
+      "pick": "sponsor"
+     }
+    ]
+   },
+   "hint": "{sponsor.short}'s in reception in a sun visor"
+  },
+  {
+   "id": "glf-2-again",
+   "title": "In the stationery cupboard",
+   "stage": "phone",
+   "after": {
+    "beat": "glf-1-tee",
+    "weeks": [
+     3,
+     6
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-glf-2-again",
+    "title": "In the stationery cupboard",
+    "category": "club",
+    "place": "home",
+    "size": "small",
+    "rarity": "callback",
+    "template": "phone-call",
+    "screen": "telltale",
+    "speaker": "sponsor",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "The phone goes. It's {sponsor.short}. She's whispering. She's in the stationery cupboard."
+    ],
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "sponsor",
+      "pick": "sponsor"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='won'",
+      "then": "v",
+      "else": "g"
+     },
+     "nodes": {
+      "v": {
+       "who": "sponsor",
+       "say": [
+        "\"It's only me. It's about the bowl. He's not upset,\" she says. \"He's really not upset. He's just gone home.\" A box of something goes over. \"He'd had a shelf put up.\""
+       ],
+       "replies": [
+        {
+         "id": "round",
+         "label": "\"Send him round. He can have it.\"",
+         "tone": "kind",
+         "end": "lawn"
+        },
+        {
+         "id": "keys",
+         "label": "\"It's got my keys in it.\"",
+         "tone": "cold",
+         "end": "keys"
+        },
+        {
+         "id": "practise",
+         "label": "\"Tell him to practise.\"",
+         "tone": "confident",
+         "end": "practise"
+        }
+       ]
+      },
+      "g": {
+       "who": "sponsor",
+       "say": [
+        "{if arc.path=='lost'}\"So somebody filmed it,\" she says. \"And he's watched it back. He says you shut your eyes.\"{/if}{if arc.path=='straight'}\"So he's told everybody,\" she says. \"He's had it put on the bottom of his emails.\"{/if}",
+        "{if arc.path=='lost'}Somebody tries the door. \"He's not slept. He just wants to know, was it real?\"{/if}{if arc.path=='straight'}Somebody tries the door. \"It says, beat {you.name} by forty shots. It's got a little picture of a flag.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "every",
+         "label": "\"Every ball.\"",
+         "tone": "lie",
+         "end": "every",
+         "requires": [
+          "arc.path=='lost'"
+         ]
+        },
+        {
+         "id": "let",
+         "label": "\"No. I let him.\"",
+         "tone": "honest",
+         "end": "let",
+         "requires": [
+          "arc.path=='lost'"
+         ]
+        },
+        {
+         "id": "eyes",
+         "label": "\"What, both eyes?\"",
+         "tone": "calm",
+         "goto": "g2",
+         "requires": [
+          "arc.path=='lost'"
+         ]
+        },
+        {
+         "id": "off",
+         "label": "\"Can he take it off?\"",
+         "tone": "cold",
+         "end": "off",
+         "requires": [
+          "arc.path=='straight'"
+         ]
+        },
+        {
+         "id": "again",
+         "label": "\"Does he want another go?\"",
+         "tone": "kind",
+         "end": "again",
+         "requires": [
+          "arc.path=='straight'"
+         ]
+        },
+        {
+         "id": "nine",
+         "label": "\"It was never forty.\"",
+         "tone": "confident",
+         "end": "never",
+         "requires": [
+          "arc.path=='straight'"
+         ]
+        },
+        {
+         "id": "quiet",
+         "label": "Say nothing.",
+         "goto": "g3",
+         "silent": true
+        }
+       ]
+      },
+      "g2": {
+       "who": "sponsor",
+       "say": [
+        "\"Both,\" she says. \"He's got it paused. He's had everybody in to look.\""
+       ],
+       "replies": [
+        {
+         "id": "every",
+         "label": "\"I always do that.\"",
+         "tone": "lie",
+         "end": "every"
+        },
+        {
+         "id": "let",
+         "label": "\"All right. I let him.\"",
+         "tone": "honest",
+         "end": "let"
+        }
+       ]
+      },
+      "g3": {
+       "who": "sponsor",
+       "say": [
+        "\"Hello?\" she says. \"No, that's fine. You don't have to say.\" Somebody tries the door again. \"I'll tell him you said well played.\""
+       ],
+       "replies": [
+        {
+         "id": "ok",
+         "label": "\"Yeah. Well played.\"",
+         "tone": "kind",
+         "end": "said"
+        },
+        {
+         "id": "no",
+         "label": "\"I never said that.\"",
+         "tone": "honest",
+         "end": "unsaid"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "lawn": [
+       {
+        "text": "He won't just take it. He's at your house by seven with two clubs and a flag. He beats you on the front grass. It takes him till ten.",
+        "effects": {
+         "energy": -5
+        },
+        "npc": [
+         {
+          "slot": "sponsor",
+          "bond": 6,
+          "respect": 2,
+          "grudge": -2
+         }
+        ],
+        "arc": {
+         "end": "fair-and-square"
+        }
+       }
+      ],
+      "keys": [
+       {
+        "text": "\"Oh, lovely,\" she says. \"No, that's lovely. I'll tell him it's being used.\"",
+        "effects": {
+         "reputation": 1
+        },
+        "npc": [
+         {
+          "slot": "sponsor",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "end": "beat-the-boss"
+        }
+       }
+      ],
+      "practise": [
+       {
+        "text": "\"He is,\" she says. \"He's in the car park now.\" There's a bang, and an alarm goes off. \"That's mine,\" she says.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "sponsor",
+          "bond": -3,
           "respect": 2
          }
         ],
-        "remember": [
+        "arc": {
+         "end": "beat-the-boss"
+        }
+       }
+      ],
+      "every": [
+       {
+        "text": "\"Oh, thank you,\" she says. \"Only, he wants to do it again. He says you looked a bit unlucky.\"",
+        "effects": {
+         "reputation": -1
+        },
+        "npc": [
          {
           "slot": "sponsor",
-          "tag": "came-last-at-golf-with-the-boss",
-          "strength": 2
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "a-good-day-out"
+        }
+       }
+      ],
+      "let": [
+       {
+        "text": "\"Oh, don't,\" she says. \"He's had it insured.\" It comes to your house in a taxi on the Monday. There's one grape in it.",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "sponsor",
+          "bond": -3,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "end": "on-his-own"
+        }
+       }
+      ],
+      "off": [
+       {
+        "text": "\"I'll ask him,\" she says. \"I'll pick my moment.\" She sends you an email after, about your boots. It's got the little flag on the bottom.",
+        "effects": {
+         "reputation": -1
+        },
+        "npc": [
+         {
+          "slot": "sponsor",
+          "bond": -2
          }
         ],
         "arc": {
@@ -304,42 +561,131 @@
         "book": {
          "tag": "last-by-forty-shots",
          "strength": 1
-        },
-        "snub": "sponsor"
-       },
+        }
+       }
+      ],
+      "again": [
        {
-        "text": "He plays with the chairman instead and comes second.",
+        "text": "\"He'd love that,\" she says. \"He's got a number in mind.\" You lose by forty-six. His mum's come to watch.",
+        "effects": {
+         "reputation": -2,
+         "moneyWeeks": 0.5
+        },
         "npc": [
          {
           "slot": "sponsor",
-          "bond": 1
-         },
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "up-to-fifty"
+        },
+        "book": {
+         "tag": "last-by-forty-shots",
+         "strength": 1
+        }
+       }
+      ],
+      "never": [
+       {
+        "text": "\"He had it checked,\" she says. \"It was forty-one. He was being nice.\"",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
          {
-          "slot": "chairman",
-          "bond": 1
+          "slot": "sponsor",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "end": "the-worst-pair"
+        },
+        "book": {
+         "tag": "last-by-forty-shots",
+         "strength": 1
+        }
+       }
+      ],
+      "said": [
+       {
+        "if": "arc.path=='lost'",
+        "text": "\"Oh, he'll love that,\" she says. \"He'll want to do it again, though. He'll want it regular.\"",
+        "effects": {
+         "reputation": -1
+        },
+        "npc": [
+         {
+          "slot": "sponsor",
+          "bond": 5
          }
         ],
         "arc": {
          "end": "a-good-day-out"
+        }
+       },
+       {
+        "text": "\"Oh, he'll love that,\" she says. \"He'll put it under the flag.\"",
+        "effects": {
+         "reputation": -1
         },
-        "snub": "sponsor"
+        "npc": [
+         {
+          "slot": "sponsor",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "end": "the-worst-pair"
+        },
+        "book": {
+         "tag": "last-by-forty-shots",
+         "strength": 1
+        }
+       }
+      ],
+      "unsaid": [
+       {
+        "if": "arc.path=='lost'",
+        "text": "\"No,\" she says. \"No, course. I'll tell him you were driving.\"",
+        "effects": {
+         "reputation": 1
+        },
+        "npc": [
+         {
+          "slot": "sponsor",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "end": "the-film"
+        }
+       },
+       {
+        "text": "\"No,\" she says. \"No, course. I'll tell him you were driving.\"",
+        "effects": {
+         "reputation": 1
+        },
+        "npc": [
+         {
+          "slot": "sponsor",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "end": "the-worst-pair"
+        },
+        "book": {
+         "tag": "last-by-forty-shots",
+         "strength": 1
+        }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "chairman",
-      "pick": "chairman"
-     },
-     {
-      "slot": "sponsor",
-      "pick": "sponsor"
-     }
-    ]
+    }
    },
-   "hint": "A season on, the golf day again"
+   "hint": "{sponsor.short}'s ringing, and she's whispering"
   }
  ]
 }

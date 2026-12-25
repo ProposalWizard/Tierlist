@@ -1,8 +1,8 @@
 {
  "id": "arc-the-best-man",
- "title": "Best man",
+ "title": "It's also half price",
  "owner": "pal",
- "summary": "Your oldest mate asks you to be his best man in June. His fiancée begs you not to tell the under-twelves final story. The speech, in a marquee in a field. A season on, they've got news.",
+ "summary": "{pal.short}'s getting married on a Tuesday. He's put it on a Tuesday for you, because you don't play Tuesdays. It's also half price. He wants you to do the talking. His fiancée wants to know what happened in the under-twelves final, and he's gone and locked himself in the van.",
  "size": "medium",
  "about": {
   "who": [
@@ -42,29 +42,29 @@
  "ends": [
   {
    "id": "the-speech",
-   "title": "The speech",
-   "text": "You were your oldest mate's best man and your speech made his mum cry the right way. His new wife has it written in the back of the wedding album."
+   "title": "The talking",
+   "text": "There's a video of it. You can hear his mum all the way through."
   },
   {
    "id": "the-under-twelves",
    "title": "The under-twelves",
-   "text": "You told the under-twelves final story at his wedding. The marquee loved it. His wife still hasn't decided if she's forgiven you."
+   "text": "There's a walk that goes with it. Her whole family can do it now."
   },
   {
    "id": "not-the-best-man",
-   "title": "Not the best man",
-   "text": "You didn't make his wedding. His brother did the speech. It was fine. You've watched the video twice."
+   "title": "His brother did it",
+   "text": "His brother's in all the photos. He's still got his work boots on."
   }
  ],
  "promises": {
   "p-best-man": {
    "id": "p-best-man",
    "to": "pal",
-   "text": "Be his best man in June",
+   "text": "Be {pal.short}'s best man, on a Tuesday",
    "due": {
     "weeks": [
-     34,
-     36
+     11,
+     13
     ]
    },
    "keptBy": {
@@ -76,9 +76,9 @@
      "fiery"
     ]
    },
-   "dueText": "June, the wedding",
+   "dueText": "A Tuesday, in about nine weeks",
    "kept": {
-    "text": "You said you'd be his best man, and you were.",
+    "text": "You did the talking.",
     "npc": [
      {
       "slot": "pal",
@@ -95,7 +95,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd be his best man.",
+    "text": "His brother did it, off his phone. It was a Tuesday. You don't play Tuesdays.",
     "npc": [
      {
       "slot": "pal",
@@ -116,11 +116,11 @@
   "p-no-story": {
    "id": "p-no-story",
    "to": "pal",
-   "text": "Don't tell the under-twelves story at {pal.short}'s wedding",
+   "text": "Not one word about the under-twelves at {pal.short}'s wedding",
    "due": {
     "weeks": [
      0,
-     30
+     12
     ]
    },
    "keptBy": {
@@ -128,13 +128,12 @@
     "ends": [
      "humble",
      "calm",
-     "confident",
-     "guest"
+     "confident"
     ]
    },
-   "dueText": "At the wedding, in June",
+   "dueText": "At the wedding, on a Tuesday",
    "kept": {
-    "text": "His new wife finds you at the bar. \"You didn't tell it. I owe you.\" She tells it herself, later, to her table.",
+    "text": "You never said a word about the shorts. There's a pint waiting for you. He's never bought anybody a pint.",
     "npc": [
      {
       "slot": "pal",
@@ -151,7 +150,7 @@
     ]
    },
    "broken": {
-    "text": "\"You promised her, mate. You actually promised her.\"",
+    "text": "\"One thing,\" he says. \"I asked you for ONE thing.\"",
     "npc": [
      {
       "slot": "pal",
@@ -172,12 +171,12 @@
  "beats": [
   {
    "id": "bst-1-ask",
-   "title": "Best man",
+   "title": "What are you doing Tuesday?",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-bst-1-ask",
-    "title": "Best man",
+    "title": "What are you doing Tuesday?",
     "category": "family",
     "place": "home:sofa",
     "size": "medium",
@@ -190,29 +189,71 @@
       "home:evening"
      ]
     },
-    "setup": [],
+    "setup": [
+     "{pal.name} rings. He's eating something."
+    ],
     "talk": {
      "start": "p1",
      "nodes": {
       "p1": {
        "who": "pal",
        "say": [
-        "{pal.name}, sounding nervous, which he never does. \"We're getting married. June. After your season. And I want you to be my best man. You can say no. Don't say no.\""
+        "\"What are you doing Tuesday?\""
+       ],
+       "replies": [
+        {
+         "id": "this",
+         "label": "\"What, this Tuesday?\"",
+         "tone": "calm",
+         "goto": "p2"
+        },
+        {
+         "id": "why",
+         "label": "\"Why, what's Tuesday?\"",
+         "tone": "calm",
+         "goto": "p2"
+        }
+       ]
+      },
+      "p2": {
+       "who": "pal",
+       "say": [
+        "\"Nah. No, about nine weeks off.\" He's still chewing. \"It's a wedding, anyway. It's mine.\""
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"You WHAT?\"",
+         "tone": "confident",
+         "goto": "p3"
+        },
+        {
+         "id": "tues",
+         "label": "\"Who gets married on a Tuesday?\"",
+         "tone": "honest",
+         "goto": "p3"
+        }
+       ]
+      },
+      "p3": {
+       "who": "pal",
+       "say": [
+        "\"Look, we've put it on a Tuesday for you. You don't play Tuesdays.\" He's stopped chewing. \"It's also half price. So are you doing the talking, or what?\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"I'd be honoured, mate.\"",
+         "label": "\"Go on, then. Half price.\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-best-man",
-         "told": "honoured"
+         "told": "half-price"
         },
         {
-         "id": "joke",
-         "label": "\"Does she know what she's marrying?\"",
+         "id": "u12",
+         "label": "\"Does she know about the under-twelves?\"",
          "tone": "reckless",
-         "goto": "p2"
+         "goto": "p4"
         },
         {
          "id": "brother",
@@ -223,24 +264,24 @@
         }
        ]
       },
-      "p2": {
+      "p4": {
        "who": "pal",
        "say": [
-        "\"She's seen the under-twelves final photos. She's going ahead anyway.\""
+        "\"No.\" He says it ever so quickly. \"There's nothing to know. It was twenty years ago. Nobody even remembers it.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Then yes. Obviously yes.\"",
-         "tone": "kind",
+         "label": "\"I'll have to do it, then, won't I?\"",
+         "tone": "confident",
          "end": "yes",
          "promise": "p-best-man",
-         "told": "obviously-yes"
+         "told": "nobody-remembers"
         },
         {
          "id": "brother",
-         "label": "\"Ask your brother. I'll only let you down.\"",
-         "tone": "honest",
+         "label": "\"Get your brother to do it.\"",
+         "tone": "cold",
          "end": "brother",
          "told": "ask-brother"
         }
@@ -250,7 +291,7 @@
      "ends": {
       "yes": [
        {
-        "text": "He goes quiet, and then he says thanks in a voice you haven't heard since you were both eleven.",
+        "text": "\"It's only a small do,\" he says. \"It's about a hundred and forty.\"",
         "npc": [
          {
           "slot": "pal",
@@ -267,7 +308,7 @@
       ],
       "brother": [
        {
-        "text": "\"He's a plasterer. He's never said a sentence with a verb in it.\" He asks his brother.",
+        "text": "\"He's a plasterer.\" He's started chewing again. \"No, yeah,\" he says. \"He can do it off his phone.\"",
         "npc": [
          {
           "slot": "pal",
@@ -293,29 +334,28 @@
      }
     ]
    },
-   "hint": "Your oldest mate has a question",
+   "hint": "Your oldest mate rings",
    "cutscene": "cs-drive-call"
   },
   {
    "id": "bst-2-story",
-   "title": "Please don't",
+   "title": "His brother's got his phone",
    "stage": "phone",
    "after": {
     "beat": "bst-1-ask",
     "weeks": [
-     4,
-     10
+     2,
+     5
     ]
    },
    "event": {
     "id": "arc-bst-2-story",
-    "title": "Please don't",
+    "title": "His brother's got his phone",
     "category": "family",
     "place": "home:sofa",
     "size": "small",
     "rarity": "follow-up",
     "template": "text-thread",
-    "screen": "card",
     "speaker": "pal",
     "trigger": {
      "when": [
@@ -323,32 +363,123 @@
      ]
     },
     "setup": [
-     "A text from {pal.short}'s fiancée. \"Hi! Please, please don't tell the under-twelves final story at the wedding. He still has dreams about it. Thank you!!!\""
+     "{pal.short}'s number."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "promise",
-      "label": "\"I won't. Promise.\"",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "pal",
+      "pick": "pal"
+     }
+    ],
+    "talk": {
+     "start": "t1",
+     "nodes": {
+      "t1": {
+       "who": "pal",
+       "say": [
+        "\"its not him its me\"",
+        "\"hes in the bath\"",
+        "\"what happened in the under twelves final\""
+       ],
+       "replies": [
+        {
+         "id": "nothing",
+         "label": "\"Nothing. We lost.\"",
+         "tone": "lie",
+         "goto": "t2"
+        },
+        {
+         "id": "shorts",
+         "label": "\"Ask him about the shorts\"",
+         "tone": "reckless",
+         "goto": "t3"
+        },
+        {
+         "id": "him",
+         "label": "\"Ask him\"",
+         "tone": "calm",
+         "goto": "t2"
+        }
+       ]
+      },
+      "t2": {
+       "who": "pal",
+       "say": [
+        "\"he just goes and sits in the van\"",
+        "\"hes getting out hang on\"",
+        "The dots come up. They stop. They come up again.",
+        "\"its actually me now\"",
+        "\"what did she want\""
+       ],
+       "replies": [
+        {
+         "id": "ok",
+         "label": "\"Not one word. In the speech or anywhere.\"",
+         "tone": "kind",
+         "end": "no",
+         "promise": "p-no-story"
+        },
+        {
+         "id": "best",
+         "label": "\"It's the best one I've got\"",
+         "tone": "reckless",
+         "end": "maybe"
+        }
+       ]
+      },
+      "t3": {
+       "who": "pal",
+       "say": [
+        "\"WHAT SHORTS\"",
+        "The dots come up. They stop. They come up again.",
+        "\"its actually me now\"",
+        "\"why is she asking about shorts\""
+       ],
+       "replies": [
+        {
+         "id": "ok",
+         "label": "\"It won't be in the speech\"",
+         "tone": "humble",
+         "end": "no",
+         "promise": "p-no-story"
+        },
+        {
+         "id": "best",
+         "label": "\"She asked\"",
+         "tone": "confident",
+         "end": "maybe"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "no": [
        {
-        "text": "\"You're a star.\" She sends a photo of the venue: a marquee in a field.",
+        "text": "\"ta\" Then, about a minute later, \"what shorts\"",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 3
+         }
+        ],
         "arc": {
          "set": {
           "story": "no"
          }
-        },
-        "promise": "p-no-story"
+        }
        }
-      ]
-     },
-     {
-      "id": "best",
-      "label": "\"It's the best story I've got.\"",
-      "tone": "reckless",
-      "outcomes": [
+      ],
+      "maybe": [
        {
-        "text": "\"I know.\" Three dots for a long time. \"Please.\"",
+        "text": "\"im in the van\"",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": -2
+         }
+        ],
         "arc": {
          "set": {
           "story": "maybe"
@@ -356,50 +487,31 @@
         }
        }
       ]
-     },
-     {
-      "id": "what",
-      "label": "\"Which bit? The penalty or the shorts?\"",
-      "tone": "reckless",
-      "outcomes": [
-       {
-        "text": "\"THERE WAS SHORTS???\" You've said too much.",
-        "arc": {
-         "set": {
-          "story": "shorts"
-         }
-        }
-       }
-      ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "pal",
-      "pick": "pal"
-     }
-    ]
+    }
    },
-   "hint": "A message from his fiancée"
+   "hint": "It's his phone. It isn't him",
+   "requires": [
+    "arc.path=='best'"
+   ]
   },
   {
    "id": "bst-3-wedding",
-   "title": "The speech",
+   "title": "The talking",
    "stage": "3d",
    "after": {
     "beat": "bst-1-ask",
     "weeks": [
-     26,
-     32
+     8,
+     10
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-bst-3-wedding",
-    "title": "The speech",
+    "title": "The talking",
     "category": "family",
-    "place": "training:corridor",
+    "place": "town:hall",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -410,7 +522,9 @@
       "home:evening"
      ]
     },
-    "setup": [],
+    "setup": [
+     "It's a Tuesday. It's the hall behind the bowls club, and there's a hundred and forty people in it.{if !phase:over} You've told the gaffer it's your teeth.{/if}"
+    ],
     "talk": {
      "start": {
       "if": "arc.path=='best'",
@@ -420,56 +534,56 @@
      "nodes": {
       "s1": {
        "who": "pal",
-       "screen": "dial",
        "say": [
-        "A marquee in a field, a hundred and forty people, warm wine. You stand up with your cards. {pal.short} is looking at you like you've got a penalty to take."
+        "You stand up. {pal.short}'s holding a fork. There isn't any food yet. \"Go on,\" he says. {if arc.story=='maybe'}\"Leave the final out of it.\"{/if}{if arc.story=='no'}\"You said you wouldn't.\"{/if}"
        ],
        "replies": [
         {
          "id": "humble",
-         "label": "Keep it short. Thank everyone. Say why he's your best mate.",
+         "label": "Keep it short.",
          "tone": "humble",
          "end": "humble",
          "told": "short-speech"
         },
         {
          "id": "calm",
-         "label": "The one about him carrying your bag on your first day.",
+         "label": "Do the one about the bag.",
          "tone": "calm",
          "end": "calm",
          "told": "bag-story"
         },
         {
          "id": "confident",
-         "label": "Do the jokes you've been practising for a month.",
+         "label": "Do the jokes.",
          "tone": "confident",
          "end": "confident",
          "told": "the-jokes"
         },
         {
          "id": "fiery",
-         "label": "Tell the under-twelves final story. All of it.",
+         "label": "Do the under-twelves.",
          "tone": "fiery",
          "end": "fiery",
          "told": "under-twelves"
         }
-       ]
+       ],
+       "screen": "dial"
       },
       "x1": {
        "who": "pal",
        "say": [
-        "A marquee in a field, in June. You're there, as a guest. His brother is doing the speech, off his phone, and he's sweating."
+        "His brother's got the microphone. His phone's locked itself. A hundred and forty people are watching him put his code in. {pal.short}'s looking at you."
        ],
        "replies": [
         {
          "id": "help",
-         "label": "Shout something nice from the back.",
+         "label": "\"Tell them about the bag!\"",
          "tone": "kind",
-         "end": "guest"
+         "end": "guest-bag"
         },
         {
          "id": "sit",
-         "label": "Clap politely.",
+         "label": "Look at your plate.",
          "tone": "calm",
          "end": "guest"
         }
@@ -479,7 +593,10 @@
      "ends": {
       "humble": [
        {
-        "text": "Four minutes. His mum cries, the good way. His new wife mouths \"thank you\" at you over his head.",
+        "text": "\"He's my mate,\" you say. \"He's always been my mate. That's it.\" It takes nine seconds. His mum has to go and stand in the car park.",
+        "effects": {
+         "boss": -2
+        },
         "npc": [
          {
           "slot": "pal",
@@ -491,13 +608,15 @@
          "set": {
           "speech": "good"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "calm": [
        {
-        "text": "The bag story. He has to look at the ceiling. So does his dad.",
+        "text": "Your first day at the club, he carried your bag to the gate. Then he stood there till five, to carry it back. \"I was in TOWN,\" he shouts. Nobody believes him. He's holding his fork really tight.",
+        "effects": {
+         "boss": -2
+        },
         "npc": [
          {
           "slot": "pal",
@@ -515,7 +634,11 @@
       ],
       "confident": [
        {
-        "text": "Three of the jokes land. One really doesn't. You finish on the bag story and it saves you.",
+        "text": "Three of them go all right. The one about his nan doesn't. His nan's on the next table.",
+        "effects": {
+         "boss": -2,
+         "team": 1
+        },
         "npc": [
          {
           "slot": "pal",
@@ -533,11 +656,16 @@
       ],
       "fiery": [
        {
-        "text": "The penalty, the shorts, the bus home. The marquee is screaming. {pal.short} has his head in his hands. His new wife doesn't laugh until the shorts, and then she can't stop. At the bar she won't look at you. You did promise.",
+        "if": "promise(p-no-story)",
+        "text": "The penalty. The shorts. The bus home. She's under the table by the shorts. {pal.short}'s out in the car park for the whole of the first dance.",
+        "effects": {
+         "boss": -2,
+         "fans": 1
+        },
         "npc": [
          {
           "slot": "pal",
-          "bond": -4,
+          "bond": -2,
           "respect": -4,
           "grudge": 4
          }
@@ -556,11 +684,14 @@
         },
         "promiseBroken": [
          "p-no-story"
-        ],
-        "if": "promise(p-no-story)"
+        ]
        },
        {
-        "text": "The penalty, the shorts, the bus home. The marquee is screaming. {pal.short} has his head in his hands. His new wife doesn't laugh until the shorts, and then she can't stop.",
+        "text": "The penalty. The shorts. The bus home. She's under the table by the shorts. \"It was WINDY,\" he keeps saying. His own mum's crying with laughing.",
+        "effects": {
+         "boss": -2,
+         "fans": 1
+        },
         "npc": [
          {
           "slot": "pal",
@@ -584,7 +715,36 @@
       ],
       "guest": [
        {
-        "text": "His brother gets through it. {pal.short} hugs you at the bar, and he means it, mostly.",
+        "text": "He's got the wrong thing up. He reads out \"twelve bags of plaster\" before their mum stops him. It gets the biggest laugh of the day. {pal.short}'s still looking at you.",
+        "effects": {
+         "boss": -2
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "speech": "none"
+         }
+        }
+       }
+      ],
+      "guest-bag": [
+       {
+        "text": "\"What bag?\" says his brother. So you tell it from where you're stood, with a sausage roll in your hand. \"I was in TOWN,\" shouts {pal.short}.",
+        "effects": {
+         "boss": -2
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 5,
+          "respect": 2
+         }
+        ],
         "arc": {
          "set": {
           "speech": "none"
@@ -603,11 +763,11 @@
      }
     ]
    },
-   "hint": "The wedding, in June"
+   "hint": "It's Tuesday"
   },
   {
    "id": "bst-4-news",
-   "title": "News",
+   "title": "Quite a small bed",
    "stage": "phone",
    "after": {
     "beat": "bst-3-wedding",
@@ -619,13 +779,12 @@
    "n": 3,
    "event": {
     "id": "arc-bst-4-news",
-    "title": "News",
+    "title": "Quite a small bed",
     "category": "family",
     "place": "home:sofa",
     "size": "medium",
     "rarity": "callback",
     "template": "phone-call",
-    "screen": "card",
     "speaker": "pal",
     "trigger": {
      "when": [
@@ -633,34 +792,102 @@
      ]
     },
     "setup": [
-     "A season on. {pal.short} rings. They're having a baby. \"We wanted you to know first. After my mum, obviously.\"",
-     "{if told(honoured)}\"You said you'd be honoured, at the start of all this. Still mean it?\"{/if}",
-     "{if told(obviously-yes)}\"Obviously yes, you said. Remember that?\"{/if}",
-     "{if told(ask-brother)}\"You put my brother up for it last time. I'm ringing you first.\"{/if}"
+     "{pal.name} rings. There's a lot of cardboard going on."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "great",
-      "label": "\"That's brilliant, mate.\"",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.speech=='good' || arc.speech=='jokes'",
-        "text": "\"She wants you to do a speech at the christening. Same rules.\" You can hear her in the background: \"SAME RULES.\"",
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "the-speech"
+      "slot": "pal",
+      "pick": "pal"
+     }
+    ],
+    "talk": {
+     "start": "k1",
+     "nodes": {
+      "k1": {
+       "who": "pal",
+       "say": [
+        "\"Have you got an Allen key?\""
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"What are you building?\"",
+         "tone": "calm",
+         "goto": "k2"
         },
-        "book": "best-man-speech"
-       },
+        {
+         "id": "size",
+         "label": "\"What size?\"",
+         "tone": "honest",
+         "goto": "k1b"
+        }
+       ]
+      },
+      "k1b": {
+       "who": "pal",
+       "say": [
+        "\"It doesn't say. It says 'key provided'. It's NOT provided.\" He's shaking a box."
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"What is it, though?\"",
+         "tone": "calm",
+         "goto": "k2"
+        }
+       ]
+      },
+      "k2": {
+       "who": "pal",
+       "say": [
+        "\"It's a bed. It's only a small bed.\""
+       ],
+       "replies": [
+        {
+         "id": "small",
+         "label": "\"How small?\"",
+         "tone": "calm",
+         "goto": "k3"
+        },
+        {
+         "id": "who",
+         "label": "\"Who's stopping with you?\"",
+         "tone": "honest",
+         "goto": "k3"
+        }
+       ]
+      },
+      "k3": {
+       "who": "pal",
+       "say": [
+        "\"It's got sides on.\" Something falls over. \"Look, you can't tell anybody. Her mum doesn't know yet.\""
+       ],
+       "replies": [
+        {
+         "id": "round",
+         "label": "\"Don't touch anything. I've got a key.\"",
+         "tone": "kind",
+         "end": "round"
+        },
+        {
+         "id": "name",
+         "label": "\"Is it getting called after me?\"",
+         "tone": "confident",
+         "end": "name"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "round": [
        {
         "if": "arc.speech=='story'",
-        "text": "\"She says you're not allowed to hold the baby till you apologise for the shorts.\" You apologise for the shorts.",
+        "text": "She answers the door. She won't let you in till you've said sorry about the shorts. You say sorry about the shorts. {pal.short}'s sat in the hall in a cardboard box.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "pal",
@@ -684,7 +911,11 @@
         }
        },
        {
-        "text": "\"Thanks, mate.\" It's a good call. It's a bit shorter than it would have been.",
+        "if": "arc.path=='brother'",
+        "text": "His brother's already there. He's plastered over the plug.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "pal",
@@ -695,21 +926,40 @@
         "arc": {
          "end": "not-the-best-man"
         }
-       }
-      ]
-     },
-     {
-      "id": "joke",
-      "label": "\"Does the baby know about the under-twelves?\"",
-      "tone": "reckless",
-      "outcomes": [
+       },
        {
-        "if": "arc.speech=='story'",
-        "text": "\"Everyone knows about the under-twelves now. Thanks to you.\" He's laughing.",
+        "text": "You're there till one in the morning. One of the sides is on backwards. He has a go at lying down in it.",
+        "effects": {
+         "energy": -6
+        },
         "npc": [
          {
           "slot": "pal",
-          "bond": 6
+          "bond": 8,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "was-my-best-man",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-speech"
+        },
+        "book": "best-man-speech"
+       }
+      ],
+      "name": [
+       {
+        "if": "arc.speech=='story'",
+        "text": "\"She says over her dead body.\" You can hear her. She's shouting it. She's shouting \"SHORTS\" as well.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 4
          }
         ],
         "remember": [
@@ -729,19 +979,11 @@
        },
        {
         "if": "arc.path=='brother'",
-        "text": "\"My brother told it at the wedding. Badly.\" He doesn't sound as pleased as you'd hoped.",
+        "text": "\"I think it's getting called after my brother,\" he says. He doesn't sound that sure about it.",
         "npc": [
          {
           "slot": "pal",
-          "bond": -4,
-          "grudge": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "pal",
-          "tag": "missed-my-wedding",
-          "strength": 3
+          "bond": 1
          }
         ],
         "arc": {
@@ -749,11 +991,11 @@
         }
        },
        {
-        "text": "\"Don't.\" But he laughs.",
+        "text": "\"It might be a girl,\" he says. \"I'm not meant to say.\" He's laughing. Then he treads on something, and he isn't.",
         "npc": [
          {
           "slot": "pal",
-          "bond": 4
+          "bond": 5
          }
         ],
         "remember": [
@@ -770,16 +1012,9 @@
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "pal",
-      "pick": "pal"
-     }
-    ]
+    }
    },
-   "hint": "A season on, your mate has news"
+   "hint": "He wants to borrow something"
   }
  ]
 }

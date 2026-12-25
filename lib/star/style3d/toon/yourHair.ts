@@ -14,6 +14,7 @@ import { toonHairFits, type ToonHair } from "./hairStyles";
 import { addToonHair, loadToonHair, type ToonHairOn } from "./hair";
 import { withMeshopt } from "../../three3d/meshopt";
 import { refreshYourBeard } from "./yourFace";
+import { hairGrownOf } from "./hairGrow";
 
 let loaderP: Promise<any> | null = null;
 function loader(): Promise<any> {
@@ -43,6 +44,11 @@ export async function wearYourHair(T: any, p: Person3D, style: ToonHair | undefi
   return h;
 }
 
+/** Fetch a style before the man who wears it is made, so he has it from the first picture. */
+export async function readyHair(style: ToonHair | undefined, head: Parameters<typeof toonHairFits>[0]): Promise<void> {
+  if (style && toonHairFits(head)) await loadToonHair(await loader(), style, head as Parameters<typeof loadToonHair>[2]);
+}
+
 /**
  * Any person's modelled hairstyle (people3d.ts dressPerson3d with `hairMesh`: a footballer's likeness,
  * lib/star/people/likeness.ts). null takes it off. Same rules as yours: one head of hair per body, the last ask wins.
@@ -50,7 +56,7 @@ export async function wearYourHair(T: any, p: Person3D, style: ToonHair | undefi
 export async function wearHairOn(T: any, p: Person3D, style: ToonHair | null): Promise<ToonHairOn | null> {
   WANT.set(p, style ?? null);
   const had = ON.get(p);
-  if (had && had.hair === style) return had;
+  if (had && had.hair === style) { const g_ = hairGrownOf(p); if (g_) had.grow(g_.weeks, g_.coily); return had; }
   if (!style || !p.toonHead || !toonHairFits(p.toonHead)) { had?.dispose(); ON.delete(p); return null; }
   const g = await loadToonHair(await loader(), style, p.toonHead);
   // built again, put away, or another style asked for while it loaded

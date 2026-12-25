@@ -111,5 +111,5 @@ export function afterRestore(c: Ctx, day: string, was?: Was) {
     c.t.accounts.patch(a.id, { state: "lost", stateNote: "The hub was brought back from a copy. Join this account again." }); did.accounts++;
   }
   for (const a of c.t.accounts.where("archivedAt IS NULL").filter(canRead)) c.job("account.sync", a.id);
-  c.touch("posts", "videos", "accounts", "files", "docs", "boards", "swipes", "notes", "results", "partners", "asks", "settings", "events", "comments"); return did;
+  c.touch("posts", "videos", "accounts", "files", "docs", "boards", "pages", "swipes", "notes", "results", "partners", "asks", "settings", "events", "comments"); return did;
 }

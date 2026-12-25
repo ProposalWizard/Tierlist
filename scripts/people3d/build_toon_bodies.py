@@ -4,6 +4,7 @@ it just needs a new model cos I don't like that guy").
 
     python3 scripts/people3d/build_toon_bodies.py <model-test folder with c1/ c2/ c3/>
     node scripts/people3d/toon-hands.mjs star/people3d/toon-c1.glb …      (THE HANDS: every body gets the one made hand)
+    node scripts/people3d/toon-eyes.mjs star/people3d/toon-c1.glb …       (THE EYE BEDS: round under each drawn eye)
     node scripts/perf3d/shrink-models.mjs star/people3d/toon-c1.glb star/people3d/toon-c2.glb star/people3d/toon-c3.glb
 
 Reads the three Higgsfield-generated bodies (cN/anim.glb: rigged to the

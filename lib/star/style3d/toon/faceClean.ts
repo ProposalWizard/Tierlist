@@ -21,6 +21,7 @@
 import type * as THREE from "three";
 import type { Person3D } from "../../people3d";
 import type { ToonFaceLandmarks } from "./faceLandmarks";
+import { BEARD_FIT } from "./beardFit";
 
 type Three = typeof THREE;
 
@@ -48,7 +49,7 @@ function pixels(img: CanvasImageSource & { width: number; height: number }): { d
  */
 export function faceCleanAt(
   r: [number, number, number], m: [number, number, number], c: [number, number, number],
-  F: { chinY: number; eyeY: number; browY: number; noseY: number; noseZ: number; headZ: number; neckZ: number; collarY: number; suitLow?: number; seamX?: number; lined?: boolean },
+  F: { chinY: number; eyeY: number; browY: number; noseY: number; noseZ: number; headZ: number; neckZ: number; collarY: number; suitLow?: number; seamX?: number; lined?: boolean; earZ?: number },
 ): number {
   const [x, y, z] = r, ax = Math.abs(x);
   // A SUIT HEAD (round 3, Harry on the mentor: "his skin color is bleeding into his suit"): the head file has a
@@ -81,6 +82,8 @@ export function faceCleanAt(
   // the ears keep their own paint (their shape is painted, not drawn)
   const ear = ax > 0.066 && z < F.headZ + 0.018 && y > F.noseY - 0.02 && y < F.browY + 0.012;
   if (ear && !hair) return -5;
+  // a man's sideburn and the fade above his ear: the file's soft paint is his hairline (faceIdShader.ts). Below the eye it is the painted beard's
+  if (F.earZ !== undefined && !hair && z < F.earZ + 0.034 && y > F.eyeY - 0.004) return -8;
   if (z < F.headZ - 0.03) return -6;                          // behind the ears: the scalp's own
   if (hair) {
     // the brows go (the drawn brows replace them); the hair at the temples, above the cheekbone, stays
@@ -161,6 +164,7 @@ function build(T: Three, p: Person3D, lm: ToonFaceLandmarks, map: THREE.Texture,
     chinY: lm.chinY, eyeY: (lm.eyes[0][1] + lm.eyes[1][1]) / 2, browY: lm.browY, noseY: lm.nose[1], noseZ: lm.nose[2],
     headZ: p.meta.joints.Head?.[2] ?? 0.045, neckZ: p.meta.joints.neck?.[2] ?? 0.02,
     collarY: kit.collarY ?? p.meta.face.chinY - 0.03,
+    earZ: p.toonHead && !/^toon-[wk]\d/.test(String(p.meta.file ?? "")) ? BEARD_FIT[p.toonHead]?.ear : undefined,
     // a suit head: clean from 10 cm under the collar line up (clothes/ covers it with the cloth suit)
     ...(isSuitHead(p) ? { suitLow: (kit.collarY ?? p.meta.face.chinY - 0.03) - 0.1, seamX: Math.abs(p.meta.joints.LeftArm?.[0] ?? 0.17) - 0.03 } : {}),
   };

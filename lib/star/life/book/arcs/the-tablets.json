@@ -1,8 +1,8 @@
 {
  "id": "arc-the-tablets",
- "title": "Something for the hamstring",
+ "title": "Something for the leg",
  "owner": "mate",
- "summary": "A team-mate offers you tablets for your hamstring that aren't from the physio. Weeks later you see what they cost, him or you. A season on testing day comes round, and after that the academy wants someone to talk to the kids.",
+ "summary": "A team-mate rolls a little brown bottle over to your mat. It's for your hamstring, he says. His cousin gets them, at the dog track. Weeks later somebody's up a ladder at three in the morning, and then two men turn up with a cool box.",
  "size": "small",
  "about": {
   "who": [
@@ -15,12 +15,14 @@
   ]
  },
  "start": {
-  "chance": 0.008,
+  "chance": 0.0099,
   "tier": "common",
   "stage": "breaking-through",
   "when": [
    "age>=19",
-   "age<=23"
+   "age<=23",
+   "!phase:run-in",
+   "!phase:over"
   ]
  },
  "shape": {
@@ -49,32 +51,32 @@
  "ends": [
   {
    "id": "clean-sample",
-   "title": "Clean",
-   "text": "You said no to the tablets. On testing day you gave your sample and thought nothing of it."
+   "title": "Third on the list",
+   "text": "You never had one. {mate.short} still does the odd gutter."
   },
   {
    "id": "the-letter-from-testing",
    "title": "The letter",
-   "text": "You took them. One day the letter came."
+   "text": "You've still got the letter they sent. It says greyhound in it four times. Your mum's counted."
   },
   {
    "id": "the-talk-to-the-kids",
    "title": "The talk",
-   "text": "You told the academy about a brown bottle with no label, and the team-mate who lost twelve weeks to it. One of the kids came and found you after."
+   "text": "You told one lad in the gym. He told the rest. They still bark."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "pil-1-offer",
-   "title": "In the boot room",
+   "title": "How's the leg?",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-pil-1-offer",
-    "title": "In the boot room",
+    "title": "How's the leg?",
     "category": "teammates",
-    "place": "compound:boot-room",
+    "place": "compound:gym",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -89,7 +91,7 @@
      ]
     },
     "setup": [
-     "Your hamstring has been tight for a fortnight. {mate.name} closes the boot room door behind you. He's got a little brown bottle with no label in his hand."
+     "The gym. You're on the mat with your bad hamstring on a ball. {mate.short}'s on the next mat, not stretching."
     ],
     "talk": {
      "start": "t1",
@@ -97,9 +99,15 @@
       "t1": {
        "who": "mate",
        "say": [
-        "\"For the hamstring. My cousin gets them. A week quicker, I swear. Nobody tests for them in the season.\""
+        "\"How's the leg? Don't answer. I can see.\" A little brown bottle rolls over on to your mat. Half the label's been picked off. \"Two, with food. My cousin gets them.\""
        ],
        "replies": [
+        {
+         "id": "what",
+         "label": "\"What's in them?\"",
+         "tone": "honest",
+         "goto": "t2"
+        },
         {
          "id": "no",
          "label": "\"No chance.\"",
@@ -108,21 +116,15 @@
          "told": "no-chance"
         },
         {
-         "id": "what",
-         "label": "\"What's in them?\"",
-         "tone": "honest",
-         "goto": "t2"
-        },
-        {
          "id": "physio",
-         "label": "\"I'll ask {physio.short} about them.\"",
+         "label": "\"I'll ask {physio.short} what they are.\"",
          "tone": "calm",
          "end": "physio",
          "told": "ask-physio"
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Pick the bottle up.",
          "silent": true,
          "goto": "t2"
         }
@@ -131,21 +133,48 @@
       "t2": {
        "who": "mate",
        "say": [
-        "\"Does it matter? I've had them twice. Look at me.\" He's flexing."
+        "\"Leg stuff.\" He turns it round so the label's on his side. \"He's at the dog track, my cousin. They're dead strict there. I've had two lots. Watch.\" He jumps. He does go quite high."
        ],
        "replies": [
         {
+         "id": "dog",
+         "label": "\"The dog track?\"",
+         "tone": "honest",
+         "goto": "t3"
+        },
+        {
          "id": "take",
-         "label": "Take the bottle.",
+         "label": "\"Give us two, then.\"",
          "tone": "reckless",
          "end": "took"
         },
         {
-         "id": "no",
+         "id": "slow",
          "label": "\"I'll do it the slow way.\"",
          "tone": "brave",
          "end": "no",
          "told": "slow-way"
+        }
+       ]
+      },
+      "t3": {
+       "who": "mate",
+       "say": [
+        "\"They're athletes,\" he says. He isn't joking. \"It's the same muscles, basically. D'you want to start on Saturday or not?\""
+       ],
+       "replies": [
+        {
+         "id": "take2",
+         "label": "\"…Go on, then.\"",
+         "tone": "reckless",
+         "end": "took"
+        },
+        {
+         "id": "slow2",
+         "label": "\"I'm not a dog, mate.\"",
+         "tone": "calm",
+         "end": "no",
+         "told": "not-a-dog"
         }
        ]
       }
@@ -153,7 +182,7 @@
      "ends": {
       "no": [
        {
-        "text": "He shrugs and puts them in his washbag. \"Your loss.\"",
+        "text": "\"Suit yourself.\" He gets up and does ten big jumps. After the last one he has a look round, to see who was watching.",
         "npc": [
          {
           "slot": "mate",
@@ -177,7 +206,7 @@
       ],
       "physio": [
        {
-        "text": "\"Don't do that.\" He takes the bottle back. You don't ask her. You don't take them either.",
+        "text": "\"Don't do that. No, don't. I was only saying.\" The bottle's gone up his sleeve. You don't ask her. He has his dinner at the other table.",
         "npc": [
          {
           "slot": "mate",
@@ -201,10 +230,10 @@
       ],
       "took": [
        {
-        "text": "You take two that night. You're back a week early, like he said. The bottle stays in your washbag, behind the toothpaste.",
+        "text": "You have two, with food. By the end of the week you're doing sprints and the gaffer's said \"good\" to you. The bottle's in your bag, down a shin pad.",
         "effects": {
-         "matchFitness": 6,
-         "scandal": true
+         "boss": 3,
+         "matchFitness": 6
         },
         "npc": [
          {
@@ -254,7 +283,7 @@
   },
   {
    "id": "pil-1b-cost",
-   "title": "What they cost",
+   "title": "Next door's and all",
    "stage": "3d",
    "after": {
     "beat": "pil-1-offer",
@@ -265,7 +294,7 @@
    },
    "event": {
     "id": "arc-pil-1b-cost",
-    "title": "What they cost",
+    "title": "Next door's and all",
     "category": "teammates",
     "place": "training:corridor",
     "size": "small",
@@ -289,27 +318,28 @@
       "c1": {
        "who": "mate",
        "say": [
-        "{mate.name} is on crutches. \"Torn. Twelve weeks. The doc reckons the tablets hid it. I didn't feel it go till it went.\"",
-        "{if told(no-chance)}\"No chance, you said. I should've listened.\"{/if}",
-        "{if told(slow-way)}\"The slow way, you said. You were right.\"{/if}",
-        "{if told(ask-physio)}\"You were going to ask {physio.short}. I wish you had.\"{/if}"
+        "{mate.short}'s been up since three. He's done his gutters. He's done next door's gutters. \"Put your hand there. Is that normal?\" It's going like the clappers.",
+        "{if told(no-chance)}\"'No chance,' you said. You could've said it a bit louder.\"{/if}",
+        "{if told(slow-way)}\"You had the right idea. The slow way. I've not been slow since Sunday.\"{/if}",
+        "{if told(not-a-dog)}\"'I'm not a dog,' you said. I keep thinking about that.\"{/if}",
+        "{if told(ask-physio)}\"You never asked her, did you? {physio.short}? No. No, good.\"{/if}"
        ],
        "replies": [
         {
          "id": "bin",
-         "label": "\"Bin the rest. Today.\"",
+         "label": "\"Give us the bottle.\"",
          "tone": "honest",
          "end": "binned"
         },
         {
          "id": "doctor",
-         "label": "\"Tell the doctor where you got them.\"",
+         "label": "\"Go and see the doctor. Now.\"",
          "tone": "brave",
          "end": "doctor"
         },
         {
          "id": "sorry",
-         "label": "\"That's rough, mate.\"",
+         "label": "\"Mate, you're probably fine.\"",
          "tone": "calm",
          "end": "sorry"
         }
@@ -318,18 +348,44 @@
       "k1": {
        "who": "physio",
        "say": [
-        "{physio.name} has your heart monitor readings on a clipboard. \"Your resting rate's up twenty since last month. You're sleeping badly. What are you taking?\""
+        "{physio.short} stops you in the corridor and gets hold of your wrist. She's looking at her watch and counting. \"Ninety-one. You've only walked from the car. What are you having?\""
        ],
        "replies": [
         {
          "id": "truth",
-         "label": "Tell her the truth.",
+         "label": "\"There's a bottle down my shin pad.\"",
          "tone": "honest",
          "end": "truth"
         },
         {
          "id": "lie",
-         "label": "\"Nothing.\"",
+         "label": "\"Coffee?\"",
+         "tone": "lie",
+         "end": "lied"
+        },
+        {
+         "id": "hush",
+         "label": "Say nothing.",
+         "silent": true,
+         "goto": "k2"
+        }
+       ]
+      },
+      "k2": {
+       "who": "physio",
+       "say": [
+        "She does it again. \"Ninety-four.\" She lets go. \"I've got two small girls. They're much better at this than you.\""
+       ],
+       "replies": [
+        {
+         "id": "truth2",
+         "label": "\"It's in my bag. Down a shin pad.\"",
+         "tone": "honest",
+         "end": "truth"
+        },
+        {
+         "id": "lie2",
+         "label": "\"It's just coffee.\"",
          "tone": "lie",
          "end": "lied"
         }
@@ -339,7 +395,10 @@
      "ends": {
       "binned": [
        {
-        "text": "He tips the bottle into the bin in the boot room while you watch. \"Happy?\" Not really. He does it anyway.",
+        "text": "You tip them down the sink in the boot room and they won't go down. The two of you stand there with the tap on, poking them with a stud key. You're both late out. He tells the gaffer it was the sink.",
+        "effects": {
+         "boss": -2
+        },
         "npc": [
          {
           "slot": "mate",
@@ -358,13 +417,12 @@
          "set": {
           "mid": "binned"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "doctor": [
        {
-        "text": "He tells the doctor. The doctor tells the club. His cousin stops answering his phone.",
+        "text": "He's in there two hours. It's all round the building by dinner. By Friday somebody's hung a dog lead on his peg. He thinks it was you that told them.",
         "effects": {
          "team": -1
         },
@@ -387,25 +445,30 @@
          "set": {
           "mid": "doctor"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "sorry": [
        {
-        "text": "\"Yeah.\" He swings off on the crutches. The bottle's still in his washbag.",
+        "text": "\"Yeah? Yeah. Probably.\" He goes off to find something else to clean.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 2
+         }
+        ],
         "arc": {
          "set": {
           "mid": "sorry"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ],
       "truth": [
        {
-        "text": "She doesn't say anything for a long time. Then she takes the bottle off you and writes something down, and tells you exactly what happens next.",
+        "text": "She reads what's left of the label. \"Greyhounds,\" she says. \"Up to thirty kilos.\" She writes it down, with the time. You're on the bike on your own till it's out of you, and the gaffer wants to know why.",
         "effects": {
+         "boss": -3,
          "energy": -4
         },
         "npc": [
@@ -430,7 +493,7 @@
       ],
       "lied": [
        {
-        "text": "\"Right.\" She writes \"nothing\" on the clipboard, in inverted commas.",
+        "text": "\"Coffee.\" She writes it down. She puts speech marks round it.",
         "npc": [
          {
           "slot": "physio",
@@ -472,71 +535,356 @@
      }
     ]
    },
-   "hint": "Somebody's paying for the tablets"
+   "hint": "Somebody's not been sleeping",
+   "n": 2
   },
   {
    "id": "pil-2-test",
-   "title": "Testing day",
+   "title": "The cool box",
    "stage": "3d",
    "after": {
-    "beat": "pil-1-offer",
-    "seasons": [
-     1,
-     1
+    "beat": "pil-1b-cost",
+    "weeks": [
+     4,
+     9
     ]
    },
-   "n": 2,
+   "n": 3,
    "event": {
     "id": "arc-pil-2-test",
-    "title": "Testing day",
+    "title": "The cool box",
     "category": "staff",
     "place": "compound:physio-room",
-    "size": "small",
+    "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
     "screen": "card",
-    "speaker": "physio",
+    "speaker": "mate",
     "trigger": {
      "when": [
       "arrive:training"
      ]
     },
     "setup": [
-     "A season on. The testers turn up at seven in the morning with their boxes. {physio.short} reads out the names. Yours is third. {mate.short}'s is fifth."
+     "Seven in the morning. There's two men in the physio room with a cool box and a clipboard, and {physio.short}'s reading out names.{if !sameClub} You don't even play here now. You're still on the list.{/if}",
+     "{if arc.path=='clean'}You're third. {mate.short}'s fifth.{/if}{if arc.path=='took'}You're third. {mate.short}'s fifth, and he's just gone home with a bad back.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "go",
-      "label": "Give your sample.",
-      "tone": "calm",
-      "outcomes": [
+      "slot": "physio",
+      "pick": "physio"
+     },
+     {
+      "slot": "mate",
+      "pick": "squad",
+      "where": [
+       "age>=24"
+      ],
+      "order": "bond-desc"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='took'",
+      "then": "k1",
+      "else": "c1"
+     },
+     "nodes": {
+      "c1": {
+       "who": "mate",
+       "say": [
+        "{if !arc.mid=='sorry'}\"Is it blood?\" says {mate.short}. \"Is it blood or is it a wee? Only I can't go if there's a man stood there.\"{/if}",
+        "{if arc.mid=='sorry'}\"D'you need a wee?\" says {mate.short}. He's got an empty shampoo bottle up his sleeve. \"Only if you need one. Only you might as well do two.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "two",
+         "label": "Take the shampoo bottle.",
+         "tone": "reckless",
+         "end": "helped",
+         "requires": [
+          "arc.mid=='sorry'"
+         ]
+        },
+        {
+         "id": "own",
+         "label": "\"Go and tell her. Before five.\"",
+         "tone": "kind",
+         "end": "owned",
+         "requires": [
+          "arc.mid=='sorry'"
+         ]
+        },
+        {
+         "id": "tap",
+         "label": "\"Think of a tap.\"",
+         "tone": "calm",
+         "end": "clean",
+         "requires": [
+          "!arc.mid=='sorry'"
+         ]
+        },
+        {
+         "id": "more",
+         "label": "\"You've not had any more, have you?\"",
+         "tone": "honest",
+         "end": "asked",
+         "requires": [
+          "!arc.mid=='sorry'"
+         ]
+        },
+        {
+         "id": "go",
+         "label": "\"That's me. I'm up.\"",
+         "tone": "calm",
+         "end": "went"
+        }
+       ]
+      },
+      "k1": {
+       "who": "physio",
+       "say": [
+        "{if arc.mid=='truth'}\"Third,\" says {physio.short}. She's holding a page with the time on it. \"D'you want to give them this, or shall I?\"{/if}",
+        "{if arc.mid=='lied'}\"Third,\" says {physio.short}. She doesn't read out the fourth. She waits.{/if}"
+       ],
+       "replies": [
+        {
+         "id": "page",
+         "label": "\"Give it here.\"",
+         "tone": "honest",
+         "end": "page",
+         "requires": [
+          "arc.mid=='truth'"
+         ]
+        },
+        {
+         "id": "her",
+         "label": "\"Can you?\"",
+         "tone": "humble",
+         "end": "her",
+         "requires": [
+          "arc.mid=='truth'"
+         ]
+        },
+        {
+         "id": "tell",
+         "label": "\"It wasn't coffee. Sorry.\"",
+         "tone": "honest",
+         "end": "late",
+         "requires": [
+          "arc.mid=='lied'"
+         ]
+        },
+        {
+         "id": "gok",
+         "label": "Go in.",
+         "tone": "calm",
+         "end": "sample"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "clean": [
        {
-        "if": "arc.path=='clean'",
-        "text": "Clean. You're back on the pitch by eight. {mate.short} is in there for an hour.",
+        "text": "It takes you an hour, because there's a man watching. {mate.short} takes two minutes. He comes out whistling. \"What was the problem?\" he says.",
+        "effects": {
+         "energy": -2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 2
+         },
+         {
+          "slot": "physio",
+          "bond": 2,
+          "respect": 2
+         }
+        ]
+       }
+      ],
+      "asked": [
+       {
+        "text": "\"No,\" he says. \"No. One. No, that was a mint.\" They both come back clean. He tells everybody it was a mint.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -1
+         },
+         {
+          "slot": "physio",
+          "bond": 2,
+          "respect": 2
+         }
+        ]
+       }
+      ],
+      "went": [
+       {
+        "if": "arc.mid=='sorry'",
+        "text": "You're in there an hour, because there's a man watching. When you come out he's still got the bottle up his sleeve and they're calling five. He reads his letter in his car, with the window up.",
+        "effects": {
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -4
+         },
+         {
+          "slot": "physio",
+          "bond": 2,
+          "respect": 2
+         }
+        ]
+       },
+       {
+        "text": "You're in there an hour, because there's a man watching. They've run out of cups by the time it's {mate.short}. He has to go in a mug.",
         "npc": [
          {
           "slot": "physio",
           "bond": 2,
           "respect": 2
          }
+        ]
+       }
+      ],
+      "owned": [
+       {
+        "text": "He goes over to {physio.short}. He gets as far as \"You know dogs?\"",
+        "effects": {
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 4,
+          "respect": 6
+         },
+         {
+          "slot": "physio",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "made-me-tell-her-before-five",
+          "strength": 2
+         }
+        ]
+       }
+      ],
+      "helped": [
+       {
+        "text": "They come back exactly the same, yours and his, to the last number. His smells of coconut. It's in all the papers by Friday, with both your pictures.",
+        "effects": {
+         "reputation": -5,
+         "fans": -5,
+         "scandal": true
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 6
+         },
+         {
+          "slot": "physio",
+          "respect": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "failed-the-test",
+          "strength": 3
+         }
         ],
         "arc": {
-         "end": "clean-sample",
          "set": {
-          "ended": "clean-sample"
-         },
-         "next": "pil-3-academy",
-         "afterWeeks": [
-          40,
-          60
-         ]
+          "mid": "helped"
+         }
+        },
+        "harm": {
+         "kind": "scandal",
+         "clue": "pil-1b-cost"
         }
-       },
+       }
+      ],
+      "page": [
        {
-        "text": "You give it. You don't sleep for three weeks. Then the letter comes, and your name is in the papers by the Friday.",
+        "text": "One of them reads it out to the other one. \"Greyhounds?\" he says. The letter takes three weeks. It's two pages and it says not to do it again.",
+        "effects": {
+         "reputation": -1
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 2,
+          "respect": 4
+         }
+        ]
+       }
+      ],
+      "her": [
+       {
+        "text": "She reads it out to them. She has to do the greyhounds bit twice, because one of them's a bit deaf. The letter takes three weeks. It's two pages and it says not to do it again.",
+        "effects": {
+         "reputation": -1
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 1,
+          "respect": 2
+         }
+        ]
+       }
+      ],
+      "late": [
+       {
+        "text": "\"No,\" she says. She gets a page out of her pocket. It's been in there for weeks. It's only a short letter, when it comes. It still gets in the paper.",
         "effects": {
          "reputation": -3,
-         "fans": -3,
+         "fans": -2
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 2,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "late"
+         }
+        }
+       }
+      ],
+      "sample": [
+       {
+        "if": "arc.mid=='truth'",
+        "text": "You don't mention it. She does, through the door. The letter takes three weeks. It's two pages and it says not to do it again.",
+        "effects": {
+         "reputation": -1
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "respect": 2
+         }
+        ]
+       },
+       {
+        "text": "You don't hear anything for nineteen days. Then it comes on a Friday, and by the Saturday it's in all the papers. There's a dog biscuit under your windscreen wiper.",
+        "effects": {
+         "reputation": -5,
+         "fans": -5,
          "scandal": true
         },
         "npc": [
@@ -552,167 +900,34 @@
           "strength": 3
          }
         ],
-        "arc": {
-         "end": "the-letter-from-testing",
-         "set": {
-          "ended": "the-letter-from-testing"
-         },
-         "next": "pil-3-academy",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        },
         "harm": {
          "kind": "scandal",
          "clue": "pil-1-offer"
         }
        }
       ]
-     },
-     {
-      "id": "tell",
-      "label": "Tell {physio.short} about the brown bottle first.",
-      "tone": "honest",
-      "outcomes": [
-       {
-        "if": "arc.path=='clean'",
-        "text": "She listens and writes it down. {mate.short} gets a call from the testers that afternoon.",
-        "effects": {
-         "team": -2
-        },
-        "npc": [
-         {
-          "slot": "physio",
-          "bond": 4,
-          "respect": 6
-         },
-         {
-          "slot": "mate",
-          "bond": -8,
-          "grudge": 10
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mate",
-          "tag": "told-the-physio-about-the-tablets",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "clean-sample",
-         "set": {
-          "ended": "clean-sample"
-         },
-         "next": "pil-3-academy",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       },
-       {
-        "text": "She goes white. \"You should have told me a year ago.\" It's a three-month ban instead of a year, because you came forward.",
-        "effects": {
-         "reputation": -2,
-         "scandal": true
-        },
-        "npc": [
-         {
-          "slot": "physio",
-          "bond": 2,
-          "respect": 4
-         }
-        ],
-        "arc": {
-         "end": "the-letter-from-testing",
-         "set": {
-          "ended": "the-letter-from-testing"
-         },
-         "next": "pil-3-academy",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        },
-        "harm": {
-         "kind": "scandal",
-         "clue": "pil-1-offer"
-        }
-       }
-      ]
-     },
-     {
-      "id": "note",
-      "label": "Show the testers {physio.short}'s note from last season.",
-      "tone": "calm",
-      "requires": [
-       "arc.mid=='truth'"
-      ],
-      "outcomes": [
-       {
-        "text": "It's all on file from the day you told her. The letter still comes: a warning, no ban. {physio.short} pins it to her board.",
-        "effects": {
-         "reputation": -1
-        },
-        "npc": [
-         {
-          "slot": "physio",
-          "bond": 2,
-          "respect": 4
-         }
-        ],
-        "arc": {
-         "end": "the-letter-from-testing",
-         "set": {
-          "ended": "the-letter-from-testing"
-         },
-         "next": "pil-3-academy",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       }
-      ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "physio",
-      "pick": "physio"
-     },
-     {
-      "slot": "mate",
-      "pick": "squad",
-      "where": [
-       "age>=24"
-      ],
-      "order": "bond-desc"
-     }
-    ]
+    }
    },
-   "hint": "A season on, testing day"
+   "hint": "Two men and a cool box"
   },
   {
    "id": "pil-3-academy",
-   "title": "The academy talk",
+   "title": "The next mat",
    "stage": "3d",
    "after": {
     "beat": "pil-2-test",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     6,
+     14
     ]
    },
-   "n": 3,
+   "n": 4,
    "event": {
     "id": "arc-pil-3-academy",
-    "title": "The academy talk",
+    "title": "The next mat",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "compound:gym",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -724,25 +939,75 @@
      ]
     },
     "setup": [
-     "The academy is doing its talk on drugs and testing for the under-18s. They want a first-team player to stand up at the front of a classroom for ten minutes. {physio.short} has put your name forward."
+     "The gym.{if !sameClub} It's your old one. The code for the door still works.{/if} You're on the bike. {mate.short}'s on the mat next to a lad from the under-eighteens, who's got his leg on a ball.",
+     "{if arc.path=='took'}\"How's the leg?\" he's saying. \"Don't answer. I can see.\" The little brown bottle's out.{/if}",
+     "{if arc.path=='clean'}\"So I'm doing the gutters,\" he's saying. \"Three in the morning. Next door's and all.\" The lad says he doesn't mind gutters.{/if}"
     ],
     "choices": [
      {
-      "id": "talk",
-      "label": "Do the talk.",
+      "id": "stop",
+      "label": "\"Put it away.\"",
       "tone": "brave",
+      "requires": [
+       "arc.path=='took'"
+      ],
       "outcomes": [
        {
-        "if": "arc.mid=='binned'",
-        "text": "You tell them about a brown bottle with no label and a team-mate on crutches for twelve weeks. Thirty sixteen-year-olds go completely quiet. One stays behind to ask a question he's clearly been carrying for a while.",
+        "text": "You get off the bike and tell the lad about your shin pad. {mate.short} laughs all the way through it. Then he's the only one laughing. He's changed pegs by the Monday.",
         "effects": {
-         "reputation": 3
+         "reputation": 3,
+         "team": -2
         },
         "npc": [
          {
           "slot": "physio",
           "bond": 4,
           "respect": 6
+         },
+         {
+          "slot": "mate",
+          "bond": -4,
+          "grudge": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "you",
+          "tag": "gave-the-academy-the-tablets-talk",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-talk-to-the-kids"
+        }
+       }
+      ]
+     },
+     {
+      "id": "help",
+      "label": "\"Tell him about the dogs.\"",
+      "tone": "kind",
+      "requires": [
+       "arc.path=='clean'"
+      ],
+      "outcomes": [
+       {
+        "if": "arc.mid=='binned'",
+        "text": "He does his heart. You do the sink. \"Dogs?\" the lad keeps saying. By dinner it's gone round the whole under-eighteens. When you two walk in, they bark.",
+        "effects": {
+         "energy": -3,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 6,
+          "respect": 2
+         },
+         {
+          "slot": "physio",
+          "bond": 2,
+          "respect": 4
          }
         ],
         "remember": [
@@ -757,121 +1022,108 @@
         }
        },
        {
-        "if": "arc.path=='clean'",
-        "text": "You give them the usual slides. They're on their phones. You did nothing wrong and there's nothing to tell.",
-        "npc": [
-         {
-          "slot": "physio",
-          "bond": 2,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "clean-sample"
-        }
-       },
-       {
-        "text": "You stand up at the front. You can't do it. {physio.short} takes over and doesn't say your name.",
+        "if": "arc.mid=='doctor'",
+        "text": "\"I'm getting to the dogs,\" he says. You do the lead on his peg. \"Dogs?\" the lad keeps saying. By dinner it's gone round the whole under-eighteens. When you two walk in, they bark.",
         "effects": {
-         "reputation": -3,
-         "fans": -3,
-         "scandal": true
+         "energy": -3,
+         "team": 2
         },
         "npc": [
          {
+          "slot": "mate",
+          "bond": 6,
+          "respect": 2,
+          "grudge": -4
+         },
+         {
           "slot": "physio",
-          "respect": -6
+          "bond": 2,
+          "respect": 4
          }
         ],
         "remember": [
          {
-          "slot": "physio",
-          "tag": "failed-the-test",
+          "slot": "you",
+          "tag": "gave-the-academy-the-tablets-talk",
           "strength": 3
          }
         ],
         "arc": {
-         "end": "the-letter-from-testing"
+         "end": "the-talk-to-the-kids"
+        }
+       },
+       {
+        "text": "He does his heart. You do the shampoo bottle. \"Dogs?\" the lad keeps saying. By dinner it's gone round the whole under-eighteens. When you two walk in, they bark.",
+        "effects": {
+         "energy": -3,
+         "team": 2
         },
-        "harm": {
-         "kind": "scandal",
-         "clue": "pil-1-offer"
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 6,
+          "respect": 2
+         },
+         {
+          "slot": "physio",
+          "bond": 2,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "you",
+          "tag": "gave-the-academy-the-tablets-talk",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-talk-to-the-kids"
         }
        }
       ]
      },
      {
-      "id": "busy",
-      "label": "Say you're training.",
+      "id": "bike",
+      "label": "Stay on the bike.",
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.path=='clean'",
-        "text": "Someone else does it. You hear it was good.",
+        "if": "arc.path=='took'",
+        "text": "You turn it up a bit. The lad looks over at you, to see if it's all right. You're looking at the clock.",
         "npc": [
          {
-          "slot": "physio",
+          "slot": "mate",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "the-letter-from-testing"
+        }
+       },
+       {
+        "if": "arc.mid=='helped'",
+        "text": "He gets to the coconut. The lad's laughing so much he comes off his ball. {mate.short}'s laughing as well. Nobody asks you to do your bit.",
+        "npc": [
+         {
+          "slot": "mate",
           "bond": 2
          }
         ],
         "arc": {
-         "end": "clean-sample"
-        },
-        "snub": "physio"
+         "end": "the-letter-from-testing"
+        }
        },
        {
-        "text": "Someone else does it. They use your case on a slide, without your name, and everybody knows.",
-        "effects": {
-         "reputation": -3,
-         "fans": -3,
-         "scandal": true
-        },
+        "text": "He gets to the end. \"So don't,\" he says. The lad says all right. He asks him if he does windows.",
         "npc": [
          {
-          "slot": "physio",
-          "respect": -6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "physio",
-          "tag": "failed-the-test",
-          "strength": 3
+          "slot": "mate",
+          "bond": -1
          }
         ],
         "arc": {
-         "end": "the-letter-from-testing"
-        },
-        "snub": "physio",
-        "harm": {
-         "kind": "scandal",
-         "clue": "pil-1-offer"
-        }
-       }
-      ]
-     },
-     {
-      "id": "own",
-      "label": "Tell them the truth: you took them.",
-      "tone": "calm",
-      "requires": [
-       "arc.path=='took'"
-      ],
-      "outcomes": [
-       {
-        "text": "You tell them about the brown bottle, the week you saved and the year it cost. Nobody's on their phone. {physio.short} nods at you from the back.",
-        "effects": {
-         "reputation": 2
-        },
-        "npc": [
-         {
-          "slot": "physio",
-          "bond": 3,
-          "respect": 4
-         }
-        ],
-        "arc": {
-         "end": "the-letter-from-testing"
+         "end": "clean-sample"
         }
        }
       ]
@@ -893,7 +1145,7 @@
      }
     ]
    },
-   "hint": "The academy wants a first-team player"
+   "hint": "Somebody else has a bad leg"
   }
  ]
 }

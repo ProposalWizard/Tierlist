@@ -51,6 +51,7 @@ export interface Undone {
   /** It had gone live without anyone wanting it, and it is private again. */ hidden?: boolean;
   /** From `hold`: what there is now, without a timer. */ step?: Step;
   /** The platform doesn't show it, and one such answer proves nothing. Look again then. `step`: what there is to remember until that. */ again?: number;
+  /** It has said so for long enough: it must be gone. But there was a time on it, and if it is there after all it goes out then. So the engine keeps an eye on it: `tidy` gets this back now and then, until a day after that time, and people only hear of it when it is found. */ left?: Step;
 }
 export interface Adapter {
   advance(g: Going): Promise<Next>;
