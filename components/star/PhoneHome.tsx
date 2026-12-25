@@ -10,10 +10,9 @@ import { PACKED_APP } from "@/lib/app/packed";
  * football game on ur phone / like infinite highlights is just in the phone".
  *
  * A grid of apps inside the same drawn phone (PhoneFrame). Social, Kickabout,
- * League, Fixtures and Messages open INSIDE the phone; Shop, Store, Casino, Owner,
- * Garden, Sponsors and Settings open their real screens — except on the 3D
- * phone (`apps`, Harry 27 Nov 2026), where they open inside too
- * (PhoneApps.tsx), each with "Open full screen" where the real screen is too big. The bar at the
+ * League, Fixtures and Messages open INSIDE the phone; so do Shop, Store, Casino, Owner,
+ * Garden, Sponsors and Settings (`apps`, Harry 27 Nov 2026; PhoneApps.tsx),
+ * each with "Open full screen" where the real screen is too big. The bar at the
  * bottom of the phone takes you back to the grid.
  *
  * Reskinned in the home screen's look (28 Sep 2026, Harry: "all the pages
@@ -92,10 +91,10 @@ export default function PhoneHome({ career, onToggleLike, onVote, onLeave, onClo
   career: CareerState;
   /** Open on this app (Back from a screen it opened). Absent: the home screen. */
   startApp?: string | null;
-  /** Every app works INSIDE the phone (the 3D phone, Harry 27 Nov 2026: "each app has to work natively
-   *  inside the phone"): Sponsors, Shop, Store, Casino, Owner, Garden, Your house and Settings open on
-   *  the glass (PhoneApps.tsx), with the page's own handlers; a screen too big for the phone has an
-   *  "Open full screen" button. Absent (the flat phone): they leave the phone, as before. */
+  /** Every app works INSIDE the phone (Harry 27 Nov 2026: "each app has to work natively inside the
+   *  phone"; the flat phone too since K6): Sponsors, Shop, Store, Casino, Owner, Garden, Your house and
+   *  Settings open in it (PhoneApps.tsx), with the page's own handlers; a screen too big for the phone has
+   *  an "Open full screen" button. Absent (the test pages): they leave the phone. */
   apps?: PhoneAppActions;
   /** The 3D phone test page: the phone fills its box exactly (it sits on the
    *  3D phone's glass, where a measured size would be the bent one). Absent: measured, as before. */
@@ -115,7 +114,8 @@ export default function PhoneHome({ career, onToggleLike, onVote, onLeave, onClo
   hallChase?: string | null;
   onToggleLike?: (postId: string) => void;
   onVote?: (postId: string, index: number) => void;
-  onLeave: (ph: Leave) => void;
+  /** `from`: the app inside the phone whose "Open full screen" was pressed, so Back returns to it. */
+  onLeave: (ph: Leave, from?: string) => void;
   /** Put the phone down: back to Home. Harry got stuck on the phone's home
    *  screen with no way out (1 Oct 2026, 04:36). */
   onClose?: () => void;
@@ -129,7 +129,8 @@ export default function PhoneHome({ career, onToggleLike, onVote, onLeave, onClo
   onOpened?: (id: string) => void;
 }) {
   const theme = useClubTheme(career);
-  const [app, setApp] = useState<AppId | NativeApp | null>(startApp === "relationships" && relations ? "relationships" : null);
+  const [app, setApp] = useState<AppId | NativeApp | null>(() =>
+    startApp === "relationships" && relations ? "relationships" : apps && startApp && NATIVE_APPS.has(startApp) ? startApp as NativeApp : null);
   const screenRef = useRef<HTMLDivElement>(null);
   // the status bar shows the game time (the career clock, lib/star/life/clock.ts; Harry, 27 Nov 2026).
   // Menus stop the clock: the phone shows the time it was when you picked it up.
@@ -235,7 +236,9 @@ export default function PhoneHome({ career, onToggleLike, onVote, onLeave, onClo
                   {app === "messages" && <Messages msgs={msgs} onOpen={(to) => (to === "scout" ? setApp("scout") : apps ? setApp("sponsors") : onLeave("sponsors"))} />}
                   {apps && NATIVE_APPS.has(app) && (
                     <AppShell app={appOf(app as NativeApp)}>
-                      <PhoneAppView id={app as NativeApp} career={career} act={apps} glow={theme.glow} onFull={(to) => onLeave(to)} onPutDown={onClose} />
+                      <PhoneAppView id={app as NativeApp} career={career} act={apps} glow={theme.glow} onFull={(to) => onLeave(to, app)}
+                        // only the 3D phone is held in your house: put down, you are standing in it
+                        onPutDown={fill ? onClose : undefined} />
                     </AppShell>
                   )}
                   {app === "appstore" && <AppStore career={career} onInstall={(id) => onInstall?.(id)} />}

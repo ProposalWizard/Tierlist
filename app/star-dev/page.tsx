@@ -5372,7 +5372,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       career={career}
       onToggleLike={handleToggleLike}
       onVote={handleVote}
-      onLeave={(ph) => (ph === "relations" ? navTo("life") : openHub(ph, FROM_PHONE))}
+      onLeave={(ph, app) => (ph === "relations" ? navTo("life") : openHub(ph, app ? { ...FROM_PHONE, phoneApp: app } : FROM_PHONE))}
       // Relationships open inside the phone, like Squad (Mikey's playtest, 24 Oct 2026).
       relations={<RelationsPage career={career} onPlayRelationshipGame={handleOpenRelationshipGame} onRest={handleRest} onOpen={(ph) => openHub(ph, FROM_PHONE_RELATIONS)} />}
       startApp={phoneStart}
@@ -5386,8 +5386,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       isNew={(id) => appIsNew(career, id)}
       onOpened={(id) => setCareer(c => (c ? markAppOpened(c, id) : c))}
       {...glass}
-      // On the 3D phone every app works inside the glass (components/star/PhoneApps.tsx), with these same handlers.
-      apps={glass ? { sponsors: sponsorActions, onBuyKib: handleBuyKib, onUseCan: handleUseCan, onCareer: setCareer } : undefined}
+      // Every app works inside the phone, flat or 3D (components/star/PhoneApps.tsx; K6), with these same handlers.
+      apps={{ sponsors: sponsorActions, onBuyKib: handleBuyKib, onUseCan: handleUseCan, onCareer: setCareer }}
     />
   );
   // The 3D phone (RUL-UI-008): the Phone tab opens it in your hand, your 3D house behind
