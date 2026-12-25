@@ -138,7 +138,6 @@ import { DrillIntroOff, DrillTutorial, DrillHelpButton } from "@/components/star
 import { ACHIEVEMENTS } from "@/lib/star/achievements";
 import EnergyBackToast from "@/components/star/EnergyBackToast";
 import PointerTour from "@/components/star/PointerTour";
-import { usePaidThings } from "@/lib/star/usePaidThings";
 import ManagerChat from "@/components/star/ManagerChat";
 import { signingNews, newsForMatch, rivalNews, type BreakingNews as News } from "@/lib/star/breakingNews";
 import { setPieceTalkDue, markSetPieceTold } from "@/lib/star/setPieceTalk";
@@ -325,6 +324,8 @@ const OwnershipScreen = lazyScreen(() => import("@/components/star/OwnershipScre
 const VoteCeremony = lazyScreen(() => import("@/components/star/VoteCeremony"));
 const RuleBookScreen = lazyScreen(() => import("@/components/star/RuleBookScreen"));
 const DilemmaModal = lazyScreen(() => import("@/components/star/DilemmaModal"));
+// What the account paid for: loaded just after the first screen (size guard).
+const PaidThings = lazyScreen(() => import("@/components/star/PaidThings"));
 // Only when a story arrives: not in the first download (size guard).
 const BreakingNews = lazyScreen(() => import("@/components/star/BreakingNews"));
 const DailyGoal = lazyScreen(() => import("@/components/star/DailyGoal"), { fallback: loadingCover("training") });
@@ -852,7 +853,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
    */
   const [titleOpen, setTitleOpen] = useState(true);
   // What the account paid for, put into the career on Home (lib/star/gemShop.ts). Never behind the opening or the main menu.
-  usePaidThings(career, setCareer, hydrated && !titleOpen && phase === "dashboard", showLock);
   // The Load Game list shows this device's copies. Opening it brings every
   // other slot up to the cloud's version (storage.ts syncSlotsFromCloud), then
   // this makes the list draw again (Mikey, 27 Nov 2026).
@@ -5962,6 +5962,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       {/* ── The pointer tutorial (PointerTour.tsx, lib/star/tours.ts): one
           tour at a time, in order, pointing at the real screen. ── */}
       {tour && (up === "help" || up === "tour") && <PointerTour forced={!!career?.unlocks?.story} key={tour.key} steps={tour.steps} skippable={tour.skippable} onDone={tour.onDone} />}
+      <PaidThings career={career} setCareer={setCareer} atHome={hydrated && !titleOpen && phase === "dashboard"} say={showLock} />
       {up === "news" && newsQueue.length > 0 && (
         <BreakingNews key={newsQueue[0].headline} news={newsQueue[0]} career={career} onClose={() => setNewsQueue(q => q.slice(1))} />
       )}
