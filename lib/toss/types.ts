@@ -86,7 +86,11 @@ export interface Leg {
   loft: [number, number];
   /** The toy (or set piece) to get it in. */
   target: string;
+  /** For a long run: places the camera moves through as the ball goes by them. Without it the camera only leans. */
+  ride?: Ride[];
 }
+/** The ball has got to about `by`: the camera is at `at` by then. It looks at the ball, or (`hold` 0..1) that much at `look`. */
+export interface Ride { by: P3; at: P3; look?: P3; hold?: number; fov?: number }
 /** The next kick of a longer level. The camera flies there with the ball; a miss starts again from here. */
 export interface NextLeg extends Leg {
   /** Toys only this kick has, or that stand differently now (same id = instead of the old one). */
