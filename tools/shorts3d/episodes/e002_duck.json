@@ -1,0 +1,154 @@
+{
+ "code": "002",
+ "slug": "ball-boy-duck",
+ "title": "Why Did This Ball Boy Duck?",
+ "settings": {
+  "speed": 0.96
+ },
+ "lines": [
+  [
+   "duck",
+   "He ducked, because he was sure the ball was about to hit him in the face."
+  ],
+  [
+   "net",
+   "One second later, it was in the goal."
+  ],
+  [
+   "far",
+   "The kicker was thirty-five metres out, so he smashed it with the outside of his left foot."
+  ],
+  [
+   "wide",
+   "It went so far wide that the keeper didn't even move."
+  ],
+  [
+   "see",
+   "You see, a spinning ball drags the air around with it, and that pushes it sideways."
+  ],
+  [
+   "fast",
+   "But this one was so fast, the push barely had time to work."
+  ],
+  [
+   "slow",
+   "Until it slowed down. And the slower it goes, the tighter it turns."
+  ],
+  [
+   "back",
+   "So at the last moment it swung back, hit the post, and went in."
+  ],
+  [
+   "closer",
+   "And if he'd been any closer, he would have missed."
+  ]
+ ],
+ "facts": [
+  "Physics World 1998, The physics of football (Asai, Akatsuka, Haake): over 30 m/s, perhaps over 10 turns a second, outside of the left foot, cleared the wall by at least a metre, 'made a ball-boy ... duck his head', as the ball slowed the bend became more exaggerated",
+  "New Journal of Physics 2010, The spinning ball spiral (Dupeux, Le Goff, Quere, Clanet), via phys.org: from 35 m; the distance 'is not a coincidence, but a necessary condition'; a ball boy ten metres from the goal ducked; the keeper made no move",
+  "France 1-1 Brazil, 3 June 1997, Lyon"
+ ],
+ "sounds": [
+  {
+   "f": "10-good-spell",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -30,
+   "from": 0.5,
+   "in": 0.3,
+   "out": 0.6,
+   "duck": 4
+  },
+  {
+   "f": "crowd_night",
+   "at": 0,
+   "to": "air",
+   "toff": -0.0,
+   "toend": 0,
+   "loop": true,
+   "lufs": -32,
+   "duck": 4,
+   "in": 0.1,
+   "out": 0.35
+  },
+  {
+   "f": "crowd_night",
+   "at": "fast",
+   "to": "end",
+   "loop": true,
+   "lufs": -33,
+   "duck": 4,
+   "from": 3,
+   "in": 0.3,
+   "out": 0.4
+  },
+  {
+   "f": "gasp_crowd",
+   "at": "past",
+   "off": 0.25,
+   "lufs": -26,
+   "duck": 3
+  },
+  {
+   "f": "net_ripple",
+   "at": "past",
+   "off": 1.42,
+   "lufs": -21,
+   "duck": 1
+  },
+  {
+   "f": "net_ripple",
+   "at": "net",
+   "off": 0.34,
+   "lufs": -21,
+   "duck": 1
+  },
+  {
+   "f": "run_one",
+   "at": "run",
+   "off": -0.35,
+   "to": "run",
+   "toff": 0.1,
+   "lufs": -22,
+   "duck": 2,
+   "out": 0.1
+  },
+  {
+   "f": "kick_ball",
+   "at": "strike",
+   "off": 0.6,
+   "lufs": -15,
+   "duck": 0
+  },
+  {
+   "f": "post_clang",
+   "at": "post",
+   "off": 0.19,
+   "peak": -7,
+   "duck": 0
+  },
+  {
+   "f": "net_ripple",
+   "at": "in",
+   "off": 0.25,
+   "lufs": -20,
+   "duck": 1
+  },
+  {
+   "f": "crowd_roar",
+   "at": "in",
+   "off": 0.3,
+   "lufs": -22,
+   "duck": 6,
+   "to": "end",
+   "in": 0.1,
+   "out": 0.5
+  }
+ ],
+ "spell": {},
+ "cover": [
+  "WHY DID",
+  "HE DUCK?"
+ ]
+}
