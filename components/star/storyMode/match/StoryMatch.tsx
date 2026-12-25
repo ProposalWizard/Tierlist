@@ -186,7 +186,8 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
   // ── the match asks for a picture: at the start, and a second or two after every result ──
   const openOn = useCallback((): Scenario => {
     if (small) hush(20); // its whistle
-    if (settled.current) {
+    // (his close-up has the screen: a match taken off it can still ask once, on a timer of its own, and that ended him after 3 s)
+    if (settled.current && partyRef.current !== "on") {
       settled.current = false;
       crossed.current = null; lastBall.current = null; strikeT.current = -1;
       if (skipping.current) skipping.current = false;

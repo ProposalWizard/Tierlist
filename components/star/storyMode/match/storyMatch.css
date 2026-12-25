@@ -24,9 +24,9 @@
 .sm-party { position: absolute; inset: 0; background: #05070a; }
 .sm-party[data-sm-party="held"] { visibility: hidden; pointer-events: none; }
 .sm-party > div { position: absolute; inset: 0; }
-/* the talking scenes' light is lower than the match's: the goal must never be darker than the kick before it (RUL-3D-014) */
-.sm-party > div[data-light="rain"] canvas { filter: brightness(1.36) saturate(1.14) contrast(0.96); }
-.sm-party > div[data-light="gold"] canvas { filter: brightness(1.24) saturate(1.1); }
+/* the same afternoon as the kick before it, only a touch brighter (measured: the scene's own grass and sky are within a tenth of the match's; RUL-3D-014) */
+.sm-party > div[data-light="rain"] canvas { filter: brightness(1.08) saturate(0.96); }
+.sm-party > div[data-light="gold"] canvas { filter: brightness(1.05); }
 .sm-party > span { position: absolute; right: 14px; top: calc(var(--t) + 52px); font: 700 11px/1 var(--disp); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); text-shadow: 0 1px 3px #000; animation: sm-in 0.4s 1.6s both; }
 /* the strike screen: over everything, whatever shape the strip is */
 @media (orientation: portrait) {

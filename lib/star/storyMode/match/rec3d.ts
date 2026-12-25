@@ -162,7 +162,7 @@ export async function buildRec(g: PlaceSpec, live: PlaceLive, o: GroundBuild): P
     marks.floor("blob", x, -15.1, 5, 2.6, "#0e0e0e", 0.6);
   };
   parked(-8.5, "#5b7488"); parked(-2.4, "#8a3b33"); parked(20, "#a8a79e"); parked(-20.6, "#3d5a4a");
-  const rows = terraces(T, renderer, kit, lit, { panes, lights: !gold, low, z: -21, paint: road }); add(rows.mesh); keep(rows);
+  const rows = terraces(T, renderer, kit, lit, { panes, lights: !gold, low, z: -21, back: LONG + 38, paint: road }); add(rows.mesh); keep(rows);
   lit.value[1] = gold ? 0 : 1.15; lit.value[2] = gold ? 0 : 0.35;
 
   await pause();
@@ -186,7 +186,7 @@ export async function buildRec(g: PlaceSpec, live: PlaceLive, o: GroundBuild): P
     for (let i = 0; i < 9; i++) { const x = 5.4 + i * 0.62, z = Z + 18 + (i % 2) * 0.9; hedge.rod([x, 0, z], [x + (i % 2 ? -0.2 : 0.2), 2.6, Z + 18.45], 0.018, "#7b6a4c", 3); }
     // the back gardens' fence, and the roofs behind it
     hedge.box(120, 1.8, 0.08, 0, 0.9, Z + 27, "#6e5b48", { shade: [0.75, 1] });
-    for (let x = -58; x < 60; x += 9.4) { const c = ["#9a5a46", "#8d5544", "#a3705a"][Math.abs(Math.round(x)) % 3]; hedge.box(8, 5, 7, x, 2.5, Z + 41, c, { shade: [0.85, 1] }); hedge.quad([x + 4.3, 5, Z + 37.2], [x - 4.3, 5, Z + 37.2], [x - 4.3, 7.6, Z + 41], [x + 4.3, 7.6, Z + 41], "#5d6266"); for (const [q, y] of [[-2.1, 3.4], [1.6, 3.4], [-1.8, 1.2]]) hedge.quad([x + q + 0.7, y, Z + 37.45], [x + q - 0.7, y, Z + 37.45], [x + q - 0.7, y + 1.15, Z + 37.45], [x + q + 0.7, y + 1.15, Z + 37.45], "#3a4448"); }
+    // (the houses over the back are the street's own photographed ones: terraces, `back`)
     const c0 = mixHex(gold ? "#96705f" : "#7a8584", far, 0.35);
     for (const [x, z, w, h, yaw] of [[18, 77, 22, 27, 0.35], [-13, 91, 20, 33, 0.2], [-40, 69, 24, 24, -0.15]] as number[][]) hedge.in({ at: [x, 0, Z + z], rot: [0, yaw + Math.PI, 0] }, () => { hedge.box(w, h, 11, 0, h / 2, 0, c0); for (let y = 2.4; y < h - 1; y += 2.7) hedge.quad([-w / 2 + 0.6, y, 5.6], [w / 2 - 0.6, y, 5.6], [w / 2 - 0.6, y + 1.1, 5.6], [-w / 2 + 0.6, y + 1.1, 5.6], tone(c0, -0.14)); hedge.box(6, 2.6, 4, 0, h + 1.2, 0, tone(c0, -0.08)); });
   }

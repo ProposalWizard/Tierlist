@@ -80,7 +80,7 @@ export function partyFor(matchId: string, momentId: string, as: "you" | "marv" |
     career: { player: { name: "Jamie", surname: "Rook", number: yours, hairStyle: "short" }, club: { name: setup.us.name, short: setup.us.name, shirt: rec ? CLUB.feathers.shirt : AMBER_LIT, trim: rec ? CLUB.feathers.shorts : setup.us.shorts } },
     script: {
       ...s, id: `story-party-${matchId}-${momentId}`, cast, tracks: s.tracks.map((t) => move(t, by)),
-      ...(rec ? { set: { location: "rec", mood, options: {} } } : {}),
+      ...(rec ? { set: { location: "rec", mood, options: { rainFrom: 4 } } } : {}),
     },
   };
 }

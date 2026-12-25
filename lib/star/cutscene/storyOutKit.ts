@@ -655,15 +655,15 @@ const SCREEN = "\n#include <tonemapping_fragment>\n#include <colorspace_fragment
 const GRAIN = "float grain(float k) { return 1.0 + (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * k; }\n";
 
 /** Rain round the camera, and its splashes on the floor round `near` (a point the place cares about). */
-export function rainField(T: any, low: boolean, o: { k?: number; wind?: [number, number]; color?: string; floor?: boolean } = {}) {
+export function rainField(T: any, low: boolean, o: { k?: number; wind?: [number, number]; color?: string; floor?: boolean; /** No streak nearer the camera than this many metres more (somebody stood close is not crossed out by one). */ from?: number } = {}) {
   const N = low ? 500 : 1500, r = rand(77), own: any[] = [];
-  const u = { uT: { value: 0 }, uWind: { value: new T.Vector2(...(o.wind ?? [1.4, 0.6])) }, uK: { value: o.k ?? 0.3 }, uC: { value: new T.Color(o.color ?? "#dfe9ee") } };
+  const u = { uT: { value: 0 }, uWind: { value: new T.Vector2(...(o.wind ?? [1.4, 0.6])) }, uK: { value: o.k ?? 0.3 }, uC: { value: new T.Color(o.color ?? "#dfe9ee") }, uFrom: { value: o.from ?? 0 } };
   const g = new T.BufferGeometry(), seed = new Float32Array(N * 12), corner = new Float32Array(N * 12), ix: number[] = [];
   for (let i = 0; i < N; i++) { const s = [r(), r(), r()], l = r(); for (let k = 0; k < 4; k++) { seed.set(s, (i * 4 + k) * 3); corner.set([k === 0 || k === 3 ? -1 : 1, k < 2 ? 0 : 1, l], (i * 4 + k) * 3); } const b = i * 4; ix.push(b, b + 1, b + 2, b, b + 2, b + 3); }
   g.setAttribute("position", new T.BufferAttribute(seed, 3)); g.setAttribute("aC", new T.BufferAttribute(corner, 3)); g.setIndex(ix);
   const m = new T.ShaderMaterial({
     uniforms: u, transparent: true, depthWrite: false, side: T.DoubleSide,
-    vertexShader: `uniform float uT; uniform vec2 uWind; attribute vec3 aC; varying vec2 vC; varying float vA;
+    vertexShader: `uniform float uT, uFrom; uniform vec2 uWind; attribute vec3 aC; varying vec2 vC; varying float vA;
 void main() {
   vec3 box = vec3(20.0, 12.0, 20.0), v = vec3(uWind.x, -(11.5 + aC.z * 4.0), uWind.y);
   vec3 p = mod(position * box + v * uT - cameraPosition + box * 0.5, box) - box * 0.5;
@@ -674,7 +674,7 @@ void main() {
   float w = max(0.003, 0.0011 * -a.z);
   vec4 q = mix(a, b, aC.y); q.xy += vec2(-d.y, d.x) * aC.x * w;
   vC = aC.xy;
-  vA = smoothstep(2.2, 5.0, -a.z) * (1.0 - smoothstep(0.7, 1.0, max(e.x, e.z))) * step(0.0, p.y) * (0.55 + 0.45 * aC.z);
+  vA = smoothstep(2.2, 5.0, -a.z - uFrom) * (1.0 - smoothstep(0.7, 1.0, max(e.x, e.z))) * step(0.0, p.y) * (0.55 + 0.45 * aC.z);
   gl_Position = projectionMatrix * q;
 }`,
     fragmentShader: `uniform float uK; uniform vec3 uC; varying vec2 vC; varying float vA;
