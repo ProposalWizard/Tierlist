@@ -75,7 +75,7 @@ export function PostCard({ post: p, data }: { post: PostView; data: VideoData })
       {win?.is === "move" && <MoveWindow post={p} needs={needs} onClose={() => setWin(null)} />}
       {win?.is === "later" && <MoveWindow post={p} retry={win.target} needs={needs} onClose={() => setWin(null)} />}
       {win?.is === "accounts" && <AccountsWindow post={p} data={data} needs={needs} onClose={() => setWin(null)} />}
-      {win?.is === "words" && <WordsWindow post={p} targetId={win.target} data={data} needs={p.state === "approved" ? needs : null} onClose={() => setWin(null)} />}
+      {win?.is === "words" && <WordsWindow post={p} targetId={win.target} data={data} needs={p.state === "approved" ? needs : null} again={may.approve && !late && ts.some((t) => t.id === win.target && t.state === "failed")} onClose={() => setWin(null)} />}
       {win?.is === "mine" && <PostedWindow post={p} targetId={win.target} onClose={() => setWin(null)} />}
       {hand && <ByHand key={hand} post={p} targetId={hand} onClose={() => byHand(null)} />}
       {win?.is === "cover" && <Cover video={data.video} src={data.versions.find((x) => x.id === p.versionId)?.urls[0]?.url ?? null} platforms={ts.map((t) => t.account.platform)} warn={needs && `Changing the cover ${needs}.`} onClose={() => setWin(null)} />}
