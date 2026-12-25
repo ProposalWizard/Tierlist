@@ -38,7 +38,7 @@ import { planFor } from "@/lib/star/storyMode/match/moments";
 import { CAST, setStoryYou, viewAsksWho, type CastId } from "@/lib/star/storyMode/match/people";
 import { loadPictures, pictureFor } from "@/lib/star/storyMode/match/pictures";
 import { boardAfterKick, boardAt, counted, type Kick, type Score } from "@/lib/star/storyMode/match/score";
-import { endOf, nameless, numberOf, setupFor } from "@/lib/star/storyMode/match/teams";
+import { endOf, nameless, numberOf, placeFor, setupFor } from "@/lib/star/storyMode/match/teams";
 import { Boots, CutCard, EndCard, KickOffCard, ScoreBoard } from "./Cards";
 import { pitchFont } from "@/components/star/ui/pitchFont";
 import { attachFinger, letItGo, type Finger } from "./finger";
@@ -292,7 +292,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     const had = matchView3dStored(), prev = matchView3d(), me = toonYou(), kicker = activeFoot();
     document.documentElement.setAttribute("data-story-match", "");
     setMatchView3d("on");
-    setStoryGround(setup.ground === "small" || setup.ground === "national" ? null : { id: setup.ground, rain: !!setup.rain, grey: !!setup.grey, gold: setup.tod === "golden", night: setup.tod === "night", oldCar: !!setup.oldCar });
+    setStoryGround(placeFor(match.id));
     setPlaceLive({ shot: "wide" });
     setMssFlags({ impactFx: true, flightSlow: true, aimHud: true, keeperFx: true, celebCam: !small || setup.ground === "rec", goal: !small, weather: "clear", kickScreen: window.innerHeight > window.innerWidth * 1.2 });
     warm(["crowd-cheer-small", "match-pass", "keeper-save", "kick-hard", "kick-soft", "goal-net", "crowd-groan"]);
