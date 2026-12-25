@@ -3,6 +3,8 @@ import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { meta } from "../worker/connect/meta";
 import { sentText } from "../shared/words";
 import type { Found } from "../worker/connect/door";
+import { FOR_BOTH, FOR_INSTAGRAM, FOR_PAGE, SCOPES } from "../worker/engine/platforms/graph";
+import { META_ASKS } from "../shared/asks";
 import type { Kind } from "../shared/lists";
 import type * as T from "../shared/types";
 import { Oops } from "../worker/core/kit";
@@ -37,7 +39,9 @@ describe("joining", () => {
     const people = Object.entries<Any>(t).filter(([, x]) => x.kind === "user").map(([k]) => k); expect(people.length).toBe(2); for (const k of people) expect(JSON.stringify(l)).not.toContain(k); expect(JSON.stringify(l.map((f) => ({ ...f, login: null })))).not.toMatch(/EAA/); for (const f of l) if (f.externalId.startsWith("none/")) expect(f.login).toEqual({});
   });
   it("asks for exactly what it needs, and also for what somebody said no to before", async () => {
-    s = await stage(); const u = new URL(await meta.start(s.joining(meta))); expect(u.pathname).toMatch(/www\.facebook\.com\/v27\.0\/dialog\/oauth$/); expect(Object.fromEntries(u.searchParams)).toEqual({ client_id: expect.stringMatching(/^\d+$/), redirect_uri: expect.stringMatching(/\/connect\/meta\/back$/), response_type: "code", auth_type: "rerequest", state: "signed.state-1", scope: "pages_show_list,pages_read_engagement,pages_manage_posts,pages_read_user_content,pages_manage_engagement,read_insights,instagram_basic,instagram_content_publish,instagram_manage_comments,instagram_manage_insights,business_management" });
+    s = await stage(); const u = new URL(await meta.start(s.joining(meta))); expect(u.pathname).toMatch(/www\.facebook\.com\/v27\.0\/dialog\/oauth$/); expect(Object.fromEntries(u.searchParams)).toEqual({ client_id: expect.stringMatching(/^\d+$/), redirect_uri: expect.stringMatching(/\/connect\/meta\/back$/), response_type: "code", auth_type: "rerequest", state: "signed.state-1", scope: expect.any(String) });
+    // The same eleven that whoever makes the app is told to switch on, and words for each when it is left out. Pages of a business are the exception: without that one they just don't show.
+    expect(u.searchParams.get("scope")!.split(",").sort()).toEqual(["business_management", "instagram_basic", "instagram_content_publish", "instagram_manage_comments", "instagram_manage_insights", "pages_manage_engagement", "pages_manage_posts", "pages_read_engagement", "pages_read_user_content", "pages_show_list", "read_insights"]); expect(SCOPES).toEqual([...META_ASKS.page, ...META_ASKS.instagram]); expect(SCOPES.filter((x) => !(x in { ...FOR_BOTH, ...FOR_PAGE, ...FOR_INSTAGRAM }))).toEqual(["business_management"]);
   });
   it("when somebody joins a Page, there is nothing about Instagram accounts that aren't there", async () => { s = await stage(); const l = await s.signIn(meta, {}, { platform: "facebook_page" }); expect(l.filter((f) => f.externalId.startsWith("none/"))).toEqual([]); expect(l.length).toBe(5); });
   it("only the Pages that were ticked", async () => { s = await stage(); const l = await s.signIn(meta, { pages: `${PAGE},615550000000004` }); expect(l.filter((f) => f.platform === "facebook_page").map((f) => f.externalId)).toEqual([PAGE, "615550000000004"]); });
