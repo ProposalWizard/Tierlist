@@ -30,6 +30,8 @@ Teleprompter: `teleprompter.html`. Round timer: `timer.html` (1/2/3 = round, Spa
 
 At 0:00 on the timer press Stop. Whatever is in the folder is the game.
 
+**The same shot after every round (3 times, about a minute each).** In each game: say "This is Claude's game" or "This is ChatGPT's game", start the next match, and take your hands off for 10 seconds at normal speed. Played back to back, people see each game grow. Tikoco's FIFA 27 video does it with one walk out of the same tunnel, three times (`ref-breakdowns/A5.md`).
+
 ## 3. The messages (copy exactly, both get the same words)
 
 ### Message 1 (round 1, 60 min)

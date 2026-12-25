@@ -3,7 +3,8 @@ id: FACT-KIB-022
 type: fact
 client: kib
 tags: [engine, three-d, team, rule, client-kib]
-status: live
+status: superseded
+superseded_by: FACT-KIB-023
 date: 2026-12-24
 source: "tools/gaffers/README.md:1-6"
 summary: Gaffers (/gaffers, team only) is Leo's football card battler: own 3D rules in lib/gaffers (never the match engine, RUL-3D-001), 21 stickers, 6 divisions, saved per browser, computer rivals only; all art, music and sound original and made by tools/gaffers. Same genre as Clash Royale, nothing copied from it.

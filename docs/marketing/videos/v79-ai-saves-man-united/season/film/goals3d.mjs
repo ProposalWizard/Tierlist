@@ -49,12 +49,24 @@ const sh = (cmd, args, env) => new Promise((res, rej) => { const p = spawn("nice
 const LOOK = { night: "eq=gamma=1.22:saturation=1.04", golden: "eq=gamma=1.08", day: "eq=gamma=1.0" };
 /** Winter games under the lights, spring in the evening sun, May in daylight. Only a look: the report knows the date, not the weather */
 const todOf = iso => { const m = +iso.slice(5, 7); return m === 12 || m <= 2 ? "night" : m === 5 ? "day" : "golden"; };
+/** Our own copy of the 3D page only (the game's files are untouched): the photo of the sky burns out to white in the gap between the
+ *  stands, so by day it is painted, pale blue at the roofs and deeper above, and the daylight is a little lower. */
+export const SKY = { day: { low: [.42, .62, .86], top: [.16, .36, .7], exposure: .82 }, golden: { low: [.86, .62, .42], top: [.3, .42, .62], exposure: .94 } };
+export function painted(js, sky = SKY) {
+  const v = q => `vec3(${q.map(x => x.toFixed(3)).join(", ")})`, put = (a, b) => { if (js.split(a).length !== 2) return console.log("the 3D page has changed, left as it is:", a.slice(0, 50)); js = js.replace(a, () => b); };
+  put("rgb * scale * gain : below;", `rgb * scale * gain : below;\n  if (v < 1.0 && gain > 0.5) { bool gold = gain > 1.2; float up = pow(clamp(d.y, 0.0, 1.0), 0.6); c = gold ? mix(${v(sky.golden.low)}, ${v(sky.golden.top)}, up) : mix(${v(sky.day.low)}, ${v(sky.day.top)}, up); }`);
+  put("floods:!1,exposure:1,contrast:1.08", `floods:!1,exposure:${sky.day.exposure},contrast:1.08`); put("floods:!1,exposure:1,contrast:1.1,", `floods:!1,exposure:${sky.golden.exposure},contrast:1.1,`); return js;
+}
 /** The shared tools read who plays where and the shirts from here */
-async function tools() {
+export async function tools() {
   const DATA = `${REC}/match3d-data`; fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(`${DATA}/likeness.json`, "{}"); fs.writeFileSync(`${DATA}/squads.json`, "{}"); if (!fs.existsSync(`${DATA}/managers.json`)) fs.writeFileSync(`${DATA}/managers.json`, "{}");
   fs.writeFileSync(`${DATA}/kits.mjs`, `export const clubs = []; export const kits = ${JSON.stringify(Object.fromEntries(Object.entries(KIT).map(([c, [x, y]]) => [c, { home: x, away: y, gk: { shirt: "#16a34a", shorts: "#16a34a" } }])))};\n`);
-  process.env.IMP_DATA = DATA; process.env.IMP_KITS = `${DATA}/kits.mjs`; if (!fs.existsSync(`${REC}/moves-www/moves.js`)) await sh("node", [`${M3D}/moves/build-page.mjs`], { MOVES_WWW: `${REC}/moves-www/` });
-  const { makeMoment, trackOf } = await import(`${M3D}/moves/generate.mjs`), { shotsFor } = await import(`${M3D}/director.mjs`); return { DATA, makeMoment, trackOf, shotsFor };
+  process.env.IMP_DATA = DATA; process.env.IMP_KITS = `${DATA}/kits.mjs`; const WWW = `${REC}/moves-www`; if (!fs.existsSync(`${WWW}/moves.js`)) await sh("node", [`${M3D}/moves/build-page.mjs`], { MOVES_WWW: `${WWW}/` }); if (!fs.existsSync(`${WWW}/plain.js`)) fs.copyFileSync(`${WWW}/moves.js`, `${WWW}/plain.js`); fs.writeFileSync(`${WWW}/moves.js`, painted(fs.readFileSync(`${WWW}/plain.js`, "utf8")));
+  const { makeMoment, trackOf } = await import(`${M3D}/moves/generate.mjs`), { shotsFor } = await import(`${M3D}/director.mjs`), { jointsAt } = await import(`${M3D}/moves/lib.mjs`); return { DATA, makeMoment, trackOf, shotsFor, jointsAt };
+}
+/** Nobody is ever under the grass: in some moves (a keeper getting up) a shin or a hand dips below it, so the whole man is raised by that much */
+export function stand(f, jointsAt) {
+  const SKIN = .055, low = c => Math.min(...jointsAt(c.clip, c.clipT).map(p => p[2])); return { ...f, men: f.men.map(m => { const a = low(m), z = m.blend ? a + (low(m.blend) - a) * Math.max(0, Math.min(1, m.blend.w)) : a, up = SKIN - z - (m.rz ?? 0); return up > .02 ? { ...m, rz: +((m.rz ?? 0) + up - .02).toFixed(4) } : m; }) };
 }
 /** One goal as a track: every man and the ball over time, in the right shirts. Tries a few versions until the scorer has a celebration worth watching */
 export function trackFor(j, T) {
@@ -67,13 +79,13 @@ export function trackFor(j, T) {
 export async function film(jobs, outDir, { w = 1280, h = 720, log = console.log, look = null } = {}) {
   fs.mkdirSync(outDir, { recursive: true }); try { os.setPriority(10); } catch {} const T = await tools(), info = {}; let stadium = null;
   for (const j of jobs) {
-    const key = crypto.createHash("sha1").update(JSON.stringify([j.spec, j.formation, j.date, w, h, 7])).digest("hex").slice(0, 10), mp4 = `${outDir}/${j.id}-${key}.mp4`, meta = mp4.replace(".mp4", ".json");
+    const key = crypto.createHash("sha1").update(JSON.stringify([j.spec, j.formation, j.date, w, h, 8])).digest("hex").slice(0, 10), mp4 = `${outDir}/${j.id}-${key}.mp4`, meta = mp4.replace(".mp4", ".json");
     if (!look && fs.existsSync(mp4) && fs.existsSync(meta)) { info[j.id] = J(meta); log(`${j.id} ready`); continue; }
-    const T0 = Date.now(), tr = trackFor(j, T), cut = cutOf(tr, j.us, T.shotsFor, j.id, FPS), frames = cut.frames.map(f => { const trail = []; for (let q = 1; q <= 9; q++) { const tt = f.t - q * 0.025; if (tt < 0) break; const b = frameAt(tr, tt).ball; trail.push([+b.x.toFixed(3), +b.y.toFixed(3), +b.z.toFixed(3)]); } return { ...frameAt(tr, f.t), cam3: f.cam, trail, tag: null }; });
+    const T0 = Date.now(), tr = trackFor(j, T), cut = cutOf(tr, j.us, T.shotsFor, j.id, FPS), frames = cut.frames.map(f => { const trail = []; for (let q = 1; q <= 9; q++) { const tt = f.t - q * 0.025; if (tt < 0) break; const b = frameAt(tr, tt).ball; trail.push([+b.x.toFixed(3), +b.y.toFixed(3), +b.z.toFixed(3)]); } return { ...stand(frameAt(tr, f.t), T.jointsAt), cam3: f.cam, trail, tag: null }; });
     stadium ||= await open(`${REC}/moves-www`, w, h); const page = await stadium.load(tr, frames, { log }), T1 = Date.now(), n0 = Math.round(cut.cut * FPS);
     if (look) { for (const u of [.05, .4, .75, 1]) { const i = Math.min(frames.length - 1, n0 + Math.round((frames.length - 1 - n0) * u)); fs.writeFileSync(`${look}/${j.id}-${u}.jpg`, await page.shot(i, .85)); } log(`${j.id} ${j.spec.finish} | ${cut.shots} | ${cut.react} | ${(frames.length / FPS).toFixed(1)} s, reaction ${((frames.length - n0) / FPS).toFixed(1)} s | ${((Date.now() - T1) / 4000).toFixed(1)} s a frame`); await page.close(); continue; }
     const tmp = mp4.replace(".mp4", ".part.mp4"), ff = spawn("nice", ["-n", "10", "ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-", "-vf", LOOK[tr.tod], "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", tmp], { stdio: ["pipe", "ignore", "inherit"] }), done = new Promise((r, x) => ff.on("close", c => c ? x(new Error(`ffmpeg ${c}`)) : r()));
-    for (let i = 0; i < frames.length; i++) { const b = await page.shot(i); if (!ff.stdin.write(b)) await new Promise(r => ff.stdin.once("drain", r)); if (i % 30 === 29) log(`  ${j.id} ${i + 1}/${frames.length} ${((Date.now() - T1) / 1000 / (i + 1)).toFixed(1)} s a frame`); }
+    const STEP = 8; for (let i = 0; i < frames.length; i += STEP) { for (const b of await page.shots(Array.from({ length: Math.min(STEP, frames.length - i) }, (_, q) => i + q))) if (!ff.stdin.write(b)) await new Promise(r => ff.stdin.once("drain", r)); if (i % 40 === 32) log(`  ${j.id} ${i + STEP}/${frames.length} ${((Date.now() - T1) / 1000 / (i + STEP)).toFixed(1)} s a frame`); }
     ff.stdin.end(); await done; await page.close(); fs.renameSync(tmp, mp4); for (const f of fs.readdirSync(outDir)) if (f.startsWith(j.id + "-") && !f.includes(key) && /\.(mp4|json)$/.test(f)) fs.rmSync(`${outDir}/${f}`);
     const r = { id: j.id, file: mp4, frames: frames.length, secs: frames.length / FPS, strike: cut.strike, line: cut.line, cut: cut.cut, react: cut.react, finish: j.spec.finish, look: tr.tod, took: Math.round((Date.now() - T0) / 1000) }; fs.writeFileSync(meta, JSON.stringify(r)); info[j.id] = r;
     log(`${j.id} ${j.spec.name} ${j.spec.finish}, ends on ${cut.react}: ${r.frames} frames in ${r.took} s`);

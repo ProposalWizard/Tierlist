@@ -227,7 +227,7 @@ class Planner:
         if not self.day["files"]: return self.empty()
         S, F, P = self.screen, self.face, self.P; T = self.take; n0 = lambda k, d=0.0: T(k).a if self.used.get(k) else d
         # where things are on the day's clock
-        s2, e1, n1, n3, n4, l0 = (T(k) for k in ("S2", "E1", "N1", "N3", "N4", "L0")); marks = self.day.get("marks") or {}; end = S.secs
+        e1, n1, n3, n4, l0 = (T(k) for k in ("E1", "N1", "N3", "N4", "L0")); s2 = T("S2", S, 0, next((x.a for x in (e1, n1, n3, n4, l0) if x and x.reel is S), 9e9)); marks = self.day.get("marks") or {}; end = S.secs
         r1 = S.time(marks["round1"]) if marks.get("round1") else s2.b if s2 else None
         def start_of(rnd, line):
             if marks.get(f"round{rnd}"): return S.time(marks[f"round{rnd}"])
@@ -369,7 +369,7 @@ class Planner:
             a, b = D[n]; self.play(S, a, b, budget, KEYS[n], over=[dict(name="corner", ai=ai, n=n)] + ([dict(name="whose", ai=ai)] if r == 2 else []))
             if season: self.season(D, ai, r)
             last = next((c for c in reversed(self.clips) if c["file"] and c["show"] == "screen"), None)
-            if last: f, s = last["file"], last["from"] + last["secs"] * last.get("speed", 1); f = f; s = min(s, next(x["secs"] for x in S.f if x["id"] == f) - 1.5); self.add("screen", f, s, 1.4, over=[dict(name="corner", ai=ai, n=n, passed_at=.12), dict(name="stamp", ai=ai, n=n, at=.12)], line="stamp", captions=False, why=f"The result of challenge {n}")
+            if last: f, s = last["file"], last["from"] + last["secs"] * last.get("speed", 1); s = min(s, next(x["secs"] for x in S.f if x["id"] == f) - 1.5); self.add("screen", f, s, 1.4, quiet=True, over=[dict(name="corner", ai=ai, n=n, passed_at=.12), dict(name="stamp", ai=ai, n=n, at=.12)], line="stamp", why=f"The result of challenge {n}")
     def season(self, D, ai, r):
         t = D.get("finish")
         if t is None: self.missing("L6b", tag=f" game {r}"); return
