@@ -65,7 +65,8 @@ const howNow = (c: Ctx, said?: string) => (c.who.via === "site" ? "on the site" 
 function changed(c: Ctx, id: string, what: string) {
   const p = c.t.posts.patch(id, { changedAt: c.now }); c.touch("posts", "videos");
   if (p.state !== "approved") { settle(c, p.id); return; }
-  if (maySayYes(c)) { const bad = stops(allProblems(c, p.id)); if (!bad.length) { stamp(c, p, howNow(c)); schedule(c, p); syncPlan(c, p); return; } }
+  // Without a time there is nothing to say yes to: booked like that, it would go out this second.
+  if (p.at != null && maySayYes(c)) { const bad = stops(allProblems(c, p.id)); if (!bad.length) { stamp(c, p, howNow(c)); schedule(c, p); syncPlan(c, p); return; } }
   sendBack(c, p, what);
 }
 function sendBack(c: Ctx, p: T.Post, what: string) {
@@ -236,7 +237,9 @@ export const postRules = {
   "post.note": action(z.object({ id: zId, note: zMaybe(500) }).strict(), {}, (c, a) => { post(c, a.id); c.db.run("UPDATE posts SET note=? WHERE id=?", a.note, a.id); c.touch("posts"); return { ok: true }; }),
 
   /** The yes. Only a person who may approve, or a chat that person allowed to pass their yes on. A time given here is part of the same yes. */
-  "post.approve": action(z.object({ id: zId, repeatOk: z.boolean().optional(), said: z.string().max(500).optional(), ...zWhen }).strict(), { may: "approve" }, (c, a) => view(c, approve(c, post(c, a.id), a).id)),
+  "post.approve": action(z.object({ id: zId, repeatOk: z.boolean().optional(), said: z.string().max(500).optional(), /** The post's `mark` as it was on the screen. If anything changed since, the yes is refused. */ mark: z.string().max(20).optional(), ...zWhen }).strict(), { may: "approve" }, (c, a) => {
+    if (a.mark && a.mark !== view(c, a.id).mark) throw oops("clash", "This changed a moment ago. Look at it again, then say yes."); return view(c, approve(c, post(c, a.id), a).id);
+  }),
   "post.cancel": action(z.object({ id: zId }).strict(), {}, (c, a) => {
     const p = post(c, a.id), ts = targetsOf(c, p.id), v = c.t.videos.get(p.videoId)!; if (p.state === "done") throw oops("no", "This has already gone out."); if (ts.some(busyNow)) throw oops("no", "This is going out right now, so it can't be stopped.");
     for (const t of ts) if (t.state !== "done" && t.state !== "cancelled") {

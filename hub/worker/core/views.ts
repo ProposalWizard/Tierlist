@@ -61,6 +61,11 @@ export function fileName(v: Pick<T.Video, "code" | "title">, n: number, ext: str
 }
 export const extOf = (name: string, type: string) => (/\.([a-z0-9]{2,5})$/i.exec(name)?.[1] ?? type.split("/")[1]?.replace("quicktime", "mov").replace("jpeg", "jpg") ?? "bin").toLowerCase();
 
+/** A short sign for exactly what a yes would cover right now. A screen sends back the one it showed, so nobody says yes to something that has just changed. */
+function markOf(p: T.Post, cover: string | null, ts: readonly T.Target[]): string {
+  const s = JSON.stringify([p.versionId, cover, p.at, p.repeatOk, ts.filter((t) => t.state !== "cancelled").map((t) => [t.accountId, t.words, t.options])]); let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36);
+}
 export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
   if (!posts.length) return [];
   const ids = posts.map((p) => p.id);
@@ -77,7 +82,7 @@ export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
         problems: live && t.state !== "done" && t.state !== "cancelled" ? checkTarget({ platform: a.platform, name: a.name, kind: p.kind, how: a.how, connected: a.state === "ok" || a.how === "hand" || a.how === "practice", words: t.words, files: facts }).map((x) => ({ ...x, accountId: a.id })) : [] };
     });
     const missed = p.state === "draft" && p.at != null && p.at < c.now;
-    return { ...p, approvedPrint: null, targets: tv, missed, problems: postProblems(c, p, ver, vf, tv, missed),
+    return { ...p, approvedPrint: null, mark: markOf(p, v.coverId, tv), targets: tv, missed, problems: postProblems(c, p, ver, vf, tv, missed),
       video: { id: v.id, code: v.code, title: v.title, kind: v.kind, poster: urlOf(c, files.get(v.coverId ?? "")) ?? posterOf(c, ver, files), who: v.who }, version: { id: ver.id, n: ver.n, approved: !!ver.approvedAt },
       files: vf.map((f, i) => ({ name: fileName(v, ver.n, extOf(f.name, f.type), vf.length > 1 ? i + 1 : undefined), type: f.type, url: c.out.link(f), download: c.out.link(f, { download: true }) })) };
   });
