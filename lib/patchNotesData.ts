@@ -27,6 +27,216 @@ import type { PatchNote } from "./patchNotes";
 /** Newest first — the order the archive shows them in. */
 export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
     {
+      "version": "0.154",
+      "title": "Harry's patch notes: Ask for a change out loud",
+      "author": "Harry",
+      "publishedAt": "2026-12-25T06:15:40Z",
+      "updatedAt": "2026-12-25T08:59:57Z",
+      "updateNote": "Fixed: it heard its own name over and over in Harry's first real share, and answered that instead of him.",
+      "updates": [
+        { "at": "2026-12-25T08:59:57Z", "where": "Admin → Live share", "note": "Fixed: it heard its own name over and over in Harry's first real share, and answered that instead of him." }
+      ],
+      "artifactUrl": null,
+      "summary": "Admins only. Live share now starts at the top of the Admin home and keeps running while you move around the site. Say \"Claude, make that button bigger\" and your Claude chat makes the change, tells you out loud and shows you a picture. Say \"push it live\" and it goes on the live site after every check. It also answers sooner and can see movement. The first real share (25 Dec) heard its own name over and over; that is fixed, and the next share will prove it.",
+      "stats": [
+        {
+          "value": "1.3 s",
+          "label": "from your last word to its first word (test, pretend AI)"
+        },
+        {
+          "value": "1",
+          "label": "wake-up of your Claude chat for each change"
+        }
+      ],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Check these",
+          "items": [
+            {
+              "title": "Start it from the Admin home",
+              "detail": "Admin → Live share, at the top → Start live share. Pick your screen."
+            },
+            {
+              "title": "Connect a Claude chat",
+              "detail": "Press \"Copy for Claude\" and paste the line into a new Claude chat."
+            },
+            {
+              "title": "Ask for a change",
+              "detail": "Say \"Claude, make that button bigger\"."
+            },
+            {
+              "title": "Walk around the site",
+              "detail": "The share keeps going. A small \"Live\" bar with Stop sits at the bottom of every page."
+            },
+            {
+              "title": "Put it on the live site",
+              "detail": "Say \"Claude, push it live\"."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "Added",
+          "items": [
+            {
+              "title": "You say it, a Claude chat makes it",
+              "detail": "The change goes to your Claude chat with a picture of your screen from that moment. You hear \"done\" and see a picture of it on whatever page you are on."
+            },
+            {
+              "title": "\"Push it live\"",
+              "detail": "Only that change goes on the live site, after every check and every test (about 40 minutes) and the site's own build (about 7). If a check fails, nothing goes live. Nothing goes live unless you say so."
+            },
+            {
+              "title": "It sees movement",
+              "detail": "Each question carries 16 small pictures of the last few seconds. Chrome and Edge only."
+            }
+          ]
+        },
+        {
+          "kind": "changed",
+          "title": "Changed",
+          "items": [
+            {
+              "title": "On the Admin home, and it keeps running",
+              "detail": "It was only on the Videos page and stopped when you left it."
+            },
+            {
+              "title": "It answers sooner",
+              "detail": "It starts on your words as you say them: 1.3 seconds in a test with a pretend AI. Before: about 2.4 (worked out, not measured)."
+            },
+            {
+              "title": "Follow-up questions need no name",
+              "detail": "Straight after an answer, just ask the next one."
+            }
+          ]
+        },
+        {
+          "kind": "known",
+          "title": "Known issues",
+          "items": [
+            {
+              "title": "The listening fix is not proved with a real voice yet",
+              "detail": "In the first real share it answered in 2.1 seconds, but wrote \"Claude\" over what was said. The cause we think it was is taken out, and a run of names is ignored now."
+            },
+            {
+              "title": "No real push has been started by voice yet",
+              "detail": "Tried on a copy that can't reach the real site."
+            },
+            {
+              "title": "Reloading the page ends a share",
+              "detail": "The browser stops the screen sharing. It asks you first."
+            }
+          ]
+        },
+        {
+          "kind": "next",
+          "title": "Next",
+          "items": [
+            {
+              "title": "Faster pushes for small changes",
+              "detail": "If Harry says yes to fewer checks: about 10 minutes instead of about 50."
+            },
+            {
+              "title": "Small look changes in seconds",
+              "detail": "Shown on your own screen first, before a Claude chat makes them for real."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.153",
+      "title": "Harry's patch notes: Live share answers you out loud",
+      "author": "Harry",
+      "publishedAt": "2026-12-25T04:56:34Z",
+      "updatedAt": null,
+      "artifactUrl": null,
+      "summary": "Admins only, Admin → Videos → Live share. Share your screen, say \"Claude, …\" and it answers out loud, looking at your screen. Your Claude chat stays quiet while you play and reads the whole session once at the end. Tested with a pretend microphone and a pretend AI; the real voice has not been tried yet.",
+      "stats": [
+        {
+          "value": "1",
+          "label": "wake-up of your Claude chat per share (was about one per sentence)"
+        },
+        {
+          "value": "£5",
+          "label": "the most the spoken answers can cost in a month"
+        }
+      ],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Check these",
+          "items": [
+            {
+              "title": "Ask it something out loud",
+              "detail": "Admin → Videos → Live share → Start. Pick the game. Say \"Claude, why did he not save that?\""
+            },
+            {
+              "title": "Cut it off",
+              "detail": "Say \"stop\" while it talks."
+            },
+            {
+              "title": "Get the breakdown",
+              "detail": "Paste the one line into a Claude chat first. Say \"plan\" or press Stop, and the chat breaks the session down."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "Added",
+          "items": [
+            {
+              "title": "Talk back",
+              "detail": "Say \"Claude, …\", \"Jarvis, …\" or \"respond\". It looks at your screen now and the last 30 seconds, and answers in a few short sentences. Say \"last 2 minutes\" for more. It only watches and talks: it cannot click or change anything."
+            },
+            {
+              "title": "A monthly limit",
+              "detail": "The spoken answers use the same AI key as the Team room bots, with their own limit of £5 a month. At the limit it stops until the 1st."
+            }
+          ]
+        },
+        {
+          "kind": "changed",
+          "title": "Changed",
+          "items": [
+            {
+              "title": "The Claude chat waits quietly",
+              "detail": "In the first live share the chat woke up 17 times in 5 minutes, and each time it read itself again. Now it wakes once, when you say \"plan\" or press Stop."
+            }
+          ]
+        },
+        {
+          "kind": "known",
+          "title": "Known issues",
+          "items": [
+            {
+              "title": "Not tried with a real voice yet",
+              "detail": "The first real share will show how fast and how good it is."
+            },
+            {
+              "title": "One picture a second",
+              "detail": "It can miss very fast things, like a keeper's first step."
+            },
+            {
+              "title": "Computer only",
+              "detail": "Use Chrome or Edge, with headphones."
+            }
+          ]
+        },
+        {
+          "kind": "next",
+          "title": "Next",
+          "items": [
+            {
+              "title": "Make the change you ask for",
+              "detail": "\"Claude, make that button bigger\" goes to your Claude chat, which makes the change and tells you when it is done."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.152",
       "title": "Leo's patch notes: Gaffers, a new football card game",
       "author": "Leo",
