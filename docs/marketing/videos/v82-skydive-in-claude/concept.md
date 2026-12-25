@@ -1,6 +1,6 @@
 # v82 Football, But I Secretly Control The Game With My Voice (concept, 25 Dec 2026)
 Harry: "I want to build a full YouTube video on recreating skydive in Claude and use this chat to do that."
-The research is in `saturation.md`. **Waiting on Harry's yes. No script yet.**
+The research is in `saturation.md`. **Harry said yes on 25 Dec ("Quick checks & video"). The test page comes first, then a 10-minute try. No script until that works.** Upload date, thumbnail, title and file names belong to the "YouTube videos + uploads" chat.
 
 ## The four answers
 | Question | Answer |
