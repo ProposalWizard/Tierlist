@@ -11,6 +11,7 @@
  *
  * No browser needed to look at them: npx tsx scripts/story-mode/bench/figure.mts --who=dad,len --clip=walk
  */
+import { inkWithout, wearUnder } from "../style3d/toon/clothes/layers";
 import type * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { ActorLook } from "../cutscene/types";
@@ -198,13 +199,13 @@ class Rack {
   hang(top: number, sits = false): (v: V) => Skin {
     const legY = Math.min(this.J("LeftUpLeg").y, this.J("RightUpLeg").y), most = sits ? 0.96 : 0.8;
     return (v) => {
-      const down = most * ease((legY + 0.05 - v.y) / (sits ? 0.16 : 0.3)), left = ease((v.x - this.cx) / 0.2 + 0.5), k = ease((top - v.y) / 0.13);
+      const down = most * ease((legY + 0.05 - v.y) / (sits ? 0.16 : 0.3)), left = ease((v.x - this.cx) / 0.2 + 0.5), k = ease((top - 0.035 - v.y) / 0.13);
       const low = this.bone(["Hips", 1 - down], ["LeftUpLeg", down * left], ["RightUpLeg", down * (1 - left)]);
       return k >= 1 ? low : mixSkin(this.cloth(v), low, k);
     };
   }
   /** Takes away the clothes between two heights (nobody sees them under a coat), the arms left alone (`only`: of the outermost garment), and their collars. */
-  hide(y0: number, y1: number, only: boolean, collars = false) {
+  hide(y0: number, y1: number, only: boolean, collars = false, y2 = y1) {
     const T = this.T, p = this.p, arm = p.body.skeleton.bones.map((b) => ARM.test(b.name));
     for (const o of p.body.parent!.children as THREE.SkinnedMesh[]) {
       if (!o.isSkinnedMesh || (o.name !== "Cloth" && o.name !== "ClothInk")) continue;
@@ -225,6 +226,18 @@ class Rack {
       const cut = new T.BufferGeometry();
       for (const [name, a] of Object.entries(g.attributes)) cut.setAttribute(name, a as THREE.BufferAttribute);
       cut.setIndex(P.count > 65535 ? new T.Uint32BufferAttribute(stay, 1) : new T.Uint16BufferAttribute(stay, 1));
+      // what stays near either end lies well inside the coat (the last row of it came through in a torn line when he sat or bent), and its ink is not drawn
+      if (y2 > y1) {
+        const A = P.clone() as THREE.BufferAttribute, sunk = new Uint8Array(P.count);
+        for (let i = 0; i < P.count; i++) {
+          const y = P.getY(i); if (y > y2 || y < y0 - 0.1 || (outer >= 0 && G && Math.abs(G.getX(i) - outer) > 0.1)) continue;
+          let a = 0; for (let k = 0; k < 4; k++) if (arm[si.getComponent(i, k)]) a += sw.getComponent(i, k);
+          const k = 0.03 * ease((y2 - y) / 0.045) * ease((y - (y0 - 0.1)) / 0.05) * (1 - ease((a - 0.1) / 0.3)); if (k <= 0) continue;
+          const x = P.getX(i) - this.cx, z = P.getZ(i) - this.cz, l = Math.hypot(x, z) || 1; A.setXYZ(i, P.getX(i) - (x / l) * k, y, P.getZ(i) - (z / l) * k); if (k > 0.004) sunk[i] = 1;
+        }
+        cut.setAttribute("position", A);
+        if (o.name === "ClothInk") { const line = inkWithout(stay, sunk); cut.setIndex(line); }
+      }
       cut.boundingSphere = g.boundingSphere; cut.boundingBox = g.boundingBox;
       o.geometry = cut;
       this.undo.push(() => { cut.dispose(); });
@@ -249,24 +262,28 @@ function coatShape(r: Rack, top: number, hem: number, flare: number) {
 }
 function coat(r: Rack, e: Extract<Extra, { kind: "coat" }>) {
   const T = r.T, long = e.long ?? 0.42, top = r.hips.y + (e.padded ? 0.26 : 0.055), hem = Math.max(r.J("LeftLeg").y - 0.12, r.hips.y - long), R = coatShape(r, top, hem, long < 0.3 ? 0.02 : 0.05), hang = r.hang(top, e.sits), dark = shade(T, e.color, 0.55);
+  // (dark buttons on a dark coat are not there at all: his are horn)
+  const dim = Math.max(...new T.Color(e.color).toArray()) < 0.16;
   const skin = (h: number, y: number) => (y > top ? r.far(h, y, 1) : R(h, y));
   collar(r, e);
   // the way the front falls open: from nothing at the waist to a hand's width at the hem
   const gap = (y: number) => (e.open ? 0.12 + 0.34 * ease((top - y) / (top - hem)) : 0);
   // a padded one is sewn across every 7 cm, and swells between the seams
   const ROW = 0.07, swell = (y: number) => (e.padded ? 0.011 * Math.pow(Math.abs(Math.sin(((top - y) / ROW) * Math.PI)), 0.6) * ease((top - y) / 0.03) : 0);
-  const wall = (k: number, flip: boolean) => paramSurface(T, 60, e.padded && !flip ? 56 : 12, (u, v) => { const y = top + (hem - top) * v, g = gap(y), h = g + u * (TAU - 2 * g); return r.point(h, R(h, y) + (flip ? 0 : swell(y)) - k, y); }, { flip, wrapU: !e.open, out: r.out });
-  r.add(wall(0, false), e.color, hang, { inkAt: (v) => ease((top - 0.02 - v.y) / 0.05), tint: e.padded ? (v) => (Math.abs(Math.sin(((top - v.y) / ROW) * Math.PI)) < 0.2 ? shade(T, e.color, 0.45) : null) : undefined });
+  // cloth that hangs: long soft folds that open towards the hem, and a seam down each side, so a dark coat is not one flat shape
+  const fold = (h: number, y: number) => (e.padded ? 0 : Math.sin(h * 7 + 1.1 * Math.sin(h * 2 + 0.7) + (top - y) * 2.5) * ease((top - 0.03 - y) / 0.26));
+  const wall = (k: number, flip: boolean) => paramSurface(T, e.padded ? 60 : 84, e.padded && !flip ? 56 : 12, (u, v) => { const y = top + (hem - top) * v, g = gap(y), h = g + u * (TAU - 2 * g); return r.point(h, R(h, y) + swell(y) * (flip ? 0 : 1) + 0.0045 * (1 + fold(h, y)) * ease((top - 0.03 - y) / 0.2) - k, y); }, { flip, wrapU: !e.open, out: r.out });
+  r.add(wall(0, false), e.color, hang, { inkAt: (v) => ease((top - 0.02 - v.y) / 0.05), tint: e.padded ? (v) => (Math.abs(Math.sin(((top - v.y) / ROW) * Math.PI)) < 0.2 ? shade(T, e.color, 0.45) : null) : (v) => { const h = Math.atan2(v.x - r.cx, v.z - r.neck.z), side = Math.abs(Math.abs(h) - 1.62) < 0.055 && v.y < top - 0.02; return shade(T, e.color, side ? 0.62 : 1 + 0.2 * fold(h, v.y)); } });
   r.add(wall(0.006, true), shade(T, e.color, 0.5), hang, { ink: 0 });
-  r.hide(hem + 0.07, top - 0.035, !!e.open, true);
+  r.hide(hem + 0.07, top - 0.035, !!e.open, true, top);
   const strip = (h: number, w: number, y0: number, y1: number, off: number) => paramSurface(T, 3, 14, (u, v) => { const y = y0 + (y1 - y0) * v, a = h + (u - 0.5) * (w / 0.17); return r.point(a, skin(a, y) + off + (y < top ? swell(y) : 0), y); }, { out: r.out });
   if (e.zipped) r.add(strip(0, 0.012, top + 0.02, hem + 0.01, 0.004), dark, hang, { ink: 0 });
-  else if (!e.open) r.add(strip(0.16, 0.005, top, hem + 0.004, 0.003), dark, hang, { ink: 0 });
+  else if (!e.open) r.add(strip(0.16, 0.007, top, hem + 0.004, 0.009), dark, hang, { ink: 0 });
   // two pockets, and big buttons down the front
-  for (const s of [-1, 1]) r.add(paramSurface(T, 5, 3, (u, v) => { const y = r.hips.y - 0.045 - 0.042 * v + 0.012 * (u - 0.5), h = s * (0.62 + 0.62 * u); return r.point(h, R(h, y) + 0.005 + 0.003 * Math.sin(v * Math.PI), y); }, { out: r.out }), shade(T, e.color, 0.86), hang, { ink: 0.5 });
+  for (const s of [-1, 1]) r.add(paramSurface(T, 5, 3, (u, v) => { const y = r.hips.y - 0.045 - 0.042 * v + 0.012 * (u - 0.5), h = s * (0.62 + 0.62 * u); return r.point(h, R(h, y) + 0.005 + 0.003 * Math.sin(v * Math.PI) + 0.006, y); }, { out: r.out }), shade(T, e.color, dim ? 1.35 : 0.86), hang, { ink: 0.5 });
   if (!e.zipped && !e.open) for (const y of [r.hips.y + 0.115, r.hips.y - 0.02, r.hips.y - 0.15]) {
-    const c = r.point(0.05, skin(0.05, y) + 0.006, y), b = new T.CylinderGeometry(0.0125, 0.0125, 0.006, 14); b.rotateX(Math.PI / 2); b.translate(c.x, c.y, c.z);
-    r.add(b, shade(T, e.color, 0.4), hang(c), { ink: 0.35, shine: 0.4 });
+    const c = r.point(0.05, skin(0.05, y) + (y < top ? 0.012 : 0.006), y), b = new T.CylinderGeometry(0.0125, 0.0125, 0.006, 14); b.rotateX(Math.PI / 2); b.translate(c.x, c.y, c.z);
+    r.add(b, dim ? "#8d7c66" : shade(T, e.color, 0.4), hang(c), { ink: 0.35, shine: 0.4 });
   }
   if (e.belt) {
     const y0 = r.hips.y + 0.085, y1 = r.hips.y + 0.04, B = (h: number) => Math.max(r.far(h, y0), r.far(h, y1), R(h, y1));
@@ -476,6 +493,11 @@ export function wearExtras(list: Extra[]): NonNullable<ActorLook["extras"]> {
       r.parts.forEach((x) => x.dispose());
       if (!g) return null;
       g.computeBoundingSphere();
+      // his own clothes lie inside a coat or an apron, and move with it (style3d/toon/clothes/layers.ts)
+      if (list.some((e) => e.kind === "coat" || e.kind === "apron")) {
+        const own = (n: string) => p.body.parent!.children.find((o) => o.name === n) as THREE.SkinnedMesh | undefined, cloth = own("Cloth"), line = own("ClothInk");
+        if (cloth && line) { const u = wearUnder(T, cloth.geometry, line.geometry, g, 0.006, 0); cloth.geometry = u.cloth; line.geometry = u.ink; r.undo.push(() => { u.cloth.dispose(); u.ink.dispose(); }); }
+      }
       const under = (p.body.parent!.children.find((o) => o.name === "Cloth") as THREE.Mesh | undefined)?.material as THREE.Material | undefined, mat = accessoryMaterial(T, list.some((e) => e.kind === "coat" || e.kind === "collar") ? under?.userData.cloth : undefined), mesh = new T.SkinnedMesh(g, mat);
       mesh.name = "StoryWear"; mesh.frustumCulled = false; mesh.castShadow = p.body.castShadow;
       p.body.parent!.add(mesh);

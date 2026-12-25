@@ -175,7 +175,10 @@ if (uTkK.w > 0.0) {
 }
 #include <opaque_fragment>`;
 function wearCloth(T: any, p: any, u: any) {
-  const mesh = p.body?.parent?.children?.find((o: any) => o.name === "Cloth"), mat = mesh?.material;
+  // (a coat, an apron or a tabard worn over them takes the same light: a coat was grey to the waist and navy below it)
+  for (const o of (p.body?.parent?.children ?? []) as any[]) if (o.name === "Cloth" || o.name === "StoryWear" || o.name === "Woman-tabard" || o.name === "Woman-scarf") wearOne(T, p, u, o.material, o.name !== "StoryWear");
+}
+function wearOne(T: any, p: any, u: any, mat: any, ownCloth: boolean) {
   if (!mat?.onBeforeCompile) return;
   const c = p.u?.uSuitCoat?.value, on = p.u?.uSuit?.value > 0.5 && c;
   const more = {
@@ -189,7 +192,7 @@ function wearCloth(T: any, p: any, u: any) {
     // (after the cloth's own paint: the last thing before the light is worked out)
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", "#include <common>\nuniform vec4 uTkK, uTkC, uTkE, uTkCoat; uniform vec3 uTkWrL, uTkWrR;")
-      .replace("#include <alphamap_fragment>", `${CLOTH_PAINT}\n#include <alphamap_fragment>`)
+      .replace("#include <alphamap_fragment>", `${ownCloth ? CLOTH_PAINT : CLOTH_PAINT.replace(/^ *if \(uTkCoat.*$/m, "")}\n#include <alphamap_fragment>`)
       .replace("#include <opaque_fragment>", CLOTH_LIGHT);
   };
   mat.customProgramCacheKey = () => `${key()}-talk1`;
