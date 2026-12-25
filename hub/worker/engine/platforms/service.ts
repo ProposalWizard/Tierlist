@@ -194,7 +194,9 @@ async function twin(g: Going, l: Line, s: Way, before: number | undefined, no: N
   const id = typeof no.details.existingPostId === "string" ? no.details.existingPostId : null, r = id ? await ask<There>(l, "GET", `/posts/${encodeURIComponent(id)}`) : null, now = g.e.now;
   if (r && !r.ok && r.status !== 404) return { wait: now + (r.wait ?? 30 * SEC) };
   if (r?.ok && r.v.externalId?.startsWith(`hub-${g.e.space.id}-${g.target.id}-`) && !DEAD.test(legOf(r.v, g).status ?? r.v.status)) { g.save({ ...without(s, "body", "open"), id: id!, ref: r.v.externalId }, "checking"); return { wait: now, state: "checking" }; }
-  return clearNo(g, s, r?.ok ? before : s.open, { fail: `The same ${g.post.kind === "static" ? "pictures" : "video"} with the same words went to ${g.account.name} in the last 24 hours, and the posting service takes that only once a day. Change the words a little, or wait a day.` });
+  // Of a photo post on TikTok they compare the title, because that is what we send as its words (bodyOf).
+  const still = g.post.kind === "static", what = still && g.account.platform === "tiktok" ? "title" : "words";
+  return clearNo(g, s, r?.ok ? before : s.open, { fail: `The same ${still ? "pictures" : "video"} with the same ${what} went to ${g.account.name} in the last 24 hours, and the posting service takes that only once a day. Change the ${what} a little, or wait a day.` });
 }
 
 /** These never go out any more by themselves. */

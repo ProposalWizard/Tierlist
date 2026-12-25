@@ -1,2 +1,7 @@
+# Nobody should look for this site. Only Facebook and Instagram may fetch a file, through a link the hub signed for it: they ask this file first.
+User-agent: facebookexternalhit
+Allow: /m/
+Disallow: /
+
 User-agent: *
 Disallow: /

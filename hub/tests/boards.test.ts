@@ -84,6 +84,16 @@ describe("two people in one note", () => {
 
 describe("the rules", () => {
   const ready = () => { const w = world(), v = w.as(harry, "video.create", { title: "Where are they now" }), b = w.as(harry, "board.open", { videoId: v.id }); return { w, v, b }; };
+  it("a chat draws notes and arrows in one go, with names it makes up", () => {
+    const { w, b } = ready(), out = w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "arrow", data: { fromId: "a", toId: "b", text: "then" } }, { id: "a", kind: "note", data: { text: "Hook" } }, { id: "b", kind: "note", x: 400, data: { text: "Payoff" } }, { id: "b", data: { colour: "green" } }] });
+    const [arrow, a, z] = out; expect(arrow!.data).toMatchObject({ fromId: a!.id, toId: z!.id }); expect(new Set(out.map((i) => i.id)).size).toBe(3); expect(a!.id.length).toBeGreaterThan(5); expect(w.as(harry, "board.get", { id: b.id }).items).toHaveLength(3);
+    expect(w.as(harry, "board.read", { boardId: b.id }).text).toMatch(/Hook[\s\S]*Payoff[\s\S]*then/);
+    // The same short names again are new things, not the first ones.
+    w.as(harry, "board.put", { boardId: b.id, items: [{ id: "a", kind: "note", y: 300, data: { text: "Another" } }] }); expect(w.as(harry, "board.get", { id: b.id }).items).toHaveLength(4);
+    expect(() => w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "arrow", data: { fromId: a!.id, toId: "nowhere99" } }] })).toThrow(/only join things on this whiteboard/); expect(w.as(harry, "board.get", { id: b.id }).items).toHaveLength(4);
+    // An arrow drawn by hand has points as well: it stays, loose at that end.
+    w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "arrow", data: { from: [0, 0], to: [90, 0], fromId: a!.id, toId: "nowhere99" } }] }); expect(w.as(harry, "board.get", { id: b.id }).items).toHaveLength(5);
+  });
   it("answers with only what changed, and what went, since a moment", () => {
     const { w, b } = ready(), [a, c] = w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "note", data: { text: "a" } }, { kind: "note", x: 300, data: { text: "c" } }] }), first = w.as(mikey, "board.get", { id: b.id }); expect(first.items).toHaveLength(2);
     w.clock.now += 1000; w.as(harry, "board.put", { boardId: b.id, items: [{ id: a!.id, x: 9 }] }); w.as(harry, "board.take", { boardId: b.id, ids: [c!.id] });

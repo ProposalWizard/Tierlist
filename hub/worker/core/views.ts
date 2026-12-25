@@ -15,7 +15,19 @@ export function each<R>(c: Ctx, ids: string[], sql: (list: string) => string): R
 }
 export const urlOf = (c: Ctx, f: T.FileRow | null | undefined, download = false): string | null => (f && f.state === "ready" ? c.out.link(f, { download }) : null);
 
+/**
+ * What people and chats say they are doing right now ("making the images, posting tonight"), the newest line for each video. A line like that goes stale fast:
+ * it ends when a post of the video is made, gets its yes or goes out, when a new version comes in, and after a day in any case.
+ */
+export function doingNow(c: Ctx): Map<string, T.Doing> {
+  const m = new Map<string, T.Doing>();
+  for (const e of c.t.events.where("at>? AND kind IN ('working','version_added','post_draft','post_approved','post_out','hand_done') AND videoId IS NOT NULL ORDER BY id", c.now - 86_400_000)) {
+    const text = e.kind === "working" ? e.data?.text : null; if (typeof text === "string" && text) m.set(e.videoId!, { text, by: e.by, via: e.via, label: e.label, at: e.at }); else m.delete(e.videoId!);
+  }
+  return m;
+}
 export function videoCards(c: Ctx, vs: T.Video[]): T.VideoCard[] {
+  if (!vs.length) return [];
   const ids = vs.map((v) => v.id);
   const vers = new Map(each<T.Version & { files: unknown }>(c, vs.flatMap((v) => [v.latestVersionId, v.approvedVersionId]).filter((x): x is string => !!x).filter((x, i, a) => a.indexOf(x) === i), (l) => `SELECT * FROM versions WHERE id IN (${l})`).map((r) => [r.id, c.t.versions.read(r as never)]));
   const count = (sql: (l: string) => string) => new Map(each<{ k: string; n: number }>(c, ids, sql).map((r) => [r.k, r.n]));
@@ -29,14 +41,14 @@ export function videoCards(c: Ctx, vs: T.Video[]): T.VideoCard[] {
     const was = posts.get(p.videoId), live = (s: string) => s === "draft" || s === "approved" || s === "sending" || s === "failed" || s === "part";
     if (!was || !live(was.state) || (live(p.state) && (p.at ?? 0) < (was.at ?? Infinity))) posts.set(p.videoId, p);
   }
-  const pics = c.t.files.many([...vs.map((v) => v.coverId), ...[...vers.values()].flatMap((v) => [v.posterId, v.files[0]])]);
+  const doing = doingNow(c), pics = c.t.files.many([...vs.map((v) => v.coverId), ...[...vers.values()].flatMap((v) => [v.posterId, v.files[0]])]);
   return vs.map((v) => {
     const l = v.latestVersionId ? vers.get(v.latestVersionId) : null, a = v.approvedVersionId ? vers.get(v.approvedVersionId) : null, p = posts.get(v.id), out = pub.get(v.id);
     return {
       ...v, poster: urlOf(c, pics.get(v.coverId ?? "")) ?? posterOf(c, l ?? null, pics),
       latest: l ? { id: l.id, n: l.n, at: l.at, by: l.by, approved: !!l.approvedAt, seconds: l.seconds } : null, approved: a ? { id: a.id, n: a.n } : null,
       versions: nVer.get(v.id) ?? 0, openNotes: open.get(v.id) ?? 0, hasScript: (script.get(v.id) ?? 0) > 0, examples: ex.get(v.id) ?? 0,
-      nextPostAt: p?.at ?? null, postState: p?.state ?? null, postId: p?.id ?? null, views: out?.v ?? null, out: out?.n ?? 0, outAt: out?.last ?? null,
+      nextPostAt: p?.at ?? null, postState: p?.state ?? null, postId: p?.id ?? null, views: out?.v ?? null, out: out?.n ?? 0, outAt: out?.last ?? null, working: doing.get(v.id) ?? null,
     };
   });
 }
