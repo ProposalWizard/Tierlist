@@ -119,6 +119,7 @@ export function numberOf(as: "you" | "marv" | "ellis", matchId: string, yours: n
   const ground = MATCHES[matchId]?.ground;
   if (ground === "cage" || ground === "garages") return 0;
   if (matchId === "rec2") return as === "marv" ? 9 : 14; // "He writes one name on the sheet. 9. M. DEVLIN."
+  if (as === "marv" && ground === "rec") return 9; // the shirt he has on in the scenes at the Rec
   if (as === "ellis") return 9;
   if (as === "marv") return matchId === "hispen" || matchId === "firsthalf" ? yours : 19;
   return yours === 19 ? 39 : yours; // (the match belongs to him, the kick is yours)

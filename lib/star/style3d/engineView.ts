@@ -46,6 +46,7 @@ import { people3dLook } from "../look3d";
 import { matchPlayerStyle, matchPlayersStyleLook } from "./toon/matchLook";
 import { HOME_MATCH_BUILD, MATCH_LIGHT } from "./toon/shader";
 import { playerLookFor } from "../playerLook";
+import { storyHeads, storyKit, storyMan, storyOn } from "../storyMode/match/people"; // story mode only: null in the real game
 import { TOON_PLAYER_HEADS, toonBodyFor, toonHeadFor, toonHairFor, toonSkinFor, toonYou, type ToonHead } from "./toon/bodies";
 import { addClips, clipInfo, ClipPlayer, loadAnims3d } from "../three3d/footballAnims";
 import { createSkillPlay } from "./skillPlay";
@@ -159,6 +160,8 @@ const BALL_R = 0.11;
 
 const hashOf = (s: string) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); };
 const numberFor = (sid: string): number => {
+  const story = storyMan(sid)?.number;
+  if (story) return story;
   if (sid === "you") return 9;
   if (sid === "keeper") return 1;
   if (sid === "follower") return 10;
@@ -170,7 +173,7 @@ const numberFor = (sid: string): number => {
 
 type Body = {
   p: Person3D; play: ClipPlayer; look: PersonLook;
-  sid: string; kitKey: string; faceUrl?: string; faceAsked?: boolean;
+  sid: string; as?: string; kitKey: string; faceUrl?: string; faceAsked?: boolean;
   x: number; y: number; vx: number; vy: number; yaw: number;
   state: string; onceLeft: number; lastAct: number; kicking: boolean;
   seen: number; init: boolean;
@@ -240,7 +243,7 @@ export async function createEngineView(container: HTMLElement, o: { def: StyleDe
   // Settings → Look → "Players in a 3D match" (toon/matchLook.ts): realistic players by default; Style A stays in cut scenes
   const mStyle = matchPlayerStyle();
   const [model, animG, fb] = await Promise.all([
-    loadPeople3d(loader, "player", body, TOON_PLAYER_HEADS, mStyle), loadPeople3d(loader, "anims", body), // a match has no suits: the six player heads only
+    loadPeople3d(loader, "player", body, storyOn() ? [...TOON_PLAYER_HEADS, ...storyHeads()] : TOON_PLAYER_HEADS, mStyle), loadPeople3d(loader, "anims", body), // a match has no suits: the six player heads only
     loadAnims3d(loader, "football").catch(() => null),
   ]);
 
@@ -699,7 +702,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     "run0", "run1", "run2", "run3"];
   // Style A match men (homeMen): each his own head, build, height, skin, hair and boots (lib/star/playerLook.ts)
   const manLook = (sid: string) => playerLookFor({ id: sid, position: sid === "keeper" ? "GK" : undefined });
-  const headOf = (sid: string): ToonHead | undefined => (toonOn ? (sid === "you" ? toonYou().head : homeMen ? manLook(sid).head : toonHeadFor(sid)) : undefined);
+  const headOf = (sid: string): ToonHead | undefined => (toonOn ? storyMan(sid)?.head ?? (sid === "you" ? toonYou().head : homeMen ? manLook(sid).head : toonHeadFor(sid)) : undefined);
   const spareQueue = LIKELY_SIDS.slice(0, Math.max(6, SPARE_TARGET)).map(headOf);
   for (let i = 0; i < 6 && spareQueue.length; i++) spares.push(buildShell(spareQueue.shift()));
   const topUpSpares = () => { if (spareQueue.length && built < SPARE_TARGET + 6) spares.push(buildShell(spareQueue.shift())); };
@@ -754,9 +757,10 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   /** Where the run-up clip is held while the strike screen waits: just before contact (further back for a harder aim). */
   const runHold = (clip: string, ap: number) => Math.max(0.05, (info(clip)?.contact ?? 1.37) - (0.06 + 0.16 * ap));
   const makeBody = (sid: string, shirt: string, shorts: string): Body => {
-    const ml = homeMen && sid !== "you" ? manLook(sid) : null;
-    const tb = toonOn ? (sid === "you" ? toonYou().body : ml ? ml.body : toonBodyFor(sid)) : undefined;
-    const th = toonOn ? (sid === "you" ? toonYou().head : ml ? ml.head : toonHeadFor(sid)) : undefined;
+    const st = storyMan(sid);
+    const ml = st ?? (homeMen && sid !== "you" ? manLook(sid) : null);
+    const tb = toonOn ? (sid === "you" && !st ? toonYou().body : ml ? ml.body : toonBodyFor(sid)) : undefined;
+    const th = toonOn ? (sid === "you" && !st ? toonYou().head : ml ? ml.head : toonHeadFor(sid)) : undefined;
     const spare = bin(th).pop();
     const p = spare ?? makePerson3d(THREE, SK, model, animG, { outline: prof.outlines ? 0.005 : 0, outlinePx: homeMen && SMALL_MEN.outlinePx > 0 ? SMALL_MEN.outlinePx : undefined, castShadow: prof.shadows, toonBody: tb, toonHead: th, toonLook: homeLook });
     if (!spare) { built++; cullSkinned(THREE, p.root); matchSizedMap(p); homeLight(p); }
@@ -766,15 +770,18 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     // root stays SIZE3D.keeper (size3d.ts): one fixed size, the same in every chance and every frame.
     if (sid === "keeper" && (tb || !spare)) p.root.children[0]?.scale.multiply(new THREE.Vector3(1.03, KEEPER_TALL, 1.03));
     const look: PersonLook = {
-      skin: toonOn ? (sid === "you" ? toonYou().skin : ml ? ml.skin : toonSkinFor(sid)) : SKINS[hashOf(sid) % SKINS.length],
-      hair: toonOn ? (sid === "you" ? toonYou().hair : ml ? ml.hair : toonHairFor(sid)) : "#1b120c",
-      kit: { shirt, trim: shorts }, number: numberTex(numberFor(sid)),
+      skin: toonOn ? (sid === "you" && !st ? toonYou().skin : ml ? ml.skin : toonSkinFor(sid)) : SKINS[hashOf(sid) % SKINS.length],
+      hair: toonOn ? (sid === "you" && !st ? toonYou().hair : ml ? ml.hair : toonHairFor(sid)) : "#1b120c",
+      kit: storyKit(shirt, shorts) ?? { shirt, trim: shorts }, number: st && !st.number ? null : numberTex(numberFor(sid)),
+      ...(st?.plain ? { suit: { coat: shirt, trousers: shorts, shirt: st.plain, tie: st.plain, shoes: st.boots } } : {}), // his own clothes (the cage, the garages)
       // his haircut and beard (bald, waves, cornrows, stubble, beard off: playerLook.ts → people/likeness.ts)
       ...(ml ? { hairCut: ml.hairCut, browDark: ml.browDark } : {}),
-      accessories: [...(sid === "keeper" ? [{ slot: "hands" as const, color: "#f5f5f5", color2: "#16a34a" }] : []), ...(ml ? [{ slot: "boots" as const, color: ml.boots }] : []), ...(sid === "you" && toonOn && toonYou().boots ? [bootWorn(toonYou().boots!)] : [])],
+      ...(st?.hairMesh ? { hairMesh: st.hairMesh } : {}),
+      accessories: [...(sid === "keeper" ? [{ slot: "hands" as const, color: "#f5f5f5", color2: "#16a34a" }] : []), ...(ml ? [{ slot: "boots" as const, color: ml.boots }] : []), ...(sid === "you" && !st && toonOn && toonYou().boots ? [bootWorn(toonYou().boots!)] : [])],
     };
     dressPerson3d(THREE, p, look);
     plainHead(p, look.skin, look.hair ?? "#1b120c");
+    st?.face?.(p);
     relaxHands(THREE, p);
     if (fb && !spare) addClips(THREE, p, fb as any);
     p.root.visible = true;
@@ -794,9 +801,12 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   };
   const bodyFor = (sid: string, shirt: string, shorts: string, face?: string): Body => {
     let b = bodies.get(sid);
-    if (!b) { b = makeBody(sid, shirt, shorts); bodies.set(sid, b); list.push(b); }
+    // story mode: "you" can be Marv for one kick and Jamie for the next. Each keeps his own body
+    const as = sid === "you" ? storyMan(sid)?.key : undefined;
+    if (as && b && b.as !== as) { bodies.delete(sid); bodies.set(`you:${b.as}`, b); b = bodies.get(`you:${as}`); if (b) { bodies.delete(`you:${as}`); bodies.set(sid, b); } }
+    if (!b) { b = makeBody(sid, shirt, shorts); b.as = as; bodies.set(sid, b); list.push(b); }
     const key = `${shirt}|${shorts}`;
-    if (b.kitKey !== key) { b.kitKey = key; b.look.kit = { shirt, trim: shorts }; dressPerson3d(THREE, b.p, b.look); }
+    if (b.kitKey !== key) { b.kitKey = key; b.look.kit = storyKit(shirt, shorts) ?? { shirt, trim: shorts }; dressPerson3d(THREE, b.p, b.look); }
     if (face && face !== b.faceUrl) {
       b.faceUrl = face;
       const bb = b;
@@ -1242,7 +1252,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     return `#${c.setHSL(hsl.h, 1, 0.56).getHexString()}`;
   };
   const placeKeeper = (k: NonNullable<EngineFrame["keeper"]>, f: EngineFrame, dt: number, frameNo: number) => {
-    const b = bodyFor("keeper", neonKit(k.shirt), neonKit(k.shorts), faces ? k.face : undefined);
+    const b = bodyFor("keeper", storyOn() ? k.shirt : neonKit(k.shirt), storyOn() ? k.shorts : neonKit(k.shorts), faces ? k.face : undefined);
     // never capped below full white by the Home light (its 0.95 cap keeps shorts from blooming; he can glow)
     const hu = (b.p.u as any).uHome?.value;
     if (hu) hu.z = 1.6;

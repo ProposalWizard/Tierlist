@@ -28,14 +28,13 @@ import { setMssFlags } from "@/lib/star/style3d/mss/flags";
 import { resetMssHud } from "@/lib/star/style3d/mss/hud";
 import { kickThump } from "@/lib/star/style3d/mss/impact";
 import { activeFoot, setActiveFoot } from "@/lib/star/kickFoot";
-import { setToonYou, toonYou } from "@/lib/star/style3d/toon/bodies";
 import { POST_L, POST_R } from "@/lib/star/pitch";
 import type { FlagValue, StoryMatch as Match, StoryMoment } from "@/lib/star/storyMode/types";
 import { dressFrame, wallHeight } from "@/lib/star/storyMode/match/dress";
 import { footOf as footOfPlan, goodSpots, helpTurn, numberAt, powerFor, sideOf, whoIs, type Foot, type Side as FootSide } from "@/lib/star/storyMode/match/foot";
 import { behindYou, cameraGround, setPlaceLive, setStoryGround } from "@/lib/star/storyMode/match/ground";
 import { planFor } from "@/lib/star/storyMode/match/moments";
-import { CAST, setStoryYou, viewAsksWho, type CastId } from "@/lib/star/storyMode/match/people";
+import { CAST, setStoryMen, setStoryYou, type CastId } from "@/lib/star/storyMode/match/people";
 import { loadPictures, pictureFor } from "@/lib/star/storyMode/match/pictures";
 import { boardAfterKick, boardAt, counted, type Kick, type Score } from "@/lib/star/storyMode/match/score";
 import { endOf, nameless, numberOf, placeFor, setupFor } from "@/lib/star/storyMode/match/teams";
@@ -145,7 +144,6 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     caught.current = 0;
     setActiveFoot(s);
     setStoryYou({ key: w, number: numberOf(whoIs(m.as), match.id, match.number) });
-    setToonYou({ ...CAST[w].look, name: CAST[w].last.toUpperCase(), hairLook: undefined });
   }, [moments, match, footOf]);
   // before the first picture is asked for (the match asks while it mounts)
   const first = useRef(false);
@@ -241,12 +239,25 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     if (ran) window.setTimeout(() => { if (finished.current || at.current !== moments.indexOf(m)) return; settled.current = false; const more = at.current + 1 < moments.length; moveOn(); if (more) setMount((k) => k + 1); }, good ? 1500 : 1900);
   }, [moments, match.id, small, setup.ground, only, onNumber, moveOn]);
 
+  /** The same kick, on a fresh match. */
+  const startOver = useCallback(() => {
+    settled.current = false; skipping.current = false; choice.current = null; redealt.current = false;
+    crossed.current = null; lastBall.current = null; strikeT.current = -1;
+    setUp(at.current);
+    setView((v) => ({ ...v, stage: "live", ask: false, line: undefined }));
+    setMount((k) => k + 1);
+  }, [setUp]);
   const again = useCallback(() => {
     if (choice.current !== "ask") return;
     goAgainLeft.current = false;
     if (redealt.current) { choice.current = null; redealt.current = false; setUp(at.current); setView((v) => ({ ...v, stage: "live", ask: false, line: undefined })); }
-    else { choice.current = "again"; setView((v) => ({ ...v, ask: false })); }
-  }, [setUp]);
+    else {
+      choice.current = "again"; setView((v) => ({ ...v, ask: false }));
+      // the match hands over the next picture a moment after a miss; if it does not, a fresh one does
+      const n = served.current;
+      window.setTimeout(() => { if (served.current === n && choice.current === "again" && !finished.current) startOver(); }, 3500);
+    }
+  }, [setUp, startOver]);
   const carryOn = useCallback(() => {
     if (choice.current !== "ask") return;
     const up = redealt.current;
@@ -290,19 +301,19 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
   // ── while it is open ──
   useEffect(() => {
     let dead = false;
-    const had = matchView3dStored(), prev = matchView3d(), me = toonYou(), kicker = activeFoot();
+    const had = matchView3dStored(), prev = matchView3d(), kicker = activeFoot();
     document.documentElement.setAttribute("data-story-match", "");
     setMatchView3d("on");
     setStoryGround(placeFor(match.id));
     setPlaceLive({ shot: "wide" });
     setMssFlags({ impactFx: true, flightSlow: true, aimHud: true, keeperFx: true, celebCam: !small || setup.ground === "rec", goal: !small, weather: "clear", kickScreen: window.innerHeight > window.innerWidth * 1.2 });
     warm(["crowd-cheer-small", "match-pass", "keeper-save", "kick-hard", "kick-soft", "goal-net", "crowd-groan"]);
-    void loadPictures().then(() => { if (dead) return; if (moments.length) setUp(0); setOpen(true); });
+    void Promise.all([loadPictures(), import("three"), import("@/lib/star/storyMode/match/castMen")]).then(([, T, c]) => { if (dead) return; c.putStoryMen(T, match.id, match.number, setup.ground); if (moments.length) setUp(0); setOpen(true); });
     return () => {
       dead = true;
       if (timer.current !== null) window.clearTimeout(timer.current);
       document.documentElement.removeAttribute("data-story-match");
-      setMssFlags(null); resetMssHud(); setStoryGround(null); setStoryYou(null); setActiveFoot(kicker); setToonYou({ ...me }); unhush();
+      setMssFlags(null); resetMssHud(); setStoryGround(null); setStoryYou(null); setStoryMen(null); setActiveFoot(kicker); unhush();
       setMatchView3d(prev);
       if (!had) { try { localStorage.removeItem(MATCH_VIEW_3D_KEY); } catch { /* private window */ } }
     };
@@ -382,6 +393,14 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     const t = window.setTimeout(() => { if (viewRef.current === view && settled.current) { settled.current = false; choice.current = null; if (at.current + 1 < moments.length) { moveOn(); setMount((k) => k + 1); } else moveOn(); } }, 11000);
     return () => window.clearTimeout(t);
   }, [view, moments.length, moveOn]);
+  // a kick that is neither being taken nor over (a ball stuck behind the goal): the same kick again
+  useEffect(() => {
+    if (view.stage !== "live" || !built || phase === "aim" || phase === "contact") return;
+    const t = window.setTimeout(() => { if (viewRef.current.stage === "live" && !settled.current) startOver(); }, 15000);
+    return () => window.clearTimeout(t);
+  }, [view.stage, built, phase, startOver]);
+  // nobody answers: the story carries on
+  useEffect(() => { if (!view.ask) return; const t = window.setTimeout(carryOn, 20000); return () => window.clearTimeout(t); }, [view.ask, carryOn]);
   // the question waits a beat, so nobody answers it by accident
   useEffect(() => { if (!view.ask) { setAsked(false); return; } const t = window.setTimeout(() => setAsked(true), 550); return () => window.clearTimeout(t); }, [view.ask]);
 
@@ -390,12 +409,11 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
   const live = view.stage === "live", aim = phase === "aim", plan = planFor(match.id, q.id), man = CAST[who];
   const marks = moments.map((m, i): "in" | "out" | null => (kicks.current[m.id] && (i < view.i || view.stage === "after" || view.stage === "end") ? (kicks.current[m.id].ok ? "in" : "out") : null));
   const quiet = nameless(match.id);
-  const layer = viewAsksWho() ? "one" : who;
   return (
     <div className={`sm ${pitchFont.variable}`} data-story-match-root data-match={match.id} data-moment={q.id} data-stage={view.stage} data-phase={phase} data-picture={picture} data-as={q.as}>
       <div className="sm-game" ref={box} data-story-match="">
         {open ? (
-          <Match3DLayer key={`${layer}-${mount}`} tod={setup.tod} ground={cameraGround(setup.ground)}>
+          <Match3DLayer key={mount} tod={setup.tod} ground={cameraGround(setup.ground)}>
             <FrameTap tap={tap} onPicture={setPicture}>
               <EngineFeature openOn={openOn} onChanceResolved={onChanceResolved} onBallStep={onBallStep} skills={skills.current} setPieceSkill={foot.current?.skills.technique}
                 keeperStrength={foot.current?.keeper ?? 60} scene={scene.current} career={null} seed={11 + view.i} canExtraTouch={q.kind === "dribble"}
