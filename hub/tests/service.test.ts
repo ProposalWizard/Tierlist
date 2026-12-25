@@ -268,9 +268,9 @@ describe("what becomes of it over there", () => {
 /* ------------------------------------------------ numbers */
 describe("the numbers", () => {
   /** One whole reading of one account, part by part. Gives the calls each part made. */
-  async function sync(k: "tiktok" | "x", asked = false): Promise<{ parts: number[]; paths: string[] }> {
+  async function sync(k: "tiktok" | "x", asked = false, each?: () => void): Promise<{ parts: number[]; paths: string[] }> {
     const id = b.a[k].id, parts: number[] = [], from = b.calls.length; let data: Record<string, unknown> | null = asked ? { asked: true } : null;
-    for (;;) { const n = b.calls.length, r = await HANDLERS["account.sync"]!(engine(), { id: `account.sync:${id}`, kind: "account.sync", key: id, runAt: b.w.clock.now, tries: 0, data } as never); parts.push(b.calls.length - n); if (!r?.data) return { parts, paths: b.calls.slice(from).map((c) => c.url.pathname.slice(3)) }; data = r.data; b.w.clock.now = r.again; }
+    for (;;) { const n = b.calls.length, r = await HANDLERS["account.sync"]!(engine(), { id: `account.sync:${id}`, kind: "account.sync", key: id, runAt: b.w.clock.now, tries: 0, data } as never); parts.push(b.calls.length - n); each?.(); if (!r?.data) return { parts, paths: b.calls.slice(from).map((c) => c.url.pathname.slice(3)) }; data = r.data; b.w.clock.now = r.again; }
   }
   const rows = (k: "tiktok" | "x") => b.w.in((c) => c.t.published.where("accountId=? ORDER BY at DESC", b.a[k].id)), acc = (k: "tiktok" | "x") => b.w.in((c) => c.t.accounts.get(b.a[k].id)!);
 
@@ -280,6 +280,17 @@ describe("the numbers", () => {
     const days = b.w.db.all<{ day: string; followers: number }>("SELECT day,followers FROM days WHERE accountId=? ORDER BY day", b.a.tiktok.id); expect(days.length).toBe(21); expect(days.at(-1)).toEqual({ day: "2026-12-28", followers: 1200 }); expect(days[0]!.followers).toBe(1140);
     // After that a reading is small, and the older days come round bit by bit.
     b.w.clock.now += HOUR; const next = await sync("tiktok"); expect(next.parts.length).toBe(1); expect(next.parts[0]).toBeLessThanOrEqual(8); expect(rows("tiktok").length).toBe(3); b.w.clock.now += HOUR; expect((await sync("tiktok", true)).parts.length).toBeGreaterThan(1);
+  });
+  it("a reading in several parts is finished at its end and not before, and until then the account keeps what it says", async () => {
+    for (const asked of [false, true]) {
+      const was = asked ? acc("tiktok").syncedAt : null, seen: unknown[][] = []; b.w.clock.now += HOUR; b.w.db.run("UPDATE accounts SET syncNote='From before' WHERE id=?", b.a.tiktok.id); await sync("tiktok", asked, () => seen.push([acc("tiktok").syncedAt, acc("tiktok").syncNote]));
+      expect(seen.length).toBeGreaterThan(1); for (const s of seen.slice(0, -1)) expect(s).toEqual([was, "From before"]); expect(seen.at(-1)).toEqual([b.w.clock.now, null]);
+    }
+  });
+  it("numbers switched off over there: the account says so, also at the end of a reading in several parts", async () => {
+    const says = "The numbers for this account are switched off at the posting service. Harry can switch them on at its website."; how({ off: ["acc_tt"] });
+    for (const [asked, many] of [[false, true], [false, false], [true, true]] as const) { b.w.clock.now += HOUR; const { parts } = await sync("tiktok", asked); expect(parts.length > 1).toBe(many); expect(acc("tiktok").syncNote).toBe(says); expect(rows("tiktok").every((x) => x.views === null)).toBe(true); }
+    how(null); b.w.clock.now += HOUR; await sync("tiktok", true); expect(acc("tiktok").syncNote).toBe(null); expect(rows("tiktok").every((x) => x.views! > 0)).toBe(true);
   });
   it("our own post is recognised, also before TikTok gave its link, and is never listed twice", async () => {
     const { target } = send(); how({ linkAfter: 5 * HOUR }); await run(); const t = target(); expect(t).toMatchObject({ state: "done", link: null }); await sync("tiktok"); const mine = rows("tiktok").filter((x) => x.targetId === t.id); expect(mine.length).toBe(1); expect(mine[0]!.link).toBe(null); expect(rows("tiktok").length).toBe(4);
