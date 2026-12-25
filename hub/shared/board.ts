@@ -96,6 +96,8 @@ export function boardText(items: readonly BoardItem[], names: Names = {}): strin
 /* ---------------------------------------------------------------- words from a chat, put in free places */
 export interface WriteLine { text: string; colour?: NoteColour; /** What it belongs under: a number from the whiteboard's text, or the words of a thing or of an earlier line. */ under?: string }
 export const NOTE = { w: 220, min: 72, pad: 14, line: 23, letter: 8.3 };
+/** A note with many words is made wider, so a script becomes a page and not a tower. */
+export const noteWidth = (text: string, least = NOTE.w) => Math.max(least, text.length > 6000 ? 640 : text.length > 1800 ? 480 : text.length > 400 ? 340 : 0);
 /** About how tall a note gets with these words. The screen measures it exactly; this is for whoever can't see it. */
 export function noteHeight(text: string, w = NOTE.w): number {
   const fit = Math.max(4, Math.floor((w - NOTE.pad * 2) / NOTE.letter)); let rows = 0;
@@ -132,14 +134,15 @@ export function layOut(items: readonly BoardItem[], lines: readonly WriteLine[],
     nodes.push(n);
   });
   const put = (n: Node, r: Rect) => { add.push({ id: n.id, kind: "note", ...r, data: { text: n.line.text, ...(n.line.colour ? { colour: n.line.colour } : {}) } }); rects.set(n.id, r); things.push(n.id); };
+  const wideOf = (n: Node): number => n.kids.reduce((w, k) => Math.max(w, wideOf(k)), noteWidth(n.line.text));
   /** A line and everything under it, as one column. */
-  const column = (n: Node, w: number) => { const out: { n: Node; r: Rect }[] = []; let y = 0; const walk = (k: Node, deep: number) => { const dx = Math.min(deep, 3) * 20, h = noteHeight(k.line.text, w - dx); out.push({ n: k, r: { x: dx, y, w: w - dx, h } }); y += h + GAP; k.kids.forEach((c) => walk(c, k === n && deep === 0 ? 0 : deep + 1)); }; walk(n, 0); return { out, h: y - GAP }; };
+  const column = (n: Node, w: number) => { const out: { n: Node; r: Rect }[] = []; let y = 0; const walk = (k: Node, deep: number) => { const dx = Math.min(deep, 3) * 20, h = noteHeight(k.line.text, w - dx); out.push({ n: k, r: { x: dx, y, w: w - dx, h } }); y += h + GAP; k.kids.forEach((c) => walk(c, k === n && deep === 0 ? 0 : deep + 1)); }; walk(n, 0); return { out, w, h: y - GAP }; };
   const block: Node[] = [];
   for (const n of roots) {
     if (!n.on) { block.push(n); continue; }
     const top = rects.get(n.on)!, isBox = boxes.has(n.on), box = isBox ? n.on : (home.get(n.on) ?? null), b = box ? rects.get(box)! : null;
     const up = new Set<string>(); for (let k: string | undefined = box ?? undefined; k; k = home.get(k)) up.add(k);
-    const walls = things.filter((t) => !up.has(t) && t !== (isBox ? n.on : "")).map((t) => rects.get(t)!), w = isBox ? Math.max(120, Math.min(NOTE.w, top.w - PAD * 2)) : Math.max(160, Math.min(300, top.w)), c = column(n, w);
+    const walls = things.filter((t) => !up.has(t) && t !== (isBox ? n.on : "")).map((t) => rects.get(t)!), most = wideOf(n), w = isBox ? Math.max(120, Math.min(most, top.w - PAD * 2)) : Math.max(160, Math.min(300, top.w), most > NOTE.w ? most : 0), c = column(n, w);
     let at: { x: number; y: number } | null = null;
     // The first 30 columns are plenty: a box can be made a million wide.
     if (isBox) { const inside = walls.filter((r) => holds(top, r) || near(top, r)); for (let x = top.x + PAD, k = 0; k < 30 && x + w <= top.x + top.w - PAD + 1; x += w + GAP, k++) { const y = dropTo({ x, y: top.y + HEAD, w, h: c.h }, inside, GAP); if (!at || y < at.y - 1) at = { x, y }; } at ??= { x: top.x + PAD, y: dropTo({ x: top.x + PAD, y: top.y + HEAD, w, h: c.h }, walls, GAP) }; }
@@ -154,9 +157,9 @@ export function layOut(items: readonly BoardItem[], lines: readonly WriteLine[],
     for (const { n: k, r } of c.out) { put(k, { ...r, x: at.x + r.x, y: at.y + r.y }); if (box) home.set(k.id, box); }
   }
   if (block.length) {
-    const cols = block.map((n) => column(n, NOTE.w)), spots: { x: number; y: number }[] = []; let x = 0, y = 0, tall = 0, wide = 0;
-    const plain = block.every((n) => !n.kids.length), across = plain ? Math.max(3, Math.min(5, Math.ceil(Math.sqrt(block.length * 1.6)))) * (NOTE.w + GAP) : ROW, side = plain ? GAP : SIDE;
-    for (const c of cols) { if (x && x + NOTE.w > across) { x = 0; y += tall + side; tall = 0; } spots.push({ x, y }); x += NOTE.w + side; wide = Math.max(wide, x - side); tall = Math.max(tall, c.h); }
+    const cols = block.map((n) => column(n, wideOf(n))), usual = cols.reduce((w, c) => w + c.w, 0) / cols.length, spots: { x: number; y: number }[] = []; let x = 0, y = 0, tall = 0, wide = 0;
+    const plain = block.every((n) => !n.kids.length), across = plain ? Math.max(3, Math.min(5, Math.ceil(Math.sqrt(block.length * 1.6)))) * (usual + GAP) : ROW, side = plain ? GAP : SIDE;
+    for (const c of cols) { if (x && x + c.w > across) { x = 0; y += tall + side; tall = 0; } spots.push({ x, y }); x += c.w + side; wide = Math.max(wide, x - side); tall = Math.max(tall, c.h); }
     const all = around([...things.map((t) => rects.get(t)!), ...live.filter((i) => i.kind === "arrow").map((i) => rects.get(i.id)!)]), h = y + tall; let ox = 0, oy = 0;
     if (all) { const below = Math.max(Math.max(all.w, wide), (all.h + SIDE * 1.5 + h) * 1.6), beside = Math.max(all.w + SIDE * 1.5 + wide, Math.max(all.h, h) * 1.6); if (beside < below) { ox = Math.round(all.x + all.w + SIDE * 1.5); oy = Math.round(all.y); } else { ox = Math.round(all.x); oy = Math.round(all.y + all.h + SIDE * 1.5); } }
     cols.forEach((c, k) => { for (const { n, r } of c.out) put(n, { ...r, x: ox + spots[k]!.x + r.x, y: oy + spots[k]!.y + r.y }); });

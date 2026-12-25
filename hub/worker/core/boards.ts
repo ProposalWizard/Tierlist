@@ -1,8 +1,8 @@
 /** Whiteboards: notes, pictures, links, boxes and arrows you can move about. One row per thing, so two people can work at once. */
-import { boardText, layOut, mergeWords, NOTE_COLOURS, numbered, type Found, type Names } from "../../shared/board";
+import { boardText, layOut, mergeWords, NOTE_COLOURS, noteHeight, noteWidth, numbered, type Found, type Names } from "../../shared/board";
 import { SITE_NAMES } from "../../shared/link";
 import type * as T from "../../shared/types";
-import { action, newId, oops, query, z, zId, zText, type Ctx } from "./kit";
+import { action, newId, oops, query, readArgs, z, zId, zText, type Ctx } from "./kit";
 import { findVideo } from "./videos";
 import { each, urlOf } from "./views";
 
@@ -13,25 +13,42 @@ function open(c: Ctx, videoId: string): T.Board {
   const v = findVideo(c, videoId), b = ofVideo(c, v.id); if (b) return b;
   c.touch("boards"); return c.t.boards.insert({ id: newId("b"), videoId: v.id, title: v.title, by: c.who.personId, at: c.now, changedAt: c.now, archivedAt: null });
 }
-const MOST = 3000, n = z.number().finite().min(-1e6).max(1e6);
-const zItem = z.object({ id: zId.optional(), kind: z.enum(["note", "text", "image", "link", "video", "box", "arrow", "pen"]).optional(), x: n.optional(), y: n.optional(), w: n.optional(), h: n.optional(), z: n.optional(), data: z.record(z.string().max(40), z.unknown()).optional(), /** The words this change started from. If someone else changed them since, both changes are kept. */ was: z.string().max(60_000).optional() }).strict();
+const MOST = 3000, n = z.number().finite().min(-1e6).max(1e6), side = z.number().finite().min(0).max(1e5);
+/** What each kind of thing carries (BoardData in shared/board.ts). Nonsense would lie on the whiteboard for everybody, so it is turned away here. null takes a field off. */
+const words = z.string().max(60_000), colour = z.enum(NOTE_COLOURS), ratio = z.number().min(0).max(1000), end = z.tuple([n, n]), web = z.string().max(8000).refine((u) => /^https?:\/\/./i.test(u) && URL.canParse(u), '"url" should be a whole web address, with https:// in front.');
+const CARRIES = {
+  note: { text: words, colour, tall: n, hint: words }, text: { text: words, size: z.enum(["s", "m", "l"]), wrap: z.boolean() }, box: { text: words, colour },
+  image: { fileId: zId, name: words, text: words, ratio }, link: { url: web, title: words, text: words }, video: { swipeId: zId, videoId: zId, fileId: zId, url: web, title: words, text: words, ratio },
+  arrow: { from: end, to: end, fromId: zId, toId: zId, text: words, colour }, pen: { points: z.array(n).min(2).max(20_000), colour, size: z.number().min(0).max(2000) },
+} satisfies Record<T.BoardItem["kind"], Record<string, z.ZodType>>;
+type Data = Record<string, unknown>; type Kind = T.BoardItem["kind"];
+const MAY = Object.fromEntries(Object.entries(CARRIES).map(([k, f]) => [k, z.strictObject(Object.fromEntries(Object.entries(f).map(([x, s]) => [x, s.nullable().optional()])))])) as unknown as Record<Kind, z.ZodType<Data>>;
+const CALLED: Record<Kind, string> = { note: "A note", text: "Words", box: "A box", image: "A picture", link: "A link", video: "A video", arrow: "An arrow", pen: "A drawn line" };
+/** What it can't do without. */
+const LACKS: Partial<Record<Kind, (d: Data) => string | false>> = {
+  image: (d) => !d.fileId && "its file (fileId)", link: (d) => !d.url && "its address (url)", pen: (d) => !d.points && "its points", arrow: (d) => !((d.from || d.fromId) && (d.to || d.toId)) && "two ends (from and to, or fromId and toId)",
+  video: (d) => !(d.swipeId || d.videoId || d.fileId || d.url) && "a saved example (swipeId), one of our own videos (videoId), a file (fileId) or an address (url)",
+};
+function fits(kind: Kind, d: Data): Data { const odd = Object.keys(d).find((k) => !(k in CARRIES[kind])); if (odd) throw oops("bad", `${CALLED[kind]} can't have "${odd.slice(0, 40)}". What it can have: ${Object.keys(CARRIES[kind]).join(", ")}.`); return readArgs(MAY[kind], d); }
+const whole = (kind: Kind, d: Data) => { const l = LACKS[kind]?.(d); if (l) throw oops("bad", `${CALLED[kind]} needs ${l}.`); return d; };
+const zItem = z.object({ id: zId.optional(), kind: z.enum(["note", "text", "image", "link", "video", "box", "arrow", "pen"]).optional(), x: n.optional(), y: n.optional(), w: side.optional(), h: side.optional(), z: n.optional(), data: z.record(z.string().max(40), z.unknown()).optional(), /** The words this change started from. If someone else changed them since, both changes are kept. */ was: z.string().max(60_000).optional() }).strict();
 
 function put(c: Ctx, boardId: string, items: z.output<typeof zItem>[]): T.BoardItem[] {
   const out: T.BoardItem[] = []; let top: number | null = null, made = 0; const next = () => (top = (top ?? c.count("SELECT coalesce(max(z),0) n FROM boardItems WHERE boardId=?", boardId)) + 1);
   for (const { id, data: sent, was: began, ...rest } of items) {
     if (sent && JSON.stringify(sent).length > 60_000) throw oops("bad", "One thing on the whiteboard is too big.");
     // What a link turned out to be is only ever written by the hub itself (linkFound). Else a chat could give a link a false name, or lead it somewhere else.
-    const { found: _, ...own } = sent ?? {}, data = sent && own;
-    const old = id ? c.t.boardItems.get(id) : null, now = { by: c.who.personId, changedAt: c.now, goneAt: null };
-    if (old && old.boardId !== boardId) throw oops("bad", "That thing is on another whiteboard.");
+    const { found: _, ...own } = sent ?? {}, old = id ? c.t.boardItems.get(id) : null, now = { by: c.who.personId, changedAt: c.now, goneAt: null }, kind = old?.kind ?? rest.kind;
+    if (old && old.boardId !== boardId) throw oops("bad", "That thing is on another whiteboard."); if (old && rest.kind && rest.kind !== old.kind) throw oops("bad", "One kind of thing can't become another kind.");
+    if (!kind) throw oops("bad", "Say what kind of thing it is."); const data = sent && fits(kind, own); if (kind !== "arrow" && kind !== "pen") { if (rest.w !== undefined) rest.w = Math.max(40, rest.w); if (rest.h !== undefined) rest.h = Math.max(20, rest.h); }
     if (old) {
-      const d = data && Object.fromEntries(Object.entries({ ...old.data, ...data }).filter(([, v]) => v !== null)); if (d && JSON.stringify(d).length > 60_000) throw oops("bad", "One thing on the whiteboard is too big.");
+      const d = data && whole(kind, Object.fromEntries(Object.entries({ ...old.data, ...data }).filter(([, v]) => v !== null))); if (d && JSON.stringify(d).length > 60_000) throw oops("bad", "One thing on the whiteboard is too big.");
       if (d && data.url !== undefined && data.url !== old.data.url) delete d.found;
       if (d && began !== undefined && typeof data?.text === "string" && typeof old.data.text === "string") d.text = mergeWords(began, old.data.text, data.text);
       const t = c.t.boardItems.patch(old.id, { ...rest, ...(d ? { data: d } : {}), ...now }); out.push(old.goneAt || data?.url !== undefined ? look(c, t) : t); continue;
     }
-    if (!rest.kind) throw oops("bad", "Say what kind of thing it is."); made++;
-    out.push(look(c, c.t.boardItems.insert({ id: id && /^[a-z0-9]{6,40}$/i.test(id) ? id : newId("i"), boardId, kind: rest.kind, x: rest.x ?? 0, y: rest.y ?? 0, w: rest.w ?? 220, h: rest.h ?? 140, z: rest.z ?? next(), data: data ?? {}, ...now })));
+    made++; const said = String(data?.text ?? ""), wide = rest.w ?? (kind === "note" ? noteWidth(said) : 220);
+    out.push(look(c, c.t.boardItems.insert({ id: id && /^[a-z0-9]{6,40}$/i.test(id) ? id : newId("i"), boardId, kind, x: rest.x ?? 0, y: rest.y ?? 0, w: wide, h: rest.h ?? (kind === "note" ? noteHeight(said, wide) : 140), z: rest.z ?? next(), data: whole(kind, Object.fromEntries(Object.entries(data ?? {}).filter(([, v]) => v !== null))), ...now })));
   }
   if (made && c.count("SELECT count(*) n FROM boardItems WHERE boardId=? AND goneAt IS NULL", boardId) > MOST) throw oops("bad", "This whiteboard is full. Start another one.");
   mark(c, boardId, made > 0); return out;
