@@ -41,6 +41,16 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 25 Dec 2026 — a game world must look rich and alive, never plain shapes (Leo, on Mo and Barry)
+- **"Low effort lazy little shapes … with bad colours and shading and lighting"**, said next to Harry's games in the
+  same repo; and "it doesn't feel alive enough". For any 3D world: real surface detail (photographed or painted, not
+  flat colour), light coming through leaves, reflections on shiny things, shade where things meet, a clear near /
+  middle / far, deep colours and no milky haze. Grass, plants, clouds and creatures move with the music and get out
+  of the player's way.
+- **"The enemies barely look like they're a real part of our game."** Creatures use the same materials, light and
+  size of detail as the heroes and the ground, and stand on it with a soft shadow.
+- Put a new still beside our best-looking game before showing it. (inferred)
+
 ### 25 Dec 2026 — game thumbnails: Roblox energy, our style (Harry)
 - **"Create amazing thumbnails for all current games on there other than golden ball, think roblox developer thumbnails
   but our style."** One huge hero in a big moment, wide lens, strong depth, rich light, readable at 110 px; realistic

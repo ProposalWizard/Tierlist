@@ -3516,11 +3516,12 @@ export const ADMIN_GUIDES = {
         ["Send the link", "Shares the room's link (on a computer it copies it). Your friend must be on the team or a tester."],
         ["Got their code? / Join", "Type a friend's code to go into their room instead."],
         ["Pick a place", "Shows the map once your friend is in. Either of you can choose; you both go."],
+        ["Talk to each other", "Turns your microphone on so you can chat while you play. Your browser asks first. It says Your mic is on when it works, and Mic blocked if your browser said no. Your friend has to turn theirs on too."],
         ["Two on this screen", "Computers only: two people on one keyboard, or with controllers."],
         ["Play alone", "Just you, as Mo."],
         ["Sound and music buttons", "Turn each on or off."],
         ["Wide view (the wide screen button)", "Shows more of the way ahead and keeps your friend in the picture when they are near. Best with the phone on its side. Also on the pause screen."],
-        ["The wood / Far places", "The two halves of the map. The wood opens one place at a time. The four far places are open from the start."],
+        ["The wood / Far places", "The two halves of the map. The wood opens one place at a time. The far places are open from the start."],
         ["Arrow (top left)", "Back one step; from the first screen, back to Knowitball."],
       ] },
       { group: "Playing on a phone", items: [
@@ -3531,6 +3532,7 @@ export const ADMIN_GUIDES = {
         ["Small puff button", "Wraps you in a dandelion puff. You float to your friend, who pops you by touching you. It costs no life."],
         ["Pink leaf", "Throws a leaf. Only there while you have the leaf sling."],
         ["Pause (top right)", "Stops the game. Online it can't stop your friend, who keeps playing."],
+        ["Microphone (under Pause)", "Only when you play online. Green = your friend can hear you. Close by you hear them clearly, far away they are quiet and echo, and in a puff they sound bubbly."],
       ] },
       { group: "Playing on a computer", items: [
         ["A D or arrows", "Move. Shift runs. Hold it next to your friend to carry them, let go to throw. With the sling it throws a leaf."],
@@ -3548,6 +3550,8 @@ export const ADMIN_GUIDES = {
       { group: "In the places", items: [
         ["Pots", "Each pot gives both of you one. Kite glides, leaf sling throws, hopper legs jump twice, the pebble coat makes thorns and burrs harmless, a clover is a life."],
         ["Chimes", "Touch them and pink drops appear for a few seconds. Catch them all between you for a life each."],
+        ["Slopes", "Hold down while you run to slide on your belly. You go faster downhill and knock over most creatures."],
+        ["Water", "Press jump to swim up, hold down to dive. You can breathe."],
         ["Warm wind", "The drifting orange specks carry you up. Hold down to drop through."],
         ["Hidden rooms", "Some hills are hollow. Walk into the wall."],
         ["The bell", "Jump to ring it higher for more drops. The top is a life. Your friend then has 5 seconds to ring it too, for ten more drops."],
