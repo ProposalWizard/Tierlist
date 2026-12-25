@@ -1,16 +1,18 @@
 /** What would go wrong if this went out as it is. Pure. "stop" blocks the yes; "warn" only tells you. */
-import { KIND_NAMES, PLATFORM, type How, type Kind, type Platform } from "./lists";
+import { PLATFORM, type How, type Kind, type Platform } from "./lists";
 import { clip } from "./time";
 import { hashtagsIn, lengthFor, limitsFor, sentText, tagLetters, type Words } from "./words";
 
 export interface Problem { level: "stop" | "warn"; text: string; where: "video" | "title" | "caption" | "hashtags" | "tags" | "account" | "time" | "yes"; accountId?: string }
+/** The format in a sentence. */
+export const A_KIND: Record<Kind, string> = { short: "a short", long: "a long video", static: "a static" };
 const nice = (n: number) => n.toLocaleString("en-GB");
 export interface FileFacts { bytes: number | null; seconds: number | null; width: number | null; height: number | null; type: string }
 
 export function checkTarget(o: { platform: Platform; name: string; kind: Kind; how: How; connected: boolean; words: Words; files: FileFacts[] }): Problem[] {
   const out: Problem[] = [], { platform: p, kind: k, name } = o, l = limitsFor(p, k), info = PLATFORM[p], byHand = o.how === "hand";
   const stop = (where: Problem["where"], text: string) => out.push({ level: "stop", where, text }), warn = (where: Problem["where"], text: string) => out.push({ level: "warn", where, text });
-  if (!byHand && !info.auto.includes(k)) stop("account", `${name} can't take a ${KIND_NAMES[k].toLowerCase()} from the hub. Take it out, or change the account to by hand.`);
+  if (!byHand && !info.auto.includes(k)) stop("account", `${name} can't take ${A_KIND[k]} from the hub. Take it out, or change the account to by hand.`);
   if (!byHand && !o.connected) stop("account", `${name} isn't connected. Connect it on Accounts, or take it out.`);
 
   const t = sentText(p, k, o.words);

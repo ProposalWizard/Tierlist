@@ -28,7 +28,7 @@ export function addVersion(c: Ctx, v: T.Video, files: T.FileRow[], o: { note?: s
   const n = Math.max(o.n ?? 0, c.count("SELECT coalesce(max(n),0)+1 n FROM versions WHERE videoId=?", v.id));
   const row = c.t.versions.insert({ id: newId("r"), videoId: v.id, n, files: files.map((x) => x.id), posterId: o.posterId ?? null, sheetId: null, note: o.note?.trim() || null, seconds: f.seconds, width: f.width, height: f.height, by: o.by, via: o.via, label: o.label, at: c.now, approvedBy: null, approvedAt: null, approvedVia: null });
   c.t.videos.patch(v.id, { latestVersionId: row.id, changedAt: c.now });
-  c.event("version_added", { videoId: v.id, text: `${label(v)}, version ${n}`, data: { versionId: row.id, n } });
+  c.event("version_added", { videoId: v.id, text: `${label(v)}, version ${n}`, data: { versionId: row.id, n }, who: { personId: o.by, via: o.via, label: o.label } });
   pushStage(c, { ...v, latestVersionId: row.id }, "review");
   c.touch("videos", "files"); return row;
 }
@@ -50,7 +50,7 @@ function place(c: Ctx, f: T.FileRow) {
   if (w.to === "poster") { if (c.t.versions.get(w.versionId)) c.t.versions.patch(w.versionId, { posterId: f.id }); c.touch("videos"); }
   if (w.to === "sheet") { if (c.t.versions.get(w.versionId)) c.t.versions.patch(w.versionId, { sheetId: f.id }); c.touch("videos"); }
   if (w.to === "swipe-sheet") { if (c.t.swipes.get(w.swipeId)) c.t.swipes.patch(w.swipeId, { sheetId: f.id }); c.touch("swipes"); }
-  if (w.to === "cover") { if (c.t.videos.get(w.videoId)) { c.t.videos.patch(w.videoId, { coverId: f.id, changedAt: c.now }); coverChanged(c, w.videoId, { personId: f.by, via: f.via }); } c.touch("videos"); }
+  if (w.to === "cover") { if (c.t.videos.get(w.videoId)) { c.t.videos.patch(w.videoId, { coverId: f.id, changedAt: c.now }); coverChanged(c, w.videoId, { personId: f.by, via: f.via, label: f.label }); } c.touch("videos"); }
   if (w.to === "swipe") { if (c.t.swipes.get(w.swipeId)) c.t.swipes.patch(w.swipeId, { fileId: f.id }); c.touch("swipes"); }
   if (w.to === "swipe-thumb") { if (c.t.swipes.get(w.swipeId)) c.t.swipes.patch(w.swipeId, { thumbId: f.id }); c.touch("swipes"); }
   if (w.to === "account") { if (c.t.accounts.get(w.accountId)) c.t.accounts.patch(w.accountId, { pictureId: f.id }); c.touch("accounts"); }
@@ -61,10 +61,10 @@ export function syncApproved(c: Ctx, videoId: string) {
   const a = c.t.versions.first("videoId=? AND approvedAt IS NOT NULL ORDER BY n DESC", videoId), l = c.t.versions.first("videoId=? ORDER BY n DESC", videoId);
   c.db.run("UPDATE videos SET approvedVersionId=?, latestVersionId=?, changedAt=? WHERE id=?", a?.id ?? null, l?.id ?? null, c.now, videoId);
 }
-export function approveVersion(c: Ctx, r: T.Version, how: string) {
+export function approveVersion(c: Ctx, r: T.Version, how: string, quiet = false) {
   if (r.approvedAt) return;
   c.t.versions.patch(r.id, { approvedBy: c.who.personId, approvedAt: c.now, approvedVia: how }); syncApproved(c, r.videoId);
-  const v = c.t.videos.get(r.videoId)!; c.event("version_approved", { videoId: v.id, text: `${label(v)}, version ${r.n}`, data: { versionId: r.id, n: r.n } }); c.touch("videos", "posts");
+  const v = c.t.videos.get(r.videoId)!; if (!quiet) c.event("version_approved", { videoId: v.id, text: `${label(v)}, version ${r.n}`, data: { versionId: r.id, n: r.n } }); c.touch("videos", "posts");
 }
 
 export const fileRules = {
@@ -96,6 +96,20 @@ export const fileRules = {
     if (c.who.via !== "site" && !a.said?.trim()) throw oops("bad", "Pass on the person's own words, so the yes is on record.");
     approveVersion(c, r, c.who.via === "site" ? "on the site" : `passed on by ${c.who.label}: "${a.said!.trim()}"`);
     return versionViews(c, [c.t.versions.get(a.id)!])[0]!;
+  }),
+  /**
+   * Says yes to many in one go: to exactly the versions a person had in front of them. One that got a newer version since, or is gone,
+   * stays as it is and is named in `kept`. More than three make one line in the activity list, or a chat app would get sixty messages.
+   */
+  "version.approveMany": action(z.object({ ids: z.array(zId).min(1).max(500) }).strict(), { may: "approve", site: true }, (c, a) => {
+    const changed: string[] = [], names: string[] = [], kept: { id: string; name: string; why: string }[] = [], ids = [...new Set(a.ids)];
+    for (const id of ids) {
+      const r = c.t.versions.get(id), v = r && c.t.videos.get(r.videoId); if (!r || !v || v.archivedAt) { kept.push({ id, name: v ? label(v) : "One of them", why: "is gone" }); continue; }
+      if (r.approvedAt) continue; if (v.latestVersionId !== r.id) { kept.push({ id, name: label(v), why: "just got a newer version" }); continue; }
+      approveVersion(c, r, "on the site, with others", ids.length > 3); changed.push(id); names.push(label(v));
+    }
+    if (ids.length > 3 && changed.length) c.event("version_approved", { text: `${changed.length} videos: ${names.slice(0, 5).join(", ")}${names.length > 5 ? ` and ${names.length - 5} more` : ""}`, data: { versionIds: changed } });
+    return { changed, kept };
   }),
   "version.unapprove": action(z.object({ id: zId }).strict(), { may: "approve", site: true }, (c, a) => {
     const r = c.t.versions.get(a.id); if (!r) throw oops("gone", "That version is gone.");

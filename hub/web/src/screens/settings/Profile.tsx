@@ -1,17 +1,18 @@
-/** This profile: its name, colour and time zone, and putting it away. */
+/** This profile: its name, colour and time zone, how much of the day's free allowance is gone, and putting it away. */
 import { useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { Button, Dialog, Field, Input, Pick } from "../../kit";
-import { cache, changeBook, useBook } from "../../lib/hub";
+import { cache, changeBook, useBook, useQ } from "../../lib/hub";
 import { useMe, useSpace, useWhen } from "../../lib/me";
 import { ColourPick } from "../../shell/Shell";
+import { Allowance, nearlyGone } from "./Allowance";
 import { AutoText, Part, reason, useKeep } from "./bits";
 import css from "./settings.module.css";
 
 const zoneName = (z: string) => z.replace(/_/g, " ").replace(/^(\w+)\/(.+)$/, (_m, land: string, place: string) => `${place.split("/").reverse().join(", ")} (${land})`);
 export default function Profile() {
-  const { person, spaces } = useMe(), { name } = useSpace();
-  return <><Part title="This profile"><Basics /></Part>{person.admin && <>{spaces.length > 1 && <Part small title={`Put ${name} away`} sub={`${name} closes for everyone and stops posting. Nothing is thrown out, and you can bring it back.`} action={<Away />} />}<Closed /></>}</>;
+  const { person, spaces } = useMe(), { name } = useSpace(), used = useQ("usage", {}, { every: 60_000 }), hot = nearlyGone(used.data);
+  return <><Part title="This profile">{hot && <Allowance of={used} />}<Basics />{!hot && <Allowance of={used} />}</Part>{person.admin && <>{spaces.length > 1 && <Part small title={`Put ${name} away`} sub={`${name} closes for everyone and stops posting. Nothing is thrown out, and you can bring it back.`} action={<Away />} />}<Closed /></>}</>;
 }
 
 function Basics() {
@@ -23,7 +24,7 @@ function Basics() {
     <>
       <AutoText label="Name" value={space.name} maxLength={40} check={(v) => (v ? null : "Give it a name.")} onSave={(v) => reason((failed) => changeBook("space.update", { id: space.id, name: v }, { failed }))} className={css.narrow} />
       <div><p className={css.lab}>Colour</p><ColourPick value={picked.colour ?? space.colour} onValue={(colour) => set({ colour })} /></div>
-      <Field label="Time zone" help={`It is ${now} there now. The calendar and all posts go by this.`} className={css.narrow}><Pick value={tz} onValue={(z) => z && set({ tz: z })} options={zones} /></Field>
+      <Field label="Time zone" help={`It is ${now} there now. The calendar goes by this.`} className={css.narrow}><Pick value={tz} onValue={(z) => z && set({ tz: z })} options={zones} /></Field>
     </>
   );
 }

@@ -45,7 +45,65 @@
    "And they didn't win another match."
   ]
  ],
- "sounds": [],
+ "sounds": [
+  {
+   "f": "02-working-it-out",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "duck": 4,
+   "from": 0.5,
+   "in": 0.3,
+   "out": 0.6
+  },
+  {
+   "f": "crowd_hum",
+   "at": 0,
+   "to": "same",
+   "loop": true,
+   "lufs": -29,
+   "duck": 3,
+   "in": 0.1,
+   "out": 0.2
+  },
+  {
+   "f": "crowd_roar",
+   "at": "through",
+   "to": "through",
+   "lufs": -22,
+   "duck": 4,
+   "in": 0.05,
+   "out": 0.3
+  },
+  {
+   "f": "men_laugh",
+   "at": "bald",
+   "off": 0.45,
+   "to": "bald",
+   "lufs": -24,
+   "duck": 2,
+   "in": 0.05,
+   "out": 0.3
+  },
+  {
+   "f": "crowd_hum",
+   "at": "pass",
+   "to": "ref",
+   "loop": true,
+   "lufs": -29,
+   "duck": 3,
+   "in": 0.1,
+   "out": 0.2
+  },
+  {
+   "f": "crowd-groan",
+   "at": "sad",
+   "off": 0.2,
+   "lufs": -25,
+   "duck": 3
+  }
+ ],
  "spell": {},
  "world": "cast",
  "size": [
