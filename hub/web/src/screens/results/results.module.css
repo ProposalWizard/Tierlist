@@ -282,6 +282,8 @@ button.sq:hover { outline: 2px solid var(--ink); outline-offset: -2px; }
 .talk { display: grid; gap: 12px; margin: 0 0 6px; }
 .talk p { overflow-wrap: anywhere; white-space: pre-line; }
 .talk small { color: var(--dim); display: flex; gap: 10px; align-items: center; }
+.pasted { display: grid; }
+.pasted li { display: grid; gap: 6px; padding: 12px 0; border-top: 1px solid var(--line); }
 .typeone { display: grid; gap: 10px; padding: 14px 16px; background: var(--soft); border-radius: var(--r2); }
 .typeone > div:first-child { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
 .warnt { color: var(--warn); }
