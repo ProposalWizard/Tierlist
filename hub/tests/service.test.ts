@@ -2,6 +2,8 @@
  * TikTok and X through the posting service: the real rules, the real clock and the real adapter against the pretend service
  * (scripts/pretend/service.mjs), on a clock we move by hand. Nothing here can reach the outside: any other address is an error.
  */
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Engine } from "../worker/engine/engine";
 import { afterStop, HANDLERS, nextJobAt, tick } from "../worker/engine/index";
@@ -17,7 +19,7 @@ import type * as T from "../shared/types";
 import type { Words } from "../shared/words";
 import { harry, START, world, type World } from "./world";
 
-const SEC = 1000, MIN = 60 * SEC, HOUR = 60 * MIN, DAY = 24 * HOUR, SECRET = "a secret that only exists in this test, long enough", KEY = "sk_pretend_0123456789", AT = START + 2 * HOUR;
+const SEC = 1000, MIN = 60 * SEC, HOUR = 60 * MIN, DAY = 24 * HOUR, SECRET = "a secret that only exists in this test, long enough", KEY = "sk_pretend_0123456789", AT = START + 2 * HOUR, ROBOTS = readFileSync(fileURLToPath(new URL("../web/public/robots.txt", import.meta.url).href), "utf8");
 interface Ctx { still: true; base: string; save: Record<string, unknown>; how: { service?: Record<string, unknown> }; log: { method: string; path: string; q: Record<string, string>; body: Record<string, unknown> | null; key: string | null; status: number }[]; now(): number; fetch(url: string, init?: RequestInit): Promise<Response> }
 interface Live { platform: string; user: string; id: string; url: string; text: string; ref: string; postId: string; media: string[]; options: Record<string, unknown> }
 interface PostThere { id: string; status: string; externalId: string; platforms: { status: string }[]; deleted?: boolean; content: string }
@@ -41,7 +43,7 @@ let b: Bench;
 function open(): Bench {
   const w = world(), key = { service: KEY } as Record<string, string>, types = (k: string) => one<{ type: string }>(w.db, "SELECT type FROM files WHERE key=?", k)?.type ?? null;
   const env = { HUB_SECRET: SECRET, SITE: "https://hub.test", MEDIA: { head: async (k: string) => (types(k) ? { size: 5000, httpMetadata: { contentType: types(k)! }, httpEtag: '"e"', uploaded: new Date(START), customMetadata: {} } : null), get: async () => ({ body: new Response("x".repeat(100)).body }) }, DIRECTORY: { idFromName: () => "d", get: () => ({ appSealed: async (n: string) => (key[n] ? seal(SECRET, `app/${n}`, { key: key[n] }) : null) }) } } as unknown as Env;
-  const ctx: Ctx = { still: true, base: "https://pretend.test", save: {}, how: {}, log: [], now: () => w.clock.now, fetch: async (url, init) => { const u = new URL(url); if (u.origin !== "https://hub.test") throw new Error(`the service was sent to ${u.origin}`); return serveMedia(new Request(u, init), env, u); } };
+  const ctx: Ctx = { still: true, base: "https://pretend.test", save: {}, how: {}, log: [], now: () => w.clock.now, fetch: async (url, init) => { const u = new URL(url); if (u.origin !== "https://hub.test") throw new Error(`the service was sent to ${u.origin}`); if (u.pathname === "/robots.txt") return new Response(ROBOTS); return serveMedia(new Request(u, init), env, u); } };
   const there = pretend.stateOf(ctx); there.profiles.push({ id: "prof_kib", name: "Knowitball", externalId: "sp1" });
   const acc = (id: string, platform: string, user: string): AccountThere => ({ id, platform, profileId: "prof_kib", platformUserId: user, username: "teamclips", displayName: "Team Clips", profileUrl: platform === "tiktok" ? "https://www.tiktok.com/@teamclips" : "https://x.com/teamclips", profilePicture: null, status: "connected", followersCount: 1200, tokenExpiresAt: new Date(START - HOUR).toISOString(), ...(platform === "twitter" ? { xCapabilities: { analytics: false } } : {}), since: START });
   there.accounts.push(acc("acc_tt", "tiktok", "tt-1001"), acc("acc_x", "twitter", "x-2001"));
@@ -268,9 +270,9 @@ describe("what becomes of it over there", () => {
 /* ------------------------------------------------ numbers */
 describe("the numbers", () => {
   /** One whole reading of one account, part by part. Gives the calls each part made. */
-  async function sync(k: "tiktok" | "x", asked = false): Promise<{ parts: number[]; paths: string[] }> {
+  async function sync(k: "tiktok" | "x", asked = false, each?: () => void): Promise<{ parts: number[]; paths: string[] }> {
     const id = b.a[k].id, parts: number[] = [], from = b.calls.length; let data: Record<string, unknown> | null = asked ? { asked: true } : null;
-    for (;;) { const n = b.calls.length, r = await HANDLERS["account.sync"]!(engine(), { id: `account.sync:${id}`, kind: "account.sync", key: id, runAt: b.w.clock.now, tries: 0, data } as never); parts.push(b.calls.length - n); if (!r?.data) return { parts, paths: b.calls.slice(from).map((c) => c.url.pathname.slice(3)) }; data = r.data; b.w.clock.now = r.again; }
+    for (;;) { const n = b.calls.length, r = await HANDLERS["account.sync"]!(engine(), { id: `account.sync:${id}`, kind: "account.sync", key: id, runAt: b.w.clock.now, tries: 0, data } as never); parts.push(b.calls.length - n); each?.(); if (!r?.data) return { parts, paths: b.calls.slice(from).map((c) => c.url.pathname.slice(3)) }; data = r.data; b.w.clock.now = r.again; }
   }
   const rows = (k: "tiktok" | "x") => b.w.in((c) => c.t.published.where("accountId=? ORDER BY at DESC", b.a[k].id)), acc = (k: "tiktok" | "x") => b.w.in((c) => c.t.accounts.get(b.a[k].id)!);
 
@@ -280,6 +282,17 @@ describe("the numbers", () => {
     const days = b.w.db.all<{ day: string; followers: number }>("SELECT day,followers FROM days WHERE accountId=? ORDER BY day", b.a.tiktok.id); expect(days.length).toBe(21); expect(days.at(-1)).toEqual({ day: "2026-12-28", followers: 1200 }); expect(days[0]!.followers).toBe(1140);
     // After that a reading is small, and the older days come round bit by bit.
     b.w.clock.now += HOUR; const next = await sync("tiktok"); expect(next.parts.length).toBe(1); expect(next.parts[0]).toBeLessThanOrEqual(8); expect(rows("tiktok").length).toBe(3); b.w.clock.now += HOUR; expect((await sync("tiktok", true)).parts.length).toBeGreaterThan(1);
+  });
+  it("a reading in several parts is finished at its end and not before, and until then the account keeps what it says", async () => {
+    for (const asked of [false, true]) {
+      const was = asked ? acc("tiktok").syncedAt : null, seen: unknown[][] = []; b.w.clock.now += HOUR; b.w.db.run("UPDATE accounts SET syncNote='From before' WHERE id=?", b.a.tiktok.id); await sync("tiktok", asked, () => seen.push([acc("tiktok").syncedAt, acc("tiktok").syncNote]));
+      expect(seen.length).toBeGreaterThan(1); for (const s of seen.slice(0, -1)) expect(s).toEqual([was, "From before"]); expect(seen.at(-1)).toEqual([b.w.clock.now, null]);
+    }
+  });
+  it("numbers switched off over there: the account says so, also at the end of a reading in several parts", async () => {
+    const says = "The numbers for this account are switched off at the posting service. Harry can switch them on at its website."; how({ off: ["acc_tt"] });
+    for (const [asked, many] of [[false, true], [false, false], [true, true]] as const) { b.w.clock.now += HOUR; const { parts } = await sync("tiktok", asked); expect(parts.length > 1).toBe(many); expect(acc("tiktok").syncNote).toBe(says); expect(rows("tiktok").every((x) => x.views === null)).toBe(true); }
+    how(null); b.w.clock.now += HOUR; await sync("tiktok", true); expect(acc("tiktok").syncNote).toBe(null); expect(rows("tiktok").every((x) => x.views! > 0)).toBe(true);
   });
   it("our own post is recognised, also before TikTok gave its link, and is never listed twice", async () => {
     const { target } = send(); how({ linkAfter: 5 * HOUR }); await run(); const t = target(); expect(t).toMatchObject({ state: "done", link: null }); await sync("tiktok"); const mine = rows("tiktok").filter((x) => x.targetId === t.id); expect(mine.length).toBe(1); expect(mine[0]!.link).toBe(null); expect(rows("tiktok").length).toBe(4);
