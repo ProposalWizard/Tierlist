@@ -20,7 +20,8 @@
 0 19 T bk short n H
 0 20 O bk curly-short n H
 1 1 F db short s M
-1 2 L dy-blonde quiff s H
+# Kostas Tsimikas: dark now. Photo: Premier League portrait, 2026/27 shirt, https://resources.premierleague.com/premierleague25/photos/players/500x500/214285.png (checked 25 Dec 2026)
+1 2 L db bun-or-ponytail g H
 1 3 L db bun-or-ponytail s H
 1 4 F lb short b H
 1 5 O bk curly-short s H
@@ -174,6 +175,7 @@
 8 13 D bk short n H
 8 14 D bk twists-or-dreads b H
 8 15 L db short s L
+# C. Hudson-Odoi: black now. Photo: Premier League portrait, 2026/27 shirt, https://resources.premierleague.com/premierleague25/photos/players/500x500/209046.png (checked 25 Dec 2026)
 8 16 B bk short g H
 8 17 T bk short n M
 8 18 F bl short n H
@@ -223,6 +225,7 @@
 11 2 F bl short n H
 11 3 L bk short s H
 11 4 T db short n M
+# Moises Caicedo: black again. Photo: Chelsea v Liverpool, 5 Dec 2026, https://icdn.caughtoffside.com/2026/12/COS-FeaturedHero-Image-Templates-2026-12-05T180712.125.jpg (the 2026/27 portrait still shows him blond) (checked 25 Dec 2026)
 11 5 D bk short n H
 11 6 L lb short n H
 11 7 L db short s H
@@ -961,7 +964,8 @@
 47 20 L db short s H
 48 1 L db curly-short s H
 48 2 F lb short n H
-48 3 F dy-blonde quiff n M
+# Mykhailo Mudryk: dark now. Photo: Premier League portrait, 2026/27 shirt, https://resources.premierleague.com/premierleague25/photos/players/500x500/465920.png (checked 25 Dec 2026)
+48 3 F db quiff s H
 48 4 B bk braids n H
 48 5 B bk twists-or-dreads g H
 48 6 F db curly-short n H
@@ -991,3 +995,4 @@
 49 10 T bk short n H
 49 11 F br curly-short n H
 49 12 B bk short n H
+# Amad Diallo: dark now. His look comes from the Champions League table (judgments.txt, Man_United). Photo: Premier League portrait, 2026/27 shirt, https://resources.premierleague.com/premierleague25/photos/players/500x500/493250.png (checked 25 Dec 2026)

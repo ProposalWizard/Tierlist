@@ -960,14 +960,14 @@
   },
   "Kostas Tsimikas": {
    "skinTone": "light",
-   "hairColour": "dyed-blonde",
-   "hairStyle": "quiff",
-   "facialHair": "stubble",
+   "hairColour": "dark-brown",
+   "hairStyle": "bun-or-ponytail",
+   "facialHair": "goatee",
    "foot": "left",
    "heightCm": 179,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/2022-07-21_Fu%C3%9Fball%2C_M%C3%A4nner%2CFreundschaftsspiel%2C_RB_Leipzig_-_FC_Liverpool_1DX_2184_by_Stepro.jpg/330px-2022-07-21_Fu%C3%9Fball%2C_M%C3%A4nner%2CFreundschaftsspiel%2C_RB_Leipzig_-_FC_Liverpool_1DX_2184_by_Stepro.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Kostas_Tsimikas",
+    "photo": "https://resources.premierleague.com/premierleague25/photos/players/500x500/214285.png",
+    "photoPage": "https://www.premierleague.com/en/players/214285",
     "footHeight": "height: Wikidata Q22005877 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
@@ -4692,17 +4692,17 @@
   },
   "Mykhailo Mudryk": {
    "skinTone": "fair",
-   "hairColour": "dyed-blonde",
+   "hairColour": "dark-brown",
    "hairStyle": "quiff",
-   "facialHair": "none",
+   "facialHair": "stubble",
    "foot": "right",
    "heightCm": 175,
    "source": {
-    "photo": "https://www.sporting-heroes.net/content/thumbnails/00438/43680-product.jpg",
-    "photoPage": "https://www.sporting-heroes.net/football/chelsea-fc/mykhailo-mudryk-17158/premier-league-appearances_a43680/",
+    "photo": "https://resources.premierleague.com/premierleague25/photos/players/500x500/465920.png",
+    "photoPage": "https://www.premierleague.com/en/players/465920",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Antonin Kinský": {
    "skinTone": "fair",
@@ -6200,14 +6200,14 @@
   },
   "Amad Diallo": {
    "skinTone": "deep",
-   "hairColour": "dyed-blonde",
+   "hairColour": "dark-brown",
    "hairStyle": "curly-short",
    "facialHair": "goatee",
    "foot": "left",
    "heightCm": 173,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Amad_Diallo_Cote_D%27Ivoire_v_Ecuador_14_June_2026-256_%28cropped_2%29.jpg/330px-Amad_Diallo_Cote_D%27Ivoire_v_Ecuador_14_June_2026-256_%28cropped_2%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Amad_Diallo",
+    "photo": "https://resources.premierleague.com/premierleague25/photos/players/500x500/493250.png",
+    "photoPage": "https://www.premierleague.com/en/players/493250",
     "footHeight": "height: Wikidata Q72603655 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
