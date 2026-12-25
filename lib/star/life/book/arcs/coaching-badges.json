@@ -1,8 +1,8 @@
 {
  "id": "arc-coaching-badges",
- "title": "The badge",
+ "title": "It's in a box somewhere",
  "owner": "coach",
- "summary": "Your last seasons. The coach has a form: six Tuesday nights at the college, then a session with real kids while a woman with a clipboard watches. Everyone says they'll do it after they retire. A season on, a brown envelope.",
+ "summary": "{coach.short}'s got two forms for a coaching badge. It's six Tuesday nights at the college. One of them's for you. The other one's gone in his back pocket. He's already got his, he says. It's in a box somewhere.",
  "size": "medium",
  "about": {
   "who": [
@@ -46,25 +46,25 @@
  "ends": [
   {
    "id": "the-b-licence",
-   "title": "B licence",
-   "text": "You did your coaching badge on Tuesday nights in room fourteen, and passed."
+   "title": "The box",
+   "text": "He's found his, he says. It was in the box the whole time. It's got last month's date on it."
   },
   {
    "id": "failed-the-practical",
    "title": "Where's the learning?",
-   "text": "You failed the practical on your coaching badge. You can retake it in the spring."
+   "text": "He said he'd failed as well. There's a B licence in his glovebox, under the de-icer. You were only after a mint."
   },
   {
    "id": "after-i-retire",
-   "title": "After I retire",
-   "text": "You said you'd do your badge after you'd finished playing. The form is in the coach's back pocket."
+   "title": "Every September",
+   "text": "There's a form through your door every September. He's filled your name in for you."
   }
  ],
  "promises": {
   "p-tuesdays": {
    "id": "p-tuesdays",
    "to": "coach",
-   "text": "Every Tuesday at the college, for your B licence",
+   "text": "Go to the college on Tuesdays with {coach.short}",
    "due": {
     "weeks": [
      1,
@@ -74,12 +74,14 @@
    "keptBy": {
     "beat": "cb-1b-tuesday",
     "ends": [
-     "go"
+     "copy",
+     "cover",
+     "out"
     ]
    },
-   "dueText": "Tuesday, seven o'clock",
+   "dueText": "Tuesday, seven o'clock, room fourteen",
    "kept": {
-    "text": "You said every Tuesday, and you sat in room fourteen in the rain.",
+    "text": "You did the Tuesdays with him. He had his coat on for all six.",
     "npc": [
      {
       "slot": "coach",
@@ -89,7 +91,7 @@
     ]
    },
    "broken": {
-    "text": "You told the coach you'd be there every Tuesday.",
+    "text": "He did the Tuesdays on his own. He's still got your pencil.",
     "npc": [
      {
       "slot": "coach",
@@ -110,13 +112,13 @@
  "beats": [
   {
    "id": "cb-1-form",
-   "title": "The form",
+   "title": "Two forms",
    "n": 1,
    "event": {
     "id": "arc-cb-1-form",
-    "title": "The form",
+    "title": "Two forms",
     "category": "club",
-    "place": "compound:office",
+    "place": "compound:coaches-room",
     "size": "medium",
     "rarity": "common",
     "template": "talk-scene",
@@ -128,7 +130,7 @@
      ]
     },
     "setup": [
-     "{coach.name} catches you by the boot room with a form and a biro on a string. The form says B LICENCE across the top in a font from about 1998."
+     "{coach.name}'s got two forms in his hand. He sees you, and one of them goes in his back pocket."
     ],
     "talk": {
      "start": "n1",
@@ -136,26 +138,70 @@
       "n1": {
        "who": "coach",
        "say": [
-        "\"Six Tuesday nights at the college, then they watch you take a session with real kids. Everyone says they'll do it after they retire. Nobody does. They get a dog instead.\""
+        "\"B licence,\" he says. He gives you the other one. \"Six Tuesdays, at the college. I thought, for you.\""
+       ],
+       "replies": [
+        {
+         "id": "other",
+         "label": "\"What's that in your pocket?\"",
+         "tone": "confident",
+         "goto": "n2",
+         "set": [
+          "other"
+         ]
+        },
+        {
+         "id": "yours",
+         "label": "\"Where did you do yours?\"",
+         "tone": "calm",
+         "goto": "n2",
+         "set": [
+          "yours"
+         ]
+        },
+        {
+         "id": "playing",
+         "label": "\"I'm still playing.\"",
+         "tone": "honest",
+         "goto": "n2",
+         "set": [
+          "playing"
+         ]
+        }
+       ]
+      },
+      "n2": {
+       "who": "coach",
+       "say": [
+        "{if said:other}\"What pocket?\" he says.{/if}{if said:yours}\"Oh, years back,\" he says. \"It's in a box somewhere. We moved.\"{/if}{if said:playing}\"You're {you.age},\" he says.{/if}",
+        "\"They want to see everybody's, that's all. By the summer. Anyway, you'd need somebody to drive you.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Sign me up. Every Tuesday, I'll be there.\"",
+         "label": "\"Go on, then. Tuesdays.\"",
          "tone": "humble",
          "end": "yes",
-         "promise": "p-tuesdays",
-         "told": "every-tuesday"
+         "told": "every-tuesday",
+         "promise": "p-tuesdays"
+        },
+        {
+         "id": "with",
+         "label": "\"D'you want me to come with you?\"",
+         "tone": "kind",
+         "end": "with",
+         "told": "every-tuesday",
+         "promise": "p-tuesdays"
         },
         {
          "id": "later",
-         "label": "\"After I've finished playing.\"",
+         "label": "\"After I've packed it in.\"",
          "tone": "calm",
          "end": "later"
         },
         {
          "id": "no",
-         "label": "\"Coaching's not for me.\"",
+         "label": "\"Have you looked in the box?\"",
          "tone": "cold",
          "end": "no"
         }
@@ -165,7 +211,7 @@
      "ends": {
       "yes": [
        {
-        "text": "He holds the biro out on its string like it's a pen at a bank. \"Tuesday, seven o'clock, room fourteen. Bring a pencil. They'll laugh if you bring a pen.\"",
+        "text": "\"Seven o'clock,\" he says. \"Room fourteen. Bring a pencil.\" There's a pencil case sticking out of his coat. It's new. It's still got the card in it.",
         "npc": [
          {
           "slot": "coach",
@@ -180,9 +226,26 @@
         }
        }
       ],
+      "with": [
+       {
+        "text": "\"With ME?\" he says. \"No. I'm going with YOU.\" He goes off down the corridor. Then he comes back. \"Seven o'clock,\" he says. \"Room fourteen. They don't like pens.\"",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "yes"
+         }
+        }
+       }
+      ],
       "later": [
        {
-        "text": "\"Course.\" He folds the form and puts it in his back pocket, where forms go to die.",
+        "text": "\"Course,\" he says. \"No rush.\" That one goes in his back pocket as well.",
         "npc": [
          {
           "slot": "coach",
@@ -205,11 +268,11 @@
       ],
       "no": [
        {
-        "text": "\"Fair enough.\" He looks at you a bit longer than he needs to. \"I said that once.\"",
+        "text": "\"It's a big box,\" he says. That's all you get out of him till Friday.",
         "npc": [
          {
           "slot": "coach",
-          "bond": -2,
+          "bond": -4,
           "respect": -2
          }
         ],
@@ -235,11 +298,11 @@
      }
     ]
    },
-   "hint": "The coach has a form for you"
+   "hint": "The coach has put something in his pocket"
   },
   {
    "id": "cb-1b-tuesday",
-   "title": "Tuesday night",
+   "title": "I'm his lift",
    "after": {
     "beat": "cb-1-form",
     "weeks": [
@@ -249,13 +312,13 @@
    },
    "event": {
     "id": "arc-cb-1b-tuesday",
-    "title": "Tuesday night",
+    "title": "I'm his lift",
     "category": "club",
-    "place": "driving",
+    "place": "town:school",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "coach",
     "trigger": {
      "when": [
@@ -266,23 +329,68 @@
      ]
     },
     "setup": [
-     "Week three. Training ran over, it's chucking it down, and the college is forty minutes the wrong way round the ring road."
+     "Room fourteen. There's you, {coach.short}, a PE teacher, two lads from the leisure centre and a woman who does netball. The chairs are for eleven-year-olds.",
+     "\"And have you done any coaching before?\" the tutor says to {coach.short}. The tutor's about twenty-five. \"A bit,\" says {coach.short}."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "go",
-      "label": "Go. Pencil in your pocket.",
-      "tone": "brave",
-      "outcomes": [
+      "slot": "coach",
+      "pick": "coach"
+     },
+     {
+      "slot": "kidfan",
+      "pick": "kidfan"
+     }
+    ],
+    "talk": {
+     "start": "t1",
+     "nodes": {
+      "t1": {
+       "who": "coach",
+       "say": [
+        "You've all got to write down what makes a good session. {coach.short}'s looking at your paper. \"What've you put?\" he says."
+       ],
+       "replies": [
+        {
+         "id": "cones",
+         "label": "\"Cones.\"",
+         "tone": "kind",
+         "end": "copy"
+        },
+        {
+         "id": "arm",
+         "label": "Put your arm round it.",
+         "tone": "cold",
+         "end": "cover"
+        },
+        {
+         "id": "life",
+         "label": "\"You've done this all your life.\"",
+         "tone": "honest",
+         "end": "out"
+        },
+        {
+         "id": "toilet",
+         "label": "\"Sir? Can I go to the toilet?\"",
+         "tone": "reckless",
+         "end": "skip"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "copy": [
        {
-        "text": "You're the only one in room fourteen with a club tracksuit on. A PE teacher from Dudley lends you a rubber.",
+        "text": "He puts CONES. Then he puts HOW MANY, and he underlines it. The tutor reads it out at the end. He says it's the best question he's had all year.",
         "effects": {
          "energy": -6
         },
         "npc": [
          {
           "slot": "coach",
-          "bond": 3
+          "bond": 6
          }
         ],
         "arc": {
@@ -291,15 +399,50 @@
          }
         }
        }
-      ]
-     },
-     {
-      "id": "skip",
-      "label": "Skip it. You'll catch up.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "cover": [
        {
-        "text": "You don't catch up. The college sends an email with WITHDRAWN in the subject line.",
+        "text": "He puts his arm round his as well. There's nothing on it. He doesn't say anything till the ring road. \"It was cones, wasn't it?\" he says.",
+        "effects": {
+         "energy": -6
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 1,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "nights": 1
+         }
+        }
+       }
+      ],
+      "out": [
+       {
+        "text": "Everybody turns round. \"Oh,\" says the tutor. \"So what are you doing here?\" {coach.short}'s gone red. \"I'm his lift,\" he says.",
+        "effects": {
+         "energy": -6
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": -4,
+          "grudge": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "nights": 2
+         }
+        }
+       }
+      ],
+      "skip": [
+       {
+        "text": "You go straight past the toilets and get the bus. When it goes by the college again he's driving round the car park, looking for you.",
         "npc": [
          {
           "slot": "coach",
@@ -317,24 +460,14 @@
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "coach",
-      "pick": "coach"
-     },
-     {
-      "slot": "kidfan",
-      "pick": "kidfan"
-     }
-    ]
+    }
    },
-   "hint": "Room fourteen, seven o'clock"
+   "hint": "Room fourteen, seven o'clock",
+   "stage": "3d"
   },
   {
    "id": "cb-2-session",
-   "title": "Real kids",
+   "title": "Where's the learning?",
    "after": {
     "beat": "cb-1-form",
     "weeks": [
@@ -345,13 +478,13 @@
    "n": 2,
    "event": {
     "id": "arc-cb-2-session",
-    "title": "Real kids",
+    "title": "Where's the learning?",
     "category": "club",
     "place": "compound:pitch-2",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "coach",
     "trigger": {
      "when": [
@@ -359,21 +492,68 @@
      ]
     },
     "setup": [
-     "{if arc.path=='yes'}Assessment day. Sixteen under-14s, forty cones and a woman with a clipboard who doesn't smile.{/if}",
-     "{if !arc.path=='yes'}{coach.short} is short-handed with the under-14s and asks if you'll take the warm-up. Sixteen kids, forty cones.{/if}",
-     "{if mem(kidfan,'ran-my-badge-session')}By the gate in an anorak is the girl from the sign, years older. You ran her session when she did her badge. Now she's the one with the clipboard.{/if}"
+     "{if arc.path=='yes'}Sixteen under-14s, forty cones, and the tutor with his phone out. You're on first. {coach.short}'s on after you. He's walking up and down with his lips moving.{/if}",
+     "{if !arc.path=='yes'}{coach.short}'s got sixteen under-14s, forty cones, and a lad of about twenty-five stood watching him with a phone out. He's dropped the cones twice.{/if}",
+     "{if mem(kidfan,'ran-my-badge-session')}The girl from the sign's there as well. You turned up for hers. \"I'm not allowed to help you,\" she says. \"Your cones are wrong.\"{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "whistle",
-      "label": "Run your first coach's drill, his whistle round your neck.",
-      "tone": "kind",
-      "requires": [
-       "book('his-whistle')"
-      ],
-      "outcomes": [
+      "slot": "coach",
+      "pick": "coach"
+     },
+     {
+      "slot": "kidfan",
+      "pick": "kidfan"
+     }
+    ],
+    "talk": {
+     "start": "s1",
+     "nodes": {
+      "s1": {
+       "who": "coach",
+       "say": [
+        "{if arc.path=='yes'}\"Just be normal,\" he says. \"Don't do anything clever. I've got to follow you.\"{/if}{if !arc.path=='yes'}\"You couldn't do me the warm-up, could you?\" he says. \"Ten minutes. I just want to get these cones straight.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "whistle",
+         "label": "Put the old whistle round your neck.",
+         "tone": "kind",
+         "end": "whistle",
+         "requires": [
+          "book('his-whistle')"
+         ]
+        },
+        {
+         "id": "hundred",
+         "label": "\"Ten balls each. Count them.\"",
+         "tone": "confident",
+         "end": "hundred",
+         "requires": [
+          "ended(arc-hundred-balls)"
+         ]
+        },
+        {
+         "id": "plan",
+         "label": "Do the one with the cones.",
+         "tone": "calm",
+         "end": "plan"
+        },
+        {
+         "id": "play",
+         "label": "\"Pick two teams. Off you go.\"",
+         "tone": "reckless",
+         "end": "play"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "whistle": [
        {
-        "text": "Two lines, one ball, and the whistle he sent you. The kids get it first time. You hear his voice say \"heads up\" and realise it's yours.",
+        "text": "Two lines, one ball. It's the one you did when you were nine. One of them starts sulking. You've got him in goal before you've thought about it.",
         "effects": {
          "team": 3
         },
@@ -401,18 +581,10 @@
         },
         "cutscene": "cs-bench"
        }
-      ]
-     },
-     {
-      "id": "hundred",
-      "label": "Do the kit man's hundred balls, scaled down to ten.",
-      "tone": "confident",
-      "requires": [
-       "ended(arc-hundred-balls)"
       ],
-      "outcomes": [
+      "hundred": [
        {
-        "text": "Ten balls each, a cone in the corner. One lad gets ten from ten and does a knee slide on the plastic. Clipboard writes something.",
+        "text": "The littlest one gets ten out of ten. He does a slide on his knees, and it's plastic. You can hear him all the way to the physio room. \"TEN,\" he's shouting.",
         "effects": {
          "team": 3
         },
@@ -431,17 +603,12 @@
           "assess": "good"
          }
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-bench"
        }
-      ]
-     },
-     {
-      "id": "plan",
-      "label": "Run the session you wrote out on Tuesday.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "plan": [
        {
-        "text": "It's fine. It's a bit long. The kids get bored in the middle and come back when there's a ball. The clipboard notices the middle.",
+        "text": "It's all right. It goes on a bit. In the middle two of them sit down, and one of them makes a castle out of the cones.",
         "npc": [
          {
           "slot": "coach",
@@ -452,18 +619,15 @@
          "set": {
           "assess": "ok"
          }
-        },
-        "cutscene": "cs-quiet-moment"
+        }
        }
-      ]
-     },
-     {
-      "id": "play",
-      "label": "Forget the cones. Let them pick teams and play.",
-      "tone": "reckless",
-      "outcomes": [
+      ],
+      "play": [
        {
-        "text": "They love it. The clipboard does not. \"Where's the learning?\" she asks. One lad scored with his weak foot. That's where.",
+        "text": "It's nine-all, and they won't go in for their dinner. \"Where's the learning?\" says the feller with the phone. He types it in with one thumb.",
+        "effects": {
+         "fans": 2
+        },
         "npc": [
          {
           "slot": "coach",
@@ -482,7 +646,42 @@
        }
       ]
      }
+    }
+   },
+   "hint": "Sixteen kids and forty cones",
+   "stage": "3d"
+  },
+  {
+   "id": "cb-3-badge",
+   "title": "It's only the gas",
+   "after": {
+    "beat": "cb-2-session",
+    "weeks": [
+     3,
+     6
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-cb-3-badge",
+    "title": "It's only the gas",
+    "category": "club",
+    "place": "compound:car-park",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "coach",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{coach.short}'s by your car.",
+     "{if arc.path=='yes'}He's got two brown envelopes. He gives you one. It's been opened, and it's been stuck back down.{/if}{if !arc.path=='yes'}He's got a brown envelope with the name of the college on the front. He's not opened it.{/if}"
     ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -493,48 +692,112 @@
       "slot": "kidfan",
       "pick": "kidfan"
      }
-    ]
-   },
-   "hint": "A session with real kids"
-  },
-  {
-   "id": "cb-3-badge",
-   "title": "The badge",
-   "after": {
-    "beat": "cb-2-session",
-    "seasons": [
-     1,
-     1
-    ]
-   },
-   "n": 3,
-   "event": {
-    "id": "arc-cb-3-badge",
-    "title": "The badge",
-    "category": "club",
-    "place": "home",
-    "size": "medium",
-    "rarity": "callback",
-    "template": "text-thread",
-    "screen": "card",
-    "speaker": "coach",
-    "trigger": {
-     "when": [
-      "home:evening"
-     ]
-    },
-    "setup": [
-     "A season on. A big brown envelope, the sort they send certificates in, or bad news."
     ],
-    "choices": [
+    "variants": [
      {
-      "id": "open",
-      "label": "Open it at the table.",
-      "tone": "calm",
-      "outcomes": [
+      "if": "!sameClub",
+      "setupSwap": "{coach.short}'s by your car. He was just passing, he says. It's an hour and ten from his house."
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='yes'",
+      "then": "e1",
+      "else": "g1"
+     },
+     "nodes": {
+      "e1": {
+       "who": "coach",
+       "say": [
+        "\"I've not looked,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "open",
+         "label": "Open it.",
+         "tone": "calm",
+         "end": "open"
+        },
+        {
+         "id": "other",
+         "label": "\"What's that other one?\"",
+         "tone": "honest",
+         "goto": "e2"
+        }
+       ]
+      },
+      "e2": {
+       "who": "coach",
+       "say": [
+        "\"What, this?\" he says. \"It's only the gas.\""
+       ],
+       "replies": [
+        {
+         "id": "open",
+         "label": "Open yours.",
+         "tone": "calm",
+         "end": "open"
+        },
+        {
+         "id": "swap",
+         "label": "\"Swap.\"",
+         "tone": "kind",
+         "end": "swap"
+        }
+       ]
+      },
+      "g1": {
+       "who": "coach",
+       "say": [
+        "\"It's only the gas,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "want",
+         "label": "\"D'you want me to open it?\"",
+         "tone": "kind",
+         "end": "read"
+        },
+        {
+         "id": "says",
+         "label": "\"It says COLLEGE on it.\"",
+         "tone": "honest",
+         "goto": "g2"
+        },
+        {
+         "id": "big",
+         "label": "\"Must be a big bill.\"",
+         "tone": "cold",
+         "end": "walk"
+        }
+       ]
+      },
+      "g2": {
+       "who": "coach",
+       "say": [
+        "\"It's a gas college,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "give",
+         "label": "\"Give it here.\"",
+         "tone": "kind",
+         "end": "read"
+        },
+        {
+         "id": "in",
+         "label": "\"Right. I'm off in.\"",
+         "tone": "cold",
+         "end": "walk"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "open": [
        {
-        "if": "arc.path=='yes' && arc.assess=='good'",
-        "text": "B LICENCE, with your name spelled right. {coach.short} texts before you've put it down: \"Told you. Now you're one of us.\"",
+        "if": "arc.assess=='good'",
+        "text": "B LICENCE. They've spelt your name right and everything. {coach.short} says well done, and he gets in his car. He doesn't go anywhere. He's just sat there with both arms up.",
         "effects": {
          "boss": 4,
          "reputation": 4
@@ -556,6 +819,7 @@
         "arc": {
          "end": "the-b-licence"
         },
+        "cutscene": "cs-car-park",
         "book": {
          "tag": "coaching-badge",
          "echo": {
@@ -564,7 +828,7 @@
            2
           ],
           "who": "coach",
-          "line": "\"Saw one of your under-14s play on Saturday. Heads up, first touch, the lot. Yours. {coach.signoff}\""
+          "line": "\"They've asked to see mine again. I've told them it's an old one. {coach.signoff}\""
          }
         },
         "train": {
@@ -572,67 +836,11 @@
         }
        },
        {
-        "if": "arc.path=='yes'",
-        "text": "FAILED: PRACTICAL. \"Where's the learning?\" in the margin. You can retake it in the spring. You put it on the fridge to annoy yourself.",
+        "if": "arc.assess=='ok'",
+        "text": "B LICENCE. There's A BIT LONG down the side, in pencil. {coach.short} says well done, and he gets in his car. He doesn't go anywhere. He's just sat there with both arms up.",
         "effects": {
-         "reputation": -1
-        },
-        "npc": [
-         {
-          "slot": "coach",
-          "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "coach",
-          "tag": "failed-my-practical",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "failed-the-practical"
-        },
-        "book": {
-         "tag": "failed-the-practical",
-         "strength": 2
-        }
-       },
-       {
-        "text": "A brochure for the college. Somebody has written on it, \"After you retire, then?\" It's {coach.short}'s handwriting.",
-        "effects": {
-         "boss": -2
-        },
-        "npc": [
-         {
-          "slot": "coach",
-          "bond": -2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "coach",
-          "tag": "never-did-the-badge",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "after-i-retire"
-        }
-       }
-      ]
-     },
-     {
-      "id": "coach",
-      "label": "Take it to the coach unopened.",
-      "tone": "humble",
-      "outcomes": [
-       {
-        "if": "arc.path=='yes' && arc.assess=='good'",
-        "text": "He opens it for you in the boot room with the lads watching. He reads it twice before he says anything. Then he shakes your hand like you've signed for someone.",
-        "effects": {
-         "team": 4,
-         "reputation": 4
+         "boss": 3,
+         "reputation": 3
         },
         "npc": [
          {
@@ -651,14 +859,27 @@
         "arc": {
          "end": "the-b-licence"
         },
-        "book": "coaching-badge",
+        "cutscene": "cs-car-park",
+        "book": {
+         "tag": "coaching-badge",
+         "echo": {
+          "seasons": [
+           1,
+           2
+          ],
+          "who": "coach",
+          "line": "\"They've asked to see mine again. I've told them it's an old one. {coach.signoff}\""
+         }
+        },
         "train": {
          "vision": 1
         }
        },
        {
-        "if": "arc.path=='yes'",
-        "text": "He reads it, folds it, and says, \"Spring. I'll do your practice sessions.\" He means it, and it helps.",
+        "text": "FAILED: PRACTICAL. There's WHERE'S THE LEARNING? down the side, in pencil. {coach.short} puts his in his inside pocket. \"Same,\" he says. \"We've been robbed, the pair of us.\"",
+        "effects": {
+         "reputation": -1
+        },
         "npc": [
          {
           "slot": "coach",
@@ -675,15 +896,130 @@
         "arc": {
          "end": "failed-the-practical"
         },
+        "cutscene": "cs-car-park",
         "book": {
          "tag": "failed-the-practical",
          "strength": 2
         }
+       }
+      ],
+      "swap": [
+       {
+        "if": "!arc.assess=='bad'",
+        "text": "You've passed. He reads it out to you, and he reads the address out as well. Then he's got his back to you. \"What's mine say?\" he says. \"Is it the gas?\"",
+        "effects": {
+         "boss": 3,
+         "reputation": 4
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 14,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "got-my-badge",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-b-licence"
+        },
+        "cutscene": "cs-hand-over",
+        "book": {
+         "tag": "coaching-badge",
+         "echo": {
+          "seasons": [
+           1,
+           2
+          ],
+          "who": "coach",
+          "line": "\"They've asked to see mine again. I've told them it's an old one. {coach.signoff}\""
+         }
+        },
+        "train": {
+         "vision": 1
+        }
        },
        {
-        "text": "It's not for you. It's a brochure. He takes it off you and puts it in his back pocket, where forms go to die.",
+        "text": "He won't. \"It's the GAS,\" he says. You open yours. FAILED. There's WHERE'S THE LEARNING? down the side, in pencil. He has a look over your shoulder. \"That's what mine says,\" he says.",
         "effects": {
-         "boss": -2
+         "reputation": -1
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "failed-my-practical",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "failed-the-practical"
+        },
+        "cutscene": "cs-car-park",
+        "book": {
+         "tag": "failed-the-practical",
+         "strength": 2
+        }
+       }
+      ],
+      "read": [
+       {
+        "if": "arc.assess=='bad'",
+        "text": "He's got his back to you while you read it. It's a pass. There's WARM-UP: WHERE'S THE LEARNING? down the side. \"That's yours, that,\" he says. He gets in his car, and he sits there with both arms up.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "never-did-the-badge",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "after-i-retire"
+        },
+        "cutscene": "cs-car-park"
+       },
+       {
+        "text": "He's got his back to you while you read it. It's a pass. He gets you to read it again. Then he gets you to read the address. He gets in his car, and he sits there with both arms up.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "never-did-the-badge",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "after-i-retire"
+        },
+        "cutscene": "cs-car-park"
+       }
+      ],
+      "walk": [
+       {
+        "text": "You can see him from the stairs. He waits till he thinks you've gone in. He opens it. Then he has to have a sit down, on your bonnet.",
+        "effects": {
+         "boss": -1
         },
         "npc": [
          {
@@ -701,27 +1037,15 @@
         ],
         "arc": {
          "end": "after-i-retire"
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "coach",
-      "pick": "coach"
-     },
-     {
-      "slot": "kidfan",
-      "pick": "kidfan"
-     }
-    ]
+    }
    },
-   "hint": "A season on, an envelope from the college",
-   "look": {
-    "chip": "A season on"
-   }
+   "hint": "The coach has got a brown envelope",
+   "stage": "3d"
   }
  ]
 }

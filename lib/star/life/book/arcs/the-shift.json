@@ -1,8 +1,8 @@
 {
  "id": "arc-the-shift",
- "title": "The shift",
+ "title": "That's quarter of an hour",
  "owner": "legend",
- "summary": "The club legend worked a steel shift before early kick-offs, and keeps every Tees, Tyne and Wear derby score in a notebook. Before your first early game he wants you at the old works gate at five in the morning. A season on, the squad crosses the bridge on the first day of pre-season, and he has his notebook out.",
+ "summary": "At the works, if you were a minute late, they took quarter of an hour off you. {legend.short}'s never got over it. He'd like to show you the gate.",
  "size": "medium",
  "about": {
   "who": [
@@ -29,11 +29,12 @@
    "beat": "sh-4-bridge",
    "needs": [
     "legend.known>=2",
-    "legend.bond>=24"
+    "legend.bond>=24",
+    "sameClub"
    ],
    "waitSeasons": 2,
    "else": {
-    "text": "Pre-season came and {legend.short} wasn't at the bridge. Someone said he'd crossed it on his own, early.",
+    "text": "{if sameClub}You see him from the car, one morning, on the bridge. He's on his own. He's looking at his watch.{/if}{if !sameClub}There's a text from him, one morning. ABSENT, it says.{/if}",
     "npc": [
      {
       "slot": "legend",
@@ -67,25 +68,25 @@
  "ends": [
   {
    "id": "in-the-notebook",
-   "title": "In the notebook",
-   "text": "Your name is in the old striker's notebook now, under his, with the scores from the derbies. He writes it in capitals."
+   "title": "The line under his",
+   "text": "You're in the notebook, on the line under his. He's docked you twice since. One of them was a Sunday."
   },
   {
    "id": "the-bridge",
-   "title": "The bridge",
-   "text": "You crossed the bridge on the first day of pre-season with the old striker beside you, the way he crossed it to work."
+   "title": "So you're not late",
+   "text": "He rings you when he's setting off now. It's so you're not late, he says."
   },
   {
    "id": "clocked-off",
    "title": "Clocked off",
-   "text": "The old striker closed his notebook. Your name isn't in it."
+   "text": "He puts his arm round the notebook when you go past."
   }
  ],
  "promises": {
   "p-gate": {
    "id": "p-gate",
    "to": "legend",
-   "text": "Meet him at the old works gate at five on Saturday",
+   "text": "Meet him at the works gate, Tuesday, five in the morning",
    "due": {
     "weeks": [
      0,
@@ -95,12 +96,13 @@
    "keptBy": {
     "beat": "sh-2-gate",
     "ends": [
-     "go"
+     "go",
+     "dock"
     ]
    },
-   "dueText": "Saturday, five in the morning, the works gate",
+   "dueText": "Tuesday, five in the morning, the works gate",
    "kept": {
-    "text": "You said you'd be at the works gate at five, and you were.",
+    "text": "You clocked on with him at five in the morning. There was nothing there.",
     "npc": [
      {
       "slot": "legend",
@@ -117,7 +119,7 @@
     ]
    },
    "broken": {
-    "text": "You told {legend.short} you'd be at the works gate at five.",
+    "text": "He's docked you the full shift.",
     "npc": [
      {
       "slot": "legend",
@@ -138,12 +140,12 @@
  "beats": [
   {
    "id": "sh-1-notebook",
-   "title": "The notebook",
+   "title": "A minute late",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-sh-1-notebook",
-    "title": "The notebook",
+    "title": "A minute late",
     "category": "club",
     "place": "compound:canteen",
     "size": "medium",
@@ -157,7 +159,7 @@
      ]
     },
     "setup": [
-     "{legend.name} is in the canteen with a reporter's notebook, the spiral kind, gone soft with age. Every page is scores. Tees, Tyne, Wear. Dates, scorers, crowds, in pencil."
+     "{legend.name}'s in the canteen with his notebook. He looks at the clock, and he looks at you. He writes something down."
     ],
     "talk": {
      "start": "n1",
@@ -165,47 +167,84 @@
       "n1": {
        "who": "legend",
        "say": [
-        "\"Scored in all three derbies. Worked a shift at the works before the early ones. Six till eleven, then a bus, then the match.\"{if book('wear-tyne-call')} \"You've rung the two old keepers up the road, I hear. Don't tell them about me.\"{/if}",
-        "\"Saturday's an early kick-off. Meet me at the old works gate at five. I'll show you where I clocked on.\""
+        "\"You're a minute late,\" he says."
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"Five. I'll be there.\"",
-         "tone": "kind",
-         "end": "yes",
-         "promise": "p-gate"
+         "id": "what",
+         "label": "\"Late for what?\"",
+         "tone": "calm",
+         "goto": "n2",
+         "set": [
+          "what"
+         ]
         },
         {
-         "id": "five",
-         "label": "\"Five in the morning?\"",
+         "id": "sorry",
+         "label": "\"Sorry.\"",
+         "tone": "humble",
+         "goto": "n2",
+         "set": [
+          "sorry"
+         ]
+        },
+        {
+         "id": "put",
+         "label": "\"What've you put?\"",
          "tone": "confident",
-         "goto": "n2"
-        },
-        {
-         "id": "no",
-         "label": "\"Before a game? I need my sleep.\"",
-         "tone": "cold",
-         "end": "no"
+         "goto": "n2",
+         "set": [
+          "put"
+         ]
         }
        ]
       },
       "n2": {
        "who": "legend",
        "say": [
-        "\"I did six hours with a shovel first. You can manage a walk.\" He taps the notebook. \"There's a page in here with nothing on it yet.\""
+        "{if said:what}\"That's quarter of an hour,\" he says.{/if}{if said:sorry}\"Sorry's quarter of an hour,\" he says.{/if}{if said:put}He shows you. It's your name, and QUARTER OF AN HOUR.{/if}",
+        "\"A minute late, at the works, they took quarter of an hour off you. I'd do a shift, me, before a match. Six till eleven. Then I'd get the bus.\"",
+        "{if book('wear-tyne-call')}He has a look round. \"You've been ringing them two up the road. They were never on time.\"{/if}",
+        "\"Anyway, Tuesday. Five o'clock. At the gate.\""
        ],
        "replies": [
         {
+         "id": "morning",
+         "label": "\"What, in the MORNING?\"",
+         "tone": "honest",
+         "goto": "n3"
+        },
+        {
          "id": "yes",
-         "label": "\"Go on then. Five.\"",
+         "label": "\"Go on, then.\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-gate"
         },
         {
          "id": "no",
-         "label": "\"I'll pass. Sorry.\"",
+         "label": "\"I need my sleep.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "n3": {
+       "who": "legend",
+       "say": [
+        "\"There's only one five o'clock,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Right. Five.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-gate"
+        },
+        {
+         "id": "no",
+         "label": "\"I can't, honestly. Sorry.\"",
          "tone": "calm",
          "end": "no"
         }
@@ -215,19 +254,19 @@
      "ends": {
       "yes": [
        {
-        "text": "\"Five. Wrap up. It's always colder by the river.\" He writes the date in the notebook and leaves the score blank.",
+        "text": "\"Five,\" he says. He writes it down. \"That's not five past.\"",
         "npc": [
          {
           "slot": "legend",
           "bond": 6
          }
         ],
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-canteen"
        }
       ],
       "no": [
        {
-        "text": "\"Aye. Different game now.\" He closes the notebook.",
+        "text": "He writes it down. SLEEP, he puts. He turns it round, so you can see it.",
         "npc": [
          {
           "slot": "legend",
@@ -240,8 +279,7 @@
           "tag": "wanted-my-sleep",
           "strength": 2
          }
-        ],
-        "cutscene": "cs-drive-past"
+        ]
        }
       ]
      }
@@ -259,7 +297,7 @@
   },
   {
    "id": "sh-2-gate",
-   "title": "Five o'clock",
+   "title": "The works gate",
    "stage": "3d",
    "after": {
     "beat": "sh-1-notebook",
@@ -270,34 +308,125 @@
    },
    "event": {
     "id": "arc-sh-2-gate",
-    "title": "Five o'clock",
+    "title": "The works gate",
     "category": "club",
     "place": "town:works-gate",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "legend",
     "trigger": {
      "when": [
       "arrive:training"
+     ],
+     "requires": [
+      "promise(p-gate)"
      ]
     },
     "setup": [
-     "Five in the morning. A locked gate, a rusted clocking-in machine still on the wall of a hut, and the transporter bridge lit up down the river. {legend.short} is in a donkey jacket with a flask."
+     "Tuesday. Your alarm's going. It's twenty to five, and it's black out there. {legend.short}'s sent you a text. IM HERE, it says. It came at ten past four."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "go",
-      "label": "Stand at the gate with him.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "legend",
+       "say": [
+        "There's another one. STILL HERE."
+       ],
+       "replies": [
+        {
+         "id": "up",
+         "label": "Get up.",
+         "tone": "kind",
+         "goto": "g"
+        },
+        {
+         "id": "off",
+         "label": "Turn the alarm off.",
+         "tone": "cold",
+         "end": "skip"
+        }
+       ]
+      },
+      "g": {
+       "who": "legend",
+       "say": [
+        "There's a gate, and a padlock, and a field. \"That's the canteen,\" he says. He's pointing at a bush."
+       ],
+       "replies": [
+        {
+         "id": "bush",
+         "label": "\"That's a bush.\"",
+         "tone": "honest",
+         "goto": "g2",
+         "set": [
+          "bush"
+         ]
+        },
+        {
+         "id": "clock",
+         "label": "\"Where did you clock on?\"",
+         "tone": "kind",
+         "goto": "g2",
+         "set": [
+          "clock"
+         ]
+        },
+        {
+         "id": "car",
+         "label": "\"Can we sit in the car?\"",
+         "tone": "calm",
+         "goto": "g2",
+         "set": [
+          "car"
+         ]
+        }
+       ]
+      },
+      "g2": {
+       "who": "legend",
+       "say": [
+        "{if said:bush}\"Well, it's gone downhill,\" he says.{/if}{if said:clock}\"There,\" he says. It's a different bush.{/if}{if said:car}\"You're on a SHIFT,\" he says.{/if}",
+        "A van comes along the inside of the fence. The window goes down. \"Can I help you, gents?\" says the man.",
+        "\"You're LATE,\" says {legend.short}."
+       ],
+       "replies": [
+        {
+         "id": "with",
+         "label": "\"He's with me.\"",
+         "tone": "calm",
+         "end": "go"
+        },
+        {
+         "id": "dock",
+         "label": "\"That's quarter of an hour.\"",
+         "tone": "confident",
+         "end": "dock"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "go": [
        {
-        "text": "He shows you his number on the old board, still there, painted over. \"Clocked on at six. Clocked off at eleven. Scored at four.\" He pours you tea from the flask.",
+        "text": "The man lets you in for five minutes. {legend.short} goes and stands by the first bush. He gets his sandwiches out.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "legend",
-          "bond": 3
+          "bond": 5
          }
         ],
         "arc": {
@@ -305,41 +434,55 @@
           "gate": 1
          }
         },
-        "cutscene": "cs-car-park"
+        "cutscene": "cs-park-walk"
        }
-      ]
-     },
-     {
-      "id": "skip",
-      "label": "Turn the alarm off.",
-      "tone": "cold",
-      "outcomes": [
+      ],
+      "dock": [
        {
-        "text": "He waits till half five, then clocks on to nothing, out of habit, and walks home.",
+        "text": "\"Sorry,\" says the man. He's gone red, and he doesn't know why. {legend.short}'s writing him down.",
         "effects": {
-         "team": -1
+         "energy": -4
         },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "gate": 1
+         }
+        },
+        "cutscene": "cs-park-walk"
+       }
+      ],
+      "skip": [
+       {
+        "text": "There's one more when you wake up. It came at five past five. ABSENT, it says.",
+        "effects": {
+         "energy": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -2
+         }
+        ],
         "promiseBroken": [
          "p-gate"
-        ],
-        "cutscene": "cs-sofa-text"
+        ]
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "legend",
-      "pick": "legend"
-     }
-    ]
+    }
    },
-   "hint": "Saturday, five in the morning, the works gate"
+   "hint": "It's Tuesday, and it's black out there"
   },
   {
    "id": "sh-3-early",
-   "title": "The early kick-off",
+   "title": "Deductions",
    "stage": "3d",
    "n": 2,
    "after": {
@@ -351,38 +494,99 @@
    },
    "event": {
     "id": "arc-sh-3-early",
-    "title": "The early kick-off",
+    "title": "Deductions",
     "category": "club",
     "place": "stadium:pitch",
     "size": "medium",
     "rarity": "common",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "legend",
     "trigger": {
      "when": [
       "after-match"
+     ],
+     "requires": [
+      "sameClub",
+      "lastRating>6.5||lastRating<6.5"
      ]
     },
     "setup": [
-     "An early kick-off. Your legs are heavy in the first ten minutes.{if arc.gate==1} You think of a man with a shovel, six hours already done, getting off a bus at the ground.{/if}"
+     "{legend.short}'s stood by the pitch, after the game. He's got you down for a shift. IN, it says. OUT. DEDUCTIONS."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "graft",
-      "label": "Run yourself into the ground.",
-      "tone": "brave",
-      "outcomes": [
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "legend",
+       "say": [
+        "{if lastRating>=7.5}There's nothing under DEDUCTIONS. \"I've been over it twice,\" he says.{/if}{if lastRating<7.5}QUARTER OF AN HOUR, it says. \"That's for your hair,\" he says.{/if}",
+        "{if book('derby-winner')}Your derby winner's in there, on the other page. He's put OFFSIDE next to it.{/if}",
+        "\"Anyway, you're not finished. It wants sweeping up.\" He's looking at the dugout."
+       ],
+       "replies": [
+        {
+         "id": "graft",
+         "label": "\"Where's the brush?\"",
+         "tone": "kind",
+         "end": "graft"
+        },
+        {
+         "id": "steady",
+         "label": "\"I'm off for my tea.\"",
+         "tone": "calm",
+         "end": "steady"
+        },
+        {
+         "id": "you",
+         "label": "\"What did YOU used to get?\"",
+         "tone": "confident",
+         "goto": "b"
+        }
+       ]
+      },
+      "b": {
+       "who": "legend",
+       "say": [
+        "\"Docked,\" he says. \"Every week, that. It was the bus.\""
+       ],
+       "replies": [
+        {
+         "id": "graft",
+         "label": "\"Right. Where's the brush?\"",
+         "tone": "kind",
+         "end": "graft"
+        },
+        {
+         "id": "steady",
+         "label": "\"I've got a bus.\"",
+         "tone": "calm",
+         "end": "steady"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "graft": [
        {
-        "text": "You cover more ground than anybody on the pitch. In the notebook, that night, a line goes under the score: \"Ran like he'd done a shift.\"",
+        "if": "lastRating>=7.5",
+        "text": "You do both dugouts and the steps. NO DEDUCTIONS, he writes. He shows it the groundsman. He shows it the man on the car park.",
         "effects": {
-         "team": 4,
-         "boss": 2
+         "energy": -6
         },
         "npc": [
          {
           "slot": "legend",
-          "respect": 4
+          "bond": 4,
+          "respect": 6
          }
         ],
         "arc": {
@@ -394,19 +598,35 @@
          "tag": "ran-like-a-shift",
          "strength": 2
         }
-       }
-      ]
-     },
-     {
-      "id": "steady",
-      "label": "Play it steady. Long season.",
-      "tone": "calm",
-      "outcomes": [
+       },
        {
-        "text": "A steady game. The notebook says the score and nothing else.",
+        "text": "You do both dugouts and the steps. \"You've missed a bit,\" he says. He gives you your quarter of an hour back.",
         "effects": {
-         "team": 1
+         "energy": -6
         },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "early": "graft"
+         }
+        }
+       }
+      ],
+      "steady": [
+       {
+        "text": "He writes it down. LEFT EARLY. You can see him from the car. He's doing it himself, with his foot.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -2
+         }
+        ],
         "arc": {
          "set": {
           "early": "steady"
@@ -415,20 +635,13 @@
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "legend",
-      "pick": "legend"
-     }
-    ]
+    }
    },
-   "hint": "An early kick-off"
+   "hint": "He's by the pitch with his notebook"
   },
   {
    "id": "sh-4-bridge",
-   "title": "The bridge",
+   "title": "Eight minutes past",
    "stage": "3d",
    "n": 3,
    "after": {
@@ -440,13 +653,13 @@
    },
    "event": {
     "id": "arc-sh-4-bridge",
-    "title": "The bridge",
+    "title": "Eight minutes past",
     "category": "club",
     "place": "town:bridge",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "legend",
     "trigger": {
      "when": [
@@ -454,21 +667,55 @@
      ]
     },
     "setup": [
-     "A season on. Pre-season, day one. The squad crosses the transporter bridge on foot, as every squad has. {legend.short} is at the far side with the notebook open.",
-     "{if book('derby-winner')}\"You've scored a derby winner somewhere. In the notebook it goes, whichever derby.\"{/if}"
+     "It's five in the morning, on the bridge. He told you five, so you've come at ten to. {legend.short}'s not here.",
+     "It's eight minutes past. He's coming along by the rail in his good shoes. He's not looking at you."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "walk",
-      "label": "Walk the last bit with him.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "legend",
+       "say": [
+        "\"What time d'you make it?\" he says."
+       ],
+       "replies": [
+        {
+         "id": "dock",
+         "label": "\"That's quarter of an hour.\"",
+         "tone": "confident",
+         "end": "dock"
+        },
+        {
+         "id": "right",
+         "label": "\"You all right?\"",
+         "tone": "kind",
+         "end": "right"
+        },
+        {
+         "id": "five",
+         "label": "\"Five o'clock.\"",
+         "tone": "lie",
+         "end": "five"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "dock": [
        {
         "if": "arc.gate==1 || arc.early=='graft'",
-        "text": "He crosses with you, talking about the works. At the far side he writes your name in the notebook, in capitals, under his, and shows you.",
+        "text": "He gets the notebook out, and he writes himself down. {legend.short}. QUARTER OF AN HOUR. \"Fair's fair,\" he says. Then he writes you in, on the line under it.",
         "effects": {
-         "team": 4,
-         "fans": 3
+         "team": 2,
+         "fans": 1
         },
         "npc": [
          {
@@ -487,6 +734,7 @@
         "arc": {
          "end": "in-the-notebook"
         },
+        "cutscene": "cs-park-walk",
         "book": {
          "tag": "in-his-notebook",
          "strength": 3,
@@ -496,21 +744,46 @@
            3
           ],
           "who": "legend",
-          "line": "\"New page in the notebook today. Your name's at the top. {legend.signoff}\""
+          "line": "\"I've got you down for Tuesday. {legend.signoff}\""
          }
         },
-        "unlock": "old-boot-room",
-        "cutscene": "cs-park-walk"
+        "unlock": "old-boot-room"
        },
        {
-        "text": "He walks with you, quiet. At the far side he shakes your hand. The notebook stays shut, but it was a good walk.",
+        "text": "He gets the notebook out, and he writes himself down. QUARTER OF AN HOUR. \"What are you down as?\" he says. He has a look. You're not.",
         "effects": {
-         "team": 2
+         "team": 1
         },
         "npc": [
          {
           "slot": "legend",
-          "bond": 5
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "crossed-with-me",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-bridge"
+        },
+        "cutscene": "cs-park-walk"
+       }
+      ],
+      "right": [
+       {
+        "text": "\"It's the bus,\" he says. There isn't a bus till ten to six. You go across with him. He has a sit down halfway, to look at the river.",
+        "effects": {
+         "energy": -2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6
          }
         ],
         "remember": [
@@ -525,45 +798,15 @@
         },
         "cutscene": "cs-park-walk"
        }
-      ]
-     },
-     {
-      "id": "lads",
-      "label": "Cross with the lads. Wave to him.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "five": [
        {
-        "if": "arc.gate==1",
-        "text": "You wave. He waves the notebook. He writes something in it. You don't find out what.",
-        "effects": {
-         "team": 2
-        },
+        "text": "He looks at his watch. He looks at yours. \"Don't you DARE,\" he says. He turns round, and he goes home.",
         "npc": [
          {
           "slot": "legend",
-          "bond": 3
-         }
-        ],
-        "remember": [
-         {
-          "slot": "legend",
-          "tag": "crossed-with-me",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "the-bridge"
-        }
-       },
-       {
-        "text": "You wave. He nods and closes the notebook, and puts it in his donkey jacket.",
-        "effects": {
-         "team": 1
-        },
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": -3
+          "bond": -4,
+          "grudge": 4
          }
         ],
         "remember": [
@@ -579,16 +822,9 @@
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "legend",
-      "pick": "legend"
-     }
-    ]
+    }
    },
-   "hint": "A season on, pre-season, the bridge"
+   "hint": "He's told you five o'clock, on the bridge"
   }
  ]
 }

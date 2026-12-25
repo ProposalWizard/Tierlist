@@ -1,8 +1,8 @@
 {
  "id": "arc-the-first-session",
- "title": "Green boots",
+ "title": "A pound a goal",
  "owner": "coach",
- "summary": "You've got your badge. Saturday, nine o'clock, pitch three: your first session, fourteen under-12s and a lad in green boots who will not pass. He asks you to his school final. Your dad starts a new notebook. A season on, the forms.",
+ "summary": "Saturday, nine o'clock, pitch three. It's your first session as a coach, and there's a lad in green boots who won't pass. He gets a pound a goal off his grandad. {coach.short} said he wouldn't come. There's a lump under the rain sheet.",
  "size": "medium",
  "about": {
   "who": [
@@ -46,25 +46,25 @@
  "ends": [
   {
    "id": "green-boots",
-   "title": "Green boots",
-   "text": "The lad in green boots from your first session as a coach. He passes now, mostly."
+   "title": "Don't tell his grandad",
+   "text": "He passes now. He does it for nothing. He'd rather you didn't tell his grandad."
   },
   {
    "id": "the-keeper",
-   "title": "The keeper",
-   "text": "The lad in green boots from your first session signed for the academy as a keeper."
+   "title": "With his face",
+   "text": "He's in goal now. It's two pounds a save, and a fiver if it's with his face."
   },
   {
    "id": "packed-it-in",
-   "title": "Packed it in",
-   "text": "The lad in green boots packed it in for the swimming. You kept his bib."
+   "title": "A pound a length",
+   "text": "He's packed it in for the swimming. It's a pound a length. His grandad's been on the phone, asking if you'd have him back."
   }
  ],
  "promises": {
   "p-final": {
    "id": "p-final",
    "to": "dad",
-   "text": "Get to green boots' school cup final, Wednesday, half four",
+   "text": "Get to green boots' cup final, Wednesday, half past four",
    "due": {
     "weeks": [
      0,
@@ -77,9 +77,9 @@
      "drive"
     ]
    },
-   "dueText": "Wednesday, half four",
+   "dueText": "Wednesday, half past four",
    "kept": {
-    "text": "You said you'd be there for green boots, and you were, in your training kit.",
+    "text": "You got there for the kick-off. Your dad got a space right outside. He took a photo of it.",
     "npc": [
      {
       "slot": "dad",
@@ -92,7 +92,7 @@
     }
    },
    "broken": {
-    "text": "You told your dad you'd go to the lad's school final.",
+    "text": "He told the lad you were parking.",
     "npc": [
      {
       "slot": "dad",
@@ -113,11 +113,11 @@
  "beats": [
   {
    "id": "fs-1-saturday",
-   "title": "Saturday, nine o'clock",
+   "title": "I'm not here",
    "n": 1,
    "event": {
     "id": "arc-fs-1-saturday",
-    "title": "Saturday, nine o'clock",
+    "title": "I'm not here",
     "category": "club",
     "place": "compound:pitch-3",
     "size": "medium",
@@ -131,10 +131,9 @@
      ]
     },
     "setup": [
-     "{if ended(arc-coaching-badges:failed-the-practical)}You retook the practical in the spring, and passed. Where's the learning? Here.{/if}",
-     "Saturday, nine o'clock, pitch three. Your first session as a coach with your own badge: fourteen under-12s, a bag of balls, a bib count that's already one short.",
-     "{coach.short} hands you the bag and goes and stands by the fence with a coffee, on purpose.",
-     "One lad in green boots has had the ball for four minutes. He has beaten everybody twice. He has not passed once."
+     "{if ended(arc-coaching-badges:failed-the-practical)}You did the practical again. You passed it. {coach.short} held the cones.{/if}",
+     "Saturday, nine o'clock, pitch three. It's your first session as a coach. There are fourteen under-12s. One of them's in green boots, and he's had the ball for four minutes.",
+     "He scores. Somebody beeps, in the car park."
     ],
     "talk": {
      "start": "n1",
@@ -142,52 +141,76 @@
       "n1": {
        "who": "coach",
        "say": [
-        "From the fence, not loud: \"Every coach gets one of him in the first ten minutes. What you do now is the whole job.\"",
-        "{if told(arc-coaching-badges:every-tuesday)}\"You said every Tuesday, and you turned up. Now show me.\"{/if}"
+        "{coach.short} said he wouldn't come. There's a rain sheet by the goal, and there's a lump in it. \"I'm not here,\" it says. \"Carry on.\"{if told(arc-coaching-badges:every-tuesday)} Then it says, \"Cones.\"{/if}"
        ],
        "replies": [
         {
-         "id": "keeper",
-         "label": "Put him in goal for a bit.",
+         "id": "pass",
+         "label": "\"Green boots! PASS it!\"",
+         "tone": "confident",
+         "goto": "n2",
+         "set": [
+          "pass"
+         ]
+        },
+        {
+         "id": "why",
+         "label": "\"Why d'you never pass?\"",
+         "tone": "calm",
+         "goto": "n2",
+         "set": [
+          "why"
+         ]
+        },
+        {
+         "id": "mum",
+         "label": "\"There's a mum looking at you.\"",
+         "tone": "honest",
+         "goto": "n2",
+         "set": [
+          "mum"
+         ]
+        }
+       ]
+      },
+      "n2": {
+       "who": "coach",
+       "say": [
+        "{if said:mum}\"Which one?\" says the lump. It goes a bit flatter.{/if}{if said:pass}He scores again. There's another beep.{/if}{if said:why}The lad stops. He's got his foot on it.{/if}",
+        "\"Look, I get a pound a goal,\" says the lad. \"Off my grandad. What do I get for a pass?\""
+       ],
+       "replies": [
+        {
+         "id": "pound",
+         "label": "\"A pound.\"",
+         "tone": "kind",
+         "end": "rule"
+        },
+        {
+         "id": "goal",
+         "label": "\"Get in goal.\"",
          "tone": "calm",
          "end": "keeper"
         },
         {
-         "id": "rule",
-         "label": "\"Three passes before anyone shoots. Everyone.\"",
-         "tone": "confident",
-         "end": "rule"
-        },
-        {
-         "id": "build",
-         "label": "Build the whole session round him dribbling.",
+         "id": "all",
+         "label": "\"Right! Everybody get it off him!\"",
          "tone": "brave",
          "end": "build"
+        },
+        {
+         "id": "none",
+         "label": "\"Nothing. It's football.\"",
+         "tone": "honest",
+         "end": "nothing"
         }
        ]
       }
      },
      "ends": {
-      "keeper": [
-       {
-        "text": "He's furious. Then he saves one with his face and is the happiest anybody has ever been.",
-        "npc": [
-         {
-          "slot": "coach",
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "way": "keeper"
-         }
-        },
-        "cutscene": "cs-bench"
-       }
-      ],
       "rule": [
        {
-        "text": "He hates it. He passes, sulking, and the lad he passes to scores, and he can't help himself, he cheers.",
+        "text": "He does thirty-one before ten o'clock. The last twenty are all to the same girl, and she's stood right next to him. \"Have you got change?\" he says.",
         "npc": [
          {
           "slot": "coach",
@@ -205,26 +228,59 @@
          "set": {
           "way": "rule"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
+       }
+      ],
+      "keeper": [
+       {
+        "text": "He saves one with his face. He's lying there with his arms out. \"How much was that?\" he says.",
+        "npc": [
+         {
+          "slot": "coach",
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "way": "keeper"
+         }
+        }
        }
       ],
       "build": [
        {
-        "text": "Everyone has to stop him, all together. It's chaos. It's brilliant. {coach.short} writes something down for the first time.",
+        "text": "Thirteen of them go after him. It takes six minutes. It's the lump that gets it off him, in the end. It's got grass in its hair.",
         "npc": [
          {
           "slot": "coach",
-          "respect": 4,
-          "bond": 2
+          "bond": 2,
+          "respect": 4
          }
         ],
         "arc": {
          "set": {
           "way": "build"
          }
+        }
+       }
+      ],
+      "nothing": [
+       {
+        "text": "\"Right,\" he says. He goes round everybody again. There are eleven beeps before ten o'clock. You have to give his grandad's car a push, after.",
+        "effects": {
+         "energy": -2
         },
-        "cutscene": "cs-bench"
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "way": "none"
+         }
+        }
        }
       ]
      }
@@ -242,11 +298,12 @@
      }
     ]
    },
-   "hint": "Your first session as a coach"
+   "hint": "Your first session as a coach",
+   "stage": "3d"
   },
   {
    "id": "fs-2-notebook",
-   "title": "Wednesday",
+   "title": "You'll never park",
    "after": {
     "beat": "fs-1-saturday",
     "weeks": [
@@ -257,13 +314,13 @@
    "n": 2,
    "event": {
     "id": "arc-fs-2-notebook",
-    "title": "Wednesday",
+    "title": "You'll never park",
     "category": "family",
     "place": "home:dads",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "dad",
     "trigger": {
      "when": [
@@ -271,18 +328,89 @@
      ]
     },
     "setup": [
-     "Tea at your dad's. You tell him about the lad in green boots, who asked at the end of Saturday if you'd come to his school cup final on Wednesday, half four.",
-     "{if book('dads-notebooks')}Your dad gets a new notebook out of the drawer. Page one, in his capitals: HIS FIRST SESSION. UNDER-12S. GREEN BOOTS.{/if}",
-     "\"I went to all yours,\" says your dad. \"Even the rubbish ones. Especially those.\""
+     "Tea at your dad's. You've told him about the lad in green boots. The lad's got a cup final on Wednesday, at his school, at half past four. He's asked if you're coming."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "go",
-      "label": "\"I'll be there Wednesday. Come with me.\"",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "coach",
+      "pick": "coach"
+     },
+     {
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ],
+    "talk": {
+     "start": "d1",
+     "nodes": {
+      "d1": {
+       "who": "dad",
+       "say": [
+        "\"A POUND?\" says your dad. \"You were on fifty pence.\""
+       ],
+       "replies": [
+        {
+         "id": "never",
+         "label": "\"I never GOT fifty pence.\"",
+         "tone": "honest",
+         "goto": "d2",
+         "set": [
+          "never"
+         ]
+        },
+        {
+         "id": "up",
+         "label": "\"It's gone up.\"",
+         "tone": "confident",
+         "goto": "d2",
+         "set": [
+          "up"
+         ]
+        },
+        {
+         "id": "wed",
+         "label": "\"What about Wednesday?\"",
+         "tone": "calm",
+         "goto": "d2"
+        }
+       ]
+      },
+      "d2": {
+       "who": "dad",
+       "say": [
+        "{if said:never}\"Well, it's all written down,\" he says. {/if}{if said:up}\"It's DOUBLED,\" he says. {/if}\"Anyway, you'll never park round there. Not on a Wednesday. There's a foot clinic.\" He's got his coat on. He's not finished his tea.",
+        "{if book('dads-notebooks')}There's a new notebook on the side. It says GREEN BOOTS on the front.{/if}"
+       ],
+       "replies": [
+        {
+         "id": "drop",
+         "label": "\"You could drop me off.\"",
+         "tone": "kind",
+         "end": "go",
+         "promise": "p-final"
+        },
+        {
+         "id": "come",
+         "label": "\"D'you want to come?\"",
+         "tone": "honest",
+         "end": "come",
+         "promise": "p-final"
+        },
+        {
+         "id": "train",
+         "label": "\"I'm training, Wednesday.\"",
+         "tone": "calm",
+         "end": "training"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "go": [
        {
-        "text": "Your dad's already looking for his car keys, and it's Sunday.",
+        "text": "He drives it on the Monday, to see how long it takes. It's eleven minutes. He drives it again on the Tuesday, at half past four, for the traffic.",
         "npc": [
          {
           "slot": "dad",
@@ -300,18 +428,35 @@
          "set": {
           "final": 1
          }
-        },
-        "promise": "p-final"
+        }
        }
-      ]
-     },
-     {
-      "id": "training",
-      "label": "\"I'm training Wednesday. I'll text him.\"",
-      "tone": "honest",
-      "outcomes": [
+      ],
+      "come": [
        {
-        "text": "\"Right.\" Your dad puts the new notebook back in the drawer, not unkindly. You text the lad good luck. He sends back a thumbs up and nothing else.",
+        "text": "\"Me?\" he says. \"I'm not bothered.\" He's looking for his keys. They're in his hand.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "coming-to-green-boots-final",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "final": 1
+         }
+        }
+       }
+      ],
+      "training": [
+       {
+        "text": "\"Course you are,\" he says. He takes his coat off. On the Saturday there's something clinking under the lad's bib. It's a medal. He doesn't say anything about it.",
         "npc": [
          {
           "slot": "dad",
@@ -338,24 +483,14 @@
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "coach",
-      "pick": "coach"
-     },
-     {
-      "slot": "dad",
-      "pick": "dad"
-     }
-    ]
+    }
    },
-   "hint": "The lad in green boots has asked you something"
+   "hint": "Your dad's got his coat on",
+   "stage": "3d"
   },
   {
    "id": "fs-2b-final",
-   "title": "Half four",
+   "title": "That's only the under-12s",
    "after": {
     "beat": "fs-2-notebook",
     "weeks": [
@@ -365,9 +500,9 @@
    },
    "event": {
     "id": "arc-fs-2b-final",
-    "title": "Half four",
+    "title": "That's only the under-12s",
     "category": "club",
-    "place": "town:rec",
+    "place": "compound:car-park",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -375,7 +510,6 @@
     "speaker": "dad",
     "trigger": {
      "when": [
-      "after-match",
       "home:evening"
      ],
      "requires": [
@@ -383,16 +517,19 @@
      ]
     },
     "setup": [
-     "Wednesday. A school field with a slope, a minibus, forty parents and a dog. Training ran ten minutes over. It's twenty past four."
+     "Wednesday. Training's run over. It's ten past four, and your dad's in the car park with the engine going. He's been there since three."
     ],
     "choices": [
      {
       "id": "drive",
-      "label": "Drive straight there in your kit.",
+      "label": "Get in as you are.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "You get there in your training kit at kick-off. Your dad's already on the touchline with a flask. The lad in green boots sees you and nearly passes.",
+        "text": "There's a sandwich bag on the seat, full of fifty pences. \"That's only the under-12s,\" he says. You're there for the kick-off, in a bib. The lad goes through on his own, and he passes. He looks round at you, and he holds his hand out.",
+        "effects": {
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "dad",
@@ -409,11 +546,11 @@
      },
      {
       "id": "late",
-      "label": "Shower first. You'll catch the second half.",
+      "label": "\"Two minutes. I need a shower.\"",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "You catch the last six minutes. They lost. Your dad was there from the start, on his own, and tells you the lad looked for you twice.",
+        "text": "He goes on ahead, to get a space. You see the last six minutes. \"I told him you were parking,\" he says. The lad's stood by the goal with a medal on. He's looking at the car park.",
         "npc": [
          {
           "slot": "dad",
@@ -444,28 +581,29 @@
      }
     ]
    },
-   "hint": "The school cup final, half four"
+   "hint": "It's ten past four, Wednesday",
+   "stage": "3d"
   },
   {
    "id": "fs-3-forms",
-   "title": "Green boots",
+   "title": "He's put his prices up",
    "after": {
     "beat": "fs-1-saturday",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     9,
+     15
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-fs-3-forms",
-    "title": "Green boots",
+    "title": "He's put his prices up",
     "category": "club",
     "place": "compound:pitch-3",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "coach",
     "trigger": {
      "when": [
@@ -473,21 +611,79 @@
      ]
     },
     "setup": [
-     "A season on. Pitch three, nine o'clock. The lad in green boots has new boots, still green, a size up.",
-     "{if arc.final==2}He still talks about the cup final you came to. He says you brought luck. They'd lost.{/if}"
+     "Pitch three, nine o'clock. The lad in green boots has put his prices up. {if arc.way=='keeper'}It's two pounds now, for a save.{/if}{if !arc.way=='keeper'}It's two pounds now, from outside the box.{/if}",
+     "{if arc.final==2}\"Did you see my pass?\" he says. He says that every week.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "academy",
-      "label": "Put his name forward to the academy.",
-      "tone": "brave",
-      "outcomes": [
+      "slot": "coach",
+      "pick": "coach"
+     },
+     {
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ],
+    "talk": {
+     "start": "f1",
+     "nodes": {
+      "f1": {
+       "who": "coach",
+       "say": [
+        "There's a chair under the rain sheet now. A form comes out of the side. \"The academy want a name off you,\" it says. \"Just the one.\""
+       ],
+       "replies": [
+        {
+         "id": "who",
+         "label": "\"Go on, who would you put?\"",
+         "tone": "calm",
+         "goto": "f2"
+        },
+        {
+         "id": "green",
+         "label": "\"Green boots.\"",
+         "tone": "brave",
+         "end": "academy"
+        },
+        {
+         "id": "none",
+         "label": "\"None of them. They're eleven.\"",
+         "tone": "kind",
+         "end": "leave"
+        }
+       ]
+      },
+      "f2": {
+       "who": "coach",
+       "say": [
+        "\"Don't look at me,\" it says. \"I'm not here.\""
+       ],
+       "replies": [
+        {
+         "id": "green",
+         "label": "\"Green boots.\"",
+         "tone": "brave",
+         "end": "academy"
+        },
+        {
+         "id": "none",
+         "label": "\"None of them. They're eleven.\"",
+         "tone": "kind",
+         "end": "leave"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "academy": [
        {
         "if": "!arc.way=='keeper'",
-        "text": "He signs the forms in your car with his mum in the front. The first thing he does at academy training is pass. Then he does the other thing.",
+        "text": "He signs it on the bonnet of his grandad's car. He reads the whole thing first. \"It doesn't say how much,\" he says. His grandad leans on the horn.",
         "effects": {
-         "reputation": 6,
-         "boss": 3
+         "boss": 3,
+         "reputation": 6
         },
         "npc": [
          {
@@ -510,6 +706,7 @@
         "arc": {
          "end": "green-boots"
         },
+        "cutscene": "cs-hand-over",
         "book": {
          "tag": "first-session",
          "echo": {
@@ -518,12 +715,12 @@
            3
           ],
           "who": "coach",
-          "line": "\"Your lad in the green boots scored for the under-16s. Passed for the other one too. {coach.signoff}\""
+          "line": "\"I saw your lad in the green boots set one up. I wasn't there. {coach.signoff}\""
          }
         }
        },
        {
-        "text": "He signs as a keeper. Nobody saw that coming, least of all him. He saves one with his face in his first game.",
+        "text": "He signs it with his gloves on. \"What's it for corners?\" he says.",
         "effects": {
          "reputation": 5
         },
@@ -544,18 +741,14 @@
         "arc": {
          "end": "the-keeper"
         },
+        "cutscene": "cs-hand-over",
         "book": "first-session"
        }
-      ]
-     },
-     {
-      "id": "leave",
-      "label": "Leave him to enjoy it.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "leave": [
        {
         "if": "arc.way=='keeper'",
-        "text": "You leave him be. He's stayed in goal since that first Saturday, his choice now. He saves one with his face most weeks and grins every time.",
+        "text": "\"Good,\" says the lump. You can hear it tearing something in half. The lad saves one with his face. He looks over, to see if you've written it down.",
         "effects": {
          "reputation": 3
         },
@@ -576,6 +769,7 @@
         "arc": {
          "end": "the-keeper"
         },
+        "cutscene": "cs-bench",
         "book": {
          "tag": "first-session",
          "strength": 2
@@ -583,7 +777,7 @@
        },
        {
         "if": "arc.final==0",
-        "text": "He's happy on pitch three. Then one Saturday he isn't there, and his mate says he's packed it in for the swimming. You keep his old bib in the bag.",
+        "text": "\"Good,\" says the lump. You can hear it tearing something in half. A few weeks after that there's no beeping. \"He's gone swimming,\" says his mate.",
         "effects": {
          "reputation": -2
         },
@@ -607,13 +801,14 @@
         "arc": {
          "end": "packed-it-in"
         },
+        "cutscene": "cs-quiet-moment",
         "book": {
          "tag": "first-session",
          "strength": 1
         }
        },
        {
-        "text": "He stays on pitch three, and he passes now, mostly. His dad shakes your hand every Saturday without saying why.",
+        "text": "\"Good,\" says the lump. You can hear it tearing something in half. The lad scores three, and he sets up two for the girl on the end. There are three beeps. He doesn't say anything about the other two.",
         "effects": {
          "reputation": 3
         },
@@ -626,6 +821,7 @@
         "arc": {
          "end": "green-boots"
         },
+        "cutscene": "cs-bench",
         "book": {
          "tag": "first-session",
          "strength": 2
@@ -633,23 +829,10 @@
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "coach",
-      "pick": "coach"
-     },
-     {
-      "slot": "dad",
-      "pick": "dad"
-     }
-    ]
+    }
    },
-   "hint": "A season on, the lad in green boots",
-   "look": {
-    "chip": "A season on"
-   }
+   "hint": "The academy wants a name off you",
+   "stage": "3d"
   }
  ]
 }
