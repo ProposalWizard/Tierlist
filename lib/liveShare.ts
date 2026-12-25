@@ -233,6 +233,13 @@ export function saysPlan(text: string): boolean {
 }
 
 /** What state.json holds. Times are ms since 1970. */
+/** Our page was left for another app or tab: what still worked while it was out of sight. */
+export interface AwayNote {
+  /** Milliseconds into the share. `to` null = still away. */
+  from: number; to: number | null;
+  /** Seconds the page was awake, pictures taken, lines heard, answers spoken. */
+  beats: number; pictures: number; words: number; spoke: number;
+}
 export interface LiveState {
   code: string;
   who: string;
@@ -257,6 +264,8 @@ export interface LiveState {
   lines: number;
   /** The page of our site they are on ("" = not known, or not our site). */
   page: string;
+  /** Times our page was left for another app or tab. */
+  away: AwayNote[];
   /** The server's clock when this was saved. */
   savedAt: number;
 }
@@ -296,6 +305,8 @@ export function cleanState(raw: unknown, code: string, savedAt: number): LiveSta
     hearing: str(r.hearing, 300),
     lines: Math.max(0, Math.floor(num(r.lines))),
     page: cleanPage(r.page),
+    away: (Array.isArray(r.away) ? r.away : []).slice(-20).filter((x): x is Record<string, unknown> => !!x && typeof x === "object")
+      .map((x) => ({ from: num(x.from), to: x.to == null ? null : num(x.to), beats: num(x.beats), pictures: num(x.pictures), words: num(x.words), spoke: num(x.spoke) })),
     savedAt,
   };
 }
