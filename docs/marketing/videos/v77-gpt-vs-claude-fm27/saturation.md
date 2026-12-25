@@ -7,3 +7,5 @@ MEASURED: 10 YouTube searches, 25 Dec, about 25 results each. Rough: search move
 - The format on other games: FIFA 27 1.71M, FIFA 26 1.10M, NBA 2K26 744k, GTA 6 331k, NBA 2K27 221k.
 - FC 27 for comparison: at least 8 AI-build videos, 46k to 1.7M, two big ones in the last 10 days.
 - Weak side: menus look duller than a 3D match, and few people type "ai football manager".
+
+**Added 25 Dec, the mission:** Harry chose "save Man United from relegation". It is real: they are 20th with 11 points from 16 games. No AI-builds-FM27 video with this mission came up in 22 more searches. The numbers are in `../v79-ai-saves-man-united/saturation.md`.

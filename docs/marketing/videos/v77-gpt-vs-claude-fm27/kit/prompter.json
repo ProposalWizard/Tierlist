@@ -6,6 +6,12 @@
   "t": "This is Football Manager 27, made by ChatGPT. And this one's made by Claude. One prompt, two hours, no help from me."
  },
  {
+  "k": "M0",
+  "c": "OPEN · OVER THE TWO GAMES (voice-over, film LAST)",
+  "q": "Over the real table at Christmas, United at the bottom. True on 25 Dec 2026.",
+  "t": "Both games give me the same problem. Man United are bottom of the league at Christmas, and I've got to keep them up."
+ },
+ {
   "k": "G2",
   "c": "OPEN · OVER THE TWO GAMES (voice-over, film LAST)",
   "q": "SAY ONLY IF a judge really guessed wrong when you asked them. Otherwise say: Three people played both without knowing which was which, and then they scored them.",
@@ -24,6 +30,12 @@
   "t": "So the judges are Mikey, Leo, and [MATE], who's lost whole weekends to Football Manager."
  },
  {
+  "k": "M1",
+  "c": "F02 · OPEN + RULES (DJI, to camera)",
+  "q": "Real table on screen. If United have played since, still say 'at Christmas'.",
+  "t": "The table's real. Eleven points from sixteen games, that's where United were on Christmas Day. The players are all made up."
+ },
+ {
   "k": "R1",
   "c": "F02 · OPEN + RULES (DJI, to camera)",
   "q": "Rules card on screen. Count on your fingers.",
@@ -34,6 +46,18 @@
   "c": "F02 · OPEN + RULES (DJI, to camera)",
   "q": "That is all the rules. The rest is explained when it happens.",
   "t": "I play eight challenges on each game, for forty points, and the last one is getting myself sacked. The judges have the other sixty."
+ },
+ {
+  "k": "W1",
+  "c": "F03 · THE PROMPT (OBS screen)",
+  "q": "Claude chat on screen. Paste PROMPT A from START-PROMPT.md and press Enter.",
+  "t": "They both get the same prompt, so I'm asking Claude to write it."
+ },
+ {
+  "k": "W2",
+  "c": "F03 · THE PROMPT (OBS screen)",
+  "q": "ChatGPT chat on screen. Paste the fairness check with Claude's prompt under it. Read out what it changed.",
+  "t": "And because Claude's in the competition, ChatGPT gets to check it for anything unfair."
  },
  {
   "k": "P1",
@@ -98,7 +122,8 @@
  {
   "k": "L1",
   "c": "F09 · THE LADDER (OBS + webcam)",
-  "t": "Challenge one. Can I actually take the job?"
+  "t": "Challenge one. Give me the United job, and show me they're bottom.",
+  "q": "Look for three things: 20th, 16 played, 11 points."
  },
  {
   "k": "L2",
@@ -121,26 +146,32 @@
  {
   "k": "L5",
   "c": "F09 · THE LADDER (OBS + webcam)",
-  "q": "One game only. No second go, in either game.",
+  "q": "A throwaway save, so it does not hurt the mission. One game only. No second go, in either game.",
   "t": "Five. My striker's going in goal. I should lose this."
  },
  {
   "k": "L6",
   "c": "F09 · THE LADDER (OBS + webcam)",
-  "q": "Use the instant result button.",
-  "t": "Six. Finish the season. Fourteen games, then a table."
+  "q": "Your main save. Try to win. Watch the last game, use the instant result button for most of the others.",
+  "t": "Six is the mission. Twenty-two games, and I'm actually trying this time."
+ },
+ {
+  "k": "L6b",
+  "c": "F09 · THE LADDER (OBS + webcam)",
+  "q": "After each game's season. Read it off the final table. Say it once per game.",
+  "t": "So in [AI]'s game, United finish [POSITION] with [POINTS] points. They [STAY UP / GO DOWN]."
  },
  {
   "k": "L7",
   "c": "F09 · THE LADDER (OBS + webcam)",
-  "q": "Count your own results on paper, on camera.",
-  "t": "Seven. I'm checking the maths. Three for a win, one for a draw. Does it add up?"
+  "q": "Count your own results on paper, on camera. Start from 11.",
+  "t": "Seven. I'm checking the maths. United started on eleven, so eleven plus my results. Does it add up?"
  },
  {
   "k": "L8",
   "c": "F09 · THE LADDER (OBS + webcam)",
-  "q": "Worst team you can pick. One season at most.",
-  "t": "And eight. New save. I'm going to lose on purpose until somebody sacks me."
+  "q": "New save, worst team you can pick. One season at most.",
+  "t": "And eight. New save, and I'm taking United down on purpose until somebody sacks me."
  },
  {
   "k": "L9",
@@ -152,7 +183,7 @@
   "k": "J1",
   "c": "F11 · BLIND PANEL (voice-over, any time)",
   "q": "Record into the DJI or phone. Used over the judges' clips.",
-  "t": "The judges get Game A and Game B, ten minutes on each. Same job in both: take the club that's tipped to finish last, and get them as high as you can."
+  "t": "The judges get Game A and Game B, ten minutes on each. Same job in both: United are bottom at Christmas, and they've got to keep them up."
  },
  {
   "k": "J3",
