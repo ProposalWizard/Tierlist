@@ -83,3 +83,5 @@ export class Lost extends Error { constructor(message = "The sign-in has run out
 export class Plain extends Error { readonly retry: boolean; readonly again?: number; constructor(message: string, retry = false, again?: number) { super(message); this.name = "Plain"; this.retry = retry; this.again = again; } }
 /** Thrown by `g.save()`: whatever was about to happen must not happen. Never catch it. */
 export class Stopped extends Error { constructor() { super("stopped"); this.name = "Stopped"; } }
+/** What the log may say about an error: its name and its own words, but no address (the one of a running upload is as good as a key) and no piece of a broken answer. */
+export const forLog = (x: unknown): string => (x instanceof SyntaxError ? x.name : x instanceof Error ? `${x.name}: ${x.message.slice(0, 300).replace(/\S*:\/\/\S*/g, "(address)")}` : "trouble");

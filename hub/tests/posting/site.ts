@@ -110,7 +110,7 @@ export class Site {
   /** The address book: it adds up what the whole hub used today. Nobody has a phone there, and there are no app keys. */
   private book = { idFromName: () => "directory", get: () => ({ phonesOf: async () => [], appSealed: async () => null, tally: async (m: { read: number; wrote: number }) => { this.used.read += m.read; this.used.wrote += m.wrote; return { day: new Date(this.w.time.now).toISOString().slice(0, 10), ...this.used, days: [] }; } }) };
   private bucket = {
-    put: async (k: string, b: Uint8Array) => { this.files.set(k, b); return {}; }, get: async (k: string) => { const b = this.files.get(k); return b ? { arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) } : null; },
+    put: async (k: string, b: Uint8Array) => { this.files.set(k, b); if (k.startsWith("backups/")) this.w.judge.copied(k); return {}; }, get: async (k: string) => { const b = this.files.get(k); return b ? { arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) } : null; },
     list: async (o: { prefix: string }) => ({ objects: [...this.files.keys()].filter((k) => k.startsWith(o.prefix)).map((key) => ({ key })) }), delete: async (k: string) => { this.files.delete(k); }, head: async () => null,
   };
   /** The clock goes off. Only one can run at a time, and Cloudflare stops it after 15 minutes. */
@@ -134,7 +134,7 @@ export class Site {
   }
   get engine() { return (this.space as unknown as { engine: Engine }).engine; }
   /** Tonight's copy, made right now. */
-  copy(day: string) { this.files.set(`backups/${this.id}/${day}.json.gz`, pack(this.engine.db)); }
+  copy(day: string) { const k = `backups/${this.id}/${day}.json.gz`; this.files.set(k, pack(this.engine.db)); this.w.judge.copied(k); }
   /** Gives its memory back. A test that plays hundreds of scenes would otherwise hold on to hundreds of databases. */
   close() { this.life++; this.down = true; this.made.clear(); this.files.clear(); this.db.close(); }
 
@@ -162,6 +162,6 @@ export class Site {
 /** What is on the screen, as the judge writes it down. */
 export function seen(p: T.PostView): Seen {
   const key = (u: string | null) => (u ? new URL(u).pathname.slice(3).split("/").map(decodeURIComponent).join("/") : null);
-  return { post: p.id, video: p.video.id, files: p.files.map((f) => key(f.url)!), cover: key(p.video.poster), at: p.at ?? 0, again: p.repeatOk, to: Object.fromEntries(p.targets.filter((t) => t.state !== "cancelled").map((t) => [t.accountId, { title: t.text.title, text: t.text.text, options: JSON.stringify(t.options ?? {}) }])) };
+  return { post: p.id, video: p.video.id, files: p.files.map((f) => key(f.url)!), cover: key(p.video.poster), at: p.at ?? 0, again: false, to: Object.fromEntries(p.targets.filter((t) => t.state !== "cancelled").map((t) => [t.accountId, { title: t.text.title, text: t.text.text, options: JSON.stringify(t.options ?? {}) }])) };
 }
 export { HUB, SEC, MIN };

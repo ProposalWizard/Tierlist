@@ -36,6 +36,11 @@ describe("the next step", () => {
     expect([harry, helper, viewer].map(say)).toEqual(["[Say yes to the post]", "Waiting for Harry or Mikey", "Waiting for Harry or Mikey"]);
     w.as(harry, "post.approve", { id: p.id }); for (const who of [harry, helper, viewer]) expect(say(who)).toBe("Goes out tomorrow, 18:00 to Knowit Ball");
   });
+  it("doesn't ask for a yes that nobody can give yet", () => {
+    const { w, v, yt, say } = start(); w.upload(mikey, v.id); w.as(harry, "post.prepare", { videoId: v.id, day: "2026-12-29", time: "18:00", accounts: [{ accountId: yt.id }] }); expect(say(harry)).toBe("[Say yes to the post]");
+    w.in((c) => c.t.accounts.patch(yt.id, { state: "lost" })); const p = w.as(harry, "video.get", { id: v.id }).posts[0]!; expect([...p.problems, ...p.targets.flatMap((t) => t.problems)].map((x) => x.level)).toContain("stop");
+    expect([harry, helper, viewer].map(say)).toEqual(["[Fix the post]", "[Fix the post]", "Can't go out yet"]);
+  });
   it("says which version goes out when a newer one came in, and offers what helps", () => {
     const { w, v, yt, next, say, card } = start(), newest = () => w.as(harry, "video.get", { id: v.id }).versions[0]!.id; w.upload(mikey, v.id);
     const p = w.as(harry, "post.prepare", { videoId: v.id, day: "2026-12-29", time: "18:00", accounts: [{ accountId: yt.id }] });
@@ -120,6 +125,12 @@ describe("the history", () => {
     expect(w.as(harry, "video.forget", { id: v.id })).toEqual({ gone: 2 }); expect(all()).not.toMatch(/secret|say a word|Real Madrid 2018/); expect(kinds()).toEqual(["working", "stage", "video_made"]);
     expect(w.as(harry, "events.list", { videoId: v.id }).map((e) => e.text)).toEqual(["001 One on one: Making the images", "001 One on one: Idea to Making", "001 One on one"]); expect(w.as(harry, "video.forget", { id: v.id })).toEqual({ gone: 0 });
   });
+  it("changes only the name in the lines that stay, also when an old one is one letter or the start of the new one", () => {
+    for (const old of ["1", "The slip"]) {
+      const w = world(), v = w.as(harry, "video.create", { kind: "short", title: old }), title = "The slip that cost the title"; w.clock.now += 11 * 60_000; w.as(harry, "video.update", { id: v.id, title }); w.as(harry, "video.update", { id: v.id, stage: "making" }); w.as(claude, "video.working", { id: v.id, text: "Making version 1 of The slip" });
+      w.as(harry, "video.forget", { id: v.id }); expect(w.as(harry, "events.list", { videoId: v.id }).map((e) => e.text)).toEqual([`001 ${title}: Making version 1 of The slip`, `001 ${title}: Idea to Making`, `001 ${title}`]);
+    }
+  });
   it("writes a line for each of many, and sends no message for each of them", () => {
     const { w, v } = told(), ids = [v.id, ...[1, 2, 3].map((i) => w.as(harry, "video.create", { title: `Another ${i}` }).id)]; w.as(harry, "hook.save", { name: "Everything", url: "https://example.com/x", kinds: ["changed", "stage"] });
     const jobs = () => w.in((c) => c.count("SELECT count(*) n FROM jobs WHERE kind='hook.send'")), of = (id: string) => w.as(harry, "events.list", { videoId: id }).map((e) => e.kind);
@@ -137,6 +148,8 @@ describe("the history", () => {
     tick(); w.as(harry, "post.approve", { id: p.id, at: w.clock.now + 60_000 }); expect(news()).toEqual(["Harry: Said yes to the post for Mon 28 Dec, 20:02"]);
     tick(); w.in((c) => { const [a, b] = targetsOf(c, p.id); targetDone(c, a!, { externalId: "x", link: "https://youtu.be/x", at: c.now, source: "hub" }); targetFailed(c, b!, "TikTok said: the video is too long."); });
     expect(news()).toEqual(["The hub: It did not go out on Knowit: Daily (TikTok said: the video is too long.)", "The hub: It went out on Knowit Ball https://youtu.be/x"]);
+    // Something that has to come off there again is no post that failed.
+    tick(); w.in((c) => c.event("post_failed", { videoId: v.id, postId: p.id, accountId: yt.id, text: `001 One on one on Knowit Ball: it had gone public on YouTube before it could be taken back. The hub made it private again.`, data: { link: "https://studio.youtube.com/video/x/edit" } })); expect(news()).toEqual(["The hub: Taking it back from Knowit Ball (It had gone public on YouTube before it could be taken back. The hub made it private again.) https://studio.youtube.com/video/x/edit"]);
     tick(); w.in((c) => targetByHand(c, targetsOf(c, p.id)[1]!)); tick(); w.as(harry, "post.handDone", { targetId: p.targets[1]!.id, link: "https://tiktok.com/x" }); expect(news()).toEqual(["Harry: Posted it on Knowit: Daily by hand https://tiktok.com/x", "The hub: Time to post it by hand on Knowit: Daily"]);
     expect(read().every((l) => !/Today|Tomorrow|Yesterday|undefined|null/.test(l.says))).toBe(true);
   });

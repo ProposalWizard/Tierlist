@@ -1,7 +1,8 @@
 # Building in the hub: the practical guide
 
 Read `DESIGN.md` first (what must always be true). This page says how to add to the hub without breaking it or doing
-something twice. The code is dense on purpose; every file starts with a sentence that says what it is for.
+something twice. The code is dense on purpose; every file starts with a sentence that says what it is for. What is easy to get wrong
+is in `TRAPS.md`, one short list for each part of the code: read the one for the part you change.
 
 ## Run it
 
@@ -16,7 +17,10 @@ node scripts/dev.mjs --port 5190 --data mine --pretend  # also starts pretend Yo
 - Every `--data` name keeps its own data in `.dev/<name>`, so several people can run side by side. Use your own port and name.
 - Start it in the background and leave it running; it reloads by itself. Stop only what you started.
 - Checks: `npx tsc -p tsconfig.json` (screens, rules, tests), `npx tsc -p tsconfig.worker.json` (server), `npx vitest run`,
-  `node scripts/live-check.mjs --site http://127.0.0.1:5190` (from outside; it does only harmless things, so it also runs on the real site).
+  `node scripts/live-check.mjs --site http://127.0.0.1:5190` (from outside; it signs in as the made-up people, so only on a local site
+  or the test copy, never on the real one).
+- `node scripts/check-site.mjs` looks at the finished site, the way it goes online: secrets left in the built files, the headers, the
+  page source. It builds it, runs it on this machine only, and stops it again (half a minute). Run it after a change to a door, a header or the build.
 - Pictures: `node scripts/shot.cjs 5190 <folder> harry '/knowitball/plan@plan' --size=390,1280 --look=light,dark [--full]`.
   It also prints the page height, whether it is too wide, and every browser error. For clicks write a small Playwright script
   (`require('playwright')` works anywhere; sign in with `POST /api/login` and an `origin` header, as `shot.cjs` does).
@@ -130,6 +134,7 @@ guide wins; where you can make it clearly better, do.
 ## Before you say it is finished
 
 - Both type checks clean, all tests pass, `live-check` passes, zero page errors.
+- You changed something about how posts go out? Then the long tests in `POSTING.md` ("How to prove it again") pass as well.
 - You clicked through your own screens in a real browser: add, change, undo, wrong input, empty profile (`/harry`), a viewer,
   a very long title, 200 rows, slow network. You looked at every picture you took, phone and computer, light and dark.
 - You tried it as two people at once (Harry changes something, Mikey's open page shows it).

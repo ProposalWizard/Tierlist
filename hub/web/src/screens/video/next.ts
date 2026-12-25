@@ -1,4 +1,5 @@
 /** The one thing a video needs next, worked out from where it really is. The video page shows it on top; a card of the plan can ask it too. */
+import type { Problem } from "../../../../shared/checks";
 import { stageIndex, type PostState, type TargetState } from "../../../../shared/lists";
 import type { NewerVersion, VideoCard } from "../../../../shared/types";
 import { low, toAccounts } from "../post/say";
@@ -11,12 +12,14 @@ export interface Next {
   /** Beside the button: what happens when nobody does anything. "Version 2 goes out tomorrow, 18:00" */ news?: string;
 }
 export interface NextPost {
-  state: PostState; at: number | null; missed: boolean; targets: readonly { state: TargetState; account: { name: string } }[];
+  state: PostState; at: number | null; missed: boolean; targets: readonly { state: TargetState; account: { name: string }; problems?: readonly Pick<Problem, "level">[] }[];
+  /** What stands in its way. With a "stop" nobody can say yes to it. */ problems?: readonly Pick<Problem, "level">[];
   version?: { n: number }; /** Somebody chose this version on purpose. */ pinned?: boolean; /** One that came in after the version this post sends. */ newer?: Pick<NewerVersion, "n" | "approved" | "takes"> | null;
 }
 export interface Reader { /** May change things. */ edit: boolean; /** May say yes to a post. */ approve: boolean; /** Who may: "Harry or Mikey". */ yes: string; /** "Mon 28 Dec, 18:00" */ at: (ms: number) => string; now: number }
 type Of = Pick<VideoCard, "kind" | "stage" | "archivedAt" | "latest" | "hasScript" | "postState" | "nextPostAt" | "out">;
 
+const stuck = (p: NextPost) => [...(p.problems ?? []), ...p.targets.flatMap((t) => t.problems ?? [])].some((x) => x.level === "stop");
 /**
  * Never offers what this person can't do: somebody who may only look gets the news. Nothing at all for a video that was put away.
  * A card alone is enough. With its posts it also knows how many accounts there are, and tells a job to do by hand from one that is being sent.
@@ -40,7 +43,7 @@ export function nextStep(v: Of, me: Reader, posts?: readonly NextPost[]): Next |
   const draft = all.find((p) => p.state === "draft");
   // A post without a yes takes a newer version by itself as soon as that one is approved. So that comes before the yes to the post.
   if (draft?.newer?.takes && !draft.newer.approved && !draft.missed && me.edit) return todo(`Review version ${draft.newer.n}`, "review");
-  if (draft) return draft.missed ? (todo("Pick a new time") ?? news("Missed its time")) : draft.at == null ? (todo("Pick a time") ?? news("Has no time yet")) : me.approve ? todo("Say yes to the post") : news(`Waiting for ${me.yes}`);
+  if (draft) return draft.missed ? (todo("Pick a new time") ?? news("Missed its time")) : draft.at == null ? (todo("Pick a time") ?? news("Has no time yet")) : stuck(draft) ? (todo("Fix the post") ?? news("Can't go out yet")) : me.approve ? todo("Say yes to the post") : news(`Waiting for ${me.yes}`);
 
   if (v.out > 0) return { say: "See the numbers", part: "post", todo: true };
   // Somebody called it posted, but the hub never heard where.

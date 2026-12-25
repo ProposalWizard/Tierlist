@@ -27,6 +27,7 @@ claude mcp add --transport http --scope user knowitball https://hub.knowitball.w
 No browser there? Make a key in the hub (Settings, "Claude and other chats", **Make a key**). It shows you the finished line with the key in it.
 
 **Claude Code in the cloud.** Nothing to do: a session has the connectors of your Claude account. You can't sign in from inside a session, so press **Connect** in the Claude app first.
+To send files from there, allow the hub's address once: the first line of part 6.
 
 ## 2. Join Grok or another bot
 
@@ -68,7 +69,7 @@ The hub keeps the name, the time and the person's own words. A yes counts for ex
 | Where are the gaps this week? | `calendar` | every day, and every account against its weekly target |
 | Which ones are waiting for me? | `find` | one line a video, by stage, person, series or a word |
 | Read me the script of 047 | `open` | the script, with the pictures and links that stand in it |
-| I'm making the Messi short now, it goes up tonight | `save_video` | makes it or changes it, and everybody sees that you are on it |
+| I'm making the Messi short now, it goes up tonight | `save_video` | makes it or changes it, and its page says that you are on it |
 | Write the script with me | `write` | keeps it. If somebody changed it meanwhile, nothing is overwritten |
 | Read the notes and fix them | `notes` | the open ones with their moment. It answers and ticks them off |
 | Put this file up as the next version | `upload` | one line to run that sends the file straight to the hub |
@@ -81,6 +82,14 @@ The hub keeps the name, the time and the person's own words. A yes counts for ex
 | Footy Fan said yes | `save_partner` | keeps the list of creators we work with |
 | Is there a job for you? | `jobs` | what people left for Claude, or for one of us |
 
+It also understands:
+
+- **Other words on one platform.** "On TikTok call it 'Did he mean it?'" is kept with the video, and every post takes it there.
+- **Who is on what.** "I'm on the Messi one" shows on the video's page. "I've stopped" takes it away. It also ends by itself: after a day, when the post is booked, or when a new version comes in.
+- **All of them at once.** "Which notes are still open?" needs no video. "What did the game dev bot send, and was it used?" lists what somebody brought.
+- **Further ahead.** "What's planned until the end of January?" The calendar goes up to 62 days.
+- **Taking it back.** "Put that away", "bring it back", "open that job again".
+
 ## 5. What it costs
 
 A chat pays for what it reads: the list of tools, and every answer. Measured on 25 December 2026 with 90 videos. A token is about 3.6 letters.
@@ -88,19 +97,19 @@ A chat pays for what it reads: the list of tools, and every answer. Measured on 
 | What a chat reads | Letters | Tokens, about |
 |---|---|---|
 | The first words (what the hub is, the promises) | 1,412 | 390 |
-| All tools of your own Claude | 14,532 | 4,040 |
-| The same for a chat with both profiles | 15,736 | 4,370 |
-| All tools of the job "Runs the posting" | 12,414 | 3,450 |
-| All tools of the job "Makes videos" | 10,531 | 2,930 |
-| All tools of the job "Brings game news" | 8,346 | 2,320 |
-| All tools of the job "Finds ideas and people" | 8,381 | 2,330 |
-| All tools of the job "Only looks" | 3,337 | 930 |
-| What's on today | 2,181 | 610 |
-| This week's calendar | 1,763 | 490 |
+| All tools of your own Claude | 14,672 | 4,080 |
+| The same for a chat with both profiles | 15,889 | 4,410 |
+| All tools of the job "Runs the posting" | 12,603 | 3,500 |
+| All tools of the job "Makes videos" | 10,593 | 2,940 |
+| All tools of the job "Brings game news" | 8,340 | 2,320 |
+| All tools of the job "Finds ideas and people" | 8,470 | 2,350 |
+| All tools of the job "Only looks" | 3,365 | 930 |
+| What's on today | 2,242 | 620 |
+| This week's calendar | 2,211 | 610 |
 | All 90 videos, one line each | 7,688 | 2,140 |
-| One video | 552 | 150 |
+| One video | 577 | 160 |
 | The script of a short | 1,110 | 310 |
-| The script of a ten-minute video | 7,356 | 2,040 |
+| The script of a ten-minute video | 7,354 | 2,040 |
 | Results of four weeks, in full | 2,147 | 600 |
 | Results, "just what matters" | 703 | 200 |
 | What works on TikTok | 1,696 | 470 |
@@ -109,7 +118,7 @@ A chat pays for what it reads: the list of tools, and every answer. Measured on 
 - **A whole working day** on the real content was 36 to 42 calls and 35,000 to 44,000 letters: about 10,000 to 12,000 tokens, as much as one long article.
 - **Claude Code reads only the first words and the names** of the tools at the start, about 430 tokens. It loads a tool when it needs one.
 - **In a normal Claude chat**, pick "Load tools when needed" for it, or switch the connector off in chats that have nothing to do with videos.
-- Videos and pictures never go through a chat. It gets a link to send them or fetch them. It sees frames of a version only when it asks, one sheet at a time.
+- Videos and pictures never go through a chat. It gets a link to send them or fetch them. It sees frames of a version only when it asks, one sheet at a time. A sheet counts for about 1,900 tokens (Anthropic's rule of thumb, not measured).
 - A long list or a long script comes in parts, with how to get the rest.
 
 What you get for it: every Claude knows the same things at the same moment. What Mikey's Claude writes, Harry's reads. It works on a phone, and nobody has to copy anything from one chat to another.
@@ -118,6 +127,7 @@ What you get for it: every Claude knows the same things at the same moment. What
 
 | You see | Why | Do this |
 |---|---|---|
+| The file won't go up from a cloud chat ("CONNECT tunnel failed, response 403") | A Claude chat in the cloud only reaches the addresses on its list. The tools work there without it, sending files doesn't | Open the cloud menu in the title bar, **Edit**, **Network access**, and add `hub.knowitball.workers.dev` under **Allowed domains**. Then ask it to try again |
 | It asks you to connect again | You changed your password, pressed **Sign out** in Settings, or didn't use it for 90 days | Press **Connect** again |
 | "Failed" in Claude Code, with a key | The key was switched off or not copied whole. With a key it never offers to sign in | `claude mcp remove knowitball`, make a new key, add it again |
 | Connected, but Claude knows nothing of the hub | It is switched off in this chat | **+**, then **Connectors** |
@@ -171,4 +181,4 @@ node hub.mjs help                                           everything else
 
 **Signing in, in numbers.** A code lives 2 minutes and works once; used twice, it ends the chat it made. An access token lives an hour. The refresh token changes on every use and lives 90 days from the last one. The old one is good for one more minute, for an app that lost the answer; after that, using it ends the chat. A new password ends that person's signed-in chats, and leaves the keys alone. `knock()` is asked on every call, so whatever ends, ends at once.
 
-**Not known yet.** Which `Origin` the Claude app sends (a refused one is in the log). Whether a Grok team bot can hold a key in a header. How big a picture claude.ai takes in an answer. What Anthropic and Grok say about all this, with sources: `docs/connector-facts.md`.
+**Not known yet.** Which `Origin` the Claude app sends (a refused one is in the log). Whether a Grok team bot can hold a key in a header. How big a picture claude.ai takes in an answer: a sheet of frames stays under 105 KB (`SHEET_MOST` in `shared/sheet.ts`), because an answer there may have about 150,000 letters. What Anthropic and Grok say about all this, with sources: `docs/connector-facts.md`.

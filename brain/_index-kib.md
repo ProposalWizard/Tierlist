@@ -51,4 +51,5 @@ RUL-KIB-017 | Every long YouTube video may use real club badges; the 3D players,
 RUL-KIB-018 | Never judge a video by stills alone; before showing Harry a remake or reference-based video, compare motion, brightness, pace and facecam against the reference with compare.py. | process,rule,client-kib
 RUL-KIB-019 | [SUPERSEDED] Every Knowitball explainer and long video is voiced by Harry's clone by default; Harry records only the facecam lines (his real voice, for lip sync). | client-kib
 RUL-KIB-020 | The voice clone is NOT the default yet; Harry records his own voiceovers until a Professional Voice Clone wins a blind test against his real voice. | client-kib
-RUL-KIB-021 | Devlogs are full videos as well as shorts, and each one is made from the patch notes plus real versions of the game run again from the project's history (before) and today's game (after). | process,client-kib
+RUL-KIB-021 | [SUPERSEDED] Devlogs are full videos as well as shorts, and each one is made from the patch notes plus real versions of the game run again from the project's history (before) and today's game (after). | process,client-kib
+RUL-KIB-022 | Devlogs show a past build as the game right now, built alongside the audience, about 10 episodes up to today's game and the closed beta; never then-against-now, no who-we-are or can't-code intro. | rule,client-kib
