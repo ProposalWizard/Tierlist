@@ -84,5 +84,8 @@ CREATE INDEX jobs_busy ON jobs (busyUntil) WHERE busyUntil IS NOT NULL;
 
 -- review: which picture of a static a note is on, counted from 0
 ALTER TABLE notes ADD COLUMN page INTEGER;
+/* video lane: whose chat or bot wrote a page, for its history */
+ALTER TABLE docs ADD COLUMN changedLabel TEXT;
+ALTER TABLE docRevs ADD COLUMN label TEXT;
 `,
 ];
