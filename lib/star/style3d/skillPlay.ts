@@ -38,7 +38,7 @@ export const SKILL_PLAY = {
   slack: 0.5, pullS: 0.3, pullMax: 3,
   /** The ball eases from one path to the other over this long at least: into the move, and back out (s); and never
    *  gains on the path it is joining by more than this (m/s), so a long way back is a knock ahead and not a shot. */
-  ballIn: 0.12, ballOut: 0.26, ballGain: 9,
+  ballIn: 0.1, ballOut: 0.26, ballGain: 9,
   /** How quickly the move squares up to the goal if he was running across (per second). */
   square: 7,
   /** How quickly a man you have beaten comes round to run after you (radians a second). */
@@ -57,12 +57,21 @@ export function leaveAt(i: SkillInfo): { t: number; foot: "L" | "R" } {
   return best;
 }
 
+/** The way in: at least `fadeIn` long up to the first touch. */
+function leadIn(i: SkillInfo, from: number, rate: number) {
+  const firstAt = i.touches.find(([t]) => t > from)?.[0] ?? 0;
+  return { firstAt, lead: Math.min(rate, (firstAt - from) / (SKILL_PLAY.fadeIn + 1 / 60)) };
+}
+
 interface Playing {
   n: number; id: string; clip: string; info: SkillInfo;
   /** A man who has been sold (not the one with the ball). */
   sold: boolean;
   /** The clip's own clock, how fast it runs, and when the run loop takes over. */
-  t: number; rate: number; leave: { t: number; foot: "L" | "R" };
+  t: number; rate: number;
+  /** Up to his first touch he goes no faster than this, so boot and ball are both fully in the move by then. */
+  firstAt: number; lead: number;
+  leave: { t: number; foot: "L" | "R" };
   /** Real seconds since it began; since he left it (-1: still in it); and how far the clip had turned him by then. */
   age: number; out: number; turned: number;
   /** Where he stands, the pace he came in with, and the way the clip's straight on points. */
@@ -154,7 +163,7 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
     if (!b.play.play(clip, { fade: SKILL_PLAY.fadeIn, from: t, once: true })) return false;
     plays.set(b, {
       ...(was ?? { age: 0, out: -1, turned: 0, state: "", x: b.x, y: b.y, vx: b.vx, vy: b.vy, yaw: b.yaw }),
-      n: skill.n, id: skill.id, sold, clip, info, t, rate: move ? move.rate : SOLD_PLAY.rate, leave: leaveAt(info), hx: h.x, hz: h.z,
+      n: skill.n, id: skill.id, sold, clip, info, t, rate: move ? move.rate : SOLD_PLAY.rate, ...leadIn(info, t, move ? move.rate : SOLD_PLAY.rate), leave: leaveAt(info), hx: h.x, hz: h.z,
     });
     b.state = `skill:${clip}`;
     b.turn = undefined;
@@ -174,7 +183,7 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
   const carry = (b: SkillBody, P: Playing, fig: EngineFrameFigure, dt: number, ahead: number, pulled: boolean) => {
     const S = SKILL_PLAY, first = P.age === 0;                 // this frame he has already been moved, by the run
     P.age += dt;
-    P.t = Math.min(P.info.duration - 0.02, P.t + dt * run!.rate * P.rate);
+    P.t = Math.min(P.info.duration - 0.02, P.t + dt * (P.t < P.firstAt ? P.lead : run!.rate * P.rate));
     P.yaw += wrap(ahead - P.yaw) * Math.min(1, dt * S.square);
     const h = hipsAt(b, P.clip, P.t), dx = h.x - P.hx, dz = h.z - P.hz, c = Math.cos(P.yaw), s = Math.sin(P.yaw);
     P.hx = h.x; P.hz = h.z;

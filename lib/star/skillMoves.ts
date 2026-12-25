@@ -35,9 +35,9 @@ export interface SkillMove {
 
 export const SKILL_MOVES: SkillMove[] = [
   { id: "bodyfeint", name: "Body feint", technique: 40, flick: "sell", from: 0.1, rate: 1.4, line: "Drop the shoulder one way, push it the other." },
-  { id: "stepover", name: "Step-over", technique: 45, flick: "sell", from: 0.03, rate: 1.5, line: "Your foot goes round the ball, then the other one takes it away." },
+  { id: "stepover", name: "Step-over", technique: 45, flick: "sell", from: 0.03, rate: 1.55, line: "Your foot goes round the ball, then the other one takes it away." },
   { id: "chop", name: "Chop", technique: 50, flick: "cut", from: 0.05, rate: 1.2, line: "Plant, and cut it hard across him with the inside." },
-  { id: "ballroll", name: "Ball roll", technique: 54, flick: "out", from: 0.05, rate: 1.45, line: "Roll it across you with the sole and go." },
+  { id: "ballroll", name: "Ball roll", technique: 54, flick: "out", from: 0.07, rate: 1.45, line: "Roll it across you with the sole and go." },
   { id: "dragback", name: "Drag-back", technique: 58, flick: null, from: 0.05, rate: 1.3, line: "Stop it with the sole, pull it back, away from him." },
   { id: "fakeshot", name: "Fake shot", technique: 62, flick: "cut", from: 0.16, rate: 1.45, line: "Shape to shoot, let him dive in, cut it back." },
   { id: "croqueta", name: "La Croqueta", technique: 66, flick: "out", from: 0.03, rate: 1.3, line: "Right foot to left foot, straight past him." },
@@ -45,7 +45,7 @@ export const SKILL_MOVES: SkillMove[] = [
   { id: "cruyff", name: "Cruyff turn", technique: 74, flick: null, from: 0.1, rate: 1.25, line: "Shape to cross, drag it behind your standing leg." },
   { id: "fakeflick", name: "Fake-shot flick", technique: 78, flick: "out", from: 0.1, rate: 1.3, line: "Shape to shoot, flick it with the outside instead." },
   { id: "elastico", name: "Elastico", technique: 84, flick: "sell", from: 0.03, rate: 1.2, line: "Out and back in one touch. He has already gone." },
-  { id: "roulette", name: "Roulette", technique: 88, flick: "out", from: 0.05, rate: 1.55, line: "Sole, spin, sole: he meets your back." },
+  { id: "roulette", name: "Roulette", technique: 88, flick: "out", from: 0.09, rate: 1.6, line: "Sole, spin, sole: he meets your back." },
 ];
 
 /**
