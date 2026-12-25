@@ -33,7 +33,7 @@ export interface FileRow {
 export type FileUse =
   | { to: "version"; videoId: string; note?: string; group?: string; of?: number; index?: number; /** The number in its own name ("v3"). Used when nothing here has it or a higher one. */ n?: number }
   | { to: "poster"; versionId: string } | { to: "sheet"; versionId: string } | { to: "cover"; videoId: string } | { to: "swipe"; swipeId: string }
-  | { to: "swipe-thumb"; swipeId: string } | { to: "swipe-sheet"; swipeId: string } | { to: "board"; boardId: string } | /** Something to cut from, not a version: it goes on the video's whiteboard. */ { to: "clip"; videoId: string } | { to: "doc"; docId: string } | { to: "account"; accountId: string } | { to: "loose" };
+  | { to: "swipe-thumb"; swipeId: string } | { to: "swipe-sheet"; swipeId: string } | { to: "board"; boardId: string } | /** Something to cut from, not a version: it goes on the video's whiteboard. */ { to: "clip"; videoId: string; /** Words that lie under it on the whiteboard. */ note?: string } | { to: "doc"; docId: string } | { to: "account"; accountId: string } | { to: "loose" };
 
 export interface Doc { id: string; videoId: string | null; kind: "script" | "page"; title: string; body: string; rev: number; by: string; via: Via; label?: string | null; at: number; changedBy: string; changedVia: Via; changedLabel?: string | null; changedAt: number; archivedAt: number | null }
 export interface DocRev { id: string; docId: string; rev: number; body: string; by: string; via: Via; label: string | null; at: number }

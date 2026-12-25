@@ -1,7 +1,7 @@
 /** The swipe file: links read the same way however they were shared, strangers' pages kept at arm's length, one card per post. */
 import { describe, expect, it } from "vitest";
 import { cleanLink, embedOf, idFromLink, isShortLink, linkIn, linkKey, makerFromLink, nameFor, openWeb, ourOwn, shutNote, siteOf } from "../shared/link";
-import { asTitle, CALLS, FULL, lookAtSome, lookUp, metaOf, notHome, pageSays, pictureFrom, pictureType, plain, Refused, type Door } from "../worker/engine/lookup";
+import { asTitle, CALLS, FULL, lookAtSome, lookUp, metaOf, notHome, pageSays, pictureFrom, pictureType, plain, Refused, type Door, tiktokSays } from "../worker/engine/lookup";
 import { beatOf, choicesIn, fits, followersOf, formatFrom, pointsOf, type Wanted } from "../web/src/screens/swipe/find";
 import { handedOver } from "../web/src/screens/save/from";
 import { claude, harry, helper, mikey, viewer, world } from "./world";
@@ -64,6 +64,14 @@ describe("reading a page", () => {
     const o = open(), t = await lookUp("https://vm.tiktok.com/ZNabc123/", o.door); expect(t.url).toMatch(/^https:\/\/www\.tiktok\.com\/@\w+\/video\/\d+$/); expect(t.title).not.toContain("#"); expect(t.author).toMatch(/^@/); expect(t.kind).toBe("short");
     const f = await lookUp("https://www.facebook.com/share/r/1AbC/", open().door); expect(f.url).toMatch(/^https:\/\/www\.facebook\.com\/reel\/\d+\/$/); expect(f.note).toMatch(/Facebook doesn't let other sites read its posts/);
     await expect(lookUp("https://vm.tiktok.com/gone/", open().door)).rejects.toThrow(/doesn't lead to a TikTok post any more/);
+  });
+  it("reads a TikTok from its own page: its card for other sites says the same about every video", async () => {
+    const link = "https://www.tiktok.com/@guy/video/7301112223334445556", o = open(), t = await lookUp(link, o.door); expect(o.asked).toEqual([link]); expect(t.title!.length).toBeGreaterThan(5); expect(t.title).not.toMatch(/#|TikTok - Make/); expect(t.author).toMatch(/^@/); expect(t.authorUrl).toBe(`https://www.tiktok.com/${t.author}`); expect(t.seconds).toBeGreaterThan(5); expect(t.views).toBeGreaterThan(0); expect(t.pictures.length).toBe(1); expect((await pictureFrom(t.pictures, open().door))?.type).toBe("image/png");
+    expect(await lookUp("https://www.tiktok.com/@guy/video/4041112223334445556", open().door)).toEqual({ kind: "short", pictures: [], note: "TikTok says this video is private or gone." });
+    // A page without the video on it is a check for robots, not a no: the link is tried again.
+    await expect(lookUp("https://www.tiktok.com/@guy/video/9991112223334445556", open().door)).rejects.not.toBeInstanceOf(Refused); await expect(lookUp(link, open({ "www.tiktok.com": () => new Response("<title>Please wait...</title>", { headers: { "content-type": "text/html" } }) }).door)).rejects.toThrow(/TikTok answered 200/);
+    const page = (x: unknown) => `<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">${JSON.stringify({ __DEFAULT_SCOPE__: { "webapp.video-detail": x } })}</script>`; expect(tiktokSays(page({ statusCode: 10204 }))).toBe(false); expect(tiktokSays(page(undefined))).toBeNull(); expect(tiktokSays("<script id=\"__UNIVERSAL_DATA_FOR_REHYDRATION__\">{oops</script>")).toBeNull();
+    const still = await lookUp("https://www.tiktok.com/@guy/video/7301112223334445557", open({ "www.tiktok.com": () => new Response(page({ statusCode: 0, itemInfo: { itemStruct: { desc: "<b>Best XI</b> ever || #football", author: { uniqueId: "guy" }, stats: { playCount: "many" }, video: { duration: 0 }, imagePost: { images: [{ imageURL: { urlList: ["https://p16-sign.tiktokcdn-us.com/a.jpeg", "http://10.0.0.1/b.jpeg"] } }] } } } }), { headers: { "content-type": "text/html" } }) }).door); expect(still).toMatchObject({ kind: "static", author: "@guy", pictures: ["https://p16-sign.tiktokcdn-us.com/a.jpeg"] }); expect(still.title).toMatch(/Best XI.* ever$/); expect(still.views).toBeUndefined(); expect(still.seconds).toBeUndefined();
   });
   it("says plainly when a site says no, and still keeps the link", async () => {
     expect(await lookUp("https://www.instagram.com/reel/C1a2B3c4/", open().door)).toEqual({ kind: "short", pictures: [], note: "Instagram doesn't let other sites read its posts. Add a screenshot, or save it with the browser button." });

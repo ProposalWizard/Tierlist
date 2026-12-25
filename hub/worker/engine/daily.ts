@@ -17,7 +17,7 @@ export function lostSteps(e: Engine) {
 }
 export const daily: Handler = async (e, j) => {
   if (j.key === "afternoon") {
-    const t = e.do("today", {}), real = e.t.accounts.where("archivedAt IS NULL AND platform<>'practice'").length; if (t.nothingToday && real) e.within((c) => c.event("nothing_today", { text: t.needYes.length ? `Nothing has a yes for today. ${t.needYes.length} post${t.needYes.length === 1 ? " is" : "s are"} waiting for one.` : "Nothing has gone out today and nothing is planned." })); return { again: next(e, "16:00") };
+    const t = e.do("today", {}), real = e.t.accounts.where("archivedAt IS NULL AND platform<>'practice'").length; if (t.nothingToday && real) e.within((c) => c.event("nothing_today", { text: t.needYes.length ? `Nothing has a yes for today. ${t.needYes.length} post${t.needYes.length === 1 ? " is" : "s are"} waiting for one.` : t.planned.length ? `Nothing is booked for today. Planned: ${t.planned.slice(0, 2).map((v) => `"${v.title}"`).join(" and ")}${t.planned.length > 2 ? ` and ${t.planned.length - 2} more` : ""}.` : "Nothing has gone out today and nothing is planned." })); return { again: next(e, "16:00") };
   }
   const day = dayOf(e.now, e.space.tz); await e.bucket.put(`backups/${e.space.id}/${day}.json.gz`, pack(e.db), { httpMetadata: { contentType: "application/gzip" } });
   // Keep a month of days, then the first of each month.

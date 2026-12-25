@@ -22,6 +22,8 @@ import css from "./video.module.css";
 const PARTS = { script: soon(() => import("../script/ScriptTab")), board: soon(() => import("../boards/VideoBoard")), review: soon(() => import("../review/Review")), post: soon(() => import("../post/PostTab")) };
 const Upload = soon(() => import("../library/Upload").then((m) => ({ default: m.Upload }))), History = soon(() => import("./History").then((m) => ({ default: m.History })));
 type Part = keyof typeof PARTS;
+/** Fetches one part ahead, or all of them. */
+export const begin = (part?: string): Promise<unknown> => Promise.all(Object.entries(PARTS).filter(([k]) => !part || k === part).map(([, x]) => x.get()));
 const NAMES = [{ value: "script", label: "Script", icon: PenLine }, { value: "board", label: "Whiteboard", icon: ClipboardList }, { value: "review", label: "Review", icon: Film }, { value: "post", label: "Post", icon: Send }] as const;
 
 export default function Video() {

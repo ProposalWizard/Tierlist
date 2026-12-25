@@ -1,20 +1,62 @@
 /** The nightly copy of a profile: making one, putting one back, and what has to change once it is back. */
 import { gzipSync, gunzipSync } from "node:zlib";
 import type * as T from "../../shared/types";
+import { canRead } from "../../shared/account";
 import type { Db, Row, Val } from "./db";
-import { newId, tables, type Ctx } from "./kit";
+import { newId, oops, tables, type Ctx } from "./kit";
+import { ALLOWED } from "./meter";
 import { clearAway, hold, sendBack, settle, startsAt, targetFailed, targetsOf } from "./posts";
 
 /** Everything in the profile except logins and the job list. */
 const SKIP = new Set(["secrets", "jobs"]);
 const names = (db: Db) => db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").map((t) => t.name).filter((n) => !/^(sqlite_|_cf_)/.test(n) && !SKIP.has(n));
-export function pack(db: Db): Uint8Array { const o: Record<string, Row[]> = {}; for (const n of names(db)) o[n] = db.all(`SELECT * FROM ${n}`); return gzipSync(JSON.stringify({ v: 1, tables: o })); }
-/** Puts a copy back. Replaces what is there, so it is only for a new or broken profile. */
-export function unpack(db: Db, gz: Uint8Array) {
-  const { tables } = JSON.parse(gunzipSync(gz).toString("utf8")) as { tables: Record<string, Row[]> }, have = new Set(names(db)), step = db.all<{ value: string }>("SELECT value FROM meta WHERE key='schema'")[0];
-  db.tx(() => { for (const [n, rows] of Object.entries(tables)) { if (!have.has(n)) continue; const cols = new Set(db.all<{ name: string }>(`SELECT name FROM pragma_table_info('${n}')`).map((c) => c.name)); db.run(`DELETE FROM ${n}`); for (const r of rows) { const ks = Object.keys(r).filter((k) => cols.has(k)); db.run(`INSERT INTO ${n} (${ks.join(",")}) VALUES (${ks.map(() => "?").join(",")})`, ...ks.map((k) => r[k] as Val)); } }
+/**
+ * A copy is a text of many lines: {"v":2}, then for each table {"table":…,"cols":[…]} and one line for every row in it. Neither making nor reading one
+ * ever holds more of it than one part: in one piece a full year took 190 MB of memory, and a profile's object at Cloudflare has 128.
+ */
+const PART = 1_000_000;
+/** Each part is a small .gz that says in its own header how long it is (the way BGZF files do), so it can be read without the rest. Any program that opens .gz files still reads the whole copy. */
+function part(text: string): Uint8Array { const z = gzipSync(text), o = new Uint8Array(z.length + 10); o.set(z.subarray(0, 10)); o[3]! |= 4; o.set([8, 0, 75, 66, 4, 0], 10); new DataView(o.buffer).setUint32(16, o.length, true); o.set(z.subarray(10), 20); return o; }
+export function pack(db: Db): Uint8Array {
+  const parts: Uint8Array[] = []; let text = ""; const line = (x: unknown) => { text += `${JSON.stringify(x)}\n`; if (text.length >= PART) { parts.push(part(text)); text = ""; } };
+  line({ v: 2 }); for (const table of names(db)) { let cols: string[] | undefined; db.each(`SELECT * FROM ${table}`, (r) => { if (!cols) line({ table, cols: (cols = Object.keys(r)) }); line(Object.values(r)); }); if (!cols) line({ table, cols: [] }); }
+  if (text) parts.push(part(text)); const all = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let at = 0; for (const p of parts) { all.set(p, at); at += p.length; } return all;
+}
+interface Line { table: string; cols: string[]; /** Missing on the line that opens a table. */ row?: Val[] }
+function* linesOf(gz: Uint8Array): Generator<Line> {
+  const size = new DataView(gz.buffer, gz.byteOffset, gz.byteLength); let head: Line = { table: "", cols: [] };
+  for (let at = 0, end; at < gz.length; at = end) {
+    end = gz[at + 3]! & 4 && gz[at + 12] === 75 && gz[at + 13] === 66 ? at + size.getUint32(at + 16, true) : gz.length;
+    for (const l of gunzipSync(gz.subarray(at, end)).toString("utf8").split("\n")) {
+      if (!l) continue; const x = JSON.parse(l) as Val[] | Line | { tables?: Record<string, Row[]> };
+      if (Array.isArray(x)) yield { ...head, row: x }; else if ("table" in x) yield (head = x);
+      // The first copies there were, all in one piece.
+      else for (const [table, rows] of Object.entries(x.tables ?? {})) { yield (head = { table, cols: Object.keys(rows[0] ?? {}) }); for (const r of rows) yield { ...head, row: Object.values(r) }; }
+    }
+  }
+}
+/**
+ * Puts a copy back: afterwards everything is as it was then. Only what differs is written, because Cloudflare's free plan writes 100,000 rows a day and a profile
+ * has more than that after a few months. First goes what isn't in the copy or looked different then, and only after that comes what is missing: two things that
+ * swapped a number since never meet. `room` is what may still be written today.
+ */
+export function unpack(db: Db, gz: Uint8Array, room = Infinity) {
+  interface Plan { key: string[]; cols: string[]; at: number[]; find: string; put: string; /** What one row costs: itself and its place in every index. */ cost: number; same: Set<Val> }
+  const step = db.all<{ value: string }>("SELECT value FROM meta WHERE key='schema'")[0], have = new Set(names(db)), plans = new Map<string, Plan>(), id = (k: Val[]): Val => (k.length === 1 ? k[0]! : JSON.stringify(k)); let writes = 0;
+  const plan = (l: Line): Plan => {
+    const info = db.all<{ name: string; pk: number }>(`SELECT name,pk FROM pragma_table_info('${l.table}')`), cols = l.cols.filter((c) => info.some((i) => i.name === c)), key = info.filter((i) => i.pk).map((i) => i.name);
+    return { key, cols, at: cols.map((c) => l.cols.indexOf(c)), find: `SELECT 1 FROM ${l.table} WHERE ${cols.map((c) => `${c}${key.includes(c) ? "=" : " IS "}?`).join(" AND ")}`, put: `INSERT INTO ${l.table} (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`, cost: 1 + db.all(`SELECT 1 FROM pragma_index_list('${l.table}')`).length, same: new Set() };
+  };
+  const keyOf = (p: Plan, l: Line) => id(p.key.map((k) => l.row![l.cols.indexOf(k)]!)), values = (p: Plan, l: Line) => p.at.map((i) => l.row![i]!);
+  db.tx(() => {
+    for (const l of linesOf(gz)) { if (!have.has(l.table)) continue; let p = plans.get(l.table); if (!p) plans.set(l.table, (p = plan(l))); if (!l.row) continue; if (db.all(p.find, ...values(p, l)).length) p.same.add(keyOf(p, l)); else writes += p.cost; }
+    const gone = [...plans].map(([n, p]) => { const l: Val[][] = []; db.each(`SELECT ${p.key.join(",")} FROM ${n}`, (r) => { const k = Object.values(r); if (!p.same.has(id(k))) l.push(k); }); writes += l.length * p.cost; return { sql: `DELETE FROM ${n} WHERE ${p.key.map((k) => `${k}=?`).join(" AND ")}`, l }; });
+    if (writes > room) throw oops("no", `Putting this copy back writes about ${writes.toLocaleString("en")} rows. Cloudflare's free plan allows ${ALLOWED.wrote.toLocaleString("en")} a day for the whole hub, and past that everything stops until midnight. Switch the hub to the $5 a month plan first, then try again.`);
+    for (const g of gone) for (const k of g.l) db.run(g.sql, ...k);
+    for (const l of linesOf(gz)) { const p = l.row && plans.get(l.table); if (p && !p.same.has(keyOf(p, l))) db.run(p.put, ...values(p, l)); }
     // The tables themselves stay as they are now. With the step number of an old copy the hub would change them a second time when it next starts, fail at that, and never start again.
-    if (step) db.run("INSERT OR REPLACE INTO meta (key,value) VALUES ('schema',?)", step.value); });
+    if (step) db.run("INSERT OR REPLACE INTO meta (key,value) VALUES ('schema',?)", step.value);
+  });
 }
 
 const LOOK = "Look on the account first, then mark it as posted or try again.", ASK = `This was on its way out when the copy was made. ${LOOK}`, LOST = `The hub was brought back from an older copy, so it can't know whether this went out. ${LOOK}`;
@@ -68,6 +110,6 @@ export function afterRestore(c: Ctx, day: string, was?: Was) {
   for (const a of c.t.accounts.where("archivedAt IS NULL AND state='ok' AND how IN ('own','service') AND NOT EXISTS (SELECT 1 FROM secrets s WHERE s.name='account:'||accounts.id)")) {
     c.t.accounts.patch(a.id, { state: "lost", stateNote: "The hub was brought back from a copy. Join this account again." }); did.accounts++;
   }
-  for (const a of c.t.accounts.where("archivedAt IS NULL AND state='ok' AND how<>'hand'")) c.job("account.sync", a.id);
+  for (const a of c.t.accounts.where("archivedAt IS NULL").filter(canRead)) c.job("account.sync", a.id);
   c.touch("posts", "videos", "accounts", "files", "docs", "boards", "swipes", "notes", "results", "partners", "asks", "settings", "events", "comments"); return did;
 }

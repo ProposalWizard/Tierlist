@@ -1,11 +1,11 @@
 /** Files and versions: who uploaded what, and which cut is approved. */
-import { addDays, niceDay } from "../../shared/time";
+import { addDays, midWhen, niceDay } from "../../shared/time";
 import type * as T from "../../shared/types";
 import { action, has, needle, newId, oops, query, z, zDay, zId, zMaybe, type Ctx } from "./kit";
 import { findVideo, label, pushStage } from "./videos";
 import { extOf, fileName, urlOf, versionViews } from "./views";
-import { coverChanged, followVersion, holdsVersion } from "./posts";
-import { hang } from "./boards";
+import { coverChanged, followVersion, holdsVersion, yesOf } from "./posts";
+import { boardOf, hang } from "./boards";
 
 export const MAX_BYTES = 20 * 1024 ** 3;
 const kindOf = (type: string): T.FileRow["kind"] => (/^video\//.test(type) ? "video" : /^image\//.test(type) ? "image" : /^audio\//.test(type) ? "audio" : /pdf|text|document|sheet|json/.test(type) ? "doc" : "other");
@@ -17,7 +17,7 @@ const zUse = z.discriminatedUnion("to", [
   z.object({ to: z.literal("version"), videoId: zId, note: z.string().max(1000).optional(), group: z.string().max(40).optional(), of: z.number().int().min(1).max(35).optional(), index: z.number().int().min(0).max(34).optional(), n: z.number().int().min(1).max(99).optional() }).strict(),
   z.object({ to: z.literal("poster"), versionId: zId }).strict(), z.object({ to: z.literal("cover"), videoId: zId }).strict(), z.object({ to: z.literal("swipe"), swipeId: zId }).strict(), z.object({ to: z.literal("swipe-thumb"), swipeId: zId }).strict(),
   z.object({ to: z.literal("sheet"), versionId: zId }).strict(), z.object({ to: z.literal("swipe-sheet"), swipeId: zId }).strict(),
-  z.object({ to: z.literal("board"), boardId: zId }).strict(), z.object({ to: z.literal("doc"), docId: zId }).strict(), z.object({ to: z.literal("account"), accountId: zId }).strict(), z.object({ to: z.literal("loose") }).strict(),
+  z.object({ to: z.literal("board"), boardId: zId }).strict(), z.object({ to: z.literal("clip"), videoId: zId, note: z.string().max(1000).optional() }).strict(), z.object({ to: z.literal("doc"), docId: zId }).strict(), z.object({ to: z.literal("account"), accountId: zId }).strict(), z.object({ to: z.literal("loose") }).strict(),
 ]);
 const facts = { seconds: z.number().min(0).max(1e6).nullable().optional(), width: z.number().int().min(1).max(20000).nullable().optional(), height: z.number().int().min(1).max(20000).nullable().optional() };
 
@@ -64,16 +64,20 @@ function place(c: Ctx, f: T.FileRow) {
   if (w.to === "swipe-thumb") { if (c.t.swipes.get(w.swipeId)) c.t.swipes.patch(w.swipeId, { thumbId: f.id }); c.touch("swipes"); }
   if (w.to === "account") { if (c.t.accounts.get(w.accountId)) c.t.accounts.patch(w.accountId, { pictureId: f.id }); c.touch("accounts"); }
   if (w.to === "board") { c.touch("boards"); if (fromChat(f) && f.width) hang(c, w.boardId, f); }
+  if (w.to === "clip" && f.width) hangClip(c, f);
   return null;
 }
+/** A clip lands on the whiteboard of its video. It is something to cut from, not a version: nobody has to review it, and no post can send it. */
+function hangClip(c: Ctx, f: T.FileRow) { if (f.what?.to === "clip" && c.t.videos.get(f.what.videoId)) hang(c, boardOf(c, f.what.videoId, { personId: f.by, via: f.via, label: f.label }).id, f, f.what.note); }
 export function syncApproved(c: Ctx, videoId: string) {
   const a = c.t.versions.first("videoId=? AND approvedAt IS NOT NULL ORDER BY n DESC", videoId), l = c.t.versions.first("videoId=? ORDER BY n DESC", videoId);
   c.db.run("UPDATE videos SET approvedVersionId=?, latestVersionId=?, changedAt=? WHERE id=?", a?.id ?? null, l?.id ?? null, c.now, videoId); followVersion(c, videoId);
 }
-export function approveVersion(c: Ctx, r: T.Version, how: string, quiet = false) {
+/** `by`: the person whose yes it is. A chat or a bot can only pass one on. */
+export function approveVersion(c: Ctx, r: T.Version, how: string, by = c.who.personId, quiet = false) {
   if (r.approvedAt) return;
-  c.t.versions.patch(r.id, { approvedBy: c.who.personId, approvedAt: c.now, approvedVia: how }); syncApproved(c, r.videoId);
-  const v = c.t.videos.get(r.videoId)!; if (!quiet) c.event("version_approved", { videoId: v.id, text: `${label(v)}, version ${r.n}`, data: { versionId: r.id, n: r.n } }); c.touch("videos", "posts");
+  c.t.versions.patch(r.id, { approvedBy: by, approvedAt: c.now, approvedVia: how }); syncApproved(c, r.videoId);
+  const v = c.t.videos.get(r.videoId)!; if (!quiet) c.event("version_approved", { videoId: v.id, text: `${label(v)}, version ${r.n}`, data: { versionId: r.id, n: r.n, ...(c.who.via === "site" ? {} : { how }) }, who: { personId: by, via: c.who.via, label: c.who.label } }); c.touch("videos", "posts");
 }
 
 /**
@@ -83,19 +87,20 @@ export function approveVersion(c: Ctx, r: T.Version, how: string, quiet = false)
 function landed(c: Ctx, f: T.FileRow, r: T.Version | null): { file: T.FileRow; version: T.Version | null; says: string; name: string } {
   const w = f.what, v = r && c.t.videos.get(r.videoId);
   if (r && v) {
-    const old = c.t.posts.where("videoId=? AND versionId<>? AND state IN ('draft','approved') ORDER BY coalesce(at,0)", v.id, r.id).flatMap((p) => { const n = c.t.versions.get(p.versionId)?.n ?? r.n; return n < r.n ? [{ p, n }] : []; }), when = (p: T.Post) => (p.at == null ? "" : ` ${niceDay(c.day(p.at), c.today)} ${c.clock(p.at)}`), one = old[0], free = (p: T.Post) => p.state === "draft" && !p.pinned;
-    const still = !one ? "" : old.length > 1 ? ` ${old.length} posts still send an older one: ${old.slice(0, 3).map((x) => `version ${x.n}${when(x.p)}`).join(", ")}${old.length > 3 ? " and more" : ""}.${old.some((x) => free(x.p)) ? " The ones that wait for a yes take this one once it is approved." : ""}` : ` The post ${one.p.state === "draft" ? "waiting for a yes" : "booked"}${when(one.p) && ` for${when(one.p)}`} still sends version ${one.n}${free(one.p) ? ", until somebody approves this one" : ""}.`;
+    const old = c.t.posts.where("videoId=? AND versionId<>? AND state IN ('draft','approved') ORDER BY coalesce(at,0)", v.id, r.id).flatMap((p) => { const n = c.t.versions.get(p.versionId)?.n ?? r.n; return n < r.n ? [{ p, n }] : []; }), when = (p: T.Post) => (p.at == null ? "" : ` ${midWhen(p.at, c.tz, c.now)}`), one = old[0], free = (p: T.Post) => p.state === "draft" && !p.pinned;
+    const still = !one ? "" : old.length > 1 ? ` ${old.length} posts still send an older one: ${old.slice(0, 3).map((x) => `version ${x.n}${when(x.p)}`).join(", ")}${old.length > 3 ? " and more" : ""}.${old.some((x) => free(x.p)) ? " The ones that wait for a yes take this one once it is approved." : ""}` : one.p.state === "approved" ? ` Version ${one.n} is booked for${when(one.p)}, with ${one.p.approvedBy ? `${c.name(one.p.approvedBy)}'s` : "a"} yes; this one is not in it.` : ` The post${when(one.p) && ` for${when(one.p)}`} that waits for a yes still sends version ${one.n}${free(one.p) ? ", until somebody approves this one" : ""}.`;
     return { file: f, version: r, name: fileName(v, r.n, extOf(f.name, f.type)), says: `Uploaded as version ${r.n} of ${v.code} "${v.title}". It is waiting for review.${still}` };
   }
-  const says = !w ? "It is in." : w.to === "version" ? `Picture ${(w.index ?? 0) + 1} of ${w.of ?? 1} is in.` : w.to === "cover" ? "It is the cover now." : w.to === "swipe" ? "It is the file of that example now." : w.to === "board" ? "It is in, and on the whiteboard in a moment." : "It is in.";
+  const says = !w ? "It is in." : w.to === "version" ? `Picture ${(w.index ?? 0) + 1} of ${w.of ?? 1} is in.` : w.to === "cover" ? "It is the cover now." : w.to === "swipe" ? "It is the file of that example now." : w.to === "board" ? "It is in, and on the whiteboard in a moment." : w.to === "clip" ? `It is in, and on the whiteboard of ${c.t.videos.get(w.videoId)?.code ?? "its video"} in a moment.` : "It is in.";
   return { file: f, version: null, says, name: f.name };
 }
 
 export const fileRules = {
   "file.start": action(z.object({ name: z.string().trim().min(1).max(300), type: z.string().max(120).default(""), bytes: z.number().int().min(1).nullable().optional(), what: zUse, ...facts }).strict(), {}, (c, a) => {
     if (a.bytes && a.bytes > MAX_BYTES) throw oops("bad", "That file is over 20 GB. Export a smaller one.");
-    const w = a.what; if (c.who.only && !c.who.only.includes("upload") && !w.to.startsWith("swipe")) throw oops("no", `${c.who.label ?? "This key"} can only add files to the swipe file.`);
-    if (w.to === "version" || w.to === "cover") w.videoId = findVideo(c, w.videoId).id;
+    const w = a.what, only = c.who.only, clips = !!only?.includes("clip"); if (only && !only.includes("upload") && !w.to.startsWith("swipe") && !(clips && (w.to === "clip" || w.to === "board" || w.to === "doc"))) throw oops("no", clips ? `${c.who.label ?? "This key"} can hand over a clip or add a file to a page, a whiteboard or an example, but it can't send a version or a cover.` : `${c.who.label ?? "This key"} can only add files to the swipe file.`);
+    if (w.to === "version" || w.to === "cover" || w.to === "clip") w.videoId = findVideo(c, w.videoId).id;
+    if (w.to === "clip" && !["video", "image"].includes(kindOf(typeFor(a.name, a.type)))) throw oops("bad", "A clip is a film or a picture. Put another kind of file on a page.");
     if ((w.to === "poster" || w.to === "sheet") && !c.t.versions.get(w.versionId)) throw oops("gone", "That version is gone.");
     if ((w.to === "swipe" || w.to === "swipe-thumb" || w.to === "swipe-sheet") && !c.t.swipes.get(w.swipeId)) throw oops("gone", "That example is gone.");
     if (w.to === "board" && !c.t.boards.get(w.boardId)) throw oops("gone", "That whiteboard is gone.");
@@ -109,7 +114,7 @@ export const fileRules = {
     if (f.state === "ready") return landed(c, f, f.what?.to === "version" ? c.t.versions.first("videoId=? AND instr(files, ?)>0", f.what.videoId, f.id) : null);
     const g = c.t.files.patch(f.id, { state: "ready", bytes: a.bytes, readyAt: c.now, ...(a.seconds ? { seconds: a.seconds } : {}), ...(a.width ? { width: a.width } : {}), ...(a.height ? { height: a.height } : {}) });
     // Sent with nothing but a link: the hub reads the length and the size from the file itself, in a moment.
-    if ((g.kind === "video" && !(g.seconds && g.width)) || (g.kind === "image" && !g.width)) if (g.what?.to === "version" || g.what?.to === "swipe" || (g.what?.to === "board" && fromChat(g))) c.job("file.facts", g.id);
+    if ((g.kind === "video" && !(g.seconds && g.width)) || (g.kind === "image" && !g.width)) if (g.what?.to === "version" || g.what?.to === "swipe" || g.what?.to === "clip" || (g.what?.to === "board" && fromChat(g))) c.job("file.facts", g.id);
     c.touch("files"); return landed(c, g, place(c, g));
   }),
   /** What a short upload link stands for. Only the file door asks, after it has checked the link's own mark. */
@@ -118,7 +123,7 @@ export const fileRules = {
   "file.facts": action(z.object({ id: zId, ...facts }).strict(), { hub: true }, (c, a) => {
     const was = c.t.files.get(a.id), w = was?.what; if (!was || was.state !== "ready") return { ok: true };
     const got = { ...(a.seconds && !was.seconds ? { seconds: a.seconds } : {}), ...(a.width && a.height && !was.width ? { width: a.width, height: a.height } : {}) }, some = Object.keys(got).length > 0, f = some ? c.t.files.patch(was.id, got) : was; if (some) c.touch("files");
-    if (w?.to === "board" && fromChat(was)) hang(c, w.boardId, f); if (!some) return { ok: true };
+    if (w?.to === "board" && fromChat(was)) hang(c, w.boardId, f); if (w?.to === "clip") hangClip(c, f); if (!some) return { ok: true };
     if (w?.to === "version") { const r = c.t.versions.first("videoId=? AND instr(files, ?)>0", w.videoId, f.id); if (r && r.files[0] === f.id && !(r.seconds && r.width)) { c.t.versions.patch(r.id, { seconds: f.seconds, width: f.width, height: f.height }); c.touch("videos", "posts"); } }
     if (w?.to === "swipe" && f.seconds) { const s = c.t.swipes.get(w.swipeId); if (s && s.seconds == null) { c.t.swipes.patch(s.id, { seconds: f.seconds }); c.touch("swipes"); } }
     return { ok: true };
@@ -148,10 +153,10 @@ export const fileRules = {
     if (!r || !fs.length || (!film && fs[0]!.kind !== "image") || (!poster && r.sheetId)) return null; if (held[r.id]) return { wait: held[r.id]! - c.now };
     c.setMeta("shoot", { ...held, [r.id]: c.now + (a.soon ? 60_000 : 4 * 60_000) }); return { urls: fs.map((f) => c.out.link(f)), film, poster, sheet: !r.sheetId, facts: film && (!r.seconds || !r.width) };
   }),
-  "version.approve": action(z.object({ id: zId, said: z.string().max(500).optional() }).strict(), { may: "approve" }, (c, a) => {
+  "version.approve": action(z.object({ id: zId, said: z.string().max(500).optional(), /** Whose yes it is, from a bot that works for everybody. */ from: z.string().max(60).optional() }).strict(), { may: "approve" }, (c, a) => {
     const r = c.t.versions.get(a.id); if (!r) throw oops("gone", "That version is gone.");
     if (c.who.via !== "site" && !a.said?.trim()) throw oops("bad", "Pass on the person's own words, so the yes is on record.");
-    approveVersion(c, r, c.who.via === "site" ? "on the site" : `passed on by ${c.who.label}: "${a.said!.trim()}"`);
+    approveVersion(c, r, c.who.via === "site" ? "on the site" : `passed on by ${c.who.label}: "${a.said!.trim()}"`, yesOf(c, a.from));
     return versionViews(c, [c.t.versions.get(a.id)!])[0]!;
   }),
   /**
@@ -163,7 +168,7 @@ export const fileRules = {
     for (const id of ids) {
       const r = c.t.versions.get(id), v = r && c.t.videos.get(r.videoId); if (!r || !v || v.archivedAt) { kept.push({ id, name: v ? label(v) : "One of them", why: "is gone" }); continue; }
       if (r.approvedAt) continue; if (v.latestVersionId !== r.id) { kept.push({ id, name: label(v), why: "just got a newer version" }); continue; }
-      approveVersion(c, r, "on the site, with others", ids.length > 3); changed.push(id); names.push(label(v));
+      approveVersion(c, r, "on the site, with others", undefined, ids.length > 3); changed.push(id); names.push(label(v));
     }
     if (ids.length > 3 && changed.length) c.event("version_approved", { text: `${changed.length} videos: ${names.slice(0, 5).join(", ")}${names.length > 5 ? ` and ${names.length - 5} more` : ""}`, data: { versionIds: changed } });
     return { changed, kept };

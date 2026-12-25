@@ -7,6 +7,7 @@
 //   node scripts/deploy.mjs --frameio -- --look  also: copy finished videos over from Frame.io. What comes after -- goes to scripts/frameio.mjs
 //   node scripts/deploy.mjs --restore <profile id | address-book> <day>    put a nightly copy back into an EMPTY one
 //   node scripts/deploy.mjs --test              a separate test copy (hub-test, its own storage) with made-up people and videos, checked from outside
+//   node scripts/deploy.mjs --test --content    a rehearsal: a fresh test copy with our real content instead. It prints private links of its own
 //   node scripts/deploy.mjs --test --keep       only sends new code to the test copy that is there; its people and videos stay
 //   node scripts/deploy.mjs --remove-test       takes the test copy and its storage away again
 //   --quick skips the checks, --dry does everything except sending
@@ -20,7 +21,7 @@ import { fileURLToPath } from "node:url";
 import { carry } from "./carry.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), ".."), has = (n) => process.argv.includes(`--${n}`), after = (n, k = 1) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? null : process.argv[i + k] ?? null; };
-const conf = JSON.parse(readFileSync(join(ROOT, "wrangler.jsonc"), "utf8").replace(/^\s*\/\/.*$/gm, "")), TEST = has("test") || has("remove-test"), KEEP = TEST && has("keep"), NAME = conf.name + (TEST ? "-test" : ""), SITE = TEST ? conf.vars.SITE.replace(`//${conf.name}.`, `//${NAME}.`) : conf.vars.SITE, BUCKET = conf.r2_buckets[0].bucket_name + (TEST ? "-test" : ""), DRY = has("dry");
+const conf = JSON.parse(readFileSync(join(ROOT, "wrangler.jsonc"), "utf8").replace(/^\s*\/\/.*$/gm, "")), TEST = has("test") || has("remove-test"), KEEP = TEST && has("keep"), REAL = !TEST || (has("content") && !KEEP), NAME = conf.name + (TEST ? "-test" : ""), SITE = TEST ? conf.vars.SITE.replace(`//${conf.name}.`, `//${NAME}.`) : conf.vars.SITE, BUCKET = conf.r2_buckets[0].bucket_name + (TEST ? "-test" : ""), DRY = has("dry");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), step = (s) => console.log(`\n· ${s}`), stop = (s) => { console.error(`\nStopped: ${s}`); process.exit(1); };
 if (!/^[0-9a-f]{32}$/.test(process.env.CLOUDFLARE_ACCOUNT_ID ?? "")) stop("CLOUDFLARE_ACCOUNT_ID is not set. It is never written in this repository.");
 const env = { ...process.env, CLOUDFLARE_API_TOKEN: process.env.CLOUDFLARE_API_TOKEN || "sent-by-the-proxy", WRANGLER_SEND_METRICS: "false", WRANGLER_HIDE_BANNER: "true", CI: "1" }; for (const k of Object.keys(env)) if (k.startsWith("HUB_DEV")) delete env[k];
@@ -71,13 +72,16 @@ if (setup) {
   let wrong = null;
   try {
     const spaces = [{ name: "Knowitball", colour: "#14432a", people: [{ name: "Harry", role: "owner", canApprove: true }, { name: "Mikey", role: "owner", canApprove: true }, { name: "Leo", role: "member", canApprove: true }] }, { name: "Harry", colour: "#2a2f8f", people: [{ name: "Harry", role: "owner", canApprove: true }] }];
-    if (TEST) { step("Made-up people and videos"); process.env.HUB_DEV_SETUP_KEY = setup; process.env.HUB_DEV_PASSWORD ||= randomBytes(12).toString("base64url"); const { fill } = await import("./sample.mjs"); await fill(SITE); }
+    if (!REAL) { step("Made-up people and videos"); process.env.HUB_DEV_SETUP_KEY = setup; process.env.HUB_DEV_PASSWORD ||= randomBytes(12).toString("base64url"); const { fill } = await import("./sample.mjs"); await fill(SITE); }
     else if (has("restore")) { step("Putting a copy back"); console.log(await set({ do: "restore", space: after("restore"), day: after("restore", 2) })); }
     else {
-      step("People and profiles"); const s = await set({ do: "setup", with: { admin: "Harry", people: ["Mikey", "Leo"], spaces, links: (after("links") ?? "").split(",").map((x) => x.trim()).filter(Boolean) } }); console.log(`${Object.keys(s.spaces).join(", ")} are there.`);
+      step("People and profiles"); const s = await set({ do: "setup", with: { admin: "Harry", people: ["Mikey", "Leo"], spaces, links: (after("links") ?? (TEST ? "Harry" : "")).split(",").map((x) => x.trim()).filter(Boolean) } }); console.log(`${Object.keys(s.spaces).join(", ")} are there.`);
       if (has("content")) {
         step("Moving in"); const { gather } = await import("./content.mjs"), all = gather(), space = s.spaces.Knowitball, by = "Harry", send = async (what, rows, size) => { let n = 0; for (let i = 0; i < rows.length; i += size) { await set({ do: "load", space, with: { by, [what]: rows.slice(i, i + size) } }); n += Math.min(size, rows.length - i); } console.log(`${n} ${what} looked at. What was there already is untouched.`); };
-        await send("accounts", all.accounts, 40); await send("videos", all.videos, 25); await send("swipes", all.swipes, 25); await send("pages", all.pages, 2);
+        await send("accounts", all.accounts, 40); await send("videos", all.videos, 25); await send("published", all.published, 60); await send("swipes", all.swipes, 25); await send("pages", all.pages, 2);
+        // The hub looks at every example and reads the channel by itself, a few at a time. Wait for it a while and say how far it is.
+        step("What is there now"); const ask = (name, with_ = {}) => set({ do: "run", space, name, with: with_ }), v = await ask("videos.list"), by_ = {}; for (const x of v) by_[x.stage] = (by_[x.stage] ?? 0) + 1; console.log(`${v.length} videos: ${Object.entries(by_).map(([k, n]) => `${n} ${k}`).join(", ")}.`);
+        for (let i = 0, was = ""; i < 30; i++) { const w = await ask("swipes.list"), a = (await ask("accounts.list")).accounts, yes = w.filter((x) => x.thumb).length, wait = w.filter((x) => x.looking).length, line = `${yes} of ${w.length} examples have their picture${wait ? `, ${wait} to go` : ""}. ${a.filter((x) => x.syncedAt || x.syncNote).map((x) => `${x.name}: ${x.syncNote ?? "numbers read"}`).join(". ")}`; if (line !== was) console.log(was = line); if (!wait && a.some((x) => x.syncedAt)) break; await sleep(10_000); }
       }
       if (has("frameio")) {
         step("Copying from Frame.io"); const i = process.argv.indexOf("--"), r = spawnSync("node", [join(ROOT, "scripts/frameio.mjs"), "--site", SITE, "--space", s.spaces.Knowitball, "--as", "Harry", ...(i < 0 ? [] : process.argv.slice(i + 1))], { stdio: "inherit", env: { ...process.env, HUB_SETUP_KEY: setup } });
@@ -93,5 +97,5 @@ step("Looking at it from outside"); let bad = 0; const ok = (n, y, m = "") => { 
 const home = await get("/"), html = await home.text(); ok("the site opens", home.ok && /<div id="root"/.test(html)); ok("it can't be shown inside another site", /frame-ancestors 'none'/.test(home.headers.get("content-security-policy") ?? "")); ok("search engines are told to stay out", /noindex/.test(home.headers.get("x-robots-tag") ?? "") || /noindex/.test(html));
 const me = await get("/api/me"); ok("a stranger sees nothing", me.status === 401 || (await me.clone().json()).value == null, String(me.status)); const st = await get("/api/s/knowitball/run", { method: "POST", headers: { "content-type": "application/json", origin: SITE }, body: '{"do":"videos.list","with":{}}' }); ok("and can't read a profile", st.status === 401, String(st.status));
 const mcp = await get("/mcp", { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' }); ok("the connector asks who you are", mcp.status === 401, String(mcp.status)); const m = await get("/m/x/y/z.mp4"); ok("a made-up file link opens nothing", m.status >= 400, String(m.status));
-if (TEST && !KEEP) { const r = spawnSync("node", [join(ROOT, "scripts/live-check.mjs"), "--site", SITE], { stdio: "inherit", env: process.env }); if (r.status) bad++; const f = after("password-to"); if (f && !f.startsWith("--")) writeFileSync(f, process.env.HUB_DEV_PASSWORD, { mode: 0o600 }); }
+if (!REAL && !KEEP) { const r = spawnSync("node", [join(ROOT, "scripts/live-check.mjs"), "--site", SITE], { stdio: "inherit", env: process.env }); if (r.status) bad++; const f = after("password-to"); if (f && !f.startsWith("--")) writeFileSync(f, process.env.HUB_DEV_PASSWORD, { mode: 0o600 }); }
 if (bad) stop(`${bad} thing${bad > 1 ? "s" : ""} to look at above.`); console.log(`\nOnline: ${SITE}`);
