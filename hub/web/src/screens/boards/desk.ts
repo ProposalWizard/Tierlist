@@ -305,6 +305,8 @@ export class Desk {
   setTool(t: Tool) { this.done(); this.armed = null; this.draft = null; this.tool = t; if (t !== "pick") this.pick([]); else this.tell(); }
   /** Takes off what is picked. A box goes alone: what lies in it stays. */
   drop() { if (!this.picked.size || !this.edit) return; this.done(); if (!this.picked.size) return; this.store.act(() => this.store.drop(this.picked)); this.pick([]); }
+  /** Cut takes away just what was copied: a box together with what lies in it, or pasting it would make everything twice. */
+  private cutOut(c: Copied) { this.store.act(() => this.store.drop(c.things.map((t) => t.id))); this.pick([...this.picked].filter((i) => this.store.shown.has(i))); }
   colour(c: NoteColour | null) { this.store.act(() => { for (const t of this.things()) if (t.kind === "note" || t.kind === "box" || isLine(t)) this.store.set(t.id, { data: { colour: c } }); }); if (c && this.things().some((t) => t.kind === "note")) this.host.colour.set(c); this.tell(); this.back(); }
   /** After a button: on with writing, or with the keys. */
   back() { (this.stage?.querySelector("textarea") ?? this.stage)?.focus({ preventScroll: true }); }
@@ -312,7 +314,7 @@ export class Desk {
   stack(way: 1 | -1) { const l = this.things().sort((a, b) => a.z - b.z); if (!l.length) return; this.store.act(() => { let z = way > 0 ? this.store.top() : this.store.bottom() - l.length - 1; for (const t of l) this.store.set(t.id, { z: ++z }); }); }
   /** The same again, a little further on. */
   twin(by = 24, quiet = false) { const c = this.copied(); if (!c) return; const make = () => this.pasteThings(c, { x: by, y: by }); if (quiet) make(); else this.store.act(make); }
-  nudge(dx: number, dy: number) { const all = this.withInside(this.picked); this.store.calm(); this.store.act(() => { for (const id of all) { const t = this.store.shown.get(id); if (t) this.store.set(id, { x: t.x + dx, y: t.y + dy }); } }); }
+  nudge(dx: number, dy: number) { const all = this.withInside(this.picked); this.store.calm(); this.store.act(() => { for (const id of all) { const t = this.store.shown.get(id); if (t && !(t.kind === "arrow" && t.data.fromId && t.data.toId)) this.store.set(id, { x: t.x + dx, y: t.y + dy }); } }); }
   all() { this.pick([...this.store.shown.keys()]); }
   /** All of it. When that does not even fit at the smallest, because something lies very far away, then the place where most of it is. */
   everything(now = false) {
@@ -332,7 +334,7 @@ export class Desk {
   private asWords(c: Copied) { return numbered(c.things.map((t) => ({ ...t, boardId: "", z: 0, by: "", changedAt: 0, goneAt: null }))).map(({ item: i }) => [i.data.title, i.data.text, i.data.url].filter(Boolean).join("\n")).filter(Boolean).join("\n\n"); }
   private copyEvent(e: ClipboardEvent, cut: boolean) {
     if (this.elsewhere(e.target) || !this.picked.size || (cut && !this.edit) || !getSelection()?.isCollapsed) return; const c = this.copied(); if (!c || !e.clipboardData) return; memory = c; const words = this.asWords(c);
-    e.preventDefault(); e.clipboardData.setData("text/plain", words); e.clipboardData.setData("text/html", `<div data-hub-board="${pack(c)}">${plain(words).replace(/\n/g, "<br>")}</div>`); if (cut) this.drop();
+    e.preventDefault(); e.clipboardData.setData("text/plain", words); e.clipboardData.setData("text/html", `<div data-hub-board="${pack(c)}">${plain(words).replace(/\n/g, "<br>")}</div>`); if (cut) this.cutOut(c);
   }
   /** Copy from a button. */
   async copy() { const c = this.copied(); if (!c) return; memory = c; const words = this.asWords(c); try { await navigator.clipboard.write([new ClipboardItem({ "text/plain": new Blob([words], { type: "text/plain" }), "text/html": new Blob([`<div data-hub-board="${pack(c)}">${plain(words).replace(/\n/g, "<br>")}</div>`], { type: "text/html" }) })]); } catch { /* the copy on this page still works */ } this.host.says("Copied"); }
