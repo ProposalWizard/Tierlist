@@ -100,5 +100,9 @@ GAIN = 3.0
 W2, H2 = 1024, 512; az = 90 + ((np.arange(W2) + .5) / W2 - .5) * 360; el = 90 - (np.arange(H2) + .5) / H2 * 180; A, E = np.meshgrid(az, el); c = np.zeros((H2, W2, 3))
 for k in range(4): c += sample(A + ((k % 2) - .5) * .17, E + ((k // 2) - .5) * .17) / 4
 c = c * np.minimum(1, 3.0 / np.maximum(c.max(-1, keepdims=True), 1e-6)); np.save(f"{WORK}/tex/env.npy", c.astype(np.float32))
-W2, top, bottom = 4096, 62.0, -6.0; H2 = round(W2 * (top - bottom) / 360); az = ((np.arange(W2) + .5) / W2 - .5) * 360; el = top - (np.arange(H2) + .5) / H2 * (top - bottom); A, E = np.meshgrid(az, el); c = sample(A, E) * GAIN; c = c * np.minimum(1, 14 / np.maximum(c.max(-1, keepdims=True), 1e-6)); q = c / (1 + c); Image.fromarray((np.clip(to_srgb(q), 0, 1) * 255).round().astype(np.uint8)).save(f"{WORK}/out/sky.png")
+W2, top, bottom = 4096, 62.0, -6.0; H2 = round(W2 * (top - bottom) / 360); az = ((np.arange(W2) + .5) / W2 - .5) * 360; el = top - (np.arange(H2) + .5) / H2 * (top - bottom); A, E = np.meshgrid(az, el); c = sample(A, E) * GAIN; c = c * np.minimum(1, 14 / np.maximum(c.max(-1, keepdims=True), 1e-6)); q = c / (1 + c)
+# the picture stops at 62 degrees: twigs there would smear into rays overhead, so they fade into the plain blue between them
+sky_ = (E > 44) * np.clip((q[..., 2] - q[..., 0] * 1.35) * 20, 0, 1); far = np.minimum(np.arange(W2), W2 - np.arange(W2)) / W2 * 360; soft_ = np.fft.rfft(np.exp(-(far / 28) ** 2 / 2)); wide = lambda v: np.fft.irfft(np.fft.rfft(v) * soft_, W2)
+blue = np.stack([wide((q[..., k] * sky_).sum(0)) / wide(sky_.sum(0)) for k in range(3)], -1); up = np.clip((E - 42) / 16, 0, 1); up = (up * up * (3 - 2 * up))[..., None]; q = q * (1 - up) + blue[None] * up
+Image.fromarray((np.clip(to_srgb(q), 0, 1) * 255).round().astype(np.uint8)).save(f"{WORK}/out/sky.png")
 print("done", W, H, "sky", W2, H2)
