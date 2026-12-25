@@ -4,6 +4,7 @@
 // This is the UCL war's opening. PL Past & Present gives its own in the same shape (config.mjs `opening`).
 //   lines: what Harry says (recorded BEFORE) and how long each is on screen
 //   duels: line 1, two men face to face, one pair after another          (club, name in data/squads.json, and the words on his plate when his surname will not do; checked below)
+//   duelLook: for each duel, where the camera looks and where the V stands, in map pixels from the middle of the two badges (v: x, y, size; zoom: 1.75 unless said, closer when the pair is near the edge of the picture; apart: how much further out the two men stand)
 //   pairs: line 2, neighbours on the map, checked against data/island-adj.json, with the men who stand for them
 // The old opening is still there: IMP_OPENING=old (same segments, same ids, same files as before).
 export const OPENING = process.env.IMP_OPENING === "old" ? "old" : "new";
@@ -11,11 +12,12 @@ export const RULE_LINE = "The wheel picks who attacks. Win, and you take their l
 export const UCL_OPENING = {
   lines: [
     { say: "Thirty six Champions League clubs are on this island. By the end there's one.", dur: 5.5 },
-    { say: "Real Madrid are next door to Barcelona. Liverpool are next door to Man United. Either one could come up.", dur: 7 },
+    { say: "Real Madrid are next door to Barcelona. Liverpool are next door to Man United. Either one could come up.", dur: 7.67 },
     { say: RULE_LINE, dur: 6.3 },
-    { say: "Spin it.", dur: 1.7 },
+    { say: "Spin it.", dur: 1.4 },
   ],
   duels: [[["PSG", "Ousmane Dembélé"], ["Real Madrid", "Vinícius Júnior", "VINÍCIUS"]]],
+  duelLook: [{ at: [10, 0], v: [46, 40, 95] }],
   pairs: [[["Real Madrid", "Kylian Mbappé"], ["Barcelona", "Lamine Yamal"]], [["Liverpool", "Virgil van Dijk"], ["Man United", "Bruno Fernandes"]]],
   title: ["36 CLUBS", "ONE SURVIVES"],
 };

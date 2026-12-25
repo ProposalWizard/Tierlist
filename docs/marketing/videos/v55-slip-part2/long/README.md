@@ -14,6 +14,27 @@ chapter bar, Tifo captions with the spoken word in green. Media lives in `.recor
 | 4 picture | `python3 build55.py --picture --procs 4` | `picture.mp4`, rendered per chapter and cached |
 | 5 sound | `python3 mix55.py --mux --name knowitball-v55-slip2-long-v3.mp4` | voice + one music bed 14.5 dB under, no sound effects, -14 LUFS |
 
+## v6 (24 Dec 2026): the case for and against, and film shots
+
+Harry on v5: *"Hook 1 cheating ... re-look at every single video ... re-script redo the visuals"*. Script: `../script.md` (38 lines, 660 words,
+word for word `../script-v6.md`; the v5 script is `../script-v5.md`). 3:37, six chapters: the charge, the case against, the case for, the doubters, the
+penalty, the verdict. New evidence: a study of men going down hurt at Euro 2016 (Nandi et al., Football Studies, 2026; we read the abstract only).
+- **`film55.py`: the film renderer.** A stadium bowl (two tiers of people, LED boards, roof lamps), the full pitch, or a training ground with trees; soft
+  background, the v56 grade. Men are solid lit shapes in one depth buffer with real shadows; plain drawn heads. `PLACES` holds the eleven places (light, crowd, grass).
+- **`anim6.py`: how the men move.** Clips on the shared skeleton. Men now LIE on the grass (own pelvis height), hands, knees and feet stop at the grass, elbows bend
+  forwards (part 1's viewers saw they did not). `python3 anim6.py` checks every clip for limbs through the body (RUL-3D-005).
+- **`scenes6.py`: the 74 scenes (79 shots with the chapter cards)** and `SHOTS`, the list of what starts on which word. A change of place = a whip pan (0.5 s, 0.3 s in the opening); another angle of the same moment = a hard cut.
+  `scenes55.py` stays: the shared cards, the press stills, the wall, and the v5 scenes. build55.py picks scenes6 when the timings hold line N10.
+- **The overlap check** now also uses the men's true shape: no word may sit on a man.
+- **`build55.py --patch`** redraws only the seconds that changed in a finished film and copies the rest (RUL-KIB-015).
+- The default run folder is now `.recordings/v55-slip2/v6`. An older cut: `export V55_RUN=.recordings/v55-slip2/v5`.
+```
+python3 vo55.py /home/user/Tierlist/.recordings/v55-slip2/vo_v6      # only missing keys are made (new: O3b, N1 to N10)
+python3 timings55.py --v6
+python3 build55.py --cuts && python3 build55.py --check --step 8 --procs 2 && python3 mix55.py
+python3 build55.py --final ../../../../../.recordings/v55-slip2/v6/mix.wav ../../../../../.recordings/v55-slip2/knowitball-v55-slip2-long-v6.mp4 --procs 2
+```
+
 ## v5 (18 Dec 2026): a new opening, the guide voice again
 
 Harry on v4: *"the voice sucks and the first 30 seconds of the video sucks"*. Then, on the plan: *"what u said is the changes but i'd also
@@ -60,14 +81,14 @@ python3 chapters55.py              # chapters for ../upload.md (the v4 times)
 ```
 Same gaps as v3.1 (0.36 s, 0.5 after a question, 1.45 at a chapter, the comment-card reading beats in `AFTER`). Lines are laid one after the other, so no two overlap (no echo).
 
-, 09:30-10:00 UK, about 15 minutes)
+## Harry's voice take (about 10 minutes)
 
 **Harry does 3 things:**
 1. Open the teleprompter: https://htmlpreview.github.io/?https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/videos/v55-slip-part2/long/prompter/teleprompter.html
    (or download `prompter/teleprompter.html` and open it in a browser). Space starts and stops it; arrow keys change speed.
-2. Record ALL 64 lines in ONE take, any mic or phone, a quiet room. About 958 words: 7-8 minutes of reading (18 Dec script: the v5 opening).
+2. Record ALL 38 lines in ONE take, any mic or phone, a quiet room. 660 words: about 5 minutes of reading (the v6 script).
    Leave a 1-second gap between lines. Fluffed one? Pause, say the WHOLE line again; the last good reading is kept.
-   Say the eight names (line C2) clearly: "Pulisic. Dzeko. Mbappé. Henry. Nuno Gomes. Mané. Mount. Højlund." with a beat between each.
+   Line O2: a beat between the names ("Kylian Mbappé. Christian Pulisic. Edin Dzeko. Danny Welbeck.").
 3. Send the file to the chat (or Drive / Frame.io) and say "v55 take is in".
 
 **Claude then runs one command** (about 30 min on 1 process, 10-12 min on 4):
@@ -77,7 +98,7 @@ his reading, renders, mixes, and prints the new chapters for `../upload.md`. Out
 lines found, no two lines share audio. Lines whisper can't read are cut from the gap between their neighbours and
 flagged CHECK BY EAR.
 
-**Fallback:** if there is no take in time, post `knowitball-v55-slip2-long-v5.mp4` (the AI guide voice, the v5 opening, 18 Dec). v3.1 has the old opening.
+**Fallback:** if there is no take in time, `knowitball-v55-slip2-long-v6.mp4` (the AI guide voice, 24 Dec) is the cut that is ready.
 
 The old manual steps still work: `split_take.py <take>`, then `timings55.py .recordings/v55-slip2/harry`, then build steps 4-5.
 To go back to the guide voice: `python3 timings55.py` (no folder), then steps 4-5.

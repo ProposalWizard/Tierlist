@@ -48,7 +48,7 @@ function scrWheel(stage, d) {
   useScene(d.snap);
   const g0 = window.__wg || (window.__wg = wheelGeo);
   wheelGeo = (cx, cy, R) => { const g = g0(cx, cy, R), off = d.spin || 0; g.rot += off; g.mid = k => g.rot + (k + 0.5) * g.step; return g; };
-  wheelU(stage, "B2"); wheelGeo = g0;
+  wheelU(stage, "B2", { unlit: !!d.spin }); wheelGeo = g0;
   dropBy(stage, s => s.includes("left:1300px;top:858px"));   // no team ratings on screen (Harry, 16 Dec)
   if (d.spin) dropBy(stage, s => s.includes("left:1200px") || s.includes("left:1210px"));
   else if (!window.LOOK2) html(stage, uPanel("left:1290px;top:858px;width:300px;height:140px", `<div style="text-align:center"><div style="font-weight:800;font-size:60px;line-height:1.05">${d.snap.landsAtt}</div><div style="${capS};font-size:17px">${d.snap.landsAtt === 1 ? "Land" : "Lands"}</div></div>`));

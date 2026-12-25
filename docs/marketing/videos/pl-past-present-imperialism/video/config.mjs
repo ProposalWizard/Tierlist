@@ -20,12 +20,13 @@ export const OUT = LOCKED ? path.join(REC, "pl-past-present/SPOILER-locked/video
 const opening = {
   lines: [
     { say: "What's better: your club's greatest ever side, or the one you've got now?", dur: 4.9 },
-    { say: "Every Premier League club is on this island twice. Arsenal have Henry and Bergkamp over here, and Saka and Rice over there.", dur: 8.4 },
+    { say: "Every Premier League club is on this island twice. Arsenal have Henry and Bergkamp over here, and Saka and Rice over there.", dur: 8.72 },
     { say: RULE_LINE, dur: 6.3 },
-    { say: "Forty sides, one island. Spin it.", dur: 2.1 },
+    { say: "Forty sides, one island. Spin it.", dur: 3 },
   ],
   neighbours: false,   // the duels are a club against itself: they need not share a border
   duels: [[["Man United Past", "W. Rooney"], ["Man United Present", "Bruno Fernandes"]], [["Liverpool Past", "S. Gerrard"], ["Liverpool Present", "Virgil van Dijk"]]],
+  duelLook: [{ at: [-28, -50], v: [15, -195, 120], apart: 90 }, { at: [-5, -30], v: [-35, -172, 82], zoom: 2.4, apart: 110 }],
   sides: [[["Arsenal Past", "T. Henry"], ["Arsenal Past", "Dennis Bergkamp"]], [["Arsenal Present", "Bukayo Saka"], ["Arsenal Present", "Declan Rice"]]],
   title: ["40 SIDES", "ONE ISLAND"],
 };

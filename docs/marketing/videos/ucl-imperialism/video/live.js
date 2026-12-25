@@ -186,7 +186,7 @@ const layerOf = stage => html(stage, `<div class="fill"></div>`);
 LIVE.open = (stage, d) => {
   const T = d.dur;
   if (d.line === 2) {   // the wheel is already turning; what a win and a loss mean arrive on their words
-    const { cam } = mapCam(stage, d.snap, { hud: false }); drift(cam, T, -30, 1.05); LIVE.wheel(stage, { ...d, overMap: cam, noLand: true });
+    const { cam } = mapCam(stage, { ...d.snap, lit: "none" }, { hud: false }); drift(cam, T, -30, 1.05); LIVE.wheel(stage, { ...d, overMap: cam, noLand: true });
     const row = (y, head, body, col, at) => slideIn(html(stage, `<div class="abs" style="left:1180px;top:${y}px;width:670px;height:158px;${glassU};border-radius:18px;border-left:14px solid ${col};display:flex;flex-direction:column;justify-content:center;padding:0 34px"><div style="font-weight:900;font-size:64px;line-height:1;color:${col}">${head}</div><div style="font-weight:800;font-size:36px;margin-top:10px">${body}</div></div>`), at, 300, 0);
     row(110, "THE WHEEL", "picks who attacks", GOLD, 0.05); row(300, "WIN", "take their land, steal a player", "#4dff9a", T * 0.28); row(490, "LOSE", "and you're gone", "#ff6b7d", T * 0.76);
     return; }
@@ -200,9 +200,11 @@ LIVE.open = (stage, d) => {
     return; }
   if (d.line === 0) {   // face to face, big, one pair after another
     const n = d.duels.length, end = d.pairs.length && d.count ? T * 0.5 : T, per = end / n, path = [];
-    d.duels.forEach(([a, b], i) => { const [x, y] = midOf(pos, a.id, b.id), t0 = i * per, t1 = t0 + per; path.push([t0 / T + (i ? 0.06 : 0), x, y, 1.75], [t1 / T - 0.02, x, y, 1.95]);
-      [a, b].forEach((m, j) => { const L = layerOf(stage), x0 = j ? 1430 : 490, col = eraOf(m.id) ? (j ? UC.cyan : GOLD) : j ? UC.cyan : GOLD; man(L, m, x0, -40, 1440); plate(L, m, x0, 870, 640, col); enter(L, j, i ? t0 - 0.2 : 0, t1, T, i === 0); });
-      const v = html(stage, `<div class="abs" style="left:810px;top:400px;width:300px;text-align:center;font-family:U;font-weight:900;font-style:italic;font-size:230px;line-height:1;color:#fff;z-index:3;text-shadow:-6px 0 ${UC.cyan},6px 0 ${UC.pink},0 12px 30px rgba(3,8,44,.9)">V</div>`);
+    d.duels.forEach(([a, b], i) => { const [mx, my] = midOf(pos, a.id, b.id), lk = d.duelLook?.[i] || {}, [x, y] = [mx + (lk.at?.[0] || 0), my + (lk.at?.[1] || 0)], t0 = i * per, t1 = t0 + per; if (window.SHOWPOS) console.log("duel", Math.round(mx), Math.round(my), JSON.stringify(S.cells.map((c, q) => [NM(q), Math.round(pos(q).x - mx), Math.round(pos(q).y - my), Math.round(pos(q).r)]).filter(p => Math.hypot(p[1], p[2]) < 330)));
+      path.push([t0 / T + (i ? 0.06 : 0), x, y, lk.zoom || 1.75], [t1 / T - 0.02, x, y, (lk.zoom || 1.75) + 0.2]);
+      [a, b].forEach((m, j) => { const L = layerOf(stage), x0 = j ? 1430 + (lk.apart || 0) : 490 - (lk.apart || 0), col = eraOf(m.id) ? (j ? UC.cyan : GOLD) : j ? UC.cyan : GOLD; man(L, m, x0, -40, 1440); plate(L, m, x0, 870, 640, col); enter(L, j, i ? t0 - 0.2 : 0, t1, T, i === 0); });
+      // the V stands on the map itself, on a plain piece of land or sea (opening duelLook: v = where, from the middle of the two badges, and its size): it can never slide onto a badge
+      const [vx, vy, vs] = lk.v || [0, 0, 120], v = html(cam, `<div class="abs" style="left:${mx + vx - 100}px;top:${my + vy - vs * 0.56}px;width:200px;text-align:center;font-family:U;font-weight:900;font-style:italic;font-size:${vs}px;line-height:1;color:#fff;z-index:3;text-shadow:-3px 0 ${UC.cyan},3px 0 ${UC.pink},0 6px 16px rgba(3,8,44,.9)">V</div>`);
       ani(v, [{ opacity: i ? 0 : 1, transform: `scale(${i ? 2.2 : 1})` }, { opacity: 1, transform: "scale(1)", offset: 0.16 }, { opacity: 1, transform: "scale(1.12)", offset: 0.92 }, { opacity: t1 >= T - 0.01 ? 1 : 0, transform: t1 >= T - 0.01 ? "scale(1.13)" : "scale(.3)" }], { duration: per * 1000, delay: t0 * 1000, fill: i ? "both" : "both" }); });
     if (end < T) { path.push([Math.min(0.72, end / T + 0.2), 960, 540, 1], [1, 960, 540, 1]);   // then the whole island, and the count: everyone, down to one
       const box = html(stage, uPanel("left:620px;top:850px;width:680px;height:160px", `<span class="cnt" style="font-weight:900;font-size:130px;line-height:1;min-width:190px;text-align:right">${d.count}</span><span class="cntw" style="font-weight:800;font-size:58px;letter-spacing:4px;width:300px">CLUBS</span>`, { gap: 26, line: 8 }));
@@ -238,22 +240,24 @@ LIVE.rule = (stage, d) => {
   pill(stage, d.head, d.body, 0.2);
 };
 // the wheel spins over the map, slows, lands; NEXT UP comes in when it stops
+const WHEEL_STOP = 0.62;   // the share of the segment the wheel turns for (animatic.mjs cuts its two parts here)
 LIVE.wheel = (stage, d) => {
-  if (!d.overMap) drift(mapCam(stage, d.snap, { hud: "game" }).cam, d.dur, 30, 1.05);
+  const lit = !d.noLand && d.lit !== false;   // turning: every slice and every land the same. Stopped (its own part of the segment, same clock): the winner's slice and land light up
+  if (!d.overMap) drift(mapCam(stage, { ...d.snap, lit: lit ? "att" : "none" }, { hud: "game" }).cam, d.dur, 30, 1.05);
   else useScene(d.snap);
   html(stage, `<div class="fill" style="background:radial-gradient(ellipse 60% 75% at 34% 50%,rgba(3,12,60,.55),rgba(3,12,60,.15))"></div>`);
   const W = html(stage, `<div class="fill"></div>`);
-  wheelU(W, "B2", { noBg: true });
+  wheelU(W, "B2", { noBg: true, unlit: !lit });
   [...W.children].filter(el => /left:1300px;top:858px|left:36px;top:28px/.test(el.getAttribute("style") || "")).forEach(el => el.remove());
-  const land = d.noLand ? 1 : 0.62, T = d.dur * 1000;
+  const land = d.noLand ? 1 : WHEEL_STOP, T = d.dur * 1000;
   const turn = d.noLand ? [{ transform: "rotate(0deg)" }, { transform: `rotate(${-140 * d.dur}deg)` }] : [{ transform: "rotate(-1260deg)" }, { transform: "rotate(0deg)" }];
   W.querySelectorAll(".wrot,.wrot-b").forEach(el => ani(el, turn, { duration: T * land, easing: d.noLand ? "linear" : EOC }));
   const next = [...W.children].filter(el => /left:1200px|left:1210px/.test(el.getAttribute("style") || ""));
   if (!d.noLand) next.forEach(el => { el.style.top = `${parseFloat(el.style.top) - 34}px`; });   // NEXT UP sits clear of the face box (its top edge is y 690)
-  if (d.noLand) next.forEach(el => el.remove());
+  if (!lit) next.forEach(el => el.remove());
   else next.forEach((el, i) => ani(el, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1)" }], { duration: 420, delay: T * land + i * 60, easing: BACK }));
   if (!d.noLand) ani(W, [{ transform: "scale(1)" }, { transform: "scale(1.06)" }], { duration: T * (1 - land), delay: T * land, easing: "ease-out" });   // a slow push once it lands
-  if (d.wild && !d.noLand) pill(stage, "WILDCARD", `${NM(d.snap.att)} are back for one match`, land * d.dur);
+  if (d.wild && lit) pill(stage, "WILDCARD", `${NM(d.snap.att)} are back for one match`, land * d.dur);
 };
 // the attack: the arrow draws itself from the attacker's badge
 LIVE.arrow = (stage, d) => {
@@ -330,7 +334,7 @@ LIVE.note = (stage, d) => {
 };
 // the rules: on the map, a caption each; THE WHEEL spins the wheel over the map (never lands: no spoiler)
 LIVE.rule = (stage, d) => {
-  if (/WHEEL/.test(d.head)) { const { cam } = mapCam(stage, d.snap, { hud: false }); drift(cam, d.dur, -30, 1.05); LIVE.wheel(stage, { ...d, overMap: cam, noLand: true }); pill(stage, d.head, d.body, 0.2); return; }
+  if (/WHEEL/.test(d.head)) { const { cam } = mapCam(stage, { ...d.snap, lit: "none" }, { hud: false }); drift(cam, d.dur, -30, 1.05); LIVE.wheel(stage, { ...d, overMap: cam, noLand: true }); pill(stage, d.head, d.body, 0.2); return; }
   LIVE.note(stage, { ...d, focus: d.snap.targetLand, pulse: d.snap.fromLand });
 };
 // the recap: one picture of the island per milestone, each with its own small push

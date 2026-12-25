@@ -12,6 +12,7 @@ no whooshes; nothing on screen under 1.2 s (--cuts checks it); captions on every
   python3 build55.py --check [--step 3]     # the overlap check (captions, faces, labels, bar)
   python3 build55.py --picture [--procs 4]  # render by chapter, cached: unchanged chapters are not re-rendered
   V55_RUN=.recordings/v55-slip2/v4 python3 build55.py ...   # v4: the clone voice's timings; sections + picture.mp4 go to v4/
+  python3 build55.py --patch <film.mp4> <out.mp4> 44.4-49.6,209-217   # redraw only those seconds of a finished film
   python3 build55.py --final <mix.wav> <out.mp4> [--procs 4] # low disk (v5, 18 Dec: 2.1 GB free): ONE pass, frames + the mix straight
                                                              # into the final mp4; no sections, no picture.mp4 (half the disk of the cached path)
 Frames never touch the disk (piped into ffmpeg). Media lives in .recordings/v55-slip2/, never in git."""
@@ -28,7 +29,7 @@ from kit32 import *
 
 FPS = 30
 REC = os.path.abspath(HERE + "/../../../../../.recordings/v55-slip2")
-RUN = os.environ.get("V55_RUN", REC)        # v4: V55_RUN=.recordings/v55-slip2/v4 (the clone voice) keeps v3.1's timings, sections and picture untouched
+RUN = os.environ.get("V55_RUN", REC + "/v6")        # one folder per version (v4, v5, v6): timings, voice, mix. Older cut: V55_RUN=.recordings/v55-slip2/v5
 SCRATCH = os.environ.get("V55_SCRATCH", "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v55")
 ARGS = sys.argv[1:]
 def _arg(name, default=None): return ARGS[ARGS.index(name) + 1] if name in ARGS else default
@@ -55,7 +56,8 @@ KT.PALC[:] = [(18, 32, 74), (20, 70, 84), (238, 228, 206), (36, 84, 170), (150, 
 KT.CHAP[0] = lambda T: chapter_at(T)
 K.SKY_FN[0] = lambda: KT.tifo_ground(lines=False).convert("RGB")
 K.SKY_COL[0] = lambda: (KT.shade(KT.chap_col(), 0.86), KT.chap_col(), KT.shade(KT.chap_col(), 0.62))
-import scenes55 as SC
+if "N10" in L: import scenes6 as SC        # v6 (24 Dec 2026): the case, in film shots
+else: import scenes55 as SC
 SC.bind(sys.modules[__name__])
 SCENES = SC.build_list()
 def scene_idx(T):
@@ -122,7 +124,7 @@ def top_bar(im, T):
     im.alpha_composite(Lr); reg("bar", (40, 20, x1 + 6, y + 62))
 
 # ================================================================== captions (Tifo boxes, the spoken word in green)
-SUBS = [(("two", "hundred", "and", "thirty", "five", "thousand"), "235,000"), (("five", "thousand"), "5,000"), (("sixty", "four"), "64"),
+SUBS = [(("four", "hundred", "and", "ninety"), "490"), (("fifty", "one"), "51"), (("thirty", "four", "percent"), "34%"), (("euro", "twenty", "sixteen"), "Euro 2016"), (("two", "hundred", "and", "thirty", "five", "thousand"), "235,000"), (("five", "thousand"), "5,000"), (("sixty", "four"), "64"),
         (("thirty", "two"), "32"), (("a", "hundred", "and", "three"), "103"), (("fifteen",), "15"), (("eight", "point", "six."), "8.6."), (("twenty", "twenty", "four."), "2024."), (("ninety", "fifth"), "95th"),
         (("may", "twenty", "first,", "two", "thousand", "and", "eight."), "21 May 2008."), (("six", "five,"), "6-5,"), (("four", "all."), "4-4."),
         (("angle", "velocity", "trade", "off."), "angle-velocity trade-off."), (("one", "all."), "1-1.")]
@@ -177,11 +179,25 @@ def caption(im, T, hidden=False):
             d.text((x, y - 2), wd, font=f, fill=(20, 150, 70) if on else INK); x += d.textlength(wd + " ", font=f)
 
 # ================================================================== a frame
+def whip(img, T, t0, dirn, dur):
+    """A whip pan on the cut (v56, knowitball-explainer rule 15): the frame slides and smears sideways, the cut sits at the peak of the blur."""
+    q = min(1.0, max(0.0, (T - (t0 - dur / 2)) / dur)); s_ = math.sin(math.pi * q); sh = -dirn * W * 0.9 * (q if T < t0 else q - 1.0); a = np.roll(np.asarray(img.convert("RGB")), int(sh), axis=1); r = int(2 + 46 * s_)
+    sm = np.asarray(Image.fromarray(a).resize((W // 4, H // 4), Image.BILINEAR)).astype(np.float32); c = np.cumsum(np.pad(sm, ((0, 0), (r + 1, r), (0, 0)), mode="edge"), axis=1); bl = (c[:, 2 * r + 1:] - c[:, :-2 * r - 1]) / (2 * r + 1)
+    return Image.blend(Image.fromarray(a), Image.fromarray(np.clip(bl, 0, 255).astype(np.uint8)).resize((W, H), Image.BILINEAR), min(1.0, s_ * 1.5)).convert("RGBA")
+def whip_at(T):
+    for n, s in enumerate(SCENES):
+        w = s.get("whip")
+        if w and abs(T - s["start"]) < w / 2: return s["start"], (1 if n % 2 else -1), w
+    return None
 def scene_pic(i, T):
     KT.NOW[0] = T; s = SCENES[i]; c = SC.Ctx(s, T, scene_end(i)); return s["fn"](T - s["start"], c).convert("RGBA")
 def frame(T, check=None):
-    BOX.clear(); i = scene_idx(T); im = scene_pic(i, T)
+    BOX.clear(); i = scene_idx(T); _F = getattr(SC, "F", None)
+    if _F: _F.MASK[0] = None; im = scene_pic(i, T); w = whip_at(T)
+    if w: im = whip(im, T, *w); BOX.clear()
+    if w and _F: _F.MASK[0] = None
     if not card_at(T): top_bar(im, T)
+    if card_at(T): BOX.clear(); _F and _F.MASK.__setitem__(0, None)
     chapter_card(im, T)
     caption(im, T, hidden=card_at(T) is not None)
     if check is not None: check.append((T, SCENES[i]["name"], problems(), dict(BOX)))
@@ -198,7 +214,11 @@ def problems():
             if "caption" in pair and pair & {"label", "head", "bar"}: bad.append(f"{a} x {b}")
             elif "bar" in pair and pair & {"label", "head"}: bad.append(f"{a} x {b}")
             elif pair == {"head", "label"}: bad.append(f"{a} x {b}")
+    _F = getattr(SC, "F", None); m = _F.MASK[0] if _F else None
     for k_, (x0, y0, x1, y1) in BOX.items():
+        if isinstance(m, np.ndarray) and k_.split(":")[0] in ("label", "caption", "bar", "fx") and "source" not in k_:      # v6: words never on a man (his true shape, not his box)
+            q = int(m[max(0, int(y0) // 4):max(0, int(y1) // 4 + 1), max(0, int(x0) // 4):max(0, int(x1) // 4 + 1)].sum())
+            if q > 12: bad.append(f"{k_} on a man ({q * 16} px)")
         c = k_.split(":")[0]
         if c == "caption" and (x0 < SAFE[0] or x1 > SAFE[2] or y1 > SAFE[3] + 4): bad.append(f"{k_} outside title-safe")
         if c == "label" and (x0 < -2 or x1 > W + 2 or y0 < -2 or y1 > H + 2): bad.append(f"{k_} off screen")
@@ -262,6 +282,27 @@ def picture(procs):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", RUN + "/picture.mp4"], check=True)
     print("picture ->", RUN + "/picture.mp4")
 
+def patch(film, out, spans, procs):
+    """RUL-KIB-015: redraw only the changed seconds of a finished film. Each span grows to the film's own keyframes, the rest is copied untouched, the sound is copied."""
+    q = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-skip_frame", "nokey", "-show_entries", "frame=pts_time", "-of", "csv=p=0", film], capture_output=True, text=True, check=True).stdout
+    N = int(round(TOTAL * FPS)); K = [int(round(float(x.strip(",")) * FPS)) for x in q.split()] + [N]; rng = []
+    for a, b in spans:
+        a, b = max(k for k in K if k <= a * FPS), min([k for k in K if k >= b * FPS] or [N])
+        if rng and a <= rng[-1][1]: rng[-1][1] = max(b, rng[-1][1])
+        else: rng.append([a, b])
+    D = RUN + "/patch"; os.makedirs(D, exist_ok=True); cuts = sorted({x for r in rng for x in r if 0 < x < N}); edges = [0] + cuts + [N]
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", film, "-map", "0:v", "-c", "copy", "-f", "segment", "-segment_times", ",".join(f"{c / FPS - 0.01:.4f}" for c in cuts), "-reset_timestamps", "1", D + "/k%02d.mp4"], check=True)
+    parts = []
+    for i, (a, b) in enumerate(zip(edges, edges[1:])):
+        f = f"{D}/k{i:02d}.mp4"
+        if [a, b] in rng: f = f"{D}/n{i:02d}.mp4"; print(f"redraw frames {a}-{b}", flush=True); render_range(f, a, b, procs)
+        n = int(subprocess.run(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", f], capture_output=True, text=True).stdout.strip().strip(","))
+        assert n == b - a, (f, n, b - a); parts.append(f)
+    open(D + "/list.txt", "w").write("".join(f"file '{p}'\n" for p in parts))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", D + "/list.txt", "-i", film, "-map", "0:v", "-map", "1:a", "-c", "copy", "-movflags", "+faststart", out], check=True)
+    for f in os.listdir(D): os.remove(D + "/" + f)
+    os.rmdir(D); print("patched ->", out)
+
 if __name__ == "__main__":
     os.makedirs(SCRATCH, exist_ok=True)
     SH = shots()
@@ -306,6 +347,8 @@ if __name__ == "__main__":
                 for b, ts in d_.items(): print(f"    {b}: {len(ts)} frames, {ts[0]}..{ts[-1]} s")
         print(f"CHECKED {sum(e[0] for e in per.values())} frames (every {step}th): {sum(e[1] for e in per.values())} with problems"); sys.exit()
     if "--picture" in ARGS: picture(int(_arg("--procs", "4")))
+    if "--patch" in ARGS:
+        i = ARGS.index("--patch"); patch(ARGS[i + 1], ARGS[i + 2], [tuple(map(float, x.split("-"))) for x in ARGS[i + 3].split(",")], int(_arg("--procs", "4"))); sys.exit()
     if "--final" in ARGS:
         mixf, outf = ARGS[ARGS.index("--final") + 1], ARGS[ARGS.index("--final") + 2]; N = int(round(TOTAL * FPS)); procs = int(_arg("--procs", "4"))
         cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", mixf,

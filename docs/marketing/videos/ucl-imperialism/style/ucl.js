@@ -104,7 +104,7 @@ function boardU(stage, v, o = {}) {
   const fringe = B2 ? ` drop-shadow(-3px 0 0 ${UC.cyan}) drop-shadow(3px 0 0 ${UC.pink})` : "";
   const list = S.cells.map((c, i) => { const r = marks[i].getBoundingClientRect(); return { c, x: r.left + r.width / 2, y: r.top, k: r.width / 100 }; }).sort((a, b) => a.y - b.y);
   for (const { c, x, y, k } of list) {
-    const big = c.id === m.fromLand || c.id === m.targetLand, act = isActive(c.id), sz = (big ? 146 : ownerOf(c.id) === c.id ? 110 : 84) * k, lift = big ? 26 : 0;
+    const big = m.lit !== "none" && (c.id === m.fromLand || (m.lit !== "att" && c.id === m.targetLand)), act = isActive(c.id), sz = (big ? 146 : ownerOf(c.id) === c.id ? 110 : 84) * k, lift = big ? 26 : 0;
     if (big) html(over, `<div class="abs" style="left:${x - 4}px;top:${y - lift - 6}px;width:8px;height:${lift + 6}px;background:linear-gradient(#fff,rgba(255,255,255,.2));border-radius:4px"></div>`);
     html(over, `<div class="abs" data-l="${c.id}" style="left:${x - sz / 2}px;top:${y - sz * 0.8 - lift}px;width:${sz}px;height:${sz}px;display:flex;align-items:flex-end;justify-content:center">
       <img src="${badge(ownerOf(c.id))}" style="max-width:100%;max-height:100%;filter:${sticker(big ? 3 : 2)}${big ? fringe : ""} drop-shadow(0 ${big ? 12 : 6}px ${big ? 10 : 5}px rgba(0,0,20,.6))${act || m.bright ? "" : " saturate(.55) brightness(.85)"}"></div>`);
@@ -142,11 +142,12 @@ function hudU(stage) {
 
 // ---------------------------------------------------------------- the wheel
 function wheelU(stage, v, o = {}) {
-  const m = S.moment, cx = 650, cy = 548, R = 440, g = wheelGeo(cx, cy, R), T = 40, B2 = v === "B2";
+  const m = S.moment, cx = 650, cy = 548, R = 440, g = wheelGeo(cx, cy, R), won = o.unlit ? -1 : g.kc,   // o.unlit: still turning, so no slice may look different (24 Dec: it gave the attacker away)
+    T = 40, B2 = v === "B2";
   if (!o.noBg) bgU(stage, v, { beams: 0.5 });
   const sticker = w => `drop-shadow(${w}px 0 0 #fff) drop-shadow(-${w}px 0 0 #fff) drop-shadow(0 ${w}px 0 #fff) drop-shadow(0 -${w}px 0 #fff)`;
   let depth = ""; for (let i = T; i > 0; i -= 2) depth += `<circle cx="${cx}" cy="${cy + i}" r="${R + 16}" fill="${mix(B2 ? "#0a0a52" : "#02041c", B2 ? "#3a2bd0" : "#1a2a9a", 1 - i / T)}"/>`;
-  const sl = g.ids.map((id, k) => `<path d="${g.slice(k)}" fill="${k === g.kc ? club(id).col : mix(club(id).col, B2 ? "#1a1f9c" : "#060a3a", B2 ? 0.2 : 0.3)}"/>`).join("");
+  const sl = g.ids.map((id, k) => `<path d="${g.slice(k)}" fill="${k === won ? club(id).col : mix(club(id).col, B2 ? "#1a1f9c" : "#060a3a", B2 ? 0.2 : 0.3)}"/>`).join("");
   const lines = g.ids.map((_, k) => { const a = g.pt(g.rot + k * g.step, 104), b = g.pt(g.rot + k * g.step, R); return `M${a[0]} ${a[1]}L${b[0]} ${b[1]}`; }).join("");
   const pegs = g.ids.map((_, k) => { const p = g.pt(g.rot + k * g.step, R + 2); return `<path d="${star(p[0], p[1], 15, g.rot + k * g.step)}" fill="#fff" stroke="${UC.deep}" stroke-width="2.5" stroke-linejoin="round"/>`; }).join("");
   const waves = [1.1, 1.2, 1.31, 1.43].map((sc, i) => B2
@@ -163,7 +164,7 @@ function wheelU(stage, v, o = {}) {
     <circle cx="${cx}" cy="${cy}" r="${R + 30}" fill="${B2 ? "#fff" : "#6fa0ff"}" opacity=".5" filter="url(#wbb)"/>
     ${sweep}${depth}
     <circle cx="${cx}" cy="${cy}" r="${R + 16}" fill="url(#${B2 ? "wpr" : "wsil"})"/><circle cx="${cx}" cy="${cy}" r="${R + 16}" fill="none" stroke="${UC.deep}" stroke-width="4"/>
-    <g class="wrot" style="transform-origin:${cx}px ${cy}px"><g clip-path="url(#wc)">${sl}<path d="${g.slice(g.kc)}" fill="none" stroke="#fff" stroke-width="26"/>
+    <g class="wrot" style="transform-origin:${cx}px ${cy}px"><g clip-path="url(#wc)">${sl}${o.unlit ? "" : `<path d="${g.slice(g.kc)}" fill="none" stroke="#fff" stroke-width="26"/>`}
       <path d="${lines}" stroke="rgba(2,4,28,.85)" stroke-width="6"/><path d="${lines}" stroke="rgba(255,255,255,.3)" stroke-width="1.6" transform="translate(0 2.5)"/></g>
     <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${UC.deep}" stroke-width="5"/>${pegs}</g><rect x="${cx - R}" y="${cy - R}" width="${2 * R}" height="${2 * R}" fill="url(#wl)" clip-path="url(#wc)"/>
     <circle cx="${cx}" cy="${cy + 10}" r="106" fill="${UC.deep}"/><circle cx="${cx}" cy="${cy}" r="104" fill="url(#hubU)" stroke="url(#${B2 ? "wpr" : "wsil"})" stroke-width="7"/>
@@ -171,7 +172,7 @@ function wheelU(stage, v, o = {}) {
     <g transform="translate(${cx + R + 34} ${cy})"><path d="M-52 0 L46 -52 L46 52Z" fill="${B2 ? UC.pink : UC.cyan}" filter="url(#wg8)" opacity=".8"/>${[12, 8, 4].map(i => `<path d="M-52 0 L46 -52 L46 52Z" fill="#1a2a9a" stroke="${UC.deep}" stroke-width="7" stroke-linejoin="round" transform="translate(0 ${i})"/>`).join("")}<path d="M-52 0 L46 -52 L46 52Z" fill="url(#${B2 ? "wpr" : "wsil"})" stroke="${UC.deep}" stroke-width="7" stroke-linejoin="round"/></g>
   </svg>`);
   const over = html(stage, `<div class="fill wrot-b" style="transform-origin:${cx}px ${cy}px"></div>`);
-  g.ids.map((id, k) => ({ id, k, p: g.pt(g.mid(k), R * 0.7) })).sort((a, b) => a.p[1] - b.p[1]).forEach(({ id, k, p }) => { const big = k === g.kc, sz = g.bsz * (big ? 1.3 : 1);
+  g.ids.map((id, k) => ({ id, k, p: g.pt(g.mid(k), R * 0.7) })).sort((a, b) => a.p[1] - b.p[1]).forEach(({ id, k, p }) => { const big = k === won, sz = g.bsz * (big ? 1.3 : 1);
     html(over, `<div class="abs" style="left:${p[0] - sz / 2}px;top:${p[1] - sz / 2 - (big ? 8 : 0)}px;width:${sz}px;height:${sz}px;display:flex;align-items:center;justify-content:center"><img src="${badge(id)}" style="max-width:100%;max-height:100%;filter:${sticker(2.5)} drop-shadow(0 ${big ? 12 : 7}px ${big ? 8 : 5}px rgba(0,0,20,.55))${big ? "" : " saturate(.85)"}"></div>`); });
   // next up
   const c = club(m.att), glow = luma(c.col) < 0.22 ? mix(c.col, "#7f8cff", 0.35) : c.col;

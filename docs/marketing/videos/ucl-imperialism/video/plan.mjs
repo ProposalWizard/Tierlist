@@ -192,7 +192,7 @@ export function buildPlan(seed = 5001) {
   let seen = false;
   for (const s of segs) { if (s.game) seen = true;
     s.music = ["winner", "recap", "outro", "end"].includes(s.kind) || s.tag === "winner" ? "end" : s.phase || (seen ? "end" : "pre");
-    const beat = 60 / MUSIC[s.music].bpm, q = beat > 0.75 ? beat / 2 : beat;
+    const beat = 60 / MUSIC[s.music].bpm, q = (beat > 0.75 ? beat / 2 : beat) / (s.kind === "open" ? 2 : 1);   // the spoken opening may cut on a half beat: a line needs its own length
     s.dur = +Math.max(q, Math.round(s.dur / q) * q).toFixed(3); }
   t = 0; for (const s of segs) { s.t = +t.toFixed(3); t += s.dur; }
   const speak = segs.filter(s => s.speak);

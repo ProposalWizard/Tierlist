@@ -7,6 +7,24 @@
 > - Check both model pickers on the day: new models came out since this kit was written.
 > - Old lines are in `prompter-v1.json`.
 
+> ## START NOW (25 Dec 2026). This replaces every date below.
+> **Needs before the first Enter (about 45 min, once):**
+> 1. ChatGPT paid plan with Codex, Codex app installed and signed in.
+> 2. Claude Code desktop signed in. Newest model on both pickers, highest setting. Write both names down.
+> 3. Two empty Desktop folders, `fc27/claude` and `fc27/gpt`. OBS with both apps, webcam and timer in shot.
+>
+> **Judges are NOT needed on build day.** They play from links whenever they are free. Only the reveal waits for them.
+>
+> | From the first Enter | Harry | Claude |
+> |---|---|---|
+> | 0:00 | Round 1, 60 min. Check in every 10 min | |
+> | 1:00 | First play, 3 notes each, send round 2 (30 min) | |
+> | 1:45 | Quick play, send round 3 (30 min) | |
+> | 2:25 | The 8 challenges on both games (40 min) | |
+> | 3:05 | Upload both folders + the OBS files | Games online as Game A and Game B |
+> | when free | Judges: 5 min each game, scores, then "which one did Claude make?" | Rough cut from the build footage |
+> | after scores | Reveal, ending, rules and opening lines (DJI, 30 min) | Finish the cut, 3 thumbnails, upload copy |
+
 **Post: Fri 18 Dec, 18:00 UK.** Plan and reasons: `docs/marketing/plans/fri-gpt-vs-claude-fc27.md`.
 Research: `../saturation.md`. Teleprompter: `teleprompter.html` (this folder). Round timer: `timer.html`.
 Written Thu 17 Dec, 13:45 UK. Nothing is faked: every build, message and play happens once, on camera

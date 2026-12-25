@@ -28,9 +28,11 @@ wait $STILLS
 wait
 # one list of finished clips for animatic.mjs (each half wrote its own; a clip made earlier is kept once)
 node -e 'const fs=require("fs"),d=process.argv[1],m=new Map();for(const f of fs.readdirSync(d).filter(f=>/^done.*\.jsonl$/.test(f)))for(const l of fs.readFileSync(d+"/"+f,"utf8").split("\n").filter(Boolean)){const j=JSON.parse(l);m.set(j.id,l)}fs.writeFileSync(d+"/done.jsonl",[...m.values()].join("\n")+"\n");console.log(m.size,"clips")' "$OUT/3d/clips3d"
+# when each ball crosses the line, for the score board and the net sound (no 3D; into a log: it names clips)
+( cd "$UCL" && nice -n 5 node goaltimes.mjs > "$OUT/3d/goaltimes.log" 2>&1 )
 # 3. stills for the clip score bugs, then the cut (1280x720 30 fps) and the sound bed
 # the live cut (every 2D screen drawn frame by frame): two workers, then one run that joins the parts
-( cd "$UCL" && node animatic.mjs finalstills "$SEED" "^(fbug|nbar|marks)-" )
+( cd "$UCL" && node animatic.mjs finalstills "$SEED" "^(fbug0?|nbar|marks)-" )
 ( cd "$UCL" && nice -n 5 node animatic.mjs live "$SEED" --render > "$OUT/live-w2.log" 2>&1 ) & W2=$!
 ( cd "$UCL" && nice -n 5 node animatic.mjs live "$SEED" --render > "$OUT/live-w1.log" 2>&1 ); wait $W2
 ( cd "$UCL" && node animatic.mjs live "$SEED" --no-silent )

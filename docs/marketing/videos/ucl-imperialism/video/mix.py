@@ -92,7 +92,8 @@ for c in cues:
                 sfx("kick-hard", st, 0.55)
                 saved = jobs.get(part["id"], {}).get("spec", {}).get("saved")
                 if typ in ("goal", "ownGoal") or (typ == "shootout" and not saved):
-                    sfx("goal-net", st + 0.35, 0.5); sfx("crowd-cheer-stadium" if big else "crowd-cheer-small", st + 0.45, 0.5)
+                    at = t + c["slot"]["goal"] if c["slot"].get("goal") is not None and typ != "shootout" else st + 0.35   # the net when the ball gets there
+                    sfx("goal-net", at, 0.5); sfx("crowd-cheer-stadium" if big else "crowd-cheer-small", at + 0.1, 0.5)
                 elif typ == "save" or (typ == "shootout" and saved): sfx("keeper-save", st + 0.3, 0.55); sfx("crowd-groan", st + 0.5, 0.45)
                 else: sfx("crowd-groan", st + 0.5, 0.45)
             acc += part["frames"] / 30

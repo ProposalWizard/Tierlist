@@ -15,12 +15,12 @@ Cunha's title states a thing fans had seen and could not explain. A good player 
 | PL Past & Present | GOOD, best of all | Still 0 with this exact idea. Pazjor's World Cup one: 1.33M in a month. Nearest: TN25 "Premier League, But It's All Time Teams", 115k (a simulated season, no map). Pazjor could make it any day. |
 | UCL Imperialism | GOOD, wait | 224k in 6 days for the same idea IN RUSSIAN (Faceless). In English the 26/27 one has 143 views. Post 18 Jan, the day before matchday 7. |
 | Series | GOOD, but not as a trailer | GAFFER, 6,150 subscribers: "I'm Making My Own Football Game" 93k and devlog 2 127k, both November. Same size as us. Unknown devlogs with no hook get 2 to 700. |
-| AI skill move | GOOD, a swing | Still nothing that builds the move into a game. Proof is one video (Kieran Brown 1.19M). Few people search it. |
+| AI skill move | WILDCARD (corrected 25 Dec) | Still nothing that builds the move into a game. But Kieran Brown's 1.2M is only his average, and another "I invented a skill" was its channel's lowest of 10. See `docs/marketing/research/devlog-and-skill-move-2026-12-25.md`. |
 | GPT v Claude FC 27 | CLOSING | 404k in 1 day ("1 Minute vs 1 Hour vs 1 Day"), 325k in 8 days (Tikoco). People want it, and more copies land weekly. Our only edge is the blind judges. Film soon or drop it. |
 | Mbappé chop | POSTED, 453 views | Went up as "Why can't Defenders stop Mbappe?", not the title Harry locked. |
 
 ## Order to post
-1. PL Past & Present · 2. Bellingham · 3. Series episode 1 · 4. GPT v Claude · 5. Skill move · UCL on 18 Jan.
+Harry, 25 Dec: GPT v Claude moves to the front ("we need to move quick"). PL and Bellingham next, series shorts alongside, skill move is a wildcard, UCL on Mon 18 Jan (the day before matchday 7).
 
 ## What changed in each
 - **Bellingham v6:** `v55-slip-part2/script-v6.md`. Now a case: the charge, against, for, the verdict. About 4 min (was 5:35).

@@ -11,6 +11,7 @@ Word times: LNN.json (ElevenLabs alignment) if it is there, else faster_whisper.
                                              no clone; he records it himself). Voice folder .recordings/v55-slip2/vo_v5 (vo55.py <that folder>:
                                              v3.1's guide lines linked in, only new keys made). A 0.25 s beat after each name in O2 so every
                                              3D player beat is over 1.2 s. Writes ONLY to .recordings/v55-slip2/v5/.
+  python3 timings55.py --v6               -> v6 (24 Dec 2026): the case re-script, guide voice, .recordings/v55-slip2/vo_v6 -> .recordings/v55-slip2/v6/.
   V55_RUN=<dir> python3 timings55.py <voice folder>   -> timings.json + voice.wav into <dir> (drop_in.py uses this: never REC itself)"""
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,7 +27,8 @@ AFTER = {"H1": 0.15, "O1": 0.1, "C2": 0.4, "L28": 0.5, "L34": 0.8, "L35": 0.4,  
          "P2": 0.5, "P3": 0.4, "P4": 0.6, "C1": 0.2, "C3": 0.9, "C4": 0.9, "C5": 0.6, "C6": 1.2, "C7": 1.2, "L08": 0.6, "E1": 0.4,
          "E2": 1.6, "X1": 0.6, "X2": 0.9, "X3": 1.4, "X4": 0.8, "L27": 0.6, "X5": 2.0, "X6": 1.4, "X7": 0.9, "J1": 2.2, "L30": 0.6, "Z1": 0.6}
 
-def build(folder, out_dir=REC):
+def build(folder, out_dir=REC, after=None):
+    after = AFTER if after is None else after
     lines = json.load(open(os.path.join(folder, "lines.json"))); rows = []; t = LEAD; voice = []
     for n, (key, chapter, text) in enumerate(lines):
         f = next((os.path.join(folder, d, key + e) for d in ("lines", "") for e in (".wav", ".mp3", ".m4a")
@@ -39,7 +41,7 @@ def build(folder, out_dir=REC):
             prev = rows[-1]
             g = GAP_CHAPTER if chapter != prev["chapter"] else GAP_Q if prev["text"].rstrip().endswith("?") else GAP
             if n == len(lines) - 1: g = max(g, GAP_LAST)
-            t += g + AFTER.get(prev["key"], 0.0)
+            t += g + after.get(prev["key"], 0.0)
         rows.append(dict(key=key, chapter=chapter, text=text, file=f, start=round(t, 3), dur=round(dur, 3),
                          words=[(w, round(a, 3), round(b, 3)) for w, a, b in words]))
         voice.append((t, x)); t += dur
@@ -106,7 +108,7 @@ def clone():
 # ================================================================== v5: the new opening, guide voice
 RUN5 = REC + "/v5"; VO5 = REC + "/vo_v5"
 BEAT5 = {"O2": 0.25}    # Mbappé, Pulisic, Dzeko, Welbeck: one 3D beat each, every beat over 1.2 s
-def v5():
+def v5(VO5=VO5, RUN5=RUN5, after=None, note="guide voice (vo55.py default, ElevenLabs Axell), v5 opening"):
     lines = json.load(open(VO5 + "/lines.json")); os.makedirs(RUN5 + "/lines", exist_ok=True)
     for k, _, _ in lines:
         src = os.path.realpath(f"{VO5}/lines/{k}.mp3"); js = os.path.realpath(f"{VO5}/lines/{k}.json")
@@ -117,11 +119,19 @@ def v5():
             sf.write(f"{RUN5}/lines/{k}.wav", y, SR, subtype="FLOAT"); json.dump(d, open(f"{RUN5}/lines/{k}.json", "w"))
         else: os.symlink(src, f"{RUN5}/lines/{k}.mp3"); os.symlink(js, f"{RUN5}/lines/{k}.json")
     json.dump(lines, open(RUN5 + "/lines.json", "w"), indent=0, ensure_ascii=False)
-    build(RUN5, RUN5)
-    tj = json.load(open(RUN5 + "/timings.json")); tj["source"] = "guide voice (vo55.py default, ElevenLabs Axell), v5 opening"
+    build(RUN5, RUN5, after)
+    tj = json.load(open(RUN5 + "/timings.json")); tj["source"] = note
     json.dump(tj, open(RUN5 + "/timings.json", "w"), indent=1)
+
+# ================================================================== v6: the case (24 Dec 2026). Beats are for the picture, not for reading cards
+AFTER6 = {"H1": 0.15, "O1": 0.1, "O3b": 0.15, "Q1": 0.25, "N2": 0.3, "N3": 0.5, "N4": 0.1, "L15": 0.3, "L24": 0.2, "L30": 0.3, "L34": 0.8, "N10": 1.6}
+def v6(): v5(REC + "/vo_v6", REC + "/v6", AFTER6, "guide voice (vo55.py default, ElevenLabs Axell), v6 script")
 
 if __name__ == "__main__":
     if "--clone" in sys.argv: clone()
     elif "--v5" in sys.argv: v5()
-    else: build(sys.argv[1] if len(sys.argv) > 1 else REC + "/voice", os.environ.get("V55_RUN", REC))
+    elif "--v6" in sys.argv: v6()
+    else:
+        fo = sys.argv[1] if len(sys.argv) > 1 else REC + "/voice"
+        is6 = any(k == "N10" for k, _, _ in json.load(open(fo + "/lines.json")))       # Harry's take of the v6 script: the v6 beats
+        build(fo, os.environ.get("V55_RUN", REC), AFTER6 if is6 else None)
