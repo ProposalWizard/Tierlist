@@ -152,7 +152,7 @@ describe("the whiteboard on the screen", () => {
   });
   it("undo still takes a link off after the hub has looked it up, and its name comes back with it", async () => {
     const { join, run, one, w, b } = desk(), h = join(harry), m = join(mikey); await run(); const id = h.s.act(() => h.s.add({ kind: "link", x: 0, y: 0, w: 280, h: 76, data: { url: "https://example.com/story" } })); await run(); expect(w.jobs().filter((j) => j.kind === "board.look").map((j) => j.key)).toEqual([id]);
-    w.clock.now += 5; w.in((c) => linkFound(c, id, { title: "How one slip changed a league", by: "Sam Example" })); const news = w.as(harry, "board.get", { id: b.id }); h.s.hear(news, true); m.s.hear(news, true); expect(h.s.shown.get(id)!.data.found).toMatchObject({ title: "How one slip changed a league" }); expect(one(id)!.by).toBe("u_harry");
+    w.clock.now += 5; w.in((c) => linkFound(c, id, "https://example.com/story", { title: "How one slip changed a league", by: "Sam Example" })); const news = w.as(harry, "board.get", { id: b.id }); h.s.hear(news, true); m.s.hear(news, true); expect(h.s.shown.get(id)!.data.found).toMatchObject({ title: "How one slip changed a league" }); expect(one(id)!.by).toBe("u_harry");
     expect(boardText(news.items)).toBe("1. Link: How one slip changed a league by Sam Example · https://example.com/story"); h.s.act(() => h.s.set(id, { data: { title: "The slip" } })); await run(); expect(one(id)!.data).toMatchObject({ title: "The slip", found: { by: "Sam Example" } });
     expect(h.s.undo()!.kept).toBeNull(); expect(h.s.undo()).toEqual({ ids: [], kept: null }); await run(); expect(one(id)).toBeUndefined(); h.s.redo(); await run(); expect(one(id)!.data.url).toBe("https://example.com/story");
   });
