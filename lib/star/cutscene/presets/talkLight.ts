@@ -31,8 +31,8 @@ export const TALK_LIGHT = {
   direct: 0.6,
   /** Light on the lit cheek once the picture is set to it … */
   face: 2.7,
-  /** … less at night and on a stage. */
-  dim: { "floodlit-night": 0.85, "rain-night": 0.8, spotlight: 0.85 } as Partial<Record<MoodId, number>>,
+  /** … less at night and on a stage, more in the rain (the place is as light in a talk as in its own wide view: RUL-3D-014). */
+  dim: { "rain-day": 1.14, "floodlit-night": 0.85, "rain-night": 0.8, spotlight: 0.85 } as Partial<Record<MoodId, number>>,
   /** The most the picture may be turned down or up to get there. */
   gain: [0.35, 1.6],
   exposure: 1.3,

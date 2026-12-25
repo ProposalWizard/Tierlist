@@ -126,7 +126,7 @@ export const MOODS: Record<MoodId, MoodPreset> = {
       sun: { color: "#e3ece8", intensity: 1.15 },
       hemi: { sky: "#cfdad8", ground: "#4b5344", intensity: 1.35 },
       fog: { color: "#b3beb9", near: 18, far: 130 },
-      post: { tint: [0.97, 1.01, 1.0], sat: 0.88, edgeColor: "#2c3a36" },
+      post: { tint: [0.97, 1.01, 1.0], sat: 0.88, talk: { sat: 1.3, contrast: 1.06, dim: [0.96, 1] }, edgeColor: "#2c3a36" },
     },
     light: { exposure: 0.95, tint: [0.97, 1.01, 1] },
     lamps: { intensity: 0.8, color: "#fff0d8" },

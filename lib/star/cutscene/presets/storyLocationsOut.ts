@@ -10,9 +10,11 @@ import type { MoodId, Vec3 } from "../types";
 const m = (x: number, y: number, z: number, yawDeg = 0): Mark => ({ pos: [x, y, z], yaw: (yawDeg * Math.PI) / 180 });
 const deg = (d: number) => (d * Math.PI) / 180;
 /** The box round a car (or anything w × l) stood at an angle. */
-const boxed = (name: string, at: Vec3, w: number, h: number, l: number, yaw: number): { name: string; min: Vec3; max: Vec3 } => {
+/** What a box round a turned car leaves out: its true shape (the rehearsal reads it). */
+export interface Turned { at: Vec3; w: number; l: number; yaw: number }
+const boxed = (name: string, at: Vec3, w: number, h: number, l: number, yaw: number): { name: string; min: Vec3; max: Vec3; turned: Turned } => {
   const c = Math.abs(Math.cos(yaw)), s = Math.abs(Math.sin(yaw)), x = (l * s + w * c) / 2, z = (l * c + w * s) / 2;
-  return { name, min: [at[0] - x, 0, at[2] - z], max: [at[0] + x, h, at[2] + z] };
+  return { name, min: [at[0] - x, 0, at[2] - z], max: [at[0] + x, h, at[2] + z], turned: { at, w, l, yaw } };
 };
 const post = (name: string, x: number, z: number, r = 0.1, h = 2.5) => ({ name, min: [x - r, 0, z - r] as Vec3, max: [x + r, h, z + r] as Vec3 });
 
@@ -222,7 +224,7 @@ const training: LocationPreset = {
     { name: "the rail", min: [TRAINING.rail.x0, 0, 3.55], max: [TRAINING.rail.gap[0], 1.12, 3.65] }, { name: "the rail by the gap", min: [TRAINING.rail.gap[1], 0, 3.55], max: [TRAINING.rail.x1, 1.12, 3.65] },
     { name: "the gate", min: [TRAINING.gate[0], 0, 9.3], max: [TRAINING.gate[1], 1.3, 9.42] }, { name: "its open half", min: [-2.06, 0, 7.25], max: [-1.94, 1.3, 9.35] },
     { name: "the fence", min: [-30, 0, 9.3], max: [TRAINING.gate[0], 2.4, 9.42] }, { name: "more fence", min: [TRAINING.gate[2], 0, 9.3], max: [24, 2.4, 9.42] },
-    boxed("Len's car", TRAINING.car, 1.7, 1.45, 3.7, 24), boxed("the chairman's space", TRAINING.vanSpace, 2.1, 2.2, 4.9, 83), { name: "the changing rooms", min: [-24.8, 0, 0.9], max: [TRAINING.cabin.x, 3, 9.9] },
+    boxed("Len's car", TRAINING.car, 1.7, 1.45, 3.7, deg(24)), boxed("the chairman's space", TRAINING.vanSpace, 2.1, 2.2, 4.9, deg(83)), { name: "the changing rooms", min: [-24.8, 0, 0.9], max: [TRAINING.cabin.x, 3, 9.9] },
     { name: "the hedge", min: [16.6, 0, -10], max: [18, 2.4, 5.6] }, { name: "over the road", min: [-24, 0, 20], max: [14, 7.6, 28] },
   ],
 };
@@ -245,7 +247,7 @@ const carpark: LocationPreset = {
   },
   establish: { pos: [2.9, 1.62, 4.0], look: [-1.55, 1.0, -5.8], lens: 30 },
   bounds: { min: [-9, 0, -20], max: [10, 5, 9.5] },
-  solids: [boxed("the van", PARK.van, 2.0, 2.2, 4.9, PARK.vanYaw), boxed("the clean car", PARK.car, 1.85, 1.45, 4.7, PARK.carYaw), { name: "the bins", min: [-1.95, 0, -5.4], max: [1.1, 1.4, -3.7] }, { name: "the stand", min: [-36, 0, -52], max: [13, 9, -42] }],
+  solids: [boxed("the van", PARK.van, 2.0, 2.2, 4.9, deg(PARK.vanYaw)), boxed("the clean car", PARK.car, 1.85, 1.45, 4.7, deg(PARK.carYaw)), { name: "the bins", min: [-1.95, 0, -5.4], max: [1.1, 1.4, -3.7] }, { name: "the stand", min: [-36, 0, -52], max: [13, 9, -42] }],
 };
 
 export const STORY_LOCATIONS_OUT = { rec, cage, carwash, busstop, terrace, "city-training": training, carpark };

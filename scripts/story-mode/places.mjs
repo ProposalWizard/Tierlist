@@ -25,14 +25,14 @@ const LIST = {
   "cage-night": { set: "cage:street-night", shot: "goal", light: 1.12, rich: 1.3 },
   "training-ground-overcast": { set: "city-training:clear-cold", shot: "corner", rich: 1.12 },
   "training-ground-day": { set: "city-training:golden-hour", shot: "corner", rich: 1.15 },
-  "pitch-floodlit": { set: "pitch:floodlit-night", cam: "16,1.5,24>-3,3.6,-4:26", grass: 0.55 },
-  "pitch-golden": { set: "pitch:low-sun", cam: "16,1.5,24>-3,3.6,-4:26", grass: 0.7 },
-  "pitch-day": { set: "pitch:golden-hour", cam: "16,1.5,24>-3,3.6,-4:26", grass: 0.7 },
+  "pitch-floodlit": { set: "pitch:floodlit-night", cam: "-6.5,1.55,15>2.5,5.4,-3:26", grass: 0.8, rich: 1.06 },
+  "pitch-golden": { set: "pitch:low-sun", cam: "-6.5,1.55,15>2.5,5.4,-3:26", grass: 0.8, rich: 1.06 },
+  "pitch-day": { set: "pitch:golden-hour", cam: "-6.5,1.55,15>2.5,5.4,-3:26", grass: 0.8, rich: 1.06 },
 };
 /** And the wide view of every place and light in the story, for the wait before a scene: worked out from the book, the way the stage does it. */
-const ask = `import book from "./lib/star/storyMode/book.json"; import { setFor } from "./lib/star/storyMode/marks"; const o: any = {}; for (const x of Object.values((book as any).scenes) as any[]) { const f = setFor(x.place, x.mood); o["wide-" + x.place + "-" + x.mood] = f.location + ":" + f.mood; } console.log(JSON.stringify(o));`;
+const ask = `import book from "./lib/star/storyMode/book.json"; import { setFor } from "./lib/star/storyMode/marks"; const o: any = {}; for (const x of Object.values((book as any).scenes) as any[]) { const f = setFor(x.place, x.mood); if (!f.instead) o["wide-" + x.place + "-" + x.mood] = f.location + ":" + f.mood; } console.log(JSON.stringify(o));`;
 const DARK = { light: 1.12, rich: 1.12 };
-if (!arg.only || arg.only.includes("wide")) for (const [k, set] of Object.entries(JSON.parse(execFileSync("npx", ["tsx", "-e", ask], { cwd: root }).toString()))) LIST[k] = { set, ...(/night/.test(k) ? DARK : k === "wide-rec-rain" ? {} : { rich: 1.06 }) };
+if (!arg.only || arg.only.includes("wide")) for (const [k, set] of Object.entries(JSON.parse(execFileSync("npx", ["tsx", "-e", ask], { cwd: root }).toString()))) LIST[k] = { set, ...(/night/.test(k) ? DARK : k === "wide-rec-rain" ? {} : { rich: 1.06 }), ...(/pitch/.test(k) ? { cam: "5.2,1.6,55.1>-26,5.6,43.5:26", grass: 0.8 } : null) };
 const SAVE = `
 import sys
 from PIL import Image, ImageEnhance
@@ -50,8 +50,9 @@ q = 80
 while True:
     im.save(out, "WEBP", quality=q, method=6)
     import os
-    if os.path.getsize(out) < 80_000 or q < 34: break
+    if os.path.getsize(out) < 80_000 or im.width < 500: break
     q -= 4
+    if q < 38: q = 62; im = im.resize((im.width * 4 // 5, im.height * 4 // 5), Image.LANCZOS)
 print(out.split("/")[-1], im.size, round(os.path.getsize(out) / 1024), "KB")
 `;
 const tmp = arg.raw ? path.resolve(arg.raw) : fs.mkdtempSync(path.join(os.tmpdir(), "places-")); // --raw=<folder>: the big pictures are kept there, and used again if they are there
