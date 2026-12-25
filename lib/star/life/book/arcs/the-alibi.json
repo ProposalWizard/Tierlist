@@ -1,8 +1,8 @@
 {
  "id": "arc-the-alibi",
- "title": "Tell her I was at yours",
+ "title": "What was on the pizza?",
  "owner": "mate",
- "summary": "A team-mate asks you to tell his girlfriend he was at yours. Weeks later he tells you where he really was. A season on his ex wants to talk, and after that his dad comes to a game.",
+ "summary": "One of the lads wants you to say he was at yours last night, on the computer, till two. He wasn't. His girlfriend's going to ring, and she's going to ask what you had on the pizza.",
  "size": "small",
  "about": {
   "who": [
@@ -39,36 +39,41 @@
  "vars": {
   "path": "none",
   "mid": "none",
-  "ended": "none"
+  "told": "no"
  },
  "clocks": [],
  "ends": [
   {
    "id": "kept-out-of-it",
-   "title": "Kept out of it",
-   "text": "You didn't lie for him, and you didn't drop him in it. Everybody knew where they stood."
+   "title": "At the goalie's",
+   "text": "He's still at the goalie's every Thursday, if anybody asks. The goalie's never met his dad. He's gone off pizza."
   },
   {
    "id": "the-lie",
-   "title": "The lie",
-   "text": "You lied for him. It came back, the way lies do in a dressing room."
+   "title": "Half and half",
+   "text": "She still asks you what was on it. She does it when you're not ready. You said mushrooms, once."
   },
   {
    "id": "his-dad",
-   "title": "His dad",
-   "text": "A team-mate's lie turned out to be about his dad. You kept it, and his dad came to a game once, near the end, and asked for you by name."
+   "title": "Till two",
+   "text": "They're at yours Thursdays now, the pair of them, on the computer. Till two. His dad brings the pizza."
+  },
+  {
+   "id": "in-a-row",
+   "title": "In a row",
+   "text": "They all come now, his mum, his dad and her, and they sit in a row. Nobody's said a word yet. They've bought season tickets."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "ali-1-ask",
-   "title": "Last night",
+   "title": "Till two",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-ali-1-ask",
-    "title": "Last night",
+    "title": "Till two",
     "category": "teammates",
     "place": "compound:car-park",
     "size": "small",
@@ -82,7 +87,7 @@
      ]
     },
     "setup": [
-     "{mate.name} catches you in the car park before you've got your bag out of the boot."
+     "{mate.name}'s got you in the car park before you've shut your door. He's got yesterday's clothes on."
     ],
     "talk": {
      "start": "a1",
@@ -90,7 +95,7 @@
       "a1": {
        "who": "mate",
        "say": [
-        "\"If my girlfriend rings, I was at yours last night playing the computer. Till two. Yeah?\""
+        "\"Right. If she rings, I was at yours last night. On the computer. Till two. We had a pizza. Yeah?\""
        ],
        "replies": [
         {
@@ -101,9 +106,9 @@
         },
         {
          "id": "yes",
-         "label": "\"Fine. Mine, till two.\"",
+         "label": "\"What did we have on it?\"",
          "tone": "lie",
-         "end": "lied"
+         "goto": "a3"
         },
         {
          "id": "no",
@@ -122,18 +127,44 @@
       "a2": {
        "who": "mate",
        "say": [
-        "\"Does it matter? Out. Just out. Look, she'll ring you. Please.\""
+        "\"Out. Just out. It's not… it's not THAT. Honestly. Look, she's going to ring you.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Mine, till two. Once.\"",
+         "label": "\"What did we have on the pizza?\"",
+         "tone": "lie",
+         "goto": "a3"
+        },
+        {
+         "id": "no",
+         "label": "\"I'll just not pick up.\"",
+         "tone": "calm",
+         "end": "dodged"
+        },
+        {
+         "id": "drop",
+         "label": "\"I'm not lying to her.\"",
+         "tone": "brave",
+         "end": "refused"
+        }
+       ]
+      },
+      "a3": {
+       "who": "mate",
+       "say": [
+        "\"You what? I don't know. Pineapple.\" He has a think. \"No, I've said it now. I've already told her pineapple.\""
+       ],
+       "replies": [
+        {
+         "id": "half",
+         "label": "\"I don't like pineapple.\"",
          "tone": "lie",
          "end": "lied"
         },
         {
          "id": "no",
-         "label": "\"I'm not lying to her. I'll just not answer.\"",
+         "label": "\"I'll just not pick up.\"",
          "tone": "calm",
          "end": "dodged"
         }
@@ -143,7 +174,7 @@
      "ends": {
       "lied": [
        {
-        "text": "She rings at lunch. You tell her. She says \"thanks\" in a voice that knows exactly what you've done.",
+        "text": "\"Half and half, then,\" he says. She rings at dinner time, and you get through the pizza all right. \"And what did he have on?\" she says. \"…Clothes,\" you say.",
         "npc": [
          {
           "slot": "mate",
@@ -171,7 +202,7 @@
       ],
       "dodged": [
        {
-        "text": "Your phone rings four times. You don't pick up. He's furious, then grateful, then furious.",
+        "text": "Your phone goes eleven times. Then there's a text, and it's just a picture of a pizza, and a question mark.",
         "npc": [
          {
           "slot": "mate",
@@ -195,7 +226,7 @@
       ],
       "refused": [
        {
-        "text": "\"Thanks a lot.\" He's in a mood all session.",
+        "text": "\"Brilliant. Cheers. Thanks a lot,\" he says. He's on the phone before you're at the door. He was at the goalie's, it turns out. The goalie hates pineapple as well.",
         "npc": [
          {
           "slot": "mate",
@@ -233,12 +264,12 @@
      }
     ]
    },
-   "hint": "A team-mate needs a favour, quickly",
+   "hint": "One of the lads wants a favour, quick",
    "cutscene": "cs-car-park"
   },
   {
    "id": "ali-1b-truth",
-   "title": "Where he was",
+   "title": "Thursdays",
    "stage": "3d",
    "after": {
     "beat": "ali-1-ask",
@@ -249,7 +280,7 @@
    },
    "event": {
     "id": "arc-ali-1b-truth",
-    "title": "Where he was",
+    "title": "Thursdays",
     "category": "teammates",
     "place": "training:corridor",
     "size": "small",
@@ -263,31 +294,65 @@
       "after-match"
      ]
     },
-    "setup": [],
+    "setup": [
+     "{mate.short}'s waiting for you by the drying room. He shuts the door, and he checks it's shut."
+    ],
     "talk": {
      "start": "a1",
      "nodes": {
       "a1": {
        "who": "mate",
        "say": [
-        "{mate.short} finds you in the drying room. \"I wasn't out, that night. Not like that. I was at the hospital. My dad. I didn't want her worrying, and I didn't want this lot knowing.\""
+        "\"I was at my dad's.\" He's picking the tape off his wrist. \"I've not got a dad. That's what she'll say. He went out when I was six. Well, he's back. He's in a B and B by the ring road.\""
        ],
        "replies": [
         {
-         "id": "tell",
-         "label": "\"Tell her. She'd want to know.\"",
+         "id": "what",
+         "label": "\"What's he like?\"",
          "tone": "honest",
+         "goto": "a2"
+        },
+        {
+         "id": "tell",
+         "label": "\"You've got to tell her.\"",
+         "tone": "calm",
          "end": "tell"
         },
         {
          "id": "keep",
-         "label": "\"I won't say a word.\"",
+         "label": "\"I've not heard anything.\"",
          "tone": "kind",
          "end": "keep"
         },
         {
          "id": "cross",
-         "label": "\"You could have just said that.\"",
+         "label": "\"You could've just said that.\"",
+         "tone": "cold",
+         "end": "cross"
+        }
+       ]
+      },
+      "a2": {
+       "who": "mate",
+       "say": [
+        "\"He's all right. He has pineapple on his pizza.\" He laughs, and then he stops. \"I go Thursdays. He wants to come to a match. I've said they're sold out.\""
+       ],
+       "replies": [
+        {
+         "id": "tell",
+         "label": "\"You've got to tell her.\"",
+         "tone": "calm",
+         "end": "tell"
+        },
+        {
+         "id": "keep",
+         "label": "\"I've not heard anything.\"",
+         "tone": "kind",
+         "end": "keep"
+        },
+        {
+         "id": "cross",
+         "label": "\"You could've just said that.\"",
          "tone": "cold",
          "end": "cross"
         }
@@ -297,7 +362,7 @@
      "ends": {
       "tell": [
        {
-        "text": "He nods for a long time. He doesn't say if he will.",
+        "text": "He nods. He keeps nodding. \"She'll tell my mum, though,\" he says. \"My mum'll go MAD.\"",
         "npc": [
          {
           "slot": "mate",
@@ -316,13 +381,12 @@
          "set": {
           "mid": "tell"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "keep": [
        {
-        "text": "\"Cheers.\" He means it. He sits next to you on the coach for the next month and doesn't say why.",
+        "text": "\"Cheers,\" he says. On the Thursday your phone goes, at ten to two in the morning. It's her. \"Is he at yours?\" she says.",
         "npc": [
          {
           "slot": "mate",
@@ -342,12 +406,14 @@
           "mid": "kept"
          }
         },
-        "cutscene": "cs-drive-past"
+        "effects": {
+         "energy": -4
+        }
        }
       ],
       "cross": [
        {
-        "text": "\"Yeah. I could.\" He goes out to training before you.",
+        "text": "\"Yeah,\" he says. \"I could've.\" He goes out before you've got your boots on.",
         "npc": [
          {
           "slot": "mate",
@@ -359,8 +425,7 @@
          "set": {
           "mid": "cross"
          }
-        },
-        "cutscene": "cs-park-walk"
+        }
        }
       ]
      }
@@ -378,25 +443,25 @@
      }
     ]
    },
-   "hint": "The team-mate wants to tell you something"
+   "hint": "He wants a word, on your own"
   },
   {
    "id": "ali-2-her",
-   "title": "Her",
+   "title": "The buffet",
    "stage": "3d",
    "after": {
-    "beat": "ali-1-ask",
-    "seasons": [
-     1,
-     1
+    "beat": "ali-1b-truth",
+    "weeks": [
+     5,
+     12
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-ali-2-her",
-    "title": "Her",
+    "title": "The buffet",
     "category": "teammates",
-    "place": "stadium:players-lounge",
+    "place": "town:function-room",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -408,109 +473,114 @@
      ]
     },
     "setup": [
-     "In the players' lounge after the game, {mate.short}'s girlfriend sits down next to you. They split up in the summer."
+     "It's somebody's thirtieth, and there's a buffet. {mate.short}'s girlfriend's next to you in the queue. She's looking at the pizza. It's ham and pineapple. \"He can't eat that,\" she says. \"It brings him out in lumps.\""
     ],
     "choices": [
      {
       "id": "truth",
-      "label": "Tell her the truth about that night.",
+      "label": "\"He was with his dad.\"",
       "tone": "honest",
       "outcomes": [
        {
-        "if": "arc.path=='lied'",
-        "text": "\"I knew,\" she says. \"I wanted to see if you'd say it.\" She thanks you, and goes.",
+        "if": "arc.mid=='kept'",
+        "text": "\"He's not got a dad,\" she says. She puts her plate down. {mate.short}'s coming over with two drinks. He looks at her, and he looks at you.",
         "npc": [
          {
           "slot": "mate",
-          "bond": -6,
-          "grudge": 6
+          "bond": -10,
+          "grudge": 8
          }
         ],
         "remember": [
          {
           "slot": "mate",
-          "tag": "told-her-the-truth-in-the-end",
+          "tag": "told-her-about-my-dad",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "told": "yes"
+         }
+        }
+       },
+       {
+        "if": "arc.path=='lied'",
+        "text": "\"He's not got a dad,\" she says. She puts her plate down. \"So what was all that about pineapple?\"",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -3,
+          "respect": 2,
+          "grudge": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "told-her-about-my-dad",
           "strength": 2
          }
         ],
         "arc": {
-         "end": "the-lie",
          "set": {
-          "ended": "the-lie"
-         },
-         "next": "ali-3-dad",
-         "afterWeeks": [
-          40,
-          60
-         ]
+          "told": "yes"
+         }
         }
        },
        {
-        "text": "\"You never lied to me,\" she says. \"I always liked that about you.\"",
+        "text": "\"He's not got a dad,\" she says. She puts her plate down. {mate.short}'s coming over with two drinks.",
         "npc": [
          {
           "slot": "mate",
-          "respect": 2
+          "bond": -3,
+          "respect": 2,
+          "grudge": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "told-her-about-my-dad",
+          "strength": 2
          }
         ],
         "arc": {
-         "end": "kept-out-of-it",
          "set": {
-          "ended": "kept-out-of-it"
-         },
-         "next": "ali-3-dad",
-         "afterWeeks": [
-          40,
-          60
-         ]
+          "told": "yes"
+         }
         }
        }
       ]
      },
      {
       "id": "change",
-      "label": "Change the subject.",
-      "tone": "calm",
+      "label": "\"Have you tried the sausage rolls?\"",
+      "tone": "kind",
       "outcomes": [
        {
         "if": "arc.path=='lied'",
-        "text": "{if arc.path=='lied'}She lets you. At the door she says, \"Two in the morning, was it?\"{/if}{if !arc.path=='lied'}She lets you.{/if}",
+        "text": "She has a look at the pizza, and she has a look at you. \"Till two, was it?\" she says. She has a sausage roll.",
         "npc": [
          {
           "slot": "mate",
-          "bond": 2
+          "bond": 4
          }
         ],
-        "arc": {
-         "end": "the-lie",
-         "set": {
-          "ended": "the-lie"
-         },
-         "next": "ali-3-dad",
-         "afterWeeks": [
-          40,
-          60
-         ]
+        "effects": {
+         "reputation": -1
         }
        },
        {
-        "text": "She lets you. You talk about the game, and she leaves before {mate.short} comes up.",
+        "text": "She has a good look at you. \"You're not very good at this,\" she says. She has a sausage roll.",
         "npc": [
          {
           "slot": "mate",
-          "respect": 2
+          "bond": 4
          }
         ],
-        "arc": {
-         "end": "kept-out-of-it",
-         "set": {
-          "ended": "kept-out-of-it"
-         },
-         "next": "ali-3-dad",
-         "afterWeeks": [
-          40,
-          60
-         ]
+        "effects": {
+         "reputation": -1
         }
        }
       ]
@@ -528,25 +598,25 @@
      }
     ]
    },
-   "hint": "A season later, she wants to talk"
+   "hint": "There's a do on, with a buffet"
   },
   {
    "id": "ali-3-dad",
-   "title": "His dad",
+   "title": "A slice",
    "stage": "3d",
    "after": {
     "beat": "ali-2-her",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     4,
+     10
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-ali-3-dad",
-    "title": "His dad",
+    "title": "A slice",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "stadium:stand",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -559,17 +629,39 @@
      ]
     },
     "setup": [
-     "A season on. {mate.short}'s dad is at the game, in a wheelchair by the disabled section, in a club scarf from the seventies. It's the first game he's been to in years."
+     "There's a man on his own down at the front, in a club shirt that's twenty years old. He walks like {mate.short}. He's got a pizza box on his knee.",
+     "{if arc.told=='yes'}{mate.short}'s girlfriend's next to him. Next to her is {mate.short}'s mum, with her arms folded.{/if}"
     ],
     "choices": [
      {
       "id": "hello",
-      "label": "Go and say hello after.",
+      "label": "Go over.",
       "tone": "kind",
       "outcomes": [
        {
+        "if": "arc.told=='yes'",
+        "text": "\"Now then,\" his dad says. Nobody else says anything. His mum's looking straight ahead. The girlfriend's got a slice, and she's picking the pineapple off it.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "met-my-dad",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "in-a-row"
+        }
+       },
+       {
         "if": "arc.mid=='kept'",
-        "text": "His dad holds your hand in both of his. \"You're the one who kept his trap shut. He told me.\" {mate.short} is pretending to look at his phone.",
+        "text": "\"You're the lad with the computer!\" he says. \"I've heard all about your computer.\" He gives you a slice. It's ham and pineapple. He watches you eat it.",
         "npc": [
          {
           "slot": "mate",
@@ -590,12 +682,11 @@
        },
        {
         "if": "arc.path=='lied'",
-        "text": "His dad says, \"You were with him that night, were you?\" You say yes, again. {mate.short} looks at the floor.",
+        "text": "\"You're the lad with the computer,\" he says. {mate.short}'s shaking his head at you, behind him. \"It's a good computer,\" you say.",
         "npc": [
          {
           "slot": "mate",
-          "bond": -4,
-          "grudge": 6
+          "bond": 1
          }
         ],
         "remember": [
@@ -610,7 +701,7 @@
         }
        },
        {
-        "text": "His dad tells you a long story about a goal in 1979. You listen to all of it.",
+        "text": "\"Are you the goalie?\" he says. \"He's never away from your house.\"",
         "npc": [
          {
           "slot": "mate",
@@ -622,7 +713,7 @@
          {
           "slot": "mate",
           "tag": "met-my-dad",
-          "strength": 1
+          "strength": 2
          }
         ],
         "arc": {
@@ -637,13 +728,25 @@
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.path=='lied'",
-        "text": "You watch them from the tunnel. The lie is still sitting there between you and him.",
+        "if": "arc.told=='yes'",
+        "text": "You leave them to it. His dad holds the box out, along the row. His mum has a look in it. She doesn't have one. She does have a look, though.",
         "npc": [
          {
           "slot": "mate",
-          "bond": -4,
-          "grudge": 4
+          "bond": -1
+         }
+        ],
+        "arc": {
+         "end": "in-a-row"
+        }
+       },
+       {
+        "if": "arc.path=='lied'",
+        "text": "You give them a wave. \"IS THAT HIM WITH THE COMPUTER?\" you can hear his dad saying. The whole front row has a look.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -1
          }
         ],
         "arc": {
@@ -651,7 +754,7 @@
         }
        },
        {
-        "text": "You give them a wave from the tunnel. His dad waves his scarf.",
+        "text": "You give them a wave. His dad waves the lid of the box.",
         "npc": [
          {
           "slot": "mate",
@@ -675,9 +778,16 @@
       ],
       "order": "random"
      }
+    ],
+    "variants": [
+     {
+      "if": "!mate.overall>=1",
+      "place": "away:pitch",
+      "setupSwap": "You've gone to watch {mate.short} play, on your day off. There's a man on his own down at the front, in a club shirt that's twenty years old. He walks like {mate.short}. He's got a pizza box on his knee."
+     }
     ]
    },
-   "hint": "Somebody's coming to watch"
+   "hint": "There's a man in the stand with a pizza box"
   }
  ]
 }

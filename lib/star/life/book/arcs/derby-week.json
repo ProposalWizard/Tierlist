@@ -24,7 +24,7 @@
   "when": [
    "age>=22",
    "age<=29",
-   "derby"
+   "nextDerby"
   ]
  },
  "shape": {
@@ -776,7 +776,7 @@
     ],
     "variants": [
      {
-      "if": "!derby",
+      "if": "!lastDerby",
       "place": "town:chip-shop",
       "setupSwap": "You go for chips by the ground, after the game. There's a big lad in front of you with his hood up, reading the menu very hard. It's {rival.name}, the other lot's centre half. He's got paint under his fingernails."
      }
@@ -875,7 +875,7 @@
      "ends": {
       "shake": [
        {
-        "if": "derby && arc.press=='cool' || derby && arc.path=='paint'",
+        "if": "lastDerby && arc.press=='cool' || lastDerby && arc.path=='paint'",
         "text": "He shakes it, and it comes off on you. He doesn't let go. \"Twelve foot,\" he says. \"They did you twelve foot.\"",
         "effects": {
          "reputation": 3
@@ -940,7 +940,7 @@
       ],
       "theirs": [
        {
-        "if": "derby && lastWon",
+        "if": "lastDerby && lastWon",
         "text": "You do it to their whole end. They go berserk. Half a pie comes past you, and then a shoe.",
         "effects": {
          "fans": 4,
@@ -960,7 +960,7 @@
         }
        },
        {
-        "if": "derby",
+        "if": "lastDerby",
         "text": "You've not won, and you do it to their whole end anyway. They all do it back. That's a lot of ears.",
         "effects": {
          "fans": -2,

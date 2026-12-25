@@ -1,8 +1,8 @@
 {
  "id": "arc-the-last-contract-talk",
- "title": "The last contract",
+ "title": "Proper butter",
  "owner": "manager",
- "summary": "Your last seasons. The gaffer says it straight: one more year as a player, two afternoons with the under-18s, and after that it's the coaching or the door. Your dad gets the highlighter out. The lads should hear it from you. A season on, the last day of it.",
+ "summary": "The gaffer wants you to take the under-18s, two afternoons a week. You're still playing. He keeps saying so. You'd just be sitting on the staff table, that's all. They've got proper butter on that one.",
  "size": "medium",
  "about": {
   "who": [
@@ -51,20 +51,20 @@
  "ends": [
   {
    "id": "the-other-side",
-   "title": "The other side of the cones",
-   "text": "Your last contract ran out and you went straight onto the staff, in a tracksuit with your initials on."
+   "title": "The lid",
+   "text": "You do the under-18s Tuesdays and Thursdays, and you play on the Saturday. You smell of butter. The lads all say so."
   },
   {
    "id": "the-door",
-   "title": "The door",
-   "text": "You turned the coaching down to keep playing. The gaffer walked you to your car."
+   "title": "Sachets",
+   "text": "You're still on the lads' table. Fridays, there's a dish of proper butter on the end of it. Nobody's said who."
   }
  ],
  "promises": {
   "p-tell": {
    "id": "p-tell",
    "to": "manager",
-   "text": "Tell the lads about your last contract yourself",
+   "text": "Tell the lads about the under-18s yourself, before it goes up on the board",
    "due": {
     "weeks": [
      0,
@@ -77,7 +77,7 @@
      "tell"
     ]
    },
-   "dueText": "Before the club puts it out",
+   "dueText": "Before it goes up on the board",
    "kept": {
     "text": "You said you'd tell the lads yourself, and you stood up and did it.",
     "npc": [
@@ -92,7 +92,7 @@
     }
    },
    "broken": {
-    "text": "You said you'd tell the lads before the club did.",
+    "text": "You said you'd tell the lads before it went up on the board.",
     "npc": [
      {
       "slot": "manager",
@@ -115,11 +115,11 @@
  "beats": [
   {
    "id": "lc-1-office",
-   "title": "The last one",
+   "title": "How's your knees?",
    "n": 1,
    "event": {
     "id": "arc-lc-1-office",
-    "title": "The last one",
+    "title": "How's your knees?",
     "category": "club",
     "place": "compound:office",
     "size": "medium",
@@ -133,8 +133,7 @@
      ]
     },
     "setup": [
-     "The gaffer's office. The blind's half down. There's a contract on the desk, face down, and a second sheet on top of it with the academy badge.",
-     "{if ended(arc-the-last-contract)}You sat in this chair once before, when they gave you one more year. That was a few years ago now.{/if}"
+     "{manager.short}'s in his office with the door open. He never has the door open. {if ended(arc-the-last-contract)}It's the chair you sat in last time. It's still got the wobble.{/if}"
     ],
     "talk": {
      "start": "n1",
@@ -142,25 +141,24 @@
       "n1": {
        "who": "manager",
        "say": [
-        "\"I'll be straight with you, because you'd be straight with me. This is the last one I'll offer you as a player. One more year. And I want you with the under-18s two afternoons a week. After that it's the coaching, or it's the door.\""
+        "\"How's your knees? Good.\" He's looking at the car park. \"The under-18s. Two afternoons. They don't listen to {coach.short}. They might listen to you.\""
        ],
        "replies": [
         {
          "id": "sign",
-         "label": "\"Where's the pen?\"",
+         "label": "\"I'm still playing, though.\"",
          "tone": "confident",
          "goto": "n2"
         },
         {
-         "id": "week",
-         "label": "\"Give me a week. I'll tell the lads myself first.\"",
+         "id": "table",
+         "label": "\"What, on the staff?\"",
          "tone": "honest",
-         "end": "week",
-         "promise": "p-tell"
+         "goto": "n2"
         },
         {
          "id": "more",
-         "label": "\"I've got more than one year in me.\"",
+         "label": "\"I'm not staff.\"",
          "tone": "fiery",
          "end": "more"
         }
@@ -169,21 +167,27 @@
       "n2": {
        "who": "manager",
        "say": [
-        "He doesn't turn it over yet. \"Take it home. Show it to whoever reads your contracts. And tell the lads before the club does, yeah? They should hear it from you.\""
+        "\"Course you're still playing. Who's said you're not playing?\" He's found something on his sleeve. \"You'd sit on our table, that's all. We have proper butter. Look, tell the lads, or I'll just put it up on the board.\""
        ],
        "replies": [
         {
          "id": "tell",
-         "label": "\"I'll tell them Monday.\"",
+         "label": "\"No, I'll tell them. Monday.\"",
          "tone": "honest",
          "end": "week",
          "promise": "p-tell"
         },
         {
          "id": "club",
-         "label": "\"The club can put it out. Easier.\"",
+         "label": "\"Just stick it up on the board.\"",
          "tone": "calm",
          "end": "club"
+        },
+        {
+         "id": "more",
+         "label": "\"I'm not staff.\"",
+         "tone": "fiery",
+         "end": "more"
         }
        ]
       }
@@ -191,7 +195,7 @@
      "ends": {
       "week": [
        {
-        "text": "\"Good lad.\" He turns the contract over so you can see the number, and lets you look at it for a while.",
+        "text": "He gives you a bit of paper. It's got your name on it, and under that it says ASSISTANT. \"It's only a word,\" he says.",
         "npc": [
          {
           "slot": "manager",
@@ -208,7 +212,7 @@
       ],
       "club": [
        {
-        "text": "\"Your call.\" He writes something on a yellow sticky note and puts it on his screen.",
+        "text": "\"Suit yourself.\" He writes it on a yellow sticky, and it falls off. He writes it again. ASSISTANT, it says, and then your name.",
         "npc": [
          {
           "slot": "manager",
@@ -224,7 +228,7 @@
       ],
       "more": [
        {
-        "text": "\"Maybe you have. Not here.\" He slides it across anyway. \"Read it before you decide what you've got.\"",
+        "text": "\"No,\" he says. \"No, I know you're not.\" He gives you a bit of paper anyway. It's got your name on it. \"How's your knees, though?\"",
         "npc": [
          {
           "slot": "manager",
@@ -266,11 +270,11 @@
      }
     ]
    },
-   "hint": "The gaffer wants you in the office"
+   "hint": "The gaffer wants you, and he's asking about your knees"
   },
   {
    "id": "lc-2-highlighter",
-   "title": "Your dad's highlighter",
+   "title": "The bibs",
    "after": {
     "beat": "lc-1-office",
     "weeks": [
@@ -281,7 +285,7 @@
    "n": 2,
    "event": {
     "id": "arc-lc-2-highlighter",
-    "title": "Your dad's highlighter",
+    "title": "The bibs",
     "category": "family",
     "place": "home:dads",
     "size": "medium",
@@ -295,18 +299,17 @@
      ]
     },
     "setup": [
-     "Your dad's kitchen. He has the contract flat on the table and a yellow highlighter with the lid off.",
-     "{if book('both-contracts-highlighted')}He's done this twice before: your first contract and the one after. Both are in a folder in his loft.{/if}",
-     "He's highlighted three lines. One of them just says \"under-18s\"."
+     "Your dad's got the bit of paper flat on the kitchen table. It's one page. He's highlighted all of it. {if book('both-contracts-highlighted')}He did your contracts as well. They're in a folder up in the loft.{/if}",
+     "\"You want to ask about the bibs,\" he says. \"It says here you've got to wash the bibs.\""
     ],
     "choices": [
      {
       "id": "listen",
-      "label": "Let him read it all out loud, every line.",
+      "label": "\"Go on, then. Read it me.\"",
       "tone": "humble",
       "outcomes": [
        {
-        "text": "It takes forty minutes. At the end he puts the lid on the highlighter and says, \"Coaching. You'd be good at that. You never shut up.\"",
+        "text": "He reads it out, all of it, twice. It takes forty minutes. \"Assistant,\" he says. He puts the lid on the highlighter. Then he takes it off, and he does that one again.",
         "npc": [
          {
           "slot": "dad",
@@ -325,17 +328,20 @@
          "set": {
           "dad": 1
          }
+        },
+        "effects": {
+         "energy": -3
         }
        }
       ]
      },
      {
       "id": "quick",
-      "label": "\"It's fine, Dad. Just sign here as a witness.\"",
+      "label": "\"It's only two afternoons, Dad.\"",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "He signs where you point. He keeps hold of the highlighter all the way to the door, like he's not finished.",
+        "text": "\"I know what it is,\" he says. He puts the lid on. He asks which way you came. He's still got hold of the bit of paper when you're backing out.",
         "npc": [
          {
           "slot": "dad",
@@ -367,11 +373,11 @@
      }
     ]
    },
-   "hint": "Your dad wants to read the contract"
+   "hint": "Your dad's got the highlighter out"
   },
   {
    "id": "lc-2b-dressing-room",
-   "title": "Monday",
+   "title": "Do you get the butter?",
    "after": {
     "beat": "lc-1-office",
     "weeks": [
@@ -381,7 +387,7 @@
    },
    "event": {
     "id": "arc-lc-2b-dressing-room",
-    "title": "Monday",
+    "title": "Do you get the butter?",
     "category": "club",
     "place": "compound:dressing-room",
     "size": "small",
@@ -398,16 +404,16 @@
      ]
     },
     "setup": [
-     "Monday, before the warm-up. The whole squad is in, half of them with their boots still in their hands."
+     "Monday. They're all in. Nobody's got their boots on yet."
     ],
     "choices": [
      {
       "id": "tell",
-      "label": "Stand up and tell them.",
+      "label": "\"I'm taking the under-18s. Two afternoons.\"",
       "tone": "brave",
       "outcomes": [
        {
-        "text": "\"One more year, then I'm on the other side of the cones.\" Nobody says anything for a second. Then the youngest one starts clapping, and it catches.",
+        "text": "Nobody says anything. You can hear the showers. \"Do you get the butter?\" somebody says. That's all anybody wants to know, all week, about the butter.",
         "effects": {
          "team": 3
         },
@@ -428,11 +434,11 @@
      },
      {
       "id": "wait",
-      "label": "Not today. It's a big week.",
+      "label": "Leave it for today.",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "The club puts it out on Wednesday at six. You find out the lads found out from their phones, in the canteen.",
+        "text": "It's up on the board by dinner time. ASSISTANT. When you sit down with your tray they all stop talking. Somebody passes you the salt. \"There you go, sir,\" he says.",
         "effects": {
          "team": -3
         },
@@ -464,11 +470,11 @@
      }
     ]
    },
-   "hint": "You said you'd tell the lads yourself"
+   "hint": "It's Monday, and you said you'd tell them"
   },
   {
    "id": "lc-3-last-day",
-   "title": "The last day of it",
+   "title": "Two tables",
    "after": {
     "beat": "lc-1-office",
     "seasons": [
@@ -479,9 +485,9 @@
    "n": 3,
    "event": {
     "id": "arc-lc-3-last-day",
-    "title": "The last day of it",
+    "title": "Two tables",
     "category": "club",
-    "place": "compound:office",
+    "place": "compound:canteen",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -493,18 +499,34 @@
      ]
     },
     "setup": [
-     "A season on. The last week of the last contract. The gaffer's office again, blind all the way up this time.",
-     "{if arc.told==1}Somebody has stuck the team sheet from the week you told them on his door. Twenty-three signatures on it.{/if}"
+     "You've got your tray. There's one seat left on the lads' table, and one on the staff's. {manager.short}'s not looking up. He moves the butter about an inch, towards the empty chair."
     ],
     "choices": [
      {
       "id": "coach",
-      "label": "\"The under-18s, then. Full time.\"",
+      "label": "Sit with the staff.",
       "tone": "humble",
       "outcomes": [
        {
+        "if": "!sameClub",
+        "text": "It goes a bit quiet, over on the other one. Then a sachet comes over and hits you on the ear. The gaffer eats his dinner. \"How's your knees?\" he says.",
+        "effects": {
+         "boss": 4,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "the-other-side"
+        }
+       },
+       {
         "if": "arc.dad==1 || arc.told==1",
-        "text": "He shakes your hand and gives you a tracksuit with your initials on, already printed. {coach.short} shows you where the cones live.",
+        "text": "It goes a bit quiet, over on the other one. {coach.short} shows you how the lid comes off. The gaffer eats his dinner. \"How's your knees?\" he says.",
         "effects": {
          "boss": 6,
          "team": 4
@@ -528,12 +550,10 @@
         ],
         "arc": {
          "end": "the-other-side"
-        },
-        "book": "the-coaching-tracksuit",
-        "cutscene": "cs-handshake"
+        }
        },
        {
-        "text": "He gives you a tracksuit with your initials on. It's a size too big. {coach.short} says it'll fit when you've stopped running.",
+        "text": "It goes a bit quiet, over on the other one. Then a sachet comes over and hits you on the ear. The gaffer eats his dinner. He's shaking a bit.",
         "effects": {
          "boss": 4,
          "team": 2
@@ -557,23 +577,18 @@
         ],
         "arc": {
          "end": "the-other-side"
-        },
-        "book": {
-         "tag": "the-coaching-tracksuit",
-         "strength": 2
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      },
      {
       "id": "door",
-      "label": "\"I'll take the door. I want to play.\"",
+      "label": "Sit with the lads.",
       "tone": "fiery",
       "outcomes": [
        {
         "if": "arc.angry==1",
-        "text": "\"Thought you might.\" He's already written you a reference. It's three lines long and every one of them is true.",
+        "text": "It's sachets. You get it all over your thumb. You have a look over at the staff table. \"I said he'd do that,\" the gaffer's saying. He moves the butter back.",
         "effects": {
          "boss": -2,
          "reputation": 4
@@ -593,11 +608,10 @@
         ],
         "arc": {
          "end": "the-door"
-        },
-        "cutscene": "cs-hand-over"
+        }
        },
        {
-        "text": "\"Your call.\" He means it. He walks you to your car, which he has never done.",
+        "text": "It's sachets. You get it all over your thumb. \"Can you not go and nick us the good one?\" somebody says. \"You KNOW them.\"",
         "effects": {
          "reputation": 3
         },
@@ -617,8 +631,7 @@
         ],
         "arc": {
          "end": "the-door"
-        },
-        "cutscene": "cs-car-park"
+        }
        }
       ]
      }
@@ -637,12 +650,15 @@
       "slot": "coach",
       "pick": "coach"
      }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "setupSwap": "New club. Same two tables. Your old gaffer's been on the phone about your knees. There's one seat left on the lads' table, and one on the staff's. {manager.short}'s not looking up. He moves the butter about an inch, towards the empty chair."
+     }
     ]
    },
-   "hint": "A season on, the last day of your contract",
-   "look": {
-    "chip": "A season on"
-   }
+   "hint": "There's one seat left on each table"
   }
  ]
 }

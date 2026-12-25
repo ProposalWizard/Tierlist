@@ -657,6 +657,13 @@
       "slot": "fan",
       "pick": "fan"
      }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "place": "away:pitch",
+      "setupSwap": "You've gone back to your old ground, on your day off. There's a bunch of flowers on the seat by the tunnel. {fan.short} died on the Tuesday."
+     }
     ]
    },
    "hint": "There's somebody next to the old man's seat"
@@ -804,6 +811,13 @@
      {
       "slot": "fan",
       "pick": "fan"
+     }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "place": "away:pitch",
+      "setupSwap": "Your old ground. There's a lad of about eight in the seat by the tunnel. He's got the old man's eyebrows. {if arc.mid=='hers'}He's got the scarf on. It's been washed. It's come up lovely. It's the other lot's.{/if}"
      }
     ]
    },
