@@ -26,7 +26,7 @@ export class Space extends DurableObject<Env> {
 
   async run(who: Actor, name: string, args: unknown): Promise<Reply<unknown>> {
     const r = attempt(() => run(this.db, who, this.out, name as RuleName, args as never)); if (!r.ok) return r;
-    if (r.value.type === "action") { this.told(r.value); await this.arm(); } return { ok: true, value: r.value.result };
+    if (r.value.type === "action") { this.told(r.value); await this.arm(); } return { ok: true, value: r.value.result, changed: r.value.changed };
   }
   /** Several questions in one go, for a screen that is opening. */
   async many(who: Actor, asks: { do: string; with: unknown }[]): Promise<Reply<unknown>[]> { return asks.map((a) => attempt(() => { const r = run(this.db, who, this.out, a.do as RuleName, a.with as never); if (r.type === "action") { this.told(r); void this.arm(); } return r.result; })); }
