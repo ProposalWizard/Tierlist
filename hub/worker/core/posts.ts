@@ -281,7 +281,11 @@ export const postRules = {
     const acc = c.t.accounts.get(t.accountId)!, p = post(c, t.postId); if (t.state === "done") { if (a.link) { c.t.targets.patch(t.id, { link: a.link }); c.db.run("UPDATE published SET link=? WHERE targetId=?", a.link, t.id); c.touch("posts", "results"); } return view(c, p.id); }
     if (t.state !== "hand" && t.state !== "failed" && acc.how !== "hand") throw oops("no", `${acc.name} posts itself. Take it out of this post if you posted it by hand.`);
     if (busyNow(t)) throw oops("no", "That one is going out right now."); if (t.state === "cancelled" || p.state === "cancelled") throw oops("no", "That one was taken out of this post."); if (a.at && a.at > c.now + 60_000) throw oops("bad", "That time hasn't happened yet.");
-    if (p.state === "draft") { if (!maySayYes(c)) throw oops("no", "This post hasn't been approved yet."); approveVersion(c, c.t.versions.get(p.versionId)!, "on the site"); if (p.at == null) c.t.posts.patch(p.id, { at: a.at ?? c.now }); stamp(c, post(c, p.id), howNow(c)); }
+    if (p.state === "draft") {
+      if (!maySayYes(c)) throw oops("no", "This post hasn't been approved yet.");
+      // Only this account is out. While others are left the post stays a draft: they need a yes of their own.
+      if (targetsOf(c, p.id).every((x) => x.id === t.id || x.state === "done" || x.state === "cancelled")) { approveVersion(c, c.t.versions.get(p.versionId)!, "on the site"); if (p.at == null) c.t.posts.patch(p.id, { at: a.at ?? c.now }); stamp(c, post(c, p.id), howNow(c)); }
+    }
     // They may have published the hub's own half-made upload there themselves, so that one is left alone when it is live.
     clearAway(c, t, true); targetDone(c, t, { externalId: a.link ? idFromLink(a.link) : null, link: a.link ?? null, at: a.at ?? c.now, source: "hand" }); return view(c, p.id);
   }),
