@@ -1,6 +1,6 @@
 /** Buttons and fields. Every one is at least 44px tall on a phone. Use `go` once per part of a screen: the main thing to do. */
 import { ChevronDown, CircleAlert, Search, X, type LucideIcon } from "lucide-react";
-import { useId, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type Ref, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { useEffect, useId, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type Ref, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { Link } from "wouter";
 import css from "./kit.module.css";
 
@@ -80,6 +80,8 @@ export function Seg<V extends string>({ value, onValue, options, label, classNam
 /** The parts of one page: Script | Whiteboard | Review | Post. */
 export function Tabs<V extends string>({ value, onValue, options, label, className }: { value: V; onValue: (v: V) => void; options: readonly Way<V>[]; label: string; className?: string }) {
   const id = useId();
+  // On a phone the chosen one may sit outside the edge of the row.
+  useEffect(() => { const t = document.getElementById(`${id}${value}`), row = t?.parentElement; if (row && row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(Math.min(row.scrollLeft, t.offsetLeft - row.offsetLeft), t.offsetLeft - row.offsetLeft + t.offsetWidth - row.clientWidth); }, [id, value]);
   return (
     <div className={cx(css.tabs, className)} role="tablist" aria-label={label} onKeyDown={(e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return; const i = options.findIndex((o) => o.value === value), to = options[(i + d + options.length) % options.length]!; onValue(to.value); document.getElementById(`${id}${to.value}`)?.focus(); }}>
       {options.map((o) => <button type="button" key={o.value} id={`${id}${o.value}`} role="tab" aria-selected={o.value === value} tabIndex={o.value === value ? 0 : -1} onClick={() => onValue(o.value)}>{o.icon && <o.icon aria-hidden />}{o.label}{o.count ? <i>{o.count}</i> : null}</button>)}
