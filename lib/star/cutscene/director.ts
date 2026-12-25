@@ -195,9 +195,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   const softLight = o.light ? o.light === "soft" : newCam;
   const tier = o.tier ?? quality3dTier();
   const prof = TIER_PROFILES[tier];
-  const T: any = await import("three");
-  const { GLTFLoader }: any = await import("three/examples/jsm/loaders/GLTFLoader.js");
-  const SkU: any = await import("three/examples/jsm/utils/SkeletonUtils.js");
+  const [T, { GLTFLoader }, SkU]: any[] = await Promise.all([import("three"), import("three/examples/jsm/loaders/GLTFLoader.js"), import("three/examples/jsm/utils/SkeletonUtils.js")]);
   const loader = await withMeshopt(new GLTFLoader());
   lap("code");
   const career = o.career;
@@ -244,6 +242,21 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   if (C.loc.shadowHalf) kit.shadowBox?.(C.loc.shadowHalf);
   let mood = MOODS[script.set.mood];
 
+  // ── the cast, asked for first: their files come down while the set is built (25 Dec 2026) ──
+  const people = createCutscenePeople({ T, SkeletonUtils: SkU.default ?? SkU, loader, body: people3dLook(), clipFiles: script.clipFiles });
+  const cast = new Map<string, Cast>();
+  // everyone but you is cast from the people presets (casting.ts castAll): same id, same look
+  const looks = castAll(C.cast, career);
+  // you as the place draws you (the transition clips): the places' own wearer, given by the screen
+  if (o.youWear && looks.has("you")) looks.get("you")!.wear = o.youWear;
+  const casting = Promise.all(C.cast.map(async (m) => {
+    const look = looks.get(m.id)!;
+    const actor = await people.create({ id: m.id, role: m.role, look, outline: prof.outlines ? 0.006 : 0, castShadow: prof.shadows });
+    root.add(actor.root);
+    cast.set(m.id, { id: m.id, role: m.role, body: look.body, actor, clipSet: new Set(actor.clips()) });
+  }));
+  casting.catch(() => {}); // (told below, where it is waited for)
+
   // ── the set ──
   let set: BuiltSet = buildSet(T, kit, tier, script.set.location, { shirt: club.shirt, trim: club.trim, club: club.name, lamps: talk ? TalkLight.setLamps(mood.lamps) : mood.lamps, seed: script.seed ?? 1, night: script.set.mood.includes("night"), options: script.set.options, renderer, mood: script.set.mood });
   root.add(set.group);
@@ -277,18 +290,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
 
   lap("set");
   // ── the cast ──
-  const people = createCutscenePeople({ T, SkeletonUtils: SkU.default ?? SkU, loader, body: people3dLook(), clipFiles: script.clipFiles });
-  const cast = new Map<string, Cast>();
-  // everyone but you is cast from the people presets (casting.ts castAll): same id, same look
-  const looks = castAll(C.cast, career);
-  // you as the place draws you (the transition clips): the places' own wearer, given by the screen
-  if (o.youWear && looks.has("you")) looks.get("you")!.wear = o.youWear;
-  await Promise.all(C.cast.map(async (m) => {
-    const look = looks.get(m.id)!;
-    const actor = await people.create({ id: m.id, role: m.role, look, outline: prof.outlines ? 0.006 : 0, castShadow: prof.shadows });
-    root.add(actor.root);
-    cast.set(m.id, { id: m.id, role: m.role, body: look.body, actor, clipSet: new Set(actor.clips()) });
-  }));
+  await casting;
   lap("people");
   const persons = () => Array.from(cast.values()).map((c) => c.actor.person).filter(Boolean) as any[];
   /**
