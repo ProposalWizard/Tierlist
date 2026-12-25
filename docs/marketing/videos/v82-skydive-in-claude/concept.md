@@ -52,3 +52,13 @@ A mate plays our football game. Harry sits out of sight and changes it by talkin
 - If the changes look faked, it dies. Keep Harry's voice, the clock and the game in one shot.
 - The build part can drag. Two minutes at most.
 - Skydive will be old news in a few weeks. Title 1 still works without it; title 2 does not.
+
+## Views from the "YouTube videos + uploads" chat (25 Dec, not decided by Harry yet)
+- **Title:** keep title 1. For the title test, swap title 2 for "He Thinks He's Bad At Football. I'm Changing The Game." Title 3 stays third.
+- **Thumbnails:** best is number 1, with the mate small behind, hands on head. Second is number 2 with one giant keeper filling the goal instead of three. Drop number 3 (Skydive dates it); instead one shot split in two, "WHAT HE SEES" and "WHAT I SAID". Bright, real colours.
+- **Photos on the day** (full size, faces lit from the front, plain wall): Harry whispering behind a hand, trying not to laugh, looking at the camera, pointing left, pointing right. The mate, after the reveal: hands on head, staring at the screen, turning to look at Harry. Both in one frame. The game from the same camera, no menus: normal goal, tiny goal, giant keeper, beach ball. One wide shot with the mate, his screen and Harry while a change happens (the proof).
+- **After the reveal,** ask the mate on camera if he is happy to be in it.
+- **Too close to others:** v66 is already "I can't code, Claude builds it", so the build part stays at 60 to 90 seconds (the beats above give it nearly 2 minutes). Not a Claude against ChatGPT video (v77, v78, v80). v64 (8 Jan) also has two people on camera, so not before about 22 Jan.
+- **Honest:** the mate must really not know, and the screen says the changes are in a test match players don't get.
+
+So the test page needs a clean view with no menus, and the same camera for every change.
