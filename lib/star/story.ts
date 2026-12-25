@@ -197,7 +197,7 @@ export function beatText(c: CareerState, b: Beat, day?: string): BeatText {
     // energy"): the can is a gift to keep, not one to drink now.
     case "can": return (c.energy ?? 100) >= 100
       ? { person: "physio", who: "The physio", icon: "🩺", title: "One on the house", line: "Matches take it out of you. Here's a KIB can, on me. Keep it for when you're tired: it tops your energy up.", button: "Thanks!" }
-      : { person: "physio", who: "The physio", icon: "🩺", title: "One on the house", line: "You look tired. Matches take it out of you. Here's a KIB can, on me. Drink it and you'll feel better.", button: "Use the can" };
+      : { person: "physio", who: "The physio", icon: "🩺", title: "One on the house", line: "Matches take it out of you. Here's a KIB can, on me. Drink it to top up your energy.", button: "Use the can" };
     case "phone": return { person: "mate", who: mate, icon: "📱", title: "Have my old phone", line: `${c.player.firstName}, I've just bought a new phone. Here, have my old one.`, button: "Thanks!" };
     case "shop": return { person: "chairman", who: "The chairman", icon: "💷", title: "Wages are in", line: "Wages are in. The lads are off to the shop. Go on, tag along with them.", button: "Tag along" };
     case "stats": return { person: "gaffer", who: gaffer, icon: "⚽", title: "Your first goal", line: "Your first goal! I've put it on your card. You can see your stats, records and achievements now.", button: "Got it" };
