@@ -3,7 +3,7 @@
 //   node scripts/content.mjs [--out file.json]
 // Videos (codes, titles, dates, scripts), saved examples with their write-ups, and the idea lists. Nothing is invented: a fact
 // that is not in the files is left empty. scripts/deploy.mjs --content sends the result to the site.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -40,6 +40,18 @@ function script(dir) {
   for (const f of ["script-v7.md", "script-v6.md", "script-v5.md", "script-v4.md", "script-v3.md", "script-v2.md", "script.md", "kit/FILM.md", "concept.md"]) { const t = read(`${d}/${f}`).trim(); if (t) return { script: t.replace(/<!--[\s\S]*?-->\n?/g, "").slice(0, 90_000) }; } return {};
 }
 
+/* ------------------------------------------------ the 3D shorts: one video for each script. They never had a code of their own, so the hub gives them one */
+export function threeD() {
+  const d = "tools/shorts3d/episodes"; if (!existsSync(join(REPO, d))) return []; const files = readdirSync(join(REPO, d)).sort(), made = new Set(files.filter((f) => f.endsWith(".py")).map((f) => f.slice(0, 4)));
+  return files.filter((f) => /^e\d{3}_.*\.json$/.test(f)).flatMap((f) => {
+    const e = json(`${d}/${f}`, null); if (!e?.title || !Array.isArray(e.lines)) return []; const said = e.lines.map((l) => l[1]).filter(Boolean), facts = (e.facts ?? []).filter((x) => typeof x === "string");
+    return [{ kind: "short", key: `shorts3d:${e.code}`, title: e.title, stage: made.has(f.slice(0, 4)) ? "making" : "script", who: "Harry", series: "3D Shorts", note: cut([`Episode ${Number(e.code)} of the 3D shorts.`, e.cover?.length && `Cover: ${e.cover.join(" ")}`, e.caption && `Caption: ${e.caption}`].filter(Boolean).join("\n\n"), 1900),
+      script: [said.join("\n\n"), ...(facts.length ? ["## Where the facts come from", facts.map((x) => `- ${x}`).join("\n")] : [])].join("\n\n") }];
+  });
+}
+/** The list of 240 ideas, as something you can read. */
+function ideas3d(t) { return t.split("\n").filter((l) => l.trim() && !/^# One idea a line/.test(l)).map((l) => { if (l.startsWith("# ")) return `\n## ${({ TRUE: "True stories", WHY: "Why and how", WHATIF: "What if", BLOCK: "Block world", COULD: "Could they", SILENT: "No words" })[l.slice(2).trim()] ?? l.slice(2).trim().toLowerCase().replace(/^./, (c) => c.toUpperCase())}\n`; const [first, end] = l.split("|").map((x) => x.trim()); return `- **${first}** ${end ?? ""}`; }).join("\n").trim(); }
+
 /* ------------------------------------------------ examples, with what Claude saw */
 /** The parts of a breakdown, by their number: "## 3. Beats" or "**3. Beats (SEEN)**". */
 function parts(t) { const o = {}; let k = null; for (const l of t.split("\n")) { const m = /^(?:#{1,3}\s*|\*\*)(\d)\.\s*([^*\n]*?)(?:\*\*)?\s*(.*)$/.exec(l) ?? (/^#{1,3}\s*STEAL/.test(l) ? [l, "8", "STEAL", ""] : null); if (m) { k = m[1]; o[k] = { head: m[2], body: m[3] ? `${m[3]}\n` : "" }; } else if (k) o[k].body += `${l}\n`; } return o; }
@@ -72,14 +84,14 @@ export function examples() {
 /* ------------------------------------------------ pages for the notebook */
 export function pages() {
   const page = (title, p, clean = (t) => t) => { const t = read(p).trim(); return t ? [{ title, body: clean(t).replace(/^#\s[^\n]*\n+/, "").slice(0, 190_000) }] : []; };
-  return [...page("Video ideas (300 of them)", `${DOCS}/video-ideas.md`), ...page("The evergreen bank", `${DOCS}/youtube/BANK.md`), ...page("What the AI videos taught us", `${DOCS}/research/ref-breakdowns/SUMMARY-ai.md`), ...page("What the devlogs taught us", `${DOCS}/research/ref-breakdowns/SUMMARY-devlogs.md`), ...page("What the format videos taught us", `${DOCS}/research/ref-breakdowns/SUMMARY-formats.md`), ...page("Shorts for the long videos", `${DOCS}/plans/shorts-for-the-long-videos.md`), ...page("How we made the game: the series", `${DOCS}/plans/series-how-we-made-the-game.md`), ...page("Hooks, titles, hashtags and sounds", `${DOCS}/research/2026-12-02-hooks-titles-hashtags-sounds.md`)];
+  return [...page("Video ideas (300 of them)", `${DOCS}/video-ideas.md`), ...page("3D shorts: 240 ideas", "tools/shorts3d/list/ideas.txt", ideas3d), ...page("The evergreen bank", `${DOCS}/youtube/BANK.md`), ...page("What the AI videos taught us", `${DOCS}/research/ref-breakdowns/SUMMARY-ai.md`), ...page("What the devlogs taught us", `${DOCS}/research/ref-breakdowns/SUMMARY-devlogs.md`), ...page("What the format videos taught us", `${DOCS}/research/ref-breakdowns/SUMMARY-formats.md`), ...page("Shorts for the long videos", `${DOCS}/plans/shorts-for-the-long-videos.md`), ...page("How we made the game: the series", `${DOCS}/plans/series-how-we-made-the-game.md`), ...page("Hooks, titles, hashtags and sounds", `${DOCS}/research/2026-12-02-hooks-titles-hashtags-sounds.md`)];
 }
 /** The accounts Harry named. Handles stay empty until each one is connected and says its own. */
 export const ACCOUNTS = [
   { group: "Main", platform: "youtube", name: "Knowitball YouTube" }, { group: "Main", platform: "instagram", name: "Knowitball Instagram" }, { group: "Main", platform: "tiktok", name: "Knowitball TikTok" }, { group: "Main", platform: "x", name: "Knowitball X" },
   { group: "Main", platform: "facebook_profile", name: "Knowit Ball", byHand: true }, { group: "Automated Page", platform: "facebook_page", name: "Knowitball Page" },
 ];
-export const gather = () => ({ accounts: ACCOUNTS, videos: [...shorts(), ...longs()], swipes: examples(), pages: pages() });
+export const gather = () => ({ accounts: ACCOUNTS, videos: [...shorts(), ...longs(), ...threeD()], swipes: examples(), pages: pages() });
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const all = gather(), i = process.argv.indexOf("--out"); if (i > 0) writeFileSync(process.argv[i + 1], JSON.stringify(all));

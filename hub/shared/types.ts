@@ -45,7 +45,7 @@ export interface Swipe {
   thumbId: string | null; thumbUrl: string | null; fileId: string | null; sheetId: string | null; note: string | null; tags: string[] | null; kind: Kind | null; hook: string | null;
   seconds: number | null; views: number | null; state: "new" | "read" | "failed"; stateNote: string | null; read: SwipeRead | null; readBy: string | null; readAt: number | null;
   by: string; via: Via; at: number; archivedAt: number | null;
-  /** The same post had two cards: this one was folded into that one. */ joinedTo?: string | null; /** When its link was last looked up. */ lookedAt?: number | null; /** 1 while the title is only the hub's guess. */ titleGuess?: number | null;
+  /** The same post had two cards: this one was folded into that one. */ joinedTo?: string | null; /** Waiting to be looked up since, or again at. */ lookAt?: number | null; lookTries?: number | null; /** When its link was last looked up. */ lookedAt?: number | null; /** While the title is only the hub's guess: the line in the activity log that says it too. */ titleGuess?: number | null;
 }
 export interface Note {
   id: string; videoId: string; versionId: string; atS: number | null; toS: number | null; x: number | null; y: number | null; drawing: unknown | null;

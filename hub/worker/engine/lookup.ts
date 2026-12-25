@@ -18,8 +18,13 @@ export interface Found {
 /** A plain no: trying again would give the same answer. Anything else that is thrown may work later. */
 export class Refused extends Error { constructor(message: string) { super(message); this.name = "Refused"; } }
 
-const HOPS = 4, PAGE = 500_000, JSON_MAX = 100_000, PICTURE = 6_000_000;
+const HOPS = 4, PAGE = 500_000, JSON_MAX = 100_000, PICTURE = 4_000_000;
+/** Calls to other sites for one link, and after how many calls in one go no new link is started. Cloudflare allows 50 for everything the clock runs at once. */
+export const CALLS = 8, FULL = 10;
 const later = (what: string, status: number) => new Error(`${what} answered ${status}`);
+
+/** The same door, for so many calls and no more. */
+const limited = (door: Door, most: number): Door => { let n = 0; return { get: (real, o) => { if (n++ >= most) throw new Refused("That link takes too many steps, so it was left alone."); return door.get(real, o); } }; };
 
 /* ------------------------------------------------ getting it */
 /** Opens an address and follows it to its end, checking every step. Stops early when `there` says so. */
@@ -112,7 +117,7 @@ export async function lookUp(link: string, door: Door, o: { /** Look for its len
     // Not every video has every size. A Short's own picture is tall; the usual ones put bars beside it, and "hqdefault" has bars above and below.
     const pictures = [...(short ? ["oardefault"] : ["maxresdefault", "hq720", "mqdefault"]).map((n) => `https://i.ytimg.com/vi/${id}/${n}.jpg`), text(v, "thumbnail_url") || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`].filter(openWeb);
     if (r.status !== 200) return { ...got, pictures: r.status === 401 || r.status === 403 ? pictures : [], ...(short ? { kind: "short" as const } : {}), note: r.status === 401 || r.status === 403 ? "This video is private, or its maker doesn't let other sites show it." : "YouTube says there is no video at this link any more." };
-    const s = o.length ? await length(at, door, stop) : undefined; return { ...got, title: asTitle(text(v, "title")), author: plain(text(v, "author_name"), 100), authorUrl: web(text(v, "author_url")), pictures, ...(s ? { seconds: s } : {}), ...(short ? { kind: "short" as const } : s && s > 180 ? { kind: "long" as const } : {}) };
+    const s = o.length ? await length(at, limited(door, 2), stop) : undefined; return { ...got, title: asTitle(text(v, "title")), author: plain(text(v, "author_name"), 100), authorUrl: web(text(v, "author_url")), pictures, ...(s ? { seconds: s } : {}), ...(short ? { kind: "short" as const } : s && s > 180 ? { kind: "long" as const } : {}) };
   }
   if (site === "tiktok" && id) {
     const r = await json(`https://www.tiktok.com/oembed?url=${enc}`, door, stop), v = r.value, kind = /\/photo\//.test(at) ? ("static" as const) : ("short" as const); if (r.status === 429 || r.status >= 500) throw later("TikTok", r.status);
@@ -154,4 +159,19 @@ export async function pictureFrom(links: string[], door: Door): Promise<{ bytes:
     const { bytes, all } = await some(res, PICTURE, stop), t = pictureType(bytes); if (all && t && bytes.length > 100) return { bytes, ...t };
   } catch { /* try the next one */ }
   return null;
+}
+
+/* ------------------------------------------------ a few at a time */
+export interface Looked<S> { s: S; found?: Found; picture?: { bytes: Uint8Array; type: string; ext: string } | null; /** It didn't answer: worth another try. */ trouble?: unknown }
+/** Takes links from the front of the line, two at a time, until this go has made enough calls. The rest stay in the line. */
+export async function lookAtSome<S extends { url: string; /** It already has its own picture. */ pictured: boolean; seconds: number | null; thumbUrl?: string | null }>(line: S[], door: Door): Promise<Looked<S>[]> {
+  const wait = [...line], out: Looked<S>[] = []; let calls = 0; const counted: Door = { get: (real, o) => { calls++; return door.get(real, o); } };
+  const lane = async () => {
+    while (calls < FULL) {
+      const s = wait.shift(); if (!s) return; const mine = limited(counted, CALLS);
+      try { const found = await lookUp(s.url, mine, { length: !s.seconds }), links = s.thumbUrl && !found.pictures.includes(s.thumbUrl) ? [...found.pictures, s.thumbUrl] : found.pictures; out.push({ s, found, picture: s.pictured ? null : await pictureFrom(links, mine) }); }
+      catch (x) { out.push(x instanceof Refused ? { s, found: { pictures: [], note: x.message } } : { s, trouble: x }); }
+    }
+  };
+  await Promise.all([lane(), lane()]); return out;
 }

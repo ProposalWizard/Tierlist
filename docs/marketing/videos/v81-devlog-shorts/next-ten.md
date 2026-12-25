@@ -1,4 +1,4 @@
-# The next ten devlog shorts (scripts, 25 Dec 2026)
+# The next eleven devlog shorts (scripts, 25 Dec 2026)
 Same shape as the first three: the broken thing, frozen with a red ring, why it broke, the same shot fixed, one number, one question. 95 to 120 words each, so 35 to 45 seconds, like the first three. If one runs over 45 seconds, cut the second to last line. Numbers are from our own patch notes; the note is beside each one. `{DAY}` = days since 25 July (25 July is day 1).
 **This file is the words.** How to film each "before", with the exact line of code, is in `kit/next-ten.md` (it also has six more ideas).
 **Checked in the code on 25 Dec:** the reasons in 4, 5, 6, 7, 9 and 13. Before recording any of them, check once more that the fix is still in the live game.
@@ -16,6 +16,7 @@ Same shape as the first three: the broken thing, frozen with a red ring, why it 
 | 11 | Three In Four Free Kicks Went In | 74 in 100 to 16 (measured again 25 Dec) | 0.14 | Best free kick taker ever? |
 | 12 | He Saved It With His Head In The Ground | checked 2,701 dives | 0.35 | Best save you've ever seen? |
 | 13 | You Take A Photo And The Game Makes You Bald | hair redrawn | 0.17 | Best bald footballer ever? |
+| 14 | I Dragged Him Into S Tier And My Website Died | 88 days, 23 March to 19 June | the project's history, before the patch notes | Who's going straight in your D tier? |
 
 ## 4. My keeper saved every perfect free kick
 > I hit this one right in the top corner, and he still saved it.
@@ -124,3 +125,14 @@ Measured on 25 Dec with the game's own free kick test (100 kicks each). Measure 
 > Which isn't fair on Zidane.
 > Who's the best bald footballer ever?
 The hair is still drawn, not cut from the photo. CHECK the cause line against the 28 Sep face scan. Use Harry's own face for before and after.
+
+## 14. I dragged him into S tier and my website died
+> I drag Bruno Fernandes into S tier and the whole website dies.
+> Day {DAY} of building my football game, and this one's from before it was even a game.
+> In March it was a tier list site. You drag footballers into rows, and that's pretty much all it did.
+> Then we let a list have its own rows, with its own names and colours.
+> So the page drew the new rows, but it was still keeping the footballers in the old ones. Drop him in a row it's never heard of and it falls over.
+> It did that for eighty-eight days. On a tier list site.
+> Now he goes in S and he stays in S.
+> Who's going straight in your D tier?
+Found on 25 Dec 2026 by running the old website again. It came in with `c3d7391a0` (23 March, lists with their own rows) and was fixed in `0782471ec` (19 June, "Fix drag-and-drop crash on custom-tier tierlists"). SEEN: the 31 March version crashes the moment a picture passes over a row. It only hit lists that had their own rows. How to run an old version: `../v66-series-ep0-trailer/old-builds.md`.

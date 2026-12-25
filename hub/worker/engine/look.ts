@@ -1,26 +1,32 @@
-/** Looks at a saved link: its title, who made it, how long it is and a picture. */
+/**
+ * Looks at saved links: the title, who made it, how long it is and a picture. One job for the whole profile: it takes a few links from the
+ * front of the line, keeps everything it learnt in one go (open screens refresh once, not once per link), and comes back for the rest.
+ */
 import { cleanLink, siteOf } from "../../shared/link";
+import { fileRules } from "../core/files";
+import { swipeRules } from "../core/swipes";
 import type { Engine, Handler } from "./engine";
-import { lookUp, pictureFrom, Refused, type Door, type Found } from "./lookup";
+import { lookAtSome, type Door, type Looked } from "./lookup";
 
 /** Says plainly what it is. It never pretends to be a person's browser. */
-const AGENT = "Mozilla/5.0 (compatible; ContentHub/1.0; link preview)";
+const AGENT = "Mozilla/5.0 (compatible; ContentHub/1.0; link preview)", BACK = [20_000, 2 * 60_000, 10 * 60_000], PAUSE = 1500;
 const door = (e: Engine): Door => ({ get: (real, o) => { const u = new URL(real); return e.fetch(e.env.PRETEND ? e.host(real) + u.search : real, { redirect: "manual", headers: { accept: o.accept, "accept-language": "en-GB,en;q=0.8", "user-agent": AGENT } }, o.seconds); } });
 /** A developer's machine without the pretend platforms never touches a real website. */
 const alone = (e: Engine) => !e.env.PRETEND && /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|$)/.test(e.env.SITE);
 
-/** Two steps, so the title is on the card before the picture has arrived. */
-export const swipeLook: Handler = async (e, j) => {
-  const s = e.t.swipes.get(j.key); if (!s?.url || s.joinedTo) return; if (alone(e)) { e.do("swipe.found", { id: s.id, url: cleanLink(s.url) }); return; }
-  let f: Found, failed = false;
-  try { f = await lookUp(s.url, door(e), { length: !s.seconds }); }
-  catch (x) { const no = x instanceof Refused; if (!no && j.tries < 3) throw x; failed = true; f = { pictures: [], note: no ? x.message : "It didn't answer when we looked. The link still works." }; }
-  const { pictures, note, kind, ...says } = f, long = siteOf(s.url) === "youtube" && (s.seconds ?? f.seconds ?? 0) > 180;
-  const { id } = e.do("swipe.found", { id: s.id, ...says, kind: kind ?? (long ? "long" : undefined), keepTitle: j.data?.keepTitle === true, done: false }), now = e.t.swipes.get(id);
-  if (now && !now.thumbId) {
-    const from = now.thumbUrl && !pictures.includes(now.thumbUrl) ? [...pictures, now.thumbUrl] : pictures, p = await pictureFrom(from, door(e));
-    if (p) { const file = e.do("file.start", { name: `picture.${p.ext}`, type: p.type, bytes: p.bytes.length, what: { to: "swipe-thumb", swipeId: id } }); await e.bucket.put(file.key, p.bytes, { httpMetadata: { contentType: p.type }, customMetadata: { name: file.name } }); e.do("file.ready", { id: file.id, bytes: p.bytes.length }); }
-    else if (pictures.length) e.do("swipe.found", { id, thumbUrl: pictures.at(-1)!, done: false });
-  }
-  e.do("swipe.found", { id, note, failed: failed || (!!note && !f.title) });
+export const swipeLook: Handler = async (e) => {
+  const line = e.t.swipes.where("lookAt<=? ORDER BY lookAt, rowid LIMIT 12", e.now).filter((s) => s.url), waiting = line.map((s) => ({ id: s.id, url: s.url!, pictured: !!s.thumbId, seconds: s.seconds, thumbUrl: s.thumbUrl, tries: s.lookTries ?? 0 }));
+  const looked: Looked<(typeof waiting)[number]>[] = alone(e) ? waiting.map((s) => ({ s, found: { url: cleanLink(s.url), pictures: [] } })) : await lookAtSome(waiting, door(e));
+  // The pictures go into our own store first, because links to them elsewhere run out. Nothing on screen changes yet.
+  const kept = new Map<string, { id: string; bytes: number }>();
+  for (const { s, picture: p } of looked) if (p) try { const f = e.do("file.start", { name: `picture.${p.ext}`, type: p.type, bytes: p.bytes.length, what: { to: "swipe-thumb", swipeId: s.id } }); await e.bucket.put(f.key, p.bytes, { httpMetadata: { contentType: p.type }, customMetadata: { name: f.name } }); kept.set(s.id, { id: f.id, bytes: p.bytes.length }); } catch (x) { console.warn("swipe picture", s.id, x instanceof Error ? x.message : String(x)); }
+  if (looked.length) e.within((c) => {
+    for (const { s, found: f, trouble } of looked) {
+      if (!f) { const again = BACK[s.tries]; console.warn("swipe look", s.id, "try", s.tries + 1, trouble instanceof Error ? trouble.message : String(trouble)); swipeRules["swipe.found"].run(c, again ? { id: s.id, again: c.now + again } : { id: s.id, note: "It didn't answer when we looked. The link still works.", failed: true }); continue; }
+      const { pictures, note, kind, ...says } = f, long = siteOf(s.url) === "youtube" && (s.seconds ?? f.seconds ?? 0) > 180, file = kept.get(s.id);
+      const at = swipeRules["swipe.found"].run(c, { id: s.id, ...says, kind: kind ?? (long ? "long" : undefined), note, failed: !!note && !f.title, ...(!file && pictures.length ? { thumbUrl: pictures.at(-1)! } : {}) });
+      if (file) { if (at.id && at.picture) fileRules["file.ready"].run(c, file); else { c.t.files.patch(file.id, { state: "gone" }); c.job("file.remove", file.id); } }
+    }
+  });
+  const next = e.db.all<{ at: number | null }>("SELECT min(lookAt) at FROM swipes WHERE lookAt IS NOT NULL")[0]?.at; if (next != null) return { again: Math.max(next, e.now + PAUSE) };
 };

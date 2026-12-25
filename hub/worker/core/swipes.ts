@@ -27,15 +27,15 @@ function join(c: Ctx, from: T.Swipe, to: T.Swipe) {
   c.db.run("INSERT OR IGNORE INTO videoSwipes (videoId,swipeId,at) SELECT videoId,?,at FROM videoSwipes WHERE swipeId=?", to.id, from.id); c.db.run("DELETE FROM videoSwipes WHERE swipeId=?", from.id);
   c.db.run("UPDATE videos SET swipeId=? WHERE swipeId=?", to.id, from.id); c.db.run("UPDATE asks SET swipeId=? WHERE swipeId=?", to.id, from.id); c.db.run("UPDATE swipeLinks SET swipeId=? WHERE swipeId=?", to.id, from.id);
   c.db.run("UPDATE files SET what=json_set(what,'$.swipeId',?) WHERE state='uploading' AND json_extract(what,'$.swipeId')=?", to.id, from.id);
-  c.t.swipes.patch(from.id, { joinedTo: to.id, archivedAt: c.now }); c.dropJob("swipe.look", from.id); c.touch("swipes", "asks", "videos");
+  c.t.swipes.patch(from.id, { joinedTo: to.id, archivedAt: c.now, lookAt: null }); c.touch("swipes", "asks", "videos");
 }
-const look = (c: Ctx, id: string) => { c.db.run("UPDATE swipes SET lookedAt=NULL, stateNote=NULL, state=CASE state WHEN 'failed' THEN 'new' ELSE state END WHERE id=?", id); c.job("swipe.look", id); };
+/** Puts an example in the line of links to look up. One job takes them a few at a time (worker/engine/look.ts), however many there are. */
+export function lookSoon(c: Ctx, id: string) { c.db.run("UPDATE swipes SET lookAt=?, lookTries=0, stateNote=NULL, state=CASE state WHEN 'failed' THEN 'new' ELSE state END WHERE id=?", c.now, id); c.job("swipe.look", "all"); }
 
 export function swipeViews(c: Ctx, ss: T.Swipe[]): T.SwipeView[] {
   const files = c.t.files.many(ss.flatMap((s) => [s.thumbId, s.fileId, s.sheetId])), ids = ss.map((s) => s.id);
   const used = each<{ swipeId: string; id: string; code: string; title: string }>(c, ids, (l) => `SELECT x.swipeId, v.id, v.code, v.title FROM videoSwipes x JOIN videos v ON v.id=x.videoId WHERE x.swipeId IN (${l}) AND v.archivedAt IS NULL ORDER BY v.num DESC`);
-  const soon = new Set(each<{ key: string }>(c, ss.filter((s) => s.url && !s.lookedAt).map((s) => s.id), (l) => `SELECT key FROM jobs WHERE kind='swipe.look' AND key IN (${l}) AND runAt<=${c.now + 150_000}`).map((j) => j.key));
-  return ss.map((s) => { const f = files.get(s.fileId ?? ""); return { ...s, looking: soon.has(s.id), thumb: urlOf(c, files.get(s.thumbId ?? "")) ?? (f?.kind === "image" ? urlOf(c, f) : null), sheet: urlOf(c, files.get(s.sheetId ?? "")), file: f?.state === "ready" ? { url: c.out.link(f), type: f.type, name: f.name, download: c.out.link(f, { download: true }) } : null, usedIn: used.filter((u) => u.swipeId === s.id).map(({ id, code, title }) => ({ id, code, title })) }; });
+  return ss.map((s) => { const f = files.get(s.fileId ?? ""); return { ...s, looking: s.lookAt != null && !s.lookTries, thumb: urlOf(c, files.get(s.thumbId ?? "")) ?? (f?.kind === "image" ? urlOf(c, f) : null), sheet: urlOf(c, files.get(s.sheetId ?? "")), file: f?.state === "ready" ? { url: c.out.link(f), type: f.type, name: f.name, download: c.out.link(f, { download: true }) } : null, usedIn: used.filter((u) => u.swipeId === s.id).map(({ id, code, title }) => ({ id, code, title })) }; });
 }
 const one = (c: Ctx, id: string) => swipeViews(c, [swipe(c, id)])[0]!;
 
@@ -47,11 +47,11 @@ export const swipeRules = {
     if (was) {
       const gap = Object.fromEntries((["kind", "author", "authorUrl", "thumbUrl", "seconds", "views"] as const).filter((k) => was[k] == null && a[k] != null).map((k) => [k, a[k]])) as Partial<T.Swipe>;
       c.t.swipes.patch(was.id, { ...gap, ...(a.hook && !was.hook ? { hook: useChoice(c, "hook", a.hook) } : {}), ...(typed && was.titleGuess ? { title: a.title!, titleGuess: null } : {}), ...(a.note && !(was.note ?? "").includes(a.note) ? { note: [was.note, a.note].filter(Boolean).join("\n") } : {}), ...(a.tags?.length ? { tags: tidyTags([...(was.tags ?? []), ...a.tags]) } : {}) });
-      remember(c, url!, was.id); back(c, was); if (was.url && (was.state === "failed" || (!was.thumbId && was.lookedAt && was.lookedAt < c.now - 3_600_000))) look(c, was.id); c.touch("swipes"); return { ...one(c, was.id), already: true, wasAway: !!was.archivedAt };
+      remember(c, url!, was.id); back(c, was); if (was.url && (was.state === "failed" || (!was.thumbId && was.lookedAt && was.lookedAt < c.now - 3_600_000))) lookSoon(c, was.id); c.touch("swipes"); return { ...one(c, was.id), already: true, wasAway: !!was.archivedAt };
     }
-    const s = c.t.swipes.insert({ id: newId("w"), url, platform: url ? siteOf(url) : "web", title: a.title || nameFor(url!), author: a.author ?? null, authorUrl: a.authorUrl ?? null, externalId: url ? idFromLink(url) : null, thumbId: null, thumbUrl: a.thumbUrl ?? null, fileId: null, sheetId: null, note: a.note ?? null, tags: a.tags?.length ? tidyTags(a.tags) : null, kind: a.kind ?? null, hook: useChoice(c, "hook", a.hook), seconds: a.seconds ?? null, views: a.views ?? null, state: "new", stateNote: null, read: null, readBy: null, readAt: null, by: c.who.personId, via: c.who.via, at: c.now, archivedAt: null, joinedTo: null, lookedAt: null, titleGuess: typed ? null : 1 });
-    if (url) { remember(c, url, s.id); c.job("swipe.look", s.id); }
-    c.event("swipe_saved", { text: s.title, data: { swipeId: s.id, url } }); c.touch("swipes"); return { ...one(c, s.id), already: false, wasAway: false };
+    const id = newId("w"), title = a.title || nameFor(url!); c.event("swipe_saved", { text: title, data: { swipeId: id, url } }); const line = c.events.at(-1)!.id;
+    c.t.swipes.insert({ id, url, platform: url ? siteOf(url) : "web", title, author: a.author ?? null, authorUrl: a.authorUrl ?? null, externalId: url ? idFromLink(url) : null, thumbId: null, thumbUrl: a.thumbUrl ?? null, fileId: null, sheetId: null, note: a.note ?? null, tags: a.tags?.length ? tidyTags(a.tags) : null, kind: a.kind ?? null, hook: useChoice(c, "hook", a.hook), seconds: a.seconds ?? null, views: a.views ?? null, state: "new", stateNote: null, read: null, readBy: null, readAt: null, by: c.who.personId, via: c.who.via, at: c.now, archivedAt: null, titleGuess: typed ? null : line });
+    if (url) { remember(c, url, id); lookSoon(c, id); } c.touch("swipes"); return { ...one(c, id), already: false, wasAway: false };
   }),
   /** Changes what we wrote about it. `url` gives a link to an example that was saved as a file. */
   "swipe.update": action(z.object({ id: zId, title: z.string().trim().min(1).max(500).optional(), note: zMaybe(2000).optional(), tags: zTags.optional(), kind: z.enum(KINDS).nullable().optional(), hook: zMaybe(60).optional(), author: zMaybe(200).optional(), url: z.string().trim().min(1).max(4000).optional() }).strict(), {}, (c, a) => {
@@ -59,12 +59,12 @@ export const swipeRules = {
     if (a.title !== undefined) { p.title = a.title; p.titleGuess = null; } if (a.note !== undefined) p.note = a.note; if (a.tags !== undefined) p.tags = a.tags.length ? tidyTags(a.tags) : null; if (a.kind !== undefined) p.kind = a.kind; if (a.hook !== undefined) p.hook = useChoice(c, "hook", a.hook); if (a.author !== undefined) p.author = a.author; c.t.swipes.patch(s.id, p);
     if (a.url !== undefined) {
       const url = readLink(a.url), was = knownSwipe(c, url); if (s.url && linkKey(s.url) !== linkKey(url)) throw oops("no", "This example already has a link. Save the other one as a new example.");
-      if (was && was.id !== s.id) { join(c, swipe(c, s.id), was); id = was.id; } else if (!s.url) { c.t.swipes.patch(s.id, { url, platform: siteOf(url), externalId: idFromLink(url) }); remember(c, url, s.id); look(c, s.id); }
+      if (was && was.id !== s.id) { join(c, swipe(c, s.id), was); id = was.id; } else if (!s.url) { c.t.swipes.patch(s.id, { url, platform: siteOf(url), externalId: idFromLink(url) }); remember(c, url, s.id); lookSoon(c, s.id); }
     }
     c.touch("swipes"); return one(c, id);
   }),
   /** Goes and gets the title, the maker and the picture once more. */
-  "swipe.look": action(z.object({ id: zId }).strict(), {}, (c, a) => { const s = swipe(c, a.id); if (!s.url) throw oops("bad", "This one has no link to look at."); look(c, s.id); c.touch("swipes"); return one(c, s.id); }),
+  "swipe.look": action(z.object({ id: zId }).strict(), {}, (c, a) => { const s = swipe(c, a.id); if (!s.url) throw oops("bad", "This one has no link to look at."); lookSoon(c, s.id); c.touch("swipes"); return one(c, s.id); }),
   /** Claude's write-up: what the hook is, the beats with times, why it works, what to copy. */
   "swipe.write": action(z.object({ id: zId, read: z.object({ hook: z.string().trim().min(1).max(1000), beats: z.array(z.string().trim().min(1).max(500)).max(40), why: z.string().trim().min(1).max(3000), copy: z.string().trim().min(1).max(3000), sound: z.string().trim().max(1000).optional(), words: z.string().trim().max(20_000).optional() }).strict(), hook: zMaybe(60).optional(), kind: z.enum(KINDS).optional(), tags: zTags.optional() }).strict(), {}, (c, a) => {
     const s = swipe(c, a.id);
@@ -73,13 +73,17 @@ export const swipeRules = {
     c.event("swipe_read", { text: s.title, data: { swipeId: s.id } }); c.touch("swipes", "asks"); return one(c, s.id);
   }),
   "swipe.archive": action(z.object({ id: zId, on: z.boolean().default(true) }).strict(), { site: true }, (c, a) => { const s = swipe(c, a.id); c.db.run("UPDATE swipes SET archivedAt=? WHERE id=?", a.on ? c.now : null, s.id); c.touch("swipes"); return { ok: true }; }),
-  /** What the hub found when it looked at the link. Never writes over words a person chose. Gives back the example to go on with: a joined one is another. */
-  "swipe.found": action(z.object({ id: zId, url: z.string().max(4000).optional(), title: z.string().max(500).optional(), author: z.string().max(200).nullable().optional(), authorUrl: z.string().max(500).nullable().optional(), thumbUrl: z.string().max(2000).nullable().optional(), thumbId: zId.optional(), kind: z.enum(KINDS).optional(), seconds: z.number().nullable().optional(), note: z.string().max(300).optional(), failed: z.boolean().optional(), keepTitle: z.boolean().optional(), /** false: there is more to come. */ done: z.boolean().default(true) }).strict(), { hub: true }, (c, a) => {
-    const first = c.t.swipes.get(a.id); if (!first) return { ok: true, id: a.id }; let s = swipe(c, first.id);
+  /**
+   * What the hub learnt from the link. Never writes over words a person chose. Gives back the example to go on with: a joined one is another.
+   * `again` means it didn't answer this time: the hub looks once more then.
+   */
+  "swipe.found": action(z.object({ id: zId, url: z.string().max(4000).optional(), title: z.string().max(500).optional(), author: z.string().max(200).nullable().optional(), authorUrl: z.string().max(500).nullable().optional(), thumbUrl: z.string().max(2000).nullable().optional(), kind: z.enum(KINDS).optional(), seconds: z.number().nullable().optional(), note: z.string().max(300).optional(), failed: z.boolean().optional(), again: z.number().int().optional() }).strict(), { hub: true }, (c, a) => {
+    const first = c.t.swipes.get(a.id); if (!first) return { ok: true, id: null, picture: false }; let s = swipe(c, first.id); c.touch("swipes");
+    if (a.again) { c.t.swipes.patch(s.id, { lookAt: a.again, lookTries: (s.lookTries ?? 0) + 1 }); return { ok: true, id: s.id, picture: false }; }
     if (a.url && a.url !== s.url) { const twin = knownSwipe(c, a.url); if (twin && twin.id !== s.id) { join(c, s, twin); s = swipe(c, twin.id); } else { if (s.url) remember(c, s.url, s.id); c.t.swipes.patch(s.id, { url: a.url, platform: siteOf(a.url), externalId: idFromLink(a.url) }); remember(c, a.url, s.id); } }
-    const title = a.title && s.titleGuess && !a.keepTitle ? a.title : null; if (title && title !== s.title) c.db.run("UPDATE events SET text=? WHERE kind='swipe_saved' AND json_extract(data,'$.swipeId')=?", title, s.id);
-    c.t.swipes.patch(s.id, { ...(title ? { title } : {}), ...(a.author && !s.author ? { author: a.author } : {}), ...(a.authorUrl && !s.authorUrl ? { authorUrl: a.authorUrl } : {}), ...(a.thumbUrl !== undefined ? { thumbUrl: a.thumbUrl } : {}), ...(a.thumbId ? { thumbId: a.thumbId } : {}), ...(a.kind && !s.kind ? { kind: a.kind } : {}), ...(a.seconds && !s.seconds ? { seconds: a.seconds } : {}), ...(a.done ? { lookedAt: c.now, stateNote: a.note ?? null, ...(s.state !== "read" ? { state: a.failed ? "failed" : "new" } : {}) } : {}) });
-    c.touch("swipes"); return { ok: true, id: s.id };
+    const title = a.title && s.titleGuess ? a.title : null; if (title && title !== s.title) c.db.run("UPDATE events SET text=? WHERE id=? AND kind='swipe_saved'", title, s.titleGuess!);
+    c.t.swipes.patch(s.id, { ...(title ? { title } : {}), ...(a.author && !s.author ? { author: a.author } : {}), ...(a.authorUrl && !s.authorUrl ? { authorUrl: a.authorUrl } : {}), ...(a.thumbUrl !== undefined ? { thumbUrl: a.thumbUrl } : {}), ...(a.kind && !s.kind ? { kind: a.kind } : {}), ...(a.seconds && !s.seconds ? { seconds: a.seconds } : {}), lookAt: null, lookTries: 0, lookedAt: c.now, stateNote: a.note ?? null, ...(s.state !== "read" ? { state: a.failed ? "failed" : "new" } : {}) });
+    return { ok: true, id: s.id, picture: !s.thumbId };
   }),
   "swipes.list": query(["swipes", "files"], z.object({ q: zMaybe(200).optional(), platform: z.string().max(30).optional(), tag: z.string().max(40).optional(), kind: z.enum(KINDS).optional(), unread: z.boolean().optional(), archived: z.boolean().optional(), limit: z.number().int().min(1).max(1000).optional() }).strict(), (c, a) => {
     // A pasted link asks "do we have this one?"

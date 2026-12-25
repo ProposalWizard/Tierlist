@@ -1,7 +1,7 @@
 /** The swipe file: links read the same way however they were shared, strangers' pages kept at arm's length, one card per post. */
 import { describe, expect, it } from "vitest";
 import { cleanLink, embedOf, idFromLink, isShortLink, linkIn, linkKey, makerFromLink, nameFor, openWeb, siteOf } from "../shared/link";
-import { asTitle, lookUp, metaOf, pageSays, pictureFrom, pictureType, plain, Refused, type Door } from "../worker/engine/lookup";
+import { asTitle, CALLS, FULL, lookAtSome, lookUp, metaOf, pageSays, pictureFrom, pictureType, plain, Refused, type Door } from "../worker/engine/lookup";
 import { claude, harry, helper, mikey, viewer, world } from "./world";
 
 /* ---- the same pretend websites the dev site uses; anything else is out of bounds ---- */
@@ -90,6 +90,19 @@ describe("reading a page", () => {
   });
 });
 
+describe("many links at once", () => {
+  const line = (n: number, link: (i: number) => string) => Array.from({ length: n }, (_, i) => ({ id: i, url: link(i), pictured: false, seconds: 30 }));
+  it("72 links are looked at a few at a time, with few calls each", async () => {
+    let left = line(72, (i) => (i % 3 ? `https://youtu.be/video${String(i).padStart(6, "0")}` : `https://vm.tiktok.com/ZN${i}x/`)), goes = 0, most = 0, pictures = 0;
+    while (left.length) { const o = open(), did = await lookAtSome(left, o.door); goes++; most = Math.max(most, o.asked.length); expect(did.length).toBeGreaterThan(0); expect(did.every((d) => d.found?.title)).toBe(true); pictures += did.filter((d) => d.picture).length; left = left.filter((s) => !did.some((d) => d.s === s)); }
+    expect(pictures).toBe(72); expect(most).toBeLessThanOrEqual(FULL + 2 * CALLS); expect(goes).toBeLessThan(40);
+  });
+  it("a link that sends the hub round the houses gets 8 calls and no more, and one that is down doesn't hold up the rest", async () => {
+    let n = 0; const o = open({ "example.com": () => page(`<title>Many pictures</title><meta property="og:image" content="https://example.org/a"><meta property="twitter:image" content="https://example.org/b">`), "example.org": () => go(`https://example.org/${n++}`) }), [d] = await lookAtSome(line(1, () => "https://example.com/a"), o.door); expect(d!.found!.title).toBe("Many pictures"); expect(d!.picture).toBeNull(); expect(o.asked.length).toBeLessThanOrEqual(CALLS);
+    const r = await lookAtSome([...line(1, () => "https://example.com/broken"), ...line(1, () => "https://example.com/story"), ...line(1, () => "https://example.com/inside")], open().door); expect(r.map((x) => [!!x.trouble, x.found?.title ?? x.found?.note]).sort()).toEqual([[false, "How one slip changed a league"], [false, "That link leads somewhere that isn't on the open web, so it was not opened."], [true, undefined]]);
+  });
+});
+
 describe("the swipe file", () => {
   const LINK = "https://www.tiktok.com/@guy/video/7301112223334445556";
   it("gives a saved link a name for now, and the real one later, unless a person chose one", () => {
@@ -112,10 +125,15 @@ describe("the swipe file", () => {
     const w = world(), a = w.as(harry, "swipe.save", { url: LINK }); w.as(harry, "swipe.archive", { id: a.id }); expect(w.as(harry, "swipes.list", {})).toEqual([]); expect(w.as(harry, "swipe.save", { url: LINK })).toMatchObject({ id: a.id, already: true, wasAway: true, archivedAt: null }); expect(w.as(harry, "swipes.list", {}).length).toBe(1);
   });
   it("saves a file with a name first and a link later", () => {
-    const w = world(), a = w.as(harry, "swipe.save", { title: "Screen recording" }); expect(a).toMatchObject({ url: null, platform: "web", looking: false }); expect(w.jobs()).toEqual([]);
+    const w = world(), a = w.as(harry, "swipe.save", { title: "Screen recording" }); expect(a).toMatchObject({ url: null, platform: "web", looking: false }); expect(w.jobs()).toEqual([]); expect(w.db.all("SELECT id FROM swipes WHERE lookAt IS NOT NULL")).toEqual([]);
     const b = w.as(harry, "swipe.update", { id: a.id, url: "https://youtu.be/dQw4w9WgXcQ?si=1" }); expect(b).toMatchObject({ id: a.id, platform: "youtube", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", title: "Screen recording", looking: true }); expect(() => w.as(harry, "swipe.update", { id: a.id, url: "https://youtu.be/anotherOne1" })).toThrow(/already has a link/);
     const c = w.as(harry, "swipe.save", { title: "Same one again" }); expect(w.as(harry, "swipe.update", { id: c.id, url: "https://www.youtube.com/shorts/dQw4w9WgXcQ" }).id).toBe(a.id);
     expect(() => w.as(harry, "swipe.save", {})).toThrow(/Give a link, or a name/); expect(() => w.as(harry, "swipe.save", { url: "not a link" })).toThrow(/not a web link/);
+  });
+  it("makes one job for any number of links, and waits longer after each time a site doesn't answer", () => {
+    const w = world(); for (let i = 0; i < 20; i++) w.as(harry, "swipe.save", { url: `https://www.tiktok.com/@guy/video/73000000000000000${10 + i}` }); expect(w.jobs().filter((j) => j.kind === "swipe.look").map((j) => j.key)).toEqual(["all"]);
+    const a = w.as(harry, "swipes.list", {})[0]!; expect(a.looking).toBe(true); w.hub("swipe.found", { id: a.id, again: w.clock.now + 20_000 }); expect(w.as(harry, "swipe.get", { id: a.id })).toMatchObject({ looking: false, lookTries: 1, state: "new" }); w.hub("swipe.found", { id: a.id, title: "There it is" }); expect(w.as(harry, "swipe.get", { id: a.id })).toMatchObject({ title: "There it is", lookAt: null, lookTries: 0 });
+    expect(w.db.all<{ text: string }>("SELECT text FROM events WHERE kind='swipe_saved' AND text<>'TikTok video'").map((e) => e.text)).toEqual(["There it is"]);
   });
   it("says in one line when nothing could be found, and can look again", () => {
     const w = world(), a = w.as(harry, "swipe.save", { url: "https://www.instagram.com/reel/C1a2B3c4/" }); w.hub("swipe.found", { id: a.id, note: "Instagram said no.", failed: true }); expect(w.as(harry, "swipe.get", { id: a.id })).toMatchObject({ title: "Instagram post", state: "failed", stateNote: "Instagram said no." });
