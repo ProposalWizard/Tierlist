@@ -46,7 +46,7 @@ const ALONE: Record<"tall" | "flat" | "wide", Record<Size, { x: number; y: numbe
   wide: { over: { x: 0.37, y: 0.35, size: 0.22, fov: 38 }, single: { x: 0.38, y: 0.37, size: 0.29, fov: 34 }, close: { x: 0.42, y: 0.4, size: 0.4, fov: 30 } },
 };
 /** Two who face each other, from the side: their middle on the picture, and the biggest and smallest a head may be (shares of its height). */
-const PAIR = { tall: { x: 0.5, y: 0.38, edge: 0.05, most: 0.118, least: 0.05, fov: 46 }, flat: { x: 0.45, y: 0.36, edge: 0.12, most: 0.23, least: 0.1, fov: 36 }, wide: { x: 0.45, y: 0.36, edge: 0.14, most: 0.18, least: 0.08, fov: 36 } };
+const PAIR = { tall: { x: 0.5, y: 0.38, edge: 0.03, most: 0.118, least: 0.05, fov: 46 }, flat: { x: 0.45, y: 0.36, edge: 0.12, most: 0.23, least: 0.1, fov: 36 }, wide: { x: 0.45, y: 0.36, edge: 0.14, most: 0.18, least: 0.08, fov: 36 } };
 const SEVERAL = { tall: { l: 0.2, r: 0.8, y: 0.37, most: 0.15, fov: 48 }, flat: { l: 0.28, r: 0.68, y: 0.36, most: 0.26, fov: 38 }, wide: { l: 0.28, r: 0.68, y: 0.35, most: 0.21, fov: 38 } };
 const ELBOW = 0.46;
 /** A tall phone: how far down the eyes are, and the skyline of a place outside (roofs and trees stand above it). */
@@ -327,7 +327,8 @@ export class StoryCamera {
       for (let size = S.most; size > S.least; size *= 0.94) {
         const c = aimAt(M, { x: S.x, y: S.y, size, yaw, fov, aspect: A }), P = project(c, A, 1, p), Q = project(c, A, 1, q);
         if (!P || !Q) continue;
-        const xs = [P, Q].map((h) => [h.x / A - (0.2 * h.k) / A, h.x / A + (0.2 * h.k) / A]);
+        // (upright: his shoulders and what he carries, not his head alone, stay in)
+        const wide2 = this.tall ? 0.3 : 0.2, xs = [P, Q].map((h) => [h.x / A - (wide2 * h.k) / A, h.x / A + (wide2 * h.k) / A]);
         if (Math.min(xs[0][0], xs[1][0]) < S.edge || Math.max(xs[0][1], xs[1][1]) > 1 - S.edge || Math.min(P.y, Q.y) < 0.16 || Math.max(P.y, Q.y) > 0.66) continue;
         // how much of each face there is: they look at each other
         const face = (h: Vec3, o: Vec3) => { const u = Math.hypot(o[0] - h[0], o[2] - h[2]) || 1, v = Math.hypot(c.pos[0] - h[0], c.pos[2] - h[2]) || 1; return ((o[0] - h[0]) * (c.pos[0] - h[0]) + (o[2] - h[2]) * (c.pos[2] - h[2])) / (u * v); };
