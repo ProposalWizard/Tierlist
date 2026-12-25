@@ -1,6 +1,6 @@
 /** Every place we post to, in groups, so one video can go to a whole group. */
 import { ArrowDown, ArrowUp, Ellipsis, ListOrdered, Pencil, Plus, Trash2, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "wouter";
 import { HOW_NAMES, PLATFORM } from "../../../../shared/lists";
 import type { Group } from "../../../../shared/types";
@@ -16,7 +16,7 @@ import { Add } from "./Add";
 import { Choose } from "./Choose";
 import { GroupName } from "./GroupName";
 import { One } from "./One";
-import { Connect, Face, KeysFirst, useDoors, useOpen, weekWords, type Doors, type View } from "./parts";
+import { Connect, Face, isOn, KeysFirst, useDoors, useOpen, weekWords, type Doors, type View } from "./parts";
 
 export default function Accounts() {
   useTitle("Accounts"); const q = useQ("accounts.list", {}); return <Answer of={q} lines={8}>{(d) => <Page {...d} />}</Answer>;
@@ -35,12 +35,12 @@ function Page({ groups, accounts }: ResultOf<"accounts.list">) {
   useEffect(() => { const a = accounts.find((x) => x.id === back.fresh[0]); if (!a || told.current) return; told.current = true; toast(back.fresh.length > 1 ? `${back.fresh.length} accounts connected` : `${a.name} is connected`); document.getElementById(`account-${a.id}`)?.scrollIntoView({ block: "center" }); }, [back.fresh, accounts]);
   return (
     <>
-      <Top title="Accounts" sub="Accounts sit in groups, so one video can go to a whole group.">{may.edit && <><Button onClick={() => setNaming("new")}>New group</Button><Button go icon={Plus} onClick={() => setAdd({})}>Add an account</Button></>}</Top>
+      <Top title="Accounts">{may.edit && <><Button onClick={() => setNaming("new")}>New group</Button><Button go icon={Plus} onClick={() => setAdd({})}>Add an account</Button></>}</Top>
       <div className={css.news}>
         {back.said && <Notice tone="bad" action={<IconButton icon={X} small label="Close this message" onClick={() => back.setSaid(null)} />}>{back.said}</Notice>}
         {may.edit && <KeysFirst platforms={waiting} doors={doors} />}
       </div>
-      {!accounts.length && groups.length < 2 && <Empty title="No accounts yet" action={may.edit && <Button go icon={Plus} onClick={() => setAdd({ to: groups[0]?.id })}>Add an account</Button>}>{may.edit ? "Add the places you post to. Each one can post by itself or by hand." : `Someone who works on ${place} can add them.`}</Empty>}
+      {!accounts.length && groups.length < 2 && <Empty title="No accounts yet" action={may.edit && <Button go icon={Plus} onClick={() => setAdd({ to: groups[0]?.id })}>Add an account</Button>}>{may.edit ? "Add the places you post to. They sit in groups, so one video can go to a whole group." : `Someone who works on ${place} can add them.`}</Empty>}
       {(accounts.length > 0 || groups.length > 1) && groups.map((g, i) => <Section key={g.id} group={g} all={groups} at={i} accounts={accounts.filter((a) => a.groupId === g.id)} doors={doors} fresh={back.fresh} onOpen={setOpen} onAdd={() => setAdd({ to: g.id })} onName={() => setNaming(g)} onSort={() => setSorting(g)} />)}
       <PutAway />
       {one && may.edit && <One key={one.id} account={one} onClose={shut} />}
@@ -68,12 +68,12 @@ function Section({ group: g, all, at, accounts, doors, fresh, onOpen, onAdd, onN
 }
 
 function Row({ of: a, doors, fresh, onOpen }: { of: View; doors: Doors; fresh: boolean; onOpen: (id: string) => void }) {
-  const { may } = useSpace(), when = useWhen(), week = weekWords(a), auto = a.how === "own" || a.how === "service", can = may.edit && auto && a.state !== "ok" && doors.open(a.platform), lost = auto && a.state === "lost", note = lost ? a.stateNote : a.state === "ok" ? a.syncNote : null;
+  const { may } = useSpace(), when = useWhen(), week = weekWords(a), on = isOn(a), auto = a.how === "own" || a.how === "service", can = may.edit && auto && a.state !== "ok" && doors.open(a.platform), lost = auto && a.state === "lost", note = lost ? a.stateNote : a.state === "ok" ? a.syncNote : null;
   return (
     <li id={`account-${a.id}`} className={cx(css.row, fresh && css.fresh)}>
       <Face platform={a.platform} picture={a.picture} />
       <div className={css.name}>{may.edit ? <button type="button" onClick={() => onOpen(a.id)}>{a.name}</button> : a.url ? <a href={a.url} target="_blank" rel="noreferrer">{a.name}</a> : <b>{a.name}</b>}<small>{a.platform === "practice" ? "Nothing goes out here" : PLATFORM[a.platform].name}{a.handle && a.handle !== a.name && ` · ${a.handle}`}</small></div>
-      <div className={css.week}><span className={cx("nums", week.done && css.done)}>{week.words}</span><small> this week<span className={css.last}>{a.lastPostAt ? `, last post ${when.ago(a.lastPostAt)}` : ""}</span></small></div>
+      <div className={css.week}>{week.words.length > 0 || on ? <><span className={cx("nums", week.done && css.done)}>{week.words.length ? week.words.map((w, i) => <Fragment key={w}>{i > 0 && ", "}<span className={css.whole}>{w}</span></Fragment>) : "Nothing posted"}</span><small> this week<span className={css.last}>{a.lastPostAt ? `, last post ${when.ago(a.lastPostAt)}` : ""}</span></small></> : a.lastPostAt && <small>Last post {when.ago(a.lastPostAt)}</small>}</div>
       <div className={css.reach}>{a.followers != null && <span className="nums">{short(a.followers)} followers</span>}{a.syncedAt && auto && <small>Numbers {when.ago(a.syncedAt)}</small>}</div>
       <div className={cx(css.state, can && css.has)}>
         {a.how === "hand" ? <b className={css.hand}>{HOW_NAMES.hand}</b> : a.how === "practice" ? <span className="dim">Pretend</span> : a.state === "ok" ? <span>Posts itself</span> : lost ? !can && <b className={css.bad}>Needs reconnecting</b> : <span className="dim">Not connected yet</span>}
