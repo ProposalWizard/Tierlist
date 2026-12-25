@@ -13,12 +13,15 @@ const REC = "/home/user/Tierlist/.recordings";
 // say (pl-past-present-imperialism/video/config.mjs). Unset, everything is the UCL war as before.
 const CFG = process.env.IMP_CFG ? (await import(process.env.IMP_CFG)).default : {};
 const TAG = CFG.tag ?? "PRACTICE WAR — NOT THE REAL RESULT";
-const tagText = () => TAG ? `,drawtext=fontfile=${FONT}:text='${TAG}':fontsize=15:fontcolor=white:box=1:boxcolor=0xaa1428@0.85:boxborderw=6:x=(w-text_w)/2:y=h-26` : "";
+// IMP_W=1920: a posting version at 1920 x 1080 with the same times as the 1280 film (cards and map drawn at full size, football scaled up).
+// It has its own pictures (stills-u-1080): give it its own IMP_FINAL too, so that the two films never share a part (25 Dec 2026)
+const FW = +(process.env.IMP_W || 1280), FH = Math.round(FW * 9 / 16), QF = FW / 1280;
+const tagText = () => TAG ? `,drawtext=fontfile=${FONT}:text='${TAG}':fontsize=${15 * QF}:fontcolor=white:box=1:boxcolor=0xaa1428@0.85:boxborderw=${6 * QF}:x=(w-text_w)/2:y=h-${26 * QF}` : "";
 const OUT = CFG.out || path.join(REC, "ucl-imperialism/video"), SEGS = path.join(OUT, "segs");
 const FONT = path.join(REC, "fonts/Poppins-ExtraBold.ttf");
 const [mode = "stills", seedArg = "5001"] = process.argv.slice(2);
 const UNEVEN = !!OPTS.uneven;   // a few long games, the rest in eight seconds (uneven.mjs)
-const ST = path.join(OUT, mode.startsWith("final") || mode === "live" ? (OPENING === "old" ? "stills-v2" : UNEVEN ? "stills-u" : "stills-o5") : OPENING === "old" ? "stills" : "stills-o5-board");   // the 17 Dec look draws into its own folder
+const ST = path.join(OUT, mode.startsWith("final") || mode === "live" ? (OPENING === "old" ? "stills-v2" : UNEVEN ? "stills-u" + (QF === 1 ? "" : "-" + FH) : "stills-o5") : OPENING === "old" ? "stills" : "stills-o5-board");   // the 17 Dec look draws into its own folder
 const plan = buildPlan(+seedArg); CFG.patchPlan?.(plan); const { segments, snaps, boots, run, clubs } = plan;
 const ev = g => run.events[g - 1], short = i => clubs[i].short;
 // a name spelt wrong in the data is put right when it is drawn, never in the squads: the data decides who plays (config: names)
@@ -175,7 +178,7 @@ if (mode === "stills" || mode === "finalstills") {
   delete base.moment;
   const assets = { fonts: "file://" + REC + "/fonts", badges: "file://" + (CFG.badges || REC + "/badges-ucl"), brand: "file://" + REC + "/brand-kit", out: "file://" + path.join(REC, "ucl-imperialism/style-v5"), clean: !!CFG.clean };
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
-  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 / 3 });
+  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: FW / 1920 });
   page.on("pageerror", e => console.error("PAGE ERROR", e.message));
   await page.goto("file://" + path.join(here, "page.html"));
   const big = mode === "finalstills" ? await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 4 / 3 }) : page;   // board pictures at 2560 wide: the final cut zooms into two lands
@@ -245,7 +248,7 @@ async function liveRenderer() {
   const assets = { fonts: "file://" + REC + "/fonts", badges: "file://" + (CFG.badges || REC + "/badges-ucl"), brand: "file://" + REC + "/brand-kit", out: "file://" + path.join(REC, "ucl-imperialism/style-v5"), clean: !!CFG.clean,
     stars: "file://" + (CFG.stars || path.join(REC, "ucl-imperialism/video")) + "/stars" };   // the opening's players (stars.mjs)
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
-  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 / 3 });
+  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: FW / 1920 });
   page.on("pageerror", e => console.error("PAGE ERROR", e.message));
   await page.goto("file://" + path.join(here, "page.html"));
   const cdp = await page.context().newCDPSession(page);
@@ -254,7 +257,7 @@ async function liveRenderer() {
   const shot = async () => Buffer.from((await snapIt({ format: "jpeg", quality: 94, optimizeForSpeed: true })).data, "base64");
   // what does not move is photographed (live.js, the bake); a picture the page already has is not taken again
   // a screen is laid out at 1920 x 1080, then the whole page is shown at the size of the film, 1280 x 720: 2.25 times fewer dots to draw (LIVE_W=1920: as before)
-  const K = +(process.env.LIVE_W || 1280) / 1920, size = async k => { await page.evaluate(k => { const b = document.body.style; b.transformOrigin = "0 0"; b.transform = k === 1 ? "" : `scale(${k})`; window.OUTK = k; }, k); await cdp.send("Emulation.setDeviceMetricsOverride", { width: Math.round(1920 * k), height: Math.round(1080 * k), deviceScaleFactor: 1, mobile: false }); };
+  const K = +(process.env.LIVE_W || FW) / 1920, size = async k => { await page.evaluate(k => { const b = document.body.style; b.transformOrigin = "0 0"; b.transform = k === 1 ? "" : `scale(${k})`; window.OUTK = k; }, k); await cdp.send("Emulation.setDeviceMetricsOverride", { width: Math.round(1920 * k), height: Math.round(1080 * k), deviceScaleFactor: 1, mobile: false }); };
   const TIME = {}, tick = (k, t) => { (TIME[k] ||= [0, 0])[0] += Date.now() - t; TIME[k][1]++; };   // where the minutes go (LIVE_LOG=1)
   async function bake() {
     const n = await page.evaluate(() => window.bakeCount()); if (!n) return page.evaluate(() => document.documentElement.classList.remove("unseen"));
@@ -290,7 +293,7 @@ async function liveRenderer() {
       let vf = `eq=gamma=${LGAM[s.kind] ?? 1}:saturation=${LGAM[s.kind] ? 0.9 : 1}:contrast=${LGAM[s.kind] ? 1.08 : 1}`;
       if (s.kind === "call" || s.kind === "react") vf += `,drawtext=fontfile=${FONT}:text='%{eif\\:max(1\\,ceil(${s.dur}-t))\\:d}':fontsize=${Math.round(92 * K)}:fontcolor=white:x=${(1786 * K).toFixed(1)}-text_w/2:y=${(933 * K).toFixed(1)}-text_h/2`;   // the live picture is 1920 wide here (the number sat beside the ring until 24 Dec)
       if (o.fresh) vf += FLASH;
-      const ff = spawn("nice", ["-n", "10", "ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", "30", "-c:v", "mjpeg", "-i", "-", "-vf", vf + ",scale=1280:720,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "25", "-r", "30", "-threads", "2", "-an", tmp], { stdio: ["pipe", "inherit", "inherit"] });
+      const ff = spawn("nice", ["-n", "10", "ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", "30", "-c:v", "mjpeg", "-i", "-", "-vf", vf + `,scale=${FW}:${FH},format=yuv420p`, "-c:v", "libx264", "-preset", "veryfast", "-crf", "25", "-r", "30", "-threads", "2", "-an", tmp], { stdio: ["pipe", "inherit", "inherit"] });
       const N = Math.max(1, Math.round(s.dur * 30)); let done = 0;
       for (let p = 0; p < parts.length; p++) { const [d, dur] = parts[p];
         const F = p === parts.length - 1 ? N - done : Math.round(dur * 30);
@@ -342,10 +345,10 @@ const SHAKE = { steal: 0.05, result: 0.3 };
     if (f.nbar) put(f.nbar, Math.min(s.dur - 0.4, goal + 0.1), 999, { left: true });
     if (k.reps) put(f.again, live);
     put("marks-cam");
-    const ins = ["-f", "concat", "-safe", "0", "-i", list]; let fc = `[0:v]fps=30,scale=1280:720,setsar=1,${GRADE(c0)},tpad=stop_mode=clone:stop_duration=3[v0]`;
+    const ins = ["-f", "concat", "-safe", "0", "-i", list]; let fc = `[0:v]fps=30,scale=${FW}:${FH}${QF === 1 ? "" : ":flags=lanczos"},setsar=1,${GRADE(c0)},tpad=stop_mode=clone:stop_duration=3[v0]`;
     layers.forEach((l, i) => { const a = l.from.toFixed(3), b = l.to.toFixed(3); ins.push("-loop", "1", "-framerate", "30", "-t", s.dur.toFixed(3), "-i", path.join(ST, l.png + ".png"));
       fc += `;[${i + 1}:v]format=rgba${l.fade ? `,fade=t=in:st=${a}:d=${l.fade}:alpha=1${l.to < 900 ? `,fade=t=out:st=${(l.to - l.fade).toFixed(3)}:d=${l.fade}:alpha=1` : ""}` : ""}[l${i}]`
-        + `;[v${i}][l${i}]overlay=x=${l.left ? `'if(lt(t\,${a})\,-1400\,-500*pow(max(0\,1-(t-${a})/0.3)\,2))'` : 0}:y=${l.fade ? `'-36*pow(max(0\,1-(t-${a})/0.25)\,2)'` : 0}:eof_action=repeat:enable='gte(t\,${a})*lt(t\,${b})'[v${i + 1}]`; });
+        + `;[v${i}][l${i}]overlay=x=${l.left ? `'if(lt(t\,${a})\,${-1400 * QF}\,${-500 * QF}*pow(max(0\,1-(t-${a})/0.3)\,2))'` : 0}:y=${l.fade ? `'${-36 * QF}*pow(max(0\,1-(t-${a})/0.25)\,2)'` : 0}:eof_action=repeat:enable='gte(t\,${a})*lt(t\,${b})'[v${i + 1}]`; });
     fc += `;[v${layers.length}]null${CFG.clean ? tagText() : ""}${flash ? FLASH : ""}`;
     if (out) execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...ins, "-filter_complex", fc, "-t", String(s.dur), "-an", ...enc, out]);
   }
