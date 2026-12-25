@@ -31,7 +31,9 @@ describe("notes on a moment", () => {
     expect(w.as(mikey, "note.edit", { id: n.id, atS: 1.5 })).toMatchObject({ atS: 1.5, toS: null, text: "Too late" }); expect(w.as(mikey, "note.edit", { id: n.id, text: "Half a second too late" }).atS).toBe(1.5);
     expect(() => w.as(helper, "note.edit", { id: n.id, text: "no" })).toThrow(/Only the person who wrote/); expect(() => w.as(claude, "note.edit", { id: n.id, text: "no" })).toThrow(/Only the person who wrote/);
     expect(() => w.as(helper, "note.remove", { id: n.id })).toThrow(/Only the person who wrote/); expect(() => w.as(claude, "note.remove", { id: n.id })).toThrow(/on the website/);
-    w.as(helper, "note.add", { videoId: v.id, parentId: n.id, text: "ok" }); w.as(harry, "note.remove", { id: n.id }); expect(w.as(harry, "notes.list", { videoId: v.id })).toEqual([]);
+    // An answer has words of its own, and never a moment.
+    const r = w.as(helper, "note.add", { videoId: v.id, parentId: n.id, text: "ok" }); expect(w.as(helper, "note.edit", { id: r.id, text: "Fixed in version 2", atS: 3 })).toMatchObject({ text: "Fixed in version 2", atS: null, parentId: n.id }); expect(() => w.as(mikey, "note.edit", { id: r.id, text: "no" })).toThrow(/Only the person who wrote/);
+    w.as(harry, "note.remove", { id: n.id }); expect(w.as(harry, "notes.list", { videoId: v.id })).toEqual([]);
   });
   it("stays with the first person when two tick the same note, and an answer opens it again", () => {
     const { w, v } = ready(); w.upload(mikey, v.id); const n = w.as(harry, "note.add", { videoId: v.id, atS: 2, text: "Louder" });
