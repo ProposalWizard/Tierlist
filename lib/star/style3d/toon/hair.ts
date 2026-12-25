@@ -171,7 +171,7 @@ function hairMaterial(T: Three, uHairK: { value: unknown }, sheen: number, shade
   float hFine = 1.0 - smoothstep(0.35, 1.1, max(fwidth(hP.x), fwidth(hP.y)));
   float hS = (thNoise(hP) - 0.5) * hFine;
   float hE = thNoise(vec2(hAng / 0.0024, vRestP.y / 0.012));
-  if (vHairUv.y < 0.075 * hE * hFine + 0.004) discard;
+  if (vRestP.z < 0.05 && vHairUv.y < 0.075 * hE * hFine + 0.004) discard;    // (the sides and the nape: over the forehead it left bright holes)
   float sheen = smoothstep(0.2, 0.46, rn.y + 0.16 * hS) * (1.0 - smoothstep(0.5, 0.84, rn.y + 0.16 * hS)) * ${sheen.toFixed(3)};
   vec3 flat_ = uHairK * mix(0.85, 1.0, smoothstep(0.0, 0.6, rn.y)) * (vHairUv.x * ${shadeMax.toFixed(3)});
   flat_ *= (1.0 + 0.34 * hS) * mix(0.8, 1.0, smoothstep(0.0, 0.3, vHairUv.y));
@@ -193,7 +193,7 @@ ${home ? HAIR_HOME : ""}
 #include <opaque_fragment>
 ${home ? "if (uHome.x > 0.5) gl_FragColor.a = 0.5;" : ""}`);
   };
-  mat.customProgramCacheKey = () => `toon-hair-v3-${sheen.toFixed(2)}-${shadeMax.toFixed(2)}-${sw ? 1 : 0}${home ? "-home" : ""}`;
+  mat.customProgramCacheKey = () => `toon-hair-v4-${sheen.toFixed(2)}-${shadeMax.toFixed(2)}-${sw ? 1 : 0}${home ? "-home" : ""}`;
   return mat;
 }
 

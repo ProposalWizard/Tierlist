@@ -640,14 +640,16 @@ export function buildGlasses(T: Three, h: HeadFit, eyeY: number, col: GlassesCol
   const ef = earFront ?? tip + 0.049 * k, yTop = eyeY + 0.03 * k;
   for (const sd of [-1, 1]) {
     const hx = G.half * s + G.armT / 2, hz = zl - 0.0035, z1 = ef + 0.005;
-    // the swing on the hinge: the arm's inner face 3 mm off the temple all the way to the ear
+    // the swing on the hinge: the arm's inner face 7 mm off the temple (it swells that much as the head turns) all the way to the ear
     let ang = 0;
     for (let q = 1; q <= 12; q++) {
       const z = hz + ((z1 - hz) * q) / 12;
-      ang = Math.max(ang, Math.atan2(headSide(h, eyeY, armY + ((yTop - armY) * q) / 12, z) + 0.003 + G.armT / 2 - hx, hz - z));
+      ang = Math.max(ang, Math.atan2(headSide(h, eyeY, armY + ((yTop - armY) * q) / 12, z) + 0.007 + G.armT / 2 - hx, hz - z));
     }
     const x1 = hx + Math.tan(ang) * (hz - z1), P = (x: number, y: number, z: number) => new T.Vector3(cx + sd * x, y, z);
-    const path = [P(hx, armY, hz), P((hx + x1) / 2, (armY + yTop) / 2 - 0.001, (hz + z1) / 2), P(x1, yTop, z1), P(x1 + 0.0005, yTop + 0.0025, ef - 0.012 * k), P(x1 - 0.0005, yTop - 0.004, ef - 0.028 * k), P(x1 - 0.002, yTop - 0.02 * k, ef - 0.038 * k)];
+    // (what goes on down behind the ear cannot be seen, and there it was inside the ear: the arm ends resting on its top)
+    const xOut = (z: number) => Math.max(x1, headSide(h, eyeY, yTop + 0.005, z) + 0.004 + G.armT / 2);
+    const path = [P(hx, armY, hz), P((hx + x1) / 2, (armY + yTop) / 2 - 0.001, (hz + z1) / 2), P(x1, yTop, z1), P(xOut(ef - 0.004 * k), yTop + 0.007, ef - 0.001 * k), P(xOut(ef - 0.006 * k), yTop + 0.01, ef - 0.006 * k)];
     parts.push({ g: paint(T, flatBar(T, path, G.armH, G.armT), col.arm, col.shine, 0.2), rigid: false });
   }
   const merged = mergeParts(parts);

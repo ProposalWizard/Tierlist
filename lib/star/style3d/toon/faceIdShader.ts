@@ -96,8 +96,8 @@ export const FI_CANVAS = /* glsl */ `
     // thinning on top (uFiHair.z): the short hair round the sides that the modelled ring at the back grows out of, down to a sideburn
     if (uFiHair.z > 0.0) {
       float ed_ = length(vec2((r.z - (fiEarF - 0.022)) / 0.031, (r.y - (fiEyeY - 0.014)) / 0.043));
-      float ring = smoothstep(0.02, 0.0, r.z - fiEarF - 0.006) * (1.0 - smoothstep(fiBrowY + 0.022, fiBrowY + 0.058, r.y)) * smoothstep(fiEyeY - 0.03, fiEyeY + 0.004, r.y + 0.05 * smoothstep(1.7, 2.1, ca)) * smoothstep(0.95, 1.15, ed_);
-      hairM = max(hairM, ring * uFiHair.z * (0.62 + 0.7 * (fiNoise(vec2(ca / 0.013, r.y / 0.011)) - 0.5)));
+      float ring = smoothstep(0.02, 0.0, r.z - fiEarF - 0.006) * (1.0 - smoothstep(fiBrowY + 0.022, fiBrowY + 0.058, r.y - 0.03 * smoothstep(1.35, 1.9, ca))) * smoothstep(fiEyeY - 0.03, fiEyeY + 0.004, r.y + 0.05 * smoothstep(1.7, 2.1, ca)) * smoothstep(0.95, 1.15, ed_);
+      hairM = max(hairM, ring * uFiHair.z * (0.94 + 0.6 * (fiNoise(vec2(ca / 0.013, r.y / 0.011)) - 0.5) - 0.3 * smoothstep(0.0, -0.02, r.y - fiEyeY - 0.004)));
       hairM = clamp(hairM, 0.0, 1.0); skin = min(skin, 1.0 - hairM); fiCrown *= 1.0 - hairM;
     }
   }

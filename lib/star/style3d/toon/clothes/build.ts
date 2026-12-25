@@ -35,7 +35,7 @@ export interface GarmentSpec {
   lip: number;                    // thickness shown at an open edge
   /** a collar piece built on the neck edge loop: crew (a ribbed band), shirt / polo (a stand that folds down, points at
    *  the front), lapel (a coat: a stand at the back, lapels lying open down the V) */
-  collar?: { kind?: CollarKind; h: number; out: number; fold?: number; color?: string };
+  collar?: { kind?: CollarKind; h: number; out: number; fold?: number; color?: string; /** a shirt under a coat: its fold lies flat at the back, inside the coat's own neck */ tuck?: boolean };
   /** legs as a smooth tube: fills the hollow under any bump the body has (the old shorts modelled into its thighs) */
   tube?: boolean;
   /** a tie down the front of this garment (drawn in the material's second trim colour) */
@@ -510,7 +510,7 @@ class Out {
     for (let i = 0; i < this.n; i++) { const a = acc.get(this.wid[i])!; const l = Math.hypot(a[0], a[1], a[2]) || 1; this.nor[i * 3] = a[0] / l; this.nor[i * 3 + 1] = a[1] / l; this.nor[i * 3 + 2] = a[2] / l; }
   }
   /** Push off the skin; a thickness lip down to the skin at every open edge; a collar piece on the neck edge loop. */
-  shell(off: number, lip: number, collar?: { kind?: CollarKind; h: number; out: number; fold?: number; neck: V3 }, innerLegs?: { k: number; belowY: number }) {
+  shell(off: number, lip: number, collar?: { kind?: CollarKind; h: number; out: number; fold?: number; tuck?: boolean; neck: V3 }, innerLegs?: { k: number; belowY: number }) {
     const n0 = this.n;
     this.n0 = n0;
     // (a leg's inner side, facing the other leg, closer to the skin: GarmentSpec.innerLegs)
@@ -552,7 +552,7 @@ class Out {
   n0 = 0;
   /** The collar as its own piece: the neck edge walked into one ordered loop, resampled evenly and smoothed (so its
    *  width and height are even whatever the triangles did), then a profile swept along it. Skinned like the nearest edge point. */
-  addCollar(edges: [number, number][], c: { kind?: CollarKind; h: number; out: number; fold?: number; neck: V3 }, inner?: Map<number, number>) {
+  addCollar(edges: [number, number][], c: { kind?: CollarKind; h: number; out: number; fold?: number; tuck?: boolean; neck: V3 }, inner?: Map<number, number>) {
     if (edges.length < 4) return;
     const adj = new Map<string, Set<string>>(), rep = new Map<string, number>();
     for (const [a, b] of edges) {
@@ -688,12 +688,13 @@ class Out {
         }
         if ((kind === "shirt" || kind === "polo" || kind === "lapel") && c.fold !== 0) {
           const w = (c.fold ?? 0.012) * (kind === "lapel" ? 0.6 : 1) + (kind === "shirt" ? 0.018 * front * front : 0.006 * front);
+          const tk = c.tuck ? front : 1;
           const drop = kind === "shirt" ? 0.02 * front * front : 0.005 * front;
           // the fold rests on the garment just outside the edge (lifted off it along the edge's own normal): hung a
           // collar's height down it went into the shirt's sloping front and the shoulders and came out as a ruff
           const lift = 0.006;
           if (kind !== "lapel") { pts.length = 0; pts.push(at_(0.15, -0.0015), at_(0.9, -0.001), at_(1, th * 0.5), at_(0.92, th * 1.3)); }
-          pts.push([x - ix * w * 0.6 + n[0] * lift, y - 0.004 - drop * 0.3 + Math.max(0, n[1]) * lift, z - iz * w * 0.6 + n[2] * lift + 0.003 * front]);
+          pts.push([x - ix * w * 0.6 * tk + n[0] * lift * tk, y - 0.004 + (1 - tk) * 0.006 - drop * 0.3 + Math.max(0, n[1]) * lift * tk, z - iz * w * 0.6 * tk + n[2] * lift * tk + 0.003 * front]);
         }
       }
       const row: number[] = [];
