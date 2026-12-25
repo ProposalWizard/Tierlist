@@ -537,10 +537,7 @@
          "id": "play",
          "label": "\"Friday? Go on, then.\"",
          "tone": "confident",
-         "goto": "g",
-         "cost": {
-          "energy": -6
-         }
+         "goto": "g"
         },
         {
          "id": "no",
@@ -596,6 +593,9 @@
          "kind": "skill-check",
          "stat": "technique",
          "target": 60
+        },
+        "cost": {
+         "energy": -6
         }
        },
        "result": [

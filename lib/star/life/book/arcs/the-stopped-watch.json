@@ -2,16 +2,15 @@
  "id": "arc-the-stopped-watch",
  "title": "The stopped watch",
  "owner": "legend",
- "summary": "The club legend sits outside the heritage room most mornings and never goes in. He keeps a pocket watch stopped at twenty-three minutes, the minute of his first goal. Score in the twenty-third minute and it's yours. Seasons on, an academy lad scores at twenty-three, and the watch has to go somewhere.",
+ "summary": "{legend.name} sits outside the heritage room most mornings and asks people what time it is. He's got a watch. It says twenty-three minutes. It's said that since he was nineteen, and his grandson wanted to know where you charge it. Get one on twenty-three minutes and it's yours.",
  "size": "big",
  "about": {
   "who": [
-   "club legend",
-   "squad"
+   "club legend"
   ],
   "tone": [
+   "funny",
    "warm",
-   "proud",
    "sad"
   ]
  },
@@ -37,31 +36,32 @@
  ],
  "vars": {
   "mood": "warm",
-  "watch": "none"
+  "watch": "none",
+  "bath": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "passed-on",
-   "title": "Passed on",
-   "text": "The watch stopped at twenty-three minutes is in an academy lad's pocket now. You gave it to him the way it was given to you."
+   "title": "It's stopped",
+   "text": "The lad wears it in the warm-up. He's been told about that."
   },
   {
    "id": "the-watch",
    "title": "The watch",
-   "text": "The legend's pocket watch, stopped at twenty-three minutes, is yours. It goes to whoever tells the story next."
+   "text": "People ask you what time it is. You tell them twenty-three minutes."
   },
   {
    "id": "his-pocket",
-   "title": "His pocket",
-   "text": "The watch stayed in the old man's waistcoat. He still takes it out when you walk past, and shows you the minute."
+   "title": "His waistcoat",
+   "text": "He's outside the heritage room most mornings. He asks people what time they make it."
   }
  ],
  "promises": {
   "p-tea": {
    "id": "p-tea",
    "to": "legend",
-   "text": "Go up to the lounge for tea after Saturday's game",
+   "text": "Go up to the lounge after the game and meet his mates",
    "due": {
     "weeks": [
      0,
@@ -71,13 +71,14 @@
    "keptBy": {
     "beat": "sw-2-tea",
     "ends": [
-     "sit"
+     "sit",
+     "side"
     ]
    },
    "dueText": "Saturday, after the game, the lounge",
-   "remind": "\"Tea's at five. They've heard about you. {legend.signoff}\"",
+   "remind": "\"I've got you a biscuit put by. Don't be long, there's eight of us. {legend.signoff}\"",
    "kept": {
-    "text": "You said you'd go up for tea with the old lads, and you did.",
+    "text": "You came up. He'd hung on to a biscuit for you. It was in his pocket.",
     "npc": [
      {
       "slot": "legend",
@@ -94,7 +95,7 @@
     ]
    },
    "broken": {
-    "text": "You told {legend.short} you'd come up for tea after the game.",
+    "text": "\"We waited till they'd put the chairs up,\" he says. \"I had your biscuit.\"",
     "npc": [
      {
       "slot": "legend",
@@ -115,12 +116,12 @@
  "beats": [
   {
    "id": "sw-1-corridor",
-   "title": "The corridor",
+   "title": "What time d'you make it?",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-sw-1-corridor",
-    "title": "The corridor",
+    "title": "What time d'you make it?",
     "category": "legend",
     "place": "club:corridor",
     "size": "big",
@@ -134,7 +135,7 @@
      ]
     },
     "setup": [
-     "{legend.name} is on the chair outside the heritage room, where he is most mornings. He never goes in. He stands up when he sees you, which takes him a while."
+     "{legend.name}'s on the chair outside the heritage room. He's there most mornings. He's never been in."
     ],
     "talk": {
      "start": "w1",
@@ -142,64 +143,117 @@
       "w1": {
        "who": "legend",
        "say": [
-        "\"Heard about your tray.{if book('clay-tray-cracked')} Cracked, they said. Good.{/if}\"",
-        "He takes a pocket watch out of his waistcoat. The hands don't move. \"Twenty-three minutes. My first goal. It stopped that night and I never had it mended.\"",
-        "{if told(arc-the-clay-tray:stays-cracked)}\"'Then it stays cracked,' you told me. Right answer.\"{/if}",
-        "{if told(arc-the-clay-tray:thursday-for-him)}\"You said you'd do Thursday for the kit man. He told me.\"{/if}",
-        "{if told(arc-the-clay-tray:lucky-for-you)}\"You asked if the crack was lucky for me. Look at this.\"{/if}"
+        "{if told(arc-the-clay-tray:stays-cracked)}\"You're the lad who left it cracked.\"{/if}",
+        "{if told(arc-the-clay-tray:thursday-for-him)}\"You're the lad with two trays.\"{/if}",
+        "{if told(arc-the-clay-tray:lucky-for-you)}\"You're the lad who asked if it was lucky.\"{/if}",
+        "\"What time d'you make it?\" he says. He's got a pocket watch in his hand."
        ],
        "replies": [
         {
-         "id": "why",
-         "label": "\"Why not get it mended?\"",
+         "id": "time",
+         "label": "\"Twenty past nine.\"",
          "tone": "calm",
          "goto": "w2"
         },
         {
-         "id": "hold",
-         "label": "\"Can I hold it?\"",
-         "tone": "kind",
+         "id": "got",
+         "label": "\"You're holding a watch.\"",
+         "tone": "honest",
          "goto": "w2"
         },
         {
          "id": "busy",
-         "label": "\"Sorry, I'm late for the gym.\"",
+         "label": "\"Sorry, I'm late.\"",
          "tone": "cold",
          "end": "brushed",
          "var": {
           "mood": "cold"
          }
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing. Look at the watch.",
-         "silent": true,
-         "goto": "w2"
         }
        ]
       },
       "w2": {
        "who": "legend",
        "say": [
-        "\"Mended, it'd have gone on, wouldn't it.\" He taps the glass. \"Tell you what. Score one in the twenty-third minute and it's yours. And come up for a tea after Saturday's game. The old lads want a look at you.\""
+        "\"I've got twenty-three minutes.\" He shows you. It isn't going. \"It's been twenty-three minutes since I was nineteen.\""
+       ],
+       "replies": [
+        {
+         "id": "why",
+         "label": "\"What happened at twenty-three minutes?\"",
+         "tone": "kind",
+         "goto": "w3"
+        },
+        {
+         "id": "mend",
+         "label": "\"You can get them mended.\"",
+         "tone": "honest",
+         "goto": "w2b"
+        }
+       ]
+      },
+      "w2b": {
+       "who": "legend",
+       "say": [
+        "\"I know you can. There's a man on the market.\" He puts his hand over it. \"I cross the road.\""
+       ],
+       "replies": [
+        {
+         "id": "why",
+         "label": "\"What happened at twenty-three minutes?\"",
+         "tone": "kind",
+         "goto": "w3"
+        }
+       ]
+      },
+      "w3": {
+       "who": "legend",
+       "say": [
+        "\"I scored! My first. I had a look at it after, and it'd stopped.\" He gives it a shake. \"I showed my grandson. He asked me where you charge it.\""
+       ],
+       "replies": [
+        {
+         "id": "hold",
+         "label": "\"Can I have a hold?\"",
+         "tone": "kind",
+         "goto": "w4"
+        },
+        {
+         "id": "me",
+         "label": "\"I'd look after it.\"",
+         "tone": "confident",
+         "goto": "w4"
+        },
+        {
+         "id": "quiet",
+         "label": "Look at it.",
+         "silent": true,
+         "goto": "w4"
+        }
+       ]
+      },
+      "w4": {
+       "who": "legend",
+       "say": [
+        "\"You get one on twenty-three minutes, and you can HAVE it.\" It goes back in his waistcoat quite quickly. \"Come up Saturday, after the game. Meet the lads. There's biscuits.\""
        ],
        "replies": [
         {
          "id": "tea",
-         "label": "\"I'll come up after Saturday.\"",
+         "label": "\"Save me a biscuit.\"",
          "tone": "kind",
          "end": "deal-tea",
          "promise": "p-tea"
         },
         {
          "id": "goal",
-         "label": "\"Keep the watch. I'll get you the goal anyway.\"",
+         "label": "\"Twenty-three. Right.\"",
          "tone": "confident",
          "end": "deal"
         },
         {
          "id": "wary",
-         "label": "\"That's a lot of pressure, that.\"",
+         "label": "\"What if it's twenty-four?\"",
          "tone": "humble",
          "end": "deal"
         }
@@ -209,7 +263,7 @@
      "ends": {
       "brushed": [
        {
-        "text": "\"Course. Off you go.\" He sits back down and puts the watch away. The cleaner says he was there till lunch.",
+        "text": "\"No, no. You get off.\" He's still there at dinner time. He's asking the postman.",
         "npc": [
          {
           "slot": "legend",
@@ -229,7 +283,7 @@
       ],
       "deal-tea": [
        {
-        "text": "\"Five o'clock. Third table. Don't let them tell you about 1968, it goes on.\"",
+        "text": "\"They're only plain ones,\" he says.",
         "npc": [
          {
           "slot": "legend",
@@ -242,7 +296,7 @@
       ],
       "deal": [
        {
-        "text": "\"Twenty-three. Not twenty-two. Not twenty-four.\" He shakes your hand like he's sealing a house sale.",
+        "text": "He shakes your hand on it. \"Not twenty-two,\" he says. \"Not twenty-four.\" He won't let go till you've said it back.",
         "npc": [
          {
           "slot": "legend",
@@ -265,11 +319,11 @@
      }
     ]
    },
-   "hint": "The legend is outside the heritage room again"
+   "hint": "He's outside the heritage room again"
   },
   {
    "id": "sw-2-tea",
-   "title": "Tea in the lounge",
+   "title": "It was the bath",
    "stage": "3d",
    "after": {
     "beat": "sw-1-corridor",
@@ -280,7 +334,7 @@
    },
    "event": {
     "id": "arc-sw-2-tea",
-    "title": "Tea in the lounge",
+    "title": "It was the bath",
     "category": "legend",
     "place": "stadium:lounge",
     "size": "small",
@@ -294,25 +348,57 @@
      ]
     },
     "setup": [
-     "The lounge, an hour after the final whistle. Eight old men round one table, a pot of tea and a plate of biscuits nobody's touched. There's an empty chair with a programme on it, kept for you."
+     "The lounge, after the game. Eight old men, one plate. Somebody takes his coat off a chair for you. \"Has he shown you the watch?\" he says.",
+     "\"It was the bath,\" says the next one along. \"It was NOT the bath,\" says {legend.short}. \"He had it on in the bath,\" says a third one."
     ],
     "choices": [
      {
       "id": "sit",
-      "label": "Sit down.",
-      "tone": "kind",
+      "label": "\"What bath?\"",
+      "tone": "calm",
       "outcomes": [
        {
-        "text": "They argue about a throw-in from 1968 for forty minutes and let you win one argument. {legend.short} pours your tea like it's a job.",
+        "text": "You're there till they put the chairs up. It's seven against one. {legend.short}'s holding on to the watch under the table.",
         "effects": {
-         "fans": 2
+         "fans": 2,
+         "energy": -3
         },
         "npc": [
          {
           "slot": "legend",
           "bond": 3
          }
-        ]
+        ],
+        "arc": {
+         "set": {
+          "bath": "yes"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "side",
+      "label": "\"He says it stopped when he scored.\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "\"He scored in the second half,\" says the first one. Nobody says anything. {legend.short} breaks his biscuit in two and gives you the big bit.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "bath": "yes"
+         }
+        }
        }
       ]
      },
@@ -322,10 +408,16 @@
       "tone": "cold",
       "outcomes": [
        {
-        "text": "You wave. Eight old men wave back. The programme stays on the chair.",
+        "text": "They all wave. The coat goes back on the chair.",
         "effects": {
-         "team": 1
+         "team": 2
         },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -2
+         }
+        ],
         "promiseBroken": [
          "p-tea"
         ]
@@ -341,23 +433,26 @@
      }
     ]
    },
-   "hint": "Tea with the old lads after the game"
+   "hint": "Eight old men and some biscuits",
+   "requires": [
+    "arc.mood=='warm'"
+   ]
   },
   {
    "id": "sw-3-minute",
-   "title": "The twenty-third minute",
+   "title": "Well, then",
    "stage": "3d",
    "n": 2,
    "after": {
     "beat": "sw-1-corridor",
     "weeks": [
-     2,
-     40
+     3,
+     10
     ]
    },
    "event": {
     "id": "arc-sw-3-minute",
-    "title": "The twenty-third minute",
+    "title": "Well, then",
     "category": "legend",
     "place": "stadium:tunnel",
     "size": "big",
@@ -370,25 +465,69 @@
       "after-match"
      ],
      "requires": [
-      "lastGoals>=1"
+      "lastGoals>=1 || lastRating>=7"
      ]
     },
     "setup": [
-     "You scored today. Somebody in the stand worked it out before you did: the clock said twenty-three."
+     "The tunnel, after. {legend.name}'s come down all the stairs. He's got to hold on to the wall."
     ],
     "talk": {
-     "start": "m1",
+     "start": {
+      "if": "arc.mood=='cold'",
+      "then": "c1",
+      "else": "m1"
+     },
      "nodes": {
       "m1": {
        "who": "legend",
        "say": [
-        "{legend.short} is at the bottom of the tunnel stairs, out of breath, holding the watch out on its chain. \"Twenty-three.\"",
-        "{if mem(legend,'left-a-chair-empty')} \"You never came up for that tea. I'm still a man of my word.\"{/if}{if arc.mood=='cold'} \"Not bad for a lad in a hurry.\"{/if}"
+        "\"Twenty-three minutes!\" he says. {if lastGoals>=1}\"Your goal! Twenty-three minutes!\"{/if}{if !lastGoals>=1}\"That thing you did! Twenty-three minutes!\"{/if}",
+        "{if mem(legend,'left-a-chair-empty')}\"I'm not even mentioning the biscuit.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "was",
+         "label": "\"Was it?\"",
+         "tone": "calm",
+         "goto": "m2"
+        },
+        {
+         "id": "not",
+         "label": "\"I don't think it was, you know.\"",
+         "tone": "honest",
+         "goto": "m2"
+        }
+       ]
+      },
+      "m2": {
+       "who": "legend",
+       "say": [
+        "\"Look.\" He holds the watch up. It says twenty-three minutes."
+       ],
+       "replies": [
+        {
+         "id": "always",
+         "label": "\"It always says that.\"",
+         "tone": "honest",
+         "goto": "m3"
+        },
+        {
+         "id": "does",
+         "label": "\"So it does.\"",
+         "tone": "kind",
+         "goto": "m3"
+        }
+       ]
+      },
+      "m3": {
+       "who": "legend",
+       "say": [
+        "\"Well, then,\" he says. He's holding it out. He's still got hold of the other end of the chain."
        ],
        "replies": [
         {
          "id": "take",
-         "label": "Take the watch.",
+         "label": "Take it.",
          "tone": "confident",
          "end": "took",
          "var": {
@@ -397,7 +536,7 @@
         },
         {
          "id": "his",
-         "label": "\"It's yours. It stopped for you.\"",
+         "label": "\"You hang on to it for me.\"",
          "tone": "kind",
          "end": "his",
          "var": {
@@ -406,7 +545,62 @@
         },
         {
          "id": "wind",
-         "label": "\"Wind it on. Let it go.\"",
+         "label": "\"Does it wind up?\"",
+         "tone": "brave",
+         "end": "wound",
+         "var": {
+          "watch": "wound"
+         }
+        }
+       ]
+      },
+      "c1": {
+       "who": "legend",
+       "say": [
+        "\"You're not late now, are you? What time d'you make it?\" He's holding a pocket watch up. \"I've got twenty-three minutes.\""
+       ],
+       "replies": [
+        {
+         "id": "stopped",
+         "label": "\"I think that's stopped.\"",
+         "tone": "honest",
+         "goto": "c2"
+        },
+        {
+         "id": "same",
+         "label": "\"Same here.\"",
+         "tone": "kind",
+         "goto": "c2"
+        }
+       ]
+      },
+      "c2": {
+       "who": "legend",
+       "say": [
+        "\"It stopped when I got my first,\" he says. \"I was nineteen. My grandson asked me where you charge it.\" He's holding it out. He's still got hold of the other end of the chain."
+       ],
+       "replies": [
+        {
+         "id": "take",
+         "label": "Take it.",
+         "tone": "confident",
+         "end": "took",
+         "var": {
+          "watch": "mine"
+         }
+        },
+        {
+         "id": "his",
+         "label": "\"You hang on to it for me.\"",
+         "tone": "kind",
+         "end": "his",
+         "var": {
+          "watch": "his"
+         }
+        },
+        {
+         "id": "wind",
+         "label": "\"Does it wind up?\"",
          "tone": "brave",
          "end": "wound",
          "var": {
@@ -419,10 +613,11 @@
      "ends": {
       "took": [
        {
-        "text": "It's heavier than it looks, and warm from his pocket. He walks back up the stairs without another word, which the kit man says is the most emotional he's seen him.",
+        "if": "lastGoals>=1",
+        "text": "It's heavier than it looks. He gets halfway up the stairs, and he comes all the way back down. \"You don't wind it,\" he says.",
         "effects": {
-         "fans": 6,
-         "reputation": 4
+         "fans": 4,
+         "reputation": 3
         },
         "npc": [
          {
@@ -438,6 +633,7 @@
           "strength": 3
          }
         ],
+        "cutscene": "cs-hand-over",
         "book": {
          "tag": "watch-minute",
          "strength": 3,
@@ -447,17 +643,38 @@
            4
           ],
           "who": "legend",
-          "line": "\"Twenty-three minutes. Still makes me smile on the bus. {legend.signoff}\""
+          "line": "\"What time d'you make it? {legend.signoff}\""
          }
+        }
+       },
+       {
+        "text": "It's heavier than it looks. He gets halfway up the stairs, and he comes all the way back down. \"You don't wind it,\" he says.",
+        "effects": {
+         "fans": 4,
+         "reputation": 3
         },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 10,
+          "respect": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "scored-at-twenty-three",
+          "strength": 3
+         }
+        ],
         "cutscene": "cs-hand-over"
        }
       ],
       "his": [
        {
-        "text": "He holds it a long time, then puts it back in his waistcoat and pats it. \"Then I'll keep it for you. That's different.\"",
+        "text": "It goes back in his waistcoat. He gets it out again, to check. \"Twenty-three minutes,\" he says. \"I'll ring you if it changes.\"",
         "effects": {
-         "fans": 4
+         "fans": 3
         },
         "npc": [
          {
@@ -473,21 +690,20 @@
           "strength": 3
          }
         ],
-        "book": "watch-minute",
         "cutscene": "cs-handshake"
        }
       ],
       "wound": [
        {
-        "text": "He winds it. It ticks. He holds it up to his ear like a shell and laughs, and the stewards look round.",
+        "text": "It goes. It really goes. He holds it up to his ear. \"Oh, turn it off,\" he says. You can't turn it off. You can hear it going all the way up the stairs.",
         "effects": {
-         "fans": 4
+         "fans": 3
         },
         "npc": [
          {
           "slot": "legend",
-          "bond": 8,
-          "respect": 8
+          "bond": 4,
+          "respect": 6
          }
         ],
         "remember": [
@@ -496,8 +712,7 @@
           "tag": "wound-my-watch",
           "strength": 3
          }
-        ],
-        "book": "watch-minute"
+        ]
        }
       ]
      }
@@ -509,14 +724,20 @@
       "slot": "legend",
       "pick": "legend"
      }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "setupSwap": "The tunnel, after. {legend.name}'s come over on two buses. He's got to hold on to the wall."
+     }
     ]
    },
-   "hint": "He's waiting at the bottom of the tunnel"
+   "hint": "He's come down all the stairs"
   },
   {
    "id": "sw-4-lad",
-   "title": "The academy lad",
-   "stage": "phone",
+   "title": "Where d'you charge it?",
+   "stage": "3d",
    "n": 3,
    "after": {
     "beat": "sw-3-minute",
@@ -527,7 +748,7 @@
    },
    "event": {
     "id": "arc-sw-4-lad",
-    "title": "The academy lad",
+    "title": "Where d'you charge it?",
     "category": "legend",
     "place": "compound:canteen",
     "size": "big",
@@ -541,23 +762,82 @@
      ]
     },
     "setup": [
-     "Seasons on. An academy lad, sixteen, scored his first goal for the youth team last night. Twenty-three minutes. The whole canteen knows, because you told them what that means.",
-     "{if arc.watch=='mine'}The watch is in your wash bag. It always is.{/if}",
-     "{if arc.watch=='his'}{legend.short} rings before you're out of the car. \"Did you hear? Twenty-three.\"{/if}",
-     "{if arc.watch=='wound'}The watch is still ticking in {legend.short}'s waistcoat. He wants to know what you think.{/if}"
+     "The canteen. There's a lad from the under-seventeens telling the toast queue about his first goal. He's told them once already. {legend.name}'s come in on the bus. He's by the window in his good coat."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "give",
-      "label": "Give the lad the watch.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "setupSwap": "Your old canteen. You've come back to see him. There's a lad from the under-seventeens telling the toast queue about his first goal. {legend.name}'s by the window in his good coat."
+     }
+    ],
+    "talk": {
+     "start": "l1",
+     "nodes": {
+      "l1": {
+       "who": "legend",
+       "say": [
+        "\"What minute was it?\" he says. He's watching the lad."
+       ],
+       "replies": [
+        {
+         "id": "last",
+         "label": "\"He says it was the last minute.\"",
+         "tone": "honest",
+         "goto": "l2"
+        },
+        {
+         "id": "ask",
+         "label": "\"I don't think he knows.\"",
+         "tone": "calm",
+         "goto": "l2"
+        }
+       ]
+      },
+      "l2": {
+       "who": "legend",
+       "say": [
+        "\"It'll have been twenty-three,\" he says.",
+        "{if arc.watch=='mine'}He looks at your bag.{/if}{if arc.watch=='his'}He's got the watch out on the table, next to the sauce.{/if}",
+        "{if arc.watch=='wound'}He's got the watch out, next to the sauce. It's stopped again. \"I had a bath,\" he says.{/if}"
+       ],
+       "replies": [
+        {
+         "id": "give",
+         "label": "Give the lad the watch.",
+         "tone": "kind",
+         "end": "give"
+        },
+        {
+         "id": "keep",
+         "label": "\"He'd only lose it. Tell him the story.\"",
+         "tone": "calm",
+         "end": "keep"
+        },
+        {
+         "id": "leave",
+         "label": "\"Let him have his toast.\"",
+         "tone": "honest",
+         "end": "leave"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "give": [
        {
         "if": "arc.watch=='mine'",
-        "text": "You find him at the boot rack and put it in his hand. You tell him what was told to you. He doesn't speak. {legend.short} is watching from the canteen window.",
+        "text": "\"It's stopped,\" says the lad. {legend.short} pulls a chair out for him. It takes forty minutes. The lad's toast goes cold.{if arc.bath=='yes'} Nobody mentions the bath.{/if}",
         "effects": {
-         "team": 6,
-         "reputation": 4
+         "team": 5,
+         "reputation": 3
         },
         "npc": [
          {
@@ -582,10 +862,10 @@
         "cutscene": "cs-hand-over"
        },
        {
-        "text": "You ring {legend.short}. He comes in on the bus, in his good coat, and gives it to the lad himself. Then he gives you the chain. \"You started this.\"",
+        "text": "He gets up and does it himself. \"It's stopped,\" says the lad. {legend.short} pulls a chair out for him. It takes forty minutes.{if arc.bath=='yes'} Nobody mentions the bath.{/if}",
         "effects": {
          "team": 5,
-         "reputation": 4
+         "reputation": 3
         },
         "npc": [
          {
@@ -609,18 +889,13 @@
         "noteSquad": "gave-the-lad-the-watch",
         "cutscene": "cs-hand-over"
        }
-      ]
-     },
-     {
-      "id": "keep",
-      "label": "Keep it. Tell the lad the story instead.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "keep": [
        {
         "if": "arc.watch=='mine'",
-        "text": "You tell him in the canteen, the minute and the man and the tunnel stairs. He listens with his mouth open. The watch stays in your bag.",
+        "text": "He tells him the whole lot. The lad looks at the watch, and he looks at you. \"Does it not tell the time?\" he says. {legend.short} looks at you as well.",
         "effects": {
-         "team": 3,
+         "team": 2,
          "fans": 2
         },
         "npc": [
@@ -636,9 +911,9 @@
         "cutscene": "cs-canteen"
        },
        {
-        "text": "{legend.short} tells the lad himself, then takes the watch out and gives it to you. \"It goes to whoever tells it next. That's you, not him. Not yet.\"",
+        "text": "He tells him the whole lot. \"Where d'you charge it?\" says the lad. {legend.short} gets up. He puts the watch in your hand and does your fingers up round it. \"You'd better,\" he says.",
         "effects": {
-         "team": 3,
+         "team": 2,
          "fans": 2
         },
         "npc": [
@@ -661,15 +936,28 @@
         "give": "item-stopped-watch",
         "cutscene": "cs-canteen"
        }
-      ]
-     },
-     {
-      "id": "leave",
-      "label": "Leave it. It's the lad's night, not yours.",
-      "tone": "cold",
-      "outcomes": [
+      ],
+      "leave": [
        {
-        "text": "Nobody tells the lad what the minute means. {legend.short} still takes the watch out when you pass his chair, and shows you the hands.",
+        "if": "arc.watch=='mine'",
+        "text": "\"Yeah. No, you're right.\" He looks at your bag again. He gets the ten to eleven bus.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -3,
+          "respect": -2
+         }
+        ],
+        "arc": {
+         "end": "the-watch"
+        },
+        "give": "item-stopped-watch"
+       },
+       {
+        "text": "\"Yeah. No, you're right.\" It goes back in his waistcoat. He gets the ten to eleven bus.",
         "effects": {
          "team": -1
         },
@@ -694,16 +982,9 @@
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "legend",
-      "pick": "legend"
-     }
-    ]
+    }
    },
-   "hint": "Seasons on, a lad scores at twenty-three"
+   "hint": "A lad's telling the whole toast queue"
   }
  ]
 }

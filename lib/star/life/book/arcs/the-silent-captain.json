@@ -543,10 +543,7 @@
          "id": "salt",
          "label": "Get him a salt cellar.",
          "tone": "kind",
-         "end": "good",
-         "cost": {
-          "energy": -4
-         }
+         "end": "good"
         },
         {
          "id": "nana",
@@ -572,10 +569,7 @@
          "id": "salt",
          "label": "Get him a salt cellar.",
          "tone": "kind",
-         "end": "good",
-         "cost": {
-          "energy": -4
-         }
+         "end": "good"
         },
         {
          "id": "nana",
@@ -598,7 +592,8 @@
         "text": "You go to four shops. He opens his, you open yours, and they're the same salt cellar. The tag on yours says TO WHOM IT MAY CONCERN. On Monday they're both on his table.",
         "effects": {
          "team": 3,
-         "moneyWeeks": -0.01
+         "moneyWeeks": -0.01,
+         "energy": -4
         },
         "npc": [
          {

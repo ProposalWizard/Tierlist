@@ -1237,14 +1237,12 @@
       "id": "extra",
       "label": "Stay out after training, on your own.",
       "tone": "humble",
-      "cost": {
-       "energy": -8
-      },
       "outcomes": [
        {
         "text": "You hit fifty at an empty net. The sprinklers come on at thirty. There's somebody at the gaffer's window, and then there isn't.",
         "effects": {
-         "boss": 2
+         "boss": 2,
+         "energy": -8
         },
         "npc": [
          {

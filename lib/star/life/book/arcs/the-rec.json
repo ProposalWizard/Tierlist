@@ -330,10 +330,7 @@
          "id": "go",
          "label": "\"I'm parking.\"",
          "tone": "kind",
-         "goto": "f1",
-         "cost": {
-          "energy": -4
-         }
+         "goto": "f1"
         },
         {
          "id": "no",
@@ -541,7 +538,8 @@
         "text": "Nine hundred pounds. A man of seventy's scored past you. He's told everybody. He's told the lad in the digger.",
         "effects": {
          "fans": 2,
-         "fame": -1
+         "fame": -1,
+         "energy": -4
         },
         "npc": [
          {
@@ -559,6 +557,9 @@
       "stop": [
        {
         "text": "Six hundred pounds, and your dad wins the meat. He puts it on your back seat and does the belt up round it.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "dad",

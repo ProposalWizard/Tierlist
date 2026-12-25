@@ -2,7 +2,7 @@
  "id": "arc-the-kit-mans-goodbye",
  "title": "The last load",
  "owner": "kitman",
- "summary": "Your last seasons. The kit man from your first club, the one with the hundred balls in the dark, rings after years: Friday is his last day, forty years, and he'd like you there for the last load. A season on, a postcard of a caravan with an arrow on it.",
+ "summary": "Your old kit man retired. He had a do, and they gave him a clock. Only he's still got his key, and he's been going in on Fridays. He only does the socks. The new lad's found out, and he's been ever so nice about it, and this Friday's the last one. There's a big load on.",
  "size": "medium",
  "about": {
   "who": [
@@ -10,6 +10,7 @@
    "dad"
   ],
   "tone": [
+   "funny",
    "sad",
    "warm"
   ]
@@ -47,25 +48,25 @@
  "ends": [
   {
    "id": "the-last-load",
-   "title": "The last load",
-   "text": "You folded the last load with your first kit man and locked up for him. Now he comes round to your garden."
+   "title": "Only the socks",
+   "text": "The laundrette opens at seven. He's usually there before it."
   },
   {
    "id": "the-pint",
    "title": "Two pints",
-   "text": "You took your first kit man to the pub on his last day. The kit waited, for once."
+   "text": "He still pats his pocket for the key."
   },
   {
    "id": "the-empty-chair-again",
-   "title": "Flowers in a mop bucket",
-   "text": "You sent flowers to your first kit man's last day instead of going. He let you in at the caravan anyway."
+   "title": "Forty pairs",
+   "text": "The new kit man found them on the side that Monday. Forty pairs, all done, and a key."
   }
  ],
  "promises": {
   "p-friday": {
    "id": "p-friday",
    "to": "kitman",
-   "text": "Be at your first club's kit room for the kit man's last load, Friday",
+   "text": "Help {kitman.short} fold his last load on Friday",
    "due": {
     "weeks": [
      0,
@@ -79,10 +80,10 @@
      "pub"
     ]
    },
-   "dueText": "Friday",
-   "remind": "Friday's the kit man's last day. You said you'd fold.",
+   "dueText": "Friday, the kit room",
+   "remind": "\"Friday. Four o'clock. Bring your arms. {kitman.signoff}\"",
    "kept": {
-    "text": "You said Friday, and you were there for the last load.",
+    "text": "You came. He's told the new lad you were always a rubbish folder.",
     "npc": [
      {
       "slot": "kitman",
@@ -92,7 +93,7 @@
     ]
    },
    "broken": {
-    "text": "You told your first kit man you'd be there for his last load.",
+    "text": "The new lad came in on the Monday. There were forty pairs of socks on the side, all done, and a key.",
     "npc": [
      {
       "slot": "kitman",
@@ -113,11 +114,11 @@
  "beats": [
   {
    "id": "kg-1-call",
-   "title": "Friday",
+   "title": "He's in a bit of bother",
    "n": 1,
    "event": {
     "id": "arc-kg-1-call",
-    "title": "Friday",
+    "title": "He's in a bit of bother",
     "category": "club",
     "place": "home:sofa",
     "size": "medium",
@@ -131,10 +132,7 @@
      ]
     },
     "setup": [
-     "A number you haven't rung in years. {kitman.name}, the kit man from when you were a kid with a hundred balls to hit in the dark.",
-     "{if ended(arc-hundred-balls:the-bag-moves-on)}\"The bag's on pitch two with another lad now. He's good. Not as good. Don't tell him.\"{/if}",
-     "{if ended(arc-hundred-balls:the-empty-chair)}\"You didn't come to my night. I kept the chair. I've still got it.\"{/if}",
-     "{if ended(arc-hundred-balls:went-in)}\"You went in with the others that night. Fair enough. It was cold.\"{/if}"
+     "{kitman.name} rings. He's got a machine going round behind him."
     ],
     "talk": {
      "start": "n1",
@@ -142,15 +140,68 @@
       "n1": {
        "who": "kitman",
        "say": [
-        "\"Forty years. Friday's my last day. Last wash, last fold, last lock-up. I'm not having a do, I've had a do. I'd just like you there for the last load.\"",
-        "{if told(arc-hundred-balls:look-after-it)}\"You said you'd look after the bag. Bring it, if you've still got it.\"{/if}",
-        "{if told(arc-hundred-balls:next-kit-man)}\"You left the bag for the next man. Come and see where it hangs.\"{/if}",
-        "{if told(arc-hundred-balls:feed-me-thursdays)}\"You had me feeding you Thursdays in your garden. I miss them.\"{/if}"
+        "\"Are you about Friday?\" he says. \"I'm in a bit of bother.\""
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"What have you done?\"",
+         "tone": "kind",
+         "goto": "n2"
+        },
+        {
+         "id": "who",
+         "label": "\"Who's this?\"",
+         "tone": "cold",
+         "goto": "n1b"
+        }
+       ]
+      },
+      "n1b": {
+       "who": "kitman",
+       "say": [
+        "\"Who's THIS? It's your kit man. I've washed your pants.\""
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"Sorry. What have you done?\"",
+         "tone": "humble",
+         "goto": "n2"
+        }
+       ]
+      },
+      "n2": {
+       "who": "kitman",
+       "say": [
+        "\"I've still got my key,\" he says. \"I've been going in, Fridays. I only do the socks.\""
+       ],
+       "replies": [
+        {
+         "id": "ret",
+         "label": "\"You've retired!\"",
+         "tone": "honest",
+         "goto": "n3"
+        },
+        {
+         "id": "know",
+         "label": "\"Does anybody know?\"",
+         "tone": "calm",
+         "goto": "n3"
+        }
+       ]
+      },
+      "n3": {
+       "who": "kitman",
+       "say": [
+        "\"Well, the new lad's found out. He's been ever so nice about it.\" You can hear the machine. \"So this Friday's the last one. There's a big load on.\"",
+        "{if told(arc-hundred-balls:look-after-it)}\"Have you still got my bag? No, I'm only asking.\"{/if}{if told(arc-hundred-balls:next-kit-man)}\"He's got my bag on the wrong hook.\"{/if}",
+        "{if told(arc-hundred-balls:feed-me-thursdays)}\"I had you on the Thursday and that on the Friday. That was my week.\"{/if}"
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"I'll be there Friday. I'll fold.\"",
+         "label": "\"I'll come and help you fold.\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-friday",
@@ -158,17 +209,39 @@
         },
         {
          "id": "game",
-         "label": "\"We've got a game Saturday. I can't, mate.\"",
+         "label": "\"We've got a game Saturday.\"",
          "tone": "honest",
-         "end": "no",
-         "told": "game-saturday"
+         "goto": "n4"
         },
         {
          "id": "photo",
-         "label": "\"Send us a photo of the kit room, yeah?\"",
+         "label": "\"Send us a photo, yeah?\"",
          "tone": "cold",
          "end": "photo",
          "told": "send-photo"
+        }
+       ]
+      },
+      "n4": {
+       "who": "kitman",
+       "say": [
+        "\"Saturday. No, course you have.\" The machine's stopped. \"It's only socks.\""
+       ],
+       "replies": [
+        {
+         "id": "time",
+         "label": "\"What time Friday?\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-friday",
+         "told": "ill-fold"
+        },
+        {
+         "id": "no",
+         "label": "\"Sorry, {kitman.short}.\"",
+         "tone": "honest",
+         "end": "no",
+         "told": "game-saturday"
         }
        ]
       }
@@ -176,7 +249,7 @@
      "ends": {
       "yes": [
        {
-        "text": "\"Folding's the hard bit. Nobody believes me.\" You can hear him smiling down the phone. {if mem(kitman,'the-empty-chair')}\"Second chance at a chair, this.\"{/if}",
+        "text": "\"You can't fold,\" he says. \"You never could.\"{if mem(kitman,'the-empty-chair')} It goes quiet. \"I'll not save you a chair. We stand up for it.\"{/if} He hangs up. Then he rings back to tell you what time.",
         "npc": [
          {
           "slot": "kitman",
@@ -199,7 +272,7 @@
       ],
       "no": [
        {
-        "text": "\"Course. Course. Saturday.\" He means it. It still lands like a dropped ball bag.",
+        "text": "\"No, yeah,\" he says. \"Good luck.\" He doesn't put the phone down right. You can hear him pairing them up.",
         "npc": [
          {
           "slot": "kitman",
@@ -222,7 +295,7 @@
       ],
       "photo": [
        {
-        "text": "He sends a photo that night: the empty kit room, every peg bare, the light on. No words with it.",
+        "text": "He does send you one. It's a sock, from very close up.",
         "npc": [
          {
           "slot": "kitman",
@@ -260,12 +333,12 @@
      }
     ]
    },
-   "hint": "Your first kit man rings",
+   "hint": "Your old kit man rings",
    "cutscene": "cs-drive-call"
   },
   {
    "id": "kg-2-last-load",
-   "title": "The last load",
+   "title": "There's a towel",
    "after": {
     "beat": "kg-1-call",
     "weeks": [
@@ -276,13 +349,12 @@
    "n": 2,
    "event": {
     "id": "arc-kg-2-last-load",
-    "title": "The last load",
+    "title": "There's a towel",
     "category": "club",
     "place": "compound:kit-room",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
     "speaker": "kitman",
     "trigger": {
      "when": [
@@ -291,20 +363,119 @@
      ]
     },
     "setup": [
-     "Friday, the kit room at your first club. It smells exactly the same, which knocks you sideways. The machines are on the last load. {kitman.short} is folding socks into pairs without looking.",
-     "{if has(kit-room-door)}Your hundred is still on the inside of the door, in his marker.{/if}",
-     "{if has(item-dens-ball-bag)}You've brought his old ball bag back. He looks at it and doesn't take it.{/if}"
+     "Friday. Forty pairs of socks, and it's raining."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "fold",
-      "label": "Fold with him until it's done.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "kitman",
+      "pick": "kitman",
+      "club": "first"
+     },
+     {
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ],
+    "talk": {
+     "start": "f0",
+     "nodes": {
+      "f0": {
+       "who": "kitman",
+       "say": [
+        "A text. \"its on\" Then another one. \"youve got an hour and ten\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "Get in the car.",
+         "tone": "kind",
+         "goto": "f1"
+        },
+        {
+         "id": "flowers",
+         "label": "Send him some flowers.",
+         "tone": "cold",
+         "end": "flowers"
+        }
+       ]
+      },
+      "f1": {
+       "who": "kitman",
+       "say": [
+        "It smells exactly the same in there. The new lad's gone home early. \"You've done that wrong,\" says {kitman.short}. You've only just picked it up.",
+        "{if has(kit-room-door)}Your hundred's still on the inside of the door, in his marker.{/if}"
+       ],
+       "replies": [
+        {
+         "id": "show",
+         "label": "\"Show me, then.\"",
+         "tone": "kind",
+         "goto": "f2"
+        },
+        {
+         "id": "sock",
+         "label": "\"It's a sock.\"",
+         "tone": "calm",
+         "goto": "f2"
+        }
+       ]
+      },
+      "f2": {
+       "who": "kitman",
+       "say": [
+        "The machine stops. \"Well, that's it, then,\" he says. The key's on the side. He looks at it. He looks round. \"There's that towel,\" he says, and he puts the towel in."
+       ],
+       "replies": [
+        {
+         "id": "clean",
+         "label": "\"That towel's clean.\"",
+         "tone": "honest",
+         "goto": "f3"
+        },
+        {
+         "id": "bibs",
+         "label": "\"Have the bibs been done?\"",
+         "tone": "kind",
+         "goto": "f3"
+        },
+        {
+         "id": "pub",
+         "label": "\"Come on. Pub.\"",
+         "tone": "confident",
+         "end": "pub"
+        }
+       ]
+      },
+      "f3": {
+       "who": "kitman",
+       "say": [
+        "He does the towel. He does the bibs. He does the corner flags. Then he's looking at your jumper. \"Give us that,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "give",
+         "label": "Take your jumper off.",
+         "tone": "kind",
+         "end": "fold"
+        },
+        {
+         "id": "pub",
+         "label": "\"{kitman.short}. Pub.\"",
+         "tone": "honest",
+         "end": "pub"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "fold": [
        {
-        "text": "Two hours. Forty shirts, forty pairs of socks, forty shorts. He shows you the corner fold. At the end he hands you the key to lock up, and you do.",
+        "text": "You sit there in your vest, and the pair of you watch it go round. It takes fifty minutes. He folds it. He gives it you back. Then he puts the light off.",
         "effects": {
-         "reputation": 4
+         "energy": -6,
+         "reputation": 2
         },
         "npc": [
          {
@@ -327,15 +498,13 @@
         },
         "cutscene": "cs-kit-room"
        }
-      ]
-     },
-     {
-      "id": "pub",
-      "label": "Take him to the pub instead. The kit can wait.",
-      "tone": "confident",
-      "outcomes": [
+      ],
+      "pub": [
        {
-        "text": "\"The kit can't wait. The kit has never once waited.\" He comes anyway, after the last load. Two pints and a lot of names you'd forgotten.",
+        "text": "He waits for the machine to finish first. It's two pints, and he tells you who had the biggest feet, in order. He keeps patting his pocket. He's left the key on the side.",
+        "effects": {
+         "energy": -3
+        },
         "npc": [
          {
           "slot": "kitman",
@@ -356,15 +525,13 @@
         },
         "cutscene": "cs-pub-corner"
        }
-      ]
-     },
-     {
-      "id": "flowers",
-      "label": "Send flowers to the kit room. You're shattered.",
-      "tone": "cold",
-      "outcomes": [
+      ],
+      "flowers": [
        {
-        "text": "The flowers get there. You don't. He puts them in a mop bucket because that's what there is.",
+        "text": "They get there. He hasn't got a vase, so he puts them in the machine and leaves the door open.",
+        "effects": {
+         "energy": 4
+        },
         "npc": [
          {
           "slot": "kitman",
@@ -380,7 +547,7 @@
         ],
         "arc": {
          "set": {
-          "last": "none"
+          "last": "flowers"
          }
         },
         "promiseBroken": [
@@ -390,36 +557,27 @@
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "kitman",
-      "pick": "kitman",
-      "club": "first"
-     },
-     {
-      "slot": "dad",
-      "pick": "dad"
-     }
-    ]
+    }
    },
-   "hint": "Friday, the last load at your old club"
+   "hint": "Friday, four o'clock",
+   "requires": [
+    "arc.friday==1"
+   ]
   },
   {
    "id": "kg-3-postcard",
-   "title": "The caravan",
+   "title": "ME",
    "after": {
     "beat": "kg-1-call",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     7,
+     12
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-kg-3-postcard",
-    "title": "The caravan",
+    "title": "ME",
     "category": "club",
     "place": "home",
     "size": "medium",
@@ -433,23 +591,25 @@
      ]
     },
     "setup": [
-     "A season on. A postcard of a caravan park in the rain, with an arrow drawn on in biro to one caravan: \"ME\".",
-     "{if book('dads-notebooks')}Your dad says he's seen him on the front at the coast, folding deckchairs for people who didn't ask.{/if}",
-     "{if told(ill-fold)}On the back, in his capitals: \"YOU SAID YOU'D FOLD.\"{/if}",
-     "{if told(game-saturday)}On the back, in his capitals: \"HOPE SATURDAY WENT ALL RIGHT.\"{/if}",
-     "{if told(send-photo)}On the back, in his capitals: \"YOU WANTED A PHOTO. HERE'S ONE.\"{/if}"
+     "A photo from {kitman.name}. It's a caravan park in the rain. There's an arrow on it in biro, and it says ME. He's drawn on a photo and then he's taken a photo of that.",
+     "{if arc.last=='flowers'}\"flowers are still going\"{/if}{if told(game-saturday)}\"hope the saturday went all right\"{/if}{if told(send-photo)}\"you said you like a photo\"{/if}",
+     "\"theres a laundrette\" {if arc.last=='fold'}\"I only do the socks\"{/if}{if arc.last=='pub'}\"and a bar\" \"its got a carpet\"{/if}",
+     "{if book('dads-notebooks')}Your dad says he's seen him on the front, folding deckchairs. They weren't his deckchairs.{/if}"
     ],
     "choices": [
      {
       "id": "visit",
-      "label": "Drive down and see him.",
+      "label": "Drive down there.",
       "tone": "kind",
+      "cost": {
+       "weekAction": 1
+      },
       "outcomes": [
        {
         "if": "arc.last=='fold'",
-        "text": "He's got a washing line with forty pegs on it and four things hanging. He makes you tea and says, \"Your garden. Is it big enough for a cone and a bag?\" He'll come and see.",
+        "text": "It's damp. You can't both stand up in it. He takes you to see the laundrette. He's got his own stool in there. There's a key round his neck, on a bootlace.",
         "effects": {
-         "reputation": 3
+         "reputation": 2
         },
         "npc": [
          {
@@ -475,16 +635,16 @@
            2
           ],
           "who": "kitman",
-          "line": "\"Coming up your way Thursday. Have the kettle on and a cone out. {kitman.signoff}\""
+          "line": "\"I'm up your way Thursday. Have you got anything wants washing? {kitman.signoff}\""
          }
         },
         "unlock": "den-visits"
        },
        {
         "if": "arc.last=='pub'",
-        "text": "He's pleased to see you. Two pints' worth of pleased. He tells the man in the next caravan who you are, twice.",
+        "text": "The bar's got a carpet. He takes you round every table. \"I used to wash his pants,\" he says. He says it at every table.",
         "effects": {
-         "reputation": 2
+         "reputation": 1
         },
         "npc": [
          {
@@ -508,7 +668,7 @@
         }
        },
        {
-        "text": "He opens the door, sees you, and nods, and lets you in, and doesn't mention the flowers or Friday. That's worse. You stay an hour.",
+        "text": "He makes you a tea. He doesn't bring it up. He shows you where the damp gets in. He shows you all of it.",
         "effects": {
          "reputation": 1
         },
@@ -533,15 +693,12 @@
      },
      {
       "id": "card",
-      "label": "Send a card back.",
+      "label": "Post him a jumper.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.last=='fold'",
-        "text": "You send a card with a photo of your garden on it. He writes back: \"Room for a cone. I'll bring the bag.\"",
-        "effects": {
-         "reputation": 2
-        },
+        "text": "It's back by Thursday. It's been washed and folded, and he's done the elbow. There's a sock in with it that isn't yours.",
         "npc": [
          {
           "slot": "kitman",
@@ -551,7 +708,7 @@
         "remember": [
          {
           "slot": "kitman",
-          "tag": "sent-me-the-garden",
+          "tag": "sent-me-the-washing",
           "strength": 2
          }
         ],
@@ -563,7 +720,7 @@
        },
        {
         "if": "arc.last=='pub'",
-        "text": "A card back. He sticks it on the caravan fridge next to a tide table.",
+        "text": "It's back by Thursday, folded. There's a beer mat in with it. BRING A TOWEL, it says.",
         "npc": [
          {
           "slot": "kitman",
@@ -579,7 +736,7 @@
         }
        },
        {
-        "text": "A card. It's a nice card. He doesn't write back, and you understand why.",
+        "text": "It's back by Thursday, folded. You go through all the wrapping, but there isn't a note.",
         "npc": [
          {
           "slot": "kitman",
@@ -589,7 +746,7 @@
         "remember": [
          {
           "slot": "kitman",
-          "tag": "only-sent-a-card",
+          "tag": "only-sent-a-jumper",
           "strength": 3
          }
         ],
@@ -613,10 +770,7 @@
      }
     ]
    },
-   "hint": "A season on, a postcard from the coast",
-   "look": {
-    "chip": "A season on"
-   }
+   "hint": "A photo of a caravan"
   }
  ]
 }
