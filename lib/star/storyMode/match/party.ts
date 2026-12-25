@@ -3,7 +3,7 @@
  * (lib/star/cutscene/celebrations, untouched): this only says which goal of the story gets one, who is in it, and where.
  * At the Rec it is the Rec of the talking scenes, moved so that the road, the parked cars and the goal are behind him.
  */
-import { castMember, type ClubId } from "../cast";
+import { castMember, CLUB, type ClubId } from "../cast";
 import { CELEBRATION_LIGHT, celebrationScene, type CelebrationId } from "../../cutscene/celebrations";
 import type { CareerContext, CastMember, CutsceneScript, MoodId, Track, Vec3 } from "../../cutscene/types";
 import { numberOf, setupFor } from "./teams";
@@ -44,18 +44,27 @@ function move(t: Track, by: [number, number]): Track {
   return { ...t, shot: { ...t.shot, rail: { ...t.shot.rail, keys: t.shot.rail.keys.map((k) => ({ ...k, pos: w?.pos ? k.pos : moved(k.pos, by), look: w?.look ? k.look : moved(k.look, by) })) } } };
 }
 
-export interface Party { script: CutsceneScript; career: CareerContext; soft: boolean }
+/** Fetched while the first card is up, so that building one later is only the building. Nothing here touches the screen. */
+export function fetchParty(matchId: string, moments: string[]): void {
+  const ids = new Set(moments.map((q) => PARTY[`${matchId}.${q}`]?.[0]).filter(Boolean));
+  if (!ids.size) return;
+  void import("../../cutscene/director").catch(() => {});
+  if (setupFor(matchId).ground === "rec") void import("../../cutscene/storySetsOut").catch(() => {});
+  ids.forEach((id) => void fetch(`/star/anims3d/celeb-${id}.glb`).catch(() => {}));
+}
+
+export interface Party { script: CutsceneScript; career: CareerContext; soft: boolean; light: "rain" | "gold" | null }
 
 export function partyFor(matchId: string, momentId: string, as: "you" | "marv" | "ellis", yours: number): Party | null {
   const row = PARTY[`${matchId}.${momentId}`];
   if (!row) return null;
-  const setup = setupFor(matchId), rec = setup.ground === "rec", club: ClubId = matchId === "rec2" ? "redlion" : rec ? "feathers" : "city";
+  const setup = setupFor(matchId), rec = setup.ground === "rec", club: ClubId = rec ? "feathers" : "city";
   const mood: MoodId = rec ? (setup.tod === "golden" ? "golden-hour" : "rain-day") : CELEBRATION_LIGHT[setup.tod];
-  const s = celebrationScene(row[0], { capacity: setup.ground === "national" ? 82000 : 12000, mood, away: setup.them.shirt, away2: setup.them.shorts, seed: 7 });
+  const s = celebrationScene(row[0], { capacity: setup.ground === "national" ? 82000 : 12000, mood, away: setup.them.shirt, away2: setup.them.shorts, seed: 12 });
   const by = rec ? REC_AT : ([0, 0] as [number, number]);
   const shirt = (id: Who): CastMember["look"] => {
     const n = id === "garrity" ? 8 : numberOf(id, matchId, yours);
-    const look = castMember(id, { id: "match", chapter: rec ? (matchId === "rec2" ? 6 : 1) : 5, place: rec ? "rec" : "pitch" }, { cloth: "kit", kit: { club, number: n }, on: undefined, colours: undefined }).look!;
+    const look = castMember(id, { id: "match", chapter: rec ? 1 : 5, place: rec ? "rec" : "pitch" }, { cloth: "kit", kit: { club, number: n }, on: undefined, colours: undefined }).look!;
     return { ...(rec ? look : lit(look)), back: true };
   };
   const cast = s.cast.map((c): CastMember => {
@@ -63,8 +72,8 @@ export function partyFor(matchId: string, momentId: string, as: "you" | "marv" |
     return { ...c, mark: moved(at, by), ...(who ? { role: "teammate", look: shirt(who) } : {}) };
   });
   return {
-    soft: rec,
-    career: { player: { name: "Jamie", surname: "Rook", number: yours, hairStyle: "short" }, club: { name: setup.us.name, short: setup.us.name, shirt: rec ? setup.us.shirt : AMBER_LIT, trim: setup.us.shorts } },
+    soft: rec, light: rec ? (setup.tod === "golden" ? "gold" : "rain") : null,
+    career: { player: { name: "Jamie", surname: "Rook", number: yours, hairStyle: "short" }, club: { name: setup.us.name, short: setup.us.name, shirt: rec ? CLUB.feathers.shirt : AMBER_LIT, trim: rec ? CLUB.feathers.trim : setup.us.shorts } },
     script: {
       ...s, id: `story-party-${matchId}-${momentId}`, cast, tracks: s.tracks.map((t) => move(t, by)),
       ...(rec ? { set: { location: "rec", mood, options: {} } } : {}),

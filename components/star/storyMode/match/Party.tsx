@@ -11,14 +11,14 @@ import { cutsceneSoundFor } from "@/lib/star/cutscene/sounds";
 import { partyFor } from "@/lib/star/storyMode/match/party";
 import { sfxOn, sfxUrl } from "@/lib/star/sfx";
 
-export interface PartyProps { matchId: string; momentId: string; as: "you" | "marv" | "ellis"; yours: number; play: boolean; /** The test page: stood still, to be stepped through (window.__smParty). */ still?: boolean; onReady: () => void; onDone: () => void }
+export interface PartyProps { matchId: string; momentId: string; as: "you" | "marv" | "ellis"; yours: number; play: boolean; /** The test page: stood still, to be stepped through (window.__smParty). */ still?: boolean; onReady: () => void; onFail?: () => void; onDone: () => void }
 
 /** Between the goal by the road and the camera, and all round it (metres of the scene's Rec). */
 const clearOfHim = (way: [number, number][]): [number, number] | null => (way.some(([x, z]) => x > -17.5 && x < 7 && z > -13 && z < 1) ? null : [0, 0]);
 
-export default function Party({ matchId, momentId, as, yours, play, still, onReady, onDone }: PartyProps) {
-  const el = useRef<HTMLDivElement>(null), dir = useRef<Director | null>(null), on = useRef(play), cb = useRef({ onReady, onDone }), heard = useRef(new Set<HTMLAudioElement>());
-  cb.current = { onReady, onDone }; on.current = play;
+export default function Party({ matchId, momentId, as, yours, play, still, onReady, onFail, onDone }: PartyProps) {
+  const el = useRef<HTMLDivElement>(null), dir = useRef<Director | null>(null), on = useRef(play), cb = useRef({ onReady, onFail, onDone }), heard = useRef(new Set<HTMLAudioElement>());
+  cb.current = { onReady, onFail, onDone }; on.current = play;
   useEffect(() => {
     let dead = false;
     const go = window.setTimeout(async () => {
@@ -29,7 +29,8 @@ export default function Party({ matchId, momentId, as, yours, play, still, onRea
         if (dead) return;
         const t0 = performance.now();
         const d = await createDirector(el.current, p.script, {
-          career: p.career, wallClock: true, holdAt: 0, ...(p.soft ? { camera: "old" as const, light: "soft" as const } : {}),
+          // its own canvas: every 3D place shares one, and the match is using it (three3d/perf.ts)
+          ownRenderer: true, career: p.career, wallClock: true, holdAt: 0, ...(p.soft ? { camera: "old" as const, light: "soft" as const } : {}),
           onSound: (cue, vol) => {
             const name = cutsceneSoundFor(cue);
             // (nobody sings at the Rec: the ground's own noise is there already)
@@ -43,10 +44,11 @@ export default function Party({ matchId, momentId, as, yours, play, still, onRea
         if (p.soft) (await import("@/lib/star/cutscene/storySetsOut")).outsideControls()?.call("room", { move: clearOfHim });
         if (dead) { d.dispose(); return; }
         dir.current = d; d.frameSeek(0);
+        if (p.light) el.current.dataset.light = p.light;
         if (still) (window as unknown as { __smParty?: Director }).__smParty = d;
         el.current.dataset.built = String(Math.round(performance.now() - t0));
         cb.current.onReady();
-      } catch (e) { console.warn("[story] no close-up for this goal:", (e as Error)?.message ?? e); }
+      } catch (e) { console.warn("[story] no close-up for this goal:", (e as Error)?.message ?? e); if (!dead) cb.current.onFail?.(); }
     }, 0);
     const sounds = heard.current;
     return () => { dead = true; window.clearTimeout(go); dir.current?.dispose(); dir.current = null; sounds.forEach((a) => a.pause()); sounds.clear(); };

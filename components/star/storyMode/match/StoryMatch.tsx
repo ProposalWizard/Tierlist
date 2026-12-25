@@ -36,7 +36,7 @@ import { footOf as footOfPlan, goodSpots, helpTurn, numberAt, powerFor, sideOf, 
 import { behindYou, cameraGround, setPlaceLive, setStoryGround } from "@/lib/star/storyMode/match/ground";
 import { planFor } from "@/lib/star/storyMode/match/moments";
 import { CAST, setStoryMen, setStoryYou, type CastId } from "@/lib/star/storyMode/match/people";
-import { hasParty } from "@/lib/star/storyMode/match/party";
+import { fetchParty, hasParty } from "@/lib/star/storyMode/match/party";
 import { noJoy } from "@/lib/star/storyMode/match/joy";
 import { loadPictures, pictureFor } from "@/lib/star/storyMode/match/pictures";
 import { boardAfterKick, boardAt, counted, type Kick, type Score } from "@/lib/star/storyMode/match/score";
@@ -79,7 +79,7 @@ interface View {
 /** The card is up at least this long, and never longer than the match needs. */
 const CARD_MS = 1200, CUT_MS = 560, CUT_SAID_MS = 2100, WHO_MS = 1500;
 /** The net has moved and he has turned away: then his face. */
-const PARTY_IN_MS = 900, PARTY_WAIT_MS = 3500;
+const PARTY_IN_MS = 900, PARTY_WAIT_MS = 7000;
 const NO_FLAGS: Record<string, FlagValue> = {};
 const whoOf = (q: StoryMoment): CastId => { const w = whoIs(q.as); return w === "you" ? "jamie" : w; };
 /** What a result means, whoever finished it. */
@@ -176,7 +176,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
       return;
     }
     const b = boardAt(match, kicks.current, moments[n].id, flags);
-    at.current = n; partyWait.current = 0;
+    at.current = n; partyWait.current = 0; setParty(null);
     setUp(n);
     setSide(sideOf(moments[n]));
     setView({ stage: "cut", i: n, score: b.score, said: b.said });
@@ -250,11 +250,11 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
 
   /** His celebration is over: on to the cut there and then, before the camera turns back to an empty pitch. */
   const inJoy = useRef(false);
-  /** The big ones: his close-up is built behind the cut before the kick ("held"), and takes the screen a moment after the net. */
-  const [party, setParty] = useState<null | "held" | "ready" | "on">(null);
+  /** The big ones: his close-up is built behind the cut before the kick ("ready"; "gone": it could not be, the match plays its own), and takes the screen a moment after the net. */
+  const [party, setParty] = useState<null | "gone" | "ready" | "on">(null);
   const partyRef = useRef(party); partyRef.current = party;
   leave.current = () => {
-    if (at.current + 1 < moments.length) setParty(null); // (after the last kick he stays on the screen until the story takes it)
+    // (after the last kick he stays on the screen until the story takes it)
     settled.current = false; const more = at.current + 1 < moments.length; moveOn(); if (more) setMount((k) => k + 1); };
 
   /** The same kick, on a fresh match. */
@@ -336,6 +336,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     setPlaceLive({ shot: "match" }); // (the wide look at the ground is the card's: a still of it)
     setMssFlags({ impactFx: true, flightSlow: true, aimHud: true, keeperFx: true, celebCam: !small || setup.ground === "rec", goal: !small, weather: "clear", kickScreen: window.innerHeight > window.innerWidth * 1.2 });
     warm(["crowd-cheer-small", "match-pass", "keeper-save", "kick-hard", "kick-soft", "goal-net", "crowd-groan"]);
+    if (partyWanted()) fetchParty(match.id, moments.map((m) => m.id));
     void Promise.all([loadPictures(), import("three"), import("@/lib/star/storyMode/match/castMen")]).then(async ([, T, c]) => { if (dead) return; await c.putStoryMen(T, match.id, match.number, setup.ground); if (dead) return; if (moments.length) setUp(0); setOpen(true); });
     return () => {
       dead = true;
@@ -401,7 +402,9 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     const m = moments[at.current];
     if (partyRef.current || !built || !m || !hasParty(match.id, m.id) || !partyWanted()) return false;
     if (!partyWait.current) partyWait.current = performance.now();
-    return performance.now() - partyWait.current < PARTY_WAIT_MS;
+    if (performance.now() - partyWait.current < PARTY_WAIT_MS) return true;
+    setParty("gone"); // never still building under the aim
+    return false;
   };
   const [tick, setTick] = useState(0);
   const [cardUp, setCardUp] = useState(false); // it has been read, or it was tapped
@@ -448,7 +451,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
           </Match3DLayer>
         ) : null}
       </div>
-      {built && hasParty(match.id, q.id) && partyWanted() ? <Party key={`${match.id}.${q.id}`} matchId={match.id} momentId={q.id} as={whoIs(q.as)} yours={match.number} play={party === "on"} onReady={() => setParty("ready")} onDone={() => leave.current()} /> : null}
+      {built && hasParty(match.id, q.id) && party !== "gone" && partyWanted() ? <Party key={`${match.id}.${q.id}`} matchId={match.id} momentId={q.id} as={whoIs(q.as)} yours={match.number} play={party === "on"} onReady={() => setParty((p) => p ?? "ready")} onFail={() => setParty("gone")} onDone={() => leave.current()} /> : null}
       <div className="sm-top"><ScoreBoard us={setup.us} them={setup.them} score={view.score} minute={q.minute} board={setup.board} marks={marks} name={quiet ? "" : you ? `${man.last} ${you}` : man.first} /></div>
       <div className="sm-foot" data-show={live && aim && !pulling} data-won={view.won}>
         {live && (q.kind === "left" || q.kind === "right" || q.kind === "penalty") ? <Boots foot={side} /> : null}
