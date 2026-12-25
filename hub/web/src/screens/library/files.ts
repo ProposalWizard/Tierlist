@@ -3,10 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "../../kit";
 import { copy } from "../../kit/show";
 
-/** Files picked from the device. `many`: more than one at once. */
-export function pickFiles(o: { accept?: string; many?: boolean } = {}): Promise<File[]> {
-  return new Promise((ok) => { const i = document.createElement("input"); i.type = "file"; i.multiple = o.many !== false; i.accept = o.accept ?? "video/*,image/*,.mkv,.mov,.mp4"; i.onchange = () => ok([...(i.files ?? [])]); i.oncancel = () => ok([]); i.click(); });
-}
+export { pickFiles } from "../../lib/upload";
 
 /* Whoever opened last (a window over a page) gets what is dropped. */
 const takers: ((f: File[]) => void)[] = [];
