@@ -3,6 +3,7 @@ import ObjectivesToast from "@/components/ObjectivesToast";
 import { MAIN_GAME, MORE_GAMES, type HomeLook } from "./games";
 import { STORE_LINKS } from "./storeLinks";
 import TileArt from "./TileArt";
+import TeamGames from "./TeamGames";
 import LoadingIntro from "./LoadingIntro";
 import InstallButton from "./InstallButton";
 import BetaSignup from "./BetaSignup";
@@ -152,6 +153,7 @@ export default function PublicHome({ look, v, mode = "live", links = NO_APP_LINK
               </li>
             ))}
           </ul>
+          <TeamGames />
         </section>
 
         {/* 5. Contact */}
@@ -225,6 +227,7 @@ export function AllGames({ paused = false }: { paused?: boolean } = {}) {
             </li>
           ))}
         </ul>
+        {!paused && <TeamGames />}
       </main>
     </div>
   );
