@@ -393,7 +393,8 @@
         "npc": [
          {
           "slot": "neighbour",
-          "bond": -4
+          "bond": -10,
+          "respect": -6
          }
         ],
         "arc": {
@@ -404,6 +405,13 @@
         },
         "promiseBroken": [
          "p-sunday"
+        ],
+        "remember": [
+         {
+          "slot": "neighbour",
+          "tag": "dropped-the-sunday-team",
+          "strength": 3
+         }
         ]
        }
       ]

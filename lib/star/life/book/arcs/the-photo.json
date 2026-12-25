@@ -525,6 +525,13 @@
         },
         "promiseBroken": [
          "p-head-down"
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "didnt-keep-my-head-down",
+          "strength": 2
+         }
         ]
        }
       ],

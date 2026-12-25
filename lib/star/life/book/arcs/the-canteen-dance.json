@@ -464,11 +464,18 @@
         "npc": [
          {
           "slot": "legend",
-          "bond": -3
+          "bond": -6
          }
         ],
         "promiseBroken": [
          "p-class"
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "let-my-kids-down",
+          "strength": 3
+         }
         ]
        }
       ]

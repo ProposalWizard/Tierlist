@@ -495,7 +495,8 @@
         "npc": [
          {
           "slot": "host",
-          "bond": -2
+          "bond": -6,
+          "respect": -4
          }
         ],
         "arc": {
@@ -505,6 +506,13 @@
         },
         "promiseBroken": [
          "p-card"
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "posted-my-card",
+          "strength": 3
+         }
         ]
        }
       ]

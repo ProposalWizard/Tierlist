@@ -523,12 +523,19 @@
          },
          {
           "slot": "legend",
-          "bond": -4,
-          "respect": -2
+          "bond": -6,
+          "respect": -3
          }
         ],
         "promiseBroken": [
          "p-sweet"
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "forgot-the-sweet",
+          "strength": 3
+         }
         ]
        }
       ],
@@ -542,11 +549,23 @@
          {
           "slot": "kitman",
           "bond": -2
+         },
+         {
+          "slot": "legend",
+          "bond": -6,
+          "respect": -3
          }
         ],
         "cutscene": "cs-dressing-room",
         "promiseBroken": [
          "p-sweet"
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "forgot-the-sweet",
+          "strength": 3
+         }
         ]
        }
       ]

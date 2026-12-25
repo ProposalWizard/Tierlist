@@ -383,6 +383,19 @@
         },
         "promiseBroken": [
          "p-choir"
+        ],
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "skipped-my-lesson",
+          "strength": 3
+         }
         ]
        }
       ]

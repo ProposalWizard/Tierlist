@@ -288,6 +288,19 @@
         },
         "promiseBroken": [
          "p-loft"
+        ],
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "left-me-up-the-ladder",
+          "strength": 3
+         }
         ]
        }
       ]

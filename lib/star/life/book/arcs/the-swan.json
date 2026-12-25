@@ -493,7 +493,8 @@
          },
          {
           "slot": "host",
-          "bond": -4
+          "bond": -6,
+          "respect": -4
          }
         ],
         "arc": {
@@ -504,7 +505,14 @@
         "promiseBroken": [
          "p-swan"
         ],
-        "cutscene": "cs-quiet-moment"
+        "cutscene": "cs-quiet-moment",
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "promised-me-a-swan",
+          "strength": 3
+         }
+        ]
        },
        {
         "text": "She puts the pen back in the drawer. She does you your tea. It's the small plate.",

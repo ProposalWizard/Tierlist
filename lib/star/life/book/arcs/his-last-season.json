@@ -661,6 +661,11 @@
           "slot": "reporter",
           "bond": 8,
           "respect": 4
+         },
+         {
+          "slot": "vet",
+          "bond": -8,
+          "respect": -8
          }
         ],
         "arc": {
@@ -670,6 +675,13 @@
         },
         "promiseBroken": [
          "p-his-secret"
+        ],
+        "remember": [
+         {
+          "slot": "vet",
+          "tag": "let-my-last-season-out",
+          "strength": 3
+         }
         ]
        },
        {

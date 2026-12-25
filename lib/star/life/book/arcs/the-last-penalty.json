@@ -443,7 +443,8 @@
         "npc": [
          {
           "slot": "striker",
-          "bond": -6
+          "bond": -6,
+          "respect": -4
          }
         ],
         "arc": {
@@ -453,6 +454,13 @@
         },
         "promiseBroken": [
          "p-runup"
+        ],
+        "remember": [
+         {
+          "slot": "striker",
+          "tag": "said-thursday-for-the-run-up",
+          "strength": 3
+         }
         ]
        }
       ]

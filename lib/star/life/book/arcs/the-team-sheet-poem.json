@@ -580,7 +580,7 @@
         "npc": [
          {
           "slot": "host",
-          "bond": -3
+          "bond": -6
          }
         ],
         "arc": {
@@ -590,6 +590,13 @@
         },
         "promiseBroken": [
          "p-line"
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "never-sent-my-line",
+          "strength": 3
+         }
         ]
        }
       ]

@@ -391,11 +391,18 @@
         "npc": [
          {
           "slot": "legend",
-          "bond": -2
+          "bond": -7
          }
         ],
         "promiseBroken": [
          "p-kitchen"
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "never-came-round",
+          "strength": 3
+         }
         ]
        }
       ]

@@ -844,7 +844,8 @@
         "npc": [
          {
           "slot": "lad",
-          "bond": -6
+          "bond": -8,
+          "respect": -6
          }
         ],
         "arc": {
@@ -854,6 +855,13 @@
         },
         "promiseBroken": [
          "p-sr-lift"
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "left-me-on-test-day",
+          "strength": 3
+         }
         ]
        }
       ]

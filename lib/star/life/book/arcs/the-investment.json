@@ -418,6 +418,11 @@
          {
           "slot": "agent",
           "bond": -2
+         },
+         {
+          "slot": "dad",
+          "bond": -4,
+          "respect": -3
          }
         ],
         "arc": {
@@ -427,6 +432,13 @@
         },
         "promiseBroken": [
          "p-ask-dad"
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "didnt-show-me-the-flats-paperwork",
+          "strength": 2
+         }
         ]
        }
       ]
@@ -477,6 +489,11 @@
          {
           "slot": "agent",
           "bond": 2
+         },
+         {
+          "slot": "dad",
+          "bond": -4,
+          "respect": -3
          }
         ],
         "arc": {
@@ -486,6 +503,13 @@
         },
         "promiseBroken": [
          "p-ask-dad"
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "didnt-show-me-the-flats-paperwork",
+          "strength": 2
+         }
         ]
        }
       ]

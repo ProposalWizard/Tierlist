@@ -488,7 +488,14 @@
         "promiseBroken": [
          "p-last"
         ],
-        "cutscene": "cs-quiet-moment"
+        "cutscene": "cs-quiet-moment",
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "never-got-in-the-ice",
+          "strength": 3
+         }
+        ]
        },
        {
         "text": "He gets in on his own. He does nine minutes. He's telling somebody about a van, but they've all got their phones out.",

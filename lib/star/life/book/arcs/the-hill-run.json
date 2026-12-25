@@ -505,7 +505,14 @@
          },
          {
           "slot": "lad",
-          "bond": -3
+          "bond": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "left-me-to-pay",
+          "strength": 2
          }
         ]
        }

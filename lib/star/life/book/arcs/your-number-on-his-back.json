@@ -361,7 +361,8 @@
         "npc": [
          {
           "slot": "kid",
-          "bond": -3
+          "bond": -8,
+          "respect": -4
          }
         ],
         "arc": {
@@ -371,6 +372,13 @@
         },
         "promiseBroken": [
          "p-kitman"
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "never-told-the-kit-man",
+          "strength": 3
+         }
         ]
        }
       ]

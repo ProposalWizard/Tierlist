@@ -568,7 +568,7 @@
         "npc": [
          {
           "slot": "legend",
-          "bond": -3
+          "bond": -6
          }
         ],
         "arc": {
@@ -578,6 +578,13 @@
         },
         "promiseBroken": [
          "p-pens"
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "skipped-my-pens",
+          "strength": 3
+         }
         ]
        }
       ]

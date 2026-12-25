@@ -375,7 +375,20 @@
         "promiseBroken": [
          "p-tuesday"
         ],
-        "cutscene": "cs-sofa-text"
+        "cutscene": "cs-sofa-text",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "missed-tuesday",
+          "strength": 3
+         }
+        ]
        }
       ]
      }

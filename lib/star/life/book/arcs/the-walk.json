@@ -478,6 +478,20 @@
         "cutscene": "cs-drive-past",
         "promiseBroken": [
          "p-walk"
+        ],
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -8,
+          "respect": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "wouldnt-walk-the-hill",
+          "strength": 3
+         }
         ]
        }
       ]

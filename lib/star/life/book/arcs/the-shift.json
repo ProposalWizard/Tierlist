@@ -467,11 +467,19 @@
         "npc": [
          {
           "slot": "legend",
-          "bond": -2
+          "bond": -6,
+          "respect": -3
          }
         ],
         "promiseBroken": [
          "p-gate"
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "slept-through-the-shift",
+          "strength": 3
+         }
         ]
        }
       ]

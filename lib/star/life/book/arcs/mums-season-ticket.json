@@ -912,8 +912,8 @@
         "npc": [
          {
           "slot": "mum",
-          "bond": -6,
-          "respect": -2
+          "bond": -8,
+          "respect": -4
          }
         ],
         "arc": {
@@ -926,7 +926,14 @@
         ],
         "effects": {
          "boss": 2
-        }
+        },
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "never-waved-at-me",
+          "strength": 3
+         }
+        ]
        },
        {
         "text": "You don't look round. It's on the big screen, though. It's your mum, waving at the back of your head.",

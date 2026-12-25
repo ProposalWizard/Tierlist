@@ -476,7 +476,8 @@
         "npc": [
          {
           "slot": "host",
-          "bond": -3
+          "bond": -6,
+          "respect": -4
          }
         ],
         "arc": {
@@ -486,6 +487,13 @@
         },
         "promiseBroken": [
          "p-move"
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "left-my-move-on-the-dashboard",
+          "strength": 3
+         }
         ]
        }
       ]

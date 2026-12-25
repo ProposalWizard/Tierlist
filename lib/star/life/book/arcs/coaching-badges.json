@@ -446,7 +446,8 @@
         "npc": [
          {
           "slot": "coach",
-          "bond": -3
+          "bond": -4,
+          "respect": -6
          }
         ],
         "arc": {
@@ -456,6 +457,13 @@
         },
         "promiseBroken": [
          "p-tuesdays"
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "dropped-out-of-the-badge",
+          "strength": 3
+         }
         ]
        }
       ]

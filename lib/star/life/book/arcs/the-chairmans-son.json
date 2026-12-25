@@ -425,6 +425,13 @@
         "cutscene": "cs-drive-past",
         "promiseBroken": [
          "p-the-truth"
+        ],
+        "remember": [
+         {
+          "slot": "chairman",
+          "tag": "never-told-me-about-my-son",
+          "strength": 2
+         }
         ]
        }
       ]

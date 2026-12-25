@@ -390,6 +390,19 @@
         "text": "There's another one when you wake up. It's a photo of some sky. \"thats you\" it says.",
         "promiseBroken": [
          "p-dawn"
+        ],
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "missed-the-release",
+          "strength": 3
+         }
         ]
        }
       ]

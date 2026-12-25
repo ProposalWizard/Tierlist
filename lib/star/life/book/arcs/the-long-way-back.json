@@ -689,7 +689,8 @@
         "npc": [
          {
           "slot": "physio",
-          "respect": -6
+          "respect": -6,
+          "bond": -6
          }
         ],
         "arc": {
@@ -699,6 +700,13 @@
         },
         "promiseBroken": [
          "p-the-stairs"
+        ],
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "cut-corners-on-the-rehab",
+          "strength": 2
+         }
         ]
        }
       ],
@@ -712,8 +720,8 @@
         "npc": [
          {
           "slot": "physio",
-          "respect": -4,
-          "bond": -4
+          "respect": -6,
+          "bond": -6
          }
         ],
         "arc": {
@@ -723,6 +731,13 @@
         },
         "promiseBroken": [
          "p-the-stairs"
+        ],
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "cut-corners-on-the-rehab",
+          "strength": 2
+         }
         ]
        }
       ]

@@ -743,8 +743,8 @@
         "npc": [
          {
           "slot": "legend",
-          "bond": -6,
-          "respect": -4
+          "bond": -10,
+          "respect": -6
          }
         ],
         "arc": {
@@ -754,6 +754,13 @@
         },
         "promiseBroken": [
          "p-stub"
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "lost-my-stub",
+          "strength": 3
+         }
         ]
        }
       ]

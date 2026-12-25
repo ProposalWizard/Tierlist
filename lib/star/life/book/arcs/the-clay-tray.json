@@ -454,7 +454,7 @@
         "npc": [
          {
           "slot": "kitman",
-          "bond": -3
+          "bond": -6
          }
         ],
         "arc": {
@@ -465,7 +465,14 @@
         "promiseBroken": [
          "p-tray"
         ],
-        "cutscene": "cs-sofa-text"
+        "cutscene": "cs-sofa-text",
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "left-me-with-the-clay",
+          "strength": 3
+         }
+        ]
        }
       ]
      },

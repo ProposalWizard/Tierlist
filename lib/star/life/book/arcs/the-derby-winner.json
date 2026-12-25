@@ -442,6 +442,10 @@
          {
           "slot": "mum",
           "bond": 3
+         },
+         {
+          "slot": "legend",
+          "bond": -6
          }
         ],
         "promiseBroken": [
@@ -458,7 +462,14 @@
           "who": "legend",
           "line": "\"Did your derby one for the new lads today. You're on the halfway line now. {legend.signoff}\""
          }
-        }
+        },
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "rang-his-mam-first",
+          "strength": 2
+         }
+        ]
        },
        {
         "if": "lastGoals>=1",
@@ -467,10 +478,21 @@
          {
           "slot": "mum",
           "bond": 3
+         },
+         {
+          "slot": "legend",
+          "bond": -6
          }
         ],
         "promiseBroken": [
          "p-ring"
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "rang-his-mam-first",
+          "strength": 2
+         }
         ]
        },
        {
@@ -479,10 +501,21 @@
          {
           "slot": "mum",
           "bond": 3
+         },
+         {
+          "slot": "legend",
+          "bond": -6
          }
         ],
         "promiseBroken": [
          "p-ring"
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "rang-his-mam-first",
+          "strength": 2
+         }
         ]
        }
       ]

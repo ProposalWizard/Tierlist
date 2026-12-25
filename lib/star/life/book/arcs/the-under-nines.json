@@ -514,6 +514,13 @@
         },
         "promiseBroken": [
          "p-sundays"
+        ],
+        "remember": [
+         {
+          "slot": "neighbour",
+          "tag": "didnt-do-the-sundays",
+          "strength": 2
+         }
         ]
        }
       ]

@@ -323,6 +323,20 @@
         "text": "\"Go on, you'll be late,\" she says. You look round from the door. She's moving the table on her own.",
         "promiseBroken": [
          "p-tins"
+        ],
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -4,
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "missed-the-food-bank",
+          "strength": 2
+         }
         ]
        }
       ]

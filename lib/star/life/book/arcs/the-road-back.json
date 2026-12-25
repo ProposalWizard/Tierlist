@@ -472,7 +472,7 @@
         "npc": [
          {
           "slot": "physio",
-          "bond": -4,
+          "bond": -8,
           "respect": -6
          }
         ],
@@ -483,6 +483,13 @@
         },
         "promiseBroken": [
          "p-rb-pool"
+        ],
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "nine-stickers-in-a-row",
+          "strength": 3
+         }
         ]
        }
       ]

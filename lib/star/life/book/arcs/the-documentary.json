@@ -805,6 +805,13 @@
         },
         "promiseBroken": [
          "p-mums-kitchen"
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "let-the-cameras-in-my-kitchen",
+          "strength": 2
+         }
         ]
        }
       ],

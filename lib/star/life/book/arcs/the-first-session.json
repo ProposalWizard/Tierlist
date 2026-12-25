@@ -554,7 +554,8 @@
         "npc": [
          {
           "slot": "dad",
-          "bond": -4
+          "bond": -4,
+          "respect": -4
          }
         ],
         "arc": {
@@ -564,6 +565,13 @@
         },
         "promiseBroken": [
          "p-final"
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "missed-green-boots-final",
+          "strength": 3
+         }
         ]
        }
       ]

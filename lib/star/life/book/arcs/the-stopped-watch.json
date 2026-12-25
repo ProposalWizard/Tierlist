@@ -416,11 +416,19 @@
         "npc": [
          {
           "slot": "legend",
-          "bond": -2
+          "bond": -8,
+          "respect": -3
          }
         ],
         "promiseBroken": [
          "p-tea"
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "left-a-chair-empty",
+          "strength": 3
+         }
         ]
        }
       ]

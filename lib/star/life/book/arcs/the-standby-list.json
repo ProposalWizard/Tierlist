@@ -574,6 +574,13 @@
         },
         "promiseBroken": [
          "p-mums-shirt"
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "said-id-get-her-a-soap",
+          "strength": 2
+         }
         ]
        },
        {

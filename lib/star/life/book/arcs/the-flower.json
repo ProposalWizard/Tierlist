@@ -480,6 +480,20 @@
         "cutscene": "cs-drive-past",
         "promiseBroken": [
          "p-shop"
+        ],
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -8,
+          "respect": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "missed-the-last-bunch",
+          "strength": 3
+         }
         ]
        }
       ]

@@ -464,6 +464,20 @@
         },
         "promiseBroken": [
          "p-clap"
+        ],
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": -6,
+          "respect": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "neighbour",
+          "tag": "didnt-clap-us-out",
+          "strength": 3
+         }
         ]
        },
        {
@@ -506,7 +520,21 @@
         "promiseBroken": [
          "p-clap"
         ],
-        "cutscene": "cs-drive-past"
+        "cutscene": "cs-drive-past",
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": -6,
+          "respect": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "neighbour",
+          "tag": "didnt-clap-us-out",
+          "strength": 3
+         }
+        ]
        },
        {
         "text": "You stand there till the last one's up the stairs. Somebody on the far side claps you for it.",

@@ -479,8 +479,9 @@
         "npc": [
          {
           "slot": "chairman",
-          "bond": -3,
-          "grudge": 2
+          "bond": -6,
+          "grudge": 2,
+          "respect": -4
          }
         ],
         "arc": {
@@ -491,7 +492,14 @@
         "promiseBroken": [
          "p-right-things"
         ],
-        "cutscene": "cs-park-walk"
+        "cutscene": "cs-park-walk",
+        "remember": [
+         {
+          "slot": "chairman",
+          "tag": "said-hed-say-the-right-things",
+          "strength": 2
+         }
+        ]
        }
       ]
      },

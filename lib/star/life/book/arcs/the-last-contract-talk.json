@@ -449,6 +449,19 @@
         },
         "promiseBroken": [
          "p-tell"
+        ],
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "let-the-club-tell-them",
+          "strength": 3
+         }
         ]
        }
       ]

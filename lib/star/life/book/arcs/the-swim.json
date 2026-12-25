@@ -395,6 +395,19 @@
         },
         "promiseBroken": [
          "p-swim"
+        ],
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "left-me-on-the-beach",
+          "strength": 3
+         }
         ]
        }
       ]

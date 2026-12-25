@@ -452,7 +452,7 @@
         "npc": [
          {
           "slot": "chairman",
-          "respect": -3
+          "respect": -6
          },
          {
           "slot": "kidfan",
@@ -467,6 +467,13 @@
         },
         "promiseBroken": [
          "p-school"
+        ],
+        "remember": [
+         {
+          "slot": "chairman",
+          "tag": "cancelled-the-school",
+          "strength": 3
+         }
         ]
        }
       ]

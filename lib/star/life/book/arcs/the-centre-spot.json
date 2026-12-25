@@ -348,6 +348,20 @@
         },
         "promiseBroken": [
          "p-garden"
+        ],
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -7,
+          "respect": -3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "stood-her-up",
+          "strength": 3
+         }
         ]
        }
       ]

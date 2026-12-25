@@ -621,6 +621,10 @@
          {
           "slot": "groundsman",
           "bond": -2
+         },
+         {
+          "slot": "legend",
+          "bond": -7
          }
         ],
         "remember": [

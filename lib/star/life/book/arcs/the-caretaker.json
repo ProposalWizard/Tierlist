@@ -357,8 +357,8 @@
         "npc": [
          {
           "slot": "coach",
-          "bond": -4,
-          "respect": -2
+          "bond": -6,
+          "respect": -4
          }
         ],
         "arc": {
@@ -368,6 +368,13 @@
         },
         "promiseBroken": [
          "p-back-the-coach"
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "didnt-back-me-when-i-had-the-job",
+          "strength": 2
+         }
         ]
        }
       ]

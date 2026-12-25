@@ -420,11 +420,11 @@
         "npc": [
          {
           "slot": "blue",
-          "bond": -4
+          "bond": -6
          },
          {
           "slot": "red",
-          "bond": -4
+          "bond": -6
          }
         ],
         "promiseBroken": [
@@ -434,7 +434,14 @@
          "set": {
           "table": "apart"
          }
-        }
+        },
+        "remember": [
+         {
+          "slot": "blue",
+          "tag": "kept-us-apart",
+          "strength": 3
+         }
+        ]
        },
        {
         "text": "\"IS IT NICE?\" \"IT'S ALL RIGHT.\" It goes on right through the caravan.",
