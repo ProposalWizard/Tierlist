@@ -2763,6 +2763,7 @@ export const ADMIN_GUIDES = {
         ["↻ Restart (above the scene)", "Builds the garden again from the start."],
         ["Scene editor › (above the scene)", "Opens the 3D Scene Editor on the garden: the walking camera (turn, rise, distance, lens) and the sun, Approve, Commit to game."],
         ["?bare=1 (in the address)", "The garden full screen, as before the admin frame (its switches float top left). ?film=1 does the same for the film tools."],
+        ["?rec=1 (in the address)", "The first garden made like the Rec's picture, on a brand-new career: rain, puddles, a shed, washing, people, houses behind the fence. Two more buttons show: Like the Rec / Today's garden, and Walking camera / Low camera. &month=1 is winter, 4 spring, 8 summer, 10 autumn. Only on this page: the garden in a career is not changed."],
         ["?outfit=coat (in the address)", "He walks the garden in that casual set, as if picked at your house's wardrobe: hoodie, tee, shirt, tracksuit or coat. Without it: the club kit."],
         ["The stick (bottom left)", "Drag it to walk. A little way is a walk, all the way is a jog. On a computer, WASD or the arrow keys work too (hold Shift to jog)."],
         ["Drag the view", "Swings the camera round him."],

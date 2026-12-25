@@ -1,0 +1,103 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/**
+ * THE GARDEN "LIKE THE REC": WHO IS IN IT (recLook.ts says why). The game's own people (people3d.ts), the game's own
+ * clips, no new download: one sits out the shower on the bench under a club umbrella, one is getting the washing in.
+ * Their arms are set each frame by the signing scene's own arm solver (signing3dRig.ts), on top of the clip, so nobody
+ * stands with his arms hanging. Off screen they cost nothing.
+ */
+import { makePerson3d, dressPerson3d, relaxHands, type Person3D } from "../people3d";
+import { dressCloth, HOME_WB } from "../style3d/toon/clothes";
+import { handWorldQuat, setBoneWorldQuat, solveArm } from "../signing3dRig";
+import type { PaintBag } from "./recTown";
+import { SPOTS } from "./recThings";
+
+export interface RecPeopleKit { SK: any; charG: any; animG: any; outline: number; kit: { shirt: string; trim: string }; /** You, as scene.ts built you. */ you?: Person3D | null }
+export interface RecPeople { roots: any[]; update(t: number, dt: number, seen: (x: number, y: number, z: number, r: number) => boolean): void }
+
+/**
+ * You, with the ball under your arm: it sits on the hip (it rides with the Hips bone, so it is there as you walk), the
+ * right arm goes round the outside of it and the hand comes in under it. Run each frame, after the clips.
+ */
+export function recCarry(T: any, p: Person3D, ball: any): () => void {
+  const at = new T.Vector3(), wrist = new T.Vector3(), pole = new T.Vector3(), along = new T.Vector3(), palm = new T.Vector3(), b = p.bones, h = p.hand.R;
+  const axes = { along: h.along, palm: h.palm, side: new T.Vector3().crossVectors(h.along, h.palm).normalize() };
+  p.root.add(ball);
+  return () => {
+    p.root.updateMatrixWorld(true); const q = p.root.quaternion;
+    b.Hips.getWorldPosition(at); p.root.worldToLocal(at); at.x -= 0.292; at.y += 0.115; at.z += 0.02; ball.position.copy(at);
+    p.root.localToWorld(at); wrist.set(-0.146, -0.05, 0.055).applyQuaternion(q).add(at); pole.set(-1, 0.1, -0.75).applyQuaternion(q).normalize();
+    solveArm(T, b.RightArm, b.RightForeArm, b.RightHand, wrist, pole, 1);
+    along.set(0.62, -0.62, 0.22).applyQuaternion(q).normalize(); palm.set(0.85, 0.5, -0.1).applyQuaternion(q).normalize();
+    setBoneWorldQuat(T, b.RightHand, handWorldQuat(T, axes, along, palm));
+  };
+}
+
+/** The lowest point of his seat, so he is sat ON the slats (scene.ts does the same for the team-mates). */
+function seatUnder(T: any, m: Person3D, hips: any): number {
+  const v = new T.Vector3(); let under = Infinity;
+  (m.body as any).skeleton?.update?.();
+  const cloth = m.body.parent?.getObjectByName("Cloth") as any;
+  for (const sk of cloth ? [m.body as any, cloth] : [m.body as any]) { const n = sk.geometry.attributes.position.count; for (let k = 0; k < n; k += 3) { sk.getVertexPosition(k, v); v.applyMatrix4(sk.matrixWorld); if (Math.hypot(v.x - hips.x, v.z - hips.z) < 0.16) under = Math.min(under, v.y); } }
+  return under;
+}
+
+/** A golf umbrella: eight panels in the club's two colours, its hand at `at`, leaning a little. */
+function umbrella(T: any, P: PaintBag, at: any, lean: any, kit: { shirt: string; trim: string }) {
+  const up = new T.Vector3(0, 1, 0).add(lean).normalize(), q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), up), e = new T.Euler().setFromQuaternion(q, "YXZ");
+  P.in({ at: [at.x, at.y, at.z], rot: [e.x, e.y, e.z] }, () => {
+    const R = 0.74, H = 0.95, n = 8, ring = (k: number, y: number): [number, number, number][] => Array.from({ length: n }, (_v, i) => { const a = (i / n) * Math.PI * 2; return [Math.cos(a) * R * k, H + y, Math.sin(a) * R * k]; });
+    const top: [number, number, number] = [0, H + 0.27, 0], a = ring(0.55, 0.19), b = ring(1, 0);
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n, c = i % 2 ? kit.trim : kit.shirt; P.quad(a[j], a[i], top, top, c); P.quad(b[j], b[i], a[i], a[j], c, { shade: [0.86, 1] }); P.rod([0, H - 0.02, 0], [a[i][0], H + 0.17, a[i][2]], 0.004, "#8f9492", 3); P.rod([a[i][0], H + 0.175, a[i][2]], [b[i][0], H - 0.005, b[i][2]], 0.004, "#8f9492", 3); }
+    P.rod([0, -0.02, 0], [0, H + 0.33, 0], 0.0085, "#9da2a2", 6); P.rod([0, -0.16, 0], [0, 0.07, 0], 0.017, "#2a241f", 7);
+  });
+}
+
+export function recPeople(T: any, c: RecPeopleKit, P: PaintBag): RecPeople {
+  const make = (who: string, skin: string, hair: string, kind: any, colours: any) => {
+    const m: Person3D = makePerson3d(T, c.SK, c.charG, c.animG, { outline: c.outline, castShadow: false, who });
+    dressPerson3d(T, m, { skin, hair, kit: c.kit, number: null }); dressCloth(T, m, kind, who, { colours, whiteBalance: HOME_WB }); relaxHands(T, m);
+    return m;
+  };
+  const local = (x: number, y: number, z: number, at: { x: number; z: number; yaw: number }) => new T.Vector3(at.x + x * Math.cos(at.yaw) + z * Math.sin(at.yaw), y, at.z - x * Math.sin(at.yaw) + z * Math.cos(at.yaw));
+  const cull = (m: Person3D) => { for (const sk of [m.body, m.outline] as any[]) { sk.frustumCulled = false; } };
+
+  // ── on the bench, under the umbrella ──
+  const B = { ...SPOTS.bench }, sitAt = local(-0.36, 0, 0, B);
+  const sat = make("garden-bench-4", "#c68642", "#6a6660", "hoodie", { top: "#5a6470", trousers: "#33383f", shoes: "#d9d6cc" }); cull(sat);
+  sat.root.rotation.y = B.yaw; sat.root.position.set(sitAt.x, 0, sitAt.z);
+  const sit = sat.actions.sitidle ?? sat.actions.idle; sit.setEffectiveWeight(1); sit.timeScale = 0; sit.time = 0.45; sat.mixer.update(0); sat.root.updateMatrixWorld(true);
+  { const hp = new T.Vector3(), want = local(-0.36, 0, -0.05, B); sat.bones.Hips.getWorldPosition(hp); sat.root.position.x += want.x - hp.x; sat.root.position.z += want.z - hp.z; sat.root.position.y += 0.56 - hp.y; sat.root.updateMatrixWorld(true); sat.bones.Hips.getWorldPosition(hp); const u = seatUnder(T, sat, hp); if (isFinite(u)) sat.root.position.y += 0.472 - u; sat.root.updateMatrixWorld(true); }
+  // his right hand has the handle, in front of his chest; the canopy sits over him, a little back
+  const grip = local(-0.36 - 0.12, 1.03, 0.27, B), lean = local(0.05, 0, -0.16, { x: 0, z: 0, yaw: B.yaw });
+  umbrella(T, P, grip, lean, c.kit);
+
+  // ── getting the washing in ──
+  const W = SPOTS.washer, wash = make("garden-bench-3", "#8d5524", "#2b1b10", "tee", { top: "#c9b48a", trousers: "#3d4a63", shoes: "#cfccc2" }); cull(wash);
+  wash.root.rotation.y = W.yaw; wash.root.position.set(W.x, 0, W.z);
+  const idle = wash.actions.idle, pick = wash.actions.pickup; idle.setEffectiveWeight(1); idle.time = 0.8; if (pick) { pick.setEffectiveWeight(0); pick.timeScale = 0; }
+  const ROUND = 9.5, tmp = new T.Vector3(), pole = new T.Vector3();
+  const arm = (m: Person3D, side: "Left" | "Right", target: any, out: number, at: { x: number; z: number; yaw: number }, w: number) => {
+    const b = m.bones; if (!b[`${side}Arm`] || w <= 0.001) return; pole.copy(local(side === "Left" ? out : -out, -0.6, -0.25, { x: 0, z: 0, yaw: at.yaw })).normalize();
+    solveArm(T, b[`${side}Arm`], b[`${side}ForeArm`], b[`${side}Hand`], target, pole, w);
+  };
+  const ease = (k: number) => { const q = Math.max(0, Math.min(1, k)); return q * q * (3 - 2 * q); };
+  const poseSat = (t: number) => { sit.time = 0.45 + 0.05 * Math.sin(t * 0.9); sat.mixer.update(0); sat.root.updateMatrixWorld(true); arm(sat, "Right", tmp.copy(grip), 0.7, B, 1); };
+  const poseWash = (t: number, dt: number) => {
+    // two pegs off with both hands up at the line, the thing comes down to his chest, he drops it in the basket, up again
+    const u = t % ROUND, down = ease((u - 4.6) / 0.8), away = ease((u - 5.6) / 0.6) * (1 - ease((u - 8.2) / 0.7)), up = 1 - ease((u - 5.4) / 0.5) + ease((u - 8.5) / 0.8);
+    if (pick) { const len = pick.getClip().duration; pick.time = Math.min(len * 0.98, Math.max(0, ((u - 5.6) / 3) * len)); pick.setEffectiveWeight(away); idle.setEffectiveWeight(1 - away); }
+    wash.mixer.update(dt); wash.root.updateMatrixWorld(true);
+    const fid = Math.sin(t * 7) * 0.012, y = SPOTS.line.y - 0.075 - down * 0.62, f = 0.4 - down * 0.06, spread = 0.2 + 0.05 * Math.sin(t * 0.7) - down * 0.08, w = Math.max(0, Math.min(1, up)) * (1 - away);
+    arm(wash, "Right", local(-spread, y + fid, f, W), 0.75, W, w); arm(wash, "Left", local(spread - 0.03, y - fid - 0.03, f - 0.02, W), 0.75, W, w);
+  };
+  poseSat(0); poseWash(0.6, 0);
+  let on = [true, true];
+  return {
+    roots: [sat.root, wash.root],
+    update(t, dt, seen) {
+      on = [seen(sat.root.position.x, 0.9, sat.root.position.z, 1.2), seen(W.x, 1.1, W.z, 1.3)];
+      sat.root.visible = on[0]; wash.root.visible = on[1];
+      if (on[0]) poseSat(t); if (on[1]) poseWash(t + 0.6, dt);
+    },
+  };
+}
