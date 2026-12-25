@@ -6,6 +6,7 @@ import type { Archetype, AvatarGlyph, MediaAccount, Platform, Tag, VoiceProfile 
 import { kitsOf } from "../kits";
 import { hashSeed, initialsOf, rngFor, shortClub, surname } from "./grammar";
 import { footballTwitterOn } from "./updateFlags";
+import { cutText } from "../cleanText";
 import { CLUB_ADMIN, RENAMED, personaAccounts } from "./twitter/personas";
 import { divisionOf, leagueNameFor, inLowerLeagueTrophy, type CareerDivision } from "../calendar";
 
@@ -470,7 +471,7 @@ export function selfAccount(career: CareerState): MediaAccount {
   const rng = rngFor("self", name);
   return {
     id: "@self",
-    handle: `@${career.player.firstName[0]?.toLowerCase() ?? "x"}${surname(name).toLowerCase().replace(/[^a-z]/g, "")}${career.squadNumber ?? ""}`,
+    handle: `@${cutText(career.player.firstName, 1).toLowerCase() || "x"}${surname(name).toLowerCase().replace(/[^a-z]/g, "")}${career.squadNumber ?? ""}`,
     name,
     archetype: "teammate",
     platform: "instagram",

@@ -8,8 +8,11 @@
  * Read at the moment it matters (a new chance, a new run), never cached, so
  * flipping it in Settings takes effect on the next chance without a reload.
  *
- * Keepers: New | Old row kept, default New (Harry, 12 Oct 2026: "keep the
- * keeper toggle on but default it to new … haven't tested enough yet").
+ * Keepers and Keeper realism: decided, New for everyone, no row (Harry, card
+ * M36, Dec 2026). What an old phone saved for them is never read.
+ *
+ * Knuckleball & power shot: decided, in the game for everyone, no row (card
+ * M35, 25 Dec 2026). When each one opens: lib/star/mechanics.ts.
  *
  * Decided, no toggle (12 Oct 2026): Dribble runs (New),
  * Clearances (always on), Chance mix (removed: the basic mix), Match camera
@@ -21,11 +24,6 @@
 export type GameplayVersion = "new" | "old";
 
 export const GAMEPLAY_SWITCHES = {
-  keepers: {
-    label: "Keepers",
-    newText: "Top corners beat them more, weaker keepers are slower, players in front block their view, trial free kicks and penalties easier.",
-    oldText: "The keepers from before 5 Oct 2026.",
-  },
   keeperPro: {
     label: "Keeper pro (testing)",
     // Leo, 12 Oct 2026: "id rather keep things how they are … make em options to test out".
@@ -47,13 +45,6 @@ export const GAMEPLAY_SWITCHES = {
     defaultVersion: "old",
     newText: "Where you hit the ball sets how high it arrives (top = low, middle = hip height, below = top corner). Real spread off your aim, shown as a cone on the arrow; harder, volleys, headers, long shots and a man in your face spread more. Clean contact is truer, a sliced or scuffed one is punished.",
     oldText: "Shots from before 11 Oct 2026: a tap in the middle of the ball often flies at the bar, and almost no spread off the arrow.",
-  },
-  knucklePower: {
-    label: "Knuckleball & power shot (testing)",
-    // Leo, 12 Oct 2026: "id rather keep things how they are … make em options to test out".
-    defaultVersion: "old",
-    newText: "Hit a hard shot through the dead centre of the ball and it knuckles (wobbles late). A ⚡ Power shot button on the aim screen: wind up, then hit the green circle fast for up to 1.5x pace.",
-    oldText: "No knuckleball and no power shot (test match only).",
   },
   matchFlow: {
     label: "Match flow (testing)",
@@ -97,14 +88,6 @@ export const GAMEPLAY_SWITCHES = {
     newText: "Players are the shape of a man: widest at the feet, narrow at the head, nothing above the head unless they jump. Men really jump for a ball in the air (a team-mate for a ball played to him gets a little extra). A shot or chip over a team-mate's head goes over him; a chip over a keeper off his line has a real chance.",
     oldText: "Hitboxes from before 14 Oct 2026: a tall cylinder as wide at the head as at the feet; any team-mate within 2 m took a ball below 2.6 m, whoever it was for.",
   },
-  keeperFinish: {
-    label: "Keeper realism (Leo)",
-    // Leo, 14 Oct 2026 (round 16): "there are not enough ways to score … the
-    // goalie seems to save almost everything if he's close to it." Default New:
-    // he asked for it directly. keeperBrain.ts KEEPER_FINISH.
-    newText: "A low ball across the keeper to the far post (the Henry finish) beats him far more often, a harder top-corner shot is harder to reach, and the bottom corners from distance go in at real rates. Shots at him stay his.",
-    oldText: "The keeper's reach from before 14 Oct 2026.",
-  },
 } as const;
 
 export type GameplaySwitch = keyof typeof GAMEPLAY_SWITCHES;
@@ -134,11 +117,15 @@ export function setGameplayVersion(s: GameplaySwitch, v: GameplayVersion): void 
   } catch { /* private window: stays on the default */ }
 }
 
-export const oldKeepers = () => gameplayVersion("keepers") === "old";
 export const oldKeeperPro = () => gameplayVersion("keeperPro") === "old";
 export const oldBallPhysics = () => gameplayVersion("ballPhysics") === "old";
 export const oldShots = () => gameplayVersion("shotsPro") === "old";
 export const oldMatchFlow = () => gameplayVersion("matchFlow") === "old";
 export const oldKeeperFeel = () => gameplayVersion("keeperFeel") === "old";
 export const oldHitboxes = () => gameplayVersion("hitboxes") === "old";
-export const oldKeeperFinish = () => gameplayVersion("keeperFinish") === "old";
+
+/** Keeper realism (keeperBrain.ts KEEPER_FINISH, Leo round 16) is always on in
+ *  the game. Only the tests turn it off, to measure the keeper underneath. */
+const FINISH_OFF = "__starKeeperFinishOff";
+export const oldKeeperFinish = () => (globalThis as Record<string, unknown>)[FINISH_OFF] === true;
+export function keeperFinishOffForTests(off: boolean): void { (globalThis as Record<string, unknown>)[FINISH_OFF] = off; }

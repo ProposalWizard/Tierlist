@@ -18,6 +18,10 @@
   "chatgpt": [41, 19, 22]
  },
 
+ "messages_sent": { "claude": 4, "chatgpt": 3 },
+ "lines_of_code": { "claude": 6213, "chatgpt": 4874 },
+ "series_before": { "v79": "claude" },
+
  "last_message": {
   "claude": {
    "full": "TEST MESSAGE. The game is finished and it opens from index.html. I played two full seasons to check the table adds up, and I fixed the bug where nobody could get sacked. Good luck keeping them up. More test words after the part we read out.",

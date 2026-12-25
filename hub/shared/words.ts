@@ -25,7 +25,7 @@ const LIMITS: Record<string, Limits> = {
   "instagram/static": L({ captionMax: 2200, captionShown: 55, hashtagsMax: 5, hashtagsGood: [0, 3], bytesMax: 8 * MB, imagesMax: 10, ratios: ["4:5", "3:4", "1:1"], links: false }),
   "facebook_page/short": L({ secondsMin: 3, secondsMax: 90, ratios: ["9:16"] }),
   "facebook_page/long": L({ hasTitle: true, titleMax: 255, ratios: ["16:9", "4:5", "9:16"] }),
-  "facebook_page/static": L({ hashtagsGood: [0, 0], ratios: ["4:5", "1:1"], imagesMax: 10 }),
+  "facebook_page/static": L({ hashtagsGood: [0, 0], ratios: ["4:5", "1:1"], bytesMax: 10 * MB, imagesMax: 10 }),
   "tiktok/short": L({ captionMax: 2200, hashtagsMax: 5, hashtagsGood: [3, 5], secondsMin: 3, secondsMax: 600, bytesMax: 4 * GB, ratios: ["9:16"], links: false }),
   "tiktok/long": L({ captionMax: 2200, hashtagsMax: 5, hashtagsGood: [3, 5], secondsMin: 3, secondsMax: 600, bytesMax: 4 * GB, ratios: ["9:16", "16:9"], links: false }),
   "tiktok/static": L({ hasTitle: true, titleMax: 90, captionMax: 4000, hashtagsMax: 5, hashtagsGood: [3, 5], bytesMax: 20 * MB, imagesMax: 35, ratios: ["9:16", "3:4", "4:5"], links: false }),
@@ -36,26 +36,34 @@ export const limitsFor = (p: Platform, k: Kind): Limits => LIMITS[`${p}/${k}`] ?
 
 /** Letters as people count them (an emoji is one). */
 export const letters = (s: string) => [...s].length;
-/** X counts a link as 23 and an emoji as 2. */
+/** Cut into what a person sees as one letter: a flag or a family is one piece, whatever it is made of. */
+const seg = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter("en", { granularity: "grapheme" }) : null;
+export const pieces = (s: string): string[] => (seg ? Array.from(seg.segment(s), (x) => x.segment) : [...s]);
+const isEmoji = (g: string) => (/\p{Extended_Pictographic}/u.test(g) && !/^[©®™]$/.test(g)) || /\p{Regional_Indicator}|\u20e3/u.test(g);
+/** A web address as X sees one: with https, or a plain "knowitball.co.uk". */
+const WEB = /https?:\/\/\S+|(?<![\w@.-])(?:[a-z0-9-]+\.)+(?:com|co\.uk|uk|net|org|io|gg|tv|app|me|fm|football)(?![\w-])(?:\/\S*)?/gi;
+/** Does X see a link in these words? It charges far more for a post with one. */
+export const hasWebLink = (s: string) => s.search(WEB) >= 0;
+/** X counts a link as 23 and an emoji as 2, even a flag. Most signs outside our alphabet are 2 as well. */
 export function xLength(s: string): number {
-  const links = s.match(/https?:\/\/\S+/g) ?? [];
-  const rest = s.replace(/https?:\/\/\S+/g, "");
-  let n = links.length * 23;
-  for (const ch of rest) n += ch.codePointAt(0)! > 0x10ff && !/[\u2010-\u201f\u2032-\u2037]/.test(ch) ? 2 : 1;
+  const t = s.normalize("NFC"); let n = (t.match(WEB) ?? []).length * 23;
+  for (const g of pieces(t.replace(WEB, ""))) { if (isEmoji(g)) { n += 2; continue; } for (const ch of g) { const c = ch.codePointAt(0)!; n += c <= 0x10ff || (c >= 0x2000 && c <= 0x200d) || (c >= 0x2010 && c <= 0x201f) || (c >= 0x2032 && c <= 0x2037) ? 1 : 2; } }
   return n;
 }
-export const lengthFor = (p: Platform, s: string) => (p === "x" ? xLength(s) : letters(s));
+/** The other places count the way a computer does, so an emoji can be 2 or more. TikTok says so; the rest don't say, so we take the strict way: what passes here is never refused there. */
+export const lengthFor = (p: Platform, s: string) => (p === "x" ? xLength(s) : s.length);
 
 export const cleanTag = (t: string) => t.trim().replace(/^#+/, "").replace(/[^\p{L}\p{N}_]/gu, "");
 export const cleanTags = (ts: string[] | undefined) => { const seen = new Set<string>(); return (ts ?? []).map(cleanTag).filter((t) => t && !seen.has(t.toLowerCase()) && seen.add(t.toLowerCase())); };
+/** Tags that sort our own things (not hashtags): "#Quiz", "quiz" and " Quiz" are one tag, written the way it was first. A to Z. */
+export const tidyTags = (ts: readonly string[]): string[] => { const m = new Map<string, string>(); for (const t of ts) { const v = t.replace(/^\s*#+/, "").trim(); if (v && !m.has(v.toLowerCase())) m.set(v.toLowerCase(), v); } return [...m.values()].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base", numeric: true })); };
 /** "#football #ucl" typed by a person → ["football","ucl"] */
 export const readTags = (s: string) => cleanTags(s.split(/[\s,]+/));
 
 function cut(s: string, max: number | null, p: Platform = "youtube"): string {
   if (max == null || lengthFor(p, s) <= max) return s;
-  const words = s.split(/(\s+)/); let out = "";
-  for (const w of words) { if (lengthFor(p, out + w) > max - 1) break; out += w; }
-  return (out.trimEnd() || [...s].slice(0, max - 1).join("")) + "…";
+  const room = max - lengthFor(p, "…"), fits = (parts: string[]) => { let out = ""; for (const w of parts) { if (lengthFor(p, out + w) > room) break; out += w; } return out; };
+  return (fits(s.split(/(\s+)/)).trimEnd() || fits(pieces(s))) + "…";
 }
 const same = (a: string, b: string) => a.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "").startsWith(b.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "").slice(0, 24));
 
@@ -66,20 +74,13 @@ export interface AccountWords { hashtags?: string[]; footer?: string }
 export function fitWords(base: Words & { title: string }, p: Platform, k: Kind, acc: AccountWords = {}): Words {
   const l = limitsFor(p, k), title = base.title.trim(), cap = (base.caption ?? "").trim();
   const want = l.hashtagsGood[1], tags = cleanTags([...(base.hashtags ?? []), ...(acc.hashtags ?? [])]).slice(0, want);
-  const foot = (acc.footer ?? "").trim();
-  if (l.hasTitle && p !== "facebook_page") {
-    const caption = [cap || title, foot].filter(Boolean).join("\n\n");
-    return clean({ title: cut(title, l.titleMax), caption: cut(caption, l.captionMax), hashtags: tags, tags: p === "youtube" ? keywords(base) : undefined, link: l.links ? base.link : undefined, firstComment: base.firstComment });
-  }
-  const gap = p === "tiktok" || p === "x" ? " " : "\n\n";
-  let caption = !cap ? title : same(cap, title) ? cap : `${title}${gap}${cap}`;
-  if (foot) caption += `\n\n${foot}`;
-  const spare = p === "x" ? tags.reduce((n, t) => n + t.length + 2, 0) + (base.link ? 24 : 0) : 0;
-  if (l.captionMax != null) {
-    if (p === "x" && lengthFor(p, caption) > l.captionMax - spare) caption = title;
-    caption = cut(caption, l.captionMax - spare, p);
-  }
-  return clean({ title: l.hasTitle ? cut(title, l.titleMax) : undefined, caption, hashtags: tags, link: l.links ? base.link : undefined, firstComment: base.firstComment });
+  const foot = (acc.footer ?? "").trim(), link = l.links ? base.link : undefined;
+  // The hashtags, the link and the account's own last line count too, so the caption is what gives way.
+  const room = l.captionMax == null ? null : l.captionMax - (lengthFor(p, sentText(p, k, { caption: "x", hashtags: tags, link }).text) - 1) - (foot ? lengthFor(p, foot) + 2 : 0);
+  const fit = (s: string) => [cut(s, room, p), foot].filter(Boolean).join("\n\n");
+  if (l.hasTitle && p !== "facebook_page") return clean({ title: cut(title, l.titleMax), caption: fit(cap || title), hashtags: tags, tags: p === "youtube" ? keywords(base) : undefined, link, firstComment: base.firstComment });
+  const caption = !cap ? title : same(cap, title) ? cap : `${title}${p === "tiktok" || p === "x" ? "\n" : "\n\n"}${cap}`;
+  return clean({ title: l.hasTitle ? cut(title, l.titleMax) : undefined, caption: fit(p === "x" && room != null && lengthFor(p, caption) > room ? title : caption), hashtags: tags, link, firstComment: base.firstComment });
 }
 function keywords(base: Words & { title: string }): string[] {
   const out: string[] = []; let n = 0;
@@ -108,3 +109,18 @@ export function sentText(p: Platform, k: Kind, w: Words): { title: string; text:
   const text = [w.caption?.trim(), l.links || p === "youtube" ? w.link?.trim() : "", tags].filter(Boolean).join(join);
   return { title: l.hasTitle ? (w.title ?? "").trim() : "", text };
 }
+
+/** Where a place stops showing the words until somebody taps "more": what everyone sees, and the rest. Only where the number is known. */
+export interface Seen { title: [string, string]; text: [string, string] }
+export function seenText(p: Platform, k: Kind, w: Words): Seen {
+  const l = limitsFor(p, k), t = sentText(p, k, w);
+  const at = (s: string, max: number | null, line: boolean): [string, string] => {
+    const end = line ? s.indexOf("\n") : -1, first = end > 0 ? s.slice(0, end) : s; if (max == null || (max >= (l.captionMax ?? Infinity) && end < 0)) return [s, ""];
+    let out = ""; for (const g of pieces(first)) { if (lengthFor(p, out + g) > max) break; out += g; } return [out, s.slice(out.length)];
+  };
+  return { title: at(t.title, l.titleShown, false), text: p === "x" ? [t.text, ""] : at(t.text, l.captionShown, true) };
+}
+/** YouTube counts its search tags with their commas, and two more for a tag with a space in it. */
+export const tagLetters = (tags: string[] | undefined) => (tags ?? []).reduce((n, t) => n + t.length + (/\s/.test(t) ? 2 : 0) + 1, 0) - (tags?.length ? 1 : 0);
+/** Every hashtag that is really in the text, typed in the caption or in its own box. */
+export const hashtagsIn = (text: string) => text.match(/(?<![\p{L}\p{N}_&/])#[\p{L}\p{N}_]*\p{L}[\p{L}\p{N}_]*/gu) ?? [];

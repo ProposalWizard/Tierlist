@@ -18,6 +18,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { buildRoom } from "../world3d/roomsPlace";
 import { buildTransitionSet } from "./transitionSets";
 import { buildStoryOutSet, isStoryOut } from "./storySetsOut";
+import { buildCareerRoom, isCareerRoom } from "./careerRooms";
 import { buildStorySetIn, isStoryPlaceIn } from "./storySetsIn";
 
 export interface SetOpts { shirt: string; trim: string; club: string; lamps: { intensity: number; color: string }; seed: number; night: boolean; /** The script's set.options (the transition sets: car, tier). */ options?: Record<string, string | number | boolean> }
@@ -35,6 +36,7 @@ const CUT_ROOM_INFO = {
 export function buildSet(T: any, kit: StyleKit, tier: Quality3d, id: LocationId, o: SetOpts): BuiltSet {
   if (isStoryOut(id)) return buildStoryOutSet(T, kit, tier, id, o); // the story mode's places outside
   if (isStoryPlaceIn(id)) { const s = buildStorySetIn(T, kit, id, o); s.group.name = `set:${id}`; return s; }
+  if (isCareerRoom(id)) return buildCareerRoom(T, tier, id, o);
   const G = new T.Group();
   G.name = `set:${id}`;
   const disp: any[] = [];
@@ -316,7 +318,7 @@ export function buildSet(T: any, kit: StyleKit, tier: Quality3d, id: LocationId,
   else if (id === "car") buildCar();
   else if (id === "lounge") buildLounge();
   // the canteen is the compound's own room (the 3D world build): imported, never copied
-  else if (id === "canteen") buildRoom("canteen", { THREE: T, scene: G, prof: { anisotropy: 4, shadows: tier === "high" }, kit: { shirt: o.shirt, trim: o.trim }, club: o.club, mergeGeometries, RoundedBox: RoundedBoxGeometry, info: CUT_ROOM_INFO });
+  else if (id === "canteen" || id === "reception") buildRoom(id, { THREE: T, scene: G, prof: { anisotropy: 4, shadows: tier === "high" }, kit: { shirt: o.shirt, trim: o.trim }, club: o.club, mergeGeometries, RoundedBox: RoundedBoxGeometry, info: CUT_ROOM_INFO });
   else if (id === "pub") buildTableRoom(true);
   else if (id === "street") buildStreet();
 

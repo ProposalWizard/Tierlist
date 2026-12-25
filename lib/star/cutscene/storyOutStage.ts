@@ -44,6 +44,8 @@ export class Signs {
   mesh(S: Stage, o: { lit?: boolean } = {}): any { void o; const t = S.keep(tex(S.T, this.c, { aniso: 8 })), m = S.keep(paintMat(S.kit, S.lit, { map: t })), me = this.bag.mesh(m, { cast: false, pass: true, name: "signs" }); S.keep(me.geometry); return me; }
 }
 
+export type Put = [number, number] | null;
+export type Move = (loop: [number, number][], was: Put, fixed?: boolean) => Put;
 /** What a place is built on: its group, its light groups, its switches, what to throw away after. */
 export class Stage {
   readonly G: any; readonly lit = litBank(); readonly low: boolean; readonly mood: string; t = 0;
@@ -51,7 +53,14 @@ export class Stage {
   readonly mirror: Mirror | null; private groundMesh: any = null; private skyMesh: any = null;
   private own: any[] = []; private ups: ((t: number) => void)[] = [];
   private sws = new Map<string, { from: number; to: number; at: number; dur: number; apply?: (v: number) => void; last: number }>();
-  calls: Record<string, (o: any) => void> = {};
+  calls: Record<string, (o: any) => void> = { room: (q: { move: Move }) => this.crowds.forEach((f) => f(q.move)) };
+  private crowds: ((move: Move) => void)[] = [];
+  /**
+   * Everybody who is only a simple body (no face, no fingers) goes in here. Story mode calls room({ move }) on every cut:
+   * `move` is given all the places he will be, and says how far to put him down from there, or null: leave him out.
+   * `fixed`: he walks a pavement, he cannot be put anywhere else. (storyMode/room.ts; tests/star/storyStage.mts)
+   */
+  room(f: (move: Move) => void) { this.crowds.push(f); }
   constructor(readonly T: any, readonly kit: StyleKit, tier: Quality3d, readonly id: StoryOutId, readonly o: SetOpts) {
     this.G = new T.Group(); this.G.name = `set:${id}`; this.low = tier === "low"; this.mirror = this.low ? null : this.keep(new Mirror(T));
     // the director hands a set its mood's lamps: that is how a place knows its mood
@@ -152,8 +161,11 @@ export function traffic(S: Stage, v: Vehicle | null, o: { in: [number, number][]
  * look to a call (one draw): coats of different colours, hoods up or an umbrella each if it is raining.
  */
 export function passers(S: Stage, look: Parameters<typeof passer>[1], ways: { from: [number, number]; to: [number, number]; v?: number; wait?: number; off?: number; coat: string; size?: number; /** up on a walkway */ y?: number; /** he stands where he is, turned this way (radians) */ still?: number }[]) {
-  const { T, kit } = S, people = new Limbs(T, kit, passer(T, look), ways.length, ways.map((w) => w.coat), { lean: 0.03, bob: 0.018 }), d = new Decals(T); S.add(people.mesh); S.keep(people); void d;
+  const { T, kit } = S, people = new Limbs(T, kit, passer(T, look), ways.length, ways.map((w) => w.coat), { lean: 0.03, bob: 0.018 }), d = new Decals(T); S.add(people.mesh); S.keep(people); void d; people.mesh.name = "men";
+  const put: Put[] = ways.map(() => [0, 0]);
+  S.room((move) => ways.forEach((w, i) => { put[i] = move(w.still !== undefined ? [w.from] : Array.from({ length: 60 }, (_, k): [number, number] => [w.from[0] + ((w.to[0] - w.from[0]) * k) / 59, w.from[1] + ((w.to[1] - w.from[1]) * k) / 59]), put[i], true); }));
   S.onTime((t) => ways.forEach((w, i) => {
+    if (!put[i]) { people.set(i, { x: w.from[0], z: w.from[1], yaw: 0, gone: 0, go: 0, y: -30 }, 1.32); return; }
     if (w.still !== undefined) { people.set(i, { x: w.from[0], z: w.from[1], yaw: w.still + Math.sin(t * 0.31 + i) * 0.12, gone: 0, go: 0, y: w.y ?? 0 }, 1.32, w.size ?? 1); return; }
     const L = Math.hypot(w.to[0] - w.from[0], w.to[1] - w.from[1]), v = w.v ?? 1.25, T0 = L / v, round = T0 + (w.wait ?? 6), k = (((t + (w.off ?? 0)) % round) + round) % round, on = k < T0, gone = k * v;
     people.set(i, { x: w.from[0] + ((w.to[0] - w.from[0]) * gone) / L, z: w.from[1] + ((w.to[1] - w.from[1]) * gone) / L, yaw: Math.atan2(w.to[0] - w.from[0], w.to[1] - w.from[1]), gone, go: on ? 1 : 0, y: on ? w.y ?? 0 : -30 }, 1.32, w.size ?? 1);

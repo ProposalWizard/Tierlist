@@ -28,8 +28,8 @@
  *     loses pace and line — and the strike screen says which.
  *
  *  4. THE KNUCKLEBALL AND THE POWER SHOT, moved from the test match
- *     (canvasEngineTest.ts, /star-match-dev) behind their own switch
- *     ("knucklePower"). A knuckleball is a hard strike through the dead centre
+ *     (canvasEngineTest.ts, /star-match-dev). In the game since 25 Dec 2026
+ *     (card M35); each opens at its own stats (lib/star/mechanics.ts). A knuckleball is a hard strike through the dead centre
  *     of the ball (no spin), and wobbles late. A power shot winds up while the
  *     defence closes, then a green circle: hit it fast for up to 1.5x pace.
  *
@@ -49,7 +49,6 @@ import { fieldApplies, fieldContact, struckAtGoal } from "./shotFeel";
 // ─────────────────────────────────────────────────────────────────────────
 
 export const shotsPro = () => gameplayVersion("shotsPro") === "new";
-export const knucklePowerOn = () => gameplayVersion("knucklePower") === "new";
 
 // ─────────────────────────────────────────────────────────────────────────
 //  Which strikes the model touches

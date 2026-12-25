@@ -17,7 +17,7 @@ Read it like a player before you build: `npx tsx scripts/story-mode/read.mts lie
 | `run.ts` | plays it, pure: `startStory`, `step` → a beat (`scene`, `line`, `narr`, `dir`, `choice`, `play`, `chapter-end`, `ending`), `answer`, `played`, `nextChapter`, `afterCredits` |
 | `check.ts`, `tests/star/storyMode.mts` | finds mistakes, plays it 1,500 times |
 
-72 scenes, 17 matches (36 set chances), 64 choices, 5 endings, about 45 minutes a go.
+77 scenes, 33 matches (about 44 kicks a go), 81 choices, 5 endings, about 56 minutes a go (second draft, 25 Dec).
 
 ## The directions in the script (never shown to the player)
 `[cam wide]` the place · `[cam marv]` a medium shot of him · `[cam close marv]` · `[cam two dad you]` both of them, the first named nearer the lens's favour · `[cam over you len]` over your shoulder at him · `[cam hands marv]` · `[cam prop newspaper]` a close shot of a thing · `[cam pov]` · `[cam wide pitch]`
@@ -31,7 +31,7 @@ The same person looks the same in every scene. Use the people presets nearest to
 |---|---|---|
 | you | Jamie Rook, 19 | short messy **dark brown** hair, light olive skin, medium build, clean-shaven. Grey hoodie and joggers at home; the club's training top at work |
 | marv | Marv Devlin, 19 | **ginger**, taller, thin, freckles, big easy grin. Ch 1: the old navy Feathers shirt, soaked; then a wet T-shirt, socks and sliders. Car wash: dark green polo and apron. After the debut: an amber scarf |
-| dad | Gary "Gaz" Rook, 48 | dark hair going thin, grey stubble, big old navy coat he never takes off |
+| dad | Tony "Tone" Rook, 48 | dark hair going thin, grey stubble, big old navy coat he never takes off |
 | mum | Dee Rook, 46 | dark hair clipped up, a hairdresser's black tunic |
 | cass | Cass Devlin, 26 | ginger ponytail, green parka, lanyard |
 | len | Len Purvis, 71 | white hair, flat cap, glasses, long beige mac; a tartan flask |
@@ -44,7 +44,7 @@ The same person looks the same in every scene. Use the people presets nearest to
 | keith, baz | landlord, car-wash boss | stout, polo shirt; cap and apron |
 | rep1, rep2, ref, steward | press, referee, steward | smart casual; black kit; orange hi-vis |
 
-Colours: **Kingsmoor City** (yours) amber shirt, black shorts, your number 39. **Stanmere United** red and white. **Dunmere** white. **Ashcombe Town** green. **The Feathers** faded navy, no sponsor, number 9. **The Red Lion** dark red. No real club, person or brand anywhere, on any sign.
+Colours: **Kingsmoor City** (yours) amber shirt, black shorts, your number 39. **Stanmere United** red and white. **Tarnwick** white. **Ashcombe Town** green. **The Feathers** faded navy, no sponsor, number 9. **The Red Lion** dark red. No real club, person or brand anywhere, on any sign.
 
 ## The look
 - Use the soft light everywhere: `createDirector(el, script, { light: "soft" })` (new option, 25 Dec). The old light made the pub a dark orange murk with black corners. **Faces must be readable without effort in every scene, night scenes too**: a night has a street lamp, a shop window or a dashboard on the face, never black.

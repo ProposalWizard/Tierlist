@@ -28,6 +28,7 @@ uniform float cNear, cFar, exposure, time, dpr;
 uniform float edge, edgeW, posterize, posterMix, halftone, grain, bloom, bloomThresh, sat, contrast, vignette, palette, dither;
 uniform vec3 edgeColor, tint, lift, burstColor;
 uniform float burst, impact, lite, skinFix;
+uniform vec4 behind;
 varying vec2 vUv;
 
 float linD(float d) { float z = d * 2.0 - 1.0; return (2.0 * cNear * cFar) / (cFar + cNear - z * (cFar - cNear)); }
@@ -60,6 +61,26 @@ void main() {
   vec4 c4 = texture2D(tColor, vUv);
   vec3 c = c4.rgb;
   float skinK = skinFix > 0.5 ? 1.0 - smoothstep(0.03, 0.09, abs(c4.a - ${TOON_SKIN_MARK.toFixed(2)})) : 0.0;
+
+  // a talk: what is behind the people is a little darker and softer than they are
+  float bk = behind.y > 0.0 ? smoothstep(behind.x, behind.y, linD(texture2D(tDepth, vUv).r)) : 0.0;
+  if (bk > 0.02) {
+    vec3 s = c; float n = 1.0;
+    for (int i = 0; i < 12; i++) {
+      if (lite > 0.5 && i >= 6) break;
+      float a = float(i) * 2.39996, r = sqrt((float(i) + 0.7) / 12.0) * behind.w * bk;
+      vec2 at = vUv + vec2(cos(a) * res.y / res.x, sin(a)) * r;
+      // nobody in front bleeds into it
+      float far = step(behind.x, linD(texture2D(tDepth, at).r));
+      s += min(texture2D(tColor, at).rgb, vec3(2.0)) * far; n += far;
+    }
+    c = s / n;
+    // the bright things come down more than the dark ones, so the place stays readable
+    float l = max(max(c.r, c.g), c.b);
+    c *= mix(1.0, behind.z / (1.0 + 0.8 * l), bk);
+    // and cooler: a warm wall is the colour of skin, and he sank into it
+    c = mix(c, luma(c) * vec3(0.92, 1.0, 1.1), 0.5 * bk * (1.0 - behind.z) * 2.0);
+  }
 
   // glow: two rings of bright samples
   if (bloom > 0.0) {
@@ -169,7 +190,7 @@ export function makeStylePost(T: any, renderer: any): StylePost {
   const rts: Record<"lin" | "near", any> = { lin: mkRT(false), near: mkRT(true) };
   const u: Record<string, { value: any }> = {
     tColor: { value: null }, tDepth: { value: null }, res: { value: new T.Vector2(1, 1) },
-    cNear: { value: 0.1 }, cFar: { value: 300 }, exposure: { value: 1 }, time: { value: 0 }, dpr: { value: 1 },
+    behind: { value: new T.Vector4(0, 0, 1, 0) }, cNear: { value: 0.1 }, cFar: { value: 300 }, exposure: { value: 1 }, time: { value: 0 }, dpr: { value: 1 },
     edge: { value: 0 }, edgeW: { value: 1 }, posterize: { value: 4 }, posterMix: { value: 0 }, halftone: { value: 0 },
     grain: { value: 0 }, bloom: { value: 0 }, bloomThresh: { value: 1 }, sat: { value: 1 }, contrast: { value: 1 },
     vignette: { value: 0 }, palette: { value: 0 }, dither: { value: 0 },
@@ -214,6 +235,8 @@ export function makeStylePost(T: any, renderer: any): StylePost {
       u.time.value = (performance.now() - t0) / 1000;
       u.dpr.value = look.pixel ? 1 : dpr;
       u.exposure.value = look.exposure;
+      const bh = full ? look.behind : undefined;
+      if (bh) u.behind.value.set(bh.from, bh.to, bh.dim, bh.soft); else u.behind.value.set(0, 0, 1, 0);
       // Low: the pass only scales the pixel picture up (no lines, glow or dots)
       const on = full ? 1 : 0;
       u.edge.value = look.edge * on; u.edgeW.value = look.edgeWidth;

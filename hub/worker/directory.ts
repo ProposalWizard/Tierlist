@@ -1,11 +1,13 @@
 /** The address book as a live object: one for the whole hub. */
 import { gunzipSync, gzipSync } from "node:zlib";
 import { DurableObject } from "cloudflare:workers";
-import { Book, BOOK, type BookName, type Entry, type Me } from "./core/book";
+import { Book, BOOK, type Allowed, type BookName, type ChatTokens, type Client, type Entry, type Knock, type Me, type Phone, type Swap } from "./core/book";
 import { one, type Row, type Val } from "./core/db";
 import { addDays, clockOf, dayOf } from "../shared/time";
 import { HUB, oops, readArgs, z } from "./core/kit";
-import { seal } from "./lib/secret";
+import { take, type Meter, type Tally } from "./core/meter";
+import { newPushKey, type PushKey } from "./engine/push";
+import { seal, unseal } from "./lib/secret";
 import { durableDb } from "./lib/durable";
 import { attempt, got, type Reply } from "./lib/reply";
 import { spaceOf, type Env } from "./env";
@@ -19,8 +21,8 @@ export const APPS = {
 export type AppKind = keyof typeof APPS;
 
 export class Directory extends DurableObject<Env> {
-  private book: Book;
-  constructor(ctx: DurableObjectState, env: Env) { super(ctx, env); this.book = new Book(durableDb(ctx.storage), () => Date.now()); void ctx.blockConcurrencyWhile(async () => this.book.migrate()); }
+  private book: Book; private since: Tally = { read: 0, wrote: 0 };
+  constructor(ctx: DurableObjectState, env: Env) { super(ctx, env); this.book = new Book(durableDb(ctx.storage, this.since), () => Date.now()); void ctx.blockConcurrencyWhile(async () => this.book.migrate()); }
   private async tell(ids: string[]) { for (const id of ids) { const s = this.book.sheet(id); if (s) got(await spaceOf(this.env, id).run(HUB, "people.set", s)); } }
 
   async me(t: string): Promise<Me | null> { return this.book.me(t); }
@@ -32,11 +34,20 @@ export class Directory extends DurableObject<Env> {
   async acceptInvite(t: string, a: Parameters<Book["acceptInvite"]>[1]): Promise<Reply<string | null>> {
     const spaceId = one<{ spaceId: string | null; personId: string | null }>(this.book.db, "SELECT spaceId,personId FROM invites WHERE hash=?", (await import("./lib/secret")).hashed(t)), r = attempt(() => this.book.acceptInvite(t, a)); if (r.ok && spaceId?.spaceId) await this.tell([spaceId.spaceId]); return r;
   }
+  /* the connector's door and its sign-in (worker/connector) */
+  async knock(bearer: string): Promise<Knock | null> { return this.book.knock(bearer); }
+  async client(id: string): Promise<Client | null> { return this.book.client(id); }
+  async addClient(o: { name: string; redirects: string[] }, from: string): Promise<Reply<Client>> { return attempt(() => this.book.addClient(o, from)); }
+  async allowChat(t: string, a: Allowed): Promise<Reply<string>> { return attempt(() => this.book.allowChat(t, a)); }
+  async swap(a: Swap, from: string): Promise<ChatTokens | "slow" | null> { return this.book.swap(a, from); }
+
   /** Anything a signed-in person asks the address book. */
   async ask(t: string, name: string, args: unknown): Promise<Reply<unknown>> {
     const me = this.book.me(t); if (!me) return { ok: false, code: "login", message: "You're signed out. Sign in again." }; let ids: string[] = [];
-    const r = attempt(() => { if (!Object.hasOwn(BOOK, name)) throw oops("bad", `There is no action called "${name}".`); const d = BOOK[name as BookName] as unknown as { args: z.ZodType; run: (b: Book, m: Me, a: unknown) => unknown; changes?: (r: unknown, a: unknown) => string[] }, a = readArgs(d.args, args), v = this.book.db.tx(() => d.run(this.book, me, a)); ids = d.changes?.(v, a) ?? []; return v; });
-    if (r.ok) { await this.tell(ids); if (name === "people.remove") { const a = args as { space: string; personId: string }; await spaceOf(this.env, a.space).drop(a.personId); } if (name === "space.create") await spaceOf(this.env, ids[0]!).wake(); } return r;
+    // A profile with posts on their way can't be put away: they would stop without anyone noticing.
+    const away = name === "space.archive" || name === "space.open" ? String((args as { id?: unknown } | null)?.id ?? "") : ""; if (name === "space.archive" && me.spaces.some((s) => s.id === away)) { const n = await spaceOf(this.env, away).onTheWay(); if (n) return { ok: false, code: "no", message: `${n} post${n === 1 ? " is" : "s are"} on the way out. Cancel ${n === 1 ? "it" : "them"} on the Calendar first.` }; }
+    const r = attempt(() => { if (!Object.hasOwn(BOOK, name)) throw oops("bad", `There is no action called "${name}".`); const d = BOOK[name as BookName] as unknown as { args: z.ZodType; run: (b: Book, m: Me, a: unknown) => unknown; changes?: (r: unknown, a: unknown) => string[]; first?: (b: Book, m: Me, a: unknown) => void }, a = readArgs(d.args, args); d.first?.(this.book, me, a); const v = this.book.db.tx(() => d.run(this.book, me, a)); ids = d.changes?.(v, a) ?? []; return v; });
+    if (r.ok) { await this.tell(ids); if (name === "people.remove") { const a = args as { space: string; personId: string }; await spaceOf(this.env, a.space).drop(a.personId); } if (name === "space.create") await spaceOf(this.env, ids[0]!).wake(); if (name === "space.archive") await spaceOf(this.env, away).close(); if (name === "space.open") await spaceOf(this.env, away).open(); } return r;
   }
 
   /* app keys: in, never out */
@@ -47,13 +58,26 @@ export class Directory extends DurableObject<Env> {
       const v = readArgs(APPS[name as AppKind] as z.ZodType, value) as Record<string, string>, id = v.clientId ?? v.appId ?? `ends in ${v.key!.slice(-4)}`; this.book.db.run("INSERT INTO apps (name,sealed,hint,by,at) VALUES (?,?,?,?,?) ON CONFLICT(name) DO UPDATE SET sealed=excluded.sealed, hint=excluded.hint, by=excluded.by, at=excluded.at", name, seal(this.env.HUB_SECRET, `app/${name}`, v), id.length > 24 ? `${id.slice(0, 14)}…` : id, me.person.id, Date.now()); return { ok: true };
     });
   }
-  async apps(): Promise<{ name: string; hint: string | null; at: number }[]> { return this.book.db.all("SELECT name,hint,at FROM apps WHERE name<>'push' ORDER BY name"); }
+  async apps(t: string): Promise<Reply<{ name: string; hint: string | null; at: number }[]>> { const me = this.book.me(t); return attempt(() => { if (!me) throw oops("login", "You're signed out. Sign in again."); if (!me.person.admin) throw oops("no", "Only the person who runs the hub can see these."); return this.book.db.all("SELECT name,hint,at FROM apps WHERE name<>'push' ORDER BY name"); }); }
   async appSealed(name: string): Promise<string | null> { return one<{ sealed: string }>(this.book.db, "SELECT sealed FROM apps WHERE name=?", name)?.sealed ?? null; }
 
+  /** A profile says what it used since last time and hears what the whole hub used today. This book adds its own. */
+  async tally(t: Tally): Promise<Meter> { const own = take(this.since); return this.book.tally({ read: t.read + own.read, wrote: t.wrote + own.wrote }); }
   async allSpaces() { return this.book.allSpaces(); }
-  /** Phones of the people in a profile. */
-  async phonesOf(spaceId: string): Promise<{ id: string; personId: string; endpoint: string }[]> { return this.book.db.all("SELECT f.id,f.personId,f.endpoint FROM phones f JOIN members m ON m.personId=f.personId WHERE m.spaceId=?", spaceId); }
-  async phoneState(id: string, ok: boolean) { if (ok) this.book.db.run("UPDATE phones SET okAt=? WHERE id=?", Date.now(), id); else this.book.db.run("DELETE FROM phones WHERE id=?", id); }
+  /** Phones of the people in a profile, where they are still signed in. */
+  async phonesOf(spaceId: string): Promise<Phone[]> { return this.book.phonesOf(spaceId); }
+  /** A message arrived there, or its service says there is no such phone any more. Then it gets nothing more, but keeps its place: the browser may have a new address for it (phones.add). */
+  async phoneState(id: string, ok: boolean) { if (ok) this.book.db.run("UPDATE phones SET okAt=? WHERE id=?", Date.now(), id); else this.book.db.run("UPDATE phones SET session='' WHERE id=?", id); }
+  /** The public half of the hub's own keys for messages to phones. The pair is made the first time somebody switches them on; the other half stays sealed, like the app keys. */
+  async pushKey(): Promise<string> {
+    const at = "app/push", had = () => { const s = one<{ sealed: string }>(this.book.db, "SELECT sealed FROM apps WHERE name='push'"); return s ? unseal<PushKey>(this.env.HUB_SECRET, at, s.sealed).public : null; };
+    // Sealed with another master secret, nobody can ever use it again. A new pair is made, and every phone that opens the hub gets it (web/src/lib/push.ts).
+    let k: string | null = null; try { k = had(); } catch { this.book.db.run("DELETE FROM apps WHERE name='push'"); } if (k) return k;
+    // Two people may have asked at the same moment: the first pair that was written down counts.
+    const made = await newPushKey(); this.book.db.run("INSERT OR IGNORE INTO apps (name,sealed,hint,by,at) VALUES ('push',?,NULL,'hub',?)", seal(this.env.HUB_SECRET, at, made), Date.now()); return had()!;
+  }
+  /** A person's way into every profile they are in, for the one question a woken phone asks. */
+  async everywhere(t: string): Promise<Entry[] | null> { const m = this.book.me(t); return m && m.spaces.flatMap((s) => this.book.enter(t, s.id) ?? []); }
 
   /** A copy of the address book every night, next to the profiles' own. Passwords, sign-ins, invites and phones are left out: after a rebuild each person gets a new link. */
   async nightly(): Promise<boolean> {

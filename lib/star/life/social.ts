@@ -12,6 +12,7 @@
  *
  * Each person has a "seen enough of you" limit: 2 social actions a week.
  */
+import { cutText } from "../cleanText";
 import type { CareerState } from "../types";
 import type { LifeMoment } from "./types";
 import { CHATS, EVENTS } from "./book";
@@ -130,7 +131,7 @@ export function chat(c0: CareerState, id: string, rng: () => number, facts?: Fac
   const tm = moveTeamFromPerson(life, id, db);
   if (tm.fellOut) changes.push({ kind: "team-rule", label: `You and ${who} have fallen out. The dressing room takes sides.` });
   if (tm.madeUp) changes.push({ kind: "team-rule", label: `You and ${who} are good again.` });
-  life.log = [...life.log, { w: now, e: "chat", c: id, t: line.slice(0, 140) }].slice(-12);
+  life.log = [...life.log, { w: now, e: "chat", c: id, t: cutText(line, 140) }].slice(-12);
   c = { ...c, life };
   if (tm.team) {
     const team = Math.max(0, Math.min(100, c.relationships.team + tm.team));

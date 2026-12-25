@@ -22,7 +22,11 @@ const shopSaving = { ...shopOpen, money: 80 };
 const phone = { unlocks: { ...shopOpen.unlocks, apps: ["kickabout", "home-3d"] }, money: 400, ...played(8) };
 const phoneSaving = { ...phone, money: 1800 };
 const casino = { unlocks: { ...phone.unlocks, apps: [...phone.unlocks.apps, "casino-menu"] }, money: 2600, ...played(60) };
-const garden = { unlocks: { ...phone.unlocks, apps: [...phone.unlocks.apps, "garden"] }, money: 0, ...played(80) };
+// Card K7 (25 Dec 2026): the garden is a free gift after season 1, and the casino needs its app and age 18.
+const man = (age: number) => ({ age } as any);
+const garden = { unlocks: { ...phone.unlocks, apps: [...phone.unlocks.apps, "garden"] }, money: 0, ...played(80), season: 3, player: man(19) };
+const gifted = { ...garden, unlocks: { ...garden.unlocks, seen: ["garden-gift"] }, season: 2 };
+const casinoYear2 = { ...casino, season: 2, player: man(18) };
 const all = { unlocks: { ...casino.unlocks, apps: [...casino.unlocks.apps, "garden"] }, money: 0, ...played(90) };
 const oldSave = { unlocks: undefined } as { unlocks: undefined };
 
@@ -34,8 +38,11 @@ check(eq(homePreloadList(shopOpen), ["shop"]), `shop open, phone money not half 
 check(eq(homePreloadList(shopSaving), ["shop", "home"]), `half the phone saved: + the house (got ${homePreloadList(shopSaving)})`);
 check(eq(homePreloadList(phone), ["shop", "home"]), `phone bought, little money: shop and house (got ${homePreloadList(phone)})`);
 check(eq(homePreloadList(phoneSaving), ["shop", "casino", "home"]), `half the casino saved: + the casino (got ${homePreloadList(phoneSaving)})`);
-check(eq(homePreloadList(casino), ["garden", "shop", "casino", "home"]), `casino bought, half the garden saved: + the garden (got ${homePreloadList(casino)})`);
-check(eq(homePreloadList(garden), ["garden", "shop", "casino", "home"]), `garden bought: its casino doors make the casino reachable (got ${homePreloadList(garden)})`);
+check(eq(homePreloadList(casino), ["shop", "casino", "home"]), `casino bought in season 1: no garden yet, however much money (got ${homePreloadList(casino)})`);
+check(eq(homePreloadList(casinoYear2), ["garden", "shop", "casino", "home"]), `casino bought, season 2: + the garden, about to be given (got ${homePreloadList(casinoYear2)})`);
+check(eq(homePreloadList(garden), ["garden", "shop", "casino", "home"]), `a garden paid for before K7: its casino doors make the casino reachable (got ${homePreloadList(garden)})`);
+check(eq(homePreloadList(gifted), ["garden", "shop", "home"]), `a garden given free: its casino doors are shut without the app (got ${homePreloadList(gifted)})`);
+check(eq(homePreloadList({ ...garden, player: man(17) }), ["garden", "shop", "home"]), "under 18: no casino through the garden");
 check(eq(homePreloadList(all), ["garden", "shop", "casino", "home"]), "everything open: all four, in the old order");
 check(eq(homePreloadList(oldSave), ["garden", "shop", "casino", "home"]), `an old save (no unlocks) preloads all four as before (got ${homePreloadList(oldSave)})`);
 check(eq(homePreloadList(null), []), "no career: nothing");

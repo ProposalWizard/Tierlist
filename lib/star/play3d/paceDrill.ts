@@ -10,15 +10,15 @@
  * It trains PACE the way the 2D drills do (lib/star/trainingLevels.ts): you
  * run your next level; the stars on it (3 / 2 / 1 by time) bank through
  * applyLevelResult in the career. A level's target time is the time a player
- * of that level's pace (levelDifficulty) runs, so as your pace grows, your
- * time and your "Top speed" readout grow with it.
+ * with three stars on every level before it would run (skillForLevel), so as
+ * your pace grows, your time and your "Top speed" readout grow with it.
  *
  * Pure: no React, no three.js.
  */
 import { CX } from "./constants";
 import { makePlayer, skillsOf, speedOf, stepHuman, stepMover, topSpeed, type P3, type Skills3 } from "./player";
 import { World, type Rules } from "./world";
-import { levelDifficulty } from "../trainingLevels";
+import { skillForLevel } from "../trainingLevels";
 import { kmh } from "../three3d/gait";
 
 export const PACE_START_Y = 42;
@@ -84,7 +84,7 @@ export function starsForTime(time: number, target: number): number {
 
 export function makePaceDrill(o: { seed: number; you: { id: string; name: string; skills: Skills3; photo?: string }; level?: number; chaser?: { id: string; name: string; photo?: string } }): { world: World; state: PaceState } {
   const level = Math.max(1, Math.round(o.level ?? 1));
-  const lvPace = levelDifficulty(level);
+  const lvPace = skillForLevel(level);
   const you = makePlayer({ id: o.you.id, name: o.you.name, human: true, x: CX, y: PACE_START_Y, facing: -Math.PI / 2, skills: o.you.skills, photo: o.you.photo });
   const side = o.seed % 2 ? 1 : -1;
   const chPace = Math.min(99, lvPace + CHASER_PACE_OVER_LEVEL);

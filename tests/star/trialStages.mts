@@ -98,7 +98,7 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
   let lastKeeper = -1, lastDist = -1, lastWall = -1, lastWindow = 99;
   for (let d = 0; d <= 1.0001; d += 0.1) {
     const t = { ...startTrial(1), baseDifficulty: d, stageRolls: Object.fromEntries(TRIAL_STAGES.map(s => [s, 0])) as never };
-    const fk = freeKickSetup(t, 0);
+    const fk = freeKickSetup(t, 1);
     const vi = visionSetup(t, 0);
     const dr = dribbleSetup(t);
     check(fk.distance >= lastDist, "a harder trial puts the free kick further out");
@@ -112,23 +112,27 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
 
 // ── Adversity lands where it should, and only there ─────────────────────
 {
-  // Find a trial whose sharp keeper is on the free kicks, and compare it
-  // against the same trial with the adversity removed.
-  const seed = Array.from({ length: 4000 }, (_, i) => i)
-    .find(i => { const t = startTrial(i); return t.adversity === "sharp-keeper" && t.adversityStage === "freeKicks"; });
-  check(seed !== undefined, "some trial should put a sharp keeper on the free kicks");
-  if (seed !== undefined) {
-    const t = startTrial(seed);
-    const without = { ...t, adversity: null as never, adversityStage: null };
-    check(
-      freeKickSetup(t, 0).keeperStrength > freeKickSetup(without, 0).keeperStrength,
-      "a sharp keeper really is harder to beat",
-    );
-    check(
-      penaltySetup(t, 0).keeperStrength === penaltySetup(without, 0).keeperStrength,
-      "…and only in the stage it landed on",
-    );
-    check(freeKickSetup(t, 0).keeperStrength <= 99, "however sharp, he is still a goalkeeper");
+  // A sharp keeper is no longer drawn (card G9), but an old save can still be
+  // carrying one: on it, he is still harder, and only where he landed.
+  const t = { ...startTrial(5), adversity: "sharp-keeper" as const, adversityStage: "freeKicks" as const };
+  const without = { ...t, adversity: null, adversityStage: null };
+  check(
+    freeKickSetup(t, 1).keeperStrength > freeKickSetup(without, 1).keeperStrength,
+    "a sharp keeper really is harder to beat",
+  );
+  check(
+    penaltySetup(t, 0).keeperStrength === penaltySetup(without, 0).keeperStrength,
+    "…and only in the stage it landed on",
+  );
+  check(freeKickSetup(t, 1).keeperStrength <= 99, "however sharp, he is still a goalkeeper");
+}
+
+// ── The first free kick is the gentle one, for everybody (card G2) ──────
+{
+  for (let seed = 0; seed < 300; seed++) {
+    const event = seed % 3 === 0 ? "big-wall" as const : seed % 3 === 1 ? "long-range" as const : "sharp-keeper" as const;
+    const s = freeKickSetup({ ...startTrial(seed), baseDifficulty: 1, adversity: event, adversityStage: "freeKicks" }, 0);
+    check(s.distance === 17 && s.wall === 2 && s.keeperStrength <= 45, `seed ${seed}: first free kick is ${s.distance} m, ${s.wall} men, keeper ${s.keeperStrength}`);
   }
 }
 
@@ -158,12 +162,12 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
   const answers = new Set(Array.from({ length: 6 }, (_, r) => visionSetup(t, r).correct));
   check(answers.size > 1, "the right pass is not always the same option");
 
-  // …and re-opening the app, which makes the trial harder, really does change
-  // what is asked — it would be a strange anti-cheat that changed nothing.
-  const reloaded = noteReload(noteReload(noteReload(noteReload(noteReload(noteReload(t))))));
+  // Re-opening the game leaves the free kick exactly as it was (card G11).
+  let reloaded = t;
+  for (let i = 0; i < 6; i++) reloaded = noteReload(reloaded);
   check(
-    freeKickSetup(reloaded, 0).keeperStrength > freeKickSetup(t, 0).keeperStrength,
-    "farming the app for an easy trial really does make it harder",
+    JSON.stringify(freeKickSetup(reloaded, 0)) === JSON.stringify(freeKickSetup(t, 0)),
+    "six re-openings, the same free kick",
   );
 }
 
@@ -574,9 +578,9 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
 
   // Free kicks: a sixth man, and a ball waved backwards.
   {
-    const base = freeKickSetup(clean("freeKicks"), 0);
-    const wall = freeKickSetup(withEvent("big-wall", "freeKicks"), 0);
-    const far = freeKickSetup(withEvent("long-range", "freeKicks"), 0);
+    const base = freeKickSetup(clean("freeKicks"), 1);
+    const wall = freeKickSetup(withEvent("big-wall", "freeKicks"), 1);
+    const far = freeKickSetup(withEvent("long-range", "freeKicks"), 1);
     check(wall.wall === base.wall + BIG_WALL_MEN, "one more in the wall means one more in the wall");
     check(far.distance > base.distance + LONG_RANGE_M - 1e-9, "pushed further out means further out");
     check(far.ball.y > base.ball.y, "…and the ball is actually put there");
@@ -643,10 +647,10 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
     for (const other of ["penalties", "freeKicks", "dribbling", "vision"] as TrialStage[]) {
       if (other === home) continue;
       const a = JSON.stringify({
-        p: penaltySetup(t, 0), f: freeKickSetup(t, 0), d: dribbleSetup(t), v: visionSetup(t, 0),
+        p: penaltySetup(t, 0), f: freeKickSetup(t, 1), d: dribbleSetup(t), v: visionSetup(t, 0),
       }[other[0] as "p" | "f" | "d" | "v"]);
       const b = JSON.stringify({
-        p: penaltySetup(c, 0), f: freeKickSetup(c, 0), d: dribbleSetup(c), v: visionSetup(c, 0),
+        p: penaltySetup(c, 0), f: freeKickSetup(c, 1), d: dribbleSetup(c), v: visionSetup(c, 0),
       }[other[0] as "p" | "f" | "d" | "v"]);
       check(a === b, `${e.id} landed on ${home} and must leave ${other} exactly alone`);
     }
@@ -661,7 +665,7 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
       const t = withEvent(e.id, stage), c = clean(stage);
       check(JSON.stringify(penaltySetup(t, 0)) === JSON.stringify(penaltySetup(c, 0)),
         `${e.id} must not touch the penalties setup`);
-      check(JSON.stringify(freeKickSetup(t, 0)) === JSON.stringify(freeKickSetup(c, 0)),
+      check(JSON.stringify(freeKickSetup(t, 1)) === JSON.stringify(freeKickSetup(c, 1)),
         `${e.id} must not touch the free-kick setup`);
       check(JSON.stringify(dribbleSetup(t)) === JSON.stringify(dribbleSetup(c)),
         `${e.id} must not touch the dribble setup`);

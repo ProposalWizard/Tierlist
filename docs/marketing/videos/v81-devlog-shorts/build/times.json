@@ -1,6 +1,6 @@
 {
  "s1": {
-  "total": 36.74,
+  "total": 35.98,
   "voice": "guide",
   "on": {
    "L1": 0.0,
@@ -8,61 +8,67 @@
    "L3": 8.34,
    "L4": 11.67,
    "L5": 15.03,
-   "L6": 19.82,
-   "L7": 23.63,
-   "L8": 28.28,
-   "L9": 33.05
+   "L6": 19.16,
+   "L7": 22.87,
+   "L8": 27.52,
+   "L9": 32.29
   },
   "sounds": [
    [
+    "kick-hard",
+    0,
+    "first long shot is struck"
+   ],
+   [
     "match-pass",
-    0.4,
-    "first long shot hits his own man"
+    0.53,
+    "it hits his own man"
    ],
    [
     "kick-hard",
-    1.77,
+    1.85,
     "second long shot is struck"
    ],
    [
     "match-pass",
-    2.17,
+    2.02,
     "it hits his own man"
    ],
    [
     "kick-hard",
-    8.17,
+    8.04,
     "the main shot is struck"
    ],
    [
     "kick-hard",
-    11.9,
+    11.67,
     "the same shot again"
    ],
    [
     "match-pass",
-    12.47,
+    12.27,
     "it hits his own man"
    ],
    [
+    "kick-hard",
+    20.56,
+    "today's long shot is struck"
+   ],
+   [
     "goal-net",
-    27.05,
+    26.23,
     "the ball goes in the net"
    ],
    [
     "crowd-cheer-stadium",
-    27.1,
+    26.28,
     "the crowd, on the goal"
    ]
   ],
   "crowd": [
    [
     0,
-    15.03
-   ],
-   [
-    19.82,
-    28.28
+    27.52
    ]
   ]
  },
@@ -82,33 +88,33 @@
   },
   "sounds": [
    [
+    "kick-hard",
+    0.4,
+    "the shot is struck"
+   ],
+   [
     "keeper-save",
-    1.95,
+    2.02,
     "the full-stretch save"
    ],
    [
     "kick-hard",
-    0.5,
+    12.77,
     "the shot is struck"
    ],
    [
     "kick-hard",
-    12.4,
-    "the shot is struck"
-   ],
-   [
-    "kick-hard",
-    29.55,
+    30.71,
     "the same shot is struck"
    ],
    [
     "keeper-save",
-    30.7,
+    31.93,
     "the save"
    ],
    [
     "crowd-cheer-small",
-    30.83,
+    32.06,
     "the crowd, on the save"
    ]
   ],
@@ -124,7 +130,7 @@
   ]
  },
  "s2": {
-  "total": 40.57,
+  "total": 40.45,
   "voice": "guide",
   "on": {
    "L1": 0.0,
@@ -134,14 +140,14 @@
    "L5": 17.93,
    "L6": 23.4,
    "L7": 27.08,
-   "L8": 32.71,
-   "L9": 36.67
+   "L8": 32.59,
+   "L9": 36.54
   },
   "sounds": [
    [
     "match-crowd",
     0,
-    "the room cheers his name, as in the game"
+    "a cheer. Ours: the old screen was silent"
    ],
    [
     "match-crowd",
