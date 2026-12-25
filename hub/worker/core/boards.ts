@@ -18,25 +18,32 @@ const zItem = z.object({ id: zId.optional(), kind: z.enum(["note", "text", "imag
 
 function put(c: Ctx, boardId: string, items: z.output<typeof zItem>[]): T.BoardItem[] {
   const out: T.BoardItem[] = []; let top: number | null = null, made = 0; const next = () => (top = (top ?? c.count("SELECT coalesce(max(z),0) n FROM boardItems WHERE boardId=?", boardId)) + 1);
-  for (const { id, data, was: began, ...rest } of items) {
-    if (data && JSON.stringify(data).length > 60_000) throw oops("bad", "One thing on the whiteboard is too big.");
+  for (const { id, data: sent, was: began, ...rest } of items) {
+    if (sent && JSON.stringify(sent).length > 60_000) throw oops("bad", "One thing on the whiteboard is too big.");
+    // What a link turned out to be is only ever written by the hub itself (linkFound). Else a chat could give a link a false name, or lead it somewhere else.
+    const { found: _, ...own } = sent ?? {}, data = sent && own;
     const old = id ? c.t.boardItems.get(id) : null, now = { by: c.who.personId, changedAt: c.now, goneAt: null };
     if (old && old.boardId !== boardId) throw oops("bad", "That thing is on another whiteboard.");
     if (old) {
       const d = data && Object.fromEntries(Object.entries({ ...old.data, ...data }).filter(([, v]) => v !== null)); if (d && JSON.stringify(d).length > 60_000) throw oops("bad", "One thing on the whiteboard is too big.");
+      if (d && data.url !== undefined && data.url !== old.data.url) delete d.found;
       if (d && began !== undefined && typeof data?.text === "string" && typeof old.data.text === "string") d.text = mergeWords(began, old.data.text, data.text);
-      const t = c.t.boardItems.patch(old.id, { ...rest, ...(d ? { data: d } : {}), ...now }); if (old.goneAt || data?.url !== undefined) look(c, t); out.push(t); continue;
+      const t = c.t.boardItems.patch(old.id, { ...rest, ...(d ? { data: d } : {}), ...now }); out.push(old.goneAt || data?.url !== undefined ? look(c, t) : t); continue;
     }
     if (!rest.kind) throw oops("bad", "Say what kind of thing it is."); made++;
-    out.push(c.t.boardItems.insert({ id: id && /^[a-z0-9]{6,40}$/i.test(id) ? id : newId("i"), boardId, kind: rest.kind, x: rest.x ?? 0, y: rest.y ?? 0, w: rest.w ?? 220, h: rest.h ?? 140, z: rest.z ?? next(), data: data ?? {}, ...now })); look(c, out.at(-1)!);
+    out.push(look(c, c.t.boardItems.insert({ id: id && /^[a-z0-9]{6,40}$/i.test(id) ? id : newId("i"), boardId, kind: rest.kind, x: rest.x ?? 0, y: rest.y ?? 0, w: rest.w ?? 220, h: rest.h ?? 140, z: rest.z ?? next(), data: data ?? {}, ...now })));
   }
   if (made && c.count("SELECT count(*) n FROM boardItems WHERE boardId=? AND goneAt IS NULL", boardId) > MOST) throw oops("bad", "This whiteboard is full. Start another one.");
   mark(c, boardId, made > 0); return out;
 }
-/** A link that was not looked up yet: its name and picture follow in a moment. */
-function look(c: Ctx, t: T.BoardItem) { if ((t.kind === "link" || t.kind === "video") && typeof t.data.url === "string" && !t.data.found) c.job("board.look", t.id); }
+/** A link that was not looked up yet: its name and picture follow in a moment. The same link on the same whiteboard is known already. */
+function look(c: Ctx, t: T.BoardItem): T.BoardItem {
+  if ((t.kind !== "link" && t.kind !== "video") || typeof t.data.url !== "string" || t.data.found) return t;
+  const twin = c.t.boardItems.first("boardId=? AND json_extract(data,'$.url')=? AND coalesce(json_extract(data,'$.found.title'), json_extract(data,'$.found.picId')) IS NOT NULL", t.boardId, t.data.url);
+  if (twin) return c.t.boardItems.patch(t.id, { data: { ...t.data, found: twin.data.found } }); c.job("board.look", t.id); return t;
+}
 /** What a link turned out to be. It belongs to the thing itself: nobody's name goes on it, and undo does not see it as a change. */
-export function linkFound(c: Ctx, id: string, found: Found): boolean { const t = c.t.boardItems.get(id); if (!t || t.goneAt) return false; c.t.boardItems.patch(id, { data: { ...t.data, found }, changedAt: c.now }); c.touch("things"); return true; }
+export function linkFound(c: Ctx, id: string, url: string, found: Found): boolean { const t = c.t.boardItems.get(id); if (!t || t.goneAt || t.data.url !== url) return false; c.t.boardItems.patch(id, { data: { ...t.data, found }, changedAt: c.now }); c.touch("things"); return true; }
 /** A picture that a chat sent to a whiteboard goes under everything that is there, so it covers nothing. Once: asked again, it is there already. */
 export function hang(c: Ctx, boardId: string, f: T.FileRow) {
   if (f.kind !== "image" || !c.t.boards.get(boardId)) return; const there = live(c, boardId); if (there.some((i) => i.data.fileId === f.id)) return; const all = around(there.filter((i) => i.kind !== "arrow")), w = f.width ?? 320, h = f.height ?? 240, k = Math.min(1, 320 / w, 420 / h);
