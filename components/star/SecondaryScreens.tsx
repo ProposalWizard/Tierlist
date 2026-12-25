@@ -394,10 +394,10 @@ export function ContractRenewal({ career, offerReason, onComplete }: {
           <div className="kit-card kit-rise p-4 text-center">
             <div className="text-4xl mb-2">📝</div>
             <div className="text-sm text-gray-200 mb-1 leading-snug font-bold">
-              Not interested in renegotiating right now.
+              They don&apos;t want to talk about your contract.
             </div>
             <div className="text-xs text-white/75 mb-4 leading-snug">
-              You haven&apos;t done enough lately to earn a better deal — a real hot streak of form, or a genuine jump in your game, and they&apos;ll be a lot more willing to talk.
+              You&apos;ve not given them a reason. Play well for a few weeks, or get a lot better, and they&apos;ll pick the phone up.
             </div>
             <PressButton variant="primary" onClick={() => onComplete(null)} className="w-full">Back</PressButton>
           </div>
@@ -409,7 +409,7 @@ export function ContractRenewal({ career, offerReason, onComplete }: {
               <div className="mb-3 flex items-start gap-2 bg-emerald-900/40 border border-emerald-700/50 rounded-xl px-3 py-2.5">
                 <span className="text-lg leading-none">📈</span>
                 <div className="text-xs text-emerald-200 leading-snug">
-                  <span className="font-black text-emerald-300">Outstanding form!</span> Your performances have been exceptional — {career.contract.club} want to lock you in with an improved deal early.
+                  <span className="font-black text-emerald-300">You&apos;re flying.</span> Everybody&apos;s seen it. {career.contract.club} want to give you a better deal now, before anybody else rings.
                 </div>
               </div>
             )}
@@ -417,12 +417,12 @@ export function ContractRenewal({ career, offerReason, onComplete }: {
               <div className="mb-3 flex items-start gap-2 bg-amber-900/40 border border-amber-700/50 rounded-xl px-3 py-2.5">
                 <span className="text-lg leading-none">⭐</span>
                 <div className="text-xs text-amber-200 leading-snug">
-                  <span className="font-black text-amber-300">You&apos;ve improved!</span> The club recognise how much you have improved and are offering improved terms to reflect your standing.
+                  <span className="font-black text-amber-300">You&apos;ve got better.</span> The club have noticed, and they want to pay you more for it.
                 </div>
               </div>
             )}
             <div className="text-xs text-white/85 mb-3 leading-snug">
-              Your agent will play higher-or-lower against the club negotiator. Every correct guess raises your offer by {Math.round(RENEWAL_RAISE_PER_WIN * 100)}% — take it whenever you like, or keep pushing. Get one wrong and talks sour: the offer drops, and that final number is the only one left on the table.
+              Your agent plays higher or lower against the club&apos;s man. Every right guess puts your offer up by {Math.round(RENEWAL_RAISE_PER_WIN * 100)}%. Take it whenever you like, or keep going. Get one wrong and the offer drops, and that&apos;s the only one left.
             </div>
             <div className="kit-row rounded-xl p-3 text-xs mb-3 space-y-1">
               <div className="flex justify-between"><span>Current wage</span><span className="text-yellow-300 font-black">{MONEY_SIGN}{formatMoney(career.contract.wage)}/week</span></div>

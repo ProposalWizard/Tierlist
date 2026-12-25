@@ -219,14 +219,14 @@ export function managerInterest(career: CareerState, name: string, club: string)
   // table for THIS specific club until next season.
   const cooldownUntil = career.managerNegotiationCooldowns?.[managerCooldownKey(club, name)];
   if (cooldownUntil !== undefined && career.season < cooldownUntil) {
-    return { willing: false, reason: `Talks broke down — ${name} isn't interested again until next season.`, anchorFee: baseFee };
+    return { willing: false, reason: `You couldn't agree. ${name} won't talk again until next season.`, anchorFee: baseFee };
   }
 
   if (tier === "dream") {
     const willing = dreamClubFor(name) === club || WORLD_GIANT_CLUBS.includes(club);
     return willing
       ? { willing: true, anchorFee: baseFee }
-      : { willing: false, reason: `${name}'s heart belongs to ${dreamClubFor(name)}. He won't manage anywhere else.`, anchorFee: baseFee };
+      : { willing: false, reason: `${name} only wants ${dreamClubFor(name)}. He won't manage anywhere else.`, anchorFee: baseFee };
   }
 
   if (tier === undefined) return { willing: true, anchorFee: baseFee };
@@ -247,7 +247,7 @@ export function managerInterest(career: CareerState, name: string, club: string)
   if (gap >= 2) {
     const seed = mulberry32(clubNameSeed(club) + clubNameSeed(name));
     if (seed() < 0.25 + Math.min(0.5, (gap - 2) * 0.15)) {
-      return { willing: false, reason: `${name} isn't interested in a job well below his level right now.`, anchorFee: baseFee };
+      return { willing: false, reason: `${name} says no. The job's too small for him.`, anchorFee: baseFee };
     }
   }
 

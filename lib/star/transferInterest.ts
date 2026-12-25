@@ -334,12 +334,12 @@ function interestFor(margin: number): InterestLevel {
 const GROUP_WORD = { GK: "keeper", DEF: "defender", MID: "midfielder", WIDE: "winger", ATT: "striker" } as const;
 
 function whyLine(level: InterestLevel, gap: boolean, group: keyof typeof GROUP_WORD, step: number): string {
-  if (gap) return `We need a ${GROUP_WORD[group]}, and we want you.`;
-  if (step >= 2) return "Nobody's had a season like yours. We want you up here.";
-  if (level === "Desperate") return "We've wanted you all season.";
-  if (level === "Very keen") return "You're top of our list.";
-  if (level === "Keen") return "We like what we've seen.";
-  return "We'd like to talk.";
+  if (gap) return `We need a ${GROUP_WORD[group]}. We've needed one for ages.`;
+  if (step >= 2) return "What a season that was. Come and do it up here.";
+  if (level === "Desperate") return "I've rung your agent four times. He'll say he's been busy.";
+  if (level === "Very keen") return "There's a list. You're at the top. I'm looking at it now.";
+  if (level === "Keen") return "We've been to see you twice. We paid to get in.";
+  return "Have you got five minutes? It's only to talk.";
 }
 
 /** The club's European competition this season, if the game knows it. */
