@@ -273,6 +273,9 @@ export interface FirstPersonDribbleProps {
    *  have genuinely broken forward, a real attacking scenario near the
    *  box — see CanvasMatch.tsx's own handler for the exact threshold. */
   onComplete?: (result: FpDribbleResult) => void;
+  /** False = the screen around it says how the run ended (the Pace drill's own flash).
+   *  Both at once sat on top of each other: "Beaten in wave 1" through "TACKLED". */
+  endWords?: boolean;
   /**
    * Team-mates in the background you can pass to at any moment (0 = none,
    * the default — the trial and training never set it). Each carries a ring
@@ -367,7 +370,7 @@ const PIP_FILL: Record<DuelPip, string> = {
 };
 
 export default function FirstPersonDribble({
-  pace = 60, oppStrength = 55, rounds = 3, waveSizes, roster, seed, assist = false, onComplete, embedded = false,
+  pace = 60, oppStrength = 55, rounds = 3, waveSizes, roster, seed, assist = false, onComplete, endWords = true, embedded = false,
   hideHint = false, hold = false, camera = "C1", hideYou = false, calmCamera = false, kits,
   passOptions = 0, vision = 55, mateRoster, duels = false, dribbling = 55, knockOn = false, lanes,
   chaseEye = DEFAULT_CHASE_EYE, chasePitchDeg = DEFAULT_CHASE_PITCH_DEG, chaseOffset = DEFAULT_CHASE_OFFSET,
@@ -973,7 +976,7 @@ export default function FirstPersonDribble({
         </button>
       )}
 
-      {phase === "result" && (
+      {phase === "result" && endWords && (
         <div className="absolute inset-0 z-40 grid place-items-center bg-black/60">
           <div className="text-center px-4">
             <div className="text-2xl font-black text-amber-300">{resultText}</div>
