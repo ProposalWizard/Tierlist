@@ -35,8 +35,10 @@ export class Directory extends DurableObject<Env> {
   /** Anything a signed-in person asks the address book. */
   async ask(t: string, name: string, args: unknown): Promise<Reply<unknown>> {
     const me = this.book.me(t); if (!me) return { ok: false, code: "login", message: "You're signed out. Sign in again." }; let ids: string[] = [];
-    const r = attempt(() => { if (!Object.hasOwn(BOOK, name)) throw oops("bad", `There is no action called "${name}".`); const d = BOOK[name as BookName] as unknown as { args: z.ZodType; run: (b: Book, m: Me, a: unknown) => unknown; changes?: (r: unknown, a: unknown) => string[] }, a = readArgs(d.args, args), v = this.book.db.tx(() => d.run(this.book, me, a)); ids = d.changes?.(v, a) ?? []; return v; });
-    if (r.ok) { await this.tell(ids); if (name === "people.remove") { const a = args as { space: string; personId: string }; await spaceOf(this.env, a.space).drop(a.personId); } if (name === "space.create") await spaceOf(this.env, ids[0]!).wake(); } return r;
+    // A profile with posts on their way can't be put away: they would stop without anyone noticing.
+    const away = name === "space.archive" || name === "space.open" ? String((args as { id?: unknown } | null)?.id ?? "") : ""; if (name === "space.archive" && me.spaces.some((s) => s.id === away)) { const n = await spaceOf(this.env, away).onTheWay(); if (n) return { ok: false, code: "no", message: `${n} post${n === 1 ? " is" : "s are"} on the way out. Cancel ${n === 1 ? "it" : "them"} on the Calendar first.` }; }
+    const r = attempt(() => { if (!Object.hasOwn(BOOK, name)) throw oops("bad", `There is no action called "${name}".`); const d = BOOK[name as BookName] as unknown as { args: z.ZodType; run: (b: Book, m: Me, a: unknown) => unknown; changes?: (r: unknown, a: unknown) => string[]; first?: (b: Book, m: Me, a: unknown) => void }, a = readArgs(d.args, args); d.first?.(this.book, me, a); const v = this.book.db.tx(() => d.run(this.book, me, a)); ids = d.changes?.(v, a) ?? []; return v; });
+    if (r.ok) { await this.tell(ids); if (name === "people.remove") { const a = args as { space: string; personId: string }; await spaceOf(this.env, a.space).drop(a.personId); } if (name === "space.create") await spaceOf(this.env, ids[0]!).wake(); if (name === "space.archive") await spaceOf(this.env, away).close(); if (name === "space.open") await spaceOf(this.env, away).open(); } return r;
   }
 
   /* app keys: in, never out */
@@ -47,7 +49,7 @@ export class Directory extends DurableObject<Env> {
       const v = readArgs(APPS[name as AppKind] as z.ZodType, value) as Record<string, string>, id = v.clientId ?? v.appId ?? `ends in ${v.key!.slice(-4)}`; this.book.db.run("INSERT INTO apps (name,sealed,hint,by,at) VALUES (?,?,?,?,?) ON CONFLICT(name) DO UPDATE SET sealed=excluded.sealed, hint=excluded.hint, by=excluded.by, at=excluded.at", name, seal(this.env.HUB_SECRET, `app/${name}`, v), id.length > 24 ? `${id.slice(0, 14)}…` : id, me.person.id, Date.now()); return { ok: true };
     });
   }
-  async apps(): Promise<{ name: string; hint: string | null; at: number }[]> { return this.book.db.all("SELECT name,hint,at FROM apps WHERE name<>'push' ORDER BY name"); }
+  async apps(t: string): Promise<Reply<{ name: string; hint: string | null; at: number }[]>> { const me = this.book.me(t); return attempt(() => { if (!me) throw oops("login", "You're signed out. Sign in again."); if (!me.person.admin) throw oops("no", "Only the person who runs the hub can see these."); return this.book.db.all("SELECT name,hint,at FROM apps WHERE name<>'push' ORDER BY name"); }); }
   async appSealed(name: string): Promise<string | null> { return one<{ sealed: string }>(this.book.db, "SELECT sealed FROM apps WHERE name=?", name)?.sealed ?? null; }
 
   async allSpaces() { return this.book.allSpaces(); }

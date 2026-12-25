@@ -12,6 +12,7 @@ export const AREAS_OF: Record<QueryName, readonly Area[]> = {
   "board.get": ["boards"],
   "boards.list": ["boards"],
   "calendar.range": ["posts", "results", "videos", "accounts"],
+  "choices.list": ["settings", "videos", "swipes"],
   "comments.list": ["comments"],
   "doc.get": ["docs"],
   "doc.history": ["docs"],
