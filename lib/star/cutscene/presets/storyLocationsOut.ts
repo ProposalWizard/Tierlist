@@ -122,7 +122,36 @@ const busstop: LocationPreset = {
   ],
 };
 
-export const STORY_LOCATIONS_OUT = { rec, carwash, busstop };
+/**
+ * THE CAGE: a small hard court behind the flats. The goal is painted on the boards at its far end (z0, facing +z), the
+ * gate is in the wire at the near end, and the wide shot stands just outside it. The one light that works is over the far
+ * right corner. It all runs downhill to the near left corner: a ball left alone ends up at `low`.
+ */
+export const CAGE = {
+  x0: -7.6, x1: 5.9, z0: -8.5, z1: 7.5, h: 4,
+  /** The gateway, from x to x, and the bar over it; the middle of the painted goal. */
+  gate: [-0.6, 1.0] as [number, number], over: 2.7, goal: -1.4,
+  lamp: [4.4, 6.5, -7.2] as Vec3, low: [-7.0, 0.11, 6.7] as Vec3,
+  wall: { x0: 0.66, x1: 3.4, z: 8.15, h: 0.62 }, chips: [0.86, 0.625, 8.12] as Vec3,
+};
+const cage: LocationPreset = {
+  id: "cage", name: "The cage", mood: "street-night", indoor: false,
+  marks: {
+    // in the gateway, looking in; the spot he shoots from and the one beside it, half turned to the light
+    gate: m(-0.4, 0, 5.6, 160), spot: m(1.6, 0, 1.4, 318), spot2: m(-0.25, 0, 2.3, 72),
+    // sat with their backs against the painted goal
+    fence: m(-1.95, 0, -8.12, 10), fence2: m(-0.85, 0, -8.12, 350),
+  },
+  establish: { pos: [0.3, 1.7, 10.0], look: [0.15, 0.35, -0.6], lens: 30 },
+  bounds: { min: [-9.8, 0, -8.2], max: [7.6, 6.8, 12.4] },
+  solids: [
+    { name: "the boards", min: [-6.3, 0, -8.8], max: [3.5, 2.8, -8.4] }, { name: "the wall", min: [0.6, 0, 7.98], max: [3.4, 0.64, 8.32] },
+    post("gatepost", CAGE.gate[0], CAGE.z1, 0.06, 4), post("gatepost 2", CAGE.gate[1], CAGE.z1, 0.06, 4), { name: "the gate", min: [-0.95, 0, 6.0], max: [-0.55, 2.2, 7.5] },
+    post("the light", 5.25, -8.05, 0.13, 6.5), post("the dead light", -6.4, -9, 0.13, 6), { name: "the yard wall", min: [-11.6, 0, -10], max: [-11.2, 2.3, 10] },
+  ],
+};
+
+export const STORY_LOCATIONS_OUT = { rec, cage, carwash, busstop };
 
 export interface OutShot { pos: Vec3; look: Vec3; lens: number }
 /** More ways to look at each place than its one wide shot, placed by eye for an upright phone. */
@@ -134,6 +163,16 @@ export const STORY_OUT_SHOTS: Record<string, Record<string, OutShot>> = {
     car: { pos: [-16.35, 1.42, -2.2], look: [-19.4, 1.02, -3.05], lens: 40 },
     /** The two of them sat in the goal, the cars behind. */
     goal: { pos: [-10.6, 1.25, -17.6], look: [-15.6, 1.0, -14.9], lens: 30 },
+  },
+  cage: {
+    /** Over your shoulder at the painted goal: which number? */
+    goal: { pos: [2.75, 1.72, 4.7], look: [-1.2, 1.05, -8.5], lens: 32 },
+    /** From inside: whoever is in the gateway, the road's lights behind him. */
+    gate: { pos: [1.75, 1.6, 1.7], look: [-0.5, 1.28, 6.3], lens: 34 },
+    /** The two of them sat against the goal. */
+    sat: { pos: [-0.95, 0.98, -4.5], look: [-1.42, 0.78, -8.4], lens: 34 },
+    /** From outside, through the wire: one lad on his own. */
+    through: { pos: [-8.35, 1.45, 6.1], look: [1.7, 0.95, 0.9], lens: 38 },
   },
   carwash: {
     /** Fivers: the yellow board on its post. */
@@ -159,6 +198,7 @@ export const STORY_OUT_SHOTS: Record<string, Record<string, OutShot>> = {
 /** The named things a script's `[cam prop …]` can point at. */
 export const STORY_OUT_THINGS: Record<string, Record<string, Vec3>> = {
   rec: { car: [-19.4, 1.0, -3.0], car2: [-19.7, 1.0, -7.0], tree: [-17.5, 1.5, -10.6], bags: [-7.7, 0.3, 0.75] },
+  cage: { boards: [-1.4, 1.3, -8.45], chips: CAGE.chips, light: CAGE.lamp, low: CAGE.low, seven: [-0.485, 0.68, -8.4], gate: [0.2, 1.1, 7.5], pigeon: [-5.75, 2.9, -8.48] },
   carwash: { van: [-2.35, 1.1, 1.9], car: [2.35, 1.0, 1.0], hut: [1.0, 1.55, -4.7], telly: [0.62, 1.78, -5.75], price: [0, 3.0, 2.56], bag: [1.8, 1.76, -4.84], hose: [-0.28, 0.45, 2.86] },
   busstop: { chippy: [-2.9, 1.7, -14], timetable: [-3.4, 1.62, -0.98], shelter: [-2.7, 1.6, 0], post: [-3.6, 2.2, 3.2], bus: [1.6, 1.6, -7.25], car: [0, 1.0, 1.25], window: [-0.8, 1.05, 1.2] },
 };
