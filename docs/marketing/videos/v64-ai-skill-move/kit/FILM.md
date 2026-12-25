@@ -1,66 +1,38 @@
-# v64 filming kit: Claude invents a new skill move, we make it real, Mikey judges
+# v64 filming kit: an AI invents a skill move, and the defender isn't told
 
-> **Changed 24 Dec 2026. The teleprompter is the live script; where a line code below differs, the teleprompter wins.** The dates below have passed.
-> - Opening: the move has never existed, and Mikey thinks he is just defending. Claude puts the 3D move over the first 3 seconds.
-> - K1: new line A6 ("if you've seen it before, put the video in the comments").
-> - **K4, new:** straight after the first AI move on Mikey, ask "What do you think that was?" (M2). Say nothing else.
-> - Old lines are in `prompter-v1.json`.
+Updated 25 Dec 2026 from the wider research (`../saturation.md`). The teleprompter is the live script. Old lines: `prompter-v2.json`.
+**What changed:** the secret is now the title, and there is a second round after Mikey finds out. His own tries are cut.
+**What it needs:** one afternoon, a ball, a garden or pitch, Mikey, one tripod. No date is set: it comes after GPT vs Claude.
+Nothing is faked (RUL-KIB-002): one prompt, once, on camera. The real numbers go in, good or bad.
 
-**Post: Sun 20 Dec, 18:00 UK.** Plan and reasons: `docs/marketing/plans/sun-ai-skill-move.md`.
-Research: `../saturation.md`. Teleprompter: `teleprompter.html` (this folder).
-Written Thu 17 Dec 2026. Nothing is faked: one chat, once, on camera; Harry's fails stay in (RUL-KIB-002).
+## The afternoon (3 hours)
 
-## The 5 lines
+| Time | Shot | What you do | Lines |
+|---|---|---|---|
+| 13:00 | K1 the ask | Prompt, five names, pick one. **Then paste the whole answer into our chat** so the 3D build starts | A1-A6 |
+| 13:20 | K3 can I do it? | Ten tries, side-on. **Send your best try too** (one clip, by phone) | B1, B2 |
+| 13:50 | K2 intro | To the lens, before Mikey arrives | I1, I2 |
+| 14:10 | K4 round 1 | Mikey defends ten goes. He knows nothing | M0-M3 |
+| 14:40 | break | Keep the secret. Check the footage | |
+| 15:10 | K5 the reveal | He watches the 3D move, then reads the AI's answer out | R1-R3 |
+| 15:20 | K6 round 2 | Same spot, ten more goes. Now he knows | T1, T2 |
+| 15:45 | K7 verdict, stills | His three marks. Thumbnail stills | V1-V3 |
+| any time | Voice-over | Quiet room, 5 minutes | H1, H3, H5 |
 
-1. Sat 09:00: ask Claude for 5 new moves on screen (the exact prompt below), read the names out, pick one.
-2. Sat 09:30: try the move yourself with a ball, 10 tries, side-on on the DJI. Upload it straight away.
-3. Claude builds the move on our 3D player in our stadium (Sat 10:15-15:00) and sends you the clip.
-4. Sat afternoon at Mikey's: Mikey defends FIRST (he knows nothing), THEN watches the 3D clip, reads the AI's
-   name out flat, tries it, and scores it.
-5. Record the 5 voice-over lines (H1-H5). Claude cuts Saturday night; you check Sunday 10:00; post 18:00.
-
----
+**If the 3D move is late:** hand Mikey the AI's written answer in K5 and carry on. The 3D goes in at the edit. Nobody waits.
 
 ## 1. Have ready
-
-**Accounts and apps**
-- [ ] claude.ai open in Chrome, signed in, a NEW chat (no project, so no old instructions). Plan recommends
-      claude.ai over Claude Code: it reads better on camera (plan, section 6).
-- [ ] Model: the newest in claude.ai's picker. Its name shows in shot K1.
+- [ ] claude.ai open in Chrome, a NEW chat with no project. The model name must show on screen.
 - [ ] OBS: Chrome full screen + webcam corner.
+- [ ] DJI + tripod, 4K 60 fps, card empty. Phone as second camera.
+- [ ] A mic for Mikey (or a phone recording in his pocket).
+- [ ] Ball, trainers or boots, dry grass. Two markers for Mikey's line.
+- [ ] Tell Mikey now: "I need you for a video for two hours. Don't look at anything I send about AI or skill moves."
 
-**Kit**
-- [ ] A football, pumped. Trainers or boots.
-- [ ] DJI + tripod, charged, card empty. Set to **4K, 60 fps** for K3 (route B reads the body from it).
-- [ ] Phone (second angle at Mikey's, and the screen during the reveal).
-- [ ] A mic for Mikey outside: lapel, or a phone recording audio in his pocket (wind).
-- [ ] Laptop or phone with the 3D clip downloaded (Claude sends it by 15:00 Saturday). Downloaded, not streamed.
-- [ ] The AI's name and steps for Mikey to read: a screenshot on the phone, or printed.
-
-**People**
-- [ ] Mikey free Saturday afternoon (about 1.5 hours) at his garden. **Not confirmed** (question 1).
-- [ ] Tell Mikey now, word for word: "Saturday afternoon I need you for a video. Don't look at anything I post or
-      send about AI or skill moves until I see you."
-
----
-
-## 2. The shot list, in order
-
-| # | Shot | Camera | Runs (film) | Used | What to say |
-|---|---|---|---|---|---|
-| K2 | Intro, to camera, ball at your feet | DJI | 10 min | 0:30 | I1-I3 |
-| K1 | The ask: paste the prompt, send, read the 5 names, pick one | OBS screen + webcam | 20 min | 2:00 | A1-A5 |
-| K3 | Harry tries the move: 10 tries, side-on, whole body in frame | DJI, tripod, 4K 60 fps | 30 min | 2:00 | B1-B2 |
-| K4 | **Mikey defends, before he sees anything.** Harry mixes the AI move in with normal moves | DJI wide + phone close | 20 min | 1:30 | M0-M1 |
-| K5 | The reveal: Mikey watches the 3D clip | DJI on Mikey's face, phone on the screen | 10 min | 1:30 | R1-R2 |
-| K6 | Mikey reads the name and steps out flat, tries it (Harry defends), scores it | DJI | 30 min | 3:00 | R3, R4, V1-V3 |
-| K7 | Thumbnail stills: Mikey's flat face, Harry laughing | DJI stills | 5 min | thumbnail | nothing |
-| VO | Voice-over over the 3D build (H1-H5) | DJI or phone, quiet room | 10 min | 1:30 | H1-H5 |
-
-If you cannot do the move at all in K3: still film all 10 tries (that is the "can a human do it?" beat). In K4,
-Mikey defends your best attempt at it. Route A (keyed by hand) still makes the 3D clip.
-
----
+## 2. Three things that must be true
+1. **Mikey is not told before round 1.** That is the whole video.
+2. **The camera does not move between rounds 1 and 2.** The edit puts them side by side.
+3. **You follow the order cards.** Then nobody can say you picked your moments.
 
 ## 3. The prompt (copy exactly into claude.ai, once)
 
@@ -76,68 +48,48 @@ For each move give me:
 - why it beats a defender;
 - how hard it is, 1 to 10.
 
-A human has to be able to do it with a real ball, on grass, in trainers. Then rank the 5 from most likely to work in a real match to least likely.
+A human has to be able to do it with a real ball, on grass, in trainers. It has to beat one defender standing in front of me, one against one. Then rank the 5 from most likely to work in a real match to least likely.
 ```
 
-Rules for the chat: send it once. No edits, no "try again", no follow-up questions on camera. The answer is the
-answer. (If it refuses or breaks, that is filmed too.)
+
+Send it once. No edits and no "try again". If it refuses or breaks, that is filmed too.
+Claude (in our chat) must not guess the move before this, or help the answer.
 
 ## 4. How to pick the one move (say the reason on camera, A5)
+1. **You can try it:** at least the first steps, with a ball.
+2. **It looks new:** Claude's "what makes yours different" line holds up. Search its steps on YouTube for two minutes, on screen.
+3. **You can see it from the side in 1 to 3 seconds.**
+If two pass, take the one with the sillier name.
 
-Pick the move that passes all 3:
-1. **A person can try it**: you can do at least the first steps with a ball.
-2. **It is really new**: not a known move with a new name. Claude's "what makes it different" line holds up.
-   Comments check this ("all of these have been done before", 210 likes on Kieran Brown's, saturation.md).
-3. **It reads from the side in 1 to 3 seconds**: a whole-body move, so the 3D clip and the thumbnail show it.
-If two pass, take the one with the sillier name (the names are what people mock most, saturation.md).
+## 5. The two rounds
+Mikey stands between two markers 4 m apart. You start 5 m away.
+**You win a go** if you and the ball both get past his line, and you still have the ball. Anything else is his.
 
-## 5. How it is judged (Mikey, K6)
+Order cards, on your phone. **A = the AI's move, N = one of your normal moves.**
 
-- Mikey scores out loud, 1 to 10 each: **The name · How it looks · Would it work in a real match.**
-- Out of 30. No adding, no averaging by Harry on camera.
-- K4 count: how many of Harry's 10 goes got past Mikey, and how many of them were the AI move. Said out loud.
-- Harry does not lead him. If he hates it, it stays in.
+| Go | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Round 1 | N | A | N | N | A | A | N | A | N | A |
+| Round 2 | A | N | A | A | N | N | A | N | N | A |
 
-## 6. What happens with the clip (Claude, Saturday)
+Write down win or lose for every go. Five AI goes a round, so every number is out of five.
+Can't do the move cleanly? Do your best version. If it never works, say so: "zero out of five" is a real answer.
 
-Two routes, both if possible (plan, section 1): A, keyed by hand in our 3D tools; B, from your K3 video.
-Claude checks every frame that no body part goes through another (RUL-3D-005), films it in our stadium with a
-ball (wide, side-on, the defender's view, 0.25× slow motion, a frame strip), and keeps the broken first tries for
-the "AI got it wrong" beat. On screen it says: **an animation in our game's 3D world, not a match button yet.**
+## 6. The ending, whichever way it goes
 
----
-
-## 7. Timeline (UK time)
-
-| When | Who | What |
+| Round 1 | Round 2 | The ending |
 |---|---|---|
-| Thu 17, today | Harry | Ask Mikey about Saturday afternoon (question 1). Send him the "don't look" line |
-| Fri 18 evening | Harry | Charge the DJI, empty the card, pump the ball |
-| **Sat 09:00-09:30** | Harry | K2 intro, then K1 the ask. Pick the move |
-| Sat 09:30-10:10 | Harry | K3, 10 tries. **Upload the K3 files by 10:15** (Admin → Marketing → Uploads) |
-| Sat 10:15-15:00 | Claude | Routes A and B, body checks, stadium renders, 4 angles, frame strip. Clip sent to Harry by 15:00 |
-| Sat (time from its own run sheet) | Harry | PL Past & Present filming + post (the other chat's plan, NOT this kit) |
-| **Sat 15:00-16:30** | Harry + Mikey | At Mikey's: K4 first, then K5, K6, K7 |
-| Sat 16:30-17:00 | Harry | Upload every file. VO lines H1-H5 any time before 20:00 |
-| Sat 17:00-Sun 08:00 | Claude | Cut v1 (target 14 min), 3 thumbnails, upload copy |
-| Sun 10:00-10:45 | Harry | Notes on cut v1 |
-| Sun 11:00-11:30 | Harry | Film Monday's trailer lines (v66 kit) |
-| Sun 15:00-15:20 | Harry | Final check, pick thumbnails |
-| **Sun 18:00** | Harry | **Post.** Thumbnails into Test & Compare. Pin the comment |
+| It works | It stops working | It only worked because he didn't know |
+| It works | It still works | He knew, and it still beat him |
+| It never works | - | The AI's move is useless, and Mikey tells you why |
 
-**If the 3D clip is not ready by 15:30 Saturday:** film K4 and K3-style tries at Mikey's on Saturday, then do K5-K7
-on Sunday 10:00 (a video call works for K5). Post stays 18:00 but the check gets short. Tell Claude by 15:30.
+Only five goes a round, so say "it beat him four out of five". Do not say it works on every defender.
 
----
-
-## 8. Done when
-
-- [ ] K1: the prompt sent once, the whole answer on screen, model name visible, 5 names read out.
-- [ ] The picked move and the reason said on camera.
-- [ ] K3: 10 tries filmed side-on in 4K 60, uploaded by 10:15.
-- [ ] K4 filmed BEFORE Mikey saw the clip or the name.
-- [ ] K5: Mikey's first reaction untouched (you said only "Watch this").
-- [ ] K6: name read out flat, his tries, 3 scores out loud.
-- [ ] VO H1-H5 recorded, H5 (the honest line) included.
-- [ ] "Follow for more" filmed. The "10,000 likes" line only if you and Mikey agreed it.
-- [ ] Every file uploaded.
+## 7. Done when
+- [ ] The prompt sent once, whole answer on screen, model name visible, five names read out.
+- [ ] Round 1 filmed BEFORE Mikey knew.
+- [ ] Both rounds, ten goes each, results written down, camera not moved.
+- [ ] The reveal in one take.
+- [ ] T2 with the real numbers, three marks, "Follow for more."
+- [ ] Stills: Mikey going the wrong way, and one of his flat face.
+- [ ] Voice-over H1, H5 (H3 only if something broke). Every file uploaded.

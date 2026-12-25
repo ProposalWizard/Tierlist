@@ -1,9 +1,9 @@
 """v55 long: Harry's own voice. Cut ONE recorded take (every line, read from prompter/teleprompter.html) into one file per
 line, ready for timings55.py. Fluffed a line? Say the whole line again: the LAST good reading of each line is kept.
-The line list is read from ../script.md (vo55.lines()), so new keys (v5 opening: H1, O1, O2, O3, Q1, PR) work with no change here.
+The line list is read from ../script.md (vo55.lines()), so new keys (v6: O3b, N1 to N10) work with no change here.
 
   python3 split_take.py <take.wav|m4a|mp3|mov|mp4> [out folder]
-      -> <out>/lines/H1.wav, O1.wav ... L42.wav, D1.wav ... + <out>/lines.json   (default out: .recordings/v55-slip2/harry)
+      -> <out>/lines/H1.wav, O1.wav ... N10.wav, L42.wav + <out>/lines.json   (default out: .recordings/v55-slip2/harry)
   then: V55_RUN=<run dir> python3 timings55.py <out>  ->  build55.py --picture (or --final)  ->  mix55.py --mux  (drop_in.py does all of it)
 
 How: faster_whisper gives every spoken word a time; each script line is matched to the stretch of words that reads most

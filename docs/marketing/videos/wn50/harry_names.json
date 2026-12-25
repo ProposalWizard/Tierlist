@@ -1,0 +1,254 @@
+{
+ "arsenal04": {
+  "10": "Kolo Touré",
+  "11": "Robert Pires",
+  "2": "Dennis Bergkamp",
+  "3": "Ashley Cole",
+  "4": "Edu",
+  "5": "Freddie Ljungberg",
+  "7": "Lauren",
+  "8": "Thierry Henry"
+ },
+ "arsenal18": {
+  "0": "Mohamed Elneny",
+  "1": "Héctor Bellerín",
+  "2": "Jack Wilshere",
+  "3": "Shkodran Mustafi",
+  "4": "Aaron Ramsey",
+  "6": "Alexandre Lacazette",
+  "7": "Laurent Koscielny",
+  "8": "Nacho Monreal",
+  "9": "Danny Welbeck"
+ },
+ "arsenal21": {
+  "0": "Héctor Bellerín",
+  "2": "Gabriel Magalhães",
+  "5": "Cédric",
+  "6": "Thomas Partey",
+  "7": "Bukayo Saka",
+  "9": "Rob Holding"
+ },
+ "atletico20": {
+  "0": "Renan Lodi",
+  "2": "Ángel Correa",
+  "3": "Saúl Ñíguez",
+  "5": "Thomas Partey",
+  "7": "Stefan Savic"
+ },
+ "barca18": {
+  "0": "Denis Suárez",
+  "2": "Nélson Semedo",
+  "3": "Paco Alcácer",
+  "4": "André Gomes",
+  "5": "Luis Suárez",
+  "6": "Ivan Rakitić",
+  "7": "Lucas Digne",
+  "8": "Gerard Piqué",
+  "9": "Thomas Vermaelen"
+ },
+ "barca20": {
+  "10": "Gerard Piqué",
+  "2": "Nélson Semedo",
+  "4": "Clément Lenglet",
+  "6": "Sergio Busquets",
+  "7": "Ousmane Dembélé",
+  "8": "Frenkie de Jong",
+  "9": "Jordi Alba"
+ },
+ "bayern20": {
+  "0": "David Alaba",
+  "3": "Alphonso Davies",
+  "5": "Leon Goretzka",
+  "7": "Robert Lewandowski",
+  "9": "Jérôme Boateng"
+ },
+ "chelsea12": {
+  "0": "José Bosingwa",
+  "1": "John Obi Mikel",
+  "2": "Ashley Cole",
+  "4": "Juan Mata",
+  "6": "Ryan Bertrand",
+  "7": "David Luiz",
+  "8": "Didier Drogba"
+ },
+ "chelsea19": {
+  "1": "Emerson",
+  "3": "Mateo Kovacic",
+  "6": "Andreas Christensen",
+  "8": "Olivier Giroud"
+ },
+ "dortmund16": {
+  "0": "Marc Bartra",
+  "2": "Sokratis Papastathopoulos",
+  "3": "Christian Pulisic",
+  "4": "Lukasz Piszczek",
+  "6": "Ousmane Dembélé"
+ },
+ "inter21": {
+  "1": "Alexis Sánchez",
+  "10": "Alessandro Bastoni",
+  "2": "Stefan de Vrij",
+  "4": "Romelu Lukaku",
+  "5": "Achraf Hakimi",
+  "7": "Arturo Vidal",
+  "8": "Roberto Gagliardini"
+ },
+ "juve20": {
+  "0": "Federico Bernardeschi",
+  "2": "Rodrigo Bentancur",
+  "4": "Matthijs de Ligt",
+  "6": "Cristiano Ronaldo",
+  "7": "Alex Sandro"
+ },
+ "leicester16": {
+  "0": "Danny Simpson",
+  "1": "Jamie Vardy",
+  "3": "Christian Fuchs",
+  "5": "Wilfred Ndidi",
+  "6": "Danny Drinkwater",
+  "7": "Yohan Benalouane",
+  "8": "Shinji Okazaki"
+ },
+ "leicester21": {
+  "0": "Dennis Praet",
+  "1": "Cengiz Ünder",
+  "10": "Harvey Barnes",
+  "2": "Kelechi Iheanacho",
+  "3": "Ricardo Pereira",
+  "4": "Çaglar Söyüncü",
+  "5": "Hamza Choudhury",
+  "6": "Wilfred Ndidi",
+  "8": "James Justin",
+  "9": "Wes Morgan"
+ },
+ "leverkusen24": {
+  "1": "Alejandro Grimaldo",
+  "2": "Josip Stanisic",
+  "3": "Jeremie Frimpong",
+  "4": "Edmond Tapsoba",
+  "5": "Piero Hincapié",
+  "6": "Granit Xhaka"
+ },
+ "lille21": {
+  "2": "Xeka",
+  "4": "Sven Botman",
+  "7": "José Fonte"
+ },
+ "liverpool05": {
+  "0": "Steve Finnan",
+  "1": "Djimi Traoré",
+  "10": "John Arne Riise",
+  "2": "Xabi Alonso",
+  "3": "Milan Baros",
+  "4": "Sami Hyypiä",
+  "5": "Luis García",
+  "7": "Jamie Carragher",
+  "9": "Harry Kewell"
+ },
+ "liverpool14": {
+  "0": "Raheem Sterling",
+  "1": "Lucas Leiva",
+  "2": "Dejan Lovren",
+  "4": "Martin Skrtel",
+  "6": "Glen Johnson",
+  "7": "Rickie Lambert",
+  "8": "José Enrique",
+  "9": "Joe Allen"
+ },
+ "liverpool22": {
+  "2": "Thiago Alcantara",
+  "3": "Fabinho",
+  "5": "Virgil van Dijk",
+  "6": "Ibrahima Konaté",
+  "7": "Andy Robertson",
+  "8": "Luis Díaz",
+  "9": "Mohamed Salah"
+ },
+ "lyon20": {
+  "10": "Tanguy Ndombele",
+  "2": "Moussa Dembélé",
+  "3": "Ferland Mendy",
+  "4": "Jason Denayer",
+  "5": "Lucas Tousart",
+  "6": "Marcelo",
+  "8": "Léo Dubois"
+ },
+ "monaco17": {
+  "0": "João Moutinho",
+  "1": "Fabinho",
+  "3": "Almamy Touré",
+  "6": "Kamil Glik",
+  "8": "Jemerson"
+ },
+ "morocco22": {
+  "0": "Noussair Mazraoui",
+  "2": "Youssef En-Nesyri",
+  "4": "Romain Saïss",
+  "6": "Nayef Aguerd",
+  "8": "Selim Amallah"
+ },
+ "psg20": {
+  "0": "Neymar",
+  "1": "Leandro Paredes",
+  "10": "Thilo Kehrer",
+  "3": "Ángel Di María",
+  "4": "Marquinhos",
+  "5": "Ander Herrera",
+  "6": "Thiago Silva",
+  "8": "Presnel Kimpembe",
+  "9": "Kylian Mbappé"
+ },
+ "roma22": {
+  "1": "Gianluca Mancini",
+  "3": "Chris Smalling",
+  "5": "Bryan Cristante",
+  "6": "Rick Karsdorp",
+  "7": "Roger Ibañez"
+ },
+ "united08": {
+  "0": "Carlos Tevez",
+  "1": "Owen Hargreaves",
+  "10": "Patrice Evra",
+  "3": "Wayne Rooney",
+  "4": "Nemanja Vidić",
+  "5": "Paul Scholes",
+  "7": "Michael Carrick",
+  "9": "Cristiano Ronaldo"
+ },
+ "united11": {
+  "1": "Nani",
+  "10": "Park Ji-Sung",
+  "2": "Michael Carrick",
+  "4": "Rio Ferdinand",
+  "5": "Wayne Rooney",
+  "7": "Fábio da Silva",
+  "8": "Dimitar Berbatov",
+  "9": "Anderson"
+ },
+ "united99": {
+  "1": "Jesper Blomqvist",
+  "10": "Denis Irwin",
+  "2": "Dwight Yorke",
+  "3": "Nicky Butt",
+  "5": "David Beckham",
+  "7": "Gary Neville",
+  "9": "Ryan Giggs"
+ },
+ "villarreal22": {
+  "2": "Alfonso Pedraza",
+  "3": "Gerard Moreno",
+  "5": "Étienne Capoue",
+  "6": "Pau Torres",
+  "8": "Juan Foyth"
+ },
+ "westham23": {
+  "0": "Saïd Benrahma",
+  "1": "Michail Antonio",
+  "10": "Jarrod Bowen",
+  "2": "Kurt Zouma",
+  "3": "Lucas Paquetá",
+  "4": "Nayef Aguerd",
+  "5": "Aaron Cresswell",
+  "7": "Tomás Soucek"
+ }
+}

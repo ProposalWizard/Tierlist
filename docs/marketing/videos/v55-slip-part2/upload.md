@@ -1,8 +1,8 @@
 # v55 YouTube upload: "Why Is Bellingham Always On The Floor?" (The Slip, Part 2)
 
-Written 17 Dec 2026 with the `youtube-upload-copy` skill. Posts Thu 17 Dec 2026 (Harry records the voice 09:30-10:00 UK first).
-Video: `.recordings/v55-slip2/knowitball-v55-slip2-long-v2.mp4` (guide voice, 3:53). If Harry re-records, the
-chapter times below change: run `python3 long/chapters55.py` and paste the times it prints.
+Written 17 Dec 2026 with the `youtube-upload-copy` skill; description, chapters and sources redone 24 Dec 2026 for v6.
+Video: `.recordings/v55-slip2/knowitball-v55-slip2-long-v6.mp4` (guide voice, 3:37). When Harry records, the
+chapter times below change: `long/drop_in.py` prints the new ones (or `python3 long/chapters55.py`).
 
 ## Title research (from `saturation.md`, 293 niche videos, 14 Dec)
 - Words the winners use: the player's name first; "floor", "fall", "dive", "on purpose", "explained"; a question or a short claim.
@@ -31,27 +31,26 @@ Thumbnails: `.recordings/thumbs/v55-slip-part2/recommended/` (also in Frame.io `
 
 ## Description
 ```
-Jude Bellingham is always on the floor. After a shot, a pass, a tackle. Last month it got him sent off for diving against Alavés. But most of the time, he isn't diving at all.
+Jude Bellingham is always on the floor. After a shot, a pass, a tackle. In November it got him sent off for diving against Alavés. So is it cheating, or part of why he's one of the best players in the world?
 
-After our Cunha video, you named everyone else who does it: Pulisic, Dzeko, Henry, Mané, Mbappé. So is it just shooting, or is falling over part of being good? We look at the one rule of balance behind it, why dribblers skid after a sharp turn, Bellingham's overhead kick against Slovakia, and why John Terry's slip in Moscow was different.
+After our Cunha video, you named everyone else who does it: Mbappé, Pulisic, Dzeko, Welbeck. So we made the case against and the case for: a new study of every player who went down looking hurt at Euro 2016, the one rule of balance behind a fall, Bellingham's overhead kick against Slovakia, and why John Terry's slip in Moscow was different.
 
 Is Bellingham diving, or going for the ball? Tell us in the comments 👇
 
 Chapters
-0:00 The slip
-0:32 The rule
-1:24 The turn
-1:48 Bellingham
-2:29 The penalty
-3:08 The price
+0:00 The charge
+0:29 The case against
+1:06 The case for
+2:04 The doubters
+2:20 The penalty
+3:00 The verdict
 
 Sources
+• Nandi et al., Football Studies (2026): players going down hurt at Euro 2016 (we read the abstract) https://doi.org/10.1016/j.footst.2026.100121
 • BBC Sport (28 Nov 2026): Real Madrid 1-2 Alavés, Bellingham's second yellow for diving
-• Opta Analyst (28 May 2025): Cunha's 15 goals from 8.6 xG at Wolves
-• Dos'Santos et al., Sports Medicine (2018): the angle-velocity trade-off in sharp turns
 • UEFA / Sky Sports: England 2-1 Slovakia (aet), Euro 2024, 30 June 2024
+• Human Movement (eCampusOntario): balance and the base of support
 • Wikipedia / The National: the 2008 Champions League final, Moscow
-• Goal (1 May 2020): John Terry on practising his penalty
 3D scenes are our own illustrations. Comments quoted are from viewers of part 1.
 
 Part 1, why Cunha falls when he shoots: https://www.youtube.com/watch?v=clzG5u1xcMA
@@ -67,7 +66,7 @@ Jude Bellingham, Bellingham, Bellingham dive, Bellingham diving, Bellingham red 
 
 ## Settings
 - Category: Sports. Language: English. Made for kids: No.
-- End screen: the last 6 s hold the end card (left half used, right half clear). Add subscribe + part 1 (Cunha) as the video element.
+- End screen: the last 7 s: every comment scrolls on the left, our part 1 card sits on the right. Put the part 1 video element over that card and subscribe under it.
 - Pinned comment: "Is Bellingham diving, or going for the ball? 👇"
-- Cards: at 0:11 ("Last time, we showed you why Matheus Cunha...") a card to part 1.
+- Cards: at 0:23 ("This is part two...") a card to part 1.
 - After 24-48 h: log the click rate in `.claude/skills/thumbnail-lab/results.md`. Under about 3% after a few hundred impressions = swap the pair (skill step 9).

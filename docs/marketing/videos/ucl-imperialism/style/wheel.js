@@ -1,6 +1,6 @@
 // Screen 2: the wheel. One slice per club still alive; the pointer (right) has just landed on the attacker.
 function wheelGeo(cx, cy, R) {
-  const ids = S.moment.alive, n = ids.length, step = 360 / n, kc = ids.indexOf(S.moment.att), rot = -5 - (kc + 0.5) * step;
+  const ids = S.moment.alive, n = ids.length, step = 360 / n, kc = ids.indexOf(S.moment.att), rot = -Math.min(5, step * 0.18) - (kc + 0.5) * step;   // rests a touch off centre, always inside the slice (a flat 5 degrees was its very edge with 36 clubs)
   const pt = (deg, r) => [cx + Math.cos(deg * Math.PI / 180) * r, cy + Math.sin(deg * Math.PI / 180) * r];
   const slice = (k, r0 = 0, r1 = R, push = 0) => { const a0 = rot + k * step, a1 = a0 + step, mid = (a0 + a1) / 2, o = pt(mid, push), dx = o[0] - cx, dy = o[1] - cy;
     const A1 = pt(a0, r1), B1 = pt(a1, r1), A0 = pt(a0, r0), B0 = pt(a1, r0), f = p => `${(p[0] + dx).toFixed(1)} ${(p[1] + dy).toFixed(1)}`;

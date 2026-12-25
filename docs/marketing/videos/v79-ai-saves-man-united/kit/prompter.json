@@ -1,0 +1,104 @@
+[
+ {
+  "k": "A1",
+  "c": "N1 · OPENING (optional, record last)",
+  "q": "Over the real table. True on 25 Dec 2026.",
+  "t": "Man United are bottom of the Premier League at Christmas. Eleven points from sixteen games."
+ },
+ {
+  "k": "A2",
+  "c": "N1 · OPENING (optional, record last)",
+  "q": "Over both apps, side by side.",
+  "t": "So I gave the job to ChatGPT. And I gave the same job to Claude."
+ },
+ {
+  "k": "A3",
+  "c": "N1 · OPENING (optional, record last)",
+  "q": "Fill both from the final tables. Skip it if they finished level.",
+  "t": "One of them finished [POSITION]. The other one finished [POSITION]."
+ },
+ {
+  "k": "B1",
+  "c": "N2 · THE RULES (optional)",
+  "q": "Two save files on screen.",
+  "t": "They each get their own copy of the same save, with the same players and the same money."
+ },
+ {
+  "k": "B2",
+  "c": "N2 · THE RULES (optional)",
+  "q": "One of the real order lists on screen.",
+  "t": "They pick the team, the tactics and the signings. I just click what they tell me."
+ },
+ {
+  "k": "B3",
+  "c": "N2 · THE RULES (optional)",
+  "q": "The third save.",
+  "t": "And there's a third save where I do nothing at all, because if that one stays up as well, neither of them saved anybody."
+ },
+ {
+  "k": "T1",
+  "c": "N3 · THE FIVE TURNS (optional, only what happened)",
+  "q": "Turn 1. Say what each really chose. Read it off the answer.",
+  "t": "[AI] wants [FORMATION]. [AI] has gone with [FORMATION], and it's dropped [PLAYER]."
+ },
+ {
+  "k": "T2",
+  "c": "N3 · THE FIVE TURNS (optional, only what happened)",
+  "q": "Turn 1. Their own forecast. Both, word for word numbers.",
+  "t": "I asked them both where they'll finish. Claude says [POSITION]. ChatGPT says [POSITION]."
+ },
+ {
+  "k": "T3",
+  "c": "N3 · THE FIVE TURNS (optional, only what happened)",
+  "q": "Turn 2, January. Only signings that really went through.",
+  "t": "It's January, and [AI] has just spent [FEE] on [PLAYER]."
+ },
+ {
+  "k": "T4",
+  "c": "N3 · THE FIVE TURNS (optional, only what happened)",
+  "q": "Turn 3 or 4. Read both tables.",
+  "t": "After [NUMBER] games Claude's United are [POSITION], and ChatGPT's are [POSITION]."
+ },
+ {
+  "k": "T5",
+  "c": "N3 · THE FIVE TURNS (optional, only what happened)",
+  "q": "ONLY if the board sacks one of them.",
+  "t": "[AI] just got sacked, in [MONTH]."
+ },
+ {
+  "k": "F1",
+  "c": "N4 · THE FINAL DAY (optional)",
+  "q": "Fulham at home, 30 May, if the save has kept the real fixture list.",
+  "t": "Last day of the season, and it's Fulham at home."
+ },
+ {
+  "k": "F2",
+  "c": "N4 · THE FINAL DAY (optional)",
+  "q": "Read both tables. Skip it if both are already safe or down.",
+  "t": "Claude needs [RESULT]. ChatGPT needs [RESULT]."
+ },
+ {
+  "k": "R1",
+  "c": "N5 · THE RESULT (optional)",
+  "q": "The do-nothing save first.",
+  "t": "First, the one where I did nothing. They finished [POSITION], on [POINTS] points."
+ },
+ {
+  "k": "R2",
+  "c": "N5 · THE RESULT (optional)",
+  "q": "Loser first, then the winner. Pause before the second name.",
+  "t": "[LOSER] finished [POSITION]. [WINNER] finished [POSITION]."
+ },
+ {
+  "k": "R3",
+  "c": "N5 · THE RESULT (optional)",
+  "q": "One season each is luck too. Keep this line, it is the honest bit.",
+  "t": "It's only one season each, so there's some luck in that."
+ },
+ {
+  "k": "X2",
+  "c": "N5 · THE RESULT (optional)",
+  "q": "Last words of the video (RUL-KIB-005).",
+  "t": "Follow for more."
+ }
+]
