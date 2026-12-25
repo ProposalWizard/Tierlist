@@ -137,5 +137,5 @@ def build():
 
 if __name__ == "__main__":
     import bpy, io, contextlib, time
-    from shade_toys import shade, covered_car
-    PACKS, WORK = sys.argv[1], sys.argv[2]; SC = bpy.context.scene; BAGS = build(); covered_car(PACKS, WORK, BAGS); shade(BAGS, SC, float(sys.argv[3]) if len(sys.argv) > 3 else 1.0, f"{WORK}/out/street_toys_raw.glb")
+    from shade_toys import shade as bake_ao, covered_car
+    PACKS, WORK = sys.argv[1], sys.argv[2]; SC = bpy.context.scene; BAGS = build(); covered_car(PACKS, WORK, BAGS); bake_ao(BAGS, SC, float(sys.argv[3]) if len(sys.argv) > 3 else 1.0, f"{WORK}/out/street_toys_raw.glb")

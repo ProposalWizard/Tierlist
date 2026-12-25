@@ -55,7 +55,7 @@ vec3 allRound(vec3 n) { return max(vec3(0.), uSh[0] * .282095 + (uSh[1] * n.y + 
 /** How bright it is here, against the middle of the lawn. */
 float here(vec3 p) { return clamp(mix(luma(softGround(p.xz)) / uMid, 1., clamp(p.y * .4, 0., .8)), .25, 1.25); }
 // ---- what shiny things see
-vec3 mirror(vec3 d, float rough) { vec2 uv = vec2(atan(d.x, -d.z) * .1591549 + .5, .5 + asin(clamp(d.y, -1., 1.)) * .3183099); vec3 c = textureLod(uPano, uv, rough * 5.5).rgb; return c * c * ${f(panoMax)}; }
+vec3 mirror(vec3 d, float rough) { vec2 uv = vec2(atan(d.x, -d.z) * .1591549 + .5, .5 + asin(clamp(d.y, -1., 1.)) * .3183099); vec3 c = textureLod(uPano, uv, rough * 5.5).rgb; return c * c * ${f(panoMax)} * skyT(); }
 // ---- everything together. soft: soft light on white; sun: 0..1; shine: how much of the mirror gets out
 vec3 lit(vec3 alb, float rough, vec3 n, vec3 v, vec3 soft, float sun, float shine) {
   float nl = max(dot(n, uSunDir), 0.), nv = max(dot(n, v), .02), a = rough * rough, a2 = a * a, k = a * .5;
@@ -75,7 +75,11 @@ float blurOf(vec3 p) { float d = distance(p, uEye); return uFocus.w * max(smooth
  *   float sunAt(vec3 p)        how much of the sun gets to a place, 0..1
  *   float dapple(vec3 p)       leaf shadow, or 1.
  *   vec3 softGround(vec2 g)    the soft light on the ground at x, z
+ *   vec3 skyT()                the sky's colour now against when it was baked (1 if the evening never moves on)
+ *   vec3 lampAt(vec3 p, vec3 n)  light from lamps on things that move; float lampOn(vec3 p): how far the baked lamps are up
  */
+/** For a world where the light never changes. */
+export const STEADY = "vec3 skyT() { return vec3(1.); } vec3 lampAt(vec3 p, vec3 n) { return vec3(0.); } float lampOn(vec3 p) { return 0.; }\n";
 export let LIGHT = "";
 export function useLight(w: { lmax: number; panoMax: number; glsl: string }) { LIGHT = HEAD(w.lmax) + w.glsl + TAIL(w.panoMax); }
 

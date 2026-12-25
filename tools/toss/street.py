@@ -3,6 +3,7 @@
    python street.py PACKS WORK look "ax,ay,az,lx,ly,lz,fov" [samples] [size]   a quick picture
    python street.py PACKS WORK bake [quality]
    python street.py PACKS WORK write
+   python street.py PACKS WORK sky                       the sky picture
 
 The street runs away from you along -z into the sun; you start in a back yard behind a wall, across a road.
 Places and sizes come from lib/toss/sets/street.json, the file the ball bounces off.
@@ -102,6 +103,9 @@ def build_terraces():
     for s in (-1, 1):
         for k in range(2): house(T(s * (15.6 + k * 4.6), 0, 5.4), 20 + k + (3 if s > 0 else 0), "c", "house", (s < 0 and False, False), False)
 
+def build_home(): # your own house and next door's, behind the yard
+    for k in range(3): house(T((k - 1) * TE["w"], 0, YARD["z"] + .6) @ RY(180), 27 + k, "h", "house", (k == 2, k == 0), False)
+
 def build_shop():
     M = side(-1, 0); W = TE["w"]; h = W / 2; p, w_, g, r = bag("plain@l"), bag("wood@l"), bag("glass@l"), bag("room@l"); GR = (.022, .095, .062, .96); GD = (.45, .33, .10, 0)
     wd = lambda size, MM, t=GR, cuts=(0, 0, 0): box(w_, size, M @ MM, .008, cuts, int(np.argmax(size)), (2, 2), None, vary(t, .05))
@@ -127,12 +131,12 @@ def build_shop():
 
 def build_ground():
     zf, (c0, c1) = -46, X1["z"]; z0 = TE["z0"]; tar = bag("tar@g"); pv = bag("pave@g"); st = bag("slab@g"); p = bag("plain@g"); wall_z = WALL["z"]; k = .045
-    sheet(tar, (-HALF, 0, c0), (2 * HALF, 0, 0), (0, 0, zf - c0), 10, 70, (3.0, 3.0), M=None); sheet(tar, (-26, 0, c1), (52, 0, 0), (0, 0, c0 - c1), 40, 8, (3.0, 3.0))
+    sheet(tar, (-HALF, 0, c0), (2 * HALF, 0, 0), (0, 0, zf - c0), 10, 70, (3.4, 3.4), M=None); sheet(tar, (-20, 0, c1), (40, 0, 0), (0, 0, c0 - c1), 40, 8, (3.4, 3.4))
     for s in (-1, 1): # pavements and their kerbs, turning the corner
-        a, b = sorted((s * HALF, s * FRONT)); sheet(pv, (a, KERB, c0), (b - a, 0, 0), (0, 0, zf - c0), 3, 70, (2.2, 2.2)); a, b = sorted((s * FRONT, s * 26)); sheet(pv, (a, KERB, c0), (b - a, 0, 0), (0, 0, z0 - c0 - .2), 26, 3, (2.2, 2.2))
+        a, b = sorted((s * HALF, s * FRONT)); [sheet(pv, (a, KERB, z_), (b - a, 0, 0), (0, 0, -26.7), 3, 35, (2.225, 2.225)) for z_ in (c0, c0 - 26.7)]; a, b = sorted((s * FRONT, s * 20)); sheet(pv, (a, KERB, c0), (b - a, 0, 0), (0, 0, z0 - c0 - .2), 26, 3, (2.2, 2.2))
         for i in range(58): z = c0 - .45 - i * .915; stone(st, (.13, .2, .905), T(s * (HALF + .035), KERB - .095, z), (.92, .9, .86, 0), "-y")
         for i in range(24): x = s * (HALF + .5 + i * .915); stone(st, (.905, .2, .13), T(x, KERB - .095, c0 - .03), (.92, .9, .86, 0), "-y")
-    sheet(pv, (-26, KERB, wall_z), (52, 0, 0), (0, 0, c1 - wall_z), 40, 2, (2.2, 2.2)); [stone(st, (.905, .2, .13), T(-14 + i * .915, KERB - .095, c1 + .03), (.92, .9, .86, 0), "-y") for i in range(31)]
+    [sheet(pv, (x_, KERB, wall_z), (20, 0, 0), (0, 0, c1 - wall_z), 20, 2, (2.2, 2.2)) for x_ in (-20, 0)]; [stone(st, (.905, .2, .13), T(-14 + i * .915, KERB - .095, c1 + .03), (.92, .9, .86, 0), "-y") for i in range(31)]
     ln = lambda x, z, sx, sz: plain(p, (sx, .004, sz), T(x, .002, z), (.52, .51, .47, 0), .001, (0, 0, 2), "-y")
     for i in range(12): ln(0, -1.5 - i * 3.6, .10, 1.9)
     for i in range(12): ln(-HALF + .3 + i * .54, c0 - .35, .32, .2)
@@ -170,7 +174,7 @@ def street_toys_car():
 
 def build_yard():
     z, t, h = WALL["z"], WALL["t"], WALL["h"]; x0, x1 = YARD["x"]; b = bag("brick@c"); st = bag("slab@c"); BT = (1.5, 1.35, 1.2, 0); p = bag("plain@c")
-    box(b, (28, h + .1, t), T(0, h / 2 - .05, z), .004, (50, 5, 0), 0, (1.5, 1.5), (0, 0), BT, "-y"); 
+    [box(b, (14, h + .1, t), T(x, h / 2 - .05, z), .004, (25, 5, 0), 0, (1.5, 1.5), (0, 0), BT, "-y") for x in (-7, 7)]; 
     for i in range(48): stone(st, (.58, .075, t + .1), T(-14 + .29 + i * .59, h + .035, z) @ RZ(rnd(-.5, .5)))
     for x in (-2.95, 2.95): box(b, (.36, h + .1, .36), T(x, h / 2 + .05, z), .004, (0, 6, 0), 1, (1.5, 1.5), None, BT); stone(st, (.46, .09, .46), T(x, h + .14, z))
     for x in (x0, x1): box(b, (t, h, 6), T(x, h / 2, z + 3), .004, (0, 5, 10), 2, (1.5, 1.5), (0, 0), BT, "-y"); [stone(st, (t + .1, .075, .58), T(x, h + .035, z + .4 + i * .59)) for i in range(10)]
@@ -227,7 +231,7 @@ def build_beyond():
         s = R.choice([-1, 1]); z = R.uniform(-128, -92); ww, hh = R.uniform(5, 10), R.uniform(4.5, 8); x = s * R.uniform(4.5 if z > -110 else 0, 46); t = shade((.11, .075, .065, 0), R.uniform(.7, 1.2)); plain(b, (ww, hh, 5), T(x, hh / 2, z), t, .02, skip="-y"); [b.add([(x - ww / 2, hh, z + 2.5 * d), (x + ww / 2, hh, z + 2.5 * d), (x + ww / 2, hh + 2, z), (x - ww / 2, hh + 2, z)], np.tile(unit(np.array([0, .7, .7 * d])), (4, 1)), np.zeros((4, 2)), [(0, 1, 2), (0, 2, 3)] if d > 0 else [(0, 2, 1), (0, 3, 2)], shade(t, .6)) for d in (1, -1)]
     for i in range(34): s = R.choice([-1, 1]); r = R.uniform(1.6, 3.4); x = s * R.uniform(14, 44); z = R.uniform(-90, -84); lathe(b, [(0, -r), (r * .8, -r * .6), (r, .1), (r * .75, r * .7), (0, r)], 9, T(x, H + R.uniform(-1, 1.5), z) @ RY(R.uniform(0, 90)) @ RZ(R.uniform(-20, 20)), tint=(.03, .032, .02, 0))
 
-for f in (build_terraces, build_shop, build_ground, build_bits, build_yard, build_bedroom, build_beyond): f()
+for f in (build_terraces, build_home, build_shop, build_ground, build_bits, build_yard, build_bedroom, build_beyond): f()
 
 # ------------------------------------------------------------ into Blender
 PHOTO = {"brick": "brick", "render": None, "slab": "slab", "slate": "slate", "tar": "tar", "pave": "pave", "wood": "wood", "street": "street", "leaf": "leaves", "props": "props"}
@@ -266,6 +270,7 @@ def dusk(c, az, el): # after rain: the photo's own clouds, deep violet above, bu
     return c * (np.array([.62, .60, .86]) * (1 - low) + low * (near * np.array([2.3, 1.02, .34]) + (1 - near) * np.array([.95, .60, .66])))
 sky.tone = dusk
 from sky import sky_image
+if MODE == "sky": sky.game_sky(PACKS, G["sun"], f"{WORK}/out/street_sky.png", pack="hdri_belfast_sunset"); sys.exit(0)
 w = bpy.data.worlds.new("sky"); SC.world = w; w.use_nodes = True; nt = w.node_tree; env = nt.nodes.new("ShaderNodeTexEnvironment"); env.image = sky_image(PACKS, G["sun"], "hdri_belfast_sunset"); nt.links.new(env.outputs[0], nt.nodes["Background"].inputs[0]); BG = nt.nodes["Background"]; SKY_GAIN = sky.SKY_GAIN; BG.inputs[1].default_value = SKY_GAIN
 sl = bpy.data.lights.new("sun", "SUN"); sl.angle = math.radians(1.8); sl.color = (1.0, .56, .26); SUN = bpy.data.objects.new("sun", sl); SC.collection.objects.link(SUN); SUN.rotation_mode = "QUATERNION"; SUN.rotation_quaternion = Vector(b3(SUNWARD)).to_track_quat("Z", "Y"); SUN_E = 8.0; sl.energy = SUN_E
 LAMPS = []

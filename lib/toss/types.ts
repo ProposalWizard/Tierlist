@@ -96,7 +96,7 @@ export interface NextLeg extends Leg {
 }
 
 /** What it is like out there. A world reads what it understands. All 0..1. */
-export interface Mood { rain?: number; night?: number; wind?: number }
+export interface Mood { rain?: number; night?: number; wind?: number; /** street lamps, if they do not simply follow the night */ lamps?: number }
 
 export interface Level extends Leg {
   id: string;

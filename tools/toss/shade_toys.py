@@ -39,5 +39,5 @@ def shade(BAGS, SC, q, out):
         for n in group: OBJ[n].hide_render = True
     g = Glb()
     for n, b in BAGS.items():
-        P, N, U, F_, C = b.arrays(); C = C.copy(); C[:, :3] /= 1.6; name, kind = n.split("@"); a = AO[n]; g.mesh(f"{name}.{kind}", kind, P, N, U, F_, C, np.stack([a, a, a, np.ones_like(a)], -1))
+        P, N, U, F_, C = b.arrays(); C = C.copy(); C[:, :3] /= 1.6; name, kind = n.split("@"); a = AO[n]; g.mesh(name, kind, P, N, U, F_, C, np.stack([a, a, a, np.ones_like(a)], -1))
     g.save(out); print("shaded", f"{time.time() - t0:.0f}s", {n: b.tris() for n, b in BAGS.items()}, flush=True)

@@ -5,10 +5,16 @@ import { FILM, LIGHT, OUT } from "./glsl";
 export type Uniforms = Record<string, T.IUniform>;
 export type Pics = Record<string, T.Texture>;
 
-const VERT = /* glsl */ `
+export const VERT = /* glsl */ `
 attribute vec4 color; attribute vec4 color_1;
 varying vec3 vP, vN; varying vec2 vUv; centroid varying vec3 vSoft, vTint; centroid varying vec2 vSunPaint;
+#ifdef LAMPS
+attribute vec4 color_2; centroid varying vec3 vLamp;
+#endif
 void main() {
+  #ifdef LAMPS
+    vLamp = color_2.rgb * color_2.rgb * 6.;
+  #endif
   vUv = uv * 16.; vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vN = normalize(mat3(modelMatrix) * normal);
   #ifdef STILL
     vSoft = color.rgb * color.rgb * 6.;
@@ -19,7 +25,7 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 
-const BUMP = /* glsl */ `
+export const BUMP = /* glsl */ `
 vec3 bump(vec3 n, vec3 p, vec2 uv, vec2 b) {
   vec3 q0 = dFdx(p), q1 = dFdy(p); vec2 s0 = dFdx(uv), s1 = dFdy(uv); vec3 a = cross(q1, n), c = cross(n, q0); vec3 t = a * s0.x + c * s1.x, k = a * s0.y + c * s1.y; float m = max(dot(t, t), dot(k, k)); if (m < 1e-14) return n; m = inversesqrt(m);
   return normalize(t * b.x * m + k * b.y * m + n);
@@ -27,6 +33,9 @@ vec3 bump(vec3 n, vec3 p, vec2 uv, vec2 b) {
 
 const SURF = /* glsl */ `
 varying vec3 vP, vN; varying vec2 vUv; centroid varying vec3 vSoft, vTint; centroid varying vec2 vSunPaint; // centroid: edge pixels must not read past the edge
+#ifdef LAMPS
+centroid varying vec3 vLamp;
+#endif
 uniform sampler2D tD, tNR; uniform float uLuma, uBump, uRough, uShine;
 ${BUMP}
 void main() {
@@ -48,6 +57,9 @@ void main() {
   #endif
   #ifdef STILL
     vec3 soft = max(vSoft, vec3(.055, .05, .045)); float sun = clamp(vSunPaint.x, 0., 1.); // cracks are dark, never black
+    #ifdef LAMPS
+      soft = soft * skyT() + vLamp * lampOn(vP);
+    #endif
     #ifdef SHEET
       float edge = 1.;
       #ifdef HOUSE
@@ -62,7 +74,7 @@ void main() {
     sun *= toySun(vP, vN);
     float ff = vP.y < .12 ? feet(vP.xz) : 1.; soft *= ff; shine *= ff;
   #else
-    float h_ = here(vP); float o_ = max(vSoft.r, .14); vec3 soft = allRound(n) * o_ * h_; float shine = o_ * h_; float sun = sunAt(vP) * toySun(vP, vN);
+    float h_ = here(vP); float o_ = max(vSoft.r, .14); vec3 soft = allRound(n) * o_ * h_ + lampAt(vP, n) * o_; float shine = o_ * h_; float sun = sunAt(vP) * toySun(vP, vN);
   #endif
   sun *= dapple(vP);
   #ifndef BALL
