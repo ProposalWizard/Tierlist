@@ -4,7 +4,7 @@
  */
 import { KINDS, type Kind, type Platform } from "./lists";
 import type { DayStat, Numbers } from "./types";
-import { addDays, clockOf, dayOf, daysBetween, isDay, momentOf, weekday, weekStart } from "./time";
+import { addDays, clockOf, dayOf, daysBetween, isDay, momentOf, weekStart } from "./time";
 
 export interface ResultRow extends Numbers {
   id: string; accountId: string; platform: Platform; kind: Kind; videoId: string | null; code: string | null; title: string; hook: string | null; series: string | null; audience: string | null; who: string | null;
@@ -17,7 +17,7 @@ type Age = (typeof AGES)[number];
 const at = (r: ResultRow, a: Age) => (a === 1 ? r.v1 : a === 3 ? r.v3 : a === 7 ? r.v7 : r.v28);
 const groupBy = <X,>(xs: readonly X[], key: (x: X) => string) => { const m = new Map<string, X[]>(); for (const x of xs) { const k = key(x), g = m.get(k); if (g) g.push(x); else m.set(k, [x]); } return m; };
 /** The one in the middle, so one huge post can't pull it. */
-export const median = (xs: readonly number[]) => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2; };
+export const median = (xs: readonly number[]) => { if (!xs.length) return null; const s = Float64Array.from(xs).sort(), m = s.length >> 1; return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2; };
 /** The value a share of the way up: 0.25 is the point a quarter of them are under. */
 export const quantile = (xs: readonly number[], q: number) => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b), i = (s.length - 1) * q, lo = Math.floor(i); return s[lo]! + ((s[lo + 1] ?? s[lo]!) - s[lo]!) * (i - lo); };
 
@@ -95,19 +95,21 @@ const timeOf = (h: number) => TIMES[h < 6 ? 0 : h < 12 ? 1 : h < 17 ? 2 : h < 21
 /** Things with an order of their own keep it. The rest go best first. */
 export const ORDER: Partial<Record<Dim, readonly string[]>> = { kind: KINDS, length: LENGTHS, day: DAY_NAMES, time: TIMES };
 
-const shifts = new Map<string, number | null>();
-/** Day and hour in a time zone. Asking for a zone's rules is slow, so it is done once for each day, not once for each post. */
-export function localOf(ms: number, tz: string): { day: string; hour: number } {
-  const d = Math.floor(ms / DAY), k = `${tz}/${d}`; let s = shifts.get(k);
-  if (s === undefined) { const off = (t: number) => Date.parse(`${dayOf(t, tz)}T${clockOf(t, tz)}:00Z`) - t, a = off(d * DAY); s = a === off((d + 1) * DAY - 60_000) ? a : null; shifts.set(k, s); }
-  if (s === null) return { day: dayOf(ms, tz), hour: Number(clockOf(ms, tz).slice(0, 2)) };
-  const t = new Date(ms + s).toISOString(); return { day: t.slice(0, 10), hour: Number(t.slice(11, 13)) };
+const zones = new Map<string, Map<number, number | null>>(), names = new Map<number, string>();
+/** The day (counted from 1970) and the hour in a time zone. Asking for a zone's rules is slow, so it is done once for each day, not once for each post. */
+function dayHour(ms: number, tz: string): { n: number; hour: number } {
+  let z = zones.get(tz); if (!z) zones.set(tz, (z = new Map())); const d = Math.floor(ms / DAY); let s = z.get(d);
+  if (s === undefined) { const off = (t: number) => Date.parse(`${dayOf(t, tz)}T${clockOf(t, tz)}:00Z`) - t, a = off(d * DAY); s = a === off((d + 1) * DAY - 60_000) ? a : null; z.set(d, s); }
+  // The clocks change on this day: ask for this very moment.
+  const t = s === null ? Date.parse(`${dayOf(ms, tz)}T${clockOf(ms, tz)}:00Z`) : ms + s, n = Math.floor(t / DAY); return { n, hour: Math.floor((t - n * DAY) / 3_600_000) };
 }
+const nameOf = (n: number) => { let s = names.get(n); if (!s) names.set(n, (s = new Date(n * DAY).toISOString().slice(0, 10))); return s; };
+export function localOf(ms: number, tz: string): { day: string; hour: number } { const { n, hour } = dayHour(ms, tz); return { day: nameOf(n), hour }; }
 /** Which group a post is in. null means nobody has said yet. */
 export function valueOf(r: ResultRow, d: Dim, tz: string): string | null {
   switch (d) {
     case "hook": return r.hook; case "series": return r.series; case "audience": return r.audience; case "kind": return r.kind; case "account": return r.accountId; case "platform": return r.platform; case "who": return r.who;
-    case "length": return r.seconds ? lengthOf(r.seconds) : null; case "day": return DAY_NAMES[weekday(localOf(r.at, tz).day)]!; case "time": return timeOf(localOf(r.at, tz).hour);
+    case "length": return r.seconds ? lengthOf(r.seconds) : null; case "day": /* 1 Jan 1970 was a Thursday. */ return DAY_NAMES[(((dayHour(r.at, tz).n + 3) % 7) + 7) % 7]!; case "time": return timeOf(dayHour(r.at, tz).hour);
   }
 }
 
@@ -121,8 +123,9 @@ export interface Pile {
   /** The middle post, in times normal. */ times: number | null; /** How many did better than normal. */ beat: number; /** All views together. null when no post in it has any. */ views: number | null; verdict: Verdict; best: string | null; rows: string[];
 }
 export function pile(key: string, rows: ResultRow[], sc: Map<string, Score>): Pile {
-  const ts = rows.flatMap((r) => { const t = sc.get(r.id)?.times; return t == null ? [] : [{ r, t }]; }), times = median(ts.map((x) => x.t)), videos = new Set(ts.map((x) => x.r.videoId ?? x.r.id)).size, seen = rows.filter((r) => r.views != null);
-  return { key, n: rows.length, scored: ts.length, videos, times, beat: ts.filter((x) => x.t > 1).length, views: seen.length ? seen.reduce((s, r) => s + r.views!, 0) : null, verdict: rows.length ? verdictOf(Math.max(1, videos), times) : "none", best: ts.reduce<(typeof ts)[number] | null>((a, x) => (a && a.t >= x.t ? a : x), null)?.r.id ?? null, rows: rows.map((r) => r.id) };
+  const ts: number[] = [], vids = new Set<string>(); let beat = 0, views: number | null = null, best: string | null = null, top = -1;
+  for (const r of rows) { if (r.views != null) views = (views ?? 0) + r.views; const t = sc.get(r.id)?.times; if (t == null) continue; ts.push(t); vids.add(r.videoId ?? r.id); if (t > 1) beat++; if (t > top) { top = t; best = r.id; } }
+  const times = median(ts); return { key, n: rows.length, scored: ts.length, videos: vids.size, times, beat, views, verdict: rows.length ? verdictOf(Math.max(1, vids.size), times) : "none", best, rows: rows.map((r) => r.id) };
 }
 const inOrder = (d: Dim) => { const o = ORDER[d]; return (a: Pile, b: Pile) => (o ? o.indexOf(a.key) - o.indexOf(b.key) : (b.times ?? -1) - (a.times ?? -1) || b.n - a.n || a.key.localeCompare(b.key)); };
 /** Posts sorted into piles by one thing, best first. `all` adds choices nobody has tried. */
@@ -173,8 +176,9 @@ export function deal(rows: ResultRow[], sc: Map<string, Score>, tested: (Pile & 
   const add = (k: string, i: number, x: number) => { let a = sums.get(k); if (!a) sums.set(k, (a = { s: new Float64Array(V), n: new Float64Array(V) })); a.s[i]! += x; a.n[i]! += 1; };
   for (const r of scored) { const x = cut(sc.get(r.id)!.times!), i = of.get(r.id)!; add("", i, x); add(`account/${r.accountId}`, i, x); add(`kind/${r.kind}`, i, x); }
   const pools = new Map([...sums].map(([k, a]) => { const v = Float64Array.from(a.s, (x, i) => (a.n[i] ? x / a.n[i]! : NaN)), has = v.filter((x) => x === x), mid = has.reduce((p, x) => p + x, 0) / has.length, sd = Math.sqrt(has.reduce((p, x) => p + (x - mid) ** 2, 0) / Math.max(1, has.length - 1)); return [k, { v, mid, sd: Math.max(sd, 0.1) }]; }));
-  const all = tested.map((t) => ({ pool: pools.get(t.with ? `${t.with.dim}/${t.with.key}` : ""), vs: [...new Set(t.rows.flatMap((id) => of.get(id) ?? []))] })), size = (c: (typeof all)[number], to: Int32Array | null) => { if (!c.pool) return 0; let s = 0, k = 0; for (const i of c.vs) { const x = c.pool.v[to ? to[i]! : i]!; if (x === x) { s += x; k++; } } return k < FEW ? 0 : (Math.abs(s / k - c.pool.mid) * Math.sqrt(k)) / c.pool.sd; };
-  const real = all.map((c) => size(c, null)), wins = real.map(() => 0), to = Int32Array.from({ length: V }, (_, i) => i); let seed = 20261228;
+  const all = tested.map((t) => { const vs = new Set<number>(); for (const id of t.rows) { const i = of.get(id); if (i !== undefined) vs.add(i); } return { pool: pools.get(t.with ? `${t.with.dim}/${t.with.key}` : ""), vs: Int32Array.from(vs) }; });
+  const size = ({ pool, vs }: (typeof all)[number], to: Int32Array) => { if (!pool) return 0; const v = pool.v, far = vs.length; let s = 0, k = 0; for (let i = 0; i < far; i++) { const x = v[to[vs[i]!]!]!; if (x === x) { s += x; k++; } } return k < FEW ? 0 : (Math.abs(s / k - pool.mid) * Math.sqrt(k)) / pool.sd; };
+  const to = Int32Array.from({ length: V }, (_, i) => i), real = all.map((c) => size(c, to)), wins = real.map(() => 0); let seed = 20261228;
   const next = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   for (let d = 0; d < DEALS; d++) { for (let i = V - 1; i > 0; i--) { const j = Math.floor(next() * (i + 1)), x = to[i]!; to[i] = to[j]!; to[j] = x; } let best = 0; for (const c of all) { const z = size(c, to); if (z > best) best = z; } for (let i = 0; i < real.length; i++) if (best >= real[i]! - 1e-9) wins[i]!++; }
   return wins.map((w) => (100 * w) / DEALS);
@@ -182,10 +186,14 @@ export function deal(rows: ResultRow[], sc: Map<string, Score>, tested: (Pile & 
 const trustOf = (luck: number): Trust => (luck <= 10 ? "clear" : luck <= 35 ? "likely" : "luck"), RANK: Record<Trust, number> = { clear: 0, likely: 1, luck: 2 };
 /** What to keep doing and what to rethink: the clear ones first, the ones that could be luck last. Pass the posts in view and every post's score. */
 export function findings(rows: ResultRow[], sc: Map<string, Score>, tz: string): { keep: Finding[]; rethink: Finding[]; /** The most posts any one hook, series or audience has, for "too early". */ most: (Pile & { dim: Dim }) | null } {
-  type Test = Pile & { dim: Dim; with?: { dim: Dim; key: string } }; const one = new Map<string, Pile>(), said: Finding[] = [], most: Test[] = [];
-  const judge = (tested: Test[], worth: (t: Test) => boolean) => { const luck = deal(rows, sc, tested); tested.forEach((t, i) => { if ((t.verdict === "keep" || t.verdict === "rethink") && worth(t)) said.push({ ...t, luck: luck[i]!, trust: trustOf(luck[i]!) }); }); };
-  const alone = (dims: Dim[]) => dims.flatMap((dim) => { const ps = piles(rows, sc, dim, tz); for (const p of ps) { one.set(`${dim}/${p.key}`, p); if (WHAT.includes(dim)) most.push({ ...p, dim }); } return ps.length > 1 ? ps.filter((p) => p.videos >= FEW).map((p): Test => ({ ...p, dim })) : []; });
-  const what = alone(WHAT); for (const [dim, by] of PAIRS) { const g = grid(rows, sc, dim, by, tz); if (g.cols.length > 1) for (const x of g.rows) for (const y of g.cols) { const p = g.cell[`${x}|${y}`]!; if (p.videos >= FEW) what.push({ ...p, key: x, dim, with: { dim: by, key: y } }); } }
+  type Test = Pile & { dim: Dim; with?: { dim: Dim; key: string } }; const one = new Map<string, Pile>(), said: Finding[] = [], most: Test[] = [], made = new Map<Dim, Pile[]>(), all = (d: Dim) => { let p = made.get(d); if (!p) made.set(d, (p = piles(rows, sc, d, tz))); return p; };
+  const judge = (tested: Test[], worth: (t: Test) => boolean) => { const luck = deal(rows, sc, tested); tested.forEach((t, i) => { if ((t.verdict === "keep" || t.verdict === "rethink") && worth(t)) said.push({ ...t, luck: luck[i]!, trust: t.scored < ENOUGH ? "luck" : trustOf(luck[i]!) }); }); };
+  const alone = (dims: Dim[]) => dims.flatMap((dim) => { const ps = all(dim); for (const p of ps) { one.set(`${dim}/${p.key}`, p); if (WHAT.includes(dim)) most.push({ ...p, dim }); } return ps.length > 1 ? ps.filter((p) => p.videos >= FEW).map((p): Test => ({ ...p, dim })) : []; });
+  const what = alone(WHAT); for (const [dim, by] of PAIRS) {
+    const cols = [...all(by)].sort(inOrder(by)); if (cols.length < 2) continue;
+    const m = new Map<string, ResultRow[]>(); for (const r of rows) { const x = valueOf(r, dim, tz), y = valueOf(r, by, tz); if (x == null || y == null) continue; const k = `${x}|${y}`, l = m.get(k); if (l) l.push(r); else m.set(k, [r]); }
+    for (const { key } of all(dim)) for (const y of cols) { const rs = m.get(`${key}|${y.key}`); if (!rs || rs.length < FEW) continue; const p = pile(key, rs, sc); if (p.videos >= FEW) what.push({ ...p, dim, with: { dim: by, key: y.key } }); }
+  }
   // A pair is only worth saying with enough posts, and when it says more than the hook alone does.
   judge(what, (t) => { if (!t.with) return true; const w = one.get(`${t.dim}/${t.key}`)?.times ?? 1; return t.scored >= ENOUGH && (t.verdict === "keep" ? t.times! >= Math.max(1, w) * 1.3 : t.times! <= Math.min(1, w) / 1.3); }); judge(alone(HOW), () => true);
   const pick = (v: Verdict) => said.filter((f) => f.verdict === v).sort((a, b) => RANK[a.trust] - RANK[b.trust] || strength(b) - strength(a)).reduce<Finding[]>((out, f) => (out.some((o) => same(o, f)) ? out : [...out, f]), []);
@@ -198,12 +206,15 @@ export function coin(rows: ResultRow[], sc: Map<string, Score>): number {
 }
 /** "Not tried" can only be said when nearly every post says what it is. */
 export const told = (rows: ResultRow[], d: Dim, tz: string) => rows.length > 0 && rows.filter((r) => valueOf(r, d, tz) != null).length >= 0.8 * rows.length;
-/** What nobody has tried. `ever` is every post on these accounts, at any time. Something that works in one format and was never tried in another goes first. */
-export function untried(ever: ResultRow[], keep: Finding[], choices: { hook: string[]; series: string[]; audience: string[] }, tz: string, kinds: readonly Kind[] = KINDS): Idea[] {
+/** What nobody has tried. `ever` is every post on these accounts, at any time. Something that works in one format and was never tried in another goes first, then hooks nobody used, hooks in a new format (`rank`: how each hook does, the best first), audiences, series. */
+export function untried(ever: ResultRow[], keep: Finding[], choices: { hook: string[]; series: string[]; audience: string[] }, tz: string, kinds: readonly Kind[] = KINDS, rank: Map<string, number | null> = new Map()): Idea[] {
   const out: Idea[] = []; if (!ever.length) return out;
-  for (const f of keep) if (!f.with && (f.dim === "hook" || f.dim === "series") && told(ever, f.dim, tz)) for (const kind of kinds) if (!ever.some((r) => r.kind === kind && valueOf(r, f.dim, tz) === f.key)) out.push({ [f.dim]: f.key, kind, from: f });
-  for (const d of ["hook", "series", "audience"] as const) if (told(ever, d, tz)) { const used = new Set(ever.map((r) => valueOf(r, d, tz)?.toLowerCase())); for (const c of choices[d]) if (!used.has(c.toLowerCase())) out.push({ [d]: c, ...(kinds.length === 1 ? { kind: kinds[0]! } : {}) }); }
-  return out;
+  const never = (d: Dim, key: string, kind: Kind) => !ever.some((r) => r.kind === kind && valueOf(r, d, tz) === key);
+  for (const f of keep) if (!f.with && sure(f) && (f.dim === "hook" || f.dim === "series") && told(ever, f.dim, tz)) for (const kind of kinds) if (never(f.dim, f.key, kind)) out.push({ [f.dim]: f.key, kind, from: f });
+  const unused = (d: "hook" | "series" | "audience") => { if (!told(ever, d, tz)) return; const used = new Set(ever.map((r) => valueOf(r, d, tz)?.toLowerCase())); for (const c of choices[d]) if (!used.has(c.toLowerCase())) out.push({ [d]: c, ...(kinds.length === 1 ? { kind: kinds[0]! } : {}) }); };
+  unused("hook"); const at = (h: string) => rank.get(h) ?? 0;
+  if (kinds.length > 1 && told(ever, "hook", tz)) for (const c of [...choices.hook].sort((a, b) => at(b) - at(a))) if (!out.some((i) => i.hook === c) && ever.some((r) => r.hook === c) && !(at(c) > 0 && at(c) <= WEAK)) for (const kind of kinds) if (never("hook", c, kind)) out.push({ hook: c, kind });
+  unused("audience"); unused("series"); return out;
 }
 
 /* ------------------------------------------------ filters and dates */
@@ -285,7 +296,7 @@ export function gaps(accs: Acc[], ever: ResultRow[], span: Span, tz: string, kin
   const today = span.toDay, first = localOf(Math.min(...ever.filter((r) => mine.has(r.accountId)).map((r) => r.at)), tz).day, a = span.fromDay && span.fromDay > first ? span.fromDay : first; if (a > today) return null;
   const long = daysBetween(a, today) + 1 > 35, from = long ? [weekStart(a), addDays(weekStart(today), -7 * (WEEKS - 1))].sort().at(-1)! : a, cols: Gaps["cols"] = [];
   for (let d = from; d <= today; d = addDays(d, long ? 7 : 1)) cols.push({ from: d, to: long ? [addDays(d, 6), today].sort()[0]! : d });
-  const days = Array.from({ length: daysBetween(from, today) + 1 }, (_, i) => addDays(from, i)), full = span.to >= momentOf(addDays(today, 1), "00:00", tz) - 1, done = full ? days : days.slice(0, -1), any = new Set<string>();
+  const days = Array.from({ length: daysBetween(from, today) + 1 }, (_, i) => addDays(from, i)), full = span.to >= momentOf(addDays(today, 1), "00:00", tz) - 1, done = (full ? days : days.slice(0, -1)).filter((d) => d >= a), any = new Set<string>();
   const lines = have.map((acc) => {
     const n = new Map<string, number>(); let start = "9"; for (const r of mine.get(acc.id)!) { const d = localOf(r.at, tz).day; if (d < start) start = d; if (r.at <= span.to) { n.set(d, (n.get(d) ?? 0) + 1); any.add(d); } }
     const live = done.filter((d) => d >= start), week = wanted(acc, kind, 7);

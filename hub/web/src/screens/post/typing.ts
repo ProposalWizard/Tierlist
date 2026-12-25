@@ -24,17 +24,19 @@ export function useTyping(save: (who: string, w: Words) => Promise<Saved>) {
   const drop = (who: string) => setTyped((t) => { if (!t[who]) return t; const { [who]: _, ...rest } = t; return rest; });
   /** Sends what is waiting. True when everything typed is in the hub. */
   const flush = useCallback(async (): Promise<boolean> => {
-    const q = box.current; clearTimeout(q.timer); if (q.going) await q.going;
-    const all = Object.entries(q.queue); if (all.length && !q.going) {
-      q.queue = {}; setState("saving");
+    const q = box.current; clearTimeout(q.timer);
+    for (;;) {
+      // Something is on its way already: wait for it, then look what is left. A press right after typing must not be lost.
+      if (q.going) { await q.going; continue; }
+      const all = Object.entries(q.queue).sort(([a], [b]) => Number(!!a) - Number(!!b)); if (!all.length) return true;
+      // The video's own words go first: the accounts follow them.
+      let later = false; q.queue = {}; setState("saving");
       q.going = (async () => {
-        let later = false;
         for (const [who, raw] of all) { const r = await q.save(who, wordsOf(raw)); if (r === "later") { q.queue[who] = { ...raw, ...q.queue[who] }; later = true; } else if (r === "no" && !q.queue[who]) drop(who); }
         q.going = null; setState(later ? "waiting" : "saved"); if (later) q.timer = window.setTimeout(() => void flush(), 4000);
       })();
-      await q.going;
+      await q.going; if (later) return false;
     }
-    return !q.going && !Object.keys(q.queue).length;
   }, []);
   useEffect(() => {
     const away = () => { if (document.visibilityState === "hidden") void flush(); }, back = () => void flush(); document.addEventListener("visibilitychange", away); addEventListener("online", back);

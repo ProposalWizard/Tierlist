@@ -255,6 +255,7 @@ import {
   line as logLine, linesFrom, halfTimeSplit, dwellFor, HALF_TIME_MINUTE,
   type LogLine,
 } from "@/lib/star/matchLog";
+import { markMatchMinute } from "@/lib/star/matchMark";
 import { rollAddedTime, addedTimeSeed, minuteLabel } from "@/lib/star/addedTime";
 import { liveWeekFor, goalsForFollowed, scoresAt, type LiveGoal } from "@/lib/star/liveScores";
 import { followedTeams, toggleFollowedTeam } from "@/lib/star/matchDayPrefs";
@@ -1845,6 +1846,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     chargeEnergyTo(minute);
     matchMinuteRef.current = minute;
     setMatchMinute(minute);
+    markMatchMinute(minute);
   };
   /** v0.26: switch playstyle. Like the energy mode, it takes over from the
    *  next minute of the stretch already being read out. */

@@ -12,6 +12,8 @@ Format: date · PRAISE / CRITICISM / RESULT · his exact words · which output �
 
 | Date | Kind | Harry's exact words | Output | File / link |
 |---|---|---|---|---|
+| 25 Dec | CRITICISM | "WHY ARE U MAKING A NEW CHAT FOR EVERY VIDEO??" | the farm: never open cloud chats without telling Harry first that they fill the chat list, and archive each one as it finishes | `tools/shorts3d/worker/WORKER.md` |
+| 25 Dec | CRITICISM | "the gaffer arms is that just episode 1? I donmt think thats a good long running idea" | cartoon show: the pub is not the show. 442oons style match sketches, any place, jokes and people carried over | `docs/marketing/videos/v84-gaffers-arms/` |
 | 25 Dec | PRAISE | "that one is good" | 023 3D shorts, 001 The Goalkeeper Who Got Left Behind (fog, 1937) | `tools/shorts3d/episodes/e001_fog.py` |
 | 25 Dec | RULE | "think we need a follow for more somewhere in thereb tw" | every 3D short: the narrator says "Follow for more" and a yellow tag shows, last 1.3 s | `tools/shorts3d/comp.py` |
 | 25 Dec | ASK | "you have 50 minutes to make as many videos as possible - use 50 agents" | the farm: one cloud session per video (17 at once is the platform limit) | `tools/shorts3d/worker/WORKER.md` |

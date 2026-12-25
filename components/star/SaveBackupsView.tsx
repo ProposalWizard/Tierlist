@@ -3,10 +3,11 @@ import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import type { CareerState } from "@/lib/star/types";
 import {
-  ANON_SCOPE, careerFromBackup, listCareerBackups, restoreCareerBackup,
+  ANON_SCOPE, careerFromBackup, listCareerBackups, restoreAccountBackup, restoreCareerBackup,
   type CareerBackup,
 } from "@/lib/star/storage";
-import { backupDownload, backupRows, whenWords, type BackupRow } from "@/lib/star/saveBackups";
+import { allBackupRows, backupDownload, whenWords, type BackupLike, type BackupRow } from "@/lib/star/saveBackups";
+import { fetchAccountCopy, type AccountBackups } from "@/lib/star/accountBackups";
 import { PressButton, rgba } from "./ui";
 
 /**
@@ -36,6 +37,9 @@ interface Props {
   onClose: (restored: CareerState | null) => void;
   /** A restore (or undo) just made `career` the save in `slot`. */
   onRestored?: (slot: number, career: CareerState) => void;
+  /** The account's own backups (lib/star/accountBackups.ts), and how to ask again after a restore. */
+  account?: AccountBackups | null;
+  onAccountChanged?: () => void;
   /** For a test page: a fixed clock, so stills read the same every time. */
   now?: number;
 }
@@ -56,7 +60,7 @@ function headlineOf(c: CareerState | null): string {
   return `${nameOf(c)}, ${club}, Season ${c.season}`;
 }
 
-function download(b: CareerBackup) {
+function download(b: BackupLike) {
   try {
     const { filename, text } = backupDownload(b);
     const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
@@ -67,11 +71,12 @@ function download(b: CareerBackup) {
   } catch { /* a browser that will not download: nothing changes */ }
 }
 
-export default function SaveBackupsView({ accountScope, slot, current, readSlot, glow = "#10b981", onClose, onRestored, now: fixedNow }: Props) {
+export default function SaveBackupsView({ accountScope, slot, current, readSlot, glow = "#10b981", onClose, onRestored, account, onAccountChanged, now: fixedNow }: Props) {
   const [version, setVersion] = useState(0);
   const [asking, setAsking] = useState<string | null>(null);
   const [done, setDone] = useState<Done | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
   const [onScreen, setOnScreen] = useState<CareerState | null>(current);
   const [lastRestored, setLastRestored] = useState<CareerState | null>(null);
   const now = fixedNow ?? Date.now();
@@ -80,14 +85,22 @@ export default function SaveBackupsView({ accountScope, slot, current, readSlot,
   const backups = useMemo(() => listCareerBackups(accountScope), [accountScope, version]); // eslint-disable-line react-hooks/exhaustive-deps
   const slotNow = useMemo(() => onScreen ?? readSlot(slot), [onScreen, readSlot, slot, version]); // eslint-disable-line react-hooks/exhaustive-deps
   const rows: BackupRow[] = useMemo(
-    () => backupRows(backups, slot, (b) => careerFromBackup(b as CareerBackup), slotNow),
-    [backups, slot, slotNow],
+    () => allBackupRows(backups, account?.backups ?? [], slot, (b) => careerFromBackup(b as CareerBackup), slotNow),
+    [backups, account, slot, slotNow],
   );
   const byId = useMemo(() => new Map(backups.map((b) => [b.id, b])), [backups]);
 
-  const restore = (id: string, kind: Done["kind"]) => {
-    const fromAt = byId.get(id)?.at ?? now;
-    const r = restoreCareerBackup(accountScope, id, slotNow, fixedNow ?? Date.now());
+  const ofAccount = (id: string) => (byId.has(id) ? undefined : account?.backups.find((a) => a.id === id));
+
+  const restore = async (id: string, kind: Done["kind"]) => {
+    if (busy) return;
+    const a = ofAccount(id);
+    const fromAt = byId.get(id)?.at ?? a?.at ?? now;
+    if (a) setBusy(id);
+    const r = a
+      ? await restoreAccountBackup(accountScope, a, slotNow, fixedNow ?? Date.now())
+      : restoreCareerBackup(accountScope, id, slotNow, fixedNow ?? Date.now());
+    if (a) setBusy(null);
     setAsking(null);
     if (!r.ok) { setError(r.why); return; }
     setError(null);
@@ -96,6 +109,19 @@ export default function SaveBackupsView({ accountScope, slot, current, readSlot,
     setDone({ kind, career: r.career, undoId: kind === "restored" ? r.kept?.id ?? null : null, fromAt });
     setVersion((v) => v + 1);
     onRestored?.(r.slot, r.career);
+    if (account?.on) setTimeout(() => onAccountChanged?.(), 2500); // the copy just kept is on its way up
+  };
+
+  const save = async (r: BackupRow) => {
+    const b = byId.get(r.id);
+    if (b) { download(b); return; }
+    const a = ofAccount(r.id);
+    if (!a || busy) return;
+    setBusy(r.id);
+    const career = await fetchAccountCopy(a.id);
+    setBusy(null);
+    if (career) { setError(null); download({ ...a, playerName: r.playerName, career }); }
+    else setError("Couldn't get that backup. Check your signal and try again.");
   };
 
   const askingRow = asking ? rows.find((r) => r.id === asking) : null;
@@ -119,6 +145,7 @@ export default function SaveBackupsView({ accountScope, slot, current, readSlot,
         <button
           data-backups-close
           aria-label="Close"
+          disabled={busy !== null}
           onClick={() => onClose(lastRestored)}
           className="kib-press grid h-10 w-10 place-items-center rounded-xl text-[18px] font-black"
           style={{ background: "rgba(255,255,255,.08)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.16)" }}
@@ -129,7 +156,10 @@ export default function SaveBackupsView({ accountScope, slot, current, readSlot,
 
       <div className="flex-1 overflow-y-auto px-4 pb-8 pt-3">
         <p data-backups-where className="text-[11px] font-semibold leading-snug text-white/90">
-          Backups are kept on this device only for now. Your account keeps just the latest save.
+          {account?.on
+            ? "The last 5 of this save are kept with your account for 30 days. Restore them on any phone or computer."
+            : online ? "Backups are kept on this device only for now. Your account keeps just the latest save."
+              : "Backups are kept on this device only."}
         </p>
 
         {done && (
@@ -143,7 +173,7 @@ export default function SaveBackupsView({ accountScope, slot, current, readSlot,
                 : `The backup you restored is still in the list${online ? ". Your other devices get this one next time they open the game" : ""}.`}
             </p>
             {done.undoId && (
-              <PressButton data-backups-undo variant="secondary" size="none" onClick={() => restore(done.undoId!, "undone")} className="mt-2 w-full rounded-lg py-2 text-[12px] font-black">
+              <PressButton data-backups-undo variant="secondary" size="none" onClick={() => { void restore(done.undoId!, "undone"); }} className="mt-2 w-full rounded-lg py-2 text-[12px] font-black">
                 Undo
               </PressButton>
             )}
@@ -164,7 +194,6 @@ export default function SaveBackupsView({ accountScope, slot, current, readSlot,
 
         <div className="mt-3 space-y-2">
           {rows.map((r, i) => {
-            const b = byId.get(r.id);
             return (
               <div
                 key={r.id}
@@ -174,7 +203,7 @@ export default function SaveBackupsView({ accountScope, slot, current, readSlot,
               >
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-[12px] font-black tabular-nums">{whenWords(r.at, now)}</span>
-                  <span className="shrink-0 text-[10px] font-bold text-white/80">{r.whereWords}</span>
+                  <span data-backup-where={r.where} className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-black ${r.whereWords.includes("your account") ? "bg-emerald-400/20 text-emerald-200" : "bg-white/10 text-white"}`}>{r.whereWords}</span>
                 </div>
                 <div className="mt-1 truncate text-[14px] font-black leading-tight">{r.playerName}</div>
                 <div className="text-[11.5px] font-bold leading-snug">
@@ -198,8 +227,8 @@ export default function SaveBackupsView({ accountScope, slot, current, readSlot,
                       <PressButton data-backups-cancel variant="secondary" size="none" onClick={() => setAsking(null)} className="rounded-lg py-2 text-[12px] font-black">
                         Cancel
                       </PressButton>
-                      <PressButton data-backups-yes variant="primary" size="none" onClick={() => restore(r.id, "restored")} className="rounded-lg py-2 text-[12px] font-black">
-                        Restore
+                      <PressButton data-backups-yes variant="primary" size="none" disabled={busy !== null} onClick={() => { void restore(r.id, "restored"); }} className="rounded-lg py-2 text-[12px] font-black">
+                        {busy === r.id ? "Getting it…" : "Restore"}
                       </PressButton>
                     </div>
                   </div>
@@ -219,7 +248,8 @@ export default function SaveBackupsView({ accountScope, slot, current, readSlot,
                       data-backups-download={i}
                       variant="secondary"
                       size="none"
-                      onClick={() => { if (b) download(b); }}
+                      disabled={busy !== null}
+                      onClick={() => { void save(r); }}
                       className="rounded-lg py-2 text-[12px] font-black"
                     >
                       Download

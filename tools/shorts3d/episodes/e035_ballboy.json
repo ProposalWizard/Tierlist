@@ -45,7 +45,84 @@
    "Four nil."
   ]
  ],
- "sounds": [],
+ "sounds": [
+  {
+   "f": "02-working-it-out",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "in": 0.3,
+   "out": 0.6,
+   "duck": 4
+  },
+  {
+   "f": "crowd_night",
+   "at": "boy",
+   "to": "tiny",
+   "loop": true,
+   "lufs": -30,
+   "duck": 4,
+   "from": 0,
+   "in": 0.15,
+   "out": 0.25
+  },
+  {
+   "f": "crowd_night",
+   "at": "out",
+   "to": "quick",
+   "loop": true,
+   "lufs": -33,
+   "duck": 4,
+   "from": 3,
+   "in": 0.15,
+   "out": 0.25
+  },
+  {
+   "f": "crowd_night",
+   "at": "more",
+   "to": "striker",
+   "loop": true,
+   "lufs": -31,
+   "duck": 4,
+   "from": 5,
+   "in": 0.15,
+   "out": 0.25
+  },
+  {
+   "f": "kick_ball",
+   "at": "corner",
+   "off": 0.42,
+   "lufs": -20,
+   "duck": 0
+  },
+  {
+   "f": "run_one",
+   "at": "trick",
+   "off": 0.45,
+   "to": "trick",
+   "lufs": -24,
+   "duck": 2,
+   "out": 0.1
+  },
+  {
+   "f": "net_ripple",
+   "at": "goal",
+   "off": 0.24,
+   "lufs": -19,
+   "duck": 1
+  },
+  {
+   "f": "crowd_roar",
+   "at": "goal",
+   "off": 0.28,
+   "to": "end",
+   "lufs": -21,
+   "duck": 6,
+   "in": 0.08,
+   "out": 0.5
+  }
+ ],
  "spell": {},
  "world": "cast",
  "size": [

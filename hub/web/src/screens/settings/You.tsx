@@ -1,6 +1,6 @@
 /** You: your name and colour, how the hub looks here, messages on this phone, your password and where you are signed in. */
 import { Eye, EyeOff, Laptop, Smartphone } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { PERSON_COLOURS } from "../../../../shared/lists";
 import { Answer, Button, Crest, Dialog, Field, IconButton, Input, Notice, Seg, sure, toast } from "../../kit";
 import { changeBook, useBook } from "../../lib/hub";
@@ -25,18 +25,33 @@ function Me() {
 }
 function LookPick() { const [look, set] = useState<Look>(lookNow); return <div><Seg label="Look" value={look} onValue={(l) => { set(l); setLook(l); }} options={[{ value: "auto", label: "Auto" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }]} /><p className={css.help}>{look === "auto" ? "Light or dark, the same as this device." : `Always ${look} on this device.`}</p></div>; }
 
+/** Where this browser keeps the switch for one site's messages. */
+function whereToAllow(): ReactNode {
+  const u = navigator.userAgent, home = onHome();
+  if (apple()) return <>On this {/iPad|Macintosh/.test(u) ? "iPad" : "iPhone"}, open <b>Settings</b>, then <b>Notifications</b>, then <b>Content hub</b>, and switch them on.</>;
+  if (/Android/.test(u)) return home ? <>Hold the hub's icon on your home screen, then open <b>App info</b> and <b>Notifications</b>, and switch them on.</> : <>Press the icon to the left of the address, then <b>Permissions</b>, and switch <b>Notifications</b> on.</>;
+  if (/Firefox\//.test(u)) return <>Press the icon to the left of the address and clear the block beside <b>Send notifications</b>.</>;
+  if (/Safari\//.test(u) && !/Chrom(e|ium)\//.test(u)) return <>In the menu bar at the top, open <b>Safari</b>, then <b>Settings</b>, <b>Websites</b> and <b>Notifications</b>, and choose <b>Allow</b> beside this site.</>;
+  if (/Edg\//.test(u)) return <>Press the icon to the left of the address, then <b>Permissions for this site</b>, and set <b>Notifications</b> to <b>Allow</b>.</>;
+  return <>Press the icon to the left of the address and switch <b>Notifications</b> on.</>;
+}
+/** The person, or the browser by itself, said no to messages from this site. That is not the same as a browser that can't. */
+const said = () => typeof Notification !== "undefined" && Notification.permission === "denied";
+const stateNow = async (): Promise<PushState> => { const s = await pushState().catch((): PushState => "cant"); return s !== "on" && said() ? "blocked" : s; };
+
 const apple = () => /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), onHome = () => matchMedia("(display-mode: standalone)").matches || !!(navigator as { standalone?: boolean }).standalone;
 function Phone() {
-  const [state, setState] = useState<PushState | null>(null), [busy, setBusy] = useState(false), q = useBook("phones.list", {}), when = useWhen(), here = /iPhone|iPad|Android/.test(navigator.userAgent) || apple() ? "phone" : "computer", look = useCallback(() => { void pushState().then(setState, () => setState("cant")); }, []);
-  useEffect(() => { look(); addEventListener("focus", look); return () => removeEventListener("focus", look); }, [look]);
+  const [state, setState] = useState<PushState | null>(null), [busy, setBusy] = useState(false), q = useBook("phones.list", {}), when = useWhen(), here = /iPhone|iPad|Android/.test(navigator.userAgent) || apple() ? "phone" : "computer", look = useCallback(() => { void stateNow().then(setState); }, []);
+  // Switched on in the browser's own settings? Then this page knows at once, without a reload.
+  useEffect(() => { let p: PermissionStatus | null = null, gone = false; look(); addEventListener("focus", look); void navigator.permissions?.query({ name: "notifications" }).then((x) => { if (gone) return; p = x; p.addEventListener("change", look); }, () => null); return () => { gone = true; removeEventListener("focus", look); p?.removeEventListener("change", look); }; }, [look]);
   // The browser only lets us ask straight after a tap, so nothing may come before these two calls.
-  const flip = async (go: () => Promise<PushState>, says: string) => { setBusy(true); try { const s = await go(); setState(s); if (s === "on" || s === "off") toast(says); void q.refetch(); } catch { toast.bad("That didn't work. Try again in a moment."); } setBusy(false); };
+  const flip = async (go: () => Promise<PushState>, says: string) => { setBusy(true); try { const r = await go(), s = r !== "on" && said() ? "blocked" : r; setState(s); if (s === "on" || s === "off") toast(says); void q.refetch(); } catch { toast.bad("That didn't work. Try again in a moment."); } setBusy(false); };
   return (
     <Part small title={`Messages on this ${here}`}>
       {state === "on" && <div className={css.line}><p>On. The hub tells this {here} when something needs a person.</p><Button busy={busy} onClick={() => void flip(turnOffPush, "Messages are off here")}>Turn them off</Button></div>}
       {state === "off" && <div className={css.line}><p>Get a message when a post waits for you, has to be made by hand, or failed.</p><Button go busy={busy} onClick={() => void flip(turnOnPush, "Messages are on here")}>Turn them on</Button></div>}
-      {state === "blocked" && <Notice tone="warn">This browser was told not to show messages from the hub. Allow them in the browser's own settings for this site, then come back here.</Notice>}
-      {state === "cant" && (apple() && !onHome() ? <div><p>Put the hub on your home screen first:</p><ol className={css.steps}><li>Tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>.</li><li>Open the hub from there and come back to this page.</li></ol></div> : <p className="dim">This browser can't show messages from the hub. Chrome, Edge and Safari can.</p>)}
+      {state === "blocked" && <Notice><b>{onHome() ? `Messages from the hub are switched off on this ${here}.` : "Messages are switched off for this site in your browser."}</b><p>{whereToAllow()}</p></Notice>}
+      {state === "cant" && (apple() && !onHome() ? <div><p>Put the hub on your home screen first:</p><ol className={css.steps}><li>Tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>.</li><li>Open the hub from there and come back to this page.</li></ol></div> : <p className="dim">This browser can't show messages. Open the hub in a normal Chrome, Edge or Safari window.</p>)}
       {!!q.data?.length && <div><p className={css.lab}>Where your messages go</p><ul className={css.rows}>{q.data.map((p) => <li key={p.id}><Smartphone aria-hidden /><span><b>{p.name || "A phone or computer"}</b><small>{p.okAt ? `Last message ${when.ago(p.okAt)}` : `Added ${when.ago(p.at)}`}</small></span><Button small onClick={() => void changeBook("phones.remove", { id: p.id }, { says: "Taken out" }).then(look)}>Take out</Button></li>)}</ul></div>}
     </Part>
   );
@@ -59,7 +74,7 @@ function SignIn() {
 
 function Password({ onClose }: { onClose: () => void }) {
   const [old, setOld] = useState(""), [next, setNext] = useState(""), [show, setShow] = useState(false), [why, setWhy] = useState<{ old?: string; next?: string }>({}), [busy, setBusy] = useState(false), kind = show ? "text" : "password";
-  const save = async () => { if (!old) { setWhy({ old: "Type the one you use now." }); return; } if (next.length < 10) { setWhy({ next: "It needs at least 10 letters. Three random words work well." }); return; } setBusy(true); const r = await changeBook("me.password", { old, next }, { says: "Password changed. Other devices are signed out.", failed: (m) => setWhy(/old password|wrong tries/i.test(m) ? { old: m } : { next: m }) }); setBusy(false); if (r) onClose(); };
+  const save = async () => { if (!old) { setWhy({ old: "Type the one you use now." }); return; } if (next.length < 10) { setWhy({ next: "It needs at least 10 letters. Three random words work well." }); return; } setBusy(true); const r = await changeBook("me.password", { old, next }, { says: "Password changed. Your other devices and chats are signed out.", failed: (m) => setWhy(/old password|wrong tries/i.test(m) ? { old: m } : { next: m }) }); setBusy(false); if (r) onClose(); };
   return (
     <Dialog title="Change your password" onClose={onClose} onSubmit={() => void save()} foot={<><Button onClick={onClose}>Cancel</Button><Button go submit busy={busy}>Change it</Button></>}>
       <Field label="The password you use now" error={why.old}><Input autoFocus type={kind} autoComplete="current-password" value={old} onValue={(v) => { setOld(v); setWhy({}); }} bad={!!why.old} /></Field>

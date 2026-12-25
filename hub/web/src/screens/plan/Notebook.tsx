@@ -1,6 +1,6 @@
 /** The notebook: pages and whiteboards that belong to no single video. Plans, lists and loose ideas live here. */
 import { Archive, ArchiveRestore, Copy, Ellipsis, FileText, Shapes, SquarePen } from "lucide-react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { Answer, Button, copy, Dialog, Empty, Field, FilterBar, IconButton, Input, Menu, Pick, toast, useFilters, Who, type MenuItem } from "../../kit";
 import { useAct, useQ, type ResultOf, type See } from "../../lib/hub";
@@ -17,9 +17,10 @@ const hrefOf = (n: Note) => (n.video && n.type !== "page" ? `/video/${n.video.id
 
 /** `end` is the Table | Board | Notebook switch on a phone; on a computer it stands in the head of the page. */
 export function Notebook({ end, first, onDrawn }: { end: ReactNode; first: number; onDrawn: (n: number) => void }) {
-  const space = useSpace(), { may } = space, fl = useFilters(START), { f } = fl, inside = f.where === "inside", gone = f.where === "gone", [naming, setNaming] = useState<{ type: Loose; note?: Note } | null>(null);
+  const space = useSpace(), { may } = space, fl = useFilters(START, ["where"]), { f } = fl, inside = f.where === "inside", gone = f.where === "gone", [naming, setNaming] = useState<{ type: Loose; note?: Note } | null>(null);
   const typed = f.q.trim(), [asked, setAsked] = useState(typed); useEffect(() => { const t = setTimeout(() => setAsked(typed), 200); return () => clearTimeout(t); }, [typed]);
   const q = useQ("notebook.list", { ...(asked ? { q: asked } : {}), ...(inside ? { inside } : {}), ...(gone ? { archived: true } : {}) }, { keep: true }), all = q.data?.rows, rows = useMemo(() => all?.filter((n) => !f.what || n.type === f.what), [all, f.what]), [n, more] = useDraw(first, onDrawn);
+  const none = !!q.data && !q.data.rows.length && !q.data.inside && !q.data.gone && !typed && !asked && !f.what && !f.where;
   // The choice of kinds only shows once there is more than one kind to choose from.
   const kinds = KINDS.filter((k) => all?.some((r) => r.type === k.value) || f.what === k.value);
 
@@ -33,7 +34,7 @@ export function Notebook({ end, first, onDrawn }: { end: ReactNode; first: numbe
   const make = may.edit && !gone && <div className={css.make}><Button icon={FileText} onClick={() => setNaming({ type: "page" })}>New page</Button><Button icon={Shapes} onClick={() => setNaming({ type: "board" })}>New whiteboard</Button></div>, to = (where: string) => () => { fl.set({ where, what: "" }); scrollTo(0, 0); };
   return (
     <>
-      <FilterBar of={fl} search={gone ? "Search what was put away" : "Search the notebook"} end={end || make} items={[kinds.length > 1 && { label: "Show", key: "what", show: <Pick aria-label="Show" empty="Everything" options={kinds} value={f.what} onValue={(v) => fl.set({ what: v ?? "" })} /> }]} />
+      <FilterBar of={fl} search={none ? undefined : gone ? "Search what was put away" : "Search the notebook"} end={end || make} items={[kinds.length > 1 && { label: "Show", key: "what", show: <Pick aria-label="Show" empty="Everything" options={kinds} value={f.what} onValue={(v) => fl.set({ what: v ?? "" })} /> }]} />
       {end && make}
       {gone && <div className={css.gone}><h2>Put away</h2><Button text small onClick={to("")}>Back to the notebook</Button></div>}
       <Answer of={q} lines={6}>{(d) => (
@@ -67,16 +68,16 @@ function NoteRow({ n, menu }: { n: Note; menu: MenuItem[] | null }) {
 }
 /** Asks for a name: for something new, which then opens, or for one that is there already. */
 function Naming({ type, note, onClose }: { type: Loose; note?: Note; onClose: () => void }) {
-  const [, go] = useLocation(), [title, setTitle] = useState(note?.title ?? ""), [why, setWhy] = useState<string | null>(null), thing = type === "page" ? "page" : "whiteboard";
+  const [, go] = useLocation(), [title, setTitle] = useState(note?.title ?? ""), [why, setWhy] = useState<string | null>(null), box = useRef<HTMLInputElement>(null), thing = type === "page" ? "page" : "whiteboard";
   const page = useAct("doc.save", { failed: setWhy }), board = useAct("board.create", { failed: setWhy }), again = useAct("board.rename", { failed: setWhy }), busy = page.busy || board.busy || again.busy;
   const save = async () => {
-    const t = title.trim(); if (busy) return; if (!t) { setWhy("Give it a name."); return; } if (note && t === note.title) { onClose(); return; }
+    const t = title.trim(); if (busy) return; if (!t) { setWhy("Give it a name."); box.current?.focus(); return; } if (note && t === note.title) { onClose(); return; }
     const r = type === "page" ? await page.run(note ? { id: note.id, title: t } : { kind: "page", title: t }) : note ? await again.run({ id: note.id, title: t }) : await board.run({ title: t });
     if (!r) return; onClose(); if (!note) go(`/${type}/${r.id}`);
   };
   return (
     <Dialog title={note ? `Rename this ${thing}` : `New ${thing}`} onClose={onClose} onSubmit={() => void save()} foot={<><Button onClick={onClose}>Cancel</Button><Button go submit busy={busy}>{note ? "Save" : "Make it"}</Button></>}>
-      <Field label="Name" error={why}><Input autoFocus value={title} onValue={(t) => { setTitle(t); setWhy(null); }} maxLength={120} enterKeyHint="done" /></Field>
+      <Field label="Name" error={why}><Input ref={box} autoFocus value={title} onValue={(t) => { setTitle(t); setWhy(null); }} maxLength={120} enterKeyHint="done" /></Field>
     </Dialog>
   );
 }
