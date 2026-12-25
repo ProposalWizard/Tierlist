@@ -11,7 +11,7 @@ import { sfx } from "@/lib/star/sfx";
 import { PressButton } from "./ui";
 
 export default function YouthNotice({ career, kind, onGo }: { career: CareerState; kind: "warning" | "dropped"; onGo: () => void }) {
-  useEffect(() => { sfx("popup"); }, []);
+  useEffect(() => { sfx("achievement-pop"); }, []);
   const boss = career.manager?.name ?? "The manager";
   const team = placementLabel(career) === "Reserves" ? "the reserves" : "the youth team";
   const warned = kind === "warning" ? lastWarning(career)?.ratings ?? [] : [];
