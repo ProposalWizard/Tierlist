@@ -97,6 +97,8 @@ export interface FaceId {
   /** The outline's build (FACE_BUILDS). */
   faceBuild: FaceBuild;
   /** His age, put on (people/age.ts): his body and beard go by it. Unset: a grown man as drawn. */
+  /** 1 a woman's face: no shade round the mouth, softer hollows. */
+  soft?: number;
   /** 0 … 1 grey at the temples, ahead of the rest of his hair. */
   temple?: number;
   ageLook?: import("../../people/age").AgeLook;
