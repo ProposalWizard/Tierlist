@@ -88,7 +88,7 @@ export function designerSet(level: number): CasualSet {
 export const NIGHT_SET: CasualSet = {
   id: "night", label: "Golden Ball Night Suit", line: "Black dinner suit, white shirt, black tie", outfit: "coat",
   colours: () => ({ main: NIGHT_SUIT.coat, second: NIGHT_SUIT.shirt, accent: NIGHT_SUIT.tie, trousers: NIGHT_SUIT.trousers, shoes: NIGHT_SUIT.shoes, scarf: NIGHT_SUIT.tie }),
-  swatch: () => [NIGHT_SUIT.coat, NIGHT_SUIT.shirt],
+  swatch: () => [NIGHT_SUIT.coat, NIGHT_SUIT.trousers],
 };
 
 /** The Clothes rail: the five sets, and each suit you own. */
