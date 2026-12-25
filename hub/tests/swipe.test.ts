@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { cleanLink, embedOf, idFromLink, isShortLink, linkIn, linkKey, makerFromLink, nameFor, openWeb, ourOwn, shutNote, siteOf } from "../shared/link";
 import { asTitle, CALLS, FULL, lookAtSome, lookUp, metaOf, notHome, pageSays, pictureFrom, pictureType, plain, Refused, type Door } from "../worker/engine/lookup";
-import { beatOf, choicesIn, fits, followersOf, pointsOf, type Wanted } from "../web/src/screens/swipe/find";
+import { beatOf, choicesIn, fits, followersOf, formatFrom, pointsOf, type Wanted } from "../web/src/screens/swipe/find";
 import { handedOver } from "../web/src/screens/save/from";
 import { claude, harry, helper, mikey, viewer, world } from "./world";
 
@@ -202,6 +202,12 @@ describe("the swipe file's own page", () => {
     expect(beatOf("Ends on a question")).toEqual({ from: null, time: "", words: "Ends on a question" }); expect(beatOf("0:15")).toEqual({ from: null, time: "", words: "0:15" }); expect(beatOf("4:3 crop")).toEqual({ from: null, time: "", words: "4:3 crop" });
     expect(pointsOf("• One\n- Two\nThree")).toEqual([{ point: true, words: "One" }, { point: true, words: "Two" }, { point: false, words: "Three" }]);
     for (const [t, n] of [["42K", 42_000], ["1.2m", 1_200_000], ["42,000", 42_000], [" 950 ", 950], ["3 million followers", 3_000_000], ["lots", null], ["", null], ["-5", null]] as const) expect(followersOf(t), t).toBe(n);
+  });
+  it("lets a file set the format only where that can be right", () => {
+    const link = "https://www.instagram.com/reel/C1a2B3c4/", of = (file: Parameters<typeof formatFrom>[0], url: string | null, kind: Parameters<typeof formatFrom>[0]) => formatFrom(file, { url, kind });
+    expect([of("short", null, null), of("static", null, null), of("short", null, "static"), of("static", null, "long")]).toEqual(["short", "static", "short", "static"]);
+    // A person's own choice stays, and a screenshot beside a link is not what the post is.
+    expect([of("short", null, "long"), of("static", null, "static"), of("static", link, null), of("static", link, "short"), of("long", link, "short"), of(null, null, "static")]).toEqual([null, null, null, null, null, null]); expect(of("short", link, null)).toBe("short");
   });
 });
 

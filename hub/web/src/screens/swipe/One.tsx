@@ -6,12 +6,12 @@ import { embedOf } from "../../../../shared/link";
 import { clip } from "../../../../shared/time";
 import type { SwipeView } from "../../../../shared/types";
 import { Button, ChoicePick, cx, Dialog, Field, ForClaude, IconButton, Input, KindPick, Menu, Notice, TextBox, toast, Wait } from "../../kit";
-import { useAct, useQ, type ArgsOf } from "../../lib/hub";
+import { change, useAct, useQ, type ArgsOf } from "../../lib/hub";
 import { usePeople, useSpace, useWhen } from "../../lib/me";
 import { cutText, short } from "../../lib/words";
 import { NewVideo } from "../plan/NewVideo";
-import { choose, framesOf, From, Picture, sendFile, Tags, useDraft } from "./bits";
-import { beatOf, choicesIn, pointsOf } from "./find";
+import { choose, framesOf, From, Picture, readFile, sendFile, Tags, useDraft } from "./bits";
+import { beatOf, choicesIn, formatFrom, pointsOf } from "./find";
 import css from "./swipe.module.css";
 
 const web = (l: string | null | undefined) => (l && /^https:\/\//.test(l) ? l : null);
@@ -92,7 +92,10 @@ function Saw({ s, onBeat }: { s: SwipeView; onBeat?: (at: number) => void }) {
   );
 }
 function Points({ text }: { text: string }) { return <ul className={css.points}>{pointsOf(text).map((p, i) => <li key={i} className={p.point ? css.dot : undefined}>{p.words}</li>)}</ul>; }
-async function add(space: string, s: SwipeView) { const [f] = await choose(); if (f) { void sendFile(space, s.id, f, !!s.file); toast("Sending it. You can carry on."); } }
+async function add(space: string, s: SwipeView) {
+  const [f] = await choose(); if (!f) return; void sendFile(space, s.id, f, !!s.file); toast("Sending it. You can carry on.");
+  const kind = formatFrom((await readFile(f).catch(() => null))?.kind ?? null, s); if (kind) void change(space, "swipe.update", { id: s.id, kind });
+}
 
 /* ------------------------------------------------ ours */
 function Ours({ s }: { s: SwipeView }) {
