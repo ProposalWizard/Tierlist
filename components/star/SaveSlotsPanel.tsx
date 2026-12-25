@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CareerState } from "@/lib/star/types";
 import {
   allowReplaceOnline, backupCareer, careerFromBackup, fetchOnlineSlots, listCareerBackups, loadCareerFromCloud, peekSlotCareer, slotScope, wantsReplaceOnline,
-  type OnlineSlotsAnswer, type SaveSlotSummary,
+  type CareerBackup, type OnlineSlotsAnswer, type SaveSlotSummary,
 } from "@/lib/star/storage";
 import { mergeSaveCards, startCareerAllowed, type OnlineCheck, type OnlineSlot, type SaveCard } from "@/lib/star/onlineSlots";
 import { timeAgo } from "@/lib/star/saveClash";
