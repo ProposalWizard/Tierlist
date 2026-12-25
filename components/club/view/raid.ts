@@ -5,7 +5,7 @@ import { wx } from "./land";
 import { Act, People } from "./people";
 import type { Shared } from "./skin";
 
-const MEN = RAID_MOST.men, BALLS = RAID_MOST.balls, BARS = 220, DROPS = 90, TAPS = 12;
+const MEN = RAID_MOST.men, BALLS = RAID_MOST.balls, BARS = 340, DROPS = 90, TAPS = 12;
 const ACT = { run: Act.Jog, kick: Act.Kick, off: Act.Off, cheer: Act.Cheer };
 
 export class RaidShow {
@@ -38,7 +38,7 @@ export class RaidShow {
   show(r: RaidPicture, spot: (id: string) => { x: number; z: number; top: number; w: number } | null, wide: number) {
     const o = this.o, t = this.u.uTime.value; this.group.visible = true; let b = 0; const s = Math.min(1.5, Math.max(0.55, wide / 40));
     const bar = (x: number, y: number, z: number, w: number, h: number, f: number) => { if (b >= BARS) return; o.position.set(x, y, z); o.rotation.set(0, 0, 0); o.scale.set(w, h, 1); o.updateMatrix(); this.bars.setMatrixAt(b, o.matrix); (this.left.array as Float32Array)[b++] = Math.max(0, Math.min(1, f)); };
-    for (const id in r.hurt) { const h = r.hurt[id], p = h < 1 ? spot(id) : null; if (p && h > 0) bar(p.x, p.top + 0.9 * s, p.z, Math.min(5, 1.6 + p.w * 0.32) * s, 0.5 * s, h); }
+    for (const id in r.hurt) { const h = r.hurt[id], p = h < 1 ? spot(id) : null; if (p && h > 0) bar(p.x, p.top + (p.w ? 0.9 : 0.5) * s, p.z, p.w ? Math.min(5, 1.6 + p.w * 0.32) * s : 1.25 * s, (p.w ? 0.5 : 0.28) * s, h); }
     this.men.far(wide > (r.men.length > 60 ? 18 : 34)); this.men.cast(r.men.slice(0, MEN).map((m) => { const x = wx(m.x), z = wx(m.y); if (m.hp < 1 && m.act !== "off") bar(x, 3.55 * (0.9 + 0.1 * s), z, 1.3 * s, 0.3 * s, m.hp); return { id: m.id, kind: m.kind, x, z, ry: Math.PI / 2 - m.face, act: m.act === "off" && this.stopped(m.id, m.x, m.y, t) ? Act.Sit : ACT[m.act], ph: m.act === "off" && (this.was.get(m.id)?.still ?? 0) > 0.35 ? -10 : t * (m.act === "run" ? 11 : m.act === "kick" ? 8 : m.act === "off" ? 3.6 : 7) + m.id * 1.7 }; }), this.k1.set(r.kit[0]), this.k2.set(r.kit[1]));
     const n = Math.min(BALLS, r.balls.length); for (let i = 0; i < n; i++) { const q = r.balls[i], x = wx(q.x), z = wx(q.y); o.position.set(x, 0.34 + q.up, z); o.rotation.set(t * 9 + i, i * 2.1, t * 7); o.scale.setScalar(1); o.updateMatrix(); this.balls.setMatrixAt(i, o.matrix); o.position.set(x, 0.13, z); o.rotation.set(0, 0, 0); o.scale.setScalar(1 / (1 + q.up * 0.12)); o.updateMatrix(); this.spots.setMatrixAt(i, o.matrix); }
     this.balls.count = this.spots.count = n; let w = 0; for (const id of r.soak.slice(0, TAPS)) { const p = spot(id); if (!p) continue; o.position.set(p.x, 0, p.z); o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.updateMatrix(); for (let i = 0; i < DROPS; i++) this.water.setMatrixAt(w++, o.matrix); } this.water.count = w; this.bars.count = b;

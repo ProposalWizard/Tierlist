@@ -82,12 +82,14 @@ export interface RaidPicture {
   men: { id: number; kind: Player; x: number; y: number; face: number; act: "run" | "kick" | "off" | "cheer"; hp: number }[];
   /** the attackers' colours */
   kit: [string, string];
-  /** building id to how much is left, 0 to 1. Under 1: a bar over it. 0: beaten. The first time it is 0 the roof gives way, coins fly, shutters slam and a CLOSED board drops (about a second); it stays so until raid(null) */
+  /** building id to how much is left, 0 to 1. Under 1: a bar over it. 0: beaten. The first time it is 0 the roof gives way, coins fly, shutters slam and a CLOSED board drops (about a second); it stays so until raid(null). A wall piece at 0 falls in a small heap with dust, and its joins go. Floodlights are lit during an attack until they are at 0 */
   hurt: Record<string, number>;
   /** footballs in the air, both sides */
   balls: { x: number; y: number; up: number }[];
   /** ids of the sprinklers spraying now */
   soak: string[];
+  /** ids of the keepers who threw a ball in this moment: his arm swings and he leaps. Send it once a throw */
+  throws?: string[];
   /** where men may not be sent on: x0, y0, x1, y1 */
   edge?: [number, number, number, number];
 }
