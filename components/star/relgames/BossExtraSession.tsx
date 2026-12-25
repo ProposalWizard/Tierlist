@@ -20,7 +20,7 @@ import { SESSION_REPS, SESSION_FIRST_LEVEL, sessionGain, sessionHits } from "@/l
 import { EngineFeature } from "../EnginePlay";
 import { buildStrike, DRILL_SCENE } from "../TrainingMinigame";
 import type { ChanceResolved } from "../CanvasMatch";
-import { GameShell, ResultPanel, type GameResult } from "./Shell";
+import { PitchShell, PitchFlash, useOnPitch, Pips, type GameResult } from "./Shell";
 import FacePic, { SUIT } from "../FacePic";
 
 export default function BossExtraSession({ career, onFinish, onCancel }: { career: CareerState; onFinish: (r: GameResult) => void; onCancel: () => void }) {
@@ -29,6 +29,7 @@ export default function BossExtraSession({ career, onFinish, onCancel }: { caree
   const seed = career.season * 5113 + career.week * 173;
   const power = career.skills.power;
 
+  const onPitch = useOnPitch(career);
   const [rep, setRep] = useState(0);
   const [goals, setGoals] = useState(0);
   const [flash, setFlash] = useState<string | null>(null);
@@ -68,31 +69,30 @@ export default function BossExtraSession({ career, onFinish, onCancel }: { caree
   }, [goals, rep]);
 
   return (
-    <GameShell title="Extra session" who="Boss" current={current} tone="#60a5fa" onBack={rep === 0 && !result ? onCancel : undefined}>
-      <div className="mb-2 flex items-center gap-2" data-boss-watching>
-        <FacePic id={`manager:${boss}`} kit={SUIT} className="h-[40px] w-[40px] shrink-0 rounded-full bg-slate-600 ring-2 ring-blue-300/70" />
-        <div className="min-w-0 flex-1">
-          <div className="text-[15px] font-black uppercase text-amber-300">The manager is watching</div>
-          <div className="text-[12px] font-bold text-white">{boss} · score as many as you can</div>
+    <PitchShell title="Extra session" sub={`Shot ${Math.min(rep + 1, SESSION_REPS)} of ${SESSION_REPS} · Boss ${Math.round(current)}`} who="Boss" current={current}
+      onBack={rep === 0 && !result ? onCancel : undefined} result={result} onContinue={() => result && onFinish(result)}
+      row={
+        <div className="flex items-center gap-2" data-boss-watching>
+          <FacePic id={`manager:${boss}`} kit={SUIT} className="h-[40px] w-[40px] shrink-0 rounded-full bg-slate-600 ring-2 ring-blue-300/70" />
+          <div className="min-w-0 flex-1" style={{ textShadow: "0 1px 3px rgba(0,0,0,.6)" }}>
+            <div className="text-[15px] font-black uppercase leading-tight text-amber-300">The manager is watching</div>
+            <div className="truncate text-[12px] font-bold text-white">{boss} · score as many as you can</div>
+          </div>
+          <Pips of={SESSION_REPS} got={goals} mark="⚽" />
         </div>
-      </div>
-      <div className="mb-2 flex items-center justify-between text-[13px] font-black uppercase">
-        <span>Shot {Math.min(rep + 1, SESSION_REPS)} / {SESSION_REPS}</span>
-        <span>{Array.from({ length: SESSION_REPS }).map((_, i) => <span key={i} className={i < goals ? "text-emerald-300" : "opacity-30"}>⚽</span>)}</span>
-      </div>
-      <div className="relative">
-        {!result && <EngineFeature
-          key={rep}
-          openOn={openOn}
-          onChanceResolved={onChanceResolved}
-          skills={{ power: career.skills.power, technique: career.skills.technique }}
-          keeperStrength={drill.keeperStrength}
-          seed={seed + rep}
-          scene={drill.keeper ? { ...DRILL_SCENE.power, ownFrame: true } : { ...DRILL_SCENE.power, keeper: false, ownFrame: true }}
-        />}
-        {flash && <div className="pointer-events-none absolute inset-x-0 top-1/3 z-30 text-center text-[26px] font-black uppercase text-white" style={{ textShadow: "0 2px 6px #000" }}>{flash}</div>}
-      </div>
-      {result && <ResultPanel result={result} who="Boss" current={current} onContinue={() => onFinish(result)} />}
-    </GameShell>
+      }>
+      <EngineFeature
+        key={rep}
+        openOn={openOn}
+        onChanceResolved={onChanceResolved}
+        skills={{ power: career.skills.power, technique: career.skills.technique }}
+        keeperStrength={drill.keeperStrength}
+        seed={seed + rep}
+        scene={drill.keeper ? { ...DRILL_SCENE.power, ownFrame: true } : { ...DRILL_SCENE.power, keeper: false, ownFrame: true }}
+        {...onPitch}
+        fitParent
+      />
+      {flash && <PitchFlash text={flash} />}
+    </PitchShell>
   );
 }

@@ -323,7 +323,7 @@ function layPatch(key: string, rest: ArrayLike<number>, index: ArrayLike<number>
       // (it grows down over the upper lip: the shader draws that lip thinner in a beard, by as much)
       const lipTop = (x: number) => mouthY + lipUp * 0.55 * Math.pow(lipK(x), 0.7) * (1 - 0.22 * Math.exp(-((x / mouthW) ** 2) / 0.03));
       // the nose's underside, slice by slice: where the outline above the lip turns forward
-      const nose = S.map((s) => { const m = s.s.findIndex((q) => q > 0); for (let n = m - 1; n > 0; n--) { const dr = s.rho[n - 1] - s.rho[n], dy = s.y[n - 1] - s.y[n]; if (s.y[n] > mouthY + 0.006 && dr > 0.7 * Math.abs(dy) && Math.hypot(dr, dy) > 0.002) return s.y[n]; } return Infinity; });
+      const nose = S.map((s) => { const m = s.s.findIndex((q) => q > 0); for (let n = m - 1; n > 0; n--) { const dr = s.rho[n - 1] - s.rho[n], dy = s.y[n - 1] - s.y[n]; if (s.y[n] > mix(mouthY, lm.nose[1], 0.72) && dr > 0.7 * Math.abs(dy) && Math.hypot(dr, dy) > 0.002) return s.y[n]; } return Infinity; });
       const room = Math.min(...nose.slice(half - 2, half + 3), mouthY + 0.03) - lipTop(0.006);
       const tall = Math.min(0.0125, Math.max(0.005, room - 0.002)) * (0.86 + 0.14 * smooth(0.4, 1, c.mousThick / 0.005));
       // [across, above the lip line] of the hair's upper edge

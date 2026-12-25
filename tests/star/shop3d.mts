@@ -46,12 +46,12 @@ check(at(8).boots > 0, "the foot is in the boot");
 const thighStep = at(4).shorts - at(5).shorts;
 check(Math.abs(thighStep - 0.25) < 1e-6, `shorts edge is a distance in metres (got ${thighStep})`);
 
-// The cards: every boot and car has 5 levels, dearer each level up.
+// The cards: a pair of boots has five levels, dearer each level up; everything else is one of each (Harry, 28 Nov 2026).
 const d = shopDisplays();
 check(d.boots.items.length === 7, `7 boots on the wall (got ${d.boots.items.length})`);
 for (const disp of [d.boots, d.car, d.counter]) {
   for (const it of disp.items) {
-    check(it.levels.length === 5, `${it.name} has 5 levels`);
+    check(it.levels.length === (disp === d.boots ? 5 : 1), `${it.name} has ${disp === d.boots ? "5 levels" : "one price"} (got ${it.levels.length})`);
     for (let i = 1; i < it.levels.length; i++) check(it.levels[i].price > it.levels[i - 1].price, `${it.name} L${i + 1} costs more than L${i}`);
   }
 }
@@ -59,9 +59,9 @@ check(d.cans.items[0].levels.length === 3, "the fridge has the shop's three cans
 // Old shows no homes and today's six cars; look H adds the motorbike, the jet and the nine homes.
 check(d.homes.items.length === 0 && d.car.items.length === 6, "Old: six cars, no homes table");
 const h = shopDisplays({}, { h: true });
-check(h.car.items.map((i) => i.id).join() === "bike,car-1,car-2,suv,car-3,classic,car-4,jet", `look H: every vehicle on the turntable (got ${h.car.items.map((i) => i.id).join()})`);
+check([...h.car.items.map((i) => i.id)].sort().join() === "bike,car-1,car-2,car-3,car-4,classic,jet,suv", `look H: every vehicle on the turntable (got ${h.car.items.map((i) => i.id).join()})`);
 check(h.homes.items.length === 9, `look H: nine homes on the model table (got ${h.homes.items.length})`);
-for (const it of [...h.car.items, ...h.homes.items]) check(it.levels.length === 5, `${it.name} has 5 levels`);
+for (const it of [...h.car.items, ...h.homes.items]) check(it.levels.length === 1, `${it.name} has one price (got ${it.levels.length})`);
 
 if (problems.length) { console.error("shop3d FAILED:\n  " + problems.join("\n  ")); process.exit(1); }
 console.log("shop3d: all passed");

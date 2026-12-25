@@ -27,10 +27,11 @@ import { leagueNameFor } from "@/lib/star/calendar";
 import { CLUB_SHORT_NAMES } from "@/lib/star/clubs";
 import { kitsOf } from "@/lib/star/kits";
 import { formatMoney, MONEY_SIGN } from "@/lib/star/money";
+import { isOneOfEach } from "@/lib/star/shopData";
 import ClubBadge from "./ClubBadge";
 import CareerFrontPage from "./CareerFrontPage";
 import TrophyImage from "./TrophyImage";
-import StylePicture from "./StylePicture";
+import ThingPicture from "./ThingPicture";
 import {
   ScreenShell, FlatPanel, StatBar, CountUp, RiseIn, EdgeArrows, BottomBar, BarButton, HelpDot, clubTheme, rgba,
 } from "./ui";
@@ -766,9 +767,10 @@ function LifePage({ o }: { o: CareerOverviewData }) {
         <div className="grid grid-cols-3 gap-1.5">
           {l.items.map(it => (
             <div key={it.base} className="flex flex-col items-center px-1 pb-1.5 pt-1" style={{ background: "rgba(255,255,255,.05)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.07)" }}>
-              <StylePicture base={it.base} level={it.level} className="h-[58px] w-full" />
+              <ThingPicture item={{ id: it.id, baseId: it.base, level: it.level }} className="h-[58px] w-full" />
               <span className="mt-0.5 w-full truncate text-center text-[10px] font-black text-white">{it.name}</span>
-              <span className="text-[9.5px] font-black tracking-widest text-amber-300">{"★".repeat(it.level)}<span className="text-white/20">{"★".repeat(Math.max(0, 5 - it.level))}</span></span>
+              {/* a thing from the old five-level shop: which level it is (the shop sells one of each now) */}
+              {!isOneOfEach(it) && <span className="text-[9.5px] font-black tracking-widest text-amber-300">{"★".repeat(it.level)}<span className="text-white/20">{"★".repeat(Math.max(0, 5 - it.level))}</span></span>}
             </div>
           ))}
         </div>

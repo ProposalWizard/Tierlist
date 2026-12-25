@@ -1,7 +1,7 @@
 "use client";
 
 /** THE CARDS ROUND THE KICKS: the score card (before a kick, and after one that changed it), the cut between two moments, who you are now. And the small pieces over the pitch: the score, your foot, the line. No football here. */
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { Score } from "@/lib/star/storyMode/match/score";
 import type { Board, Side } from "@/lib/star/storyMode/match/teams";
 import type { StoryMood, StoryPlace } from "@/lib/star/storyMode/types";
@@ -67,17 +67,15 @@ const pad = (list: Score) => Math.max(...list.map((n) => String(n).length));
 function Place({ place, mood }: { place: StoryPlace; mood: StoryMood }) {
   return <><span className="sm-still"><Picture name={`place-${place}-${mood}`} mood={mood} now /></span><span className="sm-dusk" /></>;
 }
+/** (The turn is the style sheet's own movement: it runs while the machine is busy building the place behind the card.) */
 /** Two sides, two numbers: yours in the amber of HALF, theirs in the paper of EACH. */
 function Rows({ us, them, score, was }: { us: Side; them: Side; score: Score; was?: Score }) {
-  const [turned, setTurned] = useState(() => !was || !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
-  useEffect(() => { if (turned) return; const t = window.setTimeout(() => setTurned(true), TURN_MS); return () => window.clearTimeout(t); }, [turned]);
-  const now = turned || !was ? score : was;
   return <>{[us, them].map((s, i) => (
-    <span key={i} className="sm-row" data-half={i}><i style={{ background: s.shirt }} /><b>{s.name}</b><em style={{ minWidth: `${pad(score) * 0.56}em` }}><span key={now[i]} data-turn={was && turned && was[i] !== score[i] ? "" : undefined}>{now[i]}</span></em></span>
+    <span key={i} className="sm-row" data-half={i}><i style={{ background: s.shirt }} /><b>{s.name}</b><em style={{ minWidth: `${pad(score) * 0.56}em` }}>
+      {was && was[i] !== score[i] ? <span className="sm-turn"><u>{was[i]}</u><u>{score[i]}</u></span> : <span>{score[i]}</span>}
+    </em></span>
   ))}</>;
 }
-const TURN_MS = 550;
-
 /**
  * THE SCORE CARD: before a kick, and on the way back when the score has changed (`was`: the old number turns over).
  * It holds the screen while the match, or the place, gets ready behind it. No ring: it moves, and it leaves when it can.

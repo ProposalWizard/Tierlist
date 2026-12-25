@@ -20,3 +20,12 @@ Learned: a single long prompt drops the first word of a short song; a compositio
 - Instagram: "Went to see Doomsday. Came home and checked the table. Same film. #mufc #premierleague #avengersdoomsday"
 - YouTube title: "The Real Doomsday: Man United Are 20th At Christmas #shorts"
 - YouTube description: "11 points from 16 games. Manchester United are bottom of the Premier League and the Championship is coming up to meet them. Do they survive? #manutd #premierleague #avengersdoomsday"
+
+## v2 (25 Dec): the singing
+Harry on v1: "the song is too high quality, it needs to be more sounding like my voice, bad quality on person but in the exact melody of the song".
+Now sung badly in Harry's AI voice, phone-mic sound, cheap piano behind it: `song_bad.py <1|2>` (guide song, stems, voice change), then `song_bad_mix.py`.
+The melody is still our own, not the film song's. Picture unchanged (RUL-KIB-015).
+
+## v3 (25 Dec): the collision
+Harry: "let's add a bit where the tables collide". `crash.py <song.wav> <out.mp4>`: pull back at 11.9 s, slam at 12.55 s, words fly apart, the Man Utd row falls over the Championship. 14.0 s long.
+The slam sound is made in the script (thud, cracking, bits falling). Sung by take 2 (`bad_2.wav`).

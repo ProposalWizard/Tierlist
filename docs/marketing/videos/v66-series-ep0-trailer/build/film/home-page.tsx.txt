@@ -1,0 +1,24 @@
+"use client";
+import { useEffect, useState } from "react";
+import DashboardShell from "@/components/star/DashboardShell";
+import TopHud from "@/components/star/ui/TopHud";
+import HomeHub from "@/components/star/HomeHub";
+import { pitchFont } from "@/components/star/ui/pitchFont";
+import PitchScope from "@/components/star/ui/PitchScope";
+
+import "@/components/star/ui/pitchLook.css";
+import "@/components/star/ui/flat.css";
+import "@/components/star/ui/glassLook.css";
+import { nextFixtureFor } from "@/lib/star/competitions";
+import { fixtureDateLabel, divisionOf } from "@/lib/star/calendar";
+/* v66 filming page: the Home screen of app/star-dev/page.tsx on its own, the same parts with the same props. */
+export default function P() {
+  const [c, setC] = useState<any>(null);
+  useEffect(() => { document.body.classList.add("knowitball-immersive"); setC(JSON.parse(localStorage.getItem("star-career-v2::anon") ?? "null")); }, []);
+  if (!c) return null; const f: any = nextFixtureFor(c); const no = () => {};
+  return <div className={`select-none star-root ${pitchFont.variable} star-look-pitch star-skin-glass`}><PitchScope>
+    <DashboardShell career={c} onNavigate={no} onSettings={no} compact swipe onHome={no} atHome nextMatchDate={fixtureDateLabel(c.player.startYear, c.season, f.week, f.kind, divisionOf(c)) ?? undefined}
+      hud={<TopHud career={c} screen="home" onUseCan={no} onOpenCans={no} onCareer={setC} onStarPass={no} passBar={undefined as any} />}>
+      <div className="h-full px-3"><HomeHub career={c} nextFixture={f} nextMatchDate={fixtureDateLabel(c.player.startYear, c.season, f.week, f.kind, divisionOf(c)) ?? undefined} myTeam={c.player.club} onUseCan={no} onBuyCan={no} onOpen={no} onLeague={no} /></div>
+    </DashboardShell></PitchScope></div>;
+}

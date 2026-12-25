@@ -2,6 +2,7 @@
  * FILM THE SIX RELATIONSHIP GAMES being played, on their test page (Everything Left O21 and O23, 25 Dec 2026).
  *
  *   npx tsx scripts/film/scenes/relgames.mts <base url> <out dir> [penalties talk session woodwork signing advert]
+ *   ALL=1 …   plays every kick, to the result screen (without it: the first two)
  *
  * Real touches, frame-stepped (vclock.mjs). The kicks come from the robot (scripts/training/kicks.mts): it aims where
  * the manager points, at the woodwork, or past the keeper. Writes <out>/<game>/f00000.jpg ...; join them with reel.py.
@@ -26,7 +27,8 @@ const GAMES: Record<string, { page: string; boss?: string; most: number }> = {
   woodwork: { page: "Woodwork", most: 3 }, signing: { page: "Signing", most: 6 }, advert: { page: "Shoot an advert", most: 5 },
 };
 for (const game of asked.length ? asked : Object.keys(GAMES)) {
-  const g = GAMES[game], dir = path.join(OUT, game); fs.rmSync(dir, { recursive: true, force: true });
+  const g = { ...GAMES[game] }, dir = path.join(OUT, game); fs.rmSync(dir, { recursive: true, force: true });
+  if (process.env.ALL && g.boss) g.most = 9;
   const b = await chromium.launch({ args: ["--disable-dev-shm-usage"] });
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   await showTouches(ctx); await installVClock(ctx, { fps: FPS });
@@ -57,7 +59,9 @@ for (const game of asked.length ? asked : Object.keys(GAMES)) {
     for (; done < g.most; done++) { await vStep(p, 34); const r = await p.locator("[data-reply]").all(); if (!r.length) break; await r[done % r.length].click(); await vStep(p, Math.round(FPS * 1.9)); }
   } else {
     for (; done < g.most; done++) {
-      for (let i = 0; i < FPS * 5 && (await matchPhase(p)) !== "aim"; i++) await vStep(p, 1);
+      let over = false; const ended = () => p.evaluate(() => [...document.querySelectorAll("button")].some((x) => /^continue/i.test(x.textContent?.trim() ?? "")));
+      for (let i = 0; i < FPS * 5 && (await matchPhase(p)) !== "aim" && !(over = await ended()); i++) await vStep(p, 1);
+      if (over || (await ended())) break;
       await vStep(p, 12);
       const f = await men(), by = (r: string) => f.find((m) => m.role === r)!, ball = by("ball"), map = pitchToGlass([by("postL"), by("postR"), by("ball"), by("you")]);
       let k: Kick | null, setup = buildStrike("power", 1, done, mulberry32(1), { trainingLevel: 1, power: FEET.power });
