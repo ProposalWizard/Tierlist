@@ -46,6 +46,7 @@ import { people3dLook } from "../look3d";
 import { matchPlayerStyle, matchPlayersStyleLook } from "./toon/matchLook";
 import { HOME_MATCH_BUILD, MATCH_LIGHT } from "./toon/shader";
 import { playerLookFor } from "../playerLook";
+import { activeFoot } from "../kickFoot";
 import { storyDraw, storyHeads, storyKit, storyMan, storyOn } from "../storyMode/match/people"; // story mode only: null in the real game
 import { TOON_PLAYER_HEADS, toonBodyFor, toonHeadFor, toonHairFor, toonSkinFor, toonYou, type ToonHead } from "./toon/bodies";
 import { addClips, clipInfo, ClipPlayer, loadAnims3d } from "../three3d/footballAnims";
@@ -647,11 +648,12 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   // "Players in a 3D match: Style A" (toon/matchLook.ts): every man lit like the Home player, with an ink edge (toon/shader.ts HOME_LIGHT)
   const homeMen = toonOn && matchPlayersStyleLook() === "styleA";
   // ...and built like him: a bigger head and broader at this small size (a man is ~6% of the screen; HOME_MATCH_BUILD)
-  const homeLook = homeMen ? HOME_MATCH_BUILD.look : undefined;
   if (o.def.real) void import("./real/ball").then(({ setHBallLightRing }) => setHBallLightRing(!homeMen)).catch(() => {});
   // The stadium's own light on every match man (toon/shader.ts MATCH_LIGHT; Harry, 25 Dec 2026: "why are the players
   // so BRIGHT"): one set of numbers shared by all the men, changed with the time of day and turned with the camera.
   const sDraw = storyDraw(); // story mode only: null in the real game
+  // (built like the talking scenes' man: his own head and shoulders. The bones, and so his feet and reach, are the same)
+  const homeLook = homeMen && !sDraw ? HOME_MATCH_BUILD.look : undefined;
   const menOutlinePx = homeMen ? sDraw?.outlinePx ?? SMALL_MEN.outlinePx : 0;
   const matchU = {
     uHomeSky: { value: new THREE.Vector3() }, uHomeGnd: { value: new THREE.Vector3() }, uHomeSunC: { value: new THREE.Vector3() },
@@ -678,6 +680,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (hu && homeMen) Object.assign(pu, matchU);
     // a small man reads cleanly (smallMen.ts): flat cel, a softer skin/hair picture, no kit weave at 35 px
     if (pu.uSmall?.value) pu.uSmall.value.set(homeMen && SMALL_MEN.flatCel && !sDraw ? 1 : 0, homeMen ? sDraw?.mapBias ?? SMALL_MEN.mapBias : 0, 0, 0);
+    if (sDraw && pu.uKit2?.value) pu.uKit2.value.w = 1;
     if (sDraw) (p.outline.material as any).color?.set(sDraw.ink);
     if (pu.uCloth?.value && homeMen && !SMALL_MEN.kitNoise) { pu.uCloth.value.x = 0; pu.uCloth.value.y = 0; }
   };
@@ -772,7 +775,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const p = spare ?? makePerson3d(THREE, SK, model, animG, { outline: prof.outlines ? 0.005 : 0, outlinePx: menOutlinePx > 0 ? menOutlinePx : undefined, castShadow: prof.shadows, toonBody: tb, toonHead: th, toonLook: homeLook });
     if (!spare) { built++; cullSkinned(THREE, p.root); matchSizedMap(p); homeLight(p); }
     if (tb) setToonBuild(p, tb);
-    if (tb && homeMen) p.root.children[0]?.scale.multiply(new THREE.Vector3(...HOME_MATCH_BUILD.across)).multiply(new THREE.Vector3(1, ml?.height ?? 1, 1));
+    if (tb && homeMen) p.root.children[0]?.scale.multiply(sDraw ? new THREE.Vector3(1, 1, 1) : new THREE.Vector3(...HOME_MATCH_BUILD.across)).multiply(new THREE.Vector3(1, ml?.height ?? 1, 1));
     // the keeper a little taller than his team (Harry, 13 Oct 2026). His own build, under the root, so his
     // root stays SIZE3D.keeper (size3d.ts): one fixed size, the same in every chance and every frame.
     if (sid === "keeper" && (tb || !spare)) p.root.children[0]?.scale.multiply(new THREE.Vector3(1.03, KEEPER_TALL, 1.03));
@@ -957,17 +960,20 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
 
   /** Story mode: you over the ball. The idle clip stands with its feet together; here they are apart, knees soft, a little forward. */
   const readyStance = (b: Body) => {
+    const left = activeFoot() === "left";
     for (const [side, s] of [["Left", 1], ["Right", -1]] as const) {
-      const out = side === "Left" ? 9 : 6; // his weight is on the right one
+      const back = (side === "Left") === left, out = back ? 5 : 9; // his weight is on the back one, the one he kicks with
       turnBoneInBody(THREE, b.p, `${side}UpLeg`, [0, 0, 1], s * out);
-      turnBoneInBody(THREE, b.p, `${side}UpLeg`, [1, 0, 0], -9);
-      turnBoneInBody(THREE, b.p, `${side}Leg`, [1, 0, 0], 15);
-      turnBoneInBody(THREE, b.p, `${side}Foot`, [1, 0, 0], -6);
+      turnBoneInBody(THREE, b.p, `${side}UpLeg`, [1, 0, 0], back ? 2 : -16);
+      turnBoneInBody(THREE, b.p, `${side}Leg`, [1, 0, 0], back ? 8 : 20);
+      turnBoneInBody(THREE, b.p, `${side}Foot`, [1, 0, 0], back ? -10 : -4);
       turnBoneInBody(THREE, b.p, `${side}Foot`, [0, 0, 1], -s * out);
-      turnBoneInBody(THREE, b.p, `${side}Arm`, [0, 0, 1], s * 9);
-      turnBoneInBody(THREE, b.p, `${side}ForeArm`, [1, 0, 0], -14);
+      turnBoneInBody(THREE, b.p, `${side}Arm`, [0, 0, 1], s * 12);
+      turnBoneInBody(THREE, b.p, `${side}Arm`, [1, 0, 0], 26);
+      turnBoneInBody(THREE, b.p, `${side}ForeArm`, [1, 0, 0], -62);
     }
-    turnBoneInBody(THREE, b.p, "Spine", [1, 0, 0], 5);
+    turnBoneInBody(THREE, b.p, "Spine", [1, 0, 0], 6);
+    turnBoneInBody(THREE, b.p, "Head", [1, 0, 0], 10); // his eyes on the ball
   };
   /** An outfield man's moves, Motion: Mocap. Runs the mixer itself. */
   const moveMocap = (b: Body, fig: EngineFrameFigure, f: EngineFrame, dt: number, sp: number, want: number | null) => {

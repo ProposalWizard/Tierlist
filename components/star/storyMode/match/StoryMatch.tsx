@@ -309,7 +309,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     setPlaceLive({ shot: "match" }); // (the wide look at the ground is the card's: a still of it)
     setMssFlags({ impactFx: true, flightSlow: true, aimHud: true, keeperFx: true, celebCam: !small || setup.ground === "rec", goal: !small, weather: "clear", kickScreen: window.innerHeight > window.innerWidth * 1.2 });
     warm(["crowd-cheer-small", "match-pass", "keeper-save", "kick-hard", "kick-soft", "goal-net", "crowd-groan"]);
-    void Promise.all([loadPictures(), import("three"), import("@/lib/star/storyMode/match/castMen")]).then(([, T, c]) => { if (dead) return; c.putStoryMen(T, match.id, match.number, setup.ground); if (moments.length) setUp(0); setOpen(true); });
+    void Promise.all([loadPictures(), import("three"), import("@/lib/star/storyMode/match/castMen")]).then(async ([, T, c]) => { if (dead) return; await c.putStoryMen(T, match.id, match.number, setup.ground); if (dead) return; if (moments.length) setUp(0); setOpen(true); });
     return () => {
       dead = true;
       document.documentElement.removeAttribute("data-story-match");

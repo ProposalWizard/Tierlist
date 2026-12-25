@@ -5,6 +5,7 @@
 import { CLUB, castMember } from "../cast";
 import type { PersonLookResult } from "../../people/presets";
 import { applyToonFaceId } from "../../style3d/toon/faceIdApply";
+import { readyHair } from "../../style3d/toon/yourHair";
 import type { GroundId } from "./ground";
 import { CAST, setStoryDraw, setStoryMen, type CastId, type StoryMan } from "./people";
 import { ASHCOMBE, FEATHERS, KINGSMOOR, numberOf, RED_LION, STANMERE, TARNWICK } from "./teams";
@@ -19,7 +20,7 @@ const SIDES = { city: KINGSMOOR, stanmere: STANMERE, dunmere: TARNWICK, ashcombe
 
 type Three = Parameters<typeof applyToonFaceId>[0];
 
-export function putStoryMen(T: Three, matchId: string, yours: number, ground: GroundId): void {
+export function putStoryMen(T: Three, matchId: string, yours: number, ground: GroundId): Promise<unknown> {
   const own = ground === "cage" || ground === "garages", park = own || ground === "rec";
   const men: Partial<Record<CastId, StoryMan>> = {};
   for (const id of Object.keys(CAST) as CastId[]) {
@@ -36,4 +37,5 @@ export function putStoryMen(T: Three, matchId: string, yours: number, ground: Gr
   }
   setStoryMen(men, (Object.keys(SIDES) as (keyof typeof SIDES)[]).map((id) => ({ ...CLUB[id], shirt: SIDES[id].shirt, socks: SIDES[id].shirt, shorts: SIDES[id].shorts, paint: PAINT[id] })));
   setStoryDraw({ grey: ground === "rec" || ground === "training", tilt: ground === "rec" || ground === "training" ? 8 : 0 });
+  return Promise.all(Object.values(men).map((m) => readyHair(m?.hairMesh, m!.head).catch(() => null)));
 }
