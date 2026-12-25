@@ -19,9 +19,13 @@ export interface P2 { x: number; y: number }
 
 export const SET_PIECE_3D = {
   /** Corner: this far back from the ball, this many degrees off the line behind it (the kick-foot's side). */
-  cornerBack: 2.6, cornerAngleDeg: 35,
-  /** Open play: a short set stance behind the ball. */
-  openBack: 1.3, openAngleDeg: 12,
+  cornerBack: 2.6, cornerAngleDeg: 38,
+  /** Open play: a short set stance behind the ball, off to the kick-foot's side so he never stands between the camera and the ball (25 Dec 2026; was 12 degrees). */
+  openBack: 1.35, openAngleDeg: 38,
+  /** He stands at least this many degrees off the camera's own line to the ball, so he never covers it (clearStance). */
+  clearDeg: 36,
+  /** ... and only changes side once the stance he wants is this far over on the other one. */
+  clearFlipDeg: 14,
   /** The last steps into the ball once the strike screen opens, seconds (corner / open play). */
   cornerApproachS: 1.0, openApproachS: 0.45,
   /** The run-up clip is used for at most this long before the plant (the 2D's walk-in does the rest with the gait). */
@@ -57,6 +61,27 @@ export function stanceFor(kind: string, ball: P2, target: P2, foot: number): P2 
   return kind === "corner"
     ? stanceSpot(ball, target, P.cornerBack, P.cornerAngleDeg, foot)
     : stanceSpot(ball, target, P.openBack, P.openAngleDeg, foot);
+}
+
+/**
+ * The same stance, never between the camera and the ball (the game camera looks from behind him, gameCam.ts):
+ * if it would put him within `clearDeg` of the line from the camera to the ball he stands round the ball to that
+ * far off it. `back` is the way from the ball towards the camera, on the grass. `side` is the side he is on now
+ * (+1 / -1, 0 not yet): he stays on it until the stance is clearly on the other one, so a turning aim never makes
+ * him hop from side to side. Returns the spot and the side.
+ */
+export function clearStance(ball: P2, spot: P2, back: P2, foot: number, side = 0, P = SET_PIECE_3D): { x: number; y: number; side: number } {
+  const dx = spot.x - ball.x, dy = spot.y - ball.y, d = Math.hypot(dx, dy);
+  const bl = Math.hypot(back.x, back.y);
+  if (d < 0.05 || bl < 1e-6) return { x: spot.x, y: spot.y, side };
+  const bx = back.x / bl, by = back.y / bl;
+  // signed angle from the camera's line to where he would stand
+  const a = Math.atan2(bx * dy - by * dx, bx * dx + by * dy) * 180 / Math.PI;
+  const own = side || (Math.abs(a) > 4 ? Math.sign(a) : foot < 0 ? -1 : 1);
+  const now = Math.sign(a) !== own && Math.abs(a) > P.clearFlipDeg ? -own : own;
+  if (Math.sign(a) === now && Math.abs(a) >= P.clearDeg) return { x: spot.x, y: spot.y, side: now };
+  const t = (now * P.clearDeg * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t);
+  return { x: ball.x + (bx * c - by * s) * d, y: ball.y + (by * c + bx * s) * d, side: now };
 }
 
 export function approachSFor(kind: string): number {

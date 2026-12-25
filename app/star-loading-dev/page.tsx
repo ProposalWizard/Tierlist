@@ -173,6 +173,7 @@ function MenuOnly({ id, sheet, silhouette }: { id: SampleMenuCareer; sheet: stri
         onLoadSlot={(s) => say(`Load save ${s}`)()}
         onDeleteSlot={(s) => say(`Delete save ${s}`)()}
         onSettings={say("Settings")}
+        onStory={say("Story mode")}
         onTutorial={say("Tutorial")}
         onHallOfFame={say("Hall of Fame")}
         hallCount={id === "legend" ? 1 : 0}

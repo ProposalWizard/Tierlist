@@ -86,7 +86,7 @@ export function shot2(kind: Gym2Kind, g: Gym2State | null): { cam: [number, numb
 
 
 const GRIP = fingersDeg({ thumb: [18, 28, 25], index: [39, 49, 28], middle: [41, 50, 28], ring: [43, 52, 28], little: [46, 53, 28], thumbSwing: 28 });
-const FLAT = fingersDeg({ thumb: [5, 5, 5], index: [6, 4, 3], middle: [6, 4, 3], ring: [6, 4, 3], little: [6, 4, 3], thumbSwing: 30 });
+const FLAT = fingersDeg({ thumb: [2, 4, 3], index: [6, 4, 3], middle: [6, 4, 3], ring: [6, 4, 3], little: [6, 4, 3], thumbSwing: -6 });
 const FIST = fingersDeg({ thumb: [20, 30, 30], index: [70, 80, 50], middle: [72, 82, 50], ring: [74, 84, 50], little: [76, 86, 50], thumbSwing: 20 });
 
 type Part = "LH" | "RH" | "LF" | "RF" | "LA" | "RA" | "LS" | "RS" | "T";

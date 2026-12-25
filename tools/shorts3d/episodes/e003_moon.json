@@ -1,0 +1,107 @@
+{
+ "code": "003",
+ "slug": "moon-final",
+ "title": "Football On The Moon",
+ "settings": {
+  "speed": 0.96
+ },
+ "lines": [
+  [
+   "high",
+   "This is how high you could jump for a header on the Moon."
+  ],
+  [
+   "weigh",
+   "You'd weigh six times less, so you'd clear the crossbar without even trying."
+  ],
+  [
+   "kick",
+   "But a normal goal kick would stay in the air for twenty-six seconds, and land five pitches away."
+  ],
+  [
+   "curl",
+   "You couldn't bend a free kick either, because there's no air to bend it."
+  ],
+  [
+   "slide",
+   "Slide tackles would go on, and on, and on."
+  ],
+  [
+   "ref",
+   "And when the referee blew his whistle, nobody would hear it, because there's no air to carry the sound."
+  ],
+  [
+   "carry",
+   "So they'd all just carry on."
+  ],
+  [
+   "fetch",
+   "But the worst part is, whoever kicks it over the bar has to go and get it."
+  ]
+ ],
+ "facts": [
+  "Moon gravity 1.62 m/s2 against 9.81 (NASA Moon fact sheet): 6.05 times less. A 50 cm jump becomes 3 m at the same take-off speed (h = v2/2g); the crossbar is 2.44 m",
+  "Goal kick at 30 m/s and 45 degrees with no air: v2/g = 555 m (5.3 pitches of 105 m), in the air 2 v sin45 / g = 26 s",
+  "No air: no Magnus force, so no curl; no sound travels to the ear",
+  "Slide: distance = v2 / (2 mu g), so six times as far on the same surface"
+ ],
+ "sounds": [
+  {
+   "f": "08-lobby",
+   "at": 0,
+   "to": "mute",
+   "toend": 0,
+   "toff": 0.42,
+   "lufs": -26,
+   "duck": 4,
+   "in": 0.05,
+   "out": 0.06
+  },
+  {
+   "f": "08-lobby",
+   "at": "carry",
+   "off": -0.02,
+   "to": "end",
+   "lufs": -26,
+   "duck": 4,
+   "from": 21.9,
+   "in": 0.05,
+   "out": 0.7
+  },
+  {
+   "f": "helmet_breath",
+   "at": "ref",
+   "off": 0,
+   "to": "ref",
+   "toff": 0.1,
+   "lufs": -29,
+   "duck": 3,
+   "out": 0.1
+  },
+  {
+   "f": "whistle_muffled",
+   "at": "ref",
+   "off": 0.78,
+   "to": "mute",
+   "toend": 0,
+   "toff": 0.42,
+   "lufs": -24,
+   "duck": 3,
+   "out": 0.04
+  },
+  {
+   "f": "helmet_breath",
+   "at": "fetch",
+   "to": "end",
+   "lufs": -25,
+   "duck": 4,
+   "in": 0.3,
+   "out": 0.4
+  }
+ ],
+ "cover": [
+  "FOOTBALL ON",
+  "THE MOON"
+ ],
+ "caption": "whoever puts it over the bar up there is not getting back for tea #football #moon #whatif"
+}
