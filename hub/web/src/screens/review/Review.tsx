@@ -48,9 +48,9 @@ function Screening({ data, onUpload }: { data: VideoPart["data"]; onUpload: () =
   const newest = versions[0]!, asked = versions.find((v) => v.id === search.get("v")), [shown, setShown] = useState(newest.id), version = asked ?? versions.find((v) => v.id === shown) ?? newest, start = useRef(Number(search.get("t")) || 0), [ratio, setRatio] = useState(shapeOf(version, video.kind)), [page, setPage] = useState(0);
   useEffect(() => () => deck.close(), [deck]);
   useEffect(() => { setRatio(shapeOf(version, video.kind)); setPage(0); }, [version.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  const open = useCallback((id: string) => { start.current = deck.time; setShown(id); setSearch((q) => { const n = new URLSearchParams(q); if (id === newest.id) n.delete("v"); else n.set("v", id); return n; }, { replace: true }); }, [deck, setSearch, newest.id]);
+  const [came, setCame] = useState<string | null>(null), open = useCallback((id: string) => { start.current = deck.time; setCame(null); setShown(id); setSearch((q) => { const n = new URLSearchParams(q); if (id === newest.id) n.delete("v"); else n.set("v", id); return n; }, { replace: true }); }, [deck, setSearch, newest.id]);
   // Your own new version opens by itself. Somebody else's waits for you to press it.
-  const seen = useRef(newest.id); useEffect(() => { if (seen.current === newest.id) return; seen.current = newest.id; if (newest.by === me.person.id && newest.via === "site") open(newest.id); }, [newest.id, newest.by, newest.via, me.person.id, open]);
+  const seen = useRef(newest.id); useEffect(() => { if (seen.current === newest.id) return; seen.current = newest.id; if (newest.by === me.person.id && newest.via === "site") open(newest.id); else setCame(newest.id); }, [newest.id, newest.by, newest.via, me.person.id, open]);
   // Length, size and pictures are filled in by the first browser that opens the file, if the one that sent it couldn't.
   useEffect(() => { if (still) return; return deck.listen(() => { const v = document.querySelector<HTMLVideoElement>(`.${css.room} video`); if (!v || deck.state.broken || !deck.state.ready || !deck.state.seconds || version.seconds || !v.videoWidth) return; void change(space.id, "version.facts", { id: version.id, seconds: Math.round(deck.state.seconds * 100) / 100, width: v.videoWidth, height: v.videoHeight }, { failed: () => {} }); version.seconds = deck.state.seconds; }); }, [deck, still, space.id, version]);
   useMissing(space.id, [version], { on: space.may.edit && (still || s.ready) });
@@ -86,13 +86,13 @@ function Screening({ data, onUpload }: { data: VideoPart["data"]; onUpload: () =
   useIdle(room, !!full && !side && !tool);
 
   const value = useMemo<Room>(() => ({ video, versions, version, still, deck, notes, picked, pick, open, page, turn: setPage, tool, setTool, ink, setInk, start: begin, stop, writing, phone, link }), [video, versions, version, still, deck, notes, picked, pick, open, page, tool, ink, begin, stop, writing, phone, link]);
-  const screen: Screen = { full: !!full, onFull, side, onSide: () => setSide((x) => !x) }, bar = phone && !writing && !full && <WriteBar onStart={begin} />, behind = newest.id !== version.id && newest.by !== me.person.id && seen.current !== shown;
+  const screen: Screen = { full: !!full, onFull, side, onSide: () => setSide((x) => !x) }, bar = phone && !writing && !full && <WriteBar onStart={begin} />, behind = came === newest.id && version.id !== newest.id;
   return (
     <RoomProvider value={value}>
       <div style={writing ? { minHeight: held } : undefined}>
         <div ref={room} data-dark={full ? "" : undefined} className={cx(css.room, ratio > 1 ? css.wideone : css.tallone, writing && css.writing, full && css.full, full === "pretend" && css.pretend, full && !side && css.alone, !!other && css.pair)} style={{ "--ratio": ratio } as CSSProperties}>
           {still ? <Stills screen={screen}>{bar}</Stills> : <Player start={start.current} screen={screen} ratio={ratio} onShape={setRatio} other={other} onOther={setOther} onKeys={() => setKeysOpen(true)}>{bar}</Player>}
-          <Versions data={data} onUpload={onUpload} onCompare={compare} />
+          <Versions data={data} news={behind} onUpload={onUpload} onCompare={compare} />
           {behind && <div className={css.news}><Notice action={<Button small onClick={() => open(newest.id)}>Watch it</Button>}>Version {newest.n} is here.</Notice></div>}
           <Notes />
           <Write box={box} />
