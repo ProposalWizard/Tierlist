@@ -24,15 +24,16 @@ const Line = ({ text, says, secret }: { text: string; says?: string; /** Long an
 function IPhone() {
   return (
     <>
-      <p>Set it up once, in the <b>Shortcuts</b> app that is already on your iPhone. Then it's <b>Share</b>, <b>Save to hub</b> in TikTok, YouTube or any app.</p>
+      <p>Set it up once, in the <b>Shortcuts</b> app that is already on your iPhone.</p>
+      {/* The Share Sheet is turned on before the first action is added: that action then takes what was shared by itself. */}
       <Steps>
-        <li>Open <b>Shortcuts</b> and tap <b>+</b>.</li>
+        <li>Open <b>Shortcuts</b> and tap <b>+</b>. Tap the name at the top and call it <b>Save to hub</b>.</li>
+        <li>Tap <b>ⓘ</b> and turn on <b>Show in Share Sheet</b>.</li>
         <li>Search for <b>Get URLs from Input</b> and tap it.</li>
         <li>Search for the action <b>URL</b> and tap it. Paste this in its box, then tap <b>URLs</b> above the keyboard.<Line text={`${location.origin}/save?url=`} /></li>
         <li>Search for <b>Open URLs</b> and tap it.</li>
-        <li>Tap the name at the top and call it <b>Save to hub</b>. Then tap <b>ⓘ</b> and turn on <b>Show in Share Sheet</b>.</li>
       </Steps>
-      <p className="dim s">Can't see it after Share? Swipe to the end of the list and tap More.</p>
+      <p>Then, in TikTok, YouTube or any app: <b>Share</b>, <b>More</b>, and <b>Save to hub</b> at the end of the list.</p>
     </>
   );
 }
@@ -59,7 +60,7 @@ function Computer() {
         <li><ButtonLink icon={Download} href={`${location.origin}/save-button.zip`} download="save-button.zip">Get the button</ButtonLink><span>Unpack it, and keep the folder.</span></li>
         <li>Open this page in your browser and turn on <b>Developer mode</b>.<Line text={/Edg\//.test(navigator.userAgent) ? "edge://extensions" : "chrome://extensions"} /></li>
         <li>Press <b>Load unpacked</b> and pick the folder.</li>
-        <li>Its own page opens. Paste this there, for the profile {space.name}.{line ? <><Line secret text={line} says="Copied. Paste it on the button's page." /><span className="dim s">It's shown only now. It can save examples and nothing else.</span></> : <Button icon={KeyRound} busy={busy} onClick={() => void make()}>Make my key</Button>}</li>
+        <li>Its own page opens. Paste this there, press <b>Check it works</b> and then <b>Allow</b>. It saves to {space.name}.{line ? <><Line secret text={line} says="Copied. Paste it on the button's page." /><span className="dim s">It's shown only now. It can save examples and nothing else.</span></> : <Button icon={KeyRound} busy={busy} onClick={() => void make()}>Make my key</Button>}</li>
       </Steps>
       <p>Then press it on any page. TikTok, YouTube, Instagram, Facebook and X also get a small <b>Save</b> on the video.</p>
     </>

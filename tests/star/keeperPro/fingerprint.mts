@@ -45,7 +45,9 @@ export function keeperFingerprint(): { hash: string; n: number } {
  *  M17). With LONG_SHOT.from past the pitch the hash is 21f4561a again.
  *  Then dedaca27 to 949e583e with the new drawings (cards M18 to M20, NEW_DRAWINGS
  *  in authoredScenarios.ts); switched off, dedaca27 again. */
-export const KEEPER_FINGERPRINT_BEFORE = "949e583e";
+/*  Re-recorded 25 Dec 2026 (was 949e583e): headers (M25) and volleys (M26) are
+ *  back. With both switched off, 949e583e again. */
+export const KEEPER_FINGERPRINT_BEFORE = "7f232cd3";
 
 if (process.argv[1]?.endsWith("fingerprint.mts")) {
   const store = new Map<string, string>();

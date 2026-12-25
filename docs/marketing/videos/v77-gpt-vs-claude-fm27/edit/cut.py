@@ -1,20 +1,24 @@
 """v77: the cutter. Raw files in, first full cut out.  HOW-TO-CUT.md has the order to run these in.
 
+  python3 cut.py day FOLDER (or links.txt)  ALL OF IT: from the raw files to a first full cut, the short, and a sheet of each
   python3 cut.py in FOLDER (or links.txt)   list the raw files in takes.json: what each one is, when it started, how long
   python3 cut.py words                      listen to every file once and write down each word with its time
   python3 cut.py plan                       find every script line, keep the last clean take, lay the cut out in timeline.json
   python3 cut.py check                      length, pace, blanks, missing lines, and what he says held against results.json
-  python3 cut.py still 1:23                 one picture of the cut
+  python3 cut.py still 1:23                 one picture of the cut. With --raw: the OBS picture under it, with a ruler, to read a zoom box off
+  python3 cut.py captions                   every caption with its time and clip, to read once
   python3 cut.py render --draft             a quick small version of the whole cut
   python3 cut.py render                     full size. --part judges,reveal or --range 1:00-2:10 for a piece
   python3 cut.py listen                     listen back to the finished cut: is every line there, once, whole?
+  python3 cut.py sheet                      one picture of the newest cut: a small picture every few seconds, with its time
+  python3 cut.py short                      the 30-second upright short from the same day (short.py). --again, --final
   python3 cut.py render --final             the one to upload. Refuses blanks, missing lines and anything marked TEST
 
 Add --test to any of them to use the made-up day (takes.test.json, results.test.json)."""
 import argparse, glob, json, os, re, shutil, sys, time, urllib.parse
 import numpy as np
 from look import HERE, MEDIA, REPO, FPS, DoesNotFit
-from hear import lay, names, norm, number, probe, said, script_tokens, words
+from hear import forget, lay, names, norm, number, probe, said, script_tokens, words
 from results import AIS, Results, is_gap
 J = lambda n, test: os.path.join(HERE, f"{n}.test.json" if test else f"{n}.json")
 def secs(s): p = [float(x) for x in str(s).split(":")]; return sum(v * 60 ** i for i, v in enumerate(reversed(p)))
@@ -47,9 +51,12 @@ def cmd_in(a):
     rows.sort(key=lambda r: ({"screen": 0, "face": 1, "judge": 2, None: 3}[r["kind"]], r["start"], r["file"])); seen = set()
     for r in rows:
         t = r["start"][11:].replace(":", ""); base = f"obs-{t[:4]}" if r["kind"] == "screen" and t else f"{ {'screen': 'obs', 'face': 'face', 'judge': 'judge'}.get(r['kind'], 'what') }-{r.get('judge') or 1 + sum(q['kind'] == r['kind'] for q in rows[:rows.index(r)])}"; r["id"] = base if base not in seen else f"{base}{t[4:] or 'b'}"; seen.add(r["id"])
-    marks = old.get("marks") or dict(round1=None, round2=None, round3=None, play1=dict(claude=None, chatgpt=None), play2=dict(claude=None, chatgpt=None), second_game=None); best = old.get("best") or {}
+    name = lambda p: os.path.basename(urllib.parse.unquote(p.split("?")[0])); was = {x["id"]: (name(x["file"]), x["secs"]) for x in old.get("files") or []}
+    for r in rows:
+        if r["id"] in was and was[r["id"]] != (name(r["file"]), r["secs"]): forget(r["id"], a.test); print(f"{r['id']} is not the same file as last time: it will be listened to again")
+    two = lambda: dict(claude=None, chatgpt=None); marks = {**dict(round1=None, round2=None, round3=None, play1=two(), play2=two(), same1=two(), same2=two(), same3=two(), second_game=None, goal=dict(first=None, second=None), short=dict(answer1=None, click2=None)), **(old.get("marks") or {})}; best = old.get("best") or {}
     from film import VIEWS
-    help_ = dict(kind="screen = OBS, face = the DJI camera, judge = a judge's clip (judge: 1 Mikey, 2 Leo, 3 the mate). Fix any null by hand.", marks="Only if the plan asks. File name and time in it, like \"obs-1300 04:12\". play1/play2: when each game comes on. second_game: when he starts the 8 challenges on the second game.",
+    help_ = dict(kind="screen = OBS, face = the DJI camera, judge = a judge's clip (judge: 1 Mikey, 2 Leo, 3 the mate). Fix any null by hand.", marks="Only if the plan asks. File name and time in it, like \"obs-1300 04:12\". play1/play2: when each game comes on. second_game: when he starts the 8 challenges on the second game. same1 to same3: the two seconds to show after each round. goal: when the ball goes in, in the game he did the challenges on first, and second. short: answer1 = the first game's answer to the £1 bid shows, click2 = the last moment before the second game's answer shows (the short stops there).",
                  best="To force a take: \"L2\": \"obs-1300 04:12\" (or \"V3\", \"L6b game 2\", \"J3 judge 1\").", screen="Where things sit on the 1920x1080 OBS picture: his camera, the part of each app to zoom into, the game. x, y, width, height.")
     open(f, "w").write("{\n" + f' "_help": {json.dumps(help_, ensure_ascii=False)},\n "test": {json.dumps(a.test)},\n "folder": "",\n "files": {lines(rows)},\n "screen": {json.dumps(old.get("screen") or VIEWS)},\n "marks": {json.dumps(marks)},\n "best": {json.dumps(best)}\n' + "}\n")
     bad = [r["file"] for r in rows if not r["kind"]]; print(f"{len(rows)} files, {mmss(sum(r['secs'] for r in rows))} in all. Written: {f}" + (f"\nNow open it and fill in \"kind\" for: {', '.join(bad)}" if bad else ""))
@@ -88,7 +95,7 @@ def save(f, test, C, look, empty=False):
         if music.get(c["part"]) and "music" not in r and not c.get("nomusic"): r["music"] = music[c["part"]]
         r.update({k: c[k] for k in ("says", "why") if c.get(k)}); rows.append(r)
     help_ = ["One line = one clip, in the order they play. Move, delete or copy lines freely; add \"skip\": true to leave one out.", "file + from = where the clip starts in the raw file, in seconds. secs = how long it stays (0 = as long as the computer voice needs).",
-             "show: face, screen (OBS), lapse (sped up), judge, trio (three judges), card, missing. card.at = when things land, in seconds into the card.", "zoom: [[0, \"wide\"], [2.1, \"claude\"]] = zoom into Claude's side after 2.1 s. A box works too: [1.5, [600, 300, 640]] = left, top and width on the OBS picture. music: one of our own tracks, or delete it.", "Then: python3 cut.py check, and python3 cut.py render --draft"]
+             "show: face, screen (OBS), lapse (sped up), judge, trio (three judges), card, missing. card.at = when things land, in seconds into the card.", "zoom: [[0, \"wide\"], [2.1, \"claude\"]] = zoom into Claude's side after 2.1 s. A box works too: [1.5, [600, 300, 640]] = left, top and width on the OBS picture. music: one of our own tracks, or delete it.", "says = what the computer heard, and so the captions. Read them once. A wrong word? Add \"fix\": {\"Floor\": \"Claude\"} to that line.", "Then: python3 cut.py check, and python3 cut.py render --draft"]
     parts = [dict(part=k, target=t, what=n, why=w) for k, n, t, m, w in PARTS]
     open(f, "w").write("{\n" + f' "_help": {lines(help_)},\n "test": {json.dumps(test)},\n' + (' "no_footage": true,\n' if empty else "") + f' "parts": {lines(parts)},\n "look": {json.dumps(look)},\n "clips": {lines(rows)}\n' + "}\n")
 
@@ -107,7 +114,7 @@ def news(F):
     out = [0.0]; prev = None
     for c in F.C:
         t0, d = c["f0"] / FPS, c["n"] / FPS
-        if not prev or c["show"] != prev["show"] or c.get("file") != prev.get("file") or abs(c["from"] - prev["from"] - prev["secs"]) > .25 or (c.get("card") or {}).get("name") != (prev.get("card") or {}).get("name"): out.append(t0)
+        if not prev or c["show"] != prev["show"] or c.get("file") != prev.get("file") or abs(c["from"] - prev["from"] - prev["secs"]) > .25 or (c.get("card") or {}).get("name") != (prev.get("card") or {}).get("name") or c["show"] == "face" and bool(c.get("closer")) != bool(prev.get("closer")): out.append(t0)
         if c["show"] == "lapse": out += list(np.arange(t0, t0 + d, 1.0))
         out += [t0 + z[0] for z in c.get("zoom") or [] if 0 < z[0] < d]
         for o in c.get("over") or []: out += [t0 + x for x in ([o["at"]] if "at" in o else []) + list(o.get("on") or []) if 0 <= x < d]
@@ -150,7 +157,7 @@ def cmd_check(a, quiet=False):
     g = next((c["f0"] / FPS for c in F.C if c["part"] == "play1" and c["show"] == "screen" and c.get("over")), None); say("FIRST GAME PLAYING " + (f"at {mmss(g)}" + (" (good: before 1:30)" if g <= FIRST_GAME_BY else "  TOO LATE: take something out before it") if g is not None else "not in this cut"))
     N = news(F) + [tot]; G = [(p, q - p) for p, q in zip(N, N[1:]) if q - p > 6]; cuts = sum(1 for p, c in zip(F.C, F.C[1:]) if c["show"] != p["show"] or c.get("file") != p.get("file") or abs(c["from"] - p["from"] - p["secs"]) > .25); D = np.diff(N); say(f"SOMETHING NEW every {tot / max(1, len(N) - 1):.1f} s on average, {cuts / tot * 60:.0f} cuts a minute. Longest wait {D.max():.1f} s" + ("" if not G else ". Over 6 s with nothing new:"))
     at = lambda t: next((c for c in F.C if c["f0"] / FPS <= t < (c["f0"] + c["n"]) / FPS), F.C[-1]); [say(f"  {mmss(t)}  {d:.1f} s  {at(t).get('id')}") for t, d in G[:12]]
-    short = [c for c in F.C if c["n"] < FPS * .5]; say(f"SHOTS UNDER HALF A SECOND: {len(short)}" + (" " + ", ".join(c.get("id", "") for c in short[:8]) if short else ""))
+    short = [c for p, c in zip([None] + F.C, F.C) if c["n"] < FPS * .5 and not (c["show"] == "lapse" and p and p["show"] in ("lapse", "screen")) and not (p and c.get("file") == p.get("file") and c["show"] == p["show"] and abs(c["from"] - p["from"] - p["secs"] * p.get("speed", 1)) < .25)]; say(f"SHOTS UNDER HALF A SECOND: {len(short)}" + (" " + ", ".join(c.get("id", "") for c in short[:8]) if short else ""))
     wide = [c for c in F.C if c["show"] == "screen" and c.get("clock") and c["n"] / FPS > 6 and not any(z[1] != "wide" for z in c.get("zoom") or [])]; [say(f"SMALL TEXT for {c['n'] / FPS:.0f} s: {c.get('id')}. Add a zoom.") for c in wide]
     if not quiet:                                                                       # a menu that sits still: zoom into the number he is talking about
         for c in F.C:
@@ -161,11 +168,17 @@ def cmd_check(a, quiet=False):
     for c in F.C:                                                                       # does every card's text fit its box?
         if c["show"] != "card": continue
         class X:  # noqa: E701  (a plain grey stand-in for the footage)
-            game = staticmethod(lambda ai, t: np.full((1080, 1920, 3), 40, np.uint8)); bg = staticmethod(lambda t: None); wave = staticmethod(lambda t: [0.5] * 48)
+            game = staticmethod(lambda ai, t: np.full((1080, 1920, 3), 40, np.uint8)); goal = staticmethod(lambda ai, t: np.full((1080, 958, 3), 40, np.uint8)); bg = staticmethod(lambda t: None); wave = staticmethod(lambda t: [0.5] * 48)
         for t in (c["card"].get("into", 0) + .05, c["card"].get("into", 0) + c["n"] / FPS - .05):
             try: cards.draw_card(c["card"]["name"], Canvas(), t, R, X, c["card"].get("at"), **F.options(c["card"]))
             except DoesNotFit as e: say(f"DOES NOT FIT {c.get('id')}: {e}"); stop.append(str(e)); break
     return stop
+
+def cmd_captions(a):
+    """Every caption of the cut, for one quick read. The computer writes what it hears, so a name can be wrong."""
+    F = film_of(a)
+    for k in F.chunks: c = next((c for c in F.C if c["f0"] / FPS <= k["lines"][0][0][1] + .02 < (c["f0"] + c["n"]) / FPS), F.C[-1]); print(f"{mmss(k['t0']):>6}  {c.get('id'):11} {' '.join(w[0] for l in k['lines'] for w in l)}")
+    print("A wrong word? Add \"fix\": {\"Floor\": \"Claude\"} to that clip in the timeline.")
 
 # ------------------------------------------------------------------ render, still, listen, sample
 def clips_for(F, a):
@@ -187,12 +200,19 @@ def cmd_render(a):
 def cmd_still(a):
     import cv2
     F = film_of(a); t = secs(a.at); f = min(int(t * FPS), F.frames - 1); i = next(k for k, c in enumerate(F.C) if c["f0"] - c["early"] <= f < (F.C[k + 1]["f0"] - F.C[k + 1]["early"] if k + 1 < len(F.C) else F.frames)); c = F.C[i]
-    im = next(F.paint(c, only=f - c["f0"] + c["early"])); o = a.out or os.path.join(MEDIA, "test" if F.test else "cuts", f"still-{a.at.replace(':', '.')}.png"); os.makedirs(os.path.dirname(o), exist_ok=True); cv2.imwrite(o, cv2.cvtColor(im, cv2.COLOR_RGB2BGR)); print(f"{c.get('id')}  {c['show']}  {o}")
+    if a.raw:                                                                            # the raw picture with lines every 160 px, numbers on the edges
+        if c.get("file") not in F.files: raise SystemExit("There is no raw file under that moment.")
+        from film import Frames
+        r = Frames(F.path(c["file"]), c["from"] + (f - c["f0"]) / FPS * c.get("speed", 1), 1); im = r.next().copy(); r.close()
+        for v in range(160, 1920, 160): cv2.line(im, (v, 0), (v, 1080), (255, 0, 255), 1); cv2.putText(im, str(v), (v + 4, 30), 0, .9, (255, 0, 255), 2)
+        for v in range(160, 1080, 160): cv2.line(im, (0, v), (1920, v), (255, 0, 255), 1); cv2.putText(im, str(v), (4, v - 6), 0, .9, (255, 0, 255), 2)
+    else: im = next(F.paint(c, only=f - c["f0"] + c["early"]))
+    o = a.out or os.path.join(MEDIA, "test" if F.test else "cuts", f"still-{a.at.replace(':', '.')}{'-raw' if a.raw else ''}.png"); os.makedirs(os.path.dirname(o), exist_ok=True); cv2.imwrite(o, cv2.cvtColor(im, cv2.COLOR_RGB2BGR)); print(f"{c.get('id')}  {c['show']}  {o}")
 def cmd_listen(a):
     """The proof that the cut is whole: hear the finished file, and hold it against the lines that should be in it."""
-    F = film_of(a); f = a.at or max(glob.glob(os.path.join(MEDIA, "test" if F.test else "cuts", "v77-*.mp4")), key=os.path.getmtime); x = dict(id="cut-" + str(int(os.path.getmtime(f))), path=f); W = words(x, F.test, a.model); T, idx = said(W); print(f"{f}: {len(W)} words heard"); bad = 0; groups = []
+    F = film_of(a); f = newest(a, whole=True); x = dict(id="cut-" + str(int(os.path.getmtime(f))), path=f); W = words(x, F.test, a.model); T, idx = said(W); print(f"{f}: {len(W)} words heard"); bad = 0; groups = []
     for c in F.C:
-        if c.get("line") and not c.get("quiet") and c.get("says") and c["show"] != "missing": (groups[-1].append(c) if groups and groups[-1][-1].get("line") == c["line"] and groups[-1][-1].get("says") == c["says"] and F.C.index(c) - F.C.index(groups[-1][-1]) < 3 else groups.append([c]))
+        if c.get("line") and not c.get("quiet") and c.get("says") and c["says"][0] != "(" and c["show"] != "missing": (groups[-1].append(c) if groups and groups[-1][-1].get("line") == c["line"] and groups[-1][-1].get("says") == c["says"] and F.C.index(c) - F.C.index(groups[-1][-1]) < 3 else groups.append([c]))
     for g in groups:
         a0, b0 = g[0]["f0"] / FPS, (g[-1]["f0"] + g[-1]["n"]) / FPS; want, _ = said([[w, 0, 0] for w in g[0]["says"].split()]); have = [t for t, i in zip(T, idx) if a0 - .3 <= W[i][1] and W[i][2] <= b0 + .5]
         if len(want) < 2: continue
@@ -200,16 +220,44 @@ def cmd_listen(a):
         r = sum(b.size for b in difflib.SequenceMatcher(None, want, have, autojunk=False).get_matching_blocks()) / len(want); first, last = want[0] in have[:3], want[-1] in have[-4:]
         if r < .75 or len(want) > 3 and not (first and last): bad += 1; print(f"  {mmss(a0)}  {g[0].get('line'):9} should be: {' '.join(want)[:80]}\n{'':18}heard:     {' '.join(have)[:80]}")
     print("Every line is there, whole." if not bad else f"{bad} of {len(groups)} lines to listen to yourself. (The computer mishears too: check before you change anything.)")
+def newest(a, whole=False):
+    """The file that was named, or the newest one made. whole = only a whole long cut: not the short, the sample or a piece."""
+    if a.at: return a.at
+    G = [f for f in glob.glob(os.path.join(MEDIA, "test" if a.test else "cuts", "v77-*.mp4")) if not whole or re.fullmatch(r"v77-(draft|cut|FINAL)(-TEST)?\.mp4", os.path.basename(f))]
+    if not G: raise SystemExit("There is no finished cut yet. Run: python3 cut.py render --draft")
+    return max(G, key=os.path.getmtime)
+def cmd_sheet(a):
+    """The whole cut on one picture."""
+    import cv2, subprocess
+    f = newest(a); p = probe(f); wide = p["w"] > p["h"]; tw, th, cols, most = (384, 216, 10, 100) if wide else (270, 480, 9, 36); step = max(1.0, p["secs"] / most); b = subprocess.run(["ffmpeg", "-v", "error", "-threads", "2", "-i", f, "-vf", f"select='gte(t,selected_n*{step:.6f})',scale={tw}:{th}:flags=area", "-vsync", "0", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], capture_output=True).stdout; n = min(most, len(b) // (tw * th * 3)); g = 6; rows = -(-n // cols); S = np.zeros((rows * (th + g) + g, cols * (tw + g) + g, 3), np.uint8)
+    for k in range(n): x, y = g + k % cols * (tw + g), g + k // cols * (th + g); S[y:y + th, x:x + tw] = np.frombuffer(b[k * tw * th * 3:(k + 1) * tw * th * 3], np.uint8).reshape(th, tw, 3); cv2.rectangle(S, (x + tw - 74, y + th - 28), (x + tw, y + th), (0, 0, 0), -1); cv2.putText(S, mmss(k * step), (x + tw - 68, y + th - 7), 0, .65, (0, 255, 255), 2, cv2.LINE_AA)
+    o = a.out or f[:-4] + "-sheet.png"; cv2.imwrite(o, S); print(f"{n} pictures, one every {step:.1f} s\n{o}")
+def cmd_short(a):
+    import short
+    short.run(a, day_of(a.test), Results(test=a.test))
+def cmd_day(a):
+    """Everything, in order, each step timed. A step that only looks things over may fail and the rest still runs. Your changes in timeline.json and short.json stay, unless --again."""
+    import subprocess
+    t0 = time.time(); out = []; tail = "-TEST" if a.test else ""; where = os.path.join(MEDIA, "test" if a.test else "cuts"); extra = (["--test"] if a.test else []); f = J("timeline", a.test); laid = os.path.exists(f) and not json.load(open(f)).get("no_footage") and not a.again
+    long_, short_ = os.path.join(where, f"v77-draft{tail}.mp4"), os.path.join(where, f"v77-SHORT{tail}.mp4")
+    for name, args, must in (("in", ["in", a.what], True), ("words", ["words", "--model", a.model], True), ("plan", ["plan", "--again"], True), ("check", ["check"], False), ("render", ["render", "--draft"], True), ("listen", ["listen"], False), ("sheet", ["sheet", long_, "--out", long_[:-4] + "-sheet.png"], False), ("short", ["short"] + (["--again"] if a.again else []), False), ("sheet of the short", ["sheet", short_, "--out", short_[:-4] + "-sheet.png"], False)):
+        if name == "plan" and laid: print("\n== plan: left alone, timeline.json is there already (--again starts over)"); continue
+        print(f"\n== {name}   ({mmss(time.time() - t0)} gone)", flush=True); t = time.time(); r = subprocess.run([sys.executable, os.path.abspath(__file__), *args, *extra]).returncode; out.append((name, mmss(time.time() - t), r))
+        if r and must: break
+    print("\n== DONE" if not any(r for _, _, r in out) else "\n== DONE, but not all of it worked"); [print(f"  {n:20} {t:>6}{'' if not r else '   DID NOT WORK: read what it said above'}") for n, t, r in out]; print(f"  {'all of it':20} {mmss(time.time() - t0):>6}\n{long_}\n{short_}\nBlanks show as stripes with a question mark: fill in results.json, then run this again.")
 def cmd_sample(a):
-    """A short cut through the test day: the clock bar, one challenge, the season strip, the reveal."""
+    """A short cut through the test day: the clock bar, the same shot after each round, one challenge with its stamp, the season strip, the reveal, the end."""
     if not a.test: raise SystemExit("The sample is only made from the test day: add --test")
-    tl = json.load(open(J("timeline", True))); C = tl["clips"]; r1 = [c for c in C if c["part"] == "round1"]; k = [i for i, c in enumerate(r1) if c["show"] == "lapse"]; pick = r1[:k[2] + 1]                      # go, sped up, check-in, sped up, check-in, sped up
-    i = next(i for i, c in enumerate(C) if c.get("line") == "L2"); j = next(i for i in range(i, len(C)) if C[i].get("line") == "stamp"); pick += C[i:j + 1]; pick += [c for c in C if c["part"] == "mission" and c.get("line") == "L6b"][:4]
-    m = next(i for i, c in enumerate(C) if c["part"] == "mission" and c.get("line") == "L6b"); e = next(i for i in range(m, len(C)) if C[i].get("line") != "L6b"); pick = pick[:-4] if len([c for c in C if c["part"] == "mission" and c.get("line") == "L6b"][:4]) == 4 else [c for c in pick if c.get("line") != "L6b"]; pick += C[m:e] + [c for c in C if c["part"] == "reveal"]
-    f = os.path.join(HERE, "timeline.sample.test.json"); tl["clips"] = pick; tl["_help"] = ["Made by: python3 cut.py sample --test"]; open(f, "w").write("{\n" + f' "test": true,\n "look": {json.dumps(tl["look"])},\n "clips": {lines(pick)}\n' + "}\n"); a.timeline = f; F = film_of(a); print(f"{len(pick)} clips, {F.frames / FPS:.0f} s"); F.make(os.path.join(MEDIA, "test", "v77-SAMPLE-TEST.mp4"))
+    tl = json.load(open(J("timeline", True))); C = tl["clips"]; part = lambda k: [c for c in C if c["part"] == k]
+    r1 = part("round1"); k = [i for i, c in enumerate(r1) if c["show"] == "lapse"]; pick = r1[:k[min(2, len(k) - 1)] + 1]                               # "Three. Two. One.", then sped up with check-ins
+    pick += [c for c in part("grew") if c["over"][0]["ai"] == "claude"]
+    L = part("ladder"); i = next(i for i, c in enumerate(L) if c.get("line") == "L2"); j = next(j for j in range(i, len(L)) if L[j].get("line") == "stamp"); pick += L[i:j + 1]                              # challenge 2 on one game, up to its stamp
+    m = part("mission"); i = next(i for i, c in enumerate(m) if c.get("line") == "L6b"); j = next((j for j in range(i, len(m)) if m[j].get("line") != "L6b"), len(m)); pick += m[i:j]                       # one season
+    pick += part("reveal") + [c for c in part("end") if c.get("line") == "X2"]
+    f = os.path.join(MEDIA, "test", "timeline.sample.json"); open(f, "w").write("{\n" + f' "test": true,\n "look": {json.dumps(tl["look"])},\n "clips": {lines(pick)}\n' + "}\n"); a.timeline = f; F = film_of(a); print(f"{len(pick)} clips, {F.frames / FPS:.0f} s"); F.make(os.path.join(MEDIA, "test", "v77-SAMPLE-TEST.mp4"))
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument("do", choices=["in", "words", "plan", "check", "still", "render", "listen", "sample"]); p.add_argument("what", nargs="?"); p.add_argument("--test", action="store_true"); p.add_argument("--draft", action="store_true"); p.add_argument("--final", action="store_true"); p.add_argument("--again", action="store_true"); p.add_argument("--keep", action="store_true")
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument("do", choices=["day", "in", "words", "plan", "check", "still", "captions", "render", "listen", "sheet", "sample", "short"]); p.add_argument("what", nargs="?"); p.add_argument("--test", action="store_true"); p.add_argument("--draft", action="store_true"); p.add_argument("--final", action="store_true"); p.add_argument("--again", action="store_true"); p.add_argument("--keep", action="store_true"); p.add_argument("--raw", action="store_true")
     p.add_argument("--part"); p.add_argument("--range"); p.add_argument("--out"); p.add_argument("--model", default="base"); p.add_argument("--timeline"); a = p.parse_args(); a.at = a.what
-    if a.do == "in" and not a.what or a.do == "still" and not a.what: p.error("say which folder" if a.do == "in" else "say which time, like 1:23")
-    {"in": cmd_in, "words": cmd_words, "plan": cmd_plan, "check": cmd_check, "still": cmd_still, "render": cmd_render, "listen": cmd_listen, "sample": cmd_sample}[a.do](a)
+    if a.do in ("in", "day") and not a.what or a.do == "still" and not a.what: p.error("say which folder" if a.do != "still" else "say which time, like 1:23")
+    {"day": cmd_day, "in": cmd_in, "words": cmd_words, "plan": cmd_plan, "check": cmd_check, "captions": cmd_captions, "still": cmd_still, "render": cmd_render, "listen": cmd_listen, "sheet": cmd_sheet, "sample": cmd_sample, "short": cmd_short}[a.do](a)

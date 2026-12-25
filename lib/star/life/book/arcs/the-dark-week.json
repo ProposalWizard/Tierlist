@@ -86,7 +86,7 @@
   {
    "id": "he-spoke-up",
    "title": "He spoke up",
-   "text": "Your team-mate got help, and a season on he talked to the academy about it. He told them about the knock on the car window. He didn't say it was you."
+   "text": "Your team-mate got help, and a season on he talked to the academy about it. He told them about the knock on the car window. He didn't say who."
   },
   {
    "id": "someone-else-knocked",
@@ -280,6 +280,10 @@
           "slot": "physio",
           "bond": 2,
           "respect": 6
+         },
+         {
+          "slot": "mate",
+          "bond": 6
          }
         ],
         "arc": {
@@ -554,7 +558,7 @@
         "npc": [
          {
           "slot": "mate",
-          "bond": 4
+          "bond": 6
          }
         ],
         "arc": {

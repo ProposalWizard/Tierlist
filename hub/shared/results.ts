@@ -231,9 +231,11 @@ export interface Span {
   /** `shift`: how far back. The posts before are read as they stood that long ago, so both have had the same time. */
   before: { fromDay: string; toDay: string; from: number; to: number; shift: number } | null;
 }
+/** Typing a year into a date box goes through 0002, 0020 and 0202 on the way to 2026: those aren't dates yet. */
+const known = (d: string | null | undefined) => (isDay(d) && d >= "2000-01-01" ? d : null);
 export function spanOf(when: number | "all" | { from?: string | null; to?: string | null }, now: number, tz: string): Span {
   const today = dayOf(now, tz); let a: string | null = null, b = today;
-  if (typeof when === "number") a = addDays(today, 1 - when); else if (when !== "all") { const f = isDay(when.from) ? when.from : null, t = isDay(when.to) ? when.to : null; a = f; b = t && t < today ? t : today; if (f && t && t < f) { a = t; b = f < today ? f : today; } if (a && a > today) a = today; }
+  if (typeof when === "number") a = addDays(today, 1 - when); else if (when !== "all") { const f = known(when.from), t = known(when.to); a = f; b = t && t < today ? t : today; if (f && t && t < f) { a = t; b = f < today ? f : today; } if (a && a > today) a = today; }
   const to = b === today ? now : momentOf(addDays(b, 1), "00:00", tz) - 1; if (!a) return { fromDay: null, toDay: b, from: 0, to, days: null, before: null };
   const days = daysBetween(a, b) + 1, fromDay = addDays(a, -days);
   return { fromDay: a, toDay: b, from: momentOf(a, "00:00", tz), to, days, before: { fromDay, toDay: addDays(b, -days), from: momentOf(fromDay, "00:00", tz), to: b === today ? now - days * DAY : momentOf(a, "00:00", tz) - 1, shift: days * DAY } };

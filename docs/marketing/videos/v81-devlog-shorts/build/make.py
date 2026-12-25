@@ -16,10 +16,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit, voice
 from look import *
 from look import _poly
-from scenes import SCENES
+from scenes import SCENES, UI
 
 REC = voice.REC; FOOT = f"{REC}/footage"; TMP = "/dev/shm/v81r"; SR = 48000; SFX = ROOT + "public/sfx/"
-VERSION = "v2"   # the guide voice. v1 (today's graphics with the old bug put back) is kept on disk and never posted; Harry's own voice starts at v3
+GUIDE = {"s1": "v3", "s2": "v2", "s3": "v2"}   # the newest file with the guide voice, one per short. Harry's own voice takes the next free number after it. 
 
 
 def unpack(clips):
@@ -44,13 +44,28 @@ class Time:
 
 
 def frame(sc, T, cfg, t):
-    line = [i for i in T.on if T.on[i] <= t + 1e-6][-1]; fr = sc.draw(line, t); r = next(r for r in T.rows if r["id"] == line)
+    line = [i for i in T.on if T.on[i] <= t + 1e-6][-1]; sc.seen, sc.boxes, sc.under, sc.cap_wide, sc.words = None, [], None, False, []; fr = sc.draw(line, t); box = list(sc.boxes); r = next(r for r in T.rows if r["id"] == line)
     if line == "L9": return fr
     if r["cap"]:
-        k = max(j for j, a in enumerate(T.part[line]) if a <= t + 1e-6); u = t - T.part[line][k]; paste(fr, caption(r["cap"].split("|")[k], sc.cap_size.get((line, k), 74)), 502, sc.cap_y, 0.88 + 0.12 * pop(u / 0.16) if t > 0.05 else 1, 1 if t < 0.05 else out(u / 0.07), "c")
+        k = max(j for j, a in enumerate(T.part[line]) if a <= t + 1e-6); u = t - T.part[line][k]; cp = caption(r["cap"].split("|")[k], sc.cap_size.get((line, k), 74)); y = sc.cap_y - 46 * float(sc.cap_wide); box.append((502 - cp.w / 2 + 34, y - cp.h / 2 + 34, 502 + cp.w / 2 - 34, y + cp.h / 2 - 34, "the caption")); paste(fr, cp, 502, y, 0.88 + 0.12 * pop(u / 0.16) if t > 0.05 else 1, 1 if t < 0.05 else out(u / 0.07), "c")
     kick = 1 + 0.16 * (1 - out((t - T.on["L2"]) / 0.45)) if t >= T.on["L2"] else 1
-    chip = day_chip(cfg["day"]); paste(fr, chip, 64 - 16 + chip.w * (kick - 1) * 0, 286 - 16, kick)
+    chip = day_chip(cfg["day"]); paste(fr, chip, 64 - 16 + chip.w * (kick - 1) * 0, 286 - 16, kick); box.append((64, 286, 64 + chip.w - 32, 286 + chip.h - 32, "the day chip")); sc.wrong = clash(sc, box)
     return fr
+
+
+def clash(sc, box):
+    """nothing of ours may sit on the game's own words (menu, scoreboard, stats), and the tag may not hide a player"""
+    bad = []
+    if sc.seen:
+        cam, page, hide = sc.seen
+        for a, b, c, d, name in UI[page] + sc.words:
+            (x0, y0), (x1, y1) = at(cam, a, b), at(cam, c, d); y0 = max(y0, hide, 0)
+            for X0, Y0, X1, Y1, what in box:
+                if min(x1, X1) - max(x0, X0) > 3 and min(y1, Y1) - max(y0, Y0) > 3: bad.append(f"{what} is on {name}")
+        if sc.under is not None and "match" in page and sc.under.size:
+            p = sc.under.astype(int); red = (p[:, :, 0] > 150) & (p[:, :, 1] < 70); blue = (p[:, :, 2] > p[:, :, 1] + 25) & (p[:, :, 0] < 150) & (p[:, :, 1] > 90); n = float((red | blue).mean())
+            if n > .012 and not sc.sky(): bad.append(f"the tag is on a player ({n:.0%})")
+    return bad
 
 
 def load(name, n=None):
@@ -92,20 +107,28 @@ def main():
     if mode == "still":
         for t in map(float, sys.argv[3:]): p = f"{REC}/check/{s}-{t:05.2f}.png"; os.makedirs(REC + "/check", exist_ok=True); Image.fromarray(frame(sc, T, cfg, t)).save(p); print(p)
         return
+    if mode == "check":   # 15 pictures a second: is anything of ours on the game's own words, or a tag on a player?
+        bad = {}
+        for i in range(0, N, 2):
+            frame(sc, T, cfg, i / FPS)
+            for w in sc.wrong: bad.setdefault(w.split(" (")[0], []).append(round(i / FPS, 2))
+        for w, ts in bad.items(): print("WRONG:", w, "at", ts[:12], "..." if len(ts) > 12 else "", len(ts))
+        print("check:", "nothing in the way" if not bad else f"{len(bad)} things to fix"); return
     if mode == "times": keep_times(s, T, sc); print(kit.write()); return
     if mode == "sheet":
         sec = list(range(int(T.total) + 1)); im = Image.new("RGB", (10 * 192, 342 * ((len(sec) + 9) // 10)))
         for j, t in enumerate(sec): im.paste(Image.fromarray(frame(sc, T, cfg, min(t, T.total - .04))).resize((190, 338), Image.LANCZOS), (j % 10 * 192, j // 10 * 342)); ImageDraw.Draw(im).text((j % 10 * 192 + 5, j // 10 * 342 + 4), str(t), fill=(255, 255, 0))
         os.makedirs(REC + "/check", exist_ok=True); im.save(f"{REC}/check/{s}-sheet.jpg", quality=88); print(f"{REC}/check/{s}-sheet.jpg"); return
     keep_times(s, T, sc); kit.write()   # teleprompter, upload words and script.md follow the day and the new timing
-    wav = f"{TMP}/{s}.wav"; mix_sound(sc, T, wav); ver = VERSION if all(r["voice"] == "guide" for r in rows) else next(f"v{n}" for n in range(3, 99) if not os.path.exists(f"{REC}/v81-{s} - {cfg['title']} - v{n}.mp4"))   # his voice never writes over the guide version
+    wav = f"{TMP}/{s}.wav"; mix_sound(sc, T, wav); ver = GUIDE[s] if all(r["voice"] == "guide" for r in rows) else next(f"v{n}" for n in range(int(GUIDE[s][1:]) + 1, 99) if not os.path.exists(f"{REC}/v81-{s} - {cfg['title']} - v{n}.mp4"))   # his voice never writes over the guide version
     dst = f"{REC}/v81-{s} - {cfg['title']} - {ver}.mp4"
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wav, "-c:v", "libx264", "-profile:v", "high", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
                           "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-threads", "3", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", f"{N / FPS:.4f}", "-movflags", "+faststart", dst], stdin=subprocess.PIPE)
+    wrong = []
     for i in range(N):
-        p.stdin.write(frame(sc, T, cfg, i / FPS).tobytes())
+        p.stdin.write(frame(sc, T, cfg, i / FPS).tobytes()); wrong += [(round(i / FPS, 2), w) for w in sc.wrong]
         if i % 150 == 0: print(f"  {i}/{N}", flush=True)
-    p.stdin.close(); assert p.wait() == 0; print(dst)
+    p.stdin.close(); assert p.wait() == 0; print(dst); print("check: nothing of ours is on the game's own words or on a player" if not wrong else f"WRONG, look at these: {wrong[:20]} ({len(wrong)})")
 
 
 if __name__ == "__main__": main()

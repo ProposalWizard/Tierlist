@@ -13,7 +13,7 @@ Teleprompter: `teleprompter.html`. Round timer: `timer.html` (1/2/3 = round, Spa
 - [ ] Models: **Opus 5.6** and **GPT-6.3 Astra**, **both set to High** (Codex stops at High on Harry's app, 25 Dec, so Claude comes down from Extra). Film both pickers.
 - [ ] Both apps set so they edit files and run things without asking. If one still asks, click Allow. That is not a message.
 - [ ] Two EMPTY Desktop folders, `fm27/claude` and `fm27/gpt`. Not inside the Knowitball project.
-- [ ] OBS: Claude left, Codex right, webcam bottom right, timer top middle. 1080p. New file every 10 minutes.
+- [ ] OBS: Claude left, Codex right, webcam bottom right, timer top middle. 1080p. New file every 10 minutes. **Record as MP4** (OBS → Settings → Output → Recording → Recording Format), because our upload page refuses MKV. Do a 10-second test clip first.
 - [ ] Phone on Do Not Disturb. Paper and pen.
 - Judges are NOT needed today.
 
@@ -123,7 +123,7 @@ Do challenge 5 in a throwaway save, so it does not cost points in the mission.
 **Challenge 6 tests the game, not you.** Going down still passes if the game gets it right. Write down United's finish in both games: Claude's [POSITION, POINTS], ChatGPT's [POSITION, POINTS]. The video shows it, but it is not scored.
 
 ### The blind judges: 60 points
-- Mikey, Leo and one mate who plays Football Manager. Game A and Game B, 10 minutes each, screen recorded.
+- Mikey, Leo and one mate who plays Football Manager. Game A and Game B, 10 minutes each, screen recorded (as MP4).
 - **Both games: Man United are bottom at Christmas. Keep them up.** Use the instant result button to get through the 22 games. If 10 minutes runs out, write down United's place at that moment. Shown in the video, not scored.
 - Marks out of 10 for **Looks · Easy to use · Feels like Football Manager**. All 9 marks (out of 90) x 2/3 = out of 60.
 - They send the scores BEFORE the reveal. Then ask on camera: "Which one do you think Claude made?"

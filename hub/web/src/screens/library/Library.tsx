@@ -14,7 +14,7 @@ import { bytes, many } from "../../lib/words";
 import { ApproveMany } from "./Approve";
 import { copyName, download, pickFiles, useDrop } from "./files";
 import css from "./library.module.css";
-import { asked, fitsFile, START, type LibraryFile } from "./list";
+import { asked, fitsFile, layOut, rowsIn, START, type LibraryFile } from "./list";
 
 const Upload = lazy(() => import("./Upload").then((m) => ({ default: m.Upload }))), PAGE = 300, OVER = 50;
 export default function Library() { useTitle("Library"); const { id } = useSpace(); return <Page key={id} />; }
@@ -71,7 +71,7 @@ function Page() {
       <Answer of={all} wait={<Waiting />}>{(l) => (
         !l.length ? <Empty title="No files yet" action={may.edit && <Button go icon={UploadIcon} onClick={() => void choose()}>Upload</Button>}>{may.edit ? "Add finished videos and pictures. The hub reads their names and puts each one on the right video." : "Finished videos and pictures show here as soon as someone uploads one."}</Empty>
         : !rows.length && (whole || first.data) ? <Empty title={f.q.trim() ? `Nothing matches "${f.q.trim()}"` : fl.n ? "No file fits these filters" : f.state === "wait" ? "Nothing is waiting" : "Nothing is approved yet"} action={<Button onClick={() => fl.set(START)}>Show all videos</Button>}>{f.q.trim() ? "Titles, numbers and the notes about versions were searched." : fl.n ? "Take one filter away, or start again." : f.state === "wait" ? "The newest version of every video is approved." : "Open a video and press Approve when it is ready to go out."}</Empty>
-        : !rows.length ? <Waiting /> : <Grid rows={rows} picking={picking} ticked={ticked} tick={tick} version={may.edit ? version : null} more={more} further={further} busy={later.some((q) => q.isFetching && !q.data)} />
+        : !rows.length ? <Waiting /> : <Grid rows={rows} narrow={narrow} picking={picking} ticked={ticked} tick={tick} version={may.edit ? version : null} more={more} further={further} busy={later.some((q) => q.isFetching && !q.data)} />
       )}</Answer>
       {over && <div className={css.drop} aria-hidden><UploadIcon /><b>Drop to upload</b></div>}
       {yes && <ApproveMany rows={yes} onClose={() => setYes(null)} onDone={stop} />}
@@ -83,40 +83,43 @@ const STATES = [{ value: "", label: "Newest", short: "Newest" }, { value: "wait"
 const Waiting = () => <div className={cx(css.grid, css.wait)} role="status" aria-label="Loading">{Array.from({ length: 8 }, (_, i) => <i key={i} className={css.blank} />)}</div>;
 function useNarrow() { const [n, set] = useState(() => matchMedia("(max-width: 860px)").matches); useEffect(() => { const m = matchMedia("(max-width: 860px)"), on = () => set(m.matches); m.addEventListener("change", on); return () => m.removeEventListener("change", on); }, []); return n; }
 
-/** Tall ones take one column, wide ones two, and all pictures in a row are equally high. */
-function Grid({ rows, picking, ticked, tick, version, more, further, busy }: { rows: LibraryFile[]; picking: boolean; ticked: ReadonlySet<string>; tick: (id: string, row?: boolean) => void; version: ((v: LibraryFile["video"]) => void) | null; more: boolean; further: () => void; busy: boolean }) {
-  const box = useRef<HTMLUListElement>(null), end = useRef<HTMLDivElement>(null), [m, setM] = useState({ n: 0, high: 0 });
-  useLayoutEffect(() => { const b = box.current!, fit = () => { const w = b.clientWidth, gap = w < 600 ? 12 : 18, n = Math.max(2, Math.floor((w + gap) / (200 + gap))), one = (w - gap * (n - 1)) / n; setM((o) => (o.n === n && Math.abs(o.high - one * 1.25) < 0.5 ? o : { n, high: one * 1.25 })); }; fit(); const o = new ResizeObserver(fit); o.observe(b); return () => o.disconnect(); }, []);
+const isWide = (r: LibraryFile) => (r.width && r.height ? r.width > r.height * 1.15 : r.video.kind === "long");
+/** The files, in rows. Only the rows near the screen are drawn, so five hundred are as quick as twenty. `under` is how high the words below a picture can be. */
+function Grid({ rows, picking, ticked, tick, version, narrow, more, further, busy }: { rows: LibraryFile[]; picking: boolean; ticked: ReadonlySet<string>; tick: (id: string, row?: boolean) => void; version: ((v: LibraryFile["video"]) => void) | null; narrow: boolean; more: boolean; further: () => void; busy: boolean }) {
+  const box = useRef<HTMLUListElement>(null), end = useRef<HTMLDivElement>(null), [width, setWidth] = useState(0), [held, setHeld] = useState<string | null>(null);
+  const lay = useMemo(() => layOut(rows.map(isWide), width || 1000, { least: 200, under: narrow ? 127 : 106, gap: narrow ? [12, 16] : [18, 20] }), [rows, width, narrow]), [[from, to], setSeen] = useState<[number, number]>([0, 3]), now = useRef(lay); now.current = lay;
+  useLayoutEffect(() => { const b = box.current!, fit = () => setWidth(b.clientWidth); fit(); const o = new ResizeObserver(fit); o.observe(b); return () => o.disconnect(); }, []);
+  const look = useCallback(() => { const b = box.current; if (!b) return; const y = -b.getBoundingClientRect().top, h = innerHeight, n = rowsIn(now.current, y - h, y + h * 2); setSeen((o) => (o[0] === n[0] && o[1] === n[1] ? o : n)); }, []);
+  useLayoutEffect(look, [look, lay]); useEffect(() => { let f = 0; const on = () => { f ||= requestAnimationFrame(() => { f = 0; look(); }); }; addEventListener("scroll", on, { passive: true }); addEventListener("resize", on); return () => { cancelAnimationFrame(f); removeEventListener("scroll", on); removeEventListener("resize", on); }; }, [look]);
   useEffect(() => { const e = end.current; if (!e || !more || busy) return; const o = new IntersectionObserver((x) => { if (x.some((i) => i.isIntersecting)) further(); }, { rootMargin: "1200px" }); o.observe(e); return () => o.disconnect(); }, [more, busy, further]);
   return (
     <>
-      <ul ref={box} className={cx(css.grid, picking && css.picking)} style={{ "--n": m.n || 5, "--high": `${m.high || 250}px` } as CSSProperties}>{rows.map((r) => <Card key={r.id} r={r} picking={picking} on={ticked.has(r.id)} tick={tick} version={version} />)}</ul>
+      <ul ref={box} className={cx(css.grid, picking && css.picking)} style={{ height: lay.high }} onFocus={(e) => setHeld((e.target as HTMLElement).closest("li")?.dataset.id ?? null)}>
+        {width > 0 && rows.map((r, i) => { const p = lay.places[i]!; return (p.row < from || p.row > to) && r.id !== held ? null : <Card key={r.id} r={r} at={`${i + 1}/${rows.length}`} x={p.x} y={lay.tops[p.row]!} w={p.w} high={lay.pics[p.row]!} narrow={narrow} picking={picking} on={ticked.has(r.id)} tick={tick} version={version} />; })}
+      </ul>
       {(more || busy) && <div ref={end} className={css.end}>{busy && "Loading older files"}</div>}
     </>
   );
 }
-
-const Card = memo(function Card({ r, picking, on, tick, version }: { r: LibraryFile; picking: boolean; on: boolean; tick: (id: string, row?: boolean) => void; version: ((v: LibraryFile["video"]) => void) | null }) {
-  const when = useWhen(), space = useSpace(), v = r.video, wide = r.width && r.height ? r.width > r.height * 1.15 : v.kind === "long", href = `/video/${v.id}?tab=review&v=${r.id}`, film = r.urls[0]?.type.startsWith("video/") ? r.urls[0].url : null, [play, watch] = usePreview(!!film && !picking), size = r.urls.reduce((a, u) => a + (u.bytes ?? 0), 0);
-  const press = (e: Click) => { if (picking) { e.preventDefault(); tick(r.id, e.shiftKey); } };
+const Card = memo(function Card({ r, at, x, y, w, high, narrow, picking, on, tick, version }: { r: LibraryFile; at: string; x: number; y: number; w: number; high: number; narrow: boolean; picking: boolean; on: boolean; tick: (id: string, row?: boolean) => void; version: ((v: LibraryFile["video"]) => void) | null }) {
+  const when = useWhen(), space = useSpace(), v = r.video, href = `/video/${v.id}?tab=review&v=${r.id}`, film = r.urls[0]?.type.startsWith("video/") ? r.urls[0].url : null, [play, watch] = usePreview(!!film && !picking), size = r.urls.reduce((a, u) => a + (u.bytes ?? 0), 0), [nth, of] = at.split("/");
+  const press = (e: Click) => { if (picking) { e.preventDefault(); tick(r.id, e.shiftKey); } }, day = when.dayOf(r.at), word = when.day(day), short = day === when.today ? (narrow ? when.clock(r.at) : when.at(r.at)) : narrow ? word.replace(/^[A-Z][a-z]{2} (?=\d)/, "") : word;
   return (
-    <li className={cx(css.card, wide && css.broad, on && css.chosen)} onMouseEnter={watch.enter} onMouseLeave={watch.stop}>
-      <Link href={href} className={css.whole} aria-label={`${v.code} ${v.title}, version ${r.n}`} onClickCapture={(e: Click) => { if (watch.held(e)) return; press(e); }} onTouchStart={watch.down} onTouchMove={watch.move} onTouchEnd={watch.up} onTouchCancel={watch.stop} onContextMenu={(e: Click) => { if (play) e.preventDefault(); }} />
-      <div className={css.pic}>
+    <li className={cx(css.card, on && css.chosen)} style={{ left: x, top: y, width: w }} data-id={r.id} aria-setsize={Number(of)} aria-posinset={Number(nth)} onMouseEnter={watch.enter} onMouseLeave={watch.stop}>
+      <Link href={href} className={css.whole} title={v.title.length > 44 ? v.title : undefined} aria-label={`${v.code} ${v.title}, version ${r.n}${r.approved ? ", approved" : ""}`} onClickCapture={(e: Click) => { if (watch.held(e)) return; press(e); }} onTouchStart={watch.down} onTouchMove={watch.move} onTouchEnd={watch.up} onTouchCancel={watch.stop} onContextMenu={(e: Click) => { if (play) e.preventDefault(); }} />
+      <div className={css.pic} style={{ height: high }}>
         <Thumb src={r.poster} title={v.title} kind={v.kind} seconds={play ? null : r.seconds} />
         {play && <video src={film!} muted loop autoPlay playsInline tabIndex={-1} aria-hidden ref={(el) => { if (el) el.muted = true; }} />}
         {r.urls.length > 1 && <span className={css.count}><Images aria-hidden />{r.urls.length}</span>}
         <input type="checkbox" className={css.check} checked={on} onChange={(e) => tick(r.id, (e.nativeEvent as unknown as MouseEvent).shiftKey)} aria-label={`Pick ${v.code} ${v.title}, version ${r.n}`} />
       </div>
-      <div className={css.words}>
-        <b className={css.title}><span>{v.code}</span> {v.title}</b>
-        <Menu end items={[
-          { label: r.urls.length > 1 ? `Download ${r.urls.length} pictures` : "Download", icon: Download, off: !r.urls.length, onPick: () => void download(r.urls) }, { label: "Copy link", icon: Link2, onPick: () => void copy(`${location.origin}/${space.handle}${href}`, "Link copied.") }, { label: "Copy name", icon: Type, onPick: () => void copyName(v, r.n) },
-          version && "line", version && { label: "Upload a new version", icon: UploadIcon, onPick: () => version(v) }, { label: "Pick several", icon: SquareCheck, onPick: () => tick(r.id) },
-        ]} button={(p) => <IconButton {...p} small icon={MoreHorizontal} label={`More for ${v.code} ${v.title}`} className={css.dots} />} />
-        <span className={css.by}><Who id={r.by} label={r.label} /><span>{when.at(r.at)}</span></span>
-        <span className={css.state}>{r.approved && <span className={css.approved}><CircleCheck aria-hidden />Approved</span>}<span>{v.isLatest ? `Version ${r.n}` : `Version ${r.n} (older)`}</span>{size > 0 && <span className="nums">{bytes(size)}</span>}</span>
-      </div>
+      <b className={css.title}><span>{v.code}</span> {v.title}</b>
+      <span className={css.by}><Who id={r.by} label={r.label} /><span>{short}</span></span>
+      <span className={css.state}>{r.approved && <span className={css.approved}><CircleCheck aria-hidden />Approved</span>}<span>{v.isLatest ? `v${r.n}` : `v${r.n}, older`}</span>{size > 0 && <span className="nums">{bytes(size)}</span>}</span>
+      <Menu end items={[
+        { label: r.urls.length > 1 ? `Download ${r.urls.length} pictures` : "Download", icon: Download, off: !r.urls.length, onPick: () => void download(r.urls) }, { label: "Copy link", icon: Link2, onPick: () => void copy(`${location.origin}/${space.handle}${href}`, "Link copied.") }, { label: "Copy name", icon: Type, onPick: () => void copyName(v, r.n) },
+        version && "line", version && { label: "Upload a new version", icon: UploadIcon, onPick: () => version(v) }, { label: "Pick several", icon: SquareCheck, onPick: () => tick(r.id) },
+      ]} button={(p) => <IconButton {...p} small icon={MoreHorizontal} label={`More for ${v.code} ${v.title}`} className={css.dots} />} />
     </li>
   );
 });

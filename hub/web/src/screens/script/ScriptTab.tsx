@@ -23,12 +23,20 @@ const SHAPE: Start = {
   under: { hook: "The first line. Why would anyone stay?", beats: "What happens, one line at a time", payoff: "The answer they waited for", "question to end on": "One that people answer in the comments" },
 };
 
+/** A static is a picture: nobody says anything out loud. */
+const PICTURE: Start = { text: "## On the picture\n\n## Question to end on", under: { "on the picture": "What it shows, line by line", "question to end on": SHAPE.under["question to end on"]! } };
+/** What a Claude is asked to do: write it, or make it better. */
+const JOBS = {
+  video: ["Write the script for this video. Look at the examples first, then save it as this video's script.", "Make this video's script better: a stronger first line, shorter sentences, nothing twice. Keep what it says and everything placed in it. Save it as this video's script."],
+  picture: ["Write what goes on this picture, line by line. Look at the examples first and check every name and number, then save it as its script.", "Make the words on this picture better: fewer of them, and every name and number checked. Keep everything placed in the text. Save it as its script."],
+} as const;
+
 export default function ScriptTab({ data, go }: VideoPart) {
   const { video } = data, { may } = useSpace(), q = useQ("doc.get", { videoId: video.id });
   return (
     <div className={css.script}>
       <Answer of={q} wait={<Wait lines={8} />}>{(doc) => (may.edit
-        ? <Writer key={video.id} has={doc} of={{ videoId: video.id }} label={`Script of ${video.code}`} shape={SHAPE} onVideoFile={() => go("review")} side={(pen, status) => <Side pen={pen} doc={doc} data={data}>{status}</Side>} />
+        ? <Writer key={video.id} has={doc} of={{ videoId: video.id }} label={`Script of ${video.code}`} shape={video.kind === "static" ? PICTURE : SHAPE} onVideoFile={() => go("review")} side={(pen, status) => <Side pen={pen} doc={doc} data={data}>{status}</Side>} />
         : <Reading doc={doc} />)}</Answer>
       <div className={css.beside}><Examples data={data} /><Pages data={data} /></div>
     </div>
@@ -47,9 +55,9 @@ function Side({ pen, doc, data: { video, examples }, children }: { pen: Pen; doc
   return (
     <>
       {pen.clear ? <Button text small onClick={pen.clear}>Start blank</Button> : <Say pen={pen} kind={video.kind} />}{children}
-      <ForClaude small kind="script" video={video} more={look} job={pen.blank ? "Write the script for this video. Look at the examples first, then save it as this video's script." : "Make this video's script better: a stronger first line, shorter sentences, nothing twice. Keep what it says and everything placed in it. Save it as this video's script."}>{pen.blank ? "Let Claude write it" : "For Claude"}</ForClaude>
+      <ForClaude small kind="script" video={video} more={look} job={JOBS[video.kind === "static" ? "picture" : "video"][pen.blank ? 0 : 1]}>{pen.blank ? "Let Claude write it" : "For Claude"}</ForClaude>
       <Menu end button={(p) => <IconButton small icon={Ellipsis} label="More for this script" {...p} />} items={[
-        { label: "Copy the words", note: "Only what is said out loud", icon: ClipboardCopy, off: pen.blank, onPick: () => { const w = saidWords(pen.text()); if (w) void copy(w, "The words are copied."); else toast.bad("There are no words to say yet."); } },
+        { label: "Copy the words", note: video.kind === "static" ? undefined : "Only what is said out loud", icon: ClipboardCopy, off: pen.blank, onPick: () => { const w = saidWords(pen.text()); if (w) void copy(w, "The words are copied."); else toast.bad("There are no words to say yet."); } },
         { label: "Older versions", icon: History, off: !doc, onPick: () => void pen.save().then(() => setOld(true)) },
       ]} />
       {old && doc && <Suspense><Versions doc={doc} title={`Script of ${video.code}`} onClose={() => setOld(false)} /></Suspense>}

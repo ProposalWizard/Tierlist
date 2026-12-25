@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "lib": ["ES2023"], "types": ["@cloudflare/workers-types", "node"] },
-  "include": ["shared", "worker", "tests/service.test.ts", "tests/push.test.ts", "tests/youtube.test.ts", "tests/meta.test.ts", "tests/soak.test.ts", "tests/clocks.test.ts", "tests/together.test.ts", "tests/stops.test.ts", "tests/posting"]
+  "include": ["shared", "worker", "tests/service.test.ts", "tests/push.test.ts", "tests/youtube.test.ts", "tests/meta.test.ts", "tests/soak.test.ts", "tests/clocks.test.ts", "tests/together.test.ts", "tests/stops.test.ts", "tests/lastsecond.test.ts", "tests/posting"]
 }

@@ -34,6 +34,11 @@ def strip(fr, y, a):
     return cv2.addWeighted(band(fr.copy(), y), a, fr, 1 - a, 0)
 
 
+UI = {"old match": [(0, 0, 390, 108, "the site menu"), (8, 118, 382, 156, "the scoreboard"), (8, 158, 382, 200, "the stats")], "new match": [(8, 12, 382, 56, "the scoreboard"), (8, 60, 382, 98, "the stats")],
+      "old goalie": [(0, 0, 390, 100, "the site menu"), (12, 112, 378, 160, "the bank and streak"), (90, 172, 300, 238, "the hint")], "new goalie": [(12, 10, 378, 58, "the bank and streak"), (90, 70, 300, 136, "the hint")]}   # css boxes of the game's own words
+TOP = 478   # on a whole-phone shot the phone starts here: day chip and caption on the plain dark ground above it
+
+
 def haze(fr, a, y=600):
     """the top of the picture goes soft and dark behind the captions, so the game's own small words there do not fight with them"""
     if a <= .01: return fr
@@ -83,17 +88,27 @@ class Base:
     def __init__(self, T, clip): self.T, self.on, self.part, self.clip = T, T.on, T.part, clip; self.setup()
 
     def foot(self, fr, kind, date, illo_why=None, a=1.0):
-        """the small BEFORE / NOW tag with its date, and the honest label under it"""
-        s = tag(kind, date); paste(fr, s, 64 - 20, 1286 - 20, alpha=a)
-        if illo_why: paste(fr, illo(illo_why), 64 - 16, 1366 - 16, alpha=a)
+        """the small BEFORE / NOW tag with its date, and the honest label under it. self.spot = where, so it never sits on a player"""
+        x, y = self.spot; self.under = fr[int(y):int(y) + (128 if kind == "BEFORE" else 62), int(x):int(x) + (400 if kind == "BEFORE" else 365)].copy(); s = tag(kind, date); paste(fr, s, x - 20, y - 20, alpha=a); self.boxes = [(x, y, x + s.w - 40, y + s.h - 40, "the tag")]
+        if illo_why: paste(fr, illo(illo_why), x - 16, y + 80 - 16, alpha=a)
+
+    spot, seen, boxes, under, cap_wide, words = (64, 1286), None, [], None, False, []
+
+    def shows(self, cam, page, hide=0):
+        """remember what is on screen, for the check: the camera, which of the game's own words are there, and the height above which they are covered"""
+        self.seen = (cam, page, hide); self.cap_wide = float(at(cam, 0, 0)[1] > 380 and cam[2] < 2.2)
+
+    def sky(self): return False   # is the blue ball screen up?
+
+    def slide(self, a, b, q): q = ease(q); self.spot = (a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q)
 
     def was(self, fr, date):
         """a real old version of the game, run again: BEFORE, its true date, and the plain line under it"""
-        self.foot(fr, "BEFORE", date); paste(fr, note(), 64 - 16, 1366 - 16); return fr
+        self.foot(fr, "BEFORE", date); x, y = self.spot; n = note(); paste(fr, n, x - 16, y + 71 - 16); self.boxes.append((x, y + 71, x + n.w - 32, y + 71 + n.h - 32, "the line under the tag")); return fr
 
     def L9(self, t): fr = dim_blur(self.last(), .34); end_card(fr, t - self.on["L9"], self.like); return fr
 
-    def draw(self, line, t): return getattr(self, line)(t)
+    def draw(self, line, t): self.t = t; return getattr(self, line)(t)
 
 
 # ================================================================ s1: my own team-mates were blocking my shots
@@ -104,33 +119,37 @@ class S1(Base):
     B, N = "21 SEP 2026", "25 DEC 2026"
     HIM, BALL, PASS = (217, 461), (218, 548), (195, 334)   # css px on the old page: the man in the way, the ball in the frozen picture, the game's own word
     KICK, FREEZE, HIT, HOLD = 117, 126, 135, 139           # s1-old: ball leaves, frozen in the air, his own man has it, the word has settled
+    TW, TC, TN, TL = (240, 1088), (64, 1286), (240, 905), (64, 905)        # where the tag goes: whole phone then, close, whole phone now. Always on empty grass
     HIM2, BALL2, GOAL2 = (276, 349), (210, 456), (213, 158); KICK2, FREEZE2, NET2 = 122, 134, 194   # s1-new
 
     def setup(self):
         k = lambda n: self.clip(n, 0, 0, 3); self.b, self.a, self.h1, self.h2 = map(k, self.clips); o, p = self.on, self.part; f = 1 / FPS   # footage is 60 pictures a second, so one a frame = half speed
         put = lambda x, y, s, X=540, Y=735: (x + (540 - X) / s, y + (960 - Y) / s, s)   # puts the spot (x, y) at (X, Y) on screen
-        self.wide = put(195, 121, 2.0, 540, 592); self.wide2 = put(195, 18, 2.0, 540, 592)   # the whole phone; the scoreboard sits just under the captions, in the same place in both
+        self.wide = put(195, 0, 1.7, 540, TOP); self.put = put   # the whole phone, top to bottom, under the caption; the same in both games
         self.close = put(*self.HIM, 4.7, 560, 760); self.tight = put(*self.HIM, 7.4, 560, 742); self.word = put(*self.PASS, 4.5, 540, 742)
-        self.h1in = put(198, 333, 3.3, 540, 690); self.h2in = put(195, 334, 2.4, 540, 600); self.lane = put(197, 158, 2.96, 540, 690)
-        self.t2 = 1.85; self.m1 = [(0, 78), (16 * f, 94), (46 * f, 118)]; self.m2 = [(self.t2, 75), (self.t2 + 7 * f, 82), (self.t2 + 35 * f, 106)]
+        self.h1in = put(198, 333, 3.3, 540, 690); self.h2in = put(195, 334, 2.4, 540, 600); self.lane = put(197, 158, 2.96, 540, 720)
+        self.t2 = 1.85; self.m1 = [(0, 78), (16 * f, 94), (46 * f, 118)]; self.m2 = [(self.t2, 77), (self.t2 + 5 * f, 82), (self.t2 + 35 * f, 106)]
         self.k0 = o["L3"] - (self.FREEZE - self.KICK) * f; self.m3 = [(self.k0 - 117 * f, 0), (o["L3"], self.FREEZE)]
         self.m4 = [(o["L4"], self.KICK), (o["L4"] + 18 * f, self.HIT), (o["L4"] + 26 * f, self.HOLD)]
         self.aim6 = o["L6"] + 38 * f; self.m6 = [(o["L6"], 50), (self.aim6, 88)]; self.m6b = [(self.aim6, 118), (self.aim6 + 16 * f, self.FREEZE2)]
         self.t7 = p["L7"][2] + .72 - 60 * f; self.m7 = [(self.t7, self.FREEZE2), (self.t7 + 60 * f, self.NET2), (self.t7 + 140 * f, 274)]
 
+    def sky(self): return self.on["L2"] <= self.t < self.k0 and 78 <= lin(self.t, self.m3) < 117
+
     # ---- pictures
     def L1(self, t):
         """two long shots, two of his own men: the whole phone first, then in"""
-        if t < self.t2: c, m, spot, hit = self.h1, self.m1, (198, 470), 94; cam = mix(self.wide, self.h1in, (t - 1.0) / .4)
-        else: c, m, spot, hit = self.h2, self.m2, (147, 577), 82; v = t - self.t2; cam = (self.h2in[0], self.h2in[1], self.h2in[2] * (1 + .03 * v))
-        fr = phone(c.view(lin(t, m), cam), cam); u = t - when(hit, m)
+        if t < self.t2: c, m, spot, hit = self.h1, self.m1, (198, 470), 94; q = (t - 1.05) / .35; cam = mix(self.wide, self.h1in, q); self.slide(self.TW, (64, 880), q); top = 1 if 0 < q < 1 else 1 - clip01((t - 1.4) / .15) if q >= 1 else 0
+        else: c, m, spot, hit = self.h2, self.m2, (147, 577), 82; v = t - self.t2; cam = (self.h2in[0], self.h2in[1], self.h2in[2] * (1 + .02 * v)); self.spot = (110, 690); top = 0
+        fr = cover(phone(c.view(lin(t, m), cam), cam), TOP, top); self.shows(cam, "old match", TOP if top else 0); self.cap_wide = max(self.cap_wide, float(top > .5)); u = t - when(hit, m); self.words = [(self.PASS[0] - 70, self.PASS[1] - 21, self.PASS[0] + 70, self.PASS[1] + 21, "the word PASS")] if u > .15 else []
         if u > 0: ring(fr, *at(cam, *spot), 31 * cam[2], p=u / .2)
         return self.was(fr, self.B)
 
     def L2(self, t):
         """the whole phone of that day: the scoreboard, somebody aiming, the ball screen; then in for the kick"""
-        if t < self.k0: q = (t - self.on["L2"]) / (self.k0 - self.on["L2"]); cam = (195, self.wide[1] - 6 * q, 2.0 + .1 * q)
-        else: cam = self.close
+        if t < self.k0: q = (t - self.on["L2"]) / (self.k0 - self.on["L2"]); cam = self.put(195, 0, 1.7 + .05 * q, 540, TOP); self.spot = self.TW
+        else: cam = self.close; self.spot = self.TC
+        self.shows(cam, "old match")
         return self.was(phone(self.b.view(lin(t, self.m3), cam), cam), self.B)
 
     def marks(self, fr, cam, him, ball, r=1.0, a=1.0, dark=1.0):
@@ -138,20 +157,21 @@ class S1(Base):
         arrow(fr, bx, by - 58 * s, hx, hy + 148 * s, a, 15, 44); ring(fr, hx, hy, 122 * s, p=r); return fr
 
     def L3(self, t):
-        u = t - self.on["L3"]; v = t - self.part["L3"][1]; fr = self.b.view(self.FREEZE, self.close)
+        u = t - self.on["L3"]; v = t - self.part["L3"][1]; fr = self.b.view(self.FREEZE, self.close); self.spot = self.TC; self.shows(self.close, "old match")
         return self.was(self.marks(fr, self.close, self.HIM, self.BALL, v / .3, u / .3, ease(u / .25)), self.B)
 
     def L4(self, t):
         """the same shot once more, all the way: it stops at his own man. In close, so the game's own word stays off the screen until L5"""
         u = t - self.on["L4"]; cam = mix(self.close, self.tight, u / .5); cam = (cam[0], cam[1], cam[2] * (1 + .05 * clip01((u - .6) / 2.7)))
-        fr = self.b.view(lin(t, self.m4), cam); k = u - 18 / FPS - .08
+        self.spot = self.TC; self.shows(cam, "old match"); fr = self.b.view(lin(t, self.m4), cam); k = u - 18 / FPS - .08
         if k > 0: x, y = at(cam, *self.HIM); paste(fr, text("BLOCKED", 92, RED, "Black", 8), x, y + 330, 1.25 - .25 * out(k / .14), out(k / .08), "c")
         return self.was(fr, self.B)
 
     def L5(self, t):
         """held on the block; then up to the word the old game put on it"""
-        p = self.part["L5"]; c0 = (self.tight[0], self.tight[1], self.tight[2] * 1.05); q = (t - p[2] + .12) / .34; cam = mix(c0, self.word, q); w = max(0, t - p[2] - .22); cam = (cam[0], cam[1], cam[2] * (1 + .025 * w))
-        fr = self.b.view(self.HOLD, cam); hx, hy = at(cam, *self.HIM)
+        p = self.part["L5"]; w = t - p[2] + .001; q = float(w >= 0)   # a straight cut to the word, so it never slides through the caption
+        cam = (self.word[0], self.word[1], self.word[2] * (1 + .025 * w + .05 * (1 - out(w / .25)))) if q else (self.tight[0], self.tight[1], self.tight[2] * 1.05)
+        self.spot = (64, 950) if q else self.TC; self.shows(cam, "old match"); x, y = self.PASS; self.words = [(x - 70, y - 21, x + 70, y + 21, "the word PASS")]; fr = self.b.view(self.HOLD, cam); hx, hy = at(cam, *self.HIM)
         if q < 1: ring(fr, hx, hy, 26 * cam[2], p=(t - p[0]) / .25)
         else: ring(fr, hx, hy, 26 * cam[2])
         u = t - p[2] - .45
@@ -160,8 +180,8 @@ class S1(Base):
 
     def L6(self, t):
         """today's game, the whole phone first: aim, shoot, freeze; then in on the man, who is off to the side of the shot"""
-        u = t - self.on["L6"]; w = t - self.part["L6"][2] + .1; cam = mix(self.wide2, self.lane, w / .5); f = lin(t, self.m6) if t < self.aim6 else lin(t, self.m6b)
-        fr = strip(phone(self.a.view(f, cam), cam), at(cam, 0, 104)[1], ease(w / .5)); v = t - self.m6b[-1][0]
+        u = t - self.on["L6"]; w = t - self.part["L6"][2] + .1; q = w / .4; cam = mix(self.wide, self.lane, q); top = TOP + 82 * clip01(q * 5) if q > 0 else 0; self.slide(self.TN, self.TL, q); self.shows(cam, "new match", top); f = lin(t, self.m6) if t < self.aim6 else lin(t, self.m6b)
+        fr = cover(phone(self.a.view(f, cam), cam), top); v = t - self.m6b[-1][0]
         if v > 0: fr = self.lane_marks(fr, cam, v / .3, (w - .35) / .3, ease(v / .25))
         if u < .1: fr = cv2.addWeighted(fr, 1 - .55 * (1 - u / .1), np.full_like(fr, 255), .55 * (1 - u / .1), 0)
         self.foot(fr, "NOW", self.N); return fr
@@ -175,10 +195,10 @@ class S1(Base):
 
     def follow(self, t):
         """with the ball up to the goal; then back out, so the scoreboard is in the picture when it says 1 1"""
-        a = mix(self.lane, (214, 158 + 200 / 4.2, 4.2), (t - self.t7 - .3) / 1.2); return mix(a, (195, 18 + 368 / 2.45, 2.45), (t - self.t7 - 2.35) / .5)
+        a = mix(self.lane, (214, 158 + 170 / 4.2, 4.2), (t - self.t7 - .3) / 1.2); return mix(a, self.wide, (t - self.t7 - 2.35) / .45)
 
     def L7(self, t):
-        u = t - self.on["L7"]; cam = self.follow(t); fr = strip(phone(self.a.view(lin(t, self.m7), cam), cam), at(cam, 0, 104)[1], 1 - ease((t - self.t7 - 2.35) / .4)); k = 1 - ease((t - self.t7 + .25) / .25)
+        u = t - self.on["L7"]; cam = self.follow(t); q = (t - self.t7 - 2.35) / .45; top = TOP + 82 * (1 - clip01(q * 6 - 5)) if q < 1 else 0; self.slide(self.TL, self.TN, q); self.shows(cam, "new match", top); fr = cover(phone(self.a.view(lin(t, self.m7), cam), cam), top); k = 1 - ease((t - self.t7 + .25) / .25)
         if k > .02: fr = self.lane_marks(fr, cam, 1, 1, k) if k > .5 else light(fr, [], 0)
         al = 1 - ease((t - self.part["L7"][2] + .05) / .2)
         if al > 0: self.stat(fr, u, al)
@@ -199,7 +219,7 @@ class S1(Base):
 
     def L8(self, t): return self.angle(t)
 
-    def last(self): return self.a.view(236, self.follow(1e9))
+    def last(self): return phone(self.a.view(236, self.wide), self.wide)
 
     # ---- drawn card (ILLUSTRATION)
     def angle(self, t):
@@ -364,20 +384,26 @@ class S3(Base):
     clips = ["s3-old", "s3-new"]; pause = {"L7": 0.12, "L8": 0.45}; like = "if you'd still play it"; cap_size = {("L1", 0): 57, ("L7", 1): 56, ("L8", 0): 66}
     B, N = "21 SEP 2026", "25 DEC 2026"; UP = 102   # today's page has no site menu on top, so everything sits 102 css px higher
     KEEPER, LINE = (194, 387), 431      # css px on the old page: the middle of the keeper, and where the goal line is drawn now
+    TW, TC = (240, 1262), (64, 1286)    # where the tag goes: on the whole phone, and close. Always on the empty floor under the goal
     STAND, HIT, SAVE = 70, 165, 168     # first shot: stood waiting; the last picture before the save; the save
 
     def setup(self):
         self.b, self.a = (self.clip(n, 0, 0, 3) for n in self.clips); o, p = self.on, self.part; f = 1 / FPS; now = lambda c: (c[0], c[1] - self.UP, c[2])
-        self.wide = (195, 114 + 382 / 2.0, 2.0); self.wide2 = now(self.wide); self.near = (195, 378.4, 4.0); self.near2 = now(self.near); self.dive2 = now((176, 388, 3.4))
+        self.wide = (195, (960 - TOP) / 1.7, 1.7); self.wide2 = now(self.wide); self.near = (195, 378.4, 4.0); self.near2 = now(self.near); self.dive2 = now((176, 388, 3.4))
         self.m1 = [(0, 310), (o["L2"], 310 + o["L2"] * FPS)]; self.m2 = [(o["L2"], 0), (o["L3"] - 131 * f, 0), (o["L3"], 131)]
         self.m4 = [(o["L4"], 112), (o["L4"] + 53 * f, self.HIT)]; self.m8 = [(o["L8"], self.STAND), (o["L8"] + 200 * f, self.STAND + 200)]
 
+    def push(self, c, f, cam, q, page):
+        """the push in from the whole phone: plain dark behind the caption while the camera moves, then the game again, soft at the top"""
+        top = 0 if q <= 0 else 1 if q < 1 else 1 - clip01((q - 1) / .4); self.slide(self.TW, self.TC, q); self.shows(cam, page, 0 if q <= 0 else 510); self.cap_wide = 1 - ease(q)
+        return cover(haze(phone(c.view(f, cam), cam), ease(q)), TOP, top)
+
     def L1(self, t):
-        q = (t - 1.05) / .45; cam = mix(self.wide, (208, 398, 3.05), q); return self.was(haze(phone(self.b.view(lin(t, self.m1), cam), cam), ease(q)), self.B)
+        q = (t - 1.05) / .45; cam = mix(self.wide, (208, 398, 3.05), q); return self.was(self.push(self.b, lin(t, self.m1), cam, q, "old goalie"), self.B)
 
     def L2(self, t):
         """the whole phone of that day: the bank, the stake, the start button, then a shot"""
-        q = (t - self.part["L2"][1] - .4) / 1.1; cam = mix(self.wide, (195, 384, 2.95), q); fr = self.was(haze(phone(self.b.view(lin(t, self.m2), cam), cam), ease(q)), self.B)
+        q = (t - self.part["L2"][1] - .4) / 1.1; cam = mix(self.wide, (195, 384, 2.95), q); fr = self.was(self.push(self.b, lin(t, self.m2), cam, q, "old goalie"), self.B)
         if t > self.part["L2"][2] - .05: v = t - self.part["L2"][2] + .05; paste(fr, self.bubble(), CX, 1112, .86 + .14 * pop(v / .22), out(v / .12), "c")
         return fr
 
@@ -395,11 +421,11 @@ class S3(Base):
         x, y = at(self.near, *self.KEEPER); fr = light(fr, [(x, y, 280), (590, 1262, 200)], dark, .56); ring(fr, x, y, 268, 240, p=r, th=14); arrow(fr, 838, 1412, 618, 1272, a, 17, 56); return fr
 
     def L3(self, t):
-        u = t - self.on["L3"]; return self.was(self.marks(haze(self.b.view(self.STAND, self.near), 1), u / .35, (t - self.part["L3"][1] + .75) / .3, ease(u / .25)), self.B)
+        u = t - self.on["L3"]; self.spot = self.TC; self.shows(self.near, "old goalie", 510); return self.was(self.marks(haze(self.b.view(self.STAND, self.near), 1), u / .35, (t - self.part["L3"][1] + .75) / .3, ease(u / .25)), self.B)
 
     def L4(self, t):
         """the dive, then stop: the dashes are where the goal line should be"""
-        u = t - self.on["L4"]; cam = mix((195, 384, 3.0), (163, 392, 3.5), (u - .2) / 1.3); fr = haze(self.b.view(lin(t, self.m4), cam), 1); q = t - self.part["L4"][1] - .1
+        u = t - self.on["L4"]; cam = mix((195, 384, 3.0), (163, 392, 3.5), (u - .2) / 1.3); self.spot = self.TC; self.shows(cam, "old goalie", 510); fr = haze(self.b.view(lin(t, self.m4), cam), 1); q = t - self.part["L4"][1] - .1
         if q > 0:
             fr = light(fr, [(*at(cam, 160, self.LINE), 420)], ease(q / .3) * .8, .6); x0, y = at(cam, 34, self.LINE); x1, _ = at(cam, 306, self.LINE); dashed(fr, x0, y, x1, y, q / .5, 9, 34, 24, YEL)
             if q > .45: paste(fr, text("no goal line", 52, YEL, "ExtraBold", 5), 752, y + 58, alpha=out((q - .45) / .15), anchor="c")
@@ -453,17 +479,17 @@ class S3(Base):
 
     def L7(self, t):
         """the same moment on both phones; the grass comes up from the bottom of the screen"""
-        u = t - self.part["L7"][0]; w = ease((u - .2) / 1.0); b = phone(self.b.view(self.STAND, self.wide), self.wide); a = phone(self.a.view(self.STAND, self.wide2), self.wide2); y = int(1532 - w * (1532 - 340)); fr = b
+        u = t - self.part["L7"][0]; w = ease((u - .2) / 1.0); b = phone(self.b.view(self.STAND, self.wide), self.wide); a = phone(self.a.view(self.STAND, self.wide2), self.wide2); y = int(1660 - w * (1660 - 470)); fr = b; self.spot = self.TW; self.shows(self.wide, "old goalie") if w < 1 else self.shows(self.wide2, "new goalie")
         if w > 0: fr[y:] = a[y:]
-        if 0 < w < 1: fr[max(0, y - 4):y + 4, 172:908] = (240, 255, 240)
+        if 0 < w < 1 and y > 660: fr[max(0, y - 4):y + 4, 209:872] = (240, 255, 240)
         if w >= 1: fr = a
         if w < .5: return self.was(fr, self.B)
         self.foot(fr, "NOW", self.N); return fr
 
     def L8(self, t):
-        u = t - self.on["L8"]; cam = mix(self.wide2, self.dive2, (u - .25) / .9); fr = haze(phone(self.a.view(lin(t, self.m8), cam), cam), ease((u - .25) / .9)); self.foot(fr, "NOW", self.N); return fr
+        u = t - self.on["L8"]; q = (u - .25) / .9; cam = mix(self.wide2, self.dive2, q); fr = self.push(self.a, lin(t, self.m8), cam, q, "new goalie"); self.foot(fr, "NOW", self.N); return fr
 
-    def last(self): return phone(self.a.view(self.STAND, self.wide2), self.wide2)
+    def last(self): return phone(self.a.view(self.STAND, self.wide), self.wide)
 
     def events(self):
         return [("kick-hard", when(322, self.m1), .45, "the shot is struck"), ("keeper-save", when(372, self.m1) - .045, .8, "the full-stretch save"), ("kick-hard", when(130, self.m4), .5, "the shot is struck"),

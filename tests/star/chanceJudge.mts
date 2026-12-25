@@ -174,7 +174,9 @@ function signature(list: Served[]): string {
  *  239:78133b40 again. */
 /*  Re-measured Dec 2026 (was 239:ad59104d): the new drawings (cards M18 to M20).
  *  Checked: with NEW_DRAWINGS (authoredScenarios.ts) all false, ad59104d again. */
-const OLD_SIGNATURE = "239:f37bad7e";
+/*  Re-measured 25 Dec 2026 (was 239:f37bad7e): headers (M25) and volleys (M26)
+ *  switched back on. Checked: with both off, f37bad7e again. */
+const OLD_SIGNATURE = "239:110d2c5a";
 
 const pct = (n: number, d: number) => (d ? `${((100 * n) / d).toFixed(1)}%` : "  —  ");
 function stats(list: Served[]) {
