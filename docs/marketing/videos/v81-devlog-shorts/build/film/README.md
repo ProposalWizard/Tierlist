@@ -1,5 +1,40 @@
 # How the game was filmed
 
+## The real old versions (25 Dec, the way it is done now)
+Harry: *"those devlog shorts look nothing like the game"*. The first cuts put an old bug back into today's graphics. Now every BEFORE shot is **the game exactly as it was saved on that day, started again and filmed**. Its tag is BEFORE, the true date, and "that version, run again".
+
+| Short | Version | Why that one | What is on film |
+|---|---|---|---|
+| 1 | `15fd6a297`, 21 Sep 2026 11:27 UTC | the last one before team-mates were moved out of a long shot (note 0.3) | Three long shots that version dealt itself, each stopped by his own man. The old game flashes PASS over it |
+| 2 | `b08c900ef`, 8 Oct 2026 02:44 UTC | the last one before the Golden Boot fix (note 0.37, commit `187ceb6f7`) | Its season awards screen, after a season it played by itself. Khusanov really wins it, on 24 |
+| 3 | `4f3ce12de`, 21 Sep 2026 20:12 UTC | the last one before the goalkeeper mode got its grass (note 0.2) | The whole goalkeeper mode, start button included |
+| NOW, 1 and 3 | today, 25 Dec 2026 | | A long shot from about the same place that goes in, and the very same shot at the goalkeeper |
+
+`film_real.sh` has every clip with the settings used. Each version runs from a throwaway copy in `/dev/shm/old`, never the live game, one at a time. (The commands were each run on their own on 25 Dec; the whole file has not been run in one go.)
+
+`old_film.sh` writes the clip to the footage folder as soon as it is filmed. It is finished when the clip's `.txt` is there. What the game dealt is in that `.txt`, the frame numbers are in its `.json`. If a clip is filmed again under the same name, delete its folder in `/dev/shm/v81r` first, or the short keeps the old pictures.
+
+**What the copies change:** listed at the top of `old_copy.py`. Nothing in them moves a player, a ball or a rule. In today's game the filmer asks for the kind of chance (a long shot, picture number 937); today's own chance maker then places everybody.
+
+**Short 1.** MEASURED: that version puts a team-mate in the line in 34.3% of its long shots (137 of 400), the note says 34.4%. In the chances its own match dealt it was 59.7%. Today: 0 of 1,499. Nobody was placed by hand.
+
+**Short 2.** `real_squads.mts.txt` fetches the squads from that version's own server, `real_season.mts.txt` plays whole careers with that version's own code. Run both inside the copy. MEASURED: Khusanov, for Man City, won the Golden Boot in 63 of 2,098 seasons, never in the first four. The one on film is career 66, season 6, my club Hull City: the first one found where he has exactly 24, the number in our note. My own player's results in it are made up by the script, everybody else's are the game's. No photos go in: the faces are that version's own stand-ins.
+```
+npx tsx real_season.mts 0 66 1 out.json 6
+```
+
+**Short 3.** MEASURED: the first shot is the same in both games: aimed 1.62 m left and 10 cm up, struck on frame 130, saved on frame 168.
+
+**The caption check.** `python3 ../make.py s1 check` looks at every other picture: is our caption, day chip or tag on the game's own words, or a tag on a player? It also runs on every render and says so in the last line. It does not know goalkeepers.
+
+## Today's awards night, short 2
+Still the first way, below: today's 3D room, filmed picture by picture. No old bug is in it.
+
+---
+
+## The first way (cuts v1). Kept only for today's awards night and as a record
+The before clips made this way (`s1-before`, `s2-before`, `s2-list`, `s3-before`) are **not used any more**. Never put an old date on them.
+
 The real game was never changed. All of this ran in a throwaway copy in `/dev/shm/v81`, deleted afterwards.
 
 1. Copy the repo (without `node_modules`, `.next`, `.git`, `docs`) and link `node_modules`.
