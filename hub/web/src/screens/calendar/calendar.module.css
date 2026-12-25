@@ -117,6 +117,7 @@ button.none { flex: 1; display: flex; align-items: flex-start; }
 .loose .pic, .loose .pic > span { width: 26px; margin: 0; }
 .loose .pic[data-kind="long"], .loose .pic[data-kind="long"] > span { width: 44px; }
 .loose .open { -webkit-line-clamp: 2; }
+.rest { margin-left: -11px; }
 
 /* windows */
 .outs li { display: flex; align-items: center; gap: 4px 12px; min-height: 50px; border-top: 1px solid var(--line); }
