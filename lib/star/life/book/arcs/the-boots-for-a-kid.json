@@ -1,8 +1,8 @@
 {
  "id": "arc-the-boots-for-a-kid",
- "title": "A pair to give away",
+ "title": "Amazed or grateful?",
  "owner": "kidfan",
- "summary": "The boot rep gives you a brand-new pair to give to a young fan, on camera, for the advert. You know which fan. The rep has a different one in mind. A season on, whose feet are they on?",
+ "summary": "You've got to give some new boots to a fan, for an advert. They've brought you the fan. He's nine, he's very clean, and he can do you amazed or he can do you grateful.",
  "size": "small",
  "about": {
   "who": [
@@ -45,25 +45,25 @@
  "ends": [
   {
    "id": "her-boots",
-   "title": "Her boots",
-   "text": "The boot company wanted a kid for their advert and you picked the one who'd always been at the barrier. She plays in them till the studs are gone."
+   "title": "They're a four",
+   "text": "She's got them on with three pairs of socks. There's tape on them already."
   },
   {
    "id": "the-advert-kid",
-   "title": "The advert kid",
-   "text": "The boot company picked the kid for the advert. He was very good on camera. You never saw him again."
+   "title": "He's very good",
+   "text": "It's on every night, the advert. He's very good. He's in one for gravy now."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "bfk-1-box",
-   "title": "A box of boots",
+   "title": "This is your fan",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-bfk-1-box",
-    "title": "A box of boots",
+    "title": "This is your fan",
     "category": "fans",
     "place": "training:corridor",
     "size": "small",
@@ -77,7 +77,7 @@
      ]
     },
     "setup": [
-     "{sponsor.name} has a box of brand-new boots and a camera crew. \"You give these to a young fan, on camera, at the barrier on Saturday. We've picked a lad. He's an actor. Very good face.\""
+     "{sponsor.name} from the boots has got a box, a man with a camera, and a very clean boy. He's nine. He's having a grape."
     ],
     "talk": {
      "start": "s1",
@@ -85,24 +85,90 @@
       "s1": {
        "who": "sponsor",
        "say": [
-        "\"It's an advert. It has to look right.\" You can think of exactly who should have them. {kidfan.name}, every week, at the barrier, in boots with tape round them."
+        "\"This is your FAN,\" she says. \"He's lovely.\" The boy has a look at you. \"D'you want amazed,\" he says, \"or grateful?\""
+       ],
+       "replies": [
+        {
+         "id": "like",
+         "label": "\"D'you like football?\"",
+         "tone": "honest",
+         "goto": "s2"
+        },
+        {
+         "id": "amazed",
+         "label": "\"Er. Amazed?\"",
+         "tone": "calm",
+         "goto": "s2b"
+        },
+        {
+         "id": "her",
+         "label": "\"There's a real one outside.\"",
+         "tone": "brave",
+         "goto": "s3"
+        }
+       ]
+      },
+      "s2": {
+       "who": "sponsor",
+       "say": [
+        "\"No,\" says the boy. \"I do horses.\" {sponsor.short}'s got her hand on his head. \"He's LOVELY,\" she says."
        ],
        "replies": [
         {
          "id": "her",
-         "label": "\"I'm giving them to the girl at the barrier. Film that.\"",
+         "label": "\"There's a real one outside.\"",
+         "tone": "brave",
+         "goto": "s3"
+        },
+        {
+         "id": "fine",
+         "label": "\"Right. Let's get it done.\"",
+         "tone": "calm",
+         "end": "actor"
+        }
+       ]
+      },
+      "s2b": {
+       "who": "sponsor",
+       "say": [
+        "He does it. It's very good. There's a tear in one of his eyes. \"I can do the other one,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "her",
+         "label": "\"There's a real one outside.\"",
+         "tone": "brave",
+         "goto": "s3"
+        },
+        {
+         "id": "fine",
+         "label": "\"Right. Let's get it done.\"",
+         "tone": "calm",
+         "end": "actor"
+        }
+       ]
+      },
+      "s3": {
+       "who": "sponsor",
+       "say": [
+        "\"Oh, LOVELY,\" she says. She has a look out of the window. {kidfan.name}'s down at the barrier. She's got tape round her boots. \"Lovely. She's not very CLEAN, though, is she?\""
+       ],
+       "replies": [
+        {
+         "id": "her",
+         "label": "\"It's her or I'm off home.\"",
          "tone": "brave",
          "end": "her"
         },
         {
          "id": "both",
-         "label": "\"Bring two boxes. One for the advert, one for her.\"",
+         "label": "\"Have you got another box?\"",
          "tone": "kind",
          "end": "both"
         },
         {
          "id": "fine",
-         "label": "\"Fine. The actor.\"",
+         "label": "\"All right. Him, then.\"",
          "tone": "calm",
          "end": "actor"
         }
@@ -112,7 +178,7 @@
      "ends": {
       "her": [
        {
-        "text": "{kidfan.short} opens the box at the barrier and doesn't say anything for ages. The crew films it. It's the best thing in the advert, and nobody acted.",
+        "text": "{kidfan.short} has a look in the box. The camera's going. \"These are a FOUR,\" she says. \"I'm a two.\" It's the whole advert, that. It's nine seconds.",
         "effects": {
          "fans": 3
         },
@@ -123,7 +189,7 @@
          },
          {
           "slot": "sponsor",
-          "bond": 2,
+          "bond": -3,
           "respect": 4
          }
         ],
@@ -138,15 +204,15 @@
          "set": {
           "path": "her"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "both": [
        {
-        "text": "The actor gets a box on camera. Afterwards, off camera, {kidfan.short} gets one too. She takes the tape off her old ones there and then.",
+        "text": "He does grateful. You have to do it fourteen times. Then you go round the back, and {kidfan.short} gets hers. She's got the lid off. \"How d'you do the tear?\" she's asking him.",
         "effects": {
-         "fans": 2
+         "fans": 2,
+         "energy": -3
         },
         "npc": [
          {
@@ -165,19 +231,30 @@
          "set": {
           "path": "her"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ],
       "actor": [
        {
-        "text": "The actor is very good. He does the face. {kidfan.short} watches from three places down the barrier, in her taped boots.",
+        "text": "He's amazed. He's amazed eleven times. You can see {kidfan.short} out of the window. She's doing her tape up again. She's doing it with her teeth.",
+        "effects": {
+         "moneyWeeks": 0.5
+        },
+        "npc": [
+         {
+          "slot": "sponsor",
+          "bond": 4
+         },
+         {
+          "slot": "kidfan",
+          "bond": -3
+         }
+        ],
         "arc": {
          "set": {
           "path": "actor"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ]
      }
@@ -195,85 +272,132 @@
      }
     ]
    },
-   "hint": "The boot rep has a box"
+   "hint": "The boot rep's brought a boy"
   },
   {
    "id": "bfk-2-studs",
-   "title": "The studs",
+   "title": "Does that count?",
    "stage": "3d",
    "after": {
     "beat": "bfk-1-box",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     8,
+     18
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-bfk-2-studs",
-    "title": "The studs",
+    "title": "Does that count?",
     "category": "fans",
-    "place": "training:corridor",
+    "place": "compound:gate",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "kidfan",
     "trigger": {
      "when": [
-      "walkout",
-      "after-match"
+      "arrive:training"
      ]
     },
     "setup": [
-     "A season on. {kidfan.short} is at the barrier with a pair of boots held up over her head.",
-     "{if arc.path=='her'}They're the advert boots. The studs are worn flat.{/if}{if arc.path=='actor'}They're new ones, from the shop. Her mum saved up.{/if}"
+     "{kidfan.short}'s at the gate. She's holding a boot up."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "sign",
-      "label": "Sign them.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "sponsor",
+      "pick": "sponsor"
+     },
+     {
+      "slot": "kidfan",
+      "pick": "kidfan"
+     }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "setupSwap": "You're at a new club now. {kidfan.short}'s at the gate. It's two buses. She's holding a boot up."
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='her'",
+      "then": "y",
+      "else": "z"
+     },
+     "nodes": {
+      "y": {
+       "who": "kidfan",
+       "say": [
+        "\"They still don't fit,\" she says. \"I did a shot and the boot came off. The ball went over, but the boot went IN. Does that count?\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Course it does.\"",
+         "tone": "kind",
+         "end": "yes"
+        },
+        {
+         "id": "goalie",
+         "label": "\"Did the goalie go for it?\"",
+         "tone": "confident",
+         "end": "goalie"
+        }
+       ]
+      },
+      "z": {
+       "who": "kidfan",
+       "say": [
+        "It's the old one, with the tape. \"I've seen your advert,\" she says. \"He's really good, that boy. Who does he play for?\""
+       ],
+       "replies": [
+        {
+         "id": "horse",
+         "label": "\"He doesn't. He does horses.\"",
+         "tone": "honest",
+         "end": "horse"
+        },
+        {
+         "id": "size",
+         "label": "\"What size are you?\"",
+         "tone": "kind",
+         "end": "size"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
        {
-        "if": "arc.path=='her'",
-        "text": "You sign them. She says she scored eleven goals in them. You believe her. You get {sponsor.short} to send another pair.",
+        "text": "\"I TOLD them,\" she says. She gets a bit of paper out. It's a list. She puts one on the end, and a little drawing of a boot. She's on eleven.",
         "effects": {
          "fans": 2
         },
-        "arc": {
-         "end": "her-boots"
-        }
-       },
-       {
-        "text": "You sign them. Her mum says thank you, quietly, for something you didn't do.",
         "npc": [
          {
           "slot": "kidfan",
-          "bond": 2
-         },
-         {
-          "slot": "sponsor",
-          "respect": 2
+          "bond": 8
          }
         ],
-        "effects": {
-         "moneyWeeks": 1
-        },
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "gave-me-his-boots",
+          "strength": 3
+         }
+        ],
         "arc": {
-         "end": "the-advert-kid"
+         "end": "her-boots"
         }
        }
-      ]
-     },
-     {
-      "id": "wave",
-      "label": "Wave.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "goalie": [
        {
-        "if": "arc.path=='her'",
-        "text": "She waves the flat studs at you. She's grown out of them, she shouts. She's still wearing them.",
+        "text": "\"She went for the BALL,\" says {kidfan.short}. She's thinking about it. \"That's a good trick, that,\" she says. She undoes her other lace.",
         "effects": {
          "fans": 2
         },
@@ -293,38 +417,54 @@
         "arc": {
          "end": "her-boots"
         }
-       },
+       }
+      ],
+      "horse": [
        {
-        "text": "She waves back. The advert's on the telly that night, with the actor.",
+        "text": "\"I KNEW it,\" she says. \"He had them on the wrong feet.\" She's told the whole barrier by the time you've parked.",
+        "effects": {
+         "fans": -1
+        },
         "npc": [
          {
+          "slot": "kidfan",
+          "bond": 4
+         },
+         {
           "slot": "sponsor",
-          "bond": 2
+          "bond": -2
          }
         ],
+        "arc": {
+         "end": "the-advert-kid"
+        }
+       }
+      ],
+      "size": [
+       {
+        "text": "\"Two,\" she says. \"Why?\" {sponsor.short} says it's lovely, she'll see to it. It's a box of fours.",
         "effects": {
-         "moneyWeeks": 1
+         "fans": 1
         },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 5
+         },
+         {
+          "slot": "sponsor",
+          "bond": -1
+         }
+        ],
         "arc": {
          "end": "the-advert-kid"
         }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "sponsor",
-      "pick": "sponsor"
-     },
-     {
-      "slot": "kidfan",
-      "pick": "kidfan"
-     }
-    ]
+    }
    },
-   "hint": "A season on, a pair of boots"
+   "hint": "She's holding something up"
   }
  ]
 }
