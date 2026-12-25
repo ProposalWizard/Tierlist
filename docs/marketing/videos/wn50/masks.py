@@ -78,6 +78,7 @@ def run(k,S):
     isg=np.isin(near,[i+1 for i in ids if st[i]=='grey']);ch2=nd.binary_opening(diff>28,iterations=2)&big&(d<220)&isk
     lab=np.where((lab==0)&(small|ch|ch2|((d<(1.5 if k in NOGROW else 4))&isk)|((d<2.6)&isg)),near,lab)
     sm=cv2.bilateralFilter(cv2.resize(base,(w0,h0),interpolation=3),9,30,7)
+    d,(iy,ix)=nd.distance_transform_edt(lab==0,return_indices=True);near=lab[iy,ix];lab=np.where((lab==0)&big&(d<60)&np.isin(near,[i+1 for i in ids if st[i]=='grey'])&(fmt=='only' or k=='spurs19'),near,lab).astype(np.uint8)
     for i,q,ms in XT:
         px,py=min(w0-1,int(q[0]*w0/W)),min(h0-1,int(q[1]*w0/W));Z=[guided(g,1/(1+np.exp(-np.clip(cv2.resize(m[:sh],(w0,h0),interpolation=cv2.INTER_CUBIC),-20,20))).astype(np.float32),13,2e-4)>.5 for m in ms]
         ff=np.zeros((h0+2,w0+2),np.uint8);cv2.floodFill(sm.copy(),ff,(px,py),0,(5,)*3,(5,)*3,8|cv2.FLOODFILL_MASK_ONLY|(255<<8));Z.append(nd.binary_closing(ff[1:-1,1:-1]>0,iterations=4));done=False

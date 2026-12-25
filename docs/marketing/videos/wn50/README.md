@@ -1,0 +1,5 @@
+# Where are they now x50 (Harry, 24-25 Dec 2026)
+44 of 51 teams + Spurs 2019 v2 made and on Frame.io: Short Form/Bank/Where Are They Now (cover + caption in the comments). Higgsfield pictures: .../Higgsfield edits/<Team>.
+Left: names needed from Harry for atletico14, juve17, milan07 (page "Name the players"). Image filter refused every photo of united99, united08, portugal16, juve20.
+Order of work: choose.py (teams) > known.py / harry_names.json (who is who) > tm.py (latest club, Transfermarkt; put changes in plan.py UPD) > plan.py out.json <teams> (kit requests) > getedits.py > kitsheet.py (check) > picks.py > fg.py, masks.py (outlines, hints.py for stray legs) > make.py <team> (14 s video; --check = end picture) > cover.py > captions.py > upload.py; store.py keeps the Higgsfield pictures.
+Lessons: check every club on Transfermarkt first (about 20 men had moved or retired since the match data); Brazilian sites print line-up order ("Em pé / Agachados"), use those before asking Harry; check the photo's match date against the year in the title.

@@ -1,5 +1,5 @@
 # where a man's body is when he leans or is hidden: (team, man) -> points in % of the picture. Also "not him" points for everyone else.
-HINT={("barca18",7):[(71,47),(72,60)],("barca18",5):[(54,45),(54,62)]}
+HINT={("brazil22",4):[(34.5,28.0),(42.7,24.6),(38.4,23.3)],("brazil22",3):[(39.3,42.6),(39.3,38)],("barca18",7):[(71,47),(72,60)],("barca18",5):[(54,45),(54,62)]}
 # extra spots that belong to him (a leg behind a team-mate, a sleeve), read off the check sheets
 MORE={('arsenal21', 2):[(32.5, 48.9), (29.0, 73.9)],
 ('arsenal19', 8):[(88.1, 52.4), (83.0, 66.5), (91.3, 66.5)],
@@ -29,9 +29,11 @@ MORE={('arsenal21', 2):[(32.5, 48.9), (29.0, 73.9)],
 ('barca15', 5):[(49.7, 65.9), (49.7, 77.1)],
 ('italy21', 5):[(46.4, 75.6)],
 ('italy21', 6):[(52.6, 81.4)],
-('brazil22', 4):[(39.6, 27.0), (35.6, 33.0)],
 ('belgium18', 2):[(23.8, 77.8), (23.8, 69.1)],
 ('belgium18', 5):[(50.7, 83.5)],
 ('morocco22', 6):[(66.0, 21.9)]}
 MORE[('barca18',1)]+=[(22.1, 80.4),(30.9, 81.7)];MORE[('barca18',5)]+=[(59.5, 72.5)]
+MORE[('spurs19',2)]=[(47.7, 24.1),(47.3, 42.8)];MORE[('spurs19',1)]=[(37.1, 56.2)]
+MORE[('inter23',8)]=[(72.4, 49.7),(70.9, 52.3)]
+MORE[('inter21',10)]=[(84.3, 27.3),(82.6, 25.3),(85.6, 32.4)]
 NOGROW={'spain10'} # its kit picture has its own background
