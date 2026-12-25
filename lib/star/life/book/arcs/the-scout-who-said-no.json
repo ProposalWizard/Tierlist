@@ -1,8 +1,8 @@
 {
  "id": "arc-the-scout-who-said-no",
- "title": "Too small",
+ "title": "Did you find it all right?",
  "owner": "dad",
- "summary": "A big club's chief scout is coming on Saturday. Your dad knows the name: the man who told you at fourteen you were too small. He waits by the players' entrance. Dad still has the letter. A season on, the scout retires.",
+ "summary": "There's a chief scout coming to the next one, from a big club. He said you were too small, when you were fourteen. Your dad's had a speech ready for him ever since. You've heard it through the bathroom door. Then there he is, stood by the cars, in a coat. He's shrunk.",
  "size": "medium",
  "about": {
   "who": [
@@ -49,30 +49,30 @@
  "ends": [
   {
    "id": "he-got-it-wrong",
-   "title": "He got it wrong",
-   "text": "The scout who said you were too small at fourteen told you to your face that he got it wrong. You said he did."
+   "title": "Under the MOT",
+   "text": "Your dad's changed his car since. The letter was the first thing he moved over."
   },
   {
    "id": "the-letter",
-   "title": "The letter",
-   "text": "Your dad kept the letter that said you were too small. It's framed now, next to a photo of you, taller than the scout."
+   "title": "Over the sink",
+   "text": "The letter's in a frame, in an old man's downstairs toilet. Your dad worries about the damp."
   },
   {
    "id": "walked-past",
-   "title": "Walked past",
-   "text": "The man who said you were too small waited by the players' entrance. You walked past him. He nodded, like he understood."
+   "title": "The way out",
+   "text": "You walked past him. Your dad showed him the way to the bypass. He's never said what else they talked about."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "sno-1-name",
-   "title": "The name",
+   "title": "He asked for you by name",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-sno-1-name",
-    "title": "The name",
+    "title": "He asked for you by name",
     "category": "career",
     "place": "home:sofa",
     "size": "medium",
@@ -95,7 +95,8 @@
       "a1": {
        "who": "agent",
        "say": [
-        "{agent.name}: \"A big club's chief scout is coming Saturday. He asked for you by name. Says he's watched you for a year.\" He says the name. You know it."
+        "\"Big man! I'm at the dentist. I can't feel my face.\" Something's whirring.",
+        "\"Right, there's a chief scout coming to the next one. Big club. He asked for you by NAME.\" He tells you who it is. He has to say it three times."
        ],
        "replies": [
         {
@@ -106,7 +107,7 @@
         },
         {
          "id": "fine",
-         "label": "\"Great. I'll play well.\"",
+         "label": "\"Right. What time's he coming?\"",
          "tone": "calm",
          "end": "fine"
         },
@@ -121,18 +122,18 @@
       "a2": {
        "who": "agent",
        "say": [
-        "\"You know him?\""
+        "\"You what? You KNOW him? How d'you know him?\""
        ],
        "replies": [
         {
          "id": "small",
-         "label": "\"He told me at fourteen I was too small.\"",
+         "label": "\"He said I was too small.\"",
          "tone": "honest",
          "end": "small"
         },
         {
          "id": "long",
-         "label": "\"Long story.\"",
+         "label": "\"It's a long story.\"",
          "tone": "calm",
          "end": "fine"
         }
@@ -142,7 +143,7 @@
      "ends": {
       "small": [
        {
-        "text": "\"Ha. Then let him watch.\" When you ring your dad, he goes quiet, then goes to the loft.",
+        "text": "\"Small? You're not small. Who said that? HIM? Oh.\" The whirring starts up again. You tell your dad who's coming. \"Is he,\" says your dad. Then you hear the car door.",
         "npc": [
          {
           "slot": "dad",
@@ -158,7 +159,7 @@
       ],
       "fine": [
        {
-        "text": "\"That's the spirit.\" When you tell your dad the name, he says, \"Oh,\" and nothing else.",
+        "text": "\"Love it,\" he says. \"Have I had a rinse? I don't think I've had a rinse.\" You tell your dad who's coming. \"Is he,\" says your dad. Then you hear the car door.",
         "arc": {
          "set": {
           "path": "fine"
@@ -181,12 +182,12 @@
      }
     ]
    },
-   "hint": "Your agent has news about Saturday",
+   "hint": "It's your agent. He's at the dentist",
    "cutscene": "cs-drive-call"
   },
   {
    "id": "sno-2-saturday",
-   "title": "By the door",
+   "title": "He's shrunk",
    "stage": "3d",
    "after": {
     "beat": "sno-1-name",
@@ -198,9 +199,9 @@
    "n": 2,
    "event": {
     "id": "arc-sno-2-saturday",
-    "title": "By the door",
+    "title": "He's shrunk",
     "category": "career",
-    "place": "training:corridor",
+    "place": "stadium:car-park",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -218,18 +219,24 @@
       "d1": {
        "who": "dad",
        "say": [
-        "After the game, by the players' entrance. Your dad's come. A man in a big club's coat is waiting by the door, older than you remember. \"That's him,\" your dad says. \"He's shrunk.\""
+        "\"Right. That's him,\" says your dad. \"By the door. In the coat.\" He has a good look. \"He's shrunk.\""
        ],
        "replies": [
         {
-         "id": "shake",
-         "label": "Go and shake his hand.",
+         "id": "dont",
+         "label": "\"Don't say anything, Dad.\"",
+         "tone": "calm",
+         "goto": "d2"
+        },
+        {
+         "id": "over",
+         "label": "\"Come on. Let's go over.\"",
          "tone": "kind",
          "goto": "d2"
         },
         {
          "id": "past",
-         "label": "Walk past him.",
+         "label": "\"Where've you parked?\"",
          "tone": "cold",
          "end": "past",
          "told": "walked-past"
@@ -239,26 +246,28 @@
       "d2": {
        "who": "dad",
        "say": [
-        "He shakes it. \"I got you wrong. I say that to maybe one player a year. You were fourteen and five foot one and I wrote 'too small'. I'm sorry.\""
+        "\"You've grown,\" the man says to you. Then he sees your dad.",
+        "Your dad's been working on this since you were fourteen. You've heard it through the bathroom door. \"Did you find it all right?\" he says.",
+        "\"They've got the bypass up,\" says the man. They do about five minutes on the bypass."
        ],
        "replies": [
         {
-         "id": "did",
-         "label": "\"You did get me wrong.\"",
+         "id": "wrong",
+         "label": "\"You got me wrong.\"",
          "tone": "cold",
          "end": "did",
          "told": "got-me-wrong"
         },
         {
-         "id": "grew",
-         "label": "\"You were right then. I grew.\"",
+         "id": "tiny",
+         "label": "\"To be fair, I was tiny.\"",
          "tone": "kind",
          "end": "grew",
          "told": "i-grew"
         },
         {
          "id": "letter",
-         "label": "\"My dad kept your letter.\"",
+         "label": "\"My dad's still got your letter.\"",
          "tone": "honest",
          "end": "letter",
          "told": "dad-kept"
@@ -267,23 +276,13 @@
       }
      },
      "ends": {
-      "past": [
-       {
-        "text": "He nods as you go by, as if he's had this before. Your dad walks past him too, very slowly.",
-        "arc": {
-         "set": {
-          "met": "past"
-         }
-        }
-       }
-      ],
       "did": [
        {
-        "text": "\"I did.\" He doesn't argue. He writes something in his notebook and you'd give a lot to know what.",
+        "text": "\"Well. One a year,\" says the man. \"About one a year.\" He's got a little book with an elastic band round it. He takes the band off. Then he puts it back on.",
         "npc": [
          {
           "slot": "dad",
-          "bond": 2,
+          "bond": 4,
           "respect": 4
          }
         ],
@@ -296,11 +295,14 @@
       ],
       "grew": [
        {
-        "text": "He laughs. \"Not much.\" Your dad laughs too, which surprises everyone.",
+        "text": "\"You WERE,\" says the man. \"You were tiny!\" He's laughing. \"He was fourteen,\" says your dad.",
+        "effects": {
+         "reputation": 2
+        },
         "npc": [
          {
           "slot": "dad",
-          "bond": 4,
+          "bond": -2,
           "respect": 2
          }
         ],
@@ -313,17 +315,36 @@
       ],
       "letter": [
        {
-        "text": "\"Course he did.\" The scout looks at your dad. Your dad looks back. Nobody says anything for a while.",
+        "text": "\"What letter?\" says the man. He does about two hundred a year. \"I'll get the car,\" says your dad.",
         "npc": [
          {
           "slot": "dad",
-          "bond": 4,
-          "respect": 4
+          "bond": -4,
+          "respect": 2
          }
         ],
         "arc": {
          "set": {
           "met": "letter"
+         }
+        }
+       }
+      ],
+      "past": [
+       {
+        "text": "You get to the car, and your dad's not with you. He's stood there with him, pointing. He's showing him the way out, round the bypass.",
+        "effects": {
+         "reputation": -1
+        },
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "met": "past"
          }
         }
        }
@@ -343,11 +364,11 @@
      }
     ]
    },
-   "hint": "Someone is waiting after the game"
+   "hint": "There's somebody stood by the cars"
   },
   {
    "id": "sno-3-letter",
-   "title": "The letter",
+   "title": "In the glovebox",
    "stage": "3d",
    "after": {
     "beat": "sno-2-saturday",
@@ -358,9 +379,9 @@
    },
    "event": {
     "id": "arc-sno-3-letter",
-    "title": "The letter",
+    "title": "In the glovebox",
     "category": "career",
-    "place": "training:corridor",
+    "place": "driving",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -372,17 +393,21 @@
      ]
     },
     "setup": [
-     "Your dad turns up with a brown envelope from the loft. Inside, a letter from a big club, dated the year you were fourteen. Halfway down: \"physically too small for our programme at this time.\"",
-     "{if told(walked-past)}\"You walked straight past him.\"{/if}{if told(got-me-wrong)}\"'You did get me wrong.' Lovely.\"{/if}{if told(i-grew)}\"'I grew.' Lovely, that.\"{/if}{if told(dad-kept)}\"You told him I kept it. So here it is.\"{/if}"
+     "Your dad's giving you a lift. \"There's tissues in the glovebox,\" he says.",
+     "There's the MOT. Under that there's a letter, from when you were fourteen. \"Too small for our programme at this time.\" There's a ring off a cup on \"at this time\". This is his third car since then.",
+     "{if told(dad-kept)}\"What letter,\" he says. \"That's what he said. WHAT letter.\"{/if}{if !told(dad-kept)}\"That's the log book, that,\" says your dad.{/if}"
     ],
     "choices": [
      {
-      "id": "frame",
-      "label": "\"Frame it.\"",
+      "id": "keep",
+      "label": "Put it back, under the MOT.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "He's already bought the frame. It's in the car.",
+        "text": "He doesn't say anything. He does thirty the whole way home. He only does that when there's eggs in the car.",
+        "effects": {
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "dad",
@@ -392,13 +417,13 @@
         "remember": [
          {
           "slot": "dad",
-          "tag": "framed-the-too-small-letter",
+          "tag": "put-the-letter-back-in-the-glovebox",
           "strength": 3
          }
         ],
         "arc": {
          "set": {
-          "letter": "framed"
+          "letter": "kept"
          }
         },
         "cutscene": "cs-handshake"
@@ -406,34 +431,57 @@
       ]
      },
      {
-      "id": "send",
-      "label": "Post it to the scout with a signed photo.",
-      "tone": "reckless",
-      "outcomes": [
-       {
-        "text": "You sign the photo \"5 foot 11\". A week later a card comes back: \"Fair.\"",
-        "arc": {
-         "set": {
-          "letter": "sent"
-         }
-        },
-        "cutscene": "cs-sofa-text"
-       }
-      ]
-     },
-     {
-      "id": "bin",
-      "label": "\"Bin it, Dad.\"",
+      "id": "chuck",
+      "label": "\"You can chuck that, Dad.\"",
       "tone": "cold",
       "outcomes": [
        {
-        "text": "\"I'll keep it,\" he says. \"You can bin it when I'm dead.\" He puts it back in the envelope.",
+        "text": "\"Can I,\" he says. He pulls over next to a bin. He sits there with the engine going. He's there that long a bus has to go round you. Then he drives off.",
+        "effects": {
+         "energy": 2
+        },
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "told-me-to-chuck-the-letter",
+          "strength": 2
+         }
+        ],
         "arc": {
          "set": {
           "letter": "kept"
          }
         },
         "cutscene": "cs-hand-over"
+       }
+      ]
+     },
+     {
+      "id": "send",
+      "label": "\"Send it him back.\"",
+      "tone": "reckless",
+      "outcomes": [
+       {
+        "text": "He makes you get it photocopied first. He makes you get two. Then he stands at the post box with his hand in the slot.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 2,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "letter": "sent"
+         }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      }
@@ -450,23 +498,23 @@
      }
     ]
    },
-   "hint": "Dad's found something in the loft"
+   "hint": "Your dad's giving you a lift"
   },
   {
    "id": "sno-4-retires",
-   "title": "His last report",
+   "title": "He's sent you a photo",
    "stage": "phone",
    "after": {
-    "beat": "sno-2-saturday",
-    "seasons": [
-     1,
-     1
+    "beat": "sno-3-letter",
+    "weeks": [
+     6,
+     14
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-sno-4-retires",
-    "title": "His last report",
+    "title": "He's sent you a photo",
     "category": "career",
     "place": "home:sofa",
     "size": "medium",
@@ -480,21 +528,26 @@
      ]
     },
     "setup": [
-     "A season on. {agent.short} forwards a note: the scout has retired. He's sent you a photocopy of one page from his last notebook. Your name, a date, and one line."
+     "\"that scouts retired big man\"",
+     "{if arc.letter=='sent'}\"hes sent you a photo of his toilet\"{/if}{if !arc.letter=='sent'}\"hes sent you a page out of a book\"{/if}",
+     "{if arc.letter=='sent'}\"dont ask me\"{/if}{if !arc.letter=='sent'}\"its just names\"{/if}"
     ],
     "choices": [
      {
       "id": "read",
-      "label": "Read the line.",
+      "label": "Have a look at it.",
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.letter=='framed'",
-        "text": "\"Wrong at fourteen. Right now. Tell his dad.\" You take it round to your dad's. It goes in the frame, under the letter.",
+        "if": "arc.letter=='sent'",
+        "text": "It's his downstairs toilet. There's eleven letters up on the wall, in frames. They're all lads he said no to. You're over the sink.",
+        "effects": {
+         "reputation": 2
+        },
         "npc": [
          {
           "slot": "dad",
-          "bond": 6
+          "bond": 2
          }
         ],
         "arc": {
@@ -504,11 +557,14 @@
        },
        {
         "if": "arc.met=='past'",
-        "text": "\"Walked past me. Good for him.\" You read it twice.",
+        "text": "There's a year by each one. He's put a note by yours. \"Walked straight past me,\" it says. He's underlined it.",
+        "effects": {
+         "reputation": 1
+        },
         "npc": [
          {
           "slot": "dad",
-          "bond": 3,
+          "bond": 1,
           "respect": 2
          }
         ],
@@ -517,7 +573,34 @@
         }
        },
        {
-        "text": "\"Got this one wrong. Glad I did.\" You read it three times.",
+        "if": "arc.met=='grew'",
+        "text": "There's a year by each one. By yours it says TINY. That's been crossed out. Now it says WAS TINY. You drop it round at your dad's.",
+        "effects": {
+         "reputation": 1
+        },
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "brought-me-the-page",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "he-got-it-wrong"
+        }
+       },
+       {
+        "if": "arc.met=='letter'",
+        "text": "There's a year by each one. By yours it says FOUND IT. 2ND DRAWER DOWN. He's been and looked it up. You drop it round at your dad's.",
+        "effects": {
+         "reputation": 1
+        },
         "npc": [
          {
           "slot": "dad",
@@ -527,39 +610,46 @@
         "remember": [
          {
           "slot": "dad",
-          "tag": "framed-the-too-small-letter",
+          "tag": "brought-me-the-page",
           "strength": 3
          }
         ],
         "arc": {
          "end": "he-got-it-wrong"
+        }
+       },
+       {
+        "text": "There's a year by each one. He's gone over yours that many times the pen's come through. You drop it round at your dad's.",
+        "effects": {
+         "reputation": 1
         },
-        "book": "the-too-small-letter"
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "brought-me-the-page",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "he-got-it-wrong"
+        }
        }
       ]
      },
      {
       "id": "dad",
-      "label": "Send it to your dad without reading it.",
+      "label": "Send it to your dad.",
       "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.met=='past'",
-        "text": "Your dad reads it to you down the phone. \"He says good for you for walking past.\" Your dad sounds pleased about that.",
-        "npc": [
-         {
-          "slot": "dad",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "walked-past"
-        }
-       },
-       {
-        "if": "arc.letter=='framed' || arc.met=='letter'",
-        "text": "Your dad rings you. He reads it out. Then he goes and gets the frame.",
+        "if": "arc.letter=='sent'",
+        "text": "He rings you. \"Well, he's got it up straight, I'll give him that,\" he says. It goes quiet. \"I'd not have had it over the sink, though. It'll get damp.\"",
         "npc": [
          {
           "slot": "dad",
@@ -569,8 +659,8 @@
         "remember": [
          {
           "slot": "dad",
-          "tag": "framed-the-too-small-letter",
-          "strength": 3
+          "tag": "sent-me-the-photo-of-the-sink",
+          "strength": 2
          }
         ],
         "arc": {
@@ -579,24 +669,36 @@
         "book": "the-too-small-letter"
        },
        {
-        "text": "Your dad reads it out: \"Got this one wrong.\" He says it twice, the second time for himself.",
+        "if": "arc.met=='past'",
+        "text": "He rings you. \"Thirty-one of them,\" he says. He's counted. \"You're the only one he's underlined.\"",
         "npc": [
          {
           "slot": "dad",
-          "bond": 8
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "walked-past"
+        }
+       },
+       {
+        "text": "He rings you. \"Thirty-one of them,\" he says. He's counted. \"You're fourth.\" Then you hear the car door.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 6
          }
         ],
         "remember": [
          {
           "slot": "dad",
-          "tag": "framed-the-too-small-letter",
+          "tag": "brought-me-the-page",
           "strength": 3
          }
         ],
         "arc": {
          "end": "he-got-it-wrong"
-        },
-        "book": "the-too-small-letter"
+        }
        }
       ]
      }
@@ -613,7 +715,7 @@
      }
     ]
    },
-   "hint": "A season on, the scout retires"
+   "hint": "Your agent's got something for you"
   }
  ]
 }

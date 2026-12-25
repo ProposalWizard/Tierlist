@@ -573,7 +573,8 @@
      "{if !arc.sent==1 && !arc.sent==2 && arc.swan=='filmed'}There's a sign on it, in red pen. NO FILM. There aren't any swans.{/if}",
      "{if arc.sent==3}There's a drawing of a chair on it, and a drawing of a fork. He's drawn them himself. There's a space next to them.{/if}",
      "{if arc.sent==0 && arc.swan=='told'}There's a drawing of a chair on it, and a drawing of a fork. He's drawn them himself.{/if}",
-     "{if arc.sent==0 && !arc.swan=='told' && !arc.swan=='filmed'}There's a queue behind him, right out of the door. They're all English. They've all got their phones out.{/if}"
+     "{if arc.sent==0 && !arc.swan=='told' && !arc.swan=='filmed'}There's a queue behind him, right out of the door. They're all English. They've all got their phones out.{/if}",
+     "{if book('the-sandwich-on-the-menu')}There's something on the back. \"I hear you are a sandwich,\" it says.{/if}"
     ],
     "choices": [
      {

@@ -1,8 +1,8 @@
 {
  "id": "arc-the-academy-wall",
- "title": "The academy wall",
+ "title": "It won't come over",
  "owner": "legend",
- "summary": "Academy graduates sign the wall of the academy building by the water. The club legend, an old midfielder turned academy coach, carries a tide table in his pocket and coaches the under-twelves on the pitch that floods at spring tides. He wants you on Tuesday nights. A season on, the wall gets a new name.",
+ "summary": "The academy's right down by the water. Every lad who's come through it has got his name on the wall, and so has the milkman. The old coach has got a little book with all the tides in. It won't come over on Tuesday, he says. He's only got the under-twelves. He can get the cones down. He can't get them up.",
  "size": "medium",
  "about": {
   "who": [
@@ -33,6 +33,7 @@
   }
  ],
  "vars": {
+  "path": "none",
   "tuesdays": 0,
   "kid": "none"
  },
@@ -40,25 +41,25 @@
  "ends": [
   {
    "id": "signed-the-wall",
-   "title": "Your name on the wall",
-   "text": "Your name is on the academy wall by the water, next to the graduates. The old coach put you there for your Tuesday nights."
+   "title": "Whiteboard pen",
+   "text": "You've signed it four times now. He still says it won't come over."
   },
   {
    "id": "the-kids-name",
-   "title": "The kid's name",
-   "text": "A boy you coached on Tuesday nights signed the academy wall. He wrote your name next to his, small."
+   "title": "Right at the bottom",
+   "text": "It comes off every month. Somebody goes down there and does it again. He does yours as well."
   },
   {
    "id": "not-on-the-wall",
-   "title": "Not on the wall",
-   "text": "Your name isn't on the academy wall. The old coach still checks his tide table before he says hello."
+   "title": "Ten to seven",
+   "text": "It came over again last week. He says it didn't."
   }
  ],
  "promises": {
   "p-tuesday": {
    "id": "p-tuesday",
    "to": "legend",
-   "text": "Help coach the under-twelves on Tuesday night",
+   "text": "Pick the cones up for {legend.short} on Tuesday",
    "due": {
     "weeks": [
      0,
@@ -71,9 +72,9 @@
      "go"
     ]
    },
-   "dueText": "Tuesday, six o'clock, the academy pitch",
+   "dueText": "Tuesday, six o'clock. No wellies",
    "kept": {
-    "text": "You said you'd help with the under-twelves, and you did.",
+    "text": "You got the cones up. One of them's still out there. You can see it at low tide.",
     "npc": [
      {
       "slot": "legend",
@@ -90,7 +91,7 @@
     ]
    },
    "broken": {
-    "text": "You told {legend.short} you'd help with the under-twelves.",
+    "text": "He got the cones up himself. It took him till ten past eight.",
     "npc": [
      {
       "slot": "legend",
@@ -110,12 +111,12 @@
  "beats": [
   {
    "id": "aw-1-wall",
-   "title": "The wall",
+   "title": "It won't come over",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-aw-1-wall",
-    "title": "The wall",
+    "title": "It won't come over",
     "category": "club",
     "place": "club:academy",
     "size": "medium",
@@ -129,7 +130,7 @@
      ]
     },
     "setup": [
-     "The academy building by the water. One wall is covered in signatures in marker pen, sixty years of graduates, some faded to nothing. {legend.name} is in front of it, checking a tide table from his top pocket."
+     "The academy, right down by the water. One wall's all names, in marker pen. {legend.name}'s stood in front of it. His shoes are wet."
     ],
     "talk": {
      "start": "w1",
@@ -137,48 +138,108 @@
       "w1": {
        "who": "legend",
        "say": [
-        "\"High water at six-forty. The far touchline floods. The kids love it.\"{if book('held-the-gavel')} \"You ran a court somewhere, I hear. We do things gentler here.\"{/if}",
-        "\"You're not on this wall. You didn't come through here. But I've twenty under-twelves on Tuesday nights and I need a pair of legs.\""
+        "\"It won't come over,\" he says. \"High tide's ten to seven. It never comes over at ten to seven.\"",
+        "{if book('held-the-gavel')}\"You did that court, didn't you? We've not got a court. We've got a puddle.\"{/if}"
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"Tuesday. I'll be there.\"",
-         "tone": "kind",
-         "end": "yes",
-         "promise": "p-tuesday"
-        },
-        {
-         "id": "tide",
-         "label": "\"What happens when it floods?\"",
-         "tone": "calm",
+         "id": "shoes",
+         "label": "\"Why are your shoes wet?\"",
+         "tone": "honest",
          "goto": "w2"
         },
         {
-         "id": "no",
-         "label": "\"I'm not a coach.\"",
-         "tone": "cold",
-         "end": "no"
+         "id": "names",
+         "label": "\"Whose are all the names?\"",
+         "tone": "calm",
+         "goto": "w3"
         }
        ]
       },
       "w2": {
        "who": "legend",
        "say": [
-        "\"We play the far half as a water hazard. Ball in the puddle, you lose possession. Tuesday?\""
+        "\"That was yesterday.\" He's got a little book in his top pocket. It's all tides. \"Are you busy, Tuesdays?\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"Tuesday. Bring the tide table.\"",
+         "id": "why",
+         "label": "\"Why, what's Tuesdays?\"",
+         "tone": "honest",
+         "goto": "w4"
+        },
+        {
+         "id": "busy",
+         "label": "\"Yeah. Tuesdays are bad.\"",
+         "tone": "lie",
+         "end": "no"
+        }
+       ]
+      },
+      "w3": {
+       "who": "legend",
+       "say": [
+        "\"Lads who've come through here. And that one's the milkman. He had a pen on him.\" He puts the lid on his. \"Are you busy, Tuesdays?\""
+       ],
+       "replies": [
+        {
+         "id": "why",
+         "label": "\"Why, what's Tuesdays?\"",
+         "tone": "honest",
+         "goto": "w4"
+        },
+        {
+         "id": "busy",
+         "label": "\"Yeah. Tuesdays are bad.\"",
+         "tone": "lie",
+         "end": "no"
+        }
+       ]
+      },
+      "w4": {
+       "who": "legend",
+       "say": [
+        "\"Nothing. It's only the under-twelves.\" He's looking at the water. \"It's the cones. I can get them down. I can't get them up.\""
+       ],
+       "replies": [
+        {
+         "id": "time",
+         "label": "\"What time?\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-tuesday"
+        },
+        {
+         "id": "coach",
+         "label": "\"I'm not a coach, though.\"",
+         "tone": "honest",
+         "goto": "w5"
+        },
+        {
+         "id": "no",
+         "label": "\"Can one of the lads not do it?\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "w5": {
+       "who": "legend",
+       "say": [
+        "\"No, I know. I've seen you.\" He gives you a cone. \"D'you want to have a go at picking that up?\""
+       ],
+       "replies": [
+        {
+         "id": "time",
+         "label": "\"Go on, then. What time?\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-tuesday"
         },
         {
          "id": "no",
-         "label": "\"I'll see.\"",
-         "tone": "calm",
+         "label": "Give him it back.",
+         "tone": "cold",
          "end": "no"
         }
        ]
@@ -187,20 +248,25 @@
      "ends": {
       "yes": [
        {
-        "text": "\"Six. Wellies.\" He writes your name in pencil, small, on the inside of his tide table.",
+        "text": "\"Six,\" he says. \"You'll not need wellies.\"",
         "npc": [
          {
           "slot": "legend",
           "bond": 6
          }
         ],
+        "arc": {
+         "set": {
+          "path": "yes"
+         }
+        },
         "unlock": "old-boot-room",
         "cutscene": "cs-handshake"
        }
       ],
       "no": [
        {
-        "text": "\"Nobody is, at first.\" He folds the tide table away.",
+        "text": "\"No, you're all right,\" he says. There's a cone on the floor by his foot. He gets it on the third go.",
         "npc": [
          {
           "slot": "legend",
@@ -214,6 +280,11 @@
           "strength": 2
          }
         ],
+        "arc": {
+         "set": {
+          "path": "no"
+         }
+        },
         "cutscene": "cs-drive-past"
        }
       ]
@@ -228,11 +299,11 @@
      }
     ]
    },
-   "hint": "The old coach is by the academy wall"
+   "hint": "The old coach is down by the water"
   },
   {
    "id": "aw-2-tuesday",
-   "title": "Tuesday night",
+   "title": "Tuesday, six",
    "stage": "3d",
    "after": {
     "beat": "aw-1-wall",
@@ -243,7 +314,7 @@
    },
    "event": {
     "id": "arc-aw-2-tuesday",
-    "title": "Tuesday night",
+    "title": "Tuesday, six",
     "category": "club",
     "place": "club:academy",
     "size": "small",
@@ -257,16 +328,19 @@
      ]
     },
     "setup": [
-     "Tuesday, six. Floodlights on, twenty under-twelves in bibs, the tide coming in over the far touchline. {legend.short} hands you a bag of cones."
+     "Tuesday, six. It's come over. There's twenty under-twelves stood round the edge of it in their trainers. \"It goes out again,\" says {legend.short}. He's looking it up in his little book. It's last year's."
     ],
     "choices": [
      {
       "id": "go",
-      "label": "Take the defenders.",
+      "label": "Take your shoes off.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "One lad, small, keeps putting his foot in. You tell him well done every time. By seven the far half is under water and they're playing round it.",
+        "text": "There's only one of them who'll go in after it. He's about four foot. He's in up to his knees every time, and he comes out with the ball. Your feet don't come back till Thursday.",
+        "effects": {
+         "energy": -6
+        },
         "npc": [
          {
           "slot": "legend",
@@ -284,13 +358,18 @@
      },
      {
       "id": "skip",
-      "label": "Text: physio's kept you in.",
+      "label": "Text him. The physio's kept you in.",
       "tone": "lie",
       "outcomes": [
        {
-        "text": "He does it on his own. Twenty kids ask where the footballer is.",
+        "text": "He writes back. \"ok\" \"its come over a bit\"",
         "effects": {
-         "fans": -1
+         "energy": 4
+        },
+        "arc": {
+         "set": {
+          "tuesdays": 0
+         }
         },
         "promiseBroken": [
          "p-tuesday"
@@ -308,23 +387,26 @@
      }
     ]
    },
-   "hint": "Tuesday, six o'clock, the academy pitch"
+   "hint": "It's Tuesday, down by the water",
+   "requires": [
+    "arc.path=='yes'"
+   ]
   },
   {
    "id": "aw-3-kid",
-   "title": "The small lad",
+   "title": "They've got to go back",
    "stage": "3d",
    "n": 2,
    "after": {
     "beat": "aw-1-wall",
     "weeks": [
-     3,
-     10
+     4,
+     9
     ]
    },
    "event": {
     "id": "arc-aw-3-kid",
-    "title": "The small lad",
+    "title": "They've got to go back",
     "category": "club",
     "place": "club:academy",
     "size": "medium",
@@ -338,25 +420,26 @@
      ]
     },
     "setup": [
-     "{if arc.tuesdays==1}The small lad from Tuesday nights is waiting by your car with his dad. He's been released by the academy. He's eleven.{/if}",
-     "{if arc.tuesdays==0}{legend.short} tells you about a lad from Tuesdays. Eleven, small, released. He asks if you'd talk to him.{/if}"
+     "{if !sameClub}You've gone back for your post.{/if}",
+     "{if arc.tuesdays==1}The little lad who goes in after the ball is stood by your car.{/if}{if !arc.tuesdays==1}There's a little lad stood by your car.{/if}",
+     "He's got a carrier bag. There's a pair of wellies in it, with the club's badge on.",
+     "\"I've got to give these back,\" he says. \"I'm not allowed to come any more.\" He's not let go of the bag."
     ],
     "choices": [
      {
-      "id": "talk",
-      "label": "Talk to him. Tell him about your own knock-backs.",
+      "id": "keep",
+      "label": "\"Tell them you lost them.\"",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "You tell him about every time somebody said no. He listens with his mouth open. His dad shakes your hand for too long.",
+        "text": "\"I can't LOSE them,\" he says. \"They're wellies.\" He has a think about it. He goes home in them. It's a dry day. {legend.short}'s on the phone by teatime, asking about some wellies.",
         "effects": {
-         "fans": 3
+         "fans": 2
         },
         "npc": [
          {
           "slot": "legend",
-          "bond": 5,
-          "respect": 3
+          "bond": -2
          }
         ],
         "arc": {
@@ -369,14 +452,14 @@
       ]
      },
      {
-      "id": "ring",
-      "label": "Ring {legend.short}. Ask him to look again.",
+      "id": "in",
+      "label": "Take him back in.",
       "tone": "brave",
       "outcomes": [
        {
-        "text": "He looks again. \"He puts his foot in. Can't teach that.\" The lad's back on Tuesdays, on trial.",
+        "text": "{legend.short} has a look at him. Then he has a look at you. \"He's yours, then,\" he says. \"Tuesdays.\" So that's your Tuesdays gone.",
         "effects": {
-         "fans": 2
+         "energy": -8
         },
         "npc": [
          {
@@ -387,24 +470,28 @@
         ],
         "arc": {
          "set": {
-          "kid": "back"
+          "kid": "back",
+          "tuesdays": 1
          }
         },
-        "cutscene": "cs-drive-call"
+        "cutscene": "cs-kit-room"
        }
       ]
      },
      {
-      "id": "nothing",
-      "label": "Wave and drive off. It's not your place.",
+      "id": "take",
+      "label": "Take the bag off him.",
       "tone": "cold",
       "outcomes": [
        {
-        "text": "You drive off. In the mirror the dad puts his arm round the lad.",
+        "text": "\"Ta,\" he says. He gets on his bike. It's too big for him. You've got a pair of size four wellies on your back seat.",
+        "effects": {
+         "energy": 2
+        },
         "npc": [
          {
           "slot": "legend",
-          "bond": -2
+          "bond": -1
          }
         ],
         "arc": {
@@ -425,23 +512,23 @@
      }
     ]
    },
-   "hint": "The small lad from Tuesdays wants a word"
+   "hint": "There's a little lad stood by your car"
   },
   {
    "id": "aw-4-names",
-   "title": "New names",
+   "title": "That's permanent, that",
    "stage": "3d",
    "n": 3,
    "after": {
-    "beat": "aw-1-wall",
-    "seasons": [
-     1,
-     2
+    "beat": "aw-3-kid",
+    "weeks": [
+     8,
+     18
     ]
    },
    "event": {
     "id": "arc-aw-4-names",
-    "title": "New names",
+    "title": "That's permanent, that",
     "category": "club",
     "place": "club:academy",
     "size": "medium",
@@ -455,20 +542,21 @@
      ]
     },
     "setup": [
-     "A season on. Graduation night at the academy. {legend.short} has a box of marker pens and the tide table in his top pocket.",
-     "{if mem(legend,'came-on-tuesday')}He hands you a pen.{/if}{if mem(legend,'missed-tuesday')}He nods at you. He doesn't hand you a pen.{/if}"
+     "{if !sameClub}He's asked you back for it.{/if}",
+     "They're doing the wall. There's six lads leaving, and one pen. {legend.short}'s in charge of the pen. \"That's permanent, that,\" he says.",
+     "{if mem(legend,'came-on-tuesday') || arc.tuesdays==1}He holds it out to you.{/if}{if mem(legend,'missed-tuesday') && !arc.tuesdays==1}He sees you. He puts the lid back on.{/if}"
     ],
     "choices": [
      {
       "id": "sign",
-      "label": "Sign the wall.",
-      "tone": "brave",
+      "label": "{if arc.tuesdays==1}Take the pen.{/if}{if !arc.tuesdays==1}\"Can I have a go?\"{/if}",
+      "tone": "confident",
       "outcomes": [
        {
         "if": "arc.tuesdays==1",
-        "text": "He's cleared a space for you, between two graduates from the eighties. \"Tuesday nights count,\" he says. You sign it. The marker squeaks.",
+        "text": "You sign it. He blows on it for you. It's a whiteboard pen. It comes over on the Thursday, and that's you gone, and all six lads. He rings the lot of you up to come and do it again.",
         "effects": {
-         "fans": 4,
+         "fans": 2,
          "reputation": 3
         },
         "npc": [
@@ -497,12 +585,12 @@
            3
           ],
           "who": "legend",
-          "line": "\"High water at seven tonight. Your name's still dry. {legend.signoff}\""
+          "line": "\"It's not come over. Your name's gone, but it's not come over. {legend.signoff}\""
          }
         }
        },
        {
-        "text": "\"Graduates only,\" he says, kindly, and takes the pen back. \"Tuesdays would have done it.\"",
+        "text": "\"It's for lads who've been here,\" he says. He's ever so nice about it. He's got his thumb on the lid.",
         "npc": [
          {
           "slot": "legend",
@@ -523,21 +611,21 @@
       ]
      },
      {
-      "id": "kid",
-      "label": "Find the small lad.",
-      "tone": "kind",
+      "id": "round",
+      "label": "Have a walk round the back.",
+      "tone": "calm",
       "outcomes": [
        {
         "if": "arc.kid=='talked' || arc.kid=='back'",
-        "text": "He's twelve now, signed for the under-thirteens, and he's signing the wall. He writes his name, then, small, yours next to it. {legend.short} lets him.",
+        "text": "There's another name down there, right at the bottom, where the water gets to. It's in biro. It's been washed off and done again that many times there's a groove. He's left the biro. You put yours next to it.",
         "effects": {
-         "fans": 4
+         "fans": 2
         },
         "npc": [
          {
           "slot": "legend",
-          "bond": 8,
-          "respect": 5
+          "bond": 6,
+          "respect": 4
          }
         ],
         "remember": [
@@ -553,7 +641,10 @@
         "book": "signed-the-wall"
        },
        {
-        "text": "He isn't there. He stopped coming after he was released. {legend.short} says it happens.",
+        "text": "There's nobody round there. It's wet. You've still got them wellies on your back seat.",
+        "effects": {
+         "fans": -1
+        },
         "npc": [
          {
           "slot": "legend",
@@ -582,7 +673,7 @@
      }
     ]
    },
-   "hint": "A season on, there are new names on the wall"
+   "hint": "They're doing the wall"
   }
  ]
 }

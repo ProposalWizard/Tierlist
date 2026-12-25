@@ -501,7 +501,8 @@
      ]
     },
     "setup": [
-     "There's a lunch on, for the sponsors. The chairman wants you to go round the tables. {kidfan.name} from the club's got a radio, and a list, and a big coat that says STAFF."
+     "There's a lunch on, for the sponsors. The chairman wants you to go round the tables. {kidfan.name} from the club's got a radio, and a list, and a big coat that says STAFF.",
+     "{if mem(kidfan,'came-to-my-debut')}\"You came to my debut,\" she says. \"You clapped a throw-in.\"{/if}"
     ],
     "choices": [],
     "callbacks": [],
