@@ -26,6 +26,7 @@ class BusView extends View {
     if (Math.hypot(a[0] - b[0], a[2] - b[2]) > 25) { out.length = 0; out.push(...b); return out; } // going round again: do not slide back through everything
     return super.between(a, b, k, out);
   }
+  noise(p: Pose) { return { loop: "bus", k: 1, at: { x: p[0], y: 1, z: p[2] } }; }
   place(p: Pose, l: V3): V3 { const c = Math.cos(p[3]), s = Math.sin(p[3]); return { x: p[0] + l.x * c + l.z * s, y: p[1] + l.y, z: p[2] - l.x * s + l.z * c }; }
   local(p: Pose, w: V3): V3 { const c = Math.cos(p[3]), s = Math.sin(p[3]), x = w.x - p[0], z = w.z - p[2]; return { x: x * c - z * s, y: w.y - p[1], z: x * s + z * c }; }
 }

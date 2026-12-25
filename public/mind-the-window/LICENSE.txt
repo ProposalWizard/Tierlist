@@ -51,10 +51,22 @@ Scanned things (some whole, some only for their leaves or paint)
   wooden_cutting_board  https://polyhaven.com/a/wooden_cutting_board
   wooden_ladder_02  https://polyhaven.com/a/wooden_ladder_02
 
+The Street, all from Poly Haven (CC0)
+  belfast_sunset  https://polyhaven.com/a/belfast_sunset
+  asphalt_02  https://polyhaven.com/a/asphalt_02
+  concrete_pavement_02  https://polyhaven.com/a/concrete_pavement_02
+  roof_slates_03  https://polyhaven.com/a/roof_slates_03
+  cardboard_box_01  https://polyhaven.com/a/cardboard_box_01
+  covered_car  https://polyhaven.com/a/covered_car
+  exterior_aircon_unit  https://polyhaven.com/a/exterior_aircon_unit
+  metal_trash_can  https://polyhaven.com/a/metal_trash_can
+  trashbag  https://polyhaven.com/a/trashbag
+
 Letters, both under the SIL Open Font Licence 1.1 (https://openfontlicense.org), cut down to the characters used
   Anton  https://fonts.google.com/specimen/Anton
   Barlow Semi Condensed SemiBold  https://fonts.google.com/specimen/Barlow+Semi+Condensed
 
-Everything else (house, shed, fence, tree, grass, bin, trampoline, mower, goal, washing, the drawings,
+Everything else (house, shed, fence, tree, grass, bin, trampoline, mower, goal, washing, the terraces, bus, van,
+lamps, awning, ladder, bedroom, the drawings,
 every sound in sound/ and all the light) was made for this game by the scripts in tools/toss.
 Four sounds are the site's own: goal-net, crowd-groan, crowd-cheer-small and ui-tap in public/sfx.

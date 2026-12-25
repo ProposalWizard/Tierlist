@@ -73,7 +73,7 @@ void main() {
   #ifdef STILL
     vec3 soft = max(vSoft, vec3(.055, .05, .045)); float sun = clamp(vSunPaint.x, 0., 1.); // cracks are dark, never black
     #ifdef LAMPS
-      soft = soft * skyT() + vLamp * lampOn(vP);
+      soft = soft * skyT() + vLamp * lampOn(vP) + spill(vP, vN);
     #endif
     #ifdef SHEET
       float edge = 1.;

@@ -77,9 +77,10 @@ float blurOf(vec3 p) { float d = distance(p, uEye); return uFocus.w * max(smooth
  *   vec3 softGround(vec2 g)    the soft light on the ground at x, z
  *   vec3 skyT()                the sky's colour now against when it was baked (1 if the evening never moves on)
  *   vec3 lampAt(vec3 p, vec3 n)  light from lamps on things that move; float lampOn(vec3 p): how far the baked lamps are up
+ *   vec3 spill(vec3 p, vec3 n)  light that was not baked, on things that never move (out of a window)
  */
 /** For a world where the light never changes. */
-export const STEADY = "vec3 skyT() { return vec3(1.); } vec3 lampAt(vec3 p, vec3 n) { return vec3(0.); } float lampOn(vec3 p) { return 0.; }\n";
+export const STEADY = "vec3 skyT() { return vec3(1.); } vec3 lampAt(vec3 p, vec3 n) { return vec3(0.); } vec3 spill(vec3 p, vec3 n) { return vec3(0.); } float lampOn(vec3 p) { return 0.; }\n";
 export let LIGHT = "";
 export function useLight(w: { lmax: number; panoMax: number; glsl: string }) { LIGHT = HEAD(w.lmax) + w.glsl + TAIL(w.panoMax); }
 

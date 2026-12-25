@@ -103,6 +103,8 @@ export interface NextLeg extends Leg {
 export interface Mood { rain?: number; night?: number; wind?: number; /** street lamps, if they do not simply follow the night */ lamps?: number }
 
 export interface Level extends Leg {
+  /** Still being built: not in the game yet (see worlds.ts). */
+  held?: boolean;
   id: string;
   name: string;
   /** Which world it is played in (lib/toss/sets/). */

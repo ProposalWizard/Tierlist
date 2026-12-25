@@ -200,10 +200,10 @@ def build_bedroom():
     for i in range(16): box(w_, ((D - .1), .02, .205), T(x + D / 2 + .1, fl - .01, r0 + (i + .5) * .2125), .003, (5, 0, 0), 0, (2, 2), None, vary((1.5, 1.4, 1.3, 0), .15), "-y")
     plain(p, (.03, .14, r1 - r0), T(xb - .015, fl + .07, cz), WHITE_, .005, (0, 0, 8))
     # window: two casements thrown open, a sill inside and out
-    tn = WHITE_; q = bag("plain@r"); t = .055; bar = lambda B, y, z, sy, sz, M=I4, d=.06, xx=0.: plain(B, (d, sy, sz), M @ T(xx, y, z), tn, .005)
+    tn = WHITE_; q = bag("plain@r"); t = .08; bar = lambda B, y, z, sy, sz, M=I4, d=.06, xx=0.: plain(B, (d, sy, sz), M @ T(xx, y, z), tn, .005)
     F0 = T(x + .10, 0, 0); bar(q, y0 + t / 2, cz, t, z1 - z0, F0); bar(q, y1 - t / 2, cz, t, z1 - z0, F0); bar(q, (y0 + y1) / 2, z0 + t / 2, y1 - y0, t, F0); bar(q, (y0 + y1) / 2, z1 - t / 2, y1 - y0, t, F0); stone(bag("slab@r"), (.24, .08, z1 - z0 + .24), T(x - .04, y0 - .04, cz), skip="+x"); plain(p, (.2, .03, z1 - z0 + .1), T(x + .24, y0 - .0, cz), WHITE_)
     for s, ze in ((1, z1 - .03), (-1, z0 + .03)): # hinged at the outer edges, swung out over the street
-        L = (z1 - z0) / 2 - .04; M = T(x + .03, 0, ze) @ RY(-s * 98); hh = y1 - y0 - .1; bar(q, y0 + .08, -s * L / 2, .045, L, M, .04); bar(q, y1 - .08, -s * L / 2, .045, L, M, .04); bar(q, (y0 + y1) / 2, -s * .022, hh, .045, M, .04); bar(q, (y0 + y1) / 2, -s * (L - .022), hh, .045, M, .04); sheet(bag("glass@r"), (0, y0 + .1, -s * (L - .04)), (0, 0, s * (L - .08)), (0, hh - .1, 0), 2, 2, tint=(.05, .06, .07, .15), M=M)
+        L = (z1 - z0) / 2 - .04; M = T(x + .03, 0, ze) @ RY(-s * 156); hh = y1 - y0 - .1; bar(q, y0 + .08, -s * L / 2, .045, L, M, .04); bar(q, y1 - .08, -s * L / 2, .045, L, M, .04); bar(q, (y0 + y1) / 2, -s * .022, hh, .045, M, .04); bar(q, (y0 + y1) / 2, -s * (L - .022), hh, .045, M, .04); sheet(bag("glass@r"), (0, y0 + .1, -s * (L - .04)), (0, 0, s * (L - .08)), (0, hh - .1, 0), 2, 2, tint=(.05, .06, .07, .15), M=M)
     # curtains blowing out a little, a bed under the window's far side, a lamp, a shelf with a cup, a scarf and a round mirror on the wall
     for s, ze in ((1, z1 + .16), (-1, z0 - .16)):
         us = np.linspace(0, .34, 15); vs = np.linspace(y0 - .5, y1 + .12, 8); P = []; 

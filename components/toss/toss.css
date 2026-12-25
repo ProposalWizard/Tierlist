@@ -84,6 +84,8 @@
 .mw-near h2 { position: absolute; top: 40.5%; left: 0; right: 0; margin: 0; text-align: center; font: 400 min(9.4vw, 40px)/1 "MW Big", "Anton", Impact, sans-serif; text-transform: uppercase; text-shadow: 0 2px 14px rgba(14, 10, 0, .7); }
 .mw-near > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .mw-near button { position: absolute !important; width: 92px; height: 84px; margin: -46px 0 0 -46px; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-shadow: 0 2px 10px rgba(14, 10, 0, .75); }
+.mw-near nav button { left: 50%; top: 11.5%; width: 220px; height: 48px; margin: 0 0 0 -110px; flex-direction: row; gap: 8px; font: 400 23px/1 "MW Big", "Anton", Impact, sans-serif; text-transform: uppercase; }
+.mw-near nav svg { transform: rotate(90deg); }
 .mw-near b { font-size: 50px; line-height: .98; }
 .mw-near button > span { display: flex; gap: 2px; filter: drop-shadow(0 1px 3px rgba(14, 10, 0, .7)); }
 .mw-near button[data-here] b { color: var(--gold); font-size: 62px; }

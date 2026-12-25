@@ -54,6 +54,8 @@ export abstract class View {
   show(_p: Pose, _t: number): void {}
   /** Part of the way from one pose to another. Turning things turn, they do not squash. */
   between(a: Pose, b: Pose, k: number, out: Pose = []): Pose { for (let i = 0; i < b.length; i++) out[i] = a[i] + (b[i] - a[i]) * k; return out; }
+  /** For a toy that runs: which of the world's loops, how loud, and where it is. */
+  noise(_p: Pose): { loop: string; k: number; at: { x: number; y: number; z: number } } | null { return null; }
   /** For a toy a ball can ride on: a spot on it to a place in the world, and back. */
   place(_p: Pose, l: { x: number; y: number; z: number }): { x: number; y: number; z: number } { return l; }
   local(_p: Pose, w: { x: number; y: number; z: number }): { x: number; y: number; z: number } { return w; }

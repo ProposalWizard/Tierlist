@@ -38,5 +38,11 @@ export const STREET_ART: WorldArt = {
     dish: <><path d="M5 5a10.5 10.5 0 0 0 14 14zM12 12l4.5-4.5M10 17l-2 4h6" /><circle cx="17" cy="7" r="1.3" /></>,
   },
   map: { level: MAP, shot: mapShot, stops: [[0.5, 0.93], [0.78, 0.87], [0.8, 0.77], [0.52, 0.735], [0.22, 0.72], [0.2, 0.625], [0.47, 0.6], [0.76, 0.6], [0.72, 0.51], [0.45, 0.49]] },
-  bed: { file: "street", loop: [0.04, 24.04], gain: 0.5 },
+  bed: { file: "street/street", loop: [0.04, 24.04], gain: 0.55 },
+  voice: {
+    folder: "street", sets: { wet: 3, panel: 2, roof: 2, canvas: 2, slate: 2, seat: 2 }, ones: ["alarm", "pipe", "spout", "gate", "van", "ladder", "lamp", "dish", "switch"],
+    on: { tarmac: ["wet", 0.8, 1], pave: ["wet", 0.75, 1.1], slab: ["wet", 0.75, 1.14], canvas: ["canvas", 0.95, 1], roof: ["roof", 1, 1], panel: ["panel", 0.85, 1], deck: ["panel", 0.7, 0.8], seat: ["seat", 0.7, 1], slate: ["slate", 0.8, 1] },
+    does: { alarm: ["alarm", 0.42], "pipe.in": ["pipe", 0.7], "pipe.out": ["spout", 0.7], "gate.open": ["gate", 0.7], "van.open": ["van", 0.85], "ladder.fall": ["ladder", 0.8], "lamp.on": ["lamp", 0.8], ring: ["dish", 0.9], light: ["switch", 0.8] },
+    loops: { rain: { loop: [0.04, 8.04], gain: 0.5 }, bus: { loop: [0.04, 4.04], gain: 0.55 } },
+  },
 };

@@ -16,6 +16,8 @@ vec3 lampAt(vec3 p, vec3 n) {
   vec3 q = vec3(${f(-S.road.front + 0.75)}, 2.35, 3.6) - p; float r = max(dot(q, q), .4); s += vec3(1., .60, .28) * (3. / r) * (.4 + .6 * max(dot(n, normalize(q)), 0.)) * max(uLampK, .25) * step(${f(-S.road.front)}, p.x);
   return s;
 }
+// ---- the open bedroom window lights the wall and the frame round it
+vec3 spill(vec3 p, vec3 n) { vec3 d = vec3(${f(S.road.front - 0.55)}, ${f((S.bedroom.y[0] + S.bedroom.y[1]) / 2)}, ${f((S.bedroom.z[0] + S.bedroom.z[1]) / 2)}) - p; float r = dot(d, d); return r > 16. || p.x > ${f(S.road.front + 0.12)} ? vec3(0.) : vec3(1., .66, .36) * uBed * (.55 / (r + .55)) * (.35 + .65 * max(dot(n, d / sqrt(r)), 0.)) * smoothstep(16., 6., r); }
 // ---- the sun is low behind the right-hand roofs: work out where its ray crosses the line of the gutters
 float sunAt(vec3 p) {
   float s = 1.;

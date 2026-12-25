@@ -49,9 +49,11 @@ class Tub extends ToyBody {
     this.parts = [box(f, id, "side", sf, [w - t, h / 2, 0], [t, h / 2, d]), box(f, id, "side", sf, [-w + t, h / 2, 0], [t, h / 2, d]), end(1), end(-1), box(f, id, "floor", kind === "skip" ? "soil" : "plastic", [0, floor / 2, 0], [w, floor / 2, low]),
       ...([[-w, -d, w, -d], [w, -d, w, d], [w, d, -w, d], [-w, d, -w, -d]] as const).map((e) => collider(f, { k: "rod", a: v3(e[0], h, e[1]), b: v3(e[2], h, e[3]), r: kind === "skip" ? 0.035 : 0.012 }, id, "rim", sf))];
   }
-  partOf(part: string, b: V3) { if (part !== "side") return part; const q = toLocal(this.f, b); return Math.abs(q.x) < this.w && Math.abs(q.z) < this.d - (1 - q.y / this.h) * (this.d - this.low) ? "inside" : "outside"; }
+  partOf(part: string, b: V3) { if (part !== "side") return part; return this.within(toLocal(this.f, b)) ? "inside" : "outside"; }
+  /** The ends slope: under the overhang is outside. */
+  private within(q: V3) { return Math.abs(q.x) < this.w && Math.abs(q.z) < this.d - (1 - q.y / this.h) * (this.d - this.low); }
   mouth() { return { p: v3(this.f.p.x, this.f.p.y + this.h, this.f.p.z), r: Math.min(this.w, this.d), n: Y, box: [this.w, this.d] as [number, number], u: rot(this.f.m, X) }; }
-  holds(b: Ball) { const q = toLocal(this.f, b.p); return q.y < this.h && q.y > 0 && Math.abs(q.x) < this.w && Math.abs(q.z) < this.d && slow(b, this.f, this.h - q.y); }
+  holds(b: Ball) { const q = toLocal(this.f, b.p); return q.y < this.h && q.y > this.floor && this.within(q) && slow(b, this.f, this.h - q.y); }
 }
 
 export class Car extends ToyBody {
