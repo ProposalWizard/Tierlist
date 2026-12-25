@@ -45,7 +45,47 @@
    "His team won four two."
   ]
  ],
- "sounds": [],
+ "sounds": [
+  {
+   "f": "10-good-spell",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "from": 0.5,
+   "in": 0.3,
+   "out": 0.6,
+   "duck": 4
+  },
+  {
+   "f": "door_wood",
+   "at": "hid",
+   "off": 0.78,
+   "to": "hid",
+   "toff": 0.4,
+   "lufs": -24,
+   "duck": 2,
+   "out": 0.2
+  },
+  {
+   "f": "door_wood",
+   "at": "shut",
+   "off": 0.12,
+   "lufs": -19,
+   "duck": 1,
+   "to": "shake",
+   "out": 0.2
+  },
+  {
+   "f": "crowd_roar",
+   "at": "win",
+   "lufs": -23,
+   "duck": 6,
+   "to": "end",
+   "in": 0.1,
+   "out": 0.5
+  }
+ ],
  "spell": {},
  "world": "cast",
  "size": [

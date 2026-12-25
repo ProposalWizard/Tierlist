@@ -30,7 +30,7 @@ export interface FileRow {
 }
 /** What a file is for. When the upload finishes the hub puts it there by itself. */
 export type FileUse =
-  | { to: "version"; videoId: string; note?: string; group?: string; of?: number; index?: number }
+  | { to: "version"; videoId: string; note?: string; group?: string; of?: number; index?: number; /** The number in its own name ("v3"). Used when nothing here has it or a higher one. */ n?: number }
   | { to: "poster"; versionId: string } | { to: "sheet"; versionId: string } | { to: "cover"; videoId: string } | { to: "swipe"; swipeId: string }
   | { to: "swipe-thumb"; swipeId: string } | { to: "swipe-sheet"; swipeId: string } | { to: "board"; boardId: string } | { to: "doc"; docId: string } | { to: "account"; accountId: string } | { to: "loose" };
 
@@ -111,6 +111,7 @@ export interface VideoCard extends Video {
 export interface TargetView extends Target { account: Pick<Account, "id" | "name" | "platform" | "how" | "handle" | "state" | "url">; problems: Problem[]; text: { title: string; text: string } }
 export interface PostView extends Post {
   targets: TargetView[]; problems: Problem[]; missed: boolean;
+  /** Changes whenever something a yes covers changes. Send it back with the yes. */ mark: string;
   video: { id: string; code: string; title: string; kind: Kind; poster: string | null; who: string | null };
   version: { id: string; n: number; approved: boolean };
   /** Everything a person needs to post by hand. */

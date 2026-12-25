@@ -53,6 +53,8 @@ export const lengthFor = (p: Platform, s: string) => (p === "x" ? xLength(s) : s
 
 export const cleanTag = (t: string) => t.trim().replace(/^#+/, "").replace(/[^\p{L}\p{N}_]/gu, "");
 export const cleanTags = (ts: string[] | undefined) => { const seen = new Set<string>(); return (ts ?? []).map(cleanTag).filter((t) => t && !seen.has(t.toLowerCase()) && seen.add(t.toLowerCase())); };
+/** Tags that sort our own things (not hashtags): "#Quiz", "quiz" and " Quiz" are one tag, written the way it was first. A to Z. */
+export const tidyTags = (ts: readonly string[]): string[] => { const m = new Map<string, string>(); for (const t of ts) { const v = t.replace(/^\s*#+/, "").trim(); if (v && !m.has(v.toLowerCase())) m.set(v.toLowerCase(), v); } return [...m.values()].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base", numeric: true })); };
 /** "#football #ucl" typed by a person → ["football","ucl"] */
 export const readTags = (s: string) => cleanTags(s.split(/[\s,]+/));
 
@@ -75,7 +77,7 @@ export function fitWords(base: Words & { title: string }, p: Platform, k: Kind, 
   const room = l.captionMax == null ? null : l.captionMax - (lengthFor(p, sentText(p, k, { caption: "x", hashtags: tags, link }).text) - 1) - (foot ? lengthFor(p, foot) + 2 : 0);
   const fit = (s: string) => [cut(s, room, p), foot].filter(Boolean).join("\n\n");
   if (l.hasTitle && p !== "facebook_page") return clean({ title: cut(title, l.titleMax), caption: fit(cap || title), hashtags: tags, tags: p === "youtube" ? keywords(base) : undefined, link, firstComment: base.firstComment });
-  const caption = !cap ? title : same(cap, title) ? cap : `${title}${p === "tiktok" || p === "x" ? " " : "\n\n"}${cap}`;
+  const caption = !cap ? title : same(cap, title) ? cap : `${title}${p === "tiktok" || p === "x" ? "\n" : "\n\n"}${cap}`;
   return clean({ title: l.hasTitle ? cut(title, l.titleMax) : undefined, caption: fit(p === "x" && room != null && lengthFor(p, caption) > room ? title : caption), hashtags: tags, link, firstComment: base.firstComment });
 }
 function keywords(base: Words & { title: string }): string[] {

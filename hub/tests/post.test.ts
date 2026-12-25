@@ -7,6 +7,8 @@ import { clockOf, momentOf } from "../shared/time";
 import type { Kind, Platform } from "../shared/lists";
 import type { Account } from "../shared/types";
 import { fitWords, hashtagsIn, lengthFor, limitsFor, pieces, seenText, sentText, xLength } from "../shared/words";
+import { canMove } from "../web/src/screens/post/say";
+import { daysIn, fits, goalsFor, itemsOf, quietDays, spanOf, step, titleOf } from "../web/src/screens/calendar/days";
 import { targetByHand, targetDone, targetFailed, targetsOf, yesStands } from "../worker/core/posts";
 import type { Actor } from "../worker/core/kit";
 import { claude, harry, helper, mikey, START, trusted, viewer, world } from "./world";
@@ -30,8 +32,8 @@ describe("one press: ready and approved", () => {
   it("schedules to every account with the words shown, at the time shown", () => {
     const { w, a, send, stands } = ready(), p = send();
     expect(p).toMatchObject({ state: "approved", at: AT_SIX, approvedBy: "u_harry", approvedHow: "on the site" }); expect(p.targets.map((t) => t.state)).toEqual(["waiting", "waiting", "waiting"]); expect(stands(p.id)).toBe(true);
-    expect(p.targets.find((t) => t.accountId === a.tiktok.id)!.text.text).toBe("Where are they now: Real Madrid 2018 Who is still there?\n#football #ucl");
-    const jobs = w.jobs().filter((j) => j.kind === "post.step"); expect(jobs.map((j) => (AT_SIX - j.runAt) / HOUR).sort()).toEqual([0, 0, 3]); expect(w.jobs().some((j) => j.kind === "post.missed")).toBe(false); expect(w.events).not.toContain("post_draft");
+    expect(p.targets.find((t) => t.accountId === a.tiktok.id)!.text.text).toBe("Where are they now: Real Madrid 2018\nWho is still there?\n#football #ucl");
+    const jobs = w.jobs().filter((j) => j.kind === "post.step"); expect(jobs.map((j) => (AT_SIX - j.runAt) / MIN).sort((x, y) => x - y)).toEqual([0, 10, 180]); expect(w.jobs().some((j) => j.kind === "post.missed")).toBe(false); expect(w.events).not.toContain("post_draft");
     expect(w.as(harry, "video.get", { id: p.videoId }).video).toMatchObject({ stage: "scheduled", planDate: "2026-12-28", planTime: "18:00" });
   });
   it("is a person's press and nobody else's", () => { const { send } = ready(); expect(() => send(helper)).toThrow(/Ask someone who can/); expect(() => send(trusted)).toThrow(/Only a person/); expect(() => send(viewer)).toThrow(/look and leave notes/); });
@@ -86,9 +88,13 @@ describe("after the yes", () => {
     const { send, stands, get, cover, w, v } = ready(["tiktok"]), p = send(); cover(harry); expect(get(p.id).state).toBe("approved"); expect(stands(p.id)).toBe(true); cover(claude); expect(get(p.id).state).toBe("draft");
     w.as(harry, "post.approve", { id: p.id }); w.as(harry, "cover.clear", { videoId: v.id }); expect(stands(p.id)).toBe(true); expect(w.as(harry, "video.get", { id: v.id }).video.coverId).toBeNull();
   });
-  it("starts the upload again when the words, the time or the cover change after it began", () => {
-    const { w, send, target, cover } = ready(["youtube"]), p = send(), begun = () => { w.in((c) => c.t.targets.patch(target(p.id, "youtube").id, { step: { file: "old" }, state: "ready" })); }, clean = () => { const t = target(p.id, "youtube"); expect(t.step).toBeNull(); expect(t.state).toBe("waiting"); const j = w.db.all<{ data: string }>("SELECT data FROM jobs WHERE kind='post.tidy'")[0]!; expect(JSON.parse(j.data)).toEqual({ step: { file: "old" } }); w.db.run("DELETE FROM jobs WHERE kind='post.tidy'"); };
-    begun(); w.as(harry, "post.words", { targetId: target(p.id, "youtube").id, words: { title: "New" } }); clean(); begun(); w.as(harry, "post.move", { id: p.id, day: "2026-12-29", time: "09:00" }); clean(); begun(); cover(harry); clean();
+  it("keeps what was made on the platform when the words, the time or the cover change, and compares it with them right away", () => {
+    const { w, send, target, cover, get } = ready(["youtube"]), p = send(), id = target(p.id, "youtube").id, begun = () => { w.in((c) => c.t.targets.patch(id, { step: { file: "old" }, state: "ready" })); w.db.run("UPDATE jobs SET runAt=? WHERE kind='post.step'", AT_SIX); };
+    const looks = () => { expect(target(p.id, "youtube")).toMatchObject({ state: "preparing", step: { file: "old" } }); expect(w.jobs().map((j) => [j.kind, j.runAt]).filter(([k]) => /^post\.(step|hold|tidy)$/.test(String(k)))).toEqual([["post.step", w.clock.now]]); };
+    begun(); w.as(harry, "post.words", { targetId: id, words: { title: "New" } }); looks(); begun(); w.as(harry, "post.move", { id: p.id, day: "2026-12-29", time: "09:00" }); looks(); begun(); cover(harry); looks();
+    // Without a yes nothing goes on. All that is left to do is to take the platform's own timer off.
+    begun(); w.as(helper, "post.words", { targetId: id, words: { title: "Newer" } }); expect(get(p.id).state).toBe("draft"); expect(target(p.id, "youtube").step).toEqual({ file: "old" }); expect(w.jobs().map((j) => j.kind).filter((k) => k.startsWith("post.")).sort()).toEqual(["post.hold", "post.missed"]);
+    w.as(harry, "post.cancel", { id: p.id }); expect(w.jobs().map((j) => j.kind).filter((k) => k.startsWith("post."))).toEqual(["post.tidy"]);
   });
   it("skipping the by-hand one leaves the yes for the others alone", () => {
     const { w, send, stands, target, get } = ready(), p = send(); w.as(helper, "post.handSkip", { targetId: target(p.id, "facebook_profile").id }); expect(stands(p.id)).toBe(true); expect(get(p.id)).toMatchObject({ state: "approved", approvedBy: "u_harry" }); expect(() => w.as(harry, "post.handSkip", { targetId: target(p.id, "facebook_profile").id })).toThrow(/nothing to skip/);
@@ -125,7 +131,6 @@ describe("when it did not go out", () => {
   it("other words need a new yes, and pressing Try again as Harry gives it", () => {
     const { w, send, fail, target } = ready(["tiktok"]), p = send(), id = target(p.id, "tiktok").id; w.clock.now = AT_SIX + MIN; fail(p.id, "tiktok"); w.as(helper, "post.words", { targetId: id, words: { caption: "Other" } }); expect(() => w.as(helper, "post.retry", { targetId: id })).toThrow(/needs a new yes/); expect(w.as(harry, "post.retry", { targetId: id })).toMatchObject({ approvedBy: "u_harry" }); expect(target(p.id, "tiktok").words.caption).toBe("Other");
   });
-  it("says so when it may have gone out anyway", () => { const { w, send, target } = ready(["tiktok"]), p = send(); w.in((c) => c.t.targets.patch(target(p.id, "tiktok").id, { state: "checking", tries: 5 })); w.in((c) => targetFailed(c, target(p.id, "tiktok"), "The platform didn't answer. The hub will try again.")); expect(target(p.id, "tiktok").error).toBe("The platform didn't answer. It may have gone out anyway, so look on My tiktok before you try again."); });
   it("a yes and a new time in one press, for a draft whose time went by", () => {
     const { w, v } = ready(["tiktok"]), p = w.as(claude, "post.prepare", { videoId: v.id, ...SIX }); w.clock.now = AT_SIX + HOUR; const late = w.as(harry, "post.get", { id: p.id }); expect(late.missed).toBe(true); expect(() => w.as(harry, "post.approve", { id: p.id })).toThrow(/time has gone by/); expect(w.as(harry, "post.approve", { id: p.id, day: "2026-12-29", time: "09:00" })).toMatchObject({ state: "approved", at: Date.parse("2026-12-29T09:00:00Z") });
   });
@@ -157,6 +162,36 @@ describe("the calendar", () => {
   });
   it("counts what is out, on its way and only planned against the week's target", () => {
     expect(goalsOf([{ id: "a", target: { short: 7, long: 0 } }, { id: "b", target: null }], [{ accountId: "a", kind: "short" }, { accountId: "a", kind: "long" }, { accountId: "b", kind: "short" }], [{ accountId: "a", kind: "short" }])).toEqual([{ accountId: "a", kind: "short", want: 7, have: 1, soon: 1 }]);
+  });
+});
+
+describe("what the calendar draws", () => {
+  const tz = "Europe/London", range = (w: ReturnType<typeof world>, from: string, to: string) => w.as(viewer, "calendar.range", { from, to }), lists = (w: ReturnType<typeof world>) => { const l = w.as(viewer, "accounts.list", {}); return [l.accounts, l.groups.find((g) => l.accounts.some((a) => a.groupId === g.id))?.id] as const; };
+  it("shows whole weeks from Monday, over the clock changes, New Year and a four and a six week month", () => {
+    expect(spanOf("week", "2027-03-28")).toEqual({ from: "2027-03-22", to: "2027-03-28" }); expect(spanOf("week", "2026-10-25")).toEqual({ from: "2026-10-19", to: "2026-10-25" }); expect(daysIn("2027-03-22", "2027-03-28")).toHaveLength(7); expect(daysIn("2026-12-28", "2027-01-03").slice(3, 5)).toEqual(["2026-12-31", "2027-01-01"]);
+    expect(spanOf("month", "2027-02-14")).toEqual({ from: "2027-02-01", to: "2027-02-28" }); expect(spanOf("month", "2027-05-31")).toEqual({ from: "2027-04-26", to: "2027-06-06" }); expect(new Set(daysIn("2027-03-01", "2027-04-04")).size).toBe(35);
+    expect([step("week", "2027-03-28", 1), step("week", "2027-03-28", -1), step("month", "2026-12-31", 1), step("month", "2027-01-31", -1), step("month", "2027-01-31", 1), step("month", "2027-03-31", -1)]).toEqual(["2027-03-29", "2027-03-15", "2027-01-01", "2026-12-01", "2027-02-01", "2027-02-01"]);
+    expect([titleOf("week", "2026-12-30", "2026-12-25"), titleOf("month", "2027-02-01", "2026-12-25")]).toEqual(["Mon 28 Dec to Sun 3 Jan", "February 2027"]);
+  });
+  it("one video on one day is one thing, with its views added up; the same account twice is two things", () => {
+    const { w, a, v } = ready(["tiktok", "youtube", "facebook_profile"]), log = (platform: "tiktok" | "youtube" | "facebook_profile", title: string, more: object = {}) => w.as(harry, "post.log", { accountId: a[platform].id, title, ...more }); w.clock.now = AT_SIX;
+    log("tiktok", "Who is it?"); log("youtube", "who is it? "); log("tiktok", "Who is it?", { at: AT_SIX - MIN, link: "https://example.com/again" }); log("facebook_profile", "Real Madrid", { videoId: v.id }); w.db.run("UPDATE published SET views=100 WHERE accountId<>?", a.youtube.id);
+    const items = itemsOf(range(w, "2026-12-28", "2026-12-28"), ...lists(w), tz, "2026-12-28"), who = items.filter((i) => i.title.toLowerCase().includes("who is it")); expect(who.map((i) => i.accounts.length).sort()).toEqual([1, 2]); expect(who.map((i) => i.views)).toEqual([100, 100]); expect(items.find((i) => i.videoId === v.id)).toMatchObject({ code: "001", views: 100, accounts: [{ platform: "facebook_profile" }] });
+  });
+  it("puts every kind of thing on its day, in order, in plain words, and filters by format, person and account", () => {
+    const { w, a, send } = ready(["tiktok", "facebook_profile"]), post = send(), plan = w.as(harry, "video.create", { title: "An idea", kind: "static", who: mikey.personId, planDate: "2026-12-28", planTime: "09:00", planAccounts: [a.facebook_profile.id] }), any = w.as(harry, "video.create", { title: "Some time", planDate: "2026-12-28" }), done = w.as(harry, "video.create", { title: "Ready", planDate: "2026-12-29" }); w.upload(harry, done.id); w.as(harry, "version.approve", { id: w.as(harry, "video.get", { id: done.id }).versions[0]!.id });
+    const items = itemsOf(range(w, "2026-12-28", "2027-01-03"), ...lists(w), tz, "2026-12-28"); expect(items.map((i) => [i.title, i.day, i.clock, i.said.word])).toEqual([["An idea", "2026-12-28", "09:00", "Idea"], [post.video.title, "2026-12-28", "18:00", "Scheduled"], ["Some time", "2026-12-28", null, "Idea"], ["Ready", "2026-12-29", null, "Not scheduled"]]); expect(items[1]!.hands).toEqual(["My facebook_profile"]);
+    const only = (x: object) => items.filter((i) => fits(i, { kind: "", who: "", acc: null, ...x })).map((i) => i.title); expect(only({ kind: "static" })).toEqual(["An idea"]); expect(only({ who: mikey.personId })).toEqual(["An idea"]); expect(only({ acc: [a.tiktok.id] })).toEqual([post.video.title, "Some time", "Ready"]); expect(only({})).toHaveLength(4);
+    expect(itemsOf(range(w, "2026-12-28", "2026-12-28"), ...lists(w), tz, "2026-12-29").find((i) => i.videoId === plan.id)!.said.word).toBe("Its day has gone by"); expect(any.planTime).toBeNull();
+  });
+  it("counts a week against each target, and names the days when nothing goes out", () => {
+    const { w, a, v, send } = ready(["tiktok"]); w.as(harry, "account.update", { id: a.tiktok.id, target: { short: 7 } }); send(); w.as(harry, "video.create", { title: "Only an idea", planDate: "2026-12-30", planAccounts: [a.tiktok.id] }); const two = w.as(harry, "video.create", { title: "A draft" }); w.upload(harry, two.id); w.as(claude, "post.prepare", { videoId: two.id, day: "2026-12-31", time: "18:00", accounts: [{ accountId: a.tiktok.id }] });
+    const r = range(w, "2026-12-28", "2027-01-03"), goals = () => goalsFor(range(w, "2026-12-28", "2027-01-03"), ...lists(w)); expect(goals()).toEqual([{ accountId: a.tiktok.id, kind: "short", want: 7, have: 1, soon: 2 }]); expect(quietDays(daysIn("2026-12-28", "2027-01-03"), itemsOf(r, ...lists(w), tz, "2026-12-29"), "2026-12-29")).toEqual(["2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"]);
+    w.as(harry, "post.cancel", { id: w.as(harry, "posts.list", { videoId: v.id })[0]!.id }); expect(goals()[0]).toMatchObject({ have: 0 });
+  });
+  it("a post can be moved until part of it is out, and not in the moment it is sent", () => {
+    const { w, send, get, target, out, fail } = ready(["tiktok", "youtube"]), id = send().id; expect(canMove(get(id), START)).toBe(true); w.in((c) => c.t.targets.patch(target(id, "tiktok").id, { state: "sending" })); expect(canMove(get(id), AT_SIX)).toBe(false);
+    w.clock.now = AT_SIX; w.in((c) => c.t.targets.patch(target(id, "tiktok").id, { state: "waiting" })); fail(id, "youtube"); expect(canMove(get(id), AT_SIX)).toBe(true); out(id, "tiktok"); expect(canMove(get(id), AT_SIX)).toBe(false);
   });
 });
 

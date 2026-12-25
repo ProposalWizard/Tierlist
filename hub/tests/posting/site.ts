@@ -1,0 +1,126 @@
+/**
+ * The hub in a box, for tests: the real profile object with its real clock and rules, on a database in memory, with storage and time
+ * that only move when the test says so. It can be stopped in the middle of anything and started again, like Cloudflare does.
+ */
+import { DatabaseSync, type StatementSync } from "node:sqlite";
+import { vi } from "vitest";
+import { HUB, type Actor } from "../../worker/core/kit";
+import type { Engine } from "../../worker/engine/engine";
+import type { ArgsOf, ResultOf, RuleName } from "../../worker/core/areas";
+import type { Reply } from "../../worker/lib/reply";
+import { seal } from "../../worker/lib/secret";
+import type * as T from "../../shared/types";
+import { Judge, type Answer, type Ask, type Seen } from "./judge";
+
+const seeded = vi.hoisted(() => ({ next: null as null | (() => number) }));
+vi.mock("cloudflare:workers", () => ({ DurableObject: class { constructor(readonly ctx: unknown, readonly env: unknown) {} } }));
+vi.mock("../../worker/engine/platforms", async () => ({ adapterFor: (await import("./pretend")).pretendFor }));
+// Names of rows come from the same dice as everything else, so one seed is always exactly the same run.
+vi.mock("node:crypto", async (real) => { const all = await real<typeof import("node:crypto")>(); return { ...all, randomBytes: (n: number) => (seeded.next ? Buffer.from(Array.from({ length: n }, () => Math.floor(seeded.next!() * 256))) : all.randomBytes(n)) }; });
+Object.assign(globalThis, { WebSocketRequestResponsePair: class {} });
+const { Space } = await import("../../worker/space");
+
+const SEC = 1000, MIN = 60_000, turn = setImmediate, SECRET = "only-for-the-tests-0123456789-0123456789";
+export type Dice = ReturnType<typeof dice>;
+/** The same number always gives the same run. */
+export function dice(seed: number) {
+  let s = seed | 0; const r = () => { s = (s + 0x6d2b79f5) | 0; let x = Math.imul(s ^ (s >>> 15), 1 | s); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  const n = (k: number) => Math.floor(r() * k); return { r, n, may: (p: number) => r() < p, one: <X,>(a: readonly X[]) => a[n(a.length)]!, some: <X,>(a: readonly X[], p: number) => a.filter(() => r() < p) };
+}
+
+/** Time that moves only when told, and does what is due on the way. */
+export class Time {
+  private q: { at: number; n: number; run: () => void }[] = []; private n = 0;
+  constructor(public now: number) {}
+  at(ms: number, run: () => void) { const at = Math.max(ms, this.now); let i = this.q.length; while (i && this.q[i - 1]!.at > at) i--; this.q.splice(i, 0, { at, n: this.n++, run }); }
+  /** Everything that can happen without time moving. */
+  still = () => new Promise<void>((done) => { turn(done); });
+  async to(ms: number) { while (this.q.length && this.q[0]!.at <= ms) { const x = this.q.shift()!; this.now = Math.max(this.now, x.at); x.run(); await this.still(); } this.now = Math.max(this.now, ms); }
+  on = (ms: number) => this.to(this.now + ms);
+}
+
+/** What happens to one request on its way: when it is carried out (never, if null), when the answer comes (never, if null), and what it says. */
+export interface Fate { done: number | null; answer: number | null; says?: 500 | 401 | "no"; /** The request can't even be given up: it just hangs. */ deaf?: boolean }
+export const FINE: Fate = { done: 300, answer: 400 };
+
+export interface World { time: Time; judge: Judge; sites: Map<string, Site>; fate: (a: Ask, site: Site) => Fate; log: string[]; end: () => void }
+/** One world with a clock, a judge and any number of profiles. Call `end` when done. */
+export function world(start: number, o: { seed?: number; fate?: World["fate"]; slow?: () => number } = {}): World {
+  const time = new Time(start), d = dice((o.seed ?? 1) ^ 0x5bd1e995), judge = new Judge((ms, run) => time.at(ms, run), () => time.now, o.slow ?? (() => 8 * SEC)), log: string[] = [];
+  const w: World = { time, judge, sites: new Map(), fate: o.fate ?? (() => FINE), log, end: () => { vi.restoreAllMocks(); vi.unstubAllGlobals(); seeded.next = null; } };
+  seeded.next = d.r; vi.spyOn(Date, "now").mockImplementation(() => time.now); vi.spyOn(console, "warn").mockImplementation((...a) => { log.push(`${new Date(time.now).toISOString().slice(5, 19)}   ! ${a.join(" ")}`); });
+  vi.spyOn(console, "error").mockImplementation((...a) => { judge.wrong.push(`the hub broke: ${a.join(" ")}`); });
+  vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => { const c = new AbortController(); time.at(time.now + ms, () => c.abort(new DOMException("timed out", "TimeoutError"))); return c.signal; });
+  const timers = new Map<number, true>(); let t = 0; vi.stubGlobal("setTimeout", (run: () => void, ms = 0) => { const id = ++t; timers.set(id, true); time.at(time.now + ms, () => { if (timers.delete(id)) run(); }); return id; }); vi.stubGlobal("clearTimeout", (id: number) => { timers.delete(id); });
+  vi.stubGlobal("fetch", (url: string, init: RequestInit) => {
+    const site = w.sites.get(new URL(url).pathname.slice(1))!, life = site.life, a = JSON.parse(String(init.body)) as Ask, here = () => site.life === life && !site.down; judge.leaves(a); const f = w.fate(a, site);
+    log.push(`${new Date(time.now).toISOString().slice(5, 19)}     ${site.id} ${a.do} ${"box" in a ? a.box : "key" in a ? a.key : ""} -> done ${f.done}, answer ${f.answer}${f.says ? ` ${f.says}` : ""}${f.deaf ? " deaf" : ""}`);
+    return new Promise((ok, bad) => {
+      if (!f.deaf) init.signal!.addEventListener("abort", () => { if (here()) bad(init.signal!.reason); }); let got: Answer = {};
+      if (f.done != null) time.at(time.now + f.done, () => { got = judge.does(a); });
+      if (f.answer != null) time.at(time.now + Math.max(f.answer, (f.done ?? 0) + 1), () => { if (here()) ok({ status: f.says === 500 ? 500 : f.says === 401 ? 401 : 200, json: async () => (f.says === "no" ? { no: "Pretend refused the video because it is too long. Make it shorter." } : got) }); });
+    });
+  });
+  return w;
+}
+
+/** One profile on the server. */
+export class Site {
+  readonly db = new DatabaseSync(":memory:"); private readonly made = new Map<string, StatementSync>(); private deep = 0; readonly files = new Map<string, Uint8Array>();
+  space!: InstanceType<typeof Space>; alarm: number | null = null; ringing = 0; private rings = 0; life = 0; down = false; private cron = 0; readonly rights = new Map<string, boolean>();
+  constructor(readonly w: World, readonly id: string, readonly people: Actor[]) { w.sites.set(id, this); for (const p of people) this.rights.set(p.personId, p.canApprove); }
+  /* ---- Cloudflare's side */
+  private sql(sql: string, a: (string | number | null)[]) { let s = this.made.get(sql); if (!s) this.made.set(sql, (s = this.db.prepare(sql))); return s.all(...a); }
+  private storage = {
+    sql: { exec: (sql: string, ...a: (string | number | null)[]) => { const rows = this.sql(sql, a); return { toArray: () => rows }; } },
+    transactionSync: <R,>(fn: () => R): R => { const n = `s${this.deep++}`; this.db.exec(`SAVEPOINT ${n}`); try { const r = fn(); this.db.exec(`RELEASE ${n}`); return r; } catch (e) { this.db.exec(`ROLLBACK TO ${n}`); this.db.exec(`RELEASE ${n}`); throw e; } finally { this.deep--; } },
+    getAlarm: async () => this.alarm, setAlarm: async (at: number) => { this.setAlarm(at); }, deleteAlarm: async () => { this.alarm = null; },
+  };
+  private setAlarm(at: number) { this.alarm = at; this.w.time.at(at, () => { if (this.alarm === at) this.ring(); }); }
+  private bucket = {
+    put: async (k: string, b: Uint8Array) => { this.files.set(k, b); return {}; }, get: async (k: string) => { const b = this.files.get(k); return b ? { arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) } : null; },
+    list: async (o: { prefix: string }) => ({ objects: [...this.files.keys()].filter((k) => k.startsWith(o.prefix)).map((key) => ({ key })) }), delete: async (k: string) => { this.files.delete(k); }, head: async () => null,
+  };
+  /** The clock goes off. Only one can run at a time, and Cloudflare stops it after 15 minutes. */
+  ring() {
+    if (this.down || this.ringing) return; this.alarm = null; const mine = (this.ringing = ++this.rings), life = this.life, still = () => this.life === life && this.ringing === mine;
+    void this.space.alarm().catch(() => { if (still()) this.setAlarm(this.w.time.now + 2 * SEC); }).finally(() => { if (!still()) return; this.ringing = 0; if (this.alarm != null && this.alarm <= this.w.time.now) this.ring(); });
+    this.w.time.at(this.w.time.now + 15 * MIN, () => { if (still()) { this.stop(); this.start(); } });
+  }
+  /** Everything in memory is gone, half-done requests too. What was written down stays. */
+  stop() { this.life++; this.down = true; }
+  start(again = true) {
+    const rang = this.ringing; this.ringing = 0; this.life++; this.down = false; this.space = new Space({ storage: this.storage, setWebSocketAutoResponse() {}, blockConcurrencyWhile: (fn: () => Promise<void>) => fn(), getWebSockets: () => [] } as never, { SITE: "https://hub.test", HUB_SECRET: SECRET, MEDIA: this.bucket } as never);
+    // A clock that was stopped in the middle goes off again. When even that is lost, the quarter-hour call finds the work.
+    if (rang && again) this.setAlarm(this.w.time.now + 2 * SEC); else if (this.alarm != null && this.alarm <= this.w.time.now) this.setAlarm(this.w.time.now);
+    if (!this.cron) { this.cron = 1; const tick = () => { if (!this.down) void this.space.wake(); this.w.time.at(this.w.time.now + 15 * MIN, tick); }; this.w.time.at(this.w.time.now + 15 * MIN, tick); }
+  }
+  get engine() { return (this.space as unknown as { engine: Engine }).engine; }
+
+  /* ---- people's side */
+  who(a: Actor): Actor { return a.via === "system" ? a : { ...a, canApprove: a.via === "site" ? !!this.rights.get(a.personId) : a.canApprove && !!this.rights.get(a.personId) }; }
+  async ask<N extends RuleName>(a: Actor, name: N, args: ArgsOf<N>): Promise<Reply<ResultOf<N>>> { return (await this.space.run(this.who(a), name, args)) as Reply<ResultOf<N>>; }
+  async must<N extends RuleName>(a: Actor, name: N, args: ArgsOf<N>): Promise<ResultOf<N>> { const r = await this.ask(a, name, args); if (!r.ok) throw new Error(`${name}: ${r.message}`); return r.value; }
+  rows<R>(sql: string, ...a: (string | number | null)[]) { return this.sql(sql, a) as R[]; }
+  sheet() { return { space: { id: this.id, handle: this.id, name: this.id, colour: "#14432a", tz: "Europe/London" }, people: this.people.map((p) => ({ id: p.personId, name: p.name, colour: "#1f7a4a", role: p.role, canApprove: !!this.rights.get(p.personId) })) }; }
+  async open() {
+    this.start(); await this.w.time.still(); await this.must(HUB, "people.set", this.sheet());
+    // Counts every change of state, so "one failure, one message" can be checked. The name keeps it out of the copies.
+    this.db.exec("CREATE TABLE _cf_seen (n INTEGER PRIMARY KEY, what TEXT, id TEXT, was TEXT, now TEXT); CREATE TRIGGER seenT AFTER UPDATE OF state ON targets WHEN NEW.state<>OLD.state BEGIN INSERT INTO _cf_seen (what,id,was,now) VALUES ('target',NEW.id,OLD.state,NEW.state); END; CREATE TRIGGER seenE AFTER INSERT ON events BEGIN INSERT INTO _cf_seen (what,id,was,now) VALUES ('event',coalesce(NEW.postId,''),NULL,NEW.kind); END;"); return this;
+  }
+  /** An account that is joined, the way the sign-in pages do it. */
+  async join(a: Actor, platform: T.Account["platform"], name: string, id?: string): Promise<T.Account> {
+    const how = platform === "practice" ? "practice" : platform === "facebook_profile" ? "hand" : platform === "tiktok" || platform === "x" ? "service" : "own"; if (how === "practice" || how === "hand") return this.must(a, "account.add", { platform, name });
+    const row = await this.must(HUB, "account.joined", { ...(id ? { id } : {}), platform, how, externalId: `${this.id}-${name}`, name, personId: a.personId, sealed: seal(SECRET, `${this.id}/${platform}/${this.id}-${name}`, { token: `login of ${this.id} ${name}` }) });
+    this.w.judge.tokens.set(row.id, `login of ${this.id} ${name}`); return row;
+  }
+  async upload(a: Actor, videoId: string, to: "version" | "cover" = "version") {
+    const f = await this.must(a, "file.start", { name: to === "cover" ? "cover.jpg" : "cut.mp4", type: to === "cover" ? "image/jpeg" : "video/mp4", bytes: 5_000_000, what: { to, videoId } }); return this.must(HUB, "file.ready", { id: f.id, bytes: 5_000_000, seconds: to === "cover" ? null : 40, width: 1080, height: 1920 });
+  }
+}
+/** What is on the screen, as the judge writes it down. */
+export function seen(p: T.PostView): Seen {
+  const key = (u: string | null) => (u ? new URL(u).pathname.slice(3).split("/").map(decodeURIComponent).join("/") : null);
+  return { post: p.id, video: p.video.id, files: p.files.map((f) => key(f.url)!), cover: key(p.video.poster), at: p.at ?? 0, again: p.repeatOk, to: Object.fromEntries(p.targets.filter((t) => t.state !== "cancelled").map((t) => [t.accountId, { title: t.text.title, text: t.text.text, options: JSON.stringify(t.options ?? {}) }])) };
+}
+export { HUB, SEC, MIN };
