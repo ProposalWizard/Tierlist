@@ -256,7 +256,8 @@ async function tidy(e: Engine, a: T.Account, login: Record<string, unknown>, ste
     if (s.post) { const p = await gone(fb.call<Post>("GET", s.post, { q: { fields: "is_published,permalink_url" } })); if (p && p.is_published !== false) return { live: { externalId: s.post, link: facebookLink(p.permalink_url) ?? `https://www.facebook.com/${s.post}`, at: s.first } }; }
     else { const v = await gone(look(fb, s.id!)), x = v && stateOf(v); if (x?.is === "out") return { live: { externalId: s.id!, link: facebookLink(v!.permalink_url) ?? videoLink(s.id!, !s.session), at: x.at ?? s.first } }; }
   }
-  if (s.session && !s.asked) { await fb.call("POST", `${VIDEOS}/${fb.me}/videos`, { form: { upload_phase: "cancel", upload_session_id: s.session } }).catch(small); return; }
+  // Its answer to a cancel that got through already: that upload can't be used any more.
+  if (s.session && !s.asked) { await fb.call("POST", `${VIDEOS}/${fb.me}/videos`, { form: { upload_phase: "cancel", upload_session_id: s.session } }).catch((x: unknown) => { if (!(x instanceof Trouble && x.code === 6000)) small(x); }); return; }
   // Asked for, and still being worked on: then it will go out by itself, unless Facebook throws it away now.
   try { await fb.call("DELETE", id!); } catch (x) { if (s.asked && !(x instanceof Trouble && x.sub === 33)) { if (s.id) throw x instanceof Lost && !(x instanceof NotAllowed) ? x : new Plain("Facebook is still putting it out, and doesn't let the hub stop it.", true); if (age < 5 * MIN) throw x; return; } small(x); }
 }

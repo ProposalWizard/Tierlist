@@ -17,8 +17,8 @@ type On = "instagram" | "facebook_page";
 const begin = async (on: On) => { s = await stage(); return s.join(meta, {}, {}, on === "instagram" ? pickInsta : pickPage); };
 /** What went public, by the hub. */
 const went = () => (s.meta.went as Any[]);
-/** What the hub made there that is still there, seen or not. */
-const made = () => [...Object.values<Any>(s.meta.videos).filter((v) => !v.id.startsWith("160000000000000")), ...Object.values<Any>(s.meta.posts).filter((p) => !/_15000000000000\d$/.test(p.id) && !p.video)];
+/** What the hub made there that is still there, seen or not. An upload that was opened and never got a file is nothing: when the answer with its number got lost, nobody can ever put it out or clear it away. */
+const made = () => [...Object.values<Any>(s.meta.videos).filter((v) => !v.id.startsWith("160000000000000") && (v.up || v.publicAt != null || s.meta.sessions[v.session]?.have > 0)), ...Object.values<Any>(s.meta.posts).filter((p) => !/_15000000000000\d$/.test(p.id) && !p.video)];
 
 describe("joining", () => {
   const keyed = (l: Found[]) => l.map((f) => [f.platform, f.externalId, f.stop ? f.stop.replace(/[.:].*/s, "") : null]);
