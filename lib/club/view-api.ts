@@ -26,6 +26,7 @@ export type Building =
   | "statue" | "flag" | "mural" | "road";
 /** Things you clear away. */
 export type Clutter = "tree" | "bush" | "skip" | "scrap" | "allotment" | "rocks";
+export type Player = "sunday" | "winger" | "centrehalf" | "nine" | "freekick" | "playmaker" | "keeper" | "captain";
 export type Kind = Building | Clutter;
 
 /** The squares each one covers. The game should place with these: the models are made to them. */
@@ -48,8 +49,10 @@ export interface Thing {
   x: number; y: number; w: number; h: number;
   /** builders are on it: scaffolding, and a crane on big ones. `busy` 0 to 1 = how far along. Leave out when idle. */
   busy?: number;
-  /** something to collect: a coin, a star or a player waits over it. */
-  ready?: "cash" | "talent" | "player";
+  /** 0 to 1 = how full it is of things to collect: a pile grows outside. The bubble over it is the game's (use top()). */
+  ready?: number;
+  /** a tree or skip being cleared: a builder works on it */
+  clearing?: boolean;
 }
 
 export interface ClubState {
@@ -60,10 +63,14 @@ export interface ClubState {
   kit: [string, string];
   /** how many fans are walking about, 0 to 1. Default 0.5 */
   crowd?: number;
+  /** your men by kind, so they can train and jog about */
+  players?: Partial<Record<Player, number>>;
+  /** builders you have; the free ones stand by the hut */
+  builders?: number;
 }
 
 /** What is under a finger. x and y are squares and can be off the map; id is the building you see there, roof included. */
-export interface Hit { x: number; y: number; fx: number; fy: number; id: string | null; bubble: boolean }
+export interface Hit { x: number; y: number; fx: number; fy: number; id: string | null }
 export interface CameraPose { /** the square in the middle of the screen */ x: number; y: number; /** 0 = the whole open land fits, 1 = one man with a pie */ zoom: number }
 export type Quality = "low" | "mid" | "high";
 
@@ -76,10 +83,14 @@ export interface ClubView {
   pick(px: number, py: number): Hit;
   /** Where a square (or a building's roof, up = height above ground in world units) is on screen. */
   project(x: number, y: number, up?: number): { x: number; y: number };
+  /** How high the top of a building is, for bubbles and bars: project(cx, cy, top(id)). */
+  top(id: string): number;
+  /** A picture of it on its own for the build menu, as an image address. */
+  picture(kind: Kind, level: number): Promise<string>;
   /** The building lifts and glows. null = nothing chosen. */
   select(id: string | null): void;
   /** Draw a building where it might go, green or red squares under it. `of` = the one being moved (hidden meanwhile). null = stop. */
-  ghost(g: { kind: Kind; level: number; x: number; y: number; ok: boolean; of?: string } | null): void;
+  ghost(g: { kind: Kind; level: number; x: number; y: number; ok: boolean; /** the squares in the way, red; the rest green */ bad?: [number, number][]; of?: string } | null): void;
   camera: {
     get(): CameraPose;
     /** ms = glide there; 0 or left out = at once */
@@ -101,7 +112,7 @@ export interface ClubView {
   resize(): void;
   /** The view runs its own frames. Pause it behind a full-screen menu. */
   pause(v: boolean): void;
-  /** For tests: move time by hand. */
+  /** Move time by hand and draw (made with manual: true): for tests, or when the game runs the frames. Seconds. */
   step(dt: number): void;
   stats(): { draws: number; triangles: number; fps: number; quality: Quality };
   dispose(): void;
