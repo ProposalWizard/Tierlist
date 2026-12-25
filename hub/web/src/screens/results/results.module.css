@@ -33,6 +33,7 @@ div.note p { max-width: 96ch; }
 .dates > * > div > .slim { display: block; width: 132px; }
 .own { display: inline-flex; gap: 8px; align-items: center; }
 .own input { width: auto; }
+.bar > .own { margin: -14px 0 14px; }
 .when { width: auto; flex: 0 1 auto; }
 
 /* ---- four numbers ---- */
