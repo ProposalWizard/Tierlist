@@ -16,7 +16,7 @@ header{background:var(--sky);color:#fff;padding:26px 0 24px}
 header p{margin:10px 0 0;font-size:17px;max-width:56ch;font-weight:500}
 .clips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
 .clips figure{margin:0}.clips video,.clips img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:var(--deep);display:block}
-.clips figcaption{font-size:14px;line-height:1.35;margin-top:7px;font-weight:600}.clips small{display:block;font-weight:500;font-size:13px;opacity:.95}
+.clips figcaption{font-size:14px;line-height:1.35;margin-top:7px;font-weight:600;min-height:38px}.vb{display:flex;gap:6px;margin-top:8px}.vb button{flex:1 1 0;padding:0 4px;font-size:14px}.vb .g[aria-pressed=true]{background:var(--keep);border-color:var(--keep);color:var(--bg)}.vb .z[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#fff}.wn{width:100%;margin-top:7px;font:15px Poppins,system-ui,sans-serif;min-height:44px;padding:0 11px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}.wn[hidden]{display:none}.clips small{display:block;font-weight:500;font-size:13px;opacity:.95}
 @media(max-width:640px){.clips{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ask{background:var(--deep);color:#fff;padding:20px 0}.ask h2{font-size:26px}.ask ol{margin:10px 0 0;padding-left:22px}.ask li{margin:7px 0;max-width:64ch}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -43,32 +43,37 @@ li.c .t,li.c .d{opacity:.45;text-decoration:line-through}
 footer{background:var(--card);margin-top:36px;padding:28px 0 60px}footer h2{font-size:28px}footer p{max-width:66ch;margin:10px 0 0}
 #msg{color:var(--hot);font-weight:600;font-size:14px}
 </style></head><body>
-<header><div class="wrap"><h1>240 shorts, keep or cut</h1><p>Six kinds of video. Tap Cut on anything you don’t want. Anything you leave alone stays in.</p><div class="clips" id="clips"></div></div></header>
-<div class="ask"><div class="wrap"><h2>Waiting on you</h2><ol id="asks"><li>Is this the look? Watch the ones above, then say yes, or say what’s wrong.</li><li>Cut what you don’t like below. The first batch is marked, and gets made first.</li><li>May I rent a fast drawing machine for one hour, to time it? It costs 71 of your Higgsfield credits.</li></ol></div></div>
+<header><div class="wrap"><h1>240 shorts, keep or cut</h1><p>The finished ones are first: watch them and tap Good or Not good. The ideas are below them.</p></div></header>
+<section id="g-V" style="padding-top:26px"><div class="wrap"><h2><span id="mn">0</span> finished</h2><p>Tap a picture to play it. If something is wrong, tap Not good and type what.</p><div class="clips" id="clips"></div></div></section>
+<div class="ask"><div class="wrap"><h2>Waiting on you</h2><ol id="asks"><li>Good or Not good on each finished video.</li><li>Cut the ideas you don’t like. The first batch is marked, and gets made first.</li></ol></div></div>
 <nav><div class="wrap"><div class="count"><span><b id="cl">240</b>to look at</span><span><b id="ck">0</b>keep</span><span><b id="cc">0</b>cut</span><span class="bar"><i id="ba"></i></span></div><div class="scroll" id="tabs"></div><div class="scroll" id="flt" style="padding-top:0"></div><div id="msg" role="status"></div></div></nav>
 <main id="main"></main>
 <section><div class="wrap"><h2>Your own ideas</h2><p>Type one line. It joins the list.</p><form class="add" id="add"><input id="own" maxlength="200" aria-label="Your idea" placeholder="He…"><button>Add</button></form><ul class="mine" id="mine"></ul></div></section>
-<footer><div class="wrap"><h2>What it takes</h2><p>One video is about 1,000 pictures. This machine needs about 40 minutes to draw them, and it costs nothing. If it never stopped, that is about 35 videos a day, so 240 is about a week of drawing.</p><p>Building the scenes is the slower part. The more places and people we have, the faster each new one gets.</p><h2 style="margin-top:26px">One rule to respect</h2><p>YouTube does not pay for videos that look mass-made from one template. So each one here gets its own script, its own scenes and checked facts, and a day of posts should mix the six kinds.</p></div></footer>
+<footer><div class="wrap"><h2>What it takes</h2><p>On Christmas Day 17 cloud computers each made one video at the same time. From nothing to finished took each of them 23 to 41 minutes. 17 at once is the most the platform allows.</p><p>So 100 videos is about four hours, once the scripts are written.</p><h2 style="margin-top:26px">One rule to respect</h2><p>YouTube does not pay for videos that look mass-made from one template. So each one here gets its own script, its own scenes and checked facts, and a day of posts should mix the six kinds.</p></div></footer>
 <script type="module">
 {
 const D=/*DATA*/[],G=/*GROUPS*/[],M=/*MADE*/[];
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let P={},F='all',db=null;const mark={c:'Facts checked',q:'Check the facts first','?':'Check the facts first',f:'Just for fun'};
-$('clips').innerHTML=M.map(m=>`<figure>${m.clip?`<video controls playsinline preload="none" poster="${E(m.img)}" src="${E(m.clip)}"></video>`:`<img src="${E(m.img)}" alt="${E(m.t)}">`}<figcaption>${E(m.t)}<small>${E(m.s)}</small></figcaption></figure>`).join('');
-$('tabs').innerHTML=G.map(g=>`<button data-g="${g[0]}">${E(g[1])} ${g[4]}</button>`).join('');
+$('clips').innerHTML=M.map(m=>`<figure>${m.clip?`<video controls playsinline preload="none" poster="${E(m.img)}" src="${E(m.clip)}"></video>`:`<img src="${E(m.img)}" alt="${E(m.t)}">`}<figcaption>${E(m.t)}${m.s?`<small>${E(m.s)}</small>`:''}</figcaption>${m.id?`<div class="vb" data-id="${E(m.id)}"><button class="g" aria-pressed="false">Good</button><button class="z" aria-pressed="false">Not good</button></div><input class="wn" hidden maxlength="300" placeholder="What’s wrong?" aria-label="What’s wrong with ${E(m.t)}">`:''}</figure>`).join('');$('mn').textContent=M.length;
+$('tabs').innerHTML=`<button data-g="V">Finished ${M.length}</button>`+G.map(g=>`<button data-g="${g[0]}">${E(g[1])} ${g[4]}</button>`).join('');
 $('flt').innerHTML=[['all','All'],['new','Not looked at'],['keep','Kept'],['cut','Cut'],['first','First batch']].map(f=>`<button data-f="${f[0]}" aria-pressed="${f[0]==='all'}">${f[1]}</button>`).join('');
 $('main').innerHTML=G.map(g=>`<section id="g-${g[0]}"><div class="wrap"><h2>${E(g[1])}</h2><p>${E(g[2])}</p><p class="why">${E(g[3])}</p><button class="all" data-all="${g[0]}">Keep the rest of these</button><ol class="list">${D.filter(d=>d[2]===g[0]).map(d=>`<li id="${d[0]}"><span class="n">${d[1]}</span><div><div class="t">${E(d[3])}</div><div class="d">${E(d[4])}</div><div class="m">${d[6]?'<b>In the first batch.</b> ':''}${mark[d[5]]}</div></div><div class="b"><button class="y" data-v="keep" aria-pressed="false">Keep</button><button class="x" data-v="cut" aria-pressed="false">Cut</button></div></li>`).join('')}</ol></div></section>`).join('');
 const row=(d)=>{const l=$(d[0]),v=P[d[0]]?.v;l.className=v==='keep'?'k':v==='cut'?'c':'';l.querySelector('.y').setAttribute('aria-pressed',v==='keep');l.querySelector('.x').setAttribute('aria-pressed',v==='cut');l.hidden=!(F==='all'||(F==='new'&&!v)||F===v||(F==='first'&&d[6]))};
 const tot=()=>{let k=0,c=0;for(const d of D){const v=P[d[0]]?.v;if(v==='keep')k++;else if(v==='cut')c++}$('ck').textContent=k;$('cc').textContent=c;$('cl').textContent=D.length-k-c;$('ba').style.width=(k+c)/D.length*100+'%'};
-const draw=()=>{D.forEach(row);tot()};
+const vrow=x=>{const p=P[x.dataset.id]||{},n=x.nextElementSibling;x.children[0].setAttribute('aria-pressed',p.v==='good');x.children[1].setAttribute('aria-pressed',p.v==='bad');n.hidden=p.v!=='bad';if(document.activeElement!==n)n.value=p.n||''};
+const draw=()=>{D.forEach(row);document.querySelectorAll('.vb').forEach(vrow);tot()};
 const say=t=>{$('msg').textContent=t};
-const Q={};async function save(id,v){P[id]={v};row(D.find(d=>d[0]===id));tot();if(!db){say('Not saved yet: open this page signed in to claude.ai.');return}
- Q[id]=(Q[id]||Promise.resolve()).then(()=>db.doc('picks/'+id).set({v,at:new Date().toISOString()})).then(()=>say(''),()=>say('That one did not save. Tap it again.'))}
+const Q={};async function save(id,v,n){P[id]=n===undefined?{v}:{v,n};const dd=D.find(d=>d[0]===id);if(dd){row(dd);tot()}else vrow(document.querySelector(`.vb[data-id="${id}"]`));if(!db){say('Not saved yet: open this page signed in to claude.ai.');return}
+ Q[id]=(Q[id]||Promise.resolve()).then(()=>db.doc('picks/'+id).set({v,...(n===undefined?{}:{n}),at:new Date().toISOString()})).then(()=>say(''),()=>say('That one did not save. Tap it again.'))}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.v){const id=b.closest('li').id;save(id,P[id]?.v===b.dataset.v?'':b.dataset.v)}
+ const vb=b.closest('.vb');if(vb){const id=vb.dataset.id,w=b.classList.contains('g')?'good':'bad';save(id,P[id]?.v===w?'':w,P[id]?.n||'');if(w==='bad')vb.nextElementSibling.focus()}
+ else if(b.dataset.v){const id=b.closest('li').id;save(id,P[id]?.v===b.dataset.v?'':b.dataset.v)}
  else if(b.dataset.g)$('g-'+b.dataset.g).scrollIntoView({block:'start'});
  else if(b.dataset.f){F=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}
  else if(b.dataset.all)(async()=>{for(const d of D)if(d[2]===b.dataset.all&&!P[d[0]]?.v){save(d[0],'keep');await new Promise(r=>setTimeout(r,120))}})()});
+document.addEventListener('change',e=>{if(e.target.classList.contains('wn'))save(e.target.previousElementSibling.dataset.id,'bad',e.target.value.trim())});
+document.addEventListener('play',e=>document.querySelectorAll('video').forEach(v=>{if(v!==e.target)v.pause()}),true);
 const mine=L=>{$('mine').replaceChildren(...L.map(t=>{const l=document.createElement('li');l.textContent=t;return l}))};
 $('add').addEventListener('submit',async e=>{e.preventDefault();const t=$('own').value.trim();if(!t)return;if(!db){say('Not saved yet: open this page signed in to claude.ai.');return}try{await db.doc('adds/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)).set({t,at:new Date().toISOString()});$('own').value='';say('')}catch{say('That did not save. Try again.')}});
 draw();

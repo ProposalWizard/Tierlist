@@ -1,0 +1,6 @@
+/* The page of one video. */
+.part { margin-top: 20px; }
+@media (max-width: 860px) {
+  /* All four parts can be read at once on the smallest phone: the words alone, a little closer together. */
+  .tabs { gap: 20px; } .tabs svg { display: none; }
+}

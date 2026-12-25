@@ -45,7 +45,107 @@
    "If he'd missed it, it was in."
   ]
  ],
- "sounds": [],
+ "sounds": [
+  {
+   "f": "10-good-spell",
+   "at": 0,
+   "to": "end",
+   "lufs": -28,
+   "duck": 4,
+   "loop": true,
+   "in": 0.2,
+   "out": 0.5
+  },
+  {
+   "f": "crowd_night",
+   "at": "hook",
+   "to": "kid",
+   "lufs": -28,
+   "duck": 5,
+   "loop": true,
+   "in": 0.05,
+   "out": 0.15,
+   "toend": 0
+  },
+  {
+   "f": "field_still",
+   "at": "kid",
+   "to": "advert",
+   "lufs": -30,
+   "duck": 3,
+   "loop": true,
+   "in": 0.1,
+   "out": 0.15
+  },
+  {
+   "f": "kick_ball",
+   "at": "heels",
+   "off": 0.55,
+   "lufs": -15,
+   "duck": 0
+  },
+  {
+   "f": "kick_ball",
+   "at": "kid",
+   "off": 1.05,
+   "lufs": -19,
+   "duck": 0
+  },
+  {
+   "f": "kick_ball",
+   "at": "advert",
+   "off": 1.087,
+   "lufs": -20,
+   "duck": 0
+  },
+  {
+   "f": "crowd_night",
+   "at": "wemb",
+   "to": "end",
+   "lufs": -27,
+   "duck": 5,
+   "loop": true,
+   "in": 0.2,
+   "out": 0.4
+  },
+  {
+   "f": "kick_ball",
+   "at": "cross",
+   "off": 0.34,
+   "lufs": -16,
+   "duck": 0
+  },
+  {
+   "f": "kick_ball",
+   "at": "kick",
+   "off": 0.42,
+   "lufs": -14,
+   "duck": 0
+  },
+  {
+   "f": "gasp_crowd",
+   "at": "kick",
+   "off": 0.55,
+   "lufs": -20,
+   "duck": 3
+  },
+  {
+   "f": "kick_ball",
+   "at": "inside",
+   "off": 0.95,
+   "lufs": -17,
+   "duck": 0
+  },
+  {
+   "f": "crowd_roar",
+   "at": "end",
+   "off": 0,
+   "lufs": -23,
+   "duck": 6,
+   "in": 0.1,
+   "out": 0.5
+  }
+ ],
  "spell": {},
  "world": "cast",
  "size": [

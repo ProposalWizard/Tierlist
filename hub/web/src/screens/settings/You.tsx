@@ -1,0 +1,69 @@
+/** You: your name and colour, how the hub looks here, messages on this phone, your password and where you are signed in. */
+import { Eye, EyeOff, Laptop, Smartphone } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { PERSON_COLOURS } from "../../../../shared/lists";
+import { Answer, Button, Crest, Dialog, Field, IconButton, Input, Notice, Seg, sure, toast } from "../../kit";
+import { changeBook, useBook } from "../../lib/hub";
+import { lookNow, setLook, type Look } from "../../lib/look";
+import { useMe, useWhen } from "../../lib/me";
+import { pushState, turnOffPush, turnOnPush, type PushState } from "../../lib/push";
+import { signOut } from "../../shell/Shell";
+import { AutoText, Part, reason, useKeep } from "./bits";
+import css from "./settings.module.css";
+
+export function You() { return <><Part title="You"><Me /></Part><Part small title="Look"><LookPick /></Part><Phone /><SignIn /></>; }
+
+const NAMES = ["Green", "Blue", "Purple", "Orange", "Pink", "Teal"];
+function Me() {
+  const { person } = useMe(), keep = useKeep(), [picked, setPicked] = useState<string | null>(null), colour = picked ?? person.colour; useEffect(() => setPicked(null), [person.colour]);
+  return (
+    <>
+      <AutoText label="Name" value={person.name} maxLength={60} check={(v) => (v ? null : "Give yourself a name.")} onSave={(name) => reason((failed) => changeBook("me.update", { name }, { failed }))} className={css.narrow} />
+      <div><p className={css.lab}>Your colour</p><div role="radiogroup" aria-label="Your colour" className={css.crests}>{PERSON_COLOURS.map((c, i) => <button type="button" key={c} role="radio" aria-checked={c === colour} aria-label={NAMES[i]} title={NAMES[i]} onClick={() => { setPicked(c); void keep(changeBook("me.update", { colour: c })).then((r) => { if (r === null) setPicked(null); }); }}><Crest name={person.name} colour={c} /></button>)}</div></div>
+    </>
+  );
+}
+function LookPick() { const [look, set] = useState<Look>(lookNow); return <div><Seg label="Look" value={look} onValue={(l) => { set(l); setLook(l); }} options={[{ value: "auto", label: "Auto" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }]} /><p className={css.help}>{look === "auto" ? "Light or dark, the same as this device." : `Always ${look} on this device.`}</p></div>; }
+
+const apple = () => /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), onHome = () => matchMedia("(display-mode: standalone)").matches || !!(navigator as { standalone?: boolean }).standalone;
+function Phone() {
+  const [state, setState] = useState<PushState | null>(null), [busy, setBusy] = useState(false), q = useBook("phones.list", {}), when = useWhen(), here = /iPhone|iPad|Android/.test(navigator.userAgent) || apple() ? "phone" : "computer", look = useCallback(() => { void pushState().then(setState, () => setState("cant")); }, []);
+  useEffect(() => { look(); addEventListener("focus", look); return () => removeEventListener("focus", look); }, [look]);
+  // The browser only lets us ask straight after a tap, so nothing may come before these two calls.
+  const flip = async (go: () => Promise<PushState>, says: string) => { setBusy(true); try { const s = await go(); setState(s); if (s === "on" || s === "off") toast(says); void q.refetch(); } catch { toast.bad("That didn't work. Try again in a moment."); } setBusy(false); };
+  return (
+    <Part small title={`Messages on this ${here}`}>
+      {state === "on" && <div className={css.line}><p>On. The hub tells this {here} when something needs a person.</p><Button busy={busy} onClick={() => void flip(turnOffPush, "Messages are off here")}>Turn them off</Button></div>}
+      {state === "off" && <div className={css.line}><p>Get a message when a post waits for you, has to be made by hand, or failed.</p><Button go busy={busy} onClick={() => void flip(turnOnPush, "Messages are on here")}>Turn them on</Button></div>}
+      {state === "blocked" && <Notice tone="warn">This browser was told not to show messages from the hub. Allow them in the browser's own settings for this site, then come back here.</Notice>}
+      {state === "cant" && (apple() && !onHome() ? <div><p>Put the hub on your home screen first:</p><ol className={css.steps}><li>Tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>.</li><li>Open the hub from there and come back to this page.</li></ol></div> : <p className="dim">This browser can't show messages from the hub. Chrome, Edge and Safari can.</p>)}
+      {!!q.data?.length && <div><p className={css.lab}>Where your messages go</p><ul className={css.rows}>{q.data.map((p) => <li key={p.id}><Smartphone aria-hidden /><span><b>{p.name || "A phone or computer"}</b><small>{p.okAt ? `Last message ${when.ago(p.okAt)}` : `Added ${when.ago(p.at)}`}</small></span><Button small onClick={() => void changeBook("phones.remove", { id: p.id }, { says: "Taken out" }).then(look)}>Take out</Button></li>)}</ul></div>}
+    </Part>
+  );
+}
+
+function SignIn() {
+  const { person } = useMe(), when = useWhen(), q = useBook("me.devices", {}), [change, setChange] = useState(false), [every, setEvery] = useState(false);
+  return (
+    <Part small title="Signing in">
+      <div className={css.line}><p>You sign in as <b>{person.login}</b>.</p><Button onClick={() => setChange(true)}>Change your password</Button></div>
+      <Answer of={q} lines={2}>{(all) => (
+        <>
+          <ul className={css.rows}>{all.slice(0, every || all.length <= 5 ? undefined : 4).map((d) => { const I = /iPhone|iPad|Android/.test(d.device ?? "") ? Smartphone : Laptop; return <li key={d.id}><I aria-hidden /><span><b>{d.device || "A device"}</b><small>{d.here ? "This one" : `Used ${when.ago(d.seenAt)}`}</small></span>{d.here ? <Button small onClick={() => void sure({ title: "Sign out?", yes: "Sign out" }).then((y) => { if (y) void signOut(); })}>Sign out</Button> : <Button small onClick={() => void changeBook("me.signOutDevice", { id: d.id }, { says: "Signed out there" })}>Sign out</Button>}</li>; })}</ul>
+          {all.length > 2 && <div className="row">{!every && all.length > 5 && <Button onClick={() => setEvery(true)}>Show all {all.length}</Button>}<Button onClick={() => void sure({ title: "Sign out everywhere else?", text: "You stay signed in here.", yes: "Sign them out" }).then((y) => { if (y) void changeBook("me.signOutOthers", {}, { says: "Signed out everywhere else" }); })}>Sign out everywhere else</Button></div>}
+        </>)}</Answer>
+      {change && <Password onClose={() => setChange(false)} />}
+    </Part>
+  );
+}
+
+function Password({ onClose }: { onClose: () => void }) {
+  const [old, setOld] = useState(""), [next, setNext] = useState(""), [show, setShow] = useState(false), [why, setWhy] = useState<{ old?: string; next?: string }>({}), [busy, setBusy] = useState(false), kind = show ? "text" : "password";
+  const save = async () => { if (!old) { setWhy({ old: "Type the one you use now." }); return; } if (next.length < 10) { setWhy({ next: "It needs at least 10 letters. Three random words work well." }); return; } setBusy(true); const r = await changeBook("me.password", { old, next }, { says: "Password changed. Your other devices and chats are signed out.", failed: (m) => setWhy(/old password|wrong tries/i.test(m) ? { old: m } : { next: m }) }); setBusy(false); if (r) onClose(); };
+  return (
+    <Dialog title="Change your password" onClose={onClose} onSubmit={() => void save()} foot={<><Button onClick={onClose}>Cancel</Button><Button go submit busy={busy}>Change it</Button></>}>
+      <Field label="The password you use now" error={why.old}><Input autoFocus type={kind} autoComplete="current-password" value={old} onValue={(v) => { setOld(v); setWhy({}); }} bad={!!why.old} /></Field>
+      <div className={css.eye}><Field label="New password" error={why.next} help="Three random words work well."><Input type={kind} autoComplete="new-password" value={next} onValue={(v) => { setNext(v); setWhy({}); }} bad={!!why.next} maxLength={200} /></Field><IconButton icon={show ? EyeOff : Eye} label={show ? "Hide the passwords" : "Show the passwords"} onClick={() => setShow(!show)} /></div>
+    </Dialog>
+  );
+}

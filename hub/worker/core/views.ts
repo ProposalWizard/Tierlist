@@ -46,11 +46,12 @@ export function posterOf(c: Ctx, v: T.Version | null | undefined, pics: Map<stri
 }
 
 export function versionViews(c: Ctx, versions: T.Version[]): T.VersionView[] {
-  const files = c.t.files.many(versions.flatMap((v) => [v.posterId, v.sheetId, ...v.files]));
+  const files = c.t.files.many(versions.flatMap((v) => [v.posterId, v.sheetId, ...v.files])), videos = c.t.videos.many(versions.map((v) => v.videoId));
+  const as = (v: T.Version, f: T.FileRow) => { const x = videos.get(v.videoId); return x ? fileName(x, v.n, extOf(f.name, f.type), v.files.length > 1 ? v.files.indexOf(f.id) + 1 : undefined) : undefined; };
   const open = new Map(each<{ k: string; n: number }>(c, versions.map((v) => v.id), (l) => `SELECT versionId k, count(*) n FROM notes WHERE versionId IN (${l}) AND doneAt IS NULL AND parentId IS NULL GROUP BY versionId`).map((r) => [r.k, r.n]));
   return versions.map((v) => ({
     ...v, approved: !!v.approvedAt, openNotes: open.get(v.id) ?? 0, poster: posterOf(c, v, files), sheet: urlOf(c, files.get(v.sheetId ?? "")),
-    urls: v.files.map((id) => files.get(id)).filter((f): f is T.FileRow => !!f && f.state === "ready").map((f) => ({ id: f.id, url: c.out.link(f), type: f.type, name: f.name, bytes: f.bytes, download: c.out.link(f, { download: true }) })),
+    urls: v.files.map((id) => files.get(id)).filter((f): f is T.FileRow => !!f && f.state === "ready").map((f) => ({ id: f.id, url: c.out.link(f), type: f.type, name: f.name, bytes: f.bytes, download: c.out.link(f, { download: true, as: as(v, f) }) })),
   }));
 }
 
@@ -84,7 +85,7 @@ export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
     const missed = p.state === "draft" && p.at != null && p.at < c.now;
     return { ...p, approvedPrint: null, mark: markOf(p, v.coverId, tv), targets: tv, missed, problems: postProblems(c, p, ver, vf, tv, missed),
       video: { id: v.id, code: v.code, title: v.title, kind: v.kind, poster: urlOf(c, files.get(v.coverId ?? "")) ?? posterOf(c, ver, files), who: v.who }, version: { id: ver.id, n: ver.n, approved: !!ver.approvedAt },
-      files: vf.map((f, i) => ({ name: fileName(v, ver.n, extOf(f.name, f.type), vf.length > 1 ? i + 1 : undefined), type: f.type, url: c.out.link(f), download: c.out.link(f, { download: true }) })) };
+      files: vf.map((f, i) => { const name = fileName(v, ver.n, extOf(f.name, f.type), vf.length > 1 ? i + 1 : undefined); return { name, type: f.type, url: c.out.link(f), download: c.out.link(f, { download: true, as: name }) }; }) };
   });
 }
 function postProblems(c: Ctx, p: T.Post, ver: T.Version, files: T.FileRow[], ts: T.TargetView[], missed: boolean): Problem[] {

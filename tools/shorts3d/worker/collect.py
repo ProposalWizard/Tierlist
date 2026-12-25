@@ -27,4 +27,9 @@ else:
     for c in sys.argv[2:]:
         os.makedirs(f'{W}/{c}/in',exist_ok=True);K=ls(f'shorts3d-farm/out/{c}/')
         for k in K: get(k,f'{W}/{c}/in/'+k.split('/')[-1])
+        j=glob.glob(f'{W}/{c}/in/e{c}_*.json')
+        if j:   # file it under its proper name, and bring its code home
+            E=json.load(open(j[0]));t='023 - '+E['title'].replace('?','').replace(':','');v=f"{W}/{c}/{t} - Short - v{E.get('v',1)} - 9x16.mp4"
+            for a,b in ((f'{W}/{c}/in/video.mp4',v),(f'{W}/{c}/in/cover.jpg',f'{W}/{c}/{t} - COVER.jpg'),(j[0],f'{T}/episodes/'+os.path.basename(j[0])),(j[0][:-4]+'py',f'{T}/episodes/'+os.path.basename(j[0])[:-4]+'py')):
+                if os.path.exists(a): subprocess.run(['cp',a,b])
         print('IN',c,sorted(k.split('/')[-1] for k in K),flush=True)
