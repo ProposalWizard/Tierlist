@@ -112,6 +112,14 @@ describe("the history", () => {
     tick(); set({ stage: "script", series: "Where are they now" }); expect(w.as(harry, "video.get", { id: v.id }).events.slice(0, 2).map((e) => e.kind)).toEqual(["stage", "changed"]);
     tick(); w.as(helper, "video.archive", { id: v.id }); expect(w.as(harry, "video.get", { id: v.id }).events[0]).toMatchObject({ kind: "changed", by: "u_help", data: { was: { away: false }, now: { away: true } } }); w.as(helper, "video.restore", { id: v.id }); expect(w.as(harry, "video.get", { id: v.id }).events[0]!.kind).toBe("stage");
   });
+  it("lets an owner take old names and dates out of its history for good, and leaves what happened", () => {
+    const { w, v } = told(), later = () => { w.clock.now += 11 * 60_000; }, all = () => JSON.stringify(w.db.all("SELECT * FROM events")), kinds = () => w.as(harry, "events.list", { videoId: v.id }).map((e) => e.kind);
+    w.as(harry, "video.update", { id: v.id, title: "The secret trick", hook: "Don't say a word" }); later(); w.as(harry, "video.update", { id: v.id, stage: "making" }); w.as(claude, "video.working", { id: v.id, text: "Making the images" }); later(); w.as(harry, "video.update", { id: v.id, title: "One on one", hook: null });
+    expect(all()).toContain("The secret trick"); expect(all()).toContain("Don't say a word"); const was = kinds(); expect(was).toEqual(["changed", "working", "stage", "changed", "video_made"]);
+    for (const who of [helper, claude, viewer]) expect(() => w.as(who, "video.forget", { id: v.id }), who.name).toThrow(); expect(kinds()).toEqual(was);
+    expect(w.as(harry, "video.forget", { id: v.id })).toEqual({ gone: 2 }); expect(all()).not.toMatch(/secret|say a word|Real Madrid 2018/); expect(kinds()).toEqual(["working", "stage", "video_made"]);
+    expect(w.as(harry, "events.list", { videoId: v.id }).map((e) => e.text)).toEqual(["001 One on one: Making the images", "001 One on one: Idea to Making", "001 One on one"]); expect(w.as(harry, "video.forget", { id: v.id })).toEqual({ gone: 0 });
+  });
   it("writes a line for each of many, and sends no message for each of them", () => {
     const { w, v } = told(), ids = [v.id, ...[1, 2, 3].map((i) => w.as(harry, "video.create", { title: `Another ${i}` }).id)]; w.as(harry, "hook.save", { name: "Everything", url: "https://example.com/x", kinds: ["changed", "stage"] });
     const jobs = () => w.in((c) => c.count("SELECT count(*) n FROM jobs WHERE kind='hook.send'")), of = (id: string) => w.as(harry, "events.list", { videoId: id }).map((e) => e.kind);
