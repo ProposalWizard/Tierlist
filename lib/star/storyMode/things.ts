@@ -28,9 +28,12 @@ const HERE: Record<string, Which | ((f: Flags) => Which)> = {
   "cass.phone": "video",
   "chippy.phone": { v: "call", label: "Cass" },
   "telly.phone": { v: "chat", label: "Cass|feb. dont forget" },
-  "page.phone": { v: "chat", label: "Cass|how much" },
+  "page.phone": "howmuch", // (the pub's page, her text come in on top of it)
   "bigtelly.phone": { v: "chat", label: "Marv|did u see it" },
   "photo.phone": "photo",
+  "photo.bag": (f) => (f.marvClub === "city" ? "city" : "freezer"),
+  "january.mug": "foot",
+  "machine.paper": "ellis",
   "sheet.teamsheet": "sheet",
   "sheet.note": (f) => (f["sunday.winner"] || f["sunday.pass"] ? "" : "draw"),
   "glovebox.teamsheet": "",
@@ -38,7 +41,7 @@ const HERE: Record<string, Which | ((f: Flags) => Which)> = {
   "cones.notebook": "page",
   "twocars.boots": "one", "asked.boots": "one", "end-each.boots": "one", "eight.boots": "tape",
   "box.box": "", "box2.box": "",
-  "end-both.bag": (f) => (f.marvClub === "city" ? "shut" : "freezer"),
+  "end-both.bag": (f) => (f.marvClub === "city" ? "city" : "freezer"),
 };
 /** Once somebody has handed it to him he does not stand there with his arm out. */
 const DOWN: Partial<Record<HoldHow, HoldHow>> = { out: "side" };
