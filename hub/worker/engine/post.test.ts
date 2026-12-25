@@ -121,6 +121,13 @@ describe("the yes goes away after the platform was given the time", () => {
     // It goes on without a word, for a day. That doesn't keep anybody from taking the account away.
     s.w.as(harry, "account.archive", { id: s.accounts[0]!.id, on: true }); await s.to(AT + 26 * HOUR); expect(s.told().length).toBe(2); expect(s.jobs("post.hold")).toEqual([]);
   });
+  it("changed after its time while the platform is silent: people hear that nobody can tell, not that it should not be out, and it counts as posted once that shows", async () => {
+    const later = { day: "2026-12-28", time: "20:00" }, changes: [stays: boolean, change: (s: ReturnType<typeof stage>) => unknown][] = [[false, (s) => s.w.as(helper, "post.words", { targetId: s.t().id, words: { caption: "Other words" } })], [false, (s) => s.w.as(claude, "post.move", { id: s.p.id, ...later })], [true, (s) => s.w.as(harry, "post.move", { id: s.p.id, ...later })]];
+    for (const [stays, change] of changes) for (const after of [SEC, 5 * MIN]) for (const out of [true, false]) {
+      const s = stage(); await s.to(AT - MIN); s.place.down = true; if (!out) s.place.boxes[0]!.timer = null; await s.to(AT + after); change(s); await s.to(AT + after + 20 * MIN); expect(s.told().map((x) => x.text)).toEqual([expect.stringContaining("it was changed after its time, 18:00, and the hub can't tell whether it was out by then (YouTube doesn't answer). It may be public now, so look there.")]); expect(s.w.as(helper, "today", {}).takeOff).toEqual([]);
+      s.place.down = false; await s.to(AT + after + 30 * MIN); expect(s.told().slice(1).map((x) => x.text)).toEqual(out ? [] : [expect.stringContaining("YouTube answered. The time is off, and nothing went out.")]); expect(s.t().state === "done").toBe(out); await s.to(AT + 5 * HOUR); expect(s.place.went.map((x) => x.at)).toEqual(out ? [AT] : stays ? [AT + 2 * HOUR] : []); expect(s.place.boxes.length).toBe(1);
+    }
+  });
   it("the platform is down right through its time: people hear it twice, then the hub goes on without a word, and in the end they hear how it ended", async () => {
     const move = (s: ReturnType<typeof stage>) => { s.w.as(harry, "post.move", { id: s.p.id, day: "2026-12-29", time: "18:00" }); };
     const acts: Record<string, (s: ReturnType<typeof stage>) => void> = { cancelled: (s) => { s.w.as(harry, "post.cancel", { id: s.p.id }); }, "other words": (s) => { s.w.as(helper, "post.words", { targetId: s.t().id, words: { caption: "Other" } }); }, "another time": move, "other words, and a new yes for another time": (s) => { s.w.as(helper, "post.words", { targetId: s.t().id, words: { caption: "Other" } }); move(s); s.w.as(harry, "post.approve", { id: s.p.id }); } };
