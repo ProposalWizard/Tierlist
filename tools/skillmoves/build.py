@@ -290,11 +290,12 @@ def main():
             f.append(f"on another head the ball is {deep:.1f} cm inside a boot ({at})")
         x = Other(c)
         L, H, B = other_foot(c.bd, loc, hip, ball)
-        o2, _ = C.check(x, L, H, B, t)
+        o2, f2 = C.check(x, L, H, B, t)
+        pair = next((q for q in f2 if "inside each other" in q), "")
         c.nudgeM, far2, most2, deep2, at2, _ = on_heads(x.m.TOUCHES, c.bd, L, H, B, t)
         for v, lim, what in ((far2, LOOSE["touch"], "a touch is {:.1f} cm from the ball"), (most2, LOOSE["moved"], "the ball has to move {:.1f} cm to meet the boot"),
                              (deep2, LOOSE["deep"], "the ball is {:.1f} cm inside a boot (" + at2 + ")"), (o2["slide"], LOOSE["slide"], "a foot slides {:.1f} cm while it stands"),
-                             (max(o2["over"], o2["under"]), LOOSE["grass"], "a boot is {:.1f} cm off the grass"), (o2["inside"], C.TOL, "a body part is {:.1f} cm inside another")):
+                             (max(o2["over"], o2["under"]), LOOSE["grass"], "a boot is {:.1f} cm off the grass"), (o2["inside"], C.TOL, "a body part is {:.1f} cm inside another (" + pair + ")")):
             if v > lim:
                 f.append("off the other foot " + what.format(v))
         print(f"{m.LABEL:<20}{b['t'][-1]:>5.2f}{', '.join(f'{v:+.1f}' for v in o['touch']) or 'none':>30}{far:>9.1f}{most:>6.1f}{deep:>6.1f}{o['ball']:>8.1f}{o['inside']:>7.1f}{o['slide']:>6.1f}{o['over']:>5.1f}/{o['under']:<4.1f}{o['turn']:>5.0f}"

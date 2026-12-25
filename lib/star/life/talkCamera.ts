@@ -80,9 +80,9 @@ type Sized = "over" | "single" | "close";
 /** Sizes for a tall phone are shares of its WIDTH (a face must read at arm's length), turned into heights below. */
 const FRAMES: Record<TalkScreen, Record<Sized, Frame>> = {
   tall: {
-    over: { x: 0.42, y: 0.35, size: 0.35, near: 1.02, turn: 34, fov: 48 },
-    single: { x: 0.45, y: 0.36, size: 0.43, near: 1.3, turn: 36, fov: 46 },
-    close: { x: 0.47, y: 0.37, size: 0.56, near: 1.45, turn: 38, fov: 40 },
+    over: { x: 0.42, y: 0.35, size: 0.35, near: 1.14, turn: 42, fov: 48 },
+    single: { x: 0.46, y: 0.36, size: 0.43, near: 1.6, turn: 46, fov: 46 },
+    close: { x: 0.48, y: 0.37, size: 0.56, near: 2, turn: 50, fov: 42 },
   },
   flat: {
     over: { x: 0.36, y: 0.37, size: 0.29, near: 0.86, turn: 46, fov: 36 },
@@ -101,8 +101,9 @@ const BOTH: Record<TalkScreen, { left: number; right: number; y: number; least: 
   flat: { left: 0.33, right: 0.64, y: 0.33, least: 0.12, most: 0.24, fov: 38 },
   wide: { left: 0.34, right: 0.63, y: 0.33, least: 0.11, most: 0.2, fov: 38 },
 };
-const LENSES = [0, 5, 10, 16, 22];
-const WIDEST = 62;
+const LENSES = [0, 5, 10, 16, 22, 28];
+/** The widest lens (degrees up and down): on a tall phone the picture is narrow, so a wide one still draws straight. */
+const WIDEST = 62, WIDEST_TALL = 72;
 /** Nearer than this to anybody's head the lens is in his ear (m). */
 const ELBOW = 0.46;
 
@@ -399,11 +400,12 @@ export class TalkCamera {
     if (!one) return null;
     const least = w.size === "wide" ? B.least * 0.55 : B.least, most = w.size === "wide" ? B.most * 0.6 : B.most;
     if (!a || !b) return { size: w.size, who: null, other: names, yaw: side, fov: B.fov, rise: 0, x: 0.5, y: B.y, tall: Math.min(most, least * 1.6) };
-    const M = mid(a, b), line = yawOf(a, b);
-    // from side-on round to nearly behind one of them, whichever keeps both faces in a big enough picture
+    const M = mid(a, b), line = yawOf(a, b), you = this.o.you ?? "you", first = (names?.split("|") ?? this.ids)[0];
+    // from side-on round to nearly behind one of them, whichever keeps both faces in a big enough picture; the man
+    // with his back to us is "you", and he does not fill it
     let best: Shot | null = null, cost = Infinity;
     for (const wide of LENSES) {
-      const fov = Math.min(WIDEST, B.fov + wide);
+      const fov = Math.min(scr === "tall" ? WIDEST_TALL : WIDEST, B.fov + wide);
       for (const turn of [0, -8, 8, -16, 16, -24, 24, -32, 32, -40, 40, -48, 48, -56, 56, -64, 64]) {
         const base = line + (Math.sign(wrap(side - line)) || 1) * (Math.PI / 2), yaw = base + turn * RAD;
         // the size that puts the two heads at left and right: tried from big to small
@@ -417,7 +419,8 @@ export class TalkCamera {
           const gap = Math.max(B.left - 0.06 - xs[0], xs[1] - B.right - 0.06, 0), off = Math.max(0, 0.03 + Math.max(wide1, wide2) - Math.min(xs[0], 1 - xs[1]));
           if (gap > 0.02 || off > 0) continue;
           if (!this.good(p, [a, b])) continue;
-          const c = (most - size) * 14 + Math.abs(turn) * 0.006 + wide * 0.018;
+          const bigger = Math.max(pa.k, pb.k) / Math.min(pa.k, pb.k), front = (pa.k > pb.k) === (first === you);
+          const c = (most - size) * 14 + Math.abs(turn) * 0.006 + wide * 0.018 + Math.max(0, bigger - 1.3) * 0.9 + (bigger > 1.12 && !front ? 0.35 : 0);
           if (c < cost) { cost = c; best = { size: w.size, who: null, other: names, yaw, fov, rise: 0, x: (B.left + B.right) / 2, y: B.y, tall: size }; }
           break;
         }

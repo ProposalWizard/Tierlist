@@ -42,7 +42,7 @@ export type LocationId =
   // training compound, your house's front door and hallway (set.options: car, tier)
   | "driveway" | "car-bay" | "front-door"
   // the story mode's places outside (25 Dec 2026: storySetsOut.ts, presets/storyLocationsOut.ts)
-  | "rec"
+  | "rec" | "carwash" | "busstop"
   // story mode's inside places (storySetsIn.ts)
   | "kitchen";
 
@@ -102,6 +102,13 @@ export interface ActorLook {
   age?: number;
   /** Her stable id (the story person's), so she looks the same in a talk, a call and a cut scene. */
   personId?: string;
+  /**
+   * Somebody already cast, dressed for this scene (story mode, 25 Dec 2026: lib/star/storyMode/cast.ts): `people` is kept
+   * exactly as given, and these are his real clothes and their colours. Unset: clothes by his role, as ever.
+   */
+  cloth?: { kind: import("../style3d/toon/clothes").ClothKind; colours?: import("../style3d/toon/clothes").ClothColours };
+  /** What he wears on top (a cap, glasses, a scarf, a long coat): called once, when he is dressed. */
+  extras?: (T: unknown, person: import("../people3d").Person3D) => { dispose(): void } | null;
 }
 
 export interface CastMember {
@@ -189,7 +196,9 @@ export type PoseHold =
   | "ref-talk-hands" | "ref-trophy-lift" | "ref-roar" | "ref-wave-clap" | "ref-shirt-up"
   // small things people do while they talk (perform3d.ts talkPose, 25 Dec 2026; lib/star/life/talkRig.ts asks for them)
   | "shrug" | "open-hands" | "palm-out" | "neck-rub" | "chin-rub" | "jab" | "laugh" | "sigh" | "one-finger" | "hand-on-heart"
-  | "head-shake" | "talk-head" | "weight-left" | "weight-right" | "step-back" | "step-in";
+  | "head-shake" | "talk-head" | "weight-left" | "weight-right" | "step-back" | "step-in"
+  // how a man stands with a feeling, under whatever else he does (lib/star/life/talkFace.ts BEARING)
+  | "bear-open" | "bear-low" | "bear-hard" | "bear-shy" | "tip-left" | "tip-right" | "fold-arms";
 
 /** The camera's framing presets (presets/camera.ts turns these into a lens and a place). */
 export type ShotPreset =
@@ -346,7 +355,11 @@ export interface PropTrack extends TrackBase {
   foot?: "L" | "R";
 }
 
-export interface FaceTrack extends TrackBase { type: "face"; actor: string; expression: Expression; dur?: number; amount?: number; blendIn?: number }
+export interface FaceTrack extends TrackBase {
+  type: "face"; actor: string; expression: Expression; dur?: number; amount?: number; blendIn?: number;
+  /** A live talk's own face, number by number (lib/star/life/talkFace.ts): takes the place of the named ones while it is there. */
+  numbers?: import("../style3d/toon/faceId").FaceEmotion;
+}
 export interface LookTrack extends TrackBase { type: "look"; actor: string; target: Target; dur: number; amount?: number; blendIn?: number; blendOut?: number }
 export interface SpeakTrack extends TrackBase { type: "speak"; actor: string; dur: number; line?: string; /** A recorded line (voiceLines.ts): the mouth and head move with its loudness. */ cue?: string }
 

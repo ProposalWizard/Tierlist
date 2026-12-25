@@ -8,8 +8,8 @@ import { answer, played, step, type Beat } from "@/lib/star/storyMode/run";
 import { STORY_PEOPLE } from "@/lib/star/storyMode/check";
 import type { TalkAnswer, TalkLine } from "../talk/TalkUI";
 
-export interface Dir { verb: string; args: string[] }
-export interface Spoken { id: string; who: string; text: string; face?: string; how?: string; narr: boolean }
+import type { Ahead, Dir, Spoken } from "@/lib/star/storyMode/stage";
+export type { Ahead, Dir, Spoken };
 
 /** What stands behind the words: the 3D stage, or a plain picture. Everything is a request: it never throws, never blocks. */
 export interface StageLike {
@@ -18,15 +18,18 @@ export interface StageLike {
   /** The picture is up: what moves may move. */
   begin(live: Dir[]): void;
   dir(d: Dir): void;
-  /** Somebody says something (or a caption); null: the words are gone and the silence plays. */
-  line(l: Spoken | null): void;
+  /** Somebody says something (or a caption); null: the words are gone and the silence plays. `ahead`: what follows. */
+  line(l: Spoken | null, ahead?: Ahead): void;
   /** Your answers are up. */
   choice(id: string, options: ChoiceOption[]): void;
   /** You answered: the others take it in. `to`: who spoke last. */
   answered(o: ChoiceOption, to: string | null): void;
   /** The scene that probably comes next, `left` lines from now: build it behind the picture. */
   next(scene: StoryScene, st: StoryState, left: number): void;
-  /** A match is on: nothing to draw. */
+  /** A match takes the screen (the place may go), and is over: the place is there again when this is done. */
+  leave(): void;
+  back(): Promise<void>;
+  /** The game is stopped for a moment. */
   pause(on: boolean): void;
   /** Tests: let this many seconds go by at once. */
   skip?(seconds: number): void;
@@ -61,8 +64,10 @@ const EMPTY: StoryView = { scene: null, line: null, speaker: null, heard: null, 
 export const TIMES = {
   /** Down to black between two places. */
   cut: 0.34,
-  /** The place is seen before anybody talks: with a card on it, and without. */
-  open: 1.7, openPlain: 0.75,
+  /** The place is seen before anybody talks: with a card on it, and without; and the first picture of the game. */
+  open: 2.2, openPlain: 1.1, first: 2.6,
+  /** A shot that leads straight into a match is seen this long. */
+  lead: 2,
   /** HALF EACH stays up. */
   title: 3.6,
   /** The script's own [black]. */
@@ -117,6 +122,18 @@ export function upcoming(book: StoryBook, from: StoryState): { scene: StoryScene
   return null;
 }
 
+/** What follows this moment, up to the next words: how long the script is silent, who speaks then, or your answers. */
+export function whatFollows(book: StoryBook, from: StoryState): Ahead {
+  let st = from, wait = 0;
+  for (let i = 0; i < 40; i++) {
+    const r = step(book, st); st = r.st;
+    const b = r.beat;
+    if (b.kind === "dir") { if (b.verb === "wait") wait += Number(b.args[0]) || 1; continue; }
+    return { wait, who: b.kind === "line" ? b.who : null, asks: b.kind === "choice" };
+  }
+  return { wait, who: null, asks: false };
+}
+
 export interface PlayerOptions {
   book: StoryBook;
   stage: StageLike;
@@ -131,7 +148,7 @@ export interface PlayerOptions {
   /** Test pages: play by itself. */
   auto?: { pick(id: string, options: ChoiceOption[]): string; match(m: StoryMatch): Record<string, boolean> } | null;
   /** Tests: no real time. Silences are handed to the stage at once; `lines` false: a line waits for `next()`. */
-  fast?: { lines: boolean } | null;
+  fast?: { lines: boolean; /** The picture tool: this silence is about to go by; it says when. */ silence?(seconds: number): Promise<void> } | null;
 }
 
 export class StoryPlayer {
@@ -142,12 +159,16 @@ export class StoryPlayer {
   private run = 0;
   private n = 0;
   private held: Beat | null = null;
+  /** The last thing that happened was a new shot: it has not been looked at yet. */
+  private shown = false;
   private lastLine: { line: TalkLine; speaker: string; heard: StoryView["heard"] } | null = null;
   private open = new Set<() => void>();
   private onRead: (() => void) | null = null;
   private onPick: ((id: string) => void) | null = null;
   private onPlayed: ((r: Record<string, boolean>) => void) | null = null;
   private onTap: (() => void) | null = null;
+  private halted = false;
+  private clocks = new Set<(on: boolean) => void>();
 
   constructor(readonly o: PlayerOptions) {}
 
@@ -163,7 +184,7 @@ export class StoryPlayer {
   }
   stop() {
     this.run++;
-    this.waiting = "nothing"; this.held = null; this.lastLine = null;
+    this.waiting = "nothing"; this.held = null; this.lastLine = null; this.halted = false; this.clocks.clear(); this.shown = false;
     this.onRead = this.onPick = this.onPlayed = this.onTap = null;
     for (const f of Array.from(this.open)) f();
     this.open.clear();
@@ -177,16 +198,28 @@ export class StoryPlayer {
   /** A tap (or Space) in a silence. */
   readonly tap = () => { this.onTap?.(); };
 
+  /** Stopped for a moment: silences, the clock and the picture wait. */
+  hold(on: boolean) {
+    if (on === this.halted) return;
+    this.halted = on;
+    this.o.stage.pause(on);
+    for (const f of Array.from(this.clocks)) f(on);
+  }
+
   // ── waiting ──
   private wait(seconds: number, skipAfter = Infinity): Promise<void> {
+    if (this.o.fast?.silence) return this.o.fast.silence(seconds);
     if (this.o.fast) { this.o.stage.skip?.(seconds); return Promise.resolve(); }
     return new Promise((ok) => {
-      const t0 = performance.now();
-      const done = () => { clearTimeout(id); this.open.delete(done); if (this.onTap === tap) this.onTap = null; ok(); };
-      const id = setTimeout(done, seconds * 1000);
-      const tap = () => { if (performance.now() - t0 >= skipAfter * 1000) done(); };
-      this.open.add(done);
+      let gone = 0, since = performance.now(), id: ReturnType<typeof setTimeout> | null = null;
+      const passed = () => gone + (this.halted ? 0 : (performance.now() - since) / 1000);
+      const done = () => { if (id) clearTimeout(id); this.open.delete(done); this.clocks.delete(halt); if (this.onTap === tap) this.onTap = null; ok(); };
+      const run = () => { since = performance.now(); id = setTimeout(done, Math.max(0, seconds - gone) * 1000); };
+      const halt = (on: boolean) => { if (on) { gone += (performance.now() - since) / 1000; if (id) clearTimeout(id); id = null; } else run(); };
+      const tap = () => { if (!this.halted && passed() >= skipAfter) done(); };
+      this.open.add(done); this.clocks.add(halt);
       this.onTap = tap;
+      if (!this.halted) run();
     });
   }
   private until<T>(arm: (ok: (v: T) => void) => void): Promise<T | null> {
@@ -240,15 +273,15 @@ export class StoryPlayer {
         sound.scene(b.scene);
         for (const d of live) if (d.verb === "sound") sound.play(d.args[0]);
         stage.begin(live.filter((d) => d.verb !== "sound"));
-        await this.wait(b.scene.card ? TIMES.open : TIMES.openPlain, 0.35);
+        await this.wait(was ? (b.scene.card ? TIMES.open : TIMES.openPlain) : TIMES.first, 0.5);
         return !gone();
       }
       case "dir": {
         if (b.verb === "wait") {
           this.waiting = "silence";
           this.set({ line: null, speaker: null, heard: null, answers: null, silence: true });
-          stage.line(null);
-          const s = Number(b.args[0]) || 1;
+          const s = Number(b.args[0]) || 1, more = whatFollows(book, this.st);
+          stage.line(null, { ...more, wait: s + more.wait });
           await this.wait(s, Math.min(0.6, s * 0.6));
           if (!gone()) this.view = { ...this.view, silence: false };
         } else if (b.verb === "title") {
@@ -266,6 +299,7 @@ export class StoryPlayer {
         else {
           if (b.verb === "slow") sound.hush(true);
           stage.dir({ verb: b.verb, args: b.args });
+          if (b.verb === "cam") this.shown = true;
         }
         return !gone();
       }
@@ -294,28 +328,39 @@ export class StoryPlayer {
         if (r.say) await this.say({ who: "you", text: r.say.text, face: r.say.face, narr: false });
         else {
           this.set({ line: null, speaker: null, heard: null, answers: null, clock: null, silence: true });
-          stage.line(null);
-          await this.wait(o.silent ? 1 : 0.5, 0.3);
+          stage.line(null, whatFollows(book, this.st));
+          await this.wait(o.silent ? 1.2 : 0.5, 0.3);
         }
         return !gone();
       }
       case "play": {
+        // (a shot that leads into the match: over his shoulder, the goal in front of him)
+        if (this.shown) { this.waiting = "silence"; this.set({ line: null, speaker: null, heard: null, answers: null, clock: null, silence: true }); await this.wait(TIMES.lead, 0.5); if (gone()) return false; }
         this.set({ line: null, speaker: null, heard: null, answers: null, clock: null, silence: false, black: true });
         await this.wait(TIMES.cut);
         if (gone()) return false;
         this.waiting = "match";
-        stage.pause(true); sound.match(true);
+        stage.leave(); sound.match(true);
         this.set({ match: { match: b.match, flags: this.st.flags } });
         const res = this.o.auto ? this.o.auto.match(b.match) : await this.until<Record<string, boolean>>((ok) => { this.onPlayed = ok; });
         if (!res || gone()) return false;
         this.st = played(book, this.st, res);
-        stage.pause(false); sound.match(false);
-        this.lastLine = null;
+        sound.match(false);
+        this.lastLine = null; this.shown = false;
         this.set({ match: null });
         // back to the same place, unless the match was the end of it
         const x = this.pull();
         this.held = x;
-        if (x.kind !== "scene" && x.kind !== "chapter-end" && x.kind !== "ending") { this.waiting = "silence"; this.set({ black: false }); await this.wait(0.6, 0.3); }
+        if (x.kind !== "scene" && x.kind !== "chapter-end" && x.kind !== "ending") {
+          this.waiting = "place";
+          await this.until<true>((ok) => { const id = this.o.fast ? null : setTimeout(() => ok(true), TIMES.safety * 1000); stage.back().catch(() => {}).then(() => { if (id) clearTimeout(id); ok(true); }); });
+          if (gone()) return false;
+          // (what the script does first is there already when the black goes)
+          let y: Beat = x;
+          while (y.kind === "dir" && !WAITS.has(y.verb)) { if (y.verb === "sound") sound.play(y.args[0] ?? ""); else stage.dir({ verb: y.verb, args: y.args }); y = this.pull(); }
+          this.held = y;
+          this.waiting = "silence"; this.set({ black: false }); await this.wait(0.7, 0.3);
+        }
         return !gone();
       }
       case "chapter-end":
@@ -332,7 +377,7 @@ export class StoryPlayer {
   }
 
   private async say(l: { who: string; text: string; face?: string; how?: string; narr: boolean }) {
-    this.waiting = "line";
+    this.waiting = "line"; this.shown = false;
     const { stage } = this.o;
     const id = `${this.view.scene?.id ?? "-"}:${this.n++}`;
     const heard = l.how === "phone" || l.how === "telly" ? l.how : null;
@@ -342,7 +387,7 @@ export class StoryPlayer {
     };
     this.lastLine = { line, speaker: l.who, heard };
     this.set({ line, speaker: l.who, heard, answers: null, clock: null, silence: false });
-    stage.line({ id, ...l });
+    stage.line({ id, ...l }, whatFollows(this.o.book, this.st));
     const up = upcoming(this.o.book, this.st);
     if (up) stage.next(up.scene, up.st, up.left);
     if (this.o.fast?.lines) return;
@@ -361,7 +406,7 @@ export class StoryPlayer {
       const t = setInterval(() => {
         const now = performance.now(), dt = Math.min(0.25, (now - last) / 1000); last = now;
         if (this.onPick !== ok) { clearInterval(t); return; }
-        if (typeof document === "undefined" || document.visibilityState !== "hidden") left -= dt;
+        if (!this.halted && (typeof document === "undefined" || document.visibilityState !== "hidden")) left -= dt;
         if (left <= 0) { clearInterval(t); this.pick(late); }
       }, 100);
     });
