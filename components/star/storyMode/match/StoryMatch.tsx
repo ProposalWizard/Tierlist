@@ -31,7 +31,7 @@ import { activeFoot, setActiveFoot } from "@/lib/star/kickFoot";
 import { POST_L, POST_R } from "@/lib/star/pitch";
 import type { FlagValue, StoryMatch as Match, StoryMoment } from "@/lib/star/storyMode/types";
 import { dressFrame, wallHeight } from "@/lib/star/storyMode/match/dress";
-import { footOf as footOfPlan, goodSpots, helpTurn, numberAt, powerFor, sideOf, whoIs, type Foot, type Side as FootSide } from "@/lib/star/storyMode/match/foot";
+import { footOf as footOfPlan, goodSpots, helpTurn, numberAt, powerFor, sideOf, whoIs, type Foot, type Spots, type Side as FootSide } from "@/lib/star/storyMode/match/foot";
 import { behindYou, cameraGround, setPlaceLive, setStoryGround } from "@/lib/star/storyMode/match/ground";
 import { planFor } from "@/lib/star/storyMode/match/moments";
 import { CAST, setStoryMen, setStoryYou, type CastId } from "@/lib/star/storyMode/match/people";
@@ -129,7 +129,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
   const footOf = useCallback((i: number, s?: FootSide): Foot => { const m = moments[i]; return footOfPlan(m, s ?? sideOf(m), planFor(match.id, m.id)); }, [moments, match.id]);
   const foot = useRef<Foot | null>(null);
   /** Where a good foot puts this one, and how often you have got to your own touch on a run. */
-  const lookAt = useRef<number[]>([]);
+  const lookAt = useRef<Spots>((x) => x);
   const caught = useRef(0);
 
   const setUp = useCallback((i: number) => {
@@ -142,7 +142,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     scene.current.keeper = plan.keeper === "off" ? false : undefined;
     const stood = pictureFor(match.id, m.id)?.player;
     setPlaceLive({ end: endOf(match.id, m.id), ...(stood ? { wide: behindYou(stood) } : {}) });
-    lookAt.current = goodSpots([POST_L, POST_R], { number: plan.number, ...(f.help >= 1 && plan.keeper !== "off" ? { away: pictureFor(match.id, m.id)?.keeper.x ?? 34 } : {}) });
+    lookAt.current = goodSpots([POST_L, POST_R], { number: plan.number, ...(plan.keeper !== "off" ? { away: pictureFor(match.id, m.id)?.keeper.x ?? 34, sure: f.help >= 1 } : {}) });
     caught.current = 0;
     setActiveFoot(s);
     setStoryYou({ key: w, number: numberOf(whoIs(m.as), match.id, match.number) });

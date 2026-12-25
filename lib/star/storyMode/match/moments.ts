@@ -196,7 +196,7 @@ export const MOMENTS: Record<string, MomentPlan> = {
     good: "He's through. The keeper gets a foot to it.", bad: "Too much on it.",
   },
   "secondpair.p2": {
-    from: [478, 2], def: [1, 2, 4], mates: [{ at: "sec0", who: "jamie" }],
+    ease: 0.15, from: [478, 2], def: [1, 2, 4], mates: [{ at: "sec0", who: "jamie" }],
     good: "It's in before anybody moves.", bad: "He's hit that. It just didn't go in.", saved: "The keeper looks at his gloves.", over: "Row Z has a new ball.",
   },
   "lastpair.p3": {
@@ -216,7 +216,7 @@ export const MOMENTS: Record<string, MomentPlan> = {
     from: [780, 1], flip: true, def: [1, 2, 0], mates: [{ at: "fol", who: "garrity", put: [40.8, 21.4] }],
     good: "With your left.", bad: "So close you can hear it.",
   },
-  "firsthalf.third": { from: [371, 1], flip: true, def: [0, 1], keeper: [31.3, 1.2] },
+  "firsthalf.third": { from: [371, 1], flip: true, def: [0, 1], keeper: [30.95, 1.1] },
   "roof.g0": { from: [212, 2], def: [], keeper: "off" },
   "garages1.g1": { from: [504, 1], def: [], keeper: "off" },
   "garages1.g2": { from: [212, 2], def: [], keeper: "off" },
