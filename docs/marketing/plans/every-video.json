@@ -518,10 +518,14 @@
  "intro": "Nine long videos and a run of shorts, from 26 December to 18 January.",
  "jobs": [
   {
-   "id": "bell-voice",
-   "do": "Read the Bellingham lines",
-   "time": "20 min",
-   "for": "38 lines on the teleprompter, no camera. For Saturday 26 December."
+   "id": "sat-read",
+   "do": "Read Saturday's lines",
+   "time": "35 min",
+   "for": "Five recordings off one page: Bellingham, its short, and the first three devlog shorts. No camera, any quiet room. For Saturday 26 December.",
+   "link": [
+    "Open the page to read from",
+    "https://htmlpreview.github.io/?https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/videos/read-aloud/sat-26-dec.html"
+   ]
   },
   {
    "id": "united-paste",
@@ -530,28 +534,16 @@
    "for": "The message is ready: open the video below and tap Copy. For Sunday 27 December."
   },
   {
-   "id": "robots-paste",
-   "do": "Paste the football robots message into ChatGPT",
-   "time": "7 min",
-   "for": "You send me the file it writes. For Thursday 31 December."
-  },
-  {
-   "id": "advert-paste",
-   "do": "Paste the advert messages into the Codex app",
-   "time": "15 min",
-   "for": "Two messages, then send the folder back. For Tuesday 5 January."
-  },
-  {
-   "id": "shorts-voice",
-   "do": "Read the first three devlog shorts",
-   "time": "15 min",
-   "for": "Nine short lines each. They have a stand-in voice until you do."
-  },
-  {
    "id": "mbappe",
    "do": "Swap the Mbappé title and thumbnail",
    "time": "2 min",
    "for": "In YouTube Studio, any time."
+  },
+  {
+   "id": "robots-paste",
+   "do": "Paste the football robots message into ChatGPT",
+   "time": "7 min",
+   "for": "You send me the file it writes. For Thursday 31 December."
   },
   {
    "id": "stills",
@@ -564,6 +556,12 @@
    "do": "Film the Football Manager 27 day",
    "time": "4.5 hours",
    "for": "Mostly waiting while the AIs build. For Tuesday 29 December."
+  },
+  {
+   "id": "advert-paste",
+   "do": "Paste the advert messages into the Codex app",
+   "time": "15 min",
+   "for": "Two messages, then send the folder back. For Tuesday 5 January."
   },
   {
    "id": "pl",
