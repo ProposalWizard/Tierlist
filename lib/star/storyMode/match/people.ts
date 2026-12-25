@@ -10,7 +10,6 @@
  * Jamie, Marv or Ellis, one kick after another; each keeps his own body.
  */
 import type { ToonPick } from "../../style3d/toon/bodies";
-import type { ToonHair } from "../../style3d/toon/hair";
 
 export type CastId = "jamie" | "marv" | "ellis" | "garrity";
 
@@ -39,11 +38,11 @@ export interface StoryMan {
   head: ToonPick["head"]; body: ToonPick["body"]; skin: string; hair: string; boots: string; height: number;
   /** In his own clothes (the cage, the garages): the colour at his neck. No number, no kit. */
   plain?: string;
-  hairCut?: { scalp?: number; beard?: number; stubble?: number; pattern?: number }; browDark?: number; hairMesh?: ToonHair;
+  hairCut?: { scalp?: number; beard?: number; stubble?: number; pattern?: number }; browDark?: number;
   /** Puts his own drawn face on, once he is made. */
   face?(person: unknown): void;
 }
-export interface StoryKit { shirt: string; trim: string; shorts?: string; socks?: string }
+export interface StoryKit { shirt: string; trim: string; shorts?: string; socks?: string; /** Painted lighter in the match, so it looks on the screen as it does in the scenes. */ paint?: { shirt: string; shorts: string } }
 let you: StoryYou | null = null;
 let men: Partial<Record<CastId, StoryMan>> = {};
 let kits: StoryKit[] | null = null;
@@ -62,8 +61,24 @@ export function storyMan(sid: string): StoryMan | null {
   for (const k of Object.keys(CAST) as CastId[]) if (CAST[k].sid === sid) return men[k] ?? null;
   return null;
 }
+/**
+ * How a story match draws its men: like the talking scenes, a thin soft edge, shape in the cloth, no flat two tones.
+ * (The stadium's men are drawn for 35 pixels; these are four times that.) `tilt`: degrees the camera comes down.
+ */
+export interface StoryDraw {
+  outlinePx: number; ink: string; mapBias: number; tilt: number;
+  /** The light on them (style3d/toon/shader.ts MATCH_LIGHT). null: the match's own for that hour. */
+  light: { sky: readonly number[]; ground: readonly number[]; sun: readonly number[]; sunInShade: number; side: number } | null;
+}
+const DRAW: StoryDraw = { outlinePx: 1.1, ink: "#3a3a3c", mapBias: 0.3, tilt: 0, light: null };
+/** A grey day: nearly all of it from the sky, no hard side. */
+const GREY = { sky: [0.95, 1.0, 1.04], ground: [0.3, 0.32, 0.26], sun: [0.62, 0.62, 0.58], sunInShade: 0.9, side: 0.72 } as const;
+let draw: StoryDraw = DRAW;
+export function setStoryDraw(o: Partial<StoryDraw> & { grey?: boolean }): void { const { grey, ...d } = o; draw = { ...DRAW, light: grey ? GREY : null, ...d }; }
+export const storyDraw = (): StoryDraw | null => (kits ? draw : null);
+
 /** A story club's whole kit: its cuffs, collar and number are not the colour of its shorts. */
 export function storyKit(shirt: string, shorts: string): StoryKit | null {
   const k = kits?.find((q) => q.shirt === shirt);
-  return k ? { ...k, shorts } : null;
+  return k ? { ...k, shirt: k.paint?.shirt ?? k.shirt, socks: k.paint?.shirt ?? k.socks, shorts: k.paint?.shorts ?? shorts } : null;
 }

@@ -385,13 +385,13 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
     g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
   })();
-  const csMat = new T.MeshBasicMaterial({ map: csTex, transparent: true, depthWrite: false, opacity: 0.6 });
+  const csMat = new T.MeshBasicMaterial({ map: csTex, transparent: true, depthWrite: false, opacity: own ? 0.95 : 0.6 });
   const csGeo = new T.PlaneGeometry(1, 1);
   csGeo.rotateX(-Math.PI / 2);
   // one draw for every contact shadow (9 Oct 2026: was one draw a man, 22 in a match)
   const CS_MAX = 40;
   const csInst = new T.InstancedMesh(csGeo, csMat, CS_MAX);
-  csInst.renderOrder = 1; csInst.count = 0; csInst.frustumCulled = false;
+  csInst.renderOrder = own ? 6 : 1; csInst.count = 0; csInst.frustumCulled = false;
   root.add(csInst);
   // (3D quality look New) where the men cast no live shadow (Low, the emergency rungs), each also gets a
   // short, faint soft shadow along the sun beside the round one under his feet. Round 2 (12 Oct 2026): its
@@ -579,7 +579,9 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
         const r = c.p.root;
         if (!(r.visible && c.p.body.visible !== false) || ci >= CS_MAX) continue;
         const s = r.scale.x || 1;
-        csP.set(r.position.x, 0.015, r.position.z + 0.04 * s); csS.set(0.75 * s, 1, 0.75 * s);
+        // (a story match: under his hips, where he is drawn; the clip can stand him beside his spot)
+        if (own) { c.p.bones.Hips.getWorldPosition(csP); csP.y = 0.03; } else csP.set(r.position.x, 0.015, r.position.z + 0.04 * s);
+        csS.set((own ? 1.05 : 0.75) * s, 1, (own ? 0.9 : 0.75) * s);
         csInst.setMatrixAt(ci++, csM.compose(csP, csQ, csS));
       }
       csInst.count = ci;

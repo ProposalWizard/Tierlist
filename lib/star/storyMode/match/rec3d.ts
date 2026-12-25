@@ -84,7 +84,7 @@ export async function buildRec(g: PlaceSpec, live: PlaceLive, o: GroundBuild): P
   });
   const heads = !!g.oldCar;
   const ground = keep(groundMat(T, kit, {
-    rect: RECT, mask, a: grassTile(3, gold ? "#6c7434" : "#586038", gold ? { sat: 0.95 } : { sat: 0.6, light: 0.84 }), b: mudTile(9, gold ? "#66492f" : "#4f3f31"), c: hardTile("#54575a", { cracks: 5, stains: 30 }), scale: [0.46, 0.3, 0.27],
+    rect: RECT, mask, a: grassTile(3, gold ? "#6c7434" : "#586038", gold ? { sat: 0.95 } : { sat: 0.6, light: 0.84 }), b: mudTile(9, gold ? "#66492f" : "#655b4c"), c: hardTile("#54575a", { cracks: 5, stains: 30 }), scale: [0.46, 0.3, 0.27],
     env: mirror(0), rain: g.rain ? 1 : 0, wet: g.rain ? 0.85 : 0.3, ragged: 0.55, lamps: heads ? 2 : 0,
   }));
   const envs = { road: ground.u.tE.value, hedge: keep(tex(T, mirror(180), { mips: false })) };
@@ -212,7 +212,7 @@ export async function buildRec(g: PlaceSpec, live: PlaceLive, o: GroundBuild): P
   for (const m of green.meshes(lit, { cast: false })) add(m); keep(green);
   add(marks.mesh()); keep(marks);
   { const t = keep(tex(T, pic, { aniso: 8 })), m = keep(paintMat(kit, lit, { map: t, transparent: true, alphaTest: 0.02, side: T.DoubleSide, card: true })), w = add(wire.mesh(m, { cast: false, receive: false, name: "wire", order: 3 })); keep(w.geometry); }
-  const rain = g.rain ? keep(rainField(T, low, { k: 0.24, wind: [1.1, 2.1], color: "#e6eeee" })) : null; if (rain) add(rain.group);
+  const rain = g.rain ? keep(rainField(T, low, { k: 0.17, wind: [1.1, 2.1], color: "#ccd6d6" })) : null; if (rain) add(rain.group);
 
   // ── as it goes ──
   let t = 0, cheer = 0, end: PlaceLive["end"] | null = null, shotT = 0;
