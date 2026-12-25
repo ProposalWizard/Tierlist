@@ -110,6 +110,7 @@ export interface VideoCard extends Video {
 }
 export interface TargetView extends Target { account: Pick<Account, "id" | "name" | "platform" | "how" | "handle" | "state" | "url">; problems: Problem[]; text: { title: string; text: string } }
 export interface PostView extends Post {
+  /** Changes with everything a yes covers. Give it back as `seen` with the yes, so it only counts for what was on the screen. */ print: string;
   targets: TargetView[]; problems: Problem[]; missed: boolean;
   video: { id: string; code: string; title: string; kind: Kind; poster: string | null; who: string | null };
   version: { id: string; n: number; approved: boolean };
