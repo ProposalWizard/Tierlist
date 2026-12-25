@@ -758,3 +758,7 @@ Sabah 14 T bk short n L
 Sabah 16 D bk short n L
 Sabah 19 B bk short n L
 Sabah 20 L bk short n L
+# three goalkeepers added 25 Dec 2026 (photos: Wikimedia and fotmob.com)
+Feyenoord 21 L br short n H
+Stuttgart 21 L db short b H
+Viking 21 F lb short n H

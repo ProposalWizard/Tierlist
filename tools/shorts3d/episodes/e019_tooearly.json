@@ -45,7 +45,109 @@
    "It counted. And they lost the shoot-out by one."
   ]
  ],
- "sounds": [],
+ "sounds": [
+  {
+   "f": "10-good-spell",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "duck": 4,
+   "in": 0.3,
+   "out": 0.6
+  },
+  {
+   "f": "crowd_night",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -32,
+   "duck": 4,
+   "in": 0.1,
+   "out": 0.5
+  },
+  {
+   "f": "keeper-save",
+   "at": "save",
+   "off": 0.3,
+   "lufs": -18,
+   "duck": 1
+  },
+  {
+   "f": "crowd_roar",
+   "at": "save",
+   "off": 0.45,
+   "to": "turn",
+   "lufs": -26,
+   "duck": 5,
+   "in": 0.1,
+   "out": 0.6
+  },
+  {
+   "f": "run_grass",
+   "at": "turn",
+   "off": 0.1,
+   "to": "turn",
+   "lufs": -25,
+   "duck": 2,
+   "out": 0.15
+  },
+  {
+   "f": "kick_ball",
+   "at": "once",
+   "off": 0.7,
+   "lufs": -24,
+   "duck": 1
+  },
+  {
+   "f": "kick_ball",
+   "at": "twice",
+   "off": 0.72,
+   "lufs": -27,
+   "duck": 1
+  },
+  {
+   "f": "crowd_roar",
+   "at": "chest",
+   "to": "crowd",
+   "lufs": -26,
+   "duck": 5,
+   "in": 0.15,
+   "out": 0.5
+  },
+  {
+   "f": "gasp_crowd",
+   "at": "line",
+   "off": 0.75,
+   "lufs": -25,
+   "duck": 3
+  },
+  {
+   "f": "crowd_roar",
+   "at": "others",
+   "to": "others",
+   "lufs": -23,
+   "duck": 5,
+   "in": 0.08,
+   "out": 0.4
+  },
+  {
+   "f": "whistle-full",
+   "at": "ref",
+   "off": 0.0,
+   "to": "ref",
+   "toff": 0.2,
+   "lufs": -24,
+   "duck": 3,
+   "out": 0.15
+  },
+  {
+   "f": "crowd-groan",
+   "at": "lost",
+   "lufs": -26,
+   "duck": 4
+  }
+ ],
  "spell": {},
  "world": "cast",
  "size": [
