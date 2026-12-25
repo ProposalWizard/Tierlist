@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Everything Left, N to Z: builds the page from list.json + verdicts.txt + steps.json + fixes.json.
+A verdict of "-" means Harry took the item off the list: it is not shown and not counted.
 Run: python3 docs/everything-left/nz/build.py <out folder>   (pictures come from nz/img/)"""
 import json, sys, os, shutil, collections
 here=os.path.dirname(os.path.abspath(__file__)); out=sys.argv[1]
@@ -8,7 +9,7 @@ V={}
 for l in open(here+'/verdicts.txt'):
     a=l.strip().split('|',2)
     if len(a)==3: V[a[0]]=(a[1],a[2])
-groups=[{'k':g['key'],'t':g['title'],'i':[{'id':i['id'],'n':i['name'],'w':i['what'],'v':V[i['id']][0],'s':V[i['id']][1]} for i in g['items']]} for g in L['groups'] if g['key']>='N' and g['key']<='Z']
+groups=[{'k':g['key'],'t':g['title'],'i':[{'id':i['id'],'n':i['name'],'w':i['what'],'v':V[i['id']][0],'s':V[i['id']][1]} for i in g['items'] if V[i['id']][0]!='-']} for g in L['groups'] if g['key']>='N' and g['key']<='Z']
 c=collections.Counter(i['v'] for g in groups for i in g['i']); n=sum(c.values())
 data=json.dumps({'groups':groups,'steps':steps,'fx':fx,'c':c,'n':n},ensure_ascii=False).replace('<','\\u003c')
 html=open(here+'/page.html').read().replace('/*DATA*/null',data)

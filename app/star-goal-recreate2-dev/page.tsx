@@ -3,7 +3,7 @@
  * GOAL RECREATION v2 TEST PAGE — the matchday highlights v2 (TV cameras with a
  * switch of angle on the finish, a slow replay from behind the goal, and short
  * comedy inserts). Test page only (RUL-UI-002): listed nowhere, not in the career.
- * v1 (/star-goal-recreate-dev) is unchanged.
+ * v1 was deleted on 24 Dec 2026.
  *
  *   /star-goal-recreate2-dev?goal=0&take=main     build-up (broadcast) → Pro Clubs → goal-line → hero
  *   /star-goal-recreate2-dev?goal=0&take=replay   the slow replay from high behind the goal

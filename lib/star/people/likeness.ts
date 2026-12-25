@@ -27,7 +27,8 @@ import { SKIN_TONES } from "../playerIdentity";
 import { MANAGER_HAIR_COLOURS } from "../managerFace";
 import { hashId, type ToonHead } from "../style3d/toon/bodies";
 import { toonHairFits, type ToonHair, type HairTexture } from "../style3d/toon/hairStyles";
-import { HEAD_BEARD, toonBrowDark, toonSkinHex, type HairCut, type HairId } from "./presets";
+import { HEAD_BEARD, toonBrowDark, toonSkinHex } from "./paint"; // not from presets.ts: that brings the whole 3D people kit into the first screen
+import type { HairCut, HairId } from "./presets";
 
 export interface Likeness {
   skinTone?: string;
@@ -37,7 +38,7 @@ export interface Likeness {
 }
 
 export interface LikenessLook {
-  /** The skin to paint (sRGB hex, toon-tuned: presets.ts toonSkinHex). */
+  /** The skin to paint (sRGB hex, toon-tuned: paint.ts toonSkinHex). */
   skin: string;
   /** Index into SKIN_TONES (0 lightest … 7 darkest). */
   skinIndex: number;

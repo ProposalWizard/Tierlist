@@ -2,7 +2,11 @@
 import json,os,sys,cv2,numpy as np,urllib.request
 from concurrent.futures import ThreadPoolExecutor as P
 B='/home/user/Tierlist/.recordings/wn50/';O=B+'alt/';os.makedirs(O,exist_ok=True)
-Q={"bayern13":["Bayern Munich team group Champions League final Wembley 25 May 2013 line up","Bayern München Mannschaftsfoto Finale Wembley 2013 Startelf","Bayern Munich 2013 final starting eleven team photo Neuer Dante Mandzukic Ribery"],
+Q={"chelsea05":["Chelsea 2005 team photo line up Champions League Barcelona Terry Lampard Drogba Makelele","Chelsea 2004-05 starting eleven team group Mourinho","Chelsea team group Liverpool Champions League semi final 2005"],
+"wales16b":["Wales starting eleven team photo Euro 2016 Belgium quarter final line up","Wales team group Portugal semi final Euro 2016 Lyon","Wales team line up Russia Toulouse Euro 2016 Bale Ramsey Allen"],
+"madrid02":["Real Madrid 2002 final Glasgow team photo line up Zidane Raul Figo","Real Madrid 2002 Bayer Leverkusen once inicial Hampden foto equipo","Real Madrid galacticos 2003 team photo starting eleven"],
+"holland10b":["Netherlands World Cup 2010 team photo line up Sneijder Robben Van Persie","Holland starting eleven 2010 World Cup Brazil quarter final team group","Nederlands elftal WK 2010 elftalfoto finale"],
+"bayern13":["Bayern Munich team group Champions League final Wembley 25 May 2013 line up","Bayern München Mannschaftsfoto Finale Wembley 2013 Startelf","Bayern Munich 2013 final starting eleven team photo Neuer Dante Mandzukic Ribery"],
 "juve17":["Juventus team group Barcelona Champions League quarter final April 2017 line up","Juventus starting eleven Champions League final Cardiff 2017 team photo","Juventus formazione 2017 foto squadra Barzagli Khedira Mandzukic Buffon"],
 "juve15":["Juventus team group Champions League 2015 Monaco Real Madrid semi final line up","Juventus formazione 2015 foto squadra Tevez Pirlo Vidal Morata Buffon","Juventus team photo Bernabeu May 2015"],
 "milan07":["AC Milan team group Champions League final Athens 23 May 2007 line up","Milan 2007 finale Atene formazione foto squadra Inzaghi Kaka Maldini","AC Milan 2007 final Liverpool starting eleven team photo"],
