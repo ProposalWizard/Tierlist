@@ -32,10 +32,10 @@ interface Stance {
   /** How bent the straighter knee is (degrees). */
   bend: number;
 }
-const LEFT: Stance = { shift: 0.17, roll: 4.5, yaw: 4, chestRoll: -2.2, chestYaw: -1, L: { x: 0.5, z: -0.012, yaw: 9 }, R: { x: 0.64, z: 0.045, yaw: 22 }, bend: 5 };
+const LEFT: Stance = { shift: 0.2, roll: 5, yaw: 5, chestRoll: -3, chestYaw: -2, L: { x: 0.5, z: -0.015, yaw: 12 }, R: { x: 0.64, z: 0.045, yaw: 20 }, bend: 4 };
 const mirror = (s: Stance): Stance => ({ ...s, shift: -s.shift, roll: -s.roll, yaw: -s.yaw, chestRoll: -s.chestRoll, chestYaw: -s.chestYaw, L: s.R, R: s.L });
 export const STANCES: Record<StanceId, Stance> = {
-  even: { shift: 0.05, roll: 1.2, yaw: 1.5, chestRoll: -0.8, chestYaw: -0.5, L: { x: 0.55, z: -0.006, yaw: 10 }, R: { x: 0.58, z: 0.012, yaw: 14 }, bend: 7 },
+  even: { shift: 0.1, roll: 2.4, yaw: 3, chestRoll: -1.2, chestYaw: -2, L: { x: 0.54, z: -0.01, yaw: 14 }, R: { x: 0.62, z: 0.03, yaw: 18 }, bend: 3 },
   left: LEFT, right: mirror(LEFT),
 };
 /** The clips a person stands in: the lower half is stood again. */
