@@ -3118,5 +3118,389 @@
   "bytes": 11139415,
   "sha256": "7ebe92227036a5e3",
   "ok": true
+ },
+ "board/b-big5all1112.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5all1112-307549.mp4",
+  "bytes": 15418340,
+  "sha256": "7ac4bc114467456c",
+  "ok": true
+ },
+ "board/b-big5all1213.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5all1213-b50d15.mp4",
+  "bytes": 14761140,
+  "sha256": "294c1a9986930a57",
+  "ok": true
+ },
+ "board/b-big5all1314.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5all1314-e4e4c5.mp4",
+  "bytes": 14003004,
+  "sha256": "32b5688064446e72",
+  "ok": true
+ },
+ "board/b-big5all1415.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5all1415-a85527.mp4",
+  "bytes": 14775337,
+  "sha256": "dac7d2ae0408d78c",
+  "ok": true
+ },
+ "board/b-big5all1516.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5all1516-235bc3.mp4",
+  "bytes": 15977364,
+  "sha256": "8287b52e8dc9d776",
+  "ok": true
+ },
+ "board/b-big5all1617.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5all1617-927956.mp4",
+  "bytes": 16851419,
+  "sha256": "7760f4c802deb060",
+  "ok": true
+ },
+ "board/b-big5all1718.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5all1718-859f42.mp4",
+  "bytes": 16625007,
+  "sha256": "5376460935e793b8",
+  "ok": true
+ },
+ "board/b-big5all1819.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5all1819-085b73.mp4",
+  "bytes": 14199223,
+  "sha256": "3f2aa3724dead5e6",
+  "ok": true
+ },
+ "board/b-big5all1920.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5all1920-026aff.mp4",
+  "bytes": 15399167,
+  "sha256": "57da2a29a84f91e3",
+  "ok": true
+ },
+ "board/b-big5all2021.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5all2021-d24b5a.mp4",
+  "bytes": 13001653,
+  "sha256": "d20a908baffb720e",
+  "ok": true
+ },
+ "board/b-big5all2122.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5all2122-cadd34.mp4",
+  "bytes": 14245929,
+  "sha256": "421d6b78baa2082c",
+  "ok": true
+ },
+ "board/b-big5all2223.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5all2223-ad6f32.mp4",
+  "bytes": 14177999,
+  "sha256": "c9948d92407dad87",
+  "ok": true
+ },
+ "board/b-big5all2324.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5all2324-9293a7.mp4",
+  "bytes": 16015909,
+  "sha256": "199063e3d6b5ef19",
+  "ok": true
+ },
+ "board/b-big5all2425.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5all2425-a2fa33.mp4",
+  "bytes": 16259617,
+  "sha256": "2159971abc63af50",
+  "ok": true
+ },
+ "board/b-big5all2526.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5all2526-810fe2.mp4",
+  "bytes": 14737260,
+  "sha256": "962e78d21523cfc8",
+  "ok": true
+ },
+ "board/b-big5all2627.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5all2627-86ddbf.mp4",
+  "bytes": 7292916,
+  "sha256": "096cd0a2174a9d6e",
+  "ok": true
+ },
+ "board/b-big5lg1112.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5lg1112-263883.mp4",
+  "bytes": 12251783,
+  "sha256": "bc7ed2884672cb66",
+  "ok": true
+ },
+ "board/b-big5lg1213.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5lg1213-a475bc.mp4",
+  "bytes": 13085835,
+  "sha256": "82accb77711fa3fc",
+  "ok": true
+ },
+ "board/b-big5lg1314.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5lg1314-d6b61c.mp4",
+  "bytes": 11527552,
+  "sha256": "2b9b3aa0536599dc",
+  "ok": true
+ },
+ "board/b-big5lg1415.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5lg1415-91e7f8.mp4",
+  "bytes": 14000643,
+  "sha256": "88f796dd3523f187",
+  "ok": true
+ },
+ "board/b-big5lg1516.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5lg1516-cc6d8e.mp4",
+  "bytes": 14145594,
+  "sha256": "ea1105ae10cff06e",
+  "ok": true
+ },
+ "board/b-big5lg1617.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5lg1617-7a98db.mp4",
+  "bytes": 15800211,
+  "sha256": "628120ae4f134654",
+  "ok": true
+ },
+ "board/b-big5lg1718.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5lg1718-8c39bd.mp4",
+  "bytes": 14267420,
+  "sha256": "d44c5100ce655b4a",
+  "ok": true
+ },
+ "board/b-big5lg1819.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5lg1819-ddbedc.mp4",
+  "bytes": 9484645,
+  "sha256": "b6fb7d900ec0b5a4",
+  "ok": true
+ },
+ "board/b-big5lg1920.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5lg1920-d09703.mp4",
+  "bytes": 11465203,
+  "sha256": "bf22481209b71fa7",
+  "ok": true
+ },
+ "board/b-big5lg2021.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5lg2021-a032bc.mp4",
+  "bytes": 12662894,
+  "sha256": "c732b31a951ce34d",
+  "ok": true
+ },
+ "board/b-big5lg2122.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5lg2122-a69e8c.mp4",
+  "bytes": 11699416,
+  "sha256": "c8a22f7ad308f05d",
+  "ok": true
+ },
+ "board/b-big5lg2223.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5lg2223-f435b1.mp4",
+  "bytes": 11987553,
+  "sha256": "f871aed81e392d35",
+  "ok": true
+ },
+ "board/b-big5lg2324.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5lg2324-03af63.mp4",
+  "bytes": 14176941,
+  "sha256": "6dd6f3c67a5c03cd",
+  "ok": true
+ },
+ "board/b-big5lg2425.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5lg2425-db6afb.mp4",
+  "bytes": 12162111,
+  "sha256": "ac3113fd7b552340",
+  "ok": true
+ },
+ "board/b-big5lg2526.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5lg2526-3b9258.mp4",
+  "bytes": 12270253,
+  "sha256": "f1dd175ca6585d40",
+  "ok": true
+ },
+ "board/b-big5lg2627.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-big5lg2627-2cee34.mp4",
+  "bytes": 5947372,
+  "sha256": "413897b538c508b3",
+  "ok": true
+ },
+ "thumbnails/board/b-big5all1112.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5all1112-1849cc.jpg",
+  "bytes": 340564,
+  "sha256": "ae1eb9cf24734583",
+  "ok": true
+ },
+ "thumbnails/board/b-big5all1213.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5all1213-fdb54e.jpg",
+  "bytes": 336618,
+  "sha256": "4b183d16fdeab187",
+  "ok": true
+ },
+ "thumbnails/board/b-big5all1314.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5all1314-cb893d.jpg",
+  "bytes": 347973,
+  "sha256": "a4ac2f10ac34c57d",
+  "ok": true
+ },
+ "thumbnails/board/b-big5all1415.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5all1415-554fa2.jpg",
+  "bytes": 340467,
+  "sha256": "da06734846b5b575",
+  "ok": true
+ },
+ "thumbnails/board/b-big5all1516.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5all1516-56c448.jpg",
+  "bytes": 358190,
+  "sha256": "5bcc5dfc3fcf9696",
+  "ok": true
+ },
+ "thumbnails/board/b-big5all1617.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5all1617-18f874.jpg",
+  "bytes": 383238,
+  "sha256": "b68a840c7a075a94",
+  "ok": true
+ },
+ "thumbnails/board/b-big5all1718.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5all1718-fbcdef.jpg",
+  "bytes": 353055,
+  "sha256": "a9375bd4ec162523",
+  "ok": true
+ },
+ "thumbnails/board/b-big5all1819.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5all1819-d6491d.jpg",
+  "bytes": 345642,
+  "sha256": "763d6dae6ee4c73a",
+  "ok": true
+ },
+ "thumbnails/board/b-big5all1920.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5all1920-a890ea.jpg",
+  "bytes": 349376,
+  "sha256": "e0a15582836689a0",
+  "ok": true
+ },
+ "thumbnails/board/b-big5all2021.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5all2021-2fa12e.jpg",
+  "bytes": 338579,
+  "sha256": "1c32b38446ad8818",
+  "ok": true
+ },
+ "thumbnails/board/b-big5all2122.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5all2122-a3d7e7.jpg",
+  "bytes": 339909,
+  "sha256": "a027e7ebcb96fdf9",
+  "ok": true
+ },
+ "thumbnails/board/b-big5all2223.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5all2223-9d35ae.jpg",
+  "bytes": 339337,
+  "sha256": "57a8e69567eb2d20",
+  "ok": true
+ },
+ "thumbnails/board/b-big5all2324.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5all2324-1d14c1.jpg",
+  "bytes": 340992,
+  "sha256": "2961dc74fe591ad3",
+  "ok": true
+ },
+ "thumbnails/board/b-big5all2425.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5all2425-b8ad87.jpg",
+  "bytes": 374731,
+  "sha256": "17c250eed2fcb8f6",
+  "ok": true
+ },
+ "thumbnails/board/b-big5all2526.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5all2526-6b93e9.jpg",
+  "bytes": 341365,
+  "sha256": "bba060f0b33d9652",
+  "ok": true
+ },
+ "thumbnails/board/b-big5all2627.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5all2627-3d6d94.jpg",
+  "bytes": 347818,
+  "sha256": "f9a8f9b502ae7512",
+  "ok": true
+ },
+ "thumbnails/board/b-big5lg1112.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5lg1112-78fa42.jpg",
+  "bytes": 327103,
+  "sha256": "d97ddfa6d32df4b7",
+  "ok": true
+ },
+ "thumbnails/board/b-big5lg1213.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5lg1213-d27e5e.jpg",
+  "bytes": 330817,
+  "sha256": "6c2a549199f1800d",
+  "ok": true
+ },
+ "thumbnails/board/b-big5lg1314.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5lg1314-265879.jpg",
+  "bytes": 341416,
+  "sha256": "869e69c8ae79ad73",
+  "ok": true
+ },
+ "thumbnails/board/b-big5lg1415.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5lg1415-609f06.jpg",
+  "bytes": 336792,
+  "sha256": "ed107f6c6731f999",
+  "ok": true
+ },
+ "thumbnails/board/b-big5lg1516.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5lg1516-18876b.jpg",
+  "bytes": 350873,
+  "sha256": "67297a283dc0a463",
+  "ok": true
+ },
+ "thumbnails/board/b-big5lg1617.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5lg1617-c28a14.jpg",
+  "bytes": 342308,
+  "sha256": "c2eceee5be6bc898",
+  "ok": true
+ },
+ "thumbnails/board/b-big5lg1718.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5lg1718-f4d767.jpg",
+  "bytes": 364704,
+  "sha256": "93de4e4ba973de76",
+  "ok": true
+ },
+ "thumbnails/board/b-big5lg1819.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5lg1819-937920.jpg",
+  "bytes": 314985,
+  "sha256": "c02c441e6661263f",
+  "ok": true
+ },
+ "thumbnails/board/b-big5lg1920.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5lg1920-b59fac.jpg",
+  "bytes": 324507,
+  "sha256": "2d7e3f0982c2113c",
+  "ok": true
+ },
+ "thumbnails/board/b-big5lg2021.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5lg2021-b045ee.jpg",
+  "bytes": 363428,
+  "sha256": "f12b8316a4db540b",
+  "ok": true
+ },
+ "thumbnails/board/b-big5lg2122.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5lg2122-8ccbc3.jpg",
+  "bytes": 332958,
+  "sha256": "c1bcdcab4bc3ce60",
+  "ok": true
+ },
+ "thumbnails/board/b-big5lg2223.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5lg2223-558cd3.jpg",
+  "bytes": 332911,
+  "sha256": "d190360a18d3d221",
+  "ok": true
+ },
+ "thumbnails/board/b-big5lg2324.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5lg2324-f6f16c.jpg",
+  "bytes": 334790,
+  "sha256": "8359f89fde932e2a",
+  "ok": true
+ },
+ "thumbnails/board/b-big5lg2425.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5lg2425-a4ea27.jpg",
+  "bytes": 331511,
+  "sha256": "abd82cbca370f436",
+  "ok": true
+ },
+ "thumbnails/board/b-big5lg2526.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5lg2526-9cc2b7.jpg",
+  "bytes": 336475,
+  "sha256": "72cead48f5421654",
+  "ok": true
+ },
+ "thumbnails/board/b-big5lg2627.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-big5lg2627-9187e3.jpg",
+  "bytes": 335157,
+  "sha256": "97eb732f091c1894",
+  "ok": true
  }
 }

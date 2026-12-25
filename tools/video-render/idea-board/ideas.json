@@ -186,6 +186,262 @@
  ],
  "made": [
   {
+   "title": "Big 5 leagues top scorers 2026/27 so far: Raphinha, Kylian Mbappé, Erling Haaland, Patrik Schick, Donyell Malen",
+   "tag": "Top scorers, one season",
+   "len": "12 s",
+   "video": "clips/b-big5lg2627.mp4",
+   "thumb": "img/b-big5lg2627.jpg",
+   "poster": "img/b-big5lg2627.jpg"
+  },
+  {
+   "title": "Big 5 leagues top scorers 2025/26: Harry Kane, Erling Haaland, Kylian Mbappé, Vedat Muriqi, Igor Thiago",
+   "tag": "Top scorers, one season",
+   "len": "27 s",
+   "video": "clips/b-big5lg2526.mp4",
+   "thumb": "img/b-big5lg2526.jpg",
+   "poster": "img/b-big5lg2526.jpg"
+  },
+  {
+   "title": "Big 5 leagues top scorers 2024/25: Kylian Mbappé, Mohamed Salah, Robert Lewandowski, Harry Kane, Mateo Retegui",
+   "tag": "Top scorers, one season",
+   "len": "28 s",
+   "video": "clips/b-big5lg2425.mp4",
+   "thumb": "img/b-big5lg2425.jpg",
+   "poster": "img/b-big5lg2425.jpg"
+  },
+  {
+   "title": "Big 5 leagues top scorers 2023/24: Harry Kane, Serhou Guirassy, Kylian Mbappé, Erling Haaland, Loïs Openda, Lautaro Martínez, Artem Dovbyk",
+   "tag": "Top scorers, one season",
+   "len": "29 s",
+   "video": "clips/b-big5lg2324.mp4",
+   "thumb": "img/b-big5lg2324.jpg",
+   "poster": "img/b-big5lg2324.jpg"
+  },
+  {
+   "title": "Big 5 leagues top scorers 2022/23: Erling Haaland, Harry Kane, Kylian Mbappé, Alexandre Lacazette, Victor Osimhen",
+   "tag": "Top scorers, one season",
+   "len": "27 s",
+   "video": "clips/b-big5lg2223.mp4",
+   "thumb": "img/b-big5lg2223.jpg",
+   "poster": "img/b-big5lg2223.jpg"
+  },
+  {
+   "title": "Big 5 leagues top scorers 2021/22: Robert Lewandowski, Kylian Mbappé, Karim Benzema, Ciro Immobile, Wissam Ben Yedder",
+   "tag": "Top scorers, one season",
+   "len": "26 s",
+   "video": "clips/b-big5lg2122.mp4",
+   "thumb": "img/b-big5lg2122.jpg",
+   "poster": "img/b-big5lg2122.jpg"
+  },
+  {
+   "title": "Big 5 leagues top scorers 2020/21: Robert Lewandowski, Lionel Messi, Cristiano Ronaldo, André Silva, Kylian Mbappé, Erling Haaland",
+   "tag": "Top scorers, one season",
+   "len": "26 s",
+   "video": "clips/b-big5lg2021.mp4",
+   "thumb": "img/b-big5lg2021.jpg",
+   "poster": "img/b-big5lg2021.jpg"
+  },
+  {
+   "title": "Big 5 leagues top scorers 2019/20: Ciro Immobile, Robert Lewandowski, Cristiano Ronaldo, Timo Werner, Lionel Messi",
+   "tag": "Top scorers, one season",
+   "len": "29 s",
+   "video": "clips/b-big5lg1920.mp4",
+   "thumb": "img/b-big5lg1920.jpg",
+   "poster": "img/b-big5lg1920.jpg"
+  },
+  {
+   "title": "Big 5 leagues top scorers 2018/19: Lionel Messi, Kylian Mbappé, Fabio Quagliarella, Duván Zapata",
+   "tag": "Top scorers, one season",
+   "len": "28 s",
+   "video": "clips/b-big5lg1819.mp4",
+   "thumb": "img/b-big5lg1819.jpg",
+   "poster": "img/b-big5lg1819.jpg"
+  },
+  {
+   "title": "Big 5 leagues top scorers 2017/18: Lionel Messi, Mohamed Salah, Harry Kane, Robert Lewandowski, Mauro Icardi, Ciro Immobile",
+   "tag": "Top scorers, one season",
+   "len": "29 s",
+   "video": "clips/b-big5lg1718.mp4",
+   "thumb": "img/b-big5lg1718.jpg",
+   "poster": "img/b-big5lg1718.jpg"
+  },
+  {
+   "title": "Big 5 leagues top scorers 2016/17: Lionel Messi, Edinson Cavani, Pierre-Emerick Aubameyang, Robert Lewandowski, Luis Suárez, Harry Kane, Edin Džeko",
+   "tag": "Top scorers, one season",
+   "len": "29 s",
+   "video": "clips/b-big5lg1617.mp4",
+   "thumb": "img/b-big5lg1617.jpg",
+   "poster": "img/b-big5lg1617.jpg"
+  },
+  {
+   "title": "Big 5 leagues top scorers 2015/16: Luis Suárez, Zlatan Ibrahimović, Gonzalo Higuaín, Cristiano Ronaldo, Robert Lewandowski",
+   "tag": "Top scorers, one season",
+   "len": "27 s",
+   "video": "clips/b-big5lg1516.mp4",
+   "thumb": "img/b-big5lg1516.jpg",
+   "poster": "img/b-big5lg1516.jpg"
+  },
+  {
+   "title": "Big 5 leagues top scorers 2014/15: Cristiano Ronaldo, Lionel Messi, Alexandre Lacazette, Sergio Agüero, Neymar, Mauro Icardi, Luca Toni",
+   "tag": "Top scorers, one season",
+   "len": "29 s",
+   "video": "clips/b-big5lg1415.mp4",
+   "thumb": "img/b-big5lg1415.jpg",
+   "poster": "img/b-big5lg1415.jpg"
+  },
+  {
+   "title": "Big 5 leagues top scorers 2013/14: Luis Suárez, Cristiano Ronaldo, Lionel Messi, Diego Costa, Zlatan Ibrahimović",
+   "tag": "Top scorers, one season",
+   "len": "28 s",
+   "video": "clips/b-big5lg1314.mp4",
+   "thumb": "img/b-big5lg1314.jpg",
+   "poster": "img/b-big5lg1314.jpg"
+  },
+  {
+   "title": "Big 5 leagues top scorers 2012/13: Lionel Messi, Cristiano Ronaldo, Zlatan Ibrahimović, Edinson Cavani, Radamel Falcao",
+   "tag": "Top scorers, one season",
+   "len": "30 s",
+   "video": "clips/b-big5lg1213.mp4",
+   "thumb": "img/b-big5lg1213.jpg",
+   "poster": "img/b-big5lg1213.jpg"
+  },
+  {
+   "title": "Big 5 leagues top scorers 2011/12: Lionel Messi, Cristiano Ronaldo, Robin Van Persie, Klaas-Jan Huntelaar, Zlatan Ibrahimović",
+   "tag": "Top scorers, one season",
+   "len": "29 s",
+   "video": "clips/b-big5lg1112.mp4",
+   "thumb": "img/b-big5lg1112.jpg",
+   "poster": "img/b-big5lg1112.jpg"
+  },
+  {
+   "title": "All competitions top scorers 2026/27 so far: Raphinha, Erling Haaland, Kylian Mbappé, Michael Olise, Donyell Malen",
+   "tag": "Top scorers one season, all competitions",
+   "len": "12 s",
+   "video": "clips/b-big5all2627.mp4",
+   "thumb": "img/b-big5all2627.jpg",
+   "poster": "img/b-big5all2627.jpg"
+  },
+  {
+   "title": "All competitions top scorers 2025/26: Harry Kane, Kylian Mbappé, Erling Haaland, Mikel Oyarzabal, Deniz Undav",
+   "tag": "Top scorers one season, all competitions",
+   "len": "30 s",
+   "video": "clips/b-big5all2526.mp4",
+   "thumb": "img/b-big5all2526.jpg",
+   "poster": "img/b-big5all2526.jpg"
+  },
+  {
+   "title": "All competitions top scorers 2024/25: Harry Kane, Kylian Mbappé, Erling Haaland, Robert Lewandowski, Serhou Guirassy, Raphinha",
+   "tag": "Top scorers one season, all competitions",
+   "len": "30 s",
+   "video": "clips/b-big5all2425.mp4",
+   "thumb": "img/b-big5all2425.jpg",
+   "poster": "img/b-big5all2425.jpg"
+  },
+  {
+   "title": "All competitions top scorers 2023/24: Kylian Mbappé, Harry Kane, Erling Haaland, Lautaro Martínez, Romelu Lukaku, Pierre-Emerick Aubameyang, Mohamed Salah",
+   "tag": "Top scorers one season, all competitions",
+   "len": "28 s",
+   "video": "clips/b-big5all2324.mp4",
+   "thumb": "img/b-big5all2324.jpg",
+   "poster": "img/b-big5all2324.jpg"
+  },
+  {
+   "title": "All competitions top scorers 2022/23: Erling Haaland, Kylian Mbappé, Harry Kane, Lionel Messi, Robert Lewandowski",
+   "tag": "Top scorers one season, all competitions",
+   "len": "30 s",
+   "video": "clips/b-big5all2223.mp4",
+   "thumb": "img/b-big5all2223.jpg",
+   "poster": "img/b-big5all2223.jpg"
+  },
+  {
+   "title": "All competitions top scorers 2021/22: Robert Lewandowski, Karim Benzema, Kylian Mbappé, Erling Haaland, Harry Kane",
+   "tag": "Top scorers one season, all competitions",
+   "len": "28 s",
+   "video": "clips/b-big5all2122.mp4",
+   "thumb": "img/b-big5all2122.jpg",
+   "poster": "img/b-big5all2122.jpg"
+  },
+  {
+   "title": "All competitions top scorers 2020/21: Robert Lewandowski, Erling Haaland, Kylian Mbappé, Cristiano Ronaldo, Lionel Messi",
+   "tag": "Top scorers one season, all competitions",
+   "len": "28 s",
+   "video": "clips/b-big5all2021.mp4",
+   "thumb": "img/b-big5all2021.jpg",
+   "poster": "img/b-big5all2021.jpg"
+  },
+  {
+   "title": "All competitions top scorers 2019/20: Robert Lewandowski, Cristiano Ronaldo, Ciro Immobile, Romelu Lukaku, Timo Werner, Raheem Sterling",
+   "tag": "Top scorers one season, all competitions",
+   "len": "30 s",
+   "video": "clips/b-big5all1920.mp4",
+   "thumb": "img/b-big5all1920.jpg",
+   "poster": "img/b-big5all1920.jpg"
+  },
+  {
+   "title": "All competitions top scorers 2018/19: Lionel Messi, Kylian Mbappé, Robert Lewandowski, Sergio Agüero, Krzysztof Piątek",
+   "tag": "Top scorers one season, all competitions",
+   "len": "29 s",
+   "video": "clips/b-big5all1819.mp4",
+   "thumb": "img/b-big5all1819.jpg",
+   "poster": "img/b-big5all1819.jpg"
+  },
+  {
+   "title": "All competitions top scorers 2017/18: Cristiano Ronaldo, Lionel Messi, Harry Kane, Robert Lewandowski, Mohamed Salah",
+   "tag": "Top scorers one season, all competitions",
+   "len": "30 s",
+   "video": "clips/b-big5all1718.mp4",
+   "thumb": "img/b-big5all1718.jpg",
+   "poster": "img/b-big5all1718.jpg"
+  },
+  {
+   "title": "All competitions top scorers 2016/17: Lionel Messi, Cristiano Ronaldo, Edinson Cavani, Robert Lewandowski, Pierre-Emerick Aubameyang, Edin Džeko",
+   "tag": "Top scorers one season, all competitions",
+   "len": "28 s",
+   "video": "clips/b-big5all1617.mp4",
+   "thumb": "img/b-big5all1617.jpg",
+   "poster": "img/b-big5all1617.jpg"
+  },
+  {
+   "title": "All competitions top scorers 2015/16: Luis Suárez, Cristiano Ronaldo, Zlatan Ibrahimović, Robert Lewandowski, Lionel Messi",
+   "tag": "Top scorers one season, all competitions",
+   "len": "29 s",
+   "video": "clips/b-big5all1516.mp4",
+   "thumb": "img/b-big5all1516.jpg",
+   "poster": "img/b-big5all1516.jpg"
+  },
+  {
+   "title": "All competitions top scorers 2014/15: Cristiano Ronaldo, Lionel Messi, Neymar, Sergio Agüero, Zlatan Ibrahimović",
+   "tag": "Top scorers one season, all competitions",
+   "len": "30 s",
+   "video": "clips/b-big5all1415.mp4",
+   "thumb": "img/b-big5all1415.jpg",
+   "poster": "img/b-big5all1415.jpg"
+  },
+  {
+   "title": "All competitions top scorers 2013/14: Cristiano Ronaldo, Zlatan Ibrahimović, Lionel Messi, Luis Suárez, Diego Costa",
+   "tag": "Top scorers one season, all competitions",
+   "len": "28 s",
+   "video": "clips/b-big5all1314.mp4",
+   "thumb": "img/b-big5all1314.jpg",
+   "poster": "img/b-big5all1314.jpg"
+  },
+  {
+   "title": "All competitions top scorers 2012/13: Lionel Messi, Cristiano Ronaldo, Edinson Cavani, Zlatan Ibrahimović, Radamel Falcao",
+   "tag": "Top scorers one season, all competitions",
+   "len": "28 s",
+   "video": "clips/b-big5all1213.mp4",
+   "thumb": "img/b-big5all1213.jpg",
+   "poster": "img/b-big5all1213.jpg"
+  },
+  {
+   "title": "All competitions top scorers 2011/12: Lionel Messi, Cristiano Ronaldo, Klaas-Jan Huntelaar, Mario Gómez, Robin Van Persie",
+   "tag": "Top scorers one season, all competitions",
+   "len": "30 s",
+   "video": "clips/b-big5all1112.mp4",
+   "thumb": "img/b-big5all1112.jpg",
+   "poster": "img/b-big5all1112.jpg"
+  },
+  {
    "title": "Where are they now? Man City 2023",
    "len": "14 s",
    "video": "clips/b-now-mc23.mp4",
@@ -1664,7 +1920,58 @@
        "name": "Handoff prompt: Top scorers, one season (any league)",
        "status": "Written 24 Dec 2026",
        "shots": [],
-       "text": "# HANDOFF: \"Top scorers, one season, week by week\"\n\nSay to an AI in this repo: \"Make the season top scorers video for <LEAGUE> <SEASON>.\" Made 24 Dec 2026 for the last 17 finished Premier League seasons (2009/10 to 2025/26) and 2026/27 so far.\n\nMikey is not a coder. Plain English. Say what you saw, measured or reasoned.\n\n## What the video is\n- 1080 x 1920, 30 fps. Purple background with moving streaks, \"PREMIER LEAGUE 13/14\" over \"TOP SCORERS\", Knowitball logo at the bottom.\n- The five top scorers as rows: badge, bar in club colour with the goal count, white-edged tile with the face.\n- White lines slide right to left in one steady stream, each with a yellow week tag (MW1, MW2 …). A ball flies in for every goal scored that week, the tile flashes, a yellow \"+N\" shows, rows swap places. Never a cut or reset between weeks.\n- 0.75 s a week for a full season (1.1 s for part of a season). Weeks where none of them scored are skipped. Ends 1.2 s after the last goal.\n\n## Rules\n1. Goals come from the official Premier League feed. Every player's goals must add up to the official total, or stop.\n2. A moved match counts in the week it was really played, so the race stays in date order.\n3. Tie for fifth place: show six players. Never leave one out.\n4. Player changed club in the season: badge, colour and photo change in that week (`move`).\n5. Photo in the shirt of the club he played for that season. Face cut-outs all framed the same.\n6. Rows start mixed up, the winner at the bottom. The thumbnail never gives the result away (\"WHO FINISHED TOP?\").\n7. Sharp badges only (256 px or more); a dark badge gets a white edge or disc.\n8. Our own sounds only.\n\n## How\nAll in `tools/video-render/`:\n- `batch/season_goals.py`: goals per week, checked against the official totals.\n- `batch/season_faces.py`: face cut-outs. `CUT=birefnet-general` is finer but needs about 12 GB of memory.\n- `batch/season_history.py <work> <year> <out>`: data for one finished season (clubs and transfers are listed at the top).\n- `batch/season_scorers.py`: the season still being played.\n- `tally/season.html` (the look), `tally/season_ev.mjs` (sound moments), `season_scorers.py sound`, `tally/render2.mjs`, `batch/season_thumb.py`. Make thumbnails one at a time, they share a temporary file.\n"
+       "text": "# HANDOFF: \"Top scorers, one season, week by week\"\n\nSay to an AI in this repo: \"Make the season top scorers video for <LEAGUE> <SEASON>.\" Made 24 Dec 2026 for the last 17 finished Premier League seasons (2009/10 to 2025/26) and 2026/27 so far.\n\nMikey is not a coder. Plain English. Say what you saw, measured or reasoned.\n\n## What the video is\n- 1080 x 1920, 30 fps. Purple background with moving streaks, \"PREMIER LEAGUE 13/14\" over \"TOP SCORERS\", Knowitball logo at the bottom.\n- The five top scorers as rows: badge, bar in club colour with the goal count, white-edged tile with the face.\n- White lines slide right to left in one steady stream, each with a yellow week tag (MW1, MW2 …). A ball flies in for every goal scored that week, the tile flashes, a yellow \"+N\" shows, rows swap places. Never a cut or reset between weeks.\n- 0.75 s a week for a full season (1.1 s for part of a season). Weeks where none of them scored are skipped. Ends 1.2 s after the last goal.\n\n## Rules\n1. Goals come from the official Premier League feed. Every player's goals must add up to the official total, or stop.\n2. A moved match counts in the week it was really played, so the race stays in date order.\n3. Tie for fifth place: show six players. Never leave one out.\n4. Player changed club in the season: badge, colour and photo change in that week (`move`).\n5. Photo in the shirt of the club he played for that season. Face cut-outs all framed the same.\n6. Rows start mixed up, the winner at the bottom. The thumbnail never gives the result away (\"WHO FINISHED TOP?\").\n7. Sharp badges only (256 px or more); a dark badge gets a white edge or disc.\n8. Our own sounds only.\n\n## How\nAll in `tools/video-render/`:\n- `batch/season_goals.py`: goals per week, checked against the official totals.\n- `batch/season_faces.py`: face cut-outs. `CUT=birefnet-general` is finer but needs about 12 GB of memory.\n- `batch/season_history.py <work> <year> <out>`: data for one finished season (clubs and transfers are listed at the top).\n- `batch/season_scorers.py`: the season still being played.\n- `tally/season.html` (the look), `tally/season_ev.mjs` (sound moments), `season_scorers.py sound`, `tally/render2.mjs`, `batch/season_thumb.py`. Make thumbnails one at a time, they share a temporary file.\n\n- The \"goal\" notes climb over at most three octaves whatever the goal count (25 Dec 2026). Before that, notes past about 25 goals were too high to hear.\n\n# PART 2: \"Big 5 leagues\" and \"All competitions\" (Mikey, 25 Dec 2026)\n\nSay: \"Make the big 5 top scorers video for <SEASON>, league goals only / all competitions.\" Made for 2011/12 to 2025/26 and 2026/27 so far, 32 videos.\n\n## What counts\n1. Men who scored while at a club in the Premier League, La Liga, Serie A, Bundesliga or Ligue 1 that season. Goals for a club outside those five do not count (Haaland at Salzburg in 2019/20, Ronaldo in Saudi Arabia).\n2. \"Big 5 leagues\" = league goals only.\n3. \"All competitions\" = league, domestic cups, super cups, Champions/Europa/Conference League, Club World Cup, and every goal for his country (World Cup, Euros, Copa, Nations League, qualifiers, friendlies).\n4. A season runs 20 July to 19 July, so a summer World Cup or Euros belongs to the season that just ended.\n5. Ties for fifth: show all of them, up to seven rows. More than that: drop the tied group (league 2018/19 shows four).\n6. The yellow tag is the Monday of the week. Weeks where none of them scored are skipped. 0.75 s a week for league, 0.62 s for all competitions.\n\n## Where the goals came from\n- Club goals: a free, openly published match dataset, checked against FotMob's public season lists. Never read transfermarkt.com itself (its rules refuse AI tools).\n- Country goals: UEFA's public match feed plus an open list of internationals, checked against RSSSF player lists.\n- Hand corrections are in `w5_final.py`. Known dispute: Suarez 2016/17 is 29 (one goal on 1 March 2017 is an own goal in some sources).\n- Faces: UEFA's season portraits (right shirt, right year). Missing ones: photos on club news pages. Vedat Muriqi's is cropped to the neck because no clean Mallorca photo was found.\n\n## How\n`batch/w5_*.py` in this order: cands, tot, merge, final (goals) then `w5_history.py plan`, `season_faces.py`, `w5_floor.py` (faces) then `w5_history.py build <year> <lg|all> <out>`, sound, `render2.mjs`, `season_thumb.py <dir> <jpg> <label> <question> <line 1> <line 2>`.\n"
+      }
+     ]
+    },
+    {
+     "name": "Big 5 leagues together",
+     "built": [
+      "2026/27 so far",
+      "2025/26",
+      "2024/25",
+      "2023/24",
+      "2022/23",
+      "2021/22",
+      "2020/21",
+      "2019/20",
+      "2018/19",
+      "2017/18",
+      "2016/17",
+      "2015/16",
+      "2014/15",
+      "2013/14",
+      "2012/13",
+      "2011/12"
+     ],
+     "todo": [
+      "2026/27 final version when the season ends",
+      "Seasons before 2011/12"
+     ],
+     "videos": [
+      "clips/b-big5lg2627.mp4",
+      "clips/b-big5lg2526.mp4",
+      "clips/b-big5lg2425.mp4",
+      "clips/b-big5lg2324.mp4",
+      "clips/b-big5lg2223.mp4",
+      "clips/b-big5lg2122.mp4",
+      "clips/b-big5lg2021.mp4",
+      "clips/b-big5lg1920.mp4",
+      "clips/b-big5lg1819.mp4",
+      "clips/b-big5lg1718.mp4",
+      "clips/b-big5lg1617.mp4",
+      "clips/b-big5lg1516.mp4",
+      "clips/b-big5lg1415.mp4",
+      "clips/b-big5lg1314.mp4",
+      "clips/b-big5lg1213.mp4",
+      "clips/b-big5lg1112.mp4"
+     ],
+     "handoffs": [
+      {
+       "name": "Handoff prompt: Big 5 leagues top scorers, league goals",
+       "status": "Written 25 Dec 2026",
+       "shots": [],
+       "text": "# HANDOFF: \"Top scorers, one season, week by week\"\n\nSay to an AI in this repo: \"Make the season top scorers video for <LEAGUE> <SEASON>.\" Made 24 Dec 2026 for the last 17 finished Premier League seasons (2009/10 to 2025/26) and 2026/27 so far.\n\nMikey is not a coder. Plain English. Say what you saw, measured or reasoned.\n\n## What the video is\n- 1080 x 1920, 30 fps. Purple background with moving streaks, \"PREMIER LEAGUE 13/14\" over \"TOP SCORERS\", Knowitball logo at the bottom.\n- The five top scorers as rows: badge, bar in club colour with the goal count, white-edged tile with the face.\n- White lines slide right to left in one steady stream, each with a yellow week tag (MW1, MW2 …). A ball flies in for every goal scored that week, the tile flashes, a yellow \"+N\" shows, rows swap places. Never a cut or reset between weeks.\n- 0.75 s a week for a full season (1.1 s for part of a season). Weeks where none of them scored are skipped. Ends 1.2 s after the last goal.\n\n## Rules\n1. Goals come from the official Premier League feed. Every player's goals must add up to the official total, or stop.\n2. A moved match counts in the week it was really played, so the race stays in date order.\n3. Tie for fifth place: show six players. Never leave one out.\n4. Player changed club in the season: badge, colour and photo change in that week (`move`).\n5. Photo in the shirt of the club he played for that season. Face cut-outs all framed the same.\n6. Rows start mixed up, the winner at the bottom. The thumbnail never gives the result away (\"WHO FINISHED TOP?\").\n7. Sharp badges only (256 px or more); a dark badge gets a white edge or disc.\n8. Our own sounds only.\n\n## How\nAll in `tools/video-render/`:\n- `batch/season_goals.py`: goals per week, checked against the official totals.\n- `batch/season_faces.py`: face cut-outs. `CUT=birefnet-general` is finer but needs about 12 GB of memory.\n- `batch/season_history.py <work> <year> <out>`: data for one finished season (clubs and transfers are listed at the top).\n- `batch/season_scorers.py`: the season still being played.\n- `tally/season.html` (the look), `tally/season_ev.mjs` (sound moments), `season_scorers.py sound`, `tally/render2.mjs`, `batch/season_thumb.py`. Make thumbnails one at a time, they share a temporary file.\n\n- The \"goal\" notes climb over at most three octaves whatever the goal count (25 Dec 2026). Before that, notes past about 25 goals were too high to hear.\n\n# PART 2: \"Big 5 leagues\" and \"All competitions\" (Mikey, 25 Dec 2026)\n\nSay: \"Make the big 5 top scorers video for <SEASON>, league goals only / all competitions.\" Made for 2011/12 to 2025/26 and 2026/27 so far, 32 videos.\n\n## What counts\n1. Men who scored while at a club in the Premier League, La Liga, Serie A, Bundesliga or Ligue 1 that season. Goals for a club outside those five do not count (Haaland at Salzburg in 2019/20, Ronaldo in Saudi Arabia).\n2. \"Big 5 leagues\" = league goals only.\n3. \"All competitions\" = league, domestic cups, super cups, Champions/Europa/Conference League, Club World Cup, and every goal for his country (World Cup, Euros, Copa, Nations League, qualifiers, friendlies).\n4. A season runs 20 July to 19 July, so a summer World Cup or Euros belongs to the season that just ended.\n5. Ties for fifth: show all of them, up to seven rows. More than that: drop the tied group (league 2018/19 shows four).\n6. The yellow tag is the Monday of the week. Weeks where none of them scored are skipped. 0.75 s a week for league, 0.62 s for all competitions.\n\n## Where the goals came from\n- Club goals: a free, openly published match dataset, checked against FotMob's public season lists. Never read transfermarkt.com itself (its rules refuse AI tools).\n- Country goals: UEFA's public match feed plus an open list of internationals, checked against RSSSF player lists.\n- Hand corrections are in `w5_final.py`. Known dispute: Suarez 2016/17 is 29 (one goal on 1 March 2017 is an own goal in some sources).\n- Faces: UEFA's season portraits (right shirt, right year). Missing ones: photos on club news pages. Vedat Muriqi's is cropped to the neck because no clean Mallorca photo was found.\n\n## How\n`batch/w5_*.py` in this order: cands, tot, merge, final (goals) then `w5_history.py plan`, `season_faces.py`, `w5_floor.py` (faces) then `w5_history.py build <year> <lg|all> <out>`, sound, `render2.mjs`, `season_thumb.py <dir> <jpg> <label> <question> <line 1> <line 2>`.\n"
       }
      ]
     },
@@ -1678,6 +1985,63 @@
       "Champions League"
      ],
      "videos": []
+    }
+   ]
+  },
+  {
+   "name": "Top scorers one season, all competitions",
+   "line": "Every goal for club and country in one season: league, cups, Europe, super cups, World Cup, Euros, qualifiers and friendlies",
+   "subs": [
+    {
+     "name": "Big 5 leagues, club and country",
+     "built": [
+      "2026/27 so far",
+      "2025/26",
+      "2024/25",
+      "2023/24",
+      "2022/23",
+      "2021/22",
+      "2020/21",
+      "2019/20",
+      "2018/19",
+      "2017/18",
+      "2016/17",
+      "2015/16",
+      "2014/15",
+      "2013/14",
+      "2012/13",
+      "2011/12"
+     ],
+     "todo": [
+      "2026/27 final version when the season ends",
+      "Seasons before 2011/12"
+     ],
+     "videos": [
+      "clips/b-big5all2627.mp4",
+      "clips/b-big5all2526.mp4",
+      "clips/b-big5all2425.mp4",
+      "clips/b-big5all2324.mp4",
+      "clips/b-big5all2223.mp4",
+      "clips/b-big5all2122.mp4",
+      "clips/b-big5all2021.mp4",
+      "clips/b-big5all1920.mp4",
+      "clips/b-big5all1819.mp4",
+      "clips/b-big5all1718.mp4",
+      "clips/b-big5all1617.mp4",
+      "clips/b-big5all1516.mp4",
+      "clips/b-big5all1415.mp4",
+      "clips/b-big5all1314.mp4",
+      "clips/b-big5all1213.mp4",
+      "clips/b-big5all1112.mp4"
+     ],
+     "handoffs": [
+      {
+       "name": "Handoff prompt: Top scorers one season, all competitions",
+       "status": "Written 25 Dec 2026",
+       "shots": [],
+       "text": "# HANDOFF: \"Top scorers, one season, week by week\"\n\nSay to an AI in this repo: \"Make the season top scorers video for <LEAGUE> <SEASON>.\" Made 24 Dec 2026 for the last 17 finished Premier League seasons (2009/10 to 2025/26) and 2026/27 so far.\n\nMikey is not a coder. Plain English. Say what you saw, measured or reasoned.\n\n## What the video is\n- 1080 x 1920, 30 fps. Purple background with moving streaks, \"PREMIER LEAGUE 13/14\" over \"TOP SCORERS\", Knowitball logo at the bottom.\n- The five top scorers as rows: badge, bar in club colour with the goal count, white-edged tile with the face.\n- White lines slide right to left in one steady stream, each with a yellow week tag (MW1, MW2 …). A ball flies in for every goal scored that week, the tile flashes, a yellow \"+N\" shows, rows swap places. Never a cut or reset between weeks.\n- 0.75 s a week for a full season (1.1 s for part of a season). Weeks where none of them scored are skipped. Ends 1.2 s after the last goal.\n\n## Rules\n1. Goals come from the official Premier League feed. Every player's goals must add up to the official total, or stop.\n2. A moved match counts in the week it was really played, so the race stays in date order.\n3. Tie for fifth place: show six players. Never leave one out.\n4. Player changed club in the season: badge, colour and photo change in that week (`move`).\n5. Photo in the shirt of the club he played for that season. Face cut-outs all framed the same.\n6. Rows start mixed up, the winner at the bottom. The thumbnail never gives the result away (\"WHO FINISHED TOP?\").\n7. Sharp badges only (256 px or more); a dark badge gets a white edge or disc.\n8. Our own sounds only.\n\n## How\nAll in `tools/video-render/`:\n- `batch/season_goals.py`: goals per week, checked against the official totals.\n- `batch/season_faces.py`: face cut-outs. `CUT=birefnet-general` is finer but needs about 12 GB of memory.\n- `batch/season_history.py <work> <year> <out>`: data for one finished season (clubs and transfers are listed at the top).\n- `batch/season_scorers.py`: the season still being played.\n- `tally/season.html` (the look), `tally/season_ev.mjs` (sound moments), `season_scorers.py sound`, `tally/render2.mjs`, `batch/season_thumb.py`. Make thumbnails one at a time, they share a temporary file.\n\n- The \"goal\" notes climb over at most three octaves whatever the goal count (25 Dec 2026). Before that, notes past about 25 goals were too high to hear.\n\n# PART 2: \"Big 5 leagues\" and \"All competitions\" (Mikey, 25 Dec 2026)\n\nSay: \"Make the big 5 top scorers video for <SEASON>, league goals only / all competitions.\" Made for 2011/12 to 2025/26 and 2026/27 so far, 32 videos.\n\n## What counts\n1. Men who scored while at a club in the Premier League, La Liga, Serie A, Bundesliga or Ligue 1 that season. Goals for a club outside those five do not count (Haaland at Salzburg in 2019/20, Ronaldo in Saudi Arabia).\n2. \"Big 5 leagues\" = league goals only.\n3. \"All competitions\" = league, domestic cups, super cups, Champions/Europa/Conference League, Club World Cup, and every goal for his country (World Cup, Euros, Copa, Nations League, qualifiers, friendlies).\n4. A season runs 20 July to 19 July, so a summer World Cup or Euros belongs to the season that just ended.\n5. Ties for fifth: show all of them, up to seven rows. More than that: drop the tied group (league 2018/19 shows four).\n6. The yellow tag is the Monday of the week. Weeks where none of them scored are skipped. 0.75 s a week for league, 0.62 s for all competitions.\n\n## Where the goals came from\n- Club goals: a free, openly published match dataset, checked against FotMob's public season lists. Never read transfermarkt.com itself (its rules refuse AI tools).\n- Country goals: UEFA's public match feed plus an open list of internationals, checked against RSSSF player lists.\n- Hand corrections are in `w5_final.py`. Known dispute: Suarez 2016/17 is 29 (one goal on 1 March 2017 is an own goal in some sources).\n- Faces: UEFA's season portraits (right shirt, right year). Missing ones: photos on club news pages. Vedat Muriqi's is cropped to the neck because no clean Mallorca photo was found.\n\n## How\n`batch/w5_*.py` in this order: cands, tot, merge, final (goals) then `w5_history.py plan`, `season_faces.py`, `w5_floor.py` (faces) then `w5_history.py build <year> <lg|all> <out>`, sound, `render2.mjs`, `season_thumb.py <dir> <jpg> <label> <question> <line 1> <line 2>`.\n"
+      }
+     ]
     }
    ]
   },
