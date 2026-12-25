@@ -141,7 +141,7 @@ export const postMissedJob: Handler = async (e, j) => { e.within((c) => postMiss
 /* ------------------------------------------------------------ taking back */
 /** Half a minute before a timer runs out is the last good moment to try again. */
 const LAST = 30 * SEC, SOON = 15 * MIN;
-interface Loose { a: T.Account; p: T.Post | null; step: Step; goes: number | null; where: string | null }
+interface Loose { a: T.Account; p: T.Post | null; step: Step; goes: number | null; where: string | null; /** It was asked for just before it was taken back, so it may be out. */ maybe?: boolean }
 const tell = (c: Ctx, l: Loose, text: string, link = l.where) => { const v = l.p && c.t.videos.get(l.p.videoId); c.event("post_failed", { videoId: v?.id, postId: l.p?.id, accountId: l.a.id, text: `${v ? label(v) : "A video"} on ${l.a.name}: ${text}`, data: { link } }); };
 /**
  * Keeps at it until the platform has done it. While a timer is running there, that means every few minutes until well past its time,
@@ -153,7 +153,7 @@ async function insist(e: Engine, j: Job, l: Loose, work: (login: Step, told: boo
     if (x instanceof Lost) { lost = true; e.do("account.lost", { id: l.a.id, why: x.message }); why = "the sign-in has run out"; } else { why = `${there} doesn't answer`; if (!(x instanceof Plain)) console.warn("taking back", l.a.platform, x instanceof Error ? `${x.name}: ${x.message}` : String(x)); }
   }
   const now = e.now, go = (again: number, said = told): After => ({ again, data: { ...j.data, n: n + 1, told: said } });
-  if (l.goes == null) return n < 5 ? go(now + [20 * SEC, 2 * MIN, 10 * MIN, 30 * MIN, 2 * HOUR][n]!) : undefined;
+  if (l.goes == null) { if (n < 5) return go(now + [20 * SEC, 2 * MIN, 10 * MIN, 30 * MIN, 2 * HOUR][n]!); if (l.maybe) e.within((c) => tell(c, l, `the hub could not find out whether it went out before it was taken back (${why}). Look there.`)); return; }
   if (now > l.goes + HOUR) { e.within((c) => tell(c, l, `this should not have gone out at ${clockOf(l.goes!, e.space.tz)}, but the hub could not take the time off on ${there} (${why}). It may be public now, so look there.`)); return; }
   // Loud when it matters: at once without a login, after three tries, or when time is running out.
   const loud = !told && (lost || n >= 2 || l.goes - now < SOON), again = now + (lost ? 2 * MIN : nth([3 * SEC, 10 * SEC, 30 * SEC, MIN, 2 * MIN, 4 * MIN], n));
@@ -180,7 +180,7 @@ export const postTidy: Handler = (e, j) => { const id = j.key.split("/")[0]!; re
   const own = (j.data?.step ?? null) as Step | null, t = e.t.targets.get(id), a = e.t.accounts.get(String(j.data?.accountId ?? t?.accountId ?? "")), p = e.t.posts.get(String(j.data?.postId ?? t?.postId ?? "")), s = own ?? t?.step ?? null, ad = a && adapterOf(a); if (!a || !s || !ad?.tidy) return;
   // It was put back in the post before we got to it.
   if (!own && t!.state !== "cancelled" && t!.state !== "done") return;
-  const l: Loose = { a, p, step: s, goes: ad.goesAt?.(s) ?? null, where: ad.where?.(s) ?? null }, there = PLATFORM[a.platform].name, keep = !!j.data?.keepLive;
+  const l: Loose = { a, p, step: s, goes: ad.goesAt?.(s) ?? null, where: ad.where?.(s) ?? a.url ?? null, maybe: ad.maybeLive?.(s) }, there = PLATFORM[a.platform].name, keep = !!j.data?.keepLive;
   return insist(e, j, l, async (login, told) => {
     const u = (await ad.tidy!(e, a, login, s, keep)) ?? {}, x = own ? null : e.t.targets.get(id);
     // Also when it was put back in the post meanwhile: it is out, so it must not go out again.

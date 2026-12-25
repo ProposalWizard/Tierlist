@@ -43,7 +43,7 @@ export const afterStop = (db: Db, now: number) => db.run("UPDATE jobs SET busyUn
 const FOREVER = new Set(["daily", "account.sync"]);
 function giveUp(e: Engine, j: Job) { e.db.run("DELETE FROM jobs WHERE id=? AND runAt=?", j.id, j.runAt); if (j.kind === "post.step") try { gaveUp(e, j.key); } catch (x) { console.error("giving up", j.key, x instanceof Error ? x.message : String(x)); } }
 async function runJob(e: Engine, j: Job) {
-  const h = HANDLERS[j.kind], mine = "id=? AND runAt=?"; if (!h) { e.db.run("DELETE FROM jobs WHERE id=?", j.id); return; }
+  const h = HANDLERS[j.kind], mine = "id=? AND runAt=? AND busyUntil IS NOT NULL"; if (!h) { e.db.run("DELETE FROM jobs WHERE id=?", j.id); return; }
   // It stopped the whole object several times running: not again.
   if (j.tries >= TRIES && !FOREVER.has(j.kind)) { giveUp(e, j); return; }
   try {

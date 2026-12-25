@@ -35,6 +35,7 @@ export const docRules = {
     const v = a.videoId ? findVideo(c, a.videoId) : null, kind = a.kind ?? (v ? "script" : "page");
     let d = a.id ? doc(c, a.id) : v && kind === "script" ? c.t.docs.first("videoId=? AND kind='script' AND archivedAt IS NULL ORDER BY at", v.id) : null;
     if (c.who.only && !c.who.only.includes("script") && (v || d?.videoId)) throw oops("no", `${c.who.label ?? "This key"} can write pages, not a video's script. Leave a note on the video instead.`);
+    const had = !!d?.body.trim();
     if (d) {
       if (a.rev !== undefined && a.rev !== d.rev && a.body !== undefined && a.body !== d.body) throw oops("clash", `${whoWrote(c, d)} changed this ${ago(d.changedAt, c.now)}. ${c.who.via === "site" ? "Open it again to see the new version, then put your change in." : 'Read it again, then save with its "rev" number.'}`);
       if (a.rev === undefined && a.body !== undefined && a.body !== d.body && c.who.via !== "site" && notMine(c, d) && d.changedAt > c.now - 5 * 60_000 && d.body.trim()) throw oops("clash", `${whoWrote(c, d)} changed this ${ago(d.changedAt, c.now)}. Read it again, then save with its "rev" number.`);
@@ -43,8 +44,10 @@ export const docRules = {
       d = c.t.docs.insert({ id: newId("d"), videoId: v?.id ?? null, kind, title: a.title || (kind === "script" ? "Script" : "Untitled page"), body: a.body ?? "", rev: 1, by: c.who.personId, via: c.who.via, at: c.now, changedBy: c.who.personId, changedVia: c.who.via, changedLabel: c.who.label, changedAt: c.now, archivedAt: null }); c.touch("docs");
     }
     const vid = d.videoId ? c.t.videos.get(d.videoId) : null;
+    // A script saves itself every few seconds, and an open Plan reads every video again when "videos" is said. So only when its card changes.
+    if (vid && d.kind === "script" && had !== !!d.body.trim()) c.touch("videos");
     if (vid && d.kind === "script" && d.body.trim() && a.body !== undefined) {
-      pushStage(c, vid, "script"); c.touch("videos");
+      pushStage(c, vid, "script");
       if (!c.count("SELECT count(*) n FROM events WHERE kind='script_saved' AND videoId=? AND by=? AND via=? AND at>?", vid.id, c.who.personId, c.who.via, c.now - 30 * 60_000)) c.event("script_saved", { videoId: vid.id, text: label(vid) });
     }
     return d;
@@ -52,6 +55,8 @@ export const docRules = {
   "doc.archive": action(z.object({ id: zId, on: z.boolean().default(true) }).strict(), { site: true }, (c, a) => { doc(c, a.id); c.db.run("UPDATE docs SET archivedAt=? WHERE id=?", a.on ? c.now : null, a.id); c.touch("docs", "videos"); return { ok: true }; }),
   /** Brings an older version back. The text it replaces goes in the history, so this can always be undone. */
   "doc.restore": action(z.object({ id: zId, revId: zId }).strict(), {}, (c, a) => { const d = doc(c, a.id), r = c.t.docRevs.get(a.revId); if (!r || r.docId !== d.id) throw oops("gone", "That older version is gone."); return write(c, d, { body: r.body }, true); }),
+  /** Two people changed the same words and the one asking gives way: their text goes in the history, and the page stays as it is. */
+  "doc.aside": action(z.object({ id: zId, body: z.string().max(300_000) }).strict(), { site: true }, (c, a) => { const d = doc(c, a.id); return a.body === d.body || !a.body.trim() ? d : write(c, write(c, d, { body: a.body }, true), { body: d.body }, true); }),
   /** Gives a page to a video, or takes it back to the notebook. A video's own script stays with its video. */
   "doc.belong": action(z.object({ id: zId, videoId: zId.nullable() }).strict(), {}, (c, a) => {
     const d = doc(c, a.id); if (d.kind === "script") throw oops("no", "This is a video's script, so it stays with its video.");

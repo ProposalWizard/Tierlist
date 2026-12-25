@@ -1,6 +1,7 @@
 #!/bin/bash
 # Every clip of the real old versions and of today's game, with the settings used on 25 Dec 2026. One version at a time. About 30 minutes.
 # Short 2's save first needs a season: see README.md (real_squads.mts.txt, real_season.mts.txt), saved as /dev/shm/old/save-awards.json with every "image" taken out.
+# The one used is kept in the footage folder: s2-old-save.json.
 cd "$(dirname "$0")"; mkdir -p /dev/shm/old/out; set -e
 python3 old_copy.py mates; ./old_serve.sh start mates
 MATCH=18030 PRE=40 N=150 ./old_film.sh s1-old real_long.mjs save-mates.json

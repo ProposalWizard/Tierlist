@@ -2,14 +2,9 @@
 id: FACT-UI-032
 type: fact
 client: ui
-tags: [career, ui]
+tags: [ui]
 status: live
 date: 2026-12-25
-source: "lib/star/ballonDor.ts:117-142"
-summary: Every career has an invented rival you chase in goals and the Golden Ball vote; if you win a major trophy and outscore him that season, you always finish above him in the vote.
+source: "lib/star/roleMix.ts; lib/star/kindMix.ts REAL_MIX (card M5, 25 Dec 2026)"
+summary: Chance mix: a striker gets the real mix (about 52 deep, 26 mid-range, 12 close, 10 headers and volleys in 100); wingers and midfielders have their own; play style tilts it.
 ---
-Measured on two careers before this rule: you beat him in 2 of 4 seasons where
-you won a major trophy, which felt unfair. Shown on Home ("4 goals behind ...")
-and in Stats → Your rival. Test: tests/star/goldenRival.mts. The public
-leaderboard needs star_legend_board.sql run first (Leo, 6 Oct 2026: friends
-first, a public board only with cheat checks).

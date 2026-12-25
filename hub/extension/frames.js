@@ -37,7 +37,7 @@
   async function take(v, { shot, tell = () => {}, stop }) {
     const length = v.duration, W = v.videoWidth, H = v.videoHeight; if (!W || !Number.isFinite(length) || length < 0.5) throw new Error("live");
     const own = open(v); if (!own && !shot) throw new Error("closed");
-    const was = { at: v.currentTime, paused: v.paused, controls: v.controls }, tall = H > W, n = !own ? 12 : length <= 12 ? 12 : length <= 60 ? 16 : length <= 300 ? 20 : 24, cw = tall ? 250 : 380, end = Date.now() + LONGEST, got = [];
+    const was = { at: v.currentTime, paused: v.paused, controls: v.controls }, tall = H > W, n = !own ? 12 : length <= 12 ? 12 : length <= 60 ? 16 : length <= 300 ? 20 : 24, end = Date.now() + LONGEST, got = [];
     const same = () => v.isConnected && Math.abs(v.duration - length) < 1 && !HubFind.advert();
     const look = async (most) => { if (own) { const k = Math.min(1, most / Math.max(W, H)), c = canvas(W * k, H * k); c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); return c; } await wait(90); return cut(v, await shot()); };
     let ratio = H / W, poster = null;
@@ -52,14 +52,19 @@
       // Its own picture: the first frame with something on it, in full size.
       const best = got.find((f) => f.i > 24) ?? got.reduce((a, b) => (b.i > a.i ? b : a)); poster = best.c; if (same() && (await go(v, best.t))) try { poster = await look(1280); } catch { /* the small one will do */ }
     } finally { if (!own) v.controls = was.controls; if (same()) { v.currentTime = was.at; if (!was.paused) v.play().catch(() => {}); } }
-    return { sheet: sheet(got, cw, Math.round(cw * ratio), length < 20), poster: poster.toDataURL("image/jpeg", 0.84), frames: got.length };
+    return { sheet: sheet(got, ratio, length < 20), poster: poster.toDataURL("image/jpeg", 0.84), frames: got.length };
   }
-  /** All the frames in one picture, each with its time. The hub makes them the same way from a file (web/src/lib/frames.ts). */
-  function sheet(got, cw, ch, fine) {
-    const n = got.length, cols = Math.min(n, ch > cw ? (n > 20 ? 6 : n > 12 ? 5 : 4) : 4), gap = 6, c = canvas(cols * (cw + gap) + gap, Math.ceil(n / cols) * (ch + gap) + gap), g = c.getContext("2d");
-    g.fillStyle = "#111"; g.fillRect(0, 0, c.width, c.height); g.font = "600 22px sans-serif"; g.textBaseline = "top";
-    got.forEach((f, i) => { const x = gap + (i % cols) * (cw + gap), y = gap + Math.floor(i / cols) * (ch + gap), t = clock(f.t, fine), w = g.measureText(t).width; g.drawImage(f.c, x, y, cw, ch); g.fillStyle = "#000c"; g.fillRect(x, y, w + 14, 32); g.fillStyle = "#fff"; g.fillText(t, x + 7, y + 6); });
+  /** Where each frame goes: the hub's own plan (shared/sheet.ts; a test holds them together). At most 1,000 wide, because a chat pays for every bit of a picture. */
+  function grid(n, ratio) {
+    const cols = ratio < 1 ? 4 : n > 20 ? 6 : n > 12 ? 5 : 4, gap = 6, w = Math.floor((1000 - gap * (cols + 1)) / cols), h = Math.max(1, Math.round(w * ratio));
+    return { width: Math.min(n, cols) * (w + gap) + gap, height: Math.ceil(n / cols) * (h + gap) + gap, w, h, at: Array.from({ length: n }, (_, i) => ({ x: gap + (i % cols) * (w + gap), y: gap + Math.floor(i / cols) * (h + gap) })) };
+  }
+  /** All the frames in one picture, each with its time. `ratio` is a frame's height over its width. */
+  function sheet(got, ratio, fine) {
+    const p = grid(got.length, ratio), c = canvas(p.width, p.height), g = c.getContext("2d");
+    g.fillStyle = "#111"; g.fillRect(0, 0, c.width, c.height); g.font = "600 16px sans-serif"; g.textBaseline = "top";
+    got.forEach((f, i) => { const { x, y } = p.at[i], t = clock(f.t, fine), w = g.measureText(t).width; g.drawImage(f.c, x, y, p.w, p.h); g.fillStyle = "#000c"; g.fillRect(x, y, w + 10, 23); g.fillStyle = "#fff"; g.fillText(t, x + 5, y + 4); });
     return c.toDataURL("image/jpeg", 0.76);
   }
-  globalThis.HubFrames = { take, moments, clock };
+  globalThis.HubFrames = { take, moments, clock, grid };
 })();

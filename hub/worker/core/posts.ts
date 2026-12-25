@@ -5,7 +5,7 @@
 import { spent } from "./usage";
 import { POST_STATE_NAMES, type Platform } from "../../shared/lists";
 import { stops } from "../../shared/checks";
-import { alike, fullOptions, TOO_LATE, usualOf } from "../../shared/post";
+import { alike, cantSet, fullOptions, TOO_LATE, usualOf } from "../../shared/post";
 import type * as T from "../../shared/types";
 import { clean, type Words } from "../../shared/words";
 import { niceWhen } from "../../shared/time";
@@ -43,12 +43,14 @@ const view = (c: Ctx, id: string) => postViews(c, [post(c, id)])[0]!;
 
 /** How long before its time each place needs, so the file is up and checked before it goes live. */
 export const LEAD: Record<Platform, number> = { youtube: 3 * 3600_000, instagram: 40 * 60_000, facebook_page: 40 * 60_000, facebook_profile: 0, tiktok: 10 * 60_000, x: 10 * 60_000, practice: 60_000, other: 0 };
+/** When the hub starts on it. */
+export const startsAt = (a: T.Account, at: number) => at - (a.how === "hand" ? 0 : LEAD[a.platform]);
 export function schedule(c: Ctx, p: T.Post) {
   for (const t of targetsOf(c, p.id)) {
     if (t.state === "done" || t.state === "cancelled" || t.state === "failed" || t.state === "hand" || busyNow(t)) continue;
     const a = c.t.accounts.get(t.accountId)!;
     // Something is on the platform already: it is compared with the new yes at once.
-    c.job("post.step", t.id, t.step ? c.now : Math.max(c.now, (p.at ?? c.now) - (a.how === "hand" ? 0 : LEAD[a.platform])));
+    c.job("post.step", t.id, t.step ? c.now : Math.max(c.now, startsAt(a, p.at ?? c.now)));
   }
 }
 function stamp(c: Ctx, p: T.Post, how: string) {
@@ -129,7 +131,7 @@ const optionsFor = (p: T.Post, a: T.Account, o: T.PostOptions | null | undefined
 function addTarget(c: Ctx, p: T.Post, v: T.Video, pick: { accountId: string; words?: Words; options?: T.PostOptions }) {
   const a = c.t.accounts.get(pick.accountId); if (!a || a.archivedAt) throw oops("gone", "One of those accounts is gone.");
   const was = c.t.targets.first("postId=? AND accountId=?", p.id, a.id); if (was && was.state !== "cancelled") return;
-  const own = ownWords(c, v.id).get(a.id), first = wordsFor(v, a, own), words = pick.words ? clean({ ...pick.words, title: pick.words.title || first.title }) : first, options = optionsFor(p, a, pick.options ?? own?.options), /* A screen sends the words it showed. When those are the usual ones, they go on following the video. */ edited = !!pick.words && !alike(words, first);
+  const cant = cantSet(a, p.kind, pick.options); if (cant) throw oops("bad", cant); const own = ownWords(c, v.id).get(a.id), first = wordsFor(v, a, own), words = pick.words ? clean({ ...pick.words, title: pick.words.title || first.title }) : first, options = optionsFor(p, a, pick.options ?? own?.options), /* A screen sends the words it showed. When those are the usual ones, they go on following the video. */ edited = !!pick.words && !alike(words, first);
   // Back again before it was cleared away: what is there is used, or looked at first.
   if (was) { c.dropJob("post.tidy", was.id); hold(c, was); c.t.targets.patch(was.id, { state: "waiting", tries: 0, changedAt: c.now, ...(pick.words ? { words, edited } : {}), ...(pick.options ? { options } : {}) }); c.db.run("UPDATE targets SET error=NULL WHERE id=?", was.id); return; }
   c.t.targets.insert({ id: newId("t"), postId: p.id, accountId: a.id, words, options, edited, state: "waiting", step: null, tries: 0, error: null, externalId: null, link: null, doneAt: null, changedAt: c.now });
@@ -161,6 +163,23 @@ export function targetDone(c: Ctx, t: T.Target, o: { externalId: string | null; 
   const row = was ? c.t.published.patch(was.id, facts) : c.t.published.insert({ id: newId("p"), accountId: a.id, ...facts, kind: p.kind, title: t.words.title || v.title, caption: t.words.caption ?? null, thumb: null, seconds: ver?.seconds ?? null, ...NO_NUMBERS, ...NO_AGES, numbersAt: null, hitAt: null, goneAt: null, by: o.source === "hand" ? c.who.personId : p.approvedBy });
   c.event(o.source === "hand" ? "hand_done" : "post_out", { videoId: v.id, postId: p.id, accountId: a.id, text: `${label(v)} on ${a.name}${o.note ? `. ${o.note}` : ""}`, data: { link: o.link } });
   settle(c, p.id); c.touch("results"); return row;
+}
+/* Somebody logged a post by hand without its link, and then the real one is here too: found on the account, or named by its link. That is one post, not two. The
+ * found one stays, because the platform's own numbers are on it, and takes over what the logged one knew. */
+const SAME = 36 * 3_600_000;
+function becomeOne(c: Ctx, real: T.Published, logged: T.Published): T.Published {
+  c.t.published.remove(logged.id); c.db.run("DELETE FROM snaps WHERE publishedId=?", logged.id); if (logged.targetId) c.t.targets.patch(logged.targetId, { link: real.link, externalId: real.externalId }); c.touch("results", "posts");
+  return c.t.published.patch(real.id, { videoId: real.videoId ?? logged.videoId, targetId: real.targetId ?? logged.targetId, versionId: real.versionId ?? logged.versionId, source: "hand", by: logged.by });
+}
+/** A post that was found: the same video, on the same account, within a day and a half of one that was logged by hand without a link. */
+export function sameAsLogged(c: Ctx, row: T.Published): T.Published {
+  const h = row.videoId && row.externalId ? c.t.published.first("accountId=? AND videoId=? AND id<>? AND source='hand' AND externalId IS NULL AND link IS NULL AND goneAt IS NULL AND abs(at-?)<? ORDER BY abs(at-?)", row.accountId, row.videoId, row.id, row.at, SAME, row.at) : null; return h ? becomeOne(c, row, h) : row;
+}
+/** The link of a post that was logged without one, so its numbers can be read from now on. */
+export function giveLink(c: Ctx, p: T.Published, link: string): T.Published {
+  const ext = idFromLink(link), was = c.t.published.first("accountId=? AND id<>? AND (link=? OR externalId=?)", p.accountId, p.id, link, ext ?? "-");
+  if (was) { if ((was.videoId && was.videoId !== p.videoId) || Math.abs(was.at - p.at) >= SAME) throw oops("clash", `That link belongs to another post: "${was.title}", ${niceWhen(was.at, c.tz, c.now)}.`); return becomeOne(c, c.t.published.patch(was.id, { link: was.link ?? link, externalId: was.externalId ?? ext }), p); }
+  if (p.targetId) c.t.targets.patch(p.targetId, { link, ...(ext ? { externalId: ext } : {}) }); c.touch("posts", "results"); return c.t.published.patch(p.id, { link, ...(ext ? { externalId: ext } : {}) });
 }
 export function targetFailed(c: Ctx, t: T.Target, error: string) {
   const p = post(c, t.postId), v = c.t.videos.get(p.videoId)!, a = c.t.accounts.get(t.accountId)!;
@@ -245,7 +264,7 @@ export const postRules = {
     const p = post(c, t.postId); if (p.state === "cancelled" || t.state === "cancelled") throw oops("no", "This post was cancelled. Make a new one."); if (p.state === "sending" && !maySayYes(c)) throw oops("no", "This post is already under way. Ask someone who can approve to change it.");
     if (a.seen && a.seen !== markOf(printNow(c, p))) throw oops("clash", "This changed while you were looking at it. Read it again, then try again.");
     const v = c.t.videos.get(p.videoId)!, acc = c.t.accounts.get(t.accountId)!, set = () => {
-      if (a.reset) saveOwn(c, v.id, acc.id, null, ownWords(c, v.id).get(acc.id)?.options ?? null);
+      const cant = cantSet(acc, p.kind, a.options); if (cant) throw oops("bad", cant); if (a.reset) saveOwn(c, v.id, acc.id, null, ownWords(c, v.id).get(acc.id)?.options ?? null);
       c.t.targets.patch(t.id, { ...(a.reset ? { words: firstWords(v, acc), edited: false } : a.words ? { words: clean({ ...t.words, ...a.words }), edited: true } : {}), ...(a.options !== undefined ? { options: optionsFor(p, acc, a.options && { ...t.options, ...a.options }) } : {}), changedAt: c.now }); lookAgain(c, t);
     };
     if (p.state === "draft" || p.state === "approved") { set(); changed(c, p.id, `the words for ${acc.name} changed`); }
@@ -295,7 +314,7 @@ export const postRules = {
   }),
   "post.handDone": action(z.object({ targetId: zId, link: zUrl.optional(), at: zMoment.optional() }).strict(), {}, (c, a) => {
     const t = c.t.targets.get(a.targetId); if (!t) throw oops("gone", "That is gone.");
-    const acc = c.t.accounts.get(t.accountId)!, p = post(c, t.postId); if (t.state === "done") { if (a.link) { c.t.targets.patch(t.id, { link: a.link }); c.db.run("UPDATE published SET link=? WHERE targetId=?", a.link, t.id); c.touch("posts", "results"); } return view(c, p.id); }
+    const acc = c.t.accounts.get(t.accountId)!, p = post(c, t.postId); if (t.state === "done") { const row = a.link ? c.t.published.first("targetId=?", t.id) : null; if (row) giveLink(c, row, a.link!); return view(c, p.id); }
     if (t.state !== "hand" && t.state !== "failed" && acc.how !== "hand") throw oops("no", `${acc.name} posts itself. Take it out of this post if you posted it by hand.`);
     if (busyNow(t)) throw oops("no", "That one is going out right now."); if (t.state === "cancelled" || p.state === "cancelled") throw oops("no", "That one was taken out of this post."); if (a.at && a.at > c.now + 60_000) throw oops("bad", "That time hasn't happened yet.");
     if (p.state === "draft") { if (!maySayYes(c)) throw oops("no", "This post hasn't been approved yet."); if (targetsOf(c, p.id).some((x) => x.id !== t.id && x.state !== "done" && x.state !== "cancelled")) throw oops("no", "Other accounts are still waiting in this post. Say yes to it first, or take them out."); if (p.at == null) c.t.posts.patch(p.id, { at: a.at ?? c.now }); stamp(c, post(c, p.id), howNow(c)); approveVersion(c, c.t.versions.get(p.versionId)!, "on the site"); }
@@ -319,12 +338,14 @@ export const postRules = {
     const row = c.t.published.insert({ id: newId("p"), accountId: acc.id, videoId: v?.id ?? null, versionId: v?.approvedVersionId ?? null, targetId: null, source: "hand", externalId: ext, link: a.link ?? null, kind: a.kind ?? v?.kind ?? "short", title: a.title ?? v!.title, caption: null, thumb: null, seconds: null, at: a.at ?? c.now, ...NO_NUMBERS, ...NO_AGES, numbersAt: null, hitAt: null, goneAt: null, by: c.who.personId });
     wentWithout(c, v?.id, acc.id); if (v) pushStage(c, v, "posted"); c.event("hand_done", { videoId: v?.id, accountId: acc.id, text: `${row.title} on ${acc.name}`, data: { link: row.link } }); c.touch("results", "posts", "videos"); return row;
   }),
+  /** The link of a post that was logged without it. */
+  "published.link": action(z.object({ id: zId, link: zUrl }).strict(), {}, (c, a) => { const p = c.t.published.get(a.id); if (!p) throw oops("gone", "That post is gone."); if (p.source !== "hand" && p.link && p.link !== a.link) throw oops("no", "The hub knows the link of that one already."); return giveLink(c, p, a.link); }),
   /** Numbers typed in for a by-hand account. */
   "published.numbers": action(z.object({ id: zId, views: zCount, likes: zCount, comments: zCount, shares: zCount, saves: zCount, reach: zCount, follows: zCount, at: zMoment.optional() }).strict(), {}, (c, a) => { const { id, at, ...n } = a, r = typedNumbers(c, id, n, at); c.touch("results"); return r; }),
   /** Joins a post the hub found on an account to the video it is. */
   "published.match": action(z.object({ id: zId, videoId: zId.nullable(), kind: zKind.optional(), /** The same video on other accounts. */ also: z.array(zId).max(60).optional(), /** It has no video here, and nobody needs to ask again. */ alone: z.boolean().optional() }).strict(), {}, (c, a) => {
     if (!c.t.published.get(a.id)) throw oops("gone", "That post is gone."); const v = a.videoId ? findVideo(c, a.videoId) : null;
-    for (const id of [a.id, ...(a.also ?? [])]) { c.db.run("UPDATE published SET videoId=?, alone=? WHERE id=?", v?.id ?? null, !v && a.alone ? 1 : null, id); if (a.kind) c.t.published.patch(id, { kind: a.kind }); wentWithout(c, v?.id, c.t.published.get(id)?.accountId ?? ""); }
+    for (const id of [a.id, ...(a.also ?? [])]) { c.db.run("UPDATE published SET videoId=?, alone=? WHERE id=?", v?.id ?? null, !v && a.alone ? 1 : null, id); if (a.kind) c.t.published.patch(id, { kind: a.kind }); wentWithout(c, v?.id, c.t.published.get(id)?.accountId ?? ""); if (v) { const r = c.t.published.get(id); if (r) sameAsLogged(c, r); } }
     if (v) pushStage(c, v, "posted"); c.touch("results", "videos"); return c.t.published.get(a.id)!;
   }),
   "published.remove": action(z.object({ id: zId }).strict(), { site: true }, (c, a) => { const r = c.t.published.get(a.id); if (!r) throw oops("gone", "That is already gone."); if (r.source !== "hand" || r.targetId) throw oops("no", "Only posts typed in by hand can be taken out."); c.t.published.remove(a.id); c.db.run("DELETE FROM snaps WHERE publishedId=?", a.id); c.touch("results"); return { ok: true }; }),
@@ -348,7 +369,8 @@ export const postRules = {
     const pract = new Set(c.t.accounts.where("platform='practice'").map((a) => a.id));
     return {
       needYes: drafts, failed: [...bad, ...live].filter((p) => p.targets.some((t) => t.state === "failed")), byHand: live.filter((p) => p.targets.some((t) => t.state === "hand")), next: live.filter((p) => p.at != null && p.at > c.now).slice(0, 20),
-      toReview: videoCards(c, c.t.videos.where("archivedAt IS NULL AND stage='review' AND latestVersionId IS NOT NULL AND (approvedVersionId IS NULL OR approvedVersionId<>latestVersionId) ORDER BY changedAt DESC LIMIT 40")),
+      // Also one that is booked or out already and then got another version: nobody would look at that one otherwise, and the old one goes out.
+      toReview: videoCards(c, c.t.videos.where("archivedAt IS NULL AND stage IN ('review','scheduled','posted') AND latestVersionId IS NOT NULL AND approvedVersionId IS NOT latestVersionId AND (stage<>'posted' OR (SELECT at FROM versions WHERE id=latestVersionId)>stageAt) ORDER BY changedAt DESC LIMIT 40")),
       outToday: out.filter((p) => !pract.has(p.accountId)).length, nothingToday: !out.some((p) => !pract.has(p.accountId)) && !live.some((p) => inDay(p.at) && p.targets.some((t) => t.account.platform !== "practice")),
       /** 0.72 once 72% of the day's free allowance is gone. Null while there is plenty. */ allowance: spent(c),
       waitingForClaude: c.count("SELECT count(*) n FROM asks WHERE state IN ('waiting','taken')"), lost: c.t.accounts.where("state='lost' AND archivedAt IS NULL").map((a) => ({ id: a.id, name: a.name, note: a.stateNote })),

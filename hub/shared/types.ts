@@ -26,7 +26,8 @@ export interface Version {
 export interface FileRow {
   id: string; key: string; name: string; type: string; bytes: number | null; kind: "video" | "image" | "audio" | "doc" | "other";
   width: number | null; height: number | null; seconds: number | null; state: "uploading" | "ready" | "gone";
-  what: FileUse | null; by: string; via: Via; label: string | null; at: number; readyAt: number | null;
+  what: FileUse | null; /** Only for a link that a chat gave out: the storage's own name for an upload in parts, and how big a part is. Never shown. */ up?: { u: string; ps: number } | null;
+  by: string; via: Via; label: string | null; at: number; readyAt: number | null;
 }
 /** What a file is for. When the upload finishes the hub puts it there by itself. */
 export type FileUse =
@@ -110,14 +111,19 @@ export interface VideoCard extends Video {
   approved: { id: string; n: number } | null;
   versions: number; openNotes: number; hasScript: boolean; examples: number; nextPostAt: number | null; postState: PostState | null; /** The post nextPostAt and postState talk about. */ postId: string | null; views: number | null; out: number;
   /** When it last went out somewhere. */ outAt: number | null;
+  /** What somebody said they are doing on it right now. Gone after a day, or as soon as a post of it is made or a new version comes in. */ working?: Doing | null;
 }
+export interface Doing { text: string; by: string; via: Via; label: string | null; at: number }
 export interface TargetView extends Target { account: Pick<Account, "id" | "name" | "platform" | "how" | "handle" | "state" | "url">; problems: Problem[]; text: { title: string; text: string } }
+/** `takes`: the post still waits for a yes and moves to this version by itself once somebody approves it. A post that has its yes never swaps by itself: what was approved is what goes out. */
+export interface NewerVersion { id: string; n: number; approved: boolean; takes: boolean; by: string; via: Via; label: string | null; at: number; note: string | null }
 export interface PostView extends Post {
   /** Changes with everything a yes covers. Give it back as `seen` with the yes, so it only counts for what was on the screen. */ print: string;
   targets: TargetView[]; problems: Problem[]; missed: boolean;
   /** It had its yes, and somebody who can't give one changed it after that. Going on takes a new yes. */ yesGone: boolean;
   video: { id: string; code: string; title: string; kind: Kind; poster: string | null; coverId: string | null; who: string | null };
   version: { id: string; n: number; approved: boolean };
+  /** A newer version of the video that this post does not send, while nothing of the post is out. Everything that shows a planned post says so. */ newer: NewerVersion | null;
   /** Everything a person needs to post by hand. */
   files: { name: string; type: string; url: string; download: string }[];
 }

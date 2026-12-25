@@ -104,12 +104,20 @@ describe("people and profiles", () => {
   });
 
   it("opening an invite you don't need changes nothing, and it still works for the right person", () => {
-    const { token } = as(T.Harry!, "people.invite", { space: own, name: "Sam", role: "viewer" }); expect(b.lookInvite(token, T.Harry!)).toMatchObject({ signedInAs: "Harry", alreadyIn: true, name: "Sam" }); expect(() => b.acceptInvite(token, { asMe: T.Harry, device: "x" })).toThrow("already in Harry");
+    const { token } = as(T.Harry!, "people.invite", { space: own, name: "Sam", role: "viewer" }); expect(b.lookInvite(token, T.Harry!)).toMatchObject({ signedInAs: "Harry", alreadyIn: true, name: "Sam", handle: "harry" }); expect(() => b.acceptInvite(token, { asMe: T.Harry, device: "x" })).toThrow("already in Harry");
     expect(b.me(T.Harry!)!.spaces.find((s) => s.id === own)!.role).toBe("owner"); const S = b.acceptInvite(token, { login: "sam", password: PW, device: "x" })!; expect(b.me(S)!.spaces.map((s) => s.role)).toEqual(["viewer"]); expect(b.lookInvite(as(T.Harry!, "people.invite", { space: own, name: "Mikey" }).token, T.Mikey!)).toMatchObject({ signedInAs: "Mikey", alreadyIn: false });
   });
   it("the last one who runs a profile stays the one who runs it, whichever way it is tried", () => {
     expect(() => as(T.Harry!, "people.add", { space: own, personId: ids.Harry!, role: "viewer" })).toThrow("already here"); expect(() => as(T.Harry!, "people.set", { space: own, personId: ids.Harry!, role: "member", canApprove: true })).toThrow("Someone has to run"); expect(() => as(T.Harry!, "people.remove", { space: own, personId: ids.Harry! })).toThrow("Someone has to run");
     as(T.Harry!, "people.remove", { space: kib, personId: ids.Mikey! }); expect(() => as(T.Harry!, "people.remove", { space: kib, personId: ids.Harry! })).toThrow("Someone has to run"); as(T.Leo!, "people.remove", { space: kib, personId: ids.Leo! }); expect(b.me(T.Leo!)!.spaces).toEqual([]);
+  });
+  it("two people change what someone may do at once: only what is named changes", () => {
+    const leo = () => { const p = as(T.Harry!, "people.list", { space: kib }).people.find((x) => x.name === "Leo")!; return [p.role, p.canApprove]; }, set = (who: string, to: { role?: "owner" | "member" | "viewer"; canApprove?: boolean }) => as(T[who]!, "people.set", { space: kib, personId: ids.Leo!, ...to });
+    // Harry takes the yes away. Mikey's page still shows it, and Mikey makes him run the profile.
+    set("Harry", { canApprove: false }); set("Mikey", { role: "owner" }); expect(leo()).toEqual(["owner", false]); set("Mikey", { canApprove: true }); expect(leo()).toEqual(["owner", true]);
+    // Someone who only looks has no yes, and the old one doesn't come back by itself.
+    set("Harry", { role: "viewer" }); expect(leo()).toEqual(["viewer", false]); set("Harry", { canApprove: true }); expect(leo()).toEqual(["viewer", false]); set("Harry", { role: "member" }); expect(leo()).toEqual(["member", false]);
+    expect(() => as(T.Harry!, "people.set", { space: own, personId: ids.Leo!, canApprove: true })).toThrow("isn't here any more"); expect(() => as(T.Harry!, "people.set", { space: own, personId: ids.Harry!, role: "viewer" })).toThrow("Someone has to run");
   });
   it("only someone who runs it sees sign-in names and open invites", () => {
     as(T.Mikey!, "people.invite", { space: kib, name: "Sam", canApprove: true }); const o = as(T.Mikey!, "people.list", { space: kib }), m = as(T.Leo!, "people.list", { space: kib }); expect(o.people.map((p) => p.login)).toEqual(["harry", "leo", "mikey", "vee"]); expect(o.invites).toMatchObject([{ name: "Sam", canApprove: true }]); expect(m.people.map((p) => p.login)).toEqual([null, "leo", null, null]); expect(m.invites).toEqual([]);

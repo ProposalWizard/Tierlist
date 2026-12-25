@@ -3,8 +3,8 @@ ID | summary | tags
 FACT-UI-001 | Settings keeps only real player preferences (sound, full screen, 3D quality, faces, names) and the Settings UI Old/New row. | three-d,ui
 FACT-UI-002 | Decided, no toggle: to see or bring back an old option, read the files at ebe02ad; old stored values are ignored. | ui
 FACT-UI-003 | Chances: the team's drawn chances only, everywhere; the New chance library and the Generator were DELETED. | team,ui
-FACT-UI-004 | Chance mix: the basic even mix; the Kane drawings were deleted with the StatsBomb data (19 Oct 2026). | ui
-FACT-UI-005 | Animations: New; Clearances: always on; Keepers New/Old row kept, default New. | ui
+FACT-UI-004 | [SUPERSEDED] Chance mix: the basic even mix; the Kane drawings were deleted with the StatsBomb data (19 Oct 2026). | ui
+FACT-UI-005 | [SUPERSEDED] Animations: New; Clearances: always on; Keepers New/Old row kept, default New. | ui
 FACT-UI-006 | Dribble: top-down in every match with team-mates to pass to; the first-person duel is on /star-dribble-dev only. | admin,team,ui
 FACT-UI-007 | Match camera (action fit): Old until the rebuilt camera lands. | ui
 FACT-UI-008 | 2D match: match view New, chance framing Zoom, wide chances Old, camera angle 20 degrees, 2D players Style A, ball New. | ui
@@ -12,7 +12,7 @@ FACT-UI-009 | Your player is shown on EVERY chance (Mikey, 20 Oct), moved clear 
 FACT-UI-010 | Shot spread cone: drawn in the test area only (lib/star/testArea.ts). | ui
 FACT-UI-011 | 3D world decided: garden New, house New, 3D look H, shop player New, motion Mocap, signing 3D, drill controls Auto. | three-d,ui,economy
 FACT-UI-012 | Screens decided: badges, all seasons, Ballon d'Or night, home, shop and ovation New; drawn players Shaded. | career,economy,ui
-FACT-UI-013 | Rows that stay: full screen, sound, 3D quality, skip the line-up, Keepers, Match view 3D, player names, UI Old/New, v0.15 test box. | three-d,ui
+FACT-UI-013 | [SUPERSEDED] Rows that stay: full screen, sound, 3D quality, skip the line-up, Keepers, Match view 3D, player names, UI Old/New, v0.15 test box. | three-d,ui
 FACT-UI-014 | Cut scenes: people and camera New, no row; the Version picker went; the rows left live in lib/star/lookRows.ts. | ui
 FACT-UI-015 | Faces: photo faces OFF for everyone, every head is the drawn one (PHOTO_FACES); face editors hidden until the photo revamp. | ui
 FACT-UI-016 | A new career opens its match moves one at a time (headers and volleys after game 3, steer at Pace 60, sprint at Pace 65, dribble after game 4); power shot, knuckleball, skill moves and one-twos wait for an update. | career,ui
@@ -30,8 +30,12 @@ FACT-UI-027 | [SUPERSEDED] When the browser gives the page no WebGL, the game sa
 FACT-UI-028 | The 3D notice checks 2.5 s after the game opens and every 2 minutes; it shows when the browser has no WebGL OR has fallen back to slow software drawing. Laptop-chip GPUs (AMD Radeon(TM) Graphics, Intel UHD/Iris) open on Medium, not High. | three-d,ui
 FACT-UI-029 | When the browser draws 3D the slow software way, the garden, casino, 3D phone and the 3D player on Home/title show their flat drawn versions; automated browsers keep 3D (?soft3d=flat tests it, ?soft3d=3d overrides). The 3D notice sits above the cookie box. | three-d,economy,ui
 FACT-UI-030 | The career game's glass skin has no live blur at all: every backdrop-filter was removed and one rule turns it off for everything under .star-skin-glass, inline styles too; panels keep their dark tint over the already-blurred stadium picture. | career,ui
-FACT-UI-031 | Gems for real money are built but off: a Gems tab in the Store, Stripe checkout and webhook, refunds and the Golden Pass; they switch on only once two Stripe keys are in Vercel and star_gems_shop.sql has run; no rewarded adverts are built. | economy,ui
-FACT-UI-032 | Every career has an invented rival you chase in goals and the Golden Ball vote; if you win a major trophy and outscore him that season, you always finish above him in the vote. | career,ui
+FACT-UI-031 | Keepers: the New keeper is the only keeper; both Keepers New/Old rows are gone and the old keeper is deleted. Animations New, clearances always on. | ui
+FACT-UI-032 | Chance mix: a striker gets the real mix (about 52 deep, 26 mid-range, 12 close, 10 headers and volleys in 100); wingers and midfielders have their own; play style tilts it. | ui
+FACT-UI-033 | Rows that stay: full screen, sound, 3D quality, skip the line-up, Match view 3D, player names, UI Old/New, v0.15 test box (Keepers is gone). | three-d,ui
+FACT-UI-034 | 30 new chance drawings (9 cutbacks, 7 crosses, 8 through balls, 6 corners) are in the game but not yet picked by Harry; one line per set in NEW_DRAWINGS takes it out. | ui
+FACT-UI-035 | Gems for real money are built but off: a Gems tab in the Store, Stripe checkout and webhook, refunds and the Golden Pass; they switch on only once two Stripe keys are in Vercel and star_gems_shop.sql has run; no rewarded adverts are built. | economy,ui
+FACT-UI-036 | Every career has an invented rival you chase in goals and the Golden Ball vote; if you win a major trophy and outscore him that season, you always finish above him in the vote. | career,ui
 RUL-UI-001 | [SUPERSEDED] Decide, don't toggle: a new look or gameplay change is built as THE game, with no new New/Old row in Settings. | ui
 RUL-UI-002 | Unfinished work lives on a test page (a /star-*-dev page), not behind a switch in the real game. | ui,admin
 RUL-UI-003 | Existing switches stay until someone decides each one; never delete one unasked. | rule,ui

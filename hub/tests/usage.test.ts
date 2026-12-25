@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Book } from "../worker/core/book";
 import { ALLOWED, take, turn, usedOf, type Meter } from "../worker/core/meter";
-import { harry, memoryDb, world } from "./world";
+import { harry, memoryDb, START, world } from "./world";
 
 const meter = (): Meter => ({ day: "", read: 0, wrote: 0, days: [] }), at = (s: string) => Date.parse(s);
 describe("the daily allowance", () => {
@@ -18,6 +18,13 @@ describe("the daily allowance", () => {
     now = at("2026-12-26T00:00:05Z"); expect(book.tally({ read: 40, wrote: 1 })).toEqual({ day: "2026-12-26", read: 40, wrote: 1, days: [{ day: "2026-12-25", read: 2_500_500, wrote: 60_900 }] });
   });
   it("counts whichever runs out first", () => { expect(usedOf({ read: ALLOWED.read / 2, wrote: 10 })).toBe(0.5); expect(usedOf({ read: 10, wrote: ALLOWED.wrote * 0.8 })).toBe(0.8); });
+  it("a list of posts never goes through everything an account ever posted: with a year of posts in here, opening Today eight times would use up the whole day", () => {
+    const w = world(), g = w.as(harry, "group.save", { name: "Main" }), accounts = ["One", "Two"].map((name) => ({ accountId: w.as(harry, "account.add", { groupId: g.id, platform: "practice", name }).id })), how = new Map<string, string>();
+    const ids = ["First", "Second"].map((title) => { const v = w.as(harry, "video.create", { title, kind: "short" }); w.upload(harry, v.id); w.as(harry, "post.prepare", { videoId: v.id, at: START + 9 * 3600_000, accounts }); return v.id; });
+    const all = w.db.all; w.db.all = (sql, ...a) => { how.set(sql, all<{ detail: string }>(`EXPLAIN QUERY PLAN ${sql}`, ...a).map((x) => x.detail).join("; ")); return all(sql, ...a); };
+    w.as(harry, "today", {}); w.as(harry, "posts.list", {}); w.as(harry, "calendar.range", { from: "2026-12-20", to: "2027-01-10" }); w.as(harry, "video.get", { id: ids[0]! });
+    expect(how.size).toBeGreaterThan(10); expect([...how].filter(([, x]) => x.includes("targets_account"))).toEqual([]);
+  });
   it("says nothing until most of it is gone, and nothing at all on the paid plan", () => {
     const w = world(), m = meter(); w.out.meter = () => m; m.day = "2026-12-28"; m.read = ALLOWED.read * 0.5; expect(w.as(harry, "today", {}).allowance).toBeNull(); m.read = ALLOWED.read * 0.724; expect(w.as(harry, "today", {}).allowance).toBe(0.72);
     expect(w.as(harry, "usage", {})).toMatchObject({ used: 0.724, most: ALLOWED }); w.out.paid = true; expect(w.as(harry, "today", {}).allowance).toBeNull(); expect(w.as(harry, "usage", {})).toMatchObject({ used: 0, most: null });

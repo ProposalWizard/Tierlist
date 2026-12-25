@@ -3,7 +3,7 @@
  * whatever is in it, it can only ever become words, never web code.
  */
 import { Bookmark, Clapperboard, FileText, Paperclip, Shapes, type LucideIcon } from "lucide-react";
-import { createElement, memo, useMemo, type ReactNode } from "react";
+import { createElement, memo, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { addressesIn, isWeb, read, type Block } from "../../../shared/markdown";
 import { readAddress, type Placed, type Ref } from "../../../shared/page";
@@ -18,10 +18,13 @@ export const PLACED_ICON: Record<Placed, LucideIcon> = { swipe: Bookmark, video:
 export const placeOf = (what: Placed, id: string): string | null => (what === "swipe" ? `/swipe?open=${id}` : what === "file" ? null : `/${what}/${id}`);
 
 const outside = { target: "_blank", rel: "noreferrer nofollow" } as const;
-/** A file's address runs out after a while, so it is asked for when it is shown, and again before it is too old. */
-export function useFile(id: string) { const q = useQ("file.links", { ids: [id] }, { every: 40 * 60_000 }); return { url: q.data?.[id] ?? null, gone: q.data ? !q.data[id] : false, again: () => void q.refetch() }; }
+/** A file's address runs out after a while, so it is asked for when it is shown, and again before it is too old. `again`: it didn't load. A new address is asked for once in a while, so a broken file doesn't ask for ever. */
+export function useFile(id: string) {
+  const q = useQ("file.links", { ids: [id] }, { every: 40 * 60_000 }), last = useRef(0), [bad, setBad] = useState<string | null>(null), url = q.data?.[id] ?? null;
+  return { url, gone: q.data ? !q.data[id] : false, /** This address doesn't work, and there is no newer one. */ broken: !!url && url === bad, again: () => { setBad(url); if (Date.now() - last.current > 30_000) { last.current = Date.now(); void q.refetch(); } } };
+}
 function FileLink({ id, children }: { id: string; children: ReactNode }) { const { url } = useFile(id); return url ? <a href={url} {...outside}>{children}</a> : <>{children}</>; }
-function Picture({ id, name }: { id: string; name: string }) { const { url, gone, again } = useFile(id); return url ? <img src={url} alt={name} loading="lazy" onError={again} /> : <span className={css.hole}>{gone ? `The picture "${name}" is gone.` : ""}</span>; }
+function Picture({ id, name }: { id: string; name: string }) { const { url, gone, broken, again } = useFile(id); return url && !broken ? <img src={url} alt={name} loading="lazy" onError={again} /> : <span className={css.hole}>{gone ? `The picture "${name}" is gone.` : broken ? `The picture "${name}" can't be shown right now.` : ""}</span>; }
 
 /** A placed thing by name, going to where it lives. */
 function Named({ of: { what, id, name } }: { of: Ref }) {
