@@ -16,6 +16,7 @@ import { countrySays, fromSays, shares, whoSays } from "../../../shared/viewers"
 import { block, called, dots, either, fit, kindWord, lacks, line, list, MOST, n, oops, otherDay, part, parts, PIECE, piece, place, places, planOf, quote, quoteLines, tool, VIDEO, videoLine, views, type Desk, type Said } from "./kit";
 import { nearest, pickAccounts, readDay, readDays, readLink, readSpan, theVideo } from "./pick";
 import { askYes, boardWords, docText, exampleFull, exampleLine, exampleRead, jobFull, jobLine, isOff, jobsInOrder, kindsSaid, live, notesPart, outLine, postFull, postGone, postLine, saysLine, scoresOf, toSay, versionLines, week, wordsLines } from "./show";
+import { ownWords } from "./words";
 
 const zKind = z.enum(KINDS).optional();
 
@@ -164,7 +165,7 @@ const personOf = (d: Desk, s: string): string | undefined => (ME.test(s) ? d.who
 export function whoIs(d: Desk, s: string): string {
   if (!ME.test(s.trim())) return s.trim(); if (d.own) return d.who.personId; throw oops("bad", `A bot is nobody's "me". Say a name: ${either(d.basics.people.filter((p) => p.role !== "viewer" && !p.goneAt).map((p) => line(p.name, 40)))}.`);
 }
-export const partnerLine = (d: Desk, p: T.Partner): string => dots(p.id, quote(p.name, 60), p.platform && (SITE_NAMES[p.platform] ?? line(p.platform, 20)), p.followers != null && `${short(p.followers)} followers`, p.state, p.who && `with ${d.name(p.who)}`, p.idea && quote(p.idea, 100), p.link && line(p.link, 120));
+export const partnerLine = (d: Desk, p: T.Partner): string => dots(p.id, quote(p.name, 60), p.platform && (SITE_NAMES[p.platform] ?? line(p.platform, 20)), p.followers != null && `${short(p.followers)} followers`, p.state, p.who && `with ${d.name(p.who)}`, p.idea && quote(p.idea, 100), p.contact && `reach them: ${quote(p.contact, 120)}`, p.link && line(p.link, 120));
 type Acc = Desk["accounts"][number];
 const accountLine = (d: Desk, x: Acc): string => dots(x.id, place(x), line(d.groups.find((g) => g.id === x.groupId)?.name, 40), `${HOW_NAMES[x.how].toLowerCase()}${x.state === "ok" || x.how === "hand" ? "" : ` once it is connected${x.state === "lost" ? " again" : ""}${isPublic(x) ? ", views from YouTube's public list" : ""}`}`, x.followers != null && `${short(x.followers)} followers`, kindsSaid(x.target) && `wants ${kindsSaid(x.target)} a week, ${kindsSaid(x.thisWeek) ?? "nothing"} out this week`, x.lastPostAt && `last post ${d.ago(x.lastPostAt)}`);
 
@@ -236,11 +237,10 @@ const history = (d: Desk, docId: string): string => { const h = d.ask("doc.histo
 function openVideo(d: Desk, v: T.VideoCard, ps: Part[], from: number): string {
   const g = d.ask("video.get", { id: v.id }), script = g.docs.find((x) => x.kind === "script"), pages = g.docs.filter((x) => x.kind === "page"), exs = g.examples.length ? d.ask("swipe.many", { ids: g.examples.slice(0, 40) }) : [], posts = g.posts.filter((p) => p.state !== "cancelled" && p.state !== "done"), score = scoresOf(d, g.published), outs = (most: number) => part("Out:", g.published.map((p) => outLine(d, p, { score: score.get(p.id) })), most);
   const head = [called(v, 200), dots(STAGE_NAMES[v.stage].toLowerCase(), v.who ? d.name(v.who) : "nobody has it yet", v.archivedAt && "put away", v.planDate && v.stage !== "posted" && `planned ${planOf(d, v)}${otherDay(d, v) ? `, but ${otherDay(d, v)}` : v.postState ? "" : " (not booked)"}`, v.hook && `${line(v.hook, 40)} hook`, v.series && `series ${line(v.series, 60)}`, v.audience && `for ${line(v.audience, 40)}`), v.working && `Working on it: ${doing(d, v)}`, v.note && !ps.includes("note") && `Note: ${v.note.length > 340 ? `${quoteLines(v.note, 300)} (all ${n(v.note.length, "letter")}: part note)` : quoteLines(v.note, 340)}`, `${v.id}, ${d.url(`video/${v.id}`)}`].filter(Boolean).join("\n");
-  const own = () => { const w = d.ask("words.get", { videoId: v.id }); return Object.entries(w.accounts).flatMap(([id, o]) => { const x = d.accounts.find((y) => y.id === id); return x && o.words ? [{ x, words: o.words }] : []; }); };
   if (!ps.length) {
-    const w = v.words ?? {}, doc = script ? d.ask("doc.get", { videoId: v.id }) : null, mine = own(), had = [w.title && "title", w.caption && `caption of ${n(w.caption.length, "letter")}`, w.hashtags?.length && n(w.hashtags.length, "hashtag"), w.firstComment && "first comment", w.link && "link", w.tags?.length && "search tags"].filter(Boolean) as string[];
+    const w = v.words ?? {}, doc = script ? d.ask("doc.get", { videoId: v.id }) : null, mine = ownWords(d, v.id), had = [w.title && "title", w.caption && `caption of ${n(w.caption.length, "letter")}`, w.hashtags?.length && n(w.hashtags.length, "hashtag"), w.firstComment && "first comment", w.link && "link", w.tags?.length && "search tags"].filter(Boolean) as string[];
     return parts(head, [
-      `Words for posting (part words): ${had.length ? list(had) : "none yet"}${mine.length ? `. Their own for ${list(mine.map((m) => place(m.x)))}` : ""}`,
+      `Words for posting (part words): ${had.length ? list(had) : "none yet"}${mine.length ? `. Their own for ${places(mine.flatMap((m) => m.as))}` : ""}`,
       `Script (part script): ${doc?.body.trim() ? `${doc.id}, ${[n(doc.body.length, "letter"), toSay(doc, v)].filter(Boolean).join(", ")}, rev ${doc.rev}, last changed by ${d.by({ by: doc.changedBy, via: doc.changedVia, label: doc.changedLabel })} ${d.ago(doc.changedAt)}` : "none yet"}`,
       `Whiteboard (part whiteboard): ${g.boards[0] ? `${g.boards[0].id}, changed ${d.ago(g.boards[0].changedAt)}` : "none yet"}`, pages.length > 0 && `Pages: ${pages.map((p) => `${p.id} ${quote(p.title, 60)}`).join(", ")}`,
       `Open notes (part notes): ${v.openNotes}`,
@@ -255,7 +255,10 @@ function openVideo(d: Desk, v: T.VideoCard, ps: Part[], from: number): string {
 
   function one(p: Exclude<Part, "script">): string {
     switch (p) {
-      case "words": { const l = wordsLines(v.words), mine = own(); return parts(l.length ? `Words for posting, used everywhere unless an account has its own:\n${l.join("\n")}` : `No words for posting ${v.stage === "posted" ? "are kept here." : `yet.${d.may("words.save") ? " Write them with save_video." : ""}`}`, ...mine.map((m) => `Only on ${place(m.x)} (${m.x.id}):\n${wordsLines(m.words).join("\n")}`)); }
+      case "words": {
+        const l = wordsLines(v.words), mine = ownWords(d, v.id), there = [...posts.map((p) => p.id), ...g.published.map((p) => p.id)];
+        return parts(l.length ? `Words for posting, used everywhere unless an account has its own:\n${l.join("\n")}` : there.length ? `${mine.length ? "No words for everybody are" : "No words are"} kept with the video itself. What its post says: open ${there[0]}.` : `No words for posting ${v.stage === "posted" ? "are kept here." : `yet.${d.may("words.save") ? " Write them with save_video." : ""}`}`, ...mine.map((m) => `Only on ${places(m.as)}:\n${wordsLines(m.words).join("\n")}`));
+      }
       case "note": return v.note?.trim() ? `The video's own note:\n${block(v.note)}` : "There is nothing in the video's own note.";
       case "whiteboard": return boardWords(d, d.ask("board.read", { videoId: v.id }));
       case "notes": return notesPart(d, v);
