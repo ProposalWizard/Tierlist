@@ -61,7 +61,7 @@ export const MECHANICS: MechanicDef[] = [
   {
     id: "aerial", released: true, when: "After your third game",
     opens: (c) => games(c) >= AERIAL_AFTER_GAMES,
-    guide: { icon: "🤸", title: "Headers and volleys", line: "Crosses can come to you in the air now. For a header, hold to jump, slide to aim, and let go on the green. Your Aerial drill is open in Training." },
+    guide: { icon: "🤸", title: "Headers and volleys", line: "Crosses can come to you in the air now. For a header, hold to jump, slide to aim, and let go on the green. For a volley, drag back to aim and let go as the ring closes. Your Aerial drill is open in Training." },
     firstUse: null, // the header and the volley each have their own line (CanvasMatch)
   },
   {

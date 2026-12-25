@@ -6,7 +6,7 @@
  * with WHEN you hit the ball … just make that into a test page, will come
  * back to that soon").
  *
- * 1 · How you hit it: today's ball screen, or one of five ideas. Ideas 1-4
+ * 1 · How you hit it: the old ball screen, or one of five ideas. Ideas 1-4
  * play in the real match (EnginePlay, the one engine) with the whole cross on
  * the pitch (lib/star/airControl.ts, components/star/AirControlLab.tsx). Idea
  * 5 (the first-person pro camera) is not built: its drawn frames and the
@@ -15,8 +15,8 @@
  * chance. 3 · The move: one aerial move forced, or Random.
  *
  * The switches (setTestAirControl, setTestAerialMove) are set by this page
- * while it is open and cleared when it closes. The game keeps the ball screen
- * and picks its own move. Nothing here touches a career.
+ * while it is open and cleared when it closes. The game uses idea 4 for a
+ * header and idea 1 for a volley (GAME_AIR_CONTROL) and picks its own move. Nothing here touches a career.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import PageGuide from "@/components/admin/PageGuide";
@@ -36,11 +36,11 @@ const PROCAM = {
   line: "The camera drops to your eyes as the ball is crossed: you see it fly at you, aim on the goal you can see, and time it by a ring (idea 1) or the bar (idea 4).",
 };
 const SUITS: Record<Pick, string> = {
-  screen: "both (the game today)",
-  ghost: "volleys: where it drops IS the volley",
+  screen: "both (the old way)",
+  ghost: "volleys (in the game): where it drops IS the volley",
   preaim: "headers: easiest, but you have no say in WHEN",
   swipe: "volleys: feels like a leg swing, least accurate",
-  beat: "headers: jump, hang, nod (volleys work too)",
+  beat: "headers (in the game): jump, hang, nod (volleys work too)",
   procam: "headers, then volleys: a showcase for big moments",
 };
 
@@ -99,7 +99,7 @@ export default function AerialsDevPage() {
   const nums = pick === "procam" ? null : AIR_CONTROL_NUMBERS[pick];
 
   return (
-    <BroadcastPage title="Headers and volleys" sub="Test page: five ways to decide WHEN and HOW you hit a header or volley, side by side on the real match. The game keeps today's ball screen until one is picked." width={480}>
+    <BroadcastPage title="Headers and volleys" sub="Test page: five ways to decide WHEN and HOW you hit a header or volley, side by side on the real match. The game uses 4 for headers and 1 for volleys." width={480}>
       <PageGuide page="/star-aerials-dev" />
       <div className="flex flex-col gap-4">
         <Panel title="1 · How you hit it" note={`Suits: ${SUITS[pick]}`}>
@@ -169,7 +169,7 @@ export default function AerialsDevPage() {
           <div className="flex flex-wrap gap-1.5">
             <Pill on={move === "random"} onClick={() => pickMove("random")}>🎲 Random (game picks)</Pill>
           </div>
-          <Note>The move is drawn with today&apos;s ball screen. The five ideas strike through the same engine but do not play the move&apos;s clip yet.</Note>
+          <Note>The move plays with every way of hitting it.</Note>
         </Panel>
       </div>
     </BroadcastPage>

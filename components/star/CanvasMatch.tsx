@@ -2185,7 +2185,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   });
   const isStoryCareer = !!career?.unlocks?.story;
   const firstUse: { key: string; text: string } | null = !isStoryCareer || coachFirstChance || coachFirstHeader ? null
-    : scenarioRef.current?.kind === "volley" && (phase === "aim" || phase === "contact") && !coached.volley
+    : scenarioRef.current?.kind === "volley" && (phase === "aim" || phase === "contact") && !coached.volley && airControlMode("volley") === "screen"
       ? { key: "volley", text: "A volley! Tap the ball as it drops, before the ring runs out. Its left side sends it right" }
     : runLive && mechOpen("steer") && !coached.steer ? { key: "steer", text: mechanicDef("steer").firstUse ?? "" }
     : runLive && mechOpen("sprint") && !coached.sprint ? { key: "sprint", text: mechanicDef("sprint").firstUse ?? "" }

@@ -172,9 +172,9 @@ function signature(list: Served[]): string {
 /*  Re-measured 30 Nov 2026 (was 239:78133b40): headers and volleys switched
  *  off (lib/star/switchedOffKinds.ts, Mikey). Checked: with the list emptied,
  *  239:78133b40 again. */
-/*  Re-measured 25 Dec 2026 (was 239:ad59104d): headers switched back on (M25).
- *  Checked: with both off it is 239:ad59104d, with both on 239:78133b40 again. */
-const OLD_SIGNATURE = "239:d0d49348";
+/*  Re-measured 25 Dec 2026 (was 239:ad59104d): headers (M25) and volleys
+ *  (M26) switched back on: 239:78133b40 again, as before they were taken out. */
+const OLD_SIGNATURE = "239:78133b40";
 
 const pct = (n: number, d: number) => (d ? `${((100 * n) / d).toFixed(1)}%` : "  —  ");
 function stats(list: Served[]) {

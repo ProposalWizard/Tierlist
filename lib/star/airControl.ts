@@ -5,7 +5,7 @@
  * of different ideas of how this could work").
  *
  * Picked (M25, 25 Dec 2026): a header in the game is "beat" (tap, hold,
- * release); GAME_AIR_CONTROL below. /star-aerials-dev can play any of them.
+ * release), a volley (M26) is "ghost" (the landing ring); GAME_AIR_CONTROL below. /star-aerials-dev can play any of them.
  *
  * Every idea is played on the ONE engine: the cross comes in on the real
  * pitch, and the idea only decides three things the engine already reads,
@@ -42,8 +42,8 @@ export type AirControlMode = "screen" | "ghost" | "preaim" | "swipe" | "beat";
 export const AIR_CONTROL_MODES: readonly AirControlMode[] = ["screen", "ghost", "preaim", "swipe", "beat"];
 
 export const AIR_CONTROL_INFO: Readonly<Record<AirControlMode, { name: string; line: string; how: string }>> = {
-  screen: { name: "Today: ball screen", line: "The game as it is: the cross comes in, then the Head it? / Volley it? screen opens with its ring.", how: "Tap the ball before the ring runs out" },
-  ghost: { name: "1 · Landing ring", line: "A ring on the pitch closes onto where you meet the ball. Drag back to aim and power, let go as the ring goes green.", how: "Drag back. Let go as the ring closes." },
+  screen: { name: "Old: ball screen", line: "The old way: the cross comes in, then the Head it? / Volley it? screen opens with its ring.", how: "Tap the ball before the ring runs out" },
+  ghost: { name: "1 · Landing ring", line: "A ring on the pitch closes onto where you meet the ball. Drag back to aim and power, let go as the ring goes green.", how: "Drag back to aim. Let go as the ring closes." },
   preaim: { name: "2 · Aim first", line: "Tap where in the goal while the cross is in the air. Your man times it himself (his Aerial).", how: "Tap a spot in the goal before it arrives" },
   swipe: { name: "3 · Swipe through", line: "Swipe through the ball as it reaches the ring. Swipe direction aims it, speed is power.", how: "Swipe through the ball at the ring" },
   beat: { name: "4 · Tap, hold, release", line: "Press in the blue UP zone to take off, hold to wind up, let go on the green HIT line. Your thumb's place across the screen aims it.", how: "Hold to jump. Slide to aim. Let go on the green." },
@@ -54,7 +54,7 @@ let testMode: AirControlMode | null = null;
 /** Set by /star-aerials-dev while it is open; cleared when it closes. */
 export function setTestAirControl(m: AirControlMode | null): void { testMode = m; }
 /** THE GAME'S CONTROL for each kind. "screen" = the old "Head it?" / "Volley it?" ball screen. */
-export const GAME_AIR_CONTROL: Readonly<Record<AirKind, AirControlMode>> = { header: "beat", volley: "screen" };
+export const GAME_AIR_CONTROL: Readonly<Record<AirKind, AirControlMode>> = { header: "beat", volley: "ghost" };
 /** How the match plays a header or volley: the test page's pick while it is open, else the game's. Any other kind: "screen". */
 export function airControlMode(kind: string): AirControlMode {
   if (kind !== "header" && kind !== "volley") return "screen";
@@ -72,7 +72,16 @@ export const tooSoon = (dt: number, aerial?: number, kind?: AirKind): boolean =>
  * that: a dropping ball met with the foot is the harder thing to time, and
  * real volleys go in far less often than headers from the same chance.
  */
-export const VOLLEY_SWEET_K = 0.7;
+export const VOLLEY_SWEET_K = 0.65;
+/**
+ * A volley is wilder than a header (M26, 25 Dec 2026: goals per 100 at Aerial
+ * 60 down from 35 to about 20; scripts/aerial/control-measure.mts).
+ * Struck early you are under it: the harder it is hit, the higher it flies
+ * (VOLLEY_RISE_K). Struck late it comes off the side (VOLLEY_PULL_K). Both are
+ * nothing on the exact moment and grow with how far off it you are.
+ */
+export const VOLLEY_RISE_K = 2.75;
+export const VOLLEY_PULL_K = 0.45;
 export function airSweetS(aerial = 60, kind: AirKind = "header"): number {
   return (0.07 + 0.001 * Math.max(0, Math.min(100, aerial))) * (kind === "volley" ? VOLLEY_SWEET_K : 1);
 }
@@ -113,7 +122,7 @@ export interface AirStrikeOut {
   word: TimingWord;
 }
 
-/** The hardest a volley is struck (today's ball screen strikes it at 0.92). */
+/** The hardest a volley is struck (the old ball screen struck it at 0.92). */
 export const VOLLEY_POWER_CAP = 0.92;
 const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
 
@@ -138,8 +147,9 @@ export function airStrike(i: AirStrikeIn): AirStrikeOut {
     cx = side * (e > 0 ? R0 + (1 - R0) * Math.min(1, e) : 0);    // late: off the side, it glances
     lift = 0.92;
   } else {
-    cy = (i.meantCy ?? -0.1) + 0.35 * Math.max(0, -e);
-    cx = side * (e > 0.4 ? (R0 + (1 - R0) * (e - 0.4)) : 0);
+    const hard = clamp((i.power - 0.45) / (VOLLEY_POWER_CAP - 0.45), 0, 1);
+    cy = (i.meantCy ?? -0.1) + (0.35 + VOLLEY_RISE_K * hard) * Math.max(0, -e);
+    cx = side * (e > 0 ? VOLLEY_PULL_K * (R0 + e) + (e > 0.4 ? R0 + (1 - R0) * (e - 0.4) : 0) : 0);
     lift = clamp(0.575 - 0.6 * e, 0, 1);                          // early: top of its drop; late: nearly on the grass
   }
   return { contact: { cx: clamp(cx, -1, 1), cy: clamp(cy, -1, 1), lift }, aim: { dir: { x: dx / L, y: dy / L }, power: clamp(i.power, 0.3, i.kind === "volley" ? VOLLEY_POWER_CAP : 1) }, aimX, word };
@@ -216,17 +226,17 @@ export const AVERAGE_THUMB: Readonly<Record<Exclude<AirControlMode, "screen">, {
 };
 
 /**
- * What scripts/aerial/control-measure.mts printed on 28 Nov 2026 (400
+ * What scripts/aerial/control-measure.mts printed on 28 Nov 2026 (volleys: 25 Dec 2026; 400
  * chances a cell, the bot thumbs above): goals per 100 at Aerial 30 / 60 / 90
  * and clean hits at Aerial 60, for the test page to show. Re-run the script
  * after changing anything above and copy its numbers here.
  */
 export const AIR_CONTROL_NUMBERS: Readonly<Record<AirControlMode, { header: [number, number, number]; volley: [number, number, number]; cleanH?: number; cleanV?: number; note?: string }>> = {
-  screen: { header: [13, 22, 28], volley: [16, 24, 29], note: "the ring ran out 10 (header) / 17 (volley) in 100 at Aerial 60" },
-  ghost: { header: [13, 18, 27], volley: [30, 36, 44], cleanH: 83, cleanV: 70 },
-  preaim: { header: [9, 15, 23], volley: [21, 29, 41], cleanH: 70, cleanV: 52 },
-  swipe: { header: [8, 14, 16], volley: [18, 23, 28], cleanH: 72, cleanV: 53 },
-  beat: { header: [10, 15, 22], volley: [25, 30, 37], cleanH: 88, cleanV: 75 },
+  screen: { header: [13, 22, 28], volley: [15, 23, 26], note: "the ring ran out 10 (header) / 17 (volley) in 100 at Aerial 60" },
+  ghost: { header: [13, 18, 27], volley: [15, 21, 26], cleanH: 83, cleanV: 67 },
+  preaim: { header: [9, 15, 23], volley: [10, 12, 26], cleanH: 70, cleanV: 49 },
+  swipe: { header: [8, 14, 16], volley: [10, 12, 16], cleanH: 72, cleanV: 50 },
+  beat: { header: [10, 15, 22], volley: [14, 22, 24], cleanH: 88, cleanV: 71 },
 };
 /** The game's ground shots, the same bot (scripts/b10/measure.mts others): goals per 100. */
 export const GROUND_NUMBERS = { oneOnOne: 45, tightAngle: 23, longRange: 23.5 };

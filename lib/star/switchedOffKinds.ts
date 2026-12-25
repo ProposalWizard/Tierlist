@@ -11,7 +11,8 @@
  * OFF again (Mikey, 30 Nov 2026: "remove headers and volleys from the game ...
  * still keep everything to do with it saved"): you never saw the ball arrive,
  * and the hit screen opened before it did. HEADERS ARE BACK (M25, Harry,
- * 25 Dec 2026), hit on the pitch as the cross comes in (lib/star/airControl.ts).
+ * 25 Dec 2026), hit on the pitch as the cross comes in (lib/star/airControl.ts),
+ * and so are volleys (M26, the landing ring). The list is empty.
  *
  * One list, so switching a kind off again is adding its word here: the match,
  * the gallery and the highlights page never ask for it, and if the engine's
@@ -20,7 +21,7 @@
  */
 import type { ScenarioKind } from "./canvasEngine";
 
-export const SWITCHED_OFF_KINDS: ReadonlySet<ScenarioKind> = new Set<ScenarioKind>(["volley"]);
+export const SWITCHED_OFF_KINDS: ReadonlySet<ScenarioKind> = new Set<ScenarioKind>([]);
 
 export const isSwitchedOff = (k: ScenarioKind): boolean => SWITCHED_OFF_KINDS.has(k);
 

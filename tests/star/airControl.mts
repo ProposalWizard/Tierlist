@@ -13,6 +13,7 @@ const check = (ok: boolean, what: string) => { console.log(`${ok ? "ok  " : "FAI
 const ball = { x: CX + 2, y: 6 };
 
 check(airControlMode("header") === "beat" && GAME_AIR_CONTROL.header === "beat", "a header in the game: tap, hold, release");
+check(airControlMode("volley") === "ghost", "a volley in the game: the landing ring");
 check(airControlMode("one_on_one") === "screen", "no other kind of chance is touched");
 setTestAirControl("swipe"); check(airControlMode("header") === "swipe" && airControlMode("corner") === "screen", "the test page can set another");
 setTestAirControl(null); check(airControlMode("header") === "beat", "…and clearing it puts the game's back");
@@ -49,6 +50,11 @@ check(read(airStrike({ ...base, dt: -0.3 }), "header").label === "LOOPED UP", "e
 check(read(airStrike({ ...base, dt: 0.3 }), "header").label === "GLANCED", "late: off its side, glanced");
 const vb = { ...base, kind: "volley" as const };
 check(read(airStrike({ ...vb, dt: 0 }), "volley").good, "a volley on time is sweet");
+{
+  const W = airSweetS(60, "volley"), hard = airStrike({ ...vb, power: 0.92, dt: -W * 0.9 }).contact, soft = airStrike({ ...vb, power: 0.45, dt: -W * 0.9 }).contact;
+  check(hard.cy > soft.cy + 0.3 && airStrike({ ...vb, dt: 0 }).contact.cy <= -0.1, "a volley a touch early flies higher the harder it is hit; on the exact moment it does not");
+  check(airSweetS(60, "volley") < airSweetS(60, "header"), "a volley is harder to time than a header");
+}
 check(read(airStrike({ ...vb, dt: -0.3 }), "volley").label === "MISTIMED" && read(airStrike({ ...vb, dt: 0.3 }), "volley").label === "MISTIMED", "a volley early or late is mistimed");
 check(airStrike({ ...base, dt: 1 }).contact.late === true, "far off: the ball screen's own late touch");
 
