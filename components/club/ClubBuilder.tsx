@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { BUILDINGS, BUILDING_IDS, CLEAR, KICKS, OPEN, PLAYERS, PLAYER_IDS, STADIUM_NAMES, STADIUM_WANTS, type BuildingId, type Coin, type Price } from "../../lib/club/data";
 import { GOALS, ready } from "../../lib/club/goals";
-import { boostOf, buildersOf, openFoes, pot, byId, countOf, holds, hourly, limitOf, priceOf, squadRoom, squadSize, standing, stadiumLevel, ticketsFor, waiting, whyNotClear, whyNotPlace, whyNotTrain, whyNotUpgrade, type Building, type Club, type Happening, type No, type Visit } from "../../lib/club/rules";
+import { boostOf, buildersOf, openFoes, pot, byId, countOf, holds, hourly, limitOf, priceOf, squadRoom, squadSize, standing, stadiumLevel, ticketsFor, waiting, wallLevel, whyNotClear, whyNotPlace, whyNotTrain, whyNotUpgrade, type Building, type Club, type Happening, type No, type Visit } from "../../lib/club/rules";
 import type { CreateClubView } from "../../lib/club/view-api";
 import { FOES } from "../../lib/club/foes";
 import { bubble, Game, SAY, signs, type Shot } from "./game";
@@ -141,7 +141,7 @@ function Build({ g, s }: { g: Game; s: Shot }) {
   const { club: c } = s, lv = stadiumLevel(c), kinds = BUILDING_IDS.filter((k) => k !== "stadium"), rank = (k: BuildingId) => { const n = countOf(c, k), m = limitOf(c, k); return m === 0 ? 2 : n >= m ? 1 : 0; };
   return <Sheet g={g} name="Build"><div className="cb-grid">{[...kinds].sort((a, b) => rank(a) - rank(b)).map((k) => {
     const d = BUILDINGS[k], n = countOf(c, k), most = limitOf(c, k), why = whyNotPlace(c, k), opens = d.limit.findIndex((m) => m > n) + 1, shut = n >= most;
-    return <button key={k} className="cb-card" data-off={why ? "" : undefined} data-shut={shut || undefined} data-aim={`buy-${k}`} onClick={() => (shut ? g.no(opens ? NEEDS(opens) : "That is all you can have") : g.buy(k))}><Picture g={g} type={k} level={Math.max(1, lv === 1 ? 1 : Math.min(d.cost.length, 1))} /><b>{d.name}</b><small>{shut ? (opens ? NEEDS(opens) : "All built") : <Cost p={priceOf(c, k, 1)} c={c} />}</small>{most > 0 && <u>{n}/{most}</u>}{most === 0 && <i><Lock s={16} /></i>}</button>;
+    return <button key={k} className="cb-card" data-off={why ? "" : undefined} data-shut={shut || undefined} data-aim={`buy-${k}`} onClick={() => (shut ? g.no(opens ? NEEDS(opens) : "That is all you can have") : g.buy(k))}><Picture g={g} type={k} level={k === "wall" ? wallLevel(c) : 1} /><b>{d.name}</b><small>{shut ? (opens ? NEEDS(opens) : "All built") : <Cost p={priceOf(c, k, 1)} c={c} />}</small>{most > 0 && <u>{n}/{most}</u>}{most === 0 && <i><Lock s={16} /></i>}</button>;
   })}</div></Sheet>;
 }
 function Goals({ g, s }: { g: Game; s: Shot }) {
