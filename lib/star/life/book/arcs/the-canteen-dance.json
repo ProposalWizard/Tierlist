@@ -1,8 +1,8 @@
 {
  "id": "arc-the-canteen-dance",
- "title": "The canteen dance",
+ "title": "Everybody who scores",
  "owner": "legend",
- "summary": "Every scorer dances once in the canteen. The club legend, an old winger, is first on the floor and marks your moves. He got booked for dancing in a derby once and is still proud of it. He runs a Saturday dance class for kids at the community centre and wants you there.",
+ "summary": "Everybody who scores has to dance in the canteen. It's the rule. It's the club legend's rule, and he's on the floor already. He got booked for it once, in a derby. He does a class for kids on Wednesdays, and it's heaving. He says it's heaving.",
  "size": "medium",
  "about": {
   "who": [
@@ -37,31 +37,32 @@
  ],
  "vars": {
   "moves": "none",
-  "class": 0
+  "class": 0,
+  "path": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-dance",
    "title": "The dance",
-   "text": "You did the old winger's dance in a derby. You got booked for it, like he did. He has the photo framed in the canteen."
+   "text": "You did his dance in the canteen, and you got it wrong. He tells people it was a derby."
   },
   {
    "id": "the-class",
-   "title": "The class",
-   "text": "On Saturdays you sometimes help the old winger with his kids' dance class at the community centre. You're the worst dancer there."
+   "title": "Wednesdays, four o'clock",
+   "text": "{if arc.class==2}There's eleven of them now. He's had to put chairs away.{/if}{if !arc.class==2}There's five of them now. The girl's mum's stopped working Wednesdays, so she's got to want to come.{/if}"
   },
   {
    "id": "two-left-feet",
    "title": "Two left feet",
-   "text": "You never danced in the canteen. The old winger dances alone, and looks over at you every time."
+   "text": "{if arc.path=='refused'}You've never danced. He still saves you a bit of floor.{/if}{if !arc.path=='refused'}You can dance. He's seen you. He tells the new lads you were ill that day.{/if}"
   }
  ],
  "promises": {
   "p-class": {
    "id": "p-class",
    "to": "legend",
-   "text": "Go to his kids' dance class on Saturday morning",
+   "text": "Go to his kids' dance class on Wednesday",
    "due": {
     "weeks": [
      0,
@@ -71,12 +72,14 @@
    "keptBy": {
     "beat": "cd-2-class",
     "ends": [
-     "go"
+     "go",
+     "where",
+     "post"
     ]
    },
-   "dueText": "Saturday, ten o'clock, the community centre",
+   "dueText": "Wednesday, four o'clock, the community centre",
    "kept": {
-    "text": "You said you'd come to the kids' dance class, and you did.",
+    "text": "\"He came!\" he tells the canteen. \"Told you he'd come!\" He'd told them you wouldn't.",
     "npc": [
      {
       "slot": "legend",
@@ -93,7 +96,7 @@
     ]
    },
    "broken": {
-    "text": "You told {legend.short} you'd come to his kids' class.",
+    "text": "\"We were full anyway,\" he says.",
     "npc": [
      {
       "slot": "legend",
@@ -113,12 +116,12 @@
  "beats": [
   {
    "id": "cd-1-floor",
-   "title": "The canteen floor",
+   "title": "The rule",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-cd-1-floor",
-    "title": "The canteen floor",
+    "title": "The rule",
     "category": "club",
     "place": "compound:canteen",
     "size": "medium",
@@ -135,7 +138,7 @@
      ]
     },
     "setup": [
-     "You've scored this season, so the canteen wants its dance. Tables pushed back. Somebody's phone on a plate for a speaker. {legend.name}, fifty-seven, is already on the floor."
+     "They've pushed the tables back. Somebody's phone's in a saucepan, for a speaker. You've scored this season, so you've got to dance. It's the rule."
     ],
     "talk": {
      "start": "d1",
@@ -143,13 +146,13 @@
       "d1": {
        "who": "legend",
        "say": [
-        "\"Every scorer. Once. I mark it.\"{if book('conducted-the-crowd')} \"I hear you conduct crowds up the road. Conduct this.\"{/if}",
-        "He does a little shuffle that makes the dinner ladies scream."
+        "\"Come on, come on, come on!\" {legend.short}'s {legend.age} and he's on the floor already. \"Everybody who scores! I don't make the rules!\" He does make the rules.",
+        "{if book('conducted-the-crowd')}\"I heard about you and that crowd. Conduct this!\"{/if}"
        ],
        "replies": [
         {
          "id": "proper",
-         "label": "Dance properly. Everything you've got.",
+         "label": "Give it everything.",
          "tone": "brave",
          "goto": "d2",
          "var": {
@@ -158,7 +161,7 @@
         },
         {
          "id": "worm",
-         "label": "Do the worm across the floor.",
+         "label": "Do the worm.",
          "tone": "confident",
          "goto": "d2",
          "var": {
@@ -167,7 +170,7 @@
         },
         {
          "id": "copy",
-         "label": "Copy his shuffle.",
+         "label": "Copy him.",
          "tone": "kind",
          "goto": "d2",
          "var": {
@@ -185,21 +188,22 @@
       "d2": {
        "who": "legend",
        "say": [
-        "{if arc.moves=='his'}\"That's mine! That's the one I got booked for!\"{/if}{if !arc.moves=='his'}\"Seven. A seven from me is a ten from anyone else.\"{/if}",
-        "\"Saturday, ten, community centre. I've got thirty kids who'll lose their minds.\""
+        "{if arc.moves=='his'}\"That's mine! That's the one I got booked for!\" The whole canteen says the next bit with him. \"In a derby!\"{/if}",
+        "{if arc.moves=='worm'}\"Up you get. You've got custard on you.\"{/if}{if arc.moves=='proper'}\"You dance like a man who's lost his keys.\" He's got his hands on his knees.{/if}",
+        "\"What you doing Wednesday? I do a class, for kids. Four o'clock. It's heaving. Honestly. You can't move.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Saturday. I'll be there.\"",
+         "label": "\"Wednesday. Go on, then.\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-class",
          "told": "be-there"
         },
         {
-         "id": "no",
-         "label": "\"Saturday's no good. Sorry.\"",
+         "id": "no2",
+         "label": "\"Wednesday's no good.\"",
          "tone": "calm",
          "end": "no",
          "told": "no-saturday"
@@ -210,7 +214,7 @@
      "ends": {
       "refused": [
        {
-        "text": "The music stops. He dances on his own to no music for ten seconds to make the point, then sits down.",
+        "text": "Somebody turns the phone off. He carries on for a bit without it. You can hear his shoes.",
         "effects": {
          "team": -3
         },
@@ -226,12 +230,17 @@
           "tag": "wouldnt-dance",
           "strength": 2
          }
-        ]
+        ],
+        "arc": {
+         "set": {
+          "path": "refused"
+         }
+        }
        }
       ],
       "yes": [
        {
-        "text": "\"Ten. Wear trainers. They'll want you to do the worm.\"",
+        "text": "\"Four o'clock. Bring a towel. They're animals.\" He's telling the dinner ladies before you've sat down.",
         "effects": {
          "team": 3
         },
@@ -241,12 +250,16 @@
           "bond": 6
          }
         ],
-        "cutscene": "cs-handshake"
+        "arc": {
+         "set": {
+          "path": "yes"
+         }
+        }
        }
       ],
       "no": [
        {
-        "text": "\"Another time.\" He goes back to the dance floor. The dinner ladies join him.",
+        "text": "\"No, no. We're full anyway,\" he says. He turns the saucepan up.",
         "effects": {
          "team": 2
         },
@@ -256,7 +269,11 @@
           "bond": -2
          }
         ],
-        "cutscene": "cs-drive-past"
+        "arc": {
+         "set": {
+          "path": "no"
+         }
+        }
        }
       ]
      }
@@ -270,12 +287,12 @@
      }
     ]
    },
-   "hint": "You've scored. The canteen wants a dance",
+   "hint": "You've scored, so there's a rule",
    "cutscene": "cs-canteen"
   },
   {
    "id": "cd-2-class",
-   "title": "The class",
+   "title": "Heaving",
    "stage": "3d",
    "after": {
     "beat": "cd-1-floor",
@@ -286,7 +303,7 @@
    },
    "event": {
     "id": "arc-cd-2-class",
-    "title": "The class",
+    "title": "Heaving",
     "category": "club",
     "place": "town:community-centre",
     "size": "small",
@@ -300,83 +317,185 @@
      ]
     },
     "setup": [
-     "Saturday, ten. A community centre with a sprung floor and thirty kids in club shirts. {legend.short} is at the front with a whistle, which you don't need for dancing."
+     "Wednesday, five to four. You're outside the community centre, with a signed ball in the car just in case."
     ],
-    "choices": [
-     {
-      "id": "go",
-      "label": "Get on the floor with them.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "text": "They're all better than you. A girl of eight tells you to bend your knees. {legend.short} films it and plays it in the canteen on Monday.",
-        "effects": {
-         "fans": 3
-        },
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": 3
-         }
-        ],
-        "arc": {
-         "set": {
-          "class": 1
-         }
-        },
-        "cutscene": "cs-car-park"
-       }
-      ]
-     },
-     {
-      "id": "skip",
-      "label": "Send a signed ball instead.",
-      "tone": "cold",
-      "outcomes": [
-       {
-        "text": "The kids get the ball. They wanted you. {legend.short} tells them you're injured, which is kind of him.",
-        "effects": {
-         "team": -1
-        },
-        "promiseBroken": [
-         "p-class"
-        ],
-        "cutscene": "cs-sofa-text",
-        "harm": {
-         "kind": "loss",
-         "clue": "cd-1-floor"
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "legend",
       "pick": "legend"
      }
-    ]
+    ],
+    "talk": {
+     "start": "g0",
+     "nodes": {
+      "g0": {
+       "who": "legend",
+       "say": [
+        "You can see him through the window. He's putting chairs out."
+       ],
+       "replies": [
+        {
+         "id": "in",
+         "label": "Go in.",
+         "tone": "kind",
+         "goto": "g1"
+        },
+        {
+         "id": "skip",
+         "label": "Leave the ball on the step and go.",
+         "tone": "cold",
+         "end": "skip"
+        }
+       ]
+      },
+      "g1": {
+       "who": "legend",
+       "say": [
+        "He's put thirty chairs out. There's four kids. One of them's only waiting for her mum. \"It's early,\" he says. It's ten past."
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "Get on the floor with them.",
+         "tone": "kind",
+         "end": "go"
+        },
+        {
+         "id": "where",
+         "label": "\"Where is everyone?\"",
+         "tone": "honest",
+         "end": "where"
+        },
+        {
+         "id": "post",
+         "label": "Put it on your phone. \"Come down.\"",
+         "tone": "confident",
+         "end": "post"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "go": [
+       {
+        "text": "A girl of eight shows you where your feet go. She shows you again. \"He's not very good, is he?\" she says. {legend.short}'s filming it. It's all round the canteen by the morning.",
+        "effects": {
+         "fans": 2,
+         "energy": -3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "came-to-my-class",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "class": 1
+         }
+        }
+       }
+      ],
+      "where": [
+       {
+        "text": "\"Half-term,\" he says. It isn't half-term. You do the hour, and you're rubbish. When he thinks you're not looking he puts some of the chairs away.",
+        "effects": {
+         "energy": -3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 1,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "came-to-my-class",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "class": 1
+         }
+        }
+       }
+      ],
+      "post": [
+       {
+        "text": "There's sixty by half past, and most of them are dads. They all want a photo. {legend.short}'s got nowhere to stand. The four who came to dance are sat on the chairs.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "came-to-my-class",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "class": 2
+         }
+        }
+       }
+      ],
+      "skip": [
+       {
+        "text": "He finds it when he's locking up. He gets it out on Thursday and tells the canteen the kids went mad for it.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -3
+         }
+        ],
+        "promiseBroken": [
+         "p-class"
+        ]
+       }
+      ]
+     }
+    }
    },
-   "hint": "Saturday, ten o'clock, the community centre"
+   "hint": "Wednesday, four o'clock, the community centre",
+   "requires": [
+    "arc.path=='yes'"
+   ]
   },
   {
    "id": "cd-3-derby",
-   "title": "The booking",
+   "title": "In your socks",
    "stage": "3d",
-   "n": 2,
    "after": {
     "beat": "cd-1-floor",
     "weeks": [
      2,
-     30
+     12
     ]
    },
    "event": {
     "id": "arc-cd-3-derby",
-    "title": "The booking",
+    "title": "In your socks",
     "category": "club",
-    "place": "stadium:pitch",
+    "place": "stadium:tunnel",
     "size": "big",
     "rarity": "common",
     "template": "talk-scene",
@@ -391,18 +510,52 @@
      ]
     },
     "setup": [
-     "You scored today.{if derby && lastGoals>=1} A derby, too.{/if} Running to the corner, the old winger's shuffle is right there in your legs, the one that got him booked."
+     "You scored. {legend.short}'s in the tunnel with his arms out."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "dance",
-      "label": "Do his dance by the corner flag.",
-      "tone": "brave",
-      "outcomes": [
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ],
+    "talk": {
+     "start": "t1",
+     "nodes": {
+      "t1": {
+       "who": "legend",
+       "say": [
+        "\"Well? Where was it? Where was my dance? I was stood up! I'd told the whole row! I said, watch this!\""
+       ],
+       "replies": [
+        {
+         "id": "now",
+         "label": "\"Go on, then. Now.\"",
+         "tone": "brave",
+         "end": "dance"
+        },
+        {
+         "id": "forgot",
+         "label": "\"I forgot. I just ran.\"",
+         "tone": "honest",
+         "end": "forgot"
+        },
+        {
+         "id": "next",
+         "label": "\"Next one. I swear.\"",
+         "tone": "calm",
+         "end": "next"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "dance": [
        {
-        "text": "You do it. The end goes up. The ref books you for time-wasting, which nobody has ever been so pleased about. {legend.short} is on his feet in the stand, doing it back.",
+        "text": "You do it there, in the tunnel, in your socks, the pair of you. The ref comes round the corner. He stops. He goes in his pocket. It's only his car keys.",
         "effects": {
-         "fans": 10,
+         "fans": 3,
          "boss": -2,
          "fame": 3
         },
@@ -431,66 +584,50 @@
         },
         "unlock": "celebration-legend"
        }
-      ]
-     },
-     {
-      "id": "point",
-      "label": "Point at him in the stand.",
-      "tone": "kind",
-      "outcomes": [
+      ],
+      "forgot": [
        {
-        "text": "You point. He points back. The cameras find him and the whole ground sees an old winger in a flat cap doing a little shuffle.",
-        "effects": {
-         "fans": 5
-        },
+        "text": "\"You forgot.\" He does his coat up. \"I did sit down again,\" he says. \"Eventually.\"",
         "npc": [
          {
           "slot": "legend",
-          "bond": 6
+          "bond": -2,
+          "respect": 1
+         }
+        ]
+       }
+      ],
+      "next": [
+       {
+        "text": "\"Next one,\" he says. He tells the steward. \"Next one, he says.\" He tells the steward's dog.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 2
          }
         ]
        }
       ]
-     },
-     {
-      "id": "lads",
-      "label": "Run to the lads.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "text": "A pile-on by the flag. Later, in the canteen, he does the shuffle at you, slowly, as if teaching it.",
-        "effects": {
-         "team": 4
-        }
-       }
-      ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "legend",
-      "pick": "legend"
-     }
-    ]
+    }
    },
-   "hint": "You score, and the old winger's dance is in your legs"
+   "hint": "You've scored again"
   },
   {
    "id": "cd-4-photo",
-   "title": "The photo",
+   "title": "In the playground",
    "stage": "3d",
    "n": 3,
    "after": {
     "beat": "cd-1-floor",
-    "seasons": [
-     1,
-     2
+    "weeks": [
+     13,
+     22
     ]
    },
    "event": {
     "id": "arc-cd-4-photo",
-    "title": "The photo",
+    "title": "In the playground",
     "category": "club",
     "place": "compound:canteen",
     "size": "medium",
@@ -504,59 +641,54 @@
      ]
     },
     "setup": [
-     "A season on. {legend.short} is up a stepladder in the canteen with a hammer and a frame.",
-     "{if told(be-there) && arc.class==1}\"You said you'd be there on the Saturday, and you were. Hold this ladder.\"{/if}",
-     "{if told(be-there) && !arc.class==1}\"You said you'd be there on the Saturday. The kids still ask.\"{/if}",
-     "{if told(no-saturday)}\"Saturday's no good, you said. It's a Tuesday. Hold this ladder.\"{/if}"
+     "They've pushed the tables back. It's not for you. {legend.short}'s brought his class in, and they're stood by the chips in their coats. There's {if arc.class==2}eleven of them now.{/if}{if !arc.class==2}four of them.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "look",
-      "label": "Go and see what's in the frame.",
-      "tone": "calm",
-      "outcomes": [
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ],
+    "talk": {
+     "start": "p1",
+     "nodes": {
+      "p1": {
+       "who": "legend",
+       "say": [
+        "\"Everybody who scores,\" he says. \"She's scored. In the playground, Tuesday.\" She's eight. She's looking at the whole first team, and she's not moving.",
+        "{if arc.class>=1}\"He's here,\" she says, about you. \"He's rubbish.\"{/if}{if arc.path=='refused'}\"He won't,\" he tells her. \"Don't ask him.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "up",
+         "label": "Get up and do it with her.",
+         "tone": "kind",
+         "end": "up"
+        },
+        {
+         "id": "start",
+         "label": "\"You start her off, then.\"",
+         "tone": "calm",
+         "end": "start"
+        },
+        {
+         "id": "sit",
+         "label": "Stay in your seat.",
+         "tone": "cold",
+         "end": "sit"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "up": [
        {
-        "if": "arc.moves=='pitch'",
-        "text": "Two photos side by side. Him in 1992, mid-shuffle, a ref reaching for his pocket. You, last season, same shuffle, same ref's arm. \"Two bookings,\" he says. \"Best two in club history.\"",
+        "if": "arc.class>=1",
+        "text": "She does two steps and stops. She comes over and puts your feet right. Then she goes back and starts again from the beginning. {legend.short}'s doing it on his own by the tills, with his eyes shut.",
         "effects": {
-         "fans": 4,
-         "team": 3
-        },
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": 10,
-          "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "legend",
-          "tag": "did-my-dance",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "the-dance"
-        },
-        "book": {
-         "tag": "canteen-dance",
-         "strength": 3,
-         "echo": {
-          "seasons": [
-           1,
-           3
-          ],
-          "who": "legend",
-          "line": "\"New lad danced today. Four. You'd have got a nine. {legend.signoff}\""
-         }
-        },
-        "cutscene": "cs-canteen"
-       },
-       {
-        "if": "arc.class==1",
-        "text": "Thirty kids on a sprung floor and you at the back, knees not bent. \"For the class wall,\" he says. \"Saturday?\"",
-        "effects": {
+         "team": 3,
          "fans": 3
         },
         "npc": [
@@ -575,41 +707,13 @@
         "arc": {
          "end": "the-class"
         },
-        "book": "canteen-dance",
-        "cutscene": "cs-canteen"
+        "book": "canteen-dance"
        },
        {
-        "text": "Him, 1992, mid-shuffle. Just him. \"Somebody'll join me up there one day.\" He doesn't look at you when he says it.",
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": -2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "legend",
-          "tag": "dances-alone",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "two-left-feet"
-        },
-        "cutscene": "cs-canteen"
-       }
-      ]
-     },
-     {
-      "id": "dance",
-      "label": "Put the music on. Dance with him.",
-      "tone": "confident",
-      "outcomes": [
-       {
-        "if": "arc.moves=='his' || arc.moves=='pitch' || arc.class==1",
-        "text": "You dance in the canteen with a man of fifty-seven on a stepladder. He gets down. The dinner ladies join in. It's in the club newsletter as a fitness session.",
+        "text": "You do his one, the one he got booked for. You get it wrong. She does it right, next to you, to show you. The gaffer's come in for a yoghurt and he can't get past.",
         "effects": {
-         "team": 5
+         "team": 4,
+         "boss": -1
         },
         "npc": [
          {
@@ -627,17 +731,31 @@
         "arc": {
          "end": "the-dance"
         },
-        "book": "canteen-dance"
-       },
+        "book": {
+         "tag": "canteen-dance",
+         "strength": 3,
+         "echo": {
+          "seasons": [
+           1,
+           3
+          ],
+          "who": "legend",
+          "line": "\"New lad danced today. Like a man stuck in a jumper. You were better. {legend.signoff}\""
+         }
+        }
+       }
+      ],
+      "start": [
        {
-        "text": "You try. You're dreadful. He climbs down and dances anyway, round you, the way you'd go round a cone.",
+        "if": "arc.class>=1 || arc.moves=='pitch'",
+        "text": "He does it with her. He goes right down on one knee for the end, and then he can't get up, and it takes three of you. She's still going.",
         "effects": {
-         "team": 3
+         "team": 2
         },
         "npc": [
          {
           "slot": "legend",
-          "bond": 4
+          "bond": 3
          }
         ],
         "remember": [
@@ -648,21 +766,61 @@
          }
         ],
         "arc": {
+         "end": "the-class"
+        },
+        "book": "canteen-dance"
+       },
+       {
+        "text": "He does it with her. He goes right down on one knee for the end, and then he can't get up, and it takes three of you. She's still going.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "dances-alone",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "two-left-feet"
+        }
+       }
+      ],
+      "sit": [
+       {
+        "text": "The phone's going in the saucepan. Nobody gets up. He does the first bit on his own. She gets hold of his sleeve.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "dances-alone",
+          "strength": 2
+         }
+        ],
+        "arc": {
          "end": "two-left-feet"
         }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "legend",
-      "pick": "legend"
-     }
-    ]
+    }
    },
-   "hint": "A season on, a frame goes up in the canteen"
+   "hint": "The tables have been pushed back again"
   }
  ]
 }

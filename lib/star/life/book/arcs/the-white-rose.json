@@ -95,7 +95,7 @@
     ]
    },
    "broken": {
-    "text": "He waited in the door till the steward made him go.",
+    "text": "\"I waited in the door. Then they made me go.\"",
     "npc": [
      {
       "slot": "host",
@@ -177,7 +177,7 @@
       "n2": {
        "who": "host",
        "say": [
-        "\"Thirty years ago a captain put one there. I watched him from the door. Very nice, very quiet.\" He's picking at the price with his thumbnail. \"Then he kicked me for ninety minutes.\""
+        "\"Forty years ago a captain put one there. I watched him from the door. Very nice, very quiet.\" He's picking at the price with his thumbnail. \"Then he kicked me for ninety minutes.\""
        ],
        "replies": [
         {

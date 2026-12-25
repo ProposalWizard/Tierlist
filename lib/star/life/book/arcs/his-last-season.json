@@ -17,7 +17,7 @@
   ]
  },
  "start": {
-  "chance": 0.0061,
+  "chance": 0.015,
   "careers": 0.45,
   "tier": "uncommon",
   "stage": "established",
@@ -106,7 +106,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd keep it quiet. He read it at his peg.",
+    "text": "\"I read it at my peg,\" he says. \"Stood up.\"",
     "npc": [
      {
       "slot": "vet",

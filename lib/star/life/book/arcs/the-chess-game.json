@@ -1,8 +1,8 @@
 {
  "id": "arc-the-chess-game",
- "title": "The chess game",
+ "title": "White or black",
  "owner": "host",
- "summary": "A European night in Barcelona. Their old centre half plays chess in the kit room, and he wants a game before the tie. It changes nothing. He remembers it anyway, and the postcards keep coming for years.",
+ "summary": "The day before a European tie, at their ground. There's a man in a grey cardigan in the kit room in Barcelona, playing chess against nobody. He tells you to sit. Then the postcards start, all in capitals.",
  "size": "medium",
  "about": {
   "who": [
@@ -42,17 +42,17 @@
   {
    "id": "by-post",
    "title": "By post",
-   "text": "You played a chess game by post with an old Barcelona centre half for three seasons. Forty-one postcards. A draw."
+   "text": "Forty-one postcards, in a box that had boots in it. You can't tell who was winning. You can tell which ones the dog's had."
   },
   {
    "id": "the-tin",
-   "title": "The tin",
-   "text": "You wouldn't sit down to play him. He sent you a chess set in a biscuit tin anyway, for the bus."
+   "title": "For the bus",
+   "text": "You wouldn't sit down for ten minutes. There's a horse missing out of the tin, and you know who's got it."
   },
   {
    "id": "unfinished",
    "title": "Your move",
-   "text": "You stopped answering his postcards. It's still your move."
+   "text": "He's playing both sides now. He says you've got better."
   }
  ],
  "promises": {
@@ -73,9 +73,9 @@
     ]
    },
    "dueText": "This week",
-   "remind": "The postcard for Barcelona is still on your side.",
+   "remind": "The postcard for Barcelona's still on your worktop.",
    "kept": {
-    "text": "You said you'd post the move, and it went airmail.",
+    "text": "\"IT CAME. IT TOOK SIX DAYS. IT IS A STRANGE MOVE.\"",
     "npc": [
      {
       "slot": "host",
@@ -85,7 +85,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd post your move this week.",
+    "text": "\"NO HORSE HAS COME.\"",
     "npc": [
      {
       "slot": "host",
@@ -112,7 +112,7 @@
     "id": "arc-cg-1-kit-room",
     "title": "White or black",
     "category": "club",
-    "place": "stadium:tunnel",
+    "place": "kit-room",
     "size": "medium",
     "rarity": "common",
     "template": "talk-scene",
@@ -124,8 +124,8 @@
      ]
     },
     "setup": [
-     "The walk-through at their ground, the day before. Off the tunnel there's a kit room with the door open, and a man in a grey cardigan sitting over a chessboard on an upturned skip.",
-     "The kit man says he's been there since 1999. Not the man. The board."
+     "The day before, at their ground. There's a room off the tunnel with the door open, and a man in a grey cardigan in it, playing chess against nobody.",
+     "There's an old team photo on the wall behind him. He's in it, with more hair."
     ],
     "talk": {
      "start": "n1",
@@ -133,12 +133,12 @@
       "n1": {
        "who": "host",
        "say": [
-        "\"{host.name}. Centre half here, ten years. Sit. White or black? It changes nothing tomorrow. But I will remember it.\""
+        "\"Sit,\" he says. He hasn't looked up. \"White or black?\""
        ],
        "replies": [
         {
          "id": "white",
-         "label": "\"White. I'll go first.\"",
+         "label": "\"White.\"",
          "tone": "confident",
          "goto": "play"
         },
@@ -150,7 +150,7 @@
         },
         {
          "id": "bus",
-         "label": "\"Bus is going, sorry, mate.\"",
+         "label": "\"The bus is going. Sorry.\"",
          "tone": "cold",
          "end": "declined"
         }
@@ -159,7 +159,7 @@
       "play": {
        "who": "host",
        "say": [
-        "\"Everybody goes for the queen. Watch the little ones.\" Twenty minutes in, half the squad is stood round the skip and the kit man is keeping score on a towel."
+        "\"Everybody goes for my queen. All these years.\" He's eating sunflower seeds and putting the shells in a boot. Half the squad's stood round you now. \"So?\""
        ],
        "replies": [
         {
@@ -170,13 +170,13 @@
         },
         {
          "id": "pawn",
-         "label": "Push the little pawn on the edge.",
+         "label": "Move the little one on the end.",
          "tone": "calm",
          "end": "draw"
         },
         {
          "id": "grind",
-         "label": "Swap everything off and grind him down.",
+         "label": "Swap everything you can.",
          "tone": "brave",
          "end": "won"
         }
@@ -185,19 +185,19 @@
       "teach": {
        "who": "host",
        "say": [
-        "\"Good. Then you have no bad habits.\" He shows you how the horse moves. Twice. \"It goes round corners. Like a winger.\""
+        "\"Good. Then nobody has ruined you.\" He shows you how the horse goes. He shows you again. \"Round the corner. Like a winger. It never arrives.\""
        ],
        "replies": [
         {
          "id": "try",
-         "label": "Have a go anyway.",
+         "label": "\"Go on, then.\"",
          "tone": "humble",
          "end": "lost"
         },
         {
          "id": "draw",
-         "label": "\"Call it a draw before I embarrass myself?\"",
-         "tone": "kind",
+         "label": "\"Can we just call it a draw?\"",
+         "tone": "confident",
          "end": "draw"
         }
        ]
@@ -206,15 +206,15 @@
      "ends": {
       "won": [
        {
-        "text": "He tips his king over with one finger. \"Tomorrow I am not so polite.\" The lads carry you out of the kit room like you've won the cup.",
+        "text": "He tips his king over with one finger. \"The light is bad in here,\" he says. The lads go mad. He's setting it all up again before you've got to the door.",
         "effects": {
          "team": 4
         },
         "npc": [
          {
           "slot": "host",
-          "respect": 8,
-          "bond": 4
+          "bond": 4,
+          "respect": 8
          }
         ],
         "remember": [
@@ -229,13 +229,12 @@
           "result": "won"
          }
         },
-        "unlock": "europe-night-hotel",
-        "cutscene": "cs-kit-room"
+        "unlock": "europe-night-hotel"
        }
       ],
       "lost": [
        {
-        "text": "Checkmate in thirty-one moves. He writes them on the back of a team sheet and gives it you. \"Study.\"",
+        "text": "It takes him nine minutes. He writes it all down on the back of a team sheet and gives it to you. There's a little cross by every bad move. There's a lot of crosses.",
         "npc": [
          {
           "slot": "host",
@@ -255,13 +254,12 @@
           "result": "lost"
          }
         },
-        "unlock": "europe-night-hotel",
-        "cutscene": "cs-hand-over"
+        "unlock": "europe-night-hotel"
        }
       ],
       "draw": [
        {
-        "text": "\"A draw.\" He shakes your hand across the board. \"Away from home, a draw is good. Tell your manager.\"",
+        "text": "He shakes your hand over the board. \"Away from home, a draw is good,\" he says. \"Tell your manager this.\" The bus is beeping. He's still got your hand.",
         "npc": [
          {
           "slot": "host",
@@ -281,13 +279,12 @@
           "result": "draw"
          }
         },
-        "unlock": "europe-night-hotel",
-        "cutscene": "cs-handshake"
+        "unlock": "europe-night-hotel"
        }
       ],
       "declined": [
        {
-        "text": "He nods and puts the pieces back in a biscuit tin, one at a time, while you walk off.",
+        "text": "\"Yes. The bus.\" You look back from the end of the tunnel. He's turned the board round, and he's playing the other side.",
         "npc": [
          {
           "slot": "host",
@@ -322,11 +319,11 @@
      }
     ]
    },
-   "hint": "There's a chessboard in their kit room"
+   "hint": "Somebody is playing chess in their kit room"
   },
   {
    "id": "cg-2-postcard",
-   "title": "Your move",
+   "title": "E4",
    "after": {
     "beat": "cg-1-kit-room",
     "weeks": [
@@ -337,7 +334,7 @@
    "n": 2,
    "event": {
     "id": "arc-cg-2-postcard",
-    "title": "Your move",
+    "title": "E4",
     "category": "club",
     "place": "home",
     "size": "medium",
@@ -351,17 +348,20 @@
      ]
     },
     "setup": [
-     "A postcard of their stadium in the rain. On the back, in small capitals: \"NEW GAME. E4. YOUR MOVE. {host.signoff}\" and an address in Sabadell.",
-     "{if arc.result=='declined'}Underneath: \"You did not sit. So we play by post. No bus.\"{/if}"
+     "A postcard of their stadium in the rain. The back's all in capitals. \"NEW GAME. E4. YOUR MOVE.\" There's an address in Sabadell.",
+     "{if arc.result=='won'}Under that it says \"I HAVE BOUGHT A LAMP.\"{/if}{if arc.result=='declined'}Under that it says \"NO BUS.\"{/if}"
     ],
     "choices": [
      {
       "id": "post",
-      "label": "\"I'll post a move back this week.\"",
+      "label": "Find something to use for a board.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "You set up your old draughts board as a chess board with a salt pot for a king, and work out a move.",
+        "text": "You've got a draughts board, eleven bottle tops and a salt pot. The salt's the king. You're there till midnight, and then you knock it with your elbow and have to start again.",
+        "effects": {
+         "energy": -3
+        },
         "npc": [
          {
           "slot": "host",
@@ -383,7 +383,7 @@
       "tone": "calm",
       "outcomes": [
        {
-        "text": "It goes on the fridge under a magnet. Every time you get the milk out, it says YOUR MOVE.",
+        "text": "Every time you get the milk out, it's your move.",
         "npc": [
          {
           "slot": "host",
@@ -412,7 +412,7 @@
   },
   {
    "id": "cg-2b-post-office",
-   "title": "The post office",
+   "title": "The queue",
    "after": {
     "beat": "cg-2-postcard",
     "weeks": [
@@ -422,9 +422,9 @@
    },
    "event": {
     "id": "arc-cg-2b-post-office",
-    "title": "The post office",
+    "title": "The queue",
     "category": "club",
-    "place": "town:cafe",
+    "place": "street",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -439,16 +439,19 @@
      ]
     },
     "setup": [
-     "Your move is on a postcard of your own ground: \"KNIGHT TO F3.\" The post office is on the way to training. So is the bakery."
+     "Your move's on the back of a postcard of your own ground. \"KNIGHT TO F3.\" You've got ten minutes before training. There's a queue in the post office, and the man at the front is posting a bike."
     ],
     "choices": [
      {
       "id": "send",
-      "label": "Queue at the post office.",
+      "label": "Queue.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "Eleven minutes in the queue behind a man posting a bike wheel. Airmail. The woman behind the glass asks if you're who she thinks you are.",
+        "text": "He's doing the wheels separately. You're late in, and the gaffer's stood there with his watch. The woman behind the glass had asked if it was urgent. You'd had a look at it. \"It's a horse,\" you said.",
+        "effects": {
+         "boss": -2
+        },
         "npc": [
          {
           "slot": "host",
@@ -465,11 +468,11 @@
      },
      {
       "id": "later",
-      "label": "Leave it on the dashboard. Tomorrow.",
-      "tone": "cold",
+      "label": "Do it tomorrow.",
+      "tone": "calm",
       "outcomes": [
        {
-        "text": "It's still on the dashboard a month later, faded yellow.",
+        "text": "It goes on the dashboard, and it fades. By the time you see it again it says KNIGHT TO, and that's all it says.",
         "npc": [
          {
           "slot": "host",
@@ -497,22 +500,22 @@
      }
     ]
    },
-   "hint": "Post your move to Barcelona"
+   "hint": "Your move is still in your coat pocket"
   },
   {
    "id": "cg-3-shoebox",
-   "title": "Move forty-one",
+   "title": "Forty-one",
    "after": {
     "beat": "cg-2-postcard",
     "seasons": [
-     1,
+     2,
      3
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-cg-3-shoebox",
-    "title": "Move forty-one",
+    "title": "Forty-one",
     "category": "club",
     "place": "home",
     "size": "medium",
@@ -526,20 +529,58 @@
      ]
     },
     "setup": [
-     "{if arc.post==2}Three seasons of postcards, one move each, his small capitals and your scrawl. Postcard forty-one just says: \"DRAW?\"{/if}{if !arc.post==2}A parcel from Sabadell, wrapped in a newspaper you can't read.{/if}",
-     "{if book('white-rose')}Under the move he has written: \"My friend in Madrid says you laid the rose. Good.\"{/if}"
+     "{if arc.post==2}Postcard forty-one. The first ten were only moves. Then he got a dog. \"E7. HE HAS EATEN A HORSE. I AM USING A BATTERY. DRAW?\"{/if}",
+     "{if !arc.post==2 && arc.result=='declined'}A parcel. It's wrapped in a newspaper you can't read, and it rattles.{/if}",
+     "{if !arc.post==2 && !arc.result=='declined'}Another postcard. That's four on the fridge. \"YOUR MOVE.\" \"YOUR MOVE.\" \"ARE YOU WELL?\" This one says \"I HAVE MOVED FOR YOU. IT WAS NOT GOOD.\"{/if}",
+     "{if arc.post==2 && book('white-rose')}Down the side, very small, it says \"MADRID SAYS YOU ARE ALL RIGHT.\"{/if}"
     ],
     "choices": [
      {
-      "id": "open",
-      "label": "Open it at the kitchen table.",
+      "id": "yes",
+      "label": "Write \"YES\" and post it.",
       "tone": "calm",
+      "requires": [
+       "arc.post==2"
+      ],
       "outcomes": [
        {
-        "if": "arc.post==2",
-        "text": "You write YES on the back of your own postcard. The forty-one cards go in a shoebox with the lid taped down.",
+        "text": "You're back from the postbox before you've thought about it. There's nothing the next month. There's nothing the month after that.",
         "effects": {
          "reputation": 4
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 6,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "played-me-by-post",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "by-post"
+        },
+        "book": "chess-by-post"
+       }
+      ]
+     },
+     {
+      "id": "no",
+      "label": "Write \"NO. PLAY ON.\"",
+      "tone": "brave",
+      "requires": [
+       "arc.post==2"
+      ],
+      "outcomes": [
+       {
+        "text": "You're losing. You've been losing since about postcard nineteen. Forty-two comes in four days. It's never come in four days.",
+        "effects": {
+         "reputation": 2
         },
         "npc": [
          {
@@ -559,10 +600,20 @@
          "end": "by-post"
         },
         "book": "chess-by-post"
-       },
+       }
+      ]
+     },
+     {
+      "id": "bus",
+      "label": "Take it on the bus and open it.",
+      "tone": "confident",
+      "requires": [
+       "arc.result=='declined'",
+       "!arc.post==2"
+      ],
+      "outcomes": [
        {
-        "if": "arc.result=='declined'",
-        "text": "A biscuit tin with a chess set inside, and a note: \"For the bus.\" You learn on the away trips. The lads moan about the clicking.",
+        "text": "It's a biscuit tin with a chess set in. There's a note. \"FOR THE BUS.\" By the services you've lost twice to the left back, who says he's never played either.",
         "effects": {
          "team": 2
         },
@@ -589,9 +640,100 @@
         "train": {
          "vision": 1
         }
+       }
+      ]
+     },
+     {
+      "id": "late",
+      "label": "Post him a move. Any move.",
+      "tone": "humble",
+      "requires": [
+       "!arc.result=='declined'",
+       "!arc.post==2"
+      ],
+      "outcomes": [
+       {
+        "text": "You put \"SORRY. KNIGHT TO F3.\" It takes nine days to come back. \"TOO LATE. I WON ON SUNDAY. YOU PLAYED WELL.\"",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "never-sent-the-move",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "unfinished"
+        },
+        "book": {
+         "tag": "never-made-the-move",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "host",
+          "line": "\"I HAVE STARTED ANOTHER. YOU ARE WHITE AGAIN. {host.signoff}\""
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "fridge2",
+      "label": "Put it on the fridge.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "if": "arc.post==2",
+        "text": "It's there a fortnight. \"DRAW?\" it says, every time you get the milk out. Then forty-two comes. \"TAKE YOUR TIME.\" He's never said that.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "played-me-by-post",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "by-post"
+        },
+        "book": "chess-by-post"
        },
        {
-        "text": "Your old postcard, the one that said YOUR MOVE, posted back to you. Nothing else. It's still your move.",
+        "if": "arc.result=='declined'",
+        "text": "You shake it. It rattles. It goes on top of the fridge, and it's still there when you go to get the big pan down. There's a chess set in it. There's a note. \"FOR THE BUS.\"",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "sent-me-the-tin",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-tin"
+        }
+       },
+       {
+        "text": "That's the last one. When you move the fridge there's another down the back of it, from the first year. \"HELLO?\"",
         "effects": {
          "reputation": -2
         },
@@ -620,103 +762,7 @@
            4
           ],
           "who": "host",
-          "line": "\"STILL YOUR MOVE. I HAVE LEFT THE BOARD AS IT WAS. NO HURRY. {host.signoff}\""
-         }
-        }
-       }
-      ]
-     },
-     {
-      "id": "coach",
-      "label": "Take it on the coach and open it there.",
-      "tone": "confident",
-      "outcomes": [
-       {
-        "if": "arc.post==2",
-        "text": "The lads want to know what's in the parcel. It's forty-one postcards. You've got some explaining to do. You write YES on the last one.",
-        "effects": {
-         "team": 3
-        },
-        "npc": [
-         {
-          "slot": "host",
-          "bond": 10,
-          "respect": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "host",
-          "tag": "played-me-by-post",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "by-post"
-        },
-        "book": "chess-by-post"
-       },
-       {
-        "if": "arc.result=='declined'",
-        "text": "A chess set in a biscuit tin. By the motorway services you've lost to the left back twice. You post {host.short} a photo of the board.",
-        "effects": {
-         "team": 3
-        },
-        "npc": [
-         {
-          "slot": "host",
-          "bond": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "host",
-          "tag": "sent-me-the-tin",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "the-tin"
-        },
-        "book": {
-         "tag": "chess-on-the-bus",
-         "strength": 2
-        },
-        "train": {
-         "vision": 1
-        }
-       },
-       {
-        "text": "Your own postcard, sent back to you. The left back asks what it means. You say nothing on the way down the M6.",
-        "effects": {
-         "team": -1
-        },
-        "npc": [
-         {
-          "slot": "host",
-          "bond": -6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "host",
-          "tag": "never-sent-the-move",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "unfinished"
-        },
-        "book": {
-         "tag": "never-made-the-move",
-         "strength": 2,
-         "echo": {
-          "seasons": [
-           2,
-           4
-          ],
-          "who": "host",
-          "line": "\"STILL YOUR MOVE. I HAVE LEFT THE BOARD AS IT WAS. NO HURRY. {host.signoff}\""
+          "line": "\"I HAVE STARTED ANOTHER. YOU ARE WHITE AGAIN. {host.signoff}\""
          }
         }
        }
@@ -732,7 +778,7 @@
      }
     ]
    },
-   "hint": "Seasons later, the chess by post",
+   "hint": "Barcelona, again",
    "look": {
     "chip": "Seasons later"
    }

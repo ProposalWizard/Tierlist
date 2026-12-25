@@ -1,8 +1,8 @@
 {
  "id": "arc-the-kids-team",
- "title": "Your kids on Sundays",
+ "title": "The bag of bibs",
  "owner": "neighbour",
- "summary": "Your last seasons. The under-nines you once helped your neighbour with are under-twelves now, and his knees have gone. Nobody else will take them, and if nobody does the league folds them. They'd be your kids then, on Sundays.",
+ "summary": "There's a bag of bibs on your drive. Your neighbour would like to know if it's yours, only it's on your side. Her knees have gone and the league wants a name by Sunday. She's told them she doesn't know anybody.",
  "size": "medium",
  "about": {
   "who": [
@@ -47,25 +47,25 @@
  "ends": [
   {
    "id": "your-kids",
-   "title": "Your kids",
-   "text": "You took your neighbour's Sunday kids' team. They finished fourth from bottom, the best they've ever done."
+   "title": "Three-two",
+   "text": "They've won one. The other lot had their goalie away on holiday. Nobody mentions it."
   },
   {
    "id": "nine-two",
    "title": "Nine-two",
-   "text": "Your Sunday kids lost the last game nine-two and did a lap of honour anyway."
+   "text": "They lose most weeks. {neighbour.short} says she doesn't know anything about it. She knows all the scores."
   },
   {
    "id": "folded",
    "title": "Folded",
-   "text": "Nobody took the Sunday kids' team in the end, and the league folded them."
+   "text": "Nobody gave the league a name. They have a car boot sale on the slope now. {neighbour.short} says it's very well run."
   }
  ],
  "promises": {
   "p-sunday": {
    "id": "p-sunday",
    "to": "neighbour",
-   "text": "Take the Sunday kids' team, every Sunday, starting this one",
+   "text": "Do {neighbour.short}'s Sunday team, starting this Sunday",
    "due": {
     "weeks": [
      0,
@@ -79,9 +79,9 @@
     ]
    },
    "dueText": "Sunday, half nine",
-   "remind": "Sunday morning, half nine. Eleven kids and one ball.",
+   "remind": "\"I'm putting my bins out early tomorrow. I'm only saying.\"",
    "kept": {
-    "text": "You said every Sunday, starting this one, and you were on the slope at twenty-five past nine.",
+    "text": "\"I wasn't watching,\" she says. \"I was just sat in the car.\"",
     "npc": [
      {
       "slot": "neighbour",
@@ -91,7 +91,7 @@
     ]
    },
    "broken": {
-    "text": "You told your neighbour you'd take his Sunday team.",
+    "text": "\"I expect you were tired,\" she says, over the fence.",
     "npc": [
      {
       "slot": "neighbour",
@@ -112,11 +112,11 @@
  "beats": [
   {
    "id": "kt-1-knees",
-   "title": "His knees",
+   "title": "On your side",
    "n": 1,
    "event": {
     "id": "arc-kt-1-knees",
-    "title": "His knees",
+    "title": "On your side",
     "category": "club",
     "place": "home:driveway",
     "size": "medium",
@@ -130,8 +130,7 @@
      ]
     },
     "setup": [
-     "{neighbour.name} is leaning on the fence with a bag of bibs at his feet. The under-nines you helped him with are under-twelves now. Same kids, longer legs, worse language.",
-     "{if book('the-under-nines-first-win')}The note from their first win is still on his fridge. You can see it through his kitchen window.{/if}"
+     "There's a bag of bibs on your drive. It wasn't there this morning."
     ],
     "talk": {
      "start": "n1",
@@ -139,28 +138,106 @@
       "n1": {
        "who": "neighbour",
        "say": [
-        "\"My knees have gone. Doctor says no more Sundays on that slope. Nobody else'll take them. If nobody takes them, the league folds them. Will you? They'd be your kids then, on Sundays.\"",
-        "{if told(arc-the-under-nines:four-sundays)}\"You said four Sundays, once. Look how that turned out.\"{/if}",
-        "{if told(arc-the-under-nines:cones)}\"I've still got your cones. They've done more Sundays than me.\"{/if}",
-        "{if told(arc-the-under-nines:wrecked-on-sundays)}\"I know, Saturdays wreck you. You told me years ago.\"{/if}"
+        "\"Is that yours?\" {neighbour.short}'s looking over the fence. \"Only it's on your side.\" She's holding on with both hands.",
+        "{if told(arc-the-under-nines:four-sundays)}\"It was four Sundays, last time. I'm only saying.\"{/if}{if told(arc-the-under-nines:cones)}\"I've still got your cones.\"{/if}{if told(arc-the-under-nines:wrecked-on-sundays)}\"I know. Sundays.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "team",
+         "label": "\"It's your football team's.\"",
+         "tone": "honest",
+         "goto": "n2"
+        },
+        {
+         "id": "knees",
+         "label": "\"What have you done to your knees?\"",
+         "tone": "kind",
+         "goto": "k2"
+        },
+        {
+         "id": "back",
+         "label": "\"I'll pop it back over.\"",
+         "tone": "calm",
+         "goto": "n3"
+        },
+        {
+         "id": "quiet",
+         "label": "Pick it up.",
+         "silent": true,
+         "goto": "n2"
+        }
+       ]
+      },
+      "n2": {
+       "who": "neighbour",
+       "say": [
+        "\"Is it? They're under-twelves now. They've got very rude.\" She's looking at your bins. \"The league wants a name by Sunday. It doesn't matter whose. I said I didn't know anybody.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"I'll take them. Every Sunday. Starting this one.\"",
+         "label": "\"Put my name.\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-sunday"
         },
         {
          "id": "after",
-         "label": "\"When I've stopped playing. Next season.\"",
+         "label": "\"When I've finished playing.\"",
          "tone": "honest",
          "end": "after"
         },
         {
          "id": "no",
-         "label": "\"I can't, mate. Saturdays wreck me.\"",
+         "label": "\"I can't do Sundays. Sorry.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "k2": {
+       "who": "neighbour",
+       "say": [
+        "\"Both of them. He says I'm not to do the slope. I said was there a flat one.\" She's looking at the bag. \"The league wants a name by Sunday. I said I didn't know anybody.\""
+       ],
+       "replies": [
+        {
+         "id": "yes2",
+         "label": "\"You know me.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-sunday"
+        },
+        {
+         "id": "after2",
+         "label": "\"When I've finished playing.\"",
+         "tone": "honest",
+         "end": "after"
+        },
+        {
+         "id": "no2",
+         "label": "\"I can't do Sundays. Sorry.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "n3": {
+       "who": "neighbour",
+       "say": [
+        "\"Oh, don't go to any trouble.\" She doesn't put her hands out for it. \"You could leave it there till Sunday. That's when they want a name. The league. I said I didn't know anybody.\""
+       ],
+       "replies": [
+        {
+         "id": "yes3",
+         "label": "\"Go on. Put mine.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-sunday"
+        },
+        {
+         "id": "no3",
+         "label": "Put it over on her side.",
          "tone": "cold",
          "end": "no"
         }
@@ -170,7 +247,7 @@
      "ends": {
       "yes": [
        {
-        "text": "He hands the bag of bibs over the fence like it's a baby. \"They're scared of the left back's mum. Everyone is.\"",
+        "text": "\"Well, if it's no trouble.\" She's got a list in her cardigan. It's who's allergic, and who bites. Your name's at the top. She did it last week.",
         "npc": [
          {
           "slot": "neighbour",
@@ -194,11 +271,11 @@
       ],
       "after": [
        {
-        "text": "\"Next season.\" He nods slowly. \"I'll get someone's dad to hold the fort till then.\"",
+        "text": "\"Next season,\" she says. \"Right.\" She gets somebody's dad in. She wants the bag back, and it takes her two goes to get it over.",
         "npc": [
          {
           "slot": "neighbour",
-          "bond": 2
+          "bond": 1
          }
         ],
         "arc": {
@@ -210,7 +287,7 @@
       ],
       "no": [
        {
-        "text": "\"Fair enough.\" He takes the bag of bibs back inside. You hear him on the phone to the league that night through the wall.",
+        "text": "\"No, you've enough on.\" You can hear her through the wall that night, on to the league. She's got her telephone voice on.",
         "npc": [
          {
           "slot": "neighbour",
@@ -246,11 +323,12 @@
      }
     ]
    },
-   "hint": "Your neighbour wants a word over the fence"
+   "hint": "There's a bag on your drive",
+   "stage": "3d"
   },
   {
    "id": "kt-1b-sunday",
-   "title": "The first Sunday",
+   "title": "Bins",
    "after": {
     "beat": "kt-1-knees",
     "weeks": [
@@ -260,9 +338,9 @@
    },
    "event": {
     "id": "arc-kt-1b-sunday",
-    "title": "The first Sunday",
+    "title": "Bins",
     "category": "club",
-    "place": "town:rec",
+    "place": "home:bed",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -278,16 +356,16 @@
      ]
     },
     "setup": [
-     "Sunday, half nine. You played yesterday and your body wants to know why you're up. Eleven under-twelves are waiting on a slope with one ball between them."
+     "Sunday, twenty to nine, and raining. Nothing you've got wants to get up. {neighbour.short}'s putting her bins out, very slowly, under your window. It isn't bin day."
     ],
     "choices": [
      {
       "id": "go",
-      "label": "Get up and go.",
+      "label": "Get up.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "You're there for nine twenty-five. The left back's mum gives you a look that says she's heard about you. The kids don't care who you are. They want the ball.",
+        "text": "Eleven of them on a slope, with one ball and somebody's dog. \"You're late,\" says one. You're not late. {neighbour.short}'s car's at the top with the wipers going. She doesn't get out. She does beep.",
         "effects": {
          "energy": -6
         },
@@ -307,11 +385,11 @@
      },
      {
       "id": "bed",
-      "label": "Text the dads: one of them can do it this week.",
+      "label": "Text the dads. One of them can do it.",
       "tone": "cold",
       "outcomes": [
        {
-        "text": "One of the dads does it. Then the next week another one does. Then it's three weeks.",
+        "text": "You hear the bins go back in. One of the dads does it, and the next week it's another dad. The week after that there's four kids and no dads.",
         "npc": [
          {
           "slot": "neighbour",
@@ -343,11 +421,11 @@
      }
     ]
    },
-   "hint": "Your first Sunday with the kids"
+   "hint": "Sunday, half past nine"
   },
   {
    "id": "kt-2-kit",
-   "title": "The kit",
+   "title": "Nine shirts",
    "after": {
     "beat": "kt-1-knees",
     "weeks": [
@@ -358,7 +436,7 @@
    "n": 2,
    "event": {
     "id": "arc-kt-2-kit",
-    "title": "The kit",
+    "title": "Nine shirts",
     "category": "club",
     "place": "home:kitchen",
     "size": "medium",
@@ -372,20 +450,22 @@
      ]
     },
     "setup": [
-     "The Sunday team's kit is older than most of the kids, and there are nine shirts for fourteen kids. {pal.name} has come round for tea and is looking at the bag of bibs on your table.",
-     "{if arc.team==0}It's not your team. But you hear the league's given them one more month to find someone.{/if}"
+     "There's nine small shirts drying in your kitchen. There's fourteen kids.{if arc.team==2} {neighbour.short}'s washing machine's gone. She says.{/if}",
+     "{pal.short}'s come round for his tea. \"Whose are they?\" he says. \"Are they yours? Have you had kids?\" He's holding one up. There's a carpet shop on the front of it. It shut when you were at school."
     ],
     "choices": [
      {
       "id": "buy",
-      "label": "Buy them a whole new kit.",
+      "label": "Buy them a new kit.",
       "tone": "kind",
+      "cost": {
+       "moneyWeeks": 2
+      },
       "outcomes": [
        {
-        "text": "Fourteen shirts, socks that match, a keeper top that fits. The kids put them on in the car park and look ten feet tall.",
+        "text": "You ask them all what number they want. You've got fourteen number tens now.",
         "effects": {
-         "moneyWeeks": -2,
-         "fans": 3
+         "fans": 2
         },
         "npc": [
          {
@@ -401,21 +481,20 @@
          "set": {
           "kit": 1
          }
-        },
-        "cutscene": "cs-car-park"
+        }
        }
       ]
      },
      {
       "id": "pal",
-      "label": "\"Your van's got my number on. Put it on their shirts.\"",
+      "label": "\"Put your van on the front.\"",
       "tone": "confident",
       "requires": [
        "book('number-on-the-van')"
       ],
       "outcomes": [
        {
-        "text": "{pal.short} goes red and says yes before you finish. The kids' shirts have a van on the front now. They think it's the best sponsor in the league.",
+        "text": "He goes red. \"How much?\" he says. You say nothing, it's nothing. \"No, how much?\" They've got his phone number on their chests by the weekend. He's had nine calls. They're all from the left back.",
         "effects": {
          "fans": 2
         },
@@ -440,18 +519,17 @@
          "set": {
           "kit": 2
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      },
      {
       "id": "parents",
-      "label": "Let the parents sort it.",
+      "label": "\"The mums and dads can sort it.\"",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "The parents sort it, slowly, with a raffle. The raffle prize is a signed shirt of yours. They raise enough for eleven shirts.",
+        "text": "They have a raffle. First prize is a signed shirt of yours. The left back's mum wins it. She asks if she can have the second prize.",
         "npc": [
          {
           "slot": "neighbour",
@@ -462,8 +540,7 @@
          "set": {
           "kit": 0
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ]
      }
@@ -480,22 +557,26 @@
      }
     ]
    },
-   "hint": "The kids' team needs a kit"
+   "hint": "There's washing all over your kitchen",
+   "requires": [
+    "arc.team>=1"
+   ],
+   "stage": "3d"
   },
   {
    "id": "kt-3-season",
-   "title": "End of the season",
+   "title": "Two-all",
    "after": {
     "beat": "kt-1-knees",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     11,
+     18
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-kt-3-season",
-    "title": "End of the season",
+    "title": "Two-all",
     "category": "club",
     "place": "town:rec",
     "size": "medium",
@@ -509,21 +590,134 @@
      ]
     },
     "setup": [
-     "A season on. The last Sunday of the season. {neighbour.short} has brought a camping chair and a flask and sits on the slope, where he can't coach, and coaches anyway.",
-     "{if book('coaching-badge')}You did your badge for this, on Tuesday nights. You didn't know it at the time.{/if}"
+     "{if arc.team>=1}Sunday. Two-all, ten minutes left. There's three on the touchline in their coats who've not been on.{/if}{if arc.team==2} You only came to watch. The dad's gone to move his car.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "watch",
-      "label": "Watch from the touchline.",
-      "tone": "calm",
-      "outcomes": [
+      "slot": "neighbour",
+      "pick": "neighbour"
+     },
+     {
+      "slot": "pal",
+      "pick": "pal"
+     }
+    ],
+    "variants": [
+     {
+      "if": "arc.team==0",
+      "place": "home:driveway"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.team==0",
+      "then": "z1",
+      "else": "k1"
+     },
+     "nodes": {
+      "k1": {
+       "who": "neighbour",
+       "say": [
+        "{neighbour.short}'s in a camping chair at the top of the slope. \"I'm not saying anything!\" she shouts. \"I'm just sat here! Left back!\"",
+        "{if book('coaching-badge')}\"He's got a badge, you know!\" That's to the other lot's coach.{/if}"
+       ],
+       "replies": [
+        {
+         "id": "all",
+         "label": "\"Coats off. All three of you.\"",
+         "tone": "kind",
+         "end": "all"
+        },
+        {
+         "id": "stick",
+         "label": "\"Same again! Ten minutes!\"",
+         "tone": "confident",
+         "end": "stick"
+        },
+        {
+         "id": "which",
+         "label": "\"What about the left back?\"",
+         "tone": "honest",
+         "goto": "k2"
+        }
+       ]
+      },
+      "k2": {
+       "who": "neighbour",
+       "say": [
+        "\"It's nothing to do with me!\" She's stood up. She's not supposed to stand up. \"He's picking flowers!\""
+       ],
+       "replies": [
+        {
+         "id": "all2",
+         "label": "\"Coats off. All three of you.\"",
+         "tone": "kind",
+         "end": "all"
+        },
+        {
+         "id": "stick2",
+         "label": "\"Leave him. He's happy.\"",
+         "tone": "calm",
+         "end": "stick"
+        }
+       ]
+      },
+      "z1": {
+       "who": "neighbour",
+       "say": [
+        "The bag of bibs is back on your drive, with an envelope sellotaped to it. \"That's not mine,\" says {neighbour.short}. \"It's from the league. It says Friday. I've not opened it.\" It's open."
+       ],
+       "replies": [
+        {
+         "id": "ring",
+         "label": "\"Have you got their number?\"",
+         "tone": "kind",
+         "end": "late"
+        },
+        {
+         "id": "mine",
+         "label": "\"It's not mine either.\"",
+         "tone": "cold",
+         "end": "fold"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "all": [
        {
-        "if": "arc.team==1 || arc.team==2",
-        "text": "They win the last game of the season and finish fourth from bottom, which is the best they've ever done. The left back's mum hugs you. Everyone is frightened.",
+        "text": "You forget to take anybody off. It's fourteen against eleven, and they still lose it nine-two. One of the three's never been on before. He picks the ball up and brings it over to you.",
         "effects": {
-         "fans": 6,
-         "reputation": 4
+         "fans": 3,
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "neighbour",
+          "tag": "saw-my-kids-do-a-lap",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "nine-two"
+        },
+        "book": "sunday-kids-team"
+       }
+      ],
+      "stick": [
+       {
+        "text": "They win it three-two. It's been so long that nobody knows what you do. The three in the coats clap, with their sleeves pulled down over their hands.",
+        "effects": {
+         "fans": 4,
+         "reputation": 3
         },
         "npc": [
          {
@@ -549,14 +743,43 @@
            2
           ],
           "who": "neighbour",
-          "line": "\"Your Sunday lot won again. I watched from the chair. Don't tell my knees. {neighbour.signoff}\""
+          "line": "\"Your lot won again. I only know because I was putting my bins out. {neighbour.signoff}\""
          }
         }
-       },
+       }
+      ],
+      "late": [
        {
-        "text": "There's no last Sunday. The league folded them in the spring. {neighbour.short}'s camping chair is folded up in his porch.",
+        "text": "She knows it by heart. Seven turn up on the Sunday, and a man who was only walking his dog goes in goal. They lose nine-two. \"What time next week?\" says one of them.",
         "effects": {
-         "reputation": -3
+         "energy": -6,
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "neighbour",
+          "tag": "saw-my-kids-do-a-lap",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "nine-two"
+        },
+        "book": "sunday-kids-team"
+       }
+      ],
+      "fold": [
+       {
+        "text": "You put it back on her side. On the Sunday there's nobody on the slope. There's a man with a kite.",
+        "effects": {
+         "reputation": -2
         },
         "npc": [
          {
@@ -583,95 +806,16 @@
            4
           ],
           "who": "neighbour",
-          "line": "\"Saw two of our old under-twelves at the bus stop in your shirt. They play for the club over the bypass now. Still argue who scored.\""
-         }
-        }
-       }
-      ]
-     },
-     {
-      "id": "subs",
-      "label": "Bring everyone on for the last ten minutes.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.team==1 || arc.team==2",
-        "text": "Fourteen kids on a pitch for eleven. The ref allows it because the ref is the left back's mum. They lose nine-two and do a lap of honour anyway.",
-        "effects": {
-         "fans": 5,
-         "reputation": 3
-        },
-        "npc": [
-         {
-          "slot": "neighbour",
-          "bond": 8
-         }
-        ],
-        "remember": [
-         {
-          "slot": "neighbour",
-          "tag": "saw-my-kids-do-a-lap",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "nine-two"
-        },
-        "book": "sunday-kids-team"
-       },
-       {
-        "text": "There's nobody to bring on. They folded in the spring. You drive past the slope on Sundays and there's a dog walker on it.",
-        "effects": {
-         "reputation": -2
-        },
-        "npc": [
-         {
-          "slot": "neighbour",
-          "bond": -4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "neighbour",
-          "tag": "watched-the-team-fold",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "folded"
-        },
-        "book": {
-         "tag": "kids-team-folded",
-         "strength": 2,
-         "echo": {
-          "seasons": [
-           2,
-           4
-          ],
-          "who": "neighbour",
-          "line": "\"Saw two of our old under-twelves at the bus stop in your shirt. They play for the club over the bypass now. Still argue who scored.\""
+          "line": "\"Saw two of that old team at the bus stop. One of them's got a moustache. {neighbour.signoff}\""
          }
         }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "neighbour",
-      "pick": "neighbour"
-     },
-     {
-      "slot": "pal",
-      "pick": "pal"
-     }
-    ]
+    }
    },
-   "hint": "A season on, the Sunday team",
-   "look": {
-    "chip": "A season on"
-   }
+   "hint": "Sunday, on the slope",
+   "stage": "3d"
   }
  ]
 }

@@ -1,8 +1,8 @@
 {
  "id": "arc-the-stub",
- "title": "The stub",
+ "title": "Row forty",
  "owner": "legend",
- "summary": "The club legend keeps a European final ticket stub in his wallet, folded soft. There's an empty shelf in the trophy room, kept for the next big one. Your first European season, he wants the stub to travel with you. Bring it back, he says. A season on, it needs a home.",
+ "summary": "The club legend has a ticket stub in his wallet from the final in 1982. There's an empty shelf in the trophy room. He'd like the stub to have a go on the grass abroad, and he'd rather you didn't unfold it. It's the youngest lad who asks what a player wanted with a ticket.",
  "size": "big",
  "about": {
   "who": [
@@ -16,14 +16,15 @@
   ]
  },
  "start": {
-  "chance": 0.04,
+  "chance": 0.08,
   "careers": 0.03,
   "tier": "legendary",
   "stage": "established",
   "when": [
    "club:aston-villa",
    "europe",
-   "age>=20"
+   "age>=20",
+   "phase:opening-day || phase:autumn"
   ]
  },
  "shape": {
@@ -42,31 +43,32 @@
  ],
  "vars": {
   "stub": "none",
-  "night": "none"
+  "night": "none",
+  "asked": 0
  },
  "clocks": [],
  "ends": [
   {
    "id": "on-the-shelf",
    "title": "On the shelf",
-   "text": "The old man's ticket stub sits on the empty shelf in the trophy room, in a little case, waiting for company."
+   "text": "It's got a shelf and a light. It's very small. Most people walk straight past it and look at the big cup."
   },
   {
    "id": "in-his-wallet",
    "title": "In his wallet",
-   "text": "The stub went back in the old man's wallet, where it's been since 1982. He says it's had its trip."
+   "text": "It's back behind his bus pass. He's shown you three times since. He always says not to unfold it."
   },
   {
    "id": "lost-and-found",
-   "title": "Lost and found",
-   "text": "You lost the old man's stub on a European night. It came back in the post from a hotel abroad, and he's never let it out of his wallet since."
+   "title": "Forty-something",
+   "text": "{if arc.stub=='washed'}It's fluff. He still shows it to people.{/if}{if arc.stub=='lied'}He's never asked again. You found the sandwich bag in your other bag. It's got fluff in it.{/if}"
   }
  ],
  "promises": {
   "p-stub": {
    "id": "p-stub",
    "to": "legend",
-   "text": "Bring his ticket stub back from the away leg",
+   "text": "Bring his ticket stub back",
    "due": {
     "weeks": [
      1,
@@ -76,12 +78,15 @@
    "keptBy": {
     "beat": "vs-3-back",
     "ends": [
-     "back"
+     "grass",
+     "sorry",
+     "yes",
+     "hand"
     ]
    },
-   "dueText": "after the away leg",
+   "dueText": "When you get back",
    "kept": {
-    "text": "You said you'd bring his stub back, and you did.",
+    "text": "\"All there,\" he says. He's checked it against the light.",
     "npc": [
      {
       "slot": "legend",
@@ -98,7 +103,7 @@
     ]
    },
    "broken": {
-    "text": "You told {legend.short} you'd bring his stub back.",
+    "text": "\"It's only a bit of card,\" he says. He's got his wallet out. There's a gap in it.",
     "npc": [
      {
       "slot": "legend",
@@ -138,7 +143,7 @@
      ]
     },
     "setup": [
-     "The trophy room, Europe on the fixture list. One shelf is empty, dusted every week. {legend.name} is in front of it with his wallet open. He takes out a ticket stub, folded so many times it's gone soft."
+     "The trophy room. There's one shelf with nothing on it. {legend.short}'s stood in front of it with his wallet open, like he's going to pay for something."
     ],
     "talk": {
      "start": "s1",
@@ -146,13 +151,20 @@
       "s1": {
        "who": "legend",
        "say": [
-        "\"The final. 1982. I kept the stub. It's been in my wallet ever since, every match I've watched.\"{if book('borrowed-tea-towel')} \"I hear the lot up the road lent you a tea towel. I'll do better than a tea towel.\"{/if}",
-        "\"Take it to the away leg. It's never been abroad without me. Bring it back.\""
+        "\"Hold that. Don't unfold it.\" It's a ticket stub, gone soft like a bit of cloth. \"Nineteen eighty-two,\" he says. \"The final.\"",
+        "{if book('borrowed-tea-towel')}\"I heard about you and the tea towel. That was a tea towel.\"{/if}",
+        "\"You're off abroad. I thought it might like a trip.\""
        ],
        "replies": [
         {
+         "id": "good",
+         "label": "\"Were you any good that night?\"",
+         "tone": "honest",
+         "goto": "s2"
+        },
+        {
          "id": "yes",
-         "label": "\"I'll bring it back. Promise.\"",
+         "label": "\"I'll look after it.\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-stub",
@@ -162,18 +174,12 @@
         },
         {
          "id": "no",
-         "label": "\"I couldn't. It's yours.\"",
+         "label": "\"I couldn't. I'd lose it.\"",
          "tone": "humble",
          "end": "no",
          "var": {
           "stub": "his"
          }
-        },
-        {
-         "id": "lion",
-         "label": "\"I'll rub the lion on the stairs instead.\"",
-         "tone": "confident",
-         "goto": "s2"
         },
         {
          "id": "quiet",
@@ -186,12 +192,18 @@
       "s2": {
        "who": "legend",
        "say": [
-        "\"The captain rubs the lion. Everyone else can do what they like.\" He holds out the stub. \"Go on.\""
+        "\"It was warm,\" he says. \"Very warm, for May.\" He's looking at the shelf. \"Just take it out on the grass with you. You don't have to do anything with it. It's never been on the grass.\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "Take it carefully.",
+         "id": "why",
+         "label": "\"What did you want a ticket for?\"",
+         "tone": "honest",
+         "goto": "s3"
+        },
+        {
+         "id": "yes2",
+         "label": "\"On the grass. Right.\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-stub",
@@ -200,12 +212,41 @@
          }
         },
         {
-         "id": "no",
-         "label": "\"Keep it with you, where it's safe.\"",
-         "tone": "humble",
+         "id": "no2",
+         "label": "\"It's safer in your wallet.\"",
+         "tone": "calm",
          "end": "no",
          "var": {
           "stub": "his"
+         }
+        }
+       ]
+      },
+      "s3": {
+       "who": "legend",
+       "say": [
+        "\"To get in,\" he says. He shuts his wallet. \"Do you want to take it or not?\""
+       ],
+       "replies": [
+        {
+         "id": "yes3",
+         "label": "\"Yeah. Give it here.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-stub",
+         "var": {
+          "stub": "carried",
+          "asked": 1
+         }
+        },
+        {
+         "id": "no3",
+         "label": "\"Maybe not.\"",
+         "tone": "cold",
+         "end": "no",
+         "var": {
+          "stub": "his",
+          "asked": 1
          }
         }
        ]
@@ -214,7 +255,7 @@
      "ends": {
       "yes": [
        {
-        "text": "You put it in your wash bag, inside a sandwich bag, inside a sock. He watches you do it and nods.",
+        "text": "You put it in a sandwich bag, and you put the sandwich bag in a sock. He watches you do it. \"Not that sock,\" he says.",
         "npc": [
          {
           "slot": "legend",
@@ -222,18 +263,17 @@
           "respect": 3
          }
         ],
-        "unlock": "cs-legend-handshake",
-        "cutscene": "cs-hand-over"
+        "unlock": "cs-legend-handshake"
        }
       ],
       "no": [
        {
-        "text": "\"Fair.\" He folds it back into his wallet. You can see he'd wanted it to go.",
+        "text": "\"No. No, you're right.\" It goes back behind his bus pass. He gives the shelf a wipe with his sleeve on the way out. The youngest lad's coming the other way, and he stops him.",
         "npc": [
          {
           "slot": "legend",
-          "bond": 2,
-          "respect": 2
+          "bond": -2,
+          "respect": 1
          }
         ],
         "remember": [
@@ -243,8 +283,7 @@
           "strength": 2
          }
         ],
-        "unlock": "cs-legend-handshake",
-        "cutscene": "cs-handshake"
+        "unlock": "cs-legend-handshake"
        }
       ]
      }
@@ -267,113 +306,36 @@
   },
   {
    "id": "vs-2-away",
-   "title": "The away night",
+   "title": "An hour on the grass",
    "stage": "3d",
    "n": 2,
    "after": {
     "beat": "vs-1-shelf",
     "weeks": [
      1,
-     10
+     4
     ]
    },
    "event": {
     "id": "arc-vs-2-away",
-    "title": "The away night",
+    "title": "An hour on the grass",
     "category": "legend",
-    "place": "away:hotel",
+    "place": "away:pitch",
     "size": "big",
     "rarity": "common",
     "template": "talk-scene",
     "screen": "card",
-    "speaker": "legend",
+    "speaker": "lad",
     "trigger": {
      "when": [
-      "after-match"
-     ],
-     "requires": [
-      "europe"
+      "home:evening"
      ]
     },
     "setup": [
-     "A European night away. The hotel, then the coach, then a dressing room with a tiled floor and a radiator that clanks.",
-     "{if arc.stub=='carried'}The stub is in your wash bag, in a sock.{/if}{if arc.stub=='his'}You think of the stub in an old man's wallet three countries away.{/if} {lad.short}, the youngest, hasn't spoken all day."
+     "Abroad. The night before, they let you have an hour on their pitch with the lights on.",
+     "{if arc.stub=='his'}{lad.short}, the youngest, has got something in a sandwich bag. \"That old fella gave me it,\" he told the whole plane.{/if}"
     ],
-    "choices": [
-     {
-      "id": "touch",
-      "label": "Touch the stub in the tunnel, the way he would.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "text": "You hold it through the sock in the tunnel. Stupid. It works, or something does: you play like a man with nothing to lose.",
-        "effects": {
-         "team": 4,
-         "fans": 4
-        },
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": 3
-         }
-        ],
-        "arc": {
-         "set": {
-          "night": "touched"
-         }
-        },
-        "book": {
-         "tag": "touched-the-stub",
-         "strength": 3
-        },
-        "cutscene": "cs-tunnel"
-       }
-      ]
-     },
-     {
-      "id": "lad",
-      "label": "Give {lad.short} the stub to hold for the game.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "text": "You tell him what it is. He holds it in his fist through the warm-up. He leaves it in his shorts, and the shorts go in the skip, and the skip goes in the laundry van.",
-        "effects": {
-         "team": 6
-        },
-        "npc": [
-         {
-          "slot": "lad",
-          "bond": 10
-         }
-        ],
-        "arc": {
-         "set": {
-          "night": "lost"
-         }
-        },
-        "cutscene": "cs-dressing-room"
-       }
-      ]
-     },
-     {
-      "id": "safe",
-      "label": "Leave it in the hotel safe. Not worth the risk.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "text": "It stays in the safe. You think about it all night, which is the opposite of what a lucky charm is for.",
-        "effects": {
-         "team": 1
-        },
-        "arc": {
-         "set": {
-          "night": "safe"
-         }
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -385,13 +347,138 @@
       "pick": "squad",
       "order": "youngest"
      }
-    ]
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.stub=='his'",
+      "then": "b1",
+      "else": "a1"
+     },
+     "nodes": {
+      "a1": {
+       "who": "lad",
+       "say": [
+        "{lad.short}, the youngest, sees you get it out of your sock. \"Is that a ticket? Is it his?\" He's reading it. \"Row forty. Hang on. If he played, what did he want a ticket for?\""
+       ],
+       "replies": [
+        {
+         "id": "spot",
+         "label": "Put it down on the centre spot.",
+         "tone": "calm",
+         "end": "touch"
+        },
+        {
+         "id": "hold",
+         "label": "\"You hold it. We're starting.\"",
+         "tone": "kind",
+         "end": "lad"
+        },
+        {
+         "id": "nowt",
+         "label": "\"It's nothing. Put your boots on.\"",
+         "tone": "cold",
+         "end": "safe"
+        }
+       ]
+      },
+      "b1": {
+       "who": "lad",
+       "say": [
+        "He's got it out, and he's unfolded it. \"Row forty,\" he says. \"I thought he played in it. Did he not play in it? What am I meant to do with it?\""
+       ],
+       "replies": [
+        {
+         "id": "spot2",
+         "label": "\"Put it down on the centre spot.\"",
+         "tone": "calm",
+         "end": "touch"
+        },
+        {
+         "id": "hold2",
+         "label": "\"Just don't lose it.\"",
+         "tone": "kind",
+         "end": "lad"
+        },
+        {
+         "id": "nowt2",
+         "label": "\"Give it here. I'll look after it.\"",
+         "tone": "cold",
+         "end": "safe"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "touch": [
+       {
+        "text": "It's only a bit of card. The two of you stand there and look at it. {lad.short}'s got his hands behind his back. Then a man comes out and tells you both to get off his centre spot.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         },
+         {
+          "slot": "lad",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "night": "touched"
+         }
+        },
+        "book": {
+         "tag": "touched-the-stub",
+         "strength": 3
+        }
+       }
+      ],
+      "lad": [
+       {
+        "text": "He puts it in his shorts pocket, and he does the zip up. The shorts go in the skip. The skip goes in the wash.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 8
+         }
+        ],
+        "arc": {
+         "set": {
+          "night": "lost"
+         }
+        }
+       }
+      ],
+      "safe": [
+       {
+        "text": "It goes there and it comes back, in a sock. {lad.short} keeps looking at your foot.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "night": "safe"
+         }
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A European night away"
+   "hint": "Abroad, the night before"
   },
   {
    "id": "vs-3-back",
-   "title": "Back in his hand",
+   "title": "Row forty",
    "stage": "3d",
    "after": {
     "beat": "vs-2-away",
@@ -402,7 +489,7 @@
    },
    "event": {
     "id": "arc-vs-3-back",
-    "title": "Back in his hand",
+    "title": "Row forty",
     "category": "legend",
     "place": "stadium:trophy-room",
     "size": "medium",
@@ -416,73 +503,9 @@
      ]
     },
     "setup": [
-     "Back home. {legend.short} is by the empty shelf, wallet out, waiting."
+     "Home. The cleaner says {legend.short}'s been stood by that shelf since nine."
     ],
-    "choices": [
-     {
-      "id": "back",
-      "label": "Put it in his hand.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.night=='lost'",
-        "text": "You can't. It's in a laundry van somewhere in Europe. You tell him. He says nothing. Three weeks later it comes back in the post from a hotel, in a plastic wallet, with a note in bad English: \"Your luck.\"",
-        "effects": {
-         "team": 2
-        },
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "stub": "found"
-         }
-        },
-        "cutscene": "cs-hand-over"
-       },
-       {
-        "text": "You hand it back in its sandwich bag. He unfolds it, checks the seat number, folds it back. \"It's been further than I have now.\"",
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "stub": "back"
-         }
-        },
-        "cutscene": "cs-hand-over"
-       }
-      ]
-     },
-     {
-      "id": "lie",
-      "label": "\"It's in my other bag. Tomorrow.\"",
-      "tone": "lie",
-      "outcomes": [
-       {
-        "text": "Tomorrow comes. Then the week. He stops asking, which is worse.",
-        "effects": {
-         "team": -2
-        },
-        "arc": {
-         "set": {
-          "stub": "lost"
-         }
-        },
-        "promiseBroken": [
-         "p-stub"
-        ],
-        "cutscene": "cs-drive-past"
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -494,25 +517,267 @@
       "pick": "squad",
       "order": "youngest"
      }
-    ]
+    ],
+    "talk": {
+     "start": "w1",
+     "nodes": {
+      "w1": {
+       "who": "legend",
+       "say": [
+        "\"Well?\""
+       ],
+       "replies": [
+        {
+         "id": "grass",
+         "label": "\"It's been on the centre spot.\"",
+         "tone": "honest",
+         "end": "grass",
+         "requires": [
+          "arc.night=='touched'"
+         ]
+        },
+        {
+         "id": "wash",
+         "label": "\"It's been in the wash.\"",
+         "tone": "honest",
+         "end": "wash",
+         "requires": [
+          "arc.night=='lost'"
+         ]
+        },
+        {
+         "id": "other",
+         "label": "\"It's in my other bag.\"",
+         "tone": "lie",
+         "end": "lie",
+         "requires": [
+          "arc.night=='lost'"
+         ]
+        },
+        {
+         "id": "sorry",
+         "label": "\"It didn't go on the grass. Sorry.\"",
+         "tone": "honest",
+         "end": "sorry",
+         "requires": [
+          "arc.night=='safe'"
+         ]
+        },
+        {
+         "id": "yeah",
+         "label": "\"Yeah. It went on the grass.\"",
+         "tone": "lie",
+         "end": "yes",
+         "requires": [
+          "arc.night=='safe'"
+         ]
+        },
+        {
+         "id": "why",
+         "label": "\"You didn't play, did you?\"",
+         "tone": "brave",
+         "goto": "w2"
+        }
+       ]
+      },
+      "w2": {
+       "who": "legend",
+       "say": [
+        "He looks to see who's in the corridor. \"Two yellow cards,\" he says. \"The semi-final. The second one was for a throw-in.\" He holds two fingers up, in case. \"It was our throw-in and all.\""
+       ],
+       "replies": [
+        {
+         "id": "here",
+         "label": "Give him the sandwich bag.",
+         "tone": "kind",
+         "end": "hand"
+        },
+        {
+         "id": "ours",
+         "label": "\"Was it our throw-in?\"",
+         "tone": "calm",
+         "goto": "w3"
+        }
+       ]
+      },
+      "w3": {
+       "who": "legend",
+       "say": [
+        "\"By a mile.\" He shows you where he was stood. He shows you where the linesman was, with a chair. It takes a while. \"Anyway,\" he says. He puts his hand out."
+       ],
+       "replies": [
+        {
+         "id": "here3",
+         "label": "Put the sandwich bag in it.",
+         "tone": "kind",
+         "end": "hand"
+        },
+        {
+         "id": "bag3",
+         "label": "\"I'll bring it in tomorrow.\"",
+         "tone": "lie",
+         "end": "lie",
+         "requires": [
+          "arc.night=='lost'"
+         ]
+        }
+       ]
+      }
+     },
+     "ends": {
+      "grass": [
+       {
+        "text": "\"Was it wet?\" he says. \"The grass. Did you have studs in? Which end were you looking at?\" You're there half an hour. He's put it back in his wallet and he's still asking.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "stub": "back"
+         }
+        }
+       }
+      ],
+      "sorry": [
+       {
+        "text": "\"No, no. You were busy.\" He looks at both sides of it. He puts it away. \"It's been on a plane, anyway,\" he tells the shelf.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -2,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "stub": "back"
+         }
+        }
+       }
+      ],
+      "yes": [
+       {
+        "text": "\"Which end?\" he says. You say the far end. He nods. He asks the youngest lad the same thing at dinner, and he's got a different end.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -4,
+          "respect": -4
+         }
+        ],
+        "arc": {
+         "set": {
+          "stub": "back"
+         }
+        }
+       }
+      ],
+      "hand": [
+       {
+        "if": "arc.night=='lost'",
+        "text": "There's a lump of grey fluff in it. He holds it up to the light. \"You can still see the forty,\" he says. You can't.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -2,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "stub": "washed",
+          "asked": 2
+         }
+        },
+        "promiseBroken": [
+         "p-stub"
+        ]
+       },
+       {
+        "text": "He puts it behind his bus pass. \"People ask if I was there,\" he says. \"I say yes. They never ask where I was sat.\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "stub": "back",
+          "asked": 2
+         }
+        }
+       }
+      ],
+      "wash": [
+       {
+        "text": "You give him the sandwich bag. There's a lump of grey fluff in it. He holds it up to the light. \"You can still see the forty,\" he says. You can't.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -4,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "stub": "washed"
+         }
+        },
+        "promiseBroken": [
+         "p-stub"
+        ]
+       }
+      ],
+      "lie": [
+       {
+        "text": "He asks you on the Tuesday. He asks you on the Wednesday. On the Thursday he asks how your mum is.",
+        "effects": {
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -6,
+          "respect": -4
+         }
+        ],
+        "arc": {
+         "set": {
+          "stub": "lied"
+         }
+        },
+        "promiseBroken": [
+         "p-stub"
+        ]
+       }
+      ]
+     }
+    }
    },
-   "hint": "The old man wants his stub"
+   "hint": "The old man is by the shelf",
+   "n": 3
   },
   {
    "id": "vs-4-case",
-   "title": "A home for it",
+   "title": "A little card",
    "stage": "3d",
-   "n": 3,
+   "n": 4,
    "after": {
-    "beat": "vs-1-shelf",
-    "seasons": [
-     1,
-     2
+    "beat": "vs-3-back",
+    "weeks": [
+     8,
+     18
     ]
    },
    "event": {
     "id": "arc-vs-4-case",
-    "title": "A home for it",
+    "title": "A little card",
     "category": "legend",
     "place": "stadium:trophy-room",
     "size": "big",
@@ -526,20 +791,23 @@
      ]
     },
     "setup": [
-     "A season on. The trophy room's being done up. The empty shelf stays, by order of the chairman. {legend.short} is in front of it with his wallet."
+     "They're doing the trophy room up. Somebody wants to put a thing on the empty shelf, with a light on it and a little card underneath.",
+     "{if arc.stub=='back'}\"They want the ticket,\" says {legend.short}. He's got a blank card and a pen. \"What would it say? The card?\"{/if}",
+     "{if arc.stub=='washed'}\"They want the ticket,\" says {legend.short}. He's got the fluff out. \"I said it was resting.\"{/if}",
+     "{if arc.stub=='lied'}\"They want the ticket,\" says {legend.short}. \"I said it was at home somewhere.\" He's not looking at you.{/if}"
     ],
     "choices": [
      {
       "id": "shelf",
-      "label": "\"Put the stub on the shelf. For the next one.\"",
-      "tone": "brave",
+      "label": "\"Put you were there.\"",
+      "tone": "honest",
       "outcomes": [
        {
-        "if": "arc.stub=='back' || arc.stub=='his'",
-        "text": "He thinks about it for a long time. Then he gives it to the curator, who puts it in a little glass case on the empty shelf. It looks very small. He says it's waiting for company.",
+        "if": "arc.stub=='back'",
+        "text": "He was there. He thinks about it, and then he writes it. It's got its own light. On match days he stands near it, and if anyone asks, he shows them where row forty was. He uses a chair.",
         "effects": {
-         "fans": 6,
-         "reputation": 5
+         "fans": 4,
+         "reputation": 4
         },
         "npc": [
          {
@@ -567,17 +835,105 @@
            3
           ],
           "who": "legend",
-          "line": "\"Checked on the stub. Still lonely up there. Get it some company. {legend.signoff}\""
+          "line": "\"Man asked me today who was sat in 41. I said it was a lady with a flask. {legend.signoff}\""
          }
         },
         "unlock": "museum-case"
        },
        {
-        "text": "\"It's been lost once,\" he says. \"It's not going anywhere it can be lost again.\" It stays in his wallet, behind his bus pass.",
+        "if": "arc.stub=='washed'",
+        "text": "\"I was,\" he says. They put the fluff on the shelf, in its bag, with a light on it. A lad of six asks him what it is. \"That's Rotterdam,\" he says.",
+        "effects": {
+         "fans": 2
+        },
         "npc": [
          {
           "slot": "legend",
-          "bond": 2
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "stub-came-home-by-post",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "lost-and-found"
+        }
+       },
+       {
+        "text": "\"I was,\" he says. \"You'll have to take my word for it.\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "stub-came-home-by-post",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "lost-and-found"
+        }
+       }
+      ]
+     },
+     {
+      "id": "played",
+      "label": "\"Put you played.\"",
+      "tone": "lie",
+      "outcomes": [
+       {
+        "if": "arc.stub=='back'",
+        "text": "It says he played. He reads it. He comes in the next morning, and somebody's crossed out PLAYED and put WATCHED, in biro. It's his writing.",
+        "effects": {
+         "fans": 3,
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "stub-on-the-shelf",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "on-the-shelf"
+        },
+        "book": {
+         "tag": "stub-on-the-shelf",
+         "strength": 3,
+         "echo": {
+          "seasons": [
+           1,
+           3
+          ],
+          "who": "legend",
+          "line": "\"Man asked me today who was sat in 41. I said it was a lady with a flask. {legend.signoff}\""
+         }
+        },
+        "unlock": "museum-case"
+       },
+       {
+        "text": "\"I didn't, though, did I?\" he says. He says it quite loudly. The man doing the lights turns round.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -3
          }
         ],
         "remember": [
@@ -595,19 +951,17 @@
      },
      {
       "id": "wallet",
-      "label": "\"It belongs in your wallet.\"",
+      "label": "\"Leave it where it lives.\"",
       "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.stub=='back' || arc.stub=='his'",
-        "text": "\"Aye. It's had its trip.\" He folds it back in. He shows it to you before every European night you play for the club after that.",
-        "effects": {
-         "fans": 2
-        },
+        "if": "arc.stub=='back'",
+        "text": "Back behind the bus pass. They put a five-a-side cup on the shelf in the end. It's got a light on it and everything.",
         "npc": [
          {
           "slot": "legend",
-          "bond": 8
+          "bond": 8,
+          "respect": 2
          }
         ],
         "remember": [
@@ -622,14 +976,31 @@
         }
        },
        {
-        "text": "He taps his wallet. \"Lost and found. It stays here now.\" He says it kindly, which is the worst part.",
-        "effects": {
-         "team": -1
-        },
+        "if": "arc.stub=='washed'",
+        "text": "He puts the bag back behind his bus pass. The wallet won't shut now. He has to hold it.",
         "npc": [
          {
           "slot": "legend",
-          "bond": 2
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "stub-came-home-by-post",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "lost-and-found"
+        }
+       },
+       {
+        "text": "\"Yeah,\" he says. \"At home. Somewhere.\" He puts the pen back in his top pocket.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -1
          }
         ],
         "remember": [
@@ -659,7 +1030,7 @@
      }
     ]
    },
-   "hint": "A season on, the trophy room is being done up"
+   "hint": "They're doing the trophy room up"
   }
  ]
 }
