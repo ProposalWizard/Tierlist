@@ -63,6 +63,8 @@ export interface Garden3DProps {
   /** Walked through the casino's doors (8 Oct 2026). Absent: the casino's
    *  doors stay shut. */
   onCasino?: () => void;
+  /** Why the casino is shut, on its door (card K7: "Open to you at 18"). */
+  casinoNote?: string | null;
   /** Walked through the training pitch's gate (8 Oct 2026). */
   onTraining?: () => void;
   /** Walked through your house's back door (9 Oct 2026): your 3D home. Absent: the door stays shut. */
@@ -89,9 +91,12 @@ export interface Garden3DProps {
   levels?: GardenLevelsOpt | null;
   /** A ride ended: the horse's energy and the laps, to put on the career (gardenLevels.ts applyRide). */
   onRide?: (r: RideReport) => void;
+  /** Test page only (/star-garden3d-dev?rec=1, lib/star/garden3d/rec.ts): level 1's garden made like the Rec's picture,
+   *  in the weather of this month. Absent = the garden as it is. */
+  rec?: { month: number; weather?: "sun" | "rain" } | null;
 }
 
-export default function Garden3D({ career, onBack, backLabel = "Home", onShop, onCasino, onTraining, onHouse, onStreet, onPhone, arrive = "gate", sky, where = "career", embedded = false, onTime, onMatch, levels, onRide }: Garden3DProps) {
+export default function Garden3D({ career, onBack, backLabel = "Home", onShop, onCasino, casinoNote, onTraining, onHouse, onStreet, onPhone, arrive = "gate", sky, where = "career", embedded = false, onTime, onMatch, levels, onRide, rec }: Garden3DProps) {
   // the career clock, top middle (components/star/ClockPill.tsx)
   const live = useLiveClock(career, onTime);
   const holder = useRef<HTMLDivElement>(null);
@@ -205,7 +210,7 @@ export default function Garden3D({ career, onBack, backLabel = "Home", onShop, o
         const fixedStep = q.get("film") === "1" ? 1 / 30 : undefined;
         // the Old garden knows only "high" | "low" (sceneOld.ts is frozen)
         const start = (): Promise<GardenController> => newMod
-          ? newMod.startGarden(el, cbs, data, { quality: tier, fixedStep, edit: approvedRef.current, isDead: () => dead, levels: levelsOpt })
+          ? newMod.startGarden(el, cbs, data, { quality: tier, fixedStep, edit: approvedRef.current, isDead: () => dead, levels: levelsOpt, rec })
           // (the Old garden has no casino or pitch: it starts at the gate)
           : oldMod!.startGarden(el, cbs, { ...data, arrive: data.arrive === "shop" ? "shop" : "gate" }, { quality: tier === "low" ? "low" : "high", fixedStep });
         let c: GardenController;
@@ -252,7 +257,7 @@ export default function Garden3D({ career, onBack, backLabel = "Home", onShop, o
     setTapped(c.pick(x, y)); // the old garden: tap opens the card
   };
 
-  if (status === "error") return (<><GardenScreen career={career} onBack={onBack} /><FlatDoors onShop={onShop} onCasino={onCasino} onTraining={onTraining} onHouse={onHouse} onStreet={onStreet} /><Reload3dPill onReload={() => { healReset(heal.current); setRestarts(0); setStatus("loading"); setRetry((n) => n + 1); }} /></>);
+  if (status === "error") return (<><GardenScreen career={career} onBack={onBack} /><FlatDoors onShop={onShop} onCasino={onCasino} casinoNote={casinoNote} onTraining={onTraining} onHouse={onHouse} onStreet={onStreet} /><Reload3dPill onReload={() => { healReset(heal.current); setRestarts(0); setStatus("loading"); setRetry((n) => n + 1); }} /></>);
 
   return (
     <div style={{ position: embedded ? "absolute" : "fixed", inset: 0, zIndex: embedded ? 1 : 80, background: "#0d1420", color: INK, overflow: "hidden", touchAction: "none", userSelect: "none" }} data-garden3d>
@@ -317,7 +322,7 @@ export default function Garden3D({ career, onBack, backLabel = "Home", onShop, o
       {status === "ready" && <Stick onMove={(x, y) => ctrlRef.current?.setStick(x, y)} />}
 
       {status === "ready" && spot && spot !== "fountain" && spot !== "teqball" && (
-        <SpotCard spot={spot} career={career} info={info} visitors={visitors} onClose={tapped ? () => setTapped(null) : undefined} onShop={onShop} onCasino={onCasino} onTraining={onTraining} onHouse={onHouse} onStreet={onStreet} />
+        <SpotCard spot={spot} career={career} info={info} visitors={visitors} onClose={tapped ? () => setTapped(null) : undefined} onShop={onShop} onCasino={onCasino} casinoNote={casinoNote} onTraining={onTraining} onHouse={onHouse} onStreet={onStreet} />
       )}
 
       {/* a quick fade as you step into the shop */}
@@ -327,7 +332,7 @@ export default function Garden3D({ career, onBack, backLabel = "Home", onShop, o
 }
 
 /** The drawn garden has no doors to walk to: the same places as plain buttons, open or locked as the 3D doors are (U27, Dec 2026). */
-function FlatDoors({ onShop, onCasino, onTraining, onHouse, onStreet }: Pick<Parameters<typeof SpotCard>[0], "onShop" | "onCasino" | "onTraining" | "onHouse" | "onStreet">) {
+function FlatDoors({ onShop, onCasino, casinoNote, onTraining, onHouse, onStreet }: Pick<Parameters<typeof SpotCard>[0], "onShop" | "onCasino" | "casinoNote" | "onTraining" | "onHouse" | "onStreet">) {
   const b = (label: string, go: (() => void) | undefined, id: string) => (
     <button key={id} type="button" data-flat-door={id} disabled={!go} onClick={go} style={{ height: 38, padding: "0 12px", borderRadius: 12, border: "1px solid rgba(250,204,21,0.35)", background: "rgba(14,12,10,0.86)", color: INK, fontWeight: 900, fontSize: 14, cursor: go ? "pointer" : "default", opacity: go ? 1 : 0.6 }}>{label}</button>
   );
@@ -337,13 +342,13 @@ function FlatDoors({ onShop, onCasino, onTraining, onHouse, onStreet }: Pick<Par
       {b("🛍️ Shop", onShop, "shop")}
       {onStreet && b("🛍️ High Street", onStreet, "street")}
       {onTraining && b("⚽ Training", onTraining, "training")}
-      {onCasino ? b("🎰 Casino", onCasino, "casino") : b("🔒 Casino · Locked", undefined, "casino")}
+      {onCasino ? b("🎰 Casino", onCasino, "casino") : b(`🔒 Casino · ${casinoNote ?? "Locked"}`, undefined, "casino")}
     </div>
   );
 }
 
 /** The small card for wherever you are standing. */
-function SpotCard({ spot, career, info, visitors, onClose, onShop, onCasino, onTraining, onHouse, onStreet }: {
+function SpotCard({ spot, career, info, visitors, onClose, onShop, onCasino, casinoNote, onTraining, onHouse, onStreet }: {
   spot: GardenSpot;
   career: CareerState;
   info: ReturnType<typeof gardenData>;
@@ -351,6 +356,8 @@ function SpotCard({ spot, career, info, visitors, onClose, onShop, onCasino, onT
   onClose?: () => void;
   onShop: () => void;
   onCasino?: () => void;
+  /** Why the casino is shut, on its door (card K7: "Open to you at 18"). */
+  casinoNote?: string | null;
   onTraining?: () => void;
   onHouse?: () => void;
   onStreet?: () => void;
@@ -398,7 +405,7 @@ function SpotCard({ spot, career, info, visitors, onClose, onShop, onCasino, onT
     return (
       <div data-casino-locked style={{ ...card, display: "flex", alignItems: "center", gap: 10 }}>
         <span aria-hidden style={{ fontSize: 24 }}>🔒</span>
-        <div style={{ fontWeight: 900, fontSize: 15 }}>Casino · Locked</div>
+        <div style={{ fontWeight: 900, fontSize: 15 }}>{casinoNote ? <>Casino<div style={{ fontSize: 13, fontWeight: 800, opacity: 0.9 }}>{casinoNote}</div></> : "Casino · Locked"}</div>
         {close}
       </div>
     );

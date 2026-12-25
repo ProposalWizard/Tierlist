@@ -47,7 +47,7 @@ const INTRO: Record<keyof Skills, { title: string; steps: string[] }> = {
   },
   aerial: {
     title: "Aerial",
-    steps: ["The cross comes in, then tap the ball", "Hit its left side to send it right", "Score past the keeper"],
+    steps: ["Header: hold to jump, slide to aim, let go on the green", "Volley: drag back to aim, let go as the ring closes", "Score past the keeper"],
   },
 };
 

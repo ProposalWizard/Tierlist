@@ -1595,8 +1595,8 @@
   "title": "014 · Champions League 2026/27 Imperialism",
   "stage": "idea",
   "owner": "Claude",
-  "updated": "2026-12-25T00:50:00Z",
-  "postOn": null,
+  "updated": "2026-12-25T05:06:00Z",
+  "postOn": "2027-01-18",
   "line": "Long, story-led, facecam heavy. Simulated board (near clubs side by side), real badges, every game played in our 3D engine. Harry records blind.",
   "script": null,
   "cover": null,
@@ -1607,7 +1607,8 @@
    "2026-12-16 Style test v1 rejected (\"knowhere NEAR as clean\"). Restart: decode the reference, then structure and style tests with Harry.",
    "2026-12-17 Week plan: Mon 21 Dec is not a CL week (MD7 is 19/20 Jan). Suggest post Mon 18 Jan.",
    "2026-12-24 Gap good in English (Russian copy 224k in 6 days). Post 18 Jan. Opening being rebuilt: first attack 1:56 to about 0:20.",
-   "2026-12-25 Harry: post the day before the next UCL game day = Mon 18 Jan. New opening sample done."
+   "2026-12-25 Harry: post the day before the next UCL game day = Mon 18 Jan. New opening sample done.",
+   "2026-12-25 Date in the new plan: 2027-01-18 (moves if a job on Harry's list moves)"
   ]
  },
  {
@@ -1684,8 +1685,8 @@
   "title": "Premier League Past & Present Imperialism (beat Pazjor to it)",
   "stage": "making",
   "owner": "Claude",
-  "updated": "2026-12-25T00:50:00Z",
-  "postOn": "2026-12-19",
+  "updated": "2026-12-25T05:06:00Z",
+  "postOn": "2027-01-02",
   "line": "Every PL club twice: its all-time best PL side (Past) v its FC 27 squad (Present). 40 sides, one island, CIVIL WAR when a club meets itself. Same process as UCL Imperialism: 3D goals, YOUR CALL cards, one blind take.",
   "script": "docs/marketing/videos/pl-past-present-imperialism/research.md",
   "cover": null,
@@ -1700,7 +1701,8 @@
    "2026-12-17 Week plan: posts Sat 19 Dec.",
    "2026-12-17 Making: 40 sides built (FC 27 + FIFA 07-FC 26 peaks + estimated pre-2006 legends), island, real war locked blind (seed in git, result never shown). Practice animatic + 3D rendering in .recordings/pl-past-present/.",
    "2026-12-24 Still nobody has made it. Opening being rebuilt: first attack 1:56 to about 0:20.",
-   "2026-12-25 Harry has not filmed. New opening sample done; full locked video to be remade with it."
+   "2026-12-25 Harry has not filmed. New opening sample done; full locked video to be remade with it.",
+   "2026-12-25 Date in the new plan: 2027-01-02 (moves if a job on Harry's list moves)"
   ]
  },
  {
@@ -1744,12 +1746,12 @@
  {
   "id": "idea-build-football-game-series",
   "title": "Building a football game: the series, from day 1",
-  "stage": "idea",
+  "stage": "script",
   "owner": "Claude",
-  "updated": "2026-12-25T00:50:00Z",
+  "updated": "2026-12-25T14:20:03Z",
   "postOn": null,
-  "line": "Retold from patch notes zero (v0.1) up to the beta, so viewers feel they built it with us. Long-form series + 50-100 shorts. Harry to send indie dev references.",
-  "script": "docs/marketing/plans/series-how-we-made-the-game.md",
+  "line": "About 10 devlogs. Each shows a past build as the game right now, built alongside the audience, up to the closed beta.",
+  "script": "docs/marketing/videos/DEVLOG-SERIES.md",
   "cover": null,
   "video": null,
   "seconds": null,
@@ -1759,30 +1761,29 @@
    "2026-12-16 Harry: starts at patch notes zero, not today; viewers should feel they built with us up to the beta. Indie dev references to come.",
    "2026-12-17 Outline: 13 episodes (0-12), 72 shorts in 7 groups, ep 1 beat sheet. Waiting on Harry's indie-dev refs.",
    "2026-12-24 Trailer dropped for a full episode 1 (GAFFER, 6,150 subs, 93k and 127k). New teleprompter in the v66 kit.",
-   "2026-12-25 Devlogs analysed. First 5 \"Day N\" shorts listed."
+   "2026-12-25 Devlogs analysed. First 5 \"Day N\" shorts listed.",
+   "2026-12-25 Date in the new plan: 2027-01-12 (moves if a job on Harry's list moves)",
+   "2026-12-25 Episode 1: picture edit started with a guide voice, real July game next to today. Harry films his parts Fri 8 Jan.",
+   "2026-12-25 Harry: no then against now, no intro about who we are or AI. First cut of Episode 1 dropped, back to script. No date."
   ]
  },
  {
   "id": "idea-ai-new-skill-reveal",
-  "title": "v64 · An AI Invented This Skill Move. I Didn't Tell the Defender.",
+  "title": "v64 · One on ones with Mikey",
   "stage": "script",
-  "owner": "Claude",
-  "updated": "2026-12-25T04:30:00Z",
-  "postOn": "2026-12-20",
-  "line": "Repeatable formula: first ~10 min creating it, then the reveal to Mikey in his garden. Reference: uuest 'I TROLLED Pros with an IMPOSSIBLE Training Pack'.",
-  "script": "docs/marketing/videos/v64-ai-skill-move/kit/FILM.md",
+  "owner": "Harry",
+  "updated": "2026-12-25T05:10:00Z",
+  "postOn": "2027-01-08",
+  "line": "Harry and Mikey on the grass: ten one on ones, twice.",
+  "script": null,
   "cover": null,
   "video": null,
   "seconds": null,
-  "links": [
-   "https://www.youtube.com/watch?v=DD49coZqebo"
-  ],
+  "links": [],
   "log": [
-   "2026-12-16 Harry: THESE are the viral ideas.",
-   "2026-12-17 Plan + gate (GAP: nobody built an AI move into a game; Kieran Brown real-life version 1.19M). Film Sat, post Sun 20 Dec.",
-   "2026-12-24 Gap still good. Re-scripted: opens on the secret, Mikey thinks he is just defending.",
-   "2026-12-25 Harry: a wildcard. Wider pull done, evidence weaker than first said.",
-   "2026-12-25 Harry: \"Yes, use it\" to the new title and shape (Mikey is not told). Kit and 3D test ready. Next: film an afternoon with Mikey."
+   "2026-12-16 Harry liked this one.",
+   "2026-12-25 Script and shot list ready. Next: one afternoon of filming with Mikey.",
+   "2026-12-25 Date in the new plan: 2027-01-08 (moves if a job on Harry's list moves)"
   ]
  },
  {
@@ -1807,8 +1808,8 @@
   "title": "008 · Why Is Bellingham Always On The Floor? (The Slip, Part 2)",
   "stage": "edit",
   "owner": "Claude",
-  "updated": "2026-12-25T00:50:00Z",
-  "postOn": "2026-12-17",
+  "updated": "2026-12-25T05:06:00Z",
+  "postOn": "2026-12-26",
   "line": "Long (3:53, 16:9) follow-up to the Cunha slip (226K): why the best players go to ground, Bellingham, Terry's Moscow slip. Opens on the Alavés red card.",
   "script": "docs/marketing/videos/v55-slip-part2/script.md",
   "cover": null,
@@ -1819,7 +1820,171 @@
    "2026-12-14 Script, 16:9 build, v1 render with the AI guide voice (3:35); saturation gate: go, change the hook; thumbnail lab top 3 to Frame.io.",
    "2026-12-17 v2 rendered (3:53, -14 LUFS): hook opens on Bellingham + the Alavés red card (checked: BBC Sport), dive-v-fall payoff, 3 empty beats and 2 label overlaps fixed. Guide-voice cut is the finished fallback; upload copy in upload.md. Harry records the voice 09:30-10:00 UK (teleprompter, ~15 min); drop_in.py swaps it in (~30 min).",
    "2026-12-24 Hook 1 locked. Re-scripted as a case (script-v6.md, about 4 min), picture v6 being rebuilt.",
-   "2026-12-25 v6 cut done (3:37), new teleprompter ready. Waiting on Harry: voiceover, 38 lines."
+   "2026-12-25 v6 cut done (3:37), new teleprompter ready. Waiting on Harry: voiceover, 38 lines.",
+   "2026-12-25 Date in the new plan: 2026-12-26 (moves if a job on Harry's list moves)"
+  ]
+ },
+ {
+  "id": "v77-gpt-vs-claude-fm27",
+  "title": "v77 · ChatGPT vs Claude Make Football Manager 27",
+  "stage": "script",
+  "owner": "Claude",
+  "updated": "2026-12-25T05:06:00Z",
+  "postOn": "2026-12-29",
+  "line": "Both AIs get the same prompt and two hours. The mission in both games: save Man United, bottom at Christmas. Eight challenges, then three judges play them blind.",
+  "script": "docs/marketing/videos/v77-gpt-vs-claude-fm27/kit/FILM.md",
+  "cover": null,
+  "video": null,
+  "seconds": null,
+  "links": [],
+  "log": [
+   "2026-12-25 Harry: FM27 instead of FC 27. Mission: save Man United from relegation. Both AIs on High.",
+   "2026-12-25 Opening prompt written and given to Harry. Kit, teleprompter and timer ready.",
+   "2026-12-25 Breakdown of the 8:54 FIFA 27 one: challenge eight now hides behind a padlock. A private rehearsal of the Claude side is running to test the prompt.",
+   "2026-12-25 Date in the new plan: 2026-12-29 (moves if a job on Harry's list moves)"
+  ]
+ },
+ {
+  "id": "v78-ai-trains-football",
+  "title": "v78 · I Made ChatGPT Play Football Against Claude",
+  "stage": "making",
+  "owner": "Claude",
+  "updated": "2026-12-25T12:43:05Z",
+  "postOn": "2026-12-31",
+  "line": "No voice. Each AI coaches a team that starts knowing nothing and practises tens of thousands of games, then a best of five.",
+  "script": "docs/marketing/videos/v78-ai-trains-football/",
+  "cover": null,
+  "video": null,
+  "seconds": null,
+  "links": [],
+  "log": [
+   "2026-12-25 Harry: \"i MADE chat gpt play football against claude is a banger\".",
+   "2026-12-25 Test pitch works: 3 v 3, both test teams learning (from 0.04 to 3 goals a game). Real coaches still to come: one from ChatGPT, one from a fresh Claude.",
+   "2026-12-25 Date in the new plan: 2026-12-31 (moves if a job on Harry's list moves)",
+   "2026-12-25 Whole test cut (7:23) and a 30 s short done with stand-in teams. Waiting for ChatGPT's robot team."
+  ]
+ },
+ {
+  "id": "v79-ai-saves-man-united",
+  "title": "v79 · I Gave Claude and ChatGPT the Man United Job",
+  "stage": "making",
+  "owner": "Claude",
+  "updated": "2026-12-25T05:06:00Z",
+  "postOn": "2026-12-27",
+  "line": "One save copied three times: Claude, ChatGPT and nobody. Who keeps United up?",
+  "script": "docs/marketing/videos/v79-ai-saves-man-united/concept.md",
+  "cover": null,
+  "video": null,
+  "seconds": null,
+  "links": [],
+  "log": [
+   "2026-12-25 Harry liked the \"fight\" format with a mission: save Man United.",
+   "2026-12-25 Kit written for the real Football Manager 27. A version on our own season is being built so it needs no game and no voice.",
+   "2026-12-25 Date in the new plan: 2026-12-27 (moves if a job on Harry's list moves)"
+  ]
+ },
+ {
+  "id": "v80-ai-football-ad",
+  "title": "v80 · ChatGPT vs Claude Make a Football Advert",
+  "stage": "making",
+  "owner": "Claude",
+  "updated": "2026-12-25T12:43:05Z",
+  "postOn": "2027-01-05",
+  "line": "Both direct a 30-second boot advert for a made-up brand from the same folder of 3D parts. Viewers vote blind.",
+  "script": "docs/marketing/videos/v80-ai-football-ad/kit/PROMPT.md",
+  "cover": null,
+  "video": null,
+  "seconds": null,
+  "links": [],
+  "log": [
+   "2026-12-25 Harry: \"Making a nike ad with claude vs astra\". Made-up brand, so no real logo is copied. No Higgsfield: everything is built in our 3D.",
+   "2026-12-25 Date in the new plan: 2027-01-05 (moves if a job on Harry's list moves)",
+   "2026-12-25 Film and short built with an empty place for ChatGPT's advert."
+  ]
+ },
+ {
+  "id": "v81-devlog-shorts",
+  "title": "v81 · How we made the game: the \"Day N\" shorts",
+  "stage": "script",
+  "owner": "Claude",
+  "updated": "2026-12-25T14:20:03Z",
+  "postOn": null,
+  "line": "One broken thing, one fix, one number, 20 to 35 seconds. First three being built with no voice.",
+  "script": "docs/marketing/plans/series-how-we-made-the-game.md",
+  "cover": null,
+  "video": null,
+  "seconds": null,
+  "links": [],
+  "log": [
+   "2026-12-25 Harry: \"how we made the game devlogs - let's analyse the videos u found and how to make shorts out of it for facebook/youtube\".",
+   "2026-12-25 Two devlogs broken down (Josh Day 64, GAFFER 2). First three shorts in the build.",
+   "2026-12-25 Date in the new plan: 2026-12-26 (moves if a job on Harry's list moves)",
+   "2026-12-25 On hold: the shorts jump to the current game. They will follow the episode whose build they show."
+  ]
+ },
+ {
+  "id": "v82-skydive-in-claude",
+  "title": "v82 · Football, But I Secretly Control The Game With My Voice",
+  "stage": "idea",
+  "owner": "Claude",
+  "updated": "2026-12-25T10:40:00Z",
+  "postOn": null,
+  "line": "Harry builds his own Skydive in Claude, then uses it to change the football game by talking while a mate plays it.",
+  "script": "docs/marketing/videos/v82-skydive-in-claude/concept.md",
+  "cover": null,
+  "video": null,
+  "seconds": null,
+  "links": [],
+  "log": [
+   "2026-12-25 Harry: \"I want to build a full YouTube video on recreating skydive in Claude and use this chat to do that\".",
+   "2026-12-25 Research: 94 searches, 1,552 videos. Rebuilding Skydive is crowded (35 in 10 days, middle one 7k). Secretly changing a football game by talking: nobody yet.",
+   "2026-12-25 Waiting on Harry's yes to the angle. Instant changes have to be built before filming.",
+   "2026-12-25 Harry said yes: start it. Next: a test page where the football changes about 2 seconds after he speaks, then a 10-minute try. Script only after that. No date yet.",
+   "2026-12-25 The test page is built: whisper, and the goal, ball or keeper changes in about 2 s (pretend AI). Next: put it on the live site when Harry says yes, then the 10-minute try."
+  ]
+ },
+ {
+  "id": "v84-gaffers-arms",
+  "title": "v84 · Our weekly football cartoon (no name yet)",
+  "stage": "script",
+  "owner": "Claude",
+  "updated": "2026-12-25T08:13:56Z",
+  "postOn": null,
+  "line": "442oons style: short sketches about the match week, any place, with people and jokes carried over from the last episode. Harry said no to the pub as the whole show. First one after the Boxing Day round.",
+  "script": "docs/marketing/videos/v84-gaffers-arms/plan.md",
+  "cover": null,
+  "video": null,
+  "seconds": null,
+  "links": [],
+  "log": [
+   "2026-12-25 Harry: \"I want that to air after Boxing Day for the first time. We can kind of plan out modules and plan out how they're going to talk, how they're going to look, get voices ready.\"",
+   "2026-12-25 Harry on the pub idea: \"I donmt think thats a good long running idea\".",
+   "2026-12-25 Episode 1 drafted, waiting for Harry's OK."
+  ]
+ },
+ {
+  "id": "v83-3d-shorts",
+  "title": "v83 · 3D Shorts (240 ideas)",
+  "stage": "making",
+  "owner": "Claude",
+  "updated": "2026-12-25T08:13:56Z",
+  "postOn": null,
+  "line": "Animated football shorts in the Zack D style: true stories, why and how, what ifs, block world. 39 finished on Christmas Day (18 in the first 50 minutes, on 17 cloud computers). 13 more scripts have voices but no pictures yet. On Frame.io in Bank / 3D Shorts.",
+  "script": "tools/shorts3d/list/ideas.txt",
+  "cover": null,
+  "video": null,
+  "seconds": null,
+  "links": [
+   {
+    "label": "Keep or cut the 240",
+    "url": "https://claude.ai/artifact/X84xep8unpWhPGpxzmPo5U"
+   }
+  ],
+  "log": [
+   "2026-12-25 Harry: \"I just want like 100 to 200 to 300 videos ... a ton of 3D videos, please\".",
+   "2026-12-25 List of 240 ideas is up to keep or cut. Pilots being drawn: the fog goalkeeper, the ball boy, football on the Moon, born a twelve.",
+   "2026-12-25 Farm: 17 cloud computers at once (platform limit). 18 finished in 50 minutes.",
+   "2026-12-25 Harry: \"let's hold off on the 240 at least in the same style, focus on the 442oons remake\". 39 made, the rest on hold."
   ]
  }
 ]

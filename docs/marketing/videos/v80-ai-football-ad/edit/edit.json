@@ -1,0 +1,114 @@
+{
+  "A": "claude",
+  "coin": "Flipped by the computer at 2026-12-25 05:19 UTC, before either advert existed. Never change it.",
+  "claude": {
+    "name": "Claude",
+    "with": "Opus 5.6 · High",
+    "idea": "A player misses the penalty and walks away with his back to us, until one half turn on his boots shows us his face for the first time and brings him all the way back.",
+    "last_line": "THE WAY BACK IS HALF A TURN",
+    "comes_back": true,
+    "face": 11.2,
+    "drop": 11.2,
+    "shots": 20,
+    "middle_shot": 1.2,
+    "hook": [
+      0,
+      5.2
+    ],
+    "fixes": [
+      {
+        "said": "he just stood there, so there was nothing to stop a thumb; now the film starts mid-run, right behind his orange boots pounding through the rain towards the ball and the goal.",
+        "before": "he just stood there",
+        "now": "now the film starts mid-run",
+        "first": 0,
+        "second": 0
+      },
+      {
+        "said": "it was dark, with tiny players and the ball a dot; now the camera chases the ball in, the keeper dives, and the ball clangs off the crossbar and flies over into the night.",
+        "before": "tiny players and the ball a dot",
+        "now": "now the camera chases the ball in",
+        "first": 3.4,
+        "second": 3.4
+      },
+      {
+        "said": "the move the boot is named after was two small men on empty green; now we are close, his boots go round, the orange half ring draws itself on the grass, his marker runs past, and the goal opens up in front of him.",
+        "before": "two small men on empty green",
+        "now": "now we are close, his boots go round",
+        "first": 17.6,
+        "second": 17.6
+      }
+    ],
+    "idea_cut": "A player misses the penalty and walks away… until one half turn on his boots… brings him all the way back.",
+    "cuts": [
+      0,
+      2.2,
+      3.4,
+      5.2,
+      6.4,
+      8.8,
+      10.2,
+      11.2,
+      12.4,
+      13.6,
+      14.4,
+      15.2,
+      16,
+      17.6,
+      19.2,
+      20,
+      21.2,
+      22.4,
+      24,
+      26.4
+    ],
+    "last_seen": 30,
+    "last_words_drawn": "THIS FILM WAS MADE BY AN AI",
+    "changed_in_kit": [
+      "engine/film.js",
+      "engine/places.js"
+    ],
+    "bodies_check": "passed",
+    "length": 30.000000000000004,
+    "made_at_height": 1080,
+    "looked_at": true
+  },
+  "chatgpt": {
+    "name": "ChatGPT",
+    "with": "GPT-6.3 Astra · High",
+    "idea": "",
+    "last_line": "",
+    "comes_back": null,
+    "face": null,
+    "drop": null,
+    "shots": null,
+    "middle_shot": null,
+    "hook": [
+      null,
+      null
+    ],
+    "fixes": [
+      {
+        "said": "",
+        "first": null,
+        "second": null,
+        "before": "",
+        "now": ""
+      },
+      {
+        "said": "",
+        "first": null,
+        "second": null,
+        "before": "",
+        "now": ""
+      },
+      {
+        "said": "",
+        "first": null,
+        "second": null,
+        "before": "",
+        "now": ""
+      }
+    ],
+    "idea_cut": ""
+  }
+}

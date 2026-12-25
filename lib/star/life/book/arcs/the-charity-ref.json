@@ -1,8 +1,8 @@
 {
  "id": "arc-the-charity-ref",
- "title": "Referee",
+ "title": "That's a red, that",
  "owner": "pal",
- "summary": "You agree to referee a Sunday league charity match. Your old school mate is playing, and in the seventieth minute he does something you have to send him off for. A season on, the charity match again.",
+ "summary": "You're refereeing a charity match on a Sunday. Your old mate's at centre half, and he's purple. He's just gone down like a tree, about a yard away from anybody. That's a red, that, he says. You'll have to send him off. He really means it.",
  "size": "small",
  "about": {
   "who": [
@@ -38,27 +38,27 @@
  "ends": [
   {
    "id": "the-red",
-   "title": "The red",
-   "text": "You refereed a charity match and sent off your oldest mate. He framed the red card. It hangs in his downstairs toilet."
+   "title": "In the downstairs loo",
+   "text": "{pal.short}'s a referee now. He's got a red card up in his downstairs loo, in a frame. It's yours. You have to look at it while you do your hands."
   },
   {
    "id": "the-whistle",
-   "title": "The whistle",
-   "text": "You refereed a charity match and let your mate off. Both teams still call you the worst ref they've ever had, fondly."
+   "title": "Play on",
+   "text": "{pal.short}'s a referee now. He walks about in the middle with his hands behind his back. He's not been out of breath since."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "crf2-1-red",
-   "title": "Seventy minutes",
+   "title": "He's asked you how long's left",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-crf2-1-red",
-    "title": "Seventy minutes",
+    "title": "He's asked you how long's left",
     "category": "family",
-    "place": "training:corridor",
+    "place": "town:rec",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -71,7 +71,7 @@
      ]
     },
     "setup": [
-     "Sunday league, a charity match for the air ambulance, and you're the ref. {pal.name} is centre half for the Red Lion. Seventy minutes in he goes through their striker like a lorry, and then looks at you and grins."
+     "A Sunday morning, for the air ambulance. You're the ref. {pal.name}'s at centre half, and he's asked you six times how long's left. Their striker goes past him. He goes down like a tree, about a yard away from anybody."
     ],
     "talk": {
      "start": "p1",
@@ -79,25 +79,51 @@
       "p1": {
        "who": "pal",
        "say": [
-        "\"Go on, then. You haven't got the guts.\""
+        "He's flat on his back. He's purple. \"That's a red, that,\" he says. \"That was dangerous. You'll have to send me off.\""
        ],
        "replies": [
         {
+         "id": "touch",
+         "label": "\"You never touched him.\"",
+         "tone": "honest",
+         "goto": "p2"
+        },
+        {
          "id": "red",
          "label": "Show him the red.",
-         "tone": "brave",
+         "tone": "kind",
          "end": "red"
         },
         {
+         "id": "play",
+         "label": "\"Play on.\"",
+         "tone": "cold",
+         "end": "nothing"
+        }
+       ]
+      },
+      "p2": {
+       "who": "pal",
+       "say": [
+        "\"I MEANT to, though,\" he says. He's not getting up."
+       ],
+       "replies": [
+        {
          "id": "yellow",
-         "label": "Yellow. Just.",
+         "label": "\"All right. Yellow.\"",
          "tone": "calm",
          "end": "yellow"
         },
         {
-         "id": "nothing",
-         "label": "Play on.",
-         "tone": "reckless",
+         "id": "red",
+         "label": "Show him the red.",
+         "tone": "kind",
+         "end": "red"
+        },
+        {
+         "id": "play",
+         "label": "\"Play on.\"",
+         "tone": "cold",
          "end": "nothing"
         }
        ]
@@ -106,15 +132,15 @@
      "ends": {
       "red": [
        {
-        "text": "The whole pitch goes up. He walks off slowly, applauding you, and asks for the card. You give it to him. He's going to frame it.",
+        "text": "He's off before it's out of your pocket. He's got a coat on, and a bacon roll, and he's sat on a cool box. The other ten want a word with you about it. It's quite a long word.",
         "effects": {
-         "fans": 2
+         "fans": -2
         },
         "npc": [
          {
           "slot": "pal",
-          "bond": 4,
-          "respect": 6
+          "bond": 6,
+          "respect": 2
          }
         ],
         "remember": [
@@ -133,20 +159,44 @@
       ],
       "yellow": [
        {
-        "text": "The other team surrounds you. You book three of them for that. It's the longest charity match in history.",
+        "text": "\"What do I get for two?\" he says. He gets up, and he boots the ball over the hedge. He's walking before it's come down. \"Disgraceful,\" he's saying. He's nearly running.",
+        "effects": {
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 5,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "got-sent-off-by-me",
+          "strength": 3
+         }
+        ],
         "arc": {
          "set": {
-          "path": "soft"
+          "path": "red"
          }
         }
        }
       ],
       "nothing": [
        {
-        "text": "Their striker's mum comes on to the pitch to tell you what she thinks. She's right.",
+        "text": "He gets up in about four goes. He does the last twenty minutes holding on to a post. He won't look at you. You don't think he can see you.",
         "effects": {
-         "fans": -1
+         "fans": 1
         },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": -4,
+          "grudge": 4
+         }
+        ],
         "arc": {
          "set": {
           "path": "soft"
@@ -165,22 +215,22 @@
      }
     ]
    },
-   "hint": "A Sunday morning with a whistle"
+   "hint": "It's Sunday, and you've got the whistle"
   },
   {
    "id": "crf2-1d-deep",
-   "title": "The pub after",
+   "title": "Gutted",
    "stage": "3d",
    "after": {
     "beat": "crf2-1-red",
     "weeks": [
-     0,
-     1
+     1,
+     2
     ]
    },
    "event": {
     "id": "arc-crf2-1d-deep",
-    "title": "The pub after",
+    "title": "Gutted",
     "category": "family",
     "place": "town:pub",
     "size": "small",
@@ -194,90 +244,173 @@
      ]
     },
     "setup": [
-     "The pub after the charity match. {pal.short} is at the bar with the other lot, and he isn't looking at you."
+     "{if arc.path=='red'}The Sunday league have given him six weeks for it. He's stood at the bar, telling everybody. He's got a big flat box with him, from the garden centre.{/if}",
+     "{if arc.path=='soft'}{pal.short}'s in the low chair by the fire. He's been in it since Sunday. His pint's on the floor, and he can't get down to it.{/if}"
     ],
     "talk": {
-     "start": "a",
+     "start": {
+      "if": "arc.path=='red'",
+      "then": "a",
+      "else": "b"
+     },
      "nodes": {
       "a": {
        "who": "pal",
        "say": [
-        "His mate leans over. \"He's been told he's banned for six weeks by the Sunday league. For a charity match. Because of you.\""
+        "\"SIX WEEKS,\" he's saying. \"I'm gutted. Honestly. I'm absolutely gutted.\" It's a hammock."
        ],
        "replies": [
         {
-         "id": "drink",
-         "label": "Buy him a pint and stand next to him.",
+         "id": "ring",
+         "label": "\"Give me their number.\"",
          "tone": "kind",
-         "end": "drink"
+         "end": "ring"
         },
         {
-         "id": "league",
-         "label": "Ring the Sunday league for him.",
-         "tone": "brave",
-         "end": "league"
+         "id": "well",
+         "label": "\"You look well on it.\"",
+         "tone": "confident",
+         "end": "well"
+        },
+        {
+         "id": "eight",
+         "label": "\"I could make it eight.\"",
+         "tone": "reckless",
+         "end": "eight"
+        }
+       ]
+      },
+      "b": {
+       "who": "pal",
+       "say": [
+        "\"I was LYING there,\" he says. \"All you had to do was get it out of your pocket.\""
+       ],
+       "replies": [
+        {
+         "id": "pass",
+         "label": "Pass him his pint.",
+         "tone": "kind",
+         "end": "pass"
+        },
+        {
+         "id": "touch",
+         "label": "\"You never touched him.\"",
+         "tone": "honest",
+         "end": "touch"
         },
         {
          "id": "leave",
-         "label": "Go home.",
-         "tone": "calm",
-         "end": "leave"
+         "label": "\"Twenty minutes, it was.\"",
+         "tone": "cold",
+         "end": "twenty"
         }
        ]
       }
      },
      "ends": {
-      "drink": [
+      "ring": [
        {
-        "text": "He drinks half before he says anything. \"Fair red,\" he says. \"Don't tell anyone I said.\"",
+        "text": "\"No,\" he says. \"No, no. Hang on. Don't do that.\" You ring them. You get it down to a week. On the Sunday he's stood on that pitch in the rain, and he's looking at you over the hedge.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": -4,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "ring"
+         }
+        }
+       }
+      ],
+      "well": [
+       {
+        "text": "\"I'm GUTTED,\" he says. He's asleep by nine o'clock, stood up, with his arm round the hammock.",
         "npc": [
          {
           "slot": "pal",
           "bond": 5
          }
         ],
-        "remember": [
-         {
-          "slot": "pal",
-          "tag": "bought-me-a-pint-after-the-red",
-          "strength": 2
-         }
-        ],
         "arc": {
          "set": {
-          "deep": "drink"
+          "deep": "well"
          }
-        },
-        "cutscene": "cs-pub-corner"
+        }
        }
       ],
-      "league": [
+      "eight": [
        {
-        "text": "They cut it to two weeks. He finds out and doesn't know what to do with his face.",
+        "text": "\"Could you?\" he says. Then he has a look round, in case anybody heard him. \"Say I swore,\" he says.",
+        "effects": {
+         "reputation": -2
+        },
         "npc": [
          {
           "slot": "pal",
-          "bond": 4,
-          "respect": 3
+          "bond": 9
          }
         ],
         "arc": {
          "set": {
-          "deep": "league"
+          "deep": "eight"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
-      "leave": [
+      "pass": [
        {
-        "text": "You let it go, and get on with your day.",
+        "text": "\"Ta,\" he says. He needs both hands for it. \"It's only my knees,\" he says. \"And my back. And this arm.\"",
+        "effects": {
+         "energy": -1
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 6,
+          "grudge": -3
+         }
+        ],
         "arc": {
          "set": {
-          "deep": "leave"
+          "deep": "pass"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
+       }
+      ],
+      "touch": [
+       {
+        "text": "\"I know I never TOUCHED him,\" he says. \"I couldn't REACH him.\" It goes a bit quiet. Somebody puts another log on.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 1,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "touch"
+         }
+        }
+       }
+      ],
+      "twenty": [
+       {
+        "text": "\"Was it?\" he says. \"It felt like a week on Tuesday.\" He's trying to get the glass with his foot. You leave him to it.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "twenty"
+         }
+        }
        }
       ]
      }
@@ -291,29 +424,29 @@
      }
     ]
    },
-   "hint": "Your mate is in the pub after the charity match"
+   "hint": "{pal.short}'s in the pub"
   },
   {
    "id": "crf2-2-again",
-   "title": "The rematch",
+   "title": "He's got two whistles",
    "stage": "phone",
    "after": {
-    "beat": "crf2-1-red",
-    "seasons": [
-     1,
-     1
+    "beat": "crf2-1d-deep",
+    "weeks": [
+     14,
+     28
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-crf2-2-again",
-    "title": "The rematch",
+    "title": "He's got two whistles",
     "category": "family",
-    "place": "home:sofa",
+    "place": "town:rec",
     "size": "small",
     "rarity": "callback",
-    "template": "text-thread",
-    "screen": "card",
+    "template": "talk-scene",
+    "screen": "telltale",
     "speaker": "pal",
     "trigger": {
      "when": [
@@ -321,117 +454,168 @@
      ]
     },
     "setup": [
-     "A season on. {pal.short}: \"Charity match again. They've asked for you to ref. I've asked for a different ref. They said no.\"",
-     "{if arc.deep=='drink'}He still says it was a fair red, when nobody's listening.{/if}"
+     "There's another one on, for the lifeboat. {pal.short}'s not playing. He's the ref. He's got the proper shorts, and he's got two whistles. He wants you in the middle for twenty minutes. The gaffer'd go through the roof."
     ],
-    "choices": [
-     {
-      "id": "ref",
-      "label": "\"I'll be there. Behave.\"",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='red'",
-        "text": "He behaves for sixty-nine minutes. In the seventieth he looks at you, very deliberately, and doesn't tackle anyone. The whole pitch claps.",
-        "effects": {
-         "fans": 2
-        },
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 6,
-          "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "pal",
-          "tag": "sent-me-off-at-the-charity-match",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "the-red"
-        },
-        "book": {
-         "tag": "the-framed-red-card",
-         "strength": 2
-        }
-       },
-       {
-        "text": "They give you a new whistle with \"PLEASE\" engraved on it.",
-        "effects": {
-         "fans": 1
-        },
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "the-whistle"
-        }
-       }
-      ]
-     },
-     {
-      "id": "no",
-      "label": "\"Get someone else.\"",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='red'",
-        "text": "He sends a photo from the match: the framed red card, held up at the side of the pitch.",
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 4,
-          "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "pal",
-          "tag": "sent-me-off-at-the-charity-match",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "the-red"
-        },
-        "book": {
-         "tag": "the-framed-red-card",
-         "strength": 2
-        }
-       },
-       {
-        "text": "\"They said you were the worst ref they'd ever had,\" he says. \"They meant it nicely.\"",
-        "effects": {
-         "fans": 1
-        },
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "the-whistle"
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "pal",
       "pick": "pal"
      }
-    ]
+    ],
+    "talk": {
+     "start": "q1",
+     "nodes": {
+      "q1": {
+       "who": "pal",
+       "say": [
+        "\"I can send anybody off,\" he says. \"ANYBODY. It's brilliant.\""
+       ],
+       "replies": [
+        {
+         "id": "play",
+         "label": "\"Go on, then. Twenty minutes.\"",
+         "tone": "kind",
+         "end": "play"
+        },
+        {
+         "id": "miss",
+         "label": "\"Don't you miss it?\"",
+         "tone": "honest",
+         "goto": "q2"
+        },
+        {
+         "id": "no",
+         "label": "\"The gaffer'd kill me.\"",
+         "tone": "calm",
+         "end": "no"
+        }
+       ]
+      },
+      "q2": {
+       "who": "pal",
+       "say": [
+        "\"What, running?\" he says."
+       ],
+       "replies": [
+        {
+         "id": "play",
+         "label": "\"Go on, then. Twenty minutes.\"",
+         "tone": "kind",
+         "end": "play"
+        },
+        {
+         "id": "no",
+         "label": "\"I can't, mate. The gaffer.\"",
+         "tone": "calm",
+         "end": "no"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "play": [
+       {
+        "if": "arc.path=='red'",
+        "text": "You've been on four minutes. You ask him if that was a throw. He gets the red out. It's the same one. He's had it in his wallet. It's on somebody's phone by teatime, and the gaffer's got a phone.",
+        "effects": {
+         "boss": -3,
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 10,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "sent-him-off-for-a-throw-in",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-red"
+        },
+        "book": {
+         "tag": "the-framed-red-card",
+         "strength": 2
+        }
+       },
+       {
+        "text": "You've been on four minutes. Their centre half goes right through you. You're flat on your back. \"Play on,\" says {pal.short}. \"He never touched you.\" The gaffer's seen it by teatime. He's watched it nine times.",
+        "effects": {
+         "boss": -3,
+         "fans": 2,
+         "energy": -4
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 8,
+          "grudge": -8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "played-on-when-he-was-down",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-whistle"
+        }
+       }
+      ],
+      "no": [
+       {
+        "if": "arc.path=='red'",
+        "text": "He sends you off anyway. It's in his report. It says it's for not coming. You get a copy in the post. He's photocopied the red card as well. It's come out grey.",
+        "effects": {
+         "boss": 1
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 2,
+          "respect": 1
+         }
+        ],
+        "arc": {
+         "end": "the-red"
+        },
+        "book": {
+         "tag": "the-framed-red-card",
+         "strength": 2
+        },
+        "snub": "pal"
+       },
+       {
+        "text": "He does the whole ninety, and he never goes out of the centre circle. He sends you a picture of his legs, after. There's not a mark on them.",
+        "effects": {
+         "boss": 1
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 1,
+          "grudge": -2
+         }
+        ],
+        "arc": {
+         "end": "the-whistle"
+        },
+        "snub": "pal"
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, the charity match again"
+   "hint": "There's another charity match"
   }
  ]
 }

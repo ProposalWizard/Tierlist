@@ -1,8 +1,8 @@
 {
  "id": "arc-the-wall",
- "title": "The wall",
+ "title": "It's only a wall",
  "owner": "mum",
- "summary": "Your old primary school wants to paint you on the playground wall. Your mum has already said yes. The painter has never seen you play. A season on, the kids have added something.",
+ "summary": "Your mum's rung up to say it's only a wall. It's at your old school, round by the bins. There's a man up a ladder, doing you on it, eight foot high. She was going to ask you. He's ever so good. He does dragons, mostly.",
  "size": "small",
  "about": {
   "who": [
@@ -40,25 +40,25 @@
  "ends": [
   {
    "id": "the-mural",
-   "title": "The mural",
-   "text": "There's a painting of you on your old primary school's playground wall. It looks a bit like you. The kids have given you a moustache."
+   "title": "Mostly you",
+   "text": "You're on the wall at your old school, by the bins. It's mostly you."
   },
   {
    "id": "no-wall",
-   "title": "No wall",
-   "text": "You said no to the playground wall. They painted a rainbow instead. It's a very good rainbow."
+   "title": "Boots",
+   "text": "There's a pair of boots on the wall at your old school. The big ones tell the little ones who's in them."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "wal-1-ask",
-   "title": "The wall",
+   "title": "It's only a wall",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-wal-1-ask",
-    "title": "The wall",
+    "title": "It's only a wall",
     "category": "family",
     "place": "home:sofa",
     "size": "small",
@@ -72,7 +72,7 @@
      ]
     },
     "setup": [
-     "{mum.short}: \"Your old school wants to paint you on the playground wall. I've already said yes. The man doing it does dragons, mostly.\""
+     "It's your mum. She's stood outside somewhere. It's windy."
     ],
     "talk": {
      "start": "m1",
@@ -80,25 +80,65 @@
       "m1": {
        "who": "mum",
        "say": [
-        "\"He wants a photo. Not a posh one. One of you as a lad, in the old kit. I've got just the one.\" You know which one. It has a bowl cut."
+        "\"Now look, it's only a wall,\" she says."
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"What's only a wall?\"",
+         "tone": "calm",
+         "goto": "m2"
+        },
+        {
+         "id": "done",
+         "label": "\"Mum. What have you done?\"",
+         "tone": "honest",
+         "goto": "m2"
+        }
+       ]
+      },
+      "m2": {
+       "who": "mum",
+       "say": [
+        "\"At your old school. By the bins. They want you on it.\" She's shouting up at somebody. \"He says, have your ears always been like that?\""
+       ],
+       "replies": [
+        {
+         "id": "who",
+         "label": "\"Who does?\"",
+         "tone": "calm",
+         "goto": "m3"
+        },
+        {
+         "id": "ears",
+         "label": "\"Like WHAT?\"",
+         "tone": "fiery",
+         "goto": "m3"
+        }
+       ]
+      },
+      "m3": {
+       "who": "mum",
+       "say": [
+        "\"The man. He's up his ladder. Oh, I was GOING to ask you.\" Something's scraping. \"He does dragons, mostly. He's done your boots. They're lovely, your boots.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Go on, then. Send him the bowl cut.\"",
-         "tone": "brave",
+         "label": "\"What photo's he got?\"",
+         "tone": "kind",
          "end": "yes"
         },
         {
          "id": "new",
-         "label": "\"Send him a new one. Please.\"",
-         "tone": "calm",
+         "label": "\"Not the bowl cut, Mum.\"",
+         "tone": "honest",
          "end": "new"
         },
         {
          "id": "no",
-         "label": "\"Mum. No. Ask them to paint something else.\"",
-         "tone": "honest",
+         "label": "\"Tell him to come down.\"",
+         "tone": "cold",
          "end": "no"
         }
        ]
@@ -107,14 +147,14 @@
      "ends": {
       "yes": [
        {
-        "text": "The man who does dragons paints the bowl cut eight feet high. The whole school comes out to watch the last brushstroke.",
+        "text": "It goes quiet. \"It's a nice one,\" she says. It's the one with the bowl cut.",
         "effects": {
-         "fans": 2
+         "fans": 1
         },
         "npc": [
          {
           "slot": "mum",
-          "bond": 6
+          "bond": 5
          }
         ],
         "remember": [
@@ -133,11 +173,14 @@
       ],
       "new": [
        {
-        "text": "She sends the bowl cut anyway. \"He liked it better.\"",
+        "text": "\"No,\" she says. \"No. NOT THE BOWL CUT!\" she shouts, up the ladder. She comes back on. \"Sorry, love. He says it's a bit late.\"",
+        "effects": {
+         "fans": 1
+        },
         "npc": [
          {
           "slot": "mum",
-          "bond": 2
+          "bond": 3
          }
         ],
         "arc": {
@@ -149,7 +192,7 @@
       ],
       "no": [
        {
-        "text": "\"Fine. A rainbow.\" She sounds like she's been told she can't have a dog.",
+        "text": "She tells him. You can hear him coming down it, one rung at a time. \"He's only done your boots,\" she says. \"What are they meant to do with BOOTS?\"",
         "npc": [
          {
           "slot": "mum",
@@ -175,12 +218,12 @@
      }
     ]
    },
-   "hint": "Your old school has an idea",
+   "hint": "It's your mum. She's outdoors",
    "cutscene": "cs-drive-call"
   },
   {
    "id": "wal-1d-deep",
-   "title": "The painter",
+   "title": "Don't mention the tail",
    "stage": "phone",
    "after": {
     "beat": "wal-1-ask",
@@ -191,7 +234,7 @@
    },
    "event": {
     "id": "arc-wal-1d-deep",
-    "title": "The painter",
+    "title": "Don't mention the tail",
     "category": "family",
     "place": "town:school",
     "size": "small",
@@ -205,42 +248,96 @@
      ]
     },
     "setup": [
-     "The man painting the playground wall rings your mum, and your mum rings you. He's got your shoulders and he's stuck on your face. He wants you to come and stand still for an hour."
+     "{if arc.path=='yes'}The playground, after the bell. You're on the wall, by the bins, eight foot high. You've got the bowl cut. You've got a tail.{/if}",
+     "{if arc.path=='no'}The playground, after the bell. There's a pair of boots on the wall, by the bins. They stop at the ankle. The little ones won't go near them.{/if}"
     ],
     "talk": {
-     "start": "a",
+     "start": {
+      "if": "arc.path=='yes'",
+      "then": "a",
+      "else": "b"
+     },
      "nodes": {
       "a": {
        "who": "mum",
        "say": [
-        "\"I've told him you'll come Wednesday,\" says your mum."
+        "\"Right. Don't mention the tail,\" says your mum."
        ],
        "replies": [
         {
-         "id": "go",
-         "label": "Go and stand still for an hour.",
-         "tone": "kind",
-         "end": "go"
-        },
-        {
-         "id": "photo",
-         "label": "Send him a photo.",
-         "tone": "calm",
-         "end": "photo"
-        },
-        {
-         "id": "no",
-         "label": "\"Mum, no.\"",
+         "id": "why",
+         "label": "\"Why have I got a tail?\"",
          "tone": "honest",
-         "end": "no"
+         "goto": "a2"
+        },
+        {
+         "id": "green",
+         "label": "\"It's GREEN.\"",
+         "tone": "fiery",
+         "goto": "a2"
+        }
+       ]
+      },
+      "a2": {
+       "who": "mum",
+       "say": [
+        "\"He does dragons. He got to the bottom of your back, and he didn't stop.\" She's holding his ladder for him. \"He's only one tin left. He can do your face, or he can do that.\""
+       ],
+       "replies": [
+        {
+         "id": "face",
+         "label": "\"Do the face. Leave the tail.\"",
+         "tone": "brave",
+         "end": "tail"
+        },
+        {
+         "id": "tail",
+         "label": "\"Nah. Get rid of the tail.\"",
+         "tone": "calm",
+         "end": "leg"
+        },
+        {
+         "id": "off",
+         "label": "\"I'll be in the car, Mum.\"",
+         "tone": "cold",
+         "end": "off"
+        }
+       ]
+      },
+      "b": {
+       "who": "mum",
+       "say": [
+        "\"Well, they can't have BOOTS,\" says your mum. \"One of them thinks it's a ghost.\" The man's got his brush in his hand. He's looking at you."
+       ],
+       "replies": [
+        {
+         "id": "rest",
+         "label": "\"Go on, then. Do the rest of me.\"",
+         "tone": "kind",
+         "end": "rest"
+        },
+        {
+         "id": "rainbow",
+         "label": "\"Can he not do a rainbow?\"",
+         "tone": "calm",
+         "end": "rainbow"
+        },
+        {
+         "id": "over",
+         "label": "\"Paint over them.\"",
+         "tone": "cold",
+         "end": "gone"
         }
        ]
       }
      },
      "ends": {
-      "go": [
+      "tail": [
        {
-        "text": "The kids come out at break and watch you stand still. He gets your nose right at the third go.",
+        "text": "You've got to stand still for it, an hour and a half. He does it with his tongue out. It's a good face. It's better than yours.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "mum",
@@ -256,38 +353,102 @@
         ],
         "arc": {
          "set": {
-          "deep": "go"
+          "deep": "tail"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
-      "photo": [
+      "leg": [
        {
-        "text": "He paints from the photo. The nose is a bit wrong.",
+        "text": "He paints it out. You've got one very wide leg. He's got none left for your face, so you've got eyes.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 1
+         }
+        ],
         "arc": {
          "set": {
-          "deep": "photo"
+          "deep": "leg"
          }
         },
         "cutscene": "cs-handshake"
        }
       ],
-      "no": [
+      "off": [
        {
-        "text": "Your mum goes very quiet.",
+        "text": "She comes and knocks on the window after a bit. \"He says thanks for coming,\" she says. He's put wings on.",
+        "effects": {
+         "energy": 2
+        },
         "npc": [
          {
           "slot": "mum",
+          "bond": -4,
           "grudge": 3
          }
         ],
         "arc": {
          "set": {
-          "deep": "no"
+          "deep": "wings"
          }
         },
         "snub": "mum",
+        "cutscene": "cs-drive-past"
+       }
+      ],
+      "rest": [
+       {
+        "text": "He's up that ladder before you've finished. He's had your legs mixed up since Tuesday. Your mum rings you at teatime. \"Right, now don't be cross,\" she says. \"It's about a tail.\"",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "yes",
+          "deep": "tail"
+         }
+        }
+       }
+      ],
+      "rainbow": [
+       {
+        "text": "\"Out of BOOTS?\" says the man. It's the only thing he's said. He does it, though. It comes out of the left one and goes in the right one.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "rainbow"
+         }
+        },
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "gone": [
+       {
+        "text": "He goes over them in white. He says it's the same white. It isn't. You can see them when it rains.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -3,
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "gone"
+         }
+        },
         "cutscene": "cs-drive-past"
        }
       ]
@@ -302,23 +463,23 @@
      }
     ]
    },
-   "hint": "The painter wants a photo of you"
+   "hint": "Your mum wants you down at the school"
   },
   {
    "id": "wal-2-kids",
-   "title": "The playground",
+   "title": "Somebody's been at it",
    "stage": "phone",
    "after": {
-    "beat": "wal-1-ask",
-    "seasons": [
-     1,
-     1
+    "beat": "wal-1d-deep",
+    "weeks": [
+     7,
+     16
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-wal-2-kids",
-    "title": "The playground",
+    "title": "Somebody's been at it",
     "category": "family",
     "place": "home:sofa",
     "size": "small",
@@ -332,37 +493,99 @@
      ]
     },
     "setup": [
-     "A season on, your mum sends a photo from the school gates.",
-     "{if arc.path=='yes'}The bowl cut, eight feet high. Someone has drawn a moustache on it in chalk.{/if}{if arc.path=='no'}The rainbow. Underneath it, in chalk, someone has written your name anyway.{/if}",
-     "{if arc.deep=='go'}The nose on the wall is right because you stood still.{/if}",
-     "{if arc.deep=='photo'}The nose on the wall is a bit wrong.{/if}"
+     "\"somebodys been at your wall\"",
+     "{if arc.path=='yes'}It's chalk. You've got a moustache. You've got a speech bubble. It says WHERE'S MY DINNER.{/if}",
+     "{if arc.deep=='rainbow'}It's chalk. There's an arrow going to the boots, with your name on. They've had two goes at spelling it.{/if}",
+     "{if arc.deep=='gone'}It's been raining. You can see the boots. Somebody's drawn round them in chalk, and put WHO IS IT.{/if}",
+     "\"shall i have it washed off\""
     ],
     "choices": [
      {
       "id": "visit",
-      "label": "Go and see it.",
+      "label": "Go and have a look.",
       "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.path=='yes'",
-        "text": "Break time. A hundred kids. One of them points at you, then at the wall, then at you. \"Where's your moustache?\"",
+        "if": "arc.deep=='tail'",
+        "text": "It's playtime. There's about a hundred of them. One little lad looks at you, and he looks at the wall. Then he goes round the back of you. \"Where's it gone?\" he says.",
         "effects": {
-         "fans": 2
+         "fans": 2,
+         "energy": -4
         },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 3
+         }
+        ],
         "arc": {
          "end": "the-mural"
         },
         "unlock": "town-mural"
        },
        {
-        "text": "The rainbow's very good. The kids show you your name in chalk, proudly. You sign the wall under it.",
+        "if": "arc.deep=='leg'",
+        "text": "It's playtime. There's about a hundred of them. A little girl looks at the wall, and she looks at your leg. \"Is it better now?\" she says.",
         "effects": {
-         "fans": 1
+         "fans": 2,
+         "energy": -4
         },
         "npc": [
          {
           "slot": "mum",
-          "bond": -1
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "the-mural"
+        },
+        "unlock": "town-mural"
+       },
+       {
+        "if": "arc.path=='yes'",
+        "text": "It's playtime. There's about a hundred of them, and they've all stopped. \"Go on. Do it, then,\" says one of them. He wants to see you fly.",
+        "effects": {
+         "fans": 2,
+         "energy": -4
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "the-mural"
+        },
+        "unlock": "town-mural"
+       },
+       {
+        "if": "arc.deep=='rainbow'",
+        "text": "It's playtime. They all come and stand round you. \"You've got a TOP HALF,\" says one of them.",
+        "effects": {
+         "fans": 2,
+         "energy": -4
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "end": "no-wall"
+        }
+       },
+       {
+        "text": "It's playtime. It's dry. \"They only come out in the rain,\" one of them tells you. \"You've got to wait.\" There's six of them sat there with their packed lunches, waiting.",
+        "effects": {
+         "fans": 1,
+         "energy": -4
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 2
          }
         ],
         "arc": {
@@ -373,26 +596,20 @@
      },
      {
       "id": "laugh",
-      "label": "Send back a laughing face.",
-      "tone": "calm",
+      "label": "\"Yeah. Wash it off, Mum\"",
+      "tone": "cold",
       "outcomes": [
        {
         "if": "arc.path=='yes'",
-        "text": "\"I'm not having it cleaned,\" says your mum. \"It suits you.\"",
+        "text": "It comes off. So does your left boot. \"he says it was only indoor paint\" \"he does a lot of vans\"",
         "effects": {
-         "fans": 2
+         "fans": -1,
+         "energy": 2
         },
         "npc": [
          {
           "slot": "mum",
-          "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mum",
-          "tag": "stood-for-the-painter",
-          "strength": 2
+          "bond": -2
          }
         ],
         "arc": {
@@ -401,16 +618,17 @@
         "unlock": "town-mural"
        },
        {
-        "text": "\"It's a lovely rainbow,\" says your mum, for the hundredth time.",
+        "text": "\"its chalk\" \"itll come off when it rains\" It rains. The boots are still there.",
+        "effects": {
+         "energy": 2,
+         "fans": -1
+        },
         "npc": [
          {
           "slot": "mum",
           "bond": -1
          }
         ],
-        "effects": {
-         "fans": 1
-        },
         "arc": {
          "end": "no-wall"
         }
@@ -426,63 +644,7 @@
      }
     ]
    },
-   "hint": "A season on, the playground"
-  },
-  {
-   "id": "the-wall-cs-seen",
-   "title": "The playground wall",
-   "hint": "The playground wall",
-   "after": {
-    "beat": "wal-1-ask",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-drive-past",
-   "event": {
-    "id": "arc-the-wall-cs-seen",
-    "title": "The playground wall",
-    "category": "story",
-    "place": "home:sofa",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "mum",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "You drive past your old school. Through the railings, a painter on a ladder is filling in your shirt on the playground wall."
-    ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
-       {
-        "text": "Your mum is standing under the ladder pointing at things.",
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "mum",
-      "pick": "mum"
-     }
-    ]
-   }
+   "hint": "Your mum's sent you a photo"
   }
  ]
 }

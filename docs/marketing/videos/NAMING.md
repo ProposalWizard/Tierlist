@@ -1,5 +1,15 @@
 # Video codes, file names and folders (Harry, 9 and 14 Dec 2026) - READ BEFORE NAMING OR FILING ANY VIDEO
 
+## Since 25 Dec 2026 the content hub hands out the numbers
+https://hub.knowitball.workers.dev holds every video with its number, and it is the one place that gives a new one (shorts, long videos
+and statics each count for themselves).
+- **Your chat has the hub's tools** (`today`, `find`, `save_video`, `upload` ...): make a new video there first, and use the number it gives.
+  Put the finished file there too: `upload` gives you the command.
+- **Your chat doesn't have them:** take the next free number as before, and tell Harry or Mikey in one line that the video still has to go
+  into the hub under that number.
+- What was in the lists on 25 Dec is in the hub already: shorts 001 to 217, long videos 001 to 026. A series is a field of its own there,
+  so long 022, 023 and 024 (three series of shorts) are not used for videos.
+
 ## The rules (14 Dec 2026, they replace anything below that disagrees)
 1. **Every single video gets its own 3-digit code, in the order it was made.** Even videos of the same idea or series (every last-to-win
    video has its own code). Harry: "EVERY single video gets its own code - in chronological order of creation".
@@ -59,6 +69,19 @@ e.g. `001 - The Haaland Paradox - Short - Clock hook - v3 - 9x16.mp4`
 | 011 | Secretly The Best (Gyokeres) (was 002 on its file, a clash; renamed 14 Dec) | v48-secretly-best | yes | no |
 | 012 | The Keeper Town (Roblox AI Animations series; was 003 on its file) | v46-keeper-town | yes | no |
 | 013 | The Match Never Ends (Roblox AI Animations series; was 004 on its file) | v47-match-never-ends | yes | no |
+| 014 | Champions League Imperialism | ucl-imperialism | not yet | yes |
+| 015 | Premier League Past & Present Imperialism | pl-past-present-imperialism | not yet | yes |
+| 016 | ChatGPT vs Claude Make Football Manager 27 | v77-gpt-vs-claude-fm27 | not yet | yes |
+| 017 | I Made ChatGPT Play Football Against Claude | v78-ai-trains-football | not yet | yes |
+| 018 | I Gave Claude and ChatGPT the Man United Job | v79-ai-saves-man-united | not yet | yes |
+| 019 | ChatGPT vs Claude: Who Makes the Better Football Advert? | v80-ai-football-ad | not yet | yes |
+| 020 | One on ones with Mikey (working name until it is filmed) | v64 | not yet | yes |
+| 021 | I'm Making My Own Football Game (I Can't Code) | v66-series-ep0-trailer | not yet | yes |
+| 022 | How We Made The Game series (devlog shorts, one bug each) | v81-devlog-shorts | yes | no |
+| 023 | 3D Shorts series: every short in the 240 list (true stories, why and how, what if, block world, could they, no words), all with this code and their own title | tools/shorts3d | yes | no |
+| 024 | Our weekly football cartoon (442oons style, no name yet): every episode, each with its own title | v84-gaffers-arms, tools/shorts3d/episodes/t0* | yes | no |
+| 025 | How Does A Saudi Takeover Fix Man United? (out since 7 Dec, had no code) | v33-utd-saudi | no | yes |
+| 026 | Why Does Cunha Fall When He Shoots? (out since 7 Dec, had no code) | v31-cunha-slip | no | yes |
 
 
 Codes 005-010 written down 14 Dec 2026 from the names already on Frame.io. 004 is not in this register: check before reusing it (a short-form file uses 004).

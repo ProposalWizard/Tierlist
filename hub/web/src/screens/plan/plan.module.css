@@ -1,0 +1,184 @@
+/* ---- what needs you ---- */
+.needs { background: var(--soft); border-radius: var(--r2); margin-bottom: 18px; padding: 2px 6px 2px 14px; }
+.needs li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 11px; align-items: center; min-height: 46px; padding: 4px 0; }
+.needs li + li, .needs > button { border-top: 1px solid var(--line); }
+.needs > button { width: 100%; justify-content: flex-start; padding: 0 0 0 30px; min-height: 40px; border-radius: 0; }
+.needs svg { width: 19px; height: 19px; color: var(--dim); }
+.needs p { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.35; overflow-wrap: anywhere; }
+.needs p b { font-weight: 600; }
+.needs p span { color: var(--dim); }
+/* On a phone the reason has its own line, and a long title takes two: videos of one series start with the same words. */
+@media (max-width: 860px) {
+  .needs p { display: grid; } .needs .name:not(:last-child) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .needs p span { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+}
+.needs li > svg.bad { color: var(--bad); } .needs li > svg.warn { color: var(--warn); }
+.yes { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; align-items: start; }
+.reel { display: flex; gap: 8px; overflow-x: auto; border-radius: var(--r2); background: var(--soft); }
+.reel video, .reel img { width: 100%; flex: none; max-height: 62dvh; object-fit: contain; background: #000; }
+.words { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.words p { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--dim); font-size: 14px; }
+.words p span { display: inline-flex; align-items: center; gap: 7px; }
+.words div { white-space: pre-wrap; }
+@media (max-width: 860px) { .yes { grid-template-columns: minmax(0, 1fr); } .reel video, .reel img { max-height: 44dvh; } }
+.jobs li { display: flex; align-items: center; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.jobs li > div { flex: 1; overflow-wrap: anywhere; }
+.jobs b { font-weight: 600; }
+.jobs p { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 14px; margin-top: 3px; }
+.jobs p button { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---- the table ---- */
+.table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; margin-bottom: 8px; }
+.table th { text-align: left; font-weight: 500; padding: 0; }
+.table thead th { position: sticky; top: 0; z-index: 3; height: 54px; background: var(--bg); border-bottom: 1px solid var(--line); font-size: 14px; color: var(--dim); }
+.head { display: flex; align-items: center; justify-content: space-between; }
+.head button { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; }
+.head svg { width: 15px; height: 15px; }
+.table th[aria-sort="ascending"] button, .table th[aria-sort="descending"] button { color: var(--ink); font-weight: 600; }
+@media (hover: hover) { .head button:hover { color: var(--ink); } }
+.lit { color: var(--ink); background: var(--wash); }
+.line td { padding: 9px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.line .name { padding-right: 18px; position: relative; }
+@media (hover: hover) { .line:hover td { background: color-mix(in oklab, var(--soft) 62%, transparent); } }
+.line.on td { background: var(--wash); }
+.moved td, .card.moved, .bcard.moved { background: var(--wash); transition: background-color .2s; }
+.tick { min-height: 44px; width: 34px; justify-content: flex-start; }
+.pic { width: 62px; height: 40px; }
+.title { font-weight: 600; line-height: 1.3; text-decoration: none; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.title::after { content: ""; position: absolute; inset: 0; }
+@media (hover: hover) { .title:hover { text-decoration: underline; } }
+.code { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 14px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.code b { font-weight: 600; }
+.good { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+.dotted { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; padding-right: 14px; }
+.dotted svg { width: 17px; height: 20px; }
+/* The arrows of the three lists show on the row you point at, and on the one you are in. Their place is kept, so nothing moves. */
+@media (hover: hover) { .line:not(:hover) select:not(:focus-visible) + svg { opacity: 0; } }
+.dot { width: 9px; height: 9px; border-radius: 3px; background: var(--c); flex: none; }
+/* In a menu a dot takes the width of an icon, so all the words start at the same place. */
+.mdot { flex: none; width: 18px; display: grid; place-items: center; }
+.when { display: flex; align-items: center; min-height: 44px; width: 100%; border: 1px solid transparent; border-radius: var(--r); padding: 2px 6px; margin-left: -7px; }
+@media (hover: hover) { .can:hover { border-color: var(--edge); } }
+.can[aria-expanded="true"] { border-color: var(--act); }
+.dw { display: grid; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dw small { color: var(--dim); }
+.late, .late small { color: var(--warn); }
+.dline { display: inline-flex; gap: 6px; align-items: baseline; }
+.dline small { font-size: inherit; }
+.group th { padding: 22px 0 8px; border-bottom: 1px solid var(--line); }
+.gname { display: inline-flex; align-items: center; gap: 8px; font: 700 17px/1.2 var(--head); color: var(--ink); }
+.gname i { font-style: normal; font-weight: 500; color: var(--dim); }
+.rest td { height: 56px; }
+.table tfoot td { position: sticky; bottom: 0; z-index: 3; background: var(--bg); border-top: 1px solid var(--line); padding: 6px 0; }
+.quick { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; column-gap: 0; align-items: center; font-size: 14px; color: var(--dim); }
+.quick > svg { width: 20px; height: 20px; }
+.quick input { font-size: 16px; }
+.quick > span:not(:empty) { padding-left: 14px; }
+.bulk { overflow: visible; }
+.bar { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 16px; padding: 4px 0; }
+.bar > b { font-weight: 600; margin-right: 6px; white-space: nowrap; }
+.bar > :last-child { margin-left: auto; }
+
+/* ---- the same on a phone ---- */
+.cards { border-top: 1px solid var(--line); }
+.card { position: relative; display: grid; grid-template-columns: 62px minmax(0, 1fr) 36px; gap: 1px 12px; padding: 11px 0 12px; border-bottom: 1px solid var(--line); -webkit-touch-callout: none; user-select: none; }
+.card .pic { grid-row: 1 / span 3; margin-top: 3px; }
+.card .title { grid-column: 2 / span 2; font-size: 17px; }
+.card > button { position: relative; grid-area: 1 / 3; height: 44px; margin: -11px 0 -22px -8px; }
+.facts { grid-column: 2 / span 2; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin-top: 3px; font-size: 14px; color: var(--dim); }
+.ghead { padding: 22px 0 8px; }
+
+/* ---- the board ---- */
+.board { --col: minmax(148px, 1fr); }
+.bheads, .bcols { display: grid; grid-auto-flow: column; grid-auto-columns: var(--col); gap: 10px; }
+.bheads { position: sticky; top: 0; z-index: 4; overflow: hidden; background: var(--bg); }
+.bheads > div { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; border-radius: var(--r2) var(--r2) 0 0; background: var(--soft); font: 700 16px/1.2 var(--head); }
+.bheads i { font-style: normal; font-weight: 500; color: var(--dim); }
+.bcols { overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 8px; }
+.col { background: var(--soft); border-radius: 0 0 var(--r2) var(--r2); padding: 0 8px 10px; min-height: 46dvh; }
+/* Plain blocks, not grids in grids: a hundred cards of those take a phone two seconds to lay out. */
+.col li + li { margin-top: 8px; }
+.col[data-over] { background: var(--wash); box-shadow: inset 0 0 0 2px var(--act); }
+.bcard { position: relative; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--raise); user-select: none; -webkit-touch-callout: none; }
+.face { display: block; text-decoration: none; scroll-margin: 104px 16px 150px; }
+.face::after { content: ""; position: absolute; inset: 0; border-radius: 10px; }
+.face:focus-visible { outline: none; } .face:focus-visible::after { outline: 3px solid var(--act); outline-offset: 1px; }
+.face > b { margin-top: 7px; font-weight: 600; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.tile { aspect-ratio: 16 / 10; width: 100%; }
+.bcard .code { gap: 0 8px; margin-top: 5px; }
+/* One line: the day, and the person at the end of it. With no room for the time, the time goes. */
+.bfacts { display: flex; justify-content: space-between; align-items: center; gap: 8px; height: 22px; margin-top: 5px; font-size: 14px; color: var(--dim); }
+.bfacts .dline { display: flex; flex-wrap: wrap; gap: 4px 6px; height: 20px; line-height: 20px; overflow: hidden; white-space: nowrap; }
+.bfacts > :last-child { flex: none; }
+.col > button, .also { margin-left: -11px; }
+.corner { position: absolute; top: 12px; right: 12px; z-index: 1; background: var(--raise); border-radius: 8px; }
+/* A finger can't point at a card, so there the button always shows, under the picture and not on it. */
+@media (hover: none), (max-width: 860px) { .corner { inset: auto 2px 14px auto; background: none; } .bcard .code, .bfacts { margin-right: 36px; } }
+@media (hover: hover) { .bcard { cursor: grab; } .bcard:hover { border-color: var(--edge); } .bcard:not(:hover, :focus-within) .corner:not([aria-expanded="true"]) { opacity: 0; } }
+.bcard.held { border-color: var(--act); box-shadow: 0 0 0 1px var(--act); }
+.bcard[data-lifted] { background: none; border-style: dashed; border-color: var(--edge); box-shadow: none; }
+.bcard[data-lifted] > * { visibility: hidden; }
+.bcard[data-ghost] { cursor: grabbing; border-color: var(--act); box-shadow: 0 12px 34px var(--shade); }
+.bcard[data-ghost] .corner { display: none; }
+:global(html[data-dragging]) { cursor: grabbing; user-select: none; }
+:global(html[data-dragging]) .bcols { scroll-snap-type: none; }
+@media (max-width: 860px) {
+  .board { --col: 76vw; margin-inline: -16px; }
+  .bheads { top: 52px; padding-inline: 16px; }
+  .bcols { padding-inline: 16px; scroll-padding-inline: 16px; scroll-snap-type: x proximity; }
+  .col { scroll-snap-align: start; }
+  .tile { aspect-ratio: 5 / 2; }
+}
+
+/* ---- the notebook ---- */
+.make { display: flex; flex-wrap: wrap; gap: 8px; }
+.notes { border-top: 1px solid var(--line); }
+.note { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) 176px 44px; gap: 2px 14px; align-items: center; min-height: 72px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+@media (hover: hover) { .note:hover { background: color-mix(in oklab, var(--soft) 62%, transparent); } }
+.sheet { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r); background: var(--soft); color: var(--dim); }
+.sheet svg { width: 20px; height: 20px; }
+.note .title { -webkit-line-clamp: 2; }
+.note p { font-size: 14px; color: var(--dim); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.also { display: flex; flex-wrap: wrap; gap: 4px 22px; padding: 12px 0; }
+.gone { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.last { display: grid; font-size: 14px; color: var(--dim); }
+.note > button { position: relative; z-index: 1; }
+@media (max-width: 860px) {
+  .make { margin-bottom: 18px; }
+  .note { grid-template-columns: 40px minmax(0, 1fr) 36px; align-items: start; }
+  .note p { -webkit-line-clamp: 2; }
+  .last { grid-column: 2; display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 3px; }
+  .note > button { grid-area: 1 / 3; margin: -6px 0 0 -8px; }
+}
+
+/* ---- the day window ---- */
+.pop { position: fixed; inset: auto; margin: 0; padding: 12px; width: 330px; max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r2); background: var(--raise); color: var(--ink); box-shadow: 0 10px 36px var(--shade); }
+.popnote { padding: 2px 4px 10px; font-size: 14px; color: var(--dim); }
+.mhead { display: flex; align-items: center; justify-content: space-between; }
+.mhead b { font-weight: 600; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
+.days span { font-size: 14px; color: var(--dim); padding: 4px 0; }
+.days button { position: relative; height: 40px; border-radius: var(--r); text-align: center; font-variant-numeric: tabular-nums; }
+.days .other { color: var(--dim); }
+.days button[aria-current] { box-shadow: inset 0 0 0 1px var(--edge); }
+.days button[aria-pressed="true"] { background: var(--act); color: var(--onact); font-weight: 600; }
+.busy::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--act); }
+.days button[aria-pressed="true"].busy::after { background: var(--onact); }
+@media (hover: hover) { .days button:hover:not([aria-pressed="true"]) { background: var(--soft); } }
+.clock { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding-top: 10px; margin-top: 8px; border-top: 1px solid var(--line); }
+.clock label { display: flex; align-items: center; gap: 8px; margin-right: auto; }
+.clock label > span { font-size: 14px; color: var(--dim); }
+.clock input { width: 124px; min-height: 40px; padding: 6px 8px; }
+
+/* ---- windows with fields ---- */
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+.lab { display: block; font-size: 14px; line-height: 21px; color: var(--dim); font-weight: 500; margin-bottom: 5px; }
+.wfield { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 44px; margin: 0; padding: 9px 12px; border: 1px solid var(--edge); border-radius: var(--r); background: var(--raise); text-align: left; }
+/* A value nobody can change here, as plain words. Between boxes it takes the room of a box, so all the words stand on one line. */
+.fixed { display: flex; align-items: center; min-height: 28px; min-width: 0; overflow-wrap: anywhere; } .fixed.level { min-height: 44px; padding: 0 13px; }
+.wfield > svg { width: 17px; height: 17px; flex: none; color: var(--dim); }
+.unset { color: var(--dim); }
+.full { display: flex; }
+.near:empty { display: none; }
+.near { margin-top: -8px; font-size: 14px; color: var(--dim); }
+@media (max-width: 860px) { .fresh { margin-top: calc(10px + env(safe-area-inset-top)); } }

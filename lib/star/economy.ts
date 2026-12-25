@@ -728,35 +728,6 @@ export function offerWageFor(
   return Math.max(1, Math.round(Math.max(theirs, currentWage || 0)));
 }
 
-/**
- * A RENEWAL AT YOUR OWN CLUB — the higher-or-lower talks (ContractRenewal,
- * SecondaryScreens.tsx). Each right guess adds 8% to what you earn now; the
- * first wrong one takes 15% off where you had got to.
- *
- * ── The cap it ignored (found 11 Oct 2026, docs/money-balance-oct2026.md) ──
- *
- * A renewal raises the wage you ALREADY have, so it compounds, and it never
- * read `PREMIER_WAGE_CAP`. Measured over a 20-season star career with a
- * modest two right guesses a renewal (+16%): ★29k a week at Liverpool in
- * season 7, ★271k by season 20 — 2.7 times the ★100,000 the owners set as
- * the most anyone earns. saveGuard.ts treats that same cap as the hard limit
- * of a legal save, so honest play produced a save the guard calls edited.
- *
- * Now a renewal stops at the cap. A wage already above it (a save from
- * before this fix) is kept, never cut.
- */
-export const RENEWAL_RAISE_PER_WIN = 0.08;
-export const RENEWAL_SOURED_CUT = 0.15;
-
-export function renewalMultiplier(wins: number, soured: boolean): number {
-  return (1 + RENEWAL_RAISE_PER_WIN * Math.max(0, wins)) * (soured ? 1 - RENEWAL_SOURED_CUT : 1);
-}
-
-export function renewalWage(currentWage: number, wins: number, soured: boolean): number {
-  const raw = Math.round(currentWage * renewalMultiplier(wins, soured));
-  return Math.min(raw, Math.max(currentWage, PREMIER_WAGE_CAP));
-}
-
 // ═══════════════════════════════════════════════════════════════════════
 //  PART 2 — THE SIGNING-ON FEE
 // ═══════════════════════════════════════════════════════════════════════
@@ -1130,8 +1101,22 @@ export function weeksOfWallet(price: number, weeklyWage: number): number {
  *
  * Mikey, 5 Oct 2026: a Basic can is 95% of a week's wage (it was half).
  * Mikey, 6 Oct 2026: a Basic can is 2 weeks' wage.
+ * Harry, 25 Dec 2026: 1 week's wage at the start (£35, was £70: two training
+ * sessions a week cost more than you earned), climbing back to 2 weeks as
+ * you get rich (basicCanWeeks).
  */
 export const KIB_CAN_WAGE_WEEKS = { basic: 2, premium: 1, elite: 2 } as const;
+
+/** Wages at which a Basic can is 1 week's pay, and 2 weeks' pay. */
+export const BASIC_CAN_CHEAP_WAGE = 100;
+export const BASIC_CAN_FULL_WAGE = 5_000;
+
+/** Weeks of wage a Basic can costs: 1 up to £100 a week, 2 from £5,000, an
+ *  even climb between (by times richer, not by pounds). */
+export function basicCanWeeks(weeklyWage: number): number {
+  const t = Math.log(Math.max(1, weeklyWage) / BASIC_CAN_CHEAP_WAGE) / Math.log(BASIC_CAN_FULL_WAGE / BASIC_CAN_CHEAP_WAGE);
+  return 1 + (KIB_CAN_WAGE_WEEKS.basic - 1) * Math.max(0, Math.min(1, t));
+}
 
 /**
  * BOOTS, PRICED OFF THE PLAYER'S OWN WAGE — the same way as the cans.

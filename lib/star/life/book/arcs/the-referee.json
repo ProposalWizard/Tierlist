@@ -2,7 +2,7 @@
  "id": "arc-the-referee",
  "title": "Cheat",
  "owner": "referee",
- "summary": "You call the referee a cheat in the tunnel after a penalty goes against you. He hears it. What you do next decides what he thinks of you, and he's in the middle the next time it matters.",
+ "summary": "You lost, and you're telling somebody in the tunnel what you think of the referee. You haven't looked behind you. He'd like to know which decision it was. It'd be a lot easier if he hadn't got his mum with him.",
  "size": "medium",
  "about": {
   "who": [
@@ -28,7 +28,7 @@
    ],
    "waitSeasons": 2,
    "else": {
-    "text": "The word stuck. {referee.short} has never refereed you since without a long look.",
+    "text": "You've had {referee.short} a few times since. His mum's moved to the other end.",
     "npc": [
      {
       "slot": "referee",
@@ -67,24 +67,24 @@
   {
    "id": "a-fair-hearing",
    "title": "A fair hearing",
-   "text": "You owned what you said to a referee. When it mattered, he gave you a fair hearing."
+   "text": "He nods at you in the tunnel now. His mum does the waving. There's always gammon, if you want it."
   },
   {
    "id": "marked-man",
-   "title": "A marked man",
-   "text": "He never forgot the word. Neither did any of the referees he had a drink with."
+   "title": "Studs",
+   "text": "He does your studs last now. He's brought a little torch for it."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "ref-1-tunnel",
-   "title": "The tunnel",
+   "title": "Behind you",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-ref-1-tunnel",
-    "title": "The tunnel",
+    "title": "Behind you",
     "category": "match",
     "place": "stadium:tunnel",
     "size": "medium",
@@ -101,7 +101,7 @@
      ]
     },
     "setup": [
-     "A penalty against you in the ninetieth minute, and you lost. In the tunnel you say \"cheat\" louder than you meant to. {referee.name} stops and turns round."
+     "You lost. You're in the tunnel, telling somebody the referee's a cheat, and they've stopped nodding."
     ],
     "talk": {
      "start": "t1",
@@ -109,31 +109,30 @@
       "t1": {
        "who": "referee",
        "say": [
-        "\"Say that again, son.\"",
-        "The fourth official has stopped too, with his notebook open."
+        "\"Pardon?\" {referee.short}'s right behind you. There's a small woman stood next to him, with a big handbag and a visitor's pass. \"Say that again,\" he says. \"Only this is my mum.\""
        ],
        "replies": [
         {
-         "id": "again",
-         "label": "\"You heard.\"",
-         "tone": "fiery",
-         "end": "doubled"
-        },
-        {
          "id": "sorry",
-         "label": "\"That came out wrong. I'm sorry.\"",
+         "label": "\"I didn't know you were there.\"",
          "tone": "humble",
          "goto": "t2"
         },
         {
-         "id": "explain",
-         "label": "\"He dived. You were ten yards away.\"",
-         "tone": "honest",
-         "goto": "t2"
+         "id": "game",
+         "label": "\"I said good game.\"",
+         "tone": "lie",
+         "goto": "t3"
+        },
+        {
+         "id": "again",
+         "label": "\"I said you're a cheat.\"",
+         "tone": "fiery",
+         "end": "doubled"
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Walk off.",
          "silent": true,
          "end": "walked"
         }
@@ -142,18 +141,38 @@
       "t2": {
        "who": "referee",
        "say": [
-        "\"I'll see the replay tonight like everyone else. If I got it wrong, I got it wrong. But you don't call me that.\""
+        "\"Which one was it?\" he says. \"Which decision?\" You've been going on about it for ten minutes. You can't think of one."
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Fair enough. It won't happen again.\"",
-         "tone": "calm",
+         "label": "\"I was only angry. Sorry.\"",
+         "tone": "honest",
          "end": "apologised"
         },
         {
-         "id": "watch",
-         "label": "\"Watch the replay, then.\"",
+         "id": "all",
+         "label": "\"All of them.\"",
+         "tone": "confident",
+         "end": "half-sorry"
+        }
+       ]
+      },
+      "t3": {
+       "who": "referee",
+       "say": [
+        "\"He didn't,\" says his mum. \"He said cheat.\" {referee.short} shuts his eyes. \"Which one was it, then?\" he says. \"Which decision?\""
+       ],
+       "replies": [
+        {
+         "id": "ok3",
+         "label": "\"I was only angry. Sorry, love.\"",
+         "tone": "honest",
+         "end": "apologised"
+        },
+        {
+         "id": "all3",
+         "label": "\"All of them.\"",
          "tone": "confident",
          "end": "half-sorry"
         }
@@ -163,9 +182,9 @@
      "ends": {
       "doubled": [
        {
-        "text": "It's in his report. You get a two-match ban and a fine, and the gaffer has to read it out.",
+        "text": "It's in his report, word for word. It costs you a week's wages. The gaffer reads it out on the Monday, stood up. \"'The player then said it again, to my mother.'\"",
         "effects": {
-         "boss": -6,
+         "boss": -5,
          "moneyWeeks": -1
         },
         "npc": [
@@ -199,10 +218,7 @@
       ],
       "walked": [
        {
-        "text": "He writes something in his book. A warning letter comes on Thursday.",
-        "effects": {
-         "boss": -2
-        },
+        "text": "It's the wrong way. It's a cupboard. You have to come back past the pair of them. \"Night, love,\" says his mum.",
         "npc": [
          {
           "slot": "referee",
@@ -226,7 +242,7 @@
       ],
       "apologised": [
        {
-        "text": "He nods and goes. It isn't in his report.",
+        "text": "\"They're all angry,\" says his mum. \"He was an angry baby.\" She means the referee. It isn't in his report.",
         "npc": [
          {
           "slot": "referee",
@@ -250,7 +266,7 @@
       ],
       "half-sorry": [
        {
-        "text": "He doesn't answer. On Monday the referees' body says the penalty was wrong, and nobody apologises to anybody.",
+        "text": "\"All of them.\" He writes it down. \"I'll have a look,\" he says. His mum's got hold of your elbow. \"It was never offside,\" she says. \"I said so at the time.\"",
         "npc": [
          {
           "slot": "referee",
@@ -260,7 +276,7 @@
         ],
         "arc": {
          "set": {
-          "said": "sorry"
+          "said": "half"
          }
         }
        }
@@ -280,11 +296,11 @@
      }
     ]
    },
-   "hint": "The referee heard what you said"
+   "hint": "You said something in the tunnel"
   },
   {
    "id": "ref-1d-deep",
-   "title": "The letter",
+   "title": "Gammon",
    "stage": "phone",
    "after": {
     "beat": "ref-2-next",
@@ -295,7 +311,7 @@
    },
    "event": {
     "id": "arc-ref-1d-deep",
-    "title": "The letter",
+    "title": "Gammon",
     "category": "match",
     "place": "home",
     "size": "small",
@@ -309,7 +325,7 @@
      ]
     },
     "setup": [
-     "A letter on headed paper from the referees' society. The referee you called a cheat has asked for a meeting: you, him and a man from the league, a cup of tea, a room at the league office."
+     "There's a letter for you at the club, in very neat writing. It's off {referee.short}'s mum."
     ],
     "talk": {
      "start": "a",
@@ -317,24 +333,24 @@
       "a": {
        "who": "referee",
        "say": [
-        "\"It's not a hearing,\" the letter says, underlined. \"It's a conversation.\""
+        "\"I got your address off the man in the shop,\" it says. \"I would like you to come for your tea on Thursday. He will be here. He doesn't know I've written. It's gammon. Do you eat gammon?\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "Go to the meeting.",
+         "label": "Go for your tea.",
          "tone": "humble",
          "end": "go"
         },
         {
          "id": "letter",
-         "label": "Write him a letter back instead.",
+         "label": "Write back. \"Not really.\"",
          "tone": "honest",
          "end": "letter"
         },
         {
          "id": "bin",
-         "label": "Bin it.",
+         "label": "Put it in the bin.",
          "tone": "cold",
          "end": "bin"
         }
@@ -344,12 +360,16 @@
      "ends": {
       "go": [
        {
-        "text": "An hour and two teas. He tells you about the abuse his daughter reads online. You don't call him anything again.",
+        "text": "He opens the door in his mum's apron. He goes to shut it. \"Let him in,\" she says. She's got the game recorded, and you watch it with your plates on your knees. She keeps stopping it. \"That's not a foul,\" she says. \"No, Mum,\" he says.",
+        "effects": {
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "referee",
-          "bond": 6,
-          "respect": 5
+          "bond": 8,
+          "respect": 8,
+          "grudge": -4
          }
         ],
         "remember": [
@@ -357,36 +377,40 @@
           "slot": "referee",
           "tag": "came-to-the-tea",
           "strength": 3
+         },
+         {
+          "slot": "referee",
+          "tag": "gave-me-a-fair-hearing",
+          "strength": 3
          }
         ],
         "arc": {
          "set": {
           "deep": "go"
          }
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ],
       "letter": [
        {
-        "text": "You write a page. He writes a line back: \"Received. Thank you.\"",
+        "text": "You get one back in two days. \"He says you were right about the second half. He won't tell you that himself.\" There's a recipe in with it. It's for gammon.",
         "npc": [
          {
           "slot": "referee",
-          "bond": 3
+          "bond": 4,
+          "respect": 4
          }
         ],
         "arc": {
          "set": {
           "deep": "letter"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "bin": [
        {
-        "text": "The league writes again, less nicely.",
+        "text": "There's another one the week after. \"It doesn't have to be gammon,\" it says.",
         "npc": [
          {
           "slot": "referee",
@@ -398,8 +422,7 @@
           "deep": "bin"
          }
         },
-        "snub": "referee",
-        "cutscene": "cs-physio-room"
+        "snub": "referee"
        }
       ]
      }
@@ -417,11 +440,11 @@
      }
     ]
    },
-   "hint": "A letter has come from the referees' society"
+   "hint": "There's a letter for you at the club"
   },
   {
    "id": "ref-2-next",
-   "title": "Him again",
+   "title": "Studs",
    "stage": "3d",
    "after": {
     "beat": "ref-1-tunnel",
@@ -432,7 +455,7 @@
    },
    "event": {
     "id": "arc-ref-2-next",
-    "title": "Him again",
+    "title": "Studs",
     "category": "match",
     "place": "stadium:tunnel",
     "size": "small",
@@ -446,21 +469,63 @@
      ]
     },
     "setup": [
-     "The referee for today is {referee.name}. He checks your studs in the tunnel himself."
+     "It's {referee.short} today. He's doing everybody's studs in the tunnel, and he's got to you.",
+     "His mum's at the front, by the rail.",
+     "{if arc.said=='sorry'}She's waving at somebody. You think it's you.{/if}{if arc.said=='half'}She points at her eyes, and then she points at him.{/if}{if arc.said=='doubled' || arc.said=='walked'}She's got her arms folded.{/if}"
     ],
     "choices": [
      {
       "id": "hand",
-      "label": "Shake his hand.",
+      "label": "\"How's your mum?\"",
       "tone": "humble",
       "outcomes": [
        {
-        "text": "{if arc.said=='sorry'}He shakes it. \"Behave today.\" You do.{/if}{if !arc.said=='sorry'}He takes it, briefly.{/if}",
+        "if": "arc.said=='sorry' || arc.said=='half'",
+        "text": "\"She's there,\" he says. She is there. He does your studs. \"She's got a cold,\" he says.",
         "npc": [
          {
           "slot": "referee",
+          "bond": 2,
           "respect": 3,
           "grudge": -2
+         }
+        ]
+       },
+       {
+        "text": "\"She's there,\" he says. He does your left boot. He does your left boot again.",
+        "npc": [
+         {
+          "slot": "referee",
+          "respect": 2,
+          "grudge": -2
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "mum",
+      "label": "Wave at his mum.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.said=='sorry' || arc.said=='half'",
+        "text": "She waves back with her whole arm. \"Pull your socks up,\" he says.",
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 3,
+          "respect": 2,
+          "grudge": -2
+         }
+        ]
+       },
+       {
+        "text": "She doesn't wave back. She says something to the man next to her, and he has a good look at you as well.",
+        "npc": [
+         {
+          "slot": "referee",
+          "respect": 1
          }
         ]
        }
@@ -472,7 +537,7 @@
       "tone": "calm",
       "outcomes": [
        {
-        "text": "He checks your studs for longer than anyone else's.",
+        "text": "He does your studs twice. He looks at your socks. He hasn't looked at anybody's socks.",
         "npc": [
          {
           "slot": "referee",
@@ -492,26 +557,25 @@
      }
     ]
    },
-   "hint": "The same referee, weeks later"
+   "hint": "It's the same referee"
   },
   {
    "id": "ref-3-cup",
-   "title": "The ninetieth minute",
-   "stage": "screen",
-   "gameScreen": "match",
+   "title": "Which one was it?",
+   "stage": "3d",
    "after": {
     "beat": "ref-1-tunnel",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     18,
+     34
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-ref-3-cup",
-    "title": "The ninetieth minute",
+    "title": "Which one was it?",
     "category": "match",
-    "place": "stadium:pitch",
+    "place": "stadium:tunnel",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -520,37 +584,67 @@
     "trigger": {
      "when": [
       "after-match"
+     ],
+     "requires": [
+      "lastLost"
      ]
     },
     "setup": [
-     "A season on. Ninetieth minute, a big game, and you go down in the box. It was a foul. {referee.name} is running over.",
-     "{if arc.deep=='go'}He looks at you differently since the cup of tea.{/if}",
-     "{if arc.deep=='bin'}He knows you binned the letter.{/if}"
+     "You lost. {referee.short}'s coming down the tunnel behind you with his mum. There's a young lad in front of you who hasn't seen them. \"That ref's a cheat,\" he says."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "stay",
-      "label": "Stay down and let him decide.",
-      "tone": "calm",
-      "outcomes": [
+      "slot": "referee",
+      "pick": "referee"
+     }
+    ],
+    "talk": {
+     "start": "g1",
+     "nodes": {
+      "g1": {
+       "who": "referee",
+       "say": [
+        "\"Pardon?\" says {referee.short}. The lad's gone white.",
+        "{if arc.deep=='go'}\"Hello, love,\" his mum says to you.{/if}{if arc.deep=='letter'}\"Did you try it?\" his mum says to you. She means the gammon.{/if}{if arc.deep=='bin'}\"I wrote to him twice,\" his mum tells the lad.{/if}"
+       ],
+       "replies": [
+        {
+         "id": "sorry",
+         "label": "\"He says sorry.\"",
+         "tone": "humble",
+         "end": "sorry"
+        },
+        {
+         "id": "mum",
+         "label": "\"That's his mum,\" you tell the lad.",
+         "tone": "honest",
+         "end": "mum"
+        },
+        {
+         "id": "back",
+         "label": "\"The lad's got a point.\"",
+         "tone": "fiery",
+         "end": "back"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "sorry": [
        {
-        "if": "arc.said=='sorry'",
-        "text": "He points at the spot. Afterwards, in the tunnel, he says \"Fair hearing\" as he walks past.",
+        "if": "arc.deep=='go' || arc.deep=='letter' || arc.said=='sorry'",
+        "text": "\"Does he?\" says {referee.short}. \"I do,\" says the lad. \"Which one was it?\" says {referee.short}. \"Which decision?\" He's got his little book out. The lad's looking at you for help. You go and find your shoes.",
         "effects": {
-         "boss": 3
+         "boss": 1
         },
         "npc": [
          {
           "slot": "referee",
+          "bond": 4,
           "respect": 6,
           "grudge": -6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "referee",
-          "tag": "gave-me-a-fair-hearing",
-          "strength": 3
          }
         ],
         "arc": {
@@ -558,29 +652,51 @@
         }
        },
        {
-        "text": "He waves play on. The replay says it was a foul. He doesn't watch the replay.",
-        "effects": {
-         "boss": -1
-        },
+        "text": "\"He can say it himself,\" says {referee.short}. The lad says it. Nobody says anything to you. His mum stops by the door to do her coat up, and she has a good long look.",
         "npc": [
          {
           "slot": "referee",
-          "grudge": 2
+          "respect": 1,
+          "grudge": 1
          }
         ],
         "arc": {
          "end": "marked-man"
         }
        }
-      ]
-     },
-     {
-      "id": "shout",
-      "label": "Jump up and shout at him.",
-      "tone": "fiery",
-      "outcomes": [
+      ],
+      "mum": [
        {
-        "text": "Yellow card, for dissent. No penalty.",
+        "if": "arc.deep=='go' || arc.deep=='letter' || arc.said=='sorry'",
+        "text": "\"Oh God,\" says the lad. \"Sorry, love.\" She looks him up and down. \"He's thin,\" she says. \"Does he eat gammon?\"",
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 6,
+          "respect": 4,
+          "grudge": -6
+         }
+        ],
+        "arc": {
+         "end": "a-fair-hearing"
+        }
+       },
+       {
+        "text": "\"Oh God,\" says the lad. \"Sorry, love.\" She pats his arm. \"You see?\" she says. She's saying it to you.",
+        "npc": [
+         {
+          "slot": "referee",
+          "respect": 1
+         }
+        ],
+        "arc": {
+         "end": "marked-man"
+        }
+       }
+      ],
+      "back": [
+       {
+        "text": "\"Has he?\" He writes the pair of you down. He asks you how to spell yours. He knows how to spell yours.",
         "effects": {
          "boss": -3
         },
@@ -597,72 +713,9 @@
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "referee",
-      "pick": "referee"
-     }
-    ]
+    }
    },
-   "hint": "Next season, a big one with him in the middle"
-  },
-  {
-   "id": "the-referee-cs-seen",
-   "title": "The same referee",
-   "hint": "The same referee",
-   "after": {
-    "beat": "ref-1-tunnel",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-tunnel",
-   "event": {
-    "id": "arc-the-referee-cs-seen",
-    "title": "The same referee",
-    "category": "story",
-    "place": "stadium:tunnel",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "referee",
-    "trigger": {
-     "when": [
-      "walkout"
-     ]
-    },
-    "setup": [
-     "The tunnel. The referee checks the studs down the line, and when he gets to yours he takes a second longer."
-    ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
-       {
-        "text": "He doesn't look up. You don't either.",
-        "npc": [
-         {
-          "slot": "referee",
-          "bond": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "referee",
-      "pick": "referee"
-     }
-    ]
-   }
+   "hint": "Somebody else has said it"
   }
  ]
 }

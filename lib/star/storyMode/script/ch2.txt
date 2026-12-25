@@ -1,0 +1,460 @@
+// Chapter 2. Everyone at the club has heard about your left foot. You haven't got one.
+// The line this chapter is for: "D'you want it or not?" "Yeah." Three people hand it back to you later.
+
+CHAPTER 2 | Left | October
+NEXT: You've got till May. They think you're left-footed.
+
+MATCH roof | street | night | The garages | 0-0 | #39
+* g0 | 1 | you | left | 0.85 | Left foot. Just to see.
+
+MATCH trial | training-ground | overcast | Kingsmoor City: finishing | 0-0 | #39
+* left1 | 1 | you | left | 0.8 | Your left. Everybody's stopped to look.
+* left2 | 2 | you | left | 0.8 | Again. There's a small car behind the goal.
+* right1 | 3 | you | right | 0.25 | It's come to your right.
+
+MATCH trialgame | training-ground | overcast | Kingsmoor City: bibs v no bibs | 0-0 | #39
+* chance | 30 | you | either | 0.5 | Left foot, first time. Or take a touch and use the other one.
+
+MATCH garages1 | street | night | The garages | 0-0 | #39
+* g1 | 1 | you | left | 0.75 | Left.
+* g2 | 2 | you | left | 0.75 | Left.
+* g3 | 3 | you | left | 0.75 | Left.
+
+SCENE roof | street | night | Wednesday. Ten to midnight.
+cast: you@garage
+> The garages behind your house. There's a goal chalked on the wall. You did it when you were nine.
+PLAY roof
+IF roof.g0
+> It hits the wall. You do it again. It goes on the roof.
+ELSE
+> It goes on the roof.
+ENDIF
+> That was your only ball.
+
+SCENE gate | training-ground | overcast | Thursday, 8:40.
+cast: len@gate, you@road
+[pose len lean-back]
+> The sign over the gate says INGSMOOR CITY.
+> An old man with a flask is leaning on the gate.
+LEN: We're not open, son.
+YOU: I'm here for the trial. Jamie Rook.
+[cam close len]
+[look len you]
+[wait 1.8]
+> He looks at you. He looks down the road behind you, both ways.
+LEN: Jamie Rook.
+YOU: Yeah.
+LEN: From the Rec.
+YOU: Yeah. You're Len.
+> Behind you, your dad's still in the van. He's looking for something under the seat.
+[cam hands len]
+> Len's putting the lid back on his flask. It takes a few goes.
+LEN: You've had your hair cut.
+CHOICE haircut
+- My mum does it. -> mum
+- No I haven't. -> no
+- Did you find a toilet? -> toilet
+= mum
+LEN: Does she. Very neat.
+= no
+LEN: No?
+YOU: Not since August.
+LEN: Must be the light.
+= toilet
+LEN: You what?
+YOU: Sunday. My dad said you were looking for one.
+[wait 1.2]
+LEN: Did he. Well, I'll be honest with you, I did, in the end.
+JOIN
+[wait 1.2]
+LEN: Well. Boots on, then.
+[cam wide]
+> You go in. He stays at the gate. He looks down the road again.
+
+SCENE peg | dressing-room | indoor-cool | -
+cast: you@door, ellis@bench, garrity@bench2
+GARRITY: Are you the left foot?
+YOU: Jamie.
+GARRITY: Stu. Have you got a garden?
+CHOICE garden
+- What? -> what
+- My mum and dad have. -> yes
+- Why? -> why
+= what
+GARRITY: Garden. Outside space. Somewhere flat.
+= yes
+GARRITY: Flat?
+YOU: It's got a slope.
+GARRITY: I can work with a slope.
+= why
+GARRITY: So I can measure up.
+JOIN
+YOU: For what?
+GARRITY: Hot tubs. I do hot tubs. I'll be finished here in May, I'm thirty-six, have you seen my knees?
+YOU: No.
+GARRITY: Don't.
+[move you peg]
+[look ellis you]
+ELLIS: Sorry. That one's mine.
+YOU: Sorry.
+ELLIS: It's fine. It's just that it's been mine since I was eight.
+[cam hands ellis]
+> He moves your bag one hook along. He straightens it.
+ELLIS: Ellis. You've been here since when?
+CHOICE since
+- About ten to nine. -> ten
+- I've not started yet. -> not
+= ten
+ELLIS: I was here at seven.
+= not
+ELLIS: No. I can see that.
+JOIN
+[pose garrity head-down]
+> Garrity laughs. Ellis lines his shin pads up.
+ELLIS: Len's told everybody about your left foot.
+GARRITY: He told my wife.
+[cam prop shirt]
+> There's a training top on your hook. Thirty-nine. You put it on.
+GARRITY: You've left the tag in.
+YOU: I know.
+GARRITY: Are you taking it back?
+
+SCENE foot | training-ground | overcast | -
+cast: vic@halfway, len@fence, you@spot, ellis@group, garrity@group
+[hold vic lozenge]
+VIC: You're the lad.
+YOU: Jamie.
+VIC: You sleeping?
+YOU: What, now?
+VIC: Generally.
+CHOICE sleeping
+- Yeah. -> yeah
+- Not last night. -> no
+- Are you? -> are
+= yeah
+VIC: Good. I don't.
+= no
+VIC: Good. The ones who sleep worry me.
+= are
+VIC: No.
+JOIN
+VIC: How did you get here?
+YOU: My dad's van.
+VIC: He's parked in the chairman's space.
+[cam wide]
+VIC: Right. Let's see it, then.
+YOU: See what?
+VIC: The foot.
+> Everybody's stopped. Garrity's sat down on a ball.
+PLAY trial
+IF trial.left1 and trial.left2
+VIC: Do that again.
+> You do it again with your right. It hits a small car.
+[sound car-alarm]
+VIC: Whose car is that?
+LEN: Mine.
+ELSIF trial.left1 or trial.left2
+VIC: Hm.
+LEN: That's him warming up.
+ELSE
+[sound car-alarm]
+> A car alarm goes off behind the goal.
+VIC: Whose car is that?
+LEN: Mine.
+ENDIF
+VIC: Why's he happier on his right?
+LEN: Nerves.
+[look vic you]
+VIC: Is it nerves?
+CHOICE nerves 8
+- Yeah. -> yeah
+- It's the boots. -> boots
+- My left's not that good. -> honest {toldVicLeft}
+- ... -> quiet
+= yeah
+VIC: What have you got to be nervous about? I'm the one with the job.
+= boots
+VIC: What's wrong with the boots?
+YOU: They've been wet.
+VIC: They're dry now.
+= honest
+[wait 1.2]
+VIC: Nobody's is. That's why Len's been ringing me at home.
+> Len's looking at his shoes.
+= quiet
+VIC: Has he gone deaf as well?
+JOIN
+VIC: Bibs. Ten minutes. Give him a bib.
+PLAY trialgame
+IF trialgame.chance
+> Nobody says well done. Garrity throws you a water bottle. You catch it.
+ELSE
+> It goes over the fence. Everyone looks at everyone else to see who's getting it.
+ELLIS: I'll go.
+ENDIF
+
+SCENE paper | office | indoor-warm | -
+cast: vic@desk, you@chair
+[pose vic sit]
+[pose you sit]
+> A stapler. Lozenges. One sheet of paper, face down.
+VIC: What d'you do?
+YOU: Baths. I carry them.
+VIC: Up?
+YOU: Mostly.
+VIC: We're ninth. Seventh gets you in the play-offs. I've not been in the play-offs since I had hair.
+VIC: I've got two strikers. One's got a knee and one's twenty. I've got enough money left for a ham sandwich.
+[cam hands vic]
+VIC: You run about. You listen. You've got one foot.
+[wait 1.2]
+VIC: It's not the foot I was told about.
+CHOICE office1 9
+- (tense) I can get better at it. -> better
+- Len must've caught me on a good day. -> goodday {coveredLen}
+- There's another lad. | There's another lad you want to look at. He's better than me. -> other {anotherLad}
+- ... -> quiet
+= better
+VIC: Can you. By when?
+YOU: Christmas.
+> He writes it down.
+= goodday
+VIC: In the rain. On a council pitch.
+YOU: It wasn't raining that much.
+VIC: He said he had his wipers on.
+= other
+VIC: There's always another lad. Where is he?
+YOU: At work.
+VIC: Right. And you're here.
+= quiet
+VIC: That's more than the last one said.
+JOIN
+VIC: Eleven years I've known Len. He's never asked me for anything. He won't let me buy him a tea.
+VIC: He asked me for this.
+VIC: Normally I'd have you in for a fortnight. Len says somebody'll have you by Friday.
+[cam prop paper]
+> He turns the paper over. It's got your name on it already.
+VIC: Till May. Four hundred a week. There's a parking space, but you can't use it.
+[wait 1.2]
+VIC: D'you want it or not?
+CHOICE sign
+- (tense) Yeah. -> sign
+- What did Len say he saw? -> ask
+= ask
+VIC: Three goals. Left foot. He drew me a picture.
+[cam prop drawing]
+> It's on the wall, on the back of a petrol receipt. A pitch, an arrow, a number nine.
+VIC: That's not what I asked you.
+[wait 1.8]
+YOU: Yeah.
+= sign
+JOIN
+[wait 1.2]
+> The first pen doesn't work. He finds you another one.
+[clip you sign]
+[cam hands you]
+VIC: You've gone outside the box.
+YOU: Sorry.
+VIC: Everyone does.
+
+SCENE chips | busstop | night | The bus stop. Ten past seven.
+cast: marv@bench, you@pavement
+[pose marv sit]
+[hold marv chips]
+MARV: You said six.
+YOU: It went on.
+MARV: They're cold. There's half left.
+[pose you sit]
+YOU: You've had my half.
+MARV: I've had my half. That's your half.
+YOU: It's four chips.
+MARV: They're big ones.
+MARV: Go on, then. How'd it go on?
+YOU: They've given me till May.
+[look marv you]
+MARV (elated): Shut up.
+YOU: Four hundred.
+MARV: A month?
+CHOICE pay
+- A week. -> week
+- Guess again. -> guess
+- It's not loads. -> loads
+= week
+MARV (shocked): A WEEK? For running about?
+= guess
+MARV: A year?
+YOU: A week.
+MARV (shocked): A WEEK? For running about?
+= loads
+MARV: What isn't?
+YOU: Four hundred a week.
+MARV (shocked): A WEEK? For running about?
+JOIN
+> He's counting on his fingers.
+MARV: That's eighty cars.
+MARV: What about the baths?
+YOU: I rang them. They said, who?
+MARV: What's he like? The old fella.
+YOU: Len. He's all right. He just leans on this gate. He's got a flask and he never drinks out of it. He said I'd had my hair cut.
+[cam close marv]
+MARV: You haven't had your hair cut.
+YOU: I know.
+[sound bus]
+> A bus goes past. It isn't yours.
+MARV: Did he say anything about Sunday?
+CHOICE chips 10
+- Not really. -> no {lies+1}
+- He said I was good on my left. -> left
+- (tense) He thinks I'm you. -> tell {told=chips}
+- ... -> quiet {lies+1}
+= no
+MARV: Not really.
+YOU: Just said well played.
+MARV: Right.
+[wait 1.2]
+MARV: I'm gonna walk.
+YOU: It's raining.
+MARV: It's only rain.
+[exit marv]
+> He leaves the chips on the bench. There's still half left.
+= left
+MARV (shocked): You?
+YOU: I know.
+MARV (grin): On your left?
+YOU: I know.
+> He laughs so much he drops a chip.
+MARV (elated): What did you say?
+YOU: I said thanks.
+[wait 1.4]
+> He stops laughing before you do.
+CHOICE chips2 8
+- (tense) It was you he saw. -> tell2 {told=chips}
+- Mad, isn't it. -> mad {lies+1}
+- ... -> quiet {lies+1}
+= tell2
+GOTO reveal-chips
+= mad
+MARV: Yeah. Mad.
+[wait 1.2]
+MARV: I'm gonna walk.
+YOU: It's raining.
+MARV: It's only rain.
+[exit marv]
+> He leaves the chips on the bench. There's still half left.
+= quiet
+[wait 1.2]
+MARV: I'm gonna walk.
+[exit marv]
+> He leaves the chips on the bench. There's still half left.
+JOIN
+= tell
+GOTO reveal-chips
+= quiet
+MARV: You've gone weird.
+YOU: I'm just tired.
+MARV: Eighty cars a week. I'd be tired.
+[exit marv]
+> He leaves the chips on the bench. There's still half left.
+JOIN
+
+SCENE reveal-chips | busstop | night | -
+cast: marv@bench, you@bench2
+when: told=chips
+[cam two you marv]
+IF picked.chips=tell
+MARV: Who does?
+YOU: Len. He only watched the first half. It was you he saw.
+ENDIF
+[hold marv chips]
+> Marv eats a chip.
+[wait 1.4]
+MARV: I know.
+YOU: You know?
+MARV: I was stood here. Sunday, in my sliders. He pulled up, just there. He wound his window down and he goes, d'you want a lift, son?
+YOU: What did you say?
+MARV: I said nah, you're all right.
+[cam hands marv]
+> There's a crack in the timetable. He's got his thumb on it.
+MARV: And he goes, some player, you. I've got your number off your gaffer. I'll ring you tomorrow. And off he went.
+[wait 1.2]
+MARV: So I thought, well. That's it, then. I'll keep my phone on.
+YOU: The sandwich bag.
+MARV: It was a freezer bag. They're thicker.
+CHOICE knew
+- Why didn't you say? -> why
+- You ironed a shirt. -> shirt
+- I'm ringing him. -> ring
+= why
+MARV: Why didn't you?
+[wait 1.2]
+IF tried
+YOU: I started to. That bloke leant on his horn.
+MARV: I did his wheels twice.
+ENDIF
+= shirt
+MARV: I didn't know if they did video.
+[wait 1.2]
+= ring
+MARV: Don't you dare.
+YOU: It's yours, Marv.
+MARV: Put it away. Put it away.
+JOIN
+[sound bus]
+> A bus comes. It's the right one. Neither of you gets on it.
+MARV: What did you tell them?
+IF anotherLad
+YOU: I said there was another lad.
+MARV: What did he say?
+ENDIF
+YOU: He said did I want it or not.
+MARV: And what did you say?
+[wait 1.8]
+YOU: I said yeah.
+[wait 1.4]
+MARV: Well, then.
+YOU: You're miles better than me. Honestly.
+MARV: I know I am.
+MARV: I've done all that. I was fourteen. I had a tie on. Bloke looked at his shoes the whole time.
+MARV: I'm not doing it again.
+[look marv you]
+MARV: What's your left like?
+YOU: You know what it's like.
+MARV: It's a disgrace.
+[pose marv stand]
+MARV: Cage. Monday, nine o'clock.
+YOU: You're working.
+MARV: At night. Bring a ball. Bring chips. I'm not doing it for nothing.
+SET trust+2
+[sound phone]
+> His phone goes. He's got it out before the second ring.
+[wait 1.6]
+MARV: It's only Cass.
+[black]
+
+SCENE wall-thud | street | night | -
+cast: you@garage, marv@off
+[cam wide]
+> Ten to midnight. The garages. You, a new ball, a wall.
+PLAY garages1
+> It keeps coming back somewhere else.
+> A light goes on over the road. That's Marv's room.
+[wait 1.5]
+IF told
+[sound window]
+MARV (shout): YOU'RE LEANING BACK!
+[wait 1.4]
+> A dog starts. Three more lights go on.
+ELSE
+> It goes off again.
+ENDIF
+[black]
+
+RECAP office1 | In Vic's office
+- better | You said you could get better at it. By Christmas.
+- goodday | You covered for Len.
+- other | You told him there was another lad. He asked if you wanted it.
+- quiet | You said nothing.
+RECAP chips | Chips
+- no | You said Len didn't say much.
+- left | You said Len liked your left. He laughed.
+- tell | You told him.
+- quiet | You said nothing.

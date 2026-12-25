@@ -18,6 +18,8 @@ import { rng, hashStr } from "./math";
 import { realBallCanvas } from "../three3d/realBall";
 import * as transitionPlan from "../transitions/plan";
 import { trophyGeo, trophyGrip, TROPHY_HEIGHT } from "../home3d/trophyGeo";
+import type { PropGrip } from "../people/grip";
+import { buildStoryProp } from "./storyProps";
 
 /** How tall each of our trophies is held (metres): a cup about half a metre, the Golden Ball and the globe a little less. */
 const HELD_HEIGHT: Record<string, number> = { cup: 0.5, jug: 0.55, ball: 0.4, globe: 0.4, boot: 0.3, plaque: 0.36, star: 0.45 };
@@ -29,6 +31,8 @@ export interface PropObj {
   group: any;
   /** Hand shape that holds it. */
   grip: "pen" | "grip" | "flat" | "pinch";
+  /** How one hand holds it (its size there): only when its kind has no line in people/grip.ts PROP_GRIPS. */
+  hold?: PropGrip;
   /** Named points in the prop's own frame (two-handed props: "L", "R"). */
   handles: Record<string, [number, number, number]>;
   /** The contract: a paper point (px, py) in the prop's frame. */
@@ -51,6 +55,9 @@ const canvas = (w: number, h: number) => { const c = document.createElement("can
 export interface PropText { club: string; player: string; surname: string; manager: string; number: number; rows: [string, string][]; shirt: string; trim: string }
 
 export function buildProp(T: any, kit: StyleKit, spec: PropSpec, txt: PropText, sig?: Signature, env?: PropEnv): PropObj {
+  // the story mode's own things (storyProps.ts); a kind both have (a phone, a scarf) is the story's only with a `state`
+  const story = buildStoryProp(T, kit, spec, txt, sig);
+  if (story) return story;
   const g = new T.Group();
   g.name = `prop:${spec.id}`;
   const disp: any[] = [];

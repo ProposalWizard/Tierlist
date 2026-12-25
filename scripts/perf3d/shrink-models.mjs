@@ -82,6 +82,8 @@ const POLICY = {
   // The goal celebrations, one file each: the scorer and his team-mates (tools/celebrations3d/build.py).
   "star/anims3d/celeb-long-slide.glb": ANIM,
   "star/anims3d/celeb-big-landing.glb": ANIM,
+  // Skill moves with the ball, hand-made (tools/skillmoves/build.py).
+  "star/anims3d/skills.glb": ANIM,
   // The ovation's hugs, dap-ups, pats and claps (tools/ovation3d/author_greetings.py).
   "star/ovation3d/greetings.glb": ANIM,
   // The human body (tools/human3d/build_human.py): float positions on purpose — the game

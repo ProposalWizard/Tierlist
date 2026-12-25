@@ -2,7 +2,7 @@
  "id": "arc-ten-minutes",
  "title": "Miss it",
  "owner": "vet",
- "summary": "A veteran team-mate owes money to the wrong people, and they want you to miss a penalty. Say no, say yes, or go to the gaffer. On Saturday there's a penalty. Weeks later they want more, the season after the league starts asking questions, and years on you find out what it cost him.",
+ "summary": "A team-mate calls you over to his car. There's a reserve game on Tuesday, there's going to be a penalty, and it can't go in. Say no, say yes, or knock on the gaffer's door. Weeks later they want a yellow card. The season after, two people from the league turn up with a laptop.",
  "size": "big",
  "about": {
   "who": [
@@ -22,7 +22,9 @@
   "stage": "established",
   "when": [
    "age>=22",
-   "age<=29"
+   "age<=29",
+   "!phase:last-day",
+   "!phase:over"
   ]
  },
  "shape": {
@@ -56,30 +58,35 @@
  "ends": [
   {
    "id": "clean-hands",
-   "title": "Clean hands",
-   "text": "They asked you to miss a penalty. You scored it, and you told the truth when the league asked."
+   "title": "Tuesday night",
+   "text": "They wanted one pen to go over, on a Tuesday, in front of a dog. It's the ducks you can't get out of your head."
   },
   {
    "id": "the-fix",
-   "title": "The fix",
-   "text": "You missed it on purpose. Nobody has found out, yet. You think about it every time you take a penalty."
+   "title": "Behind the number plate",
+   "text": "You did what they wanted, on a Tuesday, in front of a dog. You still check behind your number plate."
   },
   {
    "id": "you-saved-him",
-   "title": "You saved him",
-   "text": "You went to the gaffer, and a man who owed the wrong people money got out alive and clean."
+   "title": "All five came back",
+   "text": "He goes round schools now and talks about the betting. He still can't work the clicker."
+  },
+  {
+   "id": "everybody-knows",
+   "title": "Suspended",
+   "text": "Six months, suspended. Away from home, when you put the ball on the spot, the whole end shouts \"Miss it!\""
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "fix-1-ask",
-   "title": "In his car",
+   "title": "Get in a sec",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-fix-1-ask",
-    "title": "In his car",
+    "title": "Get in a sec",
     "category": "teammates",
     "place": "compound:car-park",
     "size": "big",
@@ -97,7 +104,7 @@
      ]
     },
     "setup": [
-     "{vet.name} asks you to sit in his car for a minute. He's thirty-three and he's been here eight years. The engine's off and he doesn't look at you."
+     "{vet.name} leans across and opens the passenger door. You get in. He turns the key for the heater and a nursery rhyme comes on, loud. Five little ducks. He turns the key back."
     ],
     "talk": {
      "start": "a1",
@@ -105,24 +112,26 @@
       "a1": {
        "who": "vet",
        "say": [
-        "\"I owe some people. A lot. They know you're on penalties. They want you to miss one on Saturday if we get one. Two grand for you. And they wipe mine.\""
+        "\"It's jammed. The kids' CD. Year, it's been in there.\" He wipes the dashboard with his sleeve. It's clean.",
+        "\"You're Tuesday, aren't you? The reserves. An hour, he said, for your legs. You still on pens?\"",
+        "He's looking in the wing mirror. \"There's gonna be a pen. And it can't go in. That's all it is.\""
        ],
        "replies": [
         {
          "id": "no",
-         "label": "\"No. Never. Get out of it some other way.\"",
+         "label": "\"Nah. Let me out.\"",
          "tone": "brave",
          "goto": "a-no"
         },
         {
          "id": "who",
-         "label": "\"Who are these people?\"",
+         "label": "\"How d'you know there's gonna be a pen?\"",
          "tone": "honest",
          "goto": "a2"
         },
         {
          "id": "gaffer",
-         "label": "\"We're going to the gaffer. Now.\"",
+         "label": "\"Right. I'm getting the gaffer.\"",
          "tone": "brave",
          "goto": "a-gaffer"
         },
@@ -137,18 +146,19 @@
       "a2": {
        "who": "vet",
        "say": [
-        "\"You don't want to know. I've got two kids. They've been outside my house, in a car.\""
+        "\"Their centre half's putting his arm up. Don't ask me.\" He's got a receipt and he's folding it smaller and smaller. \"There's an envelope in it for you. And mine goes away.\"",
+        "\"There's been a car outside ours. Two nights. The little one waved at it.\""
        ],
        "replies": [
         {
          "id": "help",
-         "label": "\"Then let me help. Not like this.\"",
+         "label": "\"Come on. He's in his office.\"",
          "tone": "kind",
          "goto": "a-gaffer"
         },
         {
          "id": "yes",
-         "label": "\"Once. Then never again.\"",
+         "label": "\"Once. I'm not doing it twice.\"",
          "tone": "reckless",
          "end": "agreed",
          "var": {
@@ -157,7 +167,7 @@
         },
         {
          "id": "no",
-         "label": "\"I can't. I'm sorry.\"",
+         "label": "\"I can't, mate.\"",
          "tone": "honest",
          "goto": "a-no"
         }
@@ -166,12 +176,12 @@
       "a-no": {
        "who": "vet",
        "say": [
-        "\"I knew you'd say that.\" He grips the wheel. \"Don't tell anyone. Please. Just don't.\""
+        "\"No. Yeah. No, course.\" He starts the engine and the ducks come back on. He turns it off again. \"You won't say anything, will you?\""
        ],
        "replies": [
         {
          "id": "quiet",
-         "label": "\"I won't tell anyone.\"",
+         "label": "\"Say what?\"",
          "tone": "calm",
          "end": "refused-quiet",
          "var": {
@@ -180,7 +190,7 @@
         },
         {
          "id": "tell",
-         "label": "\"I'm telling the gaffer, for your sake.\"",
+         "label": "\"I've got to tell him.\"",
          "tone": "brave",
          "goto": "a-gaffer"
         }
@@ -189,12 +199,12 @@
       "a-gaffer": {
        "who": "vet",
        "say": [
-        "He's crying now, properly. \"He'll sack me.\""
+        "He takes the key out and puts it back in. \"He'll sack me.\" He pulls the mirror down and looks at his face. \"What do I say? Morning, gaffer?\""
        ],
        "replies": [
         {
          "id": "with",
-         "label": "\"I'll be in there with you.\"",
+         "label": "\"I'll knock. You talk.\"",
          "tone": "kind",
          "end": "reported",
          "var": {
@@ -203,7 +213,7 @@
         },
         {
          "id": "alone",
-         "label": "\"Then go on your own. I'll know if you don't.\"",
+         "label": "\"That's up to you. I'm late.\"",
          "tone": "cold",
          "end": "refused-quiet",
          "var": {
@@ -216,7 +226,7 @@
      "ends": {
       "agreed": [
        {
-        "text": "He grips your arm. \"Thank you.\" He gives you a phone number on a piece of paper and tells you to burn it after.",
+        "text": "He unfolds the receipt and writes a number on the back. It's for nappies and a frozen pizza. \"Burn that, after.\" He turns the key. Five little ducks.",
         "effects": {
          "scandal": true
         },
@@ -247,7 +257,7 @@
       ],
       "refused-quiet": [
        {
-        "text": "He drives off before you've shut the door properly.",
+        "text": "He's pulling off before your door's shut. You can hear the ducks all the way to the barrier.",
         "npc": [
          {
           "slot": "vet",
@@ -267,7 +277,7 @@
       ],
       "reported": [
        {
-        "text": "You sit outside {manager.short}'s office for an hour while he's in there. When he comes out the gaffer is behind him with a hand on his shoulder and a phone to his ear.",
+        "text": "You sit on the plastic chair outside the gaffer's office for an hour. When the door opens the gaffer's on the phone. With his other hand he's got hold of {vet.short}'s sleeve.",
         "effects": {
          "boss": 6
         },
@@ -316,12 +326,12 @@
      }
     ]
    },
-   "hint": "A veteran asks you to sit in his car",
+   "hint": "He's sat in his car with the other door open",
    "cutscene": "cs-car-park"
   },
   {
    "id": "fix-2-penalty",
-   "title": "The penalty",
+   "title": "Tuesday, the reserves",
    "stage": "screen",
    "gameScreen": "game",
    "after": {
@@ -334,7 +344,7 @@
    "n": 2,
    "event": {
     "id": "arc-fix-2-penalty",
-    "title": "The penalty",
+    "title": "Tuesday, the reserves",
     "category": "match",
     "place": "stadium:pitch",
     "size": "big",
@@ -344,14 +354,14 @@
     "speaker": "vet",
     "trigger": {
      "when": [
-      "after-match",
-      "walkout"
+      "home:evening"
      ]
     },
     "setup": [
-     "Saturday. Sixty-eighth minute, nil-nil, and the referee points at the spot.",
-     "{if arc.deal=='yes'}{vet.short} picks the ball up and hands it to you without a word.{/if}{if !arc.deal=='yes'}You put the ball on the spot. {vet.short} won't look at you.{/if}",
-     "Before the warm-up {reporter.short} from the {reporter.outlet} catches you in the tunnel. \"Big one today. You still on pens?\""
+     "Tuesday night, the reserves. One stand open, two hundred people and somebody's dog. {reporter.short} from the {reporter.outlet} is at the rail with a tray of chips. \"You on pens tonight? Tonight, though?\"",
+     "Second half. A cross comes in and their centre half puts his arm up like he's after a taxi. Penalty.",
+     "{if arc.deal=='yes'}{vet.short} gets to the ball first. He holds it out to you and doesn't let go of it.{/if}{if arc.deal=='no'}{vet.short} is doing up a lace that's done up.{/if}",
+     "{if arc.deal=='reported'}{vet.short} isn't playing. There are two men in big coats behind the gaffer, writing.{/if}"
     ],
     "talk": {
      "start": "p1",
@@ -359,18 +369,18 @@
       "p1": {
        "who": "vet",
        "say": [
-        "The keeper's bouncing on his line. The crowd behind the goal is waving."
+        "Their keeper's seventeen. He's bouncing up and down and clapping his gloves. \"Come on, then!\" His voice goes halfway through it."
        ],
        "replies": [
         {
          "id": "take",
-         "label": "Take it.",
+         "label": "Put it on the spot.",
          "tone": "brave",
          "goto": "play"
         },
         {
          "id": "give",
-         "label": "Give the ball to someone else.",
+         "label": "Let somebody else have it.",
          "tone": "calm",
          "end": "gave-away"
         }
@@ -380,7 +390,7 @@
        "activity": {
         "mode": "penalties",
         "name": "The penalty",
-        "intro": "One penalty. Whatever you meant to do with it.",
+        "intro": "One penalty. You know what you're doing with it. Nobody else does.",
         "dials": {
          "shots": 1,
          "keeper": true,
@@ -412,12 +422,13 @@
       "p-scored": {
        "who": "vet",
        "say": [
-        "It's in. The stand goes up. {vet.short} is the last one to reach you, and he hugs you very hard."
+        "It's in. The dog goes mad.",
+        "{if !arc.deal=='reported'}{vet.short} is the last one over. He gets hold of the back of your shirt and doesn't say anything.{/if}"
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "Run back to halfway.",
+         "label": "Jog back.",
          "tone": "calm",
          "end": "scored"
         }
@@ -426,19 +437,20 @@
       "p-missed": {
        "who": "vet",
        "say": [
-        "It's high and wide. Nobody looks at {vet.short}. Everybody looks at you."
+        "It doesn't go in. Their keeper runs half the pitch with both arms up. He'll be ringing his nan tonight.",
+        "{if !arc.deal=='reported'}{vet.short} has found something to look at on the floor.{/if}"
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "Run back to halfway.",
+         "label": "Jog back.",
          "tone": "calm",
          "end": "missed"
         },
         {
          "id": "send",
-         "label": "Run back. Whatever they send you, it goes back.",
-         "tone": "calm",
+         "label": "\"I don't want the money.\"",
+         "tone": "cold",
          "requires": [
           "arc.deal=='yes'"
          ],
@@ -449,12 +461,12 @@
       "p-gave": {
        "who": "vet",
        "say": [
-        "You can't do it. You walk away from the spot."
+        "You put it on the spot. You pick it up again."
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "Let someone else take it.",
+         "label": "Give it to somebody.",
          "tone": "calm",
          "end": "gave-away"
         }
@@ -464,9 +476,59 @@
      "ends": {
       "scored": [
        {
-        "text": "{if arc.deal=='yes'}You score. The phone number in your pocket burns all the way home.{/if}{if !arc.deal=='yes'}You score, and you win. In the dressing room you sit with your boots on for twenty minutes.{/if}",
+        "if": "arc.deal=='yes'",
+        "text": "Your phone goes five times on the way home. You don't know the number. You do know the number. It's on the back of a receipt.",
         "effects": {
-         "fans": 4
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "vet",
+          "tag": "scored-the-penalty-anyway",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "pen": "scored"
+         }
+        }
+       },
+       {
+        "if": "arc.deal=='reported'",
+        "text": "\"Good pen,\" says the gaffer. He's never said good pen. One of the coats wants you to sign something.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "vet",
+          "tag": "scored-the-penalty-anyway",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "pen": "scored"
+         }
+        }
+       },
+       {
+        "text": "By the time you've got your boots off he's dressed and gone. His towel's still on the floor.",
+        "effects": {
+         "fans": 2
         },
         "npc": [
          {
@@ -491,9 +553,9 @@
       "missed": [
        {
         "if": "arc.deal=='yes'",
-        "text": "{if arc.deal=='yes'}You miss. Two grand turns up in an envelope behind your car's number plate on Monday.{/if}{if !arc.deal=='yes'}You miss, for real. Your legs went. Nobody would believe you either way.{/if}",
+        "text": "Thursday there's an envelope behind your number plate. It's fat. It's been used before: it says Jan and Dave on the front, crossed out.",
         "effects": {
-         "fans": -4,
+         "fans": -2,
          "scandal": true,
          "moneyWeeks": 2
         },
@@ -522,9 +584,27 @@
         }
        },
        {
-        "text": "You miss, for real. Your legs went. Nobody will ever believe you either way.",
+        "if": "arc.deal=='reported'",
+        "text": "\"Was that...?\" says one of the coats. No, you say. You just missed it. He writes for quite a long time.",
         "effects": {
-         "fans": -4
+         "fans": -2
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "pen": "missed"
+         }
+        }
+       },
+       {
+        "text": "You told him no, and then you missed it anyway. \"Unlucky,\" says {vet.short}, to your boots.",
+        "effects": {
+         "fans": -2
         },
         "npc": [
          {
@@ -541,7 +621,7 @@
       ],
       "gave-away": [
        {
-        "text": "The captain takes it and scores. You can feel the gaffer looking at you from the bench.",
+        "text": "A lad of nineteen takes it, sticks it in the corner and does a knee slide in front of the dog. The gaffer's got both arms out at you. What?",
         "effects": {
          "boss": -3
         },
@@ -560,9 +640,9 @@
       ],
       "sent-back": [
        {
-        "text": "You miss. On Monday there is an envelope behind your number plate. You give it to {vet.short} unopened and tell him to send it back.",
+        "text": "Thursday there's an envelope behind your number plate. You put it on {vet.short}'s seat. He puts it in his boot bag, zips it up, unzips it, and counts it.",
         "effects": {
-         "fans": -4
+         "fans": -2
         },
         "arc": {
          "set": {
@@ -597,11 +677,11 @@
      }
     ]
    },
-   "hint": "On Saturday, a penalty"
+   "hint": "Tuesday night. The reserves. You're on pens"
   },
   {
    "id": "fix-3-more",
-   "title": "They want more",
+   "title": "Another Tuesday",
    "stage": "3d",
    "after": {
     "beat": "fix-2-penalty",
@@ -612,7 +692,7 @@
    },
    "event": {
     "id": "arc-fix-3-more",
-    "title": "They want more",
+    "title": "Another Tuesday",
     "category": "teammates",
     "place": "compound:car-park",
     "size": "big",
@@ -625,12 +705,13 @@
       "arrive:training"
      ],
      "requires": [
-      "!arc.deal=='reported'"
+      "!arc.deal=='reported'",
+      "sameClub"
      ]
     },
     "setup": [
-     "{vet.short} is in his car again, with the engine running.",
-     "{reporter.short} from the {reporter.outlet} left a message this morning. He's heard there was odd money on that game. You haven't rung back."
+     "{vet.short}'s car again. The engine's running and so are the ducks. You get in. Neither of you says anything about the ducks.",
+     "{reporter.short} has left you two messages this morning. \"Quick one. Who bets on a reserve game?\" Then: \"Quick one. Who'd bet on a reserve game?\""
     ],
     "talk": {
      "start": "m1",
@@ -638,25 +719,27 @@
       "m1": {
        "who": "vet",
        "say": [
-        "{if arc.pen=='missed' && arc.deal=='yes'}\"They want another one. A booking in the first ten minutes this time. They said you'd say yes, because you said yes before.\"{/if}",
-        "{if !arc.pen=='missed' || !arc.deal=='yes'}\"You scored, so I owe them double now. They want a booking in the first ten minutes. Please.\"{/if}"
+        "{if arc.pen=='scored'}\"You scored. You had to go and score.\" Three little ducks. \"So it's double now.\"{/if}{if arc.pen=='gave'}\"You gave it away. To a kid.\" Three little ducks. \"They'd eleven grand on that.\"{/if}",
+        "{if arc.pen=='missed' && arc.deal=='yes'}\"They were made up with it. They said you're a natural.\" Three little ducks.{/if}",
+        "{if arc.pen=='missed' && !arc.deal=='yes'}\"I never told 'em you said no. They think you're brilliant.\" Three little ducks.{/if}",
+        "He turns them down a bit. \"There's another one Tuesday. It's only a yellow. First ten minutes. You get them for nothing.\""
        ],
        "replies": [
         {
          "id": "gaffer",
-         "label": "\"We're going to the gaffer. Today.\"",
+         "label": "\"Turn that off. We're going in.\"",
          "tone": "brave",
          "end": "to-the-gaffer"
         },
         {
          "id": "no",
-         "label": "\"No. I'm done.\"",
-         "tone": "brave",
+         "label": "\"No. Stop asking me.\"",
+         "tone": "cold",
          "end": "done"
         },
         {
          "id": "yes",
-         "label": "\"A booking. Then I'm out.\"",
+         "label": "\"A yellow. Then I'm out.\"",
          "tone": "reckless",
          "end": "booked"
         }
@@ -666,7 +749,7 @@
      "ends": {
       "to-the-gaffer": [
        {
-        "text": "You go in together. It takes two hours. When you come out the club's lawyer is on the way and {vet.short} has stopped shaking.",
+        "text": "Two hours. The gaffer sends out for sandwiches and nobody touches them. The club's lawyer turns up in a cycling helmet. \"Is anyone having the egg?\" says {vet.short}.",
         "effects": {
          "boss": 4
         },
@@ -697,7 +780,7 @@
       ],
       "done": [
        {
-        "text": "He nods. He doesn't turn up to training on Thursday.",
+        "text": "He nods. He turns the ducks up. He isn't in on Thursday, and by Friday there's somebody's wet towel on his peg.",
         "npc": [
          {
           "slot": "vet",
@@ -716,7 +799,7 @@
       ],
       "booked": [
        {
-        "text": "You go through the back of a man in the fourth minute. Yellow. Nobody thinks anything of it except you.",
+        "text": "Tuesday, the reserves, fourth minute. You go straight through the back of a lad of nineteen. Yellow. He gets up and says sorry to you.",
         "effects": {
          "scandal": true,
          "boss": -2
@@ -758,11 +841,11 @@
      }
     ]
    },
-   "hint": "Weeks later, they want more"
+   "hint": "He's in his car again. The engine's on this time"
   },
   {
    "id": "fix-4-league",
-   "title": "The league's questions",
+   "title": "Two people with a laptop",
    "stage": "3d",
    "after": {
     "beat": "fix-1-ask",
@@ -774,7 +857,7 @@
    "n": 3,
    "event": {
     "id": "arc-fix-4-league",
-    "title": "The league's questions",
+    "title": "Two people with a laptop",
     "category": "club",
     "place": "compound:office",
     "size": "big",
@@ -788,8 +871,9 @@
      ]
     },
     "setup": [
-     "Two men from the league's integrity unit are in the gaffer's office with a laptop. They've been looking at betting on your games last season.",
-     "{if arc.told==1}{manager.short} is in the corner with his arms folded. He nods at you when you come in.{/if}"
+     "Two people from the league are in the gaffer's office. Their laptop's doing an update. Sixty-one per cent. One of them offers you a mint.",
+     "{if arc.told==1 && sameClub}The gaffer's in the corner with his arms folded. \"Just tell them what you told me.\"{/if}{if arc.told==0}The gaffer's at the window. He hasn't turned round.{/if}",
+     "{if arc.told==1 && !sameClub}The new gaffer's in the corner with his arms folded. He only signed you in the summer. \"Just tell them what you told the last fella,\" he says.{/if}"
     ],
     "talk": {
      "start": "l1",
@@ -797,24 +881,27 @@
       "l1": {
        "who": "manager",
        "say": [
-        "One of them turns the laptop round. It's the penalty. \"Talk us through this one.\""
+        "Ninety-nine. A hundred. It starts again from nought. \"We'll do it from memory,\" says the older one. \"Tuesday night. The reserves. Talk me through the penalty.\""
        ],
        "replies": [
         {
          "id": "truth",
-         "label": "Tell them everything.",
+         "label": "Tell them all of it.",
          "tone": "honest",
          "end": "truth"
         },
         {
          "id": "lie",
-         "label": "\"My legs went. That's all.\"",
+         "label": "\"It was just a pen.\"",
          "tone": "lie",
-         "end": "lie"
+         "end": "lie",
+         "requires": [
+          "!arc.told==1"
+         ]
         },
         {
          "id": "lawyer",
-         "label": "\"I'd like to speak to somebody first.\"",
+         "label": "\"Can I ring somebody?\"",
          "tone": "calm",
          "end": "lawyer"
         },
@@ -830,8 +917,29 @@
      "ends": {
       "truth": [
        {
-        "if": "arc.told==1 || !arc.pen=='missed'",
-        "text": "{if arc.told==1}It's all already in their notes. They thank you for coming to the gaffer when you did.{/if}{if arc.told==0}You tell them. It takes three hours. They write everything down and tell you not to leave the country.{/if}",
+        "if": "arc.told==1 && arc.deal=='yes' && arc.pen=='missed'",
+        "text": "It's in there already, his bit and yours. He reads yours out, including the envelope. A fine, and a letter. \"You came in,\" he says. \"That's why it's a letter.\"",
+        "effects": {
+         "reputation": -3,
+         "moneyWeeks": -3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "told-the-league-the-truth",
+          "strength": 3
+         }
+        ]
+       },
+       {
+        "if": "arc.told==1",
+        "text": "It's all in there already. He goes down it with a pen, ticking. He asks how {vet.short} is. Then he asks if you're having that last mint.",
         "effects": {
          "reputation": 6
         },
@@ -847,21 +955,16 @@
           "tag": "told-the-league-the-truth",
           "strength": 3
          }
-        ],
-        "arc": {
-         "set": {
-          "told": 2
-         }
-        },
-        "cutscene": "cs-handshake"
+        ]
        },
        {
-        "text": "You tell them. A six-month ban, and a fine, and your name in every paper. {reporter.short} from the {reporter.outlet} writes the only kind piece.",
+        "if": "arc.deal=='deeper' || arc.deal=='yes' && arc.pen=='missed'",
+        "text": "It takes three hours. Six months, suspended. Suspended means you can still play. {reporter.short} leaves you a message, and for once there's no question in it.",
         "effects": {
-         "reputation": -8,
-         "fans": -10,
+         "reputation": -5,
+         "fans": -8,
          "scandal": true,
-         "moneyWeeks": -6
+         "moneyWeeks": -5
         },
         "npc": [
          {
@@ -882,17 +985,67 @@
           "told": 3
          }
         },
-        "cutscene": "cs-handshake",
         "harm": {
          "kind": "scandal",
          "clue": "fix-1-ask"
+        }
+       },
+       {
+        "if": "arc.deal=='yes'",
+        "text": "\"So you said yes to him. And then you {if arc.pen=='scored'}scored{/if}{if arc.pen=='gave'}gave it to a kid{/if}.\" Yeah. \"Why?\" You don't know. He writes that down. There's a fine for not ringing anybody.",
+        "effects": {
+         "reputation": 2,
+         "moneyWeeks": -2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "told-the-league-the-truth",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "told": 2
+         }
+        }
+       },
+       {
+        "text": "\"And who did you tell?\" Nobody. \"And after that, who did you tell?\" Still nobody. There's a fine for that. There's a number you're meant to ring, it turns out.",
+        "effects": {
+         "reputation": 4,
+         "moneyWeeks": -1
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "told-the-league-the-truth",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "told": 2
+         }
         }
        }
       ],
       "lie": [
        {
-        "if": "arc.pen=='missed'",
-        "text": "They write it down. They don't look like they believe it. Nothing happens, for now.",
+        "if": "arc.deal=='deeper' || arc.deal=='yes' && arc.pen=='missed'",
+        "text": "He types it with two fingers. Just. A. Pen. \"Lovely,\" he says, and shuts the laptop. The gaffer walks them out to their car and doesn't come back up.",
         "effects": {
          "boss": -3
         },
@@ -910,33 +1063,51 @@
           "strength": 3
          }
         ],
-        "arc": {
-         "set": {
-          "told": 0
-         }
-        },
         "cutscene": "cs-drive-past"
        },
        {
-        "text": "You scored that penalty. They look confused, then move on to the next clip.",
-        "arc": {
-         "set": {
-          "told": 0
+        "text": "He types it with two fingers. Just. A. Pen. \"Right,\" he says. They leave the mints. {vet.short}'s{if !sameClub} driven all the way over, and he's{/if} stood by your car when you come out. He's done your windscreen. With his sleeve.",
+        "cutscene": "cs-drive-past",
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": 6
          }
-        },
-        "cutscene": "cs-drive-past"
+        ]
        }
       ],
       "lawyer": [
        {
-        "text": "Your agent sends somebody in a suit. It drags on for months.",
+        "if": "arc.told==0 && arc.deal=='deeper' || arc.told==0 && arc.deal=='yes' && arc.pen=='missed'",
+        "text": "Your agent sends a man with a suitcase on wheels. It goes on for months. Six months, suspended. Suspended means you can still play. Then there's the bill for the suitcase.",
         "effects": {
-         "boss": -2
+         "reputation": -7,
+         "fans": -8,
+         "scandal": true,
+         "moneyWeeks": -8
         },
         "arc": {
          "set": {
-          "told": 0
+          "told": 3
          }
+        },
+        "cutscene": "cs-park-walk",
+        "remember": [
+         {
+          "slot": "you",
+          "tag": "banned-for-the-penalty",
+          "strength": 3
+         }
+        ],
+        "harm": {
+         "kind": "scandal",
+         "clue": "fix-1-ask"
+        }
+       },
+       {
+        "text": "Your agent sends a man with a suitcase on wheels. It goes on for months. Then it's a letter with two lines on it, and one of them's the date.",
+        "effects": {
+         "boss": -2
         },
         "cutscene": "cs-park-walk"
        }
@@ -964,23 +1135,23 @@
      }
     ]
    },
-   "hint": "Next season, the league asks questions"
+   "hint": "There are two people from the league in the gaffer's office"
   },
   {
    "id": "fix-5-years",
-   "title": "A letter",
+   "title": "Got it out",
    "stage": "phone",
    "after": {
     "beat": "fix-4-league",
     "seasons": [
      2,
-     5
+     3
     ]
    },
    "n": 4,
    "event": {
     "id": "arc-fix-5-years",
-    "title": "A letter",
+    "title": "Got it out",
     "category": "teammates",
     "place": "home",
     "size": "big",
@@ -995,19 +1166,19 @@
      ]
     },
     "setup": [
-     "A letter in handwriting you know from team sheets. {vet.name} is out of football.",
-     "{if arc.told>=1}\"I talk in schools now, about the betting. I always tell them about a lad who sat in my car and said we're going to the gaffer.\"{/if}",
-     "{if arc.told==0}\"They wiped my debt in the end. I don't know if it was worth it. I think about the penalty. I expect you do.\"{/if}"
+     "{vet.short}. A photo of a car stereo in bits on a kitchen table, with a butter knife. \"got it out\" Then: \"kids dont even like ducks now\"",
+     "{if arc.told==1}Then: \"doing a talk at a school thursday. about the betting. they want a powerpoint\"{/if}{if arc.told==0}Then: \"all paid off. never hear from em\" Then: \"you?\"{/if}",
+     "{if arc.told>=2}Then: \"cant coach til next year. you know why\" Then: \"just thought youd want to know about the ducks\"{/if}"
     ],
     "choices": [
      {
       "id": "write",
-      "label": "Write back.",
+      "label": "Ring him.",
       "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.told==1 || arc.told==2",
-        "text": "He replies with a photo of a school hall. You keep it.",
+        "if": "arc.told==1",
+        "text": "He picks up on the first ring. He can't work the clicker for his slides. You're on for forty minutes about the clicker.",
         "npc": [
          {
           "slot": "vet",
@@ -1027,8 +1198,8 @@
         }
        },
        {
-        "if": "arc.pen=='missed' && arc.deal=='yes' && arc.told==0",
-        "text": "You write back that you're glad he's out. You don't mention the penalty.",
+        "if": "arc.told==0 && arc.deal=='deeper' || arc.told==0 && arc.deal=='yes' && arc.pen=='missed'",
+        "text": "You do ten minutes on the ducks. Then there's a gap, and you both say \"Anyway.\"",
         "npc": [
          {
           "slot": "vet",
@@ -1040,11 +1211,26 @@
         }
        },
        {
-        "text": "You write back. You both mention the penalty once and then talk about the weather.",
+        "if": "arc.told==3",
+        "text": "\"Six months suspended, you got,\" he says. \"I got four years.\" You can hear his kettle. \"Anyway. The ducks.\"",
         "npc": [
          {
           "slot": "vet",
-          "bond": 4,
+          "bond": -2,
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "end": "everybody-knows"
+        }
+       },
+       {
+        "if": "arc.told==2",
+        "text": "\"You never gave them my name, did you?\" You did. They asked you. You can hear his kettle. \"Anyway,\" he says. \"The ducks.\"",
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": 2,
           "respect": 2
          }
         ],
@@ -1052,24 +1238,53 @@
          "end": "clean-hands"
         },
         "book": "clean-hands"
+       },
+       {
+        "text": "\"You never said anything, did you?\" No. \"No. They told me.\" Somebody in his kitchen starts singing it.",
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "clean-hands"
+        }
        }
       ]
      },
      {
       "id": "bin",
-      "label": "Put it in a drawer.",
-      "tone": "calm",
+      "label": "Leave it on read.",
+      "tone": "cold",
       "outcomes": [
        {
-        "if": "arc.pen=='missed' && arc.deal=='yes'",
-        "text": "It's still in the drawer. So is the piece of paper with the phone number on it.",
+        "if": "arc.told==1",
+        "text": "You mean to ring. On Thursday he sends a photo of a school hall with nobody in it yet.",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "you-saved-him"
+        }
+       },
+       {
+        "if": "arc.told==0 && arc.deal=='deeper' || arc.told==0 && arc.deal=='yes' && arc.pen=='missed'",
+        "text": "It says read under it. He'll be able to see that it says read.",
         "effects": {
          "reputation": -2
         },
         "npc": [
          {
           "slot": "vet",
-          "bond": 2,
+          "bond": -2,
           "grudge": 4
          }
         ],
@@ -1085,28 +1300,37 @@
         }
        },
        {
-        "text": "It's still in the drawer.",
+        "if": "arc.told==3",
+        "text": "It says read under it. An hour later: \"no worries\"",
+        "effects": {
+         "reputation": -2
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": -4,
+          "grudge": 4
+         }
+        ],
+        "arc": {
+         "end": "everybody-knows"
+        }
+       },
+       {
+        "text": "It says read under it. An hour later: \"no worries\"",
         "effects": {
          "reputation": 2
         },
         "npc": [
          {
           "slot": "vet",
-          "bond": 4,
+          "bond": -2,
           "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "you",
-          "tag": "scored-the-penalty-they-wanted-missed",
-          "strength": 3
          }
         ],
         "arc": {
          "end": "clean-hands"
-        },
-        "book": "clean-hands"
+        }
        }
       ]
      }
@@ -1123,7 +1347,7 @@
      }
     ]
    },
-   "hint": "Years later, you'll hear from him",
+   "hint": "He's sent you a photo. It's a car stereo, in bits",
    "look": {
     "chip": "Years later"
    }

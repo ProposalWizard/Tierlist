@@ -1,8 +1,8 @@
 {
  "id": "arc-your-grandad",
- "title": "Your grandad",
+ "title": "Is it about the radiator?",
  "owner": "mum",
- "summary": "Your grandad is in a care home now, and most days he doesn't know your mum. She asks you to visit on a Wednesday. You promise. A season on, she rings early in the morning.",
+ "summary": "Your grandad's in a home now. Some days he knows your mum, and some days she's the new girl. She rings you from outside. They do a sponge on a Wednesday, she says. She says it twice.",
  "size": "medium",
  "about": {
   "who": [
@@ -36,26 +36,37 @@
  ],
  "vars": {
   "path": "none",
-  "went": 0
+  "went": 0,
+  "left": 0
  },
  "clocks": [],
  "ends": [
   {
    "id": "he-knew",
-   "title": "He knew",
-   "text": "You visited your grandad in the care home, and for ten minutes he knew exactly who you were."
+   "title": "Same name",
+   "text": "He's got your name in his book, with a pound next to it. He shows it to people. \"Same name as our lad,\" he says."
   },
   {
    "id": "wednesday",
-   "title": "Wednesday",
-   "text": "You meant to visit your grandad on a Wednesday. Your mum went on her own."
+   "title": "The one under the window",
+   "text": "You do Wednesdays now. It's the one under the window. There's nothing wrong with it."
+  },
+  {
+   "id": "on-order",
+   "title": "On order",
+   "text": "Your mum's told him the part's on order. He asks her about it every Wednesday. He's not in any rush, he says."
+  },
+  {
+   "id": "what-breed",
+   "title": "A Labrador",
+   "text": "Your mum goes on Wednesdays. He asks her if you're off the lead yet."
   }
  ],
  "promises": {
   "p-grandad": {
    "id": "p-grandad",
    "to": "mum",
-   "text": "Visit Grandad at the care home on a Wednesday",
+   "text": "Go and see your grandad on Wednesday",
    "due": {
     "weeks": [
      1,
@@ -68,10 +79,10 @@
      "go"
     ]
    },
-   "dueText": "A Wednesday afternoon, after training",
-   "remind": "\"Wednesday. Three o'clock is best, after his tea. He's better after his tea.\"",
+   "dueText": "Wednesday, three o'clock",
+   "remind": "\"Wednesday. Three o'clock, after his dinner. Don't wear a jumper.\"",
    "kept": {
-    "text": "You said you'd go and see him, and you went.",
+    "text": "You said Wednesday, and you went. He told your mum you had good manners.",
     "npc": [
      {
       "slot": "mum",
@@ -80,7 +91,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd go and see your grandad.",
+    "text": "You said Wednesday. Your mum stopped till five, on her own.",
     "npc": [
      {
       "slot": "mum",
@@ -100,12 +111,12 @@
  "beats": [
   {
    "id": "gdd-1",
-   "title": "The care home",
+   "title": "The new girl",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-gdd-1",
-    "title": "The care home",
+    "title": "The new girl",
     "category": "family",
     "place": "home:sofa",
     "size": "medium",
@@ -119,7 +130,7 @@
      ]
     },
     "setup": [
-     "Your mum rings from the car park of the care home. Your grandad didn't know her today. He asked her if she was the new nurse. He took you to your first game when you were five."
+     "Your mum rings. She's outside your grandad's, waiting for your dad to bring the car round."
     ],
     "talk": {
      "start": "g1",
@@ -127,25 +138,25 @@
       "g1": {
        "who": "mum",
        "say": [
-        "\"Would you come with me one Wednesday? He might not know you either. I just think. He used to cut your goals out of the paper. He's still got them in his drawer.\""
+        "\"Well, he asked me was I the new girl,\" says {mum.short}. \"I said yes.\" There's a door going, behind her. \"He had all his soup, though.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Next Wednesday. I'll come.\"",
+         "label": "\"I'll come on Wednesday.\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-grandad"
         },
         {
          "id": "scared",
-         "label": "\"What if he doesn't know me?\"",
+         "label": "\"Does he ask about me?\"",
          "tone": "honest",
          "goto": "g2"
         },
         {
          "id": "busy",
-         "label": "\"Wednesdays are hard, Mum.\"",
+         "label": "\"I'm training, Mum.\"",
          "tone": "calm",
          "end": "busy"
         },
@@ -153,26 +164,48 @@
          "id": "quiet",
          "label": "Say nothing.",
          "silent": true,
-         "goto": "g2"
+         "goto": "g3"
         }
        ]
       },
       "g2": {
        "who": "mum",
        "say": [
-        "\"Then he won't. And you'll have been.\""
+        "\"He asks about somebody,\" she says. \"There's your dad. He's parked on the grass.\" She's still on the phone. \"They do a sponge, Wednesdays,\" she says."
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Okay. Next Wednesday.\"",
+         "label": "\"Wednesday, then.\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-grandad"
         },
         {
          "id": "busy",
-         "label": "\"I'll try.\"",
+         "label": "\"I'll try, Mum.\"",
+         "tone": "calm",
+         "end": "try",
+         "promise": "p-grandad"
+        }
+       ]
+      },
+      "g3": {
+       "who": "mum",
+       "say": [
+        "\"Are you there?\" she says. \"Only, they do a sponge, Wednesdays. With custard.\""
+       ],
+       "replies": [
+        {
+         "id": "yes-then",
+         "label": "\"Wednesday, then.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-grandad"
+        },
+        {
+         "id": "busy-then",
+         "label": "\"I'll try, Mum.\"",
          "tone": "calm",
          "end": "try",
          "promise": "p-grandad"
@@ -183,7 +216,7 @@
      "ends": {
       "yes": [
        {
-        "text": "She doesn't say anything for a second. \"Three o'clock. After his tea.\"",
+        "text": "\"Oh, good. Don't wear a jumper,\" she says. \"They have it like an oven in there.\"",
         "npc": [
          {
           "slot": "mum",
@@ -199,7 +232,7 @@
       ],
       "busy": [
        {
-        "text": "\"I know, love.\" She goes back in on her own.",
+        "text": "\"No, course you are,\" she says. \"I'll tell him you rang.\"",
         "npc": [
          {
           "slot": "mum",
@@ -216,7 +249,7 @@
       ],
       "try": [
        {
-        "text": "\"Try, then.\" She writes it on the calendar in the kitchen anyway.",
+        "text": "\"Right, well, I'll tell him you might,\" she says.",
         "npc": [
          {
           "slot": "mum",
@@ -241,7 +274,7 @@
      }
     ]
    },
-   "hint": "Your mum asks about Grandad",
+   "hint": "Your mum's rung from outside your grandad's",
    "cutscene": "cs-drive-call"
   },
   {
@@ -276,16 +309,16 @@
      ]
     },
     "setup": [
-     "Wednesday, five to three. The care home smells of gravy and radiators. Your grandad is in a chair by the window in a cardigan your mum bought him. He looks at you like you're a stranger."
+     "Wednesday, three o'clock. It's like an oven. Your grandad's by the window in his good cardigan. He looks you up and down. \"Is it about the radiator?\" he says."
     ],
     "choices": [
      {
       "id": "go",
-      "label": "Sit down next to him.",
+      "label": "\"Yeah. Which one is it?\"",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "You sit with him for an hour and talk about the first game he took you to, the score, the pie. Near the end he says your full name and asks how the left foot is. Then he's gone again. Your mum sits in the car until she can drive.",
+        "text": "You get down on the floor and you turn the knob. He watches you do it. \"Our lad plays football,\" he says. \"Does he?\" \"He's no good in the air,\" says your grandad. Your mum's gone out to look at the garden.",
         "npc": [
          {
           "slot": "mum",
@@ -304,17 +337,20 @@
          "set": {
           "went": 1
          }
+        },
+        "effects": {
+         "energy": -3
         }
        }
       ]
      },
      {
       "id": "leave",
-      "label": "Say you've got physio and go.",
+      "label": "\"I can't stop. I've got physio.\"",
       "tone": "lie",
       "outcomes": [
        {
-        "text": "You stay ten minutes and say you've got physio. In the car park you sit in your car for a long time.",
+        "text": "\"Hang on, you've not looked at it,\" says your grandad. You've been there four minutes. They've not even brought the sponge round.",
         "npc": [
          {
           "slot": "mum",
@@ -323,7 +359,8 @@
         ],
         "arc": {
          "set": {
-          "went": 0
+          "went": 0,
+          "left": 1
          }
         },
         "promiseBroken": [
@@ -338,6 +375,38 @@
         ]
        }
       ]
+     },
+     {
+      "id": "me",
+      "label": "\"It's me, Grandad.\"",
+      "outcomes": [
+       {
+        "text": "\"Course it is,\" he says. He shakes your hand, and he asks you if you've come far. He's very polite about it. He's got his other hand on the radiator.",
+        "effects": {
+         "energy": -3
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 10,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "came-to-see-grandad",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "went": 1
+         }
+        }
+       }
+      ],
+      "tone": "honest"
      }
     ],
     "callbacks": [],
@@ -348,25 +417,25 @@
      }
     ]
    },
-   "hint": "Wednesday at the care home"
+   "hint": "Three o'clock, at your grandad's"
   },
   {
    "id": "gdd-3",
-   "title": "Early",
+   "title": "It's gone off again",
    "stage": "phone",
    "after": {
     "beat": "gdd-1",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     6,
+     10
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-gdd-3",
-    "title": "Early",
+    "title": "It's gone off again",
     "category": "family",
-    "place": "home:bed",
+    "place": "home:sofa",
     "size": "medium",
     "rarity": "callback",
     "template": "phone-call",
@@ -378,20 +447,22 @@
      ]
     },
     "setup": [
-     "A season on. Your mum rings at six in the morning, which she never does. Grandad died in the night, in his sleep, by the window.",
-     "{if arc.went==1}She says the nurse found him with the drawer open and your goals on his lap.{/if}"
+     "{if arc.went==1}Your mum rings. \"He's been asking for the radiator lad,\" she says. \"Has it gone again?\" \"He's turned it off,\" she says. \"I saw him do it.\"{/if}",
+     "{if arc.left==1}Your mum rings. \"Look, he's still on about that radiator,\" she says. \"He says a man came, and he never looked at it.\"{/if}",
+     "{if !arc.went==1 && !arc.left==1}Your mum rings. \"Well, I told him you were training,\" she says. \"He asked me what breed.\"{/if}"
     ],
     "choices": [
      {
       "id": "go",
-      "label": "Drive over to hers.",
+      "label": "{if arc.went==1 || arc.left==1}\"Has Dad got a spanner?\"{/if}{if !arc.went==1 && !arc.left==1}\"What time Wednesday?\"{/if}",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.went==1",
-        "text": "You drive over in your training kit. You sit in her kitchen all morning and miss training, and the gaffer rings to say don't come in. At the funeral you carry him with your uncles.",
+        "text": "The spanner's only for show. He holds the torch. Then he gives you a pound for your trouble, and he makes you sign for it. He reads it out. \"That's our lad's name, that,\" he says.",
         "effects": {
-         "boss": 1
+         "boss": -2,
+         "energy": -3
         },
         "npc": [
          {
@@ -401,11 +472,11 @@
         ],
         "arc": {
          "end": "he-knew"
-        },
-        "cutscene": "cs-car-park"
+        }
        },
        {
-        "text": "You drive over. She's already made tea. You sit in her kitchen and she tells you about the Wednesday she went on her own.",
+        "if": "arc.left==1",
+        "text": "You do it properly this time, on your knees, with the spanner. It takes an hour. There's nothing wrong with it. \"He's better than that other one,\" your grandad tells your mum.",
         "npc": [
          {
           "slot": "mum",
@@ -415,98 +486,58 @@
         "arc": {
          "end": "wednesday"
         },
-        "cutscene": "cs-car-park"
-       }
-      ]
-     },
-     {
-      "id": "train",
-      "label": "Go to training. Ring her after.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.went==1",
-        "text": "You train badly and ring her at lunch. She says he knew you that day. She's sure of it.",
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "he-knew"
-        },
-        "cutscene": "cs-drive-call"
+        "effects": {
+         "boss": -2,
+         "energy": -3
+        }
        },
        {
-        "text": "You ring her at lunch. She says it was peaceful. You don't ask about the Wednesdays.",
+        "text": "He looks you up and down. \"Is it about the radiator?\" he says. Your mum looks at you. \"Yeah,\" you say.",
         "npc": [
          {
           "slot": "mum",
-          "bond": -1
+          "bond": 6
          }
         ],
         "arc": {
          "end": "wednesday"
         },
-        "cutscene": "cs-drive-call"
+        "effects": {
+         "boss": -2,
+         "energy": -3
+        }
        }
       ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
+     },
      {
-      "slot": "mum",
-      "pick": "mum"
-     }
-    ]
-   },
-   "hint": "A season on, your mum rings early"
-  },
-  {
-   "id": "your-grandad-cs-seen",
-   "title": "The window",
-   "hint": "The window",
-   "after": {
-    "beat": "gdd-1",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-quiet-moment",
-   "event": {
-    "id": "arc-your-grandad-cs-seen",
-    "title": "The window",
-    "category": "story",
-    "place": "home:sofa",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "mum",
-    "trigger": {
-     "when": [
-      "home:evening"
-     ]
-    },
-    "setup": [
-     "The care home. Your grandad is at the window in his chair, a blanket on his knees, watching the car park like he's waiting for the team bus."
-    ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
+      "id": "train",
+      "label": "\"I've got training, Mum.\"",
+      "tone": "calm",
       "outcomes": [
        {
-        "text": "He doesn't turn round. You sit with him anyway.",
+        "if": "arc.went==1 || arc.left==1",
+        "text": "\"No, I know,\" she says. \"I'll tell him it's on order.\"",
         "npc": [
          {
           "slot": "mum",
-          "bond": 2
+          "bond": -2
          }
-        ]
+        ],
+        "arc": {
+         "end": "on-order"
+        }
+       },
+       {
+        "text": "\"No, I know,\" she says. She's putting her coat on. \"I said a Labrador.\"",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "end": "what-breed"
+        }
        }
       ]
      }
@@ -518,7 +549,8 @@
       "pick": "mum"
      }
     ]
-   }
+   },
+   "hint": "Your mum's rung about your grandad"
   }
  ]
 }

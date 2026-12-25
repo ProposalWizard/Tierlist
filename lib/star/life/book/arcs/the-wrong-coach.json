@@ -1,8 +1,8 @@
 {
  "id": "arc-the-wrong-coach",
- "title": "The wrong coach",
+ "title": "Did nobody count you?",
  "owner": "kidfan",
- "summary": "The team bus leaves an away ground without you while you're signing things. The only way home is the supporters' coach, where a young fan and her dad have a spare seat. A season on, the seat has your name on it.",
+ "summary": "The team bus has gone without you. There's one coach left, and there's a girl on the step with a clipboard. She counts everybody. She does it twice.",
  "size": "small",
  "about": {
   "who": [
@@ -40,25 +40,25 @@
  "ends": [
   {
    "id": "seat-fourteen",
-   "title": "Seat fourteen",
-   "text": "The team bus left without you once and you got the supporters' coach home. Seat fourteen has your name on it now, on a bit of tape."
+   "title": "Forty-two",
+   "text": "Nobody else is allowed in fourteen. There's tape on it. She checks the tape as well."
   },
   {
    "id": "a-taxi",
-   "title": "A taxi",
-   "text": "The team bus left without you and you got a taxi home. It cost four hundred pounds. The supporters' coach went past you on the motorway, waving."
+   "title": "A maybe",
+   "text": "She's crossed you off the list. They count you on the team bus now. The gaffer does it, and he does it twice."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "wcc-1-bus",
-   "title": "Left behind",
+   "title": "I do it twice",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-wcc-1-bus",
-    "title": "Left behind",
+    "title": "I do it twice",
     "category": "fans",
     "place": "training:corridor",
     "size": "small",
@@ -72,7 +72,7 @@
      ]
     },
     "setup": [
-     "You were signing shirts by the away end. When you come round the corner, the team bus has gone. Your phone's on the bus. The supporters' coach is still in the car park with its engine running, and {kidfan.name} and her dad are on the step."
+     "You've been signing things round the back. You come round the corner, and the team bus has gone. Your phone's on it. There's one coach left. {kidfan.name}'s on the step with a clipboard."
     ],
     "talk": {
      "start": "f1",
@@ -80,7 +80,34 @@
       "f1": {
        "who": "kidfan",
        "say": [
-        "\"They've left you, haven't they.\" She's delighted. Her dad says, \"Seat fourteen's free. We stop at the services. You're buying.\""
+        "\"Oh. They've gone.\" She's writing it down. \"Did nobody COUNT you?\""
+       ],
+       "replies": [
+        {
+         "id": "asleep",
+         "label": "\"Well, they'll think I'm asleep.\"",
+         "tone": "honest",
+         "goto": "f2"
+        },
+        {
+         "id": "get",
+         "label": "\"Have you got a seat?\"",
+         "tone": "kind",
+         "goto": "f2"
+        },
+        {
+         "id": "taxi",
+         "label": "\"I'd better get a taxi.\"",
+         "tone": "calm",
+         "end": "taxi",
+         "told": "taxi"
+        }
+       ]
+      },
+      "f2": {
+       "who": "kidfan",
+       "say": [
+        "\"Honestly. I do it twice. There's forty-one.\" She goes down the list. \"Right. You can have fourteen. It's next to the heater. We go at ten past, and we don't wait for ANYBODY. We didn't wait for my dad.\""
        ],
        "replies": [
         {
@@ -92,7 +119,7 @@
         },
         {
          "id": "taxi",
-         "label": "\"Can I borrow your phone? I'll get a taxi.\"",
+         "label": "\"I'd better get a taxi.\"",
          "tone": "calm",
          "end": "taxi",
          "told": "taxi"
@@ -103,10 +130,11 @@
      "ends": {
       "coach": [
        {
-        "text": "Four hours. They sing every song they've got, twice, and make you do the one about you. At the services you buy forty-one cups of tea. {manager.short} rings the coach driver at ten to ask if you're on it.",
+        "text": "It's four hours. They make you do the song about you. At ten o'clock her dad's phone goes. It's the gaffer. \"Is he on there?\" he says. She's stood up in the middle, with the clipboard. \"Forty-two,\" she says.",
         "effects": {
          "fans": 3,
-         "boss": -1
+         "boss": -1,
+         "energy": -3
         },
         "npc": [
          {
@@ -131,7 +159,7 @@
       ],
       "taxi": [
        {
-        "text": "Four hundred pounds. On the motorway the supporters' coach overtakes your taxi and forty people wave at you through the back window.",
+        "text": "You watch the meter for four hours. The coach goes past you on the motorway, and there's forty of them waving. She's at the back window. She's writing something down.",
         "effects": {
          "moneyWeeks": -0.5
         },
@@ -158,11 +186,11 @@
      }
     ]
    },
-   "hint": "The team bus has gone"
+   "hint": "It's gone quiet out there"
   },
   {
    "id": "wcc-2-seat",
-   "title": "Seat fourteen",
+   "title": "Ten past",
    "stage": "3d",
    "after": {
     "beat": "wcc-1-bus",
@@ -174,9 +202,9 @@
    "n": 2,
    "event": {
     "id": "arc-wcc-2-seat",
-    "title": "Seat fourteen",
+    "title": "Ten past",
     "category": "fans",
-    "place": "training:corridor",
+    "place": "stadium:car-park",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -184,62 +212,62 @@
     "speaker": "kidfan",
     "trigger": {
      "when": [
-      "after-match",
-      "walkout"
+      "after-match"
      ]
     },
     "setup": [
-     "A season on, the same away ground. {kidfan.short} catches you before the warm-up. \"We've kept it. Seat fourteen. If they leave you again.\"",
-     "{if told(got-on)}\"You still owe Dad for the services,\" she says.{/if}{if told(taxi)}\"Or you can borrow Dad's phone for a taxi again,\" she says.{/if}"
+     "{kidfan.short}'s on the step of the coach after the match. She's got a new clipboard. It's got a light on it.",
+     "{if told(got-on)}\"There's tape on fourteen,\" she says. \"It's got your name on it. A man sat there at Easter, and I had to move him.\"{/if}{if told(taxi)}\"I've got you down as a maybe,\" she says. \"You were a maybe last time.\"{/if}",
+     "She looks at her watch. \"Come on. We go at ten past.\""
     ],
     "choices": [
      {
       "id": "coach",
-      "label": "\"Save it. I'm coming with you.\"",
+      "label": "\"Can I have fourteen?\"",
       "tone": "reckless",
       "outcomes": [
        {
         "if": "arc.path=='coach'",
-        "text": "You tell the gaffer. He says no. You go anyway, and buy forty-one teas again. It costs you a fine. It's worth it.",
+        "text": "You tell the gaffer, and he says no. You're in fourteen by nine minutes past. It costs you a fine. The heater's still stuck on, and you get off with one red leg.",
         "effects": {
          "fans": 3,
-         "boss": -3
+         "boss": -3,
+         "moneyWeeks": -0.5,
+         "energy": -3
         },
         "arc": {
          "end": "seat-fourteen"
         },
-        "cutscene": "cs-handshake",
         "book": "tape-on-seat-fourteen"
        },
        {
-        "text": "You get on this time. They make you pay for the taxi you got last year, in teas.",
+        "text": "You have to go back in for your bag. It's twelve minutes past when you come out, and they've gone. It gets as far as the gate. Then it stops.",
         "effects": {
-         "fans": 2
+         "fans": 2,
+         "energy": -3
         },
         "arc": {
          "end": "seat-fourteen"
         },
-        "cutscene": "cs-handshake",
         "book": "tape-on-seat-fourteen"
        }
       ]
      },
      {
       "id": "laugh",
-      "label": "\"I'll be quick signing tonight.\"",
+      "label": "\"I've got a bus of my own.\"",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.path=='coach'",
-        "text": "You're not. You get the team bus. But on seat fourteen of the supporters' coach there's a bit of tape with your name on it, and there always will be.",
+        "text": "\"Oh. Did they count you?\" she says. You get on the team bus. You can see them through the window. There's forty-one of them, and there's nobody in fourteen.",
         "effects": {
-         "fans": 3,
-         "boss": -2
+         "fans": 1
         },
         "npc": [
          {
           "slot": "kidfan",
-          "bond": 6
+          "bond": -3
          }
         ],
         "remember": [
@@ -254,26 +282,24 @@
         },
         "book": "tape-on-seat-fourteen",
         "snub": "kidfan",
-        "snubTwice": "Her dad takes the tape off seat fourteen. \"Twice is plenty.\"",
-        "cutscene": "cs-drive-past"
+        "snubTwice": "She's putting a question mark on the tape."
        },
        {
-        "text": "\"Taxi man.\" They've been calling you that all season.",
+        "text": "She crosses you off. You get on the team bus. There's somebody walking up and down it, pointing at everybody. It's the gaffer. He does it twice.",
         "effects": {
-         "fans": 2
+         "fans": -1
         },
         "npc": [
          {
           "slot": "kidfan",
-          "bond": 2
+          "bond": -2
          }
         ],
         "arc": {
          "end": "a-taxi"
         },
         "snub": "kidfan",
-        "snubTwice": "Her dad takes the tape off seat fourteen. \"Twice is plenty.\"",
-        "cutscene": "cs-drive-past"
+        "snubTwice": "She's at the window over there. She's crossing you off again, to make sure."
        }
       ]
      }
@@ -288,65 +314,15 @@
       "slot": "manager",
       "pick": "manager"
      }
-    ]
-   },
-   "hint": "A season on, the supporters' club"
-  },
-  {
-   "id": "the-wrong-coach-cs-seen",
-   "title": "The coach park",
-   "hint": "The coach park",
-   "after": {
-    "beat": "wcc-1-bus",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-drive-past",
-   "event": {
-    "id": "arc-the-wrong-coach-cs-seen",
-    "title": "The coach park",
-    "category": "story",
-    "place": "training:corridor",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "kidfan",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "You come out of the signing and the coach park is empty. Just the supporters' bus, engine running, faces at every window."
     ],
-    "choices": [
+    "variants": [
      {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
-       {
-        "text": "Forty people start banging on the glass.",
-        "npc": [
-         {
-          "slot": "kidfan",
-          "bond": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "kidfan",
-      "pick": "kidfan"
+      "if": "!sameClub",
+      "setupSwap": "You've got a new club now. {kidfan.short}'s come to see you anyway, and she's made them bring the whole coach. She's on the step. She's got a new clipboard."
      }
     ]
-   }
+   },
+   "hint": "There's somebody with a clipboard"
   }
  ]
 }

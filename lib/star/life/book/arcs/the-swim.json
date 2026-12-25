@@ -1,8 +1,8 @@
 {
  "id": "arc-the-swim",
- "title": "The swim",
+ "title": "Nine degrees, lovely",
  "owner": "legend",
- "summary": "The club legend, an old keeper, swims in the sea every morning, any weather. On New Year's Day the whole squad goes in. He asks you down to the beach on a Tuesday at six to get used to it first. A season on, it's New Year's Day again.",
+ "summary": "The old keeper's in the sea at six every morning, whatever it's doing. The whole squad's going in for the lifeboat soon, out to the buoy and back. He's asking everybody if they can swim.",
  "size": "medium",
  "about": {
   "who": [
@@ -46,25 +46,25 @@
  "ends": [
   {
    "id": "every-morning",
-   "title": "Every morning",
-   "text": "Some mornings now you swim in the sea with the old keeper before training. He says you still scream, but quieter."
+   "title": "Twenty-five",
+   "text": "It's Tuesdays and Fridays now, at six. He's got his twenty-five metres. He's sewn it on next to the other one."
   },
   {
    "id": "towel-holder",
-   "title": "The towels",
-   "text": "On New Year's Day you hold the towels on the shingle while the squad goes in. The old keeper says somebody has to."
+   "title": "Waving",
+   "text": "He was waving. They sent the lifeboat anyway. He sat in the front of it with a blanket on, waving."
   },
   {
    "id": "first-in",
-   "title": "First in",
-   "text": "On New Year's Day you're first into the sea, before the old keeper. Nobody has managed that in forty years."
+   "title": "On the buoy",
+   "text": "You're on the front of the lifeboat calendar. It's the two of you sat on a buoy, in your trunks, waiting."
   }
  ],
  "promises": {
   "p-swim": {
    "id": "p-swim",
    "to": "legend",
-   "text": "Meet him on the beach on Tuesday at six for a swim",
+   "text": "Be on the beach at six on Tuesday, and go in with him",
    "due": {
     "weeks": [
      0,
@@ -74,12 +74,13 @@
    "keptBy": {
     "beat": "sm-2-tuesday",
     "ends": [
-     "go"
+     "go",
+     "taught"
     ]
    },
    "dueText": "Tuesday, six in the morning, the beach",
    "kept": {
-    "text": "You said you'd meet him for a swim at six, and you did.",
+    "text": "You said you'd go in with him at six, and you did.",
     "npc": [
      {
       "slot": "legend",
@@ -96,7 +97,7 @@
     ]
    },
    "broken": {
-    "text": "You told {legend.short} you'd be on the beach at six.",
+    "text": "You told {legend.short} you'd go in with him at six.",
     "npc": [
      {
       "slot": "legend",
@@ -116,12 +117,12 @@
  "beats": [
   {
    "id": "sm-1-beach",
-   "title": "The beach",
+   "title": "Lovely",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-sm-1-beach",
-    "title": "The beach",
+    "title": "Lovely",
     "category": "club",
     "place": "compound:car-park",
     "size": "medium",
@@ -135,7 +136,7 @@
      ]
     },
     "setup": [
-     "{legend.name} comes in every morning with wet hair and a pink face, sixty-six and cheerful about it. He's been in the sea. He always has, any weather, since he stopped playing."
+     "{legend.name}'s in the car park, drying his ears. He's bright pink. He goes in the sea at six every morning. He's sixty-six."
     ],
     "talk": {
      "start": "s1",
@@ -143,37 +144,35 @@
       "s1": {
        "who": "legend",
        "say": [
-        "\"Nine degrees this morning. Lovely.\"{if book('lap-with-the-keeper')} \"An old keeper up north says you walked his lap with him. Keepers talk.\"{/if}",
-        "\"New Year's Day, the whole squad goes in. You'll want to get used to it. Tuesday, six, below the old road.\""
+        "\"Nine degrees. Lovely.\" {if book('lap-with-the-keeper')}He's still got one ear full. \"That old keeper up north says you're all right. We ring each other.\"{/if}",
+        "\"Listen, it's the lifeboat swim soon. It's always been in and out. This year they want us going round the BUOY.\" He does the other ear. \"You can swim, can you?\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Tuesday. Six.\"",
+         "label": "\"Yeah. Can't you?\"",
          "tone": "brave",
-         "end": "yes",
-         "promise": "p-swim",
-         "told": "said-tuesday"
+         "goto": "s2"
         },
         {
          "id": "cold",
-         "label": "\"How cold is nine degrees?\"",
+         "label": "\"How cold's nine degrees?\"",
          "tone": "confident",
          "goto": "s2"
         },
         {
          "id": "no",
-         "label": "\"I'll do the one on New Year's. That's enough.\"",
+         "label": "\"I'll just do the lifeboat one, thanks.\"",
          "tone": "calm",
          "end": "no",
-         "told": "new-years"
+         "told": "lifeboat-only"
         }
        ]
       },
       "s2": {
        "who": "legend",
        "say": [
-        "\"Cold enough to make you shout. Warm enough not to die.\" He grins. \"Tuesday?\""
+        "\"It's lovely. I've just said.\" He's got the towel over his head now. \"Come down Tuesday. Six o'clock. Get yourself used to it. I'll… you can see how far out it is.\""
        ],
        "replies": [
         {
@@ -186,10 +185,10 @@
         },
         {
          "id": "no",
-         "label": "\"I'll wait for New Year's.\"",
+         "label": "\"I'll just do the lifeboat one, thanks.\"",
          "tone": "calm",
          "end": "no",
-         "told": "new-years"
+         "told": "lifeboat-only"
         }
        ]
       }
@@ -197,19 +196,18 @@
      "ends": {
       "yes": [
        {
-        "text": "\"Bring a hat. Not for the water, for after.\"",
+        "text": "\"Bring a hat,\" he says. \"Not for in there. For after.\"",
         "npc": [
          {
           "slot": "legend",
           "bond": 6
          }
-        ],
-        "cutscene": "cs-handshake"
+        ]
        }
       ],
       "no": [
        {
-        "text": "\"Fair. It's not for everybody.\" He says it like it should be.",
+        "text": "\"No, no. It's not for everybody.\" He's got hold of {lad.short}, by the door. \"You can swim, can you?\" he's saying.",
         "npc": [
          {
           "slot": "legend",
@@ -222,8 +220,7 @@
           "tag": "wouldnt-swim",
           "strength": 1
          }
-        ],
-        "cutscene": "cs-drive-past"
+        ]
        }
       ]
      }
@@ -242,11 +239,11 @@
      }
     ]
    },
-   "hint": "The old keeper's hair is wet again"
+   "hint": "The old keeper's got wet hair again"
   },
   {
    "id": "sm-2-tuesday",
-   "title": "Six o'clock",
+   "title": "I'm in, aren't I?",
    "stage": "3d",
    "after": {
     "beat": "sm-1-beach",
@@ -257,13 +254,13 @@
    },
    "event": {
     "id": "arc-sm-2-tuesday",
-    "title": "Six o'clock",
+    "title": "I'm in, aren't I?",
     "category": "club",
     "place": "town:beach",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "legend",
     "trigger": {
      "when": [
@@ -271,16 +268,89 @@
      ]
     },
     "setup": [
-     "Tuesday, six. Dark, the pier lit up, the shingle loud under your feet. {legend.short} is already in his trunks, folding his towel square."
+     "Tuesday, six o'clock. It's dark. {legend.short}'s in already, up to his neck. He's not moving about much."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "go",
-      "label": "Walk in after him.",
-      "tone": "brave",
-      "outcomes": [
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "legend",
+       "say": [
+        "\"Come on! It's lovely!\" His voice has gone all high. \"It's LOVELY!\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "Go in.",
+         "tone": "brave",
+         "goto": "b"
+        },
+        {
+         "id": "skip",
+         "label": "\"No. No way. I'm off home.\"",
+         "tone": "cold",
+         "end": "skip"
+        }
+       ]
+      },
+      "b": {
+       "who": "legend",
+       "say": [
+        "His teeth are going. \"Right. You have a swim. Have a look at that buoy. I'll just be here, sort of thing.\""
+       ],
+       "replies": [
+        {
+         "id": "swim",
+         "label": "Swim out a bit.",
+         "tone": "calm",
+         "end": "go"
+        },
+        {
+         "id": "feet",
+         "label": "\"Are you stood up?\"",
+         "tone": "honest",
+         "goto": "c"
+        }
+       ]
+      },
+      "c": {
+       "who": "legend",
+       "say": [
+        "A wave goes over his head. He comes up again. \"I'm IN, aren't I?\" He's got hold of your arm. \"Twenty-five years. Nobody's ever come in this far.\""
+       ],
+       "replies": [
+        {
+         "id": "teach",
+         "label": "\"Lie back. I've got you.\"",
+         "tone": "kind",
+         "end": "taught"
+        },
+        {
+         "id": "say",
+         "label": "\"I've not seen anything.\"",
+         "tone": "calm",
+         "end": "go"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "go": [
        {
-        "text": "You shout. Everybody does, he says. Two minutes, then out, then the best cup of tea you've ever had from a flask on the stones.",
+        "text": "You swim out a bit, and you swim back. He's not moved. There's a seagull sat next to him. \"Lovely,\" he says.",
         "effects": {
          "energy": 4
         },
@@ -294,59 +364,76 @@
          "set": {
           "tuesday": 1
          }
-        },
-        "cutscene": "cs-park-walk"
+        }
        }
-      ]
-     },
-     {
-      "id": "skip",
-      "label": "Stay in bed. It's dark.",
-      "tone": "cold",
-      "outcomes": [
+      ],
+      "taught": [
        {
-        "text": "He swims anyway. He leaves a second cup on the stones, upside down.",
+        "text": "He goes under eight times. Then he's floating, for about four seconds, holding on to your thumb. \"LOVELY!\" he's shouting. Somebody puts a light on, on the front.",
+        "effects": {
+         "energy": -6
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "tuesday": 2
+         }
+        }
+       }
+      ],
+      "skip": [
+       {
+        "text": "\"Suit yourself!\" he shouts. You can still hear him from the road. \"It's LOVELY!\"",
         "effects": {
          "team": -1
         },
         "promiseBroken": [
          "p-swim"
         ],
-        "cutscene": "cs-sofa-text"
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "left-me-on-the-beach",
+          "strength": 3
+         }
+        ]
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "legend",
-      "pick": "legend"
-     },
-     {
-      "slot": "lad",
-      "pick": "squad",
-      "order": "youngest"
-     }
-    ]
+    }
    },
-   "hint": "Tuesday, six in the morning, the beach"
+   "hint": "It's Tuesday, and it's ten to six",
+   "requires": [
+    "told(said-tuesday)"
+   ]
   },
   {
    "id": "sm-3-nyd",
-   "title": "New Year's Day",
+   "title": "Round the buoy",
    "stage": "3d",
    "n": 2,
    "after": {
     "beat": "sm-1-beach",
     "weeks": [
-     2,
-     20
+     4,
+     10
     ]
    },
    "event": {
     "id": "arc-sm-3-nyd",
-    "title": "New Year's Day",
+    "title": "Round the buoy",
     "category": "club",
     "place": "town:beach",
     "size": "medium",
@@ -360,17 +447,17 @@
      ]
     },
     "setup": [
-     "New Year's Day. The whole squad in club dressing gowns on the shingle, a crowd on the promenade, a man with a megaphone. {legend.short} in his trunks at the front. {lad.short}, the youngest, is shaking before he's even wet.",
-     "{if told(said-tuesday)}\"You said Tuesday. This is the big one,\" {legend.short} says.{/if}{if told(new-years)}\"New Year's would do, you said. Here it is,\" {legend.short} says.{/if}"
+     "The lifeboat swim. The whole squad's on the stones in club dressing gowns. There's a brass band, and a man with a megaphone. The buoy's a long way out.",
+     "{legend.short}'s gone a funny colour. He's got hold of your sleeve. {if arc.tuesday==2}\"I'll just float round it. Shall I just float round it?\"{/if}{if !arc.tuesday==2}\"You can swim, can you?\"{/if}"
     ],
     "choices": [
      {
       "id": "first",
-      "label": "Go in first. Before him.",
+      "label": "Get there first.",
       "tone": "brave",
       "outcomes": [
        {
-        "text": "You run. You're in before he's moved. The promenade cheers. He comes in after you laughing. \"Forty years nobody's beaten me in.\"",
+        "text": "You're round the buoy in six minutes. The whole front goes mad. When you look back there's one head that's not moved since it went in. It gives you a wave.",
         "effects": {
          "fans": 6,
          "team": 3
@@ -378,66 +465,76 @@
         "npc": [
          {
           "slot": "legend",
-          "bond": 6,
-          "respect": 6
+          "bond": -2
          }
         ],
         "arc": {
          "set": {
           "nyd": "first"
          }
-        },
-        "book": {
-         "tag": "new-years-swim",
-         "strength": 3
         }
        }
       ]
      },
      {
       "id": "lad",
-      "label": "Go in with {lad.short}, holding his arm.",
+      "label": "Stay next to him.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "You walk him in. He screams, you scream, the promenade screams. He talks about it all January.",
+        "if": "arc.tuesday==2",
+        "text": "He floats round it. It takes fifty minutes. He's got hold of your foot, and he's shouting LOVELY the whole way. The band's gone home. The man with the megaphone hasn't.",
         "effects": {
-         "fans": 4,
-         "team": 4
+         "fans": -2,
+         "team": 2
         },
         "npc": [
          {
-          "slot": "lad",
-          "bond": 8
-         },
-         {
           "slot": "legend",
-          "bond": 4
+          "bond": 10,
+          "respect": 4
          }
         ],
         "arc": {
          "set": {
           "nyd": "lad"
          }
+        }
+       },
+       {
+        "text": "You both stand there up to your necks, and you both move your arms about, so it looks right. \"SWIM!\" somebody shouts, off the front. The band does four more songs.",
+        "effects": {
+         "fans": -3
         },
-        "book": "new-years-swim"
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "nyd": "lad"
+         }
+        }
        }
       ]
      },
      {
       "id": "towels",
-      "label": "Hold the towels on the shingle.",
-      "tone": "calm",
+      "label": "\"He's done his back in. I've got him.\"",
+      "tone": "lie",
       "outcomes": [
        {
-        "text": "Somebody has to. You hand out thirty towels and get a cheer of your own.",
+        "text": "The man says it through the megaphone. {legend.short} gets a big cheer. He holds his back all afternoon. He holds a different bit of it every time you look.",
         "effects": {
-         "team": 2
+         "team": -1
         },
         "npc": [
          {
           "slot": "legend",
-          "bond": 1
+          "bond": 5
          }
         ],
         "arc": {
@@ -462,11 +559,11 @@
      }
     ]
    },
-   "hint": "New Year's Day: the squad swim"
+   "hint": "It's the lifeboat swim today"
   },
   {
    "id": "sm-4-again",
-   "title": "New Year's again",
+   "title": "Ten metres",
    "stage": "3d",
    "n": 3,
    "after": {
@@ -478,7 +575,7 @@
    },
    "event": {
     "id": "arc-sm-4-again",
-    "title": "New Year's again",
+    "title": "Ten metres",
     "category": "club",
     "place": "town:beach",
     "size": "medium",
@@ -492,21 +589,21 @@
      ]
     },
     "setup": [
-     "A season on. New Year's Day again. {legend.short} is on the shingle with two towels, not one.",
-     "{if mem(legend,'swam-with-me')}\"Tuesdays paid off,\" he says.{/if}{if mem(legend,'left-me-on-the-beach')}\"I left a cup out for you all year,\" he says.{/if}"
+     "The lifeboat swim's come round again. {legend.short}'s in his trunks. There's a badge sewn on them. It says 10 METRES.",
+     "\"I've been going Thursdays,\" he says. \"At the baths. With the under-sevens. They're very good.\"",
+     "{if mem(legend,'swam-with-me')}He's got hold of your arm. \"You can let go of me this time.\"{/if}{if mem(legend,'left-me-on-the-beach')}He's doing his ears. \"You owe me a Tuesday.\"{/if}"
     ],
     "choices": [
      {
       "id": "in",
-      "label": "Go in with him. Then go on Tuesdays.",
-      "tone": "brave",
+      "label": "Go in next to him.",
+      "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.tuesday==1 || arc.nyd=='first' || arc.nyd=='lad'",
-        "text": "You go in together. Then, through January, Tuesdays at six. He folds your towel square for you without asking.",
+        "text": "It's a long way to the buoy, and he's got a badge for ten. So you do it ten at a time.",
         "effects": {
          "fans": 3,
-         "energy": 4
+         "energy": -4
         },
         "npc": [
          {
@@ -524,55 +621,17 @@
         ],
         "arc": {
          "end": "every-morning"
-        },
-        "book": {
-         "tag": "new-years-swim",
-         "strength": 3,
-         "echo": {
-          "seasons": [
-           1,
-           3
-          ],
-          "who": "legend",
-          "line": "\"Eight degrees. Lovely. Towel's folded for you. {legend.signoff}\""
-         }
-        },
-        "cutscene": "cs-park-walk"
-       },
-       {
-        "text": "You go in, first, before he's moved, the way nobody does. He comes out laughing and says that's twice now.",
-        "effects": {
-         "fans": 4
-        },
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": 6,
-          "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "legend",
-          "tag": "beat-me-in",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "first-in"
-        },
-        "book": "new-years-swim",
-        "cutscene": "cs-park-walk"
+        }
        }
       ]
      },
      {
       "id": "first",
-      "label": "Race him in.",
+      "label": "Race him to it.",
       "tone": "confident",
       "outcomes": [
        {
-        "text": "You're in first again. He doesn't even try to beat you this time. He just stands on the shingle with both arms up.",
+        "text": "You're there twenty-five minutes before he is. You sit on it and wait. He gets there. He gets hold of the buoy, and he won't let go of it. In the end they have to send the lifeboat.",
         "effects": {
          "fans": 5
         },
@@ -592,18 +651,17 @@
         ],
         "arc": {
          "end": "first-in"
-        },
-        "book": "new-years-swim"
+        }
        }
       ]
      },
      {
       "id": "towels",
-      "label": "Hold the towels again.",
+      "label": "Hold the towels.",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "You hold the towels. He gives you the second one to hold too. \"Next year,\" he says, and means it.",
+        "text": "You hold the towels. You can see him, a long way out. He does ten, and he stops, and he waves. He does another ten. You hope he's waving.",
         "effects": {
          "team": 2
         },
@@ -640,64 +698,7 @@
      }
     ]
    },
-   "hint": "A season on, it's New Year's Day again"
-  },
-  {
-   "id": "the-swim-cs-seen",
-   "title": "The sea front",
-   "stage": "3d",
-   "hint": "The sea front",
-   "after": {
-    "beat": "sm-1-beach",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-drive-past",
-   "event": {
-    "id": "arc-the-swim-cs-seen",
-    "title": "The sea front",
-    "category": "story",
-    "place": "driving",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "legend",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "On the way in you drive along the front. Grey sea, grey sky, and one pink head out past the groyne, going steady along the line of the buoys."
-    ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
-       {
-        "text": "You'd know that stroke anywhere now.",
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "legend",
-      "pick": "legend"
-     }
-    ]
-   }
+   "hint": "It's the lifeboat swim again"
   }
  ]
 }

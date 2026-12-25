@@ -1,8 +1,8 @@
 {
  "id": "arc-the-statue",
- "title": "The statue",
+ "title": "They've got the shorts right",
  "owner": "legend",
- "summary": "The club is putting up a statue of the legend outside the main stand, and he wants you to pull the sheet off. It doesn't look much like him. A season on, somebody puts a scarf on it.",
+ "summary": "The club's had a statue done of your legend, for outside the ground. He's been under the sheet for a look, and now he'd like you to come and have one. He starts you off on the shorts. His sister's flying over for it on Saturday.",
  "size": "small",
  "about": {
   "who": [
@@ -39,13 +39,33 @@
  "ends": [
   {
    "id": "the-sheet",
-   "title": "The sheet",
-   "text": "You pulled the sheet off the legend's statue. He says it's got your nose."
+   "title": "A good likeness",
+   "text": "It's still outside the ground. It's got his name on it, and his shorts, and your head. His sister's told everybody in Canada how well he's looking."
   },
   {
    "id": "the-crowd",
-   "title": "In the crowd",
-   "text": "You watched the statue go up from the crowd."
+   "title": "What's he smiling at?",
+   "text": "{legend.short}'s outside the ground, smiling at a lamp post. People keep going round the back of the lamp post to see what's there."
+  },
+  {
+   "id": "the-forty-two",
+   "title": "Request stop",
+   "text": "{legend.short}'s outside the ground with his arm out. The forty-two stops for him every twenty minutes."
+  },
+  {
+   "id": "hes-six",
+   "title": "A tooth out",
+   "text": "{legend.short}'s outside the ground. He's a grown man as far as the shorts, and after that he's six."
+  },
+  {
+   "id": "on-the-hall-table",
+   "title": "On the hall table",
+   "text": "Your head's on the table in your hall. People put their hats on it."
+  },
+  {
+   "id": "no-birds",
+   "title": "The tomatoes",
+   "text": "Your head's in {legend.short}'s greenhouse. He's not had a bird near the tomatoes."
   }
  ],
  "promises": {},
@@ -74,7 +94,7 @@
      ]
     },
     "setup": [
-     "There's a shape under a white sheet outside the main stand. {legend.name} is standing next to it in the club tie, looking worried. He saw it this morning."
+     "{legend.short}'s outside the main stand in the club tie. There's something tall next to him with a sheet over it, and he's got hold of the bottom of the sheet."
     ],
     "talk": {
      "start": "s1",
@@ -82,24 +102,24 @@
       "s1": {
        "who": "legend",
        "say": [
-        "\"They want a current player to pull the sheet. I asked for you. Before you say yes, it doesn't look like me. It looks like a postman.\""
+        "\"They've got the shorts right,\" he says. He lifts it up as far as the knees. \"Look at that. That's just how I had them.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"I'll pull it.\"",
+         "label": "\"They're very good shorts.\"",
          "tone": "kind",
          "goto": "s2"
         },
         {
          "id": "look",
-         "label": "\"Can I have a look first?\"",
+         "label": "\"What's up with the top half?\"",
          "tone": "honest",
          "goto": "s2"
         },
         {
          "id": "no",
-         "label": "\"Get the captain to do it.\"",
+         "label": "\"I can't stop, I'm late.\"",
          "tone": "calm",
          "end": "no"
         },
@@ -114,14 +134,67 @@
       "s2": {
        "who": "legend",
        "say": [
-        "\"Saturday, half two. Pull from the left, it catches on the right ear.\""
+        "\"No, it's very like. All of it. Everybody says so.\" He's pulling the sheet straight again. \"It's very like you.\""
        ],
        "replies": [
         {
-         "id": "ok",
-         "label": "\"Left. Got it.\"",
+         "id": "me",
+         "label": "\"Like me?\"",
+         "tone": "honest",
+         "goto": "s3"
+        },
+        {
+         "id": "under",
+         "label": "Go under the sheet.",
          "tone": "calm",
+         "goto": "s3"
+        }
+       ]
+      },
+      "s3": {
+       "who": "legend",
+       "say": [
+        "You go under. It's his boots, his socks and his shorts. Then it's your head. \"Yeah. They sent the man a photo of the pair of us,\" he says, from outside. \"He's done the wrong one.\"",
+        "\"My sister's coming over for it Saturday,\" he says. \"From Canada.\""
+       ],
+       "replies": [
+        {
+         "id": "ring",
+         "label": "\"Right. Who do we ring?\"",
+         "tone": "honest",
+         "end": "told"
+        },
+        {
+         "id": "notice",
+         "label": "\"She might not notice.\"",
+         "tone": "lie",
+         "goto": "s4"
+        },
+        {
+         "id": "name",
+         "label": "\"Well, it's got your name on it.\"",
+         "tone": "confident",
          "end": "yes"
+        }
+       ]
+      },
+      "s4": {
+       "who": "legend",
+       "say": [
+        "\"She's eighty-one,\" he says. \"She's not blind.\""
+       ],
+       "replies": [
+        {
+         "id": "ring2",
+         "label": "\"Go on, then. Who do we ring?\"",
+         "tone": "honest",
+         "end": "told"
+        },
+        {
+         "id": "front",
+         "label": "\"Could you stand in front of it?\"",
+         "tone": "reckless",
+         "end": "front"
         }
        ]
       }
@@ -129,15 +202,14 @@
      "ends": {
       "yes": [
        {
-        "text": "Saturday. You pull from the left. It's very much a postman, a bronze postman with a ball. {legend.short} says \"lovely\" four times and goes for a sit down.",
+        "text": "Saturday. They've asked you to pull the sheet off, so you pull it off, and everybody claps. His sister walks all the way round it. \"You've lost weight,\" she says to him.",
         "effects": {
          "fans": 2
         },
         "npc": [
          {
           "slot": "legend",
-          "respect": 4,
-          "bond": 8
+          "bond": 4
          }
         ],
         "remember": [
@@ -149,14 +221,15 @@
         ],
         "arc": {
          "set": {
-          "path": "pulled"
+          "path": "up"
          }
-        }
+        },
+        "cutscene": "cs-statue-unveiling"
        }
       ],
       "no": [
        {
-        "text": "The captain pulls it, from the right. It catches on the ear. The photo is the captain with a sheet over his head.",
+        "text": "On Saturday the sheet comes off, and it's got his name on it and your head. Everybody claps. \"I did try and say,\" says {legend.short}.",
         "npc": [
          {
           "slot": "legend",
@@ -165,10 +238,49 @@
         ],
         "arc": {
          "set": {
-          "path": "no"
+          "path": "up"
          }
         },
         "snub": "legend"
+       }
+      ],
+      "front": [
+       {
+        "text": "He's in front of it by ten on the Saturday, with his arms out a bit. The sheet comes off and everybody claps. \"You're in the way,\" says his sister.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "up"
+         }
+        }
+       }
+      ],
+      "told": [
+       {
+        "text": "\"It was forty grand,\" says the man at the club. \"Could he not grow into it?\" They take the top half off on the Friday. On the Saturday his sister has her photo done with the shorts.",
+        "effects": {
+         "fans": -2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "told"
+         }
+        }
        }
       ]
      }
@@ -182,24 +294,24 @@
      }
     ]
    },
-   "hint": "The legend is getting a statue"
+   "hint": "The legend's rung to ask if you're passing"
   },
   {
    "id": "stu-1d-deep",
-   "title": "The sculptor",
-   "stage": "phone",
+   "title": "Outside the ground",
+   "stage": "3d",
    "after": {
     "beat": "stu-1",
     "weeks": [
-     3,
-     10
+     4,
+     9
     ]
    },
    "event": {
     "id": "arc-stu-1d-deep",
-    "title": "The sculptor",
+    "title": "Outside the ground",
     "category": "club",
-    "place": "ground:main-stand",
+    "place": "stadium:forecourt",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -211,34 +323,66 @@
      ]
     },
     "setup": [
-     "The sculptor rings the legend, and the legend rings you. The sculptor wants to fix the face before the season starts. He needs somebody to stand where the legend stood for the old photo."
+     "{if !sameClub}{legend.short}'s got you back to your old ground. There's something he wants you to see.{/if}",
+     "{if arc.path=='told'}It's still only the shorts outside the ground. Somebody's stood a traffic cone on top of them. {legend.short}'s having a look at it with an envelope in his hand.{/if}",
+     "{if !arc.path=='told'}Somebody's left flowers at the statue. There's a candle as well, in a cup. {legend.short}'s reading the card.{/if}"
     ],
     "talk": {
-     "start": "a",
+     "start": {
+      "if": "arc.path=='told'",
+      "then": "t",
+      "else": "a"
+     },
      "nodes": {
       "a": {
        "who": "legend",
        "say": [
-        "\"You've got my shape,\" says {legend.short}. \"Mostly.\""
+        "\"'Gone too soon,'\" he reads. He puts it back. \"They're for you,\" he says. \"There's none for me.\""
        ],
        "replies": [
         {
          "id": "stand",
-         "label": "Stand for the sculptor.",
+         "label": "\"Come on. Stand next to it.\"",
          "tone": "kind",
          "end": "stand"
         },
         {
          "id": "photo",
-         "label": "Find the legend a better photo.",
-         "tone": "calm",
+         "label": "\"What does a new head cost?\"",
+         "tone": "honest",
          "end": "photo"
         },
         {
          "id": "leave",
-         "label": "\"Leave it. It's character.\"",
-         "tone": "confident",
+         "label": "\"They're nice flowers.\"",
+         "tone": "calm",
          "end": "leave"
+        }
+       ]
+      },
+      "t": {
+       "who": "legend",
+       "say": [
+        "\"The man wants a photo, for the top,\" he says. \"I've only got the one.\" He gets it out. There's a bus in front of him."
+       ],
+       "replies": [
+        {
+         "id": "now",
+         "label": "\"Stand there. Smile.\"",
+         "tone": "kind",
+         "end": "now"
+        },
+        {
+         "id": "bus",
+         "label": "\"Well, send him that.\"",
+         "tone": "reckless",
+         "end": "bus"
+        },
+        {
+         "id": "sister",
+         "label": "\"Has your sister not got any?\"",
+         "tone": "calm",
+         "end": "sister"
         }
        ]
       }
@@ -246,7 +390,7 @@
      "ends": {
       "stand": [
        {
-        "text": "Two hours with your arms up. The new face is a bit like the legend and a bit like you.",
+        "text": "You do an hour, one each side of it, so people can see you're both all right. A lady gets off the bus. \"He was lovely, wasn't he?\" she says to you.",
         "npc": [
          {
           "slot": "legend",
@@ -265,12 +409,60 @@
           "deep": "stand"
          }
         },
-        "cutscene": "cs-legend-handshake"
+        "effects": {
+         "energy": -6
+        }
        }
       ],
       "photo": [
        {
-        "text": "The club's archive has one from 1972. The sculptor is delighted.",
+        "text": "\"Heads are extra,\" he says. He's got what it comes to on a bit of paper, in his top pocket. The paper's gone soft. So you pay it.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "fix"
+         }
+        },
+        "effects": {
+         "moneyWeeks": -1
+        }
+       }
+      ],
+      "leave": [
+       {
+        "text": "\"They are,\" he says. He takes them home with him. He leaves you the candle.",
+        "arc": {
+         "set": {
+          "deep": "leave"
+         }
+        }
+       }
+      ],
+      "now": [
+       {
+        "text": "He does his tie up, and he takes his glasses off for it, so he can't see where you are. He smiles at a lamp post.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "now"
+         }
+        }
+       }
+      ],
+      "bus": [
+       {
+        "text": "He posts it that night. The man rings him up. \"Which window are you?\" he says.",
         "npc": [
          {
           "slot": "legend",
@@ -279,21 +471,25 @@
         ],
         "arc": {
          "set": {
-          "deep": "photo"
+          "deep": "bus"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
-      "leave": [
+      "sister": [
        {
-        "text": "The legend laughs. \"It's not your face.\"",
+        "text": "She sends a suitcase. There's about two hundred of him in it. He's six in all of them.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4
+         }
+        ],
         "arc": {
          "set": {
-          "deep": "leave"
+          "deep": "sister"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -307,66 +503,208 @@
      }
     ]
    },
-   "hint": "The sculptor wants to fix the statue"
+   "hint": "There's something on the statue"
   },
   {
    "id": "stu-2",
-   "title": "The scarf",
+   "title": "The ground tour",
    "stage": "3d",
    "after": {
-    "beat": "stu-1",
-    "seasons": [
-     1,
-     1
+    "beat": "stu-1d-deep",
+    "weeks": [
+     8,
+     16
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-stu-2",
-    "title": "The scarf",
+    "title": "The ground tour",
     "category": "club",
     "place": "stadium:forecourt",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "legend",
     "trigger": {
      "when": [
-      "walkout"
+      "arrive:training"
      ]
     },
     "setup": [
-     "A season on, a derby. Somebody has put a scarf on the statue, and it's the wrong club's.",
-     "{if arc.path=='pulled'}{legend.short} rang you about it at seven this morning.{/if}",
-     "{if arc.deep=='stand'}The statue has a bit of your chin. He says so.{/if}"
+     "{if !sameClub}You don't play here any more. You were only driving past.{/if}",
+     "{if arc.path=='told'}The ground tour's outside, having its photo done. They've put the new top on.{/if}",
+     "{if arc.deep=='fix'}The ground tour's outside. It's {legend.short}'s own head on the statue now, and it's very like. He's got a carrier bag for you.{/if}",
+     "{if !arc.path=='told' && !arc.deep=='fix'}The ground tour's outside. They're all giving the statue's nose a rub, for luck, and it's gone gold.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "take",
-      "label": "Take the scarf off before kick-off.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='told'",
+      "then": "t",
+      "else": "u"
+     },
+     "nodes": {
+      "u": {
+       "who": "legend",
+       "say": [
+        "{if !arc.deep=='fix'}\"That's your nose,\" says {legend.short}. He's in the queue for it. He's got a tour sticker on.{/if}{if arc.deep=='fix'}\"It's no use to me,\" he says. You look in the bag. You're in it.{/if}"
+       ],
+       "replies": [
+        {
+         "id": "work",
+         "label": "\"Does it work?\"",
+         "tone": "calm",
+         "requires": [
+          "!arc.deep=='fix'"
+         ],
+         "end": "work"
+        },
+        {
+         "id": "who",
+         "label": "\"Tell them who you are.\"",
+         "tone": "kind",
+         "requires": [
+          "!arc.deep=='fix'"
+         ],
+         "end": "who"
+        },
+        {
+         "id": "take",
+         "label": "Take the bag.",
+         "tone": "kind",
+         "requires": [
+          "arc.deep=='fix'"
+         ],
+         "end": "take"
+        },
+        {
+         "id": "nose",
+         "label": "\"It's not a bad nose, that.\"",
+         "tone": "confident",
+         "end": "nose"
+        }
+       ]
+      },
+      "t": {
+       "who": "legend",
+       "say": [
+        "{if arc.deep=='now'}\"It's very like,\" says {legend.short}. It is. It's smiling at the lamp post.{/if}{if arc.deep=='bus'}\"It's very like,\" says {legend.short}. It is. It's got one arm out, like it wants a bus.{/if}",
+        "{if arc.deep=='sister'}\"It's very like,\" says {legend.short}. It's his boots, his socks and his shorts, and then he's six. He's got a tooth out.{/if}"
+       ],
+       "replies": [
+        {
+         "id": "smile",
+         "label": "\"What's he smiling at?\"",
+         "tone": "calm",
+         "requires": [
+          "arc.deep=='now'"
+         ],
+         "end": "smile"
+        },
+        {
+         "id": "arm",
+         "label": "\"Why's he got his arm out?\"",
+         "tone": "calm",
+         "requires": [
+          "arc.deep=='bus'"
+         ],
+         "end": "arm"
+        },
+        {
+         "id": "six",
+         "label": "\"How old are you there?\"",
+         "tone": "calm",
+         "requires": [
+          "arc.deep=='sister'"
+         ],
+         "end": "six"
+        },
+        {
+         "id": "good",
+         "label": "\"It's a good one, that.\"",
+         "tone": "kind",
+         "end": "good"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "work": [
        {
-        "if": "arc.path=='pulled'",
-        "text": "You climb up on the plinth in your suit and take it off. The fans queuing at the turnstiles sing your name. {legend.short} sends you a text with eleven exclamation marks.",
+        "text": "\"My hip's better,\" he says. He's next but two.",
         "effects": {
-         "fans": 3
+         "fans": 2
         },
         "npc": [
          {
           "slot": "legend",
-          "bond": 6
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "set": {},
+         "end": "the-sheet"
+        },
+        "unlock": "statue-plinth"
+       }
+      ],
+      "who": [
+       {
+        "text": "\"I did,\" he says. \"They asked me to take the photo.\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 7
          }
         ],
         "arc": {
          "end": "the-sheet"
         },
-        "cutscene": "cs-statue-unveiling",
         "unlock": "statue-plinth"
+       }
+      ],
+      "take": [
+       {
+        "text": "It's heavy. You've to walk in past the whole tour with your head under your arm. \"Is that a real one?\" says a lad.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "end": "on-the-hall-table"
+        }
+       }
+      ],
+      "nose": [
+       {
+        "if": "arc.deep=='fix'",
+        "text": "\"No,\" he says. He gets the bag back off you. \"I'll have it, then. It'll keep the birds off.\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "no-birds"
+        }
        },
        {
-        "text": "You climb up and take it off. Somebody films it.",
+        "text": "\"There's a woman comes for it twice a week,\" he says. \"She's had the bingo two times.\" He's next but one.",
         "effects": {
          "fans": 2
         },
@@ -377,40 +715,86 @@
          }
         ],
         "arc": {
-         "end": "the-crowd"
-        }
-       }
-      ]
-     },
-     {
-      "id": "leave",
-      "label": "Leave it for the stewards.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='pulled'",
-        "text": "The stewards get it down with a broom. {legend.short} says the broom was worse.",
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": 1
-         }
-        ],
-        "arc": {
          "end": "the-sheet"
         },
-        "cutscene": "cs-statue-unveiling",
         "unlock": "statue-plinth"
-       },
+       }
+      ],
+      "smile": [
        {
-        "text": "The stewards get it down.",
-        "effects": {
-         "fans": 1
-        },
+        "text": "\"You,\" he says. \"I'd not got my glasses on.\"",
         "npc": [
          {
           "slot": "legend",
-          "bond": 2
+          "bond": 7
+         }
+        ],
+        "arc": {
+         "end": "the-crowd"
+        }
+       }
+      ],
+      "arm": [
+       {
+        "text": "\"Dunno,\" he says. The forty-two pulls up behind you and opens its doors. \"It never used to stop here,\" he says.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "end": "the-forty-two"
+        }
+       }
+      ],
+      "six": [
+       {
+        "text": "\"My mother did that hair,\" he says.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 7
+         }
+        ],
+        "arc": {
+         "end": "hes-six"
+        }
+       }
+      ],
+      "good": [
+       {
+        "if": "arc.deep=='bus'",
+        "text": "\"They've got the shorts right,\" he says.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "end": "the-forty-two"
+        }
+       },
+       {
+        "if": "arc.deep=='sister'",
+        "text": "\"They've got the shorts right,\" he says.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "end": "hes-six"
+        }
+       },
+       {
+        "text": "\"They've got the shorts right,\" he says.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 5
          }
         ],
         "arc": {
@@ -419,72 +803,9 @@
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "legend",
-      "pick": "legend"
-     }
-    ]
+    }
    },
-   "hint": "A season on, the legend's statue"
-  },
-  {
-   "id": "the-statue-cs-seen",
-   "title": "The plinth",
-   "hint": "The plinth",
-   "after": {
-    "beat": "stu-1",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-park-walk",
-   "event": {
-    "id": "arc-the-statue-cs-seen",
-    "title": "The plinth",
-    "category": "story",
-    "place": "stadium:forecourt",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "legend",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "On the way in you see the plinth outside the main stand, empty, wrapped in tape. {legend.short} is standing in front of it with a flask."
-    ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
-       {
-        "text": "He raises the flask at you. You raise a hand back.",
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "legend",
-      "pick": "legend"
-     }
-    ]
-   }
+   "hint": "They've stopped at the statue"
   }
  ]
 }

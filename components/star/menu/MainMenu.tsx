@@ -24,6 +24,7 @@ import type { OnlineSlotsAnswer, SaveSlotSummary } from "@/lib/star/storage";
 import { starLevel } from "@/lib/star/starPoints";
 import { lazyScreen } from "@/lib/star/lazyScreen";
 import { menuClubName, menuItems, menuScene, newCareerSlot, type MenuItem, type MenuScene, type MenuTrophy } from "@/lib/star/menu/mainMenu";
+import { storyLine, storyProgress } from "@/lib/star/storyMode/progress";
 import { useIntroGate } from "@/lib/star/loading/introGate";
 import { pitchFont } from "@/components/star/ui/pitchFont";
 import { clubTheme, type ClubTheme } from "@/components/star/ui";
@@ -47,9 +48,13 @@ export interface MainMenuProps {
   onDeleteSlot: (slot: number) => void;
   /** A backup restored from Load → Backups (page.tsx handleRestoredSave). */
   onRestored?: (slot: number, career: CareerState, closed: boolean) => void;
+  /** A slot changed on this device: read the saves again (SaveSlotsPanel). */
+  onSavesChanged?: () => void;
   /** The account the saves belong to (Load's "Replace online copy"). */
   accountScope?: string;
   onSettings?: () => void;
+  /** Story mode ("Half Each", its own mode): a line of its own under Continue. */
+  onStory?: () => void;
   onTutorial?: () => void;
   onHallOfFame?: () => void;
   hallCount?: number;
@@ -62,7 +67,7 @@ export interface MainMenuProps {
   noSave?: MenuNoSave;
 }
 
-const LABEL: Record<MenuItem, string> = { continue: "Continue", load: "Load", new: "New career", settings: "Settings" };
+const LABEL: Record<MenuItem, string> = { continue: "Continue", story: "Story", load: "Load", new: "New career", settings: "Settings" };
 
 export default function MainMenu(p: MainMenuProps) {
   const { career, saves, activeSlot } = p;
@@ -72,6 +77,8 @@ export default function MainMenu(p: MainMenuProps) {
   const scene = useMemo(() => menuScene(career, stars), [career, stars]);
   const theme = scene.club ? clubTheme(scene.club, career) : null;
   const items = menuItems(!!career);
+  // the open save is there but will not open: said here, never passed off as no save (card D7)
+  const wontOpen = saves.find((s) => s.slot === activeSlot && s.wontOpen);
   const [sheet, setSheet] = useState<null | "load" | "credits" | "full">(null);
 
   // the saves list: fetched in the background once the menu is up, so Load opens at once
@@ -91,6 +98,7 @@ export default function MainMenu(p: MainMenuProps) {
     if (id === "continue") p.onContinue();
     else if (id === "load") setSheet("load");
     else if (id === "new") newCareer();
+    else if (id === "story") p.onStory?.();
     else p.onSettings?.();
   };
 
@@ -106,7 +114,10 @@ export default function MainMenu(p: MainMenuProps) {
   }, [sheet, career, p, shown]);
 
   const primary = items.find((i) => i.primary)!;
-  const rest = items.filter((i) => !i.primary && (i.id !== "settings" || p.onSettings));
+  const rest = items.filter((i) => !i.primary && i.id !== "story" && (i.id !== "settings" || p.onSettings));
+  // how far you are in the story: read when the menu is up (the server has no save)
+  const [story, setStory] = useState("Story mode");
+  useEffect(() => { setStory(storyLine(storyProgress())); }, []);
   const tint = theme?.glow ?? "#f5b83d";
   // your own player beside the plinth (MenuPlayer.tsx): any save; none: the icon's cup (or the test silhouette)
   const withPlayer = menuHasPlayer(career, scene.tier);
@@ -142,6 +153,11 @@ export default function MainMenu(p: MainMenuProps) {
 
       <div className="mm-menu" ref={menuRef}>
         <div className="mm-headline" data-mm-headline>{scene.headline}</div>
+        {!career && wontOpen && (
+          <button type="button" className="mm-note mm-wont-open" onClick={() => setSheet("load")} data-mm-wont-open={wontOpen.slot}>
+            Save {wontOpen.slot} won&apos;t open. We&apos;ve kept a copy. Tap to see it.
+          </button>
+        )}
         {primary.id === "continue" && career ? (
           <button type="button" className="mm-continue mm-rise" style={{ "--i": 0 } as CSSProperties} onClick={() => go("continue")} data-mm-item="continue" autoFocus>
             <span className="mm-card">
@@ -161,15 +177,20 @@ export default function MainMenu(p: MainMenuProps) {
             <span className="mm-gold"><i className="mm-shine" aria-hidden /><span className="mm-play" aria-hidden>＋</span>{LABEL[primary.id]}</span>
           </button>
         )}
+        {p.onStory && items.some((i) => i.id === "story") && (
+          <button type="button" className="mm-story mm-rise" style={{ "--i": 1 } as CSSProperties} onClick={() => go("story")} data-mm-item="story">
+            <span className="mm-display"><b>Half</b> Each</span><small>{story}</small><i aria-hidden>▶</i>
+          </button>
+        )}
         <div className="mm-row" style={{ gridTemplateColumns: `repeat(${rest.length}, minmax(0, 1fr))` }}>
           {rest.map((it, k) => (
-            <button key={it.id} type="button" className="mm-tile mm-rise" style={{ "--i": k + 1 } as CSSProperties} onClick={() => go(it.id)} data-mm-item={it.id}>
+            <button key={it.id} type="button" className="mm-tile mm-rise" style={{ "--i": k + 2 } as CSSProperties} onClick={() => go(it.id)} data-mm-item={it.id}>
               <TileIcon id={it.id} />
               <span>{LABEL[it.id]}</span>
             </button>
           ))}
         </div>
-        <nav className="mm-links mm-rise" style={{ "--i": rest.length + 1 } as CSSProperties}>
+        <nav className="mm-links mm-rise" style={{ "--i": rest.length + 2 } as CSSProperties}>
           {p.onHallOfFame && <button type="button" onClick={p.onHallOfFame}>Hall of Fame{p.hallCount ? ` · ${p.hallCount}` : ""}</button>}
           {p.onTutorial && <button type="button" onClick={p.onTutorial}>Tutorial</button>}
           <button type="button" onClick={() => setSheet("credits")}>Credits</button>
@@ -191,6 +212,7 @@ export default function MainMenu(p: MainMenuProps) {
               accountScope={p.accountScope}
               currentCareer={career}
               onRestored={p.onRestored}
+              onSavesChanged={p.onSavesChanged}
               fetchOnline={p.fetchOnline}
             />
           </div>

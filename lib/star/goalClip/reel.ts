@@ -438,9 +438,9 @@ export function reelMusicFor(plan: ReelPlan): "03-winning" | "10-good-spell" | "
 /** A kind line for the end card. */
 export function endLine(plan: ReelPlan): string {
   const g = plan.stats.goals;
-  if (plan.stats.trophies.length > 0) return "Silverware. Remember this one.";
-  if (g === 0) return "No goals this time. Next season is yours.";
-  if (g >= 30) return "A season people will talk about for years.";
-  if (g >= 15) return "What a season.";
-  return "Onwards. Next season, more.";
+  if (plan.stats.trophies.length > 0) return "Silverware. Somebody's got to clean it.";
+  if (g === 0) return "No goals. We looked everywhere.";
+  if (g >= 30) return "Your dad wants a copy. Two copies.";
+  if (g >= 15) return "Not bad. No, that's good. Very good.";
+  return "That's the lot. It goes quick, doesn't it?";
 }

@@ -1,4 +1,5 @@
 # v79 filming kit: Claude and ChatGPT get the Man United job
+> **Route B, if Harry buys the game.** The version we are making is Route A, our own season: see `../season/` and `../concept.md`.
 
 Nothing is faked (RUL-KIB-002, RUL-KIB-004). Bad results stay in. No reloading.
 No voice needed. If you want to talk over it, use `teleprompter.html` after the season is done.

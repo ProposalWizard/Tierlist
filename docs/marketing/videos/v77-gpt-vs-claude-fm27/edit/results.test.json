@@ -1,0 +1,79 @@
+{
+ "_read_me": "MADE-UP NUMBERS for trying the cut out. Nothing here happened. Every frame made from this file carries the TEST stamp, and results.py refuses any of these words or runs of numbers inside results.json.",
+ "test": true,
+
+ "models": {
+  "claude": { "app": "Claude Code", "model": "Opus 5.6", "setting": "High" },
+  "chatgpt": { "app": "Codex", "model": "GPT-6.3 Astra", "setting": "High" }
+ },
+
+ "prompt": {
+  "final_prompt_file": null,
+  "show": "TEST PROMPT. I take over Man United at Christmas. They are bottom of the Premier League. I have 22 games to keep them up. My choices must matter. If I do nothing, United should usually go down.",
+  "chatgpt_changed": "TEST. One line asked for a tool only Claude has. I took it out. Nothing else changed."
+ },
+
+ "minutes": {
+  "claude": [52, 24, 29],
+  "chatgpt": [41, 19, 22]
+ },
+
+ "messages_sent": { "claude": 4, "chatgpt": 3 },
+ "lines_of_code": { "claude": 6213, "chatgpt": 4874 },
+ "series_before": { "v79": "claude" },
+
+ "last_message": {
+  "claude": {
+   "full": "TEST MESSAGE. The game is finished and it opens from index.html. I played two full seasons to check the table adds up, and I fixed the bug where nobody could get sacked. Good luck keeping them up. More test words after the part we read out.",
+   "read_out": "TEST MESSAGE. The game is finished and it opens from index.html. I played two full seasons to check the table adds up, and I fixed the bug where nobody could get sacked. Good luck keeping them up."
+  },
+  "chatgpt": {
+   "full": "TEST MESSAGE. Done. Double-click index.html to start. The match, the transfer window and the board all work.",
+   "read_out": "TEST MESSAGE. Done. Double-click index.html to start. The match, the transfer window and the board all work."
+  }
+ },
+
+ "complaints": {
+  "claude": [
+   { "text": "TEST: nobody ever gets tired", "fixed": true },
+   { "text": "TEST: the ball goes straight through people", "fixed": true },
+   { "text": "TEST: I can't find the squad page", "fixed": false }
+  ],
+  "chatgpt": [
+   { "text": "TEST: every game ends nil nil", "fixed": true },
+   { "text": "TEST: the players are just dots", "fixed": true },
+   { "text": "TEST: the news never changes", "fixed": true }
+  ]
+ },
+
+ "challenges": {
+  "claude": { "1": true, "2": true, "3": true, "4": true, "5": false, "6": true, "7": true, "8": false },
+  "chatgpt": { "1": true, "2": true, "3": true, "4": false, "5": true, "6": true, "7": true, "8": true }
+ },
+
+ "season": {
+  "claude": {
+   "games": ["D 1-1", "W 2-0", "L 0-3", "L 1-2", "D 0-0", "L 0-1", "W 2-1", "D 2-2", "L 1-2", "W 1-0", "L 0-2", "D 1-1", "W 3-1", "L 0-4", "W 2-1", "W 2-0", "W 1-0", "L 1-2", "D 0-0", "L 1-3", "L 0-1", "W 2-1"],
+   "places_seen": { "2": 19, "7": 18, "13": 17, "17": 15, "21": 17 },
+   "final_place": 16,
+   "final_points": 40
+  },
+  "chatgpt": {
+   "games": ["L 0-1", "D 1-1", "L 1-3", "W 2-1", "L 0-2", "L 1-4", "D 0-0", "L 0-1", "W 1-0", "L 1-2", "L 0-3", "W 2-0", "D 2-2", "L 1-5", "L 0-1", "W 3-1", "W 2-1", "L 0-2", "L 1-2", "D 1-1", "L 0-2", "W 1-0"],
+   "places_seen": { "4": 19, "12": 19, "17": 18 },
+   "final_place": 18,
+   "final_points": 33
+  }
+ },
+
+ "game_a_was_made_by": "chatgpt",
+ "ladder_first": "claude",
+
+ "judges": [
+  { "name": "Mikey", "marks": { "A": { "looks": 8, "easy": 7, "feels": 8 }, "B": { "looks": 7, "easy": 8, "feels": 6 } }, "thinks_claude_made": "A", "would_play_again": "A" },
+  { "name": "Leo", "marks": { "A": { "looks": 9, "easy": 7, "feels": 8 }, "B": { "looks": 6, "easy": 7, "feels": 7 } }, "thinks_claude_made": "B", "would_play_again": "A" },
+  { "name": "TESTER", "marks": { "A": { "looks": 7, "easy": 8, "feels": 9 }, "B": { "looks": 7, "easy": 8, "feels": 6 } }, "thinks_claude_made": "B", "would_play_again": "B" }
+ ],
+
+ "games_online": true
+}

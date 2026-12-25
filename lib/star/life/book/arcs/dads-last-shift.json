@@ -1,8 +1,8 @@
 {
  "id": "arc-dads-last-shift",
- "title": "Dad's last shift",
+ "title": "I do the lids",
  "owner": "dad",
- "summary": "Your dad is finishing at the works after thirty-one years, and his last shift ends at two on a Saturday. They're doing a presentation in the canteen. A season on, he's retired and comes to everything.",
+ "summary": "Your dad's finishing at the works. He's done thirty-one years on the lids. He's never found out what they go on. That's the other building.",
  "size": "small",
  "about": {
   "who": [
@@ -40,25 +40,30 @@
  "ends": [
   {
    "id": "the-gate",
-   "title": "The gate",
-   "text": "You were at the works gate when your dad came out after thirty-one years."
+   "title": "The other building",
+   "text": "He rings you from the supermarket. He's found another one of his. It's on beetroot."
   },
   {
    "id": "the-video",
-   "title": "The video",
-   "text": "You sent a video to your dad's leaving do. They played it twice."
+   "title": "He's seen it now",
+   "text": "He's seen the video now. He's seen it a few times. He says you're holding the lid upside down."
+  },
+  {
+   "id": "the-lids",
+   "title": "That's a forty-two",
+   "text": "He has a look in your cupboards, when he comes round. He doesn't say what he's after. He goes home when he's found one."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "dls-1",
-   "title": "The last shift",
+   "title": "The other building",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-dls-1",
-    "title": "The last shift",
+    "title": "The other building",
     "category": "family",
     "place": "home:kitchen",
     "size": "small",
@@ -72,7 +77,7 @@
      ]
     },
     "setup": [
-     "{dad.name} is finishing at the works after thirty-one years. His last shift ends at two on Saturday, with a presentation in the canteen. Your kick-off is at three, forty minutes away."
+     "It's your dad. He's on the phone by the machines, so he's shouting."
     ],
     "talk": {
      "start": "d1",
@@ -80,31 +85,77 @@
       "d1": {
        "who": "dad",
        "say": [
-        "\"Don't you dare come. You've got a game. They're giving me a clock. Who wants a clock? I'll tell you about it after.\""
+        "\"Right! I finish Friday!\" he says. \"For good! Thirty-one years! Don't come. It's nights. I'm out at six in the morning.\""
        ],
        "replies": [
         {
-         "id": "video",
-         "label": "\"I'll send them a video for the canteen.\"",
-         "tone": "kind",
-         "end": "video"
+         "id": "lids",
+         "label": "\"How many lids is that?\"",
+         "tone": "honest",
+         "goto": "d3"
         },
         {
+         "id": "do",
+         "label": "\"Are they doing you anything?\"",
+         "tone": "kind",
+         "goto": "d2"
+        },
+        {
+         "id": "right",
+         "label": "\"Right. I won't, then.\"",
+         "tone": "calm",
+         "end": "ok"
+        }
+       ]
+      },
+      "d2": {
+       "who": "dad",
+       "say": [
+        "\"There's a do in the canteen,\" he says. \"It's at dinner time. I'll be in bed. I did say.\" Something's bleeping. \"They've got me a thing. It's wrapped up.\""
+       ],
+       "replies": [
+        {
          "id": "gate",
-         "label": "\"I'll be at the gate at two.\"",
+         "label": "\"Which gate d'you come out of?\"",
          "tone": "brave",
          "end": "gate"
         },
         {
-         "id": "ok",
-         "label": "\"Okay. Tell me about the clock.\"",
-         "tone": "calm",
-         "end": "ok"
+         "id": "video",
+         "label": "\"Shall I film them something?\"",
+         "tone": "kind",
+         "end": "video"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
+         "id": "ok",
+         "label": "\"Have a good one, Dad.\"",
+         "tone": "calm",
+         "end": "ok"
+        }
+       ]
+      },
+      "d3": {
+       "who": "dad",
+       "say": [
+        "\"Oh, about nine hundred an hour!\" he says. He's worked it out before. \"I don't know what they go on, mind. That's the other building.\""
+       ],
+       "replies": [
+        {
+         "id": "gate",
+         "label": "\"Which gate d'you come out of?\"",
+         "tone": "brave",
+         "end": "gate"
+        },
+        {
+         "id": "video",
+         "label": "\"Shall I film them something?\"",
+         "tone": "kind",
+         "end": "video"
+        },
+        {
+         "id": "ok",
+         "label": "\"Have a good one, Dad.\"",
+         "tone": "calm",
          "end": "ok"
         }
        ]
@@ -113,15 +164,15 @@
      "ends": {
       "gate": [
        {
-        "text": "Two o'clock. You're at the works gate in your club suit. He comes out with a clock under his arm and stops dead. Then he shows you the clock. You're ten minutes late for the warm-up and the gaffer lets it go when he hears why.",
+        "text": "Ten to six, and he comes out with a box under his arm. \"I said don't come,\" he says. He gets in. You ask him what's in the box. \"It's a clock,\" he says. \"I can hear it.\" He tells you which lane to be in, all the way home.",
         "effects": {
-         "boss": -1
+         "energy": -5
         },
         "npc": [
          {
           "slot": "dad",
-          "respect": 4,
-          "bond": 14
+          "bond": 14,
+          "respect": 4
          }
         ],
         "remember": [
@@ -135,17 +186,19 @@
          "set": {
           "path": "gate"
          }
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ],
       "video": [
        {
-        "text": "You record it in the kitchen: thirty-one years, a thank you, a joke about the clock. They play it twice in the canteen. He rings you at half past two and can't really talk.",
+        "text": "They have it on in the canteen, at dinner time. They have it on twice. There's a cake with a lid on it. He's in bed.",
+        "effects": {
+         "energy": -1
+        },
         "npc": [
          {
           "slot": "dad",
-          "bond": 8
+          "bond": 7
          }
         ],
         "remember": [
@@ -159,25 +212,23 @@
          "set": {
           "path": "video"
          }
-        },
-        "cutscene": "cs-canteen"
+        }
        }
       ],
       "ok": [
        {
-        "text": "He rings at six. The clock is very nice. He's put it on the mantelpiece and he doesn't know what to do with Monday.",
+        "text": "He gets the bus. Your phone goes at five to seven. \"I'm in,\" he says. That's all it is.",
         "npc": [
          {
           "slot": "dad",
-          "bond": 2
+          "bond": 1
          }
         ],
         "arc": {
          "set": {
-          "path": "video"
+          "path": "ok"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      }
@@ -191,92 +242,226 @@
      }
     ]
    },
-   "hint": "Dad's finishing at the works",
+   "hint": "Your dad's ringing from work",
    "cutscene": "cs-drive-call"
   },
   {
    "id": "dls-2",
-   "title": "Monday",
+   "title": "That's one of mine",
    "stage": "3d",
    "after": {
     "beat": "dls-1",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     4,
+     12
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-dls-2",
-    "title": "Monday",
+    "title": "That's one of mine",
     "category": "family",
-    "place": "compound:pitch-2",
+    "place": "home:kitchen",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "dad",
     "trigger": {
      "when": [
-      "arrive:training"
+      "home:evening"
      ]
     },
     "setup": [
-     "A season on. Your dad's retired, and he comes to everything now, training included. He's on the bench by pitch two with a flask, watching.",
-     "{if arc.path=='gate'}The clock's at your house now. He says it's too loud for his.{/if}"
+     "Your dad's doing your cupboards. Nobody's asked him to. He's done his own, he's done next door's, and he's done the church.",
+     "{if arc.path=='gate'}The clock's on your side now. He says it's too loud for his house.{/if}{if arc.path=='video'}They've sent him the video, he says. He can't get it to open.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "wave",
-      "label": "Wave him over.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ],
+    "talk": {
+     "start": "e1",
+     "nodes": {
+      "e1": {
+       "who": "dad",
+       "say": [
+        "He's stopped. He's got a jar, and he's holding it up to the light. \"That's one of mine,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "jar",
+         "label": "\"It's a jar, Dad.\"",
+         "tone": "honest",
+         "goto": "e2"
+        },
+        {
+         "id": "sure",
+         "label": "\"How d'you know?\"",
+         "tone": "kind",
+         "goto": "e3"
+        }
+       ]
+      },
+      "e2": {
+       "who": "dad",
+       "say": [
+        "\"No, the LID,\" he says. \"Look. That's a forty-two. I did them.\" He turns it round, so he can see what it's on. He's got to get his glasses. \"It's PICCALILLI,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "spoon",
+         "label": "Get two spoons.",
+         "tone": "kind",
+         "end": "spoon"
+        },
+        {
+         "id": "have",
+         "label": "\"Have it. Take it home.\"",
+         "tone": "calm",
+         "end": "have"
+        },
+        {
+         "id": "like",
+         "label": "\"You don't even like piccalilli.\"",
+         "tone": "reckless",
+         "end": "like"
+        }
+       ]
+      },
+      "e3": {
+       "who": "dad",
+       "say": [
+        "\"Look. It's got a nick in it,\" he says. \"That's our machine. It's done that since the flood.\" He turns it round, to see what it's on. He's got to get his glasses. \"It's PICCALILLI,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "spoon",
+         "label": "Get two spoons.",
+         "tone": "kind",
+         "end": "spoon"
+        },
+        {
+         "id": "have",
+         "label": "\"Have it. Take it home.\"",
+         "tone": "calm",
+         "end": "have"
+        },
+        {
+         "id": "like",
+         "label": "\"You don't even like piccalilli.\"",
+         "tone": "reckless",
+         "end": "like"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "spoon": [
        {
         "if": "arc.path=='gate'",
-        "text": "He comes and stands on the touchline. The coach asks him to hold the cones. He holds them like it's a job, because it is now.",
+        "text": "You have it stood up, out of the jar. It's horrible. He has another go. Then he puts the lid back on, and takes it off, and puts it back on. \"Good lid,\" he says.",
+        "effects": {
+         "energy": -1
+        },
         "npc": [
          {
           "slot": "dad",
-          "bond": 6
+          "bond": 8
          }
         ],
         "arc": {
          "end": "the-gate"
-        }
+        },
+        "cutscene": "cs-canteen"
        },
        {
-        "text": "He comes over and holds the cones. The lads call him Clock.",
+        "if": "arc.path=='video'",
+        "text": "You have it stood up, out of the jar. It's horrible. You get the video open for him, and he watches it with the spoon in his mouth.",
+        "effects": {
+         "energy": -1
+        },
         "npc": [
          {
           "slot": "dad",
-          "bond": 4
+          "bond": 9
          }
         ],
         "arc": {
          "end": "the-video"
-        }
+        },
+        "cutscene": "cs-canteen"
+       },
+       {
+        "text": "You have it stood up, out of the jar. It's horrible. \"They gave me a clock,\" he says. You didn't know they'd given him a clock.",
+        "effects": {
+         "energy": -1
+        },
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 7
+         }
+        ],
+        "arc": {
+         "end": "the-lids"
+        },
+        "cutscene": "cs-canteen"
        }
-      ]
-     },
-     {
-      "id": "train",
-      "label": "Get on with training.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "have": [
        {
         "if": "arc.path=='gate'",
-        "text": "He watches the whole session and leaves before the end, so you won't feel watched.",
+        "text": "He takes the lid. He leaves you the piccalilli. It's in a mug.",
         "npc": [
          {
           "slot": "dad",
           "bond": 5
          }
         ],
-        "remember": [
+        "arc": {
+         "end": "the-gate"
+        }
+       },
+       {
+        "if": "arc.path=='video'",
+        "text": "He takes the lid. He leaves you the piccalilli. It's in a mug. You've got the video open on the side. He's watching it over your shoulder.",
+        "npc": [
          {
           "slot": "dad",
-          "tag": "was-at-the-works-gate",
-          "strength": 2
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "end": "the-video"
+        }
+       },
+       {
+        "text": "He takes the lid. He leaves you the piccalilli. It's in a mug.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "end": "the-lids"
+        }
+       }
+      ],
+      "like": [
+       {
+        "if": "arc.path=='gate'",
+        "text": "\"I've never HAD it,\" he says. He puts it back. He puts it back at the front.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 2,
+          "respect": 2
          }
         ],
         "arc": {
@@ -284,92 +469,37 @@
         }
        },
        {
-        "text": "He watches the whole session and says nothing about it after, except the cones were wrong.",
+        "if": "arc.path=='video'",
+        "text": "\"I've never HAD it,\" he says. He puts it back, at the front. Then he gives you his phone. \"Can you make this go?\" he says.",
         "npc": [
          {
           "slot": "dad",
-          "bond": 3
-         }
-        ],
-        "remember": [
-         {
-          "slot": "dad",
-          "tag": "sent-the-video-to-the-works",
-          "strength": 2
+          "bond": 2,
+          "respect": 2
          }
         ],
         "arc": {
          "end": "the-video"
         }
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "dad",
-      "pick": "dad"
-     }
-    ]
-   },
-   "hint": "A season on, your dad"
-  },
-  {
-   "id": "dads-last-shift-cs-seen",
-   "title": "The works gate",
-   "hint": "The works gate",
-   "after": {
-    "beat": "dls-1",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-car-park",
-   "event": {
-    "id": "arc-dads-last-shift-cs-seen",
-    "title": "The works gate",
-    "category": "story",
-    "place": "home:kitchen",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "dad",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "Two on a Saturday. You're parked outside the works gate when the hooter goes and the men come out, and your dad comes out last."
-    ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
+       },
        {
-        "text": "He sees the car and stops. Then he walks over slower than he needs to.",
+        "text": "\"I've never HAD it,\" he says. He puts it back. He puts it back at the front.",
         "npc": [
          {
           "slot": "dad",
-          "bond": 2
+          "bond": 2,
+          "respect": 2
          }
-        ]
+        ],
+        "arc": {
+         "end": "the-lids"
+        }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "dad",
-      "pick": "dad"
-     }
-    ]
-   }
+    }
+   },
+   "hint": "Your dad's in your cupboards"
   }
  ]
 }

@@ -8,7 +8,10 @@
  */
 import type { LocationId, MoodId, Vec3 } from "../types";
 import { cornerLight, type LightPatch } from "./cornerLight";
-import { CANTEEN, CHAIR_HIPS_BACK, canteenSolids } from "../../world3d/roomsPlan";
+import { CANTEEN, CHAIR_HIPS_BACK, canteenSolids, RECEPTION, receptionSolids } from "../../world3d/roomsPlan";
+import { STORY_LOCATIONS_OUT } from "./storyLocationsOut";
+import { CAREER_ROOMS } from "../careerRooms";
+import { STORY_LOCATIONS_IN } from "./storyLocationsIn";
 
 export interface Mark { pos: Vec3; yaw: number }
 
@@ -269,6 +272,15 @@ export const LOCATIONS: Record<LocationId, LocationPreset> = {
       { name: "tv unit", min: [-1.0, 0, 2.6], max: [1.0, 0.55, 2.95] },
     ],
   },
+  reception: {
+    // THE COMPOUND'S OWN FRONT DESK (roomsPlan.ts RECEPTION, built by roomsPlace.ts buildRoom): the crest over the desk,
+    // the cups on the left wall, the next match on the right. For talks (life/talk3d.ts), 25 Dec 2026.
+    id: "reception", name: "Reception", mood: "interior-warm", indoor: true,
+    marks: { clerk: m(RECEPTION.clerk.at[0], 0, RECEPTION.clerk.at[1], 0), door: m(0, 0, RECEPTION.D2 - 0.4, 180), cabinet: m(-4.2, 0, -0.5, -90), centre: m(-0.9, 0, 0.9, 180) },
+    establish: { pos: [1.6, 1.7, 3.6], look: [-0.8, 1.2, -1.6], lens: 24 },
+    bounds: { min: [-RECEPTION.W2 + 0.2, 0.25, -RECEPTION.D2 + 0.2], max: [RECEPTION.W2 - 0.2, RECEPTION.H - 0.2, RECEPTION.D2 - 0.2] },
+    solids: receptionSolids().map(([x0, x1, z0, z1], i) => ({ name: `reception fitting ${i}`, min: [x0, 0, z0] as Vec3, max: [x1, i === 3 ? RECEPTION.cabinet.h : RECEPTION.desk.ledge, z1] as Vec3 })),
+  },
   canteen: {
     // THE COMPOUND'S OWN CANTEEN (lib/star/world3d/roomsPlan.ts CANTEEN, built by roomsPlace.ts buildRoom; the
     // 3D world build, 28 Nov 2026): its tables, chairs, counter and chef. The two of you sit side by side at
@@ -332,6 +344,10 @@ export const LOCATIONS: Record<LocationId, LocationPreset> = {
     marks: { centre: m(0, 0, 0, 0), door: m(0, 0, -0.6, 0), hall: m(0, 0, 1.8, 0) },
     establish: { pos: [2, 1.6, -4], look: [0, 1.1, 0], lens: 26 },
   },
+  ...CAREER_ROOMS, // the career stories' rooms, for a talk (careerRooms.ts)
+  ...STORY_LOCATIONS_OUT, // the story mode's places outside (storyLocationsOut.ts)
+  // story mode's inside places
+  ...STORY_LOCATIONS_IN,
 };
 
 /** A mark's place, or a point as given. */

@@ -1,0 +1,27 @@
+// The content hub's own small server. The account number is passed in when deploying, never written here.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hub",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/m/*", "/u/*", "/mcp", "/.well-known/*", "/authorize", "/token", "/register", "/connect/*", "/hook/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "DIRECTORY", "class_name": "Directory" },
+      { "name": "SPACE", "class_name": "Space" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Directory", "Space"] }],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "content-hub" }],
+  // A safety net only: each profile keeps its own clock. This wakes them in case one was lost.
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "vars": { "SITE": "https://hub.knowitball.workers.dev", "PLAN": "free" }
+}

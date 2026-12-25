@@ -2,7 +2,7 @@
  "id": "arc-the-lantern",
  "title": "Two minutes for the Lantern",
  "owner": "reporter",
- "summary": "After a bad defeat the local paper's reporter asks you for two minutes in the car park. What you say, and what you tell her off the record, decides whether she's on your side when the team news starts leaking. She asks for one thing in return, and she remembers it when you leave.",
+ "summary": "After a defeat the local paper's reporter is stood by your car with a blank back page: it's you or the bowls. What you say, and what you say off the record, decides whether she's on your side when the team starts getting out early. She wants one thing back, and she remembers it.",
  "size": "medium",
  "about": {
   "who": [
@@ -16,9 +16,13 @@
   ]
  },
  "start": {
-  "chance": 0.0064,
+  "chance": 0.0079,
   "tier": "common",
-  "stage": "any"
+  "stage": "any",
+  "when": [
+   "!phase:run-in",
+   "!phase:over"
+  ]
  },
  "shape": {
   "kind": "after-match"
@@ -48,12 +52,17 @@
   {
    "id": "a-friend-in-print",
    "title": "A friend in print",
-   "text": "The local paper had your back when it mattered, and she got her interview."
+   "text": "She got it first. When you have a bad game now, there's a lot about the bowls."
   },
   {
    "id": "burned",
-   "title": "Burned",
-   "text": "She trusted you and you went elsewhere. The Lantern hasn't printed your name kindly since."
+   "title": "Not first",
+   "text": "She found out with everybody else. The {reporter.outlet} still spells your name right. That's about it."
+  },
+  {
+   "id": "no-comment",
+   "title": "The bowls",
+   "text": "It was you or the bowls. It was the bowls."
   }
  ],
  "promises": {
@@ -72,7 +81,7 @@
    },
    "dueText": "The day you leave",
    "kept": {
-    "text": "You said she'd get it first, and she did.",
+    "text": "\"You said first and it was first. I've got to go, it's nearly nine.\"",
     "npc": [
      {
       "slot": "reporter",
@@ -82,7 +91,7 @@
     ]
    },
    "broken": {
-    "text": "You said she'd get it first.",
+    "text": "You said she'd get it first. She read it in somebody else's paper.",
     "npc": [
      {
       "slot": "reporter",
@@ -103,12 +112,12 @@
  "beats": [
   {
    "id": "lan-1-carpark",
-   "title": "Two minutes",
+   "title": "You or the bowls",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-lan-1-carpark",
-    "title": "Two minutes",
+    "title": "You or the bowls",
     "category": "press",
     "place": "stadium:car-park",
     "size": "medium",
@@ -125,7 +134,7 @@
      ]
     },
     "setup": [
-     "{reporter.name} from the {reporter.outlet} is waiting by your car with her notebook already open. You lost, and it wasn't close."
+     "You lost. {reporter.short} from the {reporter.outlet} is stood by your car, writing on the back of her hand. She's run out of notebook."
     ],
     "talk": {
      "start": "r1",
@@ -133,24 +142,24 @@
       "r1": {
        "who": "reporter",
        "say": [
-        "\"Two minutes? We go to print at nine and I've got a hole on the back page where a happy story was going to be.\""
+        "\"Two minutes? Sorry. I've got a blank page at nine o'clock. It's you or the bowls.\""
        ],
        "replies": [
         {
          "id": "honest",
-         "label": "\"We were second to everything. That's on us.\"",
+         "label": "\"We were second to everything.\"",
          "tone": "honest",
          "goto": "r2"
         },
         {
          "id": "off",
-         "label": "\"Off the record?\"",
+         "label": "\"Is this off the record?\"",
          "tone": "calm",
          "goto": "r-off"
         },
         {
          "id": "no",
-         "label": "\"Not tonight. Ask the gaffer.\"",
+         "label": "\"Ask the gaffer.\"",
          "tone": "cold",
          "end": "snub"
         },
@@ -165,18 +174,18 @@
       "r2": {
        "who": "reporter",
        "say": [
-        "She writes it down. \"Can I use ‘second to everything’? It's the only honest thing anyone's said to me all season.\""
+        "\"'Second to everything.'\" It goes all the way up her wrist. \"Can I have that? Or was it 'second best to everything'?\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Use it.\"",
+         "label": "\"Put what I said.\"",
          "tone": "brave",
          "end": "quoted"
         },
         {
          "id": "soft",
-         "label": "\"Make it ‘we weren't at it’. Less of a headline.\"",
+         "label": "\"Can you put that we weren't at it?\"",
          "tone": "calm",
          "end": "quoted-soft"
         }
@@ -185,12 +194,12 @@
       "r-off": {
        "who": "reporter",
        "say": [
-        "\"Off the record means I can't print it. I've been doing this nineteen years and I've never once broken that.\""
+        "She puts the lid on the pen and holds both hands up. One's got a phone number on it. \"Off the record. Go on.\""
        ],
        "replies": [
         {
          "id": "leak",
-         "label": "\"The gaffer's lost half the dressing room.\"",
+         "label": "\"Half the lads have stopped listening to him.\"",
          "tone": "reckless",
          "end": "told-her",
          "var": {
@@ -199,16 +208,16 @@
         },
         {
          "id": "think",
-         "label": "\"Then I'll keep it to myself as well.\"",
-         "tone": "calm",
-         "end": "quoted-soft"
+         "label": "\"Off the record, we were rubbish.\"",
+         "tone": "honest",
+         "end": "bowls"
         }
        ]
       },
       "r-quiet": {
        "who": "reporter",
        "say": [
-        "She waits, then closes the notebook. \"I'll put ‘declined to comment’. It reads worse than you'd think.\""
+        "She looks at her watch. She looks at you. \"Right. I'll put 'declined to comment'. It looks worse than you'd think.\""
        ],
        "replies": [
         {
@@ -229,7 +238,7 @@
      "ends": {
       "snub": [
        {
-        "text": "Saturday's back page says you walked past without a word. It's true, and somebody has stuck it on the dressing-room door.",
+        "text": "The back page says you walked off without a word. There's a big picture of your car. Somebody's stuck it up on the dressing-room door.",
         "effects": {
          "fans": -2
         },
@@ -257,10 +266,10 @@
       ],
       "quoted": [
        {
-        "text": "\"Second to everything\" is the headline. The fans' forum likes you for it, and the gaffer doesn't.",
+        "text": "SECOND TO EVERYTHING, right across the back. The fans' page likes you for it. The gaffer's got one on his desk and he's underlined it.",
         "effects": {
          "fans": 3,
-         "boss": -2
+         "boss": -3
         },
         "npc": [
          {
@@ -285,7 +294,7 @@
       ],
       "quoted-soft": [
        {
-        "text": "She prints it, a small box at the bottom of the page.",
+        "text": "You get a little box in the corner, under the bowls.",
         "npc": [
          {
           "slot": "reporter",
@@ -309,7 +318,7 @@
       ],
       "told-her": [
        {
-        "text": "She stops writing for that one, and doesn't start again until you're talking about the weather.",
+        "text": "She doesn't write any of it down. You watch her hands the whole time. Her lips are moving.",
         "npc": [
          {
           "slot": "reporter",
@@ -330,6 +339,22 @@
          }
         }
        }
+      ],
+      "bowls": [
+       {
+        "text": "\"That's not off the record,\" she says. \"That's the score.\" The back page is the bowls.",
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "lean": "neutral"
+         }
+        }
+       }
       ]
      }
     },
@@ -342,11 +367,11 @@
      }
     ]
    },
-   "hint": "The local reporter wants a quote"
+   "hint": "Somebody is stood by your car"
   },
   {
    "id": "lan-1d-deep",
-   "title": "Her editor",
+   "title": "A list",
    "stage": "phone",
    "after": {
     "beat": "lan-2-call",
@@ -357,7 +382,7 @@
    },
    "event": {
     "id": "arc-lan-1d-deep",
-    "title": "Her editor",
+    "title": "A list",
     "category": "press",
     "place": "home",
     "size": "small",
@@ -371,7 +396,7 @@
      ]
     },
     "setup": [
-     "{reporter.name} rings from the office, quietly. \"My editor wants a piece on the dressing room. Who's not talking to who. He wants it from you.\""
+     "{reporter.short} rings from work. There's a man breathing."
     ],
     "talk": {
      "start": "a",
@@ -379,24 +404,24 @@
       "a": {
        "who": "reporter",
        "say": [
-        "\"I said I'd ask. I'm asking. You can say no.\""
+        "\"I've got to ask you something and you can say no. He's stood right here. Who's not talking to who? In your dressing room. He wants a list.\""
        ],
        "replies": [
         {
          "id": "no",
-         "label": "\"No. But thank you for asking first.\"",
+         "label": "\"No.\"",
          "tone": "honest",
          "end": "no"
         },
         {
          "id": "some",
-         "label": "\"Give me a nice story to give him instead.\"",
+         "label": "\"I'll give you a nice one instead.\"",
          "tone": "kind",
          "end": "some"
         },
         {
          "id": "yes",
-         "label": "Give her the dressing room.",
+         "label": "\"Right. You didn't get this off me.\"",
          "tone": "reckless",
          "end": "yes"
         }
@@ -406,10 +431,11 @@
      "ends": {
       "no": [
        {
-        "text": "\"Thought so,\" she says. She writes about the youth team instead.",
+        "text": "\"He says no.\" That's not to you. \"No. He says no.\" She does say it twice.",
         "npc": [
          {
           "slot": "reporter",
+          "bond": 2,
           "respect": 6
          }
         ],
@@ -429,7 +455,7 @@
       ],
       "some": [
        {
-        "text": "You give her the kit man's birthday diary. Her editor loves it.",
+        "text": "You give her the kit man and his forty-one odd socks. It's half a page, with a picture of him stood behind them. He wasn't asked. He's had his hair cut since.",
         "npc": [
          {
           "slot": "reporter",
@@ -445,11 +471,14 @@
       ],
       "yes": [
        {
-        "text": "It runs on the Saturday. The dressing room works out who it was by Monday.",
+        "text": "It runs on the Saturday with the names taken out. The lads have put them all back in by dinner time.",
+        "effects": {
+         "team": -3
+        },
         "npc": [
          {
           "slot": "reporter",
-          "bond": 3
+          "bond": 6
          }
         ],
         "remember": [
@@ -485,11 +514,11 @@
      }
     ]
    },
-   "hint": "The reporter's editor wants a word"
+   "hint": "The reporter's been told to ask you something"
   },
   {
    "id": "lan-2-call",
-   "title": "She rings",
+   "title": "Half nine",
    "stage": "phone",
    "after": {
     "beat": "lan-1-carpark",
@@ -500,7 +529,7 @@
    },
    "event": {
     "id": "arc-lan-2-call",
-    "title": "She rings",
+    "title": "Half nine",
     "category": "press",
     "place": "home",
     "size": "small",
@@ -514,7 +543,7 @@
      ]
     },
     "setup": [
-     "Your phone goes at half nine. It's the {reporter.outlet}'s number."
+     "Your phone rings at half nine at night. It's the {reporter.outlet}. You can hear somebody hoovering."
     ],
     "talk": {
      "start": "c1",
@@ -522,27 +551,27 @@
       "c1": {
        "who": "reporter",
        "say": [
-        "{if arc.secret==1}\"I want you to know I didn't print it, and I won't. I'm ringing because I want something back one day.\"{/if}",
-        "{if arc.secret==0 && arc.lean=='enemy'}\"I'm not ringing to argue. I'm ringing because one day you'll leave this club, and I want the first interview when you do.\"{/if}",
-        "{if arc.secret==0 && !arc.lean=='enemy'}\"Thanks for Saturday. I'll be straight: one day you'll leave this club, and I want the first interview when you do.\"{/if}"
+        "{if arc.secret==1}\"It's not about the other thing. I've not told anyone the other thing.\"{/if}{if arc.lean=='enemy'}\"No, look, I'm not ringing to have a go.\"{/if}",
+        "{if arc.secret==0 && !arc.lean=='enemy'}\"Ta for the other night. He liked that, my editor.\"{/if}",
+        "\"If you ever go, can I have it first? The interview? When you go, I mean.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"When I go, you get it first.\"",
+         "label": "\"When I go, you'll get it.\"",
          "tone": "honest",
          "end": "promised",
          "promise": "p-first-word"
         },
         {
          "id": "depends",
-         "label": "\"Depends who's asking by then.\"",
+         "label": "\"Who says I'm going?\"",
          "tone": "calm",
          "end": "maybe"
         },
         {
          "id": "no",
-         "label": "\"I don't do deals with papers.\"",
+         "label": "\"I don't do deals. Sorry.\"",
          "tone": "cold",
          "end": "no-deal"
         }
@@ -552,7 +581,7 @@
      "ends": {
       "promised": [
        {
-        "text": "\"I'll write it in my diary. I still keep a paper one.\"",
+        "text": "\"I'll write that down,\" she says. You can hear her looking for something to write on.",
         "npc": [
          {
           "slot": "reporter",
@@ -571,7 +600,7 @@
       ],
       "maybe": [
        {
-        "text": "\"That's an honest answer, at least.\"",
+        "text": "\"Nobody. Nobody's said that.\" The hoover stops. \"Why, what have you heard?\"",
         "npc": [
          {
           "slot": "reporter",
@@ -582,7 +611,7 @@
       ],
       "no-deal": [
        {
-        "text": "\"Then I'll have to find my own stories.\" She hangs up before you do.",
+        "text": "\"No. No, fair enough.\" The hoover's right next to her. \"Well. There's always the bowls.\"",
         "npc": [
          {
           "slot": "reporter",
@@ -622,10 +651,10 @@
    "title": "Somebody's talking",
    "stage": "phone",
    "after": {
-    "beat": "lan-1-carpark",
-    "seasons": [
-     1,
-     1
+    "beat": "lan-1d-deep",
+    "weeks": [
+     3,
+     8
     ]
    },
    "n": 2,
@@ -645,11 +674,10 @@
      ]
     },
     "setup": [
-     "The {tabloid.outlet} printed the team on Friday, a day before the gaffer read it out. {manager.name} has the paper on his desk and you in the chair.",
-     "\"You were seen in the car park with the woman from the {reporter.outlet}. Twice.\"",
-     "{if arc.deep=='no'}She still remembers you said no to her editor, and that she was glad.{/if}",
-     "{if arc.deep=='some'}Her kit-man piece is still on the canteen wall.{/if}",
-     "{if arc.deep=='yes'}The dressing room still hasn't forgotten the piece.{/if}"
+     "The {tabloid.outlet}'s got the team in it for the weekend. The gaffer hasn't told anyone the team for the weekend. He's got the paper on his desk and you in the chair.",
+     "{if !sameClub}It's a new club, and it's a new gaffer. He's had the {reporter.outlet} sent over from your old one.{/if}",
+     "{if arc.deep=='no'}There's a page of the {reporter.outlet} under it. It's the bowls.{/if}{if arc.deep=='some'}There's a page of the {reporter.outlet} under it. It's forty-one socks.{/if}",
+     "{if arc.deep=='yes'}There's a page of the {reporter.outlet} under it. He's written the names back in, in pencil.{/if}"
     ],
     "talk": {
      "start": "k1",
@@ -657,31 +685,31 @@
       "k1": {
        "who": "manager",
        "say": [
-        "\"So tell me it wasn't you.\""
+        "\"You sleeping all right? Good.\" He lines the paper up with the edge of the desk. \"Only you talk to her from the {reporter.outlet}.\""
        ],
        "replies": [
         {
          "id": "calm",
-         "label": "\"It wasn't me. She's never asked me for the team.\"",
+         "label": "\"She's never asked me for the team.\"",
          "tone": "calm",
          "goto": "k2"
         },
         {
          "id": "fiery",
-         "label": "\"If you think it's me, drop me.\"",
+         "label": "\"Drop me, then.\"",
          "tone": "fiery",
          "end": "defiant",
          "mood": -1
         },
         {
          "id": "humble",
-         "label": "\"I talk to her. I've never told her the team.\"",
+         "label": "\"Yeah. Not about that, though.\"",
          "tone": "humble",
          "goto": "k2"
         },
         {
          "id": "quiet",
-         "label": "… Say nothing",
+         "label": "Say nothing.",
          "silent": true,
          "end": "silent"
         }
@@ -690,28 +718,28 @@
       "k2": {
        "who": "manager",
        "say": [
-        "{if arc.lean=='friend'}On the way out your phone buzzes. It's {reporter.short}: \"Ask him who drives the youth team minibus. That's all I'll say.\"{/if}",
-        "{if !arc.lean=='friend'}\"Then who? Somebody in this building is phoning a tabloid.\"{/if}"
+        "{if arc.lean=='friend'}Your phone buzzes in your pocket. It's {reporter.short}. Ask him who drives the youth team minibus, it says.{/if}",
+        "\"Well, somebody's ringing them.\" He's looking at your pocket. \"Who is it?\""
        ],
        "replies": [
         {
          "id": "tip",
-         "label": "Tell him what {reporter.short} said.",
+         "label": "\"Who drives the youth team minibus?\"",
          "tone": "brave",
+         "end": "found-it",
          "requires": [
           "arc.lean=='friend'"
-         ],
-         "end": "found-it"
+         ]
         },
         {
          "id": "dunno",
-         "label": "\"I don't know, gaffer.\"",
+         "label": "\"Dunno, gaffer.\"",
          "tone": "calm",
          "end": "cleared"
         },
         {
          "id": "guess",
-         "label": "\"Ask the lads who need the money.\"",
+         "label": "\"Ask the young lads. They're always skint.\"",
          "tone": "cold",
          "end": "pointed"
         }
@@ -721,7 +749,7 @@
      "ends": {
       "found-it": [
        {
-        "text": "The minibus driver's nephew works at the {tabloid.outlet}. Nobody tells the dressing room how the gaffer found out.",
+        "text": "The driver's got a nephew at the {tabloid.outlet}. He'd had that minibus since it was new. There's a new man on Monday, and he can't do the gate.",
         "effects": {
          "boss": 6
         },
@@ -762,7 +790,26 @@
       ],
       "cleared": [
        {
-        "text": "He believes you, mostly. It stops after a few weeks and nobody finds out why.",
+        "if": "arc.deep=='yes'",
+        "text": "\"You don't know.\" He looks at the pencil. From now on your phone goes in the physio's drawer on a Friday. Just yours.",
+        "effects": {
+         "boss": -4
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": -4,
+          "grudge": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "leak": "stopped"
+         }
+        }
+       },
+       {
+        "text": "\"No. Nor me.\" He folds it up small and puts it in his drawer. It stops after a few weeks. Nobody ever says who.",
         "effects": {
          "boss": 1
         },
@@ -781,7 +828,7 @@
       ],
       "pointed": [
        {
-        "text": "Two of the younger lads get called in after you. The dressing room knows who put them there.",
+        "text": "Two of the young lads go in after you. They come out the same colour as the wall. At dinner there's a space either side of you.",
         "effects": {
          "team": -4,
          "boss": 2
@@ -802,7 +849,7 @@
       ],
       "defiant": [
        {
-        "text": "He doesn't drop you, but he leaves you on the bench for a half to make the point.",
+        "text": "\"Don't tempt me.\" He hasn't raised his voice. \"Shut the door on your way out. No. Properly.\"",
         "effects": {
          "boss": -5
         },
@@ -829,7 +876,7 @@
       ],
       "silent": [
        {
-        "text": "\"That's not a no.\" He folds the paper and puts it in the bin.",
+        "text": "\"That's not a no,\" he says. He puts the paper in the bin. Then he gets it out again, because it's got the racing in.",
         "effects": {
          "boss": -3
         },
@@ -873,11 +920,11 @@
      }
     ]
    },
-   "hint": "Next season the team news gets out early"
+   "hint": "The gaffer wants you in his office"
   },
   {
    "id": "lan-4-exclusive",
-   "title": "The first interview",
+   "title": "First",
    "stage": "phone",
    "after": {
     "beat": "lan-3-leak",
@@ -889,7 +936,7 @@
    "n": 3,
    "event": {
     "id": "arc-lan-4-exclusive",
-    "title": "The first interview",
+    "title": "First",
     "category": "press",
     "place": "home",
     "size": "medium",
@@ -904,18 +951,18 @@
      ]
     },
     "setup": [
-     "{if !sameClub}You've signed for a new club. Your phone has forty missed calls. One is the {reporter.outlet}, and one is the {tabloid.outlet}, offering money.{/if}",
-     "{if sameClub}Word's out that you could leave in the summer. {reporter.short} texts first. Then the {tabloid.outlet} rings, offering money for the story.{/if}"
+     "{if !sameClub}You've got a new club. Your phone's got forty missed calls on it. One's the {reporter.outlet}. One's the {tabloid.outlet}, and they're talking about money.{/if}",
+     "{if sameClub}Somebody's told the {tabloid.outlet} you're off in the summer. Nobody's told you. They ring offering money. Then a text comes from {reporter.short}. \"is it true\" \"am I first\"{/if}"
     ],
     "choices": [
      {
       "id": "her",
-      "label": "Ring {reporter.short} back first.",
+      "label": "Ring {reporter.short}.",
       "tone": "honest",
       "outcomes": [
        {
         "if": "promise(p-first-word)",
-        "text": "Her piece runs over two pages. She uses your words and nobody else's.",
+        "text": "She's at your kitchen table by ten with it all the way up her arm. It's two pages. She's left out the bit you asked her to leave out. She's put in that she's left something out.",
         "effects": {
          "fans": 6,
          "reputation": 4
@@ -940,7 +987,7 @@
         "cutscene": "cs-sofa-text"
        },
        {
-        "text": "She's surprised you rang. The piece is short and fair.",
+        "text": "\"Really? Me? Hang on. Hang on, I've got no pen.\" It's a page, and it's fair.",
         "effects": {
          "fans": 3,
          "reputation": 2
@@ -965,7 +1012,38 @@
       "tone": "reckless",
       "outcomes": [
        {
-        "text": "Two weeks' wages for an hour of talking. They change half of what you said. {reporter.short} doesn't text again.",
+        "if": "!promise(p-first-word)",
+        "text": "Two weeks' wages for an hour. They've got you saying \"gutted\" seven times. The {reporter.outlet} runs the bowls.",
+        "effects": {
+         "moneyWeeks": 2,
+         "fans": -4,
+         "reputation": -4
+        },
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": -8,
+          "respect": -4,
+          "grudge": 6
+         },
+         {
+          "slot": "tabloid",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "reporter",
+          "tag": "sold-the-interview-elsewhere",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "burned"
+        }
+       },
+       {
+        "text": "Two weeks' wages for an hour. They've got you saying \"gutted\" seven times. The {reporter.outlet} runs the bowls.",
         "effects": {
          "moneyWeeks": 2,
          "fans": -4,
@@ -996,7 +1074,6 @@
         "promiseBroken": [
          "p-first-word"
         ],
-        "cutscene": "cs-hand-over",
         "book": {
          "tag": "burned-the-lantern",
          "strength": 2,
@@ -1006,7 +1083,7 @@
            4
           ],
           "who": "reporter",
-          "line": "\"Sports editor now, would you believe. I still keep that back page from the car park. Good luck Saturday, {you.short}.\""
+          "line": "\"I'm sports editor now. There's only me. Ring if you ever want to say anything. Or don't.\""
          }
         }
        }
@@ -1014,12 +1091,12 @@
      },
      {
       "id": "nobody",
-      "label": "Talk to nobody.",
+      "label": "Turn your phone off.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "!promise(p-first-word)",
-        "text": "\"Fair enough,\" {reporter.short} texts. \"I'll still be here.\"",
+        "text": "The {reporter.outlet} says you \"could not be reached\". {reporter.short} rings you on Monday, about nothing.",
         "npc": [
          {
           "slot": "reporter",
@@ -1027,12 +1104,11 @@
          }
         ],
         "arc": {
-         "end": "a-friend-in-print"
-        },
-        "cutscene": "cs-handshake"
+         "end": "no-comment"
+        }
        },
        {
-        "text": "{reporter.short} reads about your move in somebody else's paper. She sends one text: \"You said first.\"",
+        "text": "Everybody's got it by teatime. You turn your phone back on. One text from {reporter.short}. \"you said first\"",
         "npc": [
          {
           "slot": "reporter",
@@ -1041,13 +1117,19 @@
           "grudge": 8
          }
         ],
+        "remember": [
+         {
+          "slot": "reporter",
+          "tag": "sold-the-interview-elsewhere",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "burned"
         },
         "promiseBroken": [
          "p-first-word"
         ],
-        "cutscene": "cs-handshake",
         "book": {
          "tag": "burned-the-lantern",
          "strength": 2,
@@ -1057,7 +1139,7 @@
            4
           ],
           "who": "reporter",
-          "line": "\"Sports editor now, would you believe. I still keep that back page from the car park. Good luck Saturday, {you.short}.\""
+          "line": "\"I'm sports editor now. There's only me. Ring if you ever want to say anything. Or don't.\""
          }
         }
        }
@@ -1079,62 +1161,6 @@
    "hint": "When you leave, she'll be waiting",
    "look": {
     "chip": "Seasons later"
-   }
-  },
-  {
-   "id": "the-lantern-cs-seen",
-   "title": "The car park lights",
-   "hint": "The car park lights",
-   "after": {
-    "beat": "lan-1-carpark",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-drive-past",
-   "event": {
-    "id": "arc-the-lantern-cs-seen",
-    "title": "The car park lights",
-    "category": "story",
-    "place": "stadium:car-park",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "reporter",
-    "trigger": {
-     "when": [
-      "after-match"
-     ]
-    },
-    "setup": [
-     "After the defeat. The car park lights, the reporter by your car with her notebook shut, and you drive past her."
-    ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
-       {
-        "text": "In the mirror she writes something down.",
-        "npc": [
-         {
-          "slot": "reporter",
-          "bond": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "reporter",
-      "pick": "reporter"
-     }
-    ]
    }
   }
  ]

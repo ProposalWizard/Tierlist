@@ -1,8 +1,8 @@
 {
  "id": "arc-the-referees-son",
- "title": "For his lad",
+ "title": "You're not in trouble",
  "owner": "referee",
- "summary": "After the game the referee asks, quietly, if you'd sign a shirt for his son. Weeks later he's in the middle of your game and you go down in the box. A season on his son is in the tunnel with a sign, and after that the referee has his last game.",
+ "summary": "The referee wants a word. It's in his room, with the door shut. You're not in trouble. He's got one of your shirts in his bag, and it's still got the price on. It's for his lad. He's not going to ask you to sign it. He's only got a pen.",
  "size": "small",
  "about": {
   "who": [
@@ -36,32 +36,32 @@
  "ends": [
   {
    "id": "his-sons-shirt",
-   "title": "His son's shirt",
-   "text": "You signed a shirt for the referee's lad. He's a referee too now, and he told you so."
+   "title": "Not in prison",
+   "text": "He's told them all at school now. They'd liked it better when he was in prison."
   },
   {
    "id": "no-shirt",
-   "title": "No shirt",
-   "text": "You said no to the referee. It was the right call, and his son still doesn't know why."
+   "title": "Very consistent",
+   "text": "He tells everybody you're the most honest lad he's ever refereed. His own lad's got somebody else on his ceiling."
   },
   {
    "id": "his-last-game",
-   "title": "The coin",
-   "text": "You got up in the box once when you could have stayed down. On his last day the referee gave you the coin from the toss, and told his lad why."
+   "title": "One sock",
+   "text": "The sock's on the lad's wall. You're still on the ceiling."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "rson-1-ask",
-   "title": "For his lad",
+   "title": "You're not in trouble",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-rson-1-ask",
-    "title": "For his lad",
+    "title": "You're not in trouble",
     "category": "match",
-    "place": "stadium:tunnel",
+    "place": "stadium:dressing-room",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -73,7 +73,7 @@
      ]
     },
     "setup": [
-     "{referee.name} catches you in the tunnel after the game, away from the cameras. He looks embarrassed."
+     "{referee.name} wants a word. It's in his room, with the door shut."
     ],
     "talk": {
      "start": "r1",
@@ -81,70 +81,89 @@
       "r1": {
        "who": "referee",
        "say": [
-        "\"This is a bit odd. My lad's eleven and you're his favourite player. Would you sign a shirt for him? I'm not supposed to ask.\""
+        "\"You're not in trouble,\" he says. He gets a shirt out of his bag. It's one of yours. It's still got the price on."
+       ],
+       "replies": [
+        {
+         "id": "who",
+         "label": "\"Who's that for?\"",
+         "tone": "calm",
+         "goto": "r2a"
+        },
+        {
+         "id": "allowed",
+         "label": "\"Are you allowed to have that?\"",
+         "tone": "honest",
+         "goto": "r2b"
+        }
+       ]
+      },
+      "r2a": {
+       "who": "referee",
+       "say": [
+        "\"My lad,\" he says. \"He's thirteen. He's got you on his ceiling.\" He has a look at the door. \"I'm not on it.\""
+       ],
+       "replies": [
+        {
+         "id": "watch",
+         "label": "\"Does he come and watch you?\"",
+         "tone": "kind",
+         "goto": "r3"
+        },
+        {
+         "id": "ref",
+         "label": "\"Does he want to be a ref, then?\"",
+         "tone": "calm",
+         "goto": "r3"
+        }
+       ]
+      },
+      "r2b": {
+       "who": "referee",
+       "say": [
+        "\"Well, no,\" he says. He has a look at the door. \"It's for my lad. He's thirteen. He's got you on his ceiling. I'm not on it.\""
+       ],
+       "replies": [
+        {
+         "id": "watch",
+         "label": "\"Does he come and watch you?\"",
+         "tone": "kind",
+         "goto": "r3"
+        },
+        {
+         "id": "ref",
+         "label": "\"Does he want to be a ref, then?\"",
+         "tone": "calm",
+         "goto": "r3"
+        }
+       ]
+      },
+      "r3": {
+       "who": "referee",
+       "say": [
+        "\"He tells them at school I'm in prison,\" he says. He's got a pen out. He doesn't say what it's for."
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Course. Give me his name.\"",
+         "label": "\"What's his name?\"",
          "tone": "kind",
-         "goto": "r2",
+         "end": "signed",
          "told": "give-his-name"
         },
         {
-         "id": "rules",
-         "label": "\"Are you allowed to ask that?\"",
-         "tone": "honest",
-         "goto": "r-rules"
-        },
-        {
-         "id": "no",
-         "label": "\"I don't think I should.\"",
-         "tone": "calm",
-         "end": "no",
-         "told": "shouldnt"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "goto": "r-rules"
-        }
-       ]
-      },
-      "r-rules": {
-       "who": "referee",
-       "say": [
-        "\"No. Probably not. Forget I asked.\""
-       ],
-       "replies": [
-        {
          "id": "sign",
-         "label": "\"Bring it next time I'm not playing.\"",
-         "tone": "kind",
+         "label": "\"Post it me. I've not seen you.\"",
+         "tone": "calm",
          "end": "later",
          "told": "bring-it-next"
         },
         {
-         "id": "forget",
-         "label": "\"Forgotten.\"",
-         "tone": "calm",
+         "id": "no",
+         "label": "\"I can't, ref. You know I can't.\"",
+         "tone": "honest",
          "end": "no",
-         "told": "forgotten"
-        }
-       ]
-      },
-      "r2": {
-       "who": "referee",
-       "say": [
-        "He hands you a shirt from his bag. It's yours, your number, bought from the club shop."
-       ],
-       "replies": [
-        {
-         "id": "sign",
-         "label": "Sign it, and draw a whistle on it.",
-         "tone": "kind",
-         "end": "signed"
+         "told": "shouldnt"
         }
        ]
       }
@@ -152,19 +171,22 @@
      "ends": {
       "signed": [
        {
-        "text": "He puts it in his bag fast, like it's evidence.",
+        "text": "He writes it in his book for you, so you'll spell it right. Somebody goes past the window and sees that. By the time you get back to the lads, you've been sent off. The game's been over half an hour.",
+        "effects": {
+         "boss": -1
+        },
         "npc": [
          {
           "slot": "referee",
-          "bond": 10,
-          "respect": 4
+          "bond": 6,
+          "respect": 1
          }
         ],
         "remember": [
          {
           "slot": "referee",
           "tag": "signed-my-lads-shirt",
-          "strength": 3
+          "strength": 2
          }
         ],
         "arc": {
@@ -176,19 +198,19 @@
       ],
       "later": [
        {
-        "text": "A shirt comes to the training ground by post a month later, with a note from an eleven-year-old. You sign it and send it back.",
+        "text": "It comes on the Tuesday. There's no letter with it. The address to send it back to has been cut out of a newspaper, one letter at a time.",
         "npc": [
          {
           "slot": "referee",
-          "bond": 8,
-          "respect": 6
+          "bond": 4,
+          "respect": 1
          }
         ],
         "remember": [
          {
           "slot": "referee",
           "tag": "signed-my-lads-shirt",
-          "strength": 3
+          "strength": 2
          }
         ],
         "arc": {
@@ -200,11 +222,12 @@
       ],
       "no": [
        {
-        "text": "He nods. \"Right call.\" He's gone before you can say anything else.",
+        "text": "\"No,\" he says. \"No, quite right.\" He folds it up. It takes him four goes. The price is still sticking out.",
         "npc": [
          {
           "slot": "referee",
-          "respect": 6
+          "bond": -1,
+          "respect": 4
          }
         ],
         "remember": [
@@ -232,13 +255,12 @@
      }
     ]
    },
-   "hint": "The referee wants a quiet word"
+   "hint": "The referee wants a word, with the door shut"
   },
   {
    "id": "rson-1b-box",
-   "title": "In the box",
-   "stage": "screen",
-   "gameScreen": "match",
+   "title": "Running backwards",
+   "stage": "3d",
    "after": {
     "beat": "rson-1-ask",
     "weeks": [
@@ -248,49 +270,92 @@
    },
    "event": {
     "id": "arc-rson-1b-box",
-    "title": "In the box",
+    "title": "Running backwards",
     "category": "match",
-    "place": "training:corridor",
+    "place": "training:pitch",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "referee",
     "trigger": {
      "when": [
-      "after-match"
+      "arrive:training"
      ]
     },
     "setup": [
-     "Weeks later, {referee.name} is in the middle again. Eighty-eighth minute, nil-nil, and you go down in the box. You were clipped, a bit. Not much."
+     "There's a practice match. The gaffer's got a proper referee in for it. It's {referee.short}.",
+     "{if arc.path=='signed'}He's booked you twice already. The first one was for saying hello.{/if}",
+     "{if arc.path=='no'}You've kicked two people by accident. He's booked them both.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "appeal",
-      "label": "Stay down and appeal.",
-      "tone": "confident",
-      "outcomes": [
+      "slot": "referee",
+      "pick": "referee"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='signed'",
+      "then": "a",
+      "else": "b"
+     },
+     "nodes": {
+      "a": {
+       "who": "referee",
+       "say": [
+        "You get kicked right up in the air, in the box. \"Play ON!\" he shouts. He's running backwards, away from you, quite fast."
+       ],
+       "replies": [
+        {
+         "id": "appeal",
+         "label": "\"That's a PENALTY, that!\"",
+         "tone": "fiery",
+         "end": "given"
+        },
+        {
+         "id": "up",
+         "label": "Get up.",
+         "tone": "honest",
+         "end": "honest"
+        }
+       ]
+      },
+      "b": {
+       "who": "referee",
+       "say": [
+        "You go over in the box. \"PENALTY!\" he shouts. You've not landed yet."
+       ],
+       "replies": [
+        {
+         "id": "own",
+         "label": "\"Nobody touched me, ref.\"",
+         "tone": "honest",
+         "end": "own"
+        },
+        {
+         "id": "take",
+         "label": "Take it.",
+         "tone": "confident",
+         "end": "take"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "given": [
        {
-        "if": "arc.path=='signed'",
-        "chance": 0.5,
-        "text": "He points to the spot. Their gaffer says on the radio after that he'd like to know \"what was signed for who\". It's in the paper on Monday.",
+        "text": "\"I KNOW it is,\" he says. \"I can't give YOU one, can I?\" He gives one up the other end, to even it up. Nobody up there had asked.",
         "effects": {
-         "reputation": -2,
-         "fans": 1
+         "team": -1
         },
         "npc": [
          {
           "slot": "referee",
-          "bond": -2,
-          "respect": -4,
-          "grudge": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "you",
-          "tag": "won-a-penalty-off-the-shirt-ref",
-          "strength": 2
+          "bond": 1,
+          "respect": -1
          }
         ],
         "arc": {
@@ -298,48 +363,26 @@
           "mid": "given"
          }
         }
-       },
+       }
+      ],
+      "honest": [
        {
-        "text": "He waves play on and books you for the dive. He doesn't look at you while he writes it.",
+        "text": "He gives you a little nod. Then he sees the gaffer looking, so he books you for getting up.",
         "effects": {
          "boss": -1
         },
         "npc": [
          {
           "slot": "referee",
-          "respect": -2
-         }
-        ],
-        "arc": {
-         "set": {
-          "mid": "booked"
-         }
-        }
-       }
-      ]
-     },
-     {
-      "id": "up",
-      "label": "Get up. It wasn't a penalty.",
-      "tone": "honest",
-      "outcomes": [
-       {
-        "text": "You get up and jog back. He gives you the smallest nod, and their centre half pats your head.",
-        "effects": {
-         "reputation": 2
-        },
-        "npc": [
-         {
-          "slot": "referee",
-          "bond": 2,
-          "respect": 6
+          "bond": 4,
+          "respect": 3
          }
         ],
         "remember": [
          {
           "slot": "referee",
           "tag": "got-up-in-the-box",
-          "strength": 3
+          "strength": 2
          }
         ],
         "arc": {
@@ -348,22 +391,62 @@
          }
         }
        }
+      ],
+      "own": [
+       {
+        "text": "\"Are you sure?\" he says. He gets down and has a feel of the grass. He books the goalkeeper.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 1,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "referee",
+          "tag": "got-up-in-the-box",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "honest"
+         }
+        }
+       }
+      ],
+      "take": [
+       {
+        "text": "You put it in. He claps. Then he looks round, and he puts his hands in his pockets.",
+        "effects": {
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 3,
+          "respect": -1
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "given"
+         }
+        }
+       }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "referee",
-      "pick": "referee"
-     }
-    ]
+    }
    },
-   "hint": "The same referee, weeks later"
+   "hint": "There's a proper referee in, for the practice match"
   },
   {
    "id": "rson-2-son",
-   "title": "A sign in the tunnel",
+   "title": "He's doing his laces up",
    "stage": "3d",
    "after": {
     "beat": "rson-1-ask",
@@ -375,7 +458,7 @@
    "n": 2,
    "event": {
     "id": "arc-rson-2-son",
-    "title": "A sign in the tunnel",
+    "title": "He's doing his laces up",
     "category": "match",
     "place": "stadium:tunnel",
     "size": "small",
@@ -389,135 +472,112 @@
      ]
     },
     "setup": [
-     "{if arc.path=='signed'}There's a boy of twelve by the tunnel in your shirt with a whistle drawn on it. His sign says \"I'M A REFEREE NOW.\"{/if}",
-     "{if arc.path=='no'}There's a boy of twelve by the tunnel with a sign: \"MY DAD IS THE REFEREE. SORRY.\"{/if}"
+     "{if arc.path=='signed'}There's a lad by the tunnel in your shirt. He's got a sign. It says HE'S NOT IN PRISON. There's an arrow on it.{/if}",
+     "{if arc.path=='signed'}The arrow's for {referee.short}. He's doing his laces up. He's been doing them a long time.{/if}",
+     "{if arc.path=='signed' && arc.mid=='honest'}\"My dad booked you for getting up,\" the lad says.{/if}{if arc.path=='signed' && arc.mid=='given'}\"My dad says you shout,\" the lad says.{/if}",
+     "{if arc.path=='no'}There's a lad by the tunnel, about fourteen. {referee.short} goes straight past him, and neither of them says anything.{/if}",
+     "{if arc.path=='no'}\"That's not my dad,\" the lad says. \"My dad's in prison.\" Nobody had asked him.{/if}"
     ],
     "choices": [
      {
       "id": "high",
-      "label": "High-five him.",
+      "label": "\"What did he do?\"",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.path=='signed'",
-        "text": "He shows you his referee's badge. It's from the under-twelves.",
-        "effects": {
-         "fans": 1
-        },
+        "text": "\"NOTHING!\" says the lad. \"He's a REFEREE!\" He's shouted it. That whole stand gets up, and they start booing. {referee.short} goes red. He gives them a wave.",
         "npc": [
          {
           "slot": "referee",
-          "bond": 4,
-          "respect": 2
+          "bond": 5,
+          "respect": 1
          }
         ],
         "arc": {
-         "end": "his-sons-shirt",
+         "next": "rson-3-whistle",
+         "afterWeeks": [
+          40,
+          60
+         ],
          "set": {
           "ended": "his-sons-shirt"
          },
-         "next": "rson-3-whistle",
-         "afterWeeks": [
-          40,
-          60
-         ]
+         "end": "his-sons-shirt"
         },
-        "book": {
-         "tag": "the-shirt-two-sizes-small",
-         "strength": 2
-        }
+        "cutscene": "cs-tunnel"
        },
        {
-        "text": "He grins. You never do tell him why there was no shirt.",
+        "text": "\"He gave a penalty,\" says the lad. {referee.short} drops his coin. He's a long time picking it up.",
         "npc": [
          {
           "slot": "referee",
-          "bond": 2,
-          "respect": 2
+          "bond": -1,
+          "grudge": 1
          }
         ],
         "arc": {
-         "end": "no-shirt",
-         "set": {
-          "ended": "no-shirt"
-         },
          "next": "rson-3-whistle",
          "afterWeeks": [
           40,
           60
-         ]
-        }
+         ],
+         "set": {
+          "ended": "no-shirt"
+         },
+         "end": "no-shirt"
+        },
+        "cutscene": "cs-tunnel"
        }
       ]
      },
      {
       "id": "in",
-      "label": "Keep your head down and walk out.",
+      "label": "Walk out.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.path=='signed'",
-        "text": "He waves the sign at you anyway.",
-        "effects": {
-         "fans": 1
-        },
+        "text": "He holds it up higher. He's stood on his seat with it now. A steward asks him to get down, so he shows the steward a yellow card.",
         "npc": [
          {
           "slot": "referee",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "referee",
-          "tag": "signed-my-lads-shirt",
-          "strength": 2
+          "bond": 3
          }
         ],
         "arc": {
-         "end": "his-sons-shirt",
+         "next": "rson-3-whistle",
+         "afterWeeks": [
+          40,
+          60
+         ],
          "set": {
           "ended": "his-sons-shirt"
          },
-         "next": "rson-3-whistle",
-         "afterWeeks": [
-          40,
-          60
-         ]
+         "end": "his-sons-shirt"
         },
-        "book": {
-         "tag": "the-shirt-two-sizes-small",
-         "strength": 2
-        }
+        "cutscene": "cs-quiet-moment"
        },
        {
-        "text": "He puts the sign down.",
+        "text": "You see him again after, in the car park. He gets in the back of {referee.short}'s car, and he lies down on the floor.",
         "npc": [
          {
           "slot": "referee",
-          "bond": 2,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "referee",
-          "tag": "said-no-to-the-shirt",
-          "strength": 1
+          "respect": 1
          }
         ],
         "arc": {
-         "end": "no-shirt",
-         "set": {
-          "ended": "no-shirt"
-         },
          "next": "rson-3-whistle",
          "afterWeeks": [
           40,
           60
-         ]
-        }
+         ],
+         "set": {
+          "ended": "no-shirt"
+         },
+         "end": "no-shirt"
+        },
+        "cutscene": "cs-quiet-moment"
        }
       ]
      }
@@ -530,11 +590,11 @@
      }
     ]
    },
-   "hint": "A season on, a boy in the tunnel"
+   "hint": "There's a lad by the tunnel, about fourteen"
   },
   {
    "id": "rson-3-whistle",
-   "title": "The last whistle",
+   "title": "I've not blown up",
    "stage": "3d",
    "after": {
     "beat": "rson-2-son",
@@ -546,170 +606,309 @@
    "n": 3,
    "event": {
     "id": "arc-rson-3-whistle",
-    "title": "The last whistle",
+    "title": "I've not blown up",
     "category": "match",
-    "place": "training:corridor",
+    "place": "stadium:pitch",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "referee",
     "trigger": {
      "when": [
-      "walkout",
       "after-match"
      ]
     },
     "setup": [
-     "It's {referee.name}'s last game before he retires, and it's yours. In the tunnel he's got a lad of fourteen with him in a black kit. He's running the line today, at the junior game after.",
-     "{if told(give-his-name)}\"You asked his name, that day,\" {referee.short} says. \"He's never forgotten.\"{/if}",
-     "{if told(bring-it-next)}\"You told me to bring it when you weren't playing,\" {referee.short} says. \"I posted it.\"{/if}",
-     "{if told(shouldnt)}\"You said you didn't think you should,\" {referee.short} says. \"You were right.\"{/if}",
-     "{if told(forgotten)}\"'Forgotten,' you said,\" {referee.short} says. \"I never did.\"{/if}"
+     "Everybody's gone in. Everybody's gone home. {referee.name}'s still out there, in the middle, on his own.",
+     "There's a lad coming down the steps, two at a time, with his coat hanging off.{if arc.path=='signed'} He's got your shirt on. It's up round his ribs by now.{/if}"
     ],
-    "choices": [
-     {
-      "id": "shake",
-      "label": "Shake his hand and go.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='signed'",
-        "text": "His lad is waiting by the dressing room door with the shirt you signed, two sizes too small now.",
-        "effects": {
-         "fans": 1
-        },
-        "npc": [
-         {
-          "slot": "referee",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "referee",
-          "tag": "signed-my-lads-shirt",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "his-sons-shirt"
-        },
-        "cutscene": "cs-handshake",
-        "book": {
-         "tag": "the-shirt-two-sizes-small",
-         "strength": 2
-        }
-       },
-       {
-        "text": "He shakes it, and blows the whistle for the last time ten minutes later.",
-        "npc": [
-         {
-          "slot": "referee",
-          "bond": 2,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "no-shirt"
-        },
-        "cutscene": "cs-handshake"
-       }
-      ]
-     },
-     {
-      "id": "coin",
-      "label": "Ask him for the coin from the toss.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.mid=='honest'",
-        "text": "He gives you the coin at full time. \"You got up once, in the box. I told him about that.\" His lad nods like he was there.",
-        "effects": {
-         "reputation": 2
-        },
-        "npc": [
-         {
-          "slot": "referee",
-          "bond": 4,
-          "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "referee",
-          "tag": "gave-me-the-coin",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "his-last-game"
-        },
-        "cutscene": "cs-kit-room"
-       },
-       {
-        "if": "arc.path=='signed'",
-        "text": "He gives it to his lad to give you. The lad says, \"Thanks for the shirt,\" and goes red.",
-        "effects": {
-         "fans": 1
-        },
-        "npc": [
-         {
-          "slot": "referee",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "referee",
-          "tag": "signed-my-lads-shirt",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "his-sons-shirt"
-        },
-        "cutscene": "cs-kit-room",
-        "book": {
-         "tag": "the-shirt-two-sizes-small",
-         "strength": 2
-        }
-       },
-       {
-        "text": "He keeps the coin. \"Rules,\" he says, and smiles, and you never do find out which rule.",
-        "npc": [
-         {
-          "slot": "referee",
-          "bond": 2,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "referee",
-          "tag": "gave-me-the-coin",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "no-shirt"
-        },
-        "cutscene": "cs-kit-room"
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "referee",
       "pick": "referee"
      }
-    ]
+    ],
+    "talk": {
+     "start": "w1",
+     "nodes": {
+      "w1": {
+       "who": "referee",
+       "say": [
+        "\"It's not finished,\" says {referee.short}. \"I've not blown up.\""
+       ],
+       "replies": [
+        {
+         "id": "still",
+         "label": "\"What, still?\"",
+         "tone": "calm",
+         "goto": "w2"
+        },
+        {
+         "id": "gone",
+         "label": "\"Everybody's gone home, ref.\"",
+         "tone": "honest",
+         "goto": "w2"
+        }
+       ]
+      },
+      "w2": {
+       "who": "referee",
+       "say": [
+        "\"His bus broke down,\" he says. \"He's missed it.\" The lad's bent over, getting his breath. \"He's never seen me do one.\"",
+        "{if arc.path=='no'}He says it a bit quieter. \"He's told them at school I'm out.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "long",
+         "label": "\"How long's left?\"",
+         "tone": "kind",
+         "goto": "w3",
+         "requires": [
+          "arc.path=='signed'"
+         ]
+        },
+        {
+         "id": "long-n",
+         "label": "\"How long's left?\"",
+         "tone": "kind",
+         "goto": "n3",
+         "requires": [
+          "arc.path=='no'"
+         ]
+        },
+        {
+         "id": "shake",
+         "label": "\"He can see the next one.\"",
+         "tone": "calm",
+         "end": "blow"
+        }
+       ]
+      },
+      "w3": {
+       "who": "referee",
+       "say": [
+        "\"Three minutes,\" he says. \"Well, four. There was a lot of stoppages.\" The lad's on the line already. He's got one sock off, for a flag."
+       ],
+       "replies": [
+        {
+         "id": "coin",
+         "label": "Go for goal.",
+         "tone": "brave",
+         "end": "play"
+        },
+        {
+         "id": "pass",
+         "label": "Pass it to the lad.",
+         "tone": "kind",
+         "end": "pass"
+        }
+       ]
+      },
+      "n3": {
+       "who": "referee",
+       "say": [
+        "\"Three minutes,\" he says. \"Well, four. There was a lot of stoppages.\" The lad's on the line already. He's got one sock off, for a flag."
+       ],
+       "replies": [
+        {
+         "id": "go-n",
+         "label": "Go for goal.",
+         "tone": "brave",
+         "goto": "s",
+         "set": [
+          "went"
+         ]
+        },
+        {
+         "id": "pass-n",
+         "label": "Pass it to the lad.",
+         "tone": "kind",
+         "goto": "s",
+         "set": [
+          "passed"
+         ]
+        }
+       ]
+      },
+      "s": {
+       "who": "referee",
+       "say": [
+        "{if said:went}You go through. There's nobody in front of you. There's nobody on the pitch. The sock goes up. \"OFFSIDE!\"{/if}{if said:passed}He stops it. He has a think, and the sock goes up. He's given himself offside.{/if}",
+        "Then it's too dark to see. You hear the whistle. Somebody gets hold of your sleeve, and he's got a shirt. It's still got the price on. \"My dad's not allowed to ask you,\" says the lad. \"I am.\""
+       ],
+       "replies": [
+        {
+         "id": "name",
+         "label": "\"What's your name?\"",
+         "tone": "kind",
+         "end": "sign",
+         "told": "give-his-name"
+        },
+        {
+         "id": "no",
+         "label": "\"Your dad's right, mate.\"",
+         "tone": "honest",
+         "end": "consistent"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "play": [
+       {
+        "text": "You go through. There's nobody in front of you. There's nobody on the pitch. The sock goes up. \"OFFSIDE!\" {referee.short} has a think. \"Well, I've got to go with my linesman.\" Then it's too dark to see. You hear him blow it.",
+        "effects": {
+         "energy": -5
+        },
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 10,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "referee",
+          "tag": "played-my-four-minutes",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-last-game"
+        },
+        "book": {
+         "tag": "the-shirt-two-sizes-small",
+         "strength": 2
+        },
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "pass": [
+       {
+        "text": "He stops it. He has a think, and the sock goes up. He's given himself offside. \"Quite right,\" says {referee.short}. Then it's too dark to see. You hear him blow it.",
+        "effects": {
+         "energy": -5
+        },
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 10,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "referee",
+          "tag": "played-my-four-minutes",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-last-game"
+        },
+        "book": {
+         "tag": "the-shirt-two-sizes-small",
+         "strength": 2
+        },
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "blow": [
+       {
+        "if": "arc.path=='signed'",
+        "text": "\"Yeah,\" he says. \"Yeah, he can.\" He blows it. It's not very loud. \"That was good, that bit,\" says the lad.",
+        "effects": {
+         "energy": 1
+        },
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "end": "his-sons-shirt"
+        },
+        "book": {
+         "tag": "the-shirt-two-sizes-small",
+         "strength": 2
+        },
+        "cutscene": "cs-quiet-moment"
+       },
+       {
+        "text": "\"Yeah,\" he says. \"Yeah, he can.\" He blows it. It's not very loud. \"That was good, that bit,\" says the lad.",
+        "effects": {
+         "energy": 1
+        },
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "end": "no-shirt"
+        },
+        "cutscene": "cs-quiet-moment"
+       }
+      ],
+      "sign": [
+       {
+        "text": "You do it on his back, in the dark. He has a go of putting it on. It gets as far as his elbows. His dad's had it two years.",
+        "effects": {
+         "energy": -5
+        },
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 10,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "referee",
+          "tag": "signed-my-lads-shirt",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-sons-shirt"
+        },
+        "book": {
+         "tag": "the-shirt-two-sizes-small",
+         "strength": 2
+        },
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "consistent": [
+       {
+        "text": "\"No,\" says the lad. \"No, fair enough.\" There's a voice from over by the goal. \"He's very consistent,\" it says.",
+        "effects": {
+         "energy": -5
+        },
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 2,
+          "respect": 5
+         }
+        ],
+        "arc": {
+         "end": "no-shirt"
+        },
+        "cutscene": "cs-quiet-moment"
+       }
+      ]
+     }
+    }
    },
-   "hint": "The referee has news"
+   "hint": "Everybody's gone in but the referee"
   }
  ]
 }

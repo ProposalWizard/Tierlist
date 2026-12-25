@@ -110,7 +110,7 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
   const ballRef = useRef<HTMLDivElement>(null);
   // Mini Soccer Star: a still ball on the see-through screen is drawn as the real 3D ball model (the picture stays, invisible, as the tap zone)
   const ball3d = see3d && motion === "still";
-  useEffect(() => { mssKickBall.ball3d = ball3d; return () => { mssKickBall.ball3d = false; }; }, [ball3d]);
+  useEffect(() => { mssKickBall.ball3d = ball3d; mssKickBall.el = ballRef.current; return () => { mssKickBall.ball3d = false; mssKickBall.el = null; }; }, [ball3d]);
   const moverRef = useRef<HTMLDivElement>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
   const liftRef = useRef(0);
@@ -264,6 +264,7 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
 
   return (
     <div
+      data-contact-screen
       className="absolute inset-0 z-30 flex flex-col overflow-hidden"
       onPointerDown={handleTap}
       style={{

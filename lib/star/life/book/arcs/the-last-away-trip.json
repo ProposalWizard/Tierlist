@@ -2,7 +2,7 @@
  "id": "arc-the-last-away-trip",
  "title": "The last away trip",
  "owner": "fan",
- "summary": "Your last seasons. The longest away trip of the year, six hours each way, probably your last. The youngest lad in the squad wants the seat next to you. The supporters' coach is at the same services at eleven at night. A season on, a bedsheet with your name on.",
+ "summary": "The gaffer's put you in with the under-21s, six hours away, on a Tuesday. There's a lad on the coach who wants to know what you're doing in October. There's one supporter there. He's brought a bedsheet.",
  "size": "medium",
  "about": {
   "who": [
@@ -45,25 +45,25 @@
  "ends": [
   {
    "id": "the-away-end",
-   "title": "The bedsheet",
-   "text": "On your last long away trip, the away end had a bedsheet with your name on it, and you went right to the front."
+   "title": "Over his anorak",
+   "text": "He wears it to all of them. The under-21s, the women's, the under-12s. It still only goes down as far as his ribs."
   },
   {
    "id": "his-turn",
-   "title": "His turn",
-   "text": "You sent the youngest lad over to the away end with your shirt."
+   "title": "A new sheet",
+   "text": "There's a new bedsheet. It's got a young lad's name on. Yours is underneath, for the warm."
   },
   {
    "id": "halfway",
-   "title": "From halfway",
-   "text": "You clapped the away end from the halfway line and went in."
+   "title": "The crowd",
+   "text": "He still goes to all of them. He's got a proper blanket now."
   }
  ],
  "promises": {
   "p-back": {
    "id": "p-back",
    "to": "lad",
-   "text": "Sit with the young lad on the coach home",
+   "text": "Talk to {lad.short} on the way home",
    "due": {
     "weeks": [
      0,
@@ -73,12 +73,14 @@
    "keptBy": {
     "beat": "at-3-way-back",
     "ends": [
-     "sit"
+     "oct",
+     "mar",
+     "never"
     ]
    },
-   "dueText": "On the way home",
+   "dueText": "On the coach home",
    "kept": {
-    "text": "You said you'd sit with him coming back, and you moved your bag.",
+    "text": "You said on the way home, and you moved your bag.",
     "npc": [
      {
       "slot": "lad",
@@ -88,7 +90,7 @@
     ]
    },
    "broken": {
-    "text": "You told the young lad you'd sit with him on the way home.",
+    "text": "He asked you on the way home. You were asleep. You had one eye open.",
     "npc": [
      {
       "slot": "lad",
@@ -108,11 +110,11 @@
  "beats": [
   {
    "id": "at-1-coach",
-   "title": "The long way",
+   "title": "What are you doing in October?",
    "n": 1,
    "event": {
     "id": "arc-at-1-coach",
-    "title": "The long way",
+    "title": "What are you doing in October?",
     "category": "club",
     "place": "away:coach",
     "size": "medium",
@@ -126,9 +128,8 @@
      ]
     },
     "setup": [
-     "The longest away trip of the season: six hours each way, out before it's light. You've done this road a lot of times. You do the sums on the motorway and it's probably the last.",
-     "{if book('white-rose')}You've been to Madrid with this club. This feels further.{/if}",
-     "{lad.name}, the youngest in the squad, is standing in the aisle with his bag, looking at the seat next to yours."
+     "Tuesday. The gaffer's put you in with the under-21s, to get your legs going. It's six hours on a coach. The only one on it older than you is the driver.",
+     "{if book('white-rose')}You've played in Madrid. This is further.{/if}"
     ],
     "talk": {
      "start": "n1",
@@ -136,26 +137,64 @@
       "n1": {
        "who": "lad",
        "say": [
-        "\"Is anyone sat here? The lads said you always sit on your own. They said you'd bite.\""
+        "\"What are you doing in October?\" says {lad.name}. He's stood in the aisle, hanging on to the rack."
+       ],
+       "replies": [
+        {
+         "id": "why",
+         "label": "\"Why?\"",
+         "tone": "calm",
+         "goto": "n2",
+         "set": [
+          "why"
+         ]
+        },
+        {
+         "id": "this",
+         "label": "\"This, probably.\"",
+         "tone": "confident",
+         "goto": "n2"
+        },
+        {
+         "id": "wedding",
+         "label": "\"Are you getting married?\"",
+         "tone": "kind",
+         "goto": "n2",
+         "set": [
+          "wed"
+         ]
+        },
+        {
+         "id": "phones",
+         "label": "Put your headphones in.",
+         "silent": true,
+         "end": "phones"
+        }
+       ]
+      },
+      "n2": {
+       "who": "lad",
+       "say": [
+        "{if said:why}\"Just asking,\" he says.{/if}{if said:wed}\"What? No. I'm {lad.age}.\"{/if} He looks round at the back of the coach. \"What about November?\""
        ],
        "replies": [
         {
          "id": "sit",
-         "label": "\"Sit down. Tell me about yourself.\"",
+         "label": "\"Sit down. You're making me dizzy.\"",
          "tone": "kind",
          "end": "sit"
         },
         {
          "id": "back",
-         "label": "\"I like the quiet on the way there. Sit with me coming back.\"",
+         "label": "\"Ask me on the way home.\"",
          "tone": "honest",
          "end": "back",
          "promise": "p-back"
         },
         {
          "id": "phones",
-         "label": "Point at your headphones.",
-         "tone": "cold",
+         "label": "Put your headphones in.",
+         "silent": true,
          "end": "phones"
         }
        ]
@@ -164,7 +203,7 @@
      "ends": {
       "sit": [
        {
-        "text": "He talks for two hours about his mum's dog, his first car, and a girl from the bakery. Then he falls asleep on your shoulder. You let him.",
+        "text": "He sits down. He does December and all. He gets as far as next May. Then he goes to the back, and you hear a cheer.",
         "npc": [
          {
           "slot": "lad",
@@ -188,7 +227,7 @@
       ],
       "back": [
        {
-        "text": "\"Coming back. Deal.\" He goes and sits with the physio, who does bite.",
+        "text": "He goes back up the coach. \"Well?\" you hear somebody say.",
         "npc": [
          {
           "slot": "lad",
@@ -204,7 +243,7 @@
       ],
       "phones": [
        {
-        "text": "He nods and goes to the back. The lads were right, he'll tell them later. You weren't even listening to anything.",
+        "text": "He stands there till the roundabout. \"They're not plugged in,\" he says.",
         "npc": [
          {
           "slot": "lad",
@@ -241,11 +280,11 @@
      }
     ]
    },
-   "hint": "The longest away trip of the season"
+   "hint": "You're on a coach with the under-21s"
   },
   {
    "id": "at-2-services",
-   "title": "The services",
+   "title": "I was the crowd",
    "after": {
     "beat": "at-1-coach",
     "weeks": [
@@ -256,34 +295,131 @@
    "n": 2,
    "event": {
     "id": "arc-at-2-services",
-    "title": "The services",
+    "title": "I was the crowd",
     "category": "club",
-    "place": "away:coach",
+    "place": "town:cafe",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "fan",
     "trigger": {
      "when": [
-      "after-match"
+      "home:evening"
      ]
     },
     "setup": [
-     "The services on the way home. The supporters' coach has pulled in two spaces down. Fifty of them in the café, in scarves, at eleven at night, after that.",
-     "{if book('tape-on-seat-fourteen')}Through the window you can see seat fourteen. Your name's still on it, on a strip of tape gone grey.{/if}",
-     "{fan.name} sees you through the glass and lifts a cup of tea like a trophy."
+     "The services, twenty past eleven at night. The under-21s are in the queue for chips. There's one man in there with a scarf on. He's at a table on his own, with his tea in a lunch box."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "go",
-      "label": "Go over to their coach.",
-      "tone": "brave",
-      "outcomes": [
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     },
+     {
+      "slot": "fan",
+      "pick": "fan"
+     }
+    ],
+    "talk": {
+     "start": "f1",
+     "nodes": {
+      "f1": {
+       "who": "fan",
+       "say": [
+        "\"What was that corner?\" says {fan.name}."
+       ],
+       "replies": [
+        {
+         "id": "game",
+         "label": "\"Were you at the game?\"",
+         "tone": "calm",
+         "goto": "f2"
+        },
+        {
+         "id": "which",
+         "label": "\"Which one?\"",
+         "tone": "humble",
+         "goto": "f3"
+        },
+        {
+         "id": "sit",
+         "label": "Sit down.",
+         "tone": "kind",
+         "end": "sat"
+        },
+        {
+         "id": "leave",
+         "label": "\"Long night, eh?\"",
+         "tone": "cold",
+         "end": "chips"
+        }
+       ]
+      },
+      "f2": {
+       "who": "fan",
+       "say": [
+        "\"I was the crowd,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "which",
+         "label": "\"Which corner?\"",
+         "tone": "humble",
+         "goto": "f3"
+        },
+        {
+         "id": "tea",
+         "label": "\"D'you want a tea?\"",
+         "tone": "kind",
+         "end": "tea"
+        },
+        {
+         "id": "leave",
+         "label": "\"I'd better get on that coach.\"",
+         "tone": "calm",
+         "end": "chips"
+        }
+       ]
+      },
+      "f3": {
+       "who": "fan",
+       "say": [
+        "\"All of them,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "sit",
+         "label": "Sit down.",
+         "tone": "kind",
+         "end": "sat"
+        },
+        {
+         "id": "tea",
+         "label": "\"D'you want a tea?\"",
+         "tone": "calm",
+         "end": "tea"
+        },
+        {
+         "id": "leave",
+         "label": "\"I'd better get on that coach.\"",
+         "tone": "cold",
+         "end": "chips"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "sat": [
        {
-        "text": "You climb on. They sing your name in a coach at a services and the driver joins in. Someone gives you half a pork pie and a card to sign for her nan.",
+        "text": "He does all nine, in order. When you get back on the coach it's been waiting twenty-five minutes. They give you a slow clap.",
         "effects": {
-         "fans": 6
+         "fans": 3,
+         "team": -2,
+         "boss": -1
         },
         "npc": [
          {
@@ -295,7 +431,7 @@
         "remember": [
          {
           "slot": "fan",
-          "tag": "got-on-our-coach",
+          "tag": "sat-down-with-me-at-the-services",
           "strength": 3
          }
         ],
@@ -305,18 +441,12 @@
          }
         }
        }
-      ]
-     },
-     {
-      "id": "teas",
-      "label": "Pay for all their teas and go.",
-      "tone": "kind",
-      "outcomes": [
+      ],
+      "tea": [
        {
-        "text": "Fifty teas and a lot of flapjacks. You leave before they notice. They notice.",
+        "text": "You get him a tea and a flapjack. He puts the flapjack in the lunch box. \"That'll do me for Saturday,\" he says.",
         "effects": {
-         "fans": 4,
-         "moneyWeeks": -1
+         "fans": 2
         },
         "npc": [
          {
@@ -330,15 +460,10 @@
          }
         }
        }
-      ]
-     },
-     {
-      "id": "stay",
-      "label": "Stay on the team coach. It's late.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "chips": [
        {
-        "text": "You wave through two windows. {fan.short} waves back. It's not nothing, but it's not much.",
+        "text": "He's the last one in there when the coach pulls out. He's doing the lid up on his lunch box. It takes a few goes.",
         "npc": [
          {
           "slot": "fan",
@@ -353,7 +478,42 @@
        }
       ]
      }
+    }
+   },
+   "hint": "There's one scarf in the services"
+  },
+  {
+   "id": "at-3-way-back",
+   "title": "All the good ones",
+   "after": {
+    "beat": "at-2-services",
+    "weeks": [
+     0,
+     0
+    ]
+   },
+   "event": {
+    "id": "arc-at-3-way-back",
+    "title": "All the good ones",
+    "category": "club",
+    "place": "away:coach",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "lad",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ],
+     "requires": [
+      "arc.seat=='back'"
+     ]
+    },
+    "setup": [
+     "Back on the coach. Three hours to go. {lad.short}'s in the aisle again."
     ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -365,54 +525,74 @@
       "slot": "fan",
       "pick": "fan"
      }
-    ]
-   },
-   "hint": "The supporters' coach is at the same services"
-  },
-  {
-   "id": "at-3-way-back",
-   "title": "The way back",
-   "after": {
-    "beat": "at-2-services",
-    "weeks": [
-     0,
-     0
-    ]
-   },
-   "event": {
-    "id": "arc-at-3-way-back",
-    "title": "The way back",
-    "category": "club",
-    "place": "away:coach",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "lad",
-    "trigger": {
-     "when": [
-      "after-match",
-      "home:evening"
-     ],
-     "requires": [
-      "arc.seat=='back'"
-     ]
-    },
-    "setup": [
-     "Back on the coach. Three hours to go. {lad.short} is standing in the aisle with a bag of sweets, not saying anything."
     ],
-    "choices": [
-     {
-      "id": "sit",
-      "label": "Move your bag off the seat.",
-      "tone": "kind",
-      "outcomes": [
+    "talk": {
+     "start": "w1",
+     "nodes": {
+      "w1": {
+       "who": "lad",
+       "say": [
+        "\"There's a sweep,\" he says. \"On when you pack it in.\""
+       ],
+       "replies": [
+        {
+         "id": "much",
+         "label": "\"How much?\"",
+         "tone": "calm",
+         "goto": "w2",
+         "set": [
+          "much"
+         ]
+        },
+        {
+         "id": "you",
+         "label": "\"What have you got?\"",
+         "tone": "confident",
+         "goto": "w2"
+        },
+        {
+         "id": "sleep",
+         "label": "Shut your eyes.",
+         "silent": true,
+         "end": "sleep"
+        }
+       ]
+      },
+      "w2": {
+       "who": "lad",
+       "say": [
+        "{if said:much}\"Hundred and ninety quid,\" he says.{/if} \"I've got October. All the good ones had gone.\""
+       ],
+       "replies": [
+        {
+         "id": "oct",
+         "label": "\"October's all right.\"",
+         "tone": "kind",
+         "end": "oct"
+        },
+        {
+         "id": "mar",
+         "label": "\"Tell them March.\"",
+         "tone": "confident",
+         "end": "mar"
+        },
+        {
+         "id": "never",
+         "label": "\"Who's got never?\"",
+         "tone": "brave",
+         "end": "never"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "oct": [
        {
-        "text": "He asks you everything: knees, money, agents, how you knew when. You tell him the truth about all of it except the knees.",
+        "text": "He doesn't go and tell them. He sits down. He gets his sweets out, and he doesn't ask you anything till you're nearly home.",
         "npc": [
          {
           "slot": "lad",
-          "bond": 8,
+          "bond": 10,
           "respect": 6
          }
         ],
@@ -429,15 +609,61 @@
          }
         }
        }
-      ]
-     },
-     {
-      "id": "sleep",
-      "label": "Pretend to be asleep at the back.",
-      "tone": "cold",
-      "outcomes": [
+      ],
+      "mar": [
        {
-        "text": "He waits a minute in the aisle and then sits with the kit man. You hear him being cheerful about it.",
+        "text": "He goes and tells them. There's a row. By the next services four of them have swapped.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "sat-with-me-on-the-coach",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "seat": "sat"
+         }
+        }
+       }
+      ],
+      "never": [
+       {
+        "text": "\"The driver,\" he says.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "sat-with-me-on-the-coach",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "seat": "sat"
+         }
+        }
+       }
+      ],
+      "sleep": [
+       {
+        "text": "\"He's asleep,\" you hear him say, when he gets to the back. \"He's got one eye open.\"",
         "npc": [
          {
           "slot": "lad",
@@ -462,7 +688,42 @@
        }
       ]
      }
+    }
+   },
+   "hint": "The lad's in the aisle again"
+  },
+  {
+   "id": "at-4-away-end",
+   "title": "It's you, this!",
+   "after": {
+    "beat": "at-2-services",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-at-4-away-end",
+    "title": "It's you, this!",
+    "category": "club",
+    "place": "stadium:pitch",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "fan",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "The same six hours, with the under-21s. There's been a sweep on when you'd pack it in. Nobody got this far. It's rolled over.",
+     "{if arc.seat=='sat'}{lad.short} sat next to you all the way up. He's got February, this year. He's not saying anything.{/if}",
+     "At the end there's one man in the away end. He's got a bedsheet round him, because it's cold up there."
     ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -474,52 +735,50 @@
       "slot": "fan",
       "pick": "fan"
      }
-    ]
-   },
-   "hint": "You said you'd sit with the young lad on the way back"
-  },
-  {
-   "id": "at-4-away-end",
-   "title": "The away end",
-   "after": {
-    "beat": "at-2-services",
-    "seasons": [
-     1,
-     1
-    ]
-   },
-   "n": 3,
-   "event": {
-    "id": "arc-at-4-away-end",
-    "title": "The away end",
-    "category": "club",
-    "place": "stadium:pitch",
-    "size": "medium",
-    "rarity": "callback",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "fan",
-    "trigger": {
-     "when": [
-      "after-match"
-     ]
-    },
-    "setup": [
-     "A season on, the same long trip. Maybe the last one for real this time.",
-     "{if arc.seat=='sat'}{lad.short} sits next to you without asking now. He's got his own headphones. He doesn't use them.{/if}",
-     "At the end the away end is still there, all fifty of them and a few more, and they've got a flag. It has your name on it, painted on a bedsheet."
     ],
-    "choices": [
+    "variants": [
      {
-      "id": "over",
-      "label": "Walk all the way over to them.",
-      "tone": "brave",
-      "outcomes": [
+      "if": "!sameClub",
+      "setupSwap": "The same six hours, with your new lot's under-21s. You're playing your old lot's. The sweep's still on, somebody says. It's rolled over. There's one man in the away end. He's got a bedsheet round him, because it's cold."
+     }
+    ],
+    "talk": {
+     "start": "x1",
+     "nodes": {
+      "x1": {
+       "who": "fan",
+       "say": [
+        "\"It's you!\" shouts {fan.short}. \"It's you, this!\" He turns round so you can read it. It's got {you.short} on it, upside down."
+       ],
+       "replies": [
+        {
+         "id": "shirt",
+         "label": "Give him your shirt.",
+         "tone": "kind",
+         "end": "shirt"
+        },
+        {
+         "id": "lad",
+         "label": "\"{lad.short}! Take him your shirt.\"",
+         "tone": "confident",
+         "end": "lad"
+        },
+        {
+         "id": "clap",
+         "label": "Clap him from halfway.",
+         "tone": "calm",
+         "end": "clap"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "shirt": [
        {
         "if": "arc.fans>=1",
-        "text": "You go right to the front and hand your shirt over the rail. {fan.short} gets it. {fan.short} cries. So do you, a bit, which you'll deny on the coach.",
+        "text": "He puts it on over his anorak. It goes down as far as his ribs. \"Eleven corners, that was,\" he says.",
         "effects": {
-         "fans": 8,
+         "fans": 6,
          "reputation": 4
         },
         "npc": [
@@ -538,49 +797,53 @@
         "arc": {
          "end": "the-away-end"
         },
+        "cutscene": "cs-hand-over-shirt",
         "book": {
          "tag": "last-away-end",
+         "strength": 3,
          "echo": {
           "seasons": [
            1,
            2
           ],
           "who": "fan",
-          "line": "\"The bedsheet's in my loft. We get it out every time we go back there. {fan.signoff}\""
+          "line": "\"UNDER 21S TONIGHT. FOUR HOURS. TWELVE CORNERS. {fan.signoff}\""
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        },
        {
-        "text": "You walk over. They clap. It's lovely and a bit polite, like the end of a wedding.",
+        "text": "He puts it on over his anorak. It goes down as far as his ribs. \"I waved at you,\" he says. \"At the services. Last time.\"",
         "effects": {
-         "fans": 4
+         "fans": 4,
+         "reputation": 2
         },
         "npc": [
          {
           "slot": "fan",
-          "bond": 4
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "fan",
+          "tag": "gave-me-his-last-away-shirt",
+          "strength": 3
          }
         ],
         "arc": {
          "end": "the-away-end"
         },
+        "cutscene": "cs-hand-over-shirt",
         "book": {
          "tag": "last-away-end",
          "strength": 2
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
-      ]
-     },
-     {
-      "id": "lad",
-      "label": "Send the young lad over with your shirt.",
-      "tone": "kind",
-      "outcomes": [
+      ],
+      "lad": [
        {
         "if": "arc.seat=='sat'",
-        "text": "You push {lad.short} towards the away end with your shirt. They sing his name too, out of politeness, and then properly. He'll remember that.",
+        "text": "He goes over. He gives him his own as well. When you come out of the shower they're both still stood there, doing the corners.",
         "effects": {
          "team": 4,
          "fans": 3
@@ -590,6 +853,10 @@
           "slot": "lad",
           "bond": 10,
           "respect": 6
+         },
+         {
+          "slot": "fan",
+          "bond": 4
          }
         ],
         "remember": [
@@ -602,18 +869,23 @@
         "arc": {
          "end": "his-turn"
         },
-        "book": "last-away-end",
-        "cutscene": "cs-tunnel"
+        "cutscene": "cs-tunnel",
+        "book": "last-away-end"
        },
        {
-        "text": "He doesn't know you well enough to know why you're asking. He goes anyway. They clap him like a lad running an errand.",
+        "text": "He goes over. \"Who are you?\" you can hear.",
         "effects": {
          "fans": 2
         },
         "npc": [
          {
           "slot": "lad",
-          "bond": 3
+          "bond": 4,
+          "respect": 2
+         },
+         {
+          "slot": "fan",
+          "bond": 2
          }
         ],
         "remember": [
@@ -626,17 +898,13 @@
         "arc": {
          "end": "his-turn"
         },
-        "cutscene": "cs-tunnel"
+        "cutscene": "cs-tunnel",
+        "book": "last-away-end"
        }
-      ]
-     },
-     {
-      "id": "tunnel",
-      "label": "Clap from the halfway line and go in.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "clap": [
        {
-        "text": "You clap from the halfway line. The bedsheet stays up until you're in the tunnel. You don't look back, and then you do.",
+        "text": "He claps you back. It takes him a while to get his arms out.",
         "effects": {
          "fans": -2
         },
@@ -660,80 +928,11 @@
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "lad",
-      "pick": "squad",
-      "order": "youngest"
-     },
-     {
-      "slot": "fan",
-      "pick": "fan"
-     }
-    ]
+    }
    },
-   "hint": "A season on, the same ground",
+   "hint": "It's the same coach, a season on",
    "look": {
     "chip": "A season on"
-   }
-  },
-  {
-   "id": "the-last-away-trip-cs-seen",
-   "title": "Five in the morning",
-   "hint": "Five in the morning",
-   "after": {
-    "beat": "at-1-coach",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-car-park",
-   "event": {
-    "id": "arc-the-last-away-trip-cs-seen",
-    "title": "Five in the morning",
-    "category": "story",
-    "place": "compound:car-park",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "lad",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "Five in the morning. The coach is already running in the car park, lights on, the driver with a flask. {lad.short} is first there, sat on his bag in the dark."
-    ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
-       {
-        "text": "He stands up when he sees your car, like you're the gaffer. You're not. Not yet.",
-        "npc": [
-         {
-          "slot": "lad",
-          "bond": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "lad",
-      "pick": "squad",
-      "order": "youngest"
-     }
-    ]
    }
   }
  ]

@@ -168,9 +168,9 @@ const FACE_RING: Record<CounterpartMood, string> = {
   angry: "border-red-500/70 shadow-[0_0_18px_-4px_rgba(239,68,68,0.7)]",
 };
 const MOOD_LABEL: Record<CounterpartMood, string> = {
-  happy: "Feeling good about this",
-  neutral: "Getting down to business",
-  angry: "Losing patience",
+  happy: "Smiling, chair pulled in",
+  neutral: "Clicking a pen",
+  angry: "Looking at the door",
 };
 
 export default function NegotiationScreen({
@@ -498,9 +498,9 @@ export default function NegotiationScreen({
               {state.status === "accepted" && <Shine trigger={1} />}
               <span className="text-lg">{state.status === "accepted" ? "🤝" : "🚪"}</span>
               <span>
-                {state.status === "accepted" && `Deal agreed — ${MONEY_SIGN}${money(state.finalPrice ?? 0)}`}
-                {state.status === "rejected" && "No deal — talks broke down"}
-                {state.status === "walked_away" && (mode === "buying" ? "They walked away, angry" : "The buyer walked away, angry")}
+                {state.status === "accepted" && `Deal. ${MONEY_SIGN}${money(state.finalPrice ?? 0)}`}
+                {state.status === "rejected" && "No deal. You couldn't agree"}
+                {state.status === "walked_away" && (mode === "buying" ? "No deal. They've walked out" : "No deal. The buyer's walked out")}
               </span>
             </div>
             <button

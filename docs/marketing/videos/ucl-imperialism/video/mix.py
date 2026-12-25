@@ -7,7 +7,7 @@
 import json, subprocess, os, numpy as np
 
 OUT = os.environ.get("IMP_OUT") or "/home/user/Tierlist/.recordings/ucl-imperialism/video"   # IMP_OUT: another war's video folder
-FO = f"{OUT}/" + ("final" if os.environ.get("IMP_OPENING") == "old" else "final-o5")
+FO = f"{OUT}/" + (os.environ.get("IMP_FINAL") or ("final" if os.environ.get("IMP_OPENING") == "old" else "final-o5"))   # IMP_FINAL: a proof cut in its own folder
 FILM = os.environ.get("IMP_FILM") or f"{FO}/practice-full.mp4"
 PUB = "/home/user/Tierlist/public"
 SR = 44100
@@ -104,10 +104,12 @@ db = lambda a, b: 10 * np.log10(np.mean(mix[int(a * SR): int(b * SR)] ** 2) + 1e
 print("loudness (dB): opening %.1f | middle %.1f | outro %.1f" % (db(0, next((c["t"] for c in cues if c["kind"] == "wheel"), T)), db(T * 0.4, T * 0.55), db(max(0, T - 50), T)))
 if os.environ.get("MIX_ONLY"): raise SystemExit   # measure the levels without writing the film
 # the picture: silent.mp4, or straight from the segment list (the live cut skips silent.mp4 to save ~0.4 GB of disk)
-VIDEO_IN = ["-i", f"{FO}/silent.mp4"] if os.path.exists(f"{FO}/silent.mp4") else ["-f", "concat", "-safe", "0", "-i", f"{FO}/segs/all.txt"]
+VIDEO_IN = ["-i", f"{FO}/silent.mp4"] if os.path.exists(f"{FO}/silent.mp4") else ["-f", "concat", "-safe", "0", "-i", (os.environ.get("IMP_SEGS") or f"{FO}/segs") + "/all.txt"]
+if os.path.exists(FILM) and os.environ.get("IMP_KEEP"): raise SystemExit("this film exists already: give IMP_FILM a new name")   # a locked film is never written over
 p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", *VIDEO_IN,
                       "-map", "1:v", "-map", "0:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-shortest", "-movflags", "+faststart", FILM], stdin=subprocess.PIPE)
 try: p.stdin.write(mix.tobytes()); p.stdin.close()
 except BrokenPipeError: pass   # -shortest: ffmpeg stops reading once the picture ends (the mix is a few ms longer)
 p.wait()
+if p.returncode: raise SystemExit(f"ffmpeg failed ({p.returncode}): the film is not finished")
 print("wrote", FILM, os.path.getsize(FILM) // 2**20, "MB")

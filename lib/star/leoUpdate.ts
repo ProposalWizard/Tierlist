@@ -14,6 +14,10 @@
  * Updates → "Leo's 26 Oct update" (components/star/LeoUpdateCard.tsx; was "24 Oct", same switch, 26 Oct adds weather and the overnight fixes), then
  * each part has its own switch underneath (all on once the update is on).
  *
+ * LIVE PARTS: once Harry says a part is for everyone, add its id to LEO_LIVE
+ * below. It is then on for every player, whatever the switch or the save says,
+ * and it leaves the admin card (decided means no toggle, RUL-UI-001).
+ *
  * Rule for the code that reads it: check at the CALL SITE (the screen or the
  * match hand-off), never inside the pure lib functions, so the tests of those
  * functions are unchanged and "off" means the old path runs untouched.
@@ -34,7 +38,7 @@ export const LEO_FEATURES = [
   { id: "awardsNight", label: "Season awards night", line: "The 3D awards night in place of the awards page." },
   { id: "smoothGoals", label: "Smooth goal videos", line: "Real goals move like the made-up ones: no stop-start, no statues." },
   { id: "weather", label: "Weather and pitch", line: "Wind bends the ball, rain skids it, a poor dry pitch kills it; shown before kick-off and in the match." },
-  { id: "keeperCatch", label: "Keeper catches and dives", line: "He dives in time, the ball goes into his gloves and moves with him, he lands and gets up. Pick a look below." },
+  { id: "keeperCatch", label: "Keeper catches and dives", line: "He dives in time, the ball goes into his gloves and moves with him, he lands and gets up." },
   { id: "commentaryVoice", label: "New commentary voice", line: "A new, more natural commentator for goal videos and late goals: builds with the goal, calmer co-commentator, TV mic sound." },
   { id: "footballTwitter", label: "Football Twitter feed", line: "50+ made-up accounts (TikTok edits and POV pages, insider, ratio page, scores app…), 900 lines that do not repeat for weeks, TikTok videos, replies and quotes, a ranked feed. No post talks about a video it does not show." },
   { id: "betterVideos", label: "Better goal videos", line: "TV replays from 2-3 cameras (reverse angle, super slow-mo, behind the goal), TikTok edits (speed ramp, freeze, zoom punch, flash, captions, name card), fan phone videos from 3 seats, highlights reels with a full-time card. Each account cuts its own way." },
@@ -45,6 +49,14 @@ export const LEO_FEATURES = [
   { id: "bugFixes", label: "Bug fixes (21)", line: "Refresh comes back where you were, labels, tour once, no sack after promotion, talks back button, signing manager name…" },
 ] as const;
 export type LeoFeature = (typeof LEO_FEATURES)[number]["id"];
+
+/** Parts Harry has made live for every player, for good. */
+export const LEO_LIVE: readonly LeoFeature[] = [
+  "bugFixes", // Harry, 25 Dec 2026
+  "feedSpeed", // Harry, 25 Dec 2026
+  "keeperCatch", // Harry, card M37: the Natural look only
+];
+const isLive = (f: LeoFeature | undefined): boolean => f !== undefined && LEO_LIVE.includes(f);
 
 interface Saved { on: boolean; off: LeoFeature[]; /** When it was last changed (ms), so the newest change wins across devices. */ at?: number }
 const NONE: Saved = { on: false, off: [] };
@@ -63,9 +75,17 @@ function write(s: Saved) {
   try { window.dispatchEvent(new Event(EVENT)); } catch { /* no window */ }
 }
 
-/** Is the update on (no argument), or this part of it? Off by default, and always off on the server and in tests. */
+/**
+ * Is the update switch on (no argument), or this part of it? A live part
+ * (LEO_LIVE) is always on. The others are off by default, and off on the
+ * server and in tests.
+ */
 export function leoUpdateOn(f?: LeoFeature): boolean {
+  if (isLive(f)) return true;
   const s = read();
+  // The bug fixes are on for everyone since 25 Dec 2026 (Harry, after the full
+  // playtest); switching that part off in Updates still turns them off here.
+  if (f === "bugFixes") return typeof window !== "undefined" && !s.off.includes(f);
   if (!s.on) return false;
   return f ? !s.off.includes(f) : true;
 }
@@ -98,7 +118,9 @@ export const LEO_UPDATE_EVENT = EVENT;
 
 /** React: re-renders when the switch changes (this tab or another). */
 export function useLeoUpdate(f?: LeoFeature): boolean {
-  const [on, setOn] = useState(false); // false on the server and the first render: no hydration mismatch
+  // The first render is the same on the server and the phone (no hydration
+  // mismatch): true for a live part (no flash of the old one), else false.
+  const [on, setOn] = useState(() => isLive(f));
   useEffect(() => {
     const sync = () => setOn(leoUpdateOn(f));
     sync();
@@ -109,18 +131,9 @@ export function useLeoUpdate(f?: LeoFeature): boolean {
   return on;
 }
 
-/** The keeper look Leo is trying (lib/star/keeperShow.ts KEEPER_LOOKS). Per device. */
-export const KEEPER_LOOK_KEY = "kib-keeper-look";
-export function keeperLookChoice(): "natural" | "broadcast" | "arcade" {
-  try {
-    const v = typeof window !== "undefined" ? window.localStorage.getItem(KEEPER_LOOK_KEY) : null;
-    return v === "broadcast" || v === "arcade" ? v : "natural";
-  } catch { return "natural"; }
-}
-export function setKeeperLookChoice(v: "natural" | "broadcast" | "arcade") {
-  try { window.localStorage.setItem(KEEPER_LOOK_KEY, v); } catch { /* private mode */ }
-  try { window.dispatchEvent(new Event(EVENT)); } catch { /* no window */ }
-}
+/** The keeper look every match uses (lib/star/keeperShow.ts). Decided (Harry,
+ *  card M37): Natural for everyone. Broadcast and Arcade are no longer a choice. */
+export const keeperLookChoice = (): "natural" | "broadcast" | "arcade" => "natural";
 
 /**
  * 2D GOAL VIDEOS (part "videos2d"; Leo, 31 Oct 2026: "have a 2d option").

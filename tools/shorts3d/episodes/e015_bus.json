@@ -1,0 +1,132 @@
+{
+ "code": "015",
+ "slug": "bus",
+ "title": "He Dropped The Cup",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "UNDER THE",
+  "BUS"
+ ],
+ "caption": "fifteen kilos of silver and he had one job #football #realmadrid #trophy",
+ "lines": [
+  [
+   "l1",
+   "He'd just won the cup. And then he dropped it under the bus."
+  ],
+  [
+   "l2",
+   "They hadn't won it for eighteen years."
+  ],
+  [
+   "l3",
+   "So the whole city came out to see it."
+  ],
+  [
+   "l4",
+   "He held it up, on top of the bus, in front of everybody."
+  ],
+  [
+   "l5",
+   "And it slipped."
+  ],
+  [
+   "l6",
+   "The front wheel went straight over it."
+  ],
+  [
+   "l7",
+   "Fifteen kilos of silver, completely flat."
+  ],
+  [
+   "l8",
+   "Luckily, the man who made it had a spare."
+  ]
+ ],
+ "sounds": [
+ {
+  "f": "10-good-spell",
+  "at": 0,
+  "to": "end",
+  "loop": true,
+  "lufs": -28,
+  "from": 0.5,
+  "in": 0.3,
+  "out": 0.6,
+  "duck": 4
+ },
+ {
+  "f": "crowd_night",
+  "at": 0,
+  "to": "years",
+  "loop": true,
+  "lufs": -31,
+  "duck": 4,
+  "in": 0.1,
+  "out": 0.3
+ },
+ {
+  "f": "gasp_crowd",
+  "at": "hook",
+  "off": 1.15,
+  "lufs": -25,
+  "duck": 3
+ },
+ {
+  "f": "post_clang",
+  "at": "under",
+  "off": 0.22,
+  "peak": -9,
+  "duck": 0
+ },
+ {
+  "f": "crowd_roar",
+  "at": "city",
+  "to": "slip",
+  "lufs": -29,
+  "duck": 5,
+  "in": 0.2,
+  "out": 0.3
+ },
+ {
+  "f": "crowd_night",
+  "at": "slip",
+  "to": "shop",
+  "loop": true,
+  "lufs": -34,
+  "duck": 4,
+  "from": 3,
+  "in": 0.2,
+  "out": 0.3
+ },
+ {
+  "f": "gasp_crowd",
+  "at": "slip",
+  "off": 0.55,
+  "lufs": -24,
+  "duck": 2
+ },
+ {
+  "f": "post_clang",
+  "at": "wheel",
+  "off": 1.24,
+  "peak": -7,
+  "duck": 0
+ },
+ {
+  "f": "crowd-groan",
+  "at": "wheel",
+  "off": 1.45,
+  "lufs": -27,
+  "duck": 4
+ }
+],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

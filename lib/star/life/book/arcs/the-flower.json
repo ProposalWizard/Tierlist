@@ -1,8 +1,8 @@
 {
  "id": "arc-the-flower",
- "title": "The flower",
+ "title": "It's gone on a bit long",
  "owner": "legend",
- "summary": "The club legend has worn a flower in his lapel every home game since 1969, from the same little florist by the ground. She's eighty-one and shutting the shop. He wants you there for the last bunch, and he wants you to know what he used to do with the flower when he scored.",
+ "summary": "The old winger's had a carnation off the same woman every game since 1969. She's shutting the shop on Friday. He'd like to ask her something. He's had fifty-odd years to ask it.",
  "size": "big",
  "about": {
   "who": [
@@ -42,25 +42,25 @@
  "ends": [
   {
    "id": "every-home-game",
-   "title": "Every home game",
-   "text": "Every home game, you bring the old man a flower for his lapel. He says you pick terrible ones, and wears them anyway."
+   "title": "A daffodil",
+   "text": "You've done him a daffodil, a thistle and a thing off a hanging basket. They're all terrible. He's worn every one of them."
   },
   {
    "id": "the-last-flower",
-   "title": "The last flower",
-   "text": "The last flower from the little shop by the ground is pressed in a book on your shelf. He gave it to you."
+   "title": "Fridays",
+   "text": "She does him one a week, on her kitchen table. He goes round for it on a Friday. He's had his hair cut every time."
   },
   {
    "id": "empty-lapel",
-   "title": "The empty lapel",
-   "text": "Since the shop shut, the old man's lapel is empty on match days. Fifty years of flowers, and then none."
+   "title": "Nothing in it",
+   "text": "His hand still goes up to it. There's a shiny patch there now."
   }
  ],
  "promises": {
   "p-shop": {
    "id": "p-shop",
    "to": "legend",
-   "text": "Be at the florist's on Saturday morning for the last bunch",
+   "text": "Go to the florist's with {legend.short} on her last morning",
    "due": {
     "weeks": [
      1,
@@ -70,13 +70,15 @@
    "keptBy": {
     "beat": "fl-2-shop",
     "ends": [
-     "buy"
+     "buy",
+     "ask",
+     "cafe"
     ]
    },
-   "dueText": "Saturday, nine o'clock, the florist's by the ground",
-   "remind": "\"Nine o'clock Saturday. She's opening early, for us. {legend.signoff}\"",
+   "dueText": "Friday, nine o'clock, across the road from the shop",
+   "remind": "\"SHE OPENS AT NINE. IM ACROSS THE ROAD. BEHIND THE VAN. {legend.signoff}\"",
    "kept": {
-    "text": "You said you'd be at the florist's for the last bunch, and you were.",
+    "text": "You went across the road with him. He'd been stood there since eight.",
     "npc": [
      {
       "slot": "legend",
@@ -93,7 +95,7 @@
     ]
    },
    "broken": {
-    "text": "You told {legend.short} you'd be at the florist's on her last morning.",
+    "text": "He went in on his own. He bought the lot, and he didn't ask her.",
     "npc": [
      {
       "slot": "legend",
@@ -114,14 +116,14 @@
  "beats": [
   {
    "id": "fl-1-lapel",
-   "title": "The lapel",
+   "title": "Is it straight?",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-fl-1-lapel",
-    "title": "The lapel",
+    "title": "Is it straight?",
     "category": "legend",
-    "place": "stadium:lounge",
+    "place": "stadium:tunnel",
     "size": "big",
     "rarity": "common",
     "template": "talk-scene",
@@ -133,7 +135,7 @@
      ]
     },
     "setup": [
-     "{legend.name} is in the lounge before a home game with a red carnation in his lapel, the way he's worn one every home game since 1969. Today he keeps touching it."
+     "The tunnel. Everybody's lined up. {legend.name}'s come down with a carnation in his buttonhole. He comes to all of them. He's had his hair cut."
     ],
     "talk": {
      "start": "p1",
@@ -141,48 +143,92 @@
       "p1": {
        "who": "legend",
        "say": [
-        "\"The little florist by the ground. She's done my flower for fifty-five years. Eighty-one, she is. She's shutting Saturday.\"{if book('paid-the-fiver')} \"You paid my fiver. You can do this.\"{/if}",
-        "\"I'm going for the last bunch. I'd like you there.\""
+        "\"Does that look straight to you?\" he says.{if book('paid-the-fiver')} \"You did that fiver. You'd say.\"{/if}"
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"I'll be there Saturday.\"",
-         "tone": "kind",
-         "end": "yes",
-         "promise": "p-shop"
-        },
-        {
-         "id": "why",
-         "label": "\"Why the flower?\"",
+         "id": "straight",
+         "label": "\"Yeah, it's straight.\"",
          "tone": "calm",
-         "goto": "p2"
+         "goto": "p2",
+         "set": [
+          "straight"
+         ]
         },
         {
-         "id": "no",
-         "label": "\"Saturday's matchday. I've got my routine.\"",
+         "id": "who",
+         "label": "\"Who's it for?\"",
+         "tone": "confident",
+         "goto": "p2",
+         "set": [
+          "who"
+         ]
+        },
+        {
+         "id": "kick",
+         "label": "\"We're kicking off in a minute.\"",
          "tone": "cold",
-         "end": "no"
+         "goto": "p2",
+         "set": [
+          "kick"
+         ]
         }
        ]
       },
       "p2": {
        "who": "legend",
        "say": [
-        "\"When I scored I took it out and threw it in the crowd. Behind the goal. Some old girl caught one in 1971 and pressed it in her Bible.\" He smiles. \"Saturday?\""
+        "{if said:straight}\"Is it?\" he says. He has another go at it.{/if}{if said:who}\"It's not FOR anybody,\" he says.{/if}{if said:kick}\"It'll not take a minute,\" he says.{/if}",
+        "\"There's a woman does them. By the ground. She's done me one every game since 1969. She's shutting, Friday.\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"Nine o'clock. I'll be there.\"",
+         "id": "name",
+         "label": "\"What's she called?\"",
+         "tone": "calm",
+         "goto": "p3"
+        },
+        {
+         "id": "come",
+         "label": "\"D'you want me to come with you?\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-shop"
         },
         {
-         "id": "no",
-         "label": "\"I'll try. Matchdays are tight.\"",
-         "tone": "calm",
+         "id": "garage",
+         "label": "\"There's a garage does flowers.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "p3": {
+       "who": "legend",
+       "say": [
+        "\"Well,\" he says. He's looking at the ceiling. \"It's gone on a bit long now, to ask.\""
+       ],
+       "replies": [
+        {
+         "id": "come",
+         "label": "\"D'you want me to come with you?\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-shop"
+        },
+        {
+         "id": "ask",
+         "label": "\"Just ask her.\"",
+         "tone": "honest",
+         "end": "no",
+         "set": [
+          "ask"
+         ]
+        },
+        {
+         "id": "garage",
+         "label": "\"There's a garage does flowers.\"",
+         "tone": "cold",
          "end": "no"
         }
        ]
@@ -191,20 +237,38 @@
      "ends": {
       "yes": [
        {
-        "text": "\"Nine. She opens early for me.\" He takes the carnation out and puts it in your hand. \"Practise.\"",
+        "text": "\"Nine o'clock,\" he says. He has a look at you. \"Have a shave.\"",
         "npc": [
          {
           "slot": "legend",
           "bond": 6
          }
         ],
-        "unlock": "cs-legend-handshake",
-        "cutscene": "cs-legend-handshake"
+        "cutscene": "cs-legend-handshake",
+        "unlock": "cs-legend-handshake"
        }
       ],
       "no": [
        {
-        "text": "\"Course.\" He straightens the flower. \"Routine's important.\" He goes to the window and stays there.",
+        "if": "said:ask",
+        "text": "\"JUST ask her,\" he says, to the linesman. He goes back up to the lounge the long way round.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "skipped-the-florist",
+          "strength": 1
+         }
+        ],
+        "unlock": "cs-legend-handshake"
+       },
+       {
+        "text": "\"They're for cars,\" he says. He goes back up to the lounge with his hand over it.",
         "npc": [
          {
           "slot": "legend",
@@ -218,9 +282,8 @@
           "strength": 2
          }
         ],
-        "unlock": "cs-legend-handshake",
-        "cutscene": "cs-drive-past",
-        "snub": "legend"
+        "snub": "legend",
+        "unlock": "cs-legend-handshake"
        }
       ]
      }
@@ -234,11 +297,11 @@
      }
     ]
    },
-   "hint": "The legend's lapel has a flower in it"
+   "hint": "The old winger's had his hair cut"
   },
   {
    "id": "fl-2-shop",
-   "title": "The last bunch",
+   "title": "The usual",
    "stage": "3d",
    "after": {
     "beat": "fl-1-lapel",
@@ -249,13 +312,13 @@
    },
    "event": {
     "id": "arc-fl-2-shop",
-    "title": "The last bunch",
+    "title": "The usual",
     "category": "legend",
     "place": "town:shop",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "legend",
     "trigger": {
      "when": [
@@ -263,19 +326,96 @@
      ]
     },
     "setup": [
-     "Saturday, nine o'clock. A shop the width of a car, half the buckets already empty. The florist is tiny, in a cardigan. {legend.short} is holding the door open for her like it's 1969."
+     "Friday, nine o'clock. {legend.short}'s across the road from the florist's, behind a parked van. He's been there since eight."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "buy",
-      "label": "Buy the last bunch of carnations.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "text": "She wraps them in yesterday's paper and won't take your money. She pins one on {legend.short}, one on you, and then has to go in the back for a minute.",
-        "effects": {
-         "fans": 3
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ],
+    "talk": {
+     "start": "s1",
+     "nodes": {
+      "s1": {
+       "who": "legend",
+       "say": [
+        "\"We could come back,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "shut",
+         "label": "\"She's shutting. That's it.\"",
+         "tone": "honest",
+         "goto": "s2"
         },
+        {
+         "id": "push",
+         "label": "Cross the road.",
+         "tone": "brave",
+         "goto": "s2"
+        },
+        {
+         "id": "late",
+         "label": "\"I'm late for training.\"",
+         "tone": "cold",
+         "end": "skip"
+        }
+       ]
+      },
+      "s2": {
+       "who": "legend",
+       "say": [
+        "There are about six buckets left. She's tiny. She's already got his in her hand. \"The usual,\" he says. His voice has gone very high."
+       ],
+       "replies": [
+        {
+         "id": "name",
+         "label": "\"Sorry, what's your name?\"",
+         "tone": "honest",
+         "goto": "s3"
+        },
+        {
+         "id": "ask",
+         "label": "\"He's got something to ask you.\"",
+         "tone": "brave",
+         "end": "ask"
+        },
+        {
+         "id": "rest",
+         "label": "\"We'll have what's left.\"",
+         "tone": "calm",
+         "end": "buy"
+        }
+       ]
+      },
+      "s3": {
+       "who": "legend",
+       "say": [
+        "\"It's over the door, love,\" she says. He goes out to have a look. DOREEN'S, it says. The letters are about two foot high. He's out there quite a while."
+       ],
+       "replies": [
+        {
+         "id": "eaten",
+         "label": "\"Have you had your breakfast, Doreen?\"",
+         "tone": "kind",
+         "end": "cafe"
+        },
+        {
+         "id": "rest",
+         "label": "\"We'll have what's left, Doreen.\"",
+         "tone": "calm",
+         "end": "buy"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "buy": [
+       {
+        "text": "It takes you three goes to get it all in your car. \"See you next week, then,\" he says to her. Nobody says anything.",
         "npc": [
          {
           "slot": "legend",
@@ -286,18 +426,49 @@
          "set": {
           "shop": 1
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
-      ]
-     },
-     {
-      "id": "skip",
-      "label": "Text him: stuck in the hotel with the team.",
-      "tone": "lie",
-      "outcomes": [
+      ],
+      "ask": [
        {
-        "text": "He buys the last bunch on his own. She asks where the young lad is. He tells her you're busy.",
+        "text": "He's gone the same colour as the carnation. \"Have you got a bag?\" he says.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -1,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "shop": 1
+         }
+        }
+       }
+      ],
+      "cafe": [
+       {
+        "text": "They go over the road for an egg sandwich, and you've to mind the shop. You sell a cactus, and a wreath to a man who only wanted a card. You're an hour late for training.",
+        "effects": {
+         "boss": -2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 10,
+          "respect": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "shop": 2
+         }
+        }
+       }
+      ],
+      "skip": [
+       {
+        "text": "Somebody saw him come out with all of it. He couldn't see over the top.",
         "effects": {
          "team": 1
         },
@@ -306,27 +477,37 @@
           "shop": 0
          }
         },
+        "cutscene": "cs-drive-past",
         "promiseBroken": [
          "p-shop"
         ],
-        "cutscene": "cs-sofa-text"
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -8,
+          "respect": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "missed-the-last-bunch",
+          "strength": 3
+         }
+        ]
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "legend",
-      "pick": "legend"
-     }
-    ]
+    }
    },
-   "hint": "Saturday morning, the florist's last day"
+   "hint": "Friday, nine o'clock, behind a van",
+   "requires": [
+    "promise(p-shop)"
+   ]
   },
   {
    "id": "fl-3-goal",
-   "title": "The flower in your sock",
+   "title": "In your sock",
    "stage": "3d",
    "n": 2,
    "after": {
@@ -338,7 +519,7 @@
    },
    "event": {
     "id": "arc-fl-3-goal",
-    "title": "The flower in your sock",
+    "title": "In your sock",
     "category": "legend",
     "place": "stadium:pitch",
     "size": "big",
@@ -351,22 +532,23 @@
       "after-match"
      ],
      "requires": [
-      "lastGoals>=1"
+      "lastGoals>=1",
+      "sameClub"
      ]
     },
     "setup": [
-     "You scored today. Before the game you tucked a carnation down your sock tape.{if arc.shop==1} One of the last bunch.{/if}{if arc.shop==0} From the garage, it's all they had.{/if} It's crushed flat, and still red."
+     "You scored. Everybody's going off. You've still got a carnation down your sock. {legend.short} put it there himself, in the tunnel, and he wouldn't say what for.",
+     "{if arc.shop>=1}It's one of hers. It's gone a bit brown.{/if}{if !arc.shop>=1}It's from the garage. It's still got the price on.{/if}"
     ],
     "choices": [
      {
       "id": "throw",
-      "label": "Pull it out and throw it to the crowd behind the goal.",
-      "tone": "brave",
+      "label": "Throw it to them behind the goal.",
       "outcomes": [
        {
-        "text": "It goes about four yards, flowers don't fly. A woman in the front row catches it anyway. In the lounge {legend.short} is on his feet, the only one who knows why.",
+        "text": "It goes about four yards. A steward picks it up and gives it to a woman in the front row. \"I used to get it to row H,\" says {legend.short}, when you come in.",
         "effects": {
-         "fans": 10,
+         "fans": 8,
          "fame": 3
         },
         "npc": [
@@ -388,28 +570,29 @@
           "threw": "crowd"
          }
         },
+        "cutscene": "cs-tunnel",
         "book": {
          "tag": "threw-the-flower",
          "strength": 3
         },
         "unlock": "celebration-legend"
        }
-      ]
+      ],
+      "tone": "brave"
      },
      {
       "id": "point",
-      "label": "Hold it up to the lounge window.",
-      "tone": "kind",
+      "label": "Hold it up to the lounge.",
       "outcomes": [
        {
-        "text": "You hold it up and point. The cameras can't work out what you're doing. {legend.short} can.",
+        "text": "He's at the window. \"NOT ME!\" you can see him going. \"THEM!\" He's pointing at the end behind the goal. They've all gone home.",
         "effects": {
-         "fans": 5
+         "fans": 2
         },
         "npc": [
          {
           "slot": "legend",
-          "bond": 8
+          "bond": 6
          }
         ],
         "arc": {
@@ -417,27 +600,35 @@
           "threw": "point"
          }
         },
-        "book": "threw-the-flower"
+        "cutscene": "cs-tunnel"
        }
-      ]
+      ],
+      "tone": "kind"
      },
      {
       "id": "lads",
-      "label": "Leave it. Run to the lads.",
-      "tone": "calm",
+      "label": "Leave it in your sock.",
       "outcomes": [
        {
-        "text": "You celebrate with the lads. In the bath you find the carnation still in your sock, a mess. You keep it anyway.",
+        "text": "You find it in the shower. Most of it goes down the plughole. He's stood outside the dressing room. \"Well?\" he says. \"How far did it go?\"",
         "effects": {
-         "team": 4
+         "team": 2
         },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -2
+         }
+        ],
         "arc": {
          "set": {
           "threw": "kept"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
-      ]
+      ],
+      "tone": "calm"
      }
     ],
     "callbacks": [],
@@ -448,11 +639,11 @@
      }
     ]
    },
-   "hint": "You scored with a carnation in your sock tape"
+   "hint": "You scored, and there's something in your sock"
   },
   {
    "id": "fl-4-lapel",
-   "title": "The empty lapel",
+   "title": "They're for cemeteries",
    "stage": "3d",
    "n": 3,
    "after": {
@@ -464,7 +655,7 @@
    },
    "event": {
     "id": "arc-fl-4-lapel",
-    "title": "The empty lapel",
+    "title": "They're for cemeteries",
     "category": "legend",
     "place": "stadium:lounge",
     "size": "big",
@@ -478,23 +669,21 @@
      ]
     },
     "setup": [
-     "A season on. A home game. {legend.short} is in the lounge with nothing in his lapel. He keeps touching the place where it was.",
-     "{if mem(legend,'missed-the-last-bunch')}He doesn't mention Saturday. He hasn't since.{/if}{if mem(legend,'threw-my-flower')}\"That woman you threw it to sends me a card at Christmas now.\"{/if}"
+     "{if arc.shop==2}{legend.short}'s in the lounge with a woman in a good coat. It's Doreen. There's nothing in his buttonhole. \"She won't do me one,\" he says. \"I'm retired,\" says Doreen.{/if}",
+     "{if !arc.shop==2}{legend.short}'s in the lounge. There's nothing in his buttonhole, and his hand keeps going up to it. \"I tried the garage,\" he says. \"They're for cemeteries, them.\"{/if}",
+     "{if mem(legend,'missed-the-last-bunch')}\"I got two buckets off her, that Friday,\" he says. \"They were all dead by the Tuesday.\"{/if}",
+     "{if mem(legend,'threw-my-flower')}\"That woman's here again,\" he says. \"Her with your flower. She's had it framed.\"{/if}"
     ],
     "choices": [
      {
       "id": "bring",
-      "label": "Bring him a flower. Every home game.",
-      "tone": "kind",
-      "cost": {
-       "weekAction": 1
-      },
+      "label": "Get him one.",
       "outcomes": [
        {
-        "text": "You bring him one from a stall by the station. It's a terrible carnation. He wears it. Next home game you bring another, and you keep on.",
+        "text": "It's a daffodil. It's the only thing in the car park. He has a look at it for quite a while. Then he puts it in.",
         "effects": {
-         "fans": 6,
-         "reputation": 4
+         "fans": 4,
+         "reputation": 2
         },
         "npc": [
          {
@@ -522,29 +711,32 @@
            3
           ],
           "who": "legend",
-          "line": "\"That carnation on Saturday was the worst yet. Thank you. {legend.signoff}\""
+          "line": "\"THAT THING ON SATURDAY HAD A SLUG IN IT. SAME AGAIN PLEASE. {legend.signoff}\""
          }
         },
-        "unlock": "legends-lounge",
-        "cutscene": "cs-hand-over"
+        "unlock": "legends-lounge"
        }
-      ]
+      ],
+      "tone": "kind",
+      "cost": {
+       "weekAction": 1
+      }
      },
      {
       "id": "press",
-      "label": "Ask about the last one from the shop.",
-      "tone": "calm",
+      "label": "{if arc.shop==2}\"Go on, Doreen. Just the one.\"{/if}{if !arc.shop==2}\"Have you rung her?\"{/if}",
       "outcomes": [
        {
-        "if": "arc.shop==1",
-        "text": "He takes a book out of his coat. The last carnation is pressed flat inside it, brown now. He gives you the book. \"You keep it. I've had fifty-five years.\"",
+        "if": "arc.shop==2",
+        "text": "\"Just the one,\" she says. She goes in her handbag. It's in there already, in a bit of wet kitchen roll.",
         "effects": {
          "fans": 3
         },
         "npc": [
          {
           "slot": "legend",
-          "bond": 10
+          "bond": 12,
+          "respect": 4
          }
         ],
         "remember": [
@@ -560,7 +752,33 @@
         "unlock": "legends-lounge"
        },
        {
-        "text": "\"Gone,\" he says. \"I wore it till it fell apart.\" He looks at his empty lapel. Nobody brings him another.",
+        "if": "arc.shop==1",
+        "text": "\"Rung who?\" he says. You tell him it was over the door. It was over the door the whole time. DOREEN'S. He sits down for a bit. Then he gets his coat.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 10,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "gave-you-the-last-flower",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-last-flower"
+        },
+        "cutscene": "cs-quiet-moment",
+        "unlock": "legends-lounge"
+       },
+       {
+        "text": "\"And say what?\" he says. \"Hello, what's your name?\" He has a laugh about that. It goes on a bit long. His hand goes back up.",
         "npc": [
          {
           "slot": "legend",
@@ -576,19 +794,20 @@
         ],
         "arc": {
          "end": "empty-lapel"
-        }
+        },
+        "cutscene": "cs-quiet-moment"
        }
-      ]
+      ],
+      "tone": "honest"
      },
      {
       "id": "leave",
-      "label": "Say hello and get to the dressing room.",
-      "tone": "calm",
+      "label": "\"It looks all right without.\"",
       "outcomes": [
        {
-        "text": "You wave. He waves back. The lapel stays empty all season, and people notice, and don't say.",
+        "text": "\"Does it?\" he says. He has a look at himself in the window. In the team photo he's got his hand over it.",
         "effects": {
-         "fans": -2
+         "fans": -1
         },
         "npc": [
          {
@@ -606,9 +825,10 @@
         "arc": {
          "end": "empty-lapel"
         },
-        "cutscene": "cs-dressing-room"
+        "cutscene": "cs-quiet-moment"
        }
-      ]
+      ],
+      "tone": "calm"
      }
     ],
     "callbacks": [],
@@ -617,66 +837,15 @@
       "slot": "legend",
       "pick": "legend"
      }
-    ]
-   },
-   "hint": "A season on, the old man's lapel is empty"
-  },
-  {
-   "id": "the-flower-cs-seen",
-   "title": "The carnation",
-   "stage": "3d",
-   "hint": "The carnation",
-   "after": {
-    "beat": "fl-1-lapel",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-tunnel",
-   "event": {
-    "id": "arc-the-flower-cs-seen",
-    "title": "The carnation",
-    "category": "story",
-    "place": "stadium:tunnel",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "legend",
-    "trigger": {
-     "when": [
-      "walkout"
-     ]
-    },
-    "setup": [
-     "The walk-out. Up in the directors' box {legend.short} stands for the teams, and the carnation in his lapel is the only red in a row of blue."
     ],
-    "choices": [
+    "variants": [
      {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
-       {
-        "text": "You touch your chest, where a lapel would be.",
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "legend",
-      "pick": "legend"
+      "if": "!sameClub",
+      "setupSwap": "{legend.short}'s come to see you at your new place. It's two buses. There's nothing in his buttonhole. His hand keeps going up to it.{if arc.shop==2} \"She won't do me one,\" he says. \"I'm retired,\" says Doreen.{/if}"
      }
     ]
-   }
+   },
+   "hint": "There's nothing in his buttonhole"
   }
  ]
 }

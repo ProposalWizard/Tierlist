@@ -28,7 +28,23 @@ export const LEGENDS = {
 };
 // Coventry's FIFA 07-26 rows carry no positions in sofifa_players: Claude's reading of where each played (estimated).
 export const POS_PATCH = {
+  "Mofe Jemide": "CB",
   "A. De Zeeuw": "CB", "B. Sheaf": "CM,CDM", "C. O'Hare": "CAM,CM", "E. Cairo": "RM,RW", "J. Gray": "LM", "K. Westwood": "GK", "T. Sakamoto": "RW,RM",
   "S. Hughes": "CM", "M. King": "ST", "K. Kyle": "ST", "J. Bidwell": "LB", "M. Hughes": "CM,LM", "M. Doyle": "CM,CDM", "D. Hyam": "CB", "J. Tabb": "RM",
   "F. Dabo": "RB", "V. Gadzhev": "CM,CDM", "L. Østigård": "CB", "J. Paterson": "CAM,LM", "S. Moore": "GK", "M. Godden": "ST", "M. Rose": "CB", "S. McCallum": "LB",
+  // 25 Dec 2026: 58 more men had no position in the source, so they all stood in midfield (two of them goalkeepers). Positions by hand (Claude's football knowledge).
+  // today's squads
+  "Christos Tzolis": "LW,LM", "Michele Di Gregorio": "GK", "Bradley Barcola": "LW,LM", "Jean-Mattéo Bahoya": "LM,LW", "W. Benítez": "GK", "Honest Ahanor": "CB,LB",
+  "Ilyas Ansah": "ST,LW", "Sorba Thomas": "RM,LM", "Ryan Giles": "LB,LWB", "Eliot Matazo": "CDM,CM", "Olivier Boscagli": "CB,LB", "Matias Fernandez-Pardo": "ST,LW",
+  "Igor Jesus": "ST", "Exequiel Palacios": "CM,CDM", "Abdul Fatawu": "RM,RW", "Cédric Kipré": "CB", "Kasey McAteer": "RM,RW", "Ayyoub Bouaddi": "CDM,CM",
+  "Ibrahim Mbaye": "RW,RM", "Alysson": "RW,LW", "Hugo Larsson": "CM,CDM", "Malick Fofana": "LW,LM", "W. Isidor": "ST", "Gustavo Hamer": "CAM,CM",
+  "Matt Grimes": "CDM,CM", "Bobby Thomas": "CB", "Sidiki Chérif": "ST",
+  // the past sides
+  "B. Pearson": "CDM,CM", "A. Bjelland": "CB,LB", "S. Benrahma": "LW,CAM", "A. Judge": "CAM,LM", "L. Vibe": "ST", "H. Dalsgaard": "RB", "W. Reid": "CB", "Y. Barbet": "CB,LB",
+  "R. Woods": "CDM,CM", "K. Mokotjo": "CM,CDM", "H. Dean": "CB", "M. Colin": "RB", "F. Jozefzoon": "RM,LM", "K. Grosicki": "LM,RM", "D. Pelkas": "CAM,ST", "A. Zaroury": "LW,LM",
+  "Lincoln": "CAM,CM", "B. Jokič": "LB", "J. Lolley": "RM,LM", "H. Soudani": "ST,LM", "B. Białkowski": "GK", "S. Legwinski": "CM,CDM", "C. Berra": "CB", "S. Morsy": "CDM,CM",
+  "T. Lawrence": "LM,CAM", "Dan Neil": "CM,CDM", "N. Forster": "ST", "E. Diouf": "RM,ST", "R. Johnson": "CB,LB", "M. Heath": "CB", "D. McGoldrick": "ST,CAM",
 };
+// in the source's 2026/27 rows but not at the club any more (checked 25 Dec 2026, facts-check.md)
+export const NOT_THERE = new Set(["Yakubu Aiyegbeni", "Simon Dawkins", "Caleb Chukwuemeka", "Ben Morris", "Norman Bassette", "Matheus França", "Tyler Bindon"]);
+export const NAME_FIX = { "Ebereche Eze": "Eberechi Eze", "Ian  Maatsen": "Ian Maatsen" };

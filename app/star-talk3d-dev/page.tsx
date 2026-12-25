@@ -12,7 +12,9 @@
  *  - the tactics board: the gaffer asks you to play left back (components/star/life/GameScreens.tsx).
  * Stories stay off in the real career (lib/star/life/flag.ts). Nothing is saved.
  *
- * URL: ?play=<n> plays the n-th button at once · ?shot=1 hides the panel's test chrome for stills.
+ * The box is a phone, a phone on its side or a computer screen (three buttons): the talk looks different on each.
+ * URL: ?play=<n> plays the n-th button at once · ?shot=1 fills the whole window, as in the game (stills, the
+ * checker) · ?arc=<id>&beat=<id> opens any beat · window.__talkTest.open(arc, beat) does the same later.
  */
 import { useEffect, useRef, useState } from "react";
 import PageGuide from "@/components/admin/PageGuide";
@@ -22,13 +24,12 @@ import "@/components/star/ui/pitchLook.css";
 import "@/components/star/ui/flat.css";
 import "@/components/star/ui/glassLook.css";
 import { StoryScreen, useStory } from "@/components/star/life/StoryPlayer";
-import { makeInitialCareer } from "@/lib/star/careerFlow";
-import { NATIONAL_LEAGUE_CLUBS } from "@/lib/star/clubs";
 import { mulberry32 } from "@/lib/star/season";
-import { autoPlay } from "@/lib/star/life/sim";
-import { arcById, beatOf } from "@/lib/star/life/arcBook";
-import type { CareerState, StarPlayer } from "@/lib/star/types";
+import { arcById, ARCS, beatOf } from "@/lib/star/life/arcBook";
+import { setFor } from "@/lib/star/life/talk3d";
+import type { CareerState } from "@/lib/star/types";
 import type { FactOverride } from "@/lib/star/life/facts";
+import { sampleCareer } from "./sample";
 
 /** What the page plays: a beat, or a beat and then the next one (the phone leading to a meeting). */
 const PLAYS: { label: string; arc: string; beat: string; then?: string; note: string; cut?: boolean; /** where you are when the phone goes (job P) */ at?: string }[] = [
@@ -51,14 +52,6 @@ const PLAYS: { label: string; arc: string; beat: string; then?: string; note: st
   { label: "📞 A call, in the car", arc: "arc-unsettled", beat: "agl-3-summer", at: "driving", note: "It rings in your hand in the car; answer and you are on speaker, the talk as a transcript." },
 ];
 
-function sample(): CareerState {
-  const player = { firstName: "Sam", lastName: "Carter", age: 22, skinTone: "light", club: NATIONAL_LEAGUE_CLUBS[2], clubBadge: null, position: "ST", nationality: "England", startYear: 2027 } as StarPlayer;
-  const c = makeInitialCareer(player, [...NATIONAL_LEAGUE_CLUBS], "national_league");
-  const squad = c.squad.map((p, i) => ({ ...p, age: p.age ?? [17, 29, 24, 31, 21, 26, 18, 33, 23, 27, 20, 25, 19, 30, 22, 28, 32, 24, 26, 21][i % 20], overall: p.overall ?? 58 + ((i * 7) % 20) }));
-  const base = { ...c, squad, season: 3, week: 12, fame: 42, energy: 70, clubAppearances: 48, relationships: { ...c.relationships, boss: 58, team: 61, fans: 55 } };
-  return autoPlay(base, 30, mulberry32(20261128));
-}
-
 export default function Talk3dDevPage() {
   const [career, setCareer] = useState<CareerState | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -66,6 +59,7 @@ export default function Talk3dDevPage() {
   const [shot, setShot] = useState(false);
   const [cut, setCut] = useState(false);
   const [at, setAt] = useState<string | undefined>(undefined);
+  const [shape, setShape] = useState<"phone" | "side" | "wide">("phone");
   const rng = useRef(mulberry32(20261128));
   const facts: FactOverride = { lastWon: true, lastLost: false, lastRating: 7.1, lastGoals: 1 };
   const story = useStory({ career, setCareer: (c) => setCareer(c), rng: () => rng.current(), facts, toast: (t) => setToast(t) });
@@ -80,13 +74,29 @@ export default function Talk3dDevPage() {
     story.act.openAt(p.arc, p.beat, c);
   };
 
+  const openRef = useRef(story.act.openAt); openRef.current = story.act.openAt;
   useEffect(() => {
-    const c = sample();
+    const c = sampleCareer();
     setCareer(c);
     const q = new URLSearchParams(window.location.search);
     setShot(q.get("shot") === "1");
-    const n = q.get("play");
+    const n = q.get("play"), arc = q.get("arc"), beat = q.get("beat");
     if (n !== null) setTimeout(() => play(Number(n), c), 0);
+    else if (arc && beat) setTimeout(() => story.act.openAt(arc, beat, c), 0);
+    (window as unknown as { __talkTest?: unknown }).__talkTest = {
+      open: (a: string, b: string) => openRef.current(a, b, c),
+      /** One face to face beat for every set the director has (the one with the longest words), for the checker. */
+      places: () => {
+        const best = new Map<string, { set: string; arc: string; beat: string; place: string; n: number }>();
+        for (const arc of ARCS) for (const b of arc.beats) {
+          const set = b.stage === "3d" ? setFor(b.event.place) : null;
+          if (!set) continue;
+          const n = JSON.stringify(b.event).length, had = best.get(set.location);
+          if (!had || n > had.n) best.set(set.location, { set: set.location, arc: arc.id, beat: b.id, place: b.event.place, n });
+        }
+        return Array.from(best.values());
+      },
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -101,7 +111,9 @@ export default function Talk3dDevPage() {
 
   const phone = (
     <div className={`select-none star-root ${pitchFont.variable} star-look-pitch star-skin-glass`} data-talk3d-phone
-      style={{ position: "relative", transform: "translateZ(0)", overflow: "hidden", width: "100%", maxWidth: 390, height: "min(844px, calc(100dvh - 150px))", minHeight: 560, margin: "0 auto", borderRadius: 18 }}>
+      style={shot ? { position: "fixed", inset: 0, zIndex: 90, overflow: "hidden", background: "#05070d" }
+        : { position: "relative", transform: "translateZ(0)", overflow: "hidden", width: "100%", margin: "0 auto", borderRadius: 18,
+          ...(shape === "phone" ? { maxWidth: 390, height: "min(844px, calc(100dvh - 190px))" } : shape === "side" ? { maxWidth: 844, aspectRatio: "844 / 390" } : { aspectRatio: "16 / 10" }) }}>
       <div className="relative h-full overflow-hidden bg-[#05070d] text-white">
         {career && story.view ? <StoryScreen story={story} career={career} facts={facts} setCareer={setCareer} stages world3d demoCut={cut} phoneAt={at} />
           : <div className="grid h-full place-items-center px-8 text-center text-[13px] font-bold text-white/60">Pick a beat on the right.</div>}
@@ -113,7 +125,14 @@ export default function Talk3dDevPage() {
   return (
     <BroadcastPage title="Story talks in 3D" sub="Face to face, on the phone, on the gaffer's board. A test: nothing here reaches a career." width={1100}>
       <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 360px), 1fr))", alignItems: "start" }}>
-        <div>{phone}</div>
+        <div style={shape === "phone" ? undefined : { gridColumn: "1 / -1" }}>
+          {!shot && (
+            <div style={{ display: "flex", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
+              {([["phone", "Phone"], ["side", "Phone on its side"], ["wide", "Computer"]] as const).map(([k, l]) => <Btn key={k} main={shape === k} onClick={() => setShape(k)}>{l}</Btn>)}
+            </div>
+          )}
+          {phone}
+        </div>
         {!shot && (
           <Panel title="Play a beat" note="Retagged beats, the new ways">
             <div style={{ display: "grid", gap: 8 }}>

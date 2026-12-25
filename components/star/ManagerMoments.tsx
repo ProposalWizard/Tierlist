@@ -22,7 +22,7 @@
  *   - Dropped to the bench: on the pre-match screen (LineupIntro.tsx, via
  *     ManagerSays), before the line-up.
  */
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import type { CareerState } from "@/lib/star/types";
 import { useBossRoomLook } from "@/lib/star/look3d";
@@ -82,8 +82,8 @@ function useOffice(): [boolean, () => void] {
 /** ContractRenewal's own reason lines (SecondaryScreens.tsx), said by him. */
 export function contractOfferLine(reason: "form" | "star", club: string): string {
   return reason === "form"
-    ? `Outstanding form! Your performances have been exceptional — ${club} want to lock you in with an improved deal early.`
-    : "You've improved! The club recognise how much you have improved and are offering improved terms to reflect your standing.";
+    ? `They've stopped me in the corridor about you. ${club} want to give you a new deal, early. Before anybody else rings.`
+    : "Upstairs think you've got better. I said, have you only just noticed? Anyway. There's a new deal for you.";
 }
 
 /** Contract talks. A club offer is said in his office first; then the talks as before. */
@@ -99,8 +99,10 @@ export function ContractInOffice({ career, offerReason, onComplete }: {
 }
 
 /** Manager news on the dashboard: in his office (full screen), or the banner as before. */
-export function ManagerNewsInOffice({ career, onDismiss, children }: { career: CareerState; onDismiss: () => void; children: ReactNode }) {
+export function ManagerNewsInOffice({ career, onDismiss, onPlain, children }: { career: CareerState; onDismiss: () => void; /** Told when it is the small banner instead (no 3D here): a banner covers nothing, so nothing waits for it. */ onPlain?: (plain: boolean) => void; children: ReactNode }) {
   const [office, fail] = useOffice();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { onPlain?.(!office); }, [office]);
   if (!office || !career.managerNews) return <>{children}</>;
   return (
     <div className="fixed inset-0 z-[75] overflow-y-auto bg-[#0b1220]">

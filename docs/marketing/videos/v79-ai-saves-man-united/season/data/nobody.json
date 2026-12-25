@@ -1,0 +1,37 @@
+{
+ "formation": "4-2-3-1",
+ "eleven": {
+  "GK": "Senne Lammens",
+  "LB": "Luke Shaw",
+  "CB1": "Harry Maguire",
+  "CB2": "Lisandro Martínez",
+  "RB": "Diogo Dalot",
+  "DM1": "Kobbie Mainoo",
+  "DM2": "Youri Tielemans",
+  "LW": "Matheus Cunha",
+  "AM": "Bruno Fernandes",
+  "RW": "Amad Diallo",
+  "ST": "Bryan Mbeumo"
+ },
+ "backups": {},
+ "alwaysPlay": [
+  "Bruno Fernandes"
+ ],
+ "restBelow": 0,
+ "restGames": {},
+ "subs": 3,
+ "attack": {
+  "stronger": 3,
+  "level": 3,
+  "weaker": 3
+ },
+ "press": {
+  "normal": "normal",
+  "short": "normal"
+ },
+ "buy": [],
+ "sell": [],
+ "orders": {},
+ "scores": null,
+ "words": null
+}

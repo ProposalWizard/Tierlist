@@ -9,6 +9,8 @@ Whenever Harry praises or criticises concept research (signals, gap, title + thu
 
 | Date | Kind | Harry's exact words | Output | File / link |
 |---|---|---|---|---|
+| 25 Dec | APPROVED | "Quick checks & video" (his answer to: start it by building the test page?) | v82 goes ahead; test page and a 10-minute try before any script | `v82-skydive-in-claude/concept.md` |
+| 25 Dec | REQUEST | "I want to build a full YouTube video on recreating skydive in Claude and use this chat to do that" | v82 gap check: the plain rebuild is crowded; proposed "I secretly change the game with my voice". Waiting on Harry | `v82-skydive-in-claude/concept.md` |
 | 25 Dec | APPROVED | "Yes, use it" (new title and shape: the defender is not told) | v64 skill move, from 40 searches: secrecy beats "AI invented it" | `v64-ai-skill-move/saturation.md` |
 | 25 Dec | PRAISE | "i MADE chat gpt play football against claude is a banger" | v78 title, Harry's own | `docs/marketing/videos/v78-ai-trains-football/` |
 | 25 Dec | PRAISE + IDEA | "ooo I like the F2 one- their mission, save manchester united from relegation or smth along those lines" | v77 mission + new v79 | `v79-ai-saves-man-united/concept.md` |

@@ -1,0 +1,362 @@
+// HALF EACH. Chapter 1. Second draft, 25 Dec 2026, after two cold reads. Harry: change any line you like, right here.
+// What each of them wants and won't say:
+//   YOU (Jamie Rook, 19) want to be a footballer. You won't say you know it isn't yours.
+//   MARV wants you to tell him the truth. Won't ask for it. (He does ask. Four times. You keep eating chips.)
+//   DAD wants you to have it. Won't say what he did.
+//   LEN wants one last good one. Won't say he's got the wrong lad.
+// The thing to watch: one pair of boots, half each. "Is it now?" Somebody always waits on the side with his socks on.
+
+CHAPTER 1 | Sunday | October
+NEXT: Kingsmoor City want a look at you. Thursday, nine o'clock.
+
+// The first thing you do in the game, before a word is said. It cannot miss, and nothing may say who you are:
+// you think it's you. It isn't.
+MATCH firsthalf | rec | rain | The Feathers v The Red Lion | 2-0 | #9
+* third | 19 | marv | left | 0 | Left foot. Drag back, let go. Don't think about it.
+
+MATCH sunday | rec | rain | The Feathers v The Red Lion | 3-0 | #9
+* first | HT | you | right | 0.1 | Your turn. Right foot. Dad's gone in goal in his coat.
+* pass | 74 | you | pass | 0.2 | Three each. The lad on your right's on his own. Give it him.
+* winner | 90 | you | right | 0.35 | Last minute. Right foot. There's a dog behind the goal.
+
+SCENE rec-late | rec | rain | The Rec. Sunday, 10:50.
+cast: you@path, dad@touchline, marv@pitch, len@car
+[cam wide]
+> Two goals, no nets. Fourteen people and a dog that isn't anybody's.
+[cam over marv pitch]
+PLAY firsthalf
+> It's in the road. A van stops for it.
+[move you touchline]
+[cam you]
+> That wasn't you. You've just got off the bus.
+DAD: Half ten.
+YOU: I know.
+DAD: I knocked. Twice.
+YOU: Sorry. I thought that was a dream.
+[look dad pitch]
+YOU: Where's my shirt?
+> Dad looks at the team sheet. 9. J. ROOK. He points with his pen. Number nine's on the pitch. It's Marv.
+CHOICE shirt
+- Is that my shirt? -> shirt
+- Are they my boots? -> boots
+- He'll stretch it. -> stretch
+= shirt
+DAD: He was here.
+YOU: He's never here.
+DAD: I know. I nearly dropped the sheet.
+= boots
+DAD: His have gone.
+YOU: Gone where?
+DAD: In half.
+= stretch
+DAD: He's thinner than you.
+YOU: Cheers.
+DAD: Watch the game.
+JOIN
+[cam wide pitch]
+> Marv gets it out on the left. He goes past one. He goes past the same one again, for no reason.
+DAD: He's got three.
+YOU: Since when?
+DAD: Since half ten.
+[cam prop car]
+> By the gate there's an old car with its wipers going. There's a flask on the dashboard. Somebody's writing something down.
+
+SCENE rec-half | rec | rain | Half-time. 3-0.
+cast: you@touchline, marv@pitch, dad@far-side, len@far-side
+[move marv touchline]
+MARV (grin): Did you see that?
+YOU: I saw one.
+MARV (shocked): You missed two?
+YOU: I was on the bus.
+MARV: Hang on, what time is it?
+CHOICE late
+- Quarter past. -> quarter
+- Time you had a watch. -> watch
+- Late. -> late
+= quarter
+MARV (tense): I start at half.
+= watch
+MARV: I've got a watch. It's at home.
+YOU: Why's it at home?
+MARV: It's broke.
+= late
+MARV: How late?
+YOU: You late.
+MARV (tense): Oh, no.
+JOIN
+[clip marv shirt-off]
+[give marv you shirt]
+> He pulls the shirt over his head and holds it out. It weighs about a stone.
+MARV: It's wet.
+YOU: It's soaking.
+MARV: It's mostly rain.
+[pose marv sit]
+> He sits down in the mud and pulls the boots off.
+MARV: Your left one rubs.
+YOU: That's 'cause it's mine.
+[give marv you boots]
+MARV: Half each.
+CHOICE halfeach
+- Half each. -> same
+- You got the dry half. -> dry
+- Do I get the goals as well? -> goals
+= same
+> His hand's all mud. You shake it anyway.
+= dry
+MARV: There wasn't a dry half.
+= goals
+MARV (grin): You can have one.
+JOIN
+YOU: What are you gonna wear?
+MARV (grin): Sliders.
+YOU: It's October.
+MARV: I've got socks on.
+[cam wide]
+> Over by the gate, the man from the car is talking to your dad. Your dad lends him a pen.
+MARV: Score, will you? I've told Baz we won.
+[exit marv]
+> He runs for the bus. One of the sliders comes off. He goes back for it.
+[cam you boots]
+> You sit in the mud and do the laces. When you look up, the old car's gone.
+[move dad touchline]
+YOU: Who was that?
+DAD: Who was what?
+YOU: The bloke. With the flask.
+DAD: Wanted the toilet.
+YOU: There isn't one.
+DAD: That's what I said.
+[title]
+PLAY sunday
+
+SCENE van-home | van | rain | -
+cast: you@passenger, dad@driver
+> The passenger window's stuck an inch down. It's been stuck since March.
+YOU: Honestly, when are you fixing this?
+DAD: It's on the list.
+YOU: I'm getting wet.
+DAD: You're already wet.
+IF sunday.winner
+DAD: You hit that well.
+YOU: It went in a hedge.
+DAD: It went in the hedge well.
+ELSIF sunday.pass
+DAD: That was a good ball you played him.
+YOU: He headed it on the bar.
+DAD: He's a plumber.
+ELSE
+DAD: You'll get the next one.
+YOU: The dog put me off.
+DAD: It's not even anybody's dog.
+ENDIF
+[wait 1.2]
+> He puts the indicator on. There's nobody behind you and nobody coming.
+CHOICE van
+- You all right? -> right
+- Marv got three. -> three
+- What's for dinner? -> dinner
+= right
+DAD: Your mum's doing a chicken.
+YOU: Is that a yes?
+DAD: It's a chicken.
+= three
+DAD: He did.
+YOU: In my boots.
+DAD: Yeah. I saw him. Anyway.
+= dinner
+DAD: Chicken.
+YOU: You've gone past our road.
+DAD: Have I?
+JOIN
+[cam prop glovebox]
+> He folds the team sheet in four and puts it in the glovebox. It won't shut. He shuts it again. It won't shut.
+
+SCENE call | kitchen | indoor-warm | Monday, 8:52.
+cast: you@table, mum@stool, dad@door
+> Toast. Mum's sweeping up somebody's hair.
+MUM: What time are you in?
+YOU: Nine.
+MUM: It's eight minutes to.
+YOU: They're baths, Mum. They're not going anywhere.
+[sound phone]
+> It's the house phone. You didn't know it still worked.
+YOU: Hello?
+LEN (phone): Is that Jamie Rook?
+YOU: Who's this?
+LEN (phone): Len Purvis. Kingsmoor City.
+CHOICE prank
+- Is this Marv? -> marv
+- Who is it really? -> really
+- We don't want a season ticket. -> ticket
+= marv
+LEN (phone): Is it what?
+YOU: Come on, Marv, I'm having my breakfast.
+LEN (phone): I don't know a Marv, son.
+= really
+LEN (phone): It's really Len Purvis.
+YOU: Say something Len Purvis would say.
+LEN (phone): I've been sat behind a bin lorry ten minutes and I need the toilet.
+= ticket
+LEN (phone): Nobody does.
+JOIN
+LEN (phone): I was at your game yesterday. The Rec. I had to stop in the car, I've got a bad chest.
+[cam close you]
+> You stop chewing.
+LEN (phone): I only got the first half, I had another game at twelve. But I'll be honest with you, I could've gone home after the first goal.
+LEN (phone): That left foot.
+[slow]
+LEN (phone): Forty-one years I've been doing this. You still there?
+CHOICE phone 9
+- (tense) That wasn't me. -> said {saidIt}
+- Thanks. -> thanks
+- ... -> nothing
+= said
+LEN (phone): Ha! That's what I say to the wife.
+YOU: No, I mean it wasn't...
+LEN (phone): You're breaking up, son, I'm going under the bridge.
+YOU: It was my mate. He had my shirt on.
+> He's still going under the bridge.
+= thanks
+LEN (phone): Don't thank me, I only drove there.
+[wait 1.2]
+> Your toast's gone cold. You're still holding it.
+= nothing
+LEN (phone): Quiet one. Good. I've had enough of the other sort.
+JOIN
+LEN (phone): Thursday, nine o'clock. Go in past the tyre place. Bring boots.
+[cam wide]
+MUM: Who was that?
+YOU: Kingsmoor City.
+MUM: What do they want?
+YOU: Me.
+MUM: What, to work?
+YOU: They like my left foot.
+MUM: You haven't got a left foot.
+[enter dad]
+MUM (shocked): Tony. Kingsmoor City have rung him.
+[look dad you]
+DAD: Have they.
+MUM: "Have they"? Is that it?
+> He's looking for his keys. They're in his hand.
+CHOICE dadtell
+- They saw the first half. -> first
+- They want me, Dad. -> man
+- Dad. The man with the flask. -> flask
+= first
+DAD: Did they.
+YOU: I didn't play the first half.
+[wait 1.4]
+DAD: You're a good player, Jamie.
+YOU: I know, but...
+DAD: Have you got bus money?
+= man
+DAD: Do they. Good.
+YOU: Their man went at half-time.
+[wait 1.4]
+DAD: Well. They'll see you Thursday.
+= flask
+DAD: What about him?
+YOU: He's from City.
+DAD: Is he? Well. He wanted the toilet.
+[wait 1.2]
+DAD: Have you got bus money?
+JOIN
+[exit dad]
+> He goes out to start the van. It takes him three goes.
+
+SCENE carwash | carwash | overcast | Tuesday. Baz's Hand Car Wash.
+cast: marv@bay, you@van
+> Five pounds outside. Eight pounds in and out.
+MARV (grin): Did your dad drive that here or did it grow?
+YOU: Can you do it for a fiver?
+MARV: I can find it for a fiver.
+[cam close marv]
+> He's got a clean shirt on under the apron. It's been ironed.
+CHOICE clean
+- What's with the shirt? -> shirt
+- Have you got a date? -> date
+- Why's your phone in a bag? -> bag
+= shirt
+MARV: What shirt?
+YOU: It's got creases in it. On purpose.
+MARV: It came like that.
+= date
+MARV: Might have.
+YOU: Who with?
+MARV: Dunno yet.
+= bag
+MARV: It's a car wash, Rook. It's wet.
+YOU: You've never had it in a bag.
+MARV: I'm expecting a call.
+YOU: Who off?
+MARV: Breakfast telly.
+JOIN
+[cam prop phone]
+> His phone's in a freezer bag, sticking out of his top pocket. It's turned up loud.
+YOU: Right, don't laugh. I've got to tell you something. It's good. I think it's good. Just don't laugh.
+[look marv you]
+> He turns the hose down.
+MARV: Go on.
+YOU: Kingsmoor rang.
+[wait 1.2]
+MARV: Rang who?
+YOU: Me.
+MARV: You.
+YOU: They want a look at me. Thursday.
+[wait 1.6]
+MARV (elated, shout): GET IN!
+[clip marv hug]
+MARV (elated, shout): BAZ! ROOKY'S GOING TO CITY!
+> Baz doesn't look up. A man in a big white car looks at his watch.
+MARV (grin): City! What'd they like, then? What did he say?
+CHOICE carwash 9
+- He liked my winner. | The winner, I think. -> winner {lies+1} ?sunday.winner
+- He didn't say. -> dunno {lies+1}
+- (tense) He only saw the first half. | Marv. He only saw the first half. -> first {tried}
+- ... -> quiet {lies+1}
+= winner
+MARV: Which foot was that?
+YOU: Right.
+MARV: Right.
+> He nods. He carries on nodding a bit after he needs to.
+= dunno
+MARV: He must've said something.
+YOU: He said bring boots.
+MARV: Well. That's something.
+= first
+[sound horn]
+> The man in the white car leans on his horn.
+MARV: Hang on.
+[exit marv]
+> He does the whole car. It's a big car. He does the wheels twice.
+[enter marv]
+MARV: So what are you wearing?
+YOU: Marv.
+MARV: Thursday. You can't wear that.
+= quiet
+MARV: What, nothing?
+YOU: It was a bad line.
+MARV: Right.
+JOIN
+MARV: You got boots?
+YOU: They're still wet.
+MARV: Newspaper. Not the radiator, they'll go like crisps.
+YOU: What are you doing?
+MARV: Give us the keys. You're not turning up at City in that.
+YOU: How much?
+MARV: Shut up.
+[cam wide]
+> He does the whole van. Inside and out. He does the stuck window with his finger and the corner of a cloth.
+[cam close marv]
+> When he's done he gets the phone out of the freezer bag.
+[cam hands marv]
+> He turns the sound down.
+
+RECAP phone | The phone call
+- said | You said it wasn't you. He laughed.
+- thanks | You said thanks.
+- nothing | You said nothing.
+RECAP carwash | "What'd they like?"
+- winner | You said it was the winner.
+- dunno | You said he didn't say.
+- first | You started to tell him. A man wanted his wheels doing.
+- quiet | You said it was a bad line.

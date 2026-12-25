@@ -1,8 +1,8 @@
 {
  "id": "arc-the-chip-shop-special",
- "title": "The special",
+ "title": "Just chips",
  "owner": "reporter",
- "summary": "The chip shop by the ground has named a meal after you: chips, gravy, a pickled egg and a battered sausage cut into your shirt number. The local paper wants your review. A season on, it's still on the board.",
+ "summary": "The chip shop by the ground's named a meal after you. It's chips, gravy, a pickled egg and a battered sausage, cut up, so it says your number. He's been keeping one warm since four o'clock, and the paper's come to watch you eat it.",
  "size": "small",
  "about": {
   "who": [
@@ -38,27 +38,27 @@
  "ends": [
   {
    "id": "on-the-board",
-   "title": "On the board",
-   "text": "There's a meal named after you at the chip shop by the ground. You said it was the best thing you'd ever eaten. It isn't. It's still on the board."
+   "title": "Just chips",
+   "text": "You can't get a bag of chips in there now. He won't hear of it. You get the one with your name on. It's got a gold star, and three eggs."
   },
   {
    "id": "off-the-board",
-   "title": "Off the board",
-   "text": "The chip shop took your meal off the board after you said what you thought of the pickled egg. They named it after the goalkeeper instead."
+   "title": "The goalkeeper special",
+   "text": "It's The Goalkeeper Special now. You can have a bag of chips whenever you like. He counts them."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "chp-1-special",
-   "title": "The special",
-   "stage": "phone",
+   "title": "Since four o'clock",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-chp-1-special",
-    "title": "The special",
+    "title": "Since four o'clock",
     "category": "fans",
-    "place": "training:corridor",
+    "place": "town:chip-shop",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -66,12 +66,12 @@
     "speaker": "reporter",
     "trigger": {
      "when": [
-      "arrive:training",
       "home:evening"
      ]
     },
     "setup": [
-     "The chip shop by the ground has a new board: THE {you.short} SPECIAL. Chips, gravy, a pickled egg, and a battered sausage cut to make your shirt number. {reporter.name} from the {reporter.outlet} has brought you one, with a photographer."
+     "There's a new board up in the chip shop by the ground. The {you.short} Special, it says. It's chips, gravy and a pickled egg. There's a battered sausage, and it's been cut up. It's meant to say {you.number}.",
+     "The man's been keeping yours warm since four. He's got his hands together. {reporter.name} from the {reporter.outlet} has got her pen out."
     ],
     "talk": {
      "start": "r1",
@@ -79,26 +79,98 @@
       "r1": {
        "who": "reporter",
        "say": [
-        "\"One bite for the camera, then your honest review. Out of ten.\" The pickled egg is looking at you."
+        "\"Just the one bite,\" she says. \"What d'you think?\""
+       ],
+       "replies": [
+        {
+         "id": "egg",
+         "label": "\"Is that an egg?\"",
+         "tone": "honest",
+         "goto": "r2"
+        },
+        {
+         "id": "mm",
+         "label": "\"Mm.\"",
+         "tone": "kind",
+         "goto": "r3"
+        },
+        {
+         "id": "whole",
+         "label": "Eat the egg. Whole.",
+         "tone": "reckless",
+         "end": "egg"
+        }
+       ]
+      },
+      "r2": {
+       "who": "reporter",
+       "say": [
+        "\"That's your egg, that,\" says the man. \"It's pickled.\" She's writing that down. \"And what d'you think of it out of ten?\" she says."
        ],
        "replies": [
         {
          "id": "ten",
-         "label": "\"Ten. Best thing I've ever eaten.\"",
+         "label": "\"Ten.\"",
          "tone": "kind",
          "end": "ten"
         },
         {
-         "id": "honest",
-         "label": "\"Seven. Lose the egg.\"",
-         "tone": "honest",
-         "end": "honest"
+         "id": "him",
+         "label": "\"Has he got to stand there?\"",
+         "tone": "calm",
+         "goto": "r4"
         },
         {
-         "id": "egg",
-         "label": "Eat the egg first, whole, for the camera.",
-         "tone": "reckless",
-         "end": "egg"
+         "id": "seven",
+         "label": "\"Seven. I'd lose the egg.\"",
+         "tone": "honest",
+         "end": "honest"
+        }
+       ]
+      },
+      "r3": {
+       "who": "reporter",
+       "say": [
+        "\"Is that a good mm?\" she says. The man's come a bit closer. \"What d'you think, out of ten?\""
+       ],
+       "replies": [
+        {
+         "id": "ten",
+         "label": "\"Ten.\"",
+         "tone": "kind",
+         "end": "ten"
+        },
+        {
+         "id": "him",
+         "label": "\"Has he got to stand there?\"",
+         "tone": "calm",
+         "goto": "r4"
+        },
+        {
+         "id": "seven",
+         "label": "\"Seven. It's the egg.\"",
+         "tone": "honest",
+         "end": "honest"
+        }
+       ]
+      },
+      "r4": {
+       "who": "reporter",
+       "say": [
+        "He goes and stands by the vinegar. It's about a yard. \"And out of ten,\" she says, \"if he wasn't there?\""
+       ],
+       "replies": [
+        {
+         "id": "ten",
+         "label": "\"Still ten.\"",
+         "tone": "kind",
+         "end": "ten"
+        },
+        {
+         "id": "seven",
+         "label": "\"Look, seven. It's the egg.\"",
+         "tone": "honest",
+         "end": "honest"
         }
        ]
       }
@@ -106,7 +178,7 @@
      "ends": {
       "ten": [
        {
-        "text": "\"TEN OUT OF TEN\" goes in the window. The queue goes round the corner on match days.",
+        "text": "TEN OUT OF TEN, it says, in the window. HE LOVES THE EGG, it says, under that. You never said you loved the egg. By the Friday there's two of them.",
         "effects": {
          "fans": 3
         },
@@ -125,10 +197,18 @@
       ],
       "honest": [
        {
-        "text": "The owner reads it and takes the egg off. Then takes your name off. It's THE GOALKEEPER SPECIAL by Friday.",
+        "text": "SEVEN, it says, in the {reporter.outlet}. He takes the egg off. Then he takes your name off. By the Friday it's The Goalkeeper Special, and he's put the egg back on.",
         "effects": {
-         "fans": -1
+         "fans": -2,
+         "reputation": 2
         },
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 3,
+          "respect": 3
+         }
+        ],
         "arc": {
          "set": {
           "path": "honest"
@@ -138,10 +218,11 @@
       ],
       "egg": [
        {
-        "text": "The photo of your face is on the front page. The owner frames it. It sells more eggs than anything ever has.",
+        "text": "It takes about four minutes. There's a photo of your face, halfway through, and it's the whole front page. TEN OUT OF TEN, it says. You couldn't speak. He's had it blown up. It's over the fryer.",
         "effects": {
          "fans": 3,
-         "fame": 1
+         "fame": 1,
+         "energy": -3
         },
         "remember": [
          {
@@ -168,12 +249,12 @@
      }
     ]
    },
-   "hint": "The local paper wants a taste test"
+   "hint": "The chip shop's done something with your name on"
   },
   {
    "id": "chp-1d-deep",
-   "title": "The queue",
-   "stage": "phone",
+   "title": "A whole one",
+   "stage": "3d",
    "after": {
     "beat": "chp-1-special",
     "weeks": [
@@ -183,7 +264,7 @@
    },
    "event": {
     "id": "arc-chp-1d-deep",
-    "title": "The queue",
+    "title": "A whole one",
     "category": "fans",
     "place": "town:chip-shop",
     "size": "small",
@@ -197,42 +278,97 @@
      ]
     },
     "setup": [
-     "Since the paper's review there's a queue out of the chip shop door on Friday nights, all of them asking for THE {you.short} SPECIAL. The owner rings you. He's run out of pickled eggs."
+     "{if arc.path=='ten'}There's a queue out of the chip shop door, and it's all for yours. He's put a pineapple ring on it. \"He loves a pineapple ring,\" the man's telling them. You've never said anything about pineapple.{/if}",
+     "{if !arc.path=='ten'}There's a queue out of the chip shop door, and it's all for the goalkeeper's. He's at the front of it, the goalkeeper, having his photo done with the egg. \"You should've said ten,\" he says to you.{/if}"
     ],
     "talk": {
-     "start": "a",
+     "start": {
+      "if": "arc.path=='ten'",
+      "then": "a",
+      "else": "h"
+     },
      "nodes": {
       "a": {
        "who": "reporter",
        "say": [
-        "\"Would you come and serve one? Just one. For the paper. {reporter.short} says she'll come.\""
+        "They've all turned round. {reporter.short}'s got her pen out. \"When did you last have one?\" she says. \"When did you last have a WHOLE one?\""
        ],
        "replies": [
         {
-         "id": "serve",
-         "label": "Serve one in an apron.",
+         "id": "eat",
+         "label": "Have one. Have a whole one.",
          "tone": "kind",
+         "end": "eat"
+        },
+        {
+         "id": "serve",
+         "label": "Go round and do the vinegar.",
+         "tone": "confident",
          "end": "serve"
         },
         {
-         "id": "sign",
-         "label": "Sign the board instead.",
+         "id": "game",
+         "label": "\"Oh, I can't. I've got a game.\"",
          "tone": "calm",
-         "end": "sign"
+         "end": "no"
+        }
+       ]
+      },
+      "h": {
+       "who": "reporter",
+       "say": [
+        "The man's seen you. He's got something on a plate, with another plate on top. \"It's not got a name yet,\" he says. \"You can be honest.\" {reporter.short}'s got her pen out."
+       ],
+       "replies": [
+        {
+         "id": "eleven",
+         "label": "\"Eleven out of ten.\"",
+         "tone": "kind",
+         "end": "eleven"
         },
         {
-         "id": "no",
-         "label": "\"Not before a game.\"",
+         "id": "green",
+         "label": "\"What's the green bit?\"",
          "tone": "honest",
-         "end": "no"
+         "end": "green"
+        },
+        {
+         "id": "chips",
+         "label": "\"Can I just have some chips?\"",
+         "tone": "calm",
+         "end": "plain"
         }
        ]
       }
      },
      "ends": {
+      "eat": [
+       {
+        "text": "They all clap. You can't really move. On the Friday there's three eggs.",
+        "effects": {
+         "fans": 3,
+         "energy": -5
+        },
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "eat"
+         }
+        }
+       }
+      ],
       "serve": [
        {
-        "text": "You serve forty-one. {reporter.short}'s photo of you with a scoop goes on the front.",
+        "text": "You do forty-one lots of vinegar. Three of them wanted no vinegar. It's on page five, with a photo. SALT OF THE EARTH, it says.",
+        "effects": {
+         "fans": 3,
+         "energy": -3
+        },
         "npc": [
          {
           "slot": "reporter",
@@ -250,30 +386,75 @@
          "set": {
           "deep": "serve"
          }
-        },
-        "cutscene": "cs-handshake"
-       }
-      ],
-      "sign": [
-       {
-        "text": "He has your signature varnished.",
-        "arc": {
-         "set": {
-          "deep": "sign"
-         }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ],
       "no": [
        {
-        "text": "He sends round a bag of chips anyway.",
+        "text": "\"He's got a GAME,\" the man tells them. \"He's having it after.\" He wraps it up for you. You can smell it in the car till about the Wednesday.",
+        "effects": {
+         "fans": 1
+        },
         "arc": {
          "set": {
           "deep": "no"
          }
+        }
+       }
+      ],
+      "eleven": [
+       {
+        "text": "\"ELEVEN,\" says the man. He has to hold on to the counter. You've not tried it. In the morning there's another board up. The {you.short} Eleven, it says.",
+        "effects": {
+         "fans": 2
         },
-        "cutscene": "cs-park-walk"
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "ten",
+          "deep": "eleven"
+         }
+        }
+       }
+      ],
+      "green": [
+       {
+        "text": "\"That's the main bit,\" he says. He puts the other plate back on top.",
+        "effects": {
+         "reputation": 1
+        },
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "green"
+         }
+        }
+       }
+      ],
+      "plain": [
+       {
+        "text": "He goes in the back for them. They're the ones from dinner time.",
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "plain"
+         }
+        }
        }
       ]
      }
@@ -287,94 +468,145 @@
      }
     ]
    },
-   "hint": "There's a queue at the chip shop"
+   "hint": "There's a queue out of the chip shop door",
+   "requires": [
+    "sameClub"
+   ]
   },
   {
    "id": "chp-2-board",
-   "title": "The board",
+   "title": "You're only hungry",
    "stage": "3d",
    "after": {
     "beat": "chp-1-special",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     8,
+     16
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-chp-2-board",
-    "title": "The board",
+    "title": "You're only hungry",
     "category": "fans",
-    "place": "training:corridor",
+    "place": "town:chip-shop",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "reporter",
     "trigger": {
      "when": [
-      "walkout",
-      "after-match"
+      "home:evening"
      ]
     },
     "setup": [
-     "A season on. Walking past the chip shop to the ground, you look at the board.",
-     "{if arc.deep=='serve'}The photo of you with the scoop is still on the chip shop wall.{/if}"
+     "You've not had your tea. You only want a bag of chips.",
+     "{if arc.path=='ten'}There's a gold star on the board now, next to your name. He's got one on for you already. He saw your car.{/if}{if !arc.path=='ten'}The Goalkeeper Special, it says, on the board. There's a gold star next to it.{/if}",
+     "{reporter.short}'s in the window with a fishcake."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "look",
-      "label": "Read the board.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='ten'",
-        "text": "Still there, top of the board, with a gold star stuck on it. The owner waves a spatula at you.",
-        "effects": {
-         "fans": 2
-        },
-        "npc": [
-         {
-          "slot": "reporter",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "on-the-board"
-        },
-        "book": {
-         "tag": "top-of-the-chip-shop-board",
-         "strength": 2
-        }
-       },
-       {
-        "text": "THE GOALKEEPER SPECIAL. With an egg.",
-        "npc": [
-         {
-          "slot": "reporter",
-          "bond": 2
-         }
-        ],
-        "effects": {
-         "fans": 1
-        },
-        "arc": {
-         "end": "off-the-board"
-        }
-       }
-      ]
+      "slot": "reporter",
+      "pick": "reporter"
+     }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "setupSwap": "You're at a new club now. You've driven all the way back for a bag of chips. It's forty minutes."
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='ten'",
+      "then": "c1",
+      "else": "d1"
      },
-     {
-      "id": "go",
-      "label": "Go in and order one.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='ten'",
-        "text": "He won't let you pay. The queue claps when you eat the egg.",
-        "effects": {
-         "fans": 2
+     "nodes": {
+      "c1": {
+       "who": "reporter",
+       "say": [
+        "\"He'll have his usual!\" the man's telling the queue. {reporter.short}'s got her mouth full. \"Is it STILL {if arc.deep=='eleven'}eleven{/if}{if !arc.deep=='eleven'}ten{/if}?\" she says."
+       ],
+       "replies": [
+        {
+         "id": "chips",
+         "label": "\"Can I just have some chips?\"",
+         "tone": "honest",
+         "goto": "c2"
         },
+        {
+         "id": "still",
+         "label": "\"Course it is.\"",
+         "tone": "kind",
+         "end": "usual"
+        }
+       ]
+      },
+      "c2": {
+       "who": "reporter",
+       "say": [
+        "It goes quiet. You can hear the fryer. \"JUST chips?\" says the man."
+       ],
+       "replies": [
+        {
+         "id": "just",
+         "label": "\"Just chips. Sorry.\"",
+         "tone": "honest",
+         "end": "just"
+        },
+        {
+         "id": "and",
+         "label": "\"And the rest!\"",
+         "tone": "kind",
+         "end": "usual"
+        }
+       ]
+      },
+      "d1": {
+       "who": "reporter",
+       "say": [
+        "\"Salt and vinegar?\" says the man. He's not looked up. {reporter.short}'s got her mouth full. \"Is it STILL seven?\" she says."
+       ],
+       "replies": [
+        {
+         "id": "ten",
+         "label": "\"To be fair, it might be a ten.\"",
+         "tone": "kind",
+         "end": "late"
+        },
+        {
+         "id": "one",
+         "label": "\"Go on. I'll have one of them.\"",
+         "tone": "humble",
+         "end": "gk"
+        },
+        {
+         "id": "chips",
+         "label": "\"Just some chips, please.\"",
+         "tone": "calm",
+         "end": "counted"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "usual": [
+       {
+        "text": "You have it in the car, with the light on. There's three eggs. He's come out on the step, to watch you do the last one.",
+        "effects": {
+         "fans": 2,
+         "energy": -3
+        },
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 2
+         }
+        ],
         "arc": {
          "end": "on-the-board"
         },
@@ -382,90 +614,78 @@
          "tag": "top-of-the-chip-shop-board",
          "strength": 2
         }
-       },
+       }
+      ],
+      "just": [
        {
-        "text": "You order the goalkeeper special. It's very good. Don't tell him.",
+        "text": "He does them very slowly. He folds the paper in at the corners. When you get to the car there's a lad up a ladder, and he's got the star in his hand.",
+        "effects": {
+         "fans": -2,
+         "reputation": 1
+        },
         "npc": [
          {
           "slot": "reporter",
           "bond": 2
          }
         ],
+        "arc": {
+         "end": "off-the-board"
+        }
+       }
+      ],
+      "late": [
+       {
+        "text": "\"NOW he says ten,\" says the man. He says it to the fish. Everybody in the queue has a look at you, and then they have a look at the goalkeeper's egg.",
         "effects": {
          "fans": 1
         },
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "off-the-board"
+        }
+       }
+      ],
+      "gk": [
+       {
+        "text": "It's very good. It's better than yours was. You leave the egg. \"He's left the EGG,\" somebody says.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "end": "off-the-board"
+        }
+       }
+      ],
+      "counted": [
+       {
+        "text": "There's nine. You count them in the car.",
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 1
+         }
+        ],
         "arc": {
          "end": "off-the-board"
         }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "reporter",
-      "pick": "reporter"
-     }
-    ]
+    }
    },
-   "hint": "A season on, the chip shop"
-  },
-  {
-   "id": "the-chip-shop-special-cs-seen",
-   "title": "The board",
-   "hint": "The board",
-   "after": {
-    "beat": "chp-1-special",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-drive-past",
-   "event": {
-    "id": "arc-the-chip-shop-special-cs-seen",
-    "title": "The board",
-    "category": "story",
-    "place": "training:corridor",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "reporter",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "You drive past the chip shop by the ground. On the board outside, in chalk: your name, and a battered sausage."
-    ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
-       {
-        "text": "There's a queue.",
-        "npc": [
-         {
-          "slot": "reporter",
-          "bond": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "reporter",
-      "pick": "reporter"
-     }
-    ]
-   }
+   "hint": "You'd just like some chips"
   }
  ]
 }

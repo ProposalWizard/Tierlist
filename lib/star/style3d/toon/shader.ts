@@ -25,7 +25,8 @@
  */
 import type * as THREE from "three";
 import { SMALL_INK } from "../smallMen";
-import { FI_HEAD, FI_CANVAS, FI_DRAW } from "./faceIdShader";
+import { INK_HEAD, INK_BODY } from "./tattooInk";
+import { FI_HEAD, FI_CANVAS, FI_DRAW, FI_HAIR } from "./faceIdShader";
 
 type Three = typeof import("three");
 
@@ -59,7 +60,7 @@ uniform float uSuit;
 uniform vec3 uSuitCoat, uSuitTrousers, uSuitShirt, uSuitTie, uShoes;
 uniform vec3 uBoot2, uBoot3, uBoot4; // the boot's sole, accent (heel + flash), studs (lib/star/wearables.ts BootLook)
 uniform vec4 uBootK;      // heel on, flash on, the ankle joint's rest z, on (0: one colour, as every boot before 28 Nov 2026)
-uniform vec4 uKit2;       // collar y, shorts low y, sleeve t, -
+uniform vec4 uKit2;       // collar y, shorts low y, sleeve t, no stripe down the shorts (0/1)
 uniform vec4 uHairCut;    // people presets (lib/star/people/presets.ts): scalp hair → skin, beard → skin, stubble, scalp pattern (1 waves, 2 cornrows); 0 = as modelled
 uniform sampler2D uBadge;
 uniform float uBadgeOn;   // 0 none, 1 shield, 2 picture
@@ -74,6 +75,10 @@ uniform vec4 uCloth;      // weave strength, seam darkness, skin shade (long sle
 uniform vec4 uHome;       // Home light (0/1), ink edge, brightest a pixel may be, - (HOME_LIGHT)
 uniform vec3 uHomeSun;    // Home's sun, in view space
 uniform vec4 uSmall;      // a small man (smallMen.ts): flat cel (0/1), skin/hair map mip bias, -, -
+uniform vec3 uHomeSky, uHomeGnd, uHomeSunC; // the light's own colours times strength (HOME_LIGHT; in a match MATCH_LIGHT)
+uniform vec4 uHomeK;      // a match man (0/1), the sun kept in the stand's shade, the side away from the sun, -
+#define TN_PERSON
+float tnInSun = 1.0;      // does the sun reach him here (look/bakedLight.ts writes it)
 float tnLitEdge = 0.0;
 float tnFace = 0.0;       // this point is face skin (set before the lights)
 uniform vec4 uDarkSkin;   // TOON_DARK_SKIN: sheen, edge light, shade lift, on (0 = as it was)
@@ -251,6 +256,10 @@ const TOON_BODY = `
   vec3 r = vRest;
   vec3 c = diffuseColor.rgb;
   vec3 mk = texture2D(uMask, vMapUv).rgb;
+#ifdef TOON_BEARD
+  // the beard sewn on (beardShell.ts): plain skin of his tone under its hair, whatever the file's picture has there
+  if (vBeard.x > 50.0) { mk = vec3(0.0, 1.0, 0.0); c = uSkinAvg; }
+#endif
   float kit = mk.r, skin = mk.g, hairM = mk.b;
   // below the chin every point is kit, skin or hair: a soft mask edge (the collar, the cuffs) is
   // shared out between them, so the model's own baked colour never shows as a thin line
@@ -335,6 +344,9 @@ ${FI_CANVAS}
   // (the same where the mask says hair a texel past the painted hair: a texel as light as the skin is skin paint)
   tnHairLift = mix(tnHairLift, 0.9, head * smoothstep(0.5, 0.75, dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4)));
   float tnHairRaw = hairM;
+#ifdef TOON_FACEID
+  if (uFiHair.x < 0.0)      // (a man's own soft hairline is kept: faceIdShader.ts)
+#endif
   hairM = mix(hairM, smoothstep(0.3, 0.7, hairM), head);
   // (what the crisp edge gives up is skin, in the picked tone: left as the file's own light paint it was a pale
   // line round the hair, the brows and the beard of anyone whose hair is not near black)
@@ -347,12 +359,16 @@ ${FI_CANVAS}
     col = mix(col, col * (1.0 - uShade.w), brow);
   }
   tnFace = skin * head * smoothstep(0.1, 0.5, vRestN.z);
+#ifdef TOON_FACEID
+${FI_HAIR}
+#else
   if (uShade.z > 0.5) {
     // stylised hair: one flat colour (the sculpted strands smoothed away) and a painted sheen band
     float sheen = smoothstep(0.25, 0.4, vRestN.y) * (1.0 - smoothstep(0.62, 0.78, vRestN.y));
     vec3 flat_ = uHairK * mix(0.85, 1.0, smoothstep(0.0, 0.6, vRestN.y));
     col = mix(col, min(flat_ * (1.0 + 0.9 * sheen) + sheen * 0.04, vec3(1.0)), hairM);
   }
+#endif
   {
     // Fade & beard's mask calls the skin round each eye hair: on a greying man a pale ring round the eyes.
     // Under the brows, round the eyes, the face is skin (the brows sit above this band).
@@ -385,7 +401,7 @@ ${FI_CANVAS}
       col = mix(col, mix(braid, uSkinTone * 0.6, part), scalp);
     }
   }
-  if (uHairCut.x + TN_BEARD_OFF + TN_STUBBLE > 0.0) {
+  if (TN_SCALP + TN_BEARD_OFF + TN_STUBBLE > 0.0) {
     // a person preset's haircut on a head whose hair is modelled in: the scalp shaved or bald, the beard
     // shaved off, or stubble painted on (the hair under the eyes, front half = the beard; the rest = scalp)
     float lowFront = step(r.y, uFaceF.y - 0.03) * step(uNeck.z - 0.01, r.z);
@@ -393,7 +409,7 @@ ${FI_CANVAS}
     // barber blends them, instead of stopping in a hard-edged block by the ear
     float tnBOff = min(TN_BEARD_OFF, 1.0);
     if (TN_BEARD_OFF > 1.5) lowFront = max(lowFront, smoothstep(uFaceF.y + 0.02, uFaceF.y - 0.035, r.y) * smoothstep(uNeck.z - 0.04, uNeck.z + 0.005, r.z));
-    float cut = smoothstep(0.02, 0.45, hairM) * mix(uHairCut.x, tnBOff, lowFront);
+    float cut = smoothstep(0.02, 0.45, hairM) * mix(TN_SCALP, tnBOff, lowFront);
     // never the brows: a bald or shaved head lost them with its scalp (they are hair in the mask), and a
     // light-skinned bald man's face read bleached, with no features
     cut *= 1.0 - step(uFaceF.y - 0.03, r.y) * step(r.y, uFaceF.y + 0.05) * step(uFaceF.w - 0.075, r.z) * step(abs(r.x), 0.09);
@@ -495,7 +511,7 @@ ${TOON_FACE}
     trim = max(trim, socksW * step(uLines.y - 0.03, r.y));
     // the shorts' side stripe: down the outside of each leg
     float outS = (r.x > 0.0 ? vRestN.x : -vRestN.x);
-    trim = max(trim, shortsW * smoothstep(0.78, 0.86, outS) * step(abs(r.x), 0.3));
+    trim = max(trim, shortsW * smoothstep(0.78, 0.86, outS) * step(abs(r.x), 0.3) * (1.0 - uKit2.w));
     part = mix(part, uTrim, trim);
     // the cloth: a fine weave (fading out where it would shimmer) and stitched seams
     vec2 wv = vec2(r.x + r.z, r.y) * 420.0;
@@ -552,6 +568,7 @@ ${TOON_FACE}
   if (uSuit > 0.5) partShade = clamp(mix(1.0, partShade, 0.4), 0.8, 1.1);
   col = mix(col, part * partShade, kit);
   tnSkin *= 1.0 - kit;
+${INK_BODY}
   tnTone = max(tnSkin, tfEyesK);
 
   if (uFaceOn > 0.5) {
@@ -581,6 +598,24 @@ export const HOME_LIGHT = { hemi: 1.2, sun: 2.6, sunDir: [2.5, 4, 4] as const, i
  * his seeded build, [across, up, front-to-back].
  */
 export const HOME_MATCH_BUILD = { look: { head: 1.32, neck: 1.4, hands: 1 }, across: [1.14, 1, 1.12] as [number, number, number] } as const;
+/**
+ * THE MATCH MEN STAND IN THE STADIUM'S LIGHT (Harry, 25 Dec 2026, on a match picture: "instantly on that camera why are
+ * the players so BRIGHT"). HOME_LIGHT lit every match man with the Home screen's warm sun at full strength, whatever the
+ * stadium was doing: a white shirt at 94% brightness on grass at 14%, red shorts pink on a weak phone, faces blank. The
+ * shade of the stands, which the grass and the ball follow (look/bakedLight.ts), never reached them. Now, per time of day:
+ *   sky / ground / sun: the light on him (linear colour times strength), sized so a white shirt in the sun is bright, not
+ *     white-out, against that light's grass;
+ *   sunInShade: the share of the sun he keeps when the stand's shade covers him (the bake's own number where he stands);
+ *   side: how dark his side away from the sun goes (1 = as lit, 0 = no sun at all there).
+ * Shape shading comes back as he grows on screen (MATCH_BIG): the two flat tones were made for a man 35 px tall.
+ */
+export const MATCH_LIGHT = {
+  day: { sky: [0.62, 0.72, 0.9], ground: [0.13, 0.18, 0.08], sun: [1.42, 1.32, 1.16], sunInShade: 0.5, side: 0.34 },
+  golden: { sky: [0.66, 0.6, 0.66], ground: [0.17, 0.17, 0.08], sun: [1.72, 1.44, 1.08], sunInShade: 0.3, side: 0.3 },
+  night: { sky: [0.5, 0.56, 0.7], ground: [0.1, 0.14, 0.08], sun: [1.62, 1.66, 1.7], sunInShade: 0.6, side: 0.42 },
+} as const;
+/** Drawing pixels tall at which a man starts to get his full shading back, and has all of it. */
+export const MATCH_BIG = { fromPx: 90, toPx: 200 };
 const HOME_SKY = [0.4851, 0.6105, 0.8714], HOME_GROUND = [0.0685, 0.1022, 0.0232], HOME_SUN = [1.0, 0.7454, 0.4342];
 
 /**
@@ -726,6 +761,8 @@ export function toonUniforms(T: Three, mask: THREE.Texture, kit: { collarY?: num
     uHome: { value: new T.Vector4(0, HOME_LIGHT.ink, HOME_LIGHT.cap, 0) },
     uHomeSun: { value: new T.Vector3(...HOME_LIGHT.sunDir).normalize() },
     uSmall: { value: new T.Vector4(0, 0, 0, 0) },
+    uHomeSky: { value: new T.Vector3(...HOME_SKY).multiplyScalar(HOME_LIGHT.hemi) }, uHomeGnd: { value: new T.Vector3(...HOME_GROUND).multiplyScalar(HOME_LIGHT.hemi) },
+    uHomeSunC: { value: new T.Vector3(...HOME_SUN).multiplyScalar(HOME_LIGHT.sun) }, uHomeK: { value: new T.Vector4(0, 1, 0.45, 0) },
     // the moving face (TOON_FACE, toon/face.ts): off until a face is added
     uTfOn: { value: new T.Vector4(0, 0, 0, 0) },
     uTfEyeR: { value: new T.Vector4(-0.045, 1.65, 0.016, 0.009) }, uTfEyeL: { value: new T.Vector4(0.045, 1.65, 0.016, 0.009) },
@@ -737,7 +774,7 @@ export function toonUniforms(T: Three, mask: THREE.Texture, kit: { collarY?: num
     uFiEye: { value: new T.Vector4(0.0178, 0.0085, 0.0052, 0.06) }, uFiEye2: { value: new T.Vector4(0, 0, 0.0074, 1) }, uFiEye3: { value: new T.Vector4(0, 0.3, 1, 0) }, uFiEye4: { value: new T.Vector4(0.6, 0, 0, 0) },
     uFiBrowA: { value: new T.Vector4(0.0215, 0.0058, 0.0035, 0.003) }, uFiBrowB: { value: new T.Vector4(2.3, 0.02, 0.45, 0.8) },
     uFiMouth: { value: new T.Vector4(0.028, 0.0045, 0.006, 0.8) }, uFiMarks: { value: new T.Vector4(0, 0, 0, 0) }, uFiMole: { value: new T.Vector4(0, 0, 0, 1) },
-    uFiBeard: { value: new T.Vector4(0, 0, 0, 0) }, uFiBeard2: { value: new T.Vector4(0.5, 0, 0, 0) },
+    uFiHair: { value: new T.Vector4(-1, 0, 0, 0) }, uFiBeard: { value: new T.Vector4(0, 0, 0, 0) }, uFiBeard2: { value: new T.Vector4(0.5, 0, 0, 0) }, uFiBeard3: { value: new T.Vector4(0.02, 1.51, 0, 0) },
     uFiIris: { value: new T.Color("#4a2c17") }, uFiLip: { value: new T.Color("#9a5a4a") }, uFiBrowC: { value: new T.Color("#17120f") },
     uFiExA: { value: new T.Vector4(1, 0, 0, 0) }, uFiExB: { value: new T.Vector4(0, 0, 0, 0) }, uFiExC: { value: new T.Vector4(0.04, 0, 0, 0) }, uFiExD: { value: new T.Vector4(0, 0, 0, 0) },
   };
@@ -773,14 +810,15 @@ export function patchToonBody(T: Three, mat: THREE.MeshStandardMaterial, u: Reco
     sh.vertexShader = sh.vertexShader
       // TOON_AREST: a body rebuilt to other proportions (toon/proportions.ts) carries the file's own rest
       // as aRest; the kit lines, the number and the face are painted from it, so they stay on the body
-      .replace("#include <common>", "#include <common>\nvarying vec3 vRest;\nvarying vec3 vRestN;\n#ifdef TOON_AREST\nattribute vec3 aRest;\n#endif")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\n#ifdef TOON_AREST\nvRest = aRest;\n#else\nvRest = position;\n#endif\nvRestN = normal;");
+      .replace("#include <common>", "#include <common>\nvarying vec3 vRest;\nvarying vec3 vRestN;\n#ifdef TOON_AREST\nattribute vec3 aRest;\n#endif\n#ifdef TOON_BEARD\nattribute vec2 aBeard;\nvarying vec2 vBeard;\n#endif")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\n#ifdef TOON_AREST\nvRest = aRest;\n#else\nvRest = position;\n#endif\nvRestN = normal;\n#ifdef TOON_BEARD\nvBeard = aBeard;\n#endif");
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", `#include <common>${head}${TOON_HEAD}${FI_HEAD}`)
+      .replace("#include <common>", `#include <common>${head}${TOON_HEAD}${FI_HEAD}${INK_HEAD}`)
       // a far, small man (smallMen.ts SMALL_INK): the skin/hair map's mip bias fades out below fromPx drawing
       // pixels tall (the far mip is already coarse; the extra bias turned faces and hair into flat blocks)
       .replace("#include <map_fragment>", `float tnSmallFar = 1.0 - smoothstep(${SMALL_INK.toPx.toFixed(1)}, ${SMALL_INK.fromPx.toFixed(1)}, 1.8 / max(max(length(dFdx(vViewPosition)), length(dFdy(vViewPosition))), 1e-5));
-${(T.ShaderChunk as Record<string, string>).map_fragment.replace("texture2D( map, vMapUv )", "texture2D( map, vMapUv, uSmall.y * (1.0 - tnSmallFar) )")}${TOON_BODY}${accessories}`)
+float tnBig = smoothstep(${MATCH_BIG.fromPx.toFixed(1)}, ${MATCH_BIG.toPx.toFixed(1)}, 1.8 / max(max(length(dFdx(vViewPosition)), length(dFdy(vViewPosition))), 1e-5));
+${(T.ShaderChunk as Record<string, string>).map_fragment.replace("texture2D( map, vMapUv )", "texture2D( map, vMapUv, uSmall.y * (1.0 - tnSmallFar) * (1.0 - tnBig) )")}${TOON_BODY}${accessories}`)
       .replace("#include <lights_physical_pars_fragment>", lightsPars)
       // the shadow side: sky light a touch cooler (Style A's purple shadows)
       .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= vec3(0.9, 0.9, 1.06);\nreflectedLight.indirectDiffuse = tnSkinLight(reflectedLight.indirectDiffuse);")
@@ -836,15 +874,26 @@ ${(T.ShaderChunk as Record<string, string>).map_fragment.replace("texture2D( map
     // (no extra draw); never bright enough to bloom (the halo round white shorts).
     vec3 upV = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
     // a small man (uSmall.x, smallMen.ts flatCel): one sky tone and a hard sun step, no rim: 2 tones + the ink
-    float hK = uSmall.x > 0.5 ? 0.6 : dot(normal, upV) * 0.5 + 0.5;
-    vec3 hemi = mix(${v3(HOME_GROUND)}, ${v3(HOME_SKY)}, hK) * ${HOME_LIGHT.hemi.toFixed(2)} * vec3(0.9, 0.9, 1.06);
+    // (MATCH_BIG: that is for a man far away; close up he has his full shape back)
+    float hFlat = uSmall.x * (1.0 - tnBig);
+    float hK = mix(dot(normal, upV) * 0.5 + 0.5, 0.6, hFlat);
+    vec3 hemi = tnSkinLight(mix(uHomeGnd, uHomeSky, hK) * vec3(0.9, 0.9, 1.06));
     float hSd = dot(normal, normalize(uHomeSun));
     // a far, small man (smallMen.ts SMALL_INK): the step's edge softened over about a pixel, so it reads
     // as one clean band instead of specks; at SMALL_INK.fromPx drawing pixels tall and above, the hard step
     float hW = fwidth(hSd) * tnSmallFar + 1e-5;
-    vec3 hSun = uSmall.x > 0.5 ? vec3(mix(0.45, 1.0, smoothstep(0.2 - hW, 0.2 + hW, hSd))) : toonStep(hSd);
-    vec3 hl = diffuseColor.rgb * RECIPROCAL_PI * (hemi + hSun * ${v3(HOME_SUN)} * ${HOME_LIGHT.sun.toFixed(2)});
-    hl += (1.0 - uSmall.x) * step(0.72, tnF) * step(0.42, hSd) * 0.42 * vec3(1.0, 0.75, 0.45) * diffuseColor.rgb;
+    vec3 hSun;
+    if (uHomeK.x > 0.5) {
+      // a match man: one soft-edged step far away, two steps and a little roundness close up, and the stand's shade
+      float hSide = mix(uHomeK.z, 1.0, 0.32 * (1.0 - hFlat));
+      float hStep = smoothstep(0.12 - hW, 0.2 + hW, hSd);
+      float hRound = mix(1.0, 0.86 + 0.2 * clamp(hSd, 0.0, 1.0), 1.0 - hFlat);
+      hSun = vec3(mix(uHomeK.z, mix(1.0, hSide + (1.0 - hSide) * smoothstep(0.4, 0.62, hSd), 0.45 * (1.0 - hFlat)), hStep) * hRound);
+      hSun *= mix(uHomeK.y, 1.0, tnInSun);
+    } else hSun = uSmall.x > 0.5 ? vec3(mix(0.45, 1.0, smoothstep(0.2 - hW, 0.2 + hW, hSd))) : toonStep(hSd);
+    vec3 hSunC = uHomeK.x > 0.5 ? tnSkinLight(uHomeSunC) : uHomeSunC;
+    vec3 hl = diffuseColor.rgb * RECIPROCAL_PI * (hemi + hSun * hSunC);
+    hl += (1.0 - uHomeK.x) * (1.0 - uSmall.x) * step(0.72, tnF) * step(0.42, hSd) * 0.42 * vec3(1.0, 0.75, 0.45) * diffuseColor.rgb;
     // TOON_DARK_SKIN under the Home light too (17 Dec 2026, the story work's dark-skin fix ported to the match men:
     // before, this branch replaced the light and dropped it, so the darkest tones drew as one flat shape). The same
     // sheen and warm edge, from this branch's own light level; softer on a far, small man (flat cel, 35 px).
@@ -856,7 +905,7 @@ ${(T.ShaderChunk as Record<string, string>).map_fragment.replace("texture2D( map
         float hdNv = clamp(dot(normal, hdV), 0.0, 1.0);
         float hdSheen = pow(clamp(dot(normal, normalize(hdV + upV * 0.85)), 0.0, 1.0), 5.0);
         float hdEdge = pow(1.0 - hdNv, 2.5) * smoothstep(-0.3, 0.5, dot(normal, upV));
-        float hdE = dot(hemi + hSun * ${v3(HOME_SUN)} * ${HOME_LIGHT.sun.toFixed(2)}, vec3(0.3333)) * RECIPROCAL_PI;
+        float hdE = dot(hemi + hSun * hSunC, vec3(0.3333)) * RECIPROCAL_PI;
         vec3 hdHue = uSkinTone / max(dot(uSkinTone, hdY), 1e-4);
         vec3 hdWarm = mix(vec3(1.0, 0.86, 0.74), hdHue * vec3(1.0, 0.95, 0.9), 0.55);
         hl += hdK * hdE * (uDarkSkin.x * hdSheen + uDarkSkin.y * hdEdge) * hdWarm * RECIPROCAL_PI * 3.0;
@@ -881,10 +930,16 @@ else if (uSkinFx.y > 0.5 && tnSkin > 0.5) gl_FragColor = vec4(3.0, 0.0, 3.0, 1.0
 // per-channel ACES, and brown skin came out orange 237,131,45 under the floodlights; real/post.ts isMan takes both)
 else if (uSkinFx.x > 0.5 && tnTone > 0.5) gl_FragColor.a = ${TOON_SKIN_MARK.toFixed(2)};`)
       .replace("#include <tonemapping_fragment>", `#if defined( TONE_MAPPING ) && defined( TN_GRADE_SCREEN )
-if (tnTone > 0.5 && uSkinFx.z > 0.0) gl_FragColor.rgb = HgSkinToneMapping(gl_FragColor.rgb); else gl_FragColor.rgb = toneMapping(gl_FragColor.rgb);
+if ((tnTone > 0.5 && uSkinFx.z > 0.0) || uHomeK.x > 0.5) gl_FragColor.rgb = HgSkinToneMapping(gl_FragColor.rgb); else gl_FragColor.rgb = toneMapping(gl_FragColor.rgb);
 #else
 #include <tonemapping_fragment>
+#endif
+// Straight to the screen there is no pass to read the marks above, and the match canvas lets the page through: a man
+// marked 0.5 was half see-through on Low, washed out over the white page (Harry, 25 Dec 2026: "why are the players so
+// BRIGHT"). On the screen he is solid (or as faded as his material says).
+#ifdef TONE_MAPPING
+gl_FragColor.a = diffuseColor.a;
 #endif`);
   };
-  mat.customProgramCacheKey = () => "people3d-toon-v19";
+  mat.customProgramCacheKey = () => "people3d-toon-v23";
 }

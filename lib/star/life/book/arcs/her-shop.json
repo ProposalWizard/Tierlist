@@ -1,8 +1,8 @@
 {
  "id": "arc-her-shop",
- "title": "The opening",
+ "title": "The sign",
  "owner": "sister",
- "summary": "Your sister is opening a nail bar on the high street and wants you to cut the ribbon. It's the same Saturday as a home game, at nine in the morning. A season on, she's still open, or she isn't.",
+ "summary": "Your sister's opening a nail bar, and she'd like you to cut the ribbon. It's nine o'clock on a Saturday, and you've got a game. It'll take five minutes, she says. She's had the sign done already. You might want to ask her what it says.",
  "size": "medium",
  "about": {
   "who": [
@@ -33,19 +33,20 @@
  ],
  "vars": {
   "path": "none",
-  "went": 0
+  "went": 0,
+  "day": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "still-open",
-   "title": "Still open",
-   "text": "You cut the ribbon at your sister's shop. There's a photo of it behind the till."
+   "title": "Three weeks",
+   "text": "She's booked up three weeks in front. She says it's got nothing to do with the sign."
   },
   {
    "id": "the-sign",
-   "title": "The sign",
-   "text": "You missed the opening of your sister's shop. She opened it anyway, and she's doing fine."
+   "title": "Is he in?",
+   "text": "They still put their heads round the door and ask if you're in. You were in, one time. Nobody noticed."
   }
  ],
  "promises": {
@@ -62,13 +63,15 @@
    "keptBy": {
     "beat": "shp-2",
     "ends": [
-     "go"
+     "cut",
+     "hers",
+     "stay"
     ]
    },
-   "dueText": "The Saturday after next, at nine",
-   "remind": "\"Nine. Not ten past. I've got a photographer from the local paper and he charges by the hour.\"",
+   "dueText": "A week on Saturday, nine o'clock",
+   "remind": "\"nine. not ten past. the photographer charges by the hour\"",
    "kept": {
-    "text": "You said you'd cut her ribbon, and you did.",
+    "text": "\"You were on time,\" she says. \"I nearly fell off the step.\"",
     "npc": [
      {
       "slot": "sister",
@@ -77,7 +80,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd cut her ribbon.",
+    "text": "\"The photographer waited till ten,\" she says. \"He did the lamp post.\"",
     "npc": [
      {
       "slot": "sister",
@@ -97,12 +100,12 @@
  "beats": [
   {
    "id": "shp-1",
-   "title": "The ribbon",
+   "title": "Only a ribbon",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-shp-1",
-    "title": "The ribbon",
+    "title": "Only a ribbon",
     "category": "family",
     "place": "home:sofa",
     "size": "medium",
@@ -116,7 +119,7 @@
      ]
     },
     "setup": [
-     "{sister.name} has spent her savings on a nail bar on the high street, between the bakery and the bookies. She opens the Saturday after next and she wants you to cut the ribbon."
+     "{sister.short} rings. She's put all her savings into a nail bar on the high street, and she's up a ladder in it. There's a man drilling."
     ],
     "talk": {
      "start": "r1",
@@ -124,53 +127,53 @@
       "r1": {
        "who": "sister",
        "say": [
-        "\"Nine in the morning. Five minutes. People will come if you come. Please. I've done the sign in the club colours.\""
+        "\"What are you doing a week on Saturday?\" she says. \"At nine? It's only a ribbon. It's five minutes.\" The drill goes. \"I'VE HAD THE SIGN DONE,\" she shouts."
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"I'll be there. Nine.\"",
+         "label": "\"Nine o'clock. All right.\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-ribbon"
         },
         {
+         "id": "sign",
+         "label": "\"What does it say?\"",
+         "tone": "calm",
+         "goto": "r2"
+        },
+        {
          "id": "game",
          "label": "\"I've got a game that day.\"",
          "tone": "honest",
-         "goto": "r2"
-        },
-        {
-         "id": "money",
-         "label": "\"Do you need money for it?\"",
-         "tone": "kind",
          "goto": "r3"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "goto": "r2"
+         "id": "money",
+         "label": "\"Are you all right for money?\"",
+         "tone": "kind",
+         "goto": "r4"
         }
        ]
       },
       "r2": {
        "who": "sister",
        "say": [
-        "\"At three. It's at three. This is at nine.\""
+        "\"It's a nice sign,\" she says. \"It's big.\" The drill goes again. \"So that's a yes, is it?\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"Okay. Nine. I promise.\"",
+         "id": "yes2",
+         "label": "\"Yeah, go on. Nine.\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-ribbon"
         },
         {
-         "id": "no",
-         "label": "\"I can't risk it.\"",
-         "tone": "calm",
+         "id": "no2",
+         "label": "\"Not on the day of a game.\"",
+         "tone": "honest",
          "end": "no"
         }
        ]
@@ -178,15 +181,42 @@
       "r3": {
        "who": "sister",
        "say": [
-        "\"No. I want my brother there with some scissors.\""
+        "\"I know you've got a game,\" she says. \"I've got a shop.\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"Nine. I'll bring scissors.\"",
+         "id": "yes3",
+         "label": "\"Nine. I'll be there.\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-ribbon"
+        },
+        {
+         "id": "no3",
+         "label": "\"I can't. Sorry.\"",
+         "tone": "calm",
+         "end": "no"
+        }
+       ]
+      },
+      "r4": {
+       "who": "sister",
+       "say": [
+        "The drill stops. \"I got a loan,\" she says. \"It's fine. It was easy.\" She's coming down the ladder. \"The man at the bank wanted your autograph.\""
+       ],
+       "replies": [
+        {
+         "id": "yes4",
+         "label": "\"What time d'you want me?\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-ribbon"
+        },
+        {
+         "id": "no4",
+         "label": "\"I've got a game, though.\"",
+         "tone": "honest",
+         "goto": "r3"
         }
        ]
       }
@@ -194,7 +224,7 @@
      "ends": {
       "yes": [
        {
-        "text": "She screams down the phone and then hangs up to tell the photographer.",
+        "text": "She shouts it to the man with the drill. You can hear him. \"Who?\" he says.",
         "npc": [
          {
           "slot": "sister",
@@ -210,7 +240,7 @@
       ],
       "no": [
        {
-        "text": "\"Fine.\" She doesn't sound fine. She sends you a photo of the sign anyway.",
+        "text": "\"Fine,\" she says. \"No, no. Fine.\" She holds the phone up so you can listen to the drill.",
         "npc": [
          {
           "slot": "sister",
@@ -235,12 +265,11 @@
      }
     ]
    },
-   "hint": "Your sister is opening a shop",
-   "cutscene": "cs-drive-call"
+   "hint": "Your sister's ringing from up a ladder"
   },
   {
    "id": "shp-2",
-   "title": "Nine o'clock",
+   "title": "Quarter to nine",
    "stage": "3d",
    "after": {
     "beat": "shp-1",
@@ -252,7 +281,7 @@
    "n": 2,
    "event": {
     "id": "arc-shp-2",
-    "title": "Nine o'clock",
+    "title": "Quarter to nine",
     "category": "family",
     "place": "town:high-street",
     "size": "medium",
@@ -270,24 +299,81 @@
      ]
     },
     "setup": [
-     "Saturday, quarter to nine. The high street is cold. You can see the shop from your car: a red ribbon, about twelve people, and your sister checking her phone."
+     "Quarter to nine, Saturday. There's a ribbon, and there's about sixty people. The sign's eight feet long. Nails by {you.short}'s Sister, it says."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "go",
-      "label": "Get out and cut it.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "sister",
+      "pick": "sister"
+     }
+    ],
+    "talk": {
+     "start": "o1",
+     "nodes": {
+      "o1": {
+       "who": "sister",
+       "say": [
+        "\"It was cheaper with your name on,\" she says. \"The man did me a deal.\" They've all got something for you to sign. Nobody's looking at her. She's got new shoes on. She gives you the scissors."
+       ],
+       "replies": [
+        {
+         "id": "cut",
+         "label": "Cut it.",
+         "tone": "calm",
+         "end": "cut"
+        },
+        {
+         "id": "hers",
+         "label": "Give her the scissors back.",
+         "tone": "kind",
+         "end": "hers"
+        },
+        {
+         "id": "stay",
+         "label": "\"I'll sign things inside. Come on.\"",
+         "tone": "confident",
+         "end": "stay"
+        },
+        {
+         "id": "off",
+         "label": "\"I can't stop. I've got to go.\"",
+         "tone": "cold",
+         "end": "off"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "cut": [
        {
-        "text": "You cut it on the dot of nine. The twelve people become sixty. The man from the local paper gets a photo of your sister crying and laughing at the same time.",
+        "text": "Sixty people take your photo. Then you go, and they go. One woman goes in. She wants to know if there's a toilet.",
         "effects": {
          "fans": 2
         },
         "npc": [
          {
           "slot": "sister",
-          "respect": 4,
-          "bond": 14
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "went": 1,
+          "day": "cut"
+         }
+        }
+       }
+      ],
+      "hers": [
+       {
+        "text": "\"It's your shop,\" you say. So she cuts it. She does it a bit crooked, and there's a bit of a clap. About half of them go home. You can see her counting.",
+        "npc": [
+         {
+          "slot": "sister",
+          "bond": 14,
+          "respect": 4
          }
         ],
         "remember": [
@@ -299,28 +385,60 @@
         ],
         "arc": {
          "set": {
-          "went": 1
+          "went": 1,
+          "day": "hers"
          }
         }
        }
-      ]
-     },
-     {
-      "id": "drive",
-      "label": "Drive on to the ground.",
-      "tone": "cold",
-      "outcomes": [
+      ],
+      "stay": [
        {
-        "text": "You drive on. She cuts it herself at twenty past. The photo in the paper is her and the baker.",
+        "text": "You sit at her counter and you sign things. You've got to book a nail to get one. That's her rule, she's only just made it up. She gets nineteen bookings. You get to the ground at ten past eleven, and the meeting was at eleven.",
+        "effects": {
+         "boss": -5
+        },
+        "npc": [
+         {
+          "slot": "sister",
+          "bond": 10,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "sister",
+          "tag": "cut-the-ribbon-at-my-shop",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "went": 1,
+          "day": "stay"
+         }
+        }
+       }
+      ],
+      "off": [
+       {
+        "text": "You give her the scissors and you get back in the car. \"Is that it?\" says a man at the front. She's still got her arm out.",
         "npc": [
          {
           "slot": "sister",
           "bond": -12
          }
         ],
+        "remember": [
+         {
+          "slot": "sister",
+          "tag": "missed-my-opening",
+          "strength": 2
+         }
+        ],
         "arc": {
          "set": {
-          "went": 0
+          "went": 0,
+          "day": "off"
          }
         },
         "promiseBroken": [
@@ -329,32 +447,25 @@
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "sister",
-      "pick": "sister"
-     }
-    ]
+    }
    },
-   "hint": "Your sister's opening"
+   "hint": "Saturday morning, your sister's shop"
   },
   {
    "id": "shp-3",
-   "title": "A season on",
+   "title": "Fourth one today",
    "stage": "3d",
    "after": {
     "beat": "shp-1",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     5,
+     10
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-shp-3",
-    "title": "A season on",
+    "title": "Fourth one today",
     "category": "family",
     "place": "town:high-street",
     "size": "medium",
@@ -369,53 +480,126 @@
      ]
     },
     "setup": [
-     "A season on. You walk past the nail bar on the high street.",
-     "{if arc.went==1}There's a queue. The photo of you with the scissors is behind the till.{/if}",
-     "{if arc.went==0}There's a queue. The photo behind the till is your sister and the baker.{/if}"
+     "You're going past {sister.short}'s shop, so you go in. The sign's still up. She's got her head down, doing a man's left hand.",
+     "{if arc.day=='off'}\"Oh, look,\" she says to the hand. \"He's got five minutes.\"{/if}{if arc.day=='none'}\"You found it, then,\" she says.{/if}",
+     "{if arc.day=='cut'}There's a woman in the other chair. It's the one who wanted the toilet.{/if}{if arc.day=='stay'}You signed her counter, that day. It won't come off.{/if}",
+     "{if arc.day=='hers'}The ribbon's still up. She's stuck it round the mirror.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "in",
-      "label": "Go in.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.went==1",
-        "text": "She does your nails for free while you sit there. You let her paint one in the club colours.",
-        "npc": [
-         {
-          "slot": "sister",
-          "bond": 6
-         }
-        ],
-        "arc": {
-         "end": "still-open"
+      "slot": "sister",
+      "pick": "sister"
+     }
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "sister",
+       "say": [
+        "The door goes. \"Is he in?\" says a woman. She's looking straight at you. \"You've just missed him,\" says your sister. The woman goes. \"That's the fourth one today,\" says your sister."
+       ],
+       "replies": [
+        {
+         "id": "come",
+         "label": "\"Do any of them have their nails done?\"",
+         "tone": "calm",
+         "goto": "n2"
         },
-        "cutscene": "cs-car-park"
-       },
-       {
-        "text": "She does your nails without talking. Then she talks. It takes an hour.",
-        "npc": [
-         {
-          "slot": "sister",
-          "bond": 8
-         }
-        ],
-        "arc": {
-         "end": "the-sign"
+        {
+         "id": "down",
+         "label": "\"Take my name off it.\"",
+         "tone": "honest",
+         "goto": "n3"
         },
-        "cutscene": "cs-car-park"
-       }
-      ]
+        {
+         "id": "nails",
+         "label": "Put your hand on the table.",
+         "tone": "kind",
+         "end": "nails"
+        }
+       ]
+      },
+      "n2": {
+       "who": "sister",
+       "say": [
+        "She wipes the table. She's already wiped it. \"What do you want, anyway?\" she says. \"I'm not doing your feet.\""
+       ],
+       "replies": [
+        {
+         "id": "down2",
+         "label": "\"Take my name down.\"",
+         "tone": "honest",
+         "goto": "n3"
+        },
+        {
+         "id": "nails2",
+         "label": "\"Just a hand, then.\"",
+         "tone": "kind",
+         "end": "nails"
+        }
+       ]
+      },
+      "n3": {
+       "who": "sister",
+       "say": [
+        "\"That sign was four hundred quid,\" she says. She has a look at it through the window. It's back to front from in here."
+       ],
+       "replies": [
+        {
+         "id": "paint",
+         "label": "\"Have you got any paint?\"",
+         "tone": "confident",
+         "end": "paint"
+        },
+        {
+         "id": "new",
+         "label": "\"Get a new one. I'm paying.\"",
+         "tone": "kind",
+         "end": "new",
+         "cost": {
+          "moneyWeeks": 2
+         }
+        }
+       ]
+      }
      },
-     {
-      "id": "wave",
-      "label": "Wave through the window.",
-      "tone": "calm",
-      "outcomes": [
+     "ends": {
+      "paint": [
        {
-        "if": "arc.went==1",
-        "text": "She waves the scissors at you.",
+        "text": "She does it on the Sunday, off the steps. She only paints your name out. So now it says Nails by Sister. Two people have asked her if she's a nun.",
+        "npc": [
+         {
+          "slot": "sister",
+          "bond": 10,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "still-open"
+        }
+       }
+      ],
+      "new": [
+       {
+        "text": "She picks it herself. It's only got her name on, and it's tiny. You have to cross the road to read it. She keeps crossing the road.",
+        "npc": [
+         {
+          "slot": "sister",
+          "bond": 8,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "still-open"
+        }
+       }
+      ],
+      "nails": [
+       {
+        "text": "She does all ten of them red. \"It's gel,\" she says. \"It doesn't come off. That's the point of gel.\" The gaffer sees them at training. He doesn't say anything. He looks at his own.",
         "npc": [
          {
           "slot": "sister",
@@ -423,98 +607,14 @@
          }
         ],
         "arc": {
-         "end": "still-open"
-        },
-        "cutscene": "cs-doorstep"
-       },
-       {
-        "text": "She waves. She's busy.",
-        "npc": [
-         {
-          "slot": "sister",
-          "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "sister",
-          "tag": "missed-my-opening",
-          "strength": 1
-         }
-        ],
-        "arc": {
          "end": "the-sign"
-        },
-        "cutscene": "cs-doorstep"
+        }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "sister",
-      "pick": "sister"
-     }
-    ]
+    }
    },
-   "hint": "A season on, your sister's shop"
-  },
-  {
-   "id": "her-shop-cs-seen",
-   "title": "The high street",
-   "hint": "The high street",
-   "after": {
-    "beat": "shp-1",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-drive-past",
-   "event": {
-    "id": "arc-her-shop-cs-seen",
-    "title": "The high street",
-    "category": "story",
-    "place": "home:sofa",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "sister",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "The high street on the way in. Your sister's shop front with the shutter half up, the sign still in bubble wrap."
-    ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
-       {
-        "text": "She sees your car and holds up the scissors.",
-        "npc": [
-         {
-          "slot": "sister",
-          "bond": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "sister",
-      "pick": "sister"
-     }
-    ]
-   }
+   "hint": "You're going past your sister's shop"
   }
  ]
 }

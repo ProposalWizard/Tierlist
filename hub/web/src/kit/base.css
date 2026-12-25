@@ -1,0 +1,71 @@
+/* The look, in one place. Every colour and size on the site comes from here. The profile's own colour is --tint. */
+:root {
+  color-scheme: light dark;
+  --tint: #14432a;
+  --bar: var(--tint);
+}
+/* A part that is dark in both looks (the player) carries data-dark. The colours are worked out again there: once at the top is not enough in the built site. */
+[data-dark] { color-scheme: dark; }
+:root, [data-dark] {
+  --bg: light-dark(#ffffff, #111412);
+  --soft: light-dark(#f3f5f1, #1b201c);
+  --soft2: light-dark(#e8ece6, #262d28);
+  --raise: light-dark(#ffffff, #191e1a);
+  --line: light-dark(#dfe3de, #2c332e);
+  --edge: light-dark(#bfc7bf, #4a544c);
+  --ink: light-dark(#141714, #eef1ec);
+  --dim: light-dark(#5b635c, #a3aca4);
+  --act: light-dark(var(--tint), oklch(from var(--tint) .83 .1 h));
+  --onact: light-dark(#ffffff, oklch(from var(--tint) .2 .05 h));
+  --wash: light-dark(oklch(from var(--tint) .955 .022 h), oklch(from var(--tint) .3 .045 h));
+  --pop: #ffcf3f;
+  --good: light-dark(#1b6b3f, #86d6a4);
+  --warn: light-dark(#8a4b00, #ffc46b);
+  --bad: light-dark(#b3261e, #ff9d93);
+  --goodwash: light-dark(#e6f4ea, #17301f);
+  --warnwash: light-dark(#fdf1dc, #35280f);
+  --badwash: light-dark(#fdeceb, #3a1a17);
+  --shade: light-dark(#14171426, #00000080);
+}
+:root {
+  --r: 9px;
+  --r2: 12px;
+  --side: 216px;
+  --foot: 0px;
+  --body: "Inter Variable", system-ui, sans-serif;
+  --head: "Inter Tight Variable", "Inter Variable", system-ui, sans-serif;
+}
+:root[data-look="light"] { color-scheme: light; }
+:root[data-look="dark"] { color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { height: 100%; -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; background: var(--bg); }
+/* The strip where the scroll bar was goes as dark as the page behind the window. */
+html:has(dialog[open]) { overflow: hidden; background: color-mix(in srgb, var(--bg) 40%, #000); }
+body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--body); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+#root { min-height: 100dvh; }
+h1, h2, h3, h4 { font-family: var(--head); font-weight: 700; line-height: 1.12; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(28px, 4vw, 38px); letter-spacing: -.01em; }
+h2 { font-size: 21px; }
+h3 { font-size: 17px; }
+p, ul, ol, figure, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; text-underline-offset: 3px; }
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; text-align: inherit; touch-action: manipulation; }
+:disabled { cursor: default; }
+img, video, svg, canvas { display: block; max-width: 100%; }
+small { font-size: 14px; }
+::placeholder { color: var(--dim); opacity: 1; }
+:focus-visible { outline: 3px solid var(--act); outline-offset: 2px; border-radius: 4px; }
+::selection { background: color-mix(in oklab, var(--act) 28%, transparent); }
+[hidden] { display: none !important; }
+.dim { color: var(--dim); }
+.s { font-size: 14px; }
+.nums { font-variant-numeric: tabular-nums; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.stack { display: grid; gap: 12px; align-content: start; }
+.cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 860px) { :root { --foot: calc(60px + env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }

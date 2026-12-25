@@ -2,8 +2,8 @@
  {
   "k": "G1",
   "c": "OPEN · OVER THE TWO GAMES (voice-over, film LAST)",
-  "q": "Record after the builds. Claude cuts it over the best and the worst real moment of each game.",
-  "t": "This is Football Manager 27, made by ChatGPT. And this one's made by Claude. One prompt, two hours, no help from me."
+  "q": "Record after the builds. Claude puts both match screens on screen, side by side, before you finish the first sentence.",
+  "t": "This is Football Manager 27, made by ChatGPT. And this one's made by Claude. Same prompt, two hours each, and I didn't write a line of code."
  },
  {
   "k": "M0",
@@ -44,8 +44,8 @@
  {
   "k": "R2",
   "c": "F02 · OPEN + RULES (DJI, to camera)",
-  "q": "That is all the rules. The rest is explained when it happens.",
-  "t": "I play eight challenges on each game, for forty points, and the last one is getting myself sacked. The judges have the other sixty."
+  "q": "Challenge card on screen with a PADLOCK on number eight. Do not say what it is. That is all the rules.",
+  "t": "I play eight challenges on each game, for forty points. You'll see the first seven now. Number eight stays locked till the end. The judges have the other sixty."
  },
  {
   "k": "W1",
@@ -90,6 +90,12 @@
   "t": "That's an hour. Let's see what we've got."
  },
  {
+  "k": "Z1",
+  "c": "F06 · ROUND 1 FIRST PLAY (OBS)",
+  "q": "In EACH game: say whose game it is, start the next match, then hands off for 10 seconds at normal speed. This line only tells the cutter where to look. It is not in the video.",
+  "t": "Same shot. Round one."
+ },
+ {
   "k": "E2",
   "c": "F06 · ROUND 1 FIRST PLAY (OBS)",
   "q": "After playing both. Say it honestly. We come back to this line at the end.",
@@ -108,10 +114,22 @@
   "t": "Okay, [AI] actually got worse."
  },
  {
+  "k": "Z2",
+  "c": "F08 · ROUND 3 (OBS)",
+  "q": "In EACH game: say whose game it is, start the next match, then hands off for 10 seconds at normal speed. This line only tells the cutter where to look. It is not in the video.",
+  "t": "Same shot. Round two."
+ },
+ {
   "k": "N4",
   "c": "F08 · ROUND 3 (OBS)",
   "q": "Paste the round 3 message in both. Send CLAUDE first. Timer = 30:00.",
   "t": "Last round, and they both get the same message. Make me want to play one more game."
+ },
+ {
+  "k": "Z3",
+  "c": "F09 · THE LADDER (OBS + webcam)",
+  "q": "In EACH game: say whose game it is, start the next match, then hands off for 10 seconds at normal speed. This line only tells the cutter where to look. It is not in the video.",
+  "t": "Same shot. Round three."
  },
  {
   "k": "L0",
@@ -135,7 +153,7 @@
   "k": "L3",
   "c": "F09 · THE LADDER (OBS + webcam)",
   "q": "Pay over his value if you need to.",
-  "t": "Three. A proper signing. He has to turn up in my squad."
+  "t": "Three. A proper signing. And he has to start my next game."
  },
  {
   "k": "L4",
@@ -170,7 +188,7 @@
  {
   "k": "L8",
   "c": "F09 · THE LADDER (OBS + webcam)",
-  "q": "New save, worst team you can pick. One season at most.",
+  "q": "The padlock opens. New save, worst team you can pick. One season at most. If the board will not sack you, keep going and keep every failed try in: this is the chase of the video.",
   "t": "And eight. New save, and I'm taking United down on purpose until somebody sacks me."
  },
  {
@@ -232,5 +250,17 @@
   "c": "F12 · THE END (DJI)",
   "q": "Last words of the video (RUL-KIB-005).",
   "t": "Follow for more."
+ },
+ {
+  "k": "SH1",
+  "c": "THE SHORT (voice-over, any time)",
+  "q": "For the 30-second short. Over both title screens.",
+  "t": "One of these was made by Claude and the other one by ChatGPT, and they had two hours each."
+ },
+ {
+  "k": "SH2",
+  "c": "THE SHORT (voice-over, any time)",
+  "q": "For the 30-second short. It stops just before the second game answers your £1 bid.",
+  "t": "What it said back is in the full video."
  }
 ]

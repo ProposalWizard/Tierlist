@@ -1,14 +1,13 @@
 {
  "id": "arc-the-contract-year",
- "title": "The contract year",
+ "title": "What's in June?",
  "owner": "agent",
- "summary": "Your deal runs out in the summer. {agent.short} rings in pre-season with a plan. The club makes an offer at Christmas, the January window rattles, and by the last day you have to choose: the pen, or the door.",
+ "summary": "{agent.short} rings at ten at night, frying something. There's a line in your deal: in June, either side can walk. The gaffer asks if you rent your house. The offer gets damp. And whatever you do, never say you're happy.",
  "size": "medium",
  "about": {
   "who": [
    "agent",
-   "manager",
-   "partner"
+   "manager"
   ],
   "tone": [
    "tense",
@@ -37,11 +36,6 @@
   {
    "slot": "manager",
    "pick": "manager"
-  },
-  {
-   "slot": "partner",
-   "pick": "partner",
-   "optional": true
   }
  ],
  "vars": {
@@ -53,42 +47,42 @@
  "ends": [
   {
    "id": "signed-on",
-   "title": "Signed on",
-   "text": "You signed a new deal before the summer. Same peg, better money."
+   "title": "Three more years",
+   "text": "Three more years. You can still see where the water got in on page two."
   },
   {
    "id": "loyal-rate",
    "title": "The loyal rate",
-   "text": "You signed for less than you could have got, because you wanted to stay. The fans know it."
+   "text": "The other lot would have paid you more. The gaffer's never mentioned it. Your parking space has moved nearer the door."
   },
   {
    "id": "free-agent",
    "title": "On a free",
-   "text": "You let the contract run out and walked away on a free. The summer is yours to sell."
+   "text": "Your deal ran out in June. There's a plastic plant on your windowsill, and you've started watering it."
   },
   {
    "id": "the-big-one",
-   "title": "The big one",
-   "text": "You held out and the club blinked. The biggest deal in the dressing room, and everyone knows that too."
+   "title": "Half as much again",
+   "text": "Half as much again. The lads have started putting the bill down next to you."
   }
  ],
  "promises": {
   "p-cy-sign": {
    "id": "p-cy-sign",
    "to": "manager",
-   "text": "Sign the new deal when the gaffer sorts it",
+   "text": "Sign it when the gaffer puts it in front of you",
    "due": {
-    "beat": "cy-6-summer"
+    "beat": "cy-3-offer"
    },
    "keptBy": {
-    "beat": "cy-6-summer",
+    "beat": "cy-3-offer",
     "ends": [
      "sign"
     ]
    },
-   "dueText": "By the summer",
+   "dueText": "When there's something to sign",
    "kept": {
-    "text": "You said you'd sign, and you did.",
+    "text": "The gaffer tells the canteen. He tells the bus driver. He tells you.",
     "npc": [
      {
       "slot": "manager",
@@ -105,7 +99,7 @@
     ]
    },
    "broken": {
-    "text": "You told him you were staying. You didn't.",
+    "text": "\"You said you'd sign,\" he says, to the plant.",
     "effects": {
      "boss": -4
     },
@@ -130,14 +124,14 @@
  "beats": [
   {
    "id": "cy-1-call",
-   "title": "The call",
+   "title": "What's in June?",
    "stage": "phone",
-   "hint": "Your agent rings",
+   "hint": "Your agent's ringing. It's ten at night",
    "n": 1,
    "cutscene": "cs-sofa-text",
    "event": {
     "id": "arc-cy-1-call",
-    "title": "The call",
+    "title": "What's in June?",
     "category": "story",
     "place": "home:sofa",
     "size": "medium",
@@ -151,7 +145,7 @@
      ]
     },
     "setup": [
-     "Pre-season. {agent.name} rings at ten at night, which means it's about money."
+     "Ten at night. Your phone rings. {agent.short}."
     ],
     "talk": {
      "start": "a1",
@@ -159,26 +153,88 @@
       "a1": {
        "who": "agent",
        "say": [
-        "\"Your deal's up in June. This is the year. We can sign early and be safe, or run it down and let them sweat. What do you want?\""
+        "\"You in bed? Get up. No, nothing's wrong. June. What's in June?\" Something is frying."
+       ],
+       "replies": [
+        {
+         "id": "bday",
+         "label": "\"My birthday?\"",
+         "tone": "confident",
+         "goto": "a2",
+         "set": [
+          "bday"
+         ]
+        },
+        {
+         "id": "deal",
+         "label": "\"My contract.\"",
+         "tone": "honest",
+         "goto": "a2",
+         "set": [
+          "deal"
+         ]
+        },
+        {
+         "id": "eat",
+         "label": "\"Are you eating?\"",
+         "tone": "calm",
+         "goto": "a2",
+         "set": [
+          "eat"
+         ]
+        }
+       ]
+      },
+      "a2": {
+       "who": "agent",
+       "say": [
+        "{if said:bday}\"Is it? No.\"{/if}{if said:deal}\"Go on, then, what about it?\"{/if}{if said:eat}\"I'm cooking. I cook now.\"{/if} He's looking for something. \"Right. Page nine.\"",
+        "\"June, either side can walk. You or them. So they're gonna ring, yeah? When they ring, what are you?\""
+       ],
+       "replies": [
+        {
+         "id": "happy",
+         "label": "\"Happy?\"",
+         "tone": "honest",
+         "goto": "a3",
+         "set": [
+          "happy"
+         ]
+        },
+        {
+         "id": "asleep",
+         "label": "\"Asleep.\"",
+         "tone": "confident",
+         "goto": "a3",
+         "set": [
+          "asleep"
+         ]
+        }
+       ]
+      },
+      "a3": {
+       "who": "agent",
+       "say": [
+        "{if said:happy}\"You're not *happy*. Never say happy.\"{/if}{if said:asleep}\"Good. That's good. Just never say happy.\"{/if} A smoke alarm goes off. He talks over it. \"So what am I telling them?\""
        ],
        "replies": [
         {
          "id": "stay",
-         "label": "\"Get me a new deal here. I'm happy.\"",
+         "label": "\"Tell them I'm happy.\"",
          "tone": "humble",
          "end": "stay",
          "told": "sign-early"
         },
         {
          "id": "sweat",
-         "label": "\"Let them sweat.\"",
+         "label": "\"Tell them I'm thinking.\"",
          "tone": "confident",
          "end": "sweat",
          "told": "let-them-sweat"
         },
         {
          "id": "wait",
-         "label": "\"Let's see how the season goes.\"",
+         "label": "\"Tell them we'll see.\"",
          "tone": "calm",
          "end": "wait",
          "told": "see-how"
@@ -189,7 +245,7 @@
      "ends": {
       "stay": [
        {
-        "text": "\"Happy doesn't pay my bills,\" he says, but he writes it down.",
+        "text": "There's a long scrape, like a pan going in a bin. \"Just don't say it to anyone else,\" he says.",
         "npc": [
          {
           "slot": "agent",
@@ -201,13 +257,12 @@
          "set": {
           "plan": "stay"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "sweat": [
        {
-        "text": "You can hear him smiling down the phone. \"That's my boy.\"",
+        "text": "\"That's my boy,\" he says. \"Ow. That's my boy.\"",
         "npc": [
          {
           "slot": "agent",
@@ -218,13 +273,12 @@
          "set": {
           "plan": "sweat"
          }
-        },
-        "cutscene": "cs-drive-call"
+        }
        }
       ],
       "wait": [
        {
-        "text": "\"Season goes well, we're rich. Season goes badly, we're on a free. Fine.\"",
+        "text": "\"We'll see,\" he says. \"We'll *see*.\" He's still trying it out when the line goes.",
         "npc": [
          {
           "slot": "agent",
@@ -250,20 +304,15 @@
      {
       "slot": "manager",
       "pick": "manager"
-     },
-     {
-      "slot": "partner",
-      "pick": "partner",
-      "optional": true
      }
     ]
    }
   },
   {
    "id": "cy-2-gaffer",
-   "title": "The gaffer asks",
+   "title": "The plant",
    "stage": "3d",
-   "hint": "The gaffer asks about your future",
+   "hint": "The gaffer wants to know about your house",
    "n": 2,
    "after": {
     "beat": "cy-1-call",
@@ -278,7 +327,7 @@
    ],
    "event": {
     "id": "arc-cy-2-gaffer",
-    "title": "The gaffer asks",
+    "title": "The plant",
     "category": "story",
     "place": "club:office",
     "size": "medium",
@@ -292,7 +341,7 @@
      ]
     },
     "setup": [
-     "Autumn. You're {season.position}, you've {season.goals} goals. The gaffer shuts the office door."
+     "The gaffer's watering the plant on his desk. The plant's plastic."
     ],
     "talk": {
      "start": "g1",
@@ -300,26 +349,62 @@
       "g1": {
        "who": "manager",
        "say": [
-        "{if told(sign-early)}\"Your agent says you want to sign early.\"{/if}{if told(let-them-sweat)}\"Your agent has been on, playing games. I want it from you.\"{/if}{if told(see-how)}\"Your agent says you're seeing how the season goes.\"{/if}",
-        "\"Straight question. Are you staying? I'm building next season and I need to know if you're in it.\""
+        "\"That house of yours. D'you rent it?\""
+       ],
+       "replies": [
+        {
+         "id": "why",
+         "label": "\"Why, are you moving in?\"",
+         "tone": "confident",
+         "goto": "g2",
+         "set": [
+          "why"
+         ]
+        },
+        {
+         "id": "agent",
+         "label": "\"Has my agent rung you?\"",
+         "tone": "honest",
+         "goto": "g2",
+         "set": [
+          "agent"
+         ]
+        },
+        {
+         "id": "plant",
+         "label": "\"That's plastic, gaffer.\"",
+         "tone": "calm",
+         "goto": "g2",
+         "set": [
+          "plant"
+         ]
+        }
+       ]
+      },
+      "g2": {
+       "who": "manager",
+       "say": [
+        "{if said:why}\"I'm only asking. Do you rent it?\"{/if}{if said:agent}\"Did I say agent?\"{/if}{if said:plant}\"It was a present.\"{/if} He carries on watering it.",
+        "{if told(sign-early)}\"Anyway. He says you're 'not unhappy'. What's that when it's at home?\"{/if}",
+        "{if told(let-them-sweat)}\"Anyway. He says you're thinking. What about?\"{/if}{if told(see-how)}\"Anyway. He says 'we'll see'. He said it four times.\"{/if}"
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"I'm staying, gaffer. Sort the paper and I'll sign.\"",
+         "label": "\"Put it in front of me. I'll sign.\"",
          "tone": "humble",
          "end": "yes",
          "promise": "p-cy-sign"
         },
         {
          "id": "depends",
-         "label": "\"Depends on the offer.\"",
+         "label": "\"Depends what's on it.\"",
          "tone": "honest",
          "end": "depends"
         },
         {
-         "id": "agent",
-         "label": "\"Speak to my agent.\"",
+         "id": "ask",
+         "label": "\"You'd have to ask him.\"",
          "tone": "cold",
          "end": "agent"
         }
@@ -329,131 +414,9 @@
      "ends": {
       "yes": [
        {
-        "text": "He stands up and shakes your hand across the desk. \"That's all I wanted.\"",
+        "text": "\"Good,\" he says. There's water all over the desk. \"Traffic all right, was it?\" {agent.short} rings you four times before lunch.",
         "effects": {
          "boss": 4
-        },
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": 4,
-          "respect": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "offer": "promised"
-         }
-        },
-        "cutscene": "cs-handshake"
-       }
-      ],
-      "depends": [
-       {
-        "text": "\"Fair enough,\" he says. \"At least you're honest.\"",
-        "npc": [
-         {
-          "slot": "manager",
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "offer": "depends"
-         }
-        }
-       }
-      ],
-      "agent": [
-       {
-        "text": "He nods slowly. \"Right. I'll get the chairman to speak to him, then.\" He doesn't look at you on the way out.",
-        "effects": {
-         "boss": -3
-        },
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": -4,
-          "respect": -2
-         }
-        ],
-        "arc": {
-         "set": {
-          "offer": "agent"
-         }
-        },
-        "cutscene": "cs-drive-past"
-       }
-      ]
-     }
-    },
-    "choices": [],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "agent",
-      "pick": "agent"
-     },
-     {
-      "slot": "manager",
-      "pick": "manager"
-     },
-     {
-      "slot": "partner",
-      "pick": "partner",
-      "optional": true
-     }
-    ]
-   }
-  },
-  {
-   "id": "cy-3-offer",
-   "title": "The offer",
-   "stage": "screen",
-   "gameScreen": "contract",
-   "hint": "The club's offer",
-   "n": 3,
-   "after": {
-    "beat": "cy-1-call",
-    "weeks": [
-     3,
-     7
-    ]
-   },
-   "requires": [
-    "thisSeason",
-    "phase:christmas || phase:january"
-   ],
-   "event": {
-    "id": "arc-cy-3-offer",
-    "title": "The offer",
-    "category": "story",
-    "place": "club:office",
-    "size": "medium",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "manager",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "The club's offer is on the desk. You're {season.position}.",
-     "{if position<=4}They know what you're worth. The number's big.{/if}{if inDropZone}You're in the drop, and the number reads like it.{/if}{if !inDropZone && position>4}The number is fine. Just fine.{/if}"
-    ],
-    "choices": [
-     {
-      "id": "sign",
-      "label": "Sign it now.",
-      "tone": "humble",
-      "outcomes": [
-       {
-        "text": "You sign. The gaffer gets the club photographer in from the car park.",
-        "effects": {
-         "boss": 4,
-         "fans": 3
         },
         "npc": [
          {
@@ -468,28 +431,150 @@
         ],
         "arc": {
          "set": {
-          "offer": "signed"
+          "offer": "promised"
          }
-        },
-        "contract": {
-         "years": 3,
-         "wagePct": 10
-        },
-        "cutscene": "cs-handshake"
+        }
        }
-      ]
-     },
-     {
-      "id": "hold",
-      "label": "Leave it on the desk. You'll talk in the summer.",
-      "tone": "confident",
-      "outcomes": [
+      ],
+      "depends": [
        {
-        "text": "The gaffer puts it back in the drawer, carefully, like it might go off.",
+        "text": "\"Fair enough.\" He gives it a bit more. It's coming out of the bottom.",
         "npc": [
          {
           "slot": "manager",
-          "bond": -2
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "offer": "depends"
+         }
+        }
+       }
+      ],
+      "agent": [
+       {
+        "text": "\"Mind the door,\" he says. It's open.",
+        "effects": {
+         "boss": -3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -4,
+          "respect": -2
+         },
+         {
+          "slot": "agent",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "offer": "agent"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "agent",
+      "pick": "agent"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   }
+  },
+  {
+   "id": "cy-3-offer",
+   "title": "Under the plant",
+   "stage": "screen",
+   "gameScreen": "contract",
+   "hint": "The gaffer's found you a pen",
+   "n": 3,
+   "after": {
+    "beat": "cy-1-call",
+    "weeks": [
+     3,
+     7
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:christmas || phase:january"
+   ],
+   "event": {
+    "id": "arc-cy-3-offer",
+    "title": "Under the plant",
+    "category": "story",
+    "place": "club:office",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "manager",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The offer's on the gaffer's desk, under the plant. It's three years, and a bit more than you're on. It's damp.",
+     "He's found you a pen. It doesn't work. He goes through all his drawers."
+    ],
+    "choices": [
+     {
+      "id": "hold",
+      "label": "Slide it back under the plant.",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "if": "promise(p-cy-sign)",
+        "text": "\"You said you'd sign,\" he says, to the plant. By the weekend you can't read page two.",
+        "effects": {
+         "boss": -4
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -10,
+          "respect": -8,
+          "grudge": 6
+         },
+         {
+          "slot": "agent",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "said-hed-sign-and-didnt",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "offer": "held"
+         }
+        },
+        "promiseBroken": [
+         "p-cy-sign"
+        ]
+       },
+       {
+        "text": "He finds a pen that works. He puts it back in the drawer. By the weekend you can't read page two.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -3
          },
          {
           "slot": "agent",
@@ -500,8 +585,48 @@
          "set": {
           "offer": "held"
          }
+        }
+       }
+      ]
+     },
+     {
+      "id": "sign",
+      "label": "Wait for a pen.",
+      "tone": "humble",
+      "outcomes": [
+       {
+        "text": "It takes four pens. {agent.short} rings while you're doing the date. You let it ring.",
+        "effects": {
+         "boss": 4,
+         "fans": 3
         },
-        "cutscene": "cs-drive-past"
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 4,
+          "respect": 4
+         },
+         {
+          "slot": "agent",
+          "bond": -6
+         }
+        ],
+        "arc": {
+         "set": {
+          "offer": "signed"
+         },
+         "next": "cy-7-after",
+         "afterWeeks": [
+          5,
+          8
+         ],
+         "end": "signed-on"
+        },
+        "contract": {
+         "years": 3,
+         "wagePct": 10
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -515,20 +640,15 @@
      {
       "slot": "manager",
       "pick": "manager"
-     },
-     {
-      "slot": "partner",
-      "pick": "partner",
-      "optional": true
      }
     ]
    }
   },
   {
    "id": "cy-4-window",
-   "title": "The window",
+   "title": "How long do you do a chicken",
    "stage": "phone",
-   "hint": "A text in January",
+   "hint": "Four texts from your agent",
    "n": 4,
    "after": {
     "beat": "cy-1-call",
@@ -544,7 +664,7 @@
    "cutscene": "cs-sofa-text",
    "event": {
     "id": "arc-cy-4-window",
-    "title": "The window",
+    "title": "How long do you do a chicken",
     "category": "story",
     "place": "home:sofa",
     "size": "medium",
@@ -558,16 +678,17 @@
      ]
     },
     "setup": [
-     "January. {agent.short}: \"Two clubs have rung. One's a big one. They'd want you now, or on a free in the summer. Don't tell your gaffer.\""
+     "Four texts from {agent.short}. \"two clubs rang\" Then: \"ones a big one\"",
+     "\"dont tell your gaffer\" Then: \"how long do you do a chicken\""
     ],
     "choices": [
      {
       "id": "listen",
-      "label": "\"Tell me more.\"",
+      "label": "\"How big?\"",
       "tone": "confident",
       "outcomes": [
        {
-        "text": "He sends a voice note four minutes long. You listen to it in the bath.",
+        "text": "He sends a voice note. It's four minutes long. Two of them are the chicken.",
         "npc": [
          {
           "slot": "agent",
@@ -584,11 +705,11 @@
      },
      {
       "id": "no",
-      "label": "\"I've told you. Not interested.\"",
+      "label": "\"Hour and a half. And no.\"",
       "tone": "humble",
       "outcomes": [
        {
-        "text": "\"Your loss,\" he sends. Then a minute later: \"Respect though.\"",
+        "text": "He sends a photo of a chicken. It's black. \"respect\" he sends. Then: \"is it meant to be black\"",
         "npc": [
          {
           "slot": "agent",
@@ -606,11 +727,12 @@
      },
      {
       "id": "tell",
-      "label": "Tell the gaffer anyway.",
+      "label": "Go and tell the gaffer.",
       "tone": "honest",
+      "silent": true,
       "outcomes": [
        {
-        "text": "You go in the next morning and tell him. He's quiet, then thanks you. {agent.short} hears about it by lunch.",
+        "text": "\"How big?\" says the gaffer, and writes it on his hand. By lunch you've got nine missed calls, all {agent.short}.",
         "effects": {
          "boss": 4
         },
@@ -630,167 +752,6 @@
          "set": {
           "jan": "told"
          }
-        },
-        "cutscene": "cs-car-park"
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "agent",
-      "pick": "agent"
-     },
-     {
-      "slot": "manager",
-      "pick": "manager"
-     },
-     {
-      "slot": "partner",
-      "pick": "partner",
-      "optional": true
-     }
-    ]
-   }
-  },
-  {
-   "id": "cy-cs-gate",
-   "title": "A coat at the gate",
-   "stage": "3d",
-   "hint": "Someone at the gate",
-   "after": {
-    "beat": "cy-1-call",
-    "weeks": [
-     5,
-     9
-    ]
-   },
-   "requires": [
-    "thisSeason",
-    "phase:january"
-   ],
-   "cutscene": "cs-car-park",
-   "event": {
-    "id": "arc-cy-cs-gate",
-    "title": "A coat at the gate",
-    "category": "story",
-    "place": "compound:car-park",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "agent",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "January. You pull in and there's a man in a long coat at the training-ground gate with a notebook. Not one of yours."
-    ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "text": "He writes something down as you walk past. {agent.short} texts a minute later: \"Don't look at him.\"",
-        "npc": [
-         {
-          "slot": "agent",
-          "bond": 1
-         }
-        ]
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "agent",
-      "pick": "agent"
-     },
-     {
-      "slot": "manager",
-      "pick": "manager"
-     },
-     {
-      "slot": "partner",
-      "pick": "partner",
-      "optional": true
-     }
-    ]
-   }
-  },
-  {
-   "id": "cy-5-runin",
-   "title": "The run-in",
-   "stage": "3d",
-   "hint": "Eight games left on the deal",
-   "n": 5,
-   "after": {
-    "beat": "cy-1-call",
-    "weeks": [
-     7,
-     11
-    ]
-   },
-   "requires": [
-    "thisSeason",
-    "phase:run-in",
-    "!phase:last-day"
-   ],
-   "event": {
-    "id": "arc-cy-5-runin",
-    "title": "The run-in",
-    "category": "story",
-    "place": "training:pitch",
-    "size": "medium",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "manager",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "{season.gamesLeft} games left, on the season and on your deal. You're {season.position}. The crowd sang your name on Saturday {if form>=9}and asked you to sign da ting{/if}{if form<9}, mostly{/if}."
-    ],
-    "choices": [
-     {
-      "id": "focus",
-      "label": "Shut it out. Football first.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "text": "You train like it's your first week. The gaffer notices.",
-        "effects": {
-         "boss": 2
-        },
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": 2,
-          "respect": 2
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "id": "fans",
-      "label": "Wave at the fans after training, the ones at the fence.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "text": "A lad holds up a sign: SIGN IT. You laugh and point at him.",
-        "effects": {
-         "fans": 3
         }
        }
       ]
@@ -805,21 +766,140 @@
      {
       "slot": "manager",
       "pick": "manager"
-     },
-     {
-      "slot": "partner",
-      "pick": "partner",
-      "optional": true
      }
     ]
    }
   },
   {
+   "id": "cy-5-runin",
+   "title": "It's not about that",
+   "stage": "screen",
+   "hint": "The team sheet's up",
+   "n": 5,
+   "after": {
+    "beat": "cy-1-call",
+    "weeks": [
+     7,
+     11
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:run-in",
+    "!phase:last-day",
+    "arc.offer=='held'",
+    "!arc.jan=='told'"
+   ],
+   "event": {
+    "id": "arc-cy-5-runin",
+    "title": "It's not about that",
+    "category": "story",
+    "place": "compound:corridor",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "manager",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The team sheet's up. You're at the bottom, with the subs. The gaffer comes past with his watering can.",
+     "\"It's not about that,\" he says."
+    ],
+    "choices": [
+     {
+      "id": "what",
+      "label": "\"About what?\"",
+      "tone": "honest",
+      "outcomes": [
+       {
+        "text": "\"Nothing. It's not about it.\" He goes in and shuts the door. You can hear him watering.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -2
+         }
+        ],
+        "pick": {
+         "as": "bench",
+         "matches": 1
+        }
+       }
+      ]
+     },
+     {
+      "id": "bib",
+      "label": "\"Right. Which bib?\"",
+      "tone": "humble",
+      "outcomes": [
+       {
+        "text": "He looks at the sheet. He gets a pen out. It doesn't work.",
+        "effects": {
+         "boss": 3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 2,
+          "respect": 6
+         }
+        ],
+        "pick": {
+         "as": "bench",
+         "matches": 1
+        }
+       }
+      ]
+     },
+     {
+      "id": "push",
+      "label": "\"I know two clubs who'd play me.\"",
+      "tone": "fiery",
+      "outcomes": [
+       {
+        "text": "This pen works. He crosses somebody out and writes you in, and goes through the paper. Nobody saves you a seat at lunch.",
+        "effects": {
+         "boss": -6,
+         "team": -3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -6,
+          "grudge": 4
+         }
+        ],
+        "pick": {
+         "as": "start",
+         "matches": 1
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "agent",
+      "pick": "agent"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   },
+   "gameScreen": "team-sheet"
+  },
+  {
    "id": "cy-6-summer",
-   "title": "The last day of the deal",
+   "title": "Nobody sign anything",
    "stage": "screen",
    "gameScreen": "contract",
-   "hint": "Your contract runs out",
+   "hint": "It's June, more or less",
    "n": 6,
    "after": {
     "beat": "cy-1-call",
@@ -830,7 +910,7 @@
    },
    "event": {
     "id": "arc-cy-6-summer",
-    "title": "The last day of the deal",
+    "title": "Nobody sign anything",
     "category": "story",
     "place": "club:office",
     "size": "medium",
@@ -844,40 +924,18 @@
      ]
     },
     "setup": [
-     "The season's over: {season.position}. Your deal ends in a month. {agent.short} is on speaker in the gaffer's office."
+     "You finished {season.position}. {if arc.offer=='held'}The offer's back on the desk. It's dried out wavy.{/if}{if !arc.offer=='held'}The offer's on the desk, under the plant. It's damp.{/if}",
+     "{agent.short} is on speaker, and something's bubbling. An oven timer goes. \"Right, nobody sign anything,\" he says. \"Hang on.\""
     ],
     "choices": [
      {
       "id": "sign",
-      "label": "Sign what's on the desk.",
+      "label": "Sign it.",
       "tone": "humble",
       "outcomes": [
        {
-        "if": "arc.offer=='signed'",
-        "text": "You already signed at Christmas. The gaffer just slides a pen across anyway, for the photo.",
-        "effects": {
-         "boss": 3,
-         "fans": 2
-        },
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": 3
-         }
-        ],
-        "arc": {
-         "end": "signed-on",
-         "next": "cy-7-after",
-         "afterWeeks": [
-          5,
-          8
-         ]
-        },
-        "cutscene": "cs-handshake"
-       },
-       {
-        "if": "arc.jan=='listened' || arc.plan=='sweat'",
-        "text": "It's less than the big club would pay, and everyone knows it. You sign. The gaffer tells the fans himself.",
+        "if": "arc.jan=='listened'",
+        "text": "You know what the other lot would have paid. You sign. \"Oi, what's that noise?\" says {agent.short}. \"Is that a pen?\"",
         "effects": {
          "fans": 6,
          "boss": 4
@@ -890,7 +948,7 @@
          },
          {
           "slot": "agent",
-          "bond": -6,
+          "bond": -8,
           "grudge": 2
          }
         ],
@@ -902,21 +960,21 @@
          }
         ],
         "arc": {
-         "end": "loyal-rate",
          "next": "cy-7-after",
          "afterWeeks": [
           5,
           8
-         ]
+         ],
+         "end": "loyal-rate"
         },
-        "book": "signed-for-less",
         "contract": {
          "years": 3
         },
+        "book": "signed-for-less",
         "cutscene": "cs-handshake"
        },
        {
-        "text": "You sign. Same peg, three more years.",
+        "text": "You sign. The ink runs a bit on page two. \"Oi, what's that noise?\" says {agent.short}. \"Is that a pen?\"",
         "effects": {
          "boss": 4,
          "fans": 2
@@ -926,15 +984,19 @@
           "slot": "manager",
           "bond": 4,
           "respect": 2
+         },
+         {
+          "slot": "agent",
+          "bond": -3
          }
         ],
         "arc": {
-         "end": "signed-on",
          "next": "cy-7-after",
          "afterWeeks": [
           5,
           8
-         ]
+         ],
+         "end": "signed-on"
         },
         "contract": {
          "years": 3,
@@ -946,14 +1008,15 @@
      },
      {
       "id": "hold",
-      "label": "\"Double it, or I walk.\"",
+      "label": "\"Half as much again.\"",
       "tone": "fiery",
       "outcomes": [
        {
         "if": "position<=3",
-        "text": "Top of the table, and they can't lose you. The chairman comes down himself. He doubles it.",
+        "text": "Nobody says anything. The timer goes again. The gaffer goes out, and comes back with the chairman, who's got a pen that works.",
         "effects": {
          "boss": -4,
+         "team": -4,
          "fame": 4
         },
         "npc": [
@@ -968,21 +1031,23 @@
          }
         ],
         "arc": {
-         "end": "the-big-one",
          "next": "cy-7-after",
          "afterWeeks": [
           5,
           8
-         ]
+         ],
+         "end": "the-big-one"
         },
         "contract": {
          "years": 4,
          "wagePct": 50
         },
-        "cutscene": "cs-hand-over"
+        "promiseBroken": [
+         "p-cy-sign"
+        ]
        },
        {
-        "text": "The gaffer stands up and opens the door. \"Good luck, son.\" {agent.short} is already ringing someone else.",
+        "text": "The gaffer picks the plant up and puts it in your arms. \"Good luck, son,\" he says. \"What's he given you?\" says {agent.short}. \"Mate? What is it?\"",
         "effects": {
          "boss": -6,
          "fans": -3
@@ -1007,12 +1072,15 @@
          }
         ],
         "arc": {
-         "end": "free-agent",
          "next": "cy-7-after",
          "afterWeeks": [
           5,
           8
-         ]
+         ],
+         "end": "free-agent"
+        },
+        "contract": {
+         "years": 1
         },
         "promiseBroken": [
          "p-cy-sign"
@@ -1023,11 +1091,11 @@
      },
      {
       "id": "walk",
-      "label": "Let it run out. Time for something new.",
+      "label": "\"I'm off, gaffer.\"",
       "tone": "brave",
       "outcomes": [
        {
-        "text": "You shake the gaffer's hand. He says he understands. {if partner}{partner.short} has already looked at houses somewhere else.{/if}",
+        "text": "He nods for a while. Then he picks the plant up and gives it to you. It weighs a ton. There must be a gallon in it.",
         "effects": {
          "boss": -3,
          "fame": 2
@@ -1044,12 +1112,15 @@
          }
         ],
         "arc": {
-         "end": "free-agent",
          "next": "cy-7-after",
          "afterWeeks": [
           5,
           8
-         ]
+         ],
+         "end": "free-agent"
+        },
+        "contract": {
+         "years": 1
         },
         "promiseBroken": [
          "p-cy-sign"
@@ -1069,31 +1140,22 @@
      {
       "slot": "manager",
       "pick": "manager"
-     },
-     {
-      "slot": "partner",
-      "pick": "partner",
-      "optional": true
      }
     ]
    }
   },
   {
    "id": "cy-7-after",
-   "title": "A season on",
+   "title": "Nothing's frying",
    "stage": "phone",
-   "hint": "Your agent rings again",
+   "hint": "Your agent's ringing again",
    "n": 7,
    "after": {
-    "beat": "cy-6-summer",
-    "seasons": [
-     1,
-     1
-    ]
+    "objective": "scheduled"
    },
    "event": {
     "id": "arc-cy-7-after",
-    "title": "A season on",
+    "title": "Nothing's frying",
     "category": "story",
     "place": "home:sofa",
     "size": "small",
@@ -1107,38 +1169,59 @@
      ]
     },
     "setup": [
-     "A new season. {agent.short} rings, just to talk, he says, which is never true.",
-     "{if ended(arc-the-contract-year:loyal-rate)}\"Still think you left money on the table. Still proud of you, mind.\"{/if}{if ended(arc-the-contract-year:free-agent)}\"Best summer of my life, that. Yours too, I hope.\"{/if}",
-     "{if ended(arc-the-contract-year:the-big-one)}\"They still talk about that meeting. The chairman's tie.\"{/if}"
+     "Ten at night. Your phone rings. It's {agent.short}. Nothing's frying.",
+     "{if ended(arc-the-contract-year:free-agent)}\"How's the plant?\"{/if}{if ended(arc-the-contract-year:the-big-one)}\"How's the money?\"{/if}",
+     "{if ended(arc-the-contract-year:signed-on|loyal-rate)}\"How's the gaffer's plant?\"{/if} He doesn't wait to hear. \"Anyway. You happy?\""
     ],
     "choices": [
      {
-      "id": "laugh",
-      "label": "Laugh and let him talk.",
-      "tone": "kind",
+      "id": "yes",
+      "label": "\"Yeah. I am, actually.\"",
+      "tone": "honest",
       "outcomes": [
        {
-        "text": "He talks for forty minutes. None of it is about money, nearly.",
+        "text": "\"Oh. Good,\" he says. \"Well, don't tell anyone.\" He puts his telly on, and doesn't hang up.",
         "npc": [
          {
           "slot": "agent",
-          "bond": 3
+          "bond": 4
          }
         ]
        }
       ]
      },
      {
-      "id": "busy",
-      "label": "\"Busy, mate. Ring you later.\"",
-      "tone": "cold",
+      "id": "never",
+      "label": "\"Never say happy.\"",
+      "tone": "confident",
       "outcomes": [
        {
-        "text": "\"You won't,\" he says, cheerfully.",
+        "text": "\"That's my boy,\" he says. It's quiet his end. \"What did you have for your tea?\"",
         "npc": [
          {
           "slot": "agent",
-          "bond": -2
+          "bond": 3,
+          "respect": 2
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "you",
+      "label": "\"Are you?\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "It goes quiet. \"She took the good pans,\" he says. You're on till one in the morning, and none of it's about money.",
+        "effects": {
+         "energy": -3
+        },
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": 8,
+          "respect": 4
          }
         ]
        }
@@ -1154,11 +1237,6 @@
      {
       "slot": "manager",
       "pick": "manager"
-     },
-     {
-      "slot": "partner",
-      "pick": "partner",
-      "optional": true
      }
     ]
    }

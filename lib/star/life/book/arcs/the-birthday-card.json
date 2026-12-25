@@ -1,8 +1,8 @@
 {
  "id": "arc-the-birthday-card",
- "title": "A card on your peg",
+ "title": "It's in the diary",
  "owner": "kitman",
- "summary": "It's your birthday and nobody has said, except the kit man, who has everyone's birthday in a diary. A season on, it's his, and the diary page is empty.",
+ "summary": "There's a cake in the dressing room with candles on it, and the lads are all singing happy birthday to you. It's very nice of them. It's not your birthday. It is, says {kitman.short}. It's in the diary.",
  "size": "small",
  "about": {
   "who": [
@@ -36,25 +36,45 @@
  "ends": [
   {
    "id": "his-birthday",
-   "title": "His too",
-   "text": "He had everyone's birthday in his diary. Now somebody has his."
+   "title": "Purple pen",
+   "text": "You do him one now, in his own week. He says it's a bit dry. He has three bits."
   },
   {
    "id": "nobody-knew",
-   "title": "Nobody knew",
-   "text": "He had your birthday in his diary. His own went by with nobody saying a word."
+   "title": "The wrong day",
+   "text": "You get a cake off him every year, on the wrong day. You've got quite good at being surprised. On the right one, you buy your own."
+  },
+  {
+   "id": "in-twice",
+   "title": "Two cakes",
+   "text": "You're in the diary twice now. You get two cakes a year, and you've got to look surprised at both."
+  },
+  {
+   "id": "the-right-day",
+   "title": "The right day",
+   "text": "You get a cake every year, and it's always the right day now. The big lad's gone on a diet."
+  },
+  {
+   "id": "a-pie",
+   "title": "That's a hat",
+   "text": "You get a pie every year, on the right day. He puts a candle in it."
+  },
+  {
+   "id": "this-way-up",
+   "title": "This way up",
+   "text": "You still get a cake off him every year, on the right day, more or less. It comes in a box. It's never once been the right way up."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "bcd-1",
-   "title": "A card on your peg",
+   "title": "Blow them out, then",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-bcd-1",
-    "title": "A card on your peg",
+    "title": "Blow them out, then",
     "category": "staff",
     "place": "compound:dressing-room",
     "size": "small",
@@ -65,10 +85,13 @@
     "trigger": {
      "when": [
       "arrive:training"
+     ],
+     "requires": [
+      "!just(birthday)"
      ]
     },
     "setup": [
-     "There's an envelope on your peg with your name on it in capitals. Inside is a card with a cake on it. It's your birthday, and nobody else has said a word."
+     "There's a cake on the bench with candles on it, and the lads are singing happy birthday. It takes you till the last bit to work out it's at you."
     ],
     "talk": {
      "start": "k1",
@@ -76,31 +99,25 @@
       "k1": {
        "who": "kitman",
        "say": [
-        "{kitman.short} doesn't look up from the towels. \"Don't make a thing of it. I've got everyone's in my diary. What are you doing tonight?\""
+        "\"Go on, then. Blow them out,\" says {kitman.short}. \"You're getting wax on that bench.\""
        ],
        "replies": [
         {
-         "id": "pint",
-         "label": "\"Nothing. Fancy a pint?\"",
+         "id": "blow",
+         "label": "Blow them out.",
          "tone": "kind",
          "end": "pint"
         },
         {
-         "id": "how",
-         "label": "\"How have you even got my birthday?\"",
+         "id": "not",
+         "label": "\"It's not my birthday.\"",
          "tone": "honest",
          "goto": "k2"
         },
         {
-         "id": "lie",
-         "label": "\"The lads are taking me out.\"",
-         "tone": "lie",
-         "end": "lie"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
+         "id": "today",
+         "label": "\"What, today?\"",
+         "tone": "calm",
          "goto": "k2"
         }
        ]
@@ -108,20 +125,53 @@
       "k2": {
        "who": "kitman",
        "say": [
-        "\"You wrote it on a form the day you signed. I copied it in. I've got the cleaners' and all, and the chairman's dog.\""
+        "\"Well, it is. It's in the diary,\" he says. Nobody's singing now. There's a big lad stood behind him, and he's shaking his head at you."
        ],
        "replies": [
         {
-         "id": "pint",
-         "label": "\"Pint, then. You're buying.\"",
-         "tone": "confident",
+         "id": "course",
+         "label": "\"Oh, yeah. So it is.\"",
+         "tone": "lie",
          "end": "pint"
         },
         {
-         "id": "thanks",
-         "label": "\"Thanks. Honestly.\"",
-         "tone": "kind",
+         "id": "see",
+         "label": "\"Can I see the diary?\"",
+         "tone": "confident",
+         "goto": "k3"
+        },
+        {
+         "id": "honest",
+         "label": "\"It's honestly not.\"",
+         "tone": "honest",
+         "end": "lie"
+        }
+       ]
+      },
+      "k3": {
+       "who": "kitman",
+       "say": [
+        "The old lads are all in there in purple pen, joined up, with a little cake drawn next to each of them. You're in capitals. There's a thing drawn next to you as well. It might be a boat.",
+        "\"There,\" he says. \"What's that say?\""
+       ],
+       "replies": [
+        {
+         "id": "course",
+         "label": "\"That's today, that.\"",
+         "tone": "lie",
+         "end": "pint"
+        },
+        {
+         "id": "who",
+         "label": "\"Who did the little cakes?\"",
+         "tone": "calm",
          "end": "thanks"
+        },
+        {
+         "id": "wrong",
+         "label": "\"It's the wrong day.\"",
+         "tone": "honest",
+         "end": "lie"
         }
        ]
       }
@@ -129,56 +179,62 @@
      "ends": {
       "pint": [
        {
-        "text": "He has one half of bitter and tells you about every kit man who came before him. You're home by nine and it's the best birthday you've had in a while.",
+        "text": "They all clap. There's a card. HAPPY RETIREMENT, it says. \"He does me twice a year,\" says the big lad. He's got his mouth full. \"Just eat it.\"",
+        "effects": {
+         "team": 2,
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "kitman",
-          "respect": 2,
-          "bond": 8
-         }
-        ],
-        "remember": [
-         {
-          "slot": "kitman",
-          "tag": "had-a-birthday-pint",
-          "strength": 2
+          "bond": 6
          }
         ],
         "arc": {
          "set": {
-          "path": "pint"
+          "path": "along"
          }
         }
        }
       ],
       "thanks": [
        {
-        "text": "He nods and goes back to the towels. The card stays on your peg until March.",
+        "text": "\"Not me,\" he says. He shuts it. \"D'you want this cake or not?\" You get a big bit. It's still got a candle in it.",
+        "effects": {
+         "team": 1,
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "kitman",
-          "bond": 4
+          "bond": 4,
+          "respect": 3
          }
         ],
         "arc": {
          "set": {
-          "path": "thanks"
+          "path": "along"
          }
         }
        }
       ],
       "lie": [
        {
-        "text": "\"Good.\" Nobody takes you anywhere. You eat a pizza on the sofa and look at the card with the cake on it.",
+        "text": "\"Right,\" he says. He looks round at them all. \"Who else?\" Nobody says anything. Then a hand goes up at the back. Then there's about fourteen.",
+        "effects": {
+         "team": -3,
+         "reputation": 2
+        },
         "npc": [
          {
           "slot": "kitman",
-          "bond": 2
+          "bond": -3,
+          "respect": 5
          }
         ],
         "arc": {
          "set": {
-          "path": "lie"
+          "path": "told"
          }
         }
        }
@@ -194,30 +250,30 @@
      }
     ]
    },
-   "hint": "The kit man has left you something",
+   "hint": "There's singing in the dressing room",
    "cutscene": "cs-dressing-room"
   },
   {
    "id": "bcd-2",
-   "title": "His diary",
+   "title": "You're quiet",
    "stage": "3d",
    "after": {
     "beat": "bcd-1",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     2,
+     3
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-bcd-2",
-    "title": "His diary",
+    "title": "You're quiet",
     "category": "staff",
     "place": "compound:boot-room",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "kitman",
     "trigger": {
      "when": [
@@ -225,81 +281,298 @@
      ]
     },
     "setup": [
-     "A season on. {kitman.short}'s diary is open on the boot room table. Every day has a name in it except today, and the staff list on the wall says today is his birthday.",
-     "{if arc.path=='pint'}You still owe him a half.{/if}"
+     "It's your birthday. It's the real one. {if arc.path=='told'}There's a cake. There's been a cake every day this week. He's catching up.{/if}{if arc.path=='along'}Nobody's said anything. {kitman.short}'s pairing up the socks.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "card",
-      "label": "Get the lads to sign a card.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='told'",
+      "then": "t",
+      "else": "k"
+     },
+     "nodes": {
+      "k": {
+       "who": "kitman",
+       "say": [
+        "\"You're quiet,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "mine",
+         "label": "\"It's my birthday.\"",
+         "tone": "honest",
+         "end": "mine"
+        },
+        {
+         "id": "pen",
+         "label": "\"Can I borrow your diary?\"",
+         "tone": "confident",
+         "end": "pen"
+        },
+        {
+         "id": "fine",
+         "label": "\"I'm all right.\"",
+         "tone": "lie",
+         "end": "fine"
+        }
+       ]
+      },
+      "t": {
+       "who": "kitman",
+       "say": [
+        "\"Right, that's you done,\" says {kitman.short}. \"That's everybody.\" Nobody's looking at the cake. They're all looking at you."
+       ],
+       "replies": [
+        {
+         "id": "yours",
+         "label": "\"When's yours?\"",
+         "tone": "kind",
+         "end": "yours"
+        },
+        {
+         "id": "cut",
+         "label": "\"Who wants a bit, then?\"",
+         "tone": "confident",
+         "end": "cut"
+        },
+        {
+         "id": "pies",
+         "label": "\"Can we have pies next year?\"",
+         "tone": "honest",
+         "end": "pies"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "mine": [
        {
-        "text": "Nineteen names and a drawing of him the young lads won't explain. He puts it in the diary, on today's page, and doesn't say anything about it until Friday.",
+        "text": "\"No, it's not,\" he says. He gets the diary out, and he shows you.",
         "effects": {
          "team": 1
         },
         "npc": [
          {
           "slot": "kitman",
-          "respect": 4,
-          "bond": 8
-         }
-        ],
-        "remember": [
-         {
-          "slot": "kitman",
-          "tag": "got-me-a-birthday-card",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "his-birthday"
-        },
-        "cutscene": "cs-dressing-room"
-       }
-      ]
-     },
-     {
-      "id": "write",
-      "label": "Write it in his diary for him.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "text": "You write HAPPY BIRTHDAY on today's page in capitals. He finds it at lunch. That afternoon your towel is folded into a swan.",
-        "npc": [
-         {
-          "slot": "kitman",
-          "respect": 2,
-          "bond": 6
-         }
-        ],
-        "arc": {
-         "end": "his-birthday"
-        },
-        "cutscene": "cs-canteen"
-       }
-      ]
-     },
-     {
-      "id": "leave",
-      "label": "Leave it.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "text": "Nobody says anything all day. He locks up at six like always and goes home.",
-        "npc": [
-         {
-          "slot": "kitman",
-          "bond": -2
+          "bond": 3
          }
         ],
         "arc": {
          "end": "nobody-knew"
+        }
+       }
+      ],
+      "pen": [
+       {
+        "text": "You put yourself in, on the right day. You have a go at the cake. It looks more like a boat than his does.",
+        "effects": {
+         "team": 1
         },
-        "cutscene": "cs-drive-past"
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 5,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "in-twice"
+        }
+       }
+      ],
+      "fine": [
+       {
+        "text": "\"Good lad,\" he says. You buy yourself a cake on the way home. The girl in the shop wants to know if you want anything writing on it.",
+        "effects": {
+         "reputation": 1
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "nobody-knew"
+        }
+       }
+      ],
+      "yours": [
+       {
+        "text": "\"Oh, it's been,\" he says. You look it up when he's doing the towels. It was the week before last. It's in purple, with a little cake.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 8,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "end": "his-birthday"
+        }
+       }
+      ],
+      "cut": [
+       {
+        "text": "They have a bit each. The big lad's got his eyes shut. \"Go on,\" says {kitman.short}. \"He's only got the one.\"",
+        "effects": {
+         "team": -2,
+         "energy": -3
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "end": "the-right-day"
+        }
+       }
+      ],
+      "pies": [
+       {
+        "text": "He writes it down. PIES, it says. He draws one next to it. \"That's a hat,\" says the big lad.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": -2,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "a-pie"
+        }
        }
       ]
+     }
+    }
+   },
+   "hint": "You're a year older",
+   "requires": [
+    "sameClub",
+    "just(birthday)"
+   ]
+  },
+  {
+   "id": "bcd-3-post",
+   "title": "This way up",
+   "stage": "phone",
+   "after": {
+    "beat": "bcd-1",
+    "weeks": [
+     2,
+     3
+    ]
+   },
+   "event": {
+    "id": "arc-bcd-3-post",
+    "title": "This way up",
+    "category": "staff",
+    "place": "home:door",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "There's a parcel on your step, from your old place. THIS WAY UP, it says. It's upside down. It's a cake, and it's about an inch high.",
+     "{if arc.path=='told'}SORRY ITS LATE, says the card.{/if}{if arc.path=='along'}HAPPY BIRTHDAY, says the card. It's not your birthday.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "ring",
+      "label": "Ring him up.",
+      "outcomes": [
+       {
+        "if": "arc.path=='told'",
+        "text": "\"Did it come the right way up?\" he says. \"Only, I wrote it on.\" You're holding it over the sink.",
+        "effects": {
+         "reputation": 1
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "this-way-up"
+        }
+       },
+       {
+        "text": "You tell him it's the wrong day. \"It's not,\" he says. He's turning the pages. \"It's in the diary.\"",
+        "effects": {
+         "reputation": 1
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "nobody-knew"
+        }
+       }
+      ],
+      "tone": "kind"
+     },
+     {
+      "id": "eat",
+      "label": "Get a spoon.",
+      "outcomes": [
+       {
+        "if": "arc.path=='told'",
+        "text": "You have it off the lid. It's not bad. You find a candle in it, and a bit of the card.",
+        "effects": {
+         "energy": 3
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "end": "this-way-up"
+        }
+       },
+       {
+        "text": "You have it off the lid. It's not bad. You find a candle in it, and a bit of the card.",
+        "effects": {
+         "energy": 3
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "end": "nobody-knew"
+        }
+       }
+      ],
+      "tone": "calm"
      }
     ],
     "callbacks": [],
@@ -310,7 +583,11 @@
      }
     ]
    },
-   "hint": "A season on, it's the kit man's birthday"
+   "hint": "There's a parcel on your step",
+   "requires": [
+    "!sameClub",
+    "!just(birthday)"
+   ]
   }
  ]
 }

@@ -1,8 +1,8 @@
 {
  "id": "arc-the-dark-week",
- "title": "The car park",
+ "title": "I'm just listening to this",
  "owner": "mate",
- "summary": "A team-mate has sat in his car with the engine off for forty minutes before training, three days running. What you do when you notice matters. The days he isn't in, the gaffer's question, the text, the first ten balls when he's back, and a season on.",
+ "summary": "Your mate's been sat in his car outside training, with the engine off, three mornings running. He's listening to something, he says. There's a carrier bag on the seat next to him. Everybody else has gone in. You're late.",
  "size": "big",
  "about": {
   "who": [
@@ -32,11 +32,11 @@
    "beat": "dwk-5-later",
    "needs": [
     "mate.known>=2",
-    "mate.bond>=45"
+    "mate.bond>=40"
    ],
    "waitSeasons": 2,
    "else": {
-    "text": "{mate.short} is all right now. The academy asked someone else to talk about it.",
+    "text": "{mate.short} does a talk for the academy, about all that. You hear about it off the man who does the windows. He went.",
     "npc": [
      {
       "slot": "mate",
@@ -80,32 +80,32 @@
  "ends": [
   {
    "id": "sunday-walks",
-   "title": "Sunday walks",
-   "text": "You noticed a team-mate who wasn't all right, and you stayed. You still go for a walk on Sundays, the two of you. No football talk."
+   "title": "The other way round",
+   "text": "You still go round the reservoir on Sundays. He's still doing that talk. It's got a lot longer. The ducks have heard all of it."
   },
   {
    "id": "he-spoke-up",
-   "title": "He spoke up",
-   "text": "Your team-mate got help, and a season on he talked to the academy about it. He told them about the knock on the car window. He didn't say it was you."
+   "title": "Hello",
+   "text": "He can't have his sandwiches in the car any more. There's always some lad from the academy knocking on the window, to see if he's all right."
   },
   {
    "id": "someone-else-knocked",
-   "title": "Someone else knocked",
-   "text": "You saw him in his car and walked past. Someone else knocked on the window. He's all right now. You think about the car park sometimes."
+   "title": "Howard",
+   "text": "He has his sandwiches in the car with the man who does the windows. The bucket goes in the back. You give them a wave, going past."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "dwk-1-car",
-   "title": "The car park",
+   "title": "Three mornings running",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-dwk-1-car",
-    "title": "The car park",
+    "title": "Three mornings running",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "compound:car-park",
     "size": "big",
     "rarity": "common",
     "template": "talk-scene",
@@ -114,10 +114,13 @@
     "trigger": {
      "when": [
       "arrive:training"
+     ],
+     "requires": [
+      "gamesLeft>=6"
      ]
     },
     "setup": [
-     "{mate.name} has sat in his car with the engine off for forty minutes before training, three days running. He's just looking at the wheel. Today you've parked next to him."
+     "{mate.name}'s sat in his car, outside training, with the engine off. That's three mornings now. You've walked past him every time. Everybody else has gone in."
     ],
     "talk": {
      "start": "c1",
@@ -125,45 +128,51 @@
       "c1": {
        "who": "mate",
        "say": [
-        "He doesn't see you. His phone's face down on the passenger seat. It's raining."
+        "He's looking at the steering wheel. He's still got his seat belt on. He's not seen you."
        ],
        "replies": [
         {
          "id": "knock",
-         "label": "Knock on the window. \"All right, mate?\"",
+         "label": "Knock on the window.",
          "tone": "kind",
          "goto": "c2"
         },
         {
          "id": "physio",
-         "label": "Go in and mention it to the physio.",
+         "label": "Go in and find the physio.",
          "tone": "calm",
          "end": "physio",
          "told": "told-physio"
         },
         {
          "id": "leave",
-         "label": "Leave him be. Everyone has weeks.",
+         "label": "Go in. You're late.",
          "tone": "cold",
-         "end": "left"
+         "end": "past"
         }
        ]
       },
       "c2": {
        "who": "mate",
        "say": [
-        "He winds it down. \"Yeah. Fine. Just tired.\" He's not looking at you."
+        "He jumps. He puts the window down, about two inches. \"I'm just listening to this,\" he says. The radio's not on."
        ],
        "replies": [
         {
-         "id": "time",
-         "label": "\"You don't have to be fine. I've got time.\"",
-         "tone": "kind",
+         "id": "what",
+         "label": "\"What is it?\"",
+         "tone": "honest",
          "goto": "c3"
         },
         {
+         "id": "get",
+         "label": "Get in the other side.",
+         "tone": "kind",
+         "goto": "c4"
+        },
+        {
          "id": "ok",
-         "label": "\"Fair enough. See you in there.\"",
+         "label": "\"Right. See you in there.\"",
          "tone": "calm",
          "end": "left"
         }
@@ -172,26 +181,95 @@
       "c3": {
        "who": "mate",
        "say": [
-        "A long time. Then: he hasn't slept properly for weeks. Everything feels heavy, even the good stuff. He hasn't told his partner. He hasn't told anyone. \"I don't know what's wrong with me.\""
+        "\"Er,\" he says. He looks at the radio. \"It's finished now.\""
+       ],
+       "replies": [
+        {
+         "id": "get",
+         "label": "Get in the other side.",
+         "tone": "kind",
+         "goto": "c4"
+        },
+        {
+         "id": "ok",
+         "label": "\"Right. See you in there, then.\"",
+         "tone": "calm",
+         "end": "left"
+        }
+       ]
+      },
+      "c4": {
+       "who": "mate",
+       "say": [
+        "You've got to move the carrier bag first. It's sandwiches. There's three lots in there. \"She does me them every morning,\" he says. \"I've not told her.\""
+       ],
+       "replies": [
+        {
+         "id": "told",
+         "label": "\"Told her what?\"",
+         "tone": "kind",
+         "goto": "c5"
+        },
+        {
+         "id": "in",
+         "label": "\"What's in them?\"",
+         "tone": "calm",
+         "goto": "c5b"
+        }
+       ]
+      },
+      "c5": {
+       "who": "mate",
+       "say": [
+        "He's got both hands on the wheel. \"I get here,\" he says. \"And then I can't get out.\" He opens the door, to show you. He shuts it again."
        ],
        "replies": [
         {
          "id": "doctor",
-         "label": "\"Will you see the club doctor? I'll come in with you.\"",
+         "label": "\"Come on. We'll go round the back.\"",
          "tone": "kind",
          "end": "doctor",
          "told": "doctor-with-you"
         },
         {
          "id": "between",
-         "label": "\"This stays with me. Unless I'm worried about you.\"",
+         "label": "\"Ring the doctor's. I've not seen you.\"",
          "tone": "honest",
          "end": "between",
          "told": "stays-with-me"
         },
         {
          "id": "sit",
-         "label": "Get in the passenger side. Sit with him.",
+         "label": "\"Which one's today's?\"",
+         "tone": "kind",
+         "end": "sat",
+         "told": "sat-with-him"
+        }
+       ]
+      },
+      "c5b": {
+       "who": "mate",
+       "say": [
+        "\"Egg,\" he says. He puts both hands back on the wheel. \"I get here. And then I can't get out.\" He opens the door, to show you. He shuts it again."
+       ],
+       "replies": [
+        {
+         "id": "doctor",
+         "label": "\"Come on. We'll go round the back.\"",
+         "tone": "kind",
+         "end": "doctor",
+         "told": "doctor-with-you"
+        },
+        {
+         "id": "between",
+         "label": "\"Ring the doctor's. I've not seen you.\"",
+         "tone": "honest",
+         "end": "between",
+         "told": "stays-with-me"
+        },
+        {
+         "id": "sit",
+         "label": "\"Which one's today's?\"",
          "tone": "kind",
          "end": "sat",
          "told": "sat-with-him"
@@ -202,12 +280,15 @@
      "ends": {
       "doctor": [
        {
-        "text": "He nods. You walk in with him, past the canteen, to the doctor's door. You wait outside. It's an hour. When he comes out he looks the same, but he's breathing differently.",
+        "text": "You go round by the bins, so nobody sees. He goes in. You wait outside the doctor's door. It's fifty minutes. You've read a poster about feet four times. He comes out with a bit of paper. He's got hold of it with both hands.",
+        "effects": {
+         "boss": -3
+        },
         "npc": [
          {
           "slot": "mate",
           "bond": 10,
-          "respect": 6
+          "respect": 5
          }
         ],
         "remember": [
@@ -226,12 +307,15 @@
       ],
       "between": [
        {
-        "text": "\"Ok.\" He sits for a bit. Then he says he'll ring his GP tonight. You tell him you'll text him at nine to check. You do. He has.",
+        "text": "\"Ta,\" he says. You text him at nine that night, to see if he's rung. He's not. You text him at nine the next night, and he's not. The night after that, he has.",
+        "effects": {
+         "boss": -1
+        },
         "npc": [
          {
           "slot": "mate",
           "bond": 8,
-          "respect": 6
+          "respect": 5
          }
         ],
         "remember": [
@@ -250,7 +334,11 @@
       ],
       "sat": [
        {
-        "text": "You sit in the passenger seat for twenty minutes. You're both late in. The physio doesn't say anything. When you get out he says, \"Will you come with me to see the doctor? Tomorrow?\" You will.",
+        "text": "\"That one, I think,\" he says. It isn't. You've had half of it by then. You're both sat there till gone ten, with your seat belts on. \"Is she in, that doctor?\" he says. You're up all night with that egg.",
+        "effects": {
+         "energy": -8,
+         "boss": -2
+        },
         "npc": [
          {
           "slot": "mate",
@@ -267,19 +355,23 @@
         ],
         "arc": {
          "set": {
-          "path": "doctor"
+          "path": "sat"
          }
         }
        }
       ],
       "physio": [
        {
-        "text": "{physio.name} listens and puts her coffee down. \"Thank you. Leave it with me.\" She goes out to the car park in the rain without a coat.",
+        "text": "{physio.name}'s got a tea in her hand. She gives you the tea. She goes straight out there in her socks. You can see her from the window, getting in the other side. She's in there an hour.",
         "npc": [
          {
           "slot": "physio",
-          "bond": 2,
+          "bond": 3,
           "respect": 6
+         },
+         {
+          "slot": "mate",
+          "bond": 6
          }
         ],
         "arc": {
@@ -289,9 +381,25 @@
         }
        }
       ],
+      "past": [
+       {
+        "text": "You can see his car from the gym. He's not moved. There's a man out there with a bucket, doing the windows. He's done all the windows. He goes and knocks on the car.",
+        "arc": {
+         "set": {
+          "path": "left"
+         }
+        }
+       }
+      ],
       "left": [
        {
-        "text": "You go in. Through the dressing room window you can see his car. It's another ten minutes before he comes in, and he's fine in training, and he isn't.",
+        "text": "He puts his window back up. You can see him from the gym. He's not moved. There's a man out there with a bucket, doing the windows. He's done all the windows. He goes and knocks on the car.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -3
+         }
+        ],
         "arc": {
          "set": {
           "path": "left"
@@ -318,11 +426,11 @@
      }
     ]
    },
-   "hint": "Someone's sitting in his car"
+   "hint": "He's sat in his car again"
   },
   {
    "id": "dwk-2-gaffer",
-   "title": "The corridor",
+   "title": "I only said get it cut",
    "stage": "3d",
    "after": {
     "beat": "dwk-1-car",
@@ -333,13 +441,13 @@
    },
    "event": {
     "id": "arc-dwk-2-gaffer",
-    "title": "The corridor",
+    "title": "I only said get it cut",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "compound:corridor",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "manager",
     "trigger": {
      "when": [
@@ -347,102 +455,9 @@
      ]
     },
     "setup": [
-     "{mate.short} hasn't been in for two days. {manager.name} stops you in the corridor. \"You two are close. Do you know what's going on with him?\""
+     "{mate.short}'s not been in for two days. {manager.name} is in the corridor, reading the noticeboard. There's nothing on it. He waits till everybody's gone past."
     ],
-    "choices": [
-     {
-      "id": "help",
-      "label": "\"He's not well, gaffer. He needs time, and people around him.\"",
-      "tone": "honest",
-      "outcomes": [
-       {
-        "if": "arc.path=='doctor' || arc.path=='listened'",
-        "text": "He nods slowly. \"The doctor's told me as much as she can. Thanks for being straight.\" He rings {mate.short} himself that night, and talks about anything but football.",
-        "effects": {
-         "boss": 2
-        },
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": 2,
-          "respect": 6
-         }
-        ],
-        "arc": {
-         "set": {
-          "gaffer": "told"
-         }
-        },
-        "cutscene": "cs-physio-room"
-       },
-       {
-        "text": "\"Right.\" He goes straight to the physio's room. By the afternoon the club's welfare officer has been round to {mate.short}'s house.",
-        "effects": {
-         "boss": 1
-        },
-        "arc": {
-         "set": {
-          "gaffer": "told"
-         }
-        },
-        "cutscene": "cs-physio-room"
-       }
-      ]
-     },
-     {
-      "id": "ring",
-      "label": "\"Let me ring him first.\"",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "text": "He answers on the sixth ring. He says it's ok to tell the gaffer he's off sick, \"sick sick\". You do.",
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": 4,
-          "respect": 2
-         },
-         {
-          "slot": "manager",
-          "respect": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "gaffer": "rang"
-         }
-        },
-        "cutscene": "cs-drive-call"
-       }
-      ]
-     },
-     {
-      "id": "dunno",
-      "label": "\"No idea, gaffer.\"",
-      "tone": "cold",
-      "outcomes": [
-       {
-        "if": "arc.path=='left'",
-        "text": "\"Right.\" He finds out from the physio, who found out because someone else knocked on the window.",
-        "arc": {
-         "set": {
-          "gaffer": "none"
-         }
-        },
-        "cutscene": "cs-doorstep"
-       },
-       {
-        "text": "He looks at you a second too long. He finds out from the doctor, the proper way.",
-        "arc": {
-         "set": {
-          "gaffer": "none"
-         }
-        },
-        "cutscene": "cs-doorstep"
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -457,25 +472,166 @@
       "slot": "manager",
       "pick": "manager"
      }
-    ]
+    ],
+    "talk": {
+     "start": "g1",
+     "nodes": {
+      "g1": {
+       "who": "manager",
+       "say": [
+        "\"Your mate,\" he says. He's still looking at the noticeboard. \"Is he all right? Only I said something to him about his hair.\""
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"Why, what did you say?\"",
+         "tone": "honest",
+         "goto": "g2"
+        },
+        {
+         "id": "help",
+         "label": "\"It's not his hair, gaffer.\"",
+         "tone": "kind",
+         "end": "help"
+        },
+        {
+         "id": "dunno",
+         "label": "\"Dunno, gaffer.\"",
+         "tone": "cold",
+         "end": "dunno"
+        }
+       ]
+      },
+      "g2": {
+       "who": "manager",
+       "say": [
+        "\"I said get it cut,\" he says. \"I say it to all of them. I've said it to YOU.\" He moves a drawing pin. \"You don't think it's that?\""
+       ],
+       "replies": [
+        {
+         "id": "help",
+         "label": "\"It's not his hair, gaffer.\"",
+         "tone": "kind",
+         "end": "help"
+        },
+        {
+         "id": "ring",
+         "label": "\"Can I ring him first?\"",
+         "tone": "calm",
+         "end": "ring"
+        },
+        {
+         "id": "dunno",
+         "label": "\"Dunno, gaffer.\"",
+         "tone": "cold",
+         "end": "dunno"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "help": [
+       {
+        "if": "arc.path=='listened'",
+        "text": "\"No,\" he says. \"No, I know it's not.\" He rings {mate.short} that night. He's on for an hour. He talks about sheds. At quarter past eleven your phone goes. \"did you tell him\" it says.",
+        "effects": {
+         "boss": 3
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -6,
+          "grudge": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "gaffer": "told"
+         }
+        }
+       },
+       {
+        "text": "\"No,\" he says. \"No. Right.\" He drives round there after training. He puts a melon on the step. He doesn't knock.",
+        "effects": {
+         "boss": 2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 2,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "gaffer": "melon"
+         }
+        }
+       }
+      ],
+      "ring": [
+       {
+        "text": "He picks up on the ninth ring. \"What does HE want?\" he says. You tell him about the hair. It goes quiet. Then you can hear him laughing. You can tell him, he says. You can tell him it's the hair.",
+        "effects": {
+         "boss": -1
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 5,
+          "respect": 3
+         },
+         {
+          "slot": "manager",
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "gaffer": "rang"
+         }
+        }
+       }
+      ],
+      "dunno": [
+       {
+        "text": "\"No,\" he says. \"No, well.\" He has another look at the noticeboard. The next morning he's had his own hair cut. It's very short.",
+        "effects": {
+         "boss": -2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "gaffer": "none"
+         }
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "He hasn't been in"
+   "hint": "The gaffer's reading the noticeboard"
   },
   {
    "id": "dwk-3-text",
-   "title": "A text",
+   "title": "What do people do on a Sunday",
    "stage": "phone",
    "after": {
-    "beat": "dwk-1-car",
+    "beat": "dwk-2-gaffer",
     "weeks": [
-     2,
-     5
+     1,
+     2
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-dwk-3-text",
-    "title": "A text",
+    "title": "What do people do on a Sunday",
     "category": "teammates",
     "place": "home:sofa",
     "size": "medium",
@@ -495,22 +651,22 @@
       "t1": {
        "who": "mate",
        "say": [
-        "A text from {mate.short}. \"Doc's signed me off for a bit. Talking to someone every week. It's helping I think. Sorry for being weird.\"",
-        "{if told(doctor-with-you)}\"You said you'd come in with me. You did.\"{/if}",
-        "{if told(stays-with-me)}\"You said it stayed with you. It did.\"{/if}",
-        "{if told(sat-with-him)}\"Thanks for sitting in the car with me.\"{/if}",
-        "{if told(told-physio)}\"Physio says it was you that noticed.\"{/if}"
+        "\"docs signed me off for a bit\"",
+        "{if told(doctor-with-you)}\"ive read that poster about feet now. all of it\"{/if}{if told(stays-with-me) && !arc.gaffer=='told'}\"you can stop texting me at nine. you dont have to stop\"{/if}",
+        "{if told(stays-with-me) && arc.gaffer=='told'}\"hes rung me again. its all sheds\"{/if}{if told(sat-with-him)}\"hows your stomach\"{/if}{if told(told-physio)}\"she got in my car in her socks. she says it was you\"{/if}",
+        "{if arc.path=='left'}\"is my coat still on my peg\"{/if}",
+        "\"what do people do on a sunday\""
        ],
        "replies": [
         {
          "id": "walk",
-         "label": "\"Nothing to be sorry for. Fancy a walk Sunday? No football talk.\"",
+         "label": "\"we go round the reservoir. bring a coat\"",
          "tone": "kind",
          "end": "walk"
         },
         {
          "id": "time",
-         "label": "\"Take all the time you need, mate.\"",
+         "label": "\"nothing mate. its great\"",
          "tone": "calm",
          "end": "time"
         },
@@ -526,7 +682,10 @@
      "ends": {
       "walk": [
        {
-        "text": "Sunday, the reservoir, an hour and a half. You talk about his dog, a film, the price of petrol. On the way back to the cars he says, \"Same time next week?\"",
+        "text": "It's an hour and a half, all the way round. He tells you a whole film, right up to where he fell asleep. When you get back to his car he stands there and looks at the water. \"It's longer if you go the other way,\" he says.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "mate",
@@ -550,11 +709,11 @@
       ],
       "time": [
        {
-        "text": "\"Cheers.\" A thumbs up. He sends you a photo of his dog the next week, for no reason.",
+        "text": "He puts a thumb. On the Sunday he sends you a photo of some toast. There's another one on the Monday. It's different toast.",
         "npc": [
          {
           "slot": "mate",
-          "bond": 4
+          "bond": 6
          }
         ],
         "arc": {
@@ -566,16 +725,11 @@
       ],
       "none": [
        {
-        "text": "You mean to reply, and then it's Wednesday. He doesn't text again.",
-        "arc": {
-         "set": {
-          "walk": "none"
-         }
-        },
+        "text": "It's Wednesday when you next look at it. There's another one under it. \"dont worry about it\" he's put.",
         "npc": [
          {
           "slot": "mate",
-          "bond": -3
+          "bond": -4
          }
         ],
         "remember": [
@@ -584,7 +738,12 @@
           "tag": "never-answered-my-text",
           "strength": 2
          }
-        ]
+        ],
+        "arc": {
+         "set": {
+          "walk": "none"
+         }
+        }
        }
       ]
      }
@@ -606,26 +765,26 @@
      }
     ]
    },
-   "hint": "Your phone"
+   "hint": "Your phone's going"
   },
   {
    "id": "dwk-4-back",
-   "title": "Ten balls",
+   "title": "Don't be nice to him",
    "stage": "screen",
    "gameScreen": "game",
    "after": {
-    "beat": "dwk-1-car",
+    "beat": "dwk-3-text",
     "weeks": [
-     6,
-     10
+     3,
+     6
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-dwk-4-back",
-    "title": "Ten balls",
+    "title": "Don't be nice to him",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "compound:pitch-3",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -637,7 +796,8 @@
      ]
     },
     "setup": [
-     "{mate.short} is back. First day. {physio.short} has a word with you in the corridor. \"No pressure today. Take him on pitch three after, just you and him and a bag of balls. Let him kick something.\""
+     "{mate.short}'s back in. {if !sameClub} You've gone over to your old place to see him.{/if}",
+     "{physio.short} gets hold of you by the door. \"Don't be nice to him,\" she says. \"They've all been nice to him since eight o'clock. Somebody's given him {if arc.gaffer=='melon'}another{/if}{if !arc.gaffer=='melon'}a{/if} melon.\""
     ],
     "talk": {
      "start": "b1",
@@ -645,20 +805,20 @@
       "b1": {
        "who": "mate",
        "say": [
-        "Pitch three, nobody else around. He's quieter than he was. He goes in goal without being asked. \"Go on, then. I've not missed this.\" Then, \"I have, actually.\""
+        "He's out on pitch three with a bag of balls and a melon. There's nobody else there. \"If you ask me how I am,\" he says, \"you're having this melon.\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"Ten. You feed them.\"",
-         "tone": "kind",
+         "label": "\"Get in goal. You're rubbish.\"",
+         "tone": "confident",
          "goto": "play"
         },
         {
          "id": "talk",
-         "label": "\"We can just talk, if you want.\"",
-         "tone": "calm",
-         "end": "talk"
+         "label": "\"How are you, though?\"",
+         "tone": "kind",
+         "end": "pine"
         }
        ]
       },
@@ -666,41 +826,41 @@
        "activity": {
         "mode": "challenge",
         "name": "Pitch three",
-        "intro": "Ten balls, no pressure, nobody watching.",
+        "intro": "Ten balls. He's in goal, and the melon's on the grass behind him.",
         "dials": {
          "rounds": [
           {
            "kind": "corners",
            "balls": 2,
-           "line": "\"Corners. Easy. I'm not diving.\""
+           "line": "\"Corners. I'm not diving. I've got a clean top on.\""
           },
           {
            "kind": "props",
            "balls": 2,
-           "line": "\"The tyre and the bucket. Like the kids do.\""
+           "line": "\"Tyre, then the bucket. Watch my melon.\""
           },
           {
            "kind": "crossbar",
            "balls": 1,
-           "line": "\"Bar. You never can.\""
+           "line": "\"Bar. You've never hit that.\""
           },
           {
            "kind": "keeper",
            "balls": 3,
-           "line": "\"Right. I'll go in. Properly.\""
+           "line": "\"Right, I'm diving now.\""
           },
           {
            "kind": "far",
            "balls": 2,
-           "line": "\"From miles out. Go on.\""
+           "line": "\"Go back a bit. Bit more. Keep going.\""
           }
          ],
          "keeperSlot": "mate",
          "lines": {
-          "keeper:saved": "\"Ha. Not past {name}.\"",
-          "hit": "\"Good one.\"",
-          "missed-it": "\"The bucket wins again.\"",
-          "streak3": "\"Show off.\""
+          "keeper:saved": "\"And I've been sat down for weeks!\"",
+          "hit": "\"Jammy.\"",
+          "missed-it": "\"That's in the hedge, that.\"",
+          "streak3": "\"All right, all right.\""
          }
         },
         "score": "balls that count (0-10)",
@@ -714,14 +874,14 @@
          "lines": [
           "\"One.\"",
           "\"Two.\"",
-          "\"Three.\"",
+          "\"Mind the melon.\"",
           "\"Four.\"",
-          "\"Five.\"",
+          "\"Five, is it?\"",
           "\"Six.\"",
           "\"Seven.\"",
           "\"Eight.\"",
-          "\"Nine.\"",
-          "\"Ten.\""
+          "\"Last two.\"",
+          "\"Ten. I'm knackered.\""
          ]
         }
        },
@@ -731,8 +891,8 @@
          "b-stop"
         ],
         [
-         "activity.score>=1",
-         "b-done"
+         "activity.score>=7",
+         "b-well"
         ],
         [
          "",
@@ -740,16 +900,42 @@
         ]
        ]
       },
-      "b-done": {
+      "b-well": {
        "who": "mate",
        "say": [
-        "\"{activity.score}.\" He's laughing at something, a miss, the bucket. It's the first time you've heard it in months. \"Same time tomorrow?\""
+        "\"{activity.score},\" he says. He's sat down in the goal. \"I was being nice.\" He's got mud all up one side. He's not moved the melon."
        ],
        "replies": [
         {
-         "id": "ok",
+         "id": "same",
          "label": "\"Same time tomorrow.\"",
          "tone": "kind",
+         "end": "played"
+        },
+        {
+         "id": "had",
+         "label": "\"You were rubbish.\"",
+         "tone": "confident",
+         "end": "played"
+        }
+       ]
+      },
+      "b-done": {
+       "who": "mate",
+       "say": [
+        "\"{activity.score},\" he says. \"And you do this for a LIVING.\" He's laughing. He's got mud all up one side. He's got it in his ear."
+       ],
+       "replies": [
+        {
+         "id": "same",
+         "label": "\"Same time tomorrow.\"",
+         "tone": "kind",
+         "end": "played"
+        },
+        {
+         "id": "had",
+         "label": "\"That melon put me off.\"",
+         "tone": "confident",
          "end": "played"
         }
        ]
@@ -757,13 +943,19 @@
       "b-stop": {
        "who": "mate",
        "say": [
-        "You stop halfway. He doesn't mind. You sit on the ball bag and he tells you about the someone he's been talking to."
+        "\"Is that it?\" he says. He sits down on the bag of balls. He moves up a bit."
        ],
        "replies": [
         {
-         "id": "ok",
-         "label": "Listen.",
+         "id": "sit",
+         "label": "Sit down as well.",
          "tone": "kind",
+         "end": "talk"
+        },
+        {
+         "id": "tired",
+         "label": "\"I'm knackered, mate.\"",
+         "tone": "honest",
          "end": "talk"
         }
        ]
@@ -772,8 +964,9 @@
      "ends": {
       "played": [
        {
-        "text": "You do it every day for a fortnight. Then he's back in the squad, and he doesn't need pitch three, and you both still go some days.",
+        "text": "You're out there every day for a fortnight. You're last in for your dinner every time, and there's never any chips left. The gaffer's been watching out of his window. He's never said anything.",
         "effects": {
+         "energy": -4,
          "team": 3
         },
         "npc": [
@@ -784,7 +977,6 @@
          },
          {
           "slot": "physio",
-          "bond": 2,
           "respect": 4
          }
         ],
@@ -802,17 +994,38 @@
         }
        }
       ],
-      "talk": [
+      "pine": [
        {
-        "text": "You talk for half an hour on the ball bag. He goes in first. At the door he turns round and says, \"Thanks for knocking.\"",
+        "text": "He gives you the melon. Then he sits down on the bag of balls, and he tells you. It takes him an hour. You've missed your dinner. You've got a melon, though.",
         "effects": {
-         "team": 2
+         "energy": -3,
+         "team": 1
         },
         "npc": [
          {
           "slot": "mate",
           "bond": 6,
           "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "back": 1
+         }
+        }
+       }
+      ],
+      "talk": [
+       {
+        "text": "You're there till the groundsman wants his pitch back. He doesn't say a lot. He does ask if you want some melon.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 5,
+          "respect": 3
          }
         ],
         "arc": {
@@ -841,29 +1054,29 @@
      }
     ]
    },
-   "hint": "He's back"
+   "hint": "He's back in"
   },
   {
    "id": "dwk-5-later",
-   "title": "A season on",
+   "title": "Is it a bit much?",
    "stage": "3d",
    "after": {
     "beat": "dwk-4-back",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     4,
+     12
     ]
    },
    "n": 4,
    "event": {
     "id": "arc-dwk-5-later",
-    "title": "A season on",
+    "title": "Is it a bit much?",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "compound:car-park",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "mate",
     "trigger": {
      "when": [
@@ -872,21 +1085,94 @@
      ]
     },
     "setup": [
-     "A season on. {mate.short} is the one telling the jokes in the canteen again. The academy has asked a first-team player to talk to the under-eighteens about the bad weeks, and he's said he'll do it."
+     "{if !sameClub}You've stopped off at your old place, on your way home.{/if}",
+     "{mate.short}'s sat in his car. He's got the window down, and he's having his sandwiches. The academy want him to do a talk for their lads on Tuesday, about all that. He's got it written down. It says \"Hello\". He's crossed it out."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "sunday",
-      "label": "\"Walk on Sunday instead? I'll hear it there.\"",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "mate",
+      "pick": "squad"
+     },
+     {
+      "slot": "physio",
+      "pick": "physio"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ],
+    "talk": {
+     "start": "e1",
+     "nodes": {
+      "e1": {
+       "who": "mate",
+       "say": [
+        "\"Is it a bit much?\" he says. \"'Hello'?\""
+       ],
+       "replies": [
+        {
+         "id": "sunday",
+         "label": "\"Try it out on me. Sunday.\"",
+         "tone": "kind",
+         "end": "sunday"
+        },
+        {
+         "id": "go",
+         "label": "\"Put it back in. It's all right.\"",
+         "tone": "confident",
+         "end": "go"
+        },
+        {
+         "id": "skip",
+         "label": "\"You don't have to do it.\"",
+         "tone": "calm",
+         "goto": "e2"
+        }
+       ]
+      },
+      "e2": {
+       "who": "mate",
+       "say": [
+        "\"I know I don't,\" he says. He has a bit of his sandwich. \"There's forty of them, though. They've put chairs out.\""
+       ],
+       "replies": [
+        {
+         "id": "sunday",
+         "label": "\"Try it out on me. Sunday.\"",
+         "tone": "kind",
+         "end": "sunday"
+        },
+        {
+         "id": "go",
+         "label": "\"Put 'Hello', then.\"",
+         "tone": "confident",
+         "end": "go"
+        },
+        {
+         "id": "busy",
+         "label": "\"Well, I'm busy Tuesday.\"",
+         "tone": "cold",
+         "end": "busy"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "sunday": [
        {
         "if": "arc.walk=='walks'",
-        "text": "\"Sunday,\" he says. \"Obviously.\" The reservoir, the dog, an hour and a half, no football talk. Same as every week.",
+        "text": "He does it to you, all the way round, and to some ducks. He says it wants a bit more work. He rings the academy up, and he tells them it'll be next year.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "mate",
-          "bond": 4
+          "bond": 6,
+          "respect": 2
          }
         ],
         "arc": {
@@ -895,11 +1181,11 @@
        },
        {
         "if": "arc.path=='left'",
-        "text": "\"Maybe.\" He's kind about it. Someone else walks with him on Sundays now.",
+        "text": "\"I'm out with Howard, Sundays,\" he says. That's the man who does the windows. \"He's heard it. He likes it.\"",
         "npc": [
          {
           "slot": "mate",
-          "bond": 2
+          "bond": 1
          }
         ],
         "remember": [
@@ -914,14 +1200,15 @@
         }
        },
        {
-        "text": "You walk on Sunday. He does the talk on Tuesday anyway, and you go to that too.",
+        "text": "He does it to you, all the way round the reservoir, and to some ducks. On the Tuesday he does it to the academy. The ducks are in it now.",
         "effects": {
-         "team": 2
+         "energy": -4,
+         "team": 1
         },
         "npc": [
          {
           "slot": "mate",
-          "bond": 6,
+          "bond": 7,
           "respect": 4
          }
         ],
@@ -936,16 +1223,11 @@
          "end": "he-spoke-up"
         }
        }
-      ]
-     },
-     {
-      "id": "go",
-      "label": "Go and sit at the back.",
-      "tone": "kind",
-      "outcomes": [
+      ],
+      "go": [
        {
         "if": "arc.path=='left'",
-        "text": "He tells them about the car park, and a knock on the window, and the man who knocked. It wasn't you. You sit at the back and clap with everyone else.",
+        "text": "You sit at the back. He tells them there was a knock on his window. \"He wanted to know if I wanted it doing,\" he says. They all laugh. Howard's sat next to you. He's got his bucket with him.",
         "effects": {
          "team": 1
         },
@@ -967,14 +1249,86 @@
         }
        },
        {
-        "text": "He tells them about a car park, and the rain, and somebody knocking on the window. He doesn't say who. He doesn't look at the back row. Three of the kids stay behind to talk to him.",
+        "if": "arc.path=='doctor'",
+        "text": "You sit at the back. He tells them somebody stood outside a door for fifty minutes and read about feet. He doesn't say who. They all turn round and look at you.",
         "effects": {
          "team": 2
         },
         "npc": [
          {
           "slot": "mate",
-          "bond": 4,
+          "bond": 5,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "told-the-academy-about-the-car-park",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "he-spoke-up"
+        }
+       },
+       {
+        "if": "arc.path=='sat'",
+        "text": "You sit at the back. He tells them somebody got in, and ate the wrong sandwich. He doesn't say who. You've gone a bit green. They all turn round and look at you.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 5,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "told-the-academy-about-the-car-park",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "he-spoke-up"
+        }
+       },
+       {
+        "if": "arc.path=='listened'",
+        "text": "You sit at the back. He tells them somebody texted him at nine o'clock every night till he rang. He doesn't say who. Then your phone goes off, and they all turn round.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 5,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "told-the-academy-about-the-car-park",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "he-spoke-up"
+        }
+       },
+       {
+        "text": "You sit at the back. He tells them somebody went and got somebody. He doesn't say who. \"She'd not got her shoes on,\" he says. They all look at {physio.short}'s feet. She's got her shoes on.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 5,
           "respect": 4
          }
         ],
@@ -989,82 +1343,48 @@
          "end": "he-spoke-up"
         }
        }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "mate",
-      "pick": "squad"
-     },
-     {
-      "slot": "physio",
-      "pick": "physio"
-     },
-     {
-      "slot": "manager",
-      "pick": "manager"
-     }
-    ]
-   },
-   "hint": "A season on, your team-mate"
-  },
-  {
-   "id": "the-dark-week-cs-seen",
-   "title": "The parked car",
-   "hint": "The parked car",
-   "after": {
-    "beat": "dwk-1-car",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-car-park",
-   "event": {
-    "id": "arc-the-dark-week-cs-seen",
-    "title": "The parked car",
-    "category": "story",
-    "place": "training:corridor",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "mate",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "You pull in and {mate.short}'s car is there again, engine off, him in it, looking at the dashboard."
-    ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
+      ],
+      "busy": [
        {
-        "text": "You park in the space next to his and wait.",
+        "if": "arc.path=='left'",
+        "text": "\"No, course,\" he says. He does it without you. Howard gives him a lift.",
         "npc": [
          {
           "slot": "mate",
-          "bond": 2
+          "bond": -2
          }
-        ]
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "walked-past-the-car",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "someone-else-knocked"
+        }
+       },
+       {
+        "text": "\"No, course,\" he says. He does it without you. On the Wednesday some lad from the academy comes up to you in the {if sameClub}dinner queue{/if}{if !sameClub}chip shop{/if}, and he shakes your hand. You've no idea what he's been told.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "end": "he-spoke-up"
+        }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "mate",
-      "pick": "squad"
-     }
-    ]
-   }
+    }
+   },
+   "hint": "He's sat in his car with the window down"
   }
  ]
 }

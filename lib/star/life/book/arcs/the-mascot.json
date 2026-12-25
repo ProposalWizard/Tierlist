@@ -1,8 +1,8 @@
 {
  "id": "arc-the-mascot",
- "title": "Inside the suit",
+ "title": "He's nodding",
  "owner": "groundsman",
- "summary": "The club mascot is a seven-foot badger, and the lad inside it this season is the groundsman's grandson. He's sixteen, he's boiling, and he's been told he's getting sacked. A season on, the badger is still there.",
+ "summary": "The badger's got his face to the wall. It's the groundsman's nephew in there, and he's getting the sack. He'd tell you about it, but he's not allowed to talk with the head on.",
  "size": "small",
  "about": {
   "who": [
@@ -43,25 +43,25 @@
  "ends": [
   {
    "id": "the-badger",
-   "title": "The badger",
-   "text": "You saved the groundsman's grandson's job as the badger. He does a backflip in it now."
+   "title": "More of a fall",
+   "text": "He does a cartwheel now, the badger. It's more of a fall. They count him down for it."
   },
   {
    "id": "a-new-badger",
-   "title": "A new badger",
-   "text": "The groundsman's grandson lost his job as the badger. The new one stands where he's told."
+   "title": "A proper one",
+   "text": "They've got a proper badger. He can do the splits. The nephew's back on the grass, and the halfway line's got a bend in it."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "msc-1",
-   "title": "The badger",
+   "title": "He's nodding",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-msc-1",
-    "title": "The badger",
+    "title": "He's nodding",
     "category": "club",
     "place": "stadium:tunnel",
     "size": "small",
@@ -75,7 +75,7 @@
      ]
     },
     "setup": [
-     "Before kick-off, behind the dugout. The club badger has its head off and the lad inside is crying. {groundsman.short} has his arm round him. Last week the badger fell into the away fans' end."
+     "You're lined up to go out. The badger's got his face to the wall. {groundsman.name}'s got hold of his paw."
     ],
     "talk": {
      "start": "m1",
@@ -83,31 +83,77 @@
       "m1": {
        "who": "groundsman",
        "say": [
-        "\"The chairman says he's finished after today. Sixteen. He loves it, the daft lad. If a player said something, though.\""
+        "\"It's our nephew,\" he says. \"Look at him. They're getting shut of him. They're getting a proper one, off an agency. He's been in a PANTOMIME.\""
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"What's he done?\"",
+         "tone": "honest",
+         "goto": "m2"
+        },
+        {
+         "id": "badger",
+         "label": "Ask the badger.",
+         "tone": "kind",
+         "goto": "m3"
+        },
+        {
+         "id": "game",
+         "label": "\"I've got a game.\"",
+         "tone": "calm",
+         "end": "nothing"
+        }
+       ]
+      },
+      "m2": {
+       "who": "groundsman",
+       "say": [
+        "\"He fell in the away end.\" The badger's doing it for you, with his arms. \"He was in there twenty minutes. They'd got him up on their shoulders. They sang him a song.\" The badger's nodding."
        ],
        "replies": [
         {
          "id": "say",
-         "label": "\"I'll have a word with the chairman.\"",
-         "tone": "kind",
+         "label": "\"Which way's the chairman?\"",
+         "tone": "brave",
          "end": "word"
         },
         {
-         "id": "photo",
-         "label": "Get a photo with the badger in front of everyone.",
+         "id": "cuddle",
+         "label": "Give the badger a cuddle. Out there.",
          "tone": "confident",
          "end": "photo"
         },
         {
-         "id": "nothing",
-         "label": "\"Not my business, sorry.\"",
-         "tone": "calm",
+         "id": "no",
+         "label": "\"Well. He did fall in.\"",
+         "tone": "cold",
          "end": "nothing"
+        }
+       ]
+      },
+      "m3": {
+       "who": "groundsman",
+       "say": [
+        "He turns round. The head comes round a bit after. \"He's not allowed to talk with it on,\" says {groundsman.short}. \"That's him nodding. No, that's him crying. Hang on. That's nodding.\""
+       ],
+       "replies": [
+        {
+         "id": "say",
+         "label": "\"Which way's the chairman?\"",
+         "tone": "brave",
+         "end": "word"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
+         "id": "cuddle",
+         "label": "Give the badger a cuddle. Out there.",
+         "tone": "confident",
+         "end": "photo"
+        },
+        {
+         "id": "no",
+         "label": "\"I've really got to go.\"",
+         "tone": "calm",
          "end": "nothing"
         }
        ]
@@ -116,12 +162,15 @@
      "ends": {
       "word": [
        {
-        "text": "You find {chairman.short} in the lounge at half time. He says he'll think about it, which from him means yes.",
+        "text": "You get him at half time. \"Between us,\" says {chairman.short}, \"I always thought it was a bear.\" He'll have a think. The badger's still there the week after. You get told off for having no shin pads on.",
+        "effects": {
+         "boss": -2
+        },
         "npc": [
          {
           "slot": "groundsman",
-          "respect": 4,
-          "bond": 8
+          "bond": 8,
+          "respect": 4
          },
          {
           "slot": "chairman",
@@ -139,15 +188,15 @@
          "set": {
           "path": "saved"
          }
-        },
-        "cutscene": "cs-tunnel"
+        }
        }
       ],
       "photo": [
        {
-        "text": "You do a photo with the badger in the centre circle. The club's post gets ten times the usual likes. The chairman keeps the badger.",
+        "text": "He won't let go. He's very strong. They've got to come back down the tunnel for you. It's on the front of the next programme, so they can't get shut of him now.",
         "effects": {
-         "fans": 2
+         "fans": 2,
+         "boss": -1
         },
         "npc": [
          {
@@ -156,7 +205,7 @@
          },
          {
           "slot": "chairman",
-          "bond": 2
+          "bond": -2
          }
         ],
         "remember": [
@@ -170,25 +219,23 @@
          "set": {
           "path": "saved"
          }
-        },
-        "cutscene": "cs-dressing-room"
+        }
        }
       ],
       "nothing": [
        {
-        "text": "He puts the head back on and walks out for one last game. He waves at everyone.",
+        "text": "He goes out and he waves to everybody. He does all four sides. He waves to the corner flags.",
         "npc": [
          {
           "slot": "groundsman",
-          "bond": -2
+          "bond": -3
          }
         ],
         "arc": {
          "set": {
           "path": "sacked"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      }
@@ -206,29 +253,29 @@
      }
     ]
    },
-   "hint": "The mascot's in trouble"
+   "hint": "The badger's facing the wall"
   },
   {
    "id": "msc-2",
-   "title": "Still the badger",
+   "title": "It's the badger again",
    "stage": "3d",
    "after": {
     "beat": "msc-1",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     6,
+     16
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-msc-2",
-    "title": "Still the badger",
+    "title": "It's the badger again",
     "category": "club",
     "place": "stadium:tunnel",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "groundsman",
     "trigger": {
      "when": [
@@ -236,91 +283,9 @@
      ]
     },
     "setup": [
-     "A season on. The badger is in the tunnel before kick-off.",
-     "{if arc.path=='saved'}It does a backflip when it sees you. It's taken him all summer.{/if}",
-     "{if arc.path=='sacked'}It's a different lad in it. He walks like he's been told to.{/if}"
+     "The tunnel. {if arc.path=='saved'}The badger's stood in front of you with his arms straight up.{/if}{if !arc.path=='saved'}The new badger's doing the splits.{/if}"
     ],
-    "choices": [
-     {
-      "id": "five",
-      "label": "High five the badger.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='saved'",
-        "text": "He high fives you so hard the head comes off. {groundsman.short} puts it back on him.",
-        "effects": {
-         "fans": 1
-        },
-        "npc": [
-         {
-          "slot": "groundsman",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "the-badger"
-        }
-       },
-       {
-        "text": "The new badger high fives you without much in it.",
-        "npc": [
-         {
-          "slot": "groundsman",
-          "bond": -4,
-          "grudge": 2
-         }
-        ],
-        "arc": {
-         "end": "a-new-badger"
-        }
-       }
-      ]
-     },
-     {
-      "id": "walk",
-      "label": "Walk past.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='saved'",
-        "text": "He does another backflip at your back.",
-        "effects": {
-         "fans": 1
-        },
-        "npc": [
-         {
-          "slot": "groundsman",
-          "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "groundsman",
-          "tag": "saved-the-lad-in-the-badger",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "the-badger"
-        }
-       },
-       {
-        "text": "The new badger stands where he's been told to.",
-        "npc": [
-         {
-          "slot": "groundsman",
-          "bond": -4,
-          "grudge": 2
-         }
-        ],
-        "arc": {
-         "end": "a-new-badger"
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -331,65 +296,178 @@
       "slot": "chairman",
       "pick": "chairman"
      }
-    ]
-   },
-   "hint": "A season on, the club mascot"
-  },
-  {
-   "id": "the-mascot-cs-seen",
-   "title": "The badger",
-   "hint": "The badger",
-   "after": {
-    "beat": "msc-1",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-bench",
-   "event": {
-    "id": "arc-the-mascot-cs-seen",
-    "title": "The badger",
-    "category": "story",
-    "place": "stadium:tunnel",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "groundsman",
-    "trigger": {
-     "when": [
-      "walkout"
-     ]
-    },
-    "setup": [
-     "Before kick-off the seven-foot badger is doing keepy-ups on the touchline, badly, and the whole stand is counting."
     ],
-    "choices": [
+    "variants": [
      {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
+      "if": "!sameClub",
+      "place": "home:kitchen",
+      "template": "phone-call",
+      "setupSwap": "It's {groundsman.short}, from your old place. There's a lot of wind."
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='saved'",
+      "then": "s",
+      "else": "n"
+     },
+     "nodes": {
+      "s": {
+       "who": "groundsman",
+       "say": [
+        "{if sameClub}\"Hang on. He's got something to show you,\" says {groundsman.short}. \"He's been doing it in the shed. We've not got a shed now.\"{/if}",
+        "{if !sameClub}\"He wants to tell you something,\" he says. \"He's got the head on, though.\" It goes quiet. \"He's nodding,\" he says.{/if}"
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Go on, then.\"",
+         "tone": "kind",
+         "end": "go",
+         "requires": [
+          "sameClub"
+         ]
+        },
+        {
+         "id": "nod",
+         "label": "Nod.",
+         "tone": "kind",
+         "end": "nod",
+         "requires": [
+          "!sameClub"
+         ]
+        },
+        {
+         "id": "what",
+         "label": "\"What is it?\"",
+         "tone": "honest",
+         "end": "what"
+        }
+       ]
+      },
+      "n": {
+       "who": "groundsman",
+       "say": [
+        "{if sameClub}\"I say morning to him,\" says {groundsman.short}. \"I know he can't talk. But he won't NOD.\"{/if}",
+        "{if !sameClub}\"That new badger won't NOD,\" he says. \"He's off an agency. I've got our nephew back on the grass.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "grass",
+         "label": "\"How's the nephew getting on?\"",
+         "tone": "kind",
+         "end": "grass"
+        },
+        {
+         "id": "good",
+         "label": "\"He's good, though. The badger.\"",
+         "tone": "honest",
+         "end": "good"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "go": [
        {
-        "text": "Eleven. The stand goes up like it's a goal.",
+        "text": "He goes over on his hands. The legs go one way and the head goes another. It goes all the way down the tunnel. He goes after it with his arms out.",
+        "effects": {
+         "fans": 1
+        },
         "npc": [
          {
           "slot": "groundsman",
-          "bond": 2
+          "bond": 6
          }
-        ]
+        ],
+        "arc": {
+         "end": "the-badger"
+        },
+        "cutscene": "cs-tunnel"
+       }
+      ],
+      "nod": [
+       {
+        "text": "\"Are you there?\" says {groundsman.short}. You're stood in your kitchen, nodding.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "the-badger"
+        }
+       }
+      ],
+      "what": [
+       {
+        "if": "sameClub",
+        "text": "\"He's not allowed to SAY,\" says {groundsman.short}. So the badger does it for you with his arms. It takes a lot of arms. You're last out.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "the-badger"
+        },
+        "cutscene": "cs-tunnel"
+       },
+       {
+        "text": "\"He's not allowed to SAY,\" says {groundsman.short}. \"Is it a cartwheel? It's a cartwheel. He's done a cartwheel.\" Something falls over.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "the-badger"
+        }
+       }
+      ],
+      "grass": [
+       {
+        "text": "\"He's done the lines,\" says {groundsman.short}. {if sameClub}You go out, and you have a look. The halfway line's gone round something. There's nothing there.{/if}{if !sameClub}He doesn't say anything else about the lines.{/if}",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "a-new-badger"
+        }
+       }
+      ],
+      "good": [
+       {
+        "text": "{if sameClub}\"Oh, he's GOOD,\" says {groundsman.short}. He's watching him do it. \"He gets a cup of tea off the chairman.\"{/if}{if !sameClub}\"Oh, he's GOOD,\" he says. You can hear him putting something down quite hard.{/if}",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": -4,
+          "grudge": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "never-spoke-up-for-the-badger",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "a-new-badger"
+        }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "groundsman",
-      "pick": "groundsman"
-     }
-    ]
-   }
+    }
+   },
+   "hint": "The badger wants a word"
   }
  ]
 }

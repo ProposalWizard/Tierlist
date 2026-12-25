@@ -14,6 +14,19 @@ chapter bar, Tifo captions with the spoken word in green. Media lives in `.recor
 | 4 picture | `python3 build55.py --picture --procs 4` | `picture.mp4`, rendered per chapter and cached |
 | 5 sound | `python3 mix55.py --mux --name knowitball-v55-slip2-long-v3.mp4` | voice + one music bed 14.5 dB under, no sound effects, -14 LUFS |
 
+## v6.1 (25 Dec 2026): sound effects, and the drop-in proved
+Same picture as v6 (copied, not rendered again), new sound. **The "no sound effects" line in the table above is retired: asked for in the 25 Dec brief.**
+- `sfx55.py` plays every scene without drawing it and reads the moments off the men and the ball: a foot meets the ball, a body reaches the grass, the
+  net, the crowd, the counter, a score card, a whip pan. So a new voice moves every sound with its picture. `python3 sfx55.py` prints the list.
+  Every sound belongs to something on the screen (RUL-KIB-010). Volumes are in `SOUNDS`, removed ones in `SKIP`.
+- `mix55.py`: effects drop 5 dB under his words and are held about 10 dB below them; music and crowd stop before the hook question and before the verdict.
+  `--no-sfx` = voice and music only. `--onto <film.mp4> --name <new.mp4>` puts the mix on a finished film (never over an old one).
+- `fit55.py`: makes a pause a little longer wherever Harry's pace would leave a shot under 1.2 s (the Welbeck fault). `drop_in.py` runs it.
+- `python3 drop_in.py <any reading> --test` proves the whole chain on a small copy. `build55.py --final` now refuses to write over a file.
+- `split_take.py` cuts on loudness (the v56 method): a false start is thrown away, long pauses are closed, and a line he forgot stops the build. In the
+  25 Dec test the old cutter left two false starts in and used silence for a missing line.
+- The short for this case: `../short-v2.md`, `../short/short55.py` (same men, grounds and sounds, cameras set for 9:16).
+
 ## v6 (24 Dec 2026): the case for and against, and film shots
 
 Harry on v5: *"Hook 1 cheating ... re-look at every single video ... re-script redo the visuals"*. Script: `../script.md` (38 lines, 660 words,
@@ -81,31 +94,44 @@ python3 chapters55.py              # chapters for ../upload.md (the v4 times)
 ```
 Same gaps as v3.1 (0.36 s, 0.5 after a question, 1.45 at a chapter, the comment-card reading beats in `AFTER`). Lines are laid one after the other, so no two overlap (no echo).
 
-## Harry's voice take (about 10 minutes)
+## Harry's voice: two takes, about 10 minutes
+
+| | He reads | Save it as | Claude runs (from this folder) | Out comes |
+|---|---|---|---|---|
+| Long film | the 38 lines of `../script.md`, 660 words, about 5 minutes | `.recordings/v55-slip2/takes/harry-long.m4a` | `python3 drop_in.py <that file> --procs 2` | `.recordings/v55-slip2/knowitball-v55-slip2-long-harry.mp4` + new chapters for `../upload.md` |
+| Short, both versions | the 9 lines of `../short-v2.md`, then line 10 (version B's opening), under a minute | `.recordings/v55-slip2/takes/harry-short.m4a` | `python3 drop_in.py <that file> --short --procs 2` | `knowitball-v55-slip2-short-harry-A.mp4` and `-B.mp4` in the same folder |
+
+**The same two commands without the whooshes** (Harry's call: RUL-KIB-010 is against them, SKILL.md rule 15 asks for one under each whip pan). Run from this folder:
+```
+python3 drop_in.py /home/user/Tierlist/.recordings/v55-slip2/takes/harry-long.m4a --procs 2 --drop whip
+python3 drop_in.py /home/user/Tierlist/.recordings/v55-slip2/takes/harry-short.m4a --short --procs 2 --drop whip
+```
+- The log must say `LEFT OUT: whip: 42 sounds gone` for the long, 13 for short A, 12 for short B. `--drop whip,tick` takes the counter's clicks out too. A wrong name stops before any work.
+- Checked 25 Dec with the guide voice, sound only: all three at -14.1 LUFS, peak -1.5 dBTP; every other sound has the same time and level.
+- Film already rendered and he changes his mind? Long film, new sound on the same picture, no render: `V55_RUN=/home/user/Tierlist/.recordings/v55-slip2/harry_run python3 mix55.py --drop whip --onto <full path of the film> --name <new name>.mp4`.
 
 **Harry does 3 things:**
-1. Open the teleprompter: https://htmlpreview.github.io/?https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/videos/v55-slip-part2/long/prompter/teleprompter.html
-   (or download `prompter/teleprompter.html` and open it in a browser). Space starts and stops it; arrow keys change speed.
-2. Record ALL 38 lines in ONE take, any mic or phone, a quiet room. 660 words: about 5 minutes of reading (the v6 script).
-   Leave a 1-second gap between lines. Fluffed one? Pause, say the WHOLE line again; the last good reading is kept.
-   Line O2: a beat between the names ("Kylian Mbappé. Christian Pulisic. Edin Dzeko. Danny Welbeck.").
-3. Send the file to the chat (or Drive / Frame.io) and say "v55 take is in".
+1. Long lines: open the teleprompter: https://htmlpreview.github.io/?https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/videos/v55-slip-part2/long/prompter/teleprompter.html
+   (or download `prompter/teleprompter.html` and open it in a browser). Space starts and stops it; arrow keys change speed. Short lines: read them from the chat.
+2. One recording for the long lines, one for the short. Any phone or mic (m4a, mp3, wav, mov, mp4), a quiet room, a 1-second gap between lines.
+   Fluffed one? Stop for a second and say the WHOLE line again; only the last full reading is used.
+   Two places want a small beat: between the names in O2 ("Kylian Mbappé. Christian Pulisic. Edin Dzeko. Danny Welbeck.") and after "So is it cheating," (Q1, and B2 in the short).
+3. Send both files to the chat (or Drive) and say "v55 takes are in".
 
-**Claude then runs one command** (about 30 min on 1 process, 10-12 min on 4):
-`python3 drop_in.py <take file> --procs 2` cleans the take, cuts it into lines, re-times every scene and caption to
-his reading, renders, mixes, and prints the new chapters for `../upload.md`. Output:
-`.recordings/v55-slip2/knowitball-v55-slip2-long-harry.mp4`. Tested 17 Dec with the guide track as the "take": 47 of 47
-lines found, no two lines share audio. Lines whisper can't read are cut from the gap between their neighbours and
-flagged CHECK BY EAR.
+**What the command does:** cleans the take, cuts it into lines, re-times every scene, caption and sound to his reading, mixes, renders. Nothing older is ever
+written over; a second render gets `-2` on its name.
+- A line it can't find: it stops and names it, the rest is saved. He reads just that line again, and the same command runs on the small file with `--pickup`.
+- Short: A is made first. If line 10 is missing, or he reads too slowly for "in forty seconds" (more than about 38.5 s of voice), it makes A only and says why.
+  He reads just that line again: `python3 drop_in.py <small file> --short --pickup --only B`.
+- `CHECK BY EAR` in the log = listen to that line before posting (whisper could not read it, or it ran long).
+- `--test` runs the whole chain in its own folders (`harry_test`, `short_harry_test`).
 
-**Fallback:** if there is no take in time, `knowitball-v55-slip2-long-v6.mp4` (the AI guide voice, 24 Dec) is the cut that is ready.
-
-The old manual steps still work: `split_take.py <take>`, then `timings55.py .recordings/v55-slip2/harry`, then build steps 4-5.
-To go back to the guide voice: `python3 timings55.py` (no folder), then steps 4-5.
+**Fallback:** `knowitball-v55-slip2-long-v6.1.mp4` and `short-v2.mp4` (the AI guide voice, 25 Dec) are ready if there is no take.
 
 ## House rules for this video
 
-- One music bed from 0:00 (`.recordings/v54-live/music/cunha_bed_long.mp3`), no stings, whooshes or risers.
+- One music bed from 0:00 (`.recordings/v54-live/music/cunha_bed_long.mp3`), no stings or risers. ~~No whooshes~~: since v6.1 each whip pan has a soft one
+  (SKILL.md rule 15), against RUL-KIB-010 ("a whoosh on every cut" is banned): Harry's call. `python3 mix55.py --drop whip` takes them all out, `--drop whip,tick` the counter too.
 - One transition: the chapter card. No shot under 1.2 s. Captions on every line.
 - No match video. No real face made or changed by AI: the 3D men have plain heads; the only real faces are press-photo cut-outs.
 

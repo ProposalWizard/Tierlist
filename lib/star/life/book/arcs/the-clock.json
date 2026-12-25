@@ -1,8 +1,8 @@
 {
  "id": "arc-the-clock",
- "title": "The clock",
+ "title": "It was the tram",
  "owner": "host",
- "summary": "A European night in Munich. Their old sweeper sets everyone's watch by the stadium clock, yours included, and tells you about the four minutes that cost him his last game. Then you have to be on time. Seasons on, the old clock comes down.",
+ "summary": "Breakfast in Munich, and their old sweeper has come over to your table, because your watch is two minutes slow. Everybody there goes by the stadium clock. So do the trams. He was only ever late once himself, and he says it was the tram.",
  "size": "medium",
  "about": {
   "who": [
@@ -46,25 +46,25 @@
  "ends": [
   {
    "id": "on-time",
-   "title": "On time",
-   "text": "The minute hand from a stadium clock in Germany hangs over your front door. You've been early ever since."
+   "title": "Over the door",
+   "text": "It's over your front door. It's only the one hand, so it's never told anybody the time. You're still always early. They still say it's annoying."
   },
   {
    "id": "four-minutes",
    "title": "Four minutes",
-   "text": "You missed the coach after you'd sworn you wouldn't. The minute hand hangs over your door anyway."
+   "text": "It's over your front door. You walk under it every morning, late, and you say it's the traffic."
   },
   {
    "id": "your-own-time",
-   "title": "Your own time",
-   "text": "You kept your watch two minutes slow. The minute hand he sent is in your garage, behind the mower."
+   "title": "Behind the mower",
+   "text": "It's in the garage with a bend in it. You've got to climb over it to get to the mower."
   }
  ],
  "promises": {
   "p-early": {
    "id": "p-early",
    "to": "host",
-   "text": "Be first on the coach, by {host.short}'s clock",
+   "text": "Be first on the coach for the next away day",
    "due": {
     "weeks": [
      1,
@@ -74,12 +74,12 @@
    "keptBy": {
     "beat": "ck-2-coach",
     "ends": [
-     "early"
+     "wait"
     ]
    },
    "dueText": "The next away day",
    "kept": {
-    "text": "You said you'd be first on the coach, and you were.",
+    "text": "\"I telephoned your club,\" he writes. \"They say you were there before the coach.\"",
     "npc": [
      {
       "slot": "host",
@@ -92,7 +92,7 @@
     }
    },
    "broken": {
-    "text": "You told a man in Germany you'd be first on the coach.",
+    "text": "\"I telephoned your club,\" he writes. \"I see.\"",
     "npc": [
      {
       "slot": "host",
@@ -131,8 +131,8 @@
      ]
     },
     "setup": [
-     "Breakfast at the team hotel. Every table has a basket of pretzels on it with a card: from the home side, with their compliments. A tall man in a grey coat is standing by the coffee, looking at his watch, then at yours.",
-     "{if ended(arc-the-first-wage:the-watch)}It's the watch from your first wage. It lived in a drawer for years. You got it out for this trip.{/if}"
+     "Munich. Breakfast at the team hotel. There's a tall man in a grey coat stood by your table. He's been looking at your wrist since the eggs came.",
+     "{if ended(arc-the-first-wage:the-watch)}It's the watch you got with your first wage.{/if}"
     ],
     "talk": {
      "start": "n1",
@@ -140,7 +140,7 @@
       "n1": {
        "who": "host",
        "say": [
-        "\"{host.name}. I played sweeper here, eleven years. Forgive me. Your watch is two minutes slow. We set ours by the stadium clock. Everybody here does. The trams do.\""
+        "\"Forgive me. It is two minutes slow.\" He means your watch. \"It is a nice watch. It is two minutes slow. Here everybody goes by the stadium clock. The trams go by the stadium clock.\""
        ],
        "replies": [
         {
@@ -151,35 +151,60 @@
         },
         {
          "id": "fine",
-         "label": "\"Mine's fine, ta.\"",
+         "label": "\"It's only two minutes, mate.\"",
          "tone": "cold",
          "end": "slow"
         },
         {
          "id": "why",
-         "label": "\"Two minutes. Does it matter?\"",
+         "label": "\"Were you never late?\"",
          "tone": "honest",
          "goto": "n3"
+        },
+        {
+         "id": "sleeve",
+         "label": "Pull your sleeve down over it.",
+         "silent": true,
+         "end": "slow"
         }
        ]
       },
       "n3": {
        "who": "host",
        "say": [
-        "\"My last game was against an English club. Their coach was four minutes late to the ground. We let them warm up. We conceded in the fourth minute.\" He shrugs. \"I am not a superstitious man.\""
+        "\"Once,\" he says. \"My last game. Four minutes.\" He moves your spoon so it's straight. \"It was the tram.\" There's a waiter going past with the coffee. \"The trams are never late,\" says the waiter."
        ],
        "replies": [
         {
          "id": "set3",
-         "label": "\"Set it. I'll be early from now on.\"",
+         "label": "\"Set it. I'll be early all month.\"",
          "tone": "humble",
-         "end": "set",
-         "promise": "p-early"
+         "goto": "n2"
         },
         {
-         "id": "laugh",
-         "label": "\"So it's our fault, then?\"",
+         "id": "tram",
+         "label": "\"So it wasn't the tram.\"",
          "tone": "confident",
+         "goto": "n5"
+        }
+       ]
+      },
+      "n5": {
+       "who": "host",
+       "say": [
+        "\"It was the tram,\" he says. He's got hold of your wrist now."
+       ],
+       "replies": [
+        {
+         "id": "set5",
+         "label": "\"All right. Set it.\"",
+         "tone": "calm",
+         "goto": "n2"
+        },
+        {
+         "id": "no5",
+         "label": "\"Nah. I like it slow.\"",
+         "tone": "cold",
          "end": "slow"
         }
        ]
@@ -187,19 +212,19 @@
       "n2": {
        "who": "host",
        "say": [
-        "He takes your wrist like a doctor and winds it on. \"There. Now you are on time with us. The question is if you stay on time.\""
+        "He wants quiet for it. He looks down the whole table until he gets it. He's got your watch in one hand and his in the other. \"…Now,\" he says. Somebody breathes out."
        ],
        "replies": [
         {
          "id": "promise",
-         "label": "\"I'll be first on the bus for a month. Watch.\"",
+         "label": "\"I'll be first on the coach. You watch.\"",
          "tone": "confident",
          "end": "set",
          "promise": "p-early"
         },
         {
          "id": "thanks",
-         "label": "\"Thanks. I'll try.\"",
+         "label": "\"Cheers. Can we eat now?\"",
          "tone": "calm",
          "end": "set"
         }
@@ -209,7 +234,7 @@
      "ends": {
       "set": [
        {
-        "text": "\"Good.\" He takes a pretzel for the road and is gone at exactly half past, by the clock on the wall.",
+        "text": "\"Good.\" He does his coat up. He's gone at half past. It's exactly half past. You check.",
         "npc": [
          {
           "slot": "host",
@@ -234,7 +259,7 @@
       ],
       "slow": [
        {
-        "text": "\"Of course. Two minutes.\" He says \"two minutes\" the way a doctor says \"a small lump\".",
+        "text": "\"Two minutes,\" he says. \"Of course.\" You see him again by the lifts. He's doing the goalkeeper's.",
         "npc": [
          {
           "slot": "host",
@@ -273,11 +298,11 @@
      }
     ]
    },
-   "hint": "A man at breakfast wants to know the time"
+   "hint": "There's a man in a grey coat at your table"
   },
   {
    "id": "ck-2-coach",
-   "title": "Four minutes",
+   "title": "Eight o'clock",
    "after": {
     "beat": "ck-1-pretzels",
     "weeks": [
@@ -288,7 +313,7 @@
    "n": 2,
    "event": {
     "id": "arc-ck-2-coach",
-    "title": "Four minutes",
+    "title": "Eight o'clock",
     "category": "club",
     "place": "compound:car-park",
     "size": "medium",
@@ -302,26 +327,113 @@
      ]
     },
     "setup": [
-     "Back home, an away day. The coach leaves the training ground at eight. Not two minutes past. The gaffer has said so twice.",
-     "{if arc.watch=='set'}Your watch, set by a stadium clock in Germany, says 7:41. You're in the car park. You're the first one there.{/if}",
-     "{if !arc.watch=='set'}Your watch says 7:58. Your watch is two minutes slow. You're at the lights by the garage.{/if}"
+     "Back home, an away day. The coach goes at eight. The gaffer's said it twice, and he's put it on the door."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "early",
-      "label": "Get on, sit at the front, and wait.",
-      "tone": "calm",
-      "outcomes": [
+      "slot": "host",
+      "pick": "legend",
+      "club": "fc-bayern-munchen"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.watch=='set'",
+      "then": "e1",
+      "else": "l1"
+     },
+     "nodes": {
+      "e1": {
+       "who": "manager",
+       "say": [
+        "It's 7:41 and you're the first one there. The driver's not there. The coach isn't there. Your phone goes. It's the goalkeeper, and his car won't start. He's only up by the garage."
+       ],
+       "replies": [
+        {
+         "id": "wait",
+         "label": "\"Get a taxi, mate.\"",
+         "tone": "calm",
+         "end": "wait"
+        },
+        {
+         "id": "far",
+         "label": "\"How far's the garage?\"",
+         "tone": "honest",
+         "goto": "e2"
+        },
+        {
+         "id": "fetch",
+         "label": "\"Stay there. I'm coming.\"",
+         "tone": "kind",
+         "end": "fetch"
+        }
+       ]
+      },
+      "e2": {
+       "who": "manager",
+       "say": [
+        "He says it's five minutes. You can hear lorries. \"It might be a different garage, mate,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "wait2",
+         "label": "\"Get a taxi. I'll save you a seat.\"",
+         "tone": "calm",
+         "end": "wait"
+        },
+        {
+         "id": "fetch2",
+         "label": "\"Don't stand in the road.\"",
+         "tone": "kind",
+         "end": "fetch"
+        }
+       ]
+      },
+      "l1": {
+       "who": "manager",
+       "say": [
+        "Your watch says four minutes to. It isn't four minutes to. You're at the lights, and they've only just gone red. You can see the coach from here. It's got its engine on."
+       ],
+       "replies": [
+        {
+         "id": "amber",
+         "label": "Go on the amber.",
+         "tone": "reckless",
+         "end": "amber"
+        },
+        {
+         "id": "run",
+         "label": "Leave the car. Run.",
+         "tone": "brave",
+         "end": "run"
+        },
+        {
+         "id": "ring",
+         "label": "Ring them. \"Go without me.\"",
+         "tone": "honest",
+         "end": "ring"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "wait": [
        {
-        "if": "arc.watch=='set'",
-        "text": "The gaffer gets on at 7:55 and finds you there with a coffee. He looks at you like you're someone else.",
+        "text": "The gaffer comes at five to. You're sat on your bag in an empty car park. \"Couldn't you sleep?\" he says. He sits down on his. The goalkeeper gets there at one minute to, in a taxi. It's forty quid, and he tells everybody.",
         "effects": {
-         "boss": 5
+         "boss": 4,
+         "team": -2
         },
         "npc": [
          {
           "slot": "manager",
-          "respect": 6
+          "respect": 5
          }
         ],
         "remember": [
@@ -337,16 +449,24 @@
          }
         },
         "cutscene": "cs-car-park"
-       },
+       }
+      ],
+      "fetch": [
        {
-        "text": "You run the last bit with your wash bag. The doors are shutting. The gaffer holds them, and says nothing, which is worse.",
+        "text": "It's not five minutes. You're back at six minutes past, and the doors are shut, and there's a face at every window. The gaffer has a look at your wrist. \"Nice watch,\" he says.",
         "effects": {
-         "boss": -2
+         "boss": -3,
+         "team": 4
         },
         "npc": [
          {
           "slot": "manager",
-          "respect": -2
+          "respect": -3
+         },
+         {
+          "slot": "host",
+          "bond": -6,
+          "respect": -6
          }
         ],
         "arc": {
@@ -354,17 +474,22 @@
           "late": 1
          }
         },
-        "cutscene": "cs-car-park"
+        "cutscene": "cs-car-park",
+        "promiseBroken": [
+         "p-early"
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "broke-the-clock-promise",
+          "strength": 3
+         }
+        ]
        }
-      ]
-     },
-     {
-      "id": "amber",
-      "label": "Put your foot down through the amber.",
-      "tone": "reckless",
-      "outcomes": [
+      ],
+      "amber": [
        {
-        "text": "You make it at 7:59 with your heart going. The lads clap you down the aisle. The gaffer doesn't.",
+        "text": "You make it. The doors are shutting. You get a letter about the lights the week after, and there's a photo of you in it. You've got your mouth open.",
         "effects": {
          "boss": -1,
          "team": 2
@@ -376,23 +501,34 @@
         },
         "cutscene": "cs-car-park"
        }
-      ]
-     },
-     {
-      "id": "ring",
-      "label": "Ring the kit man: tell them to go without you.",
-      "tone": "honest",
-      "outcomes": [
+      ],
+      "run": [
        {
-        "text": "They go without you. You drive up on your own and sit on the bench in a tracksuit with your car keys in your pocket.",
+        "text": "The gaffer holds the coach. He holds it with his foot. He's looking at yours. You've still got your slippers on, and that's you in slippers till the hotel.",
         "effects": {
-         "boss": -6
+         "boss": -2,
+         "team": 3
+        },
+        "arc": {
+         "set": {
+          "late": 1
+         }
+        },
+        "cutscene": "cs-car-park"
+       }
+      ],
+      "ring": [
+       {
+        "text": "They go without you. You drive up behind them, all the way, and they're all at the back window waving. The gaffer isn't waving.",
+        "effects": {
+         "boss": -5,
+         "team": 2
         },
         "npc": [
          {
           "slot": "manager",
-          "bond": -4,
-          "respect": -6
+          "bond": -3,
+          "respect": -5
          }
         ],
         "remember": [
@@ -407,43 +543,28 @@
           "late": 2
          }
         },
-        "promiseBroken": [
-         "p-early"
-        ],
         "cutscene": "cs-drive-past"
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "host",
-      "pick": "legend",
-      "club": "fc-bayern-munchen"
-     },
-     {
-      "slot": "manager",
-      "pick": "manager"
-     }
-    ]
+    }
    },
-   "hint": "The coach leaves at eight"
+   "hint": "The coach goes at eight"
   },
   {
    "id": "ck-3-clock",
-   "title": "The stadium clock",
+   "title": "Is it a ski?",
    "after": {
     "beat": "ck-2-coach",
-    "seasons": [
-     1,
-     2
+    "weeks": [
+     14,
+     28
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-ck-3-clock",
-    "title": "The stadium clock",
+    "title": "Is it a ski?",
     "category": "club",
     "place": "home",
     "size": "medium",
@@ -457,20 +578,22 @@
      ]
     },
     "setup": [
-     "A parcel with German stamps. Inside, wrapped in a club scarf, is one of the old hands from the stadium clock, the minute hand, longer than your arm. They have put a new clock up.",
-     "The note says: \"{if arc.late==0}You were early. I heard. Keep this.{/if}{if arc.late==1}Nearly. Keep this, and do better.{/if}{if arc.late==2}They left without you. I heard. Keep this anyway.{/if} {host.signoff}\""
+     "There's a long thin parcel with German stamps on it. The postman wants to know if it's a ski.",
+     "It's the minute hand off a clock. It's longer than your arm. There's a letter. \"They have a new clock. It is electric. It is wrong.\"",
+     "{if arc.late==0}\"I telephoned your club. They say you are always early. They say it is annoying.\"{/if}{if arc.late==1}\"I telephoned your club. They say it was close, and that you had a reason. Everybody has a reason.\"{/if}",
+     "{if arc.late==2}\"I telephoned your club. They say you drove behind the coach. They have a film of it.\"{/if}",
+     "\"I was late once also. My last game. I have always said that it was the tram. My daughter was born that morning. She has been late ever since. {host.signoff}\""
     ],
     "choices": [
      {
       "id": "hall",
-      "label": "Hang it in the hall, above the door.",
+      "label": "Put it up over the front door.",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.late==0",
-        "text": "It points at the door. Nobody in your house is late again. Your manager hears about it and tells the story in a team meeting.",
+        "text": "It takes two of you, and a bit of the wall comes off with it. Everybody who comes round hits their head on it. Then they ask you what time it says. It's only the one hand. It doesn't say anything.",
         "effects": {
-         "boss": 6,
          "reputation": 3
         },
         "npc": [
@@ -478,10 +601,6 @@
           "slot": "host",
           "bond": 10,
           "respect": 6
-         },
-         {
-          "slot": "manager",
-          "respect": 4
          }
         ],
         "remember": [
@@ -497,11 +616,7 @@
         "book": "set-by-the-stadium-clock"
        },
        {
-        "if": "arc.late==1",
-        "text": "It points at the door. You set your watch by it every Monday, two minutes fast, to be safe.",
-        "effects": {
-         "boss": 3
-        },
+        "text": "It takes two of you, and a bit of the wall comes off with it. You send him a photo. \"It is not straight,\" he writes back, the same day.",
         "npc": [
          {
           "slot": "host",
@@ -517,51 +632,24 @@
          }
         ],
         "arc": {
-         "end": "on-time"
+         "end": "four-minutes"
         },
         "book": {
          "tag": "set-by-the-stadium-clock",
          "strength": 2
-        }
-       },
-       {
-        "text": "It hangs over the door you once walked out of late. The kit man asks what it is. \"A reminder,\" you say.",
-        "effects": {
-         "boss": 2
-        },
-        "npc": [
-         {
-          "slot": "host",
-          "bond": 4
-         },
-         {
-          "slot": "manager",
-          "bond": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "host",
-          "tag": "kept-the-minute-hand",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "four-minutes"
         }
        }
       ]
      },
      {
       "id": "drawer",
-      "label": "It's a bit big. Put it in the garage.",
+      "label": "Put it in the garage.",
       "tone": "cold",
       "outcomes": [
        {
-        "if": "arc.watch=='slow'",
-        "text": "It goes behind the mower. When he writes again you can't say where it is.",
+        "text": "It goes behind the mower. You have to bend it a bit to get the door shut.",
         "effects": {
-         "reputation": -2
+         "reputation": -1
         },
         "npc": [
          {
@@ -584,45 +672,11 @@
          "strength": 2,
          "echo": {
           "seasons": [
-           2,
-           4
+           1,
+           3
           ],
           "who": "host",
-          "line": "\"I hear you were late to the ground on Saturday. Two minutes, I would guess. {host.signoff}\""
-         }
-        }
-       },
-       {
-        "text": "It goes in the garage, behind the mower. One day, you tell yourself.",
-        "effects": {
-         "reputation": -1
-        },
-        "npc": [
-         {
-          "slot": "host",
-          "bond": -4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "host",
-          "tag": "put-my-clock-in-the-garage",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "your-own-time"
-        },
-        "book": {
-         "tag": "clock-hand-in-garage",
-         "strength": 2,
-         "echo": {
-          "seasons": [
-           2,
-           4
-          ],
-          "who": "host",
-          "line": "\"I hear you were late to the ground on Saturday. Two minutes, I would guess. {host.signoff}\""
+          "line": "\"Is it up? I ask only because it is seven minutes past ten. {host.signoff}\""
          }
         }
        }
@@ -642,10 +696,7 @@
      }
     ]
    },
-   "hint": "Seasons later, a parcel from Germany",
-   "look": {
-    "chip": "Seasons later"
-   }
+   "hint": "There's a long thin parcel at the door"
   }
  ]
 }

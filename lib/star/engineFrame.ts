@@ -56,6 +56,26 @@ export interface EngineFrameFigure {
    * plays exactly this frame of it; the 2D already moves him along the grass.
    */
   celeb?: { clip: string; t: number; loop: boolean };
+  /**
+   * You, on a dribble run: the skill move your last flick showed (lib/star/skillMoves.ts), the side it went
+   * (+1 to a higher x, -1 to a lower) and which flick of the run it was. The 3D view plays it once per `n`.
+   * A man who goes in for the ball on that run: how he is sold (skillMoves.ts SOLD) and the side he goes; `free` once you
+   * are past him, when the run has no more use for him and he can go where his own feet take him.
+   * `feint`: a step-over and no more: the foot goes round the ball and he runs on (`dir` is still the way it opens).
+   */
+  skill?: { id: string; dir: 1 | -1; n: number; free?: boolean; feint?: boolean } | null;
+}
+
+/** The marks the 2D picture lays on the grass during a dribble run, for a 3D view to lay on its own. */
+export interface EngineFrameRun {
+  /** The line to reach, across the pitch at `y`, from x0 to x1. */
+  line: { y: number; x0: number; x1: number };
+  /** By each man's feet: the side he shows you (`tell` null), or the one he is about to go (0, just starting, to 1, now). */
+  arrows: { x: number; y: number; dir: 1 | -1; tell: number | null }[];
+  /** Under each team-mate you can pass to: the colour says how hard the ball is. */
+  rings: { x: number; y: number; color: string }[];
+  /** The run's own clock against real time (it slows while a man winds up). */
+  rate: number;
 }
 
 export interface EngineFrameKeeper {
@@ -180,6 +200,10 @@ export interface EngineFrame {
   celebrating?: boolean;
   /** Seconds left of the celebration (only while `celebrating`). */
   celebLeft?: number;
+  /** A dribble run is on (or has just ended): its marks on the grass. */
+  run?: EngineFrameRun | null;
+  /** Whose ground it is and who has come: the stands wear these (a 3D view only; the match does not read it). */
+  clubs?: { home: { shirt: string; trim: string }; away: { shirt: string; trim: string } };
 }
 
 export interface EngineFrameLeadIn {
@@ -218,15 +242,16 @@ export interface EngineFrameObserver {
    * the moves before the chance are seen in the picture they were asked for.
    */
   warming?: boolean;
+  /** Where a spot on the pitch (x, y, z up; metres) is on this screen's picture, in client px, when it draws its own (the 3D view). */
+  project?: (x: number, y: number, z: number) => { x: number; y: number } | null;
   /** Small buttons the screen puts in the match's stats bar, by the speaker (the 3D/2D switch, the cog). */
   chrome?: ReactNode;
   /**
    * The kick screen ("where do you strike it") shows the 3D pitch behind the ball, seen from the ball
-   * looking down your aim, instead of its sky and turf picture (the Mini Soccer Star look, test pages
-   * only). The match reads this only to make that screen see-through; nothing else changes.
+   * looking down your aim, instead of its sky and turf picture (the 3D match and its test pages). The match reads this only to make that screen see-through; nothing else changes.
    */
   strike3d?: boolean;
-  /** After the strike, the ball's flight plays at this share of real speed (0..1; the Mini Soccer Star slow flight, test pages only). The physics steps are the same; only the clock is slower. */
+  /** After the strike, the ball's flight plays at this share of real speed (0..1; the 3D match and its test pages). The physics steps are the same; only the clock is slower. */
   flightRate?: number;
   /** Your goal is followed by the run to the corner and your celebration even in a single chance (the Mini Soccer Star test page). In the game it only runs in a full match with the celebrations setting on. */
   celebrate?: boolean;

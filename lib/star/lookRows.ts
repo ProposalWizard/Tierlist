@@ -31,18 +31,16 @@ const row = <V extends string>(
   label: string, newValue: V, oldValue: V, standard: V, get: () => V, set: (v: V) => void,
 ): LookRow => ({ label, newValue, oldValue, standard, get, set: (v) => set(v as V) });
 
-const gp = (label: string, s: "keepers" | "keeperPro" | "shotsPro" | "knucklePower" | "ballPhysics" | "matchFlow"
-  | "shotPower" | "contactField" | "keeperFeel" | "mateShots" | "hitboxes" | "keeperFinish") =>
+const gp = (label: string, s: "keeperPro" | "shotsPro" | "ballPhysics" | "matchFlow"
+  | "shotPower" | "contactField" | "keeperFeel" | "mateShots" | "hitboxes") =>
   row(label, "new", "old", defaultVersion(s), () => gameplayVersion(s), (v) => setGameplayVersion(s, v));
 
 /** Every New | Old row left in Settings, keyed by a short id. */
 export const LOOK_ROWS = {
-  // Harry, 12 Oct 2026: kept as a row, default New, until he has tested it more.
-  keepers: gp("Keepers", "keepers"),
+  // Keepers and Keeper realism left this list (Harry, card M36): the new keeper is the only one.
   // The v0.15 gameplay round, still being tested (Old by default).
   keeperPro: gp("Keeper pro", "keeperPro"),
   shotsPro: gp("Shots", "shotsPro"),
-  knucklePower: gp("Knuckleball & power shot", "knucklePower"),
   ballPhysics: gp("Ball physics", "ballPhysics"),
   matchFlow: gp("Match flow", "matchFlow"),
   // The Oct 13 gameplay update, still being tested (Old by default).
@@ -52,8 +50,6 @@ export const LOOK_ROWS = {
   mateShots: gp("Team-mate shots", "mateShots"),
   // Leo, 14 Oct 2026: hitboxes the shape of a man, and real jumps (lib/star/hitbox.ts). Default New.
   hitboxes: gp("Hitboxes & jumping (Leo)", "hitboxes"),
-  // Leo, 14 Oct 2026 (round 16): the Henry finish and top corners. Default New.
-  keeperFinish: gp("Keeper realism (Leo)", "keeperFinish"),
   matchRadar: row("Match radar (testing)", "new", "old", "old", matchRadarLook, setMatchRadarLook),
   // Leo, 13 Oct 2026: impact, hit-stop, sounds, keeper dives (lib/star/matchFeel.ts). Default New since 22 Oct 2026 (Harry: "keep my highlights and match feel toggles on as default but keep the toggle").
   matchFeel: row("Match feel", "new", "old", "new", matchFeelLook, setMatchFeelLook),

@@ -1,8 +1,8 @@
 {
  "id": "arc-the-hard-shoulder",
- "title": "The hard shoulder",
+ "title": "It's only a dinner",
  "owner": "manager",
- "summary": "The team coach breaks down on the motorway two hours before kick-off. The gaffer wants a plan. A season on, the same coach, the same driver.",
+ "summary": "You're all in your suits, and the coach is on the hard shoulder with smoke coming out of it. The driver says it's resting. The gaffer says it's only a dinner. He's looked at his watch four times.",
  "size": "small",
  "about": {
   "who": [
@@ -44,25 +44,25 @@
  "ends": [
   {
    "id": "the-minibus",
-   "title": "The minibus",
-   "text": "When the coach broke down on the motorway, you got the squad to the game in a stranger's minibus."
+   "title": "Mother of the bride",
+   "text": "It's glass, what they gave him, and it's up in his office. He's hung the sash on it."
   },
   {
    "id": "the-hard-shoulder",
-   "title": "The hard shoulder",
-   "text": "The coach broke down and the squad sat on the hard shoulder until the police came."
+   "title": "No fault found",
+   "text": "It never broke down, he says. He's got it in writing."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "hsh-1",
-   "title": "Junction twelve",
+   "title": "It's resting",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-hsh-1",
-    "title": "Junction twelve",
+    "title": "It's resting",
     "category": "squad",
     "place": "driving:motorway",
     "size": "small",
@@ -76,7 +76,7 @@
      ]
     },
     "setup": [
-     "Junction twelve, two hours before kick-off. The team coach is on the hard shoulder with smoke coming out of the back. Twenty-two of you are on the grass behind the barrier in suits."
+     "You're on the way to a dinner, and the coach is on the hard shoulder with smoke coming out of the back. You're all stood behind the barrier in your suits. The driver's still in his seat. He says it's not broken down. He says it's resting."
     ],
     "talk": {
      "start": "h1",
@@ -84,31 +84,57 @@
       "h1": {
        "who": "manager",
        "say": [
-        "The gaffer is on the phone to the club and the club is not answering. \"Ideas. Anybody. Now.\""
+        "He's looked at his watch four times. \"Look, it doesn't matter. It's only a dinner. What time is it?\""
        ],
        "replies": [
         {
          "id": "taxis",
-         "label": "\"Taxis. Eight of them. Put it on the club.\"",
+         "label": "\"Right, get some taxis. Put it on me.\"",
          "tone": "confident",
          "end": "taxis"
         },
         {
          "id": "mate",
-         "label": "\"{mate.short}'s cousin has a minibus.\"",
+         "label": "\"{mate.short}'s cousin's got a minibus.\"",
+         "tone": "reckless",
+         "end": "minibus"
+        },
+        {
+         "id": "cards",
+         "label": "\"What are them cards, gaffer?\"",
+         "tone": "honest",
+         "goto": "h2"
+        },
+        {
+         "id": "wait",
+         "label": "\"Hang on, it might just be resting.\"",
+         "tone": "calm",
+         "end": "wait"
+        }
+       ]
+      },
+      "h2": {
+       "who": "manager",
+       "say": [
+        "He puts them in his other pocket. \"Nothing. It's a thing. Well, they give you a thing, and you've got to say thank you.\" He's looking up the road. \"My mum's there already. She got the bus.\""
+       ],
+       "replies": [
+        {
+         "id": "taxis",
+         "label": "\"Get some taxis, then. Put it on me.\"",
+         "tone": "confident",
+         "end": "taxis"
+        },
+        {
+         "id": "mate",
+         "label": "\"{mate.short}'s cousin's got a minibus.\"",
          "tone": "reckless",
          "end": "minibus"
         },
         {
          "id": "wait",
-         "label": "\"Wait for the recovery.\"",
+         "label": "\"Well, it might just be resting.\"",
          "tone": "calm",
-         "end": "wait"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
          "end": "wait"
         }
        ]
@@ -117,10 +143,11 @@
      "ends": {
       "taxis": [
        {
-        "text": "Eight taxis, a fortune. You arrive in ones and twos, the last car at quarter to three. You win.",
+        "text": "It's six taxis. You get there at ten to ten, and they're putting the chairs up. There's an old lady sat with a big glass thing on her knee, and it's got his name on. It's his mum. She'd said a few words.",
         "effects": {
          "boss": 2,
-         "team": 1
+         "team": 1,
+         "moneyWeeks": -0.5
         },
         "npc": [
          {
@@ -132,16 +159,16 @@
          "set": {
           "path": "taxis"
          }
-        },
-        "cutscene": "cs-car-park"
+        }
        }
       ],
       "minibus": [
        {
-        "text": "{mate.short}'s cousin turns up in a minibus with a hen party's banner still on the side. You get there at ten past two. It's the best warm-up the squad has ever had.",
+        "text": "It's got a hen party's banner down the side, and there's a sash on every seat. You get there and they're reading his name out. He runs up the steps. He's still got his on. It says MOTHER OF THE BRIDE.",
         "effects": {
          "team": 3,
-         "boss": 1
+         "boss": 1,
+         "reputation": -1
         },
         "npc": [
          {
@@ -164,13 +191,12 @@
          "set": {
           "path": "minibus"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "wait": [
        {
-        "text": "You wait. The recovery comes at twenty to three. The game kicks off at four with the gaffer's permission and the other gaffer's sulk.",
+        "text": "It starts again at ten o'clock, first time. \"I said,\" says the driver. \"It was resting.\" It's very quiet, going home. The gaffer's at the front with the light on, reading his cards. His lips are moving.",
         "effects": {
          "boss": -1
         },
@@ -179,7 +205,12 @@
           "path": "wait"
          }
         },
-        "cutscene": "cs-drive-past"
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -2
+         }
+        ]
        }
       ]
      }
@@ -198,11 +229,11 @@
      }
     ]
    },
-   "hint": "The team coach has broken down"
+   "hint": "You're all in your suits"
   },
   {
    "id": "hsh-2",
-   "title": "The same coach",
+   "title": "He's got a letter",
    "stage": "3d",
    "after": {
     "beat": "hsh-1",
@@ -214,7 +245,7 @@
    "n": 2,
    "event": {
     "id": "arc-hsh-2",
-    "title": "The same coach",
+    "title": "He's got a letter",
     "category": "squad",
     "place": "driving:coach",
     "size": "small",
@@ -228,18 +259,20 @@
      ]
     },
     "setup": [
-     "A season on. Same away trip, same coach, same driver. There's a sign above the driver's seat: DO NOT ASK ABOUT JUNCTION TWELVE.",
-     "{if arc.path=='minibus'}{mate.short} has his cousin's number on speed dial, just in case.{/if}"
+     "It's the dinner again, and it's the same driver. He's got a sign up now, over his seat. IT WAS RESTING.",
+     "{if arc.path=='minibus' && sameClub}They've all kept their sashes. They've got them on under their jackets.{/if}",
+     "{if arc.path=='taxis' && sameClub}The gaffer's mum's on board, down at the front. She's got some more words with her, in case.{/if}",
+     "{if arc.path=='wait' && sameClub}The gaffer's not got any cards this year. He says he's only here for the dinner.{/if}"
     ],
     "choices": [
      {
       "id": "ask",
-      "label": "Ask about junction twelve.",
+      "label": "Ask the driver about it.",
       "tone": "reckless",
       "outcomes": [
        {
-        "if": "arc.path=='minibus'",
-        "text": "The driver doesn't answer, and the whole coach sings the hen party song from the banner. The gaffer joins in at the second verse.",
+        "if": "arc.path=='minibus' && sameClub",
+        "text": "He doesn't turn round. He puts the wipers on. It's not raining. The gaffer's jacket's come open, and you can see it. MOTHER OF THE.",
         "effects": {
          "team": 2
         },
@@ -248,7 +281,17 @@
         }
        },
        {
-        "text": "The driver goes very quiet. Somebody plays a siren noise on their phone.",
+        "if": "arc.path=='minibus'",
+        "text": "He's got a letter. He's been waiting for somebody to ask. It's off the garage, and he's had it laminated. NO FAULT FOUND, it says.",
+        "effects": {
+         "team": 1
+        },
+        "arc": {
+         "end": "the-minibus"
+        }
+       },
+       {
+        "text": "He's got a letter. He's been waiting for somebody to ask. It's off the garage, and he's had it laminated. NO FAULT FOUND, it says.",
         "effects": {
          "team": 1
         },
@@ -264,17 +307,27 @@
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.path=='minibus'",
-        "text": "You sleep. The coach gets there with an hour to spare.",
+        "if": "arc.path=='minibus' && sameClub",
+        "text": "You wake up, and there's a minibus behind you with its lights on. It's been there since you set off. There's a card in the window. JUST IN CASE, it says.",
         "effects": {
-         "team": 2
+         "team": 1
         },
         "arc": {
          "end": "the-minibus"
         }
        },
        {
-        "text": "You sleep. You wake at junction twelve because everybody is cheering.",
+        "if": "arc.path=='minibus'",
+        "text": "You wake up, and you've stopped. Nobody's saying a word. He's only getting petrol.",
+        "effects": {
+         "team": 1
+        },
+        "arc": {
+         "end": "the-minibus"
+        }
+       },
+       {
+        "text": "You wake up, and you've stopped. Nobody's saying a word. They're all looking at the back of his head. He's only getting petrol.",
         "effects": {
          "team": 1
         },
@@ -296,65 +349,15 @@
       "pick": "squad",
       "order": "random"
      }
-    ]
-   },
-   "hint": "A season on, the same coach"
-  },
-  {
-   "id": "the-hard-shoulder-cs-seen",
-   "title": "Behind the coach",
-   "hint": "Behind the coach",
-   "after": {
-    "beat": "hsh-1",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-drive-call",
-   "event": {
-    "id": "arc-the-hard-shoulder-cs-seen",
-    "title": "Behind the coach",
-    "category": "story",
-    "place": "driving:motorway",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "manager",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "The team coach on the hard shoulder, hazards going. You're three cars behind it with two of the lads, and the gaffer's on the phone."
     ],
-    "choices": [
+    "variants": [
      {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
-       {
-        "text": "You put your foot down.",
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "manager",
-      "pick": "manager"
+      "if": "!sameClub",
+      "setupSwap": "You've got a new club, but it's the same dinner, and you've got the same driver. He's got a sign up now, over his seat. IT WAS RESTING."
      }
     ]
-   }
+   },
+   "hint": "There's a sign up on the coach"
   }
  ]
 }

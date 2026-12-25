@@ -13,7 +13,7 @@
  *   1. Next match, as it was: both crests, VS, the date and your form;
  *   2. the mini league table: you and the clubs either side;
  *   3. you, standing on a football pitch with the goal behind you, its goal
- *      line at your boots (v0.24) — drag to turn him, tap for a celebration
+ *      line at your boots (v0.24) — tap him for a celebration (J2)
  *      — and reputation, fame, goals and assists beside you;
  *   4. the energy cans under you: Basic / Premium / Elite, each with Use and
  *      a price (v0.24, Harry's picture "A on a small phone").
@@ -39,8 +39,13 @@ import { hasDrawnFlag } from "@/lib/star/nationFlags";
 import { nationKits } from "@/lib/star/international";
 import { nationFor } from "@/lib/star/intl/nations";
 import KibCanIcon from "./KibCanIcon";
+import { lazyScreen } from "@/lib/star/lazyScreen";
+// Loaded once Home is on screen, not in the game's first download (the size guard: its goal list is about 7 KB packed).
+const DailyGoalTile = lazyScreen(() => import("./DailyGoalTile").then((m) => ({ default: m.DailyGoalTile })));
+const NextBigThing = lazyScreen(() => import("./DailyGoalTile").then((m) => ({ default: m.NextBigThing })));
 import { brandsOf } from "@/lib/star/sponsorDeals";
 import { isOpen } from "@/lib/star/unlocks";
+import { homeHides } from "@/lib/star/story";
 import { HOME3D_IN_CAREER } from "@/lib/star/home3d/flag";
 import { fameOf, fameLevel } from "@/lib/star/fame";
 import { reputationLabel } from "@/lib/star/reputation";
@@ -84,8 +89,13 @@ interface Props {
    *  how many more wait behind it. One chip, top left under the league row. */
   needs?: { need: Need; more: number; onClick: () => void } | null;
   /** "Transfer window opens in N weeks" (Harry's answer 18): transfers have
-   *  no door on purpose, so Home says when the summer window comes. */
+   *  no door on purpose, so Home says when the summer window comes. Only in
+   *  the season's last four weeks (J1, 25 Dec 2026); null the rest of the year. */
   windowLine?: string | null;
+  /** Today's goal (DailyGoalTile.tsx): opens the film and your go. */
+  onDaily?: () => void;
+  /** A pop-up is over Home: he celebrates your win once it has gone, not behind it. */
+  busy?: boolean;
 }
 
 export const short = (club: string) => CLUB_SHORT_NAMES[club] ?? club.replace(/\s+(FC|AFC)$/i, "");
@@ -192,7 +202,7 @@ export default function HomeHub(p: Props) {
     // No goal to share the row with: he may stand taller (up to 360).
     // Master plan 2 (Mikey, 22 Oct 2026): the four numbers stand either side
     // of him by default (Settings → Home numbers), the boots line sits over
-    // the cans, and the record line, the transfer-window line, the links row
+    // the cans, and the record line, the links row
     // and the non-urgent chips are gone (the Phone carries those now).
     const size = playerSizeFor(room, rows, STATS_H + 4 + BOOTS_H, 360);
     return (
@@ -200,9 +210,9 @@ export default function HomeHub(p: Props) {
         <HomeScene sky={homeSkyFor(career, p.nextFixture)} />
         <RiseIn onPageActive index={0} className="relative z-10"><NextMatch {...p} glow={glow} /></RiseIn>
         {/* The four numbers in a row at the top (Mikey, 23 Oct 2026: no switch, top only). */}
-        <RiseIn onPageActive index={1} className="relative z-30 mt-1 px-3"><StatTiles career={career} /></RiseIn>
+        <RiseIn onPageActive index={1} className="relative z-30 mt-1 px-3">{homeHides(career).stats ? <FirstGameCard /> : <StatTiles career={career} />}</RiseIn>
         <div data-home-league className="relative z-20 mt-1">{duty ? <NationDropdown career={career} duty={duty} onOpen={p.onLeague} /> : <LeagueDropdown career={career} glow={glow} onOpen={p.onLeague} />}</div>
-        <NeedsRow needs={urgentOnly(p.needs)} />
+        <NeedsRow needs={urgentOnly(p.needs)} windowLine={p.windowLine} />
         <HeroNew {...p} hallChase={null} glow={glow} kitShirt={shirt} kitTrim={trim} figW={size.w} figH={size.h} />
       </div>
     );
@@ -223,11 +233,11 @@ export default function HomeHub(p: Props) {
 }
 
 /** Only what stops the season moving on stays on Home (master plan 2): the end
- *  of the season and the boss's word. Sponsor offers, unread messages and the
+ *  of the season, being in the youth team (card K15) and the boss's word. Sponsor offers, unread messages and the
  *  rest are on the Phone. */
 function urgentOnly(needs: Props["needs"]): Props["needs"] {
   if (!needs) return null;
-  return needs.need.id === "season-end" || needs.need.id === "boss-talk" ? { ...needs, more: 0 } : null;
+  return needs.need.id === "season-end" || needs.need.id === "youth-week" || needs.need.id === "boss-talk" ? { ...needs, more: 0 } : null;
 }
 
 // ── "Needs you": one chip, most urgent first (navigation round 1) ─────────
@@ -241,8 +251,10 @@ function NeedsRow({ needs, windowLine }: { needs?: Props["needs"]; windowLine?: 
       <div className="absolute left-2.5 top-1.5 flex flex-col items-start gap-1">
         {needs && <NeedsChip {...needs} />}
         {windowLine && (
-          <span data-transfer-window-line className="rounded-[3px] bg-gray-950/70 px-1.5 py-1 text-[10.5px] font-black leading-none text-white/85">
-            🔁 {windowLine}
+          <span data-transfer-window-line className="flex items-center gap-1.5 rounded-[5px] px-2 py-1.5 text-[12px] font-black leading-none text-white" style={{ background: "rgba(5,8,15,.82)", boxShadow: "inset 0 0 0 1px rgba(251,146,60,.6)" }}>
+            <span aria-hidden>🔁</span>
+            {/* "in 4 weeks" in amber: the one thing to read. */}
+            <span className="whitespace-nowrap">{windowLine.split(/(this week|\d+ weeks?)$/)[0]}<span className="text-amber-300">{windowLine.split(/(this week|\d+ weeks?)$/)[1]}</span></span>
           </span>
         )}
       </div>
@@ -251,7 +263,7 @@ function NeedsRow({ needs, windowLine }: { needs?: Props["needs"]; windowLine?: 
 }
 
 function NeedsChip({ need, more, onClick }: NonNullable<Props["needs"]>) {
-  const urgent = need.id === "season-end" || need.id === "boss-talk";
+  const urgent = need.id === "season-end" || need.id === "youth-week" || need.id === "boss-talk";
   return (
     <div className="flex items-center gap-1.5">
         <button
@@ -604,6 +616,16 @@ export function StatTiles({ career }: { career: CareerState }) {
   );
 }
 
+/** Before your first game (I2): the four boxes would all read 0, so the row says the one thing to do. */
+function FirstGameCard() {
+  return (
+    <div data-first-game className="flex flex-col items-center justify-center rounded-xl text-center" style={{ height: STATS_H, background: "rgba(5,8,15,.72)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1.5px rgba(251,191,36,.45)" }}>
+      <div className="text-[11px] font-black uppercase leading-none tracking-[0.18em] text-amber-300">First game</div>
+      <div className="mt-1.5 text-[16px] font-black leading-none text-white">Tap Play when you are ready</div>
+    </div>
+  );
+}
+
 function StatTile({ t, open, onTap }: { t: Tile; open: boolean; onTap: () => void }) {
   const shown = useCountUp(t.value, 600);
   return (
@@ -650,7 +672,7 @@ function BootsLine({ career }: { career: CareerState }) {
   );
 }
 
-function HeroNew({ career, kitShirt, kitTrim, glow, figW, figH, onUseCan, onBuyCan, hallChase }: Props & { glow: string; kitShirt: string; kitTrim: string; figW: number; figH: number }) {
+function HeroNew({ career, kitShirt, kitTrim, glow, figW, figH, onUseCan, onBuyCan, onDaily, onLeague, needs, hallChase, busy }: Props & { glow: string; kitShirt: string; kitTrim: string; figW: number; figH: number }) {
   const [skin] = useFigureSkin();
   const style = useAvatarStyle();
   const look = skin === "classic" ? "A1" : style;
@@ -658,7 +680,7 @@ function HeroNew({ career, kitShirt, kitTrim, glow, figW, figH, onUseCan, onBuyC
   const last = [...lastFive(career), ...lastFive(career, true)].sort((a, b) => a.ts - b.ts).at(-1);
   const [celebrate, setCelebrate] = useState(false);
   useEffect(() => {
-    if (!last || last.res !== "W") return;
+    if (busy || !last || last.res !== "W") return;
     const key = `kib-celebrated-${career.season}-${last.week}`;
     try { if (sessionStorage.getItem(key)) return; } catch { /* ignore */ }
     const on = setTimeout(() => {
@@ -668,7 +690,7 @@ function HeroNew({ career, kitShirt, kitTrim, glow, figW, figH, onUseCan, onBuyC
     const off = setTimeout(() => setCelebrate(false), 2100);
     return () => { clearTimeout(on); clearTimeout(off); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [career.season, last?.week, last?.res]);
+  }, [career.season, last?.week, last?.res, busy]);
   // No goal. The stadium picture still lines its hoardings up with the same
   // marker the Old look used, so the set behind him does not move.
   const marker = goalBoxFor(figW, figH, 0).hoardings;
@@ -679,15 +701,14 @@ function HeroNew({ career, kitShirt, kitTrim, glow, figW, figH, onUseCan, onBuyC
         <div data-tour="player" data-home-player className="relative z-10 shrink-0" style={{ width: figW }}>
           <HomePlayer career={career} width={figW} height={figH} where="home" look={look} kitShirt={kitShirt} kitTrim={kitTrim} glow={glow} celebrate={celebrate} />
         </div>
-        {hallChase && (
-          <div data-hall-chase className="absolute right-0 top-1 z-10 flex max-w-[44%] items-start gap-1 px-1.5 py-1 text-[10px] font-black leading-tight text-amber-200" style={{ background: "rgba(5,8,15,.6)", boxShadow: "inset 0 0 0 1px rgba(251,191,36,.45)", borderRadius: 4, textShadow: "0 1px 2px rgba(0,0,0,.8)" }}>
-            <span aria-hidden>🏛️</span><span>{hallChase}</span>
-          </div>
-        )}
+        {/* What you are close to on his left (an urgent chip has that corner first), today's goal on his right. */}
+        {!urgentOnly(needs) && <NextBigThing career={career} onOpen={onLeague} />}
+        {onDaily && <DailyGoalTile career={career} onOpen={onDaily} />}
       </div>
       <BootsLine career={career} />
+      {/* Until you get your first can the row is just grass (I2): the space stays, so he never moves. */}
       <div data-home-cans className="relative z-10 mt-1 grid shrink-0 grid-cols-3 gap-1.5" style={{ height: CANS_H }}>
-        {KIB_CANS.map((c) => <CanTile key={c.id} can={c} career={career} e={career.energy ?? 100} onUse={onUseCan} onBuy={onBuyCan} mini bold />)}
+        {!homeHides(career).cans && KIB_CANS.map((c) => <CanTile key={c.id} can={c} career={career} e={career.energy ?? 100} onUse={onUseCan} onBuy={onBuyCan} mini bold />)}
       </div>
     </div>
   );

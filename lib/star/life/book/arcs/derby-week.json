@@ -1,8 +1,8 @@
 {
  "id": "arc-derby-week",
- "title": "Derby week",
+ "title": "The ears",
  "owner": "rival",
- "summary": "Derby week. Monday the mural of you has been painted over. Tuesday a girl at the school visit is in their shirt. Thursday their centre half says something in the paper. Friday the coach's last session. Saturday. And a season on, the return game.",
+ "summary": "There's a painting of you on the side of the chip shop by the ground, twelve feet high. Somebody's been at it in the night and given you ears. The other lot's centre half says he's no idea who did it. Nobody had asked him.",
  "size": "big",
  "about": {
   "who": [
@@ -24,7 +24,7 @@
   "when": [
    "age>=22",
    "age<=29",
-   "derby"
+   "nextDerby"
   ]
  },
  "shape": {
@@ -48,39 +48,38 @@
   "path": "none",
   "kid": "none",
   "press": "none",
-  "sharp": 0,
   "day": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "derby-day",
-   "title": "Derby day",
-   "text": "You won a derby week, all of it, from the mural to the last whistle. The girl in their shirt at the school has a different one now."
+   "title": "Every year",
+   "text": "You're still up there. Every time you play the other lot you've got ears again by the morning. They're getting better."
   },
   {
    "id": "the-wind-up",
-   "title": "The wind-up",
-   "text": "You took the bait in derby week, all week. Their fans still sing about it."
+   "title": "Ten foot",
+   "text": "He's round the side of the chip shop now, by the bins, ten foot high. Somebody's given him ears. You've got paint under your fingernails."
   },
   {
    "id": "shook-on-it",
-   "title": "Shook on it",
-   "text": "You and their centre half went at each other for a week and shook hands at the end. You do every derby now."
+   "title": "On his way home",
+   "text": "You're both on the chip shop now. He goes past it on his way home. It isn't on his way home."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "dby-1-mural",
-   "title": "Monday",
+   "title": "Twelve feet high",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-dby-1-mural",
-    "title": "Monday",
+    "title": "Twelve feet high",
     "category": "rivals",
-    "place": "training:corridor",
+    "place": "town:chip-shop",
     "size": "big",
     "rarity": "common",
     "template": "talk-scene",
@@ -88,14 +87,15 @@
     "speaker": "coach",
     "trigger": {
      "when": [
-      "arrive:training"
+      "after-match"
      ],
      "requires": [
       "clubApps>=6"
      ]
     },
     "setup": [
-     "Derby on Saturday. The mural of you on the side of the chip shop by the ground has been painted over in their colours overnight, with a word on your face you won't repeat."
+     "There's a crowd outside the chip shop by the ground. That's you on the side of it, twelve feet high, in your kit. Somebody's been at you in the night in the other lot's colours.",
+     "You've got big ears, and earrings, and there's a word on your forehead."
     ],
     "talk": {
      "start": "d1",
@@ -103,24 +103,24 @@
       "d1": {
        "who": "coach",
        "say": [
-        "{coach.name} has seen it on the way in. \"Phones off this week. That's what they want. They want you reading.\""
+        "{coach.name} is in the crowd with a battered sausage. \"They're good ears, to be fair.\" He has a bite. \"What's that word?\""
        ],
        "replies": [
         {
-         "id": "leave",
-         "label": "\"Leave it. We'll paint it back after we win.\"",
+         "id": "calm",
+         "label": "\"Leave it up. It's an improvement.\"",
          "tone": "calm",
          "end": "calm"
         },
         {
          "id": "post",
-         "label": "Post a photo of it: \"See you Saturday.\"",
+         "label": "Put a photo of it up.",
          "tone": "fiery",
          "end": "post"
         },
         {
          "id": "paint",
-         "label": "\"Get me a roller. I'll do it tonight.\"",
+         "label": "\"Has anybody got a ladder?\"",
          "tone": "brave",
          "end": "paint"
         },
@@ -136,7 +136,7 @@
      "ends": {
       "calm": [
        {
-        "text": "You leave it. A dozen of your fans stand in front of it on Tuesday so nobody can photograph it.",
+        "text": "By the morning there are people queuing to have their photo taken under it. Most of them have got your shirt on. The chip shop man's put his prices up.",
         "effects": {
          "team": 1
         },
@@ -149,18 +149,11 @@
       ],
       "post": [
        {
-        "text": "A million people see it. Their fans make it their banner for Saturday.",
+        "text": "Four hundred thousand people have seen it by the morning. Most of them say you should keep the ears. The gaffer isn't one of them.",
         "effects": {
          "fans": 2,
          "boss": -2
         },
-        "remember": [
-         {
-          "slot": "rival",
-          "tag": "posted-see-you-saturday",
-          "strength": 2
-         }
-        ],
         "arc": {
          "set": {
           "path": "wind"
@@ -170,7 +163,7 @@
       ],
       "paint": [
        {
-        "text": "You and the chip shop man paint it back at eleven at night with the wrong blue. He gives you chips.",
+        "text": "You and the chip shop man do it at midnight, with a roller and what he's got in the shed. The ears are gone. So's most of your head. He gives you chips.",
         "effects": {
          "fans": 3
         },
@@ -207,11 +200,11 @@
      }
     ]
    },
-   "hint": "Derby week starts"
+   "hint": "There's a crowd outside the chip shop"
   },
   {
    "id": "dby-2-school",
-   "title": "Tuesday",
+   "title": "Prize night",
    "stage": "3d",
    "after": {
     "beat": "dby-1-mural",
@@ -222,9 +215,9 @@
    },
    "event": {
     "id": "arc-dby-2-school",
-    "title": "Tuesday",
+    "title": "Prize night",
     "category": "rivals",
-    "place": "training:corridor",
+    "place": "town:school",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -232,21 +225,21 @@
     "speaker": "coach",
     "trigger": {
      "when": [
-      "home:evening",
-      "arrive:training"
+      "home:evening"
      ]
     },
     "setup": [
-     "The club's school visit, derby week. Two hundred kids in your shirt and one girl at the back in theirs, about nine. Her arms are folded and she's not clapping."
+     "Prize night at the school down the road, and the club's sent you to hand them out. Two hundred kids, all in your shirt but one. She's about nine, and she's won the art prize.",
+     "\"My uncle did your ears,\" she says. \"I did the earrings.\" She has a think. \"I'm not supposed to say that.\""
     ],
     "choices": [
      {
       "id": "sign",
-      "label": "Sign her shirt anyway. Their shirt.",
+      "label": "Sign her shirt. It's the other lot's.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "You sign it on the back, small. She looks at it for a long time. \"My dad will go mad,\" she says, and grins.",
+        "text": "You do it on the back, quite small. She has to take it off to read it. \"He'll go mad,\" she says. She can't wait.",
         "effects": {
          "fans": 2
         },
@@ -271,7 +264,7 @@
       "tone": "kind",
       "outcomes": [
        {
-        "text": "She puts it on over her shirt. The teachers clap. She takes it off in the car park, but she keeps it.",
+        "text": "She puts it on over the top of hers. In the car park you see her take it off again. She folds it, though.",
         "arc": {
          "set": {
           "kid": "top"
@@ -282,11 +275,11 @@
      },
      {
       "id": "tease",
-      "label": "\"Who let you in?\"",
-      "tone": "reckless",
+      "label": "\"They were wonky, the earrings.\"",
+      "tone": "cold",
       "outcomes": [
        {
-        "text": "Two hundred kids laugh. She doesn't. She's still not clapping when you leave.",
+        "text": "\"Your ears are wonky,\" she says. It's a very quiet hall. Two hundred kids in your shirt fall about.",
         "arc": {
          "set": {
           "kid": "teased"
@@ -312,24 +305,27 @@
      }
     ]
    },
-   "hint": "A school visit, derby week"
+   "hint": "The club's sending you to a school",
+   "look": {
+    "chip": "That night"
+   }
   },
   {
    "id": "dby-3-paper",
-   "title": "Thursday",
-   "stage": "phone",
+   "title": "One quick one",
+   "stage": "3d",
    "after": {
     "beat": "dby-1-mural",
     "weeks": [
      0,
-     0
+     1
     ]
    },
    "event": {
     "id": "arc-dby-3-paper",
-    "title": "Thursday",
+    "title": "One quick one",
     "category": "rivals",
-    "place": "training:corridor",
+    "place": "stadium:tunnel",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -337,42 +333,56 @@
     "speaker": "reporter",
     "trigger": {
      "when": [
-      "arrive:training"
+      "walkout"
      ]
     },
-    "setup": [],
+    "setup": [
+     "You're in the tunnel. {reporter.name} has got hold of your sleeve. She says it'll only take a second."
+    ],
     "talk": {
      "start": "p1",
      "nodes": {
       "p1": {
        "who": "reporter",
        "say": [
-        "The press room. {reporter.name} has the paper open. {rival.name} has said in it that you \"go down if somebody breathes on you\". \"What do you say to that?\""
+        "\"{rival.name}, the other lot's centre half. He says he's no idea who did your ears. I hadn't asked him.\" She holds the microphone out. \"Do you know who did your ears?\""
        ],
        "replies": [
         {
          "id": "humble",
-         "label": "\"He's a good player. I'll see him Saturday.\"",
+         "label": "\"No idea. Nice earrings, though.\"",
          "tone": "humble",
          "end": "humble"
         },
         {
          "id": "calm",
-         "label": "\"I'll stay on my feet. He'll have to breathe harder.\"",
+         "label": "\"Somebody who's good at ears.\"",
          "tone": "calm",
          "end": "calm"
         },
         {
          "id": "confident",
-         "label": "\"Tell him to save his breath for the second half.\"",
+         "label": "\"Somebody nobody's ever painted.\"",
          "tone": "confident",
          "end": "confident"
         },
         {
-         "id": "fiery",
-         "label": "\"He can say it to my face. He knows where I'll be.\"",
+         "id": "niece",
+         "label": "\"Him. His niece told me.\"",
          "tone": "fiery",
-         "end": "fiery"
+         "end": "fiery",
+         "requires": [
+          "!arc.kid=='none'"
+         ]
+        },
+        {
+         "id": "him",
+         "label": "\"Him. Have a look at his hands.\"",
+         "tone": "fiery",
+         "end": "fiery",
+         "requires": [
+          "arc.kid=='none'"
+         ]
         }
        ]
       }
@@ -380,7 +390,7 @@
      "ends": {
       "humble": [
        {
-        "text": "It's one line on page forty. Nobody prints it bigger because there's nothing to print.",
+        "text": "\"And do you know who might have done them?\" she says. You don't. She switches the microphone off. \"It was him, wasn't it,\" she says.",
         "effects": {
          "reputation": 2
         },
@@ -400,7 +410,7 @@
       ],
       "calm": [
        {
-        "text": "\"Breathe harder\" is the back page. Your dressing room laughs. So, apparently, does his.",
+        "text": "It's on every phone in the ground by half time. GOOD AT EARS, it says. His own end start singing it at him.",
         "effects": {
          "fans": 2
         },
@@ -413,7 +423,7 @@
       ],
       "confident": [
        {
-        "text": "It's the back page. Their fans have it on a flag by Friday.",
+        "text": "It's on every phone in the ground by half time. NEVER BEEN PAINTED, it says, and then there's a photo of him. He's eating a sandwich in it.",
         "effects": {
          "fans": 2,
          "boss": -1
@@ -433,7 +443,8 @@
       ],
       "fiery": [
        {
-        "text": "\"COME AND SAY IT.\" The gaffer reads it and pins it to the dressing room door. You're not sure he means it as praise.",
+        "if": "!arc.kid=='none'",
+        "text": "It's on every phone in the ground by half time. On the Monday the school rings the girl's mum and asks for the art prize back.",
         "effects": {
          "fans": 3,
          "boss": -2
@@ -444,11 +455,22 @@
           "grudge": 6
          }
         ],
-        "remember": [
+        "arc": {
+         "set": {
+          "press": "hot"
+         }
+        }
+       },
+       {
+        "text": "It's on every phone in the ground by half time. By full time so are his hands.",
+        "effects": {
+         "fans": 3,
+         "boss": -2
+        },
+        "npc": [
          {
           "slot": "rival",
-          "tag": "said-say-it-to-my-face",
-          "strength": 2
+          "grudge": 6
          }
         ],
         "arc": {
@@ -477,26 +499,29 @@
      }
     ]
    },
-   "hint": "Their centre half has said something"
+   "hint": "The press want a word before kick-off",
+   "requires": [
+    "arc.day=='none'"
+   ]
   },
   {
    "id": "dby-4-friday",
-   "title": "Friday",
+   "title": "Ten balls",
    "stage": "screen",
    "gameScreen": "game",
    "after": {
     "beat": "dby-1-mural",
     "weeks": [
      0,
-     1
+     0
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-dby-4-friday",
-    "title": "Friday",
+    "title": "Ten balls",
     "category": "rivals",
-    "place": "training:corridor",
+    "place": "compound:pitch-2",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -508,7 +533,7 @@
      ]
     },
     "setup": [
-     "Friday. The last session before the derby. {coach.short} keeps you back on pitch two with a bag of balls and the floodlights on."
+     "{coach.short} keeps you back on pitch two with a bag of balls. He's got the floodlights on in the middle of the day."
     ],
     "talk": {
      "start": "f1",
@@ -516,18 +541,18 @@
       "f1": {
        "who": "coach",
        "say": [
-        "\"Ten. If it's tight tomorrow it'll be one chance, and you'll have to put it away with their whole end screaming. Pretend they're screaming now.\""
+        "\"Right. Ten. You'll get one chance on Saturday. You'll get it when you're thinking about your ears.\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"Feed them in.\"",
+         "label": "\"I'm not thinking about my ears.\"",
          "tone": "confident",
          "goto": "play"
         },
         {
          "id": "no",
-         "label": "\"I'm saving it for tomorrow.\"",
+         "label": "\"I'm saving it for Saturday.\"",
          "tone": "calm",
          "end": "save"
         }
@@ -536,8 +561,8 @@
       "play": {
        "activity": {
         "mode": "challenge",
-        "name": "Derby eve",
-        "intro": "Ten balls under the lights. Their end is screaming. Put it away.",
+        "name": "Ten balls",
+        "intro": "Ten balls under the lights. {coach.short} is in goal for some of them. He's better than he looks.",
         "dials": {
          "rounds": [
           {
@@ -613,12 +638,12 @@
       "f-good": {
        "who": "coach",
        "say": [
-        "\"{activity.score}.\" He switches the lights off. \"Go home. Don't read anything.\""
+        "\"{activity.score}.\" He's picking the balls up. \"Right. Home. Don't go and look at it.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"See you tomorrow.\"",
+         "label": "\"Look at what?\"",
          "tone": "calm",
          "end": "sharp"
         }
@@ -627,12 +652,12 @@
       "f-poor": {
        "who": "coach",
        "say": [
-        "\"{activity.score}. It only takes one tomorrow. Go home.\""
+        "\"{activity.score}.\" He watches the last one go over the hedge. \"Well, it only takes one. Go home. Don't go and look at it.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"One.\"",
+         "label": "\"Look at what?\"",
          "tone": "humble",
          "end": "blunt"
         }
@@ -641,12 +666,12 @@
       "f-stop": {
        "who": "coach",
        "say": [
-        "You stop after a few. \"Fair. Legs for tomorrow.\""
+        "\"Fair enough. Come on, go home. Don't go and look at it.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Legs for tomorrow.\"",
+         "label": "\"Look at what?\"",
          "tone": "calm",
          "end": "blunt"
         }
@@ -656,7 +681,7 @@
      "ends": {
       "sharp": [
        {
-        "text": "You go home and don't read anything, for once.",
+        "text": "You go straight home. You go a bit round by the chip shop, but you don't slow down.",
         "effects": {
          "energy": -4
         },
@@ -666,35 +691,20 @@
           "bond": 4,
           "respect": 4
          }
-        ],
-        "arc": {
-         "set": {
-          "sharp": 1
-         }
-        }
+        ]
        }
       ],
       "blunt": [
        {
-        "text": "You go home. You read everything.",
+        "text": "You go and look at it. There's a dog looking at it as well.",
         "effects": {
          "energy": -4
-        },
-        "arc": {
-         "set": {
-          "sharp": 0
-         }
         }
        }
       ],
       "save": [
        {
-        "text": "\"Saving it.\" He shrugs and turns the lights off himself.",
-        "arc": {
-         "set": {
-          "sharp": 0
-         }
-        }
+        "text": "\"Save it, then,\" he says. He takes all ten himself. He scores two."
        }
       ]
      }
@@ -716,29 +726,29 @@
      }
     ]
    },
-   "hint": "The last session before the derby"
+   "hint": "{coach.short} wants you on pitch two"
   },
   {
    "id": "dby-5-saturday",
-   "title": "Saturday",
-   "stage": "phone",
+   "title": "His fence",
+   "stage": "3d",
    "after": {
-    "beat": "dby-4-friday",
+    "beat": "dby-1-mural",
     "weeks": [
-     0,
+     1,
      1
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-dby-5-saturday",
-    "title": "Saturday",
+    "title": "His fence",
     "category": "rivals",
-    "place": "training:corridor",
+    "place": "stadium:pitch",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "rival",
     "trigger": {
      "when": [
@@ -746,50 +756,127 @@
      ]
     },
     "setup": [
-     "Derby day. {if lastWon}You won it.{/if}{if lastLost}You lost it.{/if}{if !lastWon && !lastLost}It finished level.{/if} At the whistle {rival.name} is the first one in front of you, sweating, both hands on his knees.",
-     "{if arc.press=='hot'}He's been in your ear for ninety minutes about the back page.{/if}{if arc.press=='cool'}He's barely said a word all game.{/if}"
+     "The whistle goes. {rival.name}, their centre half, is the first one you see, bent over with his hands on his knees. He's got paint under his fingernails."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "end",
-      "label": "Run to your own end.",
-      "tone": "confident",
-      "outcomes": [
-       {
-        "if": "lastWon",
-        "text": "Your end comes down the stand at you. The chip shop man is on the front row with a roller.",
-        "effects": {
-         "fans": 6
-        },
-        "arc": {
-         "set": {
-          "day": "won"
-         }
-        },
-        "cutscene": "cs-handshake"
-       },
-       {
-        "text": "You clap them. They clap you back, which after a derby is something.",
-        "effects": {
-         "fans": 2
-        },
-        "arc": {
-         "set": {
-          "day": "level"
-         }
-        },
-        "cutscene": "cs-handshake"
-       }
-      ]
+      "slot": "rival",
+      "pick": "rival"
      },
      {
-      "id": "shake",
-      "label": "Hold your hand out.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "coach",
+      "pick": "coach"
+     },
+     {
+      "slot": "reporter",
+      "pick": "reporter"
+     }
+    ],
+    "variants": [
+     {
+      "if": "!lastDerby",
+      "place": "town:chip-shop",
+      "setupSwap": "You go for chips by the ground, after the game. There's a big lad in front of you with his hood up, reading the menu very hard. It's {rival.name}, the other lot's centre half. He's got paint under his fingernails."
+     }
+    ],
+    "talk": {
+     "start": "a1",
+     "nodes": {
+      "a1": {
+       "who": "rival",
+       "say": [
+        "He sees you looking, and puts his hands behind his back. \"I've been doing my fence.\""
+       ],
+       "replies": [
+        {
+         "id": "fence",
+         "label": "\"What colour's your fence?\"",
+         "tone": "calm",
+         "goto": "a2"
+        },
+        {
+         "id": "shake",
+         "label": "Hold your hand out.",
+         "tone": "kind",
+         "end": "shake"
+        },
+        {
+         "id": "theirs",
+         "label": "Cup your ears. Both of them.",
+         "tone": "fiery",
+         "end": "theirs"
+        },
+        {
+         "id": "end",
+         "label": "\"Good. It's a nice fence.\"",
+         "tone": "cold",
+         "end": "end"
+        }
+       ]
+      },
+      "a2": {
+       "who": "rival",
+       "say": [
+        "You both look at his hands. \"…Brown.\""
+       ],
+       "replies": [
+        {
+         "id": "niece",
+         "label": "\"Your niece did the earrings.\"",
+         "tone": "honest",
+         "goto": "a3",
+         "requires": [
+          "!arc.kid=='none'"
+         ]
+        },
+        {
+         "id": "shake",
+         "label": "Hold your hand out.",
+         "tone": "kind",
+         "end": "shake"
+        },
+        {
+         "id": "theirs",
+         "label": "Cup your ears. Both of them.",
+         "tone": "fiery",
+         "end": "theirs"
+        },
+        {
+         "id": "end",
+         "label": "\"Nice brown.\"",
+         "tone": "cold",
+         "end": "end"
+        }
+       ]
+      },
+      "a3": {
+       "who": "rival",
+       "say": [
+        "He drops his voice. \"She's better than me at detail. I did the lobes.\""
+       ],
+       "replies": [
+        {
+         "id": "shake",
+         "label": "Hold your hand out.",
+         "tone": "kind",
+         "end": "shake"
+        },
+        {
+         "id": "end",
+         "label": "\"They were good lobes.\"",
+         "tone": "honest",
+         "end": "end"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "shake": [
        {
-        "if": "arc.press=='cool' || arc.path=='paint'",
-        "text": "He shakes it, and pulls you in. \"Breathe harder,\" he says, and laughs. You swap shirts in the tunnel.",
+        "if": "lastDerby && arc.press=='cool' || lastDerby && arc.path=='paint'",
+        "text": "He shakes it, and it comes off on you. He doesn't let go. \"Twelve foot,\" he says. \"They did you twelve foot.\"",
         "effects": {
          "reputation": 3
         },
@@ -812,11 +899,30 @@
          "set": {
           "day": "shook"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        },
        {
-        "text": "He looks at the hand, then at your end of the ground, then shakes it quickly so nobody sees.",
+        "if": "arc.press=='cool' || arc.path=='paint'",
+        "text": "He shakes it, and it comes off on you. He doesn't let go. \"Twelve foot,\" he says. \"They did you twelve foot.\"",
+        "effects": {
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 8,
+          "respect": 6,
+          "grudge": -8
+         }
+        ],
+        "arc": {
+         "set": {
+          "day": "shook"
+         }
+        }
+       },
+       {
+        "text": "He checks nobody's watching. Then he shakes it, quick. You've got paint on your palm all the way home.",
         "npc": [
          {
           "slot": "rival",
@@ -829,19 +935,13 @@
          "set": {
           "day": "shook"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
-      ]
-     },
-     {
-      "id": "theirs",
-      "label": "Cup your ear at their end.",
-      "tone": "reckless",
-      "outcomes": [
+      ],
+      "theirs": [
        {
-        "if": "lastWon",
-        "text": "Their end goes berserk. A coin goes past your ear. The papers love it and so does your end.",
+        "if": "lastDerby && lastWon",
+        "text": "You do it to their whole end. They go berserk. Half a pie comes past you, and then a shoe.",
         "effects": {
          "fans": 4,
          "boss": -3,
@@ -857,11 +957,11 @@
          "set": {
           "day": "wind"
          }
-        },
-        "cutscene": "cs-park-walk"
+        }
        },
        {
-        "text": "Without having won it. Their end sings your name with a word in front of it for the rest of the season.",
+        "if": "lastDerby",
+        "text": "You've not won, and you do it to their whole end anyway. They all do it back. That's a lot of ears.",
         "effects": {
          "fans": -2,
          "boss": -3
@@ -876,12 +976,85 @@
          "set": {
           "day": "wind"
          }
+        }
+       },
+       {
+        "text": "The whole queue laughs. He pays for his chips, leaves them on the counter, and goes.",
+        "effects": {
+         "fans": 1
         },
-        "cutscene": "cs-park-walk"
+        "npc": [
+         {
+          "slot": "rival",
+          "grudge": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "day": "wind"
+         }
+        }
+       }
+      ],
+      "end": [
+       {
+        "text": "When you look back he's wiping his hands on himself. It's not coming off.",
+        "effects": {
+         "fans": 2
+        },
+        "arc": {
+         "set": {
+          "day": "level"
+         }
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "respect": 1
+         }
+        ]
        }
       ]
      }
+    }
+   },
+   "hint": "You're going to run into their centre half",
+   "look": {
+    "chip": "After the game"
+   }
+  },
+  {
+   "id": "dby-6-return",
+   "title": "Round the side",
+   "stage": "3d",
+   "after": {
+    "beat": "dby-5-saturday",
+    "weeks": [
+     4,
+     8
+    ]
+   },
+   "n": 4,
+   "event": {
+    "id": "arc-dby-6-return",
+    "title": "Round the side",
+    "category": "rivals",
+    "place": "town:chip-shop",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "rival",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "You've gone for chips. {if !sameClub}You're only back in town for the night. {/if}The man's painted the wall round the side, by the bins, all white.",
+     "{rival.short} is stood with his back to it and his hood up, with one hand flat on top of his head."
     ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -896,52 +1069,77 @@
       "slot": "reporter",
       "pick": "reporter"
      }
-    ]
-   },
-   "hint": "Derby day"
-  },
-  {
-   "id": "dby-6-return",
-   "title": "The return",
-   "stage": "3d",
-   "after": {
-    "beat": "dby-5-saturday",
-    "seasons": [
-     1,
-     1
-    ]
-   },
-   "n": 4,
-   "event": {
-    "id": "arc-dby-6-return",
-    "title": "The return",
-    "category": "rivals",
-    "place": "training:corridor",
-    "size": "medium",
-    "rarity": "callback",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "rival",
-    "trigger": {
-     "when": [
-      "walkout"
-     ]
-    },
-    "setup": [
-     "A season on, the derby at their place. The girl from the school visit is by the tunnel with her dad.",
-     "{if arc.kid=='signed'}She's in their shirt with your name on the back, small, where you signed it.{/if}",
-     "{if arc.kid=='top'}She's in your old training top, over their shirt, and her dad's pretending not to know her.{/if}",
-     "{if arc.kid=='teased'}She's holding a sign: \"WHO LET YOU IN?\"{/if}"
     ],
-    "choices": [
-     {
-      "id": "wave",
-      "label": "Wave at her.",
-      "tone": "kind",
-      "outcomes": [
+    "talk": {
+     "start": "e1",
+     "nodes": {
+      "e1": {
+       "who": "rival",
+       "say": [
+        "He takes his hand off his head. \"I'm just here for chips.\" He hasn't got any chips. \"They're nice, the chips.\""
+       ],
+       "replies": [
+        {
+         "id": "want",
+         "label": "\"You want one, don't you?\"",
+         "tone": "honest",
+         "goto": "e2"
+        },
+        {
+         "id": "wave",
+         "label": "\"Stand still. I'll draw round you.\"",
+         "tone": "kind",
+         "end": "wave"
+        },
+        {
+         "id": "head",
+         "label": "\"By the bins? Suits you.\"",
+         "tone": "cold",
+         "end": "head"
+        }
+       ]
+      },
+      "e2": {
+       "who": "rival",
+       "say": [
+        "\"No.\" He has another look at the wall. \"I don't want ears on it, that's all.\""
+       ],
+       "replies": [
+        {
+         "id": "wave",
+         "label": "\"Stand still. I'll draw round you.\"",
+         "tone": "kind",
+         "end": "wave"
+        },
+        {
+         "id": "head",
+         "label": "\"By the bins? Suits you.\"",
+         "tone": "cold",
+         "end": "head"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "wave": [
        {
-        "if": "arc.day=='shook'",
-        "text": "{rival.short} sees you wave, and waves at her too. You shake hands in the tunnel before anyone tells you to.",
+        "if": "arc.day=='wind'",
+        "text": "\"What with?\" he says. He turns your hands over, both sides. Then he goes home, without any chips.",
+        "npc": [
+         {
+          "slot": "rival",
+          "grudge": -2
+         }
+        ],
+        "effects": {
+         "fans": -2
+        },
+        "arc": {
+         "end": "the-wind-up"
+        }
+       },
+       {
+        "text": "You do it with the chalk off the menu board. He doesn't move for twenty minutes. The chip shop man does the rest on the Sunday.",
         "npc": [
          {
           "slot": "rival",
@@ -952,169 +1150,45 @@
         "arc": {
          "end": "shook-on-it"
         }
-       },
+       }
+      ],
+      "head": [
        {
         "if": "arc.day=='wind'",
-        "text": "She waves back with the sign. Their whole end does your ear-cup at you. It's been a year and they're still doing it.",
-        "effects": {
-         "fans": -2
-        },
-        "remember": [
-         {
-          "slot": "rival",
-          "tag": "posted-see-you-saturday",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "the-wind-up"
-        }
-       },
-       {
-        "text": "She waves back, small. Her dad sees, and lets her.",
-        "effects": {
-         "fans": 3
-        },
-        "arc": {
-         "end": "derby-day"
-        }
-       }
-      ]
-     },
-     {
-      "id": "head",
-      "label": "Head down, into the tunnel.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.day=='wind' || arc.path=='wind'",
-        "text": "Their end's waiting. \"See you Saturday,\" they sing, with your own words. It's a long ninety minutes.",
-        "effects": {
-         "fans": -3
-        },
+        "text": "He puts his hood back up. The chip shop man does him anyway, on the Sunday. He drives past it four times.",
         "npc": [
          {
           "slot": "rival",
           "grudge": 3
          }
         ],
-        "remember": [
-         {
-          "slot": "rival",
-          "tag": "posted-see-you-saturday",
-          "strength": 2
-         }
-        ],
+        "effects": {
+         "fans": -3
+        },
         "arc": {
          "end": "the-wind-up"
         }
        },
        {
-        "if": "arc.day=='shook' || arc.press=='cool'",
-        "text": "{rival.short} catches you up in the tunnel and holds his hand out first this time.",
-        "npc": [
-         {
-          "slot": "rival",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "rival",
-          "tag": "shook-on-derby-day",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "shook-on-it"
-        }
-       },
-       {
-        "text": "You walk out and score in front of their end, and don't celebrate. Your end does it for you.",
+        "text": "\"Yeah,\" he says. \"No, I know.\" He gets some chips in the end. He eats them stood in front of it.",
         "effects": {
          "fans": 3
         },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -2
+         }
+        ],
         "arc": {
          "end": "derby-day"
         }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "rival",
-      "pick": "rival"
-     },
-     {
-      "slot": "coach",
-      "pick": "coach"
-     },
-     {
-      "slot": "reporter",
-      "pick": "reporter"
-     }
-    ]
+    }
    },
-   "hint": "A season on, the derby again"
-  },
-  {
-   "id": "derby-week-cs-seen",
-   "title": "The grey wall",
-   "hint": "The grey wall",
-   "after": {
-    "beat": "dby-1-mural",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-drive-past",
-   "event": {
-    "id": "arc-derby-week-cs-seen",
-    "title": "The grey wall",
-    "category": "story",
-    "place": "training:corridor",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "rival",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "Monday morning. You drive past the wall where your mural was. It's grey paint now, and still wet."
-    ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
-       {
-        "text": "You keep your eyes on the road the rest of the way in.",
-        "npc": [
-         {
-          "slot": "rival",
-          "bond": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "rival",
-      "pick": "rival"
-     }
-    ]
-   }
+   "hint": "You've gone for chips"
   }
  ]
 }

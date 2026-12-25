@@ -1,0 +1,199 @@
+{
+ "tab": "AI saves United",
+ "video": "I Gave Claude and ChatGPT the Man United Job",
+ "slug": "v79-ai-saves-man-united",
+ "media": ".recordings/thumbs/v79-ai-saves-man-united/lab",
+ "note": "No badge, no real player or manager. The table is the real bottom four at Christmas (concept.md). No result is claimed. The season is now played in our own game, not Football Manager.",
+ "titles": [
+  {
+   "text": "I Gave Claude and ChatGPT the Man United Job",
+   "note": "the pick"
+  },
+  {
+   "text": "Can AI Save Man United From Relegation?",
+   "note": ""
+  }
+ ],
+ "niche": {
+  "pools": [
+   "aifm",
+   "fm"
+  ],
+  "per_pool": [
+   30,
+   20
+  ],
+  "n": 4,
+  "search": "raw/search.json",
+  "query": "manchester united relegation",
+  "at": 3,
+  "rows": 10,
+  "sheets": {
+   "aifm": "AI manager and United relegation videos, by views a day"
+  },
+  "findings": [
+   "Top 30: a real face about 27, red ground about 18, a United badge about 12, big words about 20, a table on screen 4.",
+   "Man United bottom is this week's news: Sky 2.9M, Rio Presents 878K, Calzio 740K."
+  ],
+  "brief": [
+   "Harry's face, big.",
+   "20TH or the bottom row: the fact a fan stops on.",
+   "Both AI marks in their own colours.",
+   "No badge, so red ground and the words carry United."
+  ],
+  "date": "25 Dec",
+  "source": "free YouTube search, views and age only, no subscriber counts"
+ },
+ "top3": [
+  {
+   "id": "b15",
+   "reason": "YOU'RE HIRED finishes the title, and the real bottom row says whose job. Weak: the most things on it of the three."
+  },
+  {
+   "id": "b03",
+   "reason": "The real table: a fan reads it at once. Weak: smaller words at phone size."
+  },
+  {
+   "id": "b14",
+   "reason": "Simplest: face, one huge number, two logos. Weak: 20TH is only true while they are 20th."
+  }
+ ],
+ "thumbs": [
+  {
+   "id": "b01",
+   "idea": "R0 concept: The concept's own brief: 20TH left, logos middle, Harry right.",
+   "text": [
+    {
+     "t": "20TH"
+    }
+   ]
+  },
+  {
+   "id": "b02",
+   "idea": "R1 Cunha: Pixel layout of thumb_C.jpg (6.2%), Harry in Cunha's place.",
+   "text": [
+    {
+     "t": "BOTTOM AT / CHRISTMAS"
+    }
+   ]
+  },
+  {
+   "id": "b03",
+   "idea": "R2 copies: Copy of the Rio Presents / Big 6ix table shot (129K to 878K): the real bottom four, big.",
+   "text": [
+    {
+     "t": "2 POINTS"
+    }
+   ]
+  },
+  {
+   "id": "b04",
+   "idea": "R2 copies: Copy of Calzio POINT OF NO RETURN (740K): big claim, position tag, both AIs where the badge was.",
+   "text": [
+    {
+     "t": "GOING DOWN?"
+    }
+   ]
+  },
+  {
+   "id": "b05",
+   "idea": "R2 copies: Copy of Front-Page Football IT'S OVER (297K): giant words, red on black.",
+   "text": [
+    {
+     "t": "20TH. HELP."
+    }
+   ]
+  },
+  {
+   "id": "b06",
+   "idea": "R2 copies: Copy of GothamChess GPT v Claude: two colour halves, Harry in the middle.",
+   "text": [
+    {
+     "t": "WHO SAVES THEM?"
+    }
+   ]
+  },
+  {
+   "id": "b07",
+   "idea": "R3 ideas: Two finish lines: one table row goes up, one down. Nobody's result is claimed.",
+   "text": [
+    {
+     "t": "UP OR DOWN?"
+    }
+   ]
+  },
+  {
+   "id": "b08",
+   "idea": "R3 ideas: The job offer: both AIs hired.",
+   "text": [
+    {
+     "t": "YOU'RE HIRED"
+    }
+   ]
+  },
+  {
+   "id": "b15",
+   "idea": "R4 finish: YOU'RE HIRED with the real bottom row under it: the job, and whose.",
+   "text": [
+    {
+     "t": "YOU'RE HIRED / 20 MAN UTD 11"
+    }
+   ]
+  },
+  {
+   "id": "b09",
+   "idea": "R3 words: The video's own number: the season played 10,000 times.",
+   "text": [
+    {
+     "t": "10,000 SEASONS"
+    }
+   ]
+  },
+  {
+   "id": "b10",
+   "idea": "R3 ideas: The bottom row alone, huge, yellow ring.",
+   "text": [
+    {
+     "t": "20TH MAN UTD 11"
+    }
+   ]
+  },
+  {
+   "id": "b11",
+   "idea": "R3 ideas: Three runs of one season: Claude, ChatGPT, nobody.",
+   "text": [
+    {
+     "t": "WHO KEEPS THEM UP?"
+    }
+   ]
+  },
+  {
+   "id": "b12",
+   "idea": "Control: Control: no Harry, table and logos only.",
+   "text": [
+    {
+     "t": "2 POINTS SHORT"
+    }
+   ]
+  },
+  {
+   "id": "b13",
+   "idea": "R3 words: The Opta number from 20 Dec, dated on the picture.",
+   "text": [
+    {
+     "t": "41% GO DOWN"
+    }
+   ]
+  },
+  {
+   "id": "b14",
+   "idea": "R3 ideas: Harry huge and worried, one number, two logos: the simplest version.",
+   "text": [
+    {
+     "t": "20TH"
+    }
+   ]
+  }
+ ],
+ "made_by": "_shared/thumb_rounds_1225b.py"
+}

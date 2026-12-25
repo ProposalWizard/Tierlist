@@ -40,7 +40,6 @@ import type { CareerState, StarPlayer } from "@/lib/star/types";
 import { passTime, sleepClock } from "@/lib/star/life/clock";
 import { applyThing } from "@/lib/star/life/houseActs";
 import { withInvite } from "@/lib/star/life/dayPlan";
-import { sleepNight } from "@/lib/star/home3d/sleep";
 import { applyMirror, yourHairLook3d } from "@/lib/star/barber";
 import { yourToonHead } from "@/lib/star/style3d/toon/bodies";
 
@@ -108,7 +107,7 @@ function Home3DTest() {
       tier={tier}
       onTime={(mins) => setPlay((c) => passTime(c, mins))}
       onUse={(thing, e) => setPlay((c) => applyThing(c, thing, e).career)}
-      onSleep={() => setPlay((c) => sleepClock(c, sleepNight(c).career))}
+      onSleep={() => setPlay((c) => sleepClock(c))}
       onInvite={(mateId, day, minute) => setPlay((c) => withInvite(c, day, mateId, minute).career)}
       onHair={(act) => setPlay((c) => applyMirror(c, act, yourToonHead(c.player)).career)}
       lookH={lookH}

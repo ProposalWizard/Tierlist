@@ -1,0 +1,87 @@
+/**
+ * THE TALK BENCH: the real talk screen, 3D places, words and all, without running the website (about 0.5 GB instead of
+ * 3, ready in seconds). Used by stills.mjs, sheet.mjs and screen-check.mjs; `node scripts/talk/bench/bench.mjs [port]`
+ * just keeps it open to look at in a browser. /stage is a place and its two people alone (stage.ts), no words.
+ *
+ * It bundles the test page with esbuild (the copy `npx tsx` brings), makes the Tailwind styles for the screens it
+ * shows (kept in the temp folder until a screen changes), and serves /public as the site does.
+ */
+import fs from "node:fs";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+export const root = path.resolve(here, "../../..");
+const req = createRequire(import.meta.url);
+
+function esbuild() {
+  for (const f of [process.env.ESBUILD, path.join(root, "node_modules/esbuild")].filter(Boolean)) if (fs.existsSync(path.join(f, "package.json"))) return req(f);
+  const npx = path.join(os.homedir(), ".npm/_npx");
+  for (const d of fs.existsSync(npx) ? fs.readdirSync(npx) : []) { const f = path.join(npx, d, "node_modules/esbuild"); if (fs.existsSync(path.join(f, "package.json"))) return req(f); }
+  throw new Error("esbuild not found: run `npx tsx --version` once (it brings it), or set ESBUILD=<folder>");
+}
+
+const CSS_FROM = ["components/star", "components/admin", "app/star-talk3d-dev", "app/globals.css", "tailwind.config.ts"];
+function newest(p) {
+  const f = path.join(root, p), s = fs.statSync(f, { throwIfNoEntry: false });
+  if (!s) return 0;
+  if (!s.isDirectory()) return s.mtimeMs;
+  return fs.readdirSync(f, { withFileTypes: true }).reduce((m, e) => Math.max(m, e.isDirectory() ? newest(path.join(p, e.name)) : /\.(tsx?|css)$/.test(e.name) ? fs.statSync(path.join(f, e.name)).mtimeMs : 0), 0);
+}
+function tailwind() {
+  const out = path.join(os.tmpdir(), `talkbench-tw-${Buffer.from(root).toString("hex").slice(-12)}.css`);
+  const made = fs.statSync(out, { throwIfNoEntry: false })?.mtimeMs ?? 0;
+  if (made < Math.max(...CSS_FROM.map(newest))) {
+    execFileSync(process.execPath, [path.join(root, "node_modules/tailwindcss/lib/cli.js"), "-c", "tailwind.config.ts", "-i", "app/globals.css", "-o", out, "--content", "./components/star/**/*.tsx,./components/admin/**/*.tsx,./app/star-talk3d-dev/**/*.tsx"], { cwd: root, stdio: "ignore" });
+  }
+  return out;
+}
+
+const TYPES = { ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".glb": "model/gltf-binary", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".mp3": "audio/mpeg", ".wasm": "application/wasm", ".woff2": "font/woff2" };
+
+/** Build it and serve it. Returns its address and a close(). */
+export async function openBench(port = 0) {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "talkbench-"));
+  const shim = path.join(here, "shims.tsx");
+  await esbuild().build({
+    entryPoints: [path.join(here, "main.tsx"), path.join(here, "stage.ts")], bundle: true, splitting: true, format: "esm", outdir: out, logLevel: "error", jsx: "automatic", target: "es2022",
+    tsconfig: path.join(root, "tsconfig.json"), nodePaths: [path.join(root, "node_modules")], define: { "process.env.NODE_ENV": '"development"' },
+    loader: { ".mp3": "dataurl", ".png": "dataurl", ".webp": "dataurl", ".woff2": "dataurl", ".svg": "dataurl" },
+    plugins: [{ name: "no-next", setup(b) {
+      // a picture named in a stylesheet comes from /public when the page asks for it
+      b.onResolve({ filter: /^\// }, (a) => (a.kind === "url-token" ? { path: a.path, external: true } : undefined));
+      b.onResolve({ filter: /^next\/(dynamic|font\/google|font\/local|navigation|link|image)$/ }, (a) => ({ path: a.path, namespace: "no-next" }));
+      b.onLoad({ filter: /.*/, namespace: "no-next" }, (a) => ({ loader: "js", resolveDir: here, contents:
+        a.path === "next/link" ? `export { Link as default } from ${JSON.stringify(shim)};` : a.path === "next/image" ? `export { Image as default } from ${JSON.stringify(shim)};`
+        : a.path === "next/font/local" ? `export { Anton as default } from ${JSON.stringify(shim)};` : `export * from ${JSON.stringify(shim)}; export { default } from ${JSON.stringify(shim)};` }));
+    } }],
+  });
+  const css = tailwind();
+  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="/__b/tw.css"><link rel="stylesheet" href="/__b/main.css"><body class="font-sans bg-gray-950 text-gray-100" style="margin:0;min-height:100vh"><div id="root"></div><script>window.process={env:{}}</script><script type="module" src="/__b/main.js"></script></body></html>`;
+  const stage = `<!doctype html><meta charset="utf-8"><style>html,body,#stage{margin:0;width:100%;height:100%;background:#0b0d10;overflow:hidden}#stage{position:fixed;inset:0}</style><div id="stage"></div><script>window.process={env:{}}</script><script type="module" src="/__b/stage.js"></script>`;
+  const server = http.createServer((q, r) => {
+    const u = decodeURIComponent(new URL(q.url, "http://x").pathname);
+    if (/^\/(?:star-talk3d-dev(?:\/ui)?\/?)?$/.test(u)) { r.setHeader("content-type", "text/html"); return r.end(html); }
+    if (u === "/stage") { r.setHeader("content-type", "text/html"); return r.end(stage); }
+    const f = u === "/__b/tw.css" ? css : u.startsWith("/__b/") ? path.join(out, u.slice(5)) : path.join(root, "public", u);
+    if (f !== css && !f.startsWith(out) && !f.startsWith(path.join(root, "public"))) { r.statusCode = 403; return r.end(); }
+    fs.readFile(f, (e, b) => { if (e) { r.statusCode = 404; return r.end(); } r.setHeader("content-type", TYPES[path.extname(f)] ?? "application/octet-stream"); r.end(b); });
+  });
+  await new Promise((ok, no) => { server.on("error", no); server.listen(port, "127.0.0.1", ok); });
+  return { base: `http://127.0.0.1:${server.address().port}`, close() { server.close(); server.closeAllConnections?.(); fs.rmSync(out, { recursive: true, force: true }); } };
+}
+
+/** The browser every talk picture uses (software 3D). */
+export async function openBrowser() {
+  const { chromium } = req("playwright");
+  return chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--mute-audio"] });
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const b = await openBench(Number(process.argv[2] ?? 3123));
+  console.log(`the talk bench is open: ${b.base}/star-talk3d-dev  (words only: /star-talk3d-dev/ui)`);
+}

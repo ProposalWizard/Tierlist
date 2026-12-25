@@ -1,8 +1,8 @@
 {
  "id": "arc-wednesday-fives",
- "title": "Wednesday fives",
+ "title": "You're Malcolm",
  "owner": "pal",
- "summary": "Your old school mates still play five-a-side on a Wednesday, and one of them is short. Playing could get you injured, and the gaffer would go mad. A season on, they're in a cup final.",
+ "summary": "Your old mates are one short for the fives. It's Malcolm. He's done his hip. He's still down on the sheet, though, so somebody's got to be him. He's fifty-two.",
  "size": "small",
  "about": {
   "who": [
@@ -44,25 +44,25 @@
  "ends": [
   {
    "id": "one-of-the-lads",
-   "title": "One of the lads",
-   "text": "You still turn out on a Wednesday when they're short, and they still kick you."
+   "title": "On the sheet",
+   "text": "You go down on a Wednesday, now and then. You're not down on the sheet as anybody."
   },
   {
    "id": "too-good-for-us",
-   "title": "Too good for us",
-   "text": "You stopped playing on Wednesdays. They stopped asking."
+   "title": "The coat",
+   "text": "There's a coat on a chair where you'd go, on a Wednesday. They say it's come on a lot."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "fas-1-short",
-   "title": "We're one short",
+   "title": "One short",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-fas-1-short",
-    "title": "We're one short",
+    "title": "One short",
     "category": "family",
     "place": "home",
     "size": "small",
@@ -76,7 +76,7 @@
      ]
     },
     "setup": [
-     "A text from {pal.name}. \"Fives tonight, 8pm, the leisure centre. We're one short. You in? We won't tackle you. Much.\""
+     "Three texts off {pal.name}, one after the other. \"fives tonight\" \"were one short\" \"its only the plumbers\""
     ],
     "talk": {
      "start": "w1",
@@ -84,36 +84,32 @@
       "w1": {
        "who": "pal",
        "say": [
-        "\"Please. We're playing the plumbers again and they've got a lad who played for the county.\""
+        "\"malcolms done his hip\" \"sorry\" \"hes still on the sheet though\" \"so basically youd have to be malcolm\""
        ],
        "replies": [
         {
-         "id": "in",
-         "label": "\"I'm in. Don't tell anyone.\"",
-         "tone": "reckless",
-         "goto": "play",
-         "told": "dont-tell"
+         "id": "old",
+         "label": "\"hang on how old is malcolm\"",
+         "tone": "honest",
+         "goto": "w2"
         },
         {
          "id": "ref",
-         "label": "\"I'll come and ref it.\"",
-         "tone": "kind",
-         "end": "reffed",
-         "told": "reffed"
+         "label": "\"cant i just ref it\"",
+         "tone": "calm",
+         "end": "reffed"
         },
         {
          "id": "no",
-         "label": "\"I can't, mate. If I get hurt the gaffer kills me.\"",
-         "tone": "honest",
-         "end": "no",
-         "told": "gaffer-kills"
+         "label": "\"cant mate. the gaffer\"",
+         "tone": "calm",
+         "end": "no"
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Don't answer it.",
          "silent": true,
-         "end": "no",
-         "told": "no-answer"
+         "end": "no"
         }
        ]
       },
@@ -121,7 +117,7 @@
        "activity": {
         "mode": "five-a-side",
         "name": "Wednesday fives",
-        "intro": "Twenty minutes each way at the leisure centre against the plumbers.",
+        "intro": "You're Malcolm. You're fifty-two. It's the plumbers.",
         "dials": {
          "minutes": 40,
          "side": 5,
@@ -153,42 +149,80 @@
       "f-won": {
        "who": "pal",
        "say": [
-        "You win nine-four. The county lad asks for a photo after."
+        "You've won. They're all shaking hands. \"Look at you, Malcolm. Bit QUICK tonight,\" says one of the plumbers."
        ],
        "replies": [
         {
-         "id": "ok",
-         "label": "Get a round in.",
+         "id": "hip",
+         "label": "Get hold of your hip.",
          "tone": "kind",
          "end": "played"
+        },
+        {
+         "id": "swim",
+         "label": "\"I've been swimming.\"",
+         "tone": "confident",
+         "end": "swim"
         }
        ]
       },
       "f-lost": {
        "who": "pal",
        "say": [
-        "You lose six-five. The county lad nutmegs you twice and tells everyone in the bar."
+        "You've lost to some plumbers. One of them puts his hand on your shoulder. \"Come on, Malcolm. You want to get that hip looked at,\" he says."
        ],
        "replies": [
         {
-         "id": "ok",
-         "label": "Get a round in anyway.",
+         "id": "hip",
+         "label": "\"I've had it looked at.\"",
          "tone": "humble",
          "end": "played"
+        },
+        {
+         "id": "swim",
+         "label": "\"I've been swimming on it.\"",
+         "tone": "confident",
+         "end": "swim"
         }
        ]
       },
       "f-hurt": {
        "who": "pal",
        "say": [
-        "You turn your ankle on the plastic. It's not bad, but you limp to the car."
+        "You've come off. \"Is it the hip, Malcolm?\" says one of the plumbers. He's got you a chair."
        ],
        "replies": [
         {
-         "id": "ok",
-         "label": "Ice it and pray.",
-         "tone": "calm",
+         "id": "yes",
+         "label": "\"It's the hip.\"",
+         "tone": "humble",
          "end": "hurt"
+        },
+        {
+         "id": "no",
+         "label": "\"What hip?\"",
+         "tone": "reckless",
+         "end": "swim"
+        }
+       ]
+      },
+      "w2": {
+       "who": "pal",
+       "say": [
+        "\"52\" \"look you dont have to DO anything mate\" \"just be 52\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"right. go on. im malcolm\"",
+         "tone": "reckless",
+         "goto": "play"
+        },
+        {
+         "id": "no",
+         "label": "\"im not being 52\"",
+         "tone": "cold",
+         "end": "no"
         }
        ]
       }
@@ -196,7 +230,10 @@
      "ends": {
       "played": [
        {
-        "text": "The group chat is just photos of you all night.",
+        "text": "In the morning you pass the gaffer on the stairs. He doesn't stop. \"Morning, Malcolm,\" he says.",
+        "effects": {
+         "boss": -2
+        },
         "npc": [
          {
           "slot": "pal",
@@ -220,10 +257,9 @@
       ],
       "hurt": [
        {
-        "text": "You tell the physio you did it on the stairs. She doesn't believe you.",
+        "text": "He won't have you stood up, that plumber. He takes you home, and he does your boiler while he's there. There's a bill for it. It's to Malcolm.",
         "effects": {
-         "matchFitness": -6,
-         "boss": -2
+         "moneyWeeks": -0.05
         },
         "npc": [
          {
@@ -247,7 +283,10 @@
       ],
       "reffed": [
        {
-        "text": "You ref it in your club tracksuit. Both sides moan at every decision. It's perfect.",
+        "text": "You give a penalty against the plumbers. One of them's down to do your mum's taps on the Friday. He doesn't come.",
+        "effects": {
+         "energy": -1
+        },
         "npc": [
          {
           "slot": "pal",
@@ -264,18 +303,18 @@
         ],
         "arc": {
          "set": {
-          "path": "played"
+          "path": "ref"
          }
         }
        }
       ],
       "no": [
        {
-        "text": "\"No worries.\" They play with four and lose eleven-two.",
+        "text": "There's a photo, about ten o'clock. They've put a coat on a chair, where Malcolm goes. \"coats had a yellow\" it says.",
         "npc": [
          {
           "slot": "pal",
-          "bond": -3
+          "bond": -2
          }
         ],
         "arc": {
@@ -284,6 +323,32 @@
          }
         },
         "snub": "pal"
+       }
+      ],
+      "swim": [
+       {
+        "text": "One of the plumbers does the over-fifties swimming. You get a letter. You're in the relay.",
+        "effects": {
+         "energy": -3
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 9
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "played-wednesday-fives",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "played"
+         }
+        }
        }
       ]
      }
@@ -301,30 +366,30 @@
      }
     ]
    },
-   "hint": "The old school five-a-side is short",
+   "hint": "Your old mates are a man down",
    "cutscene": "cs-sofa-text"
   },
   {
    "id": "fas-2-final",
-   "title": "The fives cup final",
+   "title": "The real one",
    "stage": "phone",
    "after": {
     "beat": "fas-1-short",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     8,
+     18
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-fas-2-final",
-    "title": "The fives cup final",
+    "title": "The real one",
     "category": "family",
     "place": "home",
     "size": "small",
     "rarity": "callback",
     "template": "text-thread",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "pal",
     "trigger": {
      "when": [
@@ -332,81 +397,186 @@
      ]
     },
     "setup": [
-     "A season on. {pal.short}: \"We're in the leisure centre cup final. Wednesday. Against the plumbers. Just come and watch.\"",
-     "{if mem(pal,'turned-me-down')}He's added: \"No pressure. You've said no before.\"{/if}",
-     "{if told(dont-tell)}\"You said don't tell anyone. I told everyone.\"{/if}{if told(reffed)}\"Bring the whistle again.\"{/if}{if told(gaffer-kills)}\"The gaffer can't kill you for watching.\"{/if}{if told(no-answer)}\"Answer this one.\"{/if}"
+     "It's {pal.short}. \"were in the final\" \"its the plumbers\" \"weds\""
     ],
-    "choices": [
-     {
-      "id": "go",
-      "label": "Go and watch.",
-      "tone": "kind",
-      "cost": {
-       "weekAction": 1
-      },
-      "outcomes": [
-       {
-        "if": "arc.path=='played'",
-        "text": "They win on penalties and make you lift the plastic trophy with them.",
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 8,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "one-of-the-lads"
-        },
-        "cutscene": "cs-hand-over"
-       },
-       {
-        "text": "They lose to the plumbers, and they're glad you came anyway.",
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "one-of-the-lads"
-        },
-        "cutscene": "cs-hand-over"
-       }
-      ]
-     },
-     {
-      "id": "no",
-      "label": "\"Can't, sorry.\"",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "text": "They send a photo of the trophy. Nobody tags you.",
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": -4
-         }
-        ],
-        "arc": {
-         "end": "too-good-for-us"
-        },
-        "snub": "pal",
-        "snubTwice": "\"Twice now. We'll stop asking, mate.\"",
-        "cutscene": "cs-handshake"
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "pal",
       "pick": "pal"
      }
-    ]
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='played'",
+      "then": "t",
+      "else": "u"
+     },
+     "nodes": {
+      "t": {
+       "who": "pal",
+       "say": [
+        "\"right. problem\" \"malcolms coming\" \"yeah the real one\""
+       ],
+       "replies": [
+        {
+         "id": "two",
+         "label": "\"there cant be two malcolms\"",
+         "tone": "honest",
+         "goto": "t2"
+        },
+        {
+         "id": "let",
+         "label": "\"let him be malcolm then\"",
+         "tone": "calm",
+         "end": "watch"
+        },
+        {
+         "id": "no",
+         "label": "\"got a thing weds\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "t2": {
+       "who": "pal",
+       "say": [
+        "\"he wants to play\" \"hes heard he was good\""
+       ],
+       "replies": [
+        {
+         "id": "son",
+         "label": "\"can i be his son\"",
+         "tone": "reckless",
+         "end": "son"
+        },
+        {
+         "id": "let",
+         "label": "\"let him have it\"",
+         "tone": "kind",
+         "end": "watch"
+        }
+       ]
+      },
+      "u": {
+       "who": "pal",
+       "say": [
+        "{if arc.path=='ref'}\"sorry mate plumbers say you cant ref it\" \"they said it quite a lot\"{/if}{if !arc.path=='ref'}\"were still one short\" \"anyway the coats starting\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "time",
+         "label": "\"what time\"",
+         "tone": "kind",
+         "end": "watch"
+        },
+        {
+         "id": "no",
+         "label": "\"got a thing weds\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "son": [
+       {
+        "text": "You're Malcolm's son. You're called Malcolm as well. The real one goes in goal, sat down, and they win it off his hip. The plumbers want to know how many more of you there are.",
+        "effects": {
+         "energy": -3
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 9,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "one-of-the-lads"
+        }
+       }
+      ],
+      "watch": [
+       {
+        "if": "arc.path=='played'",
+        "text": "He's terrible, Malcolm. \"To be fair, he was a lot better last time,\" says one of the plumbers. Malcolm's got you by the sleeve, after. \"What did you DO?\" he says.",
+        "effects": {
+         "energy": -1
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 7
+         }
+        ],
+        "arc": {
+         "end": "one-of-the-lads"
+        },
+        "cutscene": "cs-pub-corner"
+       },
+       {
+        "if": "arc.path=='ref'",
+        "text": "You watch it with your hands in your pockets. Every time it goes out, the plumbers look at you. \"I never said ANYTHING,\" you say.",
+        "effects": {
+         "energy": -1
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "one-of-the-lads"
+        },
+        "cutscene": "cs-pub-corner"
+       },
+       {
+        "text": "They get beat. The coat gets a medal. {pal.short} hangs it up for you to have a look at. \"He's more use than you,\" he says. He gets you a pint.",
+        "effects": {
+         "energy": -1
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "one-of-the-lads"
+        },
+        "cutscene": "cs-pub-corner"
+       }
+      ],
+      "no": [
+       {
+        "text": "\"yeah no worries mate\" he puts. There's a photo, later on, with a cup in it. They've put the coat at the front.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "missed-the-fives-final",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "too-good-for-us"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, they're in a final"
+   "hint": "Your old mates have got a problem"
   }
  ]
 }

@@ -88,6 +88,8 @@ export function kidFace(f: FaceId, age: number): FaceId {
     beardStyle: "none", beardCheek: 0, beardChin: 0, beardMous: 0, beardDensity: 0, beardLen: 0, beardStrap: 0, beardSoul: 0,
     eyeUp: clamp(f.eyeUp * (1 + 0.12 * k), L.eyeUp), irisR: clamp(f.irisR * (1 + 0.04 * k), L.irisR),
     browT: clamp(f.browT * (1 - 0.25 * k), L.browT),
+    // (a child's lips: there, but close to the skin)
+    lipTone: f.lipTone * (1 - 0.4 * k),
     blush: Math.min(0.75, f.blush + 0.08 * k),
     shape: {
       ...f.shape,

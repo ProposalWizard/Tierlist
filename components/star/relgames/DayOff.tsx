@@ -33,7 +33,7 @@ export default function DayOff({ career, onFinish, onCancel }: { career: CareerS
             const short = o.cost > career.money;
             return (
               <button key={o.id} disabled={short} data-dayoff={o.id}
-                onClick={() => setResult({ won: true, gain: Math.min(o.gain, 100 - current), cost: o.cost, line: `${o.name}. Just what you needed.` })}
+                onClick={() => setResult({ won: true, gain: Math.min(o.gain, 100 - current), cost: o.cost, line: `${o.name}. You didn't think about football once. Twice, maybe.` })}
                 className="kib-press flex w-full items-center gap-3 bg-purple-500/20 px-3 py-3 text-left ring-1 ring-purple-300/60 disabled:opacity-40" style={{ borderRadius: 4 }}>
                 <span className="text-[28px] leading-none">{o.icon}</span>
                 <span className="min-w-0 flex-1">

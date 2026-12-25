@@ -2,7 +2,7 @@
  "id": "arc-the-hill-run",
  "title": "The hill run",
  "owner": "legend",
- "summary": "Pre-season. The whole squad runs up the hill behind the training ground, and the last man buys fish and chips for everyone. The club legend, a hard old midfielder, stands at the top with a stopwatch. In the chip shop he takes the seat facing the door, the way he always has.",
+ "summary": "New lads do the hill behind the training ground, and the last man up buys the chips for everybody. The club legend's at the top with a stopwatch nobody's allowed to look at. In the chip shop he always sits facing the door, and everybody's got a story about why.",
  "size": "medium",
  "about": {
   "who": [
@@ -22,7 +22,9 @@
   "stage": "any",
   "when": [
    "club:leeds-united",
-   "clubApps<=10"
+   "clubApps<=10",
+   "!phase:last-day",
+   "!phase:over"
   ]
  },
  "shape": {
@@ -47,25 +49,25 @@
  "ends": [
   {
    "id": "back-to-the-door",
-   "title": "His back to the door",
-   "text": "In the chip shop the hard old midfielder sat down next to you with his back to the door, for the first time anybody can remember."
+   "title": "He'd sold the car",
+   "text": "Thirty years he sat facing the door in that chip shop, and there was a story about a knife. He used to park on the double yellows."
   },
   {
    "id": "his-seat",
-   "title": "His seat",
-   "text": "In the chip shop the hard old midfielder took your seat, facing the door. Your time up the hill is on the chip shop wall."
+   "title": "So did everybody",
+   "text": "You did the hill in four eleven. So did everybody. He won't let you look at the watch, and he won't say about the door."
   },
   {
    "id": "last-up",
-   "title": "Last up",
-   "text": "You came last up the hill and bought fish and chips for thirty-one. The receipt is on the chip shop wall."
+   "title": "Pounds forty",
+   "text": "The man in the chip shop knows you now. He calls you Hundred and Ninety-Four Forty, and he asks if you want the calendar."
   }
  ],
  "promises": {
   "p-chips": {
    "id": "p-chips",
    "to": "lad",
-   "text": "Pay for the young lad's share of the fish and chips",
+   "text": "Get the young lad's chips",
    "due": {
     "weeks": [
      0,
@@ -80,7 +82,7 @@
    },
    "dueText": "Friday, the chip shop",
    "kept": {
-    "text": "You told the young lad you'd cover him at the chip shop, and you did.",
+    "text": "You said you'd get his chips. He had a pickled egg as well.",
     "npc": [
      {
       "slot": "lad",
@@ -96,7 +98,7 @@
     ]
    },
    "broken": {
-    "text": "You told the young lad you'd cover his chips.",
+    "text": "You said you'd get his chips. He was eleven pence short.",
     "npc": [
      {
       "slot": "lad",
@@ -116,12 +118,12 @@
  "beats": [
   {
    "id": "hr-1-hill",
-   "title": "The hill",
+   "title": "New lads do the hill",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-hr-1-hill",
-    "title": "The hill",
+    "title": "New lads do the hill",
     "category": "club",
     "place": "compound:hill",
     "size": "medium",
@@ -135,7 +137,7 @@
      ]
     },
     "setup": [
-     "Pre-season, day one. Behind the training ground there's a hill you can't see the top of from the bottom. {legend.name} is up there already with a stopwatch round his neck, seventy-six and not out of breath."
+     "New lads do the hill. You can't see the top of it from the bottom. {legend.name}'s up there already, with a stopwatch."
     ],
     "talk": {
      "start": "h1",
@@ -143,13 +145,13 @@
       "h1": {
        "who": "legend",
        "say": [
-        "\"Once up. Last man buys fish and chips for everybody. That's thirty-one fish suppers.\"{if ended(arc-the-hill)} He looks at you. \"You've done a hill before, somewhere. Doesn't count here.\"{/if}",
-        "{lad.short}, seventeen, looks like he's going to be sick before he's started."
+        "\"Once up!\" he shouts. \"Last man gets the chips in! All of 'em!\" There are twenty-six of you. {lad.short}'s gone a funny colour, and he hasn't set off.",
+        "{if ended(arc-the-hill)}\"I heard you've done a hill,\" he shouts, at you. \"That was a slope!\"{/if}"
        ],
        "replies": [
         {
          "id": "win",
-         "label": "\"I won't be last.\"",
+         "label": "\"What's the record?\"",
          "tone": "confident",
          "end": "race",
          "var": {
@@ -158,7 +160,7 @@
         },
         {
          "id": "lad",
-         "label": "Tell {lad.short} you'll cover his chips if he's last.",
+         "label": "\"I'll get your chips if you're last.\"",
          "tone": "kind",
          "end": "cover",
          "promise": "p-chips",
@@ -168,7 +170,7 @@
         },
         {
          "id": "pace",
-         "label": "\"I'll pace myself. It's day one.\"",
+         "label": "\"Can we walk it?\"",
          "tone": "calm",
          "end": "race",
          "var": {
@@ -181,7 +183,17 @@
      "ends": {
       "race": [
        {
-        "text": "{legend.short} clicks the stopwatch. \"Go on, then.\"",
+        "if": "arc.place=='racing'",
+        "text": "\"Mine!\" he shouts down.",
+        "npc": [
+         {
+          "slot": "legend",
+          "respect": 1
+         }
+        ]
+       },
+       {
+        "text": "\"You can try!\" he shouts down. Somebody behind you does try. He gets shouted at by name.",
         "npc": [
          {
           "slot": "legend",
@@ -192,7 +204,7 @@
       ],
       "cover": [
        {
-        "text": "{lad.short} looks at you like you've given him a kidney. {legend.short} saw it. He doesn't say anything, but he saw.",
+        "text": "\"What if you're last?\" says {lad.short}. \"Then I'll be getting everybody's.\" He goes a slightly better colour.",
         "npc": [
          {
           "slot": "lad",
@@ -202,8 +214,7 @@
           "slot": "legend",
           "respect": 3
          }
-        ],
-        "cutscene": "cs-handshake"
+        ]
        }
       ]
      }
@@ -222,11 +233,11 @@
      }
     ]
    },
-   "hint": "Pre-season: the hill behind the training ground"
+   "hint": "The hill behind the training ground"
   },
   {
    "id": "hr-3-run",
-   "title": "Up the hill",
+   "title": "Four eleven",
    "stage": "3d",
    "n": 2,
    "after": {
@@ -238,7 +249,7 @@
    },
    "event": {
     "id": "arc-hr-3-run",
-    "title": "Up the hill",
+    "title": "Four eleven",
     "category": "club",
     "place": "compound:hill",
     "size": "medium",
@@ -252,17 +263,17 @@
      ]
     },
     "setup": [
-     "Thirty-one men and one hill. The first fifty yards are fine. Then it gets steep, and then it gets steeper, and then somebody is sick in a hedge."
+     "It's fine for about fifty yards. Then it goes up. Somebody's sick in a hedge, and somebody else says sorry to the hedge."
     ],
     "choices": [
      {
       "id": "go",
-      "label": "Go for the top. Everything.",
+      "label": "Go for it.",
       "tone": "brave",
       "outcomes": [
        {
         "chance": 0.35,
-        "text": "You're first up. Lungs on fire. {legend.short} clicks the watch and writes the time on his hand. \"Not bad. I did it faster in boots.\"",
+        "text": "You're first up. You can't feel your face. {legend.short} looks at his watch. \"Four eleven,\" he says. \"What's the record?\" \"Four ten.\"",
         "effects": {
          "team": 4,
          "boss": 2
@@ -285,7 +296,7 @@
        },
        {
         "chance": 0.45,
-        "text": "Middle of the pack, then you go at the bend and hang on. Ninth. Nobody remembers ninth.",
+        "text": "You're ninth. You sit down behind a bush. \"Four eleven,\" says {legend.short}. He said that to the lad who was first. You get a look at the watch as he goes past, and it isn't going.",
         "effects": {
          "team": 2
         },
@@ -297,10 +308,9 @@
        },
        {
         "chance": 0.2,
-        "text": "You go too early. By the bend you're walking. By the top you're last, and thirty men are chanting \"chips\".",
+        "text": "You go too early. At the bend you're walking. When you get there twenty-five of them are sat on the grass, shouting out what they want. \"Four eleven,\" says {legend.short}.",
         "effects": {
-         "team": 3,
-         "moneyWeeks": -0.5
+         "team": 3
         },
         "npc": [
          {
@@ -322,14 +332,13 @@
      },
      {
       "id": "lad",
-      "label": "Stay with {lad.short}. Get him up.",
+      "label": "Stay with {lad.short}.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "You run it with him, a yard behind, talking him up it. He's second last. You're last, by a yard, on purpose. {legend.short} saw that too.",
+        "text": "You go up behind him with your hand in his back. He gets there. You're last, by about a yard. \"Four eleven,\" {legend.short} says to him. He looks at you, and at the yard. \"Four eleven,\" he says to you.",
         "effects": {
-         "team": 5,
-         "moneyWeeks": -0.5
+         "team": 5
         },
         "npc": [
          {
@@ -375,11 +384,11 @@
      }
     ]
    },
-   "hint": "Thirty-one men and one hill"
+   "hint": "Twenty-six of you and a hill"
   },
   {
    "id": "hr-2-chippy",
-   "title": "The chip shop",
+   "title": "He always faces the door",
    "stage": "3d",
    "after": {
     "beat": "hr-3-run",
@@ -390,7 +399,7 @@
    },
    "event": {
     "id": "arc-hr-2-chippy",
-    "title": "The chip shop",
+    "title": "He always faces the door",
     "category": "club",
     "place": "town:chip-shop",
     "size": "medium",
@@ -404,19 +413,26 @@
      ]
     },
     "setup": [
-     "Friday. The chip shop by the ring road, thirty-one men in it and a queue out of the door. {legend.short} has the corner seat, facing the door, as always. He never sits with his back to one."
+     "Friday, the chip shop by the ring road. {legend.short}'s got the corner seat, facing the door. Every time it opens, he looks up.",
+     "\"He always sits there,\" somebody tells you. \"There was a fella with a knife.\" \"I heard it was a bailiff,\" says somebody else.",
+     "{if arc.place=='last'}You were last. The man's adding it up on a pizza box.{/if}{if !arc.place=='last'}{lad.short}'s at the counter, counting his money. He's counted it twice.{/if}"
     ],
     "choices": [
      {
       "id": "pay",
-      "label": "Pay for {lad.short}'s supper, like you said.",
+      "label": "Get your money out.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "{lad.short} tries to stop you. You don't let him. {legend.short} watches over his fish.",
+        "if": "arc.place=='last'",
+        "text": "It comes to a hundred and ninety-four pounds forty. {lad.short}'s had two pies and he's looking at a third. The man gives you a free calendar.",
         "npc": [
          {
           "slot": "legend",
+          "bond": 2
+         },
+         {
+          "slot": "lad",
           "bond": 2
          }
         ],
@@ -425,19 +441,42 @@
           "paid": 1
          }
         },
-        "cutscene": "cs-canteen"
+        "effects": {
+         "moneyWeeks": -1,
+         "team": 2
+        }
+       },
+       {
+        "text": "You put it down over the top of his. \"You don't have to,\" says {lad.short}. Then he says, \"Can I have an egg, then?\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 2
+         },
+         {
+          "slot": "lad",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "paid": 1
+         }
+        }
        }
       ]
      },
      {
       "id": "no",
-      "label": "Let the last man pay. That's the rule.",
+      "label": "Go and sit down.",
       "tone": "cold",
       "outcomes": [
        {
-        "text": "{if arc.place=='last'}You're last. You pay for everyone anyway.{/if}{if !arc.place=='last'}{lad.short} pays his own, counting coins.{/if}",
+        "if": "arc.place=='last'",
+        "text": "\"Er, hello?\" says the man. Twenty-five of them turn round. You go back and pay. It's a hundred and ninety-four pounds forty, and there was going to be a calendar.",
         "effects": {
-         "team": 1
+         "moneyWeeks": -1,
+         "team": -2
         },
         "arc": {
          "set": {
@@ -446,6 +485,35 @@
         },
         "promiseBroken": [
          "p-chips"
+        ]
+       },
+       {
+        "text": "{lad.short}'s eleven pence short. {legend.short} gets up, puts eleven pence on the counter, and goes back to his corner. He looks at the door, and then he looks at you.",
+        "arc": {
+         "set": {
+          "paid": 0
+         }
+        },
+        "promiseBroken": [
+         "p-chips"
+        ],
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -2,
+          "respect": -2
+         },
+         {
+          "slot": "lad",
+          "bond": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "left-me-to-pay",
+          "strength": 2
+         }
         ]
        }
       ]
@@ -468,19 +536,19 @@
   },
   {
    "id": "hr-4-door",
-   "title": "The seat by the door",
+   "title": "One seat left",
    "stage": "3d",
    "n": 3,
    "after": {
     "beat": "hr-1-hill",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     10,
+     18
     ]
    },
    "event": {
     "id": "arc-hr-4-door",
-    "title": "The seat by the door",
+    "title": "One seat left",
     "category": "club",
     "place": "town:chip-shop",
     "size": "medium",
@@ -494,18 +562,19 @@
      ]
     },
     "setup": [
-     "A season on. Pre-season, the hill, the chip shop. {legend.short} comes in last, after the stopwatch. There's one seat left, at your table, with its back to the door.",
-     "{if mem(legend,'came-last-for-the-lad')}He looks at you, then at the seat.{/if}{if !mem(legend,'came-last-for-the-lad')}He looks at the seat like it's a penalty against him.{/if}"
+     "{if sameClub}The hill again, for somebody else this time. Four eleven, he got. Then the chip shop.{/if}",
+     "{if !sameClub}You've moved clubs, but you still come back for the chips. They've had some new lads up the hill today.{/if}",
+     "{legend.short}'s last in. There's one seat left, at your table, and it's got its back to the door."
     ],
     "choices": [
      {
       "id": "offer",
-      "label": "Stand up. Give him your seat, facing the door.",
+      "label": "Get up. Give him yours.",
       "tone": "kind",
       "outcomes": [
        {
-        "if": "mem(legend,'came-last-for-the-lad')",
-        "text": "He shakes his head and sits in the other one, his back to the door, for the first time anybody can remember. He eats his fish and doesn't look round once.",
+        "if": "mem(legend,'came-last-for-the-lad') || arc.paid==1",
+        "text": "\"You're all right,\" he says. He sits down with his back to the door. The whole shop's stopped eating. The door goes, and he doesn't look round. \"What?\" he says. \"I've sold the car.\"",
         "effects": {
          "team": 5
         },
@@ -530,12 +599,34 @@
          "tag": "back-to-the-door",
          "strength": 3
         },
-        "unlock": "old-boot-room",
-        "cutscene": "cs-handshake"
+        "unlock": "old-boot-room"
+       },
+       {
+        "if": "arc.place=='last'",
+        "text": "\"Ta,\" he says. He looks up every time the door goes. \"Where've you parked?\" somebody asks him. \"Nowhere,\" he says.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "gave-me-the-door-seat",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "last-up"
+        }
        },
        {
         "if": "arc.place=='first'",
-        "text": "He takes your seat. \"Ta.\" He eats facing the door. It's still something.",
+        "text": "\"Ta,\" he says. He looks up every time the door goes. \"Where've you parked?\" somebody asks him. \"Nowhere,\" he says.",
         "effects": {
          "team": 2
         },
@@ -559,12 +650,10 @@
         "book": {
          "tag": "first-up-the-hill",
          "strength": 3
-        },
-        "cutscene": "cs-handshake"
+        }
        },
        {
-        "if": "arc.place=='middle'",
-        "text": "He takes your seat. \"Ta.\" He eats facing the door and asks how you got on. \"Ninth? Ninth's honest.\"",
+        "text": "\"Ta,\" he says. He looks up every time the door goes. \"Where've you parked?\" somebody asks him. \"Nowhere,\" he says.",
         "effects": {
          "team": 2
         },
@@ -583,96 +672,18 @@
         ],
         "arc": {
          "end": "his-seat"
-        },
-        "cutscene": "cs-handshake"
-       },
-       {
-        "if": "arc.paid==1",
-        "text": "He shakes his head and sits in the other one, his back to the door, for the first time anybody can remember. He eats his fish and doesn't look round once.",
-        "effects": {
-         "team": 5
-        },
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": 12,
-          "respect": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "legend",
-          "tag": "sat-with-my-back-to-the-door",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "back-to-the-door"
-        },
-        "book": {
-         "tag": "back-to-the-door",
-         "strength": 3
-        },
-        "unlock": "old-boot-room",
-        "cutscene": "cs-handshake"
-       },
-       {
-        "if": "arc.place=='last'",
-        "text": "He takes your seat. \"Ta.\" The chip shop owner puts last year's receipt up on the wall, your name at the bottom.",
-        "effects": {
-         "team": 2
-        },
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "legend",
-          "tag": "gave-me-the-door-seat",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "last-up"
-        },
-        "cutscene": "cs-handshake"
-       },
-       {
-        "text": "He takes your seat. \"Ta.\" He eats facing the door and asks how you got on. \"Ninth? Ninth's honest.\"",
-        "effects": {
-         "team": 2
-        },
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": 3
-         }
-        ],
-        "remember": [
-         {
-          "slot": "legend",
-          "tag": "gave-me-the-door-seat",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "his-seat"
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      },
      {
       "id": "stay",
-      "label": "Stay put. He can stand.",
+      "label": "Stay where you are.",
       "tone": "confident",
       "outcomes": [
        {
         "if": "arc.place=='first'",
-        "text": "He stands. He eats his fish standing up by the door, watching it, and calls you soft all the way through.",
+        "text": "\"Don't get up,\" he says. He has his stood by the door. He tells the man behind the counter you were first up. \"Four eleven,\" he says. \"They all are,\" says the man.",
         "effects": {
          "team": 2
         },
@@ -689,12 +700,11 @@
         "book": {
          "tag": "first-up-the-hill",
          "strength": 3
-        },
-        "cutscene": "cs-canteen"
+        }
        },
        {
         "if": "arc.place=='last'",
-        "text": "He stands. He eats his fish standing up by the door and tells the shop you bought the chips last year, loudly, twice.",
+        "text": "\"Don't get up,\" he says. He has his stood by the door. He asks the man behind the counter what your lot came to, that time. The man knows it to the penny.",
         "effects": {
          "team": 1
         },
@@ -717,11 +727,10 @@
         "book": {
          "tag": "last-up-the-hill",
          "strength": 3
-        },
-        "cutscene": "cs-canteen"
+        }
        },
        {
-        "text": "He stands by the door with his fish and tells the shop you finished ninth, which he says is the most forgettable place in football.",
+        "text": "\"Don't get up,\" he says. He has his stood by the door. \"Four eleven,\" he tells the man behind the counter. He means you. \"They all are,\" says the man.",
         "effects": {
          "team": 1
         },
@@ -740,8 +749,7 @@
         ],
         "arc": {
          "end": "his-seat"
-        },
-        "cutscene": "cs-canteen"
+        }
        }
       ]
      }
@@ -759,65 +767,7 @@
      }
     ]
    },
-   "hint": "A season on, the hill again"
-  },
-  {
-   "id": "the-hill-run-cs-seen",
-   "title": "The hill, early",
-   "stage": "3d",
-   "hint": "The hill, early",
-   "after": {
-    "beat": "hr-1-hill",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-park-walk",
-   "event": {
-    "id": "arc-the-hill-run-cs-seen",
-    "title": "The hill, early",
-    "category": "story",
-    "place": "compound:hill",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "lad",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "Half seven, before anyone. {lad.short} is on the hill on his own: walk it up, jog it down, walk it up again."
-    ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
-       {
-        "text": "He sees you at the gate and pretends he's stretching.",
-        "npc": [
-         {
-          "slot": "lad",
-          "bond": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "lad",
-      "pick": "squad",
-      "order": "youngest"
-     }
-    ]
-   }
+   "hint": "The hill again, for somebody else"
   }
  ]
 }

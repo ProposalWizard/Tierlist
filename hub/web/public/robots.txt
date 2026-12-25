@@ -1,0 +1,9 @@
+# Nobody should look for this site. Only a file may be fetched, through a link the hub signed for it: Facebook and Instagram ask here first,
+# and the posting service for TikTok and X may do so too. Without the hub's signature such a link gives nothing.
+User-agent: facebookexternalhit
+Allow: /m/
+Disallow: /
+
+User-agent: *
+Allow: /m/
+Disallow: /

@@ -1,8 +1,8 @@
 {
  "id": "arc-the-collapse",
- "title": "The collapse",
+ "title": "Pitch two",
  "owner": "mate",
- "summary": "A team-mate goes down in a passing drill on a Tuesday with nobody near him, and he doesn't move. The physio is forty yards away. What you do in the next minute matters. Months later he's alive and asking you to help put a defibrillator at every pitch in town.",
+ "summary": "A team-mate goes down in a passing drill on a Tuesday with nobody near him. The physio's at the far end. What you do in the next minute, what you tell him you did, and a penalty night at the Rec, a tenner a ball, for a yellow box at every pitch in town.",
  "size": "big",
  "about": {
   "who": [
@@ -46,36 +46,42 @@
  "vars": {
   "path": "none",
   "mid": "none",
-  "box": 0
+  "box": 0,
+  "lie": 0
  },
  "clocks": [],
  "ends": [
   {
    "id": "every-pitch",
-   "title": "Every pitch",
-   "text": "There's a defibrillator at every pitch in town now, in a yellow box, with your team-mate's number on the side."
+   "title": "Forty-one",
+   "text": "There's a yellow box at every pitch in town. The chairman paid for twenty-eight of them. He tells people it was his idea, and he's started to believe it."
   },
   {
    "id": "the-coach",
-   "title": "The coach",
-   "text": "Your team-mate never played again. He coaches the under-twelves now and makes them all learn first aid before they learn a step-over."
+   "title": "Harder than that",
+   "text": "{mate.short} does the under-twelves on a Sunday. It's two minutes on the dummy before anybody's allowed a ball."
   },
   {
    "id": "the-quiet-one",
-   "title": "Quiet",
-   "text": "He came through it and moved away to be near his mum. He texts on the anniversary, one line, every year."
+   "title": "Good shout",
+   "text": "Every year, that Tuesday, he texts you. It's always the same two words. You've never put him right."
+  },
+  {
+   "id": "he-knew",
+   "title": "I know",
+   "text": "He'd known all year. He still introduces you as the lad who shouted. He does the shout now, as well."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "col-1-down",
-   "title": "Tuesday",
+   "title": "A passing drill",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-col-1-down",
-    "title": "Tuesday",
+    "title": "A passing drill",
     "category": "life",
     "place": "club:pitch-two",
     "size": "big",
@@ -89,8 +95,8 @@
      ]
     },
     "setup": [
-     "A passing drill on pitch two on a Tuesday, nothing in it. {mate.name} turns to take one and goes down like somebody's switched him off. Nobody touched him. He doesn't put his hands out.",
-     "The physio is at the far end with somebody's ankle. Forty yards."
+     "Tuesday, pitch two, a passing drill. {mate.name} turns to take one and goes down on his face. Nobody was near him. He didn't put his hands out.",
+     "{physio.short}'s at the far end with somebody's ankle."
     ],
     "talk": {
      "start": "a",
@@ -98,24 +104,24 @@
       "a": {
        "who": "physio",
        "say": [
-        "Somebody screams for {physio.short}. The lads are frozen in a ring. {mate.short} isn't breathing right."
+        "Somebody laughs, because it's {mate.short}. Then nobody does. He's making a noise like snoring, and his eyes are open."
        ],
        "replies": [
         {
          "id": "cpr",
-         "label": "Get on your knees and start pushing on his chest.",
+         "label": "Push on his chest.",
          "tone": "brave",
          "goto": "b"
         },
         {
          "id": "run",
-         "label": "Sprint for the defibrillator in the clubhouse.",
+         "label": "Run for the yellow box.",
          "tone": "brave",
          "goto": "c"
         },
         {
          "id": "froze",
-         "label": "You can't move.",
+         "label": "Stand there.",
          "tone": "humble",
          "silent": true,
          "end": "froze"
@@ -125,26 +131,38 @@
       "b": {
        "who": "physio",
        "say": [
-        "You remember the course in the academy you thought was a waste of a morning. Hard and fast, the middle of the chest. Somebody counts out loud. It might be you."
+        "The middle of his chest, both hands. \"HARDER,\" somebody's shouting. It's {physio.short}, and she's running. \"HARDER THAN THAT!\" Something clicks under your hands."
        ],
        "replies": [
         {
          "id": "keep",
-         "label": "Keep going till she gets there.",
+         "label": "Harder.",
          "tone": "brave",
          "end": "cpr"
+        },
+        {
+         "id": "click",
+         "label": "\"Something's gone click!\"",
+         "tone": "honest",
+         "end": "click"
         }
        ]
       },
       "c": {
        "who": "physio",
        "say": [
-        "The clubhouse. The yellow box by the canteen door. The alarm goes off when you open it, which you didn't know it did."
+        "The clubhouse, by the canteen door. An alarm goes off when you open it. Everybody in the canteen's stood up with their dinner."
        ],
        "replies": [
         {
          "id": "back",
-         "label": "Run it back.",
+         "label": "Leg it back.",
+         "tone": "brave",
+         "end": "box"
+        },
+        {
+         "id": "ring",
+         "label": "\"Ring an ambulance!\"",
          "tone": "brave",
          "end": "box"
         }
@@ -154,7 +172,7 @@
      "ends": {
       "cpr": [
        {
-        "text": "{physio.short} takes over after a minute that lasts a year. The ambulance comes on to the pitch. In the car park the gaffer can't light his cigarette.",
+        "text": "She gets there and takes over, and she's counting. They drive an ambulance on to the pitch. Somebody cuts his top off with scissors. In the car park the gaffer's got a cigarette in the wrong way round.",
         "effects": {
          "team": 6,
          "energy": -10
@@ -187,12 +205,13 @@
          "set": {
           "path": "cpr"
          }
-        }
+        },
+        "book": "the-tuesday-on-pitch-two"
        }
       ],
       "box": [
        {
-        "text": "The box goes on his chest and a calm voice tells everyone to stand clear. It shocks him once. {physio.short} says that was the right thing, and her hands are shaking.",
+        "text": "They cut his top off with scissors and stick the pads on him. \"Stand clear,\" says the box. It's got a voice like a lift. He jumps. {physio.short}'s got her ear on his mouth. \"He's breathing,\" she says. \"Nobody touch him. He's breathing.\"",
         "effects": {
          "team": 6,
          "energy": -10
@@ -220,12 +239,13 @@
          "set": {
           "path": "box"
          }
-        }
+        },
+        "book": "the-tuesday-on-pitch-two"
        }
       ],
       "froze": [
        {
-        "text": "{physio.short} gets there and does it all. Afterwards you sit in your car for an hour and don't go home.",
+        "text": "Somebody moves you out of the way by the elbows. {physio.short} gets there. She does all of it. They cut his top off with scissors. At six o'clock you're sat in your car in the car park, and you've still got your boots on.",
         "effects": {
          "energy": -15
         },
@@ -242,6 +262,45 @@
          }
         }
        }
+      ],
+      "click": [
+       {
+        "text": "\"That's a rib! KEEP GOING!\" You keep going. Then she's there, and she's counting. They drive an ambulance on to the pitch. Somebody cuts his top off with scissors.",
+        "effects": {
+         "team": 6,
+         "energy": -10
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 20,
+          "respect": 10
+         },
+         {
+          "slot": "physio",
+          "respect": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "saved-my-life",
+          "strength": 3
+         },
+         {
+          "slot": "physio",
+          "tag": "did-cpr-on-pitch-two",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "cpr"
+         }
+        },
+        "book": "the-tuesday-on-pitch-two",
+        "noteSquad": "the-tuesday-on-pitch-two"
+       }
       ]
      }
     },
@@ -263,22 +322,22 @@
      }
     ]
    },
-   "hint": "A team-mate has gone down in training"
+   "hint": "Tuesday, pitch two"
   },
   {
    "id": "col-1b-hospital",
-   "title": "The hospital",
+   "title": "The darts",
    "stage": "3d",
    "after": {
     "beat": "col-1-down",
     "weeks": [
-     1,
-     3
+     0,
+     1
     ]
    },
    "event": {
     "id": "arc-col-1b-hospital",
-    "title": "The hospital",
+    "title": "The darts",
     "category": "life",
     "place": "town:hospital",
     "size": "medium",
@@ -292,37 +351,64 @@
      ]
     },
     "setup": [
-     "He's awake, in a ward with a view of the multi-storey, with a box on his chest the size of a matchbox they've put in under the skin. The doctors say his heart has a fault he was born with. Nobody could have known."
+     "He's sat up. They've put a box in his chest, under the skin, about as big as a matchbox. He keeps nearly touching it. The telly's on a bracket and it only gets the darts."
     ],
     "talk": {
-     "start": "a",
+     "start": {
+      "if": "arc.path=='froze'",
+      "then": "f",
+      "else": "a"
+     },
      "nodes": {
       "a": {
        "who": "mate",
        "say": [
-        "\"They say I can't play again.\" He laughs, and stops because it hurts. \"Twenty-six. What am I going to do, work?\""
+        "\"They cut my top off,\" he says. \"That was new, that. And I'm not allowed to hoover, apparently.\"",
+        "{if arc.path=='cpr'}\"Somebody's bust two of my ribs, and all. Was that you?\"{/if}{if arc.path=='box'}\"It talks, that box, right? What did it say?\"{/if}"
        ],
        "replies": [
         {
          "id": "stay",
-         "label": "Sit with him till they throw you out.",
+         "label": "Move your chair so you can see the darts.",
          "tone": "kind",
          "end": "stay",
          "told": "sat-with-him"
         },
         {
          "id": "joke",
-         "label": "\"You could be a pundit. You're wrong about everything.\"",
+         "label": "\"You can have one of mine.\"",
          "tone": "confident",
          "end": "joke",
-         "told": "pundit"
+         "told": "a-new-top"
         },
         {
          "id": "cry",
-         "label": "Tell him you thought he'd died.",
+         "label": "\"You weren't breathing.\"",
          "tone": "honest",
          "end": "cry",
-         "told": "thought-dead"
+         "told": "not-breathing"
+        }
+       ]
+      },
+      "f": {
+       "who": "mate",
+       "say": [
+        "\"They cut my top off,\" he says. \"That was new, that.\" Somebody gets a hundred and forty. \"{physio.short} says you were there. What did you do?\""
+       ],
+       "replies": [
+        {
+         "id": "truth",
+         "label": "\"Nothing. I stood there.\"",
+         "tone": "honest",
+         "end": "truth",
+         "told": "did-nothing"
+        },
+        {
+         "id": "lie",
+         "label": "\"I shouted for her.\"",
+         "tone": "lie",
+         "end": "lie",
+         "told": "shouted"
         }
        ]
       }
@@ -330,7 +416,7 @@
      "ends": {
       "stay": [
        {
-        "text": "You watch the darts on a telly on a bracket. When the nurse throws you out he's asleep.",
+        "text": "\"Look, get off if you want,\" he says. He says it at nine and he says it at ten. The nurse throws you out at half eleven. He's asleep, with the light on. He's asked them to leave the light on.",
         "npc": [
          {
           "slot": "mate",
@@ -342,12 +428,14 @@
           "mid": "stay"
          }
         },
-        "cutscene": "cs-hand-over"
+        "effects": {
+         "energy": -6
+        }
        }
       ],
       "joke": [
        {
-        "text": "He laughs till the nurse tells you off. He says it's the best he's felt all week.",
+        "text": "\"What, a used one?\" he says. \"Mine was new.\" He laughs, and he has to stop and hold his side.",
         "npc": [
          {
           "slot": "mate",
@@ -358,13 +446,12 @@
          "set": {
           "mid": "joke"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "cry": [
        {
-        "text": "He goes quiet and holds your wrist for a while. Neither of you says anything for a long time.",
+        "text": "\"Nah. Don't,\" he says. He turns it up. It goes to a break, and he's got hold of your sleeve. He watches all the adverts.",
         "npc": [
          {
           "slot": "mate",
@@ -375,8 +462,49 @@
          "set": {
           "mid": "cry"
          }
-        },
-        "cutscene": "cs-quiet-moment"
+        }
+       }
+      ],
+      "truth": [
+       {
+        "text": "He watches a whole leg of the darts. \"Yeah,\" he says. \"To be fair, I'd have run off.\" He gives you his grapes. He doesn't like grapes.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "truth"
+         }
+        }
+       }
+      ],
+      "lie": [
+       {
+        "text": "\"Did you?\" he says. \"Good shout.\" He puts his hand out, the one without the drip in, and you shake it.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "shouted-for-the-physio",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "lie",
+          "lie": 1
+         }
+        }
        }
       ]
      }
@@ -399,24 +527,24 @@
      }
     ]
    },
-   "hint": "Your team-mate is awake"
+   "hint": "He's sat up"
   },
   {
    "id": "col-2-boxes",
-   "title": "The yellow boxes",
+   "title": "A tenner a ball",
    "stage": "screen",
    "gameScreen": "game",
    "after": {
     "beat": "col-1-down",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     10,
+     16
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-col-2-boxes",
-    "title": "The yellow boxes",
+    "title": "A tenner a ball",
     "category": "life",
     "place": "town:rec",
     "size": "big",
@@ -431,8 +559,8 @@
      ]
     },
     "setup": [
-     "A season on. {mate.short} has a spreadsheet: every pitch in town, from the club down to the Rec, and which ones have a defibrillator. Two of forty-one do. They're fifteen hundred pounds each.",
-     "He wants a penalty night at the Rec. A tenner a ball."
+     "{mate.short}'s got a list of every pitch in town. There are forty-one. Two of them have got a yellow box. He rang up to find out what they cost, and he had to sit down.",
+     "So it's a penalty night at the Rec. A tenner a ball."
     ],
     "talk": {
      "start": "a",
@@ -440,19 +568,20 @@
       "a": {
        "who": "mate",
        "say": [
-        "{if told(sat-with-him)}\"You sat with me till they threw you out. Your turn to score.\"{/if}{if told(pundit)}\"You said I'd be a pundit. Turns out I'm a keeper.\"{/if}{if told(thought-dead)}\"You told me you thought I'd died. Still here.\"{/if}",
-        "\"Ten balls,\" he says. \"I'm in goal. Doctor says I can stand still, and I'm brilliant at standing still.\""
+        "{if arc.path=='cpr'}\"This is him,\" he's telling the queue. \"This is him who bust my ribs.\" They clap.{/if}{if arc.path=='box'}\"This is him who went for the box,\" he's telling the queue. They clap.{/if}",
+        "{if arc.lie==1}\"This is him who shouted,\" he's telling the queue. They clap.{/if}{if arc.mid=='truth'}\"This is him who stood there,\" he's telling the queue. They clap that as well.{/if}",
+        "\"Right, ten balls. I'm in goal. I'm not diving, it's freezing.\""
        ],
        "replies": [
         {
          "id": "play",
-         "label": "Take your ten.",
+         "label": "\"Which way are you not diving?\"",
          "tone": "confident",
          "goto": "g"
         },
         {
          "id": "pay",
-         "label": "\"I'll pay for ten boxes. Forget the night.\"",
+         "label": "\"Put me down for ten boxes.\"",
          "tone": "kind",
          "end": "pay"
         }
@@ -461,7 +590,7 @@
       "g": {
        "who": "mate",
        "say": [
-        "The Rec, the two old floodlights, three hundred people in coats. He's in goal in a hat."
+        "The Rec. Two floodlights, and one of them works. Three hundred people in coats. He's in goal in a bobble hat."
        ],
        "activity": {
         "mode": "challenge",
@@ -475,7 +604,7 @@
           {
            "kind": "keeper",
            "balls": 3,
-           "line": "{mate.short} in goal, very much standing still."
+           "line": "{mate.short}'s in goal. He's got his hands in his pockets."
           },
           {
            "kind": "call-it",
@@ -495,8 +624,8 @@
          ],
          "keeperSlot": "mate",
          "lines": {
-          "keeper:saved": "\"{name} hasn't lost it!\"",
-          "hit": "Three hundred people in coats go up."
+          "keeper:saved": "It hits him. \"SAVE!\" he shouts.",
+          "hit": "Three hundred coats go up."
          }
         },
         "caller": {
@@ -528,12 +657,12 @@
       "r-stop": {
        "who": "mate",
        "say": [
-        "You stop there and hand the ball back."
+        "You stop there and give him the ball back. The next one in the queue's about six."
        ],
        "replies": [
         {
          "id": "on",
-         "label": "Walk off.",
+         "label": "\"Go on, then. Your turn.\"",
          "tone": "calm",
          "end": "stop"
         }
@@ -542,12 +671,12 @@
       "r-good": {
        "who": "mate",
        "say": [
-        "{activity.score} out of ten. Not bad at all."
+        "{activity.score} out of ten. \"To be fair, I went the right way every time,\" he says. He hasn't moved."
        ],
        "replies": [
         {
          "id": "on",
-         "label": "Pick the balls up.",
+         "label": "\"You never moved.\"",
          "tone": "calm",
          "end": "good"
         }
@@ -556,12 +685,12 @@
       "r-poor": {
        "who": "mate",
        "say": [
-        "{activity.score} out of ten."
+        "{activity.score} out of ten. \"SAVE,\" he's still shouting. The last one hit him in the hat."
        ],
        "replies": [
         {
          "id": "on",
-         "label": "Pick the balls up.",
+         "label": "\"That was the hat.\"",
          "tone": "calm",
          "end": "poor"
         }
@@ -571,7 +700,7 @@
      "ends": {
       "good": [
        {
-        "text": "Every pitch in town. Forty-one yellow boxes. He insists on fitting the first one himself, with a drill he doesn't know how to use.",
+        "text": "There's enough in the buckets for eleven. \"And the chairman's doing the rest!\" says {mate.short}, into the microphone. The chairman's only come for a burger. He's got it in his hand. Three hundred people turn round.",
         "effects": {
          "fans": 8,
          "team": 3
@@ -591,7 +720,7 @@
       ],
       "poor": [
        {
-        "text": "You miss half and he saves three and is unbearable about it. Twenty-two boxes, and a list for the rest.",
+        "text": "There's enough in the buckets for twelve. When you've got your coat on he's still sat in the goal with the list, picking which twelve.",
         "effects": {
          "fans": 5
         },
@@ -610,7 +739,7 @@
       ],
       "stop": [
        {
-        "text": "You stop when it starts to sleet. Twelve boxes. He says it's twelve more than there were.",
+        "text": "There's enough in the buckets for nine. When you've got your coat on he's still sat in the goal with the list, picking which nine.",
         "effects": {
          "fans": 3
         },
@@ -623,7 +752,7 @@
       ],
       "pay": [
        {
-        "text": "You pay for ten. He puts your name on none of them, at your asking. He still does the penalty night, with the gaffer.",
+        "text": "\"Ten?\" he says. He writes it down. He looks at it and writes it again, bigger. \"You're still in the queue, though,\" he says. The buckets do another eight. He sits in the goal with the list, picking which.",
         "effects": {
          "moneyWeeks": -3,
          "fans": 3
@@ -661,23 +790,23 @@
      }
     ]
    },
-   "hint": "A season on, he wants a defibrillator at every pitch in town"
+   "hint": "He's got a list of every pitch in town"
   },
   {
    "id": "col-3-later",
-   "title": "Years on",
+   "title": "Sunday",
    "stage": "phone",
    "after": {
     "beat": "col-2-boxes",
     "seasons": [
      1,
-     2
+     1
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-col-3-later",
-    "title": "Years on",
+    "title": "Sunday",
     "category": "life",
     "place": "home",
     "size": "small",
@@ -691,7 +820,7 @@
      ]
     },
     "setup": [
-     "Years on. A text from a number you've kept: a photo of a yellow box on the wall of a Sunday league changing room, and a man in a tracksuit being hugged by a whole under-twelves team."
+     "A text from {mate.short}. It's a photo of a yellow box on a changing-room wall. The door's hanging open and it's empty."
     ],
     "talk": {
      "start": "a",
@@ -699,20 +828,31 @@
       "a": {
        "who": "mate",
        "say": [
-        "\"A lad's dad went down on the touchline Sunday. Box on the wall. He's fine. Thought you'd want to know.\""
+        "\"lads dad went down on the touchline sunday\"",
+        "\"hes fine\"",
+        "\"hes moaning about his top\""
        ],
        "replies": [
         {
          "id": "ring",
-         "label": "Ring him straight away.",
+         "label": "Ring him.",
          "tone": "kind",
          "end": "ring"
         },
         {
          "id": "text",
-         "label": "\"That's yours, that.\"",
+         "label": "\"tell him to join the queue\"",
          "tone": "calm",
          "end": "text"
+        },
+        {
+         "id": "own",
+         "label": "\"i never shouted. that tuesday\"",
+         "tone": "honest",
+         "end": "own",
+         "requires": [
+          "arc.lie==1"
+         ]
         }
        ]
       }
@@ -720,8 +860,36 @@
      "ends": {
       "ring": [
        {
-        "if": "arc.box>=1 && !arc.path=='froze'",
-        "text": "He's coaching the under-twelves now. Every one of them can do CPR before they can do a step-over.",
+        "if": "arc.lie==1",
+        "text": "He goes through it twice. \"D'you know what they needed?\" he says. \"Somebody to shout. That's all it takes, somebody to shout.\" You say you've got something in the oven.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "the-quiet-one"
+        }
+       },
+       {
+        "if": "arc.box>=2",
+        "text": "He goes through it twice. Which wall, who ran, how long it took. \"It says stand clear, you know,\" he says. \"I never heard it, did I? I was on the floor.\"",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "every-pitch"
+        },
+        "effects": {
+         "team": 3
+        }
+       },
+       {
+        "text": "There's about fifteen of them behind him, counting. \"Harder!\" he shouts, not at you. \"Harder than that, he's not made of jelly!\" It's the under-twelves. They've got a dummy.",
         "npc": [
          {
           "slot": "mate",
@@ -731,72 +899,71 @@
         "arc": {
          "end": "the-coach"
         }
-       },
-       {
-        "text": "He's moved near his mum. He talks for an hour, which he never used to.",
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mate",
-          "tag": "saved-my-life",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "the-quiet-one"
-        },
-        "book": "the-tuesday-on-pitch-two"
        }
       ],
       "text": [
        {
+        "if": "arc.lie==1",
+        "text": "\"ha\" Then: \"needed somebody to shout tho\" Then: \"like you did\"",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "the-quiet-one"
+        }
+       },
+       {
         "if": "arc.box>=2",
-        "text": "\"Ours,\" he sends back, and a photo of the box with his old number on the side.",
+        "text": "He sends you a map of the town with forty-one yellow dots on it. He's coloured them in himself. He's gone over the edges.",
         "effects": {
          "team": 3
         },
         "npc": [
          {
           "slot": "mate",
-          "bond": 8
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mate",
-          "tag": "saved-my-life",
-          "strength": 3
+          "bond": 6
          }
         ],
         "arc": {
          "end": "every-pitch"
-        },
-        "book": "the-tuesday-on-pitch-two"
+        }
        },
        {
-        "text": "He sends a thumbs up. Every year on that Tuesday, one line.",
+        "text": "He sends you a video. It's fifteen under-twelves round a dummy on the floor of a changing room. He's off camera, shouting \"HARDER\".",
         "npc": [
          {
           "slot": "mate",
-          "bond": 4
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "end": "the-coach"
+        }
+       }
+      ],
+      "own": [
+       {
+        "text": "The dots come up, and go, and come up. \"i know\" he puts. \"asked {physio.short} the week after\" Then: \"good shout though\"",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 5,
+          "respect": -4
          }
         ],
         "remember": [
          {
           "slot": "mate",
-          "tag": "saved-my-life",
+          "tag": "never-did-shout",
           "strength": 3
          }
         ],
         "arc": {
-         "end": "the-quiet-one"
-        },
-        "book": "the-tuesday-on-pitch-two"
+         "end": "he-knew"
+        }
        }
       ]
      }
@@ -819,64 +986,7 @@
      }
     ]
    },
-   "hint": "Years on, your old team-mate"
-  },
-  {
-   "id": "the-collapse-cs-seen",
-   "title": "The empty peg",
-   "hint": "The empty peg",
-   "after": {
-    "beat": "col-1-down",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-quiet-moment",
-   "event": {
-    "id": "arc-the-collapse-cs-seen",
-    "title": "The empty peg",
-    "category": "story",
-    "place": "club:pitch-two",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "mate",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "The dressing room in the morning. {mate.short}'s peg, his boots under it, and nobody sits next to it."
-    ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
-       {
-        "text": "Somebody puts his shirt on the hook. Training starts late.",
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "mate",
-      "pick": "squad",
-      "order": "bond-desc"
-     }
-    ]
-   }
+   "hint": "A text, with a picture"
   }
  ]
 }

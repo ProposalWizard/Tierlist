@@ -12,7 +12,7 @@
  *              it, and both endings; one due at a beat is broken somewhere.
  *  Arcs:       at least two endings, each reachable; every `next`, objective
  *              and ifIgnored names something real; every beat can be reached
- *              from the first; at least one beat a season or more away.
+ *              from the first. (A story may end inside weeks: Harry, 25 Dec 2026, short missions as well as long ones.)
  */
 import type { ArcBeat, ArcOutcome, LifeArc, LifeEvent } from "./types";
 import { GAME_SCREENS, LIFE_MOMENTS, TALK_STAGES } from "./types";
@@ -38,7 +38,7 @@ export const STORY_TIERS: Record<StoryTier, [number, number]> = {
   legendary: [0.015, 0.06],
 };
 export const STORY_STAGES = ["first-seasons", "breaking-through", "established", "peak", "veteran", "last-seasons", "any"];
-import { BAND, MAX_LINE, MAX_TELLTALE_LINE, PICKS, REAL_NAMES } from "./validate";
+import { BAND, MAX_LINE, MAX_TELLTALE_LINE, PICKS, REAL_NAMES, ifProblemsIn } from "./validate";
 import { PLACEHOLDER_KEYS, YOU_KEYS } from "./text";
 import { SEASON_KEYS } from "./seasonShape";
 import { ROUND_LIBRARY, type RoundKind } from "./drill";
@@ -73,6 +73,8 @@ export function validateArc(arc: LifeArc): string[] {
   const edges = new Map<string, Set<string>>(arc.beats.map((b) => [b.id, new Set<string>()]));
   const link = (from: string, to: string, where: string) => { if (!beats.has(to)) bad(where, `names a beat "${to}" that is not in the arc`); else edges.get(from)?.add(to); };
 
+  // Every word of the story, wherever it is: one {if} at a time, each one closed.
+  for (const p of ifProblemsIn(arc)) bad(`${arc.id}/${p.where}`, p.problem);
   for (const b of arc.beats) {
     const w = `${arc.id}/${b.id}`;
     const e = b.event;
@@ -198,7 +200,6 @@ export function validateArc(arc: LifeArc): string[] {
   const seen = new Set<string>([arc.beats[0].id]);
   for (let pass = 0; pass < 30; pass++) for (const [from, to] of Array.from(edges)) if (seen.has(from)) for (const t of Array.from(to)) seen.add(t);
   for (const b of arc.beats) if (!seen.has(b.id)) bad(`${arc.id}/${b.id}`, "no way to reach this beat");
-  if (!arc.beats.some((b) => b.after?.seasons || b.after?.clock)) bad(arc.id, "no beat is a season or more away (a story must come back)");
   // Promises.
   for (const [id, p] of Object.entries(arc.promises)) {
     const w = `${arc.id}/promise ${id}`;
@@ -469,8 +470,6 @@ export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcP
           if (word) { if (!slots.has(word[1])) bad(w, `{if ${k}} names "${word[1]}", who is not in the cast`); }
           else checkCond(w, k);
         }
-        const opens = (l.match(/\{if /g) ?? []).length, closes = (l.match(/\{\/if\}/g) ?? []).length;
-        if (opens !== closes) bad(w, `an {if} without its {/if}: "${l.slice(0, 50)}…"`);
         for (const m of Array.from(l.matchAll(/\{([a-z]+)\.([a-zA-Z]+)\}/g))) {
           const [, slot, key] = m;
           if (slot === "arc") { if (!(key in arc.vars)) bad(w, `{arc.${key}} is not one of the story's values`); }

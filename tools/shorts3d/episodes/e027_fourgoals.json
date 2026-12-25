@@ -1,0 +1,55 @@
+{
+ "code": "027",
+ "slug": "fourgoals",
+ "title": "One Man, Four Goals, Two All",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "HE SCORED",
+  "ALL FOUR"
+ ],
+ "caption": "how do you even rate that out of ten #football #owngoal #astonvilla",
+ "lines": [
+  [
+   "l1",
+   "It finished two two. And one man scored all four."
+  ],
+  [
+   "l2",
+   "He was a defender."
+  ],
+  [
+   "l3",
+   "First, he scored in his own net."
+  ],
+  [
+   "l4",
+   "Then he went up the other end, and scored in the right one."
+  ],
+  [
+   "l5",
+   "Then he did it again. Another own goal."
+  ],
+  [
+   "l6",
+   "So he went back up, and scored again."
+  ],
+  [
+   "l7",
+   "At the end, he asked the referee if he could keep the match ball."
+  ],
+  [
+   "l8",
+   "And the referee said no. It was his last ever match, and he was keeping it."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

@@ -22,6 +22,7 @@ import { buildFaceShapes, blendExpressions, NEUTRAL_FACE, type FaceLandmarks, ty
 import { TOON_FACE_LANDMARKS, type ToonFaceLandmarks } from "./faceLandmarks";
 import { TOON_FACE_FILE_LANDMARKS } from "./faceFileLandmarks";
 import { hasToonFaceId } from "./faceIdApply";
+import { wearYourFace } from "./yourFace";
 import type { FaceEmotion } from "./faceId";
 
 type Three = typeof import("three");
@@ -76,6 +77,8 @@ export function addToonFace(T: Three, p: Person3D): ToonFaceRig | null {
   // a body file being judged (bodies.ts TOON_BODY_SETS) has its own face; else the head's
   const lm = TOON_FACE_FILE_LANDMARKS[p.meta.file ?? ""] ?? (p.toonHead ? TOON_FACE_LANDMARKS[p.toonHead] : undefined);
   if (!lm || !p.u.uTfOn || !TOON_FACE_ON.on) return null;
+  // YOU: your own drawn face first (yourFace.ts), so the brows, lids and lips that move are the drawn ones
+  if (p.you) wearYourFace(T, p);
   const body = p.body;
   const shared = body.geometry;
   const geo = shared.clone();

@@ -8,11 +8,12 @@ import { useVibrationOn, setVibrationOn } from "@/lib/star/tapFeel";
 import { getSkipLineup, setSkipLineup } from "@/lib/star/lineupPrefs";
 import { loadFaceStyle, saveFaceStyle, type FaceStyle } from "@/lib/star/faceStyle";
 import { useMatchView3d, setMatchView3d } from "@/lib/star/matchView3d";
-import { GAMEPLAY_SWITCHES, type GameplaySwitch } from "@/lib/star/gameplayVersion";
 import { LOOK_ROWS, changedFromDefault, setLookRow, useLook, type LookRowId } from "@/lib/star/lookRows";
 import type { FullscreenSupport } from "./ImmersiveToggle";
 import { SegTabs } from "./screenKit";
 import { setTransitionsOn, useTransitionsOn } from "@/lib/star/transitions/flag";
+import { livingWorldHere } from "@/lib/star/life/flag";
+import { setSimpleMode, useSimpleMode } from "@/lib/star/life/simpleMode";
 import { SetCard, SetNote, SetSection, SetToggle } from "./settingsKit";
 import Quality3dRow from "./Quality3dRow";
 import FhrSwitchRow from "./FhrSwitchRow";
@@ -76,10 +77,12 @@ export function FullScreenRow({ support, on, onToggle, last = false }: {
 function HomeScreenTip() {
   return (
     <div className="mt-2 rounded-lg bg-black/30 p-2.5">
-      {/* Safari and the Home Screen app keep separate saves on an iPhone
-          (Harry, 3 Oct 2026: the app opened with all three saves "gone"). */}
+      {/* Safari and the Home Screen app have separate storage on an iPhone
+          (Harry, 3 Oct 2026: the app opened with all three saves "gone").
+          Since 28 Nov 2026 every slot lives with the account, so signing in
+          there brings them all (card D9). */}
       <p className="mb-2 rounded-md bg-amber-400/15 px-2 py-1.5 text-[12px] font-bold leading-snug text-amber-100" style={{ boxShadow: "inset 0 0 0 1px rgba(251,191,36,.45)" }}>
-        Your saves stay in Safari. Before you add the game, sign in (save 1 follows you) or use Move my saves.
+        Sign in with the same account in the Home Screen app, and all your saves are there too.
       </p>
       <ol className="space-y-1.5 text-[12px] font-bold leading-snug text-white">
         <li className="flex items-center gap-2">
@@ -125,6 +128,7 @@ export function QuickSwitches({ glow, fullscreen }: {
   const musicNow = useGameMusicOn();
   const vibrationNow = useVibrationOn();
   const transitionsNow = useTransitionsOn();
+  const simpleNow = useSimpleMode();
   const [skipLineup, setSkipLineupState] = useState(() => getSkipLineup());
   const flipSkipLineup = () => { const next = !skipLineup; setSkipLineupState(next); setSkipLineup(next); };
   return (
@@ -137,6 +141,13 @@ export function QuickSwitches({ glow, fullscreen }: {
       <SetToggle label="Vibration" on={vibrationNow} onClick={() => setVibrationOn(!vibrationNow)} />
       <div className="border-b border-white/10 py-2.5"><Quality3dRow /></div>
       <SetToggle label="Skip the line-up" on={skipLineup} onClick={flipSkipLineup} />
+      {/* Harry, 24 Dec 2026: "a simple mode toggle". Only in a career that has stories and random events, so it is never a dead switch. */}
+      {livingWorldHere() && (
+        <div data-simple-mode className="border-b border-white/10">
+          <SetToggle label="Simple mode: just the football" on={simpleNow} onClick={() => setSimpleMode(!simpleNow)} last />
+          <SetNote dim className="-mt-1 pb-2.5">{simpleNow ? "Nothing happens between matches. Any story you were in waits for you." : "Off: people ring, people knock, things happen between matches."}</SetNote>
+        </div>
+      )}
       {/* Harry, 28 Nov 2026: tiny cut scenes between 3D places (lib/star/transitions). Off until he has seen them pass. */}
       <SetToggle label="Transition clips" on={transitionsNow} onClick={() => setTransitionsOn(!transitionsNow)} />
       {/* Harry, 20 Oct 2026: a toggle with a "?", on the first screen (also in the match's ⚙ and before kick-off). */}
@@ -182,10 +193,9 @@ function PrefRow({ label, children, note }: { label: string; children: React.Rea
   );
 }
 
-/** Match: the v0.15 test box, 2D or 3D, names above heads. */
+/** Match: 2D or 3D, names above heads. (Keepers: decided New, no row — Harry, card M36.) */
 function MatchGroup() {
   const isAdmin = useIsAdmin();
-  const look = useLook();
   const view3d = useMatchView3d();
   const [faceStyle, setFaceStyle] = useState<FaceStyle>(loadFaceStyle);
   const flipNames = () => {
@@ -193,13 +203,9 @@ function MatchGroup() {
     setFaceStyle(next);
     saveFaceStyle(next);
   };
-  const gp = (k: GameplaySwitch) => (look[k as LookRowId] === "new" ? GAMEPLAY_SWITCHES[k].newText : GAMEPLAY_SWITCHES[k].oldText);
   return (
     <>
       {/* Every New | Old update switch lives in Settings → Updates (Leo, 14 Oct 2026). */}
-      <LookRow id="keepers" look={look} tabs={NEW_OLD} note={gp("keepers")} />
-      {/* Leo, 14 Oct 2026 (round 16): default New. Also in Settings → Updates. */}
-      <LookRow id="keeperFinish" look={look} tabs={NEW_OLD} note={gp("keeperFinish")} />
       <PrefRow label="Match view 3D" note="On: your match drawn in 3D, in a full stadium. The football is the same; only the picture changes.">
         <SegTabs className="w-[150px] shrink-0" value={view3d} onChange={(v) => setMatchView3d(v)} tabs={[["on", "On"], ["off", "Off"]] as const} />
       </PrefRow>
@@ -269,7 +275,7 @@ export function SettingsGroups({ glow, extra = [], inMatch = false }: { glow: st
     );
   }
   const groups: (ExtraGroup & { card?: boolean })[] = [
-    { id: "match", title: "Match", sub: "Keepers, pop-ups, 2D or 3D, names", count: 3, content: <MatchGroup />, card: true },
+    { id: "match", title: "Match", sub: "2D or 3D, names", count: 2, content: <MatchGroup />, card: true },
     { id: "world", title: "3D match camera", sub: "Zoom and camera height", count: 2, content: <World3dGroup />, card: true },
     { id: "screens", title: "Screens", sub: "Old UI or New UI", count: 1, content: <ScreensGroup />, card: true },
     ...extra,

@@ -185,7 +185,8 @@ export function womanFace(f: FaceId, age: number): FaceId {
     browT: clamp(f.browT * 0.62, L.browT), browArch: clamp(f.browArch + 0.0026, L.browArch), browH: clamp(f.browH + 0.001, L.browH),
     browTaper: Math.min(1, (f.browTaper ?? 0.5) + 0.2), browDensity: Math.min(1, f.browDensity),
     lipUp: clamp(f.lipUp * 1.3, L.lipUp), lipLow: clamp(f.lipLow * 1.2, L.lipLow), mouthW: clamp(f.mouthW * 0.97, L.mouthW),
-    lipTone: Math.min(1, f.lipTone + (young ? 0.1 : 0.3)), lip: mixHex(f.lip, "#b8505a", young ? 0.15 : 0.4),
+    // (a grown woman's a little rosier than the man's colour for her skin; a girl's close to the skin)
+    lipTone: young ? f.lipTone * 0.65 : Math.min(1, f.lipTone + 0.06), lip: mixHex(f.lip, "#b8505a", young ? 0.1 : 0.3),
     blush: Math.min(0.75, f.blush + 0.12),
     shape: {
       ...f.shape,

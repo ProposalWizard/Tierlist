@@ -44,7 +44,11 @@ const GOLD = "#d4a017";
  * follows underneath, once the winner has had his moment.
  */
 
+/** What the button really leads to: the transfer window, a move you must make, or neither (card K3). */
+export type AfterBallonDor = "window" | "move" | null;
+
 interface Props {
+  next?: AfterBallonDor;
   career: CareerState;
   onContinue: (userWon: boolean) => void;
   /** Open straight on the result page (the New Ballon d'Or night shows its
@@ -118,7 +122,7 @@ export default function BallonDor(props: Props) {
   return <HeadshotCareer career={props.career}><BallonDorInner {...props} /></HeadshotCareer>;
 }
 
-function BallonDorInner({ career, onContinue, startAt, result }: Props) {
+function BallonDorInner({ career, next, onContinue, startAt, result }: Props) {
   const { entries, playerRank, playerNominated } = useMemo(() => result ?? computeBallonDorShortlist(career), [career, result]);
   const winner = entries[0];
   const runnerUp = entries[1];
@@ -399,7 +403,7 @@ function BallonDorInner({ career, onContinue, startAt, result }: Props) {
               <div key={e.rank} className={`flex items-center gap-2 rounded-lg px-2 py-1.5 ${e.isPlayer ? "bg-amber-400/10" : ""}`}>
                 <span className={`w-5 shrink-0 text-center text-[11px] font-black ${e.rank <= 3 ? "text-amber-400" : "text-white/70"}`}>{e.rank}</span>
                 <Face image={e.image} name={e.name} club={e.club} isYou={e.isPlayer} size={22} ring="border-white/15" />
-                <span className={`min-w-0 flex-1 truncate text-[12px] font-bold ${e.isPlayer ? "text-amber-300" : "text-white"}`}>{e.name}</span>
+                <span className={`min-w-0 flex-1 truncate text-[12px] font-bold ${e.isPlayer ? "text-amber-300" : "text-white"}`}>{e.name}{e.isRival ? <span className="text-sky-300"> · your rival</span> : null}</span>
                 <span className="shrink-0 text-[10px] text-white/70">{keyStat(e)}</span>
               </div>
             ))}
@@ -417,7 +421,10 @@ function BallonDorInner({ career, onContinue, startAt, result }: Props) {
         >
           <Shine loop every={5} />
           {/* After the last season there is no next one: the final whistle is next. */}
-          {retirementCheck(career).mustRetire ? "Continue →" : "Continue to Next Season →"}
+          {next === "window" ? "Transfer window →"
+            : next === "move" ? "Find a new club →"
+            : retirementCheck(career).mustRetire || retirementCheck(career).finalSeasonNext ? "Continue →"
+            : "Continue to Next Season →"}
         </PressButton>
       </div>
 
@@ -477,7 +484,7 @@ function CountdownCard({ entry }: { entry: BallonDorEntry }) {
       <Face image={entry.image} name={entry.name} club={entry.club} isYou={entry.isPlayer} size={34} ring={entry.isPlayer ? "border-amber-400/50" : "border-white/15"} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <p className={`truncate text-sm font-black ${entry.isPlayer ? "text-amber-300" : "text-white"}`}>{entry.name}</p>
+          <p className={`truncate text-sm font-black ${entry.isPlayer ? "text-amber-300" : "text-white"}`}>{entry.name}{entry.isRival ? <span className="text-sky-300"> · your rival</span> : null}</p>
           {entry.isPlayer && <span className="shrink-0 rounded-full bg-amber-400 px-1.5 py-px text-[9px] font-black text-black">YOU</span>}
         </div>
         <div className="mt-0.5 flex items-center gap-1">
@@ -500,7 +507,7 @@ function MysteryCard({ entry }: { entry: BallonDorEntry }) {
       <div className="mx-auto mb-2.5 flex h-9 w-9 items-center justify-center rounded-full border border-dashed border-amber-400/40 bg-white/5">
         <span className="kib-glow-pulse text-base text-amber-400/80">?</span>
       </div>
-      <p className={`text-sm font-black leading-tight ${entry.isPlayer ? "text-amber-300" : "text-white"}`}>{entry.name}</p>
+      <p className={`text-sm font-black leading-tight ${entry.isPlayer ? "text-amber-300" : "text-white"}`}>{entry.name}{entry.isRival ? <span className="text-sky-300"> · your rival</span> : null}</p>
       <div className="mt-0.5 flex items-center justify-center gap-1">
         <ClubBadge club={entry.club} size={12} />
         <p className="text-[10px] text-white/70">{shortClub(entry.club)}</p>

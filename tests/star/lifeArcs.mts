@@ -283,9 +283,13 @@ function careerFor(arc: { start?: { when?: string[] }; beats: unknown[] }): Care
   check(files.length === ALL_ARCS.length, `every story file is in the book (${files.length} files, ${ALL_ARCS.length} in the book)`);
   check(WAITING_ARCS.every((a) => !ARCS.includes(a)), "a story waiting for its game never plays");
 
-  const ONLY = process.env.ARC;
+  // ARC=the-lift,the-wages (with or without "arc-"): only those stories; a name that is not in the book is a fail.
+  const ONLY = process.env.ARC?.split(",").map((x) => x.trim()).filter(Boolean).map((x) => (x.startsWith("arc-") ? x : `arc-${x}`));
+  for (const x of ONLY ?? []) check(ALL_ARCS.some((a) => a.id === x), `there is a story called ${x}`);
   const SEEDS = Number(process.env.SEEDS ?? 16);
-  const stories = ARCS.filter((a) => a.id !== ARC && (!ONLY || a.id === ONLY));
+  // PART=2/4: only that quarter of the stories. scripts/run-star-tests.mjs runs the four side by side.
+  const [part, parts] = (process.env.PART ?? "1/1").split("/").map(Number);
+  const stories = ARCS.filter((a) => a.id !== ARC && (!ONLY || ONLY.includes(a.id))).filter((_, i) => i % parts === part - 1);
   const moments = ["walkout", "after-match", "arrive:training", "home:evening"] as const;
   let played = 0;
   for (const arc of stories) {
@@ -413,7 +417,7 @@ function careerFor(arc: { start?: { when?: string[] }; beats: unknown[] }): Care
   broken("a chain whose parent can never end the way it waits for", (b) => {
     for (const bt of by(b, PARENT).beats) for (const ch of bt.event.choices) for (const o of ch.outcomes) if (o.arc?.end === "her-first") o.arc.end = "the-press-line";
   }, /ever ends it that way/);
-  broken("a chain waiting on a story whose game is not built", (b) => { by(b, CHILD).start!.when = ["ended(arc-head-tennis)"]; }, /not built yet/);
+  broken("a chain waiting on a story whose game is not built", (b) => { (by(b, PARENT) as { needsActivity?: string }).needsActivity = "a-game-nobody-built"; }, /not built yet/);
   broken("two stories waiting on each other", (b) => { by(b, PARENT).start!.when = ["ended(arc-the-reporters-patch)"]; }, /comes back to itself/);
   }
   broken("a rare story in every career", (b) => { const a = by(b, "arc-the-bins"); delete a.start!.careers; }, /must be in/);

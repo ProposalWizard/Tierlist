@@ -1,0 +1,154 @@
+{
+ "code": "001",
+ "slug": "fog-keeper",
+ "title": "The Goalkeeper Who Got Left Behind",
+ "lines": [
+  [
+   "hook",
+   "He guarded his goal for fifteen minutes before he realised he was the only one left on the pitch."
+  ],
+  [
+   "xmas",
+   "It was Christmas Day, nineteen thirty-seven, and the fog was so thick that he couldn't see the halfway line."
+  ],
+  [
+   "quiet",
+   "His team had been attacking, so when it all went quiet, he just thought they were battering them."
+  ],
+  [
+   "wait",
+   "So he stayed on his line, waiting for a shot."
+  ],
+  [
+   "off",
+   "But the referee had already called the game off, and both teams had gone inside."
+  ],
+  [
+   "shape",
+   "Then, a figure came out of the fog."
+  ],
+  [
+   "police",
+   "But it wasn't a striker. It was a policeman."
+  ],
+  [
+   "what",
+   "What on earth are you doing here? he said."
+  ],
+  [
+   "stopped",
+   "The game was stopped a quarter of an hour ago."
+  ],
+  [
+   "bath",
+   "And when he found the dressing room, his teammates were already out of the bath, crying with laughter."
+  ]
+ ],
+ "sounds": [
+  {
+   "f": "02-working-it-out",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -30,
+   "from": 0.5,
+   "in": 0.4,
+   "out": 0.6,
+   "duck": 4
+  },
+  {
+   "f": "field_still",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -38,
+   "out": 0.4
+  },
+  {
+   "f": "crowd_old",
+   "at": "xmas",
+   "to": "roll",
+   "toff": -0.4,
+   "lufs": -25,
+   "duck": 4,
+   "in": 0.5,
+   "out": 2.4
+  },
+  {
+   "f": "run_grass",
+   "at": "attack",
+   "to": "attack",
+   "lufs": -26,
+   "duck": 3,
+   "out": 0.7
+  },
+  {
+   "f": "whistle-full",
+   "at": "ref",
+   "off": 0.05,
+   "to": "ref",
+   "lufs": -23,
+   "duck": 4,
+   "out": 0.3
+  },
+  {
+   "f": "run_grass",
+   "at": "inside",
+   "to": "inside",
+   "toff": -0.5,
+   "lufs": -29,
+   "duck": 3,
+   "out": 0.4
+  },
+  {
+   "f": "door_wood",
+   "at": "shape",
+   "off": -0.55,
+   "lufs": -23,
+   "duck": 2
+  },
+  {
+   "f": "steps_grass",
+   "at": "shape",
+   "to": "cop",
+   "lufs": -24,
+   "duck": 3,
+   "out": 0.5
+  },
+  {
+   "f": "watch_tick",
+   "at": "watch",
+   "to": "watch",
+   "lufs": -24,
+   "duck": 2,
+   "out": 0.1
+  },
+  {
+   "f": "men_laugh",
+   "at": "door",
+   "off": 1.4,
+   "to": "end",
+   "lufs": -22,
+   "duck": 5,
+   "in": 0.4,
+   "out": 0.15
+  }
+ ],
+ "spell": {
+  "nineteen": "1937",
+  "nineteen thirty-seven": "1937",
+  "thirty-seven": "1937"
+ },
+ "facts": [
+  "Snopes: rated true that Bartram was left alone about 15 minutes (https://www.snopes.com/fact-check/goalkeeper-lost-in-fog/), with an AP report of 27 Dec 1937",
+  "Wikipedia, Sam Bartram: his autobiography: fog, the policeman, 'What on earth are you doing here?', 'The game was stopped a quarter of an hour ago', the team 'already out of the bath'",
+  "Kottke reprint of the autobiography: he thought his team were 'giving the Pensioners the hammer'",
+  "Charlton club site: abandoned at 1-1, Christmas Day 1937"
+ ],
+ "cover": [
+  "NOBODY",
+  "TOLD HIM"
+ ],
+ "caption": "imagine still being in your stance 15 minutes after everyone's gone in. on christmas day as well #football #goalkeeper #footballstories",
+ "v": 2
+}

@@ -3,7 +3,7 @@
  "code": "ocrm",
  "title": "The old club room",
  "owner": "legend",
- "summary": "On his last day in the commentary box the legend tucked an old brass key into his notes for you: OLD CLUB ROOM. WHEN THEY LET YOU. A season on, still at the club, he's trying the handle of a door behind reception. The key fits. Inside is the room they locked when his lot retired.",
+ "summary": "There's a door behind reception that's been locked since 1979. The legend gave you the key to it himself, on a string. Now he's out there every day, trying the handle. He's not asked for the key back. He says there's nothing in there he wants.",
  "size": "medium",
  "about": {
   "who": [
@@ -41,35 +41,35 @@
  "ends": [
   {
    "id": "his-chair",
-   "title": "His chair",
-   "text": "The old club room is open again, and the legend's chair by the fire has its sheet off."
+   "title": "Eighteen names",
+   "text": "There were nineteen names on the back of that door, and then there were eighteen. You were looking at the fireplace."
   },
   {
    "id": "the-photographs",
-   "title": "The photographs",
-   "text": "The legend walked you along the old team photographs in the club room, one story each."
+   "title": "It was a cup run",
+   "text": "He owes fifty-three pounds sixty, from a cup run in 1979. He's told you who drank it. He's told you twice, and the second time it was a different keeper."
   },
   {
    "id": "the-lads-room",
-   "title": "The lads' room",
-   "text": "The old club room is the squad's on Thursdays now. The legend tells them about 1968."
+   "title": "Eight pounds forty",
+   "text": "The lads are in the old club room every Thursday, and {legend.short} does the slate. The gaffer's on it for three pounds. Nobody's told him."
   },
   {
    "id": "still-locked",
-   "title": "Still locked",
-   "text": "The brass key is still in your pocket. The chair outside the old door is empty."
+   "title": "The key's in your pocket",
+   "text": "You've still got the key. He's never asked for it back. They never got the oil out of that carpet."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "ocr-1-door",
-   "title": "The door behind reception",
+   "title": "It's only stiff",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-ocr-1-door",
-    "title": "The door behind reception",
+    "title": "It's only stiff",
     "category": "legend",
     "place": "club:corridor",
     "size": "big",
@@ -83,7 +83,7 @@
      ]
     },
     "setup": [
-     "{legend.name} is in the old corridor behind reception, by a door you've walked past a hundred times. The brass plate says CLUB ROOM. He tries the handle, the way he must have tried it for years."
+     "{legend.name}'s in the corridor behind reception, trying the handle of a door you've walked past a hundred times. He tries it up. He tries it down. The plate on it says CLUB ROOM."
     ],
     "talk": {
      "start": "a",
@@ -91,17 +91,17 @@
       "a": {
        "who": "legend",
        "say": [
-        "\"Locked since seventy-nine. They gave the key to the senior pro.\"",
-        "He looks at you, then at your pocket. \"And the senior pro gave it to you.\"",
-        "{if told(arc-on-commentary:turn-right)}\"'Turn. Right,' you said to me, years back. And you did.\"{/if}",
-        "{if told(arc-on-commentary:think-about-it)}\"You said you'd think about it. You turned in the end.\"{/if}",
-        "{if told(arc-on-commentary:mum-wants-word)}\"Your mum still wants a word with me, I hear.\"{/if}",
-        "{if told(arc-on-commentary:radio-pitch)}\"You were on the pitch and I was on the radio, you said. Fair.\"{/if}"
+        "\"Nah, it's only stiff,\" he says. It's been locked since 1979.",
+        "{if told(arc-on-commentary:turn-right)}\"You told me to turn right, once. It doesn't turn right, this. I've tried.\"{/if}",
+        "{if told(arc-on-commentary:think-about-it)}\"You said you'd think about it, that time. I've had longer than that on this.\"{/if}",
+        "{if told(arc-on-commentary:mum-wants-word)}\"Does your mum still want a word with me?\" he says, to the door.{/if}",
+        "{if told(arc-on-commentary:radio-pitch)}\"I'm on the radio and you're on the pitch. You said that. How are you on doors?\"{/if}",
+        "He gives it a bit of shoulder. The key's in your pocket. He gave it you himself, on a string. He looks at the door, and he looks at your pocket. \"You'll have lost it, I expect,\" he says."
        ],
        "replies": [
         {
          "id": "show",
-         "label": "Show him the key.",
+         "label": "Get the key out.",
          "tone": "kind",
          "requires": [
           "has(item-brass-key)"
@@ -111,7 +111,7 @@
         },
         {
          "id": "give-back",
-         "label": "\"It's your room. You open it.\"",
+         "label": "\"It's your room. Here.\"",
          "tone": "humble",
          "requires": [
           "has(item-brass-key)"
@@ -121,7 +121,7 @@
         },
         {
          "id": "not-now",
-         "label": "\"Not today. I'm late for the meeting.\"",
+         "label": "\"I've got a meeting.\"",
          "tone": "cold",
          "end": "later",
          "told": "not-today"
@@ -132,7 +132,7 @@
      "ends": {
       "opened": [
        {
-        "text": "The key is stiff, then it turns. The door goes in on forty years of dust and cold ash.",
+        "text": "It won't go in. Then it goes in and it won't turn. He gets hold of your wrist, and between the two of you, it goes. It smells like an ashtray in there.",
         "useKey": "item-brass-key",
         "npc": [
          {
@@ -153,13 +153,12 @@
           "path": "opened"
          },
          "next": "ocr-2-room"
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "his-hand": [
        {
-        "text": "You put the key in his hand. His fingers shake on it for a second, then it turns.",
+        "text": "He gets it in upside down. \"It's the light,\" he says. He gets it in upside down again. You read the fire notice till it turns.",
         "useKey": "item-brass-key",
         "npc": [
          {
@@ -180,13 +179,12 @@
           "path": "his"
          },
          "next": "ocr-2-room"
-        },
-        "cutscene": "cs-legend-handshake"
+        }
        }
       ],
       "later": [
        {
-        "text": "\"Tomorrow, then,\" he says, and tries the handle once more on his way past.",
+        "text": "\"No, you get off,\" he says. \"It's only stiff.\" You can hear him trying it all the way to the meeting.",
         "npc": [
          {
           "slot": "legend",
@@ -219,11 +217,11 @@
      }
     ]
    },
-   "hint": "The legend, by a locked door at the club"
+   "hint": "{legend.short}'s having trouble with a door"
   },
   {
    "id": "ocr-1b-again",
-   "title": "Still locked",
+   "title": "Oil",
    "stage": "3d",
    "after": {
     "beat": "ocr-1-door",
@@ -234,7 +232,7 @@
    },
    "event": {
     "id": "arc-ocr-1b-again",
-    "title": "Still locked",
+    "title": "Oil",
     "category": "legend",
     "place": "club:corridor",
     "size": "medium",
@@ -251,7 +249,8 @@
      ]
     },
     "setup": [
-     "A fortnight on. {legend.short} is on the chair outside the old door with a flask, as if he's been there since."
+     "{if !sameClub}You've gone back to your old place, for the last of your boots.{/if}",
+     "{legend.short}'s still at it. He's brought a chair this time, and a can of oil. There's oil on the handle, the door, the carpet and him."
     ],
     "talk": {
      "start": "a",
@@ -259,12 +258,12 @@
       "a": {
        "who": "legend",
        "say": [
-        "\"I'm not getting any younger, son. Neither's the room.\""
+        "\"To be fair, it nearly went, Tuesday,\" he says."
        ],
        "replies": [
         {
          "id": "show",
-         "label": "Show him the key.",
+         "label": "Get the key out.",
          "tone": "kind",
          "requires": [
           "has(item-brass-key)"
@@ -274,7 +273,7 @@
         },
         {
          "id": "give-back",
-         "label": "\"It's your room. You open it.\"",
+         "label": "\"It's your room. Here.\"",
          "tone": "humble",
          "requires": [
           "has(item-brass-key)"
@@ -284,7 +283,7 @@
         },
         {
          "id": "walk-past",
-         "label": "Walk past.",
+         "label": "Keep walking.",
          "tone": "cold",
          "end": "walked"
         }
@@ -294,7 +293,7 @@
      "ends": {
       "opened": [
        {
-        "text": "The key is stiff, then it turns. The door goes in on forty years of dust and cold ash.",
+        "text": "There's that much oil on it, the key shoots out twice. Then it goes. It smells like an ashtray in there.",
         "useKey": "item-brass-key",
         "npc": [
          {
@@ -315,13 +314,12 @@
           "path": "opened"
          },
          "next": "ocr-2-room"
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "his-hand": [
        {
-        "text": "You put the key in his hand. His fingers shake on it for a second, then it turns.",
+        "text": "It shoots out of his hand, with the oil. You both get down on the carpet and look for it. He finds it. He does the door himself.",
         "useKey": "item-brass-key",
         "npc": [
          {
@@ -342,13 +340,12 @@
           "path": "his"
          },
          "next": "ocr-2-room"
-        },
-        "cutscene": "cs-legend-handshake"
+        }
        }
       ],
       "walked": [
        {
-        "text": "You walk past. Next week the chair outside the door is empty, and it stays empty.",
+        "text": "On your way back the chair's still there, and he isn't. There's a handprint on the door, in oil.",
         "npc": [
          {
           "slot": "legend",
@@ -366,8 +363,7 @@
         "snub": "legend",
         "arc": {
          "end": "still-locked"
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -381,11 +377,11 @@
      }
     ]
    },
-   "hint": "He's waiting by the old door again"
+   "hint": "{legend.short}'s still at that door"
   },
   {
    "id": "ocr-2-room",
-   "title": "The old club room",
+   "title": "Nineteen names",
    "stage": "3d",
    "n": 2,
    "after": {
@@ -397,7 +393,7 @@
    },
    "event": {
     "id": "arc-ocr-2-room",
-    "title": "The old club room",
+    "title": "Nineteen names",
     "category": "legend",
     "place": "club:old-club-room",
     "size": "medium",
@@ -415,7 +411,7 @@
      ]
     },
     "setup": [
-     "Inside it smells of polish and cold ash. The honours board over the fireplace, the long table, the trophy cabinet, and six old team photographs on the far wall. He's on four of them."
+     "There's a fireplace, a long table and six old team photos. He walks past all of it. He pushes the door to, so he can see the back of it. \"There used to be a slate,\" he says. \"It won't be here.\""
     ],
     "talk": {
      "start": "a",
@@ -423,28 +419,28 @@
       "a": {
        "who": "legend",
        "say": [
-        "\"That chair by the fire was mine. Under the sheet.\"",
-        "\"Last meeting in here, they voted to lock it. Said the new lot wouldn't want it.\"",
-        "{if told(your-room)}\"My room, you said. It's not felt it till now.\"{/if}",
-        "{if told(showed-key) && !told(not-today)}\"You had the key in your pocket all along.\"{/if}",
-        "{if told(not-today) && !told(your-room)}\"Late for your meeting, you were. Forty years, what's a fortnight.\"{/if}"
+        "It's there. It's got nineteen names on it, in chalk, and what they all owe. He goes and stands in front of it. \"No, look, it's nothing, that,\" he says.",
+        "{if told(your-room)}\"You said it was my room. So come away from the door.\"{/if}",
+        "{if told(showed-key) && !told(not-today)}\"Well, that's the door done,\" he says. \"You can get off now.\"{/if}",
+        "{if told(not-today) && !told(your-room)}\"How was your meeting?\"{/if}",
+        "\"Have you seen the fireplace?\""
        ],
        "replies": [
         {
          "id": "sit",
-         "label": "Take the sheet off his chair.",
+         "label": "Look at the fireplace.",
          "tone": "kind",
          "end": "his-chair"
         },
         {
          "id": "photos",
-         "label": "\"Which one's you?\"",
+         "label": "\"How much was it?\"",
          "tone": "calm",
          "end": "photos"
         },
         {
          "id": "lads",
-         "label": "\"The new lot want it. Thursdays, the whole squad.\"",
+         "label": "\"The lads'd love it in here.\"",
          "tone": "confident",
          "end": "lads"
         }
@@ -454,7 +450,7 @@
      "ends": {
       "his-chair": [
        {
-        "text": "He sits down with a groan and doesn't say anything for a while. Then: \"Same springs.\"",
+        "text": "It's a nice fireplace. Behind you there's a noise like a sleeve on a blackboard. \"Right,\" he says. \"What else is there?\" There are eighteen names on it now.",
         "effects": {
          "reputation": 2
         },
@@ -468,7 +464,7 @@
         "remember": [
          {
           "slot": "legend",
-          "tag": "sat-in-my-chair-again",
+          "tag": "looked-at-the-fireplace",
           "strength": 3
          }
         ],
@@ -476,13 +472,12 @@
          "set": {
           "room": "chair"
          }
-        },
-        "cutscene": "cs-quiet-moment"
+        }
        }
       ],
       "photos": [
        {
-        "text": "He finds himself on four of them and tells you a story about each. The last one takes twenty minutes.",
+        "text": "\"Fifty-three pounds sixty,\" he says. \"It was a cup run, to be fair.\" He takes you along the photos and shows you who had it all. It takes twenty minutes. By the end, it was nearly all the keeper.",
         "effects": {
          "team": 2
         },
@@ -496,7 +491,7 @@
         "remember": [
          {
           "slot": "legend",
-          "tag": "asked-about-the-photos",
+          "tag": "asked-what-it-came-to",
           "strength": 3
          }
         ],
@@ -504,20 +499,19 @@
          "set": {
           "room": "photos"
          }
-        },
-        "cutscene": "cs-legend-handshake"
+        }
        }
       ],
       "lads": [
        {
-        "text": "Thursday, the squad squeezes round the long table and he tells them about 1968. Nobody looks at a phone.",
+        "text": "Thursday there are eleven of them in there with their feet up. Somebody shuts the door and reads the back of it. \"Who's {legend.short}?\" he says. \"Fifty-three pounds SIXTY?\"",
         "effects": {
          "team": 4
         },
         "npc": [
          {
           "slot": "legend",
-          "bond": 5,
+          "bond": 2,
           "respect": 3
          }
         ],
@@ -532,8 +526,7 @@
          "set": {
           "room": "lads"
          }
-        },
-        "cutscene": "cs-dressing-room"
+        }
        }
       ]
      }
@@ -547,23 +540,23 @@
      }
     ]
    },
-   "hint": "Through the door, a season late"
+   "hint": "Through the door"
   },
   {
    "id": "ocr-3-season-on",
-   "title": "A season on",
+   "title": "Your round",
    "stage": "3d",
    "n": 3,
    "after": {
     "beat": "ocr-2-room",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     6,
+     10
     ]
    },
    "event": {
     "id": "arc-ocr-3-season-on",
-    "title": "A season on",
+    "title": "Your round",
     "category": "legend",
     "place": "club:old-club-room",
     "size": "medium",
@@ -580,16 +573,18 @@
      ]
     },
     "setup": [
-     "A season on. Somebody has been polishing the cups in the old club room. The minute book is open on the long table, with a new page in it."
+     "{if !sameClub}You've called in at your old place. You've still got a locker there.{/if}",
+     "There's a light on in the old club room, and somebody's been round with a duster. There's a new name at the bottom of the slate, in fresh chalk. It's yours. Four pounds twenty."
     ],
     "choices": [
      {
       "id": "read",
-      "label": "Read the new page.",
+      "label": "\"What's this for?\"",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "In his small capitals: \"Chair by the fire. Same springs. Thank you.\"",
+        "if": "arc.room=='chair'",
+        "text": "\"It's your round,\" says {legend.short}. \"You went home.\" There's only him in there. There's never been a round.",
         "effects": {
          "reputation": 2
         },
@@ -602,18 +597,17 @@
         "remember": [
          {
           "slot": "legend",
-          "tag": "sat-in-my-chair-again",
+          "tag": "went-home-on-my-round",
           "strength": 3
          }
         ],
         "arc": {
          "end": "his-chair"
-        },
-        "cutscene": "cs-quiet-moment",
-        "if": "arc.room=='chair'"
+        }
        },
        {
-        "text": "A list of names, one for each face in the six photographs. He's done them all from memory.",
+        "if": "arc.room=='photos'",
+        "text": "\"Interest,\" says {legend.short}. He's put everybody's up. His own's got a line through it. \"When did you pay that?\" you ask him. \"Never you mind when.\"",
         "effects": {
          "team": 2
         },
@@ -626,18 +620,16 @@
         "remember": [
          {
           "slot": "legend",
-          "tag": "named-the-old-teams",
+          "tag": "asked-when-i-paid-it",
           "strength": 3
          }
         ],
         "arc": {
          "end": "the-photographs"
-        },
-        "cutscene": "cs-hand-over",
-        "if": "arc.room=='photos'"
+        }
        },
        {
-        "text": "The squad's Thursdays, every one written up: who came, who spoke, the biscuits. He's signed each one.",
+        "text": "\"Squash,\" says {legend.short}. The whole squad's on there. The big centre-half's had eight pounds forty of squash.",
         "effects": {
          "team": 4
         },
@@ -656,18 +648,18 @@
         ],
         "arc": {
          "end": "the-lads-room"
-        },
-        "cutscene": "cs-dressing-room"
+        }
        }
       ]
      },
      {
       "id": "write",
-      "label": "Write a line under his.",
+      "label": "Pay it.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "You write the date and \"Same springs\". When you come back he has underlined it twice.",
+        "if": "arc.room=='chair'",
+        "text": "You put a fiver on the long table. He goes through his pockets, and he's got no change. He gets the chalk, and he puts his own name back up, for eighty pence.",
         "effects": {
          "reputation": 2
         },
@@ -680,18 +672,17 @@
         "remember": [
          {
           "slot": "legend",
-          "tag": "sat-in-my-chair-again",
+          "tag": "owes-me-eighty-pence",
           "strength": 3
          }
         ],
         "arc": {
          "end": "his-chair"
-        },
-        "cutscene": "cs-handshake",
-        "if": "arc.room=='chair'"
+        }
        },
        {
-        "text": "You write your own name under the last photograph. He frames the page.",
+        "if": "arc.room=='photos'",
+        "text": "You put a fiver on the long table. He gets his glasses out and holds it up to the light. Then he looks at you through it.",
         "effects": {
          "team": 2
         },
@@ -704,20 +695,19 @@
         "remember": [
          {
           "slot": "legend",
-          "tag": "named-the-old-teams",
+          "tag": "paid-my-own-round",
           "strength": 3
          }
         ],
         "arc": {
          "end": "the-photographs"
-        },
-        "cutscene": "cs-legend-handshake",
-        "if": "arc.room=='photos'"
+        }
        },
        {
-        "text": "You write \"Thursday: the whole squad\" and leave the pen in the book for him.",
+        "text": "You put a fiver on the long table. Nobody else gets anything out. \"Good lad,\" says {legend.short}. He rubs all of them off, and he puts you down for everybody's.",
         "effects": {
-         "team": 4
+         "team": 4,
+         "moneyWeeks": -0.5
         },
         "npc": [
          {
@@ -734,8 +724,7 @@
         ],
         "arc": {
          "end": "the-lads-room"
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      }
@@ -748,7 +737,7 @@
      }
     ]
    },
-   "hint": "The old club room, a season on"
+   "hint": "There's a light on in the old club room"
   }
  ]
 }

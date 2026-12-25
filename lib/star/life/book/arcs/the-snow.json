@@ -1,8 +1,8 @@
 {
  "id": "arc-the-snow",
- "title": "The snow",
+ "title": "Don't get up",
  "owner": "groundsman",
- "summary": "Six inches of snow overnight and a home game at three. The groundsman needs volunteers with shovels at six in the morning. A season on, it snows again.",
+ "summary": "Half past five in the morning, and it's the groundsman. It's snowed. He thought you were his nephew. He's sorry he woke you. His back's gone, and the gaffer wants it for ten, and it's only the whole pitch. Don't you get up.",
  "size": "small",
  "about": {
   "who": [
@@ -19,7 +19,8 @@
   "tier": "uncommon",
   "stage": "any",
   "when": [
-   "divisionLevel>=3"
+   "divisionLevel>=3",
+   "phase:christmas || phase:january"
   ]
  },
  "shape": {
@@ -39,25 +40,25 @@
  "ends": [
   {
    "id": "the-shovel",
-   "title": "The shovel",
-   "text": "You shovelled snow off the pitch at six in the morning before a game. The groundsman painted your name on the handle of a shovel, and it's still in the shed."
+   "title": "Not that end",
+   "text": "There's a shovel in his shed with your name on. The nephew's not allowed to lean on it."
   },
   {
    "id": "called-off",
-   "title": "Called off",
-   "text": "It snowed and you stayed in bed. The game went ahead anyway, and the groundsman told you about every shovel."
+   "title": "One lot of footprints",
+   "text": "It snowed again the week after. He didn't text you. He didn't even do it by accident."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "snw-1-shovels",
-   "title": "Six inches",
+   "title": "Only the whole pitch",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-snw-1-shovels",
-    "title": "Six inches",
+    "title": "Only the whole pitch",
     "category": "club",
     "place": "home:sofa",
     "size": "small",
@@ -71,7 +72,7 @@
      ]
     },
     "setup": [
-     "It's snowed six inches overnight. Home game at three. A text from {groundsman.name} at half five in the morning: \"Need bodies with shovels. Six o'clock. Bring gloves. Bring two pairs.\""
+     "Half past five in the morning. It's {groundsman.name}."
     ],
     "talk": {
      "start": "g1",
@@ -79,27 +80,52 @@
       "g1": {
        "who": "groundsman",
        "say": [
-        "Then: \"The fans are coming in at seven to help. Would be good if one of you lot was here.\""
+        "\"GET UP YOU LAZY ARTICLE\"",
+        "\"sorry\" \"that was for my nephew\"",
+        "\"its snowed\""
+       ],
+       "replies": [
+        {
+         "id": "much",
+         "label": "\"How much?\"",
+         "tone": "calm",
+         "goto": "g2"
+        },
+        {
+         "id": "time",
+         "label": "\"What time is it?\"",
+         "tone": "honest",
+         "goto": "g2"
+        }
+       ]
+      },
+      "g2": {
+       "who": "groundsman",
+       "say": [
+        "\"its only the whole pitch\"",
+        "\"gaffer wants it for ten\"",
+        "\"my backs gone\"",
+        "\"but dont you get up\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"On my way.\"",
+         "label": "\"Nah, too late. I'm up\"",
          "tone": "kind",
          "end": "go",
          "told": "on-my-way"
         },
         {
          "id": "lads",
-         "label": "Wake up the group chat and bring the lads.",
+         "label": "Ring round the lads.",
          "tone": "brave",
          "end": "lads",
          "told": "brought-lads"
         },
         {
          "id": "bed",
-         "label": "Go back to sleep. You're playing at three.",
-         "tone": "calm",
+         "label": "\"Oh, all right. Night\"",
+         "tone": "cold",
          "end": "bed",
          "told": "back-to-bed"
         }
@@ -109,9 +135,8 @@
      "ends": {
       "go": [
        {
-        "text": "Three hours, two hundred fans and you, in the dark, shovelling. At nine the lines are clear. {groundsman.short} gives you a bacon roll and the best handshake of your life.",
+        "text": "It's still dark. There's one light on, and he's stood under it. He can't lift anything, so he points. You do the whole of it, him pointing. The nephew's asleep in the van.",
         "effects": {
-         "fans": 3,
          "energy": -8
         },
         "npc": [
@@ -138,17 +163,16 @@
       ],
       "lads": [
        {
-        "text": "Six of you turn up. The goalkeeper brings a leaf blower that doesn't work on snow. The fans love it. The game goes ahead.",
+        "text": "Nobody answers. Then the goalie does. He turns up with a leaf blower. It's not for snow. It blows it off the pitch, and it blows it back on. You're done by five to ten.",
         "effects": {
-         "fans": 3,
          "team": 2,
          "energy": -6
         },
         "npc": [
          {
           "slot": "groundsman",
-          "bond": 8,
-          "respect": 4
+          "bond": 6,
+          "respect": 3
          }
         ],
         "remember": [
@@ -168,10 +192,16 @@
       ],
       "bed": [
        {
-        "text": "You sleep till ten. When you get to the ground, the lines are clear and two hundred people are leaving, wet and happy.",
+        "text": "You're in for ten. It's all been done. There's one lot of footprints, up and down, up and down. He's sat in the shed. He can't get his boots off.",
         "effects": {
          "energy": 4
         },
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": -4
+         }
+        ],
         "arc": {
          "set": {
           "path": "bed"
@@ -192,26 +222,29 @@
      }
     ]
    },
-   "hint": "It's snowed overnight",
-   "cutscene": "cs-sofa-text"
+   "hint": "It's half past five in the morning",
+   "cutscene": "cs-sofa-text",
+   "requires": [
+    "phase:christmas || phase:january"
+   ]
   },
   {
    "id": "snw-2-again",
-   "title": "Snow again",
+   "title": "It's snowed again",
    "stage": "3d",
    "after": {
     "beat": "snw-1-shovels",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     2,
+     3
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-snw-2-again",
-    "title": "Snow again",
+    "title": "It's snowed again",
     "category": "club",
-    "place": "training:corridor",
+    "place": "compound:shed",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -224,20 +257,22 @@
      ]
     },
     "setup": [
-     "A season on. Snow again. In the shed, {groundsman.short} hands out shovels. One of them has a name painted on the handle.",
-     "{if told(on-my-way)}\"On my way, you said last time. Here,\" he says.{/if}{if told(brought-lads)}\"Bring the group chat again,\" he says.{/if}{if told(back-to-bed)}\"Back to bed again?\" he says.{/if}"
+     "It's snowed again. There's three shovels up against the shed. {groundsman.short}'s nephew's got one. He's leaning on it.",
+     "{if sameClub && arc.path=='shovelled'}One of the others has got your name on, in white paint. He ran out of handle. The last letter's on the blade.{/if}",
+     "{if sameClub && arc.path=='bed'}One of the others is brand new. \"Oh, it's only there if anybody wants it,\" says {groundsman.short}.{/if}",
+     "{if !sameClub && arc.path=='shovelled'}\"ive still got your shovel\"{/if}{if !sameClub && arc.path=='bed'}\"i got you a shovel\" \"after last time\"{/if}"
     ],
     "choices": [
      {
       "id": "take",
-      "label": "Take a shovel.",
+      "label": "{if sameClub}Get hold of it.{/if}{if !sameClub}\"Have you got anybody helping you?\"{/if}",
       "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.path=='shovelled'",
-        "text": "It's your name on the handle. \"That one's yours,\" he says. \"Nobody else touches it.\"",
+        "if": "!sameClub",
+        "text": "\"my nephew\" \"hes asleep\" \"ive put your name on that shovel\" \"so nobody has it\"",
         "effects": {
-         "fans": 2
+         "energy": -1
         },
         "npc": [
          {
@@ -254,56 +289,85 @@
         }
        },
        {
-        "text": "The name on the handle is the goalkeeper's. He's already out there with it.",
+        "if": "arc.path=='shovelled'",
+        "text": "\"Not that end,\" he says. \"THAT end.\" He tells you about his back till about ten. The nephew's still leaning.",
+        "effects": {
+         "energy": -6
+        },
         "npc": [
          {
           "slot": "groundsman",
-          "bond": -2,
-          "respect": -2
+          "bond": 5,
+          "respect": 3
          }
         ],
         "arc": {
-         "end": "called-off"
+         "end": "the-shovel"
+        },
+        "book": {
+         "tag": "my-name-on-the-shovel",
+         "strength": 2
+        }
+       },
+       {
+        "text": "You do a bit, over by the corner flag. \"You've missed some,\" says the nephew. {groundsman.short} doesn't say anything. He goes in the shed, and he comes out with a pot of white paint.",
+        "effects": {
+         "energy": -6
+        },
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "shovelled-snow-with-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-shovel"
+        },
+        "book": {
+         "tag": "my-name-on-the-shovel",
+         "strength": 2
         }
        }
       ]
      },
      {
       "id": "stay",
-      "label": "\"I'll save my legs for three o'clock.\"",
-      "tone": "calm",
+      "label": "{if sameClub}\"I've only come for my boots.\"{/if}{if !sameClub}\"Go back to bed\"{/if}",
+      "tone": "cold",
       "outcomes": [
        {
-        "if": "arc.path=='shovelled'",
-        "text": "\"Fair,\" he says. He leans your shovel by the door, in case.",
+        "if": "!sameClub",
+        "text": "\"cant\" \"its only the whole pitch\"",
+        "effects": {
+         "energy": 1
+        },
         "npc": [
          {
           "slot": "groundsman",
-          "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "groundsman",
-          "tag": "shovelled-snow-at-six",
-          "strength": 2
+          "bond": -3
          }
         ],
         "arc": {
-         "end": "the-shovel"
-        },
-        "book": {
-         "tag": "my-name-on-the-shovel",
-         "strength": 2
-        },
-        "snub": "groundsman",
-        "snubTwice": "Second winter you've stayed in bed. {groundsman.short} paints over the name on the handle."
+         "end": "called-off"
+        }
        },
        {
-        "text": "\"Course you will.\" He tells you about every shovel, at length, after the game.",
+        "text": "\"Right you are,\" he says. \"You get in the warm.\" You can hear him from the dressing room. Scrape. Scrape. It stops for a bit. Then it starts again.",
+        "effects": {
+         "energy": 2
+        },
         "npc": [
          {
           "slot": "groundsman",
+          "bond": -3,
           "respect": -2
          }
         ],
@@ -311,7 +375,7 @@
          "end": "called-off"
         },
         "snub": "groundsman",
-        "snubTwice": "Second winter you've stayed in bed. {groundsman.short} paints over the name on the handle."
+        "snubTwice": "There's only two shovels up against the shed the next day. He's put the other one away."
        }
       ]
      }
@@ -322,65 +386,20 @@
       "slot": "groundsman",
       "pick": "groundsman"
      }
-    ]
-   },
-   "hint": "A season on, it snows again"
-  },
-  {
-   "id": "the-snow-cs-seen",
-   "title": "Six inches",
-   "hint": "Six inches",
-   "after": {
-    "beat": "snw-1-shovels",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-car-park",
-   "event": {
-    "id": "arc-the-snow-cs-seen",
-    "title": "Six inches",
-    "category": "story",
-    "place": "home:sofa",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "groundsman",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "Six in the morning. The car park is white and silent except for {groundsman.short}, already on the pitch with a shovel."
     ],
-    "choices": [
+    "variants": [
      {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
-       {
-        "text": "You get your gloves out of the boot.",
-        "npc": [
-         {
-          "slot": "groundsman",
-          "bond": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "groundsman",
-      "pick": "groundsman"
+      "if": "!sameClub",
+      "place": "home:sofa",
+      "template": "text-thread",
+      "setupSwap": "Half past five in the morning. It's {groundsman.short}. \"its snowed\" \"has it snowed where you are\""
      }
     ]
-   }
+   },
+   "hint": "There's shovels out by the shed",
+   "requires": [
+    "phase:christmas || phase:january"
+   ]
   }
  ]
 }

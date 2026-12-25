@@ -45,20 +45,20 @@ export function captainMomentDue(career: Pick<CareerState, "captain" | "captainM
 
 const CAPTAIN_LINES: Record<TalkStyle, string[]> = {
   press: [
-    "You're my captain. You run more than anyone in that dressing room, and they follow the man who runs. Lead the press from the front.",
-    "The armband's yours. I want the first tackle, the loudest voice and the last man still sprinting at ninety. That's a captain to me.",
+    "You're my captain. Don't make a speech. Just be the last one running. If you stop, they all stop. I've seen it happen.",
+    "The armband's yours. Don't lose it, we've only got the two. And get stuck in early. I want them all to see you do it.",
   ],
   possession: [
-    "You're my captain. You see the game the way I want it played. Keep the ball, keep the lads calm, and talk to them on the pitch.",
-    "The armband's yours. When it gets messy out there, they look at you and the ball goes through you. That's the job now.",
+    "You're my captain. When it all goes daft out there, get on the ball. Just have it. Have it till they've calmed down.",
+    "The armband's yours. You've got to talk now. You don't talk, do you? Well, start with the full-backs. They're easy.",
   ],
   low: [
-    "You're my captain. You do the dirty work and you never complain. Keep the shape, keep them honest, and we'll grind it out together.",
-    "The armband's yours. I trust you to keep the lads switched on for ninety minutes. One lapse costs us. Not on your watch.",
+    "You're my captain. If one of them wanders off, go and get him. You're like a sheepdog. I mean that nicely.",
+    "The armband's yours. Ninety minutes, I want them all stood where I put them. You don't have to shout. You can point.",
   ],
   mid: [
-    "You're my captain. On time, fit, no fuss, every week. That's what I want the others to copy. Wear it properly.",
-    "The armband's yours. You've earned it the right way: you turn up and you do the job. Now make sure everyone else does.",
+    "You're my captain. You turn up, you do it, you go home. I've got lads who can manage one of those. Toss the coin, shake the hand, that's it.",
+    "The armband's yours. I'm not making a fuss about it. You don't, so I won't. There's a form. Can you sign the form?",
   ],
 };
 
@@ -89,33 +89,33 @@ export function benchReason(career: CareerState, energy: number): BenchReason {
 
 const BENCH_LINES: Record<BenchReason, ((c: CareerState) => string)[]> = {
   injury: [
-    () => "Good to have you back. But you've been out, and I won't throw you in for ninety. You start on the bench.",
-    () => "You're fit again, and I'm glad. Bench today. Get some minutes in your legs and we'll go from there.",
+    () => "How's it feel? Good. Yeah. You're on the bench. You've been out, and I can't have you blowing after ten minutes.",
+    () => "You're back. Good. Bench today. Don't pull that face, you've only just got your legs.",
   ],
   energy: [
-    () => "You're running on fumes. I need fresh legs from the start, so you're on the bench. Be ready when I call you.",
-    () => "I've seen the numbers: you're tired. You start on the bench today. Rest properly this week.",
+    () => "Did you sleep? You look like you slept on a bus. You're on the bench. Have some water.",
+    () => "I've seen your numbers. You're shattered. Bench today, and then go home and lie down.",
   ],
   rival: [
-    (c) => `${shirtRival(c)?.name ?? "He"} starts today. He's in form and the shirt is his to lose. Make me pick you when you come on.`,
-    (c) => `I'm going with ${shirtRival(c)?.name ?? "him"} from the start. It's not over for you: come off that bench and change my mind.`,
+    (c) => `${shirtRival(c)?.name ?? "He"} starts. You're on the bench. He's been good, hasn't he? He has. Get on there and annoy him.`,
+    (c) => `I'm going with ${shirtRival(c)?.name ?? "him"}. You're on the bench. I might be wrong. I'm not. But I might be.`,
   ],
   boss: [
-    () => "I'm not happy with you, and you know why. Bench. Show me something in training and we'll talk.",
-    () => "You start on the bench. Your attitude hasn't been right, and I pick people I can trust.",
+    () => "You're on the bench. You know why. I'm not doing this now. Are you doing this now?",
+    () => "Bench. No, I'm not angry. I'm fine. Bench.",
   ],
   form: [
-    (c) => `Your last few haven't been good enough (${recentForm(c.form).toFixed(1)} average). You start on the bench. Earn it back.`,
-    () => "You've dipped. It happens to everyone, but I pick on form. Bench today, and take your chance when it comes.",
+    (c) => `You're on the bench. It's your last few (${recentForm(c.form).toFixed(1)} average). I had it checked.`,
+    () => "How's your mum? Good. You're on the bench. It's not been great, has it? No. It's not been great.",
   ],
 };
 
 /** One closing line in his own voice (bossTalk's style off his name). */
 const BENCH_TAIL: Record<TalkStyle, string> = {
-  press: "When you come on, I want you running.",
-  possession: "When you come on, keep it simple and keep the ball.",
-  low: "When you come on, do your job and don't switch off.",
-  mid: "When you come on, be professional about it.",
+  press: "When you come on, run at something.",
+  possession: "When you come on, don't just boot it.",
+  low: "When you come on, stand where he was stood.",
+  mid: "When you come on, just be normal.",
 };
 
 export interface BenchMoment { key: string; reason: BenchReason; text: string }

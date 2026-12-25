@@ -1,0 +1,43 @@
+{
+  "score": { "baseXg": 1.5, "slope": 0.065, "home": 3, "minXg": 0.4, "maxXg": 3.5, "worth": 1.45 },
+  "slots": {
+    "GK":  { "att": 0,  "def": 13, "fit": ["GK"],               "goal": 0 },
+    "CB":  { "att": 1,  "def": 10, "fit": ["CB"],               "goal": 0.5 },
+    "LB":  { "att": 3,  "def": 8,  "fit": ["LB", "LWB"],        "goal": 0.5 },
+    "RB":  { "att": 3,  "def": 8,  "fit": ["RB", "RWB"],        "goal": 0.5 },
+    "LWB": { "att": 5,  "def": 6,  "fit": ["LWB", "LB"],        "goal": 0.8 },
+    "RWB": { "att": 5,  "def": 6,  "fit": ["RWB", "RB"],        "goal": 0.8 },
+    "DM":  { "att": 2,  "def": 8,  "fit": ["CDM", "CM"],        "goal": 0.7 },
+    "CM":  { "att": 5,  "def": 5,  "fit": ["CM", "CDM"],        "goal": 1.4 },
+    "AM":  { "att": 9,  "def": 1,  "fit": ["CAM", "CF"],        "goal": 3.2 },
+    "LM":  { "att": 6,  "def": 3,  "fit": ["LM", "LW"],         "goal": 2.2 },
+    "RM":  { "att": 6,  "def": 3,  "fit": ["RM", "RW"],         "goal": 2.2 },
+    "LW":  { "att": 9,  "def": 1,  "fit": ["LW", "LM"],         "goal": 3.6 },
+    "RW":  { "att": 9,  "def": 1,  "fit": ["RW", "RM"],         "goal": 3.6 },
+    "ST":  { "att": 10, "def": 0,  "fit": ["ST", "CF"],         "goal": 6 }
+  },
+  "formations": {
+    "4-2-3-1": { "shape": "even",   "slots": ["GK", "LB", "CB1", "CB2", "RB", "DM1", "DM2", "LW", "AM", "RW", "ST"] },
+    "4-3-3":   { "shape": "open",   "slots": ["GK", "LB", "CB1", "CB2", "RB", "CM1", "CM2", "CM3", "LW", "ST", "RW"] },
+    "4-4-2":   { "shape": "open",   "slots": ["GK", "LB", "CB1", "CB2", "RB", "LM", "CM1", "CM2", "RM", "ST1", "ST2"] },
+    "4-1-4-1": { "shape": "closed", "slots": ["GK", "LB", "CB1", "CB2", "RB", "DM", "LM", "CM1", "CM2", "RM", "ST"] },
+    "3-4-2-1": { "shape": "even",   "slots": ["GK", "CB1", "CB2", "CB3", "LWB", "CM1", "CM2", "RWB", "AM1", "AM2", "ST"] },
+    "3-4-3":   { "shape": "open",   "slots": ["GK", "CB1", "CB2", "CB3", "LWB", "CM1", "CM2", "RWB", "LW", "ST", "RW"] },
+    "3-5-2":   { "shape": "even",   "slots": ["GK", "CB1", "CB2", "CB3", "LWB", "CM1", "CM2", "CM3", "RWB", "ST1", "ST2"] },
+    "5-3-2":   { "shape": "closed", "slots": ["GK", "LWB", "CB1", "CB2", "CB3", "RWB", "CM1", "CM2", "CM3", "ST1", "ST2"] }
+  },
+  "shape": { "open": [1.06, 1.06], "even": [1, 1], "closed": [0.94, 0.94] },
+  "attack": { "1": [0.75, 0.80], "2": [0.88, 0.88], "3": [1, 1], "4": [1.10, 1.12], "5": [1.18, 1.28] },
+  "press": {
+    "low":    { "own": 0.97, "against": 1.04, "energy": 30, "injury": 1 },
+    "normal": { "own": 1,    "against": 1,    "energy": 40, "injury": 1 },
+    "high":   { "own": 1.04, "against": 0.94, "energy": 55, "injury": 1.3 }
+  },
+  "energy": { "perDay": 7, "tiredBelow": 80, "perPoint": 5, "oldAge": 30, "oldCost": 1.2, "shortRest": 4 },
+  "injury": { "base": 0.025, "perTenBelow": 0.01, "lengths": [[8, 0.4], [21, 0.3], [42, 0.2], [90, 0.1]] },
+  "wrongPosition": 8,
+  "outfieldInGoal": 40,
+  "market": { "budget": 60, "maxBuys": 3, "maxSales": 2, "saleShare": 0.7, "askLow": 0.85, "askHigh": 1.35, "firstGame": 4 },
+  "orders": { "losingFrom": 61, "winningFrom": 76, "subMinute": 60, "febGame": 7 },
+  "classGap": 2
+}

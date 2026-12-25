@@ -152,7 +152,7 @@ for folder in cfg["tabs"]:
         def srow(x):
             f, _ = pic(os.path.join(nb_dir, "img", x["id"] + ".jpg"), f"n_{x['id']}", full=False) if os.path.exists(os.path.join(nb_dir, "img", x["id"] + ".jpg")) else (None, None)
             y = NV[x["id"]]
-            return f'<div class="sr"><div class="th"><img src="{f}" alt=""><span class="len">{E(_len(y["duration"]))}</span></div><div class="srm"><p class="tt">{E(y["title"])}</p><p class="ch">{_k(y["views"])} views · {_age(y["age_days"])}</p><p class="ch">{E(y["channel"])} · {_k(y["subs"])} subscribers</p></div></div>'
+            return f'<div class="sr"><div class="th"><img src="{f}" alt=""><span class="len">{E(_len(y["duration"]))}</span></div><div class="srm"><p class="tt">{E(y["title"])}</p><p class="ch">{_k(y["views"])} views · {_age(y["age_days"])}</p><p class="ch">{E(y["channel"])}{" · " + _k(y["subs"]) + " subscribers" if y.get("subs") else ""}</p></div></div>'
         ids = [t["id"] for t in v["thumbs"] if os.path.exists(os.path.join(media, t["id"] + ".jpg"))]
         ours_sr = (f'<div class="sr ours"><div class="th"><img id="sr-{slug}" src="img/{slug}_{ids[0]}_720.jpg" alt=""><span class="len">{E(v.get("len", ""))}</span></div>'
                    f'<div class="srm"><p class="tt" data-ours>{E(first)}</p><p class="ch">New</p><p class="ch">Knowitball</p></div></div>')
@@ -164,7 +164,7 @@ for folder in cfg["tabs"]:
         research = (f'<h3 class="sh">What the niche research found</h3><ul class="find">{"".join(f"<li>{E(x)}</li>" for x in NI.get("findings", []))}</ul>'
                     f'<h3 class="sh">The new brief</h3><ol class="find">{"".join(f"<li>{E(x)}</li>" for x in NI.get("brief", []))}</ol>'
                     f'<details><summary>Contact sheets: the real thumbnails, ranked by views a day</summary>{sheets}</details>'
-                    f'<h3 class="sh">Search: “{E(NI["query"])}”</h3><p class="hint">The real top {len(sr)} results for this search (Apify, {E(NI.get("date", ""))}), with ours at number {NI.get("at", 3)}. Tap an option to put it in.</p>'
+                    f'<h3 class="sh">Search: “{E(NI["query"])}”</h3><p class="hint">The real top {len(sr)} results for this search ({E(NI.get("source", "Apify"))}, {E(NI.get("date", ""))}), with ours at number {NI.get("at", 3)}. Tap an option to put it in.</p>'
                     f'<div class="pks">{picks}</div><div class="srl">{"".join(rows)}</div>')
     tabs.append(f'<button type="button" role="tab" class="tab" data-tab="{slug}">{E(v["tab"])}</button>')
     panels.append(f'''<section class="panel" id="tab-{slug}" data-slug="{slug}" role="tabpanel" hidden>
@@ -243,7 +243,7 @@ figure{{margin:10px 0}}figure img{{display:block;width:100%;border-radius:8px}}f
 <div class="band"><h1>{E(cfg['title'])}</h1><p class="lead">{E(cfg['why'])}</p>
 <div class="bar" role="tablist">{''.join(tabs)}<button type="button" class="mode" id="mode">Feed: dark</button></div>
 {''.join(panels)}
-<p class="foot">Faces are real press and Wikimedia Commons photos, cut out, never AI-made or AI-altered. Drawn scenes are our own drawings from the video. Feed and search neighbours are real YouTube thumbnails from our niche research (Apify), for comparison only.</p></div>
+<p class="foot">Faces are real press and Wikimedia Commons photos, cut out, never AI-made or AI-altered. Drawn scenes are our own drawings from the video. Feed and search neighbours are real YouTube thumbnails from our niche research, for comparison only.</p></div>
 <script>
 {{
 const tabs=[...document.querySelectorAll('.tab')],panels=[...document.querySelectorAll('.panel')];
