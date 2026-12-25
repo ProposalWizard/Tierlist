@@ -94,6 +94,7 @@ of memory. The three rules are in `BUILDING.md` ("Keep it cheap"). What goes wro
 
 ## Sending: worker/engine/platforms
 
+- The full list of rules, and the long tests that prove them, are in `POSTING.md`.
 - Send only what the yes covers: `g.text`, `g.files`, `g.at`, `g.options` and the video's cover. The video's title and its poster can
   change after the yes, so they never go out.
 - Look at the yes again after every wait: words can change while an upload is running.

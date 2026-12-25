@@ -134,6 +134,7 @@ guide wins; where you can make it clearly better, do.
 ## Before you say it is finished
 
 - Both type checks clean, all tests pass, `live-check` passes, zero page errors.
+- You changed something about how posts go out? Then the long tests in `POSTING.md` ("How to prove it again") pass as well.
 - You clicked through your own screens in a real browser: add, change, undo, wrong input, empty profile (`/harry`), a viewer,
   a very long title, 200 rows, slow network. You looked at every picture you took, phone and computer, light and dark.
 - You tried it as two people at once (Harry changes something, Mikey's open page shows it).
