@@ -13,7 +13,7 @@ import { idFromLink } from "../../shared/link";
 import { approveVersion } from "./files";
 import { action, HUB, newId, oops, query, z, zClock, zDay, zId, zMaybe, zMoment, zText, zUrl, zWords, type Ctx } from "./kit";
 import { findVideo, label, pushStage, setStage, zKind } from "./videos";
-import { postViews, videoCards } from "./views";
+import { postViews, there, videoCards } from "./views";
 import { typedNumbers } from "./readings";
 import { firstWords, onlyDifferent, ownWords, saveOwn, wordsFor, zOptions } from "./words";
 
@@ -177,6 +177,8 @@ function prepare(c: Ctx, a: z.output<typeof zPrepare>): T.Post {
   if (at != null) c.job("post.missed", p.id, at + 60_000); c.touch("posts", "videos"); return p;
 }
 const freshStart = (c: Ctx, t: T.Target) => { c.t.targets.patch(t.id, { state: t.step ? "preparing" : "waiting", tries: 0, changedAt: c.now }); c.db.run("UPDATE targets SET error=NULL WHERE id=?", t.id); };
+/** Since these failed, the video may have gone there through another post. Then trying again would put it there twice. */
+function notTwice(c: Ctx, p: T.Post, ts: T.Target[]) { if (!p.repeatOk) for (const t of ts) { const why = there(c, p, t, c.t.accounts.get(t.accountId)!.name); if (why) throw oops("no", `${why} Leave it out here, or make a new post if you want it there twice.`); } }
 /** Failed accounts go again at another time. If others in the post are out already, these move to a post of their own, so what happened stays true. */
 function goAgain(c: Ctx, p: T.Post, ts: T.Target[], at: number): T.Post {
   const out = targetsOf(c, p.id).some((x) => x.state !== "cancelled" && x.state !== "failed" && !ts.some((t) => t.id === x.id)); let q = p;
@@ -192,7 +194,7 @@ function approve(c: Ctx, p: T.Post, a: { repeatOk?: boolean; said?: string; at?:
   notSent(c, p); if (p.state === "sending") throw oops("no", "This is already on its way.");
   if (c.who.via !== "site" && !a.said?.trim()) throw oops("bad", "Pass on the person's own words, so the yes is on record.");
   const at = notPast(c, whenOf(c, a)), bad = p.state === "failed" || p.state === "part";
-  if (bad) { const ts = targetsOf(c, p.id).filter((t) => t.state === "failed"); if (at == null && c.now > (p.at ?? c.now) + TOO_LATE) throw oops("bad", "The time has gone by. Pick a new one."); if (ts.length) p = goAgain(c, p, ts, at ?? p.at ?? c.now); }
+  if (bad) { const ts = targetsOf(c, p.id).filter((t) => t.state === "failed"); if (at == null && c.now > (p.at ?? c.now) + TOO_LATE) throw oops("bad", "The time has gone by. Pick a new one."); if (!a.repeatOk) notTwice(c, p, ts); if (ts.length) p = goAgain(c, p, ts, at ?? p.at ?? c.now); }
   else if (at != null) p = c.t.posts.patch(p.id, { at });
   if (a.repeatOk && !p.repeatOk) p = c.t.posts.patch(p.id, { repeatOk: true });
   // "Post it again" is said about both posts, so the other one never stops over it later.
@@ -271,7 +273,7 @@ export const postRules = {
   /** Try a failed account again, or every failed one in the post (`all`). The old yes still counts if nothing changed. Later than 3 hours, at another time, or with other words it takes a new one. */
   "post.retry": action(z.object({ targetId: zId, all: z.boolean().optional(), ...zWhen }).strict(), {}, (c, a) => {
     const t = c.t.targets.get(a.targetId); if (!t) throw oops("gone", "That is gone."); if (t.state !== "failed") throw oops("bad", "That one hasn't failed.");
-    const p = post(c, t.postId), ts = targetsOf(c, p.id).filter((x) => x.state === "failed" && (a.all || x.id === t.id)), at = notPast(c, whenOf(c, a)), late = p.at != null && c.now > p.at + TOO_LATE;
+    const p = post(c, t.postId), ts = targetsOf(c, p.id).filter((x) => x.state === "failed" && (a.all || x.id === t.id)), at = notPast(c, whenOf(c, a)), late = p.at != null && c.now > p.at + TOO_LATE; notTwice(c, p, ts);
     if (at == null && !late && yesStands(c, p)) { for (const x of ts) { freshStart(c, x); c.job("post.step", x.id); } settle(c, p.id); return view(c, p.id); }
     if (!maySayYes(c)) throw oops("no", at != null ? "A new time needs a new yes. Ask someone who can approve." : late ? "It is more than 3 hours late, so it needs a new time and a new yes." : "Something changed since the yes, so this needs a new yes.");
     return view(c, sayYes(c, goAgain(c, p, ts, at ?? (late ? c.now : p.at!)), howNow(c)).id);

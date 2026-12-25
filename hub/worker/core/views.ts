@@ -88,6 +88,12 @@ export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
       files: vf.map((f, i) => { const name = fileName(v, ver.n, extOf(f.name, f.type), vf.length > 1 ? i + 1 : undefined); return { name, type: f.type, url: c.out.link(f), download: c.out.link(f, { download: true, as: name }) }; }) };
   });
 }
+/** Is this video on that account already without this post, or on its way there? As a sentence. */
+export function there(c: Ctx, p: T.Post, t: Pick<T.Target, "id" | "accountId">, name: string): string | null {
+  const was = c.t.published.first("videoId=? AND accountId=? AND goneAt IS NULL AND (targetId IS NULL OR targetId<>?) ORDER BY at DESC", p.videoId, t.accountId, t.id); if (was) return `This video already went to ${name} on ${niceDay(c.day(was.at), c.today)}.`;
+  const next = c.db.all<{ at: number }>("SELECT p.at FROM posts p JOIN targets t ON t.postId=p.id WHERE p.videoId=? AND p.id<>? AND p.state IN ('approved','sending') AND t.accountId=? AND t.state NOT IN ('done','failed','cancelled') LIMIT 1", p.videoId, p.id, t.accountId)[0];
+  return next ? `This video is already set to go to ${name}, ${niceWhen(next.at, c.tz, c.now)}.` : null;
+}
 function postProblems(c: Ctx, p: T.Post, ver: T.Version, files: T.FileRow[], ts: T.TargetView[], missed: boolean): Problem[] {
   if (p.state !== "draft" && p.state !== "approved") return [];
   const out: Problem[] = [];
@@ -96,11 +102,8 @@ function postProblems(c: Ctx, p: T.Post, ver: T.Version, files: T.FileRow[], ts:
   if (missed) out.push({ level: "stop", where: "time", text: "The time has gone by. Pick a new one." });
   if (!ts.length) out.push({ level: "stop", where: "account", text: "Pick at least one account." });
   if (!p.repeatOk) for (const t of ts) {
-    const was = c.t.published.first("videoId=? AND accountId=? AND goneAt IS NULL AND (targetId IS NULL OR targetId<>?) ORDER BY at DESC", p.videoId, t.accountId, t.id);
-    if (was) { out.push({ level: "stop", where: "account", accountId: t.accountId, text: `This video already went to ${t.account.name} on ${niceDay(c.day(was.at), c.today)}. Tick "post it again" if you mean to.` }); continue; }
     if (t.state === "done" || t.state === "cancelled") continue;
-    const next = c.db.all<{ at: number }>("SELECT p.at FROM posts p JOIN targets t ON t.postId=p.id WHERE p.videoId=? AND p.id<>? AND p.state IN ('approved','sending') AND t.accountId=? AND t.state NOT IN ('done','failed','cancelled') LIMIT 1", p.videoId, p.id, t.accountId)[0];
-    if (next) out.push({ level: "stop", where: "account", accountId: t.accountId, text: `This video is already set to go to ${t.account.name}, ${niceWhen(next.at, c.tz, c.now)}. Tick "post it again" if you mean to.` });
+    const why = there(c, p, t, t.account.name); if (why) out.push({ level: "stop", where: "account", accountId: t.accountId, text: `${why} Tick "post it again" if you mean to.` });
   }
   return out;
 }
