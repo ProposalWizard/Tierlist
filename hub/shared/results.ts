@@ -78,19 +78,20 @@ export interface Score {
 export const PEERS = 20, ENOUGH = 5;
 /** Old enough that total views have settled, in days. */
 const OLD = 14;
-/** What the others had at an age, the ones nearest in time first, before and after. A post must have got there: nine tenths of the way will do, because so little is added in the last tenth. `g`: one account and format, by date. */
-function others(g: readonly ResultRow[], i: number, val: (r: ResultRow) => number | null): number[] {
-  const out: number[] = [], t = g[i]!.at; let lo = i - 1, hi = i + 1;
-  while (out.length < PEERS && (lo >= 0 || hi < g.length)) { const v = val(lo < 0 || (hi < g.length && g[hi]!.at - t <= t - g[lo]!.at) ? g[hi++]! : g[lo--]!); if (v != null) out.push(v); }
+/** The posts nearest in time, before and after one, that have a number. `g`: one account and format, by date. */
+function others(g: readonly ResultRow[], i: number, val: (r: ResultRow) => number | null): ResultRow[] {
+  const out: ResultRow[] = [], t = g[i]!.at; let lo = i - 1, hi = i + 1;
+  while (out.length < PEERS && (lo >= 0 || hi < g.length)) { const p = lo < 0 || (hi < g.length && g[hi]!.at - t <= t - g[lo]!.at) ? g[hi++]! : g[lo--]!; if (val(p) != null) out.push(p); }
   return out;
 }
+/** What a post had at an age. It must have got there: nine tenths of the way will do, because so little is added in the last tenth. */
 const reached = (age: number) => (r: ResultRow) => { const l = steps(r).at(-1); return !l || l[0] < age * 0.9 ? null : l[0] <= age ? l[1] : at(r, age); };
 const settled = (r: ResultRow) => { const n = newest(r); return n && n[0] >= OLD ? n[1] : null; };
 /** The numbers of one post that can be compared, its newest first. */
 const own = (r: ResultRow): Step[] => { const n = newest(r); return [...(n ? [n] : []), ...steps(r).filter(([d]) => !n || d < n[0] - 0.01).reverse()].filter(([d]) => d >= 1); };
 function judge(g: readonly ResultRow[], i: number, now: number): Score {
   const r = g[i]!, say = (views: number, age: number, xs: number[]): Score => { const m = median(xs)!; return { times: m > 0 ? views / m : null, normal: m, views, age, against: xs.length, why: m > 0 ? "" : "The normal here is 0 views, so there is nothing to compare with" }; };
-  if (g.length > ENOUGH) { for (const [age, v] of own(r)) { const xs = others(g, i, reached(age)); if (xs.length >= ENOUGH) return say(v, age, xs); } const v = settled(r), xs = v == null ? [] : others(g, i, settled); if (xs.length >= ENOUGH) return say(v!, 0, xs); }
+  if (g.length > ENOUGH) { for (const [age, v] of own(r)) { const xs = others(g, i, reached(age)); if (xs.length >= ENOUGH) return say(v, age, xs.map((p) => reached(age)(p)!)); } const v = settled(r), xs = v == null ? [] : others(g, i, settled); if (xs.length >= ENOUGH) return say(v!, 0, xs.map((p) => settled(p)!)); }
   return { times: null, normal: null, views: r.views, age: null, against: 0, why: r.views == null ? "No numbers yet" : now - r.at < DAY ? "Less than a day old" : g.length <= ENOUGH ? `Needs ${ENOUGH} other posts of the same format on this account` : !own(r).length ? "Only read on its first day, too early to compare" : `Fewer than ${ENOUGH} other posts were read at the same age` };
 }
 const byDate = (rows: readonly ResultRow[]) => [...rows].sort((a, b) => a.at - b.at);
@@ -352,16 +353,19 @@ export function biggestDrop(c: Left[], seconds: number | null): { at: number; lo
 /** What a post here usually has at each age: the middle post, and the middle half of them. */
 export interface Usual { age: number; low: number; mid: number; high: number; n: number }
 /** One post at one age, beside the usual post at that age. null: fewer than 5 others are known there. */
-export interface Rung { age: number; views: number; usual: number | null; n: number }
+export interface Rung { age: number; views: number; usual: number | null }
 const CURVE = [1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 28, 45, 60, 90, 120, 180, 270, 365, 545, 730];
-/** One post up close: its score, itself against the usual post at each age it was read, and the usual climb. All three use the same normal. `rows`: every post on its account and format, with it. */
+/** One post up close: its score, the usual climb here, and itself beside it at each age it was read. All three use the same normal. `rows`: every post on its account and format, with it. */
 export function closeUp(rows: readonly ResultRow[], id: string, now: number): { score: Score; ages: Rung[]; usual: Usual[] } | null {
-  const g = byDate(rows), i = g.findIndex((r) => r.id === id); if (i < 0) return null; const mine = own(g[i]!).reverse(), far = Math.max(28, mine.at(-1)?.[0] ?? 0), score = judge(g, i, now);
-  const all = mine.map(([age, views]): Rung => { const xs = others(g, i, reached(age)); return { age, views, usual: xs.length >= ENOUGH ? median(xs) : null, n: xs.length }; });
+  const g = byDate(rows), i = g.findIndex((r) => r.id === id); if (i < 0) return null; const mine = own(g[i]!).reverse(), far = Math.max(28, mine.at(-1)?.[0] ?? 0), score = judge(g, i, now), used = score.times == null ? 0 : score.age!, same = used ? others(g, i, reached(used)) : [];
+  // The same posts all the way up to the age that was compared, so the usual one is one group. After that the ones that got further.
+  const usual = [...new Set([...CURVE.filter((a) => a <= far), ...mine.map(([d]) => d)])].sort((a, b) => a - b).flatMap((age): Usual[] => { const at = reached(age), all = (ps: ResultRow[]) => ps.flatMap((p) => at(p) ?? []); let xs = age <= used ? all(same) : []; if (xs.length < ENOUGH) xs = all(others(g, i, at)); return xs.length < ENOUGH ? [] : [{ age, low: quantile(xs, 0.25)!, mid: median(xs)!, high: quantile(xs, 0.75)!, n: xs.length }]; });
+  // Views only go up. Where another group would make the line dip, it stays level: the age that was compared is never touched.
+  const at = Math.max(0, usual.findIndex((u) => u.age === used)), hold = (u: Usual, by: Usual, f: (...n: number[]) => number) => { u.low = f(u.low, by.low); u.mid = f(u.mid, by.mid); u.high = f(u.high, by.high); };
+  for (let k = at - 1; k >= 0; k--) hold(usual[k]!, usual[k + 1]!, Math.min); for (let k = at + 1; k < usual.length; k++) hold(usual[k]!, usual[k - 1]!, Math.max);
   // Two numbers of the same day are one: the newer, unless only the older one can be compared.
-  const ages = all.filter((x, k) => { const next = all[k + 1], last = all[k - 1]; return !(next && Math.round(next.age) === Math.round(x.age) && (next.usual != null || x.usual == null)) && !(last && Math.round(last.age) === Math.round(x.age) && x.usual == null && last.usual != null); });
-  const usual = [...new Set([...CURVE.filter((a) => a <= far), ...mine.map(([d]) => d)])].sort((a, b) => a - b).flatMap((age): Usual[] => { const xs = others(g, i, reached(age)); return xs.length < ENOUGH ? [] : [{ age, low: quantile(xs, 0.25)!, mid: median(xs)!, high: quantile(xs, 0.75)!, n: xs.length }]; });
-  return { score, ages, usual };
+  const all = mine.map(([age, views]): Rung => ({ age, views, usual: usual.find((u) => u.age === age)?.mid ?? null })), twin = (x: Rung, y?: Rung) => !!y && Math.round(y.age) === Math.round(x.age);
+  return { score, usual, ages: all.filter((x, k) => !(twin(x, all[k + 1]) && (all[k + 1]!.usual != null || x.usual == null)) && !(twin(x, all[k - 1]) && x.usual == null && all[k - 1]!.usual != null)) };
 }
 
 /** Share of people who did something, against views. */

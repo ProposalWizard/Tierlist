@@ -43,12 +43,11 @@ function Body({ d, onSwitch, bar, children }: { d: One; onSwitch: (id: string) =
     <>
       <div className={css.one}><Pic r={{ videoId: p.videoId, thumb: web(p.thumb), title, kind: p.kind }} pictures={pictures} className={css.big} />
         <div className={css.told}><h3>{title}</h3><p className={css.meta}><AccountName a={a} /><span>{when.at(p.at)}</span><span>{kind}</span></p></div>
-        <div className={css.judged}><p className={css.verdict}><Times of={score} kind={p.kind} big /><span><b>{score?.times == null ? "Too early to say" : cap(timesWord(score.times))}</b><small>{score ? scoreSays(score, p.kind) : "No numbers yet"}{earlier(score, p.views) && ` This one has ${full(p.views)} now, but fewer than ${ENOUGH} others were read that late.`}</small></span></p>{bar}</div></div>
+        <div className={css.judged}><p className={css.verdict}><Times of={score} kind={p.kind} big /><span><b>{p.views == null ? "No numbers yet" : score?.times == null ? "Too early to say" : cap(timesWord(score.times))}</b><small>{p.views == null ? (a.how === "hand" ? "On this account they are typed in by hand." : a.state === "ok" ? "They are read a few times a day." : "This account isn't connected.") : score && scoreSays(score, p.kind)}{earlier(score, p.views) && ` This one has ${full(p.views)} now, but fewer than ${ENOUGH} others were read that late.`}</small></span></p>{bar}</div></div>
       {p.goneAt && <Notice tone="warn">This post was taken down. These are its last numbers.</Notice>}
       {children}
-      {mine.length > 0 ? <section className={css.part}><div className={css.h}><h3>{full(p.views)} views{p.numbersAt ? <small className={css.aside1}>{a.how === "hand" ? "typed in" : "read"} {when.ago(p.numbersAt)}</small> : null}</h3>{early && long && <Seg label="Days to show" value={whole ? "all" : "28"} onValue={(v) => setWhole(v === "all")} options={[{ value: "28", label: "First 28 days" }, { value: "all", label: "All" }]} />}</div>
-        <Climb mine={mine} usual={usual} to={to} /><Key of={[[css.kmine, "This post"], usual.length > 0 && [css.kusual, `The usual ${ONE[p.kind]} here`], usual.length > 0 && [css.kband, "Half of them land in here"]]} /><Ages d={d} young={age < 1} /></section>
-        : <p className="dim">{a.how === "hand" ? "Its numbers are typed in by hand, and nobody has yet." : a.state === "ok" ? "No numbers yet. They are read a few times a day." : "No numbers: this account isn't connected."}</p>}
+      {mine.length > 0 && <section className={css.part}><div className={css.h}><h3>{full(p.views)} views{p.numbersAt ? <small className={css.aside1}>{a.how === "hand" ? "typed in" : "read"} {when.ago(p.numbersAt)}</small> : null}</h3>{early && long && <Seg label="Days to show" value={whole ? "all" : "28"} onValue={(v) => setWhole(v === "all")} options={[{ value: "28", label: "First 28 days" }, { value: "all", label: "All" }]} />}</div>
+        <Climb mine={mine} usual={usual} to={to} /><Key of={[[css.kmine, "This post"], usual.length > 0 && [css.kusual, `The usual ${ONE[p.kind]} here`], usual.length > 0 && [css.kband, "Half of them land in here"]]} /><Ages d={d} young={age < 1} /></section>}
       <All d={d} /><Left d={d} /><From d={d} /><Same d={d} onSwitch={onSwitch} /><Comments d={d} />
     </>
   );
@@ -58,18 +57,18 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** The fair comparison, written out: this post and the usual one at each age this one was read. */
 function Ages({ d: { ages, score }, young }: { d: One; young: boolean }) {
   if (!ages.length) return young ? <p className="dim s">The first fair comparison comes 24 hours after it went out.</p> : null;
-  const cols = ages.slice(-6), head = (d: number) => (d < 1.05 ? "24 hours" : d < 1.95 ? `${Math.round(d * 24)} hours` : ageSays(d)), none = <Dash why={`Fewer than ${ENOUGH} other posts were read at this age`} />;
+  /* Typed in very often: the ages that can be compared, and the newest. */ const cols = (ages.length > 6 ? ages.filter((x, k) => x.usual != null || k === ages.length - 1) : ages).slice(-6), head = (d: number) => (d < 1.05 ? "24 hours" : d < 1.5 ? `${Math.round(d * 24)} hours` : ageSays(d)), none = <Dash why={`Fewer than ${ENOUGH} other posts were read at this age`} />;
   return <div className={css.scroll}><table className={css.ages}><thead><tr><td />{cols.map((x) => <th key={x.age} scope="col">{head(x.age)}</th>)}</tr></thead><tbody><tr><th scope="row">This post</th>{cols.map((x) => <td key={x.age}>{full(x.views)}</td>)}</tr><tr><th scope="row">The usual one</th>{cols.map((x) => <td key={x.age}>{x.usual == null ? none : full(x.usual)}</td>)}</tr><tr><th scope="row">Times normal</th>{cols.map((x) => <td key={x.age} className={x.age === score?.age ? css.used : undefined}>{!x.usual ? none : timesShort(x.views / x.usual)}</td>)}</tr></tbody></table></div>;
 }
 
-/** What a person is asked to type in by hand. */
-const TYPED = new Set<keyof Numbers>(["likes", "comments", "shares", "saves"]);
+/** Only what could be known: a person types in these four by hand, and a picture isn't watched. */
+const TYPED: (keyof Numbers)[] = ["likes", "comments", "shares", "saves"], WATCH: (keyof Numbers)[] = ["avgPct", "avgSeconds", "minutes", "skipRate"];
 const LIST: (keyof Numbers)[] = ["likes", "comments", "shares", "saves", "follows", "reach", "avgPct", "avgSeconds", "minutes", "impressions", "clickRate", "skipRate"];
 /** Every number there is. The missing ones are named together, each with its reason, never as a 0. */
 function All({ d: { post: p, account: a } }: { d: One }) {
   const says = (k: keyof Numbers, v: number) => (k === "avgPct" || k === "clickRate" || k === "skipRate" ? pct(v, v < 0.1 ? 1 : 0) : k === "avgSeconds" ? clip(v) : k === "minutes" ? (v >= 120 ? `${full(v / 60)} hours` : many(Math.round(v), "minute")) : k === "follows" ? `${v >= 0 ? "+" : "-"}${full(Math.abs(v))}` : full(v));
-  const has = LIST.filter((k) => p[k] != null), why = new Map<string, string[]>(); for (const k of LIST) if (p[k] == null && !(a.how === "hand" && !TYPED.has(k))) { const w = whyNone(k, { ...p, platform: a.platform }, a.how, Date.now()); (why.get(w) ?? why.set(w, []).get(w)!).push(NUMBER_NAMES[k]); }
-  return <section className={css.part}><h3>All numbers</h3>{has.length > 0 && <dl className={css.all12}>{has.map((k) => { const of = k === "likes" || k === "comments" || k === "shares" || k === "saves" ? rate(p[k], p.views) : null; return <div key={k}><dt>{NUMBER_NAMES[k]}</dt><dd>{says(k, p[k]!)}</dd>{!!of && <small>{of < 0.001 ? "under 0.1" : (of * 100).toFixed(1)}% of views</small>}</div>; })}</dl>}{[...why].map(([w, ks]) => <p key={w} className={css.under}><b>{w}:</b> {listOf(ks.map((k) => k.charAt(0).toLowerCase() + k.slice(1)))}.</p>)}</section>;
+  const has = LIST.filter((k) => p[k] != null), why = new Map<string, string[]>(); for (const k of LIST) if (p[k] == null && (a.how !== "hand" || TYPED.includes(k)) && !(p.kind === "static" && WATCH.includes(k))) { const w = whyNone(k, { ...p, platform: a.platform }, a.how, Date.now()); (why.get(w) ?? why.set(w, []).get(w)!).push(NUMBER_NAMES[k]); }
+  return p.views == null && !has.length ? null : <section className={css.part}><h3>All numbers</h3>{has.length > 0 && <dl className={css.all12}>{has.map((k) => { const of = k === "likes" || k === "comments" || k === "shares" || k === "saves" ? rate(p[k], p.views) : null; return <div key={k}><dt>{NUMBER_NAMES[k]}</dt><dd>{says(k, p[k]!)}</dd>{!!of && <small>{of < 0.001 ? "under 0.1" : (of * 100).toFixed(1)}% of views</small>}</div>; })}</dl>}{[...why].map(([w, ks]) => <p key={w} className={css.under}><b>{w}:</b> {listOf(ks.map((k) => k.charAt(0).toLowerCase() + k.slice(1)))}.</p>)}</section>;
 }
 
 function Left({ d: { post: p, details } }: { d: One }) {
