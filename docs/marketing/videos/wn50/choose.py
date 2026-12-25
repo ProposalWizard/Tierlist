@@ -1,5 +1,9 @@
 # final slug: (search file, item no, title, format)
 CH={
+"iceland16":(None,None,"Iceland 2016","ended"),
+"france06":(None,None,"France 2006","ended"),
+"brazil02":(None,None,"Brazil 2002","ended"),
+"madrid02":(None,None,"Real Madrid 2002","ended"),
 "spurs19":(None,None,"Spurs 2019","now"),
 "arsenal18":("arsenal17",100,"Arsenal 2018","now"),"arsenal21":("arsenal17",109,"Arsenal 2021","now"),"arsenal19":("arsenal20",180,"Arsenal 2019","now"),
 "liverpool14":("liverpool14",135,"Liverpool 2014","now"),"leicester21":("leicester21",260,"Leicester 2021","now"),"westham23":("westham23",46,"West Ham 2023","now"),
