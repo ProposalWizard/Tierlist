@@ -60,7 +60,10 @@ export function fetchParty(matchId: string, moments: string[]): void {
 export interface Party { script: CutsceneScript; career: CareerContext; soft: boolean; light: "rain" | "gold" | null }
 
 /** First to him when no friend of the story is: a fair-haired man, no beard (the one cast for the part was ginger, and read as Marv). */
-const fairMate = (id: string, k: { shirt: string; trim: string; shorts: string }) => presetLook(presetById("ply-25")!, id, "player", { kit: k });
+const fairMate = (id: string, k: { shirt: string; trim: string; shorts: string }) => {
+  const l = presetLook(presetById("ply-25")!, id, "player", { kit: k }), black = <A extends { slot: string }>(a: A): A => (a.slot === "boots" ? { ...a, color: "#1d1c1b" } : a);
+  return { ...l, accessories: l.accessories.map(black), dress: { ...l.dress, accessories: l.dress.accessories?.map(black) } };
+};
 
 export function partyFor(matchId: string, momentId: string, as: "you" | "marv" | "ellis", yours: number): Party | null {
   const row = PARTY[`${matchId}.${momentId}`];
@@ -82,7 +85,7 @@ export function partyFor(matchId: string, momentId: string, as: "you" | "marv" |
     soft: rec, light: rec ? (setup.tod === "golden" ? "gold" : "rain") : null,
     career: { player: { name: "Jamie", surname: "Rook", number: yours, hairStyle: "short" }, club: { name: setup.us.name, short: setup.us.name, shirt: rec ? CLUB.feathers.shirt : AMBER_LIT, trim: rec ? CLUB.feathers.shorts : setup.us.shorts } },
     script: {
-      ...s, id: `story-party-${matchId}-${momentId}`, cast, tracks: s.tracks.map((t) => move(t, row[0] === "big-landing" && t.type === "travel" && t.actor === "mate3" ? [by[0] + LAST_IN[0], by[1] + LAST_IN[1]] : by)),
+      ...s, id: `story-party-${matchId}-${momentId}`, cast, tracks: s.tracks.map((t) => (rec && t.type === "fx" && t.fx === "turf" ? { ...t, color: "#dda59a" } : t)).map((t) => move(t, row[0] === "big-landing" && t.type === "travel" && t.actor === "mate3" ? [by[0] + LAST_IN[0], by[1] + LAST_IN[1]] : by)),
       ...(rec ? { set: { location: "rec", mood, options: { rainFrom: 4 } } } : {}),
     },
   };

@@ -187,8 +187,8 @@ export async function buildRec(g: PlaceSpec, live: PlaceLive, o: GroundBuild): P
     // the back gardens' fence, and the roofs behind it
     hedge.box(120, 1.8, 0.08, 0, 0.9, Z + 27, "#6e5b48", { shade: [0.75, 1] });
     // (the houses over the back are the street's own photographed ones: terraces, `back`)
-    const c0 = mixHex(gold ? "#96705f" : "#7a8584", far, 0.35);
-    for (const [x, z, w, h, yaw] of [[18, 77, 22, 27, 0.35], [-13, 91, 20, 33, 0.2], [-40, 69, 24, 24, -0.15]] as number[][]) hedge.in({ at: [x, 0, Z + z], rot: [0, yaw + Math.PI, 0] }, () => { hedge.box(w, h, 11, 0, h / 2, 0, c0); for (let y = 2.4; y < h - 1; y += 2.7) hedge.quad([-w / 2 + 0.6, y, 5.6], [w / 2 - 0.6, y, 5.6], [w / 2 - 0.6, y + 1.1, 5.6], [-w / 2 + 0.6, y + 1.1, 5.6], tone(c0, -0.14)); hedge.box(6, 2.6, 4, 0, h + 1.2, 0, tone(c0, -0.08)); });
+    const c0 = gold ? "#8a6252" : "#5f6c6e";
+    for (const [x, z, w, h, yaw] of [[18, 77, 22, 27, 0.35], [-13, 91, 20, 33, 0.2], [-40, 69, 24, 24, -0.15]] as number[][]) hedge.in({ at: [x, 0, Z + z], rot: [0, yaw + Math.PI, 0] }, () => { hedge.box(w, h, 11, 0, h / 2, 0, c0); for (let y = 2.4; y < h - 1; y += 2.7) hedge.quad([-w / 2 + 0.6, y, 5.6], [w / 2 - 0.6, y, 5.6], [w / 2 - 0.6, y + 1.1, 5.6], [-w / 2 + 0.6, y + 1.1, 5.6], tone(c0, -0.34)); hedge.box(6, 2.6, 4, 0, h + 1.2, 0, tone(c0, -0.08)); });
   }
 
   await pause();

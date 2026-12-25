@@ -1184,7 +1184,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
         const tg = x.around;
         if (t < x.at || !tg || !("actor" in tg) || !cast.has(tg.actor)) continue;
         const at = (s: number) => { const q = actorLocal(tg.actor, x.at + s, tg.local ?? [0, 0, 0]); return { p: [q.x, q.y, q.z] as [number, number, number], yaw: rootAt(C, tg.actor, x.at + s).yaw }; };
-        act.push({ fx: "turf", t, local: t - x.at, w: 1, around: at(0).p, amount: x.amount ?? 1, dur: x.dur, at, width: x.width });
+        act.push({ fx: "turf", t, local: t - x.at, w: 1, around: at(0).p, amount: x.amount ?? 1, dur: x.dur, at, width: x.width, color: x.color });
         continue;
       }
       const w = trackWeight({ at: x.at, dur: x.dur, blendIn: 0.3, blendOut: 0.6 }, t);

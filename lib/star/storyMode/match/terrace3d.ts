@@ -67,10 +67,13 @@ export function terraces(T: any, renderer: any, kit: StyleKit, lit: LitBank, o: 
     q([0, 0, 0], [0, 0, D], [0, WALL, D], [0, WALL, 0]); q([0, WALL, 0], [0, WALL, D], [0, RIDGE, -BACK], [0, RIDGE, -BACK]);
   });
   if (o.back !== undefined) {
-    b.in({ at: [36, -0.3, o.back], rot: [0, Math.PI, 0] }, () => lay(b, 0, 7, 5, o.lights));
-    b.in({ at: [-4, -0.3, o.back + 3], rot: [0, Math.PI, 0] }, () => lay(b, 0, 9, 1, o.lights));
-    gable(0, -1, "#8d5240", [36, -0.3, o.back], Math.PI); gable(0, 1, "#96573f", [4.5, -0.3, o.back], Math.PI);
-    gable(0, -1, "#8d5240", [-4, -0.3, o.back + 3], Math.PI); gable(0, 1, "#96573f", [-44.5, -0.3, o.back + 3], Math.PI);
+    // one unbroken street over the hedge, and another behind it, up the hill
+    b.in({ at: [40, -0.3, o.back], rot: [0, Math.PI, 0] }, () => lay(b, 0, 10, 3, o.lights));
+    b.in({ at: [-5, -0.3, o.back], rot: [0, Math.PI, 0] }, () => lay(b, 0, 9, 1, o.lights));
+    b.in({ at: [44, 3.6, o.back + 27], rot: [0, Math.PI, 0] }, () => lay(b, 0, 12, 0, o.lights));
+    b.in({ at: [-10, 3.6, o.back + 27], rot: [0, Math.PI, 0] }, () => lay(b, 0, 11, 2, o.lights));
+    P.quad([62, -0.5, o.back + 24.5], [-62, -0.5, o.back + 24.5], [-62, 3.7, o.back + 26.9], [62, 3.7, o.back + 26.9], "#626c58");
+    gable(0, -1, "#8d5240", [40, -0.3, o.back], Math.PI); gable(0, 1, "#96573f", [-45.5, -0.3, o.back], Math.PI);
   }
   gable(21.5, 1, "#96573f"); gable(29.5, -1, "#8d5240"); gable(-37, -1, "#8d5240");
   for (const [x0, x1] of [[-37, 21.5], [29.5, 74.5]]) { P.box(x1 - x0, 0.72, 0.23, (x0 + x1) / 2, 0.36 + y, o.z + 1.5, (_x, yy) => tone("#8f5442", yy < 0 ? -0.3 : 0)); P.box(x1 - x0 + 0.06, 0.09, 0.31, (x0 + x1) / 2, 0.765 + y, o.z + 1.5, "#b5aca0"); }
