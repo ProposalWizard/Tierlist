@@ -110,4 +110,7 @@ CREATE INDEX swipes_at ON swipes (at);
 /* A version nobody has looked at yet. The question in today (posts.ts) says it in the same words, or this one isn't used. */
 CREATE INDEX videos_look ON videos (changedAt) WHERE latestVersionId IS NOT NULL AND approvedVersionId IS NOT latestVersionId;
 `,
+  /* posts.again: what somebody was asked about when they ticked "post it again" (askedAbout in ./views.ts). */ `
+ALTER TABLE posts ADD COLUMN again TEXT;
+`,
 ];

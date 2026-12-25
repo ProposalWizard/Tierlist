@@ -61,7 +61,8 @@ export const timers: Adapter = {
   async hold(e, _a, _l, step, since) {
     const { goes: _, ...rest } = step as Made, box = rest.box!, r = await ask(e, { do: "look", box }); if (r.state === "none") { if (!sure(rest, e.now)) throw new Error("not found, but it was made a moment ago"); return { step: {} }; }
     if (r.state === "live") { if (r.at! < since) return { step: { ...rest }, live: { externalId: box, link: r.link!, at: r.at } }; await ask(e, { do: "hide", box }); return { step: { ...rest }, hidden: true }; }
-    await ask(e, { do: "time", box, at: null }); return { step: { ...rest } };
+    // It went public between the look and this. Then the next try sees that, and says so.
+    const no = await ask(e, { do: "time", box, at: null }); if (no.no) throw new Error(no.no); return { step: { ...rest } };
   },
   async advance(g) {
     const s = as(g), t = thing(g), of = madeOf(t), late: Next = { fail: "It was too late, so it was not sent. Pick a new time." };

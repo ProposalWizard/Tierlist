@@ -27,8 +27,8 @@ const KEEP_TRYING = HOUR, SAY_SO = HOUR, KEEP_LOOKING = DAY, STILL_AT_IT = 2 * D
 const AGAIN = " The hub will try again.", OVER: ReadonlySet<TargetState> = new Set<TargetState>(["done", "cancelled", "failed", "hand"]);
 const busy = (t: T.Target) => t.state === "sending" || t.state === "checking", same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 const nth = (l: number[], n: number) => l[Math.min(n, l.length - 1)]!, bare = (why: string) => (why.endsWith(AGAIN) ? why.slice(0, -AGAIN.length) : why);
-/** Since the yes somebody put it there without this post: with their phone, or straight on the platform. Nobody said "post it again", so it stays at one. */
-const already = (c: Ctx, p: T.Post, t: T.Target, a: T.Account) => { const was = p.repeatOk ? null : outThere(c, p, t, a.name); return was && `${was} It was not sent again.`; };
+/** Since the yes somebody put it there without this post: with their phone, or straight on the platform. Nobody was asked whether it may go there once more, so it stays at one. */
+const already = (c: Ctx, p: T.Post, t: T.Target, a: T.Account) => { const was = outThere(c, p, t, a.name); return was && `${was} It was not sent again.`; };
 /** The file that made a step keeps looking after it, also when the account has been switched to "by hand" since. */
 const adapterOf = (a: T.Account): Adapter | null => adapterFor(a.how === "hand" ? { platform: a.platform, how: PLATFORM[a.platform].how } : a);
 const loginOf = (e: Engine, a: T.Account) => (a.how === "practice" || a.platform === "practice" ? {} : a.archivedAt ? null : e.login(a));

@@ -66,7 +66,9 @@ export interface PostOptions {
   shareToFeed?: boolean; coverAt?: number; trial?: boolean; comments?: boolean; duet?: boolean; stitch?: boolean;
 }
 export interface Post {
-  id: string; videoId: string; versionId: string; kind: Kind; state: PostState; at: number | null; note: string | null; repeatOk: boolean; /** Somebody chose this version over the one the hub uses by itself. Then it stays, also when a newer one is approved. */ pinned: boolean;
+  id: string; videoId: string; versionId: string; kind: Kind; state: PostState; at: number | null; note: string | null; /** Somebody ticked "post it again". */ repeatOk: boolean;
+  /** What they were asked about then, by account: everything that was there at that moment (`at`), and what these other posts of the video put there. Whatever turns up later nobody was asked about, so it does stop this post. Read it with askedAbout (worker/core/views.ts). */ again: Record<string, { at: number; posts: string[] }> | null;
+  /** Somebody chose this version over the one the hub uses by itself. Then it stays, also when a newer one is approved. */ pinned: boolean;
   approvedBy: string | null; approvedAt: number | null; approvedHow: string | null; approvedPrint: string | null;
   by: string; via: Via; label: string | null; madeAt: number; changedAt: number; doneAt: number | null;
 }

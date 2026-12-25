@@ -3,7 +3,7 @@
   "compilerOptions": { "lib": ["ES2023", "DOM", "DOM.Iterable"], "jsx": "react-jsx", "types": ["node", "vite/client"] },
   "include": ["shared", "worker/core", "web/src", "tests"],
   "exclude": [
-    "tests/clocks.test.ts",
+    "tests/again.test.ts", "tests/clocks.test.ts",
     "tests/lastsecond.test.ts", "tests/midway.test.ts", "tests/crowd.test.ts",
     "tests/meta.test.ts", "tests/lies.test.ts",
     "tests/posting",

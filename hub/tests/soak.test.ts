@@ -26,7 +26,7 @@ interface PostRow { id: string; videoId: string; versionId: string; state: strin
 interface TargetRow { id: string; postId: string; accountId: string; state: string; error: string | null; videoId: string; postState: string; how: string; changedAt: number }
 
 class Life {
-  readonly w: World; readonly d: Dice; readonly sites: Site[] = []; calm = false; readonly rough: number; steps = 0; stops = 0; olds = 0; told = new Set<string>(); private open = new Map<string, T.PostView>();
+  readonly w: World; readonly d: Dice; readonly sites: Site[] = []; calm = false; readonly rough: number; steps = 0; stops = 0; olds = 0; told = new Set<string>(); /** When each hub was last brought back from a copy. Messages from before that are gone from its own list. */ private readonly backs = new Map<string, number>(); private open = new Map<string, T.PostView>();
   constructor(readonly seed: number) {
     const d = (this.d = dice(seed)); this.rough = d.one([0.05, 0.2, 0.5]);
     this.w = world(d.one(STARTS) + d.n(DAY / 2), { seed, fate: (a) => this.fate(a), slow: () => d.one([2 * SEC, 8 * SEC, 40 * SEC, 6 * MIN]) });
@@ -51,13 +51,13 @@ class Life {
   private sayYes = (s: Site, who: Actor) => who.via === "site" && s.who(who).canApprove;
   /** Does one thing as one person or chat, and writes down for the judge what it means. */
   private async does(s: Site, who: Actor, name: string, args: Record<string, unknown>, sight?: T.PostView, looked: string[] = []) {
-    const now = this.w.time.now, j = this.w.judge, may = s.who(who).canApprove, was = new Map(this.posts(s).map((p) => [p.id, p])), r = await s.ask(who, name as "post.prepare", args as never);
+    const now = this.w.time.now, j = this.w.judge, may = s.who(who).canApprove, was = new Map(this.posts(s).map((p) => [p.id, p])), from = name === "post.retry" ? s.rows<{ postId: string }>("SELECT postId FROM targets WHERE id=?", args.targetId as string)[0]?.postId : undefined, r = await s.ask(who, name as "post.prepare", args as never);
     this.note(`${s.id} ${who.label ?? who.name} ${name} ${JSON.stringify(args)} => ${r.ok ? `ok ${(r.value as T.PostView | null)?.state ?? ""}` : r.message}`); if (!r.ok) return r;
     const v = r.value as T.PostView, mine = this.sayYes(s, who), isPost = !!v && Array.isArray((v as T.PostView).targets);
     if (name === "post.approve" && isPost) {
       // The yes is for what was on the screen, with the time that was picked in the same breath.
-      const see = seen(sight!), to = seen(v).to; j.says({ ...see, post: v.id, at: args.now ? now : ((args.at as number | undefined) ?? sight!.at ?? now), again: see.again || !!args.repeatOk, to: Object.fromEntries(Object.entries(see.to).filter(([k]) => to[k])), looked });
-    } else if (isPost && ((name === "post.send") || (mine && (j.said(v.id) || name === "post.retry") && ["post.words", "post.move", "post.version", "post.accounts", "post.retry"].includes(name)))) j.says({ ...seen(v), looked });
+      const see = seen(sight!), to = seen(v).to; j.moved(sight!.id, v.id); j.says({ ...see, post: v.id, at: args.now ? now : ((args.at as number | undefined) ?? sight!.at ?? now), again: !!args.repeatOk || (sight!.state === "draft" && sight!.repeatOk), to: Object.fromEntries(Object.entries(see.to).filter(([k]) => to[k])), looked });
+    } else if (isPost && ((name === "post.send") || (mine && (j.said(v.id) || name === "post.retry") && ["post.words", "post.move", "post.version", "post.accounts", "post.retry"].includes(name)))) { if (from) j.moved(from, v.id); j.says({ ...seen(v), again: name === "post.send" && !!args.repeatOk, looked }); }
     else if (isPost && name === "post.handSkip") j.still(v.id, { to: seen(v).to });
     for (const p of this.posts(s)) {
       if (p.state === "draft" || p.state === "cancelled") j.takesBack(p.id); const b = was.get(p.id);
@@ -114,7 +114,7 @@ class Life {
     }
     else if (x < 92) { s.rights.set("u_mikey", !s.rights.get("u_mikey")); await s.must(HUB, "people.set", s.sheet()); this.note(`${s.id} Mikey ${s.rights.get("u_mikey") ? "can" : "can't"} approve now`); }
     else if (x < 94) await this.does(s, who, "video.update", { id: vid.id, ...(d.may(0.5) ? { title: `Video ${d.n(99)}` } : { words: { caption: `Other ${d.n(99)}` } }) });
-    else if (x < 95) { const r = d.one(s.rows<{ id: string }>("SELECT id FROM versions ORDER BY rowid")); await this.does(s, boss, d.may(0.5) ? "version.unapprove" : "version.remove", { id: r.id }); }
+    else if (x < 95) { const r = d.one(s.rows<{ id: string }>("SELECT id FROM versions ORDER BY rowid")); if (r) await this.does(s, boss, d.may(0.5) ? "version.unapprove" : "version.remove", { id: r.id }); }
     // The platform calls back, or somebody presses twice: the same work is asked for again while it runs.
     else if (x < 97 && target) { s.engine.within((c) => { if (["waiting", "preparing", "ready", "sending", "checking"].includes(target.state) && ["approved", "sending"].includes(target.postState)) c.job("post.step", target.id); }); void s.space.wake(); this.note(`${s.id} ${target.id} is asked for again`); }
     else if (x < 98) { this.note(`${s.id} the clock goes off early`); s.ring(); }
@@ -128,7 +128,7 @@ class Life {
   /** Puts a night's copy back. Everybody is told, and from then on people look on the platform first. */
   private async back(s: Site) {
     const day = this.d.one([...s.files.keys()].map((k) => /(\d{4}-\d{2}-\d{2})\.json/.exec(k)![1]!)); if (!day || !this.d.may(0.4)) return; const other = this.sites.find((x) => x !== s)!, all = () => JSON.stringify(["posts", "targets", "jobs", "accounts", "published"].map((t) => other.rows(`SELECT * FROM ${t}`))), was = all(), from = s.rows<{ n: number }>("SELECT coalesce(max(n),0) n FROM _cf_seen")[0]!.n;
-    const r = await s.space.restore(day); s.rows("DELETE FROM _cf_seen WHERE n>? AND what='event' AND at<?", from, this.w.time.now); /* messages that were in the copy already */ this.note(`${s.id} was brought back from its copy of ${day}: ${JSON.stringify(r)}`); if (!r.ok) this.w.judge.wrong.push(`bringing it back failed: ${r.message}`);
+    const r = await s.space.restore(day); this.backs.set(s.id, this.w.time.now); s.rows("DELETE FROM _cf_seen WHERE n>? AND what='event' AND at<?", from, this.w.time.now); /* messages that were in the copy already */ this.note(`${s.id} was brought back from its copy of ${day}: ${JSON.stringify(r)}`); if (!r.ok) this.w.judge.wrong.push(`bringing it back failed: ${r.message}`);
     if (all() !== was) this.w.judge.wrong.push(`bringing ${s.id} back changed ${other.id}`); await s.must(HUB, "people.set", s.sheet()); for (const p of this.posts(s)) this.w.judge.takesBack(p.id); this.open.clear();
     if (s.rows<{ text: string }>("SELECT text FROM events WHERE text IS NOT NULL ORDER BY id DESC LIMIT 40").some((e) => /brought back.*look/i.test(e.text))) this.told.add(s.id);
   }
@@ -153,7 +153,7 @@ class Life {
     for (const p of this.posts(s, "AND state IN ('approved','sending')")) if (!this.targets(s, `AND t.postId='${p.id}' AND t.state='hand'`).length) bad(`${p.id} is still ${p.state}, days later`);
     // The one exception: when its time came, the video was put away. Nobody wants a message about that.
     for (const p of this.posts(s, `AND state='draft' AND at<${now - HOUR}`)) if (!s.rows("SELECT 1 FROM _cf_seen WHERE what='event' AND now='post_missed' AND id=?", p.id).length && !s.rows<{ was: string | null }>("SELECT was FROM _cf_seen WHERE what='missed' AND id=? ORDER BY n DESC LIMIT 1", p.id)[0]?.was) bad(`${p.id} missed its time and nobody was told`);
-    for (const l of j.live) if (l.loose && l.thing.token.startsWith(`login of ${s.id} `) && !s.rows("SELECT 1 FROM events WHERE accountId=? AND kind IN ('post_failed','post_out') AND at>=?", l.thing.account, l.at - 4 * HOUR).length) bad(`${l.thing.target} went public by itself without a yes and nobody was told`);
+    for (const l of j.live) if (l.loose && l.at > (this.backs.get(s.id) ?? 0) && l.thing.token.startsWith(`login of ${s.id} `) && !s.rows("SELECT 1 FROM events WHERE accountId=? AND kind IN ('post_failed','post_out') AND at>=?", l.thing.account, l.at - 4 * HOUR).length) bad(`${l.thing.target} went public by itself without a yes and nobody was told`);
   }
   /** Everything written down about the posts that are named in what went wrong. */
   private about(text: string) {

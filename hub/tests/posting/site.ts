@@ -160,6 +160,6 @@ export class Site {
 /** What is on the screen, as the judge writes it down. */
 export function seen(p: T.PostView): Seen {
   const key = (u: string | null) => (u ? new URL(u).pathname.slice(3).split("/").map(decodeURIComponent).join("/") : null);
-  return { post: p.id, video: p.video.id, files: p.files.map((f) => key(f.url)!), cover: key(p.video.poster), at: p.at ?? 0, again: p.repeatOk, to: Object.fromEntries(p.targets.filter((t) => t.state !== "cancelled").map((t) => [t.accountId, { title: t.text.title, text: t.text.text, options: JSON.stringify(t.options ?? {}) }])) };
+  return { post: p.id, video: p.video.id, files: p.files.map((f) => key(f.url)!), cover: key(p.video.poster), at: p.at ?? 0, again: false, to: Object.fromEntries(p.targets.filter((t) => t.state !== "cancelled").map((t) => [t.accountId, { title: t.text.title, text: t.text.text, options: JSON.stringify(t.options ?? {}) }])) };
 }
 export { HUB, SEC, MIN };
