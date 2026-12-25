@@ -136,7 +136,8 @@ Do challenge 5 in a throwaway save, so it does not cost points in the mission.
 ## 5. Shots besides the screen
 - To camera (DJI): O1, O4, R1, R2, V1 to V4, X1, X2.
 - Coin flip on the phone, before any judge plays.
-- Stills for the thumbnail: laughing, hand over eyes, head in hands (sacked).
+- **Two screenshots for the thumbnail: the best match moment in each game, full screen, after round 3.** The first-choice thumbnail ("2 HOURS EACH") is empty without them.
+- Your face for the thumbnail: shocked, hand over eyes, head in hands (sacked).
 
 ## 6. Where the real facts come from (checked 25 Dec 2026)
 - Table, record, results: [Wikipedia, 2026-27 Premier League](https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League) (games to 21 Dec) · [Energy Radio table](https://energyradio.uk/premier-league-table-christmas-2026-arsenal-top-man-utd-bottom/) (20 Dec) · [Opta Analyst](https://theanalyst.com/articles/manchester-united-bottom-premier-league-table-christmas-arsenal-defeat) (20 Dec).
