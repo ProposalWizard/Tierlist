@@ -13,7 +13,7 @@ import { typeOf, uploadFile } from "../../lib/upload";
 import css from "./swipe.module.css";
 
 /** An example's picture. With none (or a broken one) it is the site's own mark on a plain tile. */
-const TILE: Record<string, string> = { youtube: "#8c2a2a", instagram: "#7b3373", facebook: "#24499a", tiktok: "#2b3038", x: "#2b3038" };
+const TILE: Record<string, string> = { youtube: "#8c2a2a", instagram: "#7b3373", facebook_page: "#24499a", facebook_profile: "#24499a", tiktok: "#2b3038", x: "#2b3038" };
 export function Picture({ of: s, className, seconds = true }: { of: Pick<SwipeView, "thumb" | "thumbUrl" | "platform" | "seconds">; className?: string; /** false: without its length in the corner. */ seconds?: boolean }) {
   const [bad, setBad] = useState<string | null>(null), src = s.thumb ?? (s.thumbUrl?.startsWith("https://") ? s.thumbUrl : null), c = TILE[s.platform] ?? "#1d6b43";
   return (
