@@ -6,7 +6,7 @@ import { AGES, DIMS, LENGTHS, scores, spanOf, usualCurve, type Acc, type Look, t
 import { read, summary, type Given } from "../../shared/reading";
 import type * as T from "../../shared/types";
 import { action, newId, oops, query, z, zDay, zId, zText, type Ctx } from "./kit";
-import { NO_AGES, NO_NUMBERS, wentWithout } from "./posts";
+import { NO_AGES, NO_NUMBERS, sameAsLogged, wentWithout } from "./posts";
 import { fillAges, keepReading, readingsOf, typedNumbers } from "./readings";
 import { each, posterOf, postViews, urlOf, videoCards } from "./views";
 import { addDays } from "../../shared/time";
@@ -43,6 +43,7 @@ const zAny = z.string().trim().max(80).optional();
 const zLook = z.object({
   accounts: z.array(z.string().trim().min(1).max(80)).max(60).optional(), kind: z.enum(KINDS).optional(), hook: zAny, series: zAny, audience: zAny, who: zAny, length: z.enum(LENGTHS).optional(), q: zAny,
   days: z.union([z.number().int().min(1).max(730), z.literal("all")]).optional(), from: zDay.optional(), to: zDay.optional(), rows: z.enum(DIMS as [(typeof DIMS)[number], ...typeof DIMS]).optional(), cols: z.enum(DIMS as [(typeof DIMS)[number], ...typeof DIMS]).optional(),
+  /** How much to say: "table" is the finding and the table alone, "short" five lines. */ say: z.enum(["all", "table", "short"]).optional(),
 }).strict();
 function lookOf(c: Ctx, g: Given, a: z.output<typeof zLook>): Look {
   const one = (list: string[], v: string | undefined, name: string) => { if (!v) return null; const hit = list.find((x) => x.toLowerCase() === v.toLowerCase()); if (!hit) throw oops("bad", list.length ? `There is no ${name} called ${v}. There is: ${list.join(", ")}.` : `This profile has no ${name} yet.`); return hit; };
@@ -84,7 +85,7 @@ export const resultRules = {
       if (!p) {
         const kind = x.kind ?? "short", text = x.title || (x.caption ?? "").split("\n")[0]!.slice(0, 200) || "Untitled", mine = videos.filter((v) => v.kind === kind), vid = sureVideo(text, mine) ?? (x.caption ? sureVideo(x.caption.slice(0, 200), mine) : null);
         p = c.t.published.insert({ id: newId("p"), accountId: acc.id, videoId: vid, versionId: null, targetId: null, source: "found", externalId: x.externalId, link: x.link ?? null, kind, title: text, caption: x.caption ?? null, thumb: x.thumb ?? null, seconds: x.seconds ?? null, at: x.at ?? c.now, ...NO_NUMBERS, ...NO_AGES, numbersAt: null, hitAt: null, goneAt: null, by: null }); found++;
-        if (vid) { const v = c.t.videos.get(vid)!; pushStage(c, v, "posted"); wentWithout(c, vid, acc.id); }
+        if (vid) { const v = c.t.videos.get(vid)!; pushStage(c, v, "posted"); wentWithout(c, vid, acc.id); p = sameAsLogged(c, p); }
       } else c.t.published.patch(p.id, { ...(x.link && !p.link ? { link: x.link } : {}), ...(x.thumb ? { thumb: x.thumb } : {}), ...(x.seconds && !p.seconds ? { seconds: x.seconds } : {}), ...(p.externalId !== x.externalId && !c.t.published.first("accountId=? AND externalId=?", acc.id, x.externalId) ? { externalId: x.externalId } : {}), ...(p.source === "found" && x.title ? { title: x.title } : {}), ...(x.at && p.source !== "hub" ? { at: x.at } : {}) });
       for (const h of x.history ?? []) if (h.at >= p.at && h.at <= c.now) c.db.run("INSERT OR IGNORE INTO snaps (publishedId,at,views) VALUES (?,?,?)", p.id, h.at, Math.round(h.views));
       if (x.numbers) saveNumbers(c, p, x.numbers); if (x.history?.length) fillAges(c, c.t.published.get(p.id)!);
@@ -113,7 +114,7 @@ export const resultRules = {
    */
   "results.read": query(["results", "accounts", "videos", "settings"], zLook, (c, a) => {
     if (a.from && a.to && a.to < a.from) throw oops("bad", "The last day is before the first day."); if (a.from && a.from > c.today) throw oops("bad", "That day hasn't happened yet.");
-    const g = givenOf(c), sc = scores(g.rows, c.now), r = read(g, sc, lookOf(c, g, a), spanOf(a.from || a.to ? { from: a.from, to: a.to } : (a.days ?? 28), c.now, c.tz)); return { text: summary(g, sc, r, [a.rows ?? "hook", a.cols ?? (a.rows === "kind" ? "hook" : "kind")]) };
+    const g = givenOf(c), sc = scores(g.rows, c.now), r = read(g, sc, lookOf(c, g, a), spanOf(a.from || a.to ? { from: a.from, to: a.to } : (a.days ?? 28), c.now, c.tz)); return { text: summary(g, sc, r, [a.rows ?? "hook", a.cols ?? (a.rows === "kind" ? "hook" : "kind")], a.say) };
   }),
   "published.get": query(["results", "comments"], z.object({ id: zId }).strict(), (c, a) => {
     const p = c.t.published.get(a.id); if (!p) throw oops("gone", "That post is gone."); const account = c.t.accounts.get(p.accountId)!, same = p.videoId ? c.t.published.where("videoId=? AND id<>? AND goneAt IS NULL ORDER BY at", p.videoId, p.id) : [];
