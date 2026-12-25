@@ -11,6 +11,8 @@ import { Board, Head, useTop, useWide } from "./Board";
 import css from "./board.module.css";
 import type { Store } from "./store";
 
+/** Back to the notebook, with its search and filter as you left them. */
+const notebook = () => { const to = backTo("/plan"); return /[?&]view=notebook\b/.test(to) ? to : "/plan?view=notebook"; };
 /** What the button hands to your Claude. Somebody who may only look gets one that only reads. */
 export const jobFor = (title: string, id: string | null, edit: boolean) => ({ kind: "other" as const, job: `Read the whiteboard "${title}"${id ? ` (${id})` : ""}, pictures too. Then ${edit ? "add what is missing as short notes on it, each under the box or note it belongs to. Don't change what is there" : "tell me in a few lines what it says and what is missing"}.` });
 export default function BoardScreen() { const { id = "" } = useParams<{ id: string }>(), [hole, top] = useTop(true); return <><div ref={hole} /><Board key={id} boardId={id} top={top} head={(store) => <Mine id={id} store={store} />} /></>; }
@@ -20,7 +22,7 @@ function Mine({ id, store }: { id: string; store: Store }) {
   const items: MenuItem[] = [{ label: "Copy its link", icon: Copy, onPick: () => void copy(`${location.origin}/${space.handle}/board/${id}`, "Link copied.") }, phone && { label: "Copy it for your Claude", note: "Paste it into your own chat", icon: ClipboardCopy, onPick: () => void copy(jobText(space, job), "Copied. Paste it into your Claude.") }, space.may.edit && !b?.archivedAt && { label: "Put away", icon: Archive, onPick: () => void away(true) }];
   return (
     <>
-      <Head back={v ? { href: `/video/${v.id}?tab=board`, label: v.code } : { href: backTo("/plan"), label: "Plan" }} title={title} onRename={space.may.edit && b && !b.archivedAt ? (t) => { store.named(t); void rename.run({ id, title: t }); } : undefined}>
+      <Head back={v ? { href: `/video/${v.id}?tab=board`, label: v.code } : { href: notebook(), label: "Notebook" }} title={title} onRename={space.may.edit && b && !b.archivedAt ? (t) => { store.named(t); void rename.run({ id, title: t }); } : undefined}>
         {b && !phone && <ForClaude small {...job} />}{b && <Menu end items={items} button={(p) => <IconButton icon={Ellipsis} label="This whiteboard" {...p} />} />}
       </Head>
       {b?.archivedAt && <div className={css.aside}><p>This whiteboard was put away. You can look, not change.</p>{space.may.edit && <Button small busy={shelve.busy} onClick={() => void away(false)}>Bring back</Button>}</div>}
