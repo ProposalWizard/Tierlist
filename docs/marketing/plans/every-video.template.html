@@ -101,9 +101,9 @@ $('jobs').innerHTML=D.jobs.map(j=>`<li><label><input type="checkbox" data-k="${E
 $('jobs').addEventListener('change',e=>{ticks[e.target.dataset.k]=e.target.checked;try{localStorage.setItem('kib-every-video',JSON.stringify(ticks))}catch(x){}});
 const beats=b=>{let t=0;const m=Math.max(...b.map(x=>x[1]));return '<ol class="beats">'+b.map(([n,s])=>{const h=`<li><time>${mm(t)}</time><span>${E(n)}</span><u style="width:${Math.max(3,s/m*100)}%"></u></li>`;t+=s;return h}).join('')+'</ol>'};
 $('vids').innerHTML=V.map((v,i)=>`<article id="${E(v.id)}"><span class="date">${E(v.date)}</span><div class="pic">${pic(v)}</div>
-<h3>${E(v.title)}</h3><p class="st ${E(v.state)}">${E(v.stateText)}</p><p class="meta">${E(v.len)}. Needs ${E(v.you)} from you.</p>
+<h3>${E(v.title)}</h3><p class="st ${E(v.state)}">${E(v.stateText)}</p><p class="meta">${E(v.len)}. Needs ${E(v.you)} from you${v.youNote?', '+E(v.youNote):''}.</p>
 ${(v.links||[]).length?`<div class="btns">${v.links.map(([t,u])=>`<a href="${E(u)}" target="_blank" rel="noopener">${E(t)}</a>`).join('')}</div>`:''}
-${v.promptText?`<details><summary>The message to paste</summary><button type="button" data-c="${i}">Copy the message</button><pre>${E(v.promptText)}</pre></details>`:''}
+${(v.copy||[]).map((c,k)=>`<details><summary>${E(c.label)}</summary><button type="button" data-c="${i}.${k}">Copy the message</button><pre>${E(c.text)}</pre></details>`).join('')}
 <details><summary>How it plays</summary><h4>The first seconds</h4><p>${E(v.open)}</p><h4>The shape</h4>${beats(v.beats)}<h4>What you do</h4><p>${E(v.youDo)}</p><h4>What we build</h4><p>${E(v.build)}</p><h4>Why this one</h4><p>${E(v.why)}</p>${v.short?`<h4>The short that points to it</h4><p>${E(v.short)}</p>`:''}${v.took?`<h4>What we took from your downloads</h4><p>${E(v.took)}</p>`:''}</details>
 ${v.sheet?`<details class="all"><summary>Every thumbnail we tried</summary><p>${E(v.sheetNote||'')}</p><img src="img/${E(v.sheet)}.jpg" alt="All thumbnail options" loading="lazy"></details>`:''}</article>`).join('');
 const S=D.shorts,F=D.fix;
@@ -114,7 +114,7 @@ $('dec').innerHTML=rows(D.decided);
 const lrows=a=>a.map(([b,s,u])=>`<li><b>${u?`<a href="${E(u)}" target="_blank" rel="noopener">${E(b)}</a>`:E(b)}</b>${s?`<span>${E(s)}</span>`:''}</li>`).join('');
 $('missLead').textContent=D.missingNote;$('missSum').textContent='All '+D.missing.length+', with links';$('missing').innerHTML=lrows(D.missing);
 $('foot').textContent=D.foot;
-document.addEventListener('click',async e=>{const b=e.target.closest('button[data-c]');if(!b)return;try{await navigator.clipboard.writeText(V[+b.dataset.c].promptText);b.textContent='Copied'}catch(x){b.textContent='Press and hold the text to copy'}setTimeout(()=>b.textContent='Copy the message',2500)});
+document.addEventListener('click',async e=>{const b=e.target.closest('button[data-c]');if(!b)return;try{await navigator.clipboard.writeText(V[+b.dataset.c.split('.')[0]].copy[+b.dataset.c.split('.')[1]].text);b.textContent='Copied'}catch(x){b.textContent='Press and hold the text to copy'}setTimeout(()=>b.textContent='Copy the message',2500)});
 }</script>
 </body>
 </html>
