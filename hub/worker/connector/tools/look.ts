@@ -9,7 +9,7 @@ import { SITE_NAMES } from "../../../shared/link";
 import { bookId } from "../../../shared/post";
 import { addDays, bytes, clip, dayOf, short, weekStart } from "../../../shared/time";
 import type * as T from "../../../shared/types";
-import { block, called, dots, either, fit, kindWord, line, list, MOST, n, oops, part, parts, PIECE, piece, place, places, quote, tool, VIDEO, videoLine, views, type Desk, type Said } from "./kit";
+import { block, called, dots, either, fit, kindWord, line, list, MOST, n, oops, otherDay, part, parts, PIECE, piece, place, places, planOf, quote, quoteLines, tool, VIDEO, videoLine, views, type Desk, type Said } from "./kit";
 import { pickAccounts, readDay, readLink, readSpan, theVideo } from "./pick";
 import { askYes, boardWords, docText, exampleFull, exampleLine, exampleRead, jobFull, jobLine, jobsInOrder, kindsSaid, live, notesPart, outLine, postFull, postLine, scoresOf, versionLines, week, wordsLines } from "./show";
 
@@ -39,7 +39,7 @@ export const today = tool({
     const older = (v: T.VideoCard) => { const p = [...t.needYes, ...t.next, ...t.byHand].find((x) => x.video.id === v.id && x.newer); return p ? `version ${p.version.n} is ${p.state === "draft" ? "in the post for" : "booked for"} ${p.at ? d.when(p.at) : "the moment of the yes"}` : v.out > 0 && "an older one is out"; };
     const works = [...new Map([...now, ...making, ...soon].map((v) => [v.id, v])).values()].filter((v) => !review.has(v.id)).sort((a, b) => Number(!!b.working) - Number(!!a.working) || (a.planDate ?? "9999").localeCompare(b.planDate ?? "9999") || b.changedAt - a.changedAt);
     const text = parts(
-      `${line(d.space.name, 40)}, ${d.when(d.now)} in London.${t.nothingToday ? " Nothing has gone out today and nothing is booked." : ""}`,
+      `${line(d.space.name, 40)}, ${d.when(d.now)} in London.${t.nothingToday ? ` Nothing has gone out today and nothing is booked.${t.planned.length ? ` Only planned for today: ${list(t.planned.slice(0, 6).map((v) => `${v.kind} ${v.code}${v.planTime ? ` ${v.planTime}` : ""}`))}${t.planned.length > 6 ? " and more" : ""}.` : ""}` : ""}`,
       part("OUT TODAY", wentOut(d, r, d.today), 10),
       part(!d.here ? `NEEDS A YES (${d.yes} says it on the site, a yes in this chat doesn't count: ${d.url()})` : d.there ? `NEEDS A YES (${d.here} can say it here, ${d.there} on the site: ${d.url()})` : `NEEDS A YES (${d.here} can say it here)`, t.needYes.map((p) => postLine(d, p, { state: false })), 8, "calendar shows them all"),
       part("POST BY HAND NOW (open the post for the file and the words)", t.byHand.map((p) => dots(p.id, called(p.video, 60), places(p.targets.filter((x) => x.state === "hand").map((x) => x.account)))), 8),
@@ -62,10 +62,11 @@ export const calendar = tool({
   about: "What goes out and when, day by day: booked posts, posts that need a yes, planned videos, what went out, empty days, each account against its weekly target. For \"what's on this week?\", \"where are the gaps?\".",
   args: z.strictObject({ from: z.string().optional().describe("today (default), this week, last week, 2026-12-28"), days: z.number().int().min(1).max(62).optional().describe("Default 7") }),
   run: (d, a) => {
-    const from = a.from ? firstDay(d, a.from) : d.today, many = a.days ?? 7, to = addDays(from, many - 1), r = d.ask("calendar.range", { from, to }), empty: string[] = [], out: string[] = [];
+    const from = a.from ? firstDay(d, a.from) : d.today, many = a.days ?? 7, to = addDays(from, many - 1), r = d.ask("calendar.range", { from, to }), empty: string[] = [], out: string[] = [], moved = d.ask("videos.list", { from, to, limit: 500 }).filter((v) => otherDay(d, v));
     for (let i = 0; i < many; i++) {
       const day = addDays(from, i), on = (ms: number | null) => ms != null && dayOf(ms, d.space.tz) === day, gone = wentOut(d, r, day), posts = r.posts.filter((p) => on(p.at) && p.state !== "done"), plans = r.plans.filter((v) => v.planDate === day);
-      const lines = [...gone.map((x) => `out: ${x.replace(/ \((today|yesterday)\)/, "")}`), ...posts.map((p) => postLine(d, p)), ...plans.map((v) => `planned: ${dots(v.planTime, called(v, 60), STAGE_NAMES[v.stage].toLowerCase(), v.who && d.name(v.who), v.id)}`)]; if (lines.length) out.push(part(d.day(day), lines, many > 14 ? 8 : 15)!); else empty.push(d.day(day));
+      const lines = [...gone.map((x) => `out: ${x.replace(/ \((today|yesterday)\)/, "")}`), ...posts.map((p) => postLine(d, p)), ...plans.map((v) => `planned: ${dots(v.planTime, called(v, 60), STAGE_NAMES[v.stage].toLowerCase(), v.who && d.name(v.who), v.id)}`), ...moved.filter((v) => v.planDate === day).map((v) => `planned here, but ${otherDay(d, v)}: ${dots(called(v, 60), v.id)}`)];
+      if (lines.length) out.push(part(`${d.day(day)}${gone.length || posts.length ? "" : day < d.today ? ": nothing went out" : ": nothing booked"}`, lines, many > 14 ? 8 : 15)!); else empty.push(d.day(day));
     }
     // The week that was asked about, not always this one. And with empty days ahead, what is nearly finished and could fill them, without what is planned in these days already.
     const w = week(d, from > d.today || to < d.today ? from : d.today), this_ = w.day === weekStart(d.today), ahead = to >= d.today && empty.length > 0, ready = ahead ? d.ask("videos.list", { stage: "review", limit: 60 }).filter((v) => v.postState == null && !v.out && v.latest && !r.plans.some((p) => p.id === v.id)).sort((x, y) => Number(!!y.approved) - Number(!!x.approved) || x.openNotes - y.openNotes) : [];
@@ -165,7 +166,7 @@ const history = (d: Desk, docId: string): string => { const h = d.ask("doc.histo
 
 function openVideo(d: Desk, v: T.VideoCard, ps: Part[], from: number): string {
   const g = d.ask("video.get", { id: v.id }), script = g.docs.find((x) => x.kind === "script"), pages = g.docs.filter((x) => x.kind === "page"), exs = g.examples.length ? d.ask("swipe.many", { ids: g.examples.slice(0, 40) }) : [], posts = g.posts.filter((p) => p.state !== "cancelled" && p.state !== "done"), score = scoresOf(d, g.published), outs = (most: number) => part("Out:", g.published.map((p) => outLine(d, p, { times: score.get(p.id) ?? null })), most);
-  const head = [called(v, 200), dots(STAGE_NAMES[v.stage].toLowerCase(), v.who ? d.name(v.who) : "nobody has it yet", v.archivedAt && "put away", v.planDate && `planned ${d.day(v.planDate)}${v.planTime ? ` ${v.planTime}` : ""}`, v.hook && `${line(v.hook, 40)} hook`, v.series && `series ${line(v.series, 60)}`, v.audience && `for ${line(v.audience, 40)}`), v.working && `Working on it: ${doing(d, v)}`, v.note && `Note: ${quote(v.note, 1000)}`, `${v.id}, ${d.url(`video/${v.id}`)}`].filter(Boolean).join("\n");
+  const head = [called(v, 200), dots(STAGE_NAMES[v.stage].toLowerCase(), v.who ? d.name(v.who) : "nobody has it yet", v.archivedAt && "put away", v.planDate && v.stage !== "posted" && `planned ${planOf(d, v)}${otherDay(d, v) ? `, but ${otherDay(d, v)}` : v.postState ? "" : " (not booked)"}`, v.hook && `${line(v.hook, 40)} hook`, v.series && `series ${line(v.series, 60)}`, v.audience && `for ${line(v.audience, 40)}`), v.working && `Working on it: ${doing(d, v)}`, v.note && `Note: ${quoteLines(v.note, 1000)}`, `${v.id}, ${d.url(`video/${v.id}`)}`].filter(Boolean).join("\n");
   const own = () => { const w = d.ask("words.get", { videoId: v.id }); return Object.entries(w.accounts).flatMap(([id, o]) => { const x = d.accounts.find((y) => y.id === id); return x && o.words ? [{ x, words: o.words }] : []; }); };
   if (!ps.length) {
     const w = v.words ?? {}, doc = script ? d.ask("doc.get", { videoId: v.id }) : null, mine = own(), had = [w.title && "title", w.caption && `caption of ${n(w.caption.length, "letter")}`, w.hashtags?.length && n(w.hashtags.length, "hashtag"), w.firstComment && "first comment", w.link && "link", w.tags?.length && "search tags"].filter(Boolean) as string[];

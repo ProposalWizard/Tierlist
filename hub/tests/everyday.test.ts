@@ -11,7 +11,7 @@ const HOUR = 3_600_000;
 
 describe("the calendar", () => {
   it("goes day by day, and says what is empty and what has no time yet", async () => {
-    const t = await say(me, "calendar", { from: "this week" }); expect(first(t)).toBe("Knowitball, Mon 28 Dec (today) to Sun 3 Jan. London time."); expect(t).toMatch(/Tue 29 Dec \(tomorrow\)\n- planned: 12:30 · short 005/); expect(t).toContain("Nothing on: Thu 31 Dec, Fri 1 Jan, Sat 2 Jan, Sun 3 Jan"); expect(t).not.toContain("could fill an empty day");
+    const t = await say(me, "calendar", { from: "this week" }); expect(first(t)).toBe("Knowitball, Mon 28 Dec (today) to Sun 3 Jan. London time."); expect(t).toMatch(/Tue 29 Dec \(tomorrow\): nothing booked\n- planned: 12:30 · short 005/); expect(t).toContain("Nothing on: Thu 31 Dec, Fri 1 Jan, Sat 2 Jan, Sun 3 Jan"); expect(t).not.toContain("could fill an empty day");
     await say(me, "save_video", { video: "short 6", day: "none" }); expect(await say(me, "calendar", { from: "this week" })).toMatch(/could fill an empty day\):\n- short 006 [^\n]*\n\n/);
     await say(me, "prepare_post", { video: "short 1", time: "now", accounts: ["tiktok"] }); expect(await say(me, "calendar")).toMatch(/Drafts with no time yet:\n- s\w+ · short 001 .* · no time yet · Knowitball \(TikTok\) · needs a yes/);
   });
@@ -80,7 +80,7 @@ describe("a video on the plan", () => {
     await say(me, "save_video", { video: "short 8", who: "nobody", day: "none" }); expect(video(v).video).toMatchObject({ who: null, planDate: null, planTime: null, words: { caption: "New words" } }); await say(me, "save_video", { video: "short 8", words: { title: "And a title" } }); expect(video(v).video.words).toMatchObject({ title: "And a title", caption: "New words" });
     expect(await no(me, "save_video", { video: "short 8" })).toBe("Say what to change."); expect(await no(me, "save_video", { kind: "short" })).toMatch(/^Give the new video a title/); expect(await no(me, "save_video", { video: "short 8", who: "Beckham" })).toBeTruthy(); expect(await no(me, "save_video", { video: "short 8", day: "friday", time: "now" })).toMatch(/A plan needs a time like 18:00/);
   });
-  it("is made with everything that was said at once", async () => { const t = await say(plain, "save_video", { title: "Why Cole Palmer never celebrates", kind: "short", who: "Harry", day: "saturday", time: "6pm", hook: "Question", series: "Whys", audience: "Chelsea fans", note: "Short and calm", accounts: ["main"], words: { caption: "Cold." } }), v = video(idIn(t, "v")).video; expect(v).toMatchObject({ kind: "short", stage: "idea", who: d.ids.harry, planDate: "2027-01-02", planTime: "18:00", hook: "Question", series: "Whys", audience: "Chelsea fans", note: "Short and calm", words: { caption: "Cold." } }); expect(v.planAccounts).toHaveLength(5); });
+  it("is made with everything that was said at once", async () => { const t = await say(plain, "save_video", { title: "Why Cole Palmer never celebrates", kind: "short", who: "Harry", day: "saturday", time: "6pm", hook: "Question", series: "Whys", audience: "Chelsea fans", new_kind: true, note: "Short and calm", accounts: ["main"], words: { caption: "Cold." } }), v = video(idIn(t, "v")).video; expect(v).toMatchObject({ kind: "short", stage: "idea", who: d.ids.harry, planDate: "2027-01-02", planTime: "18:00", hook: "Question", series: "Whys", audience: "Chelsea fans", note: "Short and calm", words: { caption: "Cold." } }); expect(v.planAccounts).toHaveLength(5); });
 });
 
 describe("a file on its way", () => {

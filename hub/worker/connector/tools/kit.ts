@@ -73,6 +73,8 @@ export const tidy = (s: string): string => s.replace(/\s+/g, " ").trim();
 export function line(s: string | null | undefined, most = 90): string { const one = tidy(seen(s)), l = [...one]; return l.length <= most ? one : `${l.slice(0, most - 1).join("").trimEnd()}…`; }
 /** Somebody's own words inside a sentence: one line, in quotes that the words themselves can't close. */
 export const quote = (s: string | null | undefined, most = 90): string => `"${line(s, most).replace(/["“”]/g, "'")}"`;
+/** The same for something of several lines, like a note more than one hand has written in: a slash stands where a new line began, or nobody can tell who said what. */
+export const quoteLines = (s: string | null | undefined, most = 90): string => quote(seen(s).trim().replace(/\s*\n\s*/g, " / "), most);
 /** Somebody's own words exactly as they are, every line marked, so they can't be taken for the hub's own words. */
 export const block = (s: string, most = 9000): string => { const l = [...seen(s).trim()], cut = l.length > most; return `${(cut ? l.slice(0, most).join("") : l.join("")).split("\n").map((x) => `| ${x}`).join("\n")}${cut ? `\n(${n(l.length - most, "letter")} more left out)` : ""}`; };
 /** "1 note", "3 notes" */
@@ -105,10 +107,15 @@ export const called = (v: { kind: Kind; code: string; title: string }, most = 80
 /** "KnowItBall (YouTube)", or just "Knowitball TikTok" when the name says it already. */
 export function place(a: { name: string; platform: Platform }): string { const p = PLATFORM[a.platform].name, name = line(a.name, 40); return name.toLowerCase().includes(p.split(" ")[0]!.toLowerCase()) && p !== "X" ? name : `${name} (${p})`; }
 export const places = (as: { name: string; platform: Platform }[], most = 5): string => (as.length > most ? `${as.slice(0, most - 1).map(place).join(", ")} and ${as.length - most + 1} more` : as.map(place).join(", "));
+/** The day and time of a plan: "Sun 3 Jan 18:00". A plan is not a booking, so wherever this stands, the word "planned" stands with it. */
+export const planOf = (d: Desk, v: Pick<T.Video, "planDate" | "planTime">): string | null => (v.planDate ? `${d.day(v.planDate)}${v.planTime ? ` ${v.planTime}` : ""}` : null);
+/** Its next post, when that one is on another day than the plan. The post is what counts, but somebody who reads only the plan would tell the person the wrong day. */
+export const otherDay = (d: Desk, v: T.VideoCard): string | null => (v.planDate && v.stage !== "posted" && v.nextPostAt && ["draft", "approved", "sending"].includes(v.postState ?? "") && dayOf(v.nextPostAt, d.space.tz) !== v.planDate ? `its post is ${v.postState === "draft" ? "for" : "booked for"} ${d.when(v.nextPostAt)}` : null);
 /** One video as one line, for lists. */
 export function videoLine(d: Desk, v: T.VideoCard, most = 60): string {
-  const when = v.nextPostAt && v.postState !== "done" ? d.when(v.nextPostAt) : v.planDate && v.stage !== "posted" ? `${d.day(v.planDate)}${v.planTime ? ` ${v.planTime}` : ""}` : null;
-  const state = v.postState === "draft" ? "post needs a yes" : v.postState === "failed" || v.postState === "part" ? "did not go out everywhere" : v.latest && !v.latest.approved && v.stage !== "posted" ? `v${v.latest.n} needs a yes` : null;
+  const at = v.nextPostAt && v.postState !== "done" ? d.when(v.nextPostAt) : null, draft = v.postState === "draft", failed = v.postState === "failed" || v.postState === "part";
+  const when = at ? (draft ? `post for ${at} needs a yes` : `${failed ? "post of" : "booked for"} ${at}`) : draft ? "its post has no time yet" : v.planDate && v.stage !== "posted" ? `planned ${planOf(d, v)}` : null;
+  const state = draft ? null : failed ? "did not go out everywhere" : v.latest && !v.latest.approved && v.stage !== "posted" ? `v${v.latest.n} needs a yes` : null;
   return dots(called(v, most), v.archivedAt && "put away", STAGE_NAMES[v.stage].toLowerCase(), v.who && d.name(v.who), when, state, v.openNotes > 0 && v.stage !== "posted" && n(v.openNotes, "open note"), v.out > 0 && `out on ${v.out}${v.views != null ? `, ${views(v.views)}` : ""}`, v.id);
 }
 /** One name, however it was typed. */

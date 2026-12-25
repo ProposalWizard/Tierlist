@@ -10,9 +10,9 @@ import { refLine } from "../../../shared/page";
 import { bytes as sizeOf, clip } from "../../../shared/time";
 import type * as T from "../../../shared/types";
 import { readTags } from "../../../shared/words";
-import { BRIEF, called, dots, either, line, n, oops, part, parts, places, quote, sameName, tidy, tool, VIDEO, videoLine, type Desk, type Plan } from "./kit";
+import { BRIEF, called, dots, either, line, n, oops, otherDay, part, parts, places, quote, quoteLines, sameName, tidy, tool, VIDEO, videoLine, type Desk, type Plan } from "./kit";
 import { partnerLine, rowLine, whoIs } from "./look";
-import { pickAccounts, readDay, readLink, readTime, theVersion, theVideo } from "./pick";
+import { pickAccounts, readDay, readLink, readTime, theVersion, theVideo, theWord } from "./pick";
 import { exampleFull, jobFor, jobFull, jobLine, jobsInOrder, notesPart, wordsLines } from "./show";
 
 const zKind = z.enum(KINDS).optional();
@@ -22,7 +22,7 @@ export function readWords(a: z.output<z.ZodObject<typeof zSaid>>): T.Video["word
   const w = { ...(a.title !== undefined ? { title: a.title } : {}), ...(a.caption !== undefined ? { caption: a.caption } : {}), ...(a.hashtags ? { hashtags: a.hashtags.flatMap(readTags) } : {}), ...(a.first_comment !== undefined ? { firstComment: a.first_comment } : {}), ...(a.link !== undefined ? { link: a.link } : {}), ...(a.tags ? { tags: a.tags.map((t) => t.trim()).filter(Boolean) } : {}) }; return Object.keys(w).length ? w : null;
 }
 /** "Delete it" in a chat means put it away. Nothing is lost by that, so every answer says how it comes back. */
-const zAway = z.boolean().optional().describe("true puts it away (\"delete it\"), false brings it back"), zNew = z.boolean().optional().describe("Make a second one with this title");
+const zAway = z.boolean().optional().describe("true puts it away (\"delete it\"), false brings it back"), zNew = z.boolean().optional().describe("Make a second one with this title"), zNewKind = z.boolean().optional().describe("Allow a hook or audience not on the list"), zHook = z.string().optional().describe("Kind of hook (Hot take, Number, Question, Story, Versus), not the opening line");
 const awayWords = (what: string, kept: string | null, how: string, where: string) => [`Put away: ${what}.`, kept, `Nothing is lost. To bring it back: ${how} and away false, or here: ${where}`].filter(Boolean).join("\n");
 const blank = (s: string | undefined) => s !== undefined && /^(|none|no|nobody|clear|remove)$/i.test(s.trim());
 
@@ -33,23 +33,31 @@ export const saveVideo = tool({
   fits: (d) => ({ hide: [...(d.may("video.working") ? [] : ["working"]), ...(d.may("words.save") ? [] : ["words"])] }),
   args: z.strictObject({
     video: z.string().optional().describe(`The one to change: ${VIDEO}`), title: z.string().optional(), kind: zKind, stage: z.enum(STAGES).optional(), who: z.string().optional().describe("A name, \"me\" or \"nobody\""), day: z.string().optional().describe("Due: friday, 2026-12-31 or \"none\""), time: z.string().optional(),
-    hook: z.string().optional(), series: z.string().optional(), audience: z.string().optional(), note: z.string().optional(), working: z.string().optional(), accounts: z.array(z.string()).optional().describe("Where it will go"), words: z.strictObject(zSaid).optional().meta({ ...BRIEF, description: "To post with: title, caption, hashtags (list), first_comment, link, tags (list)" }), away: zAway, new: zNew,
+    hook: zHook, series: z.string().optional(), audience: z.string().optional(), new_kind: zNewKind, note: z.string().optional(), working: z.string().optional(), accounts: z.array(z.string()).optional().describe("Where it will go"), words: z.strictObject(zSaid).optional().meta({ ...BRIEF, description: "To post with: title, caption, hashtags (list), first_comment, link, tags (list)" }), away: zAway, new: zNew,
   }),
   run: (d, a) => {
     const was = a.video ? theVideo(d, a.video, false, a.away === false) : null; if (!was && a.away !== undefined) throw oops("bad", `Say in video which one to ${a.away ? "put away" : "bring back"}.`); if (!was && !a.title?.trim()) throw oops("bad", "Give the new video a title, or say which video to change.");
     // An app that lost the connection sends the same thing again, and two people have the same idea. Either way one video is enough.
     const twin = !was && !a.new ? d.ask("videos.list", { q: tidy(a.title!).slice(0, 200) }).find((v) => v.kind === (a.kind ?? "short") && sameName(v.title, a.title!)) : null;
     if (twin) throw oops("clash", `There is a ${twin.kind} with this title already: ${videoLine(d, twin)}\nNothing was made. ${d.can("videos") || mine(d, twin) ? `To change that one: save_video with video "${twin.kind} ${twin.code}".` : "What you know about it can go in a note on that one."} To make a second one all the same, add new: true.`);
-    const back = a.away === false && !!was?.archivedAt; if (back) d.ask("video.archive", { id: was!.id, on: false });
     const kind = a.kind ?? was?.kind ?? "short", picked = a.accounts ? pickAccounts(d, a.accounts, kind) : null, time = a.time === undefined ? undefined : blank(a.time) ? null : readTime(a.time); if (time === "now") throw oops("bad", `A plan needs a time like 18:00. ${d.has("prepare_post") ? "To post now, use prepare_post." : "Posting it now is something a person does on the site."}`);
-    const set = { ...(a.title?.trim() && was ? { title: a.title } : {}), ...(a.kind ? { kind: a.kind } : {}), ...(a.stage ? { stage: a.stage } : {}), ...(a.who !== undefined ? { who: blank(a.who) ? null : whoIs(d, a.who) } : {}), ...(a.hook !== undefined ? { hook: a.hook } : {}), ...(a.series !== undefined ? { series: a.series } : {}), ...(a.audience !== undefined ? { audience: a.audience } : {}), ...(a.note !== undefined ? { note: a.note } : {}), ...(a.day !== undefined ? { planDate: blank(a.day) ? null : readDay(d, a.day) } : time ? { planDate: was?.planDate ?? d.today } : {}), ...(time !== undefined ? { planTime: time } : a.day !== undefined && blank(a.day) ? { planTime: null } : {}), ...(picked ? { planAccounts: picked.accounts.length ? picked.accounts.map((x) => x.id) : null } : {}) } satisfies Omit<ArgsOf<"video.update">, "id">;
-    const words = a.words ? readWords(a.words) : null; let v = was ?? d.ask("video.create", { ...set, title: a.title!.trim(), ...(words ? { words } : {}) }); if (was && Object.keys(set).length) v = d.ask("video.update", { id: v.id, ...set });
+    // Everything that can be refused is read before anything is changed.
+    const own = d.can("script") ? "the script or the note" : "the note", word = (k: "hook" | "audience") => (a[k] === undefined ? {} : { [k]: blank(a[k]) ? null : theWord(d, k, a[k]!, own, a.new_kind) }), series = a.series === undefined ? undefined : blank(a.series) ? null : tidy(a.series), others = d.basics.choices.series, fresh = series && !others.some((x) => x.toLowerCase() === series.toLowerCase());
+    const set = { ...(a.title?.trim() && was ? { title: a.title } : {}), ...(a.kind ? { kind: a.kind } : {}), ...(a.stage ? { stage: a.stage } : {}), ...(a.who !== undefined ? { who: blank(a.who) ? null : whoIs(d, a.who) } : {}), ...word("hook"), ...(series !== undefined ? { series } : {}), ...word("audience"), ...(a.note !== undefined ? { note: a.note } : {}), ...(a.day !== undefined ? { planDate: blank(a.day) ? null : readDay(d, a.day) } : time ? { planDate: was?.planDate ?? d.today } : {}), ...(time !== undefined ? { planTime: time } : a.day !== undefined && blank(a.day) ? { planTime: null } : {}), ...(picked ? { planAccounts: picked.accounts.length ? picked.accounts.map((x) => x.id) : null } : {}) } satisfies Omit<ArgsOf<"video.update">, "id">;
+    const words = a.words ? readWords(a.words) : null, back = a.away === false && !!was?.archivedAt; if (back) d.ask("video.archive", { id: was!.id, on: false }); let v = was ?? d.ask("video.create", { ...set, title: a.title!.trim(), ...(words ? { words } : {}) }); if (was && Object.keys(set).length) v = d.ask("video.update", { id: v.id, ...set });
     if (words && was) d.ask("words.save", { videoId: v.id, words }); if (a.working?.trim()) v = d.ask("video.working", { id: v.id, text: a.working, ...(a.stage ? { stay: true } : {}) });
     if (was && !Object.keys(set).length && !words && !a.working?.trim() && a.away === undefined) throw oops("bad", "Say what to change."); if (a.away) return videoAway(d, v); const now = d.ask("video.find", { q: v.id }).video!;
-    return parts([`${back ? "Brought back" : a.away === false ? "It isn't put away" : was ? "Changed" : "Made"}: ${videoLine(d, now, 120)}`, now.archivedAt && `It is put away, so nobody sees it on the plan.${d.may("video.archive") ? " away false brings it back." : ""}`, picked && `For: ${places(picked.accounts, 12) || "the usual accounts"}${picked.notes.length ? `. ${picked.notes.map((x) => x[0]!.toUpperCase() + x.slice(1)).join(". ")}` : ""}.`, a.working?.trim() && `Everyone now sees: ${quote(a.working, 300)}, for a day, or until it is booked or a new version comes in.${was && !a.stage && now.stage !== was.stage ? ` That moved it from ${STAGE_NAMES[was.stage]} to ${STAGE_NAMES[now.stage]}.` : ""}`, d.url(`video/${now.id}`)].filter(Boolean).join("\n"), words && `Its words are now:\n${wordsLines(now.words).join("\n")}`);
+    const plans = now.planDate && (a.day !== undefined || time !== undefined || picked);
+    return parts([`${back ? "Brought back" : a.away === false ? "It isn't put away" : was ? "Changed" : "Made"}: ${videoLine(d, now, 120)}`, now.archivedAt && `It is put away, so nobody sees it on the plan.${d.may("video.archive") ? " away false brings it back." : ""}`, fresh && `New series: ${quote(series!, 80)}.${others.length ? ` The others: ${others.slice(0, 8).map((x) => quote(x, 60)).join(", ")}${others.length > 8 ? ` and ${others.length - 8} more` : ""}.` : ""}`, picked && `For: ${places(picked.accounts, 12) || "the usual accounts"}${picked.notes.length ? `. ${picked.notes.map((x) => x[0]!.toUpperCase() + x.slice(1)).join(". ")}` : ""}.`, a.working?.trim() && `Everyone now sees: ${quote(a.working, 300)}, for a day, or until it is booked or a new version comes in.${was && !a.stage && now.stage !== was.stage ? ` That moved it from ${STAGE_NAMES[was.stage]} to ${STAGE_NAMES[now.stage]}.` : ""}`, plans && planWords(d, now), d.url(`video/${now.id}`)].filter(Boolean).join("\n"), words && `Its words are now:\n${wordsLines(now.words).join("\n")}`);
   },
 });
 
+/** A day, a time and accounts on a video look like a booking to whoever asked for them. They are not, so it is said every time. */
+function planWords(d: Desk, v: T.VideoCard): string | null {
+  const other = otherDay(d, v), at = v.nextPostAt ? d.when(v.nextPostAt) : null; if (v.stage === "posted") return null; if (other) return `That is only the plan: ${other}, and the post is what counts.`;
+  if (v.postState === "approved" || v.postState === "sending") return at && `Its post is booked for ${at}.`; if (v.postState === "draft") return `Not booked yet: its post${at ? ` for ${at} needs a yes` : " has no time and no yes"}.`;
+  return `Planned, not booked: nothing goes out until somebody gets a post ready and a person says yes. ${d.has("prepare_post") ? "To get it ready: prepare_post." : `${d.hands} can do that here: ${d.url(`video/${v.id}?tab=post`)}`}`;
+}
 /** Puts a video away. One with a post on its way stays (worker/core/videos.ts), and then the answer says how that post comes off. */
 function videoAway(d: Desk, v: Pick<T.Video, "id" | "kind" | "code" | "title">): string {
   try { d.ask("video.archive", { id: v.id, on: true }); } catch (e) {
@@ -167,7 +175,7 @@ function moment(s: string): { atS: number; toS?: number } {
   const one = (x: string): number => { const m = /^(?:(?:(\d+):)?(\d{1,3}):)?(\d{1,4}(?:\.\d+)?)s?$/.exec(x.trim()); if (!m) throw oops("bad", `${quote(s, 30)} is not a moment in a video. Use 0:07 or 0:03-0:05.`); return Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3]); }, [x, y, more] = tidy(s).split(/ ?(?:-|–|to) ?/); if (more !== undefined) one(s); return { atS: one(x!), ...(y ? { toS: one(y) } : {}) };
 }
 export const notes = tool({
-  name: "notes", title: "Notes on a video", uses: ["note.add", "note.done"],
+  name: "notes", title: "Notes on a video", uses: ["note.add", "note.done", "video.jot"],
   about: (d) => `Reads the notes people left on a video, answers them${d.may("note.done") ? ", adds some, or ticks them off" : " or adds some"}. With only a video it lists the open ones.${d.may("note.done") ? " Tick off only what is really fixed in the newest version." : ""}`,
   fits: (d) => ({ hide: d.may("note.done") ? [] : ["done", "reopen"] }),
   args: z.strictObject({
@@ -176,11 +184,14 @@ export const notes = tool({
   }),
   run: (d, a) => {
     const v = theVideo(d, a.video), r = a.version ? theVersion(v, d.ask("video.get", { id: v.id }).versions, a.version) : null, said: string[] = [], still = v.kind === "static";
-    for (const x of a.add ?? []) { const k = d.ask("note.add", { videoId: v.id, text: x.text, ...(r ? { versionId: r.id } : {}), ...(x.at && !still ? moment(x.at) : {}), ...(x.picture ? { page: x.picture - 1 } : {}) }); said.push(`Added ${k.id}${k.atS != null ? ` at ${clip(k.atS, true)}` : ""}.`); }
+    // Before the first version there is nothing to put a note on, and "I can't keep that" is no answer to give a person. So it is kept on the video itself.
+    const jot = !v.latest && !!a.add?.length; if (jot) for (const x of a.add!) d.ask("video.jot", { id: v.id, text: `${x.at?.trim() ? `At ${x.at.trim()}: ` : x.picture ? `Picture ${x.picture}: ` : ""}${x.text}` });
+    else for (const x of a.add ?? []) { const k = d.ask("note.add", { videoId: v.id, text: x.text, ...(r ? { versionId: r.id } : {}), ...(x.at && !still ? moment(x.at) : {}), ...(x.picture ? { page: x.picture - 1 } : {}) }); said.push(`Added ${k.id}${k.atS != null ? ` at ${clip(k.atS, true)}` : ""}.`); }
     for (const id of [...(a.answer ?? []).map((x) => x.note), ...(a.done ?? []), ...(a.reopen ?? [])]) { const k = /^n[a-hj-km-np-z2-9]{9}$/.test(id) ? d.ask("id.find", { id }) : null; if (k?.videoId !== v.id || k.what !== "note") throw oops("gone", `${called(v)} has no note ${quote(id, 30)}. Ask for its notes first, and use their ids.`); }
     for (const x of a.answer ?? []) { d.ask("note.add", { videoId: v.id, text: x.text, parentId: x.note }); said.push(`Answered ${x.note}.`); }
     if (a.done?.length) { d.ask("note.done", { ids: a.done, done: true }); said.push(`Ticked off ${n(a.done.length, "note")}.`); } if (a.reopen?.length) { d.ask("note.done", { ids: a.reopen, done: false }); said.push(`Opened ${n(a.reopen.length, "note")} again.`); }
-    return parts(`${called(v)}${v.latest ? `, version ${v.latest.n} is the newest` : ", no version yet"}. ${d.url(`video/${v.id}?tab=review`)}`, said.join(" "), a.add?.length && seenBy(d, v), notesPart(d, v, { all: a.all ?? false, ...(r && !a.add ? { versionId: r.id } : {}) }));
+    const own = jot ? d.ask("video.find", { q: v.id }).video?.note : said.length ? null : v.note; if (jot) return parts(`${called(v)}, no version yet. ${d.url(`video/${v.id}`)}`, `Kept as a line in the video's own note, because there is no version to put it on yet. ${v.who ? `${v.who === d.who.personId && d.who.via !== "bot" ? "Whoever opens the video sees it" : `${d.name(v.who)} makes this one and sees it when opening it`}.` : "Nobody makes this one yet, so nobody in particular sees it."}`, own && `Its note is now: ${quoteLines(own, 1000)}`);
+    return parts(`${called(v)}${v.latest ? `, version ${v.latest.n} is the newest` : ", no version yet"}. ${d.url(`video/${v.id}${v.latest ? "?tab=review" : ""}`)}`, said.join(" "), a.add?.length && seenBy(d, v), own && `The video's own note: ${quoteLines(own, 600)}`, own && !v.latest ? null : notesPart(d, v, { all: a.all ?? false, ...(r && !a.add ? { versionId: r.id } : {}) }));
   },
 });
 
@@ -190,16 +201,17 @@ export const saveExample = tool({
   about: (d) => `Keeps a TikTok, Short, Reel or other video worth learning from in the swipe file${d.may("swipe.update") ? ", or adds to a saved one" : ""}. The hub looks up its title and picture itself.${d.may("swipe.archive") && !d.may("swipe.update") ? " id is only for away: a saved one can't be changed from here." : ""}${d.may("swipe.write") ? " Fill read only after really watching it." : ""}`,
   fits: (d) => ({ hide: [...(d.may("swipe.update") || d.may("swipe.archive") ? [] : ["id"]), ...(d.may("swipe.archive") ? [] : ["away"]), ...(d.may("swipe.write") ? [] : ["read"]), ...(d.may("video.example") ? [] : ["video"])] }),
   args: z.strictObject({
-    link: z.string().optional(), id: z.string().optional().describe("A saved one (w...)"), title: z.string().optional(), note: z.string().optional().describe("Why we want it"), tags: z.array(z.string()).optional(), kind: zKind, hook: z.string().optional().describe("Kind of hook, like Question"), video: z.string().optional().describe("Our video that learns from it"),
+    link: z.string().optional(), id: z.string().optional().describe("A saved one (w...)"), title: z.string().optional(), note: z.string().optional().describe("Why we want it"), tags: z.array(z.string()).optional(), kind: zKind, hook: z.string().optional().describe("Kind of hook, like Question"), new_kind: z.boolean().optional(), video: z.string().optional().describe("Our video that learns from it"),
     read: z.strictObject({ hook: z.string(), beats: z.array(z.string()), why: z.string(), copy: z.string(), sound: z.string().optional(), words: z.string().optional() }).optional().meta({ ...BRIEF, description: "hook (the first words and picture), beats (list, \"0:00 ...\"), why, copy (what we take from it). Also sound, words (what is said)" }), away: zAway,
   }),
   run: (d, a) => {
-    if (!a.link && !a.id && !a.title) throw oops("bad", "Give a link, the id of a saved example, or a title."); const facts = { ...(a.title ? { title: a.title } : {}), ...(a.note ? { note: a.note } : {}), ...(a.tags ? { tags: a.tags } : {}), ...(a.kind ? { kind: a.kind } : {}), ...(a.hook ? { hook: a.hook } : {}) };
+    if (!a.link && !a.id && !a.title) throw oops("bad", "Give a link, the id of a saved example, or a title."); const hook = a.hook?.trim() ? theWord(d, "hook", a.hook, d.may("swipe.write") ? "read or the note" : "the note", a.new_kind) : "", ours = a.video ? theVideo(d, a.video) : null;
+    const facts = { ...(a.title ? { title: a.title } : {}), ...(a.note ? { note: a.note } : {}), ...(a.tags ? { tags: a.tags } : {}), ...(a.kind ? { kind: a.kind } : {}), ...(hook ? { hook } : {}) };
     if (a.id && !d.may("swipe.update") && (Object.keys(facts).length || a.link)) throw oops("no", `A saved example can't be changed from here. ${d.hands} can change it on the site: ${d.url(`swipe?open=${readLink(d, a.id)?.id ?? a.id.trim()}`)}`);
     const known = a.away !== undefined && !a.id ? (a.link ? d.ask("link.find", { url: a.link }).swipeId : null) : null; if (a.away !== undefined && !a.id && !known) throw oops(a.link ? "gone" : "bad", a.link ? "That link is not in the swipe file." : "Say which example: its id (w...) or its link.");
     const at = a.id ? (readLink(d, a.id)?.id ?? a.id.trim()) : known; if (a.away === false) d.ask("swipe.archive", { id: at!, on: false });
     const made = at ? null : d.ask("swipe.save", { ...(a.link ? { url: a.link } : {}), ...facts }); let s: T.SwipeView = made ?? (Object.keys(facts).length || (a.link && !known) ? d.ask("swipe.update", { id: at!, ...facts, ...(a.link && !known ? { url: a.link } : {}) }) : d.ask("swipe.get", { id: at! }));
-    if (a.read) s = d.ask("swipe.write", { id: s.id, read: a.read, ...(a.hook ? { hook: a.hook } : {}), ...(a.kind ? { kind: a.kind } : {}) }); const v = a.video ? theVideo(d, a.video) : null; if (v) { d.ask("video.example", { id: v.id, swipeId: s.id, on: true }); s = d.ask("swipe.get", { id: s.id }); }
+    if (a.read) s = d.ask("swipe.write", { id: s.id, read: a.read, ...(hook ? { hook } : {}), ...(a.kind ? { kind: a.kind } : {}) }); const v = ours; if (v) { d.ask("video.example", { id: v.id, swipeId: s.id, on: true }); s = d.ask("swipe.get", { id: s.id }); }
     if (a.away) { d.ask("swipe.archive", { id: s.id, on: true }); return awayWords(`example ${s.id} ${quote(s.title, 100)}`, null, `save_example with id ${s.id}`, d.url(`swipe?open=${s.id}`)); }
     return parts(`${made?.wasAway ? "It had been put away. Now it is back, so nothing was doubled." : a.away === false ? "Brought back." : made?.already ? "It was already saved, so nothing was doubled." : made ? "Saved." : a.read ? "Written up." : "Changed."}${v ? ` It is tied to ${called(v)}.` : ""}`, exampleFull(d, s));
   },
