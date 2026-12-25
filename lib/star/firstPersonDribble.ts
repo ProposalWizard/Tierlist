@@ -1586,7 +1586,9 @@ function stepOverStick(s: FpRunState, sdt: number) {
   if (f.t < f.dur) return;
   s.feint = null;
   const d = nearestLiveInActiveRound(s);
-  if (!d || d.phase !== "closing" || d.role === "cover" || s.y - d.y > STEP_OVER.range || s.y - d.y < STEP_OVER.near) { duelEvent(s, d && d.phase !== "waiting" && s.y - d.y < STEP_OVER.near ? "Step-over: too late" : "Step-over: too far out", "info"); return; }
+  const gap = d ? s.y - d.y : 99;
+  if (!d || d.role === "cover" || gap > STEP_OVER.range || d.phase === "waiting") { duelEvent(s, "Step-over: too far out", "info"); return; }
+  if (d.phase !== "closing" || gap < STEP_OVER.near) { duelEvent(s, "Step-over: too late", "info"); return; }
   const q = clamp((d.mirrorSpeed - 2.0) / 1.6, 0, 1);
   const p = biteChance("stepover", s.dribbling ?? 65, q) * Math.pow(0.5, d.feints ?? 0);
   d.feints = (d.feints ?? 0) + 1;
