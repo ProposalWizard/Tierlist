@@ -14,10 +14,8 @@ import { allCards, facts, show } from "../worker/core/cards";
 import { claude, harry, helper, mikey, trusted } from "./world";
 import { Judge, type Ask, type Seen } from "./posting/judge";
 
-/** Every day twelve other ones. SWEEP=full lives all 84. */
-const LIVES = SWEEP.seeds(12), STEPS = 150;
-/** Put a number here to run only that life and print its whole story. */
-const ONLY: number | null = null;
+/** Every day twelve other ones. SWEEP=full lives all 84. LIVES=1000 FROM=9000 lives a thousand new ones (ten minutes). LIVES=1 FROM=1193 lives only that one, and prints its whole story. */
+const MANY = Number(process.env.LIVES ?? 0), LIVES = MANY ? Array.from({ length: MANY }, (_, i) => Number(process.env.FROM ?? 1) + i) : SWEEP.seeds(12), ONLY = MANY === 1 ? LIVES[0]! : null, STEPS = 150;
 const HOUR = 60 * MIN, DAY = 24 * HOUR;
 /** Ordinary days, both changes of the clocks, New Year and 29 February. */
 const STARTS = ["2026-12-28T10:00:00Z", "2026-12-31T20:00:00Z", "2027-03-26T18:00:00Z", "2027-10-29T18:00:00Z", "2028-02-27T09:00:00Z"].map((s) => Date.parse(s));
@@ -193,14 +191,14 @@ class Life {
   }
 }
 
-test(ONLY == null ? `${LIVES.length} made-up lives of ${STEPS} steps, ${SWEEP.name}` : `life ${ONLY}`, async () => {
+test(ONLY == null ? `${LIVES.length} made-up lives of ${STEPS} steps, ${MANY ? `from number ${LIVES[0]}` : SWEEP.name}` : `life ${ONLY}`, async () => {
   const sum = { steps: 0, out: 0, stops: 0, olds: 0 }, wrong: string[] = [];
-  for (const seed of ONLY != null ? [ONLY] : LIVES) {
+  for (const seed of LIVES) {
     const life = new Life(seed); try { const r = await life.run(); sum.steps += r.steps; sum.out += r.out; sum.stops += r.stops; sum.olds += r.olds; } catch (e) { wrong.push(e instanceof Error ? (e.message.startsWith("Life") ? e.message : `Life ${seed}, step ${life.steps}: ${e.stack}\n${life.w.log.slice(-10).join("\n")}`) : String(e)); } finally { life.w.end(); } if (ONLY != null) process.stderr.write(`${life.w.log.join("\n")}\n`);
   }
   if (wrong.length) throw new Error(`${wrong.length} lives went wrong. The first: ${wrong[0]}\n\nAll: ${wrong.map((x) => x.split("\n")[0]).join("\n")}`);
   process.stderr.write(`soak: ${sum.steps} steps, ${sum.out} posts went out, switched off ${sum.stops} times, ${sum.olds} times a yes on an old screen\n`); if (ONLY == null) expect(sum.out).toBeGreaterThan(LIVES.length);
-}, 300_000);
+}, 300_000 + MANY * 3000);
 
 describe("the judge isn't blind", () => {
   const T0 = Date.parse("2026-12-28T10:00:00Z"), to = { title: "One", text: "Words", options: "{}" }, thing = { ...to, token: "key of a", account: "a", target: "t1", post: "s1", video: "v", files: ["f"], cover: null };
