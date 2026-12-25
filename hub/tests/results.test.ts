@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { sureVideo } from "../shared/match";
 import { readCount, readTable } from "../shared/typed";
-import { ageSays, during, earlier, fromTo, goalSays, ideaSays, lookSays, posts, question, read, says, scoreSays, spanSays, summary, unsetSays, whyNone, type Given } from "../shared/reading";
+import { ageSays, beat, during, earlier, fromTo, goalSays, ideaSays, lookSays, posts, question, read, says, scoreSays, spanSays, summary, unsetSays, whyNone, type Given } from "../shared/reading";
 import { biggestDrop, byAccount, closeUp, coin, findings, gained, gaps, grid, growth, median, only, pile, readLeft, readParts, rising, scores, spanOf, sure, timesWord, totals, typicalViews, untried, verdictOf, viewsAt, viewsAtAge, wanted, within, type Acc, type ResultRow } from "../shared/results";
 import type { DayStat } from "../shared/types";
 import { idsOf, shortNames } from "../web/src/screens/results/names";
@@ -71,8 +71,18 @@ describe("reading numbers at an age", () => {
   it("draws the usual climb from at least five other posts, through the same normal the score uses", () => {
     const rs = [100, 200, 300, 400, 500, 900].map((v, i) => row({ id: `c${i}`, at: p - i * DAY, v1: v, v3: v * 2, v7: v * 4, views: v * 5, numbersAt: p + 10 * DAY })), up = closeUp(rs, "c5", NOW)!; expect(up.usual.find((x) => x.age === 1)).toEqual({ age: 1, low: 200, mid: 300, high: 400, n: 5 }); expect(up.usual.find((x) => x.age === 7)!.mid).toBe(1200);
     // Between 3 and 7 days: 600 + 600 x ln(5 / 3) / ln(7 / 3) = 962. Nobody was read at 28 days, so the line stops before it.
-    expect(up.usual.find((x) => x.age === 5)!.mid).toBe(962); expect(up.usual.some((x) => x.age === 28)).toBe(false); expect(up.score).toMatchObject({ times: 3, age: 7, views: 3600 }); expect(up.ages).toEqual([{ age: 1, views: 900, usual: 300, n: 5 }, { age: 3, views: 1800, usual: 600, n: 5 }, { age: 7, views: 3600, usual: 1200, n: 5 }, { age: 15, views: 4500, usual: null, n: 1 }]);
+    expect(up.usual.find((x) => x.age === 5)!.mid).toBe(962); expect(up.usual.some((x) => x.age === 28)).toBe(false); expect(up.score).toMatchObject({ times: 3, age: 7, views: 3600 }); expect(up.ages).toEqual([{ age: 1, views: 900, usual: 300 }, { age: 3, views: 1800, usual: 600 }, { age: 7, views: 3600, usual: 1200 }, { age: 15, views: 4500, usual: null }]);
     const one = closeUp(rs, "c0", NOW)!; expect(one.score.age).toBe(10); expect(one.usual.find((x) => x.age === 10)!.mid).toBe(one.score.normal); expect(one.ages.at(-1)).toMatchObject({ age: 10, usual: one.score.normal }); expect(closeUp(rs.slice(0, 4), "c0", NOW)!.usual).toEqual([]); expect(closeUp(rs, "gone", NOW)).toBeNull();
+  });
+  it("says why some posts are not counted", () => {
+    const say = (n: number, scored: number, won: number, whole = true) => beat({ n, scored, beat: won }, whole);
+    expect([say(16, 14, 0), say(16, 14, 9), say(16, 14, 14), say(16, 14, 0, false)]).toEqual(["none of the 14 that can be compared beat normal", "9 of the 14 that can be compared beat normal", "all 14 that can be compared beat normal", "none of 14 beat normal"]);
+    expect([say(14, 14, 0), say(14, 14, 9), say(14, 14, 14), say(1, 1, 1), say(1, 1, 0), say(3, 1, 0)]).toEqual(["none of 14 beat normal", "9 of 14 beat normal", "all 14 beat normal", "it beat normal", "it did not beat normal", "the only one that can be compared did not beat normal"]);
+  });
+  it("never lets the usual climb go down, however few posts are old enough", () => {
+    // Thirty older posts that did 100 and thirty newer that did 1000, one a day: at 28 days only the old ones could be asked, at 7 days mostly the new ones.
+    const rs = Array.from({ length: 60 }, (_, i) => { const v = i < 30 ? 1000 : 100, age = i + 8; return row({ id: `n${i}`, at: NOW - age * DAY, v1: v / 2, v3: v * 0.8, v7: v, v28: age >= 28 ? v * 1.5 : null, views: Math.round(v * 1.5) }); });
+    for (const id of ["n0", "n12", "n25", "n40", "n59"]) { const u = closeUp(rs, id, NOW)!; u.usual.forEach((x, k) => { const b = u.usual[k - 1]; if (b) expect([x.low >= b.low, x.mid >= b.mid, x.high >= b.high]).toEqual([true, true, true]); }); if (u.score.age) expect(u.usual.find((x) => x.age === u.score.age)!.mid).toBe(u.score.normal); }
   });
 });
 
@@ -212,7 +222,7 @@ describe("one post", () => {
     const rest = [3016, 5566, 8341, 9964, 12_337, 15_511, 28_330].map((v, i) => { const p = out(i < 5 ? 30 + i * 2 : 18 + i, `Another one ${i}`); type(p, v, 7); return p; }), x = out(28, "He scored with his back"); type(x, 2249, 7); type(x, 12_000, 28);
     const see = () => { const d = w.as(harry, "results.data", {}), r = d.rows.find((r) => r.id === x.id)!, s = scores(d.rows, d.now).get(x.id)!, one = w.as(viewer, "published.get", { id: x.id }), line = w.as(claude, "results.read", { days: 90 }).text.split("\n").find((l) => l.includes("He scored with his back"))!; expect(one.score).toEqual(s); return { r, s, one, line }; }, was = see();
     expect(was.r.views).toBe(12_000); expect(was.s).toMatchObject({ views: 2249, normal: 9964, age: 7, against: 7 }); expect(was.s.times).toBeCloseTo(0.226, 3); expect(earlier(was.s, 12_000)).toBe("2,249 after 7 days"); expect(scoreSays(was.s, "short")).toBe("2,249 views after 7 days. The usual Short here had 9,964 by then (7 posts).");
-    expect(was.line).toMatch(/^- 0\.2x, 2,249 views after 7 days, 12,000 now: /); expect(was.one.ages).toEqual([{ age: 7, views: 2249, usual: 9964, n: 7 }, { age: 28, views: 12_000, usual: null, n: 0 }]);
+    expect(was.line).toMatch(/^- 0\.2x, 2,249 views after 7 days, 12,000 now: /); expect(was.one.ages).toEqual([{ age: 7, views: 2249, usual: 9964 }, { age: 28, views: 12_000, usual: null }]);
     // Once five others are typed in at that age too, the newest number is the one that counts, and it is the number on the line.
     [5000, 9000, 15_000, 18_000, 40_000].forEach((v, i) => type(rest[i]!, v, 28)); const is = see(); expect(is.s).toMatchObject({ times: 0.8, views: 12_000, normal: 15_000, age: 28, against: 5 }); expect(earlier(is.s, 12_000)).toBeNull(); expect(is.line).toMatch(/^- 0\.8x, 12,000 views: /);
   });

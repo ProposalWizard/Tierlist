@@ -11,7 +11,7 @@ export function Gaps({ s: { g, r }, onOpen }: { s: Seen; onOpen: (title: string,
   const when = useWhen(), [at, setAt] = useState<{ l: number; c: number } | null>(null), gs = r.gaps, box = useRef<HTMLDivElement>(null), many = gs?.cols.length ?? 0;
   // Too many weeks for the screen: it opens on the newest ones.
   useLayoutEffect(() => { const b = box.current; if (b) b.scrollLeft = b.scrollWidth; }, [many]);
-  if (!gs || !many) return null;
+  if (!gs?.of || !many) return null; // Until the first whole day is over there is nothing to say.
   const week = gs.by === "week", col = (i: number) => fromTo(gs.cols[i]!.from, gs.cols[i]!.to, when.today), name = (id: string) => place(g, id), any = gs.cols.map((_, c) => gs.lines.reduce((s, l) => s + (l.cells[c]!.n ?? 0), 0)), hit = at && gs.lines[at.l]?.cells[at.c] ? at : null, live = (i: number) => gs.cols[i]!.to >= r.span.toDay && r.span.toDay === when.today;
   const tone = (n: number | null, want: number | null) => (n == null ? css.before : n === 0 ? css.nil : week && want ? (n >= want ? css.s3 : n >= want / 2 ? css.s2 : css.s1) : n === 1 ? css.s1 : n === 2 ? css.s2 : css.s3);
   const say = (l: number, c: number) => { const { n, want } = gs.lines[l]!.cells[c]!; return `${n == null ? "Before its first post" : n ? posts(n) : live(c) && !week ? "Nothing yet" : "Nothing"}${want ? `, goal ${want}` : ""}`; };
@@ -24,7 +24,7 @@ export function Gaps({ s: { g, r }, onOpen }: { s: Seen; onOpen: (title: string,
   return (
     <section>
       <div className={css.h}><h2>Gaps</h2></div>
-      <p className={css.lead}>{gs.empty.length ? <>Nothing went out {gs.lines.length > 1 && "anywhere "}on <b>{gs.empty.length} of {gs.of} days</b>: {listOf(empties.slice(-6).map((d) => d.replace(/ /g, "\u00a0")))}{empties.length > 6 ? ", and days before that" : ""}.</> : gs.of ? <>Something went out on every one of {gs.of} days.</> : <>The first day isn't over yet.</>}</p>
+      <p className={css.lead}>{gs.empty.length ? <>Nothing went out {gs.lines.length > 1 && "anywhere "}on <b>{gs.empty.length} of {gs.of} days</b>: {listOf(empties.slice(-6).map((d) => d.replace(/ /g, "\u00a0")))}{empties.length > 6 ? ", and days before that" : ""}.</> : <>Something went out on every one of {gs.of} days.</>}</p>
       <div className={css.gscroll} ref={box}><div className={css.gaps} style={{ "--n": gs.cols.length, "--least": week ? "15px" : gs.cols.length > 9 ? "9px" : "22px" } as CSSProperties} data-gaps data-fits={many <= 28 || undefined} onPointerMove={slide} onPointerLeave={(e) => { if (e.pointerType === "mouse") setAt(null); }}>
         <div className={css.gline}><span /><div className={css.marks} aria-hidden>{marks.map((m, i) => <span key={i} data-end={i > gs.cols.length * 0.86 || undefined}>{m}</span>)}</div><span className={css.gend}>Empty days</span></div>
         {gs.lines.map((l, i) => (
