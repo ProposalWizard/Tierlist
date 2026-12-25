@@ -280,16 +280,16 @@ def dad():
 #        maker, kbps, loudness (LUFS), sample rate, goes round
 TUNE = {
     "story-asks-piano": (asks_piano, 40, -20, 24000, False),
-    "story-answers-clarinet": (answers_clarinet, 40, -20, 24000, False),
-    "story-asks-clarinet": (asks_clarinet, 40, -20, 24000, False),
+    "story-answers-clarinet": (answers_clarinet, 32, -20, 24000, False),
+    "story-asks-clarinet": (asks_clarinet, 32, -20, 24000, False),
     "story-answers-piano": (answers_piano, 40, -20, 24000, False),
     "story-each": (each, 56, -19, 32000, False),
     "story-pair": (pair, 64, -19, 32000, False),
-    "story-hiding": (hiding, 32, -23, 22050, True),
+    "story-hiding": (hiding, 24, -23, 16000, True),
     "story-walkout": (walkout, 64, -18, 32000, False),
-    "story-under": (under, 32, -22, 22050, True),
+    "story-under": (under, 24, -22, 16000, True),
     "story-stab": (stab, 48, -18, 24000, False),
-    "story-dad": (dad, 32, -24, 22050, False),
+    "story-dad": (dad, 24, -24, 16000, False),
 }
 
 

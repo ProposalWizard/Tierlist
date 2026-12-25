@@ -169,7 +169,7 @@ export const PLACES: Record<string, PlaceSound> = {
   "training-ground/overcast": { feet: "soft", mix: { wind: all(-5) } },
   "training-ground/day": { feet: "soft", mix: { "air-day": all(-5), wind: at(-14) } },
   "training-ground/golden": { feet: "soft", mix: { "air-day": all(-6) }, spots: [now("birds", 6, 14, { first: 2 })] },
-  office: { feet: "soft", mix: { fridge: at(-3), wind: at(-14, { low: 500 }) }, spots: [now("shouts", 15, 35, { db: -30, low: 900 })] },
+  office: { feet: "soft", mix: { fridge: at(-3), night: at(-12, { low: 500 }) }, spots: [now("shouts", 15, 35, { db: -30, low: 900 })] },
   "dressing-room": { feet: "tile", mix: { pipes: at(-5) }, spots: [now("drip", 7, 16), now("pipe", 25, 50)] },
   "press-room": { feet: "soft", mix: { pub: at(-14, { low: 1500 }), fridge: at(-6) } },
   "tunnel/floodlit": { feet: "tile", mix: { "crowd-small": at(-5, { low: 480 }), pipes: at(-14) }, spots: [now("studs", 7, 15)] },
@@ -251,7 +251,7 @@ export const SCENES: Record<string, SceneSound> = {
   meeting: { at: [{ on: "He writes it down", cue: "pen" }, { on: "Vic opens it out", cue: "paper" }] },
   press: { at: [{ on: "Somebody writes it down", cue: "pen" }] },
   hut: { mix: { set: at(-15, { low: 1100 }) } },
-  tunnel2: { sounds: { "chant-who-are-ya": ["chant-who-are-ya", { db: -6, low: 700 }] }, at: [{ on: "WHO ARE YA? WHO ARE YA?", cue: ["chant-who-are-ya", { db: -5, low: 900 }] }] },
+  tunnel2: { sounds: { crowd: ["left-foot", { db: -13, low: 600 }], "chant-who-are-ya": ["chant-who-are-ya", { db: -6, low: 700 }] }, at: [{ on: "WHO ARE YA? WHO ARE YA?", cue: ["chant-who-are-ya", { db: -5, low: 900 }] }] },
   spot: { mix: { "crowd-small": all(-7) }, at: [
     { on: "The end that was singing has stopped", mix: { "crowd-small": all(-14) }, over: 0.8 },
     { on: "It starts up again. It's louder", cue: ["chant-who-are-ya", { db: -4 }], again: [5], mix: { "crowd-small": all(-5) }, must: true },
