@@ -17,6 +17,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { buildRoom } from "../world3d/roomsPlace";
 import { buildTransitionSet } from "./transitionSets";
+import { buildStorySetIn, isStoryPlaceIn } from "./storySetsIn";
 
 export interface SetOpts { shirt: string; trim: string; club: string; lamps: { intensity: number; color: string }; seed: number; night: boolean; /** The script's set.options (the transition sets: car, tier). */ options?: Record<string, string | number | boolean> }
 export interface BuiltSet { group: any; stadium: Stadium | null; update(t: number, dt: number): void; dispose(): void; /** Pieces still loading (the transition sets' trees): the director waits for them. */ ready?: Promise<void> }
@@ -31,6 +32,7 @@ const CUT_ROOM_INFO = {
 };
 
 export function buildSet(T: any, kit: StyleKit, tier: Quality3d, id: LocationId, o: SetOpts): BuiltSet {
+  if (isStoryPlaceIn(id)) { const s = buildStorySetIn(T, kit, id, o); s.group.name = `set:${id}`; return s; }
   const G = new T.Group();
   G.name = `set:${id}`;
   const disp: any[] = [];

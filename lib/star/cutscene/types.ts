@@ -39,7 +39,9 @@ export type LocationId =
   | "car" | "lounge" | "canteen" | "pub" | "street"
   // the transition clips (lib/star/transitions, 28 Nov 2026): your drive by the garden gate, your bay at the
   // training compound, your house's front door and hallway (set.options: car, tier)
-  | "driveway" | "car-bay" | "front-door";
+  | "driveway" | "car-bay" | "front-door"
+  // story mode's inside places (storySetsIn.ts)
+  | "kitchen";
 
 /** Time of day and feeling: sky, sun, grade (presets/moods.ts). */
 export type MoodId =
