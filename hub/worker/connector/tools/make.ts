@@ -22,7 +22,7 @@ export function readWords(a: z.output<z.ZodObject<typeof zSaid>>): T.Video["word
   const w = { ...(a.title !== undefined ? { title: a.title } : {}), ...(a.caption !== undefined ? { caption: a.caption } : {}), ...(a.hashtags ? { hashtags: a.hashtags.flatMap(readTags) } : {}), ...(a.first_comment !== undefined ? { firstComment: a.first_comment } : {}), ...(a.link !== undefined ? { link: a.link } : {}), ...(a.tags ? { tags: a.tags.map((t) => t.trim()).filter(Boolean) } : {}) }; return Object.keys(w).length ? w : null;
 }
 /** "Delete it" in a chat means put it away. Nothing is lost by that, so every answer says how it comes back. */
-const zAway = z.boolean().optional().describe("true puts it away (\"delete it\"), false brings it back"), zNew = z.boolean().optional().describe("Make a second one with this title"), zNewKind = z.boolean().optional().describe("Allow a hook or audience not on the list"), zHook = z.string().optional().describe("Kind of hook (Hot take, Number, Question, Story, Versus), not the opening line");
+const zAway = z.boolean().optional().describe("true: put away (\"delete it\"). false: bring back"), zNew = z.boolean().optional().describe("A second one with this title"), zNewKind = z.boolean().optional().describe("Allow a hook or audience not on the list"), zHook = z.string().optional().describe("Kind of hook (Hot take, Number, Question, Story, Versus), not the opening line");
 const awayWords = (what: string, kept: string | null, how: string, where: string) => [`Put away: ${what}.`, kept, `Nothing is lost. To bring it back: ${how} and away false, or here: ${where}`].filter(Boolean).join("\n");
 const blank = (s: string | undefined) => s !== undefined && /^(|none|no|nobody|clear|remove)$/i.test(s.trim());
 
@@ -33,10 +33,10 @@ function readCode(s: string): { num: number; kind: Kind | null } {
 }
 export const saveVideo = tool({
   name: "save_video", title: "Make or change a video", uses: ["video.create", "video.update", "video.working", "words.save", "video.archive"],
-  about: (d) => `Makes a new video on the plan, or changes one${d.can("videos") ? "" : " you brought, until somebody else works on it"}: title, stage, who makes it, due day, hook, series, note${d.may("words.save") ? ", the words to post with" : ""}.${d.may("video.working") ? " working tells everyone what is being done on it right now (\"making the images, posting tonight\")." : ""}`,
+  about: (d) => `Makes a new video on the plan, or changes one${d.can("videos") ? "" : " you brought, until somebody else works on it"}: stage, day, who makes it, note${d.may("words.save") ? ", words to post with" : ""}.${d.may("video.working") ? " working tells everyone what is being done on it right now (\"making the images, posting tonight\")." : ""}`,
   fits: (d) => ({ hide: [...(d.may("video.working") ? [] : ["working"]), ...(d.may("words.save") ? [] : ["words"])] }),
   args: z.strictObject({
-    video: z.string().optional().describe(`The one to change: ${VIDEO}`), title: z.string().optional(), code: z.string().optional().describe("The number a new one must get, like 218. Left out: the next free one"), kind: zKind, stage: z.enum(STAGES).optional(), who: z.string().optional().describe("A name, \"me\" or \"nobody\""), day: z.string().optional().describe("Due: friday, 2026-12-31 or \"none\""), time: z.string().optional(),
+    video: z.string().optional().describe(`The one to change: ${VIDEO}`), title: z.string().optional(), code: z.string().optional().describe("The number for a new one, like 218. Left out: the next free"), kind: zKind, stage: z.enum(STAGES).optional(), who: z.string().optional().describe("A name, \"me\" or \"nobody\""), day: z.string().optional().describe("Due: friday, 2026-12-31 or \"none\""), time: z.string().optional(),
     hook: zHook, series: z.string().optional(), audience: z.string().optional(), new_kind: zNewKind, note: z.string().optional(), working: z.string().optional(), accounts: z.array(z.string()).optional().describe("Where it will go"), words: z.strictObject(zSaid).optional().meta({ ...BRIEF, description: "To post with: title, caption, hashtags (list), first_comment, link, tags (list)" }), away: zAway, new: zNew,
   }),
   run: (d, a) => {
@@ -140,7 +140,7 @@ function shelve(d: Desk, a: { to: string; id: string | undefined; title: string 
 const FOR = ["version", "cover", "clip", "example", "whiteboard", "page"] as const, MB = 1024 ** 2;
 export const upload = tool({
   name: "upload", title: "Upload a file", uses: ["file.start"],
-  about: (d) => `Gives a one-use link and the exact command to send a file from this computer: ${d.can("upload") ? "a new version of a video, its cover, " : ""}a clip to cut from (it lands on the video's whiteboard), the file of a saved example, or a picture for a whiteboard or page.`,
+  about: (d) => `Gives a one-use link and the exact command to send a file from this computer: ${d.can("upload") ? "a new version of a video, its cover, " : ""}a clip to cut from, the file of a saved example, or a picture for a whiteboard or page.`,
   fits: (d) => (d.can("upload") ? {} : { only: { for: FOR.slice(2) } }),
   args: z.strictObject({ for: z.enum(FOR).optional(), to: z.string().describe("The video, or the id of the example, whiteboard or page"), files: z.array(z.string()).optional().describe("Paths. Several pictures make one static"), bytes: z.number().int().optional().describe("Size. Needed over 100 MB"), note: z.string().optional().describe("What changed") }),
   run: (d, a) => {

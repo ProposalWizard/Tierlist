@@ -127,7 +127,17 @@ export function theVideo(d: Desk, said: string, sure = false, back = false): T.V
   const words = tidy(q).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1 && !/^(the|video|short|long|static|one|about|and|of)$/.test(w)), away = words.length && (back || !r.close.length) ? d.ask("videos.list", { archived: true }).filter((v) => words.every((w) => v.title.toLowerCase().includes(w))).slice(0, 6) : [];
   if (away.length === 1 && back) return away[0]!; if (away.length === 1) throw oops("gone", `${called(away[0]!)} was put away.${d.may("video.archive") ? ` To bring it back: save_video with video "${away[0]!.kind} ${away[0]!.code}" and away false.` : ""}`);
   if (away.length) throw oops("gone", part(`${r.why} These were put away. Say which, by its number:`, away.map((v) => videoLine(d, v)))!);
-  throw oops("gone", r.close.length ? `${r.why} It could be ${either(r.close.map((v) => called(v, 60)))}. Use its number.` : `${r.why} Use find to look for it.`);
+  const near = r.close.length ? [] : nearest(q, d.ask("videos.list", {}), (v) => v.title); throw oops("gone", r.close.length ? `${r.why} It could be ${either(r.close.map((v) => called(v, 60)))}. Use its number.` : near.length ? `${r.why} The nearest: ${either(near.map((v) => called(v, 60)))}. Use its number.` : `${r.why} Use find to look for it.`);
+}
+/** The words that say something about a title. Nobody is looking for "the". */
+const wordsOf = (s: string): string[] => [...new Set(tidy(s).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => (w.length > 2 || /\d/.test(w)) && !/^(the|and|for|with|from|that|this|was|were|are|who|what|how|why|when|our|one|about|video|short|long|static)$/.test(w)))];
+/** How many letters have to change to make one word the other. */
+function lettersOff(a: string, b: string): number { let row = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j]! + 1, next[j - 1]! + 1, row[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; } return row[b.length]!; }
+const alike = (a: string, b: string): number => (a === b ? 1 : a.length < 4 || b.length < 4 ? 0 : a.startsWith(b) || b.startsWith(a) ? 0.9 : Math.abs(a.length - b.length) <= 2 && lettersOff(a, b) <= (Math.min(a.length, b.length) > 5 ? 2 : 1) ? 0.8 : 0);
+/** What comes closest to a few words, for when nothing has them all: by the words they share, also with a letter wrong. A word that stands in half the titles counts for little. */
+export function nearest<X>(said: string, all: readonly X[], text: (x: X) => string, most = 3): X[] {
+  const words = wordsOf(said.slice(0, 200)).slice(0, 12), rows = words.length ? all.map((x) => ({ x, has: wordsOf(text(x)) })) : [], hits = words.map((w) => rows.map((r) => Math.max(0, ...r.has.map((y) => alike(w, y))))), rare = hits.map((h) => 1 / Math.log2(2 + h.filter(Boolean).length));
+  const got = rows.map((r, i) => ({ x: r.x, n: hits.reduce((sum, h, k) => sum + h[i]! * rare[k]!, 0) })).filter((r) => r.n > 0).sort((x, y) => y.n - x.n); return got.filter((r) => r.n >= got[0]!.n / 2).slice(0, most).map((r) => r.x);
 }
 /** One of a video's versions: "3", "v3", "version 3", "latest", "approved", or its id. */
 export function theVersion(v: T.VideoCard, versions: readonly T.VersionView[], said: string | undefined): T.VersionView | null {

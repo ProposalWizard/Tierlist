@@ -244,3 +244,47 @@ describe("\"schedule 7 for friday at 6\", and there is no video yet", () => {
     expect(await say(me, "save_video", { video: "short 7", day: "friday", time: "18:00", accounts: ["tiktok"] })).toMatch(/planned Fri 1 Jan 18:00/); expect(await no(me, "prepare_post", { video: "short 7", day: "friday", time: "18:00" })).toBe(`${what}Its day is held already: planned for Fri 1 Jan 18:00.`);
   });
 });
+
+describe("finding things without guessing", () => {
+  const LOOKED = "in videos (titles, numbers, notes, series, scripts), pages, whiteboards, examples, partners, accounts and posts that are out, not in what was put away.";
+  it("nothing found says where it looked, and which titles come closest", async () => {
+    const near = await say(me, "find", { search: "raphina leeds" }), [a, b, c, ...rest] = near.split("\n"); expect(a).toBe(`Nothing found for "raphina leeds". Looked for exactly these words, in this order, ${LOOKED}`); expect(b).toBe("The nearest titles:");
+    expect(c).toMatch(/^- short 001 "Why Raphinha left Leeds for less money 1" · review · /); expect(rest).toHaveLength(1); expect(rest[0]).toMatch(/^- long 001 "Why Raphinha left Leeds/);
+    // One word that isn't anywhere, and nothing like it: no guesses.
+    expect(await say(me, "find", { search: "zzz" })).toBe(`Nothing found for "zzz". Looked for that ${LOOKED}\nTry fewer or other words.`); expect(await say(me, "find", { search: "the and with" })).toMatch(/\nTry fewer or other words\.$/);
+    // Asked for one stage, the nearest may stand at another one: its line says so.
+    expect(await say(me, "find", { search: "Haalnd", stage: "making", kind: "short" })).toMatch(/^Nothing found for "Haalnd" in: Videos at Making \(Short\)\. Looked for that in their titles, numbers, notes, series, scripts and pages, not in what was put away\.\nThe nearest titles:\n- short 004 "Could prime Haaland stop the asteroid 4" · review · /);
+    expect(await no(me, "open", { what: "rafinha leeds" })).toBe('There is no video called "rafinha leeds". The nearest: short 001 "Why Raphinha left Leeds for less money 1" or long 001 "Why Raphinha left Leeds for less money 9". Use its number.');
+  });
+  it("a series is found by its name, and a wrong name shows the ones there are", async () => {
+    await say(me, "save_video", { video: "short 7", series: "How We Made The Game" }); expect(await say(me, "find", { what: "videos", search: "how we made" })).toMatch(/^Videos \(1\), .*\n- short 007 /); const t = await say(me, "find", { what: "videos", search: "football icebergs" }); expect(t).toMatch(/\nOur series: .*"How We Made The Game"/);
+    expect(await say(me, "find", { what: "partners", search: "Zlatan" })).toBe('Nothing found for "Zlatan". Looked for that in their names, ideas, platforms and states, not in what was put away.\nTry fewer or other words.'); expect(await say(me, "find", { what: "whiteboards" })).toBe("There are no whiteboards in Knowitball yet.");
+  });
+  it("\"what did Game-dev send, and was anything made from it?\"", async () => {
+    const game = d.key({ kind: "bot", label: "Game-dev", job: "game" }, [d.ids.harry, "harry"]), LINK = "https://www.tiktok.com/@somebody/video/730000000000000000"; await say(game, "save_video", { title: "Snow in the match engine", kind: "short" }); d.clock.now += HOUR; const idea = /\b(v[a-hj-km-np-z2-9]{9})\b/;
+    const ex = [await say(game, "save_example", { link: `${LINK}1`, title: "The slow walk" }), await say(game, "save_example", { link: `${LINK}2`, title: "Nobody saw it" })].map((t) => /\b(w[a-hj-km-np-z2-9]{9})\b/.exec(t)![1]!); await say(game, "write", { to: "page", title: "What is new in the game", text: "Snow. Rain." }); d.clock.now += HOUR; f.r.answers.forget();
+    // One became a video that is out, the idea is being made, and nobody used the other one.
+    await say(me, "save_example", { id: ex[0], video: "short 3" }); await say(me, "mark_posted", { video: "short 3", accounts: ["Harry"], link: "https://www.facebook.com/reel/123456789012345", day: "today", views: 54_000 }); await say(me, "save_video", { video: "short 013", stage: "making", who: "Mikey" });
+    const t = await say(me, "find", { by: "Game-dev" }); expect(t.split("\n")).toEqual([
+      `Added by Game-dev (4), newest first. Link: ${SITE}/knowitball/video/ID`, expect.stringMatching(/^- example "Nobody saw it" · not used for a video yet · w\w+ · 1 hour ago$/), expect.stringMatching(/^- example "The slow walk" · used for short 003 "Real Madrid 2018[^"]*" \(posted, 54K views\) · w\w+ · 1 hour ago$/),
+      expect.stringMatching(/^- page "What is new in the game" · d\w+ · 1 hour ago$/), expect.stringMatching(/^- short 013 "Snow in the match engine" · making · Mikey · v\w+ · 2 hours ago$/)].sort((x, y) => (typeof x === "string" ? -1 : typeof y === "string" ? 1 : 0)));
+    // However it is asked, and by the bot itself. Harry made its key, and still it is not Harry's.
+    for (const [k, a] of [[me, { who: "game-dev" }], [game, { who: "me" }], [game, { by: "me" }]] as const) expect((await say(k, "find", a)).split("\n").slice(1).sort(), JSON.stringify(a)).toEqual(t.split("\n").slice(1).sort());
+    const his = await say(me, "find", { by: "Harry", limit: 50 }); expect(his).toMatch(/^Added by Harry \(\d+\), newest first\. Bots have a list of their own: Game-dev\. Link: /); expect(his).not.toMatch(/Snow|slow walk|new in the game/); expect(his).toMatch(/\n- version 1 of short 001 "[^"]*" \(review\) · needs a yes · r\w+ · 2 hours ago/);
+    expect(await say(me, "find", { by: "Game-dev", what: "examples", search: "nobody" })).toMatch(/^Added by Game-dev \(1\), newest first\.\n- example "Nobody saw it"/); expect(await say(me, "find", { by: "Game-dev", stage: "making" })).toMatch(new RegExp(`\\(1\\).*\\n- short 013 .*${idea.exec(t)![1]}`)); expect(await say(me, "find", { by: "Game-dev", what: "partners" })).toBe("Added by Game-dev: nothing that fits. Without the rest of the question there are 4 things.");
+    // Newest first over everybody, a few at a time.
+    const all = await say(me, "find", { by: "anyone", limit: 2 }), more = /\n(\d+) more: ask again with from 2, or narrow it down\.$/.exec(all); expect(all).toMatch(/^Added \(\d+\), newest first\..*\n- .* · Game-dev, 1 hour ago\n- .* · Game-dev, 1 hour ago\n/); expect(Number(more?.[1])).toBeGreaterThan(5); expect(await say(me, "find", { by: "anyone", limit: 2, from: 2 })).toMatch(/\n\d+ more: ask again with from 4/);
+    expect(await no(me, "find", { by: "Zlatan" })).toBe("There is nobody called Zlatan here. People here: Harry, Mikey, Sam, Vee. Bots: Game-dev."); expect(await say(me, "find", { by: "Sam" })).toBe("Sam has not added anything yet.");
+  });
+  it("who means who makes the video, and the answer says so when there is none", async () => {
+    expect(await say(me, "find", { who: "Sam" })).toBe("Videos that Sam makes: none. who means who makes the video. For what somebody added, use by."); expect(await say(me, "find", { who: "me", stage: "review" })).toMatch(/^Videos at Review that Mikey makes \(\d+\), last changed first\./); expect(await say(me, "find", { limit: 2, stage: "review" })).toMatch(/\n4 more: ask again with from 2, or narrow it down\.$/);
+  });
+  it("a bot's \"me\" is never the person who made its key", async () => {
+    const game = d.key({ kind: "bot", label: "Game-dev", job: "game" }, [d.ids.harry, "harry"]), NO = 'A bot is nobody\'s "me". Say a name: Harry, Mikey or Sam.'; expect(await no(game, "save_video", { title: "Rain in the game", kind: "short", who: "me" })).toBe(NO); expect(await no(grok, "results", { who: "me" })).toBe(NO);
+    // The one that makes Mikey's videos works for him, so there it is him.
+    expect(await say(d.key({ kind: "bot", label: "Mikey-computer", job: "maker" }), "save_video", { title: "Rain in the game", kind: "short", who: "me" })).toMatch(/· Mikey ·/);
+  });
+  it("Harry's phone is Harry: the person always comes first", async () => {
+    const phone = d.key({ kind: "claude", label: "Harry-phone" }, [d.ids.harry, "harry"]); await say(phone, "write", { to: "page", title: "Boot money", text: "Who pays for them" }); expect(await say(me, "find", { what: "pages", search: "boot money" })).toMatch(/· Harry \(through Harry-phone\), /); expect(await say(me, "find", { by: "Harry", what: "pages" })).toMatch(/^Added by Harry \(1\).*\n- page "Boot money"/); expect(await say(me, "find", { by: "Harry-phone" })).toMatch(/\n- page "Boot money"/);
+  });
+});
