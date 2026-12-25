@@ -24,15 +24,16 @@ const Line = ({ text, says, secret }: { text: string; says?: string; /** Long an
 function IPhone() {
   return (
     <>
-      <p>Set it up once, in the <b>Shortcuts</b> app that is already on your iPhone. Then it's <b>Share</b>, <b>Save to hub</b> in TikTok, YouTube or any app.</p>
+      <p>Set it up once, in the <b>Shortcuts</b> app that is already on your iPhone.</p>
+      {/* The Share Sheet is turned on before the first action is added: that action then takes what was shared by itself. */}
       <Steps>
-        <li>Open <b>Shortcuts</b> and tap <b>+</b>.</li>
+        <li>Open <b>Shortcuts</b> and tap <b>+</b>. Tap the name at the top and call it <b>Save to hub</b>.</li>
+        <li>Tap <b>ⓘ</b> and turn on <b>Show in Share Sheet</b>.</li>
         <li>Search for <b>Get URLs from Input</b> and tap it.</li>
         <li>Search for the action <b>URL</b> and tap it. Paste this in its box, then tap <b>URLs</b> above the keyboard.<Line text={`${location.origin}/save?url=`} /></li>
         <li>Search for <b>Open URLs</b> and tap it.</li>
-        <li>Tap the name at the top and call it <b>Save to hub</b>. Then tap <b>ⓘ</b> and turn on <b>Show in Share Sheet</b>.</li>
       </Steps>
-      <p className="dim s">Can't see it after Share? Swipe to the end of the list and tap More.</p>
+      <p>Then, in TikTok, YouTube or any app: <b>Share</b>, <b>More</b>, and <b>Save to hub</b> at the end of the list.</p>
     </>
   );
 }
