@@ -36,7 +36,7 @@ export const today = tool({
     const text = parts(
       `${line(d.space.name, 40)}, ${d.when(d.now)} in London.${t.nothingToday ? " Nothing has gone out today and nothing is booked." : ""}`,
       part("OUT TODAY", wentOut(d, r, d.today), 10),
-      part(d.may("post.approve") ? `NEEDS A YES (${d.yes} can say it; here you may only pass on ${line(d.who.name, 40)}'s own)` : `NEEDS A YES (${d.yes} says it on the site, a yes in this chat doesn't count: ${d.url()})`, t.needYes.map((p) => postLine(d, p, { state: false })), 8, "calendar shows them all"),
+      part(!d.here ? `NEEDS A YES (${d.yes} says it on the site, a yes in this chat doesn't count: ${d.url()})` : d.there ? `NEEDS A YES (${d.here} can say it here, ${d.there} on the site: ${d.url()})` : `NEEDS A YES (${d.here} can say it here)`, t.needYes.map((p) => postLine(d, p, { state: false })), 8, "calendar shows them all"),
       part("POST BY HAND NOW (open the post for the file and the words)", t.byHand.map((p) => dots(p.id, called(p.video, 60), places(p.targets.filter((x) => x.state === "hand").map((x) => x.account)))), 8),
       part("DID NOT GO OUT", t.failed.map((p) => postLine(d, p)), 6),
       part("COMING UP", t.next.map((p) => postLine(d, p, { state: false })), 8, "calendar"),

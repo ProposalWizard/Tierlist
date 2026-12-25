@@ -3,7 +3,7 @@ import type * as T from "../../shared/types";
 import { tidyEnd } from "../../shared/page";
 import { ago } from "../../shared/time";
 import { action, has, needle, newId, oops, query, z, zId, zMaybe, type Ctx } from "./kit";
-import { findVideo, label, pushStage } from "./videos";
+import { findVideo, label, mine, pushStage, putAway } from "./videos";
 import { videoCards } from "./views";
 
 const doc = (c: Ctx, id: string) => { const d = c.t.docs.get(id); if (!d) throw oops("gone", "That page is gone."); return d; };
@@ -37,7 +37,7 @@ export const docRules = {
   "doc.save": action(z.object({ id: zId.optional(), videoId: zId.nullable().optional(), kind: z.enum(["script", "page"]).optional(), title: z.string().trim().max(200).optional(), body: z.string().max(300_000).optional(), rev: z.number().int().min(0).optional(), keep: z.boolean().optional() }).strict(), {}, (c, a) => {
     const v = a.videoId ? findVideo(c, a.videoId) : null, kind = a.kind ?? (v ? "script" : "page");
     let d = a.id ? doc(c, a.id) : v && kind === "script" ? c.t.docs.first("videoId=? AND kind='script' AND archivedAt IS NULL ORDER BY at", v.id) : null;
-    if (c.who.only && !c.who.only.includes("script") && (v || d?.videoId)) throw oops("no", `${c.who.label ?? "This key"} can write pages, not a video's script. Leave a note on the video instead.`);
+    if (c.who.only && !c.who.only.includes("script")) { const me = c.who.label ?? "This key"; if (d ? d.kind === "script" : v && kind === "script") throw oops("no", `${me} can write pages, not a video's script. Leave a note on the video instead.`); if (d?.videoId && !mine(c, d)) throw oops("no", `${me} can only change a video's page when it wrote that page itself.`); }
     const was = tidyEnd(d?.body ?? ""), other = a.body !== undefined && tidyEnd(a.body) !== was;
     if (d) {
       if (a.rev !== undefined && a.rev !== d.rev && other) throw oops("clash", `${whoWrote(c, d)} changed this ${ago(d.changedAt, c.now)}. ${c.who.via === "site" ? "Open it again to see the new version, then put your change in." : 'Read it again, then save with its "rev" number.'}`);
@@ -53,7 +53,9 @@ export const docRules = {
     }
     return d;
   }),
-  "doc.archive": action(z.object({ id: zId, on: z.boolean().default(true) }).strict(), { site: true }, (c, a) => { doc(c, a.id); c.db.run("UPDATE docs SET archivedAt=? WHERE id=?", a.on ? c.now : null, a.id); c.touch("docs", "videos"); return { ok: true }; }),
+  /** Puts a page away, or brings it back (`on: false`). A bot that can't write scripts can only do that with a page it wrote itself. */
+  "doc.archive": action(z.object({ id: zId, on: z.boolean().default(true) }).strict(), {}, (c, a) => { const d = doc(c, a.id); if (c.who.only && !c.who.only.includes("script") && !mine(c, d)) throw oops("no", `${c.who.label ?? "This key"} can only put away a page it wrote itself.`); if (!!d.archivedAt === a.on) return { ok: true };
+    c.db.run("UPDATE docs SET archivedAt=? WHERE id=?", a.on ? c.now : null, d.id); putAway(c, `page "${d.title}"`, a.on, d.videoId); c.touch("docs", "videos"); return { ok: true }; }),
   /** Brings an older version back. The text it replaces goes in the history, so this can always be undone. */
   "doc.restore": action(z.object({ id: zId, revId: zId }).strict(), {}, (c, a) => { const d = doc(c, a.id), r = c.t.docRevs.get(a.revId); if (!r || r.docId !== d.id) throw oops("gone", "That older version is gone."); return write(c, d, { body: r.body }, true); }),
   /** Two people changed the same words and the one asking gives way: their text goes in the history, and the page stays as it is. */

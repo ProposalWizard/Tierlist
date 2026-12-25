@@ -6,6 +6,7 @@
 import { RULES, type ActionName, type ArgsOf, type ResultOf, type RuleName } from "../../core/areas";
 import { guard, oops, type Actor, type Def, type z } from "../../core/kit";
 import { KIND_NAMES, PLATFORM, STAGE_NAMES, type Kind, type Platform } from "../../../shared/lists";
+import type { JOB_WORDS } from "../../../shared/jobs";
 import { ago, clockOf, dayOf, daysBetween, niceDay, short } from "../../../shared/time";
 import type * as T from "../../../shared/types";
 
@@ -32,8 +33,20 @@ export class Desk {
   name(id: string | null | undefined): string { return !id ? "nobody" : id === "hub" ? "the hub" : line(this.basics.people.find((p) => p.id === id)?.name ?? "someone", 40); }
   /** "Mikey", "Mikey's Claude", "Grok" */
   by(x: { by: string; via: T.Via; label?: string | null }): string { return x.label ? line(x.label, 60) : x.via === "claude" ? `${this.name(x.by)}'s Claude` : this.name(x.by); }
+  /** Has its job this word (shared/jobs.ts)? A chat that may do everything has them all. */
+  can(word: Exclude<(typeof JOB_WORDS)[number], "team">): boolean { return !this.who.only || this.who.only.includes(word); }
+  /** Does this chat have this tool? An answer never names one that it doesn't have. */
+  has(name: string): boolean { const t = TOOLS.get(name); return !!t && sees(t, this); }
+
+  private get sayers(): T.Person[] { return this.basics.people.filter((x) => x.canApprove && x.role !== "viewer" && !x.goneAt); }
   /** Who can say yes: "Harry or Mikey" */
-  get yes(): string { const p = this.basics.people.filter((x) => x.canApprove && !x.goneAt).map((x) => line(x.name, 40)); return p.length ? either(p) : "Someone who may approve"; }
+  get yes(): string { const p = this.sayers.map((x) => line(x.name, 40)); return p.length ? either(p) : "Someone who may approve"; }
+  /** This is a bot that works for the whole team: it may pass on the yes of anybody who can say yes, and has to say whose it is. */
+  get team(): boolean { return !!this.who.only?.includes("team"); }
+  /** Who can say yes right here in the chat. Null: nobody, it has to be on the site. */
+  get here(): string | null { return !this.may("post.approve") ? null : this.team ? this.yes : line(this.who.name, 40); }
+  /** Who can say yes, but only on the site. */
+  get there(): string | null { const p = this.sayers.filter((x) => !this.here || (!this.team && x.id !== this.who.personId)).map((x) => line(x.name, 40)); return p.length ? either(p) : null; }
 
   url(path = ""): string { return `${this.site}/${this.space.handle}${path ? `/${path}` : ""}`; }
   /** "Thu 31 Dec 18:00", and which day that is when it is close. */
@@ -99,10 +112,14 @@ export const VIDEO = "\"047\", \"long 14\", id, title or link";
 /** An input whose parts are said in its description, not spelled out: every letter of a tool is paid for in every chat. What is sent is checked all the same. */
 export const BRIEF = { brief: true } as const;
 export interface Tool {
-  name: string; title: string; about: string; args: z.ZodObject;
+  name: string; title: string; /** When to use it. One that not every key can use in the same way says it differently for each. */ about: string | ((d: Desk) => string); args: z.ZodObject;
+  /** What this chat can't use is left out of what it is shown: whole inputs, and choices of one. It costs nothing there, and nobody is sent to something that will be refused. */ fits?: (d: Desk) => { hide?: string[]; only?: Record<string, readonly string[]> };
   /** The actions it can use. None: it only reads. A chat sees the tool when it may use at least one of them. */
   uses: readonly ActionName[];
   run: (d: Desk, a: never) => Said;
 }
-export const tool = <S extends z.ZodObject>(t: Omit<Tool, "args" | "run"> & { args: S; run: (d: Desk, a: z.output<S>) => Said }): Tool => t as unknown as Tool;
+const TOOLS = new Map<string, Tool>();
+export const tool = <S extends z.ZodObject>(t: Omit<Tool, "args" | "run"> & { args: S; run: (d: Desk, a: z.output<S>) => Said }): Tool => { const it = t as unknown as Tool; TOOLS.set(it.name, it); return it; };
+/** Seen when this chat may use at least one of the things it does. So a chat that may not pass on a yes has no yes tool: what it gets ready says who can, and where. A key that can't look around (the save button's) only gets to save. */
+export const sees = (t: Tool, d: Desk): boolean => (!d.may("videos.list") ? t.name === "save_example" && d.may("swipe.save") : !t.uses.length || t.uses.some((u) => d.may(u)));
 export { oops };

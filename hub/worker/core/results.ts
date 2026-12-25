@@ -9,7 +9,7 @@ import type * as T from "../../shared/types";
 import { action, newId, oops, query, z, zDay, zId, zText, type Ctx } from "./kit";
 import { NO_AGES, NO_NUMBERS, sameAsLogged, wentWithout } from "./posts";
 import { fillAges, keepReading, typedNumbers } from "./readings";
-import { each, posterOf, postViews, urlOf, videoCards } from "./views";
+import { each, posterOf, postViews, SHOWN, urlOf, videoCards } from "./views";
 import { addDays } from "../../shared/time";
 import { choicesOf } from "./settings";
 import { tidyTags } from "../../shared/words";
@@ -145,7 +145,7 @@ export const resultRules = {
    */
   "calendar.range": query(["posts", "results", "videos", "accounts"], z.object({ from: zDay, to: zDay }).strict(), (c, a) => {
     const lo = c.moment(a.from, "00:00"), hi = c.moment(addDays(a.to, 1), "00:00"); if (hi - lo > 100 * DAY) throw oops("bad", "Ask for three months at most.");
-    const posts = postViews(c, c.t.posts.where("state<>'cancelled' AND at>=? AND at<? ORDER BY at LIMIT 500", lo, hi)), loose = postViews(c, c.t.posts.where("state='draft' AND at IS NULL ORDER BY madeAt LIMIT 60"));
+    const posts = postViews(c, c.t.posts.where(`state<>'cancelled' AND at>=? AND at<? AND (state<>'draft' OR ${SHOWN}) ORDER BY at LIMIT 500`, lo, hi)), loose = postViews(c, c.t.posts.where(`state='draft' AND at IS NULL AND ${SHOWN} ORDER BY madeAt LIMIT 60`));
     type Out = { id: string; accountId: string; videoId: string | null; targetId: string | null; kind: (typeof KINDS)[number]; title: string; at: number; link: string | null; source: string; code: string | null; who: string | null; views: number | null; thumb: string | null };
     const pub = c.db.all<Out>("SELECT p.id,p.accountId,p.videoId,p.targetId,p.kind,coalesce(v.title,p.title) title,p.at,p.link,p.source,v.code code,v.who who,p.views,p.thumb FROM published p LEFT JOIN videos v ON v.id=p.videoId WHERE p.goneAt IS NULL AND p.at>=? AND p.at<? ORDER BY p.at LIMIT 2000", lo, hi);
     const numbers = Object.fromEntries(each<{ id: string; targetId: string; views: number | null }>(c, posts.flatMap((p) => p.targets.filter((t) => t.state === "done").map((t) => t.id)), (l) => `SELECT id,targetId,views FROM published WHERE targetId IN (${l})`).map((r) => [r.targetId, { id: r.id, views: r.views }])) as Record<string, { id: string; views: number | null }>;

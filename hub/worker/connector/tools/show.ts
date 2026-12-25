@@ -60,8 +60,8 @@ export function postFull(d: Desk, p: T.PostView, o: { said?: boolean } = {}): st
 const newest = (d: Desk, p: T.PostView): number | null => { const k = d.ask("video.find", { q: p.video.id }).video?.latest?.n ?? 0; return k > p.version.n ? k : null; };
 /** The line at the end of every draft: who has to say yes, and where. A chat that may not pass one on hears that here, before anybody says yes to it in vain. */
 export const askYes = (d: Desk, p: T.PostView | { video: { id: string } }) => {
-  const at = d.url(`video/${p.video.id}?tab=post`); if ("targets" in p && stuck(p)) return `A yes can't go through before that is fixed. After that ${d.yes} can say it ${d.may("post.approve") ? "here in the chat, or " : ""}on the site: ${at}`; if (!d.may("post.approve")) return `Nothing goes out until a person says yes on the site. A yes in this chat doesn't count. ${d.yes} can say it here: ${at}`;
-  return `Nothing goes out until a person says yes. ${d.yes} can do that here: ${at}\nOr, when ${line(d.who.name, 40)} says yes here in the chat to exactly this, use approve with their own words.`;
+  const at = d.url(`video/${p.video.id}?tab=post`), { here, there } = d; if ("targets" in p && stuck(p)) return `A yes can't go through before that is fixed. After that ${!here ? `${d.yes} can say it on the site` : there ? `${here} can say it here in the chat, or ${there} on the site` : `${here} can say it here in the chat or on the site`}: ${at}`; if (!here) return `Nothing goes out until a person says yes on the site. A yes in this chat doesn't count. ${d.yes} can say it here: ${at}`;
+  return `Nothing goes out until a person says yes. When ${here} says it here in the chat to exactly this, use approve with ${d.team ? "their own words, and from for who it was" : `${here}'s own words`}. ${there ? `${there} can say it on the site` : "It can be said on the site too"}: ${at}`;
 };
 /** One live post with its numbers. */
 export function outLine(d: Desk, p: T.Published, o: { title?: boolean; /** Times normal, from `scoresOf`. */ times?: number | null } = {}): string {

@@ -109,7 +109,7 @@ describe("the history", () => {
   it("follows a post, with dates that stay true", () => {
     const { w, v, yt, acc, news, read } = told(), tt = acc("tiktok", "Knowit: Daily"), tick = () => { w.clock.now += 60_000; }; w.upload(mikey, v.id); news();
     tick(); const p = w.as(claude, "post.prepare", { videoId: v.id, day: "2026-12-29", time: "18:00", accounts: [{ accountId: yt.id }, { accountId: tt.id }] }); expect(news()).toEqual(["Mikey's Claude: Got a post ready for Tue 29 Dec, 18:00"]);
-    tick(); w.as(trusted, "post.approve", { id: p.id, said: "yes, post it" }); expect(news()).toEqual(['Mikey\'s Claude: Said yes to the post for Tue 29 Dec, 18:00 (Passed on by Mikey\'s Claude: "yes, post it")', "Mikey's Claude: Approved version 1"]);
+    tick(); w.as(trusted, "post.approve", { id: p.id, said: "yes, post it" }); expect(news()).toEqual(['Mikey: Said yes to the post for Tue 29 Dec, 18:00 (Passed on by Mikey\'s Claude: "yes, post it")', "Mikey: Approved version 1"]);
     tick(); w.as(harry, "post.move", { id: p.id, day: "2027-01-04", time: "19:00" }); tick(); w.as(helper, "post.move", { id: p.id, day: "2026-12-28", time: "19:30" });
     expect(news()).toEqual(["Sam: The post needs a new yes (The time changed.)", "Sam: Moved the post to Mon 28 Dec, 19:30", "Harry: Moved the post to Mon 4 Jan, 19:00"]);
     w.clock.now = Date.parse("2026-12-28T20:00:00Z"); w.in((c) => postMissed(c, p.id)); expect(news()).toEqual(["The hub: Nobody said yes in time"]);
