@@ -99,6 +99,8 @@ export interface Director {
   cameras(): CameraTrack[];
   /** Where the camera stands and looks at the last drawn frame (the editor's free camera reads it). */
   cameraPose(): { pos: Vec3; look: Vec3; fov: number };
+  /** Where a part of somebody is at the last drawn frame, world metres (the talk's bubble and camera follow his head); null: nobody by that id. */
+  partAt(id: string, part: import("./types").BodyPart): Vec3 | null;
   /** An overhead read of the set for the editor's mini-map: people at the last frame, the key light's direction. */
   layout(): { people: { id: string; x: number; z: number }[]; sunDir: Vec3; bounds?: { min: Vec3; max: Vec3 } };
   dispose(): void;
@@ -1282,6 +1284,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     setStyleDef(d) { given = d; restyle(); },
     cameras: () => C.cameras,
     cameraPose: () => ({ pos: [...lastPose.pos] as Vec3, look: [...lastPose.look] as Vec3, fov: lastPose.fov }),
+    partAt: (id, part) => { const a = cast.get(id)?.actor; if (!a) return null; const p = a.point(part as never); return [p.x, p.y, p.z]; },
     layout: () => ({
       people: Array.from(cast.values()).map((c) => { const p = c.actor.point("head"); return { id: c.id, x: p.x, z: p.z }; }),
       sunDir: [...def.sunDir] as Vec3,
