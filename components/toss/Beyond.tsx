@@ -1,7 +1,10 @@
 /** Beyond the fence: the nine worlds still to come, as evening turns to night. Drawn, so it costs no download. */
 import type { ReactNode } from "react";
+import type { SetId } from "../../lib/toss/types";
+import { WORLDS } from "../../lib/toss/worlds";
+import { ART } from "./worlds";
 
-const W = 390, STEP = 172, TOP = 210, N = 9, H = TOP + STEP * N + 190;
+const W = 390, STEP = 172, TOP = 210;
 /** Each is drawn standing on y = 0, going up to about -120; `lit` are the lamps and windows. */
 interface Far { d: string; line?: string; lit?: [number, number, number, number][]; more?: ReactNode }
 const terrace = (x: number, n: number, w: number, h: number) => { let d = ""; for (let i = 0; i < n; i++) { const a = x + i * w; d += `M${a} 0V${-h}L${a + w / 2} ${-h - 24}L${a + w} ${-h}V0ZM${a + w * 0.72} ${-h}V${-h - 32}h9V${-h}Z`; } return d; };
@@ -32,10 +35,11 @@ const mix = (a: number[], b: number[], k: number) => `rgb(${a.map((x, i) => Math
 const tone = (i: number) => (i < 4 ? mix([62, 40, 26], [38, 30, 44], i / 4) : mix([38, 30, 44], [15, 18, 33], (i - 4) / 4));
 const DOTS = Array.from({ length: 46 }, (_, i) => [(i * 137.5) % W, ((i * i * 53.3) % 760) + 6, 0.5 + ((i * 7) % 5) * 0.16]);
 
-export function Beyond({ names }: { names: string[] }) {
-  const base = (i: number) => TOP + STEP * (N - i) - 20;
-  return <div className="mw-far" aria-hidden>
-    <svg viewBox={`0 0 ${W} ${H}`}>
+/** `skip`: how many worlds after the garden are real already and need no shape. */
+export function Beyond({ skip, go }: { skip: number; go: (w: SetId) => void }) {
+  const N = FAR.length - skip, H = TOP + STEP * N + 190, base = (i: number) => TOP + STEP * (N - (i - skip)) - 20, far = FAR.map((f, i) => ({ f, i })).slice(skip);
+  return <div className="mw-far">
+    <svg viewBox={`0 0 ${W} ${H}`} aria-hidden>
       <defs>
         <linearGradient id="mwsky" x2="0" y2="1"><stop offset="0" stopColor="#0b1024" /><stop offset=".3" stopColor="#1d2140" /><stop offset=".52" stopColor="#54395a" /><stop offset=".7" stopColor="#a65f4b" /><stop offset=".84" stopColor="#d99a5b" /><stop offset=".925" stopColor="#c99a62" /><stop offset="1" stopColor="#b98f5c" stopOpacity="0" /></linearGradient>
         <radialGradient id="mwlamp"><stop offset="0" stopColor="#fff2cc" stopOpacity=".75" /><stop offset=".3" stopColor="#ffdf9e" stopOpacity=".22" /><stop offset="1" stopColor="#ffd890" stopOpacity="0" /></radialGradient>
@@ -43,12 +47,12 @@ export function Beyond({ names }: { names: string[] }) {
       </defs>
       <rect width={W} height={H} fill="url(#mwsky)" />
       {DOTS.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} fill="#fff" opacity={0.7 * (1 - y / 800)} />)}
-      {FAR.map((f, i) => ({ f, i })).reverse().map(({ f, i }) => <g key={i} transform={`translate(0 ${base(i)})`} fill={tone(i)}>
+      {[...far].reverse().map(({ f, i }) => <g key={i} transform={`translate(0 ${base(i)})`} fill={tone(i)}>
         {i === 8 && [70, 131, 259, 321].map((x) => <circle key={x} cx={x} cy="-124" r="86" fill="url(#mwlamp)" />)}{i === 6 && <circle cx="349" cy="-114" r="60" fill="url(#mwlamp)" />}{i === 0 && <circle cx="134" cy="-108" r="44" fill="url(#mwlamp)" />}
         <path d={f.d} fillRule={i === 4 ? "evenodd" : "nonzero"} />{f.line && <path d={f.line} fill="none" stroke={tone(i)} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />}<rect y="-1" width={W} height="96" fill={`url(#mwf${i})`} />
         {f.lit?.map(([x, y, w, h], k) => <rect key={k} x={x} y={y} width={w} height={h} fill={i > 5 ? "#fff6dc" : "#ffcf7d"} opacity=".92" />)}{f.more}
       </g>)}
     </svg>
-    {names.map((n, i) => <b key={n} style={{ top: `${((base(i) + 12) / H) * 100}%` }}>{n}</b>)}
+    {far.map(({ i }) => { const w = WORLDS[i + 1], style = { top: `${((base(i) + 12) / H) * 100}%` }; return w.levels.length && ART[w.id] ? <button key={w.id} style={style} onClick={() => go(w.id)}>{w.name}</button> : <b key={w.id} style={style}>{w.name}</b>; })}
   </div>;
 }

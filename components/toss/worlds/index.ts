@@ -1,0 +1,9 @@
+/** The picture of every world that is built: one line each. (The rules have their own table: lib/toss/sets/index.ts) */
+import type { SetId } from "../../../lib/toss/types";
+import type { WorldArt } from "./art";
+import { GARDEN_ART } from "./garden";
+
+export const ART: { [K in SetId]?: WorldArt } = {
+  garden: GARDEN_ART,
+};
+export type { WorldArt };

@@ -92,7 +92,7 @@ export function surface(u: Uniforms, pics: Pics, still: boolean, k: Look): T.Sha
   m.toneMapped = false; return m;
 }
 
-/** What each of the kit's materials looks like (names from tools/toss/garden.py and toys.py). */
+/** What each of the garden kit's materials looks like (names from tools/toss/garden.py and toys.py). */
 export const LOOKS: Record<string, Look> = {
   lawn: { pic: "lawn_d", def: ["SHEET", "GROUND"], rough: 0.95, shine: 0.1 },
   soil: { pic: "soil_d", bumps: "soil_nr", rough: 1, bump: 1.2, shine: 0.5 },

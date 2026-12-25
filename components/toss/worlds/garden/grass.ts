@@ -6,9 +6,9 @@
  * further off, fewer and wider far away. So any camera, any replay, the same lawn.
  */
 import * as T from "three";
-import { GARDEN } from "../../../lib/toss/sets/garden";
-import { FILM, LIGHT, OUT } from "./glsl";
-import type { Uniforms } from "./materials";
+import { GARDEN } from "../../../../lib/toss/sets/garden";
+import { FILM, LIGHT, OUT } from "../../scene/glsl";
+import type { Uniforms } from "../../scene/materials";
 
 /** Something the grass does not grow under (x, z, radius). */
 export type Stand = [number, number, number];

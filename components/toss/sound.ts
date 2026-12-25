@@ -16,6 +16,8 @@ const ON: Record<string, [string, number, number]> = {
   plastic: ["bin", 0.95, 1], metal: ["tube", 0.6, 0.8], steel: ["tube", 0.75, 1], rubber: ["tyre", 0.9, 1], clay: ["clay", 0.8, 1], glass: ["glass", 0.8, 1], cloth: ["cloth", 0.85, 1], mat: ["boing", 0.9, 1], net: ["net", 0.55, 1.12], water: ["splash", 0.9, 1], leaf: ["box", 0.85, 1],
 };
 
+export interface Bed { file: string; loop: [number, number]; gain: number }
+
 export class Sound {
   private c: AudioContext | null = null; private out: GainNode | null = null; private bufs = new Map<string, { b: AudioBuffer; from: number }>(); private raw = new Map<string, Promise<ArrayBuffer | null>>(); private last = new Map<string, number>(); private birds: { s: AudioBufferSourceNode; g: GainNode } | null = null; private wantBirds = false;
   constructor(public muted: boolean) {}
@@ -45,12 +47,15 @@ export class Sound {
   }
   star(i: number) { this.play(`star${i + 1}`, 0.6); }
 
-  /** The evening itself: a breeze and a blackbird. */
-  evening(on: boolean) {
-    this.wantBirds = on; const c = this.c; if (!c || !this.out) return;
-    if (!on) { const b = this.birds; if (b) { b.g.gain.setTargetAtTime(0, c.currentTime, 0.4); this.birds = null; b.s.stop(c.currentTime + 2); } return; } if (this.birds) return;
-    const s = c.createBufferSource(), g = c.createGain(); g.gain.value = 0; this.birds = { s, g }; s.loop = true; s.connect(g).connect(this.out);
-    void fetch(asset(`${OWN}evening.mp3`)).then((r) => r.arrayBuffer()).then((a) => c.decodeAudioData(a)).then((b) => { s.buffer = b; s.loopStart = 0.04; s.loopEnd = 24.04; s.start(0, 0.04); g.gain.setTargetAtTime(0.5, c.currentTime, 0.8); }).catch(() => undefined);
+  /** The sound of being there: the garden's breeze and blackbird, the street's drips. Each world brings its own. */
+  bed(b: Bed) { if (this.at?.file === b.file) return; this.hum(false); this.at = b; if (this.wantBirds) this.hum(true); }
+  private at: Bed | null = null;
+  evening(on: boolean) { this.wantBirds = on; this.hum(on); }
+  private hum(on: boolean) {
+    const c = this.c, B = this.at; if (!c || !this.out || !B) return;
+    if (!on) { const b = this.birds; if (b) { b.g.gain.setTargetAtTime(0, c.currentTime, 0.4); this.birds = null; try { b.s.stop(c.currentTime + 2); } catch { /* it had not started yet */ } } return; } if (this.birds) return;
+    const s = c.createBufferSource(), g = c.createGain(); g.gain.value = 0; const me = (this.birds = { s, g }); s.loop = true; s.connect(g).connect(this.out);
+    void fetch(asset(`${OWN}${B.file}.mp3`)).then((r) => r.arrayBuffer()).then((a) => c.decodeAudioData(a)).then((b) => { if (this.birds !== me) return; s.buffer = b; s.loopStart = B.loop[0]; s.loopEnd = B.loop[1]; s.start(0, B.loop[0]); g.gain.setTargetAtTime(B.gain, c.currentTime, 0.8); }).catch(() => undefined);
   }
   dispose() { void this.c?.close(); this.c = null; }
 }

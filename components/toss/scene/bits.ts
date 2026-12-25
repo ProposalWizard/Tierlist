@@ -41,10 +41,16 @@ export class Bits {
   private puff(p: P, v: P, r: number, col: [number, number, number], k: number, life = 0.7) { if (this.puffs.length >= MAXP) this.puffs.shift(); this.puffs.push({ p: { ...p }, v, age: 0, life, r, grow: r * 2.4, col, k, seed: Math.random() }); }
 
   /** Boot meets ball: torn grass goes with it. */
-  kick(p: P, d: P, power: number) {
+  kick(p: P, d: P, power: number, on = "grass") {
+    if (on !== "grass") return this.scuff(p, d, power, on);
     const n = 22 + Math.round(power * 34);
     for (let i = 0; i < n; i++) { const a = rnd(-1.1, 1.1), s = rnd(0.5, 3) * (0.5 + power), c = Math.cos(a), k = Math.sin(a), earth = i % 6 === 5; this.chip({ p: { x: p.x + rnd(-0.07, 0.07), y: rnd(0.01, 0.05), z: p.z + rnd(-0.07, 0.07) }, v: { x: (d.x * c - d.z * k) * s, y: rnd(0.9, 3.4) * (0.55 + power * 0.6), z: (d.z * c + d.x * k) * s }, size: earth ? rnd(0.003, 0.007) : rnd(0.016, 0.034), kind: earth ? 2 : 0, life: rnd(0.7, 1.3), drag: earth ? 0.5 : 3, col: earth ? [0.05, 0.035, 0.02] : Math.random() < 0.12 ? [0.32, 0.3, 0.12] : [rnd(0.12, 0.24), rnd(0.28, 0.44), rnd(0.03, 0.06)] }); }
     for (let i = 0; i < 4; i++) this.puff({ x: p.x + rnd(-0.06, 0.06), y: 0.04, z: p.z + rnd(-0.06, 0.06) }, { x: -d.x * rnd(0.1, 0.5), y: rnd(0.15, 0.4), z: -d.z * rnd(0.1, 0.5) }, rnd(0.03, 0.05), [0.30, 0.30, 0.19], 0.07 * (0.4 + power), 0.42);
+  }
+  /** Off anything harder than grass: a puff, and spray if it is wet. */
+  private scuff(p: P, d: P, power: number, on: string) {
+    if (on === "wet") for (let i = 0; i < 18 + power * 34; i++) { const a = rnd(-1.2, 1.2), s = rnd(0.5, 3.4) * (0.5 + power), c = Math.cos(a), k = Math.sin(a); this.chip({ p: { x: p.x + rnd(-0.08, 0.08), y: p.y + 0.02, z: p.z + rnd(-0.08, 0.08) }, v: { x: (d.x * c - d.z * k) * s, y: rnd(0.6, 2.4) * (0.5 + power * 0.7), z: (d.z * c + d.x * k) * s }, size: rnd(0.003, 0.008), kind: 3, life: rnd(0.4, 0.8), drag: 0.8 }); }
+    for (let i = 0; i < 4; i++) this.puff({ x: p.x + rnd(-0.06, 0.06), y: p.y + 0.04, z: p.z + rnd(-0.06, 0.06) }, { x: -d.x * rnd(0.1, 0.5), y: rnd(0.15, 0.4), z: -d.z * rnd(0.1, 0.5) }, rnd(0.03, 0.05), [0.4, 0.38, 0.34], 0.1 * (0.4 + power), 0.42);
   }
   /** The ball meets something. */
   hit(surf: string, p: P, n: P, speed: number) {

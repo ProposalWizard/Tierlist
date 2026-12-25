@@ -8,27 +8,38 @@ import type { SurfaceId } from "./surfaces";
 /** x, y, z in metres. */
 export type P3 = [number, number, number];
 
-/** The placed toys. `id` is the name the star conditions use. */
-export type Toy =
+/**
+ * The placed toys: one entry a kind, saying what a level has to give. The `id` a level adds is the
+ * name the star conditions use. These are the shared ones; a world's own toy adds itself from its
+ * own file, so two people never edit the same list:
+ *   declare module "../types" { interface ToyKinds { bus: { at: P3 } } }
+ */
+export interface ToyKinds {
   /** Half a whisky barrel: the friendly target. */
-  | { kind: "barrel"; id: string; at: P3 }
+  barrel: { at: P3 };
   /** Wooden pail: the fussy target. */
-  | { kind: "bucket"; id: string; at: P3 }
+  bucket: { at: P3 };
   /** Wheelie bin. `lid`: propped open against what is behind it, or hanging down the back. */
-  | { kind: "bin"; id: string; at: P3; yaw: number; lid: "propped" | "back"; colour?: "blue" }
+  bin: { at: P3; yaw: number; lid: "propped" | "back"; colour?: "blue" };
   /** Garden gnome, 60 cm. Falls over. */
-  | { kind: "gnome"; id: string; at: P3; yaw: number }
+  gnome: { at: P3; yaw: number };
   /** Pop-up goal with a net. */
-  | { kind: "goal"; id: string; at: P3; yaw: number; w: number; h: number }
+  goal: { at: P3; yaw: number; w: number; h: number };
   /** Washing line between two posts. `u` along the line, 0..1. */
-  | { kind: "washing"; id: string; from: P3; to: P3; items: { what: "sheet" | "towel" | "shirt" | "pants"; u: number }[] }
+  washing: { from: P3; to: P3; items: { what: "sheet" | "towel" | "shirt" | "pants"; u: number }[] };
   /** Tyre on a rope from a branch. `swing`: side-to-side size in degrees and seconds for one there-and-back. */
-  | { kind: "tyre"; id: string; at: P3; rope: number; yaw: number; swing?: { deg: number; secs: number; start?: number } }
+  tyre: { at: P3; rope: number; yaw: number; swing?: { deg: number; secs: number; start?: number } };
   /** Trampoline. */
-  | { kind: "trampoline"; id: string; at: P3; r: number }
+  trampoline: { at: P3; r: number };
   /** Robot mower that goes to and fro with a target on its back. */
-  | { kind: "mower"; id: string; from: P3; to: P3; secs: number; start?: number };
-export type ToyKind = Toy["kind"];
+  mower: { from: P3; to: P3; secs: number; start?: number };
+}
+export type ToyKind = keyof ToyKinds;
+export type ToyOf<K extends ToyKind> = { kind: K; id: string } & ToyKinds[K];
+export type Toy = { [K in ToyKind]: ToyOf<K> }[ToyKind];
+
+/** The ten worlds, garden to stadium. */
+export type SetId = "garden" | "street" | "playground" | "rooftops" | "pier" | "station" | "park" | "training" | "tunnel" | "stadium";
 
 /** One thing a kick has to do. A star needs all of its list, and the ball in the target. */
 export type Need =
@@ -48,36 +59,61 @@ export type Need =
   | { shut: string }
   /** Pass this post on one side, seen from the ball. */
   | { round: string; side: "left" | "right" }
+  /** Something answered (see the toy): `{ does: "car", what: "alarm" }`. */
+  | { does: string; what: string }
   /** Pass under (or over) this washing line. */
   | { under: string }
   | { over: string }
   /** Land in the thing beyond the target (the washing-up bowl behind the window). */
   | { land: string };
 
-export type StarIcon = "in" | "straight" | "clean" | "shed" | "fence" | "washing" | "over" | "under" | "gnome" | "topple" | "lid" | "bounce" | "tyre" | "left" | "right" | "trampoline" | "goal" | "window" | "bowl" | "house" | "untouched";
-export interface Star { icon: StarIcon; say: string; need: Need[] }
+/** Which little drawing: the shared ones are in components/toss/icons.tsx, a world's own in its art file. */
+export type StarIcon = string;
+export interface Star { icon: StarIcon; say: string; need: Need[]; /** which kick of a longer level it is won on (0 = the first); the last one unless told */ at?: number }
 
-export interface Level {
-  id: string;
-  name: string;
-  /** Which set it is played in (lib/toss/sets/). */
-  set: "garden";
-  /** The one camera: where, looking at, and how tall its view is (degrees). */
-  cam: { at: P3; look: P3; fov: number };
+export interface Cam { at: P3; look: P3; fov: number }
+/** One kick's worth of a level: where you stand, where the ball is, and what to get it in. */
+export interface Leg {
+  /** The camera: where, looking at, and how tall its view is (degrees). */
+  cam: Cam;
   /** Where the ball sits (its spot on the ground). */
   ball: P3;
+  /** The ball rides on this toy until it is kicked, and the camera with it. `cam` and `ball` say where they are when the clock starts. */
+  on?: string;
   /** Metres a kick carries at the lightest and the fullest pull. */
   reach: [number, number];
   /** How steeply it goes up at the lightest and the fullest pull, degrees. */
   loft: [number, number];
+  /** The toy (or set piece) to get it in. */
+  target: string;
+}
+/** The next kick of a longer level. The camera flies there with the ball; a miss starts again from here. */
+export interface NextLeg extends Leg {
+  /** Toys only this kick has, or that stand differently now (same id = instead of the old one). */
+  toys?: Toy[];
+  /** How long the camera takes to get here, and places it passes on the way. */
+  secs?: number; via?: P3[];
+}
+
+/** What it is like out there. A world reads what it understands. All 0..1. */
+export interface Mood { rain?: number; night?: number; wind?: number }
+
+export interface Level extends Leg {
+  id: string;
+  name: string;
+  /** Which world it is played in (lib/toss/sets/). */
+  set: SetId;
   /** Is the little spin ball there yet? */
   spin: boolean;
   toys: Toy[];
-  /** The toy (or set piece) to get it in. */
-  target: string;
   /** Kicks a good player needs. */
   par: number;
   stars: [Star, Star, Star];
+  /** The second, third and fourth kick, if there are any. */
+  then?: NextLeg[];
+  mood?: Mood;
+  /** After the last kick the ball flies on along these points and the next world opens. */
+  leaves?: { path: P3[]; secs: number };
 }
 
 /** One kick, as the thumb gave it. */
@@ -103,5 +139,7 @@ export type Ev =
   | { e: "in"; t: number; toy: string }
   /** Landed in the extra thing beyond the target. */
   | { e: "land"; t: number; toy: string }
+  /** Something in the world answered: an alarm, a light coming on, a gate swinging open. */
+  | { e: "does"; t: number; toy: string; what: string; at: V3 }
   /** Gone over a fence or into next door's. */
   | { e: "gone"; t: number };

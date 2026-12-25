@@ -2,8 +2,10 @@
 import assert from "node:assert/strict";
 import { BALL_R, fly, Sim, STEP } from "../../lib/toss/sim";
 import { LEVELS } from "../../lib/toss/worlds";
+import { allLegs } from "../../lib/toss/legs";
 import { play } from "../../lib/toss/play";
-import { GARDEN, gardenParts } from "../../lib/toss/sets/garden";
+import { SETS } from "../../lib/toss/sets";
+import { GARDEN } from "../../lib/toss/sets/garden";
 import { touch, hit } from "../../lib/toss/shapes";
 import { v3 } from "../../lib/toss/vec";
 import { pull, unpull } from "../../lib/toss/aim";
@@ -11,7 +13,7 @@ import { pull, unpull } from "../../lib/toss/aim";
 const kick = (power: number, yaw = 0, sx = 0, sy = 0) => ({ power, yaw, sx, sy });
 
 // 1. the same kick gives the same flight, to the last bit, watched or not
-for (const l of LEVELS) {
+for (const { leg: l } of allLegs(LEVELS)) {
   const k = kick(0.55, 0.05, l.spin ? 0.4 : 0, l.spin ? -0.2 : 0), a: number[] = [], b: number[] = [];
   const r1 = play(l, k, 37, (s) => a.push(...s.mark())), r2 = play(l, k, 37, (s) => b.push(...s.mark()));
   assert.deepEqual(a, b, `${l.id}: same kick, different flight`);
@@ -22,7 +24,7 @@ for (const l of LEVELS) {
 
 // 2. nothing stiff lets the ball through, from anywhere, at twice full power
 let shots = 0, worst = 0;
-const base = LEVELS[0], F = GARDEN.fence, walls = gardenParts().filter((c) => !["leaf", "soil"].includes(c.surf));
+const base = LEVELS[0], F = GARDEN.fence, walls = SETS.garden!.parts().filter((c) => !["leaf", "soil"].includes(c.surf));
 for (let i = 0; i < 900; i++) {
   const s = new Sim(base, true), a = (i * 2.399963) % (Math.PI * 2), up = ((i * 0.7548) % 1) * 0.9 - 0.12, x = ((i * 0.569) % 1) * 7 - 3.5, z = ((i * 0.3247) % 1) * 8.4 - 3.4;
   s.kick(kick(0.5)); s.ball.p = v3(x, 0.5, z); s.ball.v = v3(Math.cos(a) * 24, up * 20, Math.sin(a) * 24); s.ball.w = v3(30, 40, -20);
@@ -50,6 +52,6 @@ assert.ok(shots > 500); assert.ok(worst < 0.03, `the ball sank ${(worst * 100).t
   assert.ok(fly2(1, 0).x < fly2(0, 0).x - 0.5, "right side bends left"); assert.ok(fly2(-1, 0).x > fly2(0, 0).x + 0.5, "left side bends right"); assert.ok(fly2(0, 1).y < fly2(0, 0).y - 0.3, "over the top dips");
 }
 // 5. a pull and back again is the same pull
-for (const l of LEVELS) for (const [x, y] of [[0, 0.12], [0.05, 0.16], [-0.08, 0.1]]) { const k = pull(l, x, y)!, u = unpull(l, k); assert.ok(Math.hypot(u.dx - x, u.dy - y) < 0.002, `${l.id}: ${x},${y} came back ${u.dx.toFixed(3)},${u.dy.toFixed(3)}`); }
+for (const { leg: l } of allLegs(LEVELS)) for (const [x, y] of [[0, 0.12], [0.05, 0.16], [-0.08, 0.1]]) { const k = pull(l, x, y)!, u = unpull(l, k); assert.ok(Math.hypot(u.dx - x, u.dy - y) < 0.002, `${l.id}: ${x},${y} came back ${u.dx.toFixed(3)},${u.dy.toFixed(3)}`); }
 assert.equal(pull(LEVELS[0], 0, 0.004), null, "a touch is not a kick"); assert.equal(pull(LEVELS[0], 0, -0.1), null, "pushing up is not a kick");
 console.log(`physics: ok (${shots} shots at the walls, deepest ${(worst * 1000).toFixed(0)} mm)`);

@@ -3,8 +3,9 @@
  * proper shots when you watch a kick back. Only ever reads where things were; never moves them.
  */
 import * as T from "three";
-import { GARDEN } from "../../lib/toss/sets/garden";
+import { SETS } from "../../lib/toss/sets";
 import { BALL_R } from "../../lib/toss/sim";
+import { type Collider, touch } from "../../lib/toss/shapes";
 import type { Level } from "../../lib/toss/types";
 import type { Shot } from "./scene/stage";
 
@@ -15,20 +16,17 @@ export const baseShot = (l: Level): Shot => ({ at: P3(l.cam.at), look: P3(l.cam.
 function sharpFor(eye: T.Vector3, near: V, far: number): [number, number, number] { const d = eye.distanceTo(vec(near)); return [Math.max(0.35, d * 0.62), Math.max(far, d + 3), Math.max(far, d + 3) + 15]; }
 
 // ---------------------------------------------------------------- finding a place to stand
-const inside = (x: number, z: number, a: readonly number[], b: readonly number[], m: number) => x > a[0] - m && x < a[1] + m && z > b[0] - m && z < b[1] + m;
+const walls = new Map<string, Collider[]>(), near = (l: Level, p: V, r: number) => { let w = walls.get(l.set); if (!w) walls.set(l.set, (w = SETS[l.set]!.parts())); return w.some((c) => touch(c, p, r)); };
 /** Is there room for a camera here? */
 function free(p: T.Vector3, l: Level): boolean {
-  const G = GARDEN; if (p.x < G.fence.left + 0.3 || p.x > G.fence.right - 0.3 || p.z < G.fence.back + 0.35 || p.z > G.house.z - 0.35 || p.y < 0.12) return false;
-  if (inside(p.x, p.z, G.shed.x, G.shed.z, 0.3) && p.y < 2.6) return false; if (Math.hypot(p.x - G.tree.at[0], p.z - G.tree.at[1]) < 0.55) return false;
-  for (const b of G.beds) if (inside(p.x, p.z, b.x, b.z, 0.12) && p.y < 1.1) return false;
-  for (const q of G.props) if (Math.hypot(p.x - q.at[0], p.z - q.at[2]) < 0.6 && p.y < 1.3) return false;
-  for (const t of l.toys) { const at = "at" in t ? t.at : null; if (at && Math.hypot(p.x - at[0], p.z - at[2]) < (t.kind === "trampoline" ? t.r + 0.35 : 0.42)) return false; if (t.kind === "washing" && onLine(p, t.from, t.to) < 0.35 && p.y < 2.1) return false; }
+  const S = SETS[l.set]!; if (S.room ? !S.room(p) : p.y < 0.12 || p.x < S.ground.x0 || p.x > S.ground.x1 || p.z < S.ground.z0 || p.z > S.ground.z1 || near(l, p, 0.28)) return false;
+  for (const t of l.toys) { const at = "at" in t ? t.at : null; if (at && Math.hypot(p.x - at[0], p.z - at[2]) < (t.kind === "trampoline" ? t.r + 0.35 : 0.42) && Math.abs(p.y - at[1]) < 3) return false; if (t.kind === "washing" && onLine(p, t.from, t.to) < 0.35 && p.y < 2.1) return false; }
   return true;
 }
 function onLine(p: V, a: readonly number[], b: readonly number[]) { const dx = b[0] - a[0], dz = b[2] - a[2], k = Math.min(1, Math.max(0, ((p.x - a[0]) * dx + (p.z - a[2]) * dz) / (dx * dx + dz * dz))); return Math.hypot(p.x - a[0] - dx * k, p.z - a[2] - dz * k); }
-/** Can the camera see that spot? (shed, tree, washing in the way) */
+/** Can the camera see that spot? */
 function sees(from: T.Vector3, to: V, l: Level): boolean {
-  const G = GARDEN; for (let i = 1; i < 16; i++) { const k = i / 16, x = from.x + (to.x - from.x) * k, y = from.y + (to.y - from.y) * k, z = from.z + (to.z - from.z) * k; if (inside(x, z, G.shed.x, G.shed.z, 0.04) && y < 2.05) return false; if (Math.hypot(x - G.tree.at[0], z - G.tree.at[1]) < 0.24) return false; if (z > G.house.z) return true; for (const t of l.toys) if (t.kind === "washing" && y < 2 && y > 0.7 && onLine({ x, y, z }, t.from, t.to) < 0.14) return false; }
+  const S = SETS[l.set]!, far = from.distanceTo(vec(to)), n = Math.max(16, Math.ceil(far / 0.25)); for (let i = 1; i < n; i++) { const k = i / n, x = from.x + (to.x - from.x) * k, y = from.y + (to.y - from.y) * k, z = from.z + (to.z - from.z) * k; if (S.blocks ? S.blocks(x, y, z) : near(l, { x, y, z }, 0.03)) return false; if (l.set === "garden" && z > 6.5) return true; for (const t of l.toys) if (t.kind === "washing" && y < 2 && y > 0.7 && onLine({ x, y, z }, t.from, t.to) < 0.14) return false; }
   return true;
 }
 

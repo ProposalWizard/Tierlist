@@ -1,4 +1,4 @@
-# Mind the Window: how the garden is made
+# Mind the Window: how it is made
 
 The game is `components/toss` (screens and picture) and `lib/toss` (ball, rules, levels). Everything here builds what it loads.
 
@@ -8,7 +8,36 @@ The game is `components/toss` (screens and picture) and `lib/toss` (ball, rules,
 3. `npx tsx tests/toss/stars.mts`, and look at it: `?level=13`.
 Nothing is baked again: toys are lit live to match the garden.
 
-## Rebuild the garden, or make the next world
+## Longer levels
+A level can be 1 to 4 kicks. The first is the level itself; the others go in `then: [...]`: where the ball sits next, the camera, the target, and any toys that are new or stand differently (same `id` = instead of the old one). The camera flies there with the ball (`secs`, and `via` for places it passes). A miss starts again from the last kick, not from the beginning. A star says which kick it is won on with `at` (0 = the first; left out = the last).
+- `on: "bus"` : the ball and the camera ride that toy until the kick. The toy's body needs a `deck` (a frame that moves), and the kick adds the deck's speed.
+- Each kick is worked out as a small level of its own (`lib/toss/legs.ts`) that always starts the same way. The robot calls them `s03`, `s03.2`, `s03.3`, proves each one, then plays the whole run.
+- One thing setting off the next: a body hears everything that happens (`hear(e, sim)`) and can say something back with `sim.tell({ e: "does", toy, what, ... })`. A star asks for it with `{ does: "car", what: "alarm" }`. Never use chance or the clock on the wall in a body: the same kick must always end the same way.
+
+## Make a new world
+Work only in your own files. The two tables take one line each.
+
+| File | What it holds |
+|---|---|
+| `lib/toss/sets/<world>.json` | places and sizes, read by both Blender and the ball |
+| `lib/toss/sets/<world>.ts` | a `SetRules` (see `sets/rules.ts`): the ground, `parts()` for everything solid, `posts` to bend round, `toys` only this world has, `always` for set pieces that do something |
+| `lib/toss/toys/<toy>.ts` | one toy: its `declare module "../types" { interface ToyKinds { … } }` and its body |
+| `lib/toss/levels/<world>.ts` | the levels, then put them in `lib/toss/worlds.ts` |
+| `lib/toss/sets/<world>.light.json` | written by the bake |
+| `components/toss/worlds/<world>/index.tsx` | a `WorldArt` (see `worlds/art.ts`): files to fetch, light, materials, `views` for your toys, star icons, sound bed, map picture and its stops, and `extra` for things that live (grass, rain) |
+| `components/toss/worlds/<world>/light.ts` | three small shader functions: `sunAt`, `dapple`, `softGround`. With a high sun or none, `sunAt` can be `return 1.;` and live toy shadows do the rest |
+| `tools/toss/<world>.py` | builds it from `kit.py`, bakes with `bake.py` |
+| `public/mind-the-window/<world>/` | what the phone fetches, about 6 MB at most, plus `map.webp` (a 780x1688 still of the map view, without the ball) |
+
+Then add one line to `lib/toss/sets/index.ts` and one to `components/toss/worlds/index.ts`. Nothing else in the game names a world: the stage, camera, stars, sounds, map, robot and driver pick it up from the level's `set`. The world's files are fetched when it is opened and let go when you leave.
+
+- Every view says how big it is (`size`, balls that hold it, for the live shadow), its dark foot (`foot`) and what it stands on (`stand`). A body that moves by itself sets `clock = true`.
+- A material is `kind@zone` in the Blender file. `still(kind, zone)` turns it into a shader. `surface()` with a line in `looks` is enough for most.
+- Shared toys (`barrel`, `bucket`, `bin`, `goal`, …) come from `toys.glb`: list it in `files.shapes` before your own file, and keep `tex/props_*`, `tex/wash_*` and `tex/ball_*` in `pics` for them.
+- First look: put the levels in with cameras, run `python <world>.py PACKS WORK look <level>` and judge the picture before any baking.
+- `npx tsx tests/toss/worlds.mts` finds a star without an icon, a file that is missing and a level nobody can draw.
+
+## Rebuild the garden
 Needs Python 3.13 with `bpy==5.3.1`, `numpy`, `pillow`; and `esbuild`, `sharp`, `@gltf-transform/*`, `meshoptimizer` in a folder outside the repo. PACKS = one folder per Poly Haven download (`tex_…`, `model_…`, `hdri_…`; the list is in `public/mind-the-window/LICENSE.txt`). WORK = a scratch folder. Run from a folder with no downloads in it.
 
 | Step | What it does |
@@ -22,10 +51,10 @@ Needs Python 3.13 with `bpy==5.3.1`, `numpy`, `pillow`; and `esbuild`, `sharp`, 
 | `node pack.mjs WORK --tools=DIR` | shrinks everything into `public/mind-the-window` and `lib/toss/sets` |
 | `python sounds.py OUT` | every sound, from numbers |
 
-`THREADS` sets how many cores Blender takes (2 unless told). A new world is a new `garden.py` using the same `kit.py` and `bake.py`, a file in `lib/toss/sets`, and a level file. `components/toss/scene/stage.ts` still loads the garden by name: give it a set name first.
+`THREADS` sets how many cores Blender takes (2 unless told).
 
 ## Look and check
 - `node tools/toss/page.mjs --tools=DIR --out=OUT --serve=3111` : the game on a plain page, no Next.js.
 - `node tools/toss/page.mjs --tools=DIR --out=OUT --folder` : everything in one folder with relative addresses, to put on any page.
-- `npx tsx tools/toss/drive.mts --url=http://localhost:3111/` : plays all 12 levels with a thumb and checks all 36 stars.
+- `npx tsx tools/toss/drive.mts --url=http://localhost:3111/` : plays every level with a thumb and checks every star (`--levels=street` for one world).
 - Address extras: `?level=5`, `?flick`, `?gov=0` (picture quality stays put), `?film` (time moves only by `__frameStep`).

@@ -1,7 +1,7 @@
 /** The first thing you see: the ball on the grass, the house in the last of the sun, the kitchen window open. */
 import * as T from "three";
-import type { Level } from "../../lib/toss/types";
-import type { Shot } from "./scene/stage";
+import type { Level } from "../../../../lib/toss/types";
+import type { Shot } from "../../scene/stage";
 
 const AT = [0.62, 0.62, -1.3], LOOK = [1.35, 1.62, 6.5];
 export const TITLE: Level = {
