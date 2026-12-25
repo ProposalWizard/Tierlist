@@ -1,7 +1,7 @@
 /** The library: every finished file, newest first. Who uploaded what, and which one is approved. */
 import { useQueries } from "@tanstack/react-query";
 import { Check, CheckCheck, CircleCheck, Download, Images, Link2, MoreHorizontal, SquareCheck, Type, Upload as UploadIcon, X } from "lucide-react";
-import { lazy, memo, Suspense, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as Click, type TouchEvent as Touch } from "react";
+import { memo, Suspense, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as Click, type TouchEvent as Touch } from "react";
 import { Link, useSearch } from "wouter";
 import { clip } from "../../../../shared/time";
 import { Answer, Button, cx, DayInput, Empty, FilterBar, IconButton, KindPick, Menu, Pick, SavedViews, Seg, Thumb, Top, useFilters, Who } from "../../kit";
@@ -12,13 +12,14 @@ import { usePeople, useSpace, useWhen } from "../../lib/me";
 import { useTitle } from "../../lib/title";
 import { useMissing } from "../../lib/upload";
 import { bytes, many } from "../../lib/words";
+import { soon } from "../video/soon";
 import { ApproveMany } from "./Approve";
 import { copyName, download, pickFiles, useDrop } from "./files";
-import { Over } from "./Over";
 import css from "./library.module.css";
 import { asked, fitsFile, layOut, rowsIn, START, type LibraryFile } from "./list";
+import { Over } from "./Over";
 
-const Upload = lazy(() => import("./Upload").then((m) => ({ default: m.Upload }))), PAGE = 300, OVER = 50;
+const Upload = soon(() => import("./Upload").then((m) => ({ default: m.Upload }))), PAGE = 300, OVER = 50;
 export default function Library() { useTitle("Library"); const { id } = useSpace(); return <Page key={id} />; }
 
 /** Where someone was when they opened a file, so Back lands on the same place. */
@@ -44,7 +45,9 @@ function Page() {
   /* ---- ticking several, uploading ---- */
   const [picking, setPicking] = useState(false), [ticked, setTicked] = useState<ReadonlySet<string>>(new Set()), [up, setUp] = useState<{ files?: File[]; video?: { id: string; code: string; title: string } } | null>(null), over = useDrop(may.edit && !up ? (files) => setUp({ files }) : null);
   /** Straight to the files: a phone has nothing to drop, so it needs no window first. */
-  const choose = async () => { const files = await pickFiles(); if (files.length) setUp({ files }); };
+  // The upload window is fetched ahead: it has to open at once, also when the line has just gone.
+  useEffect(() => { if (!may.edit) return; const t = setTimeout(() => void Upload.get().catch(() => {}), 1200); return () => clearTimeout(t); }, [may.edit]);
+  const choose = async () => { void Upload.get().catch(() => {}); const files = await pickFiles(); if (files.length) setUp({ files }); };
   // Hold Shift to tick everything from the last one to this one.
   const now = useRef(rows), last = useRef<string | null>(null); now.current = rows;
   const tick = useCallback((id: string, row = false) => { const l = now.current, a = row && last.current ? l.findIndex((r) => r.id === last.current) : -1, b = l.findIndex((r) => r.id === id); last.current = id; setPicking(true); setTicked((t) => { const n = new Set(t); if (a >= 0 && b >= 0) l.slice(Math.min(a, b), Math.max(a, b) + 1).forEach((r) => n.add(r.id)); else if (!n.delete(id)) n.add(id); return n; }); }, []);
