@@ -6,7 +6,7 @@ import { readArgs } from "../worker/core/kit";
 import { seal, ticket, readTicket, unseal, passwordHash, passwordRight } from "../worker/lib/secret";
 
 let b: Book, now: number; const PW = "purple lemon train";
-const memory = (): Db => { const d = new DatabaseSync(":memory:"); let deep = 0; return { all: (s, ...a) => d.prepare(s).all(...(a as never[])) as never, run: (s, ...a) => { d.prepare(s).run(...(a as never[])); }, tx: (fn) => { const n = `s${deep++}`; d.exec(`SAVEPOINT ${n}`); try { const r = fn(); d.exec(`RELEASE ${n}`); return r; } catch (e) { d.exec(`ROLLBACK TO ${n}; RELEASE ${n}`); throw e; } finally { deep--; } } }; };
+const memory = (): Db => { const d = new DatabaseSync(":memory:"); let deep = 0; return { all: (s, ...a) => d.prepare(s).all(...(a as never[])) as never, each: (s, row, ...a) => { for (const r of d.prepare(s).iterate(...(a as never[]))) row(r as never); }, run: (s, ...a) => { d.prepare(s).run(...(a as never[])); }, tx: (fn) => { const n = `s${deep++}`; d.exec(`SAVEPOINT ${n}`); try { const r = fn(); d.exec(`RELEASE ${n}`); return r; } catch (e) { d.exec(`ROLLBACK TO ${n}; RELEASE ${n}`); throw e; } finally { deep--; } } }; };
 const as = <N extends BookName>(t: string, name: N, args: BookArgs<N>): BookResult<N> => { const d = BOOK[name] as unknown as { args: never; run: (...x: unknown[]) => BookResult<N> }; return d.run(b, b.me(t), readArgs(d.args, args)); };
 const join = (id: string, login: string) => b.acceptInvite(b.inviteFor(id, harry), { login, password: PW, device: "Mac" })!;
 let harry: string, mikey: string, kib: string, own: string, H: string, M: string;

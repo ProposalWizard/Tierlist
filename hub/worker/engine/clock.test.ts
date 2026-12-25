@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { HANDLERS, nextJobAt, tick } from "./index";
+import { afterStop, HANDLERS, nextJobAt, tick } from "./index";
 import { CALLS, Engine } from "./engine";
 import { harry, world } from "../../tests/world";
 
@@ -27,6 +27,14 @@ test("a job that is asked for again while it runs is done again, also when that 
     HANDLERS["test.calls"] = async () => { if (!ran++) w.in((c) => { if (how !== "again") c.dropJob("test.calls", "one"); c.job("test.calls", "one"); }); };
     w.in((c) => c.job("test.calls", "one")); await tick(e); w.clock.now += 10; await tick(e); expect(ran).toBe(2); expect(nextJobAt(w.db)).toBe(null);
   }
+});
+test("work that stops the whole profile is left alone after a few tries: the nightly copy for six hours, anything else for good", async () => {
+  const was = { daily: HANDLERS.daily!, "test.calls": HANDLERS["test.calls"]! }, w = world(), e = engine(w), ran = { daily: 0, "test.calls": 0 }; w.db.run("DELETE FROM jobs"); w.in((c) => { c.job("daily", "night"); c.job("test.calls", "one"); });
+  // It runs, the object dies in the middle, and starts again.
+  try { for (const k of ["daily", "test.calls"] as const) HANDLERS[k] = () => { ran[k]++; return new Promise<void>(() => undefined); };
+    for (let i = 0; i < 40; i++) { void tick(e); await new Promise((r) => setTimeout(r, 0)); afterStop(w.db, w.clock.now); w.clock.now += 60_000; }
+    expect(ran).toEqual({ daily: 6, "test.calls": 6 }); expect(w.jobs().map((j) => j.kind)).toEqual(["daily"]); w.clock.now += 6 * 3_600_000; void tick(e); await new Promise((r) => setTimeout(r, 0)); expect(ran.daily).toBe(7);
+  } finally { Object.assign(HANDLERS, was); }
 });
 test("a reading of numbers wakes no open page, unless somebody pressed the button and is waiting", async () => {
   const w = world(), g = w.as(harry, "group.save", { name: "Main" }), a = w.as(harry, "account.add", { groupId: g.id, platform: "practice", name: "Practice" }), told: string[] = [], e = new Engine({} as never, w.db, w.out, (r) => void told.push(...r.changed), {} as never);
