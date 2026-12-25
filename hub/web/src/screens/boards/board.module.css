@@ -53,7 +53,8 @@
 .failed { right: 8px; padding: 9px 11px; background: light-dark(#8f1d17, #6d1712); display: grid; gap: 4px; justify-items: start; }
 .failed button { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .failed svg { width: 16px; height: 16px; }
-.under { padding: 9px 12px 10px; font-size: 15px; line-height: 21px; }
+/* Words you can write in are never smaller than 16px: an iPhone zooms the whole page in on smaller ones. */
+.under { padding: 9px 12px 10px; font-size: 16px; line-height: 22px; }
 .under.writing { padding: 0; margin: 9px 12px 10px; }
 .card { display: flex; align-items: center; gap: 10px; padding: 9px 6px 9px 12px; min-height: 54px; }
 .card > div { flex: 1 1 0; }
@@ -82,7 +83,7 @@
 /* The line lies under the notes, its words above them: words are never hidden. */
 .arrow { position: absolute; left: 0; top: 0; --pen: light-dark(#4b534c, #b9c2ba); }
 .arrow > .ink { z-index: 60000; }
-.says { position: absolute; left: 0; top: 0; z-index: 2200000; width: max-content; max-width: 220px; padding: 2px 8px; border-radius: 6px; background: var(--stage); font-size: 15px; line-height: 20px; font-weight: 500; text-align: center; }
+.says { position: absolute; left: 0; top: 0; z-index: 2200000; width: max-content; max-width: 220px; padding: 2px 8px; border-radius: 6px; background: var(--stage); font-size: 16px; line-height: 21px; font-weight: 500; text-align: center; }
 
 /* ---- over the whiteboard, in the size of the screen ---- */
 .over { position: absolute; inset: 0; pointer-events: none; overflow: clip; }
