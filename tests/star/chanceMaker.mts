@@ -25,6 +25,7 @@ import { buildScenario, SCENARIO_KINDS, type ScenarioKind } from "@/lib/star/can
 import { EVEN_KIND_MIX, EVEN_KINDS } from "../../lib/star/kindMix";
 import { newChancesOn } from "../../lib/star/newChances";
 import { mulberry32 } from "@/lib/star/season";
+import { hasShortOption } from "@/lib/star/bylineShort";
 import {
   makeChance, drawingShape, servesDrawings, PictureMemory, pictureOf, SAME_PICTURE_M, PICTURE_MEMORY,
   defenderOnTheBall, DEFENDER_ON_BALL,
@@ -53,8 +54,11 @@ for (const kind of DRAWN) {
     if (!made.shape) continue;
     n++;
     // A byline cross also gets its short option (bylineShort.ts), one man the
-    // drawing does not have: counted out here.
-    const mates = mateBodiesOf(made.sc).filter((p) => !parked(p)).length - (kind === "byline_cross" ? 1 : 0);
+    // drawing does not have: counted out here. A drawing that already has one
+    // (the crosses of card M19 do) gets nobody added.
+    const drawnMates = made.shape.mates.filter((p) => !parked(p)).length;
+    const seen = mateBodiesOf(made.sc).filter((p) => !parked(p)).length;
+    const mates = seen - (kind === "byline_cross" && (seen !== drawnMates || !hasShortOption(made.sc)) ? 1 : 0);
     if (made.sc.defenders.length !== made.shape.defenders.length) wrongD++;
     // A drawing can hold a team-mate parked off the pitch; count the same way on both sides.
     if (mates !== made.shape.mates.filter((p) => !parked(p)).length) wrongM++;
