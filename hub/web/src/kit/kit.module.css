@@ -149,7 +149,7 @@ input[type="date"].input, input[type="time"].input { min-width: 0; }
 .acted > svg { margin-top: 0; }
 .thumb { position: relative; overflow: hidden; border-radius: 7px; background: var(--soft2); color: #fff; flex: none; display: grid; isolation: isolate; }
 .thumb img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
-.thumb b { align-self: end; padding: 8% 7%; font: 700 clamp(13px, 11cqw, 26px)/1.08 var(--head); text-wrap: balance; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; text-shadow: 0 1px 6px #0007; z-index: 1; }
+.thumb b { align-self: end; margin: 8% 0 calc(8% - .08em); padding: 0 7% .08em; overflow-wrap: anywhere; font: 700 clamp(13px, 11cqw, 26px)/1.08 var(--head); text-wrap: balance; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; text-shadow: 0 1px 6px #0007; z-index: 1; }
 .thumb u { position: absolute; right: 5px; top: 5px; padding: 1px 6px; border-radius: 5px; background: #000c; font: 600 13px/1.45 var(--body); text-decoration: none; font-variant-numeric: tabular-nums; z-index: 2; }
 .thumb > svg { position: absolute; right: -8%; top: -10%; width: 62%; height: 62%; opacity: .16; }
 .who { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
