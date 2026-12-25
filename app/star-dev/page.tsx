@@ -1516,9 +1516,10 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
 
   const handleTrainingComplete = useCallback((stars: number) => {
     if (!career || !trainingSkill || trainingLevel === null) return;
-    // Stars, not XP (Mikey, 25 Sep 2026): each NEW star on a level is two
-    // thirds of a point, age makes no difference, and a pass also wins back
-    // points lost to decay or age — see lib/star/trainingLevels.ts.
+    // Stars, not XP (Mikey, 25 Sep 2026): each NEW star on a level is worth
+    // two thirds of a point at the start and less the better you get, age
+    // makes no difference, and a pass also wins back points lost to decay or
+    // age — see lib/star/trainingLevels.ts.
     const banked = applyLevelResult(career, trainingSkill, trainingLevel, stars).career;
     // The story's training day: each drill once, no energy, no session.
     // The story's two drills cost energy and sessions like any other (Mikey,
@@ -2578,7 +2579,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     });
   }, [career]);
 
-  // Dev: open every training level (one star on each) so any of the 30 can
+  // Dev: open every training level (one star on each) so any of the 90 can
   // be played without climbing to it. Keeps any better stars already won.
   const handleUnlockTraining = useCallback(() => {
     if (!career) return;
@@ -4356,7 +4357,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   }
 
   if (phase === "training" && trainingSkill) {
-    // Pick a level first (30 per skill, stars on each), then play it. A level
+    // Pick a level first (90 per skill, stars on each), then play it. A level
     // sets its own difficulty and its own fixed picture; `skills` still goes
     // to the engine's own `launch`, so a strike in training is the same
     // strike it would be in a match.
@@ -4404,6 +4405,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
             key={`${drillKey}-${drillRun}`}
             skill={trainingSkill}
             trainingLevel={trainingLevel}
+            levelStars={starsOf(career, trainingSkill)}
             skills={career.skills}
             glow={clubTheme(career.player.club, career).glow}
             onComplete={handleTrainingComplete}
