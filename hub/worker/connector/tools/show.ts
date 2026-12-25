@@ -6,7 +6,7 @@ import { KINDS, PLATFORM, POST_STATE_NAMES, TARGET_STATE_NAMES, type Kind } from
 import { SITE_NAMES } from "../../../shared/link";
 import { markWords, momentWords } from "../../../shared/notes";
 import { refsIn, saySeconds } from "../../../shared/page";
-import { goalsOf, settingsFor, TOO_LATE } from "../../../shared/post";
+import { goalsOf, settingsFor, TOO_LATE, trying, wrongWords } from "../../../shared/post";
 import { earlier } from "../../../shared/reading";
 import { timesShort, type Score } from "../../../shared/results";
 import { addDays, bytes, clip, short, weekday, weekStart } from "../../../shared/time";
@@ -23,10 +23,9 @@ const stuck = (p: T.PostView) => stopsOf(p).some((x) => x.where !== "yes" && x.w
 const stateOf = (d: Desk, p: T.PostView) => (p.missed ? "missed its time" : p.state === "approved" && (p.at ?? 0) <= d.now ? "going out now" : POST_STATE_NAMES[p.state].toLowerCase());
 /** Where a post goes, and which of those a person has to post by hand: whoever plans the evening must see that. */
 const goes = (p: T.PostView): string => { const ts = live(p), hand = ts.filter((t) => t.account.how === "hand" && t.state !== "done"), rest = ts.filter((t) => !hand.includes(t)); return [places(rest.map((t) => t.account)), hand.length > 0 && `${places(hand.map((t) => t.account))} by hand`].filter(Boolean).join(", "); };
-/** The hub is still at this one by itself, although something went wrong. */
-const TRY = /\s*The hub will try again\.$/, trying = (t: T.TargetView) => t.again != null && (t.tries > 0 || TRY.test(t.error ?? "")), isLate = (d: Desk, p: T.PostView) => p.at != null && d.now > p.at + TOO_LATE;
+const isLate = (d: Desk, p: T.PostView) => p.at != null && d.now > p.at + TOO_LATE;
 /** What went wrong on one account, in the platform's words, and when the hub goes on with it by itself. */
-const wrong = (d: Desk, t: T.TargetView, most: number): string => (!trying(t) ? line(t.error, most) : `${line(t.error!.replace(TRY, ""), most)} The hub ${t.state === "sending" || t.state === "checking" ? "looks" : "tries"} again by itself ${d.soon(t.again!)}.`);
+const wrong = (d: Desk, t: T.TargetView, most: number): string => wrongWords(t, (ms) => d.soon(ms), (s) => line(s, most));
 /**
  * What happens next with a post that isn't out everywhere. One that failed stays as it is until somebody does something, one the hub is still at has a next go.
  * Without this, people waited for a second try that wasn't coming, or posted it by hand next to one that was.
