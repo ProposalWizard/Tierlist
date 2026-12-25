@@ -4,16 +4,16 @@
  *
  * Time is whole milliseconds of GAME time (lib/club/clock.ts turns a phone's clock into it).
  */
-import { AGAIN, REFILL, BASE_HOLDS, BUILDINGS, BUILDING_IDS, CLEAR, FOOT, HUT_TICKETS, LAND, OPEN, PLAYERS, PLAYER_IDS, REGROW, REST, STADIUM_WANTS, START, TICKET_SECS, TOP_STADIUM, type BuildingId, type ClearId, type Coin, type PlayerId, type Price } from "./data";
+import { AGAIN, REFILL, THEIRS, VISIT, BASE_HOLDS, BUILDINGS, BUILDING_IDS, CLEAR, FOOT, HUT_TICKETS, LAND, OPEN, PLAYERS, PLAYER_IDS, REGROW, REST, STADIUM_WANTS, START, TICKET_SECS, TOP_STADIUM, type BuildingId, type ClearId, type Coin, type PlayerId, type Price } from "./data";
 import { GOALS } from "./goals";
-import { FOES } from "./foes";
-import { play, type Outcome, type Send } from "./raid";
+import { FOES, type Ground } from "./foes";
+import { invade, play, type Outcome, type Send } from "./raid";
 
 /**
  * A PLAYER'S CLUB MUST SURVIVE EVERY UPDATE. Adding or changing anything in Club: raise this by one and add the step
  * that turns the old shape into the new one to STEPS in saves.ts. tests/club/saves holds one real save of every version.
  */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 export type Size = "short" | "long";
 export interface Job { start: number; end: number }
 export interface Baking extends Job { size: Size; pay: number }
@@ -47,7 +47,14 @@ export interface Club {
   stars: Record<string, number>;
   /** What is left to take at clubs you have been to: how full they were, 0 to 1, and when. */
   purse: Record<string, { left: number; at: number }>;
+  /** Who has been here while you were away, newest first, with all it takes to show it again. */
+  visits: Visit[];
+  /** Nobody comes before this. */
+  nextVisit: number;
+  /** Clubs you owe one: going back to them pays in full. */
+  owed: Record<string, true>;
 }
+export interface Visit { foe: number; at: number; ground: Ground; squad: Record<PlayerId, number>; log: Send[]; end: number; stars: number; cash: number; talent: number; beaten: number }
 
 export type Action =
   | { do: "place"; type: BuildingId; x: number; y: number }
@@ -60,7 +67,9 @@ export type Action =
   | { do: "finish"; id: number }
   | { do: "claim"; goal: string }
   /** An away day that has been played: who went on when, and the step it ended. */
-  | { do: "raid"; foe: number; log: Send[]; end: number };
+  | { do: "raid"; foe: number; log: Send[]; end: number }
+  /** You have been away for a while: did anybody come? */
+  | { do: "knock" };
 
 export type Happening =
   | { what: "built"; id: number; type: BuildingId; level: number; at: number }
@@ -69,7 +78,7 @@ export type Happening =
   | { what: "rested"; player: PlayerId; n: number; at: number }
   | { what: "grew"; id: number; at: number };
 export type No = "money" | "tickets" | "builders" | "limit" | "stadium" | "space" | "busy" | "empty" | "full" | "room" | "top" | "wants" | "locked" | "done" | "what";
-export type Result = { ok: true; club: Club; id?: number; got?: number; coin?: Coin; trip?: Trip; happened: Happening[] } | { ok: false; why: No; club: Club; happened: Happening[] };
+export type Result = { ok: true; club: Club; id?: number; got?: number; coin?: Coin; trip?: Trip; visit?: Visit; happened: Happening[] } | { ok: false; why: No; club: Club; happened: Happening[] };
 
 /** What an away day brought home. */
 export interface Trip extends Outcome { foe: number; cash: number; talent: number; tickets: number; /** some cash was left behind for want of room */ full: boolean; best: number }
@@ -79,7 +88,11 @@ export interface Trip extends Outcome { foe: number; cash: number; talent: numbe
 export const openFoes = (c: Club) => { let n = 1; while (n < FOES.length && (c.stars[n - 1] ?? 0) > 0) n++; return n; };
 /** How full their till is just now, 0 to 1. */
 export const purse = (c: Club, foe: number, t: number) => { const p = c.purse[foe]; return p ? Math.min(1, p.left + Math.max(0, t - p.at) / (REFILL * 1000)) : 1; };
-export const pot = (c: Club, foe: number, n: number, t: number) => Math.floor(n * purse(c, foe, t) * ((c.stars[foe] ?? 0) >= 3 ? AGAIN : 1));
+export const pot = (c: Club, foe: number, n: number, t: number) => Math.floor(c.owed[foe] ? n : n * purse(c, foe, t) * ((c.stars[foe] ?? 0) >= 3 ? AGAIN : 1));
+/** Nobody comes until you can hit back and know how it is done: a cannon standing, and a star at three clubs. */
+export const visitable = (c: Club) => stadiumLevel(c) >= 2 && c.buildings.some((b) => b.type === "cannon" && b.level > 0) && Object.values(c.stars).filter((n) => n > 0).length >= VISIT.won;
+/** Your club as somebody coming to it finds it. What is still going up does not count. */
+export const groundOf = (c: Club): Ground => ({ open: openLand(c).to - openLand(c).from, cash: Math.floor(c.cash * VISIT.takes), talent: Math.floor(c.talent * VISIT.takes), buildings: c.buildings.filter((b) => b.level > 0).map((b) => ({ id: b.id, type: b.type, x: b.x, y: b.y, level: b.level })), clutter: c.obstacles.map((o) => [o.type, o.x, o.y]) });
 export const stadiumOf = (c: Club) => c.buildings.find((b) => b.type === "stadium")!;
 export const stadiumLevel = (c: Club) => stadiumOf(c).level;
 export const openLand = (c: Club) => { const w = OPEN[stadiumLevel(c) - 1], a = (LAND - w) / 2; return { from: a, to: a + w }; };
@@ -218,7 +231,7 @@ const whole = (...n: number[]) => n.every((v) => Number.isInteger(v) && Math.abs
 /** The one door every change goes through. Runs the club on to t, checks the action, does it. */
 export function act(club: Club, a: Action, time: number): Result {
   const run = advance(club, time), happened = run.happened, c = copy(run.club), t = c.t;
-  const no = (why: No): Result => ({ ok: false, why, club: run.club, happened }), yes = (more: { id?: number; got?: number; coin?: Coin; trip?: Trip } = {}): Result => ({ ok: true, club: c, happened, ...more });
+  const no = (why: No): Result => ({ ok: false, why, club: run.club, happened }), yes = (more: { id?: number; got?: number; coin?: Coin; trip?: Trip; visit?: Visit } = {}): Result => ({ ok: true, club: c, happened, ...more });
   if (a.do === "place") {
     const why = whyNotPlace(c, a.type); if (why) return no(why); if (!whole(a.x, a.y) || clashes(c, a.type, a.x, a.y).length) return no("space");
     pay(c, priceOf(c, a.type, 1)); const id = c.nextId++; c.buildings.push({ id, type: a.type, x: a.x, y: a.y, level: 0, job: { start: t, end: t + BUILDINGS[a.type].secs[0] * 1000 } }); return yes({ id });
@@ -227,10 +240,15 @@ export function act(club: Club, a: Action, time: number): Result {
     const g = GOALS.find((k) => k.id === a.goal); if (!g) return no("what"); if (c.claimed.includes(g.id)) return no("done"); if (g.have(c) < g.want) return no("wants");
     c.claimed.push(g.id); c.tickets += g.tickets; return yes({ got: g.tickets });
   }
+  if (a.do === "knock") {
+    const lv = stadiumLevel(c); if (!visitable(c) || t < c.nextVisit) return no("what"); const luck = (n: number) => roll(c.seed, Math.floor(c.nextVisit / 1000) + c.nextId * 31 + n), open = openFoes(c), foe = Math.max(0, open - 1 - Math.floor(luck(9) * Math.min(4, open))), k = c.visits.length ? 0.7 + luck(8) * 0.4 : 0.6; // the first ever is a gentle one
+    const squad = Object.fromEntries(PLAYER_IDS.map((p) => [p, Math.round(THEIRS[lv - 1][p] * k)])) as Record<PlayerId, number>, ground = groundOf(c), out = invade(ground, squad, luck), s = out.score, visit: Visit = { foe, at: t, ground, squad, log: out.log, end: out.steps, stars: s.stars, cash: s.stars ? s.cash : 0, talent: s.stars ? s.talent : 0, beaten: PLAYER_IDS.reduce((n, p) => n + out.beaten[p], 0) };
+    c.cash -= visit.cash; c.talent -= visit.talent; if (s.stars) c.owed[foe] = true; else c.tickets++; c.visits = [visit, ...c.visits].slice(0, VISIT.keeps); c.nextVisit = t + (s.stars ? VISIT.sorry : VISIT.after) * 1000; return yes({ visit });
+  }
   if (a.do === "raid") {
     if (!Number.isInteger(a.foe) || a.foe < 0 || a.foe >= openFoes(c)) return no("locked"); const out = play(FOES[a.foe].ground, c.players, a.log, a.end); if (!out) return no("what");
     const room = (coin: Coin, n: number) => Math.max(0, Math.min(pot(c, a.foe, n, t), holds(c, coin) - c[coin])), cash = room("cash", out.score.cash), talent = room("talent", out.score.talent), was = c.stars[a.foe] ?? 0, tickets = Math.max(0, out.score.stars - was), full = cash < pot(c, a.foe, out.score.cash, t), g = FOES[a.foe].ground;
-    c.purse[a.foe] = { left: purse(c, a.foe, t) * (1 - (out.score.cash / Math.max(1, g.cash) + out.score.talent / Math.max(1, g.talent)) / 2), at: t };
+    c.purse[a.foe] = { left: purse(c, a.foe, t) * (1 - (out.score.cash / Math.max(1, g.cash) + out.score.talent / Math.max(1, g.talent)) / 2), at: t }; delete c.owed[a.foe];
     c.cash += cash; c.talent += talent; c.tickets += tickets; c.tally.cash += cash; c.tally.talent += talent; c.stars[a.foe] = Math.max(was, out.score.stars);
     for (const p of PLAYER_IDS) { c.players[p] -= out.sent[p]; for (const [n, secs] of [[out.sent[p] - out.beaten[p], REST.fine], [out.beaten[p], REST.beaten]]) if (n) c.resting.push({ player: p, n, end: t + secs * 1000 }); }
     return yes({ trip: { ...out, foe: a.foe, cash, talent, tickets, full, best: Math.max(was, out.score.stars) } });
@@ -260,7 +278,7 @@ export function act(club: Club, a: Action, time: number): Result {
 /** A brand-new club at time t: the park pitch, one builder, and a lot of rubbish to clear. */
 export function newClub(t: number, seed: number): Club {
   const from = (LAND - OPEN[0]) / 2, to = from + OPEN[0];
-  const c: Club = { v: SAVE_VERSION, t, seed: seed >>> 0, nextId: 3, ...START, players: { sunday: 0, winger: 0, centrehalf: 0 }, resting: [], stars: {}, purse: {}, claimed: [], tally: { cleared: 0, cash: 0, talent: 0, moved: 0 }, regrowAt: t + REGROW.every * 1000, obstacles: [],
+  const c: Club = { v: SAVE_VERSION, t, seed: seed >>> 0, nextId: 3, ...START, players: { sunday: 0, winger: 0, centrehalf: 0 }, resting: [], stars: {}, purse: {}, visits: [], nextVisit: 0, owed: {}, claimed: [], tally: { cleared: 0, cash: 0, talent: 0, moved: 0 }, regrowAt: t + REGROW.every * 1000, obstacles: [],
     // The pitch sits at the back of the land, so nothing you build stands in front of it by accident.
     buildings: [{ id: 1, type: "stadium", x: from + 2, y: from + 2, level: 1 }, { id: 2, type: "hut", x: from + 1, y: to - 4, level: 1 }] };
   // Inside the fence: a handful of small things round the edges. Outside: thicker, and the big jobs.
@@ -273,4 +291,4 @@ export function newClub(t: number, seed: number): Club {
   for (const [type, many] of wild) for (let i = 0; i < many; i++) put(type, false);
   return c;
 }
-export const sane = (c: unknown): c is Club => { const k = c as Club; return !!k && typeof k === "object" && k.v === SAVE_VERSION && [k.t, k.cash, k.talent, k.tickets, k.regrowAt, k.nextId, k.seed].every(Number.isFinite) && Array.isArray(k.buildings) && Array.isArray(k.obstacles) && k.buildings.some((b) => b.type === "stadium" && b.level >= 1 && b.level <= TOP_STADIUM) && k.buildings.every((b) => BUILDING_IDS.includes(b.type)) && k.obstacles.every((o) => !!CLEAR[o.type]) && Array.isArray(k.claimed) && !!k.players && PLAYER_IDS.every((p) => Number.isFinite(k.players[p])) && Array.isArray(k.resting) && !!k.stars && !!k.purse && !!k.tally; };
+export const sane = (c: unknown): c is Club => { const k = c as Club; return !!k && typeof k === "object" && k.v === SAVE_VERSION && [k.t, k.cash, k.talent, k.tickets, k.regrowAt, k.nextId, k.seed].every(Number.isFinite) && Array.isArray(k.buildings) && Array.isArray(k.obstacles) && k.buildings.some((b) => b.type === "stadium" && b.level >= 1 && b.level <= TOP_STADIUM) && k.buildings.every((b) => BUILDING_IDS.includes(b.type)) && k.obstacles.every((o) => !!CLEAR[o.type]) && Array.isArray(k.claimed) && !!k.players && PLAYER_IDS.every((p) => Number.isFinite(k.players[p])) && Array.isArray(k.resting) && !!k.stars && !!k.purse && Array.isArray(k.visits) && Number.isFinite(k.nextVisit) && !!k.owed && !!k.tally; };

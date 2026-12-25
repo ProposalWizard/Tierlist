@@ -32,6 +32,7 @@ const own = (n: number) => { const h = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); re
 export function begin(ground: Ground, squad: Squad): Fight {
   const solid = new Uint8Array(LAND * LAND), left = new Map<number, number>(), full = new Map<number, number>(); let x0 = LAND, y0 = LAND, x1 = 0, y1 = 0;
   for (const b of ground.buildings) { const r = rect(b), n = toughness(b); left.set(b.id, n); full.set(b.id, n); for (let y = r.y0; y < r.y1; y++) for (let x = r.x0; x < r.x1; x++) solid[y * LAND + x] = 1; x0 = Math.min(x0, r.x0); y0 = Math.min(y0, r.y0); x1 = Math.max(x1, r.x1); y1 = Math.max(y1, r.y1); }
+  for (const [type, x, y] of ground.clutter ?? []) for (let j = y; j < y + FOOT[type][1]; j++) for (let i = x; i < x + FOOT[type][0]; i++) if (i >= 0 && j >= 0 && i < LAND && j < LAND) solid[j * LAND + i] = 1;
   const none = () => Object.fromEntries(PLAYER_IDS.map((p) => [p, 0])) as Squad;
   return { ground, bench: { ...squad }, step: 0, men: [], balls: [], left, full, cool: new Map(), soak: [], solid, fit: Object.fromEntries(PLAYER_IDS.map((p) => [p, KICKS[p].hp])) as Squad, edge: [x0 - 2, y0 - 2, x1 + 2, y1 + 2], sent: none(), log: [], noise: [], over: false };
 }
@@ -105,6 +106,14 @@ export function tick(f: Fight) {
 }
 /** Where a ball kicked at a building lands: the wall in front of the man, a step in. */
 const spot = (b: Ball) => { const r = rect(b.stand!); return { x: Math.min(r.x1 - 0.5, Math.max(r.x0 + 0.5, b.fx)), y: Math.min(r.y1 - 0.5, Math.max(r.y0 + 0.5, b.fy)) }; };
+
+/** Their plan when they come to you: big men first, then the rest, from one side. The same numbers always make the same plan. */
+export function invade(ground: Ground, squad: Squad, luck: (n: number) => number): Outcome & { log: Send[] } {
+  const f = begin(ground, squad), [x0, y0, x1, y1] = f.edge, side = Math.floor(luck(1) * 4), along = 0.25 + luck(2) * 0.5, inside = (v: number) => Math.min(LAND - 0.5, Math.max(0.5, v)), line = (["centrehalf", "sunday", "winger"] as PlayerId[]).flatMap((p) => Array<PlayerId>(squad[p]).fill(p)); let k = 0;
+  const next = () => { const a = along + (((k * 7) % 5) - 2) * 0.03, x = side === 0 ? x1 + 0.7 : side === 1 ? x0 - 0.7 : x0 + (x1 - x0) * a, y = side === 2 ? y1 + 0.7 : side === 3 ? y0 - 0.7 : y0 + (y1 - y0) * a; if (send(f, line[k], inside(x), inside(y))) f.bench[line[k]] = Math.max(0, f.bench[line[k]] - 1); k++; };
+  next(); while (!f.over && f.men.length) { tick(f); if (k < line.length && f.step % 3 === 0 && (k < squad.centrehalf || f.step > (squad.centrehalf ? 40 : 0))) next(); }
+  return { log: f.log, score: score(f), sent: f.sent, beaten: Object.fromEntries(PLAYER_IDS.map((p) => [p, f.men.filter((m) => m.off && m.kind === p).length])) as Squad, steps: f.step };
+}
 
 /* ---------- how it stands ---------- */
 export interface Score { stars: number; half: boolean; stadium: boolean; all: boolean; shut: number; of: number; part: number; cash: number; talent: number }

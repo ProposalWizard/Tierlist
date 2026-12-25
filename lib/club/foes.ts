@@ -2,11 +2,11 @@
  * THE LADDER: made-up clubs to visit, each a ground built from the same buildings as yours. One star opens the next.
  * They get harder by where things stand, not only by bigger numbers: `trick` says what each ground teaches (never shown).
  */
-import { LAND, OPEN, type BuildingId } from "./data";
+import { LAND, OPEN, type BuildingId, type ClearId } from "./data";
 
 export interface Stand { id: number; type: BuildingId; x: number; y: number; level: number }
 /** A ground as an attack sees it: a made-up one here, your own when they come to you. */
-export interface Ground { buildings: Stand[]; open: number; cash: number; talent: number }
+export interface Ground { buildings: Stand[]; open: number; cash: number; talent: number; /** things lying about that men must walk round: kind, x, y */ clutter?: [ClearId, number, number][] }
 export interface Foe { name: string; kit: [string, string]; trick: string; ground: Ground }
 const foe = (name: string, kit: [string, string], trick: string, stadium: number, cash: number, talent: number, list: [BuildingId, number, number, number][]): Foe =>
   ({ name, kit, trick, ground: { cash, talent, open: OPEN[stadium - 1], buildings: list.map(([type, x, y, level], i) => ({ id: i + 1, type, x, y, level })) } });

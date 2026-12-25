@@ -11,7 +11,7 @@ import { ready } from "../../lib/club/goals";
 
 const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR, LOG = process.argv.includes("--log");
 interface Kind { name: string; visits: number[]; mins: number; think: number }
-const KINDS: Kind[] = [
+export const KINDS: Kind[] = [
   { name: "casual", visits: [8, 20], mins: 6, think: 6 },
   { name: "regular", visits: [8, 13, 18, 22], mins: 8, think: 4.5 },
   { name: "keen", visits: [7.5, 10, 12.5, 15, 17, 19, 21, 23], mins: 12, think: 3 },

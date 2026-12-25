@@ -176,5 +176,9 @@ export const GUARDS: Partial<Record<BuildingId, { range: number; every: number; 
 export const REST = { fine: 60, beaten: 180 };
 /** Going back to a club you have beaten on all three counts brings home this much of the usual. */
 export const AGAIN = 0.35;
+/** Clubs that come to you while you are away: how soon the next one can, after a day they got something and after one they did not. */
+export const VISIT = { after: 6 * H, sorry: 14 * H, /** you must have been gone this long */ gone: 30 * M, /** how much of what you have in hand they can take, at most */ takes: 0.08, keeps: 4, /** clubs you must have won a star at first */ won: 3 };
+/** How many they bring at stadium level 2, 3, 4 (your level 1 is left alone). */
+export const THEIRS: Record<PlayerId, number>[] = [{ sunday: 0, winger: 0, centrehalf: 0 }, { sunday: 8, winger: 3, centrehalf: 0 }, { sunday: 14, winger: 9, centrehalf: 2 }, { sunday: 20, winger: 15, centrehalf: 5 }];
 /** What you take is gone from them for a while: this long until a cleaned-out club is worth a full visit again. */
 export const REFILL = 20 * H;
