@@ -118,6 +118,7 @@ export interface Director {
    * it back and is ready to draw (frameSeek) when it resolves. False: it cannot come back (the graphics were lost
    * meanwhile, or it has its own canvas): dispose it and build it again.
    */
+  /** (on the Low setting it closes the place fully: every megabyte goes back.) */
   rest(): void;
   wake(): Promise<boolean>;
   dispose(): void;
@@ -1430,6 +1431,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     },
     rest() {
       if (resting || over || !shares) return;
+      if (tier === "low") { api.dispose(); return; } // (a phone with little memory: closed for good, and wake() says build it again)
       resting = true;
       governed.dispose();
       kit.setActive(false);
