@@ -3502,5 +3502,17 @@
   "bytes": 335157,
   "sha256": "97eb732f091c1894",
   "ok": true
+ },
+ "board/b-xmastop.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-xmastop-ea5244.mp4",
+  "bytes": 16804910,
+  "sha256": "4b22b824fb8d4f81",
+  "ok": true
+ },
+ "thumbnails/board/b-xmastop.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-xmastop-39ecfd.jpg",
+  "bytes": 307494,
+  "sha256": "cb3f0edaa60f817a",
+  "ok": true
  }
 }

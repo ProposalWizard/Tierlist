@@ -1,0 +1,58 @@
+<!doctype html><meta charset=utf-8>
+<style>
+@font-face{font-family:Mont;font-weight:800;src:url(../../video-factory/assets/montserrat-latin-800-normal.woff2)}
+@font-face{font-family:Mont;font-weight:900;src:url(../../video-factory/assets/montserrat-latin-900-normal.woff2)}
+body{margin:0;background:#000}</style><canvas id=c width=1080 height=1920></canvas>
+<script>
+// Top at Christmas: leader on Christmas Day, where they finished, who won it. One row a season, the list scrolls up. (Mikey, 25 Dec 2026)
+// data: {per, tail, brand, trophy, rows:[{s, name, badge, color, pos, champ}]}    Christmas layer (lights, snow, drift, hats) sits on the house purple look
+const X=document.getElementById('c').getContext('2d'),W=1080,H=1920,X0=64,X1=950,TOP=470,PITCH=124,BH=104,VIS=7,A1=.30,A2=.52;let D,IM={},C0;
+const load=s=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>j(s);i.src=s});
+window.setup=async d=>{D=d;for(const w of[800,900])await document.fonts.load(w+' 40px Mont');for(const r of d.rows)for(const b of[r.badge,r.champ])IM[b]=IM[b]||await load(b);IM.brand=await load(d.brand);IM.t=await load(d.trophy);C0=[cap(433,51),cap(433,52)];D.rows.forEach((r,i)=>r.cap=cap(X1-X0,i))};
+const last=()=>(D.rows.length-1)*D.per+A2;window.DUR=()=>last()+.25+D.tail;
+const hash=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)},cl=x=>Math.max(0,Math.min(1,x)),eo=x=>1-(1-cl(x))**3,back=x=>{x=cl(x);const c=2.2;return 1+(c+1)*(x-1)**3+c*(x-1)**2};
+function rr(x,y,w,h,r){X.beginPath();X.roundRect(x,y,w,h,r)}
+function txt(s,x,y,z,al,o={}){X.save();X.font=`${o.w||800} ${z}px Mont`;X.letterSpacing=(o.ls||0)+'px';if(o.maxW){const m=X.measureText(s).width;if(m>o.maxW)X.font=`${o.w||800} ${z*o.maxW/m}px Mont`}
+ X.textAlign=al;X.textBaseline='middle';X.fillStyle=o.col||'#fff';if(o.sh){X.shadowColor='rgba(0,0,0,.75)';X.shadowBlur=o.sh;X.shadowOffsetY=3}X.fillText(s,x,y);X.restore()}
+function cap(w,seed){const c=document.createElement('canvas');c.width=w;c.height=44;const g=c.getContext('2d'),p=[0,1,2,3].map(k=>hash(seed*9+k)*6.3);
+ for(const[o,col]of[[3,'#b0cde2'],[0,'#fafdff']]){g.fillStyle=col;g.beginPath();for(let x=0;x<=w;x+=3){const e=Math.min(1,Math.min(x,w-x)/22)**.5;g.lineTo(x,17-14*e*(.72+.28*Math.sin(x/41+p[0])*Math.sin(x/17+p[1])))}for(let x=w;x>=0;x-=3)g.lineTo(x,21+o+10*Math.max(0,.6*Math.sin(x/13+p[2])+.5*Math.sin(x/29+p[3])));g.fill()}return c}
+const FL=[...Array(210).keys()].map(i=>({x:hash(i)*W,y:hash(i+500)*(H+60),r:i<180?2+4.5*hash(i+900):4.5+4*hash(i+900),v:i<180?90+110*hash(i+70):220+120*hash(i+70),a:12+26*hash(i+33),f:.5+hash(i+44),p:6.3*hash(i+55),fr:i>=180}));
+function snow(t,fr){X.fillStyle=fr?'rgba(255,255,255,.72)':'rgba(255,255,255,.8)';for(const s of FL)if(s.fr==fr){const y=(s.y+s.v*t)%(H+60)-30,x=((s.x+s.a*Math.sin(s.f*t+s.p))%W+W)%W;X.beginPath();X.arc(x,y,s.r,0,7);X.fill()}}
+function bg(t){const g=X.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1d1166');g.addColorStop(.75,'#5140a2');g.addColorStop(1,'#7a68c4');X.fillStyle=g;X.fillRect(0,0,W,H);
+ X.save();const r=X.createRadialGradient(W/2,420,50,W/2,420,900);r.addColorStop(0,'rgba(120,100,255,'+(.30+.08*Math.sin(t*3))+')');r.addColorStop(1,'rgba(120,100,255,0)');X.fillStyle=r;X.fillRect(0,0,W,H);
+ X.rotate(-.35);for(let i=0;i<16;i++){const x=((hash(i*3.3)*2400+t*(200+140*hash(i)))%2800)-700,y=hash(i*7.1)*2600-700;X.fillStyle='rgba(255,255,255,'+(.03+.04*hash(i*9))+')';X.fillRect(x,y,300+500*hash(i*5.5),5+10*hash(i*2.2))}X.restore()}
+function tree(x,b,h,col,sn){for(let k=0;k<3;k++){const y=b-h*(.12+k*.27),w=h*(.36-.09*k),z=h*.42;X.fillStyle=col;X.beginPath();X.moveTo(x,y-z);X.lineTo(x+w,y);X.quadraticCurveTo(x,y+h*.05,x-w,y);X.fill();if(sn){X.fillStyle='#eef6ff';X.beginPath();X.moveTo(x,y-z);X.lineTo(x+w*.42,y-z*.58);X.quadraticCurveTo(x+w*.12,y-z*.66,x,y-z*.5);X.quadraticCurveTo(x-w*.12,y-z*.66,x-w*.42,y-z*.58);X.fill()}}X.fillStyle='#4a2c1c';X.fillRect(x-h*.035,b-h*.12,h*.07,h*.14)}
+function ground(){const f=(x,b,a,p)=>b-58*(Math.abs(x-540)/540)**2.4+a*Math.sin(x/120+p)+6*Math.sin(x/43+p);
+ for(const[x,h]of[[60,300],[180,215],[1020,310],[900,220]])tree(x,1800,h,'#0f5a3c',1);
+ for(const[c,b,a,p]of[['#c4dcec',1722,11,.4],['#fafdff',1752,9,2.2]]){X.fillStyle=c;X.beginPath();X.moveTo(0,H);for(let x=0;x<=W;x+=6)X.lineTo(x,f(x,b,a,p));X.lineTo(W,H);X.fill()}}
+const LC=['#ff463c','#ffd03c','#5adc78','#5ab4ff'];
+function lights(t){const Y=x=>{const u=(x%360)/360;return 26+56*4*u*(1-u)*.8};X.strokeStyle='#0c281a';X.lineWidth=5;X.beginPath();for(let x=0;x<=W;x+=5)X.lineTo(x,Y(x));X.stroke();const k=Math.floor(t/(D.per/2));
+ for(let i=0;i<18;i++){const x=30+60*i,y=Y(x),on=(i+k)%2==0;X.fillStyle='#0c281a';X.fillRect(x-6,y-3,12,12);X.save();if(on){X.shadowColor=LC[i%4];X.shadowBlur=34}X.globalAlpha=on?1:.5;X.fillStyle=LC[i%4];X.beginPath();X.ellipse(x,y+24,12,16,0,0,7);X.fill();if(on)X.fill();X.restore();if(on){X.fillStyle='rgba(255,255,255,.85)';X.beginPath();X.ellipse(x-4,y+18,3,5,0,0,7);X.fill()}}}
+function hat(x,y,s){X.save();X.translate(x,y);X.rotate(.26);X.scale(s,s);X.shadowColor='rgba(0,0,0,.35)';X.shadowBlur=6;X.fillStyle='#ce1624';X.beginPath();X.moveTo(-42,0);X.bezierCurveTo(-34,-44,-8,-66,18,-58);X.bezierCurveTo(40,-50,50,-30,54,-16);X.lineTo(42,-16);X.bezierCurveTo(40,-24,36,-30,32,-32);X.lineTo(40,0);X.fill();X.shadowBlur=0;X.fillStyle='#fff';rr(-52,-8,102,22,11);X.fill();X.beginPath();X.arc(49,-10,13,0,7);X.fill();X.restore()}
+function badge(k,x,y,z){const b=IM[k],q=Math.min(z/b.width,z/b.height);X.save();X.shadowColor='rgba(0,0,0,.45)';X.shadowBlur=10;X.drawImage(b,x-b.width*q/2,y-b.height*q/2,b.width*q,b.height*q);X.restore()}
+const ord=p=>p+(p==1?'ST':p==2?'ND':p==3?'RD':'TH');
+function plate(x,y,w,h,a,b){rr(x,y,w,h,20);const g=X.createLinearGradient(0,y,0,y+h);g.addColorStop(0,a);g.addColorStop(1,b);X.fillStyle=g;X.fill();X.strokeStyle='#fff';X.lineWidth=4;X.stroke()}
+const FX=690,CX=868;
+function row(i,y,t){const r=D.rows[i],a=t-i*D.per,win=r.pos==1;if(a<0&&i)return;const e=i?eo(a/.2):1;X.save();X.translate(0,(1-e)*90);X.globalAlpha=e;const cy=y+BH/2;
+ X.save();X.shadowColor='rgba(0,0,0,.45)';X.shadowBlur=14;X.shadowOffsetY=5;rr(X0,y,X1-X0,BH,26);X.fillStyle=r.color;X.fill();X.restore();X.save();rr(X0,y,X1-X0,BH,26);X.clip();const g=X.createLinearGradient(0,y,0,y+BH);g.addColorStop(0,'rgba(255,255,255,.20)');g.addColorStop(.5,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.22)');X.fillStyle=g;X.fillRect(X0,y,X1-X0,BH);X.fillStyle='rgba(12,6,50,.55)';X.fillRect(X0,y,138,BH);X.restore();
+ txt(r.s,X0+69,cy+5,38,'center',{w:900,col:'#ffe14d'});
+ const k=i?back(a/.26):1;X.save();X.shadowColor='rgba(0,0,0,.4)';X.shadowBlur=10;X.fillStyle='#fff';X.beginPath();X.arc(X0+200,cy+4,47*k,0,7);X.fill();X.restore();badge(r.badge,X0+200,cy+4,70*k);txt(r.name,X0+262,cy+6,40,'left',{w:900,sh:8,maxW:272});
+ X.drawImage(r.cap,X0,y-17);if(k>.1)hat(X0+216,y+13,.62*k);
+ if(a>=A1){const p=back((a-A1)/.22);X.save();X.translate(FX,cy+5);X.scale(p,p);win?plate(-70,-37,140,74,'#2fc25e','#0f8a3c'):plate(-70,-37,140,74,'#f0453f','#b3141c');txt(ord(r.pos),0,4,46,'center',{w:900,sh:6});X.restore();
+  if(win&&a-A1<.5){const q=(a-A1)/.5;X.fillStyle='#ffe14d';X.globalAlpha=1-q;for(let j=0;j<12;j++){const o=j*.5236,d=60+75*eo(q);star(FX+Math.cos(o)*d*1.15,cy+Math.sin(o)*d*.8,j%2?9:6)}X.globalAlpha=1}}
+ if(a>=A2){const p=back((a-A2)/.22);X.save();X.translate(CX,cy+5);X.scale(p,p);plate(-70,-40,140,80,'#ffe88a','#e0a21c');badge(r.champ,-24,1,66);const b=IM.t,h=66;X.drawImage(b,18,-h/2,h*b.width/b.height,h);X.restore()}
+ X.restore()}
+function star(x,y,r){X.beginPath();for(let i=0;i<10;i++){const o=-1.571+i*.6283,q=i%2?r*.45:r;X.lineTo(x+q*Math.cos(o),y+q*Math.sin(o))}X.fill()}
+window.draw=t=>{bg(t);snow(t,false);ground();lights(t);
+ txt('PREMIER LEAGUE',W/2,150,46,'center',{w:900,sh:20,ls:6});txt('TOP AT CHRISTMAS',W/2,224,84,'center',{w:900,sh:26,maxW:880});txt('WHERE DID THEY FINISH?',W/2,308,54,'center',{w:900,sh:20,maxW:880,col:'#ffe14d'});
+ const hy=400;txt('SEASON',X0+69,hy,25,'center',{sh:8});txt('1ST ON 25 DEC',X0+160,hy,25,'left',{sh:8});txt('FINISHED',FX,hy,25,'center',{sh:8});txt('CHAMPIONS',CX,hy,25,'center',{sh:8});
+ const n=D.rows.length,i=Math.min(n-1,Math.floor(t/D.per)),a=t-i*D.per,tgt=j=>Math.max(0,j-VIS+1),s=tgt(i-1)+(tgt(i)-tgt(i-1))*(i?eo(a/.24):1);
+ X.save();X.beginPath();X.rect(0,TOP-42,W,PITCH*VIS+44);X.clip();for(let j=i+1;j<VIS;j++){const y=TOP+j*PITCH;rr(X0,y,X1-X0,BH,26);X.fillStyle='rgba(12,6,50,.30)';X.fill();X.strokeStyle='rgba(255,255,255,.16)';X.lineWidth=3;X.stroke();txt(D.rows[j].s,X0+69,y+BH/2+5,38,'center',{w:900,col:'rgba(255,225,77,.55)'})}for(let j=Math.max(0,i-VIS);j<=i;j++){const y=TOP+(j-s)*PITCH;X.save();const f=j<s?1-cl((s-j)*1.6):1;X.globalAlpha=1;if(f>0){X.globalAlpha=f;row(j,y,t)}X.restore()}X.restore();
+ let w=0,l=0,pw=-9,pl=-9;D.rows.forEach((r,j)=>{const h=j*D.per+A1;if(t>=h){if(r.pos==1){w++;pw=h}else{l++;pl=h}}});const cy=1424;
+ for(const[x,lab,v,p,c1,c2]of[[X0,'WON THE LEAGUE',w,pw,'#2fc25e','#0f8a3c'],[X0+453,'DIDN’T WIN IT',l,pl,'#f0453f','#b3141c']]){const k=Math.max(0,1-(t-p)/.25),bw=433;X.save();X.translate(x+bw/2,cy);X.scale(1+.05*k,1+.05*k);X.shadowColor='rgba(0,0,0,.45)';X.shadowBlur=16;plate(-bw/2,-54,bw,108,c1,c2);X.shadowBlur=0;txt(lab,-bw/2+24,5,30,'left',{w:900,sh:6,maxW:258});txt(v,bw/2-28,5,76*(1+.1*k),'right',{w:900,sh:8});X.restore()}
+ X.drawImage(C0[0],X0,cy-71);X.drawImage(C0[1],X0+453,cy-71);
+ const b=IM.brand,h=78,bw=b.width*h/b.height;X.save();X.shadowColor='rgba(0,0,0,.6)';X.shadowBlur=14;X.drawImage(b,W/2-bw/2,1812-h/2,bw,h);X.restore();snow(t,true)};
+window.thumb=()=>{const t=3.3;bg(t);snow(t,false);ground();lights(t);txt('TOP AT',W/2,330,130,'center',{w:900,sh:26});txt('CHRISTMAS',W/2,475,150,'center',{w:900,sh:26,col:'#ffd65a',maxW:960});txt('PREMIER LEAGUE',W/2,215,64,'center',{w:900,sh:20,ls:4});
+ const ks=['newcastle','norwich','astonvilla','liverpool','leeds','arsenal'];ks.forEach((k,j)=>{const x=230+310*(j%3),y=780+320*(j>>1>=0?Math.floor(j/3):0),b=Object.keys(IM).find(q=>q.includes('/'+k+'.'));X.save();X.shadowColor='rgba(0,0,0,.45)';X.shadowBlur=30;X.shadowOffsetY=10;X.fillStyle='#fff';X.beginPath();X.arc(x,y,132,0,7);X.fill();X.restore();badge(b,x,y+4,188);hat(x+42,y-88,1.75)});
+ txt('DID THEY WIN IT?',W/2,1440,92,'center',{w:900,sh:24,maxW:940});const b=IM.brand,h=94,bw=b.width*h/b.height;X.save();X.shadowColor='rgba(0,0,0,.6)';X.shadowBlur=14;X.drawImage(b,W/2-bw/2,1812-h/2,bw,h);X.restore();snow(t,true)};
+</script>

@@ -69,6 +69,7 @@ if __name__=='__main__':
             s=sorted(((sum(e[3] for e in v),p) for p,v in T.items()),reverse=True);t5=s[4][0] if len(s)>4 else 0
             if t5 and sum(a[0]>=t5 for a in s)>7:s2=[a for a in s if a[0]>t5]
             else:s2=[a for a in s if a[0]>=t5]
+            if (y,k)==(2014,'lg'):s2=[a for a in s2 if a[0]>22]     # Griezmann (22, missing from the dataset) makes it an eight-man list: drop the tied group
             o[k]=[dict(p=p,goals=g,ev=sorted(T[p])) for g,p in s2];print(y,k,[(p,g) for g,p in s2],'| next',s[len(s2):len(s2)+3])
         out[y]=o
         for q in o['all']:                                             # check against FotMob (club goals only)
