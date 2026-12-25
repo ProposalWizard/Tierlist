@@ -80,7 +80,7 @@ import { currentRound, lastSixteenIndex } from "@/lib/star/cups";
 import { currentTie } from "@/lib/star/euro";
 import { type RoundupStage } from "@/components/star/KnockoutRoundup";
 import { knockoutRoundupFor } from "@/lib/star/knockoutView";
-import { fixtureDateLabel, divisionOf, leagueNameFor, seasonStartYear, type CareerDivision } from "@/lib/star/calendar";
+import { fixtureDateLabel, fixtureWeekday, divisionOf, leagueNameFor, seasonStartYear, type CareerDivision } from "@/lib/star/calendar";
 import { forcedMoveOffers, mustMove } from "@/lib/star/relegationOffers";
 import { loadLineup, saveLineup, fetchSharedLineups, type SavedLineup } from "@/lib/star/lineupStore";
 import { refreshXpConfig } from "@/lib/star/xpStore";
@@ -124,6 +124,7 @@ import { needsYou, barBadges, needsInput, homeWindowLine, type NeedId } from "@/
 import { openFrom as navOpenFrom, backFrom as navBackFrom, backLabelFor, ROOT_PHASES, type NavEntry, type NavSpot } from "@/lib/star/navReturn";
 import { keepsHouseFromGarden, houseBack } from "@/lib/star/home3d/houseBack";
 import { isStory, storyBeat, ackBeat, beatText, trainingDayOn, trainingDayLeft, recordTrainingDayDrill, TRAINING_DAY, type Beat } from "@/lib/star/story";
+import { storyPersonLook } from "@/lib/star/storyPeople";
 import { isOpen, hasSeen, markSeen, recordDrill, drillMessageDue, recordLeagueVisit, recordFirstMatch, recordBossMeeting, recordPhoneBought, lockHint, installApp, appInstalled, appIsNew, newAppCount, markAppOpened, LOCK_HINT, pendingAnnouncements, markAnnounced, nextStep, slotQuestionDue, setBottomLeft, bottomLeft, gameFirst, managerTalkDue, phoneShortfall, phoneStepLine, DRILLS_TO_OPEN_SHOP } from "@/lib/star/unlocks";
 import { applyGameGain } from "@/lib/star/relationshipGame";
 import { mechanicGuideDue, mechanicDef, type Mechanic } from "@/lib/star/mechanics";
@@ -5762,6 +5763,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const up = turn?.pop ?? null;
   const beat = up === "beat" ? beatDue : null;
   const mechGuide = up === "mechanic" ? mechDue : null;
+  // Who stands behind the story card, and the day he means ("First game on Saturday?").
+  const beatWho = beat ? beatText(career, beat).person : undefined;
+  const nextMatchDay = nextFixture ? fixtureWeekday(career.player.startYear, career.season, nextFixture.week, nextFixture.kind, divisionOf(career)) : undefined;
   const goBeat = (b: Beat) => {
     setCareer(c => (c ? markNewThing(ackBeat(c, b)) : c));
     const point = (target: string, text: string) => setHelpTour([{ target, text, press: true }]);
@@ -5873,7 +5877,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           onClose={() => setCareer(c => (c ? markNewThing(markAnnounced(c, announce)) : c))}
         />
       )}
-      {beat && <StoryBeatPop key={beat} text={beatText(career, beat)} onGo={() => goBeat(beat)} />}
+      {beat && <StoryBeatPop key={beat} text={beatText(career, beat, nextMatchDay)} person={beatWho ? storyPersonLook(career, beatWho) : null} onGo={() => goBeat(beat)} />}
       {mechGuide && (() => {
         const g = mechanicDef(mechGuide).guide;
         // Headers and volleys: try them straight away in the Aerial drill
