@@ -10,7 +10,7 @@ import type { ActionName, ArgsOf, QueryName, ResultOf } from "../../../worker/co
 import type { BookArgs, BookName, BookResult } from "../../../worker/core/book";
 import type { Trouble } from "../../../worker/core/kit";
 import { toast } from "../kit/toast";
-import { call, HubError, saying } from "./api";
+import { call, HubError, onRefused, saying } from "./api";
 import { AREAS_OF } from "./areas";
 import { useSpace } from "./me";
 
@@ -20,6 +20,8 @@ export { HubError, saying } from "./api";
 
 const again = (n: number, e: unknown) => n < 3 && e instanceof HubError && (e.code === "net" || e.code === "slow");
 export const cache = new QueryClient({ defaultOptions: { queries: { staleTime: 20_000, gcTime: 30 * 60_000, retry: again, networkMode: "always", refetchOnWindowFocus: true, refetchOnReconnect: true } } });
+// Taken out, or given another role, while this page could not hear it: ask who you are here, and the page closes or changes by itself.
+onRefused(() => void cache.invalidateQueries({ queryKey: ["me"] }));
 
 /* ------------------------------------------------ questions asked at the same moment travel together */
 interface Waiting { do: string; with: unknown; ok: (v: unknown) => void; no: (e: unknown) => void }

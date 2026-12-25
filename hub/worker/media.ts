@@ -1,6 +1,7 @@
 /** Files: signed links out, tickets in. Nobody gets a file or a place to put one without a signature that runs out. */
 import { directory, spaceOf, type Env } from "./env";
 import { HUB } from "./core/kit";
+import { readBody } from "./connector/signin";
 import { readTicket, same, sign, ticket } from "./lib/secret";
 import { answer, got, json, refuse } from "./lib/reply";
 import { pictureType } from "../shared/picture";
@@ -34,7 +35,7 @@ export async function serveMedia(req: Request, env: Env, url: URL): Promise<Resp
 }
 
 /* ------------------------------------------------ uploads */
-interface Up { k: string; f: string; sp: string; u?: string; /** The size of one part. */ ps?: number; b: number | null; y: string; n: string }
+interface Up { k: string; f: string; sp: string; u?: string; /** The size of one part. */ ps?: number; b: number | null; y: string; n: string; /** Only known for a short link: whether a still and a sheet may come after the file. */ look?: boolean }
 export const PART = 32 * 1024 ** 2, ONE_GO = 90 * 1024 ** 2, MOST_AT_ONCE = 100 * 1024 ** 2;
 /**
  * A chat reads its link and writes it back letter by letter, and pays for every letter, so it gets a short one: the profile, the file, the end and a mark.
@@ -43,7 +44,7 @@ export const PART = 32 * 1024 ** 2, ONE_GO = 90 * 1024 ** 2, MOST_AT_ONCE = 100 
 const SHORT = /^([a-z0-9]{2,24})\.(f[a-z0-9]{5,16})\.([a-z0-9]{5,8})\.([\w-]{22})$/, markOf = (secret: string, what: string) => sign(secret, "upload-short", what).slice(0, 22);
 async function readLink(env: Env, t: string, now: number): Promise<Up | null> {
   const [, sp, f, e, mark] = SHORT.exec(t) ?? []; if (!sp || !f || !e || !mark) return readTicket<Up>(env.HUB_SECRET, "upload", t, now); if (!same(mark, markOf(env.HUB_SECRET, `${sp}.${f}.${e}`)) || !(parseInt(e, 36) * 1000 > now)) return null;
-  const w = got(await spaceOf(env, sp).run(HUB, "file.way", { id: f })) as { key: string; name: string; type: string; up: { u: string; ps: number } | null }; /* The size in the row is what a chat said, and it may only have guessed: a wrong guess must not lose a file. */ return { k: w.key, f, sp, ...(w.up ?? {}), b: null, y: w.type, n: w.name.slice(0, 200) };
+  const w = got(await spaceOf(env, sp).run(HUB, "file.way", { id: f })) as { key: string; name: string; type: string; up: { u: string; ps: number } | null; look: boolean }; /* The size in the row is what a chat said, and it may only have guessed: a wrong guess must not lose a file. */ return { k: w.key, f, sp, ...(w.up ?? {}), b: null, y: w.type, n: w.name.slice(0, 200), look: w.look };
 }
 export interface UploadPlan { fileId: string; url: string; partSize: number; parts: number; ends: number }
 /**
@@ -75,15 +76,16 @@ export async function takeUpload(req: Request, env: Env, url: URL): Promise<Resp
     // The sentence comes first: a chat that sent the file with curl reads this as it is.
     return json({ value: { says: r.says, name: r.name, fileId: r.file.id, version: k && { id: k.id, n: k.n, videoId: k.videoId, note: k.note } } });
   };
-  /** For the command line: what this link wants, and how big a part is when it takes parts. */
-  if (req.method === "GET" && !what) return json({ value: { name: up.n, type: up.y, bytes: up.b, partSize: up.u ? (up.ps ?? PART) : null } });
+  const TAKEN = "A file has already come in on this link, so nothing was changed. Ask for a new link for another file.";
+  /** For the command line: what this link wants, how big a part is when it takes parts, and how big the file is that came in on it already. */
+  if (req.method === "GET" && !what) return json({ value: { name: up.n, type: up.y, bytes: up.b, partSize: up.u ? (up.ps ?? PART) : null, look: up.look, in: (await env.MEDIA.head(up.k))?.size ?? null } });
   if (req.method === "PUT" && !what) {
     if (!req.body || !len) return refuse("bad", `There was no file in that, or its size was not said. ${howTo(up)}`); if (len > MOST_AT_ONCE) return refuse("bad", up.u ? `That is over 100 MB, so it can't go in one piece. ${inParts(up)}` : "That is over 100 MB, and this link was made for a small file. Ask for a new link with the file's real size.");
     // A link that was made for parts takes a small file in one go too. The parts are let go first, so nobody can finish them over it.
     if (up.u) await env.MEDIA.resumeMultipartUpload(up.k, up.u).abort().catch(() => {});
     const o = (await env.MEDIA.put(up.k, req.body, { onlyIf: NEW, httpMetadata: { contentType: up.y }, customMetadata: { name: up.n } })) ?? (await env.MEDIA.head(up.k));
     // The same file sent again, because the answer got lost on the way, is fine: the first one stays.
-    if (o?.size !== len) return refuse("clash", "A file has already come in on this link, so nothing was changed. Ask for a new link for another file."); return ready(o.size, Object.fromEntries(url.searchParams));
+    if (o?.size !== len) return refuse("clash", TAKEN); return ready(o.size, Object.fromEntries(url.searchParams));
   }
   // A still and a sheet of frames that belong to the file, made by whoever sent it.
   if (req.method === "PUT" && (what === "poster" || what === "sheet")) {
@@ -92,11 +94,13 @@ export async function takeUpload(req: Request, env: Env, url: URL): Promise<Resp
     const f = got(await spaceOf(env, up.sp).run(HUB, "file.side", { id: up.f, side: what, bytes: b.length, type })) as T.FileRow | null; if (!f) return json({ value: { says: "It has one already, so nothing was changed." } });
     await env.MEDIA.put(f.key, b, { httpMetadata: { contentType: type }, customMetadata: { name: f.name } }); got(await spaceOf(env, up.sp).run(HUB, "file.ready", { id: f.id, bytes: b.length })); return json({ value: { says: "Saved." } });
   }
+  /** Finished before, and the answer got lost, or the same command was run twice: it says the same again. */
+  if (req.method === "POST" && what === "done") { const o = await env.MEDIA.head(up.k), b = o && ((await req.clone().json().catch(() => null)) as Record<string, unknown> | null), n = Number(b?.bytes); if (o) return n > 0 && n !== o.size ? refuse("clash", TAKEN) : await ready(o.size, b ?? {}); }
   if (!up.u) return refuse("bad", howTo(up));
   const multi = env.MEDIA.resumeMultipartUpload(up.k, up.u);
-  if (req.method === "PUT" && /^\d{1,5}$/.test(what)) { if (!req.body || !len) return refuse("bad", `That part was empty. ${inParts(up)}`); try { const p = await multi.uploadPart(Number(what), req.body); return json({ value: { part: p.partNumber, etag: p.etag } }); } catch (e) { console.warn("part", what, String(e)); return refuse("clash", "That part did not arrive. Send it again."); } }
+  if (req.method === "PUT" && /^\d{1,5}$/.test(what)) { if (!req.body || !len) return refuse("bad", `That part was empty. ${inParts(up)}`); try { const p = await multi.uploadPart(Number(what), req.body); return json({ value: { part: p.partNumber, etag: p.etag } }); } catch (e) { console.warn("part", what, String(e)); return refuse("clash", (await env.MEDIA.head(up.k)) ? TAKEN : "That part did not arrive. Send it again."); } }
   if (req.method === "POST" && what === "done") {
-    const b = (await req.json().catch(() => null)) as Record<string, unknown> | null, all = sentParts(b?.parts), lost = all.indexOf(null); if (!b || !all.length) return refuse("bad", `Say which parts were sent. ${inParts(up)}`);
+    const text = await readBody(req, 2_000_000), b = (await new Response(text || "null").json().catch(() => null)) as Record<string, unknown> | null, all = sentParts(b?.parts), lost = all.indexOf(null); if (!b || !all.length) return refuse("bad", `Say which parts were sent. ${inParts(up)}`);
     if (lost >= 0) return refuse("bad", `The answer in place ${lost + 1} is not one of a part that arrived. Send that part again, then finish with the answers of all the parts.`);
     try { const o = await multi.complete((all as Sent[]).sort((x, y) => x.part - y.part).map((p) => ({ partNumber: p.part, etag: p.etag }))); /* The sender knows the real size; a chat may only have guessed it when it asked for the link. */ const want = Number(b.bytes) > 0 ? Number(b.bytes) : up.b; if (want && o.size !== want) { await env.MEDIA.delete(up.k); return refuse("clash", "Part of the file never arrived, so nothing was kept. Ask for a new link and send it again."); } return await ready(o.size, b); }
     catch (e) { const o = await env.MEDIA.head(up.k); if (o) return ready(o.size, b); console.warn("complete", String(e)); return refuse("clash", `The parts did not fit together. ${inParts(up)}`); }

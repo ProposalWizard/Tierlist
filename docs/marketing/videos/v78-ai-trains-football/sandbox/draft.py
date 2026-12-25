@@ -24,7 +24,7 @@ def words(kind, x, turn=0):
         alone=('{h} waits by their goal' if x.get('front') else '{h} stays home' if x.get('home') else '{h} stays out of it', 'him'), own_goal=('{h} scores in <b>his own net</b>', 'him'), miss=(f'{{h}} misses from <b>{n} metres</b>', 'him'),
         goal=(f'{{h}} from <b>{f} metres</b>' if f else '{h} walks it in', 'him'), goal_far=(f'{{h}} from <b>{f} metres</b>', 'him'), goal_run=(f'{{h}} runs <b>{x.get("ran")} metres</b> with it and scores', 'him'),
         goal_pass=(['{o} finds {h}, and {h} scores', f'A pass over <b>{x.get("plen")} metres</b>, and {{h}} finishes' if x.get('plen', 0) > 11 else 'A short pass, and {h} finishes', 'One pass, one shot' if x.get('how') == 1 else '{o} gives it, {h} walks it in', f'{{h}} from <b>{f} metres</b>, after a pass from {{o}}' if x.get('how') == 1 and f and f > 9 else 'From {o} to {h}, and in', 'From {o} to {h}, and in'][turn % 5], 'him'), steal_goal=('{h} takes it off him and scores', 'him'), passes=(f'<b>{n} passes</b> in a row', 'ball'),
-        save=(f'{{h}} gets in front of a shot from <b>{n} metres</b>', 'him'), home=('There is no goalkeeper rule. {h} <b>stays home</b> anyway.', 'him'), goal_wall=('Off the <b>wall</b>, and {h} scores', 'him'))[kind]
+        save=(f'{{h}} gets in front of a shot from <b>{n} metres</b>', 'him'), home=('{h} <b>stays home</b>', 'him'), goal_wall=('Off the <b>wall</b>, and {h} scores', 'him'))[kind]
 
 
 def halves(x, most=12):
@@ -83,6 +83,21 @@ class Draft:
         if not s.clip(tag, ['flat_him'], 6.5): return False
         s.sc[-1].update(says=[[.3, 2.2, 'They run on <b>batteries</b>', None], [2.3, 4.9, 'Sprint too much and the light goes <b>red</b>', None]], stare='him', stare_secs=2.0, stare_says=[[.1, 1.9, '<b>Flat.</b>', None]], stare_sfx=[['power-down', .3, .22]]); return True
 
+    def chapter(s, tag, c, **k):
+        """the last chapter: what chapter.py found in these teams, never what we hoped for. The words follow the verdict: an order of the coach is called an order"""
+        n0 = len(s.sc)
+        if c['kind'] == 'keeper':
+            t = c['team']; old, now = c['was'], c['now']
+            if not s.clip(tag, ['home'], 8.5, team=t, **k): return False
+            z = s.sc[n0]; h = s.M[tag]['moments']['home'][int(z['m'].split('/')[2])]['who']; nm = s.T[t]['players'][h % 3]; who = s.who[t] if not s.test else f'TEAM {"AB"[t]} COACH'
+            z['cam'] = 'over'; told_ = c['why'] != 'unknown'
+            z['says'] = [[.3, 2.9, 'There is <b>no goalkeeper rule</b>' if c['why'] == 'discovery' else f'<b>{who}</b> asked for a man at home' if c['why'] == 'order' else f'{nm} <b>stays home</b>', None, dict(y=300)]] + ([[3.0, 5.4, f'{nm} <b>stays home</b> anyway' if c['why'] == 'discovery' else f'{nm} does as he is <b>told</b>', None, dict(y=300)]] if told_ else []) + [[5.5 if told_ else 3.0, 8.4, f'Ball far away, man at home: <b>{now}%</b>. At {c["old"]} games: {old}%', None, dict(y=300)]]
+            s.clip(tag, ['save'], 7, team=t); return True
+        kinds = dict(passes=['goal_pass', 'passes'], after_pass=['goal_pass'], walls=['goal_wall', 'goal_pass'], stops=['save'], let_in=['save'], ball_s=['keep', 'goal_run'], home=['home'], stay=['home'], ahead=['alone', 'goal_pass'], apart=['goal_pass', 'passes'], crowd=['mob', 'goal_pass'])
+        if c['what'] in ('home', 'stay', 'stops') and c['now'] < c['was']: kinds[c['what']] = ['goal_pass', 'goal_run', 'goal']      # less of it: no picture of a man at home
+        if c['kind'] != 'change' or not s.clip(tag, kinds[c['what']], 9, team=c['team'], **k): return False
+        s.sc[n0]['says'].insert(0, [.2, 3.4, f'{s.T[c["team"]]["name"]} {c["words"]}', None]); q = s.sc[n0]['says'][1]; q[0] = max(3.5, q[0]); q[1] = max(q[1], q[0] + 1.6); return True
+
     def scout(s, tag, t):
         """what this team does most, over its own favourite kind of goal"""
         H, N, m = s.M[tag]['habits'][t], s.M[tag]['numbers'], s.M[tag]['tally']['matches']; k = {q: v for q, v in H['kinds'].items() if q != 'gift'}; top = max(k, key=k.get); al = max(1, sum(H['kinds'].values()))
@@ -129,6 +144,8 @@ def draft(w, test):
     d.sc.append(dict(clip=['g0', qm, c0, c0 + 119], score=False, names_on=False, goal_zoom=False, hud=dict(clock='none', plate=''), lite='open', cardT=[0, 4.0], card='<h2>Claude built this pitch.<br><b>So ChatGPT got to check the rules first.</b></h2><div class="qs">' + q(1) + q(0) + '</div>'))
     # ---- the practice
     big = n(tags[-1]) > 10000; stage = lambda k: 1 if k <= 1000 else 2 if k <= (10000 if big else 3000) else 3; last = 0; seen = 0; flat = False
+    ch = w.d / 'chapter.json'; ch = json.loads(ch.read_text()) if ch.exists() else None; last_ch = ch and ch['chapter']; at = last_ch and last_ch.get('stage', tags[-1])
+    if last_ch and last_ch['kind'] == 'keeper': st_ = ch['stages']; o_ = ch['old']; last_ch.update(old=f'{n(o_):,}', was=round(100 * st_[o_][last_ch['team']]['home']), now=round(100 * st_[tags[-1] if tags[-1] in st_ else at][last_ch['team']]['home'])); at = tags[-1]      # shown at the last stage, with the last stage's number
     for t in tags[1:]:
         k = n(t); st = stage(k); d.sc.append(dict(jump=[last, k], tag=tags[tags.index(t) - 1], secs=2.6 if st == 1 else 2.4, **(dict(says=[[.1, 2.6, 'Both files were sealed before either team played a game', None]]) if sealed and k == n(tags[1]) else dict(says=[[.1, 2.6, f'After {n(tags[-1]):,} games they play <b>best of five</b>', None]]) if t == tags[2] else {}))); x = dict(plate=pl(k)); last = k
         if st != seen: x.update(stage=st, music=MUSIC[st]); seen = st
@@ -147,6 +164,7 @@ def draft(w, test):
             if k == 10000: d.clip(t, ['passes', 'goal_pass'], 9)
         else:
             flat = flat or d.battery(t)
+            if last_ch and t == at and d.chapter(t, last_ch, **x): x = {}
             d.clip(t, ['passes', 'goal_pass', 'goal_run'] if k % 20000 else ['save', 'goal_run', 'steal_goal'], 9, **x)
             if t == tags[-1]: d.clip(t, ['goal_pass', 'passes'], 9)
     mid = [t for t in ('g1000', 'g10000') if t in tags and t != tags[-1]] or tags[1:-1][-2:]; four = ['g0'] + mid + [tags[-1]]

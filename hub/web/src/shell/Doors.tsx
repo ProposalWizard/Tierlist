@@ -37,7 +37,7 @@ export function Invite({ token }: { token: string }) {
   useEffect(() => { call<Look>("/api/invite/look", { token }, { quiet: true }).then(({ value }) => { setLook(value); setName(value.name); setLogin(value.login ?? value.name.toLowerCase().replace(/[^a-z0-9]+/g, "")); }, (e) => setGone(saying(e))); }, [token]);
   const accept = async (asMe: boolean) => {
     setBusy(true); setWhy(null);
-    try { await call("/api/invite/accept", asMe ? { token, asMe: true } : { token, name, login, password }, { quiet: true }); cache.clear(); go(home, { replace: true }); location.reload(); } catch (e) { setWhy(saying(e)); setBusy(false); }
+    try { await call("/api/invite/accept", asMe ? { token, asMe: true } : { token, name, login, password }, { quiet: true }); location.replace(home); } catch (e) { setWhy(saying(e)); setBusy(false); }
   };
   if (gone) return <Card><h1>This link doesn't work</h1><Notice tone="bad">{gone}</Notice><Button onClick={() => go("/", { replace: true })}>Go to sign in</Button></Card>;
   if (!look) return <Card><h1>Content hub</h1><Wait lines={3} /></Card>;

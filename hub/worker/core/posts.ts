@@ -43,12 +43,14 @@ const view = (c: Ctx, id: string) => postViews(c, [post(c, id)])[0]!;
 
 /** How long before its time each place needs, so the file is up and checked before it goes live. */
 export const LEAD: Record<Platform, number> = { youtube: 3 * 3600_000, instagram: 40 * 60_000, facebook_page: 40 * 60_000, facebook_profile: 0, tiktok: 10 * 60_000, x: 10 * 60_000, practice: 60_000, other: 0 };
+/** When the hub starts on it. */
+export const startsAt = (a: T.Account, at: number) => at - (a.how === "hand" ? 0 : LEAD[a.platform]);
 export function schedule(c: Ctx, p: T.Post) {
   for (const t of targetsOf(c, p.id)) {
     if (t.state === "done" || t.state === "cancelled" || t.state === "failed" || t.state === "hand" || busyNow(t)) continue;
     const a = c.t.accounts.get(t.accountId)!;
     // Something is on the platform already: it is compared with the new yes at once.
-    c.job("post.step", t.id, t.step ? c.now : Math.max(c.now, (p.at ?? c.now) - (a.how === "hand" ? 0 : LEAD[a.platform])));
+    c.job("post.step", t.id, t.step ? c.now : Math.max(c.now, startsAt(a, p.at ?? c.now)));
   }
 }
 function stamp(c: Ctx, p: T.Post, how: string) {

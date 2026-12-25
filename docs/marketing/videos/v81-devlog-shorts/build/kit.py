@@ -28,7 +28,7 @@ UPLOAD = {
                "Which real defender would get the most goals if you stuck him up front for a year?"],
         "fb_tags": "#football #premierleague #footballgames",
         "yt": "Day {D}: A Centre-back Won the Golden Boot #Shorts",
-        "yt_desc": ["A defender finished top scorer in my football game. The squad builder had called him a striker, so he scored like one.", "Which defender would you put up front?"],
+        "yt_desc": ["A defender finished top scorer in my football game. The squad builder had called him a striker, so he scored like one. He won it in 63 of 2,098 test seasons.", "Which defender would you put up front?"],
         "yt_tags": "#Shorts #gamedev #football",
         "pin": "Checked 19 seasons since and it's an attacker every time. Which defender are you sticking up front?",
         "tags": "football game devlog, golden boot, making a football game, football career game, football game bugs, indie football game, gamedev shorts, football manager, knowitball",

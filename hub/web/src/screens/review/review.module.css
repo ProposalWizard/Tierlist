@@ -96,9 +96,11 @@
 
 /* ---- notes ---- */
 .notes { grid-row: 3; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
-.nhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0 8px; }
-.nend { display: flex; align-items: center; gap: 2px; }
-.notes .seg button { min-height: 34px; padding: 4px 11px; font-size: 14px; }
+.nhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 4px; padding: 12px 0 8px; }
+.nend { display: flex; flex: none; align-items: center; }
+.nend > * { flex: none; }
+.notes .seg button { min-height: 34px; padding: 4px 8px; font-size: 14px; }
+@media (min-width: 861px) { .nend .dots.dots { width: 30px; } }
 .dots.dots { width: 36px; padding: 0; flex: none; }
 .list { grid-row: 2; overflow-y: auto; overscroll-behavior: contain; margin: 0 -10px; padding: 0 10px 12px; scrollbar-width: thin; }
 .none { color: var(--dim); padding: 14px 0; max-width: 40ch; }
@@ -140,6 +142,9 @@
 .write:focus-within { border-color: var(--act); box-shadow: 0 0 0 1px var(--act); }
 .write textarea { border: 0; background: none; min-height: 56px; max-height: 170px; padding: 6px 8px; resize: none; }
 .write textarea:focus-visible { outline: none; }
+.flat { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.flat .tools:first-child, .flat .send { display: none; }
+.write.flat textarea { min-height: 36px; height: 36px; white-space: nowrap; overflow: hidden; }
 .tools { display: flex; align-items: center; gap: 2px; }
 .tools button { border-color: transparent; background: none; }
 .tools button[aria-pressed="true"] { background: var(--wash); border-color: var(--act); }
@@ -170,13 +175,11 @@
 .alone.idle { cursor: none; }
 .alone.idle .under { opacity: 0; pointer-events: none; }
 
-/* ---- nothing there yet, and a file held over the page ---- */
+/* ---- nothing there yet ---- */
 .empty { margin-top: 18px; }
 .empty > p { margin-bottom: 10px; }
 .dropit { font-size: 14px; }
 @media (max-width: 860px), (hover: none) { .dropit { display: none; } }
-.drop { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 82%, transparent); pointer-events: none; }
-.drop p { padding: 34px 44px; border: 3px dashed var(--act); border-radius: 18px; background: var(--raise); font: 700 24px/1.2 var(--head); }
 .keylist { display: grid; gap: 4px; }
 .keylist > div { display: flex; align-items: center; gap: 14px; min-height: 38px; }
 .keylist dt { width: 130px; display: flex; gap: 5px; }

@@ -5,7 +5,7 @@ import { firstAsks, inPage } from "./core/first";
 import { one, type Db } from "./core/db";
 import { oops, type Actor, type Outside } from "./core/kit";
 import { afterRestore, beforeRestore, unpack } from "./core/copies";
-import { dailyJobs } from "./engine/daily";
+import { dailyJobs, lostSteps } from "./engine/daily";
 import { Engine } from "./engine/engine";
 import { afterStop, nextJobAt, tick } from "./engine/index";
 import { directory, type Env } from "./env";
@@ -73,7 +73,7 @@ export class Space extends DurableObject<Env> {
     }, name, args, many); this.count(); return said;
   }
   async tools(entries: Entry[]): Promise<string> { return JSON.stringify({ tools: toolList(entries) }); }
-  async wake() { if (this.closed) return; dailyJobs(this.engine); this.wakeAt = await this.ctx.storage.getAlarm(); await this.arm(); }
+  async wake() { if (this.closed) return; dailyJobs(this.engine); lostSteps(this.engine); this.wakeAt = await this.ctx.storage.getAlarm(); await this.arm(); }
   /** Puts the copy of one day back. Nothing that was waiting to go out goes out again without a new yes. */
   async restore(day: string): Promise<Reply<unknown>> {
     return attemptLater(async () => {
