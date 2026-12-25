@@ -1,8 +1,9 @@
 /** Holes the long random test found in the rules of posting (./soak.test.ts), each one on its own, and two people at the same post. */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Platform } from "../shared/lists";
 import type { Account } from "../shared/types";
-import { targetDone, targetFailed, targetsOf } from "../worker/core/posts";
+import { afterRestore, beforeRestore, pack, unpack } from "../worker/core/copies";
+import { postMissed, targetDone, targetFailed, targetsOf } from "../worker/core/posts";
 import { harry, world } from "./world";
 
 const HOUR = 3_600_000;
@@ -41,4 +42,17 @@ describe("the same video on the same account through two posts", () => {
     const p = w.as(harry, "post.prepare", { videoId: v.id, at: w.clock.now + HOUR, accounts: on(["instagram", "facebook_profile"]) }); expect(() => w.as(harry, "post.approve", { id: p.id })).toThrow(/post it again/);
     w.as(harry, "post.handSkip", { targetId: target(p.id, "instagram").id }); expect(get(p.id).problems.filter((x) => x.level === "stop")).toEqual([]); expect(w.as(harry, "post.approve", { id: p.id })).toMatchObject({ state: "approved", repeatOk: false });
   });
+});
+
+describe("a profile brought back from its copy of last night", () => {
+  const back = (r: ReturnType<typeof ready>, copy: Uint8Array) => r.w.in((c) => { const was = beforeRestore(c.db); unpack(c.db, copy); return afterRestore(c, "2026-12-27", was); });
+  it("remembers what went out since, also from a post the copy doesn't know: the same video asks before it goes there again", () => {
+    const r = ready(["instagram"]), { w, v, on, out } = r, copy = pack(w.db), p = w.as(harry, "post.send", { videoId: v.id, at: w.clock.now, accounts: on(["instagram"]) }); out(p.id, "instagram"); back(r, copy); back(r, copy);
+    expect(w.as(harry, "posts.list", {})).toEqual([]); expect(w.db.all("SELECT videoId FROM published")).toEqual([{ videoId: v.id }]); expect(() => w.as(harry, "post.send", { videoId: v.id, at: w.clock.now, accounts: on(["instagram"]) })).toThrow(/already went to My instagram/);
+  });
+  it("a draft in it still says when its time goes by without a yes, once, and the numbers go on being read", () => {
+    const r = ready(["instagram"]), { w, v, on, jobs, a } = r, old = w.as(harry, "post.prepare", { videoId: v.id, at: w.clock.now + HOUR, accounts: on(["instagram"]) }); w.clock.now += 2 * HOUR; w.in((c) => postMissed(c, old.id));
+    const p = w.as(harry, "post.prepare", { videoId: v.id, at: w.clock.now + HOUR, accounts: on(["instagram"]) }), copy = pack(w.db); w.clock.now += 5 * HOUR; back(r, copy); expect(jobs("post.missed")).toEqual([p.id]); expect(jobs("account.sync")).toEqual([a.instagram.id]);
+  });
+  it("comes back even when what is there now can't be read any more", () => { const r = ready(["instagram"]), { w } = r, copy = pack(w.db), warn = vi.spyOn(console, "warn").mockImplementation(() => undefined); w.db.run("INSERT INTO targets (id,postId,accountId,words,state,step,changedAt) VALUES ('t1','s1','a1','{','ready','{',1)"); expect(() => back(r, copy)).not.toThrow(); expect(warn).toHaveBeenCalled(); warn.mockRestore(); expect(w.db.all("SELECT id FROM targets")).toEqual([]); });
 });
