@@ -10,7 +10,7 @@ import type { Numbers } from "../../../../shared/types";
 import { Answer, Button, ButtonLink, cx, Dialog, Notice, Seg } from "../../kit";
 import { useQ, type ResultOf } from "../../lib/hub";
 import { useSpace, useWhen } from "../../lib/me";
-import { full, many } from "../../lib/words";
+import { full, many, short } from "../../lib/words";
 import { AccountName, Dash, Key, Pic, Then, Times, useNarrow } from "./bits";
 import { Bars, Climb, Watching } from "./charts";
 import { countrySays, fromSays, onSite, whoSays } from "./names";
@@ -55,9 +55,9 @@ function Body({ d, onSwitch, bar, children }: { d: One; onSwitch: (id: string) =
 
 /** The fair comparison, written out: this post and the usual one at each age this one was read. */
 function Ages({ d: { ages, score }, young }: { d: One; young: boolean }) {
-  if (!ages.length) return young ? <p className="dim s">The first fair comparison comes 24 hours after it went out.</p> : null;
-  /* Typed in very often: the ages that can be compared, and the newest. */ const cols = (ages.length > 6 ? ages.filter((x, k) => x.usual != null || k === ages.length - 1) : ages).slice(-6), head = (d: number) => (d < 1.05 ? "24 hours" : d < 1.5 ? `${Math.round(d * 24)} hours` : ageSays(d)), none = <Dash why={`Fewer than ${ENOUGH} other posts were read at this age`} />;
-  return <div className={css.scroll}><table className={css.ages}><thead><tr><td />{cols.map((x) => <th key={x.age} scope="col">{head(x.age)}</th>)}</tr></thead><tbody><tr><th scope="row">This post</th>{cols.map((x) => <td key={x.age}>{full(x.views)}</td>)}</tr><tr><th scope="row">The usual one</th>{cols.map((x) => <td key={x.age}>{x.usual == null ? none : full(x.usual)}</td>)}</tr><tr><th scope="row">Times normal</th>{cols.map((x) => <td key={x.age} className={x.age === score?.age ? css.used : undefined}>{!x.usual ? none : timesShort(x.views / x.usual)}</td>)}</tr></tbody></table></div>;
+  const narrow = useNarrow(), most = narrow ? 4 : 6, big = (n: number) => (narrow && n >= 1e5 ? short(n) : full(n)); if (!ages.length) return young ? <p className="dim s">The first fair comparison comes 24 hours after it went out.</p> : null;
+  /* More than fit: the ages that can be compared, and the newest. */ const cols = (ages.length > most ? ages.filter((x, k) => x.usual != null || k === ages.length - 1) : ages).slice(-most), head = (d: number) => (d < 1.05 ? "24 hours" : d < 1.5 ? `${Math.round(d * 24)} hours` : ageSays(d)), none = <Dash why={`Fewer than ${ENOUGH} other posts were read at this age`} />;
+  return <div className={css.scroll}><table className={css.ages}><thead><tr><td />{cols.map((x) => <th key={x.age} scope="col">{head(x.age)}</th>)}</tr></thead><tbody><tr><th scope="row">This post</th>{cols.map((x) => <td key={x.age}>{big(x.views)}</td>)}</tr><tr><th scope="row">The usual one</th>{cols.map((x) => <td key={x.age}>{x.usual == null ? none : big(x.usual)}</td>)}</tr><tr><th scope="row">Times normal</th>{cols.map((x) => <td key={x.age} className={x.age === score?.age ? css.used : undefined}>{!x.usual ? none : timesShort(x.views / x.usual)}</td>)}</tr></tbody></table></div>;
 }
 
 /** Only what could be known: a person types in these four by hand, and a picture isn't watched. */
