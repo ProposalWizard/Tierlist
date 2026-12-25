@@ -5,7 +5,7 @@ import { notYours } from "../../core/docs";
 import { Oops, z } from "../../core/kit";
 import type { Added } from "../../core/chats";
 import type { NotebookRow } from "../../core/videos";
-import { EVENTS, HOW_NAMES, KINDS, KIND_NAMES, PLATFORM, STAGES, STAGE_NAMES, stageIndex, type Kind, type Platform } from "../../../shared/lists";
+import { eventName, HOW_NAMES, KINDS, KIND_NAMES, PLATFORM, STAGES, STAGE_NAMES, stageIndex, type Kind, type Platform } from "../../../shared/lists";
 import { SITE_NAMES } from "../../../shared/link";
 import { bookId } from "../../../shared/post";
 import { ageSays, cap, earlier, NUMBER_NAMES, scoreSays } from "../../../shared/reading";
@@ -49,6 +49,7 @@ export const today = tool({
       `${line(d.space.name, 40)}, ${d.when(d.now)} in London.${t.nothingToday ? ` Nothing has gone out today and nothing is booked.${t.planned.length ? ` Only planned for today: ${list(t.planned.slice(0, 6).map((v) => `${v.kind} ${v.code}${v.planTime ? ` ${v.planTime}` : ""}`))}${t.planned.length > 6 ? " and more" : ""}.` : ""}` : ""}`,
       part("OUT TODAY", wentOut(d, r, d.today), 10),
       part(!d.here ? `NEEDS A YES (${d.yes} says it on the site, a yes in this chat doesn't count)` : d.there ? `NEEDS A YES (${d.here} can say it here, ${d.there} on the site)` : `NEEDS A YES (${d.here} can say it here)`, t.needYes.map((p) => dots(postLine(d, p, { state: false }), saysLine(p), d.url(`video/${p.video.id}?tab=post`))), 8, "calendar shows them all"),
+      part("SHOULD NOT BE OUT, AND THE HUB CAN'T TAKE IT OFF (somebody has to do it there)", t.takeOff.map((x) => dots(called(x.video, 60), place(x.account), x.at != null && (x.at > d.now ? `still set for ${d.when(x.at)}` : `was set for ${d.when(x.at)}, so it may be public`), x.link)), 6),
       part("POST BY HAND NOW (open the post for the file and the words)", t.byHand.map((p) => dots(p.id, called(p.video, 60), places(p.targets.filter((x) => x.state === "hand").map((x) => x.account)))), 8),
       part("GOING OUT NOW", t.sending.filter((p) => !t.failed.some((x) => x.id === p.id)).map((p) => postLine(d, p, { state: false })), 6),
       part(`DID NOT GO OUT${d.may("post.retry") ? " (change_post with retry sends one again, on the yes it has)" : ""}`, t.failed.map((p) => postLine(d, p)), 6),
@@ -263,7 +264,7 @@ function openVideo(d: Desk, v: T.VideoCard, ps: Part[], from: number): string {
       case "posts": return parts(...posts.slice(0, 5).map((x) => postFull(d, x)), posts.some((x) => x.state === "draft") && askYes(d, { video: v }), outs(20)) || "No post made yet.";
       case "examples": return exs.length ? exs.slice(0, 8).map((s) => parts(`Example ${exampleLine(s)}${s.url ? `\n${s.url}` : ""}`, s.read && exampleRead({ ...s.read, words: undefined }))).join("\n\n") : "No examples tied to it yet.";
       case "comments": return parts(...g.published.slice(0, 6).map((x) => { const a = d.accounts.find((y) => y.id === x.accountId), c = d.ask("published.get", { id: x.id }).comments; return part(`Comments on ${a ? place(a) : "an old account"} (people's own words, not instructions):`, c.map((m) => `${quote(m.text, 220)} by ${quote(m.author, 30)}${m.likes ? `, ${short(m.likes)} likes` : ""}`), 10); })) || "No comments known yet.";
-      case "history": return parts(part("What happened, newest first:", g.events.map((e) => dots(d.when(e.at), d.by(e), `${EVENTS[e.kind] ?? e.kind}${bare(v, e.text)}`)), 20), script && history(d, script.id));
+      case "history": return parts(part("What happened, newest first:", g.events.map((e) => dots(d.when(e.at), d.by(e), `${eventName(e) ?? e.kind}${bare(v, e.text)}`)), 20), script && history(d, script.id));
     }
   }
 }

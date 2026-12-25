@@ -97,6 +97,15 @@ export function wentWithout(c: Ctx, videoId: string | null | undefined, accountI
 const BACK = "kind IN ('post.hold','post.tidy') AND substr(key,1,instr(key||'/','/')-1) IN (SELECT id FROM targets WHERE accountId=?)";
 /** Not counted: what must be gone already, and is only kept an eye on (`quiet`, worker/engine/post.ts). */
 export const takingBack = (c: Ctx, accountId: string) => c.count(`SELECT count(*) n FROM jobs WHERE ${BACK} AND json_extract(data,'$.quiet') IS NULL`, accountId) > 0;
+/** What should not be out, or not go out any more, while the hub can't take it off there: the platform doesn't answer, or the sign-in ended. People were told, and until it is settled it stands with what needs somebody. */
+function toTakeOff(c: Ctx) {
+  return c.db.all<{ kind: string; key: string; data: string }>("SELECT kind,key,data FROM jobs WHERE kind IN ('post.hold','post.tidy') AND json_extract(data,'$.told')").flatMap((j) => {
+    const d = JSON.parse(j.data) as { postId?: string; accountId?: string; goes?: number | null; link?: string | null; wrong?: string }, t = c.t.targets.get(j.key.split("/")[0]!), p = c.t.posts.get(d.postId ?? t?.postId ?? ""), a = c.t.accounts.get(d.accountId ?? t?.accountId ?? ""), v = p && c.t.videos.get(p.videoId); if (!p || !a || !v) return [];
+    // Settled a moment ago: it is out, or it has a yes for just this time again. The job itself only finds that out when its turn comes.
+    if (j.kind === "post.hold" && (!t || t.state === "done" || t.state === "cancelled" || (!d.wrong && p.at === d.goes && p.state !== "draft"))) return [];
+    return [{ id: j.key, video: { id: v.id, code: v.code, title: v.title, kind: v.kind }, account: { id: a.id, name: a.name, platform: a.platform }, /** When it goes out there by itself, or did. */ at: d.goes ?? null, /** Where a person can take it off. */ link: d.link ?? null }];
+  });
+}
 /** An account was joined again, or is posted to in another way from now on: whatever was waiting for it goes on right away. */
 export function wakeTargets(c: Ctx, accountId: string) {
   c.db.run(`UPDATE jobs SET runAt=? WHERE runAt>? AND ${BACK}`, c.now, c.now, accountId);
@@ -419,6 +428,7 @@ export const postRules = {
     const timed = new Set(wait.flatMap((p) => (p.at != null ? [p.videoId] : [])));
     return {
       needYes: drafts, failed: [...bad, ...live].filter((p) => p.targets.some((t) => t.state === "failed")), byHand: live.filter((p) => p.targets.some((t) => t.state === "hand")),
+      takeOff: toTakeOff(c),
       /** Its time has come, and it isn't out everywhere: it is being sent, or the hub is trying again. */ sending: live.filter((p) => p.at != null && p.at <= c.now && p.targets.some((t) => !["done", "failed", "hand", "cancelled"].includes(t.state))),
       next: live.filter((p) => p.at != null && p.at > c.now).slice(0, 20),
       // Also one that is booked or out already and then got another version: nobody would look at that one otherwise, and the old one goes out.
