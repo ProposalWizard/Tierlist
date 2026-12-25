@@ -1,6 +1,6 @@
 /** The yes, looked at by somebody who wants to get around it. */
 import { beforeEach, describe, expect, it } from "vitest";
-import { targetFailed } from "../worker/core/posts";
+import { targetDone, targetFailed } from "../worker/core/posts";
 import { claude, harry, START, trusted, world, type World } from "./world";
 
 let w: World, group: string, page: string, vid: string;
@@ -22,6 +22,11 @@ describe("a yes is for what the person was looking at", () => {
     }
   });
   it("a note for each other is not part of it", () => { const p = prepare(); w.as(claude, "post.note", { id: p.id, note: "The clip is from Tuesday" }); expect(w.as(harry, "post.approve", { id: p.id, seen: p.print }).state).toBe("approved"); });
+  it("a chat can tick 'post it again', but the person still sees that it is a second time", () => {
+    const one = prepare(); w.as(harry, "post.approve", { id: one.id }); const wait = prepare({ repeatOk: true, at: START + 9 * 3600_000 }); expect(wait.problems).toContainEqual(expect.objectContaining({ level: "warn", text: expect.stringMatching(/already set to go to Practice.*once more/) }));
+    w.in((c) => targetDone(c, c.t.targets.get(one.targets[0]!.id)!, { externalId: "1", link: null, at: c.now, source: "hub" })); const two = w.as(harry, "post.get", { id: wait.id }); expect(two.problems).toContainEqual(expect.objectContaining({ level: "warn", text: expect.stringMatching(/already went to Practice.*once more/) }));
+    const yes = w.as(harry, "post.approve", { id: two.id, seen: two.print }); expect(yes.state).toBe("approved"); expect(yes.problems).toEqual([]); // Once he said yes there is nothing left to warn about.
+  });
 
   /** A post that had its yes, and failed on the platform. */
   const failed = () => { const p = prepare(); w.as(harry, "post.approve", { id: p.id }); w.clock.now += 3600_000; w.in((c) => targetFailed(c, c.t.targets.get(p.targets[0]!.id)!, "The platform said no.")); return { id: p.id, target: p.targets[0]!.id }; }, get = (id: string) => w.as(harry, "post.get", { id });
