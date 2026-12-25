@@ -197,7 +197,7 @@ export const markPosted = tool({
     const twice = now.map((x) => ({ x, ts: live(x).filter((t) => logged.has(t.accountId) && ["waiting", "preparing", "ready"].includes(t.state)) })).filter((o) => o.ts.length).map(({ x, ts }) => {
       const at = places(ts.map((t) => t.account)), it = ts.length === 1 ? "it" : "them", out = `${d.may("post.accounts") ? `Take ${it} out with change_post and drop, or` : `${d.hands} can take ${it} out`} here: ${d.url(`video/${v!.id}?tab=post`)}`, name = `Post ${x.id}${x.at ? ` for ${d.mid(x.at)}` : ""}`;
       if (x.state === "draft" && ts.length === live(x).filter((t) => t.state !== "done").length) return `${name} still waits for a yes, but it has nothing left to do. ${d.may("post.cancel") ? "Cancel it with change_post and cancel, or" : `${d.hands} can cancel it`} here: ${d.url(`video/${v!.id}?tab=post`)}`;
-      return x.state === "draft" ? `${name} still waits for a yes and has ${at} in it too. It can't get its yes like that. ${out}` : x.repeatOk ? `${name} was booked to go there as well, on purpose, so it still goes out on ${at}. ${out}` : `${name} still has ${at} in it. The hub won't send it there a second time: it stops there and says so. ${out}`;
+      return x.state === "draft" ? `${name} still waits for a yes and has ${at} in it too. It can't get its yes like that. ${out}` : `${name} still has ${at} in it. The hub won't send it there a second time: it stops there and says so. ${out}`;
     });
     const name = v ? called(v) : quote(a.title!.trim(), 60), lines = (ks: Row[]) => ks.map((k) => outLine(d, k.row)), changed = some || !!link, twiceSays = "If it really went up there a second time: the same call with again: true", bare = [...fresh, ...kept].some((k) => !k.row.link);
     return parts(
