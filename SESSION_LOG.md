@@ -5,6 +5,10 @@
 > `CLAUDE.md` keeps only the current architecture/state; this file is the archive.
 > New session summaries should be appended here, not to `CLAUDE.md`.
 
+## 25 Dec 2026 — Live share on an iPhone: silent, then stuck
+
+Harry's share E2HGRZ (55 s, iPhone, iOS 27 shares the whole screen from Safari). The pictures of other pages did arrive; the voice never started (no first-word time on the line) because WebKit drops `speechSynthesis.speak` with no error until one call comes from a tap. The talker then waited for that voice for ever, so every later question was ignored. Now: `wakeVoice()` first thing in the Start tap; no sound in 1.5 s (3 s for an internet voice) = answer shown, "Tap to hear me", still listening (`Turn.talkLost`); on a phone a plain question needs no name (`plainQuestion`); the pill says what it can see. `state.away` records what still ran while our page was hidden (seconds awake, pictures, lines, answers): `live-watch` prints it, for the "any app" question. Reproduced on a pretend iPhone (old stuck, new fine); a real iPhone not yet.
+
 ## 25 Dec 2026 — The content hub is online (its own website, Harry branch)
 
 Harry, 24 Dec: *"something like a swipe file, it's a beginning to end thing … completely separate to the admin dashboard … its own website"*; 25 Dec: *"GO all the way through the build."* It replaces the plan to rebuild Admin → Marketing (`docs/handoffs/2026-12-10-marketing-studio-rebuild.md`, phases A to D). Phase E (a smaller admin) waits for Harry.
