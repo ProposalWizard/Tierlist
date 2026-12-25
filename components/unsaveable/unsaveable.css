@@ -194,3 +194,5 @@
 @container (max-width: 374px) and (max-height: 730px) { .us-tile b { font-size: calc(20px * var(--k, 1)); } .us-tile small { font-size: 12.500px; } .us-tile em { margin-top: 1px; font-size: 12px; } }
 @container (max-width: 339px) { .us-label b { font-size: calc(16.500px * var(--k, 1)); } .us-label small { font-size: 12px; } .us-label.side b { font-size: calc(15px * var(--k, 1)); } .us-label.side small { font-size: 11px; } .us-tile b { font-size: calc(18px * var(--k, 1)); } .us-how li { grid-template-columns: 120px 1fr; } .us-how .d.k span { width: 180px; height: 180px; } }
 @media (prefers-reduced-motion: reduce) { .us *, .us *::before, .us *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; } .us-rain { display: none; } }
+/* the team's chat bubble (we alone see it) would sit on the Z key and the main button: not while a game is on */
+body:has(.us-dock) .tr-fab { display: none; }

@@ -140,7 +140,7 @@ export class Stage {
   }
   private lost = (e: Event) => { e.preventDefault(); this.live = false; };
   private back = () => { this.heatId = ""; void this.begin().then(() => this.last && this.draw(this.last)); };
-  stop() { this.dead = true; this.el.removeEventListener("webglcontextlost", this.lost); this.el.removeEventListener("webglcontextrestored", this.back); this.gl.getExtension("WEBGL_lose_context")?.loseContext(); }
+  stop() { this.dead = true; this.el.removeEventListener("webglcontextlost", this.lost); this.el.removeEventListener("webglcontextrestored", this.back); const { gl, el } = this; setTimeout(() => { if (!el.isConnected) gl.getExtension("WEBGL_lose_context")?.loseContext(); }, 300); /* only once the canvas is really gone: the page may start again on the same one */ }
 
   private make(name: string, v: string, f: string, names: string) {
     const gl = this.gl, p = gl.createProgram()!;

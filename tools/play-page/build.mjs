@@ -17,7 +17,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 /** component file (default export), page title, the folders and files of public/ it needs */
 export const GAMES = {
   "unsaveable": { file: "components/unsaveable/Unsaveable.tsx", title: "Unsaveable", files: ["unsaveable", ...["kick-hard", "goal-net", "keeper-save", "crowd-cheer-small", "crowd-cheer-stadium", "crowd-groan", "whistle-start", "whistle-full", "star-tick", "level-up"].map((f) => `sfx/${f}.mp3`)] },
-  "read-the-game": { file: "components/readTheGame/ReadTheGame.tsx", title: "Read the Game", files: ["read-the-game", "unsaveable/fonts", "unsaveable/img/goal.webp", ...["kick-hard", "goal-net", "keeper-save", "crowd-cheer-small", "crowd-cheer-stadium", "crowd-groan", "whistle-start", "whistle-full", "star-tick", "level-up"].map((f) => `sfx/${f}.mp3`)] },
+  "read-the-game": { file: "components/readTheGame/ReadTheGame.tsx", title: "Read the Game", files: ["read-the-game", "unsaveable/fonts", "unsaveable/img/goal.webp", "unsaveable/img/home.webp", ...["kick-hard", "goal-net", "keeper-save", "crowd-cheer-small", "crowd-cheer-stadium", "crowd-groan", "whistle-start", "whistle-full", "star-tick", "level-up"].map((f) => `sfx/${f}.mp3`)] },
 };
 
 const [, , name, outArg, entryArg] = process.argv;

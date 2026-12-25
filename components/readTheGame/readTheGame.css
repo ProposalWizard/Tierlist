@@ -25,7 +25,7 @@
 .rg-count { display: inline-block; min-width: 1.1em; text-align: center; font: 900 1em/1 UsArchivo, sans-serif; color: var(--lit); }
 
 /* the front page: the move plays on behind the words */
-.rg-home { position: absolute; inset: 0; pointer-events: none; } .rg-home > * { pointer-events: auto; } .rg-home .us-head { pointer-events: none; }
+.rg-home { position: absolute; inset: 0; pointer-events: none; } .rg-home > * { pointer-events: auto; } .rg-home .us-head { pointer-events: none; top: clamp(50px, calc(58.3cqh - 84cqw), 128px); } /* always above the ad boards, whatever the shape of the screen */
 .rg-veil { position: absolute; inset: 0; pointer-events: none !important; background: linear-gradient(#05080fd9, #05080f73 24%, #05080f00 40%, #05080f00 56%, #05080fe6 80%, #05080f); }
 .rg-home .us-title { font-size: min(12.600cqw, 59px) !important; line-height: .92; } .rg-home .us-title i, .rg-home .us-title span { display: block; }
 
