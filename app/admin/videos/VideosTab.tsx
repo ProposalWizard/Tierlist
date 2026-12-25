@@ -16,7 +16,7 @@ import { useEffect, useRef, useState } from "react";
 import AdminShell from "@/components/admin/shell/AdminShell";
 import { RECORDERS, DRIVE_CLIENT_ID, DRIVE_FOLDER_NAME, canRecordScreen, driveWasGranted, lengthLabel, starterFor } from "@/lib/recording";
 import { useRecorder } from "@/components/admin/recorder/RecorderProvider";
-import LiveShareCard from "./LiveShareCard";
+import LiveSharePanel from "@/components/admin/live/LiveSharePanel";
 import RecordingsList from "./RecordingsList";
 import "./videos.css";
 
@@ -153,7 +153,7 @@ export default function VideosTab({ role }: { role: "admin" | "tester" }) {
         <RecordingsList reloadOn={savedCount} />
 
         {/* Live share (test), Harry 20 Oct 2026: admins only. */}
-        {role === "admin" && <LiveShareCard who={who} />}
+        {role === "admin" && <LiveSharePanel full />}
 
         <details className="ash-panel vt-card vt-else">
           <summary>Recorded somewhere else?</summary>
