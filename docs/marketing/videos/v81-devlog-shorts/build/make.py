@@ -8,7 +8,7 @@
 
 The day number, the date it goes up: config.json. The words: lines.json. Harry's own voice: see voice.py.
 Footage: .recordings/v81-devlog-shorts/footage/<clip>.mp4 (filmed by build/film/, real game). One render at a time, nice 10.
-Out: .recordings/v81-devlog-shorts/v81-<s1> - <title> - v1.mp4
+Out: .recordings/v81-devlog-shorts/v81-<s1> - <title> - v2.mp4
 """
 import json, os, shutil, subprocess, sys
 import numpy as np, soundfile as sf
@@ -19,7 +19,7 @@ from look import _poly
 from scenes import SCENES
 
 REC = voice.REC; FOOT = f"{REC}/footage"; TMP = "/dev/shm/v81r"; SR = 48000; SFX = ROOT + "public/sfx/"
-VERSION = "v1"
+VERSION = "v2"   # the guide voice. v1 (today's graphics with the old bug put back) is kept on disk and never posted; Harry's own voice starts at v3
 
 
 def unpack(clips):
@@ -47,7 +47,7 @@ def frame(sc, T, cfg, t):
     line = [i for i in T.on if T.on[i] <= t + 1e-6][-1]; fr = sc.draw(line, t); r = next(r for r in T.rows if r["id"] == line)
     if line == "L9": return fr
     if r["cap"]:
-        k = max(j for j, a in enumerate(T.part[line]) if a <= t + 1e-6); u = t - T.part[line][k]; paste(fr, caption(r["cap"].split("|")[k]), 502, sc.cap_y, 0.88 + 0.12 * pop(u / 0.16) if t > 0.05 else 1, 1 if t < 0.05 else out(u / 0.07), "c")
+        k = max(j for j, a in enumerate(T.part[line]) if a <= t + 1e-6); u = t - T.part[line][k]; paste(fr, caption(r["cap"].split("|")[k], sc.cap_size.get((line, k), 74)), 502, sc.cap_y, 0.88 + 0.12 * pop(u / 0.16) if t > 0.05 else 1, 1 if t < 0.05 else out(u / 0.07), "c")
     kick = 1 + 0.16 * (1 - out((t - T.on["L2"]) / 0.45)) if t >= T.on["L2"] else 1
     chip = day_chip(cfg["day"]); paste(fr, chip, 64 - 16 + chip.w * (kick - 1) * 0, 286 - 16, kick)
     return fr
@@ -98,7 +98,7 @@ def main():
         for j, t in enumerate(sec): im.paste(Image.fromarray(frame(sc, T, cfg, min(t, T.total - .04))).resize((190, 338), Image.LANCZOS), (j % 10 * 192, j // 10 * 342)); ImageDraw.Draw(im).text((j % 10 * 192 + 5, j // 10 * 342 + 4), str(t), fill=(255, 255, 0))
         os.makedirs(REC + "/check", exist_ok=True); im.save(f"{REC}/check/{s}-sheet.jpg", quality=88); print(f"{REC}/check/{s}-sheet.jpg"); return
     keep_times(s, T, sc); kit.write()   # teleprompter, upload words and script.md follow the day and the new timing
-    wav = f"{TMP}/{s}.wav"; mix_sound(sc, T, wav); ver = VERSION if all(r["voice"] == "guide" for r in rows) else next(f"v{n}" for n in range(2, 99) if not os.path.exists(f"{REC}/v81-{s} - {cfg['title']} - v{n}.mp4"))   # his voice never writes over the guide version
+    wav = f"{TMP}/{s}.wav"; mix_sound(sc, T, wav); ver = VERSION if all(r["voice"] == "guide" for r in rows) else next(f"v{n}" for n in range(3, 99) if not os.path.exists(f"{REC}/v81-{s} - {cfg['title']} - v{n}.mp4"))   # his voice never writes over the guide version
     dst = f"{REC}/v81-{s} - {cfg['title']} - {ver}.mp4"
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wav, "-c:v", "libx264", "-profile:v", "high", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
                           "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-threads", "3", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", f"{N / FPS:.4f}", "-movflags", "+faststart", dst], stdin=subprocess.PIPE)
