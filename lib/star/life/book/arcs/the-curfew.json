@@ -2,7 +2,7 @@
  "id": "arc-the-curfew",
  "title": "Room 214",
  "owner": "roomie",
- "summary": "The night before an away game your room-mate climbs out of the window at eleven to meet someone. He asks you to cover if the gaffer knocks. The gaffer knocks. A season on, the same hotel.",
+ "summary": "Eleven at night in the team hotel, and your room-mate's got his good shirt on and one leg out of the window. He's meeting a man off the internet. The man thinks he's a solicitor. If the gaffer knocks, he's in the shower. The gaffer knocks.",
  "size": "small",
  "about": {
   "who": [
@@ -41,13 +41,13 @@
  "ends": [
   {
    "id": "covered",
-   "title": "Covered",
-   "text": "You covered for your room-mate the night he went out of the hotel window. The gaffer knew. Your room-mate owes you, and reminds you of it."
+   "title": "Ten past five",
+   "text": "It's a girl. He rang you at ten past five, and he didn't say anything. You could hear her. {if arc.deep=='hall'}Your mum's given them the cardigans. She's been very good about it.{/if}"
   },
   {
    "id": "the-knock",
-   "title": "The knock",
-   "text": "You didn't cover for your room-mate when the gaffer knocked. He was fined. He asked for a different room-mate."
+   "title": "The group chat",
+   "text": "It's a girl. He rang the gaffer first, and then his mum. You got it off the group chat."
   }
  ],
  "promises": {},
@@ -61,7 +61,7 @@
     "id": "arc-crf-1-window",
     "title": "The window",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "hotel",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -73,7 +73,7 @@
      ]
     },
     "setup": [
-     "Room 214, eleven o'clock, the night before an away game. {roomie.name} has his good shirt on and one leg out of the window. It's the first floor."
+     "Room 214, eleven o'clock, the night before a game. {roomie.short}'s got his good shirt on, and he's got one leg out of the window. It's the first floor."
     ],
     "talk": {
      "start": "r1",
@@ -81,26 +81,52 @@
       "r1": {
        "who": "roomie",
        "say": [
-        "\"One hour. Someone I knew at school lives round the corner. If he knocks, I'm in the shower. Please.\""
+        "\"It's fine, there's a flat roof,\" he says. \"Look, I'll be an hour. If he knocks, I'm in the shower.\""
        ],
        "replies": [
         {
+         "id": "where",
+         "label": "\"Where are you GOING?\"",
+         "tone": "calm",
+         "goto": "r2"
+        },
+        {
          "id": "cover",
-         "label": "\"One hour. Go.\"",
+         "label": "\"One hour.\"",
          "tone": "kind",
          "end": "cover"
         },
         {
          "id": "no",
-         "label": "\"Get back in. You'll get us both fined.\"",
+         "label": "\"Get back in, will you.\"",
          "tone": "honest",
          "end": "no"
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Hold the curtain for him.",
          "silent": true,
          "end": "cover"
+        }
+       ]
+      },
+      "r2": {
+       "who": "roomie",
+       "say": [
+        "\"Oh, nowhere. It's a man off the internet.\" He has a look down. \"He thinks I'm a solicitor,\" he says. \"Is it me, or is that further than it was?\""
+       ],
+       "replies": [
+        {
+         "id": "cover2",
+         "label": "\"Go on. One hour.\"",
+         "tone": "kind",
+         "end": "cover"
+        },
+        {
+         "id": "no2",
+         "label": "\"I'm not covering for that.\"",
+         "tone": "honest",
+         "end": "no"
         }
        ]
       }
@@ -108,7 +134,10 @@
      "ends": {
       "cover": [
        {
-        "text": "At twenty past eleven the gaffer knocks. You say he's in the shower. You turn the shower on. The gaffer stands there listening to it for a long time, then goes.",
+        "text": "The gaffer knocks at twenty past. \"He's in the shower,\" you say, and you put the shower on. He stands there and listens to it. \"That's a long shower,\" he says. At half one something bangs on the glass. It's one end of a cot.",
+        "effects": {
+         "energy": -6
+        },
         "npc": [
          {
           "slot": "roomie",
@@ -137,7 +166,10 @@
       ],
       "no": [
        {
-        "text": "He goes anyway. At twenty past eleven the gaffer knocks. You open the door and say nothing, and the open window says the rest.",
+        "text": "He goes anyway. The gaffer knocks at twenty past, and the curtain's blowing about. \"Warm, are you?\" he says. He sits down on {roomie.short}'s bed. At half one, one end of a cot comes in through the window. The gaffer gets hold of it.",
+        "effects": {
+         "energy": -6
+        },
         "npc": [
          {
           "slot": "roomie",
@@ -178,24 +210,24 @@
      }
     ]
    },
-   "hint": "Your room-mate has plans tonight"
+   "hint": "Your room-mate's got his good shirt on"
   },
   {
    "id": "crf-1d-deep",
-   "title": "The someone",
+   "title": "The cot",
    "stage": "3d",
    "after": {
     "beat": "crf-1-window",
     "weeks": [
-     3,
-     10
+     1,
+     3
     ]
    },
    "event": {
     "id": "arc-crf-1d-deep",
-    "title": "The someone",
+    "title": "The cot",
     "category": "teammates",
-    "place": "club:lounge",
+    "place": "training:car-park",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -203,94 +235,201 @@
     "speaker": "roomie",
     "trigger": {
      "when": [
-      "after-match",
-      "home:evening"
+      "arrive:training"
      ]
     },
     "setup": [
-     "{roomie.name} brings someone to the players' lounge after a home game: the someone from the window. She's lovely and she knows exactly who covered for him."
+     "{roomie.short}'s waiting by your car. He's looking at your back tyre."
     ],
     "talk": {
-     "start": "a",
+     "start": {
+      "if": "arc.path=='covered'",
+      "then": "a",
+      "else": "k"
+     },
      "nodes": {
       "a": {
        "who": "roomie",
        "say": [
-        "\"So you're the one,\" she says."
+        "\"Can you have it at yours, mate?\" he says. \"The cot. It's only till the baby's here.\" He gives the tyre a bit of a kick. \"She keeps going in and standing next to it.\""
        ],
        "replies": [
         {
-         "id": "charm",
-         "label": "\"I'm the one. He owes me.\"",
-         "tone": "confident",
-         "end": "charm"
-        },
-        {
-         "id": "warn",
-         "label": "\"Don't let him climb out of windows.\"",
-         "tone": "honest",
-         "end": "warn"
-        },
-        {
-         "id": "polite",
-         "label": "Say hello and go.",
+         "id": "why",
+         "label": "\"You've not told anybody, have you?\"",
          "tone": "calm",
-         "end": "polite"
+         "goto": "a2"
+        },
+        {
+         "id": "hall",
+         "label": "\"Stick it in my hall.\"",
+         "tone": "kind",
+         "end": "hall"
+        },
+        {
+         "id": "mum",
+         "label": "\"Can't your mum have it?\"",
+         "tone": "cold",
+         "end": "mums"
+        }
+       ]
+      },
+      "a2": {
+       "who": "roomie",
+       "say": [
+        "\"We told everybody last time,\" he says. He's still looking at the tyre. \"That's a bit flat, that.\""
+       ],
+       "replies": [
+        {
+         "id": "hall2",
+         "label": "\"It can go in my hall.\"",
+         "tone": "kind",
+         "end": "hall"
+        },
+        {
+         "id": "tyre",
+         "label": "\"It's not flat.\"",
+         "tone": "calm",
+         "end": "mums"
+        }
+       ]
+      },
+      "k": {
+       "who": "roomie",
+       "say": [
+        "\"Two weeks' wages, mate,\" he says. \"For a second-hand cot. It's in the gaffer's garage now, next to his golf clubs.\" He gives the tyre a kick. \"He rang up. He wanted to know how she was. My mum doesn't even know.\""
+       ],
+       "replies": [
+        {
+         "id": "why2",
+         "label": "\"Why've you not told your mum?\"",
+         "tone": "calm",
+         "goto": "k2"
+        },
+        {
+         "id": "half",
+         "label": "\"I'll go halves on the fine.\"",
+         "tone": "kind",
+         "end": "half",
+         "cost": {
+          "moneyWeeks": 2
+         }
+        },
+        {
+         "id": "rules",
+         "label": "\"You were out of a window.\"",
+         "tone": "honest",
+         "end": "rules"
+        }
+       ]
+      },
+      "k2": {
+       "who": "roomie",
+       "say": [
+        "\"We told everybody last time,\" he says. He has another look at your tyre. \"That's a bit flat, that.\""
+       ],
+       "replies": [
+        {
+         "id": "sorry",
+         "label": "\"I should've said shower.\"",
+         "tone": "honest",
+         "end": "sorry"
+        },
+        {
+         "id": "half2",
+         "label": "\"Let me pay half of it.\"",
+         "tone": "kind",
+         "end": "half",
+         "cost": {
+          "moneyWeeks": 2
+         }
         }
        ]
       }
      },
      "ends": {
-      "charm": [
+      "hall": [
        {
-        "text": "She laughs. He goes red. They buy you dinner on Sunday.",
+        "text": "It goes in your hall, behind the coats. Your mum comes round on the Sunday. She doesn't say a word about it. On the Monday she buys some wool.",
         "npc": [
          {
           "slot": "roomie",
-          "bond": 5
-         }
-        ],
-        "remember": [
-         {
-          "slot": "roomie",
-          "tag": "met-her-at-the-lounge",
-          "strength": 2
+          "bond": 10,
+          "respect": 2
          }
         ],
         "arc": {
          "set": {
-          "deep": "charm"
+          "deep": "hall"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
-      "warn": [
+      "mums": [
        {
-        "text": "She says she's already told him. She looks at him the way your mum looks at your dad.",
+        "text": "\"She'd tell the bus driver,\" he says, about his mum. He takes it home again. He puts a sheet over it.",
         "npc": [
          {
           "slot": "roomie",
-          "bond": 3
+          "bond": -2
          }
         ],
         "arc": {
          "set": {
-          "deep": "warn"
+          "deep": "sheet"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ],
-      "polite": [
+      "half": [
        {
-        "text": "You let it go, and get on with your day.",
+        "text": "He won't have it. Then he has it. \"It's got ducks on,\" he says. \"The cot. If you wanted to know.\"",
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": 8,
+          "respect": 2
+         }
+        ],
         "arc": {
          "set": {
-          "deep": "polite"
+          "deep": "half"
          }
-        },
-        "cutscene": "cs-park-walk"
+        }
+       }
+      ],
+      "sorry": [
+       {
+        "text": "\"Yeah,\" he says. \"You should have.\" He gets in his own car. Then he winds the window down. \"It is, you know,\" he says. \"Flat.\"",
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": 5,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "sorry"
+         }
+        }
+       }
+      ],
+      "rules": [
+       {
+        "text": "\"It was a FLAT ROOF,\" he says.",
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": -3,
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "rules"
+         }
+        }
        }
       ]
      }
@@ -308,101 +447,106 @@
      }
     ]
    },
-   "hint": "Your room-mate wants you to meet someone"
+   "hint": "{roomie.short}'s waiting by your car"
   },
   {
    "id": "crf-2-hotel",
-   "title": "The same hotel",
-   "stage": "screen",
-   "gameScreen": "team-sheet",
+   "title": "Twenty past eleven",
+   "stage": "3d",
    "after": {
     "beat": "crf-1-window",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     13,
+     18
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-crf-2-hotel",
-    "title": "The same hotel",
+    "title": "Twenty past eleven",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "hotel",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
     "screen": "card",
-    "speaker": "roomie",
+    "speaker": "manager",
     "trigger": {
      "when": [
       "home:evening"
      ]
     },
     "setup": [
-     "A season on, the same hotel. The rooming list is on the board in reception. {manager.short} is standing next to it with his arms folded.",
-     "{if arc.deep=='charm'}His girlfriend still calls you \"the one\".{/if}"
+     "The same hotel, room 214. The window's been screwed shut. {if arc.path=='knock'}They've put you back in with {roomie.short}. He doesn't sleep, and nobody else would have him.{/if}",
+     "He's in the shower. He really is. His phone starts going on the bed, and it's her. Then there's a knock."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "list",
-      "label": "Look at the list.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='covered'",
-        "text": "You and {roomie.short}, room 214 again. Next to it the gaffer has written, in pen: \"Window's been screwed shut.\"",
-        "effects": {
-         "team": 2
-        },
-        "arc": {
-         "end": "covered"
-        }
-       },
-       {
-        "text": "{roomie.short} is rooming with the goalkeeper. He doesn't look at you in reception.",
-        "npc": [
-         {
-          "slot": "roomie",
-          "bond": -6,
-          "grudge": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "roomie",
-          "tag": "didnt-cover-for-me",
-          "strength": 2
-         }
-        ],
-        "effects": {
-         "team": -2
-        },
-        "arc": {
-         "end": "the-knock"
-        },
-        "book": {
-         "tag": "didnt-cover-in-214",
-         "strength": 2,
-         "echo": {
-          "seasons": [
-           2,
-           4
-          ],
-          "who": "roomie",
-          "line": "\"Got married in June. The one I climbed out of 214 to see. Room 214 got the biggest laugh in the speech. No hard feelings.\""
-         }
-        }
-       }
-      ]
+      "slot": "roomie",
+      "pick": "squad"
      },
      {
-      "id": "ask",
-      "label": "\"Same room, gaffer?\"",
-      "tone": "reckless",
-      "outcomes": [
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ],
+    "talk": {
+     "start": "m1",
+     "nodes": {
+      "m1": {
+       "who": "manager",
+       "say": [
+        "\"Where is he?\" says the gaffer."
+       ],
+       "replies": [
+        {
+         "id": "shower",
+         "label": "\"He's in the shower.\"",
+         "tone": "honest",
+         "goto": "m2"
+        },
+        {
+         "id": "phone",
+         "label": "Answer the phone.",
+         "tone": "brave",
+         "end": "phone"
+        }
+       ]
+      },
+      "m2": {
+       "who": "manager",
+       "say": [
+        "\"Is he,\" says the gaffer. He looks at the window. He looks at the bathroom door. {if arc.path=='covered'}\"That's what you said last time.\"{/if}{if arc.path=='knock'}\"You said nothing last time. I preferred it.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "is",
+         "label": "\"He is, though. This time.\"",
+         "tone": "honest",
+         "end": "wet"
+        },
+        {
+         "id": "door",
+         "label": "Open the bathroom door.",
+         "tone": "confident",
+         "end": "door"
+        },
+        {
+         "id": "phone2",
+         "label": "Answer the phone.",
+         "tone": "brave",
+         "end": "phone"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "phone": [
        {
         "if": "arc.path=='covered'",
-        "text": "\"Same room. I had the shower checked. It's a very loud shower.\" He knows. He's always known.",
+        "text": "\"It's started,\" she says. \"Where is he?\" You say he's in the shower. \"Is he HELL,\" she says. The gaffer's already got his car keys out.",
         "effects": {
          "team": 2
         },
@@ -410,6 +554,10 @@
          {
           "slot": "roomie",
           "bond": 6
+         },
+         {
+          "slot": "manager",
+          "respect": 2
          }
         ],
         "remember": [
@@ -424,24 +572,17 @@
         }
        },
        {
-        "text": "\"Your room-mate asked for a change. Can't think why.\"",
+        "text": "\"It's started,\" she says. \"Where is he?\" You say he's in the shower. \"Is he HELL,\" she says. The gaffer's already got his car keys out.",
         "npc": [
          {
           "slot": "roomie",
-          "bond": -6,
-          "grudge": 6
-         }
-        ],
-        "remember": [
+          "bond": 2
+         },
          {
-          "slot": "roomie",
-          "tag": "didnt-cover-for-me",
-          "strength": 2
+          "slot": "manager",
+          "respect": 2
          }
         ],
-        "effects": {
-         "team": -2
-        },
         "arc": {
          "end": "the-knock"
         },
@@ -454,26 +595,129 @@
            4
           ],
           "who": "roomie",
-          "line": "\"Got married in June. The one I climbed out of 214 to see. Room 214 got the biggest laugh in the speech. No hard feelings.\""
+          "line": "\"She got one leg out of her bedroom window on Sunday. She's two. I said, where do you think you're going? No hard feelings.\""
+         }
+        }
+       }
+      ],
+      "wet": [
+       {
+        "if": "arc.path=='covered'",
+        "text": "He puts his arm round the bathroom door, and it comes back wet. \"Well,\" he says. He looks at the phone. \"Get him out of there,\" he says. \"I'll fetch the car.\"",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": 6
+         },
+         {
+          "slot": "manager",
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "roomie",
+          "tag": "covered-for-me-in-214",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "covered"
+        }
+       },
+       {
+        "text": "He puts his arm round the bathroom door, and it comes back wet. \"Well,\" he says. He looks at the phone. \"Get him out of there,\" he says. \"I'll fetch the car.\"",
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": 2
+         },
+         {
+          "slot": "manager",
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "the-knock"
+        },
+        "book": {
+         "tag": "didnt-cover-in-214",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "roomie",
+          "line": "\"She got one leg out of her bedroom window on Sunday. She's two. I said, where do you think you're going? No hard feelings.\""
+         }
+        }
+       }
+      ],
+      "door": [
+       {
+        "if": "arc.path=='covered'",
+        "text": "{roomie.short}'s got shampoo in his eyes. \"Who's that?\" he says. The gaffer looks at him for a bit. Then he gets the phone off the bed and holds it out. \"It's for you,\" he says.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": 4
+         },
+         {
+          "slot": "manager",
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "roomie",
+          "tag": "covered-for-me-in-214",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "covered"
+        }
+       },
+       {
+        "text": "{roomie.short}'s got shampoo in his eyes. \"Who's that?\" he says. The gaffer looks at him for a bit. Then he gets the phone off the bed and holds it out. \"It's for you,\" he says.",
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": 2
+         },
+         {
+          "slot": "manager",
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "the-knock"
+        },
+        "book": {
+         "tag": "didnt-cover-in-214",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "roomie",
+          "line": "\"She got one leg out of her bedroom window on Sunday. She's two. I said, where do you think you're going? No hard feelings.\""
          }
         }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "roomie",
-      "pick": "squad"
-     },
-     {
-      "slot": "manager",
-      "pick": "manager"
-     }
-    ]
+    }
    },
-   "hint": "A season on, the same hotel"
+   "hint": "The same hotel, the same room"
   }
  ]
 }

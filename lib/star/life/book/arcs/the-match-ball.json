@@ -1,8 +1,8 @@
 {
  "id": "arc-the-match-ball",
- "title": "The match ball",
+ "title": "A good advantage",
  "owner": "referee",
- "summary": "Your first hat-trick, and the referee has the match ball under his arm, because he keeps one from every game. You want it. A season on, he's refereeing you again.",
+ "summary": "You got three, so the ball's yours. The referee's walking off quite fast with something round under his coat. He's got four hundred and twelve of them at home, in a shed. He had a very good game, he says. He'd not noticed about the three.",
  "size": "small",
  "about": {
   "who": [
@@ -31,34 +31,35 @@
  ],
  "vars": {
   "path": "none",
-  "deep": "none"
+  "deep": "none",
+  "sock": 0
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-ball",
-   "title": "The ball",
-   "text": "The referee gave you the match ball from your first hat-trick. You both signed it. He says it's the only one he's ever given away."
+   "title": "Three",
+   "text": "It's on your shelf. {if arc.path=='kept'}You've left the label on.{/if}{if arc.path=='given'}Every time you look at it, you think about a throw-in.{/if}"
   },
   {
    "id": "his-shed",
-   "title": "His shed",
-   "text": "The referee kept the match ball from your first hat-trick. It's in his shed with four hundred others. He sends you a photo of it every year."
+   "title": "Third shelf",
+   "text": "It's in his shed, on the third shelf. WRONG THROW, it says. MY FAULT. It's the only one people ask about."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "mbl-1-ball",
-   "title": "Three",
+   "title": "Something round",
    "stage": "screen",
    "gameScreen": "match",
    "n": 1,
    "event": {
     "id": "arc-mbl-1-ball",
-    "title": "Three",
+    "title": "Something round",
     "category": "rivals",
-    "place": "training:corridor",
+    "place": "stadium:tunnel",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -73,8 +74,8 @@
      ]
     },
     "setup": [
-     "Your first hat-trick. At the whistle {referee.name} has the match ball under his arm, walking off. You know referees keep balls. You didn't know he'd keep this one.",
-     "{if mem(referee,'signed-my-lads-shirt')}It's the ref whose lad has your signed shirt. He doesn't mention it.{/if}"
+     "You got three today. You go looking for the ball. {referee.short}'s walking off quite fast, and he's got something round under his coat.",
+     "{if mem(referee,'signed-my-lads-shirt')}You signed a shirt for his lad once. He doesn't bring it up.{/if}"
     ],
     "talk": {
      "start": "r1",
@@ -82,13 +83,59 @@
       "r1": {
        "who": "referee",
        "say": [
-        "\"Every game I've done, one ball. Four hundred and twelve. They're in my shed.\" He holds it tighter."
+        "\"Well played,\" he says. He doesn't stop. He looks about eight months gone."
+       ],
+       "replies": [
+        {
+         "id": "ball",
+         "label": "\"Is that the ball?\"",
+         "tone": "calm",
+         "goto": "r2"
+        },
+        {
+         "id": "three",
+         "label": "\"I got three. I'm meant to have that.\"",
+         "tone": "confident",
+         "goto": "r3"
+        },
+        {
+         "id": "leave",
+         "label": "Hold the door open for him.",
+         "silent": true,
+         "end": "leave"
+        }
+       ]
+      },
+      "r2": {
+       "who": "referee",
+       "say": [
+        "\"What ball?\" he says. It drops out. It bounces twice, and you both look at it."
+       ],
+       "replies": [
+        {
+         "id": "that",
+         "label": "\"That one. I got three.\"",
+         "tone": "confident",
+         "goto": "r3"
+        },
+        {
+         "id": "keep",
+         "label": "\"Go on. You have it.\"",
+         "tone": "kind",
+         "end": "leave"
+        }
+       ]
+      },
+      "r3": {
+       "who": "referee",
+       "say": [
+        "\"Did you?\" he says. \"Three?\" He has a think. \"I had a very good game as well. I've got one from every game I've done. Four hundred and twelve. They're in the shed.\""
        ],
        "replies": [
         {
          "id": "ask",
-         "label": "\"Can I have it? Please. First one.\"",
-         "tone": "humble",
+         "label": "Hold your hands out.",
+         "tone": "calm",
          "end": "ask"
         },
         {
@@ -98,9 +145,9 @@
          "end": "swap"
         },
         {
-         "id": "leave",
-         "label": "\"Fair enough. Rules are rules.\"",
-         "tone": "calm",
+         "id": "keep2",
+         "label": "\"Go on, then. Keep it.\"",
+         "tone": "kind",
          "end": "leave"
         }
        ]
@@ -109,12 +156,12 @@
      "ends": {
       "ask": [
        {
-        "text": "He looks at it for a long time. \"First one.\" He signs it, then holds it out for you to sign. \"Only one I've ever given away. Don't tell anyone.\"",
+        "text": "He gives you it. He doesn't quite let go. \"Sixty-third minute,\" he says. \"I played the advantage. Did you see it?\" You didn't. All the lads sign it, and one of them spells his own name wrong.",
         "npc": [
          {
           "slot": "referee",
-          "bond": 6,
-          "respect": 4
+          "bond": -2,
+          "respect": 2
          }
         ],
         "remember": [
@@ -133,7 +180,7 @@
       ],
       "swap": [
        {
-        "text": "\"I can't take a shirt off a player.\" He gives you the ball anyway, and asks you to sign one for his grandson.",
+        "text": "\"I can't take a shirt off a player,\" he says. \"It's in the rules.\" He thinks about it. \"I could take a sock.\" So you go home with the ball and one sock on.",
         "npc": [
          {
           "slot": "referee",
@@ -150,18 +197,19 @@
         ],
         "arc": {
          "set": {
-          "path": "given"
+          "path": "given",
+          "sock": 1
          }
         }
        }
       ],
       "leave": [
        {
-        "text": "He nods, pleased. \"Shed number four hundred and thirteen.\" He takes a photo of it for you.",
+        "text": "\"Much obliged,\" he says. He's halfway to his car. \"Four hundred and thirteen!\" he shouts. The lads want to know where the ball is.",
         "npc": [
          {
           "slot": "referee",
-          "bond": 2,
+          "bond": 6,
           "respect": 4
          }
         ],
@@ -183,24 +231,24 @@
      }
     ]
    },
-   "hint": "The referee has something you want"
+   "hint": "You got three. Where's the ball?"
   },
   {
    "id": "mbl-1d-deep",
    "title": "The shed",
-   "stage": "phone",
+   "stage": "3d",
    "after": {
     "beat": "mbl-1-ball",
     "weeks": [
-     4,
-     12
+     2,
+     5
     ]
    },
    "event": {
     "id": "arc-mbl-1d-deep",
     "title": "The shed",
     "category": "rivals",
-    "place": "home",
+    "place": "town:shed",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -212,46 +260,79 @@
      ]
     },
     "setup": [
-     "A photo from the referee, through the club: his shed, floor to ceiling with match balls, each with a date on in marker. {if arc.path=='given'}There's a gap on the second shelf with your name on a label.{/if}"
+     "{referee.short}'s asked you round to see the shed. His wife gets to the gate first. She's got her car boot open.",
+     "\"Are you here for the balls?\" she says. \"Take forty. He won't know.\" He's right behind her. \"I would,\" he says."
     ],
     "talk": {
-     "start": "a",
+     "start": "a2",
      "nodes": {
-      "a": {
+      "a2": {
        "who": "referee",
        "say": [
-        "\"Thought you'd like to see where they live.\""
+        "They go right up to the roof, and they've all got a label on. GOOD ADVANTAGE. CORRECT, NO PENALTY. SENT OFF A MANAGER.",
+        "{if arc.path=='kept'}Yours is on the third shelf. GOOD ADVANTAGE, 63 MINS. It doesn't say you were there.{/if}{if arc.path=='given'}There's a gap on the third shelf. GOOD ADVANTAGE, 63 MINS, it says under it.{/if}",
+        "{if arc.path=='given' && arc.sock==1}There's a sock in the gap.{/if} \"That's 2009,\" he says. \"That was a throw-in.\""
        ],
        "replies": [
         {
-         "id": "visit",
-         "label": "Ask if you can see it.",
+         "id": "who",
+         "label": "\"Does it say who scored?\"",
+         "tone": "honest",
+         "goto": "a3"
+        },
+        {
+         "id": "best",
+         "label": "\"Which one's the best?\"",
          "tone": "kind",
-         "end": "visit"
+         "end": "stay"
         },
         {
-         "id": "ball",
-         "label": "Send him a signed ball for the gap.",
-         "tone": "calm",
-         "end": "ball"
+         "id": "take",
+         "label": "Put some in her car when he turns round.",
+         "tone": "reckless",
+         "end": "took"
+        }
+       ]
+      },
+      "a3": {
+       "who": "referee",
+       "say": [
+        "\"Who scored what?\" he says."
+       ],
+       "replies": [
+        {
+         "id": "best2",
+         "label": "\"Never mind. Which one's the best?\"",
+         "tone": "kind",
+         "end": "stay"
         },
         {
-         "id": "ignore",
-         "label": "Like the photo.",
+         "id": "take2",
+         "label": "Wait till he turns round.",
+         "tone": "reckless",
+         "end": "took"
+        },
+        {
+         "id": "go",
+         "label": "\"I'd better get off.\"",
          "tone": "calm",
-         "end": "ignore"
+         "end": "left"
         }
        ]
       }
      },
      "ends": {
-      "visit": [
+      "stay": [
        {
-        "text": "His wife makes a cake. He talks for two hours about every ball. Yours is the only one with a hat-trick.",
+        "text": "It's a corner he gave in 1998. He tells you about it for an hour, and then he does the next shelf. It's dark when you come out. His wife's still got her boot open.",
+        "effects": {
+         "energy": -8
+        },
         "npc": [
          {
           "slot": "referee",
-          "bond": 6
+          "bond": 8,
+          "respect": 2
          }
         ],
         "remember": [
@@ -263,39 +344,44 @@
         ],
         "arc": {
          "set": {
-          "deep": "visit"
+          "deep": "stay"
          }
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ],
-      "ball": [
+      "took": [
        {
-        "text": "It goes on the shelf with a label: FROM THE LAD.",
+        "text": "You get eleven of them in the boot. She drives off with it still open. She's giving them to the infants, she says. He counts them on Sundays.",
+        "effects": {
+         "fans": 2
+        },
         "npc": [
          {
           "slot": "referee",
-          "bond": 3
+          "bond": 2
          }
         ],
         "arc": {
          "set": {
-          "deep": "ball"
+          "deep": "took"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
-      "ignore": [
+      "left": [
        {
-        "text": "You let it go, and get on with your day.",
+        "text": "\"You've not seen the garage,\" he says.",
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": -2
+         }
+        ],
         "arc": {
          "set": {
-          "deep": "ignore"
+          "deep": "left"
          }
-        },
-        "snub": "referee",
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -309,25 +395,25 @@
      }
     ]
    },
-   "hint": "The referee has a photo of his shed"
+   "hint": "You've been asked round to see a shed"
   },
   {
    "id": "mbl-2-again",
-   "title": "The same ref",
+   "title": "Your second one",
    "stage": "3d",
    "after": {
     "beat": "mbl-1-ball",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     6,
+     11
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-mbl-2-again",
-    "title": "The same ref",
+    "title": "Your second one",
     "category": "rivals",
-    "place": "training:corridor",
+    "place": "stadium:tunnel",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -335,27 +421,118 @@
     "speaker": "referee",
     "trigger": {
      "when": [
-      "walkout",
-      "after-match"
+      "walkout"
      ]
     },
     "setup": [
-     "A season on. {referee.short} is doing your game. In the tunnel he says, very quietly, \"Shed's full. I'm on to the garage now.\"",
-     "{if arc.deep=='visit'}He still mentions the afternoon in his shed.{/if}"
+     "{referee.short}'s got your game today. He's stood in the tunnel, and he looks like he's not slept.",
+     "{if arc.deep=='took'}\"I'm eleven short,\" he says. He has a good look at you.{/if}{if arc.deep=='stay'}\"My wife says you can come again,\" he says. \"She says bring a van.\"{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "laugh",
-      "label": "Laugh.",
-      "tone": "calm",
-      "outcomes": [
+      "slot": "referee",
+      "pick": "referee"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='kept'",
+      "then": "k1",
+      "else": "g1"
+     },
+     "nodes": {
+      "k1": {
+       "who": "referee",
+       "say": [
+        "\"I've watched it back,\" he says. \"Your second one. There's a throw-in, about a minute before. I gave it to you.\" He's looking straight in front. \"It was theirs.\""
+       ],
+       "replies": [
+        {
+         "id": "stood",
+         "label": "\"It still went in.\"",
+         "tone": "confident",
+         "goto": "k2"
+        },
+        {
+         "id": "one",
+         "label": "\"Everybody gets one wrong.\"",
+         "tone": "kind",
+         "goto": "k2"
+        }
+       ]
+      },
+      "k2": {
+       "who": "referee",
+       "say": [
+        "\"Well, I can't have it in the shed,\" he says. \"I can't look at it.\" He's brought it with him. It's in a carrier bag, behind the door."
+       ],
+       "replies": [
+        {
+         "id": "mine",
+         "label": "\"I'll have it, then.\"",
+         "tone": "calm",
+         "end": "mine"
+        },
+        {
+         "id": "keep",
+         "label": "\"You keep it. Change the label.\"",
+         "tone": "kind",
+         "end": "keep"
+        }
+       ]
+      },
+      "g1": {
+       "who": "referee",
+       "say": [
+        "\"I've watched it back,\" he says. \"Your second one. There's a throw-in, about a minute before. I gave it to you.\" He's looking straight in front. \"It was theirs.\""
+       ],
+       "replies": [
+        {
+         "id": "stood",
+         "label": "\"It still went in.\"",
+         "tone": "confident",
+         "goto": "g2"
+        },
+        {
+         "id": "one",
+         "label": "\"Everybody gets one wrong.\"",
+         "tone": "kind",
+         "goto": "g2"
+        }
+       ]
+      },
+      "g2": {
+       "who": "referee",
+       "say": [
+        "\"So it's not three,\" he says. \"Not if you think about it. It's two, and a throw-in.\""
+       ],
+       "replies": [
+        {
+         "id": "three",
+         "label": "\"It's three.\"",
+         "tone": "confident",
+         "end": "mine"
+        },
+        {
+         "id": "back",
+         "label": "\"Do you want it back?\"",
+         "tone": "humble",
+         "end": "keep"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "mine": [
        {
-        "if": "arc.path=='given'",
-        "text": "\"Yours is still the only one I gave away,\" he says. \"Behave today.\" You don't get booked.",
+        "if": "arc.path=='kept'",
+        "text": "\"Thank you,\" he says. He looks a lot better. The ball's still got its label on. WRONG THROW, it says. MY FAULT.",
         "npc": [
          {
           "slot": "referee",
-          "bond": 4,
+          "bond": 6,
           "respect": 4
          }
         ],
@@ -372,43 +549,29 @@
         "give": "item-match-ball"
        },
        {
-        "text": "He shows you a photo on his phone: your ball, in the shed, on its own shelf, with a little label.",
+        "text": "\"It is,\" he says. \"It IS three.\" He writes something on the back of his hand. It takes him a while.",
         "npc": [
          {
           "slot": "referee",
-          "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "referee",
-          "tag": "gave-me-the-hat-trick-ball",
-          "strength": 2
+          "bond": -2,
+          "respect": 2
          }
         ],
         "arc": {
-         "end": "his-shed"
+         "end": "the-ball"
         },
-        "book": {
-         "tag": "ball-on-his-shelf",
-         "strength": 2
-        }
+        "give": "item-match-ball"
        }
-      ]
-     },
-     {
-      "id": "ask",
-      "label": "\"Can I see the shed one day?\"",
-      "tone": "kind",
-      "outcomes": [
+      ],
+      "keep": [
        {
         "if": "arc.path=='kept'",
-        "text": "\"After you retire.\" He means it. He sends you a photo of shelf four hundred and thirteen every year.",
+        "text": "\"Could I?\" he says. He goes to shake your hand, and then he doesn't. He's not allowed.",
         "npc": [
          {
           "slot": "referee",
-          "bond": 4,
-          "respect": 2
+          "bond": 8,
+          "respect": 4
          }
         ],
         "remember": [
@@ -427,31 +590,34 @@
         }
        },
        {
-        "text": "\"There's a gap where yours should be,\" he says. \"I look at it every week.\"",
+        "text": "He's round at yours by six o'clock. He's brought the label with him, so you can see it. He's left the car running.",
         "npc": [
          {
           "slot": "referee",
-          "bond": -2,
-          "grudge": 2
+          "bond": 10,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "referee",
+          "tag": "let-me-keep-the-ball-for-his-shed",
+          "strength": 2
          }
         ],
         "arc": {
-         "end": "the-ball"
+         "end": "his-shed"
         },
-        "give": "item-match-ball"
+        "book": {
+         "tag": "ball-on-his-shelf",
+         "strength": 2
+        }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "referee",
-      "pick": "referee"
-     }
-    ]
+    }
    },
-   "hint": "A season on, the same referee"
+   "hint": "{referee.short}'s got your game today"
   }
  ]
 }

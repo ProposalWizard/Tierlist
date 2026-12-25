@@ -1,8 +1,8 @@
 {
  "id": "arc-the-advert",
- "title": "One line",
+ "title": "Could you blink at all?",
  "owner": "sponsor",
- "summary": "The boot sponsor wants you in an advert. One line: \"Built for the ninetieth minute.\" It takes thirty-one takes. A season on, kids shout it at you.",
+ "summary": "You've got one line, for the boot people. It's take thirty-one. {sponsor.short} says it was lovely. It was really lovely. She'd just like to know if you could blink at all.",
  "size": "small",
  "about": {
   "who": [
@@ -42,13 +42,13 @@
  "ends": [
   {
    "id": "the-line",
-   "title": "The line",
-   "text": "You said one line in a boot advert, and kids still shout it at you."
+   "title": "The eyes",
+   "text": "Kids still do it at you. You were stood at a zebra crossing last week, and a whole bus did it."
   },
   {
    "id": "the-hands",
-   "title": "The hands",
-   "text": "You said no to the line, so the advert is just your feet."
+   "title": "The feet",
+   "text": "People ask you to take your shoes off quite a lot now. You've started wearing better socks."
   }
  ],
  "promises": {},
@@ -77,7 +77,7 @@
      ]
     },
     "setup": [
-     "A studio with a fake pitch and a fan blowing at your face. {sponsor.name} from {sponsor.outlet} has a card with your one line on it: \"Built for the ninetieth minute.\" It's take thirty-one."
+     "A shed on an industrial estate. There's a fake pitch in it, and there's a fan blowing in your face. You've got one line, and it's on a card. BUILT FOR THE NINETIETH MINUTE. This is take thirty-one."
     ],
     "talk": {
      "start": "a1",
@@ -85,46 +85,52 @@
       "a1": {
        "who": "sponsor",
        "say": [
-        "\"Lovely. Can you say it like you mean it? Like it's the ninetieth minute. Like you're tired but not tired.\""
+        "\"Lovely,\" says {sponsor.short}. \"That was lovely. Could you blink at all?\""
        ],
        "replies": [
         {
+         "id": "was",
+         "label": "\"I WAS blinking.\"",
+         "tone": "honest",
+         "goto": "a2"
+        },
+        {
          "id": "again",
-         "label": "Say it again, tired but not tired.",
+         "label": "Say it again, and blink.",
          "tone": "humble",
          "end": "again"
         },
         {
-         "id": "own",
-         "label": "\"Can I say it my way?\"",
-         "tone": "confident",
-         "goto": "a2"
-        },
-        {
-         "id": "done",
-         "label": "\"I'm done. Use my feet.\"",
+         "id": "feet",
+         "label": "\"Can you not just use my feet?\"",
          "tone": "calm",
          "end": "feet"
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Look at the card.",
          "silent": true,
-         "end": "again"
+         "goto": "a2"
         }
        ]
       },
       "a2": {
        "who": "sponsor",
        "say": [
-        "\"Your way's fine. As long as it's the words on the card.\""
+        "\"You did one,\" she says. \"We counted.\" There's a man at the back with his coat on. \"Right, it's like you're tired,\" she says. \"But you're not tired. And you're alive.\""
        ],
        "replies": [
         {
-         "id": "again",
-         "label": "Say it your way.",
+         "id": "again2",
+         "label": "\"Right. Alive.\"",
          "tone": "confident",
          "end": "again"
+        },
+        {
+         "id": "feet2",
+         "label": "\"Just do my feet.\"",
+         "tone": "honest",
+         "end": "feet"
         }
        ]
       }
@@ -132,10 +138,11 @@
      "ends": {
       "again": [
        {
-        "text": "Take thirty-two. The director cries a little. It's on telly by the end of the month, eleven seconds long.",
+        "text": "Take forty-four. You do all your blinks at the end, in one go. \"That's the one!\" says the man at the back. He's got his bag on his shoulder. It's ten past seven at night.",
         "effects": {
          "fame": 2,
-         "moneyWeeks": 1
+         "moneyWeeks": 2,
+         "energy": -10
         },
         "npc": [
          {
@@ -159,8 +166,9 @@
       ],
       "feet": [
        {
-        "text": "They film your feet for an hour and use a voice from a man in Leeds. You're paid the same.",
+        "text": "They do your feet for an hour. They're very pleased with your feet. They're getting a man off the radio to do the talking. You're home for your dinner.",
         "effects": {
+         "fame": 1,
          "moneyWeeks": 1
         },
         "npc": [
@@ -187,22 +195,22 @@
      }
     ]
    },
-   "hint": "The boot sponsor wants you in an advert"
+   "hint": "The boot people want you to say one line"
   },
   {
    "id": "adv-1d-deep",
-   "title": "The advert's out",
+   "title": "It's out",
    "stage": "phone",
    "after": {
     "beat": "adv-1",
     "weeks": [
-     4,
-     12
+     2,
+     6
     ]
    },
    "event": {
     "id": "arc-adv-1d-deep",
-    "title": "The advert's out",
+    "title": "It's out",
     "category": "fame",
     "place": "home",
     "size": "small",
@@ -216,7 +224,9 @@
      ]
     },
     "setup": [
-     "The advert is out. Your mum has watched it forty times. The lads have watched it once and learnt the line."
+     "The advert's out. {if arc.path=='line'}You went and sat down in the canteen, and nobody said a word. They all looked at you. Not one of them blinked.{/if}",
+     "{if arc.path=='feet'}Your mum's seen it. She said you sounded lovely. She said you should talk like that at home.{/if}",
+     "Then {sponsor.short} rings."
     ],
     "talk": {
      "start": "a",
@@ -224,24 +234,97 @@
       "a": {
        "who": "sponsor",
        "say": [
-        "{sponsor.short} rings. \"Numbers are huge. They want a second one. Two lines this time.\""
+        "{if arc.path=='line'}\"They want another one!\" she says. \"They love the eyes. Everybody's talking about the eyes. Can you do the eyes again?\"{/if}",
+        "{if arc.path=='feet'}\"They want another one!\" she says. \"They love the voice. They want it to open a supermarket.\"{/if}"
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"Two lines. I'll practise.\"",
+         "id": "eyes",
+         "label": "\"I wasn't doing anything.\"",
+         "tone": "honest",
+         "goto": "a2",
+         "requires": [
+          "arc.path=='line'"
+         ]
+        },
+        {
+         "id": "voice",
+         "label": "\"It's not my voice.\"",
+         "tone": "honest",
+         "goto": "a3",
+         "requires": [
+          "arc.path=='feet'"
+         ]
+        },
+        {
+         "id": "money",
+         "label": "\"How much is it?\"",
+         "tone": "confident",
+         "goto": "a4"
+        },
+        {
+         "id": "no",
+         "label": "\"I think once was enough.\"",
+         "tone": "calm",
+         "end": "no"
+        }
+       ]
+      },
+      "a2": {
+       "who": "sponsor",
+       "say": [
+        "\"No,\" she says. \"Well, whatever it was.\" There's somebody talking to her. \"Could you do it for a minute and a half?\""
+       ],
+       "replies": [
+        {
+         "id": "yes2",
+         "label": "\"I can try.\"",
+         "tone": "humble",
+         "end": "yes"
+        },
+        {
+         "id": "no2",
+         "label": "\"I really can't.\"",
+         "tone": "honest",
+         "end": "no"
+        }
+       ]
+      },
+      "a3": {
+       "who": "sponsor",
+       "say": [
+        "\"No, yeah,\" she says. \"They know that. They don't mind.\" There's somebody talking to her. \"Could you stand next to it?\""
+       ],
+       "replies": [
+        {
+         "id": "yes3",
+         "label": "\"Next to WHAT?\"",
+         "tone": "calm",
+         "end": "yes"
+        },
+        {
+         "id": "no3",
+         "label": "\"No.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "a4": {
+       "who": "sponsor",
+       "say": [
+        "\"Ooh,\" she says. \"That's more of an agent question.\" You can hear her walking somewhere quieter. \"It's quite a lot.\""
+       ],
+       "replies": [
+        {
+         "id": "yes4",
+         "label": "\"When do you want me?\"",
          "tone": "confident",
          "end": "yes"
         },
         {
-         "id": "hands",
-         "label": "\"Can it be no lines? Just me doing something?\"",
-         "tone": "honest",
-         "end": "hands"
-        },
-        {
-         "id": "no",
-         "label": "\"Once was enough.\"",
+         "id": "no4",
+         "label": "\"Get somebody else.\"",
          "tone": "cold",
          "end": "no"
         }
@@ -251,7 +334,12 @@
      "ends": {
       "yes": [
        {
-        "text": "You practise in the car. The second one takes twenty-two takes, which is progress.",
+        "if": "arc.path=='line'",
+        "text": "You can't do it on purpose. You practise in the car mirror, at the lights. A man in a van winds his window down and asks if you're all right.",
+        "effects": {
+         "moneyWeeks": 2,
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "sponsor",
@@ -269,33 +357,42 @@
          "set": {
           "deep": "yes"
          }
-        },
-        "cutscene": "cs-sofa-text"
-       }
-      ],
-      "hands": [
+        }
+       },
        {
-        "text": "He loves it. It's just you doing keepy-ups. Nobody can do impressions of it.",
+        "text": "You open a supermarket. You say a few words by the trolleys. \"Do the voice!\" shouts a man. You tell him this is the voice.",
+        "effects": {
+         "moneyWeeks": 2,
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "sponsor",
-          "bond": 3
+          "bond": 5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "sponsor",
+          "tag": "said-yes-to-the-second-advert",
+          "strength": 1
          }
         ],
         "arc": {
          "set": {
-          "deep": "hands"
+          "deep": "yes"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "no": [
        {
-        "text": "He sounds disappointed. The money was good.",
+        "if": "arc.path=='line'",
+        "text": "\"No, totally,\" she says. \"Totally.\" By the Friday they've got a goalkeeper to do it. He can go two minutes.",
         "npc": [
          {
           "slot": "sponsor",
+          "bond": -2,
           "grudge": 2
          }
         ],
@@ -303,8 +400,22 @@
          "set": {
           "deep": "no"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
+       },
+       {
+        "text": "\"No, totally,\" she says. \"Totally.\" The man off the radio opens it on his own. There's a queue round the building.",
+        "npc": [
+         {
+          "slot": "sponsor",
+          "bond": -2,
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "no"
+         }
+        }
        }
       ]
      }
@@ -318,23 +429,23 @@
      }
     ]
    },
-   "hint": "The advert is on the telly"
+   "hint": "The advert was on last night"
   },
   {
    "id": "adv-2",
-   "title": "In the street",
+   "title": "By the gate",
    "stage": "3d",
    "after": {
     "beat": "adv-1",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     7,
+     13
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-adv-2",
-    "title": "In the street",
+    "title": "By the gate",
     "category": "fame",
     "place": "stadium:car-park",
     "size": "small",
@@ -348,10 +459,8 @@
      ]
     },
     "setup": [
-     "A season on. After a home game there are kids by the car park gate.",
-     "{if arc.path=='line'}One of them shouts \"Built for the ninetieth minute!\" in a voice that's a lot like yours. The rest do it too.{/if}",
-     "{if arc.path=='feet'}One of them asks if you're the feet off the telly.{/if}",
-     "{if arc.deep=='yes'}The second advert's line is worse than the first.{/if}"
+     "{if arc.path=='line'}There's nine kids at the car park gate, in a row. Nobody shouts. They're all staring at you, and not one of them's blinking. The smallest one's got tears running down his face.{/if}",
+     "{if arc.path=='feet'}There's nine kids at the car park gate. They're not looking at your face. \"It IS him,\" says one of them. \"It's his feet.\" Then they all shout. \"SAY IT!\"{/if}"
     ],
     "choices": [
      {
@@ -361,9 +470,9 @@
       "outcomes": [
        {
         "if": "arc.path=='line'",
-        "text": "You do it tired but not tired. They film it. It does better than the advert.",
+        "text": "You do it, and you don't blink. It goes very quiet. \"That's him,\" says the smallest one, and he wipes his eyes.",
         "effects": {
-         "fans": 2
+         "fans": 3
         },
         "npc": [
          {
@@ -380,7 +489,43 @@
         }
        },
        {
-        "text": "You do the feet. They don't get it, but they film it anyway.",
+        "text": "You do it. They look at each other. \"That's not how he says it,\" says the biggest one.",
+        "effects": {
+         "fans": 1
+        },
+        "arc": {
+         "end": "the-hands"
+        }
+       }
+      ]
+     },
+     {
+      "id": "stare",
+      "label": "Stare back at them.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "if": "arc.path=='line'",
+        "text": "It's a minute and ten before the big one goes. Then they all go, one after another. The smallest one's still in. Somebody's mum has to come and get him.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "sponsor",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "end": "the-line"
+        },
+        "book": {
+         "tag": "built-for-the-ninetieth",
+         "strength": 2
+        }
+       },
+       {
+        "text": "They look at your face for a bit. Then they go back to your feet.",
         "effects": {
          "fans": 1
         },
@@ -397,16 +542,10 @@
       "outcomes": [
        {
         "if": "arc.path=='line'",
-        "text": "You sign them. One of them shouts the line as you drive off.",
+        "text": "You sign nine programmes. They stare at you the whole time. You can see them in the mirror, all the way down the road.",
         "effects": {
          "fans": 2
         },
-        "npc": [
-         {
-          "slot": "sponsor",
-          "bond": 2
-         }
-        ],
         "arc": {
          "end": "the-line"
         },
@@ -416,9 +555,9 @@
         }
        },
        {
-        "text": "You sign them. Nobody shouts anything.",
+        "text": "You sign nine programmes. One of them wants it doing with your foot.",
         "effects": {
-         "fans": 1
+         "fans": 2
         },
         "arc": {
          "end": "the-hands"
@@ -435,7 +574,7 @@
      }
     ]
    },
-   "hint": "A season on, the advert"
+   "hint": "There's kids at the car park gate"
   }
  ]
 }

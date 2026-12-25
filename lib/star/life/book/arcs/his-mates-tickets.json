@@ -1,8 +1,8 @@
 {
  "id": "arc-his-mates-tickets",
- "title": "His mates' tickets",
+ "title": "Gaz is all right now",
  "owner": "brother",
- "summary": "Your brother wants eight tickets for his mates for the derby. You get them. They get thrown out at half time. A season on, he wants tickets again.",
+ "summary": "Your brother wants eight tickets for the derby. It's his five-a-side team. They're good lads, he says, and Gaz is all right now. He's been allowed back in the garden centre.",
  "size": "small",
  "about": {
   "who": [
@@ -19,7 +19,7 @@
   "tier": "uncommon",
   "stage": "any",
   "when": [
-   "derby"
+   "nextDerby"
   ]
  },
  "shape": {
@@ -40,25 +40,25 @@
  "ends": [
   {
    "id": "the-ban",
-   "title": "The ban",
-   "text": "You got your brother's mates tickets for the derby, and they're all still banned."
+   "title": "No more tickets",
+   "text": "He watches it at your mum's now. He rings you at half time, every week. He can't work out why you never pick up."
   },
   {
    "id": "just-him",
-   "title": "Just him",
-   "text": "You get your brother one ticket now. Just one."
+   "title": "One for Gaz",
+   "text": "There's one ticket on the gate for every home game, in Gaz's name. He's never late. He takes his rubbish home with him."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "tkt-1",
-   "title": "Eight tickets",
+   "title": "Eight, all together",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-tkt-1",
-    "title": "Eight tickets",
+    "title": "Eight, all together",
     "category": "family",
     "place": "home:sofa",
     "size": "small",
@@ -72,7 +72,7 @@
      ]
     },
     "setup": [
-     "{brother.short} wants eight tickets for the derby, for his five-a-side team. \"They're good lads. Mostly. Gaz is alright now.\""
+     "The derby's next, and {brother.short} rings. He asks how you are. He never asks how you are."
     ],
     "talk": {
      "start": "t1",
@@ -80,25 +80,25 @@
       "t1": {
        "who": "brother",
        "say": [
-        "\"Eight. Together. Near the away end, they like a sing.\""
+        "\"Eight,\" he says. \"If you can. All together.\" You can hear him doing the kettle. \"Look, it's only the five-a-side. They're good lads. Gaz is all right now.\""
        ],
        "replies": [
         {
+         "id": "now",
+         "label": "\"What do you mean, NOW?\"",
+         "tone": "calm",
+         "goto": "t2"
+        },
+        {
          "id": "yes",
-         "label": "\"Fine. Eight.\"",
+         "label": "\"Eight. Fine.\"",
          "tone": "kind",
          "end": "eight"
         },
         {
-         "id": "mick",
-         "label": "\"What did Gaz do?\"",
-         "tone": "honest",
-         "goto": "t2"
-        },
-        {
          "id": "one",
          "label": "\"You can have one. For you.\"",
-         "tone": "calm",
+         "tone": "honest",
          "end": "one"
         },
         {
@@ -112,18 +112,18 @@
       "t2": {
        "who": "brother",
        "say": [
-        "\"Nothing. Something at a wedding. It was ages ago.\""
+        "\"Oh, that was ages ago,\" he says. \"It was a misunderstanding. He's been allowed back in the garden centre.\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"Fine. Eight. Behave.\"",
+         "id": "yes2",
+         "label": "\"Eight. And you sit next to him.\"",
          "tone": "kind",
          "end": "eight"
         },
         {
-         "id": "one",
-         "label": "\"One. Yours.\"",
+         "id": "one2",
+         "label": "\"One. You.\"",
          "tone": "calm",
          "end": "one"
         }
@@ -133,10 +133,7 @@
      "ends": {
       "eight": [
        {
-        "text": "Half time. Six of the eight are walked out by stewards for something involving a flag and a pie. Your brother and Gaz are fine. Gaz behaved.",
-        "effects": {
-         "boss": -1
-        },
+        "text": "The woman in the ticket office makes you sign for every one. There's a photo of a man stuck up behind her. \"That's Gaz,\" she says. \"He's not one of yours, is he?\"",
         "npc": [
          {
           "slot": "brother",
@@ -159,11 +156,11 @@
       ],
       "one": [
        {
-        "text": "\"Tight.\" He comes on his own and sings louder than the eight would have.",
+        "text": "\"One,\" he says. \"Right.\" The kettle's boiled. \"Only I've already had the money off them,\" he says.",
         "npc": [
          {
           "slot": "brother",
-          "bond": -2
+          "bond": -3
          }
         ],
         "arc": {
@@ -184,23 +181,22 @@
      }
     ]
    },
-   "hint": "Your brother wants derby tickets",
-   "cutscene": "cs-drive-call"
+   "hint": "Your brother's ringing about the derby"
   },
   {
    "id": "tkt-1d-deep",
-   "title": "The ban letter",
+   "title": "The badger's head",
    "stage": "phone",
    "after": {
     "beat": "tkt-1",
     "weeks": [
-     2,
-     6
+     1,
+     3
     ]
    },
    "event": {
     "id": "arc-tkt-1d-deep",
-    "title": "The ban letter",
+    "title": "The badger's head",
     "category": "family",
     "place": "home",
     "size": "small",
@@ -211,10 +207,13 @@
     "trigger": {
      "when": [
       "home:evening"
+     ],
+     "requires": [
+      "!nextDerby"
      ]
     },
     "setup": [
-     "A letter from the club's safety officer, addressed to you: eight named people, banned from the ground for the rest of the season, because the tickets were in your name."
+     "There's a letter from the club's safety officer. At the derby, at half time, one of your eight guests went off with the badger's head. They've had to send the badger home. You ring {brother.short}."
     ],
     "talk": {
      "start": "a",
@@ -222,26 +221,81 @@
       "a": {
        "who": "brother",
        "say": [
-        "Your brother, on the phone: \"It was Gaz. It's always Gaz.\""
+        "\"It was Gaz,\" he says. He's very quick with it."
        ],
        "replies": [
         {
-         "id": "pay",
-         "label": "Pay the fine yourself and tell him to sort Gaz out.",
-         "tone": "kind",
-         "end": "pay"
+         "id": "put",
+         "label": "\"Put Gaz on.\"",
+         "tone": "calm",
+         "goto": "a2"
         },
         {
-         "id": "him",
-         "label": "\"You pay it. They're your mates.\"",
+         "id": "was",
+         "label": "\"Was it you?\"",
          "tone": "honest",
-         "end": "him"
+         "goto": "a3"
         },
         {
-         "id": "gaffer",
-         "label": "Ask the club to drop it.",
-         "tone": "confident",
-         "end": "gaffer"
+         "id": "pay",
+         "label": "\"How much is a badger's head?\"",
+         "tone": "kind",
+         "end": "pay",
+         "cost": {
+          "moneyWeeks": 2
+         }
+        },
+        {
+         "id": "name",
+         "label": "\"I'll give them his name, then.\"",
+         "tone": "cold",
+         "end": "gaz"
+        }
+       ]
+      },
+      "a2": {
+       "who": "brother",
+       "say": [
+        "\"Er, he's not here,\" he says. Something falls over behind him. It sounds big, and it sounds hollow. \"That's the washing machine,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "pay2",
+         "label": "\"I'll pay for it. This once.\"",
+         "tone": "kind",
+         "end": "pay",
+         "cost": {
+          "moneyWeeks": 2
+         }
+        },
+        {
+         "id": "name2",
+         "label": "\"They want a name. I'll put Gaz.\"",
+         "tone": "calm",
+         "end": "gaz"
+        }
+       ]
+      },
+      "a3": {
+       "who": "brother",
+       "say": [
+        "\"ME?\" he says. \"Come on. I was with Gaz.\""
+       ],
+       "replies": [
+        {
+         "id": "pay3",
+         "label": "\"I'll pay for the head.\"",
+         "tone": "kind",
+         "end": "pay",
+         "cost": {
+          "moneyWeeks": 2
+         }
+        },
+        {
+         "id": "name3",
+         "label": "\"So it was the pair of you.\"",
+         "tone": "honest",
+         "end": "gaz"
         }
        ]
       }
@@ -249,7 +303,7 @@
      "ends": {
       "pay": [
        {
-        "text": "He sorts Gaz out. Gaz sends you a card with a drawing of a policeman on it.",
+        "text": "It's a lot, for a head. It comes from a man in Holland. \"Gaz says thanks,\" says {brother.short}.",
         "npc": [
          {
           "slot": "brother",
@@ -267,43 +321,24 @@
          "set": {
           "deep": "pay"
          }
-        },
-        "cutscene": "cs-physio-room"
+        }
        }
       ],
-      "him": [
+      "gaz": [
        {
-        "text": "He pays it, in coins, at the ticket office.",
+        "text": "Gaz rings you that night. He's got a lovely soft voice. He was in the pie queue, he says. He's got the receipt. He keeps them all now. He won't say who it was. He only says it's a shame, because he likes your brother.",
         "npc": [
          {
           "slot": "brother",
-          "grudge": 2,
-          "respect": 3
+          "bond": -2,
+          "grudge": 2
          }
         ],
         "arc": {
          "set": {
-          "deep": "him"
+          "deep": "gaz"
          }
-        },
-        "cutscene": "cs-sofa-text"
-       }
-      ],
-      "gaffer": [
-       {
-        "text": "The safety officer drops it. He tells you it's once.",
-        "npc": [
-         {
-          "slot": "brother",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "deep": "gaffer"
-         }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      }
@@ -317,7 +352,157 @@
      }
     ]
    },
-   "hint": "A letter from the club about your brother's mates"
+   "hint": "There's a letter from the club",
+   "requires": [
+    "arc.path=='eight'"
+   ]
+  },
+  {
+   "id": "tkt-1d-one",
+   "title": "Knife and fork",
+   "stage": "phone",
+   "after": {
+    "beat": "tkt-1",
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "event": {
+    "id": "tkt-1d-one",
+    "title": "Knife and fork",
+    "category": "family",
+    "place": "home",
+    "size": "small",
+    "rarity": "common",
+    "template": "phone-call",
+    "screen": "telltale",
+    "speaker": "brother",
+    "trigger": {
+     "when": [
+      "after-match",
+      "home:evening"
+     ],
+     "requires": [
+      "!nextDerby"
+     ]
+    },
+    "setup": [
+     "There was a very big man in your brother's seat at the derby. He had a pie on his knee, and he ate it with a knife and fork. He waved at you. Then {brother.short} rings."
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "brother",
+       "say": [
+        "\"Did you see Gaz?\" he says. \"Oh, he loved it.\""
+       ],
+       "replies": [
+        {
+         "id": "where",
+         "label": "\"Where were YOU?\"",
+         "tone": "honest",
+         "goto": "a2"
+        },
+        {
+         "id": "sold",
+         "label": "\"Did you sell him my ticket?\"",
+         "tone": "fiery",
+         "goto": "a3"
+        }
+       ]
+      },
+      "a2": {
+       "who": "brother",
+       "say": [
+        "\"Yeah, I had a thing on,\" he says. \"It was a last-minute thing.\" You can hear the telly. \"He only gave me eighty quid.\""
+       ],
+       "replies": [
+        {
+         "id": "back",
+         "label": "\"Give him it back.\"",
+         "tone": "honest",
+         "end": "back"
+        },
+        {
+         "id": "thing",
+         "label": "\"What was the thing?\"",
+         "tone": "calm",
+         "end": "thing"
+        }
+       ]
+      },
+      "a3": {
+       "who": "brother",
+       "say": [
+        "\"Well, not SOLD,\" he says. \"He gave me eighty quid, and I gave him the ticket.\""
+       ],
+       "replies": [
+        {
+         "id": "back2",
+         "label": "\"You give that man his money.\"",
+         "tone": "honest",
+         "end": "back"
+        },
+        {
+         "id": "half",
+         "label": "\"You could've had halves with me.\"",
+         "tone": "reckless",
+         "end": "thing"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "back": [
+       {
+        "text": "A card comes from Gaz on the Friday. It's got a robin on it. \"Thank you for my eighty pounds,\" it says. \"It was a very good pie.\"",
+        "npc": [
+         {
+          "slot": "brother",
+          "bond": -4,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "back"
+         }
+        }
+       }
+      ],
+      "thing": [
+       {
+        "text": "\"Don't worry about it,\" he says. There's a woman laughing somewhere, and then there's a door.",
+        "npc": [
+         {
+          "slot": "brother",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "thing"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "brother",
+      "pick": "brother"
+     }
+    ]
+   },
+   "hint": "There was a man in your brother's seat",
+   "requires": [
+    "arc.path=='one'"
+   ]
   },
   {
    "id": "tkt-2",
@@ -325,9 +510,9 @@
    "stage": "phone",
    "after": {
     "beat": "tkt-1",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     5,
+     10
     ]
    },
    "n": 2,
@@ -347,25 +532,149 @@
      ]
     },
     "setup": [
-     "A season on, the same derby. {brother.short} rings.",
-     "{if arc.path=='eight'}\"Six of them are still banned. So just three this time. Gaz is coming.\"{/if}",
-     "{if arc.path=='one'}\"One, I know. One.\"{/if}",
-     "{if arc.deep=='pay'}Your brother still owes you for the fine, and says so every time.{/if}",
-     "{if arc.deep=='him'}He paid the fine in coins. The ticket office remembers.{/if}"
+     "{brother.short} rings. He asks how you are."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "three",
-      "label": "\"Three. Gaz sits next to you.\"",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "brother",
+      "pick": "brother"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='eight'",
+      "then": "e1",
+      "else": "o1"
+     },
+     "nodes": {
+      "e1": {
+       "who": "brother",
+       "say": [
+        "\"Three,\" he says. \"Just three, this time.\" He sounds a bit flat. \"Gaz isn't coming.\""
+       ],
+       "replies": [
+        {
+         "id": "why",
+         "label": "\"Why's Gaz not coming?\"",
+         "tone": "calm",
+         "goto": "e2"
+        },
+        {
+         "id": "head",
+         "label": "\"Where's the head?\"",
+         "tone": "honest",
+         "goto": "e3"
+        }
+       ]
+      },
+      "e2": {
+       "who": "brother",
+       "say": [
+        "\"He's stopped answering,\" he says. \"He told his sister I'm a bad influence.\" He blows his nose. \"GAZ did.\""
+       ],
+       "replies": [
+        {
+         "id": "one",
+         "label": "\"One. In Gaz's name.\"",
+         "tone": "kind",
+         "end": "gaz"
+        },
+        {
+         "id": "none",
+         "label": "\"Not till that head goes back.\"",
+         "tone": "honest",
+         "end": "head"
+        }
+       ]
+      },
+      "e3": {
+       "who": "brother",
+       "say": [
+        "\"What head?\" he says. You wait. \"All right, it's on the back seat,\" he says. \"It wouldn't go in the boot. I've had to put its belt on.\""
+       ],
+       "replies": [
+        {
+         "id": "none2",
+         "label": "\"Take it back. Then ring me.\"",
+         "tone": "honest",
+         "end": "head"
+        },
+        {
+         "id": "one2",
+         "label": "\"I'm giving Gaz a ticket. You're not getting one.\"",
+         "tone": "cold",
+         "end": "gaz"
+        }
+       ]
+      },
+      "o1": {
+       "who": "brother",
+       "say": [
+        "\"One,\" he says. \"Yeah, I know. Just the one.\" You wait. \"Look, it's for Gaz,\" he says. \"He keeps asking after you.\""
+       ],
+       "replies": [
+        {
+         "id": "one3",
+         "label": "\"Tell him it's on the gate. No charge.\"",
+         "tone": "kind",
+         "end": "gaz"
+        },
+        {
+         "id": "much",
+         "label": "\"How much is he paying you?\"",
+         "tone": "honest",
+         "goto": "o2"
+        }
+       ]
+      },
+      "o2": {
+       "who": "brother",
+       "say": [
+        "\"Well, it's more of a petrol thing,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "one4",
+         "label": "\"I'll ring Gaz myself.\"",
+         "tone": "calm",
+         "end": "gaz"
+        },
+        {
+         "id": "none3",
+         "label": "\"That's it. No more tickets.\"",
+         "tone": "cold",
+         "end": "head"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "gaz": [
        {
-        "if": "arc.path=='eight'",
-        "text": "Gaz behaves. So does your brother. The third lad is thrown out before kick-off for something in the car park.",
+        "text": "\"What, just GAZ?\" says your brother.",
         "npc": [
          {
           "slot": "brother",
-          "bond": 4
+          "bond": -3,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "just-him"
+        }
+       }
+      ],
+      "head": [
+       {
+        "if": "arc.path=='eight'",
+        "text": "He takes it back on the Monday. He couldn't find a bag big enough. So he comes through reception with it on. \"Hello, {brother.short},\" says the woman on the desk.",
+        "npc": [
+         {
+          "slot": "brother",
+          "bond": -2,
+          "respect": 4
          }
         ],
         "arc": {
@@ -373,48 +682,23 @@
         }
        },
        {
-        "text": "You get him three, and he brings his mates from work who've never been. They buy a scarf each.",
+        "text": "\"But I've had his money,\" says your brother.",
         "npc": [
          {
           "slot": "brother",
-          "bond": 6
+          "bond": -4,
+          "respect": 2
          }
         ],
         "arc": {
-         "end": "just-him"
-        }
-       }
-      ]
-     },
-     {
-      "id": "one",
-      "label": "\"One. Just you.\"",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "text": "He comes on his own. Gaz watches it in the pub and texts you at half time.",
-        "npc": [
-         {
-          "slot": "brother",
-          "bond": 1
-         }
-        ],
-        "arc": {
-         "end": "just-him"
+         "end": "the-ban"
         }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "brother",
-      "pick": "brother"
-     }
-    ]
+    }
    },
-   "hint": "A season on, your brother wants tickets"
+   "hint": "Your brother wants tickets again"
   }
  ]
 }
