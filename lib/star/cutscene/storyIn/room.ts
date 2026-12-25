@@ -19,6 +19,7 @@ import type { StyleKit } from "../../style3d/kit";
 import type { BuiltSet, SetOpts } from "../locations3d";
 import type { MoodId } from "../types";
 import { MOODS } from "../presets/moods";
+import { TALK_LIGHT, whiter } from "../presets/talkLight";
 import { hashStr, rng } from "../math";
 import { Parts, canvas, loft, paintMat, surface, tone, type P3, type Paint } from "../storyMesh";
 
@@ -62,7 +63,7 @@ export const storyActs = (): Record<string, Record<string, number>> => Object.fr
 /** Something in the place moves: "tap", "glovebox", "wipers", "window", "telly" … (each place's list is in storySetsIn.ts). True if a place that is up knows it. */
 export function storySetAct(name: string, value: number | boolean = 1, place?: string): boolean {
   let hit = false;
-  for (const a of LIVE) if (a.has(name) && (!place || a.place === place)) { a.set(name, Number(value)); hit = true; }
+  for (const a of Array.from(LIVE)) if (a.has(name) && (!place || a.place === place)) { a.set(name, Number(value)); hit = true; }
   return hit;
 }
 
@@ -124,7 +125,8 @@ export class Room {
 
   constructor(readonly T: any, readonly kit: StyleKit, readonly id: string, readonly o: SetOpts, acts: Record<string, number> = {}, ease: Record<string, number> = {}) {
     this.G = new T.Group(); this.low = kit.tier === "low";
-    this.mood = Object.values(MOODS).find((m) => m.lamps === o.lamps)?.id ?? "interior-warm";
+    // (a talk hands them over with their colour nearer white: presets/talkLight.ts)
+    this.mood = (Object.values(MOODS).find((m) => m.lamps === o.lamps) ?? Object.values(MOODS).find((m) => m.lamps.intensity === o.lamps.intensity && whiter(m.lamps.color, TALK_LIGHT.white.lamps) === o.lamps.color))?.id ?? "interior-warm";
     this.opt = o.options ?? {};
     this.acts = new Acts(id, o.options, { ...acts }, ease);
   }

@@ -12,17 +12,17 @@ import type { BuiltSet, SetOpts } from "../locations3d";
 import { rng } from "../math";
 import { photo, storyPhotos, hand } from "../storyMesh";
 import { buildStoryProp } from "../storyProps";
-import { Room, SANS, SERIF, bottle, cell, chair, disc, drape, frame, mix, mugOn, over, paint, rect, specks, surface, tone, type Ctx, type P3 } from "./room";
+import { Room, SANS, SERIF, bottle, cell, chair, disc, drape, frame, mix, mugOn, over, paint, rect, specks, surface, tone, type Ctx, type P3, type Parts } from "./room";
 import { View, type Hour } from "./view";
 
 export const KITCHEN = {
-  x0: -2, x1: 2, z0: -1.75, z1: 2.3, h: 2.42,
+  x0: -2, x1: 2, z0: -1.75, z1: 2.3, h: 2.62,
   table: { x: 0.7, z: 0.3, w: 1.14, d: 0.74, top: 0.752 },
   stool: { x: -0.72, z: 0.46, top: 0.45 },
   counter: { x0: -0.72, x1: 1.4, z: -1.17, top: 0.905 },
   fridge: { x: 1.7, z: -1.44, w: 0.56, d: 0.58, h: 1.72 },
   /** The clothes airer on its pulley: over our heads, the team's shirts on it. */
-  airer: { x: -0.28, y: 2.1, z: 1.56, w: 1.72 },
+  airer: { x: -0.4, y: 2.44, z: 1.5, w: 1.86 },
   /** The school photograph on the fridge door: its middle. */
   photo: [1.61, 1.45, -1.14] as P3,
   bag: [-0.74, 0, -0.93] as P3,
@@ -36,6 +36,38 @@ function drawBoys(g: Ctx, x: number, y: number, w: number, h: number) {
     disc(g, sk, cx, cy, w * 0.095, h * 0.15); g.fillStyle = hair; g.beginPath(); g.ellipse(cx, cy - h * 0.06, w * 0.105, h * 0.12, 0, Math.PI, 0); g.fill(); disc(g, "#20140e", cx - w * 0.035, cy, 1.6); disc(g, "#20140e", cx + w * 0.035, cy, 1.6); g.strokeStyle = "#8a4a3a"; g.lineWidth = 1.6; g.beginPath(); g.arc(cx, cy + h * 0.045, w * 0.03, 0.2, 2.9); g.stroke();
   }
   g.restore();
+}
+
+/** The Feathers' backs, six of them side by side and below: faded navy, a cream hem and a number that has been through the wash. */
+const teamShirts = (nums: string[]) => paint(512, 384, (g) => {
+  const R = rng(31), W = 512 / 3, H = 192;
+  nums.forEach((n, i) => {
+    const x = (i % 3) * W, y = Math.floor(i / 3) * H, gr = g.createLinearGradient(x, 0, x + W, 0); gr.addColorStop(0, "#2c3750"); gr.addColorStop(0.3, "#3b4868"); gr.addColorStop(0.7, "#3b4868"); gr.addColorStop(1, "#2c3750"); g.fillStyle = gr; g.fillRect(x, y, W, H);
+    for (let k = 0; k < 9; k++) { const px = x + R.next() * W, w = 6 + R.next() * 16, f = g.createLinearGradient(px - w, 0, px + w, 0), dk = k % 2; f.addColorStop(0, "rgba(0,0,0,0)"); f.addColorStop(0.5, dk ? "rgba(14,18,34,0.32)" : "rgba(170,184,214,0.1)"); f.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = f; g.fillRect(Math.max(x, px - w), y + H * 0.2, Math.min(w * 2, x + W - px + w), H); }
+    rect(g, "#b9b5a6", x, y + H - 8, W, 5); g.save(); g.beginPath(); g.rect(x, y, W, H); g.clip(); g.fillStyle = "#cbc7b8"; g.font = `900 ${n.length > 1 ? 74 : 84}px ${SANS}`; g.textAlign = "center"; g.fillText(n, x + W / 2, y + 112);
+    for (let k = 0; k < 26; k++) rect(g, "rgba(58,71,103,0.75)", x + 40 + R.next() * 92, y + 46 + R.next() * 68, 1 + R.next() * 5, 1 + R.next() * 1.6); g.restore(); // the print is cracking
+  });
+});
+/** One of them hung by the shoulders at the origin, its back to +z: body and two short sleeves. `n`: which. */
+export function shirtOn(P: Parts, n: number, col: string, put: { at: P3; rot: P3 }, s0: number, sheet = { cols: 3, rows: 2 }) {
+  const c = [n % sheet.cols, Math.floor(n / sheet.cols)], uv = (x: number, y: number): [number, number] => [(c[0] + 0.5 + x / 0.522) / sheet.cols, 1 - (c[1] + Math.min(0.995, -y / 0.7)) / sheet.rows], fold = (x: number, y: number) => 0.013 * Math.sin(x * 21 + s0 + y * 2) * Math.min(1, -y * 3) + 0.03 * Math.cos(x * 5.4) - 0.02;
+  P.in(put, () => {
+    const at = (u: number, v: number): P3 => { const k = 1 - v, half = 0.225 + 0.02 * k, x = (u - 0.5) * 2 * half, top = -0.075 * Math.abs(u - 0.5) * 2 - 0.045 * Math.exp(-Math.pow((u - 0.5) / 0.13, 2)), y = top + (-0.68 + 0.012 * Math.sin(u * 9 + s0) - top) * k; return [x, y, fold(x, y)]; };
+    P.add(surface(P.T, 12, 8, at, (u, v) => { const p = at(u, v); return uv(p[0], p[1]); }), col);
+    for (const s of [-1, 1]) { const arm = (u: number, v: number): P3 => { const k = 1 - v, q = s > 0 ? u : 1 - u, a = 0.62 + 0.1 * Math.sin(s0 + s), x = 0.215 + q * 0.2 * Math.cos(a) - k * 0.12 * Math.sin(a), y = -0.07 - q * 0.2 * Math.sin(a) - k * (0.17 - 0.02 * q) * Math.cos(a) * 0.95; return [s * x, y, fold(s * 0.2, y) - 0.012 * q + 0.01 * Math.sin(k * 7 + s0)]; }; P.add(surface(P.T, 4, 4, arm, (u, v) => { const q = s > 0 ? u : 1 - u; return q > 0.86 ? uv(0, -0.683) : uv(s * (0.24 - 0.03 * q), -0.12 - (1 - v) * 0.2); }), tone(col, -0.1)); }
+  });
+}
+
+/** "The van's on the drive. The windows are steamed up." Its side, close to the window, somebody's lamp on in it. */
+function dadsVan(V: View, eve: boolean) {
+  const P = V.P, c = V.c("#e9e7df"), z = -4.7, fog = mix("#f2c98a", "#c9d0d4", eve ? 0.25 : 0.75), box = (w: number, h: number, x: number, y: number, col: string, dz = 0) => P.rbox(w, h, 0.05, 0.02, x, y, z + dz, col);
+  P.rbox(3.3, 1.55, 1.7, 0.12, 0.9, 1.12, z - 0.86, c, undefined, [0.78, 1], 2); P.rbox(1.05, 0.95, 1.66, 0.16, -1.05, 0.78, z - 0.86, c, undefined, [0.78, 1], 2);
+  P.add(new V.r.T.PlaneGeometry(0.95, 0.72), fog, { at: [-0.98, 1.5, z - 0.3], rot: [0, -0.5, 0] });
+  // the cab's window and the one behind it, white with breath; one wiped with a sleeve
+  box(0.98, 0.62, -0.06, 1.5, V.c("#23262b")); box(0.86, 0.5, -0.06, 1.5, fog, 0.03); box(0.24, 0.16, 0.08, 1.46, mix(fog, "#1b2230", 0.55), 0.06);
+  box(2.1, 0.035, 1.35, 1.12, V.c("#8f9392")); box(0.02, 1.2, 0.5, 1.15, V.c("#9a9c98")); box(0.02, 1.2, 1.75, 1.15, V.c("#9a9c98")); box(0.16, 0.05, 0.36, 1.08, V.c("#33363b"), 0.02); box(3.4, 0.22, 0.6, 0.42, V.c("#5b5d5c"));
+  P.box(3.0, 0.03, 0.05, 1.0, 1.94, z - 0.2, V.c("#8d9094")); P.box(2.4, 0.05, 0.05, 1.0, 2.02, z - 0.4, V.c("#b0874a"));
+  for (const x of [-0.95, 1.9]) P.cyl(0.3, 0.3, 0.2, x, 0.3, z - 0.06, "#17191c", 16, [Math.PI / 2, 0, 0]);
 }
 
 export function buildKitchen(T: any, kit: StyleKit, o: SetOpts): BuiltSet {
@@ -56,16 +88,17 @@ export function buildKitchen(T: any, kit: StyleKit, o: SetOpts): BuiltSet {
     for (let i = 0; i < 40; i++) { const x = R.next() * 256, y = R.next() * 256, q = 16 + R.next() * 40, dk = R.next() < 0.6, gr = g.createRadialGradient(x, y, 0, x, y, q); gr.addColorStop(0, dk ? "rgba(96,72,38,0.07)" : "rgba(255,255,255,0.2)"); gr.addColorStop(1, "rgba(120,96,60,0)"); g.fillStyle = gr; g.fillRect(x - q, y - q, q * 2, q * 2); }
     rect(g, "rgba(90,70,40,0.12)", 0, 0, 1.5, 256);
   }), [1, 1]);
-  const wall = "#d6cca9"; r.shell({ x0, x1, z0, z1, h, ext: 3, wall: { b: wall, l: "#d0c5a0", r: "#d0c5a0", f: wall }, paper: { map: paper, k: [1.55, 1.55] }, ceil: "#cfc6b0", skirt: "#cfc6b2", holes: { b: [WIN], l: [[-1.3, -0.48, 0, 2.02]] }, floor: { map: lino, k: 1.55 } });
+  const wall = "#d9cfae", above = "#d3cab6"; r.shell({ x0, x1, z0, z1, h, ext: 3, wall: { b: above, l: above, r: above, f: above }, dado: { h: 2.26, colour: wall, rail: "#cfc7b4" }, paper: { map: paper, k: [1.55, 1.55] }, ceil: "#e4ddcb", skirt: "#cfc6b2", holes: { b: [WIN], l: [[-1.3, -0.48, 0, 2.02]] }, floor: { map: lino, k: 1.55 } });
   // the lamps: one over the table, a round one on the ceiling for the hair, the bulb in the hall, the hour outside
-  const LW = "#ffcf96", win = { evening: ["#6f8fe0", 0.34], dawn: ["#ffc6a2", 0.55], day: ["#dfe8ee", 1.15], night: ["#7f97c8", 0.1] }[time] as [string, number], on = time === "day" ? 0.62 : 1;
-  r.glow([K.table.x, 1.86, K.table.z], LW, 1.05 * on, { reach: 1.15, up: 0.34, soft: 0.12 }); r.glow([-0.62, 2.22, 0.34], "#ffe0b8", 0.55 * on, { reach: 1.8, up: 0.3, soft: 0.14 }); r.glow([x0 - 0.5, 1.95, -0.92], "#ffb871", 0.5 * on, { reach: 1.2 });
-  r.pane([WX0, WY, z0 + 0.02], WW, WH, [0, 0, 1], win[0], win[1], 2.4); r.dim(time === "day" ? "#d3d8d8" : "#d8c3a4", time === "day" ? "#a59d8c" : "#a17c56", time === "day" ? 0.2 : 0.135);
+  const LW = "#ffcf96", win = { evening: ["#6688e6", 0.95], dawn: ["#ffbe9c", 1.3], day: ["#dfe8ee", 2.4], night: ["#6688e6", 0.5] }[time] as [string, number], on = time === "day" ? 0.62 : 1;
+  r.glow([K.table.x, 1.86, K.table.z], LW, 1.9 * on, { reach: 1.35, up: 0.36, soft: 0.12 }); r.glow([-0.62, h - 0.34, 0.34], "#ffe9cc", 1.05 * on, { reach: 2.3, up: 0.62, soft: 0.16 }); r.glow([x0 - 0.5, 1.95, -0.92], "#ffb871", 0.9 * on, { reach: 1.2 });
+  r.pane([WX0, WY, z0 + 0.02], WW, WH, [0, 0, 1], win[0], win[1], 2.4); r.dim(eve ? "#b9bccb" : time === "dawn" ? "#c9b9bd" : "#d3d8d8", eve ? "#cdbb9e" : "#b9b2a2", time === "day" ? 0.44 : 0.33);
   r.block(K.table.x, K.table.z, K.table.w, K.table.d, 0.035, K.table.top - 0.035); r.block((C.x0 + 1.4) / 2, (z0 + C.z) / 2, 1.4 - C.x0, C.z - z0, C.top); r.block(K.fridge.x, K.fridge.z, K.fridge.w, K.fridge.d, K.fridge.h); r.block(-1.68, 1.02, 0.58, 0.58, 0.85);
 
   // ── outside: the yard, the backs of the houses over the way, somebody's telly, the mill ──
   const V = new View(r, time, rain);
   V.sky([6, -2, -90], 190, 70); V.ground(-14, 22, -16, z0 - 0.15, -0.16); V.wall(-7, 9, -6.2, 1.95, [2.1, 3.05, "#4d6a58"]);
+  if (o.options?.van) dadsVan(V, eve);
   V.row(-13, 8, -17, { lit: (i, k) => (eve ? [0.95, 0, 0.8, 0, 0.9, 0.35, 0, 1][(i * 3 + k) % 8] : time === "dawn" ? [0.9, 0, 0, 0, 0, 0.8, 0, 0][(i * 3 + k) % 8] : [0.5, 0, 0, 0, 0, 0, 0, 0][(i * 3 + k) % 8]), seed: 5 }); V.town(-4.5, -74);
   V.line([-3.4, 2.1, -4.9], [5.6, 2.25, -5.6], [[0.42, 0.5, 0.62, "#d9d5c8"], [0.56, 0.46, 0.55, "#5f7396"]]);
   V.P.cyl(0.045, 0.05, 2.5, -3.4, 1.05, -4.9, V.c("#6d6a62"), 7); V.done(); V.fall([1.2, -0.4, z0 - 1.1], 7, 4.4, 0, 3, 1.5); V.glass([WX0, WY, z0 - 0.07], WW, WH, 0, { steam: 0.72, drops: 70 });
@@ -84,7 +117,7 @@ export function buildKitchen(T: any, kit: StyleKit, o: SetOpts): BuiltSet {
     J.rbox(0.03, 0.14, 0.012, 0.004, 0.33, 1.02, 0.033, "#c9a24a"); J.box(0.6, 0.03, 0.02, 0, 0.9, 0.035, tone(DC, -0.1)); J.box(0.03, 0.98, 0.02, 0, 1.42, 0.035, tone(DC, -0.1)); J.box(0.56, 0.03, 0.02, 0, 1.5, 0.035, tone(DC, -0.1));
   });
   M.in({ at: [DX, 0, z0] }, () => { M.cyl(0.011, 0.011, 0.1, 0.29, 1.04, 0.07, "#c9a24a", 8, [0, 0, Math.PI / 2]); M.cyl(0.01, 0.01, 0.04, 0.33, 1.04, 0.05, "#c9a24a", 8, [Math.PI / 2, 0, 0]); M.box(0.02, 0.11, 0.014, 0.34, 1.7, 0.036, "#a9adb3"); });
-  { const F = r.parts(true), c = r.tex(paint(64, 96, (g) => { const gr = g.createLinearGradient(0, 0, 0, 96), a = eve ? ["#33456b", "#4b577a"] : time === "dawn" ? ["#8d8aa0", "#d3ab93"] : ["#aebac0", "#c8cfce"]; gr.addColorStop(0, a[0]); gr.addColorStop(1, a[1]); g.fillStyle = gr; g.fillRect(0, 0, 64, 96); rect(g, "rgba(30,28,40,0.3)", 0, 58, 64, 38); specks(g, 64, 96, 500, ["rgba(255,255,255,0.12)", "rgba(0,0,0,0.08)"], 4, 6); })); F.add(new T.PlaneGeometry(0.56, 0.98), "#ffffff", { at: [DX, 1.42, z0 + 0.029] }); r.flat(F, { map: c, name: "door glass" }); }
+  { const F = r.parts(true), c = r.tex(paint(64, 96, (g) => { const gr = g.createLinearGradient(0, 0, 0, 96), a = eve ? ["#33456b", "#4b577a"] : time === "dawn" ? ["#8d8aa0", "#d3ab93"] : ["#aebac0", "#c8cfce"]; gr.addColorStop(0, a[0]); gr.addColorStop(1, a[1]); g.fillStyle = gr; g.fillRect(0, 0, 64, 96); rect(g, "rgba(30,28,40,0.3)", 0, 58, 64, 38); for (let x = 0; x < 64; x += 4) { rect(g, "rgba(255,255,255,0.07)", x, 0, 1.6, 96); rect(g, "rgba(0,0,0,0.09)", x + 2.4, 0, 1.2, 96); } })); F.add(new T.PlaneGeometry(0.56, 0.98), "#ffffff", { at: [DX, 1.42, z0 + 0.029] }); r.flat(F, { map: c, name: "door glass" }); }
   // a wet anorak on the back of it
   P.in({ at: [DX - 0.2, 0, z0 + 0.09] }, () => { P.add(surface(T, 14, 8, (u, v) => { const a = (u - 0.5) * Math.PI * 1.15, k = 1 - v, w = 0.06 + 0.13 * Math.min(1, k * 1.7); return [Math.sin(a) * w, 1.66 - k * 0.72, Math.cos(a) * (0.03 + 0.05 * k) + 0.008 * Math.sin(u * 22) * k]; }), "#5c6b45"); P.ball(0.03, 0, 1.67, 0.01, "#4a5838", 8); });
   P.rbox(0.8, 0.014, 0.46, 0.006, DX, 0.008, z0 + 0.36, (x, y, z) => (Math.abs(x) > 0.36 || Math.abs(z) > 0.19 ? "#3f3022" : "#6d5238"));
@@ -128,7 +161,7 @@ export function buildKitchen(T: any, kit: StyleKit, o: SetOpts): BuiltSet {
   { const Q = r.parts(true); for (const s of [-1, 1]) Q.add(surface(T, 18, 9, (u, v) => { const k = 1 - v, pinch = 1 - 0.55 * Math.exp(-Math.pow((k - 0.62) / 0.24, 2)), a = (u - (s > 0 ? 1 : 0)) * 0.36 * pinch; return [WX0 + s * (WW / 2 + 0.1) + a, WIN[3] + 0.06 - k * 1.1, z0 + 0.055 + 0.02 * Math.sin(u * 26) * (0.5 + 0.5 * k)]; }, (u, v) => [u * 5, v * 7]), "#ffffff"); Q.add(surface(T, 40, 3, (u, v) => [WX0 + (u - 0.5) * (WW + 0.26), WIN[3] + 0.1 - (1 - v) * 0.2, z0 + 0.085 + 0.016 * Math.sin(u * 70)], (u, v) => [u * 14, v * 1.6]), "#ffffff"); r.solid(Q, { map: ging, side: T.DoubleSide, rough: 0.95, name: "curtains" }); }
 
   // ── the fridge: magnets, the takeaway's menu, the fixture list, two boys in one kit ──
-  const F = K.fridge, ff = F.z + F.d / 2; P.rbox(F.w, F.h, F.d, 0.03, F.x, F.h / 2 + 0.01, F.z, "#d6d1c2", undefined, [0.8, 1], 2); P.box(F.w + 0.002, 0.008, 0.02, F.x, 1.14, ff - 0.006, "#7d786b"); M.rbox(0.018, 0.26, 0.026, 0.006, F.x - 0.235, 1.3, ff + 0.014, "#c3c7cc"); M.rbox(0.018, 0.3, 0.026, 0.006, F.x - 0.235, 0.92, ff + 0.014, "#c3c7cc");
+  const F = K.fridge, ff = F.z + F.d / 2; P.rbox(F.w, F.h, F.d, 0.03, F.x, F.h / 2 + 0.01, F.z, "#d6d1c2", undefined, [0.8, 1], 2); if (win[1] > 0.4) P.box(0.004, F.h - 0.08, F.d - 0.07, F.x - F.w / 2 - 0.001, F.h / 2 + 0.01, F.z, ((x: number, y: number, z: number) => mix("#cfccc2", eve ? "#6f8fd8" : win[0], (eve ? 0.95 : 0.5) * Math.max(0, 1 - Math.abs(y - 1.2) / 1.1) * (0.55 + 0.45 * Math.max(0, Math.min(1, (F.z + 0.29 - z) / 0.5))))) as never); P.box(F.w + 0.002, 0.008, 0.02, F.x, 1.14, ff - 0.006, "#7d786b"); M.rbox(0.018, 0.26, 0.026, 0.006, F.x - 0.235, 1.3, ff + 0.014, "#c3c7cc"); M.rbox(0.018, 0.3, 0.026, 0.006, F.x - 0.235, 0.92, ff + 0.014, "#c3c7cc");
   const bits = paint(512, 512, () => undefined), bg = bits.getContext("2d")!, bt = r.tex(bits);
   const drawBits = (im: HTMLImageElement | null) => {
     const g = bg; rect(g, "#d6d1c2", 0, 0, 512, 512);
@@ -171,7 +204,7 @@ export function buildKitchen(T: any, kit: StyleKit, o: SetOpts): BuiltSet {
   P.box(0.19, 0.28, 0.07, 1.58, F.h + 0.15, F.z - 0.05, "#b98a35", [0, 0.25, 0]); P.box(0.19, 0.1, 0.002, 1.588, F.h + 0.17, F.z - 0.013, "#e2d8c0", [0, 0.25, 0]); P.box(0.16, 0.24, 0.06, 1.81, F.h + 0.13, F.z - 0.1, "#46705a", [0, -0.2, 0]);
   M.in({ at: [1.77, F.h + 0.01, F.z + 0.13] }, () => { M.box(0.06, 0.035, 0.06, 0, 0.0175, 0, "#2a2220"); M.lathe([[0.001, 0.035], [0.02, 0.036], [0.007, 0.055], [0.008, 0.075], [0.03, 0.1], [0.036, 0.145], [0.032, 0.145], [0.026, 0.105], [0.001, 0.095]], 0, 0, 0, "#c9a03a", 14); for (const s of [-1, 1]) M.ring(0.017, 0.0035, s * 0.036, 0.12, 0, "#c9a03a", [0, 0, 0], Math.PI * 2, 12); });
   // the house phone nobody knew still worked: on the wall by the fridge, its lead in curls
-  P.in({ at: [x1 - 0.03, 1.42, -0.62], rot: [0, -Math.PI / 2, 0] }, () => { P.rbox(0.1, 0.21, 0.05, 0.012, 0, 0, 0, "#c4b48c", undefined, undefined, 2); P.rbox(0.058, 0.23, 0.036, 0.016, 0, 0.012, 0.048, "#d2c39c", undefined, undefined, 2); for (const s of [-1, 1]) P.rbox(0.06, 0.062, 0.05, 0.018, 0, 0.012 + s * 0.088, 0.046, "#d2c39c", undefined, undefined, 2); const pts: P3[] = []; for (let i = 0; i <= 60; i++) { const k = i / 60, a = i * 1.05, sag = Math.sin(k * Math.PI) * 0.36; pts.push([-0.02 + k * 0.05 + Math.cos(a) * 0.011, -0.1 - sag, 0.045 + Math.sin(a) * 0.011]); } P.tube(pts, 0.0032, "#b9a97f", 150, 4); });
+  P.in({ at: [x1 - 0.03, 1.42, -0.62], rot: [0, -Math.PI / 2, 0] }, () => { P.rbox(0.1, 0.21, 0.05, 0.012, 0, 0, 0, "#c4b48c", undefined, undefined, 2); P.rbox(0.058, 0.23, 0.036, 0.016, 0, 0.012, 0.048, "#d2c39c", undefined, undefined, 2); for (const s of [-1, 1]) P.rbox(0.06, 0.062, 0.05, 0.018, 0, 0.012 + s * 0.088, 0.046, "#d2c39c", undefined, undefined, 2); const pts: P3[] = []; for (let i = 0; i <= 90; i++) { const k = i / 90, a = i * 1.5, sag = Math.sin(k * Math.PI) * 0.3; pts.push([-0.035 + k * 0.07 + Math.cos(a) * 0.006, -0.1 - sag, 0.045 + Math.sin(a) * 0.006]); } P.tube(pts, 0.0028, "#b9a97f", 180, 3); });
 
   // ── the hall through the open doorway ──
   const HZ = -0.89; J.in({ at: [x0, 0, HZ], rot: [0, Math.PI / 2, 0] }, () => { frame(J, 0.82, 4.04, 0.07, 0.03, white); J.box(0.05, 2.02, 0.12, -0.41, 1.01, -0.06, white); J.box(0.05, 2.02, 0.12, 0.41, 1.01, -0.06, white); });
@@ -213,13 +246,19 @@ export function buildKitchen(T: any, kit: StyleKit, o: SetOpts): BuiltSet {
     P.cyl(0.028, 0.03, 0.12, 0.11, 0.51, -0.12, "#a9c3cf", 12); P.cyl(0.012, 0.018, 0.04, 0.11, 0.59, -0.12, "#23262c", 8); P.box(0.05, 0.015, 0.02, 0.125, 0.612, -0.12, "#23262c"); // the spray
   }); r.under(NC[0], NC[2], 0.56, 0.56, 1);
   { const Q = r.parts(true); Q.in({ at: NC, rot: [0, NR, 0] }, () => { over(Q, 0.27, 0.27, 0.36, "#ffffff", cell([274, 452, 92, 56], 512, 512), { at: [-0.035, 0.87, -0.235], rot: [-0.1, 0, 0.02] }, 0.034, 0.012); over(Q, 0.15, 0.16, 0.44, "#23242a", cell([274, 460, 6, 6], 512, 512), { at: [0.13, 0.876, -0.238], rot: [-0.1, 0, -0.05] }, 0.037, 0.02); });
-    // over our heads: the airer on its pulley, the whole Sunday team's shirts on it. Dad runs the team; somebody washes the kit
-    const { x: AX, y: AY, z: AZ, w: AW } = K.airer, A4 = [2, 302, 124, 100] as [number, number, number, number], A11 = [2, 406, 124, 100] as [number, number, number, number], rail = [0.2, 0.07, -0.07, -0.2], R = rng(19);
-    rail.forEach((dz, i) => { const n = i === 3 ? 3 : 4, step = AW / n; for (let k = 0; k < n; k++) { const x = AX - AW / 2 + (k + 0.5) * step + (R.next() - 0.5) * 0.05, a = 0.27 + R.next() * 0.09, dk = tone("#ffffff", -(0.3 + 0.1 * (i % 2) + 0.12 * R.next())); if (i === 1 && k === 2) { over(Q, 0.3, 0.3, 0.26, dk, cell([274, 452, 92, 56], 512, 512), { at: [x, AY, AZ + dz] }); continue; } over(Q, 0.41, a, a - 0.05, dk, cell((i + k) % 2 ? A4 : A11, 512, 512), { at: [x, AY, AZ + dz], rot: [0, (R.next() - 0.5) * 0.08, 0] }); for (const s of [-1, 1]) over(Q, 0.13, a * 0.62, 0.1, tone(dk, -0.12), cell([4, 306, 12, 40], 512, 512), { at: [x + s * 0.24, AY - 0.012, AZ + dz], rot: [0, 0, s * 0.16] }); } });
-    r.solid(Q, { map: bt, side: T.DoubleSide, rough: 0.95, cast: false, name: "washing" });
-    for (const dz of rail) J.box(AW + 0.12, 0.022, 0.014, AX, AY, AZ + dz, "#8a6c48"); for (const s of [-1, 1]) { const ex = AX + s * (AW / 2 + 0.03); J.box(0.016, 0.034, 0.46, ex, AY, AZ, "#34363b"); J.tube([[ex, AY, AZ - 0.2], [ex, AY + 0.12, AZ], [ex, AY, AZ + 0.2]], 0.004, "#a89a7a", 8, 4); J.cyl(0.0045, 0.0045, h - AY - 0.12, ex, (h + AY + 0.12) / 2, AZ, "#a89a7a", 5); J.box(0.05, 0.05, 0.05, ex, h - 0.025, AZ, "#6d4b30"); }
-    J.tube([[AX - AW / 2 - 0.03, h - 0.03, AZ], [(AX - AW / 2 + x0) / 2, h - 0.05, AZ], [x0 + 0.03, h - 0.06, AZ], [x0 + 0.02, 1.5, AZ + 0.02], [x0 + 0.03, 1.32, AZ]], 0.0045, "#a89a7a", 24, 4);
-    for (const [k, c] of [[0.13, "#b9b4a6"], [0.17, "#b9b4a6"], [0.9, "#8f6a34"], [0.94, "#8f6a34"]] as const) { const x = AX - AW / 2 + k * AW; P.rbox(0.07, 0.24, 0.016, 0.007, x, AY - 0.11, AZ + 0.225, tone(c, -0.2)); P.rbox(0.07, 0.045, 0.11, 0.007, x, AY - 0.235, AZ + 0.265, tone(c, -0.2)); }
+    r.solid(Q, { map: bt, side: T.DoubleSide, rough: 0.95, name: "towel" }); }
+
+  // over our heads: the airer on its pulley, the whole Sunday team's shirts on it. Dad runs the team; somebody washes the kit
+  {
+    const { x: AX, y: AY, z: AZ, w: AW } = K.airer, rail = [0.24, 0.08, -0.08, -0.24], R = rng(19), nums = ["8", "4", "11", "2", "6", "10"], kitTex = r.tex(teamShirts(nums)), Q = r.parts(true);
+    // the near rail: three backs to us; behind them, the others, in the dark between the rails
+    for (const [x, d, n, k, turn] of [[-0.62, 0, 0, 0.16, 0.04], [0.0, 0, 1, 0.1, -0.03], [0.61, 0, 2, 0.18, 0.05], [-0.33, 1, 3, 0.4, -0.05], [0.31, 1, 4, 0.36, 0.03], [-0.66, 2, 5, 0.5, 0.05], [0.02, 2, 0, 0.52, -0.04], [0.63, 2, 1, 0.5, 0.02], [-0.3, 3, 4, 0.6, 0.04], [0.36, 3, 3, 0.6, -0.03]] as const) shirtOn(Q, n, tone("#ffffff", -k), { at: [AX + x, AY - 0.012, AZ + rail[d]], rot: [0.03 * (d % 2 ? 1 : -1), turn, 0.02 * Math.sin(x * 9)] }, R.next() * 6);
+    r.solid(Q, { map: kitTex, side: T.DoubleSide, rough: 0.95, cast: false, name: "the team's shirts" });
+    const wood = "#8a6c48"; for (const dz of rail) J.box(AW + 0.12, 0.024, 0.016, AX, AY, AZ + dz, wood); for (const s of [-1, 1]) { const ex = AX + s * (AW / 2 + 0.03); J.box(0.016, 0.036, 0.54, ex, AY, AZ, "#34363b"); J.tube([[ex, AY, AZ - 0.24], [ex, h - 0.06, AZ], [ex, AY, AZ + 0.24]], 0.004, "#a89a7a", 8, 4); J.box(0.05, 0.05, 0.05, ex, h - 0.025, AZ, "#6d4b30"); }
+    J.tube([[AX - AW / 2 - 0.03, h - 0.04, AZ], [x0 + 0.05, h - 0.05, AZ], [x0 + 0.02, h - 0.3, AZ + 0.01], [x0 + 0.02, 1.5, AZ + 0.02], [x0 + 0.03, 1.32, AZ]], 0.0045, "#a89a7a", 24, 4);
+    // socks and the pegs
+    for (const [k, c] of [[0.3, "#b9b4a6"], [0.34, "#3a4767"], [0.67, "#3a4767"], [0.71, "#b9b4a6"]] as const) { const x = AX - AW / 2 + k * AW; P.rbox(0.07, 0.24, 0.016, 0.007, x, AY - 0.13, AZ + 0.25, tone(c, -0.15)); P.rbox(0.07, 0.045, 0.11, 0.007, x, AY - 0.255, AZ + 0.29, tone(c, -0.15)); }
+    for (const x of [-0.8, -0.44, -0.18, 0.18, 0.43, 0.79]) P.box(0.014, 0.075, 0.03, AX + x, AY - 0.01, AZ + rail[0] + 0.004, "#b99462");
   }
 
   // ── the stool, the old sheet round it, the hair ──
@@ -250,9 +289,9 @@ export function buildKitchen(T: any, kit: StyleKit, o: SetOpts): BuiltSet {
   // ── the lamps you see: the one over the table, the round one on the ceiling ──
   P.tube([[B.x, h, B.z], [B.x, h - 0.3, B.z], [B.x, 1.98, B.z]], 0.005, "#2a2523", 6, 5); P.cyl(0.035, 0.05, 0.05, B.x, h - 0.02, B.z, white, 14); P.cyl(0.1, 0.11, 0.03, -0.62, h - 0.015, 0.34, "#b0a78f", 18);
   { const Q = r.parts(); Q.lathe([[0.04, 0.155], [0.07, 0.15], [0.19, 0.0]], B.x, 1.84, B.z, "#66786e", 24); r.solid(Q, { side: T.DoubleSide, rough: 0.5, cast: false, name: "shade" }); const L = r.parts(); L.ball(0.045, B.x, 1.885, B.z, "#fff1cf", 12); L.lathe([[0.186, 0.004], [0.06, 0.146]], B.x, 1.838, B.z, "#e6b98a", 24); L.ball(0.1, -0.62, h - 0.06, 0.34, "#ffe9c4", 14, [1, 0.6, 1]); r.flat(L, { name: "lamps lit" }); }
-  r.lamp(1.0 * on, 4.6, 1.3, [B.x, 1.74, B.z], LW); r.lamp(0.95 * on, 5.4, 1.2, [-0.62, 2.0, 0.95], "#ffe0b8");
+  r.lamp(0.72 * on, 4.6, 1.3, [B.x, 1.74, B.z], LW); r.lamp(0.62 * on, 5.4, 1.2, [-0.62, 2.1, 0.95], "#ffe0b8");
   // the evening at the window: it touches the sink, the side of the fridge, the back of whoever stands there
-  r.lamp(time === "day" ? 1.5 : 0.8, 2.6, 1.4, [WX0 + 0.1, 1.55, z0 + 0.35], { evening: "#7ea2ff", night: "#7ea2ff", dawn: "#ffb48a", day: "#dfeaf4" }[time]);
+  r.lamp(time === "day" ? 1.5 : 1.7, 2.6, 1.4, [WX0 + 0.1, 1.55, z0 + 0.35], { evening: "#7ea2ff", night: "#7ea2ff", dawn: "#ffb48a", day: "#dfeaf4" }[time]);
   r.sky(time === "day" ? "#e8ecee" : "#e6dcc8", time === "day" ? "#8a7a66" : "#6d5640", time === "day" ? 0.55 : 0.34);
 
   r.solid(J, { rough: 0.6, name: "joinery" }); r.solid(P, { rough: 0.7, name: "things" }); r.solid(M, { rough: 0.3, metal: 0.55, name: "metal" });

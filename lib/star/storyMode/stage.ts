@@ -13,6 +13,7 @@
 import type { CastMember, ClipTrack, CutsceneScript, MoveTrack, PlaceTrack, PoseHold, PoseTrack, PropTrack, ReachTrack, HandPose, Track, TurnTrack, Vec3 } from "../cutscene/types";
 import { LOCATIONS, type LocationPreset } from "../cutscene/presets/locations";
 import { STORY_OUT_SHOTS } from "../cutscene/presets/storyLocationsOut";
+import { STORY_SCENE_SET } from "../cutscene/storyIn/scenes";
 import { TalkRig, type TalkCue } from "../life/talkRig";
 import type { TalkPlace } from "../life/talkCamera";
 import { feelingOf, reactionTo, type FaceName, type TalkFeel } from "../life/talkFeel";
@@ -147,7 +148,7 @@ export class StoryPlace implements Show {
     tracks.push(...this.rig.tracks, this.cam.track);
     this.script = {
       id: `story-${scene.id}`, title: scene.card || scene.id, duration: 7200,
-      set: { location: L, mood: this.notes.mood ?? this.set.mood, options: this.notes.options },
+      set: { location: L, mood: this.notes.mood ?? this.set.mood, options: { ...STORY_SCENE_SET[scene.id], ...this.notes.options } },
       cast: [...cast, ...spares], props: Array.from(this.props.values()).map((p) => p.is.spec), tracks, seed: 11 + scene.chapter,
     };
   }

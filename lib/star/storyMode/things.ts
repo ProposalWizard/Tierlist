@@ -5,6 +5,7 @@
  */
 import type { PropSpec } from "../cutscene/types";
 import { spanOf, storyProp, STORY_PROPS, type HoldHow } from "../cutscene/storyProps";
+import { storyCase } from "../cutscene/storyIn/scenes";
 import type { FlagValue } from "./types";
 
 export interface ThingHere {
@@ -46,7 +47,10 @@ const DOWN: Partial<Record<HoldHow, HoldHow>> = { out: "side" };
 export function thingIn(word: string, scene: string, flags: Flags = {}): ThingHere | null {
   // a slider in the mud, from ten metres off: a dark flat thing the length of a foot
   if (word === "slider") return { spec: { id: "slider", kind: "remote", scale: 1.65 }, name: "remote", hold: "side", after: "side" };
-  const w = HERE[`${scene}.${word}`], x = typeof w === "function" ? w(flags) : w, v = typeof x === "string" ? x : x?.v, label = typeof x === "string" ? undefined : x?.label;
+  // the rooms' own table goes first (storyIn/scenes.ts), but a version that turns on what you did is only known here
+  const w = HERE[`${scene}.${word}`], named = typeof w === "function" ? undefined : storyCase(scene, word);
+  if (named && STORY_PROPS[named]) { const t = STORY_PROPS[named], spec = storyProp(named, { id: word }); if (spec) return { spec, name: named, hold: t.hold, after: DOWN[t.hold] ?? t.hold, span: spanOf(t) }; }
+  const x = typeof w === "function" ? w(flags) : w, v = typeof x === "string" ? x : x?.v, label = typeof x === "string" ? undefined : x?.label;
   // one boot is a thing of its own
   const base = word === "boots" && v === "one" ? "boot" : word, name = v && STORY_PROPS[`${base}@${v}`] ? `${base}@${v}` : base;
   const t = STORY_PROPS[name], spec = storyProp(name, { id: word, label });

@@ -164,7 +164,7 @@ export async function rehearse(id: string, o: { pick?: number; flags?: Record<st
     // (an error in the stage is the finding: it must not vanish in the player's own safety net)
     for (const k of ["open", "begin", "dir", "line", "choice", "answered", "leave", "back", "skip"] as const) {
       const own = (stage as unknown as Record<string, (...a: unknown[]) => unknown>)[k].bind(stage);
-      (stage as unknown as Record<string, unknown>)[k] = (...a: unknown[]) => { try { return over ? undefined : own(...a); } catch (e) { over = true; no(e); return undefined; } };
+      (stage as unknown as Record<string, unknown>)[k] = (...a: unknown[]) => { const none = k === "open" || k === "back" ? Promise.resolve() : undefined; try { return over ? none : own(...a); } catch (e) { over = true; no(e); return none; } };
     }
     p.play({ ...st, scene: id, flags: { ...(scene.when === "credits" ? { credits: true } : null), ...(o.flags ?? {}) } as StoryState["flags"] });
   });

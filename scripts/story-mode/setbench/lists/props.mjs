@@ -7,9 +7,10 @@ export const THINGS = [
   W("chips"), W("chips", "half"), W("chips", "open"), W("flask"), W("cup"), W("mug"), W("grill"), W("orange"),
   W("phone", "chat"), W("phone", "call"), W("phone", "video"), W("phone", "result"), W("phone", "photo"), W("phone", "bag"), W("bag", "freezer"),
   W("stapler"), W("lozenge"), W("lozenges"), W("scissors"), W("sponge"), W("bucket"), W("hose"), W("pen"), W("pen", "good"), W("scarf"), W("pillow"), W("remote"), W("pass"), W("ball"),
+  W("mug", "foot"), W("mug", "sponge"), W("bag", "city"), W("paper", "ellis"), W("sausage"), W("beermat"), W("beermat", "four"), W("phone", "marv"), W("phone", "howmuch"),
 ];
 /** Things that hang or stand on a wall: held up in the air over the board. */
-const UP = { sheet: 0.6, drawing: 0.6, "bag@freezer": 0.6, shirt: 1.2, "shirt@foot": 1.2, coat: 0.8 };
+const UP = { sheet: 0.6, drawing: 0.6, "bag@freezer": 0.6, shirt: 1.2, "shirt@foot": 1.2, coat: 0.8, sausage: 0.1 };
 const PER = 10;
 export default Array.from({ length: Math.ceil(THINGS.length / PER) }, (_, k) => {
   const some = THINGS.slice(k * PER, k * PER + PER);
