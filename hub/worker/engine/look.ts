@@ -14,7 +14,7 @@ const AGENT = "Mozilla/5.0 (compatible; ContentHub/1.0; link preview)", BACK = [
 /** The one way out, for every step of every link. */
 export const door = (e: Engine): Door => notHome(e.env.SITE, { get: (real, o) => { const u = new URL(real); return e.fetch(e.env.PRETEND ? e.host(real) + u.search : real, { redirect: "manual", headers: { accept: o.accept, "accept-language": "en-GB,en;q=0.8", "user-agent": AGENT } }, o.seconds); } });
 /** What a log may say: our own words, or only the kind of trouble. Other people's errors can hold a private link. */
-const said = (x: unknown) => (x instanceof Later || x instanceof Oops ? x.message : x instanceof Error ? x.name : "trouble");
+export const said = (x: unknown) => (x instanceof Later || x instanceof Oops ? x.message : x instanceof Error ? x.name : "trouble");
 /** A developer's machine without the pretend platforms never touches a real website. */
 export const alone = (e: Engine) => !e.env.PRETEND && /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|$)/.test(e.env.SITE);
 

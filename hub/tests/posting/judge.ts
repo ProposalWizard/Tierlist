@@ -26,8 +26,12 @@ export class Judge {
 
   /* ---- what people do */
   says(yes: Seen) { this.yes.set(yes.post, { ...yes, when: this.now() }); this.gone.delete(yes.post); }
+  /** The same yes, now for another cover or for fewer accounts. */
+  still(post: string, now: Partial<Seen>) { const y = this.yes.get(post); if (y) this.yes.set(post, { ...y, ...now }); }
   takesBack(post: string) { if (this.yes.delete(post)) this.gone.set(post, this.now()); }
   said(post: string) { return this.yes.get(post); }
+  /** Somebody puts the video on the account themselves, with their phone. */
+  byHand(video: string, account: string) { this.live.push({ thing: { token: "", account, target: "", post: "by hand", video, files: [], cover: null, title: "", text: "", options: "" }, at: this.now(), box: "phone" }); }
   /** A person opens the account and looks for the video. */
   sees(video: string, account: string) { return this.live.find((x) => x.thing.video === video && x.thing.account === account); }
 
