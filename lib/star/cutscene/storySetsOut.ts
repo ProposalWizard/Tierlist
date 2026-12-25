@@ -17,7 +17,7 @@
 import type { StyleKit } from "../style3d/kit";
 import type { Quality3d } from "../three3d/quality";
 import type { BuiltSet, SetOpts } from "./locations3d";
-import { SKIES, Signs, Stage, mirrorCloud, mirrorRoofs, mirrorTrees, out, passers, railCanvas, smear, traffic, type Put, type Sheet, type StoryOutId } from "./storyOutStage";
+import { SKIES, Signs, Stage, mirrorCloud, mirrorRoofs, mirrorTrees, out, passers, railCanvas, smear, traffic, type Sheet, type StoryOutId } from "./storyOutStage";
 import { bigCar, dadsVan, oldHatch, parkedCar, sitter, theBus, type Vehicle } from "./storyVehicles";
 import { Town, busShelter, flats, pylon, shop, streetLamp, wheelieBin, wires, type Panes } from "./storyOutTown";
 import { Bag, Decals, Greens, Limbs, Loop, Water, cv, footballer, grassTile, groundMat, hardTile, maskCanvas, mixHex, mongrel, mudTile, paintMat, panorama, patch, rand, tex, tone, type P3, type PieceOpts, type Put } from "./storyOutKit";

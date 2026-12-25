@@ -35,7 +35,7 @@ export function putStoryMen(T: Three, matchId: string, yours: number, ground: Gr
   const own = ground === "cage" || ground === "garages", park = own || ground === "rec";
   const men: Partial<Record<CastId, StoryMan>> = {};
   for (const id of Object.keys(CAST) as CastId[]) {
-    const L: PersonLookResult | undefined = castMember(id === "jamie" ? "you" : id, { id: "match", chapter: 1, place: "pitch" }).look.people;
+    const L: PersonLookResult | undefined = castMember(id === "jamie" ? "you" : id, { id: "match", chapter: 1, place: "pitch" }).look?.people;
     if (!L) continue;
     men[id] = {
       key: id, number: id === "garrity" ? 8 : numberOf(id === "jamie" ? "you" : id, matchId, yours),
