@@ -1767,25 +1767,20 @@
  },
  {
   "id": "idea-ai-new-skill-reveal",
-  "title": "v64 · An AI Invented This Skill Move. I Didn't Tell the Defender.",
+  "title": "v64 · One on ones with Mikey",
   "stage": "script",
-  "owner": "Claude",
-  "updated": "2026-12-25T05:06:00Z",
+  "owner": "Harry",
+  "updated": "2026-12-25T05:10:00Z",
   "postOn": "2027-01-08",
-  "line": "Repeatable formula: first ~10 min creating it, then the reveal to Mikey in his garden. Reference: uuest 'I TROLLED Pros with an IMPOSSIBLE Training Pack'.",
-  "script": "docs/marketing/videos/v64-ai-skill-move/kit/FILM.md",
+  "line": "Harry and Mikey on the grass: ten one on ones, twice.",
+  "script": null,
   "cover": null,
   "video": null,
   "seconds": null,
-  "links": [
-   "https://www.youtube.com/watch?v=DD49coZqebo"
-  ],
+  "links": [],
   "log": [
-   "2026-12-16 Harry: THESE are the viral ideas.",
-   "2026-12-17 Plan + gate (GAP: nobody built an AI move into a game; Kieran Brown real-life version 1.19M). Film Sat, post Sun 20 Dec.",
-   "2026-12-24 Gap still good. Re-scripted: opens on the secret, Mikey thinks he is just defending.",
-   "2026-12-25 Harry: a wildcard. Wider pull done, evidence weaker than first said.",
-   "2026-12-25 Harry: \"Yes, use it\" to the new title and shape (Mikey is not told). Kit and 3D test ready. Next: film an afternoon with Mikey.",
+   "2026-12-16 Harry liked this one.",
+   "2026-12-25 Script and shot list ready. Next: one afternoon of filming with Mikey.",
    "2026-12-25 Date in the new plan: 2027-01-08 (moves if a job on Harry's list moves)"
   ]
  },
