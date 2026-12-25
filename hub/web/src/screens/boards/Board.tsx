@@ -1,7 +1,7 @@
 /** A whiteboard: the stage you work on, its toolbar, and the way to the hub. Used on its own page and inside a video's page. */
 import { ArrowLeft, Plus, Scan } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import { NOTE_COLOURS, type NoteColour } from "../../../../shared/board";
 import { cleanLink } from "../../../../shared/link";
 import { Button, cx, Menu, Notice, toast, type MenuItem } from "../../kit";
@@ -95,6 +95,12 @@ function Stage({ phone, trouble }: { phone: boolean; trouble: ReactNode }) {
     const see = view.sight(); if (!store.size) view.fit(null, { now: true }); else if (!k || ![...store.shown.keys()].some((id) => { const r = store.rect(id)!; return r.x < see.x + see.w && r.y < see.y + see.h && r.x + r.w > see.x && r.y + r.h > see.y; })) requestAnimationFrame(() => { const t = view.byHand; if (!t) desk.opening(); });
     let wait = 0; const save = () => { clearTimeout(wait); wait = window.setTimeout(() => { if (store.id && view.byHand) keep.set(spot + store.id, [(view.w / 2 - view.x) / view.k, (view.h / 2 - view.y) / view.k, view.k].map((n) => Math.round(n * 1000) / 1000).join()); }, 400); }; return view.on(save);
   }, [desk, store, view, loaded, spot]);
+  // Somebody searched for words and came here from what was found: straight to the thing that says them.
+  // It leaves the address again, so Back comes back to where you were, and finding the same words twice works twice.
+  const search = useSearch(), [path, nav] = useLocation(); useEffect(() => {
+    const sp = new URLSearchParams(search), id = sp.get("thing"); if (!loaded || !id) return; const r = store.rect(id); if (r) { view.hand(); desk.pick([id]); view.fit(r, { now: true }); }
+    sp.delete("thing"); const rest = sp.toString(); nav(path + (rest && `?${rest}`), { replace: true });
+  }, [desk, store, view, loaded, search, path, nav]);
   return (
     <div ref={stage} className={css.stage} tabIndex={0} role="application" aria-label="Whiteboard" data-tool={desk.space_ ? "hand" : desk.tool} data-busy={desk.busy ?? undefined} data-look={desk.edit ? undefined : true}>
       <div ref={dots} className={css.dots} />
