@@ -18,6 +18,8 @@ export abstract class ToyBody {
   constructor(readonly id: string, readonly kind: string) {}
   /** Move on by dt. Runs while you aim, too: the clock starts at every retry. */
   step(_dt: number, _s: Sim): void {}
+  /** False if being hit is enough (a lamp): the ball is free to fly on. */
+  keeps = true;
   /** Forces that are not a bounce (cloth, a trampoline). */
   ball?(dt: number, s: Sim): void;
   /** Did the ball just pass through or by? */

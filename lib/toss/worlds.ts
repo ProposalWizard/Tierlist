@@ -1,11 +1,12 @@
 /** The journey: ten worlds, garden to stadium. A world with no levels yet is a silhouette on the map. */
 import { GARDEN_LEVELS } from "./levels/garden";
+import { STREET_LEVELS } from "./levels/street";
 import type { Level, SetId } from "./types";
 
 export interface World { id: SetId; name: string; levels: Level[] }
 export const WORLDS: World[] = [
   { id: "garden", name: "Back Garden", levels: GARDEN_LEVELS },
-  { id: "street", name: "The Street", levels: [] },
+  { id: "street", name: "The Street", levels: STREET_LEVELS },
   { id: "playground", name: "Playground", levels: [] },
   { id: "rooftops", name: "Rooftops", levels: [] },
   { id: "pier", name: "The Pier", levels: [] },

@@ -90,7 +90,7 @@ export interface Leg {
 /** The next kick of a longer level. The camera flies there with the ball; a miss starts again from here. */
 export interface NextLeg extends Leg {
   /** Toys only this kick has, or that stand differently now (same id = instead of the old one). */
-  toys?: Toy[];
+  toys?: Toy[]; mood?: Mood;
   /** How long the camera takes to get here, and places it passes on the way. */
   secs?: number; via?: P3[];
 }
