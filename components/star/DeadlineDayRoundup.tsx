@@ -6,8 +6,11 @@ import { seasonStartYear } from "@/lib/star/calendar";
 import { FREE_AGENTS_CLUB } from "@/lib/star/leagueSquads";
 import { shortClub } from "@/lib/star/media/grammar";
 import { formatMoneyPrecise, MONEY_SIGN } from "@/lib/star/money";
+import { deadlineHeadlines, type HeadlineDeal } from "@/lib/star/deadlineDayView";
 import { KitStyles, PressButton, Shine, CountUp } from "./ui";
 import { useLater } from "./ui/Screen";
+import ClubBadge from "./ClubBadge";
+import Headshot3D, { HeadshotCareer, useHeadshotId } from "./Headshot3D";
 
 /**
  * DEADLINE DAY.
@@ -21,6 +24,12 @@ import { useLater } from "./ui/Screen";
  * for the vibe — dark ground, a bold diagonal gold panel, big condensed
  * type — built in this game's own voice rather than copying anyone's actual
  * branding.
+ *
+ * It opens on the headlines (Everything Left N3, 25 Dec 2026): your club's
+ * business, then the three biggest deals in the division, each with the man's
+ * own head in his new shirt. Every club in the division, quiet ones too, is
+ * the second page ("All 23 deals, club by club"): it used to be the first, and
+ * in 9 windows of 10 it opened on your club having done nothing.
  *
  * Shown exactly once per window (app/star-dev/page.tsx tracks that via
  * `deadlineDayShownFor`), and never for a window that never ran at all — a
@@ -126,14 +135,12 @@ export default function DeadlineDayRoundup({ career, onContinue }: { career: Car
   const business = useMemo(() => buildBusiness(career), [career]);
   const [selected, setSelected] = useState(() => business[0]?.club ?? career.player.club);
   const active = business.find(b => b.club === selected) ?? business[0];
+  const [page, setPage] = useState<"news" | "clubs">("news");
 
-  const totalDeals = (career.leagueTransferNews?.length ?? 0) + (career.leagueLoanNews?.length ?? 0);
-  // Individual fees are already one-decimal (see feeFor in leagueTransfers.ts),
-  // but summing several of them hits ordinary float noise — a real window
-  // reproduced this as literally "£31.700000000000003m changed hands."
-  // Fees are whole stars now; the total is written by the same money formatter
-  // as each fee (it read "£15300000m": the old "£…m" wording around a raw number).
-  const totalSpend = Math.round((career.leagueTransferNews ?? []).reduce((sum, m) => sum + m.fee, 0));
+  // Every deal with a club of your division in it. (The news also carries moves between clubs abroad: they were
+  // being counted as "done across the division".)
+  const news = useMemo(() => deadlineHeadlines(career), [career]);
+  const totalDeals = news.deals, totalSpend = news.spend;
   const windowKind = (career.lastTransferWindowKey ?? "").split("-")[1];
   const windowLabel = WINDOW_LABEL[windowKind] ?? "Transfer Window";
   const countIn = useLater(500);
@@ -216,12 +223,18 @@ export default function DeadlineDayRoundup({ career, onContinue }: { career: Car
           >
             DEADLINE DAY
           </h1>
-          <p className="mt-1.5 text-[11px] font-bold text-white/80" style={{ textShadow: NAME_OUTLINE }}>
-            <span className="font-black text-amber-300"><CountUp value={countIn ? totalDeals : 0} ms={700} /></span> deal{totalDeals === 1 ? "" : "s"} done across the division
-            {totalSpend > 0 ? ` · ${MONEY_SIGN}${formatMoneyPrecise(totalSpend)} changed hands` : ""}.
+          <p className="mt-2 rounded-md bg-black/70 px-2 py-1 text-[12px] font-bold text-white">
+            <span className="font-black text-amber-300"><CountUp value={countIn ? totalDeals : 0} ms={700} /></span> deal{totalDeals === 1 ? "" : "s"}
+            {totalSpend > 0 ? ` · ${MONEY_SIGN}${formatMoneyPrecise(totalSpend)} spent` : ""}
           </p>
         </div>
 
+        {page === "news" ? (
+          <HeadshotCareer career={career}>
+            <Headlines news={news} you={career.player.club} onClubs={() => setPage("clubs")} />
+          </HeadshotCareer>
+        ) : (
+          <>
         {/* ── Club selector — every club in the division, not just the ones
             with a deal to show. See buildBusiness above.
             A single horizontal-scrolling row used to hold all of these —
@@ -244,8 +257,8 @@ export default function DeadlineDayRoundup({ career, onContinue }: { career: Car
                   isActive
                     ? "border-amber-300/60 bg-black text-amber-300 shadow-[0_0_12px_rgba(251,191,36,.45)]"
                     : count > 0
-                      ? "border-white/20 bg-white/5 text-white/80 hover:bg-white/10"
-                      : "border-white/10 bg-white/[0.02] text-white/45 hover:bg-white/10"
+                      ? "border-white/25 bg-[#0d1628] text-white"
+                      : "border-white/10 bg-[#0d1628] text-white/60"
                 }`}
               >
                 <span className="h-2 w-2 shrink-0 rounded-full border border-white/30" style={{ backgroundColor: kit.shirt }} />
@@ -282,7 +295,7 @@ export default function DeadlineDayRoundup({ career, onContinue }: { career: Car
                 <div className="space-y-1.5">
                   {active.in.length === 0 && <div className="text-xs font-bold text-white/40">No incomings.</div>}
                   {active.in.map((d, i) => (
-                    <div key={`in-${i}`} className="kit-reveal rounded-xl px-3 py-2 backdrop-blur-sm" style={{ animationDelay: `${i * 60}ms`, background: "linear-gradient(180deg, rgba(6,78,59,.85), rgba(4,47,36,.9))", boxShadow: "inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(52,211,153,.4), 0 6px 14px -8px rgba(0,0,0,.8)" }}>
+                    <div key={`in-${i}`} className="kit-reveal rounded-xl px-3 py-2 backdrop-blur-sm" style={{ animationDelay: `${i * 60}ms`, background: "linear-gradient(180deg, rgb(6,78,59), rgb(4,47,36))", boxShadow: "inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(52,211,153,.4), 0 6px 14px -8px rgba(0,0,0,.8)" }}>
                       <div className="flex items-baseline justify-between gap-2">
                         <span className="truncate text-sm font-black text-white" style={{ textShadow: NAME_OUTLINE }}>{d.player}</span>
                         <span className="whitespace-nowrap rounded-full bg-emerald-300 px-1.5 text-[10px] font-black tabular-nums text-emerald-950">{d.detail}</span>
@@ -301,7 +314,7 @@ export default function DeadlineDayRoundup({ career, onContinue }: { career: Car
                 <div className="space-y-1.5">
                   {active.out.length === 0 && <div className="text-xs font-bold text-white/40">No outgoings.</div>}
                   {active.out.map((d, i) => (
-                    <div key={`out-${i}`} className="kit-reveal rounded-xl px-3 py-2 backdrop-blur-sm" style={{ animationDelay: `${120 + i * 60}ms`, background: "linear-gradient(180deg, rgba(136,19,55,.85), rgba(76,5,25,.9))", boxShadow: "inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(251,113,133,.4), 0 6px 14px -8px rgba(0,0,0,.8)" }}>
+                    <div key={`out-${i}`} className="kit-reveal rounded-xl px-3 py-2 backdrop-blur-sm" style={{ animationDelay: `${120 + i * 60}ms`, background: "linear-gradient(180deg, rgb(120,17,49), rgb(76,5,25))", boxShadow: "inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(251,113,133,.4), 0 6px 14px -8px rgba(0,0,0,.8)" }}>
                       <div className="flex items-baseline justify-between gap-2">
                         <span className="truncate text-sm font-black text-white" style={{ textShadow: NAME_OUTLINE }}>{d.player}</span>
                         <span className="whitespace-nowrap rounded-full bg-rose-300 px-1.5 text-[10px] font-black tabular-nums text-rose-950">{d.detail}</span>
@@ -316,6 +329,8 @@ export default function DeadlineDayRoundup({ career, onContinue }: { career: Car
             </div>
           )}
         </div>
+          </>
+        )}
 
         {/* ── Ticker + Continue ── */}
         <div className="relative z-10 border-t border-white/10 bg-black/70 px-3 py-3 pl-9">
@@ -331,17 +346,103 @@ export default function DeadlineDayRoundup({ career, onContinue }: { career: Car
               ))}
             </div>
           </div>
-          <PressButton
-            variant="gold"
-            pulse
-            onClick={onContinue}
-            className="relative overflow-hidden px-6"
-          >
-            <Shine loop every={4} />
-            Continue →
-          </PressButton>
+          <div className="flex items-center gap-2">
+            <PressButton variant="gold" pulse={page === "news"} onClick={onContinue} className="relative overflow-hidden px-6">
+              <Shine loop every={4} />
+              Continue →
+            </PressButton>
+            {page === "clubs" && (
+              <button onClick={() => setPage("news")} className="kib-press min-h-[44px] rounded-xl border border-amber-300/50 bg-[#0d1628] px-5 text-[14px] font-black text-white">‹ Headlines</button>
+            )}
+          </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+const sold = (d: HeadlineDeal) => (d.loan ? "Loan" : d.fee > 0 ? `${MONEY_SIGN}${formatMoneyPrecise(d.fee)}` : "Free");
+/** A solid dark panel: it covers the gold slab, so nothing on it needs an outline to be read. */
+const PANEL: React.CSSProperties = { background: "linear-gradient(180deg,#121d35,#0a1122)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.12), 0 10px 22px -12px rgba(0,0,0,.9)" };
+
+function Head({ d, size }: { d: HeadlineDeal; size: number }) {
+  const idOf = useHeadshotId(), k = kitsOf(d.to).home;
+  return <Headshot3D id={idOf(d.player, d.to)} position={d.position} kit={k} size={size} zoom={1.25} className="rounded-lg" style={{ backgroundColor: k.shirt }} />;
+}
+
+/** From his old club to his new one, by badge and name. */
+function Route({ d, badge = 20 }: { d: HeadlineDeal; badge?: number }) {
+  return (
+    <span className="flex min-w-0 items-center gap-1.5 text-[12px] font-bold text-white/85">
+      <ClubBadge club={d.from} size={badge} /><span className="truncate">{shortClub(d.from)}</span>
+      <span aria-hidden className="text-amber-300">→</span>
+      <ClubBadge club={d.to} size={badge} /><span className="truncate text-white">{shortClub(d.to)}</span>
+    </span>
+  );
+}
+
+/** The first page: your club's business, then the biggest deals, then the way to every club. */
+function Headlines({ news, you, onClubs }: { news: ReturnType<typeof deadlineHeadlines>; you: string; onClubs: () => void }) {
+  const [first, ...rest] = news.top;
+  const label = "mb-1.5 mt-3 inline-block rounded bg-black/75 px-2 py-0.5 text-[11px] font-black uppercase tracking-widest text-amber-300";
+  return (
+    <div className="relative z-10 flex-1 overflow-y-auto px-3 pb-6 pl-9" data-deadline-page="news">
+      <div className={label}>Your club</div>
+      <div className="kit-reveal rounded-xl p-3" style={PANEL} data-deadline-yours={news.yours.length}>
+        {news.yours.length === 0 ? (
+          <div className="flex items-center gap-2.5 text-[14px] font-bold text-white"><ClubBadge club={you} size={32} />{shortClub(you)}: nobody in, nobody out</div>
+        ) : (
+          <div className="space-y-2.5">
+            {news.yours.map((d, i) => {
+              const inn = d.to === you;
+              return (
+                <div key={i} className="flex items-center gap-2.5">
+                  <Head d={d} size={44} />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-[15px] font-black text-white">{d.player}</div>
+                    <div className="flex min-w-0 items-center gap-1.5 text-[12px] font-bold text-white/85">
+                      <span className={`rounded px-1.5 text-[10px] font-black ${inn ? "bg-emerald-400 text-emerald-950" : "bg-rose-400 text-rose-950"}`} style={{ textShadow: "none" }}>{inn ? "IN" : "OUT"}</span>
+                      <span className="truncate">{inn ? "from" : "to"} {shortClub(inn ? d.from : d.to)} · {d.position} {d.overall}</span>
+                    </div>
+                  </div>
+                  <span className="whitespace-nowrap text-[15px] font-black tabular-nums text-amber-300">{sold(d)}</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {first && (
+        <>
+          <div className={label}>Biggest deals</div>
+          <div className="kit-reveal flex items-center gap-3 rounded-xl p-3" style={{ ...PANEL, animationDelay: "90ms" }}>
+            <Head d={first} size={92} />
+            <div className="min-w-0 flex-1">
+              <div className="text-[19px] font-black leading-tight text-white">{first.player}</div>
+              <div className="mt-0.5 text-[11px] font-bold text-white/70">{first.position} · {first.overall} rated</div>
+              <div className="my-1 text-[24px] font-black leading-none tabular-nums text-amber-300">{sold(first)}</div>
+              <Route d={first} />
+            </div>
+          </div>
+          {rest.map((d, i) => (
+            <div key={i} className="kit-reveal mt-2 flex items-center gap-2.5 rounded-xl px-3 py-2" style={{ ...PANEL, animationDelay: `${180 + i * 90}ms` }}>
+              <Head d={d} size={44} />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="truncate text-[15px] font-black text-white">{d.player}</span>
+                  <span className="whitespace-nowrap text-[15px] font-black tabular-nums text-amber-300">{sold(d)}</span>
+                </div>
+                <Route d={d} badge={17} />
+              </div>
+            </div>
+          ))}
+        </>
+      )}
+
+      <button onClick={onClubs} data-deadline-clubs className="kib-press mt-3 flex min-h-[48px] w-full items-center justify-between rounded-xl border border-amber-300/50 px-3 text-left text-[14px] font-black text-white" style={PANEL}>
+        <span>All {news.deals} deals, club by club</span><span aria-hidden className="text-[20px] text-amber-300">›</span>
+      </button>
     </div>
   );
 }

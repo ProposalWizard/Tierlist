@@ -1,7 +1,8 @@
 # Harry's rulings on N to Z, one at a time (from 25 December 2026)
 
 How we go through them: one item per message, with a real picture or clip, in plain words. Harry, 25 Dec 2026, 04:43:
-"we need to go through every fix 1 at a time or I can't really understand everything".
+"we need to go through every fix 1 at a time or I can't really understand everything". Then, about 05:06: "start giving
+me in chat 1 in a row in chronological order": straight down the list, N1, N2, N3 ... Z, one a message.
 
 | Nr | Item | His answer (25 Dec 2026) | State |
 |---|---|---|---|
@@ -12,3 +13,9 @@ How we go through them: one item per message, with a real picture or clip, in pl
 | 5 | W11 goal video straight away | asked 04:48 | waiting |
 | - | X40 the old goal-replay test page | "Delete the test page" | deleted |
 | - | Q9 "it says why you must leave" | "non problem - remove this" | off the list; the sentence is still in the game |
+| N1 | the full-time screen | asked 05:08 (pick: keep it) | waiting |
+
+Built ahead, to show him when we reach them:
+- **N2** cup draw: the results board no longer names your next opponent before the draw, and the draw has a bowl of balls. Nothing else needs cutting: 77% of matches go feed, then Home (1,438 matches measured).
+- **N3** Deadline Day: opens on the news (your club, then the three dearest deals), all clubs one tap away.
+- **N4** contract offer: a real offer from how good you are and what your club pays; the cards add 4% each; never a pay cut. A man who stays at his first club all the way to the Championship earned £200 to £280 a week, now £1,770.
