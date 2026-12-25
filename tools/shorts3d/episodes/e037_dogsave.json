@@ -1,0 +1,55 @@
+{
+ "code": "037",
+ "slug": "dogsave",
+ "title": "The Save Of The Season",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "WHO IS",
+  "IN GOAL?"
+ ],
+ "caption": "sign him up #football #dog #goalkeeper",
+ "lines": [
+  [
+   "l1",
+   "This dog made the save of the season."
+  ],
+  [
+   "l2",
+   "The goalkeeper kicked it straight at a striker."
+  ],
+  [
+   "l3",
+   "It bounced over his head. And the goal was empty."
+  ],
+  [
+   "l4",
+   "Nobody could get there."
+  ],
+  [
+   "l5",
+   "Except him."
+  ],
+  [
+   "l6",
+   "He ran right along the line, and knocked it away."
+  ],
+  [
+   "l7",
+   "The players couldn't believe it."
+  ],
+  [
+   "l8",
+   "And nobody knows which team he plays for."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "block",
+ "size": [
+  648,
+  1152
+ ]
+}

@@ -68,7 +68,7 @@ export function approveVersion(c: Ctx, r: T.Version, how: string) {
 export const fileRules = {
   "file.start": action(z.object({ name: z.string().trim().min(1).max(300), type: z.string().max(120).default(""), bytes: z.number().int().min(1).nullable().optional(), what: zUse, ...facts }).strict(), {}, (c, a) => {
     if (a.bytes && a.bytes > MAX_BYTES) throw oops("bad", "That file is over 20 GB. Export a smaller one.");
-    const w = a.what;
+    const w = a.what; if (c.who.only && !c.who.only.includes("upload") && !w.to.startsWith("swipe")) throw oops("no", `${c.who.label ?? "This key"} can only add files to the swipe file.`);
     if (w.to === "version" || w.to === "cover") w.videoId = findVideo(c, w.videoId).id;
     if ((w.to === "poster" || w.to === "sheet") && !c.t.versions.get(w.versionId)) throw oops("gone", "That version is gone.");
     if ((w.to === "swipe" || w.to === "swipe-thumb" || w.to === "swipe-sheet") && !c.t.swipes.get(w.swipeId)) throw oops("gone", "That example is gone.");

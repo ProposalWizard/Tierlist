@@ -1,0 +1,19 @@
+// Films the March 2026 website (tier lists), run again from its own code. node march-tierlist.mjs <out folder> [port]
+import { createRequire } from 'node:module'; import fs from 'node:fs';
+const { chromium } = createRequire('/home/user/Tierlist/')('playwright');
+import { installVClock, vStart, vCapture, vStep, encode } from '/home/user/Tierlist/scripts/film/vclock.mjs';
+const O = process.argv[2], PORT = process.argv[3] || 3909, T0 = Date.now();
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader'] });
+const c = await b.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 }); await installVClock(c, { fps: 30 });
+const p = await c.newPage(); p.on('pageerror', e => { if (!/ydrat/.test(e.message)) console.log('ERR', e.message.slice(0, 120)) });
+await p.goto(`http://localhost:${PORT}/play/48fbb295-7e09-4778-a668-acac3ed5c539`, { waitUntil: 'load', timeout: 60000 }); await p.waitForTimeout(6000);
+await p.addStyleTag({ content: 'nextjs-portal{display:none!important}' }); await p.evaluate(() => window.scrollTo(0, 60)); await p.waitForTimeout(300);
+await p.evaluate(() => { const m = document.createElement('div'); m.id = '__cur'; m.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;width:26px;height:26px;pointer-events:none;transform:translate(960px,760px)'; m.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 2l15 11.5-6.6 1 3.8 7-3 1.6-3.7-7.1L4 20.6z" fill="#fff" stroke="#111" stroke-width="1.4"/></svg>'; document.body.appendChild(m) });
+const cards = () => p.evaluate(() => { const u = [...document.querySelectorAll('div,p,h2,h3,span')].find(e => /^UNRANKED/i.test(e.textContent.trim()) && e.children.length === 0); const top = u.getBoundingClientRect().top; const out = []; for (const e of document.querySelectorAll('[role=button],[aria-roledescription]')) { const r = e.getBoundingClientRect(); if (r.width > 60 && r.width < 140 && r.top > top) out.push([r.left + r.width / 2, r.top + r.height / 2]) } return out });
+const tier = i => p.evaluate(i => { const L = ['S', 'A', 'B', 'C', 'D'][i]; const e = [...document.querySelectorAll('input')].find(x => x.value.trim() === L); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] }, i);
+let cur = [960, 760]; const go = async (to, n, ease = true) => { const a = cur; for (let q = 1; q <= n; q++) { const u = q / n, e = ease ? u * u * (3 - 2 * u) : u; const x = a[0] + (to[0] - a[0]) * e, y = a[1] + (to[1] - a[1]) * e; await p.mouse.move(x, y); await p.evaluate(([x, y]) => { document.getElementById('__cur').style.transform = `translate(${x}px,${y}px)` }, [x, y]); await vStep(p, 1) } cur = to };
+await vStart(p); fs.rmSync(O + '/m', { recursive: true, force: true }); fs.mkdirSync(O + '/m', { recursive: true }); await vCapture(p, O + '/m'); await vStep(p, 10); let f = 10; const filled = [0, 0, 0, 0, 0];
+// [which picture in the tray (by first position), tier]: Bruno S, Hojlund D, Di Maria D, Mbeumo A, Maguire B, Sancho D, Pogba C
+const order = [4, 1, 2, 7, 9, 6, 0], to = [0, 4, 4, 1, 2, 4, 3]; const gone = [];
+for (let k = 0; k < order.length; k++) { const idx = order[k] - gone.filter(g => g < order[k]).length; gone.push(order[k]); const cs = await cards(); if (!cs[idx]) { console.log('no card', idx, cs.length); break } await go(cs[idx], k ? 9 : 16); await vStep(p, 2); await p.mouse.down(); const t = await tier(to[k]); const x = t[0] + 215 + filled[to[k]] * 112; filled[to[k]]++; await go([x, t[1]], 15); await vStep(p, 3); await p.mouse.up(); await vStep(p, 9) }
+await vStep(p, 24); await vCapture(p, null); const r = encode(O + '/m', null, O + '/march.mp4', { fps: 30, outFps: 30, width: 1920, crf: 17 }); console.log('done', JSON.stringify(r), ((Date.now() - T0) / 1000) | 0, 's'); await b.close();

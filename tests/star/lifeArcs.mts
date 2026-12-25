@@ -287,7 +287,9 @@ function careerFor(arc: { start?: { when?: string[] }; beats: unknown[] }): Care
   const ONLY = process.env.ARC?.split(",").map((x) => x.trim()).filter(Boolean).map((x) => (x.startsWith("arc-") ? x : `arc-${x}`));
   for (const x of ONLY ?? []) check(ALL_ARCS.some((a) => a.id === x), `there is a story called ${x}`);
   const SEEDS = Number(process.env.SEEDS ?? 16);
-  const stories = ARCS.filter((a) => a.id !== ARC && (!ONLY || ONLY.includes(a.id)));
+  // PART=2/4: only that quarter of the stories. scripts/run-star-tests.mjs runs the four side by side.
+  const [part, parts] = (process.env.PART ?? "1/1").split("/").map(Number);
+  const stories = ARCS.filter((a) => a.id !== ARC && (!ONLY || ONLY.includes(a.id))).filter((_, i) => i % parts === part - 1);
   const moments = ["walkout", "after-match", "arrive:training", "home:evening"] as const;
   let played = 0;
   for (const arc of stories) {

@@ -1,0 +1,55 @@
+{
+ "code": "049",
+ "slug": "ice",
+ "title": "Football On Ice",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "FOOTBALL",
+  "ON ICE"
+ ],
+ "caption": "five a side in january basically #football #whatif #ice",
+ "lines": [
+  [
+   "l1",
+   "What if they played the World Cup final on ice?"
+  ],
+  [
+   "l2",
+   "Nobody could stop."
+  ],
+  [
+   "l3",
+   "You'd run for the ball, and go straight past it."
+  ],
+  [
+   "l4",
+   "You'd kick it, and you'd go backwards."
+  ],
+  [
+   "l5",
+   "Slide tackles would take out the referee."
+  ],
+  [
+   "l6",
+   "The goalkeeper would dive once. And you'd never see him again."
+  ],
+  [
+   "l7",
+   "So there's only one way to win."
+  ],
+  [
+   "l8",
+   "Everybody sits down."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}
