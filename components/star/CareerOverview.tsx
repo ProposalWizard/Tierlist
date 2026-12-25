@@ -318,7 +318,7 @@ export { ArcChart };
 
 function PositionTag({ s }: { s: OverviewSeason }) {
   const w = s.world;
-  if (!w || w.position <= 0) return <Blank w={46} h={13} />;
+  if (!w || w.position <= 0) return null;
   const champ = w.position === 1;
   const up = w.move === "promoted", down = w.move === "relegated";
   const colour = champ ? GOLD : up ? "#34d399" : down ? "#f87171" : "rgba(255,255,255,.75)";

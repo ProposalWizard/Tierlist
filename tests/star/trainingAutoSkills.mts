@@ -6,7 +6,7 @@
  * Checks the table is:
  *  1. level 1 = a new career's starting skills;
  *  2. never going down from one level to the next, and never past 100;
- *  3. exactly the career's own gains rule (40 + stars × 60 / 90), and the
+ *  3. exactly the career's own gains rule (40 + 60 × (stars / 90) ^ 0.75), and the
  *     same as banking the levels one by one through applyLevelResult;
  *  4. 1 star < 2 stars < 3 stars each, as it should be.
  *
@@ -38,7 +38,7 @@ for (const stars of [1, 2, 3]) {
 check(mono, "a later level never plays with less skill than an earlier one (1, 2 and 3 stars each)");
 check(capped, "no skill ever goes past 100");
 
-// The gains rule, from a 40 start: after N-1 levels at s stars, 40 + round((N-1)·s·60/90).
+// The gains rule, from a 40 start: after N-1 levels at s stars, 40 + round(60 × ((N-1)·s / 90)^0.75).
 let ruleOk = true;
 for (const stars of [1, 2, 3]) {
   for (let n = 1; n <= TRAINING_LEVELS; n++) {
@@ -47,7 +47,7 @@ for (const stars of [1, 2, 3]) {
     if (SKILL_ORDER.some(k => got[k] !== want)) ruleOk = false;
   }
 }
-check(ruleOk, "matches the career's gains rule: skill = 40 + stars × 60 / 90");
+check(ruleOk, "matches the career's gains rule: skill = 40 + 60 × (stars / 90) ^ 0.75");
 
 // The same as banking levels through the career's own function, one skill at a time.
 {
@@ -61,7 +61,7 @@ check(a < b && b < c3, `level 20: 1★ each ${a} < 2★ each ${b} < 3★ each ${
 check(skillsAtLevel(30, 3).power === 98, `level 30 after 29 levels at 3★: 98 (${skillsAtLevel(30, 3).power})`);
 
 check(DRILL_READS.pace.length === 0 && DRILL_READS.vision.length === 0, "Pace and Vision read no skill (the level sets your speed)");
-check(playsWithLine("freeKick", 20) === "Power 65 · Technique 65 · Free kick 65", `the line for free kick level 20: "${playsWithLine("freeKick", 20)}"`);
+check(playsWithLine("freeKick", 20) === "Power 71 · Technique 71 · Free kick 71", `the line for free kick level 20: "${playsWithLine("freeKick", 20)}"`);
 
 if (problems.length) {
   console.log(`\nFAIL — ${problems.length} problem(s)`);

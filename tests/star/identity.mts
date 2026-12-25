@@ -415,6 +415,10 @@ const unsigned = (o: Partial<StarPlayer> = {}) => player({ club: "", ...o });
     // on its own seed). The B13 move of the Championship's weekend-2 Tuesday
     // only touched the FA Cup Round of 64 tie, which is filtered out above.
     delete rest.cupState;
+    // No real players without a real squad (24 Dec 2026): an invented team-mate
+    // no longer gets a famous surname, so only the names may differ.
+    const nameless = (o: Record<string, unknown>) => { const { name, shortName, ...keep } = o; void name; void shortName; return keep; };
+    if (Array.isArray(rest.squad)) rest.squad = (rest.squad as Record<string, unknown>[]).map(nameless);
     return JSON.stringify(rest);
   };
 

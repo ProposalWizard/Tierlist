@@ -1361,6 +1361,12 @@ export interface CareerState {
   transfers?: { season: number; from: string; to: string; fee: number; /** The wage at the club left (see TransferRecord, transfers.ts). */ fromWage?: number; window?: "january"; transferFee?: number }[];
   /** Hung up. The career is over and only the legacy screen remains. */
   retired?: boolean;
+  /** The last day (UTC, "2026-12-24") today's goal on Home paid its can (dailyGoal.ts). */
+  dailyGoalDay?: string;
+  /** The star level the Golden Pass has paid its cans up to (lib/star/gemShop.ts). Who owns the pass is never in the save. */
+  goldenPassPaid?: number;
+  /** The invented forward who chases the Golden Ball with you, from your first Premier League season (goldenRival.ts). */
+  goldenRival?: import("./goldenRival").GoldenRival;
   /** How the board saw last season. Shown on the dashboard. */
   lastSeasonJudgement?: { score: number; bossChange: number; headline: string; detail: string };
   /**

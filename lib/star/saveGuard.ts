@@ -64,6 +64,7 @@
  * nothing (no wages, no training), so editing the week forward buys nothing.
  */
 
+import { passCansDue } from "./gemShop";
 import { DIVISION_BASE_WAGE, PREMIER_WAGE_CAP, REPUTATION_PREMIUM_MAX,
   SIGNING_ON_WEEKS_MAX, WAGE_FLOOR, standingMultiplier, tierWeeklyIncome, typicalWeeklyWage, bootPriceForWage } from "./economy";
 import { TRAINING_LEVELS, SKILL_MAX, skillFromStars, starsFromSkill } from "./trainingLevels";
@@ -412,7 +413,11 @@ export function requiredSpend(prev: Raw, next: Raw): { spend: number; parts: str
   if (!coinsSpent) {
     const pk = isObj(prev.kibCans) ? prev.kibCans : {}, nk = isObj(next.kibCans) ? next.kibCans : {};
     for (const t of ["basic", "premium", "elite"]) {
-      const more = Math.max(0, num(nk[t]) - num(pk[t]));
+      // Today's goal on Home pays one basic can, and stamps its day (dailyGoal.ts).
+      const free = t === "basic" && /^\d{4}-\d\d-\d\d$/.test(String(next.dailyGoalDay ?? "")) && String(next.dailyGoalDay) > String(prev.dailyGoalDay ?? "") ? 1 : 0;
+      // The Golden Pass pays one for every 5 star levels, and stamps the level (gemShop.ts): 20 in a whole career.
+      const pass = t === "basic" ? passCansDue(num(prev.goldenPassPaid), Math.min(100, num(next.goldenPassPaid))) : 0;
+      const more = Math.max(0, num(nk[t]) - num(pk[t]) - free - pass);
       if (more > 0) { spend += more * (KIB_PRICE[t] ?? 0) * PRICE_FLOOR_SHARE; parts.push("kibCans"); }
     }
     const pb = isObj(prev.currentBoot) ? prev.currentBoot : {}, nb = isObj(next.currentBoot) ? next.currentBoot : {};

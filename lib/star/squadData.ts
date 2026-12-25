@@ -24,7 +24,7 @@ export const LAST_NAMES = [
   "Silva", "Santos", "Costa", "Ferreira", "Rodrigues", "Garcia", "Martinez", "Lopez",
   "Hernandez", "Moreno", "Soler", "Gomez", "Mendy", "Diop", "Konate", "Toure",
   "Savic", "Kovac", "Petrov", "Marlow", "Hartmann", "Weber", "Stanton", "Saleh",
-  "Farias", "Mbaye", "Dias", "Carvalho", "Osei", "Watson", "Wilson", "Tully",
+  "Fonseca", "Mbaye", "Dias", "Carvalho", "Osei", "Watson", "Wilson", "Tully",
 ];
 
 // Squad layout: first 12 are the regular starting rotation, rest are depth/bench.

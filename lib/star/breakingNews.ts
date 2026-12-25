@@ -19,7 +19,7 @@ import { shortClub } from "./media/grammar";
  */
 export interface BreakingNews {
   /** What happened: picks the big word behind you and the mood of the page. */
-  kind: "signing" | "firstGoal" | "trophy" | "relegated";
+  kind: "signing" | "firstGoal" | "trophy" | "relegated" | "rival";
   headline: string;
   line: string;
   club?: string;
@@ -29,7 +29,7 @@ export interface BreakingNews {
 
 /** The word printed big behind your player. */
 export const NEWS_WORD: Record<BreakingNews["kind"], string> = {
-  signing: "Signed", firstGoal: "First goal", trophy: "Winners", relegated: "Down",
+  signing: "Signed", firstGoal: "First goal", trophy: "Winners", relegated: "Down", rival: "Rival",
 };
 
 /**
@@ -66,6 +66,19 @@ export function signingNews(career: CareerState, club: string, next?: { division
     headline: upper(`${who} signs for ${shortClub(club)}`),
     line: `${p.firstName} ${p.lastName}, ${p.age}, has joined ${shortClub(club)} and wants to take charge of the ${league}.`,
     club,
+  };
+}
+
+/** The rival for the Golden Ball arrives, with your first Premier League season. */
+export function rivalNews(career: CareerState): BreakingNews | null {
+  const r = career.goldenRival;
+  if (!r) return null;
+  const last = r.name.split(" ").slice(1).join(" ");
+  return {
+    kind: "rival",
+    headline: upper(`${last} signs for ${shortClub(r.club)}`),
+    line: `The new star in Europe says he will win the Golden Ball before ${career.player.lastName} does.`,
+    club: r.club,
   };
 }
 

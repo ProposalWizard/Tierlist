@@ -8,10 +8,12 @@ import type { CareerState, Skills } from "./types";
  * three stars, the second two, the third one, none is nothing. Any star on a
  * level unlocks the next. Stars are what raise the skill:
  *
- *   skill = 40 + round(stars × 60 / 90)
+ *   skill = 40 + round(60 × (stars / 90) ^ 0.75)
  *
- * so all 90 stars (30 × 3) take a skill from 40 to exactly 100, and a star is
- * worth two thirds of a point. Only NEW stars count — replaying a level you
+ * so all 90 stars (30 × 3) take a skill from 40 to exactly 100. The first
+ * stars are worth the most (24 Dec 2026, "reach the top faster": it was a
+ * straight line, two thirds of a point a star): level 1 is +5, level 30 +2.
+ * Only NEW stars count — replaying a level you
  * already have three stars on can't be farmed.
  *
  * Decided with the build: 30 levels; age does not change what a star is
@@ -27,6 +29,8 @@ export const TRAINING_LEVELS = 30;
 export const SKILL_START = 40;
 export const SKILL_MAX = 100;
 const MAX_STARS = TRAINING_LEVELS * 3;
+/** Under 1: the first stars raise a skill more than the last ones. */
+export const EARLY_CURVE = 0.75;
 
 export type TrainingStars = Partial<Record<keyof Skills, number[]>>;
 
@@ -55,16 +59,16 @@ export function starsForTry(tryIndex: number): number {
 /** What a number of stars is worth as a skill value. */
 export function skillFromStars(stars: number): number {
   const s = Math.max(0, Math.min(MAX_STARS, stars));
-  return SKILL_START + Math.round((s * (SKILL_MAX - SKILL_START)) / MAX_STARS);
+  return SKILL_START + Math.round((SKILL_MAX - SKILL_START) * (s / MAX_STARS) ** EARLY_CURVE);
 }
 
 /**
  * The stars an old save is treated as having already earned, so nobody loses
  * what they had: whole levels at three stars, then whatever is left on the
- * next one. A skill at 70 is 45 stars — levels 1-15 at three stars.
+ * next one. A skill at 70 is 36 stars: levels 1-12 at three stars.
  */
 export function starsFromSkill(value: number): number[] {
-  const stars = Math.max(0, Math.min(MAX_STARS, Math.round(((value - SKILL_START) * MAX_STARS) / (SKILL_MAX - SKILL_START))));
+  const stars = Math.max(0, Math.min(MAX_STARS, Math.round(MAX_STARS * (Math.max(0, value - SKILL_START) / (SKILL_MAX - SKILL_START)) ** (1 / EARLY_CURVE))));
   const out = Array.from({ length: TRAINING_LEVELS }, () => 0);
   for (let i = 0; i < TRAINING_LEVELS; i++) out[i] = Math.max(0, Math.min(3, stars - i * 3));
   return out;

@@ -24,13 +24,13 @@ check(levelSeed("power", 7) !== levelSeed("power", 8) && levelSeed("power", 7) !
 check(starsForTry(0) === 3 && starsForTry(1) === 2 && starsForTry(2) === 1, "first try ★★★, second ★★, third ★");
 
 check(skillFromStars(0) === 40 && skillFromStars(90) === 100, "0 stars is 40, all 90 is 100");
-check(skillFromStars(3) === 42, "three stars is +2");
+check(skillFromStars(3) === 45, "three stars is +5");
 for (let s = 1; s <= 90; s++) check(skillFromStars(s) >= skillFromStars(s - 1), `more stars never lowers the skill (${s})`);
 
 const fresh = starsFromSkill(40);
 check(totalStars(fresh) === 0 && highestUnlocked(fresh) === 1, "a new career has nothing, level 1 open");
 const at70 = starsFromSkill(70);
-check(totalStars(at70) === 45 && at70.slice(0, 15).every((s) => s === 3) && highestUnlocked(at70) === 16, "an old save at 70 keeps levels 1-15 at ★★★, level 16 open");
+check(totalStars(at70) === 36 && at70.slice(0, 12).every((s) => s === 3) && highestUnlocked(at70) === 13, "an old save at 70 keeps levels 1-12 at ★★★, level 13 open");
 check(skillFromStars(totalStars(at70)) === 70, "and that is worth exactly the 70 it had");
 
 // ── Every skill starts at 40 ──
@@ -43,27 +43,27 @@ check(Object.values(base.skills).every((v) => v === 40), `every skill starts at 
 // ── Banking attempts ──
 let c: CareerState = { ...base };
 let r = applyLevelResult(c, "power", 1, 3);
-check(r.newStars === 3 && r.career.skills.power === 42, "three stars on level 1: +2 power");
+check(r.newStars === 3 && r.career.skills.power === 45, "three stars on level 1: +5 power");
 c = r.career;
 r = applyLevelResult(c, "power", 1, 3);
-check(r.newStars === 0 && r.career.skills.power === 42, "replaying a level you already have ★★★ on gives nothing");
+check(r.newStars === 0 && r.career.skills.power === 45, "replaying a level you already have ★★★ on gives nothing");
 r = applyLevelResult(c, "power", 2, 1);
 check(highestUnlocked(starsOf(r.career, "power")) === 3, "any star unlocks the next level");
 c = applyLevelResult(r.career, "power", 2, 3).career;
-check(totalStars(starsOf(c, "power")) === 6 && c.skills.power === 44, "improving 1★ to 3★ counts the two new stars");
+check(totalStars(starsOf(c, "power")) === 6 && c.skills.power === 48, "improving 1★ to 3★ counts the two new stars");
 const miss = applyLevelResult(c, "power", 3, 0);
 check(miss.gained === 0 && highestUnlocked(starsOf(miss.career, "power")) === 3, "no stars: nothing gained, next level still locked");
 
 // Age doesn't matter.
 const old = { ...base, player: { ...base.player, age: 34 } };
-check(applyLevelResult(old, "pace", 1, 3).career.skills.pace === 42, "a 34-year-old gets exactly the same for three stars");
+check(applyLevelResult(old, "pace", 1, 3).career.skills.pace === 45, "a 34-year-old gets exactly the same for three stars");
 
 // Lost points come back.
-const decayed = { ...c, skills: { ...c.skills, power: 41 } }; // stars worth 44, three lost
+const decayed = { ...c, skills: { ...c.skills, power: 41 } }; // stars worth 48, three or more lost
 const back = applyLevelResult(decayed, "power", 1, 2);
 check(back.career.skills.power === 43, `passing any level wins back one lost point per star (41 → ${back.career.skills.power})`);
 const back2 = applyLevelResult(back.career, "power", 1, 3);
-check(back2.career.skills.power === 44, "…never past what the stars are worth");
+check(back2.career.skills.power === 46, "…and again what the stars are worth");
 
 // Matches no longer give skill points: that lives in careerFlow, checked by the suite's own match tests.
 

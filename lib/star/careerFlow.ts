@@ -12,6 +12,7 @@ import { featsAfterMatch } from "./feats";
 import { brandsAfterMatch, brandsAfterSeason, sponsorPayFor } from "./sponsorDeals";
 import { withStars, ledgerAfterMatch, ledgerOf } from "./starPoints";
 import { computeBallonDorShortlist } from "./ballonDor";
+import { closeRivalSeason, rivalForSeason } from "./goldenRival";
 import type { CareerState, StarPlayer, Skills, Boot, Fixture, MatchStats, CupRun, Trophy, SeasonHistoryRow, LeagueSquad } from "./types";
 import {
   buildLeague, buildFixtures, playLeagueWeek, updateLeagueWithUserResult, sortLeague, mulberry32,
@@ -80,6 +81,7 @@ import { surname } from "./media/grammar";
 import { pickAfterMatch, pickAfterMissed } from "./managerMoments";
 import { MONEY_SIGN } from "./money";
 import { mechanicDef } from "./mechanics";
+import { paidRecoveryPerDay } from "./gemShop";
 import { lateEnergyBack, recoveryScale, resilienceInjuryScale } from "./gym/effect";
 
 export const SPONSOR_CATEGORIES = [
@@ -697,7 +699,7 @@ export function restRecoveryAfter(career: CareerState, settled: Fixture, fixture
   if (career.unlocks?.story && !career.unlocks.seen.includes("beat-can") && (career.careerStats?.appearances ?? 0) < 1) return 100;
   // Happiness decides how well you recover (relationships.ts, Mikey 4 Oct 2026).
   // The gym's Resilience (gym/effect.ts, behind its flag: x1 while it is off).
-  return days * dailyRecovery(ownsProperty, tier) * happinessEnergyFactor(happinessOf(career)) * recoveryScale(career);
+  return days * (dailyRecovery(ownsProperty, tier) + paidRecoveryPerDay()) * happinessEnergyFactor(happinessOf(career)) * recoveryScale(career);
 }
 
 export function creditMatchResult(
@@ -1730,6 +1732,7 @@ export function closeFinalSeason(career: CareerState, userWonBallonDor: boolean)
   return {
     ...career,
     ballonDorWins: career.ballonDorWins + (userWonBallonDor ? 1 : 0),
+    goldenRival: closeRivalSeason(career, userWonBallonDor, shortlist.entries[0]?.name),
     awards: honours.length > 0
       ? [...(career.awards ?? []), ...honours.map(h => ({ ...h, division: divisionOf(career) }))]
       : career.awards,
@@ -2145,6 +2148,10 @@ export function advanceSeason(
   } else {
     next.managerNews = null;
   }
+
+  // The rival for the Golden Ball: last season written down, this one started.
+  next.goldenRival = closeRivalSeason(career, userWonBallonDor, shortlist.entries[0]?.name);
+  next.goldenRival = rivalForSeason(next);
 
   // Seeded after the rest of the state is in place, because what you are in
   // depends on the season number, the qualification just computed and whether
