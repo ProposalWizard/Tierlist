@@ -13,7 +13,8 @@ export class View {
   readonly on = (f: () => void) => { this.ears.add(f); return () => { this.ears.delete(f); }; };
   readonly stamp = () => this.n;
   attach(world: HTMLElement | null, dots: HTMLElement | null) { this.world = world; this.dots = dots; if (world) this.paint(); }
-  size(w: number, h: number) { if (w === this.w && h === this.h) return; this.w = w; this.h = h; this.tell(); }
+  /** What was in the middle stays in the middle, unless `still` (a keyboard that came up). */
+  size(w: number, h: number, still = false) { if (w === this.w && h === this.h) return; const dx = this.w && !still ? (w - this.w) / 2 : 0, dy = this.h && !still ? (h - this.h) / 2 : 0; this.w = w; this.h = h; if (dx || dy) { this.x += dx; this.y += dy; this.paint(); } this.tell(); }
   private tell() { this.n++; this.ears.forEach((f) => f()); }
   private paint() {
     if (this.world) { this.world.style.transform = `translate(${this.x}px, ${this.y}px) scale(${this.k})`; this.world.dataset.far = this.k < 0.3 ? "2" : this.k < 0.6 ? "1" : "0"; }

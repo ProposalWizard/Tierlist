@@ -45,7 +45,74 @@
    "Everybody sits down."
   ]
  ],
- "sounds": [],
+ "sounds": [
+  {
+   "f": "02-working-it-out",
+   "at": 0,
+   "lufs": -28,
+   "to": "end",
+   "loop": true,
+   "duck": 4,
+   "in": 0.3,
+   "out": 0.6
+  },
+  {
+   "f": "crowd_night",
+   "at": 0,
+   "lufs": -31,
+   "to": "end",
+   "loop": true,
+   "duck": 4,
+   "in": 0.1,
+   "out": 0.5
+  },
+  {
+   "f": "run_one",
+   "at": "spot",
+   "lufs": -22,
+   "to": "spot",
+   "duck": 2,
+   "out": 0.1
+  },
+  {
+   "f": "kick_ball",
+   "at": "kick",
+   "lufs": -17,
+   "off": 0.62,
+   "duck": 0
+  },
+  {
+   "f": "crowd-groan",
+   "at": "ref",
+   "lufs": -25,
+   "off": 0.46,
+   "duck": 4,
+   "to": "ref",
+   "out": 0.2
+  },
+  {
+   "f": "net_ripple",
+   "at": "dive",
+   "lufs": -21,
+   "off": 1.2,
+   "duck": 1
+  },
+  {
+   "f": "gasp_crowd",
+   "at": "gone",
+   "lufs": -27,
+   "duck": 3
+  },
+  {
+   "f": "men_laugh",
+   "at": "sit",
+   "lufs": -28,
+   "off": 0.8,
+   "to": "sit",
+   "duck": 4,
+   "out": 0.4
+  }
+ ],
  "spell": {},
  "world": "cast",
  "size": [

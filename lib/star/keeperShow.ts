@@ -19,15 +19,15 @@
  *
  * Pure: no React, no canvas. CanvasMatch keeps one KeeperShow per chance and
  * asks `keeperShowFrame` each frame. Results are never touched, only how the
- * keeper and the caught ball are drawn. Behind Leo's switch ("keeperCatch",
- * lib/star/leoUpdate.ts); off = the old drawing, unchanged.
+ * keeper and the caught ball are drawn. On for everyone (Harry, card M37;
+ * "keeperCatch" in lib/star/leoUpdate.ts LEO_LIVE), always in the Natural look.
  */
 
 export type KeeperMove = "diveHigh" | "diveLow" | "chest" | "feet";
 export type KeeperEnding = "catch" | "parry" | "fumble" | "beaten";
 export type KeeperLook = "natural" | "broadcast" | "arcade";
 
-/** The looks Leo picks between (Settings → Updates → Leo's update → Keeper look). */
+/** The three looks Leo tried. The game plays "natural" only (leoUpdate.ts keeperLookChoice). */
 export const KEEPER_LOOKS: { id: KeeperLook; label: string; line: string }[] = [
   { id: "natural", label: "A · Natural", line: "Real time: dive, catch, land, get up, a small dust puff." },
   { id: "broadcast", label: "B · Broadcast", line: "A short slow-motion as the ball reaches him, a dust puff when he lands." },

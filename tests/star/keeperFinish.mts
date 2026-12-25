@@ -15,7 +15,7 @@
  */
 import { setConfig, cases, play, runCase, savePct, aimFor } from "./keeperFinish/harness.mts";
 import { mulberry32 } from "../../lib/star/season";
-import { defaultVersion } from "../../lib/star/gameplayVersion";
+import { oldKeeperFinish } from "../../lib/star/gameplayVersion";
 
 let failed = 0;
 const ok = (c: boolean, what: string) => { if (!c) { failed++; console.error(`  FAIL ${what}`); } else console.log(`  ✓ ${what}`); };
@@ -50,7 +50,7 @@ function fingerprint(): string {
 }
 
 console.log("\n1. OLD IS THE KEEPER FROM BEFORE");
-ok(defaultVersion("keeperFinish") === "new", "keeperFinish starts on New (Leo asked for it directly)");
+ok(!oldKeeperFinish(), "Keeper realism is on for everyone (Leo asked for it; card M36 removed the choice)");
 const fp = fingerprint();
 console.log(`  fingerprint (Old) ${fp}`);
 ok(OLD_HASH === "PENDING" || fp === OLD_HASH, `Old plays exactly the keeper from before (${fp} = ${OLD_HASH})`);

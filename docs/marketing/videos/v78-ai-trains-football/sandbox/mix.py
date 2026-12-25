@@ -28,6 +28,12 @@ def whoosh(secs=1.0):
     n = int(secs * SR); u = np.linspace(0, 1, n)[:, None]; lo, hi = band(n, 350, .6), band(n, 1800, .6); return (lo * (1 - u) + hi * u) * np.sin(np.pi * u ** .8) ** 2
 
 
+def power_down(secs=.95):
+    """a battery that gives up: a tone that falls and slows"""
+    n = int(secs * SR); u = np.arange(n) / n; f = 520 * (70 / 520) ** u ** .8; ph = 2 * np.pi * np.cumsum(f) / SR; x = (np.sin(ph) + .35 * np.sin(2 * ph) + .2 * np.sign(np.sin(ph))) * (1 - u) ** .7 * (1 - .5 * (np.sin(2 * np.pi * (9 - 5 * u) * u * secs) > .6)); return np.repeat((x / 1.5)[:, None], 2, 1).astype(np.float32)
+
+
+S['power-down'] = power_down()
 bed = band(N, 520, .8); tt = np.arange(N) / SR; bed *= (.8 + .2 * np.sin(tt * .5) * np.sin(tt * .17 + 1))[:, None]
 level = np.zeros(N, np.float32); t = 0.; M = {}; stage_level = [.006, .010, .015, .019, .026]     # the ground fills up as they get better
 for s in seg:
@@ -47,7 +53,7 @@ for s in seg:
         if s.get('goal') is not None:
             g = t + (s['goal'] - s['from']) / 30 / sp; put(S['goal-net'], g, .42)
             if not s.get('replay'):
-                st = s.get('stage', 0); put(S['crowd-groan' if s.get('own') else 'crowd-cheer-stadium'], g + .05, [.18, .26, .36, .44, .6][st]); i = int(g * SR); duck[i:i + int(2.2 * SR)] = .6
+                st = s.get('stage', 0); put(S['crowd-groan' if s.get('own') else 'crowd-cheer-stadium'], g + .05, [.18, .26, .36, .48, .95][st]); i = int(g * SR); duck[i:i + int(2.2 * SR)] = .6
     for z in s.get('sfx', []): put(S[z[0]], t + z[1], z[2])
     t += s['secs']
 
@@ -68,9 +74,13 @@ for name, a, b, g in E['music']:                       # name, from, to (seconds
     out = out[:n]; fd = min(SR, n // 3); out[-fd:] *= np.linspace(1, 0, fd, dtype=np.float32)[:, None]; i0 = int(a * SR); e = min(N, i0 + n); mus[i0:e] += out[:e - i0] * g
 VOICE = '--no-voice' not in sys.argv; vt = np.zeros((N, 2), np.float32); dip = np.ones(N, np.float32)
 for name, a in (E.get('voice', []) if VOICE else []):
-    v = snd(f'sfx/{name}.mp3'); v = v * (.13 / max(1e-4, float(np.sqrt((v[np.abs(v) > .02] ** 2).mean())))); i = int(a * SR); n = min(len(v), N - i)      # every line at the same loudness, under the cheer
-    if n > 0: vt[i:i + n] += v[:n]; dip[max(0, i - 3000):i + n + 6000] = .55
-mix = (mix + mus * duck[:, None]) * smooth(dip, SR // 5)[:, None] + vt; L = int(total * SR); fd = SR // 2; mix = mix[:L]; mix[-fd:] *= np.linspace(1, 0, fd, dtype=np.float32)[:, None]; mix = np.tanh(mix)
+    v = snd(f'sfx/{name}.mp3'); v = v * (.085 / max(1e-4, float(np.sqrt((v[np.abs(v) > .02] ** 2).mean())))); i = int(a * SR); n = min(len(v), N - i)      # every line at the same loudness, low: part of the ground, not a narrator
+    if n > 0: vt[i:i + n] += v[:n]; dip[max(0, i - 3000):i + n + 6000] = .8
+rest = (mix + mus * duck[:, None]) * smooth(dip, SR // 5)[:, None]
+if '--levels' in sys.argv:                              # how far the commentator stands out over everything else, line by line
+    for name, a in E.get('voice', []):
+        i = int(a * SR); w = slice(i, i + int(1.6 * SR)); r = lambda x: 20 * np.log10(1e-6 + float(np.sqrt((x[w] ** 2).mean()))); print(f'{name:12} at {a:6.1f} s: voice {r(vt):.0f} dB, everything else {r(rest):.0f} dB')
+mix = rest + vt; L = int(total * SR); fd = SR // 2; mix = mix[:L]; mix[-fd:] *= np.linspace(1, 0, fd, dtype=np.float32)[:, None]; mix = np.tanh(mix)
 OUT = 'final.mp4' if VOICE else 'final-no-commentator.mp4'; raw = D / 'mix.f32'; raw.write_bytes(mix.astype(np.float32).tobytes())
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(D / 'silent.mp4'), '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', str(raw), '-af', 'loudnorm=I=-15:TP=-1.5:LRA=9', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-movflags', '+faststart', str(D / OUT)], check=True)
+subprocess.run(['ffmpeg', '-v', 'error', '-y', *(['-f', 'concat', '-safe', '0', '-i', str(D / 'list.txt')] if (D / 'list.txt').exists() else ['-i', str(D / 'silent.mp4')]), '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', str(raw), '-map', '0:v', '-map', '1:a', '-af', 'loudnorm=I=-15:TP=-1.5:LRA=9', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-movflags', '+faststart', str(D / OUT)], check=True)
 raw.unlink(); print(OUT, f'{int(total // 60)}:{total % 60:04.1f}')

@@ -45,7 +45,99 @@
    "So he got himself sent off, before he came on."
   ]
  ],
- "sounds": [],
+ "sounds": [
+  {
+   "f": "02-working-it-out",
+   "at": 0,
+   "to": "off",
+   "lufs": -28,
+   "duck": 4,
+   "loop": true,
+   "in": 0.2,
+   "out": 0.5
+  },
+  {
+   "f": "crowd_hum",
+   "at": "hook",
+   "to": "unfit",
+   "lufs": -31,
+   "duck": 4,
+   "loop": true,
+   "in": 0.1,
+   "out": 0.2
+  },
+  {
+   "f": "men_laugh",
+   "at": "miss",
+   "off": 1.95,
+   "lufs": -23,
+   "duck": 4
+  },
+  {
+   "f": "steps_grass",
+   "at": "train",
+   "to": "train",
+   "lufs": -22,
+   "duck": 3,
+   "in": 0.05,
+   "out": 0.1
+  },
+  {
+   "f": "field_still",
+   "at": "train",
+   "to": "hold",
+   "lufs": -31,
+   "duck": 3,
+   "loop": true,
+   "in": 0.1,
+   "out": 0.2
+  },
+  {
+   "f": "crowd_hum",
+   "at": "phone",
+   "to": "phone",
+   "lufs": -31,
+   "duck": 4,
+   "loop": true,
+   "in": 0.1,
+   "out": 0.2
+  },
+  {
+   "f": "steps_grass",
+   "at": "phone",
+   "to": "phone",
+   "lufs": -25,
+   "duck": 3,
+   "in": 0.05,
+   "out": 0.1
+  },
+  {
+   "f": "crowd_hum",
+   "at": "toy",
+   "to": "off",
+   "lufs": -30,
+   "duck": 4,
+   "loop": true,
+   "in": 0.1,
+   "out": 0.4
+  },
+  {
+   "f": "whistle-full",
+   "at": "red",
+   "off": -0.05,
+   "lufs": -22,
+   "duck": 2,
+   "to": "red",
+   "out": 0.15
+  },
+  {
+   "f": "crowd-groan",
+   "at": "off",
+   "off": 0.1,
+   "lufs": -24,
+   "duck": 5
+  }
+ ],
  "spell": {},
  "world": "cast",
  "size": [

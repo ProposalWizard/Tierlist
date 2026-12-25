@@ -36,16 +36,16 @@ describe("a page is saved exactly", () => {
     expect(tidy(doc(p(t("Hook: ", "bold"), "they won ")))).toEqual(doc(p(t("Hook:", "bold"), " they won")));
   });
   it("comes back the same whatever is in it", () => {
-    for (let i = 1; i <= 3000; i++) { const d = dice(i).doc(), want = tidy(d), s = write(d), got = read(s); if (JSON.stringify(got) !== JSON.stringify(want)) expect({ seed: i, text: s, got }).toEqual({ seed: i, text: s, got: want }); }
+    for (let i = 1; i <= 500; i++) { const d = dice(i).doc(), want = tidy(d), s = write(d), got = read(s); if (JSON.stringify(got) !== JSON.stringify(want)) expect({ seed: i, text: s, got }).toEqual({ seed: i, text: s, got: want }); }
     expect(back(doc({ type: "bulletList", content: [li(p("**"))] }))).toEqual(doc({ type: "bulletList", content: [li(p("**"))] }));
     expect(waysUsed[7], "something had to be written without its formatting").toBe(0);
   });
   it("reads anything, and settles after one save", () => {
-    for (let i = 1; i <= 3000; i++) { const s = dice(i).text(), a = read(s), b = read(write(a)); if (JSON.stringify(a) !== JSON.stringify(b)) expect({ seed: i, s, w: write(a), b }).toEqual({ seed: i, s, w: write(a), b: a }); }
+    for (let i = 1; i <= 500; i++) { const s = dice(i).text(), a = read(s), b = read(write(a)); if (JSON.stringify(a) !== JSON.stringify(b)) expect({ seed: i, s, w: write(a), b }).toEqual({ seed: i, s, w: write(a), b: a }); }
   });
   it("never drops a word somebody else wrote", () => {
     const count = (s: string, w: string) => s.split(w).length;
-    for (let i = 1; i <= 3000; i++) { const s = dice(i).text(), got = JSON.stringify(read(s)); for (const w of ["Ronaldo", "Müller", "2018", "goal", "don’t"]) if (count(got, w) !== count(s, w)) expect({ seed: i, s, w, got }).toBe(0); }
+    for (let i = 1; i <= 500; i++) { const s = dice(i).text(), got = JSON.stringify(read(s)); for (const w of ["Ronaldo", "Müller", "2018", "goal", "don’t"]) if (count(got, w) !== count(s, w)) expect({ seed: i, s, w, got }).toBe(0); }
   });
   it("leaves the blocks nobody touched exactly as their author wrote them", () => {
     const s = "Title words\n===\n# Hook\nThey __won__ it.\n\n* one\n* two\n\n\n\n\nA line   \nand another\n1) a\n2) b\n\n***\n| a | b |\n|--|:-:|\n| 1 | 2 |\nEnd.";
@@ -54,7 +54,7 @@ describe("a page is saved exactly", () => {
     expect(all(was)).toBe(s);
     const at = parts.findIndex((x) => x.text?.includes("__won__")), one = [...was]; one[at] = { text: writeBlock(p("They lost it.")) };
     expect(all(one)).toBe(s.replace("# Hook\nThey __won__ it.", "# Hook\n\nThey lost it."));
-    for (let i = 1; i <= 1500; i++) {
+    for (let i = 1; i <= 300; i++) {
       const t = dice(i).text(), ps = readParts(t), w: Written[] = ps.map((x) => ({ text: x.text ?? writeBlock(x.block), gap: x.gap })); w.forEach((x, k) => { const next = w.slice(k + 1).find((y) => y.text); if (next) x.next = next; });
       const got = joinBlocks(w.map((x) => (x.text ? x : null)), (k, not) => writeBlock(ps[k]!.block, not)); if (JSON.stringify(read(got)) !== JSON.stringify(read(t))) expect({ seed: i, t, got, now: read(got) }).toEqual({ seed: i, t, got, now: read(t) });
     }

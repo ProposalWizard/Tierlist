@@ -24,10 +24,10 @@ export class Keeper {
     let last: Written | null = null; const parts = readParts(text); if (doc.childCount < parts.length) return;
     parts.forEach((p, i) => { if (!p.text) { if (p.text === null) last = null; return; } const w: Written = { text: p.text, gap: p.gap }; if (last) last.next = w; last = w; this.kept.set(doc.child(i), w); });
   }
-  /** The page as the text to save. */
-  text(doc: Node): string {
+  /** The page as the text to save. `quick` leaves out the last check, for a copy that is made while somebody types. */
+  text(doc: Node, quick = false): string {
     const list: (Written | null)[] = []; doc.forEach((n) => list.push(empty(n) ? null : this.of(n)));
-    const out = joinBlocks(list, (i, not) => writeBlock(doc.child(i).toJSON() as Block, not)), page = doc.toJSON() as Block;
+    const out = joinBlocks(list, (i, not) => writeBlock(doc.child(i).toJSON() as Block, not)); if (quick) return out; const page = doc.toJSON() as Block;
     // The words as they were typed can mean something else next to a new neighbour. Then the whole page is written afresh.
     return same(read(out), tidy(page)) ? out : write(page);
   }

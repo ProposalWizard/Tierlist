@@ -45,6 +45,36 @@ const fresh = (): CareerState => { const c = makeInitialCareer(player, [...PREMI
   check(setPieceTalkDue(markSetPieceTold(two, ["freeKicks"])) === null, "then nothing more");
 }
 {
+  // M22: a new career's corners. Said once Technique and Vision reach 70 AND the
+  // kick reaches the box, after the other chats, and only on the story order.
+  const base = makeInitialCareer(player, [...PREMIER_LEAGUE_CLUBS], "premier");
+  const at = (skills: Partial<CareerState["skills"]>, played = 1, over: Partial<CareerState> = {}): CareerState => ({
+    ...base, unlocks: { ...base.unlocks!, story: true }, status: "1st Team" as CareerState["status"],
+    skills: { ...base.skills, freeKick: 40, ...skills },
+    fixtures: base.fixtures.map((f, i) => (i < played ? { ...f, played: true } : f)),
+    setPieceTold: ["penalties", "freeKicks"], ...over,
+  });
+  const strong = { technique: 72, vision: 72, power: 80 };
+  const t = setPieceTalkDue(at(strong));
+  check(!!t && t.duties.join() === "corners" && t.lines.join(" ").includes("Corners are yours now"), "corners at 70: the manager says so");
+  check(!!t && !/\d/.test(t.lines.join(" ")), "and says no numbers");
+  check(setPieceTalkDue(at({ ...strong, vision: 69 })) === null, "Vision 69: not yet");
+  check(setPieceTalkDue(at({ ...strong, power: 20 })) === null, "a kick that falls short of the box: not yet");
+  check(setPieceTalkDue(at(strong, 0)) === null, "never before a first match");
+  check(setPieceTalkDue(markSetPieceTold(at(strong), ["corners"])) === null, "said once only");
+  const c = at(strong);
+  check(setPieceTalkDue({ ...c, unlocks: { ...c.unlocks!, story: undefined } }) === null, "an older career always had corners: no chat");
+  // All three at once: penalties, then free kicks, then corners, a match apart.
+  const all = at({ ...strong, freeKick: 99 }, 1, { setPieceTold: [], careerStats: { ...base.careerStats, goals: 20 } } as Partial<CareerState>);
+  let cur = all; const order: string[] = [];
+  for (let g = 1; g <= 3; g++) {
+    cur = { ...cur, fixtures: cur.fixtures.map((f, i) => (i < g ? { ...f, played: true } : f)) };
+    const d = setPieceTalkDue(cur); order.push(d?.duties.join() ?? "none"); if (d) cur = markSetPieceTold(cur, d.duties);
+    check(setPieceTalkDue(cur) === null, `match ${g}: one chat at a time`);
+  }
+  check(order.join() === "penalties,freeKicks,corners", `the corner chat waits its turn (${order.join()})`);
+}
+{
   const before = fresh(), after = { ...before, careerStats: { ...before.careerStats, goals: 1 } } as CareerState;
   const fx = before.fixtures[0];
   check(newsForMatch(before, after, fx, null).length === 1, "a first goal makes one piece of news");

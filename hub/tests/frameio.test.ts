@@ -51,4 +51,8 @@ describe("two new videos with one old number", () => {
     const { jobs } = sortOut([one(["Short Form"], f("023 - Red Card Rules - Short - v1.mp4", 1)), one(["Short Form"], f("023 - Who Invented The Offside Trap - Short - v1.mp4", 2)), one(["Short Form"], f("023 - Red Card Rules - Short - v2.mp4", 3))], [], now);
     expect(jobs.map((j: { video: { title: string }; versions: unknown[] }) => [j.video.title, j.versions.length])).toEqual([["Red Card Rules", 2], ["Who Invented The Offside Trap", 1]]);
   });
+  it("and so do two whose titles differ in one word", () => {
+    const { jobs } = sortOut([one(["Short Form"], f("032 - La Liga Winner - v1.mp4", 1)), one(["Short Form"], f("015 - La Liga Relegation - v1.mp4", 2)), one(["Short Form"], f("032 - La Liga Winner - v2.mp4", 3))], [], now);
+    expect(jobs.map((j: { video: { title: string }; versions: unknown[] }) => [j.video.title, j.versions.length])).toEqual([["La Liga Winner", 2], ["La Liga Relegation", 1]]);
+  });
 });

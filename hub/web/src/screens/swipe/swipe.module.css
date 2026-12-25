@@ -1,0 +1,120 @@
+/* ---- the wall of examples: the picture first ---- */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(222px, 1fr)); gap: 26px 18px; }
+.card { display: grid; gap: 9px; align-content: start; position: relative; text-decoration: none; border-radius: var(--r2); }
+.pic { position: relative; display: block; overflow: hidden; width: 100%; aspect-ratio: 4 / 3; border-radius: var(--r2); background: var(--soft2); color: #fff; }
+.pic > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pic > span { position: absolute; inset: 0; display: grid; place-items: center; }
+.pic > span svg { width: clamp(24px, 21%, 46px) !important; height: auto !important; aspect-ratio: 1; }
+.pic > u { position: absolute; right: 6px; bottom: 6px; padding: 1px 6px; border-radius: 5px; background: #000c; font: 600 13px/1.45 var(--body); text-decoration: none; font-variant-numeric: tabular-nums; }
+.words { display: grid; gap: 4px; padding-bottom: 4px; }
+.card h3 { font: 600 16px/1.3 var(--body); text-wrap: pretty; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (hover: hover) { .card:hover h3 { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; } }
+.card:focus-visible { outline-offset: -3px; border-radius: var(--r2); }
+.meta { display: flex; align-items: center; gap: 7px; font-size: 14px; color: var(--dim); min-height: 21px; }
+.meta > span { flex: 0 1 auto; }
+.said { font-size: 14px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.read { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; flex: none !important; color: var(--good); font-weight: 500; }
+.read svg { width: 15px; height: 15px; }
+.line { display: flex; align-items: center; gap: 12px; margin: -4px 0 18px; }
+.tabs { margin-bottom: 18px; }
+
+/* ---- one example ---- */
+.one { display: grid; grid-template: "play saw" auto "mine saw" 1fr / minmax(0, 300px) minmax(0, 1fr); gap: 20px 28px; align-items: start; }
+.one.flat { grid-template-columns: minmax(0, 408px) minmax(0, 1fr); }
+/* Not written up yet: our own note moves up beside the video. */
+.one.bare { grid-template-areas: "play saw" "play mine"; }
+.play { grid-area: play; display: grid; gap: 10px; }
+.saw { grid-area: saw; display: grid; gap: 18px; align-content: start; overflow-wrap: anywhere; }
+.mine { grid-area: mine; display: grid; gap: 14px; }
+.screen { position: relative; width: 100%; aspect-ratio: 9 / 16; border-radius: var(--r2); overflow: hidden; background: #000; display: grid; }
+.flat .screen { aspect-ratio: 16 / 9; }
+.screen > iframe, .screen > video { width: 100%; height: 100%; border: 0; position: absolute; inset: 0; background: #000; }
+.screen > button { position: absolute; inset: 0; }
+.screen > button:focus-visible { outline-offset: -4px; outline-color: #fff; }
+.screen .cover { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+.screen .cover > span { display: none; }
+.start { position: absolute; top: calc(50% - 33px); left: calc(50% - 33px); width: 66px; height: 66px; border-radius: 50%; background: #000b; color: #fff; display: grid; place-items: center; }
+.start svg { width: 28px; height: 28px; margin-left: 4px; }
+@media (hover: hover) { .screen > button:hover .start { background: #000; } }
+.shot { display: block; border-radius: var(--r2); overflow: hidden; background: var(--soft2); }
+.shot img { width: 100%; max-height: 62dvh; object-fit: contain; }
+.by { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 14px; color: var(--dim); }
+.by a { font-weight: 500; }
+.saw h3 { font-size: 17px; margin-bottom: 6px; }
+.saw h3 + p { white-space: pre-line; }
+.big { font: 600 18px/1.4 var(--body); white-space: pre-line; }
+.big.long { font-size: 16px; font-weight: 500; line-height: 1.5; }
+.beats { display: grid; gap: 2px; }
+.beats li > :is(button, div) { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; align-items: baseline; width: 100%; padding: 6px 0; line-height: 1.45; }
+.beats li > button { width: calc(100% + 16px); margin-inline: -8px; padding-inline: 8px; border-radius: 7px; }
+.beats b { font-weight: 500; color: var(--dim); font-variant-numeric: tabular-nums; font-size: 14px; }
+.beats button b { color: var(--act); text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .beats button:hover { background: var(--soft); } }
+.beats li > .whole { display: block; }
+.points { display: grid; gap: 7px; }
+.points li { padding-left: 17px; position: relative; }
+.points li.dot::before { content: ""; position: absolute; left: 2px; top: .6em; width: 6px; height: 6px; border-radius: 50%; background: var(--act); }
+.points li:not(.dot) { padding-left: 0; }
+.more { font-size: 14px; }
+.more summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.more p { white-space: pre-line; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.used { display: grid; gap: 4px; }
+.used a { display: flex; gap: 8px; min-height: 36px; align-items: center; }
+.used b { font-variant-numeric: tabular-nums; }
+
+.file { display: flex; align-items: center; gap: 8px; width: 100%; color: var(--ink); text-align: left; }
+.file > span:first-of-type { flex: 1; }
+/* ---- tags ---- */
+.tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 5px 6px; min-height: 44px; border: 1px solid var(--edge); border-radius: var(--r); background: var(--raise); }
+.tags:focus-within { outline: 3px solid var(--act); outline-offset: 0; border-color: transparent; }
+.tags > span { display: inline-flex; align-items: center; gap: 2px; padding-left: 9px; border-radius: 6px; background: var(--soft2); font-size: 15px; min-height: 32px; max-width: 100%; }
+.tags > span > button { width: 30px; height: 32px; display: grid; place-items: center; color: var(--dim); }
+.tags > span svg { width: 14px; height: 14px; }
+.tags input { flex: 1 1 90px; min-height: 32px; border: 0; background: none; padding: 0 6px; }
+.tags input:focus-visible { outline: none; }
+
+/* ---- saving one ---- */
+.found { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px; border-radius: var(--r2); background: var(--soft); }
+.found .pic { border-radius: 7px; }
+.found p { overflow-wrap: anywhere; }
+.found b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 600; }
+.drop { display: grid; gap: 10px; justify-items: center; text-align: center; padding: 18px 16px; border: 1.5px dashed var(--edge); border-radius: var(--r2); color: var(--dim); }
+.help { display: flex; gap: 7px; align-items: flex-start; }
+.help svg { flex: none; margin-top: 3px; }
+.phone { display: none; }
+.dropping { border-color: var(--act); background: var(--wash); color: var(--ink); }
+.over { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 86%, transparent); border: 4px solid var(--act); font: 700 26px/1.2 var(--head); pointer-events: none; }
+
+/* ---- shown beside a script or on a whiteboard, and picked from ---- */
+.mini { position: relative; display: grid; gap: 7px; }
+.mini > button:first-of-type { display: grid; gap: 7px; border-radius: var(--r2); }
+.mini b { font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.mini p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.off { position: absolute !important; top: 6px; right: 6px; background: #000b !important; color: #fff !important; }
+.picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 16px 14px; }
+.pickme { position: relative; display: grid; gap: 7px; align-content: start; cursor: pointer; border-radius: var(--r2); }
+.pickme input { position: absolute; top: 8px; left: 8px; z-index: 3; appearance: none; width: 28px; height: 28px; margin: 0; border: 2px solid #fff; border-radius: 7px; background: #0009; display: grid; place-items: center; cursor: pointer; }
+.pickme input:checked { background: var(--act); border-color: var(--onact); }
+.pickme input:checked::after { content: ""; width: 14px; height: 8px; margin-top: -4px; border: solid var(--onact); border-width: 0 0 3px 3px; transform: rotate(-45deg); }
+.pickme:has(:checked) .pic { box-shadow: 0 0 0 3px var(--act); }
+.pickme:has(:focus-visible) { outline: 3px solid var(--act); outline-offset: 4px; }
+.pickme input:focus-visible { outline: none; }
+.pickme b { font: 500 15px/1.3 var(--body); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+
+@media (max-width: 860px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+  .card h3 { font-size: 15px; }
+  .picks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .one, .one.flat { grid-template: "play" auto "saw" auto "mine" auto / minmax(0, 1fr); gap: 20px; }
+  .one:not(.flat) .screen { width: auto; height: min(48dvh, 460px); justify-self: center; max-width: 100%; }
+  .one.bare { grid-template-areas: "play" "saw" "mine"; }
+  .beats li > :is(button, div) { grid-template-columns: 78px minmax(0, 1fr); }
+  /* Nothing can be dropped on a phone, so there is only the button. */
+  .drop:not(:has(.file)) { border: 0; padding: 0; justify-items: stretch; }
+  .computer { display: none; }
+  .phone { display: inline; }
+  .tabs { margin-bottom: 14px; }
+  .half { flex: 1 1 auto; padding-inline: 11px !important; white-space: nowrap; }
+}
+@media (max-width: 380px) { .half { font-size: 15px !important; } .half svg { display: none; } }

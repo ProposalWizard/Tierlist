@@ -21,15 +21,13 @@ import { BarButton, BottomBar, Chev, ScreenShell, useClubTheme } from "./ui";
  *  The old views left: Table (the same as All leagues), Fixtures (the phone's
  *  Fixtures & results app), Scout (a message from the gaffer), Awards (Goals
  *  and Assists show it), Squad (the phone's Squad app). */
-export default function MatchWeek({ career, hud, nextFixture, onBack, onPlay, onHelp, bar }: {
+export default function MatchWeek({ career, hud, nextFixture, onBack, onPlay, bar }: {
   career: CareerState;
   /** The top HUD, so energy never leaves. */
   hud: React.ReactNode;
   nextFixture: Fixture | null;
   onBack: () => void;
   onPlay: () => void;
-  /** The "?": replays this page's pointer tour (same as the dashboard's "?"). */
-  onHelp?: () => void;
   /** The game's own bottom bar (MainBar.tsx). Given: it replaces Back · Alerts ·
    *  Play (master plan 1, 22 Oct 2026), and the bell moves up beside the title. */
   bar?: React.ReactNode;
@@ -67,9 +65,6 @@ export default function MatchWeek({ career, hud, nextFixture, onBack, onPlay, on
             <span aria-hidden className="absolute -inset-[9px]" />🔔
             {rung && <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-500" />}
           </button>
-          {onHelp && (
-            <button onClick={onHelp} data-help-button aria-label="Help — show me around" className="kib-press relative flex h-[22px] w-[22px] shrink-0 items-center justify-center bg-gray-600 text-[14px] font-black leading-none text-amber-300 hover:bg-gray-500" style={{ borderRadius: 3 }}><span aria-hidden className="absolute -inset-[9px]" />?</button>
-          )}
         </div>
         <WorldPane career={career} />
       </div>

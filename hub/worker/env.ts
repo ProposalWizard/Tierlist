@@ -6,6 +6,8 @@ export interface Env {
   SITE: string;
   /** The master secret. Everything sealed or signed comes from it. */
   HUB_SECRET: string;
+  /** "paid" once the account is on Cloudflare's $5 plan, which has no daily stop. */
+  PLAN?: string;
   /** Only there while the deploy script sets the hub up. */
   HUB_SETUP_KEY?: string;
   /** Only on a developer's machine: where the pretend platforms answer. */

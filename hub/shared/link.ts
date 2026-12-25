@@ -85,6 +85,15 @@ export function openWeb(link: string): boolean {
   return u.protocol === "https:" && !u.username && !u.password && (u.port === "" || u.port === "443") && /^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z][a-z0-9-]*$/.test(h) && !INSIDE.test(h);
 }
 
+/**
+ * Does this link lead to the hub itself? Its own server must never be sent to ask itself, whatever a link or a redirect says.
+ * On workers.dev everything in the same account is ours too, like the copy we test on.
+ */
+export function ourOwn(link: string, site: string): boolean {
+  const host = (l: string) => new URL(l).hostname.toLowerCase().replace(/\.$/, "");
+  try { const h = host(link), s = host(site), home = /(?:^|\.)([^.]+\.workers\.dev)$/.exec(s)?.[1]; return h === s || (!!home && (h === home || h.endsWith(`.${home}`))); } catch { return false; }
+}
+
 /** A player that can sit inside our page, when the site allows it. `dark` only changes how a post on X looks. */
 export function embedOf(link: string, o: { dark?: boolean; from?: number } = {}): { src: string; tall: boolean } | null {
   const id = idFromLink(link), site = siteOf(link), from = o.from ? Math.floor(o.from) : 0; if (!id) return null;

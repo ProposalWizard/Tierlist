@@ -6,6 +6,7 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import type { Role } from "../../shared/lists";
 import type * as T from "../../shared/types";
+import type { Meter } from "./meter";
 import { clockOf, dayOf, isClock, isDay, momentOf } from "../../shared/time";
 import { one, Table, type Db, type Val } from "./db";
 
@@ -26,15 +27,17 @@ export class Oops extends Error { readonly code: Trouble; constructor(code: Trou
 export const oops = (code: Trouble, message: string) => new Oops(code, message);
 
 /* ---------------------------------------------------------------- areas a screen can watch */
-export type Area = "videos" | "files" | "docs" | "boards" | "swipes" | "notes" | "posts" | "accounts" | "results" | "partners" | "asks" | "people" | "settings" | "events" | "comments";
+export type Area = "videos" | "files" | "docs" | "boards" | /* what lies on a whiteboard; changes often */ "things" | "swipes" | "notes" | "posts" | "accounts" | "results" | "partners" | "asks" | "people" | "settings" | "events" | "comments";
 
 /** What the outside world gives the rules. */
 export interface Outside {
   now(): number;
   /** The site's address, without a slash at the end. */
   site: string;
-  /** A signed link to a file that runs out. */
-  link(f: { key: string }, o?: { download?: boolean }): string;
+  /** A signed link to a file that runs out. `as`: the name the file gets when it is downloaded. */
+  link(f: { key: string }, o?: { download?: boolean; as?: string }): string;
+  /** What the database has cost today, and whether the account is on Cloudflare's paid plan, which has no daily stop. */
+  meter?(): Meter; paid?: boolean;
 }
 
 export interface Tables {
@@ -77,8 +80,8 @@ export class Ctx {
 
   /* what changed */
   touch(...a: Area[]) { for (const x of a) this.changed.add(x); }
-  event(kind: string, e: { text?: string | null; videoId?: string | null; postId?: string | null; accountId?: string | null; data?: Record<string, unknown> | null } = {}) {
-    const row: NewEvent = { at: this.now, kind, by: this.who.personId, via: this.who.via, label: this.who.label, text: e.text ?? null, videoId: e.videoId ?? null, postId: e.postId ?? null, accountId: e.accountId ?? null, data: e.data ?? null };
+  event(kind: string, e: { text?: string | null; videoId?: string | null; postId?: string | null; accountId?: string | null; data?: Record<string, unknown> | null; /** Who did it, when it isn't who is asking: the person whose upload just finished. */ who?: T.EventBy } = {}) {
+    const by = e.who ?? this.who, row: NewEvent = { at: this.now, kind, by: by.personId, via: by.via, label: by.label, text: e.text ?? null, videoId: e.videoId ?? null, postId: e.postId ?? null, accountId: e.accountId ?? null, data: e.data ?? null };
     const id = one<{ id: number }>(this.db, "INSERT INTO events (at,kind,by,via,label,text,videoId,postId,accountId,data) VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id",
       row.at, row.kind, row.by, row.via, row.label, row.text, row.videoId, row.postId, row.accountId, row.data ? JSON.stringify(row.data) : null)!.id;
     this.events.push({ id, ...row }); this.touch("events");
@@ -110,6 +113,8 @@ export interface Opts {
   site?: true;
   /** Only the hub's own clock and server. */
   hub?: true;
+  /** A question that is cheap and moves by itself: its answer is never kept for the next one who asks. */
+  fresh?: true;
 }
 export interface Def<S extends z.ZodType = z.ZodType, R = unknown> { type: "action" | "query"; args: S; opts: Opts; run: (c: Ctx, a: z.output<S>) => R; areas: Area[] }
 export function action<S extends z.ZodType, R>(args: S, opts: Opts, run: (c: Ctx, a: z.output<S>) => R): Def<S, R> & { type: "action" } { return { type: "action", args, opts, run, areas: [] }; }

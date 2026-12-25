@@ -26,7 +26,10 @@ applyHitboxDials(HITBOX_DEFAULTS);
 
 // 1. Old is Old.
 setHitboxes("old");
-const OLD_HASH = "7bae47a8"; // recorded 14 Oct 2026 on the engine before the switch existed
+// Recorded 14 Oct 2026 on the engine before the switch existed: 7bae47a8. Re-recorded
+// Dec 2026 (card M17, longShot.ts: your own long shot goes wider and he reads it
+// better). With LONG_SHOT.from past the pitch the hash is 7bae47a8 again.
+const OLD_HASH = "9c15a0cc";
 console.log("OLD IS THE ENGINE FROM BEFORE");
 const fp = hitboxFingerprint();
 check(fp === OLD_HASH, `1,200 seeded crosses, shots and passes give the same hash as before (${fp})`);

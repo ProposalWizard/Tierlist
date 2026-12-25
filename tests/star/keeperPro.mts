@@ -17,6 +17,7 @@ import { keeperFingerprint, KEEPER_FINGERPRINT_BEFORE } from "./keeperPro/finger
 import * as E from "../../lib/star/canvasEngine";
 import * as B from "../../lib/star/keeperBrain";
 import { mulberry32 } from "../../lib/star/season";
+import { keeperFinishOffForTests } from "../../lib/star/gameplayVersion";
 
 let failed = 0;
 const ok = (c: boolean, what: string) => { if (!c) { failed++; console.error(`  FAIL ${what}`); } else console.log(`  ✓ ${what}`); };
@@ -30,7 +31,7 @@ const store = new Map<string, string>();
 console.log("\nOLD IS THE KEEPER FROM BEFORE");
 store.set("star-gameplay-keeperPro", "old");
 // Keeper realism (round 16, default New) is its own layer, measured in keeperFinish.mts.
-store.set("star-gameplay-keeperFinish", "old");
+keeperFinishOffForTests(true);
 {
   const f = keeperFingerprint();
   ok(f.hash === KEEPER_FINGERPRINT_BEFORE, `1,224 seeded shots give the same hash as before Keeper pro (${f.hash})`);

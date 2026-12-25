@@ -3383,6 +3383,48 @@
     "footHeight": "height: Wikidata Q85317544 (P2048), same data as Wikipedia infobox; foot: EA player data and fotmob.com/players/1119687 (25 Dec 2026)"
    },
    "confidence": "low"
+  },
+  "Issa Doumbia": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "curly-short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 187,
+   "source": {
+    "photo": "https://img.uefa.com/imgml/TP/players/1/2027/324x324/250208842.jpg",
+    "photoPage": "https://www.uefa.com/uefachampionsleague/clubs/players/250208842/",
+    "footHeight": "height: Wikipedia and EA player data (fotmob.com/players/1339345 says 185) (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1339345 (25 Dec 2026)"
+   },
+   "confidence": "high"
+  },
+  "Luis Guilherme Lira dos Santos": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "curly-short",
+   "facialHair": "goatee",
+   "foot": "left",
+   "heightCm": 175,
+   "source": {
+    "photo": "https://img.uefa.com/imgml/TP/players/1/2027/324x324/250216956.jpg",
+    "photoPage": "https://www.uefa.com/uefachampionsleague/clubs/players/250216956/",
+    "footHeight": "height: EA player data and fotmob.com/players/1458757 (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1458757 (25 Dec 2026)"
+   },
+   "confidence": "high"
+  },
+  "Nestory Irankunda": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "afro",
+   "facialHair": "goatee",
+   "foot": "right",
+   "heightCm": 175,
+   "source": {
+    "photo": "https://img.uefa.com/imgml/TP/players/1/2027/324x324/250198116.jpg",
+    "photoPage": "https://www.uefa.com/uefachampionsleague/clubs/players/250198116/",
+    "footHeight": "height: EA player data and fotmob.com/players/1327214 (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1327214 (25 Dec 2026)"
+   },
+   "confidence": "high"
   }
  },
  "Aston Villa": {
@@ -5371,6 +5413,34 @@
     "footHeight": "height: fotmob.com and eredivisie.nl (checked 25 Dec 2026); foot: fotmob.com and squawka.com (25 Dec 2026)"
    },
    "confidence": "high"
+  },
+  "Nacho Ferri": {
+   "skinTone": "light",
+   "hairColour": "black",
+   "hairStyle": "curly-short",
+   "facialHair": "goatee",
+   "foot": "right",
+   "heightCm": 192,
+   "source": {
+    "photo": "https://img.uefa.com/imgml/TP/players/1/2027/324x324/250176378.jpg",
+    "photoPage": "https://www.uefa.com/uefachampionsleague/clubs/players/250176378/",
+    "footHeight": "height: EA player data and fotmob.com/players/1382019 (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1382019 (25 Dec 2026)"
+   },
+   "confidence": "high"
+  },
+  "Florian Kastenmeier": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "beard",
+   "foot": "right",
+   "heightCm": 192,
+   "source": {
+    "photo": "https://img.uefa.com/imgml/TP/players/1/2027/324x324/250225049.jpg",
+    "photoPage": "https://www.uefa.com/uefachampionsleague/clubs/players/250225049/",
+    "footHeight": "height: EA player data and fotmob.com/players/1032824 (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1032824 (25 Dec 2026)"
+   },
+   "confidence": "high"
   }
  },
  "Lille": {
@@ -5935,6 +6005,20 @@
     "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: fotmob.com/players/1391440 (25 Dec 2026)"
    },
    "confidence": "low"
+  },
+  "Odin Bjørtuft": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "quiff",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 188,
+   "source": {
+    "photo": "https://images.fotmob.com/image_resources/playerimages/917774.png",
+    "photoPage": "https://www.fotmob.com/players/917774/odin-luras-bjortuft",
+    "footHeight": "height: EA player data and fotmob.com/players/917774 (checked 25 Dec 2026); foot: EA player data (25 Dec 2026)"
+   },
+   "confidence": "high"
   }
  },
  "Napoli": {
@@ -7063,6 +7147,34 @@
     "footHeight": "height: Wikidata Q19613570 (P2048), same data as Wikipedia infobox; foot: fotmob.com (25 Dec 2026)"
    },
    "confidence": "high"
+  },
+  "Archie Brown": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "twists-or-dreads",
+   "facialHair": "goatee",
+   "foot": "left",
+   "heightCm": 190,
+   "source": {
+    "photo": "https://img.uefa.com/imgml/TP/players/1/2027/324x324/250135831.jpg",
+    "photoPage": "https://www.uefa.com/uefachampionsleague/clubs/players/250135831/",
+    "footHeight": "height: fotmob.com/players/1113704 and sofascore.com (checked 25 Dec 2026); foot: fotmob.com/players/1113704 and sofascore.com (25 Dec 2026)"
+   },
+   "confidence": "high"
+  },
+  "Oğuz Aydın": {
+   "skinTone": "olive",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "beard",
+   "foot": "right",
+   "heightCm": 183,
+   "source": {
+    "photo": "https://img.uefa.com/imgml/TP/players/1/2027/324x324/250118077.jpg",
+    "photoPage": "https://www.uefa.com/uefachampionsleague/clubs/players/250118077/",
+    "footHeight": "height: EA player data and fotmob.com/players/1092015 (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1092015 (25 Dec 2026)"
+   },
+   "confidence": "high"
   }
  },
  "Shakhtar": {
@@ -7345,6 +7457,34 @@
     "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1054024 (25 Dec 2026)"
    },
    "confidence": "low"
+  },
+  "Lassina Traoré": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "twists-or-dreads",
+   "facialHair": "goatee",
+   "foot": "right",
+   "heightCm": 183,
+   "source": {
+    "photo": "https://img.uefa.com/imgml/TP/players/1/2027/324x324/250128222.jpg",
+    "photoPage": "https://www.uefa.com/uefachampionsleague/clubs/players/250128222/",
+    "footHeight": "height: EA player data and fotmob.com/players/850858 (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/850858 (25 Dec 2026)"
+   },
+   "confidence": "high"
+  },
+  "Oleg Ocheretko": {
+   "skinTone": "fair",
+   "hairColour": "brown",
+   "hairStyle": "buzz",
+   "facialHair": "none",
+   "foot": "left",
+   "heightCm": 181,
+   "source": {
+    "photo": "https://img.uefa.com/imgml/TP/players/1/2027/324x324/250134776.jpg",
+    "photoPage": "https://www.uefa.com/uefachampionsleague/clubs/players/250134776/",
+    "footHeight": "height: EA player data and fotmob.com/players/1192419 (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1192419 (25 Dec 2026)"
+   },
+   "confidence": "high"
   }
  },
  "Galatasaray": {
@@ -7627,6 +7767,20 @@
     "footHeight": "height: Wikidata Q26838147 (P2048), same data as Wikipedia infobox; foot: EA player data and fotmob.com/players/834032 (25 Dec 2026)"
    },
    "confidence": "low"
+  },
+  "Roland Sallai": {
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 183,
+   "source": {
+    "photo": "https://img.uefa.com/imgml/TP/players/1/2027/324x324/250065179.jpg",
+    "photoPage": "https://www.uefa.com/uefachampionsleague/clubs/players/250065179/",
+    "footHeight": "height: EA player data and fotmob.com/players/583601 (checked 25 Dec 2026); foot: EA player data (fotmob.com/players/583601: both) (25 Dec 2026)"
+   },
+   "confidence": "high"
   }
  },
  "Slavia Praha": {
@@ -7909,6 +8063,90 @@
     "footHeight": "height: not found; foot: EA player data (25 Dec 2026)"
    },
    "confidence": "low"
+  },
+  "Jakub Markovič": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "short",
+   "facialHair": "beard",
+   "foot": "right",
+   "heightCm": 187,
+   "source": {
+    "photo": "https://img.uefa.com/imgml/TP/players/1/2027/324x324/250115748.jpg",
+    "photoPage": "https://www.uefa.com/uefachampionsleague/clubs/players/250115748/",
+    "footHeight": "height: fotmob.com/players/1085744 and sportschau.de (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1085744 (25 Dec 2026)"
+   },
+   "confidence": "high"
+  },
+  "Tomáš Vlček": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "goatee",
+   "foot": "right",
+   "heightCm": 182,
+   "source": {
+    "photo": "https://img.uefa.com/imgml/TP/players/1/2027/324x324/250115749.jpg",
+    "photoPage": "https://www.uefa.com/uefachampionsleague/clubs/players/250115749/",
+    "footHeight": "height: fotmob.com/players/979540 (EA player data: 181 to 183) (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/979540 (25 Dec 2026)"
+   },
+   "confidence": "high"
+  },
+  "Michal Sadílek": {
+   "skinTone": "light",
+   "hairColour": "brown",
+   "hairStyle": "short",
+   "facialHair": "goatee",
+   "foot": "left",
+   "heightCm": 169,
+   "source": {
+    "photo": "https://img.uefa.com/imgml/TP/players/1/2027/324x324/250077931.jpg",
+    "photoPage": "https://www.uefa.com/uefachampionsleague/clubs/players/250077931/",
+    "footHeight": "height: EA player data and fotmob.com/players/806551 (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/806551 (25 Dec 2026)"
+   },
+   "confidence": "high"
+  },
+  "Oskar Kubiak": {
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "left",
+   "heightCm": 173,
+   "source": {
+    "photo": "https://img.uefa.com/imgml/TP/players/1/2027/324x324/250223130.jpg",
+    "photoPage": "https://www.uefa.com/uefachampionsleague/clubs/players/250223130/",
+    "footHeight": "height: EA player data and bundesliga.com (statshub.com says 183) (checked 25 Dec 2026); foot: EA player data and statshub.com (25 Dec 2026)"
+   },
+   "confidence": "high"
+  },
+  "Wiktor Nowak": {
+   "skinTone": "fair",
+   "hairColour": "brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 187,
+   "source": {
+    "photo": "https://img.uefa.com/imgml/TP/players/1/2027/324x324/250212505.jpg",
+    "photoPage": "https://www.uefa.com/uefachampionsleague/clubs/players/250212505/",
+    "footHeight": "height: EA player data and fotmob.com/players/1395322 (checked 25 Dec 2026); foot: EA player data and aiscore.com (25 Dec 2026)"
+   },
+   "confidence": "high"
+  },
+  "Emmanuel Ayaosi": {
+   "skinTone": "dark",
+   "hairColour": "black",
+   "hairStyle": "curly-short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 172,
+   "source": {
+    "photo": "https://img.uefa.com/imgml/TP/players/1/2027/324x324/250223128.jpg",
+    "photoPage": "https://www.uefa.com/uefachampionsleague/clubs/players/250223128/",
+    "footHeight": "height: statshub.com and africatopsports.com (checked 25 Dec 2026); foot: EA player data and statshub.com (25 Dec 2026)"
+   },
+   "confidence": "high"
   }
  },
  "Slovan Bratislava": {
@@ -9051,6 +9289,48 @@
     "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: EA player data (25 Dec 2026)"
    },
    "confidence": "low"
+  },
+  "Andrés Andrade": {
+   "skinTone": "tan",
+   "hairColour": "black",
+   "hairStyle": "curly-short",
+   "facialHair": "beard",
+   "foot": "left",
+   "heightCm": 187,
+   "source": {
+    "photo": "https://img.uefa.com/imgml/TP/players/1/2027/324x324/250133203.jpg",
+    "photoPage": "https://www.uefa.com/uefachampionsleague/clubs/players/250133203/",
+    "footHeight": "height: EA player data and fotmob.com/players/688449 (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/688449 (25 Dec 2026)"
+   },
+   "confidence": "high"
+  },
+  "Kasper Jørgensen": {
+   "skinTone": "light",
+   "hairColour": "light-brown",
+   "hairStyle": "quiff",
+   "facialHair": "beard",
+   "foot": "right",
+   "heightCm": 188,
+   "source": {
+    "photo": "https://img.uefa.com/imgml/TP/players/1/2027/324x324/250116667.jpg",
+    "photoPage": "https://www.uefa.com/uefachampionsleague/clubs/players/250116667/",
+    "footHeight": "height: fotmob.com/players/1029360 and ESPN (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1029360 (25 Dec 2026)"
+   },
+   "confidence": "high"
+  },
+  "Robert Ljubičić": {
+   "skinTone": "light",
+   "hairColour": "brown",
+   "hairStyle": "long",
+   "facialHair": "stubble",
+   "foot": "left",
+   "heightCm": 178,
+   "source": {
+    "photo": "https://img.uefa.com/imgml/TP/players/1/2027/324x324/250143322.jpg",
+    "photoPage": "https://www.uefa.com/uefachampionsleague/clubs/players/250143322/",
+    "footHeight": "height: EA player data and fotmob.com/players/939430 (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/939430 (25 Dec 2026)"
+   },
+   "confidence": "high"
   }
  },
  "Como": {
@@ -9911,6 +10191,76 @@
     "footHeight": "height: EA player data (FC 22) (checked 25 Dec 2026); foot: EA player data (FC 22) (25 Dec 2026)"
    },
    "confidence": "high"
+  },
+  "Arild Østbø": {
+   "skinTone": "fair",
+   "hairColour": "blonde",
+   "hairStyle": "short",
+   "facialHair": "beard",
+   "foot": "right",
+   "heightCm": 183,
+   "source": {
+    "photo": "https://img.uefa.com/imgml/TP/players/1/2027/324x324/1905505.jpg",
+    "photoPage": "https://www.uefa.com/uefachampionsleague/clubs/players/1905505/",
+    "footHeight": "height: EA player data and fotmob.com/players/119598 (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/119598 (25 Dec 2026)"
+   },
+   "confidence": "high"
+  },
+  "Kristoffer Askildsen": {
+   "skinTone": "fair",
+   "hairColour": "brown",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": "right",
+   "heightCm": 190,
+   "source": {
+    "photo": "https://img.uefa.com/imgml/TP/players/1/2027/324x324/250117864.jpg",
+    "photoPage": "https://www.uefa.com/uefachampionsleague/clubs/players/250117864/",
+    "footHeight": "height: EA player data and fotmob.com/players/964535 (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/964535 (25 Dec 2026)"
+   },
+   "confidence": "high"
+  },
+  "Zlatko Tripić": {
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "beard",
+   "foot": "right",
+   "heightCm": 182,
+   "source": {
+    "photo": "https://img.uefa.com/imgml/TP/players/1/2027/324x324/250051338.jpg",
+    "photoPage": "https://www.uefa.com/uefachampionsleague/clubs/players/250051338/",
+    "footHeight": "height: EA player data and fotmob.com/players/279191 (checked 25 Dec 2026); foot: EA player data (fotmob.com/players/279191: both) (25 Dec 2026)"
+   },
+   "confidence": "high"
+  },
+  "Erik Botheim": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "long",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 187,
+   "source": {
+    "photo": "https://img.uefa.com/imgml/TP/players/1/2027/324x324/250102068.jpg",
+    "photoPage": "https://www.uefa.com/uefachampionsleague/clubs/players/250102068/",
+    "footHeight": "height: Wikipedia and EA player data (fotmob.com/players/741561 says 180) (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/741561 (25 Dec 2026)"
+   },
+   "confidence": "medium"
+  },
+  "Peter Christiansen": {
+   "skinTone": "fair",
+   "hairColour": "brown",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": "right",
+   "heightCm": 175,
+   "source": {
+    "photo": "https://img.uefa.com/imgml/TP/players/1/2027/324x324/250145630.jpg",
+    "photoPage": "https://www.uefa.com/uefachampionsleague/clubs/players/250145630/",
+    "footHeight": "height: EA player data and fotmob.com/players/955759 (checked 25 Dec 2026); foot: EA player data (25 Dec 2026)"
+   },
+   "confidence": "high"
   }
  },
  "Sabah": {
@@ -10013,18 +10363,18 @@
    "confidence": "medium"
   },
   "Carlos Eduardo": {
-   "skinTone": "tan",
+   "skinTone": "brown",
    "hairColour": "black",
-   "hairStyle": "short",
-   "facialHair": "none",
-   "foot": "right",
-   "heightCm": 184,
+   "hairStyle": "curly-short",
+   "facialHair": "goatee",
+   "foot": "left",
+   "heightCm": 192,
    "source": {
-    "photo": null,
-    "photoPage": "https://en.wikipedia.org/wiki/Carlos_Eduardo_%28footballer%2C_born_1989%29",
-    "footHeight": "height: Wikidata Q5042026 (P2048), same data as Wikipedia infobox; foot: EA player data (25 Dec 2026)"
+    "photo": "https://images.fotmob.com/image_resources/playerimages/1404134.png",
+    "photoPage": "https://www.fotmob.com/players/1404134/carlos-eduardo",
+    "footHeight": "height: fotmob.com/players/1404134 and La Nación (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1404134 (25 Dec 2026)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Ivan Lepinjica": {
    "skinTone": "fair",

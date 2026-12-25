@@ -38,7 +38,7 @@ export const LEO_FEATURES = [
   { id: "awardsNight", label: "Season awards night", line: "The 3D awards night in place of the awards page." },
   { id: "smoothGoals", label: "Smooth goal videos", line: "Real goals move like the made-up ones: no stop-start, no statues." },
   { id: "weather", label: "Weather and pitch", line: "Wind bends the ball, rain skids it, a poor dry pitch kills it; shown before kick-off and in the match." },
-  { id: "keeperCatch", label: "Keeper catches and dives", line: "He dives in time, the ball goes into his gloves and moves with him, he lands and gets up. Pick a look below." },
+  { id: "keeperCatch", label: "Keeper catches and dives", line: "He dives in time, the ball goes into his gloves and moves with him, he lands and gets up." },
   { id: "commentaryVoice", label: "New commentary voice", line: "A new, more natural commentator for goal videos and late goals: builds with the goal, calmer co-commentator, TV mic sound." },
   { id: "footballTwitter", label: "Football Twitter feed", line: "50+ made-up accounts (TikTok edits and POV pages, insider, ratio page, scores app…), 900 lines that do not repeat for weeks, TikTok videos, replies and quotes, a ranked feed. No post talks about a video it does not show." },
   { id: "betterVideos", label: "Better goal videos", line: "TV replays from 2-3 cameras (reverse angle, super slow-mo, behind the goal), TikTok edits (speed ramp, freeze, zoom punch, flash, captions, name card), fan phone videos from 3 seats, highlights reels with a full-time card. Each account cuts its own way." },
@@ -54,6 +54,7 @@ export type LeoFeature = (typeof LEO_FEATURES)[number]["id"];
 export const LEO_LIVE: readonly LeoFeature[] = [
   "bugFixes", // Harry, 25 Dec 2026
   "feedSpeed", // Harry, 25 Dec 2026
+  "keeperCatch", // Harry, card M37: the Natural look only
 ];
 const isLive = (f: LeoFeature | undefined): boolean => f !== undefined && LEO_LIVE.includes(f);
 
@@ -127,18 +128,9 @@ export function useLeoUpdate(f?: LeoFeature): boolean {
   return on;
 }
 
-/** The keeper look Leo is trying (lib/star/keeperShow.ts KEEPER_LOOKS). Per device. */
-export const KEEPER_LOOK_KEY = "kib-keeper-look";
-export function keeperLookChoice(): "natural" | "broadcast" | "arcade" {
-  try {
-    const v = typeof window !== "undefined" ? window.localStorage.getItem(KEEPER_LOOK_KEY) : null;
-    return v === "broadcast" || v === "arcade" ? v : "natural";
-  } catch { return "natural"; }
-}
-export function setKeeperLookChoice(v: "natural" | "broadcast" | "arcade") {
-  try { window.localStorage.setItem(KEEPER_LOOK_KEY, v); } catch { /* private mode */ }
-  try { window.dispatchEvent(new Event(EVENT)); } catch { /* no window */ }
-}
+/** The keeper look every match uses (lib/star/keeperShow.ts). Decided (Harry,
+ *  card M37): Natural for everyone. Broadcast and Arcade are no longer a choice. */
+export const keeperLookChoice = (): "natural" | "broadcast" | "arcade" => "natural";
 
 /**
  * 2D GOAL VIDEOS (part "videos2d"; Leo, 31 Oct 2026: "have a 2d option").

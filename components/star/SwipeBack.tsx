@@ -7,7 +7,9 @@ import { useRef, type ReactNode } from "react";
  * Showroom from Home's right edge) so a swipe to the right goes back.
  *
  * A swipe is at least 80px across and mostly sideways. One that starts on
- * something that scrolls sideways (a row of tabs or items) is left to it.
+ * something that scrolls sideways (a row of tabs or items) is left to it, and
+ * so is one that starts on a thing with its own swipe (`data-own-swipe`: the
+ * Shop's big picture, J3, where a swipe only changes the item, both ways).
  */
 const MIN_DX = 80;
 
@@ -22,7 +24,8 @@ function scrollsSideways(el: Element | null): boolean {
 export default function SwipeBack({ onBack, children }: { onBack: () => void; children: ReactNode }) {
   const start = useRef<{ x: number; y: number } | null>(null);
   const begin = (target: EventTarget, x: number, y: number) => {
-    start.current = scrollsSideways(target as Element) ? null : { x, y };
+    const el = target as Element;
+    start.current = el.closest?.("[data-own-swipe]") || scrollsSideways(el) ? null : { x, y };
   };
   const end = (x: number, y: number) => {
     const s = start.current;

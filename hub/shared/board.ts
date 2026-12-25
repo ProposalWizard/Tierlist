@@ -6,18 +6,20 @@ import type { BoardItem } from "./types";
 
 export const NOTE_COLOURS = ["yellow", "green", "blue", "pink", "orange", "grey"] as const;
 export type NoteColour = (typeof NOTE_COLOURS)[number];
+/** What a link says about itself. The hub looks it up and keeps it here, apart from what people wrote: it is nobody's change. */
+export interface Found { title?: string; /** Who made it. */ by?: string; /** The full link, when a short one was pasted. */ url?: string; /** Its picture, kept in the hub. */ picId?: string }
 /** `data` for each kind of thing. x, y, w and h (on the item) are the box it fills, in board units; arrows and pen lines are measured from x, y. */
 export interface BoardData {
-  /** tall: the height it was pulled to by hand. It never gets shorter than that; it grows with its words by itself. */
-  note: { text: string; colour?: NoteColour; tall?: number };
+  /** tall: the height it was pulled to by hand. It never gets shorter than that; it grows with its words by itself. hint: what to write here, shown faintly while it is empty. */
+  note: { text: string; colour?: NoteColour; tall?: number; hint?: string };
   /** wrap: the width was set by hand. Without it the words stay on one line until they get long. */
   text: { text: string; size?: "s" | "m" | "l"; wrap?: boolean };
   box: { text?: string; colour?: NoteColour };
   /** ratio: width over height of the picture itself. text: the words under it. */
   image: { fileId: string; name?: string; text?: string; ratio?: number };
-  link: { url: string; title?: string; text?: string };
+  link: { url: string; title?: string; text?: string; found?: Found };
   /** A saved example, one of our own videos, an uploaded file, or a link that plays. */
-  video: { swipeId?: string; videoId?: string; fileId?: string; url?: string; title?: string; text?: string; ratio?: number };
+  video: { swipeId?: string; videoId?: string; fileId?: string; url?: string; title?: string; text?: string; ratio?: number; found?: Found };
   /** fromId and toId: the things it is tied to. It follows them when they move. */
   arrow: { from: [number, number]; to: [number, number]; fromId?: string; toId?: string; text?: string; colour?: NoteColour };
   /** x1, y1, x2, y2, … */
@@ -69,12 +71,12 @@ export function numbered(items: readonly BoardItem[]): Numbered[] {
   walk(null, 0); return out;
 }
 const KIND: Partial<Record<BoardItem["kind"], string>> = { note: "Note", text: "Words", box: "Box", image: "Picture", link: "Link", video: "Video" };
-interface Said { text?: string; title?: string; name?: string; url?: string; colour?: string; swipeId?: string; videoId?: string }
+interface Said { text?: string; title?: string; name?: string; url?: string; colour?: string; swipeId?: string; videoId?: string; hint?: string; found?: Found }
 /** `names`: what an example or one of our videos is called, by its id. */
 export type Names = Readonly<Record<string, string>>;
 function line(i: BoardItem, names: Names): string {
-  const d = i.data as Said, name = names[d.swipeId ?? d.videoId ?? ""] ?? d.title ?? d.name, kind = i.kind === "video" ? (d.swipeId ? "Example" : d.videoId ? "Our video" : "Video") : (KIND[i.kind] ?? i.kind);
-  return `${kind}${d.colour && i.kind !== "arrow" ? ` (${d.colour})` : ""}: ${[name, d.text?.trim(), d.url].filter(Boolean).join(" · ") || "(empty)"}`;
+  const d = i.data as Said, name = names[d.swipeId ?? d.videoId ?? ""] ?? d.title ?? (d.found?.title && `${d.found.title}${d.found.by ? ` by ${d.found.by}` : ""}`) ?? d.name, kind = i.kind === "video" ? (d.swipeId ? "Example" : d.videoId ? "Our video" : "Video") : (KIND[i.kind] ?? i.kind);
+  return `${kind}${d.colour && i.kind !== "arrow" ? ` (${d.colour})` : ""}: ${[name, d.text?.trim(), d.found?.url ?? d.url].filter(Boolean).join(" · ") || (d.hint ? `(empty, for: ${d.hint})` : "(empty)")}`;
 }
 /** The whiteboard in reading order, with what is inside each box under it, then what the arrows join. */
 export function boardText(items: readonly BoardItem[], names: Names = {}): string {
@@ -101,7 +103,10 @@ export function noteHeight(text: string, w = NOTE.w): number {
   return Math.max(NOTE.min, rows * NOTE.line + NOTE.pad * 2);
 }
 /** The first free place straight down from here. */
-export function dropTo(r: Rect, walls: readonly Rect[], gap: number): number { let y = r.y; for (let i = 0; i <= walls.length; i++) { const hit = walls.find((b) => near({ ...r, y }, b, gap - 0.5)); if (!hit) break; y = hit.y + hit.h + gap; } return y; }
+export function dropTo(r: Rect, walls: readonly Rect[], gap: number): number {
+  const g = gap - 0.5, over = walls.filter((b) => r.x < b.x + b.w + g && b.x < r.x + r.w + g).sort((a, b) => a.y - b.y); let y = r.y;
+  for (const b of over) { if (b.y >= y + r.h + g) break; if (y < b.y + b.h + g) y = b.y + b.h + gap; } return y;
+}
 
 export interface Placed { id: string; kind: "note" | "arrow"; x: number; y: number; w: number; h: number; data: BoardData["note"] | BoardData["arrow"] }
 const GAP = 16, SIDE = 40, PAD = 16, HEAD = 46, ROW = 1240;
@@ -136,7 +141,8 @@ export function layOut(items: readonly BoardItem[], lines: readonly WriteLine[],
     const up = new Set<string>(); for (let k: string | undefined = box ?? undefined; k; k = home.get(k)) up.add(k);
     const walls = things.filter((t) => !up.has(t) && t !== (isBox ? n.on : "")).map((t) => rects.get(t)!), w = isBox ? Math.max(120, Math.min(NOTE.w, top.w - PAD * 2)) : Math.max(160, Math.min(300, top.w)), c = column(n, w);
     let at: { x: number; y: number } | null = null;
-    if (isBox) { for (let x = top.x + PAD; x + w <= top.x + top.w - PAD + 1; x += w + GAP) { const y = dropTo({ x, y: top.y + HEAD, w, h: c.h }, walls.filter((r) => holds(top, r) || near(top, r)), GAP); if (!at || y < at.y - 1) at = { x, y }; } at ??= { x: top.x + PAD, y: dropTo({ x: top.x + PAD, y: top.y + HEAD, w, h: c.h }, walls, GAP) }; }
+    // The first 30 columns are plenty: a box can be made a million wide.
+    if (isBox) { const inside = walls.filter((r) => holds(top, r) || near(top, r)); for (let x = top.x + PAD, k = 0; k < 30 && x + w <= top.x + top.w - PAD + 1; x += w + GAP, k++) { const y = dropTo({ x, y: top.y + HEAD, w, h: c.h }, inside, GAP); if (!at || y < at.y - 1) at = { x, y }; } at ??= { x: top.x + PAD, y: dropTo({ x: top.x + PAD, y: top.y + HEAD, w, h: c.h }, walls, GAP) }; }
     else at = { x: top.x, y: dropTo({ x: top.x, y: top.y + top.h + GAP, w, h: c.h }, walls, GAP) };
     const need = b ? at.y + c.h + PAD - b.y : 0;
     if (b && need > b.h) {

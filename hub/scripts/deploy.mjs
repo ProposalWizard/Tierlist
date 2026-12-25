@@ -4,6 +4,7 @@
 //   node scripts/deploy.mjs --first             also: make the people and profiles (safe to run again)
 //   node scripts/deploy.mjs --links Harry,Mikey a new private link for each, printed once. Whoever opens it first gets in
 //   node scripts/deploy.mjs --content           also: move in the videos, examples and pages from this repository (never overwrites)
+//   node scripts/deploy.mjs --frameio -- --look  also: copy finished videos over from Frame.io. What comes after -- goes to scripts/frameio.mjs
 //   node scripts/deploy.mjs --restore <profile id | address-book> <day>    put a nightly copy back into an EMPTY one
 //   node scripts/deploy.mjs --test              a separate test copy (hub-test, its own storage) with made-up people and videos, checked from outside
 //   node scripts/deploy.mjs --remove-test       takes the test copy and its storage away again
@@ -44,7 +45,7 @@ step("Storage"); { const r = await cf(["r2", "bucket", "list"]); if (!r.ok) { co
 
 // The master secret is made once and never again: it opens every saved login. If we can't tell whether it exists, we stop.
 step("Secrets"); const list = await cf(["secret", "list", "--name", NAME, "--format", "json"]), fresh = !list.ok && /10007|does not exist|not found/i.test(list.out); if (!list.ok && !fresh) { console.log(list.out.slice(-800)); stop("couldn't tell whether the hub already has its master secret, so nothing was changed."); }
-const there = fresh ? [] : JSON.parse(list.out.slice(list.out.indexOf("["), list.out.lastIndexOf("]") + 1)).map((s) => s.name), setup = TEST || has("first") || has("content") || has("links") || has("restore") ? randomBytes(32).toString("base64url") : null;
+const there = fresh ? [] : JSON.parse(list.out.slice(list.out.indexOf("["), list.out.lastIndexOf("]") + 1)).map((s) => s.name), setup = TEST || has("first") || has("content") || has("links") || has("restore") || has("frameio") ? randomBytes(32).toString("base64url") : null;
 const secrets = { ...(there.includes("HUB_SECRET") ? {} : { HUB_SECRET: randomBytes(32).toString("base64url") }), ...(setup ? { HUB_SETUP_KEY: setup } : {}) }; console.log(there.includes("HUB_SECRET") ? "The master secret stays as it is." : "First time: a new master secret was made."); 
 const dir = mkdtempSync(join(tmpdir(), "hub-")), file = join(dir, "s.json"); const tidy = () => rmSync(dir, { recursive: true, force: true }); process.on("exit", tidy);
 
@@ -73,6 +74,10 @@ if (setup) {
       if (has("content")) {
         step("Moving in"); const { gather } = await import("./content.mjs"), all = gather(), space = s.spaces.Knowitball, by = "Harry", send = async (what, rows, size) => { let n = 0; for (let i = 0; i < rows.length; i += size) { await set({ do: "load", space, with: { by, [what]: rows.slice(i, i + size) } }); n += Math.min(size, rows.length - i); } console.log(`${n} ${what} looked at. What was there already is untouched.`); };
         await send("accounts", all.accounts, 40); await send("videos", all.videos, 25); await send("swipes", all.swipes, 25); await send("pages", all.pages, 2);
+      }
+      if (has("frameio")) {
+        step("Copying from Frame.io"); const i = process.argv.indexOf("--"), r = spawnSync("node", [join(ROOT, "scripts/frameio.mjs"), "--site", SITE, "--space", s.spaces.Knowitball, "--as", "Harry", ...(i < 0 ? [] : process.argv.slice(i + 1))], { stdio: "inherit", env: { ...process.env, HUB_SETUP_KEY: setup } });
+        if (r.status) throw new Error("the copy stopped early. Run it again: it goes on where it was.");
       }
       for (const [n, l] of Object.entries(s.links)) console.log(`\nPrivate link for ${n} (works once):\n${l}`);
     }

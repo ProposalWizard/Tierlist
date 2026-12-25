@@ -17,6 +17,11 @@ export function sayPost(p: PostView): Said {
   if (n("sending", "checking") || p.state === "sending") return { word: out ? `${out} of ${ts.length} posted` : "Going out", tone: "go" };
   return { word: "Scheduled", tone: "go" };
 }
+/** A post can change its time until part of it is out, and never in the moment it is being sent. */
+export function canMove(p: PostView, now: number): boolean {
+  const ts = live(p), busy = ts.some((t) => t.state === "sending" || t.state === "checking"), begun = p.state !== "draft" && p.at != null && p.at <= now && ts.some((t) => t.state === "done");
+  return !["done", "cancelled"].includes(p.state) && !busy && !begun;
+}
 /** One account of a post, in a few words. */
 export function sayTarget(t: TargetView, p: Pick<PostView, "at" | "state">, clock: (ms: number) => string): Said {
   if (t.state === "done") return { word: t.doneAt ? `Posted ${clock(t.doneAt)}` : "Posted", tone: "good" };
@@ -28,6 +33,8 @@ export function sayTarget(t: TargetView, p: Pick<PostView, "at" | "state">, cloc
   if (t.state === "ready") return { word: "Ready", tone: "" };
   return { word: p.state === "draft" ? "" : "Waiting", tone: "" };
 }
+/** "Tomorrow, 18:00" in the middle of a sentence. */
+export const low = (s: string) => s.replace(/^(To|Yes)/, (x) => x.toLowerCase());
 /** "Harry or Mikey" */
 export const orList = (names: string[]) => (names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`);
 export const andList = (names: string[]) => (names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);

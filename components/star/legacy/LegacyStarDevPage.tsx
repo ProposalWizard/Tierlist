@@ -3048,6 +3048,8 @@ function StarDevInner({ immersive, Match }: { immersive: ReturnType<typeof useIm
           // The dribbling stage runs on this and nothing else.
           pace: career.skills.pace,
         }}
+        onMainMenu={handleExitToTitle}
+        onSettings={() => setPhase("settings")}
         onTrial={t => setCareer(c => (c ? { ...c, trial: t } : c))}
         onComplete={(score, t) => {
           const finished = { ...career, trial: { ...t } };

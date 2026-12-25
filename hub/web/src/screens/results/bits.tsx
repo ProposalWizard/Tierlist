@@ -1,0 +1,39 @@
+/** Small pieces of the Results pages. */
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { PLATFORM, type Platform } from "../../../../shared/lists";
+import { timesShort, type Acc, type ResultRow, type Score } from "../../../../shared/results";
+import { cx, PlatformMark, Thumb } from "../../kit";
+import css from "./results.module.css";
+
+const PHONE = "(max-width: 860px)";
+export const useNarrow = () => useSyncExternalStore((f) => { const m = matchMedia(PHONE); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, () => matchMedia(PHONE).matches);
+
+/** The colour of a result: green above normal, amber below, grey in between. The number always stands beside it, so colour is never the only sign. */
+export const heat = (t: number | null | undefined) => (t == null ? css.none : t >= 1.9 ? css.u3 : t >= 1.4 ? css.u2 : t > 1.1 ? css.u1 : t >= 0.9 ? css.u0 : t > 0.7 ? css.d1 : t > 0.5 ? css.d2 : css.d3);
+/** "1.7x" on its colour, or a dash with the reason. */
+export function Times({ of: s, big }: { of: Pick<Score, "times" | "why"> | null | undefined; big?: boolean }) {
+  const t = s?.times; return <span className={cx(css.times, big && css.big, heat(t))} title={s?.why}>{timesShort(t)}{t == null && <span className="sr">: {s?.why ?? "too early to say"}</span>}</span>;
+}
+/** A dash that says why there is no number. */
+export const Dash = ({ why }: { why: string }) => <span className={css.dash} title={why}><span aria-hidden>–</span><span className="sr">Not known: {why}</span></span>;
+
+/** Words that open when you point at something, tap it, or tab to it. */
+export function Hint({ says, children, className }: { says: ReactNode; children: ReactNode; className?: string }) {
+  const at = useRef<HTMLButtonElement>(null), box = useRef<HTMLDivElement>(null), [open, setOpen] = useState(false), id = useId();
+  useEffect(() => {
+    const a = at.current, b = box.current; if (!open || !a || !b) return; b.showPopover();
+    const r = a.getBoundingClientRect(), left = Math.max(8, Math.min(innerWidth - b.offsetWidth - 8, r.left)), below = r.bottom + 6 + b.offsetHeight < innerHeight - 8; b.style.left = `${left}px`; b.style.top = `${below ? r.bottom + 6 : r.top - b.offsetHeight - 6}px`;
+    const away = (e: Event) => { if (e.type === "scroll" || !a.contains(e.target as Node)) setOpen(false); }; document.addEventListener("pointerdown", away); document.addEventListener("scroll", away, { capture: true, passive: true }); return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("scroll", away, { capture: true }); };
+  }, [open]);
+  return (
+    <>
+      <button type="button" ref={at} className={className} aria-describedby={open ? id : undefined} onPointerEnter={(e) => { if (e.pointerType === "mouse") setOpen(true); }} onPointerLeave={(e) => { if (e.pointerType === "mouse") setOpen(false); }} onClick={() => setOpen((o) => !o || matchMedia("(hover: hover)").matches)} onFocus={(e) => { if (e.target.matches(":focus-visible")) setOpen(true); }} onBlur={() => setOpen(false)} onKeyDown={(e) => { if (e.key === "Escape" && open) { e.preventDefault(); setOpen(false); } }}>{children}</button>
+      {open && <div ref={box} id={id} popover="manual" role="tooltip" className={css.hint}>{says}</div>}
+    </>
+  );
+}
+
+/** The platform's mark and the account's name, cut short with the whole name on hover. */
+export const AccountName = ({ a }: { a: Pick<Acc, "name" | "platform"> | null | undefined }) => <span className={css.acc} title={a ? `${a.name}, ${PLATFORM[a.platform as Platform]?.name}` : undefined}>{a && <PlatformMark platform={a.platform} size={17} />}<span>{a?.name ?? "An old account"}</span></span>;
+/** The picture of a post: the video's own one from the hub, else the platform's. */
+export const Pic = ({ r, pictures, className }: { r: Pick<ResultRow, "videoId" | "thumb" | "title" | "kind">; pictures: Record<string, string>; className?: string }) => <Thumb src={(r.videoId && pictures[r.videoId]) || r.thumb} title={r.title} kind={r.kind} words={false} className={cx(css.pic, className)} />;

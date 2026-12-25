@@ -5,8 +5,7 @@
  * as players have it. Parts made live (LEO_LIVE) are not listed. Per device.
  */
 import { useEffect, useState } from "react";
-import { LEO_FEATURES, LEO_LIVE, GOAL_VIDEO_LOOKS, goalVideoLookChoice, keeperLookChoice, leoUpdateOn, setGoalVideoLookChoice, setKeeperLookChoice, setLeoFeature, setLeoUpdate, type LeoFeature } from "@/lib/star/leoUpdate";
-import { KEEPER_LOOKS } from "@/lib/star/keeperShow";
+import { LEO_FEATURES, LEO_LIVE, GOAL_VIDEO_LOOKS, goalVideoLookChoice, leoUpdateOn, setGoalVideoLookChoice, setLeoFeature, setLeoUpdate, type LeoFeature } from "@/lib/star/leoUpdate";
 import LiveChancesSettings from "./LiveChancesSettings";
 import { SetCard, SetHead, SetNote, SetToggle } from "./settingsKit";
 
@@ -42,14 +41,6 @@ export default function LeoUpdateCard({ glow }: { glow: string }) {
           <div key={f.id} data-leo-feature={f.id}>
             <SetToggle label={f.label} on={partOn(f.id)} onClick={() => setLeoFeature(f.id, !partOn(f.id))} last={i === PARTS.length - 1} />
             <p className="-mt-1 mb-1 pl-1 text-[10.5px] font-semibold leading-snug text-white/70">{f.line}</p>
-            {f.id === "keeperCatch" && partOn("keeperCatch") && (
-              <div className="mb-2 flex flex-wrap gap-1.5 pl-1" data-keeper-look>
-                {KEEPER_LOOKS.map((l) => (
-                  <button key={l.id} type="button" onClick={() => setKeeperLookChoice(l.id)} title={l.line}
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${keeperLookChoice() === l.id ? "bg-white text-black" : "bg-white/10 text-white"}`}>{l.label}</button>
-                ))}
-              </div>
-            )}
             {f.id === "videos2d" && partOn("videos2d") && (
               <div className="mb-2 flex flex-wrap gap-1.5 pl-1" data-goal-video-look>
                 {GOAL_VIDEO_LOOKS.map((l) => (

@@ -45,7 +45,73 @@
    "He wasn't anybody's cousin."
   ]
  ],
- "sounds": [],
+ "sounds": [
+  {
+   "f": "02-working-it-out",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "from": 0.5,
+   "in": 0.3,
+   "out": 0.6,
+   "duck": 4
+  },
+  {
+   "f": "street_day",
+   "at": 0,
+   "to": "call",
+   "lufs": -34,
+   "duck": 3,
+   "in": 0.1,
+   "out": 0.2
+  },
+  {
+   "f": "street_day",
+   "at": "cousin",
+   "to": "club",
+   "lufs": -34,
+   "duck": 3,
+   "from": 2,
+   "in": 0.1,
+   "out": 0.2
+  },
+  {
+   "f": "crowd_hum",
+   "at": "hurt",
+   "to": "off",
+   "loop": true,
+   "lufs": -32,
+   "duck": 4,
+   "in": 0.1,
+   "out": 0.3
+  },
+  {
+   "f": "gasp_crowd",
+   "at": "hurt",
+   "off": 0.5,
+   "lufs": -26,
+   "duck": 3
+  },
+  {
+   "f": "run_grass",
+   "at": "ran",
+   "to": "away",
+   "lufs": -26,
+   "duck": 2,
+   "in": 0.1,
+   "out": 0.1
+  },
+  {
+   "f": "crowd-groan",
+   "at": "off",
+   "off": 0.1,
+   "to": "off",
+   "lufs": -27,
+   "duck": 4,
+   "out": 0.3
+  }
+ ],
  "spell": {},
  "world": "cast",
  "size": [

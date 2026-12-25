@@ -3,8 +3,10 @@ import { BookOpen, ChevronRight, KeyRound, ListOrdered, MessagesSquare, Send, Sl
 import { lazy, Suspense, useEffect, type ComponentType } from "react";
 import { Link, useSearchParams } from "wouter";
 import { Back, Empty, Wait } from "../../kit";
-import { useMe, useSpace } from "../../lib/me";
+import { useBook } from "../../lib/hub";
+import { useMe, usePeople, useSpace } from "../../lib/me";
 import { useTitle } from "../../lib/title";
+import { and } from "./bits";
 import css from "./settings.module.css";
 import { You } from "./You";
 
@@ -15,9 +17,15 @@ interface PartInfo { id: string; label: string; icon: LucideIcon; is: ComponentT
 const YOU: PartInfo = { id: "you", label: "You", icon: UserRound, is: You };
 const HERE: PartInfo[] = [
   { id: "people", label: "People", icon: UsersRound, is: People }, { id: "chats", label: "Claude and other chats", icon: MessagesSquare, is: Chats }, { id: "lists", label: "Lists", icon: ListOrdered, is: Lists, for: "edit" },
-  { id: "rulebooks", label: "Rulebooks", icon: BookOpen, is: Rulebooks }, { id: "messages", label: "Messages out", icon: Send, is: Messages, for: "own" }, { id: "profile", label: "This profile", icon: SlidersHorizontal, is: Profile, for: "own" },
+  { id: "rulebooks", label: "Rulebooks", icon: BookOpen, is: Rulebooks }, { id: "messages", label: "Messages out", icon: Send, is: Messages, for: "own" }, { id: "space", label: "This profile", icon: SlidersHorizontal, is: Profile, for: "own" },
 ];
 const HUB: PartInfo = { id: "apps", label: "App keys", icon: KeyRound, is: Apps, for: "admin" };
+
+/** Says who can open it, by name. */
+function Ask({ hub }: { hub: boolean }) {
+  const { name } = useSpace(), { list } = usePeople(), q = useBook("hub.about", {}), who = hub ? q.data?.admins ?? [] : list.filter((p) => p.role === "owner").map((p) => p.name);
+  return <>{who.length ? `Ask ${and(who, "or")}.` : `Ask someone who runs ${hub ? "the hub" : name}.`}</>;
+}
 
 export default function Settings() {
   const { may, name } = useSpace(), { person } = useMe(), [params] = useSearchParams(), tab = params.get("tab"), can = (p: PartInfo) => !p.for || (p.for === "admin" ? person.admin : may[p.for]), all = [YOU, ...HERE, HUB], asked = all.find((p) => p.id === tab), open = asked && can(asked) ? asked : null, shown = open ?? (tab ? null : YOU);
@@ -28,7 +36,7 @@ export default function Settings() {
   return (
     <div className={css.page} data-open={tab ? "" : undefined}>
       <div className={css.list}><h1>Settings</h1><nav aria-label="Settings">{row(YOU)}<p>{name}</p>{HERE.map(row)}{can(HUB) && <><p>The whole hub</p>{row(HUB)}</>}</nav></div>
-      <div className={css.body}><div className={css.back}><Back href="/settings" label="Settings" /></div><Suspense fallback={<Wait lines={6} />}>{P ? <P key={shown!.id} /> : <Empty title={asked ? "That part isn't yours to open" : "There is no such part"}>{asked ? `Ask someone who runs ${asked === HUB ? "the hub" : name}.` : "Pick one from the list."}</Empty>}</Suspense></div>
+      <div className={css.body}><div className={css.back}><Back href="/settings" label="Settings" /></div><Suspense fallback={<Wait lines={6} />}>{P ? <P key={shown!.id} /> : <Empty title={asked ? "That part isn't yours to open" : "There is no such part"}>{asked ? <Ask hub={asked === HUB} /> : "Pick one from the list."}</Empty>}</Suspense></div>
     </div>
   );
 }

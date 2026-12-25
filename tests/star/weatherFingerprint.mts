@@ -6,6 +6,9 @@
  * (Old and New), hashes every step of every ball, and holds the result to the
  * fingerprint taken before the change (tests/star/fixtures/weatherFingerprint.json).
  *
+ * Taken again Dec 2026 for card M17 (lib/star/longShot.ts: your own long shot).
+ * With LONG_SHOT.from past the pitch all 12 are the old ones, so only that moved.
+ *
  *   npx tsx tests/star/weatherFingerprint.mts           check
  *   npx tsx tests/star/weatherFingerprint.mts --write   take a new fingerprint (only when the real ball is MEANT to change)
  */

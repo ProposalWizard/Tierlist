@@ -56,8 +56,8 @@ export function sortOut(things, videos, now = new Date(), put = []) {
     const kind = pic && !inThumbs && !coverName ? "static" : t.path.some((p) => /^short( form)?$/i.test(p)) || said.kind === "short" ? "short" : t.path.some((p) => /long form|^long$/i.test(p)) || said.kind === "long" ? "long" : null;
     // A thumbnail is called "option 3": its folder says which video it is for.
     const pool = [...videos, ...made], told = put.find((x) => last.name.toLowerCase().includes(x.part.toLowerCase())), byName = whichVideo(clean, pool, kind), byFolder = folder ? whichVideo(folder.replace(/^v/i, ""), pool, "long") : null, hit = inThumbs && byFolder?.id ? byFolder : byName.id && byName.sure ? byName : kind === "long" && byFolder?.id ? byFolder : byName, same = pool.find((v) => v.id === hit.id),
-      // Two new videos can carry the same old number: only alike titles make them one. A person's own word (--put) beats every guess.
-      found = told ? pool.find((v) => told.num && v.kind === told.kind && v.num === told.num) : same?.fresh && said.title && likeness(said.title, same.title) < 0.5 ? undefined : same;
+      // Two new videos can carry the same old number, or nearly the same title ("La Liga Winner", "La Liga Relegation"): only a sure match makes them one. A person's own word (--put) beats every guess.
+      found = told ? pool.find((v) => told.num && v.kind === told.kind && v.num === told.num) : same?.fresh && said.title && !hit.sure ? undefined : same;
     if (told?.num && !found) { say(`there is no ${told.kind} ${String(told.num).padStart(3, "0")} in the hub`); continue; }
     if (found && !told && !found.fresh && !hit.sure && !(said.title && likeness(said.title, found.title) >= 0.9)) { unsure.push({ where, name: last.name, guess: `${String(found.num).padStart(3, "0")} ${found.title}` }); continue; }
     if (pic && (inThumbs || coverName)) { if (found) jobFor(found).covers.push({ ...last, used: t.path.some((p) => /^used$/i.test(p)) }); else say("a cover, and no video fits it"); continue; }

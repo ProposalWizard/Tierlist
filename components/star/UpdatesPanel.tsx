@@ -35,9 +35,9 @@ const has = (id: string): id is LookRowId => id in LOOK_ROWS;
 const ALL_UPDATES: Update[] = [
   // (Mikey's pop-ups: the only pop-ups since 27 Oct 2026, no setting — Brain FACT-UI-017.)
   {
-    id: "r16", title: "Keepers, hitboxes & jumping", date: "14 Oct 2026",
-    sub: "Henry finishes, top corners, chips over heads, physical jumps",
-    rows: (["keeperFinish", "hitboxes"] as string[]).filter(has),
+    id: "r16", title: "Hitboxes & jumping", date: "14 Oct 2026",
+    sub: "Chips over heads, physical jumps",
+    rows: (["hitboxes"] as string[]).filter(has),
   },
   {
     id: "oct13", title: "Oct 13 gameplay update", date: "13 Oct 2026",
@@ -52,8 +52,8 @@ const ALL_UPDATES: Update[] = [
   },
   {
     id: "base", title: "Earlier switches", date: "",
-    sub: "Keepers (human), Old or New UI",
-    rows: ["keepers", "ui"] as LookRowId[],
+    sub: "Old or New UI",
+    rows: ["ui"] as LookRowId[],
   },
 ];
 export const UPDATES = ALL_UPDATES.filter((u) => u.rows.length > 0);

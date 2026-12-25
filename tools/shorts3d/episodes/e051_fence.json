@@ -49,7 +49,76 @@
    "He'd been waiting for somebody to knock."
   ]
  ],
- "sounds": [],
+ "sounds": [
+  {
+   "f": "02-working-it-out",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "duck": 4,
+   "in": 0.2,
+   "out": 0.6
+  },
+  {
+   "f": "street_day",
+   "at": 0,
+   "to": "freeze",
+   "loop": true,
+   "lufs": -32,
+   "duck": 3,
+   "out": 0.4
+  },
+  {
+   "f": "kick_ball",
+   "at": "over",
+   "off": 0.38,
+   "lufs": -16,
+   "duck": 0
+  },
+  {
+   "f": "steps_grass",
+   "at": "keeps",
+   "to": "keeps",
+   "lufs": -26,
+   "duck": 3,
+   "out": 0.2
+  },
+  {
+   "f": "kick_ball",
+   "at": "six",
+   "off": 0,
+   "lufs": -20,
+   "duck": 0
+  },
+  {
+   "f": "kick_ball",
+   "at": "dad",
+   "off": 0,
+   "lufs": -20,
+   "duck": 0
+  },
+  {
+   "f": "field_still",
+   "at": "winter",
+   "to": "climb",
+   "loop": true,
+   "lufs": -33,
+   "duck": 3,
+   "in": 0.2,
+   "out": 0.4
+  },
+  {
+   "f": "steps_grass",
+   "at": "there",
+   "to": "there",
+   "toend": 0,
+   "toff": 0.6,
+   "lufs": -25,
+   "duck": 2,
+   "out": 0.15
+  }
+ ],
  "spell": {},
  "world": "block",
  "voice": "JBFqnCBsd6RMkjVDRZzb",

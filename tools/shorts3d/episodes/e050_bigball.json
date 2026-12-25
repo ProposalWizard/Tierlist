@@ -45,7 +45,88 @@
    "So nobody can ever score again. And it's only half-time."
   ]
  ],
- "sounds": [],
+ "sounds": [
+  {
+   "f": "02-working-it-out",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "duck": 4,
+   "in": 0.1,
+   "out": 0.6
+  },
+  {
+   "f": "crowd_hum",
+   "at": 0,
+   "to": "giant",
+   "lufs": -31,
+   "duck": 4,
+   "in": 0.05,
+   "out": 0.1
+  },
+  {
+   "f": "crowd_hum",
+   "at": "zero",
+   "to": "end",
+   "loop": true,
+   "lufs": -33,
+   "duck": 4,
+   "in": 0.1,
+   "out": 0.5
+  },
+  {
+   "f": "run_grass",
+   "at": "giant",
+   "to": "giant",
+   "lufs": -23,
+   "duck": 2,
+   "out": 0.1
+  },
+  {
+   "f": "kick_ball",
+   "at": "header",
+   "off": 0.32,
+   "lufs": -17,
+   "duck": 0
+  },
+  {
+   "f": "gasp_crowd",
+   "at": "header",
+   "off": 0.4,
+   "lufs": -27,
+   "duck": 3
+  },
+  {
+   "f": "kick_ball",
+   "at": "kick",
+   "off": 0.42,
+   "lufs": -16,
+   "duck": 0
+  },
+  {
+   "f": "steps_grass",
+   "at": "push",
+   "to": "push",
+   "lufs": -25,
+   "duck": 2,
+   "out": 0.1
+  },
+  {
+   "f": "gasp_crowd",
+   "at": "goal",
+   "off": 0.3,
+   "lufs": -27,
+   "duck": 3
+  },
+  {
+   "f": "post_clang",
+   "at": "stuck",
+   "off": 0.05,
+   "peak": -12,
+   "duck": 0
+  }
+ ],
  "spell": {},
  "world": "cast",
  "size": [

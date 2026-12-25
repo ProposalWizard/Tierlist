@@ -26,7 +26,7 @@ CREATE TABLE boards (id TEXT PRIMARY KEY, videoId TEXT, title TEXT NOT NULL, by 
 CREATE INDEX boards_video ON boards (videoId);
 CREATE TABLE boardItems (id TEXT PRIMARY KEY, boardId TEXT NOT NULL, kind TEXT NOT NULL, x REAL NOT NULL, y REAL NOT NULL, w REAL NOT NULL, h REAL NOT NULL, z REAL NOT NULL, data TEXT NOT NULL,
   by TEXT NOT NULL, changedAt INTEGER NOT NULL, goneAt INTEGER);
-CREATE INDEX boardItems_board ON boardItems (boardId);
+CREATE INDEX boardItems_board ON boardItems (boardId, changedAt);
 
 /* joinedTo: where a joined example went. lookAt: when its link is next looked up, lookedAt: when that last happened. titleGuess: the line in the
    activity log that still holds the hub's own guess at its title. swipeLinks: every link that leads to one example, short ones too. */

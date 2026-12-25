@@ -16,6 +16,8 @@
  * PointerTour.tsx finds it). `press` = the player has to press the thing
  * itself.
  */
+import type { CareerDivision } from "./calendar";
+
 export interface TourStep {
   /** A `data-tour` name, "screen" (the whole page), or "css:<selector>" for a
    *  thing that carries no tour name (the match's energy strip). */
@@ -110,6 +112,14 @@ export const LEAGUE_TOUR: TourStep[] = [
 export const LEAGUE_SCREEN_TOUR: TourStep[] = [
   { target: "screen", text: "Your league. Win matches to go up the table. The top teams go up a division" },
 ];
+/** The League's pointer, in your own league's words (I6): nobody goes up from the
+ *  Premier League, its top five reach the Champions League (qualification.ts rule 1).
+ *  The same line on the first visit and from the "?". */
+export function leagueTour(division: CareerDivision): TourStep[] {
+  return division === "premier"
+    ? [{ target: "screen", text: "Your league. Win matches to go up the table. The top five reach the Champions League" }]
+    : LEAGUE_SCREEN_TOUR;
+}
 
 /** Back home before the first game (v0.24 order). */
 export const FIRST_GAME_TOUR: TourStep[] = [

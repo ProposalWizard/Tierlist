@@ -1,4 +1,4 @@
-import { needsYou, barBadges, transferWindowWeeks, transferWindowLine, type NeedsInput } from "../../lib/star/needsYou";
+import { needsYou, barBadges, transferWindowWeeks, transferWindowLine, windowLineDue, homeWindowLine, type NeedsInput } from "../../lib/star/needsYou";
 import { makeInitialCareer } from "../../lib/star/careerFlow";
 import { PREMIER_LEAGUE_CLUBS } from "../../lib/star/clubs";
 import { divisionOf } from "../../lib/star/calendar";
@@ -45,6 +45,9 @@ check(!barBadges({ ...quiet, matchInDays: 1 }).play, "no match-today pulse the d
   check(w1 !== null && w0 !== null && w1 < w0, "the count goes down as the season is played");
   const done = { ...c, fixtures: c.fixtures.map((f) => ({ ...f, played: true })) };
   check(transferWindowWeeks(done, divisionOf(c)) === null, "no line once every fixture is played");
+  // J1: Home says it in the last four weeks only.
+  check(windowLineDue(4) && windowLineDue(0) && !windowLineDue(5) && !windowLineDue(null), "the line shows at 4 weeks and under, not before");
+  check(homeWindowLine(c) === null && homeWindowLine(done) === null, "no line in August, none once the season is over");
   check(transferWindowLine(0) === "Transfer window opens this week", "0 weeks reads 'this week'");
   check(transferWindowLine(1) === "Transfer window opens in 1 week", "1 week, singular");
   check(transferWindowLine(12) === "Transfer window opens in 12 weeks", "12 weeks");

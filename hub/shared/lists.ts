@@ -68,7 +68,7 @@ export const ROLE_NAMES: Record<Role, string> = { owner: "Runs it", member: "Wor
 
 /** Things that happen, for the activity log, the phone and later Slack. */
 export const EVENTS: Record<string, string> = {
-  video_made: "New video on the plan", stage: "Stage changed", version_added: "New version uploaded", version_approved: "Version approved",
+  video_made: "New video on the plan", stage: "Stage changed", working: "Someone is working on a video", version_added: "New version uploaded", version_approved: "Version approved",
   version_unapproved: "Approval taken back", script_saved: "Script changed", note_added: "New note on a video", notes_done: "Notes ticked off",
   swipe_saved: "Saved to the swipe file", swipe_read: "Example written up", post_draft: "Post waiting for a yes", post_approved: "Post approved",
   post_moved: "Post moved", post_cancelled: "Post cancelled", post_back: "Post needs a new yes", post_out: "Post is out", post_failed: "Post failed",

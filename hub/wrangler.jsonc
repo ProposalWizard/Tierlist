@@ -23,5 +23,5 @@
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "content-hub" }],
   // A safety net only: each profile keeps its own clock. This wakes them in case one was lost.
   "triggers": { "crons": ["*/15 * * * *"] },
-  "vars": { "SITE": "https://hub.knowitball.workers.dev" }
+  "vars": { "SITE": "https://hub.knowitball.workers.dev", "PLAN": "free" }
 }

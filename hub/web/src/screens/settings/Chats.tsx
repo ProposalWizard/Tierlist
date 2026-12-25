@@ -42,7 +42,7 @@ function Joined() {
   const q = useBook("chats.list", {}), me = useMe(), when = useWhen(); if (!q.data?.length) return null;
   return (
     <Part small title="Signed in from">
-      <ul className={css.rows}>{q.data.map((c) => <li key={c.id}><span><b>{c.client}</b><small>{[me.spaces.length > 1 && c.spaceName, c.usedAt ? `used ${when.ago(c.usedAt)}` : `added ${when.ago(c.at)}`].filter(Boolean).join(", ")}{c.mayApprove && ". May pass on your yes to posts"}</small></span><Button small onClick={() => void sure({ title: `Sign ${c.client} out?`, text: "It can't open the hub any more until you sign it in again.", yes: "Sign it out" }).then((y) => { if (y) void changeBook("chats.end", { id: c.id }, { says: "Signed out" }); })}>Sign out</Button></li>)}</ul>
+      <ul className={css.rows}>{q.data.map((c) => <li key={c.id}><span><b>{c.client}</b><small>{keyJob(c.job).name}{me.spaces.length > 1 && ` in ${c.spaceName}`}{c.mayApprove && <>, <em>may pass on your yes</em></>}</small><small>{c.usedAt ? `Last used ${when.ago(c.usedAt)}` : `Added ${when.ago(c.at)}`}</small></span><Button small onClick={() => void sure({ title: `Sign ${c.client} out?`, text: "It can't open the hub any more until you sign it in again.", yes: "Sign it out" }).then((y) => { if (y) void changeBook("chats.end", { id: c.id }, { says: "Signed out" }); })}>Sign out</Button></li>)}</ul>
     </Part>
   );
 }

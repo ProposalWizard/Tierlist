@@ -16,6 +16,9 @@ export const choicesOf = (c: Ctx) => {
 /** The same word in other capitals is the same word. */
 const sameChoice = (c: Ctx, list: ChoiceList, value: string, not = "") => c.db.all<{ value: string }>("SELECT value FROM lists WHERE kind=? AND lower(value)=lower(?) AND value<>?", list, value, not)[0]?.value ?? null;
 
+/** Our own changes to one rulebook. */
+interface OwnRules { notes?: string[]; off?: string[]; times?: string[]; cadence?: string }
+
 export const settingRules = {
   "choice.add": action(z.object({ list: zList, value: zText(60) }).strict(), {}, (c, a) => { useChoice(c, a.list, a.value); return choicesOf(c); }),
   /** A new spelling changes it everywhere. Renaming to one that exists joins the two. */
@@ -45,6 +48,16 @@ export const settingRules = {
   /** Our own changes to a platform's rulebook. null puts the original back. */
   "rule.save": action(z.object({ id: z.string().regex(/^[a-z_]+\/[a-z]+$/), data: z.object({ notes: z.array(z.string().trim().min(1).max(500)).max(40).optional(), off: z.array(z.string().max(500)).max(60).optional(), times: z.array(z.string().max(40)).max(12).optional(), cadence: z.string().max(200).optional() }).strict().nullable() }).strict(), {}, (c, a) => { if (a.data) c.db.run("INSERT INTO rules (id,data,by,at) VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data, by=excluded.by, at=excluded.at", a.id, JSON.stringify(a.data), c.who.personId, c.now); else c.db.run("DELETE FROM rules WHERE id=?", a.id); c.touch("settings"); return { ok: true }; }),
 
+  /** One change to your own version of a rulebook at a time, so two people can work in the same one: a rule added or taken out, one of the book's own switched off or on, your own times or how often (null puts the book's back). */
+  "rule.change": action(z.object({ id: z.string().regex(/^[a-z_]+\/[a-z]+$/), add: zText(500).optional(), take: z.string().max(500).optional(), off: z.string().max(500).optional(), on: z.string().max(500).optional(), times: z.array(z.string().trim().min(1).max(40)).max(12).nullable().optional(), cadence: z.string().trim().max(200).nullable().optional() }).strict(), {}, (c, a) => {
+    const old = c.db.all<{ data: string }>("SELECT data FROM rules WHERE id=?", a.id)[0], d = (old ? JSON.parse(old.data) : {}) as OwnRules; let notes = d.notes ?? [], off = d.off ?? [];
+    if (a.add) { if (notes.some((n) => n.toLowerCase() === a.add!.toLowerCase())) throw oops("clash", "That one is there already."); if (notes.length >= 40) throw oops("bad", "Forty rules of your own is the most. Take one out first."); notes = [...notes, a.add]; }
+    if (a.take) notes = notes.filter((n) => n !== a.take); if (a.on) off = off.filter((x) => x !== a.on); if (a.off && !off.includes(a.off)) { if (off.length >= 60) throw oops("bad", "That is too many switched off. Use some again first."); off = [...off, a.off]; }
+    const next = { notes, off, times: (a.times === undefined ? d.times : a.times) ?? [], cadence: (a.cadence === undefined ? d.cadence : a.cadence) ?? "" }, data = Object.fromEntries(Object.entries(next).filter(([, v]) => v.length)) as OwnRules;
+    if (Object.keys(data).length) c.db.run("INSERT INTO rules (id,data,by,at) VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data, by=excluded.by, at=excluded.at", a.id, JSON.stringify(data), c.who.personId, c.now); else c.db.run("DELETE FROM rules WHERE id=?", a.id);
+    c.touch("settings"); return data;
+  }),
+
   /** People come from the hub's own list of who is in which profile. */
   "people.set": action(z.object({ space: z.object({ id: z.string(), handle: z.string(), name: z.string(), colour: z.string(), tz: z.string() }), people: z.array(z.object({ id: z.string(), name: z.string(), colour: z.string(), role: z.enum(["owner", "member", "viewer"]), canApprove: z.boolean() })).max(200) }).strict(), { hub: true }, (c, a) => {
     c.setMeta("space", a.space);
@@ -54,7 +67,7 @@ export const settingRules = {
   }),
 
   /** Everything the screens need to know about the profile itself. */
-  basics: query(["people", "settings"], z.object({}).strict(), (c) => ({ space: c.space, people: c.t.people.where("1=1 ORDER BY name COLLATE NOCASE"), choices: choicesOf(c), views: c.t.savedViews.where("1=1 ORDER BY name COLLATE NOCASE"), rules: Object.fromEntries(c.db.all<{ id: string; data: string }>("SELECT id,data FROM rules").map((r) => [r.id, JSON.parse(r.data) as { notes?: string[]; off?: string[]; times?: string[]; cadence?: string }])), today: c.today, now: c.now })),
+  basics: query(["people", "settings"], z.object({}).strict(), (c) => ({ space: c.space, people: c.t.people.where("1=1 ORDER BY name COLLATE NOCASE"), choices: choicesOf(c), views: c.t.savedViews.where("1=1 ORDER BY name COLLATE NOCASE"), rules: Object.fromEntries(c.db.all<{ id: string; data: string }>("SELECT id,data FROM rules").map((r) => [r.id, JSON.parse(r.data) as OwnRules])), today: c.today, now: c.now })),
 
   "events.list": query(["events"], z.object({ videoId: zId.optional(), before: z.number().int().optional(), kinds: z.array(z.string().max(40)).max(40).optional(), limit: z.number().int().min(1).max(200).optional() }).strict(), (c, a) => {
     const w = ["1=1"], v: (string | number)[] = []; if (a.videoId) { w.push("videoId=?"); v.push(a.videoId); } if (a.before) { w.push("id<?"); v.push(a.before); } if (a.kinds?.length) { w.push(`kind IN (${a.kinds.map(() => "?").join(",")})`); v.push(...a.kinds); }

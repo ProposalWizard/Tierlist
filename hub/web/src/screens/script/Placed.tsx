@@ -1,0 +1,105 @@
+/** An example, one of our videos, a whiteboard, a page or a file standing in the text as a card. The same card to read and to write. */
+import { ArrowDown, ArrowUp, Bookmark, ChevronDown, Ellipsis, ExternalLink, Play, Trash2, X } from "lucide-react";
+import { NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from "@tiptap/react";
+import { useState, type ReactNode } from "react";
+import { Link, useLocation } from "wouter";
+import { embedOf } from "../../../../shared/link";
+import type { Placed as What, Ref } from "../../../../shared/page";
+import type { SwipeRead, SwipeView } from "../../../../shared/types";
+import { cx, IconButton, Menu, PlatformMark, StageMark, Thumb, type MenuItem } from "../../kit";
+import { PLACED_ICON, placeOf, useFile } from "../../kit/md";
+import { useQ, type HubError } from "../../lib/hub";
+import { lookNow } from "../../lib/look";
+import { useSpace, useWhen } from "../../lib/me";
+import { many } from "../../lib/words";
+import { move, takeOut } from "./moves";
+import { Placed } from "./schema";
+import css from "./script.module.css";
+
+/** What it is called in a sentence. */
+export const A_NAME: Record<What, string> = { swipe: "example", video: "video", board: "whiteboard", page: "page", file: "file" };
+interface CardOf { of: Ref; /** At the right end: the menu, while writing. */ end?: ReactNode }
+
+export function PlacedCard({ of: r, end }: CardOf) {
+  const P = r.what === "swipe" ? Example : r.what === "video" ? Ours : r.what === "board" ? Whiteboard : r.what === "page" ? PageCard : r.picture ? Picture : FileCard; return <P key={r.id} of={r} end={end} />;
+}
+const isDark = () => { const l = lookNow(); return l === "dark" || (l === "auto" && matchMedia("(prefers-color-scheme: dark)").matches); };
+/** It was taken off the hub, or it could not be fetched. */
+const Missing = ({ of: r, end, e }: CardOf & { e?: HubError | null }) => { const I = PLACED_ICON[r.what]; return <Small icon={<I aria-hidden />} end={end} title={r.name} line={!e || e.code === "gone" ? `This ${r.picture ? "picture" : A_NAME[r.what]} is gone.` : "It can't be shown right now."} />; };
+/** One line with a sign in front: whiteboards, pages, files. */
+const Small = ({ icon, title, line, end, href, out }: { icon: ReactNode; title: ReactNode; line: ReactNode; end?: ReactNode; href?: string | null; out?: boolean }) => (
+  <div className={cx(css.card, css.small)}><span className={css.sign}>{icon}</span><div className={css.says}>{href ? (out ? <a href={href} target="_blank" rel="noreferrer">{title}</a> : <Link href={href}>{title}</Link>) : <b>{title}</b>}<p>{line}</p></div>{end}</div>
+);
+
+/* ------------------------------------------------ an example from the swipe file: it plays, and shows what Claude saw */
+/** "TikTok, @name, 0:34" */
+export const madeBy = (s: SwipeView) => <><PlatformMark platform={s.platform} size={16} named={!s.author} />{s.author && <span>{s.author}</span>}</>;
+function Example({ of: r, end }: CardOf) {
+  const q = useQ("swipe.get", { id: r.id }), s = q.data, [play, setPlay] = useState(false), [open, setOpen] = useState(false); if (q.error && !s) return <Missing of={r} end={end} e={q.error} />;
+  const embed = s?.url && !s.file ? embedOf(s.url, { dark: isDark() }) : null, title = s?.title ?? r.name, tall = s?.file ? s.kind !== "long" : embed ? embed.tall : s?.kind !== "long", still = !!s?.file && s.file.type.startsWith("image/");
+  return (
+    <div className={cx(css.card, play && css.playing)}>
+      {play ? (
+        <div className={cx(css.screen, tall && css.tall)}>
+          {still ? <img src={s!.file!.url} alt={title} /> : s!.file ? <video src={s!.file.url} poster={s!.thumb ?? undefined} controls autoPlay playsInline /> : <iframe src={embed!.src} title={title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />}
+          <IconButton small bare={false} icon={X} label="Close the video" onClick={() => setPlay(false)} />
+        </div>
+      ) : (
+        <button type="button" className={cx(css.thumb, !tall && css.wide)} disabled={!s?.file && !embed} onClick={() => setPlay(true)} aria-label={`${still ? "Look at" : "Play"} ${title}`}>
+          <Thumb src={s?.thumb ?? s?.thumbUrl} title={title} kind={s?.kind} seconds={s?.seconds} words={false} />{(s?.file || embed) && !still && <span className={css.play}><Play aria-hidden /></span>}
+        </button>
+      )}
+      <div className={css.says}>
+        <b>{title}</b>{s && <p className={css.meta}>{madeBy(s)}{s.url && !s.file && !embed && <a href={s.url} target="_blank" rel="noreferrer nofollow">Open it<ExternalLink aria-hidden /></a>}</p>}
+        {s && !open && s.read && <p className={css.first}>{s.read.hook}</p>}
+        {s && (s.read ? <button type="button" className={css.saw} aria-expanded={open} onClick={() => setOpen(!open)}>What Claude saw<ChevronDown aria-hidden /></button> : s.state === "new" && <p className="dim">Claude hasn't looked at it yet.</p>)}
+        {open && s?.read && <Saw of={s.read} />}
+      </div>
+      {end}
+    </div>
+  );
+}
+/** Claude's write-up of an example. */
+function Saw({ of: r }: { of: SwipeRead }) {
+  const part = (name: string, body: ReactNode) => <div><dt>{name}</dt><dd>{body}</dd></div>;
+  return <dl className={css.write}>{part("Hook", r.hook)}{r.beats.length > 0 && part("Beats", <ol>{r.beats.map((b, i) => <li key={i}>{b}</li>)}</ol>)}{part("Why it works", r.why)}{part("What to copy", r.copy)}{r.sound && part("Sound", r.sound)}{r.words && part("Words on screen", r.words)}</dl>;
+}
+
+/* ------------------------------------------------ our own things */
+function Ours({ of: r, end }: CardOf) {
+  const list = useQ("videos.list", {}), near = list.data?.find((v) => v.id === r.id), far = useQ("video.get", { id: r.id }, { on: !!list.data && !near }), when = useWhen(), v = near ?? far.data?.video;
+  if (far.error && !v) return <Missing of={r} end={end} e={far.error} />;
+  return (
+    <div className={css.card}>
+      <Link href={placeOf("video", r.id)!} className={cx(css.thumb, v?.kind === "long" && css.wide)} tabIndex={-1} aria-hidden><Thumb src={v?.poster} title={v?.title ?? r.name} kind={v?.kind} words={false} /></Link>
+      <div className={css.says}><Link href={placeOf("video", r.id)!}>{v?.title ?? r.name}</Link>{v && <p className={css.meta}><span className="nums">{v.code}</span><StageMark stage={v.stage} />{v.planDate && <span>{when.date(v.planDate)}</span>}</p>}</div>{end}
+    </div>
+  );
+}
+function Whiteboard({ of: r, end }: CardOf) {
+  const q = useQ("boards.list", { all: true }), b = q.data?.find((x) => x.id === r.id), I = PLACED_ICON.board; if (q.data && !b) return <Missing of={r} end={end} />;
+  return <Small icon={<I aria-hidden />} end={end} href={placeOf("board", r.id)} title={b?.title ?? r.name} line={b ? `Whiteboard, ${b.items ? many(b.items, "thing") : "nothing on it yet"}` : "Whiteboard"} />;
+}
+function PageCard({ of: r, end }: CardOf) {
+  const q = useQ("doc.get", { id: r.id }), when = useWhen(), d = q.data, I = PLACED_ICON.page; if (q.error && !d) return <Missing of={r} end={end} e={q.error} />;
+  return <Small icon={<I aria-hidden />} end={end} href={placeOf("page", r.id)} title={d?.title ?? r.name} line={d ? `Page, changed ${when.ago(d.changedAt)}` : "Page"} />;
+}
+
+/* ------------------------------------------------ files */
+function Picture({ of: r, end }: CardOf) {
+  const { url, gone, again } = useFile(r.id), [bad, setBad] = useState(0); if (gone) return <Missing of={r} end={end} />;
+  // A link that ran out while the page was open: a new one is asked for, twice at most.
+  return <figure className={css.picture}>{url ? <img src={url} alt={r.name} draggable={false} onError={() => { if (bad < 2) { setBad(bad + 1); again(); } }} /> : <span className={css.hold} />}{end}</figure>;
+}
+function FileCard({ of: r, end }: CardOf) { const { url, gone } = useFile(r.id), I = PLACED_ICON.file; return gone ? <Missing of={r} end={end} /> : <Small icon={<I aria-hidden />} end={end} href={url} out title={r.name} line="File" />; }
+
+/* ------------------------------------------------ the card while writing */
+function Live({ node, editor, getPos, selected }: NodeViewProps) {
+  const r = node.attrs as Ref, space = useSpace(), [, go] = useLocation(), name = r.picture ? "picture" : A_NAME[r.what], swipe = r.what === "swipe";
+  const step = (by: -1 | 1) => () => { const p = getPos(), tr = p === undefined ? null : move(editor.state, p, by); if (tr) { editor.view.dispatch(tr); editor.view.focus(); } }, out = () => { const p = getPos(); if (p !== undefined) { editor.view.dispatch(takeOut(editor.state, p)); editor.view.focus(); } };
+  const items: MenuItem[] = [swipe && { label: "Open it in the swipe file", icon: Bookmark, onPick: () => go(placeOf("swipe", r.id)!) }, swipe && "line", { label: "Move up", icon: ArrowUp, onPick: step(-1) }, { label: "Move down", icon: ArrowDown, onPick: step(1) }, "line", { label: `Take the ${name} out`, icon: Trash2, onPick: out }];
+  return <NodeViewWrapper className={cx(css.slot, selected && css.picked)} data-what={r.what}><PlacedCard of={r} end={space.may.edit && editor.isEditable && <span className={css.more}><Menu end items={items} button={(p) => <IconButton small icon={Ellipsis} label={`More for this ${name}`} {...p} />} /></span>} /></NodeViewWrapper>;
+}
+/** Presses and keys inside a card belong to the card. Everything else (picking it up, selecting it) belongs to the page. */
+const inside = (e: Event) => !!(e.target as Element | null)?.closest?.("button, a, input, video, iframe, [popover], dialog");
+export const PlacedLive = Placed.extend({ addNodeView: () => ReactNodeViewRenderer(Live, { stopEvent: ({ event }) => inside(event) }) });

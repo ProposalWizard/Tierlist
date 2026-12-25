@@ -169,7 +169,10 @@ function RatingCell({ career, onOpen, claimable }: { career: CareerState; onOpen
         duration={duration}
         colors={GOLD}
         after={star.gate ? <span className="shrink-0 text-[10px] font-black leading-none">🔒</span> : undefined}
-      />
+      >
+        {/* Its name, so it reads as a button (K23). Dark-edged white: it reads on the empty bar and on the gold. */}
+        {open && <span data-star-pass-label className="whitespace-nowrap text-[10.5px] font-black uppercase leading-none tracking-[0.1em] text-white" style={{ textShadow: "0 0 2px #000, 0 0 3px #000, 0 1px 2px #000" }}>Star Pass ›</span>}
+      </TopMeter>
       {/* A round, glossy "!" badge (Harry, 2 Oct 2026: the flat red square
           looked out of place next to the 3D icons). Same place, same meaning. */}
       {waiting && open && (

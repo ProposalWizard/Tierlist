@@ -33,6 +33,7 @@ import {
 // Same reason as setBallPhysics: a test flips the switch the engine reads.
 export { setHitboxes, hitboxesOn, applyHitboxDials, hitboxDials, HITBOX_DEFAULTS, bodyReach, headTop } from "./hitbox";
 import { gameplayVersion } from "./gameplayVersion";
+import { longShotOf, longShotSpread, longShotHold } from "./longShot";
 
 export interface Vec2 { x: number; y: number; }
 export interface Viewport { x1: number; x2: number; y1: number; y2: number; }
@@ -182,6 +183,8 @@ export interface Ball {
    * "it counted as a team goal" came from this one line.
    */
   youStruckAtGoal?: boolean;
+  /** How much of a long shot your strike is, 0..1 (longShot.ts). Absent: not one. */
+  longShot?: number;
   /**
    * REAL GOALS TEST PAGE ONLY (Scenario.realLane). Decided on this ball's first
    * step: true = you struck it along the real goal's line, so the bodies that
@@ -5122,7 +5125,10 @@ export function launch(
 
   // Accuracy: a little, so a beginner does miskick — but technique is no longer
   // primarily an accuracy stat. See curlRange/loftRange above and §13.7.
-  const sigmaDeg = (1 - tech / 100) * 2.2 + power * (1 - tech / 100) * 1.6;
+  // A shot from far out goes wider, most for a weak shooter (longShot.ts, card M17).
+  const far = longShotOf(scenario.kind, scenario.ball, dir);
+  const sigmaDeg = ((1 - tech / 100) * 2.2 + power * (1 - tech / 100) * 1.6)
+    * longShotSpread(far, tech);
   const noise = gaussian(rng) * sigmaDeg;
   const d = rotateDeg(normalize(dir), noise);
 
@@ -5173,6 +5179,7 @@ export function launch(
   // …and remembered separately, because `shot` does not stay yours. See
   // Ball.youStruckAtGoal.
   ball.youStruckAtGoal = ball.shot;
+  if (far > 0) ball.longShot = far;
   ball.owner = ball.loose ? "none" : "you";
   markLanding(ball, scenario);
   // Animation record only (see BallAction).
@@ -6597,6 +6604,23 @@ function resolveKeeper(ball: Ball, scenario: Scenario, dist: number, reach: numb
   // the commentary to read off.
   const mistakeChance = KEEPER_MISTAKE_BASE + (1 - marginNorm) * KEEPER_MISTAKE_STRETCH_BONUS;
   if (rng() < mistakeChance) { logSave("fumble"); return null; }
+
+  // Your own long shot: he has had time to get behind it, so he holds it or turns
+  // it behind far more often than he spills it (longShot.ts, card M17). Drawn
+  // only for one, so every other save plays out on the same numbers as before.
+  const hold = longShotHold(ball, speed);
+  if (hold > 0 && rng() < hold) {
+    k.pendingDone = true;
+    if (marginNorm > 0.3 && ball.z < 1.6) {
+      ball.pos = { x: k.x, y: Math.max(k.y, 0.4) };
+      ball.z = 0.55;
+      ball.vel = { x: 0, y: 0 }; ball.vz = 0; ball.resting = true;
+      logSave("catch");
+      return "caught";
+    }
+    logSave("push");
+    return "saved";
+  }
 
   // ── What a keeper can hold ──
   //

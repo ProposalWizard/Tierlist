@@ -53,6 +53,8 @@ export const lengthFor = (p: Platform, s: string) => (p === "x" ? xLength(s) : s
 
 export const cleanTag = (t: string) => t.trim().replace(/^#+/, "").replace(/[^\p{L}\p{N}_]/gu, "");
 export const cleanTags = (ts: string[] | undefined) => { const seen = new Set<string>(); return (ts ?? []).map(cleanTag).filter((t) => t && !seen.has(t.toLowerCase()) && seen.add(t.toLowerCase())); };
+/** Tags that sort our own things (not hashtags): "#Quiz", "quiz" and " Quiz" are one tag, written the way it was first. A to Z. */
+export const tidyTags = (ts: readonly string[]): string[] => { const m = new Map<string, string>(); for (const t of ts) { const v = t.replace(/^\s*#+/, "").trim(); if (v && !m.has(v.toLowerCase())) m.set(v.toLowerCase(), v); } return [...m.values()].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base", numeric: true })); };
 /** "#football #ucl" typed by a person → ["football","ucl"] */
 export const readTags = (s: string) => cleanTags(s.split(/[\s,]+/));
 

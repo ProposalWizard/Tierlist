@@ -52,7 +52,8 @@ export function useDrag({ box, on, onDrop, onHold }: DragOpts) {
       if (go) { go.x = e.clientX; go.y = e.clientY; if (far > 6) go.far = true; } else if (press.touch) { if (far > SLIP) end(false); } else if (far > 5) { begin(); if (go) { (go as Going).far = true; (go as Going).x = e.clientX; (go as Going).y = e.clientY; } }
     };
     const up = (e: PointerEvent) => { if (press && e.pointerId === press.pointer) end(true); }, stop = (e: PointerEvent) => { if (press && e.pointerId === press.pointer) end(false); };
-    const touch = (e: TouchEvent) => { if (go && e.cancelable) e.preventDefault(); }, click = (e: MouseEvent) => { if (eat) { eat = false; e.preventDefault(); e.stopPropagation(); } };
+    // Without this the browser makes a click of the lifted finger, and that click lands on the window that just opened under it.
+    const touch = (e: TouchEvent) => { if ((go || eat) && e.cancelable) e.preventDefault(); }, click = (e: MouseEvent) => { if (eat) { eat = false; e.preventDefault(); e.stopPropagation(); } };
     const key = (e: KeyboardEvent) => { if (go && e.key === "Escape") { e.preventDefault(); e.stopPropagation(); end(false); } }, menu = (e: Event) => { if (press?.touch || go) e.preventDefault(); }, native = (e: Event) => e.preventDefault(), away = () => end(false);
     el.addEventListener("pointerdown", down); addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", stop); addEventListener("keydown", key, true); addEventListener("blur", away);
     el.addEventListener("touchmove", touch, { passive: false }); el.addEventListener("touchend", touch, { passive: false }); el.addEventListener("click", click, true); el.addEventListener("contextmenu", menu); el.addEventListener("dragstart", native);

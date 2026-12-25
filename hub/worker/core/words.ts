@@ -2,7 +2,7 @@
  * The words before there is a post. They are written once with the video, fitted to each place by themselves, and one account
  * can have its own on top. A draft follows them. Once a person has said yes, the words live on the post.
  */
-import { fullOptions } from "../../shared/post";
+import { alike, fullOptions } from "../../shared/post";
 import type * as T from "../../shared/types";
 import { clean, fitWords, type Words } from "../../shared/words";
 import { action, oops, query, z, zId, zWords, type Ctx } from "./kit";
@@ -29,8 +29,14 @@ export function onlyDifferent<O extends object>(o: O, usual: object | null): O |
 /** Drafts follow the video's words until somebody changes an account's words by hand. */
 export function refit(c: Ctx, v: T.Video) {
   const own = ownWords(c, v.id);
-  for (const p of c.t.posts.where("videoId=? AND state='draft'", v.id)) for (const t of c.t.targets.where("postId=? ORDER BY rowid", p.id)) if (!t.edited && t.state === "waiting") { const a = c.t.accounts.get(t.accountId)!; c.t.targets.patch(t.id, { words: wordsFor(v, a, own.get(a.id)) }); }
+  for (const p of c.t.posts.where("videoId=? AND state='draft'", v.id)) for (const t of c.t.targets.where("postId=? ORDER BY rowid", p.id)) if (!t.edited && (t.state === "waiting" || t.state === "preparing" || t.state === "ready")) {
+    const a = c.t.accounts.get(t.accountId)!, words = wordsFor(v, a, own.get(a.id)); if (alike(words, clean(t.words))) continue;
+    // One that is half made on a platform already is put right there, once it has a new yes.
+    c.t.targets.patch(t.id, { words, state: t.state === "ready" ? "preparing" : t.state });
+  }
 }
+/** An account's own usual words changed: the drafts that go there follow. */
+export function refitAccount(c: Ctx, accountId: string) { for (const { id } of c.db.all<{ id: string }>("SELECT DISTINCT p.videoId id FROM posts p JOIN targets t ON t.postId=p.id WHERE p.state='draft' AND t.accountId=?", accountId)) refit(c, c.t.videos.get(id)!); }
 /** The words an account would get right now: the usual ones, with its own on top. */
 export const wordsFor = (v: T.Video, a: T.Account, own: OwnWords | undefined): Words => clean({ ...firstWords(v, a), ...own?.words });
 
