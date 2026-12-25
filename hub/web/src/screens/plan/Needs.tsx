@@ -41,18 +41,20 @@ export function Needs({ room, small }: { room: number; /** On a phone. */ small:
 const stopOf = (p: PostView) => [...p.problems, ...p.targets.flatMap((t) => t.problems)].find((x) => x.level === "stop")?.text.split(/(?<=[.!?])\s/)[0];
 function linesOf(d: ResultOf<"today">, may: { edit: boolean; approve: boolean; own: boolean }, when: ReturnType<typeof useWhen>, small: boolean, open: { yes: (id: string) => void; jobs: () => void }): Line[] {
   const postTab = (id: string) => `/video/${id}?tab=post`, soon = Date.now() + DAY;
-  const review: Line[] = d.toReview.map((v) => ({ key: `r${v.id}`, icon: ScanEye, what: <Name v={v} />, more: `v${v.latest?.n ?? ""} is ready to review.`, act: <ButtonLink small href={`/video/${v.id}?tab=review`}>Review</ButtonLink> })); if (!may.edit) return review;
+  // A booked post goes on sending the version it got its yes for, also when a newer one came in.
+  const old = (id: string) => d.next.find((p) => p.video.id === id && p.newer && p.at);
+  const review = d.toReview.map((v): Line & { soon: boolean } => { const was = old(v.id); return { key: `r${v.id}`, icon: ScanEye, what: <Name v={v} />, more: `v${v.latest?.n ?? ""} is ready to review.${was ? ` v${was.version.n} goes out ${inside(when.at(was.at!))}.` : ""}`, soon: !!was && was.at! < soon, act: <ButtonLink small href={`/video/${v.id}?tab=review`}>Review</ButtonLink> }; }); if (!may.edit) return review;
   const yes = d.needYes.map((p): Line & { soon: boolean } => {
-    const stop = p.missed ? "Its time has gone by without a yes." : p.at == null ? "It needs a time first." : stopOf(p), more = stop ? (small ? stop : `can't go out yet. ${stop}`) : `${may.approve ? "needs your yes" : "is waiting for a yes"}. ${when.at(p.at!)}.`;
+    const stop = p.missed ? "Its time has gone by without a yes." : p.at == null ? "It needs a time first." : stopOf(p), more = stop ? (small ? stop : `can't go out yet. ${stop}`) : `${may.approve ? "needs your yes" : "is waiting for a yes"}. ${when.at(p.at!)}.${p.newer ? ` It has v${p.version.n}, and v${p.newer.n} is newer.` : ""}`;
     return { key: `y${p.id}`, icon: stop ? CircleAlert : CircleCheck, tone: p.missed ? "bad" : "warn", what: <Name v={p.video} />, more, soon: p.at != null && p.at < soon, act: may.approve && !stop ? <Button small onClick={() => open.yes(p.id)}>Approve</Button> : <ButtonLink small href={postTab(p.video.id)}>{stop ? "Fix it" : "Open"}</ButtonLink> };
   });
   return [
     ...d.byHand.flatMap((p) => p.targets.filter((t) => t.state === "hand").map((t): Line => ({ key: `h${t.id}`, icon: Hand, tone: "bad", what: <Name v={p.video} />, more: `${small ? "by hand" : "goes up by hand"} on ${t.account.name}${p.at ? `, due ${inside(when.at(p.at))}` : ""}.`, act: <ButtonLink small href={`/calendar?hand=${t.id}`}>Post it</ButtonLink> }))),
     ...d.failed.map((p): Line => { const bad = p.targets.filter((t) => t.state === "failed"); return { key: `f${p.id}`, icon: CircleAlert, tone: "bad", what: <Name v={p.video} />, more: `did not post on ${bad.map((t) => t.account.name).join(" and ")}. ${bad[0]?.error ?? ""}`, act: <ButtonLink small href={postTab(p.video.id)}>Fix it</ButtonLink> }; }),
-    ...yes.filter((l) => l.soon),
+    ...yes.filter((l) => l.soon), ...review.filter((l) => l.soon),
     ...(d.nothingToday ? [{ key: "none", icon: CalendarX, tone: "warn" as const, what: <b>Nothing is going out today.</b>, act: <ButtonLink small href="/calendar">Calendar</ButtonLink> }] : []),
     ...d.lost.map((a): Line => ({ key: `a${a.id}`, icon: PlugZap, tone: "bad", what: <b>{a.name}</b>, more: "has to be connected again.", act: <ButtonLink small href="/accounts">Connect</ButtonLink> })),
-    ...yes.filter((l) => !l.soon), ...review,
+    ...yes.filter((l) => !l.soon), ...review.filter((l) => !l.soon),
     ...(d.waitingForClaude ? [{ key: "jobs", icon: Sparkles, what: <b>{many(d.waitingForClaude, "job")} for Claude</b>, more: "on the list.", act: <Button small onClick={open.jobs}>See {d.waitingForClaude === 1 ? "it" : "them"}</Button> }] : []),
     ...(d.allowance != null && may.own ? [{ key: "allowance", icon: Gauge, tone: "warn" as const, what: <b>{Math.round(d.allowance * 100)}% of today's free allowance is used.</b>, more: "If it runs out, posts stop until midnight.", act: <ButtonLink small href="/settings?tab=space">Settings</ButtonLink> }] : []),
   ];
@@ -70,6 +72,7 @@ function Approve({ p, onYes, onClose }: { p: PostView; onYes: () => void; onClos
         <div className={css.reel}>{p.files.map((f) => (f.type.startsWith("video/") ? <video key={f.url} src={f.url} poster={p.video.poster ?? undefined} controls playsInline preload="metadata" /> : <img key={f.url} src={f.url} alt={`Picture of ${p.video.title}`} />))}</div>
         <div className="stack">
           <h3>{p.at ? when.at(p.at) : "Now"}</h3><p className="dim">Version {p.version.n}</p>
+          {p.newer && <Notice tone="warn" action={<ButtonLink small href={`/video/${p.video.id}?tab=review`}>Watch it</ButtonLink>}>Version {p.newer.n} is newer, and it isn't in this post.</Notice>}
           {warns.map((w) => <Notice key={w} tone="warn">{w}</Notice>)}
           {[...same.values()].map((ts) => <div key={ts[0]!.id} className={css.words}><p>{ts.map((t) => <span key={t.id}><PlatformMark platform={t.account.platform} />{t.account.name}</span>)}</p>{ts[0]!.text.title && <b>{ts[0]!.text.title}</b>}{ts[0]!.text.text ? <div>{ts[0]!.text.text}</div> : !ts[0]!.text.title && <div className="dim">No words</div>}</div>)}
         </div>

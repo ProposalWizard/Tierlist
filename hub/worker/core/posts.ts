@@ -369,7 +369,8 @@ export const postRules = {
     const pract = new Set(c.t.accounts.where("platform='practice'").map((a) => a.id));
     return {
       needYes: drafts, failed: [...bad, ...live].filter((p) => p.targets.some((t) => t.state === "failed")), byHand: live.filter((p) => p.targets.some((t) => t.state === "hand")), next: live.filter((p) => p.at != null && p.at > c.now).slice(0, 20),
-      toReview: videoCards(c, c.t.videos.where("archivedAt IS NULL AND stage='review' AND latestVersionId IS NOT NULL AND (approvedVersionId IS NULL OR approvedVersionId<>latestVersionId) ORDER BY changedAt DESC LIMIT 40")),
+      // Also one that is booked or out already and then got another version: nobody would look at that one otherwise, and the old one goes out.
+      toReview: videoCards(c, c.t.videos.where("archivedAt IS NULL AND stage IN ('review','scheduled','posted') AND latestVersionId IS NOT NULL AND approvedVersionId IS NOT latestVersionId AND (stage<>'posted' OR (SELECT at FROM versions WHERE id=latestVersionId)>stageAt) ORDER BY changedAt DESC LIMIT 40")),
       outToday: out.filter((p) => !pract.has(p.accountId)).length, nothingToday: !out.some((p) => !pract.has(p.accountId)) && !live.some((p) => inDay(p.at) && p.targets.some((t) => t.account.platform !== "practice")),
       /** 0.72 once 72% of the day's free allowance is gone. Null while there is plenty. */ allowance: spent(c),
       waitingForClaude: c.count("SELECT count(*) n FROM asks WHERE state IN ('waiting','taken')"), lost: c.t.accounts.where("state='lost' AND archivedAt IS NULL").map((a) => ({ id: a.id, name: a.name, note: a.stateNote })),

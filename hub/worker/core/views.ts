@@ -77,12 +77,14 @@ export const extOf = (name: string, type: string) => (/\.([a-z0-9]{2,5})$/i.exec
 
 /** A cancelled post can outlive its version. Then it is still a post that people can look at. */
 const REMOVED = { n: 0, files: [] as string[], posterId: null, sheetId: null, seconds: null, width: null, height: null, approvedAt: null } as unknown as T.Version;
+/** Not out, and it could still send another version. */
+const waits = (p: Pick<T.Post, "state">) => p.state === "draft" || p.state === "approved" || p.state === "failed";
 export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
   if (!posts.length) return [];
   const ids = posts.map((p) => p.id);
   const targets = each<T.Target>(c, ids, (l) => `SELECT * FROM targets WHERE postId IN (${l}) ORDER BY rowid`).map((r) => c.t.targets.read(r as never));
-  const videos = c.t.videos.many(posts.map((p) => p.videoId)), versions = c.t.versions.many(posts.map((p) => p.versionId)), accounts = c.t.accounts.many(targets.map((t) => t.accountId));
-  const files = c.t.files.many([...[...versions.values()].flatMap((v) => [v.posterId, ...v.files]), ...[...videos.values()].map((v) => v.coverId)]);
+  const videos = c.t.videos.many(posts.map((p) => p.videoId)), used = new Set(posts.map((p) => p.versionId)), versions = c.t.versions.many([...used, ...posts.map((p) => (waits(p) ? videos.get(p.videoId)!.latestVersionId : null))]), accounts = c.t.accounts.many(targets.map((t) => t.accountId));
+  const files = c.t.files.many([...[...versions.values()].filter((v) => used.has(v.id)).flatMap((v) => [v.posterId, ...v.files]), ...[...videos.values()].map((v) => v.coverId)]);
   return posts.map((p) => {
     const v = videos.get(p.videoId)!, ver = versions.get(p.versionId) ?? { ...REMOVED, id: p.versionId, videoId: p.videoId }, vf = ver.files.map((id) => files.get(id)).filter((f): f is T.FileRow => !!f && f.state === "ready");
     const facts = vf.map((f) => ({ bytes: f.bytes, seconds: f.seconds ?? ver.seconds, width: f.width ?? ver.width, height: f.height ?? ver.height, type: f.type }));
@@ -92,10 +94,10 @@ export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
       return { ...t, step: null, account: { id: a.id, name: a.name, platform: a.platform, how: a.how, handle: a.handle, state: a.state, url: a.url }, text: sentText(a.platform, p.kind, t.words),
         problems: !live || t.state === "done" || t.state === "cancelled" ? [] : a.archivedAt ? [{ level: "stop" as const, where: "account" as const, text: `${a.name} was put away. Bring it back on Accounts, or take it out.`, accountId: a.id }] : checkTarget({ platform: a.platform, name: a.name, kind: p.kind, how: a.how, connected: a.state === "ok" || a.how === "hand" || a.how === "practice", words: t.words, files: facts }).map((x) => ({ ...x, accountId: a.id })) };
     });
-    const missed = p.state === "draft" && p.at != null && p.at < c.now;
+    const missed = p.state === "draft" && p.at != null && p.at < c.now, last = waits(p) && !tv.some((t) => t.state === "done") ? versions.get(v.latestVersionId ?? "") : undefined, newer: T.NewerVersion | null = last && last.n > ver.n ? { id: last.id, n: last.n, approved: !!last.approvedAt, takes: p.state === "draft" && !p.pinned, by: last.by, via: last.via, label: last.label, at: last.at, note: last.note } : null;
     const print = printOf(p, targets.filter((t) => t.postId === p.id), v.coverId);
     return { ...p, approvedPrint: null, print: markOf(print), yesGone: !!p.approvedPrint && p.approvedPrint !== print, targets: tv, missed, problems: postProblems(c, p, ver, vf, tv, missed),
-      video: { id: v.id, code: v.code, title: v.title, kind: v.kind, poster: urlOf(c, files.get(v.coverId ?? "")) ?? posterOf(c, ver, files), coverId: v.coverId, who: v.who }, version: { id: ver.id, n: ver.n, approved: !!ver.approvedAt },
+      video: { id: v.id, code: v.code, title: v.title, kind: v.kind, poster: urlOf(c, files.get(v.coverId ?? "")) ?? posterOf(c, ver, files), coverId: v.coverId, who: v.who }, version: { id: ver.id, n: ver.n, approved: !!ver.approvedAt }, newer,
       files: vf.map((f, i) => { const name = fileName(v, ver.n, extOf(f.name, f.type), vf.length > 1 ? i + 1 : undefined); return { name, type: f.type, url: c.out.link(f), download: c.out.link(f, { download: true, as: name }) }; }) };
   });
 }
