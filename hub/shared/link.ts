@@ -16,6 +16,8 @@ export function siteOf(link: string): Platform | "web" {
   return "web";
 }
 export const SITE_NAMES: Record<string, string> = { youtube: "YouTube", instagram: "Instagram", tiktok: "TikTok", facebook_page: "Facebook", facebook_profile: "Facebook", x: "X", web: "Web", practice: "Practice", other: "Other" };
+/** What a card says when its page shows nothing to strangers. It no longer matters once we have a picture of our own. */
+export const shutNote = (site: string) => (site === "instagram" || site === "facebook_page" ? `${SITE_NAMES[site]} doesn't let other sites read its posts. Add a screenshot, or save it with the browser button.` : "That page doesn't let us read it. The link still works.");
 /** What to call something from there until its own title is known: "TikTok video". */
 export const nameFor = (link: string) => { const s = siteOf(link); if (s === "web") try { return new URL(link).hostname.replace(/^www\./, ""); } catch { return "Example"; } return `${SITE_NAMES[s]} ${s === "youtube" || s === "tiktok" || s === "facebook_page" ? "video" : "post"}`; };
 

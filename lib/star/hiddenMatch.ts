@@ -432,7 +432,7 @@ export const PLAYSTYLE_KIND: Record<Playstyle, Partial<Record<ScenarioKind, numb
   },
   balanced: {},
   attacking: {
-    one_on_one: 1.7, cutback: 1.5, byline_cross: 0.3, tight_angle: 1.1,
+    one_on_one: 1.7, cutback: 0.8, byline_cross: 0.3, tight_angle: 1.1,
     buildup: 0.45, midfield_pass: 0.45, long_range: 0.7, through_ball: 0.75,
   },
 };

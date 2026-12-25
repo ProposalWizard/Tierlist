@@ -1,6 +1,6 @@
 /** Where viewers came from and who they are, in plain words. The platforms send code names. */
 const FROM: Record<string, string> = {
-  SHORTS: "The Shorts feed", YT_SEARCH: "YouTube search", SUBSCRIBER: "Home page and subscriptions", RELATED_VIDEO: "Suggested beside other videos", YT_CHANNEL: "The channel page", YT_OTHER_PAGE: "Other YouTube pages", EXT_URL: "Other sites and apps", NOTIFICATION: "Notifications", PLAYLIST: "Playlists", NO_LINK_OTHER: "Not known",
+  SHORTS: "The Shorts feed", YT_SEARCH: "YouTube search", SUBSCRIBER: "Home and subscriptions", RELATED_VIDEO: "Suggested videos", YT_CHANNEL: "The channel page", YT_OTHER_PAGE: "Other YouTube pages", EXT_URL: "Other sites and apps", NOTIFICATION: "Notifications", PLAYLIST: "Playlists", NO_LINK_OTHER: "Not known",
   NO_LINK_EMBEDDED: "Players on other sites", END_SCREEN: "End screens", HASHTAGS: "Hashtag pages", SOUND_PAGE: "Sound pages", VIDEO_REMIXES: "Remixes of it", ADVERTISING: "Adverts", PROMOTED: "Adverts", SHORTS_CONTENT_LINKS: "Links in Shorts", ANNOTATION: "Cards in videos", CAMPAIGN_CARD: "Cards in videos", LIVE_REDIRECT: "After a live video", IMMERSIVE_LIVE: "Live in the Shorts feed",
 };
 const plain = (s: string) => { const t = s.replace(/[_\s]+/g, " ").trim(); return /^[A-Z0-9 ]+$/.test(t) ? t.charAt(0) + t.slice(1).toLowerCase() : t.charAt(0).toUpperCase() + t.slice(1); };

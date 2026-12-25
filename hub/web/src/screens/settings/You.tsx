@@ -33,7 +33,7 @@ function whereToAllow(): ReactNode {
   if (/Firefox\//.test(u)) return <>Press the icon to the left of the address and clear the block beside <b>Send notifications</b>.</>;
   if (/Safari\//.test(u) && !/Chrom(e|ium)\//.test(u)) return <>In the menu bar at the top, open <b>Safari</b>, then <b>Settings</b>, <b>Websites</b> and <b>Notifications</b>, and choose <b>Allow</b> beside this site.</>;
   if (/Edg\//.test(u)) return <>Press the icon to the left of the address, then <b>Permissions for this site</b>, and set <b>Notifications</b> to <b>Allow</b>.</>;
-  return <>Press the icon to the left of the address, then <b>Site settings</b>, and set <b>Notifications</b> to <b>Allow</b>.</>;
+  return <>Press the icon to the left of the address and switch <b>Notifications</b> on.</>;
 }
 /** The person, or the browser by itself, said no to messages from this site. That is not the same as a browser that can't. */
 const said = () => typeof Notification !== "undefined" && Notification.permission === "denied";

@@ -13,17 +13,17 @@
  *   shop   — the Shop is open (after 3 games in the story order; the 3D shop is inside it)
  *   home   — "Your house" is on the phone (the new phone brings it), and HOME3D_IN_CAREER
  *   casino — the Casino app, or the Garden (its casino doors); never in the packed phone app
- *   garden — the Garden app (★5,000 in the App Store)
+ *   garden — the Garden app (free from your agent after season 1, card K7)
  * An old save with no `unlocks` has everything open, so it preloads all four, exactly as before.
  * A place opened some other way (a test link) just loads cold.
  */
 import type { CareerState } from "../types";
-import { appInstalled, isOpen, gamesPlayed, phonePrice, APP_STORE, SHOP_AFTER_GAMES } from "../unlocks";
+import { appInstalled, isOpen, gamesPlayed, phonePrice, casinoShut, CASINO_AGE, APP_STORE, SHOP_AFTER_GAMES } from "../unlocks";
 import { PACKED_APP } from "../../app/packed";
 import { HOME3D_IN_CAREER } from "../home3d/flag";
 
 /** What the rules read: the unlocks, plus money and games played for "is the next one close?". */
-export type PlaceCareer = Pick<CareerState, "unlocks"> & Partial<Pick<CareerState, "money" | "careerStats" | "fixtures">>;
+export type PlaceCareer = Pick<CareerState, "unlocks"> & Partial<Pick<CareerState, "money" | "careerStats" | "fixtures" | "season" | "player">>;
 
 /** The places Home may preload (three3d/perf.ts SCENE_ASSETS names). */
 export type PreloadPlace = "shop" | "home" | "casino" | "garden";
@@ -44,12 +44,12 @@ const appPrice = (id: string) => APP_STORE.find((a) => a.id === id)?.price ?? 0;
 const saved = (c: PlaceCareer, price: number) => Math.floor(c.money ?? 0) >= price / 2;
 const games = (c: PlaceCareer) => gamesPlayed({ careerStats: c.careerStats as CareerState["careerStats"], fixtures: c.fixtures as CareerState["fixtures"] });
 
-/** In the order they usually unlock (story: shop after match 3, the house with the ★150 phone, casino ★3,500, garden ★5,000). */
+/** In the order they usually unlock (story: shop after match 3, the house with the ★150 phone, casino ★3,500, garden free after season 1). */
 export const PLACES: readonly PlaceEntry[] = [
   { id: "shop", opens: "The Shop opens (after 3 games)", canEnter: (c) => isOpen(c, "shop"), soon: (c) => games(c) >= SHOP_AFTER_GAMES - 1, exists: true },
   { id: "home", opens: "The new phone brings Your house", canEnter: (c) => appInstalled(c, "home-3d"), soon: (c) => isOpen(c, "shop") && saved(c, phonePrice()), exists: HOME3D_IN_CAREER },
-  { id: "casino", opens: "Casino app (★3,500), or the Garden's casino doors", canEnter: (c) => appInstalled(c, "casino-menu") || appInstalled(c, "garden"), soon: (c) => saved(c, appPrice("casino-menu")), exists: !PACKED_APP },
-  { id: "garden", opens: "Garden app (★5,000)", canEnter: (c) => appInstalled(c, "garden"), soon: (c) => saved(c, appPrice("garden")), exists: true },
+  { id: "casino", opens: "Casino app (★3,500), from age 18", canEnter: (c) => (c.player ? !casinoShut({ ...c, season: c.season ?? 1, player: c.player }) : appInstalled(c, "casino-menu")), soon: (c) => saved(c, appPrice("casino-menu")) && (c.player?.age ?? CASINO_AGE) >= CASINO_AGE, exists: !PACKED_APP },
+  { id: "garden", opens: "Free from your agent after season 1", canEnter: (c) => appInstalled(c, "garden"), soon: (c) => (c.season ?? 1) >= 2, exists: true },
 ];
 
 /** The places this career can enter now. */

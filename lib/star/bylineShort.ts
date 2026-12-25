@@ -40,7 +40,7 @@ export function hasShortOption(sc: Scenario): boolean {
 export function shortOptionSpot(sc: Scenario): Vec2 | null {
   const b = sc.ball;
   const others: Vec2[] = [
-    sc.player, sc.keeper, ...sc.defenders, ...sc.teammates,
+    sc.player, sc.keeper, ...sc.defenders, ...sc.teammates, sc.follower,
     ...(sc.runner ? [sc.runner.pos, sc.runner.to] : []),
     ...(sc.secondaryRunners ?? []).flatMap((r) => [r.pos, r.to]),
   ].filter((p) => p && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x > -50 && p.x < PITCH_W + 50 && p.y < 150);
