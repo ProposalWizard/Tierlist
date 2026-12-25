@@ -99,7 +99,16 @@ Same gaps as v3.1 (0.36 s, 0.5 after a question, 1.45 at a chapter, the comment-
 | | He reads | Save it as | Claude runs (from this folder) | Out comes |
 |---|---|---|---|---|
 | Long film | the 38 lines of `../script.md`, 660 words, about 5 minutes | `.recordings/v55-slip2/takes/harry-long.m4a` | `python3 drop_in.py <that file> --procs 2` | `.recordings/v55-slip2/knowitball-v55-slip2-long-harry.mp4` + new chapters for `../upload.md` |
-| Short | the 9 lines of `../short-v2.md`, about 40 seconds | `.recordings/v55-slip2/takes/harry-short.m4a` | `python3 drop_in.py <that file> --short --procs 2` | `.recordings/v55-slip2/knowitball-v55-slip2-short-harry.mp4` |
+| Short, both versions | the 9 lines of `../short-v2.md`, then line 10 (version B's opening), under a minute | `.recordings/v55-slip2/takes/harry-short.m4a` | `python3 drop_in.py <that file> --short --procs 2` | `knowitball-v55-slip2-short-harry-A.mp4` and `-B.mp4` in the same folder |
+
+**The same two commands without the whooshes** (Harry's call: RUL-KIB-010 is against them, SKILL.md rule 15 asks for one under each whip pan). Run from this folder:
+```
+python3 drop_in.py /home/user/Tierlist/.recordings/v55-slip2/takes/harry-long.m4a --procs 2 --drop whip
+python3 drop_in.py /home/user/Tierlist/.recordings/v55-slip2/takes/harry-short.m4a --short --procs 2 --drop whip
+```
+- The log must say `LEFT OUT: whip: 42 sounds gone` for the long, 13 for short A, 12 for short B. `--drop whip,tick` takes the counter's clicks out too. A wrong name stops before any work.
+- Checked 25 Dec with the guide voice, sound only: all three at -14.1 LUFS, peak -1.5 dBTP; every other sound has the same time and level.
+- Film already rendered and he changes his mind? Long film, new sound on the same picture, no render: `V55_RUN=/home/user/Tierlist/.recordings/v55-slip2/harry_run python3 mix55.py --drop whip --onto <full path of the film> --name <new name>.mp4`.
 
 **Harry does 3 things:**
 1. Long lines: open the teleprompter: https://htmlpreview.github.io/?https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/videos/v55-slip-part2/long/prompter/teleprompter.html
@@ -112,6 +121,8 @@ Same gaps as v3.1 (0.36 s, 0.5 after a question, 1.45 at a chapter, the comment-
 **What the command does:** cleans the take, cuts it into lines, re-times every scene, caption and sound to his reading, mixes, renders. Nothing older is ever
 written over; a second render gets `-2` on its name.
 - A line it can't find: it stops and names it, the rest is saved. He reads just that line again, and the same command runs on the small file with `--pickup`.
+- Short: A is made first. If line 10 is missing, or he reads too slowly for "in forty seconds" (more than about 38.5 s of voice), it makes A only and says why.
+  He reads just that line again: `python3 drop_in.py <small file> --short --pickup --only B`.
 - `CHECK BY EAR` in the log = listen to that line before posting (whisper could not read it, or it ran long).
 - `--test` runs the whole chain in its own folders (`harry_test`, `short_harry_test`).
 
