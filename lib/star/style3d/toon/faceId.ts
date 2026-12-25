@@ -101,6 +101,8 @@ export interface FaceId {
   soft?: number;
   /** 0 … 1 grey at the temples, ahead of the rest of his hair. */
   temple?: number;
+  /** 0 … 1 how far the corners of his hairline have gone back. */
+  recede?: number;
   ageLook?: import("../../people/age").AgeLook;
   /** His tattoos (people/tattoo.ts). Unset or empty: none. */
   ink?: Tattoo[];

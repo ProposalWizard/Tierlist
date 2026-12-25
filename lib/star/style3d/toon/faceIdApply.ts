@@ -66,13 +66,13 @@ export function setToonBeard(T: Three, p: Person3D, b: BeardOf, painted = false)
 }
 
 /** How far his hair has grown since it was cut: its length on the mesh (hairGrow.ts), its edge in the paint. A man's head only. */
-export function setToonHair(T: Three, p: Person3D, f: Pick<FaceId, "hairWeeks" | "coily" | "hairRing">, painted = false): void {
+export function setToonHair(T: Three, p: Person3D, f: Pick<FaceId, "hairWeeks" | "coily" | "hairRing" | "recede">, painted = false): void {
   const u = p.u as Record<string, { value: THREE.Vector4 }>;
   const lm = p.toonHead ? TOON_FACE_FILE_LANDMARKS[p.meta.file ?? ""] ?? TOON_FACE_LANDMARKS[p.toonHead] : undefined;
   if (!u.uFiHair || !lm || !p.toonHead || /^toon-[wk]\d/.test(String(p.meta.file ?? "")) || !/^[hm]\d/.test(p.toonHead)) return;
   // (a bald man has nothing to grow; a shaved head is short until it is not)
   const bald = (u.uHairCut?.value.x ?? 0) >= 0.85, weeks = bald ? 0 : Math.max(0, f.hairWeeks ?? 0);
-  u.uFiHair.value.set(Math.min(1, weeks / HAIR_FULL_WEEKS), f.coily ?? 0, f.hairRing ?? 0, 0);
+  u.uFiHair.value.set(Math.min(1, weeks / HAIR_FULL_WEEKS), f.coily ?? 0, f.hairRing ?? 0, f.recede ?? 0);
   // (never quite smooth, even fresh from the chair: a head of hair has a broken outline; a clippered one is close)
   const rough = bald || (u.uHairCut?.value.x ?? 0) > 0.6 ? 0 : 0.8 + 0.8 * (f.coily ?? 0);
   if (!painted) growHair(T, p, lm, weeks + rough, f.coily ?? 0);
@@ -171,7 +171,7 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
   u.uFiIris.value = new T.Color(f.iris);
   u.uFiLip.value = new T.Color(f.lip);
   { const sk = u.uSkinTone.value as THREE.Vector3, S = { r: sk.x, g: sk.y, b: sk.z }, hk = u.uHairK.value as THREE.Vector3;
-    const h = apartFromSkin({ r: hk.x, g: hk.y, b: hk.z }, S, HAIR_GAP), b = apartFromSkin(new T.Color(f.brow), S, BROW_GAP);
+    const h = apartFromSkin({ r: hk.x, g: hk.y, b: hk.z }, S, HAIR_GAP), b = apartFromSkin(new T.Color(f.brow), S, BROW_GAP - 18 * Math.max(0, f.temple !== undefined && f.age ? f.age - 0.76 : 0) / 0.5);
     u.uHairK.value = new T.Vector3(h.r, h.g, h.b); u.uFiBrowC.value = new T.Color(b.r, b.g, b.b); }
   // the drawn face goes on a clean head: the file's own painted face swapped for even skin (faceClean.ts)
   const keepPaint = opts.keepPaint ?? (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("faceclean") === "0");

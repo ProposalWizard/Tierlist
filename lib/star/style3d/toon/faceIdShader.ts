@@ -157,6 +157,8 @@ export const FI_CANVAS = /* glsl */ `
     { float tA_ = mix(0.96, 0.52, smoothstep(fiBrowY + 0.004, fiBrowY + 0.076, r.y)) + 0.05 * hb;
       cover *= mix(1.0, smoothstep(tA_ - 0.07, tA_ + 0.13, ta_), step(1.5, uFiLm3.z) * (1.0 - smoothstep(fiBrowY + 0.062, fiBrowY + 0.074, r.y)) * (1.0 - smoothstep(0.1, 0.5, g))); }
     cover *= 1.0 - fadeT * (1.0 - smoothstep(fiEyeY + 0.0, fiBrowY + 0.05, r.y + 0.008 * hb)) * 0.6;
+    // (from his late thirties the corners go back: skin where the hair began, its new edge soft)
+    cover *= 1.0 - uFiHair.w * smoothstep(0.3, 0.52, ta_ + 0.06 * hb) * (1.0 - smoothstep(0.92, 1.12, ta_)) * (1.0 - smoothstep(fiBrowY + 0.05, fiBrowY + 0.078, r.y + 0.012 * hb + 0.004 * hs)) * (1.0 - smoothstep(0.1, 0.4, g));
     float full_ = smoothstep(mix(0.3, 0.05, g), mix(0.72, 0.32, g), e_) * cover;
     // (between the solid hair and the skin the clipped hair shows as a tint, finer the lower it goes)
     full_ *= 1.0 - smoothstep(0.62, 0.84, uHairCut.x);        // (a shaved head a week or two on: clipped hair all over, not solid yet)
@@ -196,6 +198,10 @@ export const FI_CANVAS = /* glsl */ `
   skin = max(skin * (1.0 - fiKill * step(0.5, hairM)), fiCan);
 `;
 
+/** How grey the hair colour uHairK is, 0..1: little colour in it, and not dark. Grey hair in low, warm light read as blond (25 Dec 2026),
+ *  so the light's own colour is mostly taken off it after lighting (shader.ts tnGrey, hair.ts). */
+export const GREY_K = "((1.0 - smoothstep(0.12, 0.34, 1.0 - min(uHairK.r, min(uHairK.g, uHairK.b)) / max(max(uHairK.r, max(uHairK.g, uHairK.b)), 1e-4))) * smoothstep(0.05, 0.12, dot(uHairK, vec3(0.2126, 0.7152, 0.0722))))";
+
 /** How far round the face may be drawn, by the way the skin looks (its own z: 1 forwards, -1 backwards): none … all. */
 export const FACE_PAINT_BACK = [-0.55, -0.15] as const;
 
@@ -227,7 +233,7 @@ export const FI_DRAW = /* glsl */ `
   // grey comes at the temples first, in single hairs
   if (uFiGrey > 0.01 && r.y > fiEyeY - 0.03) {
     float tg_ = uFiGrey * hairM * smoothstep(0.5, 0.8, atan(fiAx, r.z - uFiBeard3.x)) * (1.0 - smoothstep(fiBrowY + 0.03, fiBrowY + 0.085, r.y)) * (1.0 - smoothstep(0.0, 0.05, uFiBeard3.x - r.z));
-    col = mix(col, vec3(0.37, 0.345, 0.315), tg_ * (0.35 + 0.5 * fiHash(vec2(floor(r.y / 0.0016), floor((r.z + 0.4 * r.y) / 0.006)))));
+    col = mix(col, vec3(0.35, 0.355, 0.365), tg_ * (0.35 + 0.5 * fiHash(vec2(floor(r.y / 0.0016), floor((r.z + 0.4 * r.y) / 0.006)))));
   }
   if (fiFront > 0.01 && r.y > fiChinY - 0.07) {
     float fiSk = (1.0 - smoothstep(0.3, 0.7, hairM)) * fiFront;
@@ -416,7 +422,7 @@ export const FI_DRAW = /* glsl */ `
       vec3 hc = hk * vol + vec3(0.012, 0.010, 0.0085) * (lit + 0.5 + strand * fiDet) + shine_;
       col = mix(col, min(hc, vec3(1.0)), hairA);
       // hair takes neither the face's lift nor the skin's light
-      tnSkin *= 1.0 - hairA; tnFace *= 1.0 - hairA;
+      tnSkin *= 1.0 - hairA; tnFace *= 1.0 - hairA; tnGrey = max(tnGrey, hairA * ${GREY_K});
     }
 #endif
 

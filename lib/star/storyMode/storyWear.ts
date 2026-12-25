@@ -314,7 +314,10 @@ function collar(r: Rack, e: { color: string; trim?: string; shirt?: string; zipp
   }
   const a0 = 0.62, shirt = e.shirt ?? "#7d8794";
   // (his shirt all the way down the V, narrowing with it: where a short piece ended over the cloth there was a ragged line)
-  r.add(paramSurface(T, 18, 14, (u, v) => { const h = (u - 0.5) * 2 * (0.62 - 0.58 * v), a = smoothLook(h, base(h)), b = smoothLook(h, low - 0.13); return point(h, a + (b - a) * v, 0.0118 - 0.002 * v); }, { out: away }), shirt, body, { ink: 0 });
+  const front_ = paramSurface(T, 18, 14, (u, v) => { const h = (u - 0.5) * 2 * (0.62 - 0.58 * v), a = smoothLook(h, base(h)), b = smoothLook(h, low - 0.13); return point(h, a + (b - a) * v, 0.0118 - 0.002 * v); }, { out: away });
+  // (one smooth front to the light: the lumps of the chest under it broke the shade on his shirt into a dark torn patch)
+  { const N = front_.getAttribute("normal"), Q = front_.getAttribute("position"); for (let i = 0; i < N.count; i++) { const x = Q.getX(i) * 5, l = Math.hypot(x, 0.3, 1); N.setXYZ(i, x / l, 0.3 / l, 1 / l); } }
+  r.add(front_, shirt, body, { ink: 0 });
   yoke(a0 + 0.12, TAU - a0 - 0.12, 0.011, () => low, e.color, 0.4);
   // his shirt's collar: two points at the front
   r.add(paramSurface(T, 40, 5, (u, v) => { const h = 0.025 + (TAU - 0.05) * u, tip = Math.exp(-Math.pow(Math.min(h, TAU - h) / 0.5, 2)), fall = 0.02 + 0.022 * tip; return v < 0.3 ? stand(h, 0.022 * (v / 0.3), 0.001) : stand(h, 0.022 - fall * ((v - 0.3) / 0.7) * 1.05, 0.002 + 0.012 * ((v - 0.3) / 0.7)); }, { out: away }), shade(T, shirt, 1.12), neckSkin, { ink: 0.35 });

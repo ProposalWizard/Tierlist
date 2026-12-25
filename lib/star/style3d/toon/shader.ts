@@ -26,7 +26,7 @@
 import type * as THREE from "three";
 import { SMALL_INK } from "../smallMen";
 import { INK_HEAD, INK_BODY } from "./tattooInk";
-import { FI_HEAD, FI_CANVAS, FI_DRAW, FI_HAIR } from "./faceIdShader";
+import { GREY_K, FI_HEAD, FI_CANVAS, FI_DRAW, FI_HAIR } from "./faceIdShader";
 
 type Three = typeof import("three");
 
@@ -92,6 +92,7 @@ uniform vec4 uTfMouth;    // the mouth: centre x, the line between the lips (y),
 uniform vec4 uTfIrisA;    // each iris's centre: his right x, y, his left x, y (rest metres)
 uniform vec2 uTfIrisB;    // each iris's radius (0 = not measured)
 uniform vec3 uTfWhite, uTfLidC, uTfLash; // the eye white, the lid (the picture's own skin, linear), the lash line
+float tnGrey = 0.0;       // grey hair (scalp, brows, beard): kept grey in warm light (hair.ts GREY_LIT)
 float tnSkin = 0.0;       // this point is bare skin (face, neck, arms, hands): set in the body
 float tfEyesK = 0.0;      // this point is in a moving face's eye (TOON_FACE)
 float tnRegion = 0.0;     // the probe's region (uSkinFx.y 2): 1 face, 2 neck, 3 upper arm, 4 forearm, 5 hand
@@ -361,6 +362,7 @@ ${FI_CANVAS}
   tnFace = skin * head * smoothstep(0.1, 0.5, vRestN.z);
 #ifdef TOON_FACEID
 ${FI_HAIR}
+  tnGrey = max(tnGrey, hairM * head * ${GREY_K});
 #else
   if (uShade.z > 0.5) {
     // stylised hair: one flat colour (the sculpted strands smoothed away) and a painted sheen band
@@ -915,6 +917,7 @@ ${(T.ShaderChunk as Record<string, string>).map_fragment.replace("texture2D( map
     outgoingLight = min(hl, vec3(uHome.z));
   }
 }
+outgoingLight = mix(outgoingLight, dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)) * vec3(0.98, 1.0, 1.05), 0.62 * tnGrey);
 #include <opaque_fragment>
 // the 3D match's men are marked in the picture's alpha (0.5) so Medium's post pass keeps them clean
 // (real/post.ts menClean). Opaque, so the alpha is never blended; nothing else reads it.

@@ -31,6 +31,7 @@ import { loadGltfCached } from "../../three3d/perf";
 import { TOON_SOFT, toonRimUniforms } from "./shader";
 import { TOON_HAIR_INFO, TOON_HAIR_LIFT, toonHairFile, toonHairFits, type ToonHair } from "./hairStyles";
 import { hairFitsScalp } from "../fit/hairMatch";
+import { GREY_K } from "./faceIdShader";
 import { growHairMesh, hairGrownOf } from "./hairGrow";
 import { PERSON_ENV, PERSON_ROUGH } from "../real/tod";
 
@@ -226,11 +227,12 @@ ${ring && uSkinTone ? `  // hair round the sides and back only: grey first at th
     outgoingLight += uRimFx.rgb * rK * uRimFx.w * (0.3 + diffuseColor.rgb);
   }
 ${home ? HAIR_HOME : ""}
+  outgoingLight = mix(outgoingLight, dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)) * vec3(0.98, 1.0, 1.05), 0.62 * ${GREY_K});
 }
 #include <opaque_fragment>
 ${home ? "if (uHome.x > 0.5) gl_FragColor.a = 0.5;" : ""}`);
   };
-  mat.customProgramCacheKey = () => `toon-hair-v5-${sheen.toFixed(2)}-${shadeMax.toFixed(2)}-${sw ? 1 : 0}${home ? "-home" : ""}${uSkinTone ? "-skin" : ""}${ownScalp ? "" : "-open"}${curl ? `-curl${curl.toFixed(4)}${ownScalp ? "" : "o"}` : ""}${ring ? "-ring" : ""}`;
+  mat.customProgramCacheKey = () => `toon-hair-v6-${sheen.toFixed(2)}-${shadeMax.toFixed(2)}-${sw ? 1 : 0}${home ? "-home" : ""}${uSkinTone ? "-skin" : ""}${ownScalp ? "" : "-open"}${curl ? `-curl${curl.toFixed(4)}${ownScalp ? "" : "o"}` : ""}${ring ? "-ring" : ""}`;
   return mat;
 }
 
