@@ -27,6 +27,7 @@ import YourLookPanel from "./YourLookPanel";
 import GoalReplaysPanel from "./GoalReplaysPanel";
 import SaveSlotsPanel from "./SaveSlotsPanel";
 import MoveSavesPanel from "./MoveSavesPanel";
+import { moveSavesShown } from "@/lib/star/moveSavesShown";
 import RefreshPhotosPanel from "./RefreshPhotosPanel";
 import {
   ownedPenaltyRunups, ownedFreeKickRunups, careerPenaltyRunup, careerFreeKickRunup,
@@ -222,7 +223,7 @@ export default function SettingsScreen({
         onRestored={onRestoredSave}
         onSavesChanged={onSavesChanged}
       />
-      {moveSaves && <MoveSavesPanel scope={moveSaves.scope} onImported={moveSaves.onImported} glow={glow} />}
+      {moveSaves && moveSavesShown() && <MoveSavesPanel scope={moveSaves.scope} onImported={moveSaves.onImported} glow={glow} />}
 
       {onExitCareer && (
         <div className="pt-2">

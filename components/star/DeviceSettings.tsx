@@ -78,10 +78,12 @@ export function FullScreenRow({ support, on, onToggle, last = false }: {
 function HomeScreenTip() {
   return (
     <div className="mt-2 rounded-lg bg-black/30 p-2.5">
-      {/* Safari and the Home Screen app keep separate saves on an iPhone
-          (Harry, 3 Oct 2026: the app opened with all three saves "gone"). */}
+      {/* Safari and the Home Screen app have separate storage on an iPhone
+          (Harry, 3 Oct 2026: the app opened with all three saves "gone").
+          Since 28 Nov 2026 every slot lives with the account, so signing in
+          there brings them all (card D9). */}
       <p className="mb-2 rounded-md bg-amber-400/15 px-2 py-1.5 text-[12px] font-bold leading-snug text-amber-100" style={{ boxShadow: "inset 0 0 0 1px rgba(251,191,36,.45)" }}>
-        Your saves stay in Safari. Before you add the game, sign in (save 1 follows you) or use Move my saves.
+        Sign in with the same account in the Home Screen app, and all your saves are there too.
       </p>
       <ol className="space-y-1.5 text-[12px] font-bold leading-snug text-white">
         <li className="flex items-center gap-2">
