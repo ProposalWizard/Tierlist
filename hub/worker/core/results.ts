@@ -2,12 +2,12 @@
 import { KINDS, PLATFORM } from "../../shared/lists";
 import { idFromLink } from "../../shared/link";
 import { sureVideo } from "../../shared/match";
-import { AGES, DIMS, LENGTHS, scores, spanOf, usualCurve, type Acc, type Look, type ResultRow } from "../../shared/results";
+import { AGES, closeUp, DIMS, LENGTHS, scores, spanOf, type Acc, type Look, type ResultRow, type Step } from "../../shared/results";
 import { read, summary, type Given } from "../../shared/reading";
 import type * as T from "../../shared/types";
 import { action, newId, oops, query, z, zDay, zId, zText, type Ctx } from "./kit";
 import { NO_AGES, NO_NUMBERS, sameAsLogged, wentWithout } from "./posts";
-import { fillAges, keepReading, readingsOf, typedNumbers } from "./readings";
+import { fillAges, keepReading, typedNumbers } from "./readings";
 import { each, posterOf, postViews, urlOf, videoCards } from "./views";
 import { addDays } from "../../shared/time";
 import { choicesOf } from "./settings";
@@ -24,10 +24,13 @@ const zPost = z.object({ externalId: z.string().min(1).max(200), link: z.string(
 const zDayRow = z.object({ day: zDay, followers: num, views: num, reach: num, minutes: num }).strict();
 const zComment = z.object({ externalId: z.string().max(200), author: z.string().max(200), text: z.string().max(5000), likes: z.number().int().min(0).default(0), at: z.number().int(), replies: z.number().int().min(0).default(0), replied: z.boolean().default(false) }).strict();
 
-/** Rows for the maths: every live post joined to what we know about its video. */
-export function resultRows(c: Ctx, where = "1=1", ...args: (string | number)[]): ResultRow[] {
-  return c.db.all(`SELECT p.*, a.platform platform, v.code code, v.title videoTitle, v.hook hook, v.series series, v.audience audience, v.who who FROM published p JOIN accounts a ON a.id=p.accountId LEFT JOIN videos v ON v.id=p.videoId WHERE p.goneAt IS NULL AND a.platform<>'practice' AND ${where} ORDER BY p.at DESC LIMIT 4000`, ...args).map((r) => {
-    const { caption: _c, versionId: _v, targetId: _t, hitAt: _h, goneAt: _g, by: _b, externalId: _e, videoTitle, alone, ...rest } = r; return { ...rest, title: (videoTitle as string) || (r.title as string), ...(alone ? { alone: true } : {}) } as unknown as ResultRow;
+/** Rows for the maths: every live post joined to what we know about its video. `gone`: this one too, when it was taken down. */
+export function resultRows(c: Ctx, where = "1=1", args: (string | number)[] = [], gone = ""): ResultRow[] {
+  const those = `(p.goneAt IS NULL OR p.id=?) AND a.platform<>'practice' AND ${where}`, read = new Map<string, Step[]>();
+  // Numbers typed in by hand come at any age, so all of them go along. Close together says nothing new, and an account that was once read by the hub has very many.
+  for (const s of c.db.all<{ id: string; age: number; views: number }>(`SELECT s.publishedId id, (s.at-p.at)/86400000.0 age, s.views views FROM snaps s JOIN published p ON p.id=s.publishedId JOIN accounts a ON a.id=p.accountId WHERE a.how='hand' AND s.views IS NOT NULL AND ${those} ORDER BY s.at DESC`, gone, ...args)) { const l = read.get(s.id); if (!l) read.set(s.id, [[s.age, s.views]]); else if (s.age <= l[0]![0] / 1.12) l.unshift([s.age, s.views]); }
+  return c.db.all(`SELECT p.*, a.platform platform, v.code code, v.title videoTitle, v.hook hook, v.series series, v.audience audience, v.who who FROM published p JOIN accounts a ON a.id=p.accountId LEFT JOIN videos v ON v.id=p.videoId WHERE ${those} ORDER BY p.at DESC LIMIT 4000`, gone, ...args).map((r) => {
+    const { caption: _c, versionId: _v, targetId: _t, hitAt: _h, goneAt: _g, by: _b, externalId: _e, videoTitle, alone, ...rest } = r, l = read.get(r.id as string); return { ...rest, title: (videoTitle as string) || (r.title as string), ...(alone ? { alone: true } : {}), ...(l ? { read: l.map(([d, v]) => [Math.round(d * 1000) / 1000, v]) } : {}) } as unknown as ResultRow;
   });
 }
 /** Everything the reading is worked out from. The page and every chat get the same. */
@@ -67,7 +70,7 @@ function saveNumbers(c: Ctx, p: T.Published, n: Partial<T.Numbers>) {
 }
 /** Tells people once when a post is far above normal. */
 function hits(c: Ctx, accountId: string) {
-  const rows = resultRows(c, "p.accountId=?", accountId), sc = scores(rows, c.now);
+  const rows = resultRows(c, "p.accountId=?", [accountId]), sc = scores(rows, c.now);
   for (const r of rows) {
     const s = sc.get(r.id); if (!s?.times || s.times < 3 || c.now - r.at > 14 * DAY || (s.views ?? 0) < 500) continue; const p = c.t.published.get(r.id)!; if (p.hitAt) continue;
     c.t.published.patch(p.id, { hitAt: c.now }); c.event("hit", { videoId: p.videoId, accountId, text: `${p.title}: ${s.times.toFixed(1)} times normal on ${c.t.accounts.get(accountId)!.name}`, data: { publishedId: p.id, times: s.times } });
@@ -118,13 +121,12 @@ export const resultRules = {
   }),
   "published.get": query(["results", "comments"], z.object({ id: zId }).strict(), (c, a) => {
     const p = c.t.published.get(a.id); if (!p) throw oops("gone", "That post is gone."); const account = c.t.accounts.get(p.accountId)!, same = p.videoId ? c.t.published.where("videoId=? AND id<>? AND goneAt IS NULL ORDER BY at", p.videoId, p.id) : [];
-    // How it and the same video elsewhere did against their own normal, and the usual climb on this account and format.
-    const score = (x: T.Published) => scores(resultRows(c, "p.accountId=? AND p.kind=?", x.accountId, x.kind), c.now).get(x.id) ?? null;
-    const near = account.platform === "practice" ? [] : c.db.all<{ id: string; at: number; v1: number | null; v3: number | null; v7: number | null; v28: number | null }>("SELECT id,at,v1,v3,v7,v28 FROM published WHERE accountId=? AND kind=? AND id<>? AND goneAt IS NULL ORDER BY abs(at-?) LIMIT 40", p.accountId, p.kind, p.id, p.at);
+    // How it and the same video elsewhere did against their own normal, itself at each age, and the usual climb on this account and format.
+    const near = (x: T.Published) => closeUp(resultRows(c, "p.accountId=? AND p.kind=?", [x.accountId, x.kind], x.id), x.id, c.now), up = near(p);
     return {
-      post: p, account, video: p.videoId ? c.t.videos.get(p.videoId) : null, score: score(p), usual: usualCurve(near.map((x) => ({ ...x, readings: readingsOf(c, x.id) }))), snaps: c.db.all<T.Snap>("SELECT * FROM snaps WHERE publishedId=? ORDER BY at", p.id),
+      post: p, account, video: p.videoId ? c.t.videos.get(p.videoId) : null, score: up?.score ?? null, ages: up?.ages ?? [], usual: up?.usual ?? [], snaps: c.db.all<T.Snap>("SELECT * FROM snaps WHERE publishedId=? ORDER BY at", p.id),
       details: Object.fromEntries(c.db.all<{ kind: string; data: string }>("SELECT kind,data FROM details WHERE publishedId=?", p.id).map((d) => [d.kind, JSON.parse(d.data)])) as Record<string, unknown>, comments: c.t.comments.where("publishedId=? AND hiddenAt IS NULL ORDER BY likes DESC, at DESC LIMIT 100", p.id),
-      sameVideo: same.map((x) => { const s = c.t.accounts.get(x.accountId)!; return { ...x, account: { id: s.id, name: s.name, platform: s.platform, how: s.how }, score: score(x) }; }),
+      sameVideo: same.map((x) => { const s = c.t.accounts.get(x.accountId)!; return { ...x, account: { id: s.id, name: s.name, platform: s.platform, how: s.how }, score: near(x)?.score ?? null }; }),
     };
   }),
   "comments.list": query(["comments"], z.object({ accountId: zId.optional(), limit: z.number().int().min(1).max(300).optional() }).strict(), (c, a) => c.db.all<Record<string, string | number | null>>(`SELECT m.*, p.title postTitle, p.link postLink, p.accountId accountId, p.videoId videoId FROM comments m JOIN published p ON p.id=m.publishedId WHERE m.hiddenAt IS NULL ${a.accountId ? "AND p.accountId=?" : ""} ORDER BY m.at DESC LIMIT ${a.limit ?? 100}`, ...(a.accountId ? [a.accountId] : [])).map((r) => ({ ...r, replied: !!r.replied })) as unknown as (T.Comment & { postTitle: string; postLink: string | null; accountId: string; videoId: string | null })[]),
