@@ -309,7 +309,7 @@ export class StoryCamera {
       // somebody between the camera and the face
       for (const s of see) {
         const L = Math.hypot(s[0] - p.pos[0], s[2] - p.pos[2]), u = ((h[0] - p.pos[0]) * (s[0] - p.pos[0]) + (h[2] - p.pos[2]) * (s[2] - p.pos[2])) / (L * L);
-        if (u > 0 && u < 1) { const off = Math.hypot(p.pos[0] + (s[0] - p.pos[0]) * u - h[0], p.pos[2] + (s[2] - p.pos[2]) * u - h[2]); if (off < 0.42) c += 3; }
+        if (u > 0 && u < 1) { const off = Math.hypot(p.pos[0] + (s[0] - p.pos[0]) * u - h[0], p.pos[2] + (s[2] - p.pos[2]) * u - h[2]); if (off < 0.42 + (d < 1.3 ? 0.12 : 0)) c += d < 1.3 ? 9 : 3; } // (close to the lens his back is the whole picture)
       }
     }
     if (see.some((s) => this.place?.blocked?.(p.pos, s))) c += 8;
@@ -355,7 +355,7 @@ export class StoryCamera {
     // (filmed twice running from one side: the third time from the other)
     const past = this.stood.get(id) ?? [], again = past.length > 1 && Math.abs(wrap(past[0] - past[1])) < 0.3 ? past[1] : 0;
     for (const wide of [0, 6, 12, 20]) {
-      for (const off of [-24, 24, -34, 34, -14, 14, -46, 46, -60, 60, 0]) {
+      for (const off of [-24, 24, -34, 34, -14, 14, -46, 46, -60, 60, 0, -76, 76]) {
         const yaw = look + Math.PI + off * RAD, fov = Math.min(62, F.fov + wide);
         // he looks across the picture: more room in front of his nose
         const across = Math.sin(look - (yaw + Math.PI)), x = Math.abs(across) < 0.1 ? 0.5 : across > 0 ? F.x : 1 - F.x;

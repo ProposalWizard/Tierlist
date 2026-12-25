@@ -23,6 +23,7 @@ import { blocking, lengthOf, restOf, wayOut, wayRound, type Stand } from "./bloc
 import { beside, far, setFor, sideOf, spotOf, step, towards, turn, wayTo, type Seat, type Spot, type StorySet } from "./marks";
 import { clearOf, inTheWay, type Flat, type Room } from "./room";
 import { StoryCamera, type Ask, type CamSpot } from "./shots";
+import { headAt } from "../life/talkHeads";
 import { closeShot, holdTracks, STORY_PROPS, type HoldHow } from "../cutscene/storyProps";
 import { thingIn, type ThingHere } from "./things";
 import { notesFor, type SceneNotes, type Show } from "./notes";
@@ -462,7 +463,14 @@ export class StoryPlace implements Show {
     if (!b.things.includes(word)) b.things.push(word);
     for (const x of holdTracks(who, word, how ?? p.is.hold, this.t, 1e6, { seated: b.seated, hand, span: p.is.span })) {
       if (x.type === "prop") Object.assign(p.hold, { at: this.t, actor: who, hand, dur: x.dur ?? 0.16 });
-      else if (x.type === "reach") this.arm(b, x.hand, x);
+      else if (x.type === "reach") {
+        // (a telephone goes where his ear is now, however he sits)
+        const ear = (how ?? p.is.hold) === "ear" && this.dir ? headAt(this.dir, who) : null;
+        if (ear) {
+          const r = this.rootOf(who), [dx, dz] = [ear.mid[0] - r.pos[0], ear.mid[2] - r.pos[2]], c = Math.cos((r.yaw * Math.PI) / 180), n = Math.sin((r.yaw * Math.PI) / 180), k = hand === "R" ? -1 : 1;
+          this.arm(b, x.hand, { ...x, target: { actor: who, local: [dx * c - dz * n + 0.115 * k, ear.mid[1] - r.pos[1] - 0.05, dx * n + dz * c + 0.05] } });
+        } else this.arm(b, x.hand, x);
+      }
     }
   }
   /** One arm's place in the tracks, written new. */
@@ -608,7 +616,7 @@ export class StoryPlace implements Show {
     const other = this.with(X), short = n <= 5, walking = this.bodies.get(X)!.walk;
     if (walking && walking.end - t > 1) { if (!(on?.on === "walk" && on.who === X)) this.cut(other ? { on: "two", who: [X, other] } : { on: "walk", who: X, from: "front" }); return; }
     // both in the picture and the words are quick: a film stays on the two of them
-    if (on?.on === "two" && on.who.includes(X) && this.seen(X) && up < 9 && (short || up < 1.6)) return;
+    if (on?.on === "two" && on.who.includes(X) && this.seen(X) && up < 6.5 && (short || up < 1.6)) return;
     if (on?.on === "one" && on.who === X && up < 7) { if (up > 5 && on.size === "over" && !short) this.cam.creep(1.1, 6); return; }
     if (!other) { this.cut({ on: "one", who: X, size: "single", other: null }); return; }
     // the place comes back now and then: never more than five shots of faces in a row
