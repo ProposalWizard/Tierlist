@@ -51,6 +51,8 @@ export function AutoText({ label, help, value, onSave, check, area, className, .
   const all = { value: draft ?? value, onValue: type, onFocus: () => { here.current = true; }, onBlur: () => { here.current = false; void save(); }, bad: !!why, ...p };
   return <Field label={label} help={help} error={why} className={className}>{area ? <TextBox {...all} rows={2} /> : <Input {...all} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void save(); } }} />}</Field>;
 }
+/** "Harry", "Harry and Leo", "Harry, Leo and Mikey". */
+export const and = (xs: readonly string[], word = "and") => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${word} ${xs.at(-1)}`);
 /** Runs a change and gives back why it failed: onSave={(v) => reason((failed) => change(…, { failed }))}. */
 export async function reason(go: (failed: (why: string) => void) => Promise<unknown>): Promise<string | null> { let why: string | null = null; await go((w) => { why = w; }); return why; }
 
