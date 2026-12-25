@@ -84,3 +84,7 @@ export const EVENTS: Record<string, string> = {
   hit: "Post doing far better than normal", account_lost: "Account needs reconnecting", account_added: "Account added", partner_added: "New partner idea",
   put_away: "Put away or brought back", read_written: "Results written up", ask: "Waiting for Claude", ask_done: "Claude finished a job", person_joined: "Someone joined",
 };
+/** About something that has to come off a platform again (`tell` in worker/engine/post.ts: it says where to look). That is no post that failed. */
+export const isTakingBack = (e: { kind: string; data?: Record<string, unknown> | null }): boolean => e.kind === "post_failed" && !!e.data && "link" in e.data;
+/** What to call one thing that happened. */
+export const eventName = (e: { kind: string; data?: Record<string, unknown> | null }): string | undefined => (isTakingBack(e) ? "Look at a post" : EVENTS[e.kind]);

@@ -2,6 +2,7 @@
 import { CalendarX, CircleAlert, CircleCheck, Copy, Gauge, Hand, PlugZap, ScanEye, Sparkles, Trash2, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "wouter";
+import { PLATFORM } from "../../../../shared/lists";
 import type { Ask, PostView } from "../../../../shared/types";
 import { Answer, Button, ButtonLink, copy, Dialog, IconButton, jobText, Notice, PlatformMark, toast, Who } from "../../kit";
 import { useAct, useQ, type ResultOf } from "../../lib/hub";
@@ -49,6 +50,8 @@ function linesOf(d: ResultOf<"today">, may: { edit: boolean; approve: boolean; o
     return { key: `y${p.id}`, icon: stop ? CircleAlert : CircleCheck, tone: p.missed ? "bad" : "warn", what: <Name v={p.video} />, more, soon: p.at != null && p.at < soon, act: may.approve && !stop ? <Button small onClick={() => open.yes(p.id)}>Approve</Button> : <ButtonLink small href={postTab(p.video.id)}>{stop ? "Fix it" : "Open"}</ButtonLink> };
   });
   return [
+    // It was stopped, and the platform still puts it out by itself, or did.
+    ...(d.takeOff ?? []).map((x): Line => { const there = PLATFORM[x.account.platform].name, ahead = x.at != null && x.at > Date.now(), at = x.at == null ? "" : inside(when.at(x.at)); return { key: `o${x.id}`, icon: CircleAlert, tone: "bad", what: <Name v={x.video} />, more: small ? (ahead ? `${there} would still put it out ${at}.` : `may be out on ${there}, and should not be.`) : ahead ? `should not go out on ${x.account.name} any more, but ${there} still has it set for ${at}.` : `should not be out on ${x.account.name}, but it may be. The hub can't take it off.`, act: <ButtonLink small href={x.link ?? postTab(x.video.id)}>{x.link ? `Open ${there}` : "Open"}</ButtonLink> }; }),
     ...d.byHand.flatMap((p) => p.targets.filter((t) => t.state === "hand").map((t): Line => ({ key: `h${t.id}`, icon: Hand, tone: "bad", what: <Name v={p.video} />, more: `${small ? "by hand" : "goes up by hand"} on ${t.account.name}${p.at ? `, due ${inside(when.at(p.at))}` : ""}.`, act: <ButtonLink small href={`/calendar?hand=${t.id}`}>Post it</ButtonLink> }))),
     ...d.failed.map((p): Line => { const bad = p.targets.filter((t) => t.state === "failed"); return { key: `f${p.id}`, icon: CircleAlert, tone: "bad", what: <Name v={p.video} />, more: `did not post on ${bad.map((t) => t.account.name).join(" and ")}. ${bad[0]?.error ?? ""}`, act: <ButtonLink small href={postTab(p.video.id)}>Fix it</ButtonLink> }; }),
     ...yes.filter((l) => l.soon), ...review.filter((l) => l.soon),

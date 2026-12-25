@@ -2,7 +2,7 @@
  * Messages to phones: what is worth one, who it is for, when it may go, and what the phone then shows.
  * The message itself is empty (worker/engine/push.ts), so no words pass through Google or Apple: the phone is only woken, and asks here (web/public/sw.js).
  */
-import { EVENTS, PLATFORM } from "../../shared/lists";
+import { EVENTS, eventName, isTakingBack, PLATFORM } from "../../shared/lists";
 import { addDays } from "../../shared/time";
 import type * as T from "../../shared/types";
 import { action, query, z, type Ctx } from "./kit";
@@ -25,7 +25,7 @@ const targetOf = (c: Ctx, e: T.EventRow) => (e.postId && e.accountId ? c.t.targe
 export const NEEDS: Record<string, (c: Ctx, e: T.EventRow) => boolean> = {
   hand_due: (c, e) => targetOf(c, e)?.state === "hand",
   // One with a link is about something that has to come off a platform by hand. Only a person knows when that is done.
-  post_failed: (c, e) => oddOne(e) || targetOf(c, e)?.state === "failed",
+  post_failed: (c, e) => isTakingBack(e) || targetOf(c, e)?.state === "failed",
   // For as long as the hub itself can't tell: it keeps that with its own job (`Unsure` in worker/engine/post.ts).
   post_unsure: (c, e) => { const t = targetOf(c, e); return !!t && c.count("SELECT count(*) n FROM jobs WHERE id=? AND json_extract(data,'$.told')", `post.step:${t.id}`) > 0; },
   post_missed: (c, e) => { const p = postOf(c, e); return p?.state === "draft" && p.at != null && p.at <= c.now; },
@@ -41,7 +41,7 @@ const postOf = (c: Ctx, e: T.EventRow) => (e.postId ? c.t.posts.get(e.postId) : 
 function stands(c: Ctx, e: T.EventRow): boolean {
   if (c.now - e.at > DAY) return false;
   // A video that was put in the archive needs nobody, unless something of it still has to come off a platform.
-  if (e.videoId && !oddOne(e) && c.t.videos.get(e.videoId)?.archivedAt) return false;
+  if (e.videoId && !isTakingBack(e) && c.t.videos.get(e.videoId)?.archivedAt) return false;
   return NEEDS[e.kind]?.(c, e) ?? true;
 }
 /** Who can do something about it. Never the person who just did it on the site: they were looking at it. */
@@ -58,14 +58,12 @@ const waiting = (c: Ctx) => c.db.all<{ key: string }>("SELECT key FROM jobs WHER
 function morning(c: Ctx): number | null { const t = c.clock(c.now); if (t >= "08:00" && t < "23:00") return null; const at = c.moment(c.today, "08:00"); return at > c.now ? at : c.moment(addDays(c.today, 1), "08:00"); }
 
 const nice = (s: string[]) => [...new Set(s)].join(" and ");
-/** About something that has to come off a platform again (`tell` in worker/engine/post.ts), so "Post failed" would be the wrong title. */
-const oddOne = (e: T.EventRow) => e.kind === "post_failed" && !!e.data && "link" in e.data;
-const keyOf = (e: T.EventRow) => `${oddOne(e) ? "look" : e.kind}.${e.postId ?? e.accountId ?? ""}`;
+const keyOf = (e: T.EventRow) => `${isTakingBack(e) ? "look" : e.kind}.${e.postId ?? e.accountId ?? ""}`;
 function shown(c: Ctx, es: T.EventRow[]): News {
   const e = es[0]!, home = `/${c.space.handle}`, v = e.videoId ? c.t.videos.get(e.videoId) : null, on = nice(es.flatMap((x) => { const a = x.accountId ? c.t.accounts.get(x.accountId) : null; return a ? [a.platform === "other" ? a.name : PLATFORM[a.platform].name.replace(/ (Page|profile)$/, "")] : []; }));
   const line = e.kind === "nothing_today" ? (e.text ?? "") : e.kind === "allowance" ? "If it runs out, posts stop until midnight." : e.kind === "account_lost" ? `${c.t.accounts.get(e.accountId!)!.name} on ${on}` : `${v?.title ?? "A video"}${on ? ` on ${on}` : ""}`;
   const to = e.kind === "hand_due" ? `/calendar?hand=${targetOf(c, e)!.id}` : e.kind === "account_lost" ? "/accounts" : e.kind === "hit" ? "/results" : e.kind === "allowance" ? "/settings?tab=space" : e.videoId ? `/video/${e.videoId}?tab=post` : "/plan";
-  return { ids: es.map((x) => `${c.space.id}.${x.id}`), tag: `${c.space.id}.${keyOf(e)}`, title: oddOne(e) ? "Look at a post" : (TITLES[e.kind] ?? "The hub needs you"), line, to: home + to, at: es.at(-1)!.at, now: NOW.has(e.kind) };
+  return { ids: es.map((x) => `${c.space.id}.${x.id}`), tag: `${c.space.id}.${keyOf(e)}`, title: isTakingBack(e) ? eventName(e)! : (TITLES[e.kind] ?? "The hub needs you"), line, to: home + to, at: es.at(-1)!.at, now: NOW.has(e.kind) };
 }
 /** Whether any of these still needs somebody. Asked again before a phone that didn't answer is tried once more. */
 export const anyStands = (c: Ctx, ids: number[]) => ids.some((id) => { const e = c.t.events.get(id); return !!e && stands(c, e); });

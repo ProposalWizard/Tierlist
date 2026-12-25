@@ -137,6 +137,8 @@ describe("the history", () => {
     tick(); w.as(harry, "post.approve", { id: p.id, at: w.clock.now + 60_000 }); expect(news()).toEqual(["Harry: Said yes to the post for Mon 28 Dec, 20:02"]);
     tick(); w.in((c) => { const [a, b] = targetsOf(c, p.id); targetDone(c, a!, { externalId: "x", link: "https://youtu.be/x", at: c.now, source: "hub" }); targetFailed(c, b!, "TikTok said: the video is too long."); });
     expect(news()).toEqual(["The hub: It did not go out on Knowit: Daily (TikTok said: the video is too long.)", "The hub: It went out on Knowit Ball https://youtu.be/x"]);
+    // Something that has to come off there again is no post that failed.
+    tick(); w.in((c) => c.event("post_failed", { videoId: v.id, postId: p.id, accountId: yt.id, text: `001 One on one on Knowit Ball: it had gone public on YouTube before it could be taken back. The hub made it private again.`, data: { link: "https://studio.youtube.com/video/x/edit" } })); expect(news()).toEqual(["The hub: Taking it back from Knowit Ball (It had gone public on YouTube before it could be taken back. The hub made it private again.) https://studio.youtube.com/video/x/edit"]);
     tick(); w.in((c) => targetByHand(c, targetsOf(c, p.id)[1]!)); tick(); w.as(harry, "post.handDone", { targetId: p.targets[1]!.id, link: "https://tiktok.com/x" }); expect(news()).toEqual(["Harry: Posted it on Knowit: Daily by hand https://tiktok.com/x", "The hub: Time to post it by hand on Knowit: Daily"]);
     expect(read().every((l) => !/Today|Tomorrow|Yesterday|undefined|null/.test(l.says))).toBe(true);
   });
