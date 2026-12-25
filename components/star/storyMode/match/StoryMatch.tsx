@@ -86,6 +86,13 @@ const whoOf = (q: StoryMoment): CastId => { const w = whoIs(q.as); return w === 
 /** What a result means, whoever finished it. */
 const isIn = (r: ChanceResolved) => r.outcome === "goal" || r.outcome === "rebound";
 
+/** A side on the score bar: a dark shirt's mark is lifted until it reads on the dark bar (the same hue; the shirts on the grass are not touched). */
+const onBar = <S extends { shirt: string }>(s: S): S => {
+  const n = parseInt(s.shirt.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255], top = Math.max(...c, 1);
+  if (s.shirt.length !== 7 || top >= 205) return s;
+  return { ...s, shirt: `#${c.map((x) => Math.round(Math.min(255, 28 + (x * 192) / top)).toString(16).padStart(2, "0")).join("")}` };
+};
+
 export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: StoryMatchProps) {
   const setup = setupFor(match.id);
   const moments = useMemo(() => (only ? match.moments.filter((q) => q.id === only) : match.moments), [match, only]);
@@ -456,7 +463,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
         ) : null}
       </div>
       {built && hasParty(match.id, q.id) && party !== "gone" && partyWanted() ? <Party key={`${match.id}.${q.id}`} matchId={match.id} momentId={q.id} as={whoIs(q.as)} yours={match.number} play={party === "on"} onReady={() => setParty((p) => p ?? "ready")} onFail={() => setParty("gone")} onDone={() => leave.current()} /> : null}
-      <div className="sm-top"><ScoreBoard us={setup.us} them={setup.them} score={view.score} minute={q.minute} board={setup.board} marks={marks} name={quiet ? "" : you ? `${man.last} ${you}` : man.first} /></div>
+      <div className="sm-top"><ScoreBoard us={onBar(setup.us)} them={onBar(setup.them)} score={view.score} minute={q.minute} board={setup.board} marks={marks} name={quiet ? "" : you ? `${man.last} ${you}` : man.first} /></div>
       <div className="sm-foot" data-show={live && aim && !pulling} data-won={view.won}>
         {live && (q.kind === "left" || q.kind === "right" || q.kind === "penalty") ? <Boots foot={side} /> : null}
         {live && either ? <Boots foot={side} onPick={pick} /> : null}

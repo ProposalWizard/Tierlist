@@ -177,7 +177,7 @@ export async function buildRec(g: PlaceSpec, live: PlaceLive, o: GroundBuild): P
   { const pc = gold ? "#8d6c64" : "#7d8887", py = [{ x: -38, z: -63, h: 30, yaw: -0.37 }, { x: 10, z: -71, h: 33, yaw: -0.22 }, { x: 68, z: -89, h: 36, yaw: -0.07 }]; for (const p of py) pylon(road, p.x, p.z, p.h, p.yaw, pc); wires(road, py[0], py[1], pc); wires(road, py[1], py[2], pc); }
 
   await pause();
-  // ── the other end: over the hedge the allotments, the backs of some gardens, three towers ──
+  // ── the other end: over the hedge the allotments, the backs of some gardens, two streets ──
   { const shed = (x: number, z: number, w: number, d: number, h: number, c: string, yaw = 0) => hedge.in({ at: [x, 0, z], rot: [0, yaw, 0] }, () => { hedge.box(w, h, d, 0, h / 2, 0, c, { shade: [0.75, 1] }); for (const s of [-1, 1]) hedge.quad(...(s < 0 ? [[-w / 2 - 0.1, h, -d / 2 - 0.1], [-w / 2 - 0.1, h, d / 2 + 0.1], [0, h + 0.62, d / 2 + 0.1], [0, h + 0.62, -d / 2 - 0.1]] : [[w / 2 + 0.1, h, d / 2 + 0.1], [w / 2 + 0.1, h, -d / 2 - 0.1], [0, h + 0.62, -d / 2 - 0.1], [0, h + 0.62, d / 2 + 0.1]]) as [P3, P3, P3, P3], tone(c, -0.3)); for (const q of [-1, 1]) hedge.prism([[-w / 2, h], [w / 2, h], [0, h + 0.6]], 0.02, tone(c, -0.06), { at: [0, 0, (q * d) / 2] }); });
     const Z = LONG;
     shed(-19, Z + 12.5, 2.4, 2, 2.1, "#6c5a45", 0.2); shed(-11.6, Z + 15, 2.8, 2.2, 2.2, "#4f6253", -0.15); shed(-4.4, Z + 12.2, 2.2, 1.9, 2.0, "#7a4a3c", 0.1); shed(3.6, Z + 14.4, 3.2, 2.2, 2.25, "#59646a", 0.05); shed(10.8, Z + 12.6, 2.3, 2, 2.1, "#80694c", -0.25); shed(18.5, Z + 15.4, 2.6, 2.1, 2.2, "#526048", 0.12); shed(26, Z + 12.8, 2.4, 2, 2.05, "#6b4b3f", 0);
@@ -187,8 +187,7 @@ export async function buildRec(g: PlaceSpec, live: PlaceLive, o: GroundBuild): P
     // the back gardens' fence, and the roofs behind it
     hedge.box(120, 1.8, 0.08, 0, 0.9, Z + 27, "#6e5b48", { shade: [0.75, 1] });
     // (the houses over the back are the street's own photographed ones: terraces, `back`)
-    const c0 = gold ? "#8a6252" : "#5f6c6e";
-    for (const [x, z, w, h, yaw] of [[18, 77, 22, 27, 0.35], [-13, 91, 20, 33, 0.2], [-40, 69, 24, 24, -0.15]] as number[][]) hedge.in({ at: [x, 0, Z + z], rot: [0, yaw + Math.PI, 0] }, () => { hedge.box(w, h, 11, 0, h / 2, 0, c0); for (let y = 2.4; y < h - 1; y += 2.7) hedge.quad([-w / 2 + 0.6, y, 5.6], [w / 2 - 0.6, y, 5.6], [w / 2 - 0.6, y + 1.1, 5.6], [-w / 2 + 0.6, y + 1.1, 5.6], tone(c0, -0.34)); hedge.box(6, 2.6, 4, 0, h + 1.2, 0, tone(c0, -0.08)); });
+    // (no towers over the roofs: in the mist they stood in the sky as pale blocks)
   }
 
   await pause();
