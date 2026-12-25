@@ -283,9 +283,11 @@ function careerFor(arc: { start?: { when?: string[] }; beats: unknown[] }): Care
   check(files.length === ALL_ARCS.length, `every story file is in the book (${files.length} files, ${ALL_ARCS.length} in the book)`);
   check(WAITING_ARCS.every((a) => !ARCS.includes(a)), "a story waiting for its game never plays");
 
-  const ONLY = process.env.ARC;
+  // ARC=the-lift,the-wages (with or without "arc-"): only those stories; a name that is not in the book is a fail.
+  const ONLY = process.env.ARC?.split(",").map((x) => x.trim()).filter(Boolean).map((x) => (x.startsWith("arc-") ? x : `arc-${x}`));
+  for (const x of ONLY ?? []) check(ALL_ARCS.some((a) => a.id === x), `there is a story called ${x}`);
   const SEEDS = Number(process.env.SEEDS ?? 16);
-  const stories = ARCS.filter((a) => a.id !== ARC && (!ONLY || a.id === ONLY));
+  const stories = ARCS.filter((a) => a.id !== ARC && (!ONLY || ONLY.includes(a.id)));
   const moments = ["walkout", "after-match", "arrive:training", "home:evening"] as const;
   let played = 0;
   for (const arc of stories) {
