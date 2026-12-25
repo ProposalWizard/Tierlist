@@ -1,10 +1,8 @@
 "use client";
-import { PACKED_APP } from "@/lib/app/packed";
 import { ScoutBackdrop, ScoutFigure } from "./ScoutArt";
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  STAGE_LABEL, nextStage, recordStage, beginStage, trialScore,
+  STAGE_LABEL, nextStage, recordStage, beginStage, noteReload, trialScore,
   trialComplete, adversityOn, trialStagesFor,
   type TrialProgress, type TrialStage,
 } from "@/lib/star/trial";
@@ -21,6 +19,7 @@ import TrialShootout from "./stages/TrialShootout";
 import TrialVision from "./stages/TrialVision";
 import { TeachCard } from "./stages/TrialPenalties";
 import { TrialBoard, TrialCaption, TrialPage, TrialPitchBox } from "./stages/TrialFrame";
+import TrialTopBar from "./stages/TrialTopBar";
 import type { PenaltyRunupId, FreeKickRunupId } from "@/lib/star/runupStyles";
 
 /**
@@ -95,6 +94,10 @@ export interface TrialSequenceProps {
    *  (false). The last result is already saved when it goes up; the caller's
    *  "finished trial goes straight on" guard must leave the card alone. */
   onEnding?: (showing: boolean) => void;
+  /** Open the game's own main menu; Continue comes back to this drill. */
+  onMainMenu: () => void;
+  /** Open Settings; its back button comes back to this drill. */
+  onSettings: () => void;
   playerName: string;
   /** Pace is here because the dribbling stage is entirely about it — see the
    *  note at its call site. */
@@ -105,7 +108,7 @@ export interface TrialSequenceProps {
 }
 
 export default function TrialSequence({
-  trial, onTrial, onComplete, onEnding, playerName, skills = { power: 40, technique: 40, pace: 40 }, penaltyRunup, freeKickRunup,
+  trial, onTrial, onComplete, onEnding, onMainMenu, onSettings, playerName, skills = { power: 40, technique: 40, pace: 40 }, penaltyRunup, freeKickRunup,
 }: TrialSequenceProps) {
   const stage = nextStage(trial);
   const stages = trialStagesFor(trial);
@@ -150,7 +153,8 @@ export default function TrialSequence({
 
   /** One stage is over. Record it, show what it was worth, move on. */
   // Never leave the page's guard switched off if this unmounts mid-card.
-  useEffect(() => () => onEnding?.(false),
+  const mountedRef = useRef(true);
+  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; onEnding?.(false); }; },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []);
   const completedRef = useRef(false);
@@ -172,7 +176,9 @@ export default function TrialSequence({
     const next = finalPenScored === undefined ? recorded : { ...recorded, finalPenScored };
     // Before the result is written: the page's "finished trial" guard reads the
     // flag on the render that write causes.
-    if (trialComplete(next)) onEnding?.(true);
+    // Not once this screen has been left (Main menu within a second of the
+    // last kick): the result still saves, and the offer follows.
+    if (trialComplete(next) && mountedRef.current) onEnding?.(true);
     onTrial(next);
     setCount(COUNTDOWN_FROM);
     setShowingResult(which);
@@ -288,65 +294,15 @@ export default function TrialSequence({
     </div>
   );
 
-  const done = stages.filter(s => trial.results[s]);
-  // ── ONE row, not two ──
-  //
-  // This used to be the pip strip plus a whole second line underneath it
-  // ("Trial day" / "Stage N of 5") — 37 px of chrome saying, in words, almost
-  // exactly what the five coloured pips already say in colour: how far
-  // through the trial this is. Measured on an iPhone 13 alongside every other
-  // header row eating into the one thing this screen is actually for (the
-  // pitch): with the pips already carrying the shape of "stage N of 5" (done
-  // = green, current = white, left = grey), the ordinal only needed a few
-  // characters, not a whole row. It now rides the same line as the pips
-  // rather than under them, and "Trial day" — branding, not information —
-  // is gone outright.
+  // Main menu and Settings both come back to this drill. Leaving one half
+  // played is seen like a reload is, so Find the Pass shows new pictures.
+  const leave = (go: () => void) => () => {
+    const left = noteReload(trial);
+    if (left.reloads !== trial.reloads) onTrial(left);
+    go();
+  };
   const progress = (
-    <div className="mb-2 flex items-center gap-2 px-3 pt-2">
-      {/* No in-app "home" exists yet this early — there is no career to show
-       *  a dashboard for. Reported directly: "not always easy to go to home
-       *  screen or back from any specific page." Nothing held here matters
-       *  (see this file's own top doc comment — closing mid-stage only costs
-       *  that one stage's attempts, by design, no confirm dialog anywhere in
-       *  this flow), so a real route away is safe: reopening /star-dev later
-       *  resumes exactly here via the phase-derivation at the top of
-       *  page.tsx, same as a refresh already does today. */}
-      {/* The packed phone app has only this one page, so a link to "/" would
-       *  do nothing: there it reloads, which lands on the title screen. */}
-      {PACKED_APP ? (
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          className="shrink-0 rounded-full bg-black/30 px-2 py-1 text-[10px] font-black uppercase tracking-wide text-white/70 hover:bg-black/45 hover:text-white"
-        >
-          ✕ Exit
-        </button>
-      ) : (
-      <Link
-        href="/"
-        className="shrink-0 rounded-full bg-black/30 px-2 py-1 text-[10px] font-black uppercase tracking-wide text-white/70 hover:bg-black/45 hover:text-white"
-      >
-        ✕ Exit
-      </Link>
-      )}
-      <div className="flex flex-1 items-center gap-1">
-        {stages.map(s => {
-          const r = trial.results[s];
-          const current = s === stage;
-          return (
-            <div
-              key={s}
-              className={`h-1.5 flex-1 rounded-full ${
-                r ? "bg-emerald-500" : current ? "bg-white" : "bg-white/20"
-              }`}
-            />
-          );
-        })}
-      </div>
-      <span className="shrink-0 text-[10px] font-black tabular-nums uppercase tracking-widest text-white/60">
-        {stage ? `${done.length + 1}/${stages.length}` : "Done"}
-      </span>
-    </div>
+    <TrialTopBar trial={trial} stages={stages} stage={stage} onMainMenu={leave(onMainMenu)} onSettings={leave(onSettings)} />
   );
 
   /**
