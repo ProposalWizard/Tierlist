@@ -6,6 +6,7 @@
 import { castMember, CLUB, type ClubId } from "../cast";
 import { CELEBRATION_LIGHT, celebrationScene, type CelebrationId } from "../../cutscene/celebrations";
 import type { CareerContext, CastMember, CutsceneScript, MoodId, Track, Vec3 } from "../../cutscene/types";
+import { presetById, presetLook } from "../../people/presets";
 import { numberOf, setupFor } from "./teams";
 
 type Who = "you" | "marv" | "ellis" | "garrity";
@@ -55,6 +56,9 @@ export function fetchParty(matchId: string, moments: string[]): void {
 
 export interface Party { script: CutsceneScript; career: CareerContext; soft: boolean; light: "rain" | "gold" | null }
 
+/** First to him when no friend of the story is: a fair-haired man, no beard (the one cast for the part was ginger, and read as Marv). */
+const fairMate = (id: string, k: { shirt: string; trim: string; shorts: string }) => presetLook(presetById("ply-25")!, id, "player", { kit: k });
+
 export function partyFor(matchId: string, momentId: string, as: "you" | "marv" | "ellis", yours: number): Party | null {
   const row = PARTY[`${matchId}.${momentId}`];
   if (!row) return null;
@@ -69,11 +73,11 @@ export function partyFor(matchId: string, momentId: string, as: "you" | "marv" |
   };
   const cast = s.cast.map((c): CastMember => {
     const at = c.mark as Vec3, who = c.id === "you" ? as : c.id === "mate1" ? row[1] : null;
-    return { ...c, mark: moved(at, by), ...(who ? { role: "teammate", look: shirt(who) } : {}) };
+    return { ...c, mark: moved(at, by), ...(who ? { role: "teammate", look: shirt(who) } : c.id === "mate1" ? { look: { ...c.look, cloth: { kind: "kit" }, people: fairMate(c.id, rec ? CLUB.feathers : lit(CLUB.city)) } } : {}) };
   });
   return {
     soft: rec, light: rec ? (setup.tod === "golden" ? "gold" : "rain") : null,
-    career: { player: { name: "Jamie", surname: "Rook", number: yours, hairStyle: "short" }, club: { name: setup.us.name, short: setup.us.name, shirt: rec ? CLUB.feathers.shirt : AMBER_LIT, trim: rec ? CLUB.feathers.trim : setup.us.shorts } },
+    career: { player: { name: "Jamie", surname: "Rook", number: yours, hairStyle: "short" }, club: { name: setup.us.name, short: setup.us.name, shirt: rec ? CLUB.feathers.shirt : AMBER_LIT, trim: rec ? CLUB.feathers.shorts : setup.us.shorts } },
     script: {
       ...s, id: `story-party-${matchId}-${momentId}`, cast, tracks: s.tracks.map((t) => move(t, by)),
       ...(rec ? { set: { location: "rec", mood, options: {} } } : {}),
