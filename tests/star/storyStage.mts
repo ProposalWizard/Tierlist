@@ -18,6 +18,7 @@ const { isStoryOut, outsideControls } = await import("../../lib/star/cutscene/st
 const { BOOK, rehearse } = await import("../../scripts/story-mode/rehearse.mts");
 type Watch = import("../../scripts/story-mode/rehearse.mts").Watch;
 
+const { MOODS } = await import("../../lib/star/cutscene/presets/moods");
 const NEAR = 9;
 /** Where everybody of every crowd was last put. */
 const men = new Map<any, { x: number; z: number; y: number }[]>(), set0 = Limbs.prototype.set;
@@ -37,7 +38,7 @@ for (const id of Object.keys(BOOK.scenes)) {
         men.clear();
         if (!isStoryOut(location)) return null;
         outside = true;
-        const b: any = buildSet(T as any, kit, "medium", location, { shirt: "#f0a020", trim: "#141414", club: "Kingsmoor City", options } as any), c = outsideControls();
+        const b: any = buildSet(T as any, kit, "medium", location, { shirt: "#f0a020", trim: "#141414", club: "Kingsmoor City", options, lamps: { ...(MOODS as any)[mood]?.lamps, mood } } as any), c = outsideControls();
         if (!c) { fails++; console.log(`FAIL ${id}: ${location} has no controls`); }
         return { controls: c as any, update: (t) => b.update(t), dispose: () => b.dispose() };
       },
@@ -64,6 +65,7 @@ for (const id of Object.keys(BOOK.scenes)) {
     for (const [shot, why] of Array.from(bad)) { fails++; console.log(`FAIL ${id} ${size.join("x")} [${shot}]: ${why}`); }
   }
 }
+if (scenes && !looks) { fails++; console.log("FAIL no moment of any scene was looked at: the place did not get built"); }
 if (!only && !(some > scenes * 0.5)) { fails++; console.log(`FAIL only ${some} of ${scenes} outside scenes have anybody else in them`); }
 console.log(`${scenes} scenes outside, ${looks} moments looked at, nearest simple body ${least.toFixed(1)} m`);
 console.log("share of the time somebody else is about:", Array.from(seenIn).map(([k, v]) => `${k} ${Math.round(v * 100)}%`).join(", "));

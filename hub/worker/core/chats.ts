@@ -34,10 +34,10 @@ export const chatRules = {
   /**
    * "Making the images, posting tonight." What somebody is doing on a video right now, in their own words. The newest line for each video is
    * shown to everyone who asks what is in progress, and Slack can be told; `DOING` in ./cards.ts says when it ends. A video that was only an
-   * idea or a script moves on to Making, unless whoever says it has just named the stage (`stay`).
+   * idea or a script moves on to Making, unless whoever says it has just named the stage (`stay`). Without a text nobody is on it any more: that ends the line, and nobody gets a message about it.
    */
-  "video.working": action(z.object({ id: zId, text: zText(300), stay: z.boolean().optional() }).strict(), {}, (c, a) => {
-    const v = findVideo(c, a.id); if (v.archivedAt) throw oops("no", `${label(v)} was put away. Bring it back first.`);
+  "video.working": action(z.object({ id: zId, text: zText(300).nullable(), stay: z.boolean().optional() }).strict(), {}, (c, a) => {
+    const v = findVideo(c, a.id); if (a.text === null) { const is = card(c, v.id); if (!is.working) return is; c.event("working", { videoId: v.id, text: `${label(v)}: not any more`, quiet: true }); c.touch("videos"); return card(c, v.id); } if (v.archivedAt) throw oops("no", `${label(v)} was put away. Bring it back first.`);
     if (!v.who && c.who.via !== "bot" && c.t.people.get(c.who.personId)) c.t.videos.patch(v.id, { who: c.who.personId, changedAt: c.now });
     if (!a.stay) pushStage(c, v, "making"); c.event("working", { videoId: v.id, text: `${label(v)}: ${a.text}`, data: { text: a.text } }); c.touch("videos"); return card(c, v.id);
   }),

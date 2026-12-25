@@ -1,3 +1,5 @@
+> **FRAMING REPLACED 25 Dec 2026 (RUL-KIB-022).** Do not film or post from this. Facts and builds still hold; the plan is `docs/marketing/videos/DEVLOG-SERIES.md`.
+
 # v66 filming guide: Episode 1, "I'm Making My Own Football Game (I Can't Code)"
 
 Rewritten 25 Dec 2026 from the four devlogs we broke down (`docs/marketing/research/ref-breakdowns/SUMMARY-devlogs.md`).

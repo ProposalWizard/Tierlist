@@ -3,7 +3,8 @@ id: RUL-KIB-021
 type: ruling
 client: kib
 tags: [process, client-kib]
-status: live
+status: superseded
+superseded_by: RUL-KIB-022
 date: 2026-12-25
 source: "docs/marketing/videos/DEVLOGS.md:3"
 summary: Devlogs are full videos as well as shorts, and each one is made from the patch notes plus real versions of the game run again from the project's history (before) and today's game (after).

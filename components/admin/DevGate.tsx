@@ -17,8 +17,9 @@ import { isAdmin, isTester } from "@/lib/admin";
 import { offlineDevPlayEnabled } from "@/lib/star/devMode";
 import { pageFor } from "@/lib/adminRegistry";
 import AdminTopBar from "./AdminTopBar";
+import SpeedTestHost from "@/components/star/SpeedTestHost";
 
-export default async function DevGate({ url, children: page, testerTo, back }: {
+export default async function DevGate({ url, children: inner, testerTo, back }: {
   url: string;
   children: React.ReactNode;
   /** An admins-only page a tester may still be sent to (the Team area, the
@@ -28,6 +29,8 @@ export default async function DevGate({ url, children: page, testerTo, back }: {
   back?: string;
 }) {
   const entry = pageFor(url);
+  // the one-tap speed test goes from test page to test page (lib/star/speedTest.ts SPEED_GOALS); it loads nothing until started
+  const page = <>{inner}<SpeedTestHost /></>;
   const access = entry?.access ?? "admin"; // a page missing from the list is admins only
   // Road to Ballon d'Or admin pages fill the screen like the Play Area: the
   // site's top menu and footer hide (globals.css, data-rbd-admin). UI lookover, 19 Oct 2026.

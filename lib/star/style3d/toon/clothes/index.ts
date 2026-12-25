@@ -36,6 +36,10 @@ export interface ClothOpts {
   /** 0..1: how much of a lamp's colour the cloth leaves out (a camera's white balance). A warm room turned a grey
    *  hoodie khaki and white trainers beige; the house and garden use 0.6. 0 (cut scenes): the light as it is. */
   whiteBalance?: number;
+  /** A kit's whole back in one picture (signing3dTextures.ts drawShirtBack), in place of the plain number. */
+  back?: THREE.Texture | null;
+  /** His arms go right up in this scene: no skin kept under the shirt's sleeve seams (build.ts seamsCut). Default as before. */
+  armsUp?: boolean;
 }
 
 const CACHE = new Map<string, Built & { names: string[] }>();
@@ -62,12 +66,12 @@ export function dressCloth(T: Three, p: Person3D, kind: ClothKind, who = "", opt
   // (a beard already sewn on comes off first, so the clothes are cut from the body alone and shared; it goes back below)
   bareFace(T, p);
   const variant = kind === "kit" && Math.round(pat) === 4 ? "kit-sleeves" : kind === "gym" && Math.round(pat) === 4 ? "gym-sleeves" : kind === "suit" && (!u.uSuit?.value || near(u.uSuitTie?.value, u.uSuitShirt?.value)) ? "suit-open" : kind;
-  const key = `${p.meta.file ?? p.toonHead}|${p.prop ?? "a"}|${p.body.geometry.getAttribute("position").count}|${variant}`;
+  const key = `${p.meta.file ?? p.toonHead}|${p.prop ?? "a"}|${p.body.geometry.getAttribute("position").count}|${variant}${opts.armsUp ? "|up" : ""}`;
   let built = CACHE.get(key);
   if (!built) {
     const t0 = performance.now();
     const specs: GarmentSpec[] = OUTFITS[kind].garments(p.meta, variant);
-    try { built = { ...buildClothes(T, p.body, rigOf(T, p.body, j as Record<string, [number, number, number]>), specs), names: specs.map((g) => g.name) }; }
+    try { built = { ...buildClothes(T, p.body, rigOf(T, p.body, j as Record<string, [number, number, number]>), specs, opts.armsUp), names: specs.map((g) => g.name) }; }
     catch (e) { return fail(`build failed: ${String(e)}`); }
     OUTFITS[kind].body?.(built.body, p.meta);
     CLOTH_BUILD_MS[key] = Math.round(performance.now() - t0);
@@ -75,7 +79,7 @@ export function dressCloth(T: Three, p: Person3D, kind: ClothKind, who = "", opt
   }
   const slots = OUTFITS[kind].slots(u, variant, T.Color, p.meta);
   if (opts.colours) recolour(T, slots, built.names, kind, opts.colours);
-  const mat = clothMaterial(T, slots, decalsFor(T, kind, u, p.meta, slots), opts.whiteBalance ?? 0);
+  const mat = clothMaterial(T, slots, decalsFor(T, kind, u, p.meta, slots, opts.back), opts.whiteBalance ?? 0);
   const cloth = new T.SkinnedMesh(built.cloth, mat);
   cloth.name = "Cloth"; cloth.frustumCulled = false; cloth.castShadow = p.body.castShadow;
   const ink = new T.SkinnedMesh(built.ink, people3dOutline(T, 0.0055 * 1.3));
@@ -113,6 +117,41 @@ export function dressCloth(T: Three, p: Person3D, kind: ClothKind, who = "", opt
   bm.customProgramCacheKey = () => `${prevKey()}-cloth2${bare ? "-calf" : ""}`;
   bm.needsUpdate = true;
   return true;
+}
+
+/**
+ * THE PRINT ON HIS BACK, LAID FOR HOW HE MOVES (goal celebrations, Dec 2026). A picture on cloth is laid on the rest
+ * pose, arms held out. With the arms down and pumping the shoulder blades spread: the top of a number flared apart (an
+ * 11 read as 77) and a surname bent into a smile. This lays a scene's own back print (ClothOpts.back) on the average of
+ * how his shirt really sits, seen from behind his chest, over `n` moments of it (`pose(k)` puts him there). Once per
+ * man, no cost per frame. Nobody else's shirt changes.
+ */
+export function layBackPrint(T: Three, p: Person3D, n: number, pose: (k: number) => void) {
+  const cloth = p.body.parent?.children.find((o) => o.name === "Cloth") as THREE.SkinnedMesh | undefined, chest = p.bones.Spine02;
+  if (!cloth || !chest) return;
+  const g = cloth.geometry, R = g.getAttribute("aRest"), slot = g.getAttribute("aGarment");
+  const at = new Float32Array(R.count * 2), back: number[] = [];
+  for (let i = 0; i < R.count; i++) { at[i * 2] = R.getX(i); at[i * 2 + 1] = R.getY(i); if (R.getZ(i) < 0.03 && slot.getX(i) < 0.5) back.push(i); }
+  // every point of the back as his chest sees it: at rest, then on average over the moments; the difference moves the print
+  const v = new T.Vector3(), toRest = new T.Matrix4(), now = new T.Matrix4(), see = (f: (q: number, x: number, y: number) => void) => back.forEach((i, q) => { cloth.getVertexPosition(i, v).applyMatrix4(cloth.matrixWorld).applyMatrix4(toRest); f(q, v.x, v.y); });
+  p.rest.forEach(([pp, q], b) => { b.position.copy(pp); b.quaternion.copy(q); });
+  p.root.updateMatrixWorld(true);
+  const rest = chest.matrixWorld.clone(), still = new Float32Array(back.length * 2);
+  see((q, x, y) => { still[q * 2] = x; still[q * 2 + 1] = y; });
+  for (let k = 0; k < n; k++) {
+    pose(k);
+    p.root.updateMatrixWorld(true);
+    toRest.copy(rest).multiply(now.copy(chest.matrixWorld).invert());
+    see((q, x, y) => { const i = back[q] * 2; at[i] += (x - still[q * 2]) / n; at[i + 1] += (y - still[q * 2 + 1]) / n; });
+  }
+  // the cut and sewn shirt stays shared: only this print's places are his own
+  const own = new T.BufferGeometry();
+  own.setIndex(g.index); for (const [name, a] of Object.entries(g.attributes)) own.setAttribute(name, a as THREE.BufferAttribute);
+  own.boundingSphere = g.boundingSphere; own.boundingBox = g.boundingBox;
+  own.setAttribute("aPrint", new T.BufferAttribute(at, 2));
+  cloth.geometry = own;
+  const m = cloth.material as THREE.Material;
+  m.defines = { ...(m.defines ?? {}), TN_PRINT: "" }; m.needsUpdate = true;
 }
 
 /** An outfit's slots in other colours, by garment: the top (the outer piece), the suit's shirt under it, trousers,
@@ -194,7 +233,7 @@ function detail(T: Three, key: string, w: number, h: number, draw: (x: CanvasRen
 }
 const hex = (c: THREE.Color, k = 1) => `#${c.clone().multiplyScalar(k).convertLinearToSRGB().getHexString()}`;
 
-function decalsFor(T: Three, kind: ClothKind, u: Record<string, { value: any }>, meta: Person3D["meta"], slots: ClothSlot[]): Decal[] { // eslint-disable-line @typescript-eslint/no-explicit-any
+function decalsFor(T: Three, kind: ClothKind, u: Record<string, { value: any }>, meta: Person3D["meta"], slots: ClothSlot[], back?: THREE.Texture | null): Decal[] { // eslint-disable-line @typescript-eslint/no-explicit-any
   const sh = meta.joints.LeftArm, chestY = sh[1] - 0.09, hipsY = meta.joints.Hips[1];
   const collarY = (meta.kit as { collarY?: number }).collarY ?? meta.joints.neck[1] - 0.03, hem = hipsY - 0.025;
   const out: Decal[] = [];
@@ -210,7 +249,8 @@ function decalsFor(T: Three, kind: ClothKind, u: Record<string, { value: any }>,
   };
   if (kind === "kit" || kind === "gym") {
     out.push({ tex: crest, slot: 0, at: [0.085, chestY], size: [0.075, 0.075] });
-    if (u.uNumOn?.value && u.uNum?.value) out.push({ tex: u.uNum.value, slot: 0, at: [0, chestY - 0.04], size: [0.24, 0.24], back: true });
+    if (back) out.push({ tex: back, slot: 0, at: [0, chestY - 0.085], size: [0.335, 0.335], back: true });
+    else if (u.uNumOn?.value && u.uNum?.value) out.push({ tex: u.uNum.value, slot: 0, at: [0, chestY - 0.04], size: [0.24, 0.24], back: true });
     // the gym's trainers: a tongue and crossed laces down the instep of each (the shoes are the last slot)
     if (kind === "gym") {
       const si = slots.length - 1, fx = Math.abs(meta.joints.LeftFoot?.[0] ?? 0.1), top = meta.kit.bootY + 0.004;
@@ -284,8 +324,8 @@ export function clothMaterial(T: Three, slots: ClothSlot[], decals: Decal[], whi
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, un);
     sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\nattribute vec3 aRest; attribute vec4 aBand; attribute float aLip; attribute float aGarment; varying vec3 vRest; varying vec4 vBand; varying float vLip; varying float vGar; varying vec3 vNrmV;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRest = aRest; vBand = aBand; vLip = aLip; vGar = aGarment;")
+      .replace("#include <common>", "#include <common>\nattribute vec3 aRest; attribute vec4 aBand; attribute float aLip; attribute float aGarment; varying vec3 vRest; varying vec4 vBand; varying float vLip; varying float vGar; varying vec3 vNrmV;\n#ifdef TN_PRINT\nattribute vec2 aPrint; varying vec2 vPrint;\n#endif")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRest = aRest; vBand = aBand; vLip = aLip; vGar = aGarment;\n#ifdef TN_PRINT\nvPrint = aPrint;\n#endif")
       .replace("#include <defaultnormal_vertex>", "#include <defaultnormal_vertex>\nvNrmV = normalize(transformedNormal);");
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <lights_toon_pars_fragment>", (T.ShaderChunk as Record<string, string>).lights_toon_pars_fragment
@@ -295,11 +335,18 @@ export function clothMaterial(T: Three, slots: ClothSlot[], decals: Decal[], whi
 uniform float uWB;
 vec3 tnWB(vec3 c) { return mix(c, vec3(dot(c, vec3(0.299, 0.587, 0.114))), uWB); }
 varying vec3 vRest; varying vec4 vBand; varying float vLip; varying float vGar; varying vec3 vNrmV;
+#ifdef TN_PRINT
+varying vec2 vPrint;
+#endif
 uniform vec3 uCol[${MAX}], uTrim[${MAX}], uTrim2[${MAX}], uPatC[${MAX}]; uniform float uFab[${MAX}]; uniform vec4 uBands[${MAX}], uPat[${MAX}];
 uniform sampler2D uD0, uD1, uD2, uD3; uniform vec4 uDB[4]; uniform vec2 uDS[4];
 vec4 tnDecal(sampler2D t, vec4 b, vec2 s, int g) {
   if (b.z <= 0.0 || int(s.x + 0.5) != g) return vec4(0.0);
-  vec2 q = (vRest.xy - b.xy) / b.zw + 0.5;
+  vec2 on = vRest.xy;
+#ifdef TN_PRINT
+  if (s.y < 0.0) on = vPrint;
+#endif
+  vec2 q = (on - b.xy) / b.zw + 0.5;
   if (s.y < 0.0) q.x = 1.0 - q.x;
   if (any(lessThan(q, vec2(0.0))) || any(greaterThan(q, vec2(1.0))) || vRest.z * s.y < 0.0) return vec4(0.0);
   return texture2D(t, q);

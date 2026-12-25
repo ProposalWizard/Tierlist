@@ -108,6 +108,19 @@ export const FREE_KICK_DRILL = {
   reactPerPoint: 0.0012,
   readLagS: 0.15,
   sightedPast: 1.5,
+  /**
+   * HOW FAR ACROSS HE GETS, in metres, at a rating of 62 and of 96 (25 Dec 2026). He leaves as late as that takes,
+   * counted back from when the ball arrives. Before this he left a beat after he saw it, whatever the ball was doing:
+   * when Power 40 became a slower kick (26 Oct 2026, strikePower.ts) he had time to reach every corner, and training's
+   * levels 2 to 30 could not be passed at all (0 of about 230 kicks on target went in, at every one). Now the level
+   * decides how much of the goal is open, never the speed of your kick.
+   */
+  across: [0.4, 0.7] as [number, number],
+  /** ...and how much of his full stretch he uses, by the same rating. */
+  reach: [0.72, 0.86] as [number, number],
+  acrossRating: [62, 96] as [number, number],
+  /** The engine's own dive speed (canvasEngine.ts KEEPER_DIVE_SPEED). */
+  diveMs: 5.4,
   topCorner: true,
   corner: false,
   cornerEdge: [0.25, 1.0] as [number, number],
@@ -272,6 +285,13 @@ const flights = new WeakMap<Ball, FlightState>();
 /** The Leaf's flight, per ball struck with it (leafFlight.ts). */
 const leafs = new WeakMap<Ball, LeafState>();
 
+/** How far across the goal a drill's keeper gets to a free kick, in metres, by his rating. */
+export function drillAcross(keeperStrength: number): number { return byDrillRating(FREE_KICK_DRILL.across, keeperStrength); }
+function byDrillRating(pair: readonly [number, number], keeperStrength: number): number {
+  const [lo, hi] = FREE_KICK_DRILL.acrossRating;
+  return pair[0] + (pair[1] - pair[0]) * clamp((keeperStrength - lo) / (hi - lo), 0, 1);
+}
+
 /** Seconds from seeing it to moving, from a uniform draw and his rating. */
 export function freeKickReaction(draw: number, keeperStrength: number, drill = false): number {
   const F = drill ? FREE_KICK_DRILL : FREE_KICK;
@@ -350,7 +370,7 @@ export const freeKickRules: KindRule = {
     {
       const f0 = P.topCorner ? topCornerReach(sc, ball, st.fromX) : 1;
       // The top corner (P.corner): less of it within his reach, read off its path now.
-      const f = P.corner ? f0 * (1 - P.cornerCut * cornerness(ball, P)) : f0;
+      const f = (P.corner ? f0 * (1 - P.cornerCut * cornerness(ball, P)) : f0) * (drill ? byDrillRating(FREE_KICK_DRILL.reach, sc.keeperStrength) : 1);
       sc.keeperReach = f < 1 ? (st.baseReach ?? 1) * f : st.baseReach;
     }
     st.trail.push({ t: st.t, x: ball.pos.x, y: ball.pos.y, vx: ball.vel.x, vy: ball.vel.y });
@@ -362,6 +382,9 @@ export const freeKickRules: KindRule = {
     }
     const react = Number(d.data.react ?? 0.2);
     if (st.t < st.seenAt + react) return;
+    // A drill's keeper goes when there is just time for his rating's metres (FREE_KICK_DRILL.across), never sooner.
+    if (drill && !k.scrambling && ball.vel.y < -0.5
+      && (ball.pos.y - k.y) / -ball.vel.y > drillAcross(sc.keeperStrength) / FREE_KICK_DRILL.diveMs) return;
     const seen = st.t - P.readLagS;
     let s = st.trail[0];
     for (const p of st.trail) { if (p.t <= seen) s = p; else break; }

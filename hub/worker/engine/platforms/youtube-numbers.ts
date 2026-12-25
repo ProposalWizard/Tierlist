@@ -11,7 +11,7 @@
  */
 import { addDays, dayOf, momentOf, niceDay } from "../../../shared/time";
 import type * as T from "../../../shared/types";
-import { Lost, Plain, type Step, type Syncing } from "../platform";
+import { Lost, Plain, forLog, type Step, type Syncing } from "../platform";
 import { API, Google, REPORTS, Trouble, type Ask, type Login } from "./google";
 import { turnedUp, underWay } from "./once";
 import { isShort, linkTo, secondsOf, type Video } from "./youtube";
@@ -32,7 +32,7 @@ export async function numbers(s: Syncing): Promise<void | { place: Step }> {
   const r = new Reading(s), p = s.place as Place | null; if (!p) return r.newest(); if (p.do === "pages") return r.pages(p); if (p.do === "left") return r.left(p);
   // The views are in by now. When only the statistics fail, that is a note on the account and not the end of it.
   try { return p.do === "stats" ? await r.stats(p.fans) : p.do === "details" ? await r.details(p.ids, p.then ?? []) : await r.early(p.ids); }
-  catch (x) { if (x instanceof Lost) throw x; r.keep({ stats: s.e.now - 18 * HOUR, note: x instanceof Trouble && !(x.retry && x.reason !== "accessNotConfigured") ? x.message : r.memo.note }); if (!(x instanceof Plain)) console.warn("statistics", x instanceof Error ? `${x.name}: ${x.message}` : String(x)); r.save({ done: true, note: r.note }); }
+  catch (x) { if (x instanceof Lost) throw x; r.keep({ stats: s.e.now - 18 * HOUR, note: x instanceof Trouble && !(x.retry && x.reason !== "accessNotConfigured") ? x.message : r.memo.note }); if (!(x instanceof Plain)) console.warn("statistics", forLog(x)); r.save({ done: true, note: r.note }); }
 }
 
 class Reading {

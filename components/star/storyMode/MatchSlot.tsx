@@ -6,12 +6,15 @@
 import dynamic from "next/dynamic";
 import type { FlagValue, StoryMatch as Match } from "@/lib/star/storyMode/types";
 import type { BackCard } from "./match/StoryMatch";
+import { pitchFont } from "@/components/star/ui/pitchFont";
 import { fetchPicture } from "./pictures";
 
 const load = () => import("./match/StoryMatch");
 const StoryMatch = dynamic(load, { ssr: false });
 /** Fetched while somebody is still talking, so the first kick is not a wait: the match, and the still on its card. */
-export const fetchMatch = (m: Match) => { void load().catch(() => {}); fetchPicture(`place-${m.place}-${m.mood}`); };
+export const fetchMatch = (m: Match) => { void load().catch(() => {}); fetchPicture(`place-${m.place}-${m.mood}`);
+  void document.fonts?.load?.(`400 40px ${pitchFont.style?.fontFamily ?? "Anton"}`).catch(() => {}); // (its letters too: the card is never up without its words)
+};
 
 export interface MatchSlotProps {
   match: Match;

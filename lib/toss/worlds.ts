@@ -1,0 +1,27 @@
+/** The journey: ten worlds, garden to stadium. A world with no levels yet is a silhouette on the map. */
+import { GARDEN_LEVELS } from "./levels/garden";
+import { STREET_LEVELS } from "./levels/street";
+import type { Level, SetId } from "./types";
+
+/** A level marked `held` is still being built: it stays out of the game. The tools see it with TOSS_ALL=1 (a page: `__TOSS_ALL = 1` before it loads). */
+const G = globalThis as unknown as { __TOSS_ALL?: unknown; process?: { env?: Record<string, string | undefined> } }, ALL = !!(G.__TOSS_ALL || G.process?.env?.TOSS_ALL), shown = (l: Level) => ALL || !l.held;
+export interface World { id: SetId; name: string; levels: Level[] }
+export const WORLDS: World[] = [
+  { id: "garden", name: "Back Garden", levels: GARDEN_LEVELS },
+  { id: "street", name: "The Street", levels: STREET_LEVELS.filter(shown) },
+  { id: "playground", name: "Playground", levels: [] },
+  { id: "rooftops", name: "Rooftops", levels: [] },
+  { id: "pier", name: "The Pier", levels: [] },
+  { id: "station", name: "The Station", levels: [] },
+  { id: "park", name: "Sunday Park", levels: [] },
+  { id: "training", name: "Training Ground", levels: [] },
+  { id: "tunnel", name: "The Tunnel", levels: [] },
+  { id: "stadium", name: "The Stadium", levels: [] },
+];
+export const LEVELS: Level[] = WORLDS.flatMap((w) => w.levels);
+export const worldOf = (l: Level) => WORLDS.findIndex((w) => w.id === l.set);
+
+/** While we are building: every world that exists can be played at once. Turn off to make each one open with stars from the last. */
+export const ALL_OPEN = true;
+/** Stars in one world that open the next. */
+export const GATE = 8;

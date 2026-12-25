@@ -47,9 +47,10 @@ function put(c: Ctx, boardId: string, items: z.output<typeof zItem>[]): T.BoardI
     if (old && old.boardId !== boardId) throw oops("bad", "That thing is on another whiteboard."); if (old && rest.kind && rest.kind !== old.kind) throw oops("bad", "One kind of thing can't become another kind.");
     if (!kind) throw oops("bad", "Say what kind of thing it is."); const data = sent && fits(kind, own); if (kind !== "arrow" && kind !== "pen") { if (rest.w !== undefined) rest.w = Math.max(40, rest.w); if (rest.h !== undefined) rest.h = Math.max(20, rest.h); }
     if (old) {
-      const d = data && whole(kind, Object.fromEntries(Object.entries({ ...old.data, ...data }).filter(([, v]) => v !== null))); if (d && JSON.stringify(d).length > 60_000) throw oops("bad", "One thing on the whiteboard is too big.");
+      const d = data && whole(kind, Object.fromEntries(Object.entries({ ...old.data, ...data }).filter(([, v]) => v !== null)));
       if (d && data.url !== undefined && data.url !== old.data.url) delete d.found;
       if (d && began !== undefined && typeof data?.text === "string" && typeof old.data.text === "string") d.text = mergeWords(began, old.data.text, data.text);
+      if (d && JSON.stringify(d).length > 60_000) throw oops("bad", "One thing on the whiteboard is too big.");
       const t = c.t.boardItems.patch(old.id, { ...rest, ...(d ? { data: d } : {}), ...now }); out.push(old.goneAt || data?.url !== undefined ? look(c, t, known) : t); continue;
     }
     made++; const said = String(data?.text ?? ""), wide = rest.w ?? (kind === "note" ? noteWidth(said) : 220);

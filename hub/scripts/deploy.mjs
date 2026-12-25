@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 import { carry } from "./carry.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), ".."), has = (n) => process.argv.includes(`--${n}`), after = (n, k = 1) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? null : process.argv[i + k] ?? null; };
-const conf = JSON.parse(readFileSync(join(ROOT, "wrangler.jsonc"), "utf8").replace(/^\s*\/\/.*$/gm, "")), TEST = has("test") || has("remove-test"), KEEP = TEST && has("keep"), REAL = !TEST || has("content"), NAME = conf.name + (TEST ? "-test" : ""), SITE = TEST ? conf.vars.SITE.replace(`//${conf.name}.`, `//${NAME}.`) : conf.vars.SITE, BUCKET = conf.r2_buckets[0].bucket_name + (TEST ? "-test" : ""), DRY = has("dry");
+const conf = JSON.parse(readFileSync(join(ROOT, "wrangler.jsonc"), "utf8").replace(/^\s*\/\/.*$/gm, "")), TEST = has("test") || has("remove-test"), KEEP = TEST && has("keep"), REAL = !TEST || KEEP || has("content"), NAME = conf.name + (TEST ? "-test" : ""), SITE = TEST ? conf.vars.SITE.replace(`//${conf.name}.`, `//${NAME}.`) : conf.vars.SITE, BUCKET = conf.r2_buckets[0].bucket_name + (TEST ? "-test" : ""), DRY = has("dry");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), step = (s) => console.log(`\n· ${s}`), stop = (s) => { console.error(`\nStopped: ${s}`); process.exit(1); };
 if (!/^[0-9a-f]{32}$/.test(process.env.CLOUDFLARE_ACCOUNT_ID ?? "")) stop("CLOUDFLARE_ACCOUNT_ID is not set. It is never written in this repository.");
 const env = { ...process.env, CLOUDFLARE_API_TOKEN: process.env.CLOUDFLARE_API_TOKEN || "sent-by-the-proxy", WRANGLER_SEND_METRICS: "false", WRANGLER_HIDE_BANNER: "true", CI: "1" }; for (const k of Object.keys(env)) if (k.startsWith("HUB_DEV")) delete env[k];

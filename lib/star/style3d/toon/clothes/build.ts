@@ -111,8 +111,10 @@ export interface Built { cloth: THREE.BufferGeometry; ink: THREE.BufferGeometry;
 
 /**
  * Cut, shell and bind. `garments` are drawn outermost last; the body keeps only what no garment covers.
+ * `seamsCut`: no skin is kept under a panel seam (`cut`) either, where two pieces meet and cover it between them
+ * (a 3 cm strip of it came through a shirt with other-coloured sleeves when an arm went right up).
  */
-export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garments: GarmentSpec[]): Built {
+export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garments: GarmentSpec[], seamsCut = false): Built {
   const g = body.geometry;
   const P = g.getAttribute("position"), N = g.getAttribute("normal"), UV = g.getAttribute("uv");
   const SI = g.getAttribute("skinIndex"), SW = g.getAttribute("skinWeight");
@@ -194,7 +196,7 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
   const bodyVal = new Float32Array(nV).fill(-1);
   for (let i = 0; i < nV; i++) {
     let covered = Infinity;
-    for (const gm of garments) covered = Math.min(covered, maxF(fieldOf(gm, i)));
+    for (const gm of garments) { const f = fieldOf(gm, i); covered = Math.min(covered, maxF(seamsCut ? { ...f, cut: undefined } : f)); }
     // keep where covered > -MARGIN  →  field = -(covered + MARGIN) <= 0
     bodyVal[i] = -(covered + MARGIN);
   }

@@ -54,6 +54,24 @@ describe(`it is out, and the platform says something else, ${FULL ? "every way t
   }, 300_000));
 });
 
+/**
+ * One story first and another one later. "Not out yet" for a quarter of an hour, then "that can't be done again", then "there is no such thing": a hub that believed the
+ * last one sent a Reel out a second time. YouTube's own timer counts as the first time it was asked.
+ */
+describe(`it is out, and the platform changes its story, ${FULL ? "every way there is" : "a good mix"}`, () => {
+  const SAYS = ["not yet", "gone", "bad"] as const, STORIES = SAYS.flatMap((says) => SAYS.filter((x) => x !== says).flatMap((then) => ([3, 12, 16, "asked again"] as const).flatMap((turns) => ([undefined, "no", "gone"] as const).map((again) => ({ says, then, turns, again })))));
+  Object.entries(WAYS).forEach(([name, way], n) => it(name, async () => {
+    for (const [i, x] of STORIES.entries()) {
+      if (!FULL && i % 24 !== (n * 5) % 24) continue; const lost = i % 2 > 0, yt = way.on === "youtube", { a, p, from, asks } = await lying(way, { says: x.says, minutes: 40, lost, again: x.again });
+      if (typeof x.turns === "number") await s.to(from + x.turns * MIN); else for (let t = from; t < from + 40 * MIN && asks.length < (yt && !way.now ? 1 : 2); t += 20 * SEC) await s.to(t); s.how[yt ? "google" : "meta"].wrong = x.then === "not yet" ? undefined : yt && x.then === "bad" ? "failed" : x.then;
+      await s.to(from + 3 * HOUR); const what = `${i}: "${x.says}", then "${x.then}" ${typeof x.turns === "number" ? `after ${x.turns} minutes` : "when asked again"}, ${lost ? "the answer lost" : "answered"}${x.again ? `, and "${x.again}" when asked again` : ""}: ${p.t().state} ${p.t().error ?? ""} ${JSON.stringify(asks.map((ms) => Math.round(ms / SEC)))}`, id = (went(way)[0]?.id ?? went(way)[0]?.videoId) as string;
+      const once = () => { expect(went(way).length, what).toBe(1); expect(taken(way), what).not.toContain(id); }; once();
+      if (p.t().state !== "done") { expect(p.t(), what).toMatchObject({ state: "failed", error: expect.stringMatching(/ so look on \w+ before you try again\.$/) }); s.w.as(harry, "post.retry", { targetId: p.t().id }); await s.to(s.w.clock.now + HOUR); once(); }
+      expect(p.t(), what).toMatchObject({ state: "done", error: null }); expect(s.told().length, what).toBeLessThanOrEqual(1); expect(s.w.in((c) => c.t.published.where("accountId=? AND at>=?", a.id, from - HOUR)).length, what).toBe(1);
+    }
+  }, 300_000));
+});
+
 /** People who don't look, but press something the moment they are told, while the platform still says the same. And a Page that works on a video for forty minutes, puts it out, and only then denies it. */
 const PRESS = ["again", "another version", "cancel"] as const;
 describe(`it is out, the platform says something else, and somebody presses a button right away, ${FULL ? "every way there is" : "a good mix"}`, () => {

@@ -3,7 +3,7 @@
  * any Claude can look at a video without playing it. Works on a file from this device or one of our own links.
  */
 import { readFilm, readParts, wayTo, type Bytes, type Film } from "../../../shared/film";
-import { sheetOf, stillsOf, type Sheet } from "../../../shared/sheet";
+import { SHEET_MOST, sheetOf, stillsOf, type Sheet } from "../../../shared/sheet";
 import { clip } from "../../../shared/time";
 
 export interface Facts { seconds: number | null; width: number | null; height: number | null }
@@ -38,6 +38,8 @@ export async function factsOf(src: Blob, type: string): Promise<Facts> {
 }
 
 const jpeg = (c: HTMLCanvasElement, q: number) => new Promise<Blob>((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("no picture"))), "image/jpeg", q));
+/** As good as fits: a sheet with grass and a crowd in every frame is three times as heavy as one with plain colours. */
+const light = async (c: HTMLCanvasElement, q: number) => { let b = await jpeg(c, q); for (const x of [0.6, 0.45, 0.32, 0.22, 0.15]) { if (b.size <= SHEET_MOST) break; b = await jpeg(c, x); } return b; };
 const canvas = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = Math.round(w); c.height = Math.round(h); return c; };
 async function seek(v: HTMLVideoElement, s: number) { const at = Math.min(Math.max(0, s), Math.max(0, v.duration - 0.05)); if (Math.abs(v.currentTime - at) < 0.001 && v.readyState >= 2) return; const done = until(v, "seeked", 12_000); v.currentTime = at; await done; }
 
@@ -93,7 +95,7 @@ async function shoot({ len, W, H, see }: Eye, wait: Wait): Promise<Shots> {
   // The sheet: 12 to 30 frames, evenly spread, each with its time.
   const plan = sheetOf(len, W, H), [sheet, g] = paper(plan);
   await see(plan.times, (len / plan.times.length) * 0.4, (i, pic, at) => { const { x, y } = plan.at[i]!; g.drawImage(pic, x, y, plan.w, plan.h); label(g, x, y, clip(at, len < 20)); }, wait);
-  return { poster, sheet: await jpeg(sheet, 0.76), facts: { seconds: Math.round(len * 100) / 100, width: W, height: H } };
+  return { poster, sheet: await light(sheet, 0.76), facts: { seconds: Math.round(len * 100) / 100, width: W, height: H } };
 }
 const paper = (p: Sheet): [HTMLCanvasElement, CanvasRenderingContext2D] => { const c = canvas(p.width, p.height), g = c.getContext("2d")!; g.fillStyle = "#111"; g.fillRect(0, 0, c.width, c.height); g.font = "600 16px sans-serif"; g.textBaseline = "top"; return [c, g]; };
 const label = (g: CanvasRenderingContext2D, x: number, y: number, t: string) => { const w = g.measureText(t).width; g.fillStyle = "#000c"; g.fillRect(x, y, w + 10, 23); g.fillStyle = "#fff"; g.fillText(t, x + 5, y + 4); };
@@ -101,7 +103,7 @@ const label = (g: CanvasRenderingContext2D, x: number, y: number, t: string) => 
 export async function stillsSheet(all: (Blob | string)[]): Promise<Blob> {
   const pics = await Promise.all(all.map(async (s) => createImageBitmap(typeof s === "string" ? await (await fetch(s)).blob() : s))), plan = stillsOf(pics.length, pics[0]!.width, pics[0]!.height), [sheet, g] = paper(plan);
   for (const [i, p] of pics.entries()) { const { x, y } = plan.at[i]!, k = Math.min(plan.w / p.width, plan.h / p.height), w = p.width * k, h = p.height * k; g.drawImage(p, x + (plan.w - w) / 2, y + (plan.h - h) / 2, w, h); if (pics.length > 1) label(g, x, y, String(i + 1)); p.close(); }
-  return jpeg(sheet, 0.82);
+  return light(sheet, 0.82);
 }
 /** A small picture of a film on this device, for a list of files. One after another: a phone can only play a few films at once. Null when this browser can't read it. */
 let looked: Promise<unknown> = Promise.resolve();

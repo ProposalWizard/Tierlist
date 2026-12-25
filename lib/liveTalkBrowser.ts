@@ -9,7 +9,7 @@ import { TALK, askIn, pickPictures, saysLive, splitJob, takeSentences, windowFor
 import { Turn, type TurnAct } from "./liveTurn";
 import { PASS_HEADER, type FrameNote, type LiveJob, type LiveLine } from "./liveShare";
 import { wantsChange } from "./teamRoom/claudeBot";
-import { blip, canSpeak, utterance } from "./liveVoice";
+import { blip, canSpeak, utterance, voiceWaitMs, wakeVoice } from "./liveVoice";
 import type { Eye, SteadyClock, Strip } from "./liveEye";
 
 export interface RingPicture extends FrameNote { blob: Blob }
@@ -25,9 +25,13 @@ export interface TalkStatus {
   error: string | null;
   /** From the last word heard to its first spoken word, for the last answer. */
   firstWordMs: number | null;
+  /** The last sentence made no sound: show the words and a "Tap to hear me" button. */
+  mute: boolean;
 }
 
 export interface Talker {
+  /** From a tap: lets the voice through on an iPhone, and says the last answer again. */
+  hearMe: () => void;
   /** Live words or a finished line, as the browser hears them, and when that stretch of speech started. */
   hear: (text: string, final: boolean, from: number) => void;
   typed: (text: string) => void;
@@ -43,6 +47,8 @@ interface Shots { now: Blob | null; strip: Strip | null; at: number }
 
 export function makeTalker(o: {
   code: string; name: string; startedAt: number; on: boolean;
+  /** A phone: a plain question needs no name. */
+  free?: boolean;
   eye: Eye; clock: SteadyClock;
   ring: () => readonly RingPicture[];
   lines: () => readonly LiveLine[];
@@ -59,16 +65,19 @@ export function makeTalker(o: {
   endpoint: string;
 }): Talker {
   const synth = canSpeak() ? window.speechSynthesis : null, turn = new Turn();
+  turn.free = !!o.free;
   synth?.getVoices(); // the first call only starts loading them
   let on = o.on, closed = false, run = 0, left = 0, writing = false;
   let ctl: AbortController | null = null, stopTick: (() => void) | null = null;
   // Chrome drops a sentence that nothing points at any more, so hold them.
   let held: SpeechSynthesisUtterance[] = [];
+  /** The last answer whose voice really started. */
+  let heardRun = -1;
   /** Sentences that wait until you have been quiet for a moment. */
   let line: { text: string; run: number; onStart?: () => void }[] = [];
   let newsLine: string[] = [];
   let shots: Promise<Shots> | null = null, shotsAt = 0, talkFrom = 0;
-  let st: TalkStatus = { state: on ? "ready" : "off", reply: "", by: "claude", question: "", error: null, firstWordMs: null };
+  let st: TalkStatus = { state: on ? "ready" : "off", reply: "", by: "claude", question: "", error: null, firstWordMs: null, mute: false };
   const set = (p: Partial<TalkStatus>) => { st = { ...st, ...p }; if (!closed) o.onStatus(st); };
   const rest = (): TalkState => (on ? "ready" : "off");
   turn.setOn(on);
@@ -88,11 +97,18 @@ export function makeTalker(o: {
   /* ── Talking ── */
   const speakNow = (text: string, mine: number, onStart?: () => void) => {
     const u = utterance(text);
-    u.onstart = () => { if (mine !== run) return; turn.talkStarts(Date.now()); set({ state: "speaking" }); onStart?.(); };
+    u.onstart = () => { heardRun = mine; if (mine !== run) return; turn.talkStarts(Date.now()); set({ state: "speaking", mute: false }); onStart?.(); };
     const done = () => { if (mine !== run) return; left--; if (left <= 0 && !writing) { turn.talkEnds(Date.now()); set({ state: rest() }); } };
-    u.onend = done; u.onerror = done;
+    // Nothing was heard: the words are on the screen, so carry on listening instead of waiting for a voice that never comes.
+    const lost = () => {
+      if (mine !== run || heardRun === mine) return;
+      left = 0; line = []; held = []; synth?.cancel();
+      turn.talkLost(Date.now()); set({ mute: true, ...(writing ? {} : { state: rest() }) });
+    };
+    u.onend = done; u.onerror = (e) => { if (e?.error === "not-allowed" || e?.error === "audio-busy" || e?.error === "synthesis-failed") lost(); else done(); };
     held.push(u);
     synth?.speak(u);
+    o.clock.after(voiceWaitMs(u), lost);
   };
   const say = (text: string, onStart?: () => void) => { left++; line.push({ text, run, onStart }); pump(); };
 
@@ -171,7 +187,7 @@ export function makeTalker(o: {
     else if (problem) turn.answerLost();
     const send = () => { if (spoken.trim() || pass) o.answered(spoken.trim() || "Passing that on.", pass ? { text: pass, ask: words, live: saysLive(words), page: o.page() } : null, st.firstWordMs, pass ? screen : null); };
     // Written down after its first spoken word, so the time it took goes with it. A job doesn't wait long.
-    if (st.firstWordMs == null && left > 0) o.clock.after(pass ? 350 : 1200, send); else send();
+    if (st.firstWordMs == null && left > 0) o.clock.after(pass ? 350 : 2000, send); else send();
     set({ error: pass ? null : problem, ...(left <= 0 ? { state: rest() } : {}) });
     if (left <= 0) turn.talkEnds(Date.now());
     pump();
@@ -209,6 +225,12 @@ export function makeTalker(o: {
     typed: (text) => { talkFrom = Date.now(); o.write(text, "typed"); if (on) act(turn.typed(text, Date.now())); else passOn(text, true); pump(); },
     setOn: (v) => { on = v; turn.setOn(v); if (!v) cut(); set({ state: rest(), error: null }); },
     news: (text) => { if (on && text) { newsLine.push(text); pump(); } else if (text) set({ reply: text, by: "chat", question: "" }); },
+    hearMe: () => {
+      wakeVoice();
+      const text = st.reply || "I can hear you.";
+      if (writing) { set({ mute: false }); return; }
+      cut(); set({ mute: false }); turn.says(text, true); left++; speakNow(text, run);
+    },
     isMine: () => turn.talking,
     close: () => { cut(); newsLine = []; stopTick?.(); stopTick = null; closed = true; },
   };

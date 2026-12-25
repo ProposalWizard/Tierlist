@@ -23,6 +23,10 @@ export const SMALL_MEN = {
   flatCel: true,
   kitNoise: false,
   mapBias: 1.5,
+  /** A man shorter than this in the picture (drawn pixels) draws fewer triangles, his ink line too. */
+  coarseUnderPx: 150,
+  /** ...with this many steps to his height (2.6 cm each). */
+  coarseCells: 72,
 };
 
 /**
