@@ -407,25 +407,25 @@ def match_on_a_set(sec=14):
     return x, sec
 
 
-# (what has nothing above 11 kHz is stored at half the sample rate: a third smaller, and the same to the ear)
+# (each is stored at the sample rate it needs, no more: about 1.3 bits a sample everywhere, as 128 kbps stereo has)
 #      name                 maker         kbps  loudness of the file (LUFS)  samples a second
 PLACES = {
-    "story-rain-open":     (rain_open, 64, -26, 44100),
-    "story-rain-roof":     (rain_roof, 48, -25, 32000),
-    "story-air-day":       (air_day, 48, -28, 44100),
-    "story-wind":          (wind, 40, -26, 32000),
-    "story-night":         (night, 48, -28, 44100),
-    "story-lamp":          (lamp, 48, -28, 32000),
-    "story-fridge":        (fridge, 32, -28, 24000),
-    "story-extractor":     (extractor, 40, -26, 24000),
-    "story-clock":         (clock, 48, -30, 32000),
-    "story-pub":           (pub, 40, -26, 24000),
-    "story-wash":          (wash, 64, -25, 44100),
-    "story-van":           (van, 40, -25, 24000),
-    "story-gap":           (gap, 56, -26, 32000),
-    "story-set":           (match_on_a_set, 32, -26, 24000),
-    "story-pipes":         (pipes, 40, -28, 24000),
-    "story-crowd-line":    (crowd_line, 40, -26, 24000),
-    "story-crowd-small":   (crowd_small, 40, -24, 24000),
-    "story-crowd-big":     (crowd_big, 40, -24, 24000),
+    "story-rain-open":     (rain_open, 40, -26, 32000),
+    "story-rain-roof":     (rain_roof, 32, -25, 24000),
+    "story-air-day":       (air_day, 32, -28, 24000),
+    "story-wind":          (wind, 24, -26, 24000),
+    "story-night":         (night, 24, -28, 24000),
+    "story-lamp":          (lamp, 32, -28, 24000),
+    "story-fridge":        (fridge, 24, -28, 16000),
+    "story-extractor":     (extractor, 32, -26, 24000),
+    "story-clock":         (clock, 40, -30, 32000),
+    "story-pub":           (pub, 32, -26, 24000),
+    "story-wash":          (wash, 40, -25, 32000),
+    "story-van":           (van, 24, -25, 16000),
+    "story-gap":           (gap, 32, -26, 24000),
+    "story-set":           (match_on_a_set, 24, -26, 16000),
+    "story-pipes":         (pipes, 24, -28, 24000),
+    "story-crowd-line":    (crowd_line, 32, -26, 24000),
+    "story-crowd-small":   (crowd_small, 32, -24, 24000),
+    "story-crowd-big":     (crowd_big, 32, -24, 24000),
 }
