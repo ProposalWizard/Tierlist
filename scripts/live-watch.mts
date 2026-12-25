@@ -197,7 +197,7 @@ async function printJobs(jobs: JobView[], lines: LiveLine[], s: LiveState) {
   });
   const one = jobs.length === 1, n = one ? jobs[0].n : "<n>", ship = jobs.some((j) => j.live), undo = jobs.some((j) => /\b(undo|revert|roll(ing)? ?(it )?back|(put|take|change) (it|that) (back|off|out))\b/i.test(`${j.ask} ${j.text}`));
   print(`\nDO THIS, quickly. ${name(s)} is waiting and can only hear you.`);
-  print(`1. Make the change on your own branch: the smallest edit that does it. Open the picture only if the words aren't enough. Not sure what is meant? Skip to 4 and ask one short question with --problem ${n}.`);
+  print(`1. Make the change on your own branch: the smallest edit that does it. Open the picture only if the words aren't enough. Not sure what is meant? Skip to 4 and ask one short question with --problem ${n}.${ship ? " Do the words only ask to put an earlier change live? Then there is nothing to make: go straight to 4 with that change's commits." : ""}`);
   print(`2. Look at it once: node scripts/live-shot.mjs '${jobs[0].page || "/<page>"}' (this repo's site is running at ${localSite}, so don't run npm run build here; --click "<words on a button>" as often as needed). In the career game use scripts/star-sandbox instead.`);
   print(`3. Commit it.${ship ? "" : " Don't put it on the live site."}${undo ? " To undo one: git revert --no-edit <its commit>. If it is live already, ask before you ship the undo, unless the words above say so." : ""}`);
   print(`4. Say so and wait for the next thing, in ONE command in the background (timeout 2 hours), then end your turn:`);
@@ -305,7 +305,9 @@ for (;;) {
       const jobs = jobViews(lines, await says()).filter((j) => fresh.some((l) => l.n === j.line) && (j.state === "sent" || j.state === "doing"));
       mem.line = lines[lines.length - 1].n; remember();
       if (jobs.length) {
-        await Promise.all([printJobs(jobs, lines, s), Promise.race([Promise.all(jobs.map((j) => tell("", "doing", j.n))), wait(2000)])]);
+        // One after the other: two notes sent at the same moment can overwrite each other.
+        const picked = (async () => { for (const j of jobs) await tell("", "doing", j.n); })();
+        await Promise.all([printJobs(jobs, lines, s), Promise.race([picked, wait(3000)])]);
         break;
       }
     }

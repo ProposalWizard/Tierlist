@@ -479,6 +479,8 @@ export default function GoalVideo({ clipIds, synth, standIn, style, variant = 0,
     // plays what is on screen. Scrolled away, it pauses.
     const go = fill ? (onView || wanted || autoStart) : ((wanted && onView) || autoStart);
     if (!go) { if (!v.paused) v.pause(); return; }
+    // Played to the end: scrolled back to, it waits under "Watch again".
+    if (!fill && v.ended) return;
     v.muted = !(clip?.hasAudio && soundOn && !blocked);
     v.play().catch(() => {
       // Sound before a tap is not allowed here: play muted, show it muted.
