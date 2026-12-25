@@ -36,6 +36,10 @@ describe("files coming in", () => {
     const r = await send(`${up.url}/done`, JSON.stringify({ parts: p.map((x, i) => ({ part: i ? 3 : 1, etag: x.value!.etag })) }), "POST"); expect(r.status).toBe(409); expect(r.message).toMatch(/never arrived/); expect(b.all.size).toBe(0); expect(versions()).toHaveLength(0);
   });
   it("a wrong hint about the length doesn't lose the upload", async () => { const { start, send, versions } = setup(), up = await start(4); expect((await send(`${up.url}?seconds=1e9&width=0.2&height=90000`, "good")).status).toBe(200); expect(versions()[0]).toMatchObject({ seconds: null, width: null, height: null }); });
+  it("a type that makes no sense never breaks a file: its name decides then", async () => {
+    const w = world(), start = (name: string, type: string) => w.as(harry, "file.start", { name, type, what: { to: "loose" } }).type;
+    expect([start("a.mp4", "video/mp4\nx: y"), start("a.mov", "nonsense"), start("a.jpg", ""), start("a.strange", "<b>"), start("a.mp4", "Video/MP4; codecs=x")]).toEqual(["video/mp4", "video/quicktime", "image/jpeg", "application/octet-stream", "video/mp4"]);
+  });
   it("a changed link opens nothing", async () => {
     const { env, start, send, b } = setup(), up = await start(4), t = up.url.split("/u/")[1]!, [data, mark] = t.split("."); await send(up.url, "good"); const other = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(data!, "base64url").toString()), sp: "sp2" })).toString("base64url");
     for (const x of [`${other}.${mark}`, `${data}.`, data!]) expect((await send(`https://hub.test/u/${x}`, "evil")).status).toBe(403);

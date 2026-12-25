@@ -1,7 +1,7 @@
 /** The swipe file: links read the same way however they were shared, strangers' pages kept at arm's length, one card per post. */
 import { describe, expect, it } from "vitest";
-import { cleanLink, embedOf, idFromLink, isShortLink, linkIn, linkKey, makerFromLink, nameFor, openWeb, siteOf } from "../shared/link";
-import { asTitle, CALLS, FULL, lookAtSome, lookUp, metaOf, pageSays, pictureFrom, pictureType, plain, Refused, type Door } from "../worker/engine/lookup";
+import { cleanLink, embedOf, idFromLink, isShortLink, linkIn, linkKey, makerFromLink, nameFor, openWeb, ourOwn, shutNote, siteOf } from "../shared/link";
+import { asTitle, CALLS, FULL, lookAtSome, lookUp, metaOf, notHome, pageSays, pictureFrom, pictureType, plain, Refused, type Door } from "../worker/engine/lookup";
 import { beatOf, choicesIn, fits, followersOf, pointsOf, type Wanted } from "../web/src/screens/swipe/find";
 import { handedOver } from "../web/src/screens/save/from";
 import { claude, harry, helper, mikey, viewer, world } from "./world";
@@ -37,11 +37,16 @@ describe("links", () => {
   });
   it("say whose page they are, and what to call a post for now", () => {
     expect(makerFromLink("https://www.youtube.com/@TifoFootball/videos")).toEqual({ platform: "youtube", name: "TifoFootball" }); expect(makerFromLink("https://www.instagram.com/433/?hl=en")).toEqual({ platform: "instagram", name: "433" }); expect(makerFromLink("https://www.instagram.com/reel/Cabc/")).toBeNull(); expect(makerFromLink("https://www.tiktok.com/@guy?lang=en")).toEqual({ platform: "tiktok", name: "guy" }); expect(makerFromLink("https://example.com/me")).toBeNull();
-    expect([nameFor("https://vm.tiktok.com/Z/"), nameFor("https://www.instagram.com/p/Cabc/"), nameFor("https://www.example.com/a")]).toEqual(["TikTok video", "Instagram post", "example.com"]);
+    expect([nameFor("https://vm.tiktok.com/Z/"), nameFor("https://www.instagram.com/p/Cabc/"), nameFor("https://www.instagram.com/reel/Cabc/"), nameFor("https://www.example.com/a")]).toEqual(["TikTok video", "Instagram post", "Instagram reel", "example.com"]);
   });
   it("never lead the hub to a private or odd address", () => {
     for (const l of ["https://example.com/a", "https://www.tiktok.com/@a/video/1", "https://example.com:443/a", "https://xn--mnchen-3ya.de/"]) expect(openWeb(l), l).toBe(true);
     for (const l of ["http://example.com/a", "https://127.0.0.1/", "https://127.1/", "https://2130706433/", "https://0x7f.0.0.1/", "https://[::1]/", "https://[::ffff:127.0.0.1]/", "https://10.0.0.8/", "https://192.168.1.1/", "https://169.254.169.254/latest/meta-data/", "https://localhost/", "https://localhost./", "https://printer.local/", "https://db.internal/", "https://127.0.0.1.nip.io/", "https://me:pw@example.com/", "https://example.com:8443/", "https://example/", "file:///etc/passwd", "ftp://example.com/", "data:text/html,hi", "javascript:alert(1)", "//example.com", ""]) expect(openWeb(l), l).toBe(false);
+  });
+  it("know the hub's own pages, however they are written", () => {
+    const site = "https://hub.team.workers.dev"; for (const l of ["https://hub.team.workers.dev/", "https://HUB.Team.Workers.dev./m/a?s=1", "https://hub.team.workers.dev:443/api/ping", "https://x@hub.team.workers.dev/", "https://hub-test.team.workers.dev/", "https://team.workers.dev/"]) expect(ourOwn(l, site), l).toBe(true);
+    for (const l of ["https://hub.other.workers.dev/", "https://hub.team.workers.dev.example.com/", "https://example.com/?u=https://hub.team.workers.dev/", "https://otherteam.workers.dev/", "nonsense"]) expect(ourOwn(l, site), l).toBe(false);
+    expect(ourOwn("https://hub.example.com/a", "https://hub.example.com")).toBe(true); expect(ourOwn("https://www.example.com/a", "https://hub.example.com")).toBe(false);
   });
   it("become a player only from the site itself", () => {
     expect(embedOf("https://youtu.be/dQw4w9WgXcQ", { from: 75.4 })?.src).toBe("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&playsinline=1&start=75"); expect(embedOf("https://x.com/a/status/12", { dark: true })?.src).toContain("theme=dark"); expect(embedOf("https://example.com/video/12")).toBeNull(); expect(embedOf("https://vm.tiktok.com/ZNabc123/")).toBeNull();
@@ -71,6 +76,11 @@ describe("reading a page", () => {
     for (const p of ["inside", "localhost"]) { const o = open(); await expect(lookUp(`https://example.com/${p}`, o.door)).rejects.toThrow(/isn't on the open web/); expect(o.asked).toEqual([`https://example.com/${p}`]); }
     const o = open(); await expect(lookUp("https://example.com/round", o.door)).rejects.toThrow(/round in circles/); expect(o.asked.length).toBe(5); await expect(lookUp("https://192.168.0.1/", open().door)).rejects.toThrow(/isn't on the open web/); await expect(lookUp("http://example.com/story", open().door)).resolves.toMatchObject({ url: "https://example.com/story" });
     const p = open({ "example.com/pic": () => go("https://10.0.0.1/a.png"), "example.com/ok.png": () => new Response(picture("a", 20, 20), { headers: { "content-type": "image/png" } }) }); expect((await pictureFrom(["http://example.com/a.png", "https://127.0.0.1/a.png", "https://example.com/pic", "https://example.com/ok.png"], p.door))?.type).toBe("image/png"); expect(p.asked).toEqual(["https://example.com/pic", "https://example.com/ok.png"]);
+  });
+  it("never asks the hub itself, not even when a page sends it there", async () => {
+    const asked: string[] = [], out = (to: string) => notHome("https://hub.team.workers.dev", { get: async (u) => { asked.push(u); return go(to); } });
+    for (const to of ["https://hub.team.workers.dev/m/a.jpg?s=1", "https://Hub.Team.workers.dev./api/ping", "//hub-test.team.workers.dev/"]) { asked.length = 0; await expect(lookUp("https://example.com/a", out(to))).rejects.toThrow(/leads back to this hub/); expect(asked).toEqual(["https://example.com/a"]); }
+    asked.length = 0; await expect(lookUp("https://hub.team.workers.dev/m/a", out("/"))).rejects.toBeInstanceOf(Refused); expect(await pictureFrom(["https://hub.team.workers.dev/m/a.jpg"], out("/"))).toBeNull(); expect(asked).toEqual([]);
   });
   it("reads only the start of a huge page, and gives up on a slow one", async () => {
     let sent = 0; const endless = () => new Response(new ReadableStream({ pull(c) { sent++; c.enqueue(new TextEncoder().encode(sent === 1 ? "<title>A page that never ends</title>" : "<p>football</p>".repeat(1000))); } }), { headers: { "content-type": "text/html" } });
@@ -123,6 +133,10 @@ describe("the swipe file", () => {
     expect(w.as(harry, "swipe.save", { url: "https://vm.tiktok.com/ZNabc123/?k=2" })).toMatchObject({ id: long.id, already: true }); expect(w.as(harry, "swipes.list", { q: "look https://vm.tiktok.com/ZNabc123/" }).map((x) => x.id)).toEqual([long.id]);
     w.as(harry, "swipe.update", { id: short.id, note: "Still works" }); expect(w.as(harry, "swipe.get", { id: long.id }).note).toBe("Still works");
   });
+  it("says no to a page of the hub itself, and drops addresses that aren't web addresses", () => {
+    const w = world(); expect(() => w.as(harry, "swipe.save", { url: "Look: https://hub.test/knowitball/library" })).toThrow(/a page of this hub/); expect(w.jobs().filter((j) => j.kind === "swipe.look")).toEqual([]); expect(w.as(harry, "swipes.list", { q: "https://hub.test/knowitball/library" })).toEqual([]);
+    const s = w.as(claude, "swipe.save", { url: "https://example.com/a", authorUrl: "javascript:alert(1)", thumbUrl: "data:text/html,<b>" }); expect([s.authorUrl, s.thumbUrl]).toEqual([null, null]); expect(() => w.as(harry, "swipe.update", { id: w.as(harry, "swipe.save", { title: "A clip" }).id, url: "https://hub.test/save" })).toThrow(/a page of this hub/);
+  });
   it("brings back a put-away example when it is saved again, and says so", () => {
     const w = world(), a = w.as(harry, "swipe.save", { url: LINK }); w.as(harry, "swipe.archive", { id: a.id }); expect(w.as(harry, "swipes.list", {})).toEqual([]); expect(w.as(harry, "swipe.save", { url: LINK })).toMatchObject({ id: a.id, already: true, wasAway: true, archivedAt: null }); expect(w.as(harry, "swipes.list", {}).length).toBe(1);
   });
@@ -138,8 +152,13 @@ describe("the swipe file", () => {
     expect(w.db.all<{ text: string }>("SELECT text FROM events WHERE kind='swipe_saved' AND text<>'TikTok video'").map((e) => e.text)).toEqual(["There it is"]);
   });
   it("says in one line when nothing could be found, and can look again", () => {
-    const w = world(), a = w.as(harry, "swipe.save", { url: "https://www.instagram.com/reel/C1a2B3c4/" }); w.hub("swipe.found", { id: a.id, note: "Instagram said no.", failed: true }); expect(w.as(harry, "swipe.get", { id: a.id })).toMatchObject({ title: "Instagram post", state: "failed", stateNote: "Instagram said no." });
+    const w = world(), a = w.as(harry, "swipe.save", { url: "https://www.instagram.com/reel/C1a2B3c4/" }); w.hub("swipe.found", { id: a.id, note: "Instagram said no.", failed: true }); expect(w.as(harry, "swipe.get", { id: a.id })).toMatchObject({ title: "Instagram reel", state: "failed", stateNote: "Instagram said no." });
     expect(w.as(harry, "swipe.look", { id: a.id })).toMatchObject({ state: "new", stateNote: null, looking: true }); expect(() => w.as(viewer, "swipe.look", { id: a.id })).toThrow(); expect(() => w.as(claude, "swipe.found" as never, { id: a.id } as never)).toThrow();
+  });
+  it("stops asking for a screenshot once there is one, whichever came first", () => {
+    const w = world(), a = w.as(harry, "swipe.save", { url: "https://www.instagram.com/reel/C1a2B3c4/" }), note = () => w.as(harry, "swipe.get", { id: a.id }).stateNote; w.hub("swipe.found", { id: a.id, note: shutNote("instagram"), failed: true }); expect(note()).toMatch(/Add a screenshot/);
+    const f = w.as(harry, "file.start", { name: "frames.jpg", type: "image/jpeg", bytes: 1000, what: { to: "swipe-sheet", swipeId: a.id } }); w.hub("file.ready", { id: f.id, bytes: 1000 }); expect(note()).toBeNull();
+    w.hub("swipe.found", { id: a.id, note: shutNote("instagram"), failed: true }); expect(note()).toBeNull(); w.hub("swipe.found", { id: a.id, note: "There is nothing at this link any more.", failed: true }); expect(note()).toMatch(/nothing at this link/);
   });
   it("finds words in what Claude saw, and lets a viewer only look", () => {
     const w = world(), a = w.as(harry, "swipe.save", { url: LINK, title: "A" }); w.as(harry, "swipe.save", { url: "https://example.com/b", title: "B" }); w.as(claude, "swipe.write", { id: a.id, read: { hook: "Black card held up", beats: ["0:00 The referee"], why: "It is odd", copy: "Use a prop" } });

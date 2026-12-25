@@ -21,7 +21,8 @@ export function AddExample({ start, onClose, onOpen }: { start: Begin; onClose: 
     // Two files and no link are two examples. A link and a file are one.
     for (const f of files.length ? files : [null]) {
       const x = f ? await readFile(f) : null, r = await saveSwipe(space.id, { ...(url && !n ? { url } : { title: x!.name }), note: note.trim() || null, tags, ...(x?.kind ? { kind: x.kind } : {}), ...(x?.seconds ? { seconds: x.seconds } : {}) }, setWhy);
-      if (!r) { failed = true; break; } first ??= r; n++; if (f) void sendFile(space.id, r.id, f);
+      // The ones that worked leave the window, so pressing Save again only sends the rest.
+      if (!r) { if (n) { setFiles(files.slice(n)); setLink(""); } failed = true; break; } first ??= r; n++; if (f) void sendFile(space.id, r.id, f);
     }
     setBusy(false); if (failed || !first) return; const id = first.id; onClose();
     toast(n > 1 ? `Saved ${n} examples.` : first.wasAway ? "This one was put away. Now it's back." : first.already ? "You already had this one." : "Saved.", { label: "Open it", go: () => onOpen(id) });
@@ -38,7 +39,7 @@ export function AddExample({ start, onClose, onOpen }: { start: Begin; onClose: 
           : <><p className={css.computer}>{url ? "Have the video too? Drop it here, then Claude can see it for sure." : "Or drop a video, a picture or a screenshot here"}</p><Button icon={Upload} onClick={() => void choose(true).then(take)}><span className={css.computer}>Choose a file</span><span className={css.phone}>{url ? "Add the video too" : "Choose a video or picture"}</span></Button></>}
       </div>
       <Field label="What do you like about it?"><TextBox value={note} onValue={setNote} maxLength={2000} rows={2} /></Field>
-      <Field label="Tags"><Tags value={tags} onValue={setTags} known={choicesIn(all, (s) => s.tags ?? [])} /></Field>
+      <Tags value={tags} onValue={setTags} known={choicesIn(all, (s) => s.tags ?? [])} />
     </Dialog>
   );
 }

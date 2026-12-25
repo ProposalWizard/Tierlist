@@ -41,6 +41,6 @@ export function Card({ item: i, look, acts: a }: { item: Item; look: "card" | "l
   const own = { "data-item": i.key, "data-move": move || undefined, "data-is": i.is, "data-tone": i.said.tone || undefined }, hand = i.hand && a.edit ? <Button small danger icon={Hand} className={css.hand} onClick={() => a.onHand(i.hand!)}>Post by hand</Button> : null;
   if (look === "line") return <article className={css.line} {...own}>{open(<><span className="sr">{i.said.word}, </span>{i.clock && <span className="nums">{i.clock} </span>}{i.title}</>)}{more}</article>;
   const pic = <span className={css.pic} data-kind={i.kind}><Thumb src={i.poster} title={i.title} kind={i.kind} words={false} /></span>, time = <b className="nums">{i.clock ?? "Any time"}</b>, late = !hand && i.hands.length > 0 && <span className={css.byhand}>By hand on {andList(i.hands)}</span>;
-  if (look === "row") return <article className={css.row} {...own}><span className={css.rtime}>{time}</span>{pic}<div>{open(name)}<span className={css.under}><Word of={i} /><Marks of={i.accounts} /></span>{late}{hand}</div>{more}</article>;
-  return <article className={cx(css.card)} {...own}><div className={css.ctop}>{pic}<div>{time}<Word of={i} /></div></div>{open(name)}<Marks of={i.accounts} />{late}{hand}{more}</article>;
+  if (look === "row") return <article className={css.row} {...own}>{i.day && <span className={css.rtime}>{time}</span>}{pic}<div>{open(name)}<span className={css.under}><Word of={i} /><Marks of={i.accounts} /></span>{late}{hand}</div>{more}</article>;
+  return <article className={cx(css.card)} {...own}><div className={css.ctop}>{pic}<div data-long={i.kind === "long" || undefined}>{time}<Word of={i} /></div></div>{open(name)}<Marks of={i.accounts} />{late}{hand}{more}</article>;
 }

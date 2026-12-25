@@ -28,7 +28,7 @@ export function sayTarget(t: TargetView, p: Pick<PostView, "at" | "state">, cloc
   if (t.state === "failed") return { word: "Did not post", tone: "bad" };
   if (t.state === "hand") return { word: "Post by hand now", tone: "bad" };
   if (t.state === "sending" || t.state === "checking") return { word: "Going out", tone: "go" };
-  if (t.account.how === "hand") return { word: "By hand", tone: "bad" };
+  if (t.account.how === "hand") return { word: "By hand", tone: "" };
   if (t.state === "preparing") return { word: "Getting ready", tone: "" };
   if (t.state === "ready") return { word: "Ready", tone: "" };
   return { word: p.state === "draft" ? "" : "Waiting", tone: "" };
@@ -41,7 +41,7 @@ export const andList = (names: string[]) => (names.length < 2 ? (names[0] ?? "")
 export const canSayYes = (people: readonly Person[]) => orList(people.filter((p) => p.canApprove && !p.goneAt).map((p) => p.name)) || "someone who can approve";
 /** "4 accounts", or the name when there is only one. */
 export const toAccounts = (list: readonly { name: string }[]) => (list.length === 1 ? list[0]!.name : `${list.length} accounts`);
-export const howSaid = (a: Pick<Account, "how" | "state">): Said => (a.how === "hand" ? { word: "By hand", tone: "bad" } : a.how === "practice" ? { word: "Pretend", tone: "" } : a.state === "lost" ? { word: "Needs reconnecting", tone: "bad" } : a.state === "off" ? { word: "Not connected", tone: "warn" } : { word: "Posts itself", tone: "" });
+export const howSaid = (a: Pick<Account, "how" | "state">): Said => (a.how === "hand" ? { word: "By hand", tone: "" } : a.how === "practice" ? { word: "Pretend", tone: "" } : a.state === "lost" ? { word: "Needs reconnecting", tone: "bad" } : a.state === "off" ? { word: "Not connected", tone: "warn" } : { word: "Posts itself", tone: "" });
 export const ready = (a: Pick<Account, "how" | "state">) => a.state === "ok" || a.how === "hand" || a.how === "practice";
 /** What the box for the longer words is called there. */
 export const captionName = (p: Platform) => (p === "youtube" ? "Description" : p === "x" ? "Post" : "Caption");

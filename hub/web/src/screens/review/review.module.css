@@ -50,18 +50,21 @@
 .tip { position: absolute; bottom: calc(100% - 6px); transform: translateX(var(--slide)); max-width: min(300px, 80%); width: max-content; padding: 5px 9px; border-radius: 7px; background: #000; color: #fff; font-size: 14px; line-height: 1.35; pointer-events: none; z-index: 6; }
 
 /* ---- the buttons ---- */
-.bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 8px 8px; }
-.keys { display: flex; align-items: center; gap: 2px; }
+.bar { display: flex; align-items: center; gap: 6px; padding: 0 8px 8px; }
+.keys { display: flex; align-items: center; gap: 2px; flex: none; }
+.first { flex: 1 1 0; min-width: 0; }
 .face .quick { border-color: transparent; background: none; }
 .face .quick[aria-pressed="true"] { background: #ffffff2b; }
 @media (hover: hover) { .face .quick:hover:not(:disabled) { background: #ffffff1f; } }
 .face .quick:disabled { opacity: .35; }
 .face .big svg { width: 27px; height: 27px; fill: currentColor; }
 .face .rate { min-width: 54px; padding-inline: 6px; font-variant-numeric: tabular-nums; }
-.now { padding: 0 8px; white-space: nowrap; }
-.now b { display: inline-block; font-weight: 600; }
+/* One line high: what doesn't fit beside the time drops to a second line, and nobody sees that one. */
+.now { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; height: 1.5em; line-height: 1.5em; overflow: hidden; padding: 0 0 0 8px; white-space: pre; }
+.now > * { flex: none; }
+.now b { font-weight: 600; }
 .now > span { color: var(--dim); }
-.frame { margin-left: 12px; font-size: 14px; }
+.frame { margin-left: 12px; min-width: 88px; font-size: 14px; }
 .vol { appearance: none; width: 74px; height: 32px; margin: 0 6px 0 0; background: none; cursor: pointer; }
 .vol::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #fff calc(var(--at) * 100%), #ffffff40 0); }
 .vol::-webkit-slider-thumb { appearance: none; width: 13px; height: 13px; margin-top: -4.5px; border-radius: 50%; background: #fff; }
@@ -89,6 +92,7 @@
 .yes { display: flex; align-items: center; gap: 7px; color: var(--good); font-weight: 600; font-size: 15px; }
 .yes svg { width: 18px; height: 18px; flex: none; }
 .versions > div:not(.vrow) { margin-top: 6px; }
+.next { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ---- notes ---- */
 .notes { grid-row: 3; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
@@ -96,7 +100,7 @@
 .nend { display: flex; align-items: center; gap: 2px; }
 .notes .seg button { min-height: 34px; padding: 4px 11px; font-size: 14px; }
 .dots.dots { width: 36px; padding: 0; flex: none; }
-.list { overflow-y: auto; overscroll-behavior: contain; margin: 0 -10px; padding: 0 10px 12px; scrollbar-width: thin; }
+.list { grid-row: 2; overflow-y: auto; overscroll-behavior: contain; margin: 0 -10px; padding: 0 10px 12px; scrollbar-width: thin; }
 .none { color: var(--dim); padding: 14px 0; max-width: 40ch; }
 .item { display: flex; gap: 10px; padding: 11px 10px 7px; margin: 0 -10px; border-radius: 10px; }
 .item + .item { background: linear-gradient(var(--line), var(--line)) 10px 0 / calc(100% - 20px) 1px no-repeat; }
@@ -169,6 +173,8 @@
 /* ---- nothing there yet, and a file held over the page ---- */
 .empty { margin-top: 18px; }
 .empty > p { margin-bottom: 10px; }
+.dropit { font-size: 14px; }
+@media (max-width: 860px), (hover: none) { .dropit { display: none; } }
 .drop { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 82%, transparent); pointer-events: none; }
 .drop p { padding: 34px 44px; border: 3px dashed var(--act); border-radius: 18px; background: var(--raise); font: 700 24px/1.2 var(--head); }
 .keylist { display: grid; gap: 4px; }
@@ -176,10 +182,9 @@
 .keylist dt { width: 130px; display: flex; gap: 5px; }
 .keylist kbd { min-width: 30px; padding: 3px 8px; border: 1px solid var(--edge); border-bottom-width: 2px; border-radius: 6px; font: 600 14px/1.4 var(--body); text-align: center; }
 
-@media (max-width: 1080px) and (min-width: 861px) { .room { --col: 320px; column-gap: 18px; } .wide.wide { display: none; } }
+@media (max-width: 1080px) and (min-width: 861px) { .room { --col: 320px; column-gap: 18px; } }
 /* A phone: the picture stays at the top and gets smaller while you read down the notes. */
 @media (max-width: 860px) {
-  .wide.wide { display: none; }
   .room:not(.full, .writing) { display: block; height: auto; margin-bottom: 0; }
   .room:not(.full, .writing) .player { position: sticky; top: var(--bar, 52px); z-index: 5; margin: 0 -16px; height: calc(var(--high, 300px) + var(--rest, 200px)); pointer-events: none; }
   .room:not(.full, .writing) .face { height: auto; grid-template-rows: auto; pointer-events: auto; border-radius: 0; }
@@ -188,9 +193,7 @@
   .line { height: 46px; margin: 0 16px; }
   .bar { padding: 0 4px 4px; }
   .keys { gap: 0; }
-  .frame { display: none; }
-  .now { padding: 0 4px; font-size: 15px; }
-  .alone .now > span { display: none; }
+  .now { padding: 0 0 0 4px; font-size: 15px; }
   .writebar { display: flex; align-items: center; gap: 10px; width: calc(100% - 24px); min-height: 46px; margin: 0 12px 12px; padding: 0 14px; border-radius: var(--r); background: #ffffff1f; color: #fff; font-weight: 500; }
   .writebar svg { width: 20px; height: 20px; flex: none; }
   .versions { padding-top: 14px; }

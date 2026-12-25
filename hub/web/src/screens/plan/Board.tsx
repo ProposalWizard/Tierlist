@@ -13,10 +13,11 @@ import { fold, usual, type Row } from "./order";
 import css from "./plan.module.css";
 import { menuFor, Older } from "./Table";
 
-const STEP = 30;
-export function Board({ rows, edits, details, open, unfolded, onFold, moved, side, onSide }: {
+/** How many cards a column starts with, and how many more it draws each time you get near its end. */
+const FIRST = 6, STEP = 12;
+export function Board({ rows, edits, details, open, unfolded, onFold, moved, first, side, exact, look, onSide }: {
   rows: readonly Row[]; edits: Edits; details: (v: VideoCard) => void; /** Older posted ones show too. */ open: boolean; unfolded: number; onFold: (open: boolean) => void; moved: string | null;
-  /** How far it was scrolled sideways, for Back. */ side: number; onSide: (x: number) => void;
+  /** At least this many cards in a column at the start, for Back. */ first: number; /** How far it was scrolled sideways last time. */ side: number; /** Back from a video: exactly that place again. */ exact: boolean; /** The filters, as text. */ look: string; onSide: (x: number) => void;
 }) {
   const { may } = useSpace(), box = useRef<HTMLDivElement>(null), heads = useRef<HTMLDivElement>(null), at = useRef(rows); at.current = rows;
   const cols = useMemo(() => { const m = new Map<Stage, Row[]>(STAGES.map((s) => [s, []])); for (const r of rows) m.get(r.v.stage)!.push(r); for (const l of m.values()) l.sort((a, b) => usual(a, b, "stageAt")); return m; }, [rows]);
@@ -41,14 +42,24 @@ export function Board({ rows, edits, details, open, unfolded, onFold, moved, sid
     else if (mine && e.key === "Enter") { e.preventDefault(); setHeld(null); move(v, mine.to, true); }
   };
 
-  useLayoutEffect(() => { const b = box.current!; b.scrollLeft = side; heads.current!.scrollLeft = side; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  /* On a phone one column fills the screen, and an empty one looks like an empty plan. So the board opens at the first column that has cards.
+   * A search that leaves the column in view empty goes there too. Moving a card never moves the board. */
+  const looked = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    const b = box.current!, opens = looked.current === null; if (looked.current === look) return; looked.current = look; if (opens) b.scrollLeft = side;
+    if (!(opens && exact) && b.scrollWidth > b.clientWidth + 1) {
+      const r = b.getBoundingClientRect(), l = [...b.children].map((e) => { const c = e.getBoundingClientRect(); return { x: c.left, cards: cols.get((e as HTMLElement).dataset.stage as Stage)!.length > 0, seen: Math.min(c.right, r.right) - Math.max(c.left, r.left) >= c.width / 2 }; }), to = l.find((c) => c.cards);
+      if (to && !l.some((c) => c.cards && c.seen)) b.scrollLeft = to.x - l[0]!.x;
+    }
+    heads.current!.scrollLeft = b.scrollLeft;
+  }, [look]); // eslint-disable-line react-hooks/exhaustive-deps
   const slide = () => { const x = box.current!.scrollLeft; heads.current!.scrollLeft = x; onSide(x); };
   return (
     <div className={css.board}>
       <div className={css.bheads} ref={heads} aria-hidden="true">{STAGES.map((s) => <div key={s}><Dot stage={s} /><b>{STAGE_NAMES[s]}</b><i>{cols.get(s)!.length}</i></div>)}</div>
       <div className={css.bcols} ref={box} onScroll={slide} onKeyDown={keys}>
         {STAGES.map((s) => (
-          <Column key={s} stage={s} rows={s === "posted" ? posted.shown : cols.get(s)!} over={held?.to === s} total={cols.get(s)!.length} end={s === "posted" && <Older folded={posted.folded} unfolded={unfolded} onFold={onFold} />}
+          <Column key={s} stage={s} first={first} rows={s === "posted" ? posted.shown : cols.get(s)!} over={held?.to === s} total={cols.get(s)!.length} end={s === "posted" && <Older folded={posted.folded} unfolded={unfolded} onFold={onFold} />}
             draw={(r) => <BoardCard key={r.v.id} r={r} edit={may.edit} edits={edits} details={details} move={move} moved={moved === r.v.id} held={held?.id === r.v.id} />} />
         ))}
       </div>
@@ -57,9 +68,9 @@ export function Board({ rows, edits, details, open, unfolded, onFold, moved, sid
   );
 }
 
-function Column({ stage, rows, total, over, draw, end }: { stage: Stage; rows: readonly Row[]; total: number; over: boolean; draw: (r: Row) => ReactNode; end: ReactNode }) {
-  const [n, setN] = useState(STEP), eye = useRef<IntersectionObserver | null>(null);
-  const last = useCallback((el: HTMLElement | null) => { eye.current?.disconnect(); if (el) (eye.current = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) setN((x) => x + STEP); }, { rootMargin: "1200px" })).observe(el); }, []);
+function Column({ stage, rows, first, total, over, draw, end }: { stage: Stage; rows: readonly Row[]; first: number; total: number; over: boolean; draw: (r: Row) => ReactNode; end: ReactNode }) {
+  const [n, setN] = useState(Math.max(FIRST, first)), eye = useRef<IntersectionObserver | null>(null);
+  const last = useCallback((el: HTMLElement | null) => { eye.current?.disconnect(); if (el) (eye.current = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) setN((x) => x + STEP); }, { rootMargin: "1000px 500px" })).observe(el); }, []);
   return (
     <section data-stage={stage} data-over={over ? "" : undefined} aria-label={`${STAGE_NAMES[stage]}, ${many(total, "video")}`} className={css.col}>
       <ul>{rows.slice(0, n).map(draw)}</ul>{n < rows.length ? <div ref={last} key={n} className={css.rest} /> : end}

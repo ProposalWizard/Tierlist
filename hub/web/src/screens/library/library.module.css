@@ -1,13 +1,13 @@
 /* ---------------------------------------------------- the upload window */
 .upload { container-type: normal; }
-.rows { display: grid; gap: 0; min-width: 0; }
+.rows { container-type: inline-size; min-width: 0; }
 .one { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); min-width: 0; }
 .one:first-of-type { border-top: 0; padding-top: 4px; }
 .set { grid-template-columns: minmax(0, 1fr) auto; }
 .set > .pics { grid-column: 1; }
 .set > .about { grid-column: 1; grid-row: 2; }
 .set > .out { grid-column: 2; grid-row: 1; }
-.about { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.about { display: grid; gap: 6px; align-content: start; min-width: 0; }
 .about p { overflow-wrap: anywhere; }
 .goes { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: center; }
 .goes > span { grid-column: 1; }
@@ -16,16 +16,15 @@
 .fresh { display: flex; gap: 8px; align-items: center; margin-top: 4px; min-width: 0; }
 .fresh > :global(input), .fresh input { flex: 1 1 auto; min-width: 0; }
 .fresh > span { flex: none; width: 140px; }
-.name::before { content: "· "; }
 .worry { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; color: var(--warn); font-weight: 500; }
 .worry svg { width: 18px; height: 18px; margin-top: 2px; }
-.fit { justify-self: start; }
-.out { align-self: start; margin: -4px -6px 0 0; }
+
+.apart.apart { justify-self: start; margin-left: -10px; }
+.out { align-self: start; margin-top: -4px; }
 .ask { display: grid; gap: 8px; }
-.ask h3 { font: inherit; font-weight: 650; font-size: 17px; }
+.about h3 { font: inherit; font-weight: 650; font-size: 17px; }
 .ways { display: flex; flex-wrap: wrap; gap: 8px; }
-.ways button { max-width: 100%; min-width: 0; }
-.ways button > span { max-width: 44ch; }
+.ways button { max-width: 100%; min-width: 0; height: auto; white-space: normal; text-align: left; overflow-wrap: anywhere; }
 .all { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; margin-bottom: 8px; border-radius: var(--r); background: var(--soft); }
 .more { margin-right: auto; }
 
@@ -47,7 +46,26 @@
 .dropbox > svg { width: 30px; height: 30px; color: var(--dim); }
 .dropbox p:first-of-type { font-weight: 650; font-size: 18px; }
 .dropbox p:last-child { max-width: 44ch; }
+@media (hover: none) { .dropbox { border-style: solid; } .dropbox > p:first-of-type:not(:last-child) { display: none; } }
 .over { border-color: var(--act); background: var(--wash); }
+
+/* A narrow window: the picture beside the words, and everything you type in or press gets the whole width. */
+@container (max-width: 560px) {
+  .one { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 6px 12px; }
+  .one > .peek { width: 64px; grid-row: 1 / span 4; align-self: start; }
+  .one:not(.set) > .about, .one:not(.set) .ask, .one:not(.set) .goes, .one:not(.set) .fresh { display: contents; }
+  .one > .out { grid-column: 3; grid-row: 1; margin: -8px 0 -14px; }
+  .one:not(.set) :is(h3, p, .goes > span, .video) { grid-column: 2 / -1; }
+  .one:not(.set) :is(h3, .goes > span) { grid-column: 2; }
+  .one:not(.set) .goes > button { grid-column: 2; grid-row: auto; justify-self: start; }
+  .one:not(.set) :is(.ways.ways, .worry, .note, .fresh > *, .bad) { grid-column: 1 / -1; order: 1; }
+  .one:not(.set) :is(.worry.worry, .note, .bad) { margin-top: 4px; order: 2; }
+  .set > .about { grid-column: 1 / -1; }
+  .fresh { flex-wrap: wrap; }
+  .ways button { flex: 1 1 auto; justify-content: flex-start; }
+  .ways { margin-top: 4px; }
+}
+@media (max-width: 600px) { .cancel { display: none; } }
 
 /* ---------------------------------------------------- choosing a video */
 .choose { height: min(80dvh, 640px); }
@@ -66,30 +84,39 @@
 }
 
 /* ---------------------------------------------------- the library */
-.grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 26px 18px; grid-auto-flow: dense; }
-.card { position: relative; min-width: 0; display: grid; grid-template-rows: auto 1fr; gap: 10px; content-visibility: auto; contain-intrinsic-size: auto 220px auto 360px; }
-.broad { grid-column: span 2; }
+/* Every card has its own place (see layOut in list.ts). The words below a picture are at most 106 pixels high, and 127 on a phone: `under` in Library.tsx. */
+.grid { position: relative; list-style: none; margin: 0; padding: 0; }
+.card { position: absolute; }
 .whole { position: absolute; inset: 0; z-index: 1; border-radius: 9px; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .whole:focus-visible { outline-offset: 3px; }
-.pic { position: relative; height: var(--high); border-radius: 9px; overflow: hidden; background: #000; }
+.pic { position: relative; margin-bottom: 9px; border-radius: 9px; overflow: hidden; background: #000; }
 .pic > span:first-child { width: 100%; height: 100%; border-radius: 0; }
 .pic video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.vn, .count { position: absolute; bottom: 6px; left: 6px; padding: 2px 8px; border-radius: 6px; background: #000c; color: #fff; font-weight: 650; font-size: 14px; line-height: 1.45; }
-.count { left: auto; right: 6px; display: flex; gap: 5px; align-items: center; }
+.count { position: absolute; right: 5px; top: 5px; display: flex; gap: 5px; align-items: center; padding: 1px 7px; border-radius: 5px; background: #000c; color: #fff; font: 600 13px/1.45 var(--body); }
 .count svg { width: 15px; height: 15px; }
-.check { position: absolute; top: 8px; left: 8px; z-index: 2; width: 26px; height: 26px; margin: 0; accent-color: var(--act); opacity: 0; cursor: pointer; }
+.check { position: absolute; top: 10px; left: 10px; z-index: 2; width: 26px; height: 26px; margin: 0; accent-color: var(--act); border-radius: 5px; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #0007; opacity: 0; cursor: pointer; }
 .picking .check, .check:focus-visible, .check:checked { opacity: 1; }
-.chosen .pic { outline: 4px solid var(--act); outline-offset: -4px; }
-.words { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 4px; align-content: start; }
-.title { font-weight: 650; line-height: 1.32; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.dots { position: relative; z-index: 2; margin: -6px -8px -6px 0; }
-.by, .state { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 1px 10px; align-items: center; color: var(--dim); font-size: 15px; }
-.yes { display: inline-flex; gap: 5px; align-items: center; color: var(--good); font-weight: 600; }
-.yes svg { width: 17px; height: 17px; }
+.chosen .pic::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 4px var(--act), inset 0 0 0 6px var(--onact); pointer-events: none; }
+.title { font-weight: 650; line-height: 21px; max-height: 42px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.title > span { color: var(--dim); font-variant-numeric: tabular-nums; }
+/* One line each. What doesn't fit beside the rest drops to a second line, and nobody sees that one. */
+.by, .state { display: flex; gap: 0 9px; height: 24px; line-height: 24px; color: var(--dim); font-size: 14px; white-space: nowrap; overflow: hidden; }
+.by { margin-top: 3px; }
+.by > :first-child { flex: 0 1 auto; overflow: hidden; }
+.by > :last-child { flex: none; }
+.state { flex-wrap: wrap; margin-right: 38px; }
+.dots.dots { position: absolute; right: -6px; bottom: -8px; z-index: 2; }
+.approved { display: inline-flex; gap: 5px; align-items: center; color: var(--good); font-weight: 600; }
+.approved svg { width: 17px; height: 17px; }
 .end { min-height: 60px; padding: 24px; text-align: center; color: var(--dim); }
+.wait { display: grid; gap: 20px 18px; grid-template-columns: repeat(auto-fill, minmax(min(40%, 200px), 1fr)); }
 .blank { display: block; height: 320px; border-radius: 9px; background: var(--soft); }
-.picked { position: sticky; top: 0; z-index: 12; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; margin-bottom: 18px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--raise); }
-.picked b { flex: 1 1 auto; }
+.picked { position: sticky; top: 0; z-index: 12; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 10px 10px 16px; margin-bottom: 18px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--raise); }
+.do { display: flex; flex-wrap: wrap; gap: 10px; margin-left: auto; }
+.yeslist { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+.yeslist li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: center; content-visibility: auto; contain-intrinsic-size: auto 50px; }
+.yeslist b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.yeslist small { color: var(--dim); font-size: 14px; }
 .drop { position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; justify-items: center; gap: 12px; background: color-mix(in oklab, var(--bg) 88%, transparent); outline: 4px dashed var(--act); outline-offset: -18px; pointer-events: none; font-size: 22px; }
 .drop svg { width: 44px; height: 44px; color: var(--act); }
 @media (hover: hover) {
@@ -97,8 +124,10 @@
   .card:hover .title { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 }
 @media (max-width: 860px) {
-  .grid { gap: 22px 12px; }
-  .broad .pic { height: auto; aspect-ratio: 16 / 9; }
-  .picked { top: 52px; margin-inline: -4px; }
-  .by, .state { font-size: 14px; }
+  .wait { gap: 18px 12px; }
+  .title { max-height: 63px; -webkit-line-clamp: 3; }
+  .picked { top: 52px; margin-inline: -6px; padding: 8px; padding-left: 12px; }
+  .picked > b { margin-right: auto; }
+  .do { order: 1; flex: 1 1 100%; margin: 0; }
+  .do > button { flex: 1 1 0; }
 }

@@ -29,15 +29,19 @@ export interface Going {
   at: number; now: number;
   /** More than three hours late. Look whether it went out, but don't send it any more. */
   late: boolean;
+  /** A person's yes covers exactly this. False only when it may be out already and the yes is gone: then look, and change nothing. */
+  yes: boolean;
   /** Writes down where we are, at once. Always before a request that makes something. */
   save(step: Step, state?: TargetState): void;
-  /** What was made with this step is no use any more (another file, another cover): a job of its own clears it off the platform. Start again with an empty step. */
+  /** What was made is no use any more (another file, say): a job of its own clears it off the platform, and from here on `g.step` is empty. Only for something that is not live and can't go live by itself any more. */
   leave(step: Step): void;
 }
 export type Next =
-  /** Come back at this time. `note`: a sentence to show meanwhile, when it takes longer than people expect. It goes away with the next wait without one. */
-  | { wait: number; state?: TargetState; note?: string }
-  | { done: { externalId: string | null; link: string | null; at?: number } }
+  /** Come back at this time. `note`: a sentence to show meanwhile, when it takes longer than people expect. It goes away with the next wait without one.
+   *  `hold`: the platform has a time for this that nobody's yes covers, or it went out at one. The engine takes it off, and says so loudly when that fails. */
+  | { wait: number; state?: TargetState; note?: string; hold?: boolean }
+  /** It is live. `note`: a sentence to go with the news that it is out, for something small that didn't work ("YouTube didn't take the cover."). */
+  | { done: { externalId: string | null; link: string | null; at?: number; note?: string } }
   /** A plain sentence for the person. `lost`: the login stopped working. `retry`: worth trying again by itself, `again`: but not before this time. Without either it is final, and it is NOT live. */
   | { fail: string; lost?: boolean; retry?: boolean; again?: number };
 export interface Syncing { e: Engine; account: T.Account; login: Record<string, unknown>; /** Live posts we know on this account, newest first. */ posts: T.Published[]; /** Someone pressed "read the numbers now". */ asked: boolean; /** What the last part of this reading wrote down, when it takes more than one. */ place: Step | null }
@@ -53,17 +57,24 @@ export interface Adapter {
   maybeLive?(step: Step): boolean;
   /** When the platform will put it out by itself, if it was given a time. The engine takes that timer off as soon as the yes is gone. */
   goesAt?(step: Step): number | null;
-  /** Takes the platform's own timer off, and keeps the upload for a new yes. Live since before `since`? Then it was still wanted: leave it, and say `live`. Live after that: make it private again. */
-  hold?(e: Engine, account: T.Account, login: Record<string, unknown>, step: Step, since: number): Promise<Undone & { step: Step }>;
+  /** What the platform has a time for is not what was approved any more: an older file, older words. Asked after a step that could not put that right. */
+  old?(g: Going): boolean;
+  /** Takes the platform's own timer off, and keeps the upload for a new yes. Live since before `since`? Then it was still wanted: leave it, and say `live`. Live after that: make it private again.
+   *  `save` writes down what is about to be asked, so that after a crash the hub knows its own work from a person's. */
+  hold?(e: Engine, account: T.Account, login: Record<string, unknown>, step: Step, since: number, save: (step: Step) => void): Promise<Undone & { step: Step }>;
   /** Clears away what was made for a post nobody wants any more. If it is live by now: private again and `hidden`, or `live` when that can't be done, or with `keepLive`. */
   tidy?(e: Engine, account: T.Account, login: Record<string, unknown>, step: Step, keepLive?: boolean): Promise<Undone | void>;
   /** Where a person can do it themselves, for when the platform doesn't answer us: a link to this very upload. */
   where?(step: Step): string | null;
+  /** The account was put away in the hub, so the platform should forget our sign-in as well. Only where that can't cut off another account. Throws when it didn't work. */
+  bye?(e: Engine, account: T.Account, login: Record<string, unknown>): Promise<void>;
   /** Reads numbers and saves them with `e.do("sync.save", …)`. At most 8 calls to the platform (see ./engine.ts): give back a `place` to come back for the rest right away. */
   numbers?(s: Syncing): Promise<void | { place: Step }>;
   /** Shorter wait between readings for young posts. Default one hour. */
   every?: number;
 }
+/** What people read when nobody is waiting for the post any more. */
+export const LATE_WORDS = "It was more than 3 hours late, so it was not sent. Pick a new time.";
 /** Thrown by a platform file when the login has stopped working. */
 export class Lost extends Error { constructor(message = "The sign-in has run out. Connect it again on Accounts.") { super(message); this.name = "Lost"; } }
 /** Thrown for anything a person should read as it is. `again`: not before this time. */

@@ -114,6 +114,6 @@ export function mergeText(base: string, mine: string, theirs: string): string | 
     else return null;
     if (n < o.length) out.push(b[q]!); i = n + 1; x = p + 1; y = q + 1;
   }
-  const w: (Written | null)[] = out.map((p) => (blank(p.block) ? null : { text: p.text ?? writeBlock(p.block), gap: p.gap })), text = joinBlocks(w, (j, not) => writeBlock(out[j]!.block, not)), page: Block = { type: "doc", content: out.map((p) => p.block) };
+  const w: (Written | null)[] = out.map((p) => (blank(p.block) ? null : { text: p.text ?? writeBlock(p.block), gap: p.gap, of: p.of, at: p.at })), text = joinBlocks(w, (j, not) => writeBlock(out[j]!.block, not)), page: Block = { type: "doc", content: out.map((p) => p.block) };
   return key(read(text)) === key(read(writePage(page))) ? text : writePage(page);
 }

@@ -1,5 +1,5 @@
 /** What needs you, at the top of the plan: one line and one button each. Nothing shows when nothing needs you. */
-import { CalendarX, CircleAlert, CircleCheck, Copy, Hand, PlugZap, ScanEye, Sparkles, Trash2, type LucideIcon } from "lucide-react";
+import { CalendarX, CircleAlert, CircleCheck, Copy, Gauge, Hand, PlugZap, ScanEye, Sparkles, Trash2, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import type { Ask, PostView } from "../../../../shared/types";
@@ -10,7 +10,8 @@ import { many } from "../../lib/words";
 import css from "./plan.module.css";
 
 interface Line { key: string; icon: LucideIcon; tone?: "bad" | "warn" | "good"; what: ReactNode; /** Goes on after `what`. On a phone it is a line of its own. */ more?: string; act: ReactNode }
-const Name = ({ v }: { v: { code: string; title: string } }) => <b>{v.code} {v.title}</b>;
+/** A video. On a phone its title is cut to one line, so the reason under it always fits. */
+const Name = ({ v }: { v: { code: string; title: string } }) => <b className={css.name}>{v.code} {v.title}</b>;
 const DAY = 86_400_000;
 const capital = (s: string) => (/^v\d/.test(s) ? s : s.charAt(0).toUpperCase() + s.slice(1));
 /** "tomorrow, 18:00", for in the middle of a sentence. */
@@ -38,7 +39,7 @@ export function Needs({ room, small }: { room: number; /** On a phone. */ small:
 
 /** The first thing that stops this from going out, in one short sentence. */
 const stopOf = (p: PostView) => [...p.problems, ...p.targets.flatMap((t) => t.problems)].find((x) => x.level === "stop")?.text.split(/(?<=[.!?])\s/)[0];
-function linesOf(d: ResultOf<"today">, may: { edit: boolean; approve: boolean }, when: ReturnType<typeof useWhen>, small: boolean, open: { yes: (id: string) => void; jobs: () => void }): Line[] {
+function linesOf(d: ResultOf<"today">, may: { edit: boolean; approve: boolean; own: boolean }, when: ReturnType<typeof useWhen>, small: boolean, open: { yes: (id: string) => void; jobs: () => void }): Line[] {
   const postTab = (id: string) => `/video/${id}?tab=post`, soon = Date.now() + DAY;
   const review: Line[] = d.toReview.map((v) => ({ key: `r${v.id}`, icon: ScanEye, what: <Name v={v} />, more: `v${v.latest?.n ?? ""} is ready to review.`, act: <ButtonLink small href={`/video/${v.id}?tab=review`}>Review</ButtonLink> })); if (!may.edit) return review;
   const yes = d.needYes.map((p): Line & { soon: boolean } => {
@@ -53,6 +54,7 @@ function linesOf(d: ResultOf<"today">, may: { edit: boolean; approve: boolean },
     ...d.lost.map((a): Line => ({ key: `a${a.id}`, icon: PlugZap, tone: "bad", what: <b>{a.name}</b>, more: "has to be connected again.", act: <ButtonLink small href="/accounts">Connect</ButtonLink> })),
     ...yes.filter((l) => !l.soon), ...review,
     ...(d.waitingForClaude ? [{ key: "jobs", icon: Sparkles, what: <b>{many(d.waitingForClaude, "job")} for Claude</b>, more: "on the list.", act: <Button small onClick={open.jobs}>See {d.waitingForClaude === 1 ? "it" : "them"}</Button> }] : []),
+    ...(d.allowance != null && may.own ? [{ key: "allowance", icon: Gauge, tone: "warn" as const, what: <b>{Math.round(d.allowance * 100)}% of today's free allowance is used.</b>, more: "If it runs out, posts stop until midnight.", act: <ButtonLink small href="/settings?tab=space">Settings</ButtonLink> }] : []),
   ];
 }
 
@@ -62,7 +64,7 @@ function Approve({ p, onYes, onClose }: { p: PostView; onYes: () => void; onClos
   const live = p.targets.filter((t) => t.state !== "cancelled"), same = new Map<string, typeof live>(); for (const t of live) { const k = JSON.stringify(t.text); same.set(k, [...(same.get(k) ?? []), t]); }
   const warns = [...new Set([...p.problems, ...live.flatMap((t) => t.problems)].filter((x) => x.level === "warn").map((x) => x.text))];
   return (
-    <Dialog wide title={`${p.video.code} ${p.video.title}`} onClose={onClose} foot={<><ButtonLink href={`/video/${p.video.id}?tab=post`}>Change something</ButtonLink><Button go busy={act.busy} onClick={() => { setWhy(null); onYes(); void act.run({ id: p.id, mark: p.mark }); }}>Yes, post it</Button></>}>
+    <Dialog wide title={`${p.video.code} ${p.video.title}`} onClose={onClose} foot={<><ButtonLink href={`/video/${p.video.id}?tab=post`}>Change something</ButtonLink><Button go busy={act.busy} onClick={() => { setWhy(null); onYes(); void act.run({ id: p.id, seen: p.print }); }}>Yes, post it</Button></>}>
       {why && <Notice tone="bad">{why}</Notice>}
       <div className={css.yes}>
         <div className={css.reel}>{p.files.map((f) => (f.type.startsWith("video/") ? <video key={f.url} src={f.url} poster={p.video.poster ?? undefined} controls playsInline preload="metadata" /> : <img key={f.url} src={f.url} alt={`Picture of ${p.video.title}`} />))}</div>

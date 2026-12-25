@@ -3,7 +3,7 @@
  * holding right now, and what I can undo. What you see is all of that laid over each other, so a change shows at once, someone
  * else's change comes in underneath, and nothing moves under your hand. No page and no network in here: see `Wire`.
  */
-import { mergeWords, type BoardData, type Rect } from "../../../../shared/board";
+import { mergeWords, type BoardData, type Found, type Rect } from "../../../../shared/board";
 import type { Board, BoardItem } from "../../../../shared/types";
 import { curve, type Curve, type End } from "./geo";
 
@@ -32,7 +32,10 @@ export const makeId = () => { let s = "i"; for (const b of crypto.getRandomValue
 const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
 export const wordsOf = (t: Thing | null | undefined) => (typeof t?.data.text === "string" ? t.data.text : "");
 const clean = (d: Data): Data => { let out = d; for (const k in d) if (d[k] === null || d[k] === undefined) { if (out === d) out = { ...d }; delete out[k]; } return out; };
-const SELF: readonly Kind[] = ["note", "text", "image", "link", "video"];
+/** What people wrote and chose, without what the hub looked up for itself. */
+const own = ({ found: _, ...d }: Data): Data => d;
+/** Does it show this file? */
+const shows = (t: Thing, file: string) => t.data.fileId === file || (t.data.found as Found | undefined)?.picId === file;
 
 export class Store {
   id: string | null; readonly me: string; wire: Wire; /** The hub's clock at its last answer. */ at = 0;
@@ -119,6 +122,8 @@ export class Store {
   early(id: string, l: Local) { this.notYet.add(id); this.setLocal(id, l); }
   setLocal(id: string, l: Local) { this.local.set(id, l); this.tell(id); }
   isEarly(id: string) { return this.notYet.has(id); }
+  /** Pictures on their way up: only this page has them. */
+  get landing() { return this.notYet.size > 0; }
   /** What it was waiting for is here (the file is up). It is part of how the thing was made, not a change of its own to undo. */
   land(id: string, data: Data) {
     this.notYet.delete(id); const fix = (t: Thing | null) => (t ? { ...t, data: { ...t.data, ...data } } : t); for (const list of [this.past, this.future]) for (const steps of list) for (const s of steps) if (s.id === id) { s.from = fix(s.from); s.to = fix(s.to); }
@@ -157,11 +162,11 @@ export class Store {
     this.many(() => {
       for (const s of back ? [...steps].reverse() : steps) {
         const want = back ? s.from : s.to, was = back ? s.to : s.from, now = this.shown.get(s.id) ?? null;
-        if (!want) { if (!now) continue; const tied = this.tiedTo(s.id).find((a) => !steps.some((q) => q.id === a)); if (was && (tied || now.x !== was.x || now.y !== was.y || !same(now.data, was.data))) theirs(tied ?? s.id); else this.drop([s.id]); continue; }
+        if (!want) { if (!now) continue; const tied = this.tiedTo(s.id).find((a) => !steps.some((q) => q.id === a)); if (was && (tied || now.x !== was.x || now.y !== was.y || !same(own(now.data), own(was.data)))) theirs(tied ?? s.id); else this.drop([s.id]); continue; }
         if (!now) { if (was) theirs(s.id); else { this.bring(want); ids.push(s.id); } continue; }
         if (!was) continue;
         const p: Patch = {}; for (const pair of [["x", "y"], ["w", "h"], ["z"]] as const) if (pair.some((f) => want[f] !== was[f])) { if (pair.every((f) => f === "h" || Math.abs(now[f] - was[f]) < 0.01)) for (const f of pair) p[f] = want[f]; else theirs(s.id); }
-        const d: Data = {}; for (const k of new Set([...Object.keys(want.data), ...Object.keys(was.data)])) if (!same(want.data[k], was.data[k])) { if (same(now.data[k], was.data[k])) d[k] = want.data[k] ?? null; else theirs(s.id); }
+        const d: Data = {}; for (const k of new Set([...Object.keys(want.data), ...Object.keys(was.data)])) if (k !== "found" && !same(want.data[k], was.data[k])) { if (same(now.data[k], was.data[k])) d[k] = want.data[k] ?? null; else theirs(s.id); }
         if (Object.keys(d).length) p.data = d; if (Object.keys(p).length) { this.set(s.id, p); ids.push(s.id); }
       }
     });
@@ -175,7 +180,7 @@ export class Store {
     this.many(() => {
       let news = 0; const first = !this.loaded; for (const row of n.items) if (this.hearOne(row, first)) news++;
       for (const id of n.gone) this.went(id, n.at); if (whole) { const on = new Set(n.items.map((i) => i.id)); for (const [id, b] of this.base) if (!b.goneAt && !on.has(id) && b.changedAt <= n.at) this.went(id, n.at); }
-      for (const [k, v] of Object.entries(n.links)) if (v && this.links[k] !== v) { this.links[k] = v; for (const t of this.shown.values()) if (t.data.fileId === k) this.tell(t.id); }
+      for (const [k, v] of Object.entries(n.links)) if (v && this.links[k] !== v) { this.links[k] = v; for (const t of this.shown.values()) if (shows(t, k)) this.tell(t.id); }
       if (first) { this.loaded = true; if (this.waits) this.rejoin(this.waits); this.waits = null; this.ring("list"); if (this.dirty) this.later(0); } if (news > 14) this.tags.clear(); this.ring("any");
     });
     if (this.off) this.nudge();
@@ -215,10 +220,10 @@ export class Store {
   }
   /** More of the same is likely to follow (nudging with the arrow keys): save when it has been quiet for a moment. */
   calm(ms = 600) { this.calmTill = Date.now() + ms; }
-  /** The connection may be back, or the page is closing: send now. */
-  nudge() { if (!this.dirty) { if (this.off) { this.off = false; this.ring("any"); } return; } this.tries = 0; clearTimeout(this.timer); this.timer = 0; void this.push(); }
+  /** The connection may be back, or the page is closing: send now, also the pictures that did not arrive. */
+  nudge() { for (const l of [...this.local.values()]) if (l.bad) l.again?.(); if (!this.dirty) { if (this.off) { this.off = false; this.ring("any"); } return; } this.tries = 0; clearTimeout(this.timer); this.timer = 0; void this.push(); }
   private async push() {
-    if (this.busy || !this.due || this.lost || (this.waits && !this.loaded)) return; this.busy = true; let wait: number | undefined;
+    if (this.busy || !this.due || this.lost || (this.waits && !this.loaded)) return; this.busy = true; this.sentAt = Date.now(); let wait: number | undefined;
     try {
       const id = await this.ensure();
       const batch = [...this.mine].filter(([k]) => this.goes(k)).slice(0, this.most); if (batch.length) {

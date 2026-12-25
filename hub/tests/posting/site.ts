@@ -18,7 +18,7 @@ vi.mock("../../worker/engine/platforms", async () => ({ adapterFor: (await impor
 // Names of rows come from the same dice as everything else, so one seed is always exactly the same run.
 vi.mock("node:crypto", async (real) => { const all = await real<typeof import("node:crypto")>(); return { ...all, randomBytes: (n: number) => (seeded.next ? Buffer.from(Array.from({ length: n }, () => Math.floor(seeded.next!() * 256))) : all.randomBytes(n)) }; });
 Object.assign(globalThis, { WebSocketRequestResponsePair: class {} });
-const { Space } = await import("../../worker/space");
+const { Space } = await import("../../worker/space"), { newId } = await import("../../worker/core/kit");
 
 const SEC = 1000, MIN = 60_000, turn = setImmediate, SECRET = "only-for-the-tests-0123456789-0123456789";
 export type Dice = ReturnType<typeof dice>;
@@ -35,7 +35,9 @@ export class Time {
   at(ms: number, run: () => void) { const at = Math.max(ms, this.now); let i = this.q.length; while (i && this.q[i - 1]!.at > at) i--; this.q.splice(i, 0, { at, n: this.n++, run }); }
   /** Everything that can happen without time moving. */
   still = () => new Promise<void>((done) => { turn(done); });
-  async to(ms: number) { while (this.q.length && this.q[0]!.at <= ms) { const x = this.q.shift()!; this.now = Math.max(this.now, x.at); x.run(); await this.still(); } this.now = Math.max(this.now, ms); }
+  /** Only the next thing that happens, if it is due by then. */
+  async next(ms: number) { const x = this.q[0]; if (!x || x.at > ms) return false; this.q.shift(); this.now = Math.max(this.now, x.at); x.run(); await this.still(); return true; }
+  async to(ms: number) { while (await this.next(ms)); this.now = Math.max(this.now, ms); }
   on = (ms: number) => this.to(this.now + ms);
 }
 
@@ -43,17 +45,19 @@ export class Time {
 export interface Fate { done: number | null; answer: number | null; says?: 500 | 401 | "no"; /** The request can't even be given up: it just hangs. */ deaf?: boolean }
 export const FINE: Fate = { done: 300, answer: 400 };
 
-export interface World { time: Time; judge: Judge; sites: Map<string, Site>; fate: (a: Ask, site: Site) => Fate; log: string[]; end: () => void }
+export interface World { time: Time; judge: Judge; sites: Map<string, Site>; fate: (a: Ask, site: Site) => Fate; log: string[]; /** When the platform could not be reached: by one account, or by the whole site while it was off. */ trouble: { site: string; account: string | null; from: number; to: number }[]; end: () => void }
 /** One world with a clock, a judge and any number of profiles. Call `end` when done. */
 export function world(start: number, o: { seed?: number; fate?: World["fate"]; slow?: () => number } = {}): World {
   const time = new Time(start), d = dice((o.seed ?? 1) ^ 0x5bd1e995), judge = new Judge((ms, run) => time.at(ms, run), () => time.now, o.slow ?? (() => 8 * SEC)), log: string[] = [];
-  const w: World = { time, judge, sites: new Map(), fate: o.fate ?? (() => FINE), log, end: () => { vi.restoreAllMocks(); vi.unstubAllGlobals(); seeded.next = null; } };
+  const w: World = { time, judge, sites: new Map(), fate: o.fate ?? (() => FINE), log, trouble: [], end: () => { vi.restoreAllMocks(); vi.unstubAllGlobals(); seeded.next = null; } };
+  seeded.next = () => 0; if (newId("") !== newId("")) throw new Error("Import ./posting/site first, before anything else of the hub. Otherwise the same seed gives another run each time.");
   seeded.next = d.r; vi.spyOn(Date, "now").mockImplementation(() => time.now); vi.spyOn(console, "warn").mockImplementation((...a) => { log.push(`${new Date(time.now).toISOString().slice(5, 19)}   ! ${a.join(" ")}`); });
   vi.spyOn(console, "error").mockImplementation((...a) => { judge.wrong.push(`the hub broke: ${a.join(" ")}`); });
   vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => { const c = new AbortController(); time.at(time.now + ms, () => c.abort(new DOMException("timed out", "TimeoutError"))); return c.signal; });
   const timers = new Map<number, true>(); let t = 0; vi.stubGlobal("setTimeout", (run: () => void, ms = 0) => { const id = ++t; timers.set(id, true); time.at(time.now + ms, () => { if (timers.delete(id)) run(); }); return id; }); vi.stubGlobal("clearTimeout", (id: number) => { timers.delete(id); });
   vi.stubGlobal("fetch", (url: string, init: RequestInit) => {
-    const site = w.sites.get(new URL(url).pathname.slice(1))!, life = site.life, a = JSON.parse(String(init.body)) as Ask, here = () => site.life === life && !site.down; judge.leaves(a); const f = w.fate(a, site);
+    const site = w.sites.get(new URL(url).pathname.slice(1))!, life = site.life, a = JSON.parse(String(init.body)) as Ask, here = () => site.life === life && !site.down; judge.leaves(a); const f = w.fate(a, site), whose = "box" in a ? judge.boxes.get(a.box)?.thing.account : "thing" in a ? a.thing.account : undefined;
+    if (f.says || f.deaf || f.done == null || f.answer == null || f.answer > 10 * SEC) w.trouble.push({ site: site.id, account: whose ?? null, from: time.now, to: time.now + Math.max(MIN, f.answer ?? 0) });
     log.push(`${new Date(time.now).toISOString().slice(5, 19)}     ${site.id} ${a.do} ${"box" in a ? a.box : "key" in a ? a.key : ""} -> done ${f.done}, answer ${f.answer}${f.says ? ` ${f.says}` : ""}${f.deaf ? " deaf" : ""}`);
     return new Promise((ok, bad) => {
       if (!f.deaf) init.signal!.addEventListener("abort", () => { if (here()) bad(init.signal!.reason); }); let got: Answer = {};
@@ -68,7 +72,11 @@ export function world(start: number, o: { seed?: number; fate?: World["fate"]; s
 export class Site {
   readonly db = new DatabaseSync(":memory:"); private readonly made = new Map<string, StatementSync>(); private deep = 0; readonly files = new Map<string, Uint8Array>();
   space!: InstanceType<typeof Space>; alarm: number | null = null; ringing = 0; private rings = 0; life = 0; down = false; private cron = 0; readonly rights = new Map<string, boolean>();
-  constructor(readonly w: World, readonly id: string, readonly people: Actor[]) { w.sites.set(id, this); for (const p of people) this.rights.set(p.personId, p.canApprove); }
+  constructor(readonly w: World, readonly id: string, readonly people: Actor[]) {
+    w.sites.set(id, this); for (const p of people) this.rights.set(p.personId, p.canApprove);
+    // An account that isn't connected can't be reached either. Then a timer keeps running, and only people can stop it.
+    const before = w.judge.outOfReach; w.judge.outOfReach = (t, since) => before(t, since) || w.trouble.some((x) => x.site === id && (x.account == null || x.account === t.account) && x.to >= since && x.from <= w.time.now && t.token.startsWith(`login of ${id} `)) || this.rows("SELECT 1 FROM accounts WHERE id=? AND (state<>'ok' OR archivedAt IS NOT NULL)", t.account).length > 0;
+  }
   /* ---- Cloudflare's side */
   private sql(sql: string, a: (string | number | null)[]) { let s = this.made.get(sql); if (!s) this.made.set(sql, (s = this.db.prepare(sql))); return s.all(...a); }
   private storage = {
@@ -88,9 +96,9 @@ export class Site {
     this.w.time.at(this.w.time.now + 15 * MIN, () => { if (still()) { this.stop(); this.start(); } });
   }
   /** Everything in memory is gone, half-done requests too. What was written down stays. */
-  stop() { this.life++; this.down = true; }
+  stop() { this.life++; this.down = true; this.w.trouble.push({ site: this.id, account: null, from: this.w.time.now, to: Infinity }); }
   start(again = true) {
-    const rang = this.ringing; this.ringing = 0; this.life++; this.down = false; this.space = new Space({ storage: this.storage, setWebSocketAutoResponse() {}, blockConcurrencyWhile: (fn: () => Promise<void>) => fn(), getWebSockets: () => [] } as never, { SITE: "https://hub.test", HUB_SECRET: SECRET, MEDIA: this.bucket } as never);
+    for (const x of this.w.trouble) if (x.site === this.id && x.to === Infinity) x.to = this.w.time.now + MIN; const rang = this.ringing; this.ringing = 0; this.life++; this.down = false; this.space = new Space({ storage: this.storage, setWebSocketAutoResponse() {}, blockConcurrencyWhile: (fn: () => Promise<void>) => fn(), getWebSockets: () => [] } as never, { SITE: "https://hub.test", HUB_SECRET: SECRET, MEDIA: this.bucket, DIRECTORY: { idFromName: () => "d", get: () => ({ phonesOf: async () => [], appSealed: async () => null }) } } as never);
     // A clock that was stopped in the middle goes off again. When even that is lost, the quarter-hour call finds the work.
     if (rang && again) this.setAlarm(this.w.time.now + 2 * SEC); else if (this.alarm != null && this.alarm <= this.w.time.now) this.setAlarm(this.w.time.now);
     if (!this.cron) { this.cron = 1; const tick = () => { if (!this.down) void this.space.wake(); this.w.time.at(this.w.time.now + 15 * MIN, tick); }; this.w.time.at(this.w.time.now + 15 * MIN, tick); }
@@ -106,7 +114,7 @@ export class Site {
   async open() {
     this.start(); await this.w.time.still(); await this.must(HUB, "people.set", this.sheet());
     // Counts every change of state, so "one failure, one message" can be checked. The name keeps it out of the copies.
-    this.db.exec("CREATE TABLE _cf_seen (n INTEGER PRIMARY KEY, what TEXT, id TEXT, was TEXT, now TEXT); CREATE TRIGGER seenT AFTER UPDATE OF state ON targets WHEN NEW.state<>OLD.state BEGIN INSERT INTO _cf_seen (what,id,was,now) VALUES ('target',NEW.id,OLD.state,NEW.state); END; CREATE TRIGGER seenE AFTER INSERT ON events BEGIN INSERT INTO _cf_seen (what,id,was,now) VALUES ('event',coalesce(NEW.postId,''),NULL,NEW.kind); END;"); return this;
+    this.db.exec("CREATE TABLE _cf_seen (n INTEGER PRIMARY KEY, what TEXT, id TEXT, was TEXT, now TEXT, at INTEGER); CREATE TRIGGER seenT AFTER UPDATE OF state ON targets WHEN NEW.state<>OLD.state BEGIN INSERT INTO _cf_seen (what,id,was,now,at) VALUES ('target',NEW.id,OLD.state,NEW.state,NEW.changedAt); END; CREATE TRIGGER seenE AFTER INSERT ON events BEGIN INSERT INTO _cf_seen (what,id,was,now,at) VALUES ('event',coalesce(NEW.postId,''),NEW.text,NEW.kind,NEW.at); END;"); return this;
   }
   /** An account that is joined, the way the sign-in pages do it. */
   async join(a: Actor, platform: T.Account["platform"], name: string, id?: string): Promise<T.Account> {

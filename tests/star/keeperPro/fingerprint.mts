@@ -41,7 +41,9 @@ export function keeperFingerprint(): { hash: string; n: number } {
 /*  Re-recorded 30 Nov 2026 (was cb516c52): headers and volleys switched off
  *  (lib/star/switchedOffKinds.ts, Mikey). With the list emptied the hash is
  *  cb516c52 again, so the keeper code did not change. */
-export const KEEPER_FINGERPRINT_BEFORE = "21f4561a";
+/*  Re-recorded Dec 2026 (was 21f4561a): your own long shot (longShot.ts, card
+ *  M17). With LONG_SHOT.from past the pitch the hash is 21f4561a again. */
+export const KEEPER_FINGERPRINT_BEFORE = "dedaca27";
 
 if (process.argv[1]?.endsWith("fingerprint.mts")) {
   const store = new Map<string, string>();

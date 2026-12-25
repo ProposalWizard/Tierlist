@@ -26,7 +26,9 @@ export class Engine {
 
   /* logins: sealed for one account in one profile, opened only here */
   private place(a: Pick<T.Account, "platform" | "externalId">) { return `${this.space.id}/${a.platform}/${a.externalId}`; }
-  login<V = Record<string, unknown>>(a: T.Account): V | null { const s = one<{ sealed: string }>(this.db, "SELECT sealed FROM secrets WHERE name=?", `account:${a.id}`); if (!s) return null; try { return unseal<V>(this.env.HUB_SECRET, this.place(a), s.sealed); } catch { return null; } }
+  login<V = Record<string, unknown>>(a: T.Account): V | null { const s = one<{ sealed: string }>(this.db, "SELECT sealed FROM secrets WHERE name=?", `account:${a.id}`); return s ? this.open<V>(a, s.sealed) : null; }
+  /** The same for a sealed login that a job carries with it (see ./bye.ts). */
+  open<V = Record<string, unknown>>(a: Pick<T.Account, "platform" | "externalId">, sealed: string): V | null { try { return unseal<V>(this.env.HUB_SECRET, this.place(a), sealed); } catch { return null; } }
   saveLogin(a: T.Account, v: unknown, endsAt: number | null = null) { this.db.run("UPDATE secrets SET sealed=?, at=?, endsAt=? WHERE name=?", seal(this.env.HUB_SECRET, this.place(a), v), this.now, endsAt, `account:${a.id}`); }
 
   /** The hub's own app keys (Google, Meta, the posting service). Set once for all profiles, by the person who runs the hub. */

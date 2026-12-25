@@ -24,7 +24,7 @@ export class View {
     const z = Math.max(LEAST, Math.min(MOST, k)); if (![x, y, z].every(Number.isFinite) || (x === this.x && y === this.y && z === this.k)) return;
     this.x = x; this.y = y; this.k = z;
     // While it moves the picture is only slid and stretched. When it rests it is drawn sharp again.
-    if (this.world) { this.world.style.willChange = "transform"; clearTimeout(this.rest); this.rest = window.setTimeout(() => { if (this.world) this.world.style.willChange = ""; }, 160); }
+    const lift = (v: string) => { for (const e of [this.world, this.dots]) if (e) e.style.willChange = v; }; lift("transform"); clearTimeout(this.rest); this.rest = window.setTimeout(() => lift(""), 160);
     this.paint(); this.tell();
   }
   private stop() { cancelAnimationFrame(this.run); this.run = 0; }

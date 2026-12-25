@@ -9,7 +9,7 @@ import { NATIONAL_LEAGUE_NORTH_CLUBS } from "../../lib/star/clubs";
 import { nextFixtureFor } from "../../lib/star/competitions";
 import { starsNow } from "../../lib/star/starPoints";
 import { isOpen, recordFirstMatch, recordBossMeeting, recordDrill, appInstalled, lockHint, recordPhoneBought } from "../../lib/star/unlocks";
-import { firstCanDealPrice, storyBeat, ackBeat, trainingDayOn, trainingDayLeft, recordTrainingDayDrill, TRAINING_DAY, type Beat } from "../../lib/star/story";
+import { firstCanDealPrice, homeHides, storyBeat, ackBeat, trainingDayOn, trainingDayLeft, recordTrainingDayDrill, TRAINING_DAY, type Beat } from "../../lib/star/story";
 import { buildMessages } from "../../lib/star/phoneUnread";
 import { setPieceTalkDue } from "../../lib/star/setPieceTalk";
 import { setPieceDuties } from "../../lib/star/setPieces";
@@ -46,11 +46,15 @@ check(beat() === "boots", "signing day: a team-mate's boots come first");
 c = ackBeat(c, "boots");
 check(c.currentBoot.matches === 5 && (c.currentBoot.power ?? 0) > 0, `his old boots: 5 games, with stats (${c.currentBoot.name} ${c.currentBoot.matches})`);
 check(beat() === null, "then nothing more before the first game");
+check(homeHides(c).stats && homeHides(c).cans, "signing day: Home hides the four boxes and the cans (I2)");
+check(!homeHides({ ...c, unlocks: undefined }).stats && !homeHides({ ...c, unlocks: undefined }).cans, "an old save's Home hides nothing");
 check(lockHint(c, "shop") === "After your third game", "Shop lock line says game 3");
 
 // 1 · After game 1 (no goal): straight to training, then the club shop's can
 play(0);
 check(c.energy === 100, `before game 2 the rest days fill you up (energy ${c.energy})`);
+check(!homeHides(c).stats && homeHides(c).cans, "after game 1: the boxes are back, the cans still wait");
+check(!homeHides(ackBeat(ackBeat(c, "training"), "candeal")).cans, "the first can brings the cans row");
 check(c.kibCans.basic === 0, "no KIB cans of your own yet");
 check(beat() === "training", "game 1: 'Time to train' straight away (no boss talk)");
 c = ackBeat(c, "training");

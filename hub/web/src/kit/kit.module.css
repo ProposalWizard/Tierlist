@@ -122,8 +122,10 @@ input[type="date"].input, input[type="time"].input { min-width: 0; }
 .item:disabled { color: var(--dim); }
 .toasts { position: fixed; inset: auto 0 calc(var(--foot) + 18px); margin: 0 auto; width: fit-content; max-width: min(92vw, 560px); padding: 0; border: 0; background: none; display: grid; gap: 8px; justify-items: center; overflow: visible; pointer-events: none; }
 .toast { background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 10px; display: flex; gap: 14px; align-items: center; box-shadow: 0 6px 24px var(--shade); pointer-events: auto; }
+/* A page that keeps its own buttons at the bottom of the window (the player, a whiteboard) marks them with data-low: the message then sits at the top. */
+:global(body):has(:global([data-low])) .toasts { inset: calc(env(safe-area-inset-top) + 64px) 0 auto; }
 .toast.badly { background: light-dark(#8f1d17, #ffb4ac); color: light-dark(#fff, #2a0b08); }
-.toast button { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 28px; white-space: nowrap; }
+.toast button { flex: none; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 28px; white-space: nowrap; }
 
 /* ---- showing things ---- */
 .top { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 18px; }
@@ -147,8 +149,8 @@ input[type="date"].input, input[type="time"].input { min-width: 0; }
 .acted > svg { margin-top: 0; }
 .thumb { position: relative; overflow: hidden; border-radius: 7px; background: var(--soft2); color: #fff; flex: none; display: grid; isolation: isolate; }
 .thumb img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
-.thumb b { align-self: end; padding: 8% 7%; font: 700 clamp(13px, 11cqw, 26px)/1.08 var(--head); text-wrap: balance; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; text-shadow: 0 1px 6px #0007; z-index: 1; }
-.thumb u { position: absolute; right: 5px; bottom: 5px; padding: 1px 6px; border-radius: 5px; background: #000c; font: 600 13px/1.45 var(--body); text-decoration: none; font-variant-numeric: tabular-nums; z-index: 2; }
+.thumb b { align-self: end; margin: 8% 0 calc(8% - .08em); padding: 0 7% .08em; overflow-wrap: anywhere; font: 700 clamp(13px, 11cqw, 26px)/1.08 var(--head); text-wrap: balance; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; text-shadow: 0 1px 6px #0007; z-index: 1; }
+.thumb u { position: absolute; right: 5px; top: 5px; padding: 1px 6px; border-radius: 5px; background: #000c; font: 600 13px/1.45 var(--body); text-decoration: none; font-variant-numeric: tabular-nums; z-index: 2; }
 .thumb > svg { position: absolute; right: -8%; top: -10%; width: 62%; height: 62%; opacity: .16; }
 .who { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
 .who svg { width: 17px; height: 20px; flex: none; }

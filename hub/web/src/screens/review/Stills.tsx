@@ -36,7 +36,7 @@ export function Stills({ screen, children }: { screen: Screen; children?: ReactN
   const mine = draft.shapes.length > 0 || draft.x !== null, own: { shapes: readonly Shape[]; x: number | null; y: number | null } = mine ? draft : picked && (picked.page === null || picked.page === page) ? { shapes: readDrawing(picked.drawing)?.shapes ?? [], x: picked.x, y: picked.y } : { shapes: [], x: null, y: null };
   const on = (i: number) => (notes ?? []).filter((x) => x.versionId === v.id && !x.doneAt && x.page === i).length;
   return (
-    <section className={css.player} aria-label={n > 1 ? "Pictures" : "Picture"}>
+    <section className={css.player} aria-label={n > 1 ? "Pictures" : "Picture"} data-low>
       <div className={css.face}>
         <div className={css.stage}>
           <div className={css.half}><div ref={fit} className={cx(css.fit, css.still, view.z > 1 && css.zoomed)} onPointerDown={tool ? undefined : down} onPointerMove={tool ? undefined : move} onPointerUp={tool ? undefined : up} onPointerCancel={tool ? undefined : up}>
