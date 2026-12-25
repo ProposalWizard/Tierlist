@@ -23,7 +23,7 @@ import type { Quality3d } from "../three3d/quality";
 import { TOON_PLAYER_HEADS, TOON_SUIT_HEADS, type ToonHead } from "../style3d/toon/bodies";
 import { farBodies } from "../world3d/farBodies";
 import { withMeshopt } from "../three3d/meshopt";
-import { cullSkinned } from "../three3d/cullPeople";
+import { cullSkinned, cullWhole } from "../three3d/cullPeople";
 import { guardRand } from "../guardOfHonour";
 import { CROWD_BUDGET, castCrowd, erupt, nearSpots, variantKinds, type CrowdDress, type CrowdGroup, type CrowdMix, type CrowdMood, type CrowdPose, type CrowdSpot, type CrowdKind, type CardSide } from "./cast";
 import { loadCrowdAnims, loadCrowdMen, makeCrowdPerson, clipFor, raiseArms, type CrowdLookIn, type CrowdPerson } from "./people";
@@ -241,6 +241,8 @@ export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: Cro
   };
   for (const n of near) { play(n, true); n.cp.p.mixer.update(0); n.cp.after(0); }
   cullSkinned(T, root);
+  // fans the camera comes close to: in the picture as long as any of them is, not only their feet
+  if (o.faces) for (const n of near) cullWhole(T, n.cp.p.root);
   // the women's and kids' body pictures only the bake used: off the chip (three uploads them again if a later
   // scene draws them); the men's are the scene's own players' too and stay
   {

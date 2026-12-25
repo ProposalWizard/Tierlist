@@ -2938,6 +2938,42 @@ export const ADMIN_GUIDES = {
     dev: "components/star/Home3D.tsx (the screen, shared with the game's phase \"home-3d\") · app/star-home3d-dev/page.tsx · lib/star/home3d/{homes,rooms,roomBuild,look,trophies,outfits,wear,textures,scene}.ts · the cars and boots: public/star/home3d/*-lod.glb (light copies of the shop's generated models, tools/home3d/make_lods.mjs) · the body: lib/star/home3d/wear.ts (the Style A hook: setWearerBody)",
   },
 
+  "/star-celebrations-dev": {
+    title: "Goal celebrations",
+    what: "After your goal the picture cuts to the corner of the ground: your own player celebrates in front of the fans, and your team-mates run over to him. Two celebrations to judge (Harry, 25 Dec 2026). They are not in the game yet.",
+    buttons: [
+      {
+        group: "The celebration",
+        items: [
+          ["The Long Slide", "He runs to the corner and slides on his knees in front of the fans; a team-mate slides in beside him."],
+          ["The Big Landing", "He runs, leaps, turns in the air and lands facing you, legs wide, arms down and out."],
+        ],
+      },
+      {
+        group: "The match",
+        items: [
+          ["Player: a name and a club", "Four made-up players. Each has his own skin, hair, build and club, and plays at that club's real ground: a big one at night, an away end by day, a middling one at golden hour, a small one by day."],
+          ["Player: My career", "Your own player from a career saved in this browser, in his club's kit, at his club's ground. It is only read. No career saved here: the button is not shown."],
+          ["Light: Day / Golden hour / Night", "When the match is played."],
+          ["Fans in the corner: Home end / Away end", "Home end: the whole ground is yours and goes wild. Away end: only your own fans in this corner do; everyone else stands there."],
+        ],
+      },
+      {
+        group: "Watch it",
+        items: [
+          ["Play", "Plays it over the whole screen, with sound. It says Getting ready while it is being made; the line under it says how long that took on this phone or computer. In a match that happens while you play."],
+          ["Tap to skip (anywhere, while it plays)", "Ends it at once, from its first moment."],
+          ["Whole screen / Phone shape (on a computer)", "Phone shape shows it as a phone would."],
+          ["?move=…&match=1&light=night&fans=away&play=1 (in the address)", "Plays one at once, for stills and films. &t=2.2 holds that second, &clean=1 hides the words."],
+        ],
+      },
+    ],
+    saving: ["Nothing is saved."],
+    inGame: ["Nowhere yet. The game still has the celebrations seen from above (off for every player). The plan and the list of the next ones: docs/celebrations/PLAN.md."],
+    needs: ["A phone or browser that can show 3D. Without it, a match would play the view from above instead."],
+    dev: "components/star/CelebrationScene.tsx (the piece a match would mount) · lib/star/cutscene/celebrations/index.ts (the scenes: cameras, faces, hands, sounds) with <id>.json (paths) and public/star/anims3d/celeb-<id>.glb (moves), all made by tools/celebrations3d/build.py · lib/star/cutscene/cornerSet.ts (the corner of the ground) · app/star-celebrations-dev/page.tsx",
+  },
+
   "/star-transitions-dev": {
     title: "Transition clips",
     what: "Tiny cut scenes for the walk between 3D places, played while the next place loads (Harry, 28 Nov 2026). Garden → your car: you walk to your car on the drive, open the door, get in, it shuts. Your bay → out of the car: at the training compound the door opens, you get out and push it shut. Garden → your front door: up the path, the door opens, you step into your hallway. Each is your own player in what you wear there, with your barber's cut, cap and shades, in your own car (the one the drive loads) or at your own house's front door. Here they run on two made-up careers that differ in all of that.",

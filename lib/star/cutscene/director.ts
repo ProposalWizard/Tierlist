@@ -1301,15 +1301,18 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   const governed = governScene(T, { name: "cut scene", start: tier, renderer, scene, camera, lights: castLights, basePR: renderer.getPixelRatio(), litePeopleCast: true });
   let nFrame = 0;
   renderer.setAnimationLoop(frame);
+  // a scene that frameSeek stopped (one made ready before it is needed draws nothing while it waits) runs again
+  let stepped = false;
+  const go = () => { last = performance.now(); if (stepped) { stepped = false; renderer.setAnimationLoop(frame); } };
 
   const api: Director = {
     duration, script,
     time: () => held ?? t,
     playing: () => held === null && t < duration,
     seek(s) { held = clamp(s, 0, duration); },
-    play() { if (held !== null) { t = held; held = null; } if (t >= duration) t = 0; ended = false; last = performance.now(); },
+    play() { if (held !== null) { t = held; held = null; } if (t >= duration) t = 0; ended = false; go(); },
     pause() { held = t; },
-    replay() { t = 0; held = null; ended = false; last = performance.now(); },
+    replay() { t = 0; held = null; ended = false; go(); },
     skip() { t = duration; held = null; if (!ended) { ended = true; o.onEnd?.(); } },
     setStyle(id) { styleId = id; given = null; restyle(); },
     setStyleDef(d) { given = d; restyle(); },
@@ -1325,7 +1328,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
       edit = e;
       if (moodChanged) restyle();
     },
-    frameSeek(s) { renderer.setAnimationLoop(null); held = clamp(s, 0, duration); draw(held); },
+    frameSeek(s) { renderer.setAnimationLoop(null); stepped = true; held = clamp(s, 0, duration); draw(held); },
     dispose() {
       ro?.disconnect();
       renderer.setAnimationLoop(null);

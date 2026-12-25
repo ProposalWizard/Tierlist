@@ -239,11 +239,19 @@ def mate2(body, caps, n):
 
 
 def mate3(body, caps, n):
-    """The last one: a leap on the run behind them, both arms up at the fans."""
+    """The last one: along the goal line behind them (never from behind the boards), and in his leap he turns in the
+    air to face the way they do, both arms up."""
     leap, _ = caps.raw("75_03", 0.55, 3.0, face="travel")
     c = caps.cycle("128_03", 0.2, 1.36, (0.55, 0.8))
-    at = SPOT + LEFT * .62 - FWD * 1.05
-    k, _ = run_to(c, leap, n, int(round(5.45 * FPS)), at, (FACE + 14) * RAD, 3.6, 1.0, curve=-30)
+    at, still, round_ = SPOT + LEFT * .62 - FWD * 1.05, int(round(5.45 * FPS)), 74 * RAD
+    k, _ = run_to(c, leap, n, still, at, (FACE + 14) * RAD + round_, 4.2, 1.0, curve=-20)
+    # his boots are off the grass from 4.30 to 4.81: he comes round in there, and his last small steps go the new way
+    t = np.arange(n) / FPS
+    k.r["hips"] = qm(qx(UP, -round_ * ramp(t, 4.30, 4.74)), k.r["hips"])
+    w = -round_ * ramp(t, 4.70, 4.84)
+    d = np.diff(k.h[:, [0, 2]], axis=0, prepend=k.h[:1, [0, 2]])
+    xz = np.cumsum(np.stack([d[:, 0] * np.cos(w) + d[:, 1] * np.sin(w), d[:, 1] * np.cos(w) - d[:, 0] * np.sin(w)], -1), 0)
+    k.h[:, [0, 2]] = xz - xz[still] + at
     k.over(k.plant())
     k.clear()
     return k
@@ -321,6 +329,6 @@ def together(body, you, a, b, c):
 def make(body, caps):
     n = int(round(END * FPS)) + 1
     you, a, b, c = together(body, scorer(body, caps, n), mate1(body, caps, n), mate2(body, caps, n), mate3(body, caps, n))
-    return {"men": dict(you=you, mate1=a, mate2=b, mate3=c), "from": dict(mate1=96, mate2=120, mate3=150),
+    return {"men": dict(you=you, mate1=a, mate2=b, mate3=c), "from": dict(mate1=96, mate2=138, mate3=177),   # each still out of the picture, and this side of a small ground's rail
             "moments": dict(plant=OFF - .21, off=OFF, land=LAND, second=SECOND, free=FREE[0], hug=HUG, cheer=CHEER[0], end=END),
             "source": "CMU 127_08 and 127_07 (the runs), 16_45, 128_03, 75_02, 75_03 (the others' runs and leaps); both landings made by hand on the timing of 75_03 and 75_08"}

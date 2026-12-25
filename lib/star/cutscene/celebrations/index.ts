@@ -4,11 +4,15 @@
  * file and the paths in <id>.json beside this file), and a script that hangs the camera, the faces, the hands,
  * the grass and the sounds on its beats. The same script plays in any ground, light and kit.
  */
+import type { TimeOfDay } from "../../style3d/real/assets";
 import type { CameraRail, CastMember, CutsceneScript, Expression, HandPose, MoodId, Track } from "../types";
 import landing from "./big-landing.json";
 import slide from "./long-slide.json";
 
 export type CelebrationId = "long-slide" | "big-landing";
+
+/** The scene's light for a match's kick-off (style3d/matchTod.ts matchTodFor). */
+export const CELEBRATION_LIGHT: Record<TimeOfDay, MoodId> = { day: "overcast", golden: "golden-hour", night: "floodlit-night" };
 
 /** Where it happens: the ground's size, the light, and whose fans are in this corner. */
 export interface CelebrationGround { capacity?: number; mood?: MoodId; end?: "home" | "away"; away?: string; away2?: string; seed?: number }
@@ -116,7 +120,7 @@ const SCENES: Record<CelebrationId, { data: Performance; beats: Beats }> = {
         }),
         ...faces("you", dur, [[0, "whoop", 0.6], [m.plant - 0.1, "determined"], [m.off + 0.2, "whoop", 0.8], [m.land - 0.04, "determined"], [m.land + 0.24, "bellow"], [m.free - 0.3, "elated"], [m.free + 0.02, "whoop"], [m.hug + 0.06, "elated"], [m.cheer - 0.08, "bellow"], [m.cheer + 0.24, "whoop", 0.8], [m.cheer + 0.36, "bellow"], [m.cheer + 0.68, "whoop", 0.8], [m.cheer + 0.8, "bellow"]]),
         ...hands("you", "L", dur, [[0, "relax"], [m.off - 0.2, "open"], [m.land - 0.2, "spread"], [m.free - 0.06, "fist"]]),
-        ...hands("you", "R", dur, [[0, "relax"], [m.off - 0.2, "open"], [m.land - 0.2, "spread"], [m.free - 0.06, "fist"], [m.hug, "open"], [m.hug + 0.24, "flat"]]),
+        ...hands("you", "R", dur, [[0, "relax"], [m.off - 0.2, "open"], [m.land - 0.2, "spread"], [m.free - 0.06, "fist"], [m.hug + 0.44, "open"], [m.hug + 0.7, "flat"]]),
         ...faces("mate1", dur, [[0, "elated"], [m.second - 0.05, "determined"], [m.second + 0.14, "bellow"], [m.free + 0.24, "elated"], [m.hug + 0.1, "shout"], [m.cheer + 0.3, "whoop"]]),
         ...hands("mate1", "L", dur, [[0, "relax"], [m.second - 0.5, "spread"], [m.free + 0.16, "fist"]]),
         ...hands("mate1", "R", dur, [[0, "relax"], [m.second - 0.5, "spread"], [m.free + 0.3, "point"]]),
