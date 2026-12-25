@@ -185,7 +185,7 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
 function toPost(id: string) { const el = document.querySelector<HTMLElement>(`[data-post="${id}"]`); el?.querySelector("h2")?.focus({ preventScroll: true }); if (el && el.getBoundingClientRect().top > innerHeight * 0.6) el.scrollIntoView({ block: "start" }); }
 
 function AccountRow({ row: r, kind, news, open, onOpen, onTick, editor }: { row: Row; kind: Kind; /** It was changed by somebody else a moment ago. */ news: string | null; open: boolean; onOpen: (to: boolean) => void; onTick: (to: boolean) => void; editor: ReactNode }) {
-  const when = useWhen(), how = howSaid(r.a), loud = r.problems.filter((p) => p.level === "stop" ? p.where !== "account" : p.where === "video");
+  const when = useWhen(), how = howSaid(r.a), loud = r.problems.filter((p) => p.loud || (p.level === "stop" ? p.where !== "account" : p.where === "video"));
   return (
     <li className={css.acc} data-acc={r.a.id}>
       <div className={css.head}>

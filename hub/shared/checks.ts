@@ -3,7 +3,7 @@ import { PLATFORM, type How, type Kind, type Platform } from "./lists";
 import { clip } from "./time";
 import { hashtagsIn, hasWebLink, lengthFor, limitsFor, sentText, tagLetters, type Words } from "./words";
 
-export interface Problem { level: "stop" | "warn"; text: string; where: "video" | "title" | "caption" | "hashtags" | "tags" | "account" | "time" | "yes"; accountId?: string }
+export interface Problem { level: "stop" | "warn"; text: string; where: "video" | "title" | "caption" | "hashtags" | "tags" | "account" | "time" | "yes"; accountId?: string; /** Seen without opening the account's words first: it costs money. */ loud?: true }
 /** The format in a sentence. */
 export const A_KIND: Record<Kind, string> = { short: "a short", long: "a long video", static: "a static" };
 const nice = (n: number) => n.toLocaleString("en-GB");
@@ -29,7 +29,7 @@ export function checkTarget(o: { platform: Platform; name: string; kind: Kind; h
   if (p === "instagram" && (t.text.match(/(?<![\w@.])@[\w.]+/g) ?? []).length > 20) stop("caption", "Instagram takes 20 @names at most.");
   if (o.words.link && !l.links && p !== "youtube") warn("caption", `Links can't be tapped on ${info.name}, so the link is left out there.`);
   // service: prices from docs/providers-zernio.md
-  if (p === "x" && o.how === "service" && hasWebLink(t.text)) warn("caption", "X charges about $0.20 for a post with a link. Without one it is less than $0.02.");
+  if (p === "x" && o.how === "service" && hasWebLink(t.text)) out.push({ level: "warn", where: "caption", loud: true, text: "X charges about $0.20 for a post with a link. Without one it is less than $0.02." });
 
   if (!o.files.length) return out;
   const images = k === "static";
