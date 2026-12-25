@@ -3594,7 +3594,7 @@ export const ADMIN_GUIDES = {
       { group: "Packs", items: [["The packet", "Tap to open: four stickers, tap each to turn it over. You get packs by winning."]] },
     ],
     saving: ["Everything (stickers, teams, points, packs) is saved in this browser only, straight away. Another phone starts from scratch."],
-    inGame: ["Nowhere yet. It is not linked from the site; players who type the address are turned away."],
+    inGame: ["Nowhere yet. The home page shows it to the team and testers only, in the Team only row; players who type the address are turned away."],
     dev: "app/gaffers, components/gaffers, lib/gaffers (rules in sim.ts, stickers in cards.ts). Art and sound are made by tools/gaffers.",
   },
   "/unsaveable": {
@@ -3634,7 +3634,7 @@ export const ADMIN_GUIDES = {
       },
     ],
     saving: ["Your scores, streak and players are saved in this browser only, after every goal. Another phone starts from scratch.", "A dare is carried by the link itself. Nothing is sent to our server."],
-    inGame: ["Nowhere yet. It is not linked from the site; players who type the address are turned away."],
+    inGame: ["Nowhere yet. The home page shows it to the team and testers only, in the Team only row; players who type the address are turned away."],
     dev: "app/unsaveable, components/unsaveable, lib/unsaveable (rules in rules.ts and game.ts). Players and grids: public/unsaveable, made by tools/unsaveable (README there). The goal, net, keeper and home picture are our own Blender renders: tools/unsaveable/look. Test: npx tsx tests/unsaveable.mts. A version that runs on its own: node tools/play-page/build.mjs unsaveable <folder>.",
   },
   "/read-the-game": {
@@ -3676,7 +3676,7 @@ export const ADMIN_GUIDES = {
       },
     ],
     saving: ["Your marks, streak and skills are saved in this browser only, after every question. Another phone starts from scratch.", "A dare is carried by the link itself. Nothing is sent to our server."],
-    inGame: ["Nowhere yet. It is not linked from the site; players who type the address are turned away."],
+    inGame: ["Nowhere yet. The home page shows it to the team and testers only, in the Team only row; players who type the address are turned away."],
     dev: "app/read-the-game, components/readTheGame, lib/readTheGame (marks and the IQ scale in marks.ts, the rounds in director.ts). The 700 questions: public/read-the-game, made by tools/read-the-game (README there). The players, the stand and the goal are our own Blender renders: tools/read-the-game/look. Test: npx tsx tests/readTheGame.mts. A version that runs on its own: node tools/play-page/build.mjs read-the-game <folder>.",
   },
   "/mind-the-window": {
@@ -3698,7 +3698,7 @@ export const ADMIN_GUIDES = {
       { group: "After a level", items: [["Next", "The next level."], ["Again", "The same level, to go for the stars you missed."], ["Watch it back", "Your winning kick again, filmed from three places. Tap to stop it."]] },
     ],
     saving: ["Stars, the level you were on and the sound setting are saved in this browser only, straight away. Another phone starts from scratch."],
-    inGame: ["Nowhere yet. It is not linked from the site; players who type the address are turned away."],
+    inGame: ["Nowhere yet. The home page shows it to the team and testers only, in the Team only row; players who type the address are turned away."],
     dev: "app/mind-the-window, components/toss, lib/toss (ball and rules in sim.ts and stars.ts, levels in levels/garden.ts). The garden is built and lit by tools/toss (README there). Add ?flick to the address to swipe instead of pull, ?level=5 to open a level. Tests: npx tsx tests/toss/physics.mts, npx tsx tests/toss/stars.mts.",
   },
   "/draft-dev": {
