@@ -27,6 +27,97 @@ import type { PatchNote } from "./patchNotes";
 /** Newest first — the order the archive shows them in. */
 export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
     {
+      "version": "0.153",
+      "title": "Harry's patch notes: Live share answers you out loud",
+      "author": "Harry",
+      "publishedAt": "2026-12-25T04:56:34Z",
+      "updatedAt": null,
+      "artifactUrl": null,
+      "summary": "Admins only, Admin → Videos → Live share. Share your screen, say \"Claude, …\" and it answers out loud, looking at your screen. Your Claude chat stays quiet while you play and reads the whole session once at the end. Tested with a pretend microphone and a pretend AI; the real voice has not been tried yet.",
+      "stats": [
+        {
+          "value": "1",
+          "label": "wake-up of your Claude chat per share (was about one per sentence)"
+        },
+        {
+          "value": "£5",
+          "label": "the most the spoken answers can cost in a month"
+        }
+      ],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Check these",
+          "items": [
+            {
+              "title": "Ask it something out loud",
+              "detail": "Admin → Videos → Live share → Start. Pick the game. Say \"Claude, why did he not save that?\""
+            },
+            {
+              "title": "Cut it off",
+              "detail": "Say \"stop\" while it talks."
+            },
+            {
+              "title": "Get the breakdown",
+              "detail": "Paste the one line into a Claude chat first. Say \"plan\" or press Stop, and the chat breaks the session down."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "Added",
+          "items": [
+            {
+              "title": "Talk back",
+              "detail": "Say \"Claude, …\", \"Jarvis, …\" or \"respond\". It looks at your screen now and the last 30 seconds, and answers in a few short sentences. Say \"last 2 minutes\" for more. It only watches and talks: it cannot click or change anything."
+            },
+            {
+              "title": "A monthly limit",
+              "detail": "The spoken answers use the same AI key as the Team room bots, with their own limit of £5 a month. At the limit it stops until the 1st."
+            }
+          ]
+        },
+        {
+          "kind": "changed",
+          "title": "Changed",
+          "items": [
+            {
+              "title": "The Claude chat waits quietly",
+              "detail": "In the first live share the chat woke up 17 times in 5 minutes, and each time it read itself again. Now it wakes once, when you say \"plan\" or press Stop."
+            }
+          ]
+        },
+        {
+          "kind": "known",
+          "title": "Known issues",
+          "items": [
+            {
+              "title": "Not tried with a real voice yet",
+              "detail": "The first real share will show how fast and how good it is."
+            },
+            {
+              "title": "One picture a second",
+              "detail": "It can miss very fast things, like a keeper's first step."
+            },
+            {
+              "title": "Computer only",
+              "detail": "Use Chrome or Edge, with headphones."
+            }
+          ]
+        },
+        {
+          "kind": "next",
+          "title": "Next",
+          "items": [
+            {
+              "title": "Make the change you ask for",
+              "detail": "\"Claude, make that button bigger\" goes to your Claude chat, which makes the change and tells you when it is done."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.152",
       "title": "Leo's patch notes: Gaffers, a new football card game",
       "author": "Leo",
