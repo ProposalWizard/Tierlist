@@ -287,7 +287,7 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
       for (let i = 0; i < at.count; i++) col.fill(lit ? lit(at.getX(i)) : 1, i * 3, i * 3 + 3);
       sg.setAttribute("color", new T.BufferAttribute(col, 3));
     }
-    sg.translate(0, 0, 0.091);
+    sg.translate(0, 0, 0.11); // 2 cm clear of its box (1 mm until 25 Dec 2026: from the match's camera the black box ate holes in the adverts)
     const screen = new T.Mesh(sg, ledMatFor(scrollSpeed));
     box.add(screen);
     return box;
