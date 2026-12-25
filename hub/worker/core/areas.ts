@@ -62,7 +62,7 @@ export function within<R>(db: Db, who: Actor, out: Outside, fn: (c: Ctx) => R): 
   const c = new Ctx(db, who, out), result = db.tx(() => { const r = fn(c); sendOn(c); return r; }); return { result, type: "action", changed: [...c.changed], events: c.events, personal: c.personal };
 }
 /** Things people hear about on their phone. */
-export const PHONE = new Set(["hand_due", "post_failed", "post_missed", "post_back", "account_lost", "hit", "nothing_today", "allowance"]);
+export const PHONE = new Set(["hand_due", "post_failed", "post_unsure", "post_missed", "post_back", "account_lost", "hit", "nothing_today", "allowance"]);
 /** Passes what happened on to Slack, other services and phones, as jobs, so a slow service never holds anyone up. */
 function sendOn(c: Ctx) {
   if (!c.events.length) return;

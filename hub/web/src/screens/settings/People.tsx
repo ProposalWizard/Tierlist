@@ -1,9 +1,9 @@
 /** Who is in this profile, what they may do, and inviting someone with a private link. */
 import { Ellipsis, KeyRound, LogOut, Share2, UserMinus } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ROLE_NAMES, type Role } from "../../../../shared/lists";
-import { Answer, Button, Check, Crest, Dialog, Field, IconButton, Input, Menu, Pick, sure } from "../../kit";
-import { cache, changeBook, useBook, type BookResult } from "../../lib/hub";
+import { Answer, Button, Check, Crest, Dialog, Field, IconButton, Input, Menu, Pick, sure, toast } from "../../kit";
+import { askBook, cache, changeBook, refreshBook, saying, useBook, type BookResult } from "../../lib/hub";
 import { useMe, useSpace, useWhen } from "../../lib/me";
 import { CopyLine, Part, PickOne, useKeep } from "./bits";
 import css from "./settings.module.css";
@@ -27,24 +27,34 @@ export default function People() {
   );
 }
 
+interface Rights { role?: Role; canApprove?: boolean }
 function Row({ of: p, alone, onLink }: { of: Person; /** The only one who runs it: that can't change. */ alone: boolean; onLink: (m: Made) => void }) {
   const space = useSpace(), { person } = useMe(), when = useWhen(), keep = useKeep(), own = space.may.own, me = p.id === person.id;
-  const set = async (role: Role, canApprove: boolean) => {
-    if (me && p.role === "owner" && role !== "owner" && !(await sure({ title: `Stop running ${space.name}?`, text: "You won't be able to change people or settings here any more. Someone else who runs it can give it back.", yes: "Stop running it", danger: true }))) return;
-    await keep(changeBook("people.set", { space: space.id, personId: p.id, role, canApprove }));
+  /** What you just picked, until the hub says the same. */
+  const [mine, setMine] = useState<Rights>({}); useEffect(() => setMine({}), [p.role, p.canApprove]);
+  const set = async (to: Rights) => {
+    if (me && p.role === "owner" && to.role && to.role !== "owner" && !(await sure({ title: `Stop running ${space.name}?`, text: "You won't be able to change people or settings here any more. Someone else who runs it can give it back.", yes: "Stop running it", danger: true }))) return;
+    setMine((m) => ({ ...m, ...to })); if (!(await keep(change(to)))) setMine({});
+  };
+  /** Changes one thing. The other is asked again first, so a right someone else just took away can't come back through this page. */
+  const change = async (to: Rights) => {
+    const all = await askBook("people.list", { space: space.id }).catch((e: unknown) => { toast.bad(saying(e)); return null; }), now = all?.people.find((x) => x.id === p.id); if (!all) return null;
+    if (!now) { refreshBook(); toast.bad(`${p.name} isn't in ${space.name} any more.`); return null; }
+    const role = to.role ?? now.role; return changeBook("people.set", { space: space.id, personId: p.id, role, canApprove: role !== "viewer" && (to.canApprove ?? now.canApprove) });
   };
   const out = async () => {
     if (!(await sure(me ? { title: `Leave ${space.name}?`, text: "You won't see it any more, and your keys for it stop at once. What you made stays.", yes: "Leave", danger: true } : { title: `Take ${p.name} out of ${space.name}?`, text: `${p.name} can't open it any more, and ${p.name}'s keys for it stop at once. What ${p.name} made stays.`, yes: `Take ${p.name} out`, danger: true }))) return;
     if (await changeBook("people.remove", { space: space.id, personId: p.id }, { says: me ? `You left ${space.name}` : `${p.name} is out` }) && me) { await cache.refetchQueries({ queryKey: ["me"] }); location.assign("/"); }
   };
+  const role = mine.role ?? p.role;
   const fresh = async () => { if (!(await sure({ title: `Make ${p.name} a new sign-in link?`, text: "For when the password is forgotten. Opening it lets them pick a new one.", yes: "Make the link" }))) return; const r = await changeBook("people.newLink", { space: space.id, personId: p.id }); if (r) onLink({ name: p.name, token: r.token, days: 7, back: true }); };
   const items = [p.mayLink && { label: "New sign-in link", note: "When the password is forgotten", icon: KeyRound, onPick: () => void fresh() }, me ? !alone && { label: `Leave ${space.name}`, icon: LogOut, danger: true, onPick: () => void out() } : own && !alone && { label: `Take ${p.name} out`, icon: UserMinus, danger: true, onPick: () => void out() }].filter((x) => !!x);
   return (
     <li>
       <span className={css.crest}><Crest name={p.name} colour={p.colour} /></span>
       <span className={css.who}><b>{p.name}{me && <i> (you)</i>}</b><small>{!p.joined ? "Hasn't signed in yet" : me ? "Here now" : p.seenAt ? `Here ${when.ago(p.seenAt)}` : "Not here yet"}</small></span>
-      <span className={css.role}>{own && !alone ? <Pick aria-label={`What ${p.name} may do`} value={p.role} onValue={(r) => r && void set(r as Role, r === "viewer" ? false : p.canApprove)} options={ROLES} /> : <span>{ROLE_NAMES[p.role]}{!own && p.canApprove && ", may say yes to posts"}</span>}</span>
-      <span className={css.yes}>{own && p.role !== "viewer" && <Check checked={p.canApprove} onChecked={(v) => void set(p.role, v)}>May say yes<span className={css.wide}> to posts</span></Check>}</span>
+      <span className={css.role}>{own && !alone ? <Pick aria-label={`What ${p.name} may do`} value={role} onValue={(r) => r && void set({ role: r as Role })} options={ROLES} /> : <span>{ROLE_NAMES[p.role]}{!own && p.canApprove && ", may say yes to posts"}</span>}</span>
+      <span className={css.yes}>{own && role !== "viewer" && <Check checked={mine.canApprove ?? p.canApprove} onChecked={(v) => void set({ canApprove: v })}>May say yes<span className={css.wide}> to posts</span></Check>}</span>
       <span className={css.more}>{items.length > 0 && <Menu end items={items} button={(b) => <IconButton icon={Ellipsis} label={me ? "More about you here" : `More about ${p.name}`} {...b} />} />}</span>
     </li>
   );

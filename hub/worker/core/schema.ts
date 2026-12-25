@@ -51,7 +51,7 @@ CREATE TABLE accounts (id TEXT PRIMARY KEY, groupId TEXT NOT NULL, platform TEXT
   connectedBy TEXT, connectedAt INTEGER, syncedAt INTEGER, syncNote TEXT, archivedAt INTEGER);
 CREATE TABLE secrets (name TEXT PRIMARY KEY, sealed TEXT NOT NULL, hint TEXT, by TEXT NOT NULL, at INTEGER NOT NULL, endsAt INTEGER) WITHOUT ROWID;
 
-CREATE TABLE posts (id TEXT PRIMARY KEY, videoId TEXT NOT NULL, versionId TEXT NOT NULL, kind TEXT NOT NULL, state TEXT NOT NULL, at INTEGER, note TEXT, repeatOk INTEGER NOT NULL DEFAULT 0,
+CREATE TABLE posts (id TEXT PRIMARY KEY, videoId TEXT NOT NULL, versionId TEXT NOT NULL, kind TEXT NOT NULL, state TEXT NOT NULL, at INTEGER, note TEXT, repeatOk INTEGER NOT NULL DEFAULT 0, pinned INTEGER NOT NULL DEFAULT 0,
   approvedBy TEXT, approvedAt INTEGER, approvedHow TEXT, approvedPrint TEXT, by TEXT NOT NULL, via TEXT NOT NULL, label TEXT, madeAt INTEGER NOT NULL, changedAt INTEGER NOT NULL, doneAt INTEGER);
 CREATE INDEX posts_at ON posts (at);
 CREATE INDEX posts_video ON posts (videoId);

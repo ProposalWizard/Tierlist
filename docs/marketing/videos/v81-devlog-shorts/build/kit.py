@@ -66,7 +66,7 @@ def upload():
          "Same video file on both. Facebook does not know the series, so the caption opens on the football complaint and ends on an argument. YouTube gets the day in the title.",
          "The day number comes from `config.json`. Change it there and run `python3 build/kit.py`; do not type it in here.", "",
          "**YouTube, all three:** Related video = Episode 1, \"I'm Making My Own Football Game (I Can't Code)\" (v66). Leave it empty until episode 1 is up.",
-         "**Only post a file that ends in v2 or higher.** Those have Harry's voice. The v1 files have the guide voice.",
+         "**Never post a guide-voice version.** Only post the file that `take.py --make` made from Harry's own recording: its name is the last line it prints, and it is the highest number for that short.",
          "Covers: `.recordings/v81-devlog-shorts/covers/`, one per short. They carry the day number too: `python3 build/covers.py` makes them again after a change.", ""]
     for n, s in enumerate(("s1", "s2", "s3"), 1):
         u, d, c = UPLOAD[s], voice.day_of(s), voice.CFG["shorts"][s]; t = u["yt"].replace("{D}", str(d)); assert len(t) <= 100, t

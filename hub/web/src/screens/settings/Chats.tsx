@@ -26,7 +26,7 @@ export default function Chats() {
           <li>Press <b>Connect</b> and sign in here. In a chat, switch it on under <b>+</b>, then <b>Connectors</b>.</li>
         </ol>
         <p className="dim s">After that it works in the Claude app on your phone too. On a Team plan, an owner adds it once for everybody.</p>
-        <CopyLine label={<>In Claude Code, run this once, then type <b>/mcp</b> to sign in</>} text={line()} says="Line copied" />
+        <CopyLine label={<>In Claude Code: run this, then type <b>/mcp</b> to sign in</>} text={line()} says="Line copied" />
       </Part>
       <Joined />
       {may && <Part small title="Keys" sub="For Grok and other bots, which can't sign in by themselves. Each gets its own key and its own job." action={<Button onClick={() => setMake(true)}>Make a key</Button>}><Keys /></Part>}
