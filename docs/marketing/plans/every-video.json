@@ -447,7 +447,7 @@
    "look": {"img": "old-v66", "title": "See the real old versions", "note": "Every old version is still saved, so we ran them again and filmed them. Nothing here is a drawing. That yellow oval is the July goalkeeper, diving.", "alt": "Four old versions: the March ranking website, the June draft game, the first match on 22 July and the first diving goalkeeper on 24 July"},
       "short": "\"July against today\": six short lines over before and after shots.",
    "sheet": "all-v66",
-   "sheetNote": "My pick is the one above. \"I can't code\" is also there, but it repeats the title."
+   "sheetNote": "New today. Both halves are real frames of the game: the goalkeeper of 24 July diving, and today's one diving. \"IT CODES. I PLAY.\" with your face is second, and YouTube can test the two against each other."
   },
   {
    "id": "014-ucl-imperialism",
@@ -631,7 +631,8 @@
   [
    "One score runs across all the Claude v ChatGPT videos",
    "Each one ends on the series score and what they do next, so there's a reason to watch the next one."
-  ]
+  ],
+  ["Devlogs are full videos as well as shorts, and they come last", "Each one is made from the patch notes and the real old versions of the game, run again and filmed. We start on the next full one when every video above is done."]
  ],
  "missingNote": "Seventeen videos are in the folder and working. Fourteen never arrived, or stopped halfway. The one I need most is AI Warehouse, AI Learns to Play Soccer.",
  "missing": [
